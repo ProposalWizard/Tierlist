@@ -99,10 +99,11 @@ end
 
 ---------------------------------------------------------------- grid (shared with server + client)
 function B.grid(club)
-	local L = club.pitch[1] * S
-	local W = club.pitch[2] * S
-	local gx = L / 2 + Config.END_MARGIN_METRES * S
-	local gz = W / 2 + Config.SIDE_MARGIN_METRES * S
+	local sc = club.scale or 1
+	local L = club.pitch[1] * S * sc
+	local W = club.pitch[2] * S * sc
+	local gx = L / 2 + Config.END_MARGIN_METRES * S * sc
+	local gz = W / 2 + Config.SIDE_MARGIN_METRES * S * sc
 	local nx, nz, csx, csz
 	if Config.GRASS_STYLE == "terrain" then
 		-- squares sit exactly on Roblox's 4-stud terrain grid (an even count keeps the edges on it)
@@ -118,10 +119,37 @@ function B.grid(club)
 	end
 	local areaM2 = (2 * gx / S) * (2 * gz / S)
 	return {
-		L = L, W = W, gx = gx, gz = gz, nx = nx, nz = nz,
+		L = L, W = W, gx = gx, gz = gz, nx = nx, nz = nz, scale = sc,
 		csx = csx, csz = csz, total = nx * nz,
 		bladesPerCell = math.floor(areaM2 * Config.BLADES_PER_SQ_METRE / (nx * nz)),
 	}
+end
+
+-- Sections: the pitch is split into a grid of blocks. Clearing every blade
+-- in one pays a bonus. Returns the section number (1..n) of a cell.
+function B.sections(g)
+	local sx = math.clamp(math.floor(g.nx / 14 + 0.5), 2, 8)
+	local sz = math.clamp(math.floor(g.nz / 14 + 0.5), 2, 6)
+	return sx, sz
+end
+function B.sectionOf(g, index)
+	local sx, sz = B.sections(g)
+	local i = index - 1
+	local ix = i % g.nx
+	local iz = math.floor(i / g.nx)
+	return math.floor(iz * sz / g.nz) * sx + math.floor(ix * sx / g.nx) + 1
+end
+
+-- Golden turf: a few cells per ground glow gold. Same cells on server and
+-- client (seeded by club), so it survives saves.
+function B.goldenCells(club, g)
+	local seed = 0
+	for i = 1, #club.id do seed = seed + string.byte(club.id, i) * (i + 3) end
+	local rng = Random.new(seed + 777)
+	local n = math.max(4, math.floor(g.total * (Config.GOLDEN_SHARE or 0.004)))
+	local set = {}
+	for _ = 1, n do set[rng:NextInteger(1, g.total)] = true end
+	return set
 end
 
 function B.cellCenter(g, index)
@@ -197,7 +225,7 @@ local function buildStand(model, club, side, fr, seats)
 	local lenM = len / S
 	local perRow = math.max(10, math.floor(lenM / 0.47 * 0.9))
 	local rows = math.floor(seats / perRow + 0.5)
-	rows = math.max(4, math.min(120, rows))
+	rows = math.max(4, math.min(Config.MAX_ROWS or 140, rows))
 
 	local tiers
 	if kop or rows <= 30 then tiers = { rows }
@@ -452,6 +480,7 @@ end
 
 ---------------------------------------------------------------- pitch, lines, goals
 local function buildPitch(model, club, g)
+	local S = S * (g.scale or 1) -- the markings and goals grow with the ground
 	-- the ground the stadium stands on, and the surround between grass and stands.
 	-- The long grass itself is drawn by each player's own client (GrassClient).
 	if Config.GRASS_STYLE ~= "terrain" then
@@ -1035,6 +1064,13 @@ function B.buildJobs(model, club, g, seed)
 		local p = part(folder, Vector3.new(d, d, d), CFrame.new(x, turf + 0.6 - d / 2, z), Color3.fromRGB(110, 84, 52), M.Ground, { shape = Enum.PartType.Ball, name = "Bump" })
 		table.insert(jobs, { kind = "bump", part = p, x = x, z = z, r = d / 2, prompt = prompt(p, "Flatten bump", 1.5), label = "flattened a bump" })
 	end
+	for _ = 1, cond.dry or 0 do
+		local x, z = spot(5 * S)
+		local r = rng:NextNumber(2, 4) * S
+		local h = turf + 0.12
+		local p = part(folder, Vector3.new(h, 2 * r, 2 * r), CFrame.new(x, h / 2, z) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(176, 150, 82), M.Sand, { shape = Enum.PartType.Cylinder, collide = false, name = "DryPatch" })
+		table.insert(jobs, { kind = "dry", part = p, x = x, z = z, r = r, prompt = prompt(p, "Water the dry patch", 2), label = "watered a dry patch" })
+	end
 	local lines = {}
 	for _, d in ipairs(model:GetChildren()) do if d.Name == "Line" then table.insert(lines, d) end end
 	for _ = 1, math.min(cond.lines or 0, #lines) do
@@ -1141,6 +1177,45 @@ function B.build(club, parent)
 		end
 	end
 
+	-- the skips (empty your bag) and battery chargers, on the track round the
+	-- pitch. Big grounds get four, so a trip to empty your bag never gets silly.
+	local stations = {}
+	do
+		local spots = { { -0.72, 1 }, { 0.72, 1 } }
+		if (g.scale or 1) >= 1.25 then spots = { { -0.72, 1 }, { 0.72, 1 }, { -0.72, -1 }, { 0.72, -1 } } end
+		for _, sp in ipairs(spots) do
+			local x = sp[1] * g.gx
+			local zEdge = sp[2] * (g.gz + 0.55 * S + 2)
+			local face = Vector3.new(0, 0, -sp[2])
+			local c = Vector3.new(x, 0, zEdge)
+			local cf = CFrame.lookAt(c, c + face)
+			local skip = Instance.new("Model")
+			skip.Name = "Skip"
+			local green = Color3.fromRGB(40, 120, 60)
+			part(skip, Vector3.new(4.2 * S, 1.6 * S, 0.25 * S), cf * CFrame.new(0, 0.8 * S, 0.4 * S), green, M.Metal)
+			part(skip, Vector3.new(4.2 * S, 0.25 * S, 1 * S), cf * CFrame.new(0, 0.12 * S, 0.9 * S), green, M.Metal)
+			part(skip, Vector3.new(4.2 * S, 1.6 * S, 0.25 * S), cf * CFrame.new(0, 0.8 * S, 1.4 * S), green, M.Metal)
+			for _, sx in ipairs({ -1, 1 }) do
+				part(skip, Vector3.new(0.25 * S, 1.6 * S, 1.05 * S), cf * CFrame.new(sx * 2.1 * S, 0.8 * S, 0.9 * S), green, M.Metal)
+			end
+			-- a heap of clippings inside, and a big glowing sign
+			part(skip, Vector3.new(3.8 * S, 1.3 * S, 0.8 * S), cf * CFrame.new(0, 0.9 * S, 0.9 * S), Color3.fromRGB(96, 170, 60), M.Grass, { name = "Heap" })
+			local sign = part(skip, Vector3.new(4 * S, 1 * S, 0.2), cf * CFrame.new(0, 2.5 * S, 1.45 * S), Color3.fromRGB(255, 205, 40), M.SmoothPlastic, { collide = false })
+			label(sign, "🗑 EMPTY YOUR BAG", BLACK)
+			-- the pad you stand on: neon ring on the ground
+			local pad = part(skip, Vector3.new(0.2, 3.2 * S, 3.2 * S), cf * CFrame.new(0, 0.12, -0.9 * S) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(255, 220, 60), M.Neon, { shape = Enum.PartType.Cylinder, collide = false, transparency = 0.35, name = "SellPad" })
+			-- the charger next to it
+			local cx = cf * CFrame.new(3.4 * S, 0, 0.8 * S)
+			part(skip, Vector3.new(0.9 * S, 2.2 * S, 0.9 * S), cx * CFrame.new(0, 1.1 * S, 0), Color3.fromRGB(30, 34, 40), M.Metal)
+			local glow = part(skip, Vector3.new(0.7 * S, 0.9 * S, 0.1), cx * CFrame.new(0, 1.5 * S, -0.46 * S), Color3.fromRGB(80, 255, 140), M.Neon, { collide = false })
+			label(glow, "⚡", BLACK)
+			local cpad = part(skip, Vector3.new(0.2, 2.2 * S, 2.2 * S), cx * CFrame.new(0, 0.12, -1.7 * S) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(80, 255, 140), M.Neon, { shape = Enum.PartType.Cylinder, collide = false, transparency = 0.35, name = "ChargePad" })
+			skip.Parent = model
+			table.insert(stations, { kind = "sell", pos = pad.Position, part = pad })
+			table.insert(stations, { kind = "charge", pos = cpad.Position, part = cpad })
+		end
+	end
+
 	-- spawn: out of the tunnel on the main side
 	local spawn = Instance.new("SpawnLocation")
 	spawn.Anchored = true
@@ -1193,6 +1268,7 @@ function B.build(club, parent)
 	label(nameBoard, string.upper(club.stadium), contrast(hex(club.primary)))
 
 	ctx.jobs = B.buildJobs(model, club, g, seed)
+	ctx.stations = stations
 	model.Parent = parent
 	return model, g, ctx
 end

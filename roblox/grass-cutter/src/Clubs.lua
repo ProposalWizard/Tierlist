@@ -56,6 +56,13 @@ local function C(id, name, short, div, stadium, capacity, nickname, c1, c2, o)
 			club.features[f] = true
 		end
 	end
+	-- MEGA SCALE: every ground is blown up by its size. The smallest grounds
+	-- shrink to about half size; Old Trafford is about 2.2x longer and wider
+	-- (5x the grass), Wembley bigger still. People, seats and goals-to-people
+	-- stay human size, so big grounds feel enormous.
+	club.realCapacity = capacity
+	club.scale = math.clamp(0.55 + (capacity - 5000) / 69000 * 1.7, 0.55, 2.6)
+	club.capacity = math.floor(capacity * club.scale * club.scale / 100 + 0.5) * 100
 	table.insert(list, club)
 	Clubs[id] = club
 end
@@ -259,6 +266,12 @@ C("mancity","Manchester City","Man City",PL,"Etihad Stadium",61470,"The Citizens
  {shape="bowl",climate="northwest",stands={"North Stand","South Stand","Colin Bell Stand","East Stand"},f={"cablemasts","big:W","skyline","screens"},banners={"BLUE MOON","SUPERBIA IN PROELIO"}})
 C("manutd","Manchester United","Man United",PL,"Old Trafford",74197,"The Red Devils","#DA291C","#FFFFFF",
  {shape="bowl",climate="northwest",stands={"Stretford End","East Stand","Sir Alex Ferguson Stand","Sir Bobby Charlton Stand"},f={"big:N","clock:S","railway:S","skyline"},banners={"THEATRE OF DREAMS","GLORY GLORY MAN UNITED"}})
+
+---------------------------------------------------------------- THE FINAL
+-- After Old Trafford: the Cup Final at Wembley. Cut it and the season ends;
+-- then a new season starts back in League Two with a bigger pay multiplier.
+C("wembley","Wembley Cup Final","Wembley","Cup Final","Wembley Stadium",90000,"The Home of Football","#E4002B","#FFFFFF",
+ {seat="#C8102E",shape="bowl",roof="arch",climate="london",stands={"West End","East End","North Stand","South Stand"},f={"big:N","big:S","screens","skyline"},banners={"THE HOME OF FOOTBALL","CUP FINAL","IT'S COMING HOME"}})
 
 Clubs.list = list -- order = the climb: League Two first, Premier League last
 Clubs.count = #list

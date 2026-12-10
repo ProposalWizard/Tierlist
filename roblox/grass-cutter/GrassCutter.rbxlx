@@ -1,117 +1,198 @@
 <roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Workspace" referent="RBX1"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">false</bool></Properties></Item><Item class="Lighting" referent="RBX2"><Properties><string name="Name">Lighting</string><token name="Technology">4</token></Properties></Item><Item class="ReplicatedStorage" referent="RBX7"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="RBX6"><Properties><string name="Name">GrassCutter</string></Properties><Item class="ModuleScript" referent="RBX3"><Properties><string name="Name">Config</string><ProtectedString name="Source"><![CDATA[-- Config (ModuleScript in ReplicatedStorage.GrassCutter)
--- Every number you might want to tweak lives here.
+-- Every number you might want to tweak lives here. The pacing follows the
+-- "clean everything" simulators (Sweep The Moon, Chop A Forest, Drink the
+-- Ocean): fill your bag, empty it for cash, buy a better tool, clear the
+-- whole area, move on. See docs in README.md.
 local Config = {}
 
--- World scale: how many Roblox studs make one real metre.
--- A Roblox character is about 5 studs tall, so 3 studs a metre keeps a
--- 105 m pitch at 315 studs: big enough to feel like a real ground.
+---------------------------------------------------------------- world
+-- How many Roblox studs make one real metre (before each ground's own
+-- MEGA SCALE from Clubs.lua: tiny grounds ~0.55x, Old Trafford ~2.2x).
 Config.STUDS_PER_METRE = 3
 
--- How the long grass is drawn.
---   "terrain": Roblox's own swaying 3D grass blades (the real-grass look).
---               Each cut square is 4 studs (about 1.3 m), the terrain grid size.
---   "blocks":  short flat blocks, smaller squares; use if terrain grass is
---               off on a device or you want finer cutting.
+-- "terrain": Roblox's own swaying grass far away + real 3D blades close up.
+-- "blocks":  flat blocks only (for very weak devices).
 Config.GRASS_STYLE = "terrain"
--- Blade length of the terrain grass, 0.1 to 1 (1 = longest, most "uncut").
 Config.GRASS_LENGTH = 1
--- Uncut grass stands on a raised turf this many studs thick; mowing takes it
--- down to the short stripes. Keep at 1.5 or below so players can step onto it.
+-- Uncut grass stands on a raised turf this thick; cutting drops it to stripes.
 Config.TURF_HEIGHT = 1.4
--- Square size in metres for "blocks" style (0.75 = about 17,000 squares).
-Config.CELL_METRES = 0.75
+Config.CELL_METRES = 0.75 -- "blocks" style only
 
--- Grass outside the white lines (metres) that also has to be cut.
+-- Real 3D blades drawn around you (the close-up "real grass").
+Config.BLADES = {
+	radius = 34,        -- studs around you that get full blades
+	perCell = 9,        -- blades in each 4x4 square
+	height = { 1.6, 3.0 }, -- blade height above the turf, studs
+	sway = true,
+}
+
 Config.END_MARGIN_METRES = 4
 Config.SIDE_MARGIN_METRES = 3
-
--- Estimated real blades of grass per square metre, only for the big
--- "blades cut" counter (a real pitch has tens of thousands per square metre).
 Config.BLADES_PER_SQ_METRE = 20000
+Config.MAX_ROWS = 140      -- tallest a stand can get (rows of seats)
+Config.GOLDEN_SHARE = 0.004 -- share of squares that are golden turf
 
--- First stadium the server loads (club id from Clubs.lua).
--- nil = start at the bottom of League Two and climb the pyramid.
-Config.START_CLUB = nil
-
--- Seconds of celebration before the next stadium loads.
-Config.NEXT_STADIUM_DELAY = 12
-
--- Who may pick the stadium from the Stadiums menu.
--- The game's owner and anyone testing in Studio always can.
--- Put extra Roblox user ids here, e.g. {12345678}.
+---------------------------------------------------------------- server and admin
+-- Who sees the ADMIN panel (pick any ground, free cash, finish a ground...).
+-- The game's owner and anyone testing in Studio always do. Add Roblox user
+-- ids here for others, e.g. {12345678}.
 Config.ADMINS = {}
--- true = every player can pick (good for a private server with friends).
-Config.ANYONE_CAN_PICK = false
-
--- Weather changes this often (seconds).
 Config.WEATHER_EVERY = 180
+-- After a ground is finished: seconds for the inspection and scout card
+-- before the next ground loads on its own (the head groundsman can go sooner).
+Config.NEXT_GROUND_DELAY = 25
+-- Up to this many players can share one ground (the party). The first one in
+-- is the head groundsman: the server plays THEIR career.
+Config.PARTY_SIZE = 4
 
--- Your cutting tool. You start with scissors; each one is bought once.
--- radius = metres either side of the cutting point. speed = extra walk speed.
+---------------------------------------------------------------- tools
+-- action:  "click" = you snip by clicking/tapping the grass (hold to keep
+--                    snipping); radius in metres, rate = snips a second.
+--          "hold"  = hold the mouse / the MOW button to run it; it uses
+--                    power (battery or fuel) and you swap or recharge.
+-- bag:     clippings it holds before you must empty it at a skip.
+-- power:   seconds of mowing on one battery / tank.
 Config.TOOLS = {
-	{ name = "Scissors",          radius = 0.35, speed = 0,  cost = 0,        kind = "hand",    colour = "#C0C6CC" },
-	{ name = "Garden shears",     radius = 0.6,  speed = 0,  cost = 120,      kind = "hand",    colour = "#2E7D32" },
-	{ name = "Push mower",        radius = 0.9,  speed = 1,  cost = 900,      kind = "push",    colour = "#D32F2F" },
-	{ name = "Petrol mower",      radius = 1.3,  speed = 2,  cost = 6000,     kind = "push",    colour = "#F57C00" },
-	{ name = "Pro cylinder mower",radius = 1.8,  speed = 3,  cost = 35000,    kind = "push",    colour = "#1B5E20" },
-	{ name = "Ride-on mower",     radius = 2.6,  speed = 7,  cost = 200000,   kind = "rideon",  colour = "#FBC02D" },
-	{ name = "Tractor gang mower",radius = 4.2,  speed = 10, cost = 1500000,  kind = "tractor", colour = "#2E7D32" },
-	{ name = "Mega harvester",    radius = 7.5,  speed = 12, cost = 12000000, kind = "tractor", colour = "#E53935" },
+	{ name = "Scissors",           action = "click", radius = 0.9, rate = 4,  bag = 40,    power = 0,   speed = 0,  cost = 0,         kind = "hand",    colour = "#C0C6CC", pay = 1 },
+	{ name = "Garden shears",      action = "click", radius = 1.7, rate = 3,  bag = 90,    power = 0,   speed = 0,  cost = 150,       kind = "hand",    colour = "#2E7D32", pay = 1 },
+	{ name = "Electric push mower",action = "hold",  radius = 1.1,            bag = 220,   power = 60,  speed = 1,  cost = 900,       kind = "push",    colour = "#D32F2F", pay = 1, fuel = "battery" },
+	{ name = "Petrol mower",       action = "hold",  radius = 1.5,            bag = 450,   power = 90,  speed = 2,  cost = 6500,      kind = "push",    colour = "#F57C00", pay = 1, fuel = "fuel" },
+	{ name = "Pro cylinder mower", action = "hold",  radius = 2.0,            bag = 900,   power = 120, speed = 3,  cost = 40000,     kind = "push",    colour = "#1B5E20", pay = 1.25, fuel = "battery" },
+	{ name = "Ride-on mower",      action = "hold",  radius = 2.9,            bag = 2500,  power = 180, speed = 8,  cost = 250000,    kind = "rideon",  colour = "#FBC02D", pay = 1.25, fuel = "fuel" },
+	{ name = "Tractor gang mower", action = "hold",  radius = 4.6,            bag = 7000,  power = 240, speed = 11, cost = 2000000,   kind = "tractor", colour = "#2E7D32", pay = 1.4, fuel = "fuel" },
+	{ name = "Mega harvester",     action = "hold",  radius = 8,              bag = 25000, power = 300, speed = 14, cost = 18000000,  kind = "tractor", colour = "#E53935", pay = 1.6, fuel = "fuel" },
 }
+-- How far from you a click tool can reach (studs).
+Config.CLICK_REACH = 14
 
--- Upgrades: level 1 is free. cost = base * growth^(level-1)
+---------------------------------------------------------------- upgrades (cash)
+-- cost = base * growth^(level-1). Cheap and many (Chop A Forest style nodes).
+Config.UPGRADE_ORDER = { "Sharp", "Bag", "Power", "Speed", "Pay", "Snip" }
 Config.UPGRADES = {
-	Size  = { name = "Sharper blades", base = 40, growth = 1.45, max = 25 },
-	Speed = { name = "Speed",       base = 30,  growth = 1.50, max = 20 },
-	Cash  = { name = "Cash per cut",base = 60,  growth = 1.60, max = 30 },
+	Sharp = { name = "Sharper blades", icon = "🔪", base = 45, growth = 1.30, max = 30, desc = "+6% cutting size" },
+	Bag   = { name = "Bigger bag",     icon = "🎒", base = 30, growth = 1.27, max = 40, desc = "+25% bag space" },
+	Power = { name = "Bigger battery", icon = "🔋", base = 70, growth = 1.30, max = 30, desc = "+20% mowing time" },
+	Speed = { name = "Faster legs",    icon = "👟", base = 40, growth = 1.32, max = 20, desc = "+1.5 walk speed" },
+	Pay   = { name = "Better contract",icon = "💷", base = 90, growth = 1.36, max = 40, desc = "+15% pay" },
+	Snip  = { name = "Quick hands",    icon = "✂️", base = 25, growth = 1.30, max = 20, desc = "+10% snips a second" },
 }
-function Config.cutRadiusMetres(level, tool)
-	local t = Config.TOOLS[tool or 1] or Config.TOOLS[1]
-	return t.radius * (1 + 0.06 * (level - 1))
-end
-function Config.walkSpeed(level) return 16 + 1.5 * (level - 1) end
-function Config.cashMultiplier(level) return 1 + 0.3 * (level - 1) end
 function Config.upgradeCost(key, level)
 	local u = Config.UPGRADES[key]
 	return math.floor(u.base * (u.growth ^ (level - 1)) + 0.5)
 end
 
--- How rough each division's pitch is. Lower leagues: more puddles to drain,
--- mud to re-turf (it slows you down), bumps to flatten, faded lines to
--- repaint and broken goals to fix. A ground is only finished when every job
--- AND every blade is done.
+---------------------------------------------------------------- perks (stars)
+-- Stars come from golden turf, section clears, grades and the Mole King.
+-- Perks are permanent and survive a new season.
+Config.PERK_ORDER = { "Green", "Pockets", "Lucky", "Legs" }
+Config.PERKS = {
+	Green   = { name = "Green fingers", icon = "🌱", base = 5,  growth = 1.5, max = 15, desc = "+10% pay forever" },
+	Pockets = { name = "Deep pockets",  icon = "👖", base = 4,  growth = 1.5, max = 15, desc = "+15% bag forever" },
+	Lucky   = { name = "Lucky turf",    icon = "🍀", base = 6,  growth = 1.6, max = 10, desc = "+30% golden turf pay" },
+	Legs    = { name = "Marathon legs", icon = "🏃", base = 5,  growth = 1.6, max = 10, desc = "+1 walk speed forever" },
+}
+function Config.perkCost(key, level)
+	local u = Config.PERKS[key]
+	return math.floor(u.base * (u.growth ^ (level - 1)) + 0.5)
+end
+
+---------------------------------------------------------------- the maths
+local function tool(i) return Config.TOOLS[i or 1] or Config.TOOLS[1] end
+function Config.cutRadiusMetres(d)
+	return tool(d.Tool).radius * (1 + 0.06 * ((d.Up.Sharp or 1) - 1))
+end
+function Config.bagSize(d)
+	local base = tool(d.Tool).bag
+	return math.floor(base * (1 + 0.25 * ((d.Up.Bag or 1) - 1)) * (1 + 0.15 * ((d.Perk.Pockets or 1) - 1)))
+end
+function Config.powerSeconds(d)
+	return tool(d.Tool).power * (1 + 0.2 * ((d.Up.Power or 1) - 1))
+end
+function Config.walkSpeed(d)
+	return 16 + 1.5 * ((d.Up.Speed or 1) - 1) + ((d.Perk.Legs or 1) - 1) + tool(d.Tool).speed
+end
+function Config.snipRate(d)
+	return (tool(d.Tool).rate or 3) * (1 + 0.1 * ((d.Up.Snip or 1) - 1))
+end
+-- Pay for one square of grass on ground number i (1 = the first League Two
+-- ground). Rises 4.5% a ground, so the top flight pays ~50x the bottom.
+function Config.groundPay(i)
+	return 1.045 ^ ((i or 1) - 1)
+end
+function Config.payMultiplier(d)
+	return (1 + 0.15 * ((d.Up.Pay or 1) - 1))
+		* (1 + 0.10 * ((d.Perk.Green or 1) - 1))
+		* tool(d.Tool).pay
+		* (1 + 1.0 * (d.Season - 1))          -- each new season pays double, triple...
+		* (0.5 + (d.Rating or 40) / 100)      -- a better reputation, a better wage
+end
+
+---------------------------------------------------------------- ratings and grades
+-- After every ground an inspector grades your work against a par time.
+Config.START_RATING = 40
+Config.GRADES = {
+	{ letter = "S", under = 0.8, rating = 3,   stars = 10, colour = "#FFD54F", words = "Immaculate. The best pitch I've ever seen." },
+	{ letter = "A", under = 1.1, rating = 2,   stars = 6,  colour = "#81C784", words = "Lovely stripes. Quick work." },
+	{ letter = "B", under = 1.6, rating = 1,   stars = 4,  colour = "#4FC3F7", words = "A good, honest job." },
+	{ letter = "C", under = 2.4, rating = 0.5, stars = 2,  colour = "#FFB74D", words = "It'll do. Took a while." },
+	{ letter = "D", under = math.huge, rating = 0.2, stars = 1, colour = "#E57373", words = "Every blade's cut... eventually." },
+}
+-- Signing fee from the next club = this many squares of its grass at its pay.
+Config.SIGNING_FEE_CELLS = 400
+
+---------------------------------------------------------------- the pitch
 Config.PITCH_CONDITION = {
-	["Premier League"] = { puddles = 0, mud = 0, bumps = 2,  lines = 0, goals = 0 },
-	["Championship"]   = { puddles = 2, mud = 1, bumps = 4,  lines = 2, goals = 0 },
-	["League One"]     = { puddles = 5, mud = 3, bumps = 7,  lines = 4, goals = 1 },
-	["League Two"]     = { puddles = 9, mud = 5, bumps = 10, lines = 7, goals = 2 },
+	["Cup Final"]      = { puddles = 0, mud = 0, bumps = 0,  lines = 0, goals = 0, dry = 0 },
+	["Premier League"] = { puddles = 0, mud = 0, bumps = 2,  lines = 0, goals = 0, dry = 1 },
+	["Championship"]   = { puddles = 2, mud = 1, bumps = 4,  lines = 2, goals = 0, dry = 2 },
+	["League One"]     = { puddles = 5, mud = 3, bumps = 7,  lines = 4, goals = 1, dry = 3 },
+	["League Two"]     = { puddles = 8, mud = 5, bumps = 9,  lines = 6, goals = 2, dry = 4 },
 }
--- Pay for each job, in "squares of grass" (multiplied like grass pay).
-Config.JOB_PAY = { puddle = 60, mud = 90, bump = 40, line = 50, goal = 250 }
+Config.JOB_PAY = { puddle = 60, mud = 90, bump = 40, line = 50, goal = 250, dry = 50 } -- in squares of grass
+Config.SECTION_BONUS = 0.3   -- clearing a section pays 30% of its squares again
+Config.SECTION_STARS = 1
+Config.GOLDEN_PAY = 25       -- a golden square pays 25 normal squares and a star
+-- The Mole King: when the last blade falls, moles pop up. Bonk them all.
+Config.MOLES = { ["League Two"] = 6, ["League One"] = 8, ["Championship"] = 10, ["Premier League"] = 12, ["Cup Final"] = 16 }
+Config.MOLE_STARS = 3
 
--- Fans in the seats (drawn on each player's device only).
-Config.MAX_FANS = 3500
-Config.FAN_FILL = { ["Premier League"] = 0.95, ["Championship"] = 0.8, ["League One"] = 0.6, ["League Two"] = 0.45 }
+Config.MAX_FANS = 5000
+Config.FAN_FILL = { ["Cup Final"] = 1, ["Premier League"] = 0.95, ["Championship"] = 0.8, ["League One"] = 0.6, ["League Two"] = 0.45 }
 
--- Cash per cell, by division (bigger grounds pay more).
-Config.DIVISION_PAY = {
-	["League Two"] = 1, ["League One"] = 1.5, ["Championship"] = 2, ["Premier League"] = 3,
+---------------------------------------------------------------- daily reward
+-- Come back each day: day 1..7 of a streak, then it stays at day 7.
+Config.DAILY = { cashSquares = 150, stars = 2 } -- times the streak day
+
+---------------------------------------------------------------- monetisation
+-- Make each Game Pass on create.roblox.com (your game -> Monetization ->
+-- Passes), then paste its id here. 0 = the pass is off and hidden.
+-- Suggested prices are what the top "clean everything" games charge.
+Config.PASSES = {
+	DoubleCash   = { id = 0, name = "2x Cash",          icon = "💷", price = "449 R$", desc = "Every pound you earn is doubled" },
+	SellAnywhere = { id = 0, name = "Sell Anywhere",    icon = "🗑", price = "149 R$", desc = "Empty your bag from anywhere (press Q)" },
+	InfiniteBag  = { id = 0, name = "Bottomless Bag",   icon = "🎒", price = "99 R$",  desc = "x3 bag space on every tool" },
+	EndlessPower = { id = 0, name = "Endless Battery",  icon = "🔋", price = "299 R$", desc = "Your mower never runs flat" },
+}
+-- Developer products (bought again and again): id 0 = off.
+Config.PRODUCTS = {
+	StarPack = { id = 0, name = "25 Stars", icon = "⭐", stars = 25 },
 }
 
--- Finishing a stadium pays everyone in the server this many cells' worth.
-Config.COMPLETE_BONUS_CELLS = 1500
-
--- Optional sounds. Find one in Studio's Toolbox (Audio tab, e.g. search
--- "lawn mower"), right-click it, Copy Asset ID, paste it as "rbxassetid://123".
--- The defaults are sounds built into every Roblox install.
+---------------------------------------------------------------- sounds
+-- Built-in sounds by default. For a real mower engine and a crowd, find one
+-- in Studio's Toolbox (Audio tab: "lawn mower", "crowd cheer"), right-click
+-- it, Copy Asset ID and paste it here as "rbxassetid://123".
 Config.SOUNDS = {
-	mower = "",                                        -- loops while you mow (add your own)
-	complete = "rbxasset://sounds/electronicpingshort.wav", -- played as a rising jingle
-	cut = "rbxasset://sounds/swordslash.wav",          -- the snip, pitched up
+	mower = "",
+	crowd = "",
+	music = "",
+	complete = "rbxasset://sounds/electronicpingshort.wav",
+	snip = "rbxasset://sounds/swordslash.wav",
 	cash = "rbxasset://sounds/electronicpingshort.wav",
-	splash = "rbxasset://sounds/impact_water.mp3",     -- draining a puddle
+	splash = "rbxasset://sounds/impact_water.mp3",
 	job = "rbxasset://sounds/electronicpingshort.wav",
-	crowd = "",                                        -- crowd cheer (add your own)
+	bonk = "rbxasset://sounds/swordlunge.wav",
+	click = "rbxasset://sounds/button.wav",
 }
 
 return Config
@@ -173,6 +254,13 @@ local function C(id, name, short, div, stadium, capacity, nickname, c1, c2, o)
 			club.features[f] = true
 		end
 	end
+	-- MEGA SCALE: every ground is blown up by its size. The smallest grounds
+	-- shrink to about half size; Old Trafford is about 2.2x longer and wider
+	-- (5x the grass), Wembley bigger still. People, seats and goals-to-people
+	-- stay human size, so big grounds feel enormous.
+	club.realCapacity = capacity
+	club.scale = math.clamp(0.55 + (capacity - 5000) / 69000 * 1.7, 0.55, 2.6)
+	club.capacity = math.floor(capacity * club.scale * club.scale / 100 + 0.5) * 100
 	table.insert(list, club)
 	Clubs[id] = club
 end
@@ -377,6 +465,12 @@ C("mancity","Manchester City","Man City",PL,"Etihad Stadium",61470,"The Citizens
 C("manutd","Manchester United","Man United",PL,"Old Trafford",74197,"The Red Devils","#DA291C","#FFFFFF",
  {shape="bowl",climate="northwest",stands={"Stretford End","East Stand","Sir Alex Ferguson Stand","Sir Bobby Charlton Stand"},f={"big:N","clock:S","railway:S","skyline"},banners={"THEATRE OF DREAMS","GLORY GLORY MAN UNITED"}})
 
+---------------------------------------------------------------- THE FINAL
+-- After Old Trafford: the Cup Final at Wembley. Cut it and the season ends;
+-- then a new season starts back in League Two with a bigger pay multiplier.
+C("wembley","Wembley Cup Final","Wembley","Cup Final","Wembley Stadium",90000,"The Home of Football","#E4002B","#FFFFFF",
+ {seat="#C8102E",shape="bowl",roof="arch",climate="london",stands={"West End","East End","North Stand","South Stand"},f={"big:N","big:S","screens","skyline"},banners={"THE HOME OF FOOTBALL","CUP FINAL","IT'S COMING HOME"}})
+
 Clubs.list = list -- order = the climb: League Two first, Premier League last
 Clubs.count = #list
 function Clubs.get(id) return Clubs[id] end
@@ -487,10 +581,11 @@ end
 
 ---------------------------------------------------------------- grid (shared with server + client)
 function B.grid(club)
-	local L = club.pitch[1] * S
-	local W = club.pitch[2] * S
-	local gx = L / 2 + Config.END_MARGIN_METRES * S
-	local gz = W / 2 + Config.SIDE_MARGIN_METRES * S
+	local sc = club.scale or 1
+	local L = club.pitch[1] * S * sc
+	local W = club.pitch[2] * S * sc
+	local gx = L / 2 + Config.END_MARGIN_METRES * S * sc
+	local gz = W / 2 + Config.SIDE_MARGIN_METRES * S * sc
 	local nx, nz, csx, csz
 	if Config.GRASS_STYLE == "terrain" then
 		-- squares sit exactly on Roblox's 4-stud terrain grid (an even count keeps the edges on it)
@@ -506,10 +601,37 @@ function B.grid(club)
 	end
 	local areaM2 = (2 * gx / S) * (2 * gz / S)
 	return {
-		L = L, W = W, gx = gx, gz = gz, nx = nx, nz = nz,
+		L = L, W = W, gx = gx, gz = gz, nx = nx, nz = nz, scale = sc,
 		csx = csx, csz = csz, total = nx * nz,
 		bladesPerCell = math.floor(areaM2 * Config.BLADES_PER_SQ_METRE / (nx * nz)),
 	}
+end
+
+-- Sections: the pitch is split into a grid of blocks. Clearing every blade
+-- in one pays a bonus. Returns the section number (1..n) of a cell.
+function B.sections(g)
+	local sx = math.clamp(math.floor(g.nx / 14 + 0.5), 2, 8)
+	local sz = math.clamp(math.floor(g.nz / 14 + 0.5), 2, 6)
+	return sx, sz
+end
+function B.sectionOf(g, index)
+	local sx, sz = B.sections(g)
+	local i = index - 1
+	local ix = i % g.nx
+	local iz = math.floor(i / g.nx)
+	return math.floor(iz * sz / g.nz) * sx + math.floor(ix * sx / g.nx) + 1
+end
+
+-- Golden turf: a few cells per ground glow gold. Same cells on server and
+-- client (seeded by club), so it survives saves.
+function B.goldenCells(club, g)
+	local seed = 0
+	for i = 1, #club.id do seed = seed + string.byte(club.id, i) * (i + 3) end
+	local rng = Random.new(seed + 777)
+	local n = math.max(4, math.floor(g.total * (Config.GOLDEN_SHARE or 0.004)))
+	local set = {}
+	for _ = 1, n do set[rng:NextInteger(1, g.total)] = true end
+	return set
 end
 
 function B.cellCenter(g, index)
@@ -585,7 +707,7 @@ local function buildStand(model, club, side, fr, seats)
 	local lenM = len / S
 	local perRow = math.max(10, math.floor(lenM / 0.47 * 0.9))
 	local rows = math.floor(seats / perRow + 0.5)
-	rows = math.max(4, math.min(120, rows))
+	rows = math.max(4, math.min(Config.MAX_ROWS or 140, rows))
 
 	local tiers
 	if kop or rows <= 30 then tiers = { rows }
@@ -840,6 +962,7 @@ end
 
 ---------------------------------------------------------------- pitch, lines, goals
 local function buildPitch(model, club, g)
+	local S = S * (g.scale or 1) -- the markings and goals grow with the ground
 	-- the ground the stadium stands on, and the surround between grass and stands.
 	-- The long grass itself is drawn by each player's own client (GrassClient).
 	if Config.GRASS_STYLE ~= "terrain" then
@@ -1423,6 +1546,13 @@ function B.buildJobs(model, club, g, seed)
 		local p = part(folder, Vector3.new(d, d, d), CFrame.new(x, turf + 0.6 - d / 2, z), Color3.fromRGB(110, 84, 52), M.Ground, { shape = Enum.PartType.Ball, name = "Bump" })
 		table.insert(jobs, { kind = "bump", part = p, x = x, z = z, r = d / 2, prompt = prompt(p, "Flatten bump", 1.5), label = "flattened a bump" })
 	end
+	for _ = 1, cond.dry or 0 do
+		local x, z = spot(5 * S)
+		local r = rng:NextNumber(2, 4) * S
+		local h = turf + 0.12
+		local p = part(folder, Vector3.new(h, 2 * r, 2 * r), CFrame.new(x, h / 2, z) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(176, 150, 82), M.Sand, { shape = Enum.PartType.Cylinder, collide = false, name = "DryPatch" })
+		table.insert(jobs, { kind = "dry", part = p, x = x, z = z, r = r, prompt = prompt(p, "Water the dry patch", 2), label = "watered a dry patch" })
+	end
 	local lines = {}
 	for _, d in ipairs(model:GetChildren()) do if d.Name == "Line" then table.insert(lines, d) end end
 	for _ = 1, math.min(cond.lines or 0, #lines) do
@@ -1529,6 +1659,45 @@ function B.build(club, parent)
 		end
 	end
 
+	-- the skips (empty your bag) and battery chargers, on the track round the
+	-- pitch. Big grounds get four, so a trip to empty your bag never gets silly.
+	local stations = {}
+	do
+		local spots = { { -0.72, 1 }, { 0.72, 1 } }
+		if (g.scale or 1) >= 1.25 then spots = { { -0.72, 1 }, { 0.72, 1 }, { -0.72, -1 }, { 0.72, -1 } } end
+		for _, sp in ipairs(spots) do
+			local x = sp[1] * g.gx
+			local zEdge = sp[2] * (g.gz + 0.55 * S + 2)
+			local face = Vector3.new(0, 0, -sp[2])
+			local c = Vector3.new(x, 0, zEdge)
+			local cf = CFrame.lookAt(c, c + face)
+			local skip = Instance.new("Model")
+			skip.Name = "Skip"
+			local green = Color3.fromRGB(40, 120, 60)
+			part(skip, Vector3.new(4.2 * S, 1.6 * S, 0.25 * S), cf * CFrame.new(0, 0.8 * S, 0.4 * S), green, M.Metal)
+			part(skip, Vector3.new(4.2 * S, 0.25 * S, 1 * S), cf * CFrame.new(0, 0.12 * S, 0.9 * S), green, M.Metal)
+			part(skip, Vector3.new(4.2 * S, 1.6 * S, 0.25 * S), cf * CFrame.new(0, 0.8 * S, 1.4 * S), green, M.Metal)
+			for _, sx in ipairs({ -1, 1 }) do
+				part(skip, Vector3.new(0.25 * S, 1.6 * S, 1.05 * S), cf * CFrame.new(sx * 2.1 * S, 0.8 * S, 0.9 * S), green, M.Metal)
+			end
+			-- a heap of clippings inside, and a big glowing sign
+			part(skip, Vector3.new(3.8 * S, 1.3 * S, 0.8 * S), cf * CFrame.new(0, 0.9 * S, 0.9 * S), Color3.fromRGB(96, 170, 60), M.Grass, { name = "Heap" })
+			local sign = part(skip, Vector3.new(4 * S, 1 * S, 0.2), cf * CFrame.new(0, 2.5 * S, 1.45 * S), Color3.fromRGB(255, 205, 40), M.SmoothPlastic, { collide = false })
+			label(sign, "🗑 EMPTY YOUR BAG", BLACK)
+			-- the pad you stand on: neon ring on the ground
+			local pad = part(skip, Vector3.new(0.2, 3.2 * S, 3.2 * S), cf * CFrame.new(0, 0.12, -0.9 * S) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(255, 220, 60), M.Neon, { shape = Enum.PartType.Cylinder, collide = false, transparency = 0.35, name = "SellPad" })
+			-- the charger next to it
+			local cx = cf * CFrame.new(3.4 * S, 0, 0.8 * S)
+			part(skip, Vector3.new(0.9 * S, 2.2 * S, 0.9 * S), cx * CFrame.new(0, 1.1 * S, 0), Color3.fromRGB(30, 34, 40), M.Metal)
+			local glow = part(skip, Vector3.new(0.7 * S, 0.9 * S, 0.1), cx * CFrame.new(0, 1.5 * S, -0.46 * S), Color3.fromRGB(80, 255, 140), M.Neon, { collide = false })
+			label(glow, "⚡", BLACK)
+			local cpad = part(skip, Vector3.new(0.2, 2.2 * S, 2.2 * S), cx * CFrame.new(0, 0.12, -1.7 * S) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(80, 255, 140), M.Neon, { shape = Enum.PartType.Cylinder, collide = false, transparency = 0.35, name = "ChargePad" })
+			skip.Parent = model
+			table.insert(stations, { kind = "sell", pos = pad.Position, part = pad })
+			table.insert(stations, { kind = "charge", pos = cpad.Position, part = cpad })
+		end
+	end
+
 	-- spawn: out of the tunnel on the main side
 	local spawn = Instance.new("SpawnLocation")
 	spawn.Anchored = true
@@ -1581,21 +1750,30 @@ function B.build(club, parent)
 	label(nameBoard, string.upper(club.stadium), contrast(hex(club.primary)))
 
 	ctx.jobs = B.buildJobs(model, club, g, seed)
+	ctx.stations = stations
 	model.Parent = parent
 	return model, g, ctx
 end
 
 return B
 ]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="RBX9"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX8"><Properties><string name="Name">GrassServer</string><ProtectedString name="Source"><![CDATA[-- GrassServer (Script in ServerScriptService)
--- Owns the one true grass state. Reads every player's mower position ten
--- times a second, cuts the cells under it, pays cash, saves progress, runs
--- the weather and moves the server up the pyramid when a ground is done.
+-- The one true game state. Owns the grass, every player's career, bag,
+-- battery, cash and stars, the Mole King, the inspector's grade, the scout's
+-- offer and the climb from League Two to the Cup Final at Wembley.
+--
+-- A server is a PARTY of up to Config.PARTY_SIZE players on one ground.
+-- The first player in is the HEAD GROUNDSMAN: the server plays their career
+-- (their ground, their saved half-cut pitch). Everyone else is crew: they
+-- earn full pay, and if they are on the same ground in their own career it
+-- counts for them too. "My own pitch" sends a player to a private server.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Lighting = game:GetService("Lighting")
 local DataStoreService = game:GetService("DataStoreService")
+local MarketplaceService = game:GetService("MarketplaceService")
+local TeleportService = game:GetService("TeleportService")
 
 local folder = ReplicatedStorage:WaitForChild("GrassCutter")
 local Config = require(folder:WaitForChild("Config"))
@@ -1612,33 +1790,65 @@ local function remote(class, name)
 	r.Parent = remotes
 	return r
 end
-local CutEvent = remote("RemoteEvent", "Cut")            -- server -> all: { cell indices }
-local StadiumEvent = remote("RemoteEvent", "Stadium")    -- server -> all: clubId
-local AnnounceEvent = remote("RemoteEvent", "Announce")  -- server -> all/one: kind, a, b
-local PickEvent = remote("RemoteEvent", "Pick")          -- client -> server: clubId
+local CutEvent = remote("RemoteEvent", "Cut")            -- server -> all: { cell indices }, cutter's UserId
+local StadiumEvent = remote("RemoteEvent", "Stadium")    -- server -> all: clubId, version
+local AnnounceEvent = remote("RemoteEvent", "Announce")  -- server -> all/one: kind, a, b, c
+local SnipEvent = remote("RemoteEvent", "Snip")          -- client -> server: Vector3 (click tools)
+local EngineEvent = remote("RemoteEvent", "Engine")      -- client -> server: boolean (hold tools)
+local ActEvent = remote("RemoteEvent", "Act")            -- client -> server: "swap" | "sell" | "next" | "ownpitch" | "buypass" | "buyproduct"
+local BonkEvent = remote("RemoteEvent", "Bonk")          -- client -> server: mole part
 local GetState = remote("RemoteFunction", "GetState")    -- client -> server
-local BuyUpgrade = remote("RemoteFunction", "Buy")       -- client -> server: "Size" | "Speed" | "Cash"
+local BuyEvent = remote("RemoteFunction", "Buy")         -- client -> server: kind, key
+local AdminEvent = remote("RemoteFunction", "Admin")     -- client -> server: action, arg
 remotes.Parent = folder
 
 ---------------------------------------------------------------- the current ground
 local state = {
-	club = nil, grid = nil, model = nil,
+	club = nil, index = 1, grid = nil, model = nil,
 	cut = {}, cutCount = 0, version = 0, jobs = {}, jobsLeft = 0,
-	loading = true, completing = false,
-	weather = "Sunny",
+	golden = {}, secLeft = {}, secTotal = {},
+	stations = {},
+	loading = true, phase = "cut", -- "cut" | "moles" | "done"
+	weather = "Sunny", elapsed = 0, par = 600,
+	lead = nil, moles = {},
 }
 
 local function cutString()
-	local t = table.create and table.create(state.grid.total) or {}
+	local t = table.create(state.grid.total)
 	for i = 1, state.grid.total do
 		t[i] = state.cut[i] and "1" or "0"
 	end
 	return table.concat(t)
 end
 
-GetState.OnServerInvoke = function()
-	while state.loading do task.wait(0.2) end
-	return state.club.id, cutString(), state.version
+-- Run-length code for saving a half-cut pitch: "12,40,3,..." alternating
+-- runs of uncut then cut squares.
+local function encodeCut()
+	local out, run, cur = {}, 0, false
+	for i = 1, state.grid.total do
+		local v = state.cut[i] == true
+		if v == cur then
+			run = run + 1
+		else
+			out[#out + 1] = tostring(run)
+			cur = v
+			run = 1
+		end
+	end
+	out[#out + 1] = tostring(run)
+	return table.concat(out, ",")
+end
+local function decodeCut(str, total)
+	local cut, i, cur = {}, 1, false
+	for n in string.gmatch(str or "", "%d+") do
+		local k = tonumber(n) or 0
+		if cur then
+			for j = i, math.min(total, i + k - 1) do cut[j] = true end
+		end
+		i = i + k
+		cur = not cur
+	end
+	return cut
 end
 
 ---------------------------------------------------------------- weather
@@ -1729,66 +1939,165 @@ local function rollWeather(club)
 	return "Sunny"
 end
 
+
 ---------------------------------------------------------------- player data
 local store = nil
-pcall(function() store = DataStoreService:GetDataStore("GrassCutter_v1") end)
-local data = {} -- [player] = { Cash, Size, Speed, CashLv, Cells, Grounds }
+pcall(function() store = DataStoreService:GetDataStore("GrassCutter_v5") end)
+local data = {}     -- [player] = career table (saved)
+local loaded = {}   -- [player] = true once their save loaded (never save over a failed load)
+local engineWant = {} -- [player] = holding the mow button
+local lastSnip = {}
 
 local function defaults()
-	return { Cash = 0, Size = 1, Speed = 1, CashLv = 1, Cells = 0, Grounds = 0, Tool = 1 }
+	local up, perk = {}, {}
+	for _, k in ipairs(Config.UPGRADE_ORDER) do up[k] = 1 end
+	for _, k in ipairs(Config.PERK_ORDER) do perk[k] = 1 end
+	return {
+		Version = 5,
+		Cash = 0, Stars = 0, Season = 1, Ground = 1, Rating = Config.START_RATING,
+		Tool = 1, Up = up, Perk = perk, Grades = "", Cells = 0,
+		Bag = 0, BagValue = 0, Power = 0, Spares = 0,
+		Daily = { day = 0, streak = 0 }, Quest = 1, QuestN = 0,
+		Save = nil, -- { ground = i, cut = "rle", jobs = "1,4", secs = 0 }
+		Pass = {},
+	}
 end
+
+local function isAdmin(player)
+	if RunService:IsStudio() then return true end
+	if game.CreatorType == Enum.CreatorType.User and player.UserId == game.CreatorId then return true end
+	return table.find(Config.ADMINS, player.UserId) ~= nil
+end
+
+local function toolOf(d) return Config.TOOLS[d.Tool] or Config.TOOLS[1] end
+
+local function bagMax(d)
+	local n = Config.bagSize(d)
+	if d.Pass.InfiniteBag then n = n * 3 end
+	return n
+end
+
+local function powerMax(d) return Config.powerSeconds(d) end
 
 local function pushStats(player)
 	local d = data[player]
 	if not d then return end
 	player:SetAttribute("Cash", d.Cash)
-	player:SetAttribute("SizeLv", d.Size)
-	player:SetAttribute("SpeedLv", d.Speed)
-	player:SetAttribute("CashLv", d.CashLv)
-	player:SetAttribute("Tool", d.Tool or 1)
+	player:SetAttribute("Stars", d.Stars)
+	player:SetAttribute("Rating", math.floor(d.Rating * 10 + 0.5) / 10)
+	player:SetAttribute("Season", d.Season)
+	player:SetAttribute("Ground", d.Ground)
+	player:SetAttribute("Grades", d.Grades)
+	player:SetAttribute("Tool", d.Tool)
+	player:SetAttribute("Bag", d.Bag)
+	player:SetAttribute("BagMax", bagMax(d))
+	player:SetAttribute("BagValue", d.BagValue)
+	player:SetAttribute("Power", d.Power)
+	player:SetAttribute("PowerMax", powerMax(d))
+	player:SetAttribute("Spares", d.Spares)
+	player:SetAttribute("Quest", d.Quest)
+	player:SetAttribute("QuestN", d.QuestN)
+	for k, v in pairs(d.Up) do player:SetAttribute("Up_" .. k, v) end
+	for k, v in pairs(d.Perk) do player:SetAttribute("Perk_" .. k, v) end
+	for k in pairs(Config.PASSES) do player:SetAttribute("Pass_" .. k, d.Pass[k] == true) end
+	player:SetAttribute("IsAdmin", isAdmin(player))
+	player:SetAttribute("Lead", state.lead == player)
 	local ls = player:FindFirstChild("leaderstats")
 	if ls then
 		ls.Cash.Value = math.floor(d.Cash)
-		ls.Grounds.Value = d.Grounds
-		ls.Cut.Value = d.Cells
+		ls.Ground.Value = d.Ground
+		ls.Rating.Value = math.floor(d.Rating)
 	end
 end
 
 local function save(player)
 	local d = data[player]
-	if not (store and d) then return end
-	pcall(function() store:SetAsync("p_" .. player.UserId, d) end)
+	if not (store and d and loaded[player]) then return end
+	-- the head groundsman's half-cut pitch is saved with their career
+	if state.lead == player and state.grid and state.phase == "cut" and state.index == d.Ground then
+		local jobs = {}
+		for i, j in ipairs(state.jobs) do if j.done then jobs[#jobs + 1] = tostring(i) end end
+		d.Save = { ground = d.Ground, cut = encodeCut(), jobs = table.concat(jobs, ","), secs = math.floor(state.elapsed) }
+	end
+	local copy = table.clone(d)
+	copy.Pass = nil -- passes are checked fresh every join
+	local ok, err = pcall(function()
+		store:UpdateAsync("p_" .. player.UserId, function() return copy end)
+	end)
+	if not ok then warn("[GrassCutter] save failed for " .. player.Name .. ": " .. tostring(err)) end
 end
 
----------------------------------------------------------------- the tools
-local function toolOf(player)
+-- the tutorial / quest chain (shown on the left of the screen)
+local QUESTS = {
+	{ text = "Snip 20 clumps of grass", need = 20, kind = "cells" },
+	{ text = "Empty your bag at a skip 🗑", need = 1, kind = "sell" },
+	{ text = "Buy the garden shears", need = 2, kind = "tool" },
+	{ text = "Clear a whole section of the pitch", need = 1, kind = "section" },
+	{ text = "Fix a pitch job (hold E on it)", need = 1, kind = "job" },
+	{ text = "Buy the electric push mower", need = 3, kind = "tool" },
+	{ text = "Charge or swap your battery ⚡", need = 1, kind = "charge" },
+	{ text = "Finish the ground: EVERY blade", need = 1, kind = "ground" },
+	{ text = "Reach a 50 rating", need = 50, kind = "rating" },
+	{ text = "Buy the ride-on mower", need = 6, kind = "tool" },
+}
+folder:SetAttribute("QuestCount", #QUESTS)
+for i, q in ipairs(QUESTS) do folder:SetAttribute("Quest" .. i, q.text .. "|" .. q.need) end
+
+local addCash -- defined below
+local function questEvent(player, kind, amount)
 	local d = data[player]
-	return Config.TOOLS[d and d.Tool or 1] or Config.TOOLS[1]
+	if not d then return end
+	local q = QUESTS[d.Quest]
+	if not q or q.kind ~= kind then return end
+	if kind == "tool" then
+		d.QuestN = d.Tool
+	elseif kind == "rating" then
+		d.QuestN = math.floor(d.Rating)
+	else
+		d.QuestN = d.QuestN + (amount or 1)
+	end
+	if d.QuestN >= q.need then
+		local reward = math.floor(60 * d.Quest * Config.groundPay(d.Ground))
+		d.Quest = d.Quest + 1
+		d.QuestN = 0
+		d.Stars = d.Stars + 1
+		addCash(player, reward, true)
+		AnnounceEvent:FireClient(player, "quest", q.text, reward)
+		-- the next one may already be done (e.g. you bought shears early)
+		local nq = QUESTS[d.Quest]
+		if nq and (nq.kind == "tool" or nq.kind == "rating") then task.defer(questEvent, player, nq.kind) end
+	end
+	pushStats(player)
 end
 
-local function mowerRadius(player)
+addCash = function(player, amount, raw)
 	local d = data[player]
-	return Config.cutRadiusMetres(d and d.Size or 1, d and d.Tool or 1) * S
+	if not d then return end
+	if not raw and d.Pass.DoubleCash then amount = amount * 2 end
+	d.Cash = d.Cash + amount
 end
 
-local function baseSpeed(player)
-	local d = data[player]
-	return Config.walkSpeed(d and d.Speed or 1) + toolOf(player).speed
+-- what one square of grass is worth to this player right now
+local function squareValue(d)
+	return Config.groundPay(state.index) * Config.payMultiplier(d) * (workspace:GetAttribute("WeatherMult") or 1)
 end
 
+---------------------------------------------------------------- the tools you hold
 local function giveMower(player)
 	local char = player.Character
 	if not char then return end
 	local hrp = char:FindFirstChild("HumanoidRootPart")
 	local hum = char:FindFirstChildOfClass("Humanoid")
 	if not (hrp and hum) then return end
+	local d = data[player]
+	if not d then return end
 	local old = char:FindFirstChild("Mower")
 	if old then old:Destroy() end
-	hum.WalkSpeed = baseSpeed(player)
+	hum.WalkSpeed = Config.walkSpeed(d)
 
-	local tool = toolOf(player)
+	local tool = toolOf(d)
 	local colour = Color3.fromHex(tool.colour)
-	local r = mowerRadius(player)
+	local r = Config.cutRadiusMetres(d) * S
 	local mower = Instance.new("Model")
 	mower.Name = "Mower"
 	local floorY = -(hum.HipHeight + hrp.Size.Y / 2)
@@ -1872,37 +2181,72 @@ local function giveMower(player)
 			end
 		end
 	end
-	if Config.SOUNDS.mower ~= "" and tool.kind ~= "hand" then
-		local s = Instance.new("Sound")
-		s.SoundId = Config.SOUNDS.mower; s.Looped = true; s.Volume = 0.25; s.RollOffMaxDistance = 80
-		s.Parent = mower:FindFirstChild("Deck")
-		s:Play()
+	local deck = mower:FindFirstChild("Deck")
+	if deck and tool.action == "hold" then
+		-- exhaust smoke and a spray of clippings: switched on by each player's
+		-- own screen while that mower's engine runs (the Engine attribute)
+		local smoke = Instance.new("ParticleEmitter")
+		smoke.Name = "Exhaust"
+		smoke.Enabled = false
+		smoke.Rate = 18
+		smoke.Lifetime = NumberRange.new(0.6, 1.2)
+		smoke.Speed = NumberRange.new(2, 4)
+		smoke.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.4), NumberSequenceKeypoint.new(1, 1.6) })
+		smoke.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(1, 1) })
+		smoke.Color = ColorSequence.new(Color3.fromRGB(120, 120, 120))
+		smoke.EmissionDirection = Enum.NormalId.Top
+		smoke.Parent = deck
+		local spray = Instance.new("ParticleEmitter")
+		spray.Name = "Spray"
+		spray.Enabled = false
+		spray.Rate = 60
+		spray.Lifetime = NumberRange.new(0.4, 0.8)
+		spray.Speed = NumberRange.new(10, 18)
+		spray.SpreadAngle = Vector2.new(35, 35)
+		spray.Acceleration = Vector3.new(0, -50, 0)
+		spray.Size = NumberSequence.new(0.35, 0.1)
+		spray.Rotation = NumberRange.new(0, 360)
+		spray.RotSpeed = NumberRange.new(-400, 400)
+		spray.Color = ColorSequence.new(Color3.fromRGB(190, 255, 90), Color3.fromRGB(60, 170, 40))
+		spray.EmissionDirection = Enum.NormalId.Back
+		spray.Parent = deck
+		if Config.SOUNDS.mower ~= "" then
+			local s = Instance.new("Sound")
+			s.Name = "EngineSound"
+			s.SoundId = Config.SOUNDS.mower; s.Looped = true; s.Volume = 0.3; s.RollOffMaxDistance = 90
+			s.Parent = deck
+		end
 	end
 	mower.Parent = char
 end
 
+
 ---------------------------------------------------------------- cutting
-local lastPos = {}
 local pendingCut = {}
+local lastPos = {}
+local completeGround -- defined below
+local startMoles -- defined below
 
-local function payPerCell(player)
-	local d = data[player]
-	local div = Config.DIVISION_PAY[state.club.division] or 1
-	return div * Config.cashMultiplier(d.CashLv) * (workspace:GetAttribute("WeatherMult") or 1)
-end
-
+-- Cut every square whose centre is within r studs of (x, z). Pays into the
+-- cutter's bag. Returns how many squares were cut.
 local function cutAt(player, x, z, r)
 	local g = state.grid
+	local d = data[player]
+	if not (g and d) then return 0 end
+	local room = bagMax(d) - d.Bag
+	if room <= 0 then return 0 end
 	local reach = r + math.max(g.csx, g.csz) * 0.35
 	local ix0 = math.max(0, math.floor((x - reach + g.gx) / g.csx))
 	local ix1 = math.min(g.nx - 1, math.floor((x + reach + g.gx) / g.csx))
 	local iz0 = math.max(0, math.floor((z - reach + g.gz) / g.csz))
 	local iz1 = math.min(g.nz - 1, math.floor((z + reach + g.gz) / g.csz))
-	local count = 0
+	local count, golden = 0, 0
 	local r2 = reach * reach
+	local clearedSections = {}
 	for iz = iz0, iz1 do
 		local cz = -g.gz + (iz + 0.5) * g.csz
 		for ix = ix0, ix1 do
+			if count >= room then break end
 			local cx = -g.gx + (ix + 0.5) * g.csx
 			local dx, dz = cx - x, cz - z
 			if dx * dx + dz * dz <= r2 then
@@ -1912,70 +2256,190 @@ local function cutAt(player, x, z, r)
 					state.cutCount = state.cutCount + 1
 					pendingCut[#pendingCut + 1] = idx
 					count = count + 1
+					if state.golden[idx] then golden = golden + 1 end
+					local sec = Builder.sectionOf(g, idx)
+					state.secLeft[sec] = state.secLeft[sec] - 1
+					if state.secLeft[sec] == 0 then clearedSections[#clearedSections + 1] = sec end
 				end
 			end
 		end
+	end
+	if count > 0 then
+		local v = squareValue(d)
+		d.Bag = d.Bag + count
+		d.BagValue = d.BagValue + count * v
+		d.Cells = d.Cells + count
+		if golden > 0 then
+			local gp = golden * Config.GOLDEN_PAY * v * (1 + 0.3 * ((d.Perk.Lucky or 1) - 1))
+			addCash(player, gp)
+			d.Stars = d.Stars + golden
+			AnnounceEvent:FireClient(player, "golden", gp, golden)
+		end
+		for _, sec in ipairs(clearedSections) do
+			local bonus = state.secTotal[sec] * Config.SECTION_BONUS * v
+			addCash(player, bonus)
+			d.Stars = d.Stars + Config.SECTION_STARS
+			AnnounceEvent:FireAllClients("section", player.DisplayName, sec, bonus, player.UserId)
+			questEvent(player, "section")
+		end
+		questEvent(player, "cells", count)
+		if d.Bag >= bagMax(d) then AnnounceEvent:FireClient(player, "bagfull") end
 	end
 	return count
 end
 
-local completeStadium -- defined below
 local function isDone()
 	return state.grid and state.cutCount >= state.grid.total and state.jobsLeft <= 0
 end
 
-local function mowTick()
-	if state.loading or state.completing then return end
+local function flushCuts(byPlayer)
+	if #pendingCut > 0 then
+		CutEvent:FireAllClients(pendingCut, byPlayer and byPlayer.UserId or 0)
+		pendingCut = {}
+		workspace:SetAttribute("Progress", state.cutCount)
+		if state.phase == "cut" and isDone() then startMoles() end
+	end
+end
+
+-- click tools: the client sends where it clicked; the server checks reach and rate
+SnipEvent.OnServerEvent:Connect(function(player, pos)
+	if typeof(pos) ~= "Vector3" or state.loading or state.phase ~= "cut" then return end
+	local d = data[player]
+	local char = player.Character
+	local hrp = char and char:FindFirstChild("HumanoidRootPart")
+	if not (d and hrp) then return end
+	local tool = toolOf(d)
+	if tool.action ~= "click" then return end
+	local now = os.clock()
+	if now - (lastSnip[player] or 0) < 0.85 / Config.snipRate(d) then return end
+	lastSnip[player] = now
+	local r = Config.cutRadiusMetres(d) * S
+	local flat = Vector3.new(pos.X - hrp.Position.X, 0, pos.Z - hrp.Position.Z)
+	if flat.Magnitude > Config.CLICK_REACH + r then return end
+	if d.Bag >= bagMax(d) then
+		AnnounceEvent:FireClient(player, "bagfull")
+		return
+	end
+	local n = cutAt(player, pos.X, pos.Z, r)
+	if n > 0 then
+		pushStats(player)
+		flushCuts(player)
+	end
+end)
+
+EngineEvent.OnServerEvent:Connect(function(player, on)
+	engineWant[player] = on == true
+end)
+
+-- empty the bag: cash for every square in it
+local function sell(player, where)
+	local d = data[player]
+	if not d or d.Bag <= 0 then return end
+	local amount = d.BagValue
+	local squares = d.Bag
+	d.Bag, d.BagValue = 0, 0
+	addCash(player, amount)
+	pushStats(player)
+	AnnounceEvent:FireClient(player, "sold", amount, squares, where)
+	questEvent(player, "sell")
+end
+
+local charging = {}
+local fullWarned = {}
+local function tick(dt)
+	if state.loading or not state.grid then return end
 	local g = state.grid
+	if state.phase == "cut" then state.elapsed = state.elapsed + dt end
 	for _, player in ipairs(Players:GetPlayers()) do
 		local d = data[player]
 		local char = player.Character
-		local deck = char and char:FindFirstChild("Mower") and char.Mower:FindFirstChild("Deck")
 		local hum = char and char:FindFirstChildOfClass("Humanoid")
-		if d and deck and hum and hum.Health > 0 then
-			local pos = deck.Position
-			local r = mowerRadius(player)
+		local hrp = char and char:FindFirstChild("HumanoidRootPart")
+		if d and hum and hrp and hum.Health > 0 then
+			local tool = toolOf(d)
+			-- skips and chargers
+			for _, st in ipairs(state.stations) do
+				local dx, dz = hrp.Position.X - st.pos.X, hrp.Position.Z - st.pos.Z
+				if dx * dx + dz * dz < 81 then
+					if st.kind == "sell" and d.Bag > 0 then
+						sell(player, "skip")
+					elseif st.kind == "charge" and tool.action == "hold" and d.Power < powerMax(d) then
+						d.Power = math.min(powerMax(d), d.Power + powerMax(d) * dt * 0.8)
+						if not charging[player] then
+							charging[player] = true
+							AnnounceEvent:FireClient(player, "charging")
+						end
+						if d.Power >= powerMax(d) then
+							charging[player] = nil
+							AnnounceEvent:FireClient(player, "charged")
+							questEvent(player, "charge")
+						end
+						pushStats(player)
+					end
+				end
+			end
 			-- mud and puddles slow you down until they are cleared
 			local slow = 1
-			local hp = char:FindFirstChild("HumanoidRootPart")
-			if hp then
-				for _, j in ipairs(state.jobs) do
-					if j.slow and not j.done then
-						local dx, dz = hp.Position.X - j.x, hp.Position.Z - j.z
-						if dx * dx + dz * dz < j.r * j.r then slow = math.min(slow, j.slow) end
-					end
+			for _, j in ipairs(state.jobs) do
+				if j.slow and not j.done then
+					local dx, dz = hrp.Position.X - j.x, hrp.Position.Z - j.z
+					if dx * dx + dz * dz < j.r * j.r then slow = math.min(slow, j.slow) end
 				end
 			end
-			local want = baseSpeed(player) * slow
+			local want = Config.walkSpeed(d) * slow
 			if math.abs(hum.WalkSpeed - want) > 0.1 then hum.WalkSpeed = want end
-			local onPitch = pos.Y < 8 and math.abs(pos.X) < g.gx + r and math.abs(pos.Z) < g.gz + r
-			if onPitch then
-				local cells = 0
-				local from = lastPos[player]
-				if from and (from - pos).Magnitude < 60 then
-					local dist = (Vector3.new(pos.X, 0, pos.Z) - Vector3.new(from.X, 0, from.Z)).Magnitude
-					local steps = math.max(1, math.ceil(dist / math.max(1, r * 0.8)))
-					for i = 1, steps do
-						local p = from:Lerp(pos, i / steps)
-						cells = cells + cutAt(player, p.X, p.Z, r)
+
+			-- hold tools: mow while the engine runs and there is power
+			local running = false
+			if tool.action == "hold" and engineWant[player] and state.phase == "cut" then
+				if d.Pass.EndlessPower then d.Power = powerMax(d) end
+				if d.Bag >= bagMax(d) then
+					-- a full bag: the blades stop, the battery is saved
+					if not fullWarned[player] then
+						fullWarned[player] = true
+						AnnounceEvent:FireClient(player, "bagfull")
 					end
-				else
-					cells = cutAt(player, pos.X, pos.Z, r)
-				end
-				if cells > 0 then
-					d.Cash = d.Cash + cells * payPerCell(player)
-					d.Cells = d.Cells + cells
-					pushStats(player)
+				elseif d.Power > 0 then
+					fullWarned[player] = nil
+					running = true
+					d.Power = math.max(0, d.Power - dt)
+					if d.Power <= 0 then
+						AnnounceEvent:FireClient(player, "flat", tool.fuel or "battery", d.Spares)
+					end
 				end
 			end
-			lastPos[player] = pos
+			if player:GetAttribute("Engine") ~= running then player:SetAttribute("Engine", running) end
+			local deck = char:FindFirstChild("Mower") and char.Mower:FindFirstChild("Deck")
+			if running and deck then
+				local pos = deck.Position
+				local r = Config.cutRadiusMetres(d) * S
+				local onPitch = pos.Y < 10 and math.abs(pos.X) < g.gx + r and math.abs(pos.Z) < g.gz + r
+				if onPitch then
+					local cells = 0
+					local from = lastPos[player]
+					if from and (from - pos).Magnitude < 80 then
+						local dist = (Vector3.new(pos.X, 0, pos.Z) - Vector3.new(from.X, 0, from.Z)).Magnitude
+						local steps = math.max(1, math.ceil(dist / math.max(1, r * 0.8)))
+						for i = 1, steps do
+							local p = from:Lerp(pos, i / steps)
+							cells = cells + cutAt(player, p.X, p.Z, r)
+						end
+					else
+						cells = cutAt(player, pos.X, pos.Z, r)
+					end
+					if cells > 0 then flushCuts(player) end
+				end
+				lastPos[player] = pos
+			else
+				lastPos[player] = nil
+			end
+			if running then
+				-- the battery bar moves smoothly without flooding attributes
+				player:SetAttribute("Power", math.floor(d.Power * 10) / 10)
+				player:SetAttribute("Bag", d.Bag)
+				player:SetAttribute("BagValue", d.BagValue)
+			end
 		end
-	end
-	if #pendingCut > 0 then
-		CutEvent:FireAllClients(pendingCut)
-		pendingCut = {}
-		workspace:SetAttribute("Progress", state.cutCount)
-		if isDone() then completeStadium() end
 	end
 end
 
@@ -1986,17 +2450,58 @@ local function respawnAll()
 	end
 end
 
-local function loadStadium(club)
+-- Par time: how long a decent groundsman with your kit would take.
+local function parFor(d, g, jobs)
+	local tool = toolOf(d)
+	local cellArea = g.csx * g.csz
+	local seconds
+	if tool.action == "click" then
+		local r = Config.cutRadiusMetres(d) * S
+		local perSnip = math.max(1, math.pi * r * r / cellArea)
+		seconds = g.total / (Config.snipRate(d) * perSnip * 0.55)
+	else
+		local width = 2 * Config.cutRadiusMetres(d) * S
+		seconds = g.total * cellArea / (width * Config.walkSpeed(d) * 0.55)
+	end
+	local trips = g.total / math.max(1, bagMax(d))
+	return seconds + trips * 18 + #jobs * 12 + 40
+end
+
+local function clearMoles()
+	for _, m in ipairs(state.moles) do if m.Parent then m:Destroy() end end
+	state.moles = {}
+end
+
+local function loadGround(index, restore)
 	state.loading = true
 	state.version = state.version + 1
-	if state.model then state.model:Destroy() end
-	local model, grid, ctx = Builder.build(club, workspace)
-	state.model, state.grid, state.club = model, grid, club
 	local myVersion = state.version
+	clearMoles()
+	if state.model then state.model:Destroy() end
+	index = math.clamp(index, 1, Clubs.count)
+	local club = Clubs.list[index]
+	local model, grid, ctx = Builder.build(club, workspace)
+	state.model, state.grid, state.club, state.index = model, grid, club, index
+	state.cut, state.cutCount = {}, 0
+	state.golden = Builder.goldenCells(club, grid)
+	state.stations = ctx.stations or {}
+	state.elapsed = 0
+	state.phase = "cut"
+	pendingCut = {}
+	lastPos = {}
+	-- sections
+	state.secLeft, state.secTotal = {}, {}
+	for idx = 1, grid.total do
+		local sec = Builder.sectionOf(grid, idx)
+		state.secTotal[sec] = (state.secTotal[sec] or 0) + 1
+	end
+	-- jobs
 	local jobs = ctx.jobs or {}
+	state.jobs = jobs
+	state.jobsLeft = #jobs
 	for _, j in ipairs(jobs) do
 		j.prompt.Triggered:Connect(function(player)
-			if j.done or state.version ~= myVersion then return end
+			if j.done or state.version ~= myVersion or state.phase ~= "cut" then return end
 			j.done = true
 			state.jobsLeft = state.jobsLeft - 1
 			workspace:SetAttribute("JobsLeft", state.jobsLeft)
@@ -2011,125 +2516,483 @@ local function loadStadium(club)
 			end
 			local d = data[player]
 			if d then
-				local pay = (Config.JOB_PAY[j.kind] or 50) * payPerCell(player)
-				d.Cash = d.Cash + pay
+				addCash(player, (Config.JOB_PAY[j.kind] or 50) * squareValue(d))
 				pushStats(player)
+				questEvent(player, "job")
 			end
 			AnnounceEvent:FireAllClients("job", player.DisplayName, j.label, j.kind)
-			if isDone() then completeStadium() end
+			if isDone() then startMoles() end
 		end)
 	end
-	state.cut, state.cutCount = {}, 0
-	state.jobs = {}
-	state.jobsLeft = 0
-	pendingCut = {}
-	lastPos = {}
+	-- restore a half-cut pitch from the head groundsman's save
+	if restore and restore.ground == index then
+		state.cut = decodeCut(restore.cut, grid.total)
+		for idx in pairs(state.cut) do
+			state.cutCount = state.cutCount + 1
+		end
+		for n in string.gmatch(restore.jobs or "", "%d+") do
+			local j = jobs[tonumber(n)]
+			if j and not j.done then
+				j.done = true
+				state.jobsLeft = state.jobsLeft - 1
+				j.prompt:Destroy()
+				if j.kind == "line" then
+					j.part.Color = Color3.fromRGB(245, 245, 245); j.part.Transparency = 0
+				elseif j.kind == "goal" then
+					j.part.CFrame = j.fixed
+					for _, nn in ipairs(j.nets) do nn.Transparency = 0.6 end
+				else
+					j.part:Destroy()
+				end
+			end
+		end
+		state.elapsed = restore.secs or 0
+	end
+	for sec, total in pairs(state.secTotal) do state.secLeft[sec] = total end
+	for idx in pairs(state.cut) do
+		local sec = Builder.sectionOf(grid, idx)
+		state.secLeft[sec] = state.secLeft[sec] - 1
+	end
+	local leadData = state.lead and data[state.lead]
+	state.par = leadData and parFor(leadData, grid, jobs) or 600
+
 	workspace:SetAttribute("ClubId", club.id)
+	workspace:SetAttribute("GroundIndex", index)
 	workspace:SetAttribute("Total", grid.total)
-	workspace:SetAttribute("Progress", 0)
+	workspace:SetAttribute("Progress", state.cutCount)
 	workspace:SetAttribute("BladesPerCell", grid.bladesPerCell)
-	state.jobs = jobs
-	state.jobsLeft = #jobs
-	workspace:SetAttribute("JobsLeft", #jobs)
+	workspace:SetAttribute("JobsLeft", state.jobsLeft)
+	workspace:SetAttribute("Phase", "cut")
+	workspace:SetAttribute("Par", math.floor(state.par))
+	workspace:SetAttribute("LeadName", state.lead and state.lead.DisplayName or "")
 	setWeather(rollWeather(club))
 	state.loading = false
-	state.completing = false
 	StadiumEvent:FireAllClients(club.id, state.version)
 	respawnAll()
-	print(("[GrassCutter] Loaded %s (%s): %d grass cells, weather %s"):format(club.stadium, club.name, grid.total, state.weather))
+	print(("[GrassCutter] Ground %d/%d %s (%s): %d squares, x%.2f size, weather %s"):format(index, Clubs.count, club.stadium, club.name, grid.total, club.scale or 1, state.weather))
+	if isDone() then task.defer(startMoles) end
 end
 
-completeStadium = function()
-	if state.completing then return end
-	state.completing = true
-	local club = state.club
-	local i = Clubs.indexOf(club.id) or 0
-	local nextClub = Clubs.list[(i % Clubs.count) + 1]
-	local bonusPerCell = Config.DIVISION_PAY[club.division] or 1
-	for _, player in ipairs(Players:GetPlayers()) do
-		local d = data[player]
-		if d then
-			d.Cash = d.Cash + Config.COMPLETE_BONUS_CELLS * bonusPerCell * Config.cashMultiplier(d.CashLv)
-			d.Grounds = d.Grounds + 1
-			pushStats(player)
-			save(player)
-		end
+---------------------------------------------------------------- the Mole King
+-- When the last blade falls, moles pop up all over the pitch. Bonk them all
+-- (click them, or run into them) and the inspector arrives.
+local function placeMole(m)
+	local g = state.grid
+	local x = (math.random() * 2 - 1) * (g.L / 2 - 6)
+	local z = (math.random() * 2 - 1) * (g.W / 2 - 6)
+	m.CFrame = CFrame.new(x, 0.9, z)
+	m:SetAttribute("Pop", os.clock())
+end
+
+local function bonk(player, m)
+	if state.phase ~= "moles" or not m or not m.Parent or m:GetAttribute("Bonked") then return end
+	m:SetAttribute("Bonked", true)
+	AnnounceEvent:FireAllClients("bonk", player.DisplayName, m.Position)
+	task.delay(0.3, function() if m.Parent then m:Destroy() end end)
+	local left = 0
+	for _, o in ipairs(state.moles) do if o.Parent and not o:GetAttribute("Bonked") then left = left + 1 end end
+	workspace:SetAttribute("MolesLeft", left)
+	if left == 0 then completeGround() end
+end
+
+startMoles = function()
+	if state.phase ~= "cut" then return end
+	state.phase = "moles"
+	workspace:SetAttribute("Phase", "moles")
+	local n = Config.MOLES[state.club.division] or 8
+	local king = math.random(1, n)
+	local moleFolder = Instance.new("Folder")
+	moleFolder.Name = "Moles"
+	moleFolder.Parent = state.model
+	for i = 1, n do
+		local m = Instance.new("Part")
+		m.Name = "Mole"
+		m.Shape = Enum.PartType.Ball
+		local big = i == king
+		m.Size = big and Vector3.new(5, 5, 5) or Vector3.new(3, 3, 3)
+		m.Color = big and Color3.fromRGB(70, 50, 40) or Color3.fromRGB(90, 70, 55)
+		m.Material = Enum.Material.Fabric
+		m.Anchored = true
+		m.CanCollide = false
+		m:SetAttribute("King", big)
+		placeMole(m)
+		m.Parent = moleFolder
+		table.insert(state.moles, m)
 	end
-	local promoted = nextClub.division ~= club.division
-	AnnounceEvent:FireAllClients("complete", club.stadium, nextClub.stadium, promoted and nextClub.division or nil)
-	task.delay(Config.NEXT_STADIUM_DELAY, function()
-		if state.club == club then loadStadium(nextClub) end
+	workspace:SetAttribute("MolesLeft", n)
+	AnnounceEvent:FireAllClients("moles", n)
+	-- moles duck and pop up somewhere else every few seconds: a chase
+	local myVersion = state.version
+	task.spawn(function()
+		while state.phase == "moles" and state.version == myVersion do
+			task.wait(3.5)
+			for _, m in ipairs(state.moles) do
+				if m.Parent and not m:GetAttribute("Bonked") and math.random() < 0.5 then placeMole(m) end
+			end
+		end
 	end)
 end
 
----------------------------------------------------------------- players
-local function canPick(player)
-	if Config.ANYONE_CAN_PICK or RunService:IsStudio() then return true end
-	if game.CreatorType == Enum.CreatorType.User and player.UserId == game.CreatorId then return true end
-	return table.find(Config.ADMINS, player.UserId) ~= nil
-end
+BonkEvent.OnServerEvent:Connect(function(player, m)
+	if typeof(m) ~= "Instance" or not m:IsA("BasePart") or m.Name ~= "Mole" then return end
+	local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if not hrp then return end
+	if (hrp.Position - m.Position).Magnitude > Config.CLICK_REACH + 20 then return end
+	bonk(player, m)
+end)
 
-local function findClub(text)
-	text = string.lower(text)
-	if Clubs.get(text) then return Clubs.get(text) end
-	for _, c in ipairs(Clubs.list) do
-		if string.find(string.lower(c.name), text, 1, true) or string.find(string.lower(c.stadium), text, 1, true) then return c end
+---------------------------------------------------------------- full time: grade, rating, scout
+local nextTimer = 0
+local function gradeFor(ratio)
+	for _, gr in ipairs(Config.GRADES) do
+		if ratio <= gr.under then return gr end
 	end
-	return nil
+	return Config.GRADES[#Config.GRADES]
 end
 
-local function pick(player, clubId)
-	if typeof(clubId) ~= "string" then return end
-	if not canPick(player) then
-		AnnounceEvent:FireClient(player, "info", "Only the host can change the stadium")
+local function setGradeAt(grades, i, letter)
+	if #grades < i then grades = grades .. string.rep("-", i - #grades) end
+	return string.sub(grades, 1, i - 1) .. letter .. string.sub(grades, i + 1)
+end
+
+local loadForLead -- defined below
+completeGround = function()
+	if state.phase == "done" then return end
+	state.phase = "done"
+	workspace:SetAttribute("Phase", "done")
+	clearMoles()
+	local club, index = state.club, state.index
+	local ratio = state.elapsed / math.max(1, state.par)
+	local gr = gradeFor(ratio)
+	local nextIndex = index + 1
+	local seasonOver = nextIndex > Clubs.count
+	local nextClub = seasonOver and Clubs.list[1] or Clubs.list[nextIndex]
+	for _, player in ipairs(Players:GetPlayers()) do
+		local d = data[player]
+		if d then
+			local mine = d.Ground == index
+			local fee = Config.SIGNING_FEE_CELLS * Config.groundPay(seasonOver and 1 or nextIndex) * Config.payMultiplier(d)
+			local result = {
+				grade = gr.letter, words = gr.words, colour = gr.colour,
+				time = math.floor(state.elapsed), par = math.floor(state.par),
+				club = club.id, nextClub = nextClub.id, seasonOver = seasonOver,
+				mine = mine, lead = state.lead == player,
+			}
+			if mine then
+				local before = d.Rating
+				d.Rating = math.min(99, d.Rating + gr.rating)
+				d.Stars = d.Stars + gr.stars + Config.MOLE_STARS
+				d.Grades = setGradeAt(d.Grades, index, gr.letter)
+				addCash(player, fee)
+				d.Save = nil
+				if seasonOver then
+					d.Season = d.Season + 1
+					d.Ground = 1
+					d.Grades = ""
+				else
+					d.Ground = nextIndex
+				end
+				result.ratingFrom, result.ratingTo = before, d.Rating
+				result.stars = gr.stars + Config.MOLE_STARS
+				result.fee = fee
+				questEvent(player, "ground")
+				questEvent(player, "rating")
+			else
+				-- crew: helped on someone else's ground
+				addCash(player, fee * 0.5)
+				d.Stars = d.Stars + Config.MOLE_STARS
+				result.fee = fee * 0.5
+				result.stars = Config.MOLE_STARS
+			end
+			pushStats(player)
+			AnnounceEvent:FireClient(player, "finished", result)
+			task.spawn(save, player)
+		end
+	end
+	local myVersion = state.version
+	nextTimer = os.clock() + Config.NEXT_GROUND_DELAY
+	task.delay(Config.NEXT_GROUND_DELAY, function()
+		if state.version == myVersion and state.phase == "done" then loadForLead() end
+	end)
+end
+
+-- the server plays the head groundsman's career
+loadForLead = function()
+	local lead = state.lead
+	local d = lead and data[lead]
+	if not d then
+		loadGround(1, nil)
 		return
 	end
-	local club = findClub(clubId)
-	if club then
-		AnnounceEvent:FireAllClients("info", player.DisplayName .. " picked " .. club.stadium)
-		loadStadium(club)
-	end
+	loadGround(d.Ground, d.Save)
 end
-PickEvent.OnServerEvent:Connect(pick)
 
-BuyUpgrade.OnServerInvoke = function(player, key)
+local function chooseLead()
+	if state.lead and state.lead.Parent and data[state.lead] then return false end
+	state.lead = nil
+	for _, p in ipairs(Players:GetPlayers()) do
+		if data[p] and loaded[p] then state.lead = p break end
+	end
+	if not state.lead then
+		-- saves off (Studio without API access): play anyway, just don't save
+		for _, p in ipairs(Players:GetPlayers()) do
+			if data[p] then state.lead = p break end
+		end
+	end
+	for _, p in ipairs(Players:GetPlayers()) do pushStats(p) end
+	return true
+end
+
+---------------------------------------------------------------- buying
+local function spareCost(d)
+	return math.max(25, math.floor((toolOf(d).cost * 0.03) + 25 * Config.groundPay(d.Ground)))
+end
+
+BuyEvent.OnServerInvoke = function(player, kind, key)
 	local d = data[player]
-	if key == "Tool" and d then
-		local nextTool = Config.TOOLS[(d.Tool or 1) + 1]
+	if not d then return false end
+	if kind == "tool" then
+		local nextTool = Config.TOOLS[d.Tool + 1]
 		if not nextTool then return false, "max" end
 		if d.Cash < nextTool.cost then return false, "cash" end
 		d.Cash = d.Cash - nextTool.cost
-		d.Tool = (d.Tool or 1) + 1
+		d.Tool = d.Tool + 1
+		d.Power = Config.powerSeconds(d)
 		pushStats(player)
 		giveMower(player)
 		AnnounceEvent:FireClient(player, "tool", nextTool.name)
+		questEvent(player, "tool")
+		return true
+	elseif kind == "up" then
+		local u = Config.UPGRADES[key]
+		if not u then return false end
+		local level = d.Up[key] or 1
+		if level >= u.max then return false, "max" end
+		local cost = Config.upgradeCost(key, level + 1)
+		if d.Cash < cost then return false, "cash" end
+		d.Cash = d.Cash - cost
+		d.Up[key] = level + 1
+		pushStats(player)
+		if key == "Sharp" or key == "Speed" then giveMower(player) end
+		return true
+	elseif kind == "perk" then
+		local u = Config.PERKS[key]
+		if not u then return false end
+		local level = d.Perk[key] or 1
+		if level >= u.max then return false, "max" end
+		local cost = Config.perkCost(key, level + 1)
+		if d.Stars < cost then return false, "stars" end
+		d.Stars = d.Stars - cost
+		d.Perk[key] = level + 1
+		pushStats(player)
+		if key == "Legs" then giveMower(player) end
+		return true
+	elseif kind == "spare" then
+		local cost = spareCost(d)
+		if d.Cash < cost then return false, "cash" end
+		d.Cash = d.Cash - cost
+		d.Spares = d.Spares + 1
+		pushStats(player)
 		return true
 	end
-	local field = ({ Size = "Size", Speed = "Speed", Cash = "CashLv" })[key]
-	if not (d and field) then return false end
-	local level = d[field]
-	if level >= Config.UPGRADES[key].max then return false, "max" end
-	local cost = Config.upgradeCost(key, level + 1)
-	if d.Cash < cost then return false, "cash" end
-	d.Cash = d.Cash - cost
-	d[field] = level + 1
+	return false
+end
+
+ActEvent.OnServerEvent:Connect(function(player, what, arg)
+	local d = data[player]
+	if not d then return end
+	if what == "swap" then
+		if d.Spares > 0 and toolOf(d).action == "hold" and d.Power < powerMax(d) then
+			d.Spares = d.Spares - 1
+			d.Power = powerMax(d)
+			pushStats(player)
+			AnnounceEvent:FireClient(player, "swapped", toolOf(d).fuel or "battery")
+			questEvent(player, "charge")
+		end
+	elseif what == "sell" then
+		if d.Pass.SellAnywhere then sell(player, "anywhere") end
+	elseif what == "next" then
+		if state.lead == player and state.phase == "done" then loadForLead() end
+	elseif what == "ownpitch" then
+		if RunService:IsStudio() then
+			AnnounceEvent:FireClient(player, "info", "Private pitches work once the game is published")
+			return
+		end
+		save(player)
+		local ok, err = pcall(function()
+			local code = TeleportService:ReserveServer(game.PlaceId)
+			TeleportService:TeleportToPrivateServer(game.PlaceId, code, { player })
+		end)
+		if not ok then AnnounceEvent:FireClient(player, "info", "Couldn't open a private pitch: " .. tostring(err)) end
+	elseif what == "buypass" then
+		local p = Config.PASSES[arg]
+		if p and p.id ~= 0 then MarketplaceService:PromptGamePassPurchase(player, p.id) end
+	elseif what == "buyproduct" then
+		local p = Config.PRODUCTS[arg]
+		if p and p.id ~= 0 then MarketplaceService:PromptProductPurchase(player, p.id) end
+	end
+end)
+
+-- passes bought during play
+MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, bought)
+	if not bought or not data[player] then return end
+	for key, p in pairs(Config.PASSES) do
+		if p.id == passId then
+			data[player].Pass[key] = true
+			pushStats(player)
+			AnnounceEvent:FireClient(player, "info", "Thanks! " .. p.name .. " is on")
+		end
+	end
+end)
+
+-- developer products: Roblox calls this for every purchase, even after a crash
+MarketplaceService.ProcessReceipt = function(info)
+	local player = Players:GetPlayerByUserId(info.PlayerId)
+	local d = player and data[player]
+	if not d then return Enum.ProductPurchaseDecision.NotProcessedYet end
+	for _, p in pairs(Config.PRODUCTS) do
+		if p.id == info.ProductId then
+			d.Stars = d.Stars + (p.stars or 0)
+			pushStats(player)
+			save(player)
+			AnnounceEvent:FireClient(player, "info", "+" .. (p.stars or 0) .. " ⭐ Thank you!")
+			return Enum.ProductPurchaseDecision.PurchaseGranted
+		end
+	end
+	return Enum.ProductPurchaseDecision.NotProcessedYet
+end
+
+---------------------------------------------------------------- admin panel
+AdminEvent.OnServerInvoke = function(player, action, arg)
+	if not isAdmin(player) then return false, "not admin" end
+	local d = data[player]
+	if not d then return false end
+	if action == "goto" then
+		local i = typeof(arg) == "string" and Clubs.indexOf(arg) or nil
+		if not i then return false, "no such ground" end
+		d.Ground = i
+		d.Save = nil
+		state.lead = player -- the admin takes over the server's career
+		for _, p in ipairs(Players:GetPlayers()) do pushStats(p) end
+		AnnounceEvent:FireAllClients("info", "Admin: going to " .. Clubs.list[i].stadium)
+		loadForLead()
+	elseif action == "cash" then
+		d.Cash = d.Cash + (tonumber(arg) or 1e6)
+	elseif action == "stars" then
+		d.Stars = d.Stars + (tonumber(arg) or 100)
+	elseif action == "tools" then
+		d.Tool = #Config.TOOLS
+		d.Power = Config.powerSeconds(d)
+		giveMower(player)
+	elseif action == "toolprev" then
+		d.Tool = math.max(1, d.Tool - 1)
+		giveMower(player)
+	elseif action == "rating" then
+		d.Rating = math.min(99, d.Rating + 10)
+	elseif action == "finish" or action == "almost" then
+		-- cut every square (or all but 40) and do every job
+		local keep = action == "almost" and 40 or 0
+		local left = {}
+		for idx = 1, state.grid.total do if not state.cut[idx] then left[#left + 1] = idx end end
+		for k = 1, #left - keep do
+			local idx = left[k]
+			state.cut[idx] = true
+			state.cutCount = state.cutCount + 1
+			local sec = Builder.sectionOf(state.grid, idx)
+			state.secLeft[sec] = state.secLeft[sec] - 1
+			pendingCut[#pendingCut + 1] = idx
+		end
+		if action == "finish" then
+			for _, j in ipairs(state.jobs) do
+				if not j.done then
+					j.done = true
+					state.jobsLeft = state.jobsLeft - 1
+					pcall(function() j.prompt:Destroy() end)
+					if j.kind ~= "line" and j.kind ~= "goal" then pcall(function() j.part:Destroy() end) end
+				end
+			end
+			workspace:SetAttribute("JobsLeft", 0)
+		end
+		flushCuts(player)
+	elseif action == "moles" then
+		for _, m in ipairs(state.moles) do bonk(player, m) end
+	elseif action == "weather" then
+		local names = { "Sunny", "Cloudy", "Rain", "Storm", "Fog", "Snow", "Night", "Sunset" }
+		local cur = table.find(names, state.weather) or 0
+		setWeather(names[(cur % #names) + 1])
+		AnnounceEvent:FireAllClients("weather", state.weather)
+	elseif action == "bag" then
+		d.Bag = bagMax(d)
+		d.BagValue = d.BagValue + 100
+	elseif action == "reset" then
+		local fresh = defaults()
+		fresh.Pass = d.Pass
+		data[player] = fresh
+		d = fresh
+		if state.lead == player then loadForLead() end
+		giveMower(player)
+	else
+		return false, "unknown"
+	end
 	pushStats(player)
-	if key ~= "Cash" then giveMower(player) end
 	return true
+end
+
+---------------------------------------------------------------- players
+local function dailyReward(player)
+	local d = data[player]
+	local today = math.floor(os.time() / 86400)
+	if d.Daily.day >= today then return end
+	if d.Daily.day == today - 1 then d.Daily.streak = math.min(7, d.Daily.streak + 1) else d.Daily.streak = 1 end
+	d.Daily.day = today
+	local day = d.Daily.streak
+	local cash = Config.DAILY.cashSquares * day * Config.groundPay(d.Ground)
+	d.Cash = d.Cash + cash
+	d.Stars = d.Stars + Config.DAILY.stars * day
+	task.delay(6, function()
+		if player.Parent then AnnounceEvent:FireClient(player, "daily", day, cash, Config.DAILY.stars * day) end
+	end)
+end
+
+local function checkPasses(player)
+	local d = data[player]
+	for key, p in pairs(Config.PASSES) do
+		if p.id ~= 0 then
+			local ok, owns = pcall(function() return MarketplaceService:UserOwnsGamePassAsync(player.UserId, p.id) end)
+			d.Pass[key] = ok and owns or false
+		end
+	end
 end
 
 local function onPlayerAdded(player)
 	local d = defaults()
+	local ok = true
 	if store then
-		local ok, saved = pcall(function() return store:GetAsync("p_" .. player.UserId) end)
+		local saved
+		ok, saved = pcall(function() return store:GetAsync("p_" .. player.UserId) end)
 		if ok and type(saved) == "table" then
 			for k, v in pairs(saved) do d[k] = v end
+			-- new upgrade or perk lines added since the save
+			for _, k in ipairs(Config.UPGRADE_ORDER) do d.Up[k] = d.Up[k] or 1 end
+			for _, k in ipairs(Config.PERK_ORDER) do d.Perk[k] = d.Perk[k] or 1 end
+			d.Pass = {}
+			d.Ground = math.clamp(tonumber(d.Ground) or 1, 1, Clubs.count)
+			d.Tool = math.clamp(tonumber(d.Tool) or 1, 1, #Config.TOOLS)
 		end
 	end
+	if not player.Parent then return end
 	data[player] = d
+	loaded[player] = ok -- a failed load plays on defaults but never saves over the real data
+	if not ok then
+		task.delay(5, function() AnnounceEvent:FireClient(player, "info", "Roblox couldn't load your save. Progress this visit won't be saved.") end)
+	end
+	checkPasses(player)
+	if d.Power <= 0 then d.Power = Config.powerSeconds(d) end
+	dailyReward(player)
+
 	local ls = Instance.new("Folder")
 	ls.Name = "leaderstats"
-	for _, n in ipairs({ "Cash", "Grounds", "Cut" }) do
+	for _, n in ipairs({ "Cash", "Ground", "Rating" }) do
 		local v = Instance.new("NumberValue")
 		v.Name = n
 		v.Parent = ls
@@ -2143,11 +3006,13 @@ local function onPlayerAdded(player)
 		lastPos[player] = nil
 		giveMower(player)
 	end)
-	player.Chatted:Connect(function(msg)
-		local arg = string.match(msg, "^[/!]stadium%s+(.+)$")
-		if arg then pick(player, arg) end
-	end)
 	if player.Character then giveMower(player) end
+	-- the first player in becomes head groundsman: load their career
+	if chooseLead() or state.club == nil then
+		loadForLead()
+	else
+		player:LoadCharacter()
+	end
 end
 Players.PlayerAdded:Connect(onPlayerAdded)
 for _, p in ipairs(Players:GetPlayers()) do task.spawn(onPlayerAdded, p) end
@@ -2155,7 +3020,19 @@ for _, p in ipairs(Players:GetPlayers()) do task.spawn(onPlayerAdded, p) end
 Players.PlayerRemoving:Connect(function(player)
 	save(player)
 	data[player] = nil
+	loaded[player] = nil
 	lastPos[player] = nil
+	engineWant[player] = nil
+	lastSnip[player] = nil
+	charging[player] = nil
+	fullWarned[player] = nil
+	if state.lead == player then
+		state.lead = nil
+		if chooseLead() and state.lead then
+			AnnounceEvent:FireAllClients("info", state.lead.DisplayName .. " is head groundsman now")
+			loadForLead()
+		end
+	end
 end)
 
 game:BindToClose(function()
@@ -2163,14 +3040,42 @@ game:BindToClose(function()
 end)
 
 ---------------------------------------------------------------- loops
-local startClub = (Config.START_CLUB and Clubs.get(Config.START_CLUB)) or Clubs.list[1]
-loadStadium(startClub)
+GetState.OnServerInvoke = function()
+	while state.loading or not state.grid do task.wait(0.2) end
+	return state.club.id, cutString(), state.version
+end
+
+-- nobody here yet (Studio, a fresh server): show the first ground
+task.delay(3, function()
+	if state.club == nil then loadGround(1, nil) end
+end)
 
 task.spawn(function()
+	local last = os.clock()
 	while true do
 		task.wait(0.1)
-		local ok, err = pcall(mowTick)
-		if not ok then warn("[GrassCutter] mow tick: " .. tostring(err)) end
+		local now = os.clock()
+		local dt = math.min(0.5, now - last)
+		last = now
+		local ok, err = pcall(tick, dt)
+		if not ok then warn("[GrassCutter] tick: " .. tostring(err)) end
+		-- running into a mole bonks it
+		local okM, errM = pcall(function()
+		if state.phase == "moles" then
+			for _, player in ipairs(Players:GetPlayers()) do
+				local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+				if hrp then
+					for _, m in ipairs(state.moles) do
+						if m.Parent and not m:GetAttribute("Bonked") then
+							local dx, dz = hrp.Position.X - m.Position.X, hrp.Position.Z - m.Position.Z
+							if dx * dx + dz * dz < 20 then bonk(player, m) end
+						end
+					end
+				end
+			end
+		end
+		end)
+		if not okM then warn("[GrassCutter] moles: " .. tostring(errM)) end
 	end
 end)
 
@@ -2186,20 +3091,35 @@ end)
 
 task.spawn(function()
 	while true do
-		task.wait(120)
-		for _, player in ipairs(Players:GetPlayers()) do save(player) end
+		task.wait(90)
+		for _, player in ipairs(Players:GetPlayers()) do task.spawn(save, player) end
+	end
+end)
+
+-- bag, cash and battery numbers for players who are not mowing
+task.spawn(function()
+	while true do
+		task.wait(1)
+		for _, player in ipairs(Players:GetPlayers()) do
+			if not player:GetAttribute("Engine") then pushStats(player) end
+		end
 	end
 end)
 ]]></ProtectedString></Properties></Item></Item><Item class="StarterPlayer" referent="RBX12"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX11"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX10"><Properties><string name="Name">GrassClient</string><ProtectedString name="Source"><![CDATA[-- GrassClient (LocalScript in StarterPlayer.StarterPlayerScripts)
--- Draws every grass cell on this device (so the server never has to send
--- 17,000 parts), applies cuts as they come in, runs the HUD, the shop,
--- the stadium list, rain/snow, and the moving bits of each ground.
+-- Everything you see and touch: the grass (terrain far away, real 3D blades
+-- close up), snipping and mowing with their animations, the HUD, shop,
+-- perks, career, store, the inspector and scout, the Mole King, the intro,
+-- the admin panel, fans, weather and screen shake. The server owns every
+-- number; this script only shows it and sends what you want to do.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 local Lighting = game:GetService("Lighting")
+local SoundService = game:GetService("SoundService")
+local Debris = game:GetService("Debris")
 
 local player = Players.LocalPlayer
 local folder = ReplicatedStorage:WaitForChild("GrassCutter")
@@ -2210,62 +3130,99 @@ local remotes = folder:WaitForChild("Remotes")
 local CutEvent = remotes:WaitForChild("Cut")
 local StadiumEvent = remotes:WaitForChild("Stadium")
 local AnnounceEvent = remotes:WaitForChild("Announce")
-local PickEvent = remotes:WaitForChild("Pick")
+local SnipEvent = remotes:WaitForChild("Snip")
+local EngineEvent = remotes:WaitForChild("Engine")
+local ActEvent = remotes:WaitForChild("Act")
+local BonkEvent = remotes:WaitForChild("Bonk")
 local GetState = remotes:WaitForChild("GetState")
-local BuyUpgrade = remotes:WaitForChild("Buy")
+local BuyEvent = remotes:WaitForChild("Buy")
+local AdminEvent = remotes:WaitForChild("Admin")
 local S = Config.STUDS_PER_METRE
 
+---------------------------------------------------------------- numbers
 local function comma(n)
 	local s = tostring(math.floor(n))
 	local out = s:reverse():gsub("(%d%d%d)", "%1,"):reverse()
 	if out:sub(1, 1) == "," then out = out:sub(2) end
 	return out
 end
+local SUFFIX = { "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc" }
 local function short(n)
-	if n >= 1e12 then return string.format("%.2fT", n / 1e12) end
-	if n >= 1e9 then return string.format("%.2fB", n / 1e9) end
-	if n >= 1e6 then return string.format("%.2fM", n / 1e6) end
-	if n >= 1e4 then return string.format("%.1fK", n / 1e3) end
-	return comma(n)
+	n = tonumber(n) or 0
+	if n < 10000 then return comma(n) end
+	local i = 0
+	local v = n
+	while v >= 1000 and i < #SUFFIX do
+		v = v / 1000
+		i = i + 1
+	end
+	v = math.floor(v * 10) / 10 -- round down first, so 999,950 never shows as "1000.0K"
+	if v >= 1000 and i < #SUFFIX then v = math.floor(v / 100) / 10; i = i + 1 end
+	return string.format("%.1f", v):gsub("%.0$", "") .. SUFFIX[i]
 end
+local function money(n) return "£" .. short(n) end
+local function attr(name, default) local v = player:GetAttribute(name) if v == nil then return default end return v end
+local function toolNow() return Config.TOOLS[attr("Tool", 1)] or Config.TOOLS[1] end
 
 ---------------------------------------------------------------- sound
-local SoundService = game:GetService("SoundService")
-local function play(id, speed, volume)
+local function play(id, speed, volume, parent)
 	if not id or id == "" then return end
 	local snd = Instance.new("Sound")
 	snd.SoundId = id
 	snd.PlaybackSpeed = speed or 1
 	snd.Volume = volume or 0.4
-	snd.Parent = SoundService
+	snd.Parent = parent or SoundService
 	snd:Play()
-	game:GetService("Debris"):AddItem(snd, 4)
+	Debris:AddItem(snd, 4)
 end
-local function jingle()
-	for i, sp in ipairs({ 1, 1.26, 1.5, 2 }) do
-		task.delay((i - 1) * 0.14, function() play(Config.SOUNDS.complete, sp, 0.5) end)
+local function jingle(up)
+	local notes = up and { 1, 1.26, 1.5, 2, 2.52 } or { 1, 1.26, 1.5, 2 }
+	for i, sp in ipairs(notes) do
+		task.delay((i - 1) * 0.12, function() play(Config.SOUNDS.complete, sp, 0.5) end)
 	end
 end
+if Config.SOUNDS.music ~= "" then
+	local m = Instance.new("Sound")
+	m.SoundId = Config.SOUNDS.music; m.Looped = true; m.Volume = 0.15; m.Parent = SoundService
+	m:Play()
+end
 
----------------------------------------------------------------- grass
--- "terrain" style: the long grass is Roblox terrain grass, whose swaying 3D
--- blades are the closest thing to real grass Roblox draws. A cut square turns
--- into a short striped tile and its terrain stops growing blades.
+---------------------------------------------------------------- screen shake (decaying trauma, game-feel skill)
+local trauma = 0
+local function shake(amount) trauma = math.min(1, trauma + amount) end
+RunService:BindToRenderStep("GrassShake", Enum.RenderPriority.Camera.Value + 1, function(dt)
+	if trauma <= 0 then return end
+	trauma = math.max(0, trauma - dt * 1.6)
+	local s = trauma * trauma
+	local t = os.clock() * 30
+	local cam = workspace.CurrentCamera
+	cam.CFrame = cam.CFrame * CFrame.Angles(math.rad(1.2) * s * math.sin(t * 1.7), math.rad(1.2) * s * math.sin(t * 2.3), math.rad(0.8) * s * math.sin(t * 1.1))
+end)
+
+---------------------------------------------------------------- the grass
 local terrain = workspace:FindFirstChildOfClass("Terrain")
 local useTerrain = Config.GRASS_STYLE == "terrain" and terrain ~= nil
 local grassFolder = nil
-local cells = {}    -- blocks style: every square's part. terrain style: cut tiles.
+local bladeFolder = nil
+local cells = {}      -- blocks style: every square's part. terrain style: cut tiles.
 local cutLocal = {}
 local markers = {}
+local golden = {}
 local grid, club = nil, nil
 local buildVersion = 0
 local highlighted = false
+local TURF = Config.TURF_HEIGHT or 1.4
 
 -- Long grass: dark, olive and scruffy. Cut grass: bright, clean, two-tone stripes.
 local UNCUT = Color3.fromRGB(62, 86, 30)
 local STRIPE_LIGHT = Color3.fromRGB(150, 232, 86)
 local STRIPE_DARK = Color3.fromRGB(58, 168, 52)
 local FLASH = Color3.fromRGB(235, 255, 170)
+local GOLD = Color3.fromRGB(255, 205, 50)
+local BLADE_COLOURS = {
+	Color3.fromRGB(58, 92, 28), Color3.fromRGB(72, 110, 34), Color3.fromRGB(86, 124, 40),
+	Color3.fromRGB(66, 100, 30), Color3.fromRGB(98, 132, 46), Color3.fromRGB(80, 96, 34),
+}
 
 if useTerrain then
 	pcall(function() terrain.Decoration = true end)
@@ -2276,14 +3233,14 @@ if useTerrain then
 	end)
 end
 
--- Mowing stripes run across the pitch, about 5.5 m wide, counted from the goal line.
+-- Mowing stripes run across the pitch, 5.5 m wide (times the ground's size).
 local function stripeColour(x, idx)
-	local band = math.floor((x + grid.L / 2) / (5.5 * S)) % 2
+	local band = math.floor((x + grid.L / 2) / (5.5 * S * (grid.scale or 1))) % 2
 	local c = band == 0 and STRIPE_LIGHT or STRIPE_DARK
 	return c:Lerp(Color3.fromRGB(170, 240, 110), ((idx * 7919) % 97) / 97 * 0.05)
 end
 
-local function newPart(size, pos, color)
+local function newPart(size, pos, color, parent)
 	local p = Instance.new("Part")
 	p.Anchored = true
 	p.CanCollide = false
@@ -2296,12 +3253,186 @@ local function newPart(size, pos, color)
 	p.Size = size
 	p.Position = pos
 	p.Color = color
-	p.Parent = grassFolder
+	p.Parent = parent or grassFolder
 	return p
 end
 
+---------------- real blades close to you
+-- Each uncut square near you grows a tuft of thin, tapered, swaying blades.
+-- Further away Roblox's terrain grass takes over. When a square is cut its
+-- blades fly off (snipped tops spin away; mowed blades spray backwards).
+local B = Config.BLADES
+local bladePool = {}
+local tufts = {}       -- [cell index] = { parts = {...}, base = {CFrame...}, h = {...}, phase = n }
+local tuftCount = 0
+local flying = 0
+
+local function takeBlade()
+	local p = table.remove(bladePool)
+	if p then return p end
+	p = Instance.new("WedgePart")
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Material = Enum.Material.SmoothPlastic
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	return p
+end
+local function giveBack(p)
+	p.Parent = nil
+	p.Transparency = 0
+	if #bladePool < 4000 then table.insert(bladePool, p) else p:Destroy() end
+end
+
+local function growTuft(idx)
+	if tufts[idx] or cutLocal[idx] or not bladeFolder then return end
+	local x, z = Builder.cellCenter(grid, idx)
+	local rng = Random.new(idx * 7919 + 17)
+	local t = { parts = {}, base = {}, h = {}, phase = rng:NextNumber(0, 6.28) }
+	local isGold = golden[idx]
+	for k = 1, B.perCell do
+		local p = takeBlade()
+		local h = rng:NextNumber(B.height[1], B.height[2])
+		local w = rng:NextNumber(0.35, 0.6)
+		p.Size = Vector3.new(0.12, h, w)
+		local bx = x + rng:NextNumber(-1.9, 1.9)
+		local bz = z + rng:NextNumber(-1.9, 1.9)
+		-- the blade's foot on the turf, turned and leaning a little
+		local foot = CFrame.new(bx, TURF - 0.25, bz) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0)
+			* CFrame.Angles(rng:NextNumber(-0.25, 0.25), 0, rng:NextNumber(-0.25, 0.25))
+		p.CFrame = foot * CFrame.new(0, h / 2, 0)
+		if isGold then
+			p.Color = GOLD
+			p.Material = Enum.Material.Neon
+		else
+			p.Color = BLADE_COLOURS[rng:NextInteger(1, #BLADE_COLOURS)]:Lerp(Color3.fromRGB(150, 170, 70), rng:NextNumber(0, 0.15))
+			p.Material = Enum.Material.SmoothPlastic
+		end
+		p.Parent = bladeFolder
+		t.parts[k] = p
+		t.base[k] = foot
+		t.h[k] = h
+	end
+	tufts[idx] = t
+	tuftCount = tuftCount + 1
+end
+
+local function dropTuft(idx)
+	local t = tufts[idx]
+	if not t then return end
+	for _, p in ipairs(t.parts) do giveBack(p) end
+	tufts[idx] = nil
+	tuftCount = tuftCount - 1
+end
+
+-- the cut: blades leave with a little show
+local flyInfo = TweenInfo.new(0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local function cutTuft(idx, style, from)
+	local t = tufts[idx]
+	if not t then return end
+	tufts[idx] = nil
+	tuftCount = tuftCount - 1
+	if flying > 600 then
+		for _, p in ipairs(t.parts) do giveBack(p) end
+		return
+	end
+	for k, p in ipairs(t.parts) do
+		flying = flying + 1
+		local h = t.h[k]
+		local goal
+		if style == "snip" then
+			-- the top half is snipped off and tumbles away
+			local pos = p.Position + Vector3.new(math.random() * 4 - 2, 2 + math.random() * 3, math.random() * 4 - 2)
+			goal = { CFrame = CFrame.new(pos) * CFrame.Angles(math.random() * 6, math.random() * 6, math.random() * 6), Size = Vector3.new(0.1, h * 0.4, 0.3), Transparency = 1 }
+		else
+			-- mowed: sucked under the deck and sprayed out of the back
+			local away = from and (p.Position - from) or Vector3.new(0, 0, 1)
+			away = Vector3.new(away.X, 0, away.Z)
+			if away.Magnitude < 0.1 then away = Vector3.new(0, 0, 1) end
+			local pos = p.Position + away.Unit * (3 + math.random() * 5) + Vector3.new(0, 1 + math.random() * 3, 0)
+			goal = { CFrame = CFrame.new(pos) * CFrame.Angles(math.random() * 6, math.random() * 6, math.random() * 6), Size = Vector3.new(0.08, 0.3, 0.2), Transparency = 1 }
+		end
+		local tw = TweenService:Create(p, flyInfo, goal)
+		tw.Completed:Connect(function()
+			flying = flying - 1
+			giveBack(p)
+		end)
+		tw:Play()
+	end
+end
+
+-- keep tufts on every uncut square near you, none far away
+local function refreshTufts()
+	if not (grid and bladeFolder) then return end
+	local char = player.Character
+	local hrp = char and char:FindFirstChild("HumanoidRootPart")
+	local cam = workspace.CurrentCamera
+	local centre = hrp and hrp.Position or (cam and cam.Focus.Position) or Vector3.zero
+	local R = B.radius
+	local ix0 = math.max(0, math.floor((centre.X - R + grid.gx) / grid.csx))
+	local ix1 = math.min(grid.nx - 1, math.floor((centre.X + R + grid.gx) / grid.csx))
+	local iz0 = math.max(0, math.floor((centre.Z - R + grid.gz) / grid.csz))
+	local iz1 = math.min(grid.nz - 1, math.floor((centre.Z + R + grid.gz) / grid.csz))
+	local want = {}
+	for iz = iz0, iz1 do
+		local cz = -grid.gz + (iz + 0.5) * grid.csz
+		for ix = ix0, ix1 do
+			local cx = -grid.gx + (ix + 0.5) * grid.csx
+			local dx, dz = cx - centre.X, cz - centre.Z
+			if dx * dx + dz * dz <= R * R then
+				local idx = iz * grid.nx + ix + 1
+				if not cutLocal[idx] then
+					want[idx] = true
+					growTuft(idx)
+				end
+			end
+		end
+	end
+	for idx in pairs(tufts) do
+		if not want[idx] then dropTuft(idx) end
+	end
+end
+
+-- sway: every blade bends in the wind and away from your legs
+local swayParts, swayCFs = {}, {}
+local function swayTufts()
+	if not B.sway or tuftCount == 0 then return end
+	local now = os.clock()
+	local char = player.Character
+	local hrp = char and char:FindFirstChild("HumanoidRootPart")
+	local hx, hz = hrp and hrp.Position.X or 1e9, hrp and hrp.Position.Z or 1e9
+	local wind = (workspace:GetAttribute("Weather") == "Storm" and 0.3) or 0.1
+	local n = 0
+	for _, t in pairs(tufts) do
+		local a = math.sin(now * 1.7 + t.phase) * wind
+		local b = math.cos(now * 1.3 + t.phase * 0.7) * wind * 0.6
+		for k, p in ipairs(t.parts) do
+			local foot = t.base[k]
+			local fx, fz = foot.X, foot.Z
+			local dx, dz = fx - hx, fz - hz
+			local d2 = dx * dx + dz * dz
+			local bendX, bendZ = a, b
+			if d2 < 9 then
+				-- pushed flat as you walk through
+				local push = (1 - math.sqrt(d2) / 3) * 0.9
+				local len = math.sqrt(d2) + 0.01
+				bendX = bendX + (dz / len) * push
+				bendZ = bendZ - (dx / len) * push
+			end
+			n = n + 1
+			swayParts[n] = p
+			swayCFs[n] = CFrame.new(fx, foot.Y, fz) * CFrame.Angles(bendX, 0, bendZ) * (foot - foot.Position) * CFrame.new(0, t.h[k] / 2, 0)
+		end
+	end
+	for i = n + 1, #swayParts do swayParts[i] = nil; swayCFs[i] = nil end
+	workspace:BulkMoveTo(swayParts, swayCFs, Enum.BulkMoveMode.FireCFrameChanged)
+end
+
 -- A fresh cut flashes bright, pops up and settles into its stripe colour.
-local popInfo = TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local popInfo = TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 local function pop(p, colour, x, z)
 	p.Color = FLASH
 	p.Material = Enum.Material.Neon
@@ -2311,8 +3442,9 @@ local function pop(p, colour, x, z)
 	task.delay(0.45, function() if p.Parent then p.Material = Enum.Material.Grass end end)
 end
 
-local function cutSquare(idx, live)
+local function cutSquare(idx, live, style, from)
 	local x, z = Builder.cellCenter(grid, idx)
+	if live then cutTuft(idx, style, from) else dropTuft(idx) end
 	if useTerrain then
 		if cells[idx] then return end
 		terrain:FillBlock(CFrame.new(x, 2, z), Vector3.new(4, 4, 4), Enum.Material.Air)
@@ -2336,12 +3468,18 @@ local function buildGrass(clubId, cutStr)
 	buildVersion = buildVersion + 1
 	local myVersion = buildVersion
 	if grassFolder then grassFolder:Destroy() end
+	if bladeFolder then bladeFolder:Destroy() end
+	tufts, tuftCount, bladePool = {}, 0, {}
 	cells, cutLocal, markers, highlighted = {}, {}, {}, false
 	club = Clubs.get(clubId)
 	grid = Builder.grid(club)
+	golden = Builder.goldenCells(club, grid)
 	grassFolder = Instance.new("Folder")
 	grassFolder.Name = "LocalGrass"
 	grassFolder.Parent = workspace
+	bladeFolder = Instance.new("Folder")
+	bladeFolder.Name = "LocalBlades"
+	bladeFolder.Parent = workspace
 	if cutStr then
 		for i = 1, #cutStr do
 			if string.byte(cutStr, i) == 49 then cutLocal[i] = true end
@@ -2349,10 +3487,9 @@ local function buildGrass(clubId, cutStr)
 	end
 	if useTerrain then
 		terrain:Clear()
-		-- firm ground, then a raised layer of long grass on top that mowing takes away
-		local turf = Config.TURF_HEIGHT or 1.4
+		-- firm ground, then a raised layer of long grass on top that cutting takes away
 		terrain:FillBlock(CFrame.new(0, -2, 0), Vector3.new(2 * grid.gx, 4, 2 * grid.gz), Enum.Material.Ground)
-		terrain:FillBlock(CFrame.new(0, turf / 2, 0), Vector3.new(2 * grid.gx, turf, 2 * grid.gz), Enum.Material.Grass)
+		terrain:FillBlock(CFrame.new(0, TURF / 2, 0), Vector3.new(2 * grid.gx, TURF, 2 * grid.gz), Enum.Material.Grass)
 		local n = 0
 		for idx in pairs(cutLocal) do
 			if myVersion ~= buildVersion then return end
@@ -2365,21 +3502,24 @@ local function buildGrass(clubId, cutStr)
 		for idx = 1, grid.total do
 			if myVersion ~= buildVersion then return end
 			local x, z = Builder.cellCenter(grid, idx)
-			local h = (Config.TURF_HEIGHT or 1.4) * rng:NextNumber(0.9, 1.05)
+			local h = TURF * rng:NextNumber(0.9, 1.05)
 			cells[idx] = newPart(Vector3.new(grid.csx * 1.02, h, grid.csz * 1.02), Vector3.new(x, h / 2, z),
 				UNCUT:Lerp(Color3.fromRGB(110, 150, 60), rng:NextNumber() * 0.25))
 			if cutLocal[idx] then cutSquare(idx) end
 			if idx % 700 == 0 then task.wait() end
 		end
 	end
-end
-
-local function applyCut(list)
-	if not grid then return end
-	for _, idx in ipairs(list) do
+	-- golden turf: a gold glow over each golden square still standing
+	for idx in pairs(golden) do
 		if not cutLocal[idx] then
-			cutLocal[idx] = true
-			cutSquare(idx, true)
+			local x, z = Builder.cellCenter(grid, idx)
+			local p = newPart(Vector3.new(grid.csx * 0.9, 0.15, grid.csz * 0.9), Vector3.new(x, TURF + 0.05, z), GOLD)
+			p.Material = Enum.Material.Neon
+			p.Transparency = 0.35
+			local l = Instance.new("PointLight")
+			l.Color = GOLD; l.Brightness = 1.5; l.Range = 10
+			l.Parent = p
+			markers[idx] = p
 		end
 	end
 end
@@ -2391,12 +3531,21 @@ local function highlightLeft()
 	for idx = 1, grid.total do
 		if not cutLocal[idx] then
 			local x, z = Builder.cellCenter(grid, idx)
-			local p = newPart(Vector3.new(0.6, 14, 0.6), Vector3.new(x, 7, z), Color3.fromRGB(255, 60, 200))
+			if markers[idx] then markers[idx]:Destroy() end
+			local p = newPart(Vector3.new(0.6, 16, 0.6), Vector3.new(x, 8, z), Color3.fromRGB(255, 60, 200))
 			p.Material = Enum.Material.Neon
 			markers[idx] = p
 		end
 	end
 end
+
+task.spawn(function()
+	while true do
+		task.wait(0.2)
+		local ok, err = pcall(refreshTufts)
+		if not ok then warn("[GrassCutter] blades: " .. tostring(err)) end
+	end
+end)
 
 ---------------------------------------------------------------- clippings
 local clipPart = Instance.new("Part")
@@ -2417,212 +3566,928 @@ clip.EmissionDirection = Enum.NormalId.Top
 clip.Rate = 0
 clip.Parent = clipPart
 
-local lastSnip = 0
-CutEvent.OnClientEvent:Connect(function(list)
-	applyCut(list)
-	local char = player.Character
-	local hrp = char and char:FindFirstChild("HumanoidRootPart")
-	if hrp and grid then
-		local sx, sz, n = 0, 0, 0
-		for i = 1, #list, 3 do
-			local x, z = Builder.cellCenter(grid, list[i])
-			if (Vector3.new(x, hrp.Position.Y, z) - hrp.Position).Magnitude < 40 then
-				sx, sz, n = sx + x, sz + z, n + 1
-			end
+local onCutsArrived -- HUD hook, set below
+CutEvent.OnClientEvent:Connect(function(list, byUserId)
+	if not grid then return end
+	local mine = byUserId == player.UserId
+	local style = (mine and toolNow().action == "click") and "snip" or "mow"
+	local from = nil
+	local cutter = Players:GetPlayerByUserId(byUserId or 0)
+	local deck = cutter and cutter.Character and cutter.Character:FindFirstChild("Mower") and cutter.Character.Mower:FindFirstChild("Deck")
+	if deck then from = deck.Position end
+	local sx, sz, n = 0, 0, 0
+	local live = #list <= 300 -- a giant batch (admin "finish") skips the show
+	for k, idx in ipairs(list) do
+		if not cutLocal[idx] then
+			cutLocal[idx] = true
+			cutSquare(idx, live, style, from)
+			if not live and k % 500 == 0 then task.wait() end
+			local x, z = Builder.cellCenter(grid, idx)
+			sx, sz, n = sx + x, sz + z, n + 1
 		end
-		if n > 0 then
-			clipPart.Position = Vector3.new(sx / n, 1.2, sz / n)
-			clip:Emit(math.min(70, n * 7))
+	end
+	if n > 0 then
+		local char = player.Character
+		local hrp = char and char:FindFirstChild("HumanoidRootPart")
+		local c = Vector3.new(sx / n, 1.4, sz / n)
+		if hrp and (c - hrp.Position).Magnitude < 60 then
+			clipPart.Position = c
+			clip:Emit(math.min(60, 6 + n * 4))
 		end
+		if onCutsArrived then onCutsArrived(n, mine) end
 	end
 end)
 
----------------------------------------------------------------- HUD
+---------------------------------------------------------------- your hands: snip, mow, bonk
+-- Click tools: click / tap the grass to snip (hold to keep snipping).
+-- Hold tools:  hold the mouse, R2, or press the big MOW button on a phone.
+-- R: swap in a spare battery.  Q: empty your bag anywhere (with the pass).
+local rayParams = RaycastParams.new()
+rayParams.FilterType = Enum.RaycastFilterType.Exclude
+
+local aimRing = Instance.new("Part")
+aimRing.Name = "AimRing"
+aimRing.Shape = Enum.PartType.Cylinder
+aimRing.Anchored = true; aimRing.CanCollide = false; aimRing.CanQuery = false; aimRing.CanTouch = false
+aimRing.Material = Enum.Material.Neon
+aimRing.Transparency = 0.55
+aimRing.CastShadow = false
+aimRing.Parent = workspace
+
+-- screenPos is in GUI space (InputObject.Position): ScreenPointToRay.
+local GuiService = game:GetService("GuiService")
+local function pointerRay(screenPos)
+	local cam = workspace.CurrentCamera
+	local ray = cam:ScreenPointToRay(screenPos.X, screenPos.Y)
+	local ignore = { aimRing }
+	if player.Character then table.insert(ignore, player.Character) end
+	if bladeFolder then table.insert(ignore, bladeFolder) end
+	local fans = workspace:FindFirstChild("LocalFans")
+	if fans then table.insert(ignore, fans) end
+	rayParams.FilterDescendantsInstances = ignore
+	return workspace:Raycast(ray.Origin, ray.Direction * 500, rayParams)
+end
+
+-- the arm chops down: a quick snip with the right arm
+local function armChop()
+	local char = player.Character
+	if not char then return end
+	local upper = char:FindFirstChild("RightUpperArm")
+	local motor = upper and upper:FindFirstChild("RightShoulder")
+	if not motor then
+		local torso = char:FindFirstChild("Torso")
+		motor = torso and torso:FindFirstChild("Right Shoulder")
+	end
+	if not (motor and motor:IsA("Motor6D")) then return end
+	local rest = motor:GetAttribute("RestC0")
+	if not rest then
+		rest = motor.C0
+		motor:SetAttribute("RestC0", rest)
+	end
+	local down = TweenService:Create(motor, TweenInfo.new(0.07, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { C0 = rest * CFrame.Angles(math.rad(-75), 0, math.rad(10)) })
+	down:Play()
+	down.Completed:Connect(function()
+		TweenService:Create(motor, TweenInfo.new(0.14, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { C0 = rest }):Play()
+	end)
+end
+
+-- the scissors closing on the grass you clicked, drawn where you clicked
+local function snipFx(pos)
+	local a = newPart(Vector3.new(0.12, 0.12, 2.2), pos + Vector3.new(0, TURF + 0.6, 0), Color3.fromRGB(220, 225, 232), workspace)
+	local b = newPart(Vector3.new(0.12, 0.12, 2.2), pos + Vector3.new(0, TURF + 0.6, 0), Color3.fromRGB(220, 225, 232), workspace)
+	a.Material = Enum.Material.Metal; b.Material = Enum.Material.Metal
+	local base = CFrame.new(pos + Vector3.new(0, TURF + 0.6, 0))
+	a.CFrame = base * CFrame.Angles(0, math.rad(35), 0)
+	b.CFrame = base * CFrame.Angles(0, math.rad(-35), 0)
+	TweenService:Create(a, TweenInfo.new(0.09), { CFrame = base * CFrame.Angles(0, math.rad(3), 0) }):Play()
+	TweenService:Create(b, TweenInfo.new(0.09), { CFrame = base * CFrame.Angles(0, math.rad(-3), 0) }):Play()
+	task.delay(0.18, function()
+		TweenService:Create(a, TweenInfo.new(0.2), { Transparency = 1 }):Play()
+		TweenService:Create(b, TweenInfo.new(0.2), { Transparency = 1 }):Play()
+	end)
+	Debris:AddItem(a, 0.5)
+	Debris:AddItem(b, 0.5)
+end
+
+local holding = false
+local lastPointer = Vector2.new(0, 0)
+local lastSnipAt = 0
+local busyWithUi = false
+local cinema = false -- intro / inspection camera running
+
+local function trySnip(screenPos)
+	if cinema then return end
+	local hit = pointerRay(screenPos)
+	if not hit then return end
+	-- moles first: bonk!
+	if hit.Instance and hit.Instance.Name == "Mole" then
+		BonkEvent:FireServer(hit.Instance)
+		armChop()
+		return
+	end
+	if toolNow().action ~= "click" then return end
+	local now = os.clock()
+	local rate = Config.TOOLS[attr("Tool", 1)].rate * (1 + 0.1 * (attr("Up_Snip", 1) - 1))
+	if now - lastSnipAt < 1 / rate then return end
+	if attr("Bag", 0) >= attr("BagMax", 1) then return end
+	local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if not hrp then return end
+	local flat = Vector3.new(hit.Position.X - hrp.Position.X, 0, hit.Position.Z - hrp.Position.Z)
+	local r = Config.TOOLS[attr("Tool", 1)].radius * (1 + 0.06 * (attr("Up_Sharp", 1) - 1)) * S
+	if flat.Magnitude > Config.CLICK_REACH + r then return end
+	lastSnipAt = now
+	SnipEvent:FireServer(hit.Position)
+	armChop()
+	snipFx(Vector3.new(hit.Position.X, 0, hit.Position.Z))
+	play(Config.SOUNDS.snip, 2.2 + math.random() * 0.5, 0.25)
+end
+
+local engineOn = false
+local function setEngine(on)
+	if on == engineOn then return end
+	engineOn = on
+	EngineEvent:FireServer(on)
+end
+
+UserInputService.InputBegan:Connect(function(input, processed)
+	if processed then return end
+	local t = input.UserInputType
+	if t == Enum.UserInputType.MouseButton1 or t == Enum.UserInputType.Touch then
+		holding = true
+		lastPointer = Vector2.new(input.Position.X, input.Position.Y)
+		trySnip(lastPointer)
+		if toolNow().action == "hold" and t == Enum.UserInputType.MouseButton1 then setEngine(true) end
+	elseif input.KeyCode == Enum.KeyCode.ButtonR2 then
+		setEngine(true)
+	elseif input.KeyCode == Enum.KeyCode.R then
+		ActEvent:FireServer("swap")
+	elseif input.KeyCode == Enum.KeyCode.Q then
+		ActEvent:FireServer("sell")
+	end
+end)
+UserInputService.InputChanged:Connect(function(input)
+	local t = input.UserInputType
+	if t == Enum.UserInputType.MouseMovement or t == Enum.UserInputType.Touch then
+		lastPointer = Vector2.new(input.Position.X, input.Position.Y)
+	end
+end)
+UserInputService.InputEnded:Connect(function(input)
+	local t = input.UserInputType
+	if t == Enum.UserInputType.MouseButton1 or t == Enum.UserInputType.Touch then
+		holding = false
+		if t == Enum.UserInputType.MouseButton1 then setEngine(false) end
+	elseif input.KeyCode == Enum.KeyCode.ButtonR2 then
+		setEngine(false)
+	end
+end)
+
+-- hold to keep snipping; the ring shows what you'll cut (green = in reach)
+RunService.RenderStepped:Connect(function()
+	local tool = toolNow()
+	if tool.action == "click" and not cinema and not busyWithUi then
+		local pos = lastPointer
+		if not UserInputService.TouchEnabled then
+			pos = UserInputService:GetMouseLocation() - GuiService:GetGuiInset() -- mouse location counts the top bar; GUI space doesn't
+		end
+		if holding then trySnip(pos) end
+		local hit = pointerRay(pos)
+		local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		if hit and hrp then
+			local r = tool.radius * (1 + 0.06 * (attr("Up_Sharp", 1) - 1)) * S
+			local flat = Vector3.new(hit.Position.X - hrp.Position.X, 0, hit.Position.Z - hrp.Position.Z)
+			local inReach = flat.Magnitude <= Config.CLICK_REACH + r
+			aimRing.Size = Vector3.new(0.15, r * 2, r * 2)
+			aimRing.CFrame = CFrame.new(hit.Position.X, TURF + 0.1, hit.Position.Z) * CFrame.Angles(0, 0, math.rad(90))
+			aimRing.Color = inReach and Color3.fromRGB(120, 255, 120) or Color3.fromRGB(255, 90, 90)
+			aimRing.Transparency = 0.55
+		else
+			aimRing.Transparency = 1
+		end
+	else
+		aimRing.Transparency = 1
+	end
+end)
+
+-- everyone's mowers: smoke, spray, engine sound and a little rumble
+task.spawn(function()
+	while true do
+		task.wait(0.15)
+		for _, p in ipairs(Players:GetPlayers()) do
+			local on = p:GetAttribute("Engine") == true
+			local deck = p.Character and p.Character:FindFirstChild("Mower") and p.Character.Mower:FindFirstChild("Deck")
+			if deck then
+				local ex = deck:FindFirstChild("Exhaust")
+				local sp = deck:FindFirstChild("Spray")
+				local snd = deck:FindFirstChild("EngineSound")
+				if ex then ex.Enabled = on end
+				if sp then sp.Enabled = on end
+				if snd then
+					if on and not snd.IsPlaying then snd:Play() elseif not on and snd.IsPlaying then snd:Stop() end
+				end
+			end
+		end
+		if attr("Engine", false) then shake(0.05) end
+	end
+end)
+
+---------------------------------------------------------------- HUD toolkit
 local gui = Instance.new("ScreenGui")
 gui.Name = "GrassHUD"
 gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = false
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Parent = player:WaitForChild("PlayerGui")
+-- phones: shrink the whole HUD so it fits a small landscape screen
+local uiScale = Instance.new("UIScale")
+uiScale.Parent = gui
+local function fitScreen()
+	local vp = workspace.CurrentCamera.ViewportSize
+	uiScale.Scale = math.clamp(math.min(vp.Y / 720, vp.X / 1100), 0.55, 1)
+end
+fitScreen()
+workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitScreen)
 
-local function corner(o, r) local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, r or 10); c.Parent = o end
-local function stroke(o) local s = Instance.new("UIStroke"); s.Thickness = 2; s.Color = Color3.new(0, 0, 0); s.Transparency = 0.3; s.Parent = o end
+local DARK = Color3.fromRGB(16, 21, 31)
+local MID = Color3.fromRGB(34, 42, 58)
+local GREEN = Color3.fromRGB(70, 190, 90)
+local GOLDC = Color3.fromRGB(255, 205, 60)
+local RED = Color3.fromRGB(225, 70, 70)
+local WHITE = Color3.new(1, 1, 1)
+
+local function corner(o, r) local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, r or 10); c.Parent = o; return c end
+local function stroke(o, th, col) local s = Instance.new("UIStroke"); s.Thickness = th or 2; s.Color = col or Color3.new(0, 0, 0); s.Transparency = 0.25; s.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual; s.Parent = o; return s end
+local function pad(o, n) local p = Instance.new("UIPadding"); p.PaddingLeft = UDim.new(0, n); p.PaddingRight = UDim.new(0, n); p.PaddingTop = UDim.new(0, n); p.PaddingBottom = UDim.new(0, n); p.Parent = o; return p end
+local function frame(parent, props)
+	local f = Instance.new("Frame")
+	f.BackgroundColor3 = DARK
+	f.BackgroundTransparency = 0.12
+	f.BorderSizePixel = 0
+	for k, v in pairs(props or {}) do f[k] = v end
+	f.Parent = parent
+	return f
+end
 local function text(parent, props)
 	local t = Instance.new("TextLabel")
 	t.BackgroundTransparency = 1
 	t.Font = Enum.Font.GothamBold
-	t.TextColor3 = Color3.new(1, 1, 1)
+	t.TextColor3 = WHITE
 	t.TextScaled = true
 	for k, v in pairs(props) do t[k] = v end
 	t.Parent = parent
 	return t
 end
+local function button(parent, props, onClick)
+	local b = Instance.new("TextButton")
+	b.BackgroundColor3 = GREEN
+	b.TextColor3 = WHITE
+	b.Font = Enum.Font.GothamBlack
+	b.TextScaled = true
+	b.AutoButtonColor = true
+	for k, v in pairs(props) do b[k] = v end
+	b.Parent = parent
+	corner(b, 10)
+	if onClick then
+		b.MouseButton1Click:Connect(function()
+			play(Config.SOUNDS.click, 1.2, 0.3)
+			-- squash and spring back
+			local s = b.Size
+			b.Size = UDim2.new(s.X.Scale * 0.94, s.X.Offset * 0.94, s.Y.Scale * 0.94, s.Y.Offset * 0.94)
+			TweenService:Create(b, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = s }):Play()
+			onClick(b)
+		end)
+	end
+	return b
+end
+local function bar(parent, props, colour)
+	local back = frame(parent, props)
+	back.BackgroundColor3 = MID
+	back.BackgroundTransparency = 0
+	corner(back, 8)
+	local fill = frame(back, { Size = UDim2.new(0, 0, 1, 0), BackgroundColor3 = colour, BackgroundTransparency = 0 })
+	corner(fill, 8)
+	local label = text(back, { Size = UDim2.new(1, -10, 1, -4), Position = UDim2.new(0, 5, 0, 2), ZIndex = 3, Text = "" })
+	stroke(label, 1.5)
+	return back, fill, label
+end
+local function flashRed(b)
+	local old = b.BackgroundColor3
+	b.BackgroundColor3 = RED
+	task.delay(0.25, function() b.BackgroundColor3 = old end)
+end
 
--- top bar
-local top = Instance.new("Frame")
-top.Size = UDim2.new(0.5, 0, 0, 86); top.Position = UDim2.new(0.25, 0, 0, 6)
-top.BackgroundColor3 = Color3.fromRGB(15, 20, 30); top.BackgroundTransparency = 0.2
-top.Parent = gui
+---------------------------------------------------------------- top: the ground and the progress
+local top = frame(gui, { Size = UDim2.new(0.46, 0, 0, 92), Position = UDim2.new(0.27, 0, 0, 6) })
 corner(top, 14)
-local sizeC = Instance.new("UISizeConstraint"); sizeC.MinSize = Vector2.new(320, 86); sizeC.Parent = top
+local tc = Instance.new("UISizeConstraint"); tc.MinSize = Vector2.new(330, 92); tc.Parent = top
 local title = text(top, { Size = UDim2.new(1, -20, 0, 26), Position = UDim2.new(0, 10, 0, 6), Font = Enum.Font.GothamBlack, Text = "Loading the ground..." })
 local sub = text(top, { Size = UDim2.new(1, -20, 0, 16), Position = UDim2.new(0, 10, 0, 32), TextColor3 = Color3.fromRGB(190, 200, 215), Text = "" })
-local barBack = Instance.new("Frame")
-barBack.Size = UDim2.new(1, -20, 0, 24); barBack.Position = UDim2.new(0, 10, 0, 54)
-barBack.BackgroundColor3 = Color3.fromRGB(40, 45, 55); barBack.Parent = top
-corner(barBack, 8)
-local barFill = Instance.new("Frame")
-barFill.Size = UDim2.new(0, 0, 1, 0); barFill.BackgroundColor3 = Color3.fromRGB(90, 200, 70); barFill.Parent = barBack
-corner(barFill, 8)
-local barText = text(barBack, { Size = UDim2.new(1, -10, 1, -4), Position = UDim2.new(0, 5, 0, 2), ZIndex = 3, Text = "0%" })
-stroke(barText)
+local _, progFill, progText = bar(top, { Size = UDim2.new(1, -20, 0, 26), Position = UDim2.new(0, 10, 0, 56) }, GREEN)
+local phaseChip = text(gui, { Size = UDim2.new(0.3, 0, 0, 28), Position = UDim2.new(0.35, 0, 0, 102), Text = "", BackgroundTransparency = 0.2, BackgroundColor3 = Color3.fromRGB(120, 40, 160) })
+corner(phaseChip, 10)
+phaseChip.Visible = false
 
--- weather chip
-local weatherChip = text(gui, { Size = UDim2.new(0, 210, 0, 30), Position = UDim2.new(0.75, 10, 0, 10), BackgroundTransparency = 0.25, BackgroundColor3 = Color3.fromRGB(15, 20, 30), Text = "" })
-corner(weatherChip, 10)
+---------------------------------------------------------------- right: cash, stars, rating
+local wallet = frame(gui, { Size = UDim2.new(0, 220, 0, 128), Position = UDim2.new(1, -230, 0, 6) })
+corner(wallet, 14)
+local cashLabel = text(wallet, { Size = UDim2.new(1, -16, 0, 40), Position = UDim2.new(0, 8, 0, 6), Font = Enum.Font.GothamBlack, TextColor3 = Color3.fromRGB(120, 255, 120), Text = "£0" })
+stroke(cashLabel, 2)
+local starLabel = text(wallet, { Size = UDim2.new(0.5, -8, 0, 28), Position = UDim2.new(0, 8, 0, 50), TextColor3 = GOLDC, Text = "⭐ 0" })
+local ratingBadge = text(wallet, { Size = UDim2.new(0.5, -8, 0, 28), Position = UDim2.new(0.5, 0, 0, 50), Text = "OVR 40", BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(40, 110, 200) })
+corner(ratingBadge, 8)
+local seasonLabel = text(wallet, { Size = UDim2.new(1, -16, 0, 20), Position = UDim2.new(0, 8, 0, 84), TextColor3 = Color3.fromRGB(190, 200, 215), Text = "" })
+local weatherChip = text(wallet, { Size = UDim2.new(1, -16, 0, 18), Position = UDim2.new(0, 8, 0, 106), TextColor3 = Color3.fromRGB(190, 220, 255), Text = "" })
 
--- cash + shop (left)
-local shop = Instance.new("Frame")
-shop.Size = UDim2.new(0, 240, 0, 316); shop.Position = UDim2.new(0, 10, 0.5, -158)
-shop.BackgroundColor3 = Color3.fromRGB(15, 20, 30); shop.BackgroundTransparency = 0.2; shop.Parent = gui
-corner(shop, 14)
-local cashLabel = text(shop, { Size = UDim2.new(1, -20, 0, 40), Position = UDim2.new(0, 10, 0, 8), Font = Enum.Font.GothamBlack, TextColor3 = Color3.fromRGB(120, 255, 120), Text = "£0" })
-local buttons = {}
-local order = { "Tool", "Size", "Speed", "Cash" }
-local levelAttr = { Size = "SizeLv", Speed = "SpeedLv", Cash = "CashLv", Tool = "Tool" }
-for i, key in ipairs(order) do
-	local b = Instance.new("TextButton")
-	b.Size = UDim2.new(1, -20, 0, 56); b.Position = UDim2.new(0, 10, 0, 54 + (i - 1) * 64)
-	b.BackgroundColor3 = Color3.fromRGB(45, 120, 60); b.TextColor3 = Color3.new(1, 1, 1)
-	b.Font = Enum.Font.GothamBold; b.TextScaled = true; b.Text = key
-	b.Parent = shop
-	corner(b, 10)
-	local pad = Instance.new("UIPadding"); pad.PaddingLeft = UDim.new(0, 8); pad.PaddingRight = UDim.new(0, 8); pad.PaddingTop = UDim.new(0, 4); pad.PaddingBottom = UDim.new(0, 4); pad.Parent = b
-	b.MouseButton1Click:Connect(function()
-		local ok, why = BuyUpgrade:InvokeServer(key)
-		if not ok then
-			local old = b.BackgroundColor3
-			b.BackgroundColor3 = Color3.fromRGB(170, 50, 50)
-			task.delay(0.25, function() b.BackgroundColor3 = old end)
-		end
+---------------------------------------------------------------- left: the quest card
+local questCard = frame(gui, { Size = UDim2.new(0, 250, 0, 78), Position = UDim2.new(0, 10, 0, 140) })
+corner(questCard, 12)
+stroke(questCard, 2, GOLDC)
+local questTitle = text(questCard, { Size = UDim2.new(1, -16, 0, 16), Position = UDim2.new(0, 8, 0, 6), TextColor3 = GOLDC, Text = "📋 JOB" , TextXAlignment = Enum.TextXAlignment.Left })
+local questText = text(questCard, { Size = UDim2.new(1, -16, 0, 22), Position = UDim2.new(0, 8, 0, 24), Text = "", TextXAlignment = Enum.TextXAlignment.Left })
+local _, questFill, questNum = bar(questCard, { Size = UDim2.new(1, -16, 0, 18), Position = UDim2.new(0, 8, 0, 52) }, GOLDC)
+
+---------------------------------------------------------------- bottom: tool, bag, battery
+local kit = frame(gui, { Size = UDim2.new(0, 420, 0, 96), Position = UDim2.new(0.5, -210, 1, -106) })
+corner(kit, 14)
+local toolLabel = text(kit, { Size = UDim2.new(1, -16, 0, 22), Position = UDim2.new(0, 8, 0, 4), Font = Enum.Font.GothamBlack, Text = "" })
+local bagBack, bagFill, bagText = bar(kit, { Size = UDim2.new(1, -16, 0, 28), Position = UDim2.new(0, 8, 0, 30) }, Color3.fromRGB(110, 200, 70))
+local powBack, powFill, powText = bar(kit, { Size = UDim2.new(1, -110, 0, 24), Position = UDim2.new(0, 8, 0, 64) }, Color3.fromRGB(80, 220, 255))
+local swapBtn = button(kit, { Size = UDim2.new(0, 90, 0, 24), Position = UDim2.new(1, -98, 0, 64), Text = "🔋 Swap (R)", BackgroundColor3 = Color3.fromRGB(40, 120, 170) }, function()
+	ActEvent:FireServer("swap")
+end)
+local hintLabel = text(gui, { Size = UDim2.new(0, 420, 0, 22), Position = UDim2.new(0.5, -210, 1, -132), Text = "", TextColor3 = Color3.fromRGB(255, 235, 140) })
+stroke(hintLabel, 2)
+
+-- the big MOW button (phones, tablets; also clickable on a computer)
+local mowBtn = button(gui, { Size = UDim2.new(0, 120, 0, 120), Position = UDim2.new(1, -140, 1, -250), Text = "MOW", BackgroundColor3 = Color3.fromRGB(200, 60, 50) })
+corner(mowBtn, 60)
+stroke(mowBtn, 4, WHITE)
+local mowToggled = false
+mowBtn.MouseButton1Click:Connect(function()
+	mowToggled = not mowToggled
+	setEngine(mowToggled)
+	mowBtn.Text = mowToggled and "STOP" or "MOW"
+	mowBtn.BackgroundColor3 = mowToggled and Color3.fromRGB(60, 170, 70) or Color3.fromRGB(200, 60, 50)
+end)
+local sellBtn = button(gui, { Size = UDim2.new(0, 120, 0, 44), Position = UDim2.new(1, -140, 1, -300), Text = "🗑 SELL (Q)", BackgroundColor3 = Color3.fromRGB(200, 150, 30), Visible = false }, function()
+	ActEvent:FireServer("sell")
+end)
+
+---------------------------------------------------------------- left: the menu buttons
+local menu = frame(gui, { Size = UDim2.new(0, 120, 0, 0), Position = UDim2.new(0, 10, 0, 228), BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.Y })
+local menuList = Instance.new("UIListLayout"); menuList.Padding = UDim.new(0, 6); menuList.Parent = menu
+local panels = {}
+local function closeAll() for _, p in pairs(panels) do p.Visible = false end busyWithUi = false end
+local function makePanel(name, titleText)
+	local p = frame(gui, { Size = UDim2.new(0, 470, 0.72, 0), Position = UDim2.new(0.5, -235, 0.14, 0), Visible = false, ZIndex = 20, BackgroundTransparency = 0.04 })
+	corner(p, 16)
+	stroke(p, 3, Color3.fromRGB(90, 110, 140))
+	text(p, { Size = UDim2.new(1, -70, 0, 34), Position = UDim2.new(0, 14, 0, 10), Font = Enum.Font.GothamBlack, Text = titleText, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 21 })
+	button(p, { Size = UDim2.new(0, 40, 0, 40), Position = UDim2.new(1, -50, 0, 8), Text = "✕", BackgroundColor3 = RED, ZIndex = 21 }, closeAll)
+	local body = Instance.new("ScrollingFrame")
+	body.Size = UDim2.new(1, -20, 1, -64); body.Position = UDim2.new(0, 10, 0, 56)
+	body.BackgroundTransparency = 1; body.BorderSizePixel = 0; body.ScrollBarThickness = 8; body.ZIndex = 21
+	body.AutomaticCanvasSize = Enum.AutomaticSize.Y; body.CanvasSize = UDim2.new(0, 0, 0, 0)
+	body.Parent = p
+	local l = Instance.new("UIListLayout"); l.Padding = UDim.new(0, 6); l.SortOrder = Enum.SortOrder.LayoutOrder; l.Parent = body
+	panels[name] = p
+	return p, body
+end
+local function openPanel(name)
+	local p = panels[name]
+	local was = p.Visible
+	closeAll()
+	p.Visible = not was
+	busyWithUi = p.Visible
+	if p.Visible then
+		p.Size = UDim2.new(0, 430, 0.66, 0)
+		TweenService:Create(p, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.new(0, 470, 0.72, 0) }):Play()
+	end
+end
+local function menuButton(label, colour, onClick)
+	return button(menu, { Size = UDim2.new(1, 0, 0, 42), Text = label, BackgroundColor3 = colour }, onClick)
+end
+
+-- a row in a panel: big label on the left, a buy button on the right
+local function row(body, order, h)
+	local r = frame(body, { Size = UDim2.new(1, -10, 0, h or 64), BackgroundColor3 = MID, BackgroundTransparency = 0, LayoutOrder = order, ZIndex = 22 })
+	corner(r, 10)
+	local name = text(r, { Size = UDim2.new(0.62, -10, 0, 26), Position = UDim2.new(0, 10, 0, 6), Text = "", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 })
+	local desc = text(r, { Size = UDim2.new(0.62, -10, 0, 18), Position = UDim2.new(0, 10, 0, 36), Text = "", TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(180, 190, 205), Font = Enum.Font.Gotham, ZIndex = 23 })
+	local buy = button(r, { Size = UDim2.new(0.38, -10, 1, -14), Position = UDim2.new(0.62, 0, 0, 7), Text = "", ZIndex = 23 })
+	return r, name, desc, buy
+end
+
+---------------------------------------------------------------- the shop (cash)
+local _, shopBody = makePanel("shop", "🛒 GROUNDSMAN SHOP")
+local shopRows = {}
+do
+	local r, name, desc, buy = row(shopBody, 1, 78)
+	r.BackgroundColor3 = Color3.fromRGB(70, 50, 20)
+	buy.MouseButton1Click:Connect(function()
+		local ok = BuyEvent:InvokeServer("tool")
+		if not ok then flashRed(buy) end
 	end)
-	buttons[key] = b
+	shopRows.tool = { name = name, desc = desc, buy = buy }
+	for i, key in ipairs(Config.UPGRADE_ORDER) do
+		local _, n2, d2, b2 = row(shopBody, 1 + i)
+		b2.MouseButton1Click:Connect(function()
+			local ok = BuyEvent:InvokeServer("up", key)
+			if not ok then flashRed(b2) end
+		end)
+		shopRows[key] = { name = n2, desc = d2, buy = b2 }
+	end
+	local _, n3, d3, b3 = row(shopBody, 20)
+	b3.MouseButton1Click:Connect(function()
+		local ok = BuyEvent:InvokeServer("spare")
+		if not ok then flashRed(b3) end
+	end)
+	shopRows.spare = { name = n3, desc = d3, buy = b3 }
 end
 
 local function refreshShop()
-	local cash = player:GetAttribute("Cash") or 0
-	cashLabel.Text = "£" .. short(cash)
-	for _, key in ipairs(order) do
-		local lv = player:GetAttribute(levelAttr[key]) or 1
+	local cash = attr("Cash", 0)
+	local ti = attr("Tool", 1)
+	local nextTool = Config.TOOLS[ti + 1]
+	local t = shopRows.tool
+	if nextTool then
+		t.name.Text = "🛠 NEXT: " .. nextTool.name
+		t.desc.Text = (nextTool.action == "click" and "Click to snip" or ("Hold to mow · " .. nextTool.power .. "s " .. (nextTool.fuel or "battery"))) .. " · bag " .. short(nextTool.bag)
+		t.buy.Text = money(nextTool.cost)
+		t.buy.BackgroundColor3 = cash >= nextTool.cost and Color3.fromRGB(230, 140, 20) or Color3.fromRGB(80, 70, 60)
+	else
+		t.name.Text = "🛠 " .. Config.TOOLS[ti].name
+		t.desc.Text = "The biggest machine there is"
+		t.buy.Text = "MAX"
+		t.buy.BackgroundColor3 = Color3.fromRGB(80, 80, 90)
+	end
+	for _, key in ipairs(Config.UPGRADE_ORDER) do
 		local u = Config.UPGRADES[key]
-		local b = buttons[key]
-		if key == "Tool" then
-			local nextTool = Config.TOOLS[lv + 1]
-			if nextTool then
-				b.Text = "🛠 " .. Config.TOOLS[lv].name .. "\nBuy " .. nextTool.name .. " £" .. short(nextTool.cost)
-				b.BackgroundColor3 = cash >= nextTool.cost and Color3.fromRGB(200, 120, 20) or Color3.fromRGB(70, 60, 50)
-			else
-				b.Text = "🛠 " .. Config.TOOLS[lv].name .. "\nBest tool!"
-				b.BackgroundColor3 = Color3.fromRGB(80, 80, 90)
-			end
-		elseif lv >= u.max then
-			b.Text = u.name .. "  Lv " .. lv .. "  MAX"
-			b.BackgroundColor3 = Color3.fromRGB(80, 80, 90)
+		local lv = attr("Up_" .. key, 1)
+		local rr = shopRows[key]
+		rr.name.Text = u.icon .. " " .. u.name .. "  Lv " .. lv
+		rr.desc.Text = u.desc
+		if lv >= u.max then
+			rr.buy.Text = "MAX"; rr.buy.BackgroundColor3 = Color3.fromRGB(80, 80, 90)
 		else
 			local cost = Config.upgradeCost(key, lv + 1)
-			b.Text = u.name .. "  Lv " .. lv .. "\nUpgrade £" .. short(cost)
-			b.BackgroundColor3 = cash >= cost and Color3.fromRGB(45, 140, 60) or Color3.fromRGB(60, 70, 80)
+			rr.buy.Text = money(cost)
+			rr.buy.BackgroundColor3 = cash >= cost and GREEN or Color3.fromRGB(60, 70, 80)
+		end
+	end
+	local sp = shopRows.spare
+	local cost = math.max(25, math.floor((Config.TOOLS[ti].cost * 0.03) + 25 * Config.groundPay(attr("Ground", 1))))
+	sp.name.Text = "🔋 Spare " .. (Config.TOOLS[ti].fuel == "fuel" and "fuel can" or "battery") .. "  (have " .. attr("Spares", 0) .. ")"
+	sp.desc.Text = "Press R to swap it in. No walk to the charger."
+	sp.buy.Text = money(cost)
+	sp.buy.BackgroundColor3 = cash >= cost and GREEN or Color3.fromRGB(60, 70, 80)
+end
+
+---------------------------------------------------------------- perks (stars)
+local _, perkBody = makePanel("perks", "⭐ PERKS (paid in stars, kept forever)")
+local perkRows = {}
+for i, key in ipairs(Config.PERK_ORDER) do
+	local _, n, d, b = row(perkBody, i)
+	b.MouseButton1Click:Connect(function()
+		local ok = BuyEvent:InvokeServer("perk", key)
+		if not ok then flashRed(b) end
+	end)
+	perkRows[key] = { name = n, desc = d, buy = b }
+end
+text(perkBody, { Size = UDim2.new(1, -10, 0, 60), LayoutOrder = 99, Text = "Stars come from golden turf, clearing sections, your inspector grade, bonking moles, daily rewards and jobs.", TextColor3 = Color3.fromRGB(190, 200, 215), Font = Enum.Font.Gotham, ZIndex = 22 })
+local function refreshPerks()
+	local stars = attr("Stars", 0)
+	for _, key in ipairs(Config.PERK_ORDER) do
+		local u = Config.PERKS[key]
+		local lv = attr("Perk_" .. key, 1)
+		local rr = perkRows[key]
+		rr.name.Text = u.icon .. " " .. u.name .. "  Lv " .. lv
+		rr.desc.Text = u.desc
+		if lv >= u.max then
+			rr.buy.Text = "MAX"; rr.buy.BackgroundColor3 = Color3.fromRGB(80, 80, 90)
+		else
+			local cost = Config.perkCost(key, lv + 1)
+			rr.buy.Text = "⭐ " .. cost
+			rr.buy.BackgroundColor3 = stars >= cost and Color3.fromRGB(200, 150, 20) or Color3.fromRGB(60, 70, 80)
 		end
 	end
 end
--- "+£12" pops up beside your cash every time you earn
-local lastCash = player:GetAttribute("Cash") or 0
-local gain, gainAt = 0, 0
-player:GetAttributeChangedSignal("Cash"):Connect(function()
-	local now = player:GetAttribute("Cash") or 0
-	local d = now - lastCash
-	lastCash = now
-	if d <= 0 then return end
-	gain = gain + d
-	play(Config.SOUNDS.cut, 1.7 + math.random() * 0.6, 0.18)
-	if os.clock() - gainAt < 0.25 then return end
-	gainAt = os.clock()
-	local amount = gain
-	gain = 0
-	local hue = (os.clock() * 0.35) % 1
-	local t = text(gui, { Size = UDim2.new(0, 160, 0, 40), Position = UDim2.new(0, 250, 0.5, -110 + math.random(-20, 20)), Font = Enum.Font.GothamBlack, Text = "+£" .. short(amount), TextColor3 = Color3.fromHSV(hue, 0.55, 1) })
-	stroke(t)
-	TweenService:Create(t, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = t.Position - UDim2.new(0, -20, 0, 70), TextTransparency = 1 }):Play()
-	game:GetService("Debris"):AddItem(t, 1)
-end)
 
-for _, a in ipairs({ "Cash", "SizeLv", "SpeedLv", "CashLv", "Tool" }) do
-	player:GetAttributeChangedSignal(a):Connect(refreshShop)
+---------------------------------------------------------------- career: the climb (no picking: you earn every ground)
+local _, careerBody = makePanel("career", "🏆 YOUR CAREER")
+local careerHead = text(careerBody, { Size = UDim2.new(1, -10, 0, 44), LayoutOrder = 0, Text = "", ZIndex = 22, TextColor3 = GOLDC })
+local careerRows = {}
+do
+	local order = 1
+	local lastDiv = nil
+	for i, c in ipairs(Clubs.list) do
+		if c.division ~= lastDiv then
+			lastDiv = c.division
+			order = order + 1
+			text(careerBody, { Size = UDim2.new(1, -10, 0, 26), LayoutOrder = order, Text = string.upper(c.division), Font = Enum.Font.GothamBlack, TextColor3 = GOLDC, ZIndex = 22 })
+		end
+		order = order + 1
+		local r = frame(careerBody, { Size = UDim2.new(1, -10, 0, 38), LayoutOrder = order, BackgroundTransparency = 0, ZIndex = 22 })
+		corner(r, 8)
+		local num = text(r, { Size = UDim2.new(0, 36, 1, -8), Position = UDim2.new(0, 6, 0, 4), Text = tostring(i), ZIndex = 23 })
+		local nm = text(r, { Size = UDim2.new(1, -120, 1, -10), Position = UDim2.new(0, 46, 0, 5), Text = c.stadium .. "  ·  " .. c.name, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 })
+		local st = text(r, { Size = UDim2.new(0, 60, 1, -8), Position = UDim2.new(1, -66, 0, 4), Text = "🔒", ZIndex = 23 })
+		careerRows[i] = { frame = r, num = num, name = nm, status = st, club = c }
+	end
 end
-refreshShop()
+local function refreshCareer()
+	local ground = attr("Ground", 1)
+	local grades = attr("Grades", "")
+	local done = 0
+	for i, rr in ipairs(careerRows) do
+		local g = string.sub(grades, i, i)
+		local c = rr.club
+		if i < ground and g ~= "" and g ~= "-" then
+			done = done + 1
+			local grade = nil
+			for _, gr in ipairs(Config.GRADES) do if gr.letter == g then grade = gr end end
+			rr.status.Text = g
+			rr.status.TextColor3 = grade and Color3.fromHex(grade.colour) or WHITE
+			rr.frame.BackgroundColor3 = Color3.fromHex(c.primary):Lerp(DARK, 0.55)
+			rr.name.TextTransparency = 0
+		elseif i == ground then
+			rr.status.Text = "▶ NOW"
+			rr.status.TextColor3 = GOLDC
+			rr.frame.BackgroundColor3 = Color3.fromHex(c.primary)
+			rr.name.TextTransparency = 0
+		else
+			rr.status.Text = "🔒"
+			rr.status.TextColor3 = WHITE
+			rr.frame.BackgroundColor3 = Color3.fromRGB(40, 44, 52)
+			rr.name.TextTransparency = 0.45
+		end
+	end
+	careerHead.Text = "Season " .. attr("Season", 1) .. "  ·  ground " .. ground .. " of " .. Clubs.count .. "  ·  OVR " .. math.floor(attr("Rating", 40))
+		.. "\nCut every blade of every ground, in order. Wembley ends the season."
+end
 
--- big centre messages
-local banner = text(gui, { Size = UDim2.new(0.5, 0, 0, 70), Position = UDim2.new(0.25, 0, 0.16, 0), Font = Enum.Font.GothamBlack, Text = "", TextTransparency = 1, TextColor3 = Color3.fromRGB(255, 240, 120) })
+---------------------------------------------------------------- store (Robux): only passes you have set up
+local _, storeBody = makePanel("store", "💎 STORE")
+local storeRows = {}
+do
+	local i = 0
+	for key, p in pairs(Config.PASSES) do
+		if p.id ~= 0 then
+			i = i + 1
+			local _, n, d, b = row(storeBody, i)
+			n.Text = p.icon .. " " .. p.name
+			d.Text = p.desc
+			b.BackgroundColor3 = Color3.fromRGB(30, 160, 90)
+			b.MouseButton1Click:Connect(function() ActEvent:FireServer("buypass", key) end)
+			storeRows[key] = b
+		end
+	end
+	for key, p in pairs(Config.PRODUCTS) do
+		if p.id ~= 0 then
+			i = i + 1
+			local _, n, d, b = row(storeBody, i)
+			n.Text = p.icon .. " " .. p.name
+			d.Text = "Spend on perks"
+			b.Text = "Buy"
+			b.BackgroundColor3 = Color3.fromRGB(200, 150, 20)
+			b.MouseButton1Click:Connect(function() ActEvent:FireServer("buyproduct", key) end)
+		end
+	end
+	if i == 0 then
+		text(storeBody, { Size = UDim2.new(1, -10, 0, 80), Text = "No passes set up yet.\n(Owner: make them on create.roblox.com and paste the ids in Config.PASSES.)", TextColor3 = Color3.fromRGB(190, 200, 215), Font = Enum.Font.Gotham, ZIndex = 22 })
+	end
+end
+local function refreshStore()
+	for key, b in pairs(storeRows) do
+		local owned = attr("Pass_" .. key, false)
+		b.Text = owned and "OWNED ✓" or Config.PASSES[key].price
+		b.BackgroundColor3 = owned and Color3.fromRGB(80, 80, 90) or Color3.fromRGB(30, 160, 90)
+	end
+	sellBtn.Visible = attr("Pass_SellAnywhere", false)
+end
+
+---------------------------------------------------------------- admin (owner / Studio only)
+local _, adminBody = makePanel("admin", "🛠 ADMIN CHEATS")
+do
+	local grid2 = frame(adminBody, { Size = UDim2.new(1, -10, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = 1, ZIndex = 22 })
+	local gl = Instance.new("UIGridLayout"); gl.CellSize = UDim2.new(0.5, -6, 0, 40); gl.CellPadding = UDim2.new(0, 6, 0, 6); gl.Parent = grid2
+	local actions = {
+		{ "💷 +£1M", "cash", 1e6 }, { "💷 +£1B", "cash", 1e9 }, { "⭐ +100 stars", "stars", 100 }, { "🛠 All tools", "tools" },
+		{ "🛠 Tool down", "toolprev" }, { "📈 +10 rating", "rating" }, { "✂️ Cut all but 40", "almost" }, { "✅ Finish ground", "finish" },
+		{ "🐀 Bonk all moles", "moles" }, { "🌦 Next weather", "weather" }, { "🎒 Fill my bag", "bag" }, { "♻️ Reset my career", "reset" },
+	}
+	for _, a in ipairs(actions) do
+		button(grid2, { Text = a[1], BackgroundColor3 = Color3.fromRGB(120, 60, 160), ZIndex = 23 }, function(b)
+			local ok = AdminEvent:InvokeServer(a[2], a[3])
+			if not ok then flashRed(b) end
+		end)
+	end
+	text(adminBody, { Size = UDim2.new(1, -10, 0, 26), LayoutOrder = 2, Text = "JUMP TO ANY GROUND", Font = Enum.Font.GothamBlack, TextColor3 = GOLDC, ZIndex = 22 })
+	local search = Instance.new("TextBox")
+	search.Size = UDim2.new(1, -10, 0, 36); search.LayoutOrder = 3
+	search.PlaceholderText = "Type to filter: club or ground..."
+	search.Text = ""; search.ClearTextOnFocus = false
+	search.BackgroundColor3 = MID; search.TextColor3 = WHITE; search.Font = Enum.Font.GothamBold; search.TextScaled = true; search.ZIndex = 23
+	search.Parent = adminBody
+	corner(search, 8)
+	local list = {}
+	for i, c in ipairs(Clubs.list) do
+		local b = button(adminBody, { Size = UDim2.new(1, -10, 0, 34), LayoutOrder = 3 + i, Text = i .. ". " .. c.stadium .. "  ·  " .. c.name .. "  (" .. c.division .. ")", BackgroundColor3 = Color3.fromHex(c.primary), ZIndex = 23 }, function(b2)
+			local ok = AdminEvent:InvokeServer("goto", c.id)
+			if ok then closeAll() else flashRed(b2) end
+		end)
+		local bright = 0.299 * b.BackgroundColor3.R + 0.587 * b.BackgroundColor3.G + 0.114 * b.BackgroundColor3.B
+		b.TextColor3 = bright > 0.55 and Color3.new(0, 0, 0) or WHITE
+		b.TextXAlignment = Enum.TextXAlignment.Left
+		list[i] = { b = b, key = string.lower(c.name .. " " .. c.stadium .. " " .. c.id) }
+	end
+	search:GetPropertyChangedSignal("Text"):Connect(function()
+		local q = string.lower(search.Text)
+		for _, e in ipairs(list) do e.b.Visible = q == "" or string.find(e.key, q, 1, true) ~= nil end
+	end)
+end
+
+---------------------------------------------------------------- the menu
+menuButton("🛒 Shop", Color3.fromRGB(45, 140, 60), function() refreshShop(); openPanel("shop") end)
+menuButton("⭐ Perks", Color3.fromRGB(200, 150, 20), function() refreshPerks(); openPanel("perks") end)
+menuButton("🏆 Career", Color3.fromRGB(40, 90, 190), function() refreshCareer(); openPanel("career") end)
+menuButton("💎 Store", Color3.fromRGB(30, 160, 130), function() refreshStore(); openPanel("store") end)
+menuButton("👥 Invite", Color3.fromRGB(90, 90, 200), function()
+	pcall(function() game:GetService("SocialService"):PromptGameInvite(player) end)
+end)
+menuButton("🏠 My pitch", Color3.fromRGB(110, 80, 60), function() ActEvent:FireServer("ownpitch") end)
+local adminBtn = menuButton("🛠 Admin", Color3.fromRGB(120, 60, 160), function() openPanel("admin") end)
+adminBtn.Visible = false
+
+---------------------------------------------------------------- big centre messages
+local banner = text(gui, { Size = UDim2.new(0.56, 0, 0, 74), Position = UDim2.new(0.22, 0, 0.2, 0), Font = Enum.Font.GothamBlack, Text = "", TextTransparency = 1, TextColor3 = Color3.fromRGB(255, 240, 120), ZIndex = 30 })
 local bannerStroke = Instance.new("UIStroke"); bannerStroke.Thickness = 3; bannerStroke.Transparency = 1; bannerStroke.Parent = banner
 local bannerToken = 0
-local function announce(msg, seconds)
+local function announce(msg, seconds, colour)
 	bannerToken = bannerToken + 1
 	local my = bannerToken
 	banner.Text = msg
+	banner.TextColor3 = colour or Color3.fromRGB(255, 240, 120)
 	banner.TextTransparency = 0
 	bannerStroke.Transparency = 0
-	banner.Size = UDim2.new(0.4, 0, 0, 56)
-	TweenService:Create(banner, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Size = UDim2.new(0.5, 0, 0, 70) }):Play()
-	task.delay(seconds or 4, function()
+	banner.Size = UDim2.new(0.4, 0, 0, 52)
+	TweenService:Create(banner, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Size = UDim2.new(0.56, 0, 0, 74) }):Play()
+	task.delay(seconds or 3, function()
 		if my ~= bannerToken then return end
-		TweenService:Create(banner, TweenInfo.new(0.6), { TextTransparency = 1 }):Play()
-		TweenService:Create(bannerStroke, TweenInfo.new(0.6), { Transparency = 1 }):Play()
+		TweenService:Create(banner, TweenInfo.new(0.5), { TextTransparency = 1 }):Play()
+		TweenService:Create(bannerStroke, TweenInfo.new(0.5), { Transparency = 1 }):Play()
 	end)
 end
 
--- stadium list (bottom right)
-local listButton = Instance.new("TextButton")
-listButton.Size = UDim2.new(0, 160, 0, 46); listButton.Position = UDim2.new(1, -170, 1, -56)
-listButton.BackgroundColor3 = Color3.fromRGB(30, 60, 140); listButton.TextColor3 = Color3.new(1, 1, 1)
-listButton.Font = Enum.Font.GothamBlack; listButton.TextScaled = true; listButton.Text = "🏟 Stadiums"
-listButton.Parent = gui
-corner(listButton, 12)
+-- numbers that float up from a point on screen
+local function floater(msg, colour, x, y, big)
+	x, y = x / uiScale.Scale, y / uiScale.Scale -- screen pixels -> HUD units
+	local t = text(gui, { Size = UDim2.new(0, big and 260 or 170, 0, big and 56 or 38), Position = UDim2.new(0, x, 0, y), Font = Enum.Font.GothamBlack, Text = msg, TextColor3 = colour, ZIndex = 31 })
+	stroke(t, 2.5)
+	t.Rotation = math.random(-8, 8)
+	TweenService:Create(t, TweenInfo.new(1.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.new(0, x + math.random(-30, 30), 0, y - 90), TextTransparency = 1 }):Play()
+	Debris:AddItem(t, 1.2)
+end
 
-local panel = Instance.new("ScrollingFrame")
-panel.Size = UDim2.new(0, 380, 0.7, 0); panel.Position = UDim2.new(1, -390, 0.15, 0)
-panel.BackgroundColor3 = Color3.fromRGB(15, 20, 30); panel.BackgroundTransparency = 0.1
-panel.Visible = false; panel.ScrollBarThickness = 8
-panel.AutomaticCanvasSize = Enum.AutomaticSize.Y; panel.CanvasSize = UDim2.new(0, 0, 0, 0)
-panel.Parent = gui
-corner(panel, 12)
-local layout = Instance.new("UIListLayout"); layout.Padding = UDim.new(0, 4); layout.SortOrder = Enum.SortOrder.LayoutOrder; layout.Parent = panel
-local pp = Instance.new("UIPadding"); pp.PaddingLeft = UDim.new(0, 8); pp.PaddingRight = UDim.new(0, 14); pp.PaddingTop = UDim.new(0, 8); pp.Parent = panel
-local lastDiv = nil
-local orderN = 0
-for i = #Clubs.list, 1, -1 do
-	local c = Clubs.list[i]
-	orderN = orderN + 1
-	if c.division ~= lastDiv then
-		lastDiv = c.division
-		text(panel, { Size = UDim2.new(1, 0, 0, 28), Text = string.upper(c.division), Font = Enum.Font.GothamBlack, TextColor3 = Color3.fromRGB(255, 220, 90), LayoutOrder = orderN })
-		orderN = orderN + 1
+-- confetti for big moments (2D, on screen)
+local function confetti(n)
+	local vp = workspace.CurrentCamera.ViewportSize / uiScale.Scale
+	for _ = 1, n or 60 do
+		local c = frame(gui, { Size = UDim2.new(0, math.random(6, 12), 0, math.random(10, 18)), Position = UDim2.new(0, math.random(0, vp.X), 0, -20), BackgroundColor3 = Color3.fromHSV(math.random(), 0.75, 1), BackgroundTransparency = 0, ZIndex = 29 })
+		c.Rotation = math.random(0, 360)
+		TweenService:Create(c, TweenInfo.new(math.random(15, 30) / 10, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = UDim2.new(0, c.Position.X.Offset + math.random(-120, 120), 0, vp.Y + 30), Rotation = c.Rotation + math.random(-540, 540) }):Play()
+		Debris:AddItem(c, 3.2)
 	end
-	local b = Instance.new("TextButton")
-	b.Size = UDim2.new(1, 0, 0, 40); b.LayoutOrder = orderN
-	b.BackgroundColor3 = Color3.fromHex(c.primary)
-	local bright = 0.299 * b.BackgroundColor3.R + 0.587 * b.BackgroundColor3.G + 0.114 * b.BackgroundColor3.B
-	b.TextColor3 = bright > 0.55 and Color3.new(0, 0, 0) or Color3.new(1, 1, 1)
-	b.Font = Enum.Font.GothamBold; b.TextScaled = true; b.TextXAlignment = Enum.TextXAlignment.Left
-	b.Text = "  " .. c.name .. "  ·  " .. c.stadium .. "  ·  " .. comma(c.capacity)
-	b.Parent = panel
-	corner(b, 8)
-	b.MouseButton1Click:Connect(function()
-		PickEvent:FireServer(c.id)
-		panel.Visible = false
-	end)
 end
-listButton.MouseButton1Click:Connect(function() panel.Visible = not panel.Visible end)
 
+---------------------------------------------------------------- the guide arrow: bag full -> skip, flat -> charger
+local guideAtt0 = Instance.new("Attachment")
+local guideAtt1 = Instance.new("Attachment")
+local guidePart = Instance.new("Part")
+guidePart.Anchored = true; guidePart.CanCollide = false; guidePart.CanQuery = false; guidePart.CanTouch = false
+guidePart.Transparency = 1; guidePart.Size = Vector3.new(1, 1, 1); guidePart.Name = "GuideTarget"
+guidePart.Parent = workspace
+guideAtt1.Parent = guidePart
+local beam = Instance.new("Beam")
+beam.Attachment0 = guideAtt0; beam.Attachment1 = guideAtt1
+beam.FaceCamera = true; beam.Width0 = 0.7; beam.Width1 = 0.7
+beam.LightEmission = 1; beam.Segments = 20; beam.CurveSize0 = 6; beam.CurveSize1 = -6
+beam.Texture = "rbxasset://textures/particles/sparkles_main.dds"; beam.TextureMode = Enum.TextureMode.Wrap; beam.TextureLength = 3; beam.TextureSpeed = 2
+beam.Enabled = false
+beam.Parent = guidePart
+local guideSign = Instance.new("BillboardGui")
+guideSign.Size = UDim2.new(0, 220, 0, 60); guideSign.StudsOffset = Vector3.new(0, 9, 0); guideSign.AlwaysOnTop = true
+guideSign.Adornee = guidePart; guideSign.Enabled = false; guideSign.Parent = gui
+local guideText = text(guideSign, { Size = UDim2.new(1, 0, 1, 0), Font = Enum.Font.GothamBlack, Text = "🗑 EMPTY HERE", TextColor3 = GOLDC })
+stroke(guideText, 3)
+
+local function nearestPad(name)
+	local stadium = workspace:FindFirstChild("Stadium")
+	local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if not (stadium and hrp) then return nil end
+	local best, bestD = nil, math.huge
+	for _, d in ipairs(stadium:GetDescendants()) do
+		if d.Name == name and d:IsA("BasePart") then
+			local dist = (d.Position - hrp.Position).Magnitude
+			if dist < bestD then best, bestD = d, dist end
+		end
+	end
+	return best
+end
+
+local function updateGuide()
+	local tool = toolNow()
+	local full = attr("Bag", 0) >= attr("BagMax", 1)
+	local flat = tool.action == "hold" and attr("Power", 1) <= 0 and attr("Spares", 0) == 0 and not attr("Pass_EndlessPower", false)
+	local target, words, col = nil, nil, nil
+	if full and not attr("Pass_SellAnywhere", false) then
+		target, words, col = nearestPad("SellPad"), "🗑 EMPTY YOUR BAG HERE", GOLDC
+	elseif flat then
+		target, words, col = nearestPad("ChargePad"), "⚡ CHARGE HERE", Color3.fromRGB(80, 255, 140)
+	end
+	local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if target and hrp then
+		guideAtt0.Parent = hrp
+		guidePart.Position = target.Position + Vector3.new(0, 1, 0)
+		beam.Color = ColorSequence.new(col)
+		beam.Enabled = true
+		guideSign.Enabled = true
+		guideText.Text = words
+		guideText.TextColor3 = col
+	else
+		beam.Enabled = false
+		guideSign.Enabled = false
+	end
+end
+
+---------------------------------------------------------------- refresh the HUD
 local WEATHER_ICON = { Sunny = "☀️ Sunny", Cloudy = "☁️ Cloudy", Rain = "🌧️ Rain", Storm = "⛈️ Storm", Fog = "🌫️ Fog", Snow = "❄️ Snow", Night = "🌙 Night match", Sunset = "🌇 Sunset" }
+local lastMilestone = 0
+local MILESTONES = { 10, 25, 50, 75, 90, 99 }
+local MILESTONE_TEXT = { [10] = "10% CUT! KEEP GOING", [25] = "25%! A QUARTER DONE", [50] = "HALF THE PITCH CUT!", [75] = "75%! THE STRIPES ARE COMING", [90] = "90%! NEARLY THERE", [99] = "99%! FIND THE LAST BLADES!" }
+local cheer -- fans, defined below
+
+local function refreshTop()
+	if not club then return end
+	local total = workspace:GetAttribute("Total") or 1
+	local done = workspace:GetAttribute("Progress") or 0
+	local frac = math.clamp(done / math.max(total, 1), 0, 1)
+	local gi = workspace:GetAttribute("GroundIndex") or 1
+	title.Text = string.upper(club.stadium) .. "  ·  " .. club.name
+	sub.Text = club.division .. "  ·  ground " .. gi .. "/" .. Clubs.count .. "  ·  " .. comma(club.capacity) .. " seats  ·  " .. string.format("%.1fx size", club.scale or 1)
+	progFill.Size = UDim2.new(frac, 0, 1, 0)
+	progFill.BackgroundColor3 = Color3.fromHSV(0.25 + frac * 0.08, 0.7, 0.85)
+	local bpc = workspace:GetAttribute("BladesPerCell") or 1
+	progText.Text = string.format("%.1f%%", frac * 100) .. "  ·  " .. short((total - done) * bpc) .. " blades left"
+	local phase = workspace:GetAttribute("Phase") or "cut"
+	local jobs = workspace:GetAttribute("JobsLeft") or 0
+	if phase == "moles" then
+		phaseChip.Visible = true
+		phaseChip.Text = "🐀 MOLES LEFT: " .. (workspace:GetAttribute("MolesLeft") or 0) .. "  (click or run into them!)"
+		phaseChip.BackgroundColor3 = Color3.fromRGB(150, 60, 40)
+	elseif jobs > 0 then
+		phaseChip.Visible = true
+		phaseChip.Text = "🧰 " .. jobs .. " pitch jobs left (hold E on them)"
+		phaseChip.BackgroundColor3 = Color3.fromRGB(110, 60, 150)
+	else
+		phaseChip.Visible = false
+	end
+	if total - done <= 60 and total - done > 0 then highlightLeft() end
+	if done == 0 then lastMilestone = 0 end
+	for _, m in ipairs(MILESTONES) do
+		if frac * 100 >= m and lastMilestone < m then
+			lastMilestone = m
+			if done > 0 and done < total then
+				announce("🔥 " .. MILESTONE_TEXT[m], 2.2)
+				play(Config.SOUNDS.job, 1.2, 0.5)
+				if cheer then task.spawn(cheer, 0.6) end
+			end
+		end
+	end
+	local w = workspace:GetAttribute("Weather") or "Sunny"
+	weatherChip.Text = (WEATHER_ICON[w] or w) .. "  ×" .. tostring(workspace:GetAttribute("WeatherMult") or 1) .. " pay"
+	local stadium = workspace:FindFirstChild("Stadium")
+	if stadium then
+		for _, d in ipairs(stadium:GetDescendants()) do
+			if d.Name == "ScreenText" and d:IsA("TextLabel") then
+				d.Text = string.upper(club.short) .. "\n" .. string.format("%.1f%%", frac * 100) .. " CUT"
+			end
+		end
+	end
+end
+for _, a in ipairs({ "Progress", "Weather", "JobsLeft", "Phase", "MolesLeft", "GroundIndex" }) do
+	workspace:GetAttributeChangedSignal(a):Connect(refreshTop)
+end
+
+local shownCash = 0
+local function refreshKit()
+	local tool = toolNow()
+	local bag, bagMax = attr("Bag", 0), math.max(1, attr("BagMax", 1))
+	toolLabel.Text = "🛠 " .. tool.name .. (tool.action == "click" and "  ·  CLICK the grass to snip" or "  ·  HOLD to mow")
+	bagFill.Size = UDim2.new(math.clamp(bag / bagMax, 0, 1), 0, 1, 0)
+	local full = bag >= bagMax
+	bagFill.BackgroundColor3 = full and RED or Color3.fromRGB(110, 200, 70)
+	bagText.Text = "🎒 " .. short(bag) .. " / " .. short(bagMax) .. "  ·  worth " .. money(attr("BagValue", 0))
+	local isHold = tool.action == "hold"
+	powBack.Visible = isHold
+	swapBtn.Visible = isHold
+	mowBtn.Visible = isHold
+	if not isHold and mowToggled then
+		mowToggled = false
+		mowBtn.Text = "MOW"
+	end
+	kit.Size = UDim2.new(0, 420, 0, isHold and 96 or 66)
+	kit.Position = UDim2.new(0.5, -210, 1, isHold and -106 or -76)
+	if isHold then
+		local p, pm = attr("Power", 0), math.max(1, attr("PowerMax", 1))
+		powFill.Size = UDim2.new(math.clamp(p / pm, 0, 1), 0, 1, 0)
+		powFill.BackgroundColor3 = p / pm < 0.2 and RED or Color3.fromRGB(80, 220, 255)
+		powText.Text = (tool.fuel == "fuel" and "⛽ " or "🔋 ") .. math.floor(p) .. "s  ·  spares " .. attr("Spares", 0)
+	end
+	if full then
+		hintLabel.Text = attr("Pass_SellAnywhere", false) and "BAG FULL! Press Q to empty it" or "BAG FULL! Follow the sparkles to a skip 🗑"
+	elseif isHold and attr("Power", 1) <= 0 and not attr("Pass_EndlessPower", false) then
+		hintLabel.Text = attr("Spares", 0) > 0 and "FLAT! Press R to swap in a spare" or "FLAT! Follow the sparkles to a charger ⚡"
+	else
+		hintLabel.Text = ""
+	end
+	updateGuide()
+end
+
+local function refreshWallet()
+	local cash = attr("Cash", 0)
+	starLabel.Text = "⭐ " .. short(attr("Stars", 0))
+	local r = attr("Rating", 40)
+	ratingBadge.Text = "OVR " .. math.floor(r)
+	ratingBadge.BackgroundColor3 = r >= 85 and Color3.fromRGB(200, 150, 20) or (r >= 65 and Color3.fromRGB(60, 160, 80) or Color3.fromRGB(40, 110, 200))
+	seasonLabel.Text = "Season " .. attr("Season", 1) .. "  ·  career ground " .. attr("Ground", 1) .. (attr("Lead", false) and "  ·  👑 head" or "  ·  crew")
+	-- the cash counter rolls up instead of jumping
+	local from = shownCash
+	shownCash = cash
+	if math.abs(cash - from) < 1 then
+		cashLabel.Text = money(cash)
+	else
+		task.spawn(function()
+			for i = 1, 8 do
+				if shownCash ~= cash then return end
+				cashLabel.Text = money(from + (cash - from) * i / 8)
+				task.wait(0.03)
+			end
+		end)
+	end
+	adminBtn.Visible = attr("IsAdmin", false)
+end
+
+local function refreshQuest()
+	local n = folder:GetAttribute("QuestCount") or 0
+	local q = attr("Quest", 1)
+	if q > n then
+		questCard.Visible = false
+		return
+	end
+	local raw = folder:GetAttribute("Quest" .. q) or "|1"
+	local words, need = string.match(raw, "^(.*)|(%d+)$")
+	need = tonumber(need) or 1
+	local have = attr("QuestN", 0)
+	if string.find(words or "", "Buy the") then have = attr("Tool", 1) end
+	if string.find(words or "", "rating") then have = math.floor(attr("Rating", 40)) end
+	questTitle.Text = "📋 JOB " .. q .. " of " .. n
+	questText.Text = words or ""
+	questFill.Size = UDim2.new(math.clamp(have / need, 0, 1), 0, 1, 0)
+	questNum.Text = math.min(have, need) .. " / " .. need
+end
+
+local function refreshAll()
+	refreshKit()
+	refreshWallet()
+	refreshQuest()
+	for name, p in pairs(panels) do
+		if p.Visible then
+			if name == "shop" then refreshShop() elseif name == "perks" then refreshPerks() elseif name == "career" then refreshCareer() elseif name == "store" then refreshStore() end
+		end
+	end
+end
+local refreshQueued = false
+player.AttributeChanged:Connect(function()
+	if refreshQueued then return end
+	refreshQueued = true
+	task.defer(function()
+		refreshQueued = false
+		refreshAll()
+	end)
+end)
+
+-- every cut you make: a snip sound and a little number by your bag
+local cutBurst, cutBurstAt = 0, 0
+onCutsArrived = function(n, mine)
+	if not mine then return end
+	cutBurst = cutBurst + n
+	if os.clock() - cutBurstAt < 0.2 then return end
+	cutBurstAt = os.clock()
+	local vp = workspace.CurrentCamera.ViewportSize
+	floater("+" .. cutBurst .. " 🌱", Color3.fromRGB(170, 255, 120), vp.X / 2 + math.random(-150, 120), vp.Y - 170)
+	cutBurst = 0
+	if toolNow().action == "hold" then play(Config.SOUNDS.snip, 3 + math.random(), 0.08) end
+end
 
 ---------------------------------------------------------------- fans
 -- Fans sit in the seats, front rows first, in club colours. Drawn on this
@@ -2700,7 +4565,7 @@ local function buildFans()
 end
 
 local jumpInfo = TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 1, true)
-local function cheer(share)
+cheer = function(share)
 	share = share or 0.7
 	for _, f in ipairs(fans) do
 		if math.random() < share then
@@ -2716,49 +4581,243 @@ local function cheer(share)
 	play(Config.SOUNDS.crowd, 1, 0.6)
 end
 
-local lastMilestone = 0
-local MILESTONES = { 10, 25, 50, 75, 90, 99 }
-local MILESTONE_TEXT = { [10] = "10% CUT! KEEP GOING", [25] = "25% CUT! A QUARTER DONE", [50] = "HALF THE PITCH CUT!", [75] = "75%! THE STRIPES ARE COMING", [90] = "90%! NEARLY THERE", [99] = "99%! FIND THE LAST BLADES!" }
 
-local function refreshTop()
-	if not club then return end
-	local total = workspace:GetAttribute("Total") or 1
-	local done = workspace:GetAttribute("Progress") or 0
-	local frac = math.clamp(done / math.max(total, 1), 0, 1)
-	title.Text = string.upper(club.stadium) .. "  ·  " .. club.name
-	local jobs = workspace:GetAttribute("JobsLeft") or 0
-	sub.Text = club.division .. "  ·  " .. comma(club.capacity) .. " seats  ·  pitch " .. club.pitch[1] .. " x " .. club.pitch[2] .. " m"
-		.. (jobs > 0 and ("  ·  🧰 " .. jobs .. " pitch jobs left (hold E)") or "")
-	barFill.Size = UDim2.new(frac, 0, 1, 0)
-	local bpc = workspace:GetAttribute("BladesPerCell") or 1
-	barText.Text = string.format("%.1f%%", frac * 100) .. "  ·  " .. short(done * bpc) .. " / " .. short(total * bpc) .. " blades (est.)"
-	if total - done <= 60 and total - done > 0 then highlightLeft() end
-	if done == 0 then lastMilestone = 0 end
-	for _, m in ipairs(MILESTONES) do
-		if frac * 100 >= m and lastMilestone < m then
-			lastMilestone = m
-			announce("🔥 " .. MILESTONE_TEXT[m], 2.5)
-			play(Config.SOUNDS.job, 1.2, 0.5)
-			task.spawn(cheer, 0.8)
-		end
-	end
-	barFill.BackgroundColor3 = Color3.fromHSV((frac * 0.33 + os.clock() * 0.02) % 1, 0.7, 0.95)
-	local w = workspace:GetAttribute("Weather") or "Sunny"
-	weatherChip.Text = (WEATHER_ICON[w] or w) .. "  ×" .. tostring(workspace:GetAttribute("WeatherMult") or 1) .. " cash"
-	-- the big screens in the corners
-	local stadium = workspace:FindFirstChild("Stadium")
-	if stadium then
-		for _, d in ipairs(stadium:GetDescendants()) do
-			if d.Name == "ScreenText" and d:IsA("TextLabel") then
-				d.Text = string.upper(club.short) .. "\n" .. string.format("%.1f%%", frac * 100) .. " CUT"
+---------------------------------------------------------------- the moles: pop up and down, with faces
+local moleLooks = {}
+local function dressMole(m)
+	if moleLooks[m] then return end
+	moleLooks[m] = true
+	local king = m:GetAttribute("King")
+	local bb = Instance.new("BillboardGui")
+	bb.Size = UDim2.new(0, king and 120 or 70, 0, king and 120 or 70)
+	bb.StudsOffset = Vector3.new(0, king and 4.5 or 3, 0)
+	bb.AlwaysOnTop = true
+	bb.Adornee = m
+	bb.Parent = gui
+	text(bb, { Size = UDim2.new(1, 0, 1, 0), Text = king and "👑🐀" or "🐀" })
+	m.AncestryChanged:Connect(function()
+		if not m.Parent then bb:Destroy() moleLooks[m] = nil end
+	end)
+end
+task.spawn(function()
+	while true do
+		task.wait(0.05)
+		local stadium = workspace:FindFirstChild("Stadium")
+		local moles = stadium and stadium:FindFirstChild("Moles")
+		if moles then
+			local t = os.clock()
+			for _, m in ipairs(moles:GetChildren()) do
+				dressMole(m)
+				-- bob up and down out of its hole (only this screen moves it)
+				local popped = m:GetAttribute("Pop") or 0
+				local base = m:GetAttribute("BaseY")
+				if not base or m:GetAttribute("BaseFor") ~= popped then
+					m:SetAttribute("BaseY", m.Position.Y)
+					m:SetAttribute("BaseFor", popped)
+					base = m.Position.Y
+				end
+				local rise = math.clamp((t - popped) * 4, 0, 1)
+				local y = base - 2.5 + rise * 2.5 + math.sin(t * 6 + m.Position.X) * 0.4
+				m.CFrame = CFrame.new(m.Position.X, y, m.Position.Z)
 			end
 		end
 	end
-end
-workspace:GetAttributeChangedSignal("Progress"):Connect(refreshTop)
-workspace:GetAttributeChangedSignal("Weather"):Connect(refreshTop)
-workspace:GetAttributeChangedSignal("JobsLeft"):Connect(refreshTop)
+end)
 
+---------------------------------------------------------------- the camera shows
+local function orbit(seconds, radius, height, focus)
+	local cam = workspace.CurrentCamera
+	cinema = true
+	cam.CameraType = Enum.CameraType.Scriptable
+	local t0 = os.clock()
+	local a0 = math.random() * 6.28
+	while os.clock() - t0 < seconds and cinema do
+		local u = (os.clock() - t0) / seconds
+		local a = a0 + u * 1.6
+		local pos = focus + Vector3.new(math.cos(a) * radius, height * (1 - 0.35 * u), math.sin(a) * radius)
+		cam.CFrame = CFrame.lookAt(pos, focus)
+		RunService.RenderStepped:Wait()
+	end
+end
+local function endCinema()
+	cinema = false
+	local cam = workspace.CurrentCamera
+	cam.CameraType = Enum.CameraType.Custom
+	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if hum then cam.CameraSubject = hum end
+end
+
+-- the intro to each ground: a sweep over the stadium, its name in lights
+local introCard = frame(gui, { Size = UDim2.new(1, 0, 1, 60), Position = UDim2.new(0, 0, 0, -60), BackgroundTransparency = 1, Visible = false, ZIndex = 40 })
+local introTop = frame(introCard, { Size = UDim2.new(1, 0, 0.12, 0), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0, ZIndex = 40 })
+local introBottom = frame(introCard, { Size = UDim2.new(1, 0, 0.12, 0), Position = UDim2.new(0, 0, 0.88, 0), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0, ZIndex = 40 })
+local introBig = text(introCard, { Size = UDim2.new(0.8, 0, 0.12, 0), Position = UDim2.new(0.1, 0, 0.62, 0), Font = Enum.Font.GothamBlack, Text = "", ZIndex = 41 })
+stroke(introBig, 4)
+local introSmall = text(introCard, { Size = UDim2.new(0.7, 0, 0.06, 0), Position = UDim2.new(0.15, 0, 0.75, 0), Text = "", ZIndex = 41, TextColor3 = GOLDC })
+stroke(introSmall, 3)
+local introSkip = text(introCard, { Size = UDim2.new(0.3, 0, 0.035, 0), Position = UDim2.new(0.35, 0, 0.9, 0), Text = "click to skip", ZIndex = 41, TextColor3 = Color3.fromRGB(200, 200, 200) })
+local firstIntro = true
+local function playIntro()
+	if not (club and grid) then return end
+	introCard.Visible = true
+	introBig.Text = string.upper(club.stadium)
+	local gi = workspace:GetAttribute("GroundIndex") or 1
+	if firstIntro and attr("Ground", 1) == 1 and attr("Season", 1) == 1 then
+		introSmall.Text = "You're the new groundsman at " .. club.name .. ". Cut. Every. Blade."
+	else
+		introSmall.Text = club.name .. "  ·  " .. club.division .. "  ·  ground " .. gi .. " of " .. Clubs.count
+	end
+	firstIntro = false
+	introBig.TextTransparency = 1
+	TweenService:Create(introBig, TweenInfo.new(0.8), { TextTransparency = 0 }):Play()
+	local skipConn = UserInputService.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch or input.KeyCode == Enum.KeyCode.Space then
+			cinema = false
+		end
+	end)
+	local radius = math.max(grid.gx, grid.gz) * 1.5
+	orbit(5.5, radius, radius * 0.45, Vector3.new(0, 10, 0))
+	skipConn:Disconnect()
+	introCard.Visible = false
+	endCinema()
+	jingle()
+end
+
+---------------------------------------------------------------- full time: inspector's grade and the scout
+local card = frame(gui, { Size = UDim2.new(0, 460, 0, 440), Position = UDim2.new(0.5, -230, 0.5, -220), Visible = false, ZIndex = 50, BackgroundTransparency = 0.02 })
+corner(card, 18)
+local cardStroke = stroke(card, 4, GOLDC)
+local cardHead = text(card, { Size = UDim2.new(1, -20, 0, 30), Position = UDim2.new(0, 10, 0, 12), Font = Enum.Font.GothamBlack, Text = "INSPECTOR'S REPORT", TextColor3 = GOLDC, ZIndex = 51 })
+local cardGrade = text(card, { Size = UDim2.new(0, 140, 0, 140), Position = UDim2.new(0.5, -70, 0, 46), Font = Enum.Font.GothamBlack, Text = "S", ZIndex = 52 })
+stroke(cardGrade, 5)
+local cardWords = text(card, { Size = UDim2.new(1, -30, 0, 24), Position = UDim2.new(0, 15, 0, 190), Text = "", Font = Enum.Font.GothamMedium, ZIndex = 51 })
+local cardTime = text(card, { Size = UDim2.new(1, -30, 0, 20), Position = UDim2.new(0, 15, 0, 216), Text = "", TextColor3 = Color3.fromRGB(190, 200, 215), ZIndex = 51 })
+local _, ratingFill, ratingText = bar(card, { Size = UDim2.new(1, -40, 0, 28), Position = UDim2.new(0, 20, 0, 244), ZIndex = 51 }, Color3.fromRGB(60, 150, 240))
+local scoutBox = frame(card, { Size = UDim2.new(1, -30, 0, 100), Position = UDim2.new(0, 15, 0, 282), BackgroundColor3 = MID, BackgroundTransparency = 0, ZIndex = 51 })
+corner(scoutBox, 12)
+local scoutText = text(scoutBox, { Size = UDim2.new(1, -20, 1, -12), Position = UDim2.new(0, 10, 0, 6), Text = "", Font = Enum.Font.GothamBold, ZIndex = 52 })
+local signBtn = button(card, { Size = UDim2.new(1, -30, 0, 44), Position = UDim2.new(0, 15, 1, -54), Text = "✍️ SIGN", BackgroundColor3 = GREEN, ZIndex = 52 }, function()
+	ActEvent:FireServer("next")
+	card.Visible = false
+end)
+
+local function showReport(res)
+	local nextClub = Clubs.get(res.nextClub)
+	local gradeColour = Color3.fromHex(res.colour)
+	-- a lap of honour for the camera first
+	if grid then
+		task.spawn(function()
+			local radius = math.max(grid.gx, grid.gz) * 1.25
+			orbit(4, radius, radius * 0.6, Vector3.new(0, 6, 0))
+		end)
+	end
+	confetti(90)
+	jingle(true)
+	if cheer then task.spawn(cheer, 1) end
+	shake(0.5)
+	task.wait(3.5)
+	endCinema()
+	card.Visible = true
+	cardGrade.Text = res.grade
+	cardGrade.TextColor3 = gradeColour
+	cardStroke.Color = gradeColour
+	cardWords.Text = "\"" .. res.words .. "\""
+	cardTime.Text = string.format("Your time %d:%02d  ·  par %d:%02d", res.time // 60, res.time % 60, res.par // 60, res.par % 60)
+	-- the grade slams in
+	cardGrade.Size = UDim2.new(0, 400, 0, 400)
+	cardGrade.Position = UDim2.new(0.5, -200, 0, -80)
+	TweenService:Create(cardGrade, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.new(0, 140, 0, 140), Position = UDim2.new(0.5, -70, 0, 46) }):Play()
+	task.delay(0.4, function() shake(0.6); play(Config.SOUNDS.bonk, 0.6, 0.6) end)
+	if res.mine and res.ratingFrom then
+		local from, to = res.ratingFrom, res.ratingTo
+		ratingFill.Size = UDim2.new(from / 99, 0, 1, 0)
+		ratingText.Text = "OVR " .. math.floor(from)
+		task.delay(0.8, function()
+			TweenService:Create(ratingFill, TweenInfo.new(1.2, Enum.EasingStyle.Quad), { Size = UDim2.new(to / 99, 0, 1, 0) }):Play()
+			ratingText.Text = string.format("OVR %d  →  %d  (+%.1f)", math.floor(from), math.floor(to), to - from)
+		end)
+		if res.seasonOver then
+			scoutText.Text = "🏆 SEASON OVER! You cut every blade from League Two to Wembley.\nA new season starts in League Two, paying more.\n+" .. money(res.fee) .. "  ·  +" .. res.stars .. " ⭐"
+		else
+			scoutText.Text = "🔭 A scout from " .. nextClub.name .. " was watching.\nThey want you at " .. nextClub.stadium .. "!\nSigning fee " .. money(res.fee) .. "  ·  +" .. res.stars .. " ⭐"
+		end
+	else
+		ratingFill.Size = UDim2.new(0, 0, 1, 0)
+		ratingText.Text = "Crew pay for helping out"
+		scoutText.Text = "👷 You helped on someone else's ground.\n+" .. money(res.fee) .. "  ·  +" .. res.stars .. " ⭐"
+	end
+	signBtn.Visible = res.lead == true
+	signBtn.Text = res.seasonOver and "🏁 START NEXT SEASON" or ("✍️ SIGN FOR " .. string.upper(nextClub.short))
+	task.delay(Config.NEXT_GROUND_DELAY - 4, function() card.Visible = false end)
+end
+
+---------------------------------------------------------------- messages from the server
+local function screenPoint(pos)
+	local cam = workspace.CurrentCamera
+	local v, on = cam:WorldToViewportPoint(pos)
+	if on then return v.X, v.Y end
+	local vp = cam.ViewportSize
+	return vp.X / 2, vp.Y / 2
+end
+
+AnnounceEvent.OnClientEvent:Connect(function(kind, a, b, c, d)
+	local vp = workspace.CurrentCamera.ViewportSize
+	if kind == "sold" then
+		floater("+" .. money(a), Color3.fromRGB(120, 255, 120), vp.X - 260, 150, true)
+		announce("🗑 SOLD " .. short(b) .. " squares of clippings for " .. money(a) .. "!", 2, Color3.fromRGB(140, 255, 140))
+		jingle()
+		shake(0.2)
+	elseif kind == "bagfull" then
+		play(Config.SOUNDS.click, 0.6, 0.4)
+	elseif kind == "golden" then
+		local x, y = vp.X / 2, vp.Y / 2 - 60
+		floater("✨ GOLDEN TURF! +" .. money(a) .. " +" .. b .. "⭐", GOLDC, x - 130, y, true)
+		jingle(true)
+		shake(0.3)
+	elseif kind == "section" then
+		local mine = d == player.UserId
+		announce("✅ SECTION CLEAR" .. (mine and (" +" .. money(b) .. " +1⭐") or (" by " .. a)), 2.2, Color3.fromRGB(140, 255, 160))
+		if mine then confetti(30); shake(0.35) end
+		play(Config.SOUNDS.job, 1.6, 0.5)
+	elseif kind == "job" then
+		announce("🧰 " .. a .. " " .. b .. "!", 2.2)
+		play(c == "puddle" and Config.SOUNDS.splash or Config.SOUNDS.job, c == "puddle" and 1 or 1.5, 0.5)
+		if cheer then task.spawn(cheer, 0.3) end
+	elseif kind == "flat" then
+		announce(a == "fuel" and "⛽ OUT OF FUEL!" or "🔋 BATTERY FLAT!", 2, RED)
+		play(Config.SOUNDS.click, 0.5, 0.5)
+	elseif kind == "charging" then
+		announce("⚡ Charging...", 1.2, Color3.fromRGB(120, 255, 170))
+	elseif kind == "charged" or kind == "swapped" then
+		announce(kind == "charged" and "⚡ FULLY CHARGED" or "🔋 FRESH BATTERY IN", 1.6, Color3.fromRGB(120, 255, 170))
+		play(Config.SOUNDS.cash, 1.8, 0.4)
+	elseif kind == "tool" then
+		announce("🛠 NEW TOOL: " .. string.upper(a) .. "!", 3)
+		confetti(50)
+		jingle(true)
+	elseif kind == "quest" then
+		announce("📋 JOB DONE: " .. a .. "  +" .. money(b) .. " +1⭐", 2.6, GOLDC)
+		jingle()
+	elseif kind == "moles" then
+		announce("🐀 MOLES! " .. a .. " of them, and the MOLE KING!\nBonk them all to finish the ground", 4, Color3.fromRGB(255, 170, 120))
+		shake(0.6)
+		if cheer then task.spawn(cheer, 1) end
+	elseif kind == "bonk" then
+		local x, y = screenPoint(b)
+		floater("BONK!", Color3.fromRGB(255, 160, 80), x - 60, y - 30, true)
+		play(Config.SOUNDS.bonk, 0.8 + math.random() * 0.3, 0.6)
+		shake(0.25)
+	elseif kind == "finished" then
+		task.spawn(showReport, a)
+	elseif kind == "daily" then
+		announce("🎁 DAY " .. a .. " REWARD: +" .. money(b) .. " +" .. c .. "⭐\nCome back tomorrow for more", 4, GOLDC)
+		jingle(true)
+	elseif kind == "weather" then
+		announce("Weather: " .. (WEATHER_ICON[a] or a) .. "  ·  ×" .. tostring(workspace:GetAttribute("WeatherMult") or 1) .. " pay", 2.5)
+	elseif kind == "info" then
+		announce(a, 3)
+	end
+end)
 ---------------------------------------------------------------- rain / snow / lightning
 local skyPart = Instance.new("Part")
 skyPart.Anchored = true; skyPart.CanCollide = false; skyPart.CanQuery = false; skyPart.CanTouch = false
@@ -2858,50 +4917,37 @@ RunService.RenderStepped:Connect(function()
 	end
 end)
 
----------------------------------------------------------------- stadium changes and messages
-local function intro()
-	if not club then return end
-	announce("WELCOME TO " .. string.upper(club.stadium) .. "\n" .. club.name .. "  ·  cut every blade!", 5)
-end
 
+---------------------------------------------------------------- loading grounds
+local loadedVersion = -1
 local function loadFromServer()
-	local id, cutStr = GetState:InvokeServer()
+	local id, cutStr, version = GetState:InvokeServer()
+	if version == loadedVersion then return false end
+	loadedVersion = version
 	buildGrass(id, cutStr)
 	refreshTop()
+	refreshAll()
 	task.spawn(buildFans)
+	return true
 end
 
-StadiumEvent.OnClientEvent:Connect(function(id)
+StadiumEvent.OnClientEvent:Connect(function(_, version)
+	if version == loadedVersion then return end
 	task.spawn(function()
-		buildGrass(id, nil)
-		refreshTop()
-		task.spawn(buildFans)
-		intro()
+		card.Visible = false
+		closeAll()
+		if loadFromServer() then playIntro() end
 	end)
 end)
 
-AnnounceEvent.OnClientEvent:Connect(function(kind, a, b, c)
-	if kind == "complete" then
-		local msg = "🏆 " .. string.upper(a) .. " DONE!\nEvery blade cut."
-		if c then msg = msg .. "\nPROMOTED to the " .. c .. "!" end
-		msg = msg .. "\nNext: " .. b
-		announce(msg, Config.NEXT_STADIUM_DELAY)
-		jingle()
-		task.spawn(cheer, 1)
-	elseif kind == "weather" then
-		announce("Weather: " .. (WEATHER_ICON[a] or a) .. "  ·  ×" .. tostring(workspace:GetAttribute("WeatherMult") or 1) .. " cash", 3)
-	elseif kind == "job" then
-		announce("🧰 " .. a .. " " .. b .. "!", 2.5)
-		play(c == "puddle" and Config.SOUNDS.splash or Config.SOUNDS.job, c == "puddle" and 1 or 1.5, 0.5)
-		task.spawn(cheer, 0.35)
-	elseif kind == "tool" then
-		announce("🛠 NEW TOOL: " .. string.upper(a) .. "!", 3)
-		jingle()
-	elseif kind == "info" then
-		announce(a, 3)
-	end
+-- the frame loop: blades sway
+RunService.Heartbeat:Connect(function()
+	local ok, err = pcall(swayTufts)
+	if not ok then warn("[GrassCutter] sway: " .. tostring(err)) end
 end)
 
-loadFromServer()
-intro()
+refreshAll()
+task.spawn(function()
+	if loadFromServer() then playIntro() end
+end)
 ]]></ProtectedString></Properties></Item></Item></Item></roblox>

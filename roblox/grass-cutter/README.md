@@ -1,55 +1,59 @@
 # Cut Every Blade: a Roblox grass-cutting game
 
-You walk out of the tunnel with a lawnmower and cut every blade of grass at a
-real English football ground. When the last blade goes, the server moves up a
-ground. It starts at the bottom of League Two and climbs all 92 grounds to
-Old Trafford.
+A "clean the whole thing" Roblox game in the style of Sweep The Moon, Chop
+A Forest, Drink the Ocean and Peel the Potato, set in every English
+football ground from League Two to the Premier League, then a Cup Final at
+Wembley. 93 grounds, played in order. Every blade must go.
 
-## What is in it
+## How it plays (v5)
 
-- **92 grounds from one stadium model.** Each ground uses its club's real
-  pitch size, capacity, colours, stand names, roof style, corners, terraces
-  and kops, plus landmarks. Some examples: the Thames and the Cottage at
-  Craven Cottage, Blackpool Tower, the crooked spire at Chesterfield, trains
-  at Brentford, the M6 at Walsall, Brisbane Road's corner flats, Spurs' golden
-  cockerel, and the working Clock End clock. Club data: `src/Clubs.lua`.
-- **The grass.** The long grass is drawn with Roblox's own swaying 3D grass
-  blades. Each cut square (about 1.3 m) becomes short grass in light and dark
-  mowing stripes, about 5.5 m wide, counted from the goal line. The pitch
-  lines show up as you mow. When 60 or fewer squares are left, a glowing pink
-  pole stands on each one so you can find them. If you want smaller squares
-  instead of real blades, set `GRASS_STYLE = "blocks"`.
-- **The stands.** Seats have backs. Each stand has aisles with handrails,
-  tunnels up into the seats, LED ribbons on every tier and along the front,
-  glass boxes, roof trusses, clear roof edges, and floodlights that come on
-  for night games, sunsets, storms and fog. The outside has cladding, glass
-  and stair towers, with paving and car parks around the ground.
-- **Tools.** You start with scissors. Then you buy garden shears, a push
-  mower, a petrol mower, a pro cylinder mower, a ride-on mower, a tractor gang
-  mower and finally a mega harvester. Each one cuts wider and moves faster.
-- **Rough lower-league pitches.** League Two pitches come with 9 puddles to
-  drain, 5 mud patches to re-turf (both slow you down), 10 bumps to flatten,
-  7 faded lines to repaint and 2 broken goals to fix. Each division up has
-  fewer jobs, and Premier League pitches have just 2 bumps. Hold E on a job.
-  A ground only counts as done when every job and every blade is done.
-- **Real size.** A player is about 1.75 m on a real-size pitch. Stands are
-  built from the real capacity, so Old Trafford rises about 60 m high in
-  three tiers while Barnet is one low stand. Lower-league pitches default to
-  their usual smaller sizes.
-- **Fans.** Up to 3,500 fans in club colours sit in the seats, front rows
-  first (fuller grounds higher up the leagues). They jump up at milestones,
-  at finished jobs and at full time.
-- **Sounds.** Snips, pings, splashes and a finishing jingle, all from sounds
-  built into Roblox. Add a mower engine and a crowd cheer in
-  `Config.SOUNDS`.
-- **Money and upgrades.** You earn cash for every block you cut. Spend it on
-  mower size, speed and cash per cut. A higher league pays more, and bad
-  weather pays extra (rain ×1.5, snow ×2).
-- **Weather.** The weather depends on where the ground is: sun, cloud, rain,
-  storm with lightning, fog, snow, sunset or a night match with floodlights.
-- **The Stadiums menu.** The host can jump to any ground from the menu or by
-  typing `/stadium anfield` in chat. This is useful for TikTok Lives.
-- **Saves.** Cash and levels save once the game is published.
+- **You start with scissors** at the smallest League Two ground. Click or
+  tap the grass to snip it (hold to keep snipping). Your arm chops, the
+  scissors close on the grass, and the blades tumble off.
+- **Clippings fill your bag.** When it's full, follow the sparkles to a skip
+  and stand on the yellow pad to sell. Bigger bags are an upgrade.
+- **Tools climb:** scissors → shears → electric push mower → petrol mower →
+  pro cylinder mower → ride-on → tractor gang mower → mega harvester.
+  Mowers are **hold to mow** (mouse, R2, or the MOW button on a phone). They
+  run on a **battery or fuel**: recharge at the ⚡ charger by the skip, or buy
+  spares and press **R** to swap.
+- **Six cash upgrades** (blades, bag, battery, legs, pay, snip speed) and
+  **four star perks** that you keep forever.
+- **Sections:** the pitch is split into blocks. Clearing one pays a bonus and
+  a star. **Golden turf** squares glow gold and pay 25x plus a star.
+- **Rough lower-league pitches:** puddles, mud (slows you down), bumps,
+  faded lines, broken goals and dry patches. Hold **E** on each one.
+- **The Mole King:** when the last blade falls, moles pop up all over the
+  pitch. Bonk them all (click them or run into them).
+- **The inspector grades you** S to D against a par time. Your **OVR rating**
+  rises, and a **scout** from the next club offers a signing fee. Then
+  "SIGN" takes you to the next ground. No skipping: every ground in order.
+- **MEGA SCALE:** each ground is blown up by its size. Accrington is about
+  half size; Old Trafford is about 2.2x longer and wider (5x the grass);
+  Wembley is bigger still. People stay human size.
+- **Seasons:** finish Wembley and a new season starts in League Two, paying
+  double (then triple...). Perks and rating stay.
+- **Party of up to 4:** the first player in is head groundsman and the server
+  plays their career; friends are crew on full pay. "My pitch" sends you to
+  your own private server. Your half-cut pitch is saved when you leave.
+- **Daily reward** streak (days 1-7), a 10-step job list that teaches the
+  game, an intro flyover for each ground, confetti, screen shake, floating
+  numbers, fans who jump, and weather that changes pay.
+- **Admin cheats** (you as the owner, and anyone in Studio): jump to any
+  ground, +cash, +stars, all tools, finish the ground, bonk all moles, next
+  weather, reset. Add other admins' user ids in `Config.ADMINS`.
+
+## The files
+
+| File | What it is |
+|---|---|
+| `src/Config.lua` | Every number: tools, upgrades, perks, pay, grades, passes, sounds |
+| `src/Clubs.lua` | The 93 grounds: colours, stands, roofs, landmarks, mega scale |
+| `src/StadiumBuilder.lua` | One stadium model reshaped per ground; skips, chargers, jobs |
+| `src/GrassServer.server.lua` | The game rules: grass, careers, bag, battery, moles, grades, saves |
+| `src/GrassClient.client.lua` | What you see: blades, snipping, HUD, shop, cut scenes, admin panel |
+| `tools/luacheck.py` | Our own syntax and scope checker (run it after every change) |
+| `build_place.py` | Packs `src/` into `GrassCutter.rbxlx` |
 
 ## Set it up (about 40 minutes)
 
@@ -57,12 +61,14 @@ Old Trafford.
 |---|---|---|
 | 1 | Make a free account at roblox.com, then download **Roblox Studio** from create.roblox.com and sign in. | 10–15 min |
 | 2 | Download `GrassCutter.rbxlx` (in this folder). Double-click it, or in Studio use File → Open from File. | 2 min |
-| 3 | Press **Play** (F5). The ground builds in a few seconds. Walk with W A S D. Your mower cuts what it touches. | 5 min |
-| 4 | Change the ground: Stadiums button (bottom right), or type `/stadium arsenal` in chat. | 2 min |
+| 3 | Press **Play** (F5). The ground builds in a few seconds, then a flyover. Walk with W A S D; click the grass to snip. | 5 min |
+| 4 | Try any ground: the 🛠 Admin button (left) → type a club → tap it. | 2 min |
 | 5 | Publish: File → **Publish to Roblox**, give it a name, then Game Settings → Permissions → **Public**. | 10 min |
 | 6 | Turn on saves: Game Settings → Security → **Enable Studio Access to API Services** → Save. | 1 min |
 | 7 | (Optional) Add sounds. In the Toolbox, open the Audio tab and search "lawn mower". Right-click a sound, choose Copy Asset ID, and paste it into `Config.SOUNDS` as `"rbxassetid://12345"`. | 10 min |
 | 8 | (Optional) Add an icon and thumbnails in Game Settings → Basic Info. | 15 min |
+| 9 | Party size: Game Settings → Places → (the place) → **Max Players: 4**. | 1 min |
+| 10 | (Optional) Make money: create.roblox.com → your game → Monetization → Passes. Make the four passes in `Config.PASSES` (2x Cash 449 R$, Sell Anywhere 149, Bottomless Bag 99, Endless Battery 299), paste each id into `Config.PASSES`, rebuild. | 20 min |
 
 ### If double-clicking the file does not work
 
@@ -96,15 +102,18 @@ Build the game by hand in Studio:
 
 ## Settings to change (`src/Config.lua`)
 
-- `GRASS_STYLE`: `"terrain"` (real swaying blades, about 1.3 m squares) or
-  `"blocks"` (flat squares; set their size with `CELL_METRES`).
-- `GRASS_LENGTH`: how long the uncut blades are, from 0.1 to 1.
-- `START_CLUB`: the first ground the server loads, for example `"arsenal"`.
-- `ANYONE_CAN_PICK = true`: lets every player change the ground.
-- Upgrade prices, cash per block, and the bonus for finishing a ground.
+- `TOOLS`: each tool's size, bag, battery seconds, price and pay.
+- `UPGRADES`, `PERKS`: price curves (cost = base x growth^(level-1)).
+- `groundPay`: how much more each ground pays than the last (4.5%).
+- `GRADES`: how fast you must be for S, A, B, C, D.
+- `BLADES`: the 3D blades around you (radius, blades per square). Lower
+  `perCell` if a phone struggles.
+- `MAX_FANS`, `MAX_ROWS`: the biggest crowd and stand.
+- `PASSES`, `PRODUCTS`: paste Robux item ids; 0 hides them.
+- `SOUNDS`: paste a Toolbox sound id for a real mower engine and crowd.
 
-After you change anything in `src/`, run `python3 build_place.py` to rebuild
-the place file.
+After you change anything in `src/`, run `python3 tools/luacheck.py src/*.lua`
+then `python3 build_place.py`.
 
 ## If the long grass shows no blades
 
@@ -113,11 +122,15 @@ check that your graphics quality is not on the lowest setting.
 
 ## Honest limits
 
-- The scripts were written and checked here for structure (every block and
-  bracket closes, the place file is valid XML, part counts are fine). They
-  have **not yet been run inside Roblox**. Expect one or two small fixes on
-  the first Play. Studio's Output window (View → Output) shows any error
-  with its line number.
+- v5 was checked here with `tools/luacheck.py` (a full Lua grammar plus a
+  check that every name exists where it is used) and a valid-XML check. It
+  has **not been run inside Roblox**: the cloud sandbox has no Roblox. Expect
+  a few small fixes on the first Play. Studio's Output window (View →
+  Output) shows any error with its line number: paste it to Claude.
+- Old saves from v1-v4 are not carried over (new save slot "GrassCutter_v5").
+- No custom sounds ship with it (Roblox audio needs your own asset ids).
+- Big grounds are heavy: Old Trafford has about 13,000 seat parts and up to
+  5,000 fans. Fine on a computer; lower `MAX_FANS` for phones.
 - Grounds are close to the real thing, not survey-exact. Pitch sizes are
   real where known, otherwise 105 × 68 m. Stand names and features come from
   general knowledge.
