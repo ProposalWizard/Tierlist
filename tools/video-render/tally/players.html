@@ -24,7 +24,7 @@ window.setup=async d=>{D=d;if(d.rh){RH=d.rh;PITCH=d.pitch;ROW0=d.row0||ROW0}TILE
  D.steps.forEach((s,i)=>{const tot={...TOT[i]};for(const k of D.clubs)tot[k.code]+=s.counts[k.code]||0;TOT.push(tot);const prev=ORD[i];ORD.push([...prev].sort((a,b)=>(tot[b]-tot[a])||(prev.indexOf(a)-prev.indexOf(b))))});const hf=Math.max(0,D.steps.findIndex(x=>(x.counts[d.holdFrom||'']||0)>0));STARTS=[T0];D.steps.forEach((st,i)=>{const ch=ORD[i].join()!==ORD[i+1].join();STARTS.push(STARTS[i]+(STEP+((i>=hf&&(ch||d.holdAll))?(d.hold??.5):0))/SPD(i))});return true};
 
 const clubAt=(code,i)=>{for(let j=Math.min(i,D.steps.length-1);j>=0;j--){const c=(D.steps[j].club||{})[code];if(c)return c}return null};
-const hash=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const PLUSQ=[];const hash=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 function crown(cx,cy,w,al=1){const h=w*.72;g.save();g.globalAlpha=al;g.translate(cx,cy);g.shadowColor="rgba(0,0,0,.45)";g.shadowBlur=14;const gr=g.createLinearGradient(0,-h,0,0);gr.addColorStop(0,"#fff0a8");gr.addColorStop(.5,"#ffd23a");gr.addColorStop(1,"#c98a00");g.fillStyle=gr;
  g.beginPath();g.moveTo(-w/2,0);g.lineTo(-w/2,-h*.55);g.lineTo(-w*.25,-h*.25);g.lineTo(0,-h);g.lineTo(w*.25,-h*.25);g.lineTo(w/2,-h*.55);g.lineTo(w/2,0);g.closePath();g.fill();g.shadowBlur=0;g.strokeStyle="#8a5a00";g.lineWidth=w*.03;g.stroke();
  g.fillStyle="#e8392f";[[-w/2,-h*.55],[0,-h],[w/2,-h*.55]].forEach(([x,y])=>{g.beginPath();g.arc(x,y,w*.06,0,7);g.fill()});g.fillStyle="#fff";g.beginPath();g.roundRect(-w*.42,-h*.2,w*.84,h*.2,4);g.fill();g.restore()}
@@ -75,9 +75,9 @@ window.draw=tt=>{NOW=tt;bg();let zoomed=false;
  // the competition's line and title, and its trophies standing to the right of the club, behind everything
  if(live){const al=ez(u/.2)*(1-cl((u-2.45)/.4));
   if(!D.fx)st.name.split("\n").forEach((ln,i)=>t(ln,HX,250+i*62,60,"#fff",{a:"center",w:900,al,shadow:16,maxW:440}));else{const bp=1+.12*Math.pow(Math.max(0,1-u/.3),2),sl=(1-ez(u/.3))*-160,lines=st.name.split("\n");g.save();g.translate(W/2+sl,262);g.scale(bp,bp);g.globalAlpha=ez(u/.12);lines.forEach((ln,i)=>t(ln,0,i*92-(lines.length-1)*46,lines.length>1?84:132,"#fff",{a:"center",w:900,shadow:26,ls:3,maxW:900}));g.restore()}
-  D.clubs.forEach(k=>{const f=info[k.code];if(f.cnt<=0)return;const lst=st.imgs&&st.imgs[k.code],im=TI[lst?lst[0]:st.img];if(!im)return;const y0=rowY(k.code)+RH/2,L=layout(im,f.n,TX,y0,D.tw||330,RH+34,D.tmax||96),tcx=tileCx(k.code);if(D.plus){const left=1-f.eaten/f.cnt;if(left>0)t('+'+f.cnt,TX+(D.plusDx||0),y0-RH/2+10,D.plusSize||38,'#ffd65a',{a:'center',w:900,shadow:10,al:al*Math.min(1,left*2)})}
+  D.clubs.forEach(k=>{const f=info[k.code];if(f.cnt<=0)return;const lst=st.imgs&&st.imgs[k.code],im=TI[lst?lst[0]:st.img];if(!im)return;const y0=rowY(k.code)+RH/2,L=layout(im,f.n,TX,y0,D.tw||330,RH+34,D.tmax||96),tcx=tileCx(k.code);if(D.plus){const left=1-f.eaten/f.cnt;if(left>0)PLUSQ.push(['+'+f.cnt,TX+(D.plusDx||0),y0-RH/2+10,D.plusSize||38,al*Math.min(1,left*2)])}
    for(let j=L.items.length-1;j>=0;j--){const it=L.items[j],ts=EAT0+j*f.stag,p=cl((u-ts)/FLIGHT);if(p>=1)continue;const e=Math.pow(p,1.8),x=lerp(it.x,tcx,e),y=lerp(it.y,y0,e),sc=lerp(1,.22,e),rot=e*1.1*(j%2?1:-1),a2=al*(1-Math.max(0,(e-.7)/.3)*.5);
-    const pj=(lst&&TI[lst[j]])||im,pa=pj.height/pj.width,pw=Math.min(L.iw,L.ih/pa),ph=pw*pa;g.save();g.globalAlpha=a2;g.translate(x,y);g.rotate(rot);g.scale(sc,sc);g.drawImage(pj,-pw/2,-ph/2,pw,ph);g.restore()}})}
+    const pj=(lst&&TI[lst[j]])||im,pa=pj.height/pj.width,pw=Math.min(L.iw,L.ih/pa),ph=pw*pa;g.save();g.globalAlpha=a2;g.translate(x,y);g.rotate(rot);g.scale(sc,sc);g.drawImage(pj,-pw/2,-ph/2,pw,ph);g.restore()}});for(const q of PLUSQ)t(q[0],q[1],q[2],q[3],'#ffe14d',{a:'center',w:900,shadow:22,al:Math.min(1,q[4]*1.6)});PLUSQ.length=0}
  const fe=fin?tt-STARTS[n]:-1,maxT=Math.max(...D.clubs.map(k=>TOT[n][k.code])),isWin=k=>TOT[n][k.code]===maxT,winners=D.clubs.filter(isWin);
  const extent=k=>{const bw=barW(numOf(k.code)),tx=X0+bw-(bw>0?26:0);return{x0:X0,x1:tx+TILEW}};
  D.clubs.forEach(k=>{const y=rowY(k.code),w=fe>=0&&isWin(k);let boost=1;

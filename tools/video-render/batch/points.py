@@ -6,7 +6,7 @@ raw=json.load(open(H+'/points/top_flight_seasons.json'))
 c20=json.load(open(T+'/data_pl_clubs.json'))
 MAP={'MUN':'Manchester_United','ARS':'Arsenal','LIV':'Liverpool','CHE':'Chelsea','TOT':'Tottenham_Hotspur','MCI':'Manchester_City'}
 def pts(v,y):return v['pts'] if y>=1981 else v['pts3']
-def build(key,y0,title,step,hold,cap):
+def build(key,y0,title,step,hold,cap,tune=None):
     steps=[];tot={k:0 for k in MAP}
     ys=sorted({int(y) for r in raw.values() for y in r if int(y)>=y0})
     for y in ys:
@@ -15,7 +15,7 @@ def build(key,y0,title,step,hold,cap):
         steps.append(dict(name=f'{y}–{(y+1)%100:02d}',img='ball',counts=c,club={}))
     D=dict(c20);D.update(title=title,titleSize=(56 if 'TOP-FLIGHT' in title else 66),steps=steps,step=step,hold=hold,holdAll=False,holdFrom='',barMax=max(tot.values()),outro=7,intro=1.2,
         source='League points per season: Wikipedia club season tables (top flight only). 3 points for a win in every season; real points from 1981-82.')
-    D['plus']=True;D['plusSize']=50;D['cap']=cap;print(key,len(steps),'seasons',tot);return D
+    D['plus']=True;D.update(tune or {});D['plusSize']=50;D['cap']=cap;print(key,len(steps),'seasons',tot);return D
 def run(key,D,secs):
     dp=f'{H}/out/{key}.json';json.dump(D,open(dp,'w'))
     env=dict(os.environ,HTML='players.html')
@@ -27,4 +27,4 @@ def run(key,D,secs):
 if __name__=='__main__':
     w=sys.argv[1];secs=sys.argv[2] if len(sys.argv)>2 else None
     if w=='all':run('ptsall',build('ptsall',1888,'MOST ENGLISH TOP-FLIGHT POINTS',.75,.2,8),secs)
-    else:run('ptspl',build('ptspl',1992,'MOST PREMIER LEAGUE POINTS',1.6,.4,16),secs)
+    else:run('ptspl',build('ptspl',1992,'MOST PREMIER LEAGUE POINTS',1.6,.4,16,dict(tx=905,tw=300,barW=300,plusDx=-10,plusSize=54)),secs)
