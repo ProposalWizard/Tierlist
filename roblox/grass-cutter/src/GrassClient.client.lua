@@ -1169,7 +1169,7 @@ beam.Enabled = false
 beam.Parent = guidePart
 local guideSign = Instance.new("BillboardGui")
 guideSign.Size = UDim2.new(0, 220, 0, 60); guideSign.StudsOffset = Vector3.new(0, 9, 0); guideSign.AlwaysOnTop = true
-guideSign.Adornee = guidePart; guideSign.Enabled = false; guideSign.Parent = gui
+guideSign.Adornee = guidePart; guideSign.Enabled = false; guideSign.Parent = player.PlayerGui -- billboards draw from PlayerGui, not inside a ScreenGui
 local guideText = text(guideSign, { Size = UDim2.new(1, 0, 1, 0), Font = Enum.Font.GothamBlack, Text = "🗑 EMPTY HERE", TextColor3 = GOLDC })
 stroke(guideText, 3)
 
@@ -1486,7 +1486,7 @@ local function dressMole(m)
 	bb.StudsOffset = Vector3.new(0, king and 4.5 or 3, 0)
 	bb.AlwaysOnTop = true
 	bb.Adornee = m
-	bb.Parent = gui
+	bb.Parent = player.PlayerGui
 	text(bb, { Size = UDim2.new(1, 0, 1, 0), Text = king and "👑🐀" or "🐀" })
 	m.AncestryChanged:Connect(function()
 		if not m.Parent then bb:Destroy() moleLooks[m] = nil end
