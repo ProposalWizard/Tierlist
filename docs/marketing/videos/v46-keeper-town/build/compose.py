@@ -3,11 +3,11 @@
 import json, os, subprocess, glob, re
 from PIL import Image, ImageDraw
 WORK = "/home/user/Tierlist/.recordings/v46-keeper-town"
-NAME = "v46 - The keeper town - v1 - 9x16"
+NAME = os.environ.get("V46_NAME", "v46 - The keeper town - v1 - 9x16")
 FONTS = "/home/user/Tierlist/.recordings/fonts"
 FPS = 30
-TL = json.load(open(WORK + "/vo/timing_paced.json"))
-SH = json.load(open(WORK + "/shots.json"))
+TL = json.load(open(os.environ.get("V46_TIMING", WORK + "/vo/timing_paced.json")))
+SH = json.load(open(os.environ.get("V46_SHOTS", WORK + "/shots.json")))
 FREEZE, BLACK = 0.6, 0.5
 T_PIC = SH["nframes"] / FPS               # last rendered frame
 T_ALL = T_PIC + FREEZE + BLACK
@@ -43,7 +43,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     open(path, "w").write(head + "\n".join(ev) + "\n")
 
 def audio(out):
-    vo = WORK + "/vo/vo_paced.wav"; mu = WORK + "/vo/music.mp3"; sx = WORK + "/sfx/"
+    vo = os.environ.get("V46_VO", WORK + "/vo/vo_paced.wav"); mu = os.environ.get("V46_MUSIC", WORK + "/vo/music.mp3"); sx = WORK + "/sfx/"
     ins = ["-i", vo, "-i", mu, "-i", sx + "crowd.mp3"]
     fc = ["[0:a]aresample=48000,highpass=f=70,apad=whole_dur=%.2f[vo]" % T_ALL,
           "[1:a]aresample=48000,volume=0.19,atrim=0:%.2f,afade=t=in:d=1.2,afade=t=out:st=%.2f:d=0.35[mu0]" % (T_ALL, T_PIC + FREEZE - 0.05),
@@ -68,7 +68,7 @@ def audio(out):
     os.remove(tmp)
 
 def main():
-    segs = sorted(glob.glob(WORK + "/render/seg_*.mp4"))
+    segs = sorted(glob.glob(os.environ.get("V46_RENDER", WORK + "/render") + "/seg_*.mp4"))
     lst = WORK + "/segs.txt"; open(lst, "w").write("".join(f"file '{s}'\n" for s in segs))
     ass = WORK + "/captions.ass"; captions(ass)
     wav = WORK + "/mix.wav"; audio(wav)

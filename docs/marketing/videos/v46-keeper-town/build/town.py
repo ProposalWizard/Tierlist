@@ -323,7 +323,7 @@ def build():
         sph((s * 2, s * 2, s * 0.9), (x, y, -s * 0.2), mat("#8FD16B", 0.9))
     # ---------- the square (origin). Goal line y=30, penalty spot (0,16)
     box((64, 64, 0.04), (0, 12, 0), imat("paving", "paving.png", tile=2.0, rough=0.8), "bottom")
-    sph((5.0, 5.0, 0.01), (0, 16, 0.045), mat("#F6EFE2", 0.8))          # the round plaza ring
+    W["ring"] = reg(sph((5.0, 5.0, 0.01), (0, 16, 0.045), mat("#F6EFE2", 0.8)))          # the round plaza ring
     cyl(0.16, 0.02, (0, 16, 0.07), mat("#FFFFFF", 0.4), seg=16)          # penalty spot
     goal_frame(0, 30, 16, 7, 3.0, post=0.32)
     # buildings flanking the goal gap
@@ -457,7 +457,8 @@ def build():
     box((12, 0.3, 5), (0, -75, 0), mat("#A8E0D9", 0.8), "bottom")
     box((0.3, 10, 5), (-6, -80, 0), mat("#A8E0D9", 0.8), "bottom"); box((0.3, 10, 5), (6, -80, 0), mat("#A8E0D9", 0.8), "bottom")
     box((12, 0.32, 0.3), (0, -75, 4.0), mat("#F28482", 0.6), "bottom")
-    plane(4.2, 2.6, (-1.6, -75.16, 2.8), uvmat("tally", "tally.png"), rot=(math.pi / 2, 0, 0))
+    box((12.4, 10.4, 0.2), (0, -80, 5.0), mat("#F4F1EA", 0.8), "bottom")   # ceiling (v2)
+    plane(4.2, 2.6, (-0.3, -75.16, 2.8), uvmat("tally", "tally.png"), rot=(math.pi / 2, 0, 0))
     box((1.6, 0.1, 1.8), (2.8, -75.2, 1.2), mat("#BFD9E8", 0.05), "bottom")       # mirror
     box((0.9, 0.9, 0.55), (2.8, -77.0, 0), mat("#D0D0D0", 0.3), "bottom"); box((1.0, 1.0, 0.25), (2.8, -77.0, 0.55), mat("#D62828", 0.4), "bottom", bevel=0.08)
     box((1.0, 0.25, 1.0), (2.8, -76.5, 0.8), mat("#D62828", 0.4), "bottom", bevel=0.08)

@@ -9,7 +9,7 @@ from town import *
 from mathutils import Vector
 
 FPS = 30
-TL = json.load(open(WORK + "/vo/timing_paced.json"))
+TL = json.load(open(os.environ.get("V46_TIMING", WORK + "/vo/timing_paced.json")))   # every shot time comes from this file
 W = build()
 KP = W["keeper"]; THEO = W["theo"]; GD = W["grandad"]; SIS = W["sister"]; MAN = W["man"]; MUM = W["mum"]
 PAINTER = W["painter"]; BALL = W["ball"]; BALL2 = W["ball2"]; CAM = W["cam"]
@@ -20,6 +20,24 @@ SC = bpy.context.scene
 def wt(line, i): return TL[line - 1]["words"][i]["s"]
 def S(line, i=0): return max(0.0, wt(line, i) - 0.08)
 END_T = TL[-1]["e"] + 0.2
+
+# ------------------------------------------------------------------ v2: a huge stone arm + pointing finger for close "it picks" shots
+STONE = imat("stone", "stone.png", tile=0.9, rough=0.9)
+BIGARM = reg(empty("bigarm", (0, -300, 0)))      # origin = the fingertip; the arm runs back along local +Z
+box((1.1, 1.1, 14.0), (0, 0, 2.6), STONE, "bottom", BIGARM, bevel=0.12)            # forearm
+box((1.9, 1.5, 1.8), (0, 0, 0.9), imat("stoneg", "stone.png", tile=0.6), "bottom", BIGARM, bevel=0.2)   # glove
+box((0.42, 0.42, 1.3), (0.35, 0, -0.35), imat("stoneg", "stone.png", tile=0.6), "bottom", BIGARM, bevel=0.12)  # pointing finger
+for k in range(3): box((0.4, 0.4, 0.7), (-0.15 - k * 0.35 + 0.35, 0.55, 0.6), imat("stoneg", "stone.png", tile=0.6), "bottom", BIGARM, rot=(1.4, 0, 0), bevel=0.1)
+BIGARM.scale = (0.001, 0.001, 0.001); reg_fix(BIGARM)
+
+def bigarm(f0, e, target, frm=(0, 29.2, 7.0), gap=0.9, travel=4.0, arrive=0.6):
+    """the keeper's arm reaches in from its body towards target; the fingertip stops gap metres short"""
+    t = Vector(target); d = (t - Vector(frm)).normalized()
+    rot = (-d).to_track_quat("Z", "Y").to_euler()     # local +Z points back towards the keeper
+    tip = t - d * gap; start = tip - d * travel
+    fa = f0 + int((e - f0) * arrive)
+    K(BIGARM, f0, tuple(start), tuple(rot), 1.0); K(BIGARM, fa, tuple(tip), tuple(rot), 1.0)
+    K(BIGARM, e, tuple(tip - d * 0.15), tuple(rot), 1.0)
 
 # ------------------------------------------------------------------ helpers
 def cam(f0, e, p0, t0, p1=None, t1=None, lens0=30, lens1=None):
@@ -104,9 +122,9 @@ def s1a(f0, e):
 def s1b(f0, e):
     MAN.at(f0, PICK + (0,), math.pi); MAN.at(e, PICK + (0,), math.pi)
     MAN.brows(f0 + 6, "worried"); MAN.brows(e, "worried"); MAN.eyes(e, 1.2)
-    kp_ready(f0)
-    for f in (f0 + 8, e): kp_ready(f); point(KP, f, (PICK[0], PICK[1], 1.2), 1, True, True)
-    cam(f0, e, (6.9, 1.6, 3.7), (2.0, 28, 6.0), (6.7, 2.3, 3.6), (2.0, 28, 6.3), 22, 23)
+    kp_ready(f0); kp_ready(e); MAN.look(f0, 0, -0.25); MAN.look(e, 0, -0.35)
+    bigarm(f0, e, (PICK[0], PICK[1], 1.85), gap=0.7)
+    cam(f0, e, (0.9, 5.0, 2.1), (5.0, 6.4, 2.2), (1.3, 5.2, 2.1), (5.0, 6.4, 2.2), 26, 28)
 
 def s2(f0, e):
     kp_ready(f0); kp_ready(e)
@@ -177,7 +195,7 @@ def s9(f0, e):
     for f in (f0, e): C.at(f, (2.8, -77.0, 0.05), math.pi); C.sit(f)
     for k in range(0, e - f0 + 1, 6):
         f = f0 + k; point(B, f, (2.8, -77.0, 1.75 + (0.12 if (k // 6) % 2 else 0)), 1, head=(k == 0))
-    cam(f0, e, (1.2, -82.2, 1.7), (2.4, -77, 1.4), (-0.4, -81.6, 2.1), (-1.6, -75.2, 2.7), 24, 24)
+    cam(f0, e, (0.9, -82.3, 1.9), (0.8, -75.2, 2.7), (0.85, -81.7, 1.9), (0.75, -75.2, 2.7), 22, 23)
 
 def s10a(f0, e):
     cam(f0, e, (7.5, 1.0, 1.5), (20, 10.5, 5.0), (7.8, 1.3, 1.6), (20, 10.5, 8.5), 22, 22)
@@ -302,11 +320,11 @@ def s16a(f0, e):
     cam(f0, e, (14.0, -4.0, 13.0), (-8.0, 25.0, 12.0), (12.5, -5.5, 13.5), (-8.5, 25.0, 13.0), 24, 24)
 
 def s16b(f0, e):
-    kp_ready(f0)
-    for f in (f0 + 6, e): kp_ready(f); point(KP, f, (PICK[0], PICK[1], 1.3), 1, True, True)
+    kp_ready(f0); kp_ready(e)
     GD.at(f0, PICK + (0,), math.pi); GD.at(e, PICK + (0,), math.pi); GD.look(f0, 0, -0.35); GD.look(e, 0, -0.4)
-    GD.brows(e, "worried")
-    cam(f0, e, (7.2, 2.6, 1.7), (2.0, 28, 7.0), (6.9, 3.2, 1.75), (2.0, 28, 7.4), 22, 23)
+    GD.brows(f0, "worried"); GD.brows(e, "worried"); GD.smile(e, 0.7)
+    bigarm(f0, e, (PICK[0], PICK[1], 1.9), gap=0.7)
+    cam(f0, e, (0.9, 5.0, 2.1), (5.0, 6.4, 2.2), (1.3, 5.2, 2.1), (5.0, 6.4, 2.2), 26, 28)
 
 def s17a(f0, e):
     kp_ready(f0); kp_ready(e)
@@ -472,28 +490,30 @@ def s27b(f0, e):
     cam(f0, e, (-5.6, 11.6, 1.75), (-7.8, 7.8, 1.75), (-5.4, 11.2, 1.75), (-8.5, 7.6, 1.75), 32, 34)
 
 def s28(f0, e):
-    kp_ready(f0); kp_dive(f0 + 7, 1); kp_dive(e, 1)
+    kp_ready(f0); kp_ready(f0 + 3); kp_dive(f0 + 10, 1); kp_dive(e, 1)
     THEO.at(f0, (-0.4, 14.6, 0), math.pi); THEO.at(e, (-0.32, 15.2, 0), math.pi)
     THEO.leg(f0, 1, 0.6); THEO.leg(e, 1, 1.0); THEO.leg(e, 0, -0.2); THEO.arm(e, 0, 0, 0.7); THEO.arm(e, 1, 0, -0.7)
     K(BALL, f0, tuple(SPOT)); K(BALL, e, tuple(SPOT))
     EV.append(("whoosh", (f0 + 1) / FPS))
-    cam(f0, e, (-1.7, 10.4, 2.0), (1.5, 26, 4.0), (-1.6, 10.9, 2.0), (1.7, 26, 4.0), 25, 25)
+    cam(f0, e, (-1.3, 6.6, 3.0), (1.8, 26, 4.2), (-1.2, 7.3, 3.0), (1.8, 26, 4.2), 23, 23)
 
 def s29a(f0, e):
-    kp_dive(f0, 1); kp_dive(e, 1)
-    THEO.at(f0, (-0.3, 15.25, 0), math.pi); THEO.at(e, (-0.3, 15.25, 0), math.pi)
-    THEO.leg(f0, 1, 0.9); THEO.leg(f0 + 6, 1, -0.1); THEO.leg(e, 1, -0.6)
-    K(BALL, f0, tuple(SPOT)); K(BALL, f0 + 6, tuple(SPOT)); arc(BALL, f0 + 6, e, SPOT, (0, 16.6, 0.85), 0.0)
-    EV.append(("kick", (f0 + 6) / FPS))
-    cam(f0, e, (1.3, 14.7, 0.32), (0.0, 16.3, 0.45), (1.1, 15.0, 0.35), (0.0, 16.5, 0.6), 24, 25)
+    kp_dive(f0, 1); kp_dive(e, 1); fk = f0 + 12
+    THEO.walk(f0, fk - 4, (-0.3, 13.7, 0), (-0.3, 15.15, 0), step=4, amp=0.9, face=math.pi)
+    THEO.leg(fk - 4, 1, 1.0); THEO.leg(fk, 1, -0.2); THEO.leg(e, 1, -1.1); THEO.leg(e, 0, 0.15)
+    THEO.arm(fk, 0, -0.5, 0.8); THEO.arm(e, 0, -0.7, 0.9); THEO.arm(e, 1, 0.5, -0.6)
+    THEO.at(fk, (-0.3, 15.2, 0), math.pi); THEO.at(e, (-0.3, 15.25, 0.05), math.pi); THEO.brows(e, "sly")
+    K(BALL, f0, tuple(SPOT)); K(BALL, fk, tuple(SPOT)); arc(BALL, fk, e, SPOT, (0, 16.7, 0.95), 0.15)
+    EV.append(("kick", fk / FPS))
+    cam(f0, e, (-4.6, 15.0, 0.95), (0.0, 15.5, 0.85), (-4.2, 15.2, 0.95), (0.0, 15.8, 0.95), 30, 31)
 
 def s29b(f0, e):
-    kp_dive(f0, 1); kp_dive(e, 1)
-    K(KP.head, f0, rot=(0, 0, -0.5)); K(KP.head, e, rot=(0, 0, -0.75))
-    KP.eyes(f0, 1.0, -0.03); KP.eyes(e, 1.25, -0.04)
-    THEO.at(f0, (-0.3, 15.25, 0), math.pi); THEO.at(e, (-0.3, 15.25, 0), math.pi); THEO.leg(f0, 1, -0.6); THEO.leg(e, 1, -0.7)
-    K(BALL, f0, (0.0, 17.4, 1.55), (0, 0, 0)); K(BALL, e, (0.0, 19.6, 2.65), (1.2, 0.4, 0))
-    cam(f0, e, (1.6, 13.5, 1.5), (0.8, 20.45, 2.4), (1.5, 13.9, 1.55), (0.8, 20.45, 2.45), 30, 31)
+    kp_dive(f0, 1); kp_dive(e, 1); K(W["ring"], f0, sc=0.001); K(W["ring"], e, sc=0.001)
+    K(KP.head, f0, rot=(0.15, 0, -0.55)); K(KP.head, e, rot=(0.2, 0, -0.85))
+    KP.eyes(f0, 1.15, -0.035); KP.eyes(e, 1.35, -0.045); KP.brows(f0, "worried"); KP.brows(e, "worried")
+    THEO.at(f0, (-0.3, 15.0, 0), math.pi); THEO.at(e, (-0.3, 15.0, 0), math.pi); THEO.leg(f0, 1, -0.3); THEO.leg(e, 1, -0.3)
+    K(BALL, f0, (0.0, 17.2, 1.15), (0, 0, 0)); K(BALL, e, (0.0, 19.2, 2.25), (1.2, 0.4, 0))
+    cam(f0, e, (0.45, 15.9, 0.45), (0.4, 24.0, 3.0), (0.42, 16.2, 0.5), (0.4, 24.0, 3.1), 22, 23)
 
 def s17c(f0, e):
     s17a(f0, e)
@@ -558,7 +578,7 @@ if __name__ == "__main__":
     a = sys.argv[sys.argv.index("--") + 1:]
     rng = build_anim()
     json.dump({"shots": [(f0, f1, fn.__name__) for f0, f1, fn in rng], "events": EV, "nframes": NFRAMES, "end_t": END_T},
-              open(WORK + "/shots.json", "w"), indent=0)
+              open(os.environ.get("V46_SHOTS", WORK + "/shots.json"), "w"), indent=0)
     if a[0] == "list":
         for f0, f1, fn in rng: print(fn.__name__, f0, f1, round((f1 - f0) / FPS, 2))
     elif a[0] == "preview":
@@ -569,6 +589,12 @@ if __name__ == "__main__":
             for tag, f in (("a", f0 + 2), ("b", (f0 + f1) // 2), ("c", f1 - 2)):
                 if tag != "b" and not os.environ.get("ALL3"): continue
                 SC.frame_set(f); SC.render.filepath = f"{out}/{f:05d}_{fn.__name__}_{tag}.jpg"; bpy.ops.render.render(write_still=True)
+    elif a[0] == "frames":
+        out = a[1]; os.makedirs(out, exist_ok=True); setup_render(float(os.environ.get("RSCALE", "0.75")), int(os.environ.get("RSAMPLES", "2")))
+        for f in range(int(a[2]), int(a[3])):
+            p = f"{out}/f{f:05d}.jpg"
+            if os.path.exists(p): continue
+            SC.frame_set(f); SC.render.filepath = p; bpy.ops.render.render(write_still=True)
     elif a[0] == "render":
         out = a[1]; s, en = int(a[2]), int(a[3]); os.makedirs(out, exist_ok=True)
         setup_render(float(os.environ.get("RSCALE", "0.75")), int(os.environ.get("RSAMPLES", "2")))
