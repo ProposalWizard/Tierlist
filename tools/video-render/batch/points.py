@@ -6,16 +6,16 @@ raw=json.load(open(H+'/points/top_flight_seasons.json'))
 c20=json.load(open(T+'/data_pl_clubs.json'))
 MAP={'MUN':'Manchester_United','ARS':'Arsenal','LIV':'Liverpool','CHE':'Chelsea','TOT':'Tottenham_Hotspur','MCI':'Manchester_City'}
 def pts(v,y):return v['pts'] if y>=1981 else v['pts3']
-def build(key,y0,title,step,hold):
+def build(key,y0,title,step,hold,cap):
     steps=[];tot={k:0 for k in MAP}
     ys=sorted({int(y) for r in raw.values() for y in r if int(y)>=y0})
     for y in ys:
         c={k:(pts(raw[n][str(y)],y) if str(y) in raw[n] else 0) for k,n in MAP.items()}
         for k in c:tot[k]+=c[k]
-        steps.append(dict(name=f'{y}–{(y+1)%100:02d}',img=None,counts=c,club={}))
+        steps.append(dict(name=f'{y}–{(y+1)%100:02d}',img='ball',counts=c,club={}))
     D=dict(c20);D.update(title=title,titleSize=(56 if 'TOP-FLIGHT' in title else 66),steps=steps,step=step,hold=hold,holdAll=False,holdFrom='',barMax=max(tot.values()),outro=7,intro=1.2,
         source='League points per season: Wikipedia club season tables (top flight only). 3 points for a win in every season; real points from 1981-82.')
-    D.pop('trophyDir',None);print(key,len(steps),'seasons',tot);return D
+    D['plus']=True;D['plusSize']=50;D['cap']=cap;print(key,len(steps),'seasons',tot);return D
 def run(key,D,secs):
     dp=f'{H}/out/{key}.json';json.dump(D,open(dp,'w'))
     env=dict(os.environ,HTML='players.html')
@@ -26,5 +26,5 @@ def run(key,D,secs):
     subprocess.run(['ffmpeg','-v','error','-y','-i',f'{H}/out/{key}_v.mp4','-i',f'{H}/out/{key}.wav','-c:v','copy','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',f'{V}/b-{key}.mp4'],check=True);print('OK',key)
 if __name__=='__main__':
     w=sys.argv[1];secs=sys.argv[2] if len(sys.argv)>2 else None
-    if w=='all':run('ptsall',build('ptsall',1888,'MOST ENGLISH TOP-FLIGHT POINTS',.5,.2),secs)
-    else:run('ptspl',build('ptspl',1992,'MOST PREMIER LEAGUE POINTS',1.4,.4),secs)
+    if w=='all':run('ptsall',build('ptsall',1888,'MOST ENGLISH TOP-FLIGHT POINTS',.75,.2,8),secs)
+    else:run('ptspl',build('ptspl',1992,'MOST PREMIER LEAGUE POINTS',1.6,.4,16),secs)

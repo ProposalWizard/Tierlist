@@ -24,6 +24,11 @@ def crunch(d=.05,seed=0):
     return (y/max(1e-6,np.abs(y).max())).astype(np.float32)
 def smack(d=.035):
     n=int(d*sr); t=np.arange(n)/sr; return (np.sin(2*np.pi*(1800-9000*t)*t)*np.exp(-t/(d*.35))).astype(np.float32)
+# thin the bites: one gulp at most every .2 s across the whole screen, so it reads as chewing and not a drill
+keep=[];last=-9
+for e in sorted(ev["events"],key=lambda x:x["t"]):
+    if e["t"]-last>=.2:keep.append(e);last=e["t"]
+ev["events"]=keep
 for i,e in enumerate(ev["events"]):
     r=roots[e["p"]%len(roots)]; k=e["j"]/max(1,e["n"]-1) if e["n"]>1 else .5
     f=r*2**(0.2+1.1*k)   # climbs about an octave across the burst, like a power bar filling
@@ -31,7 +36,6 @@ for i,e in enumerate(ev["events"]):
     add(e["t"]-.02,smack(),.10)                                     # lips close
     add(e["t"],gulp(.12,300+120*k+rs_.rand()*30,80),.40)              # the gulp
     add(e["t"]+.01,crunch(.05,i),.16)                                 # a little crunch
-    add(e["t"]+.045,tone(f,f*1.04,.06),.05+.015*min(1,e["inc"]/4))   # the rising note on top, quieter
 # winner: rising whoosh, fanfare chord, sparkles, crowd
 t0=ev["start"]
 n=int(1.0*sr); tt=np.arange(n)/sr; noise=np.random.RandomState(1).randn(n).astype(np.float32)
