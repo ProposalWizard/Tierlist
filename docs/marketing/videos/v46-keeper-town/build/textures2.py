@@ -76,10 +76,10 @@ for name, wall, trim in FAC:
     im.save(f"{T}/{name}.png")
 
 # paving: 1024 px = 8 m, big square slabs with grout, per-slab tint, a few cracks
-im = Image.new("RGB", (1024, 1024), (150, 140, 124)); d = ImageDraw.Draw(im)
+im = Image.new("RGB", (1024, 1024), (132, 122, 106)); d = ImageDraw.Draw(im)
 for i in range(8):
     for j in range(8):
-        c = R.choice([(214, 205, 188), (205, 196, 178), (222, 214, 198), (198, 190, 172), (210, 200, 182)])
+        c = R.choice([(206, 192, 168), (196, 182, 158), (214, 200, 176), (190, 176, 152), (202, 188, 162)])
         d.rectangle([i * 128 + 3, j * 128 + 3, i * 128 + 124, j * 128 + 124], fill=c)
         if R.random() < 0.12:
             x, y = i * 128 + R.randint(20, 100), j * 128 + R.randint(20, 100)

@@ -75,7 +75,7 @@ def stone_statue_nodes(m, scale=1.0):
     geo = N.new("ShaderNodeNewGeometry"); sep = N.new("ShaderNodeSeparateXYZ"); L.new(geo.outputs["Normal"], sep.inputs[0])
     n2 = N.new("ShaderNodeTexNoise"); n2.inputs["Scale"].default_value = 3.5; n2.inputs["Detail"].default_value = 10; L.new(mp.outputs[0], n2.inputs["Vector"])
     mul = N.new("ShaderNodeMath"); mul.operation = "MULTIPLY"; L.new(sep.outputs["Z"], mul.inputs[0]); L.new(n2.outputs["Fac"], mul.inputs[1])
-    mr = N.new("ShaderNodeMapRange"); mr.inputs["From Min"].default_value = 0.42; mr.inputs["From Max"].default_value = 0.5
+    mr = N.new("ShaderNodeMapRange"); mr.inputs["From Min"].default_value = 0.36; mr.inputs["From Max"].default_value = 0.44
     L.new(mul.outputs[0], mr.inputs["Value"])
     # moss also creeps up from the bottom
     n3 = N.new("ShaderNodeTexNoise"); n3.inputs["Scale"].default_value = 6.0; L.new(mp.outputs[0], n3.inputs["Vector"])
@@ -230,19 +230,20 @@ ROOF = {}
 
 # ------------------------------------------------------------------ the crowd
 EXTRA_SHIRTS = CLOTH + ["#FFFFFF", "#F1FAEE", "#264653", "#E76F51", "#B5179E", "#4CC9F0", "#80B918", "#FFD166"]
-def extras(W, n=260, seed=5):
+def extras(W, n=540, seed=5):
     rnd = random.Random(seed); out = []
     kp = Vector((0, 29.2))
     tries = 0
     while len(out) < n and tries < 6000:
         tries += 1
-        a = rnd.uniform(-1.25, 1.12); r = rnd.uniform(14.0, 25.0)
+        a = rnd.uniform(-1.3, 1.15); r = rnd.uniform(12.0, 25.0)
         x = math.sin(a) * r; y = 18 - math.cos(a) * r * 0.75
         if abs(x) < 2.8 and -6 < y < 12: continue              # the lane behind the spot
         if (x - PICK[0]) ** 2 + (y - PICK[1]) ** 2 < 2.6 ** 2: continue
         if x < -14 and -12 < y < 18: continue                   # the market
         if x > 17.5: continue                                   # town hall steps
-        if any((Vector((x, y)) - p).length < 0.95 for p in out): continue
+        if PICK[0] - 2.4 < x < PICK[0] + 2.0 and PICK[1] + 0.7 < y < PICK[1] + 5.5: continue   # sight line onto the picked family
+        if any((Vector((x, y)) - p).length < 0.85 for p in out): continue
         if any((Vector((x, y)) - Vector(c.root.location[:2])).length < 0.95 for c in W["crowd"]): continue
         out.append(Vector((x, y)))
     people = []
@@ -378,6 +379,7 @@ def enhance(W):
         for i in range(4):
             stall(-22.0 + row * 4.6, -11 + i * 5.6, math.pi / 2 if row == 0 else -math.pi / 2, k); k += 1
     statue(W)
+    W["ring"].material_slots[0].material = mat("#D9CCB2", 0.8)      # the plaza ring: a paler stone, not a white disc
     W["extras"] = extras(W)
     return W
 
@@ -402,13 +404,17 @@ def setup_look(scale=1.0, samples=16, dof=True):
     # Nishita sky
     w = sc.world; nt = w.node_tree; N = nt.nodes
     bg = N["Background"]
-    sky = N.get("Sky Texture") or N.new("ShaderNodeTexSky")
-    sky.sky_type = "NISHITA"; sky.sun_elevation = math.radians(38); sky.sun_rotation = math.radians(180 - 38 + 90)
-    sky.altitude = 200; sky.air_density = 1.2; sky.dust_density = 1.6; sky.ozone_density = 1.0; sky.sun_disc = False
-    nt.links.new(sky.outputs["Color"], bg.inputs["Color"]); bg.inputs["Strength"].default_value = 0.22
+    # toy sky: deep blue overhead, pale warm haze at the horizon (view-direction gradient)
+    tc = N.new("ShaderNodeTexCoord"); sep = N.new("ShaderNodeSeparateXYZ"); nt.links.new(tc.outputs["Generated"], sep.inputs[0])
+    ramp = N.new("ShaderNodeValToRGB"); el = ramp.color_ramp.elements
+    el[0].position = 0.0; el[0].color = lin("#E8EEF0"); el[1].position = 0.55; el[1].color = lin("#3F8EE0")
+    e2 = el.new(0.12); e2.color = lin("#BFDDF3")
+    nt.links.new(sep.outputs["Z"], ramp.inputs["Fac"]); nt.links.new(ramp.outputs["Color"], bg.inputs["Color"])
+    bg.inputs["Strength"].default_value = 0.8
     sc.view_settings.view_transform = "AgX"
     for lk in ("AgX - Punchy", "AgX - Medium High Contrast", "None"):
         try: sc.view_settings.look = lk; break
         except Exception: pass
-    sc.view_settings.exposure = 0.0
+    sc.view_settings.exposure = 0.15
+    print("LOOK", sc.view_settings.view_transform, sc.view_settings.look)
     cam = sc.camera.data; cam.dof.use_dof = dof

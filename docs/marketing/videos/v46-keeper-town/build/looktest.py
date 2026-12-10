@@ -35,10 +35,14 @@ TH.arms[1].rotation_euler = (0.25, 0, -0.35)          # hand reaching to Grandad
 GD.arms[0].rotation_euler = (0.25, 0, 0.3)
 
 SHOTS = {
-    "a_square": dict(loc=(17, -31, 42), at=(-3, 17, 1), lens=27, fstop=11.0),
+    "a_square": dict(loc=(14, -12, 40), at=(-2, 18, 0.0), lens=26, fstop=11.0),
     "b_hero": dict(loc=(3.6, 19.6, 0.55), at=(0, 29.2, 4.4), lens=22, fstop=4.0, focus=10.2),
-    "c_crowd": dict(loc=(4.3, 9.6, 1.55), at=(5.0, 5.8, 1.15), lens=38, fstop=2.2),
+    "c_crowd": dict(loc=(3.9, 10.6, 1.25), at=(5.0, 5.8, 1.3), lens=34, fstop=2.4),
 }
+# clear the sight line for the crowd close-up (the extras already leave it open)
+for c in W["crowd"]:
+    x, y = c.root.location.x, c.root.location.y
+    if PICK[0] - 2.4 < x < PICK[0] + 2.0 and PICK[1] + 0.7 < y < PICK[1] + 5.5: c.root.location.z = -50
 times = {}
 for name, s in SHOTS.items():
     if only and name not in only: continue
