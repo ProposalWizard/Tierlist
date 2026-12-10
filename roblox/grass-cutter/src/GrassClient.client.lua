@@ -51,16 +51,18 @@ local grid, club = nil, nil
 local buildVersion = 0
 local highlighted = false
 
-local UNCUT = Color3.fromRGB(74, 132, 44)
-local STRIPE_LIGHT = Color3.fromRGB(116, 190, 72)
-local STRIPE_DARK = Color3.fromRGB(78, 152, 50)
+-- Long grass: dark, olive and scruffy. Cut grass: bright, clean, two-tone stripes.
+local UNCUT = Color3.fromRGB(62, 86, 30)
+local STRIPE_LIGHT = Color3.fromRGB(150, 232, 86)
+local STRIPE_DARK = Color3.fromRGB(58, 168, 52)
+local FLASH = Color3.fromRGB(235, 255, 170)
 
 if useTerrain then
 	pcall(function() terrain.Decoration = true end)
 	pcall(function() terrain.GrassLength = Config.GRASS_LENGTH end)
 	pcall(function()
 		terrain:SetMaterialColor(Enum.Material.Grass, UNCUT)
-		terrain:SetMaterialColor(Enum.Material.Ground, Color3.fromRGB(66, 112, 42))
+		terrain:SetMaterialColor(Enum.Material.Ground, Color3.fromRGB(70, 140, 50))
 	end)
 end
 
@@ -68,7 +70,7 @@ end
 local function stripeColour(x, idx)
 	local band = math.floor((x + grid.L / 2) / (5.5 * S)) % 2
 	local c = band == 0 and STRIPE_LIGHT or STRIPE_DARK
-	return c:Lerp(Color3.fromRGB(150, 200, 90), ((idx * 7919) % 97) / 97 * 0.06)
+	return c:Lerp(Color3.fromRGB(170, 240, 110), ((idx * 7919) % 97) / 97 * 0.05)
 end
 
 local function newPart(size, pos, color)
@@ -88,18 +90,32 @@ local function newPart(size, pos, color)
 	return p
 end
 
-local function cutSquare(idx)
+-- A fresh cut flashes bright, pops up and settles into its stripe colour.
+local popInfo = TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local function pop(p, colour, x, z)
+	p.Color = FLASH
+	p.Material = Enum.Material.Neon
+	p.Size = Vector3.new(p.Size.X, 0.7, p.Size.Z)
+	p.Position = Vector3.new(x, 0.35, z)
+	TweenService:Create(p, popInfo, { Color = colour, Size = Vector3.new(p.Size.X, 0.2, p.Size.Z), Position = Vector3.new(x, 0.1, z) }):Play()
+	task.delay(0.45, function() if p.Parent then p.Material = Enum.Material.Grass end end)
+end
+
+local function cutSquare(idx, live)
 	local x, z = Builder.cellCenter(grid, idx)
 	if useTerrain then
 		if cells[idx] then return end
 		terrain:FillBlock(CFrame.new(x, -2, z), Vector3.new(4, 4, 4), Enum.Material.Ground)
-		cells[idx] = newPart(Vector3.new(grid.csx + 0.02, 0.2, grid.csz + 0.02), Vector3.new(x, 0.1, z), stripeColour(x, idx))
+		local colour = stripeColour(x, idx)
+		cells[idx] = newPart(Vector3.new(grid.csx + 0.02, 0.2, grid.csz + 0.02), Vector3.new(x, 0.1, z), colour)
+		if live then pop(cells[idx], colour, x, z) end
 	else
 		local p = cells[idx]
 		if p then
 			p.Size = Vector3.new(p.Size.X, 0.2, p.Size.Z)
 			p.Position = Vector3.new(x, 0.1, z)
 			p.Color = stripeColour(x, idx)
+			if live then pop(p, p.Color, x, z) end
 		end
 	end
 	local m = markers[idx]
@@ -150,7 +166,7 @@ local function applyCut(list)
 	for _, idx in ipairs(list) do
 		if not cutLocal[idx] then
 			cutLocal[idx] = true
-			cutSquare(idx)
+			cutSquare(idx, true)
 		end
 	end
 end
@@ -175,15 +191,17 @@ clipPart.Anchored = true; clipPart.CanCollide = false; clipPart.CanQuery = false
 clipPart.Transparency = 1; clipPart.Size = Vector3.new(1, 1, 1); clipPart.Name = "Clippings"
 clipPart.Parent = workspace
 local clip = Instance.new("ParticleEmitter")
-clip.Color = ColorSequence.new(Color3.fromRGB(110, 190, 60), Color3.fromRGB(60, 140, 40))
-clip.Size = NumberSequence.new(0.25, 0.1)
+clip.Color = ColorSequence.new(Color3.fromRGB(190, 255, 90), Color3.fromRGB(60, 170, 40))
+clip.Size = NumberSequence.new(0.4, 0.1)
+clip.LightEmission = 0.4
+clip.Rotation = NumberRange.new(0, 360)
+clip.RotSpeed = NumberRange.new(-300, 300)
 clip.Lifetime = NumberRange.new(0.5, 1.1)
 clip.Speed = NumberRange.new(8, 16)
 clip.SpreadAngle = Vector2.new(60, 60)
 clip.Acceleration = Vector3.new(0, -40, 0)
 clip.EmissionDirection = Enum.NormalId.Top
 clip.Rate = 0
-clip.LightEmission = 0
 clip.Parent = clipPart
 
 local lastSnip = 0
@@ -201,7 +219,7 @@ CutEvent.OnClientEvent:Connect(function(list)
 		end
 		if n > 0 then
 			clipPart.Position = Vector3.new(sx / n, 0.6, sz / n)
-			clip:Emit(math.min(40, n * 4))
+			clip:Emit(math.min(70, n * 7))
 			if Config.SOUNDS.cut ~= "" and os.clock() - lastSnip > 0.25 then
 				lastSnip = os.clock()
 				local s = Instance.new("Sound")
@@ -301,6 +319,26 @@ local function refreshShop()
 		end
 	end
 end
+-- "+£12" pops up beside your cash every time you earn
+local lastCash = player:GetAttribute("Cash") or 0
+local gain, gainAt = 0, 0
+player:GetAttributeChangedSignal("Cash"):Connect(function()
+	local now = player:GetAttribute("Cash") or 0
+	local d = now - lastCash
+	lastCash = now
+	if d <= 0 then return end
+	gain = gain + d
+	if os.clock() - gainAt < 0.25 then return end
+	gainAt = os.clock()
+	local amount = gain
+	gain = 0
+	local hue = (os.clock() * 0.35) % 1
+	local t = text(gui, { Size = UDim2.new(0, 160, 0, 40), Position = UDim2.new(0, 250, 0.5, -110 + math.random(-20, 20)), Font = Enum.Font.GothamBlack, Text = "+£" .. short(amount), TextColor3 = Color3.fromHSV(hue, 0.55, 1) })
+	stroke(t)
+	TweenService:Create(t, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = t.Position - UDim2.new(0, -20, 0, 70), TextTransparency = 1 }):Play()
+	game:GetService("Debris"):AddItem(t, 1)
+end)
+
 for _, a in ipairs({ "Cash", "SizeLv", "SpeedLv", "CashLv" }) do
 	player:GetAttributeChangedSignal(a):Connect(refreshShop)
 end
@@ -370,6 +408,10 @@ listButton.MouseButton1Click:Connect(function() panel.Visible = not panel.Visibl
 
 local WEATHER_ICON = { Sunny = "☀️ Sunny", Cloudy = "☁️ Cloudy", Rain = "🌧️ Rain", Storm = "⛈️ Storm", Fog = "🌫️ Fog", Snow = "❄️ Snow", Night = "🌙 Night match", Sunset = "🌇 Sunset" }
 
+local lastMilestone = 0
+local MILESTONES = { 10, 25, 50, 75, 90, 99 }
+local MILESTONE_TEXT = { [10] = "10% CUT! KEEP GOING", [25] = "25% CUT! A QUARTER DONE", [50] = "HALF THE PITCH CUT!", [75] = "75%! THE STRIPES ARE COMING", [90] = "90%! NEARLY THERE", [99] = "99%! FIND THE LAST BLADES!" }
+
 local function refreshTop()
 	if not club then return end
 	local total = workspace:GetAttribute("Total") or 1
@@ -378,10 +420,17 @@ local function refreshTop()
 	title.Text = string.upper(club.stadium) .. "  ·  " .. club.name
 	sub.Text = club.division .. "  ·  " .. comma(club.capacity) .. " seats  ·  pitch " .. club.pitch[1] .. " x " .. club.pitch[2] .. " m"
 	barFill.Size = UDim2.new(frac, 0, 1, 0)
-	barFill.BackgroundColor3 = Color3.fromHex(club.primary):Lerp(Color3.fromRGB(90, 200, 70), 0.35)
 	local bpc = workspace:GetAttribute("BladesPerCell") or 1
 	barText.Text = string.format("%.1f%%", frac * 100) .. "  ·  " .. short(done * bpc) .. " / " .. short(total * bpc) .. " blades (est.)"
 	if total - done <= 60 and total - done > 0 then highlightLeft() end
+	if done == 0 then lastMilestone = 0 end
+	for _, m in ipairs(MILESTONES) do
+		if frac * 100 >= m and lastMilestone < m then
+			lastMilestone = m
+			announce("🔥 " .. MILESTONE_TEXT[m], 2.5)
+		end
+	end
+	barFill.BackgroundColor3 = Color3.fromHSV((frac * 0.33 + os.clock() * 0.02) % 1, 0.7, 0.95)
 	local w = workspace:GetAttribute("Weather") or "Sunny"
 	weatherChip.Text = (WEATHER_ICON[w] or w) .. "  ×" .. tostring(workspace:GetAttribute("WeatherMult") or 1) .. " cash"
 	-- the big screens in the corners
