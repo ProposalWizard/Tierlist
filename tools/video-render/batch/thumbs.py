@@ -98,6 +98,17 @@ def top5_thumb():
 <div style="position:absolute;top:1330px;width:100%;text-align:center;font-weight:900;font-size:70px;line-height:78px;text-shadow:0 4px 20px rgba(0,0,0,.5)">EVERY SEASON<br><span style="color:#5cf0c4">1997 – NOW</span></div>
 <img src="file://{H}/ucl/brand.png" style="position:absolute;bottom:30px;left:50%;transform:translateX(-50%);height:104px"></div></body></html>'''
     shoot(html,f'{V}/b-cltop5-thumbnail.png')
+def pts_thumb(key):
+    L=V+'/c20-pl-club-goals-assets/logos';ks=['manchesterunited','arsenal','liverpool','chelsea','tottenhamhotspur','manchestercity']
+    cr=''.join(f'<div style="position:absolute;left:{70+(i%3)*330}px;top:{650+(i//3)*330}px;width:290px;height:290px;border-radius:44px;background:#fff;box-shadow:0 14px 36px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center"><img src="file://{L}/{k}.png" style="width:210px;height:210px;object-fit:contain"></div>' for i,k in enumerate(ks))
+    t1,t2,sub=(('MOST POINTS','IN ENGLAND','EVERY SEASON<br><span style="color:#ffd65a">1888 – 2026</span>') if key=='ptsall' else ('MOST PREMIER','LEAGUE POINTS','EVERY SEASON<br><span style="color:#ffd65a">1992 – 2026</span>'))
+    html=f'''<html><head><meta charset="utf-8"></head><body style="margin:0"><div style="position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Montserrat','Inter',Arial,sans-serif;color:#fff;background:linear-gradient(160deg,#3a2aa0,#5b45c8 55%,#3a2aa0)">
+<div style="position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 40px,transparent 40px 120px)"></div>
+<div style="position:absolute;top:150px;width:100%;text-align:center;font-weight:900;font-size:130px;line-height:140px;letter-spacing:-2px;text-shadow:0 8px 30px rgba(0,0,0,.45)"><div>{t1}</div><div style="color:#ffd65a">{t2}</div></div>
+{cr}
+<div style="position:absolute;top:1370px;width:100%;text-align:center;font-weight:900;font-size:68px;line-height:76px;text-shadow:0 4px 20px rgba(0,0,0,.5)">{sub}</div>
+<div style="position:absolute;bottom:60px;width:100%;text-align:center"><span style="background:#fff;color:#161200;font-weight:900;font-size:40px;padding:16px 50px;border-radius:50px;letter-spacing:4px">KNOWITBALL</span></div></div></body></html>'''
+    shoot(html,f'{V}/b-{key}-thumbnail.png')
 if __name__=='__main__':
     for i in sys.argv[1:]:
         if i in('five',):five_thumb(i)
@@ -105,6 +116,7 @@ if __name__=='__main__':
         elif i=='dortmund':dortmund_thumb()
         elif i=='cltop5':top5_thumb()
         elif i=='eriksen':eriksen_thumb()
+        elif i in('ptsall','ptspl'):pts_thumb(i)
         elif i=='mvr':players(i,['MESSI','vs','RONALDO'],'TROPHIES + AWARDS<br><span style="color:#5cf0c4">2003 – 2026</span>',f'{H}/trophies/ballon.png')
         elif i=='am':players(i,['ARSENAL','vs REAL','MADRID'],'EVERY TROPHY<br><span style="color:#5cf0c4">ALL TIME</span>',f'{H}/am/cl.png')
         else:winners(i)
