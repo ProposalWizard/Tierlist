@@ -315,7 +315,7 @@ def s06_plus7(f0, f1):
 def s07_baby(f0, f1):
     light('day', shadow_dist=30)
     b = R('baby').location
-    camera(f0, f1, (b.x + 0.2, b.y - 1.7, b.z + 0.35), (b.x + 0.15, b.y - 1.45, b.z + 0.32), (b.x + 0.1, b.y, b.z + 0.05), (b.x + 0.1, b.y, b.z + 0.05), 40)
+    camera(f0, f1, (b.x + 0.3, b.y - 2.1, b.z + 0.62), (b.x + 0.25, b.y - 1.85, b.z + 0.6), (b.x + 0.05, b.y + 0.3, b.z + 0.48), (b.x + 0.05, b.y + 0.3, b.z + 0.48), 40, fstop=2.8)
 @shot(12.1)
 def s08_clock90(f0, f1):
     light('day', haze_dist=3000, shadow_dist=100); clock('90:00')
