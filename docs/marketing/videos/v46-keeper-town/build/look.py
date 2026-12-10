@@ -365,7 +365,10 @@ def sculpt_keeper(K_):
         box((0.27, 0.12, 0.09), (side * 0.12, -0.215, 0.355), st, "center", K_.head, rot=(0, side * 0.32, 0), name="keeper_brow")
     box((0.46, 0.16, 0.16), (0, -0.19, 0.03), st, "center", K_.head, name="keeper_jaw")         # chunky jaw
     box((0.12, 0.1, 0.13), (0, -0.25, 0.19), st, "center", K_.head, name="keeper_nose")
-    for e in K_.eye_l: e.location.y = -0.21; e.scale = (0.095, 0.05, 0.085); town.reg_fix(e)   # deep-set, narrowed eyes
+    em = mat("#E8E2D2", 0.35, 0.25)                 # pale carved eyes with a dark pupil: they read from across the square
+    for e in K_.eye_l:
+        e.location.y = -0.21; e.scale = (0.095, 0.05, 0.085); town.reg_fix(e); e.material_slots[0].material = em
+        sph((0.45, 0.5, 0.5), (0, -0.55, 0), mat("#141210", 0.4), e, name="keeper_pupil")
     groove = mat("#141210", 0.95)
     for h in K_.hands:
         h.scale = (1.75, 1.75, 1.75)          # the gloves are the hero: bigger than its head

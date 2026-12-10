@@ -1,6 +1,6 @@
 # v46 The keeper town: join the rendered segments, one-word captions, freeze + cut to black, and the sound mix.
 #   python3 compose.py            -> .recordings/v46-keeper-town/v46 - The keeper town - v1 - 9x16.mp4 + contact sheet
-import json, os, subprocess, glob, re
+import re, json, os, subprocess, glob, re
 from PIL import Image, ImageDraw
 WORK = "/home/user/Tierlist/.recordings/v46-keeper-town"
 NAME = os.environ.get("V46_NAME", "v46 - The keeper town - v1 - 9x16")
@@ -42,13 +42,26 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     open(path, "w").write(head + "\n".join(ev) + "\n")
 
+def lufs(path, ss=5, t=85):
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-ss", str(ss), "-t", str(t), "-i", path, "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
+    return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", r)[-1])
+
+def duck_expr(dip_db=5.0):
+    """music dips dip_db while each line is spoken (0.15 s in, 0.3 s out), the reference's ride"""
+    k = 1 - 10 ** (-dip_db / 20)
+    terms = "+".join("clip((t-%.2f)/0.15,0,1)*clip((%.2f-t)/0.3,0,1)" % (l["s"] - 0.15, l["e"] + 0.3) for l in TL)
+    return "1-%.3f*min(1,%s)" % (k, terms)
+
 def audio(out):
     vo = os.environ.get("V46_VO", WORK + "/vo/vo_paced.wav"); mu = os.environ.get("V46_MUSIC", WORK + "/vo/music.mp3"); sx = WORK + "/sfx/"
+    global MU_GAIN
+    lv, lm = lufs(vo), lufs(mu)
+    MU_GAIN = 10 ** ((lv - 14.0 - lm) / 20)        # the bed sits 14 dB under the voice between lines
+    print("LUFS voice %.1f music %.1f -> music gain %.3f" % (lv, lm, MU_GAIN))
     ins = ["-i", vo, "-i", mu, "-i", sx + "crowd.mp3"]
     fc = ["[0:a]aresample=48000,highpass=f=70,apad=whole_dur=%.2f[vo]" % T_ALL,
-          "[1:a]aresample=48000,volume=0.19,atrim=0:%.2f,afade=t=in:d=1.2,afade=t=out:st=%.2f:d=0.35[mu0]" % (T_ALL, T_PIC + FREEZE - 0.05),
-          "[vo]asplit=2[vo1][vo2]",
-          "[mu0][vo2]sidechaincompress=threshold=0.04:ratio=4:attack=30:release=450:makeup=1[mu]",
+          "[1:a]aresample=48000,volume=%.4f,volume='%s':eval=frame,atrim=0:%.2f,afade=t=in:d=1.2,afade=t=out:st=%.2f:d=0.35[mu]" % (MU_GAIN, duck_expr(), T_ALL, T_PIC + FREEZE - 0.05),
+          "[vo]anull[vo1]",
           "[2:a]aresample=48000,volume=0.16,atrim=0:6,afade=t=in:d=0.4,afade=t=out:st=4.5:d=1.5[cr]"]
     mix = ["[vo1]", "[mu]", "[cr]"]
     VOL = {"thud": 0.9, "kick": 0.55, "hush": 0.5, "whoosh": 0.45}

@@ -541,7 +541,12 @@ def s29b(f0, e):
     KP.eyes(f0, 1.15, -0.035); KP.eyes(e, 1.35, -0.045); KP.brows(f0, "worried"); KP.brows(e, "worried")
     THEO.at(f0, (-0.3, 15.0, 0), math.pi); THEO.at(e, (-0.3, 15.0, 0), math.pi); THEO.leg(f0, 1, -0.3); THEO.leg(e, 1, -0.3)
     K(BALL, f0, (0.0, 17.2, 1.15), (0, 0, 0)); K(BALL, e, (0.0, 19.2, 2.25), (1.2, 0.4, 0))
-    if LOOK: cam(f0, e, (0.35, 15.95, 0.5), (3.6, 24.0, 4.6), (0.33, 16.2, 0.55), (3.6, 24.0, 4.7), 17, 18)
+    if LOOK:
+        THEO.at(f0, (-0.3, 13.8, 0), math.pi); THEO.at(e, (-0.3, 13.8, 0), math.pi)     # out from under the low camera
+        hd = wpos(KP.head, (f0 + e) // 2) + Vector((0, 0, 0.23 * KF * 4.2 * 0.5))
+        b0 = Vector((0.0, 18.2, 1.7)); aim = b0.lerp(hd, 0.5)
+        print("S29B head", tuple(round(v, 2) for v in hd))
+        cam(f0, e, (-1.9, 15.4, 0.55), tuple(aim), (-1.8, 15.7, 0.6), tuple(aim + Vector((0, 0, 0.1))), 18, 19)
     else: cam(f0, e, (0.45, 15.9, 0.45), (0.4, 24.0, 3.0), (0.42, 16.2, 0.5), (0.4, 24.0, 3.1), 22, 23)
 
 def s17c(f0, e):
