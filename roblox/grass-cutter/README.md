@@ -39,6 +39,12 @@ Wembley. 93 grounds, played in order. Every blade must go.
 - **Daily reward** streak (days 1-7), a 10-step job list that teaches the
   game, an intro flyover for each ground, confetti, screen shake, floating
   numbers, fans who jump, and weather that changes pay.
+- **Title screen and tutorial (v5.1):** every join opens on a title screen
+  (logo over a fly-around of the ground, PLAY, How to play). New players then
+  get 5 steps: a tapping hand on the long grass, an arrow to the bag, the
+  sparkly trail to the skip, an arrow to the Shop, then the goal. Skip any
+  time; replay from the 🎓 Tutorial button. A click on the grass always cuts
+  the nearest long grass in reach, and a miss says why.
 - **Admin cheats** (you as the owner, and anyone in Studio): jump to any
   ground, +cash, +stars, all tools, finish the ground, bonk all moles, next
   weather, reset. Add other admins' user ids in `Config.ADMINS`.

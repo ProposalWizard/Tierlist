@@ -202,6 +202,7 @@ local function defaults()
 		Daily = { day = 0, streak = 0 }, Quest = 1, QuestN = 0,
 		Save = nil, -- { ground = i, cut = "rle", jobs = "1,4", secs = 0 }
 		Pass = {},
+		Tut = false, -- finished the tutorial
 	}
 end
 
@@ -242,6 +243,7 @@ local function pushStats(player)
 	for k, v in pairs(d.Up) do player:SetAttribute("Up_" .. k, v) end
 	for k, v in pairs(d.Perk) do player:SetAttribute("Perk_" .. k, v) end
 	for k in pairs(Config.PASSES) do player:SetAttribute("Pass_" .. k, d.Pass[k] == true) end
+	player:SetAttribute("TutDone", d.Tut == true or (d.Cells or 0) > 300)
 	player:SetAttribute("IsAdmin", isAdmin(player))
 	player:SetAttribute("Lead", state.lead == player)
 	local ls = player:FindFirstChild("leaderstats")
@@ -557,7 +559,7 @@ SnipEvent.OnServerEvent:Connect(function(player, pos)
 	lastSnip[player] = now
 	local r = Config.cutRadiusMetres(d) * S
 	local flat = Vector3.new(pos.X - hrp.Position.X, 0, pos.Z - hrp.Position.Z)
-	if flat.Magnitude > Config.CLICK_REACH + r then return end
+	if flat.Magnitude > Config.CLICK_REACH + r + 4 then return end -- +4: you moved a little since you clicked
 	if d.Bag >= bagMax(d) then
 		AnnounceEvent:FireClient(player, "bagfull")
 		return
@@ -1051,6 +1053,9 @@ ActEvent.OnServerEvent:Connect(function(player, what, arg)
 			AnnounceEvent:FireClient(player, "swapped", toolOf(d).fuel or "battery")
 			questEvent(player, "charge")
 		end
+	elseif what == "tutdone" then
+		d.Tut = true
+		pushStats(player)
 	elseif what == "sell" then
 		if d.Pass.SellAnywhere then sell(player, "anywhere") end
 	elseif what == "next" then

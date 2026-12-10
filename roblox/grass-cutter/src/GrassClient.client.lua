@@ -99,6 +99,9 @@ local grassFolder = nil
 local bladeFolder = nil
 local cells = {}      -- blocks style: every square's part. terrain style: cut tiles.
 local cutLocal = {}
+local tutSignals = { sold = 0, shop = 0, bought = 0 } -- the tutorial listens to these
+local titleUp = false -- the title screen is showing
+local nudge -- a short "why nothing happened" line, defined with the HUD
 local markers = {}
 local golden = {}
 local grid, club = nil, nil
@@ -568,12 +571,46 @@ local lastSnipAt = 0
 local busyWithUi = false
 local cinema = false -- intro / inspection camera running
 
+-- Where a click lands. The square under the pointer if it's long grass in reach.
+-- Otherwise the nearest long square in reach, closest to where you pointed,
+-- so a click on the grass always cuts something (players don't aim like we do).
+local function snipTarget(hitPos, hrp, reach)
+	local here = hrp.Position
+	local p = hitPos or (here + hrp.CFrame.LookVector * 4)
+	local flat = Vector3.new(p.X - here.X, 0, p.Z - here.Z)
+	if flat.Magnitude > reach then flat = flat.Unit * reach end
+	local aim = here + flat
+	local g = grid
+	if not g then return nil end
+	local best, bx, bz, bestD = nil, 0, 0, math.huge
+	local ix0 = math.max(0, math.floor((here.X - reach + g.gx) / g.csx))
+	local ix1 = math.min(g.nx - 1, math.floor((here.X + reach + g.gx) / g.csx))
+	local iz0 = math.max(0, math.floor((here.Z - reach + g.gz) / g.csz))
+	local iz1 = math.min(g.nz - 1, math.floor((here.Z + reach + g.gz) / g.csz))
+	local r2 = reach * reach
+	for iz = iz0, iz1 do
+		for ix = ix0, ix1 do
+			local idx = iz * g.nx + ix + 1
+			if not cutLocal[idx] then
+				local cx, cz = Builder.cellCenter(g, idx)
+				local ex, ez = cx - here.X, cz - here.Z
+				if ex * ex + ez * ez <= r2 then
+					local dx, dz = cx - aim.X, cz - aim.Z
+					local dd = dx * dx + dz * dz
+					if dd < bestD then best, bx, bz, bestD = idx, cx, cz, dd end
+				end
+			end
+		end
+	end
+	if not best then return nil end
+	return Vector3.new(bx, 0, bz)
+end
+
 local function trySnip(screenPos)
 	if cinema then return end
 	local hit = pointerRay(screenPos)
-	if not hit then return end
 	-- moles first: bonk!
-	if hit.Instance and hit.Instance.Name == "Mole" then
+	if hit and hit.Instance and hit.Instance.Name == "Mole" then
 		BonkEvent:FireServer(hit.Instance)
 		armChop()
 		return
@@ -582,16 +619,23 @@ local function trySnip(screenPos)
 	local now = os.clock()
 	local rate = Config.TOOLS[attr("Tool", 1)].rate * (1 + 0.1 * (attr("Up_Snip", 1) - 1))
 	if now - lastSnipAt < 1 / rate then return end
-	if attr("Bag", 0) >= attr("BagMax", 1) then return end
+	if workspace:GetAttribute("Phase") ~= "cut" then return end
+	if attr("Bag", 0) >= attr("BagMax", 1) then
+		if nudge then nudge("🗑 Your bag is FULL! Follow the glowing trail to the skip") end
+		return
+	end
 	local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	if not hrp then return end
-	local flat = Vector3.new(hit.Position.X - hrp.Position.X, 0, hit.Position.Z - hrp.Position.Z)
 	local r = Config.TOOLS[attr("Tool", 1)].radius * (1 + 0.06 * (attr("Up_Sharp", 1) - 1)) * S
-	if flat.Magnitude > Config.CLICK_REACH + r then return end
+	local target = snipTarget(hit and hit.Position, hrp, Config.CLICK_REACH + r - 0.5)
+	if not target then
+		if nudge then nudge("🚶 No long grass near you. Walk onto the dark, long grass!") end
+		return
+	end
 	lastSnipAt = now
-	SnipEvent:FireServer(hit.Position)
+	SnipEvent:FireServer(target)
 	armChop()
-	snipFx(Vector3.new(hit.Position.X, 0, hit.Position.Z))
+	snipFx(target)
 	play(Config.SOUNDS.snip, 2.2 + math.random() * 0.5, 0.25)
 end
 
@@ -645,14 +689,13 @@ RunService.RenderStepped:Connect(function()
 		if holding then trySnip(pos) end
 		local hit = pointerRay(pos)
 		local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-		if hit and hrp then
-			local r = tool.radius * (1 + 0.06 * (attr("Up_Sharp", 1) - 1)) * S
-			local flat = Vector3.new(hit.Position.X - hrp.Position.X, 0, hit.Position.Z - hrp.Position.Z)
-			local inReach = flat.Magnitude <= Config.CLICK_REACH + r
-			aimRing.Size = Vector3.new(0.15, r * 2, r * 2)
-			aimRing.CFrame = CFrame.new(hit.Position.X, TURF + 0.1, hit.Position.Z) * CFrame.Angles(0, 0, math.rad(90))
-			aimRing.Color = inReach and Color3.fromRGB(120, 255, 120) or Color3.fromRGB(255, 90, 90)
-			aimRing.Transparency = 0.55
+		local r = tool.radius * (1 + 0.06 * (attr("Up_Sharp", 1) - 1)) * S
+		local target = hrp and snipTarget(hit and hit.Position, hrp, Config.CLICK_REACH + r - 0.5)
+		if target then
+			aimRing.Size = Vector3.new(0.15, math.max(r * 2, 3), math.max(r * 2, 3))
+			aimRing.CFrame = CFrame.new(target.X, TURF + 0.15, target.Z) * CFrame.Angles(0, 0, math.rad(90))
+			aimRing.Color = Color3.fromRGB(120, 255, 120)
+			aimRing.Transparency = 0.35 + 0.2 * math.sin(os.clock() * 8)
 		else
 			aimRing.Transparency = 1
 		end
@@ -1100,7 +1143,7 @@ do
 end
 
 ---------------------------------------------------------------- the menu
-menuButton("🛒 Shop", Color3.fromRGB(45, 140, 60), function() refreshShop(); openPanel("shop") end)
+local shopBtn = menuButton("🛒 Shop", Color3.fromRGB(45, 140, 60), function() refreshShop(); openPanel("shop"); tutSignals.shop = tutSignals.shop + 1 end)
 menuButton("⭐ Perks", Color3.fromRGB(200, 150, 20), function() refreshPerks(); openPanel("perks") end)
 menuButton("🏆 Career", Color3.fromRGB(40, 90, 190), function() refreshCareer(); openPanel("career") end)
 menuButton("💎 Store", Color3.fromRGB(30, 160, 130), function() refreshStore(); openPanel("store") end)
@@ -1139,6 +1182,14 @@ local function floater(msg, colour, x, y, big)
 	t.Rotation = math.random(-8, 8)
 	TweenService:Create(t, TweenInfo.new(1.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.new(0, x + math.random(-30, 30), 0, y - 90), TextTransparency = 1 }):Play()
 	Debris:AddItem(t, 1.2)
+end
+
+-- why nothing happened: a short line above the kit, at most once every 2 s
+local lastNudge = 0
+nudge = function(msg)
+	if os.clock() - lastNudge < 2 then return end
+	lastNudge = os.clock()
+	announce(msg, 2.2, Color3.fromRGB(255, 220, 120))
 end
 
 -- confetti for big moments (2D, on screen)
@@ -1275,7 +1326,7 @@ local shownCash = 0
 local function refreshKit()
 	local tool = toolNow()
 	local bag, bagMax = attr("Bag", 0), math.max(1, attr("BagMax", 1))
-	toolLabel.Text = "🛠 " .. tool.name .. (tool.action == "click" and "  ·  CLICK the grass to snip" or "  ·  HOLD to mow")
+	toolLabel.Text = "🛠 " .. tool.name .. (tool.action == "click" and "  ·  HOLD CLICK on long grass" or "  ·  HOLD CLICK to mow")
 	bagFill.Size = UDim2.new(math.clamp(bag / bagMax, 0, 1), 0, 1, 0)
 	local full = bag >= bagMax
 	bagFill.BackgroundColor3 = full and RED or Color3.fromRGB(110, 200, 70)
@@ -1300,6 +1351,13 @@ local function refreshKit()
 		hintLabel.Text = attr("Pass_SellAnywhere", false) and "BAG FULL! Press Q to empty it" or "BAG FULL! Follow the sparkles to a skip 🗑"
 	elseif isHold and attr("Power", 1) <= 0 and not attr("Pass_EndlessPower", false) then
 		hintLabel.Text = attr("Spares", 0) > 0 and "FLAT! Press R to swap in a spare" or "FLAT! Follow the sparkles to a charger ⚡"
+	elseif workspace:GetAttribute("Phase") == "cut" then
+		local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+		if tool.action == "click" then
+			hintLabel.Text = touch and "✂️ Hold your finger on the dark, long grass to snip" or "✂️ HOLD LEFT CLICK on the dark, long grass to snip"
+		else
+			hintLabel.Text = touch and "Press MOW and drive over the long grass" or "HOLD LEFT CLICK and walk over the long grass to mow"
+		end
 	else
 		hintLabel.Text = ""
 	end
@@ -1656,6 +1714,7 @@ end
 AnnounceEvent.OnClientEvent:Connect(function(kind, a, b, c, d)
 	local vp = workspace.CurrentCamera.ViewportSize
 	if kind == "sold" then
+		tutSignals.sold = tutSignals.sold + 1
 		floater("+" .. money(a), Color3.fromRGB(120, 255, 120), vp.X - 260, 150, true)
 		announce("🗑 SOLD " .. short(b) .. " squares of clippings for " .. money(a) .. "!", 2, Color3.fromRGB(140, 255, 140))
 		jingle()
@@ -1829,7 +1888,7 @@ StadiumEvent.OnClientEvent:Connect(function(_, version)
 	task.spawn(function()
 		card.Visible = false
 		closeAll()
-		if loadFromServer() then playIntro() end
+		if loadFromServer() and not titleUp then playIntro() end
 	end)
 end)
 
@@ -1839,7 +1898,265 @@ RunService.Heartbeat:Connect(function()
 	if not ok then warn("[GrassCutter] sway: " .. tostring(err)) end
 end)
 
+---------------------------------------------------------------- the title screen
+-- Like the hit simulators: a big logo over a live fly-around of the ground,
+-- one huge PLAY button, and a "How to play" card. Every join starts here.
+local titleGui = Instance.new("ScreenGui") -- its own layer, so the HUD can hide behind it
+titleGui.Name = "GrassTitle"; titleGui.ResetOnSpawn = false; titleGui.IgnoreGuiInset = true; titleGui.DisplayOrder = 10; titleGui.Enabled = false
+titleGui.Parent = player.PlayerGui
+local titleScale = Instance.new("UIScale"); titleScale.Parent = titleGui
+local titleScreen = frame(titleGui, { Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, ZIndex = 60 })
+-- mowing stripes across the bottom third, see-through so the stadium shows
+for i = 0, 11 do
+	local band = frame(titleScreen, { Size = UDim2.new(1 / 12, 1, 0.34, 0), Position = UDim2.new(i / 12, 0, 0.66, 0), BackgroundColor3 = i % 2 == 0 and STRIPE_LIGHT or STRIPE_DARK, BackgroundTransparency = 0.25, ZIndex = 60 })
+	band.BorderSizePixel = 0
+end
+local titleShade = frame(titleScreen, { Size = UDim2.new(1, 0, 0.66, 0), BackgroundColor3 = Color3.fromRGB(8, 30, 14), BackgroundTransparency = 0.45, ZIndex = 60 })
+local grad = Instance.new("UIGradient")
+grad.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 0.9) })
+grad.Rotation = 90
+grad.Parent = titleShade
+local logoTop = text(titleScreen, { Size = UDim2.new(0.8, 0, 0.13, 0), Position = UDim2.new(0.1, 0, 0.1, 0), Font = Enum.Font.GothamBlack, Text = "CUT EVERY", TextColor3 = WHITE, ZIndex = 62 })
+stroke(logoTop, 6, Color3.fromRGB(10, 50, 20))
+local logoBig = text(titleScreen, { Size = UDim2.new(0.9, 0, 0.2, 0), Position = UDim2.new(0.05, 0, 0.21, 0), Font = Enum.Font.GothamBlack, Text = "BLADE ✂️", TextColor3 = Color3.fromRGB(170, 255, 90), ZIndex = 62 })
+stroke(logoBig, 8, Color3.fromRGB(10, 50, 20))
+local logoSub = text(titleScreen, { Size = UDim2.new(0.8, 0, 0.05, 0), Position = UDim2.new(0.1, 0, 0.41, 0), Font = Enum.Font.GothamBold, Text = "93 football grounds. League Two to Wembley. Every single blade.", TextColor3 = GOLDC, ZIndex = 62 })
+stroke(logoSub, 3)
+local titleInfo = text(titleScreen, { Size = UDim2.new(0.8, 0, 0.04, 0), Position = UDim2.new(0.1, 0, 0.47, 0), Font = Enum.Font.GothamMedium, Text = "", TextColor3 = WHITE, ZIndex = 62 })
+stroke(titleInfo, 2)
+local playPressed = false
+local playBtn = button(titleScreen, { Size = UDim2.new(0, 300, 0, 84), Position = UDim2.new(0.5, -150, 0.55, 0), Text = "▶  PLAY", BackgroundColor3 = GREEN, ZIndex = 63 }, function()
+	playPressed = true
+end)
+playBtn.Font = Enum.Font.GothamBlack
+stroke(playBtn, 5, WHITE)
+local howCard -- filled in below
+local howBtn = button(titleScreen, { Size = UDim2.new(0, 220, 0, 48), Position = UDim2.new(0.5, -110, 0.55, 96), Text = "❓ How to play", BackgroundColor3 = Color3.fromRGB(40, 90, 190), ZIndex = 63 }, function()
+	howCard.Visible = not howCard.Visible
+end)
+stroke(howBtn, 3, WHITE)
+howCard = frame(titleScreen, { Size = UDim2.new(0, 520, 0, 330), Position = UDim2.new(0.5, -260, 0.2, 0), BackgroundColor3 = MID, BackgroundTransparency = 0.02, Visible = false, ZIndex = 70 })
+corner(howCard, 18)
+stroke(howCard, 4, GOLDC)
+text(howCard, { Size = UDim2.new(1, -20, 0, 36), Position = UDim2.new(0, 10, 0, 10), Font = Enum.Font.GothamBlack, Text = "HOW TO PLAY", TextColor3 = GOLDC, ZIndex = 71 })
+local HOW = {
+	"✂️  HOLD LEFT CLICK on the long, dark grass to snip it",
+	"🎒  Clippings fill your bag. Full? Follow the sparkles to a skip",
+	"💰  The skip pays cash. Spend it in the 🛒 Shop",
+	"🚜  Better tools: shears, mowers (hold to mow), tractors",
+	"🔋  Mowers run flat: charge up, or press R for a spare",
+	"💧  Puddles, mud, bumps, lines, goals: stand on them, hold E",
+	"👑  Cut every blade, then bonk the Mole King. Next ground!",
+}
+for i, line in ipairs(HOW) do
+	text(howCard, { Size = UDim2.new(1, -40, 0, 28), Position = UDim2.new(0, 20, 0, 50 + (i - 1) * 34), Text = line, TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBold, ZIndex = 71 })
+end
+button(howCard, { Size = UDim2.new(0, 140, 0, 34), Position = UDim2.new(0.5, -70, 1, -44), Text = "Got it", BackgroundColor3 = GREEN, ZIndex = 71 }, function()
+	howCard.Visible = false
+end)
+
+local function showTitle()
+	titleUp = true
+	playPressed = false
+	titleScale.Scale = uiScale.Scale
+	titleGui.Enabled = true
+	gui.Enabled = false
+	local gi = workspace:GetAttribute("GroundIndex") or 1
+	titleInfo.Text = club and ("Next up: " .. club.stadium .. "  ·  ground " .. gi .. " of " .. Clubs.count .. "  ·  season " .. attr("Season", 1)) or ""
+	-- the logo breathes, the PLAY button pulses
+	task.spawn(function()
+		while titleUp do
+			local t = os.clock()
+			logoBig.Rotation = math.sin(t * 1.6) * 3
+			logoBig.Size = UDim2.new(0.9 + math.sin(t * 2.2) * 0.02, 0, 0.2, 0)
+			playBtn.Size = UDim2.new(0, 300 + math.sin(t * 5) * 12, 0, 84 + math.sin(t * 5) * 4)
+			playBtn.Position = UDim2.new(0.5, -(300 + math.sin(t * 5) * 12) / 2, 0.55, 0)
+			RunService.RenderStepped:Wait()
+		end
+	end)
+	-- a slow lap of the ground behind the logo
+	local cam = workspace.CurrentCamera
+	cinema = true
+	cam.CameraType = Enum.CameraType.Scriptable
+	local a = math.random() * 6.28
+	while not playPressed do
+		local dt = RunService.RenderStepped:Wait()
+		a = a + dt * 0.12
+		local radius = grid and math.max(grid.gx, grid.gz) * 1.35 or 120
+		local focus = Vector3.new(0, 6, 0)
+		cam.CFrame = CFrame.lookAt(focus + Vector3.new(math.cos(a) * radius, radius * 0.38, math.sin(a) * radius), focus)
+	end
+	jingle(true)
+	titleGui.Enabled = false
+	howCard.Visible = false
+	titleUp = false
+	gui.Enabled = true
+	cinema = false
+end
+
+---------------------------------------------------------------- the tutorial
+-- Researched from the hit simulators: one big obvious first action, a hand that
+-- shows you where, an arrow to every button, a win inside the first minute,
+-- and never more than one instruction on screen. Five short steps.
+local tutBox = frame(gui, { Size = UDim2.new(0, 560, 0, 96), Position = UDim2.new(0.5, -280, 0, 118), BackgroundColor3 = Color3.fromRGB(20, 26, 40), BackgroundTransparency = 0.05, Visible = false, ZIndex = 45 })
+corner(tutBox, 16)
+stroke(tutBox, 4, GOLDC)
+local tutStep = text(tutBox, { Size = UDim2.new(0, 120, 0, 22), Position = UDim2.new(0, 14, 0, 8), Text = "STEP 1 / 5", TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBlack, TextColor3 = GOLDC, ZIndex = 46 })
+local tutText = text(tutBox, { Size = UDim2.new(1, -28, 0, 40), Position = UDim2.new(0, 14, 0, 30), Text = "", TextWrapped = true, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 46 })
+local tutProg = text(tutBox, { Size = UDim2.new(1, -28, 0, 18), Position = UDim2.new(0, 14, 0, 72), Text = "", TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(170, 255, 120), ZIndex = 46 })
+local tutSkip = button(tutBox, { Size = UDim2.new(0, 86, 0, 26), Position = UDim2.new(1, -96, 0, 8), Text = "Skip", BackgroundColor3 = Color3.fromRGB(90, 90, 110), ZIndex = 47 })
+-- a pointing hand that taps where you should click
+local hand = text(gui, { Size = UDim2.new(0, 70, 0, 70), Text = "👆", TextScaled = true, Visible = false, ZIndex = 44, BackgroundTransparency = 1 })
+-- a bouncing arrow that points at a button
+local arrow = text(gui, { Size = UDim2.new(0, 60, 0, 60), Text = "👉", TextScaled = true, Visible = false, ZIndex = 44, BackgroundTransparency = 1 })
+
+local function screenOf(guiObj)
+	local p, sz = guiObj.AbsolutePosition, guiObj.AbsoluteSize
+	return (p.X) / uiScale.Scale, (p.Y + sz.Y / 2) / uiScale.Scale
+end
+local function pointArrowAt(guiObj, side)
+	if not guiObj then arrow.Visible = false return end
+	arrow.Visible = true
+	local x, y = screenOf(guiObj)
+	local bob = math.sin(os.clock() * 8) * 10
+	if side == "left" then -- arrow sits right of a left-hand button, pointing left
+		arrow.Text = "👈"
+		x = x + guiObj.AbsoluteSize.X / uiScale.Scale + 6 + bob
+	elseif side == "down" then
+		arrow.Text = "👇"
+		x = x + guiObj.AbsoluteSize.X / uiScale.Scale / 2 - 30
+		y = y - guiObj.AbsoluteSize.Y / uiScale.Scale / 2 - 66 + bob
+		arrow.Position = UDim2.new(0, x, 0, y)
+		return
+	else
+		arrow.Text = "👉"
+		x = x - 66 + bob
+	end
+	arrow.Position = UDim2.new(0, x, 0, y - 30)
+end
+local function nearestLong()
+	local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if not (hrp and grid) then return nil end
+	return snipTarget(nil, hrp, Config.CLICK_REACH)
+end
+
+local tutRunning = false
+local function runTutorial()
+	if tutRunning then return end
+	tutRunning = true
+	local skipped = false
+	local skipConn = tutSkip.MouseButton1Click:Connect(function() skipped = true end)
+	tutBox.Visible = true
+	local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+	local function step(n, words)
+		tutStep.Text = "STEP " .. n .. " / 5"
+		tutText.Text = words
+		tutProg.Text = ""
+		tutBox.Size = UDim2.new(0, 520, 0, 90)
+		TweenService:Create(tutBox, TweenInfo.new(0.3, Enum.EasingStyle.Back), { Size = UDim2.new(0, 560, 0, 96) }):Play()
+		play(Config.SOUNDS.click, 1.2, 0.5)
+	end
+	local function done(words)
+		hand.Visible, arrow.Visible = false, false
+		tutProg.Text = "✅ " .. (words or "Nice!")
+		jingle(true)
+		confetti(30)
+		task.wait(1.1)
+	end
+	local function waitUntil(check, each)
+		while not skipped do
+			if check() then return true end
+			if each then each() end
+			RunService.RenderStepped:Wait()
+		end
+		return false
+	end
+
+	-- 1: snip the grass. A hand taps the long grass right next to you.
+	if toolNow().action == "click" then
+		step(1, touch and "✂️ Hold your finger on the long, dark grass to SNIP it!" or "✂️ HOLD LEFT CLICK on the long, dark grass to SNIP it!")
+		local start = attr("Bag", 0)
+		local goal = math.min(12, math.max(1, attr("BagMax", 40) - start))
+		if waitUntil(function() return attr("Bag", 0) - start >= goal or attr("Bag", 0) >= attr("BagMax", 1) end, function()
+			tutProg.Text = "Snipped " .. math.max(0, attr("Bag", 0) - start) .. " / " .. goal
+			local spot = nearestLong()
+			local cam = workspace.CurrentCamera
+			if spot then
+				local v, on = cam:WorldToViewportPoint(spot + Vector3.new(0, TURF, 0))
+				hand.Visible = on
+				local tap = (math.sin(os.clock() * 7) + 1) * 6
+				hand.Position = UDim2.new(0, v.X / uiScale.Scale - 22, 0, v.Y / uiScale.Scale - 4 + tap)
+			else
+				hand.Visible = false
+			end
+		end) then done("You're a groundsman now!") end
+	end
+
+	-- 2: fill the bag. The arrow points at the bag bar.
+	if not skipped and attr("Bag", 0) < attr("BagMax", 1) then
+		step(2, "🎒 Every snip goes in your BAG. Keep cutting until it's full!")
+		if waitUntil(function() return attr("Bag", 0) >= attr("BagMax", 1) end, function()
+			tutProg.Text = "Bag " .. attr("Bag", 0) .. " / " .. attr("BagMax", 1)
+			pointArrowAt(bagBack, "down")
+		end) then done("Bag full!") end
+	end
+
+	-- 3: empty it at the skip. The sparkly trail already shows the way.
+	if not skipped then
+		step(3, "🗑 Bag full! Follow the SPARKLY TRAIL to a skip and stand on the glowing pad.")
+		local before = tutSignals.sold
+		if waitUntil(function() return tutSignals.sold > before end, function()
+			arrow.Visible = false
+		end) then done("Cash in the bank! 💰") end
+	end
+
+	-- 4: spend it. The arrow points at the Shop button.
+	if not skipped then
+		step(4, "🛒 Open the SHOP and buy an upgrade (sharper blades or a bigger bag).")
+		local bought0 = tutSignals.bought
+		if waitUntil(function() return tutSignals.bought > bought0 end, function()
+			if panels.shop and panels.shop.Visible then
+				arrow.Visible = false
+				tutProg.Text = "Press a green BUY button"
+			else
+				pointArrowAt(shopBtn, "left")
+				tutProg.Text = ""
+			end
+		end) then done("Upgraded!") end
+	end
+
+	-- 5: the goal.
+	if not skipped then
+		step(5, "⚽ Now CUT EVERY BLADE. Fix the puddles and bumps (hold E). At 100% the Mole King appears. Bonk him to finish the ground!")
+		tutProg.Text = "Good luck, groundsman."
+		task.wait(6)
+	end
+
+	skipConn:Disconnect()
+	hand.Visible, arrow.Visible = false, false
+	tutBox.Visible = false
+	ActEvent:FireServer("tutdone")
+	tutRunning = false
+end
+-- anything that raises a level or changes the tool counts as "bought"
+for _, k in ipairs(Config.UPGRADE_ORDER) do
+	player:GetAttributeChangedSignal("Up_" .. k):Connect(function() tutSignals.bought = tutSignals.bought + 1 end)
+end
+player:GetAttributeChangedSignal("Tool"):Connect(function() tutSignals.bought = tutSignals.bought + 1 end)
+
+-- anyone can replay it from the menu
+button(menu, { Size = UDim2.new(1, 0, 0, 34), Text = "🎓 Tutorial", BackgroundColor3 = Color3.fromRGB(70, 70, 90) }, function()
+	closeAll()
+	task.spawn(runTutorial)
+end)
+
 refreshAll()
 task.spawn(function()
-	if loadFromServer() then playIntro() end
+	local fresh = loadFromServer()
+	showTitle()
+	if fresh then playIntro() end
+	-- new players get the tutorial (the server remembers who has done it)
+	local t0 = os.clock()
+	while player:GetAttribute("TutDone") == nil and os.clock() - t0 < 5 do task.wait(0.2) end
+	if not player:GetAttribute("TutDone") then task.spawn(runTutorial) end
 end)
