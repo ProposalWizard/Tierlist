@@ -306,7 +306,7 @@ def s13_school(f0, f1):
 @shot(22.0)
 def s14_count(f0, f1):
     light('day', shadow_dist=40)
-    camera(f0, f1, (-67.6, 1.0, 2.6), (-67.2, 0.8, 2.55), (-62.0, 0, 2.2), (-62.0, 0, 2.2), 26)
+    camera(f0, f1, (-67.6, 1.0, 4.0), (-67.2, 0.8, 3.9), (-62.0, 0, 2.3), (-62.0, 0, 2.3), 26)
 @shot(24.6)
 def s15_nobody(f0, f1):
     light('day', shadow_dist=60)
