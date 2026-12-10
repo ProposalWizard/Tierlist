@@ -64,7 +64,7 @@ def build():
     W['crowd_closed'] = [K.make_joined('cC%d' % i, dict(lk, eyes='closed', low=True)) for i, lk in enumerate(looks[:10])]
     W['crowd'] = []
     hmeshes = [K.house_mesh(i) for i in range(9)]
-    concrete = mat('concrete', (0.86, 0.83, 0.78)); LK.noise_bump(concrete, 8.0, 0.15); rail = mat('rail', (0.85, 0.87, 0.92))
+    concrete = mat('concrete', (0.70, 0.67, 0.63)); LK.noise_bump(concrete, 8.0, 0.15); rail = mat('rail', (0.85, 0.87, 0.92))
     W['side'] = {}
     for sname, (loc, rz, length) in SIDES.items():
         se = bpy.data.objects.new('side_' + sname, None); coll.objects.link(se)
@@ -77,6 +77,14 @@ def build():
         for px in range(int(-length / 2), int(length / 2), 3): mb.box((0.08, 0.08, 1.0), (px, -0.05, 1.5), rail)
         mb.box((length, 2, 4), (0, ROWS * DEP + 1, tier_top(ROWS) + 2), concrete)
         so = mb.obj('stand_' + sname); so.parent = se
+        bw = MB(); hb = tier_top(ROWS) + 4   # the back of the stand is a tall block of flats
+        bw.box((length + 0.4, 0.4, hb), (0, ROWS * DEP + 2.2, hb / 2), LK.fac('wall', {'N': 2, 'S': 5, 'E': 1, 'Wst': 3}[sname]))
+        for z in range(6, int(hb), 6): bw.box((length + 0.8, 0.8, 0.3), (0, ROWS * DEP + 2.5, z), mat('htrim', (0.97, 0.96, 0.93)))
+        for sx in (-1, 1):   # stepped ends faced with flats too
+            for k0 in range(0, ROWS, 6):
+                k1 = min(ROWS, k0 + 6); hz = tier_top(k1 - 1)
+                bw.box((0.4, (k1 - k0) * DEP, hz), (sx * (length / 2 + 0.2), (k0 + k1) / 2 * DEP, hz / 2), LK.fac('wall', {'N': 4, 'S': 0, 'E': 7, 'Wst': 6}[sname] + (sx > 0)))
+        bwo = bw.obj('back_' + sname); bwo.parent = se
         # crowd standing on the tiers
         pts = [[] for _ in range(NC)]
         HROWS = set(range(8, ROWS - 3, 6))
@@ -132,7 +140,7 @@ def build():
             host, ch = K.dupli('h_%s%d' % (sname, i), hmeshes[i], hp[i], coll, parent=se)
             host.scale = (0.5, 0.5, 0.5)
     # corner towns: houses stacked on stepped blocks
-    mb = MB(); cm = mat('concrete', (0.93, 0.91, 0.88))
+    mb = MB(); cm = LK.fac('wall', 6)
     for cx in (1, -1):
         for cy in (1, -1):
             for k in range(6):

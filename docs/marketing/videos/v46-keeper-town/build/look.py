@@ -11,6 +11,9 @@ import town
 from town import mat, imat, uvmat, box, sph, cyl, plane, empty, Person, lin, CLOTH, SKINS, HAIRS, TEX, PICK
 
 R = random.Random(21)
+KS = 7.4                         # the keeper's scale (was 4.2): about 13 m of it stands out of the ground
+KZ = -1.1 * KS / 4.2             # how far it is sunk into its crater
+KF = KS / 4.2
 
 # ------------------------------------------------------------------ node helpers
 def _nt(m):
@@ -56,8 +59,8 @@ def stone_statue_nodes(m, scale=1.0):
     # base colour variation
     n1 = N.new("ShaderNodeTexNoise"); n1.inputs["Scale"].default_value = 2.5; n1.inputs["Detail"].default_value = 8; n1.inputs["Roughness"].default_value = 0.6
     L.new(mp.outputs[0], n1.inputs["Vector"])
-    r1 = N.new("ShaderNodeValToRGB"); r1.color_ramp.elements[0].position = 0.3; r1.color_ramp.elements[0].color = lin("#5E5B56")
-    r1.color_ramp.elements[1].position = 0.75; r1.color_ramp.elements[1].color = lin("#9A968E")
+    r1 = N.new("ShaderNodeValToRGB"); r1.color_ramp.elements[0].position = 0.3; r1.color_ramp.elements[0].color = lin("#403D39")
+    r1.color_ramp.elements[1].position = 0.75; r1.color_ramp.elements[1].color = lin("#78736B")
     L.new(n1.outputs["Fac"], r1.inputs["Fac"])
     # cracks: where a wandering noise field crosses 0.5 -> thin, irregular, branching lines (never a tiled cell pattern)
     lines = []
@@ -69,17 +72,17 @@ def stone_statue_nodes(m, scale=1.0):
         ab = N.new("ShaderNodeMath"); ab.operation = "ABSOLUTE"; L.new(sb.outputs[0], ab.inputs[0]); lines.append(ab)
     w2 = N.new("ShaderNodeMath"); w2.operation = "MULTIPLY"; w2.inputs[1].default_value = 1.8; L.new(lines[1].outputs[0], w2.inputs[0])
     mn = N.new("ShaderNodeMath"); mn.operation = "MINIMUM"; L.new(lines[0].outputs[0], mn.inputs[0]); L.new(w2.outputs[0], mn.inputs[1])
-    cr = N.new("ShaderNodeMapRange"); cr.inputs["From Min"].default_value = 0.0; cr.inputs["From Max"].default_value = 0.018
+    cr = N.new("ShaderNodeMapRange"); cr.inputs["From Min"].default_value = 0.0; cr.inputs["From Max"].default_value = 0.026
     L.new(mn.outputs[0], cr.inputs["Value"])           # 0 on the crack, 1 away from it
     dark = N.new("ShaderNodeMixRGB"); dark.blend_type = "MULTIPLY"
-    L.new(cr.outputs[0], dark.inputs["Fac"]); dark.inputs[1].default_value = lin("#2A2724")
+    L.new(cr.outputs[0], dark.inputs["Fac"]); dark.inputs[1].default_value = lin("#0F0E0D")
     # (Fac 1 = colour 2 = stone, Fac 0 = colour 1 = crack)
     dark.blend_type = "MIX"; L.new(r1.outputs["Color"], dark.inputs[2])
     # moss: up-facing normals x noise
     geo = N.new("ShaderNodeNewGeometry"); sep = N.new("ShaderNodeSeparateXYZ"); L.new(geo.outputs["Normal"], sep.inputs[0])
     n2 = N.new("ShaderNodeTexNoise"); n2.inputs["Scale"].default_value = 3.5; n2.inputs["Detail"].default_value = 10; L.new(mp.outputs[0], n2.inputs["Vector"])
     mul = N.new("ShaderNodeMath"); mul.operation = "MULTIPLY"; L.new(sep.outputs["Z"], mul.inputs[0]); L.new(n2.outputs["Fac"], mul.inputs[1])
-    mr = N.new("ShaderNodeMapRange"); mr.inputs["From Min"].default_value = 0.36; mr.inputs["From Max"].default_value = 0.44
+    mr = N.new("ShaderNodeMapRange"); mr.inputs["From Min"].default_value = 0.43; mr.inputs["From Max"].default_value = 0.5
     L.new(mul.outputs[0], mr.inputs["Value"])
     # moss also creeps up from the bottom
     n3 = N.new("ShaderNodeTexNoise"); n3.inputs["Scale"].default_value = 6.0; L.new(mp.outputs[0], n3.inputs["Vector"])
@@ -93,7 +96,7 @@ def stone_statue_nodes(m, scale=1.0):
     n4 = N.new("ShaderNodeTexNoise"); n4.inputs["Scale"].default_value = 9.0; n4.inputs["Detail"].default_value = 12; n4.inputs["Roughness"].default_value = 0.7
     L.new(mp.outputs[0], n4.inputs["Vector"])
     hsum = N.new("ShaderNodeMath"); hsum.operation = "MULTIPLY"; L.new(n4.outputs["Fac"], hsum.inputs[0]); L.new(cr.outputs[0], hsum.inputs[1])
-    bp = N.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = 0.65; bp.inputs["Distance"].default_value = 0.05
+    bp = N.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = 1.0; bp.inputs["Distance"].default_value = 0.08
     L.new(hsum.outputs[0], bp.inputs["Height"]); L.new(bp.outputs["Normal"], b.inputs["Normal"])
 
 # ------------------------------------------------------------------ meshes
@@ -251,7 +254,7 @@ def cloth(col):
     L.new(nz.outputs["Fac"], bp.inputs["Height"]); L.new(bp.outputs["Normal"], b.inputs["Normal"])
     _CLOTH[col] = m; return m
 
-def dress(pr, style, hair, shirt, pants, old=False, rnd=R, far=False):
+def dress(pr, style, hair, shirt, pants, old=False, rnd=R, far=False, necklace=None, glasses=None):
     mh = mat(hair, 0.75)
     H = pr.head
     if style == "curly":
@@ -266,12 +269,12 @@ def dress(pr, style, hair, shirt, pants, old=False, rnd=R, far=False):
     if far: return
     for part in pr.arms + [pr.torso]: part.material_slots[0].material = cloth(shirt)
     for part in pr.legs: part.material_slots[0].material = cloth(pants)
-    if old or rnd.random() < 0.12:     # glasses: two frames and a bridge
+    if glasses if glasses is not None else (old or rnd.random() < 0.12):     # glasses: two frames and a bridge
         fm = mat("#2B2B2B", 0.3)
         for side in (-1, 1): box((0.15, 0.02, 0.12), (side * 0.105, -0.245, 0.25), fm, "center", H, bevel=0.015)
         for side in (-1, 1): box((0.11, 0.025, 0.08), (side * 0.105, -0.25, 0.25), mat("#DDEEFF", 0.05), "center", H)
         box((0.06, 0.02, 0.02), (0, -0.245, 0.27), fm, "center", H)
-    if old and style in ("bun", "curly", "long"):   # a pearl necklace for the older women
+    if necklace if necklace is not None else (old and style in ("bun", "curly", "long")):   # a pearl necklace for the older women
         pm = mat("#F4EFE6", 0.2)
         for i in range(9):
             t = (i - 4) / 4.0
@@ -284,7 +287,7 @@ def extras(W, n=540, seed=5):
     tries = 0
     while len(out) < n and tries < 6000:
         tries += 1
-        a = rnd.uniform(-1.45, 1.45); r = rnd.uniform(10.5, 21.5)            # an arc wrapped round the keeper
+        a = rnd.uniform(-1.45, 1.45); r = rnd.uniform(10.8, 22.0)            # an arc wrapped round the keeper
         x = math.sin(a) * r; y = 29.2 - math.cos(a) * r
         if abs(x) < 3.0 and y < 26: continue                  # the run-up lane, spot to keeper
         if abs(x) < 7.0 and y > 19.0: continue                # the box in front of the goal stays clear
@@ -320,12 +323,38 @@ def extras(W, n=540, seed=5):
         people.append(pr)
     return people
 
+# ------------------------------------------------------------------ the family, dressed for close-ups
+def dress_family(W):
+    GD, TH = W["grandad"], W["theo"]
+    hm = town._M.get(("#ECECEC", 0.7, 0.0))
+    for c in list(GD.head.children):        # take off the bald rim (keep the moustache)
+        if c.material_slots and c.material_slots[0].material is hm and c.location.y > -0.2: c.hide_render = True; c.hide_viewport = True
+    dress(GD, "curly", "#D9D9D9", "#7A5A3A", "#6C757D", old=True, rnd=random.Random(2), necklace=False, glasses=True)
+    # cardigan: shirt showing down the front, three buttons
+    box((0.18, 0.02, 0.62), (0, -0.185, 0.04), cloth("#F1ECE0"), "bottom", GD.torso, name="gd_shirt")
+    for k in range(3): sph((0.035, 0.02, 0.035), (0.11, -0.19, 0.16 + k * 0.16), mat("#3A2A1A", 0.4), GD.torso)
+    for c in (W["theo"], W["sister"], W["mum"], W["man"], W["painter"], W["kid_a"], W["kid_b"]):
+        sh = c.torso.material_slots[0].material; pa = c.legs[0].material_slots[0].material
+        col = lambda m: "#%02X%02X%02X" % tuple(int(255 * (v ** (1 / 2.2))) for v in m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value[:3])
+        cs, cp = cloth(col(sh)), cloth(col(pa))
+        for part in c.arms + [c.torso]: part.material_slots[0].material = cs
+        for part in c.legs: part.material_slots[0].material = cp
+    # Theo: a slightly bigger head, bigger eyes, heavier brows
+    TH.head.scale = (1.15, 1.15, 1.15); town.reg_fix(TH.head)
+    TH.eye_mul = 1.3
+    for e in TH.eye_l: e.scale = tuple(v * 1.3 for v in e.scale); town.reg_fix(e)
+    for b in TH.brw: b.scale = (1.25, 1.6, 2.2); town.reg_fix(b)
+
 # ------------------------------------------------------------------ the statue + crater
 def _desc(o):
     for c in o.children:
         yield c; yield from _desc(c)
 
+CHIP = None
 def sculpt_keeper(K_):
+    global CHIP
+    CHIP = bpy.data.textures.new("chip", "VORONOI"); CHIP.noise_scale = 0.09; CHIP.distance_metric = "DISTANCE"
+    CHIP.color_mode = "INTENSITY"
     """soft, carved forms: own mesh copies, big bevel + subdivision, smooth shading; heavy brow, chunky jaw, knuckled fists"""
     st = bpy.data.materials["stone"]; stg = bpy.data.materials.get("stoneg") or st
     # carved features first (they get the same rounding)
@@ -337,11 +366,19 @@ def sculpt_keeper(K_):
     box((0.46, 0.16, 0.16), (0, -0.19, 0.03), st, "center", K_.head, name="keeper_jaw")         # chunky jaw
     box((0.12, 0.1, 0.13), (0, -0.25, 0.19), st, "center", K_.head, name="keeper_nose")
     for e in K_.eye_l: e.location.y = -0.21; e.scale = (0.095, 0.05, 0.085); town.reg_fix(e)   # deep-set, narrowed eyes
+    groove = mat("#141210", 0.95)
     for h in K_.hands:
-        for i in range(4):   # knuckles across the front of each fist
-            sph((0.1, 0.1, 0.1), (-0.15 + i * 0.1, -0.2, -0.26), stg, h, name="keeper_knuckle")
-        sph((0.13, 0.12, 0.12), (0.0, -0.13, -0.08), stg, h, name="keeper_thumb")
-    box((0.82, 0.46, 0.3), (0, 0, 0.6), st, "center", K_.torso, name="keeper_chest")            # broad shoulders/chest slab
+        h.scale = (1.75, 1.75, 1.75)          # the gloves are the hero: bigger than its head
+        for i in range(4):   # four fingers with dark grooves between them, knuckles on top
+            fx = -0.15 + i * 0.1
+            box((0.085, 0.09, 0.2), (fx, -0.17, -0.3), stg, "center", h, name="keeper_finger")
+            sph((0.1, 0.1, 0.09), (fx, -0.2, -0.2), stg, h, name="keeper_knuckle")
+            if i < 3: box((0.02, 0.07, 0.17), (fx + 0.05, -0.17, -0.3), groove, "center", h, name="keeper_groove")
+        sph((0.13, 0.12, 0.12), (0.17, -0.12, -0.1), stg, h, name="keeper_thumb")
+        box((0.5, 0.5, 0.08), (0, 0, -0.03), stg, "center", h, name="keeper_cuff")   # glove cuff
+    for a_ in K_.arms: a_.scale = (1.3, 1.3, 1.0); town.reg_fix(a_)
+    for l_ in K_.legs: l_.scale = (1.25, 1.2, 1.0); town.reg_fix(l_)
+    K_.torso.scale = (1.22, 1.35, 1.0)
     for o in [K_.root] + list(_desc(K_.root)):
         if o.type != "MESH" or not o.data.polygons: continue
         if o.material_slots and o.material_slots[0].material and o.material_slots[0].material.name not in ("stone", "stoneg") and not o.name.startswith("keeper_eye"):
@@ -353,6 +390,8 @@ def sculpt_keeper(K_):
         bw = max(0.01, min(dims) * (0.14 if (o.parent is K_.head or o is K_.head) else 0.3))
         md = o.modifiers.new("bv", "BEVEL"); md.width = bw; md.segments = 2; md.limit_method = "NONE"
         ss = o.modifiers.new("ss", "SUBSURF"); ss.levels = 2; ss.render_levels = 2
+        if not o.name.startswith(("keeper_eye", "keeper_mouth", "keeper_groove")):   # chipped, carved surface
+            dp = o.modifiers.new("chip", "DISPLACE"); dp.texture = CHIP; dp.texture_coords = "LOCAL"; dp.strength = 0.022; dp.mid_level = 0.6
     # a menacing lean
     K_.torso.rotation_euler = (0.12, 0, 0); town.reg_fix(K_.torso)
     K_.head.rotation_euler = (0.1, 0, 0); town.reg_fix(K_.head)
@@ -363,34 +402,34 @@ def statue(W):
         if m: stone_statue_nodes(m, 1.0)
     K_ = W["keeper"]
     # sink it: it rises out of the ground
-    K_.root.location.z = -1.1; town.reg_fix(K_.root)
+    K_.root.location.z = KZ; K_.root.scale = (KS, KS, KS); town.reg_fix(K_.root)
     for o in bpy.data.objects:
         if o.name.startswith("kp_num"): o.hide_render = True
     sculpt_keeper(K_)
     cx, cy = 0.0, 29.2
     hole = mat("#1C1814", 0.95)
-    cyl(3.4, 0.02, (cx, cy, 0.03), hole, seg=40)
+    cyl(3.4 * KF, 0.02, (cx, cy, 0.03), hole, seg=48)
     # broken slabs tipped up around the rim
     SLAB = mat("#A8A196", 0.88); noise_bump(SLAB, 18, 0.4, 0.05)
     rr = random.Random(4)
     for k in range(26):
-        a = k / 26 * 2 * math.pi + rr.uniform(-0.06, 0.06); r = rr.uniform(3.3, 3.9)
+        a = k / 26 * 2 * math.pi + rr.uniform(-0.06, 0.06); r = rr.uniform(3.3, 3.9) * KF
         x, y = cx + math.cos(a) * r, cy + math.sin(a) * r * 0.85
-        if y > 31.8: continue                               # behind the goal line: the net is there
+        if y > 30.6 and abs(x) < 8.3: continue               # inside the goal: the net is there
         tilt = rr.uniform(0.35, 0.95)
-        o = box((rr.uniform(1.0, 1.6), rr.uniform(0.8, 1.2), 0.28), (x, y, rr.uniform(0.0, 0.25)), SLAB, "center", bevel=0.03)
+        o = box((rr.uniform(1.0, 1.6) * KF, rr.uniform(0.8, 1.2) * KF, 0.32), (x, y, rr.uniform(0.0, 0.35)), SLAB, "center", bevel=0.03)
         o.rotation_euler = (0, -tilt, a + rr.uniform(-0.25, 0.25))
     # rubble
     rk = mat("#8E8A82", 0.9); rk2 = mat("#B4AC9C", 0.85)
     for k in range(70):
-        a = rr.uniform(0, 2 * math.pi); r = rr.uniform(3.0, 6.5)
+        a = rr.uniform(0, 2 * math.pi); r = rr.uniform(3.0, 4.8) * KF
         x, y = cx + math.cos(a) * r, cy + math.sin(a) * r * 0.8
-        if y > 32.5: continue
-        s = rr.uniform(0.12, 0.55) * (1.0 if r < 4.6 else 0.6)
+        if y > 31.5 and abs(x) < 8.3: continue
+        s = rr.uniform(0.12, 0.55) * KF * (1.0 if r < 4.6 * KF else 0.6)
         obj(rock_mesh(k % 9), rk if k % 3 else rk2, (x, y, s * 0.3), (rr.random(), rr.random(), rr.random()), (s, s * rr.uniform(0.7, 1.2), s * 0.7))
     # radial cracks in the paving
     cm = uvmat("cracks", "cracks.png", alpha=True, rough=0.9)
-    plane(16, 16, (cx, cy - 0.4, 0.05), cm)
+    plane(16 * KF, 16 * KF, (cx, cy - 0.4, 0.05), cm)
 
 # ------------------------------------------------------------------ the whole pass
 def enhance(W):
@@ -465,6 +504,7 @@ def enhance(W):
         for i in range(4):
             stall(-22.8 + row * 4.4, 8.5 + i * 5.4, math.pi / 2 if row == 0 else -math.pi / 2, k); k += 1
     statue(W)
+    dress_family(W)
     W["ring"].material_slots[0].material = mat("#D9CCB2", 0.8)      # the plaza ring: a paler stone, not a white disc
     W["extras"] = extras(W)
     return W

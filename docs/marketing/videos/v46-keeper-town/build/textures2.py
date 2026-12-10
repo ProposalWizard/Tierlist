@@ -109,7 +109,7 @@ for name, c in [("aw_red", (220, 60, 60)), ("aw_blue", (60, 120, 210)), ("aw_gre
 # radial ground cracks around the crater (RGBA, dark lines)
 im = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
 for k in range(26):
-    a = k / 26 * 2 * math.pi + R.uniform(-0.1, 0.1); r = 170; x, y = 512 + r * math.cos(a), 512 + r * math.sin(a); w = 9
+    a = k / 26 * 2 * math.pi + R.uniform(-0.1, 0.1); r = 170; x, y = 512 + r * math.cos(a), 512 + r * math.sin(a); w = 5
     L = R.uniform(180, 330)
     while r < 170 + L and w > 1:
         a += R.uniform(-0.09, 0.09); r += R.uniform(22, 40)

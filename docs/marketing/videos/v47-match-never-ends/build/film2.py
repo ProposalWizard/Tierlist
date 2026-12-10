@@ -106,7 +106,6 @@ def put(name, loc, rz=0.0):
 for n in W:
     if isinstance(W[n], tuple): W[n][0].location = PARK
 put('kid', NP(0, 0)); put('mum', NP(8.6, 3))
-W['baby'][0].location = NP(8.6, 3) + Vector((0.05, -0.5, 1.12)); W['baby'][0].rotation_euler = (0, 0.25, 0)
 put('fourth', Vector((0, 37.6, 0)), math.pi); put('ref', Vector((4, 18, 0)))
 put('corner', Vector((-52.3, 33.2, 0)), -2.3)
 W['cap'].location = NP(12, 3, dy=-0.35) + Vector((0, 0, 0.42))
@@ -124,6 +123,7 @@ for i in range(3): put('shrug%d' % i, NP([-1.2, 1.3, 2.4][i], [0, 0, 1][i]))
 mb = MB(); K.baby_geo(mb, Matrix()); bo_ = mb.obj('baby'); bo_.scale = (0.5,) * 3
 br = bpy.data.objects.new('baby_root', None); coll.objects.link(br); bo_.parent = br
 W['baby'] = (br, {})
+br.location = NP(8.6, 3) + Vector((0.05, -0.5, 1.12)); br.rotation_euler = (0, -0.45, 0)
 Pm = P_mum = W['mum'][1]
 Pm['armL'].rotation_euler = (-1.25, 0, 0.55); Pm['armR'].rotation_euler = (-1.25, 0, -0.55); Pm['head'].rotation_euler = (0.35, 0, 0.15)
 # sleepers: lying across the seats on pillows, under blankets; others slumped sitting, heads on shoulders
@@ -134,15 +134,14 @@ def sleeper(name, look, pose, body, blanket, pillow=None):
     K.person_geo(lambda p: (mb, B @ Matrix.Translation(K.PIV[p]) @ Euler(P_.get(p, (0, 0, 0)), 'XYZ').to_matrix().to_4x4()), look)
     bl = mat('blanket_' + name, blanket); bl2 = mat('blanketS_' + name, tuple(min(1, x * 1.25 + 0.15) for x in blanket))
     for (sz, c) in blanket_boxes(pose):
-        mb.box(sz, c, bl, B, bevel=0.06, smooth=True)
-        mb.box((sz[0] + 0.02, sz[1] + 0.02, 0.06), (c[0], c[1], c[2] + sz[2] * 0.2), bl2, B)
+        mb.box(sz, c, bl, B, bevel=0.14, smooth=True, seg=4)
     if pillow: mb.box((0.22, 0.5, 0.62), pillow, mat('pillow', (0.97, 0.96, 0.93)), B, bevel=0.08, smooth=True)
     o = mb.obj(name); W['sleepers'].append(o); return o
 LIE = {'legL': (-1.3, 0, 0), 'legR': (-1.1, 0, 0), 'armL': (-0.9, 0.3, 0), 'armR': (-1.6, 0, 0.2), 'head': (0, 0.25, 0)}
 SLUMP = {'legL': (-1.57, 0, 0.1), 'legR': (-1.57, 0, -0.1), 'armL': (-0.9, 0, 0.9), 'armR': (-0.9, 0, -0.9), 'head': (0.35, 0.45, 0), 'torso': (0.1, 0.12, 0)}
 def blanket_boxes(pose):
     if pose is LIE: return [((0.85, 1.0, 1.35), (-0.05, -0.32, 0.68))]          # over hips and bent legs (body frame)
-    return [((0.85, 0.95, 0.32), (0, -0.45, 0.86))]                       # over the lap
+    return [((0.95, 1.12, 0.44), (0, -0.48, 0.88))]                       # over the lap
 looks = K.crowd_looks(12)
 SL = [(-11.6, 2, 'lie', 0), (-9.0, 2, 'slump', 3), (-8.1, 2, 'slump', 7), (-6.2, 2, 'lie', 4), (-10.5, 3, 'slump', 9), (-9.6, 3, 'slump', 2),
       (-7.0, 3, 'lie', 6), (-12.2, 4, 'slump', 5), (-11.3, 4, 'slump', 10), (-8.6, 4, 'lie', 1), (-5.2, 3, 'slump', 11), (-4.3, 3, 'slump', 8)]
@@ -185,8 +184,8 @@ wo = bpy.data.worlds.new('W'); sc.world = wo; wo.use_nodes = True
 SKYRAMP = LK.setup(SAMPLES)
 if arg('--soft', '1') == '0': ee.use_soft_shadows = False
 PRESETS = {   # warm low sun (long shadows), rich sky; night = deep blue with warm windows and lanterns
-    'day':   dict(sun=(1.0, 0.88, 0.72), sunE=4.2, rot=(62, -70), haze=(0.86, 0.88, 0.95), win=0.0, cloud=0.25, moon=False, lamp=0.5, lant=0.0),
-    'gold':  dict(sun=(1.0, 0.76, 0.52), sunE=4.0, rot=(72, -70), haze=(0.98, 0.84, 0.72), win=1.2, cloud=0.2, moon=False, lamp=1.5, lant=6.0),
+    'day':   dict(sun=(1.0, 0.88, 0.72), sunE=4.2, rot=(62, -45), haze=(0.86, 0.88, 0.95), win=0.0, cloud=0.25, moon=False, lamp=0.5, lant=0.0),
+    'gold':  dict(sun=(1.0, 0.76, 0.52), sunE=4.5, rot=(66, -45), haze=(0.98, 0.84, 0.72), win=1.2, cloud=0.2, moon=False, lamp=1.5, lant=6.0),
     'night': dict(sun=(0.62, 0.72, 1.0), sunE=0.9, rot=(55, 160), haze=(0.12, 0.14, 0.32), win=9.0, cloud=0.02, moon=True, lamp=14.0, lant=25.0),
 }
 def light(p, haze_dist=1600.0, shadow_dist=80.0, haze_max=0.4):
@@ -281,7 +280,7 @@ KID = NP(0, 0)
 def s00_town(f0, f1):
     light('day', haze_dist=3000, shadow_dist=600)
     board('+3')
-    camera(f0, f1, (-230, -260, 170), (-200, -280, 160), (0, 10, 10), (0, 10, 12), 24)
+    camera(f0, f1, (-150, -175, 95), (-132, -186, 90), (2, 8, 6), (2, 8, 8), 26)
 @shot(1.25)
 def s01_never(f0, f1):
     light('day', haze_dist=3000, shadow_dist=300)
@@ -329,7 +328,7 @@ def s10_clock9000(f0, f1):
     camera(f0, f1, (44, -5, 47), (40, -4, 46.5), (131, 0, 53), (131, 0, 53), 40)
 @shot(16.2)
 def s11_sleep(f0, f1):
-    light('night', shadow_dist=30)
+    light('gold', shadow_dist=30)
     p = NP(-8, 2)
     camera(f0, f1, (p.x - 2.0, p.y - 2.3, p.z + 1.05), (p.x - 1.2, p.y - 2.3, p.z + 1.05), (p.x - 0.9, p.y + 0.9, p.z + 0.55), (p.x - 0.1, p.y + 0.9, p.z + 0.55), 30)
 @shot(18.05)

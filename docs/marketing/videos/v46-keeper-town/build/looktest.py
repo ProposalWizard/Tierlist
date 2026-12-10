@@ -24,7 +24,7 @@ def aim(loc, at, lens, focus=None, fstop=8.0, shift=0.0):
 
 # poses
 KP = W["keeper"]
-KP.arms[0].rotation_euler = (0.9, 0.5, 0); KP.arms[1].rotation_euler = (0.9, -0.5, 0)
+KP.arms[0].rotation_euler = (0.5, 2.55, 0); KP.arms[1].rotation_euler = (0.5, -2.55, 0)
 KP.head.rotation_euler = (0.12, 0, 0)
 GD, TH, SI = W["grandad"], W["theo"], W["sister"]
 GD.root.location = (PICK[0], PICK[1], 0); GD.root.rotation_euler = (0, 0, math.pi + 0.2)
@@ -36,7 +36,7 @@ GD.arms[0].rotation_euler = (0.25, 0, 0.3)
 
 SHOTS = {
     "a_square": dict(loc=(6, 2, 31), at=(-5, 20.5, 0.0), lens=24, fstop=11.0),
-    "b_hero": dict(loc=(1.3, 21.6, 2.0), at=(0, 29.2, 5.0), lens=18, fstop=4.0, focus=7.8),
+    "b_hero": dict(loc=(0.2, 13.4, 1.5), at=(0, 29.2, 8.6), lens=18, fstop=4.0, focus=15.6),
     "c_crowd": dict(loc=(3.9, 10.6, 1.25), at=(5.0, 5.8, 1.3), lens=34, fstop=2.4),
 }
 # clear the sight line for the crowd close-up (the extras already leave it open)
@@ -57,8 +57,6 @@ for i in range(16):
     del town.ACTORS[n0:]
     look.dress(pr, st, hair, shirt, pants, old=old, rnd=rq)
     pr.head.rotation_euler = (-0.15, 0, rq.uniform(-0.3, 0.3))
-for c in (GD, TH, SI):
-    for part in c.arms + [c.torso]: part.material_slots[0].material = look.cloth({GD: "#8E2B4A", TH: "#FF7F11", SI: "#F9D342"}[c])
 times = {}
 for name, s in SHOTS.items():
     if only and name not in only: continue

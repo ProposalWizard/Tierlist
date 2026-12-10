@@ -272,7 +272,7 @@ def person_geo(get, look):
         mb.box((0.53, 0.49, 0.1), (0, 0.01, 0.46), hair, Mx, bevel=0.03)
         for k in range(7):
             a = -0.22 + 0.075 * k
-            mb.cone(0.08, 0.0, 0.2, (a, 0.02 + 0.05 * (k % 2), 0.58), hair, Mx, seg=4, rot=Matrix.Rotation(-0.25 * a / 0.22, 3, 'Y'))
+            mb.cone(0.07, 0.0, 0.13, (a, 0.02 + 0.05 * (k % 2), 0.55), hair, Mx, seg=4, rot=Matrix.Rotation(-0.25 * a / 0.22, 3, 'Y'))
         mb.box((0.53, 0.14, 0.28), (0, 0.18, 0.36), hair, Mx, bevel=0.03)
     elif h == 'bun':
         mb.box((0.54, 0.5, 0.13), (0, 0.01, 0.47), hair, Mx, bevel=0.04)

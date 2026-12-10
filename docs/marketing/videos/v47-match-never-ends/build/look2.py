@@ -89,7 +89,7 @@ def setup(samples=16):
     for lk in ('AgX - Punchy', 'AgX - Medium High Contrast', 'None'):
         try: sc.view_settings.look = lk; break
         except TypeError: pass
-    sc.view_settings.exposure = 0.15
+    sc.view_settings.exposure = 0.0
     # sky ramp
     w = sc.world; nt = w.node_tree; N = nt.nodes; bg = N['Background']
     tc = N.new('ShaderNodeTexCoord'); sep = N.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Generated'], sep.inputs[0])

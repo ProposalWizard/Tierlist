@@ -11,6 +11,11 @@ from mathutils import Vector
 FPS = 30
 TL = json.load(open(os.environ.get("V46_TIMING", WORK + "/vo/timing_paced.json")))   # every shot time comes from this file
 W = build()
+LOOK = os.environ.get("V46_LOOK", "1") != "0"      # the look pass: light, density, the giant stone keeper
+if LOOK:
+    import look; look.enhance(W); KZ, KF = look.KZ, look.KF
+else:
+    KZ, KF = 0.0, 1.0
 KP = W["keeper"]; THEO = W["theo"]; GD = W["grandad"]; SIS = W["sister"]; MAN = W["man"]; MUM = W["mum"]
 PAINTER = W["painter"]; BALL = W["ball"]; BALL2 = W["ball2"]; CAM = W["cam"]
 CAM.data.shift_y = -0.085        # subjects sit a little high: the caption lives in the lower third
@@ -30,8 +35,9 @@ box((0.42, 0.42, 1.3), (0.35, 0, -0.35), imat("stoneg", "stone.png", tile=0.6), 
 for k in range(3): box((0.4, 0.4, 0.7), (-0.15 - k * 0.35 + 0.35, 0.55, 0.6), imat("stoneg", "stone.png", tile=0.6), "bottom", BIGARM, rot=(1.4, 0, 0), bevel=0.1)
 BIGARM.scale = (0.001, 0.001, 0.001); reg_fix(BIGARM)
 
-def bigarm(f0, e, target, frm=(0, 29.2, 7.0), gap=0.9, travel=4.0, arrive=0.6):
+def bigarm(f0, e, target, frm=None, gap=0.9, travel=4.0, arrive=0.6):
     """the keeper's arm reaches in from its body towards target; the fingertip stops gap metres short"""
+    frm = frm or (0, 29.2, 7.0 * KF)
     t = Vector(target); d = (t - Vector(frm)).normalized()
     rot = (-d).to_track_quat("Z", "Y").to_euler()     # local +Z points back towards the keeper
     tip = t - d * gap; start = tip - d * travel
@@ -49,10 +55,10 @@ def cam(f0, e, p0, t0, p1=None, t1=None, lens0=30, lens1=None):
 
 def light(f0, e, night=False):
     for f in (f0, e):
-        W["sun"].energy = 0.35 if night else 2.5; W["sun"].keyframe_insert("energy", frame=f)
-        W["sun"].color = (0.55, 0.65, 1.0) if night else (1.0, 0.96, 0.9); W["sun"].keyframe_insert("color", frame=f)
+        W["sun"].energy = (0.35 if night else (4.2 if LOOK else 2.5)); W["sun"].keyframe_insert("energy", frame=f)
+        W["sun"].color = (0.55, 0.65, 1.0) if night else ((1.0, 0.9, 0.76) if LOOK else (1.0, 0.96, 0.9)); W["sun"].keyframe_insert("color", frame=f)
         W["bg"].inputs[0].default_value = lin("#1B2A4A") if night else lin("#9FD3F5"); W["bg"].inputs[0].keyframe_insert("default_value", frame=f)
-        W["bg"].inputs[1].default_value = 0.35 if night else 0.75; W["bg"].inputs[1].keyframe_insert("default_value", frame=f)
+        W["bg"].inputs[1].default_value = (0.08 if LOOK else 0.35) if night else (0.8 if LOOK else 0.75); W["bg"].inputs[1].keyframe_insert("default_value", frame=f)
         W["porch"].energy = 350 if night else 0; W["porch"].keyframe_insert("energy", frame=f)
 
 def wpos(o, f):
@@ -73,20 +79,20 @@ def point(p, f, target, i=1, head=True, finger=False):
     if finger: K(W["finger"], f, sc=(1, 1, 1))
 
 def kp_ready(f):
-    KP.at(f, (0, 29.2, 0), 0.0)
+    KP.at(f, (0, 29.2, KZ), 0.0)
     KP.leg(f, 0, 0, 0.22); KP.leg(f, 1, 0, -0.22)
     KP.arm(f, 0, -0.45, 0.75); KP.arm(f, 1, -0.45, -0.75); KP.look(f, 0, 0)
     KP.brows(f, "angry")
 
-DIVE = dict(tilt=0.85, x=0.7, z=1.0)
+DIVE = dict(tilt=0.85, x=0.7, z=1.0) if not LOOK else dict(tilt=1.15, x=1.2, z=0.6)
 def kp_dive(f, side=1, h=4.6):
     """side=+1: dives to +X (the kicker's right); the lead glove reaches for (side*7, h)"""
-    KP.at(f, (side * DIVE["x"], 29.0, DIVE["z"]), 0.0)
+    KP.at(f, (side * DIVE["x"], 29.0, KZ + DIVE["z"]), 0.0)
     K(KP.root, f, rot=(0, side * DIVE["tilt"], 0))
     KP.leg(f, 0, 0, 0.22 + 0.25 * side); KP.leg(f, 1, 0, -0.22 + 0.25 * side)
     lead, other = (1, 0) if side > 0 else (0, 1)
-    point(KP, f, (side * 7.5, 28.6, h), lead, head=False)
-    point(KP, f, (side * 6.5, 28.6, h + 2.0), other, head=False)
+    point(KP, f, (side * 7.5 * KF, 28.6, h), lead, head=False)
+    point(KP, f, (side * 6.5 * KF, 28.6, h + 2.0), other, head=False)
     KP.look(f, -0.35 * side, 0)
     KP.brows(f, "angry")
 
@@ -564,6 +570,10 @@ def build_anim():
     return rng
 
 def setup_render(scale=1.0, samples=5):
+    if LOOK:
+        look.setup_look(scale, samples, dof=False); SC.render.fps = FPS
+        CAM.data.shift_y = -0.085
+        return
     r = SC.render; r.engine = "BLENDER_EEVEE"
     r.resolution_x = int(1080 * scale); r.resolution_y = int(1920 * scale); r.resolution_percentage = 100
     r.fps = FPS; r.image_settings.file_format = "JPEG"; r.image_settings.quality = 93

@@ -233,7 +233,8 @@ class Person:
     def eyes(s, f, h=1.0, dx=0.0):
         for i, e in enumerate(s.eye_l):
             side = (-1, 1)[i]
-            K(e, f, loc=(side * 0.105 + dx, -0.225, 0.25), sc=(0.085, 0.04, 0.12 * h))
+            m_ = getattr(s, "eye_mul", 1.0)
+            K(e, f, loc=(side * 0.105 + dx, -0.225, 0.25), sc=(0.085 * m_, 0.04, 0.12 * h * m_))
 
     def smile(s, f, w=1.0):
         if hasattr(s, "mouth"): K(s.mouth, f, sc=(w, 1, 1))
