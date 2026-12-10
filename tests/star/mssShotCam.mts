@@ -106,5 +106,13 @@ check(!isShot(ball({ live: false })) && !isShot(null), "a dead ball or no ball i
   check(c3.update({ t: tt, dt, phase: "flight", ball: ball({ y: 30 }), goalSide: null }) !== null, "a new chance can have its own film");
 }
 
+// a curling ball leans the camera; a straight one does not
+{
+  const lean = (curl: number) => { const c = new ShotCam(); let bb = ball({ vx: 0 }); let last = 0;
+    for (let n = 0; n < 40; n++) { bb = { ...bb, y: bb.y + bb.vy * dt, vx: curl * n * 0.12 }; const p = c.update({ t: n * dt, dt, phase: "flight", ball: bb, goalSide: null }); if (p) last = p.roll; } return last; };
+  check(Math.abs(lean(0)) < 1e-6, "a straight shot leans nothing");
+  check(Math.abs(lean(1)) > 0.003 && Math.abs(lean(1)) <= 0.12 + 1e-9, "a curling shot leans, never more than 0.12 rad");
+  check(lean(1) * lean(-1) < 0, "a curl the other way leans the other way");
+}
 if (problems.length) { console.error("FAIL mssShotCam\n- " + problems.join("\n- ")); process.exit(1); }
 console.log("PASS mssShotCam (the kicker's-side follow camera: behind the ball, forward with it, then back)");

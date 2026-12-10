@@ -25,10 +25,12 @@
 import { bootWorn } from "../wearables";
 import { humanBodyLook } from "../human3d/look";
 import { CX } from "../pitch";
-import { mssAny, mssFlags } from "./mss/flags";
+import { mssAny, mssFlags, mssKickBall } from "./mss/flags";
 import { ShotCam } from "./mss/shotCam";
 import { CelebCam } from "./mss/celebCam";
 import { FlightShape } from "./mss/flightShape";
+import { setMssHud } from "./mss/hud";
+import { kickThump, shakeAmount } from "./mss/impact";
 import { createMssFx, type MssFx } from "./mss/fx";
 /** Your celebration on the spot turns back towards the middle of your half (y metres out from the goal line). */
 const HALF_W_CELEB = 30;
@@ -447,6 +449,9 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const mssFlight = new FlightShape();
   const mssHead = new THREE.Vector3();
   let mssAim: { from: { x: number; y: number }; to: { x: number; y: number } } | null = null;
+  let mssGoalPic = false;
+  let mssPrevPhase = "";
+  let mssShakeT = 9, mssShakeP = 0.6;
   let mssKick = false; // the kick screen shows the pitch from the ball this frame
   const mssCamObj = new THREE.PerspectiveCamera();
   const mssV = new THREE.Vector3();
@@ -1871,7 +1876,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     pinch.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (!pinch.on) return;
     // fingers apart = in (closer), together = out; a doubling of the gap is a full step of 1
-    if (pinch.pts.size >= 2 && !camLock.on) setCamZoom(pinch.z0 - Math.log2(Math.max(1, pinchDist()) / pinch.d0)); // a locked camera: no zoom either
+    if (pinch.pts.size >= 2 && !camLock.on && !mssFlags().yawOnly) setCamZoom(pinch.z0 - Math.log2(Math.max(1, pinchDist()) / pinch.d0)); // a locked camera: no zoom either
     e.stopImmediatePropagation();
   };
   const onPinchUp = (e: PointerEvent) => {
@@ -1905,7 +1910,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const onWheel = (e: WheelEvent) => {
     if (!visible) return;
     e.preventDefault();
-    if (camLock.on) return;
+    if (camLock.on || mssFlags().yawOnly) return; // no zoom on the Mini Soccer Star aim camera
     const px = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY; // lines / pages → pixels
     if (!px) return;
     setCamZoom(camZoom() + Math.sign(px) * Math.min(0.25, Math.abs(px) / 400));
@@ -1974,11 +1979,35 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     tmpV.set(x - CX, 0, y).project(camera);
     return { X: (tmpV.x + 1) / 2 * W, Y: (1 - tmpV.y) / 2 * H };
   };
+  // Mini Soccer Star aim extras: the power as a number at the arrow's tip, and a dotted fan round the aim
+  let mssHudG: SVGGElement | null = null;
+  const mssAimHud = (f: EngineFrame, W: number, H: number) => {
+    const a = f.aim; if (!a) return;
+    if (!mssHudG) {
+      mssHudG = document.createElementNS(NS, "g") as SVGGElement;
+      mssHudG.innerHTML = '<line data-l1 stroke="#fde047" stroke-width="2.2" stroke-dasharray="3 6" stroke-linecap="round"/><line data-l2 stroke="#fde047" stroke-width="2.2" stroke-dasharray="3 6" stroke-linecap="round"/><text data-pct text-anchor="middle" font-weight="900" fill="#fef9c3" stroke="#78350f" stroke-width="3" paint-order="stroke" font-family="Impact, Arial Black, system-ui, sans-serif"></text>';
+      svg.appendChild(mssHudG);
+    }
+    mssHudG.style.display = "";
+    const p0 = toScreen(a.from.x, a.from.y, W, H), p1 = toScreen(a.to.x, a.to.y, W, H);
+    const ang = Math.atan2(p1.Y - p0.Y, p1.X - p0.X), len = Math.hypot(p1.X - p0.X, p1.Y - p0.Y) || 1;
+    const reach = len * 1.6, spread = 0.26 + 0.18 * (1 - Math.min(1, a.power));
+    const l1 = mssHudG.querySelector("[data-l1]") as SVGLineElement, l2 = mssHudG.querySelector("[data-l2]") as SVGLineElement, t = mssHudG.querySelector("[data-pct]") as SVGTextElement;
+    for (const [el, sg] of [[l1, -1], [l2, 1]] as const) {
+      el.setAttribute("x1", `${p0.X}`); el.setAttribute("y1", `${p0.Y}`);
+      el.setAttribute("x2", `${p0.X + Math.cos(ang + sg * spread) * reach}`); el.setAttribute("y2", `${p0.Y + Math.sin(ang + sg * spread) * reach}`);
+    }
+    t.setAttribute("x", `${p1.X + Math.cos(ang) * W * 0.07}`); t.setAttribute("y", `${p1.Y + Math.sin(ang) * W * 0.07}`);
+    t.setAttribute("font-size", `${Math.max(16, W * 0.058)}`);
+    t.textContent = `${Math.round(a.power * 100)}%`;
+  };
   const drawArrow = (f: EngineFrame) => {
     const a = f.aim;
     if (!a || f.phase === "contact") { svg.style.display = "none"; return; }
     svg.style.display = "";
     const { W, H } = f.cam;
+    if (mssFlags().aimHud) mssAimHud(f, W, H);
+    else if (mssHudG) mssHudG.style.display = "none";
     const p0 = toScreen(a.from.x, a.from.y, W, H), p1 = toScreen(a.to.x, a.to.y, W, H);
     const ang = Math.atan2(p1.Y - p0.Y, p1.X - p0.X);
     const ux = Math.cos(ang), uy = Math.sin(ang), nx = -uy, ny = ux;
@@ -2088,6 +2117,26 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         lean = 0;
         mssKick = true;
       }
+      // Mini Soccer Star aim camera: fixed distance, low and behind you, a little up so the men round you show.
+      // It turns left and right round the ball (the swipe, orbit.deg) and never up, down, in or out.
+      if (mssFlags().yawOnly && f.phase === "aim" && f.ball) {
+        const ab = f.ball;
+        let gx = CX - ab.x, gz = -ab.y;
+        const gl = Math.hypot(gx, gz) || 1; gx /= gl; gz /= gl;
+        const yw = (orbit.deg * Math.PI) / 180, cy = Math.cos(yw), sy = Math.sin(yw);
+        const dx = gx * cy - gz * sy, dz = gx * sy + gz * cy; // the way he faces, turned by the swipe
+        const br = mssFlags().camLean ? Math.sin(nowT * 1.3) : 0, br2 = mssFlags().camLean ? Math.sin(nowT * 0.9 + 1) : 0; // a slow breath while aiming
+        mssCamObj.position.set(ab.x - CX - dx * 5.6, 2.5 + br * 0.05, ab.y - dz * 5.6);
+        mssCamObj.up.set(0, 1, 0);
+        mssCamObj.lookAt(ab.x - CX + dx * 9 - dz * br2 * 0.25, 0.5, ab.y + dz * 9 + dx * br2 * 0.25);
+        camera.position.copy(mssCamObj.position);
+        camera.quaternion.copy(mssCamObj.quaternion);
+        camera.fov = 62; camera.near = 0.1; camera.far = 700;
+        camera.updateProjectionMatrix();
+        camera.updateMatrixWorld();
+        arenaClip.constant = 1e6; seatClip.constant = 1e6;
+        lean = 0;
+      }
       if (mssFlags().shotCam) {
         const b0 = f.ball;
         const p = mssShot.update({ t: f.t, dt, phase: f.phase, kind: f.kind, goalSide: f.goalSide, ball: b0 ? { x: b0.x, y: b0.y, z: b0.z, vx: b0.vx, vy: b0.vy, vz: b0.vz, live: b0.live } : null });
@@ -2098,6 +2147,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           camera.position.lerp(mssV.set(p.pos[0], p.pos[1], p.pos[2]), p.w);
           camera.quaternion.slerp(mssCamObj.quaternion, p.w);
           camera.fov += (p.fov - camera.fov) * p.w;
+          if (mssFlags().camLean && p.roll) camera.rotateZ(p.roll * p.w); // lean into the curl
           camera.near = 0.1; camera.far = 700;
           camera.updateProjectionMatrix();
           camera.updateMatrixWorld();
@@ -2116,7 +2166,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           if (hb) { yb.p.root.updateMatrixWorld(true); hb.getWorldPosition(mssHead); head = [mssHead.x, mssHead.y, mssHead.z]; }
           else head = [yb.p.root.position.x, 1.7, yb.p.root.position.z];
         }
-        const cp = mssCeleb.update({ t: f.t, celebrating: !!f.celebrating, cam: [camera.position.x, camera.position.y, camera.position.z], head });
+        const cp = mssCeleb.update({ t: f.t, celebrating: !!f.celebrating, left: f.celebLeft, crowd: mssFlags().celebFinish, cam: [camera.position.x, camera.position.y, camera.position.z], head });
         if (cp) {
           mssCamObj.position.set(cp.pos[0], cp.pos[1], cp.pos[2]);
           mssCamObj.up.set(0, 1, 0);
@@ -2142,6 +2192,14 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         rimLight.target.position.set(tx, 1, tz);
         rimLight.intensity = def.real ? 0.9 : 0.5;
       }
+      // Mini Soccer Star impact: a thump and a short shake as the boot meets the ball (test page only)
+      if (mssFlags().impactFx) {
+        if (mssPrevPhase !== "flight" && f.phase === "flight" && f.ball) { mssShakeT = 0; mssShakeP = Math.min(1, Math.hypot(f.ball.vx, f.ball.vy, f.ball.vz) / 28); kickThump(mssShakeP); }
+        mssShakeT += dt;
+        const sh = shakeAmount(mssShakeT, mssShakeP);
+        if (sh > 0) { camera.position.x += (Math.random() - 0.5) * sh; camera.position.y += (Math.random() - 0.5) * sh; camera.position.z += (Math.random() - 0.5) * sh; camera.updateMatrixWorld(); }
+      }
+      mssPrevPhase = f.phase;
       // people
       const you = f.figures.find((g) => g.sid === "you");
       for (const g of f.figures) {
@@ -2211,6 +2269,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           const ax = ballAx.subVectors(v, lastBall).cross(Y).normalize().negate();
           if (ax.lengthSq() > 0) ball.rotateOnWorldAxis(ax, dd / (BALL_R * bs));
         }
+        // Mini Soccer Star: a struck ball visibly spins about its direction of travel (a curl reads from the seams)
+        if (mssFlags().impactFx && f.phase === "flight" && Math.hypot(fb0.vx, fb0.vy) > 8) ball.rotateOnAxis(Y, 16 * dt);
         lastBall.copy(v);
         ball.position.copy(v);
         ballShadow.position.set(v.x, 0.01, v.z);
@@ -2222,6 +2282,18 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       if (mssKick) { // the kick screen draws the ball and you itself: neither stands in the lens
         ball.visible = false; ballShadow.visible = false;
         const yb0 = bodies.get("you"); if (yb0) yb0.p.root.visible = false;
+        if (mssKickBall.ball3d) {
+          // the real ball model where the screen's ball sits (bottom centre, 56% of the width), turning slowly
+          const asp = camera.aspect, th = Math.tan((camera.fov * Math.PI) / 360), dd = 1.3;
+          const rpx = 0.28 * asp; // the ball's radius as a share of the screen height
+          const cyN = 2 * (0.1 + rpx) - 1;
+          mssV.set(0, cyN * dd * th, -dd);
+          camera.localToWorld(mssV);
+          ball.position.copy(mssV);
+          ball.scale.setScalar((rpx * 2 * dd * th) / BALL_R);
+          ball.rotation.y = nowT * 0.5;
+          ball.visible = true; ballShadow.visible = false;
+        }
       }
       // Measuring (test tools set window.__ev3dDiag = {} first; nothing runs otherwise):
       // every man's drawn step this frame, every size, and your kicking foot to the ball at contact.
@@ -2233,7 +2305,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       if (f.ring) { ring.position.set(f.ring.x - CX, 0.02, f.ring.y); ring.scale.setScalar(figNow() * 0.8); }
       placeOrders(f);
       placeGoldTrail(f);
-      if (mssAny() && !mss) mss = createMssFx(THREE, root);
+      if (mssAny() && !mss) mss = createMssFx(THREE, root, camera);
       mss?.update(f, dt);
       cross.visible = !!f.landing;
       if (f.landing) { cross.position.set(f.landing.x - CX, 0.02, f.landing.y); cross.scale.setScalar(figNow() * 0.6); }
@@ -2265,6 +2337,14 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       if ((f.phase === "contact" && !mssKick) || f.phase === "fpDribble") return; // the strike screen (or the dribble run, its own picture) covers the pitch (not the Mini Soccer Star kick screen, which is see-through)
       if (h) h.render(scene, camera, { beforeShadows: () => {}, afterShadows: leanAll });
       else { leanAll(); kit?.render(scene, camera); }
+      // Mini Soccer Star: tell the test page's overlay where we are; take a picture of the goal moment
+      if (mssAny()) {
+        setMssHud({ phase: f.phase, kind: f.kind, power: f.aim && f.phase === "aim" ? f.aim.power : 0 });
+        if (mss && mssFlags().goal && mss.goalAge() > 0.9 && !mssGoalPic) {
+          mssGoalPic = true;
+          try { setMssHud({ goalPic: canvas3d.toDataURL("image/jpeg", 0.85) }); } catch { /* a phone that will not hand the picture over */ }
+        } else if (!f.goalSide && mssGoalPic) { mssGoalPic = false; setMssHud({ goalPic: null }); }
+      }
     },
     setStyle(d) {
       const wasReal = !!def.real;

@@ -36,6 +36,8 @@ export interface ShotCamPose {
   look: [number, number, number];
   fov: number;
   shot: "follow" | "net";
+  /** Lean of the camera into a curl (radians; 0 for a straight ball). */
+  roll: number;
 }
 
 /** A ball faster than this (m/s), on its way to the goal mouth, starts the film. */
@@ -82,11 +84,12 @@ export class ShotCam {
   /** The ball's heading, smoothed so a curl bends the view gently. */
   private dx = 0; private dz = -1;
   private goalAt = -1;
+  private roll = 0;
   private lastBx = 0;
 
   get active(): boolean { return this.on; }
   reset(): void { this.spent = false; this.stop(); }
-  private stop(): void { this.on = false; this.resultAt = -1; this.outAt = -1; this.slowT = 0; this.goalAt = -1; }
+  private stop(): void { this.on = false; this.resultAt = -1; this.outAt = -1; this.slowT = 0; this.goalAt = -1; this.roll = 0; }
 
   update(i: ShotCamIn): ShotCamPose | null {
     const b = i.ball;
@@ -140,17 +143,20 @@ export class ShotCam {
         this.dx += (b.vx / sp - this.dx) * kd; this.dz += (b.vy / sp - this.dz) * kd;
         const l = Math.hypot(this.dx, this.dz) || 1; this.dx /= l; this.dz /= l;
       }
+      // lean into the curl: how fast the ball's heading is turning, smoothed (a straight ball leans nothing)
+      const turn = (b.vx / sp) * this.dz - (b.vy / sp) * this.dx;
+      this.roll += (clamp(turn * 0.9, -0.12, 0.12) - this.roll) * (1 - Math.exp(-6 * Math.max(0, i.dt)));
       const k = 1 - Math.exp(-FOLLOW_CATCH * Math.max(0, i.dt));
       const bx = b.x - CX, bz = b.y, bz2 = Math.max(0, b.z);
       this.cx += (bx - this.dx * FOLLOW_BACK - this.cx) * k;
       this.cy += (FOLLOW_HEIGHT + bz2 * 0.3 - this.cy) * k;
       this.cz += (bz - this.dz * FOLLOW_BACK - this.cz) * k;
       return {
-        w: 1, shot: "follow", fov: 52,
+        w: 1, shot: "follow", fov: 52, roll: this.roll,
         pos: [this.cx, this.cy, this.cz],
         look: [bx + this.dx * 6, bz2 * 0.6 + 0.9, bz + this.dz * 6],
       };
     }
-    return { w: 1, shot: "follow", fov: 52, pos: [this.cx, this.cy, this.cz], look: [this.cx + this.dx * 12, 1.2, this.cz + this.dz * 12] };
+    return { w: 1, shot: "follow", fov: 52, roll: 0, pos: [this.cx, this.cy, this.cz], look: [this.cx + this.dx * 12, 1.2, this.cz + this.dz * 12] };
   }
 }
