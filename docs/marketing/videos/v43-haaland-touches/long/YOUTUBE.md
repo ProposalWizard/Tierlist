@@ -30,3 +30,9 @@ Haaland, Erling Haaland, Haaland problem, defenders Haaland problem, Haaland doi
 
 ## Thumbnails (A/B test)
 A: real photo, FINAL_A_real.jpg · B: drawn swing, FINAL_B_swing.jpg (both in .recordings/v43/long/thumb)
+
+## Quiz (Harry 10 Dec 2026; times measured on v4.4 with faster_whisper)
+Q: Of Haaland's first 33 Premier League goals, how many were one touch?
+A) 12  B) 19  C) 28 ✅  D) 33
+Show 1:45 ("So he hits it first time") to 1:55 (hide as "28 of his first 33" is said). 10 s on screen.
+Not "24 touches": the video says 24 at 0:08, and the title and description give it away.
