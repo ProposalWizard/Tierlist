@@ -3,6 +3,8 @@
 import bpy, math, sys, os, json, subprocess, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import world as K
+import look2 as LK
+LK.install()
 import stadium as S
 from world import MB, mat
 from mathutils import Vector, Matrix
@@ -32,25 +34,24 @@ def rig(name, scale=1.0, **look):
 PARK = Vector((0, 0, -200))
 BLUE = dict(shirt_n='blue', shirt=(0.50, 0.72, 0.98), pants_n='white', pants=(0.96, 0.96, 0.95), socks=(0.50, 0.72, 0.98))
 WHITE = dict(shirt_n='wkit', shirt=(0.97, 0.97, 0.96), pants_n='navy', pants=(0.24, 0.3, 0.52), socks=(0.97, 0.97, 0.96))
-rig('kid', 0.72, shirt_n='coral', shirt=(0.95, 0.45, 0.38), hair_n='brown', hair=(0.42, 0.27, 0.16))
-rig('kid_shout', 0.72, shirt_n='coral', shirt=(0.95, 0.45, 0.38), hair_n='brown', hair=(0.42, 0.27, 0.16), mouth='open')
-rig('baby', 0.38, shirt_n='babyw', shirt=(0.99, 0.92, 0.66), dress=True, hairstyle='none', scarf=(0.55, 0.72, 0.98), skin_n='d', skin=(0.98, 0.86, 0.74), eyes='closed')
-rig('mum', 1.0, shirt_n='lilac', shirt=(0.78, 0.66, 0.95), hairstyle='long', hair_n='ginger', hair=(0.8, 0.42, 0.2), scarf=(0.55, 0.72, 0.98))
-rig('ref', 1.0, shirt_n='refblack', shirt=(0.13, 0.13, 0.16), pants_n='refblack', pants=(0.13, 0.13, 0.16), socks=(0.13, 0.13, 0.16), whistle=True, watch=True, hair_n='black', hair=(0.12, 0.1, 0.1), skin_n='b', skin=(0.82, 0.62, 0.45))
-rig('fourth', 1.0, shirt_n='refblack', shirt=(0.13, 0.13, 0.16), pants_n='refblack', pants=(0.13, 0.13, 0.16), eyes='tired', mouth='flat', hair_n='greyh', hair=(0.75, 0.75, 0.75))
+rig('kid', 0.72, shirt_n='coral', shirt=(0.95, 0.45, 0.38), hair_n='brown', hair=(0.42, 0.27, 0.16), hairstyle='curly')
+rig('kid_shout', 0.72, shirt_n='coral', shirt=(0.95, 0.45, 0.38), hair_n='brown', hair=(0.42, 0.27, 0.16), mouth='open', hairstyle='curly')
+rig('mum', 1.0, shirt_n='lilac', shirt=(0.78, 0.66, 0.95), hairstyle='bun', hair_n='ginger', hair=(0.8, 0.42, 0.2), scarf=(0.55, 0.72, 0.98))
+rig('ref', 1.0, shirt_n='refblack', shirt=(0.13, 0.13, 0.16), pants_n='refblack', pants=(0.13, 0.13, 0.16), socks=(0.13, 0.13, 0.16), whistle=True, watch=True, hair_n='black', hair=(0.12, 0.1, 0.1), skin_n='b', skin=(0.82, 0.62, 0.45), hairstyle='spiky', trim=(0.95, 0.82, 0.2))
+rig('fourth', 1.0, shirt_n='refblack', shirt=(0.13, 0.13, 0.16), pants_n='refblack', pants=(0.13, 0.13, 0.16), eyes='tired', mouth='flat', hair_n='greyh', hair=(0.75, 0.75, 0.75), glasses=True, trim=(0.95, 0.82, 0.2))
 rig('roller', 1.0, **BLUE, hair_n='blond', hair=(0.9, 0.76, 0.42), eyes='closed', mouth='open')
 rig('drier', 1.0, **WHITE, hair_n='black', hair=(0.12, 0.1, 0.1), skin_n='c', skin=(0.55, 0.38, 0.26))
-rig('fan', 1.0, shirt_n='mint', shirt=(0.58, 0.88, 0.74), hairstyle='cap', hair_n='brown', hair=(0.42, 0.27, 0.16))
+rig('fan', 1.0, shirt_n='mint', shirt=(0.58, 0.88, 0.74), hairstyle='beanie', hatcol=(0.3, 0.5, 0.9), hair_n='brown', hair=(0.42, 0.27, 0.16))
 rig('corner', 1.0, **WHITE, hair_n='brown', hair=(0.42, 0.27, 0.16))
 rig('thrower', 1.0, shirt_n='peach', shirt=(1.0, 0.76, 0.56), hairstyle='cap', hair_n='black', hair=(0.12, 0.1, 0.1))
 for i, (kit, hn) in enumerate([(BLUE, 'black'), (WHITE, 'blond'), (BLUE, 'ginger')]):
     rig('run%d' % i, 1.0, **kit, hair_n=hn, hair=dict(K.PAL_HAIR)[hn])
 for i, c in enumerate([('pink', (0.98, 0.66, 0.72)), ('sky', (0.55, 0.74, 0.98)), ('lemon', (0.98, 0.92, 0.55))]):
-    rig('shrug%d' % i, 1.0, shirt_n=c[0], shirt=c[1], hairstyle=['flat', 'cap', 'long'][i], hair_n='brown', hair=(0.42, 0.27, 0.16))
+    rig('shrug%d' % i, 1.0, shirt_n=c[0], shirt=c[1], hairstyle=['bun', 'cap', 'curly'][i], hair_n='brown', hair=(0.42, 0.27, 0.16))
 kids = []
 for i in range(6):
     c = K.PAL_SHIRT[i]
-    rig('pupil%d' % i, 0.68, shirt_n=c[0], shirt=c[1], hairstyle=['flat', 'long', 'cap'][i % 3], hair_n=K.PAL_HAIR[i % 5][0], hair=K.PAL_HAIR[i % 5][1])
+    rig('pupil%d' % i, 0.68, shirt_n=c[0], shirt=c[1], hairstyle=['spiky', 'bun', 'curly'][i % 3], hair_n=K.PAL_HAIR[i % 5][0], hair=K.PAL_HAIR[i % 5][1])
 
 # static players on the pitch
 pl_meshes = {'b': K.make_joined('plB', dict(BLUE, hair_n='brown', hair=(0.42, 0.27, 0.16))),
@@ -104,7 +105,8 @@ def put(name, loc, rz=0.0):
     o.location = loc; o.rotation_euler = (0, 0, rz)
 for n in W:
     if isinstance(W[n], tuple): W[n][0].location = PARK
-put('kid', NP(0, 0)); put('baby', NP(8, 3) + Vector((0, 0, 0.42))); put('mum', NP(8.8, 3))
+put('kid', NP(0, 0)); put('mum', NP(8.6, 3))
+W['baby'][0].location = NP(8.6, 3) + Vector((0.05, -0.5, 1.12)); W['baby'][0].rotation_euler = (0, 0.25, 0)
 put('fourth', Vector((0, 37.6, 0)), math.pi); put('ref', Vector((4, 18, 0)))
 put('corner', Vector((-52.3, 33.2, 0)), -2.3)
 W['cap'].location = NP(12, 3, dy=-0.35) + Vector((0, 0, 0.42))
@@ -118,54 +120,91 @@ for i in range(6):
     x = (i % 3 - 1) * 1.5; k = i // 3
     put('pupil%d' % i, WP(x, k, dy=0.45), math.pi / 2)
 for i in range(3): put('shrug%d' % i, NP([-1.2, 1.3, 2.4][i], [0, 0, 1][i]))
-# sleepers lying across the seats (crowd meshes, eyes closed)
+# the baby: a swaddled bundle held in mum's arms
+mb = MB(); K.baby_geo(mb, Matrix()); bo_ = mb.obj('baby'); bo_.scale = (0.5,) * 3
+br = bpy.data.objects.new('baby_root', None); coll.objects.link(br); bo_.parent = br
+W['baby'] = (br, {})
+Pm = P_mum = W['mum'][1]
+Pm['armL'].rotation_euler = (-1.25, 0, 0.55); Pm['armR'].rotation_euler = (-1.25, 0, -0.55); Pm['head'].rotation_euler = (0.35, 0, 0.15)
+# sleepers: lying across the seats on pillows, under blankets; others slumped sitting, heads on shoulders
 W['sleepers'] = []
-for i in range(5):
-    o = bpy.data.objects.new('sleeper%d' % i, W['crowd_closed'][i]); coll.objects.link(o)
-    p = NP(-12 + 2.2 * i, 2 + (i % 2), dy=-0.3); o.location = p + Vector((0.9, 0, 0.62))
-    o.rotation_mode = 'XYZ'; o.rotation_euler = (math.pi / 2 * 0 + 0.0, math.pi / 2, 0.0)
-    W['sleepers'].append(o)
+from mathutils import Euler
+def sleeper(name, look, pose, body, blanket, pillow=None):
+    mb = MB(); P_ = dict(pose); B = body
+    K.person_geo(lambda p: (mb, B @ Matrix.Translation(K.PIV[p]) @ Euler(P_.get(p, (0, 0, 0)), 'XYZ').to_matrix().to_4x4()), look)
+    bl = mat('blanket_' + name, blanket); bl2 = mat('blanketS_' + name, tuple(min(1, x * 1.25 + 0.15) for x in blanket))
+    for (sz, c) in blanket_boxes(pose):
+        mb.box(sz, c, bl, B, bevel=0.06, smooth=True)
+        mb.box((sz[0] + 0.02, sz[1] + 0.02, 0.06), (c[0], c[1], c[2] + sz[2] * 0.2), bl2, B)
+    if pillow: mb.box((0.22, 0.5, 0.62), pillow, mat('pillow', (0.97, 0.96, 0.93)), B, bevel=0.08, smooth=True)
+    o = mb.obj(name); W['sleepers'].append(o); return o
+LIE = {'legL': (-1.3, 0, 0), 'legR': (-1.1, 0, 0), 'armL': (-0.9, 0.3, 0), 'armR': (-1.6, 0, 0.2), 'head': (0, 0.25, 0)}
+SLUMP = {'legL': (-1.57, 0, 0.1), 'legR': (-1.57, 0, -0.1), 'armL': (-0.9, 0, 0.9), 'armR': (-0.9, 0, -0.9), 'head': (0.35, 0.45, 0), 'torso': (0.1, 0.12, 0)}
+def blanket_boxes(pose):
+    if pose is LIE: return [((0.85, 1.0, 1.35), (-0.05, -0.32, 0.68))]          # over hips and bent legs (body frame)
+    return [((0.85, 0.95, 0.32), (0, -0.45, 0.86))]                       # over the lap
+looks = K.crowd_looks(12)
+SL = [(-11.6, 2, 'lie', 0), (-9.0, 2, 'slump', 3), (-8.1, 2, 'slump', 7), (-6.2, 2, 'lie', 4), (-10.5, 3, 'slump', 9), (-9.6, 3, 'slump', 2),
+      (-7.0, 3, 'lie', 6), (-12.2, 4, 'slump', 5), (-11.3, 4, 'slump', 10), (-8.6, 4, 'lie', 1), (-5.2, 3, 'slump', 11), (-4.3, 3, 'slump', 8)]
+BLK = [(0.85, 0.3, 0.35), (0.3, 0.45, 0.8), (0.95, 0.7, 0.25), (0.35, 0.65, 0.5), (0.6, 0.4, 0.75), (0.9, 0.5, 0.55)]
+for j, (x, k, kind, li) in enumerate(SL):
+    lk = dict(looks[li], eyes='closed', mouth='flat' if j % 3 else 'open', hairstyle=['flat', 'bun', 'curly', 'spiky', 'beanie', 'long'][j % 6])
+    base = NP(x, k, dy=0.1)
+    if kind == 'lie':   # lying on the side along the step, face to the camera (-Y), head on a pillow
+        B = Matrix.Translation(base + Vector((0.9, 0, 0.52))) @ Matrix.Rotation(-math.pi / 2, 4, 'Y')
+        sleeper('sleeper%d' % j, lk, LIE, B, BLK[j % 6], pillow=(-0.36, 0.0, 1.78))
+    else:
+        tilt = 0.45 if j % 2 else -0.45
+        pz = dict(SLUMP); pz['head'] = (0.35, tilt, 0); pz['torso'] = (0.1, tilt * 0.25, 0)
+        B = Matrix.Translation(base + Vector((0, 0, -0.52)))
+        sleeper('sleeper%d' % j, lk, pz, B, BLK[(j + 2) % 6])
+# lanterns by the sleepers (warm light at night)
+W['lanterns'] = []
+for j, (x, k) in enumerate([(-10.2, 2), (-8.85, 3), (-4.6, 2)]):
+    mb = MB(); mb.box((0.22, 0.22, 0.32), (0, 0, 0.16), mat('lanternglass', (1.0, 0.75, 0.4), emit=8.0, haze=False), bevel=0.02)
+    mb.box((0.28, 0.28, 0.05), (0, 0, 0.34), mat('steel', (0.75, 0.78, 0.84))); mb.box((0.28, 0.28, 0.04), (0, 0, 0.0), mat('steel', (0.75, 0.78, 0.84)))
+    o = mb.obj('lantern%d' % j); o.location = NP(x, k, dy=-0.45)
+    ld = bpy.data.lights.new('lanternL%d' % j, 'POINT'); ld.energy = 0.0; ld.color = (1.0, 0.7, 0.38); ld.shadow_soft_size = 0.15
+    lo = bpy.data.objects.new('lanternL%d' % j, ld); coll.objects.link(lo); lo.location = o.location + Vector((0, 0, 0.3))
+    W['lanterns'].append(ld)
 
 # ---------------------------------------------------------------- render setup
 sc.render.engine = 'BLENDER_EEVEE'
 ee = sc.eevee
-ee.taa_render_samples = SAMPLES; ee.use_gtao = (arg('--ao', '1') == '1'); ee.gtao_distance = 1.2; ee.use_soft_shadows = (arg('--soft', '0') == '1')
-ee.shadow_cascade_size = '1024'; ee.use_bloom = True; ee.bloom_intensity = 0.03; ee.bloom_threshold = 1.2
 sc.render.resolution_x = RES; sc.render.resolution_y = RES * 16 // 9; sc.render.fps = FPS
-sc.view_settings.view_transform = 'Standard'
 sc.render.image_settings.file_format = 'PNG'
 cam_d = bpy.data.cameras.new('Cam'); cam_d.clip_start = 0.05; cam_d.clip_end = 9000
 cam = bpy.data.objects.new('Cam', cam_d); coll.objects.link(cam); sc.camera = cam
 tgt = bpy.data.objects.new('Tgt', None); coll.objects.link(tgt)
 c = cam.constraints.new('TRACK_TO'); c.target = tgt; c.track_axis = 'TRACK_NEGATIVE_Z'; c.up_axis = 'UP_Y'
+cam_d.dof.use_dof = True; cam_d.dof.focus_object = tgt; cam_d.dof.aperture_fstop = 4.0
 sun_d = bpy.data.lights.new('Sun', 'SUN'); sun = bpy.data.objects.new('Sun', sun_d); coll.objects.link(sun)
-sun_d.angle = math.radians(3); sun_d.shadow_cascade_count = 2
+sun_d.angle = math.radians(3); sun_d.shadow_cascade_count = 4; sun_d.shadow_cascade_exponent = 0.8
+sun_d.use_contact_shadow = True; sun_d.contact_shadow_distance = 0.4
 wo = bpy.data.worlds.new('W'); sc.world = wo; wo.use_nodes = True
-nt = wo.node_tree; bg = nt.nodes['Background']
-tc = nt.nodes.new('ShaderNodeTexCoord'); sp = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Generated'], sp.inputs[0])
-mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = -0.02; mr.inputs['From Max'].default_value = 0.55
-nt.links.new(sp.outputs[2], mr.inputs['Value'])
-mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'
-nt.links.new(mr.outputs[0], mx.inputs['Factor']); nt.links.new(mx.outputs[2], bg.inputs['Color'])
-PRESETS = {
-    'day':   dict(hor=(0.78, 0.86, 0.97), zen=(0.42, 0.62, 0.92), sun=(1.0, 0.95, 0.88), sunE=2.7, rot=(40, 160), haze=(0.85, 0.9, 0.97), win=0.0, cloud=0.35, moon=False, lamp=0.5),
-    'gold':  dict(hor=(1.0, 0.84, 0.70), zen=(0.60, 0.66, 0.90), sun=(1.0, 0.82, 0.62), sunE=2.8, rot=(62, 130), haze=(0.98, 0.86, 0.78), win=0.8, cloud=0.25, moon=False, lamp=1.0),
-    'night': dict(hor=(0.20, 0.24, 0.45), zen=(0.05, 0.07, 0.18), sun=(0.80, 0.86, 1.0), sunE=2.4, rot=(30, 170), haze=(0.14, 0.17, 0.33), win=7.0, cloud=0.05, moon=True, lamp=12.0),
+SKYRAMP = LK.setup(SAMPLES)
+if arg('--soft', '1') == '0': ee.use_soft_shadows = False
+PRESETS = {   # warm low sun (long shadows), rich sky; night = deep blue with warm windows and lanterns
+    'day':   dict(sun=(1.0, 0.88, 0.72), sunE=4.2, rot=(62, -70), haze=(0.86, 0.88, 0.95), win=0.0, cloud=0.25, moon=False, lamp=0.5, lant=0.0),
+    'gold':  dict(sun=(1.0, 0.76, 0.52), sunE=4.0, rot=(72, -70), haze=(0.98, 0.84, 0.72), win=1.2, cloud=0.2, moon=False, lamp=1.5, lant=6.0),
+    'night': dict(sun=(0.62, 0.72, 1.0), sunE=0.9, rot=(55, 160), haze=(0.12, 0.14, 0.32), win=9.0, cloud=0.02, moon=True, lamp=14.0, lant=25.0),
 }
 def light(p, haze_dist=1600.0, shadow_dist=80.0, haze_max=0.4):
     P = PRESETS[p]
-    mx.inputs[6].default_value = (*P['hor'], 1); mx.inputs[7].default_value = (*P['zen'], 1)
+    LK.set_sky(SKYRAMP, p)
     sun_d.color = P['sun']; sun_d.energy = P['sunE']
     sun.rotation_euler = (math.radians(P['rot'][0]), 0, math.radians(P['rot'][1]))
     sun_d.shadow_cascade_max_distance = shadow_dist
     g = bpy.data.node_groups['Haze']
-    g.nodes['HazeDist'].outputs[0].default_value = haze_dist; g.nodes['HazeMax'].outputs[0].default_value = haze_max
+    g.nodes['HazeDist'].outputs[0].default_value = haze_dist * 1.6; g.nodes['HazeMax'].outputs[0].default_value = haze_max * (0.35 if p == 'day' else 0.6)
     g.nodes['HazeCol'].outputs[0].default_value = (*P['haze'], 1)
-    b = K.MATS['window'].node_tree.nodes['Principled BSDF']; b.inputs['Emission Strength'].default_value = P['win']; b.inputs['Emission Color'].default_value = (1.0, 0.8, 0.45, 1)
+    b = K.MATS['window'].node_tree.nodes['Principled BSDF']; b.inputs['Emission Strength'].default_value = P['win']; b.inputs['Emission Color'].default_value = (1.0, 0.72, 0.38, 1)
+    LK.set_glow(P['win'])
     K.MATS['cloud'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = P['cloud']
     K.MATS['lamp'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = P['lamp']
+    for ld in W['lanterns']: ld.energy = P['lant']
     W['moon'].hide_render = not P['moon']
-    ee.bloom_intensity = 0.05 if p == 'night' else 0.02
+    ee.bloom_intensity = 0.06 if p == 'night' else 0.04
 
 BASE = {o.name: (o.location.copy(), o.rotation_euler.copy(), o.scale.copy(), o.hide_render) for o in bpy.data.objects}
 def reset():
@@ -190,8 +229,10 @@ def keyi(o, path, idx, f, val, interp='BEZIER'):
         if fc.data_path == path and fc.array_index == idx:
             for kp in fc.keyframe_points:
                 if kp.co[0] == f: kp.interpolation = interp
-def camera(f0, f1, p0, p1, t0, t1, lens=35):
+def camera(f0, f1, p0, p1, t0, t1, lens=35, fstop=None):
     cam_d.lens = lens
+    dist = (Vector(p0) - Vector(t0)).length
+    cam_d.dof.aperture_fstop = fstop or (2.2 if dist < 4 else 4.0 if dist < 15 else 11.0 if dist < 80 else 32.0)
     key(cam, 'location', f0, list(p0), 'LINEAR'); key(cam, 'location', f1, list(p1), 'LINEAR')
     key(tgt, 'location', f0, list(t0), 'LINEAR'); key(tgt, 'location', f1, list(t1), 'LINEAR')
 def P(name): return W[name][1]
@@ -272,7 +313,7 @@ def s06_plus7(f0, f1):
 def s07_baby(f0, f1):
     light('day', shadow_dist=30)
     b = R('baby').location
-    camera(f0, f1, (b.x + 0.5, b.y - 1.9, b.z + 1.0), (b.x + 0.4, b.y - 1.6, b.z + 0.95), (b.x + 0.2, b.y, b.z + 0.55), (b.x + 0.2, b.y, b.z + 0.55), 35)
+    camera(f0, f1, (b.x + 0.2, b.y - 1.7, b.z + 0.35), (b.x + 0.15, b.y - 1.45, b.z + 0.32), (b.x + 0.1, b.y, b.z + 0.05), (b.x + 0.1, b.y, b.z + 0.05), 40)
 @shot(12.1)
 def s08_clock90(f0, f1):
     light('day', haze_dist=3000, shadow_dist=100); clock('90:00')
@@ -290,7 +331,7 @@ def s10_clock9000(f0, f1):
 def s11_sleep(f0, f1):
     light('night', shadow_dist=30)
     p = NP(-8, 2)
-    camera(f0, f1, (p.x - 2.4, p.y - 2.6, p.z + 1.4), (p.x - 1.2, p.y - 2.6, p.z + 1.4), (p.x + 0.5, p.y, p.z + 0.5), (p.x + 1.7, p.y, p.z + 0.5), 30)
+    camera(f0, f1, (p.x - 2.0, p.y - 2.3, p.z + 1.05), (p.x - 1.2, p.y - 2.3, p.z + 1.05), (p.x - 0.9, p.y + 0.9, p.z + 0.55), (p.x - 0.1, p.y + 0.9, p.z + 0.55), 30)
 @shot(18.05)
 def s12_cook(f0, f1):
     light('day', shadow_dist=60)

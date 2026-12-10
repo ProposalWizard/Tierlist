@@ -36,8 +36,21 @@ def haze_group():
 
 HAZE = None
 MATS = {}
+SAT = 1.0          # v2 look: pastel colours pushed richer (set by film2 before build)
+NOSAT = ('skin', 'eye', 'white', 'cloud', 'chalk', 'led', 'amber', 'moon', 'snow', 'post', 'net', 'numwhite', 'lamp', 'window', 'steel', 'rail', 'concrete', 'mountain', 'screen', 'boardframe', 'veil', 'pillow', 'lid', 'bag', 'hl')
+def rich(col, k=None):
+    import colorsys
+    k = SAT if k is None else k
+    if k == 1.0: return col
+    h, s, v = colorsys.rgb_to_hsv(*col)
+    if s < 0.08: return col
+    s = min(1.0, s * k); v = v * (1.0 - 0.12 * (k - 1.0))
+    return colorsys.hsv_to_rgb(h, s, v)
+FAC = None         # v2 look: callback(name) -> textured wall material, or None
 def mat(name, col, emit=0.0, rough=0.85, haze=True):
     if name in MATS: return MATS[name]
+    if not name.startswith(NOSAT): col = rich(col, 1.12 if name.startswith('skin') else None)
+    elif name.startswith('skin'): col = rich(col, 1.1)
     m = bpy.data.materials.new(name); m.use_nodes = True
     nt = m.node_tree; b = nt.nodes['Principled BSDF']
     b.inputs['Roughness'].default_value = rough
@@ -162,6 +175,7 @@ def person_geo(get, look):
         sock = look.get('socks')
         if sock: mb.box((0.275, 0.305, 0.28), (0, 0, -0.52), mat('sock_' + look['shirt_n'], sock), Mx)
         mb.box((0.29, 0.38, 0.2), (0, -0.04, -0.72), shoe, Mx)
+        if not look.get('low'): mb.box((0.3, 0.39, 0.05), (0, -0.04, -0.8), mat('sole', (0.95, 0.95, 0.93)), Mx)
         if look.get('mud'):
             mb.box((0.18, 0.02, 0.12), (0.02, -0.155, -0.25), mat('mud', (0.42, 0.30, 0.20)), Mx)
             mb.box((0.12, 0.02, 0.1), (-0.04, -0.155, -0.45), mat('mud', (0.42, 0.30, 0.20)), Mx)
@@ -175,7 +189,10 @@ def person_geo(get, look):
         red = mat('cross', (0.9, 0.2, 0.22))
         mb.box((0.06, 0.02, 0.2), (0.17, -0.205, 1.25), red, Mx); mb.box((0.2, 0.02, 0.06), (0.17, -0.205, 1.25), red, Mx)
     else:
-        mb.box((0.66, 0.36, 0.7), (0, 0, 1.16), shirt, Mx)
+        mb.box((0.66, 0.36, 0.7), (0, 0, 1.16), shirt, Mx, bevel=0 if look.get('low') else 0.03, seg=2)
+        if not look.get('low') and not look.get('scarf'):
+            cc = look.get('trim', tuple(max(0, x * 0.55) for x in look['shirt']))
+            mb.box((0.3, 0.37, 0.05), (0, 0, 1.49), mat('trim_' + look['shirt_n'], cc), Mx)
     if look.get('number'):
         wht = mat('numwhite', (0.97, 0.97, 0.95))
         mb.text(look['number'], 0.42, (0, 0.185, 1.18), wht, Mx, rot=Matrix.Rotation(math.pi, 3, 'Z') @ RX90)
@@ -192,6 +209,9 @@ def person_geo(get, look):
     for p in ('armL', 'armR'):
         mb, Mx = get(p)
         mb.box((0.2, 0.24, 0.52), (0, 0, -0.22), shirt, Mx)
+        if not look.get('low'):
+            cc = look.get('trim', tuple(max(0, x * 0.55) for x in look['shirt']))
+            mb.box((0.21, 0.25, 0.07), (0, 0, -0.43), mat('trim_' + look['shirt_n'], cc), Mx)
         mb.box((0.18, 0.2, 0.18), (0, 0, -0.55), skin, Mx)
         if look.get('watch') and p == 'armL':
             mb.box((0.22, 0.24, 0.08), (0, 0, -0.44), mat('watch', (0.1, 0.1, 0.12)), Mx)
@@ -212,6 +232,21 @@ def person_geo(get, look):
             mb.sphere(0.04, (sx, -0.225, 0.27), eye, Mx, scale=(1, 0.45, 0.75), seg=8)
             mb.box((0.11, 0.03, 0.03), (sx, -0.226, 0.305), mat('lid', (0.88, 0.70, 0.58)), Mx)
             mb.box((0.08, 0.02, 0.012), (sx, -0.232, 0.215), mat('bag', (0.72, 0.55, 0.50)), Mx)
+    if not LP:
+        hairc = mat('brow_' + look['hair_n'], tuple(x * 0.7 for x in look['hair']))
+        for sx in (-0.105, 0.105):
+            if e == 'open':
+                mb.sphere(0.013, (sx + 0.014, -0.243, 0.305), mat('hl', (1, 1, 1), emit=0.4), Mx, seg=6)
+            tilt = Matrix.Rotation((0.25 if e == 'tired' else -0.12) * (1 if sx > 0 else -1), 3, 'Y')
+            mb.box((0.11, 0.025, 0.028), (sx, -0.232, 0.375 if e != 'tired' else 0.36), hairc, Mx, rot=tilt)
+            mb.box((0.075, 0.01, 0.04), (sx * 1.55, -0.229, 0.205), mat('blush', (0.98, 0.62, 0.6)), Mx)
+        mb.box((0.06, 0.04, 0.06), (0, -0.245, 0.235), skin, Mx, bevel=0.015, smooth=True)
+    if look.get('glasses'):
+        gl = mat('glasses', (0.1, 0.1, 0.12))
+        for sx in (-0.105, 0.105):
+            mb.box((0.13, 0.02, 0.02), (sx, -0.245, 0.35), gl, Mx); mb.box((0.13, 0.02, 0.02), (sx, -0.245, 0.23), gl, Mx)
+            mb.box((0.02, 0.02, 0.12), (sx - 0.065, -0.245, 0.29), gl, Mx); mb.box((0.02, 0.02, 0.12), (sx + 0.065, -0.245, 0.29), gl, Mx)
+        mb.box((0.08, 0.02, 0.02), (0, -0.245, 0.32), gl, Mx)
     mo = look.get('mouth', 'neutral')
     if mo == 'smile':
         for k in range(5):
@@ -233,6 +268,27 @@ def person_geo(get, look):
     elif h == 'long':
         mb.box((0.54, 0.5, 0.13), (0, 0.01, 0.47), hair, Mx, bevel=0.04)
         mb.box((0.56, 0.18, 0.55), (0, 0.17, 0.2), hair, Mx, bevel=0.04)
+    elif h == 'spiky':
+        mb.box((0.53, 0.49, 0.1), (0, 0.01, 0.46), hair, Mx, bevel=0.03)
+        for k in range(7):
+            a = -0.22 + 0.075 * k
+            mb.cone(0.08, 0.0, 0.2, (a, 0.02 + 0.05 * (k % 2), 0.58), hair, Mx, seg=4, rot=Matrix.Rotation(-0.25 * a / 0.22, 3, 'Y'))
+        mb.box((0.53, 0.14, 0.28), (0, 0.18, 0.36), hair, Mx, bevel=0.03)
+    elif h == 'bun':
+        mb.box((0.54, 0.5, 0.13), (0, 0.01, 0.47), hair, Mx, bevel=0.04)
+        mb.box((0.56, 0.16, 0.34), (0, 0.18, 0.33), hair, Mx, bevel=0.04)
+        mb.sphere(0.15, (0, 0.12, 0.62), hair, Mx, seg=10)
+    elif h == 'curly':
+        rr = random.Random(len(look['hair_n']) + int(look['shirt'][0] * 100))
+        for k in range(16):
+            a = 2 * math.pi * k / 16
+            mb.ico(0.11, (0.24 * math.cos(a), 0.03 + 0.2 * math.sin(a), 0.46 + rr.uniform(-0.03, 0.05)), hair, Mx, sub=1)
+        mb.ico(0.2, (0, 0.05, 0.53), hair, Mx, sub=1); mb.box((0.52, 0.16, 0.3), (0, 0.18, 0.33), hair, Mx, bevel=0.05)
+    elif h == 'beanie':
+        bc = mat('beanie_' + look['hair_n'], look.get('hatcol', (0.95, 0.5, 0.45)))
+        mb.sphere(0.29, (0, 0.0, 0.46), bc, Mx, scale=(0.95, 0.88, 0.7), seg=12)
+        mb.box((0.56, 0.52, 0.1), (0, 0.0, 0.43), mat('beanieRim', (0.98, 0.96, 0.92)), Mx, bevel=0.04)
+        mb.sphere(0.1, (0, 0.0, 0.68), mat('beanieRim', (0.98, 0.96, 0.92)), Mx, seg=8)
     elif h == 'chef':
         mb.cone(0.22, 0.26, 0.32, (0, 0, 0.62), mat('white', (0.98, 0.98, 0.97)), Mx, seg=10, smooth=True)
         mb.sphere(0.27, (0, 0, 0.8), mat('white', (0.98, 0.98, 0.97)), Mx, scale=(1, 1, 0.6), seg=10)
@@ -259,10 +315,44 @@ def make_rig(name, look, coll):
     root['parts'] = list(parts.keys())
     return root, parts
 
-def make_joined(name, look):
-    mb = MB()
-    person_geo(lambda p: (mb, Matrix.Translation(PIV[p])), look)
+def _eul(r):
+    from mathutils import Euler
+    return Euler(r, 'XYZ').to_matrix().to_4x4()
+
+POSES = {  # part -> euler (rad); 'body' -> 4x4 extra transform
+    'stand': {},
+    'cheer': {'armL': (0, 2.6, 0), 'armR': (0, -2.6, 0), 'head': (-0.15, 0, 0)},
+    'wave': {'armR': (0, -2.7, 0.3), 'armL': (0, 0.15, 0), 'head': (0, 0, 0.2)},
+    'hips': {'armL': (0, 0.5, 0), 'armR': (0, -0.5, 0), 'head': (0, 0, -0.2)},
+    'point': {'armR': (-1.5, 0, 0), 'head': (0.1, 0, 0)},
+    'sit': {'legL': (-1.57, 0, 0.05), 'legR': (-1.57, 0, -0.05), 'armL': (-0.5, 0.1, 0), 'armR': (-0.5, -0.1, 0), 'body': Matrix.Translation((0, 0, -0.52))},
+    'sitcheer': {'legL': (-1.57, 0, 0.05), 'legR': (-1.57, 0, -0.05), 'armL': (0, 2.5, 0), 'armR': (0, -2.5, 0), 'body': Matrix.Translation((0, 0, -0.52))},
+    'chat': {'armR': (-0.6, -0.3, 0), 'head': (0, 0, 0.6)},
+    'lookup': {'head': (-0.35, 0, 0), 'armL': (-0.3, 0.2, 0), 'armR': (-0.3, -0.2, 0)},
+}
+
+def make_joined(name, look, pose=None, body=None):
+    mb = MB(); P = POSES.get(pose, pose or {}) if not isinstance(pose, dict) else pose
+    B = (body or Matrix()) @ P.get('body', Matrix())
+    person_geo(lambda p: (mb, B @ Matrix.Translation(PIV[p]) @ _eul(P.get(p, (0, 0, 0)))), look)
     return mb.mesh(name)
+
+def baby_geo(mb, M, blanket=(0.62, 0.78, 0.98), hat=(0.98, 0.62, 0.66)):
+    """A swaddled baby, lying along +X, face toward -Y: big round head, knit hat, dummy, closed eyes."""
+    sk = mat('skin_baby', (0.99, 0.84, 0.74)); bl = mat('swaddle', blanket); bl2 = mat('swaddleB', (0.99, 0.97, 0.92))
+    mb.sphere(0.34, (0, 0, 0), bl, M, scale=(1.45, 0.75, 0.72), seg=14)          # swaddle bundle
+    mb.box((0.62, 0.02, 0.1), (0.05, -0.255, 0.08), bl2, M, rot=Matrix.Rotation(0.2, 3, 'Y'))  # blanket fold
+    mb.box((0.5, 0.02, 0.08), (-0.05, -0.255, -0.1), bl2, M, rot=Matrix.Rotation(-0.15, 3, 'Y'))
+    hx = 0.52
+    mb.sphere(0.24, (hx, 0, 0.04), sk, M, seg=16)                             # big round head
+    mb.sphere(0.25, (hx + 0.06, 0.02, 0.08), mat('beanie_baby', hat), M, scale=(0.9, 1.0, 1.0), seg=14)  # knit hat (back/top)
+    mb.sphere(0.07, (hx + 0.3, 0.02, 0.1), mat('beanieRim', (0.98, 0.96, 0.92)), M, seg=8)  # pompom
+    eye = mat('eye', (0.03, 0.03, 0.04), rough=0.3)
+    for dz in (-0.07, 0.07):  # closed eyes, curved
+        mb.box((0.012, 0.02, 0.07), (hx - 0.04, -0.228, 0.04 + dz), eye, M)
+    mb.sphere(0.045, (hx - 0.13, -0.215, 0.04), mat('dummy', (0.55, 0.85, 0.98), rough=0.3), M, scale=(0.6, 0.5, 1.4), seg=8)
+    mb.sphere(0.022, (hx - 0.13, -0.245, 0.04), mat('dummyR', (0.98, 0.98, 0.98)), M, seg=6)
+    for dz in (-0.12, 0.12): mb.box((0.03, 0.01, 0.05), (hx - 0.1, -0.235, 0.04 + dz * 1.1), mat('blush', (0.98, 0.62, 0.6)), M)
 
 PAL_SHIRT = [('pink', (0.98, 0.66, 0.72)), ('mint', (0.58, 0.88, 0.74)), ('sky', (0.55, 0.74, 0.98)),
              ('lilac', (0.78, 0.66, 0.95)), ('peach', (1.0, 0.76, 0.56)), ('lemon', (0.98, 0.92, 0.55)),
@@ -274,35 +364,60 @@ PAL_HAIR = [('brown', (0.42, 0.27, 0.16)), ('black', (0.12, 0.1, 0.1)), ('blond'
             ('ginger', (0.8, 0.42, 0.2)), ('greyh', (0.75, 0.75, 0.75))]
 PAL_SKIN = [('a', (0.96, 0.80, 0.66)), ('b', (0.82, 0.62, 0.45)), ('c', (0.55, 0.38, 0.26)), ('d', (0.98, 0.86, 0.74))]
 
+CROWD_SHIRTS = [('c_red', (0.90, 0.25, 0.27)), ('c_cobalt', (0.22, 0.45, 0.85)), ('c_teal', (0.16, 0.62, 0.58)),
+    ('c_orange', (0.96, 0.55, 0.22)), ('c_yellow', (0.98, 0.82, 0.30)), ('c_purple', (0.56, 0.34, 0.76)),
+    ('c_pink', (0.95, 0.50, 0.62)), ('c_mint', (0.40, 0.82, 0.62)), ('c_sky', (0.45, 0.72, 0.95)),
+    ('c_white', (0.95, 0.95, 0.93)), ('c_green', (0.36, 0.62, 0.30)), ('c_navy', (0.18, 0.24, 0.42))]
 def crowd_looks(n):
     out = []
     for i in range(n):
-        s = PAL_SHIRT[i % len(PAL_SHIRT)]; p = PAL_PANTS[(i * 3) % len(PAL_PANTS)]
+        s = CROWD_SHIRTS[i % len(CROWD_SHIRTS)]; p = PAL_PANTS[(i * 3) % len(PAL_PANTS)]
         h = PAL_HAIR[(i * 7) % len(PAL_HAIR)]; k = PAL_SKIN[(i * 5) % len(PAL_SKIN)]
         out.append(dict(shirt_n=s[0], shirt=s[1], pants_n=p[0], pants=p[1], hair_n=h[0], hair=h[1],
-                        skin_n=k[0], skin=k[1], hairstyle=['flat', 'cap', 'long', 'flat'][i % 4]))
+                        skin_n=k[0], skin=k[1], hairstyle=['flat', 'cap', 'long', 'spiky', 'bun', 'flat'][i % 6]))
     return out
 
 # ---------------------------------------------------------------- props
 def house_mesh(i):
     rr = random.Random(100 + i)
     walls = [(0.98, 0.93, 0.86), (0.96, 0.84, 0.80), (0.86, 0.92, 0.96), (0.98, 0.95, 0.75), (0.88, 0.95, 0.86), (0.95, 0.88, 0.95)]
-    roofs = [(0.88, 0.42, 0.38), (0.45, 0.55, 0.78), (0.62, 0.45, 0.35), (0.9, 0.6, 0.4), (0.5, 0.68, 0.55)]
-    w = rr.uniform(7, 10); d = rr.uniform(6, 8); h = rr.uniform(4.5, 7)
+    roofs = [(0.86, 0.36, 0.30), (0.33, 0.45, 0.72), (0.58, 0.38, 0.28), (0.92, 0.55, 0.30), (0.40, 0.62, 0.45)]
+    w = rr.uniform(7, 10); d = rr.uniform(6, 8); h = rr.uniform(5.5, 7.5)
     mb = MB()
-    wm = mat('wall%d' % (i % 6), walls[i % 6]); rm = mat('roof%d' % (i % 5), roofs[i % 5])
+    wm = (FAC('wall', i) if FAC else None) or mat('wall%d' % (i % 6), walls[i % 6])
+    rm = (FAC('roof', i % 5, roofs[i % 5]) if FAC else None) or mat('roof%d' % (i % 5), roofs[i % 5])
+    trim = mat('htrim', (0.97, 0.96, 0.93))
     mb.box((w, d, h), (0, 0, h / 2), wm)
-    mb.prism(w + 0.8, d + 0.8, rr.uniform(2.5, 3.5), (0, 0, h), rm)
-    mb.box((1.2, 0.2, 2.2), (rr.uniform(-1, 1), -d / 2 - 0.05, 1.1), mat('door', (0.55, 0.38, 0.3)))
-    win = MATS['window']
-    for wx in (-w / 3, w / 3):
-        mb.box((1.2, 0.15, 1.1), (wx, -d / 2 - 0.05, h * 0.62), win)
-    mb.box((0.8, 0.8, 2.0), (w / 4, d / 5, h + 2.0), wm)
+    mb.box((w + 0.3, d + 0.3, 0.35), (0, 0, 0.17), mat('plinth', (0.62, 0.58, 0.55)))
+    mb.box((w + 0.25, d + 0.25, 0.25), (0, 0, h - 0.1), trim)
+    mb.prism(w + 1.0, d + 1.2, rr.uniform(2.6, 3.6), (0, 0, h + 0.05), rm)
+    dx = rr.uniform(-1, 1)
+    mb.box((1.3, 0.25, 2.4), (dx, -d / 2 - 0.05, 1.2), mat('door%d' % (i % 3), [(0.30, 0.45, 0.70), (0.75, 0.25, 0.25), (0.25, 0.5, 0.35)][i % 3]))
+    mb.box((1.6, 0.3, 0.15), (dx, -d / 2 - 0.08, 2.5), trim)
+    if FAC is None:
+        win = MATS['window']
+        for wx in (-w / 3, w / 3):
+            mb.box((1.2, 0.15, 1.1), (wx, -d / 2 - 0.05, h * 0.62), win)
+    if i % 2 == 0:   # striped awning over the door
+        aw = mat('awning%d' % (i % 4), [(0.92, 0.28, 0.3), (0.2, 0.5, 0.85), (0.98, 0.78, 0.2), (0.25, 0.65, 0.45)][i % 4])
+        mb.box((2.4, 1.1, 0.12), (dx, -d / 2 - 0.55, 2.85), aw, rot=Matrix.Rotation(-0.35, 3, 'X'))
+    else:            # balcony with plants
+        mb.box((3.0, 1.0, 0.15), (-dx, -d / 2 - 0.5, h * 0.55), trim)
+        mb.box((3.0, 0.06, 0.6), (-dx, -d / 2 - 0.98, h * 0.55 + 0.35), mat('railw', (0.25, 0.27, 0.3)))
+        for k in range(3): mb.ico(0.32, (-dx - 1.0 + k, -d / 2 - 0.5, h * 0.55 + 0.4), mat('leafB', (0.30, 0.62, 0.28)), sub=1)
+    for k in range(rr.randint(1, 3)):   # flower pots by the wall
+        px = rr.uniform(-w / 2 + 0.6, w / 2 - 0.6)
+        if abs(px - dx) < 1.2: continue
+        mb.box((0.6, 0.6, 0.5), (px, -d / 2 - 0.45, 0.25), mat('pot', (0.78, 0.45, 0.3)))
+        mb.ico(0.42, (px, -d / 2 - 0.45, 0.75), mat('leafB', (0.30, 0.62, 0.28)), sub=1)
+        mb.ico(0.12, (px + 0.15, -d / 2 - 0.8, 0.95), mat('flower%d' % (k % 3), [(0.98, 0.3, 0.45), (1.0, 0.85, 0.2), (0.95, 0.95, 0.98)][k % 3]), sub=1)
+    mb.box((0.8, 0.8, 2.2), (w / 4, d / 5, h + 2.0), mat('chimney', (0.72, 0.42, 0.34)))
+    mb.box((1.0, 1.0, 0.2), (w / 4, d / 5, h + 3.15), trim)
     return mb.mesh('house%d' % i)
 
 def tree_mesh(i):
     mb = MB(); trunk = mat('trunk', (0.55, 0.4, 0.3))
-    greens = [(0.40, 0.68, 0.38), (0.48, 0.75, 0.42), (0.35, 0.6, 0.4)]
+    greens = [(0.30, 0.62, 0.26), (0.42, 0.70, 0.30), (0.26, 0.52, 0.30)]
     g = mat('leaf%d' % i, greens[i % 3])
     mb.cone(0.35, 0.3, 2.5, (0, 0, 1.25), trunk, seg=6)
     if i % 2:
