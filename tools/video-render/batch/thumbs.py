@@ -98,6 +98,16 @@ def top5_thumb():
 <div style="position:absolute;top:1330px;width:100%;text-align:center;font-weight:900;font-size:70px;line-height:78px;text-shadow:0 4px 20px rgba(0,0,0,.5)">EVERY SEASON<br><span style="color:#5cf0c4">1997 – NOW</span></div>
 <img src="file://{H}/ucl/brand.png" style="position:absolute;bottom:30px;left:50%;transform:translateX(-50%);height:104px"></div></body></html>'''
     shoot(html,f'{V}/b-cltop5-thumbnail.png')
+def transfers_thumb():
+    O=H+'/transfers/out';ps=[('haaland',-30,640,620),('vinicius',330,560,600),('olise',-10,1090,560),('endrick',380,1010,620)]
+    im=''.join(f'<img src="file://{O}/{k}_B.png" style="position:absolute;left:{x}px;top:{y}px;height:{h}px;-webkit-mask-image:linear-gradient(to bottom,#000 62%,transparent 98%)">' for k,x,y,h in ps)
+    html=f'''<html><head><meta charset="utf-8"></head><body style="margin:0"><div style="position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Montserrat','Inter',Arial,sans-serif;color:#fff;background:radial-gradient(circle at 50% 45%,#6b1fd1 0,#2a0f6b 55%,#12063a 100%)">
+<div style="position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 40px,transparent 40px 120px)"></div>
+<div style="position:absolute;top:130px;width:100%;text-align:center;font-weight:900;font-size:128px;line-height:136px;letter-spacing:-2px;text-shadow:0 8px 30px rgba(0,0,0,.45)"><div>TRANSFER</div><div style="color:#ffd65a">PROBABILITY</div></div>
+{im}
+<div style="position:absolute;left:310px;top:1330px;width:460px;height:460px;border-radius:50%;background:rgba(18,6,58,.92);border:26px solid #ffd65a;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:170px;box-shadow:0 0 0 26px rgba(0,0,0,0)">27%</div>
+<div style="position:absolute;top:1810px;width:100%;text-align:center;font-weight:900;font-size:34px;letter-spacing:5px;color:#ffd65a">KNOWITBALL · ILLUSTRATIVE ODDS</div></div></body></html>'''
+    shoot(html,f'{V}/b-transfers-thumbnail.png')
 def pts_thumb(key):
     L=V+'/c20-pl-club-goals-assets/logos';ks=['manchesterunited','arsenal','liverpool','chelsea','tottenhamhotspur','manchestercity']
     cr=''.join(f'<div style="position:absolute;left:{70+(i%3)*330}px;top:{650+(i//3)*330}px;width:290px;height:290px;border-radius:44px;background:#fff;box-shadow:0 14px 36px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center"><img src="file://{L}/{k}.png" style="width:210px;height:210px;object-fit:contain"></div>' for i,k in enumerate(ks))
@@ -116,6 +126,7 @@ if __name__=='__main__':
         elif i=='dortmund':dortmund_thumb()
         elif i=='cltop5':top5_thumb()
         elif i=='eriksen':eriksen_thumb()
+        elif i=='transfers':transfers_thumb()
         elif i in('ptsall','ptspl'):pts_thumb(i)
         elif i=='mvr':players(i,['MESSI','vs','RONALDO'],'TROPHIES + AWARDS<br><span style="color:#5cf0c4">2003 – 2026</span>',f'{H}/trophies/ballon.png')
         elif i=='am':players(i,['ARSENAL','vs REAL','MADRID'],'EVERY TROPHY<br><span style="color:#5cf0c4">ALL TIME</span>',f'{H}/am/cl.png')
