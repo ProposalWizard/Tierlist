@@ -32,6 +32,8 @@ const CONFETTI_COLOURS = ["#ff5a5f", "#ffd23f", "#3ddc84", "#4cc9f0", "#ffffff"]
 
 export interface MssFx {
   update(f: EngineFrame, dt: number): void;
+  /** Seconds into the goal moment (-1 when none). */
+  goalAge(): number;
   dispose(): void;
 }
 
@@ -57,7 +59,7 @@ const softTexture = (THREE: any) => {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 };
 
-export function createMssFx(THREE: any, root: any): MssFx {
+export function createMssFx(THREE: any, root: any, camera?: any): MssFx {
   const soft = softTexture(THREE);
   const owned: { dispose(): void }[] = [soft];
 
@@ -100,7 +102,7 @@ export function createMssFx(THREE: any, root: any): MssFx {
     goalZ = b && b.y >= HALF_LEN ? 2 * HALF_LEN : 0;
     // the word: from the ball's own path in the last second before the goal
     const path = hist.filter((p) => p.t >= nowT - 1.2);
-    const text = shotWord(path);
+    const text = shotWord(path, f.kind);
     if (word) { group.remove(word); word.material.map?.dispose(); word.material.dispose(); word = null; }
     wordText = text;
     const mat = new THREE.SpriteMaterial({ map: wordTexture(THREE, text), transparent: true, depthTest: false, depthWrite: false });
@@ -115,6 +117,47 @@ export function createMssFx(THREE: any, root: any): MssFx {
     }
     momentT = 0;
     group.visible = true;
+  };
+
+  // ── weather: rain streaks or snow, in a box that follows the camera ──
+  const WX = 46, WY = 26, WZ = 46;
+  const rainN = 1100, snowN = 600;
+  const rainGeo = new THREE.BufferGeometry(), rainPos = new Float32Array(rainN * 6);
+  const rainBase: number[] = [];
+  for (let i = 0; i < rainN; i++) rainBase.push((Math.random() - 0.5) * WX, Math.random() * WY, (Math.random() - 0.5) * WZ);
+  rainGeo.setAttribute("position", new THREE.BufferAttribute(rainPos, 3));
+  const rainMat = new THREE.LineBasicMaterial({ color: "#e6f0ff", transparent: true, opacity: 0.7, depthWrite: false });
+  const rain = new THREE.LineSegments(rainGeo, rainMat); rain.visible = false; rain.frustumCulled = false; rain.renderOrder = 6; root.add(rain);
+  const snowGeo = new THREE.BufferGeometry(), snowPos = new Float32Array(snowN * 3);
+  const snowBase: number[] = [];
+  for (let i = 0; i < snowN; i++) snowBase.push((Math.random() - 0.5) * WX, Math.random() * WY, (Math.random() - 0.5) * WZ);
+  snowGeo.setAttribute("position", new THREE.BufferAttribute(snowPos, 3));
+  const snowMat = new THREE.PointsMaterial({ map: soft, color: "#ffffff", size: 0.32, transparent: true, opacity: 0.9, depthWrite: false, sizeAttenuation: true });
+  const snow = new THREE.Points(snowGeo, snowMat); snow.visible = false; snow.frustumCulled = false; snow.renderOrder = 6; root.add(snow);
+  owned.push(rainGeo, rainMat, snowGeo, snowMat);
+  let wxT = 0;
+  const stepWeather = (kind: string, dt: number) => {
+    rain.visible = kind === "rain"; snow.visible = kind === "snow";
+    if (kind === "clear" || !camera) return;
+    wxT += dt;
+    const cx = camera.position.x, cy = camera.position.y, cz = camera.position.z;
+    if (kind === "rain") {
+      for (let i = 0; i < rainN; i++) {
+        let y = rainBase[i * 3 + 1] - 24 * dt; if (y < 0) y += WY; rainBase[i * 3 + 1] = y;
+        const x = cx + rainBase[i * 3], z = cz + rainBase[i * 3 + 2], yy = Math.max(0, cy - WY / 2 + y);
+        rainPos[i * 6] = x; rainPos[i * 6 + 1] = yy; rainPos[i * 6 + 2] = z;
+        rainPos[i * 6 + 3] = x + 0.12; rainPos[i * 6 + 4] = yy - 0.7; rainPos[i * 6 + 5] = z;
+      }
+      rainGeo.attributes.position.needsUpdate = true;
+    } else {
+      for (let i = 0; i < snowN; i++) {
+        let y = snowBase[i * 3 + 1] - 1.6 * dt; if (y < 0) y += WY; snowBase[i * 3 + 1] = y;
+        snowPos[i * 3] = cx + snowBase[i * 3] + Math.sin(wxT * 0.7 + i) * 0.5;
+        snowPos[i * 3 + 1] = Math.max(0.05, cy - WY / 2 + y);
+        snowPos[i * 3 + 2] = cz + snowBase[i * 3 + 2] + Math.cos(wxT * 0.5 + i * 1.3) * 0.4;
+      }
+      snowGeo.attributes.position.needsUpdate = true;
+    }
   };
 
   const placeTrail = (f: EngineFrame) => {
@@ -140,9 +183,11 @@ export function createMssFx(THREE: any, root: any): MssFx {
   };
 
   return {
+    goalAge: () => momentT,
     update(f, dt) {
       const flags = mssFlags();
       nowT = f.t;
+      stepWeather(flags.weather, dt);
       const b = f.ball;
       if (b && b.live) {
         const d = flags.flightShape ? histShape.shape(b, f.phase) ?? b : b; // the trail follows the drawn ball

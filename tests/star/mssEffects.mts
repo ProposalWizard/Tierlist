@@ -31,8 +31,11 @@ check(shotWord(lob) === "Lob!", `a high shot that drops is a Lob (${shotWord(lob
 const tap = line(6, (i) => ({ x: 34, y: 4 - i * 0.6, z: 0.1, t: i * 0.05 }));
 check(shotWord(tap) === "Tap-in!", `a shot from 4 m is a Tap-in (${shotWord(tap)})`);
 
-// 3. too short to judge
+// 3. too short to judge, and the kinds
 check(shotWord([]) === "GOAL!" && shotWord([{ x: 34, y: 5, z: 0, t: 0 }]) === "GOAL!", "no path: plain GOAL!");
+check(shotWord([], "header") === "Header!" && shotWord(straight, "volley") === "Volley!", "a header and a volley say so");
+const mid = line(10, (i) => ({ x: 30, y: 12 - i * 0.8, z: 0.3, t: i * 0.05 }));
+check(["Unbelievable!", "Ruthless!", "Clinical!", "Perfect!"].includes(shotWord(mid)) && shotWord(mid) === shotWord(mid), "an ordinary goal gets one word of praise, the same each time");
 
 if (problems.length) { console.error("FAIL\n" + problems.map((p) => " - " + p).join("\n")); process.exit(1); }
 console.log("PASS mssEffects (switches off by default; word from the ball path)");

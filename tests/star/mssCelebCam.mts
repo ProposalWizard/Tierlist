@@ -39,5 +39,17 @@ const out = c.update({ t: 5 + CELEB_OUT_S / 2, celebrating: false, cam, head });
 check(!!out && out.w > 0.3 && out.w < 0.7, `easing out (${out?.w.toFixed(2)})`);
 check(c.update({ t: 5 + CELEB_OUT_S + 0.01, celebrating: false, cam, head }) === null && !c.active, "then off");
 
+// the crowd cut: only near the end, only with the switch on
+{
+  const k = new CelebCam();
+  k.update({ t: 0, celebrating: true, cam, head, left: 4, crowd: true });
+  const early = k.update({ t: 1, celebrating: true, cam, head, left: 3, crowd: true });
+  check(!!early && early.view === "closeup", "early in the celebration it is the close-up");
+  const late = k.update({ t: 3.5, celebrating: true, cam, head, left: 0.8, crowd: true });
+  check(!!late && late.view === "crowd" && late.pos[1] < 1.2 && late.look[1] > 3, "near the end it cuts to the crowd, low, looking up at the stand");
+  const off = new CelebCam(); off.update({ t: 0, celebrating: true, cam, head, left: 0.5, crowd: false });
+  const o2 = off.update({ t: 1, celebrating: true, cam, head, left: 0.5, crowd: false });
+  check(!!o2 && o2.view === "closeup", "with the switch off it never cuts to the crowd");
+}
 if (problems.length) { console.error("FAIL mssCelebCam\n- " + problems.join("\n- ")); process.exit(1); }
 console.log("PASS mssCelebCam (eases in on his head, holds, eases out)");
