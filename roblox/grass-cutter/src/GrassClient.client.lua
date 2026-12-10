@@ -37,6 +37,24 @@ local function short(n)
 	return comma(n)
 end
 
+---------------------------------------------------------------- sound
+local SoundService = game:GetService("SoundService")
+local function play(id, speed, volume)
+	if not id or id == "" then return end
+	local snd = Instance.new("Sound")
+	snd.SoundId = id
+	snd.PlaybackSpeed = speed or 1
+	snd.Volume = volume or 0.4
+	snd.Parent = SoundService
+	snd:Play()
+	game:GetService("Debris"):AddItem(snd, 4)
+end
+local function jingle()
+	for i, sp in ipairs({ 1, 1.26, 1.5, 2 }) do
+		task.delay((i - 1) * 0.14, function() play(Config.SOUNDS.complete, sp, 0.5) end)
+	end
+end
+
 ---------------------------------------------------------------- grass
 -- "terrain" style: the long grass is Roblox terrain grass, whose swaying 3D
 -- blades are the closest thing to real grass Roblox draws. A cut square turns
@@ -105,7 +123,7 @@ local function cutSquare(idx, live)
 	local x, z = Builder.cellCenter(grid, idx)
 	if useTerrain then
 		if cells[idx] then return end
-		terrain:FillBlock(CFrame.new(x, -2, z), Vector3.new(4, 4, 4), Enum.Material.Ground)
+		terrain:FillBlock(CFrame.new(x, 2, z), Vector3.new(4, 4, 4), Enum.Material.Air)
 		local colour = stripeColour(x, idx)
 		cells[idx] = newPart(Vector3.new(grid.csx + 0.02, 0.2, grid.csz + 0.02), Vector3.new(x, 0.1, z), colour)
 		if live then pop(cells[idx], colour, x, z) end
@@ -139,7 +157,10 @@ local function buildGrass(clubId, cutStr)
 	end
 	if useTerrain then
 		terrain:Clear()
-		terrain:FillBlock(CFrame.new(0, -2, 0), Vector3.new(2 * grid.gx, 4, 2 * grid.gz), Enum.Material.Grass)
+		-- firm ground, then a raised layer of long grass on top that mowing takes away
+		local turf = Config.TURF_HEIGHT or 1.4
+		terrain:FillBlock(CFrame.new(0, -2, 0), Vector3.new(2 * grid.gx, 4, 2 * grid.gz), Enum.Material.Ground)
+		terrain:FillBlock(CFrame.new(0, turf / 2, 0), Vector3.new(2 * grid.gx, turf, 2 * grid.gz), Enum.Material.Grass)
 		local n = 0
 		for idx in pairs(cutLocal) do
 			if myVersion ~= buildVersion then return end
@@ -152,7 +173,7 @@ local function buildGrass(clubId, cutStr)
 		for idx = 1, grid.total do
 			if myVersion ~= buildVersion then return end
 			local x, z = Builder.cellCenter(grid, idx)
-			local h = rng:NextNumber(0.85, 1.0)
+			local h = (Config.TURF_HEIGHT or 1.4) * rng:NextNumber(0.9, 1.05)
 			cells[idx] = newPart(Vector3.new(grid.csx * 1.02, h, grid.csz * 1.02), Vector3.new(x, h / 2, z),
 				UNCUT:Lerp(Color3.fromRGB(110, 150, 60), rng:NextNumber() * 0.25))
 			if cutLocal[idx] then cutSquare(idx) end
@@ -218,15 +239,8 @@ CutEvent.OnClientEvent:Connect(function(list)
 			end
 		end
 		if n > 0 then
-			clipPart.Position = Vector3.new(sx / n, 0.6, sz / n)
+			clipPart.Position = Vector3.new(sx / n, 1.2, sz / n)
 			clip:Emit(math.min(70, n * 7))
-			if Config.SOUNDS.cut ~= "" and os.clock() - lastSnip > 0.25 then
-				lastSnip = os.clock()
-				local s = Instance.new("Sound")
-				s.SoundId = Config.SOUNDS.cut; s.Volume = 0.15; s.PlayOnRemove = false
-				s.Parent = clipPart; s:Play()
-				game:GetService("Debris"):AddItem(s, 2)
-			end
 		end
 	end
 end)
@@ -276,13 +290,13 @@ corner(weatherChip, 10)
 
 -- cash + shop (left)
 local shop = Instance.new("Frame")
-shop.Size = UDim2.new(0, 230, 0, 250); shop.Position = UDim2.new(0, 10, 0.5, -125)
+shop.Size = UDim2.new(0, 240, 0, 316); shop.Position = UDim2.new(0, 10, 0.5, -158)
 shop.BackgroundColor3 = Color3.fromRGB(15, 20, 30); shop.BackgroundTransparency = 0.2; shop.Parent = gui
 corner(shop, 14)
 local cashLabel = text(shop, { Size = UDim2.new(1, -20, 0, 40), Position = UDim2.new(0, 10, 0, 8), Font = Enum.Font.GothamBlack, TextColor3 = Color3.fromRGB(120, 255, 120), Text = "£0" })
 local buttons = {}
-local order = { "Size", "Speed", "Cash" }
-local levelAttr = { Size = "SizeLv", Speed = "SpeedLv", Cash = "CashLv" }
+local order = { "Tool", "Size", "Speed", "Cash" }
+local levelAttr = { Size = "SizeLv", Speed = "SpeedLv", Cash = "CashLv", Tool = "Tool" }
 for i, key in ipairs(order) do
 	local b = Instance.new("TextButton")
 	b.Size = UDim2.new(1, -20, 0, 56); b.Position = UDim2.new(0, 10, 0, 54 + (i - 1) * 64)
@@ -309,7 +323,16 @@ local function refreshShop()
 		local lv = player:GetAttribute(levelAttr[key]) or 1
 		local u = Config.UPGRADES[key]
 		local b = buttons[key]
-		if lv >= u.max then
+		if key == "Tool" then
+			local nextTool = Config.TOOLS[lv + 1]
+			if nextTool then
+				b.Text = "🛠 " .. Config.TOOLS[lv].name .. "\nBuy " .. nextTool.name .. " £" .. short(nextTool.cost)
+				b.BackgroundColor3 = cash >= nextTool.cost and Color3.fromRGB(200, 120, 20) or Color3.fromRGB(70, 60, 50)
+			else
+				b.Text = "🛠 " .. Config.TOOLS[lv].name .. "\nBest tool!"
+				b.BackgroundColor3 = Color3.fromRGB(80, 80, 90)
+			end
+		elseif lv >= u.max then
 			b.Text = u.name .. "  Lv " .. lv .. "  MAX"
 			b.BackgroundColor3 = Color3.fromRGB(80, 80, 90)
 		else
@@ -328,6 +351,7 @@ player:GetAttributeChangedSignal("Cash"):Connect(function()
 	lastCash = now
 	if d <= 0 then return end
 	gain = gain + d
+	play(Config.SOUNDS.cut, 1.7 + math.random() * 0.6, 0.18)
 	if os.clock() - gainAt < 0.25 then return end
 	gainAt = os.clock()
 	local amount = gain
@@ -339,7 +363,7 @@ player:GetAttributeChangedSignal("Cash"):Connect(function()
 	game:GetService("Debris"):AddItem(t, 1)
 end)
 
-for _, a in ipairs({ "Cash", "SizeLv", "SpeedLv", "CashLv" }) do
+for _, a in ipairs({ "Cash", "SizeLv", "SpeedLv", "CashLv", "Tool" }) do
 	player:GetAttributeChangedSignal(a):Connect(refreshShop)
 end
 refreshShop()
@@ -408,6 +432,98 @@ listButton.MouseButton1Click:Connect(function() panel.Visible = not panel.Visibl
 
 local WEATHER_ICON = { Sunny = "☀️ Sunny", Cloudy = "☁️ Cloudy", Rain = "🌧️ Rain", Storm = "⛈️ Storm", Fog = "🌫️ Fog", Snow = "❄️ Snow", Night = "🌙 Night match", Sunset = "🌇 Sunset" }
 
+---------------------------------------------------------------- fans
+-- Fans sit in the seats, front rows first, in club colours. Drawn on this
+-- device only. They jump up on milestones, finished jobs and full-time.
+local fanFolder = nil
+local fans = {}
+local fanVersion = 0
+local SKIN = { Color3.fromRGB(255, 224, 189), Color3.fromRGB(241, 194, 125), Color3.fromRGB(224, 172, 105), Color3.fromRGB(198, 134, 66), Color3.fromRGB(141, 85, 36), Color3.fromRGB(92, 56, 32) }
+local CASUAL = { Color3.fromRGB(30, 30, 35), Color3.fromRGB(120, 120, 125), Color3.fromRGB(25, 40, 80), Color3.fromRGB(235, 235, 235), Color3.fromRGB(80, 60, 40) }
+
+local function fanPart(size, cf, col, shape)
+	local p = Instance.new("Part")
+	p.Anchored = true; p.CanCollide = false; p.CanQuery = false; p.CanTouch = false; p.CastShadow = false
+	p.TopSurface = Enum.SurfaceType.Smooth; p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Material = Enum.Material.SmoothPlastic
+	if shape then p.Shape = shape end
+	p.Size = size; p.CFrame = cf; p.Color = col
+	p.Parent = fanFolder
+	return p
+end
+
+local function buildFans()
+	fanVersion = fanVersion + 1
+	local my = fanVersion
+	if fanFolder then fanFolder:Destroy() end
+	fans = {}
+	if not club then return end
+	fanFolder = Instance.new("Folder")
+	fanFolder.Name = "LocalFans"
+	fanFolder.Parent = workspace
+	-- wait until the stands have arrived from the server and stopped growing
+	local stadium, last, stable = nil, -1, 0
+	for _ = 1, 40 do
+		task.wait(0.5)
+		if my ~= fanVersion then return end
+		stadium = workspace:FindFirstChild("Stadium")
+		local n = 0
+		if stadium then
+			for _, d in ipairs(stadium:GetChildren()) do if d.Name == "SeatPan" then n = n + 1 end end
+		end
+		if n > 0 and n == last then stable = stable + 1 else stable = 0 end
+		last = n
+		if stable >= 2 then break end
+	end
+	if not stadium then return end
+	local pans = {}
+	for _, d in ipairs(stadium:GetChildren()) do if d.Name == "SeatPan" then table.insert(pans, d) end end
+	table.sort(pans, function(a, b) return a.Position.Y < b.Position.Y end)
+	local fill = Config.FAN_FILL[club.division] or 0.6
+	local primary, secondary = Color3.fromHex(club.primary), Color3.fromHex(club.secondary)
+	local rng = Random.new(#club.id * 31)
+	local spacing = 0.94 * S -- a fan in every other seat reads as a full row from the pitch
+	local count = 0
+	for _, pan in ipairs(pans) do
+		if count >= Config.MAX_FANS then break end
+		local n = math.floor(pan.Size.X / spacing)
+		for i = 0, n - 1 do
+			if count >= Config.MAX_FANS then break end
+			if rng:NextNumber() < fill then
+				local x = -pan.Size.X / 2 + (i + 0.5) * spacing + rng:NextNumber(-0.3, 0.3)
+				local roll = rng:NextNumber()
+				local shirt = roll < 0.6 and primary or (roll < 0.75 and secondary or CASUAL[rng:NextInteger(1, #CASUAL)])
+				local base = pan.CFrame * CFrame.new(x, 0, 0)
+				local body = fanPart(Vector3.new(1.3, 1.6, 0.8), base * CFrame.new(0, 0.85, 0.15), shirt)
+				local head = fanPart(Vector3.new(0.95, 0.95, 0.95), base * CFrame.new(0, 2.15, 0.15), SKIN[rng:NextInteger(1, #SKIN)], Enum.PartType.Ball)
+				table.insert(fans, { body, head, body.CFrame, head.CFrame })
+				count = count + 1
+				if count % 300 == 0 then
+					task.wait()
+					if my ~= fanVersion then return end
+				end
+			end
+		end
+	end
+end
+
+local jumpInfo = TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 1, true)
+local function cheer(share)
+	share = share or 0.7
+	for _, f in ipairs(fans) do
+		if math.random() < share then
+			task.delay(math.random() * 0.5, function()
+				if f[1].Parent then
+					f[1].CFrame = f[3]; f[2].CFrame = f[4]
+					TweenService:Create(f[1], jumpInfo, { CFrame = f[3] + Vector3.new(0, 1.3, 0) }):Play()
+					TweenService:Create(f[2], jumpInfo, { CFrame = f[4] + Vector3.new(0, 1.3, 0) }):Play()
+				end
+			end)
+		end
+	end
+	play(Config.SOUNDS.crowd, 1, 0.6)
+end
+
 local lastMilestone = 0
 local MILESTONES = { 10, 25, 50, 75, 90, 99 }
 local MILESTONE_TEXT = { [10] = "10% CUT! KEEP GOING", [25] = "25% CUT! A QUARTER DONE", [50] = "HALF THE PITCH CUT!", [75] = "75%! THE STRIPES ARE COMING", [90] = "90%! NEARLY THERE", [99] = "99%! FIND THE LAST BLADES!" }
@@ -418,7 +534,9 @@ local function refreshTop()
 	local done = workspace:GetAttribute("Progress") or 0
 	local frac = math.clamp(done / math.max(total, 1), 0, 1)
 	title.Text = string.upper(club.stadium) .. "  ·  " .. club.name
+	local jobs = workspace:GetAttribute("JobsLeft") or 0
 	sub.Text = club.division .. "  ·  " .. comma(club.capacity) .. " seats  ·  pitch " .. club.pitch[1] .. " x " .. club.pitch[2] .. " m"
+		.. (jobs > 0 and ("  ·  🧰 " .. jobs .. " pitch jobs left (hold E)") or "")
 	barFill.Size = UDim2.new(frac, 0, 1, 0)
 	local bpc = workspace:GetAttribute("BladesPerCell") or 1
 	barText.Text = string.format("%.1f%%", frac * 100) .. "  ·  " .. short(done * bpc) .. " / " .. short(total * bpc) .. " blades (est.)"
@@ -428,6 +546,8 @@ local function refreshTop()
 		if frac * 100 >= m and lastMilestone < m then
 			lastMilestone = m
 			announce("🔥 " .. MILESTONE_TEXT[m], 2.5)
+			play(Config.SOUNDS.job, 1.2, 0.5)
+			task.spawn(cheer, 0.8)
 		end
 	end
 	barFill.BackgroundColor3 = Color3.fromHSV((frac * 0.33 + os.clock() * 0.02) % 1, 0.7, 0.95)
@@ -445,6 +565,7 @@ local function refreshTop()
 end
 workspace:GetAttributeChangedSignal("Progress"):Connect(refreshTop)
 workspace:GetAttributeChangedSignal("Weather"):Connect(refreshTop)
+workspace:GetAttributeChangedSignal("JobsLeft"):Connect(refreshTop)
 
 ---------------------------------------------------------------- rain / snow / lightning
 local skyPart = Instance.new("Part")
@@ -555,12 +676,14 @@ local function loadFromServer()
 	local id, cutStr = GetState:InvokeServer()
 	buildGrass(id, cutStr)
 	refreshTop()
+	task.spawn(buildFans)
 end
 
 StadiumEvent.OnClientEvent:Connect(function(id)
 	task.spawn(function()
 		buildGrass(id, nil)
 		refreshTop()
+		task.spawn(buildFans)
 		intro()
 	end)
 end)
@@ -571,11 +694,17 @@ AnnounceEvent.OnClientEvent:Connect(function(kind, a, b, c)
 		if c then msg = msg .. "\nPROMOTED to the " .. c .. "!" end
 		msg = msg .. "\nNext: " .. b
 		announce(msg, Config.NEXT_STADIUM_DELAY)
-		if Config.SOUNDS.complete ~= "" then
-			local s = Instance.new("Sound"); s.SoundId = Config.SOUNDS.complete; s.Parent = gui; s:Play()
-		end
+		jingle()
+		task.spawn(cheer, 1)
 	elseif kind == "weather" then
 		announce("Weather: " .. (WEATHER_ICON[a] or a) .. "  ·  ×" .. tostring(workspace:GetAttribute("WeatherMult") or 1) .. " cash", 3)
+	elseif kind == "job" then
+		announce("🧰 " .. a .. " " .. b .. "!", 2.5)
+		play(c == "puddle" and Config.SOUNDS.splash or Config.SOUNDS.job, c == "puddle" and 1 or 1.5, 0.5)
+		task.spawn(cheer, 0.35)
+	elseif kind == "tool" then
+		announce("🛠 NEW TOOL: " .. string.upper(a) .. "!", 3)
+		jingle()
 	elseif kind == "info" then
 		announce(a, 3)
 	end

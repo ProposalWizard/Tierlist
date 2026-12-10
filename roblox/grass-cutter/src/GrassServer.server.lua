@@ -35,7 +35,7 @@ remotes.Parent = folder
 ---------------------------------------------------------------- the current ground
 local state = {
 	club = nil, grid = nil, model = nil,
-	cut = {}, cutCount = 0, version = 0,
+	cut = {}, cutCount = 0, version = 0, jobs = {}, jobsLeft = 0,
 	loading = true, completing = false,
 	weather = "Sunny",
 }
@@ -147,7 +147,7 @@ pcall(function() store = DataStoreService:GetDataStore("GrassCutter_v1") end)
 local data = {} -- [player] = { Cash, Size, Speed, CashLv, Cells, Grounds }
 
 local function defaults()
-	return { Cash = 0, Size = 1, Speed = 1, CashLv = 1, Cells = 0, Grounds = 0 }
+	return { Cash = 0, Size = 1, Speed = 1, CashLv = 1, Cells = 0, Grounds = 0, Tool = 1 }
 end
 
 local function pushStats(player)
@@ -157,6 +157,7 @@ local function pushStats(player)
 	player:SetAttribute("SizeLv", d.Size)
 	player:SetAttribute("SpeedLv", d.Speed)
 	player:SetAttribute("CashLv", d.CashLv)
+	player:SetAttribute("Tool", d.Tool or 1)
 	local ls = player:FindFirstChild("leaderstats")
 	if ls then
 		ls.Cash.Value = math.floor(d.Cash)
@@ -171,10 +172,20 @@ local function save(player)
 	pcall(function() store:SetAsync("p_" .. player.UserId, d) end)
 end
 
----------------------------------------------------------------- the mower
+---------------------------------------------------------------- the tools
+local function toolOf(player)
+	local d = data[player]
+	return Config.TOOLS[d and d.Tool or 1] or Config.TOOLS[1]
+end
+
 local function mowerRadius(player)
 	local d = data[player]
-	return Config.cutRadiusMetres(d and d.Size or 1) * S
+	return Config.cutRadiusMetres(d and d.Size or 1, d and d.Tool or 1) * S
+end
+
+local function baseSpeed(player)
+	local d = data[player]
+	return Config.walkSpeed(d and d.Speed or 1) + toolOf(player).speed
 end
 
 local function giveMower(player)
@@ -185,18 +196,15 @@ local function giveMower(player)
 	if not (hrp and hum) then return end
 	local old = char:FindFirstChild("Mower")
 	if old then old:Destroy() end
-	hum.WalkSpeed = Config.walkSpeed(data[player] and data[player].Speed or 1)
+	hum.WalkSpeed = baseSpeed(player)
 
+	local tool = toolOf(player)
+	local colour = Color3.fromHex(tool.colour)
 	local r = mowerRadius(player)
-	local width = math.max(3, r * 2)
-	local depth = math.max(2.5, math.min(r, 8))
 	local mower = Instance.new("Model")
 	mower.Name = "Mower"
-	local hue = (player.UserId % 360) / 360
-	local body = Color3.fromHSV(hue, 0.75, 0.95)
 	local floorY = -(hum.HipHeight + hrp.Size.Y / 2)
-	local deckCF = hrp.CFrame * CFrame.new(0, floorY + 0.7, -(2 + depth / 2))
-	local function p(size, cf, color, mat, shape)
+	local function p(anchor, size, cf, color, mat, shape)
 		local q = Instance.new("Part")
 		q.Size = size; q.CFrame = cf; q.Color = color; q.Material = mat or Enum.Material.SmoothPlastic
 		if shape then q.Shape = shape end
@@ -204,34 +212,82 @@ local function giveMower(player)
 		q.TopSurface = Enum.SurfaceType.Smooth; q.BottomSurface = Enum.SurfaceType.Smooth
 		q.Parent = mower
 		local w = Instance.new("WeldConstraint")
-		w.Part0 = hrp; w.Part1 = q; w.Parent = q
+		w.Part0 = anchor; w.Part1 = q; w.Parent = q
 		return q
 	end
-	-- cutting deck, engine, fuel cap, grass bag, wheels, handle
-	local deck = p(Vector3.new(width, 0.7, depth), deckCF, body, Enum.Material.SmoothPlastic)
-	deck.Name = "Deck"
-	p(Vector3.new(width + 0.1, 0.2, depth + 0.1), deckCF * CFrame.new(0, -0.3, 0), Color3.fromRGB(30, 30, 32), Enum.Material.Metal)
-	p(Vector3.new(1.3, 1.5, 1.5), deckCF * CFrame.new(0, 0.95, -0.1) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(45, 45, 50), Enum.Material.Metal, Enum.PartType.Cylinder)
-	p(Vector3.new(0.3, 0.5, 0.5), deckCF * CFrame.new(0, 1.75, -0.1) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(230, 40, 40), Enum.Material.SmoothPlastic, Enum.PartType.Cylinder)
-	p(Vector3.new(math.min(width * 0.7, 2.6), 1.3, 1.4), deckCF * CFrame.new(0, 0.7, depth / 2 + 0.6), Color3.fromRGB(40, 70, 40), Enum.Material.Fabric)
-	for _, sx in ipairs({ -1, 1 }) do
-		for _, sz in ipairs({ -1, 1 }) do
-			local wheel = p(Vector3.new(0.4, 1.1, 1.1), deckCF * CFrame.new(sx * (width / 2 + 0.15), -0.1, sz * (depth / 2 - 0.4)), Color3.fromRGB(25, 25, 25), Enum.Material.Rubber, Enum.PartType.Cylinder)
-			p(Vector3.new(0.42, 0.5, 0.5), wheel.CFrame, Color3.fromRGB(200, 200, 200), Enum.Material.Metal, Enum.PartType.Cylinder)
+	local DARK = Color3.fromRGB(35, 35, 38)
+	local STEEL = Color3.fromRGB(200, 204, 210)
+	local CYL = Enum.PartType.Cylinder
+
+	if tool.kind == "hand" then
+		-- the cutting point sits on the ground just in front of you
+		local deck = p(hrp, Vector3.new(0.2, 0.2, 0.2), hrp.CFrame * CFrame.new(0, floorY + 0.4, -1.8), DARK)
+		deck.Name = "Deck"; deck.Transparency = 1
+		local hand = char:FindFirstChild("RightHand") or char:FindFirstChild("Right Arm") or hrp
+		local long = tool.name == "Garden shears" and 2.4 or 1.2
+		local base = hand.CFrame * CFrame.new(0, -0.5 - long / 2, -0.2)
+		for _, a in ipairs({ -14, 14 }) do
+			p(hand, Vector3.new(0.12, long, 0.05), base * CFrame.Angles(0, 0, math.rad(a)), STEEL, Enum.Material.Metal)
+		end
+		for _, sx in ipairs({ -0.3, 0.3 }) do
+			p(hand, Vector3.new(0.12, 0.45, 0.45), hand.CFrame * CFrame.new(sx, -0.35, -0.2) * CFrame.Angles(0, math.rad(90), 0), colour, Enum.Material.SmoothPlastic, CYL)
+		end
+	else
+		local big = tool.kind == "rideon" or tool.kind == "tractor"
+		local width = math.max(2.4, r * 2)
+		local depth = big and 3 or math.max(2.4, math.min(r, 5))
+		local ahead = big and (tool.kind == "tractor" and 13 or 6) or 2
+		local deckCF = hrp.CFrame * CFrame.new(0, floorY + 0.6, -(ahead + depth / 2))
+		local deck = p(hrp, Vector3.new(width, 0.6, depth), deckCF, tool.kind == "tractor" and DARK or colour)
+		deck.Name = "Deck"
+		p(hrp, Vector3.new(width + 0.1, 0.2, depth + 0.1), deckCF * CFrame.new(0, -0.25, 0), DARK, Enum.Material.Metal)
+		for _, sx in ipairs({ -1, 1 }) do
+			for _, sz in ipairs({ -1, 1 }) do
+				local wheel = p(hrp, Vector3.new(0.4, 1, 1), deckCF * CFrame.new(sx * (width / 2 + 0.15), -0.1, sz * (depth / 2 - 0.4)), Color3.fromRGB(25, 25, 25), Enum.Material.Rubber, CYL)
+				p(hrp, Vector3.new(0.42, 0.45, 0.45), wheel.CFrame, STEEL, Enum.Material.Metal, CYL)
+			end
+		end
+		if tool.kind == "push" then
+			p(hrp, Vector3.new(1.3, 1.5, 1.5), deckCF * CFrame.new(0, 0.9, -0.1) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(45, 45, 50), Enum.Material.Metal, CYL)
+			p(hrp, Vector3.new(0.3, 0.5, 0.5), deckCF * CFrame.new(0, 1.7, -0.1) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(230, 40, 40), Enum.Material.SmoothPlastic, CYL)
+			p(hrp, Vector3.new(math.min(width * 0.7, 2.6), 1.3, 1.4), deckCF * CFrame.new(0, 0.7, depth / 2 + 0.6), Color3.fromRGB(40, 70, 40), Enum.Material.Fabric)
+			if tool.name == "Pro cylinder mower" then
+				p(hrp, Vector3.new(width, 1.1, 1.1), deckCF * CFrame.new(0, 0, depth / 2 + 0.3) , STEEL, Enum.Material.Metal, CYL)
+			end
+			for _, sx in ipairs({ -0.9, 0.9 }) do
+				local a = (deckCF * CFrame.new(sx, 0.3, depth / 2 - 0.2)).Position
+				local b = (hrp.CFrame * CFrame.new(sx, -0.2, -0.9)).Position
+				p(hrp, Vector3.new(0.18, 0.18, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b), Color3.fromRGB(60, 60, 60), Enum.Material.Metal)
+			end
+			p(hrp, Vector3.new(2.1, 0.22, 0.22), hrp.CFrame * CFrame.new(0, -0.2, -0.9), Color3.fromRGB(20, 20, 20), Enum.Material.Rubber)
+		else
+			-- ride-on / tractor: a body between you and the cutting deck
+			local bodyLen = ahead - 1
+			local bodyW = tool.kind == "tractor" and 5 or 3.4
+			local bodyCF = hrp.CFrame * CFrame.new(0, floorY + 2.2, -(bodyLen / 2 + 0.8))
+			p(hrp, Vector3.new(bodyW, 2.4, bodyLen), bodyCF, colour)
+			p(hrp, Vector3.new(bodyW * 0.8, 1, bodyLen * 0.5), bodyCF * CFrame.new(0, 1.6, -bodyLen * 0.2), colour:Lerp(Color3.new(0, 0, 0), 0.2))
+			for _, sx in ipairs({ -1, 1 }) do
+				local rw = tool.kind == "tractor" and 4 or 2.4
+				p(hrp, Vector3.new(1, rw, rw), bodyCF * CFrame.new(sx * (bodyW / 2 + 0.5), -2.2 + rw / 2, bodyLen / 2 - rw / 2), Color3.fromRGB(25, 25, 25), Enum.Material.Rubber, CYL)
+				p(hrp, Vector3.new(0.8, 1.4, 1.4), bodyCF * CFrame.new(sx * (bodyW / 2 + 0.4), -1.5, -bodyLen / 2 + 0.8), Color3.fromRGB(25, 25, 25), Enum.Material.Rubber, CYL)
+			end
+			if tool.kind == "tractor" then
+				p(hrp, Vector3.new(bodyW * 0.9, 3.2, 3.2), bodyCF * CFrame.new(0, 2.8, bodyLen / 2 - 1.8), Color3.fromRGB(150, 190, 210), Enum.Material.Glass)
+				p(hrp, Vector3.new(0.5, 3, 0.5), bodyCF * CFrame.new(bodyW * 0.3, 2.6, -bodyLen * 0.3), DARK, Enum.Material.Metal)
+				for i = -1, 1 do
+					p(hrp, Vector3.new(width / 3 - 0.3, 1.1, 1.1), deckCF * CFrame.new(i * width / 3, 0.3, 0), STEEL, Enum.Material.Metal, CYL)
+				end
+			else
+				p(hrp, Vector3.new(2, 0.3, 1.6), hrp.CFrame * CFrame.new(0, -0.6, -1.2), DARK) -- seat
+				p(hrp, Vector3.new(1.4, 0.15, 1.4), hrp.CFrame * CFrame.new(0, 0.6, -2.2) * CFrame.Angles(math.rad(60), 0, 0), DARK, Enum.Material.SmoothPlastic, CYL)
+			end
 		end
 	end
-	local barY = (hrp.CFrame * CFrame.new(0, -0.2, -0.9)).Position
-	for _, sx in ipairs({ -0.9, 0.9 }) do
-		local a = (deckCF * CFrame.new(sx, 0.3, depth / 2 - 0.2)).Position
-		local b = (hrp.CFrame * CFrame.new(sx, -0.2, -0.9)).Position
-		local len = (b - a).Magnitude
-		p(Vector3.new(0.18, 0.18, len), CFrame.lookAt((a + b) / 2, b), Color3.fromRGB(60, 60, 60), Enum.Material.Metal)
-	end
-	p(Vector3.new(2.1, 0.22, 0.22), CFrame.new(barY) * (hrp.CFrame - hrp.CFrame.Position), Color3.fromRGB(20, 20, 20), Enum.Material.Rubber)
-	if Config.SOUNDS.mower ~= "" then
+	if Config.SOUNDS.mower ~= "" and tool.kind ~= "hand" then
 		local s = Instance.new("Sound")
 		s.SoundId = Config.SOUNDS.mower; s.Looped = true; s.Volume = 0.25; s.RollOffMaxDistance = 80
-		s.Parent = deck
+		s.Parent = mower:FindFirstChild("Deck")
 		s:Play()
 	end
 	mower.Parent = char
@@ -276,6 +332,9 @@ local function cutAt(player, x, z, r)
 end
 
 local completeStadium -- defined below
+local function isDone()
+	return state.grid and state.cutCount >= state.grid.total and state.jobsLeft <= 0
+end
 
 local function mowTick()
 	if state.loading or state.completing then return end
@@ -288,6 +347,19 @@ local function mowTick()
 		if d and deck and hum and hum.Health > 0 then
 			local pos = deck.Position
 			local r = mowerRadius(player)
+			-- mud and puddles slow you down until they are cleared
+			local slow = 1
+			local hp = char:FindFirstChild("HumanoidRootPart")
+			if hp then
+				for _, j in ipairs(state.jobs) do
+					if j.slow and not j.done then
+						local dx, dz = hp.Position.X - j.x, hp.Position.Z - j.z
+						if dx * dx + dz * dz < j.r * j.r then slow = math.min(slow, j.slow) end
+					end
+				end
+			end
+			local want = baseSpeed(player) * slow
+			if math.abs(hum.WalkSpeed - want) > 0.1 then hum.WalkSpeed = want end
 			local onPitch = pos.Y < 8 and math.abs(pos.X) < g.gx + r and math.abs(pos.Z) < g.gz + r
 			if onPitch then
 				local cells = 0
@@ -315,7 +387,7 @@ local function mowTick()
 		CutEvent:FireAllClients(pendingCut)
 		pendingCut = {}
 		workspace:SetAttribute("Progress", state.cutCount)
-		if state.cutCount >= g.total then completeStadium() end
+		if isDone() then completeStadium() end
 	end
 end
 
@@ -330,15 +402,47 @@ local function loadStadium(club)
 	state.loading = true
 	state.version = state.version + 1
 	if state.model then state.model:Destroy() end
-	local model, grid = Builder.build(club, workspace)
+	local model, grid, ctx = Builder.build(club, workspace)
 	state.model, state.grid, state.club = model, grid, club
+	local myVersion = state.version
+	local jobs = ctx.jobs or {}
+	for _, j in ipairs(jobs) do
+		j.prompt.Triggered:Connect(function(player)
+			if j.done or state.version ~= myVersion then return end
+			j.done = true
+			state.jobsLeft = state.jobsLeft - 1
+			workspace:SetAttribute("JobsLeft", state.jobsLeft)
+			j.prompt:Destroy()
+			if j.kind == "line" then
+				j.part.Color = Color3.fromRGB(245, 245, 245); j.part.Transparency = 0
+			elseif j.kind == "goal" then
+				j.part.CFrame = j.fixed
+				for _, n in ipairs(j.nets) do n.Transparency = 0.6 end
+			else
+				j.part:Destroy()
+			end
+			local d = data[player]
+			if d then
+				local pay = (Config.JOB_PAY[j.kind] or 50) * payPerCell(player)
+				d.Cash = d.Cash + pay
+				pushStats(player)
+			end
+			AnnounceEvent:FireAllClients("job", player.DisplayName, j.label, j.kind)
+			if isDone() then completeStadium() end
+		end)
+	end
 	state.cut, state.cutCount = {}, 0
+	state.jobs = {}
+	state.jobsLeft = 0
 	pendingCut = {}
 	lastPos = {}
 	workspace:SetAttribute("ClubId", club.id)
 	workspace:SetAttribute("Total", grid.total)
 	workspace:SetAttribute("Progress", 0)
 	workspace:SetAttribute("BladesPerCell", grid.bladesPerCell)
+	state.jobs = jobs
+	state.jobsLeft = #jobs
+	workspace:SetAttribute("JobsLeft", #jobs)
 	setWeather(rollWeather(club))
 	state.loading = false
 	state.completing = false
@@ -402,6 +506,17 @@ PickEvent.OnServerEvent:Connect(pick)
 
 BuyUpgrade.OnServerInvoke = function(player, key)
 	local d = data[player]
+	if key == "Tool" and d then
+		local nextTool = Config.TOOLS[(d.Tool or 1) + 1]
+		if not nextTool then return false, "max" end
+		if d.Cash < nextTool.cost then return false, "cash" end
+		d.Cash = d.Cash - nextTool.cost
+		d.Tool = (d.Tool or 1) + 1
+		pushStats(player)
+		giveMower(player)
+		AnnounceEvent:FireClient(player, "tool", nextTool.name)
+		return true
+	end
 	local field = ({ Size = "Size", Speed = "Speed", Cash = "CashLv" })[key]
 	if not (d and field) then return false end
 	local level = d[field]

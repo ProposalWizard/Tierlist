@@ -29,6 +29,13 @@
 local Clubs = {}
 local list = {}
 
+-- Where a club's exact pitch isn't set, lower-league grounds default smaller,
+-- as most real ones are.
+local DEFAULT_PITCH = {
+	["Premier League"] = { 105, 68 }, ["Championship"] = { 105, 68 },
+	["League One"] = { 102, 66 }, ["League Two"] = { 100, 64 },
+}
+
 local function C(id, name, short, div, stadium, capacity, nickname, c1, c2, o)
 	o = o or {}
 	local club = {
@@ -37,7 +44,7 @@ local function C(id, name, short, div, stadium, capacity, nickname, c1, c2, o)
 		primary = c1, secondary = c2, seat = o.seat,
 		stands = o.stands or { "West Stand", "East Stand", "Main Stand", "South Stand" },
 		shape = o.shape or "box", roof = o.roof or "steel",
-		pitch = o.pitch or { 105, 68 }, climate = o.climate or "midlands",
+		pitch = o.pitch or DEFAULT_PITCH[div] or { 105, 68 }, climate = o.climate or "midlands",
 		banners = o.banners or {}, features = {},
 	}
 	for _, f in ipairs(o.f or {}) do

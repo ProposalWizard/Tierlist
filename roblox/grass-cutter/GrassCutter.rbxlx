@@ -15,6 +15,9 @@ Config.STUDS_PER_METRE = 3
 Config.GRASS_STYLE = "terrain"
 -- Blade length of the terrain grass, 0.1 to 1 (1 = longest, most "uncut").
 Config.GRASS_LENGTH = 1
+-- Uncut grass stands on a raised turf this many studs thick; mowing takes it
+-- down to the short stripes. Keep at 1.5 or below so players can step onto it.
+Config.TURF_HEIGHT = 1.4
 -- Square size in metres for "blocks" style (0.75 = about 17,000 squares).
 Config.CELL_METRES = 0.75
 
@@ -43,19 +46,52 @@ Config.ANYONE_CAN_PICK = false
 -- Weather changes this often (seconds).
 Config.WEATHER_EVERY = 180
 
+-- Your cutting tool. You start with scissors; each one is bought once.
+-- radius = metres either side of the cutting point. speed = extra walk speed.
+Config.TOOLS = {
+	{ name = "Scissors",          radius = 0.35, speed = 0,  cost = 0,        kind = "hand",    colour = "#C0C6CC" },
+	{ name = "Garden shears",     radius = 0.6,  speed = 0,  cost = 120,      kind = "hand",    colour = "#2E7D32" },
+	{ name = "Push mower",        radius = 0.9,  speed = 1,  cost = 900,      kind = "push",    colour = "#D32F2F" },
+	{ name = "Petrol mower",      radius = 1.3,  speed = 2,  cost = 6000,     kind = "push",    colour = "#F57C00" },
+	{ name = "Pro cylinder mower",radius = 1.8,  speed = 3,  cost = 35000,    kind = "push",    colour = "#1B5E20" },
+	{ name = "Ride-on mower",     radius = 2.6,  speed = 7,  cost = 200000,   kind = "rideon",  colour = "#FBC02D" },
+	{ name = "Tractor gang mower",radius = 4.2,  speed = 10, cost = 1500000,  kind = "tractor", colour = "#2E7D32" },
+	{ name = "Mega harvester",    radius = 7.5,  speed = 12, cost = 12000000, kind = "tractor", colour = "#E53935" },
+}
+
 -- Upgrades: level 1 is free. cost = base * growth^(level-1)
 Config.UPGRADES = {
-	Size  = { name = "Mower size",  base = 40,  growth = 1.55, max = 25 },
+	Size  = { name = "Sharper blades", base = 40, growth = 1.45, max = 25 },
 	Speed = { name = "Speed",       base = 30,  growth = 1.50, max = 20 },
 	Cash  = { name = "Cash per cut",base = 60,  growth = 1.60, max = 30 },
 }
-function Config.cutRadiusMetres(level) return 0.8 + 0.25 * (level - 1) end
+function Config.cutRadiusMetres(level, tool)
+	local t = Config.TOOLS[tool or 1] or Config.TOOLS[1]
+	return t.radius * (1 + 0.06 * (level - 1))
+end
 function Config.walkSpeed(level) return 16 + 1.5 * (level - 1) end
 function Config.cashMultiplier(level) return 1 + 0.3 * (level - 1) end
 function Config.upgradeCost(key, level)
 	local u = Config.UPGRADES[key]
 	return math.floor(u.base * (u.growth ^ (level - 1)) + 0.5)
 end
+
+-- How rough each division's pitch is. Lower leagues: more puddles to drain,
+-- mud to re-turf (it slows you down), bumps to flatten, faded lines to
+-- repaint and broken goals to fix. A ground is only finished when every job
+-- AND every blade is done.
+Config.PITCH_CONDITION = {
+	["Premier League"] = { puddles = 0, mud = 0, bumps = 2,  lines = 0, goals = 0 },
+	["Championship"]   = { puddles = 2, mud = 1, bumps = 4,  lines = 2, goals = 0 },
+	["League One"]     = { puddles = 5, mud = 3, bumps = 7,  lines = 4, goals = 1 },
+	["League Two"]     = { puddles = 9, mud = 5, bumps = 10, lines = 7, goals = 2 },
+}
+-- Pay for each job, in "squares of grass" (multiplied like grass pay).
+Config.JOB_PAY = { puddle = 60, mud = 90, bump = 40, line = 50, goal = 250 }
+
+-- Fans in the seats (drawn on each player's device only).
+Config.MAX_FANS = 3500
+Config.FAN_FILL = { ["Premier League"] = 0.95, ["Championship"] = 0.8, ["League One"] = 0.6, ["League Two"] = 0.45 }
 
 -- Cash per cell, by division (bigger grounds pay more).
 Config.DIVISION_PAY = {
@@ -67,10 +103,15 @@ Config.COMPLETE_BONUS_CELLS = 1500
 
 -- Optional sounds. Find one in Studio's Toolbox (Audio tab, e.g. search
 -- "lawn mower"), right-click it, Copy Asset ID, paste it as "rbxassetid://123".
+-- The defaults are sounds built into every Roblox install.
 Config.SOUNDS = {
-	mower = "",      -- loops while you mow
-	complete = "",   -- stadium finished
-	cut = "",        -- tiny snip, played now and then
+	mower = "",                                        -- loops while you mow (add your own)
+	complete = "rbxasset://sounds/electronicpingshort.wav", -- played as a rising jingle
+	cut = "rbxasset://sounds/swordslash.wav",          -- the snip, pitched up
+	cash = "rbxasset://sounds/electronicpingshort.wav",
+	splash = "rbxasset://sounds/impact_water.mp3",     -- draining a puddle
+	job = "rbxasset://sounds/electronicpingshort.wav",
+	crowd = "",                                        -- crowd cheer (add your own)
 }
 
 return Config
@@ -105,6 +146,13 @@ return Config
 local Clubs = {}
 local list = {}
 
+-- Where a club's exact pitch isn't set, lower-league grounds default smaller,
+-- as most real ones are.
+local DEFAULT_PITCH = {
+	["Premier League"] = { 105, 68 }, ["Championship"] = { 105, 68 },
+	["League One"] = { 102, 66 }, ["League Two"] = { 100, 64 },
+}
+
 local function C(id, name, short, div, stadium, capacity, nickname, c1, c2, o)
 	o = o or {}
 	local club = {
@@ -113,7 +161,7 @@ local function C(id, name, short, div, stadium, capacity, nickname, c1, c2, o)
 		primary = c1, secondary = c2, seat = o.seat,
 		stands = o.stands or { "West Stand", "East Stand", "Main Stand", "South Stand" },
 		shape = o.shape or "box", roof = o.roof or "steel",
-		pitch = o.pitch or { 105, 68 }, climate = o.climate or "midlands",
+		pitch = o.pitch or DEFAULT_PITCH[div] or { 105, 68 }, climate = o.climate or "midlands",
 		banners = o.banners or {}, features = {},
 	}
 	for _, f in ipairs(o.f or {}) do
@@ -517,8 +565,8 @@ local function ribbonWords(club, len)
 end
 
 -- One seat block: the pan you sit on and the back behind it.
-local function seatRow(model, cf, x, w, yTop, zc, col)
-	part(model, Vector3.new(w, 0.12 * S, 0.42 * S), cf * CFrame.new(x, yTop + 0.42 * S, zc - 0.06 * S), col, M.SmoothPlastic, { shadow = false })
+local function seatRow(model, cf, x, w, yTop, zc, col, noFans)
+	part(model, Vector3.new(w, 0.12 * S, 0.42 * S), cf * CFrame.new(x, yTop + 0.42 * S, zc - 0.06 * S), col, M.SmoothPlastic, { shadow = false, name = noFans and "Part" or "SeatPan" })
 	part(model, Vector3.new(w, 0.5 * S, 0.1 * S), cf * CFrame.new(x, yTop + 0.68 * S, zc + 0.2 * S), col:Lerp(BLACK, 0.15), M.SmoothPlastic)
 end
 
@@ -535,9 +583,9 @@ local function buildStand(model, club, side, fr, seats)
 	local primary = hex(club.primary)
 
 	local lenM = len / S
-	local perRow = math.max(10, math.floor(lenM / 0.5 * 0.88))
+	local perRow = math.max(10, math.floor(lenM / 0.47 * 0.9))
 	local rows = math.floor(seats / perRow + 0.5)
-	rows = math.max(4, math.min(kop and 80 or 72, rows))
+	rows = math.max(4, math.min(120, rows))
 
 	local tiers
 	if kop or rows <= 30 then tiers = { rows }
@@ -843,10 +891,11 @@ local function buildPitch(model, club, g)
 		for _, pz in ipairs({ -gwid / 2, gwid / 2 }) do
 			part(model, Vector3.new(post, gh, post), CFrame.new(gl, gh / 2 + 0.25, pz), WHITE, M.SmoothPlastic, { name = "Post" })
 		end
-		part(model, Vector3.new(post, post, gwid + post), CFrame.new(gl, gh + 0.25, 0), WHITE, M.SmoothPlastic, { name = "Bar" })
+		local bar = part(model, Vector3.new(post, post, gwid + post), CFrame.new(gl, gh + 0.25, 0), WHITE, M.SmoothPlastic, { name = "Bar" })
+		bar:SetAttribute("End", s)
 		local depth = 2 * S
-		part(model, Vector3.new(0.1, gh, gwid), CFrame.new(gl + s * depth, gh / 2 + 0.25, 0), WHITE, M.Fabric, { transparency = 0.6, collide = false, name = "Net" })
-		part(model, Vector3.new(depth, 0.1, gwid), CFrame.new(gl + s * depth / 2, gh + 0.25, 0), WHITE, M.Fabric, { transparency = 0.6, collide = false, name = "Net" })
+		part(model, Vector3.new(0.1, gh, gwid), CFrame.new(gl + s * depth, gh / 2 + 0.25, 0), WHITE, M.Fabric, { transparency = 0.6, collide = false, name = "Net" }):SetAttribute("End", s)
+		part(model, Vector3.new(depth, 0.1, gwid), CFrame.new(gl + s * depth / 2, gh + 0.25, 0), WHITE, M.Fabric, { transparency = 0.6, collide = false, name = "Net" }):SetAttribute("End", s)
 		for _, pz in ipairs({ -gwid / 2, gwid / 2 }) do
 			part(model, Vector3.new(depth, gh, 0.1), CFrame.new(gl + s * depth / 2, gh / 2 + 0.25, pz), WHITE, M.Fabric, { transparency = 0.6, collide = false, name = "Net" })
 			beam(model, Vector3.new(gl, gh + 0.25, pz), Vector3.new(gl + s * depth, 0.25, pz), 0.08 * S, WHITE, M.SmoothPlastic)
@@ -899,8 +948,8 @@ local function buildTouchline(model, club, g)
 		local cf = CFrame.lookAt(c, c + Vector3.new(0, 0, -1))
 		part(model, Vector3.new(7 * S, 0.2 * S, 1.6 * S), cf * CFrame.new(0, 2.2 * S, 0.2 * S), GLASS, M.Glass, { transparency = 0.4 })
 		part(model, Vector3.new(7 * S, 2.2 * S, 0.2 * S), cf * CFrame.new(0, 1.1 * S, 1 * S), GLASS, M.Glass, { transparency = 0.4 })
-		seatRow(model, cf, 0, 6.6 * S, 0, 0.55 * S, hex(club.primary))
-		seatRow(model, cf, 0, 6.6 * S, 0.4 * S, 0.9 * S, hex(club.primary))
+		seatRow(model, cf, 0, 6.6 * S, 0, 0.55 * S, hex(club.primary), true)
+		seatRow(model, cf, 0, 6.6 * S, 0.4 * S, 0.9 * S, hex(club.primary), true)
 		part(model, Vector3.new(7.2 * S, 2.4 * S, 0.15 * S), cf * CFrame.new(-3.6 * S, 1.2 * S, 0.3 * S) * CFrame.Angles(0, math.rad(90), 0), GLASS, M.Glass, { transparency = 0.4 })
 		part(model, Vector3.new(7.2 * S, 2.4 * S, 0.15 * S), cf * CFrame.new(3.6 * S, 1.2 * S, 0.3 * S) * CFrame.Angles(0, math.rad(90), 0), GLASS, M.Glass, { transparency = 0.4 })
 	end
@@ -1329,6 +1378,80 @@ function L.cannon(m, ctx) -- Arsenal's cannon outside the ground
 	end
 end
 
+---------------------------------------------------------------- jobs on a rough pitch
+-- Lower-league pitches come with work: puddles, mud, bumps, faded lines and a
+-- broken goal. Each is a part with a hold-E prompt; GrassServer pays for it.
+local function prompt(p, action, hold)
+	local pp = Instance.new("ProximityPrompt")
+	pp.ActionText = action
+	pp.ObjectText = "Pitch job"
+	pp.HoldDuration = hold
+	pp.MaxActivationDistance = 14
+	pp.RequiresLineOfSight = false
+	pp.Parent = p
+	return pp
+end
+
+function B.buildJobs(model, club, g, seed)
+	local cond = Config.PITCH_CONDITION[club.division] or {}
+	local rng = Random.new(seed + 101)
+	local folder = Instance.new("Folder")
+	folder.Name = "Jobs"
+	folder.Parent = model
+	local jobs = {}
+	local turf = Config.TURF_HEIGHT or 1.4
+	local function spot(margin)
+		return rng:NextNumber(-g.L / 2 + margin, g.L / 2 - margin), rng:NextNumber(-g.W / 2 + margin, g.W / 2 - margin)
+	end
+	for _ = 1, cond.puddles or 0 do
+		local x, z = spot(6 * S)
+		local r = rng:NextNumber(1.6, 3.6) * S
+		local h = turf + 0.1
+		local p = part(folder, Vector3.new(h, 2 * r, 2 * r), CFrame.new(x, h / 2, z) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(70, 110, 135), M.Glass, { shape = Enum.PartType.Cylinder, transparency = 0.15, reflect = 0.35, collide = false, name = "Puddle" })
+		table.insert(jobs, { kind = "puddle", part = p, x = x, z = z, r = r, slow = 0.7, prompt = prompt(p, "Drain puddle", 2.5), label = "drained a puddle" })
+	end
+	for _ = 1, cond.mud or 0 do
+		local x, z = spot(5 * S)
+		local r = rng:NextNumber(2.4, 4.5) * S
+		local h = turf + 0.15
+		local p = part(folder, Vector3.new(h, 2 * r, 2 * r), CFrame.new(x, h / 2, z) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(96, 66, 40), M.Mud, { shape = Enum.PartType.Cylinder, collide = false, name = "Mud" })
+		table.insert(jobs, { kind = "mud", part = p, x = x, z = z, r = r, slow = 0.5, prompt = prompt(p, "Re-turf mud", 3), label = "re-turfed the mud" })
+	end
+	for _ = 1, cond.bumps or 0 do
+		local x, z = spot(3 * S)
+		local d = rng:NextNumber(1.6, 2.6) * S
+		local p = part(folder, Vector3.new(d, d, d), CFrame.new(x, turf + 0.6 - d / 2, z), Color3.fromRGB(110, 84, 52), M.Ground, { shape = Enum.PartType.Ball, name = "Bump" })
+		table.insert(jobs, { kind = "bump", part = p, x = x, z = z, r = d / 2, prompt = prompt(p, "Flatten bump", 1.5), label = "flattened a bump" })
+	end
+	local lines = {}
+	for _, d in ipairs(model:GetChildren()) do if d.Name == "Line" then table.insert(lines, d) end end
+	for _ = 1, math.min(cond.lines or 0, #lines) do
+		local i = rng:NextInteger(1, #lines)
+		local l = table.remove(lines, i)
+		l.Color = Color3.fromRGB(140, 140, 120)
+		l.Transparency = 0.6
+		l.Size = Vector3.new(l.Size.X, l.Size.Y, l.Size.Z)
+		table.insert(jobs, { kind = "line", part = l, prompt = prompt(l, "Repaint line", 1.2), label = "repainted a line" })
+	end
+	local ends = { -1, 1 }
+	for k = 1, math.min(cond.goals or 0, 2) do
+		local e = ends[k]
+		local bar, nets = nil, {}
+		for _, d in ipairs(model:GetChildren()) do
+			if d:GetAttribute("End") == e then
+				if d.Name == "Bar" then bar = d else table.insert(nets, d) end
+			end
+		end
+		if bar then
+			local fixed = bar.CFrame
+			bar.CFrame = fixed * CFrame.new(0, -0.8, 0) * CFrame.Angles(math.rad(10), 0, 0)
+			for _, n in ipairs(nets) do n.Transparency = 1 end
+			table.insert(jobs, { kind = "goal", part = bar, fixed = fixed, nets = nets, prompt = prompt(bar, "Fix the goal", 5), label = "fixed a broken goal" })
+		end
+	end
+	return jobs
+end
+
 ---------------------------------------------------------------- build everything
 function B.build(club, parent)
 	local g = B.grid(club)
@@ -1367,7 +1490,8 @@ function B.build(club, parent)
 			depths[side] = d
 			roofY = math.max(roofY, ry)
 			local lenM = fr.length / S
-			firstRows[side] = math.max(4, math.min(30, math.floor(seats / math.max(10, math.floor(lenM / 0.5 * 0.88)) + 0.5)))
+			local r = math.floor(seats / math.max(10, math.floor(lenM / 0.47 * 0.9)) + 0.5)
+			firstRows[side] = math.max(4, math.min(45, has(club, "kop", side) and r or math.ceil(r * 0.4)))
 		end
 		maxDepth = math.max(maxDepth, depths[side])
 	end
@@ -1379,7 +1503,7 @@ function B.build(club, parent)
 				local endSide = sx < 0 and "W" or "E"
 				local sideSide = sz > 0 and "N" or "S"
 				if firstRows[endSide] and firstRows[sideSide] then
-					local rows = math.min(firstRows[endSide], firstRows[sideSide], 30)
+					local rows = math.min(firstRows[endSide], firstRows[sideSide], 45)
 					buildCorner(model, club, sx * (g.gx + APRON), sz * (g.gz + APRON), rows)
 				end
 			end
@@ -1456,6 +1580,7 @@ function B.build(club, parent)
 		frames.N.cf * CFrame.new(0, roofY + 4.5 * S, -1.6 * S), hex(club.primary), M.SmoothPlastic, { name = "NameBoard" })
 	label(nameBoard, string.upper(club.stadium), contrast(hex(club.primary)))
 
+	ctx.jobs = B.buildJobs(model, club, g, seed)
 	model.Parent = parent
 	return model, g, ctx
 end
@@ -1498,7 +1623,7 @@ remotes.Parent = folder
 ---------------------------------------------------------------- the current ground
 local state = {
 	club = nil, grid = nil, model = nil,
-	cut = {}, cutCount = 0, version = 0,
+	cut = {}, cutCount = 0, version = 0, jobs = {}, jobsLeft = 0,
 	loading = true, completing = false,
 	weather = "Sunny",
 }
@@ -1610,7 +1735,7 @@ pcall(function() store = DataStoreService:GetDataStore("GrassCutter_v1") end)
 local data = {} -- [player] = { Cash, Size, Speed, CashLv, Cells, Grounds }
 
 local function defaults()
-	return { Cash = 0, Size = 1, Speed = 1, CashLv = 1, Cells = 0, Grounds = 0 }
+	return { Cash = 0, Size = 1, Speed = 1, CashLv = 1, Cells = 0, Grounds = 0, Tool = 1 }
 end
 
 local function pushStats(player)
@@ -1620,6 +1745,7 @@ local function pushStats(player)
 	player:SetAttribute("SizeLv", d.Size)
 	player:SetAttribute("SpeedLv", d.Speed)
 	player:SetAttribute("CashLv", d.CashLv)
+	player:SetAttribute("Tool", d.Tool or 1)
 	local ls = player:FindFirstChild("leaderstats")
 	if ls then
 		ls.Cash.Value = math.floor(d.Cash)
@@ -1634,10 +1760,20 @@ local function save(player)
 	pcall(function() store:SetAsync("p_" .. player.UserId, d) end)
 end
 
----------------------------------------------------------------- the mower
+---------------------------------------------------------------- the tools
+local function toolOf(player)
+	local d = data[player]
+	return Config.TOOLS[d and d.Tool or 1] or Config.TOOLS[1]
+end
+
 local function mowerRadius(player)
 	local d = data[player]
-	return Config.cutRadiusMetres(d and d.Size or 1) * S
+	return Config.cutRadiusMetres(d and d.Size or 1, d and d.Tool or 1) * S
+end
+
+local function baseSpeed(player)
+	local d = data[player]
+	return Config.walkSpeed(d and d.Speed or 1) + toolOf(player).speed
 end
 
 local function giveMower(player)
@@ -1648,18 +1784,15 @@ local function giveMower(player)
 	if not (hrp and hum) then return end
 	local old = char:FindFirstChild("Mower")
 	if old then old:Destroy() end
-	hum.WalkSpeed = Config.walkSpeed(data[player] and data[player].Speed or 1)
+	hum.WalkSpeed = baseSpeed(player)
 
+	local tool = toolOf(player)
+	local colour = Color3.fromHex(tool.colour)
 	local r = mowerRadius(player)
-	local width = math.max(3, r * 2)
-	local depth = math.max(2.5, math.min(r, 8))
 	local mower = Instance.new("Model")
 	mower.Name = "Mower"
-	local hue = (player.UserId % 360) / 360
-	local body = Color3.fromHSV(hue, 0.75, 0.95)
 	local floorY = -(hum.HipHeight + hrp.Size.Y / 2)
-	local deckCF = hrp.CFrame * CFrame.new(0, floorY + 0.7, -(2 + depth / 2))
-	local function p(size, cf, color, mat, shape)
+	local function p(anchor, size, cf, color, mat, shape)
 		local q = Instance.new("Part")
 		q.Size = size; q.CFrame = cf; q.Color = color; q.Material = mat or Enum.Material.SmoothPlastic
 		if shape then q.Shape = shape end
@@ -1667,34 +1800,82 @@ local function giveMower(player)
 		q.TopSurface = Enum.SurfaceType.Smooth; q.BottomSurface = Enum.SurfaceType.Smooth
 		q.Parent = mower
 		local w = Instance.new("WeldConstraint")
-		w.Part0 = hrp; w.Part1 = q; w.Parent = q
+		w.Part0 = anchor; w.Part1 = q; w.Parent = q
 		return q
 	end
-	-- cutting deck, engine, fuel cap, grass bag, wheels, handle
-	local deck = p(Vector3.new(width, 0.7, depth), deckCF, body, Enum.Material.SmoothPlastic)
-	deck.Name = "Deck"
-	p(Vector3.new(width + 0.1, 0.2, depth + 0.1), deckCF * CFrame.new(0, -0.3, 0), Color3.fromRGB(30, 30, 32), Enum.Material.Metal)
-	p(Vector3.new(1.3, 1.5, 1.5), deckCF * CFrame.new(0, 0.95, -0.1) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(45, 45, 50), Enum.Material.Metal, Enum.PartType.Cylinder)
-	p(Vector3.new(0.3, 0.5, 0.5), deckCF * CFrame.new(0, 1.75, -0.1) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(230, 40, 40), Enum.Material.SmoothPlastic, Enum.PartType.Cylinder)
-	p(Vector3.new(math.min(width * 0.7, 2.6), 1.3, 1.4), deckCF * CFrame.new(0, 0.7, depth / 2 + 0.6), Color3.fromRGB(40, 70, 40), Enum.Material.Fabric)
-	for _, sx in ipairs({ -1, 1 }) do
-		for _, sz in ipairs({ -1, 1 }) do
-			local wheel = p(Vector3.new(0.4, 1.1, 1.1), deckCF * CFrame.new(sx * (width / 2 + 0.15), -0.1, sz * (depth / 2 - 0.4)), Color3.fromRGB(25, 25, 25), Enum.Material.Rubber, Enum.PartType.Cylinder)
-			p(Vector3.new(0.42, 0.5, 0.5), wheel.CFrame, Color3.fromRGB(200, 200, 200), Enum.Material.Metal, Enum.PartType.Cylinder)
+	local DARK = Color3.fromRGB(35, 35, 38)
+	local STEEL = Color3.fromRGB(200, 204, 210)
+	local CYL = Enum.PartType.Cylinder
+
+	if tool.kind == "hand" then
+		-- the cutting point sits on the ground just in front of you
+		local deck = p(hrp, Vector3.new(0.2, 0.2, 0.2), hrp.CFrame * CFrame.new(0, floorY + 0.4, -1.8), DARK)
+		deck.Name = "Deck"; deck.Transparency = 1
+		local hand = char:FindFirstChild("RightHand") or char:FindFirstChild("Right Arm") or hrp
+		local long = tool.name == "Garden shears" and 2.4 or 1.2
+		local base = hand.CFrame * CFrame.new(0, -0.5 - long / 2, -0.2)
+		for _, a in ipairs({ -14, 14 }) do
+			p(hand, Vector3.new(0.12, long, 0.05), base * CFrame.Angles(0, 0, math.rad(a)), STEEL, Enum.Material.Metal)
+		end
+		for _, sx in ipairs({ -0.3, 0.3 }) do
+			p(hand, Vector3.new(0.12, 0.45, 0.45), hand.CFrame * CFrame.new(sx, -0.35, -0.2) * CFrame.Angles(0, math.rad(90), 0), colour, Enum.Material.SmoothPlastic, CYL)
+		end
+	else
+		local big = tool.kind == "rideon" or tool.kind == "tractor"
+		local width = math.max(2.4, r * 2)
+		local depth = big and 3 or math.max(2.4, math.min(r, 5))
+		local ahead = big and (tool.kind == "tractor" and 13 or 6) or 2
+		local deckCF = hrp.CFrame * CFrame.new(0, floorY + 0.6, -(ahead + depth / 2))
+		local deck = p(hrp, Vector3.new(width, 0.6, depth), deckCF, tool.kind == "tractor" and DARK or colour)
+		deck.Name = "Deck"
+		p(hrp, Vector3.new(width + 0.1, 0.2, depth + 0.1), deckCF * CFrame.new(0, -0.25, 0), DARK, Enum.Material.Metal)
+		for _, sx in ipairs({ -1, 1 }) do
+			for _, sz in ipairs({ -1, 1 }) do
+				local wheel = p(hrp, Vector3.new(0.4, 1, 1), deckCF * CFrame.new(sx * (width / 2 + 0.15), -0.1, sz * (depth / 2 - 0.4)), Color3.fromRGB(25, 25, 25), Enum.Material.Rubber, CYL)
+				p(hrp, Vector3.new(0.42, 0.45, 0.45), wheel.CFrame, STEEL, Enum.Material.Metal, CYL)
+			end
+		end
+		if tool.kind == "push" then
+			p(hrp, Vector3.new(1.3, 1.5, 1.5), deckCF * CFrame.new(0, 0.9, -0.1) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(45, 45, 50), Enum.Material.Metal, CYL)
+			p(hrp, Vector3.new(0.3, 0.5, 0.5), deckCF * CFrame.new(0, 1.7, -0.1) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(230, 40, 40), Enum.Material.SmoothPlastic, CYL)
+			p(hrp, Vector3.new(math.min(width * 0.7, 2.6), 1.3, 1.4), deckCF * CFrame.new(0, 0.7, depth / 2 + 0.6), Color3.fromRGB(40, 70, 40), Enum.Material.Fabric)
+			if tool.name == "Pro cylinder mower" then
+				p(hrp, Vector3.new(width, 1.1, 1.1), deckCF * CFrame.new(0, 0, depth / 2 + 0.3) , STEEL, Enum.Material.Metal, CYL)
+			end
+			for _, sx in ipairs({ -0.9, 0.9 }) do
+				local a = (deckCF * CFrame.new(sx, 0.3, depth / 2 - 0.2)).Position
+				local b = (hrp.CFrame * CFrame.new(sx, -0.2, -0.9)).Position
+				p(hrp, Vector3.new(0.18, 0.18, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b), Color3.fromRGB(60, 60, 60), Enum.Material.Metal)
+			end
+			p(hrp, Vector3.new(2.1, 0.22, 0.22), hrp.CFrame * CFrame.new(0, -0.2, -0.9), Color3.fromRGB(20, 20, 20), Enum.Material.Rubber)
+		else
+			-- ride-on / tractor: a body between you and the cutting deck
+			local bodyLen = ahead - 1
+			local bodyW = tool.kind == "tractor" and 5 or 3.4
+			local bodyCF = hrp.CFrame * CFrame.new(0, floorY + 2.2, -(bodyLen / 2 + 0.8))
+			p(hrp, Vector3.new(bodyW, 2.4, bodyLen), bodyCF, colour)
+			p(hrp, Vector3.new(bodyW * 0.8, 1, bodyLen * 0.5), bodyCF * CFrame.new(0, 1.6, -bodyLen * 0.2), colour:Lerp(Color3.new(0, 0, 0), 0.2))
+			for _, sx in ipairs({ -1, 1 }) do
+				local rw = tool.kind == "tractor" and 4 or 2.4
+				p(hrp, Vector3.new(1, rw, rw), bodyCF * CFrame.new(sx * (bodyW / 2 + 0.5), -2.2 + rw / 2, bodyLen / 2 - rw / 2), Color3.fromRGB(25, 25, 25), Enum.Material.Rubber, CYL)
+				p(hrp, Vector3.new(0.8, 1.4, 1.4), bodyCF * CFrame.new(sx * (bodyW / 2 + 0.4), -1.5, -bodyLen / 2 + 0.8), Color3.fromRGB(25, 25, 25), Enum.Material.Rubber, CYL)
+			end
+			if tool.kind == "tractor" then
+				p(hrp, Vector3.new(bodyW * 0.9, 3.2, 3.2), bodyCF * CFrame.new(0, 2.8, bodyLen / 2 - 1.8), Color3.fromRGB(150, 190, 210), Enum.Material.Glass)
+				p(hrp, Vector3.new(0.5, 3, 0.5), bodyCF * CFrame.new(bodyW * 0.3, 2.6, -bodyLen * 0.3), DARK, Enum.Material.Metal)
+				for i = -1, 1 do
+					p(hrp, Vector3.new(width / 3 - 0.3, 1.1, 1.1), deckCF * CFrame.new(i * width / 3, 0.3, 0), STEEL, Enum.Material.Metal, CYL)
+				end
+			else
+				p(hrp, Vector3.new(2, 0.3, 1.6), hrp.CFrame * CFrame.new(0, -0.6, -1.2), DARK) -- seat
+				p(hrp, Vector3.new(1.4, 0.15, 1.4), hrp.CFrame * CFrame.new(0, 0.6, -2.2) * CFrame.Angles(math.rad(60), 0, 0), DARK, Enum.Material.SmoothPlastic, CYL)
+			end
 		end
 	end
-	local barY = (hrp.CFrame * CFrame.new(0, -0.2, -0.9)).Position
-	for _, sx in ipairs({ -0.9, 0.9 }) do
-		local a = (deckCF * CFrame.new(sx, 0.3, depth / 2 - 0.2)).Position
-		local b = (hrp.CFrame * CFrame.new(sx, -0.2, -0.9)).Position
-		local len = (b - a).Magnitude
-		p(Vector3.new(0.18, 0.18, len), CFrame.lookAt((a + b) / 2, b), Color3.fromRGB(60, 60, 60), Enum.Material.Metal)
-	end
-	p(Vector3.new(2.1, 0.22, 0.22), CFrame.new(barY) * (hrp.CFrame - hrp.CFrame.Position), Color3.fromRGB(20, 20, 20), Enum.Material.Rubber)
-	if Config.SOUNDS.mower ~= "" then
+	if Config.SOUNDS.mower ~= "" and tool.kind ~= "hand" then
 		local s = Instance.new("Sound")
 		s.SoundId = Config.SOUNDS.mower; s.Looped = true; s.Volume = 0.25; s.RollOffMaxDistance = 80
-		s.Parent = deck
+		s.Parent = mower:FindFirstChild("Deck")
 		s:Play()
 	end
 	mower.Parent = char
@@ -1739,6 +1920,9 @@ local function cutAt(player, x, z, r)
 end
 
 local completeStadium -- defined below
+local function isDone()
+	return state.grid and state.cutCount >= state.grid.total and state.jobsLeft <= 0
+end
 
 local function mowTick()
 	if state.loading or state.completing then return end
@@ -1751,6 +1935,19 @@ local function mowTick()
 		if d and deck and hum and hum.Health > 0 then
 			local pos = deck.Position
 			local r = mowerRadius(player)
+			-- mud and puddles slow you down until they are cleared
+			local slow = 1
+			local hp = char:FindFirstChild("HumanoidRootPart")
+			if hp then
+				for _, j in ipairs(state.jobs) do
+					if j.slow and not j.done then
+						local dx, dz = hp.Position.X - j.x, hp.Position.Z - j.z
+						if dx * dx + dz * dz < j.r * j.r then slow = math.min(slow, j.slow) end
+					end
+				end
+			end
+			local want = baseSpeed(player) * slow
+			if math.abs(hum.WalkSpeed - want) > 0.1 then hum.WalkSpeed = want end
 			local onPitch = pos.Y < 8 and math.abs(pos.X) < g.gx + r and math.abs(pos.Z) < g.gz + r
 			if onPitch then
 				local cells = 0
@@ -1778,7 +1975,7 @@ local function mowTick()
 		CutEvent:FireAllClients(pendingCut)
 		pendingCut = {}
 		workspace:SetAttribute("Progress", state.cutCount)
-		if state.cutCount >= g.total then completeStadium() end
+		if isDone() then completeStadium() end
 	end
 end
 
@@ -1793,15 +1990,47 @@ local function loadStadium(club)
 	state.loading = true
 	state.version = state.version + 1
 	if state.model then state.model:Destroy() end
-	local model, grid = Builder.build(club, workspace)
+	local model, grid, ctx = Builder.build(club, workspace)
 	state.model, state.grid, state.club = model, grid, club
+	local myVersion = state.version
+	local jobs = ctx.jobs or {}
+	for _, j in ipairs(jobs) do
+		j.prompt.Triggered:Connect(function(player)
+			if j.done or state.version ~= myVersion then return end
+			j.done = true
+			state.jobsLeft = state.jobsLeft - 1
+			workspace:SetAttribute("JobsLeft", state.jobsLeft)
+			j.prompt:Destroy()
+			if j.kind == "line" then
+				j.part.Color = Color3.fromRGB(245, 245, 245); j.part.Transparency = 0
+			elseif j.kind == "goal" then
+				j.part.CFrame = j.fixed
+				for _, n in ipairs(j.nets) do n.Transparency = 0.6 end
+			else
+				j.part:Destroy()
+			end
+			local d = data[player]
+			if d then
+				local pay = (Config.JOB_PAY[j.kind] or 50) * payPerCell(player)
+				d.Cash = d.Cash + pay
+				pushStats(player)
+			end
+			AnnounceEvent:FireAllClients("job", player.DisplayName, j.label, j.kind)
+			if isDone() then completeStadium() end
+		end)
+	end
 	state.cut, state.cutCount = {}, 0
+	state.jobs = {}
+	state.jobsLeft = 0
 	pendingCut = {}
 	lastPos = {}
 	workspace:SetAttribute("ClubId", club.id)
 	workspace:SetAttribute("Total", grid.total)
 	workspace:SetAttribute("Progress", 0)
 	workspace:SetAttribute("BladesPerCell", grid.bladesPerCell)
+	state.jobs = jobs
+	state.jobsLeft = #jobs
+	workspace:SetAttribute("JobsLeft", #jobs)
 	setWeather(rollWeather(club))
 	state.loading = false
 	state.completing = false
@@ -1865,6 +2094,17 @@ PickEvent.OnServerEvent:Connect(pick)
 
 BuyUpgrade.OnServerInvoke = function(player, key)
 	local d = data[player]
+	if key == "Tool" and d then
+		local nextTool = Config.TOOLS[(d.Tool or 1) + 1]
+		if not nextTool then return false, "max" end
+		if d.Cash < nextTool.cost then return false, "cash" end
+		d.Cash = d.Cash - nextTool.cost
+		d.Tool = (d.Tool or 1) + 1
+		pushStats(player)
+		giveMower(player)
+		AnnounceEvent:FireClient(player, "tool", nextTool.name)
+		return true
+	end
 	local field = ({ Size = "Size", Speed = "Speed", Cash = "CashLv" })[key]
 	if not (d and field) then return false end
 	local level = d[field]
@@ -1989,6 +2229,24 @@ local function short(n)
 	return comma(n)
 end
 
+---------------------------------------------------------------- sound
+local SoundService = game:GetService("SoundService")
+local function play(id, speed, volume)
+	if not id or id == "" then return end
+	local snd = Instance.new("Sound")
+	snd.SoundId = id
+	snd.PlaybackSpeed = speed or 1
+	snd.Volume = volume or 0.4
+	snd.Parent = SoundService
+	snd:Play()
+	game:GetService("Debris"):AddItem(snd, 4)
+end
+local function jingle()
+	for i, sp in ipairs({ 1, 1.26, 1.5, 2 }) do
+		task.delay((i - 1) * 0.14, function() play(Config.SOUNDS.complete, sp, 0.5) end)
+	end
+end
+
 ---------------------------------------------------------------- grass
 -- "terrain" style: the long grass is Roblox terrain grass, whose swaying 3D
 -- blades are the closest thing to real grass Roblox draws. A cut square turns
@@ -2057,7 +2315,7 @@ local function cutSquare(idx, live)
 	local x, z = Builder.cellCenter(grid, idx)
 	if useTerrain then
 		if cells[idx] then return end
-		terrain:FillBlock(CFrame.new(x, -2, z), Vector3.new(4, 4, 4), Enum.Material.Ground)
+		terrain:FillBlock(CFrame.new(x, 2, z), Vector3.new(4, 4, 4), Enum.Material.Air)
 		local colour = stripeColour(x, idx)
 		cells[idx] = newPart(Vector3.new(grid.csx + 0.02, 0.2, grid.csz + 0.02), Vector3.new(x, 0.1, z), colour)
 		if live then pop(cells[idx], colour, x, z) end
@@ -2091,7 +2349,10 @@ local function buildGrass(clubId, cutStr)
 	end
 	if useTerrain then
 		terrain:Clear()
-		terrain:FillBlock(CFrame.new(0, -2, 0), Vector3.new(2 * grid.gx, 4, 2 * grid.gz), Enum.Material.Grass)
+		-- firm ground, then a raised layer of long grass on top that mowing takes away
+		local turf = Config.TURF_HEIGHT or 1.4
+		terrain:FillBlock(CFrame.new(0, -2, 0), Vector3.new(2 * grid.gx, 4, 2 * grid.gz), Enum.Material.Ground)
+		terrain:FillBlock(CFrame.new(0, turf / 2, 0), Vector3.new(2 * grid.gx, turf, 2 * grid.gz), Enum.Material.Grass)
 		local n = 0
 		for idx in pairs(cutLocal) do
 			if myVersion ~= buildVersion then return end
@@ -2104,7 +2365,7 @@ local function buildGrass(clubId, cutStr)
 		for idx = 1, grid.total do
 			if myVersion ~= buildVersion then return end
 			local x, z = Builder.cellCenter(grid, idx)
-			local h = rng:NextNumber(0.85, 1.0)
+			local h = (Config.TURF_HEIGHT or 1.4) * rng:NextNumber(0.9, 1.05)
 			cells[idx] = newPart(Vector3.new(grid.csx * 1.02, h, grid.csz * 1.02), Vector3.new(x, h / 2, z),
 				UNCUT:Lerp(Color3.fromRGB(110, 150, 60), rng:NextNumber() * 0.25))
 			if cutLocal[idx] then cutSquare(idx) end
@@ -2170,15 +2431,8 @@ CutEvent.OnClientEvent:Connect(function(list)
 			end
 		end
 		if n > 0 then
-			clipPart.Position = Vector3.new(sx / n, 0.6, sz / n)
+			clipPart.Position = Vector3.new(sx / n, 1.2, sz / n)
 			clip:Emit(math.min(70, n * 7))
-			if Config.SOUNDS.cut ~= "" and os.clock() - lastSnip > 0.25 then
-				lastSnip = os.clock()
-				local s = Instance.new("Sound")
-				s.SoundId = Config.SOUNDS.cut; s.Volume = 0.15; s.PlayOnRemove = false
-				s.Parent = clipPart; s:Play()
-				game:GetService("Debris"):AddItem(s, 2)
-			end
 		end
 	end
 end)
@@ -2228,13 +2482,13 @@ corner(weatherChip, 10)
 
 -- cash + shop (left)
 local shop = Instance.new("Frame")
-shop.Size = UDim2.new(0, 230, 0, 250); shop.Position = UDim2.new(0, 10, 0.5, -125)
+shop.Size = UDim2.new(0, 240, 0, 316); shop.Position = UDim2.new(0, 10, 0.5, -158)
 shop.BackgroundColor3 = Color3.fromRGB(15, 20, 30); shop.BackgroundTransparency = 0.2; shop.Parent = gui
 corner(shop, 14)
 local cashLabel = text(shop, { Size = UDim2.new(1, -20, 0, 40), Position = UDim2.new(0, 10, 0, 8), Font = Enum.Font.GothamBlack, TextColor3 = Color3.fromRGB(120, 255, 120), Text = "£0" })
 local buttons = {}
-local order = { "Size", "Speed", "Cash" }
-local levelAttr = { Size = "SizeLv", Speed = "SpeedLv", Cash = "CashLv" }
+local order = { "Tool", "Size", "Speed", "Cash" }
+local levelAttr = { Size = "SizeLv", Speed = "SpeedLv", Cash = "CashLv", Tool = "Tool" }
 for i, key in ipairs(order) do
 	local b = Instance.new("TextButton")
 	b.Size = UDim2.new(1, -20, 0, 56); b.Position = UDim2.new(0, 10, 0, 54 + (i - 1) * 64)
@@ -2261,7 +2515,16 @@ local function refreshShop()
 		local lv = player:GetAttribute(levelAttr[key]) or 1
 		local u = Config.UPGRADES[key]
 		local b = buttons[key]
-		if lv >= u.max then
+		if key == "Tool" then
+			local nextTool = Config.TOOLS[lv + 1]
+			if nextTool then
+				b.Text = "🛠 " .. Config.TOOLS[lv].name .. "\nBuy " .. nextTool.name .. " £" .. short(nextTool.cost)
+				b.BackgroundColor3 = cash >= nextTool.cost and Color3.fromRGB(200, 120, 20) or Color3.fromRGB(70, 60, 50)
+			else
+				b.Text = "🛠 " .. Config.TOOLS[lv].name .. "\nBest tool!"
+				b.BackgroundColor3 = Color3.fromRGB(80, 80, 90)
+			end
+		elseif lv >= u.max then
 			b.Text = u.name .. "  Lv " .. lv .. "  MAX"
 			b.BackgroundColor3 = Color3.fromRGB(80, 80, 90)
 		else
@@ -2280,6 +2543,7 @@ player:GetAttributeChangedSignal("Cash"):Connect(function()
 	lastCash = now
 	if d <= 0 then return end
 	gain = gain + d
+	play(Config.SOUNDS.cut, 1.7 + math.random() * 0.6, 0.18)
 	if os.clock() - gainAt < 0.25 then return end
 	gainAt = os.clock()
 	local amount = gain
@@ -2291,7 +2555,7 @@ player:GetAttributeChangedSignal("Cash"):Connect(function()
 	game:GetService("Debris"):AddItem(t, 1)
 end)
 
-for _, a in ipairs({ "Cash", "SizeLv", "SpeedLv", "CashLv" }) do
+for _, a in ipairs({ "Cash", "SizeLv", "SpeedLv", "CashLv", "Tool" }) do
 	player:GetAttributeChangedSignal(a):Connect(refreshShop)
 end
 refreshShop()
@@ -2360,6 +2624,98 @@ listButton.MouseButton1Click:Connect(function() panel.Visible = not panel.Visibl
 
 local WEATHER_ICON = { Sunny = "☀️ Sunny", Cloudy = "☁️ Cloudy", Rain = "🌧️ Rain", Storm = "⛈️ Storm", Fog = "🌫️ Fog", Snow = "❄️ Snow", Night = "🌙 Night match", Sunset = "🌇 Sunset" }
 
+---------------------------------------------------------------- fans
+-- Fans sit in the seats, front rows first, in club colours. Drawn on this
+-- device only. They jump up on milestones, finished jobs and full-time.
+local fanFolder = nil
+local fans = {}
+local fanVersion = 0
+local SKIN = { Color3.fromRGB(255, 224, 189), Color3.fromRGB(241, 194, 125), Color3.fromRGB(224, 172, 105), Color3.fromRGB(198, 134, 66), Color3.fromRGB(141, 85, 36), Color3.fromRGB(92, 56, 32) }
+local CASUAL = { Color3.fromRGB(30, 30, 35), Color3.fromRGB(120, 120, 125), Color3.fromRGB(25, 40, 80), Color3.fromRGB(235, 235, 235), Color3.fromRGB(80, 60, 40) }
+
+local function fanPart(size, cf, col, shape)
+	local p = Instance.new("Part")
+	p.Anchored = true; p.CanCollide = false; p.CanQuery = false; p.CanTouch = false; p.CastShadow = false
+	p.TopSurface = Enum.SurfaceType.Smooth; p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Material = Enum.Material.SmoothPlastic
+	if shape then p.Shape = shape end
+	p.Size = size; p.CFrame = cf; p.Color = col
+	p.Parent = fanFolder
+	return p
+end
+
+local function buildFans()
+	fanVersion = fanVersion + 1
+	local my = fanVersion
+	if fanFolder then fanFolder:Destroy() end
+	fans = {}
+	if not club then return end
+	fanFolder = Instance.new("Folder")
+	fanFolder.Name = "LocalFans"
+	fanFolder.Parent = workspace
+	-- wait until the stands have arrived from the server and stopped growing
+	local stadium, last, stable = nil, -1, 0
+	for _ = 1, 40 do
+		task.wait(0.5)
+		if my ~= fanVersion then return end
+		stadium = workspace:FindFirstChild("Stadium")
+		local n = 0
+		if stadium then
+			for _, d in ipairs(stadium:GetChildren()) do if d.Name == "SeatPan" then n = n + 1 end end
+		end
+		if n > 0 and n == last then stable = stable + 1 else stable = 0 end
+		last = n
+		if stable >= 2 then break end
+	end
+	if not stadium then return end
+	local pans = {}
+	for _, d in ipairs(stadium:GetChildren()) do if d.Name == "SeatPan" then table.insert(pans, d) end end
+	table.sort(pans, function(a, b) return a.Position.Y < b.Position.Y end)
+	local fill = Config.FAN_FILL[club.division] or 0.6
+	local primary, secondary = Color3.fromHex(club.primary), Color3.fromHex(club.secondary)
+	local rng = Random.new(#club.id * 31)
+	local spacing = 0.94 * S -- a fan in every other seat reads as a full row from the pitch
+	local count = 0
+	for _, pan in ipairs(pans) do
+		if count >= Config.MAX_FANS then break end
+		local n = math.floor(pan.Size.X / spacing)
+		for i = 0, n - 1 do
+			if count >= Config.MAX_FANS then break end
+			if rng:NextNumber() < fill then
+				local x = -pan.Size.X / 2 + (i + 0.5) * spacing + rng:NextNumber(-0.3, 0.3)
+				local roll = rng:NextNumber()
+				local shirt = roll < 0.6 and primary or (roll < 0.75 and secondary or CASUAL[rng:NextInteger(1, #CASUAL)])
+				local base = pan.CFrame * CFrame.new(x, 0, 0)
+				local body = fanPart(Vector3.new(1.3, 1.6, 0.8), base * CFrame.new(0, 0.85, 0.15), shirt)
+				local head = fanPart(Vector3.new(0.95, 0.95, 0.95), base * CFrame.new(0, 2.15, 0.15), SKIN[rng:NextInteger(1, #SKIN)], Enum.PartType.Ball)
+				table.insert(fans, { body, head, body.CFrame, head.CFrame })
+				count = count + 1
+				if count % 300 == 0 then
+					task.wait()
+					if my ~= fanVersion then return end
+				end
+			end
+		end
+	end
+end
+
+local jumpInfo = TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 1, true)
+local function cheer(share)
+	share = share or 0.7
+	for _, f in ipairs(fans) do
+		if math.random() < share then
+			task.delay(math.random() * 0.5, function()
+				if f[1].Parent then
+					f[1].CFrame = f[3]; f[2].CFrame = f[4]
+					TweenService:Create(f[1], jumpInfo, { CFrame = f[3] + Vector3.new(0, 1.3, 0) }):Play()
+					TweenService:Create(f[2], jumpInfo, { CFrame = f[4] + Vector3.new(0, 1.3, 0) }):Play()
+				end
+			end)
+		end
+	end
+	play(Config.SOUNDS.crowd, 1, 0.6)
+end
+
 local lastMilestone = 0
 local MILESTONES = { 10, 25, 50, 75, 90, 99 }
 local MILESTONE_TEXT = { [10] = "10% CUT! KEEP GOING", [25] = "25% CUT! A QUARTER DONE", [50] = "HALF THE PITCH CUT!", [75] = "75%! THE STRIPES ARE COMING", [90] = "90%! NEARLY THERE", [99] = "99%! FIND THE LAST BLADES!" }
@@ -2370,7 +2726,9 @@ local function refreshTop()
 	local done = workspace:GetAttribute("Progress") or 0
 	local frac = math.clamp(done / math.max(total, 1), 0, 1)
 	title.Text = string.upper(club.stadium) .. "  ·  " .. club.name
+	local jobs = workspace:GetAttribute("JobsLeft") or 0
 	sub.Text = club.division .. "  ·  " .. comma(club.capacity) .. " seats  ·  pitch " .. club.pitch[1] .. " x " .. club.pitch[2] .. " m"
+		.. (jobs > 0 and ("  ·  🧰 " .. jobs .. " pitch jobs left (hold E)") or "")
 	barFill.Size = UDim2.new(frac, 0, 1, 0)
 	local bpc = workspace:GetAttribute("BladesPerCell") or 1
 	barText.Text = string.format("%.1f%%", frac * 100) .. "  ·  " .. short(done * bpc) .. " / " .. short(total * bpc) .. " blades (est.)"
@@ -2380,6 +2738,8 @@ local function refreshTop()
 		if frac * 100 >= m and lastMilestone < m then
 			lastMilestone = m
 			announce("🔥 " .. MILESTONE_TEXT[m], 2.5)
+			play(Config.SOUNDS.job, 1.2, 0.5)
+			task.spawn(cheer, 0.8)
 		end
 	end
 	barFill.BackgroundColor3 = Color3.fromHSV((frac * 0.33 + os.clock() * 0.02) % 1, 0.7, 0.95)
@@ -2397,6 +2757,7 @@ local function refreshTop()
 end
 workspace:GetAttributeChangedSignal("Progress"):Connect(refreshTop)
 workspace:GetAttributeChangedSignal("Weather"):Connect(refreshTop)
+workspace:GetAttributeChangedSignal("JobsLeft"):Connect(refreshTop)
 
 ---------------------------------------------------------------- rain / snow / lightning
 local skyPart = Instance.new("Part")
@@ -2507,12 +2868,14 @@ local function loadFromServer()
 	local id, cutStr = GetState:InvokeServer()
 	buildGrass(id, cutStr)
 	refreshTop()
+	task.spawn(buildFans)
 end
 
 StadiumEvent.OnClientEvent:Connect(function(id)
 	task.spawn(function()
 		buildGrass(id, nil)
 		refreshTop()
+		task.spawn(buildFans)
 		intro()
 	end)
 end)
@@ -2523,11 +2886,17 @@ AnnounceEvent.OnClientEvent:Connect(function(kind, a, b, c)
 		if c then msg = msg .. "\nPROMOTED to the " .. c .. "!" end
 		msg = msg .. "\nNext: " .. b
 		announce(msg, Config.NEXT_STADIUM_DELAY)
-		if Config.SOUNDS.complete ~= "" then
-			local s = Instance.new("Sound"); s.SoundId = Config.SOUNDS.complete; s.Parent = gui; s:Play()
-		end
+		jingle()
+		task.spawn(cheer, 1)
 	elseif kind == "weather" then
 		announce("Weather: " .. (WEATHER_ICON[a] or a) .. "  ·  ×" .. tostring(workspace:GetAttribute("WeatherMult") or 1) .. " cash", 3)
+	elseif kind == "job" then
+		announce("🧰 " .. a .. " " .. b .. "!", 2.5)
+		play(c == "puddle" and Config.SOUNDS.splash or Config.SOUNDS.job, c == "puddle" and 1 or 1.5, 0.5)
+		task.spawn(cheer, 0.35)
+	elseif kind == "tool" then
+		announce("🛠 NEW TOOL: " .. string.upper(a) .. "!", 3)
+		jingle()
 	elseif kind == "info" then
 		announce(a, 3)
 	end

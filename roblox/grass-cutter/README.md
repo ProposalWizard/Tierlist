@@ -24,6 +24,24 @@ Old Trafford.
   glass boxes, roof trusses, clear roof edges, and floodlights that come on
   for night games, sunsets, storms and fog. The outside has cladding, glass
   and stair towers, with paving and car parks around the ground.
+- **Tools.** You start with scissors. Then you buy garden shears, a push
+  mower, a petrol mower, a pro cylinder mower, a ride-on mower, a tractor gang
+  mower and finally a mega harvester. Each one cuts wider and moves faster.
+- **Rough lower-league pitches.** League Two pitches come with 9 puddles to
+  drain, 5 mud patches to re-turf (both slow you down), 10 bumps to flatten,
+  7 faded lines to repaint and 2 broken goals to fix. Each division up has
+  fewer jobs, and Premier League pitches have just 2 bumps. Hold E on a job.
+  A ground only counts as done when every job and every blade is done.
+- **Real size.** A player is about 1.75 m on a real-size pitch. Stands are
+  built from the real capacity, so Old Trafford rises about 60 m high in
+  three tiers while Barnet is one low stand. Lower-league pitches default to
+  their usual smaller sizes.
+- **Fans.** Up to 3,500 fans in club colours sit in the seats, front rows
+  first (fuller grounds higher up the leagues). They jump up at milestones,
+  at finished jobs and at full time.
+- **Sounds.** Snips, pings, splashes and a finishing jingle, all from sounds
+  built into Roblox. Add a mower engine and a crowd cheer in
+  `Config.SOUNDS`.
 - **Money and upgrades.** You earn cash for every block you cut. Spend it on
   mower size, speed and cash per cut. A higher league pays more, and bad
   weather pays extra (rain ×1.5, snow ×2).

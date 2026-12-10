@@ -177,8 +177,8 @@ local function ribbonWords(club, len)
 end
 
 -- One seat block: the pan you sit on and the back behind it.
-local function seatRow(model, cf, x, w, yTop, zc, col)
-	part(model, Vector3.new(w, 0.12 * S, 0.42 * S), cf * CFrame.new(x, yTop + 0.42 * S, zc - 0.06 * S), col, M.SmoothPlastic, { shadow = false })
+local function seatRow(model, cf, x, w, yTop, zc, col, noFans)
+	part(model, Vector3.new(w, 0.12 * S, 0.42 * S), cf * CFrame.new(x, yTop + 0.42 * S, zc - 0.06 * S), col, M.SmoothPlastic, { shadow = false, name = noFans and "Part" or "SeatPan" })
 	part(model, Vector3.new(w, 0.5 * S, 0.1 * S), cf * CFrame.new(x, yTop + 0.68 * S, zc + 0.2 * S), col:Lerp(BLACK, 0.15), M.SmoothPlastic)
 end
 
@@ -195,9 +195,9 @@ local function buildStand(model, club, side, fr, seats)
 	local primary = hex(club.primary)
 
 	local lenM = len / S
-	local perRow = math.max(10, math.floor(lenM / 0.5 * 0.88))
+	local perRow = math.max(10, math.floor(lenM / 0.47 * 0.9))
 	local rows = math.floor(seats / perRow + 0.5)
-	rows = math.max(4, math.min(kop and 80 or 72, rows))
+	rows = math.max(4, math.min(120, rows))
 
 	local tiers
 	if kop or rows <= 30 then tiers = { rows }
@@ -503,10 +503,11 @@ local function buildPitch(model, club, g)
 		for _, pz in ipairs({ -gwid / 2, gwid / 2 }) do
 			part(model, Vector3.new(post, gh, post), CFrame.new(gl, gh / 2 + 0.25, pz), WHITE, M.SmoothPlastic, { name = "Post" })
 		end
-		part(model, Vector3.new(post, post, gwid + post), CFrame.new(gl, gh + 0.25, 0), WHITE, M.SmoothPlastic, { name = "Bar" })
+		local bar = part(model, Vector3.new(post, post, gwid + post), CFrame.new(gl, gh + 0.25, 0), WHITE, M.SmoothPlastic, { name = "Bar" })
+		bar:SetAttribute("End", s)
 		local depth = 2 * S
-		part(model, Vector3.new(0.1, gh, gwid), CFrame.new(gl + s * depth, gh / 2 + 0.25, 0), WHITE, M.Fabric, { transparency = 0.6, collide = false, name = "Net" })
-		part(model, Vector3.new(depth, 0.1, gwid), CFrame.new(gl + s * depth / 2, gh + 0.25, 0), WHITE, M.Fabric, { transparency = 0.6, collide = false, name = "Net" })
+		part(model, Vector3.new(0.1, gh, gwid), CFrame.new(gl + s * depth, gh / 2 + 0.25, 0), WHITE, M.Fabric, { transparency = 0.6, collide = false, name = "Net" }):SetAttribute("End", s)
+		part(model, Vector3.new(depth, 0.1, gwid), CFrame.new(gl + s * depth / 2, gh + 0.25, 0), WHITE, M.Fabric, { transparency = 0.6, collide = false, name = "Net" }):SetAttribute("End", s)
 		for _, pz in ipairs({ -gwid / 2, gwid / 2 }) do
 			part(model, Vector3.new(depth, gh, 0.1), CFrame.new(gl + s * depth / 2, gh / 2 + 0.25, pz), WHITE, M.Fabric, { transparency = 0.6, collide = false, name = "Net" })
 			beam(model, Vector3.new(gl, gh + 0.25, pz), Vector3.new(gl + s * depth, 0.25, pz), 0.08 * S, WHITE, M.SmoothPlastic)
@@ -559,8 +560,8 @@ local function buildTouchline(model, club, g)
 		local cf = CFrame.lookAt(c, c + Vector3.new(0, 0, -1))
 		part(model, Vector3.new(7 * S, 0.2 * S, 1.6 * S), cf * CFrame.new(0, 2.2 * S, 0.2 * S), GLASS, M.Glass, { transparency = 0.4 })
 		part(model, Vector3.new(7 * S, 2.2 * S, 0.2 * S), cf * CFrame.new(0, 1.1 * S, 1 * S), GLASS, M.Glass, { transparency = 0.4 })
-		seatRow(model, cf, 0, 6.6 * S, 0, 0.55 * S, hex(club.primary))
-		seatRow(model, cf, 0, 6.6 * S, 0.4 * S, 0.9 * S, hex(club.primary))
+		seatRow(model, cf, 0, 6.6 * S, 0, 0.55 * S, hex(club.primary), true)
+		seatRow(model, cf, 0, 6.6 * S, 0.4 * S, 0.9 * S, hex(club.primary), true)
 		part(model, Vector3.new(7.2 * S, 2.4 * S, 0.15 * S), cf * CFrame.new(-3.6 * S, 1.2 * S, 0.3 * S) * CFrame.Angles(0, math.rad(90), 0), GLASS, M.Glass, { transparency = 0.4 })
 		part(model, Vector3.new(7.2 * S, 2.4 * S, 0.15 * S), cf * CFrame.new(3.6 * S, 1.2 * S, 0.3 * S) * CFrame.Angles(0, math.rad(90), 0), GLASS, M.Glass, { transparency = 0.4 })
 	end
@@ -989,6 +990,80 @@ function L.cannon(m, ctx) -- Arsenal's cannon outside the ground
 	end
 end
 
+---------------------------------------------------------------- jobs on a rough pitch
+-- Lower-league pitches come with work: puddles, mud, bumps, faded lines and a
+-- broken goal. Each is a part with a hold-E prompt; GrassServer pays for it.
+local function prompt(p, action, hold)
+	local pp = Instance.new("ProximityPrompt")
+	pp.ActionText = action
+	pp.ObjectText = "Pitch job"
+	pp.HoldDuration = hold
+	pp.MaxActivationDistance = 14
+	pp.RequiresLineOfSight = false
+	pp.Parent = p
+	return pp
+end
+
+function B.buildJobs(model, club, g, seed)
+	local cond = Config.PITCH_CONDITION[club.division] or {}
+	local rng = Random.new(seed + 101)
+	local folder = Instance.new("Folder")
+	folder.Name = "Jobs"
+	folder.Parent = model
+	local jobs = {}
+	local turf = Config.TURF_HEIGHT or 1.4
+	local function spot(margin)
+		return rng:NextNumber(-g.L / 2 + margin, g.L / 2 - margin), rng:NextNumber(-g.W / 2 + margin, g.W / 2 - margin)
+	end
+	for _ = 1, cond.puddles or 0 do
+		local x, z = spot(6 * S)
+		local r = rng:NextNumber(1.6, 3.6) * S
+		local h = turf + 0.1
+		local p = part(folder, Vector3.new(h, 2 * r, 2 * r), CFrame.new(x, h / 2, z) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(70, 110, 135), M.Glass, { shape = Enum.PartType.Cylinder, transparency = 0.15, reflect = 0.35, collide = false, name = "Puddle" })
+		table.insert(jobs, { kind = "puddle", part = p, x = x, z = z, r = r, slow = 0.7, prompt = prompt(p, "Drain puddle", 2.5), label = "drained a puddle" })
+	end
+	for _ = 1, cond.mud or 0 do
+		local x, z = spot(5 * S)
+		local r = rng:NextNumber(2.4, 4.5) * S
+		local h = turf + 0.15
+		local p = part(folder, Vector3.new(h, 2 * r, 2 * r), CFrame.new(x, h / 2, z) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(96, 66, 40), M.Mud, { shape = Enum.PartType.Cylinder, collide = false, name = "Mud" })
+		table.insert(jobs, { kind = "mud", part = p, x = x, z = z, r = r, slow = 0.5, prompt = prompt(p, "Re-turf mud", 3), label = "re-turfed the mud" })
+	end
+	for _ = 1, cond.bumps or 0 do
+		local x, z = spot(3 * S)
+		local d = rng:NextNumber(1.6, 2.6) * S
+		local p = part(folder, Vector3.new(d, d, d), CFrame.new(x, turf + 0.6 - d / 2, z), Color3.fromRGB(110, 84, 52), M.Ground, { shape = Enum.PartType.Ball, name = "Bump" })
+		table.insert(jobs, { kind = "bump", part = p, x = x, z = z, r = d / 2, prompt = prompt(p, "Flatten bump", 1.5), label = "flattened a bump" })
+	end
+	local lines = {}
+	for _, d in ipairs(model:GetChildren()) do if d.Name == "Line" then table.insert(lines, d) end end
+	for _ = 1, math.min(cond.lines or 0, #lines) do
+		local i = rng:NextInteger(1, #lines)
+		local l = table.remove(lines, i)
+		l.Color = Color3.fromRGB(140, 140, 120)
+		l.Transparency = 0.6
+		l.Size = Vector3.new(l.Size.X, l.Size.Y, l.Size.Z)
+		table.insert(jobs, { kind = "line", part = l, prompt = prompt(l, "Repaint line", 1.2), label = "repainted a line" })
+	end
+	local ends = { -1, 1 }
+	for k = 1, math.min(cond.goals or 0, 2) do
+		local e = ends[k]
+		local bar, nets = nil, {}
+		for _, d in ipairs(model:GetChildren()) do
+			if d:GetAttribute("End") == e then
+				if d.Name == "Bar" then bar = d else table.insert(nets, d) end
+			end
+		end
+		if bar then
+			local fixed = bar.CFrame
+			bar.CFrame = fixed * CFrame.new(0, -0.8, 0) * CFrame.Angles(math.rad(10), 0, 0)
+			for _, n in ipairs(nets) do n.Transparency = 1 end
+			table.insert(jobs, { kind = "goal", part = bar, fixed = fixed, nets = nets, prompt = prompt(bar, "Fix the goal", 5), label = "fixed a broken goal" })
+		end
+	end
+	return jobs
+end
+
 ---------------------------------------------------------------- build everything
 function B.build(club, parent)
 	local g = B.grid(club)
@@ -1027,7 +1102,8 @@ function B.build(club, parent)
 			depths[side] = d
 			roofY = math.max(roofY, ry)
 			local lenM = fr.length / S
-			firstRows[side] = math.max(4, math.min(30, math.floor(seats / math.max(10, math.floor(lenM / 0.5 * 0.88)) + 0.5)))
+			local r = math.floor(seats / math.max(10, math.floor(lenM / 0.47 * 0.9)) + 0.5)
+			firstRows[side] = math.max(4, math.min(45, has(club, "kop", side) and r or math.ceil(r * 0.4)))
 		end
 		maxDepth = math.max(maxDepth, depths[side])
 	end
@@ -1039,7 +1115,7 @@ function B.build(club, parent)
 				local endSide = sx < 0 and "W" or "E"
 				local sideSide = sz > 0 and "N" or "S"
 				if firstRows[endSide] and firstRows[sideSide] then
-					local rows = math.min(firstRows[endSide], firstRows[sideSide], 30)
+					local rows = math.min(firstRows[endSide], firstRows[sideSide], 45)
 					buildCorner(model, club, sx * (g.gx + APRON), sz * (g.gz + APRON), rows)
 				end
 			end
@@ -1116,6 +1192,7 @@ function B.build(club, parent)
 		frames.N.cf * CFrame.new(0, roofY + 4.5 * S, -1.6 * S), hex(club.primary), M.SmoothPlastic, { name = "NameBoard" })
 	label(nameBoard, string.upper(club.stadium), contrast(hex(club.primary)))
 
+	ctx.jobs = B.buildJobs(model, club, g, seed)
 	model.Parent = parent
 	return model, g, ctx
 end
