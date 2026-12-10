@@ -13,6 +13,10 @@ def build(key,y0,title,step,hold,cap,tune=None):
         c={k:(pts(raw[n][str(y)],y) if str(y) in raw[n] else 0) for k,n in MAP.items()}
         for k in c:tot[k]+=c[k]
         steps.append(dict(name=f'{y}–{(y+1)%100:02d}',img='ball',counts=c,club={}))
+    if key=='ptspl':
+        c={'ARS':31,'MCI':27,'LIV':25,'CHE':22,'TOT':20,'MUN':11}
+        for k in c:tot[k]+=c[k]
+        steps.append(dict(name='2026–27',img='ball',counts=c,club={}))
     D=dict(c20);D.update(title=title,titleSize=(56 if 'TOP-FLIGHT' in title else 66),steps=steps,step=step,hold=hold,holdAll=False,holdFrom='',barMax=max(tot.values()),outro=7,intro=1.2,
         source='League points per season: Wikipedia club season tables (top flight only). 3 points for a win in every season; real points from 1981-82.')
     D['plus']=True;D.update(tune or {});D['plusSize']=50;D['cap']=cap;print(key,len(steps),'seasons',tot);return D
