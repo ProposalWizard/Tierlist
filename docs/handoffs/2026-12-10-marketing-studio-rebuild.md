@@ -25,6 +25,8 @@ Harry's next chat. Branch: Harry. Big, slow build: deep plan first (RUL-TEAM-009
 - Frame.io is the place drafts live and are previewed; Cloudflare stays as a source.
 - Posting from a chat: preview page first (video, thumbnail, title, description, time), then post or schedule.
 
+- Every upload pack carries a quiz tied to WORDS, not seconds (Harry, 10 Dec: "tell me exactly what time to put the quiz in ... factored into the auto updating"). Each video has quiz.json (show from word X, hide on the word that says the answer); `docs/marketing/youtube/quiz_time.py` turns it into times from the cut's voice timing. The Studio must re-run it on every new version and show the times next to the post button.
+
 ## Open questions (with my recommended answer)
 1. One key per person, scoped to spaces? Yes: a Harry key that opens kib only, so Mikey's spaces stay his.
 2. Long videos: upload straight from the chat to YouTube with a 1-hour pass from the site (avoids the 5-min limit). Yes.
