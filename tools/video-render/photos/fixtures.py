@@ -55,18 +55,18 @@ def day(im,t,y,label,rows,pn,ph):
         if hero: od.rounded_rectangle((60,y,1020,y+h),radius=22,fill=t['herofill'],outline=t['hero'],width=4)
         else: od.rounded_rectangle((60,y,1020,y+h),radius=20,fill=t['row'],outline=t['rowline'],width=2)
         im.alpha_composite(ov);dr=ImageDraw.Draw(im)
-        dr.rounded_rectangle((72,y+7,212,y+h-7),radius=13,fill=t['pill'])
-        tf=32 if hero else 28
+        dr.rounded_rectangle((72,y+7,182,y+h-7),radius=13,fill=t['pill'])
+        tf=28 if hero else 25
         if lg:
-            dr.text((142,c-(9 if hero else 8)),tm,font=font(True,tf),fill=t['pilltx'],anchor='mm');dr.text((142,c+(19 if hero else 16)),lg,font=font(True,14 if hero else 13),fill=t['tag'] if t is TH['world'] else t['acc2'],anchor='mm')
-        else: dr.text((142,c),tm,font=font(True,tf+2),fill=t['pilltx'],anchor='mm')
-        dr.text((640,c),'v',font=font(False,30 if hero else 26),fill=t['sub'],anchor='mm')
-        nf=38 if hero else 33
-        f=fit(dr,hn,225,nf);dr.text((496,c),hn,font=f,fill=(255,255,255),anchor='rm')
-        f=fit(dr,an,225,nf);dr.text((784,c),an,font=f,fill=(255,255,255),anchor='lm')
+            dr.text((127,c-(9 if hero else 8)),tm,font=font(True,tf),fill=t['pilltx'],anchor='mm');dr.text((127,c+(19 if hero else 16)),lg,font=font(True,12),fill=t['tag'] if t is TH['world'] else t['acc2'],anchor='mm')
+        else: dr.text((127,c),tm,font=font(True,tf+2),fill=t['pilltx'],anchor='mm')
+        dr.text((540,c),'v',font=font(False,30 if hero else 26),fill=t['sub'],anchor='mm')
+        nf=35 if hero else 31
+        f=fit(dr,hn,208,nf);dr.text((400,c),hn,font=f,fill=(255,255,255),anchor='rm')
+        f=fit(dr,an,208,nf);dr.text((680,c),an,font=f,fill=(255,255,255),anchor='lm')
         bs=h-(18 if hero else 14)
-        b=badge(hi,bs);im.alpha_composite(b,(543-b.width//2,c-b.height//2))
-        b=badge(ai,bs);im.alpha_composite(b,(737-b.width//2,c-b.height//2))
+        b=badge(hi,bs);im.alpha_composite(b,(446-b.width//2,c-b.height//2))
+        b=badge(ai,bs);im.alpha_composite(b,(634-b.width//2,c-b.height//2))
         y+=pitch
     return y
 kind=sys.argv[2] if len(sys.argv)>2 else 'pl'
