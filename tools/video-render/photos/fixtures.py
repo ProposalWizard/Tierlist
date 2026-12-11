@@ -7,13 +7,13 @@ R=os.path.abspath(os.path.join(os.path.dirname(__file__),'../../..'))
 BAD=os.environ.get('BADGES',R+'/.recordings/badges'); F=R+'/.recordings/fonts/'
 BRAND=R+'/tools/video-render/batch/ucl/brand.png'
 W,H=1080,1350
-PL=('THIS WEEK','PREMIER LEAGUE','12 – 14 DECEMBER 2026',[
+PL=('','PREMIER LEAGUE','12 – 14 DECEMBER 2026',[
  ('SATURDAY 12 DEC',[('15:00','Liverpool',364,'Leeds',357,''),('15:00','Ipswich',373,'Newcastle',361,''),('15:00','Fulham',370,'Brentford',337,''),('17:30','Man City',382,'Chelsea',363,'','H')]),
  ('SUNDAY 13 DEC',[('14:00','Arsenal',359,'Bournemouth',349,''),('14:00','Brighton',331,'Everton',368,''),('14:00','Sunderland',366,'Forest',393,''),('16:30','Coventry',388,'Aston Villa',362,''),('19:00','Palace',384,'Man United',360,'','H')]),
  ('MONDAY 14 DEC',[('20:00','Hull',306,'Spurs',367,'')])])
-WORLD=("THIS WEEKEND'S","BIGGEST GAMES",'AROUND THE WORLD · 12 – 13 DECEMBER',[
- ('SATURDAY 12 DEC',[('15:00','Liverpool',364,'Leeds',357,'PREMIER L.'),('16:15','PSG',160,'Paris FC',6851,'LIGUE 1','H'),('17:30','Man City',382,'Chelsea',363,'PREMIER L.','H'),('17:30','Málaga',99,'Barcelona',83,'LA LIGA')]),
- ('SUNDAY 13 DEC',[('11:30','Lazio',112,'Roma',104,'SERIE A'),('14:00','Arsenal',359,'Bournemouth',349,'PREMIER L.'),('16:30','Hoffenheim',7911,'Bayern',132,'BUNDESLIGA'),('19:00','Palace',384,'Man United',360,'PREMIER L.','H'),('19:45','Napoli',114,'AC Milan',103,'SERIE A'),('19:45','Lyon',167,'Marseille',176,'LIGUE 1'),('20:00','Real Madrid',86,'Osasuna',97,'LA LIGA')])])
+WORLD=("","BIGGEST GAMES",'AROUND THE WORLD · 12 – 13 DECEMBER',[
+ ('SATURDAY 12 DEC',[('15:00','Liverpool',364,'Leeds',357,'PREM'),('16:15','PSG',160,'Paris FC',6851,'LIGUE 1','H'),('17:30','Man City',382,'Chelsea',363,'PREM','H'),('17:30','Málaga',99,'Barcelona',83,'LA LIGA')]),
+ ('SUNDAY 13 DEC',[('11:30','Lazio',112,'Roma',104,'SERIE A'),('14:00','Arsenal',359,'Bournemouth',349,'PREM'),('16:30','Hoffenheim',7911,'Bayern',132,'BUNDESLIGA'),('19:00','Palace',384,'Man United',360,'PREM','H'),('19:45','Napoli',114,'AC Milan',103,'SERIE A'),('19:45','Lyon',167,'Marseille',176,'LIGUE 1'),('20:00','Real Madrid',86,'Osasuna',97,'LA LIGA')])])
 def font(b,s):return ImageFont.truetype(F+('Poppins-ExtraBold.ttf' if b else 'Poppins-Bold.ttf'),s)
 TH={
  'pl':dict(top=(61,25,91),bot=(30,0,34),acc=(0,255,133),acc2=(233,0,82),hdr=(0,255,133),hdrtx=(40,0,60),row=(255,255,255,30),rowline=(255,255,255,70),pill=(255,255,255),pilltx=(56,0,60),tag=(233,0,82),hero=(0,255,133,235),herofill=(0,255,133,34),sub=(210,190,235),tit=(255,255,255)),
@@ -45,7 +45,7 @@ def badge(i,size):
 def fit(dr,t,mx,s,b=True):
     while dr.textlength(t,font=font(b,s))>mx and s>18:s-=1
     return font(b,s)
-LG={'PREMIER L.':(61,25,91),'LA LIGA':(200,30,50),'SERIE A':(20,90,200),'BUNDESLIGA':(210,20,30),'LIGUE 1':(20,50,140)}
+LG={'PREM':(61,25,91),'LA LIGA':(200,30,50),'SERIE A':(20,90,200),'BUNDESLIGA':(210,20,30),'LIGUE 1':(20,50,140)}
 def day(im,t,y,label,rows,pn,ph):
     dr=ImageDraw.Draw(im);dr.rounded_rectangle((60,y,1020,y+46),radius=23,fill=t['hdr']);dr.text((540,y+23),label,font=font(True,26),fill=t['hdrtx'],anchor='mm')
     y+=54
@@ -78,15 +78,13 @@ kind=sys.argv[2] if len(sys.argv)>2 else 'pl'
 LAY=sys.argv[3] if len(sys.argv)>3 else 'mid'
 t=TH[kind];T1,T2,T3,DAYS=PL if kind=='pl' else WORLD
 im=bg(kind);dr=ImageDraw.Draw(im)
-dr.text((540,74),T1,font=font(True,78),fill=t['tit'],anchor='mm')
-dr.text((540,152),T2,font=font(True,56 if kind=='pl' else 66),fill=t['acc'],anchor='mm')
-dr.text((540,206),T3,font=font(False,26),fill=t['sub'],anchor='mm')
-top=236;PH=84
+dr.text((540,92),T2,font=font(True,96 if kind=='pl' else 100),fill=t['acc'],anchor='mm')
+dr.text((540,172),T3,font=font(False,28),fill=t['sub'],anchor='mm')
+top=212;PH=86
 allrows=[r for _,rs in DAYS for r in rs];nh=sum(1 for r in allrows if len(r)>6);nn=len(allrows)-nh
 avail=(H-96)-top-len(DAYS)*54-(len(DAYS)-1)*6-nh*PH
 PN=min(90,avail//nn);y=top
 for lab,rows in DAYS: y=day(im,t,y,lab,rows,PN,PH)+6
 br=Image.open(BRAND).convert('RGBA');sc=60/br.height;br=br.resize((int(br.width*sc),60),Image.LANCZOS)
-im.alpha_composite(br,((W-br.width)//2,H-86))
-ImageDraw.Draw(im).text((540,H-18),'UK times (GMT). Times can change.',font=font(False,18),fill=t['sub'],anchor='mm')
+im.alpha_composite(br,((W-br.width)//2,H-84))
 im.convert('RGB').save(sys.argv[1] if len(sys.argv)>1 else 'fixtures.jpg',quality=92)
