@@ -1,0 +1,29 @@
+# v50 Dele Alli: YouTube upload copy (11 Dec 2026)
+
+## Title
+Prime Dele Alli Was Better Than You Remember
+
+## Description
+At 19 he scored THAT volley at Selhurst Park. At 20 he had 18 Premier League goals and 7 assists, as a midfielder. So how good was prime Dele Alli, really?
+
+In this video: his 2016/17 season, the numbers that prove it wasn't hype, how he compares to Jude Bellingham at the same age, and what went wrong after.
+
+Do you think Dele at 20 was better than Bellingham at 20? Tell me in the comments.
+
+Subscribe for more football analysis like this.
+
+0:00 That goal
+0:33 2016/17 prime
+1:00 The numbers
+2:01 Dele vs Bellingham
+2:34 What happened next
+
+Photos: Premier League, Tottenham Hotspur, LaLiga. Stats: Premier League, Opta, Wikipedia. 3D scenes are illustrations.
+
+#DeleAlli #Tottenham #PremierLeague #Bellingham #Football
+
+## Tags
+dele alli, prime dele alli, dele alli 2016/17, dele alli goals, dele alli skills, dele alli volley crystal palace, dele alli vs bellingham, jude bellingham, tottenham, spurs, premier league, best young players premier league, what happened to dele alli, dele alli everton, football analysis, knowitball
+
+## Thumbnails (Test & Compare) — on Frame.io, December Week 2 / 005 Dele Alli / Thumbnails
+A: PRIME (T4_prime.jpg) · B: white chart (T5b_chart_white.jpg) · C: artistic (T6_tifo.jpg)
