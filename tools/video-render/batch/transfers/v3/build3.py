@@ -5,19 +5,21 @@ META=json.load(open(H+'/meta.json'))
 # key, first, last, from crest, from name, to crest, to name, spotlight colour, odds (PLACEHOLDER until Mikey gives the real ones)
 L=[('endrick','Endrick','','realmadrid','Real Madrid','milan','AC Milan','#d6192e',31),
 ('lewandowski','Robert','Lewandowski','chicago','Chicago Fire','bayern','Bayern','#e0102f',42),
-('schlotterbeck','Nico','Schlotterbeck','dortmund','Dortmund','barcelona','Barcelona','#c4286a',27),
-('kdb','Kevin','De Bruyne','napoli','Napoli','psv','PSV','#e6262c',38),
-('olise','Michael','Olise','bayern','Bayern','realmadrid','Real Madrid','#6f86c2',24),
-('abde','Abde','Ezzalzouli','realbetis','Real Betis','psg','PSG','#2a52b8',33),
-('raum','David','Raum','leipzig','Leipzig','manunited','Man United','#e2312a',29),
-('vinicius','Vinícius','Júnior','realmadrid','Real Madrid','arsenal','Arsenal','#ee1c24',21),
-('nusa','Antonio','Nusa','leipzig','Leipzig','psg','PSG','#2a52b8',36),
-('watkins','Ollie','Watkins','alhilal','Al Hilal','manunited','Man United','#e2312a',45)]
+('schlotterbeck','Nico','Schlotterbeck','dortmund','Dortmund','barcelona','Barcelona','#c4286a',16),
+('kdb','Kevin','De Bruyne','napoli','Napoli','psv','PSV','#e6262c',67),
+('olise','Michael','Olise','bayern','Bayern','realmadrid','Real Madrid','#6f86c2',14),
+('abde','Abde','Ezzalzouli','realbetis','Real Betis','psg','PSG','#2a52b8',22),
+('raum','David','Raum','leipzig','Leipzig','manunited','Man United','#e2312a',56),
+('vinicius','Vinícius','Júnior','realmadrid','Real Madrid','arsenal','Arsenal','#ee1c24',8),
+('nusa','Antonio','Nusa','leipzig','Leipzig','psg','PSG','#2a52b8',44),
+('watkins','Ollie','Watkins','alhilal','Al Hilal','manunited','Man United','#e2312a',30)]
 PCT=json.load(open(H+'/pct.json')) if os.path.exists(H+'/pct.json') else {}
+ORDER=['endrick','raum','nusa','schlotterbeck','lewandowski','kdb','vinicius','abde','watkins','olise']
+L=sorted(L,key=lambda r:ORDER.index(r[0]))
 ps=[]
 for k,fn,ln,fc,fnm,tc,tnm,col,pc in L:
     ps.append(dict(first=fn,last=ln,fromName=fnm,toName=tnm,fromCrest=f'{H}/crests/{fc}.png',toCrest=f'{H}/crests/{tc}.png',bg=col,bg2='#0b0d16',photoA=f'{H}/out/{k}_A.png',photoB=f'{H}/out/{k}_B.png',fa=META[k+'_A'],fb=META[k+'_B'],pct=PCT.get(k,pc),steps=[0],flash=['#ffffff',col,'#ffffff',col,'#ffffff']))
-D=dict(style=5,players=ps,per=2.9,intro=.2,outro=1.0,flashAt=1.15,flashLen=.9,rise=[1.1,2.4],label='TRANSFER PROBABILITY',disclaimer='ILLUSTRATIVE ODDS · NOT REAL TRANSFER NEWS',brand=R+'/batch/ucl/brand.png',brandH=70)
+D=dict(style=5,players=ps,per=3.4,intro=.2,outro=1.0,flashAt=1.15,flashLen=.8,rise=[1.1,2.4],glitch=1,brandX=26,brandY=26,label='TRANSFER PROBABILITY',disclaimer='ILLUSTRATIVE ODDS · NOT REAL TRANSFER NEWS',brand=R+'/batch/ucl/brand.png',brandH=70)
 dp=H+'/out/transfers3.json';json.dump(D,open(dp,'w'))
 env=dict(os.environ,HTML='transfers.html');os.makedirs(H+'/out',exist_ok=True)
 if len(sys.argv)>2:
@@ -31,7 +33,10 @@ def tick(f,l=.07):
 def whoosh():
     n=int(SR*.32);x=np.random.RandomState(1).randn(n);k=np.hanning(n)**1.5;b=np.convolve(x,np.ones(60)/60,'same');return .5*b*k*3
 def zap():
-    n=int(SR*.4);t=np.arange(n)/SR;return .45*np.sin(2*np.pi*(300+2500*t)*t)*np.exp(-t*6)
+    n=int(SR*.8);t=np.arange(n)/SR;rs=np.random.RandomState(5);x=np.zeros(n)
+    for i in range(0,n,int(SR*.04)):
+        L2=int(SR*rs.uniform(.01,.04));x[i:i+L2]=np.sign(rs.randn(L2))*rs.uniform(.15,.5)
+    return x*np.exp(-t*2.2)*np.where(np.sin(t*90)>-.3,1,.2)
 for i,p in enumerate(ps):
     t0=D['intro']+i*D['per']
     if i>0:add(t0-.02,whoosh())
