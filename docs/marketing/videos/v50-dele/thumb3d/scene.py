@@ -82,7 +82,7 @@ b.inputs["Subsurface Scale"].default_value = 0.01; b.inputs["Specular IOR Level"
 setmat(P["skin"], skin_m)
 so = attr_int(P["skin"], "orig"); sb = SK_BASE[so]
 mouth = ((np.abs(sb[:, 0]) < 0.026) & (np.abs(sb[:, 1] - 1.633) < 0.02) & (sb[:, 2] < CFG.get("mouth_dark_z", 0.134)) & (sb[:, 2] > 0.02)).astype(np.float32)
-mouth_del = (mouth > 0) & (sb[:, 2] < 0.126)
+mouth_del = (mouth > 0) & (sb[:, 2] < 0.130)
 ma = P["skin"].data.attributes.new("mouth", "FLOAT", "POINT"); ma.data.foreach_set("value", mouth)
 if CFG.get("jaw", 0):
     _bm = bmesh.new(); _bm.from_mesh(P["skin"].data); _ol = _bm.verts.layers.int["orig"]
@@ -264,8 +264,8 @@ if CFG.get("jaw", 0):
     up_ = sv_[(np.abs(sb_[:, 0]) < 0.008) & (np.abs(sb_[:, 1] - 1.6367) < 0.002) & (sb_[:, 2] > 0.12)]
     lo_ = sv_[(np.abs(sb_[:, 0]) < 0.008) & (sb_[:, 1] < 1.625) & (sb_[:, 1] > 1.6) & (sb_[:, 2] > 0.125)]
     mc = Vector((up_.mean(0) + lo_.mean(0)) / 2) if len(up_) and len(lo_) else Vector(up_.mean(0))
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.03, location=mc - fwd * 0.032); plug = bpy.context.object
-    plug.scale = (1.35, 1.0, 1.4); setmat(plug, mat("MouthIn", lin((28, 8, 8)), 0.6)[0])
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.03, location=mc - fwd * 0.014); plug = bpy.context.object
+    plug.scale = (1.25, 0.8, 1.3); setmat(plug, mat("MouthIn", lin((28, 8, 8)), 0.6)[0])
     plug.rotation_euler = fwd.to_track_quat("Y", "Z").to_euler()
     if False: bpy.ops.mesh.primitive_cylinder_add(radius=0.026, depth=0.009, location=Vector(up_.mean(0)) - fwd * 0.012 - Vector((0, 0, 0.004)), vertices=40); tb = bpy.context.object
     print("MOUTH", tuple(round(x, 3) for x in mc))
