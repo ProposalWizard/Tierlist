@@ -147,7 +147,7 @@ for mm_ in P["brows"].data.materials:
 # ───────────────────────── hair: a short dark curly top, faded sides ─────────────────────────
 HC = CFG.get("hair", {})
 HCEN = np.array([0.0, 1.745, 0.015])
-LINE = HC.get("line", [[0, 1.792], [30, 1.786], [50, 1.770], [66, 1.748], [76, 1.738], [100, 1.738], [125, 1.70], [155, 1.655], [180, 1.640]])
+LINE = HC.get("line", [[0, 1.776], [28, 1.772], [40, 1.758], [52, 1.732], [62, 1.718], [100, 1.716], [125, 1.69], [155, 1.665], [180, 1.655]])
 
 
 def hair_depth(p):
@@ -155,7 +155,7 @@ def hair_depth(p):
     phi = abs(math.degrees(math.atan2(p[0], p[2] - HCEN[2])))
     yl = np.interp(phi, [q[0] for q in LINE], [q[1] for q in LINE])
     d = p[1] - yl
-    if abs(p[0]) > 0.068 and p[1] < 1.742 and 70 < phi < 125: d = min(d, -0.002)  # the ears
+    if abs(p[0]) > 0.068 and p[1] < 1.722 and 66 < phi < 125: d = min(d, -0.002)  # the ears
     return d, phi
 
 
@@ -170,23 +170,24 @@ def make_hair(skin_obj, base, name, style):
     dep = {}
     for v_ in bm2.verts:
         dep[v_.index] = hair_depth(base[v_[ol]])
-    bmesh.ops.delete(bm2, geom=[f for f in bm2.faces if any(dep[v_.index][0] < -0.004 for v_ in f.verts)], context="FACES")
+    bmesh.ops.delete(bm2, geom=[f for f in bm2.faces if all(dep[v_.index][0] < -0.002 for v_ in f.verts)], context="FACES")
     bmesh.ops.delete(bm2, geom=[v_ for v_ in bm2.verts if not v_.link_faces], context="VERTS")
     bm2.normal_update()
     fade = bm2.verts.layers.float.new("fade")
     for v_ in bm2.verts:
         p = base[v_[ol]]; d, phi = hair_depth(p)
         if style == "dele":
-            top = np.clip((p[1] - 1.775) / 0.035, 0, 1) * np.clip((135 - phi) / 40, 0, 1)   # the high top
+            top = np.clip((p[1] - 1.770) / 0.030, 0, 1) * np.clip((135 - phi) / 40, 0, 1)   # the high top
             th = HC.get("side", 0.0025) + (HC.get("top", 0.03) - HC.get("side", 0.0025)) * top ** 0.8
             if phi < 25: th *= 1.0 + 0.1 * (25 - phi) / 25
         else:
             th = 0.006
         th *= np.clip((d + 0.004) / 0.008, 0.15, 1)
         v_.co = v_.co + v_.normal * th * (1.0 / skin_obj.matrix_world.to_scale()[0])
-        v_[fade] = float(np.clip((d + 0.002) / 0.008, 0, 1))
+        v_[fade] = float(np.clip((d + 0.003) / 0.010, 0, 1))
     bm2.to_mesh(me); bm2.free()
     for p_ in me.polygons: p_.use_smooth = True
+    sm = o.modifiers.new("smooth", "SUBSURF"); sm.levels = 2; sm.render_levels = 2
     return o
 
 

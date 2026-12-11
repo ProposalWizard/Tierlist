@@ -63,7 +63,13 @@ def bg_pitch(dark=0.0, seed=1):
         c = rnd.choice([(230, 230, 235), (40, 60, 120), (200, 200, 210), (90, 90, 110), (25, 35, 80)])
         cd.ellipse((x, y, x + 4, y + 5), fill=c)
     crowd = crowd.filter(ImageFilter.GaussianBlur(5))
-    im.paste(crowd, (0, 0))
+    fade = Image.new('L', (W, horizon), 255)
+    fd = ImageDraw.Draw(fade)
+    for y in range(horizon - 50, horizon):
+        fd.line((0, y, W, y), fill=int(255 * (horizon - y) / 50))
+    im.paste(crowd, (0, 0), fade)
+    # advertising-board strip where the stand meets the grass
+    d.rectangle((0, horizon - 8, W, horizon + 6), fill=(12, 18, 40))
     glow = Image.new('L', (W, H), 0)
     gd = ImageDraw.Draw(glow)
     for x in (140, 420, 860, 1140):
@@ -256,7 +262,7 @@ def r3():
     o.append((save(im, 'R3', 'b_jump_tag'), 'B: jump, right, small "2016/17" tag', 'One tiny tag, still no sentence'))
     im = paste(bg_pitch(0.15, seed=5), person('kane', 300, 700, 40, rim=(255, 255, 255)))
     o.append((save(im, 'R3', 'c_kane_hug'), 'C: Kane hug, wide, 0 words', 'Celebration photo shape (Torres 4.2M)'))
-    im = paste(bg_pitch(0.45, seed=6), person('clap', 260, 640, 120, rim=(255, 240, 200)))
+    im = paste(bg_pitch(0.5, seed=6), person('clap', 150, 640, 260, rim=(255, 240, 200)))
     o.append((save(im, 'R3', 'd_clap_lonely'), 'D: alone, clapping the crowd, 0 words', 'dodilpod shape (159 views per sub)'))
     im = bg_pitch(0.05, seed=7)
     for i, (dx, s) in enumerate([(-260, .28), (-130, .5), (0, 1.0)]):
@@ -333,7 +339,7 @@ def r5():
     g = ImageOps.grayscale(base).convert('RGB')
     m = grad((255, 255, 255), (0, 0, 0), horizontal=True).convert('L')
     im = Image.composite(base, g, m)
-    label(im, 'THEN', (50, 560), 70, bg=GRN); label(im, 'NOW?', (1000, 560 - 40), 70, bg=(210, 210, 210))
+    label(im, 'THEN', (50, 560), 70, bg=GRN); label(im, 'NOW?', (1010, 380), 70, bg=(210, 210, 210))
     o.append((save(im, 'R5', 'd_fade'), 'D: one face fading from colour to grey', 'Then vs now without a second photo'))
     return o
 
