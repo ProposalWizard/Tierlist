@@ -26,7 +26,7 @@ Tool: `scripts/marketing/concept-research/signal.py` (public YouTube search + au
 | any | almost none | **yes** | **GAP: make it today** | Cunha slip: before ours, the similar videos had 4k and 1k, nobody searched "cunha slip". The slide was viral on TikTok and the PL posted it. Ours: 174k+, 97% from Browse, 6-7% click rate. |
 | low | a few, and they **flopped** | no | **DEAD ZONE, not a gap** | Haaland touches: similar videos 88k, 1k, 1k, 0k. Ours: 1.9% click rate. |
 | high | many, recent, 100k+ | any | **CROWDED: only with a new angle** | Dele "what happened": 5+ videos at 300-611k this month. |
-| high | none on the exact angle | soft | **GAP inside a hot topic** | Dele's "World Cup 2026" daily alarm: searched ("dele alli 2026 world cup alarm"), only the 282k source clip exists, nobody built a video on it. |
+| high | none on the exact angle | soft | **GAP inside a hot topic** | Dele's "World Cup 2026" daily alarm: searched ("dele alli 2026 world cup alarm"), only the 282k source clip exists, nobody built a video on it. Harry: not a good title (11 Dec). A gap is not automatically a title; it still has to pass 3d. |
 | low | none | no | **SWING**: allowed, labelled, max 1 in 5 videos | Football Iceberg; "If you were born as X" (5k proof) |
 
 - **Similar videos tell you two things at once** (Harry): their views = interest, their count = competition. Few videos with big views = the gap. Few videos with tiny views = nobody cares.
@@ -47,6 +47,29 @@ Tool: `scripts/marketing/concept-research/signal.py` (public YouTube search + au
 6. **The beats** come from the viral moments people already know (from steps 1-3), in the Cunha outline: hook, Harry's face straight after the hook, facecam check-ins through the video. Still no script.
 7. **Write the concept card** in the video's folder as `concept.md`: the four answers with numbers and links, the idea, the beats, the verdict, and SEEN / MEASURED / NOT CHECKED on each line.
 8. **Hand it to Harry in chat in full**, then the script phase starts.
+
+## 3b. Finish ALL the research before the idea (Harry, 11 Dec 2026)
+
+*"finish all research and audience data before building, you may find out more about what people want to know/see."*
+Do not offer a title until every source below is read, or marked blocked:
+- **The signal post:** its text, numbers (views, likes, replies) and pictures. `api.fxtwitter.com/<user>/status/<id>` reads a public X post without a login (the post only; NOT the replies).
+- **The audience's own words:** replies to the post, top YouTube comments on the 3 biggest similar videos, TikTok comments, Reddit threads. From a cloud session X replies, YouTube comments (403) and Reddit (bot page) are all BLOCKED (seen 11 Dec 2026). Never get round a login wall. Ask Harry for screenshots or pasted comments in one line, and say the idea is waiting on them.
+- **The searches** (step 1), **similar videos** (step 3), **the trigger** (step 4).
+
+## 3c. Look at other sports for the gap (Harry, 11 Dec 2026)
+
+*"seeing smth the NFL or other sports did (like the iceberg) and finding gaps is great."*
+For every format idea, run the same search with the other sport's word: `signal.py idea "nfl iceberg"` against `"football iceberg"`. A format that is big in NFL/NBA/F1 and missing in football is a gap (NFL iceberg 443k in the last 12 months; the football ones are dark/creepy only).
+
+## 3d. Title and thumbnail rules (from the two references Harry sent, 11 Dec 2026)
+
+- **A strong opinion, not a statement** (MrBeast, via TikTok ZN8CuU3MG): not "I like bananas" but "bananas are the best goddamn food on the planet". The title should make people say "what did he just say?". A soft "Why X does Y" is the "I like bananas" version.
+- **Simple: say what they get** (TikTok ZN8CuyALX).
+- **Thumbnails are scanned top-left to bottom-right:** the main thing (text, an object, a result) on the LEFT, the face on the RIGHT.
+- **The first line of the video confirms the click:** it is the title, or its follow-up.
+- **Upload 3 completely different thumbnails** to Test & Compare, then build the next versions around the winner.
+- **Write the intro so it can be pitched from more than one angle**, so the 3 thumbnails can each sell a different angle.
+- Under 3% click rate, YouTube pushes a video slowly (the creator's claim, not measured by us; our Haaland was 1.9%, Cunha 6-7%).
 
 ## 4. Checking a whole plan or bank
 
