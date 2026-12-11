@@ -215,6 +215,13 @@ def pose(arm, P, out=0.0, curl=None, thumb=0.0):
         tgt = t_open.lerp(t_shut, thumb).normalized()
         _aim(pb[side + "HandThumb1"], pb[side + "HandThumb2"], tgt)
         _aim(pb[side + "HandThumb2"], pb[side + "HandThumb3"], tgt.lerp(t_shut, 0.25 * thumb).normalized())
+    # girth: thicker arms and neck (bone length kept: y scale 1); head and hands keep their own size
+    ga, gn = P.get("arm_girth", 1.0), P.get("neck_girth", 1.0)
+    for side in ("Left", "Right"):
+        gf = P.get("fore_girth", ga)
+        pb[side + "Arm"].scale = (ga, 1.0, ga); pb[side + "ForeArm"].scale = (gf / ga, 1.0, gf / ga)
+        arm.data.bones[side + "Hand"].inherit_scale = "NONE" if (ga != 1.0 or gf != 1.0) else "FULL"
+    pb["neck"].scale = (gn, 1.0, gn); arm.data.bones["Head"].inherit_scale = "NONE" if gn != 1.0 else "FULL"
     _upd()
 
 

@@ -28,6 +28,12 @@ def conv(a):
 W = dict(hero.SHAPES); W.update(CFG.get("shapes", {}))
 H = hero.build(weights=W, brushes=[tuple(b) for b in CFG.get("sculpt", [])], posep=CFG.get("pose", {}))
 arm = H["arm"]
+# the chest skin under the shirt never shows: take it out so nothing pokes through the cloth
+import bmesh as _b0
+_sk = H["skin"]; _bm = _b0.new(); _bm.from_mesh(_sk.data)
+_pl = _bm.verts.layers.int["part"]; _ol = _bm.verts.layers.int["orig"]; _rr = H["skin_rest"]
+_del = [v for v in _bm.verts if hero.PARTS[v[_pl]] == "skin.torso" and _rr[v[_ol]][1] < CFG.get("torso_cut", 1.43)]
+_b0.ops.delete(_bm, geom=_del, context="VERTS"); _bm.to_mesh(_sk.data); _bm.free(); print("torso verts cut", len(_del))
 print("BUILT", round(time.time() - T0, 1), "s", H["fit"])
 
 
@@ -79,7 +85,9 @@ for o in (H["skin"],):
         t = nt.nodes.new("ShaderNodeTexImage"); t.image = img
         hs = nt.nodes.new("ShaderNodeHueSaturation"); hs.inputs["Saturation"].default_value = CFG.get("skin_sat", 0.9)
         hs.inputs["Value"].default_value = CFG.get("skin_val", 1.05)
-        nt.links.new(t.outputs[0], hs.inputs["Color"]); nt.links.new(hs.outputs[0], b.inputs["Base Color"])
+        ev_ = nt.nodes.new("ShaderNodeMix"); ev_.data_type = "RGBA"; ev_.inputs[0].default_value = CFG.get("skin_even", 0.35)
+        ev_.inputs[7].default_value = lin(CFG.get("skin_tone", (226, 170, 145)))
+        nt.links.new(t.outputs[0], ev_.inputs[6]); nt.links.new(ev_.outputs[2], hs.inputs["Color"]); nt.links.new(hs.outputs[0], b.inputs["Base Color"])
     b.inputs["Subsurface Weight"].default_value = 0.2; b.inputs["Subsurface Radius"].default_value = (1.0, 0.35, 0.2)
     b.inputs["Subsurface Scale"].default_value = 0.012; b.inputs["Specular IOR Level"].default_value = 0.45
     setmat(o, m)
@@ -110,6 +118,21 @@ mixk.inputs[6].default_value = SKY; Lk(nz.outputs["Fac"], mixk.inputs[7])
 mixn = N.new("ShaderNodeMix"); mixn.data_type = "RGBA"; Lk(al.outputs[0], mixn.inputs[0]); Lk(mixk.outputs[2], mixn.inputs[6]); Lk(ti.outputs["Color"], mixn.inputs[7])
 Lk(mixn.outputs[2], b.inputs["Base Color"])
 bm_ = N.new("ShaderNodeBump"); bm_.inputs["Strength"].default_value = 0.15; bm_.inputs["Distance"].default_value = 0.0005; Lk(nz.outputs["Fac"], bm_.inputs["Height"]); Lk(bm_.outputs[0], b.inputs["Normal"])
+sh = H["shirt"]; srest = REST_SHIRT = hero.REST["Body.tee"]
+so_ = np.zeros(len(sh.data.vertices), dtype=np.int32); sh.data.attributes["orig"].data.foreach_get("value", so_)
+import bmesh as _bm
+bb = _bm.new(); bb.from_mesh(sh.data); bnd = {v.index for e_ in bb.edges if e_.is_boundary for v in e_.verts}; bb.free()
+pr = srest[so_]; bidx = np.array(sorted(bnd))
+neck_b = bidx[pr[bidx][:, 1] > 1.45]; cuff_b = bidx[(np.abs(pr[bidx][:, 0]) > 0.17) & (pr[bidx][:, 1] > 1.1)]
+trim = np.zeros(len(pr), dtype=np.float32)
+for grp, wd in ((neck_b, K.get("collar_w", 0.016)), (cuff_b, K.get("cuff_w", 0.018))):
+    if len(grp):
+        dd = np.min(np.linalg.norm(pr[:, None, :] - pr[grp][None, :, :], axis=2), axis=1); trim = np.maximum(trim, (dd < wd).astype(np.float32))
+ta = sh.data.attributes.new("trim", "FLOAT", "POINT"); ta.data.foreach_set("value", trim)
+atn = N.new("ShaderNodeAttribute"); atn.attribute_name = "trim"
+mixt = N.new("ShaderNodeMix"); mixt.data_type = "RGBA"; Lk(atn.outputs["Fac"], mixt.inputs[0]); Lk(mixn.outputs[2], mixt.inputs[6])
+mixt.inputs[7].default_value = lin(K.get("trim", (28, 44, 80))); Lk(mixt.outputs[2], b.inputs["Base Color"])
+print("trim verts", int(trim.sum()), "neck", len(neck_b), "cuffs", len(cuff_b))
 setmat(H["shirt"], m)
 H["shirt"].data.polygons.foreach_set("use_smooth", [True] * len(H["shirt"].data.polygons))
 # place the number on the chest (posed world): x = body middle, height = chest
@@ -184,15 +207,13 @@ bvh_rest = BVHTree.FromPolygons([Vector(x) for x in rs.tolist()], [tuple(t) for 
 C = np.array(HC.get("centre", [0.0, 1.715, 0.035]))
 
 
-def ythr(z):
-    pts = HC.get("hairline", [[0.13, 1.79], [0.10, 1.784], [0.06, 1.762], [0.03, 1.735], [0.0, 1.70], [-0.03, 1.655], [-0.06, 1.62]])
-    zs = [p[0] for p in pts][::-1]; ys = [p[1] for p in pts][::-1]
-    return np.interp(z, zs, ys)
-
-
-def is_scalp(p):
-    if p[1] < ythr(p[2]): return False
-    if abs(p[0]) > HC.get("ear_x", 0.071) and p[1] < HC.get("ear_top", 1.735) and p[2] > -0.01: return False
+def is_scalp(p, inset=0.0):
+    """Hairline by the angle round the head (0 = middle of the forehead, 180 = the nape)."""
+    phi = abs(math.degrees(math.atan2(p[0], p[2] - C[2])))
+    pts = HC.get("hairline2", [[0, 1.797], [30, 1.791], [48, 1.768], [62, 1.738], [72, 1.705], [82, 1.705], [92, 1.738], [118, 1.705], [150, 1.665], [180, 1.645]])
+    y = np.interp(phi, [q[0] for q in pts], [q[1] for q in pts])
+    if p[1] < y + inset: return False
+    if abs(p[0]) > HC.get("ear_x", 0.071) and p[1] < HC.get("ear_top", 1.735) and 72 < phi < 120: return False
     return True
 
 
@@ -213,13 +234,14 @@ def slerp(a, b, t):
 
 
 rng = np.random.default_rng(7)
-scalp_tris = [t for t in tri if all(is_scalp(rs[i]) for i in t)]
-st = np.array(scalp_tris)
+scalp_tris = [t for t in tri if all(is_scalp(rs[i], HC.get("cap_inset", 0.004)) for i in t)]
+st = np.array([t for t in tri if any(is_scalp(rs[i]) for i in t)])
 areas = np.linalg.norm(np.cross(rs[st[:, 1]] - rs[st[:, 0]], rs[st[:, 2]] - rs[st[:, 0]]), axis=1) / 2
 NSTR = HC.get("strands", 9000)
-pick = rng.choice(len(st), NSTR, p=areas / areas.sum())
-ab = rng.random((NSTR, 2)); flip = ab.sum(1) > 1; ab[flip] = 1 - ab[flip]
+pick = rng.choice(len(st), NSTR * 2, p=areas / areas.sum())
+ab = rng.random((NSTR * 2, 2)); flip = ab.sum(1) > 1; ab[flip] = 1 - ab[flip]
 roots = rs[st[pick, 0]] + ab[:, :1] * (rs[st[pick, 1]] - rs[st[pick, 0]]) + ab[:, 1:] * (rs[st[pick, 2]] - rs[st[pick, 0]])
+roots = np.array([r for r in roots if is_scalp(r)])[:NSTR]
 bdir = np.array(HC.get("bun_dir", [0.0, 0.72, -0.69])); bdir /= np.linalg.norm(bdir)
 BR = HC.get("bun_r", 0.034)
 Sb = surf(bdir, 0.0); Tie = Sb + bdir * 0.006; Bc = Sb + bdir * (BR * 0.95)
@@ -234,7 +256,7 @@ for r in roots:
     for k in range(KP):
         t = k / (KP - 1)
         d = slerp(dr, bdir, t)
-        off = HC.get("lift", 0.0012) + vol * math.sin(math.pi * min(1, t * 1.1)) * (0.6 + 0.4 * (r[2] > 0.09)) + 0.004 * t ** 3
+        off = HC.get("lift", 0.0010) + vol * math.sin(math.pi * min(1, t * 1.1)) * min(1, t * 3) + 0.004 * t ** 3
         p = surf(d, off) + jit * math.sin(math.pi * t) + 0.0006 * math.sin(ph + t * 9) * np.cross(d, bdir) / (np.linalg.norm(np.cross(d, bdir)) + 1e-6)
         pts.append(p)
     pts[-1] = Tie + (pts[-2] - Tie) * 0.2
@@ -264,7 +286,7 @@ allp = to_world(np.concatenate(strands))
 hc.position_data.foreach_set("vector", allp.astype(np.float32).reshape(-1))
 rad = hc.attributes.get("radius") or hc.attributes.new("radius", "FLOAT", "POINT")
 tt = np.tile(np.linspace(0, 1, KP), len(strands))
-radv = (HC.get("strand_r", 0.00045) * (1 - 0.6 * tt ** 2)).astype(np.float32)
+radv = (HC.get("strand_r", 0.00045) * (0.35 + 0.65 * np.minimum(1, tt * 6)) * (1 - 0.6 * tt ** 2)).astype(np.float32)
 rad.data.foreach_set("value", radv)
 ho = bpy.data.objects.new("Hair", hc); sc.collection.objects.link(ho)
 hm_ = bpy.data.materials.new("HairMat"); hm_.use_nodes = True; nt = hm_.node_tree; N = nt.nodes; Lk = nt.links.new
@@ -276,22 +298,37 @@ b.inputs["Coat Weight"].default_value = 0.0
 Lk(cr.outputs[0], b.inputs["Base Color"])
 hc.materials.append(hm_)
 # an under-layer: the scalp itself in hair colour, so no skin shows between strands
-cap_ids = sorted({i for t in scalp_tris for i in t})
+cap_tris = [tuple(t) for t in st.tolist()]
+cap_ids = sorted({i for t in cap_tris for i in t})
 remap = {i: k for k, i in enumerate(cap_ids)}
 nrm = rs[cap_ids] - C; nrm /= np.linalg.norm(nrm, axis=1)[:, None]
 capv = to_world(rs[cap_ids] + nrm * HC.get("cap_off", 0.0016))
-cm = bpy.data.meshes.new("Cap"); cm.from_pydata([tuple(x) for x in capv], [], [tuple(remap[i] for i in t) for t in scalp_tris])
+cm = bpy.data.meshes.new("Cap"); cm.from_pydata([tuple(x) for x in capv], [], [tuple(remap[i] for i in t) for t in cap_tris])
 for p in cm.polygons: p.use_smooth = True
+def above_line(p):
+    for k in range(0, 41):
+        if not is_scalp(p + np.array([0, -0.001 * k, 0])): return k * 0.001
+    return 0.04
+def below_line(p):
+    for k in range(0, 41):
+        if is_scalp(p + np.array([0, 0.001 * k, 0])): return -k * 0.001
+    return -0.04
+hl = np.array([above_line(rs[i]) if is_scalp(rs[i]) else below_line(rs[i]) for i in cap_ids], dtype=np.float32)
+ha = cm.attributes.new("hl", "FLOAT", "POINT"); ha.data.foreach_set("value", hl)
 co = bpy.data.objects.new("Cap", cm); sc.collection.objects.link(co)
 cmat, cb = mat("CapMat", lin(HC.get("col_cap", (110, 80, 45))), 0.55)
 cnz = cmat.node_tree.nodes.new("ShaderNodeTexWave"); cnz.wave_type = "BANDS"; cnz.inputs["Scale"].default_value = 260; cnz.inputs["Distortion"].default_value = 6
 cmx = cmat.node_tree.nodes.new("ShaderNodeMix"); cmx.data_type = "RGBA"; cmx.inputs[0].default_value = 0.5
 cmx.inputs[6].default_value = lin(HC.get("col_cap", (110, 80, 45))); cmx.inputs[7].default_value = lin(HC.get("col_dark", (120, 88, 50)))
 cmat.node_tree.links.new(cnz.outputs["Fac"], cmx.inputs[0]); cmat.node_tree.links.new(cmx.outputs[2], cb.inputs["Base Color"])
+han = cmat.node_tree.nodes.new("ShaderNodeAttribute"); han.attribute_name = "hl"
+mr = cmat.node_tree.nodes.new("ShaderNodeMapRange"); mr.inputs["From Min"].default_value = HC.get("fade0", 0.0); mr.inputs["From Max"].default_value = HC.get("fade1", 0.007)
+cmat.node_tree.links.new(han.outputs["Fac"], mr.inputs["Value"]); cmat.node_tree.links.new(mr.outputs[0], cb.inputs["Alpha"])
+cmat.blend_method = "HASHED"; cmat.shadow_method = "HASHED"
 setmat(co, cmat)
 # the bun's core and the band
 bpy.ops.mesh.primitive_uv_sphere_add(radius=BR * 0.8, location=tuple(to_world(Bc)[0])); core = bpy.context.object
-core.scale = (scale * 1.05, scale * 1.05, scale * 1.05); setmat(core, cmat)
+core.scale = (scale * 1.05, scale * 1.05, scale * 1.05); setmat(core, mat("BunCore", lin(HC.get("col_cap", (110, 80, 45))), 0.55)[0])
 bpy.ops.mesh.primitive_torus_add(major_radius=0.011, minor_radius=0.0028, location=tuple(to_world(Tie + bdir * 0.002)[0]))
 band = bpy.context.object
 band.rotation_euler = Vector(L3 @ bdir).to_track_quat("Z", "Y").to_euler()
@@ -346,16 +383,27 @@ lamps = []
 for i in range(ST.get("lamps", 120)):
     a = 2 * math.pi * i / ST.get("lamps", 120)
     x = PC[0] + 77 * math.cos(a) * 1.25; y = PC[1] + 77 * math.sin(a)
-    bpy.ops.mesh.primitive_plane_add(size=1.6, location=(x, y, 37.2)); lp = bpy.context.object
-    lp.rotation_euler = (math.radians(70), 0, a + math.pi / 2); setmat(lp, lamp); lamps.append(lp)
+    side_w = np.interp(x, ST.get("lamp_x", [-60, 0, 60]), ST.get("lamp_w", [0.25, 0.6, 1.0]))
+    if side_w <= 0.01: continue
+    bpy.ops.mesh.primitive_plane_add(size=ST.get("lamp_size", 1.6), location=(x, y, 37.2)); lp = bpy.context.object
+    lp.rotation_euler = (math.radians(70), 0, a + math.pi / 2)
+    setmat(lp, emit_mat("Lamp", (1.0, 0.97, 0.92, 1), ST.get("lamp_power", 60) * side_w)); lamps.append(lp)
 # a few players far off, and a ball
 team_a = lin(ST.get("team_a", (108, 171, 221))); team_b = lin(ST.get("team_b", (150, 25, 35)))
 def player(x, y, col, lean=0.0):
     bpy.ops.mesh.primitive_cylinder_add(radius=0.22, depth=0.75, location=(x, y, 1.25)); body = bpy.context.object
     bpy.ops.mesh.primitive_cylinder_add(radius=0.16, depth=0.85, location=(x, y, 0.45)); legs = bpy.context.object
     bpy.ops.mesh.primitive_uv_sphere_add(radius=0.12, location=(x, y + 0.05 * lean, 1.75)); head = bpy.context.object
-    setmat(body, mat("pa", col, 0.6)[0]); setmat(legs, mat("pl", lin((230, 230, 230)), 0.6)[0]); setmat(head, mat("ph", lin((170, 120, 90)), 0.6)[0])
+    pm_, pb_ = mat("pa", col, 0.6); pb_.inputs["Emission Color"].default_value = col; pb_.inputs["Emission Strength"].default_value = ST.get("player_glow", 0.4)
+    setmat(body, pm_); setmat(legs, mat("pl", lin((230, 230, 230)), 0.6)[0]); setmat(head, mat("ph", lin((170, 120, 90)), 0.6)[0])
     for o in (body, legs, head): o.rotation_euler = (lean, 0, 0)
+CMc = CFG.get("camera", {}); _az = math.radians(CMc.get("az", 24)); _d = CMc.get("dist", 3.3)
+_cam = np.array([_d * math.sin(_az), -_d * math.cos(_az)]); _dir = -_cam / np.linalg.norm(_cam)
+def from_cam(D, Lr): q = _cam + _dir * D + np.array([_dir[1], -_dir[0]]) * Lr; return float(q[0]), float(q[1])
+for (D, Lr, t, l) in ST.get("players_cam", []):
+    x, y = from_cam(D, Lr); player(x, y, team_a if t == 0 else team_b, l)
+if "ball_cam" in ST:
+    bx_, by_ = from_cam(*ST["ball_cam"]); bpy.ops.mesh.primitive_uv_sphere_add(radius=0.11, location=(bx_, by_, 0.11)); setmat(bpy.context.object, mat("Ball2", (0.9, 0.9, 0.9, 1), 0.4)[0])
 for (x, y, t, l) in ST.get("players", [[-14, 34, 0, 0.15], [-8, 42, 1, 0.1], [-19, 47, 1, -0.1], [-3, 52, 0, 0.2], [6, 39, 1, 0.12], [11, 48, 0, -0.1], [-26, 56, 0, 0.1], [2, 60, 1, 0.0]]):
     player(x, y, team_a if t == 0 else team_b, l)
 bpy.ops.mesh.primitive_uv_sphere_add(radius=0.11, location=tuple(ST.get("ball", [-10, 40, 0.11]))); setmat(bpy.context.object, mat("Ball", (0.9, 0.9, 0.9, 1), 0.4)[0])
@@ -382,13 +430,15 @@ if ST.get("haze", 0.0) > 0:
 # ───────────────────────── lights on him ─────────────────────────
 LT = CFG.get("lights", {})
 head_w = to_world([0, 1.70, 0.04])[0]
-def area(name, loc, energy, col, size, tgt=None):
-    l = bpy.data.lights.new(name, "AREA"); l.energy = energy; l.color = col; l.size = size; l.shape = "DISK"
+def area(name, loc, energy, col, size, tgt=None, spread=180):
+    l = bpy.data.lights.new(name, "AREA"); l.energy = energy; l.color = col; l.size = size; l.shape = "DISK"; l.spread = math.radians(spread)
     o = bpy.data.objects.new(name, l); sc.collection.objects.link(o); o.location = loc
     t = Vector(tgt if tgt is not None else (head_w[0], head_w[1], head_w[2] - 0.35))
     o.rotation_euler = (t - Vector(loc)).to_track_quat("-Z", "Y").to_euler(); return o
 for nm, d in LT.items():
-    area(nm, d["loc"], d["e"], tuple(d.get("col", (1, 1, 1))), d.get("size", 1.0), d.get("tgt"))
+    tg = d.get("tgt")
+    if tg == "head": tg = tuple(head_w)
+    area(nm, d["loc"], d["e"], tuple(d.get("col", (1, 1, 1))), d.get("size", 1.0), tg, d.get("spread", 180))
 
 # ───────────────────────── render ─────────────────────────
 sc.render.engine = "BLENDER_EEVEE"; ee = sc.eevee
