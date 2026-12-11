@@ -223,8 +223,8 @@ def cam_shot(p, intro=None, punch=False):
                 im = rgba(tint(intro(t, 99, 99), 0.0, 0.8)); q = C.q_glyph(330); s = back_out(u / 0.3)
                 if s > 0.02: im.alpha_composite(q.resize((int(q.width * s), int(q.height * s))), (int(W / 2 - q.width * s / 2), int(H / 2 - q.height * s / 2)))
                 return im.convert('RGB')
-            if u < 0.75: return Image.new('RGB', (W, H), (0, 0, 0))
-            im = zoom_c(cam_img(t, u, dur, line), 1.0); return Image.blend(Image.new('RGB', (W, H)), im.convert('RGB'), (u - 0.75) / 0.15)
+            a0 = rgba(tint(intro(t, 99, 99), 0.0, 0.8)).convert('RGB'); im = zoom_c(cam_img(t, u, dur, line), 1.0).convert('RGB')
+            return Image.blend(a0, im, min(1.0, (u - 0.55) / 0.35))
         k = sstep(0, 1, u / max(2.0, dur)); z = 1.0 + (0.12 if intro else 0.05) * k
         if punch and u < 0.3: z += 0.25 * (1 - eout(u / 0.3))          # zoom punch in
         im = zoom_c(cam_img(t, u, dur, line), z, W / 2, H * 0.4).convert('RGB')
@@ -294,7 +294,7 @@ def dele_vs_q(t, u, dur):
 def roadmap4(t, u, dur):
     im = fx.tifo_bg().convert('RGBA'); d = ImageDraw.Draw(im)
     keys = [min(at("Dele Alli's twenty-sixteen"), t - u + 0.2), at('The numbers that prove'), at('How he compares'), at('And what happened next')]
-    names = ['2016/17 PRIME', 'THE NUMBERS', "TODAY'S STARS ?", 'WHAT HAPPENED NEXT']
+    names = ['2016/17 PRIME', 'THE NUMBERS', '? ? ?', 'WHAT HAPPENED NEXT']
     x0, x1, y = 160, W - 160, 830; seg = (x1 - x0) / 4
     d.rounded_rectangle([x0, y, x1, y + 34], 17, fill=(54, 60, 72), outline=DARK, width=4)
     for i in (2, 0, 1, 3):           # part 3 first: Bellingham's arms go BEHIND the pictures next to him (Harry, 11 Dec)
@@ -550,13 +550,13 @@ SHOTS = [
     (P(13) - 0.1, eight, 'keeper'),
     (max(P(14) - 0.1, at_end('eight in six') + 0.5), legends, 'flip'),
     (P(16) - 0.1, SLOW, 'ball'),
-    (P(17) - 0.15, cam_shot(17, punch=True), 'whip'),
+    # (P(17) cam shot removed, Harry 11 Dec: "1:48 doesn't need to stay on my face"; the slowed flick plays on)
     (P(18) - 0.1, europe, 'runner'),
     (P(19) - 0.1, reveal, 'net'),
     (P(20) - 0.1, comments_then_vs, 'flip'),
     (P(23) - 0.15, cam_shot(23), 'flip'),
     (P(24) - 0.1, montage(), 'whip'),
-    (P(25) - 0.1, cam_shot(25, punch=True), None),
+    (P(25) - 0.1, cam_shot(25, punch=True), 'flip'),
     (P(26) - 0.1, questions(), 'runner'),
     (P(27) - 0.15, cam_shot(27), 'net'),
     (P(28) - 0.1, END, 'whip'),          # not 'ball': its green circle sat on Harry's face
@@ -566,7 +566,7 @@ _tf = SHOTS[_fi][0]; SHOTS[_fi] = (_tf, freeze_of(S3.real_madrid, _tf, _tf - SHO
 STARTS = [s for s, _, _ in SHOTS]
 STARTS_EIGHT[0] = [s for s, f, _ in SHOTS if f is eight][0]
 assert STARTS == sorted(STARTS), [round(s, 2) for s in STARTS]
-fx.setup([('1 · 2016/17 PRIME', P(6)), ('2 · THE NUMBERS', P(11)), ("3 · TODAY'S STARS ?", P(19)), ('4 · WHAT HAPPENED NEXT', P(24))], P(5), TOTAL)
+fx.setup([('1 · 2016/17 PRIME', P(6)), ('2 · THE NUMBERS', P(11)), ('3 · ? ? ?', P(19)), ('4 · WHAT HAPPENED NEXT', P(24))], P(5), TOTAL)
 CAM_SHOT = {k for k, (_, f, _) in enumerate(SHOTS) if getattr(f, '__qualname__', '').startswith('cam_shot')}
 
 TR = 0.6

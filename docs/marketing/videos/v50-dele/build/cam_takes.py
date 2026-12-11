@@ -84,6 +84,7 @@ def guide_spans():
     return f'{D}/vo.mp3', out
 
 PRE, POST, FADE = 0.12, 0.20, 0.015
+MAXP, KEEP = 0.4, 0.13
 def bounds(ws, i0, j, prev_b):
     """Clip edges from the word times: ~0.12 s before the first word and ~0.20 s after the last, never into a neighbouring
     raw word (a retake or chatter), and never re-using words the previous clip already played."""
@@ -136,9 +137,9 @@ TAKES = [
     (128, 151, 81.62),               # 1:21.6 For me ... anyone in world football today. (whisper puts "For" at 77.44; it is at 81.7)
     (152, 180),                      # 1:37.46 And I would go as far as to say ... in the Premier League ever.
     (215, 237),                      # 2:09.50 Today, Dele Alli's 2016-17 prime ... what happened next.
-    ('gap', 3.5),                    # the Premier League post line: not recorded
+    ('gap', 1.5),                    # the Premier League post line: not recorded (Harry: 37-39 s too long, cut to 1.5)
     (242, 261),                      # 2:25.56 Garth Crooks
-    (315, 355),                      # 3:02.28 He scored two headers ... won the Champions League twice running.
+    (315, 355, 182.85),              # 3:02.28 (starts after the stray "Again," at 182.35-182.6) He scored two headers ... won the Champions League twice running.
     (396, 414),                      # 3:29.34 But a few great goals ... So how good were his numbers really?
     ('gap', 3.5),                    # 2016/17, 37 games, 18 goals, 7 assists, midfielder: not recorded
     (423, 432),                      # 3:43.52 Young Player of the Year
@@ -152,7 +153,7 @@ TAKES = [
     (1015, 1035),                    # 7:45.14 Bellingham 19 in 28 / Dele 18 in 37
     (1036, 1058),                    # 7:55.58 scored more often ... top five football.
     (1059, 1071),                    # 8:05.76 So, saying Dele over Bellingham at that age, honestly, it's not a stretch.
-    ('gap', 3.5),                    # the Everton -> Ballon d'Or montage line: not recorded
+    ('gap', 7.0),                    # (Harry: montage too quick, 3.5 -> 7.0) the Everton -> Ballon d'Or montage line: not recorded
     (1086, 1089),                    # 8:21.28 So, what went wrong?
     (1090, 1118),                    # 8:24.24 the four questions
     (1121, 1138),                    # 8:40.50 free agent
@@ -171,8 +172,20 @@ def cut_list(raw, ws, out, takes=TAKES):
             i0, j = tk[0], tk[1]; a, b = bounds(ws, i0, j, prev_b)
             if len(tk) > 2: a = tk[2]
             prev_b = b; log.append((round(a, 2), round(b, 2), ' '.join(w[0].strip() for w in ws[i0:j + 1])))
-            cmd = ['ffmpeg', '-v', 'error', '-y', '-ss', f'{a:.3f}', '-i', raw, '-t', f'{b - a:.3f}', '-vf', 'fps=30,scale=1280:720,setsar=1',
-                   '-af', f'aresample=48000,afade=t=in:d={FADE},afade=t=out:st={b - a - FADE:.3f}:d={FADE}', '-ac', '1']
+            # Harry 11 Dec: "too long between talking" -> any pause over MAXP inside a take is cut down to ~2*KEEP
+            segs = []; s0 = a
+            for m in range(i0, j):
+                if ws[m + 1][1] - ws[m][2] > MAXP and ws[m][2] > s0: segs.append((s0, ws[m][2] + KEEP)); s0 = ws[m + 1][1] - KEEP
+            segs.append((s0, b))
+            parts = []
+            for q, (sa, sb) in enumerate(segs):
+                g = f'{tmp}/{k:03d}_{q:02d}.mp4'
+                subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{sa:.3f}', '-i', raw, '-t', f'{sb - sa:.3f}', '-vf', 'fps=30,scale=1280:720,setsar=1',
+                                '-af', f'aresample=48000,afade=t=in:d={FADE},afade=t=out:st={sb - sa - FADE:.3f}:d={FADE}', '-ac', '1',
+                                '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', g], check=True)
+                parts.append(g)
+            open(f'{tmp}/sub.txt', 'w').write(''.join(f"file '{g}'\n" for g in parts))
+            cmd = ['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{tmp}/sub.txt']
         subprocess.run(cmd + ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', f], check=True); lst.append(f)
     open(f'{tmp}/list.txt', 'w').write(''.join(f"file '{f}'\n" for f in lst))
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{tmp}/list.txt', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19',
