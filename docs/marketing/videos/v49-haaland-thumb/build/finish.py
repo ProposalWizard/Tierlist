@@ -50,3 +50,22 @@ mark(b); save(b, 'B_10_touches_0_shots')
 c = Image.open(f'{R}/higgs/city_a.png').convert('RGB').resize((W, H), Image.LANCZOS)
 mark(c); save(c, 'C_clean')
 print('ok')
+
+# Round 2 (Harry, 11 Dec: "I don't rlly rate the tags - something more pulling"): hooks, not stats.
+RED = (255, 60, 60)
+d1 = base.copy(); d = ImageDraw.Draw(d1)
+word(d, (110, 280), 'LAZY...', 300, RED)
+word(d, (110, 640), 'OR GENIUS?', 190, YEL)
+mark(d1); save(d1, 'D_lazy_or_genius')
+
+e = base.copy(); d = ImageDraw.Draw(e)
+word(d, (110, 300), "HE DOESN'T", 200, WHT)
+word(d, (110, 530), 'NEED', 330, YEL)
+word(d, (110, 900), 'THE BALL', 200, WHT)
+mark(e); save(e, 'E_doesnt_need_the_ball')
+
+g2 = base.copy(); d = ImageDraw.Draw(g2)
+word(d, (110, 360), 'PASSENGER?', 205, WHT)
+bb = word(d, (110, 690), 'WATCH AGAIN', 150, YEL)
+mark(g2); save(g2, 'F_passenger')
+print('round 2 ok')
