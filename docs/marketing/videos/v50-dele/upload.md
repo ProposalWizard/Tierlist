@@ -13,10 +13,10 @@ Do you think Dele at 20 was better than Bellingham at 20? Tell me in the comment
 Subscribe for more football analysis like this.
 
 0:00 That goal
-0:33 2016/17 prime
-1:00 The numbers
-2:01 Dele vs Bellingham
-2:34 What happened next
+0:32 2016/17 prime
+0:56 The numbers
+1:56 Dele vs Bellingham
+2:26 What happened next
 
 Photos: Premier League, Tottenham Hotspur, LaLiga. Stats: Premier League, Opta, Wikipedia. 3D scenes are illustrations.
 
