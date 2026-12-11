@@ -81,11 +81,12 @@ b.inputs["Subsurface Weight"].default_value = 0.15; b.inputs["Subsurface Radius"
 b.inputs["Subsurface Scale"].default_value = 0.01; b.inputs["Specular IOR Level"].default_value = 0.5
 setmat(P["skin"], skin_m)
 so = attr_int(P["skin"], "orig"); sb = SK_BASE[so]
-mouth = ((np.abs(sb[:, 0]) < 0.032) & (np.abs(sb[:, 1] - 1.633) < 0.03) & (sb[:, 2] < 0.128) & (sb[:, 2] > 0.02)).astype(np.float32)
+mouth = ((np.abs(sb[:, 0]) < 0.026) & (np.abs(sb[:, 1] - 1.633) < 0.02) & (sb[:, 2] < CFG.get("mouth_dark_z", 0.134)) & (sb[:, 2] > 0.02)).astype(np.float32)
+mouth_del = (mouth > 0) & (sb[:, 2] < 0.126)
 ma = P["skin"].data.attributes.new("mouth", "FLOAT", "POINT"); ma.data.foreach_set("value", mouth)
 if CFG.get("jaw", 0):
     _bm = bmesh.new(); _bm.from_mesh(P["skin"].data); _ol = _bm.verts.layers.int["orig"]
-    _kill = [f for f in _bm.faces if all(mouth[v_.index] > 0.5 for v_ in f.verts)]
+    _kill = [f for f in _bm.faces if all(mouth_del[v_.index] for v_ in f.verts)]
     bmesh.ops.delete(_bm, geom=_kill, context="FACES"); _bm.to_mesh(P["skin"].data); _bm.free(); print("mouth faces removed", len(_kill))
 if P.get("teeth"):
     bpy.data.objects.remove(P["teeth"], do_unlink=True); P["teeth"] = None
@@ -166,6 +167,7 @@ def make_hair(skin_obj, base, name, style):
     me = bpy.data.meshes.new_from_object(skin_obj.evaluated_get(dg))
     o = bpy.data.objects.new(name, me); o.matrix_world = skin_obj.matrix_world.copy(); sc.collection.objects.link(o)
     bm2 = bmesh.new(); bm2.from_mesh(me)
+    bmesh.ops.remove_doubles(bm2, verts=bm2.verts, dist=0.05)
     ol = bm2.verts.layers.int["orig"]
     dep = {}
     for v_ in bm2.verts:
@@ -262,8 +264,8 @@ if CFG.get("jaw", 0):
     up_ = sv_[(np.abs(sb_[:, 0]) < 0.008) & (np.abs(sb_[:, 1] - 1.6367) < 0.002) & (sb_[:, 2] > 0.12)]
     lo_ = sv_[(np.abs(sb_[:, 0]) < 0.008) & (sb_[:, 1] < 1.625) & (sb_[:, 1] > 1.6) & (sb_[:, 2] > 0.125)]
     mc = Vector((up_.mean(0) + lo_.mean(0)) / 2) if len(up_) and len(lo_) else Vector(up_.mean(0))
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.024, location=mc - fwd * 0.026); plug = bpy.context.object
-    plug.scale = (1.15, 1.0, 1.25); setmat(plug, mat("MouthIn", lin((28, 8, 8)), 0.6)[0])
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.03, location=mc - fwd * 0.032); plug = bpy.context.object
+    plug.scale = (1.35, 1.0, 1.4); setmat(plug, mat("MouthIn", lin((28, 8, 8)), 0.6)[0])
     plug.rotation_euler = fwd.to_track_quat("Y", "Z").to_euler()
     if False: bpy.ops.mesh.primitive_cylinder_add(radius=0.026, depth=0.009, location=Vector(up_.mean(0)) - fwd * 0.012 - Vector((0, 0, 0.004)), vertices=40); tb = bpy.context.object
     print("MOUTH", tuple(round(x, 3) for x in mc))
@@ -545,6 +547,8 @@ def frame(view):
         loc = Vector(CM["loc"]); d = (head_w - loc).normalized(); loc = head_w - d * 0.35; tgt = head_w; c.lens = 60
     elif view == "handfront":   # straight at his face
         ec1, ef1 = rig.eye_centre(P, RSG); d = -Vector(ef1 - ec1).normalized(); loc = head_w - d * 0.35; tgt = head_w; c.lens = 60
+    elif view == "mouth":
+        loc = Vector(CM["loc"]); d = (head_w - loc).normalized(); loc = head_w - d * 0.3 - Vector((0, 0, 0.05)); tgt = head_w - Vector((0, 0, 0.07)); c.lens = 60
     elif view == "headside":
         loc = head_w + Vector((0.55, 0.15, 0.05)); tgt = head_w; c.lens = 60
     elif view == "handside":

@@ -5,7 +5,7 @@
   "shoulders": 0.6,
   "legs": 0.5,
   "lean": 0.35,
-  "neck": 0.3,
+  "neck": 0.0,
   "faceLong": 0.35,
   "faceSquare": 0.2,
   "jaw": 0.3,
@@ -21,9 +21,9 @@
  "pose": {
   "pitch": 4,
   "side": -3,
-  "turn": 8,
+  "turn": 2,
   "head_pitch": 3,
-  "head_turn": 8,
+  "head_turn": 0,
   "head_tilt": 4,
   "ring_out": 0.01,
   "elbow_pole": [
@@ -69,7 +69,7 @@
    0
   ]
  },
- "hero_turn": -30,
+ "hero_turn": -22,
  "players": [
   {
    "pose": "run_arms_up",
