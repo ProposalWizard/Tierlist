@@ -79,6 +79,17 @@ Post timing for a match-day topic: 6-10 h before kick-off.
 - **Thumbnails folder on Frame.io (Harry, 11 Dec 2026).** Harry's Account > Harry + other clients > Knowitball > `<Week>/<NNN Name>/Thumbnails` (NEVER Zocialgen, NEVER a "Personal" folder: see `docs/marketing/team-system.md`). Each thumbnail carries one comment, "TITLE: ...", the title it is paired with; Harry changes the title by replying there. Upload with `_shared/frameio_kib.py up "<Week>" "<NNN Name>" thumb|long|short <file> <name>`.
 - Target: 2-3 long videos a week. PROVISIONAL until the first one is out.
 
+## 8b. Long-video edit rules (Harry's Dele notes, 11 Dec 2026; worked example `v50-dele/build/render_v4.py` + `cam_takes.py`)
+Every one of these was a note Harry had to give. Build them in from the first render.
+1. **His voice only.** Use his take list (`cam_takes.py` `TAKES`, word indices into the raw transcript). Never the AI guide voice, even for a line the matcher missed. A line he never recorded is picture + music, max 1.5 s.
+2. **Pauses are cut from the real sound, not from whisper's word times** (`gap_cut`: 10 ms loudness, breaths fall under the threshold). Whisper times are ~0.1 s off: cutting on them clipped "volley" and left an in-breath at every cut.
+3. **No wipes, no whooshes.** Hard cuts only, and the next picture lands ~0.3 s BEFORE the line ends (an L-cut). Never the same transition over and over. Sound effects only where they mean something (the "?" riser, the silhouette boom, the goal).
+4. **Leave his face the moment he stops talking** (hard cut at his last word + 0.12 s). A wipe out of facecam shows his face twice; a long hold shows the camera freeze.
+5. **Captions on the whole video**, word-timed from what he actually said (not the script), the spoken word green, bottom band, never over a label.
+6. **The opening shot holds until the ball is in the net** before anything pops over it.
+7. **Each question/claim gets its own real picture**: a person named = that person on screen (Poch OUT, Mourinho IN); an interview = the interview card; "work ethic" = training footage.
+8. **Fast feedback:** check with `--still t1,t2,...` (seconds) or `--range a-b` (a 15 s clip in ~1 min), never a full 12-min render for one note. Upload every version to Frame.io in Harry's naming (`NNN - Title - Long - vN - 16x9.mp4`) so it STACKS on the last one, and watch the comments (poller in the session) as they come in.
+
 ## 9. The cover (Harry, 7 Dec 2026: "this will probably be a template so do it well")
 **Use the PLAIN cover** (Harry picked it: "plain background, very plain"; "far right good"): `_shared/plain_cover.py <out> "The <thing>" "explained" dark <hero cut-out>`: near-black background, the title in big white Poppins ExtraBold, a green EXPLAINED box, the real hero cut-out under it (bottom faded if the photo is cut), small KNOWITBALL at the bottom. The busier pitch cover below is the old option.
 `docs/marketing/videos/_shared/explainer_cover.py`: one config per video (hero cut-out, mystery cut-out, kicker, 2-line title, stamp).
