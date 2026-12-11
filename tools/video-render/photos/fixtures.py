@@ -17,10 +17,10 @@ WORLD=("","BIGGEST GAMES",'AROUND THE WORLD · 12 – 13 DECEMBER',[
 PL2=('','PREMIER LEAGUE','19 – 21 DECEMBER 2026',[
  ('SATURDAY 19 DEC',[('12:30','Brentford',337,'Newcastle',361,''),('15:00','Bournemouth',349,'Coventry',388,''),('15:00','Leeds',357,'Fulham',370,''),('15:00','Man City',382,'Hull',306,''),('15:00','Forest',393,'Everton',368,''),('17:30','Liverpool',364,'Spurs',367,'','H')]),
  ('SUNDAY 20 DEC',[('14:00','Brighton',331,'Ipswich',373,''),('14:00','Sunderland',366,'Palace',384,''),('16:30','Arsenal',359,'Man United',360,'','H')]),
- ('MONDAY 21 DEC',[('20:00','Chelsea',363,'Aston Villa',362,'')])])
+ ('MONDAY 21 DEC',[('20:00','Chelsea',363,'Aston Villa',362,'','H')])])
 WORLD2=("","BIGGEST GAMES",'AROUND THE WORLD · 19 – 20 DECEMBER',[
- ('SATURDAY 19 DEC',[('14:30','RB Leipzig',11420,'Dortmund',124,'BUNDESLIGA'),('17:30','Liverpool',364,'Spurs',367,'PREM','H'),('19:45','Roma',104,'Juventus',111,'SERIE A','H'),('20:00','Barcelona',83,'Real Sociedad',89,'LA LIGA')]),
- ('SUNDAY 20 DEC',[('11:30','Fiorentina',109,'Bologna',107,'SERIE A'),('15:15','Celta',85,'Atlético',1068,'LA LIGA'),('16:30','Arsenal',359,'Man United',360,'PREM','H'),('17:00','AC Milan',103,'Como',2572,'SERIE A'),('19:45','Atalanta',105,'Napoli',114,'SERIE A'),('18:30','Schalke',133,'Gladbach',268,'BUNDESLIGA'),('20:00','Deportivo',90,'Real Madrid',86,'LA LIGA')])])
+ ('SATURDAY 19 DEC',[('14:30','RB Leipzig',11420,'Dortmund',124,'BUNDESLIGA'),('14:30','Leverkusen',131,'Frankfurt',125,'BUNDESLIGA'),('17:30','Liverpool',364,'Spurs',367,'PREM','H'),('19:45','Roma',104,'Juventus',111,'SERIE A','H'),('20:00','Barcelona',83,'Real Sociedad',89,'LA LIGA')]),
+ ('SUNDAY 20 DEC',[('16:30','Arsenal',359,'Man United',360,'PREM','H'),('17:00','AC Milan',103,'Como',2572,'SERIE A'),('20:00','Deportivo',90,'Real Madrid',86,'LA LIGA')])])
 def font(b,s):return ImageFont.truetype(F+('Poppins-ExtraBold.ttf' if b else 'Poppins-Bold.ttf'),s)
 TH={
  'pl':dict(top=(61,25,91),bot=(30,0,34),acc=(0,255,133),acc2=(233,0,82),hdr=(0,255,133),hdrtx=(40,0,60),row=(255,255,255,30),rowline=(255,255,255,70),pill=(255,255,255),pilltx=(56,0,60),tag=(233,0,82),hero=(0,255,133,235),herofill=(0,255,133,34),sub=(210,190,235),tit=(255,255,255)),
@@ -88,9 +88,12 @@ im=bg(kind);dr=ImageDraw.Draw(im)
 dr.text((540,92),T2,font=font(True,96 if kind=='pl' else 100),fill=t['acc'],anchor='mm')
 dr.text((540,172),T3,font=font(False,28),fill=t['sub'],anchor='mm')
 top=212;PH=86
-allrows=[r for _,rs in DAYS for r in rs];nh=sum(1 for r in allrows if len(r)>6);nn=len(allrows)-nh
+allrows=[r for _,rs in DAYS for r in rs]
+CAP=90
+if len(allrows)<=9:PH=112;CAP=106
+nh=sum(1 for r in allrows if len(r)>6);nn=len(allrows)-nh
 avail=(H-96)-top-len(DAYS)*54-(len(DAYS)-1)*6-nh*PH
-PN=min(90,avail//nn);y=top
+PN=min(CAP,avail//nn);y=top
 for lab,rows in DAYS: y=day(im,t,y,lab,rows,PN,PH)+6
 br=Image.open(BRAND).convert('RGBA');sc=60/br.height;br=br.resize((int(br.width*sc),60),Image.LANCZOS)
 im.alpha_composite(br,((W-br.width)//2,H-84))
