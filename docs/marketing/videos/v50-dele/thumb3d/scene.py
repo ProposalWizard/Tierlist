@@ -83,6 +83,10 @@ setmat(P["skin"], skin_m)
 so = attr_int(P["skin"], "orig"); sb = SK_BASE[so]
 mouth = ((np.abs(sb[:, 0]) < 0.032) & (np.abs(sb[:, 1] - 1.633) < 0.03) & (sb[:, 2] < 0.128) & (sb[:, 2] > 0.02)).astype(np.float32)
 ma = P["skin"].data.attributes.new("mouth", "FLOAT", "POINT"); ma.data.foreach_set("value", mouth)
+if CFG.get("jaw", 0):
+    _bm = bmesh.new(); _bm.from_mesh(P["skin"].data); _ol = _bm.verts.layers.int["orig"]
+    _kill = [f for f in _bm.faces if all(mouth[v_.index] > 0.5 for v_ in f.verts)]
+    bmesh.ops.delete(_bm, geom=_kill, context="FACES"); _bm.to_mesh(P["skin"].data); _bm.free(); print("mouth faces removed", len(_kill))
 if P.get("teeth"):
     bpy.data.objects.remove(P["teeth"], do_unlink=True); P["teeth"] = None
 
@@ -243,7 +247,10 @@ arm.rotation_mode = "XYZ"; arm.rotation_euler = (0, 0, HERO_ROT); arm.location =
 bpy.context.view_layer.update()
 hair = make_hair(P["skin"], SK_BASE, "Hair", "dele")
 hair.parent = None
-setmat(hair, hair_mat("HairMat", HC.get("col", (26, 19, 15))))
+setmat(hair, hair_mat("HairMat", HC.get("col", (26, 19, 15))) if not CFG.get("debug_hair") else emit_mat("dbg", (1, 0, 0, 1), 2))
+_hb = SK_BASE[attr_int(hair, "orig")] if "orig" in hair.data.attributes else None
+if _hb is not None:
+    print("HAIR verts", len(_hb), "y range", round(float(_hb[:, 1].min()), 3), round(float(_hb[:, 1].max()), 3))
 print("BUILT", round(time.time() - T0, 1), "s")
 
 # the mouth: a dark ball behind the lips, and a band of upper teeth
@@ -537,6 +544,8 @@ def frame(view):
         loc = Vector(CM["loc"]); d = (head_w - loc).normalized(); loc = head_w - d * 0.35; tgt = head_w; c.lens = 60
     elif view == "handfront":   # straight at his face
         ec1, ef1 = rig.eye_centre(P, RSG); d = -Vector(ef1 - ec1).normalized(); loc = head_w - d * 0.35; tgt = head_w; c.lens = 60
+    elif view == "headside":
+        loc = head_w + Vector((0.55, 0.15, 0.05)); tgt = head_w; c.lens = 60
     elif view == "handside":
         d = (head_w - Vector(CM["loc"])).normalized(); d = Matrix.Rotation(math.radians(-55), 3, "Z") @ d
         loc = head_w - d * 0.6; tgt = head_w; c.lens = 60
