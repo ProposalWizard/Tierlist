@@ -417,7 +417,7 @@ def r8():
     im = paste(im, person('clap', 520, 900, 30, rim=(255, 255, 255)))
     im = paste(im, person('bell', 200, 220, 400, rim=(255, 255, 255)))
     label(im, 'THE FIRST\nBELLINGHAM'.replace('\n', ' '), (40, 70), 64, bg=WHT)
-    o.append((save(im, 'R8', 'd_first'), 'E: THE FIRST BELLINGHAM, Bellingham small bottom-left',
+    o.append((save(im, 'R8', 'd_first'), 'D: THE FIRST BELLINGHAM, Bellingham small bottom-left',
               'Claim, not a question'))
     return o
 
