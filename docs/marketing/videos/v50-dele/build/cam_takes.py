@@ -128,7 +128,62 @@ def cut(raw, picks, out, ws):
     room_tone(raw, ws, out + '.roomtone.wav')
     import shutil; shutil.rmtree(tmp); print(f'{len(lst)} clips joined: {nh} Harry, {ng} guide voice')
 
+# ================================================================== Harry's own take list (11 Dec 2026), no matcher, no guide voice
+# "if I changed the script just use how I changed it... if I said best take use it". Word indices into the raw take's words
+# (full_words.json); ('gap', s) = a line he never recorded: picture and music only, no voice.
+TAKES = [
+    (93, 111),                       # 0:49.74 Flick, turn, volley, top corner ... how good really was Dele Alli?
+    (128, 151, 81.62),               # 1:21.6 For me ... anyone in world football today. (whisper puts "For" at 77.44; it is at 81.7)
+    (152, 180),                      # 1:37.46 And I would go as far as to say ... in the Premier League ever.
+    (215, 237),                      # 2:09.50 Today, Dele Alli's 2016-17 prime ... what happened next.
+    ('gap', 3.5),                    # the Premier League post line: not recorded
+    (242, 261),                      # 2:25.56 Garth Crooks
+    (315, 355),                      # 3:02.28 He scored two headers ... won the Champions League twice running.
+    (396, 414),                      # 3:29.34 But a few great goals ... So how good were his numbers really?
+    ('gap', 3.5),                    # 2016/17, 37 games, 18 goals, 7 assists, midfielder: not recorded
+    (423, 432),                      # 3:43.52 Young Player of the Year
+    (433, 439),                      # 3:46.44 eight in six
+    (440, 475),                      # 3:50.82 Before he turned 21 ... equals the same amount as Dele Alli.
+    (603, 689),                      # 5:08.24 But the numbers miss the bit that people actually talk about ... with the ball.
+    (774, 786),                      # 6:00.34 You just don't see young players play with that kind of freedom anymore.
+    (831, 872),                      # 6:27.36 Opta ... called Kylian Mbappe.
+    ('gap', 3.0),                    # "Which brings us to the comparison": not recorded; the silhouette fills in to the real Bellingham
+    (988, 1012),                     # 7:33.82 The comments under every Dele video like to compare them ... match up?
+    (1015, 1035),                    # 7:45.14 Bellingham 19 in 28 / Dele 18 in 37
+    (1036, 1058),                    # 7:55.58 scored more often ... top five football.
+    (1059, 1071),                    # 8:05.76 So, saying Dele over Bellingham at that age, honestly, it's not a stretch.
+    ('gap', 3.5),                    # the Everton -> Ballon d'Or montage line: not recorded
+    (1086, 1089),                    # 8:21.28 So, what went wrong?
+    (1090, 1118),                    # 8:24.24 the four questions
+    (1121, 1138),                    # 8:40.50 free agent
+    (1190, 1224),                    # 9:06.00 the second "So, better than Bellingham at that age? Maybe. ..."
+    (1241, 1258),                    # 9:21.52 the second subscribe take (new end line)
+]
+def cut_list(raw, ws, out, takes=TAKES):
+    out = os.path.abspath(out); tmp = out + '.pieces'; os.makedirs(tmp, exist_ok=True); lst = []; log = []; prev_b = -1
+    for k, tk in enumerate(takes):
+        f = f'{tmp}/{k:03d}.mp4'
+        if tk[0] == 'gap':
+            d = tk[1]; log.append(('gap', d))
+            cmd = ['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', f'color=c=black:s=1280x720:r=30:d={d}', '-f', 'lavfi', '-i', f'anullsrc=r=48000:cl=mono',
+                   '-t', f'{d}', '-map', '0:v', '-map', '1:a']
+        else:
+            i0, j = tk[0], tk[1]; a, b = bounds(ws, i0, j, prev_b)
+            if len(tk) > 2: a = tk[2]
+            prev_b = b; log.append((round(a, 2), round(b, 2), ' '.join(w[0].strip() for w in ws[i0:j + 1])))
+            cmd = ['ffmpeg', '-v', 'error', '-y', '-ss', f'{a:.3f}', '-i', raw, '-t', f'{b - a:.3f}', '-vf', 'fps=30,scale=1280:720,setsar=1',
+                   '-af', f'aresample=48000,afade=t=in:d={FADE},afade=t=out:st={b - a - FADE:.3f}:d={FADE}', '-ac', '1']
+        subprocess.run(cmd + ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', f], check=True); lst.append(f)
+    open(f'{tmp}/list.txt', 'w').write(''.join(f"file '{f}'\n" for f in lst))
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{tmp}/list.txt', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19',
+                    '-c:a', 'aac', '-b:a', '192k', '-r', '30', out], check=True)
+    room_tone(raw, ws, out + '.roomtone.wav'); json.dump(log, open(out + '.takes.json', 'w'), indent=1)
+    import shutil; shutil.rmtree(tmp); print(f'{len(lst)} pieces joined from the take list')
+
 if __name__ == '__main__':
+    if '--list' in sys.argv:                          # Harry's take list (the default since 11 Dec 2026)
+        a = [x for x in sys.argv[1:] if x != '--list']; raw, out = a[0], a[1]; cache = a[2] if len(a) > 2 else raw + '.words.json'
+        cut_list(raw, words_of(raw, cache), out); sys.exit()
     raw, out = sys.argv[1], sys.argv[2]; cache = sys.argv[3] if len(sys.argv) > 3 else raw + '.words.json'
     ws = words_of(raw, cache); picks = pick(ws)
     found = [p for p in picks if p]; print(f'{len(found)}/{len(picks)} sentences found')

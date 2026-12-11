@@ -92,7 +92,7 @@ for p in PARAS: POFF.append(o); o += len(p[2]) + 2
 def p_start(p): return WT[C2W[POFF[p]]][0]
 def p_end(p): return WT[C2W[POFF[p] + len(PARAS[p][2]) - 1]][1]
 TOTAL = p_end(len(PARAS) - 1) + 1.6
-if CAMFILE: TOTAL = min(TOTAL, VDUR + LEAD)
+if CAMFILE: TOTAL = VDUR + LEAD + 0.8
 
 # old v2 phrases the shared scenes ask for -> where they are in v4 (None = never fires)
 OLD = {'Garth Crooks': 'Garth Crooks said', 'Lane, two headers': 'two headers against', 'both from Eriksen': None,
@@ -170,31 +170,26 @@ def man_sprite(pose, kit, name, h=700):
         L = L.crop(L.getchannel('A').getbbox()); _SP[k] = sized(L, h)
     return _SP[k]
 _MY = {}
-def mystery(h=760):
-    """Bellingham's classic celebration as a black silhouette, "?" in the chest (Harry, 11 Dec): his real head and shoulders
-    (bell_cut.png) joined onto our 3D man standing tall with both arms spread wide and level; the edge smoothed."""
-    if h not in _MY:
-        pose = dict(S3.ARMS_WIDE); pose.update(pitch=-6, aLab=88, aLe=0, aRab=88, aRe=0, aLf=0, aRf=0)
-        B = man_sprite(pose, S3.KIT['dele'], 'celsil', h); B = pad(B, 40)
-        a3 = np.array(B.getchannel('A')) > 60
-        rows = np.nonzero(a3.any(1))[0]; top = rows[0]
-        def width_at(m, y): xs = np.nonzero(m[y])[0]; return (xs.min(), xs.max()) if len(xs) else (0, 0)
-        hx0, hx1 = width_at(a3, top + int(h * 0.045)); hw3 = hx1 - hx0; hcx = (hx0 + hx1) / 2
-        c = Image.open(f'{SRC}/bell_cut.png').convert('RGBA'); c = c.crop(c.getchannel('A').getbbox()); ac = np.array(c.getchannel('A')) > 60
-        cx0, cx1 = width_at(ac, int(c.height * 0.16)); hwc = cx1 - cx0
-        sc = hw3 * 1.45 / max(1, hwc); c = c.resize((max(1, int(c.width * sc)), max(1, int(c.height * sc))), Image.LANCZOS)
-        ccx = (cx0 + cx1) / 2 * sc
-        hb = int(h * 0.26)                                  # keep his head + shoulders, down to the chest
-        c = c.crop((0, 0, c.width, min(c.height, hb)))
-        M = Image.new('L', B.size, 0); M.paste(B.getchannel('A'), (0, 0))
-        ox, oy = int(hcx - ccx), int(top - h * 0.03)
-        cm = c.getchannel('A'); M2 = Image.new('L', B.size, 0); M2.paste(cm, (ox, oy))
-        m = np.maximum(np.array(M), np.array(M2))
-        m = Image.fromarray(m).filter(ImageFilter.GaussianBlur(2.2)).point(lambda v: 255 if v > 110 else 0).filter(ImageFilter.GaussianBlur(1.2))
-        S = Image.new('RGBA', B.size, (20, 24, 32, 0)); S.putalpha(m); S = Image.composite(Image.new('RGBA', B.size, (20, 24, 32, 255)), S, m); S.putalpha(m)
-        S = S.crop(m.getbbox()); S = outline2(pad(S, 12), 6)
-        qx, qy, g = fit_q(S, margin=6, top=int(h * 0.22)); S.alpha_composite(g, (int(qx), int(qy))); _MY[h] = S
-    return _MY[h]
+def bell_real(w):
+    """Bellingham's classic celebration, the REAL photo (El Clasico, arms wide), cut out (BiRefNet; Modric removed), width w."""
+    if ('r', w) not in _MY:
+        c = Image.open(f'{SRC}/bell_cele_cut.png').convert('RGBA'); c = c.crop(c.getchannel('A').getbbox())
+        _MY[('r', w)] = pad(c.resize((w, int(c.height * w / c.width)), Image.LANCZOS), 12)
+    return _MY[('r', w)]
+def mystery(w=900):
+    """The same real photo as a black silhouette: solid black, a soft white outline, a yellow "?" fully inside the chest."""
+    if w not in _MY:
+        R = bell_real(w); m = R.getchannel('A').filter(ImageFilter.GaussianBlur(1.5)).point(lambda v: 255 if v > 120 else 0).filter(ImageFilter.GaussianBlur(1.0))
+        S = Image.new('RGBA', R.size, (16, 18, 24, 255)); S.putalpha(m); S = outline2(S, max(5, w // 150))
+        qx, qy, g = fit_q(S, margin=max(4, w // 120), top=int(S.height * 0.42)); S.alpha_composite(g, (int(qx), int(qy))); _MY[w] = S
+    return _MY[w]
+def bell_fill(w, q):
+    """The silhouette filling back in to the real photo from the bottom up (the reveal); q 0..1."""
+    S, R = mystery(w), bell_real(w); out = S.copy(); ox, oy = (S.width - R.width) // 2, (S.height - R.height) // 2
+    if q <= 0: return out
+    m = Image.new('L', R.size, 0); ImageDraw.Draw(m).rectangle([0, int(R.height * (1 - q)), R.width, R.height], fill=255)
+    m = m.filter(ImageFilter.GaussianBlur(22)); Rm = R.copy(); Rm.putalpha(Image.fromarray(np.minimum(np.array(R.getchannel('A')), np.array(m))))
+    out.alpha_composite(Rm, (ox, oy)); return out
 
 # ================================================================== camera (Harry) or the stand-in
 class CamReader:
@@ -282,24 +277,20 @@ def rewind(t, u, dur):
         d = ImageDraw.Draw(im); d.polygon([(W - 230, 170), (W - 160, 210), (W - 230, 250)], fill=WHITE); d.polygon([(W - 160, 170), (W - 90, 210), (W - 160, 250)], fill=WHITE)
     return im.convert('RGB')
 
-_DV = {}
 def dele_vs_q(t, u, dur):
-    """Harry: a real MATCH photo, moving. p4 (Dele on the ball) pushes in and drifts; the dark right half takes the "?"."""
-    k = sstep(0, 1, u / max(2.0, dur))
-    if 'b' not in _DV:
-        p = Image.open(f'{PL}/p4.jpg').convert('RGB'); sc = max(W * 1.2 / p.width, H * 1.2 / p.height)
-        _DV['b'] = p.resize((int(p.width * sc), int(p.height * sc)), Image.LANCZOS)
-        g = np.clip((np.linspace(0, 1, W) - 0.4) / 0.35, 0, 1) * 210; _DV['g'] = Image.fromarray(np.tile(g.astype(np.uint8), (H, 1)))
-    B = _DV['b']; z = 1.0 + 0.10 * k; cw, ch = W / z, H / z
-    cx = min(max(B.width * 0.45 + 60 * k, cw / 2), B.width - cw / 2); cy = min(max(B.height * 0.5, ch / 2), B.height - ch / 2)
-    im = B.resize((W, H), Image.BILINEAR, box=(cx - cw / 2, cy - ch / 2, cx + cw / 2, cy + ch / 2)).convert('RGBA')
-    im.alpha_composite(Image.merge('RGBA', (*Image.new('RGB', (W, H), (6, 10, 18)).split(), _DV['g'])))
-    if u > 0.5:              # Bellingham's celebration rises in from below, settles, a flash as it lands
-        M = mystery(900); q = (u - 0.5) / 0.55; k2 = back_out(q, 2.4); put_c(im, M, 1420 + 10 * math.sin(u * 1.4), H + 60 + (1 - k2) * 900)
-        if 0 < q - 1 < 0.35: im.alpha_composite(Image.new('RGBA', (W, H), (255, 255, 255, int(150 * (1 - (q - 1) / 0.35)))))
-    if u > 0.3: label(im, 'DELE · 2016/17', 420, 190, size=40, name='dv')
-    credit(im); return im.convert('RGB')
-
+    """Cunha style (Harry, 11 Dec): dark pitch; the real Dele cut-out (in match, Spurs kit) drops into the middle with a bounce
+    and slides left; the black Bellingham celebration silhouette (real photo, "?" in the chest) slides in on the right; slow push."""
+    im = pitch(); D = cut('dele_jump', 860)
+    drop = back_out(u / 0.34, 2.2); sl = eout((u - 0.62) / 0.36) if u > 0.62 else 0.0
+    dx = 960 - (960 - 520) * sl; dy = H + 10 - (1 - drop) * (H + 200)
+    if u < 0.34:
+        for k in range(1, 3): put_c(im, D, dx, dy - k * 70, 1.0, 0.18 / k)          # a short drop trail
+    put_c(im, D, dx, dy)
+    if sl > 0:
+        M = mystery(980); put_c(im, M, W + M.width / 2 + 20 - (W + M.width / 2 + 20 - 1390) * sl, H + 6)
+        if 0 < u - 0.98 < 0.3: im.alpha_composite(Image.new('RGBA', (W, H), (255, 255, 255, int(120 * (1 - (u - 0.98) / 0.3)))))
+    credit(im, 'Photos: Premier League / Tottenham Hotspur / LaLiga')
+    return zoom_c(im, 1.0 + 0.06 * sstep(0, 1, u / max(2.0, dur)), W / 2, H * 0.62).convert('RGB')
 def roadmap4(t, u, dur):
     im = fx.tifo_bg().convert('RGBA'); d = ImageDraw.Draw(im)
     keys = [min(at("Dele Alli's twenty-sixteen"), t - u + 0.2), at('The numbers that prove'), at('How he compares'), at('And what happened next')]
@@ -313,7 +304,7 @@ def roadmap4(t, u, dur):
             s = back_out(q / 0.4); by = 760
             if i == 0: L = print_card('p3', 330)
             elif i == 1: L = cut('dele_potm', 520)
-            elif i == 2: L = mystery(520)
+            elif i == 2: L = mystery(400)
             else: L = print_card('p9', 330)
             if i in (0, 3): L = L.rotate((-4, 3)[i // 3], expand=True, resample=Image.BICUBIC); put_c(im, L, cx, by, s)
             else: put_c(im, L, cx, by, s)
@@ -397,7 +388,7 @@ def legends(t, u, dur):
     q = sstep(0, 1, (t - at('had a hand in forty') + 0.1) / 1.0)
     if q > 0: big(im, (560 + 420 * eout(q), 470), str(int(round(40 * q))), int(90 + 70 * eout(q)), YEL)
     fuse = sstep(0, 1, (t - at('All three of them together')) / 0.9)
-    xs = [600, 960, 1320]; xf = 1250
+    xs = [900, 1220, 1540]; xf = 1430
     for i, (nm, n, kit, ph) in enumerate([('LAMPARD', 15, KIT_L, 'Lampard had fifteen'), ('GERRARD', 13, KIT_G, 'Gerrard thirteen'), ('BECKHAM', 12, KIT_B, 'Beckham twelve')]):
         q = t - at(ph) + 0.1
         if q <= 0: continue
@@ -406,7 +397,7 @@ def legends(t, u, dur):
         put_c(im, S, x, 1010 - 30 * fuse, s)
         if fuse < 0.5: big(im, (x, 1035), f'{nm} {n}', 34, WHITE)
     if fuse > 0.95:
-        tq = at('All three of them together') + 0.9; stamp(im, '15 + 13 + 12 = 40', t - tq, 1250, 640, size=50, bg=WHITE, fg=INK, rot=-2, name='sum')
+        tq = at('All three of them together') + 0.9; stamp(im, '15 + 13 + 12 = 40', t - tq, 1430, 640, size=50, bg=WHITE, fg=INK, rot=-2, name='sum')
         tc = at('Same as him')
         if t > tc - 0.2:   # the crown drops on Dele
             k = eout((t - tc + 0.2) / 0.5); cx, cy = 560, 150 + 120 * k
@@ -426,7 +417,15 @@ def slow_s(t, u, dur): return 1.0 + (S_VOL + 1.0 - 1.0) * min(1.0, u / max(1.0, 
 def slow_extra(im, t, u, dur):
     tb = at('Back to goal')
     if t > tb - 0.1 and t < tb + 3.0: stamp(im, 'BACK TO GOAL', t - tb + 0.1, 1450, 420, size=50, bg=WHITE, fg=INK, rot=-2, name='btg')
-SLOW = palace(slow_s, slow_extra)
+_SLOW = palace(slow_s, slow_extra)
+def SLOW(t, u, dur):
+    """The flair paragraph: first half the Palace move in slow motion, second half the replay from behind the goal, slower."""
+    h = dur * 0.55
+    if u < h: return _SLOW(t, u, h)
+    OVR['Garth Crooks'] = 1e9; im = S3.palace_replay(t, (u - h) * 0.75, dur - h); OVR.pop('Garth Crooks', None)
+    im = rgba(im)
+    if u - h < 0.25: im = rgba(Image.blend(im.convert('RGB'), Image.new('RGB', (W, H), (255, 255, 255)), 0.6 * (1 - (u - h) / 0.25)))
+    return im.convert('RGB')
 
 def europe(t, u, dur):
     im = pitch(); big(im, (W / 2, 190), "MOST GOAL INVOLVEMENTS · UNDER-21s · EUROPE'S TOP 5 LEAGUES · 2016/17", 34)
@@ -439,14 +438,10 @@ def europe(t, u, dur):
 
 def reveal(t, u, dur):
     im = pitch(); put_c(im, cut('dele_jump', 840), 520, H + 10, back_out(u / 0.4))
-    tr = at("against today's Bellingham")
-    if t < tr: put_c(im, mystery(800), 1400, H - 40)
-    else:
-        k = (t - tr) / 0.35
-        if k < 1: put_c(im, mystery(800), 1400, H - 40, 1 - 0.3 * k, 1 - k)
-        put_c(im, cut('bell_cut', 800), 1400, H + 20, back_out(k * 0.8), min(1, k * 2))
-        if k > 0.6: big(im, (1400, 200), 'BELLINGHAM', 58, YEL)
-    big(im, (520, 200), 'DELE', 58)
+    q = sstep(0, 1, (u - 0.5) / 0.9)              # the silhouette fills in to the real Bellingham = the reveal
+    put_c(im, bell_fill(980, q), 1390, H + 6)
+    if q >= 1: big(im, (1390, 200), 'BELLINGHAM', 58, YEL)
+    big(im, (520, 200), 'DELE', 58); credit(im, 'Photos: Premier League / Tottenham Hotspur / LaLiga')
     return im.convert('RGB')
 
 _CARD = {}
