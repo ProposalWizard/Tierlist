@@ -31,17 +31,27 @@ CLUBS = [("ARSENAL", 359), ("BOURNEMOUTH", 349), ("LIVERPOOL", 364), ("LEEDS", 3
 BIG = ["ARSENAL", "LIVERPOOL", "MAN CITY", "MAN UNITED", "CHELSEA", "SPURS"]
 N = len(CLUBS)
 
-# geometry: the ring and every badge sit inside x 130-950 (820 px) and y 600-1400
+# geometry (round 2, Harry: "the circle can be a little bit bigger", "the teams who are out should go to the bottom"):
+# ring radius 416, so a badge touching the inside of the line sits at x 130 / 950 exactly; the line itself goes 13 px into
+# the side margin. The ring moved up to y 485-1331 to make room for the out-table (2 rows of 10, y 1341-1475).
 SAFE_X, SAFE_TOP, SAFE_BOT = 130, 270, 1480
-CX, CY, R, LINE = 540, 1000, 390, 14
-BR = int(os.environ.get("BR", 63))     # 126 px badge discs (v35: 112 px); the 130 px side margin caps the ring at radius 390
-GRAV = float(os.environ.get("GRAV", 800)); OMEGA = 0.8
-VMIN, VMAX = float(os.environ.get("VMIN", 300)), float(os.environ.get("VMAX", 1050))
+CX, CY, R, LINE = 540, 908, 416, 14
+BR = int(os.environ.get("BR", 63))     # 126 px badge discs (v35: 112 px)
+TB = 64                                 # badges in the out-table
+TROWS = (1373, 1443)
+def slot(place):                        # places 1-10 on the top row, 11-20 on the bottom; 20th is the last slot
+    r_, k_ = divmod(place - 1, 10); return CX + (k_ - 4.5) * (TB + 8), TROWS[r_]
+# Harry round 2: "a little bit slower, more times hitting the edge, similar to the dvd" -> no gravity, every badge at
+# one steady speed in a straight line, perfect bounces off the ring (no energy lost); badges still bounce off each other.
+GRAV = float(os.environ.get("GRAV", 0)); OMEGA = 0.8
+SPEED = float(os.environ.get("SPEED", 680))   # about 65% of v35's top speed (1050)
+VMIN = VMAX = SPEED
+HITS = []                               # (t, x, y) of every wall hit, for the small flash
 EXIT_V = 320.0
 GAP = float(os.environ.get("GAP", 32))  # one fixed gap (v35, Harry 7 Dec: "let's not do the hole getting bigger thing")
 
 # ------------------------------------------------------------------ the watch-time rule (Harry 11 Dec, set before any run; tightened the same day)
-SPEC = dict(total=(30.0, 40.0), card=2.8, first=1.2, max_wait_5plus=2.5, min_gap_6to2=1.4, three_left=(2.5, 6.0), duel=(3.0, 6.0))   # Harry 11 Dec: "it can be 40 seconds"
+SPEC = dict(total=(30.0, 40.0), card=2.8, first=1.2, max_wait_5plus=2.5, min_gap_6to2=1.4, three_left=(2.5, 6.0), duel=(3.0, 6.0), four_left=4.5)   # Harry 11 Dec: "it can be 40 seconds"; round 2 adds the 4-left limit
 def watch_ok(e, why=False):
     """e = exit times (19 of them). Returns True when the run meets SPEC (or the first broken rule when why=True)."""
     S = SPEC; bad = []
@@ -54,6 +64,7 @@ def watch_ok(e, why=False):
             if e[k] - e[k - 1] > S["max_wait_5plus"]: bad.append(f"wait {e[k] - e[k - 1]:.1f} at {N - k} left"); break
         for k in range(N - 6, N - 2):    # the exits taken when 6, 5, 4 and 3 are left
             if e[k] - e[k - 1] < S["min_gap_6to2"]: bad.append(f"gap {e[k] - e[k - 1]:.1f} at {N - k} left"); break
+        if e[N - 4] - e[N - 5] > S["four_left"]: bad.append(f"4 left {e[N - 4] - e[N - 5]:.1f}")
         w3 = e[N - 3] - e[N - 4]
         if not S["three_left"][0] <= w3 <= S["three_left"][1]: bad.append(f"3 left {w3:.1f}")
         w2 = e[N - 2] - e[N - 3]
@@ -69,7 +80,7 @@ def simulate(seed, max_t=120.0, scan=False):
             if math.hypot(x, y) < R - BR - LINE / 2 - 3: cells.append((CX + x, CY + y))
     assert len(cells) >= N, len(cells)
     rng.shuffle(cells); pos = [(x + rng.uniform(-2, 2), y + rng.uniform(-2, 2)) for x, y in cells[:N]]
-    P = np.array(pos, float); V = np.array([[rng.uniform(-380, 380), rng.uniform(-450, 180)] for _ in range(N)])
+    P = np.array(pos, float); V = np.array([[SPEED * math.cos(a_), SPEED * math.sin(a_)] for a_ in [rng.uniform(0, 2 * math.pi) for _ in range(N)]])
     st = np.zeros(N, int); rad = np.full(N, float(BR)); dt = 1.0 / SIM; t = 0.0
     ang0 = rng.uniform(0, 2 * math.pi); frames, events, order = [], [], []; last_out = 0.0; t_end = None; step = 0
     clear = np.ones(N, bool); gw = math.radians(GAP); outs_t = []
@@ -77,7 +88,7 @@ def simulate(seed, max_t=120.0, scan=False):
         left = int((st == 0).sum())
         if scan and t_end is None:           # stop early once the run can no longer meet the rule
             wait = t - last_out
-            if (left == N and t > SPEC["first"]) or (left >= 5 and wait > SPEC["max_wait_5plus"]) or (left == 3 and wait > SPEC["three_left"][1]) or (left == 2 and wait > SPEC["duel"][1]) \
+            if (left == N and t > SPEC["first"]) or (left >= 5 and wait > SPEC["max_wait_5plus"]) or (left == 4 and wait > SPEC["four_left"]) or (left == 3 and wait > SPEC["three_left"][1]) or (left == 2 and wait > SPEC["duel"][1]) \
                     or t > SPEC["total"][1] - SPEC["card"]:
                 return None, events, order, None, None, outs_t
         gap_ang = ang0 + OMEGA * t
@@ -104,7 +115,7 @@ def simulate(seed, max_t=120.0, scan=False):
             if vn < 0:
                 e = 1.0 if st[i] == 0 else 0.4
                 V[i, 0] -= (1 + e) * vn * ex; V[i, 1] -= (1 + e) * vn * ey
-                if st[i] == 0 and not scan: events.append((t, "hoop", i, min(1.0, -vn / 1400)))
+                if st[i] == 0 and not scan: events.append((t, "hoop", i, min(1.0, -vn / 1400))); HITS.append((t, qx, qy))
         dx = P[:, 0] - CX; dy = P[:, 1] - CY; dist = np.hypot(dx, dy) + 1e-9
         for i in np.where((st == 0) & (dist > R))[0] if t_end is None else []:
             st[i] = 2; order.append(i); last_out = t; outs_t.append(t); events.append((t, "out", i, 1.0)); clear[i] = False
@@ -140,7 +151,7 @@ def simulate(seed, max_t=120.0, scan=False):
     return frames, events, order, winner, t_end, outs_t
 
 # ------------------------------------------------------------------ drawing
-def _bg_pl():
+def _bg_pl(cover=False):
     """Premier League look, our own drawing: deep purple lit behind the ring into near-black, broad angular bands,
     and a few thin slashes of green, cyan and pink kept to the corners (never under the text)."""
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
@@ -164,10 +175,14 @@ def _bg_pl():
     # a soft light behind the ring so it stands off the bands
     g = Image.new("RGBA", (W, H)); ImageDraw.Draw(g).ellipse([CX - 470, CY - 520, CX + 470, CY + 470], fill=(150, 30, 160, 70))
     im.alpha_composite(g.filter(ImageFilter.GaussianBlur(120)))
-    # Knowitball mark inside the safe zone (bottom of it is y 1470, under 1480)
     sys.path.insert(0, REPO + "/docs/marketing/statics"); from kit2 import brand_big
-    brand_big(im, cx=W // 2, y=1414, icon=56, size=34)
-    return im
+    if cover: brand_big(im, cx=W // 2, y=1414, icon=56, size=34); return im
+    brand_big(im, cx=W // 2, y=386, icon=36, size=24)            # the mark sits under the title (the table took the bottom)
+    o = Image.new("RGBA", (W, H)); od = ImageDraw.Draw(o)        # the empty out-table: 20 faint slots, "?" in 1st
+    for p_ in range(1, N + 1):
+        x_, y_ = slot(p_); od.ellipse([x_ - TB / 2, y_ - TB / 2, x_ + TB / 2, y_ + TB / 2], fill=(255, 255, 255, 18), outline=(255, 255, 255, 70), width=2)
+    od.text(slot(1), "?", font=PX(34), fill=(0, 255, 133, 200), anchor="mm")
+    im.alpha_composite(o); return im
 BG = _bg_pl()
 _GRAIN = None
 def grade(im, T):
@@ -216,9 +231,8 @@ TEXT_W = W - 2 * SAFE_X - 20     # 800 px: every line fits inside the 130 px sid
 
 def header(comment=True):
     im = Image.new("RGBA", (W, H))
-    ctext(302, "THE LAST TO STAY", fit("THE LAST TO STAY", PX, 74, TEXT_W), WHITE, im)
-    ctext(368, "WINS THE PREMIER LEAGUE", fit("WINS THE PREMIER LEAGUE", PX, 74, TEXT_W), GREEN, im)
-    if comment: ctext(421, "COMMENT YOUR PICK BEFORE THE END", fit("COMMENT YOUR PICK BEFORE THE END", PB, 26, TEXT_W), LAV, im, shadow=False)
+    ctext(296, "THE LAST TO STAY", fit("THE LAST TO STAY", PX, 66, TEXT_W), WHITE, im)
+    ctext(352, "WINS THE PREMIER LEAGUE", fit("WINS THE PREMIER LEAGUE", PX, 66, TEXT_W), GREEN, im)
     return im
 
 def ring(im, gap_ang, gw):
@@ -237,45 +251,61 @@ def backout(u):
     u = max(0.0, min(1.0, u)); c = 1.6; return 1 + (c + 1) * (u - 1) ** 3 + c * (u - 1) ** 2
 def ordinal(n): return f"{n}{'TH' if 10 <= n % 100 <= 20 else {1: 'ST', 2: 'ND', 3: 'RD'}.get(n % 10, 'TH')}"
 
-def pill(im, y, text, font, fill, txt=WHITE, scale=1.0, alpha=255):
+def pill(im, y, text, font, fill, txt=WHITE, scale=1.0, alpha=255, cx=W / 2):
     d = ImageDraw.Draw(im); tw = d.textlength(text, font=font); hh = font.size * 1.45; ww = tw + font.size * 1.3
     ww, hh = ww * scale, hh * scale
     o = Image.new("RGBA", (W, H)); od = ImageDraw.Draw(o)
-    od.rounded_rectangle([W / 2 - ww / 2, y - hh / 2, W / 2 + ww / 2, y + hh / 2], hh / 2, fill=fill + (alpha,))
-    sh = Image.new("RGBA", (W, H)); ImageDraw.Draw(sh).rounded_rectangle([W / 2 - ww / 2, y - hh / 2 + 6, W / 2 + ww / 2, y + hh / 2 + 6], hh / 2, fill=DARK + (int(170 * alpha / 255),))
+    od.rounded_rectangle([cx - ww / 2, y - hh / 2, cx + ww / 2, y + hh / 2], hh / 2, fill=fill + (alpha,))
+    sh = Image.new("RGBA", (W, H)); ImageDraw.Draw(sh).rounded_rectangle([cx - ww / 2, y - hh / 2 + 6, cx + ww / 2, y + hh / 2 + 6], hh / 2, fill=DARK + (int(170 * alpha / 255),))
     im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6))); im.alpha_composite(o)
     if scale > 0.6:
         f2 = font if scale >= 0.99 else font.font_variant(size=max(8, int(font.size * scale)))
-        ImageDraw.Draw(im).text((W / 2, y + 1), text, font=f2, fill=txt + (alpha,), anchor="mm")
+        ImageDraw.Draw(im).text((cx, y + 1), text, font=f2, fill=txt + (alpha,), anchor="mm")
 
 def frame(k):
     t, P, st, rad, gap_ang, gw = F[k]; im = BG.copy()
     left = int((st == 0).sum()); fin = T_END is not None and t >= T_END
     wt = t - T_END if fin else -1
     ring(im, gap_ang, gw)
+    for th_, hx, hy in HITS:                                                      # a tiny flash where a badge hits the wall
+        a = t - th_
+        if 0 <= a < 0.18:
+            rr = 6 + 16 * (a / 0.18); al = int(150 * (1 - a / 0.18))
+            ImageDraw.Draw(im).ellipse([hx - rr, hy - rr, hx + rr, hy + rr], fill=(255, 255, 255, al // 2), outline=(255, 255, 255, al), width=2)
     if wt >= 0.5:                                                                 # winner card: a glow, the trophy, the badge in front
         u = ease((wt - 0.5) / 0.5)
         g = Image.new("RGBA", (W, H)); ImageDraw.Draw(g).ellipse([CX - 330, CY - 380, CX + 330, CY + 320], fill=(170, 40, 190, int(170 * u))); im.alpha_composite(g.filter(ImageFilter.GaussianBlur(90)))
-        th = int(600 * (0.85 + 0.15 * backout((wt - 0.5) / 0.5))); tr = TROPHY.resize((int(TROPHY.width * th / TROPHY.height), th), Image.LANCZOS)
-        tr.putalpha(tr.getchannel("A").point(lambda v: int(v * u))); im.alpha_composite(tr, (CX - tr.width // 2, CY - 70 - th // 2))
-    for grp in (0, 2):
-        for i in np.where(st == grp)[0]:
-            x, y = P[i]
-            if grp == 2 and y - BR > H: continue
-            if grp == 0 and fin and i == WIN:
-                u = ease((wt - 0.4) / 0.55); x = x + (CX - x) * u; y = y + (CY + 190 - y) * u; b = badge(i, 2 * BR * (1 + 0.45 * u))
-            else:
-                b = badge(i, 2 * BR)
-            im.alpha_composite(b, (int(x - b.width / 2), int(y - b.height / 2)))
+        th = int(560 * (0.85 + 0.15 * backout((wt - 0.5) / 0.5))); tr = TROPHY.resize((int(TROPHY.width * th / TROPHY.height), th), Image.LANCZOS)
+        tr.putalpha(tr.getchannel("A").point(lambda v: int(v * u))); im.alpha_composite(tr, (CX - tr.width // 2, CY - 90 - th // 2))
+    for i in np.where(st == 0)[0]:                                                # clubs still in
+        x, y = P[i]
+        if fin and i == WIN:
+            u = ease((wt - 0.4) / 0.55); x = x + (CX - x) * u; y = y + (CY + 120 - y) * u; b = badge(i, 2 * BR * (1 + 0.45 * u))
+        else:
+            b = badge(i, 2 * BR)
+        im.alpha_composite(b, (int(x - b.width / 2), int(y - b.height / 2)))
+    for j, (to, i, xo, yo) in enumerate(OUTS):                                    # out clubs fly in a short arc to their table slot
+        if t < to: continue
+        sx, sy = slot(N - j); u = (t - to) / 0.55
+        if u >= 1: x, y, sz = sx, sy, TB
+        else:
+            e_ = u * u * (3 - 2 * u); ox, oy = xo - CX, yo - CY; on = math.hypot(ox, oy) + 1e-9
+            c1x, c1y = xo + ox / on * 170, yo + oy / on * 170 - 60
+            x = (1 - e_) ** 2 * xo + 2 * (1 - e_) * e_ * c1x + e_ ** 2 * sx; y = (1 - e_) ** 2 * yo + 2 * (1 - e_) * e_ * c1y + e_ ** 2 * sy
+            sz = 2 * BR + (TB - 2 * BR) * e_
+        b = badge(i, sz); im.alpha_composite(b, (int(x - b.width / 2), int(y - b.height / 2)))
+    if fin and wt >= 1.0:                                                         # the winner takes 1st in the table
+        v = ease((wt - 1.0) / 0.3); b = badge(WIN, TB).copy(); b.putalpha(b.getchannel("A").point(lambda q: int(q * v)))
+        sx, sy = slot(1); im.alpha_composite(b, (int(sx - b.width / 2), int(sy - b.height / 2)))
     for to, i, xo, yo in OUTS:                                                    # a pink pop where a club went out
         a = t - to
         if 0 <= a < 0.5:
             rr = BR + 10 + 70 * ease(a / 0.5); al = int(240 * (1 - a / 0.5))
             ImageDraw.Draw(im).ellipse([xo - rr, yo - rr, xo + rr, yo + rr], outline=PINK + (al,), width=6)
     im.alpha_composite(HEAD if wt < 0.5 else HEAD2); d = ImageDraw.Draw(im)
-    if wt < 0.5:
-        n = left; f1, f2 = PX(104), PX(58); s2 = " LEFT"; w1 = d.textlength(str(n), font=f1); w2 = d.textlength(s2, font=f2)
-        x0 = (W - w1 - w2) / 2; y0 = 522
+    if wt < 0.5:                                                                  # "N LEFT" on the left, the OUT pill to its right
+        n = left; f1, f2 = PX(80), PX(46); s2 = " LEFT"; w1 = d.textlength(str(n), font=f1); w2 = d.textlength(s2, font=f2)
+        x0 = SAFE_X + 10; y0 = 486
         for (xx_, s_, f_, c_) in ((x0, str(n), f1, GREEN), (x0 + w1, s2, f2, WHITE)):
             sh = Image.new("RGBA", (W, H)); ImageDraw.Draw(sh).text((xx_, y0 + 5), s_, font=f_, fill=DARK + (190,), anchor="ls"); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6)))
             ImageDraw.Draw(im).text((xx_, y0), s_, font=f_, fill=c_, anchor="ls")
@@ -283,13 +313,15 @@ def frame(k):
         if last and t - last[-1][0] < 2.2:
             j = len(last); place = N - j + 1; a = t - last[-1][0]
             txt = f"OUT · {CLUBS[last[-1][1]][0]} · {ordinal(place)}"
-            pill(im, 563, txt, fit(txt, PX, 36, TEXT_W - 60), PINK, scale=0.7 + 0.3 * backout(a / 0.22), alpha=int(255 * min(1, a / 0.08)))
+            px0 = SAFE_X + 10 + d.textlength("20", font=f1) + w2 + 24; avail = W - SAFE_X - 10 - px0
+            ff = fit(txt, PX, 34, avail - 44)
+            pill(im, 462, txt, ff, PINK, scale=0.7 + 0.3 * backout(a / 0.22), alpha=int(255 * min(1, a / 0.08)), cx=px0 + avail / 2)
     else:
         u = ease((wt - 0.5) / 0.35)
-        ctext(478 + 20 * (1 - u), CLUBS[WIN][0], fit(CLUBS[WIN][0], PX, 96, TEXT_W), WHITE + (int(255 * u),), im)
-        pill(im, 563, "1ST · WIN THE PREMIER LEAGUE!", fit("1ST · WIN THE PREMIER LEAGUE!", PX, 34, TEXT_W - 60), GREEN, txt=PURPLE, alpha=int(255 * u))
+        ctext(450 + 16 * (1 - u), CLUBS[WIN][0], fit(CLUBS[WIN][0], PX, 74, TEXT_W), WHITE + (int(255 * u),), im)
+        pill(im, CY + 262, "1ST · WIN THE PREMIER LEAGUE!", fit("1ST · WIN THE PREMIER LEAGUE!", PX, 30, 560), GREEN, txt=PURPLE, alpha=int(255 * u))
         if wt >= 1.1:
-            v = ease((wt - 1.1) / 0.35); pill(im, 1336 + 14 * (1 - v), "DID YOU GUESS IT?", PX(40), PURPLE, alpha=int(255 * v))
+            v = ease((wt - 1.1) / 0.35); pill(im, CY + 334 + 10 * (1 - v), "DID YOU GUESS IT?", PX(32), PURPLE, alpha=int(255 * v))
         rng = np.random.default_rng(51); cn = 150
         cx0 = rng.uniform(0, W, cn); cy0 = rng.uniform(-H, 0, cn); vy = rng.uniform(260, 520, cn); sw = rng.uniform(0, 6.28, cn); col = rng.integers(0, 4, cn)
         cc = [WHITE, GREEN, PINK, CYAN]; s = wt - 0.5; c = Image.new("RGBA", (W, H)); cd = ImageDraw.Draw(c)
@@ -341,11 +373,11 @@ def mix_sfx(events, order_t, total):
         key = (int(t0 * 20), kind); cap = 3 if kind == "hoop" else 2
         if per.get(key, 0) >= cap: continue
         per[key] = per.get(key, 0) + 1
-        if kind == "hoop": add(notes[(i * 7) % 10], t0, 0.10 + 0.32 * g)
+        if kind == "hoop": add(TK, t0, 0.10 + 0.10 * g); add(notes[(i * 7) % 10], t0, 0.06 + 0.16 * g)   # a tick on every wall hit, the club's note under it
         else: add(TK, t0, 0.05 + 0.12 * g)
     n_out = len(order_t)
     for k, t0 in enumerate(order_t):
-        add(bubble(), t0, 0.55)
+        add(bubble(), t0, 0.55); add(TK, t0 + 0.55, 0.22)     # the soft tick as it lands in the table
         add(bell(note(5 + int(10 * k / max(1, n_out - 1)))), t0 + 0.02, 0.22)
     big = order_t[-5:]                                         # the big six's exits: 6th, 5th, 4th, 3rd, 2nd
     for j, t0 in enumerate(big):

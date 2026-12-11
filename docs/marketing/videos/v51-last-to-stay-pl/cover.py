@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 W, H = 1080, 1920
 ID = {n: i for n, i in B.CLUBS}
-im = B._bg_pl()
+im = B._bg_pl(cover=True)
 
 def glow_text(xy, text, font, fill, glow=(190, 40, 200), r=22, op=200):
     g = Image.new("RGBA", (W, H)); ImageDraw.Draw(g).text(xy, text, font=font, fill=glow + (op,), anchor="mm")
