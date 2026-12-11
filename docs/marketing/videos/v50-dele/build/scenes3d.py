@@ -224,7 +224,7 @@ SPURS_W = (246, 246, 248); OPP_B = (36, 78, 176); OPP_G = (120, 132, 150)
 # ================================================================== 2. CHELSEA: two headers from Eriksen crosses
 B2 = Board(gx=1700, cy=440, S=30, x0=200, top=150, bot=892)
 def chelsea_board(t, u, dur):
-    im = B2.bg(); t1 = AT('two headers') + 0.1; t2 = AT('both from Eriksen') - 0.1
+    im = B2.bg(); t1 = AT('Lane, two headers') + 0.1; t2 = AT('both from Eriksen') - 0.1
     def move(t0):
         """One cross: k1 = the cross, k2 = Dele's late run, k3 = the header into the net."""
         return sstep(0, 1, (t - t0 - 0.35) / 0.9), sstep(0, 1, (t - t0) / 1.2), sstep(0, 1, (t - t0 - 1.25) / 0.35)

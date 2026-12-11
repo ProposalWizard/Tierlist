@@ -49,12 +49,21 @@ def top_bar(im, t):
     fx = X0 + (X1 - X0) * min(1, t / TOTAL)
     if k > 0.99: d.rounded_rectangle([X0, Y, max(X0 + 18, fx), Y + 18], radius=9, fill=GREEN)
     cur = max([i for i, (_, s) in enumerate(CH) if t >= s] or [-1])
+    xs, ws, fs = [], [], []                              # lay the labels out left to right so none overlap
     for n, (nm, s) in enumerate(CH):
         c = X0 + (X1 - X0) * s / TOTAL; nx = X0 + (X1 - X0) * (CH[n + 1][1] if n + 1 < len(CH) else TOTAL) / TOTAL
+        f = PX(22 if n == cur else 17); tw = d.textlength(nm, font=f); x = max(X0, (c + nx) / 2 - tw / 2)
+        if xs: x = max(x, xs[-1] + ws[-1] + 16)
+        xs.append(x); ws.append(tw); fs.append(f)
+    over = xs[-1] + ws[-1] - X1
+    if over > 0:                                         # push back from the right edge
+        xs[-1] -= over
+        for n in range(len(xs) - 2, -1, -1): xs[n] = min(xs[n], xs[n + 1] - ws[n] - 16)
+    for n, (nm, s) in enumerate(CH):
+        c = X0 + (X1 - X0) * s / TOTAL
         if c > X0 + Lw: break
         d.ellipse([c - 9, Y, c + 9, Y + 18], fill=WHITE if t >= s else (120, 128, 142), outline=DARK, width=3)
-        on = n == cur; f = PX(22 if on else 17); tw = d.textlength(nm, font=f)
-        d.text((max(X0, min((c + nx) / 2 - tw / 2, X1 - tw)), Y + 32), nm, font=f, fill=WHITE if on else (170, 178, 190), stroke_width=3, stroke_fill=DARK)
+        d.text((xs[n], Y + 32), nm, font=fs[n], fill=WHITE if n == cur else (170, 178, 190), stroke_width=3, stroke_fill=DARK)
     if k > 0.99:
         bob = 3 * math.sin(t * 9)                       # the cut-out runs along the bar
         paste_at(im, icon(), 1.0, min(max(fx, X0 + 30), X1 - 30), Y + 2 + bob)

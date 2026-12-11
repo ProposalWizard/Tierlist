@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import scenes3d as S3
 import fx
-from core_long import stamp, label, sstep, eout, PX, DARK, INK
+from core_long import stamp, label, sstep, eout, PX, DARK, INK, outline, pad
 REC = os.path.abspath(os.path.join(HERE, '../../../../../.recordings'))
 D = f'{REC}/v50-dele'; OUT, SRC, VO, PL = f'{D}/out', f'{D}/src', f'{D}/vo', f'{REC}/pl-dele-post'
 W, H, FPS = 1920, 1080, 25
@@ -99,8 +99,8 @@ def full(name):
     """A finished 1920x1080 card: bounces in, then a slow push with a little drift."""
     def f(t, u, dur):
         if name not in _FULL: _FULL[name] = Image.open(f'{OUT}/{name}').convert('RGB').resize((int(W * 1.1), int(H * 1.1)), Image.LANCZOS)
-        B = _FULL[name]; k = sstep(0, 1, u / max(2.0, dur)); s = 1.0 / (1.1 - 0.06 * k) * (1 + 0.12 * (1 - back_out(u / 0.4)))
-        cw, ch = W / s * 1.0, H / s; cx, cy = B.width / 2 + 30 * (k - 0.5), B.height / 2
+        B = _FULL[name]; k = sstep(0, 1, u / max(2.0, dur)); z = max(1.0, (1.0 + 0.07 * k) * (1 + 0.12 * (1 - back_out(u / 0.4))))
+        cw, ch = B.width / z, B.height / z; cx = min(max(B.width / 2 + 40 * (k - 0.5), cw / 2), B.width - cw / 2); cy = B.height / 2
         return B.resize((W, H), Image.BILINEAR, box=(cx - cw / 2, cy - ch / 2, cx + cw / 2, cy + ch / 2))
     return f
 
@@ -172,7 +172,7 @@ _CUT = {}
 def cut(n, h):
     if (n, h) not in _CUT:
         c = Image.open(f'{SRC}/{n}.png').convert('RGBA'); c = c.crop(c.split()[-1].getbbox()); c = c.resize((int(c.width * h / c.height), h), Image.LANCZOS)
-        _CUT[(n, h)] = fx.outline(fx.pad(c, 10), 8)
+        _CUT[(n, h)] = outline(pad(c, 10), 8)
     return _CUT[(n, h)]
 def cutouts_vs():
     def f(t, u, dur):
@@ -183,7 +183,7 @@ def cutouts_vs():
         return im.convert('RGB')
     return f
 
-LEG_INTRO = S3.legends(lambda: (at('as many Premier League goals') - 0.1, at('as Gerrard') + 0.1, at('Lampard and') + 0.1, at('and Beckham') + 0.1, at('put together.') - 0.1))
+LEG_INTRO = S3.legends(lambda: (at('as many Premier League goals') - 0.1, at('Lampard and') + 0.1, at('as Gerrard') + 0.1, at('Beckham put') + 0.1, at('put together.') - 0.1))
 LEG_MAIN = S3.legends(lambda: (at('forty Premier') - 0.3, at('fifteen,') - 0.05, at('Gerrard thirteen') + 0.35, at('twelve') - 0.05, at('you get forty') - 0.05))
 
 # ---------- the edit: (start phrase, shot, transition into it) ----------
@@ -257,7 +257,9 @@ DISP = {'twenty-sixteen': '2016/17', 'Dembele,': 'Dembélé,', 'Mbappe.': 'Mbapp
 chunks, cur = [], []
 for k, (a, b, w) in enumerate(words):
     if k and w.startswith('seventeen') and words[k - 1][2] == 'twenty-sixteen':
-        cur[-1] = (cur[-1][0], b, cur[-1][2]); continue
+        cur[-1] = (cur[-1][0], b, cur[-1][2])
+        if w[-1] in '.?!:,': chunks.append(cur); cur = []
+        continue
     cur.append((a, b, DISP.get(w, w)))
     brk = w[-1] in '.?!:' or '\n' in text[b:b + 2] or len(cur) >= 7 or (w[-1] == ',' and len(cur) >= 3)
     if brk: chunks.append(cur); cur = []
@@ -287,6 +289,9 @@ def frame(t):
     im = im.convert('RGB'); fx.caption(im, t, T0, T1); return im
 
 if __name__ == '__main__':
+    if '--starts' in sys.argv:
+        for k, s0 in enumerate(starts): print(k, round(s0, 2), SHOTS[k][2], SHOTS[k][0])
+        sys.exit()
     if '--still' in sys.argv:
         for t in [float(x) for x in sys.argv[sys.argv.index('--still') + 1].split(',')]: frame(t).save(f'{D}/still_{t:06.1f}.jpg', quality=85)
         sys.exit()
