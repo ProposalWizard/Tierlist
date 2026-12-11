@@ -8,7 +8,7 @@ Goal to 1 Jan 2027: schedule as much as possible (one reel a day at least), then
 ## The four tools, one job each
 | Tool | Its one job | What lives there |
 |---|---|---|
-| **Frame.io** | Every cut we make, and every note on it | Per video: `Long form`, `Short form`, `Thumbnails`. Versions stack. Harry's notes are comments. `Upload Schedule` folder = finals named by post date. |
+| **Frame.io** | Every cut we make, and every note on it | Three areas: `Long form` (each video: Long form, Short form, Thumbnails), `Shorts only`, `Statics`. Versions stack. Harry's notes are comments. `Upload Schedule` folder = finals named by post date. |
 | **Notion** | The plan: what we make, when it posts | One "Content calendar" database: idea, status, platform, post date, Frame link. |
 | **Slack** | Talking, plus the bot | Channels for content, game, schedule. The bot is an extra team member (plan: separate chat). |
 | **Google Drive** (the 4th) | Saved videos we want to make (references) | One "Reference vault" folder: anyone saves a TikTok/Reel there from the phone; Claude reads it with the Drive connector. Third-party files stay private there, never in git or Frame. |
