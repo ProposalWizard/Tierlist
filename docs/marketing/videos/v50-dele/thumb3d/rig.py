@@ -278,35 +278,32 @@ def from_arm(arm, p):
 
 # ───────────── pose B: hand over the eye ─────────────
 def pose_B(P, cfg):
+    """Ring hand = cfg['ring_side'] ('Left' or 'Right'); every sideways number in cfg is written
+    for the left hand and mirrored for the right."""
     arm = P["arm"]; pb = arm.pose.bones; s = S(arm)
     PALM.update(P["palm_sign"])
+    side = cfg.get("ring_side", "Left"); sg = 1 if side == "Left" else -1
+    other = "Right" if side == "Left" else "Left"
+    def mx(v): v = list(v); return Vector((v[0] * sg, v[1], v[2]))
     reset(arm)
-    trunk(arm, cfg.get("pitch", 6), cfg.get("side", -4), cfg.get("turn", 6))
-    head(arm, cfg.get("head_pitch", 8), cfg.get("head_turn", 10), cfg.get("head_tilt", 6))
-    ec, ef = eye_centre(P, 1)
+    trunk(arm, cfg.get("pitch", 6), sg * cfg.get("side", -4), sg * cfg.get("turn", 6))
+    head(arm, cfg.get("head_pitch", 8), sg * cfg.get("head_turn", 10), sg * cfg.get("head_tilt", 6))
+    ec, ef = eye_centre(P, sg)
     ec_a = to_arm(arm, ec); ef_a = to_arm(arm, ef)
     fwd = (ef_a - ec_a).normalized()
     P["fwd_arm"] = fwd
-    # ── left hand: upside-down OK ring round the left eye ──
-    side = "Left"
+    # ── upside-down OK ring round one eye ──
     hk = cfg.get("hand_scale", 0.9)
     def solve(ro):
-        out = Vector((1, 0, 0))
-        rc = cfg.get("radial")
-        axis_out = -(Vector((1, 0, 0)) * rc[0] + fwd * rc[1]).normalized() if rc else fwd
-        ring_target = ef_a + axis_out * (ro * s) + Z * (cfg.get("ring_up", 0.0) * s) + out * (cfg.get("ring_x", 0.0) * s)
+        out = Vector((sg, 0, 0))
+        ring_target = ef_a + fwd * (ro * s) + Z * (cfg.get("ring_up", 0.0) * s) + out * (cfg.get("ring_x", 0.0) * s)
         wrist = ring_target + Z * (0.07 * s) + out * (0.03 * s)
-        up_ = Vector(cfg.get("elbow_pole", (1.0, 0.3, 0.6)))
+        up_ = mx(cfg.get("elbow_pole", (1.0, 0.3, 0.6)))
         for it in range(10):
             reset_arm(arm, side); pb[side + "Hand"].scale = (hk, hk, hk); upd()
             two_bone(pb[side + "Arm"], pb[side + "ForeArm"], pb[side + "Hand"], wrist, up_)
-            along = Vector(cfg.get("hand_along", (0.25, 0.0, -1.0))).normalized()
-            if rc:
-                bdir = Vector((1, 0, 0)) * rc[0] + fwd * rc[1] + Z * rc[2]
-                bdir = (bdir - along * bdir.dot(along)).normalized()
-                palm_dir = along.cross(bdir) * PALM[side]
-            else:
-                palm_dir = (fwd + Vector(cfg.get("palm_tilt", (0, 0, 0)))) if cfg.get("palm_out") else -fwd
+            along = mx(cfg.get("hand_along", (0.25, 0.0, -1.0))).normalized()
+            palm_dir = (fwd + mx(cfg.get("palm_tilt", (0, 0, 0)))) if cfg.get("palm_out") else -fwd + mx(cfg.get("palm_tilt", (0, 0, 0)))
             set_hand(arm, side, along, palm_dir)
             ok_ring(arm, side, cfg)
             err = ring_target - ring_centre(arm, side)
@@ -320,17 +317,16 @@ def pose_B(P, cfg):
         print(f"ring_out {ro*1000:.0f}mm  ring error {e*1000:.1f}mm  hand deepest {d*1000:.1f}mm into the face ({n} points)")
         if d <= -cfg.get("clear", 0.002): break
         ro += max(0.003, d + 0.003)
-    P["ring_out_used"] = ro
-    print("thumb-index gap mm", round((tip(arm, "LeftHandThumb3") - tip(arm, "LeftHandIndex3")).length / s * 1000, 1))
-    # ── right arm: out wide, pointing ──
-    side = "Right"
-    reset_arm(arm, side)
-    sh = pb["RightArm"].head
-    d = Vector(cfg.get("point_dir", (-0.85, -0.35, -0.25))).normalized()
+    P["ring_out_used"] = ro; P["hand_depth_mm"] = d * 1000
+    print("thumb-index gap mm", round((tip(arm, side + "HandThumb3") - tip(arm, side + "HandIndex3")).length / s * 1000, 1))
+    # ── the other arm: out wide, pointing ──
+    reset_arm(arm, other)
+    sh = pb[other + "Arm"].head
+    d = mx(cfg.get("point_dir", (-0.85, -0.35, -0.25))).normalized()
     wrist = sh + d * (0.53 * s)
-    two_bone(pb["RightArm"], pb["RightForeArm"], pb["RightHand"], wrist, Vector(cfg.get("point_pole", (0, 0.6, -1))))
-    set_hand(arm, side, d, Vector(cfg.get("point_palm", (0, 0.2, -1))))
-    point_hand(arm, side)
+    two_bone(pb[other + "Arm"], pb[other + "ForeArm"], pb[other + "Hand"], wrist, mx(cfg.get("point_pole", (0, 0.6, -1))))
+    set_hand(arm, other, d, mx(cfg.get("point_palm", (0, 0.2, -1))))
+    point_hand(arm, other)
     legs_stand(arm, cfg)
 
 

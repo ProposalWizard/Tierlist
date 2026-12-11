@@ -187,8 +187,7 @@ def make_hair(skin_obj, base, name, style):
 
 
 def hair_mat(name, col):
-    m, b = mat(name, lin(col), 0.6, **{"Sheen Weight": 0.15, "Sheen Roughness": 0.5, "Specular IOR Level": 0.3})
-    b.inputs["Sheen Tint"].default_value = lin((90, 70, 55))
+    m, b = mat(name, lin(col), 0.75, **{"Specular IOR Level": 0.25})
     nt = m.node_tree; N = nt.nodes; Lk = nt.links.new
     tc = N.new("ShaderNodeTexCoord")
     vo = N.new("ShaderNodeTexVoronoi"); vo.inputs["Scale"].default_value = HC.get("curl_scale", 1400); vo.feature = "F1"
@@ -196,7 +195,7 @@ def hair_mat(name, col):
     nz = N.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 3000; nz.inputs["Detail"].default_value = 4
     Lk(tc.outputs["Object"], nz.inputs["Vector"])
     mx = N.new("ShaderNodeMath"); mx.operation = "ADD"; Lk(vo.outputs["Distance"], mx.inputs[0]); Lk(nz.outputs["Fac"], mx.inputs[1])
-    bp = N.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = 1.0; bp.inputs["Distance"].default_value = 0.004
+    bp = N.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = 0.6; bp.inputs["Distance"].default_value = 0.0015
     Lk(mx.outputs[0], bp.inputs["Height"]); Lk(bp.outputs[0], b.inputs["Normal"])
     cr = N.new("ShaderNodeValToRGB"); Lk(vo.outputs["Distance"], cr.inputs[0])
     cr.color_ramp.elements[0].color = lin(col); cr.color_ramp.elements[1].color = lin([c * 0.45 for c in col]); cr.color_ramp.elements[1].position = 0.6
@@ -291,6 +290,54 @@ for p_ in eo.data.polygons:
     xm = np.mean([er[eorig[i]][0] for i in p_.vertices]); p_.material_index = 1 if xm > 0 else 2; p_.use_smooth = True
 eo.data.materials[0] = eo.data.materials[1]
 
+# navy collar and cuffs: tubes along the shirt's own open edges (posed)
+def edge_loops(obj, base_of):
+    dg = bpy.context.evaluated_depsgraph_get(); dg.update()
+    me = bpy.data.meshes.new_from_object(obj.evaluated_get(dg))
+    bmx = bmesh.new(); bmx.from_mesh(me)
+    bmesh.ops.remove_doubles(bmx, verts=bmx.verts, dist=0.05); bmx.verts.ensure_lookup_table()
+    ol = bmx.verts.layers.int["orig"]
+    bnd = [e for e in bmx.edges if e.is_boundary]
+    adj = {}
+    for e in bnd:
+        a_, b_ = e.verts[0].index, e.verts[1].index
+        adj.setdefault(a_, []).append(b_); adj.setdefault(b_, []).append(a_)
+    seen = set(); loops = []
+    for st in adj:
+        if st in seen: continue
+        lp = [st]; seen.add(st); cur = st
+        while True:
+            nx = [n for n in adj[cur] if n not in seen]
+            if not nx: break
+            cur = nx[0]; lp.append(cur); seen.add(cur)
+        M = np.array(obj.matrix_world)
+        pts = np.array([tuple(bmx.verts[i].co) for i in lp]) @ M[:3, :3].T + M[:3, 3]
+        bs = np.array([base_of[bmx.verts[i][ol]] for i in lp])
+        loops.append((pts, bs))
+    bmx.free(); bpy.data.meshes.remove(me)
+    return loops
+
+
+def tube(name, pts, r, m, closed=True, push=1.0):
+    c0 = pts.mean(0); dv = pts - c0; dv /= np.linalg.norm(dv, axis=1)[:, None] + 1e-9
+    pts = pts + dv * r * push
+    cu = bpy.data.curves.new(name, "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = r; cu.bevel_resolution = 3
+    sp_ = cu.splines.new("POLY"); sp_.points.add(len(pts) - 1)
+    for i, p in enumerate(pts): sp_.points[i].co = (*p, 1)
+    sp_.use_cyclic_u = closed
+    o = bpy.data.objects.new(name, cu); sc.collection.objects.link(o); o.data.materials.append(m); return o
+
+
+TRIM_M = mat("Trim", NAVY, 0.6)[0]
+for pts, bs in edge_loops(P["shirt"], sbase):
+    if len(pts) < 12: continue
+    print("loop", len(pts), np.round(bs.mean(0), 3))
+    my = bs[:, 1].mean(); mxx = np.abs(bs[:, 0]).mean()
+    if my > 1.40 and mxx < 0.12 and K.get("collar_r", 0.006):
+        tube("Collar", pts, K.get("collar_r", 0.006), TRIM_M)
+    elif mxx > 0.17 and my > 1.1 and K.get("cuff_r", 0.005):
+        tube("Cuff", pts, K.get("cuff_r", 0.005), TRIM_M)
+
 # number on the chest
 shv, _ = hero.eval_co(P["shirt"])
 mid = shv[(shv[:, 2] > np.percentile(shv[:, 2], 55)) & (shv[:, 2] < np.percentile(shv[:, 2], 80))]
@@ -339,12 +386,12 @@ crowd = bpy.data.materials.new("Crowd"); crowd.use_nodes = True; nt = crowd.node
 b = N["Principled BSDF"]; b.inputs["Roughness"].default_value = 0.9
 tc = N.new("ShaderNodeTexCoord")
 vo = N.new("ShaderNodeTexVoronoi"); vo.inputs["Scale"].default_value = ST.get("crowd_scale", 3.2); Lk(tc.outputs["Object"], vo.inputs[0])
-hsv = N.new("ShaderNodeHueSaturation"); hsv.inputs["Saturation"].default_value = 0.5; hsv.inputs["Value"].default_value = ST.get("crowd_val", 0.4)
+hsv = N.new("ShaderNodeHueSaturation"); hsv.inputs["Saturation"].default_value = ST.get("crowd_sat", 0.3); hsv.inputs["Value"].default_value = ST.get("crowd_val", 0.4)
 Lk(vo.outputs["Color"], hsv.inputs["Color"])
 # a few seats lit up (phones, flashes): the small bright specks that turn to bokeh
-vo2 = N.new("ShaderNodeTexVoronoi"); vo2.inputs["Scale"].default_value = ST.get("spark_scale", 1.3); Lk(tc.outputs["Object"], vo2.inputs[0])
-sp2 = N.new("ShaderNodeMath"); sp2.operation = "LESS_THAN"; sp2.inputs[1].default_value = ST.get("spark_size", 0.05); Lk(vo2.outputs["Distance"], sp2.inputs[0])
-sp3 = N.new("ShaderNodeMath"); sp3.operation = "GREATER_THAN"; sp3.inputs[1].default_value = 0.93; Lk(vo2.outputs["Color"], sp3.inputs[0])
+vo2 = N.new("ShaderNodeTexVoronoi"); vo2.inputs["Scale"].default_value = ST.get("spark_scale", 2.0); Lk(tc.outputs["Object"], vo2.inputs[0])
+sp2 = N.new("ShaderNodeMath"); sp2.operation = "LESS_THAN"; sp2.inputs[1].default_value = ST.get("spark_size", 0.12); Lk(vo2.outputs["Distance"], sp2.inputs[0])
+sp3 = N.new("ShaderNodeMath"); sp3.operation = "GREATER_THAN"; sp3.inputs[1].default_value = ST.get("spark_cut", 0.8); Lk(vo2.outputs["Color"], sp3.inputs[0])
 spk = N.new("ShaderNodeMath"); spk.operation = "MULTIPLY"; Lk(sp2.outputs[0], spk.inputs[0]); Lk(sp3.outputs[0], spk.inputs[1])
 emi = N.new("ShaderNodeMath"); emi.operation = "MULTIPLY_ADD"; emi.inputs[1].default_value = ST.get("spark_glow", 25.0); emi.inputs[2].default_value = ST.get("crowd_glow", 0.12)
 Lk(spk.outputs[0], emi.inputs[0])
@@ -445,7 +492,8 @@ cr.color_ramp.elements[1].position = 0.75; cr.color_ramp.elements[1].color = lin
 Lk(cr.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = ST.get("sky_power", 1.0)
 
 # ───────────────────────── lights on him ─────────────────────────
-ec, ef = rig.eye_centre(P, 1)
+RSG = -1 if CFG.get("pose", {}).get("ring_side", "Left") == "Right" else 1
+ec, ef = rig.eye_centre(P, RSG)
 head_w = Vector(ec)
 
 
@@ -488,7 +536,7 @@ def frame(view):
     elif view == "hand":   # the ring, from the thumbnail camera's side, close
         loc = Vector(CM["loc"]); d = (head_w - loc).normalized(); loc = head_w - d * 0.35; tgt = head_w; c.lens = 60
     elif view == "handfront":   # straight at his face
-        ec1, ef1 = rig.eye_centre(P, 1); d = -Vector(ef1 - ec1).normalized(); loc = head_w - d * 0.35; tgt = head_w; c.lens = 60
+        ec1, ef1 = rig.eye_centre(P, RSG); d = -Vector(ef1 - ec1).normalized(); loc = head_w - d * 0.35; tgt = head_w; c.lens = 60
     elif view == "handside":
         d = (head_w - Vector(CM["loc"])).normalized(); d = Matrix.Rotation(math.radians(-55), 3, "Z") @ d
         loc = head_w - d * 0.6; tgt = head_w; c.lens = 60

@@ -25,45 +25,51 @@
   "head_pitch": 3,
   "head_turn": 8,
   "head_tilt": 4,
-  "ring_out": 0.03,
+  "ring_out": 0.01,
   "elbow_pole": [
    1.0,
    0.3,
    0.9
   ],
   "hand_along": [
-   0.6,
+   0.5,
    0.0,
    -1.0
   ],
   "index_curl": [
-   32,
-   52,
+   34,
+   50,
    30
   ],
   "rest_curl": [
-   0,
-   4,
-   2
+   15,
+   10,
+   5
   ],
   "point_dir": [
-   -0.55,
-   -0.55,
-   -0.65
+   -0.35,
+   0.15,
+   -1
   ],
   "point_pole": [
-   0,
-   0.6,
-   -1
+   0.2,
+   0.8,
+   0.3
   ],
   "point_palm": [
    0,
    0.2,
    -1
   ],
-  "palm_out": true
+  "palm_out": false,
+  "ring_side": "Right",
+  "palm_tilt": [
+   -0.7,
+   0,
+   0
+  ]
  },
- "hero_turn": -25,
+ "hero_turn": -30,
  "players": [
   {
    "pose": "run_arms_up",
@@ -96,7 +102,7 @@
  "stadium": {
   "flood": 200000,
   "crowd_glow": 0.1,
-  "crowd_val": 0.35,
+  "crowd_val": 0.22,
   "lamp_power": 40,
   "lamp_size": 1.0,
   "centre": [
@@ -132,22 +138,33 @@
     3,
     0.9,
     50
+   ],
+   [
+    28,
+    38,
+    12.5,
+    6,
+    3,
+    0.9,
+    60
    ]
-  ]
+  ],
+  "crowd_scale": 1.8,
+  "crowd_sat": 0.3
  },
  "camera": {
   "loc": [
    0.0,
-   -2.7,
-   1.4
+   -2.25,
+   1.45
   ],
   "tgt": [
    0.0,
    0.0,
-   1.62
+   1.6
   ],
   "lens": 50,
-  "shift_x": -0.18,
+  "shift_x": -0.15,
   "shift_y": 0.0,
   "fstop": 1.4
  },
@@ -236,5 +253,11 @@
   128,
   82,
   56
- ]
+ ],
+ "kit": {
+  "collar_w": 0.0,
+  "cuff_w": 0.0,
+  "collar_r": 0.006,
+  "cuff_r": 0.005
+ }
 }
