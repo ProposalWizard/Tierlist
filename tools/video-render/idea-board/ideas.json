@@ -499,9 +499,15 @@
  ],
  "photos": [
   {
-   "title": "Weekend games: Premier League, 12-13 December",
+   "title": "Biggest games around the world, 12-13 December",
    "len": "Photo 1080x1350",
-   "img": "img/p-weekend-1213.jpg",
+   "img": "img/p-world-weekend-1213.jpg",
+   "ticked": false
+  },
+  {
+   "title": "Premier League: the whole matchweek, 12-14 December",
+   "len": "Photo 1080x1350",
+   "img": "img/p-pl-matchweek-1214.jpg",
    "ticked": false
   }
  ]
