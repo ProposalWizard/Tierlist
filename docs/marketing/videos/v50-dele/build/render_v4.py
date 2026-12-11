@@ -619,8 +619,9 @@ def mix(out_audio):
     a whoosh on every wipe (quieter than the voice), then a two-pass -14 LUFS / -1 dBTP loudnorm."""
     voice = CAMFILE or f'{D}/vo4/vo.mp3'; music = f'{REC}/v31long/v4/musicB.mp3'; ms = int(LEAD * 1000)
     inputs = ['-i', voice]; fl = f'[0:a]aresample=48000,aformat=channel_layouts=mono,{VOICE_CHAIN},adelay={ms},apad,atrim=0:{TOTAL:.2f}[v]'
-    ev = [(STARTS[i] - 0.25, WHOOSH[k]) for i, (_, _, k) in enumerate(SHOTS) if k in WHOOSH and os.path.exists(f'{SFX}/{WHOOSH[k]}')]
-    ev += [(STARTS[i] - 0.05, 'whoosh_hit.mp3') for i, (_, f, _) in enumerate(SHOTS) if 'punch' in getattr(f, '__qualname__', '') or (i in CAM_SHOT and not SHOTS[i][2])]
+    ev = []  # Harry 11 Dec: no wipe whooshes ("sandpaper noise")
+    _old = [(STARTS[i] - 0.25, WHOOSH[k]) for i, (_, _, k) in enumerate(SHOTS) if k in WHOOSH and os.path.exists(f'{SFX}/{WHOOSH[k]}')]
+    _old += [(STARTS[i] - 0.05, 'whoosh_hit.mp3') for i, (_, f, _) in enumerate(SHOTS) if 'punch' in getattr(f, '__qualname__', '') or (i in CAM_SHOT and not SHOTS[i][2])]
     ev += [(s0 + 1.02, 'boom_sting.mp3') for s0, f, _ in SHOTS if f is dele_vs_q]          # the silhouette lands
     ev = [(t, n) for t, n in ev if t > 0 and os.path.exists(f'{SFX}/{n}')]
     n_in = 1; base = ['[v1]']
