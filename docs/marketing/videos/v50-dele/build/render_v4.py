@@ -560,6 +560,10 @@ END = palace(end_s)
 # What he actually said (whisper on his take track), Tifo label, one line at a time, the spoken word green.
 CAP_FIX = {'Flaick.': 'Flick.', 'Flick': 'Flick.', '1918': '19', 'Gareth': 'Garth', 'Crook': 'Crooks', 'Delhi': 'Dele', 'Alley': 'Alli', "Alley's": "Alli's",
            'Ali': 'Alli', 'Dembele': 'Dembélé', 'Mbappe.': 'Mbappé.', 'Mbappe': 'Mbappé', 'play': 'play'}
+def _fixw(w):
+    if w in CAP_FIX: return CAP_FIX[w]
+    import re; m = re.match(r"^(\W*)(.*?)(\W*)$", w); core = m.group(2); key = core[:1].upper() + core[1:]
+    return m.group(1) + CAP_FIX[key] + m.group(3) if key in CAP_FIX and CAP_FIX[key][-1:].isalpha() else w
 def _caps():
     if not CAMFILE: return []
     raw = json.load(open(VOICE + '.words.json')); ws = []
@@ -572,7 +576,7 @@ def _caps():
         if loud(a, b) < 2e-3: continue
         if not w or w.lower().startswith('newsletter'): continue
         if w.startswith('-') and ws: ws[-1] = (ws[-1][0] + w, ws[-1][1], b + LEAD); continue
-        ws.append((CAP_FIX.get(w, w), a + LEAD, b + LEAD))
+        ws.append((_fixw(w), a + LEAD, b + LEAD))
     txt = [x[0] for x in ws]
     for i in range(len(ws) - 1):                         # a few whisper slips that span words
         if txt[i] == 'Young' and txt[i + 1] == 'play': ws[i + 1] = ('Player', ws[i + 1][1], ws[i + 1][2])
