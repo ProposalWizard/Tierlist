@@ -49,3 +49,17 @@ v35's `mix_sfx`, no music. Each of the big six's exits gets a thump and a chord 
 - **Pinned comment:** Where did your club finish? 👇
 
 Rebuild: `python3 build.py --scan 1 300` (stops at the first pass), `python3 build.py --seed 102 --cast`, `python3 check_phase.py 102`, `python3 cover.py`.
+
+## Round 2 (Harry 11 Dec: "the circle can be a little bit bigger", "the teams who are out should go to the bottom", "just a bit more of edging")
+- Ring radius 416 (was 390), moved up to y 485-1331. A badge touching the inside of the line sits at x 130/950 exactly; the line goes 13 px into the side margin. (430 would put badges outside x 130-950.)
+- Out clubs fly in a 0.55 s arc into a table under the ring: 2 rows of 10 small badges (64 px), 1st-10th on top, 11th-20th below, 20th last. The winner fills the "?" in 1st on the card. No badge falls on the card.
+- OUT pill sits right of "N LEFT"; the Knowitball mark moved under the title.
+- Physics: v35's with a small tweak: gravity 720 (was 800), top speed 920 (was 1050), wall restitution 1.1 (was 1.0). A soft tick and a tiny flash on every wall hit; a tick when a badge lands in the table.
+- Trophy: red and green reflections desaturated.
+- New rule: with 4 left, no wait over 4.5 s.
+
+**Seed:** no seed in 1-4000 met every rule with the bigger ring (checked with speed, gravity and gap tweaks too). Seed **289** is the best: it meets every rule except 3 left, which waits 6.3 s (limit 6.0). Taken on Harry's "hurry up". Winner: **Man United** (not chosen).
+
+Exits (s): 20 Sunderland 0.53, 19 Bournemouth 1.10, 18 Everton 1.86, 17 Villa 2.21, 16 Fulham 4.21, 15 Coventry 4.50, 14 Ipswich 5.50, 13 Brentford 5.66, 12 Forest 6.49, 11 Newcastle 6.78, 10 Brighton 8.61, 9 Palace 10.45, 8 Leeds 12.20, 7 Hull 12.97, 6 Man City 15.10, 5 Liverpool 16.65, 4 Arsenal 20.70 (4.1 s with 4 left), 3 Chelsea 27.02 (6.3 s with 3 left), 2 Spurs 30.84 (3.8 s duel), 1 Man United. Total 33.6 s.
+
+Rebuild: `python3 build.py --seed 289 --cast`.

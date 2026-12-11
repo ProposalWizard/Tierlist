@@ -177,7 +177,7 @@ def _bg_pl(cover=False):
     im.alpha_composite(g.filter(ImageFilter.GaussianBlur(120)))
     sys.path.insert(0, REPO + "/docs/marketing/statics"); from kit2 import brand_big
     if cover: brand_big(im, cx=W // 2, y=1414, icon=56, size=34); return im
-    brand_big(im, cx=W // 2, y=386, icon=36, size=24)            # the mark sits under the title (the table took the bottom)
+    brand_big(im, cx=W // 2, y=400, icon=30, size=22)            # the mark sits under the title (the table took the bottom)
     o = Image.new("RGBA", (W, H)); od = ImageDraw.Draw(o)        # the empty out-table: 20 faint slots, "?" in 1st
     for p_ in range(1, N + 1):
         x_, y_ = slot(p_); od.ellipse([x_ - TB / 2, y_ - TB / 2, x_ + TB / 2, y_ + TB / 2], fill=(255, 255, 255, 18), outline=(255, 255, 255, 70), width=2)
@@ -231,8 +231,8 @@ TEXT_W = W - 2 * SAFE_X - 20     # 800 px: every line fits inside the 130 px sid
 
 def header(comment=True):
     im = Image.new("RGBA", (W, H))
-    ctext(296, "THE LAST TO STAY", fit("THE LAST TO STAY", PX, 66, TEXT_W), WHITE, im)
-    ctext(352, "WINS THE PREMIER LEAGUE", fit("WINS THE PREMIER LEAGUE", PX, 66, TEXT_W), GREEN, im)
+    ctext(294, "THE LAST TO STAY", fit("THE LAST TO STAY", PX, 66, TEXT_W), WHITE, im)
+    ctext(348, "WINS THE PREMIER LEAGUE", fit("WINS THE PREMIER LEAGUE", PX, 66, TEXT_W), GREEN, im)
     return im
 
 def ring(im, gap_ang, gw):
