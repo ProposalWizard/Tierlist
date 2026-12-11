@@ -1572,5 +1572,23 @@
     "log": [
       "2026-12-09 Code 002 given. v1 on Frame.io."
     ]
+  },
+  {
+    "id": "v51-last-to-stay-premier-league",
+    "title": "v51 · Last to stay wins the Premier League",
+    "stage": "check",
+    "owner": "Claude",
+    "updated": "2026-12-11T18:00:00Z",
+    "postOn": null,
+    "line": "v35's spinning ring with the 20 Premier League clubs; the last to stay wins. Big six cast to last longest. Purple look, no competition logo.",
+    "script": "docs/marketing/videos/v51-last-to-stay-pl/script.md",
+    "cover": null,
+    "video": null,
+    "seconds": 35.5,
+    "links": [],
+    "log": [
+      "2026-12-11 Started from v35 (Harry: 'make the champions league last to win vid exactly but with premier league')",
+      "2026-12-11 Rendered: seed 3 (first in 28-36 s, range to confirm with Harry), cast big six, winner Arsenal, 35.5 s, -15.0 LUFS, 0 gap overlaps. mp4 and cover in .recordings/v51 only; cheer and confetti are stand-ins"
+    ]
   }
 ]
