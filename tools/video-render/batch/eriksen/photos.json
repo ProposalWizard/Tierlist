@@ -151,22 +151,22 @@
  },
  "manutd|2024/25": {
   "path": "/home/user/Tierlist/tools/video-render/batch/eriksen/photos/manutd_202425.jpg",
-  "fx": 0.46,
-  "fy": 0.234,
+  "fx": 0.5,
+  "fy": 0.25,
   "faces": 1,
   "size": [
-   1024,
-   601
+   2048,
+   1365
   ]
  },
  "wolfsburg|2025/26": {
   "path": "/home/user/Tierlist/tools/video-render/batch/eriksen/photos/wolfsburg_202526.jpg",
-  "fx": 0.417,
-  "fy": 0.29,
-  "faces": 1,
+  "fx": 0.184,
+  "fy": 0.565,
+  "faces": 2,
   "size": [
-   1300,
-   889
+   1500,
+   961
   ]
  },
  "ajax|2012/13": {

@@ -16,7 +16,7 @@ stops=[
  dict(name='MAN UNITED',club='manutd',crest=H+'/manunited.png',city=[-2.24,53.48],seasons=[S('2022/23',2,10),S('2023/24',1,3),S('2024/25',5,5)]),
  dict(name='WOLFSBURG',club='wolfsburg',crest=H+'/wolfsburg.png',city=[10.79,52.42],seasons=[S('2025/26',3,9)])]
 PH=json.load(open(H+'/photos.json'))
-OV={'ajax|2010/11':(.2,.3),'ajax|2011/12':(.62,.45),'spurs|2014/15':(.45,.6),'spurs|2017/18':(.65,.5),'inter|2020/21':(.45,.3)}
+OV={'ajax|2010/11':(.2,.3),'ajax|2011/12':(.62,.45),'spurs|2014/15':(.45,.6),'spurs|2017/18':(.65,.5),'inter|2020/21':(.45,.3),'inter|2019/20':(.5,.25),'brentford|2021/22':(.5,.22),'wolfsburg|2025/26':(.5,.3)}
 for st in stops:
     st['stadium']=STAD[st['club']];st['sat']=H+'/map/sat/'+SATK[st['club']]+'.jpg'
     for se in st['seasons']:
@@ -30,7 +30,7 @@ TL=[t for st in stops for se in st['seasons'] for t in se.get('tr',[])]
 TLIST=[('3× EREDIVISIE' if t=='EREDIVISIE' else t) for t in dict.fromkeys(TL)]
 D=dict(title='CHRISTIAN ERIKSEN',title2='GOALS · ASSISTS · TROPHIES',world=json.load(open(H+'/world.json')),stops=stops,start=dict(city=[9.73,55.50],name='MIDDELFART'),
  face=H+'/face.jpg',brand=R+'/batch/ucl/brand.png',trophyList=TLIST,years='2009 – 2026',endView=[6,51],
- intro=2.2,travel=2.4,per=1.6,outro=6.0,zoomDur=1.8,zoomIn=430,zoomOut=250,zoomEnd=300)
+ intro=2.2,travel=2.4,per=1.6,outro=6.0,zoomDur=1.8,zoomIn=1000,zoomOut=1000,zoomEnd=700)
 json.dump(D,open(T+'/data_eriksen.json','w'))
 if len(sys.argv)>1:
     subprocess.run(f'cd {T} && HTML=career3.html STILLS={sys.argv[1]} node render2.mjs data_eriksen.json /tmp/x.mp4',shell=True);sys.exit()
