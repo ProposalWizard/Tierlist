@@ -13,7 +13,7 @@ import vo_v4
 SYN = {'delhi': 'dele', 'alley': 'alli', 'ali': 'alli', 'crook': 'crooks', 'killian': 'kylian', 'ballet': 'dembele',
        'nineteen': '19', 'twentyone': '21', 'twenty': '20', 'thirteen': '13', 'fifteen': '15', 'twelve': '12', 'eighteen': '18',
        'seven': '7', 'eight': '8', 'six': '6', 'forty': '40', 'thirtyseven': '37', 'twentyeight': '28', 'three': '3', 'two': '2', 'one': '1',
-       'ten': '10', 'twentyfive': '25'}
+       'ten': '10', 'twentyfive': '25', 'sixteen': '16', 'seventeen': '17', 'thirty': '30', 'forty': '40'}
 def norm(w):
     w = re.sub(r"[^a-z0-9]", "", w.lower()); return SYN.get(w, w)
 NUM = {'2016/17': 'twenty-sixteen seventeen'}
@@ -30,16 +30,32 @@ def words_of(raw, cache):
     if cache: json.dump(ws, open(cache, 'w'))
     return ws
 
+def collapse(t):
+    """Script words -> the way whisper writes numbers: 'twenty sixteen seventeen' -> '201617' (it writes "2016-17"), 'thirty seven' -> '37'."""
+    o = []; i = 0
+    while i < len(t):
+        if t[i:i + 3] == ['20', '16', '17']: o.append('201617'); i += 3; continue
+        if t[i] in ('20', '30', '40', '50') and i + 1 < len(t) and t[i + 1] in list('123456789'): o.append(str(int(t[i]) + int(t[i + 1]))); i += 2; continue
+        o.append(t[i]); i += 1
+    return o
+
 def sentences():
     out = []
     for p in vo_v4.paragraphs():
         for s in re.split(r'(?<=[.?!])\s+', p[2]):
-            toks = [norm(w) for w in s.replace('-', ' ').split() if norm(w)]
+            toks = collapse([norm(w) for w in s.replace('-', ' ').split() if norm(w)])
             if toks: out.append((s, toks))
     return out
 
+def starts_next(B, i, nxt):
+    """True when the raw words from i on are the next sentence starting (two words, so 'same amount' is not 'Same as him')."""
+    if not nxt or i >= len(B) or B[i] != nxt[0]: return False
+    return len(nxt) < 2 or (i + 1 < len(B) and B[i + 1] == nxt[1])
+
 def pick(ws):
-    B = [norm(w[0]) for w in ws]; S = sentences(); picks = [None] * len(S); prev_end = 0
+    B = [norm(w[0]) for w in ws]; S = sentences()
+    for i in range(len(B) - 1):                       # whisper writes "2016-17" as '2016' + '-17'
+        if B[i] == '2016' and B[i + 1] == '17': B[i], B[i + 1] = '201617', '~'; picks = [None] * len(S); prev_end = 0
     for k, (text, A) in enumerate(S):
         n = len(A); best = []
         lo, hi = (prev_end, min(len(B), prev_end + 80)) if (n <= 4 and k > 0) else ((0, min(len(B), 200)) if k == 0 else (0, len(B)))
@@ -54,8 +70,8 @@ def pick(ws):
         hit, i0, i1 = max(good, key=lambda b: b[1])          # the LAST good take
         STOP = {'best', 'take', 'okay', 'let', 'try', 'again', 'wait', 'no', 'now'}
         j = i1                                          # keep his own wording to the end of the phrase (paraphrased tails)
-        while j + 1 < len(ws) and ws[j + 1][1] - ws[j][2] < 0.3 and ws[j + 1][2] - ws[i1][2] < 3.0 and B[j + 1] not in STOP and not (k + 1 < len(S) and B[j + 1] == S[k + 1][1][0]): j += 1
-        picks[k] = (ws[i0][1], ws[j][2], round(hit, 2), text); prev_end = j + 1
+        while j + 1 < len(ws) and ws[j + 1][1] - ws[j][2] < 0.3 and ws[j + 1][2] - ws[i1][2] < 3.0 and B[j + 1] not in STOP and not starts_next(B, j + 1, S[k + 1][1] if k + 1 < len(S) else None): j += 1
+        picks[k] = (ws[i0][1], ws[j][2], round(hit, 2), text, i0, j); prev_end = j + 1
     return picks
 
 def guide_spans():
@@ -67,27 +83,49 @@ def guide_spans():
         out.append((al['start'][i], al['end'][j]))
     return f'{D}/vo.mp3', out
 
-def cut(raw, picks, out):
+PRE, POST, FADE = 0.12, 0.20, 0.015
+def bounds(ws, i0, j, prev_b):
+    """Clip edges from the word times: ~0.12 s before the first word and ~0.20 s after the last, never into a neighbouring
+    raw word (a retake or chatter), and never re-using words the previous clip already played."""
+    a = ws[i0][1] - PRE
+    if i0 > 0: a = max(a, min(ws[i0 - 1][2] + 0.02, ws[i0][1] - 0.04))
+    b = ws[j][2] + POST
+    if j + 1 < len(ws): b = min(b, max(ws[j + 1][1] - 0.03, ws[j][2] + 0.05))
+    if a < prev_b:                                    # overlaps the clip before: start at the first word it has not played
+        m = i0
+        while m <= j and ws[m][1] < prev_b - 0.05: m += 1
+        if m > j: return None
+        a = max(prev_b, ws[m][1] - 0.04)
+    return (max(0.0, a), b) if b - a >= 0.3 else None
+
+def room_tone(raw, ws, out):
+    """1.2 s of his room from the quietest long gap between words in the raw take."""
+    g, t0 = max((ws[k + 1][1] - ws[k][2], ws[k][2]) for k in range(len(ws) - 1)); a = t0 + max(0.3, (g - 1.2) / 2)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{a:.3f}', '-t', '1.2', '-i', raw, '-vn', '-ac', '1', '-ar', '48000',
+                    '-af', 'afade=t=in:d=0.05,afade=t=out:st=1.15:d=0.05', out], check=True)
+
+def cut(raw, picks, out, ws):
     """Each sentence -> its own small clip (Harry's take, or the guide voice on black when he did not record it and it has
-    5+ words; shorter missing lines are dropped), then joined. One small ffmpeg at a time (memory)."""
-    prev_a = -1; gv, gs = guide_spans(); out = os.path.abspath(out); tmp = out + '.pieces'; os.makedirs(tmp, exist_ok=True); lst = []; nh = ng = 0; prev_b = -1
+    3+ words), then joined. One small ffmpeg at a time (memory). 15 ms fades at every cut (no clicks)."""
+    gv, gs = guide_spans(); out = os.path.abspath(out); tmp = out + '.pieces'; os.makedirs(tmp, exist_ok=True); lst = []; nh = ng = 0; prev_b = -1
     for k, p in enumerate(picks):
         f = f'{tmp}/{k:03d}.mp4'
         if p:
-            a, b = max(0.0, p[0] - 0.1), p[1] + 0.25
-            if prev_a <= a < prev_b: a = prev_b                  # never repeat words already used
-            if b - a < 0.3: continue
+            bb = bounds(ws, p[4], p[5], prev_b)
+            if not bb: continue
+            a, b = bb
             cmd = ['ffmpeg', '-v', 'error', '-y', '-ss', f'{a:.3f}', '-i', raw, '-t', f'{b - a:.3f}', '-vf', 'fps=30,scale=1280:720,setsar=1',
-                   '-af', f'aresample=48000,afade=t=in:d=0.03,afade=t=out:st={b - a - 0.05:.3f}:d=0.05', '-ac', '1']; nh += 1; prev_a, prev_b = a, b
+                   '-af', f'aresample=48000,afade=t=in:d={FADE},afade=t=out:st={b - a - FADE:.3f}:d={FADE}', '-ac', '1']; nh += 1; prev_b = b
         else:
             if len(sentences()[k][1]) < 3 or sentences()[k][0] == 'Same as him.': continue   # he said it his own way
             a, b = gs[k][0] - 0.05, gs[k][1] + 0.25
             cmd = ['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', f'color=c=black:s=1280x720:r=30:d={b - a:.3f}', '-ss', f'{max(0, a):.3f}', '-i', gv,
-                   '-t', f'{b - a:.3f}', '-map', '0:v', '-map', '1:a', '-af', f'aresample=48000,afade=t=in:d=0.03,afade=t=out:st={b - a - 0.05:.3f}:d=0.05', '-ac', '1']; ng += 1
+                   '-t', f'{b - a:.3f}', '-map', '0:v', '-map', '1:a', '-af', f'aresample=48000,afade=t=in:d={FADE},afade=t=out:st={b - a - FADE:.3f}:d={FADE}', '-ac', '1']; ng += 1
         subprocess.run(cmd + ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', f], check=True); lst.append(f)
     open(f'{tmp}/list.txt', 'w').write(''.join(f"file '{f}'\n" for f in lst))
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{tmp}/list.txt', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19',
                     '-c:a', 'aac', '-b:a', '192k', '-r', '30', out], check=True)
+    room_tone(raw, ws, out + '.roomtone.wav')
     import shutil; shutil.rmtree(tmp); print(f'{len(lst)} clips joined: {nh} Harry, {ng} guide voice')
 
 if __name__ == '__main__':
@@ -97,4 +135,4 @@ if __name__ == '__main__':
     for p in picks:
         if p: print(f'  {p[0]:7.1f}-{p[1]:6.1f}  {p[2]:.2f}  {p[3][:70]}')
     json.dump(picks, open(out + '.takes.json', 'w'), indent=1)
-    cut(raw, picks, out)
+    cut(raw, picks, out, ws)

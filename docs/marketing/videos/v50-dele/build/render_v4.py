@@ -208,7 +208,8 @@ class CamReader:
         while s.i < want:
             b = s.p.stdout.read(W * H * 3)
             if len(b) < W * H * 3: break
-            s.cur = b; s.i += 1
+            s.i += 1
+            if s.cur is None or np.frombuffer(b, np.uint8)[::997].mean() > 10: s.cur = b      # hold his last frame over the black guide-voice fills
         return Image.frombytes('RGB', (W, H), s.cur).convert('RGBA') if s.cur else Image.new('RGBA', (W, H), (20, 20, 24, 255))
 CAMR = None
 def cam_img(t, u, dur, line=''):
@@ -257,14 +258,14 @@ def open_s(t, u, dur):
 def open_extra(im, t, u, dur):
     if at('Turn') - 0.05 < t < at('Volley') - 0.1: stamp(im, 'TURN', t - at('Turn') + 0.05, 1500, 300, size=54, bg=WHITE, fg=INK, rot=2, name='turn')
     if at('Top corner') - 0.05 < t < at('Nineteen years old') - 0.3: stamp(im, 'TOP CORNER', t - at('Top corner') + 0.05, W / 2, 300, size=64, bg=YEL, fg=INK, rot=3, name='tc')
-    a = at('Nineteen years old'); e = p_end(1) + 0.3
-    pop_print(im, 'p2', t - a + 0.1, 680, 560, -5, 500, t - e if t > e else None)
-    pop_print(im, 'p5', t - a - 0.35, 1240, 560, 4, 540, t - e - 0.1 if t > e + 0.1 else None)
+    a = at('Everyone remembers') - 0.1; e = p_end(1) + 0.3          # after the ball is in the net (Harry: the volley was cut off)
+    pop_print(im, 'p2', t - a + 0.1, 700, 600, -5, 440, t - e if t > e else None)
+    pop_print(im, 'p5', t - a - 0.3, 1220, 600, 4, 470, t - e - 0.1 if t > e + 0.1 else None)
     if a - 0.1 < t < e + 0.3: credit(im)
 def OPEN(t, u, dur):
     S3.warp_palace = lambda tt: open_s(tt, u, dur); im = rgba(S3.palace_main(t, 99, dur))
     z = 1.22 + 0.06 * sstep(0, 1, t / 6.0); im = rgba(zoom_c(im, z, 760, 560))
-    a = at('Nineteen years old'); e = p_end(1) + 0.3; b = sstep(a - 0.3, a + 0.2, t) * (1 - sstep(e, e + 0.5, t))
+    a = at('Everyone remembers') - 0.1; e = p_end(1) + 0.3; b = sstep(a - 0.3, a + 0.2, t) * (1 - sstep(e, e + 0.5, t))
     if b > 0.01: im = rgba(Image.blend(im.convert('RGB'), im.convert('RGB').resize((W // 6, H // 6), Image.BILINEAR).resize((W, H), Image.BICUBIC), 0.8 * b))
     C.illus(im)
     if t < 3.4: S3.tag(im, 'PALACE 1-3 SPURS · SELHURST PARK · 23 JAN 2016', y=960)
@@ -301,7 +302,7 @@ def dele_vs_q(t, u, dur):
 
 def roadmap4(t, u, dur):
     im = fx.tifo_bg().convert('RGBA'); d = ImageDraw.Draw(im)
-    keys = [at("Dele Alli's twenty-sixteen"), at('The numbers that prove'), at('How he compares'), at('And what happened next')]
+    keys = [min(at("Dele Alli's twenty-sixteen"), t - u + 0.2), at('The numbers that prove'), at('How he compares'), at('And what happened next')]
     names = ['2016/17 PRIME', 'THE NUMBERS', "TODAY'S STARS ?", 'WHAT HAPPENED NEXT']
     x0, x1, y = 160, W - 160, 830; seg = (x1 - x0) / 4
     d.rounded_rectangle([x0, y, x1, y + 34], 17, fill=(54, 60, 72), outline=DARK, width=4)
@@ -560,7 +561,7 @@ SHOTS = [
     (P(25) - 0.1, cam_shot(25, punch=True), None),
     (P(26) - 0.1, questions(), 'runner'),
     (P(27) - 0.15, cam_shot(27), 'net'),
-    (P(28) - 0.1, END, 'ball'),
+    (P(28) - 0.1, END, 'whip'),          # not 'ball': its green circle sat on Harry's face
 ]
 _fi = [k for k, s in enumerate(SHOTS) if s[1] is None][0]
 _tf = SHOTS[_fi][0]; SHOTS[_fi] = (_tf, freeze_of(S3.real_madrid, _tf, _tf - SHOTS[_fi - 1][0], 99), None)
@@ -601,26 +602,46 @@ def render_part(args):
 
 SFX = f'{REC}/v31v7sfx'
 WHOOSH = {'whip': 'whoosh_light.mp3', 'flip': 'whoosh_light.mp3', 'net': 'goal-net.mp3', 'runner': 'whoosh_light.mp3', 'ball': 'kick.mp3', 'keeper': 'whoosh_hit.mp3'}
+VOICE_CHAIN = ('highpass=f=80,deesser=i=0.35,equalizer=f=180:t=q:w=1:g=2,equalizer=f=3500:t=q:w=1.2:g=-2,'
+               'acompressor=threshold=-20dB:ratio=3:attack=8:release=160:makeup=2')
+def room_tone():
+    """Harry's own room noise (cut by cam_takes.py from the quietest gap of the raw take), so cuts never drop to digital zero."""
+    rt = (CAMFILE or '') + '.roomtone.wav'
+    return rt if CAMFILE and os.path.exists(rt) else None
+def loudnorm2(src, out, extra=[]):
+    """Two-pass loudnorm to -14 LUFS integrated, -1 dBTP."""
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-y', '-i', src, '-af', 'loudnorm=I=-14:TP=-1:LRA=11:print_format=json', '-f', 'null', '-'],
+                       capture_output=True, text=True).stderr
+    m = json.loads(r[r.rindex('{'):r.rindex('}') + 1])
+    af = (f"loudnorm=I=-14:TP=-1:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
+          f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-af', af, '-ar', '48000', *extra, out], check=True)
 def mix(out_audio):
-    """Voice (delayed by LEAD) + the music bed ducked under it + a whoosh on every wipe and a hit on the facecam punches."""
+    """Voice (delayed by LEAD) through the voice chain, his room tone under it, the music bed ducked ~12 dB under speech,
+    a whoosh on every wipe (quieter than the voice), then a two-pass -14 LUFS / -1 dBTP loudnorm."""
     voice = CAMFILE or f'{D}/vo4/vo.mp3'; music = f'{REC}/v31long/v4/musicB.mp3'; ms = int(LEAD * 1000)
-    inputs = ['-i', voice]; fl = f'[0:a]aresample=48000,aformat=channel_layouts=mono,adelay={ms},apad,atrim=0:{TOTAL:.2f}[v]'
+    inputs = ['-i', voice]; fl = f'[0:a]aresample=48000,aformat=channel_layouts=mono,{VOICE_CHAIN},adelay={ms},apad,atrim=0:{TOTAL:.2f}[v]'
     ev = [(STARTS[i] - 0.25, WHOOSH[k]) for i, (_, _, k) in enumerate(SHOTS) if k in WHOOSH and os.path.exists(f'{SFX}/{WHOOSH[k]}')]
     ev += [(STARTS[i] - 0.05, 'whoosh_hit.mp3') for i, (_, f, _) in enumerate(SHOTS) if 'punch' in getattr(f, '__qualname__', '') or (i in CAM_SHOT and not SHOTS[i][2])]
     ev += [(s0 + 1.02, 'boom_sting.mp3') for s0, f, _ in SHOTS if f is dele_vs_q]          # the silhouette lands
     ev = [(t, n) for t, n in ev if t > 0 and os.path.exists(f'{SFX}/{n}')]
-    n_in = 1
+    n_in = 1; base = ['[v1]']
+    fl += ';[v]asplit[v1][v2]'
     if os.path.exists(music):
-        inputs += ['-stream_loop', '-1', '-i', music]; n_in = 2
-        fl += (f';[v]asplit[v1][v2];[1:a]aresample=48000,aformat=channel_layouts=mono,volume=0.16,atrim=0:{TOTAL:.2f},afade=t=out:st={TOTAL - 2.5:.2f}:d=2.4[m]'
-               f';[m][v2]sidechaincompress=threshold=0.02:ratio=5:attack=30:release=500[md]')
-        base = ['[v1]', '[md]']
-    else: base = ['[v]']
+        inputs += ['-stream_loop', '-1', '-i', music]; n_in += 1
+        fl += (f';[1:a]aresample=48000,aformat=channel_layouts=mono,volume=0.2,atrim=0:{TOTAL:.2f},afade=t=out:st={TOTAL - 2.5:.2f}:d=2.4[m]'
+               f';[m][v2]sidechaincompress=threshold=0.015:ratio=8:attack=5:release=650:knee=4[md]'); base.append('[md]')
+    rt = room_tone()
+    if rt:
+        inputs += ['-stream_loop', '-1', '-i', rt]; fl += f';[{n_in}:a]aresample=48000,aformat=channel_layouts=mono,atrim=0:{TOTAL:.2f},volume=0.8[rt]'
+        n_in += 1; base.append('[rt]')
     for k, (t, n) in enumerate(ev):
-        inputs += ['-i', f'{SFX}/{n}']; fl += f';[{n_in + k}:a]aresample=48000,aformat=channel_layouts=mono,volume=0.35,adelay={int(t * 1000)}[s{k}]'; base.append(f'[s{k}]')
-    fl += f";{''.join(base)}amix=inputs={len(base)}:normalize=0,loudnorm=I=-14:TP=-1.5[a]"
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', fl, '-map', '[a]', '-ac', '2', '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', out_audio], check=True)
-    print(f'   sound: {len(ev)} wipe sounds placed')
+        inputs += ['-i', f'{SFX}/{n}']; fl += f';[{n_in + k}:a]aresample=48000,aformat=channel_layouts=mono,volume=0.22,adelay={int(t * 1000)}[s{k}]'; base.append(f'[s{k}]')
+    fl += f";{''.join(base)}amix=inputs={len(base)}:normalize=0[a]"
+    raw = out_audio + '.raw.wav'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', fl, '-map', '[a]', '-ac', '2', '-ar', '48000', raw], check=True)
+    loudnorm2(raw, out_audio, ['-c:a', 'aac', '-b:a', '192k']); os.remove(raw)
+    print(f'   sound: {len(ev)} wipe sounds placed; voice chain, room tone, -14 LUFS two-pass')
 
 if __name__ == '__main__':
     if '--times' in ARG:

@@ -42,9 +42,9 @@ def icon():
     return _ICON
 def top_bar(im, t):
     d = ImageDraw.Draw(im); fn = PX(30)
-    d.rounded_rectangle([96, 50, 300, 96], radius=23, fill=DARK); d.text((112, 53), 'KNOWITBALL', font=fn, fill=WHITE)
+    tw = d.textlength('KNOWITBALL', font=fn); d.rounded_rectangle([96, 50, 96 + tw + 40, 96], radius=23, fill=DARK); d.text((96 + 20 + tw / 2, 73), 'KNOWITBALL', font=fn, fill=WHITE, anchor='mm')
     if t < BAR_ON: return
-    k = eout((t - BAR_ON) / 0.9); X0, X1, Y = 340, SAFE[2], 64; Lw = (X1 - X0) * k
+    k = eout((t - BAR_ON) / 0.9); X0, X1, Y = int(96 + tw + 80), SAFE[2], 64; Lw = (X1 - X0) * k
     d.rounded_rectangle([X0 - 5, Y - 5, X0 + Lw + 5, Y + 23], radius=14, fill=DARK); d.rounded_rectangle([X0, Y, X0 + Lw, Y + 18], radius=9, fill=(54, 60, 72))
     fx = X0 + (X1 - X0) * min(1, t / TOTAL)
     if k > 0.99: d.rounded_rectangle([X0, Y, max(X0 + 18, fx), Y + 18], radius=9, fill=GREEN)
