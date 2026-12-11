@@ -5,11 +5,11 @@ D=json.load(open('ideas.json'));I=D['ideas'];done=D['done'];made=D.get('made',[]
 conf=[i for i in I if i['status']=='confirmed'];idea=[i for i in I if i['status']=='idea']
 e=html.escape
 def card(i,tag):return f'<li class="card"><span class="n">{i["n"]}</span><div><b>{e(i["title"])}</b><p>{e(i["line"])}</p></div></li>'
-def tile(d):return f'''<article class="vid"><div class="vt"><b>{e(d["title"])}</b><span>{e(d["len"])}</span></div><div class="pl"><video controls playsinline preload="metadata" poster="{d["thumb"]}"><source src="{d["video"]}" type="video/mp4"></video></div><div class="th"><img src="{d["thumb"]}" alt="Thumbnail" data-zoom><span>Thumbnail<br><small>tap to zoom</small></span><button class="dl" data-src="{d["video"]}" data-name="{e(d["title"])}.mp4">Download video</button><button class="dl" data-src="{d["thumb"]}" data-name="{e(d["title"])} thumbnail.jpg">Download thumbnail</button></div></article>'''
+def tile(d):return f'''<article class="vid" data-k="{d["video"]}"><div class="vt"><b>{e(d["title"])}</b><span>{e(d["len"])}</span></div><div class="pl"><video controls playsinline preload="metadata" poster="{d["thumb"]}"><source src="{d["video"]}" type="video/mp4"></video></div><div class="th"><img src="{d["thumb"]}" alt="Thumbnail" data-zoom><span>Thumbnail<br><small>tap to zoom</small></span><button class="mv">Move to…</button><button class="dl" data-src="{d["video"]}" data-name="{e(d["title"])}.mp4">Download video</button><button class="dl" data-src="{d["thumb"]}" data-name="{e(d["title"])} thumbnail.jpg">Download thumbnail</button></div></article>'''
 dn=''.join(tile(d) for d in done);mdn=''.join(tile(d) for d in made);udn=''.join(tile(d) for d in upl)
-dn=f'<div class="grid">{dn}</div>' if dn else '<p class="empty">Nothing ready to upload yet. Videos you have confirmed show here until they are posted.</p>'
-mdn=f'<div class="grid">{mdn}</div>' if mdn else '<p class="empty">Nothing waiting.</p>'
-udn=f'<div class="grid">{udn}</div>' if udn else '<p class="empty">Nothing uploaded yet.</p>'
+dn=f'<div class="grid" data-col="ready" data-empty="Nothing ready to upload yet.">{dn}</div>'
+mdn=f'<div class="grid" data-col="made" data-empty="Nothing waiting.">{mdn}</div>'
+udn=f'<div class="grid" data-col="upl" data-empty="Nothing uploaded yet.">{udn}</div>'
 cf=''.join(card(i,'c') for i in conf);cf=f'<ol class="list">{cf}</ol>' if cf else '<p class="empty">No confirmed ideas yet. Tell Claude which ones to make.</p>'
 ii=f'<ol class="list">{"".join(card(i,"i") for i in idea)}</ol>' if idea else '<p class="empty">No ideas left.</p>'
 page=f'''<!DOCTYPE html>
@@ -38,6 +38,7 @@ h1{{font-size:28px;margin:0;letter-spacing:-.5px}}h2{{font-size:13px;letter-spac
 .card{{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}}
 .card .n{{flex:none;width:28px;height:28px;border-radius:8px;background:var(--bg);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums}}
 .card div{{min-width:0}}.card b{{font-size:14px}}.card p{{margin:1px 0 0;color:var(--mut);font-size:12.5px;line-height:1.35}}.empty{{color:var(--mut);margin:0;padding:12px 14px;border:1px dashed var(--line);border-radius:12px}}
+.grid:empty::before{{content:attr(data-empty);display:block;grid-column:1/-1;color:var(--mut);padding:12px 14px;border:1px dashed var(--line);border-radius:12px}}.mv{{font-family:inherit;background:var(--idea);color:#fff;cursor:pointer;flex:1 1 100%;text-align:center;font-weight:700;font-size:11px;border:0;border-radius:8px;padding:7px 8px}}#mm{{position:fixed;inset:0;background:rgba(10,6,30,.7);display:none;align-items:center;justify-content:center;z-index:10}}#mm.on{{display:flex}}#mm div{{background:var(--card);color:var(--ink);border-radius:14px;padding:16px;width:min(300px,90vw);display:flex;flex-direction:column;gap:8px}}#mm b{{font-size:13px}}#mm button{{font:inherit;font-weight:700;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}}#mm button:disabled{{opacity:.4}}#mm small{{color:var(--mut);font-size:11px}}
 </style></head><body><main>
 <header><h1>Video Board</h1></header>
 <nav class="tabs" role="tablist">
@@ -51,9 +52,20 @@ h1{{font-size:28px;margin:0;letter-spacing:-.5px}}h2{{font-size:13px;letter-spac
 <section class="tab" id="t-upl"><h2><i class="dot" style="background:#8a86b3"></i>Uploaded</h2>{udn}</section>
 <section class="tab" id="t-conf"><h2><i class="dot" style="background:var(--made)"></i>Confirmed, being made</h2>{cf}</section>
 <section class="tab" id="t-idea"><h2><i class="dot" style="background:var(--idea)"></i>Ideas to pick from</h2>{ii}</section>
-</main><div id="lb"><img alt="Thumbnail"></div>
+</main><div id="lb"><img alt="Thumbnail"></div><div id="mm"><div><b></b><small>Move to:</small><button data-c="ready">Ready to upload</button><button data-c="made">Waiting for OK</button><button data-c="upl">Uploaded</button><button id="mmx">Cancel</button></div></div>
 <script>
 document.querySelectorAll('.tabs button').forEach(function(b){{b.onclick=function(){{document.querySelectorAll('.tabs button,.tab').forEach(function(x){{x.classList.remove('on')}});b.classList.add('on');document.getElementById('t-'+b.dataset.t).classList.add('on');document.querySelectorAll('video').forEach(function(v){{v.pause()}})}}}});
+
+var COLS={{ready:'Ready to upload',made:'Waiting for OK',upl:'Uploaded'}},cur=null,db=null;
+function grid(c){{return document.querySelector('.grid[data-col="'+c+'"]')}}
+function recount(){{var n={{ready:0,made:0,upl:0}};Object.keys(n).forEach(function(c){{n[c]=grid(c).children.length}});document.querySelector('[data-t=ready] b').textContent=n.ready;document.querySelector('[data-t=made] b').textContent=n.made;document.querySelector('[data-t=upl] b').textContent=n.upl}}
+function place(k,c){{var a=document.querySelector('.vid[data-k="'+k+'"]');if(a&&grid(c)&&a.parentNode!==grid(c)){{grid(c).insertBefore(a,grid(c).firstChild)}}}}
+var mm=document.getElementById('mm');
+function openMove(a){{cur=a;var here=a.parentNode.dataset.col;mm.querySelector('b').textContent=a.querySelector('.vt b').textContent;mm.querySelectorAll('button[data-c]').forEach(function(b){{b.disabled=b.dataset.c===here}});mm.classList.add('on')}}
+document.querySelectorAll('.mv').forEach(function(b){{b.onclick=function(){{openMove(b.closest('.vid'))}}}});
+mm.querySelectorAll('button[data-c]').forEach(function(b){{b.onclick=async function(){{var k=cur.dataset.k;place(k,b.dataset.c);recount();mm.classList.remove('on');if(db){{try{{await db.doc('moves/'+encodeURIComponent(k)).set({{k:k,col:b.dataset.c,at:Date.now()}})}}catch(e){{}}}}}}}});
+document.getElementById('mmx').onclick=function(){{mm.classList.remove('on')}};
+(async function(){{try{{db=await claude.use('db');if(!db)return;var snap=await db.collection('moves').get();snap.docs.forEach(function(d){{var m=d.data();place(m.k,m.col)}});recount()}}catch(e){{}}}})();
 var lb=document.getElementById('lb');document.querySelectorAll('[data-zoom]').forEach(function(i){{i.onclick=function(){{lb.querySelector('img').src=i.src;lb.classList.add('on')}}}});
 document.querySelectorAll('.dl').forEach(function(b){{b.onclick=async function(){{try{{var d=await claude.use('downloads');if(!d){{b.textContent='Not available here';return}}var r=await fetch(b.dataset.src);var blob=await r.blob();await d.save({{filename:b.dataset.name,data:blob}});b.textContent='Saved'}}catch(x){{b.textContent='Could not save'}}}}}});
 lb.onclick=function(){{lb.classList.remove('on')}};

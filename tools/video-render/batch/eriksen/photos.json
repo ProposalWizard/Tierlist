@@ -1,0 +1,172 @@
+{
+ "ajax|2009/10": {
+  "path": "/home/user/Tierlist/tools/video-render/batch/eriksen/photos/ajax_200910.jpg",
+  "fx": 0.605,
+  "fy": 0.137,
+  "faces": 1,
+  "size": [
+   624,
+   624
+  ]
+ },
+ "ajax|2010/11": {
+  "path": "/home/user/Tierlist/tools/video-render/batch/eriksen/photos/ajax_201011.jpg",
+  "fx": 0.61,
+  "fy": 0.289,
+  "faces": 1,
+  "size": [
+   435,
+   448
+  ]
+ },
+ "ajax|2011/12": {
+  "path": "/home/user/Tierlist/tools/video-render/batch/eriksen/photos/ajax_201112.jpg",
+  "fx": 0.103,
+  "fy": 0.451,
+  "faces": 10,
+  "size": [
+   960,
+   761
+  ]
+ },
+ "spurs|2013/14": {
+  "path": "/home/user/Tierlist/tools/video-render/batch/eriksen/photos/spurs_201314.jpg",
+  "fx": 0.322,
+  "fy": 0.364,
+  "faces": 1,
+  "size": [
+   960,
+   720
+  ]
+ },
+ "spurs|2014/15": {
+  "path": "/home/user/Tierlist/tools/video-render/batch/eriksen/photos/spurs_201415.jpg",
+  "fx": 0.556,
+  "fy": 0.849,
+  "faces": 1,
+  "size": [
+   960,
+   960
+  ]
+ },
+ "spurs|2015/16": {
+  "path": "/home/user/Tierlist/tools/video-render/batch/eriksen/photos/spurs_201516.jpg",
+  "fx": 0.74,
+  "fy": 0.107,
+  "faces": 3,
+  "size": [
+   960,
+   1189
+  ]
+ },
+ "spurs|2016/17": {
+  "path": "/home/user/Tierlist/tools/video-render/batch/eriksen/photos/spurs_201617.jpg",
+  "fx": 0.671,
+  "fy": 0.433,
+  "faces": 1,
+  "size": [
+   960,
+   720
+  ]
+ },
+ "spurs|2017/18": {
+  "path": "/home/user/Tierlist/tools/video-render/batch/eriksen/photos/spurs_201718.jpg",
+  "fx": 0.5,
+  "fy": 0.35,
+  "faces": 0,
+  "size": [
+   960,
+   638
+  ]
+ },
+ "spurs|2018/19": {
+  "path": "/home/user/Tierlist/tools/video-render/batch/eriksen/photos/spurs_201819.jpg",
+  "fx": 0.527,
+  "fy": 0.302,
+  "faces": 1,
+  "size": [
+   1600,
+   900
+  ]
+ },
+ "spurs|2019/20": {
+  "path": "/home/user/Tierlist/tools/video-render/batch/eriksen/photos/spurs_201920.jpg",
+  "fx": 0.397,
+  "fy": 0.169,
+  "faces": 3,
+  "size": [
+   1600,
+   900
+  ]
+ },
+ "inter|2019/20": {
+  "path": "/home/user/Tierlist/tools/video-render/batch/eriksen/photos/inter_201920.jpg",
+  "fx": 0.56,
+  "fy": 0.154,
+  "faces": 1,
+  "size": [
+   866,
+   1292
+  ]
+ },
+ "inter|2020/21": {
+  "path": "/home/user/Tierlist/tools/video-render/batch/eriksen/photos/inter_202021.jpg",
+  "fx": 0.5,
+  "fy": 0.35,
+  "faces": 0,
+  "size": [
+   1280,
+   854
+  ]
+ },
+ "brentford|2021/22": {
+  "path": "/home/user/Tierlist/tools/video-render/batch/eriksen/photos/brentford_202122.jpg",
+  "fx": 0.58,
+  "fy": 0.172,
+  "faces": 1,
+  "size": [
+   1300,
+   945
+  ]
+ },
+ "manutd|2022/23": {
+  "path": "/home/user/Tierlist/tools/video-render/batch/eriksen/photos/manutd_202223.jpg",
+  "fx": 0.827,
+  "fy": 0.23,
+  "faces": 1,
+  "size": [
+   960,
+   861
+  ]
+ },
+ "manutd|2023/24": {
+  "path": "/home/user/Tierlist/tools/video-render/batch/eriksen/photos/manutd_202324.jpg",
+  "fx": 0.532,
+  "fy": 0.235,
+  "faces": 1,
+  "size": [
+   810,
+   540
+  ]
+ },
+ "manutd|2024/25": {
+  "path": "/home/user/Tierlist/tools/video-render/batch/eriksen/photos/manutd_202425.jpg",
+  "fx": 0.46,
+  "fy": 0.234,
+  "faces": 1,
+  "size": [
+   1024,
+   601
+  ]
+ },
+ "wolfsburg|2025/26": {
+  "path": "/home/user/Tierlist/tools/video-render/batch/eriksen/photos/wolfsburg_202526.jpg",
+  "fx": 0.417,
+  "fy": 0.29,
+  "faces": 1,
+  "size": [
+   1300,
+   889
+  ]
+ }
+}

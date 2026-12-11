@@ -179,6 +179,12 @@
  ],
  "made": [
   {
+   "title": "Christian Eriksen v3: globe zooms into each stadium, then a photo of him every season",
+   "len": "64 s",
+   "video": "clips/b-eriksen3.mp4",
+   "thumb": "img/b-eriksen3.jpg"
+  },
+  {
    "title": "Messi v Ronaldo: trophies + awards",
    "len": "88 s",
    "video": "clips/b-mvr.mp4",
@@ -415,13 +421,6 @@
    "video": "clips/b-ptsall.mp4",
    "thumb": "img/b-ptsall.jpg",
    "poster": "img/b-ptsall.jpg"
-  },
-  {
-   "title": "Transfer probability: 15 players, illustrative odds of the moves people are talking about",
-   "len": "39 s",
-   "video": "clips/b-transfers.mp4",
-   "thumb": "img/b-transfers.jpg",
-   "poster": "img/b-transfers.jpg"
   }
  ],
  "uploaded": [
