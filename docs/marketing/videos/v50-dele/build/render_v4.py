@@ -230,6 +230,7 @@ def cam_shot(p, intro=None, punch=False):
         im = zoom_c(cam_img(t, u, dur, line), z, W / 2, H * 0.4).convert('RGB')
         if punch and u < 0.12: im = Image.blend(im, Image.new('RGB', (W, H), (255, 255, 255)), 0.7 * (1 - u / 0.12))
         return im
+    f.para = p; f.intro = bool(intro)
     return f
 def cam_corner(im, t, a=1.0):
     """Harry in a rounded corner window, bottom right."""
@@ -263,7 +264,7 @@ def OPEN(t, u, dur):
     a = at('Everyone remembers') - 0.1; e = p_end(1) + 0.3; b = sstep(a - 0.3, a + 0.2, t) * (1 - sstep(e, e + 0.5, t))
     if b > 0.01: im = rgba(Image.blend(im.convert('RGB'), im.convert('RGB').resize((W // 6, H // 6), Image.BILINEAR).resize((W, H), Image.BICUBIC), 0.8 * b))
     C.illus(im)
-    if t < 3.4: S3.tag(im, 'PALACE 1-3 SPURS · SELHURST PARK · 23 JAN 2016', y=960)
+    if t < 3.4: S3.tag(im, 'PALACE 1-3 SPURS · SELHURST PARK · 23 JAN 2016', y=880)
     open_extra(im, t, u, dur); return im.convert('RGB')
 S_END = None
 def rewind_s(t, u, dur):
@@ -522,16 +523,73 @@ def montage():
         return im
     return f
 def questions():
-    qs = [('Was it Pochettino', 'p6', 'POCHETTINO OUT · MOURINHO IN'), ('Was it everything', 'p7', 'GROWING UP'),
-          ('Was it work ethic', 'p9', 'WORK ETHIC?'), ('Or was it just bad luck', 'p1', 'BAD LUCK?')]
-    starts = [at(p) - 0.1 for p, _, _ in qs]
+    """Harry (Frame.io 11 Dec): Poch at the time, then Mourinho, with an in/out graphic; the Gary Neville interview card for
+    growing up; training pictures for work ethic."""
+    qs = [('Was it Pochettino', 'POCHETTINO OUT · MOURINHO IN'), ('Was it everything', 'GROWING UP'),
+          ('Was it work ethic', 'WORK ETHIC?'), ('Or was it just bad luck', 'BAD LUCK?')]
+    starts = [at(p) - 0.1 for p, _ in qs]; t_mou = at('Mourinho') - 0.1
+    def tag(im, txt, q, cx, cy, col):
+        if q <= 0: return
+        stamp(im, txt, q, cx, cy, size=64, bg=col, fg=WHITE, rot=-4 if col == RED else 4, name='io' + txt)
     def f(t, u, dur):
         i = max([k for k, s in enumerate(starts) if s <= t] or [0]); s0 = starts[i] if t >= starts[0] else t - u; q = t - s0
-        im = photo_full(qs[i][1], q, 3.0, 0.5, 0.25); big(im, (W / 2, 880), qs[i][2], int(96 * min(1, back_out(q / 0.3))) or 10, WHITE)
+        if i == 0:
+            im = fx.tifo_bg().convert('RGBA')
+            pop_print(im, 'q_poch', q, 560, 520, -4, 560); tag(im, 'OUT', q - 0.5, 560, 860, RED)
+            if t >= t_mou:
+                pop_print(im, 'q_mou', t - t_mou, 1380, 500, 4, 400); tag(im, 'IN', t - t_mou - 0.4, 1380, 860, GREEN)
+            credit(im, 'Photos: Tottenham Hotspur / Prime Video'); return im.convert('RGB')
+        if i in (1, 2):
+            im = photo_full(('p7', 'p9')[i - 1], q, 3.0, 0.35, 0.2)
+            pop_print(im, ('q_neville', 'q_training')[i - 1], q, W / 2, 470, (-3, 3)[i - 1], 360)
+            big(im, (W / 2, 850), qs[i][1], int(84 * min(1, back_out(q / 0.3))) or 10, WHITE)
+            credit(im, ('Interview: The Overlap', 'Footage: Dele Alli / social media')[i - 1]); return im.convert('RGB')
+        im = photo_full('p1', q, 3.0, 0.5, 0.25); big(im, (W / 2, 850), qs[i][1], int(96 * min(1, back_out(q / 0.3))) or 10, WHITE)
         credit(im); return im.convert('RGB')
     return f
 def end_s(t, u, dur): return 2.2 + (S_VOL + 1.4 - 2.2) * sstep(0, 1, u / max(1.0, dur - 0.8))
 END = palace(end_s)
+
+
+# ================================================================== captions (Harry, Frame.io: "why is there no captions in the whole video now???")
+# What he actually said (whisper on his take track), Tifo label, one line at a time, the spoken word green.
+CAP_FIX = {'Flaick.': 'Flick.', 'Flick': 'Flick.', '1918': '19', 'Gareth': 'Garth', 'Crook': 'Crooks', 'Delhi': 'Dele', 'Alley': 'Alli', "Alley's": "Alli's",
+           'Ali': 'Alli', 'Dembele': 'Dembélé', 'Mbappe.': 'Mbappé.', 'Mbappe': 'Mbappé', 'play': 'play'}
+def _caps():
+    if not CAMFILE: return []
+    raw = json.load(open(VOICE + '.words.json')); ws = []
+    for w, a, b in raw:
+        w = w.strip()
+        if not w or w.lower().startswith('newsletter'): continue
+        if w.startswith('-') and ws: ws[-1] = (ws[-1][0] + w, ws[-1][1], b + LEAD); continue
+        ws.append((CAP_FIX.get(w, w), a + LEAD, b + LEAD))
+    txt = [x[0] for x in ws]
+    for i in range(len(ws) - 1):                         # a few whisper slips that span words
+        if txt[i] == 'Young' and txt[i + 1] == 'play': ws[i + 1] = ('Player', ws[i + 1][1], ws[i + 1][2])
+        if txt[i] == 'are' and txt[i + 1] == 'given': ws[i] = ("I'll", ws[i][1], ws[i][2]); ws[i + 1] = ('give', ws[i + 1][1], ws[i + 1][2])
+        if txt[i] == 'twenty-sixteen' and txt[i + 1].rstrip('.,') == 'seventeen':
+            ws[i] = ('2016/17' + txt[i + 1][len('seventeen'):], ws[i][1], ws[i + 1][2]); ws[i + 1] = None
+    ws = [w for w in ws if w]
+    d = ImageDraw.Draw(Image.new('L', (1, 1))); f = PX(50); lines, cur = [], []
+    for w in ws:
+        if cur and (d.textlength(' '.join(x[0] for x in cur + [w]), font=f) > 1150 or cur[-1][0][-1] in '.?!' or w[1] - cur[-1][2] > 0.8):
+            lines.append(cur); cur = []
+        cur.append(w)
+    if cur: lines.append(cur)
+    return [(ln, ln[0][1] - 0.08, min(ln[-1][2] + 0.5, lines[k + 1][0][1] - 0.08) if k + 1 < len(lines) else ln[-1][2] + 0.6) for k, ln in enumerate(lines)]
+CAPS = None
+def caption(im, t):
+    global CAPS
+    if CAPS is None: CAPS = _caps()
+    for ln, t0, t1 in CAPS:
+        if t0 <= t < t1: break
+    else: return
+    d = ImageDraw.Draw(im); f = PX(50); txt = ' '.join(w for w, _, _ in ln); tw = d.textlength(txt, font=f)
+    x = W / 2 - tw / 2; y = H - 112
+    d.rectangle((x - 22, y - 10, x + tw + 22, y + 66), fill=WHITE)
+    said = [k for k, (w, a, b) in enumerate(ln) if a - 0.03 <= t]; cur = said[-1] if said else -1
+    for k, (w, a, b) in enumerate(ln):
+        d.text((x, y), w, font=f, fill=(20, 150, 70) if k == cur else INK); x += d.textlength(w + ' ', font=f)
 
 # ================================================================== the edit: (start time, shot, transition into it)
 def P(i): return p_start(i)
@@ -550,7 +608,7 @@ SHOTS = [
     (P(13) - 0.1, eight, 'keeper'),
     (max(P(14) - 0.1, at_end('eight in six') + 0.5), legends, 'flip'),
     (P(16) - 0.1, SLOW, 'ball'),
-    # (P(17) cam shot removed, Harry 11 Dec: "1:48 doesn't need to stay on my face"; the slowed flick plays on)
+    (at('Dele wanted the ball') - 0.15, cam_shot(17, punch=True), 'whip'),   # 1:35-1:42 on his face (two Frame.io notes); back (Frame.io 1:37 "this should be facecam"); now hard-cuts out the moment he stops
     (P(18) - 0.1, europe, 'runner'),
     (P(19) - 0.1, reveal, 'net'),
     (P(20) - 0.1, comments_then_vs, 'flip'),
@@ -561,6 +619,15 @@ SHOTS = [
     (P(27) - 0.15, cam_shot(27), 'net'),
     (P(28) - 0.1, END, 'whip'),          # not 'ball': its green circle sat on Harry's face
 ]
+for _k in range(len(SHOTS) - 1):                     # Harry 11 Dec: "should instantly transition out here" / "just hard cut it"
+    _p = getattr(SHOTS[_k][1], 'para', None)
+    if _p is not None:
+        _n = SHOTS[_k + 1]; SHOTS[_k + 1] = (max(SHOTS[_k][0] + 0.5, min(_n[0], p_end(_p) + 0.12)), _n[1], None)
+for _k in range(3, len(SHOTS)):                       # Harry 11 Dec: "hate these transitions, just cut the next footage before the audio stops"
+    _s, _f, _tr = SHOTS[_k]
+    if _f is None: continue
+    if getattr(SHOTS[_k - 1][1], 'para', None) is None: _s -= 0.3
+    SHOTS[_k] = (max(_s, SHOTS[_k - 1][0] + 0.6), _f, None)
 _fi = [k for k, s in enumerate(SHOTS) if s[1] is None][0]
 _tf = SHOTS[_fi][0]; SHOTS[_fi] = (_tf, freeze_of(S3.real_madrid, _tf, _tf - SHOTS[_fi - 1][0], 99), None)
 STARTS = [s for s, _, _ in SHOTS]
@@ -582,6 +649,7 @@ def frame(t):
         if not kh and i > 0 and t - STARTS[i] < 0.2 and i not in CAM_SHOT and i - 1 not in CAM_SHOT and i != 1: im = zoom_c(im, 1 + 0.04 * (1 - eout((t - STARTS[i]) / 0.2)))
     im = rgba(im)
     if t > 0.0: fx.top_bar(im, t)
+    caption(im, t)
     if t > TOTAL - 0.6: im = rgba(Image.blend(im.convert('RGB'), Image.new('RGB', (W, H)), (t - TOTAL + 0.6) / 0.6))
     return im.convert('RGB')
 
@@ -621,15 +689,15 @@ def mix(out_audio):
     inputs = ['-i', voice]; fl = f'[0:a]aresample=48000,aformat=channel_layouts=mono,{VOICE_CHAIN},adelay={ms},apad,atrim=0:{TOTAL:.2f}[v]'
     ev = []  # Harry 11 Dec: no wipe whooshes ("sandpaper noise")
     _old = [(STARTS[i] - 0.25, WHOOSH[k]) for i, (_, _, k) in enumerate(SHOTS) if k in WHOOSH and os.path.exists(f'{SFX}/{WHOOSH[k]}')]
-    _old += [(STARTS[i] - 0.05, 'whoosh_hit.mp3') for i, (_, f, _) in enumerate(SHOTS) if 'punch' in getattr(f, '__qualname__', '') or (i in CAM_SHOT and not SHOTS[i][2])]
+    ev += [(STARTS[i] - 0.05, 'whoosh_hit.mp3') for i, (_, f, _) in enumerate(SHOTS) if getattr(f, 'intro', False)]
     ev += [(s0 + 1.02, 'boom_sting.mp3') for s0, f, _ in SHOTS if f is dele_vs_q]          # the silhouette lands
     ev = [(t, n) for t, n in ev if t > 0 and os.path.exists(f'{SFX}/{n}')]
     n_in = 1; base = ['[v1]']
     fl += ';[v]asplit[v1][v2]'
     if os.path.exists(music):
         inputs += ['-stream_loop', '-1', '-i', music]; n_in += 1
-        fl += (f';[1:a]aresample=48000,aformat=channel_layouts=mono,volume=0.2,atrim=0:{TOTAL:.2f},afade=t=out:st={TOTAL - 2.5:.2f}:d=2.4[m]'
-               f';[m][v2]sidechaincompress=threshold=0.015:ratio=8:attack=5:release=650:knee=4[md]'); base.append('[md]')
+        fl += (f';[1:a]aresample=48000,aformat=channel_layouts=mono,volume=0.13,atrim=0:{TOTAL:.2f},afade=t=out:st={TOTAL - 2.5:.2f}:d=2.4[m]'
+               f';[m][v2]sidechaincompress=threshold=0.02:ratio=3:attack=20:release=1500:knee=6[md]'); base.append('[md]')
     rt = room_tone()
     if rt:
         inputs += ['-stream_loop', '-1', '-i', rt]; fl += f';[{n_in}:a]aresample=48000,aformat=channel_layouts=mono,atrim=0:{TOTAL:.2f},volume=0.8[rt]'

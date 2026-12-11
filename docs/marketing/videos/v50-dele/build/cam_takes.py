@@ -160,6 +160,33 @@ TAKES = [
     (1190, 1224),                    # 9:06.00 the second "So, better than Bellingham at that age? Maybe. ..."
     (1241, 1258),                    # 9:21.52 the second subscribe take (new end line)
 ]
+
+_AUD = {}
+def gap_cut(raw, e0, s1, ta, tb):
+    """Where speech really stops and starts again inside a pause (10 ms loudness frames). Breaths sit under the
+    threshold, so they fall in the cut (Harry 11 Dec: "breathe in noise every other second", "volley cut off").
+    Returns (keep-until, resume-from) or None when no clear silence is found."""
+    import numpy as np
+    if raw not in _AUD:
+        pcm = subprocess.run(['ffmpeg', '-v', 'error', '-i', raw, '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], capture_output=True).stdout
+        _AUD[raw] = np.frombuffer(pcm, np.int16).astype(np.float32) / 32768
+    x = _AUD[raw]; R = 160
+    def rms(t0, t1):
+        a, b = int(t0 * 16000) // R * R, int(t1 * 16000) // R * R
+        seg = x[a:b]; n = len(seg) // R
+        return np.sqrt((seg[:n * R].reshape(n, R) ** 2).mean(1)) if n else np.zeros(0)
+    thr = 0.15 * np.percentile(rms(ta, tb), 90)
+    w0, w1 = e0 - 0.25, s1 + 0.25; r = rms(w0, w1); v = r > thr
+    if not v.any(): return None
+    # speech end: last voiced frame of the first voiced block; speech start: first voiced frame of the last block
+    i = int(np.argmax(v)); 
+    while i + 1 < len(v) and (v[i + 1] or v[i + 2:i + 13].any() and i < (e0 - w0) * 100 + 5): i += 1
+    k = len(v) - 1 - int(np.argmax(v[::-1]))
+    while k - 1 > i and (v[k - 1] or v[max(i, k - 12):k - 1].any() and k > (s1 - w0) * 100 - 5): k -= 1
+    end, start = w0 + (i + 1) * 0.01, w0 + k * 0.01
+    if start - end < 0.3: return None
+    return end + 0.10, start - 0.05
+
 def cut_list(raw, ws, out, takes=TAKES):
     out = os.path.abspath(out); tmp = out + '.pieces'; os.makedirs(tmp, exist_ok=True); lst = []; log = []; prev_b = -1
     for k, tk in enumerate(takes):
@@ -175,13 +202,15 @@ def cut_list(raw, ws, out, takes=TAKES):
             # Harry 11 Dec: "too long between talking" -> any pause over MAXP inside a take is cut down to ~2*KEEP
             segs = []; s0 = a
             for m in range(i0, j):
-                if ws[m + 1][1] - ws[m][2] > MAXP and ws[m][2] > s0: segs.append((s0, ws[m][2] + KEEP)); s0 = ws[m + 1][1] - KEEP
+                if ws[m + 1][1] - ws[m][2] > MAXP and ws[m][2] > s0:
+                    g = gap_cut(raw, ws[m][2], ws[m + 1][1], a, b)       # cut points from the real sound, not whisper's guess
+                    if g: segs.append((s0, g[0])); s0 = g[1]
             segs.append((s0, b))
             parts = []
             for q, (sa, sb) in enumerate(segs):
                 g = f'{tmp}/{k:03d}_{q:02d}.mp4'
                 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{sa:.3f}', '-i', raw, '-t', f'{sb - sa:.3f}', '-vf', 'fps=30,scale=1280:720,setsar=1',
-                                '-af', f'aresample=48000,afade=t=in:d={FADE},afade=t=out:st={sb - sa - FADE:.3f}:d={FADE}', '-ac', '1',
+                                '-af', f"aresample=48000,afade=t=in:d={FADE},afade=t=out:st={sb - sa - FADE:.3f}:d={FADE}", '-ac', '1',
                                 '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', g], check=True)
                 parts.append(g)
             open(f'{tmp}/sub.txt', 'w').write(''.join(f"file '{g}'\n" for g in parts))
