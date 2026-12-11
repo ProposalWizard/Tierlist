@@ -2,10 +2,10 @@
 
 Concept card: `concept.md`. Harry, 11 Dec: use the top comments word for word, sometimes said, sometimes popped up on screen as comment cards with their likes; Bellingham beside Dele in the thumbnail; titles about the 2016/17 prime.
 
-## Titles (3, for Test & Compare)
-1. How Good Was 2016/17 Dele Alli Actually?
-2. Prime Dele Alli Was Better Than You Remember
-3. Dele Alli At 20 vs Bellingham At 20
+## Titles (Harry, 11 Dec 2026: for Test & Compare)
+1. Dele Alli 2016/17 (You Had To Be There)  <- lead. Uses the Premier League's own post ("You had to be there", ~900k views) from the 1:45 beat.
+2. Was Dele Alli As Good As People Say?
+(Old set, replaced: "How Good Was 2016/17 Dele Alli Actually?", "Prime Dele Alli Was Better Than You Remember", "Dele Alli At 20 vs Bellingham At 20".)
 
 ## Thumbnail
 Left: Dele in 2016/17 (Spurs, mid-celebration). Right: Bellingham. Under each, one number: "18" and "19". Top: "AT 20". Main thing left, face right (the CTR TikTok rule).
