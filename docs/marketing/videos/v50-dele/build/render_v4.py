@@ -297,17 +297,20 @@ def roadmap4(t, u, dur):
     names = ['2016/17 PRIME', 'THE NUMBERS', "TODAY'S STARS ?", 'WHAT HAPPENED NEXT']
     x0, x1, y = 160, W - 160, 830; seg = (x1 - x0) / 4
     d.rounded_rectangle([x0, y, x1, y + 34], 17, fill=(54, 60, 72), outline=DARK, width=4)
+    for i in (2, 0, 1, 3):           # part 3 first: Bellingham's arms go BEHIND the pictures next to him (Harry, 11 Dec)
+        q = t - keys[i] + 0.15; cx = x0 + seg * (i + 0.5)
+        if q > 0:
+            s = back_out(q / 0.4); by = 760
+            if i == 0: L = print_card('p3', 330)
+            elif i == 1: L = cut('dele_potm', 520)
+            elif i == 2: L = mystery(860)                 # as tall as the others; the arms reach under the neighbours
+            else: L = print_card('p9', 330)
+            if i in (0, 3): L = L.rotate((-4, 3)[i // 3], expand=True, resample=Image.BICUBIC); put_c(im, L, cx, by, s)
+            else: put_c(im, L, cx, by + (12 if i == 2 else 0), s)
     for i in range(4):
         q = t - keys[i] + 0.15; cx = x0 + seg * (i + 0.5)
         if q > 0:
             k = eout(q / 0.5); d.rounded_rectangle([x0 + seg * i + 6, y + 5, x0 + seg * i + 6 + (seg - 12) * k, y + 29], 12, fill=GREEN)
-            s = back_out(q / 0.4); by = 760
-            if i == 0: L = print_card('p3', 330)
-            elif i == 1: L = cut('dele_potm', 520)
-            elif i == 2: L = mystery(400)
-            else: L = print_card('p9', 330)
-            if i in (0, 3): L = L.rotate((-4, 3)[i // 3], expand=True, resample=Image.BICUBIC); put_c(im, L, cx, by, s)
-            else: put_c(im, L, cx, by, s)
             big(im, (cx, y + 90), names[i], 40, YEL if i == 2 else WHITE)
         d = ImageDraw.Draw(im)
         if i: d.line([(x0 + seg * i, y - 6), (x0 + seg * i, y + 40)], fill=DARK, width=6)
