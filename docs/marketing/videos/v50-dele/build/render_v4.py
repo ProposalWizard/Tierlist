@@ -1,0 +1,573 @@
+"""v50 Dele, script v4: the YouTube long cut (1920x1080, 30 fps), timed to whoever reads the script.
+
+  python3 render_v4.py                      preview: the ElevenLabs guide voice (vo_v4.py) + grey "HARRY ON CAMERA" stand-ins
+  python3 render_v4.py --cam harry.mp4      the real cut: transcribes his take (faster_whisper word times), matches the words
+                                            to the script, times every scene to his reading, shows him full screen on [CAM]
+                                            lines (and in a corner on the comments), and uses his camera sound as the voice.
+  extra: --still 3,40.5   (frames only)   --jobs 4   --out <file.mp4>
+
+Every scene is f(t, u, dur): t = seconds on the final timeline, u = seconds into the shot. Times come from at(phrase).
+No captions (Harry: no permanent big captions). Third-party photos stay in .recordings, never in git."""
+import os, sys, re, json, math, subprocess, difflib, shutil
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageEnhance
+import scenes3d as S3
+import fx, vo_v4
+import core_long as C
+from core_long import stamp, label, sstep, eout, PX, DARK, INK, outline, outline2, pad, sized, clean, trim, tint, fit_q, silhouette
+from men3d import draw_men7, skeleton7, Cam as Cam3
+
+REC = os.path.abspath(os.path.join(HERE, '../../../../../.recordings'))
+D = f'{REC}/v50-dele'; OUT, SRC, PL = f'{D}/out', f'{D}/src', f'{REC}/pl-dele-post'
+W, H, FPS = 1920, 1080, 30
+WHITE, GREEN, YEL, GREY, RED, NAVY, GOLD = (255, 255, 255), (52, 208, 88), (255, 214, 40), (150, 156, 168), (220, 38, 38), (19, 34, 74), (214, 172, 60)
+LEAD = 1.5          # the 3D runs this long before the first word
+ARG = sys.argv
+def opt(k, d=None): return ARG[ARG.index(k) + 1] if k in ARG else d
+CAMFILE = opt('--cam')
+
+# ================================================================== words -> times
+PARAS = vo_v4.paragraphs(); TEXT = vo_v4.text()
+WORDS = [(m.start(), m.end(), m.group()) for m in re.finditer(r"\S+", TEXT)]
+def norm(w): return re.sub(r"[^a-z0-9]", "", w.lower())
+def guide_times():
+    al = json.load(open(f'{D}/vo4/align.json')); assert ''.join(al['chars']) == TEXT, 'guide voice is for another script: rerun vo_v4.py'
+    return [(al['start'][a], al['end'][b - 1]) for a, b, _ in WORDS]
+def cam_times(wav):
+    cache = wav + '.words.json'
+    if os.path.exists(cache): ws = json.load(open(cache))
+    else:
+        from faster_whisper import WhisperModel
+        print('   transcribing the camera (faster_whisper small.en) ...', flush=True)
+        m = WhisperModel('small.en', device='cpu', compute_type='int8')
+        import soundfile as sf; aud, _sr = sf.read(wav, dtype='float32')
+        segs, _ = m.transcribe(aud, word_timestamps=True, initial_prompt=TEXT[:600], vad_filter=False)
+        ws = [(w.word, w.start, w.end) for s in segs for w in s.words]; json.dump(ws, open(cache, 'w'))
+    # whisper may split/merge words ("2016/17"); match on normalised tokens, interpolate the gaps
+    A = [norm(w) for _, _, w in WORDS]; B = [norm(w[0]) for w in ws]
+    sm = difflib.SequenceMatcher(None, A, B, autojunk=False); T = [None] * len(A)
+    for a, b, n in sm.get_matching_blocks():
+        for k in range(n): T[a + k] = (ws[b + k][1], ws[b + k][2])
+    got = sum(x is not None for x in T); print(f'   matched {got}/{len(A)} script words to the take ({100 * got / len(A):.0f}%)')
+    if got < len(A) * 0.6: print('!! under 60% matched: he may have gone off script; check the contact sheet')
+    known = [i for i, x in enumerate(T) if x]
+    for i in range(len(T)):
+        if T[i] is None:
+            lo = max([k for k in known if k < i], default=None); hi = min([k for k in known if k > i], default=None)
+            if lo is None: T[i] = (T[hi][0] - 0.3 * (hi - i), T[hi][0] - 0.3 * (hi - i) + 0.25)
+            elif hi is None: T[i] = (T[lo][1] + 0.3 * (i - lo), T[lo][1] + 0.3 * (i - lo) + 0.25)
+            else:
+                f = (i - lo) / (hi - lo); s = T[lo][1] + (T[hi][0] - T[lo][1]) * f; T[i] = (s, s + 0.2)
+    return T
+
+if CAMFILE:
+    sys.path.insert(0, os.path.abspath(os.path.join(HERE, '../../v31-cunha-slip/long')))
+    import facecam
+    INFO = facecam.probe(CAMFILE); _st = os.stat(CAMFILE)
+    WORK = f"{D}/cam4/{os.path.basename(CAMFILE)}_{_st.st_size}".replace(' ', '_'); os.makedirs(WORK, exist_ok=True)
+    VOICE = f'{WORK}/voice.wav'
+    if not os.path.exists(VOICE): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', CAMFILE, '-vn', '-ac', '1', '-ar', '16000', VOICE], check=True)
+    WT = cam_times(VOICE)
+    LEAD = max(0.0, 1.5 - WT[0][0])          # keep 1.5 s of 3D before his first word (if he started quicker)
+    VDUR = INFO['dur']
+else:
+    WT = guide_times(); VDUR = WT[-1][1] + 0.5
+WT = [(a + LEAD, b + LEAD) for a, b in WT]
+C2W = {}
+for k, (a, b, _) in enumerate(WORDS):
+    for c in range(a, b): C2W[c] = k
+def at(phrase, off=0.0, nth=0):
+    i = -1
+    for _ in range(nth + 1):
+        i = TEXT.find(phrase, i + 1); assert i >= 0, phrase
+    while i not in C2W: i += 1
+    return WT[C2W[i]][0] + off
+def at_end(phrase):
+    i = TEXT.find(phrase); assert i >= 0, phrase; j = i + len(phrase) - 1
+    while j not in C2W: j -= 1
+    return WT[C2W[j]][1]
+POFF = []; o = 0
+for p in PARAS: POFF.append(o); o += len(p[2]) + 2
+def p_start(p): return WT[C2W[POFF[p]]][0]
+def p_end(p): return WT[C2W[POFF[p] + len(PARAS[p][2]) - 1]][1]
+TOTAL = p_end(len(PARAS) - 1) + 1.6
+if CAMFILE: TOTAL = min(TOTAL, VDUR + LEAD)
+
+# old v2 phrases the shared scenes ask for -> where they are in v4 (None = never fires)
+OLD = {'Garth Crooks': 'Garth Crooks said', 'Lane, two headers': 'two headers against', 'both from Eriksen': None,
+       'finished that run': 'and Dele ended it', 'two goals against': 'two against Real Madrid', 'against the team': 'a team that had just won',
+       'eight goals in six': 'eight in six', 'Player of the Month': None, 'nineteen league goals': 'nineteen league goals',
+       'eighteen in thirty': 'eighteen in thirty-seven', "I'll give him": "I'll give him", 'three Bundesliga': 'three Bundesliga',
+       'one season of top': 'one season of top', 'imitating': None}
+OVR = {}
+def AT(ph):
+    if ph in OVR: return OVR[ph]
+    n = OLD.get(ph, 'MISSING')
+    if n is None or n == 'MISSING': return 1e9
+    return at(n)
+S3.AT = AT
+
+# ================================================================== helpers
+def back_out(x, s=1.9):
+    x = min(1, max(0, x)) - 1; return 1 + x * x * ((s + 1) * x + s)
+def rgba(im): return im.convert('RGBA') if im.mode != 'RGBA' else im
+def zoom_c(im, s, cx=W / 2, cy=H / 2):
+    if abs(s - 1) < 1e-3: return im
+    w, h = int(W * s), int(H * s); Z = im.resize((w, h), Image.BILINEAR); x, y = int(cx * s - cx), int(cy * s - cy); return Z.crop((x, y, x + W, y + H))
+def big(im, xy, txt, size, col=WHITE, anchor='mm', sw=None):
+    ImageDraw.Draw(im).text(xy, txt, font=PX(size), fill=col, anchor=anchor, stroke_width=sw or max(4, size // 14), stroke_fill=DARK)
+def credit(im, t='Photos: Premier League / Tottenham Hotspur'):
+    ImageDraw.Draw(im).text((W - 30, H - 30), t, font=PX(20), fill=(225, 228, 234), anchor='rs', stroke_width=3, stroke_fill=DARK)
+_PITCH = None
+def pitch():
+    global _PITCH
+    if _PITCH is None: _PITCH = fx.grain(C.pitch_real(dim=0.55).convert('RGB')).convert('RGBA')
+    return _PITCH.copy()
+_CUT = {}
+def cut(n, h, ol=8):
+    if (n, h) not in _CUT:
+        c = Image.open(f'{SRC}/{n}.png').convert('RGBA'); c = c.crop(c.getchannel('A').getbbox()); _CUT[(n, h)] = outline(pad(sized(c, h), 10), ol)
+    return _CUT[(n, h)]
+def put_c(im, L, cx, by, s=1.0, a=1.0):
+    """Paste a layer centred on x with its bottom at by."""
+    if s <= 0.01: return
+    if abs(s - 1) > 1e-3: L = L.resize((max(1, int(L.width * s)), max(1, int(L.height * s))), Image.BILINEAR)
+    if a < 0.999: L = C.fade(L, a)
+    im.alpha_composite(L, (int(cx - L.width / 2), int(by - L.height)))
+_PH = {}
+def photo_full(name, u, dur, dim=0.75, sat=1.0):
+    if (name, dim, sat) not in _PH:
+        p = Image.open(f'{PL}/{name}.jpg').convert('RGB'); s = max(W * 1.1 / p.width, H * 1.1 / p.height)
+        p = p.resize((int(p.width * s), int(p.height * s)), Image.LANCZOS); x0, y0 = (p.width - int(W * 1.1)) // 2, (p.height - int(H * 1.1)) // 3
+        p = p.crop((x0, y0, x0 + int(W * 1.1), y0 + int(H * 1.1)))
+        _PH[(name, dim, sat)] = tint(p, sat, dim).convert('RGB')
+    B = _PH[(name, dim, sat)]; k = sstep(0, 1, u / max(1.0, dur)); z = 1.0 + 0.06 * k; cw, ch = B.width / (1.1 * z) * 1.0, B.height / (1.1 * z)
+    cx, cy = B.width / 2, B.height / 2
+    return B.resize((W, H), Image.BILINEAR, box=(cx - cw / 2, cy - ch / 2, cx + cw / 2, cy + ch / 2)).convert('RGBA')
+_PR = {}
+def print_card(name, w=520):
+    if (name, w) not in _PR:
+        p = Image.open(f'{PL}/{name}.jpg').convert('RGB'); p = p.resize((w, int(p.height * w / p.width)), Image.LANCZOS)
+        L = Image.new('RGBA', (p.width + 28, p.height + 28), (250, 250, 246, 255)); L.paste(p, (14, 14)); _PR[(name, w)] = C.shadowed(L)
+    return _PR[(name, w)]
+def pop_print(im, name, q, cx, cy, rot, w=520, qout=None):
+    if q <= 0: return
+    s = 1.3 - 0.3 * back_out(q / 0.3); r = rot + 8 * (1 - eout(q / 0.3)); L = print_card(name, w)
+    if qout is not None and qout > 0: cy = cy + eout(qout / 0.3) * 1200
+    L = L.resize((int(L.width * s), int(L.height * s)), Image.BILINEAR).rotate(r, expand=True, resample=Image.BICUBIC)
+    im.alpha_composite(L, (int(cx - L.width / 2), int(cy - L.height / 2)))
+
+# ---- 3D men as flat sprites (for the legends, the silhouette, Kane)
+_SP = {}
+def man_sprite(pose, kit, name, h=700):
+    k = (id(pose), name, h)
+    if k not in _SP:
+        J = skeleton7(pose, (0, 0), 90); p = J['pelvis']
+        cam = Cam3([p[0], 1.0, p[2] + 4.2], [p[0], 0.92, p[2]], fov=40, W=900, H=1100, cy=560)
+        L = Image.new('RGBA', (900, 1100), (0, 0, 0, 0)); draw_men7(L, cam, [(J, kit, name)], boxes=False)
+        a = np.array(L); g = (a[..., 1] > 80) & (a[..., 0] < 60) & (a[..., 2] < 70); a[g, 3] = 0; L = Image.fromarray(a)
+        L = L.crop(L.getchannel('A').getbbox()); _SP[k] = sized(L, h)
+    return _SP[k]
+_MY = {}
+def mystery(h=760):
+    """A black man with his arms out and the "?" fully inside him."""
+    if h not in _MY:
+        S = silhouette(pad(man_sprite(S3.ARMS_WIDE, S3.KIT['dele'], 'sil', h), 12)); S = outline2(S, 6)
+        qx, qy, g = fit_q(S, margin=6, top=int(h * 0.3)); S.alpha_composite(g, (int(qx), int(qy))); _MY[h] = S
+    return _MY[h]
+
+# ================================================================== camera (Harry) or the stand-in
+class CamReader:
+    """Reads Harry's camera in order, one 1920x1080 frame per output frame (output t -> camera t - LEAD)."""
+    def __init__(s, t0):
+        s.t0 = max(0.0, t0 - LEAD); s.i = -1; s.cur = None
+        s.p = subprocess.Popen(['ffmpeg', '-v', 'error', '-ss', f'{s.t0:.3f}', '-i', CAMFILE, '-vf', f'fps={FPS},' + facecam.crop_filter(INFO['w'], INFO['h']),
+                                '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
+    def get(s, t):
+        want = int(round((max(0.0, t - LEAD) - s.t0) * FPS))
+        while s.i < want:
+            b = s.p.stdout.read(W * H * 3)
+            if len(b) < W * H * 3: break
+            s.cur = b; s.i += 1
+        return Image.frombytes('RGB', (W, H), s.cur).convert('RGBA') if s.cur else Image.new('RGBA', (W, H), (20, 20, 24, 255))
+CAMR = None
+def cam_img(t, u, dur, line=''):
+    if CAMFILE: im = CAMR.get(t)
+    else:
+        im = Image.new('RGBA', (W, H), (92, 94, 100, 255)); d = ImageDraw.Draw(im)
+        d.ellipse([W / 2 - 150, 250, W / 2 + 150, 560], fill=(120, 122, 128)); d.rounded_rectangle([W / 2 - 330, 600, W / 2 + 330, 1100], 160, fill=(120, 122, 128))
+        big(im, (W / 2, 160), 'HARRY ON CAMERA', 64, WHITE)
+        if line: ImageDraw.Draw(im).text((W / 2, 980), line[:90] + ('...' if len(line) > 90 else ''), font=PX(34), fill=WHITE, anchor='mm', stroke_width=3, stroke_fill=DARK)
+    return im
+def cam_shot(p, intro=None):
+    line = PARAS[p][2]
+    def f(t, u, dur):
+        if intro and u < 0.9:                    # "?" pops on the drained 3D, the screen fades, then him
+            if u < 0.55:
+                im = rgba(tint(intro(t, 99, 99), 0.0, 0.8)); q = C.q_glyph(330); s = back_out(u / 0.3)
+                if s > 0.02: im.alpha_composite(q.resize((int(q.width * s), int(q.height * s))), (int(W / 2 - q.width * s / 2), int(H / 2 - q.height * s / 2)))
+                return im.convert('RGB')
+            if u < 0.75: return Image.new('RGB', (W, H), (0, 0, 0))
+            im = zoom_c(cam_img(t, u, dur, line), 1.0); return Image.blend(Image.new('RGB', (W, H)), im.convert('RGB'), (u - 0.75) / 0.15)
+        k = sstep(0, 1, u / max(2.0, dur)); return zoom_c(cam_img(t, u, dur, line), 1.0 + (0.12 if intro else 0.05) * k, W / 2, H * 0.4).convert('RGB')
+    return f
+def cam_corner(im, t, a=1.0):
+    """Harry in a rounded corner window, bottom right."""
+    c = cam_img(t, 0, 1).convert('RGB').resize((480, 270), Image.BILINEAR); m = Image.new('L', (480, 270), 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, 479, 269], 26, fill=255)
+    L = Image.new('RGBA', (496, 286), (255, 255, 255, 0)); ImageDraw.Draw(L).rounded_rectangle([0, 0, 495, 285], 32, fill=(255, 255, 255, 255)); L.paste(c, (8, 8), m)
+    y = int(H - 40 - 286 + (1 - eout(a)) * 400); im.alpha_composite(L, (W - 40 - 496, y))
+
+# ================================================================== the scenes
+S_FLICK, S_VOL = S3.S_FLICK, S3.S_VOL
+def palace(sfun, extra=None):
+    def f(t, u, dur):
+        S3.warp_palace = lambda tt: sfun(tt, u, dur); im = rgba(S3.palace_main(t, u, dur))
+        if extra: extra(im, t, u, dur)
+        return im.convert('RGB')
+    return f
+def open_s(t, u, dur):
+    tf, tv = at('Flick'), at('Volley')
+    if t < tf: return S_FLICK - (tf - t)
+    if t < tv: return S_FLICK + (t - tf) * (S_VOL - S_FLICK) / (tv - tf)
+    return S_VOL + (t - tv)
+def open_extra(im, t, u, dur):
+    if t > at('Turn') - 0.05: stamp(im, 'TURN', t - at('Turn') + 0.05, 470, 410, size=54, bg=WHITE, fg=INK, rot=2, name='turn')
+    if t > at('Top corner') - 0.05: stamp(im, 'TOP CORNER', t - at('Top corner') + 0.05, 1500, 420, size=56, bg=YEL, fg=INK, rot=3, name='tc')
+    a = at('Nineteen years old'); e = p_end(1) + 0.3
+    pop_print(im, 'p2', t - a + 0.1, 640, 560, -5, 470, t - e if t > e else None)
+    pop_print(im, 'p5', t - a - 0.35, 1300, 560, 4, 520, t - e - 0.1 if t > e + 0.1 else None)
+    if a - 0.1 < t < e + 0.3: credit(im)
+OPEN = palace(open_s, open_extra)
+S_END = None
+def rewind_s(t, u, dur):
+    s_end = open_s(p_start(2), 0, 0)
+    q = sstep(0, 1, u / 1.3); return s_end + (S_FLICK + 0.15 - s_end) * q
+def rewind(t, u, dur):
+    im = palace(rewind_s)(t, u, dur); im = rgba(im)
+    if u < 1.3: im = rgba(Image.blend(im.convert('RGB'), zoom_c(im, 1.02).convert('RGB'), 0.4))   # VHS-ish rewind smear
+    drain = sstep(0, 1, (t - at('Everyone remembers')) / 2.5); im = rgba(tint(im, 1 - 0.9 * drain, 1 - 0.25 * drain))
+    if u < 1.3:
+        d = ImageDraw.Draw(im); d.polygon([(W - 230, 170), (W - 160, 210), (W - 230, 250)], fill=WHITE); d.polygon([(W - 160, 170), (W - 90, 210), (W - 160, 250)], fill=WHITE)
+    return im.convert('RGB')
+
+def dele_vs_q(t, u, dur):
+    im = pitch(); a = cut('dele_clap', 820); k = back_out(u / 0.45); put_c(im, a, 520 - (1 - k) * 900, H + 20)
+    if u > 0.6:
+        M = mystery(800); k2 = back_out((u - 0.6) / 0.45); put_c(im, M, 1400 + (1 - k2) * 900, H - 40)
+    big(im, (520, 190), 'DELE · 2016/17', 46) if u > 0.3 else None
+    return im.convert('RGB')
+
+def roadmap4(t, u, dur):
+    im = fx.tifo_bg().convert('RGBA'); d = ImageDraw.Draw(im)
+    keys = [at("Dele Alli's twenty-sixteen"), at('The numbers that prove'), at('How he compares'), at('And what happened next')]
+    names = ['2016/17 PRIME', 'THE NUMBERS', "TODAY'S STARS ?", 'WHAT HAPPENED NEXT']
+    x0, x1, y = 160, W - 160, 830; seg = (x1 - x0) / 4
+    d.rounded_rectangle([x0, y, x1, y + 34], 17, fill=(54, 60, 72), outline=DARK, width=4)
+    for i in range(4):
+        q = t - keys[i] + 0.15; cx = x0 + seg * (i + 0.5)
+        if q > 0:
+            k = eout(q / 0.5); d.rounded_rectangle([x0 + seg * i + 6, y + 5, x0 + seg * i + 6 + (seg - 12) * k, y + 29], 12, fill=GREEN)
+            s = back_out(q / 0.4); by = 760
+            if i == 0: L = print_card('p3', 330)
+            elif i == 1: L = cut('dele_potm', 520)
+            elif i == 2: L = mystery(520)
+            else: L = print_card('p9', 330)
+            if i in (0, 3): L = L.rotate((-4, 3)[i // 3], expand=True, resample=Image.BICUBIC); put_c(im, L, cx, by, s)
+            else: put_c(im, L, cx, by, s)
+            big(im, (cx, y + 90), names[i], 40, YEL if i == 2 else WHITE)
+        d = ImageDraw.Draw(im)
+        if i: d.line([(x0 + seg * i, y - 6), (x0 + seg * i, y + 40)], fill=DARK, width=6)
+    if keys[0] - 0.3 < t: credit(im)
+    return im.convert('RGB')
+
+_GRID = {}
+def pl_post_extra(im, t, u, dur):
+    """The Premier League post: ten prints land on the left over the replay, then the quote and the reach."""
+    a0, e = p_start(6), p_end(6) + 0.2
+    if t > e + 0.5: return
+    out = max(0.0, t - e) / 0.5
+    for i in range(10):
+        q = (t - a0 - 0.15 - i * 0.12) / 0.3
+        if q <= 0: continue
+        r, c = divmod(i, 5); L = print_card(f'p{i + 1}', 170); s = 1.0 + 0.5 * (1 - back_out(q))
+        L = L.resize((int(L.width * s), int(L.height * s)), Image.BILINEAR).rotate((-4, 3, -2, 5, -3, 2, -5, 3, -2, 4)[i], expand=True, resample=Image.BICUBIC)
+        im.alpha_composite(L, (int(150 + c * 175 - L.width / 2 - out * 1400), int(330 + r * 250 - L.height / 2)))
+    if t > at('You had to be there') - 0.1 and out < 1: stamp(im, '"You had to be there."', t - at('You had to be there') + 0.1, 560 - out * 1400, 720, size=56, bg=WHITE, fg=INK, rot=-2, name='yh')
+    if t > at('Over a million') - 0.1 and out < 1: stamp(im, '1,000,000+ VIEWS IN UNDER 10 HOURS', t - at('Over a million') + 0.1, 560 - out * 1400, 830, size=40, bg=YEL, fg=INK, rot=2, name='mil')
+    credit(im)
+def replay(t, u, dur):
+    im = rgba(S3.palace_replay(t, u % 7.5, dur)); pl_post_extra(im, t, u, dur); return im.convert('RGB')
+
+def freeze_of(fn, tfix, ufix, dfix):
+    cache = {}
+    def f(t, u, dur):
+        if 'im' not in cache: cache['im'] = rgba(fn(tfix, ufix, dfix))
+        im = rgba(tint(cache['im'], 1 - 0.95 * sstep(0, 1, u / 0.6), 1 - 0.3 * sstep(0, 1, u / 0.6))); im = zoom_c(im, 1 + 0.05 * sstep(0, 1, u / max(1, dur)))
+        tq = at('So how good were his numbers')
+        if t > tq - 0.1: q = C.q_glyph(300); s = back_out((t - tq + 0.1) / 0.35); im.alpha_composite(q.resize((max(1, int(q.width * s)), max(1, int(q.height * s)))), (int(W / 2 - q.width * s / 2), int(H / 2 - q.height * s / 2)))
+        return im.convert('RGB')
+    return f
+
+def numbers_out(t, u, dur):
+    """Dele's cut-out; 37, 18 and 7 fly out of him and land on the right."""
+    im = pitch(); put_c(im, cut('dele_jump', 900), 470, H + 10, back_out(u / 0.4))
+    sx, sy = 520, 430
+    for i, (n, l, ph, col) in enumerate([(37, 'LEAGUE GAMES', 'Thirty-seven league', WHITE), (18, 'GOALS', 'Eighteen goals', YEL), (7, 'ASSISTS', 'seven assists', GREEN)]):
+        q = t - at(ph) + 0.1
+        if q <= 0: continue
+        k = eout(q / 0.45); tx, ty = 1020 + i * 330, 430; x, y = sx + (tx - sx) * k, sy + (ty - sy) * k - 160 * math.sin(math.pi * k)
+        big(im, (x, y), str(n), int(80 + 100 * k), col); big(im, (tx, 560), l, 40) if k > 0.9 else None
+    tm = at('he was a midfielder')
+    if t > tm - 0.1: stamp(im, 'A MIDFIELDER', t - tm + 0.1, 1350, 720, size=64, bg=GREEN, fg=INK, rot=-2, name='mid')
+    big(im, (1350, 200), '2016/17 · PREMIER LEAGUE', 44)
+    return im.convert('RGB')
+
+def pfa(t, u, dur):
+    im = pitch(); d = ImageDraw.Draw(im)
+    big(im, (W / 2, 200), 'PFA YOUNG PLAYER OF THE YEAR', 58, YEL)
+    for i, (n, yr) in enumerate([('dele_clap', '2016'), ('dele_jump', '2017')]):
+        q = u - 0.15 - i * 0.45
+        if q <= 0: continue
+        cx = 620 + i * 680; s = back_out(q / 0.4)
+        card = Image.new('RGBA', (500, 700), (0, 0, 0, 0)); cd = ImageDraw.Draw(card)
+        cd.rounded_rectangle([0, 0, 499, 699], 30, fill=(16, 22, 34, 235), outline=GOLD, width=8)
+        L = cut(n, 520, 5); card.alpha_composite(L, ((500 - L.width) // 2, 600 - L.height))
+        cd.rounded_rectangle([0, 590, 499, 699], 30, fill=GOLD); cd.text((250, 645), yr, font=PX(76), fill=INK, anchor='mm')
+        put_c(im, card.rotate((-3, 3)[i], expand=True, resample=Image.BICUBIC), cx, 1000, s)
+    return im.convert('RGB')
+
+KIT_L = dict(S3.KIT['blue']); KIT_G = dict(S3.KIT['red']); KIT_B = dict(S3.KIT['red']); KIT_B['shorts'] = (245, 245, 245)
+def legends(t, u, dur):
+    im = pitch(); d = ImageDraw.Draw(im)
+    big(im, (W / 2, 175), 'PREMIER LEAGUE GOAL INVOLVEMENTS BEFORE 21', 40)
+    put_c(im, cut('dele_clap', 470), 560, 730, back_out(u / 0.4))
+    q = sstep(0, 1, (t - at('had a hand in forty') + 0.1) / 1.0)
+    if q > 0: big(im, (560 + 420 * eout(q), 470), str(int(round(40 * q))), int(90 + 70 * eout(q)), YEL)
+    fuse = sstep(0, 1, (t - at('All three of them together')) / 0.9)
+    xs = [600, 960, 1320]; xf = 1250
+    for i, (nm, n, kit, ph) in enumerate([('LAMPARD', 15, KIT_L, 'Lampard had fifteen'), ('GERRARD', 13, KIT_G, 'Gerrard thirteen'), ('BECKHAM', 12, KIT_B, 'Beckham twelve')]):
+        q = t - at(ph) + 0.1
+        if q <= 0: continue
+        S = man_sprite(S3.STAND, kit, f'leg{i}', 330); x = xs[i] + (xf + (i - 1) * 60 - xs[i]) * fuse; s = back_out(q / 0.4) * (1 - 0.1 * fuse)
+        if fuse > 0.85: S = tint(S, 0.6, 1.0)
+        put_c(im, S, x, 1010 - 30 * fuse, s)
+        if fuse < 0.5: big(im, (x, 1035), f'{nm} {n}', 34, WHITE)
+    if fuse > 0.95:
+        tq = at('All three of them together') + 0.9; stamp(im, '15 + 13 + 12 = 40', t - tq, 1250, 640, size=50, bg=WHITE, fg=INK, rot=-2, name='sum')
+        tc = at('Same as him')
+        if t > tc - 0.2:   # the crown drops on Dele
+            k = eout((t - tc + 0.2) / 0.5); cx, cy = 560, 150 + 120 * k
+            cr = [(cx - 90, cy + 60), (cx - 90, cy - 10), (cx - 50, cy + 20), (cx, cy - 40), (cx + 50, cy + 20), (cx + 90, cy - 10), (cx + 90, cy + 60)]
+            d = ImageDraw.Draw(im); d.polygon(cr, fill=GOLD, outline=DARK, width=6)
+            stamp(im, '40 = 40', t - tc - 0.2, 900, 470, size=70, bg=YEL, fg=INK, rot=3, name='eq')
+    return im.convert('RGB')
+
+def slow_s(t, u, dur): return 1.0 + (S_VOL + 1.0 - 1.0) * min(1.0, u / max(1.0, dur - 0.5))
+def slow_extra(im, t, u, dur):
+    tb = at('Back to goal')
+    if t > tb - 0.1 and t < tb + 3.0: stamp(im, 'BACK TO GOAL', t - tb + 0.1, 1450, 420, size=50, bg=WHITE, fg=INK, rot=-2, name='btg')
+SLOW = palace(slow_s, slow_extra)
+
+def europe(t, u, dur):
+    im = pitch(); big(im, (W / 2, 190), "MOST GOAL INVOLVEMENTS · UNDER-21s · EUROPE'S TOP 5 LEAGUES · 2016/17", 34)
+    put_c(im, cut('dele_jump', 700), 330, H, back_out(u / 0.4))
+    stamp(im, '1.  DELE ALLI', u - 0.3, 1100, 380, size=90, bg=YEL, fg=INK, rot=-2, name='d')
+    for i, (nm, ph) in enumerate([('OUSMANE DEMBÉLÉ', 'More than Dembele'), ('KYLIAN MBAPPÉ', 'Kylian Mbappe')]):
+        stamp(im, nm, t - at(ph) + 0.05, 1100, 560 + i * 130, size=60, bg=WHITE, fg=INK, rot=(2, -1)[i], name=nm)
+    ImageDraw.Draw(im).text((W - 40, H - 30), 'Source: Opta', font=PX(22), fill=(225, 228, 234), anchor='rs')
+    return im.convert('RGB')
+
+def reveal(t, u, dur):
+    im = pitch(); put_c(im, cut('dele_clap', 820), 520, H + 20, back_out(u / 0.4))
+    tr = at("against today's Bellingham")
+    if t < tr: put_c(im, mystery(800), 1400, H - 40)
+    else:
+        k = (t - tr) / 0.35
+        if k < 1: put_c(im, mystery(800), 1400, H - 40, 1 - 0.3 * k, 1 - k)
+        put_c(im, cut('bell_cut', 800), 1400, H + 20, back_out(k * 0.8), min(1, k * 2))
+        if k > 0.6: big(im, (1400, 200), 'BELLINGHAM', 58, YEL)
+    big(im, (520, 200), 'DELE', 58)
+    return im.convert('RGB')
+
+_CARD = {}
+def card(n):
+    if n not in _CARD:
+        c = Image.open(f'{OUT}/card_{n}.png').convert('RGBA'); _CARD[n] = c.crop(c.getchannel('A').getbbox())
+    return _CARD[n]
+def comments_then_vs(t, u, dur):
+    im = rgba(S3.bell_vs(t, u, dur)); t0 = p_start(20); e = p_end(20)
+    for k, n in enumerate((5, 6)):
+        q = t - t0 - k * 1.4
+        if q <= 0: continue
+        c = card(n); grow = back_out(q / 0.35); shrink = sstep(0, 1, (q - 1.25) / 0.45)
+        s = (0.95 - 0.6 * shrink) * grow; cx = W / 2 + (60 + c.width * 0.35 / 2 - W / 2) * shrink + 10
+        cy = 560 + (190 + k * (c.height * 0.35 + 18) - 560) * shrink
+        if t > e + 1.0: continue
+        L = c.resize((max(1, int(c.width * s)), max(1, int(c.height * s))), Image.BILINEAR).rotate((-2, 2)[k] * (1 - shrink), expand=True, resample=Image.BICUBIC)
+        im.alpha_composite(L, (int(cx - L.width / 2), int(cy - L.height / 2)))
+    if CAMFILE and t0 - 0.2 < t < e + 0.3: cam_corner(im, t, min(1, (t - t0 + 0.2) / 0.4))
+    return im.convert('RGB')
+
+# ---- part 4 montage: one picture per stop
+def club_word(im, txt, u, col=WHITE):
+    big(im, (W / 2, 300), txt, int(150 * min(1, back_out(u / 0.3))) or 10, col)
+def m_everton(t, u, dur): im = photo_full('p9', u, dur, 0.6); club_word(im, 'EVERTON', u); credit(im); return im.convert('RGB')
+def m_besiktas(t, u, dur): im = photo_full('p7', u, dur, 0.55); club_word(im, 'BEŞIKTAŞ', u); credit(im); return im.convert('RGB')
+def m_wait(t, u, dur):
+    im = fx.tifo_bg().convert('RGBA'); d = ImageDraw.Draw(im); months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
+    n = int(u * 9); cx, cy = W / 2, 560
+    d.rounded_rectangle([cx - 230, cy - 230, cx + 230, cy + 250], 30, fill=WHITE, outline=DARK, width=8); d.rounded_rectangle([cx - 230, cy - 230, cx + 230, cy - 110], 30, fill=RED)
+    d.text((cx, cy - 170), months[n % 12], font=PX(70), fill=WHITE, anchor='mm'); d.text((cx, cy + 70), str(1 + (n * 7) % 28), font=PX(190), fill=INK, anchor='mm')
+    big(im, (W / 2, 200), 'MORE THAN TWO YEARS WITHOUT A GAME', 54)
+    return im.convert('RGB')
+def m_como(t, u, dur):
+    im = pitch(); put_c(im, cut('dele_clap', 780), 620, H + 20, back_out(u / 0.35)); club_word(im, 'COMO', u)
+    q = u - 0.4
+    if q > 0:
+        k = back_out(q / 0.3); R = Image.new('RGBA', (240, 340), (0, 0, 0, 0)); ImageDraw.Draw(R).rounded_rectangle([0, 0, 239, 339], 22, fill=RED, outline=WHITE, width=8)
+        R = R.rotate(12 + 10 * (1 - k), expand=True, resample=Image.BICUBIC); put_c(im, R, 1320, 820, k)
+        if q > 0.3: big(im, (1320, 900), 'FIRST GAME', 44)
+    return im.convert('RGB')
+def m_stream(t, u, dur):
+    im = Image.new('RGBA', (W, H), (18, 14, 30, 255)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([120, 150, 1320, 900], 24, fill=(36, 30, 56)); d.rounded_rectangle([1360, 150, 1800, 900], 24, fill=(28, 24, 44))
+    for i in range(9):
+        y = 190 + i * 76 - int(u * 40) % 76
+        if 170 < y < 860: d.rounded_rectangle([1390, y, 1390 + 120 + (i * 53) % 230, y + 30], 12, fill=(70, 64, 96))
+    put_c(im, cut('dele_potm', 700, 3), 720, 900); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([150, 180, 300, 240], 12, fill=RED); d.text((225, 210), 'LIVE', font=PX(36), fill=WHITE, anchor='mm')
+    big(im, (720, 960), 'ON A STREAM, AT 30', 48)
+    return im.convert('RGB')
+def m_kane(t, u, dur):
+    """Loose split: Kane with the Ballon d'Or one side, Dele in a gaming chair the other."""
+    im = Image.new('RGBA', (W, H), (0, 0, 0, 255)); L = pitch(); m = Image.new('L', (W, H), 0)
+    ImageDraw.Draw(m).polygon([(0, 0), (1010, 0), (870, H), (0, H)], fill=255); im.paste(L, (0, 0), m)
+    R = Image.new('RGBA', (W, H), (26, 16, 40, 255)); m2 = Image.new('L', (W, H), 0); ImageDraw.Draw(m2).polygon([(1030, 0), (W, 0), (W, H), (890, H)], fill=255); im.paste(R, (0, 0), m2)
+    ImageDraw.Draw(im).line([(1020, 0), (880, H)], fill=WHITE, width=10)
+    kit = dict(S3.KIT['mate']); kit['shirt'] = kit['socks'] = (236, 236, 240)
+    put_c(im, man_sprite(S3.STAND, kit, 'kane', 740), 470, 1040, back_out(u / 0.35))
+    d = ImageDraw.Draw(im); bx, by = 470, 560 + 10 * math.sin(u * 3)
+    if u > 0.25: d.ellipse([bx - 70, by - 70, bx + 70, by + 70], fill=GOLD, outline=DARK, width=6); d.ellipse([bx - 40, by - 50, bx - 5, by - 15], fill=(250, 230, 150))
+    big(im, (470, 200), "KANE · BALLON D'OR", 50, YEL)
+    d.rounded_rectangle([1260, 300, 1640, 900], 80, fill=(170, 30, 60), outline=DARK, width=8); d.rectangle([1300, 860, 1600, 940], fill=(40, 40, 50))
+    put_c(im, cut('dele_clap', 640, 5), 1450, 1000, back_out((u - 0.2) / 0.35))
+    big(im, (1450, 200), 'DELE', 50)
+    return im.convert('RGB')
+def montage():
+    parts = [('Everton', m_everton), ('then Besiktas', m_besiktas), ('then waiting more than', m_wait), ('then going to Como', m_como),
+             ('and then ending up', m_stream), ('while Harry Kane', m_kane)]
+    starts = [at(p) - 0.1 for p, _ in parts]
+    def f(t, u, dur):
+        i = max([k for k, s in enumerate(starts) if s <= t] or [0]); s0 = starts[i] if t >= starts[0] else t - u
+        im = parts[i][1](t, t - s0, 3.0)
+        if i and t - s0 < 0.12: im = zoom_c(im, 1 + 0.06 * (1 - (t - s0) / 0.12))
+        return im
+    return f
+def questions():
+    qs = [('Was it Pochettino', 'p6', 'POCHETTINO OUT · MOURINHO IN'), ('Was it everything', 'p7', 'GROWING UP'),
+          ('Was it work ethic', 'p9', 'WORK ETHIC?'), ('Or was it just bad luck', 'p1', 'BAD LUCK?')]
+    starts = [at(p) - 0.1 for p, _, _ in qs]
+    def f(t, u, dur):
+        i = max([k for k, s in enumerate(starts) if s <= t] or [0]); s0 = starts[i] if t >= starts[0] else t - u; q = t - s0
+        im = photo_full(qs[i][1], q, 3.0, 0.5, 0.25); big(im, (W / 2, 880), qs[i][2], int(96 * min(1, back_out(q / 0.3))) or 10, WHITE)
+        credit(im); return im.convert('RGB')
+    return f
+def end_s(t, u, dur): return 2.2 + (S_VOL + 1.4 - 2.2) * sstep(0, 1, u / max(1.0, dur - 0.8))
+END = palace(end_s)
+
+# ================================================================== the edit: (start time, shot, transition into it)
+def P(i): return p_start(i)
+SHOTS = [
+    (0.0, OPEN, None),
+    (P(2) - 0.05, rewind, None),
+    (P(3) - 0.35, cam_shot(3, intro=rewind), None),
+    (P(4) - 0.1, dele_vs_q, 'flip'),
+    (P(5) - 0.1, roadmap4, 'whip'),
+    (P(6) - 0.1, replay, 'net'),
+    (P(8) - 0.1, S3.chelsea_3d, 'runner'),
+    (P(9) - 0.1, S3.real_madrid, 'whip'),
+    (P(10) - 0.05, None, None),            # freeze of the Real Madrid board (filled below)
+    (P(11) - 0.1, numbers_out, 'net'),
+    (P(12) - 0.1, pfa, 'flip'),
+    (P(13) - 0.1, S3.eight_in_six, 'whip'),
+    (P(14) - 0.1, legends, 'flip'),
+    (P(16) - 0.1, SLOW, 'ball'),
+    (P(17) - 0.05, cam_shot(17), None),
+    (P(18) - 0.1, europe, 'whip'),
+    (P(19) - 0.1, reveal, 'net'),
+    (P(20) - 0.1, comments_then_vs, 'flip'),
+    (P(23) - 0.05, cam_shot(23), None),
+    (P(24) - 0.1, montage(), 'whip'),
+    (P(25) - 0.05, cam_shot(25), None),
+    (P(26) - 0.1, questions(), 'whip'),
+    (P(27) - 0.05, cam_shot(27), None),
+    (P(28) - 0.1, END, 'ball'),
+]
+_fi = [k for k, s in enumerate(SHOTS) if s[1] is None][0]
+_tf = SHOTS[_fi][0]; SHOTS[_fi] = (_tf, freeze_of(S3.real_madrid, _tf, _tf - SHOTS[_fi - 1][0], 99), None)
+STARTS = [s for s, _, _ in SHOTS]
+assert STARTS == sorted(STARTS), [round(s, 2) for s in STARTS]
+fx.setup([('1 · 2016/17 PRIME', P(6)), ('2 · THE NUMBERS', P(11)), ("3 · TODAY'S STARS ?", P(19)), ('4 · WHAT HAPPENED NEXT', P(24))], P(5), TOTAL)
+CAM_SHOT = {k for k, (_, f, _) in enumerate(SHOTS) if getattr(f, '__qualname__', '').startswith('cam_shot')}
+
+TR = 0.5
+def shot_img(i, t):
+    end = STARTS[i + 1] if i + 1 < len(STARTS) else TOTAL
+    return rgba(SHOTS[i][1](t, t - STARTS[i], end - STARTS[i]))
+def frame(t):
+    i = max(k for k, s in enumerate(STARTS) if s <= t); kh = SHOTS[i][2]; kn = SHOTS[i + 1][2] if i + 1 < len(SHOTS) else None
+    if kh and i > 0 and t < STARTS[i] + TR / 2: im = fx.transition(kh, shot_img(i - 1, t), shot_img(i, t), 0.5 + (t - STARTS[i]) / TR)
+    elif kn and t >= STARTS[i + 1] - TR / 2: im = fx.transition(kn, shot_img(i, t), shot_img(i + 1, t), 0.5 - (STARTS[i + 1] - t) / TR)
+    else:
+        im = shot_img(i, t)
+        if not kh and i > 0 and t - STARTS[i] < 0.2 and i not in CAM_SHOT and i - 1 not in CAM_SHOT and i != 1: im = zoom_c(im, 1 + 0.04 * (1 - eout((t - STARTS[i]) / 0.2)))
+    im = rgba(im)
+    if t > 0.0: fx.top_bar(im, t)
+    if t > TOTAL - 0.6: im = rgba(Image.blend(im.convert('RGB'), Image.new('RGB', (W, H)), (t - TOTAL + 0.6) / 0.6))
+    return im.convert('RGB')
+
+# ================================================================== render: N slices in parallel, then the sound
+def render_part(args):
+    global CAMR
+    k, n, f0, f1, out = args
+    if CAMFILE: CAMR = CamReader(f0 / FPS)
+    cmd = ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
+           '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', out]
+    p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    for fi in range(f0, f1):
+        p.stdin.write(frame(fi / FPS).tobytes())
+        if k == 0 and (fi - f0) % 300 == 0: print(f'   slice 0: {fi - f0}/{f1 - f0}', flush=True)
+    p.stdin.close(); p.wait(); return out
+
+def mix(out_audio):
+    voice = CAMFILE or f'{D}/vo4/vo.mp3'; music = f'{REC}/v31long/v4/musicB.mp3'; ms = int(LEAD * 1000)
+    inputs = ['-i', voice]; fl = f'[0:a]aresample=48000,aformat=channel_layouts=mono,adelay={ms},apad,atrim=0:{TOTAL:.2f}[v]'
+    if os.path.exists(music):
+        inputs += ['-stream_loop', '-1', '-i', music]
+        fl += (f';[v]asplit[v1][v2];[1:a]aresample=48000,aformat=channel_layouts=mono,volume=0.16,atrim=0:{TOTAL:.2f},afade=t=out:st={TOTAL - 2.5:.2f}:d=2.4[m]'
+               f';[m][v2]sidechaincompress=threshold=0.02:ratio=5:attack=30:release=500[md];[v1][md]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5[a]')
+    else: fl += ';[v]loudnorm=I=-14:TP=-1.5[a]'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', fl, '-map', '[a]', '-ac', '2', '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', out_audio], check=True)
+
+if __name__ == '__main__':
+    if '--times' in ARG:
+        for k, (s, f, tr) in enumerate(SHOTS): print(k, round(s, 2), tr, getattr(f, '__name__', '?'))
+        print('total', round(TOTAL, 1)); sys.exit()
+    if '--still' in ARG:
+        ts = [float(x) for x in opt('--still').split(',')]
+        for t in ts:
+            if CAMFILE: CAMR = CamReader(t)
+            frame(t).save(f'{D}/v4still_{t:06.1f}.jpg', quality=85)
+        print('stills in', D); sys.exit()
+    out = opt('--out', f'{D}/v50-dele-v4-preview.mp4' if not CAMFILE else f'{D}/v50-dele-v4.mp4')
+    n = int(TOTAL * FPS); J = int(opt('--jobs', '4')); tmp = f'{D}/v4parts'; os.makedirs(tmp, exist_ok=True)
+    jobs = [(k, J, n * k // J, n * (k + 1) // J, f'{tmp}/part{k}.mp4') for k in range(J)]
+    print(f'rendering {n} frames ({TOTAL:.1f} s) in {J} slices', flush=True)
+    from multiprocessing import Pool
+    with Pool(J) as pool: parts = pool.map(render_part, jobs)
+    open(f'{tmp}/list.txt', 'w').write(''.join(f"file '{p}'\n" for p in parts))
+    mix(f'{tmp}/audio.m4a')
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{tmp}/list.txt', '-i', f'{tmp}/audio.m4a',
+                    '-map', '0:v', '-map', '1:a', '-c', 'copy', '-shortest', '-movflags', '+faststart', out], check=True)
+    shutil.rmtree(tmp); print('done', out, round(TOTAL, 1), 's')
