@@ -41,11 +41,11 @@ TB = 64                                 # badges in the out-table
 TROWS = (1373, 1443)
 def slot(place):                        # places 1-10 on the top row, 11-20 on the bottom; 20th is the last slot
     r_, k_ = divmod(place - 1, 10); return CX + (k_ - 4.5) * (TB + 8), TROWS[r_]
-# Harry round 2: "a little bit slower, more times hitting the edge, similar to the dvd" -> no gravity, every badge at
-# one steady speed in a straight line, perfect bounces off the ring (no energy lost); badges still bounce off each other.
-GRAV = float(os.environ.get("GRAV", 0)); OMEGA = 0.8
-SPEED = float(os.environ.get("SPEED", 680))   # about 65% of v35's top speed (1050)
-VMIN = VMAX = SPEED
+# Harry round 2: "that previous version was very close, just a bit more of edging": v35's physics with a small tweak,
+# gravity 720 (90% of 800), top speed 920 (88% of 1050), the wall a little bouncier (restitution 1.1, was 1.0).
+GRAV = float(os.environ.get("GRAV", 720)); OMEGA = 0.8
+VMIN, VMAX = float(os.environ.get("VMIN", 300)), float(os.environ.get("VMAX", 920))
+WALL_E = float(os.environ.get("WALL_E", 1.1))
 HITS = []                               # (t, x, y) of every wall hit, for the small flash
 EXIT_V = 320.0
 GAP = float(os.environ.get("GAP", 32))  # one fixed gap (v35, Harry 7 Dec: "let's not do the hole getting bigger thing")
@@ -80,7 +80,7 @@ def simulate(seed, max_t=120.0, scan=False):
             if math.hypot(x, y) < R - BR - LINE / 2 - 3: cells.append((CX + x, CY + y))
     assert len(cells) >= N, len(cells)
     rng.shuffle(cells); pos = [(x + rng.uniform(-2, 2), y + rng.uniform(-2, 2)) for x, y in cells[:N]]
-    P = np.array(pos, float); V = np.array([[SPEED * math.cos(a_), SPEED * math.sin(a_)] for a_ in [rng.uniform(0, 2 * math.pi) for _ in range(N)]])
+    P = np.array(pos, float); V = np.array([[rng.uniform(-380, 380), rng.uniform(-450, 180)] for _ in range(N)])
     st = np.zeros(N, int); rad = np.full(N, float(BR)); dt = 1.0 / SIM; t = 0.0
     ang0 = rng.uniform(0, 2 * math.pi); frames, events, order = [], [], []; last_out = 0.0; t_end = None; step = 0
     clear = np.ones(N, bool); gw = math.radians(GAP); outs_t = []
@@ -113,7 +113,7 @@ def simulate(seed, max_t=120.0, scan=False):
             P[i] = (qx + ex * lim0, qy + ey * lim0)
             vn = (V[i, 0] - wx) * ex + (V[i, 1] - wy) * ey
             if vn < 0:
-                e = 1.0 if st[i] == 0 else 0.4
+                e = WALL_E if st[i] == 0 else 0.4
                 V[i, 0] -= (1 + e) * vn * ex; V[i, 1] -= (1 + e) * vn * ey
                 if st[i] == 0 and not scan: events.append((t, "hoop", i, min(1.0, -vn / 1400))); HITS.append((t, qx, qy))
         dx = P[:, 0] - CX; dy = P[:, 1] - CY; dist = np.hypot(dx, dy) + 1e-9
