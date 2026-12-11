@@ -11,22 +11,22 @@
  },
  "ajax|2010/11": {
   "path": "/home/user/Tierlist/tools/video-render/batch/eriksen/photos/ajax_201011.jpg",
-  "fx": 0.61,
-  "fy": 0.289,
-  "faces": 1,
+  "fx": 0.218,
+  "fy": 0.806,
+  "faces": 2,
   "size": [
-   435,
-   448
+   1000,
+   832
   ]
  },
  "ajax|2011/12": {
   "path": "/home/user/Tierlist/tools/video-render/batch/eriksen/photos/ajax_201112.jpg",
-  "fx": 0.103,
-  "fy": 0.451,
-  "faces": 10,
+  "fx": 0.5,
+  "fy": 0.35,
+  "faces": 0,
   "size": [
-   960,
-   761
+   1800,
+   1381
   ]
  },
  "spurs|2013/14": {
@@ -167,6 +167,26 @@
   "size": [
    1300,
    889
+  ]
+ },
+ "ajax|2012/13": {
+  "path": "/home/user/Tierlist/tools/video-render/batch/eriksen/photos/ajax_201213.jpg",
+  "fx": 0.285,
+  "fy": 0.28,
+  "faces": 2,
+  "size": [
+   1800,
+   1013
+  ]
+ },
+ "ajax|2013/14": {
+  "path": "/home/user/Tierlist/tools/video-render/batch/eriksen/photos/ajax_201314.jpg",
+  "fx": 0.518,
+  "fy": 0.174,
+  "faces": 1,
+  "size": [
+   1800,
+   1187
   ]
  }
 }

@@ -16,7 +16,7 @@ stops=[
  dict(name='MAN UNITED',club='manutd',crest=H+'/manunited.png',city=[-2.24,53.48],seasons=[S('2022/23',2,10),S('2023/24',1,3),S('2024/25',5,5)]),
  dict(name='WOLFSBURG',club='wolfsburg',crest=H+'/wolfsburg.png',city=[10.79,52.42],seasons=[S('2025/26',3,9)])]
 PH=json.load(open(H+'/photos.json'))
-OV={'ajax|2011/12':(.5,.45),'spurs|2014/15':(.45,.6),'spurs|2017/18':(.65,.5),'inter|2020/21':(.45,.3)}
+OV={'ajax|2010/11':(.2,.3),'ajax|2011/12':(.62,.45),'spurs|2014/15':(.45,.6),'spurs|2017/18':(.65,.5),'inter|2020/21':(.45,.3)}
 for st in stops:
     st['stadium']=STAD[st['club']];st['sat']=H+'/map/sat/'+SATK[st['club']]+'.jpg'
     for se in st['seasons']:
