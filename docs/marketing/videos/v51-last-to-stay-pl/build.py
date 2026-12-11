@@ -37,8 +37,9 @@ N = len(CLUBS)
 SAFE_X, SAFE_TOP, SAFE_BOT = 130, 270, 1480
 CX, CY, R, LINE = 540, 908, 416, 14
 BR = int(os.environ.get("BR", 63))     # 126 px badge discs (v35: 112 px)
-TB = 64                                 # badges in the out-table
-TROWS = (1373, 1443)
+TB = 60                                 # badges in the out-table
+TROWS = (1384, 1448)                    # round 3: moved down (bottom edge y 1478)
+FLY, PULL = 0.35, 0.5                   # round 3: free flight outside the ring, then the pull into the table
 def slot(place):                        # places 1-10 on the top row, 11-20 on the bottom; 20th is the last slot
     r_, k_ = divmod(place - 1, 10); return CX + (k_ - 4.5) * (TB + 8), TROWS[r_]
 # Harry round 2: "that previous version was very close, just a bit more of edging": v35's physics with a small tweak,
@@ -151,6 +152,21 @@ def simulate(seed, max_t=120.0, scan=False):
     return frames, events, order, winner, t_end, outs_t
 
 # ------------------------------------------------------------------ drawing
+def mark(im, cx, cy, icon):
+    """the Knowitball mark (kit2's icon and cream italic wordmark), icon and word centred on one line"""
+    sys.path.insert(0, REPO + "/docs/marketing/statics"); import kit2
+    ic = Image.open(REPO + "/public/brand/knowitball-icon.png").convert("RGBA").crop(kit2.ICON_CROP).resize((icon, icon), Image.LANCZOS)
+    m = Image.new("L", (icon, icon)); ImageDraw.Draw(m).rounded_rectangle([0, 0, icon - 1, icon - 1], max(8, icon * 22 // 104), fill=255); ic.putalpha(m)
+    ImageDraw.Draw(ic).rounded_rectangle([0, 0, icon - 1, icon - 1], max(8, icon * 22 // 104), outline=(255, 255, 255, 150), width=3)
+    f = PX(int(icon * 0.62)); t = "KNOWITBALL"; tw = int(ImageDraw.Draw(im).textlength(t, font=f)) + 40
+    word = Image.new("RGBA", (tw, icon * 2)); wd = ImageDraw.Draw(word)
+    wd.text((14, icon + 4), t, font=f, fill=(10, 40, 28, 255), anchor="lm"); wd.text((10, icon), t, font=f, fill=(244, 236, 206, 255), anchor="lm")
+    word = word.transform(word.size, Image.AFFINE, (1, 0.18, -10, 0, 1, 0), resample=Image.BICUBIC); word = word.crop(word.getbbox())
+    gap = icon // 6; x0 = int(cx - (icon + gap + word.width) / 2)
+    sh = Image.new("RGBA", im.size); sd = Image.new("RGBA", (icon, icon), (0, 0, 20, 200)); sd.putalpha(m.point(lambda v: v * 200 // 255))
+    sh.alpha_composite(sd, (x0 + 4, int(cy - icon / 2) + 8)); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(8)))
+    im.alpha_composite(ic, (x0, int(cy - icon / 2))); im.alpha_composite(word, (x0 + icon + gap, int(cy - word.height / 2)))
+
 def _bg_pl(cover=False):
     """Premier League look, our own drawing: deep purple lit behind the ring into near-black, broad angular bands,
     and a few thin slashes of green, cyan and pink kept to the corners (never under the text)."""
@@ -176,8 +192,8 @@ def _bg_pl(cover=False):
     g = Image.new("RGBA", (W, H)); ImageDraw.Draw(g).ellipse([CX - 470, CY - 520, CX + 470, CY + 470], fill=(150, 30, 160, 70))
     im.alpha_composite(g.filter(ImageFilter.GaussianBlur(120)))
     sys.path.insert(0, REPO + "/docs/marketing/statics"); from kit2 import brand_big
-    if cover: brand_big(im, cx=W // 2, y=1414, icon=56, size=34); return im
-    brand_big(im, cx=W // 2, y=400, icon=30, size=22)            # the mark sits under the title (the table took the bottom)
+    if cover: return im
+    mark(im, W // 2, 1515, 64)                                   # round 3: the mark at the very bottom, under the table (y 1483-1547)
     o = Image.new("RGBA", (W, H)); od = ImageDraw.Draw(o)        # the empty out-table: 20 faint slots, "?" in 1st
     for p_ in range(1, N + 1):
         x_, y_ = slot(p_); od.ellipse([x_ - TB / 2, y_ - TB / 2, x_ + TB / 2, y_ + TB / 2], fill=(255, 255, 255, 18), outline=(255, 255, 255, 70), width=2)
@@ -284,28 +300,32 @@ def frame(k):
         else:
             b = badge(i, 2 * BR)
         im.alpha_composite(b, (int(x - b.width / 2), int(y - b.height / 2)))
-    for j, (to, i, xo, yo) in enumerate(OUTS):                                    # out clubs fly in a short arc to their table slot
+    for j, (to, i, xo, yo, xf, yf) in enumerate(OUTS):                           # out: free flight through the gap, pop, pull into the table
         if t < to: continue
-        sx, sy = slot(N - j); u = (t - to) / 0.55
-        if u >= 1: x, y, sz = sx, sy, TB
-        else:
-            e_ = u * u * (3 - 2 * u); ox, oy = xo - CX, yo - CY; on = math.hypot(ox, oy) + 1e-9
-            c1x, c1y = xo + ox / on * 170, yo + oy / on * 170 - 60
-            x = (1 - e_) ** 2 * xo + 2 * (1 - e_) * e_ * c1x + e_ ** 2 * sx; y = (1 - e_) ** 2 * yo + 2 * (1 - e_) * e_ * c1y + e_ ** 2 * sy
+        sx, sy = slot(N - j); a = t - to
+        if a < FLY: x, y, sz = min(max(P[i][0], BR + 4), W - BR - 4), P[i][1], 2 * BR
+        elif a < FLY + PULL:
+            u = (a - FLY) / PULL; e_ = u * u * (3 - 2 * u)
+            c1x, c1y = xf + (sx - xf) * 0.2, min(yf, sy) - 90
+            x = (1 - e_) ** 2 * xf + 2 * (1 - e_) * e_ * c1x + e_ ** 2 * sx; y = (1 - e_) ** 2 * yf + 2 * (1 - e_) * e_ * c1y + e_ ** 2 * sy
             sz = 2 * BR + (TB - 2 * BR) * e_
+        else: x, y, sz = sx, sy, TB
         b = badge(i, sz); im.alpha_composite(b, (int(x - b.width / 2), int(y - b.height / 2)))
+        if FLY + PULL <= a < FLY + PULL + 0.25:                                   # a small settle ring as it lands
+            v = (a - FLY - PULL) / 0.25; rr = TB / 2 + 4 + 10 * v
+            ImageDraw.Draw(im).ellipse([sx - rr, sy - rr, sx + rr, sy + rr], outline=(255, 255, 255, int(160 * (1 - v))), width=3)
     if fin and wt >= 1.0:                                                         # the winner takes 1st in the table
         v = ease((wt - 1.0) / 0.3); b = badge(WIN, TB).copy(); b.putalpha(b.getchannel("A").point(lambda q: int(q * v)))
         sx, sy = slot(1); im.alpha_composite(b, (int(sx - b.width / 2), int(sy - b.height / 2)))
-    for to, i, xo, yo in OUTS:                                                    # a pink pop where a club went out
-        a = t - to
+    for to, i, xo0, yo0, xo, yo in OUTS:                                          # the pink ring-pop, once it is clear of the ring
+        a = t - to - FLY
         if 0 <= a < 0.5:
             rr = BR + 10 + 70 * ease(a / 0.5); al = int(240 * (1 - a / 0.5))
             ImageDraw.Draw(im).ellipse([xo - rr, yo - rr, xo + rr, yo + rr], outline=PINK + (al,), width=6)
     im.alpha_composite(HEAD if wt < 0.5 else HEAD2); d = ImageDraw.Draw(im)
     if wt < 0.5:                                                                  # "N LEFT" on the left, the OUT pill to its right
-        n = left; f1, f2 = PX(80), PX(46); s2 = " LEFT"; w1 = d.textlength(str(n), font=f1); w2 = d.textlength(s2, font=f2)
-        x0 = SAFE_X + 10; y0 = 486
+        n = left; f1, f2 = PX(74), PX(44); s2 = " LEFT"; w1 = d.textlength(str(n), font=f1); w2 = d.textlength(s2, font=f2)
+        x0 = (W - w1 - w2) / 2; y0 = 430                                        # round 3: centred under the title
         for (xx_, s_, f_, c_) in ((x0, str(n), f1, GREEN), (x0 + w1, s2, f2, WHITE)):
             sh = Image.new("RGBA", (W, H)); ImageDraw.Draw(sh).text((xx_, y0 + 5), s_, font=f_, fill=DARK + (190,), anchor="ls"); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6)))
             ImageDraw.Draw(im).text((xx_, y0), s_, font=f_, fill=c_, anchor="ls")
@@ -313,12 +333,10 @@ def frame(k):
         if last and t - last[-1][0] < 2.2:
             j = len(last); place = N - j + 1; a = t - last[-1][0]
             txt = f"OUT · {CLUBS[last[-1][1]][0]} · {ordinal(place)}"
-            px0 = SAFE_X + 10 + d.textlength("20", font=f1) + w2 + 24; avail = W - SAFE_X - 10 - px0
-            ff = fit(txt, PX, 34, avail - 44)
-            pill(im, 462, txt, ff, PINK, scale=0.7 + 0.3 * backout(a / 0.22), alpha=int(255 * min(1, a / 0.08)), cx=px0 + avail / 2)
+            pill(im, 462, txt, fit(txt, PX, 28, TEXT_W - 60), PINK, scale=0.7 + 0.3 * backout(a / 0.22), alpha=int(255 * min(1, a / 0.08)))
     else:
         u = ease((wt - 0.5) / 0.35)
-        ctext(450 + 16 * (1 - u), CLUBS[WIN][0], fit(CLUBS[WIN][0], PX, 74, TEXT_W), WHITE + (int(255 * u),), im)
+        ctext(432 + 16 * (1 - u), CLUBS[WIN][0], fit(CLUBS[WIN][0], PX, 70, TEXT_W), WHITE + (int(255 * u),), im)
         pill(im, CY + 262, "1ST · WIN THE PREMIER LEAGUE!", fit("1ST · WIN THE PREMIER LEAGUE!", PX, 30, 560), GREEN, txt=PURPLE, alpha=int(255 * u))
         if wt >= 1.1:
             v = ease((wt - 1.1) / 0.35); pill(im, CY + 334 + 10 * (1 - v), "DID YOU GUESS IT?", PX(32), PURPLE, alpha=int(255 * v))
@@ -376,14 +394,23 @@ def mix_sfx(events, order_t, total):
         if kind == "hoop": add(TK, t0, 0.10 + 0.10 * g); add(notes[(i * 7) % 10], t0, 0.06 + 0.16 * g)   # a tick on every wall hit, the club's note under it
         else: add(TK, t0, 0.05 + 0.12 * g)
     n_out = len(order_t)
-    for k, t0 in enumerate(order_t):
-        add(bubble(), t0, 0.55); add(TK, t0 + 0.55, 0.22)     # the soft tick as it lands in the table
-        add(bell(note(5 + int(10 * k / max(1, n_out - 1)))), t0 + 0.02, 0.22)
+    def whoosh(d=0.32):
+        x = tt(d); n = rng.normal(0, 1, len(x)); env = np.sin(np.pi * np.clip(x / d, 0, 1)) ** 2
+        lp = np.zeros_like(n); a_ = 0.0; cf = 0.04 + 0.25 * (x / d)                 # a noise sweep, opening up as it flies out
+        for q in range(len(n)): a_ += cf[q] * (n[q] - a_); lp[q] = a_
+        return lp * env * 2.2
+    def click(f=2600, d=0.05):
+        x = tt(d); return np.sin(2 * np.pi * f * x) * np.exp(-x * 90) + 0.5 * np.sin(2 * np.pi * f * 1.5 * x) * np.exp(-x * 140)
+    WH, CL = whoosh(), click()
+    for k, t0 in enumerate(order_t):                          # round 3: whoosh out, pop on the ring, a click as it lands in the table
+        add(WH, t0, 0.35); add(bubble(), t0 + FLY, 0.6)
+        add(bell(note(5 + int(10 * k / max(1, n_out - 1)))), t0 + FLY + 0.02, 0.22)
+        add(CL, t0 + FLY + PULL, 0.25)
     big = order_t[-5:]                                         # the big six's exits: 6th, 5th, 4th, 3rd, 2nd
     for j, t0 in enumerate(big):
         g = 0.55 + 0.1 * j if j < len(big) - 1 else 1.0
-        add(thump(), t0, g); [add(bell(note(k)), t0 + 0.03, 0.10 + 0.02 * j) for k in (10, 12, 14)]
-    add(thump(0.9), big[-1] + 0.12, 0.5)                       # the duel's end: a second, longer hit
+        add(thump(), t0 + FLY, g); [add(bell(note(k)), t0 + FLY + 0.03, 0.10 + 0.02 * j) for k in (10, 12, 14)]
+    add(thump(0.9), big[-1] + FLY + 0.12, 0.5)                       # the duel's end: a second, longer hit
     if T_END is not None:
         for j, k in enumerate((10, 12, 13, 15, 17, 20)): add(bell(note(k), 2.0), T_END + 0.35 + 0.09 * j, 0.24)
         S = {k: load(WK + "/sfx/" + k + ".mp3") for k in ("cheer", "confetti")}
@@ -427,7 +454,8 @@ if __name__ == "__main__":
     OUTS = []
     for t0, kind, i, _ in E:
         if kind == "out":
-            k = min(range(len(F)), key=lambda q: abs(F[q][0] - t0)); OUTS.append((t0, i, F[k][1][i][0], F[k][1][i][1]))
+            k = min(range(len(F)), key=lambda q: abs(F[q][0] - t0)); k2 = min(range(len(F)), key=lambda q: abs(F[q][0] - t0 - FLY))
+            xf = min(max(F[k2][1][i][0], BR + 4), W - BR - 4); OUTS.append((t0, i, F[k][1][i][0], F[k][1][i][1], xf, F[k2][1][i][1]))
     HEAD = header(); HEAD2 = header(False); TOTAL = round(T_END + SPEC["card"], 2); F = [f for f in F if f[0] <= TOTAL]
     table = [(ordinal(N - k), CLUBS[order[k]][0], round(tt[k], 2)) for k in range(len(order))] + [("1ST", CLUBS[WIN][0], round(T_END, 2))]
     json.dump(dict(seed=seed, winner=CLUBS[WIN][0], exits=table, elimination_end=round(T_END, 2), total=TOTAL), open(WK + "/run.json", "w"), indent=1)

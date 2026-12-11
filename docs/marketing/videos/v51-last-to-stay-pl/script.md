@@ -63,3 +63,12 @@ Rebuild: `python3 build.py --scan 1 300` (stops at the first pass), `python3 bui
 Exits (s): 20 Sunderland 0.53, 19 Bournemouth 1.10, 18 Everton 1.86, 17 Villa 2.21, 16 Fulham 4.21, 15 Coventry 4.50, 14 Ipswich 5.50, 13 Brentford 5.66, 12 Forest 6.49, 11 Newcastle 6.78, 10 Brighton 8.61, 9 Palace 10.45, 8 Leeds 12.20, 7 Hull 12.97, 6 Man City 15.10, 5 Liverpool 16.65, 4 Arsenal 20.70 (4.1 s with 4 left), 3 Chelsea 27.02 (6.3 s with 3 left), 2 Spurs 30.84 (3.8 s duel), 1 Man United. Total 33.6 s.
 
 Rebuild: `python3 build.py --seed 289 --cast`.
+
+## Round 3 (Harry 11 Dec: cover like the UCL one, the exit "a little bit weird", table down, bigger circle, bigger logo at the bottom, counter centred)
+- Same run: seed 289, same physics, same exit times (only picture and sound changed).
+- Cover: `cover.py` is v35's cover line for line; only PL colours, clubs and trophy changed (the UCL starball at the top has no PL equivalent, so it is left out).
+- Exit: a badge flies 0.35 s outside the ring (its own physics), then the pink ring-pop, then it is pulled into its table slot in 0.5 s with a small settle ring. Sound: a noise whoosh as it leaves, the bubble pop and climbing bell on the ring-pop, a click as it lands.
+- Table down 11 px (rows y 1384/1448, 60 px badges, bottom edge 1478): any lower leaves y 1480.
+- Ring: kept at radius 416. A badge inside already touches x 130 and 950, so a bigger ring would push badges into the side margins.
+- KNOWITBALL: moved to the very bottom, about 2x (64 px icon), icon and word centred on one line. It sits at y 1483-1547: there is no room above 1480 under the table, so it ends 67 px into the bottom zone.
+- "N LEFT" centred under the title (y 380-430), the OUT pill centred under it (y 441-483).
