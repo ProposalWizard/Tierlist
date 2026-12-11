@@ -1,23 +1,19 @@
-"""Knowitball on Frame.io: one tool for the team system (Harry, 11 Dec 2026).
+"""Knowitball on Frame.io, in HARRY'S OWN layout (fixed 11 Dec 2026).
 
-Layout (Personal project > Knowitball), Harry 11 Dec: "not every video has a long form ... a short form only area and a statics area":
-  Long form/<video>/Long form | Short form | Thumbnails    a long video and the shorts cut from it
-  Shorts only/<video>/                                    a short with no long video (cover sits next to it)
-  Statics/<name>/                                         still posts
-  Upload Schedule/    copies of finished pieces, named "YYYY-MM-DD · PLATFORM · name", so the folder sorts by post date.
+WHERE: Harry's Account > Harry + other clients > Knowitball. NEVER the Zocialgen account and NEVER
+any "Personal" folder or project (Harry, 11 Dec 2026: "dont ever touch 'personal' when doing knowitball stuff").
+Harry's layout (seen in his Frame.io, 11 Dec):
+  <Week folder, e.g. "December Week 2">/<NNN Name, e.g. "005 Dele Alli">/Long | Short | Thumbnails
+  file names: "NNN - Title - Long|Short - vN - 16x9|9x16.mp4"
+  Youtube long form/<video>/   Harry's own older folder; leave it as it is.
 
 Run with the frameio-mcp python (needs the Frame.io login: skill `frameio-login`):
   PY=~/.local/share/uv/tools/frameio-mcp/bin/python; T=docs/marketing/videos/_shared/frameio_kib.py
-  $PY $T setup  long|shorts|static "<video>"                make the folder (long also gets its 3 sub-folders)
-  $PY $T up     long "<video>" long|short|thumb <file> <name>   upload into a long video's sub-folder
-  $PY $T up     shorts|static "<video>" <file> <name>       upload into a Shorts only / Statics folder;
-                                                            a file whose name starts the same as an
-                                                            old one goes on top of it as a new version
-  $PY $T sched  <file> <YYYY-MM-DD> <FB|TT|YT|IG> <name>    copy a final into Upload Schedule
-  $PY $T todo                                               every open comment (not ticked done) in Knowitball
-  $PY $T done   <comment id>                                 tick a comment done after the change is made
-Our own "TITLE: ..." comments on thumbnails are not to-dos and are skipped.
-Version key = the name up to "_v<number>", e.g. "Knowitball_v51-pl_v3.mp4" stacks on "Knowitball_v51-pl_v2.mp4"."""
+  $PY $T up   "<week>" "<NNN Name>" long|short|thumb <file> <name>   upload (makes folders if missing);
+                                     a name that starts the same as an old one, up to " - vN", stacks on it
+  $PY $T todo                         every open comment (not ticked done) in Knowitball
+  $PY $T done <comment id>            tick a comment done after the change is made
+Our own "TITLE: ..." comments on thumbnails are not to-dos and are skipped."""
 import asyncio, os, re, sys
 from frameio.folders import FolderCreateParamsData
 from frameio.files import FileMoveParamsData
@@ -25,16 +21,15 @@ from frameio.version_stacks import VersionStackCreateParamsData
 from frameio.shares import CreateShareParamsData_Asset
 from frameio_mcp._app import f
 from frameio_mcp.uploads import upload_local_file
-A, PROJECT, ROOT = '6002dd53-6844-4b0c-83a6-19e029f7ca57', '6dab3818-5e51-413a-8562-5ddd19f442fb', 'b14542d5-f38f-4b01-9cf4-4f134122a753'
-KINDS = {'long': 'Long form', 'short': 'Short form', 'thumb': 'Thumbnails'}
-AREAS = {'long': 'Long form', 'shorts': 'Shorts only', 'static': 'Statics'}
+A, PROJECT, ROOT = 'fae6c712-e523-4944-b956-fdb09c964686', '79d90870-6d80-479b-b5f5-3f6e778b22ed', 'f349ae90-a8b6-4422-af05-a64fb4709d84'  # Harry's Account / Harry + other clients
+KINDS = {'long': 'Long', 'short': 'Short', 'thumb': 'Thumbnails'}
 
 async def folder(fr, parent, name):
     async for a in await fr.sdk.folders.index(A, parent):
-        if a.type == 'folder' and a.name == name: return a.id
+        if a.type == 'folder' and a.name.strip() == name: return a.id
     return (await fr.sdk.folders.create(A, parent, data=FolderCreateParamsData(name=name))).data.id
 
-def key(name): return re.split(r'_v\d+', os.path.splitext(name)[0])[0]
+def key(name): return re.split(r'( - |_)v\d', os.path.splitext(name)[0])[0]
 
 async def share(fr, asset, name):
     sh = (await fr.sdk.shares.create(A, PROJECT, data=CreateShareParamsData_Asset(
@@ -69,19 +64,10 @@ async def walk(fr, parent, path=''):
 
 async def main(cmd, *args):
     fr = f(); kb = await folder(fr, ROOT, 'Knowitball')
-    if cmd == 'setup':
-        v = await folder(fr, await folder(fr, kb, AREAS[args[0]]), args[1])
-        if args[0] == 'long':
-            for k in KINDS.values(): await folder(fr, v, k)
-        print('SHARE', await share(fr, v, args[1]))
-    elif cmd == 'up':
-        v = await folder(fr, await folder(fr, kb, AREAS[args[0]]), args[1])
-        if args[0] == 'long': v = await folder(fr, v, KINDS[args[2]]); args = args[1:]
-        await upload(fr, v, args[2], args[3])
-    elif cmd == 'sched':
-        path, day, plat, name = args
-        s = await folder(fr, kb, 'Upload Schedule')
-        await upload(fr, s, path, f'{day} · {plat.upper()} · {name}', stack=False)
+    if cmd == 'up':
+        week, video, kind, path, name = args
+        v = await folder(fr, await folder(fr, await folder(fr, kb, week), video), KINDS[kind])
+        await upload(fr, v, path, name)
     elif cmd == 'todo':
         n = 0
         async for where, a in walk(fr, kb):

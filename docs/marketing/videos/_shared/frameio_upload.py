@@ -2,6 +2,8 @@
 A file whose name starts with the same KEY goes on top of the old one as a new version.
 Run with the frameio-mcp python:
   ~/.local/share/uv/tools/frameio-mcp/bin/python docs/marketing/videos/_shared/frameio_upload.py KEY <file.mp4> <name.mp4>"""
+import sys; sys.exit("RETIRED 11 Dec 2026: this uploaded to the Zocialgen account by mistake. Use frameio_kib.py (Harry's Account > Knowitball).")
+
 import asyncio, os, sys
 from frameio.folders import FolderCreateParamsData
 from frameio.files import FileMoveParamsData

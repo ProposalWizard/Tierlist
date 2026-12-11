@@ -4,6 +4,8 @@ Harry, 11 Dec 2026: "every long form folder should have a thumbnails folder wher
 Run with the frameio-mcp python:
   ~/.local/share/uv/tools/frameio-mcp/bin/python docs/marketing/videos/_shared/frameio_thumbs.py "<video folder>" "<image>|<title>" ...
 A file already in the folder with the same name is skipped (no duplicates)."""
+import sys; sys.exit("RETIRED 11 Dec 2026: this uploaded to the Zocialgen account by mistake. Use frameio_kib.py (Harry's Account > Knowitball).")
+
 import asyncio, os, sys
 from frameio.folders import FolderCreateParamsData
 from frameio.comments import CreateCommentParamsData

@@ -76,7 +76,7 @@ Post timing for a match-day topic: 6-10 h before kick-off.
   2. Finalise the thumbnail concepts (sketch or rough layout). Harry picks.
   3. Build it properly, with real depth (foreground figure, mid-ground players, stadium behind). Blender is ONE way, not the only one (Harry, 11 Dec 2026: "doesn't always have to be blender too - that's just some of the tests - u need to use ur research"): the research decides each round of the thumbnail lab (`video-concepting` 3e).
   4. Only then finish in Higgsfield, and ASK Harry before every Higgsfield call, with the credit cost. No Higgsfield call without his yes in that message.
-- **Thumbnails folder on Frame.io (Harry, 11 Dec 2026).** Every long video gets Knowitball > `<video folder>` > Thumbnails, and each thumbnail carries one comment, "TITLE: ...", the title it is paired with; Harry changes the title by replying there. Run `docs/marketing/videos/_shared/frameio_thumbs.py`. Video versions go up with `_shared/frameio_upload.py`.
+- **Thumbnails folder on Frame.io (Harry, 11 Dec 2026).** Harry's Account > Harry + other clients > Knowitball > `<Week>/<NNN Name>/Thumbnails` (NEVER Zocialgen, NEVER a "Personal" folder: see `docs/marketing/team-system.md`). Each thumbnail carries one comment, "TITLE: ...", the title it is paired with; Harry changes the title by replying there. Upload with `_shared/frameio_kib.py up "<Week>" "<NNN Name>" thumb|long|short <file> <name>`.
 - Target: 2-3 long videos a week. PROVISIONAL until the first one is out.
 
 ## 9. The cover (Harry, 7 Dec 2026: "this will probably be a template so do it well")

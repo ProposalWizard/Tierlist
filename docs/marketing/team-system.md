@@ -8,24 +8,25 @@ Goal to 1 Jan 2027: schedule as much as possible (one reel a day at least), then
 ## The four tools, one job each
 | Tool | Its one job | What lives there |
 |---|---|---|
-| **Frame.io** | Every cut we make, and every note on it | Three areas: `Long form` (each video: Long form, Short form, Thumbnails), `Shorts only`, `Statics`. Versions stack. Harry's notes are comments. `Upload Schedule` folder = finals named by post date. |
+| **Frame.io** | Every cut we make, and every note on it | Harry's Account > Harry + other clients > Knowitball > `<Week>/<NNN Name>/` Long, Short, Thumbnails. Versions stack. Harry's notes are comments. |
 | **Notion** | The plan: what we make, when it posts | One "Content calendar" database: idea, status, platform, post date, Frame link. |
 | **Slack** | Talking, plus the bot | Channels for content, game, schedule. The bot is an extra team member (plan: separate chat). |
 | **Google Drive** (the 4th) | Saved videos we want to make (references) | One "Reference vault" folder: anyone saves a TikTok/Reel there from the phone; Claude reads it with the Drive connector. Third-party files stay private there, never in git or Frame. |
 
-## Frame.io rules (built 11 Dec, `docs/marketing/videos/_shared/frameio_kib.py`)
-1. **Folders (Harry 11 Dec: not every video has a long form):** Knowitball > `Long form/<video>/` (Long form, Short form, Thumbnails) · `Shorts only/<video>/` (the short + its cover) · `Statics/<name>/` · `Upload Schedule/`.
-2. **Names:** `Knowitball_<code>-<name>_v<n>`. A new `_v<n>` goes on top of the old one as a version.
+## Frame.io rules (fixed 11 Dec, `docs/marketing/videos/_shared/frameio_kib.py`)
+0. **WHERE (Harry, 11 Dec 2026: "dont ever touch 'personal' when doing knowitball stuff - obviously??").** Only Harry's Account > Harry + other clients > Knowitball. Never the Zocialgen account (that is Harry's work account) and never any "Personal" folder or project. Until 11 Dec Claude had uploaded into Zocialgen > Personal by mistake; everything was copied across and that copy deleted.
+1. **Folders (Harry's own layout, seen in his Frame.io):** `<Week, e.g. December Week 2>/<NNN Name, e.g. 005 Dele Alli>/` with `Long`, `Short`, `Thumbnails` inside. `Youtube long form/` is Harry's older folder; leave it.
+2. **Names:** `NNN - Title - Long|Short - vN - 16x9|9x16.mp4`. A new `vN` goes on top of the old one as a version.
 3. **Thumbnails** each carry one comment, `TITLE: ...` (the title it is tested with). Reply to change it.
 4. **Notes:** Harry (or anyone) comments on a cut. Claude runs `todo` to list every open comment, makes the change, re-uploads as the next version, and ticks the comment done (`done`). A ticked comment is never read again.
-5. **Upload Schedule:** each final is copied in as `YYYY-MM-DD · FB|TT|YT|IG · name`, so the folder reads as the posting calendar by date.
+5. **Upload Schedule:** not set up in Harry's account yet; ask Harry where it goes before making one.
 
 ## Mikey and Leo on Frame.io
 - Harry invited Mikey (11 Dec). Each person's Claude chat logs in with skill `frameio-login`, then runs the same tool.
 - Logging in as Harry works but every action shows as Harry. Better: each person accepts the invite and logs in as themselves (comments then show who wrote them).
 
 ## Steps, in order
-1. Done: Frame.io tool + folders; existing videos moved in.
+1. Done: Frame.io tool, pointed at Harry's account (fixed 11 Dec).
 2. Mikey: accept the invite, log in once, upload his in-progress edits with the naming above.
 3. Notion: make the "Content calendar" database (needs Harry's yes on where it lives).
 4. Drive: make the "Reference vault" folder, share with Mikey and Leo.
