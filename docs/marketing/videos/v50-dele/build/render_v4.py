@@ -171,11 +171,29 @@ def man_sprite(pose, kit, name, h=700):
     return _SP[k]
 _MY = {}
 def mystery(h=760):
-    """A black man with his arms out and the "?" fully inside him."""
-    if h not in _MY:          # Harry: a real silhouette of Bellingham, not a model (bell_cut.png, filled black)
-        c = Image.open(f'{SRC}/bell_cut.png').convert('RGBA'); c = c.crop(c.getchannel('A').getbbox())
-        S = silhouette(pad(sized(c, h), 12)); S = outline2(S, 6)
-        qx, qy, g = fit_q(S, margin=6, top=int(h * 0.3)); S.alpha_composite(g, (int(qx), int(qy))); _MY[h] = S
+    """Bellingham's classic celebration as a black silhouette, "?" in the chest (Harry, 11 Dec): his real head and shoulders
+    (bell_cut.png) joined onto our 3D man standing tall with both arms spread wide and level; the edge smoothed."""
+    if h not in _MY:
+        pose = dict(S3.ARMS_WIDE); pose.update(pitch=-6, aLab=88, aLe=0, aRab=88, aRe=0, aLf=0, aRf=0)
+        B = man_sprite(pose, S3.KIT['dele'], 'celsil', h); B = pad(B, 40)
+        a3 = np.array(B.getchannel('A')) > 60
+        rows = np.nonzero(a3.any(1))[0]; top = rows[0]
+        def width_at(m, y): xs = np.nonzero(m[y])[0]; return (xs.min(), xs.max()) if len(xs) else (0, 0)
+        hx0, hx1 = width_at(a3, top + int(h * 0.045)); hw3 = hx1 - hx0; hcx = (hx0 + hx1) / 2
+        c = Image.open(f'{SRC}/bell_cut.png').convert('RGBA'); c = c.crop(c.getchannel('A').getbbox()); ac = np.array(c.getchannel('A')) > 60
+        cx0, cx1 = width_at(ac, int(c.height * 0.16)); hwc = cx1 - cx0
+        sc = hw3 * 1.45 / max(1, hwc); c = c.resize((max(1, int(c.width * sc)), max(1, int(c.height * sc))), Image.LANCZOS)
+        ccx = (cx0 + cx1) / 2 * sc
+        hb = int(h * 0.26)                                  # keep his head + shoulders, down to the chest
+        c = c.crop((0, 0, c.width, min(c.height, hb)))
+        M = Image.new('L', B.size, 0); M.paste(B.getchannel('A'), (0, 0))
+        ox, oy = int(hcx - ccx), int(top - h * 0.03)
+        cm = c.getchannel('A'); M2 = Image.new('L', B.size, 0); M2.paste(cm, (ox, oy))
+        m = np.maximum(np.array(M), np.array(M2))
+        m = Image.fromarray(m).filter(ImageFilter.GaussianBlur(2.2)).point(lambda v: 255 if v > 110 else 0).filter(ImageFilter.GaussianBlur(1.2))
+        S = Image.new('RGBA', B.size, (20, 24, 32, 0)); S.putalpha(m); S = Image.composite(Image.new('RGBA', B.size, (20, 24, 32, 255)), S, m); S.putalpha(m)
+        S = S.crop(m.getbbox()); S = outline2(pad(S, 12), 6)
+        qx, qy, g = fit_q(S, margin=6, top=int(h * 0.22)); S.alpha_composite(g, (int(qx), int(qy))); _MY[h] = S
     return _MY[h]
 
 # ================================================================== camera (Harry) or the stand-in
@@ -275,8 +293,9 @@ def dele_vs_q(t, u, dur):
     cx = min(max(B.width * 0.45 + 60 * k, cw / 2), B.width - cw / 2); cy = min(max(B.height * 0.5, ch / 2), B.height - ch / 2)
     im = B.resize((W, H), Image.BILINEAR, box=(cx - cw / 2, cy - ch / 2, cx + cw / 2, cy + ch / 2)).convert('RGBA')
     im.alpha_composite(Image.merge('RGBA', (*Image.new('RGB', (W, H), (6, 10, 18)).split(), _DV['g'])))
-    if u > 0.5:
-        M = mystery(820); k2 = back_out((u - 0.5) / 0.5); put_c(im, M, 1480 + (1 - k2) * 900 + 18 * math.sin(u * 1.6), H + 10)
+    if u > 0.5:              # Bellingham's celebration rises in from below, settles, a flash as it lands
+        M = mystery(900); q = (u - 0.5) / 0.55; k2 = back_out(q, 2.4); put_c(im, M, 1420 + 10 * math.sin(u * 1.4), H + 60 + (1 - k2) * 900)
+        if 0 < q - 1 < 0.35: im.alpha_composite(Image.new('RGBA', (W, H), (255, 255, 255, int(150 * (1 - (q - 1) / 0.35)))))
     if u > 0.3: label(im, 'DELE · 2016/17', 420, 190, size=40, name='dv')
     credit(im); return im.convert('RGB')
 
@@ -588,6 +607,7 @@ def mix(out_audio):
     inputs = ['-i', voice]; fl = f'[0:a]aresample=48000,aformat=channel_layouts=mono,adelay={ms},apad,atrim=0:{TOTAL:.2f}[v]'
     ev = [(STARTS[i] - 0.25, WHOOSH[k]) for i, (_, _, k) in enumerate(SHOTS) if k in WHOOSH and os.path.exists(f'{SFX}/{WHOOSH[k]}')]
     ev += [(STARTS[i] - 0.05, 'whoosh_hit.mp3') for i, (_, f, _) in enumerate(SHOTS) if 'punch' in getattr(f, '__qualname__', '') or (i in CAM_SHOT and not SHOTS[i][2])]
+    ev += [(s0 + 1.02, 'boom_sting.mp3') for s0, f, _ in SHOTS if f is dele_vs_q]          # the silhouette lands
     ev = [(t, n) for t, n in ev if t > 0 and os.path.exists(f'{SFX}/{n}')]
     n_in = 1
     if os.path.exists(music):
