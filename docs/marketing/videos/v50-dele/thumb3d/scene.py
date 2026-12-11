@@ -57,7 +57,7 @@ _del = [v for v in _bm.verts if hero.PARTS[v[_pl]] == "skin.torso" and SK_BASE[v
 bmesh.ops.delete(_bm, geom=_del, context="VERTS"); _bm.to_mesh(_sk.data); _bm.free()
 
 K = CFG.get("kit", {})
-WHITE = lin(K.get("shirt", (238, 240, 244))); NAVY = lin(K.get("trim", (18, 28, 64)))
+WHITE = lin(K.get("shirt", (238, 240, 244))); NAVY = lin(K.get("trim", (10, 16, 42)))
 
 # skin: the body's texture, tinted to a warm light brown
 skin_m, b = mat("SkinNew", (0.4, 0.25, 0.17, 1), 0.45)
@@ -81,12 +81,16 @@ b.inputs["Subsurface Weight"].default_value = 0.15; b.inputs["Subsurface Radius"
 b.inputs["Subsurface Scale"].default_value = 0.01; b.inputs["Specular IOR Level"].default_value = 0.5
 setmat(P["skin"], skin_m)
 so = attr_int(P["skin"], "orig"); sb = SK_BASE[so]
-mouth = ((np.abs(sb[:, 0]) < 0.026) & (np.abs(sb[:, 1] - 1.633) < 0.02) & (sb[:, 2] < CFG.get("mouth_dark_z", 0.134)) & (sb[:, 2] > 0.02)).astype(np.float32)
+mouth = ((np.abs(sb[:, 0]) < 0.026) & (np.abs(sb[:, 1] - 1.630) < 0.03) & (sb[:, 2] < CFG.get("mouth_dark_z", 0.130)) & (sb[:, 2] > 0.02)).astype(np.float32)
 mouth_del = (mouth > 0) & (sb[:, 2] < 0.130)
 ma = P["skin"].data.attributes.new("mouth", "FLOAT", "POINT"); ma.data.foreach_set("value", mouth)
 if CFG.get("jaw", 0):
     _bm = bmesh.new(); _bm.from_mesh(P["skin"].data); _ol = _bm.verts.layers.int["orig"]
-    _kill = [f for f in _bm.faces if all(mouth_del[v_.index] for v_ in f.verts)]
+    def _span(f):
+        ys = [sb[v_.index, 1] for v_ in f.verts]
+        return all(abs(sb[v_.index, 0]) < 0.032 and abs(sb[v_.index, 1] - 1.6331) < 0.014 and 0.06 < sb[v_.index, 2] < CFG.get('mouth_cut', 0.140) for v_ in f.verts)
+    _strip = lambda f: all(abs(sb[v_.index, 0]) < CFG.get('strip_x', 0.030) and abs(sb[v_.index, 1] - 1.6325) < CFG.get('strip_y', 0.0042) and sb[v_.index, 2] > 0.06 for v_ in f.verts)
+    _kill = [f for f in _bm.faces if all(mouth_del[v_.index] for v_ in f.verts) or _span(f) or _strip(f)]
     bmesh.ops.delete(_bm, geom=_kill, context="FACES"); _bm.to_mesh(P["skin"].data); _bm.free(); print("mouth faces removed", len(_kill))
 if P.get("teeth"):
     bpy.data.objects.remove(P["teeth"], do_unlink=True); P["teeth"] = None
@@ -97,9 +101,9 @@ if not os.path.exists(num_img_path):
     from PIL import Image, ImageDraw, ImageFont
     im = Image.new("RGBA", (512, 512), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     f = ImageFont.truetype("/usr/share/fonts/opentype/inter/InterDisplay-Bold.otf", 330)
-    d.text((256, 262), "20", font=f, anchor="mm", fill=(20, 30, 66, 255))
+    d.text((256, 262), "20", font=f, anchor="mm", fill=(9, 16, 58, 255))
     im.save(num_img_path)
-m, b = mat("Shirt", WHITE, 0.62, **{"Sheen Weight": 0.3})
+m, b = mat("Shirt", WHITE, 0.7, **{"Sheen Weight": 0.0, "Specular IOR Level": 0.15})
 nt = m.node_tree; N = nt.nodes; Lk = nt.links.new
 tc = N.new("ShaderNodeTexCoord")
 num_empty = bpy.data.objects.new("NumProj", None); sc.collection.objects.link(num_empty)
@@ -264,9 +268,13 @@ if CFG.get("jaw", 0):
     up_ = sv_[(np.abs(sb_[:, 0]) < 0.008) & (np.abs(sb_[:, 1] - 1.6367) < 0.002) & (sb_[:, 2] > 0.12)]
     lo_ = sv_[(np.abs(sb_[:, 0]) < 0.008) & (sb_[:, 1] < 1.625) & (sb_[:, 1] > 1.6) & (sb_[:, 2] > 0.125)]
     mc = Vector((up_.mean(0) + lo_.mean(0)) / 2) if len(up_) and len(lo_) else Vector(up_.mean(0))
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.03, location=mc - fwd * 0.014); plug = bpy.context.object
-    plug.scale = (1.25, 0.8, 1.3); setmat(plug, mat("MouthIn", lin((28, 8, 8)), 0.6)[0])
-    plug.rotation_euler = fwd.to_track_quat("Y", "Z").to_euler()
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.022, location=mc - fwd * CFG.get("plug_back", 0.019)); plug = bpy.context.object
+    plug.scale = tuple(CFG.get("plug_scale", (1.6, 0.6, 1.05))); setmat(plug, mat("MouthIn", lin((12, 3, 3)), 1.0, **{"Specular IOR Level": 0.0})[0])
+    plug.rotation_euler = fwd.to_track_quat("Y", "Z").to_euler(); bpy.ops.object.shade_smooth()
+    if CFG.get("teeth_band", 1):
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=1, location=Vector(up_.mean(0)) - fwd * 0.011 - Vector((0, 0, 0.0035))); tb = bpy.context.object
+        tb.scale = (0.018, 0.006, 0.0030); tb.rotation_euler = fwd.to_track_quat("Y", "Z").to_euler(); bpy.ops.object.shade_smooth()
+        setmat(tb, mat("TeethBand", lin((170, 160, 146)), 0.45)[0])
     if False: bpy.ops.mesh.primitive_cylinder_add(radius=0.026, depth=0.009, location=Vector(up_.mean(0)) - fwd * 0.012 - Vector((0, 0, 0.004)), vertices=40); tb = bpy.context.object
     print("MOUTH", tuple(round(x, 3) for x in mc))
 
@@ -338,7 +346,7 @@ def tube(name, pts, r, m, closed=True, push=1.0):
     o = bpy.data.objects.new(name, cu); sc.collection.objects.link(o); o.data.materials.append(m); return o
 
 
-TRIM_M = mat("Trim", NAVY, 0.6)[0]
+TRIM_M = mat("Trim", NAVY, 0.85, **{"Specular IOR Level": 0.1})[0]
 for pts, bs in edge_loops(P["shirt"], sbase):
     if len(pts) < 12: continue
     print("loop", len(pts), np.round(bs.mean(0), 3))
