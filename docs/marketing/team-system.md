@@ -1,5 +1,7 @@
 # Knowitball content and team system (Harry, 11 Dec 2026)
 
+> **Claude does NOTHING with Slack or Notion for now (Harry, 11 Dec 2026: "DO NOTHING WITH SLACK/NOTION FROM CLAUDE - right now it is linked elsewhere").** Frame.io only. The Slack/Notion steps below wait for Harry.
+
 Harry: "notion, slack, frame + one more medium for saving any videos we want to make is the content and organisation system we need."
 Goal to 1 Jan 2027: schedule as much as possible (one reel a day at least), then focus on the game and only react for content.
 
@@ -12,7 +14,7 @@ Goal to 1 Jan 2027: schedule as much as possible (one reel a day at least), then
 | **Google Drive** (the 4th) | Saved videos we want to make (references) | One "Reference vault" folder: anyone saves a TikTok/Reel there from the phone; Claude reads it with the Drive connector. Third-party files stay private there, never in git or Frame. |
 
 ## Frame.io rules (built 11 Dec, `docs/marketing/videos/_shared/frameio_kib.py`)
-1. **Folders:** Knowitball > `<code> <name> (long|short)` > Long form / Short form / Thumbnails.
+1. **Folders (Harry 11 Dec: not every video has a long form):** Knowitball > `Long form/<video>/` (Long form, Short form, Thumbnails) · `Shorts only/<video>/` (the short + its cover) · `Statics/<name>/` · `Upload Schedule/`.
 2. **Names:** `Knowitball_<code>-<name>_v<n>`. A new `_v<n>` goes on top of the old one as a version.
 3. **Thumbnails** each carry one comment, `TITLE: ...` (the title it is tested with). Reply to change it.
 4. **Notes:** Harry (or anyone) comments on a cut. Claude runs `todo` to list every open comment, makes the change, re-uploads as the next version, and ticks the comment done (`done`). A ticked comment is never read again.

@@ -1,13 +1,17 @@
 """Knowitball on Frame.io: one tool for the team system (Harry, 11 Dec 2026).
 
-Layout (Personal project > Knowitball):
-  <video>/Long form   <video>/Short form   <video>/Thumbnails
+Layout (Personal project > Knowitball), Harry 11 Dec: "not every video has a long form ... a short form only area and a statics area":
+  Long form/<video>/Long form | Short form | Thumbnails    a long video and the shorts cut from it
+  Shorts only/<video>/                                    a short with no long video (cover sits next to it)
+  Statics/<name>/                                         still posts
   Upload Schedule/    copies of finished pieces, named "YYYY-MM-DD · PLATFORM · name", so the folder sorts by post date.
 
 Run with the frameio-mcp python (needs the Frame.io login: skill `frameio-login`):
   PY=~/.local/share/uv/tools/frameio-mcp/bin/python; T=docs/marketing/videos/_shared/frameio_kib.py
-  $PY $T setup  "<video>"                                   make the three folders
-  $PY $T up     "<video>" long|short|thumb <file> <name>    upload; a file whose name starts the same as an
+  $PY $T setup  long|shorts|static "<video>"                make the folder (long also gets its 3 sub-folders)
+  $PY $T up     long "<video>" long|short|thumb <file> <name>   upload into a long video's sub-folder
+  $PY $T up     shorts|static "<video>" <file> <name>       upload into a Shorts only / Statics folder;
+                                                            a file whose name starts the same as an
                                                             old one goes on top of it as a new version
   $PY $T sched  <file> <YYYY-MM-DD> <FB|TT|YT|IG> <name>    copy a final into Upload Schedule
   $PY $T todo                                               every open comment (not ticked done) in Knowitball
@@ -23,6 +27,7 @@ from frameio_mcp._app import f
 from frameio_mcp.uploads import upload_local_file
 A, PROJECT, ROOT = '6002dd53-6844-4b0c-83a6-19e029f7ca57', '6dab3818-5e51-413a-8562-5ddd19f442fb', 'b14542d5-f38f-4b01-9cf4-4f134122a753'
 KINDS = {'long': 'Long form', 'short': 'Short form', 'thumb': 'Thumbnails'}
+AREAS = {'long': 'Long form', 'shorts': 'Shorts only', 'static': 'Statics'}
 
 async def folder(fr, parent, name):
     async for a in await fr.sdk.folders.index(A, parent):
@@ -65,12 +70,14 @@ async def walk(fr, parent, path=''):
 async def main(cmd, *args):
     fr = f(); kb = await folder(fr, ROOT, 'Knowitball')
     if cmd == 'setup':
-        v = await folder(fr, kb, args[0])
-        for k in KINDS.values(): await folder(fr, v, k)
-        print('SHARE', await share(fr, v, args[0]))
+        v = await folder(fr, await folder(fr, kb, AREAS[args[0]]), args[1])
+        if args[0] == 'long':
+            for k in KINDS.values(): await folder(fr, v, k)
+        print('SHARE', await share(fr, v, args[1]))
     elif cmd == 'up':
-        v = await folder(fr, kb, args[0])
-        await upload(fr, await folder(fr, v, KINDS[args[1]]), args[2], args[3])
+        v = await folder(fr, await folder(fr, kb, AREAS[args[0]]), args[1])
+        if args[0] == 'long': v = await folder(fr, v, KINDS[args[2]]); args = args[1:]
+        await upload(fr, v, args[2], args[3])
     elif cmd == 'sched':
         path, day, plat, name = args
         s = await folder(fr, kb, 'Upload Schedule')

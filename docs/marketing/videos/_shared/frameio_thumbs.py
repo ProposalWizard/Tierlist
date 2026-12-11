@@ -1,4 +1,4 @@
-"""Put a long video's thumbnails on Frame.io: Personal > Knowitball > <video folder> > Thumbnails.
+"""Put a long video's thumbnails on Frame.io: Personal > Knowitball > Long form > <video folder> > Thumbnails.
 Each thumbnail gets one comment, "TITLE: ...", the title we pair it with. Harry replies on Frame.io to change it.
 Harry, 11 Dec 2026: "every long form folder should have a thumbnails folder where we also assign a title using comments".
 Run with the frameio-mcp python:
@@ -20,7 +20,7 @@ async def folder(fr, parent, name):
 async def main(video, pairs):
     fr = f()
     kb = await folder(fr, ROOT, 'Knowitball')
-    vid = await folder(fr, kb, video)
+    vid = await folder(fr, await folder(fr, kb, 'Long form'), video)
     th = await folder(fr, vid, 'Thumbnails')
     have = set()
     async for a in await fr.sdk.folders.index(A, th): have.add(a.name)
