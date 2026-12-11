@@ -172,8 +172,9 @@ def man_sprite(pose, kit, name, h=700):
 _MY = {}
 def mystery(h=760):
     """A black man with his arms out and the "?" fully inside him."""
-    if h not in _MY:
-        S = silhouette(pad(man_sprite(S3.ARMS_WIDE, S3.KIT['dele'], 'sil', h), 12)); S = outline2(S, 6)
+    if h not in _MY:          # Harry: a real silhouette of Bellingham, not a model (bell_cut.png, filled black)
+        c = Image.open(f'{SRC}/bell_cut.png').convert('RGBA'); c = c.crop(c.getchannel('A').getbbox())
+        S = silhouette(pad(sized(c, h), 12)); S = outline2(S, 6)
         qx, qy, g = fit_q(S, margin=6, top=int(h * 0.3)); S.alpha_composite(g, (int(qx), int(qy))); _MY[h] = S
     return _MY[h]
 
@@ -200,7 +201,7 @@ def cam_img(t, u, dur, line=''):
         big(im, (W / 2, 160), 'HARRY ON CAMERA', 64, WHITE)
         if line: ImageDraw.Draw(im).text((W / 2, 980), line[:90] + ('...' if len(line) > 90 else ''), font=PX(34), fill=WHITE, anchor='mm', stroke_width=3, stroke_fill=DARK)
     return im
-def cam_shot(p, intro=None):
+def cam_shot(p, intro=None, punch=False):
     line = PARAS[p][2]
     def f(t, u, dur):
         if intro and u < 0.9:                    # "?" pops on the drained 3D, the screen fades, then him
@@ -210,7 +211,11 @@ def cam_shot(p, intro=None):
                 return im.convert('RGB')
             if u < 0.75: return Image.new('RGB', (W, H), (0, 0, 0))
             im = zoom_c(cam_img(t, u, dur, line), 1.0); return Image.blend(Image.new('RGB', (W, H)), im.convert('RGB'), (u - 0.75) / 0.15)
-        k = sstep(0, 1, u / max(2.0, dur)); return zoom_c(cam_img(t, u, dur, line), 1.0 + (0.12 if intro else 0.05) * k, W / 2, H * 0.4).convert('RGB')
+        k = sstep(0, 1, u / max(2.0, dur)); z = 1.0 + (0.12 if intro else 0.05) * k
+        if punch and u < 0.3: z += 0.25 * (1 - eout(u / 0.3))          # zoom punch in
+        im = zoom_c(cam_img(t, u, dur, line), z, W / 2, H * 0.4).convert('RGB')
+        if punch and u < 0.12: im = Image.blend(im, Image.new('RGB', (W, H), (255, 255, 255)), 0.7 * (1 - u / 0.12))
+        return im
     return f
 def cam_corner(im, t, a=1.0):
     """Harry in a rounded corner window, bottom right."""
@@ -232,31 +237,48 @@ def open_s(t, u, dur):
     if t < tv: return S_FLICK + (t - tf) * (S_VOL - S_FLICK) / (tv - tf)
     return S_VOL + (t - tv)
 def open_extra(im, t, u, dur):
-    if t > at('Turn') - 0.05: stamp(im, 'TURN', t - at('Turn') + 0.05, 470, 410, size=54, bg=WHITE, fg=INK, rot=2, name='turn')
-    if t > at('Top corner') - 0.05: stamp(im, 'TOP CORNER', t - at('Top corner') + 0.05, 1500, 420, size=56, bg=YEL, fg=INK, rot=3, name='tc')
+    if at('Turn') - 0.05 < t < at('Volley') - 0.1: stamp(im, 'TURN', t - at('Turn') + 0.05, 1500, 300, size=54, bg=WHITE, fg=INK, rot=2, name='turn')
+    if at('Top corner') - 0.05 < t < at('Nineteen years old') - 0.3: stamp(im, 'TOP CORNER', t - at('Top corner') + 0.05, W / 2, 300, size=64, bg=YEL, fg=INK, rot=3, name='tc')
     a = at('Nineteen years old'); e = p_end(1) + 0.3
-    pop_print(im, 'p2', t - a + 0.1, 640, 560, -5, 470, t - e if t > e else None)
-    pop_print(im, 'p5', t - a - 0.35, 1300, 560, 4, 520, t - e - 0.1 if t > e + 0.1 else None)
+    pop_print(im, 'p2', t - a + 0.1, 680, 560, -5, 500, t - e if t > e else None)
+    pop_print(im, 'p5', t - a - 0.35, 1240, 560, 4, 540, t - e - 0.1 if t > e + 0.1 else None)
     if a - 0.1 < t < e + 0.3: credit(im)
-OPEN = palace(open_s, open_extra)
+def OPEN(t, u, dur):
+    S3.warp_palace = lambda tt: open_s(tt, u, dur); im = rgba(S3.palace_main(t, 99, dur))
+    z = 1.22 + 0.06 * sstep(0, 1, t / 6.0); im = rgba(zoom_c(im, z, 760, 560))
+    a = at('Nineteen years old'); e = p_end(1) + 0.3; b = sstep(a - 0.3, a + 0.2, t) * (1 - sstep(e, e + 0.5, t))
+    if b > 0.01: im = rgba(Image.blend(im.convert('RGB'), im.convert('RGB').resize((W // 6, H // 6), Image.BILINEAR).resize((W, H), Image.BICUBIC), 0.8 * b))
+    C.illus(im)
+    if t < 3.4: S3.tag(im, 'PALACE 1-3 SPURS · SELHURST PARK · 23 JAN 2016', y=960)
+    open_extra(im, t, u, dur); return im.convert('RGB')
 S_END = None
 def rewind_s(t, u, dur):
     s_end = open_s(p_start(2), 0, 0)
     q = sstep(0, 1, u / 1.3); return s_end + (S_FLICK + 0.15 - s_end) * q
 def rewind(t, u, dur):
-    im = palace(rewind_s)(t, u, dur); im = rgba(im)
+    S3.warp_palace = lambda tt: rewind_s(tt, u, dur); im = rgba(zoom_c(rgba(S3.palace_main(t, 99, dur)), 1.28, 760, 560)); C.illus(im)
     if u < 1.3: im = rgba(Image.blend(im.convert('RGB'), zoom_c(im, 1.02).convert('RGB'), 0.4))   # VHS-ish rewind smear
     drain = sstep(0, 1, (t - at('Everyone remembers')) / 2.5); im = rgba(tint(im, 1 - 0.9 * drain, 1 - 0.25 * drain))
     if u < 1.3:
         d = ImageDraw.Draw(im); d.polygon([(W - 230, 170), (W - 160, 210), (W - 230, 250)], fill=WHITE); d.polygon([(W - 160, 170), (W - 90, 210), (W - 160, 250)], fill=WHITE)
     return im.convert('RGB')
 
+_DV = {}
 def dele_vs_q(t, u, dur):
-    im = pitch(); a = cut('dele_clap', 820); k = back_out(u / 0.45); put_c(im, a, 520 - (1 - k) * 900, H + 20)
-    if u > 0.6:
-        M = mystery(800); k2 = back_out((u - 0.6) / 0.45); put_c(im, M, 1400 + (1 - k2) * 900, H - 40)
-    big(im, (520, 190), 'DELE · 2016/17', 46) if u > 0.3 else None
-    return im.convert('RGB')
+    """Harry: a real MATCH photo, moving. p4 (Dele on the ball) pushes in and drifts; the dark right half takes the "?"."""
+    k = sstep(0, 1, u / max(2.0, dur))
+    if 'b' not in _DV:
+        p = Image.open(f'{PL}/p4.jpg').convert('RGB'); sc = max(W * 1.2 / p.width, H * 1.2 / p.height)
+        _DV['b'] = p.resize((int(p.width * sc), int(p.height * sc)), Image.LANCZOS)
+        g = np.clip((np.linspace(0, 1, W) - 0.4) / 0.35, 0, 1) * 210; _DV['g'] = Image.fromarray(np.tile(g.astype(np.uint8), (H, 1)))
+    B = _DV['b']; z = 1.0 + 0.10 * k; cw, ch = W / z, H / z
+    cx = min(max(B.width * 0.45 + 60 * k, cw / 2), B.width - cw / 2); cy = min(max(B.height * 0.5, ch / 2), B.height - ch / 2)
+    im = B.resize((W, H), Image.BILINEAR, box=(cx - cw / 2, cy - ch / 2, cx + cw / 2, cy + ch / 2)).convert('RGBA')
+    im.alpha_composite(Image.merge('RGBA', (*Image.new('RGB', (W, H), (6, 10, 18)).split(), _DV['g'])))
+    if u > 0.5:
+        M = mystery(820); k2 = back_out((u - 0.5) / 0.5); put_c(im, M, 1480 + (1 - k2) * 900 + 18 * math.sin(u * 1.6), H + 10)
+    if u > 0.3: label(im, 'DELE · 2016/17', 420, 190, size=40, name='dv')
+    credit(im); return im.convert('RGB')
 
 def roadmap4(t, u, dur):
     im = fx.tifo_bg().convert('RGBA'); d = ImageDraw.Draw(im)
@@ -279,7 +301,7 @@ def roadmap4(t, u, dur):
         d = ImageDraw.Draw(im)
         if i: d.line([(x0 + seg * i, y - 6), (x0 + seg * i, y + 40)], fill=DARK, width=6)
     if keys[0] - 0.3 < t: credit(im)
-    return im.convert('RGB')
+    return zoom_c(im, 1.0 + 0.05 * sstep(0, 1, u / max(2.0, dur)), W / 2, 600).convert('RGB')
 
 _GRID = {}
 def pl_post_extra(im, t, u, dur):
@@ -290,14 +312,22 @@ def pl_post_extra(im, t, u, dur):
     for i in range(10):
         q = (t - a0 - 0.15 - i * 0.12) / 0.3
         if q <= 0: continue
-        r, c = divmod(i, 5); L = print_card(f'p{i + 1}', 170); s = 1.0 + 0.5 * (1 - back_out(q))
+        r, c = divmod(i, 5); L = print_card(f'p{i + 1}', 230); s = 1.0 + 0.5 * (1 - back_out(q))
         L = L.resize((int(L.width * s), int(L.height * s)), Image.BILINEAR).rotate((-4, 3, -2, 5, -3, 2, -5, 3, -2, 4)[i], expand=True, resample=Image.BICUBIC)
-        im.alpha_composite(L, (int(150 + c * 175 - L.width / 2 - out * 1400), int(330 + r * 250 - L.height / 2)))
-    if t > at('You had to be there') - 0.1 and out < 1: stamp(im, '"You had to be there."', t - at('You had to be there') + 0.1, 560 - out * 1400, 720, size=56, bg=WHITE, fg=INK, rot=-2, name='yh')
-    if t > at('Over a million') - 0.1 and out < 1: stamp(im, '1,000,000+ VIEWS IN UNDER 10 HOURS', t - at('Over a million') + 0.1, 560 - out * 1400, 830, size=40, bg=YEL, fg=INK, rot=2, name='mil')
+        sc = 1 - 0.6 * eout(out); ox, oy = W / 2 + (c - 2) * 250, 330 + r * 330
+        L = L.resize((max(1, int(L.width * sc)), max(1, int(L.height * sc))), Image.BILINEAR) if sc < 1 else L
+        im.alpha_composite(C.fade(L, 1 - out) if out > 0 else L, (int(W / 2 + (ox - W / 2) * sc - L.width / 2), int(560 + (oy - 560) * sc - L.height / 2 - out * 80)))
+    if t > at('You had to be there') - 0.1 and out < 1: stamp(im, '"You had to be there."', t - at('You had to be there') + 0.1, W / 2, 800 - out * 900, size=60, bg=WHITE, fg=INK, rot=-2, name='yh')
+    if t > at('Over a million') - 0.1 and out < 1: stamp(im, '1,000,000+ VIEWS IN UNDER 10 HOURS', t - at('Over a million') + 0.1, W / 2, 920 - out * 900, size=42, bg=YEL, fg=INK, rot=2, name='mil')
     credit(im)
 def replay(t, u, dur):
-    im = rgba(S3.palace_replay(t, u % 7.5, dur)); pl_post_extra(im, t, u, dur); return im.convert('RGB')
+    """The replay waits (creeping) behind a blurred wall of photos; the wall clears and the replay sharpens as he shoots."""
+    e = p_end(6) + 0.2; u0 = (S_VOL - 1.1 - 2.7) / 0.58
+    ue = u0 * sstep(0, 1, (t - (e - 8)) / 8) if t < e else u0 + (t - e)
+    im = rgba(S3.palace_replay(t, ue if ue < 7.5 else 7.5 + (ue - 7.5) % 4.0, dur))
+    b = 1 - sstep(e - 0.2, e + 0.7, t)
+    if b > 0.01: im = rgba(Image.blend(im.convert('RGB'), im.convert('RGB').resize((W // 6, H // 6), Image.BILINEAR).filter(ImageFilter.GaussianBlur(4)).resize((W, H), Image.BICUBIC), b))
+    pl_post_extra(im, t, u, dur); return im.convert('RGB')
 
 def freeze_of(fn, tfix, ufix, dfix):
     cache = {}
@@ -326,22 +356,24 @@ def numbers_out(t, u, dur):
 def pfa(t, u, dur):
     im = pitch(); d = ImageDraw.Draw(im)
     big(im, (W / 2, 200), 'PFA YOUNG PLAYER OF THE YEAR', 58, YEL)
-    for i, (n, yr) in enumerate([('dele_clap', '2016'), ('dele_jump', '2017')]):
+    for i, (n, yr) in enumerate([('p3', '2016'), ('p2', '2017')]):
         q = u - 0.15 - i * 0.45
         if q <= 0: continue
         cx = 620 + i * 680; s = back_out(q / 0.4)
         card = Image.new('RGBA', (500, 700), (0, 0, 0, 0)); cd = ImageDraw.Draw(card)
         cd.rounded_rectangle([0, 0, 499, 699], 30, fill=(16, 22, 34, 235), outline=GOLD, width=8)
-        L = cut(n, 520, 5); card.alpha_composite(L, ((500 - L.width) // 2, 600 - L.height))
+        ph = Image.open(f"{PL}/{('p3', 'p2')[i]}.jpg").convert('RGB'); sc = max(460 / ph.width, 560 / ph.height)
+        ph = ph.resize((int(ph.width * sc), int(ph.height * sc)), Image.LANCZOS); x0 = (ph.width - 460) // 2; card.paste(ph.crop((x0, 0, x0 + 460, 560)), (20, 20))
         cd.rounded_rectangle([0, 590, 499, 699], 30, fill=GOLD); cd.text((250, 645), yr, font=PX(76), fill=INK, anchor='mm')
         put_c(im, card.rotate((-3, 3)[i], expand=True, resample=Image.BICUBIC), cx, 1000, s)
+    credit(im)
     return im.convert('RGB')
 
 KIT_L = dict(S3.KIT['blue']); KIT_G = dict(S3.KIT['red']); KIT_B = dict(S3.KIT['red']); KIT_B['shorts'] = (245, 245, 245)
 def legends(t, u, dur):
     im = pitch(); d = ImageDraw.Draw(im)
     big(im, (W / 2, 175), 'PREMIER LEAGUE GOAL INVOLVEMENTS BEFORE 21', 40)
-    put_c(im, cut('dele_clap', 470), 560, 730, back_out(u / 0.4))
+    put_c(im, cut('dele_jump', 470), 560, 790, back_out(u / 0.4))
     q = sstep(0, 1, (t - at('had a hand in forty') + 0.1) / 1.0)
     if q > 0: big(im, (560 + 420 * eout(q), 470), str(int(round(40 * q))), int(90 + 70 * eout(q)), YEL)
     fuse = sstep(0, 1, (t - at('All three of them together')) / 0.9)
@@ -363,6 +395,13 @@ def legends(t, u, dur):
             stamp(im, '40 = 40', t - tc - 0.2, 900, 470, size=70, bg=YEL, fg=INK, rot=3, name='eq')
     return im.convert('RGB')
 
+def eight(t, u, dur):
+    t0 = STARTS_EIGHT[0] + 0.55; OVR['eight goals in six'] = t0 + 0.2
+    im = rgba(S3.eight_in_six(t, u, dur)); OVR.pop('eight goals in six', None)
+    tl = t0 + 0.2 + 7 * 0.26 + 0.25
+    if t > tl: stamp(im, '8 IN 6', t - tl, 1475, 830, size=80, bg=YEL, fg=INK, rot=-3, name='8in6')
+    return im.convert('RGB')
+STARTS_EIGHT = [0.0]
 def slow_s(t, u, dur): return 1.0 + (S_VOL + 1.0 - 1.0) * min(1.0, u / max(1.0, dur - 0.5))
 def slow_extra(im, t, u, dur):
     tb = at('Back to goal')
@@ -379,7 +418,7 @@ def europe(t, u, dur):
     return im.convert('RGB')
 
 def reveal(t, u, dur):
-    im = pitch(); put_c(im, cut('dele_clap', 820), 520, H + 20, back_out(u / 0.4))
+    im = pitch(); put_c(im, cut('dele_jump', 840), 520, H + 10, back_out(u / 0.4))
     tr = at("against today's Bellingham")
     if t < tr: put_c(im, mystery(800), 1400, H - 40)
     else:
@@ -422,7 +461,7 @@ def m_wait(t, u, dur):
     big(im, (W / 2, 200), 'MORE THAN TWO YEARS WITHOUT A GAME', 54)
     return im.convert('RGB')
 def m_como(t, u, dur):
-    im = pitch(); put_c(im, cut('dele_clap', 780), 620, H + 20, back_out(u / 0.35)); club_word(im, 'COMO', u)
+    im = pitch(); put_c(im, cut('dele_jump', 760), 620, H + 10, back_out(u / 0.35)); club_word(im, 'COMO', u)
     q = u - 0.4
     if q > 0:
         k = back_out(q / 0.3); R = Image.new('RGBA', (240, 340), (0, 0, 0, 0)); ImageDraw.Draw(R).rounded_rectangle([0, 0, 239, 339], 22, fill=RED, outline=WHITE, width=8)
@@ -451,7 +490,7 @@ def m_kane(t, u, dur):
     if u > 0.25: d.ellipse([bx - 70, by - 70, bx + 70, by + 70], fill=GOLD, outline=DARK, width=6); d.ellipse([bx - 40, by - 50, bx - 5, by - 15], fill=(250, 230, 150))
     big(im, (470, 200), "KANE · BALLON D'OR", 50, YEL)
     d.rounded_rectangle([1260, 300, 1640, 900], 80, fill=(170, 30, 60), outline=DARK, width=8); d.rectangle([1300, 860, 1600, 940], fill=(40, 40, 50))
-    put_c(im, cut('dele_clap', 640, 5), 1450, 1000, back_out((u - 0.2) / 0.35))
+    put_c(im, cut('dele_clap', 640, 5), 1450, 1000, back_out((u - 0.2) / 0.35))   # the one clap cut-out left
     big(im, (1450, 200), 'DELE', 50)
     return im.convert('RGB')
 def montage():
@@ -489,29 +528,30 @@ SHOTS = [
     (P(9) - 0.1, S3.real_madrid, 'whip'),
     (P(10) - 0.05, None, None),            # freeze of the Real Madrid board (filled below)
     (P(11) - 0.1, numbers_out, 'net'),
-    (P(12) - 0.1, pfa, 'flip'),
-    (P(13) - 0.1, S3.eight_in_six, 'whip'),
-    (P(14) - 0.1, legends, 'flip'),
+    (P(12) - 0.1, pfa, 'runner'),
+    (P(13) - 0.1, eight, 'keeper'),
+    (max(P(14) - 0.1, at_end('eight in six') + 0.5), legends, 'flip'),
     (P(16) - 0.1, SLOW, 'ball'),
-    (P(17) - 0.05, cam_shot(17), None),
-    (P(18) - 0.1, europe, 'whip'),
+    (P(17) - 0.15, cam_shot(17, punch=True), 'whip'),
+    (P(18) - 0.1, europe, 'runner'),
     (P(19) - 0.1, reveal, 'net'),
     (P(20) - 0.1, comments_then_vs, 'flip'),
-    (P(23) - 0.05, cam_shot(23), None),
+    (P(23) - 0.15, cam_shot(23), 'flip'),
     (P(24) - 0.1, montage(), 'whip'),
-    (P(25) - 0.05, cam_shot(25), None),
-    (P(26) - 0.1, questions(), 'whip'),
-    (P(27) - 0.05, cam_shot(27), None),
+    (P(25) - 0.1, cam_shot(25, punch=True), None),
+    (P(26) - 0.1, questions(), 'runner'),
+    (P(27) - 0.15, cam_shot(27), 'net'),
     (P(28) - 0.1, END, 'ball'),
 ]
 _fi = [k for k, s in enumerate(SHOTS) if s[1] is None][0]
 _tf = SHOTS[_fi][0]; SHOTS[_fi] = (_tf, freeze_of(S3.real_madrid, _tf, _tf - SHOTS[_fi - 1][0], 99), None)
 STARTS = [s for s, _, _ in SHOTS]
+STARTS_EIGHT[0] = [s for s, f, _ in SHOTS if f is eight][0]
 assert STARTS == sorted(STARTS), [round(s, 2) for s in STARTS]
 fx.setup([('1 · 2016/17 PRIME', P(6)), ('2 · THE NUMBERS', P(11)), ("3 · TODAY'S STARS ?", P(19)), ('4 · WHAT HAPPENED NEXT', P(24))], P(5), TOTAL)
 CAM_SHOT = {k for k, (_, f, _) in enumerate(SHOTS) if getattr(f, '__qualname__', '').startswith('cam_shot')}
 
-TR = 0.5
+TR = 0.6
 def shot_img(i, t):
     end = STARTS[i + 1] if i + 1 < len(STARTS) else TOTAL
     return rgba(SHOTS[i][1](t, t - STARTS[i], end - STARTS[i]))
@@ -540,20 +580,36 @@ def render_part(args):
         if k == 0 and (fi - f0) % 300 == 0: print(f'   slice 0: {fi - f0}/{f1 - f0}', flush=True)
     p.stdin.close(); p.wait(); return out
 
+SFX = f'{REC}/v31v7sfx'
+WHOOSH = {'whip': 'whoosh_light.mp3', 'flip': 'whoosh_light.mp3', 'net': 'goal-net.mp3', 'runner': 'whoosh_light.mp3', 'ball': 'kick.mp3', 'keeper': 'whoosh_hit.mp3'}
 def mix(out_audio):
+    """Voice (delayed by LEAD) + the music bed ducked under it + a whoosh on every wipe and a hit on the facecam punches."""
     voice = CAMFILE or f'{D}/vo4/vo.mp3'; music = f'{REC}/v31long/v4/musicB.mp3'; ms = int(LEAD * 1000)
     inputs = ['-i', voice]; fl = f'[0:a]aresample=48000,aformat=channel_layouts=mono,adelay={ms},apad,atrim=0:{TOTAL:.2f}[v]'
+    ev = [(STARTS[i] - 0.25, WHOOSH[k]) for i, (_, _, k) in enumerate(SHOTS) if k in WHOOSH and os.path.exists(f'{SFX}/{WHOOSH[k]}')]
+    ev += [(STARTS[i] - 0.05, 'whoosh_hit.mp3') for i, (_, f, _) in enumerate(SHOTS) if 'punch' in getattr(f, '__qualname__', '') or (i in CAM_SHOT and not SHOTS[i][2])]
+    ev = [(t, n) for t, n in ev if t > 0 and os.path.exists(f'{SFX}/{n}')]
+    n_in = 1
     if os.path.exists(music):
-        inputs += ['-stream_loop', '-1', '-i', music]
+        inputs += ['-stream_loop', '-1', '-i', music]; n_in = 2
         fl += (f';[v]asplit[v1][v2];[1:a]aresample=48000,aformat=channel_layouts=mono,volume=0.16,atrim=0:{TOTAL:.2f},afade=t=out:st={TOTAL - 2.5:.2f}:d=2.4[m]'
-               f';[m][v2]sidechaincompress=threshold=0.02:ratio=5:attack=30:release=500[md];[v1][md]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5[a]')
-    else: fl += ';[v]loudnorm=I=-14:TP=-1.5[a]'
+               f';[m][v2]sidechaincompress=threshold=0.02:ratio=5:attack=30:release=500[md]')
+        base = ['[v1]', '[md]']
+    else: base = ['[v]']
+    for k, (t, n) in enumerate(ev):
+        inputs += ['-i', f'{SFX}/{n}']; fl += f';[{n_in + k}:a]aresample=48000,aformat=channel_layouts=mono,volume=0.35,adelay={int(t * 1000)}[s{k}]'; base.append(f'[s{k}]')
+    fl += f";{''.join(base)}amix=inputs={len(base)}:normalize=0,loudnorm=I=-14:TP=-1.5[a]"
     subprocess.run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', fl, '-map', '[a]', '-ac', '2', '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', out_audio], check=True)
+    print(f'   sound: {len(ev)} wipe sounds placed')
 
 if __name__ == '__main__':
     if '--times' in ARG:
         for k, (s, f, tr) in enumerate(SHOTS): print(k, round(s, 2), tr, getattr(f, '__name__', '?'))
         print('total', round(TOTAL, 1)); sys.exit()
+    if '--remix' in ARG:          # new sound onto an existing render, no picture work
+        vid = opt('--remix'); tmpa = f'{D}/_remix.m4a'; mix(tmpa); outp = vid.replace('.mp4', '-mix.mp4')
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', vid, '-i', tmpa, '-map', '0:v', '-map', '1:a', '-c', 'copy', '-shortest', '-movflags', '+faststart', outp], check=True)
+        os.replace(outp, vid); os.remove(tmpa); print('remixed', vid); sys.exit()
     if '--still' in ARG:
         ts = [float(x) for x in opt('--still').split(',')]
         for t in ts:

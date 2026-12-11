@@ -38,7 +38,7 @@ _ICON = None
 def icon():
     global _ICON
     if _ICON is None:
-        L = clean(trim(Image.open(f'{REC}/v50-dele/src/dele_clap.png').convert('RGBA'))); _ICON = outline(pad(sized(L, 70), 8), 4)
+        L = clean(trim(Image.open(f'{REC}/v50-dele/src/dele_jump.png').convert('RGBA'))); _ICON = outline(pad(sized(L, 70), 8), 4)
     return _ICON
 def top_bar(im, t):
     d = ImageDraw.Draw(im); fn = PX(30)
