@@ -31,6 +31,7 @@ function portrait(p,lt,o){o=o||{};
  if(!im)return;const s=(o.fh||225)/f.fh,w=im.width*s,h=im.height*s;const x=(o.cx||540)-(f.fx+f.fw/2)*s,y=(o.fy||408)-f.fy*s;
  og.clearRect(0,0,1080,1920);og.drawImage(im,x,y,w,h);
  og.globalCompositeOperation='destination-out';const fy0=Math.min(1920,y+h);const gr=og.createLinearGradient(0,fy0-(o.fade||170),0,fy0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,1)');og.fillStyle=gr;og.fillRect(0,fy0-(o.fade||170),1080,(o.fade||170)+2);
+ if(o.bottom){og.globalCompositeOperation='destination-out';const bf=o.bfade||200;const g2=og.createLinearGradient(0,o.bottom-bf,0,o.bottom);g2.addColorStop(0,'rgba(0,0,0,0)');g2.addColorStop(1,'rgba(0,0,0,1)');og.fillStyle=g2;og.fillRect(0,o.bottom-bf,1080,bf);og.fillRect(0,o.bottom,1080,1920-o.bottom)}
  if(fc){og.globalCompositeOperation='source-atop';og.globalAlpha=.8;og.fillStyle=fc;og.fillRect(0,0,1080,1920);og.globalAlpha=1}
  og.globalCompositeOperation='source-over';g.save();g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=30;g.drawImage(off,0,0);g.restore()}
 function crestTile(img,x,y,mode,p){ // mode: 'glass' | 'solid'
@@ -63,7 +64,8 @@ function drawSeg(p,lt,tx){
 function shade(c,a){return c}
 function ringAt(cx,cy,r,v,col,tcol){g.save();g.translate(cx,cy);g.strokeStyle='rgba(255,255,255,.22)';g.lineWidth=r*.16;g.beginPath();g.arc(0,0,r,0,7);g.stroke();g.strokeStyle=col;g.lineCap='round';g.beginPath();g.arc(0,0,r,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(.03,v/100));g.stroke();g.fillStyle=tcol||'#fff';g.textAlign='center';g.textBaseline='middle';g.font=F(r*.78);g.fillText(v+'%',0,r*.06);g.restore()}
 function crestImg(img,x,y,s){if(!img)return;const a=img.width/img.height;const w=a>=1?s:s*a,h=a>=1?s/a:s;g.drawImage(img,x-w/2,y-h/2,w,h)}
-function valOf(p,lt){const n=p.steps.length,prog=cl((lt-.3)/(D.per-.3-.35));return lt<.3?0:p.steps[Math.min(n-1,Math.floor(prog*n+.0001))]}
+function valOf(p,lt){if(D.rise){const x=cl((lt-D.rise[0])/(D.rise[1]-D.rise[0]));return Math.round(p.pct*ease(x))}
+ const n=p.steps.length,prog=cl((lt-.3)/(D.per-.3-.35));return lt<.3?0:p.steps[Math.min(n-1,Math.floor(prog*n+.0001))]}
 function seg2(p,lt,tx){
  g.save();g.translate(tx,0);const st=D.style,v=valOf(p,lt),done=lt>D.flashAt+D.flashLen;
  const tc=IM[p.toCrest],fcr=IM[p.fromCrest];
@@ -97,11 +99,14 @@ function seg2(p,lt,tx){
   g.fillStyle='#07080d';g.fillRect(0,0,1080,1920);
   g.save();g.globalAlpha=.55;const lg=g.createLinearGradient(0,0,0,1500);lg.addColorStop(0,p.bg);lg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=lg;g.beginPath();g.moveTo(420,0);g.lineTo(660,0);g.lineTo(1080,1500);g.lineTo(0,1500);g.fill();g.restore();
   const eg=g.createRadialGradient(540,1250,10,540,1250,520);eg.addColorStop(0,p.bg);eg.addColorStop(1,'rgba(0,0,0,0)');g.save();g.globalAlpha=.6;g.fillStyle=eg;g.fillRect(0,900,1080,700);g.restore();
-  portrait(p,lt,{fh:235,fy:340,fade:230});
-  g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.font=F(190);g.fillText(v+'%',540,1330);
-  g.fillStyle='rgba(255,255,255,.25)';g.fillRect(340,1440,400,3);
-  g.font=F(40,500);g.fillStyle='rgba(255,255,255,.8)';g.fillText(p.first.toUpperCase(),540,1500);g.font=F(78);g.fillStyle='#fff';g.fillText((p.last||p.first).toUpperCase(),540,1572);
-  g.globalAlpha=done?.45:1;crestImg(fcr,330,1710,100);g.globalAlpha=1;g.font=F(54,900);g.fillText('›',540,1706);crestImg(tc,750,1710,done?120:100);
+  portrait(p,lt,{fh:235,fy:340,fade:230,bottom:1250,bfade:230});
+  g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.font=F(190);g.fillText(v+'%',540,1360);
+  g.fillStyle='rgba(255,255,255,.25)';g.fillRect(340,1470,400,3);
+  let ny=1585;if(p.last){g.font=F(40,500);g.fillStyle='rgba(255,255,255,.8)';g.fillText(p.first.toUpperCase(),540,1525)}else ny=1545;g.font=F(78);g.fillStyle='#fff';g.fillText((p.last||p.first).toUpperCase(),540,ny);
+  // route row: FROM CLUB  ›  TO CLUB (crest over name)
+  g.globalAlpha=done?.5:1;g.save();g.shadowColor='rgba(255,255,255,.85)';g.shadowBlur=12;crestImg(fcr,235,1715,110);g.restore();g.font=F(30,800);g.fillStyle='#fff';g.fillText((p.fromName||'').toUpperCase(),235,1795);g.globalAlpha=1;
+  g.font=F(64,900);g.fillStyle='rgba(255,255,255,.9)';g.fillText('›',540,1722);
+  const tp=done?1+.07*Math.max(0,1-(lt-D.flashAt-D.flashLen)/.3):1;g.save();g.translate(845,1715);g.scale(tp,tp);crestImg(tc,0,0,110);g.restore();g.font=F(30,800);g.fillStyle='#fff';g.fillText((p.toName||'').toUpperCase(),845,1795);
  }else if(st==6){ // TRADING CARD: a card with club-colour frame, player inside, % badge
   g.fillStyle='#10131f';g.fillRect(0,0,1080,1920);g.save();g.globalAlpha=.10;crestImg(tc,540,960,1500);g.restore();
   g.save();g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=50;g.shadowOffsetY=20;const cg=g.createLinearGradient(0,300,0,1560);cg.addColorStop(0,p.bg);cg.addColorStop(1,p.bg2);g.fillStyle=cg;rr(110,300,860,1260,60);g.fill();g.restore();
