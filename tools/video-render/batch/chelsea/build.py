@@ -5,7 +5,7 @@ R=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..'));HERE=os.pat
 POS={2001:6,2002:6,2003:4,2004:2,2005:1,2006:1,2007:2,2008:2,2009:3,2010:1,2011:2,2012:6,2013:3,2014:3,2015:1,2016:10,2017:1,2018:5,2019:3,2020:4,2021:4,2022:3,2023:12,2024:6,2025:4,2026:10}
 rows=[dict(y=y,p=p) for y,p in POS.items()]
 D=dict(club='CHELSEA',league='Premier League',**{'from':2001,'to':2026},maxPos=20,euro=6,rows=rows,t0=1.6,per=2.3,grow=.95,endHold=3.0,
- crest=HERE+'/crest.png',crestBig=HERE+'/crest.png',own=True,title='CHELSEA',title2='PREMIER LEAGUE FINISH EVERY YEAR')
+ crest=HERE+'/crest.png',crestBig=HERE+'/crest.png',own=True,brand=R+'/batch/ucl/brand.png',title='CHELSEA',title2='PREMIER LEAGUE FINISH EVERY YEAR')
 json.dump(D,open(T+'/data_chelsea.json','w'))
 if len(sys.argv)>1:
     subprocess.run(f'cd {T} && HTML=rows_blue.html STILLS=3,12,25,45,62 node render2.mjs data_chelsea.json /tmp/x.mp4',shell=True);sys.exit()

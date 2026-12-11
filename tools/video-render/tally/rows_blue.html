@@ -47,7 +47,7 @@ window.draw=t=>{
  }
  // bottom text
  g.save();g.textAlign='center';g.font=F(52,900);g.shadowColor=D.title?'rgba(0,0,0,.5)':'#3d86f0';g.shadowBlur=D.title?12:26+8*Math.sin(t*3);g.fillStyle=D.title?'#fff':'#4d94ff';g.fillText(`${D.from} - ${D.club} - ${D.to}`,540,RY+nR*RH+46);g.restore();
- if(D.own){g.save();g.fillStyle='#fff';g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=18;g.beginPath();g.roundRect(380,1810,320,76,38);g.fill();g.restore();g.fillStyle='#06163a';g.font=F(34,900);g.textAlign='center';g.fillText('KNOWITBALL',540,1849)}
+
  if(IM.brand){const h=96,w=IM.brand.width/IM.brand.height*h;g.drawImage(IM.brand,540-w/2,1800,w,h)}
 };
 </script>

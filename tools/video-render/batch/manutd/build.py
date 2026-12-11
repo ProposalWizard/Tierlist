@@ -5,7 +5,7 @@ R=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..'));HERE=os.pat
 POS={2001:1,2002:3,2003:1,2004:3,2005:3,2006:2,2007:1,2008:1,2009:1,2010:2,2011:1,2012:2,2013:1,2014:7,2015:4,2016:5,2017:6,2018:2,2019:6,2020:3,2021:2,2022:6,2023:3,2024:8,2025:15,2026:3}
 rows=[dict(y=y,p=p) for y,p in POS.items()]
 D=dict(club='MANCHESTER UNITED',league='Premier League',**{'from':2001,'to':2026},maxPos=20,euro=6,rows=rows,t0=1.6,per=2.3,grow=.95,endHold=3.0,
- crest=HERE+'/crest.png',crestBig=HERE+'/crest.png',own=True,title='MANCHESTER UNITED',title2='PREMIER LEAGUE FINISH EVERY YEAR')
+ crest=HERE+'/crest.png',crestBig=HERE+'/crest.png',own=True,brand=R+'/batch/ucl/brand.png',title='MANCHESTER UNITED',title2='PREMIER LEAGUE FINISH EVERY YEAR')
 json.dump(D,open(T+'/data_manutd.json','w'))
 if len(sys.argv)>1:
     subprocess.run(f'cd {T} && HTML=rows_red.html STILLS=3,12,25,45,62 node render2.mjs data_manutd.json /tmp/x.mp4',shell=True);sys.exit()
