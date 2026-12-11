@@ -42,8 +42,14 @@ def cam_times(wav):
         print('   transcribing the camera (faster_whisper small.en) ...', flush=True)
         m = WhisperModel('small.en', device='cpu', compute_type='int8')
         import soundfile as sf; aud, _sr = sf.read(wav, dtype='float32')
-        segs, _ = m.transcribe(aud, word_timestamps=True, initial_prompt=TEXT[:600], vad_filter=False)
+        segs, _ = m.transcribe(aud, word_timestamps=True, condition_on_previous_text=False, vad_filter=False)   # a prompt made it skip real lines and repeat old ones
         ws = [(w.word, w.start, w.end) for s in segs for w in s.words]; json.dump(ws, open(cache, 'w'))
+    # whisper invents words in the silent no-voice gaps ("For me," in the stats gap): drop any word that sits on silence, or
+    # the matcher pins the script to them and every graphic after it runs early (Harry 11 Dec: "the stats getting sped through")
+    import soundfile as sf; _aud, _sr = sf.read(wav, dtype='float32')
+    def _loud(a, b):
+        x = _aud[int(max(0, a - 0.05) * _sr):int((b + 0.05) * _sr)]; return float(np.sqrt((x ** 2).mean())) if len(x) else 0.0
+    ws = [w for w in ws if _loud(w[1], w[2]) >= 2e-3]
     # whisper may split/merge words ("2016/17"); match on normalised tokens, interpolate the gaps
     A = [norm(w) for _, _, w in WORDS]; B = [norm(w[0]) for w in ws]
     sm = difflib.SequenceMatcher(None, A, B, autojunk=False); T = [None] * len(A)
@@ -255,8 +261,7 @@ def open_extra(im, t, u, dur):
     if at('Turn') - 0.05 < t < at('Volley') - 0.1: stamp(im, 'TURN', t - at('Turn') + 0.05, 1500, 300, size=54, bg=WHITE, fg=INK, rot=2, name='turn')
     if at('Top corner') - 0.05 < t < at('Nineteen years old') - 0.3: stamp(im, 'TOP CORNER', t - at('Top corner') + 0.05, W / 2, 300, size=64, bg=YEL, fg=INK, rot=3, name='tc')
     a = at('Everyone remembers') - 0.1; e = p_end(1) + 0.3          # after the ball is in the net (Harry: the volley was cut off)
-    pop_print(im, 'p2', t - a + 0.1, 700, 600, -5, 440, t - e if t > e else None)
-    pop_print(im, 'p5', t - a - 0.3, 1220, 600, 4, 470, t - e - 0.1 if t > e + 0.1 else None)
+    # (photo pops removed: they showed for < 1 s before the rewind. Rule: nothing on screen for under 1 s)
     if a - 0.1 < t < e + 0.3: credit(im)
 def OPEN(t, u, dur):
     S3.warp_palace = lambda tt: open_s(tt, u, dur); im = rgba(S3.palace_main(t, 99, dur))
@@ -717,7 +722,9 @@ def mix(out_audio):
 
 if __name__ == '__main__':
     if '--times' in ARG:
-        for k, (s, f, tr) in enumerate(SHOTS): print(k, round(s, 2), tr, getattr(f, '__name__', '?'))
+        for k, (s, f, tr) in enumerate(SHOTS):
+            d = (SHOTS[k + 1][0] if k + 1 < len(SHOTS) else TOTAL) - s
+            print(k, round(s, 2), round(d, 2), getattr(f, '__name__', '?'), '  <-- UNDER 1.2 s' if d < 1.2 else '')
         print('total', round(TOTAL, 1)); sys.exit()
     if '--remix' in ARG:          # new sound onto an existing render, no picture work
         vid = opt('--remix'); tmpa = f'{D}/_remix.m4a'; mix(tmpa); outp = vid.replace('.mp4', '-mix.mp4')
