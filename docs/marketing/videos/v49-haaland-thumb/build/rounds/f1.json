@@ -1,0 +1,12 @@
+{
+ "shapes": {"muscle": 0.85, "shoulders": 0.9, "heavy": 0.1, "lean": 0.1, "neck": 0.5, "legs": 0.6},
+ "sculpt": [],
+ "pose": {"head_pitch": 3, "head_turn": 12, "head_tilt": 1, "foot_x": 0.16},
+ "lights": {
+   "key": {"loc": [-1.2, -2.6, 2.6], "e": 260, "col": [1.0, 0.95, 0.88], "size": 1.4},
+   "fill": {"loc": [2.4, -2.0, 1.2], "e": 40, "col": [0.75, 0.85, 1.0], "size": 2.0},
+   "rimL": {"loc": [-2.2, 2.4, 2.8], "e": 500, "col": [0.85, 0.92, 1.0], "size": 1.0},
+   "rimR": {"loc": [2.2, 2.6, 2.8], "e": 500, "col": [0.85, 0.92, 1.0], "size": 1.0}
+ },
+ "samples": 32
+}

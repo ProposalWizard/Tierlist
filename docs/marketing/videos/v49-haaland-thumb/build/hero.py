@@ -10,6 +10,7 @@ import humanio
 REC = "/home/user/Tierlist/.recordings/v49-haaland-thumb"
 PLAIN = os.path.join(REC, "human_plain.glb")
 PARTS = None
+REST = {}   # mesh name -> rest positions in glTF metres (shapes + sculpt)
 
 
 def conv(a):  # glTF (x, y, z) -> Blender (x, -z, y)
@@ -30,8 +31,23 @@ SHAPES = dict(muscle=0.55, shoulders=0.75, legs=0.55, lean=0.15, neck=0.35,
               faceLong=0.8, faceSquare=0.45, jaw=0.6, chin=0.25, caucasian=0.9, cheeks=0.15, nose=0.0, eyes=-0.3, lips=-0.1)
 
 
-def load_body(weights=SHAPES):
+SCULPT = []   # (centre xyz glTF m, radius m, move xyz m, mirror) gaussian move brushes on the face
+
+
+def sculpt_field(ref, brushes):
+    """A smooth move field: every brush moves points near its centre (gaussian falloff)."""
+    d = np.zeros_like(ref)
+    for c, r, mv, mir in brushes:
+        for sx in ((1, -1) if mir else (1,)):
+            cc = np.array([c[0] * sx, c[1], c[2]]); m = np.array([mv[0] * sx, mv[1], mv[2]])
+            w = np.exp(-np.sum((ref - cc) ** 2, 1) / (r * r))
+            d += w[:, None] * m
+    return d
+
+
+def load_body(weights=SHAPES, brushes=None):
     global PARTS
+    brushes = SCULPT if brushes is None else brushes
     custom, shapes, extras = humanio.load(PLAIN, REC)
     PARTS = extras["human"]["parts"]
     arm = bpy.data.objects["Armature"]
@@ -51,9 +67,13 @@ def load_body(weights=SHAPES):
             if k:
                 sh = shapes[n]
                 d += k * (sh[a[:, 0]] * w[:, 0:1] + sh[a[:, 1]] * w[:, 1:2] + sh[a[:, 2]] * w[:, 2:3])
-        set_co(me, v + conv(d) * s)
+        rg = cu["POSITION"] + d          # glTF metres, after the shapes
+        rg = rg + sculpt_field(rg, brushes)
+        set_co(me, conv(rg) * s)
+        REST[name] = rg
         at = me.attributes.new("part", "INT", "POINT"); at.data.foreach_set("value", cu["_PART"][:, 0].astype(np.int32))
         zt = me.attributes.new("zone", "FLOAT", "POINT"); zt.data.foreach_set("value", cu["_ZONE"][:, 0].astype(np.float32))
+        ot = me.attributes.new("orig", "INT", "POINT"); ot.data.foreach_set("value", np.arange(len(me.vertices), dtype=np.int32))
         objs[name] = o
     # joints follow the shapes
     jd = {}
@@ -134,10 +154,16 @@ def pose(arm, P, out=0.0, curl=None, thumb=0.0):
     def R(ax, deg): return Quaternion(ax, math.radians(deg))
     # trunk: chest up, a touch of lean back; head turned a little, chin up
     _rot_about(pb["Spine02"], R(X, -2.0)); _rot_about(pb["Spine01"], R(X, -2.5)); _rot_about(pb["Spine"], R(X, -3.0))
-    _rot_about(pb["neck"], R(X, -3)); _rot_about(pb["neck"], R(Z, P.get("head_turn", -8) * 0.45))
-    _rot_about(pb["Head"], R(X, -5)); _rot_about(pb["Head"], R(Z, P.get("head_turn", -8) * 0.55)); _rot_about(pb["Head"], R(Y, 2))
+    hp = P.get("head_pitch", -5)   # + = chin down
+    _rot_about(pb["neck"], R(X, hp * 0.4)); _rot_about(pb["neck"], R(Z, P.get("head_turn", -8) * 0.45))
+    _rot_about(pb["Head"], R(X, hp * 0.6)); _rot_about(pb["Head"], R(Z, P.get("head_turn", -8) * 0.55)); _rot_about(pb["Head"], R(Y, P.get("head_tilt", 2)))
     for side, sg in (("Left", 1), ("Right", -1)):
-        _rot_about(pb[side + "UpLeg"], R(Y, -sg * 2.5))
+        if "foot_x" in P:   # feet this far from the middle (m)
+            up_, ft = pb[side + "UpLeg"], pb[side + "Foot"]
+            want = Vector((sg * P["foot_x"] * s, ft.head.y, ft.head.z))
+            _rot_about(up_, (ft.head - up_.head).normalized().rotation_difference((want - up_.head).normalized()))
+        else:
+            _rot_about(pb[side + "UpLeg"], R(Y, -sg * 2.5))
         _rot_about(pb[side + "Foot"], R(Y, sg * 2.5)); _rot_about(pb[side + "Foot"], R(Z, sg * 6))
     hipz = pb["LeftUpLeg"].head.z
     for side, sg in (("Left", 1), ("Right", -1)):
@@ -280,10 +306,13 @@ def fit_hands(arm, P, clear=0.0012):
     P["fit"] = dict(out=out, curl=curl, thumb=th, deepest_mm=d * 1000, inside=int(n))
 
 
-def build(stage=9):
-    arm, objs, extras = load_body()
+def build(stage=9, weights=None, brushes=None, posep=None):
+    arm, objs, extras = load_body(weights or SHAPES, brushes)
+    tris = [tuple(p.vertices) for p in objs["Body.skin"].data.polygons]
     P = dress(arm, objs)
+    P["skin_rest"] = REST["Body.skin"]; P["skin_polys"] = tris; P["eyes_rest"] = REST["Body.body"]
     P["arm"] = arm; P["extras"] = extras
+    P.update(posep or {})
     P["palm_sign"] = rest_palm_sign(arm, extras)
     fit_hands(arm, P)
     hb = arm.pose.bones["Head"]
