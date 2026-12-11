@@ -90,6 +90,10 @@ Every one of these was a note Harry had to give. Build them in from the first re
 7. **Each question/claim gets its own real picture**: a person named = that person on screen (Poch OUT, Mourinho IN); an interview = the interview card; "work ethic" = training footage.
 8. **Fast feedback:** check with `--still t1,t2,...` (seconds) or `--range a-b` (a 15 s clip in ~1 min), never a full 12-min render for one note. Upload every version to Frame.io in Harry's naming (`NNN - Title - Long - vN - 16x9.mp4`) so it STACKS on the last one, and watch the comments (poller in the session) as they come in.
 
+9. **Whisper runs with no prompt** (`condition_on_previous_text=False`, no `initial_prompt`). With the script as a prompt it skipped real words and made up others, so every shot after 0:55 in v6 landed early ("stats sped through"). Words on silence are dropped before matching.
+10. **Nothing on screen for under 1 s** (Harry, 11 Dec). `--times` flags any shot under 1.2 s; fix every flag before a render.
+11. **Before sending, check the stats stretch against his voice**: `--range` over the busiest 30 s, a 1-per-second sheet next to the word times. A 5 s sheet does not catch timing.
+
 ## 9. The cover (Harry, 7 Dec 2026: "this will probably be a template so do it well")
 **Use the PLAIN cover** (Harry picked it: "plain background, very plain"; "far right good"): `_shared/plain_cover.py <out> "The <thing>" "explained" dark <hero cut-out>`: near-black background, the title in big white Poppins ExtraBold, a green EXPLAINED box, the real hero cut-out under it (bottom faded if the photo is cut), small KNOWITBALL at the bottom. The busier pitch cover below is the old option.
 `docs/marketing/videos/_shared/explainer_cover.py`: one config per video (hero cut-out, mystery cut-out, kicker, 2-line title, stamp).

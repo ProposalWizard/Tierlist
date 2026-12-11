@@ -403,8 +403,8 @@ def legends(t, u, dur):
         if q <= 0: continue
         S = man_sprite(S3.STAND, kit, f'leg{i}', 330); x = xs[i] + (xf + (i - 1) * 60 - xs[i]) * fuse; s = back_out(q / 0.4) * (1 - 0.1 * fuse)
         if fuse > 0.85: S = tint(S, 0.6, 1.0)
-        put_c(im, S, x, 1010 - 30 * fuse, s)
-        if fuse < 0.5: big(im, (x, 1035), f'{nm} {n}', 34, WHITE)
+        put_c(im, S, x, 880 - 30 * fuse, s)
+        if fuse < 0.5: big(im, (x, 690), f'{nm} {n}', 34, WHITE)
     if fuse > 0.95:
         tq = at('All three of them together') + 0.9; stamp(im, '15 + 13 + 12 = 40', t - tq, 1430, 640, size=50, bg=WHITE, fg=INK, rot=-2, name='sum')
         tc = at('Same as him')
@@ -586,7 +586,7 @@ def _caps():
             lines.append(cur); cur = []
         cur.append(w)
     if cur: lines.append(cur)
-    return [(ln, ln[0][1] - 0.08, min(ln[-1][2] + 0.5, lines[k + 1][0][1] - 0.08) if k + 1 < len(lines) else ln[-1][2] + 0.6) for k, ln in enumerate(lines)]
+    return [(ln, ln[0][1] - 0.08, min(ln[-1][2] + 0.5, ln[-1][1] + 1.0, lines[k + 1][0][1] - 0.08) if k + 1 < len(lines) else ln[-1][2] + 0.6) for k, ln in enumerate(lines)]
 CAPS = None
 def caption(im, t):
     global CAPS
