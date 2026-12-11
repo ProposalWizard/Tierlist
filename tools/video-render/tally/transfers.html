@@ -119,7 +119,9 @@ function seg2(p,lt,tx){
   const popF=lt>.6&&lt<D.flashAt?1+.07*Math.max(0,1-(lt-.6)/.3):1,popT=done?1+.07*Math.max(0,1-(lt-D.flashAt-D.flashLen)/.3):1;
   const crestAt=(img,cx,nm,act,pop)=>{g.save();g.globalAlpha=act?1:.42;g.translate(cx,1290);g.scale(pop,pop);if(act){g.shadowColor='rgba(255,255,255,.85)';g.shadowBlur=16}else g.filter='brightness(.7)';crestImg(img,0,0,110);g.restore();
    g.save();g.globalAlpha=act?1:.45;g.font=F(30,800);g.fillStyle='#fff';g.fillText(nm.toUpperCase(),cx,1370);g.restore()};
-  crestAt(fcr,235,p.fromName||'',!done,popF);crestAt(tc,845,p.toName||'',done,popT);
+  const dn2=done&&!p.stuck,u2=Math.max(0,lt-D.flashAt-D.flashLen);
+  crestAt(fcr,235,p.fromName||'',!dn2,p.stuck&&done?1+.07*Math.max(0,1-u2/.3):popF);crestAt(tc,845,p.toName||'',dn2,popT);
+  if(p.stuck&&done){const a=Math.min(1,u2/.12),sc=1+.6*Math.max(0,1-u2/.2);g.save();g.translate(845,1290);g.scale(sc,sc);g.globalAlpha=a;g.lineCap='round';g.strokeStyle='#ff2a2a';g.shadowColor='rgba(255,40,40,.8)';g.shadowBlur=18;g.lineWidth=16;g.beginPath();g.moveTo(-62,-62);g.lineTo(62,62);g.moveTo(62,-62);g.lineTo(-62,62);g.stroke();g.restore()}
   g.font=F(64,900);g.fillStyle='rgba(255,255,255,.9)';g.fillText('›',540,1296);
   // percentage, then name
   g.fillStyle='#fff';g.font=F(200);g.fillText(v+'%',540,1530);

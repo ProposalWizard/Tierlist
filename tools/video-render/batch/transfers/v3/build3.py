@@ -19,7 +19,7 @@ ORDER=['endrick','raum','nusa','schlotterbeck','lewandowski','kdb','vinicius','a
 L=sorted(L,key=lambda r:ORDER.index(r[0]))
 ps=[]
 for k,fn,ln,fc,fnm,tc,tnm,col,pc in L:
-    ps.append(dict(first=fn,last=ln,fromName=fnm,toName=tnm,fromCrest=f'{H}/crests/{fc}.png',toCrest=f'{H}/crests/{tc}.png',bg=col,bg2='#0b0d16',photoA=f'{H}/out/{k}_A.png',photoB=f'{H}/out/{k}_B.png',fa=META[k+'_A'],fb=META[k+'_B'],pct=PCT.get(k,pc),steps=[0],flash=['#ffffff',col,'#ffffff',col,'#ffffff']))
+    ps.append(dict(first=fn,last=ln,fromName=fnm,toName=tnm,fromCrest=f'{H}/crests/{fc}.png',toCrest=f'{H}/crests/{tc}.png',bg=col,bg2='#0b0d16',photoA=f'{H}/out/{k}_A.png',photoB=f'{H}/out/{k}_B.png',fa=META[k+'_A'],fb=META[k+'_B'],pct=PCT.get(k,pc),stuck=(k=='dorgu'),steps=[0],flash=['#ffffff',col,'#ffffff',col,'#ffffff']))
 D=dict(style=5,players=ps,per=3.4,intro=.2,outro=1.0,flashAt=1.15,flashLen=.8,rise=[1.1,2.4],glitch=1,brandX=26,brandY=26,label='TRANSFER PROBABILITY',disclaimer='',brand=R+'/batch/ucl/brand.png',brandH=70)
 VAR=os.environ.get('VARIANT','a')
 VAR=os.environ.get('VARIANT','b')
@@ -52,7 +52,6 @@ def zap():
 for i,p in enumerate(ps):
     t0=D['intro']+i*D['per']
     if i>0:add(t0-.02,whoosh())
-    add(t0+D['flashAt'],zap())
 y=np.clip(y/max(1e-6,np.abs(y).max())*.85,-1,1);w=wave.open(H+f'/out/transfers3{VAR}.wav','wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((y*32767).astype(np.int16).tobytes());w.close()
 out=H+f'/out/b-transfers3{VAR}.mp4'
 subprocess.run(['ffmpeg','-v','error','-y','-i',H+f'/out/transfers3{VAR}_v.mp4','-i',H+f'/out/transfers3{VAR}.wav','-c:v','copy','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',out],check=True);print('wrote',out)
