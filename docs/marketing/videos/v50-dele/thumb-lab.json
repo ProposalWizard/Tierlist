@@ -92,7 +92,7 @@
    "id": "R0",
    "date": "2026-12-11",
    "idea": "First sketches (freestyle)",
-   "why": "Four layouts before any data check. Research later dropped A and parked D.",
+   "why": "Nothing to go on yet. Four layouts straight from the script, made BEFORE the research on Page 0.",
    "options": [
     {
      "img": "concepts/A_comparison.jpg",
@@ -118,13 +118,15 @@
      "verdict": "later",
      "note": "No face; nearest to Raphinha's 1.8% card"
     }
-   ]
+   ],
+   "testing": "Which of four quick layouts is worth building properly?",
+   "learned": "The research then dropped A (two faces + two numbers: 0 of 15 big videos do it) and parked D (no face). B and C went on to Blender in R1."
   },
   {
    "id": "R0b",
    "date": "2026-12-11",
    "idea": "Higgsfield tests (out of order)",
-   "why": "Made before titles, concepts and Blender. Kept for reference only.",
+   "why": "Tried early and out of order, before titles and research.",
    "options": [
     {
      "img": "higgs/1_celebration_1280.jpg",
@@ -147,21 +149,53 @@
      "label": "Then vs now",
      "verdict": "ref"
     }
-   ]
+   ],
+   "testing": "Can an AI image tool make a real-looking Dele?",
+   "learned": "The faces look like a lookalike, and one put Bellingham in the wrong club's kit. Paid tool. Kept as reference only; no more Higgsfield for this video."
   },
   {
    "id": "R1",
    "date": "2026-12-11",
    "idea": "Blender with depth: B vs C",
-   "why": "Tests: does depth + a big face beat a flat sketch? Stadium, blurred team-mates, floodlights. Labels: 8 IN 6 / AGED 19.",
-   "status": "building",
-   "options": []
+   "why": "R0 kept B (hand over the eye) and C (the Palace volley). Research: Daily Dose's hand-over-eye got 289k views; a match frame got 437k.",
+   "status": "done",
+   "options": [
+    {
+     "img": "thumb3d/final/B_8in6_1280x720.jpg",
+     "label": "B: hand over the eye, 8 IN 6",
+     "verdict": "drop",
+     "note": "The 'OK sign' looks like he is poking his own eye. The face is a generic 3D man, not Dele."
+    },
+    {
+     "img": "thumb3d/final/B_clean_1280x720.jpg",
+     "label": "B: same, no words",
+     "verdict": "drop",
+     "note": "Same faults. Without words it is just an odd-looking game character shouting."
+    },
+    {
+     "img": "thumb3d/final/C_aged19_1280x720.jpg",
+     "label": "C: Palace volley, AGED 19",
+     "verdict": "drop",
+     "note": "Dele is small in the frame and could be anyone. Looks like a video game render."
+    },
+    {
+     "img": "thumb3d/final/C_clean_1280x720.jpg",
+     "label": "C: same, no words",
+     "verdict": "drop",
+     "note": "Same faults. At phone size you cannot tell who it is."
+    }
+   ],
+   "testing": "Does a 3D stadium with depth beat a flat sketch?",
+   "notes": [
+    "Rendered in Blender (free), 1280x720. Stadium, blurred team-mates, floodlights."
+   ],
+   "learned": "No. The depth works, but the man is not Dele and the scene looks like a game. Winning football thumbnails are real photos (21 of 38) or match frames (7 of 38). Next: back to real photos of Dele (R2)."
   },
   {
    "id": "R-research",
    "date": "2026-12-11",
-   "idea": "What already works on Dele (38 real thumbnails)",
-   "why": "The biggest Dele videos plus the biggest 'what happened to', 'prime X was unreal' and 'how good was X' football videos, from public YouTube search on 11 Dec 2026. Views and subscribers as shown in search. Tagged by eye, counted by thumbs/research_tags.py.",
+   "idea": "Page 0: what already works",
+   "why": "Before building more, we looked at 38 real thumbnails: the biggest Dele videos plus the biggest 'what happened to', 'prime X was unreal' and 'how good was X' videos (public YouTube search, 11 Dec 2026). Tagged by eye, counted by thumbs/research_tags.py.",
    "notes": [
     "Words: 17 of 38 have none. 15 have 1-3. 6 have 4 or more. Most used: WHAT (6), HAPPENED (4).",
     "Glory/prime videos: 11 of 13 have NO words (match frame or one photo on green). Decline/mystery videos: 15 of 21 have words, mostly a question.",
@@ -402,13 +436,15 @@
      "verdict": "ref",
      "note": "This is how GOOD Gareth Bale can be! (6 yr ago, 1.0 views per sub). Match frame, no words. Face small, 0 words."
     }
-   ]
+   ],
+   "testing": "What do the big football thumbnails have in common?",
+   "learned": "Seven ideas to test, one per round: H1 a huge face (R2), H2 no words (R3), H3 a question (R4), H4 then vs now (R5), H5 black and white (R6), H6 one number (R7), H7 two players (R8)."
   },
   {
    "id": "R2",
    "date": "2026-12-11",
    "idea": "Huge face, 3 words",
-   "why": "H1: the Star Wars winner (\"I GET IT.\") and our Cunha (6.2%) are one big face + a few words. In football only 3 of 38 use a huge face, so it stands out; big face + 1-3 words = 3.3 views per sub. Words held at \"8 IN 6\"; only the face changes.",
+   "why": "H1 from Page 0: only 3 of 38 use a huge face, so it stands out. Big face + 1-3 words = 3.3 views per subscriber. Our own Cunha thumbnail (6.2% CTR) is one big face + a short label.",
    "notes": [
     "Look at the small picture: the face must still read at 320 px.",
     "All photos are our cut-outs, upscaled about 2.5x, so skin is a little soft at full size."
@@ -446,7 +482,9 @@
      "label": "F: mirrored stare, night, looks into the words",
      "note": "Mirrored: the Spurs badge swaps sides"
     }
-   ]
+   ],
+   "testing": "How big should the face be? (words fixed at 8 IN 6)",
+   "learned": "A (the biggest face) still reads at phone size, so it won. Weak spot: every option is the same 2016 clap photo, blown up about 2.5x, so skin is soft. R9 then tested the words on this layout."
   },
   {
    "id": "R3",
@@ -484,7 +522,9 @@
      "label": "E: jump with a motion trail, 0 words",
      "note": "Movement without a match frame"
     }
-   ]
+   ],
+   "testing": "A moment with no words",
+   "learned": "A (fist up) won. Weak spot: it is a small, blurry cut-out on a drawn pitch, not a real match frame. The research's wordless winners are real broadcast frames. This needs a real frame to be a fair test."
   },
   {
    "id": "R4",
@@ -524,7 +564,9 @@
      "note": "Repeats the lead title: breaks the 3d rule, kept as a control",
      "verdict": "drop"
     }
-   ]
+   ],
+   "testing": "A question across the photo",
+   "learned": "B won: shorter, serious face. D dropped (promises 'what happened', but the video is mostly the prime). E dropped (repeats the title)."
   },
   {
    "id": "R5",
@@ -559,7 +601,9 @@
      "label": "D: one face fading from colour to grey",
      "note": "Then vs now without a second photo"
     }
-   ]
+   ],
+   "testing": "Then vs now",
+   "learned": "C (the chart) won the round. A and B cannot ship without a real recent photo of Dele. The video is mostly the prime, so a fall thumbnail stays a reserve."
   },
   {
    "id": "R6",
@@ -589,7 +633,9 @@
      "label": "D: black-and-white match moment + yellow year",
      "note": "R3 shape, aged look"
     }
-   ]
+   ],
+   "testing": "Black and white, one colour",
+   "learned": "A looks striking, but the evidence is 1 of 38. Not strong enough for the top 3."
   },
   {
    "id": "R7",
@@ -634,7 +680,9 @@
      "label": "F: 2× PFA YOUNG PLAYER",
      "note": "Won it 2016 and 2017 (checked)"
     }
-   ]
+   ],
+   "testing": "One number that sounds made up",
+   "learned": "A (40 before 21) is the best number. But numbers average 0.3 views per subscriber, the lowest of all. Not in the top 3."
   },
   {
    "id": "R8",
@@ -667,7 +715,9 @@
      "note": "Claim, not a question",
      "verdict": "later"
     }
-   ]
+   ],
+   "testing": "Two players: Dele + Bellingham",
+   "learned": "A ('BEFORE BELLINGHAM') kept as the reserve, because Harry asked for it. The two-faces evidence is mixed."
   },
   {
    "id": "R9",
@@ -675,7 +725,8 @@
    "idea": "Lettering: 10 word options",
    "why": "The R2 layout held still (huge face right, words left); only the words, font and colour change. Words from the script and the comment cards.",
    "notes": [
-    "Fonts: Poppins ExtraBold, Anton, Montserrat ExtraBold. All read at 320 px; the 3-line one (G) is the hardest."
+    "Fonts: Poppins ExtraBold, Anton, Montserrat ExtraBold. All read at 320 px; the 3-line one (G) is the hardest.",
+    "Fixed 11 Dec: a floating hand (from the clap photo) sat at the bottom of every option. Rebuilt with the hands removed."
    ],
    "options": [
     {
@@ -730,7 +781,9 @@
      "label": "J: 18 AT 20",
      "note": "Yellow with black outline"
     }
-   ]
+   ],
+   "testing": "Which words on the huge-face layout?",
+   "learned": "C 'YOU FORGOT.' won: two words, speaks to the viewer, a claim not a number. It went to the top 3."
   },
   {
    "id": "R10",
@@ -760,13 +813,15 @@
     "20. Dele Alli At 20 Was Better Than Bellingham At 20 (4/10)",
     "21. Dele Alli Was Going To Be England's Best Ever (3/10)"
    ],
-   "options": []
+   "options": [],
+   "testing": "Which title goes with the thumbnail?",
+   "learned": "Harry's two stay on top, then three at 8/10. The top ones go into YouTube's title test."
   },
   {
    "id": "R11",
    "date": "2026-12-11",
    "idea": "Top 3 for YouTube Test & Compare",
-   "why": "Three completely different angles (Test & Compare ends faster when options differ): a face with a claim, a wordless moment, a question across the photo. Run with title 1 or 2.",
+   "why": "YouTube ends a test faster when the options differ. So: one face with a claim, one wordless moment, one question.",
    "notes": [
     "1. R9 C 'YOU FORGOT.': huge face + 2 words, the Star Wars and Cunha shape; big face + 1-3 words = 3.3 views per sub; a claim, not a number (numbers do worst).",
     "2. R3 A, the fist-up jump with no words: how 11 of 13 glory/prime thumbnails look; 3 of the top 6 views-per-sub thumbnails have no words.",
@@ -792,8 +847,81 @@
      "verdict": "pick",
      "note": "Question across the photo"
     }
-   ]
+   ],
+   "testing": "Three very different angles for YouTube Test & Compare",
+   "learned": "Not tested yet. Honest view (see 'Why these top 3'): the layouts follow the research, but the pictures inside them are weak. Fix the pictures first (R12)."
+  },
+  {
+   "id": "R12",
+   "date": "next",
+   "idea": "Real, sharp photos in the same three layouts",
+   "status": "planned",
+   "testing": "Do the top-3 layouts get good once the photo is sharp and from a real 2016/17 match?",
+   "why": "Harry, 11 Dec: the top 3 are not good. Every option from R2 to R11 uses the same 4 small cut-outs on one drawn pitch. That tests the layout, not the picture.",
+   "notes": [
+    "Needs: a sharp 2016/17 Spurs-kit celebration photo (for #1 and #3) and a real frame of a 2016/17 goal, e.g. the Palace volley (for #2).",
+    "Free tools only. No Higgsfield."
+   ],
+   "learned": "",
+   "options": []
   }
  ],
- "tests": []
+ "tests": [],
+ "page0_round": "R-research",
+ "headlines": [
+  {
+   "num": "17 of 38",
+   "text": "have no words at all. On glory/prime videos it is 11 of 13."
+  },
+  {
+   "num": "11 of 14",
+   "text": "Dele videos sell the fall or a mystery. The one glory Dele video got 0.19 views per subscriber."
+  },
+  {
+   "num": "3.7 vs 0.3",
+   "text": "views per subscriber: a question mark in the words vs a number in the words (all videos: 2.7)."
+  },
+  {
+   "num": "3 of 38",
+   "text": "use a huge face (over 40% of the height). Rare, so it may stand out."
+  },
+  {
+   "num": "422x · 354x · 159x",
+   "text": "the best views per subscriber: the Kane phone pop-up, a Torres match frame with no words, a small Dele in a full stadium."
+  }
+ ],
+ "top3_intro": "Short answer: the three LAYOUTS follow the research. The PICTURES inside them are weak, so Harry is right that they don't look good yet. All three are built from 2 small 2016 photos, blown up and pasted on a drawn pitch. R12 fixes the pictures before any YouTube test.",
+ "top3": [
+  {
+   "img": "rounds/R9/c.jpg",
+   "label": "1. YOU FORGOT. (R9 C)",
+   "evidence": "H1: a huge face is rare (3 of 38), so it stands out. Big face + 1-3 words averaged 3.3 views per subscriber. Same shape as our Cunha thumbnail (6.2% CTR). A claim, not a number (numbers: 0.3).",
+   "weak": "The photo is a warm-up shot in a training jacket, blown up 2.8x, so it is soft and says 'calm', not 'brilliant player'. 'YOU FORGOT.' is vague: forgot what? The huge-face evidence is only 3 thumbnails.",
+   "fix": "R12: a sharp photo of him in the 2016/17 Spurs kit, celebrating."
+  },
+  {
+   "img": "rounds/R3/a_jump_centre.jpg",
+   "label": "2. The jump, no words (R3 A)",
+   "evidence": "H2: 11 of 13 glory/prime thumbnails have no words. 3 of the 6 best views-per-subscriber thumbnails are wordless moments (Torres 354x).",
+   "weak": "It is not a match frame. It is a small, low-res cut-out on a drawn pitch, so it looks fake and blurry. The thumbnails it copies are real TV frames with a ball, a keeper and a crowd.",
+   "fix": "R12: a real frame of a 2016/17 goal (the Palace volley). That is the fair version of this test."
+  },
+  {
+   "img": "rounds/R4/b_howgood_clap.jpg",
+   "label": "3. HOW GOOD WAS HE? (R4 B)",
+   "evidence": "H3: a question mark averaged 3.7 views per subscriber. Raymar's same shape ('JUST HOW GOOD WAS HE?') has 6.0M views.",
+   "weak": "Same clap photo as #1, so two of three test options share one face. The big words hide his body. Only 6 question thumbnails in the research, and the 6.0M one has a Ballon d'Or photo doing the work.",
+   "fix": "R12: a different, sharp photo (a trophy or a goal celebration) behind the question."
+  }
+ ],
+ "planned_tests": [
+  {
+   "what": "Thumbnail test (YouTube Test & Compare): top 3 after R12",
+   "status": "not started"
+  },
+  {
+   "what": "Title test: 'Was Dele Alli As Good As People Say?' vs 'People Forgot How Good Dele Alli Was'",
+   "status": "not started"
+  }
+ ]
 }
