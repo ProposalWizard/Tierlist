@@ -558,8 +558,13 @@ CAP_FIX = {'Flaick.': 'Flick.', 'Flick': 'Flick.', '1918': '19', 'Gareth': 'Gart
 def _caps():
     if not CAMFILE: return []
     raw = json.load(open(VOICE + '.words.json')); ws = []
+    import soundfile as sf; aud, sr = sf.read(VOICE, dtype='float32')
+    def loud(a, b):                                      # whisper invents words in the silent gaps (no-voice lines): drop them
+        x = aud[int(max(0, a - 0.05) * sr):int((b + 0.05) * sr)]; return float(np.sqrt((x ** 2).mean())) if len(x) else 0.0
     for w, a, b in raw:
         w = w.strip()
+        if w.startswith('unaccount'): w = w[len('unaccount'):]
+        if loud(a, b) < 2e-3: continue
         if not w or w.lower().startswith('newsletter'): continue
         if w.startswith('-') and ws: ws[-1] = (ws[-1][0] + w, ws[-1][1], b + LEAD); continue
         ws.append((CAP_FIX.get(w, w), a + LEAD, b + LEAD))
