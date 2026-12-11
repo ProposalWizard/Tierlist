@@ -12,8 +12,8 @@ PL=('THIS WEEK','PREMIER LEAGUE','12 – 14 DECEMBER 2026',[
  ('SUNDAY 13 DEC',[('14:00','Arsenal',359,'Bournemouth',349,''),('14:00','Brighton',331,'Everton',368,''),('14:00','Sunderland',366,'Forest',393,''),('16:30','Coventry',388,'Aston Villa',362,''),('19:00','Palace',384,'Man United',360,'')]),
  ('MONDAY 14 DEC',[('20:00','Hull',306,'Spurs',367,'')])])
 WORLD=("THIS WEEKEND'S","BIGGEST GAMES",'AROUND THE WORLD · 12 – 13 DECEMBER',[
- ('SATURDAY 12 DEC',[('16:15','PSG',160,'Paris FC',6851,'LIGUE 1'),('17:30','Man City',382,'Chelsea',363,'PREMIER L.'),('17:30','Málaga',99,'Barcelona',83,'LA LIGA')]),
- ('SUNDAY 13 DEC',[('11:30','Lazio',112,'Roma',104,'SERIE A'),('16:30','Hoffenheim',7911,'Bayern',132,'BUNDESLIGA'),('18:30','Werder',137,'Leverkusen',131,'BUNDESLIGA'),('19:00','Palace',384,'Man United',360,'PREMIER L.'),('19:45','Napoli',114,'AC Milan',103,'SERIE A'),('19:45','Lyon',167,'Marseille',176,'LIGUE 1'),('20:00','Real Madrid',86,'Osasuna',97,'LA LIGA')])])
+ ('SATURDAY 12 DEC',[('15:00','Liverpool',364,'Leeds',357,'PREMIER L.'),('16:15','PSG',160,'Paris FC',6851,'LIGUE 1'),('17:30','Man City',382,'Chelsea',363,'PREMIER L.'),('17:30','Málaga',99,'Barcelona',83,'LA LIGA')]),
+ ('SUNDAY 13 DEC',[('11:30','Lazio',112,'Roma',104,'SERIE A'),('14:00','Arsenal',359,'Bournemouth',349,'PREMIER L.'),('16:30','Hoffenheim',7911,'Bayern',132,'BUNDESLIGA'),('19:00','Palace',384,'Man United',360,'PREMIER L.'),('19:45','Napoli',114,'AC Milan',103,'SERIE A'),('19:45','Lyon',167,'Marseille',176,'LIGUE 1'),('20:00','Real Madrid',86,'Osasuna',97,'LA LIGA')])])
 def font(b,s):return ImageFont.truetype(F+('Poppins-ExtraBold.ttf' if b else 'Poppins-Bold.ttf'),s)
 def bg():
     y,x=np.mgrid[0:H,0:W].astype(float);d=np.hypot((x-W/2)/W,(y-H*.38)/H)
