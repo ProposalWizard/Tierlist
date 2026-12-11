@@ -25,7 +25,11 @@ CUT = {
     'kane': ('dele_kane.png', 322, 30, 145),   # celebrating with Kane, smiling
     'jump': ('dele_jump.png', 243, 150, 45),   # full body, fist up
     'bell': ('bell_cut.png', 820, 120, 940),   # Bellingham, England shirt
+    'clapnh': ('dele_clap.png', 315, 88, 180),  # the clap photo with the hands erased (huge crops)
 }
+# Huge crops cut the arm off, so the clapping hands float on the pitch (seen 11 Dec 2026, R9).
+# 'clapnh' erases everything left of his face above the jacket arm: the hands and the watch.
+NO_HANDS = {'clapnh': (0, 0, 232, 480)}
 _cache = {}
 
 
@@ -37,7 +41,12 @@ def font(name, size):
 
 def cut(key):
     if key not in _cache:
-        _cache[key] = Image.open(f'{SRC}/{CUT[key][0]}').convert('RGBA')
+        im = Image.open(f'{SRC}/{CUT[key][0]}').convert('RGBA')
+        if key in NO_HANDS:
+            a = im.getchannel('A')
+            ImageDraw.Draw(a).rectangle(NO_HANDS[key], fill=0)
+            im.putalpha(a)
+        _cache[key] = im
     return _cache[key]
 
 
@@ -439,7 +448,7 @@ def r9():
     ]
     for k, w, kw, note in opts:
         kw = dict(kw)
-        im = huge_face(w, face=500, top=40, cx=930, **kw)
+        im = huge_face(w, key='clapnh', face=500, top=40, cx=930, **kw)
         o.append((save(im, 'R9', f'{k}'), f'{k.upper()}: {w.replace(chr(10), " ")}', note))
     return o
 
