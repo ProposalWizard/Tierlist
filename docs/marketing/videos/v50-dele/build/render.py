@@ -104,10 +104,11 @@ def roadmap():
 
 def clubs():
     im = radial(); d = ImageDraw.Draw(im)
-    x = 200
+    ws = [d.textbbox((0, 0), c, font=F(100))[2] + 80 for c in ['EVERTON', 'BEŞIKTAŞ', 'COMO']]
+    x = (BW - sum(ws) - 220) // 2
     for i, c in enumerate(['EVERTON', 'BEŞIKTAŞ', 'COMO']):
-        b = d.textbbox((0, 0), c, font=F(110)); w = b[2] - b[0] + 80
-        d.rounded_rectangle((x, 480, x + w, 680), 20, fill=WHITE if i < 2 else YEL); d.text((x + 40, 580), c, font=F(110), fill=(0, 0, 0), anchor='lm')
+        w = ws[i]
+        d.rounded_rectangle((x, 480, x + w, 680), 20, fill=WHITE if i < 2 else YEL); d.text((x + 40, 580), c, font=F(100), fill=(0, 0, 0), anchor='lm')
         x += w + (110 if i < 2 else 0)
         if i < 2: d.text((x - 55, 580), '›', font=F(140), fill=GREY, anchor='mm')
     return im
