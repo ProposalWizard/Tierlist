@@ -656,6 +656,17 @@ if __name__ == '__main__':
             if CAMFILE: CAMR = CamReader(t)
             frame(t).save(f'{D}/v4still_{t:06.1f}.jpg', quality=85)
         print('stills in', D); sys.exit()
+    if '--range' in ARG:          # quick check of one stretch: render a-b seconds only, with the real mix (Harry 11 Dec: "I want it faster")
+        a0, b0 = [float(x) for x in opt('--range').split('-')]; f0, f1 = int(a0 * FPS), int(min(b0, TOTAL) * FPS); J = int(opt('--jobs', '4'))
+        tmp = f'{D}/v4range'; os.makedirs(tmp, exist_ok=True)
+        jobs = [(k, J, f0 + (f1 - f0) * k // J, f0 + (f1 - f0) * (k + 1) // J, f'{tmp}/part{k}.mp4') for k in range(J)]
+        from multiprocessing import Pool
+        with Pool(J) as pool: parts = pool.map(render_part, jobs)
+        open(f'{tmp}/list.txt', 'w').write(''.join(f"file '{p}'\n" for p in parts)); mix(f'{tmp}/audio.m4a')
+        outp = f'{D}/range_{a0:g}-{b0:g}.mp4'
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{tmp}/list.txt', '-ss', f'{a0:.3f}', '-t', f'{(f1 - f0) / FPS:.3f}',
+                        '-i', f'{tmp}/audio.m4a', '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-shortest', '-movflags', '+faststart', outp], check=True)
+        shutil.rmtree(tmp); print('range done', outp); sys.exit()
     out = opt('--out', f'{D}/v50-dele-v4-preview.mp4' if not CAMFILE else f'{D}/v50-dele-v4.mp4')
     n = int(TOTAL * FPS); J = int(opt('--jobs', '4')); tmp = f'{D}/v4parts'; os.makedirs(tmp, exist_ok=True)
     jobs = [(k, J, n * k // J, n * (k + 1) // J, f'{tmp}/part{k}.mp4') for k in range(J)]
