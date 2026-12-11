@@ -46,7 +46,7 @@ And the season after, two goals against Real Madrid at Wembley, against the team
 
 Plus a celebration that half the kids in the country were imitating in the playground.
 
-[CAM] Do the celebration: hand over one eye, fingers through.
+[CAM: do the celebration, hand over one eye, fingers through]
 
 ### 2:35 Bellingham
 Which is where the comparisons come in. [CARD 5] [CARD 6]
