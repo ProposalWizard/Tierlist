@@ -75,7 +75,7 @@ def day(im,t,y,label,rows,pn,ph):
         y+=pitch
     return y
 kind=sys.argv[2] if len(sys.argv)>2 else 'pl'
-LAY=sys.argv[3] if len(sys.argv)>3 else 'left'
+LAY=sys.argv[3] if len(sys.argv)>3 else 'mid'
 t=TH[kind];T1,T2,T3,DAYS=PL if kind=='pl' else WORLD
 im=bg(kind);dr=ImageDraw.Draw(im)
 dr.text((540,74),T1,font=font(True,78),fill=t['tit'],anchor='mm')
