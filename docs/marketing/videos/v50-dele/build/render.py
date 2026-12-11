@@ -12,6 +12,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import scenes3d as S3
 import fx
+import puppet as PU
 from core_long import stamp, label, sstep, eout, PX, DARK, INK, outline, pad
 REC = os.path.abspath(os.path.join(HERE, '../../../../../.recordings'))
 D = f'{REC}/v50-dele'; OUT, SRC, VO, PL = f'{D}/out', f'{D}/src', f'{D}/vo', f'{REC}/pl-dele-post'
@@ -183,6 +184,46 @@ def cutouts_vs():
         return im.convert('RGB')
     return f
 
+# ---------- photo cut-out puppets: a second animation layer on top of a shot (puppet.py) ----------
+_PUP = {}
+def pup(name, head, h):
+    if (name, h) not in _PUP: _PUP[(name, h)] = PU.Puppet(name, head, h)
+    return _PUP[(name, h)]
+HEADS = {'dele_clap': (0.36, 0.80, 0.36), 'dele_potm': (0.27, 0.58, 0.30), 'bell_cut': (0.27, 0.71, 0.43), 'dele_jump': None, 'dele_kane': None}
+def with_pup(shot, layer):
+    def f(t, u, dur):
+        im = shot(t, u, dur).convert('RGBA'); layer(im, t, u, dur); return im.convert('RGB')
+    return f
+def pup_legends(im, t, u, dur):            # Dele hops in beside the bars and bounces; a hop on "you get forty"
+    P = pup('dele_clap', HEADS['dele_clap'], 600); t0 = starts_of('Before he was twenty-one, Dele') + 0.35
+    q = PU.merge(PU.hop_in(t, t0, -460, height=30), PU.bob(t - t0, on=PU.clamp((t - t0 - 0.6) / 0.3)), PU.hop(t, at('you get forty') - 0.05, 35))
+    P.draw(im, 180 + q['dx'], H + 45, **q)
+def pup_eight(im, t, u, dur):              # the jump-and-flip on "eight goals in six"
+    P = pup('dele_jump', None, 400); t0 = starts_of('Then around Christmas') + 0.2
+    q = PU.merge(PU.hop_in(t, t0, 380), PU.jump_flip(t, at('eight goals') - 0.1, height=230), PU.hop(t, at('eight goals') + 1.6, 40))
+    P.draw(im, 1838 + q['dx'], 880, **q)
+def pup_vs(im, t, u, dur):                  # Dele and Bellingham hop onto the stage, then bob on the beat
+    t0 = starts_of('Which is where the comparisons') + 0.05
+    a, b = pup('dele_clap', HEADS['dele_clap'], 900), pup('bell_cut', HEADS['bell_cut'], 860)
+    qa = PU.merge(PU.hop_in(t, t0, -900, dur=0.45, height=40), PU.bob(t - t0, beat=0.6, on=PU.clamp((t - t0 - 0.5) / 0.3)))
+    qb = PU.merge(PU.hop_in(t, t0 + 0.18, 900, dur=0.45, height=40), PU.bob(t - t0 - 0.3, beat=0.6, on=PU.clamp((t - t0 - 0.7) / 0.3)))
+    a.draw(im, 470 + qa['dx'], H + 60, **qa); b.draw(im, 1450 + qb['dx'], H + 60, **qb)
+def pup_wrong(im, t, u, dur):               # slides in, then the slow sad slump on "What went wrong"
+    P = pup('dele_clap', HEADS['dele_clap'], 620); t0 = starts_of('So what went wrong') + 0.35
+    q = PU.merge(PU.hop_in(t, t0, 520, dur=0.45, height=25), PU.slump(t, t0 + 0.75, dur=1.6))
+    P.draw(im, 1730 + q['dx'], H + 40, **q)
+def pup_twitch(im, t, u, dur):              # a small bob in the corner on the Twitch line
+    P = pup('dele_potm', HEADS['dele_potm'], 470); t0 = starts_of("Now he's thirty") + 0.3
+    q = PU.merge(PU.hop_in(t, t0, 420, dur=0.4, height=25), PU.bob(t - t0, beat=0.5, head=0.10, on=PU.clamp((t - at('streams on Twitch') + 0.3) / 0.3)))
+    P.draw(im, 1720 + q['dx'], H + 35, **q)
+def starts_of(phrase): return at(phrase, -0.12)
+
+def vs_stage():
+    """The stage the two puppets hop onto: Tifo paper, a VS stamp that slams in after them."""
+    def f(t, u, dur):
+        im = fx.tifo_bg().convert('RGBA'); stamp(im, 'VS', u - 0.75, W / 2, 470, size=130, bg=WHITE, fg=INK, rot=-4, name='vs')
+        return im.convert('RGB')
+    return f
 LEG_INTRO = S3.legends(lambda: (at('as many Premier League goals') - 0.1, at('Lampard and') + 0.1, at('as Gerrard') + 0.1, at('Beckham put') + 0.1, at('put together.') - 0.1))
 LEG_MAIN = S3.legends(lambda: (at('forty Premier') - 0.3, at('fifteen,') - 0.05, at('Gerrard thirteen') + 0.35, at('twelve') - 0.05, at('you get forty') - 0.05))
 
@@ -197,10 +238,10 @@ SHOTS = [
     ('Because genuinely', slate('FACECAM', '"one of the best seasons a young player has ever had"'), None),
     ('So today we', roadmap(), 'flip'),
     ('Start with the one', title([('THE STAT THAT', WHITE), ('SOUNDS MADE UP', YEL)]), 'net'),
-    ('Before he was twenty-one, Dele', LEG_MAIN, None),
+    ('Before he was twenty-one, Dele', with_pup(LEG_MAIN, pup_legends), None),
     ('And most of that comes', S3.season, 'runner'),
     ('Spurs finished second', photo('p10', 'WHITE HART LANE · 2016/17'), None),
-    ('Then around Christmas', S3.eight_in_six, 'flip'),
+    ('Then around Christmas', with_pup(S3.eight_in_six, pup_eight), 'flip'),
     ('Eight in six, from', S3.late_run, 'whip'),
     ("Here's the name", title([('THE NAME', YEL)], "Every player aged 21 or under · Europe's top 5 leagues"), 'whip'),
     ('and Dele had more goal', europe(), None),
@@ -212,7 +253,7 @@ SHOTS = [
     ('Chelsea had won', S3.chelsea_3d, 'whip'),
     ('And the season after', S3.real_madrid, 'flip'),
     ('Plus a celebration', S3.celebration, 'ball'),
-    ('Which is where the comparisons', cutouts_vs(), 'runner'),
+    ('Which is where the comparisons', with_pup(vs_stage(), pup_vs), 'runner'),
     ("So let's line them up", S3.bell_vs, None),
     ('On those numbers, "the guy', slate('FACECAM', '"the guy before Bellingham isn\'t a stretch"'), 'whip'),
     ("Then there's the man", photo('p8', 'DELE + KANE · 2016/17'), 'flip'),
@@ -220,12 +261,12 @@ SHOTS = [
     ('Someone else said', photo('p8', dim=0.5), None),
     ('I counted', S3.games_24, 'whip'),
     ("That's a lot of football", slate('FACECAM', '"before you\'re even allowed to hire a car"'), None),
-    ('So what went wrong', title([('WHAT WENT WRONG?', WHITE)], bgname='p9'), 'keeper'),
+    ('So what went wrong', with_pup(title([('WHAT WENT WRONG?', WHITE)], bgname='p9'), pup_wrong), 'keeper'),
     ("and you've probably seen the clip", slate('STILL NEEDED', 'Mourinho and Dele · All or Nothing (Amazon), credited'), None),
     ('He played less and less', photo('p7', dim=0.6), None),
     ('After that it was Everton', clubs(), 'whip'),
     ('where his first game', como(), None),
-    ("Now he's thirty", slate('STILL NEEDED', "Dele's Twitch stream, credited"), 'whip'),
+    ("Now he's thirty", with_pup(slate('STILL NEEDED', "Dele's Twitch stream, credited"), pup_twitch), 'whip'),
     ('So was Dele at twenty', slate('FACECAM', 'close: "tell me which goal you remember"'), 'flip'),
 ]
 CHAPTERS = [('THE STAT', at('Start with the one')), ('2016/17', at('And most of that comes')), ('YOU HAD TO BE THERE', at('The Premier League just posted')),
@@ -235,11 +276,10 @@ fx.setup(CHAPTERS, at('So today we'), DUR)
 
 # comment cards (phrase, card number, seconds on screen)
 CARDS = [('People put him next to Gascoigne', 2, 2.6), ('Bellingham before Bellingham', 5, 2.6), ('and he was a midfielder', 1, 3.0),
-         ('and the replies were full', 4, 3.0), ('So if you weren', 3, 2.6), ('Which is where the comparisons', 5, 1.8),
-         ("So let's line them up", 6, 1.8), ("Then there's the man", 7, 4.8), ('Someone else said', 8, 4.2),
+         ('and the replies were full', 4, 3.0), ('So if you weren', 3, 2.6),
+         ("So let's line them up", 6, 2.6), ("Then there's the man", 7, 4.8), ('Someone else said', 8, 4.2),
          ('about the addiction', 9, 4.0)]
 CARDS = [(at(p), n, s) for p, n, s in CARDS]
-CARDS[6] = (CARDS[5][0] + 1.8, 6, 2.6)  # card 6 follows card 5 straight away
 CARDS[4] = (CARDS[3][0] + 3.0, 3, 2.6)  # card 3 follows card 4
 CARDS.sort()
 CARDS = [(s0, n, min(d0, CARDS[k + 1][0] - s0 - 0.05) if k + 1 < len(CARDS) else d0) for k, (s0, n, d0) in enumerate(CARDS)]
