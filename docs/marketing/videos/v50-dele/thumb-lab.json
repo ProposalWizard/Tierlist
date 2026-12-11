@@ -1,26 +1,799 @@
 {
-  "video": "v50 Dele Alli (long)",
-  "media": ".recordings/v50-dele",
-  "titles": [
-    {"text": "Dele Alli 2016/17 (You Had To Be There)", "note": "Harry's lead pick. References the Premier League's own post."},
-    {"text": "Was Dele Alli As Good As People Say?", "note": "Research pick: every Dele video over 250k views is a decline or mystery angle."}
-  ],
-  "rounds": [
-    {"id": "R0", "date": "2026-12-11", "idea": "First sketches (freestyle)", "why": "Four layouts before any data check. Research later dropped A and parked D.",
-     "options": [
-       {"img": "concepts/A_comparison.jpg", "label": "A: Dele vs Bellingham", "verdict": "drop", "note": "Two faces + two stats: 0 of 15 big videos do this"},
-       {"img": "concepts/B_celebration.jpg", "label": "B: hand-over-eye, text left", "verdict": "pick", "note": "Same pose as Daily Dose (289k)"},
-       {"img": "concepts/C_palace.jpg", "label": "C: Palace volley", "verdict": "pick", "note": "A match-moment thumbnail got 437k"},
-       {"img": "concepts/D_card.jpg", "label": "D: stat card", "verdict": "later", "note": "No face; nearest to Raphinha's 1.8% card"}
-     ]},
-    {"id": "R0b", "date": "2026-12-11", "idea": "Higgsfield tests (out of order)", "why": "Made before titles, concepts and Blender. Kept for reference only.",
-     "options": [
-       {"img": "higgs/1_celebration_1280.jpg", "label": "Celebration", "verdict": "ref"},
-       {"img": "higgs/2_vs_bellingham_1280.jpg", "label": "vs Bellingham", "verdict": "drop", "note": "Wrong kit: Dortmund, should be Real Madrid"},
-       {"img": "higgs/3_arms_folded_1280.jpg", "label": "Arms folded", "verdict": "ref"},
-       {"img": "higgs/4_then_now_1280.jpg", "label": "Then vs now", "verdict": "ref"}
-     ]},
-    {"id": "R1", "date": "2026-12-11", "idea": "Blender with depth: B vs C", "why": "Tests: does depth + a big face beat a flat sketch? Stadium, blurred team-mates, floodlights. Labels: 8 IN 6 / AGED 19.", "status": "building", "options": []}
-  ],
-  "tests": []
+ "video": "v50 Dele Alli (long)",
+ "media": ".recordings/v50-dele",
+ "titles": [
+  {
+   "text": "Dele Alli 2016/17 (You Had To Be There)",
+   "note": "Harry's lead. 6/10 on the research: glory angle (only 1 of 14 Dele thumbnails), but the PL's own 'You had to be there' post had ~900k views and season titles work for the PL (13/14 Suarez 1.18M). Pair it with a question or claim thumbnail."
+  },
+  {
+   "text": "Was Dele Alli As Good As People Say?",
+   "note": "Harry's second. 7/10: a question, like Raymar's 'Exactly How Good Was Ronaldinho?' (6.0M); matches the video, which answers it."
+  },
+  {
+   "text": "People Forgot How Good Dele Alli Was",
+   "note": "8/10: a strong opinion (3d rule), says what you get, pairs with the YOU FORGOT. thumbnail."
+  },
+  {
+   "text": "Just How Good Was Prime Dele Alli?",
+   "note": "8/10: word for word the 6.0M Raymar shape + 'PRIME' (Goal Zone, 27x subs). Close to Harry's second."
+  },
+  {
+   "text": "Prime Dele Alli Was Better Than You Remember",
+   "note": "8/10: claim, not a question; the video backs it with checked numbers."
+  },
+  {
+   "text": "Dele Alli Was Bellingham Before Bellingham",
+   "note": "7/10: comment card 5 in other words (591 likes). The video concedes Bellingham scored more often, so it is an opinion, not a stat claim."
+  },
+  {
+   "text": "Before Bellingham, There Was Dele Alli",
+   "note": "7/10: same idea, softer."
+  },
+  {
+   "text": "I Forgot How Good Dele Alli Was",
+   "note": "7/10: first person, like PedTalksSports 'I Believed This Lie About Dele Alli' (546k)."
+  },
+  {
+   "text": "Nobody Talks About How Good Dele Alli Was",
+   "note": "7/10: opinion; 'nobody' is arguable (several 250k+ Dele videos exist)."
+  },
+  {
+   "text": "The Season Dele Alli Was Ahead Of Mbappé",
+   "note": "7/10: true for U21 goal involvements (Opta, Apr 2017); 'ahead' keeps it honest, 'better' would not."
+  },
+  {
+   "text": "Before 21, Dele Alli Matched Gerrard, Lampard And Beckham Combined",
+   "note": "7/10: the hook fact (40 = 15 + 13 + 12). 66 characters: cut on phones."
+  },
+  {
+   "text": "Dele Alli Was The Guy Before Bellingham",
+   "note": "6/10: the comment word for word; flat on its own."
+  },
+  {
+   "text": "Dele Alli's 2016/17 Season Was Ridiculous",
+   "note": "6/10: opinion, but 'ridiculous' is vague."
+  },
+  {
+   "text": "18 Goals From Midfield At 20: Prime Dele Alli",
+   "note": "6/10: comment card 1 (119 likes); numbers do worst in the research."
+  },
+  {
+   "text": "How Good Was 2016/17 Dele Alli Actually?",
+   "note": "6/10: old set; 'actually' is the soft 'Why X' style 3d warns about."
+  },
+  {
+   "text": "Prime Dele Alli Was Unreal",
+   "note": "6/10: copies the 'X was unreal' searches; says little."
+  },
+  {
+   "text": "The Dele Alli Season Nobody Remembers Properly",
+   "note": "6/10: mystery feel, long."
+  },
+  {
+   "text": "Prime Dele Alli Was A Problem",
+   "note": "5/10: slang; unclear to non-fans."
+  },
+  {
+   "text": "What Happened To Dele Alli?",
+   "note": "5/10 for THIS video: the most-used words (6 of 38) and the busiest search, but the video is mostly the prime, so the click would feel cheated."
+  },
+  {
+   "text": "Dele Alli At 20 Was Better Than Bellingham At 20",
+   "note": "4/10: the video says Bellingham scored more often; the title would mislead."
+  },
+  {
+   "text": "Dele Alli Was Going To Be England's Best Ever",
+   "note": "3/10: an overclaim the video never makes."
+  }
+ ],
+ "rounds": [
+  {
+   "id": "R0",
+   "date": "2026-12-11",
+   "idea": "First sketches (freestyle)",
+   "why": "Four layouts before any data check. Research later dropped A and parked D.",
+   "options": [
+    {
+     "img": "concepts/A_comparison.jpg",
+     "label": "A: Dele vs Bellingham",
+     "verdict": "drop",
+     "note": "Two faces + two stats: 0 of 15 big videos do this"
+    },
+    {
+     "img": "concepts/B_celebration.jpg",
+     "label": "B: hand-over-eye, text left",
+     "verdict": "pick",
+     "note": "Same pose as Daily Dose (289k)"
+    },
+    {
+     "img": "concepts/C_palace.jpg",
+     "label": "C: Palace volley",
+     "verdict": "pick",
+     "note": "A match-moment thumbnail got 437k"
+    },
+    {
+     "img": "concepts/D_card.jpg",
+     "label": "D: stat card",
+     "verdict": "later",
+     "note": "No face; nearest to Raphinha's 1.8% card"
+    }
+   ]
+  },
+  {
+   "id": "R0b",
+   "date": "2026-12-11",
+   "idea": "Higgsfield tests (out of order)",
+   "why": "Made before titles, concepts and Blender. Kept for reference only.",
+   "options": [
+    {
+     "img": "higgs/1_celebration_1280.jpg",
+     "label": "Celebration",
+     "verdict": "ref"
+    },
+    {
+     "img": "higgs/2_vs_bellingham_1280.jpg",
+     "label": "vs Bellingham",
+     "verdict": "drop",
+     "note": "Wrong kit: Dortmund, should be Real Madrid"
+    },
+    {
+     "img": "higgs/3_arms_folded_1280.jpg",
+     "label": "Arms folded",
+     "verdict": "ref"
+    },
+    {
+     "img": "higgs/4_then_now_1280.jpg",
+     "label": "Then vs now",
+     "verdict": "ref"
+    }
+   ]
+  },
+  {
+   "id": "R1",
+   "date": "2026-12-11",
+   "idea": "Blender with depth: B vs C",
+   "why": "Tests: does depth + a big face beat a flat sketch? Stadium, blurred team-mates, floodlights. Labels: 8 IN 6 / AGED 19.",
+   "status": "building",
+   "options": []
+  },
+  {
+   "id": "R-research",
+   "date": "2026-12-11",
+   "idea": "What already works on Dele (38 real thumbnails)",
+   "why": "The biggest Dele videos plus the biggest 'what happened to', 'prime X was unreal' and 'how good was X' football videos, from public YouTube search on 11 Dec 2026. Views and subscribers as shown in search. Tagged by eye, counted by thumbs/research_tags.py.",
+   "notes": [
+    "Words: 17 of 38 have none. 15 have 1-3. 6 have 4 or more. Most used: WHAT (6), HAPPENED (4).",
+    "Glory/prime videos: 11 of 13 have NO words (match frame or one photo on green). Decline/mystery videos: 15 of 21 have words, mostly a question.",
+    "Face: huge (over 40% of height) only 3 of 38; big 14; medium 9; small 11 (mostly match frames); none 1.",
+    "Picture: real photo 21, match frame 7, cut-out on a graphic 8, drawing 2. Green pitch is the main colour on 13.",
+    "Angle: decline/mystery 21 of 38. On Dele it is 11 of 14 (the only glory one is Spurs' own top 10, 0.19 views per subscriber).",
+    "A question mark: 6 of 38, median 3.7 views per subscriber (median of all 35 with good subscriber counts: 2.7). A number in the words: 3 of 38, median 0.3 views per subscriber (lowest).",
+    "Then vs now split: 4 of 38 (three of them Adriano, 0.95M to 4.2M).",
+    "Most views per subscriber: the Kane phone call pop-up (422x), Torres match frame with no words (354x), small Dele head-down in a full stadium (159x). 3 of the top 6 have no words.",
+    "Limits: 38 videos, channel size and age not controlled, subscriber counts read from search (3 look wrong and are left out). Patterns, not proof."
+   ],
+   "options": [
+    {
+     "img": "research_thumbs/LyDL9EUIdy0.jpg",
+     "label": "The Overlap · 6.6M",
+     "verdict": "ref",
+     "note": "Dele: \"Now is the Time to Talk\" (3 yr ago, 3.6 views per sub). Interview: the source event, not a thumbnail lesson. Face big, 2 words."
+    },
+    {
+     "img": "research_thumbs/umwyowf58ew.jpg",
+     "label": "The Paradox Show · 1.5M",
+     "verdict": "ref",
+     "note": "Jose Mourinho tells Dele Alli \"I know You're Fu*king Lazy\" (6 yr ago). Documentary still of Mourinho; no Dele. Face big, 0 words."
+    },
+    {
+     "img": "research_thumbs/YaxrlmPMG9E.jpg",
+     "label": "ITV Sport · 1.3M",
+     "verdict": "ref",
+     "note": "I worry about that kid - Roy Keane on Dele Alli in 2018 (4 yr ago, 1.9 views per sub). Dele + Keane side by side, no words. Face big, 0 words."
+    },
+    {
+     "img": "research_thumbs/dAew9kqKMsQ.jpg",
+     "label": "Tottenham Hotspur · 972k",
+     "verdict": "ref",
+     "note": "DELE ALLI'S TOP 10 SPURS GOALS! (6 yr ago, 0.2 views per sub). Club channel glory list: 0.19 views per sub. Face medium, 4 words."
+    },
+    {
+     "img": "research_thumbs/RWK39ZTZPL4.jpg",
+     "label": "Dele ‎Alli · 697k",
+     "verdict": "ref",
+     "note": "A Day In The Life Of Dele Alli.. (3 wk ago, 59.0 views per sub). Dele's own channel. Face medium, 4 words."
+    },
+    {
+     "img": "research_thumbs/bzYTJ6o64VQ.jpg",
+     "label": "The Late Run · 662k",
+     "verdict": "ref",
+     "note": "Son on Dele's Talent and What Went Wrong for His “Little Brother” (3 mo ago, 10.7 views per sub). Three panels, quote in a white box. Face big, 4 words."
+    },
+    {
+     "img": "research_thumbs/YWS57U8OKL0.jpg",
+     "label": "Godtierfootball · 613k",
+     "verdict": "ref",
+     "note": "The phone call that haunts Dele Alli... (1 month ago, 422.5 views per sub). Phone pop-up: a moment you want to see. 422 views per sub. Face big, 3 words."
+    },
+    {
+     "img": "research_thumbs/svTiz_Z_4Ag.jpg",
+     "label": "Tifo Football by The Athletic · 593k",
+     "verdict": "ref",
+     "note": "The strange career of Dele Alli (3 yr ago, 0.3 views per sub). Drawn, from behind, shirt 20. Face none, 3 words."
+    },
+    {
+     "img": "research_thumbs/VBfN1oKDMCI.jpg",
+     "label": "Vizeh · 570k",
+     "verdict": "ref",
+     "note": "The Tragic Tale Of Dele Alli (3 yr ago, 1.1 views per sub). Huge face + 3 words, newspaper text, flames. Face huge, 3 words."
+    },
+    {
+     "img": "research_thumbs/iaaTEZFOtSA.jpg",
+     "label": "PedTalksSports · 546k",
+     "verdict": "ref",
+     "note": "I Believed This Lie About Dele Alli For Years (1 mo ago, 3.1 views per sub). Up-then-down chart behind the face. Face big, 2 words."
+    },
+    {
+     "img": "research_thumbs/OuY9u2gsGIM.jpg",
+     "label": "rom7ooo · 437k",
+     "verdict": "ref",
+     "note": "Dele Alli Had The Craziest Potential What the Hell Happened ?! (5 yr ago, 0.4 views per sub). Match frame: Dele bearing down on the keeper, no words. Face small, 0 words."
+    },
+    {
+     "img": "research_thumbs/L-JQH3NuqlU.jpg",
+     "label": "Nost FC · 349k",
+     "verdict": "ref",
+     "note": "When The World Started Worrying About Dele Alli.. (1 mo ago, 4.4 views per sub). Dele + Keane split, quote marks. Face big, 2 words."
+    },
+    {
+     "img": "research_thumbs/BLtjwK6ZXv4.jpg",
+     "label": "Daily Dose Of Football · 289k",
+     "verdict": "ref",
+     "note": "I Investigated The Disappearance of England's Greatest Wonderkid (1 yr ago, 0.4 views per sub). Hand over eye, huge face, number. Face huge, 3 words."
+    },
+    {
+     "img": "research_thumbs/hGX7ipdJRxc.jpg",
+     "label": "dodilpod · 269k",
+     "verdict": "ref",
+     "note": "Where Did It Go Wrong? | Dele Alli Edit (2 mo ago, 158.9 views per sub). Small Dele head down in a full stadium. 159 views per sub. Face small, 0 words."
+    },
+    {
+     "img": "research_thumbs/JWZltCcIOU0.jpg",
+     "label": "Raymar Football · 4.2M",
+     "verdict": "ref",
+     "note": "The Fall of Adriano: How it Happened (8 yr ago, 7.3 views per sub). Then (fit) vs now (not), caption across. Face medium, 3 words."
+    },
+    {
+     "img": "research_thumbs/GvIEpmQcn5M.jpg",
+     "label": "Daily Dose Of Football · 2.8M",
+     "verdict": "ref",
+     "note": "Just how GOOD was Mario Balotelli Actually? (5 yr ago, 4.1 views per sub). Huge crying face left, words right. Face huge, 5 words."
+    },
+    {
+     "img": "research_thumbs/pPX2fX_AD5E.jpg",
+     "label": "Gustavo Marques · 1.8M",
+     "verdict": "ref",
+     "note": "WHAT HAPPENED TO ADRIANO IMPERADOR? (2 yr ago). Two years, then vs now (subs look wrong). Face medium, 2 words."
+    },
+    {
+     "img": "research_thumbs/zK46CEX94q0.jpg",
+     "label": "Raymar Football · 1.7M",
+     "verdict": "ref",
+     "note": "What Happened to Mario Balotelli's Career? (8 yr ago, 2.9 views per sub). Famous shirt line as the caption. Face small, 3 words."
+    },
+    {
+     "img": "research_thumbs/1VCjbSaFkmk.jpg",
+     "label": "Daily Dose Of Football · 951k",
+     "verdict": "ref",
+     "note": "Death, Alcohol and Depression: The SHOCKING Downfall of Adriano (5 yr ago, 1.4 views per sub). Then vs now, red line. Face medium, 6 words."
+    },
+    {
+     "img": "research_thumbs/tgzA1yahRsQ.jpg",
+     "label": "Teo CRi · 690k",
+     "verdict": "ref",
+     "note": "What Happened to This Eden Hazard? (2012-2019) (6 yr ago, 0.2 views per sub). Match frame, no words. Face small, 0 words."
+    },
+    {
+     "img": "research_thumbs/8v1-LAnkeOs.jpg",
+     "label": "PedTalksSports · 481k",
+     "verdict": "ref",
+     "note": "The Tragic Fall Of Jesse Lingard (1 mo ago, 2.7 views per sub). Mask celebration. Face big, 2 words."
+    },
+    {
+     "img": "research_thumbs/E8LRbSD-BUo.jpg",
+     "label": "Tifo Football by The Athletic · 382k",
+     "verdict": "ref",
+     "note": "What Happened to Eden Hazard? (3 yr ago, 0.2 views per sub). Drawn then vs now, arrows up/down. Face big, 0 words."
+    },
+    {
+     "img": "research_thumbs/TldIYXzAKb0.jpg",
+     "label": "Raymar Football · 2.1M",
+     "verdict": "ref",
+     "note": "What Happened to Fernando Torres' Career? (8 yr ago, 3.7 views per sub). Sat on the pitch, caption across the middle. Face small, 3 words."
+    },
+    {
+     "img": "research_thumbs/7lN1PRN7C0w.jpg",
+     "label": "Raymar Football · 2.1M",
+     "verdict": "ref",
+     "note": "What Happened to Kaka's Career? (8 yr ago, 3.7 views per sub). Sat on the pitch, caption across the middle. Face small, 2 words."
+    },
+    {
+     "img": "research_thumbs/Ggam4fGI7RQ.jpg",
+     "label": "ArtSoccer · 19.8M",
+     "verdict": "ref",
+     "note": "Ronaldinho Was Truly Unstoppable in His Prime! (4 yr ago, 24.5 views per sub). Match frame, no words. 19.8M. Face small, 0 words."
+    },
+    {
+     "img": "research_thumbs/D5ue1K9_7rg.jpg",
+     "label": "Teo CRi · 8.3M",
+     "verdict": "ref",
+     "note": "Ricardo Kaka was Unstoppable in his Prime! (6 yr ago, 2.6 views per sub). Kissing the Ballon d'Or. Face medium, 0 words."
+    },
+    {
+     "img": "research_thumbs/iuGMhTpWK5o.jpg",
+     "label": "JavierNathaniel · 1.8M",
+     "verdict": "ref",
+     "note": "Prime EDEN HAZARD Dribbling was MESSI Level (3 yr ago, 0.9 views per sub). Hazard + black-and-white Messi. Face big, 0 words."
+    },
+    {
+     "img": "research_thumbs/Quy2oo9eyvk.jpg",
+     "label": "WeSpeakFootball · 1.8M",
+     "verdict": "ref",
+     "note": "Luis Suarez Was a TANK at Liverpool 2013/14 (6 yr ago, 1.3 views per sub). Match frame, no words. Face small, 0 words."
+    },
+    {
+     "img": "research_thumbs/o2tDhbgYEdk.jpg",
+     "label": "AJcompsHD · 1.1M",
+     "verdict": "ref",
+     "note": "This Version of Eden Hazard was SCARY! 😱 (2 yr ago, 2.2 views per sub). Match frame, dribble. Face small, 0 words."
+    },
+    {
+     "img": "research_thumbs/q5kyarYL1Jc.jpg",
+     "label": "MadridistaTV · 1.1M",
+     "verdict": "ref",
+     "note": "Prime Gareth Bale was actually UNREAL 🤯 (2 wk ago, 0.5 views per sub). One player staring, pitch behind, no words. 1.06M in 2 weeks. Face medium, 0 words."
+    },
+    {
+     "img": "research_thumbs/zXYa6roaxTE.jpg",
+     "label": "MadridistaTV2 · 1.6M",
+     "verdict": "ref",
+     "note": "Gareth Bale in His Prime 🔥 (1 yr ago, 10.8 views per sub). One player staring, pitch behind, no words. Face big, 0 words."
+    },
+    {
+     "img": "research_thumbs/ElkpnAS7G_Q.jpg",
+     "label": "Premier League · 1.2M",
+     "verdict": "ref",
+     "note": "13/14: The Season Of Luis Suarez | Best Liverpool Goals & Highlights (2 yr ago, 0.1 views per sub). Cut-out + goal frame with an arrow. Face medium, 0 words."
+    },
+    {
+     "img": "research_thumbs/G5XjOFuQdw8.jpg",
+     "label": "Hughes98 · 4.4M",
+     "verdict": "ref",
+     "note": "When Fernando Torres Was The Best Striker In The World (7 yr ago, 354.3 views per sub). Match frame, no words. 354 views per sub. Face small, 0 words."
+    },
+    {
+     "img": "research_thumbs/h0N67Mh7htE.jpg",
+     "label": "Teo CRi · 4.2M",
+     "verdict": "ref",
+     "note": "Never Forget the Brilliance of Fernando Torres... (6 yr ago, 1.3 views per sub). Celebration, arms out. Face medium, 0 words."
+    },
+    {
+     "img": "research_thumbs/Hasc5WtaEms.jpg",
+     "label": "The Football Narrative · 1.2M",
+     "verdict": "ref",
+     "note": "When Was Messi 'Actually' In His Prime? (1 year ago). Same man at three ages. Face big, 3 words."
+    },
+    {
+     "img": "research_thumbs/TItHZ5kaeSM.jpg",
+     "label": "Goal Zone · 1.0M",
+     "verdict": "ref",
+     "note": "How Good Was PRIME Neymar (2 years ago, 27.5 views per sub). One giant word behind the head. Face big, 1 words."
+    },
+    {
+     "img": "research_thumbs/NHU9bW0SGlM.jpg",
+     "label": "Raymar Football · 6.0M",
+     "verdict": "ref",
+     "note": "Exactly How Good Was Ronaldinho? (7 years ago, 10.5 views per sub). Ballon d'Or kiss + the question across the middle. 6.0M. Face big, 5 words."
+    },
+    {
+     "img": "research_thumbs/_Y9XSUgSSL4.jpg",
+     "label": "MadridistaTV · 1.9M",
+     "verdict": "ref",
+     "note": "This is how GOOD Gareth Bale can be! (6 yr ago, 1.0 views per sub). Match frame, no words. Face small, 0 words."
+    }
+   ]
+  },
+  {
+   "id": "R2",
+   "date": "2026-12-11",
+   "idea": "Huge face, 3 words",
+   "why": "H1: the Star Wars winner (\"I GET IT.\") and our Cunha (6.2%) are one big face + a few words. In football only 3 of 38 use a huge face, so it stands out; big face + 1-3 words = 3.3 views per sub. Words held at \"8 IN 6\"; only the face changes.",
+   "notes": [
+    "Look at the small picture: the face must still read at 320 px.",
+    "All photos are our cut-outs, upscaled about 2.5x, so skin is a little soft at full size."
+   ],
+   "options": [
+    {
+     "img": "rounds/R2/a_face640.jpg",
+     "label": "A: face 640 px (cut at the forehead)",
+     "note": "Biggest crop, Star Wars \"I GET IT.\" shape",
+     "verdict": "pick"
+    },
+    {
+     "img": "rounds/R2/b_face430.jpg",
+     "label": "B: face 430 px, shoulders in",
+     "note": "Head and hands; clap reads as \"applause\"",
+     "verdict": "later"
+    },
+    {
+     "img": "rounds/R2/c_face250.jpg",
+     "label": "C: face 250 px, upper body",
+     "note": "The research norm (big, not huge)"
+    },
+    {
+     "img": "rounds/R2/d_potm.jpg",
+     "label": "D: Player of the Month smile, huge",
+     "note": "Joy instead of a stare; trophy hidden by the crop"
+    },
+    {
+     "img": "rounds/R2/e_kane.jpg",
+     "label": "E: celebrating with Kane, huge",
+     "note": "Smile + Kane's back: \"a goal just went in\""
+    },
+    {
+     "img": "rounds/R2/f_flip_night.jpg",
+     "label": "F: mirrored stare, night, looks into the words",
+     "note": "Mirrored: the Spurs badge swaps sides"
+    }
+   ]
+  },
+  {
+   "id": "R3",
+   "date": "2026-12-11",
+   "idea": "Match moment, no words",
+   "why": "H2: 11 of 13 glory/prime thumbnails have no words, and 3 of the 6 best views-per-subscriber thumbnails are wordless moments (Torres 354x, Ronaldinho 24.5x, lonely Dele 159x).",
+   "notes": [
+    "We have no real match frame of Dele, so a cut-out on a drawn pitch stands in. A real frame from the Palace volley would test this properly."
+   ],
+   "options": [
+    {
+     "img": "rounds/R3/a_jump_centre.jpg",
+     "label": "A: fist-up jump, centre, 0 words",
+     "note": "Hughes98 / ArtSoccer shape",
+     "verdict": "pick"
+    },
+    {
+     "img": "rounds/R3/b_jump_tag.jpg",
+     "label": "B: jump, right, small \"2016/17\" tag",
+     "note": "One tiny tag, still no sentence",
+     "verdict": "later"
+    },
+    {
+     "img": "rounds/R3/c_kane_hug.jpg",
+     "label": "C: Kane hug, wide, 0 words",
+     "note": "Celebration photo shape (Torres 4.2M)"
+    },
+    {
+     "img": "rounds/R3/d_clap_lonely.jpg",
+     "label": "D: alone, clapping the crowd, 0 words",
+     "note": "dodilpod shape (159 views per sub)"
+    },
+    {
+     "img": "rounds/R3/e_jump_trail.jpg",
+     "label": "E: jump with a motion trail, 0 words",
+     "note": "Movement without a match frame"
+    }
+   ]
+  },
+  {
+   "id": "R4",
+   "date": "2026-12-11",
+   "idea": "The question across the photo",
+   "why": "H3: the most-viewed question thumbnail is Raymar's \"JUST HOW GOOD WAS HE?\" (6.0M); question marks average 3.7 views per sub. One line of white Anton words with a black outline across the middle.",
+   "notes": [
+    "Fits the title \"Was Dele Alli As Good As People Say?\" without repeating it."
+   ],
+   "options": [
+    {
+     "img": "rounds/R4/a_howgood.jpg",
+     "label": "A: JUST HOW GOOD WAS HE?",
+     "note": "Word for word the 6.0M Raymar caption"
+    },
+    {
+     "img": "rounds/R4/b_howgood_clap.jpg",
+     "label": "B: HOW GOOD WAS HE? (clap photo)",
+     "note": "Shorter, serious face",
+     "verdict": "pick"
+    },
+    {
+     "img": "rounds/R4/c_thatgood.jpg",
+     "label": "C: WAS HE THAT GOOD?",
+     "note": "Doubt first; matches the title \"As Good As People Say?\"",
+     "verdict": "later"
+    },
+    {
+     "img": "rounds/R4/d_whathappened.jpg",
+     "label": "D: WHAT HAPPENED?",
+     "note": "Most used words in the research (5 thumbnails); the video only covers it at the end",
+     "verdict": "drop"
+    },
+    {
+     "img": "rounds/R4/e_bethere.jpg",
+     "label": "E: YOU HAD TO BE THERE",
+     "note": "Repeats the lead title: breaks the 3d rule, kept as a control",
+     "verdict": "drop"
+    }
+   ]
+  },
+  {
+   "id": "R5",
+   "date": "2026-12-11",
+   "idea": "Then vs now",
+   "why": "H4: 21 of 38 sell the fall, and 4 split then | now (Adriano 0.95M-4.2M). Our video ends on Twitch, so a fall is in it.",
+   "notes": [
+    "A and B use a 2016 photo in grey as a stand-in for \"now\". Never ship that: it needs a real recent photo of Dele.",
+    "The video is mostly the prime, so a pure fall thumbnail would oversell the ending."
+   ],
+   "options": [
+    {
+     "img": "rounds/R5/a_aged.jpg",
+     "label": "A: AGED 20 | AGED 30",
+     "note": "Needs a real 2026 photo for the right side; the grey clap stands in",
+     "verdict": "later"
+    },
+    {
+     "img": "rounds/R5/b_years.jpg",
+     "label": "B: 2016/17 | NOW",
+     "note": "Gustavo Marques 2004 | 2024 shape (1.76M)",
+     "verdict": "later"
+    },
+    {
+     "img": "rounds/R5/c_chart.jpg",
+     "label": "C: up-then-down chart, 2016/17 at the peak",
+     "note": "PedTalksSports shape (546k)",
+     "verdict": "pick"
+    },
+    {
+     "img": "rounds/R5/d_fade.jpg",
+     "label": "D: one face fading from colour to grey",
+     "note": "Then vs now without a second photo"
+    }
+   ]
+  },
+  {
+   "id": "R6",
+   "date": "2026-12-11",
+   "idea": "Black and white prime",
+   "why": "H5 (weak evidence, 1 of 38): the Star Wars creator ran a black-and-white round. One colour on a grey picture pulls the eye to that one thing.",
+   "notes": [],
+   "options": [
+    {
+     "img": "rounds/R6/a_bw_yellow.jpg",
+     "label": "A: all black and white, yellow PRIME.",
+     "note": "One colour = the eye goes to the word",
+     "verdict": "pick"
+    },
+    {
+     "img": "rounds/R6/b_bw_bg_colour_dele.jpg",
+     "label": "B: grey world, Dele in colour",
+     "note": "He is the only thing in colour"
+    },
+    {
+     "img": "rounds/R6/c_bw_forgot.jpg",
+     "label": "C: hard black and white, YOU FORGOT.",
+     "note": "Old-photo feel = \"a long time ago\""
+    },
+    {
+     "img": "rounds/R6/d_bw_jump.jpg",
+     "label": "D: black-and-white match moment + yellow year",
+     "note": "R3 shape, aged look"
+    }
+   ]
+  },
+  {
+   "id": "R7",
+   "date": "2026-12-11",
+   "idea": "One number that sounds made up",
+   "why": "H6 (tested against the research): numbers are in only 3 of 38 and have the lowest views per sub (0.3), but the script opens on its most surprising fact. Every number is from script.md \"Facts (checked)\".",
+   "notes": [
+    "40 = hand in 40 PL goals before 21 (Opta). 8 in 6 = Dec 2016-Jan 2017. 18 = PL goals 2016/17 aged 20. #1 = most U21 goal involvements in the top 5 leagues, Apr 2017. 2x PFA Young Player = 2016 and 2017."
+   ],
+   "options": [
+    {
+     "img": "rounds/R7/a_40.jpg",
+     "label": "A: 40 + BEFORE AGE 21",
+     "note": "Hand in 40 PL goals before 21 (Opta, checked)",
+     "verdict": "pick"
+    },
+    {
+     "img": "rounds/R7/b_40_legends.jpg",
+     "label": "B: 40 = GERRARD + LAMPARD + BECKHAM",
+     "note": "The script's opening fact; too many words?",
+     "verdict": "drop"
+    },
+    {
+     "img": "rounds/R7/c_8in6.jpg",
+     "label": "C: 8 IN 6 (Player of the Month photo)",
+     "note": "8 goals in 6 league games, Dec 2016-Jan 2017 (checked)"
+    },
+    {
+     "img": "rounds/R7/d_18.jpg",
+     "label": "D: 18 + GOALS AT 20",
+     "note": "18 PL goals in 2016/17, aged 20 (checked)",
+     "verdict": "later"
+    },
+    {
+     "img": "rounds/R7/e_mbappe.jpg",
+     "label": "E: #1 + AHEAD OF MBAPPÉ",
+     "note": "Most goal involvements of any U21 in the top 5 leagues, Apr 2017 (Opta, checked)",
+     "verdict": "later"
+    },
+    {
+     "img": "rounds/R7/f_pfa.jpg",
+     "label": "F: 2× PFA YOUNG PLAYER",
+     "note": "Won it 2016 and 2017 (checked)"
+    }
+   ]
+  },
+  {
+   "id": "R8",
+   "date": "2026-12-11",
+   "idea": "Dele + Bellingham, kept simple",
+   "why": "H7 (Harry's ask, script.md line 3): 17 of 38 show 2+ people (median 1.3M; Hazard + Messi 1.78M). The old A (two stats, 56k proof) is cleaned up here: one face big, one line of words.",
+   "notes": [
+    "Bellingham photo is an England shirt (not the wrong-club Higgsfield one)."
+   ],
+   "options": [
+    {
+     "img": "rounds/R8/a_before.jpg",
+     "label": "A: Dele huge, Bellingham small + grey, BEFORE BELLINGHAM",
+     "note": "Comment card 5 (591 likes): \"Dele was the guy before Bellingham\"",
+     "verdict": "pick"
+    },
+    {
+     "img": "rounds/R8/b_18_19.jpg",
+     "label": "B: side by side, AT 20, 19 vs 18 (R0 A cleaned up)",
+     "note": "Bellingham 19 La Liga at 20; Dele 18 PL at 20 (checked)"
+    },
+    {
+     "img": "rounds/R8/c_who.jpg",
+     "label": "C: two big faces, WHO WAS BETTER?",
+     "note": "Hazard + Messi shape (1.78M)"
+    },
+    {
+     "img": "rounds/R8/d_first.jpg",
+     "label": "D: THE FIRST BELLINGHAM, Bellingham small bottom-left",
+     "note": "Claim, not a question",
+     "verdict": "later"
+    }
+   ]
+  },
+  {
+   "id": "R9",
+   "date": "2026-12-11",
+   "idea": "Lettering: 10 word options",
+   "why": "The R2 layout held still (huge face right, words left); only the words, font and colour change. Words from the script and the comment cards.",
+   "notes": [
+    "Fonts: Poppins ExtraBold, Anton, Montserrat ExtraBold. All read at 320 px; the 3-line one (G) is the hardest."
+   ],
+   "options": [
+    {
+     "img": "rounds/R9/a.jpg",
+     "label": "A: 8 IN 6",
+     "note": "Poppins, white"
+    },
+    {
+     "img": "rounds/R9/b.jpg",
+     "label": "B: AGED 20.",
+     "note": "Full stop = a statement"
+    },
+    {
+     "img": "rounds/R9/c.jpg",
+     "label": "C: YOU FORGOT.",
+     "note": "Speaks to the viewer (Star Wars \"I GET IT.\" shape)",
+     "verdict": "pick"
+    },
+    {
+     "img": "rounds/R9/d.jpg",
+     "label": "D: UNREAL.",
+     "note": "Anton, yellow"
+    },
+    {
+     "img": "rounds/R9/e.jpg",
+     "label": "E: PRIME DELE",
+     "note": "Anton, 2 words"
+    },
+    {
+     "img": "rounds/R9/f.jpg",
+     "label": "F: HOW GOOD?",
+     "note": "The question, 2 words"
+    },
+    {
+     "img": "rounds/R9/g.jpg",
+     "label": "G: BETTER THAN YOU REMEMBER",
+     "note": "3 lines, the \"claim\" angle"
+    },
+    {
+     "img": "rounds/R9/h.jpg",
+     "label": "H: AHEAD OF MBAPPÉ",
+     "note": "Yellow box (Cunha label)",
+     "verdict": "later"
+    },
+    {
+     "img": "rounds/R9/i.jpg",
+     "label": "I: I WAS THERE.",
+     "note": "White box; first person"
+    },
+    {
+     "img": "rounds/R9/j.jpg",
+     "label": "J: 18 AT 20",
+     "note": "Yellow with black outline"
+    }
+   ]
+  },
+  {
+   "id": "R10",
+   "date": "2026-12-11",
+   "idea": "21 titles, rated",
+   "why": "Rated against the research: a claim or question beats a flat statement (3d), the decline/question angle wins on Dele, and the title must match a video that is mostly the prime. Harry's two stay on top; the rest are ranked by score. The full list with each score is in Titles at the top.",
+   "notes": [
+    "1. Dele Alli 2016/17 (You Had To Be There) (Harry's lead)",
+    "2. Was Dele Alli As Good As People Say? (Harry's second)",
+    "3. People Forgot How Good Dele Alli Was (8/10)",
+    "4. Just How Good Was Prime Dele Alli? (8/10)",
+    "5. Prime Dele Alli Was Better Than You Remember (8/10)",
+    "6. Dele Alli Was Bellingham Before Bellingham (7/10)",
+    "7. Before Bellingham, There Was Dele Alli (7/10)",
+    "8. I Forgot How Good Dele Alli Was (7/10)",
+    "9. Nobody Talks About How Good Dele Alli Was (7/10)",
+    "10. The Season Dele Alli Was Ahead Of Mbappé (7/10)",
+    "11. Before 21, Dele Alli Matched Gerrard, Lampard And Beckham Combined (7/10)",
+    "12. Dele Alli Was The Guy Before Bellingham (6/10)",
+    "13. Dele Alli's 2016/17 Season Was Ridiculous (6/10)",
+    "14. 18 Goals From Midfield At 20: Prime Dele Alli (6/10)",
+    "15. How Good Was 2016/17 Dele Alli Actually? (6/10)",
+    "16. Prime Dele Alli Was Unreal (6/10)",
+    "17. The Dele Alli Season Nobody Remembers Properly (6/10)",
+    "18. Prime Dele Alli Was A Problem (5/10)",
+    "19. What Happened To Dele Alli? (5/10 for THIS video)",
+    "20. Dele Alli At 20 Was Better Than Bellingham At 20 (4/10)",
+    "21. Dele Alli Was Going To Be England's Best Ever (3/10)"
+   ],
+   "options": []
+  },
+  {
+   "id": "R11",
+   "date": "2026-12-11",
+   "idea": "Top 3 for YouTube Test & Compare",
+   "why": "Three completely different angles (Test & Compare ends faster when options differ): a face with a claim, a wordless moment, a question across the photo. Run with title 1 or 2.",
+   "notes": [
+    "1. R9 C 'YOU FORGOT.': huge face + 2 words, the Star Wars and Cunha shape; big face + 1-3 words = 3.3 views per sub; a claim, not a number (numbers do worst).",
+    "2. R3 A, the fist-up jump with no words: how 11 of 13 glory/prime thumbnails look; 3 of the top 6 views-per-sub thumbnails have no words.",
+    "3. R4 B 'HOW GOOD WAS HE?': the 6.0M Raymar shape; question marks 3.7 views per sub; sells the question the video answers.",
+    "Reserve: R8 A 'BEFORE BELLINGHAM' (Harry's ask) if one of the three looks weak in Harry's review."
+   ],
+   "options": [
+    {
+     "img": "rounds/R9/c.jpg",
+     "label": "1: YOU FORGOT.",
+     "verdict": "pick",
+     "note": "Face + claim"
+    },
+    {
+     "img": "rounds/R3/a_jump_centre.jpg",
+     "label": "2: the jump, no words",
+     "verdict": "pick",
+     "note": "Moment, no words"
+    },
+    {
+     "img": "rounds/R4/b_howgood_clap.jpg",
+     "label": "3: HOW GOOD WAS HE?",
+     "verdict": "pick",
+     "note": "Question across the photo"
+    }
+   ]
+  }
+ ],
+ "tests": []
 }

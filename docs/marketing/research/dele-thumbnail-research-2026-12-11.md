@@ -65,3 +65,19 @@ Also SEEN: "Dele: Now is the Time to Talk" / The Overlap, 6,599,485 views, 3 yr 
 3. Drop A: two faces + two numbers + text has no proof in this niche.
 4. Pair with "Was Dele Alli As Good As People Say?": the decline/question angle is what every 250k+ Dele video used.
 5. Keep D only as an idea for a later "what happened" video.
+
+## 5. Wider sweep: 38 thumbnails (added 11 Dec 2026, thumbnail lab round R-research)
+
+MEASURED from public YouTube search (views + subscribers as shown there), tagged by eye. Data + counter: `docs/marketing/videos/v50-dele/thumbs/research_tags.py`; pictures in `.recordings/v50-dele/research_thumbs/` (not in git). Groups: 14 Dele, 8 "what happened to", 8 "prime X was unreal", 8 "how good was X".
+
+- Words: none 17 · 1-3 words 15 · 4+ words 6. Most used: WHAT 6, HAPPENED 4.
+- Glory/prime thumbnails: 11 of 13 have no words. Decline/mystery: 15 of 21 have words.
+- Face: huge 3 · big 14 · medium 9 · small 11 · none 1.
+- Picture: real photo 21 · match frame 7 · cut-out on a graphic 8 · drawing 2. Green the main colour: 13.
+- Angle: decline/mystery 21 of 38; on Dele 11 of 14 (the one glory Dele video, Spurs' top 10, gets 0.19 views per subscriber).
+- Question mark: 6 of 38, median 3.7 views/sub. Number in the words: 3 of 38, median 0.3 views/sub. Median of all 35 usable: 2.7.
+- Then vs now split: 4 of 38.
+- Most views per subscriber: Kane phone-call pop-up 422x · Torres match frame, no words 354x · small Dele head-down in a full stadium 159x.
+- Limits: 38 videos, channel size and age not controlled; 3 subscriber counts look wrong and are left out.
+
+Hypotheses and the rounds that test them: see `docs/marketing/videos/v50-dele/thumb-lab.json` (R2-R11).

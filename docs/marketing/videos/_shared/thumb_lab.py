@@ -6,6 +6,7 @@ Reads <folder>/thumb-lab.json; images are paths under its "media" folder
 (.recordings/..., never in git). Writes <media>/thumb-lab/index.html + img/,
 ready to publish as an artifact (prints the files map).
 Round option verdicts: pick / drop / later / ref / test (in YouTube Test & Compare).
+A round may carry "notes": a list of lines shown above its pictures (pattern counts, the hypothesis).
 """
 import json, os, sys, html
 from PIL import Image
@@ -40,9 +41,11 @@ for r in reversed(lab['rounds']):
         cards.append(f'''<figure class="card"><img src="{p}" alt="{E(o['label'])}" loading="lazy">
 <div class="row"><img class="tiny" src="{p}" alt=""><div><b>{E(o['label'])}</b>{f' <span class="v {cls}">{v}</span>' if v else ''}
 <p>{E(o.get('note', ''))}</p></div></div></figure>''')
-    body = ''.join(cards) or f'<p class="wait">{E(r.get("status", "no pictures yet"))}: pictures land here when ready.</p>'
+    notes = ''.join(f'<li>{E(n)}</li>' for n in r.get('notes', []))
+    notes = f'<ul class="notes">{notes}</ul>' if notes else ''
+    body = ''.join(cards) or ('' if notes else f'<p class="wait">{E(r.get("status", "no pictures yet"))}: pictures land here when ready.</p>')
     rounds.append(f'''<section class="round"><h2><span class="id">{E(r['id'])}</span> {E(r['idea'])}</h2>
-<p class="meta">{E(r['date'])} · {E(r.get('why', ''))}</p><div class="grid">{body}</div></section>''')
+<p class="meta">{E(r['date'])} · {E(r.get('why', ''))}</p>{notes}<div class="grid">{body}</div></section>''')
 
 titles = ''.join(f'<li><b>{E(t["text"])}</b><span>{E(t.get("note", ""))}</span></li>' for t in lab['titles'])
 tests = ''.join(f'<tr><td>{E(t["date"])}</td><td>{E(t["what"])}</td><td>{E(t.get("winner", "running"))}</td><td>{E(str(t.get("ctr", "")))}</td></tr>' for t in lab['tests']) \
@@ -79,6 +82,7 @@ h2{{font:800 22px/1.2 Poppins,system-ui,sans-serif;margin:0}}
 .row p{{margin:4px 0 0;color:var(--mut);font-size:14px}}
 .v{{font-size:13px;border-radius:5px;padding:1px 7px;white-space:nowrap}}
 .pk{{background:var(--g);color:#06140b}}.dr{{background:var(--r);color:#fff}}.lt{{background:var(--y);color:#222}}.rf{{background:#3a3f42}}.ts{{background:#4aa3ff;color:#04121f}}
+.notes{{background:var(--card);border-radius:12px;padding:14px 14px 14px 34px;margin:0 0 16px;display:grid;gap:6px}}
 .wait{{background:var(--card);border-radius:12px;padding:28px;color:var(--mut);margin:0}}
 .scroll{{overflow-x:auto}}table{{border-collapse:collapse;width:100%;font-size:14px}}td,th{{text-align:left;padding:8px;border-bottom:1px solid #2a2e30}}
 </style>
