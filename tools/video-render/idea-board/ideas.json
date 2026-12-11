@@ -496,5 +496,13 @@
    "note": "Tray-only version, with sound.",
    "thumb": "img/cl-thumb.jpg"
   }
+ ],
+ "photos": [
+  {
+   "title": "Weekend games: Premier League, 12-13 December",
+   "len": "Photo 1080x1350",
+   "img": "img/p-weekend-1213.jpg",
+   "ticked": false
+  }
  ]
 }
