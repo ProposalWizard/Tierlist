@@ -75,3 +75,6 @@ Bellingham scored more often. I'll give him that. But he'd had three Bundesliga 
 | "waiting more than two years for a game" | CHECKED: 748 days (not "750 games") |
 | Werner dropped, Dembélé + Mbappé kept | Opta list, CHECKED |
 | The flair paragraph | Built only from the checked Palace goal; no new numbers |
+
+## Title (Harry, 11 Dec 2026, 17:35)
+Prime Dele Alli Was Better Than You Remember
