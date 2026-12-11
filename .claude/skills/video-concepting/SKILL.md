@@ -40,7 +40,7 @@ Tool: `scripts/marketing/concept-research/signal.py` (public YouTube search + au
 2. **The signal post (if any):** read its comments. X and TikTok photo posts need a login: ask Harry for screenshots in ONE line, keep working meanwhile. Note what commenters argue about; that is the hook.
 3. **Supply and interest** for each candidate angle: `signal.py idea "<angle words>" --ac "<start>" --word <key word> --wide "<topic>"`. Look at the similar titles and thumbnails (`i.ytimg.com/vi/<id>/hqdefault.jpg` into a contact sheet).
 4. **The trigger:** check the last 72 h (web search, the PL account, TikTok). Write the date.
-5. **The idea = title + thumbnail.** Build it from what won in step 3, not from our last video:
+5. **The idea = title + thumbnail** (then the thumbnail lab, 3e). Build it from what won in step 3, not from our last video:
    - The title is a claim or a story in plain words ("The Striker Who Refused To Run And Still Outscored Everyone" 2.8M), not "Why X does Y".
    - The thumbnail carries 2-4 words that do NOT repeat the title, on a full-bleed real photo.
    - Never copy the "same Cunha vibes" by reflex (Harry, 10 Dec).
@@ -70,6 +70,15 @@ For every format idea, run the same search with the other sport's word: `signal.
 - **Upload 3 completely different thumbnails** to Test & Compare, then build the next versions around the winner.
 - **Write the intro so it can be pitched from more than one angle**, so the 3 thumbnails can each sell a different angle.
 - Under 3% click rate, YouTube pushes a video slowly (the creator's claim, not measured by us; our Haaland was 1.9%, Cunha 6-7%).
+
+## 3e. The THUMBNAIL LAB: a key part of every video (Harry, 11 Dec 2026)
+
+*"the thumbnail lab should be a key part of concepting/ creating a video too."* From TikTok ZN8Cqsa9k: a Star Wars creator got 6.0% CTR and 285k views in 4 days after about 30 dated rounds of thumbnails and YouTube title + thumbnail A/B tests. His winner was a huge face crop plus 3 words ("I GET IT."), the same shape as our Cunha at 6.2%.
+- **Every video gets a lab:** `docs/marketing/videos/<video>/thumb-lab.json` (the rounds, in git) and a page built by `python3 docs/marketing/videos/_shared/thumb_lab.py <video folder>` (images stay in `.recordings/`, published as an artifact). The same link is republished each round.
+- **A round tests ONE idea**, and is named after it ("less is more", "bigger face", "text left vs none"). 6-12 options, each shown at phone size (320 px) beside full size. Harry marks picks; picks go into the next round.
+- **Research picks what each round tests, not a fixed pipeline** (Harry, 11 Dec 2026: *"doesn't always have to be blender too - that's just some of the tests - u need to use ur research"*). Before each round, write the idea it tests and the evidence behind it (our CTR log, the similar-video sheet from step 3, the references in 3d). Then use whatever tool tests that idea best: quick sketches, real stills or cut-outs (YouTube is allowed stills), a Blender scene when depth or a pose we can't photograph is the point, a crop or text change on an earlier winner. Higgsfield only with Harry's yes and the credit cost, every time.
+- **The test decides, not taste.** The top 3 go into YouTube Test & Compare; both titles into the title test. Winner vs the next challenger, again and again.
+- **Log the result** in the lab (CTR, views, test winner) so every video's lab teaches the next. Short-only videos get a lab for the cover too.
 
 ## 4. Checking a whole plan or bank
 

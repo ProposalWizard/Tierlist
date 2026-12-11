@@ -1,0 +1,26 @@
+{
+  "video": "v50 Dele Alli (long)",
+  "media": ".recordings/v50-dele",
+  "titles": [
+    {"text": "Dele Alli 2016/17 (You Had To Be There)", "note": "Harry's lead pick. References the Premier League's own post."},
+    {"text": "Was Dele Alli As Good As People Say?", "note": "Research pick: every Dele video over 250k views is a decline or mystery angle."}
+  ],
+  "rounds": [
+    {"id": "R0", "date": "2026-12-11", "idea": "First sketches (freestyle)", "why": "Four layouts before any data check. Research later dropped A and parked D.",
+     "options": [
+       {"img": "concepts/A_comparison.jpg", "label": "A: Dele vs Bellingham", "verdict": "drop", "note": "Two faces + two stats: 0 of 15 big videos do this"},
+       {"img": "concepts/B_celebration.jpg", "label": "B: hand-over-eye, text left", "verdict": "pick", "note": "Same pose as Daily Dose (289k)"},
+       {"img": "concepts/C_palace.jpg", "label": "C: Palace volley", "verdict": "pick", "note": "A match-moment thumbnail got 437k"},
+       {"img": "concepts/D_card.jpg", "label": "D: stat card", "verdict": "later", "note": "No face; nearest to Raphinha's 1.8% card"}
+     ]},
+    {"id": "R0b", "date": "2026-12-11", "idea": "Higgsfield tests (out of order)", "why": "Made before titles, concepts and Blender. Kept for reference only.",
+     "options": [
+       {"img": "higgs/1_celebration_1280.jpg", "label": "Celebration", "verdict": "ref"},
+       {"img": "higgs/2_vs_bellingham_1280.jpg", "label": "vs Bellingham", "verdict": "drop", "note": "Wrong kit: Dortmund, should be Real Madrid"},
+       {"img": "higgs/3_arms_folded_1280.jpg", "label": "Arms folded", "verdict": "ref"},
+       {"img": "higgs/4_then_now_1280.jpg", "label": "Then vs now", "verdict": "ref"}
+     ]},
+    {"id": "R1", "date": "2026-12-11", "idea": "Blender with depth: B vs C", "why": "Tests: does depth + a big face beat a flat sketch? Stadium, blurred team-mates, floodlights. Labels: 8 IN 6 / AGED 19.", "status": "building", "options": []}
+  ],
+  "tests": []
+}
