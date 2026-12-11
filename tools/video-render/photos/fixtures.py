@@ -55,21 +55,27 @@ def day(im,t,y,label,rows,pn,ph):
         if hero: od.rounded_rectangle((60,y,1020,y+h),radius=22,fill=t['herofill'],outline=t['hero'],width=4)
         else: od.rounded_rectangle((60,y,1020,y+h),radius=20,fill=t['row'],outline=t['rowline'],width=2)
         im.alpha_composite(ov);dr=ImageDraw.Draw(im)
-        dr.rounded_rectangle((72,y+7,182,y+h-7),radius=13,fill=t['pill'])
-        tf=28 if hero else 25
+        if LAY=='mid':   # time in the middle, fully mirrored
+            pw=128;px=540-pw//2;cx=540;hn_end=378;an_st=702;hb=424;ab=656;mx=290;nf=38 if hero else 35
+        elif LAY=='shift':  # time left, whole row content centred on the page
+            pw=110;px=72+58;cx=px+pw//2;vx=540+58;hn_end=400+58;an_st=680+58;hb=446+58;ab=634+58;mx=208;nf=35 if hero else 31
+        else:
+            pw=110;px=72;cx=127;vx=540;hn_end=400;an_st=680;hb=446;ab=634;mx=208;nf=35 if hero else 31
+        dr.rounded_rectangle((px,y+7,px+pw,y+h-7),radius=13,fill=t['pill'])
+        tf=(28 if hero else 25) if LAY!='mid' else (32 if hero else 29)
         if lg:
-            dr.text((127,c-(9 if hero else 8)),tm,font=font(True,tf),fill=t['pilltx'],anchor='mm');dr.text((127,c+(19 if hero else 16)),lg,font=font(True,12),fill=t['tag'] if t is TH['world'] else t['acc2'],anchor='mm')
-        else: dr.text((127,c),tm,font=font(True,tf+2),fill=t['pilltx'],anchor='mm')
-        dr.text((540,c),'v',font=font(False,30 if hero else 26),fill=t['sub'],anchor='mm')
-        nf=35 if hero else 31
-        f=fit(dr,hn,208,nf);dr.text((400,c),hn,font=f,fill=(255,255,255),anchor='rm')
-        f=fit(dr,an,208,nf);dr.text((680,c),an,font=f,fill=(255,255,255),anchor='lm')
+            dr.text((cx,c-(9 if hero else 8)),tm,font=font(True,tf),fill=t['pilltx'],anchor='mm');dr.text((cx,c+(19 if hero else 16)),lg,font=font(True,12),fill=t['tag'] if t is TH['world'] else t['acc2'],anchor='mm')
+        else: dr.text((cx,c),tm,font=font(True,tf+2),fill=t['pilltx'],anchor='mm')
+        if LAY!='mid': dr.text((vx,c),'v',font=font(False,30 if hero else 26),fill=t['sub'],anchor='mm')
+        f=fit(dr,hn,mx,nf);dr.text((hn_end,c),hn,font=f,fill=(255,255,255),anchor='rm')
+        f=fit(dr,an,mx,nf);dr.text((an_st,c),an,font=f,fill=(255,255,255),anchor='lm')
         bs=h-(18 if hero else 14)
-        b=badge(hi,bs);im.alpha_composite(b,(446-b.width//2,c-b.height//2))
-        b=badge(ai,bs);im.alpha_composite(b,(634-b.width//2,c-b.height//2))
+        b=badge(hi,bs);im.alpha_composite(b,(hb-b.width//2,c-b.height//2))
+        b=badge(ai,bs);im.alpha_composite(b,(ab-b.width//2,c-b.height//2))
         y+=pitch
     return y
 kind=sys.argv[2] if len(sys.argv)>2 else 'pl'
+LAY=sys.argv[3] if len(sys.argv)>3 else 'left'
 t=TH[kind];T1,T2,T3,DAYS=PL if kind=='pl' else WORLD
 im=bg(kind);dr=ImageDraw.Draw(im)
 dr.text((540,74),T1,font=font(True,78),fill=t['tit'],anchor='mm')
