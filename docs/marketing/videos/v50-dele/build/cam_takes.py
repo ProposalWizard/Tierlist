@@ -148,7 +148,7 @@ TAKES = [
     (603, 689),                      # 5:08.24 But the numbers miss the bit that people actually talk about ... with the ball.
     (774, 786),                      # 6:00.34 You just don't see young players play with that kind of freedom anymore.
     (831, 872),                      # 6:27.36 Opta ... called Kylian Mbappe.
-    ('gap', 3.0),                    # "Which brings us to the comparison": not recorded; the silhouette fills in to the real Bellingham
+    ('gap', 0.5),                    # v8 note: voice starts on the reveal. 3.0 -> 0.5. "Which brings us to the comparison": not recorded; the silhouette fills in to the real Bellingham
     (988, 1012),                     # 7:33.82 The comments under every Dele video like to compare them ... match up?
     (1015, 1035),                    # 7:45.14 Bellingham 19 in 28 / Dele 18 in 37
     (1036, 1058),                    # 7:55.58 scored more often ... top five football.
@@ -187,7 +187,7 @@ def gap_cut(raw, e0, s1, ta, tb):
     if start - end < 0.3: return None
     return end + 0.10, start - 0.05
 
-def tight(raw, a, b, pre=0.10, post=0.14):
+def tight(raw, a, b, pre=0.10, post=0.24):   # v8 0:30 'next' was clipped at 0.14
     """Move a take's edges to where his voice really starts and stops (10 ms loudness), keeping pre/post seconds."""
     import numpy as np
     gap_cut(raw, a, a + 0.5, a, b)                    # loads the sound into _AUD

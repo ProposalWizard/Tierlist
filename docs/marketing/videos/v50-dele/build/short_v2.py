@@ -27,17 +27,19 @@ WHITE, GREEN, YEL, INK, DARK, RED = (255, 255, 255), (52, 208, 88), (255, 214, 4
 NAVY = (19, 34, 74)
 SAFE_T, BAR_Y, PILL_Y, CAP_Y = 268, 364, 500, 1262
 LEAD = R.LEAD
-WS = [(w.strip(), a + LEAD, b + LEAD) for w, a, b in json.load(open(R.VOICE + '.words.json'))]
+WS = [(R._fixw(w.strip()), a + LEAD, b + LEAD) for w, a, b in json.load(open(R.VOICE + '.words.json'))]   # same name fixes as the long (deli -> Dele)
 if WS[0][0].lower().startswith('turn'): WS.insert(0, ('Flick.', LEAD + 0.1, LEAD + 0.45))
 FIX = {'Flake.': 'Flick.', 'Flaick.': 'Flick.', 'Delhi': 'Dele', 'Alley': 'Alli', 'Alley?': 'Alli?', "Alley's": "Alli's", 'Ali.': 'Alli.', 'Ekham': 'Beckham', '1918': '19'}
 
+ALIAS = {'eight': ('eight', '8'), 'six': ('six', '-6', '6')}   # whisper now writes some numbers as digits
+def _hit(w, txt): return any(w.lower().strip('.,?!').startswith(x) for x in ALIAS.get(txt.lower(), (txt.lower(),)))
 def word_at(txt, after=0.0):
     for w, a, b in WS:
-        if a >= after - 0.01 and w.lower().strip('.,?!').startswith(txt.lower()): return a
+        if a >= after - 0.01 and _hit(w, txt): return a
     raise KeyError(txt)
 def word_end(txt, after=0.0):
     for w, a, b in WS:
-        if a >= after - 0.01 and w.lower().strip('.,?!').startswith(txt.lower()): return b
+        if a >= after - 0.01 and _hit(w, txt): return b
     raise KeyError(txt)
 
 # ---------------------------------------------------------------- running order (long-video times)
@@ -58,6 +60,11 @@ SEGS = [  # (kind, long a, long b)
     ('cam', T_SO - 0.15, T_STRETCH + 0.5),
     ('end', 0.0, 3.0),
 ]
+JN = R.JOINS                                  # facecam must never show the next take (Harry: no jump cuts)
+def _clamp(a, b):
+    lo = max([j for j in JN if j <= a + 0.3] or [a]); hi = min([j for j in JN if j > a + 0.5] or [b + 1]) - 0.04
+    return max(a, lo + 0.02), min(b, hi)
+SEGS = [(k, *_clamp(a, b)) if k == 'cam' else (k, a, b) for k, a, b in SEGS]
 REW = 0.9                                     # the rewind at the very end, after the end card has held
 START = []; t = 0.0
 for s in SEGS: START.append(t); t += s[2] - s[1]
@@ -321,7 +328,7 @@ def blocks():
             ws.append((w, L2S(k, x), L2S(k, y)))
         ws2 = []
         for w, x, y in ws:
-            if w.startswith('-') and ws2: ws2[-1] = (ws2[-1][0] + w, ws2[-1][1], y)
+            if w.startswith('-') and ws2: ws2[-1] = (R._fixw(ws2[-1][0] + w), ws2[-1][1], y)
             else: ws2.append((w, x, y))
         d = ImageDraw.Draw(Image.new('L', (1, 1))); f = PX(62); lines = []; cur = []
         for w in ws2:
