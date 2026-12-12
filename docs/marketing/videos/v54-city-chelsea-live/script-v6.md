@@ -26,13 +26,13 @@ The title says there is a weak spot. The thumbnail shows the number. The video s
 ## 1. Cold open (the autoplay window: first 10 s must match the title and thumbnail)
 YouTube home and search play the opening muted, with captions. So the first frame is the thumbnail still itself (the free man ringed in red), with Maresca and Alonso either side, then the push-in. The first spoken line says "weak spot", so the captions show the title's promise inside 3 seconds.
 [PICTURE 0-3 s: the thumbnail still, then push in on the ringed man. 3-10 s: Harry to camera with the 3 numbers as on-screen text: 68% · 16 SHOTS · 3 ON TARGET, 3 GOALS]
-Alonso found Maresca's weak spot tonight, and it's this man here, the one nobody in a City shirt is watching.
+On Chelsea's first goal tonight, Cole Palmer's job was to stand next to the goalkeeper. That one idea is how Xabi Alonso got a 3-3 at the Etihad with a third of the ball, and City lost a Chelsea man in their own box twice more after it.
 City had sixty-eight per cent of the ball, sixteen shots and thirteen corners, and Chelsea scored with all three of their shots on target. Donnarumma didn't make a single save.
-So how does Alonso get a draw at the Etihad with a third of the ball? It happened three times, and I'll show you all three. Let's take a look.
+So where's the weak spot? Let's take a look.
 [EVIDENCE: ESPN FT: possession 67.9 v 32.1, shots 16 v 7, on target 6 v 3, corners 13 v 5, City saves 0]
 
 ## 3. Point 1: the weak spot (m1, m5, m6)
-All three Chelsea goals start the same way. The ball goes into a crowd in City's box, and the man who scores is the one nobody is looking at.
+All three Chelsea goals start the same way. The ball goes into a crowd in City's box, and the man who scores has got away from the City defender who should have him.
 Now look at Palmer, because this is the bit I want you to see. It's a deep free kick on twenty minutes, and he's standing right next to Donnarumma before it's even kicked. So what does that do?
 [PAUSE: m1, freeze as the ball is struck, ring Palmer + Donnarumma, camera behind → top]
 The keeper can't come for it cleanly, it turns into a scramble, and the second ball goes out to Chavarría, then to Neto, and Neto cuts it back.
@@ -47,7 +47,7 @@ Four minutes later, the third one. Estêvão goes down on the edge of the box wi
 [PAUSE: m6, freeze as the ball breaks, ring Palmer, zone of empty grass around him, camera tv → behind]
 Left foot, bottom corner. Then VAR checks him for offside, for what felt like forever, and it stands.
 [EVIDENCE: m6 from the clip; feed 78' "awarded following VAR Review"; Harry: an offside check on Palmer] [NEEDS CHECK: shot distance, see m6 note]
-Two of those goals look like they were planned on the training ground. A man on the keeper, a run to the near post. The third was chaos. But in all three, City lost the man who wasn't in the first fight for the ball.
+Two of those goals look like they were planned on the training ground. A man on the keeper, a run to the near post. The third was chaos. But in all three, a City defender lost the man who scored.
 And this was the week Alonso stood in front of the cameras and called Palmer and Rogers "a private matter". They scored two of the three.
 [EVIDENCE: Sky Sports News clip. Say only what Sky reported. No rumours.]
 
@@ -86,7 +86,7 @@ He missed City's first big chance of the night, and their last one.
 ## 8. Verdict (Harry to camera, about 20 s)
 The hero for me is Doku. Nothing in the first half, three chances made in nineteen minutes after the break, and Haaland's goal.
 (Alt: Palmer. On the keeper for the first, the man nobody picked up for the third.)
-So the villain is City's box when the ball is loose, because with thirteen corners and sixty-eight per cent of the ball they still lost the free man three times.
+So the villain is City's box when the ball is loose, because with thirteen corners and sixty-eight per cent of the ball they still lost the scorer three times.
 (Alt villain: Colwill's night: scored at one end, lost Haaland, own goal.)
 
 ## 9. End question
