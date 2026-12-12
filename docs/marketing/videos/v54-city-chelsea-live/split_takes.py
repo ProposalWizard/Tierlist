@@ -80,7 +80,7 @@ def script_pos(t, stem):
 
 # Frame.io 12 Dec ("cut all these types of pauses out", 5517): a silence inside a read longer than 0.5 s keeps only 0.3 s.
 # Measured on the audio itself (whisper folds pauses into the word before), voice pieces only, never a face piece.
-SILENCE = "silenceremove=stop_periods=-1:stop_duration=0.5:stop_threshold=-40dB:stop_silence=0.3"
+SILENCE = "silenceremove=stop_periods=-1:stop_duration=0.4:stop_threshold=-40dB:stop_silence=0.25"
 
 def cut(src, stem, parts, video):
     """Join the kept tries of one section (0.25 s of air around each) into LIVE/<stem>.mp4|.wav."""

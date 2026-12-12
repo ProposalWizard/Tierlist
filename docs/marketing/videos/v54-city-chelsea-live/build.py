@@ -145,29 +145,47 @@ def fix_words(ws):
 def time_left(p): return dur_of(p)
 
 # ---------- captions (Tifo style: label boxes, spoken word green) ----------
-def chunks(words, maxw=34):
+def chunks(words, maxw=34, gap=0.4):
+    """Caption chunks (caption-check.md fixes): no punctuation-only tokens, never over maxw characters, a break at any
+    pause over `gap` s, a break after a comma once past ~20 characters, and no one-word orphan at a sentence end."""
+    ws = [w for w in words if any(ch.isalnum() for ch in w[2])]
     out, cur = [], []
-    for w in words:
+    L = lambda ch: len(" ".join(x[2] for x in ch))
+    for k, w in enumerate(ws):
+        if cur and (L(cur + [w]) > maxw or w[0] - cur[-1][1] > gap): out.append(cur); cur = []
         cur.append(w)
-        if len(" ".join(x[2] for x in cur)) > maxw or w[2].endswith((".", "?", "!")): out.append(cur); cur = []
-    return out + ([cur] if cur else [])
+        if w[2].endswith((".", "?", "!")) or (w[2].endswith(",") and L(cur) >= 20): out.append(cur); cur = []
+    if cur: out.append(cur)
+    res = []
+    for c in out:   # a lone word: join the chunk before it when close in time and it still fits on two short lines
+        if len(c) == 1 and res and c[0][0] - res[-1][-1][1] <= gap and L(res[-1] + c) <= maxw + 12 and not res[-1][-1][2].endswith((".", "?", "!")):
+            res[-1] = res[-1] + c
+        else: res.append(c)
+    return res
 
 def draw_caption(im, words_abs, t, y, size):
+    """House captions (knowitball-explainer s4, Frame.io e95443b1): Poppins ExtraBold, a dark label box per line, the spoken
+    word on a green box, a small pop-in per chunk, max 2 lines, low and centred. `y` is the bottom of the block."""
     live = [c for c in words_abs if c[0][0] - 0.05 <= t <= c[-1][1] + 0.25]
     if not live: return
-    c = live[-1]; f = font("Poppins-ExtraBold", size); d = ImageDraw.Draw(im); W = im.width
+    c = live[-1]; pop = min(1.0, max(0.0, (t - (c[0][0] - 0.05)) / 0.12)); sz = int(size * (0.88 + 0.12 * F_ease(pop)))
+    f = font("Poppins-ExtraBold", sz); d = ImageDraw.Draw(im); W = im.width
     txt = [w[2] for w in c]; widths = [d.textlength(x, font=f) for x in txt]; sp = d.textlength(" ", font=f)
+    total = sum(widths) + sp * (len(widths) - 1); lim = min(W * 0.62, total / 2 + sp * 4) if total > W * 0.62 else W
     lines, cur, cw = [], [], 0
     for i, wd in enumerate(widths):
-        if cur and cw + sp + wd > W * 0.8: lines.append(cur); cur, cw = [], 0
+        if cur and cw + sp + wd > lim and len(lines) < 1: lines.append(cur); cur, cw = [], 0
         cur.append(i); cw += (sp if len(cur) > 1 else 0) + wd
     lines.append(cur)
+    lh = sz + 26; y0 = y - lh * len(lines)
     for li, ln in enumerate(lines):
-        lw = sum(widths[i] for i in ln) + sp * (len(ln) - 1); x = W / 2 - lw / 2; yy = y + li * (size + 22)
-        d.rectangle([x - 18, yy - 10, x + lw + 18, yy + size + 12], fill=WHITE)
+        lw = sum(widths[i] for i in ln) + sp * (len(ln) - 1); x = W / 2 - lw / 2; yy = y0 + li * lh
+        d.rounded_rectangle([x - 20, yy - 8, x + lw + 20, yy + sz + 14], radius=10, fill=(16, 16, 20))
         for i in ln:
-            col = GREEN if c[i][0] <= t <= c[i][1] + 0.08 else DARK
-            d.text((x, yy), txt[i], font=f, fill=col); x += widths[i] + sp
+            end = min(c[i][1] + 0.08, c[i + 1][0] if i + 1 < len(c) else c[i][1] + 0.08)
+            on = c[i][0] <= t <= end
+            if on: d.rounded_rectangle([x - 8, yy - 2, x + widths[i] + 8, yy + sz + 8], radius=8, fill=GREEN)
+            d.text((x, yy), txt[i], font=f, fill=DARK if on else WHITE); x += widths[i] + sp
 
 # ---------- plain cards ----------
 _bg_cache = {}
@@ -642,8 +660,8 @@ def render_frame(secs, specs, caps, m, gi, W, H, face, moments, short=False):
     if s.get("push") and t - s["t0"] < PUSH:   # the house transition: a 0.3 s push-in into the new section
         e = F_ease(min(1.0, (t - s["t0"]) / PUSH)); z = 1.07 - 0.07 * e
         if z > 1.001: cw, ch = int(W / z), int(H / z); im = im.crop(((W - cw) // 2, (H - ch) // 2, (W - cw) // 2 + cw, (H - ch) // 2 + ch)).resize((W, H), Image.BILINEAR)
-    if land: draw_caption(im, caps, t, H - 150, 52)
-    else: draw_caption(im, caps, t, int(H * 0.74), 60)
+    if land: draw_caption(im, caps, t, H - 70, 46)
+    else: draw_caption(im, caps, t, int(H * 0.74) + 86, 60)
     return im
 
 _PH = {}
