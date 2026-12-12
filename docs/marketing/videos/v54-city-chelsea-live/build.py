@@ -521,7 +521,11 @@ def plan_long(m, W=1920, H=1080):
         wav, d, words = voice(oq); secs.append(dict(kind="face", src=oq, dur=d + 0.1, wav=wav, words=words))
     secs.append(dict(kind="end", dur=3.0))
     t = 0
-    for s in secs: s["t0"] = t; t += s["dur"]
+    for j, s in enumerate(secs):
+        s["t0"] = t; t += s["dur"]
+        # THE house transition (Frame.io 12 Dec, 3901): one quick push-in + a soft whoosh where the video changes
+        # section (a new moment, graphics <-> facecam). Hard cuts inside a section. No musical stings, no cards.
+        if j and s["kind"] != "end" and (s["kind"] != secs[j - 1]["kind"] or s["kind"] == "moment"): s["push"] = True
     return secs, specs
 
 def plan_short(m, W=1080, H=1920):
@@ -628,6 +632,9 @@ def render_frame(secs, specs, caps, m, gi, W, H, face, moments, short=False):
         else:
             names = [m.get("chapters", {}).get(k_, x.get("title", "")[:22]) for k_, x in zip(m["moments"], specs)]
             chapter_bar(im, s["i"], len(specs), names, u / s["dur"])
+    if s.get("push") and t - s["t0"] < PUSH:   # the house transition: a 0.3 s push-in into the new section
+        e = F_ease(min(1.0, (t - s["t0"]) / PUSH)); z = 1.07 - 0.07 * e
+        if z > 1.001: cw, ch = int(W / z), int(H / z); im = im.crop(((W - cw) // 2, (H - ch) // 2, (W - cw) // 2 + cw, (H - ch) // 2 + ch)).resize((W, H), Image.BILINEAR)
     if land: draw_caption(im, caps, t, H - 150, 52)
     else: draw_caption(im, caps, t, int(H * 0.74), 60)
     return im
@@ -715,6 +722,7 @@ def _spaced(d, xy, text, f, fill, sp=6, anchor="mm"):
     x = x - w / 2 if anchor[0] == "m" else (x - w if anchor[0] == "r" else x)
     for c in text: d.text((x, y), c, font=f, fill=fill, anchor="lm"); x += d.textlength(c, font=f) + sp
 
+PUSH = 0.3   # seconds of the house push-in transition
 MIN_SHOT = 1.2   # Frame.io 12 Dec (3493): no shot shorter than this unless it is meant to be
 def min_shot(beats, end=1e9):
     """Drop any beat that would be on screen for less than MIN_SHOT (the next beat, the one being said, takes over)."""
@@ -871,6 +879,17 @@ def mix_long(secs, total, out_wav):
             st = s["t0"] + s.get("voff", 0); ins += ["-i", s["wav"]]; n = len(ins) // 2 - 1
             # each clip levelled on its own first (Frame.io 12 Dec: "make sure my voice is same volume throughout")
             fl.append(f"[{n}:a]loudnorm=I=-17:TP=-2:LRA=7,aresample=48000,adelay={int(st * 1000)}|{int(st * 1000)},apad[v{n}]"); vi.append(f"[v{n}]")
+    # the house transition's sound: a soft pink-noise whoosh into each pushed section (+ a quiet kick into a new moment)
+    wh = f"{LIVE}/cache/whoosh.wav"
+    if not os.path.exists(wh):
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "anoisesrc=d=0.45:c=pink:a=0.5", "-af",
+                        "highpass=f=400,lowpass=f=2800,afade=t=in:d=0.3,afade=t=out:st=0.3:d=0.15", "-ar", "48000", "-ac", "1", wh], check=True)
+    kick = REPO + "/public/sfx/kick-soft.mp3"
+    for s in secs:
+        if not s.get("push"): continue
+        for src, vol, lead in ((wh, 0.22, 0.3),) + (((kick, 0.12, 0.0),) if s["kind"] == "moment" and os.path.exists(kick) else ()):
+            st = max(0.0, s["t0"] - lead); ins += ["-i", src]; n = ins.count("-i") - 1
+            fl.append(f"[{n}:a]aresample=48000,volume={vol},adelay={int(st * 1000)}|{int(st * 1000)},apad[f{n}]"); vi.append(f"[f{n}]")
     ins += ["-stream_loop", "-1", "-i", music]; mn = ins.count("-i") - 1
     cold = next((s["t0"] + s["dur"] for s in secs if s["kind"] == "coldfreeze"), 0)
     # Frame.io 12 Dec (frame 12): "start music from 0 and scale it with interest in the script - louder slightly when no VO".
