@@ -33,7 +33,7 @@ So where's the weak spot? Let's take a look.
 
 ## 3. Point 1: the weak spot (m1, m5, m6)
 All three Chelsea goals start the same way. The ball goes into a crowd in City's box, and the man who scores has got away from the City defender who should have him.
-Now look at Palmer, because this is the bit I want you to see. It's a deep free kick on twenty minutes, and he's standing right next to Donnarumma before it's even kicked. So what does that do?
+So let's go back to that first goal, because this is the bit I want you to see. It's a deep free kick on twenty minutes, and look at Palmer. He's standing right next to Donnarumma before it's even kicked. So what does that do?
 [PAUSE: m1, freeze as the ball is struck, ring Palmer + Donnarumma, camera behind → top]
 The keeper can't come for it cleanly, it turns into a scramble, and the second ball goes out to Chavarría, then to Neto, and Neto cuts it back.
 And if you look at Colwill, a centre back, he's free in the six-yard box, because every City shirt is watching the ball.
@@ -63,7 +63,7 @@ In the first half Doku didn't set up a single shot. In the second he set up thre
 [EVIDENCE: feed assists, none before HT; 52', 70', 71']
 Watch Colwill. Doku takes Palestra on at the byline and pulls it back.
 [PAUSE: m3, freeze as Doku plays it across, ring Haaland, red line between Chelsea's centre backs, camera behind → top]
-Colwill is watching the ball, and Haaland drifts off his shoulder towards the penalty spot. Twenty-two minutes after the miss, he doesn't miss this one.
+Colwill is watching the ball, and Haaland drifts off his shoulder towards the penalty spot. So Chelsea lose a man in their box too, and twenty-two minutes after the miss, Haaland doesn't miss this one.
 [EVIDENCE: m3 from the clip; Harry confirmed Colwill and Palestra]
 Ten minutes later it's 2-1, and it's the man Maresca sent on.
 City win a corner, Chelsea clear it, City keep the ball, and Anderson's ball across goal is going wide. Watch Ndiaye. He's gambled on the far post, and Palestra is a step behind him.
@@ -86,11 +86,11 @@ He missed City's first big chance of the night, and their last one.
 ## 8. Verdict (Harry to camera, about 20 s)
 The hero for me is Doku. Nothing in the first half, three chances made in nineteen minutes after the break, and Haaland's goal.
 (Alt: Palmer. On the keeper for the first, the man nobody picked up for the third.)
-So the villain is City's box when the ball is loose, because with thirteen corners and sixty-eight per cent of the ball they still lost the scorer three times.
+So the villain is City's marking in their own box, because with thirteen corners and sixty-eight per cent of the ball they still lost the scorer three times.
 (Alt villain: Colwill's night: scored at one end, lost Haaland, own goal.)
 
 ## 9. End question
-Is this a set-piece problem Maresca can coach out of City, or does it come with playing this way? And as always, if I've left anything out, drop it below.
+Is this a marking problem Maresca can coach out of City, or does it come with playing this way? And as always, if I've left anything out, drop it below.
 
 ---
 ## Do not say
