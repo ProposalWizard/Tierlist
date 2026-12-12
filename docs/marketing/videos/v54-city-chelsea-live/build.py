@@ -323,6 +323,13 @@ def extra_secs(m, where):
         if e.get("at") != where: continue
         wav = words = None; vd = 0; vo = find(e["vo"]) if e.get("vo") else None
         if vo: wav, vd, words = voice(vo)
+        if e.get("split") and words:   # the Doku split's beats on his words (cue_* keys), not fixed seconds
+            sp = dict(e["split"])
+            for k_ in ("off", "on", "photo", "halves"):
+                if sp.get(f"cue_{k_}"):
+                    c = cue(words, sp[f"cue_{k_}"], end=False)
+                    if c is not None: sp[f"{k_}_at"] = round(c - 0.05, 2)
+            e = dict(e, split=sp)
         out.append(dict(kind="x_" + e["kind"], x=e, dur=max(e.get("min", 5.0), vd + 0.8), wav=wav, words=words, voff=0.4))
     return out
 

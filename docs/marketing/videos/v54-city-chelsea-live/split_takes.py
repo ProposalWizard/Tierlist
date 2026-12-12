@@ -78,15 +78,22 @@ def script_pos(t, stem):
         if b[i:i + len(a)] == a: return i
     return difflib.SequenceMatcher(None, b, a).find_longest_match(0, len(b), 0, len(a)).a
 
+# Frame.io 12 Dec ("cut all these types of pauses out", 5517): a silence inside a read longer than 0.5 s keeps only 0.3 s.
+# Measured on the audio itself (whisper folds pauses into the word before), voice pieces only, never a face piece.
+SILENCE = "silenceremove=stop_periods=-1:stop_duration=0.5:stop_threshold=-40dB:stop_silence=0.3"
+
 def cut(src, stem, parts, video):
     """Join the kept tries of one section (0.25 s of air around each) into LIVE/<stem>.mp4|.wav."""
     tmp = []
     for j, t in enumerate(parts):
         a, b = max(0, t["t0"] - 0.25), t["t1"] + 0.35; o = f"{LIVE}/_part_{stem}_{j}.{'mp4' if video else 'wav'}"
         cmd = ["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{a:.3f}", "-to", f"{b:.3f}", "-i", t.get("src", src)]
+        if video and t.get("dur_") and not t.get("face"): cmd += ["-t", f"{t['dur_']:.3f}"]   # keeps the face file in step with the trimmed voice
+        trim = not video and not t.get("face") and not t.get("keep_pauses")
         cmd += (["-vf", "scale=1280:720,fps=30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2"]
-                if video else ["-vn", "-ac", "1", "-ar", "48000"])
+                if video else ["-vn"] + (["-af", SILENCE] if trim else []) + ["-ac", "1", "-ar", "48000"])
         subprocess.run(cmd + [o], check=True); tmp.append(o)
+        if not video: t["dur_"] = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", o], capture_output=True, text=True).stdout)
     out = f"{LIVE}/{stem}.{'mp4' if video else 'wav'}"
     if len(tmp) == 1: os.replace(tmp[0], out)
     else:
@@ -169,7 +176,7 @@ def hand(src, plan_file):
             # video, plus where in the voice file his face should show
             print(cut(src, stem + "_v", parts, True)); rng, acc = [], 0.0
             for t in parts:
-                d = (t["t1"] + 0.35) - (t["t0"] - 0.25)
+                d = t.get("dur_") or (t["t1"] + 0.35) - (t["t0"] - 0.25)
                 if t["face"]: rng.append([round(acc + 0.1, 2), round(acc + d - 0.1, 2)])
                 acc += d
             json.dump(rng, open(fj, "w"))

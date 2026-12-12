@@ -477,7 +477,11 @@
     "photo": ".recordings/v54-sky/stills/haaland52_close-cross_38.5.png",
     "credit": "Broadcast still, for analysis",
     "photo_at": 5.8,
-    "halves_at": 9.3
+    "halves_at": 9.3,
+    "cue_off": "took semenyo|semenyo off|took some",
+    "cue_on": "ndiaye on|putting|and you're",
+    "cue_photo": "you can see where|where city's",
+    "cue_halves": "in the first half|first half"
    }
   }
  ],
