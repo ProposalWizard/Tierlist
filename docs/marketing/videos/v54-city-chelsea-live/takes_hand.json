@@ -135,9 +135,10 @@
  ],
  "vo_doku": [
   {
-   "from": "so what changed at halftime",
+   "from": "what changed at halftime",
    "to": "came from after that",
-   "after": 877
+   "after": 877,
+   "_why": "Frame.io 4986 'cut weird audio': the clipped 'so' after 'best take'"
   },
   {
    "from": "in the first half Docu didn't set up a single shot",
