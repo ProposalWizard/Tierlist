@@ -1,0 +1,110 @@
+"""Split Harry's one-take recording of the long script into the files build.py reads (12 Dec 2026).
+
+  python3 split_takes.py <recording.mp4> [--plan]
+
+The recording is one long take: he says "Take N" before each try and "BEST TAKE" after the one to keep.
+1. Transcribe it (faster-whisper small.en, word times; the audio is decoded with ffmpeg to numpy).
+2. Cut it into tries at each "take <number>" and keep the try just before each "best take" (both markers stripped).
+3. Match each kept try to the script sections in guide_voice.LINES (by words in common) and write:
+     .recordings/v54-live/<stem>.mp4   for the facecam sections (open, end, outro): picture + sound
+     .recordings/v54-live/<stem>.wav   for the voice sections (vo_*)
+   A section with no "best take" falls back to his LAST try that matches it, and is listed as such.
+--plan prints the matching only. Everything written lands next to Harry's other files and wins over guide/.
+"""
+import difflib, json, os, re, subprocess, sys
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(HERE + "/../../../..")
+LIVE = os.environ.get("V54_LIVE", REPO + "/.recordings/v54-live")
+sys.path.insert(0, HERE)
+from guide_voice import LINES, FACECAM
+
+def norm(w): return re.sub(r"[^a-z0-9]", "", w.lower())
+
+def transcribe(src):
+    cache = src + ".words.json"
+    if os.path.exists(cache): return json.load(open(cache))
+    from faster_whisper import WhisperModel
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", src, "-vn", "-f", "f32le", "-ac", "1", "-ar", "16000", "-"], capture_output=True).stdout
+    mdl = WhisperModel("small.en", device="cpu", compute_type="int8", cpu_threads=4)
+    segs, _ = mdl.transcribe(np.frombuffer(raw, np.float32), word_timestamps=True, vad_filter=True, language="en",
+                             initial_prompt="Take one. Maresca, Alonso, Palmer, Donnarumma, Colwill, Neto, Rogers, Haaland, Ndiaye, Doku, Martinez. Best take.")
+    words = [(w.start, w.end, w.word.strip()) for s in segs for w in s.words]
+    json.dump(words, open(cache, "w")); return words
+
+NUM = {"one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen",
+       "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "thirty", "forty", "fifty"}
+def markers(words):
+    """-> list of (kind, i0, i1): 'take' = "take <n>", 'best' = "best take"."""
+    out = []; n = [norm(w[2]) for w in words]
+    for i in range(len(n) - 1):
+        if n[i] == "best" and n[i + 1] in ("take", "takes"): out.append(("best", i, i + 1))
+        elif n[i] in ("take", "takes") and (n[i + 1].isdigit() or n[i + 1] in NUM) and not (i > 0 and n[i - 1] == "best"): out.append(("take", i, i + 1))
+    return out
+
+def tries(words):
+    """Every try = the words between one marker and the next, with flags: best (followed by BEST TAKE)."""
+    mk = markers(words); out = []; cuts = [(-1, -1, None)] + [(a, b, k) for k, a, b in mk] + [(len(words), len(words), None)]
+    for (a0, b0, k0), (a1, b1, k1) in zip(cuts, cuts[1:]):
+        seg = words[b0 + 1:a1]
+        if len(seg) < 3: continue
+        out.append(dict(words=seg, t0=seg[0][0], t1=seg[-1][1], best=(k1 == "best"), text=" ".join(w[2] for w in seg)))
+    return out
+
+def score(text, stem):
+    a = [norm(x) for x in text.split() if norm(x)]; b = [norm(x) for x in " ".join(LINES[stem]).split() if norm(x)]
+    sm = difflib.SequenceMatcher(None, a, b, autojunk=False); m = sum(x.size for x in sm.get_matching_blocks())
+    return m / max(1, len(a)), m / max(1, len(b))   # how much of the try is this section, how much of the section the try covers
+
+def assign(trs):
+    for t in trs:
+        sc = {s: score(t["text"], s) for s in LINES}
+        t["stem"] = max(sc, key=lambda s: sc[s][0] + 0.5 * sc[s][1]); t["prec"], t["cover"] = sc[t["stem"]]
+    plan, notes = {}, []
+    for stem in LINES:
+        mine = [t for t in trs if t["stem"] == stem and t["prec"] > 0.45]
+        best = [t for t in mine if t["best"]]
+        if best:   # one section may be recorded in parts: keep each part's best try, in script order
+            plan[stem] = sorted(best, key=lambda t: script_pos(t, stem))
+        elif mine:
+            full = [t for t in mine if t["cover"] > 0.7] or mine
+            plan[stem] = [full[-1]]; notes.append(f"{stem}: no BEST TAKE, used his last {'full ' if full[-1]['cover'] > 0.7 else ''}try ({full[-1]['t0']:.1f}-{full[-1]['t1']:.1f} s)")
+        else: notes.append(f"{stem}: NOT RECORDED (guide voice stays)")
+    return plan, notes
+
+def script_pos(t, stem):
+    b = [norm(x) for x in " ".join(LINES[stem]).split()]; a = [norm(x) for x in t["text"].split()][:4]
+    for i in range(len(b)):
+        if b[i:i + len(a)] == a: return i
+    return difflib.SequenceMatcher(None, b, a).find_longest_match(0, len(b), 0, len(a)).a
+
+def cut(src, stem, parts, video):
+    """Join the kept tries of one section (0.25 s of air around each) into LIVE/<stem>.mp4|.wav."""
+    tmp = []
+    for j, t in enumerate(parts):
+        a, b = max(0, t["t0"] - 0.25), t["t1"] + 0.35; o = f"{LIVE}/_part_{stem}_{j}.{'mp4' if video else 'wav'}"
+        cmd = ["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{a:.3f}", "-to", f"{b:.3f}", "-i", src]
+        cmd += (["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", "-b:a", "192k"] if video else ["-vn", "-ac", "1", "-ar", "48000"])
+        subprocess.run(cmd + [o], check=True); tmp.append(o)
+    out = f"{LIVE}/{stem}.{'mp4' if video else 'wav'}"
+    if len(tmp) == 1: os.replace(tmp[0], out)
+    else:
+        lst = f"{LIVE}/_parts_{stem}.txt"; open(lst, "w").write("".join(f"file '{p}'\n" for p in tmp))
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst] + (["-c", "copy"] if video else []) + [out], check=True)
+        for p in tmp + [lst]: os.remove(p)
+    return out
+
+def main():
+    src = sys.argv[1]; words = transcribe(src); trs = tries(words)
+    print(f"{len(words)} words, {len(trs)} tries, {sum(t['best'] for t in trs)} marked BEST TAKE")
+    plan, notes = assign(trs)
+    for stem, parts in plan.items():
+        for t in parts: print(f"{stem:9s} {t['t0']:7.1f}-{t['t1']:7.1f} {'BEST' if t['best'] else 'last'} prec {t['prec']:.2f} cover {t['cover']:.2f} | {t['text'][:110]}")
+    for n in notes: print("NOTE", n)
+    json.dump({s: [dict(t0=t["t0"], t1=t["t1"], best=t["best"], text=t["text"]) for t in p] for s, p in plan.items()},
+              open(f"{LIVE}/takes_plan.json", "w"), indent=1)
+    if "--plan" in sys.argv: return
+    for stem, parts in plan.items(): print(cut(src, stem, parts, stem in FACECAM))
+
+if __name__ == "__main__":
+    main()

@@ -25,6 +25,7 @@ import poses as P
 FONTS = REPO + "/.recordings/fonts"
 def font(n, size): return ImageFont.truetype(f"{FONTS}/{n}.ttf", size)
 GX = 52.5
+MARKS = True   # the bottom ILLUSTRATION / PAUSED marks; the vertical short sets False and draws its own in the safe area
 
 # ---------- kits ----------
 def load_match():
@@ -237,7 +238,7 @@ def frame(mo, t, camname, W, H, labels=True, arrows=None, note=None, ana=None):
                 if abs(px - h[0]) < 190 and abs(py - y) < 52: y = py - 54
             placed.append((h[0], y)); tag(im, cam, J, a["name"].upper(), tuple(m["kits"][a["team"].replace("_gk", "")]["tag"]), y)
     d = ImageDraw.Draw(im); f = font("Poppins-ExtraBold", 22 if W > H else 26)
-    d.text((W - 24, H - 22), "ILLUSTRATION", font=f, fill=(255, 255, 255, 150), anchor="rd")
+    if MARKS: d.text((W - 24, H - 22), "ILLUSTRATION", font=f, fill=(255, 255, 255, 150), anchor="rd")
     if note:
         f = font("Poppins-ExtraBold", 54 if W > H else 58); lines = wrap(note, f, W * 0.8)
         y = int(H * (0.12 if W > H else 0.58))
@@ -328,7 +329,7 @@ def analysis_draw(im, mo, cam, t, men, ana, stage):
         if k < 1:
             a = L.getchannel("A").point(lambda v: int(v * k)); L.putalpha(a)
         base = Image.alpha_composite(base, L)
-    if stage == "over":   # small PAUSED chip so the viewer knows the play is frozen
+    if stage == "over" and MARKS:   # small PAUSED chip so the viewer knows the play is frozen
         d = ImageDraw.Draw(base); f = font("Poppins-ExtraBold", 22 if W > H else 26)
         d.rounded_rectangle([24, H - 62, 24 + d.textlength("PAUSED", font=f) + 56, H - 20], radius=10, fill=(16, 16, 24))
         d.rectangle([40, H - 52, 46, H - 30], fill=ACOL["yellow"]); d.rectangle([52, H - 52, 58, H - 30], fill=ACOL["yellow"])
@@ -487,7 +488,7 @@ def board_frame(mo, t, W, H, ana):
                 d2.text((66, y + ff.size / 2 + 2), ln, font=ff, fill=(16, 16, 24), anchor="lm"); y += ff.size + 26
         comp(L, k)
     d = ImageDraw.Draw(im); f = font("Poppins-ExtraBold", 22 if W > H else 26)
-    d.text((W - 24, H - 22), "ILLUSTRATION", font=f, fill=(255, 255, 255, 150), anchor="rd")
+    if MARKS: d.text((W - 24, H - 22), "ILLUSTRATION", font=f, fill=(255, 255, 255, 150), anchor="rd")
     return im.convert("RGB")
 
 def render(spec, out_mp4, W=1920, H=1080, jobs=4, plan=None):
