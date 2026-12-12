@@ -39,7 +39,7 @@ Twenty minutes after missing from six yards, he doesn't miss this one.
 Watch Ndiaye. The man Maresca sent on at half time is the one left free at the corner, and he finishes from close range.
 
 ## The second half in numbers
-From the 37th minute to the 74th, City had nine shots and Chelsea had two, and Chelsea didn't put one on target.
+Chelsea's only shot on target all game was the goal, in the twentieth minute. From the 37th minute to the 74th City had nine shots to Chelsea's two.
 
 ## Verdict and end question: at FT
 Hero: Maresca's half-time change (or Anderson; Harry: "a monster half"). Villain: Colwill or Chelsea's defending.
