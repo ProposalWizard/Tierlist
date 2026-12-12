@@ -1,0 +1,6 @@
+{
+ "_note": "Worked out 12 Dec 2026 from docs/marketing/videos/v53-every-city-chelsea/data/h2h_pl.csv (58 PL games, each checked in verify.csv: 2-3 sources agree). Chelsea's last PL win over City: Man City 1-2 Chelsea, 8 May 2021 (engsoccerdata + football-data + ESPN). Since then 10 games: City 7 wins, 3 draws.",
+ "home_wins": 21, "draws": 10, "away_wins": 27,
+ "headline": "CHELSEA LEAD IT 27–21",
+ "facts": ["Goals: City 68  ·  Chelsea 78", "But Chelsea haven't won in the last 10 (since May 2021)"]
+}
