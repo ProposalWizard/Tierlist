@@ -638,12 +638,14 @@ def _fixw(w):
     import re; m = re.match(r"^(\W*)(.*?)(\W*)$", w); core = m.group(2); key = core[:1].upper() + core[1:]
     return m.group(1) + CAP_FIX[key] + m.group(3) if key in CAP_FIX and CAP_FIX[key][-1:].isalpha() else w
 SEQ_FIX = [  # whisper wrote this stretch lower case with no stops (v9 take track): put the sentence back, word for word
+    ('play of the year for the second year running around christmas he scored eight in six',      # 'young' falls under the loudness cut
+     'Young\u00a0Player of the Year for the second year running. Around Christmas he scored 8 in 6.'),
     ('before he turned 21 Dele had a hand in 40 premier league goals lampard had 15 at that age jerrard 13 becum 12 so all three of them together equals the same amount as Dele Alli but',
      'Before he turned 21, Dele had a hand in 40 Premier League goals. Lampard had 15 at that age, Gerrard 13, Beckham 12. So all three of them together equals the same amount as Dele Alli. But')]
 def fix_seq(ws):
     """ws = [(word, a, b)]; replaces whole word runs from SEQ_FIX, keeping each word's times."""
     for old, new in SEQ_FIX:
-        o, n = old.split(), new.split(); assert len(o) == len(n)
+        o, n = old.split(' '), new.split(' '); assert len(o) == len(n)
         for i in range(len(ws) - len(o) + 1):
             if [w[0] for w in ws[i:i + len(o)]] == o:
                 for k in range(len(o)): ws[i + k] = (n[k],) + tuple(ws[i + k][1:])

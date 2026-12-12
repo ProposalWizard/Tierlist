@@ -18,7 +18,7 @@ Subscribe for more football analysis like this.
 1:52 Dele vs Bellingham
 2:20 What happened next
 
-Photos: Premier League, Tottenham Hotspur, LaLiga. Stats: Premier League, Opta, Wikipedia. 3D scenes are illustrations.
+Photos: Premier League, Tottenham Hotspur, LaLiga. Interview: The Overlap. Stats: Premier League, Opta, Wikipedia. 3D scenes are illustrations.
 
 #DeleAlli #Tottenham #PremierLeague #Bellingham #Football
 
