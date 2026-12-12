@@ -36,3 +36,25 @@ C) 40 (correct)
 D) 51
 Show from 0:52 ("So how good were his numbers, really?"), hide at 1:05, just before he says "40" (1:06). 13 s on screen.
 Backup if YouTube allows a second one: Bellingham's first season at Real Madrid, aged 20: how many league goals? A) 9  B) 14  C) 19 (correct)  D) 24. Show 1:54 (the reveal), hide 2:02, before "19" (2:03).
+
+## Short (v3)
+TITLE
+Was Prime Dele Alli Better Than Bellingham?
+
+DESCRIPTION
+Dele at 20: 18 league goals in 37 games, as a midfielder. Bellingham at 20: 19 in 28. Who was better? Full video on the channel.
+
+#DeleAlli #Bellingham #PremierLeague #Tottenham #Shorts
+
+TAGS
+dele alli, prime dele alli, dele alli vs bellingham, jude bellingham, dele alli 2016/17, tottenham, spurs, real madrid, premier league, football shorts, football analysis, knowitball
+
+QUIZ
+Question: Before he turned 21, how many Premier League goals did Dele have a hand in?
+A) 25
+B) 32
+C) 40 (correct)
+D) 51
+Show from 0:14 ("Around Christmas"), hide at 0:20, just before he says "40" (0:20.3).
+LINK: set the short's related video to the long one (Dele Alli: Prime Dele Alli Was Better Than You Remember).
+
