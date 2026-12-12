@@ -67,7 +67,9 @@ def time_holds(sp, words, voff, start):
     lc = cue(words, sp.get("lead_until"))
     holds = sorted(sp.get("analysis", []), key=lambda a: a["t"])   # all of them (long=True)
     if lc is not None and not (holds and holds[0]["t"] <= 0.05):
-        lead = [(0.0, sp.get("live_cam", "tv"), False, None, None)] * max(0, int((voff + lc + 0.2 - start) * FPS))
+        nl = max(0, int((voff + lc + 0.2 - start) * FPS))   # before the play: a moving board, not a frozen frame (Frame.io 12 Dec)
+        lead = [(0.0, sp.get("live_cam", "tv"), False, None, None, dict(board=True, lead=True, n=nl, age=j / FPS, draw=[], minute=sp.get("minute", "")))
+                for j in range(nl)]
     for k, a in enumerate(holds):
         plan = P3.shots(sp, W_L, H_L, long=True)
         starts = [j for j, p in enumerate(plan) if len(p) > 5 and p[5] and p[5]["age"] == 0]

@@ -360,7 +360,7 @@ def shots(spec, W, H, long=False):
             for j in range(n):
                 u = max(0.0, min(1.0, (j / max(1, n - 1) - m0) / (m1 - m0))); u = u * u * u * (u * (u * 6 - 15) + 10)
                 ana = dict(draw=a.get("draw", []), age=j / fps)
-                if long and a.get("board"): ana.update(board=True, n=n, minute=spec.get("minute", ""))   # long video only
+                if long and a.get("board", True): ana.update(board=True, n=n, minute=spec.get("minute", ""))   # long video only (every hold, Frame.io 12 Dec)
                 out.append((a["t"], ("blend", cf, ct, u), False, None, None, ana))
             live_cam = a.get("cam_after", ct)
         out.append((t, live_cam, False, None, None))
@@ -383,13 +383,34 @@ def is_live(p):
     """A real-speed frame (not the replay, not an analysis hold)."""
     return not p[2] and (len(p) < 6 or p[5] is None)
 
+HOLD_CYCLE, HOLD_BOARD, REPLAY, REPLAY_SPEED = 7.5, 5.0, 2.5, 0.75
+def _hold_times(t0, age, n, lead=False):
+    """A long-video hold never sits still (Frame.io 12 Dec: "never just be static like this for 12 seconds", "change the
+    shot every 5-7 seconds"). -> (board time, 3D time or None, 3D camera). In each 7.5 s cycle: the board 5 s (1.2 s on
+    the frozen moment, then the lead-up replayed at 0.75x, then back on the moment), then 2.5 s of slow 3D from behind.
+    The last few seconds always land on the frozen moment, so the cut back to the live play is clean."""
+    a = age - 0.7
+    if a <= 0: return t0, None, None
+    ci, c = int(a // HOLD_CYCLE), a % HOLD_CYCLE; cstart = 0.7 + ci * HOLD_CYCLE; rl = REPLAY / REPLAY_SPEED
+    if lead or t0 < 1.0:   # before the play (or a pause at the very start): the shape drifts forward slowly, a 3D look every cycle
+        tb = t0 + min(1.6, a * 0.12) * (1 - F.ease(min(1, max(0, (age - (n - 1.2)) / 1.0))))
+        if c >= HOLD_BOARD and n - age > 2.0: return tb, tb, "behind"
+        return tb, None, None
+    if c >= HOLD_BOARD and n - (cstart + HOLD_BOARD) >= HOLD_CYCLE - HOLD_BOARD + 1.2:
+        return t0, max(0.0, t0 - 1.6 + (c - HOLD_BOARD) * 0.64), ("behind" if ci % 2 == 0 else "tv")
+    r = c - 1.2
+    if r < 0 or r > rl or n - (cstart + 1.2) < rl + 0.8: return t0, None, None
+    return max(0.0, t0 - REPLAY + r * REPLAY_SPEED), None, None
+
 def plan_frame(mo, p, W, H):
     ana = p[5] if len(p) > 5 else None
-    if ana and ana.get("board"):   # a hold with "board": true (long video): 3D freeze -> cross-fade to the board -> back
+    if ana and ana.get("board"):   # a hold (long video): 3D freeze -> cross-fade to the moving board -> back
         n = ana["n"] / 30; age = ana["age"]; bw = min(max((age - 0.7) / 0.45, 0), 1, max((n - age - 0.15) / 0.45, 0))
-        if bw >= 1: return board_frame(mo, p[0], W, H, ana)
+        tb, t3, cam = _hold_times(p[0], age, n, ana.get("lead"))
+        if t3 is not None: return frame(mo, t3, cam, W, H, False, None, None, dict(ana, draw=[o for o in ana["draw"] if "text" not in o]))
+        if bw >= 1: return board_frame(mo, tb, W, H, ana)
         im = frame(mo, p[0], p[1], W, H, p[2], p[3], p[4], dict(ana, draw=[o for o in ana["draw"] if "text" in o]))
-        return im if bw <= 0 else Image.blend(im, board_frame(mo, p[0], W, H, ana), F.ease(bw))
+        return im if bw <= 0 else Image.blend(im, board_frame(mo, tb, W, H, ana), F.ease(bw))
     return frame(mo, p[0], p[1], W, H, p[2], p[3], p[4], ana)
 
 # ---------- the tactics board: the same moment seen straight from above, flat discs (Harry, 12 Dec: like Football Made Simple) ----------
