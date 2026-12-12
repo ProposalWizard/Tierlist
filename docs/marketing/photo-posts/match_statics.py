@@ -94,18 +94,21 @@ def poll(m):
     shade_band(im, 640, 1350, 235); d = ImageDraw.Draw(im); mark(im)
     pp.paste(im, pp.fit_italic("WHO WINS TODAY?", 120, WHITE, W - 90, shadow=DEEP, sw=4), W / 2, 600, "mt")
     pill(d, f"{m['home'].upper()} v {m['away'].upper()}  ·  {m['kickoff_line']}", 800)
-    opts = ((pp.emoji_img("👍", 120), m["home"], m["home"].upper()), (pp.emoji_img("❤️", 120), None, "DRAW"), (pp.emoji_img("😮", 120), m["away"], m["away"].upper()))
-    for i, (em, club, lab) in enumerate(opts):
+    # Harry, 12 Dec 2026: "change the heart and shock face to comment and share" -> Like = home, Comment = draw, Share = away
+    opts = ((pp.emoji_img("👍", 96), m["home"], m["home"].upper(), "LIKE"), (pp.emoji_img("💬", 96), None, "DRAW", "COMMENT"),
+            (pp.emoji_img("↪️", 96), m["away"], m["away"].upper(), "SHARE"))
+    for i, (em, club, lab, act) in enumerate(opts):
         cx = 190 + i * 350; cy = 1010
         lay = Image.new("RGBA", (300, 330), (0, 0, 0, 0)); ImageDraw.Draw(lay).rounded_rectangle([0, 0, 299, 329], radius=28, fill=(26, 0, 34, 220), outline=(255, 255, 255, 70), width=2)
         im.alpha_composite(lay, (int(cx - 150), cy - 140))
-        im.alpha_composite(em, (int(cx - em.width / 2), cy - 120))
+        im.alpha_composite(em, (int(cx - em.width / 2), cy - 128))
+        ImageDraw.Draw(im).text((cx, cy - 6), act, font=INT(24, "ExtraBold"), fill=CYAN, anchor="mm")
         if club: badge_disc(im, club, cx, cy + 70, 46)
         else: ImageDraw.Draw(im).text((cx, cy + 70), "=", font=ANT(80), fill=WHITE, anchor="mm")
         f = INT(30, "ExtraBold"); dd = ImageDraw.Draw(im)
         while dd.textlength(lab, font=f) > 270: f = INT(f.size - 2, "ExtraBold")
         dd.text((cx, cy + 152), lab, font=f, fill=WHITE, anchor="mm")
-    ImageDraw.Draw(im).text((W / 2, 1272), "React to vote  ·  score in the comments 👇".replace(" 👇", ""), font=INT(32, "Bold"), fill=SOFT, anchor="mm")
+    ImageDraw.Draw(im).text((W / 2, 1272), "Like, comment or share to vote", font=INT(32, "Bold"), fill=SOFT, anchor="mm")
     return im
 
 

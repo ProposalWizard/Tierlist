@@ -12,10 +12,10 @@ Status: **ready** (made and checked at phone size) · **to fill** (template read
 
 | UK time | Static | File | Script | Status |
 |---|---|---|---|---|
-| 13:00 | PL Matchweek 15 fixtures (4 big games + 6 small) | `pl_fixtures_mw15_v2.png` | `photo-posts/pl_round_v2.py examples/pl_fixtures_mw15.json` | ready |
+| ~13:00 | City v Chelsea "who wins?" poll (Like = City, Comment = draw, Share = Chelsea) | `city_chelsea_2026-12-12_poll.png` | `photo-posts/match_statics.py examples/city_chelsea_2026-12-12.json poll` | Harry posting |
+| ~14:00 | PL Matchweek 15 fixtures (4 big games + 6 small) | `pl_fixtures_mw15_v2.png` | `photo-posts/pl_round_v2.py examples/pl_fixtures_mw15.json` | Harry posting |
 | 14:00 | City v Chelsea head-to-head (27-21, no Chelsea win in 10) | `city_chelsea_2026-12-12_h2h.png` | `photo-posts/match_statics.py examples/city_chelsea_2026-12-12.json h2h` | ready |
 | 16:00 | City v Chelsea matchday card | `city_chelsea_2026-12-12_matchday.png` | `... matchday` | ready |
-| 17:00 | City v Chelsea "who wins?" reactions poll | `city_chelsea_2026-12-12_poll.png` | `... poll` | ready |
 | ~19:25 | City v Chelsea full time | `city_chelsea_2026-12-12_fulltime.png` | `... fulltime --score H-A` (check the score on two sources) | to fill |
 | ~19:30 | PL Saturday results so far (4 games) | `pl_results_mw15_v2.png` | `pl_round_v2.py examples/pl_results_mw15.json --espn` (check a second source) | to fill |
 
