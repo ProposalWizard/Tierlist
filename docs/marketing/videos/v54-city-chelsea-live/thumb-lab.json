@@ -1,0 +1,208 @@
+{
+ "video": "v54 City v Chelsea live analysis",
+ "media": ".recordings/v54-live",
+ "titles": [
+  {
+   "text": "Alonso's Free-Kick Trick Beat Maresca",
+   "note": "Claim (claims 7,229/day vs How/Why 2,799, research 12 Dec); manager v manager; the trick is the goal. If it ends 0-1."
+  },
+  {
+   "text": "Alonso Broke Maresca's City",
+   "note": "Rule 1, away win at a giant. Short, a claim."
+  },
+  {
+   "text": "Maresca's Old Club Just Beat Him",
+   "note": "Maresca managed Chelsea before Alonso (Sky Sports News, 11 Dec). Ex-club angle, a claim."
+  },
+  {
+   "text": "Chelsea Won The Middle And The Game",
+   "note": "Rule 7, if the midfield battle (Lavia/Caicedo v Enzo) is the story."
+  },
+  {
+   "text": "Chelsea Let Enzo Go. Tonight He Paid For It",
+   "note": "Rule 6 variant if Enzo has a bad night (gave away the free kick for the goal)."
+  },
+  {
+   "text": "Maresca And Alonso Cancelled Each Other Out",
+   "note": "Rule 10, if it ends level. GUESSED evidence."
+  }
+ ],
+ "headlines": [
+  {
+   "num": "309",
+   "text": "match-analysis videos tagged by eye from 144 channels (12 Dec)."
+  },
+  {
+   "num": "17 of 19",
+   "text": "analyst post-match thumbnails lead with the manager."
+  },
+  {
+   "num": "7,229 vs 2,799",
+   "text": "views a day: claim titles vs How/Why titles (recent videos)."
+  },
+  {
+   "num": "6,235 / 5,587 / 3,068",
+   "text": "views a day for 0 words / 1-3 words / 4+ words on the thumbnail."
+  },
+  {
+   "num": "29k vs 123k",
+   "text": "median views: question thumbnails vs claim thumbnails."
+  }
+ ],
+ "page0_round": "R-research",
+ "top3_intro": "Round 1 only so far. The top 3 will come from round 2 and the final score.",
+ "top3": [
+  {
+   "img": "thumbs/r1_3_both_split.jpg",
+   "label": "1. Both: face + trick (R1 #3)",
+   "evidence": "Manager-led (17 of 19 analyst post-match), 2 words, a claim. Held up best at 320 px in R1.",
+   "weak": "Alonso photo soft; the trick (Palmer on the keeper) needs the red X to read; 'SECRET WEAPON' is generic.",
+   "fix": "R2: a pose where Palmer leans on the keeper; sharper photo."
+  },
+  {
+   "img": "thumbs/r1_1_face_hero.jpg",
+   "label": "2. Huge face (R1 #1)",
+   "evidence": "Huge face reads first at phone size; worried/smug face + claim is the strongest pair (n=12).",
+   "weak": "The 3D barely shows, so it looks like everyone else's.",
+   "fix": "R2/R3: test against the no-face drawing (rule 3)."
+  },
+  {
+   "img": "thumbs/r1_6_3d_only_tactics.jpg",
+   "label": "3. No face, the routine drawn (R1 #6)",
+   "evidence": "Rule 3: no-person thumbnails 0.96 views/sub, best of all subjects; 'THEY HACKED THIS' 490k.",
+   "weak": "Our 3D men are tiny at 320 px; the routine does not read yet.",
+   "fix": "R2: bigger figures, runs drawn, 'THEY HACKED THIS'-style words."
+  }
+ ],
+ "tests": [],
+ "planned_tests": [
+  {
+   "what": "Test & Compare: manager-led vs two managers vs no-face drawing (rule 15)",
+   "status": "after FT"
+  },
+  {
+   "what": "Title test: winner of the claim titles above",
+   "status": "after FT"
+  }
+ ],
+ "rounds": [
+  {
+   "id": "R-research",
+   "date": "2026-12-12",
+   "idea": "What wins on match-analysis thumbnails",
+   "testing": "Which picture, words and title shape get views on post-match analysis videos?",
+   "why": "Harry: 'it should come from hundreds of other videos'. The Dele lab used 38; this uses 309.",
+   "learned": "Lead with the manager, 1-3 words, a claim not a question; for a set-piece trick, no face and the routine drawn. City's manager is Enzo Maresca (not Pep), and Chelsea is his old club.",
+   "options": [
+    {
+     "img": "thumb-research/img/b3n0GbhvLtU.jpg",
+     "label": "XABI ALONSO DESTROYING MARESCA AND MAN CITY · 78k, 39k/day",
+     "verdict": "ref",
+     "note": ""
+    },
+    {
+     "img": "thumb-research/img/xB-xdMZTzvA.jpg",
+     "label": "Alonso Just Toyed With Iraola's Tactics · 219k, 36k/day",
+     "verdict": "ref",
+     "note": ""
+    },
+    {
+     "img": "thumb-research/img/LDZN2wbyM4M.jpg",
+     "label": "How Real Madrid BROKE Arsenal's Defense · 113k",
+     "verdict": "ref",
+     "note": ""
+    },
+    {
+     "img": "thumb-research/img/JmKKaZqE2XU.jpg",
+     "label": "THIS IS WHY REAL MADRID DESTROYED ARSENAL · 77k",
+     "verdict": "ref",
+     "note": ""
+    },
+    {
+     "img": "thumb-research/img/o0znoDndT8A.jpg",
+     "label": "How Mourinho Exposed Arteta's Biggest Flaw · 13k in 1 day",
+     "verdict": "ref",
+     "note": ""
+    },
+    {
+     "img": "thumb-research/img/e7Vbb_rITho.jpg",
+     "label": "How PSG Systematically Broke Down Man City · 197k",
+     "verdict": "ref",
+     "note": ""
+    },
+    {
+     "img": "thumb-research/img/LSd2dBYT6Uo.jpg",
+     "label": "PSG's Tactic Looks Wrong... But Broke Europe · 76k",
+     "verdict": "ref",
+     "note": ""
+    },
+    {
+     "img": "thumb-research/img/gN7gqmWEDwo.jpg",
+     "label": "How Chelsea Can DESTROY Maresca's City · 7k in 1 day",
+     "verdict": "ref",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "R1",
+   "date": "2026-12-12",
+   "idea": "Face vs our 3D as the hero",
+   "testing": "Does a manager face or our 3D moment carry the thumbnail? Same words (SECRET WEAPON), same story (Palmer on the keeper), score 0-1.",
+   "why": "First 12 big videos: 12 of 12 manager-led. Our edge is the 3D. Settle which leads before anything else.",
+   "learned": "At 320 px the face wins and our 3D men go tiny; 'both' (#3) is the best balance. The trick does not read in one second. Next (R2): make the trick readable (Palmer leaning on the keeper, bigger figures, drawn runs) and test it against the no-face rule.",
+   "options": [
+    {
+     "img": "thumbs/r1_1_face_hero.jpg",
+     "label": "R1 #1 face_hero",
+     "verdict": "test",
+     "note": "Face wins at phone size, but the photo is soft (350 px source)"
+    },
+    {
+     "img": "thumbs/r1_2_face_hero_right.jpg",
+     "label": "R1 #2 face_hero_right",
+     "verdict": "drop",
+     "note": "Face covers the keeper: the trick disappears"
+    },
+    {
+     "img": "thumbs/r1_3_both_split.jpg",
+     "label": "R1 #3 both_split",
+     "verdict": "pick",
+     "note": "Best balance at 320 px: face + Palmer/keeper still visible"
+    },
+    {
+     "img": "thumbs/r1_4_3d_hero_cameo.jpg",
+     "label": "R1 #4 3d_hero_cameo",
+     "verdict": "later",
+     "note": "Face too small to pull the eye"
+    },
+    {
+     "img": "thumbs/r1_5_3d_only_close.jpg",
+     "label": "R1 #5 3d_only_close",
+     "verdict": "drop",
+     "note": "Men tiny at 320 px; the trick does not read"
+    },
+    {
+     "img": "thumbs/r1_6_3d_only_tactics.jpg",
+     "label": "R1 #6 3d_only_tactics",
+     "verdict": "later",
+     "note": "Research rule 3 says no-face for a set-piece trick; needs a clearer drawing (R2)"
+    },
+    {
+     "img": "thumbs/r1_7_two_managers.jpg",
+     "label": "R1 #7 two_managers",
+     "verdict": "later",
+     "note": "Not a fair test: Maresca placeholder (the silhouette is labelled Pep in the spec; City's manager is Maresca)"
+    }
+   ]
+  },
+  {
+   "id": "R2",
+   "date": "2026-12-12",
+   "idea": "Make the trick readable in one second",
+   "testing": "Can our 3D show 'Palmer blocks the keeper' at phone size?",
+   "why": "R1: the trick needs the red X to read; research rule 3 says a no-face drawn routine is the best subject for a set-piece goal.",
+   "status": "planned (after half time)"
+  }
+ ]
+}

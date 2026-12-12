@@ -23,7 +23,7 @@ The 3D channel (150 views) does a logo, stats, the result and both line-ups, and
 - No line-ups read out, no form guide, no logo intro, ever.
 - Each moment's voice note starts with where to look: "Watch Gvardiol..." (CBS, 0:28: "pay attention to the left back"), then the 3D plays. Explain it as a chain: he goes, so his team-mate follows, so the gap opens.
 - Before player of the match: the verdict card with one hero and one villain, you to camera, about 20 s (CBS spends its back half on blame; it is what people comment on).
-- End on a question for the comments ("does this change how you see Pep's City?").
+- End on a question for the comments ("does this change how you see Maresca's City?").
 
 ## Clips from X, for reference only (Harry, 12 Dec: "after a big moment - use apify to find it on twitter")
 `python3 find_clip.py "Haaland goal" --mins 15 [--get N]` lists the most-viewed X videos of the last N minutes and saves one to `.recordings/v54-live/clips/`.
@@ -42,14 +42,16 @@ Render: about 40 s per minute of video, so an 8 min video renders in about 5 min
 5. `python3 build.py short` (about 20 s) -> check -> send. `python3 build.py long` (about 1 min per minute of video) -> check -> send. `python3 thumb.py`.
 6. Upload copy below, then Frame.io (`frameio_kib.py up ...` + `note` with the copy).
 
+**City's manager is Enzo Maresca, not Pep** (Man City channel 'Five In Five: The Enzo Maresca Era Begins'; Sky Sports News 11 Dec: 'Do I have regrets leaving Chelsea? Enzo Maresca weighs up former club clash'). He managed Chelsea before Alonso: his old club, like Enzo Fernandez.
+
 ## Titles and thumbnails by result (12 Dec research: 12 single-match analysis videos, 200k-711k views)
 What wins (SEEN, YouTube search, 12 Dec): **12 of 12 lead with the MANAGER, not a player or the score.** Title = "How [manager]'s tactics [beat/broke/won] [opponent or game]", or manager v manager ("How Pep Nullified Arteta", "Arteta Found The Flaw In Alonso's System"). No score in the title.
 Thumbnail = manager cut-out on one side (face big, a clear mood: smug, worried, fist) + a tactical drawing on the pitch (glowing lines between 3-4 men, a coloured zone) + 2-3 words in caps in a box (MASTERCLASS, DID YOU SEE IT?, TACTICAL DOMINATION, SECRET WEAPON) + both badges small. Our 3D frame is the drawing (our edge: nobody else has it).
 | Result | Long title | Thumbnail | Short hook |
 |---|---|---|---|
-| City win | How Pep Found The Flaw In Alonso's Chelsea | Pep, smug + "TOO EASY" or "MASTERCLASS" | HOW WAS [PLAYER] THIS FREE? |
-| Chelsea win | How Alonso Out-Coached Pep (Chelsea's first PL win at City since 2021: check the record, 2 sources) | Alonso, calm + Pep, head in hands + "HE DID IT AGAIN" | HOW CHELSEA BROKE CITY |
-| Draw | Pep v Alonso: Who Actually Won The Tactical Battle? | both faces + "WHO WON?" | THE MOMENT [TEAM] LOST 2 POINTS |
+| City win | How Maresca Found The Flaw In Alonso's Chelsea | Maresca, smug + "TOO EASY" or "MASTERCLASS" | HOW WAS [PLAYER] THIS FREE? |
+| Chelsea win | How Alonso Out-Coached Maresca (Chelsea's first PL win at City since 2021: check the record, 2 sources) | Alonso, calm + Maresca, head in hands + "HE DID IT AGAIN" | HOW CHELSEA BROKE CITY |
+| Draw | Maresca v Alonso: Who Actually Won The Tactical Battle? | both faces + "WHO WON?" | THE MOMENT [TEAM] LOST 2 POINTS |
 | One player decides it, or X won't stop talking about one | Team-weakness form: "How Chelsea Exposed City's Defence" (Brighton/Arsenal, 205k) | the manager + the player ringed in the 3D | -- |
 Manager photos are press photos: cut out, kept in .recordings/, never in git. Pick from the X buzz log (buzz.py) at FT: if one name dominates, use the last row.
 

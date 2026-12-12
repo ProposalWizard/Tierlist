@@ -11,7 +11,7 @@ names = {}
 for side in ("home", "away"):
     for p in m.get("lineups", {}).get(side, {}).get("xi", []):
         last = p["name"].split()[-1]; names[last.lower()] = p["name"]
-for extra in ("pep", "guardiola", "alonso", "xabi", "var", "referee", "penalty", "offside", "red card", "enzo"): names.setdefault(extra, extra)
+for extra in ("maresca", "alonso", "xabi", "var", "referee", "penalty", "offside", "red card", "enzo"): names.setdefault(extra, extra)
 def scan():
     q = "(#MCICHE OR \"Man City\" OR \"Chelsea\") -filter:replies lang:en"
     body = {"searchTerms": [q], "sort": "Latest", "maxItems": 80}
