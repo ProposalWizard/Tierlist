@@ -51,8 +51,16 @@ Two of those goals look like they were planned on the training ground. A man on 
 And this was the week Alonso stood in front of the cameras and called Palmer and Rogers "a private matter". They scored two of the three.
 [EVIDENCE: Sky Sports News clip. Say only what Sky reported. No rumours.]
 
-## 4. Stats (5 rows)
-Add it all up and City had the ball sixty-eight to thirty-two, sixteen shots to seven, six on target to three, and thirteen corners to five. Martínez made four saves. Donnarumma made none.
+## 4. Stats (about 45 s)
+So let's add it all up, because the numbers tell the same story.
+City had sixty-eight per cent of the ball, and they made six hundred and seventy-two passes to Chelsea's three hundred and twenty-three. More than double.
+They had sixteen shots to seven, but eight of City's sixteen were blocked before they got near Martínez. Chelsea threw bodies in front of everything.
+City put in twenty crosses, and only three of them found a man in sky blue.
+Chelsea made twenty-seven clearances. City made fourteen. And when Chelsea did win it, they went long fifty-two times, because with a third of the ball there's no time to build it slowly.
+City won thirteen corners to Chelsea's five, and scored from one of them.
+So City did almost everything you'd want. The one number that went against them is the one that decides games. Chelsea had three shots on target and scored three. Martínez made four saves at one end, and Donnarumma didn't make one at the other.
+[CARDS, one per line: PASSES 672 v 323 · SHOTS 16 v 7 (8 BLOCKED) · CROSSES 20, 3 FOUND A MAN · CLEARANCES 14 v 27 · LONG BALLS 34 v 52 · CORNERS 13 v 5 · ON TARGET 6 v 3 · SAVES 0 v 4]
+[EVIDENCE: ESPN boxscore at FT: passes 672 v 323; shots 16 v 7; blocked shots City 8; crosses City 20, accurate 3; clearances City 14, Chelsea 27; long balls City 34, Chelsea 52; corners 13 v 5; on goal 6 v 3; saves City 0, Chelsea 4] [NEEDS CHECK: ESPN's "blocked shots" = City shots that were blocked; confirm on a second source before upload]
 
 ## 5. Point 2: for the most part, Maresca's plan worked (m2, m3, m4)
 And to be fair to Maresca, most of what City did tonight worked.
