@@ -1,0 +1,173 @@
+{
+ "_note": "12 Dec 2026. XIs: each club's last starting XI, from ESPN match summaries: Man City at Barcelona, Champions League, 8 Dec 2026 (event 401915285, 4-2-3-1); Chelsea v Liverpool, Premier League, 5 Dec 2026 (event 401879213, 4-2-3-1). Rows paired by ESPN formation place (9, 11, 10, 7, 8, 4, 3, 6, 5, 2, 1). Values: Transfermarkt squad pages (kader, 2026 season) fetched 12 Dec 2026. Faces: our stored portraits (Supabase tierlist-images/player-portraits/<sofifa_id>.png). If posted after the 16:30 team news, swap in today's XIs.",
+ "subtitle": "LAST STARTING XI  ·  VALUES: TRANSFERMARKT, 12 DEC",
+ "twist": "BUT CHELSEA LEAD THE PL HEAD-TO-HEAD 27–21",
+ "cta": "WHO WINS TODAY? 5:30PM",
+ "rows": [
+  {
+   "place": 9,
+   "home": {
+    "name": "Erling Haaland",
+    "short": "Haaland",
+    "value": 220,
+    "id": "239085"
+   },
+   "away": {
+    "name": "Danny Welbeck",
+    "short": "Welbeck",
+    "value": 3,
+    "id": "186146"
+   }
+  },
+  {
+   "place": 11,
+   "home": {
+    "name": "Jérémy Doku",
+    "short": "Doku",
+    "value": 75,
+    "id": "246420"
+   },
+   "away": {
+    "name": "Pedro Neto",
+    "short": "Neto",
+    "value": 60,
+    "id": "238616"
+   }
+  },
+  {
+   "place": 10,
+   "home": {
+    "name": "Enzo Fernández",
+    "short": "Enzo",
+    "value": 120,
+    "id": "247090"
+   },
+   "away": {
+    "name": "Morgan Rogers",
+    "short": "Rogers",
+    "value": 120,
+    "id": "260247"
+   }
+  },
+  {
+   "place": 7,
+   "home": {
+    "name": "Iliman Ndiaye",
+    "short": "Ndiaye",
+    "value": 65,
+    "id": "261188"
+   },
+   "away": {
+    "name": "Cole Palmer",
+    "short": "Palmer",
+    "value": 110,
+    "id": "257534"
+   }
+  },
+  {
+   "place": 8,
+   "home": {
+    "name": "Elliot Anderson",
+    "short": "Anderson",
+    "value": 120,
+    "id": "254243"
+   },
+   "away": {
+    "name": "Moisés Caicedo",
+    "short": "Caicedo",
+    "value": 100,
+    "id": "256079"
+   }
+  },
+  {
+   "place": 4,
+   "home": {
+    "name": "Ayyoub Bouaddi",
+    "short": "Bouaddi",
+    "value": 90,
+    "id": "278901"
+   },
+   "away": {
+    "name": "Romeo Lavia",
+    "short": "Lavia",
+    "value": 25,
+    "id": "263620"
+   }
+  },
+  {
+   "place": 3,
+   "home": {
+    "name": "Josko Gvardiol",
+    "short": "Gvardiol",
+    "value": 75,
+    "id": "251517"
+   },
+   "away": {
+    "name": "Pep Chavarría",
+    "short": "Chavarría",
+    "value": 18,
+    "id": "258371"
+   }
+  },
+  {
+   "place": 6,
+   "home": {
+    "name": "Abdukodir Khusanov",
+    "short": "Khusanov",
+    "value": 50,
+    "id": "277031"
+   },
+   "away": {
+    "name": "Levi Colwill",
+    "short": "Colwill",
+    "value": 50,
+    "id": "262859"
+   }
+  },
+  {
+   "place": 5,
+   "home": {
+    "name": "Marc Guéhi",
+    "short": "Guéhi",
+    "value": 75,
+    "id": "241159"
+   },
+   "away": {
+    "name": "Josh Acheampong",
+    "short": "Acheampong",
+    "value": 30,
+    "id": "71651"
+   }
+  },
+  {
+   "place": 2,
+   "home": {
+    "name": "Matheus Nunes",
+    "short": "Nunes",
+    "value": 45,
+    "id": "253124"
+   },
+   "away": {
+    "name": "Marco Palestra",
+    "short": "Palestra",
+    "value": 45,
+    "id": "278339"
+   }
+  },
+  {
+   "place": 1,
+   "home": {
+    "name": "Gianluigi Donnarumma",
+    "short": "Donnarumma",
+    "value": 45,
+    "id": "230621"
+   },
+   "away": {
+    "name": "Emiliano Martínez",
+    "short": "Martínez",
+    "value": 10,
+    "id": "202811"
+   }
+  }
+ ]
+}
