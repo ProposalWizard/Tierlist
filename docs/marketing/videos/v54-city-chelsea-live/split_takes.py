@@ -83,8 +83,9 @@ def cut(src, stem, parts, video):
     tmp = []
     for j, t in enumerate(parts):
         a, b = max(0, t["t0"] - 0.25), t["t1"] + 0.35; o = f"{LIVE}/_part_{stem}_{j}.{'mp4' if video else 'wav'}"
-        cmd = ["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{a:.3f}", "-to", f"{b:.3f}", "-i", src]
-        cmd += (["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", "-b:a", "192k"] if video else ["-vn", "-ac", "1", "-ar", "48000"])
+        cmd = ["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{a:.3f}", "-to", f"{b:.3f}", "-i", t.get("src", src)]
+        cmd += (["-vf", "scale=1280:720,fps=30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2"]
+                if video else ["-vn", "-ac", "1", "-ar", "48000"])
         subprocess.run(cmd + [o], check=True); tmp.append(o)
     out = f"{LIVE}/{stem}.{'mp4' if video else 'wav'}"
     if len(tmp) == 1: os.replace(tmp[0], out)
@@ -134,7 +135,10 @@ def hand(src, plan_file):
     for stem, pieces in plan.items():
         if stem.startswith("_"): continue
         if "--only" in sys.argv and stem not in sys.argv[sys.argv.index("--only") + 1].split(","): continue
-        parts = [find_piece(words, p) for p in pieces]
+        parts = []
+        for p in pieces:   # a piece may come from another recording (re-records): "src" relative to the main one's folder
+            ps = os.path.join(os.path.dirname(os.path.dirname(src)), p["src"]) if p.get("src") else src
+            t = find_piece(transcribe(ps) if ps != src else words, p); t["src"] = ps; parts.append(t)
         for t in parts: print(f"{stem:9s} {t['t0'] - 0.25:7.2f}-{t['t1'] + 0.35:7.2f} | {t['text']}")
         if "--plan" not in sys.argv: print(cut(src, stem, parts, stem in FACECAM))
 
