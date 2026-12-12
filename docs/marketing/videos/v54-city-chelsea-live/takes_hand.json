@@ -32,8 +32,14 @@
   },
   {
    "from": "it's a deep free kick on 20 minutes",
-   "to": "what does that do",
+   "to": "as the kick's being taken",
    "after": 305
+  },
+  {
+   "from": "what does that do",
+   "to": "what does that do",
+   "after": 314.5,
+   "_why": "Frame.io 1085 'weird voiceover moment': drop the mumbled 'so' and its pause, same take"
   },
   {
    "from": "the keeper can't come for it cleanly",
