@@ -46,6 +46,10 @@ SLIDE = F.pose(pitch=-55, roll=10, Lf=80, Lk=5, Rf=40, Rk=70, aLf=-40, aLab=50, 
 CELEB = F.pose(pitch=-8, Lf=6, Lab=8, Rf=-20, Rk=60, aLf=-150, aLab=30, aLe=0, aRf=-150, aRab=30, aRe=0)
 FALL = F.pose(pitch=-70, roll=20, Lf=60, Lk=20, Rf=50, Rk=40, aLf=-80, aLab=60, aRf=-60, aRab=60)
 
+def C(eye, look, fov=40, W=1080, H=1920):
+    """F.Cam that remembers where it sits and looks, so two cameras can be blended (analysis holds)."""
+    c = F.Cam(eye, look, fov=fov, W=W, H=H); c.eye = np.array(eye, float); c.look = np.array(look, float); c.fov = fov; return c
+
 def interp_path(path, t):
     if t <= path[0][0]: return path[0][1], path[0][2], 0.0, 0.0
     for (t0, x0, z0), (t1, x1, z1) in zip(path, path[1:]):
@@ -150,18 +154,24 @@ class Moment:
         return out
 
     def cam(s, name, t, W, H):
+        if isinstance(name, tuple):   # ("blend", cam_from, cam_to, u): an eased move between two cameras (analysis holds)
+            _, a, b, u = name; ca, cb = s.cam(a, t, W, H), s.cam(b, t, W, H)
+            if u <= 0 or a == b: return ca
+            if u >= 1: return cb
+            e = ca.eye + (cb.eye - ca.eye) * u; e[1] += math.sin(math.pi * u) * 0.15 * np.linalg.norm(cb.eye - ca.eye)   # a slight crane arc
+            lk = ca.look + (cb.look - ca.look) * u; return C(e, lk, fov=ca.fov + (cb.fov - ca.fov) * u, W=W, H=H)
         i = min(int(np.searchsorted(s._cam_ts, t)), len(s._cam_b) - 1); b = s._cam_b[i]; fo = s._cam_f[i]; spread = s._cam_s[i]
         wide = H > W   # a phone frame needs a closer camera
         if name == "tv":
-            if wide: return F.Cam([b[0] - 4, 12, b[2] + 11], [b[0] + 2, 0, b[2] - 1], fov=50, W=W, H=H)
-            ex = b[0] * 0.92; return F.Cam([ex, 22, 50], [b[0] + 2, 0, b[2] * 0.6], fov=30, W=W, H=H)
+            if wide: return C([b[0] - 4, 12, b[2] + 11], [b[0] + 2, 0, b[2] - 1], fov=50, W=W, H=H)
+            ex = b[0] * 0.92; return C([ex, 22, 50], [b[0] + 2, 0, b[2] * 0.6], fov=30, W=W, H=H)
         if name == "behind":
             dist = max(13, (spread + 3) * 2.0) if not wide else max(9, (spread + 3) * 1.15)
-            return F.Cam([fo[0] - dist, dist * (0.42 if not wide else 0.8), fo[2] * 0.85], [fo[0] + 3, 0.4, fo[2] * 0.9], fov=46 if not wide else 66, W=W, H=H)
+            return C([fo[0] - dist, dist * (0.42 if not wide else 0.8), fo[2] * 0.85], [fo[0] + 3, 0.4, fo[2] * 0.9], fov=46 if not wide else 66, W=W, H=H)
         if name == "goal":
-            return F.Cam([GX + 6, 3.2, 0], [b[0], 0.8, b[2]], fov=38 if not wide else 58, W=W, H=H)
+            return C([GX + 6, 3.2, 0], [b[0], 0.8, b[2]], fov=38 if not wide else 58, W=W, H=H)
         if name == "top":
-            return F.Cam([fo[0] - 16, 34, fo[2] * 0.6], [fo[0] + 5, 0, fo[2] * 0.6], fov=46 if not wide else 70, W=W, H=H)
+            return C([fo[0] - 16, 34, fo[2] * 0.6], [fo[0] + 5, 0, fo[2] * 0.6], fov=46 if not wide else 70, W=W, H=H)
         raise ValueError(name)
 
 # ---------- drawing ----------
