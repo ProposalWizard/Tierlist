@@ -485,6 +485,7 @@ def plan_long(m, W=1920, H=1080):
         if words:   # the voice is shorter than the pictures: cut the replay tail (keep the real-speed play and 2.5 s after the voice)
             last_live = max((j for j, p in enumerate(plan) if P3.is_live(p)), default=0)
             keep = max(last_live + int(0.6 * FPS), int((vd + 0.35 + TAIL - sum(p[1] for p in parts)) * FPS))
+            if k in m.get("tight_tail", []): keep = int((vd + 0.35 + 0.5 - sum(p[1] for p in parts)) * FPS)   # Frame.io 9067: move on 0.5 s after the voice
             plan = plan[:max(1, keep)]
         pd = len(plan) / FPS
         need = vd + 0.6 - sum(p[1] for p in parts) - pd   # voice longer than the pictures: slow the replay's top view down
@@ -935,7 +936,8 @@ def build(kind, out=None, jobs=4, plan_only=False):
 
 # match.json keys that only one kind of section draws: a change to one of them re-renders only that kind
 _MOWN = {"cold_freeze": "coldfreeze", "cold_hook": "coldfreeze", "open_text": "face", "end_lower": "face", "stat_cards": "stats",
-         "stat_cards_source": "stats", "extras": "x_", "title_line": "title", "motm": "motm", "short_moment": "-", "short_hook": "-", "open_graphics": "opengfx"}
+         "stat_cards_source": "stats", "extras": "x_", "title_line": "title", "motm": "motm", "short_moment": "-", "short_hook": "-", "open_graphics": "opengfx",
+         "stat_gfx": "stats", "photos": "-", "tight_tail": "-"}   # "photos"/"tight_tail" travel in each moment's own section dict
 def _mkey(m, kind):
     return {k: v for k, v in m.items() if k not in _MOWN or kind.startswith(_MOWN[k])}
 

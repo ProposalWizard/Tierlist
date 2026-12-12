@@ -1,5 +1,5 @@
 {
- "_note": "Colwill 20' (0-1). Rebuilt 18:05 from the X clip (TalkFootX, seen frame by frame): deep free kick from the far side, Chelsea line up on the box edge, Palmer parked on Donnarumma, ball floated to the six-yard box, scramble with the keeper on the floor, ball out to Chavarria (29), on to Neto, cut-back, Colwill from close range. Feed: Enzo fouled Caicedo (19'), assist Neto. Positions read by eye, about +-3 m.",
+ "_note": "Colwill 20' (0-1). Rebuilt 18:05 from the X clip (TalkFootX, seen frame by frame): deep free kick from the far side, Chelsea line up on the box edge, Palmer parked on Donnarumma, ball floated to the six-yard box, scramble with the keeper on the floor, ball out to Chavarria (29), on to Neto, cut-back, Colwill from close range. Feed: Enzo fouled Caicedo (19'), assist Neto. Positions read by eye, about +-3 m. 12 Dec (Frame.io 1605/1682): end of the move re-placed from the Sky HIGH replay at 25.6 s (PLATE_HD_COLWILL in thumbs_r5.py, box lines -> metres by homography): Neto carries down the right to 4 m from the byline, cuts it BACK to Colwill free at the front of the six-yard box (5.7 m out); City's line is 6-10 m out, nobody on Colwill. Neto is nearer the byline than Colwill, so no offside look.",
  "title": "PALMER PARKS ON THE KEEPER",
  "minute": "20'",
  "team": "away",
@@ -29,9 +29,14 @@
      -0.5
     ],
     [
+     4.0,
+     47.5,
+     -2.5
+    ],
+    [
      6.4,
-     50,
-     -1
+     46.5,
+     -3
     ]
    ]
   },
@@ -115,28 +120,33 @@
    "path": [
     [
      0,
-     35,
-     6
+     40,
+     14
     ],
     [
      1.5,
-     41,
-     8
+     42,
+     13.5
     ],
     [
      3.0,
-     45,
-     9.5
+     44.5,
+     12.8
     ],
     [
      3.7,
-     46.5,
-     9
+     45.5,
+     12.5
+    ],
+    [
+     4.25,
+     48.4,
+     12.3
     ],
     [
      6.4,
-     47,
-     8
+     49,
+     11.5
     ]
    ],
    "acts": [
@@ -169,19 +179,24 @@
      2.5
     ],
     [
-     4.4,
-     48.8,
-     2.2
-    ],
-    [
-     4.7,
-     49,
+     4.0,
+     46.6,
      2.0
     ],
     [
+     4.4,
+     46.8,
+     1.3
+    ],
+    [
+     4.65,
+     46.8,
+     1.2
+    ],
+    [
      6.4,
-     47,
-     5
+     47.5,
+     2.0
     ]
    ],
    "acts": [
@@ -212,9 +227,14 @@
      -2
     ],
     [
+     4.0,
+     45.6,
+     -1.0
+    ],
+    [
      6.4,
-     48,
-     -1
+     45.8,
+     -1.2
     ]
    ]
   },
@@ -235,9 +255,14 @@
      4
     ],
     [
+     4.0,
+     40.5,
+     6
+    ],
+    [
      6.4,
-     47.5,
-     4.5
+     39.3,
+     6.4
     ]
    ]
   },
@@ -260,18 +285,18 @@
     ],
     [
      3.0,
-     48,
-     1
+     46,
+     3.5
     ],
     [
      4.7,
-     48.5,
-     0.5
+     46.8,
+     4.5
     ],
     [
      6.4,
-     48.5,
-     0.5
+     47,
+     4
     ]
    ]
   },
@@ -292,9 +317,19 @@
      -2.5
     ],
     [
+     3.0,
+     45.5,
+     1.5
+    ],
+    [
+     4.7,
+     45.7,
+     2.5
+    ],
+    [
      6.4,
-     48,
-     -2
+     46,
+     2
     ]
    ]
   },
@@ -316,13 +351,13 @@
     ],
     [
      4.0,
-     45,
-     5
+     43.8,
+     -0.6
     ],
     [
      6.4,
-     45,
-     5
+     44,
+     -0.5
     ]
    ]
   },
@@ -345,13 +380,18 @@
     ],
     [
      3.0,
-     41,
-     11
+     44,
+     12
+    ],
+    [
+     4.25,
+     47.8,
+     11.1
     ],
     [
      6.4,
-     42,
-     9.5
+     48.3,
+     10.5
     ]
    ]
   }
@@ -390,9 +430,9 @@
    "t1": 3.7,
    "kind": "pass",
    "to": [
-    46.4,
+    45.5,
     0.11,
-    9.0
+    12.5
    ],
    "h": 0.2
   },
@@ -407,9 +447,9 @@
    "t1": 4.65,
    "kind": "pass",
    "to": [
-    48.9,
+    46.8,
     0.11,
-    2.1
+    1.2
    ],
    "h": 0.2
   },
