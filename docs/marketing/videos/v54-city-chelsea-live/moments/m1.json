@@ -482,7 +482,7 @@
     {
      "ring": "Donnarumma",
      "color": "red",
-     "at_word": "next to Donnarumma"
+     "at_word": "right next to"
     },
     {
      "label": "Palmer",
@@ -493,9 +493,10 @@
      "label": "Donnarumma",
      "text": "Donnarumma",
      "color": "red",
-     "at_word": "next to Donnarumma"
+     "at_word": "right next to"
     }
-   ]
+   ],
+   "board": true
   },
   {
    "t": 4.25,
@@ -507,12 +508,12 @@
    "draw": [
     {
      "text": "NOBODY PICKS UP COLWILL",
-     "at_word": "look at Colwill"
+     "at_word": "if you look at"
     },
     {
      "ring": "Colwill",
      "color": "red",
-     "at_word": "look at Colwill"
+     "at_word": "if you look at"
     },
     {
      "label": "Colwill",
@@ -520,7 +521,8 @@
      "color": "red",
      "at_word": "free in the"
     }
-   ]
+   ],
+   "board": true
   }
  ]
 }

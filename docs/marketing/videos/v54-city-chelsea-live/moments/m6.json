@@ -580,7 +580,8 @@
      "text": "Palmer",
      "at_word": "stays out"
     }
-   ]
+   ],
+   "board": true
   }
  ]
 }

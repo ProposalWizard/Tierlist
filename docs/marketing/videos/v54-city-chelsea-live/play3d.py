@@ -358,7 +358,9 @@ def shots(spec, W, H, long=False):
             m0, m1 = 0.12, 0.88   # still a beat, move, still a beat
             for j in range(n):
                 u = max(0.0, min(1.0, (j / max(1, n - 1) - m0) / (m1 - m0))); u = u * u * u * (u * (u * 6 - 15) + 10)
-                out.append((a["t"], ("blend", cf, ct, u), False, None, None, dict(draw=a.get("draw", []), age=j / fps)))
+                ana = dict(draw=a.get("draw", []), age=j / fps)
+                if long and a.get("board"): ana.update(board=True, n=n, minute=spec.get("minute", ""))   # long video only
+                out.append((a["t"], ("blend", cf, ct, u), False, None, None, ana))
             live_cam = a.get("cam_after", ct)
         out.append((t, live_cam, False, None, None))
     out += [(dur, live_cam, False, None, None)] * int(0.4 * fps)
@@ -381,7 +383,112 @@ def is_live(p):
     return not p[2] and (len(p) < 6 or p[5] is None)
 
 def plan_frame(mo, p, W, H):
-    return frame(mo, p[0], p[1], W, H, p[2], p[3], p[4], p[5] if len(p) > 5 else None)
+    ana = p[5] if len(p) > 5 else None
+    if ana and ana.get("board"):   # a hold with "board": true (long video): 3D freeze -> cross-fade to the board -> back
+        n = ana["n"] / 30; age = ana["age"]; bw = min(max((age - 0.7) / 0.45, 0), 1, max((n - age - 0.15) / 0.45, 0))
+        if bw >= 1: return board_frame(mo, p[0], W, H, ana)
+        im = frame(mo, p[0], p[1], W, H, p[2], p[3], p[4], dict(ana, draw=[o for o in ana["draw"] if "text" in o]))
+        return im if bw <= 0 else Image.blend(im, board_frame(mo, p[0], W, H, ana), F.ease(bw))
+    return frame(mo, p[0], p[1], W, H, p[2], p[3], p[4], ana)
+
+# ---------- the tactics board: the same moment seen straight from above, flat discs (Harry, 12 Dec: like Football Made Simple) ----------
+# Turned so the attacked goal is at the top; the full width of the pitch fills the frame. Same "draw" list as the 3D hold,
+# plus {"x": name | [x, z]} (a red X for the mistake). Default play3d output never calls this.
+_BOARD_BG = {}
+def _board_map(W, H):
+    s = (W - 120) / 68.0 if W > H else (W - 40) / 68.0; top = 70 if W > H else 260
+    return s, (lambda x, z: (W / 2 + z * s, top + (GX + 2.5 - x) * s))
+
+def _board_bg(W, H):
+    if (W, H) in _BOARD_BG: return _BOARD_BG[(W, H)].copy()
+    s, P = _board_map(W, H)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); r = np.hypot((xx - W / 2) / (W * 0.62), (yy - H * 0.42) / (H * 0.8))
+    base = np.array([30, 74, 52], np.float32); a = base[None, None, :] * np.clip(1.08 - 0.55 * r ** 2, 0.35, 1.1)[..., None]
+    stripe = ((yy - P(GX, 0)[1]) // (s * 5.5)).astype(int) % 2 == 0; a[stripe] *= 1.06
+    im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im, "RGBA"); c = (240, 246, 240, 200); w = 4
+    def L(p, q): d.line([P(*p), P(*q)], fill=c, width=w)
+    L((GX, -34), (GX, 34)); L((GX, -34), (-GX, -34)); L((GX, 34), (-GX, 34)); L((0, -34), (0, 34))
+    for dx, hz in ((16.5, 20.16), (5.5, 9.16)):
+        L((GX, -hz), (GX - dx, -hz)); L((GX - dx, -hz), (GX - dx, hz)); L((GX - dx, hz), (GX, hz))
+    sx, sy = P(GX - 11, 0); d.ellipse([sx - 6, sy - 6, sx + 6, sy + 6], fill=c)
+    arc = [P(GX - 11 - 9.15 * math.cos(t), 9.15 * math.sin(t)) for t in np.linspace(-0.93, 0.93, 30)]
+    d.line(arc, fill=c, width=w)
+    cc = [P(9.15 * math.cos(t), 9.15 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 60)]; d.line(cc, fill=c, width=w)
+    gx0, gy0 = P(GX + 2.0, -3.66); gx1, gy1 = P(GX, 3.66); d.rectangle([gx0, gy0, gx1, gy1], outline=c, width=w, fill=(255, 255, 255, 40))
+    _BOARD_BG[(W, H)] = im; return im.copy()
+
+BOARD_COL = {"home": (108, 171, 221), "away": (38, 56, 120)}
+def _team_of(mo, kit):
+    for side in ("home_gk", "away_gk", "home", "away"):
+        if tuple(kit["shirt"]) == mo.K[side]["shirt"]: return side
+    return "home"
+
+def board_frame(mo, t, W, H, ana):
+    m = mo.m; s, P = _board_map(W, H); im = _board_bg(W, H).convert("RGBA"); age = ana.get("age", 9)
+    if ana.get("minute"):   # big faint minute stamp
+        L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(L).text((W - 40, H - 30), ana["minute"], font=font("Anton-Regular", int(H * 0.42)),
+                                                                            fill=(255, 255, 255, 34), anchor="rd"); im.alpha_composite(L)
+    men = mo.men(t); rd = max(11, int(s * 0.62))
+    def lay(i, o):
+        k = max(0.0, min(1.0, (age - o.get("at", 0.25 + 0.35 * i)) / FADE)); return k
+    def comp(L, k):
+        if k < 1: L.putalpha(L.getchannel("A").point(lambda v: int(v * k)))
+        im.alpha_composite(L)
+    for i, o in enumerate(ana.get("draw", [])):   # under the discs: zones and rings
+        k = lay(i, o)
+        if k <= 0 or not ("zone" in o or "ring" in o): continue
+        L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+        if "zone" in o:
+            q = [P(x, z) for x, z in o["zone"]]; d.polygon(q, fill=(255, 176, 40, 70)); d.line(q + [q[0]], fill=(255, 176, 40, 230), width=5)
+        else:
+            x, z = _apos(mo, o["ring"], t); cx, cy = P(x, z); col = ACOL.get(o.get("color"), ACOL["red"]); r = rd * 2.1
+            d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=col + (255,), width=7, fill=col + (50,))
+        comp(L, k)
+    d = ImageDraw.Draw(im)
+    tagged = {o["label"]: o.get("text", o["label"]) for o in ana.get("draw", []) if "label" in o}
+    pos = []
+    for J, kit, a in men:
+        x, z = J["pelvis"][0], J["pelvis"][2]; cx, cy = P(x, z); side = _team_of(mo, kit)
+        col = BOARD_COL.get(side, tuple(kit["shirt"])); edge = (255, 255, 255) if side != "away" else (236, 196, 48)
+        d.ellipse([cx - rd + 3, cy - rd + 5, cx + rd + 3, cy + rd + 5], fill=(0, 0, 0, 90))
+        d.ellipse([cx - rd, cy - rd, cx + rd, cy + rd], fill=col, outline=edge, width=4)
+        if a and (a.get("hl") or a["name"] in tagged): pos.append((cx, cy, a["name"].upper(), col))
+    bx, by = P(mo.ball(t)[0], mo.ball(t)[2]); d.ellipse([bx - 9, by - 9, bx + 9, by + 9], fill=(255, 255, 255), outline=(16, 16, 24), width=3)
+    f = font("Poppins-ExtraBold", 26 if W > H else 24)
+    for cx, cy, name, col in pos:
+        w = d.textlength(name, font=f); y = cy - rd - 34
+        d.rounded_rectangle([cx - w / 2 - 10, y - 16, cx + w / 2 + 10, y + 18], radius=9, fill=(16, 16, 24, 220)); d.text((cx, y), name, font=f, fill=(255, 255, 255), anchor="mm")
+    for i, o in enumerate(ana.get("draw", [])):   # over: arrows, lines, X, labels, the caption box
+        k = lay(i, o)
+        if k <= 0 or "zone" in o or "ring" in o: continue
+        L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d2 = ImageDraw.Draw(L); col = ACOL.get(o.get("color"))
+        if "arrow" in o:
+            c = col or ACOL["yellow"]; Pp = _smooth([list(p) for p in o["arrow"]]); n = max(2, int(len(Pp) * F.ease(k)))
+            pts = [P(p[0], p[1]) for p in Pp[:n]]
+            d2.line(pts, fill=(16, 16, 24, 150), width=15, joint="curve"); d2.line(pts, fill=c + (255,), width=8, joint="curve")
+            (x0, y0), (x1, y1) = pts[max(0, len(pts) - 3)], pts[-1]; ang = math.atan2(y1 - y0, x1 - x0); sz = 26
+            d2.polygon([(x1 + math.cos(ang) * sz, y1 + math.sin(ang) * sz), (x1 + math.cos(ang + 2.5) * sz, y1 + math.sin(ang + 2.5) * sz),
+                        (x1 + math.cos(ang - 2.5) * sz, y1 + math.sin(ang - 2.5) * sz)], fill=c + (255,))
+        elif "line" in o:
+            c = col or ACOL["white"]; pts = [P(*_apos(mo, nm, t)) for nm in o["line"]]
+            d2.line(pts, fill=c + (255,), width=6)
+        elif "x" in o:
+            x, z = _apos(mo, o["x"], t) if isinstance(o["x"], str) else o["x"]; cx, cy = P(x, z); r = rd * 1.1
+            for dx in (-1, 1): d2.line([(cx - r, cy - r * dx), (cx + r, cy + r * dx)], fill=(16, 16, 24, 200), width=17); d2.line([(cx - r, cy - r * dx), (cx + r, cy + r * dx)], fill=ACOL["red"] + (255,), width=10)
+        elif "label" in o:
+            x, z = _apos(mo, o["label"], t); cx, cy = P(x, z); c = col or ACOL["yellow"]; txt = o.get("text", o["label"]).upper()
+            ff = font("Poppins-ExtraBold", 34); w = d2.textlength(txt, font=ff); y = cy + rd + 34
+            d2.rounded_rectangle([cx - w / 2 - 14, y - 22, cx + w / 2 + 14, y + 24], radius=10, fill=c + (255,))
+            d2.text((cx, y), txt, font=ff, fill=(255, 255, 255) if sum(c) < 450 else (16, 16, 24), anchor="mm")
+        elif "text" in o:
+            c = col or ACOL["yellow"]; ff = font("Poppins-ExtraBold", 50 if W > H else 54); y = 84 if W > H else 150
+            for ln in wrap(o["text"], ff, W * 0.5):
+                w = d2.textlength(ln, font=ff); d2.rectangle([44, y - 8, 44 + w + 44, y + ff.size + 14], fill=c + (255,))
+                d2.text((66, y + ff.size / 2 + 2), ln, font=ff, fill=(16, 16, 24), anchor="lm"); y += ff.size + 26
+        comp(L, k)
+    d = ImageDraw.Draw(im); f = font("Poppins-ExtraBold", 22 if W > H else 26)
+    d.text((W - 24, H - 22), "ILLUSTRATION", font=f, fill=(255, 255, 255, 150), anchor="rd")
+    return im.convert("RGB")
 
 def render(spec, out_mp4, W=1920, H=1080, jobs=4, plan=None):
     m = load_match(); plan = plan or shots(spec, W, H)

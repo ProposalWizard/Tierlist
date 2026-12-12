@@ -645,16 +645,16 @@
    "draw": [
     {
      "text": "ROGERS TO THE NEAR POST",
-     "at_word": "watch Rogers"
+     "at_word": "takes a corner"
     },
     {
      "ring": "Rogers",
-     "at_word": "watch Rogers"
+     "at_word": "takes a corner"
     },
     {
      "label": "Rogers",
      "text": "Rogers",
-     "at_word": "watch Rogers"
+     "at_word": "takes a corner"
     },
     {
      "arrow": [
@@ -672,8 +672,13 @@
       ]
      ],
      "at_word": "gets across"
+    },
+    {
+     "x": "Khusanov",
+     "at_word": "across his man"
     }
-   ]
+   ],
+   "board": true
   }
  ]
 }

@@ -46,9 +46,17 @@ def _norm(w):
 def cue(words, phrase, end=True):
     """Seconds into the voice where `phrase` (a few plain words, no digits) starts (end=False) or ends. None if not heard."""
     if not words or not phrase: return None
+    if "|" in phrase:   # alternatives, e.g. "sixty|68"
+        for alt in phrase.split("|"):
+            r = cue(words, alt, end) if alt.strip() else None
+            if r is not None: return r
+        return None
     toks = [_norm(x) for x in phrase.split() if _norm(x)]; ws = [_norm(w[2]) for w in words]; n = len(toks)
+    import difflib
+    def same(a, b): return a == b or (len(a) > 3 and difflib.SequenceMatcher(None, a, b).ratio() >= 0.7)
     for i in range(len(ws) - n + 1):
-        if ws[i:i + n] == toks: return words[i + n - 1][1] if end else words[i][0]
+        if all(same(ws[i + j], toks[j]) for j in range(n)): return words[i + n - 1][1] if end else words[i][0]
+    if "|" in phrase: pass
     print(f"  cue not heard: {phrase!r}"); return None
 
 def time_holds(sp, words, voff, start):
@@ -97,14 +105,23 @@ def voice(p):
         segs, _ = mdl.transcribe(np.frombuffer(raw, np.float32), word_timestamps=True, vad_filter=True, language="en")
         words = [(w.start, w.end, w.word.strip()) for s in segs for w in s.words]
         json.dump(fix_words(words), open(wj, "w"))
-    return wav, dur_of(wav), [tuple(w) for w in json.load(open(wj))]
+    return wav, dur_of(wav), [tuple(w) for w in fix_words(json.load(open(wj)))]
 
 FIX = {"haaland": "Haaland", "holland": "Haaland", "harland": "Haaland", "palmer": "Palmer", "chelsea": "Chelsea", "city": "City",
        "etihad": "Etihad", "guardiola": "Guardiola", "pep": "Pep", "maresca": "Maresca", "foden": "Foden", "doku": "Doku",
-       "rodri": "Rodri", "enzo": "Enzo", "caicedo": "Caicedo", "cucurella": "Cucurella", "colwill": "Colwill", "neto": "Neto"}
+       "rodri": "Rodri", "enzo": "Enzo", "caicedo": "Caicedo", "cucurella": "Cucurella", "colwill": "Colwill", "neto": "Neto",
+       "colwell": "Colwill", "coldwell": "Colwill", "nito": "Neto", "rodgers": "Rogers", "donarama": "Donnarumma", "meerska's": "Maresca's",
+       "meerska": "Maresca", "meirsk": "Maresca", "chavaria": "Chavarría", "ndairai": "Ndiaye", "indiye": "Ndiaye", "paelstra": "Palestra",
+       "martinez": "Martínez", "estevao": "Estêvão", "guehi": "Guéhi", "lavia": "Lavia", "semenyo": "Semenyo", "alonso": "Alonso"}
+PAIRS = {("dona", "rama"): "Donnarumma"}
 def fix_words(ws):
-    out = []
-    for a, b, w in ws:
+    out = []; ws = list(ws); i = 0; merged = []
+    while i < len(ws):   # two-word mishearings ("Dona Rama")
+        a, b, w = ws[i]
+        if i + 1 < len(ws) and (w.strip(".,!?").lower(), ws[i + 1][2].strip(".,!?").lower()) in PAIRS:
+            nw = ws[i + 1][2]; merged.append((a, ws[i + 1][1], PAIRS[(w.strip(".,!?").lower(), nw.strip(".,!?").lower())] + nw[len(nw.rstrip(".,!?")):])); i += 2
+        else: merged.append((a, b, w)); i += 1
+    for a, b, w in merged:
         core = w.strip(".,!?").lower(); tail = w[len(w.rstrip(".,!?")):]
         if core in FIX: w = FIX[core] + tail
         out.append((a, b, w))
@@ -302,6 +319,24 @@ def card_bigstat(m, x, t, W, H):
     if x.get("source"): d.text((W - 30, H - 30), x["source"], font=font("Poppins-ExtraBold", 22), fill=(200, 200, 215), anchor="rd")
     return im
 
+def card_halves(m, x, t, W, H):
+    """One player's number, first half v second half (match.json extras kind "halves": title, a_label, a, b_label, b, source)."""
+    im = bg(W, H, m); d = ImageDraw.Draw(im)
+    d.text((W / 2, H * 0.16), x.get("title", ""), font=font("Anton-Regular", 110), fill=WHITE, anchor="mm")
+    top = max(1.0, float(x.get("a", 0)), float(x.get("b", 0)))
+    for k, (lab, v) in enumerate(((x.get("a_label", "FIRST HALF"), x.get("a", 0)), (x.get("b_label", "SECOND HALF"), x.get("b", 0)))):
+        a = max(0, min(1, (t - 0.4 - k * 0.9) / 0.5))
+        if a <= 0: continue
+        cx = W / 2 + (-330 if k == 0 else 330); base = H * 0.80; hmax = H * 0.42; h = max(8, hmax * float(v) / top * F_ease(a))
+        col = (90, 90, 105) if float(v) == 0 else tuple(m["kits"][x.get("team", "home")]["shirt"])
+        d.rounded_rectangle([cx - 120, base - h, cx + 120, base], radius=16, fill=col)
+        d.text((cx, base - h - 90), str(v), font=font("Anton-Regular", int(170 * pop(t, 0.4 + k * 0.9))), fill=WHITE if k == 0 else YEL, anchor="mm")
+        d.text((cx, base + 46), lab, font=font("Poppins-ExtraBold", 44), fill=WHITE, anchor="mm")
+    if x.get("source"): d.text((W - 30, H - 30), x["source"], font=font("Poppins-ExtraBold", 22), fill=(200, 200, 215), anchor="rd")
+    return im
+
+def F_ease(u): return u * u * (3 - 2 * u)
+
 def card_verdict(m, x, t, W, H):
     """A big decision (red card, penalty, VAR): what happened, then RIGHT CALL? with a comment prompt."""
     im = bg(W, H, m); d = ImageDraw.Draw(im)
@@ -370,6 +405,10 @@ def plan_long(m, W=1920, H=1080):
         parts = [("card", 1.1, None)] + ([("tele", 2.5, q) for q in seq] if seq else ([("still", 2.6, still)] if os.path.exists(still) else []))
         if words: plan, lead = time_holds(sp, words, 0.35, sum(p[1] for p in parts)); plan = lead + plan
         else: plan = P3.shots(sp, W, H, long=True)
+        if words:   # the voice is shorter than the pictures: cut the replay tail (keep the real-speed play and 2.5 s after the voice)
+            last_live = max((j for j, p in enumerate(plan) if P3.is_live(p)), default=0)
+            keep = max(last_live + int(0.6 * FPS), int((vd + 0.35 + 2.5 - sum(p[1] for p in parts)) * FPS))
+            plan = plan[:max(1, keep)]
         pd = len(plan) / FPS
         need = vd + 0.6 - sum(p[1] for p in parts) - pd   # voice longer than the pictures: slow the replay's top view down
         extra = []
@@ -460,6 +499,7 @@ def render_frame(secs, specs, caps, m, gi, W, H, face, moments, short=False):
     elif k == "x_timeline": im = card_timeline(m, s["x"], u, W, H)
     elif k == "x_bigstat": im = card_bigstat(m, s["x"], u, W, H)
     elif k == "x_verdict": im = card_verdict(m, s["x"], u, W, H)
+    elif k == "x_halves": im = card_halves(m, s["x"], u, W, H)
     elif k == "motm": im = card_motm(m, u, W, H)
     elif k == "end": im = card_end(m, u, W, H, s.get("short"))
     elif k == "still": im = card_still(m, s["still"], u, s["dur"], W, H)

@@ -779,9 +779,14 @@
      "label": "Colwill",
      "text": "Eyes on the ball",
      "color": "red"
+    },
+    {
+     "x": "Colwill",
+     "at_word": "watching the ball"
     }
    ],
-   "until": "penalty spot"
+   "until": "penalty spot",
+   "board": true
   }
  ],
  "lead_until": "Watch Colwill"

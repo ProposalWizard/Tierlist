@@ -420,11 +420,11 @@
  "open_text": [
   {
    "text": "68% OF THE BALL",
-   "cue": "sixty"
+   "cue": "sixty|68"
   },
   {
    "text": "16 SHOTS",
-   "cue": "sixteen"
+   "cue": "sixteen|16"
   },
   {
    "text": "3 ON TARGET, 3 GOALS",
@@ -432,6 +432,18 @@
   }
  ],
  "extras": [
+  {
+   "at": "before:m3",
+   "kind": "halves",
+   "vo": "vo_doku",
+   "title": "DOKU: CHANCES SET UP",
+   "a_label": "FIRST HALF",
+   "a": 0,
+   "b_label": "SECOND HALF",
+   "b": 3,
+   "team": "home",
+   "source": "ESPN feed: shots assisted"
+  },
   {
    "at": "after:m7",
    "kind": "bigstat",
