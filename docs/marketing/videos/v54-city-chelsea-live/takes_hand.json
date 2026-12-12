@@ -149,8 +149,14 @@
  "vo_m3": [
   {
    "from": "watch Colwell Docu takes",
-   "to": "doesn't miss this one",
+   "to": "towards the penalty spot",
    "after": 925
+  },
+  {
+   "from": "so Chelsea lose a man",
+   "to": "doesn't miss this one",
+   "after": 926,
+   "_why": "Frame.io 5517 'cut': the pause after 'penalty spot'"
   },
   {
    "from": "He never misses this one",
