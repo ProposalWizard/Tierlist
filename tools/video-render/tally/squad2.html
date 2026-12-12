@@ -12,11 +12,18 @@ function rt(s,x,y,al,size,fill,ink){g.textAlign=al;g.font=`italic 900 ${size}px 
  g.fillStyle=ink;for(let k=1;k<=4;k++)g.fillText(s,x+k*.8,y+k*1.1);g.lineWidth=7;g.strokeStyle=ink;g.strokeText(s,x,y);g.fillStyle=fill;g.fillText(s,x,y)}
 function face(im,x,y,r){g.save();g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=12;g.fillStyle='#fff';g.beginPath();g.arc(x,y,r+3,0,7);g.fill();g.restore();g.save();g.beginPath();g.arc(x,y,r,0,7);g.clip();if(im)g.drawImage(im,x-r,y-r,2*r,2*r);g.restore()}
 window.draw=t=>{
- let b=g.createLinearGradient(0,0,0,1920);b.addColorStop(0,'#3d0a4a');b.addColorStop(1,'#26002c');g.fillStyle=b;g.fillRect(0,0,1080,1920);
- const band=(pts,col)=>{g.fillStyle=col;g.beginPath();pts.forEach((p,k)=>k?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill()};
- band([[0,330],[1080,-90],[1080,-30],[0,390]],'rgba(0,255,133,.55)');band([[0,420],[1080,0],[1080,120],[0,560]],'rgba(233,0,82,.22)');
- band([[0,1180],[1080,780],[1080,940],[0,1340]],'rgba(233,0,82,.20)');
- band([[0,1700],[1080,1380],[1080,1420],[0,1745]],'rgba(0,255,133,.5)');
+ const bgr=g.createRadialGradient(540,260,60,540,700,1500);bgr.addColorStop(0,'#5b1a73');bgr.addColorStop(.55,'#38003c');bgr.addColorStop(1,'#1c0021');g.fillStyle=bgr;g.fillRect(0,0,1080,1920);
+ // pitch markings: centre circle behind the badges, penalty area at the foot
+ g.save();g.strokeStyle='rgba(255,255,255,.13)';g.lineWidth=6;g.beginPath();g.arc(540,185,300,0,7);g.stroke();g.beginPath();g.arc(540,185,10,0,7);g.fillStyle='rgba(255,255,255,.13)';g.fill();
+ g.beginPath();g.moveTo(0,185);g.lineTo(240,185);g.moveTo(840,185);g.lineTo(1080,185);g.stroke();
+ g.strokeRect(190,1790,700,200);g.restore();
+ // halftone dots fading out from the corners
+ const dots=(cx,cy,R,col,sp)=>{for(let y=-R;y<=R;y+=sp)for(let x=-R;x<=R;x+=sp){const d=Math.hypot(x,y);if(d>R)continue;const r=sp*.46*(1-d/R);if(r<.8)continue;g.fillStyle=col;g.beginPath();g.arc(cx+x+((y/sp)%2?sp/2:0),cy+y,r,0,7);g.fill()}};
+ dots(1080,0,520,'rgba(233,0,82,.55)',34);dots(0,1920,560,'rgba(0,255,133,.38)',34);
+ // tri-colour corner blocks, cut square like broadcast graphics
+ const blk=(pts,col)=>{g.fillStyle=col;g.beginPath();pts.forEach((q,k)=>k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.fill()};
+ blk([[760,0],[1080,0],[1080,170],[990,170]],'#e90052');blk([[830,0],[900,0],[1080,170],[1010,170]],'#04f5ff');blk([[900,0],[945,0],[1080,120],[1035,120]],'#00ff85');
+ blk([[0,1920],[0,1750],[90,1750],[250,1920]],'#00ff85');blk([[0,1920],[0,1800],[60,1800],[170,1920]],'#04f5ff');
  if(IM.brand){const h=62,w=IM.brand.width/IM.brand.height*h;g.drawImage(IM.brand,36,40,w,h)}
  if(IM.a)g.drawImage(IM.a,424,118,128,128);if(IM.b)g.drawImage(IM.b,528,118,128,128);
  g.save();g.textAlign='center';g.textBaseline='middle';g.fillStyle='#00ff85';g.font=F(54);g.fillText(D.title,540,300);
