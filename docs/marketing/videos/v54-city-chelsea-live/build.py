@@ -402,7 +402,17 @@ def plan_long(m, W=1920, H=1080):
         wav = words = None
         if op: wav, d, words = voice(op)
         secs.append(dict(kind="coldfreeze", spec=csp, id=cf["id"] + "_cold", cf=cf, hook=m.get("cold_hook", ""), dur=cd, wav=wav, words=words, voff=0))
-        if op:
+        if op and m.get("open_graphics"):   # Frame.io 12 Dec: face only for his to-camera sentence, the read numbers as graphics
+            fe = cue(words, cf.get("face_until", ""), end=True); fe = (fe + 0.35) if fe is not None else cd + 3.0
+            secs.append(dict(kind="face", src=op, skip=cd, dur=max(0.5, fe - cd)))
+            beats = []
+            for i, g in enumerate(m["open_graphics"]):
+                c = cue(words, g.get("cue"), end=False); beats.append(dict(g, at=(c if c is not None else fe + 2.0 * i) - 0.1))
+                for r in beats[-1].get("rows", []):   # a panel of rows: each row on its own word
+                    c = cue(words, r.get("cue"), end=False); r["at"] = (c if c is not None else beats[-1]["at"]) - 0.1
+            if beats: beats[0]["at"] = min(beats[0]["at"], fe + 0.1)
+            secs.append(dict(kind="opengfx", skip=fe, dur=max(0.5, d + 0.3 - fe), beats=beats))
+        elif op:
             ov = []
             for i, o in enumerate(m.get("open_text", [])):
                 c = cue(words, o.get("cue"), end=False); ov.append(dict(o, at=c if c is not None else cd + 0.6 + 1.2 * i))
@@ -526,6 +536,7 @@ def render_frame(secs, specs, caps, m, gi, W, H, face, moments, short=False):
             d = ImageDraw.Draw(im); f = font("Poppins-ExtraBold", 46); w = d.textlength(s["lower"], font=f)
             d.rectangle([60, H - 300, 60 + w + 48, H - 226], fill=YEL); d.text((84, H - 263), s["lower"], font=f, fill=DARK, anchor="lm")
     elif k == "coldfreeze": im = cold_freeze(m, s, u, W, H, moments)
+    elif k == "opengfx": im = card_opengfx(m, s, u + s["skip"], W, H)
     elif k == "cold":
         idx = min(len(s["plan"]) - 1, int(u * FPS)); p = s["plan"][idx]
         mo = moments.setdefault(s["id"], P3.Moment(s["spec"], m)); im = P3.frame(mo, p[0], p[1], W, H, False, None, None)
@@ -575,23 +586,145 @@ def render_frame(secs, specs, caps, m, gi, W, H, face, moments, short=False):
 
 def cold_freeze(m, s, u, W, H, moments):
     """The frozen 3D frame with the free man ringed (match.json "cold_freeze": id, t, cam, draw), a slow push-in on him."""
-    cf = s["cf"]; mo = moments.setdefault(s["id"], P3.Moment(s["spec"], m)); t = cf["t"]
-    im = P3.frame(mo, t, cf.get("cam", "tv"), W, H, False, None, None, dict(draw=cf.get("draw", []), age=u + cf.get("age0", 0.0)))
+    cf = s["cf"]
+    if cf.get("real") and u < cf["real"]["until"]: return cold_real(m, s, u, W, H)
+    if cf.get("real"): u = u - cf["real"]["until"] + 0.3   # the 3D push-in starts fresh after the cut
+    mo = moments.setdefault(s["id"], P3.Moment(s["spec"], m)); t = cf["t"]
+    fz = cf.get("freeze_until")   # Frame.io 12 Dec: "show Palmer, then zoom out to show the whole play"
+    fz = (fz - cf["real"]["until"] + 0.3) if (fz and cf.get("real")) else fz
+    playing = fz is not None and u > fz
+    if playing:
+        pu = u - fz; t = min(mo.spec.get("dur", 6.4) if hasattr(mo, "spec") else 6.4, cf["t"] + pu * cf.get("play_speed", 1.4))
+        im = P3.frame(mo, t, cf.get("cam", "tv"), W, H, False, None, None)
+    else:
+        im = P3.frame(mo, t, cf.get("cam", "tv"), W, H, False, None, None, dict(draw=cf.get("draw", []), age=u + cf.get("age0", 0.0)))
     cam = mo.cam(cf.get("cam", "tv"), t, W, H); foc = cf.get("focus")
     fx, fy = (W / 2, H / 2)
     if foc:
         x, z = P3._apos(mo, foc, t); q = cam.p([x, 1.0, z])
         if q[2] > 0.3: fx, fy = q[0], q[1]
-    e = u / max(0.1, s["dur"]); z = 1.0 + cf.get("zoom", 0.14) * (1 - (1 - e) ** 2)
+    span = fz if fz is not None else s["dur"]
+    e = min(1, u / max(0.1, span)); z = 1.0 + cf.get("zoom", 0.14) * (1 - (1 - e) ** 2)
+    if playing: z = 1.0 + cf.get("zoom", 0.14) * (1 - F_ease(min(1, (u - fz) / 0.8)))
     cx = W / 2 + (fx - W / 2) * (1 - 1 / z); cy = H / 2 + (fy - H / 2) * (1 - 1 / z)
     w2, h2 = W / z / 2, H / z / 2; cx = min(max(cx, w2), W - w2); cy = min(max(cy, h2), H - h2)
     im = im.crop((int(cx - w2), int(cy - h2), int(cx + w2), int(cy + h2))).resize((W, H), Image.LANCZOS)
     ImageDraw.Draw(im).text((W - 24, H - 22), "ILLUSTRATION", font=font("Poppins-ExtraBold", 22), fill=WHITE, anchor="rd")
-    if s.get("hook"):
-        d = ImageDraw.Draw(im); f = font("Anton-Regular", 120)
-        for li, ln in enumerate(P3.wrap(s["hook"], f, W * 0.8)):
-            d.text((W / 2, H * cf.get("hook_y", 0.13) + li * 135), ln, font=f, fill=WHITE, anchor="mm", stroke_width=9, stroke_fill=DARK)
+    if not playing or u - fz < 0.5: hook_box(im, s, cf, u)
     return im
+
+def hook_box(im, s, cf, u):
+    """The cold-open hook: dark Poppins Black on a yellow box (Harry, Frame.io 12 Dec: "hate this font" - was white Anton, outlined)."""
+    if not s.get("hook"): return
+    W, H = im.size; d = ImageDraw.Draw(im); sc = pop(u, 0.0, 0.3); f = font("Poppins-Black", max(8, int(92 * sc)))
+    for li, ln in enumerate(P3.wrap(s["hook"], f, W * 0.8)):
+        y = H * cf.get("hook_y", 0.13) + li * 128; w = d.textlength(ln, font=f)
+        d.rounded_rectangle([W / 2 - w / 2 - 36, y - 62, W / 2 + w / 2 + 36, y + 62], radius=14, fill=YEL)
+        d.text((W / 2, y + 4), ln, font=f, fill=DARK, anchor="mm")
+
+def cold_real(m, s, u, W, H):
+    """The real broadcast still first (Harry, Frame.io 12 Dec: "use real shots sometimes when it's stills"): match.json
+    cold_freeze.real = {src (video under .recordings), t, crop [x, y, w, h], ring [x, y] in crop pixels, label, until}.
+    One frame of the real broadcast, never a clip."""
+    cf = s["cf"]; r = cf["real"]; jpg = f"{LIVE}/still_cold_real.jpg"
+    if not os.path.exists(jpg):
+        x, y, w, h = r["crop"]
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(r["t"]), "-i", REPO + "/" + r["src"], "-frames:v", "1",
+                        "-vf", f"crop={w}:{h}:{x}:{y}", "-q:v", "2", jpg], check=True)
+    src = Image.open(jpg).convert("RGB"); k = W / src.width; rx, ry = r["ring"][0] * k, r["ring"][1] * k
+    e = min(1, u / max(0.1, r["until"])); z = 1.0 + 0.18 * (1 - (1 - e) ** 2)
+    big = src.resize((int(W * z), int(H * z)), Image.LANCZOS); ox = (rx * z - W / 2) * 0.6 + (big.width - W) / 2 - (rx * z - W / 2) * 0.6
+    ox = min(max(rx * z - rx, 0), big.width - W); oy = min(max(ry * z - ry, 0), big.height - H)
+    im = big.crop((int(ox), int(oy), int(ox) + W, int(oy) + H)); d = ImageDraw.Draw(im)
+    px, py = rx * z - ox, ry * z - oy; a = min(1, u / 0.3)
+    for rr, wd in ((70, 7), (90, 4)):
+        d.ellipse([px - rr * a, py - rr * 0.55 * a - 10, px + rr * a, py + rr * 0.55 * a - 10], outline=MAG, width=wd)
+    f = font("Poppins-ExtraBold", 40); t = r.get("label", ""); w = d.textlength(t, font=f); ly = py - 150
+    d.rounded_rectangle([px - 30, ly - 34, px - 30 + w + 40, ly + 34], radius=12, fill=MAG); d.text((px - 10, ly), t, font=f, fill=WHITE, anchor="lm")
+    cr = m.get("credit", "")
+    if cr:
+        f = font("Poppins-ExtraBold", 24); w = d.textlength(cr, font=f)
+        d.rounded_rectangle([W - w - 52, H - 62, W - 20, H - 20], radius=10, fill=(0, 0, 0)); d.text((W - 36, H - 41), cr, font=f, fill=WHITE, anchor="rm")
+    hook_box(im, s, cf, u)
+    return im
+
+def _spaced(d, xy, text, f, fill, sp=6, anchor="mm"):
+    """Letter-spaced label (the broadcast-graphics look)."""
+    w = sum(d.textlength(c, font=f) for c in text) + sp * (len(text) - 1); x, y = xy
+    x = x - w / 2 if anchor[0] == "m" else (x - w if anchor[0] == "r" else x)
+    for c in text: d.text((x, y), c, font=f, fill=fill, anchor="lm"); x += d.textlength(c, font=f) + sp
+
+def card_opengfx(m, s, t, W, H):
+    """The opening's numbers as motion graphics (Frame.io 12 Dec: "NO facecam here ... more professional looking motion
+    graphics"). match.json open_graphics = [{kind: donut|vs|ontarget|zero|question, cue, ...}], each on its spoken word.
+    t = seconds into Harry's open."""
+    im = bg(W, H, m); bs = s["beats"]; i = max([j for j, b in enumerate(bs) if t >= b["at"]] or [0]); b = bs[i]
+    u = t - b["at"]; nxt = bs[i + 1]["at"] if i + 1 < len(bs) else 1e9
+    e_in = F_ease(min(1, max(0, u) / 0.45)); e_out = F_ease(min(1, max(0, t - (nxt - 0.3)) / 0.3))
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    hc = tuple(m["kits"]["home"]["tag"]); ac = (60, 92, 190)
+    kick = "MAN CITY 3-3 CHELSEA  ·  FULL TIME"; _spaced(d, (W / 2, 96), kick, font("Poppins-SemiBold", 30), YEL, 5)
+    cnt = lambda v, dl=0.7: int(round(v * F_ease(min(1, max(0, u - 0.1) / dl))))
+    k = b["kind"]
+    if k == "donut":
+        cx, cy, r, th = W / 2, H * 0.50, 250, 54; a = F_ease(min(1, max(0, u - 0.1) / 0.9)) * b["home"] / 100
+        d.arc([cx - r, cy - r, cx + r, cy + r], 0, 360, fill=(255, 255, 255, 40), width=th)
+        if a > 0: d.arc([cx - r, cy - r, cx + r, cy + r], -90, -90 + 360 * a, fill=hc + (255,), width=th)
+        d.text((cx, cy - 18), f"{cnt(b['home'], 0.9)}%", font=font("Poppins-Black", 150), fill=WHITE, anchor="mm")
+        _spaced(d, (cx, cy + 92), b["label"], font("Poppins-SemiBold", 34), (200, 208, 230), 8)
+        for side, name, val in ((-1, m["home_badge"], f"{b['home']}%"), (1, m["away_badge"], f"{b['away']}%")):
+            x = cx + side * 560; badge_disc(lay, name, x, cy - 40, 92); d = ImageDraw.Draw(lay)
+            d.text((x, cy + 110), val, font=font("Poppins-Black", 64), fill=WHITE if side < 0 else (200, 208, 230), anchor="mm")
+    elif k == "vs":
+        cy = H * 0.50
+        for side, name, val, col in ((-1, m["home_badge"], b["home"], hc), (1, m["away_badge"], b["away"], ac)):
+            x = W / 2 + side * 420; badge_disc(lay, name, x, cy - 190, 70); d = ImageDraw.Draw(lay)
+            big = b["home"] >= b["away"] if side < 0 else b["away"] > b["home"]
+            d.text((x, cy + 10), str(cnt(val)), font=font("Poppins-Black", 230), fill=YEL if big else WHITE, anchor="mm")
+        _spaced(d, (W / 2, cy + 10), b["label"], font("Poppins-Black", 52), WHITE, 6)
+        n = b["home"] + b["away"]; bw = 1100; x0 = W / 2 - bw / 2; y = cy + 200; f = F_ease(min(1, max(0, u - 0.2) / 0.7))
+        d.rounded_rectangle([x0, y, x0 + bw, y + 22], radius=11, fill=(255, 255, 255, 40))
+        hw = bw * b["home"] / n * f; d.rounded_rectangle([x0, y, x0 + max(22, hw), y + 22], radius=11, fill=hc + (255,))
+        aw = bw * b["away"] / n * f; d.rounded_rectangle([x0 + bw - max(22, aw), y, x0 + bw, y + 22], radius=11, fill=ac + (255,))
+    elif k == "rows":
+        rs = b["rows"]; y0 = H * 0.30; gap = 250
+        badge_disc(lay, m["home_badge"], W / 2 - 520, y0 - 60, 62); badge_disc(lay, m["away_badge"], W / 2 + 520, y0 - 60, 62); d = ImageDraw.Draw(lay)
+        for j, r in enumerate(rs):
+            ru = t - r["at"]
+            if ru < 0: continue
+            ra = F_ease(min(1, ru / 0.4)); y = y0 + 90 + j * gap + (1 - ra) * 40; ca = int(255 * ra)
+            cr = lambda v: int(round(v * F_ease(min(1, max(0, ru - 0.05) / 0.6))))
+            hb = r["home"] >= r["away"]
+            d.text((W / 2 - 520, y), str(cr(r["home"])), font=font("Poppins-Black", 170), fill=(YEL if hb else WHITE) + (ca,), anchor="mm")
+            d.text((W / 2 + 520, y), str(cr(r["away"])), font=font("Poppins-Black", 170), fill=(WHITE if hb else YEL) + (ca,), anchor="mm")
+            _spaced(d, (W / 2, y - 30), r["label"], font("Poppins-Black", 56), WHITE + (ca,), 8)
+            n = r["home"] + r["away"]; bw = 640; x0 = W / 2 - bw / 2; by = y + 40; f = F_ease(min(1, max(0, ru - 0.15) / 0.6))
+            d.rounded_rectangle([x0, by, x0 + bw, by + 18], radius=9, fill=(255, 255, 255, int(40 * ra)))
+            hw = bw * r["home"] / n * f; aw = bw * r["away"] / n * f
+            if hw > 2: d.rounded_rectangle([x0, by, x0 + max(18, hw), by + 18], radius=9, fill=hc + (ca,))
+            if aw > 2: d.rounded_rectangle([x0 + bw - max(18, aw), by, x0 + bw, by + 18], radius=9, fill=ac + (ca,))
+    elif k == "ontarget":
+        cy = H * 0.47; badge_disc(lay, m["away_badge"], W / 2, cy - 230, 70); d = ImageDraw.Draw(lay)
+        for j in range(b["n"]):
+            x = W / 2 + (j - (b["n"] - 1) / 2) * 300; a = F_ease(min(1, max(0, u - 0.15 - j * 0.35) / 0.35)); g = u - 0.6 - j * 0.35 > 0
+            rr = 105 * a
+            if rr > 2:
+                d.ellipse([x - rr, cy - rr, x + rr, cy + rr], fill=(MAG + (255,)) if g else (255, 255, 255, 30), outline=WHITE + (255,), width=6)
+                if g: d.text((x, cy + 4), "GOAL", font=font("Poppins-Black", 46), fill=WHITE, anchor="mm")
+        _spaced(d, (W / 2, cy + 200), b["label"], font("Poppins-Black", 52), WHITE, 6)
+        _spaced(d, (W / 2, cy + 270), b.get("sub", ""), font("Poppins-SemiBold", 34), (200, 208, 230), 6)
+    elif k == "zero":
+        cy = H * 0.48
+        d.text((W / 2, cy - 30), str(b["value"]), font=font("Poppins-Black", 330), fill=MAG, anchor="mm")
+        _spaced(d, (W / 2, cy + 170), b["label"], font("Poppins-Black", 56), WHITE, 6)
+        _spaced(d, (W / 2, cy + 240), b.get("sub", ""), font("Poppins-SemiBold", 34), (200, 208, 230), 6)
+    elif k == "question":
+        f = font("Poppins-Black", 96); w = d.textlength(b["text"], font=f); sc = F_ease(min(1, max(0, u) / 0.35))
+        d.rounded_rectangle([W / 2 - (w / 2 + 50) * sc, H / 2 - 90, W / 2 + (w / 2 + 50) * sc, H / 2 + 90], radius=20, fill=YEL + (255,))
+        if sc > 0.9: d.text((W / 2, H / 2 + 4), b["text"], font=f, fill=DARK, anchor="mm")
+    a = e_in * (1 - e_out); dx = int((1 - e_in) * 140 - e_out * 140)
+    if a < 1: lay.putalpha(lay.getchannel("A").point(lambda v: int(v * a)))
+    im.paste(lay, (dx, 0), lay); return im
 
 def open_overlay(im, s, u):
     """The opening's numbers as on-screen text over the facecam (muted autoplay reads these): match.json "open_text":
@@ -600,10 +733,10 @@ def open_overlay(im, s, u):
     for i, o in enumerate(s["overlay"]):
         at = o["at"]; a = (t - at) / 0.25
         if a <= 0: continue
-        sc = pop(t, at, 0.3); fs = font("Anton-Regular", max(10, int(76 * sc)))   # right side, clear of a centred face
+        sc = pop(t, at, 0.3); fs = font("Poppins-Black", max(10, int(58 * sc)))   # right side, clear of a centred face
         w = d.textlength(o["text"], font=fs); y = int(im.height * 0.20) + i * 116; xr = im.width - 60
         d.rectangle([xr - w - 44, y - 8, xr, y + 96], fill=YEL if i < len(s["overlay"]) - 1 else MAG)
-        d.text((xr - 22, y + 44), o["text"], font=fs, fill=DARK if i < len(s["overlay"]) - 1 else WHITE, anchor="rm")
+        d.text((xr - 22, y + 46), o["text"], font=fs, fill=DARK if i < len(s["overlay"]) - 1 else WHITE, anchor="rm")
 
 def render_part(args):
     secs, specs, caps, m, a, b, W, H, part, short = args
@@ -613,7 +746,38 @@ def render_part(args):
     for gi in range(a, b): ff.stdin.write(render_frame(secs, specs, caps, m, gi, W, H, face, moments, short).tobytes())
     ff.stdin.close(); ff.wait(); return part
 
+LONG_MUSIC = "02-working-it-out.mp3"   # Frame.io 12 Dec: "HORRID music" (was 09-last-attack)
+
+def music_windows(secs, total, gap=1.0):
+    """Where the long video's music may play: only where no one is speaking (Frame.io 12 Dec: "only very, very short
+    moments with no voice"). -> [(a, b)] in seconds."""
+    ws = sorted((s["t0"] + s.get("voff", 0) + a, s["t0"] + s.get("voff", 0) + b) for s in secs if s.get("words") for a, b, _ in s["words"])
+    out, prev = [], 0.0
+    for a, b in ws + [(total + 1, total + 1)]:
+        if a - prev >= gap: out.append((prev + 0.25, min(total, a - 0.2)))
+        prev = max(prev, b)
+    return [(a, b) for a, b in out if b - a > 0.4]
+
+def mix_long(secs, total, out_wav):
+    """Voice up front; music as a very quiet bed under the cold open, then only in the gaps with no voice."""
+    music = REPO + "/public/star/music/" + LONG_MUSIC; ins, fl, vi = [], [], []
+    for s in secs:
+        if s.get("wav"):
+            st = s["t0"] + s.get("voff", 0); ins += ["-i", s["wav"]]; n = len(ins) // 2 - 1
+            fl.append(f"[{n}:a]adelay={int(st * 1000)}|{int(st * 1000)},apad[v{n}]"); vi.append(f"[v{n}]")
+    ins += ["-stream_loop", "-1", "-i", music]; mn = ins.count("-i") - 1
+    cold = next((s["t0"] + s["dur"] for s in secs if s["kind"] == "coldfreeze"), 0)
+    terms = [f"0.25*clip((t-{a:.2f})/0.3,0,1)*clip(({b:.2f}-t)/0.3,0,1)" for a, b in music_windows(secs, total)]
+    terms.append(f"0.07*clip(({cold:.2f}-t)/0.8,0,1)")   # the intro bed
+    g = terms[0]
+    for x in terms[1:]: g = f"max({g},{x})"
+    fl.append(f"{''.join(vi)}amix=inputs={len(vi)}:normalize=0,atrim=0:{total:.3f},loudnorm=I=-16:TP=-1.5:LRA=11[voice]")
+    fl.append(f"[{mn}:a]atrim=0:{total:.3f},asetpts=PTS-STARTPTS,volume='{g}':eval=frame,afade=t=out:st={max(0, total - 2):.2f}:d=2[mu]")
+    fl.append(f"[voice][mu]amix=inputs=2:normalize=0,atrim=0:{total:.3f}[out]")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error"] + ins + ["-filter_complex", ";".join(fl), "-map", "[out]", "-ar", "48000", "-ac", "2", out_wav], check=True)
+
 def mix_audio(secs, total, out_wav, short=False, music=None):
+    if not short and not music: return mix_long(secs, total, out_wav)
     music = music or REPO + "/public/star/music/" + ("09-last-attack.mp3" if not short else "11-final-boss.mp3")
     ins, fl = [], []; vi = []
     for s in secs:
@@ -655,7 +819,7 @@ def build(kind, out=None, jobs=4, plan_only=False):
         rc = [(round(c[0] - s["t0"], 3), round(c[1] - s["t0"], 3)) + tuple(c[2:]) if isinstance(c, (list, tuple)) and len(c) >= 2 and isinstance(c[0], (int, float)) else c
               for c in caps if _cap_in(c, s["t0"], s["t0"] + s["dur"])]
         mid = s.get("id", ""); mf = f"{HERE}/moments/{str(mid).split('_')[0]}.json"
-        key = json.dumps([kind, i, {k: v for k, v in s.items() if k != "t0"}, rc, mtxt, open(mf).read() if os.path.exists(mf) else "", b - a],
+        key = json.dumps([kind, i, {k: v for k, v in s.items() if k != "t0"}, rc, _mkey(m, s["kind"]), open(mf).read() if os.path.exists(mf) else "", b - a],
                          default=str, sort_keys=True)
         part = f"{LIVE}/cache/sec/{kind}-{i:02d}-{s['kind']}-{hashlib.sha1(key.encode()).hexdigest()[:12]}.mp4"
         parts.append(part)
@@ -674,6 +838,12 @@ def build(kind, out=None, jobs=4, plan_only=False):
                     "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out], check=True)
     for p in [lst, wav]: os.remove(p)
     print(out); print(f"render time {_t.time() - t_start:.0f} s")
+
+# match.json keys that only one kind of section draws: a change to one of them re-renders only that kind
+_MOWN = {"cold_freeze": "coldfreeze", "cold_hook": "coldfreeze", "open_text": "face", "end_lower": "face", "stat_cards": "stats",
+         "stat_cards_source": "stats", "extras": "x_", "title_line": "title", "motm": "motm", "short_moment": "-", "short_hook": "-", "open_graphics": "opengfx"}
+def _mkey(m, kind):
+    return {k: v for k, v in m.items() if k not in _MOWN or kind.startswith(_MOWN[k])}
 
 def _cap_in(c, a, b):
     try: return c[0] < b and c[1] > a

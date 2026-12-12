@@ -405,7 +405,7 @@
   "id": "m1",
   "t": 0.6,
   "cam": "behind",
-  "dur": 3.0,
+  "dur": 7.0,
   "age0": 5.0,
   "focus": "Palmer",
   "zoom": 0.45,
@@ -420,7 +420,27 @@
     "color": "red"
    }
   ],
-  "hook_y": 0.66
+  "hook_y": 0.66,
+  "real": {
+   "src": ".recordings/v54-goal1/video.mp4",
+   "t": 0.3,
+   "crop": [
+    0,
+    120,
+    880,
+    495
+   ],
+   "ring": [
+    192,
+    236
+   ],
+   "label": "PALMER: ON THE KEEPER",
+   "until": 1.6,
+   "_note": "TalkFootX broadcast, 19:40, the free kick before Chelsea's first goal. One frame only."
+  },
+  "freeze_until": 3.0,
+  "play_speed": 1.45,
+  "face_until": "third of the ball"
  },
  "open_text": [
   {
@@ -546,6 +566,52 @@
     "m8",
     "m9"
    ]
+  }
+ ],
+ "open_graphics": [
+  {
+   "kind": "donut",
+   "cue": "68|sixty",
+   "label": "POSSESSION",
+   "home": 68,
+   "away": 32
+  },
+  {
+   "kind": "rows",
+   "cue": "16|sixteen",
+   "rows": [
+    {
+     "label": "SHOTS",
+     "home": 16,
+     "away": 7,
+     "cue": "16|sixteen"
+    },
+    {
+     "label": "CORNERS",
+     "home": 13,
+     "away": 5,
+     "cue": "13 corners|thirteen corners|corners"
+    }
+   ]
+  },
+  {
+   "kind": "ontarget",
+   "cue": "all three",
+   "label": "CHELSEA: 3 ON TARGET, 3 GOALS",
+   "n": 3,
+   "sub": "EVERY SHOT ON TARGET WENT IN"
+  },
+  {
+   "kind": "zero",
+   "cue": "single save|make a single",
+   "label": "DONNARUMMA SAVES",
+   "value": 0,
+   "sub": "NOT ONE ALL NIGHT"
+  },
+  {
+   "kind": "question",
+   "cue": "weak spot",
+   "text": "SO WHERE'S THE WEAK SPOT?"
   }
  ]
 }

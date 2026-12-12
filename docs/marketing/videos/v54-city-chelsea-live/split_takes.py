@@ -133,6 +133,7 @@ def hand(src, plan_file):
     words = transcribe(src); plan = json.load(open(plan_file))
     for stem, pieces in plan.items():
         if stem.startswith("_"): continue
+        if "--only" in sys.argv and stem not in sys.argv[sys.argv.index("--only") + 1].split(","): continue
         parts = [find_piece(words, p) for p in pieces]
         for t in parts: print(f"{stem:9s} {t['t0'] - 0.25:7.2f}-{t['t1'] + 0.35:7.2f} | {t['text']}")
         if "--plan" not in sys.argv: print(cut(src, stem, parts, stem in FACECAM))
