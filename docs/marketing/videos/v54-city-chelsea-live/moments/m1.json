@@ -1,28 +1,33 @@
 {
- "_note": "DRAFT 19:58: built from the ESPN feed (19' Enzo fouls Caicedo, free kick in City's half; 20' Colwill left foot from very close range, set piece) + Harry (short free kick, cut-back). Positions are a guess until Harry's screenshot.",
- "title": "THE SHORT FREE KICK", "minute": "20'", "team": "away", "attacking": "away", "dur": 5.6,
+ "_note": "Colwill 20' (0-1). Rebuilt 18:05 from the X clip (TalkFootX, seen frame by frame): deep free kick from the far side, Chelsea line up on the box edge, Palmer parked on Donnarumma, ball floated to the six-yard box, scramble with the keeper on the floor, ball out to Chavarria (29), on to Neto, cut-back, Colwill from close range. Feed: Enzo fouled Caicedo (19'), assist Neto. Positions read by eye, about +-3 m.",
+ "title": "PALMER PARKS ON THE KEEPER", "minute": "20'", "team": "away", "attacking": "away", "dur": 6.4,
  "actors": [
-  {"name": "Palmer", "team": "away", "label": true, "skin": "light", "hair": "ginger",
-   "path": [[0, 30, -22], [0.5, 30, -22], [5.6, 31, -20]], "acts": [{"t": 0.5, "kind": "pass"}]},
+  {"name": "Palmer", "team": "away", "hl": true, "skin": "light", "hair": "ginger",
+   "path": [[0, 50.6, -1.2], [1.5, 50.8, -0.8], [2.3, 50.5, -0.5], [6.4, 50, -1]]},
+  {"name": "Donnarumma", "team": "home_gk", "path": [[0, 51.3, 0], [1.4, 51.1, 0.3], [2.0, 50.8, 1.2], [6.4, 51.2, 2.5]], "acts": [{"t": 1.75, "kind": "dive"}]},
+  {"name": "Chavarria", "team": "away", "skin": "light", "hair": "dark",
+   "path": [[0, 35, 12], [1.5, 37, 13], [2.8, 39, 12.5], [3.2, 40, 11.5], [6.4, 41, 10]], "acts": [{"t": 3.0, "kind": "pass"}]},
   {"name": "Neto", "team": "away", "hl": true, "skin": "light", "hair": "dark",
-   "path": [[0, 34, -26], [0.9, 36, -22], [2.9, 47, -13], [3.3, 48, -12], [5.6, 48.5, -11]], "acts": [{"t": 3.1, "kind": "cross"}]},
+   "path": [[0, 35, 6], [1.5, 41, 8], [3.0, 45, 9.5], [3.7, 46.5, 9], [6.4, 47, 8]], "acts": [{"t": 4.25, "kind": "cross"}]},
   {"name": "Colwill", "team": "away", "hl": true, "skin": "light", "hair": "dark",
-   "path": [[0, 40, -2], [2.6, 42, -1], [3.7, 47.5, 0.8], [4.1, 48, 1], [5.6, 46, 3]], "acts": [{"t": 3.85, "kind": "shot"}, {"t": 4.6, "kind": "celebrate"}]},
-  {"name": "Emegha", "team": "away", "skin": "dark", "hair": "dark", "path": [[0, 42, 4], [3.5, 49, 3], [5.6, 49, 3]]},
-  {"name": "Guehi", "team": "home", "label": true, "skin": "dark", "hair": "dark", "path": [[0, 42, -1], [2.6, 44, -2], [3.8, 47, -1.5], [5.6, 47.5, -1]]},
-  {"name": "Dias", "team": "home", "skin": "light", "hair": "dark", "path": [[0, 43, 4], [3.5, 49.5, 2.5], [5.6, 49.5, 2.5]]},
-  {"name": "Enzo", "team": "home", "label": true, "skin": "light", "hair": "dark", "path": [[0, 34, -18], [1.0, 36, -19], [3.0, 42, -14], [5.6, 43, -13]]},
-  {"name": "Khusanov", "team": "home", "skin": "light", "hair": "dark", "path": [[0, 40, -20], [1.0, 40, -21], [3.0, 46, -15], [5.6, 46, -14]]},
-  {"name": "Donnarumma", "team": "home_gk", "path": [[0, 51, -1], [3.0, 51, -3], [3.9, 51, 0], [5.6, 51, 0]], "acts": [{"t": 3.95, "kind": "dive"}]}
+   "path": [[0, 35, 0], [1.5, 45, 1], [3.0, 47, 2.5], [4.4, 48.8, 2.2], [4.7, 49, 2.0], [6.4, 47, 5]], "acts": [{"t": 4.65, "kind": "shot"}, {"t": 5.4, "kind": "celebrate"}]},
+  {"name": "Emegha", "team": "away", "skin": "dark", "hair": "dark", "path": [[0, 35, -4], [1.5, 46, -2], [6.4, 48, -1]]},
+  {"name": "Acheampong", "team": "away", "skin": "dark", "hair": "dark", "path": [[0, 35, 3], [1.5, 46, 4], [6.4, 47.5, 4.5]]},
+  {"name": "Guehi", "team": "home", "label": true, "skin": "dark", "hair": "dark", "path": [[0, 36, 1], [1.5, 46, 1.5], [3.0, 48, 1], [4.7, 48.5, 0.5], [6.4, 48.5, 0.5]]},
+  {"name": "Dias", "team": "home", "skin": "light", "hair": "dark", "path": [[0, 36, -3], [1.5, 46.5, -2.5], [6.4, 48, -2]]},
+  {"name": "Haaland", "team": "home", "skin": "light", "hair": "blond", "path": [[0, 36, 5], [1.5, 44, 6], [4.0, 45, 5], [6.4, 45, 5]]},
+  {"name": "Enzo", "team": "home", "label": true, "skin": "light", "hair": "dark", "path": [[0, 36, 9], [1.5, 40, 10], [3.0, 41, 11], [6.4, 42, 9.5]]}
  ],
  "ball": [
-  {"t0": 0, "t1": 0.5, "kind": "carry", "by": "Palmer"},
-  {"t0": 0.5, "t1": 1.2, "kind": "pass", "to": [36.5, 0.11, -22], "h": 0.1},
-  {"t0": 1.2, "t1": 3.1, "kind": "carry", "by": "Neto"},
-  {"t0": 3.1, "t1": 3.85, "kind": "pass", "to": [47.6, 0.11, 0.9], "h": 0.3},
-  {"t0": 3.85, "t1": 4.15, "kind": "shot", "to": [53.4, 1.0, 0.4], "h": 0.3}
+  {"t0": 0, "t1": 1.6, "kind": "cross", "to": [49.5, 0.3, 0.8], "h": 5.0},
+  {"t0": 1.6, "t1": 2.8, "kind": "pass", "to": [39.2, 0.11, 12.4], "h": 1.2},
+  {"t0": 2.8, "t1": 3.0, "kind": "carry", "by": "Chavarria"},
+  {"t0": 3.0, "t1": 3.7, "kind": "pass", "to": [46.4, 0.11, 9.0], "h": 0.2},
+  {"t0": 3.7, "t1": 4.25, "kind": "carry", "by": "Neto"},
+  {"t0": 4.25, "t1": 4.65, "kind": "pass", "to": [48.9, 0.11, 2.1], "h": 0.2},
+  {"t0": 4.65, "t1": 4.9, "kind": "shot", "to": [53.4, 0.5, 0.2], "h": 0.3}
  ],
  "fill": true,
- "replay": {"from": 0.3, "to": 4.3, "speed": 0.5, "cam": "top", "arrows": [{"who": "Neto", "t0": 1.0, "t1": 3.1}, {"who": "Colwill", "t0": 2.6, "t1": 3.85}]},
- "notes": [{"t": 1.0, "text": "Short free kick: City still setting up", "hold": 1.4}, {"t": 3.3, "text": "Nobody tracks Colwill", "hold": 1.4}]
+ "replay": {"from": 0.0, "to": 4.9, "speed": 0.5, "cam": "top", "arrows": [{"who": "Neto", "t0": 1.0, "t1": 3.7}, {"who": "Colwill", "t0": 2.5, "t1": 4.6}]},
+ "notes": [{"t": 0.3, "text": "Palmer stands on the keeper", "hold": 1.5}, {"t": 1.9, "text": "Donnarumma can't come for it", "hold": 1.3}, {"t": 4.1, "text": "Second ball: nobody picks up Colwill", "hold": 1.4}]
 }
