@@ -278,6 +278,10 @@ def card_verdict(m, x, t, W, H):
 def plan_long(m, W=1920, H=1080):
     """-> list of sections: dict(kind, dur, voice(start offset), ...)."""
     secs = []
+    ck = m.get("cold_moment") or m.get("short_moment") or (m["moments"][0] if m["moments"] else None)
+    if ck:   # cold open (Harry, 12 Dec: "not sure the beginning is interesting enough"): 3D first, talking after
+        csp = json.load(open(f"{HERE}/moments/{ck}.json")); live = [p for p in P3.shots(csp, W, H) if not p[2]]
+        secs.append(dict(kind="cold", spec=csp, id=ck, plan=live, hook=m.get("cold_hook") or m.get("short_hook") or "", dur=len(live) / FPS))
     op = find("open")
     if op:
         wav, d, words = voice(op); secs.append(dict(kind="face", src=op, dur=d + 0.1, wav=wav, words=words))
@@ -302,7 +306,10 @@ def plan_long(m, W=1920, H=1080):
         extra = []
         if need > 0:
             mo_d = sp["dur"]; n = int(need * FPS)
-            extra = [(max(0, mo_d - 3) + 3 * j / max(1, n), "top", True, [(a["who"], a["t0"], a["t1"]) for a in sp.get("replay", {}).get("arrows", [])], None) for j in range(n)]
+            arr = [(a["who"], a["t0"], a["t1"]) for a in sp.get("replay", {}).get("arrows", [])]
+            r0 = sp.get("replay", {}).get("from", max(0, mo_d - 4)); r1 = sp.get("replay", {}).get("to", mo_d); seg = int((r1 - r0) / 0.5 * FPS)
+            cams = ["goal", "tv", "behind", "top"]
+            extra = [(r0 + (j % seg) * 0.5 / FPS, cams[(j // seg) % 4], True, arr, None) for j in range(n)]
         secs.append(dict(kind="moment", i=i, id=k, spec=sp, parts=parts, still=still, plan=plan + extra, wav=wav, words=words,
                          dur=sum(p[1] for p in parts) + (len(plan) + len(extra)) / FPS, voff=0.35))
         secs += extra_secs(m, f"after:{k}")
@@ -365,6 +372,13 @@ def render_frame(secs, specs, caps, m, gi, W, H, face, moments, short=False):
         if s.get("lower") and u > 0.6:
             d = ImageDraw.Draw(im); f = font("Poppins-ExtraBold", 46); w = d.textlength(s["lower"], font=f)
             d.rectangle([60, H - 300, 60 + w + 48, H - 226], fill=YEL); d.text((84, H - 263), s["lower"], font=f, fill=DARK, anchor="lm")
+    elif k == "cold":
+        idx = min(len(s["plan"]) - 1, int(u * FPS)); tt, cam, lab, arr, note = s["plan"][idx]
+        mo = moments.setdefault(s["id"], P3.Moment(s["spec"], m)); im = P3.frame(mo, tt, cam, W, H, False, None, None)
+        if s.get("hook"):
+            d = ImageDraw.Draw(im); f = font("Anton-Regular", 130)
+            for li, ln in enumerate(P3.wrap(s["hook"], f, W * 0.8)):
+                d.text((W / 2, 150 + li * 145), ln, font=f, fill=WHITE, anchor="mm", stroke_width=9, stroke_fill=DARK)
     elif k == "title": im = card_title(m, u, W, H)
     elif k == "stats": im = card_stats(m, u, W, H)
     elif k == "x_timeline": im = card_timeline(m, s["x"], u, W, H)
