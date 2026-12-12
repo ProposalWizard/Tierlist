@@ -12,7 +12,7 @@ Status: **ready** (made and checked at phone size) · **to fill** (template read
 
 | UK time | Static | File | Script | Status |
 |---|---|---|---|---|
-| ~13:00 | City v Chelsea "who wins?" poll (Like = City, Comment = draw, Share = Chelsea) | `city_chelsea_2026-12-12_poll.png` | `photo-posts/match_statics.py examples/city_chelsea_2026-12-12.json poll` | Harry posting |
+| 12:58 | City v Chelsea "who wins?" poll (Like = City, Comment = draw, Share = Chelsea). Caption: "Man City v Chelsea at the Etihad, 5:30pm today 🔥 Who are you backing? 👍 Like = City 💬 Comment = Draw ↪️ Share = Chelsea #ManCity #Chelsea #MCICHE #PremierLeague #Knowitball" | `city_chelsea_2026-12-12_poll.png` | `photo-posts/match_statics.py examples/city_chelsea_2026-12-12.json poll` | **posted** (Frame.io: to store once logged in) |
 | ~14:00 | PL Matchweek 15 fixtures (4 big games + 6 small) | `pl_fixtures_mw15_v2.png` | `photo-posts/pl_round_v2.py examples/pl_fixtures_mw15.json` | Harry posting |
 | 15:00 | City v Chelsea head-to-head (27-21, no Chelsea win in 10) | `city_chelsea_2026-12-12_h2h.png` | `photo-posts/match_statics.py examples/city_chelsea_2026-12-12.json h2h` | ready |
 | 16:00 | City v Chelsea matchday card | `city_chelsea_2026-12-12_matchday.png` | `... matchday` | ready |

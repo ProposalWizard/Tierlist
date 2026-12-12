@@ -72,8 +72,18 @@
  ],
  "players": [
   {
-   "cut": ".recordings/pl-images/cut/haaland_b.png",
-   "side": "left"
+   "cut": ".recordings/pl-images/cut/haaland_c.png",
+   "side": "left",
+   "crop": [
+    0,
+    0,
+    800,
+    482
+   ],
+   "height": 700,
+   "cx": 330,
+   "top": -150,
+   "contrast": 1.18
   },
   {
    "cut": ".recordings/pl-images/cut/bruno_a.png",
