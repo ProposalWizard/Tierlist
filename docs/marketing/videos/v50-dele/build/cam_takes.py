@@ -137,7 +137,7 @@ TAKES = [
     (128, 151, 81.62),               # 1:21.6 For me ... anyone in world football today. (whisper puts "For" at 77.44; it is at 81.7)
     (152, 180),                      # 1:37.46 And I would go as far as to say ... in the Premier League ever.
     (215, 237),                      # 2:09.50 Today, Dele Alli's 2016-17 prime ... what happened next.
-    ('gap', 1.5),                    # the Premier League post line: not recorded (Harry: 37-39 s too long, cut to 1.5)
+    ('gap', 2.8),                    # the Premier League post line: not recorded. 1.5 -> 2.8 (Harry v7: the PL post + music swell need room)
     (242, 261),                      # 2:25.56 Garth Crooks
     (315, 355, 182.85),              # 3:02.28 (starts after the stray "Again," at 182.35-182.6) He scored two headers ... won the Champions League twice running.
     (396, 414),                      # 3:29.34 But a few great goals ... So how good were his numbers really?
@@ -153,7 +153,7 @@ TAKES = [
     (1015, 1035),                    # 7:45.14 Bellingham 19 in 28 / Dele 18 in 37
     (1036, 1058),                    # 7:55.58 scored more often ... top five football.
     (1059, 1071),                    # 8:05.76 So, saying Dele over Bellingham at that age, honestly, it's not a stretch.
-    ('gap', 7.0),                    # (Harry: montage too quick, 3.5 -> 7.0) the Everton -> Ballon d'Or montage line: not recorded
+    # ('gap', 7.0) the Everton -> Ballon d'Or montage: CUT (Harry, v7 Frame.io 2:27-2:34 "just cut this section")
     (1086, 1089),                    # 8:21.28 So, what went wrong?
     (1090, 1118),                    # 8:24.24 the four questions
     (1121, 1138),                    # 8:40.50 free agent
@@ -187,6 +187,18 @@ def gap_cut(raw, e0, s1, ta, tb):
     if start - end < 0.3: return None
     return end + 0.10, start - 0.05
 
+def tight(raw, a, b, pre=0.10, post=0.14):
+    """Move a take's edges to where his voice really starts and stops (10 ms loudness), keeping pre/post seconds."""
+    import numpy as np
+    gap_cut(raw, a, a + 0.5, a, b)                    # loads the sound into _AUD
+    x = _AUD[raw]; R = 160
+    seg = x[int(a * 16000) // R * R:int(b * 16000) // R * R]; n = len(seg) // R
+    if n < 20: return a, b
+    r = np.sqrt((seg[:n * R].reshape(n, R) ** 2).mean(1)); v = r > 0.15 * np.percentile(r, 90)
+    if not v.any(): return a, b
+    i = int(np.argmax(v)); k = n - 1 - int(np.argmax(v[::-1]))
+    return max(a, a + i * 0.01 - pre), min(b, a + (k + 1) * 0.01 + post)
+
 def cut_list(raw, ws, out, takes=TAKES):
     out = os.path.abspath(out); tmp = out + '.pieces'; os.makedirs(tmp, exist_ok=True); lst = []; log = []; prev_b = -1
     for k, tk in enumerate(takes):
@@ -198,6 +210,7 @@ def cut_list(raw, ws, out, takes=TAKES):
         else:
             i0, j = tk[0], tk[1]; a, b = bounds(ws, i0, j, prev_b)
             if len(tk) > 2: a = tk[2]
+            a, b = tight(raw, a, b)                     # Harry v7: "takes too long for the audio to come in" -> edges from the real sound
             prev_b = b; log.append((round(a, 2), round(b, 2), ' '.join(w[0].strip() for w in ws[i0:j + 1])))
             # Harry 11 Dec: "too long between talking" -> any pause over MAXP inside a take is cut down to ~2*KEEP
             segs = []; s0 = a
@@ -216,6 +229,11 @@ def cut_list(raw, ws, out, takes=TAKES):
             open(f'{tmp}/sub.txt', 'w').write(''.join(f"file '{g}'\n" for g in parts))
             cmd = ['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{tmp}/sub.txt']
         subprocess.run(cmd + ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', f], check=True); lst.append(f)
+    # where each take starts in the joined track (the render keeps his face on ONE take: Harry v7 "shouldn't show the facecam cut")
+    js, acc = [], 0.0
+    for f in lst:
+        js.append(round(acc, 3)); acc += float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], capture_output=True, text=True).stdout)
+    json.dump(js, open(out + '.joins.json', 'w'))
     open(f'{tmp}/list.txt', 'w').write(''.join(f"file '{f}'\n" for f in lst))
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{tmp}/list.txt', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19',
                     '-c:a', 'aac', '-b:a', '192k', '-r', '30', out], check=True)

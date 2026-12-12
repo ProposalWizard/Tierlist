@@ -34,12 +34,13 @@ CH, BAR_ON, TOTAL = [], 0.0, 1.0
 def setup(chapters, bar_on, total):
     global CH, BAR_ON, TOTAL
     CH, BAR_ON, TOTAL = chapters, bar_on, total
-_ICON = None
+_ICON = {}
+ICON_KEY = 'dele'
 def icon():
-    global _ICON
-    if _ICON is None:
-        L = clean(trim(Image.open(f'{REC}/v50-dele/src/dele_jump.png').convert('RGBA'))); _ICON = outline(pad(sized(L, 70), 8), 4)
-    return _ICON
+    if ICON_KEY not in _ICON:                # Harry v7: "the top bar should have belli with his cele going across" in part 3
+        f = {'dele': 'dele_jump.png', 'bell': 'bell_full_cut.png'}[ICON_KEY]
+        L = clean(trim(Image.open(f'{REC}/v50-dele/src/{f}').convert('RGBA'))); _ICON[ICON_KEY] = outline(pad(sized(L, 70), 8), 4)
+    return _ICON[ICON_KEY]
 def top_bar(im, t):
     d = ImageDraw.Draw(im); fn = PX(30)
     tw = d.textlength('KNOWITBALL', font=fn); d.rounded_rectangle([96, 50, 96 + tw + 40, 96], radius=23, fill=DARK); d.text((96 + 20 + tw / 2, 73), 'KNOWITBALL', font=fn, fill=WHITE, anchor='mm')
@@ -63,7 +64,7 @@ def top_bar(im, t):
         c = X0 + (X1 - X0) * s / TOTAL
         if c > X0 + Lw: break
         d.ellipse([c - 9, Y, c + 9, Y + 18], fill=WHITE if t >= s else (120, 128, 142), outline=DARK, width=3)
-        d.text((xs[n], Y + 32), nm, font=fs[n], fill=WHITE if n == cur else (170, 178, 190), stroke_width=3, stroke_fill=DARK)
+        d.text((xs[n], Y + 32), nm, font=fs[n], fill=(236, 190, 70) if 'BELLINGHAM' in nm else WHITE if n == cur else (170, 178, 190), stroke_width=3, stroke_fill=DARK)
     if k > 0.99:
         bob = 3 * math.sin(t * 9)                       # the cut-out runs along the bar
         paste_at(im, icon(), 1.0, min(max(fx, X0 + 30), X1 - 30), Y + 2 + bob)

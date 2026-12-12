@@ -75,7 +75,7 @@ if CAMFILE:
     VOICE = f'{WORK}/voice.wav'
     if not os.path.exists(VOICE): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', CAMFILE, '-vn', '-ac', '1', '-ar', '16000', VOICE], check=True)
     WT = cam_times(VOICE)
-    LEAD = max(0.0, 1.5 - WT[0][0])          # keep 1.5 s of 3D before his first word (if he started quicker)
+    LEAD = max(0.0, 0.4 - WT[0][0])          # v7 Frame.io 0:00 "cut": straight in, 0.4 s of 3D before "Flick"
     VDUR = INFO['dur']
 else:
     WT = guide_times(); VDUR = WT[-1][1] + 0.5
@@ -189,6 +189,25 @@ def mystery(w=900):
         S = Image.new('RGBA', R.size, (16, 18, 24, 255)); S.putalpha(m); S = outline2(S, max(5, w // 150))
         qx, qy, g = fit_q(S, margin=max(4, w // 120), top=int(S.height * 0.42)); S.alpha_composite(g, (int(qx), int(qy))); _MY[w] = S
     return _MY[w]
+def bell_full(h):
+    """Full-body Bellingham, arms wide (real photo, BiRefNet cut), height h."""
+    if ('f', h) not in _MY:
+        c = Image.open(f'{SRC}/bell_full_cut.png').convert('RGBA'); c = c.crop(c.getchannel('A').getbbox())
+        _MY[('f', h)] = pad(c.resize((int(c.width * h / c.height), h), Image.LANCZOS), 12)
+    return _MY[('f', h)]
+def mystery_full(h=780):
+    if ('mf', h) not in _MY:
+        R = bell_full(h); m = R.getchannel('A').filter(ImageFilter.GaussianBlur(1.5)).point(lambda v: 255 if v > 120 else 0).filter(ImageFilter.GaussianBlur(1.0))
+        S = Image.new('RGBA', R.size, (16, 18, 24, 255)); S.putalpha(m); S = outline2(S, 6)
+        qx, qy, g = fit_q(S, margin=8, top=int(S.height * 0.22)); S.alpha_composite(g, (int(qx), int(qy))); _MY[('mf', h)] = S
+    return _MY[('mf', h)]
+def bell_fill_full(h, q):
+    S, R = mystery_full(h), bell_full(h); out = S.copy(); ox, oy = (S.width - R.width) // 2, (S.height - R.height) // 2
+    if q <= 0: return out
+    m = Image.new('L', R.size, 0); ImageDraw.Draw(m).rectangle([0, int(R.height * (1 - q)), R.width, R.height], fill=255)
+    m = m.filter(ImageFilter.GaussianBlur(22)); Rm = R.copy(); Rm.putalpha(Image.fromarray(np.minimum(np.array(R.getchannel('A')), np.array(m))))
+    out.alpha_composite(Rm, (ox, oy)); return out
+BX, BBOT, BH = 1400, 940, 780          # where Bellingham stands in every shot (Harry's X on v7 at 0:20)
 def bell_fill(w, q):
     """The silhouette filling back in to the real photo from the bottom up (the reveal); q 0..1."""
     S, R = mystery(w), bell_real(w); out = S.copy(); ox, oy = (S.width - R.width) // 2, (S.height - R.height) // 2
@@ -279,6 +298,10 @@ def rewind(t, u, dur):
     S3.warp_palace = lambda tt: rewind_s(tt, u, dur); im = rgba(zoom_c(rgba(S3.palace_main(t, 99, dur)), 1.28, 760, 560)); C.illus(im)
     if u < 1.3: im = rgba(Image.blend(im.convert('RGB'), zoom_c(im, 1.02).convert('RGB'), 0.4))   # VHS-ish rewind smear
     drain = sstep(0, 1, (t - at('Everyone remembers')) / 2.5); im = rgba(tint(im, 1 - 0.9 * drain, 1 - 0.25 * drain))
+    td = at('how good was Dele') - 0.15           # v7 0:05 "motion graphic here of dele alli cutout coming onto the screen"
+    if t > td:
+        k = t - td; D = cut('dele_jump', 660); s = back_out(k / 0.45, 2.0)
+        put_c(im, D, 1380, H + 10 - (1 - min(1, k / 0.35)) * 500, s)
     if u < 1.3:
         d = ImageDraw.Draw(im); d.polygon([(W - 230, 170), (W - 160, 210), (W - 230, 250)], fill=WHITE); d.polygon([(W - 160, 170), (W - 90, 210), (W - 160, 250)], fill=WHITE)
     return im.convert('RGB')
@@ -287,16 +310,24 @@ def dele_vs_q(t, u, dur):
     """Cunha style (Harry, 11 Dec): dark pitch; the real Dele cut-out (in match, Spurs kit) drops into the middle with a bounce
     and slides left; the black Bellingham celebration silhouette (real photo, "?" in the chest) slides in on the right; slow push."""
     im = pitch(); D = cut('dele_jump', 860)
-    drop = back_out(u / 0.34, 2.2); sl = eout((u - 0.62) / 0.36) if u > 0.62 else 0.0
+    # v7 0:18 "take longer on these motions, alli comes down and moves left by now": drop 0.5 s, hold, slide left by 1.25 s
+    drop = back_out(u / 0.5, 2.0); sl = eout((u - 0.75) / 0.5) if u > 0.75 else 0.0
     dx = 960 - (960 - 520) * sl; dy = H + 10 - (1 - drop) * (H + 200)
-    if u < 0.34:
+    if u < 0.5:
         for k in range(1, 3): put_c(im, D, dx, dy - k * 70, 1.0, 0.18 / k)          # a short drop trail
     put_c(im, D, dx, dy)
-    if sl > 0:
-        M = mystery(980); put_c(im, M, W + M.width / 2 + 20 - (W + M.width / 2 + 20 - 1390) * sl, H + 6)
-        if 0 < u - 0.98 < 0.3: im.alpha_composite(Image.new('RGBA', (W, H), (255, 255, 255, int(120 * (1 - (u - 0.98) / 0.3)))))
+    tb = at('was the best season') - 0.25           # v7 0:20 "then Bellingham comes in around now ... where the x is and full body"
+    if t > tb:
+        b = eout((t - tb) / 0.45); M = mystery_full(BH); put_c(im, M, W + M.width / 2 + 20 - (W + M.width / 2 + 20 - BX) * b, BBOT)
+        if 0.45 < t - tb < 0.75: im.alpha_composite(Image.new('RGBA', (W, H), (255, 255, 255, int(110 * (1 - (t - tb - 0.45) / 0.3)))))
     credit(im, 'Photos: Premier League / Tottenham Hotspur / LaLiga')
     return zoom_c(im, 1.0 + 0.06 * sstep(0, 1, u / max(2.0, dur)), W / 2, H * 0.62).convert('RGB')
+_STC = {}
+def stream_card(w):
+    if w not in _STC:
+        S = m_stream(0, 1.0, 3.0).convert('RGB'); h = int(w * 0.75); S = S.crop((60, 100, 1380, 1090)).resize((w, h), Image.LANCZOS)
+        L = Image.new('RGBA', (w + 28, h + 28), (250, 250, 246, 255)); L.paste(S, (14, 14)); _STC[w] = C.shadowed(L)
+    return _STC[w]
 def roadmap4(t, u, dur):
     im = fx.tifo_bg().convert('RGBA'); d = ImageDraw.Draw(im)
     keys = [min(at("Dele Alli's twenty-sixteen"), t - u + 0.2), at('The numbers that prove'), at('How he compares'), at('And what happened next')]
@@ -310,7 +341,7 @@ def roadmap4(t, u, dur):
             if i == 0: L = print_card('p3', 330)
             elif i == 1: L = cut('dele_potm', 520)
             elif i == 2: L = mystery(860)                 # as tall as the others; the arms reach under the neighbours
-            else: L = print_card('p9', 330)
+            else: L = stream_card(330)                  # v7 0:32 "use the image of him as a streamer"
             if i in (0, 3): L = L.rotate((-4, 3)[i // 3], expand=True, resample=Image.BICUBIC); put_c(im, L, cx, by, s)
             else: put_c(im, L, cx, by + (12 if i == 2 else 0), s)
     for i in range(4):
@@ -323,10 +354,22 @@ def roadmap4(t, u, dur):
     if keys[0] - 0.3 < t: credit(im)
     return zoom_c(im, 1.0 + 0.05 * sstep(0, 1, u / max(2.0, dur)), W / 2, 600).convert('RGB')
 
+_POST = {}
+def post_card():
+    """The Premier League's post, re-set as a clean card (their words, their reach): name, handle, the line."""
+    if 'c' not in _POST:
+        L = Image.new('RGBA', (980, 330), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+        d.rounded_rectangle([0, 0, 979, 329], 34, fill=(255, 255, 255, 255), outline=DARK, width=5)
+        d.ellipse([40, 40, 140, 140], fill=(56, 0, 60)); d.text((90, 90), 'PL', font=PX(44), fill=WHITE, anchor='mm')
+        d.text((165, 62), 'Premier League', font=PX(40), fill=INK, anchor='lm'); d.text((165, 112), '@premierleague', font=PX(30), fill=(110, 118, 130), anchor='lm')
+        d.text((50, 215), 'You had to be there.', font=PX(66), fill=INK, anchor='lm')
+        d.text((50, 290), '10 photos  ·  Dele Alli, 2016/17', font=PX(28), fill=(110, 118, 130), anchor='lm')
+        _POST['c'] = C.shadowed(L)
+    return _POST['c']
 _GRID = {}
 def pl_post_extra(im, t, u, dur):
     """The Premier League post: ten prints land on the left over the replay, then the quote and the reach."""
-    a0, e = p_start(6), p_end(6) + 0.2
+    a0, e = p_end(5) + 0.05, p_start(7) - 0.3        # the no-voice gap where the post lives
     if t > e + 0.5: return
     out = max(0.0, t - e) / 0.5
     for i in range(10):
@@ -337,17 +380,30 @@ def pl_post_extra(im, t, u, dur):
         sc = 1 - 0.6 * eout(out); ox, oy = W / 2 + (c - 2) * 250, 330 + r * 330
         L = L.resize((max(1, int(L.width * sc)), max(1, int(L.height * sc))), Image.BILINEAR) if sc < 1 else L
         im.alpha_composite(C.fade(L, 1 - out) if out > 0 else L, (int(W / 2 + (ox - W / 2) * sc - L.width / 2), int(560 + (oy - 560) * sc - L.height / 2 - out * 80)))
-    if t > at('You had to be there') - 0.1 and out < 1: stamp(im, '"You had to be there."', t - at('You had to be there') + 0.1, W / 2, 800 - out * 900, size=60, bg=WHITE, fg=INK, rot=-2, name='yh')
-    if t > at('Over a million') - 0.1 and out < 1: stamp(im, '1,000,000+ VIEWS IN UNDER 10 HOURS', t - at('Over a million') + 0.1, W / 2, 920 - out * 900, size=42, bg=YEL, fg=INK, rot=2, name='mil')
+    ty = a0 + 0.9          # v7 0:36 "add the premier league tweet of 'you had to be there'"
+    if t > ty and out < 1:
+        L = post_card(); s = back_out((t - ty) / 0.4) * (1 - 0.3 * eout(out))
+        if s > 0.02:
+            L2 = L.resize((max(1, int(L.width * s)), max(1, int(L.height * s))), Image.BILINEAR)
+            im.alpha_composite(C.fade(L2, 1 - out) if out > 0 else L2, (int(W / 2 - L2.width / 2), int(560 - L2.height / 2 - out * 300)))
+    if t > a0 + 1.5 and out < 1: stamp(im, '1,000,000+ VIEWS IN UNDER 10 HOURS', t - a0 - 1.5, W / 2, 860 - out * 900, size=42, bg=YEL, fg=INK, rot=2, name='mil')
     credit(im)
 def replay(t, u, dur):
     """The replay waits (creeping) behind a blurred wall of photos; the wall clears and the replay sharpens as he shoots."""
-    e = p_end(6) + 0.2; u0 = (S_VOL - 1.1 - 2.7) / 0.58
+    e = p_start(7) - 0.3; u0 = (S_VOL - 1.1 - 2.7) / 0.58
     ue = u0 * sstep(0, 1, (t - (e - 8)) / 8) if t < e else u0 + (t - e)
     im = rgba(S3.palace_replay(t, ue if ue < 7.5 else 7.5 + (ue - 7.5) % 4.0, dur))
     b = 1 - sstep(e - 0.2, e + 0.7, t)
     if b > 0.01: im = rgba(Image.blend(im.convert('RGB'), im.convert('RGB').resize((W // 6, H // 6), Image.BILINEAR).filter(ImageFilter.GaussianBlur(4)).resize((W, H), Image.BICUBIC), b))
-    pl_post_extra(im, t, u, dur); return im.convert('RGB')
+    pl_post_extra(im, t, u, dur)
+    tg = at('more individual flair') + 0.35            # v7 0:38 "around the end of the goal pop up real match images of the goal and blur background"
+    if t > tg:
+        k = sstep(0, 1, (t - tg) / 0.35)
+        im = rgba(Image.blend(im.convert('RGB'), im.convert('RGB').resize((W // 8, H // 8), Image.BILINEAR).filter(ImageFilter.GaussianBlur(2)).resize((W, H), Image.BICUBIC), 0.85 * k))
+        im = rgba(tint(im, 1.0, 1 - 0.35 * k))
+        pop_print(im, 'g_volley', t - tg, 640, 500, -4, 430); pop_print(im, 'g_net', t - tg - 0.35, 1290, 470, 3, 520)
+        credit(im, 'Photos: Premier League broadcast')
+    return im.convert('RGB')
 
 def freeze_of(fn, tfix, ufix, dfix):
     cache = {}
@@ -401,12 +457,12 @@ def legends(t, u, dur):
     for i, (nm, n, kit, ph) in enumerate([('LAMPARD', 15, KIT_L, 'Lampard had fifteen'), ('GERRARD', 13, KIT_G, 'Gerrard thirteen'), ('BECKHAM', 12, KIT_B, 'Beckham twelve')]):
         q = t - at(ph) + 0.1
         if q <= 0: continue
-        S = man_sprite(S3.STAND, kit, f'leg{i}', 330); x = xs[i] + (xf + (i - 1) * 60 - xs[i]) * fuse; s = back_out(q / 0.4) * (1 - 0.1 * fuse)
-        if fuse > 0.85: S = tint(S, 0.6, 1.0)
-        put_c(im, S, x, 880 - 30 * fuse, s)
+        # v7 1:17 "the final 3 should be around where the box is": they group up top right and grow
+        S = man_sprite(S3.STAND, kit, f'leg{i}', 330); x = xs[i] + (1500 + (i - 1) * 120 - xs[i]) * fuse; s = back_out(q / 0.4) * (1 + 0.3 * fuse)
+        put_c(im, S, x, 880 - 140 * fuse, s)
         if fuse < 0.5: big(im, (x, 690), f'{nm} {n}', 34, WHITE)
     if fuse > 0.95:
-        tq = at('All three of them together') + 0.9; stamp(im, '15 + 13 + 12 = 40', t - tq, 1430, 640, size=50, bg=WHITE, fg=INK, rot=-2, name='sum')
+        tq = at('All three of them together') + 0.9; stamp(im, '15 + 13 + 12 = 40', t - tq, 1500, 830, size=50, bg=WHITE, fg=INK, rot=-2, name='sum')
         tc = at('Same as him')
         if t > tc - 0.2:   # the crown drops on Dele
             k = eout((t - tc + 0.2) / 0.5); cx, cy = 560, 150 + 120 * k
@@ -448,8 +504,8 @@ def europe(t, u, dur):
 def reveal(t, u, dur):
     im = pitch(); put_c(im, cut('dele_jump', 840), 520, H + 10, back_out(u / 0.4))
     q = sstep(0, 1, (u - 0.5) / 0.9)              # the silhouette fills in to the real Bellingham = the reveal
-    put_c(im, bell_fill(980, q), 1390, H + 6)
-    if q >= 1: big(im, (1390, 200), 'BELLINGHAM', 58, YEL)
+    put_c(im, bell_fill_full(BH, q), BX, BBOT)      # v7 1:57 "Bellingham needs to go up again": full body, same spot as 0:20
+    if q >= 1: big(im, (BX, 160), 'BELLINGHAM', 54, GOLD)
     big(im, (520, 200), 'DELE', 58); credit(im, 'Photos: Premier League / Tottenham Hotspur / LaLiga')
     return im.convert('RGB')
 
@@ -469,7 +525,7 @@ def comments_then_vs(t, u, dur):
         if t > e + 1.0: continue
         L = c.resize((max(1, int(c.width * s)), max(1, int(c.height * s))), Image.BILINEAR).rotate((-2, 2)[k] * (1 - shrink), expand=True, resample=Image.BICUBIC)
         im.alpha_composite(L, (int(cx - L.width / 2), int(cy - L.height / 2)))
-    if CAMFILE and t0 - 0.2 < t < e + 0.3: cam_corner(im, t, min(1, (t - t0 + 0.2) / 0.4))
+    # (no facecam corner: v7 1:57 "the facecam doesn't need to cut here")
     return im.convert('RGB')
 
 # ---- part 4 montage: one picture per stop
@@ -553,12 +609,27 @@ def questions():
         credit(im); return im.convert('RGB')
     return f
 def end_s(t, u, dur): return 2.2 + (S_VOL + 1.4 - 2.2) * sstep(0, 1, u / max(1.0, dur - 0.8))
-END = palace(end_s)
+def end_extra(im, t, u, dur):
+    """v7 2:58 "there should be some sort of bellingham thing on screen while talking about him"."""
+    a, b = at("I'm sure Bellingham") - 0.2, at('And Dele Alli will') - 0.15
+    if a < t < b + 0.45:
+        k = eout((t - a) / 0.45) * (1 - eout((t - b) / 0.45) if t > b else 1)
+        put_c(im, bell_full(700), W + 300 - (W + 300 - 1530) * k, BBOT)
+        if k > 0.9: big(im, (1530, 200), 'BELLINGHAM', 50, GOLD)
+END = palace(end_s, end_extra)
+def FREEDOM(t, u, dur):
+    """'You just don't see young players play with that kind of freedom anymore': the flick over his own head, slower."""
+    OVR['Garth Crooks'] = 1e9; im = rgba(S3.palace_replay(t, 2.2 + u * 0.55, dur)); OVR.pop('Garth Crooks', None)
+    C.illus(im); return im.convert('RGB')
+def WRONG(t, u, dur):
+    im = photo_full('p9', u, max(dur, 2.0), 0.35, 0.15)
+    big(im, (W / 2, H / 2 - 20), 'SO WHAT WENT WRONG?', int(110 * min(1, back_out(u / 0.35))) or 10, WHITE)
+    credit(im); return im.convert('RGB')
 
 
 # ================================================================== captions (Harry, Frame.io: "why is there no captions in the whole video now???")
 # What he actually said (whisper on his take track), Tifo label, one line at a time, the spoken word green.
-CAP_FIX = {'Flaick.': 'Flick.', 'Flick': 'Flick.', '1918': '19', 'Gareth': 'Garth', 'Crook': 'Crooks', 'Delhi': 'Dele', 'Alley': 'Alli', "Alley's": "Alli's",
+CAP_FIX = {'8-6.': '8 in 6.', '8-6': '8 in 6', 'high,': 'hype,', 'high': 'hype', 'Flaick.': 'Flick.', 'Flick': 'Flick.', '1918': '19', 'Gareth': 'Garth', 'Crook': 'Crooks', 'Delhi': 'Dele', 'Alley': 'Alli', "Alley's": "Alli's",
            'Ali': 'Alli', 'Dembele': 'Dembélé', 'Mbappe.': 'Mbappé.', 'Mbappe': 'Mbappé', 'play': 'play'}
 def _fixw(w):
     if w in CAP_FIX: return CAP_FIX[w]
@@ -623,45 +694,70 @@ SHOTS = [
     (max(P(14) - 0.1, at_end('eight in six') + 0.5), legends, 'flip'),
     (P(16) - 0.1, SLOW, 'ball'),
     (at('Dele wanted the ball') - 0.15, cam_shot(17, punch=True), 'whip'),   # 1:35-1:42 on his face (two Frame.io notes); back (Frame.io 1:37 "this should be facecam"); now hard-cuts out the moment he stops
+    (P(17) - 0.1, FREEDOM, None),        # his line over the flick, so his face never jumps from one take to the next
     (P(18) - 0.1, europe, 'runner'),
     (P(19) - 0.1, reveal, 'net'),
     (P(20) - 0.1, comments_then_vs, 'flip'),
     (P(23) - 0.15, cam_shot(23), 'flip'),
-    (P(24) - 0.1, montage(), 'whip'),
-    (P(25) - 0.1, cam_shot(25, punch=True), 'flip'),
+    # (the Everton -> Ballon d'Or montage is cut: v7 2:27 "just cut this section")
+    (P(25) - 0.1, WRONG, None),          # was his face: a different take right after another face take = a visible jump
     (P(26) - 0.1, questions(), 'runner'),
     (P(27) - 0.15, cam_shot(27), 'net'),
-    (P(28) - 0.1, END, 'whip'),          # not 'ball': its green circle sat on Harry's face
+    (p_end(27) - 0.35, END, None),       # v7 2:50 "the next clip can start showing already": J-cut under his last word
 ]
 for _k in range(len(SHOTS) - 1):                     # Harry 11 Dec: "should instantly transition out here" / "just hard cut it"
     _p = getattr(SHOTS[_k][1], 'para', None)
     if _p is not None:
         _n = SHOTS[_k + 1]; SHOTS[_k + 1] = (max(SHOTS[_k][0] + 0.5, min(_n[0], p_end(_p) + 0.12)), _n[1], None)
-for _k in range(3, len(SHOTS)):                       # Harry 11 Dec: "hate these transitions, just cut the next footage before the audio stops"
+# v7 notes: "the transitions are good (like the salt/cunha one - get creative with new ones)". One of each, each fits the
+# picture, ~0.5 s, and the next picture always starts before his next line (J-cut). Out of / into his face: hard cuts.
+TRK = {europe: 'whip', WRONG: None, FREEDOM: None, dele_vs_q: None, roadmap4: 'iris', replay: 'tear', S3.chelsea_3d: 'runner', S3.real_madrid: 'chalk', numbers_out: 'flap',
+       pfa: 'shutter', eight: 'net', legends: 'stripes', SLOW: 'ball', reveal: 'spot', comments_then_vs: 'feed'}
+for _k in range(3, len(SHOTS)):
     _s, _f, _tr = SHOTS[_k]
     if _f is None: continue
-    if getattr(SHOTS[_k - 1][1], 'para', None) is None: _s -= 0.3
-    SHOTS[_k] = (max(_s, SHOTS[_k - 1][0] + 0.6), _f, None)
+    _prev_cam = getattr(SHOTS[_k - 1][1], 'para', None) is not None
+    if not _prev_cam and _f is not END: _s -= 0.3
+    SHOTS[_k] = (max(_s, SHOTS[_k - 1][0] + 0.6), _f, None if (_prev_cam or getattr(_f, 'para', None) is not None) else TRK.get(_f))
+# v7 2:22 "again shouldn't show the facecam cut": his face only ever shows ONE take. A face shot starts at the join where his
+# take starts and the next picture comes in before the next join (joins = picture cuts in the take track, found by scene change).
+def _joins():
+    jf = CAMFILE + '.joins.json'                   # written by cam_takes.py: where each take starts in the joined track
+    return json.load(open(jf)) if os.path.exists(jf) else []
+JOINS = [j + LEAD for j in _joins()] if CAMFILE else []
+for _k, (_s, _f, _tr) in enumerate(SHOTS):
+    _p = getattr(_f, 'para', None)
+    if _p is None or not JOINS or getattr(_f, 'intro', False): continue
+    _w = max(_s, p_start(_p) - 0.6) if _s < p_start(_p) - 0.6 else _s     # the take his first face word is in
+    _w = at('Dele wanted the ball') if _p == 17 else max(_s, p_start(_p) - 0.05)
+    _a = max([j for j in JOINS if j <= _w + 0.05] or [_s]); SHOTS[_k] = (max(_s, _a + 0.04), _f, _tr)
+    _b = min([j for j in JOINS if j > _w + 0.3] or [1e9])
+    if _k + 1 < len(SHOTS) and SHOTS[_k + 1][0] > _b - 0.04:
+        print(f'   face shot {_p}: next picture pulled in to the join at {_b:.2f}'); SHOTS[_k + 1] = (_b - 0.04,) + SHOTS[_k + 1][1:]
 _fi = [k for k, s in enumerate(SHOTS) if s[1] is None][0]
 _tf = SHOTS[_fi][0]; SHOTS[_fi] = (_tf, freeze_of(S3.real_madrid, _tf, _tf - SHOTS[_fi - 1][0], 99), None)
 STARTS = [s for s, _, _ in SHOTS]
 STARTS_EIGHT[0] = [s for s, f, _ in SHOTS if f is eight][0]
 assert STARTS == sorted(STARTS), [round(s, 2) for s in STARTS]
-fx.setup([('1 · 2016/17 PRIME', P(6)), ('2 · THE NUMBERS', P(11)), ('3 · ? ? ?', P(19)), ('4 · WHAT HAPPENED NEXT', P(24))], P(5), TOTAL)
+fx.setup([('1 · 2016/17 PRIME', P(6)), ('2 · THE NUMBERS', P(11)), ('3 · ? ? ?', P(19)), ('4 · WHAT HAPPENED NEXT', P(25))], P(5), TOTAL)
+T_REVEAL = [s for s, f, _ in SHOTS if f is reveal][0]
 CAM_SHOT = {k for k, (_, f, _) in enumerate(SHOTS) if getattr(f, '__qualname__', '').startswith('cam_shot')}
 
-TR = 0.6
+TR = 0.5
+import trans2
+TRF = dict(trans2.KINDS); TRF['iris'] = lambda A, B, p: trans2.iris(A, B, p, c0=(520, 300)); TRF['spot'] = lambda A, B, p: trans2.spot(A, B, p, c1=(BX, BBOT - BH * 0.6))
+def do_tr(k, A, B, p): return TRF[k](rgba(A), rgba(B), min(1, max(0, p))) if k in TRF else fx.transition(k, A, B, p)
 def shot_img(i, t):
     end = STARTS[i + 1] if i + 1 < len(STARTS) else TOTAL
     return rgba(SHOTS[i][1](t, t - STARTS[i], end - STARTS[i]))
 def frame(t):
     i = max(k for k, s in enumerate(STARTS) if s <= t); kh = SHOTS[i][2]; kn = SHOTS[i + 1][2] if i + 1 < len(SHOTS) else None
-    if kh and i > 0 and t < STARTS[i] + TR / 2: im = fx.transition(kh, shot_img(i - 1, t), shot_img(i, t), 0.5 + (t - STARTS[i]) / TR)
-    elif kn and t >= STARTS[i + 1] - TR / 2: im = fx.transition(kn, shot_img(i, t), shot_img(i + 1, t), 0.5 - (STARTS[i + 1] - t) / TR)
-    else:
-        im = shot_img(i, t)
-        if not kh and i > 0 and t - STARTS[i] < 0.2 and i not in CAM_SHOT and i - 1 not in CAM_SHOT and i != 1: im = zoom_c(im, 1 + 0.04 * (1 - eout((t - STARTS[i]) / 0.2)))
+    if kh and i > 0 and t < STARTS[i] + TR / 2: im = do_tr(kh, shot_img(i - 1, t), shot_img(i, t), 0.5 + (t - STARTS[i]) / TR)
+    elif kn and t >= STARTS[i + 1] - TR / 2: im = do_tr(kn, shot_img(i, t), shot_img(i + 1, t), 0.5 - (STARTS[i + 1] - t) / TR)
+    else: im = shot_img(i, t)                       # (no 0.2 s zoom kick on hard cuts: it made pictures animate twice, v7 2:36)
     im = rgba(im)
+    # v7 2:10 "remove the question marks and change it to a gold bellingham text, also the top bar should have belli with his cele"
+    fx.CH[2] = ('3 · BELLINGHAM' if t >= T_REVEAL + 1.2 else '3 · ? ? ?', fx.CH[2][1]); fx.ICON_KEY = 'bell' if fx.CH[2][1] <= t < fx.CH[3][1] else 'dele'
     if t > 0.0: fx.top_bar(im, t)
     caption(im, t)
     if t > TOTAL - 0.6: im = rgba(Image.blend(im.convert('RGB'), Image.new('RGB', (W, H)), (t - TOTAL + 0.6) / 0.6))
@@ -696,6 +792,24 @@ def loudnorm2(src, out, extra=[]):
     af = (f"loudnorm=I=-14:TP=-1:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
           f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-af', af, '-ar', '48000', *extra, out], check=True)
+def music_bed(music, out, low=0.13, high=0.36):
+    """The music under him at 0.13; wherever he is quiet for 0.9 s or more it rises to 0.36 and comes back down as he
+    starts again (Harry v7 0:36 / 0:58: "when there is NO voiceover the audio has to fade higher and then back lower again")."""
+    import soundfile as sf
+    sr = 48000; n = int(TOTAL * sr)
+    pcm = subprocess.run(['ffmpeg', '-v', 'error', '-stream_loop', '-1', '-i', music, '-t', f'{TOTAL:.2f}', '-ac', '1', '-ar', str(sr), '-f', 'f32le', '-'], capture_output=True).stdout
+    m = np.frombuffer(pcm, np.float32)[:n].copy(); m = np.pad(m, (0, n - len(m)))
+    v, vsr = sf.read(VOICE if CAMFILE else f'{D}/vo4/vo.mp3', dtype='float32') if CAMFILE else (np.zeros(16000), 16000)
+    if v.ndim > 1: v = v.mean(1)
+    hop = vsr // 100; k = len(v) // hop; r = np.sqrt((v[:k * hop].reshape(k, hop) ** 2).mean(1)); talk = r > 0.15 * np.percentile(r, 90)
+    on = np.zeros(int(TOTAL * 100) + 1, bool); o = int(round(LEAD * 100)); on[o:o + len(talk)] = talk[:len(on) - o]
+    g = np.full(len(on), low)                       # 10 ms steps
+    idx = np.flatnonzero(on); gaps = np.diff(np.r_[-1, idx, len(on)]) - 1; starts = np.r_[-1, idx] + 1
+    for st, ln in zip(starts, gaps):
+        if ln >= 90: g[st + 15:st + ln - 20] = high             # rise 0.15 s after his last word, drop 0.2 s before the next
+    w = 35; g = np.convolve(np.r_[np.full(w, g[0]), g, np.full(w, g[-1])], np.ones(w) / w, 'same')[w:-w]   # ~0.35 s ramps
+    gain = np.interp(np.arange(n) / sr * 100, np.arange(len(g)), g).astype(np.float32)
+    sf.write(out, m * gain, sr); return out
 def mix(out_audio):
     """Voice (delayed by LEAD) through the voice chain, his room tone under it, the music bed ducked ~12 dB under speech,
     a whoosh on every wipe (quieter than the voice), then a two-pass -14 LUFS / -1 dBTP loudnorm."""
@@ -704,14 +818,13 @@ def mix(out_audio):
     ev = []  # Harry 11 Dec: no wipe whooshes ("sandpaper noise")
     _old = [(STARTS[i] - 0.25, WHOOSH[k]) for i, (_, _, k) in enumerate(SHOTS) if k in WHOOSH and os.path.exists(f'{SFX}/{WHOOSH[k]}')]
     ev += [(STARTS[i] - 0.05, 'whoosh_hit.mp3') for i, (_, f, _) in enumerate(SHOTS) if getattr(f, 'intro', False)]
-    ev += [(s0 + 1.02, 'boom_sting.mp3') for s0, f, _ in SHOTS if f is dele_vs_q]          # the silhouette lands
+    ev += [(at('was the best season') + 0.2, 'boom_sting.mp3')]          # the silhouette lands
     ev = [(t, n) for t, n in ev if t > 0 and os.path.exists(f'{SFX}/{n}')]
     n_in = 1; base = ['[v1]']
     fl += ';[v]asplit[v1][v2]'
     if os.path.exists(music):
-        inputs += ['-stream_loop', '-1', '-i', music]; n_in += 1
-        fl += (f';[1:a]aresample=48000,aformat=channel_layouts=mono,volume=0.13,atrim=0:{TOTAL:.2f},afade=t=out:st={TOTAL - 2.5:.2f}:d=2.4[m]'
-               f';[m][v2]sidechaincompress=threshold=0.02:ratio=3:attack=20:release=1500:knee=6[md]'); base.append('[md]')
+        inputs += ['-i', music_bed(music, out_audio + '.bed.wav')]; n_in += 1
+        fl += f';[1:a]aresample=48000,aformat=channel_layouts=mono,atrim=0:{TOTAL:.2f},afade=t=out:st={TOTAL - 2.5:.2f}:d=2.4[md]'; base.append('[md]')
     rt = room_tone()
     if rt:
         inputs += ['-stream_loop', '-1', '-i', rt]; fl += f';[{n_in}:a]aresample=48000,aformat=channel_layouts=mono,atrim=0:{TOTAL:.2f},volume=0.8[rt]'
@@ -722,6 +835,7 @@ def mix(out_audio):
     raw = out_audio + '.raw.wav'
     subprocess.run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', fl, '-map', '[a]', '-ac', '2', '-ar', '48000', raw], check=True)
     loudnorm2(raw, out_audio, ['-c:a', 'aac', '-b:a', '192k']); os.remove(raw)
+    if os.path.exists(out_audio + '.bed.wav'): os.remove(out_audio + '.bed.wav')
     print(f'   sound: {len(ev)} wipe sounds placed; voice chain, room tone, -14 LUFS two-pass')
 
 if __name__ == '__main__':
