@@ -618,10 +618,6 @@
  ],
  "stat_gfx": [
   {
-   "kind": "question",
-   "text": "THE NUMBERS"
-  },
-  {
    "kind": "donut",
    "cue": "68|sixty",
    "label": "POSSESSION",

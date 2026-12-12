@@ -434,7 +434,7 @@ def plan_long(m, W=1920, H=1080):
                 for r in beats[-1].get("rows", []):   # a panel of rows: each row on its own word
                     c = cue(words, r.get("cue"), end=False); r["at"] = (c if c is not None else beats[-1]["at"]) - 0.1
             if beats: beats[0]["at"] = min(beats[0]["at"], fe + 0.1)
-            secs.append(dict(kind="opengfx", skip=fe, dur=max(0.5, d + 0.3 - fe), beats=beats))
+            secs.append(dict(kind="opengfx", skip=fe, dur=max(0.5, d + 0.3 - fe), beats=min_shot(beats, d + 0.3)))
         elif op:
             ov = []
             for i, o in enumerate(m.get("open_text", [])):
@@ -465,7 +465,7 @@ def plan_long(m, W=1920, H=1080):
             for j, g in enumerate(m.get("stat_gfx", [])):   # Frame.io 12 Dec: "repetitive ... use the stats in different graphics"
                 at = cue(words, g.get("cue"), end=False) if g.get("cue") else None
                 beats.append(dict(g, at=(0.0 if j == 0 else (at + 0.4 - 0.15 if at is not None else beats[-1]["at"] + 3.0))))
-            out.append(dict(kind="stats", dur=max(5.0, vd + 0.8), wav=wav, words=words, voff=0.4, cards=cards, beats=beats))
+            out.append(dict(kind="stats", dur=max(5.0, vd + 0.8), wav=wav, words=words, voff=0.4, cards=cards, beats=min_shot(beats)))
         return out + extra_secs(m, "after_stats")
     ids = m["moments"]; specs = [json.load(open(f"{HERE}/moments/{k}.json")) for k in ids]
     if not ids: secs += stats_block()
@@ -715,6 +715,16 @@ def _spaced(d, xy, text, f, fill, sp=6, anchor="mm"):
     x = x - w / 2 if anchor[0] == "m" else (x - w if anchor[0] == "r" else x)
     for c in text: d.text((x, y), c, font=f, fill=fill, anchor="lm"); x += d.textlength(c, font=f) + sp
 
+MIN_SHOT = 1.2   # Frame.io 12 Dec (3493): no shot shorter than this unless it is meant to be
+def min_shot(beats, end=1e9):
+    """Drop any beat that would be on screen for less than MIN_SHOT (the next beat, the one being said, takes over)."""
+    bs = sorted(beats, key=lambda b: b["at"]); out = []
+    for j, b in enumerate(bs):
+        nxt = bs[j + 1]["at"] if j + 1 < len(bs) else end
+        if nxt - b["at"] >= MIN_SHOT or b.get("short_ok"): out.append(b)
+    if out and bs and out[0] is not bs[0]: out[0] = dict(out[0], at=bs[0]["at"])
+    return out
+
 def cr2(v, u, j): return int(round(v * F_ease(min(1, max(0, u - 0.15 - j * 0.15) / 0.7))))
 
 def card_opengfx(m, s, t, W, H):
@@ -723,7 +733,7 @@ def card_opengfx(m, s, t, W, H):
     t = seconds into Harry's open."""
     im = bg(W, H, m); bs = s["beats"]; i = max([j for j, b in enumerate(bs) if t >= b["at"]] or [0]); b = bs[i]
     u = t - b["at"]; nxt = bs[i + 1]["at"] if i + 1 < len(bs) else 1e9
-    e_in = F_ease(min(1, max(0, u) / 0.45)); e_out = F_ease(min(1, max(0, t - (nxt - 0.3)) / 0.3))
+    e_in = F_ease(min(1, max(0, u) / 0.45)); e_out = 0.0   # Frame.io 3493 "weird half second cut": no fade to an empty card, a hard cut to the next
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
     hc = tuple(m["kits"]["home"]["tag"]); ac = (60, 92, 190)
     kick = "MAN CITY 3-3 CHELSEA  ·  FULL TIME"; _spaced(d, (W / 2, 96), kick, font("Poppins-SemiBold", 30), YEL, 5)

@@ -93,9 +93,10 @@
  ],
  "vo_stats": [
   {
-   "from": "so let's add it all up",
+   "from": "city had 68",
    "to": "more than double",
-   "after": 705
+   "after": 705,
+   "_why": "Frame.io 3219 'cut': drop 'so let's add it all up, the numbers tell the same story'"
   },
   {
    "from": "they had 16 shots to seven",
