@@ -27,26 +27,42 @@ R5 = REPO + "/.recordings/v54-live/thumbs-r5"
 OUT = R5
 FD = REPO + "/.recordings/fonts"
 
-# Background plate: Higgsfield gpt_image_2_6 stadium (no crests, no text, tiny anonymous players). Swap for Harry's screenshot.
-PLATE = R5 + "/src/bg_p1.jpg"            # 2688x1520
-# Known pitch points in PLATE pixels: (metres from the goal line into the field, metres across; far side negative) -> (px, py)
-PLATE_LINES = [((0, -34.0), (400, 505)), ((0, -20.16), (250, 608)), ((16.5, -20.16), (885, 608)), ((16.5, 20.16), (490, 1127)),
-               ((5.5, -9.16), (360, 701)), ((0, -9.16), (120, 701)), ((5.5, 9.16), (83, 930))]
-# Player feet in PLATE pixels (who wears what in the plate: sky blue = City, black = Chelsea)
-CITY = [(258, 970), (300, 890), (360, 825), (410, 745), (495, 680), (590, 818), (710, 952), (990, 765)]
-CHELSEA = [(590, 690), (515, 768), (435, 858), (490, 940), (770, 780), (830, 980)]
-GK = (115, 798)
-KEY = (490, 940)                         # the free man (Colwill at the first goal: free between City's line and the ball)
-CHAIN = [0, 1, 2, 3, 4, 5, 6]            # City men joined by the glowing line (index into CITY), in order
-CROP1 = (0, 200, 1900, 1269)             # part of the plate used by t5_1 (16:9)
-CROP2 = (1338, 250, 2688, 1009)          # t5_2 uses the plate mirrored (goal on the right); this crop is in mirrored pixels
+# Background plates. Each plate = a picture + where it sits on the 1280x720 canvas + the pitch points + the players.
+#   path     the picture.  mirror: flip it left-right first (all pixel numbers below are then in the FLIPPED picture).
+#   scale/ox/oy   the picture is scaled by `scale` and its top-left corner put at (ox, oy) on the canvas (crop = negative ox/oy).
+#   lines    known pitch points: (metres from the goal line into the field, metres across, far side negative) -> (px, py) in the picture
+#   city / chelsea / others   player feet (px, py) in the picture;  key = the free man;  chain = City men joined by lines, in order
+#   ph       a player's height in picture pixels (sets how big a box is kept around each player when he is put back on top)
+#   grade    'footage' (low-res fan video: denoise, darker, greener) or 'clean'
+PLATE1 = dict(   # Harry's fan footage of Colwill's goal (20'), from high in the stand
+    path=R5 + "/photos/wide_colwill_goal.webp", mirror=False, scale=1.181, ox=0, oy=-165, ph=48, grade="footage",
+    lines=[((0, -9.16), (472, 405)), ((5.5, -9.16), (652, 445)), ((5.5, 9.16), (147, 579)), ((16.5, 20.16), (205, 812)),
+           ((0, -20.16), (740, 340)), ((16.5, -20.16), (1273, 459)), ((0, 3.66), (120, 487))],
+    city=[(315, 562), (382, 517), (530, 505), (635, 422), (615, 610), (410, 465), (440, 445), (550, 405)],
+    chelsea=[(250, 516), (282, 472), (325, 475), (532, 370), (700, 550), (822, 520), (893, 715)], others=[(390, 440)],
+    key=(250, 516), chain=[0, 1, 2, 3])
+PLATE2 = dict(   # Harry's fan footage of the free kick for the same goal (Palmer free next to the keeper, left)
+    path=R5 + "/photos/wide_colwill_freekick.webp", mirror=False, scale=1.565, ox=560, oy=0, ph=34, grade="footage",
+    lines=[((0, -20.16), (255, 120)), ((16.5, -20.16), (525, 162.5)), ((0, -9.16), (132.5, 157.5)), ((5.5, -9.16), (220, 172.5))],
+    city=[(342, 317), (389, 299), (414, 282), (447, 266), (425, 275), (491, 247), (534, 285), (650, 182), (675, 222)],
+    chelsea=[(74, 220), (395, 260), (424, 237), (447, 225), (470, 262), (480, 340), (615, 302)], others=[(103, 207), (470, 310)],
+    key=(74, 220), chain=[0, 1, 2, 3])
+PLATE_HF = dict(  # fallback: Higgsfield gpt_image_2_6 stadium (no crests, no text, tiny anonymous players)
+    path=R5 + "/src/bg_p1.jpg", mirror=False, scale=0.6737, ox=0, oy=-135, ph=90, grade="clean",
+    lines=[((0, -34.0), (400, 505)), ((0, -20.16), (250, 608)), ((16.5, -20.16), (885, 608)), ((16.5, 20.16), (490, 1127)),
+           ((5.5, -9.16), (360, 701)), ((0, -9.16), (120, 701)), ((5.5, 9.16), (83, 930))],
+    city=[(258, 970), (300, 890), (360, 825), (410, 745), (495, 680), (590, 818), (710, 952), (990, 765)],
+    chelsea=[(590, 690), (515, 768), (435, 858), (490, 940), (770, 780), (830, 980)], others=[(115, 798)],
+    key=(490, 940), chain=[0, 1, 2, 3, 4, 5, 6])
+USE_PLATE_1 = PLATE1      # set to PLATE_HF to go back to the AI stadium
+USE_PLATE_2 = PLATE2
 
 PHOTO_ALONSO_1 = R5 + "/photos/alonso_A_1920.webp"     # t5_1 (Harry's pick)
 PHOTO_MARESCA_2 = R5 + "/photos/maresca_A_2000.webp"   # t5_2 (Harry's pick)
 PHOTO_ALONSO_3 = R5 + "/photos/alonso_B_1200.webp"     # t5_3 (Harry's pick)
 # Placement: scale of the photo, then where its top-left corner goes on the 1280x720 canvas. EXTEND = rows of chest to
 # continue downwards (dark fade) when the photo stops above the bottom of the frame.
-PLACE_1 = dict(scale=0.47, x=672, y=-8, extend=150, light="left")
+PLACE_1 = dict(scale=0.565, x=580, y=0, extend=0, light="left")
 PLACE_2 = dict(scale=0.80, x=-215, y=-62, extend=0, light="right")
 PLACE_3 = dict(scale=1.08, x=262, y=-20, extend=0, light="left")
 
@@ -54,7 +70,7 @@ FIGS = R5 + "/src/figs.jpg"              # 4 anonymous Higgsfield player figures
 REFS = {1: R5 + "/ref/xB-xdMZTzvA.jpg", 2: R5 + "/ref/e7Vbb_rITho.jpg", 3: R5 + "/ref/LSd2dBYT6Uo.jpg"}
 
 TEXT1 = [("ALONSO", "EXPOSED HIM"), ("ALONSO", "OUTCLASSED HIM")]
-TEXT2 = [("No One", "Marking"), ("Lost", "The Runner")]
+TEXT2 = [("No One", "Marking"), ("Left", "Unmarked")]
 TEXT3 = [("Free Man", "x3"), ("Unmarked", "x3")]
 # ============================================================== end of inputs
 
