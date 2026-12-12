@@ -4,7 +4,7 @@
 # Works on Mikey's own mp4 (his look, his data, his music). Every frame starts as Mikey's frame; only the 11 bars,
 # their values and names, and the two totals are redrawn, in his style (his bar colours are sampled from his frames).
 #   1. NAMES: Mikey's cut dropped 5 Chelsea names (rows where Chelsea's part of the bar was too short for value + name).
-#      Here every name shows: each side keeps at least 34% of the bar, and a long name shrinks to fit.
+#      Now (as in the original reel) only the winner's name pops up, once its bar is complete; a long name shrinks to fit.
 #      Faces matched to Chelsea squad photos: João Pedro, Quenda, Acheampong, Anselmino (best match), Martínez.
 #   2. TIMING: Mikey's rows started every 1.20 s (about 2.5 beats of his 123 bpm track), so each start was 0.1-0.17 s
 #      off the beat. Here each row starts on every second beat of his own track (beats measured with librosa).
@@ -65,7 +65,7 @@ def draw(base, T, tex, empty, box, faces):
     vals = []
     for i, ((hn, hv, an, av), y) in enumerate(zip(ROWS, YC)):
         p = ease((T - START[i]) / FILL)
-        share = min(0.66, max(0.34, hv / (hv + av))); split = BX0 + (BX1 - BX0) * share
+        share = hv / (hv + av); split = BX0 + (BX1 - BX0) * share       # Mikey's true proportions
         ce = int(BX0 + (split - BX0) * p); ke = int(BX1 - (BX1 - split) * p)
         a[y - BH:y + BH + 1, BX0:BX1] = empty[i][:, None, :]
         if ce > BX0: a[y - BH:y + BH + 1, BX0:ce] = tex["city"][:, None, :]
@@ -75,15 +75,16 @@ def draw(base, T, tex, empty, box, faces):
     for i, ((hn, hv, an, av), y) in enumerate(zip(ROWS, YC)):
         h, k, ce, ke, p, split = vals[i]
         vf = F(39)
-        # names: fit between the bar end and where the value will finally sit
-        room_h = (split - 15 - d.textlength(money(hv), font=vf)) - 12 - 160
-        room_a = 920 - (split + 17 + d.textlength(money(av), font=vf) + 12)
-        for nm, room, x, anc, col, edge_ok in ((hn, room_h, 160, "lm", (16, 40, 84), ce > 160 + 40),
-                                               (an, room_a, 920, "rm", (255, 255, 255), ke < 920 - 40)):
-            if not edge_ok: continue
-            f = F(23)
-            while d.textlength(nm, font=f) > room and f.size > 15: f = F(f.size - 1)
-            d.text((x, y), nm, font=f, fill=col, anchor=anc)
+        # names (Harry, 12 Dec 2026, from the original reel): only the WINNER's name, and only once the bar is complete.
+        # It pops in (a quick overshoot) beside the winner's face.
+        win_home = hv >= av; nm = hn if win_home else an
+        done = (T - START[i]) - FILL * 0.92
+        if done >= 0:
+            room = ((split - 15 - d.textlength(money(hv), font=vf)) - 12 - 160) if win_home else (920 - (split + 17 + d.textlength(money(av), font=vf) + 12))
+            size = 23
+            while d.textlength(nm, font=F(size)) > room and size > 15: size -= 1
+            pop = min(1.0, done / 0.12); s_ = size * (0.6 + 0.55 * pop - 0.15 * max(0, pop - 0.7) / 0.3) if pop < 1 else size
+            d.text((160, y) if win_home else (920, y), nm, font=F(max(8, int(round(s_)))), fill=(16, 40, 84) if win_home else (255, 255, 255), anchor="lm" if win_home else "rm")
         for txt, x, anc, seg in ((money(h), ce - 15, "rm", ce - BX0), (money(k), ke + 17, "lm", BX1 - ke)):
             if p > 0 and seg > d.textlength(txt, font=vf) + 30:
                 d.text((x, y + 1), txt, font=vf, fill=(255, 255, 255), anchor=anc, stroke_width=3, stroke_fill=(8, 22, 56))
