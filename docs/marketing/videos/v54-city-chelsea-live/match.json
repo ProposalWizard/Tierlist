@@ -458,5 +458,68 @@
    "line": "3 SHOTS ON TARGET. 3 GOALS. 0 SAVES.",
    "source": "ESPN, full time"
   }
- ]
+ ],
+ "stat_cards": [
+  {
+   "label": "PASSES",
+   "home": "672",
+   "away": "323",
+   "win": "home",
+   "note": "MORE THAN DOUBLE"
+  },
+  {
+   "label": "SHOTS",
+   "home": "16",
+   "away": "7",
+   "win": "home",
+   "note": "8 OF CITY'S 16 BLOCKED",
+   "cue": "they had"
+  },
+  {
+   "label": "CROSSES",
+   "home": "20",
+   "away": "7",
+   "win": null,
+   "note": "ONLY 3 OF CITY'S 20 FOUND A MAN",
+   "cue": "put in"
+  },
+  {
+   "label": "CLEARANCES",
+   "home": "14",
+   "away": "27",
+   "win": "away",
+   "cue": "clearances"
+  },
+  {
+   "label": "LONG BALLS",
+   "home": "34",
+   "away": "52",
+   "win": "away",
+   "cue": "went long"
+  },
+  {
+   "label": "CORNERS",
+   "home": "13",
+   "away": "5",
+   "win": "home",
+   "cue": "corners to"
+  },
+  {
+   "label": "ON TARGET",
+   "home": "6",
+   "away": "3",
+   "win": "home",
+   "note": "CHELSEA: 3 ON TARGET, 3 GOALS",
+   "cue": "shots on target and"
+  },
+  {
+   "label": "SAVES",
+   "home": "0",
+   "away": "4",
+   "win": "away",
+   "note": "DONNARUMMA: NONE",
+   "cue": "saves at one end"
+  }
+ ],
+ "stat_cards_source": "ESPN boxscore, full time"
 }

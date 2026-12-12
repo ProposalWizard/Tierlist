@@ -240,6 +240,34 @@ def card_stats(m, t, W, H):
         d.text((W - 240, by + 13), fmt(av), font=font("Anton-Regular", 64), fill=WHITE, anchor="lm")
     return im
 
+def card_statseq(m, cards, t, W, H):
+    """match.json "stat_cards": one stat per card, City left, Chelsea right, the winning number in yellow, a note under it."""
+    j = max(i for i, c in enumerate(cards) if c["at"] <= t + 1e-6) if any(c["at"] <= t for c in cards) else 0
+    c = cards[j]; u = t - c["at"]
+    im = bg(W, H, m); d = ImageDraw.Draw(im)
+    for k, (side, x) in enumerate((("home", W * 0.22), ("away", W * 0.78))):
+        badge_disc(im, m[side + "_badge"], x, H * 0.30, 70)
+    d = ImageDraw.Draw(im)
+    d.text((W / 2, H * 0.15), "THE NUMBERS", font=font("Poppins-ExtraBold", 34), fill=(220, 220, 235), anchor="mm")
+    d.text((W / 2, H * 0.30), c["label"], font=font("Anton-Regular", max(8, int(120 * pop(u, 0, 0.3)))), fill=WHITE, anchor="mm")
+    for side, x in (("home", W * 0.22), ("away", W * 0.78)):
+        win = c.get("win") == side; sz = max(8, int((300 if win else 240) * pop(u, 0.15, 0.35)))
+        d.text((x, H * 0.60), str(c[side]), font=font("Anton-Regular", sz), fill=YEL if win else (235, 235, 240), anchor="mm")
+    hv, av = float(c["home"]), float(c["away"]); tot = (hv + av) or 1; a = max(0, min(1, (u - 0.3) / 0.4))
+    x0, x1, by = 360, W - 360, H * 0.74; mid = x0 + (x1 - x0) * hv / tot
+    d.rounded_rectangle([x0, by, x1, by + 26], radius=13, fill=(0, 0, 0))
+    if a > 0:
+        d.rounded_rectangle([x0, by, x0 + (mid - x0) * a, by + 26], radius=13, fill=tuple(m["kits"]["home"]["tag"]))
+        d.rounded_rectangle([x1 - (x1 - mid) * a, by, x1, by + 26], radius=13, fill=tuple(m["kits"]["away"]["tag"]))
+    if c.get("note") and u > 0.6:
+        f = font("Poppins-ExtraBold", 56); w = d.textlength(c["note"], font=f)
+        d.rectangle([W / 2 - w / 2 - 24, H * 0.80 - 10, W / 2 + w / 2 + 24, H * 0.80 + 74], fill=YEL); d.text((W / 2, H * 0.80 + 32), c["note"], font=f, fill=DARK, anchor="mm")
+    for i in range(len(cards)):   # dots: which card of how many
+        cx = W / 2 + (i - (len(cards) - 1) / 2) * 34; r = 9 if i == j else 6
+        d.ellipse([cx - r, H * 0.93 - r, cx + r, H * 0.93 + r], fill=YEL if i == j else (120, 120, 135))
+    if m.get("stat_cards_source"): d.text((W - 30, H - 24), m["stat_cards_source"], font=font("Poppins-ExtraBold", 22), fill=(200, 200, 215), anchor="rd")
+    return im
+
 def card_motm(m, t, W, H):
     im = bg(W, H, m); d = ImageDraw.Draw(im); mm = m["motm"]
     d.text((W / 2, H * 0.2), "PLAYER OF THE MATCH", font=font("Poppins-ExtraBold", 64), fill=YEL, anchor="mm")
@@ -389,7 +417,13 @@ def plan_long(m, W=1920, H=1080):
         if m.get("stats"):   # the numbers, from the live feed (python3 live.py --sync at full time)
             vs = find("vo_stats"); wav = words = None; vd = 0
             if vs: wav, vd, words = voice(vs)
-            out.append(dict(kind="stats", dur=max(5.0, vd + 0.8), wav=wav, words=words, voff=0.4))
+            cards = []
+            for j, c in enumerate(m.get("stat_cards", [])):   # one card per spoken line, switched on its cue words
+                at = cue(words, c.get("cue"), end=False) if c.get("cue") else None
+                cards.append(dict(c, at=(0.0 if j == 0 else (at + 0.4 - 0.15 if at is not None else None))))
+            for j, c in enumerate(cards):   # a cue not heard: spread evenly between its neighbours
+                if c["at"] is None: c["at"] = cards[j - 1]["at"] + 3.0
+            out.append(dict(kind="stats", dur=max(5.0, vd + 0.8), wav=wav, words=words, voff=0.4, cards=cards))
         return out + extra_secs(m, "after_stats")
     ids = m["moments"]; specs = [json.load(open(f"{HERE}/moments/{k}.json")) for k in ids]
     if not ids: secs += stats_block()
@@ -495,7 +529,7 @@ def render_frame(secs, specs, caps, m, gi, W, H, face, moments, short=False):
             for li, ln in enumerate(P3.wrap(s["hook"], f, W * 0.8)):
                 d.text((W / 2, 150 + li * 145), ln, font=f, fill=WHITE, anchor="mm", stroke_width=9, stroke_fill=DARK)
     elif k == "title": im = card_title(m, u, W, H)
-    elif k == "stats": im = card_stats(m, u, W, H)
+    elif k == "stats": im = card_statseq(m, s["cards"], u, W, H) if s.get("cards") else card_stats(m, u, W, H)
     elif k == "x_timeline": im = card_timeline(m, s["x"], u, W, H)
     elif k == "x_bigstat": im = card_bigstat(m, s["x"], u, W, H)
     elif k == "x_verdict": im = card_verdict(m, s["x"], u, W, H)
