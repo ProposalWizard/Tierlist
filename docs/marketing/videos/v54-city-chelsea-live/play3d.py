@@ -394,7 +394,10 @@ def _hold_times(t0, age, n, lead=False):
     ci, c = int(a // HOLD_CYCLE), a % HOLD_CYCLE; cstart = 0.7 + ci * HOLD_CYCLE; rl = REPLAY / REPLAY_SPEED
     if lead or t0 < 1.0:   # before the play (or a pause at the very start): the shape drifts forward slowly, a 3D look every cycle
         tb = t0 + min(1.6, a * 0.12) * (1 - F.ease(min(1, max(0, (age - (n - 1.2)) / 1.0))))
-        if c >= HOLD_BOARD and n - age > 2.0: return tb, tb, "behind"
+        # Frame.io 12 Dec (812): "a bit flat just having moving players for 8 seconds - show different angles": a new picture
+        # every 2.5 s (board, 3D from behind, 3D low by the goal), landing on the board for the last 2 s.
+        ph = int(a // 2.5) % 3
+        if ph and n - age > 2.0: return tb, tb, ("behind" if ph == 1 else "goal")
         return tb, None, None
     if c >= HOLD_BOARD and n - (cstart + HOLD_BOARD) >= HOLD_CYCLE - HOLD_BOARD + 1.2:
         return t0, max(0.0, t0 - 1.6 + (c - HOLD_BOARD) * 0.64), ("behind" if ci % 2 == 0 else "tv")
@@ -406,6 +409,8 @@ def plan_frame(mo, p, W, H):
     ana = p[5] if len(p) > 5 else None
     if ana and ana.get("board"):   # a hold (long video): 3D freeze -> cross-fade to the moving board -> back
         n = ana["n"] / 30; age = ana["age"]; bw = min(max((age - 0.7) / 0.45, 0), 1, max((n - age - 0.15) / 0.45, 0))
+        if ana.get("lead"): bw = 1.0 if n - age > 0.35 else 0.0   # a lead-in opens ON the board (no empty 3D pitch first)
+        bw = 1.0 if bw >= 0.5 else 0.0   # Frame.io 12 Dec (1825) "weird visuals in between cuts": hard cuts, never a half-and-half blend
         tb, t3, cam = _hold_times(p[0], age, n, ana.get("lead"))
         if t3 is not None: return frame(mo, t3, cam, W, H, False, None, None, dict(ana, draw=[o for o in ana["draw"] if "text" not in o]))
         if bw >= 1: return board_frame(mo, tb, W, H, ana)
