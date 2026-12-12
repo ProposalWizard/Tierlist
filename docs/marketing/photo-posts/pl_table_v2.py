@@ -137,7 +137,19 @@ if __name__ == "__main__":
         for g in a[a.index("--extra") + 1].split(";"):
             m = re.match(r"\s*(.+?) (\d+)-(\d+) (.+?)\s*$", g); EXTRA.append((m.group(1), int(m.group(2)), int(m.group(3)), m.group(4)))
         a = [x for i, x in enumerate(a) if not (x == "--extra" or (i > 0 and a[i - 1] == "--extra"))]
-    rows = standings(); check(rows)
+    live = []
+    if "--live" in a:    # a game still being played, counted as it stands (both sources' live score checked by hand)
+        import re
+        for g in a[a.index("--live") + 1].split(";"):
+            m = re.match(r"\s*(.+?) (\d+)-(\d+) (.+?)\s*$", g); live.append((m.group(1), int(m.group(2)), int(m.group(3)), m.group(4)))
+        a = [x for i, x in enumerate(a) if not (x == "--live" or (i > 0 and a[i - 1] == "--live"))]
+    rows = standings()
+    for hm, hg, ag, aw in live:          # add the live game to ESPN's table too (ESPN only counts finished games)
+        for tm, gf, ga in ((hm, hg, ag), (aw, ag, hg)):
+            r = next(x for x in rows if x["team"] == tm); w, d_ = gf > ga, gf == ga
+            r["P"] += 1; r["W"] += w; r["D"] += d_; r["L"] += (not w and not d_); r["F"] += gf; r["A"] += ga; r["Pts"] += 3 * w + d_
+    rows.sort(key=lambda r: (-r["Pts"], -(r["F"] - r["A"]), -r["F"])); EXTRA.extend(live)
+    check(rows)
     if not sub: sub = f"AFTER {rows[0]['P']} GAMES  ·  2026/27"
     out = a[a.index("--out") + 1] if "--out" in a else pr.OUT + "/pl_table_v2.png"
     if "--split" in a:
