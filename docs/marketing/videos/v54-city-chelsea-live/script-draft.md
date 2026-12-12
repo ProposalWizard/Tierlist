@@ -1,4 +1,6 @@
-# v54 City v Chelsea: script draft, first half only (18:50, 0-1 at HT)
+# v54 City v Chelsea: script draft v2 (19:45, 74', City 2-1)
+Story (Harry, 74'): Chelsea good first half, then Maresca's subs, then a completely dominant City second half.
+Numbers: from 37' to 74' City had 9 shots (4 on target) and 9 corners; Chelsea 2 shots, 0 on target, 1 corner (ESPN, two reads).
 Template if Chelsea win: manager face + real match still with drawn analysis (Harry, 12 Dec: Alonso v Iraola, PSG "No Space To Breathe").
 Lead title if Chelsea win: "Alonso Broke Maresca's City". Every line here changes after FT.
 
@@ -27,6 +29,20 @@ Lavia and Caicedo were on top of every pass City tried to play through the centr
 Caicedo went off for a painkiller early on and came back on a yellow card by half past, and he still kept going.
 
 ## Half-time change
-Maresca took off Semenyo and brought on Ndiaye at the break. [second half goes here]
+Maresca took off Semenyo and brought on Ndiaye at the break, and inside twenty minutes City had scored twice.
+
+## Moment 3: Haaland, 52' (3D, m3, from the real clip)
+Watch Colwill. Doku takes on his man on the left, and the one player Chelsea can't leave alone is Haaland, but nobody is with him.
+Twenty minutes after missing from six yards, he doesn't miss this one.
+
+## Moment 4: Ndiaye, 62' (3D, m4, from the real clip)
+Watch Ndiaye. Chelsea clear the corner, City keep it, Anderson's ball across goal is going wide, and the man Maresca sent on at half time is the one who's gambled on the far post.
+
+## The second half in numbers
+Chelsea's only shot on target all game was the goal, in the twentieth minute. From the 37th minute to the 74th City had nine shots to Chelsea's two.
+
+## Verdict and end question: at FT
+Hero: Maresca's half-time change (or Anderson; Harry: "a monster half"). Villain: Colwill or Chelsea's defending.
+End question for comments: was it Maresca's change, or did Chelsea just run out of legs?
 
 ## Verdict, end question: after FT

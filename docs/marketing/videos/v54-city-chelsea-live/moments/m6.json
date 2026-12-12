@@ -1,0 +1,542 @@
+{
+ "_note": "Palmer 78' (2-3), goal awarded after VAR review. Rebuilt from the TalkFootX clip (.recordings/v54-clip8, 32.8 s, read at 8-10 fps; t = clip time, live wide shot 0-5.8 s, clock 77:56-78:01; replays after). Positions in the box measured with a line-fitted homography on clip 1.5, 2.5 and 3.75 s (about +-2 m), the rest by eye. SEEN: Estevao (#41, on 76') carries at the D with Guehi (#6) on his shoulder and Dias (#3) close (replays 6-10 s, 13-17 s); they tangle, Estevao goes down at the D edge about 32 m out and Guehi falls on top of him (replay 16-18 s); Neto (#7) and Anderson (#5) in the pile, ball loose, bouncing (replay 18-19 s); Palmer (#10) on the ball about 38 m out, centre (live 2.4 s), carries two touches to about 40.5 m with a sky-blue man lunging from his left, left-foot shot at live ~3.5 s, Donnarumma dives late to his right, ball in the far (bottom left) corner ~4.2 s. Bouaddi (#32) and Enzo (#17) near the pile. GUESSED: the exact touch that sent the ball to Palmer, which City man lunged (Anderson), Gvardiol/Khusanov/Haaland/Henderson/Rogers/Lavia spots, and what VAR checked (most likely Estevao v Guehi as a Chelsea foul; ESPN only says 'Goal awarded following VAR Review'). CONFLICT: builder placed the shot ~38 m out; ESPN says 'centre of the box'. Check on the highlights before using.",
+ "title": "PALMER FROM THE PILE-UP",
+ "minute": "78'",
+ "team": "away",
+ "attacking": "away",
+ "dur": 7.0,
+ "actors": [
+  {
+   "name": "Palmer",
+   "team": "away",
+   "hl": true,
+   "skin": "light",
+   "hair": "ginger",
+   "path": [
+    [
+     0,
+     34.5,
+     2.0
+    ],
+    [
+     1.5,
+     38.2,
+     0.6
+    ],
+    [
+     2.3,
+     37.9,
+     0.4
+    ],
+    [
+     2.9,
+     39.2,
+     0.8
+    ],
+    [
+     3.45,
+     40.5,
+     1.0
+    ],
+    [
+     4.6,
+     42.5,
+     3.0
+    ],
+    [
+     7.0,
+     44.0,
+     8.0
+    ]
+   ],
+   "acts": [
+    {
+     "t": 3.5,
+     "kind": "shot"
+    },
+    {
+     "t": 4.7,
+     "kind": "celebrate"
+    }
+   ]
+  },
+  {
+   "name": "Estevao",
+   "team": "away",
+   "hl": true,
+   "skin": "dark",
+   "hair": "dark",
+   "path": [
+    [
+     0,
+     27.5,
+     4.5
+    ],
+    [
+     1.0,
+     30.5,
+     2.0
+    ],
+    [
+     1.6,
+     32.0,
+     0.0
+    ],
+    [
+     2.0,
+     32.3,
+     -1.5
+    ],
+    [
+     7.0,
+     32.3,
+     -1.6
+    ]
+   ],
+   "acts": [
+    {
+     "t": 1.6,
+     "kind": "fall"
+    }
+   ]
+  },
+  {
+   "name": "Guehi",
+   "team": "home",
+   "label": true,
+   "skin": "dark",
+   "hair": "dark",
+   "path": [
+    [
+     0,
+     27.0,
+     6.0
+    ],
+    [
+     1.0,
+     30.2,
+     3.2
+    ],
+    [
+     1.6,
+     31.8,
+     1.0
+    ],
+    [
+     2.0,
+     32.4,
+     -2.4
+    ],
+    [
+     7.0,
+     32.5,
+     -2.6
+    ]
+   ],
+   "acts": [
+    {
+     "t": 1.95,
+     "kind": "fall"
+    }
+   ]
+  },
+  {
+   "name": "Dias",
+   "team": "home",
+   "skin": "light",
+   "hair": "dark",
+   "path": [
+    [
+     0,
+     29.0,
+     -1.0
+    ],
+    [
+     1.6,
+     32.5,
+     -2.8
+    ],
+    [
+     3.5,
+     34.5,
+     -2.5
+    ],
+    [
+     7.0,
+     36.0,
+     -2.0
+    ]
+   ]
+  },
+  {
+   "name": "Anderson",
+   "team": "home",
+   "skin": "light",
+   "hair": "dark",
+   "path": [
+    [
+     0,
+     31.0,
+     -3.0
+    ],
+    [
+     1.5,
+     34.0,
+     -2.0
+    ],
+    [
+     2.4,
+     36.5,
+     -1.2
+    ],
+    [
+     3.3,
+     39.4,
+     -0.2
+    ],
+    [
+     7.0,
+     40.0,
+     0.5
+    ]
+   ],
+   "acts": [
+    {
+     "t": 3.3,
+     "kind": "slide"
+    }
+   ]
+  },
+  {
+   "name": "Bouaddi",
+   "team": "home",
+   "skin": "light",
+   "hair": "dark",
+   "path": [
+    [
+     0,
+     32.0,
+     5.0
+    ],
+    [
+     2.4,
+     36.3,
+     4.0
+    ],
+    [
+     3.5,
+     38.5,
+     4.5
+    ],
+    [
+     7.0,
+     40.0,
+     4.0
+    ]
+   ]
+  },
+  {
+   "name": "Khusanov",
+   "team": "home",
+   "skin": "light",
+   "hair": "dark",
+   "path": [
+    [
+     0,
+     35.0,
+     9.0
+    ],
+    [
+     1.5,
+     37.7,
+     7.3
+    ],
+    [
+     3.5,
+     40.0,
+     5.5
+    ],
+    [
+     7.0,
+     41.0,
+     5.0
+    ]
+   ]
+  },
+  {
+   "name": "Gvardiol",
+   "team": "home",
+   "skin": "light",
+   "hair": "dark",
+   "path": [
+    [
+     0,
+     33.0,
+     -11.0
+    ],
+    [
+     1.5,
+     35.8,
+     -8.0
+    ],
+    [
+     2.4,
+     34.3,
+     -9.5
+    ],
+    [
+     7.0,
+     38.0,
+     -6.0
+    ]
+   ]
+  },
+  {
+   "name": "Enzo",
+   "team": "home",
+   "skin": "light",
+   "hair": "dark",
+   "path": [
+    [
+     0,
+     26.0,
+     0.0
+    ],
+    [
+     2.4,
+     30.0,
+     -3.7
+    ],
+    [
+     7.0,
+     33.0,
+     -2.0
+    ]
+   ]
+  },
+  {
+   "name": "Haaland",
+   "team": "home",
+   "skin": "light",
+   "hair": "blond",
+   "path": [
+    [
+     0,
+     17.0,
+     -2.0
+    ],
+    [
+     1.5,
+     18.2,
+     -2.2
+    ],
+    [
+     7.0,
+     23.0,
+     -1.0
+    ]
+   ]
+  },
+  {
+   "name": "Donnarumma",
+   "team": "home_gk",
+   "path": [
+    [
+     0,
+     49.6,
+     -2.0
+    ],
+    [
+     2.4,
+     49.4,
+     -1.1
+    ],
+    [
+     3.5,
+     49.3,
+     0.9
+    ],
+    [
+     3.9,
+     49.3,
+     0.5
+    ],
+    [
+     4.3,
+     49.6,
+     -1.6
+    ],
+    [
+     7.0,
+     49.6,
+     -1.6
+    ]
+   ],
+   "acts": [
+    {
+     "t": 3.95,
+     "kind": "dive"
+    }
+   ]
+  },
+  {
+   "name": "Neto",
+   "team": "away",
+   "skin": "light",
+   "hair": "dark",
+   "path": [
+    [
+     0,
+     28.5,
+     -4.5
+    ],
+    [
+     1.6,
+     31.5,
+     -3.5
+    ],
+    [
+     2.4,
+     32.0,
+     -4.0
+    ],
+    [
+     7.0,
+     38.0,
+     -2.0
+    ]
+   ]
+  },
+  {
+   "name": "Henderson",
+   "team": "away",
+   "skin": "light",
+   "hair": "dark",
+   "path": [
+    [
+     0,
+     27.0,
+     -8.0
+    ],
+    [
+     1.5,
+     28.1,
+     -8.2
+    ],
+    [
+     7.0,
+     36.0,
+     -6.0
+    ]
+   ]
+  },
+  {
+   "name": "Rogers",
+   "team": "away",
+   "skin": "dark",
+   "hair": "dark",
+   "path": [
+    [
+     0,
+     30.0,
+     10.0
+    ],
+    [
+     3.5,
+     35.0,
+     9.0
+    ],
+    [
+     7.0,
+     40.0,
+     8.0
+    ]
+   ]
+  },
+  {
+   "name": "Lavia",
+   "team": "away",
+   "skin": "dark",
+   "hair": "dark",
+   "path": [
+    [
+     0,
+     20.0,
+     -2.0
+    ],
+    [
+     7.0,
+     25.0,
+     -1.0
+    ]
+   ]
+  }
+ ],
+ "ball": [
+  {
+   "t0": 0,
+   "t1": 1.6,
+   "kind": "carry",
+   "by": "Estevao"
+  },
+  {
+   "t0": 1.6,
+   "t1": 2.3,
+   "kind": "pass",
+   "to": [
+    37.8,
+    0.11,
+    0.5
+   ],
+   "h": 1.2
+  },
+  {
+   "t0": 2.3,
+   "t1": 3.5,
+   "kind": "carry",
+   "by": "Palmer"
+  },
+  {
+   "t0": 3.5,
+   "t1": 4.2,
+   "kind": "shot",
+   "to": [
+    52.9,
+    0.3,
+    -2.9
+   ],
+   "h": 0.3
+  }
+ ],
+ "fill": true,
+ "replay": {
+  "from": 0.0,
+  "to": 4.3,
+  "speed": 0.5,
+  "cam": "top",
+  "arrows": [
+   {
+    "who": "Palmer",
+    "t0": 1.0,
+    "t1": 3.5
+   }
+  ]
+ },
+ "notes": [
+  {
+   "t": 0.3,
+   "text": "Watch Palmer: he stays out of the pile",
+   "hold": 1.3
+  },
+  {
+   "t": 1.9,
+   "text": "VAR checks Estevao v Guehi: goal stands",
+   "hold": 1.5
+  },
+  {
+   "t": 3.6,
+   "text": "Left foot, bottom corner",
+   "hold": 1.2
+  }
+ ]
+}
