@@ -1,0 +1,11 @@
+{
+ "_note": "Kick-off 17:30 UK, Etihad Stadium (ESPN scoreboard + football-data.co.uk, 12 Dec 2026). Players checked on ESPN rosters 12 Dec 2026: Haaland (City), Palmer (Chelsea).",
+ "home": "Man City", "away": "Chelsea",
+ "home_colour": [108, 171, 221], "away_colour": [20, 80, 170],
+ "home_player": ".recordings/pl-images/cut/haaland_b.png", "away_player": ".recordings/pl-images/cut/palmer_a.png",
+ "kickoff_line": "TODAY  ·  5:30PM",
+ "venue": "Etihad Stadium",
+ "h2h_file": "docs/marketing/photo-posts/examples/city_chelsea_h2h_pl.json",
+ "cta": "GAME 59 IS TODAY. YOUR SCORE?",
+ "fulltime_line": "Rate the performance out of 10"
+}
