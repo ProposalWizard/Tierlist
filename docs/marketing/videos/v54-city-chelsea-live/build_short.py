@@ -136,15 +136,14 @@ def goal_t(spec):
 
 def clip_plan(mid, L, goal_u, labels=True):
     """Frames for L seconds of moment mid, the goal landing goal_u seconds in. Before the moment starts: a held
-    first frame with the camera craning down from the top view. After the plan ends: the last frame held."""
+    first frame (live camera). After the plan ends: the last frame held."""
     spec = load_spec(mid); pl = P3.shots(spec, W, PH)
     gt = goal_t(spec); gi = next(i for i, p in enumerate(pl) if P3.is_live(p) and p[0] >= gt - 1e-6)
     n = int(round(L * FPS)); a = gi - int(round(goal_u * FPS)); live_cam = spec.get("live_cam", "tv")
     out = []
     for k in range(a, a + n):
         if k < 0:
-            u = (k - a) / max(1, -a); u = u * u * (3 - 2 * u)
-            p = (0.0, ("blend", "top", live_cam, u), False, None, None)
+            p = (0.0, live_cam, True, None, None)
         else:
             p = pl[min(k, len(pl) - 1)]
             if P3.is_live(p) and labels: p = (p[0], p[1], True, None, None)
@@ -162,11 +161,11 @@ def still_plan(mid, t, L, cam_a, cam_b, ana=None):
 
 
 # The intro: Palmer parked on Donnarumma (m1, the ball in the air), slow motion, a slow dolly in.
-INTRO_A = {"eye": [41.5, 6.5, 8.5], "look": [50.6, 0.9, -0.2], "fov": 42, "cy": 0.60}
-INTRO_B = {"eye": [44.5, 4.2, 4.6], "look": [50.8, 0.9, -0.4], "fov": 38, "cy": 0.60}
-INTRO_ANA = {"draw": [{"ring": "Palmer", "at": 0}, {"ring": "Donnarumma", "color": "red", "at": 0},
-                      {"label": "Palmer", "text": "PALMER", "at": 0},
-                      {"label": "Donnarumma", "text": "DONNARUMMA", "color": "red", "at": 0}]}
+INTRO_A = {"eye": [40.5, 5.5, -2.5], "look": [50.9, 0.9, -0.5], "fov": 42, "cy": 0.56}
+INTRO_B = {"eye": [42.8, 4.0, -1.9], "look": [51.0, 0.9, -0.6], "fov": 40, "cy": 0.56}
+INTRO_ANA = {"draw": [{"ring": "Palmer", "at": 0}, {"ring": "Donnarumma", "color": "red", "at": 0}]}
+# our own name tags for the intro (play3d's tags overlap when two men stand this close): name, text, colour, side
+INTRO_TAGS = [("Palmer", "PALMER", (255, 214, 60), -1), ("Donnarumma", "DONNARUMMA", (233, 40, 60), 1)]
 
 
 def intro_plan(L):
@@ -174,7 +173,7 @@ def intro_plan(L):
     for k in range(n):
         u = k / max(1, n - 1); e = u * u * (3 - 2 * u)
         t = 0.75 + 0.6 * u    # the free kick floats in, very slowly (the keeper dives at 1.75: stay before it)
-        out.append(("3d", "m1", (t, ("blend", INTRO_A, INTRO_B, e), False, None, None, dict(INTRO_ANA, age=3 + k / FPS))))
+        out.append(("3d", "m1", (t, ("blend", INTRO_A, INTRO_B, e), False, None, None, dict(INTRO_ANA, age=3 + k / FPS)), INTRO_TAGS))
     return out
 
 
@@ -189,13 +188,13 @@ def stat_card(d, card, k):
     """card = (big, small, big2 or None). k = 0..1 pop-in."""
     big, small, big2 = card
     s = 0.85 + 0.15 * k; al = int(235 * k)
-    fb, fs = font(int(150 * s)), font(int(46 * s), True)
-    rows = [(big, fb, (255, 255, 255))] + ([(big2, font(int(150 * s)), GREEN)] if big2 else []) + [(small, fs, (255, 255, 255))]
+    fb, fs = font(int(112 * s)), font(int(42 * s), True)
+    rows = [(big, fb, (255, 255, 255))] + ([(big2, font(int(112 * s)), GREEN)] if big2 else []) + [(small, fs, (255, 255, 255))]
     def tw(r): return d.textlength(r[0], font=r[1])
     while max(tw(r) for r in rows[:-1]) > W - 140:
         rows = [(t, font(int(f.size * 0.9)) if f is not fs else f, c) for t, f, c in rows]
     hgt = sum(int(f.size * 1.08) for _, f, _ in rows) + 40
-    y0 = 140; bw = max(tw(r) for r in rows) + 100
+    y0 = 110; bw = max(tw(r) for r in rows) + 100
     d.rounded_rectangle([W / 2 - bw / 2, y0, W / 2 + bw / 2, y0 + hgt], 28, fill=(10, 12, 16, al))
     y = y0 + 22
     for t, f, c in rows:
@@ -246,6 +245,17 @@ def overlay(st):
     return im
 
 
+def draw_tags(im, mo, p, tags):
+    cam = mo.cam(p[1], p[0], W, PH); d = ImageDraw.Draw(im); f = font(44)
+    for name, text, col, side in tags:
+        x, z, _, _ = P3.interp_path(mo.actors[name]["path"], p[0]); hx, hy, hz = cam.p([x, 2.05, z])
+        if hz < 0.3: continue
+        tw = d.textlength(text, font=f); bx = hx + side * (tw / 2 + 70); bx = max(tw / 2 + 30, min(W - tw / 2 - 30, bx)); by = hy - 10
+        d.line([(hx + side * 20, hy), (bx - side * (tw / 2 + 10), by + 27)], fill=col, width=5)
+        d.rounded_rectangle([bx - tw / 2 - 18, by - 8, bx + tw / 2 + 18, by + 62], 12, fill=col)
+        d.text((bx, by + 27), text, font=f, fill=(16, 16, 24) if sum(col) > 450 else (255, 255, 255), anchor="mm")
+
+
 # ---------- render ----------
 def render_part(args):
     frames, states, a, b, part = args
@@ -258,9 +268,10 @@ def render_part(args):
         fr = frames[i]; st = states[i]
         if fr is None: base = Image.new("RGB", (W, PH), (10, 12, 16))
         else:
-            _, mid, p = fr
+            mid, p = fr[1], fr[2]
             mo = mos.get(mid) or mos.setdefault(mid, Mo(load_spec(mid), m))
             base = P3.plan_frame(mo, p, W, PH)
+            if len(fr) > 3: draw_tags(base, mo, p, fr[3])
         key = json.dumps(st, sort_keys=True)
         if key not in cache:
             if len(cache) > 400: cache.clear()
@@ -348,7 +359,7 @@ def main():
              (cb, t_3c, ("3 ON TARGET", "CHELSEA, ALL NIGHT", "3 GOALS")),
              (t_3c, t_today, ("0 SAVES", "DONNARUMMA", None))]
     t54 = wt("drought", "54") or starts[B["drought"]] + 1.4
-    cards.append((t54 - 0.1, starts[B["drought"]] + Ls[B["drought"]], ("54 MINUTES.", "WITHOUT A CHELSEA SHOT ON TARGET", "NO SHOT ON TARGET.")))
+    cards.append((t54 - 0.1, starts[B["drought"]] + Ls[B["drought"]], ("54 MINUTES.", "CHELSEA, FROM 20' TO 74'", "NO SHOT ON TARGET.")))
     t3s = wt("weak_spot", "CHELSEA") or starts[B["weak_spot"]] + 2.4
     cards.append((t3s - 0.1, t_cta, ("3 SHOTS.", "CHELSEA, ON TARGET, ALL NIGHT", "3 GOALS.")))
 
@@ -383,10 +394,10 @@ def main():
     # face first (cheap), then the panel in parallel
     face = os.path.join(work, "face.mp4")
     if not os.path.exists(face) or os.path.getmtime(face) < os.path.getmtime(CUTS): build_face(cuts, face)
-    n = b_f - a_f; jobs = args.jobs; chunk = (n + jobs - 1) // jobs
-    parts_args = [(frames, states, a_f + j * chunk, min(b_f, a_f + (j + 1) * chunk), os.path.join(work, f"panel.p{j}.mp4"))
-                  for j in range(jobs) if j * chunk < n]
-    with mp.Pool(len(parts_args)) as pool: parts = pool.map(render_part, parts_args)
+    n = b_f - a_f; jobs = args.jobs; np_ = jobs * 6; chunk = (n + np_ - 1) // np_   # many small parts: close-up frames are slow
+    parts_args = [(frames, states, a_f + j * chunk, min(b_f, a_f + (j + 1) * chunk), os.path.join(work, f"panel.p{j:02d}.mp4"))
+                  for j in range(np_) if j * chunk < n]
+    with mp.Pool(jobs) as pool: parts = pool.map(render_part, parts_args, chunksize=1)
     lst = os.path.join(work, "panel.txt"); open(lst, "w").write("".join(f"file '{p}'\n" for p in parts))
     panel = os.path.join(work, "panel.mp4")
     sh(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", panel])
