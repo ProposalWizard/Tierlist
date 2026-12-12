@@ -399,7 +399,7 @@
   "m8": "90+6' SAVE",
   "m9": "90+11' MISS"
  },
- "end_lower": "HERO: DOKU   ·   VILLAIN: CITY'S BOX MARKING",
+ "end_lower": "none",
  "cold_hook": "MARESCA'S WEAK SPOT",
  "cold_freeze": {
   "id": "m1",
@@ -684,5 +684,29 @@
     "MARTÍNEZ"
    ]
   }
- ]
+ ],
+ "photos": {
+  "m6": [
+   {
+    "cue": "let's not even|not even mention",
+    "img": ".recordings/v54-live/news/crop_tff.jpg",
+    "credit": "The Football Faithful"
+   },
+   {
+    "cue": "spoke to the press|to the press",
+    "img": ".recordings/v54-live/news/crop_false9.jpg",
+    "credit": "The False 9"
+   },
+   {
+    "cue": "morgan rogers|and morgan",
+    "img": ".recordings/v54-live/news/independent.jpg",
+    "credit": "The Independent"
+   },
+   {
+    "cue": "private matter|a private",
+    "img": ".recordings/v54-sky/stills/rogers_palmer_together-arms-crossed_133.8.png",
+    "credit": "Broadcast still, for analysis"
+   }
+  ]
+ }
 }

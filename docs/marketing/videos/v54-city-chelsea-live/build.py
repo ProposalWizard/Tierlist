@@ -482,9 +482,14 @@ def plan_long(m, W=1920, H=1080):
             r0 = sp.get("replay", {}).get("from", max(0, mo_d - 4)); r1 = sp.get("replay", {}).get("to", mo_d); seg = int((r1 - r0) / 0.5 * FPS)
             cams = ["goal", "tv", "behind", "top"]
             extra = [(r0 + (j % seg) * 0.5 / FPS, cams[(j // seg) % 4], True, arr, None) for j in range(n)]
+        phs = []   # real news pictures over a line (match.json "photos": {id: [{cue, img, credit}]}, Frame.io 12 Dec)
+        for j, ph in enumerate(m.get("photos", {}).get(k, []) if words else []):
+            a_ = cue(words, ph["cue"], end=False)
+            if a_ is not None: phs.append([round(a_ - 0.1, 3), None, ph["img"], ph.get("credit", "")])
+        for j in range(len(phs)): phs[j][1] = phs[j + 1][0] if j + 1 < len(phs) else round(vd + 0.2, 3)
         fj = f"{LIVE}/vo_{k}.face.json"; fr = json.load(open(fj)) if (vo and os.path.exists(fj) and os.path.exists(f"{LIVE}/vo_{k}_v.mp4")) else []
         secs.append(dict(kind="moment", i=i, id=k, spec=sp, parts=parts, still=still, plan=plan + extra, wav=wav, words=words,
-                         face_ranges=fr, face_src=f"{LIVE}/vo_{k}_v.mp4" if fr else None,
+                         photos=phs, face_ranges=fr, face_src=f"{LIVE}/vo_{k}_v.mp4" if fr else None,
                          dur=sum(p[1] for p in parts) + (len(plan) + len(extra)) / FPS, voff=0.35))
         secs += extra_secs(m, f"after:{k}")
     if len(ids) == 1: secs += stats_block()
@@ -492,7 +497,7 @@ def plan_long(m, W=1920, H=1080):
     end = find("end")
     if end:
         wav, d, words = voice(end)
-        if has_video(end): secs.append(dict(kind="face", src=end, dur=d + 0.1, wav=wav, words=words, lower=m.get("end_lower") or f"PLAYER OF THE MATCH: {m['motm'].get('name','').upper()}"))
+        if has_video(end): secs.append(dict(kind="face", src=end, dur=d + 0.1, wav=wav, words=words, lower=None if m.get("end_lower") == "none" else m.get("end_lower") or f"PLAYER OF THE MATCH: {m['motm'].get('name','').upper()}"))
         else: secs.append(dict(kind="motm", dur=max(4.0, d + 0.4), wav=wav, words=words, voff=0.3))
     else: secs.append(dict(kind="motm", dur=4.0))
     oq = find("outro")   # optional: Harry's end question to camera (script-v6 s9)
@@ -588,6 +593,8 @@ def render_frame(secs, specs, caps, m, gi, W, H, face, moments, short=False):
         if part and part[0] == "card": im = card_moment(m, s["i"], sp, part[1], W, H, len(m["moments"]))
         elif part and part[0] == "still": im = card_still(m, part[3], part[1], part[2], W, H)
         elif part and part[0] == "tele": im = card_still(m, part[3], part[1], part[2], W, H, quick=True)
+        elif any(a_ <= u - s.get("voff", 0) < b_ for a_, b_, *_ in s.get("photos") or []):
+            ph = next(x for x in s["photos"] if x[0] <= u - s.get("voff", 0) < x[1]); im = photo_card(ph[2], ph[3], u - s.get("voff", 0) - ph[0], W, H)
         elif s.get("face_ranges") and any(a_ <= u - s.get("voff", 0) <= b_ for a_, b_ in s["face_ranges"]):   # he said it to camera
             im = face.get(s["face_src"], int(round((u - s.get("voff", 0)) * FPS)))
         else:
@@ -602,6 +609,19 @@ def render_frame(secs, specs, caps, m, gi, W, H, face, moments, short=False):
             chapter_bar(im, s["i"], len(specs), names, u / s["dur"])
     if land: draw_caption(im, caps, t, H - 150, 52)
     else: draw_caption(im, caps, t, int(H * 0.74), 60)
+    return im
+
+_PH = {}
+def photo_card(src, credit, u, W, H):
+    """A real picture on the charcoal board colour, a slow push-in, a small credit (bottom right)."""
+    if src not in _PH: _PH[src] = Image.open(src if src.startswith("/") else f"{REPO}/{src}").convert("RGB")
+    ph = _PH[src]; im = Image.new("RGB", (W, H), (23, 23, 23))
+    sc = min(W * 0.86 / ph.width, H * 0.7 / ph.height) * (1.0 + 0.04 * min(1.0, u / 3.0))
+    q = ph.resize((int(ph.width * sc), int(ph.height * sc)), Image.LANCZOS)
+    a = min(1.0, u / 0.2); x, y = (W - q.width) // 2, int(H * 0.43 - q.height / 2)
+    if a < 1: q = Image.blend(Image.new("RGB", q.size, (23, 23, 23)), q, a)
+    im.paste(q, (x, y)); d = ImageDraw.Draw(im)
+    if credit: d.text((x + q.width, y + q.height + 12), credit, font=font("Poppins-ExtraBold", 22), fill=(200, 200, 200), anchor="ra")
     return im
 
 def cold_freeze(m, s, u, W, H, moments):
