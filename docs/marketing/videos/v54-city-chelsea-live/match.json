@@ -737,6 +737,19 @@
     "img": ".recordings/v54-sky/stills/og84_close-fumble_165.5.png",
     "credit": "Broadcast still, for analysis",
     "dur": 2.0
+   },
+   {
+    "cue": "colwill scored|scored chelsea",
+    "img": ".recordings/v54-sky/stills/colwill_wide-goal_13.0.png",
+    "credit": "Broadcast still, for analysis",
+    "dur": 2.3,
+    "_why": "Frame.io 1306f8dc: no picture held more than ~2.5 s"
+   },
+   {
+    "cue": "haaland got|got away",
+    "img": ".recordings/v54-sky/stills/haaland52_behind-goal_49.5.png",
+    "credit": "Broadcast still, for analysis",
+    "dur": 2.5
    }
   ],
   "m9": [
@@ -779,5 +792,32 @@
   "m8",
   "m9"
  ],
- "no_title": true
+ "no_title": true,
+ "end_panels": {
+  "_why": "Frame.io 36e2b82a: Doku left of Harry, his match stats right. Only figures already sourced in this file.",
+  "photo": ".recordings/v54-sky/stills/haaland52_close-cross_38.5.png",
+  "crop": [
+   0.13,
+   0.07,
+   0.69,
+   0.95
+  ],
+  "credit": "Broadcast still, for analysis",
+  "title": "JÉRÉMY DOKU",
+  "rows": [
+   [
+    "CHANCES SET UP, 1ST HALF",
+    "0"
+   ],
+   [
+    "CHANCES SET UP, 2ND HALF",
+    "3"
+   ],
+   [
+    "ASSIST",
+    "HAALAND 52'"
+   ]
+  ],
+  "source": "ESPN feed: shots assisted"
+ }
 }

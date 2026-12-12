@@ -451,7 +451,7 @@ def plan_long(m, W=1920, H=1080):
         if op: wav, d, words = voice(op)
         secs.append(dict(kind="coldfreeze", spec=csp, id=cf["id"] + "_cold", cf=cf, hook=m.get("cold_hook", ""), dur=cd, wav=wav, words=words, voff=0))
         if op and m.get("open_graphics"):   # Frame.io 12 Dec: face only for his to-camera sentence, the read numbers as graphics
-            fe = cue(words, cf.get("face_until", ""), end=True); fe = (fe + 0.35) if fe is not None else cd + 3.0
+            fe = cue(words, cf.get("face_until", ""), end=True); fe = (fe + 0.15) if fe is not None else cd + 3.0   # Frame.io v6 0:09: +0.35 ran into the next take (old, glasses); a piece keeps only 0.22 s after its last word
             secs.append(dict(kind="face", src=op, skip=cd, dur=max(0.5, fe - cd)))
             beats = []
             for i, g in enumerate(m["open_graphics"]):
@@ -557,7 +557,7 @@ def plan_long(m, W=1920, H=1080):
     end = find("end")
     if end:
         wav, d, words = voice(end)
-        if has_video(end): secs.append(dict(kind="face", src=end, dur=d + 0.1, wav=wav, words=words, lower=None if m.get("end_lower") == "none" else m.get("end_lower") or f"PLAYER OF THE MATCH: {m['motm'].get('name','').upper()}"))
+        if has_video(end): secs.append(dict(kind="face", src=end, dur=d + 0.1, wav=wav, words=words, lower=None if m.get("end_lower") == "none" else m.get("end_lower") or f"PLAYER OF THE MATCH: {m['motm'].get('name','').upper()}", panels=m.get("end_panels")))
         else: secs.append(dict(kind="motm", dur=max(4.0, d + 0.4), wav=wav, words=words, voff=0.3))
     else: secs.append(dict(kind="motm", dur=4.0))
     oq = find("outro")   # optional: Harry's end question to camera (script-v6 s9)
@@ -619,6 +619,7 @@ def render_frame(secs, specs, caps, m, gi, W, H, face, moments, short=False):
     if k == "face":
         im = face.get(s["src"], int(round((u + s.get("skip", 0)) * FPS)))
         if s.get("overlay"): open_overlay(im, s, u)
+        if s.get("panels"): end_panels(im, s["panels"], u, W, H)
         if s.get("lower") and u > 0.6:
             d = ImageDraw.Draw(im); f = font("Poppins-ExtraBold", 46); w = d.textlength(s["lower"], font=f)
             d.rectangle([60, H - 300, 60 + w + 48, H - 226], fill=YEL); d.text((84, H - 263), s["lower"], font=f, fill=DARK, anchor="lm")
@@ -685,6 +686,32 @@ def render_frame(secs, specs, caps, m, gi, W, H, face, moments, short=False):
     return im
 
 _PH = {}
+def end_panels(im, pn, u, W, H):
+    """Frame.io 36e2b82a: a real still of Doku left of Harry, his match stats right; his face (the middle) stays clear."""
+    e = F_ease(min(1.0, max(0.0, (u - 0.4) / 0.35)))
+    if e <= 0: return
+    key = ("endp", pn["photo"], W)
+    if key not in _PH:
+        ph = Image.open(pn["photo"] if pn["photo"].startswith("/") else f"{REPO}/{pn['photo']}").convert("RGB")
+        x0, y0, x1, y1 = pn.get("crop", [0, 0, 1, 1]); ph = ph.crop((int(x0 * ph.width), int(y0 * ph.height), int(x1 * ph.width), int(y1 * ph.height)))
+        pw = int(W * 0.25); q = ph.resize((pw, int(ph.height * pw / ph.width)), Image.LANCZOS)
+        mk = Image.new("L", q.size, 0); ImageDraw.Draw(mk).rounded_rectangle([0, 0, q.width - 1, q.height - 1], 18, fill=255)
+        _PH[key] = (q, mk)
+    q, mk = _PH[key]; d = ImageDraw.Draw(im); px = int(W * 0.035 - (1 - e) * 80); py = int(H * 0.5 - q.height / 2 - 40)
+    d.rounded_rectangle([px - 6, py - 6, px + q.width + 6, py + q.height + 6], 22, fill=DARK)
+    im.paste(q, (px, py), mk)
+    d.text((px + q.width, py + q.height + 14), pn.get("credit", ""), font=font("Poppins-ExtraBold", 20), fill=(220, 220, 220), anchor="ra", stroke_width=3, stroke_fill=DARK)
+    pw = int(W * 0.25); rx = int(W - W * 0.035 - pw + (1 - e) * 80); rows = pn["rows"]; rh = 118
+    ph_ = 96 + rh * len(rows) + 50; ry = int(H * 0.5 - ph_ / 2 - 40)
+    d.rounded_rectangle([rx, ry, rx + pw, ry + ph_], 22, fill=DARK)
+    d.rounded_rectangle([rx, ry, rx + pw, ry + 80], 22, fill=YEL); d.rectangle([rx, ry + 50, rx + pw, ry + 80], fill=YEL)
+    d.text((rx + 28, ry + 40), pn["title"], font=font("Poppins-ExtraBold", 40), fill=DARK, anchor="lm")
+    for i, (lab, val) in enumerate(rows):
+        y = ry + 104 + i * rh
+        d.text((rx + 28, y), lab, font=font("Poppins-ExtraBold", 22), fill=(190, 190, 190), anchor="la")
+        d.text((rx + 28, y + 30), val, font=font("Anton-Regular", 62), fill=WHITE, anchor="la")
+    d.text((rx + pw - 20, ry + ph_ - 18), pn.get("source", ""), font=font("Poppins-ExtraBold", 18), fill=(160, 160, 160), anchor="rd")
+
 def photo_card(src, credit, u, W, H):
     """A real picture on the charcoal board colour, a slow push-in, a small credit (bottom right)."""
     if src not in _PH: _PH[src] = Image.open(src if src.startswith("/") else f"{REPO}/{src}").convert("RGB")
@@ -1054,7 +1081,7 @@ def build(kind, out=None, jobs=4, plan_only=False):
 # match.json keys that only one kind of section draws: a change to one of them re-renders only that kind
 _MOWN = {"cold_freeze": "coldfreeze", "cold_hook": "coldfreeze", "open_text": "face", "end_lower": "face", "stat_cards": "stats",
          "stat_cards_source": "stats", "extras": "x_", "title_line": "title", "motm": "motm", "short_moment": "-", "short_hook": "-", "open_graphics": "opengfx",
-         "stat_gfx": "stats", "photos": "-", "tight_tail": "-"}   # "photos"/"tight_tail" travel in each moment's own section dict
+         "stat_gfx": "stats", "photos": "-", "tight_tail": "-", "end_panels": "-"}   # "photos"/"tight_tail" travel in each moment's own section dict
 def _mkey(m, kind):
     return {k: v for k, v in m.items() if k not in _MOWN or kind.startswith(_MOWN[k])}
 
