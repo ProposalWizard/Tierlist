@@ -75,8 +75,10 @@ And this is the week Alonso had to stand in front of the cameras and call Palmer
 [EVIDENCE: Sky Sports News clip. Say only what Sky reported. No rumours.]
 
 ## 8. Act 4: the last ten minutes (m7, m8)
-[FILL FROM m7] Six minutes later it's 3-3, and it's Colwill again, this time into his own net.
-[FILL FROM m8] And in the ninety-fourth minute, Martínez makes the save that keeps it at three each.
+Six minutes later City work it into the right side of the box, and the ball's fizzed across the six-yard box. Martínez gets a glove to it, it loops up, and it drops onto Colwill on the line. 3-3.
+[EVIDENCE: m7 from two clips; feed 84' own goal Colwill] [NEEDS CHECK: runner/passer names guessed]
+And deep into stoppage time Ndiaye gets a shot away from the middle of the box, and Martínez gets down to his left to keep it at three each.
+[EVIDENCE: feed 90+5' Ndiaye left foot, centre of the box, saved bottom left, assisted by Enzo; Harry saw it at 94:30] [NEEDS CHECK: no clip yet, m8 not built]
 Colwill scored Chelsea's first, he was the man Haaland lost for City's first, and he put City's third in his own net.
 
 ## 9. Big stat
