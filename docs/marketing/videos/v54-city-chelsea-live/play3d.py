@@ -405,6 +405,31 @@ def _hold_times(t0, age, n, lead=False):
     if r < 0 or r > rl or n - (cstart + 1.2) < rl + 0.8: return t0, None, None
     return max(0.0, t0 - REPLAY + r * REPLAY_SPEED), None, None
 
+def shot_key(p):
+    """Which picture a plan frame shows (board, a 3D camera, ...), the same choice plan_frame makes. Used to find shots
+    that would be on screen for only a few frames."""
+    ana = p[5] if len(p) > 5 else None
+    if ana and ana.get("board"):
+        n = ana["n"] / 30; age = ana["age"]; bw = min(max((age - 0.7) / 0.45, 0), 1, max((n - age - 0.15) / 0.45, 0))
+        if ana.get("lead"): bw = 1.0 if n - age > 0.35 else 0.0
+        tb, t3, cam = _hold_times(p[0], age, n, ana.get("lead"))
+        if t3 is not None: return ("3d", cam)
+        return ("board",) if bw >= 0.5 else ("freeze",)
+    return ("live" if not p[2] else "replay", p[1] if isinstance(p[1], str) else "move")
+
+def no_short_shots(plan, min_frames):
+    """Any run of frames showing one picture for fewer than min_frames is replaced by the frame before it (a short hold
+    of the previous shot), so no shot flashes up for a split second (Frame.io 12 Dec, 3493/3621/7165)."""
+    if not plan: return plan
+    keys = [shot_key(p) for p in plan]; out = list(plan); i = 0
+    while i < len(out):
+        j = i
+        while j + 1 < len(out) and keys[j + 1] == keys[i]: j += 1
+        if j - i + 1 < min_frames and i > 0:
+            for k in range(i, j + 1): out[k] = out[i - 1]; keys[k] = keys[i - 1]
+        i = j + 1
+    return out
+
 def plan_frame(mo, p, W, H):
     ana = p[5] if len(p) > 5 else None
     if ana and ana.get("board"):   # a hold (long video): 3D freeze -> cross-fade to the moving board -> back

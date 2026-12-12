@@ -537,6 +537,10 @@ def plan_long(m, W=1920, H=1080):
             if phs[j + 1][0] - phs[j][1] < MIN_SHOT: phs[j][1] = phs[j + 1][0]
         phs = [x for x in phs if x[1] - x[0] >= MIN_SHOT]
         fj = f"{LIVE}/vo_{k}.face.json"; fr = json.load(open(fj)) if (vo and os.path.exists(fj) and os.path.exists(f"{LIVE}/vo_{k}_v.mp4")) else []
+        plan = P3.no_short_shots(plan + extra, int(MIN_SHOT * FPS)); extra = []
+        if plan and P3.shot_key(plan[0]) != P3.shot_key(plan[min(len(plan) - 1, int(MIN_SHOT * FPS))]):   # an opening flash
+            k0 = P3.shot_key(plan[0]); j = next((q for q, p_ in enumerate(plan) if P3.shot_key(p_) != k0), 0)
+            if j < int(MIN_SHOT * FPS): plan = [plan[j]] * j + plan[j:]
         sd_ = sum(p[1] for p in parts) + (len(plan) + len(extra)) / FPS; vo_ = 0.35; fr2 = []
         for a_, b_ in fr:   # v5 cut sweep: no 3D flash shorter than MIN_SHOT between, before or after his face
             if fr2 and a_ - fr2[-1][1] < MIN_SHOT: fr2[-1][1] = b_
