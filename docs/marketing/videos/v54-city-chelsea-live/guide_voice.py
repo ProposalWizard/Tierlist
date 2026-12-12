@@ -7,7 +7,7 @@ build.py looks for Harry's real file first (.recordings/v54-live/<stem>.mp4|mov|
 guide/<stem>.* when his is missing. So Harry's recordings drop in with the same names, no code change:
   open      facecam, cold open (section 1)          vo_m1 vo_m5 vo_m6   point 1 (voice over the 3D)
   vo_stats  over the numbers card (section 4)        vo_m2 vo_doku vo_m3 vo_m4   point 2 (vo_doku = over the Doku card)
-  vo_m7     point 3 (section 6)                      end   facecam, verdict (section 8)   outro  facecam, end question (9)
+  vo_m7 vo_m8 vo_m9  point 3 (section 6)                    end   facecam, verdict (section 8)   outro  facecam, end question (9)
 """
 import os, subprocess, sys
 import numpy as np
@@ -20,15 +20,15 @@ FACECAM = {"open", "end", "outro"}
 
 # script-v6.md, spoken lines only, split by where they sit on screen. Numbers written as Harry says them.
 LINES = {
-    "open": ["Alonso found Maresca's weak spot tonight, and it's this man here, the one nobody in a City shirt is watching.",
+    "open": ["On Chelsea's first goal tonight, Cole Palmer's job was to stand next to the goalkeeper.",
+             "That one idea is how Xabi Alonso got a three-three at the Etihad with a third of the ball, and City lost a Chelsea man in their own box twice more after it.",
              "City had sixty-eight per cent of the ball, sixteen shots and thirteen corners, and Chelsea scored with all three of their shots on target.",
              "Donnarumma didn't make a single save.",
-             "So how does Alonso get a draw at the Etihad with a third of the ball?",
-             "It happened three times, and I'll show you all three. Let's take a look."],
+             "So where's the weak spot? Let's take a look."],
     "vo_m1": ["All three Chelsea goals start the same way.",
-              "The ball goes into a crowd in City's box, and the man who scores is the one nobody is looking at.",
-              "Now look at Palmer, because this is the bit I want you to see.",
-              "It's a deep free kick on twenty minutes, and he's standing right next to Donnarumma before it's even kicked.",
+              "The ball goes into a crowd in City's box, and the man who scores has got away from the City defender who should have him.",
+              "So let's go back to that first goal, because this is the bit I want you to see.",
+              "It's a deep free kick on twenty minutes, and look at Palmer. He's standing right next to Donnarumma before it's even kicked.",
               "So what does that do?",
               "The keeper can't come for it cleanly, it turns into a scramble, and the second ball goes out to Chavarría, then to Neto, and Neto cuts it back.",
               "And if you look at Colwill, a centre back, he's free in the six-yard box, because every City shirt is watching the ball."],
@@ -42,21 +42,21 @@ LINES = {
               "Left foot, bottom corner.",
               "Then VAR checks him for offside, for what felt like forever, and it stands.",
               "Two of those goals look like they were planned on the training ground. A man on the keeper, a run to the near post.",
-              "The third was chaos. But in all three, City lost the man who wasn't in the first fight for the ball.",
+              "The third was chaos. But in all three, a City defender lost the man who scored.",
               "And this was the week Alonso stood in front of the cameras and called Palmer and Rogers a private matter.",
               "They scored two of the three."],
     "vo_stats": ["Add it all up and City had the ball sixty-eight to thirty-two, sixteen shots to seven, six on target to three, and thirteen corners to five.",
                  "Martínez made four saves. Donnarumma made none."],
     "vo_m2": ["And to be fair to Maresca, most of what City did tonight worked.",
-              "The first big chance of the night was theirs.",
-              "Watch Haaland on thirty minutes, one touch from goal, and he hits it straight at Martínez.",
+              "City's first big chance came on thirty minutes.",
+              "Watch Haaland, one touch from goal, and he hits it straight at Martínez.",
               "Lavia throws himself in front of the rebound."],
     "vo_doku": ["So what changed at half time?",
                 "Maresca took Semenyo off and put Ndiaye on, and you can see where City's chances came from after that.",
                 "In the first half Doku didn't set up a single shot. In the second he set up three in nineteen minutes."],
     "vo_m3": ["Watch Colwill. Doku takes Palestra on at the byline and pulls it back.",
               "Colwill is watching the ball, and Haaland drifts off his shoulder towards the penalty spot.",
-              "Twenty-two minutes after the miss, he doesn't miss this one."],
+              "So Chelsea lose a man in their box too, and twenty-two minutes after the miss, Haaland doesn't miss this one."],
     "vo_m4": ["Ten minutes later it's two-one, and it's the man Maresca sent on.",
               "City win a corner, Chelsea clear it, City keep the ball, and Anderson's ball across goal is going wide.",
               "Watch Ndiaye. He's gambled on the far post, and Palestra is a step behind him.",
@@ -65,15 +65,15 @@ LINES = {
     "vo_m7": ["At three-two down, City went back to what they'd done all game.",
               "They work it into the right side of the box, the ball is fizzed across the six-yard box, Martínez gets a glove to it, and it drops in off Colwill on the line. Three-three.",
               "Colwill scored Chelsea's first, he was the man Haaland got away from for City's first, and he put City's third in his own net.",
-              "Then the two moments that kept it level.",
-              "Five minutes into stoppage time Ndiaye shoots from the middle of the box, and Martínez gets down to his left.",
-              "And in the hundredth minute the ball falls to Haaland in the middle of the box, left foot, and it goes high and wide.",
-              "He missed the first big chance of the night, and the last one."],
+              "Then the two moments that kept it level."],
+    "vo_m8": ["Five minutes into stoppage time Ndiaye shoots from the middle of the box, and Martínez gets down to his left."],
+    "vo_m9": ["And in the hundredth minute the ball falls to Haaland in the middle of the box, left foot, and it goes high and wide.",
+              "He missed City's first big chance of the night, and their last one."],
     "end": ["The hero for me is Doku.",
             "Nothing in the first half, three chances made in nineteen minutes after the break, and Haaland's goal.",
-            "So the villain is City's box when the ball is loose,",
-            "because with thirteen corners and sixty-eight per cent of the ball they still lost the free man three times."],
-    "outro": ["Is this a set-piece problem Maresca can coach out of City, or does it come with playing this way?",
+            "So the villain is City's marking in their own box,",
+            "because with thirteen corners and sixty-eight per cent of the ball they still lost the scorer three times."],
+    "outro": ["Is this a marking problem Maresca can coach out of City, or does it come with playing this way?",
               "And as always, if I've left anything out, drop it below."],
 }
 SLOT = {"open": "COLD OPEN (section 1)", "end": "VERDICT: HERO + VILLAIN (section 8)", "outro": "END QUESTION (section 9)"}

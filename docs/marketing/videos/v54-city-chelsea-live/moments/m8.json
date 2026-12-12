@@ -557,8 +557,10 @@
      "label": "Martinez",
      "text": "Martinez: bottom left"
     }
-   ]
+   ],
+   "board": true,
+   "min_hold": 4.5,
+   "until": "down to his left"
   }
- ],
- "lead_until": "Watch Ndiaye"
+ ]
 }

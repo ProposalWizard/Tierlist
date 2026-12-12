@@ -669,8 +669,10 @@
     {
      "ring": "Haaland"
     }
-   ]
+   ],
+   "board": true,
+   "min_hold": 4.5,
+   "until": "high and wide"
   }
- ],
- "lead_until": "Watch Anderson"
+ ]
 }

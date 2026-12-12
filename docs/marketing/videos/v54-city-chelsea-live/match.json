@@ -264,7 +264,9 @@
   "m2",
   "m3",
   "m4",
-  "m7"
+  "m7",
+  "m8",
+  "m9"
  ],
  "motm": {
   "name": "Jérémy Doku",
@@ -393,29 +395,32 @@
   "m2": "30' HAALAND MISS",
   "m3": "52' HAALAND",
   "m4": "62' NDIAYE",
-  "m7": "84' OWN GOAL"
+  "m7": "84' OWN GOAL",
+  "m8": "90+5' SAVE",
+  "m9": "90+11' MISS"
  },
- "end_lower": "HERO: DOKU   ·   VILLAIN: CITY'S BOX",
+ "end_lower": "HERO: DOKU   ·   VILLAIN: CITY'S BOX MARKING",
  "cold_hook": "MARESCA'S WEAK SPOT",
  "cold_freeze": {
   "id": "m1",
-  "t": 4.25,
-  "cam": "tv",
+  "t": 0.6,
+  "cam": "behind",
   "dur": 3.0,
   "age0": 5.0,
-  "focus": "Colwill",
-  "zoom": 0.16,
+  "focus": "Palmer",
+  "zoom": 0.45,
   "draw": [
    {
-    "ring": "Colwill",
+    "ring": "Palmer",
     "color": "red"
    },
    {
-    "label": "Colwill",
-    "text": "Nobody picks him up",
+    "label": "Palmer",
+    "text": "Palmer: on the keeper",
     "color": "red"
    }
-  ]
+  ],
+  "hook_y": 0.66
  },
  "open_text": [
   {
@@ -445,7 +450,7 @@
    "source": "ESPN feed: shots assisted"
   },
   {
-   "at": "after:m7",
+   "at": "after:m9",
    "kind": "bigstat",
    "min": 8.0,
    "kicker": "CHELSEA TONIGHT",

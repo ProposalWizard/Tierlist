@@ -542,10 +542,11 @@ def cold_freeze(m, s, u, W, H, moments):
     cx = W / 2 + (fx - W / 2) * (1 - 1 / z); cy = H / 2 + (fy - H / 2) * (1 - 1 / z)
     w2, h2 = W / z / 2, H / z / 2; cx = min(max(cx, w2), W - w2); cy = min(max(cy, h2), H - h2)
     im = im.crop((int(cx - w2), int(cy - h2), int(cx + w2), int(cy + h2))).resize((W, H), Image.LANCZOS)
+    ImageDraw.Draw(im).text((W - 24, H - 22), "ILLUSTRATION", font=font("Poppins-ExtraBold", 22), fill=WHITE, anchor="rd")
     if s.get("hook"):
         d = ImageDraw.Draw(im); f = font("Anton-Regular", 120)
         for li, ln in enumerate(P3.wrap(s["hook"], f, W * 0.8)):
-            d.text((W / 2, 140 + li * 135), ln, font=f, fill=WHITE, anchor="mm", stroke_width=9, stroke_fill=DARK)
+            d.text((W / 2, H * cf.get("hook_y", 0.13) + li * 135), ln, font=f, fill=WHITE, anchor="mm", stroke_width=9, stroke_fill=DARK)
     return im
 
 def open_overlay(im, s, u):
