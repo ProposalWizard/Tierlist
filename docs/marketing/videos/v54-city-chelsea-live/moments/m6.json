@@ -538,5 +538,49 @@
    "text": "Left foot, bottom corner",
    "hold": 1.2
   }
+ ],
+ "lead_until": "the third one",
+ "analysis": [
+  {
+   "t": 2.0,
+   "hold": 6.0,
+   "long_only": true,
+   "cam_from": "tv",
+   "cam_to": "behind",
+   "until": "comes to him",
+   "draw": [
+    {
+     "text": "PALMER STAYS OUT OF THE PILE"
+    },
+    {
+     "zone": [
+      [
+       35.8,
+       -2.6
+      ],
+      [
+       40.3,
+       -2.6
+      ],
+      [
+       40.3,
+       3.6
+      ],
+      [
+       35.8,
+       3.6
+      ]
+     ]
+    },
+    {
+     "ring": "Palmer"
+    },
+    {
+     "label": "Palmer",
+     "text": "Palmer",
+     "at_word": "stays out"
+    }
+   ]
+  }
  ]
 }

@@ -1,63 +1,50 @@
 #!/usr/bin/env python3
 """v54 facecam highlights short: Man City 3-3 Chelsea (12 Dec 2026). 1080x1920, 30 fps.
 
+NO REAL FOOTAGE (Harry, 12 Dec 2026: "the facecam build CANT USE REAL FOOTAGE, WE CAN NEVER USE REAL
+FOOTAGE - USE THE 3D MODEL AND MAKE IT FILL VERTICALLY - Also the intro should be the palmer standing on
+the keeper footage + some match stats"). The match panel is ONLY our own 3D (play3d.py moments), rendered
+at the panel's own portrait size (1080x1248), plus our own stat cards. No broadcast clip, still or audio.
+
 HOW TO RUN
-  Guide voice (now, before Harry records):
-      python3 docs/marketing/videos/v54-city-chelsea-live/build_short.py
-  With Harry's real facecam (re-times every beat from HIS audio, one command):
-      python3 docs/marketing/videos/v54-city-chelsea-live/build_short.py --face /path/to/harry.mp4
+  python3 docs/marketing/videos/v54-city-chelsea-live/build_short.py
+  Reads Harry's recording .recordings/v54-face-short/video.mp4, the takes picked in short-face-cuts.json
+  (beat, start, end: the last full take of each sentence) and whisper word times in words.json.
+  Output: .recordings/v54-live/short/v54_facecam_short.mp4 (+ _sheet.jpg, a 12-frame contact sheet).
+  All media stays in .recordings/ (git-ignored).
 
-  Harry reads the 9 lines in LINES below, in order (small slips are fine: the words are
-  matched to the script with faster_whisper, and missing words are interpolated).
-  Output: .recordings/v54-live/short/v54_facecam_short.mp4 (+ _sheet.jpg contact sheet).
-  All media stays in .recordings/ (git-ignored). Never commit broadcast footage.
-
-Layout: face 0-672 | divider | match panel 672-1920 (score bug + credit 692-768, footage
-780-1500, captions 1510-1640, nothing below 1640: platform buttons).
+Layout: face 0-672 | green divider | 3D panel 672-1920 (score bug 700-762, stat cards ~800-1160,
+captions 1510-1640, nothing important below 1640: platform buttons).
 """
-import argparse, difflib, json, os, re, subprocess, sys
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+import argparse, json, math, os, re, subprocess, sys
+import multiprocessing as mp
+from PIL import Image, ImageDraw, ImageFont
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../.."))
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "../../../.."))
+sys.path.insert(0, HERE)
+import play3d as P3
+
 REC = os.path.join(ROOT, ".recordings")
 OUT = os.path.join(REC, "v54-live", "short")
+FACE_SRC = os.path.join(REC, "v54-face-short", "video.mp4")
+WORDS = os.path.join(REC, "v54-face-short", "words.json")
+CUTS = os.path.join(HERE, "short-face-cuts.json")
 FONT = os.path.join(REC, "fonts", "Poppins-ExtraBold.ttf")
 FONT_B = os.path.join(REC, "fonts", "Poppins-Bold.ttf")
 FPS = 30
-W, H, FACE_H, PANEL_H = 1080, 1920, 672, 1248
-FG_Y, FG_H = 108, 720          # footage inside the panel (frame y 780-1500)
-CAP_Y0, CAP_Y1 = 1510, 1640    # caption band (frame y)
+W, H, FACE_H = 1080, 1920, 672
+PH = H - FACE_H                # 3D panel height (1248): the 3D is rendered at exactly this size
+CAP_Y0, CAP_Y1 = 1510 - FACE_H, 1640 - FACE_H   # caption band, panel coords
+GAP = 0.15                     # silence between takes
+FACE_CROP = (1000, 622, 160, 26)   # w, h, x, y in the 1280x720 source (face well framed, read off frames)
+CY = 0.40                      # 3D look-point height in the panel: keeps the action above the captions
 GREEN = (0, 230, 118)
+MCI, CHE = (108, 171, 221), (40, 90, 220)
 
-# (spoken/caption text, minute shown on the bug, score after this beat's goal)
-LINES = [
-    ("City had sixty-eight per cent of the ball tonight, and they still drew 3-3 with Chelsea. Here's how.", None, None),
-    ("Twenty minutes in, Palmer stands on Donnarumma at a free kick, the keeper can't get to it, and Colwill sweeps in the second ball. 0-1.", "20'", (0, 1)),
-    ("At half time Maresca brings on Ndiaye. Seven minutes later Doku beats Palestra, Colwill's watching the ball, and Haaland scores. 1-1.", "52'", (1, 1)),
-    ("Ten minutes after that, the sub scores. Ndiaye at the back post. 2-1.", "62'", (2, 1)),
-    ("Then Chelsea go fifty-four minutes without a shot on target, and score twice in four minutes. Rogers at the near post from a corner.", "74'", (2, 2)),
-    ("Then Palmer, out of a pile of bodies, and VAR takes forever to give it. 2-3.", "78'", (2, 3)),
-    ("Six minutes later a ball across the box comes off Martínez, then off Colwill, and into his own net. 3-3.", "84'", (3, 3)),
-    ("And in the hundredth minute Haaland has the winner on his left foot, and puts it wide.", "90+10'", None),
-    ("Chelsea had three shots on target all night, and all three went in. Full breakdown on my channel.", None, None),
-]
-SPOKEN = {"0-1": "nil one", "1-1": "one one", "2-1": "two one", "2-3": "two three", "3-3": "three three"}
-
-# watermark boxes (fractions of the source frame), removed with delogo
-TALK = [(0.41, 0.74, 0.60, 0.81), (0.0, 0.17, 0.19, 0.27)]   # x.com/TalkFootX + Smartbahis
-IION = [(0.37, 0.77, 0.61, 0.86)]                             # iiONLY4K
-ARAB = [(0.43, 0.79, 0.56, 0.89)]
-# beat -> list of pieces: (folder, in, goal_t or None, out, centre-x of the crop, watermarks)
-CLIPS = {
-    1: [("v54-goal1", 2.0, 9.0, 10.6, 0.40, TALK)],
-    2: [("v54-clip1", 5.5, 11.4, 12.93, 0.42, TALK)],
-    3: [("v54-clip6", 16.5, 22.2, 23.6, 0.42, [(0.22, 0.85, 0.78, 0.905)])],
-    4: [("v54-clip7", 3.6, 8.6, 9.48, 0.58, IION)],
-    5: [("v54-clip8", 24.5, 29.9, 32.8, 0.50, TALK)],
-    6: [("v54-clip9", 1.0, 5.5, 7.2, 0.40, IION)],
-    7: [("v54-clip11", 5.0, None, 10.24, 0.40, ARAB), ("v54-clip12", 0.0, 1.9, 3.45, 0.50, TALK)],
-}
-VAR_BEAT = 5
+FIX = {"chabi": "Xabi", "coldwell": "Colwill", "coldwell's": "Colwill's", "indiye": "Ndiaye",
+       "rodgers": "Rogers", "bar": "VAR"}
+FIX_BEAT = {"claim": {"week": "weak", "sport": "spot"}}
 
 
 def sh(cmd):
@@ -71,391 +58,359 @@ def dur(path):
     return float(sh(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path]).strip())
 
 
-def rf(t):  # round to frame
-    return round(t * FPS) / FPS
-
-
-# ---------- words and timing ----------
-NUMW = {"nil": "0", "zero": "0", "nought": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
-        "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10", "twenty": "20", "fifty": "50", "sixty": "60"}
-
-
-def norm(word):
-    out = []
-    for p in re.split(r"[-\s]+", word.lower()):
-        p = re.sub(r"[^a-z0-9%']", "", p).replace("%", "").replace("'s", "")
-        p = p.replace("'", "")
-        if p:
-            out.append(NUMW.get(p, p))
-    return out
-
-
-def caption_tokens():
-    toks = []  # (line, display word, [norm tokens])
-    for i, (txt, _, _) in enumerate(LINES):
-        for w in txt.split():
-            n = norm(w)
-            if re.fullmatch(r"\d-\d", w.strip(".,")):
-                n = list(w.strip(".,").split("-"))
-            toks.append((i, w, n))
-    return toks
-
-
-def make_guide_voice(path):
-    import numpy as np, soundfile as sf
-    from kokoro_onnx import Kokoro
-    k = Kokoro(os.path.join(REC, "kokoro", "kokoro-v1.0.onnx"), os.path.join(REC, "kokoro", "voices-v1.0.bin"))
-    sr, parts = 24000, [np.zeros(int(0.3 * 24000), np.float32)]
-    for txt, _, _ in LINES:
-        s = txt
-        for a, b in SPOKEN.items():
-            s = s.replace(a, b)
-        x, sr = k.create(s, voice="bm_george", speed=1.1, lang="en-gb")
-        x = np.asarray(x, np.float32)
-        a = np.abs(x); idx = np.where(a > 0.02 * a.max())[0]
-        x = x[max(0, idx[0] - 240): idx[-1] + 2400]
-        parts += [x / max(1e-6, a.max()) * 0.9, np.zeros(int(0.28 * sr), np.float32)]
-    sf.write(path, np.concatenate(parts), sr)
-
-
-def transcribe(audio, model):
-    from faster_whisper import WhisperModel
-    import numpy as np
-    m = WhisperModel(model, device="cpu", compute_type="int8")
-    pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", audio, "-f", "s16le", "-ac", "1", "-ar", "16000", "-"],
-                         capture_output=True, check=True).stdout  # decode with ffmpeg (the installed av is too new for faster_whisper)
-    arr = np.frombuffer(pcm, np.int16).astype(np.float32) / 32768.0
-    segs, _ = m.transcribe(arr,language="en", word_timestamps=True, beam_size=1)
-    words = []
-    for s in segs:
-        for w in s.words:
-            for n in norm(w.word):
-                words.append((n, w.start, w.end))
-    return words
-
-
-def align(toks, words, total):
-    """Give every caption token a start time, from the whisper words matched to the script."""
-    flat = [(ti, n) for ti, (_, _, ns) in enumerate(toks) for n in ns]
-    sm = difflib.SequenceMatcher(None, [n for _, n in flat], [w[0] for w in words], autojunk=False)
-    t = [None] * len(flat)
-    for a, b, size in sm.get_matching_blocks():
-        for k in range(size):
-            t[a + k] = words[b + k][1]
-    known = [i for i, v in enumerate(t) if v is not None]
-    print(f"aligned {len(known)}/{len(flat)} script words")
-    if not known:
-        sys.exit("no words matched the script")
-    for i in range(len(t)):  # interpolate gaps
-        if t[i] is None:
-            lo = max([k for k in known if k < i], default=None)
-            hi = min([k for k in known if k > i], default=None)
-            if lo is None: t[i] = t[hi] - 0.3 * (hi - i)
-            elif hi is None: t[i] = t[lo] + 0.3 * (i - lo)
-            else: t[i] = t[lo] + (t[hi] - t[lo]) * (i - lo) / (hi - lo)
-    start = [None] * len(toks)
-    for (ti, _), v in zip(flat, t):
-        if start[ti] is None:
-            start[ti] = max(0.0, v)
-    for i in range(1, len(start)):  # monotone
-        start[i] = max(start[i], start[i - 1] + 0.05)
-    return start
-
-
-# ---------- pictures ----------
 def font(size, bold=False):
     return ImageFont.truetype(FONT_B if bold else FONT, size)
 
 
-def pitch_bg():
-    im = Image.new("RGB", (W, PANEL_H))
-    d = ImageDraw.Draw(im)
-    for i in range(0, PANEL_H, 104):
-        d.rectangle([0, i, W, i + 104], fill=(26, 110, 52) if (i // 104) % 2 else (31, 124, 60))
-    line = (220, 240, 225)
-    d.line([0, PANEL_H // 2, W, PANEL_H // 2], fill=line, width=5)
-    d.ellipse([W // 2 - 210, PANEL_H // 2 - 210, W // 2 + 210, PANEL_H // 2 + 210], outline=line, width=5)
-    return im.filter(ImageFilter.GaussianBlur(3))
+# ---------- the face: Harry's picked takes, joined ----------
+def build_face(cuts, out):
+    fc, n = [], len(cuts)
+    cw, chh, cx, cy = FACE_CROP
+    for i, c in enumerate(cuts):
+        a, b = c["start"], c["end"] + GAP
+        fc.append(f"[0:v]trim={a:.3f}:{b:.3f},setpts=PTS-STARTPTS,fps={FPS},crop={cw}:{chh}:{cx}:{cy},"
+                  f"scale={W}:{FACE_H},setsar=1[v{i}]")
+        fc.append(f"[0:a]atrim={a:.3f}:{b:.3f},asetpts=PTS-STARTPTS,aresample=48000,"
+                  f"afade=t=in:d=0.03,afade=t=out:st={b - a - GAP - 0.02:.3f}:d={GAP:.3f}[a{i}]")
+    fc.append("".join(f"[v{i}][a{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=1[v][a0]")
+    fc.append("[a0]highpass=f=80,acompressor=threshold=-22dB:ratio=2:attack=12:release=220:makeup=1,"
+              "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]")
+    sh(["ffmpeg", "-v", "error", "-y", "-i", FACE_SRC, "-filter_complex", ";".join(fc), "-map", "[v]", "-map", "[a]",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", out])
 
 
-def card(big, small, path, big2=None):
-    im = pitch_bg()
-    d = ImageDraw.Draw(im)
-    ov = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    ImageDraw.Draw(ov).rectangle([0, 0, W, PANEL_H], fill=(0, 0, 0, 90))
-    im = Image.alpha_composite(im.convert("RGBA"), ov)
-    d = ImageDraw.Draw(im)
-
-    def ctext(y, s, f, fill):
-        bb = d.textbbox((0, 0), s, font=f)
-        x = (W - (bb[2] - bb[0])) // 2 - bb[0]
-        d.text((x + 6, y + 6), s, font=f, fill=(0, 0, 0, 160))
-        d.text((x, y), s, font=f, fill=fill)
-
-    if big2:
-        ctext(200, big, font(120), (255, 255, 255))
-        ctext(410, big2, font(200), GREEN)
-        ctext(690, small, font(54, True), (255, 255, 255))
-    else:
-        ctext(220, big, font(330), (255, 255, 255))
-        ctext(680, small, font(58, True), (255, 255, 255))
-    im.convert("RGB").save(path)
+# ---------- captions from whisper words ----------
+def caption_words(cuts, words, starts):
+    """-> [(beat index, out time, DISPLAY WORD)], mis-hearings fixed, '3' '-3' joined to '3-3', '68' '%' to '68%'."""
+    out = []
+    for bi, c in enumerate(cuts):
+        ws = [w for w in words if c["start"] - 0.05 <= w["s"] < c["end"]]
+        toks = []
+        for w in ws:
+            s = w["w"].strip()
+            if toks and (re.fullmatch(r"-\d+[.,]?", s) or s in ("%", "%,")) and re.match(r"\d", toks[-1][1]):
+                toks[-1] = (toks[-1][0], toks[-1][1] + s); continue
+            core = re.sub(r"[^\w']", "", s).lower()
+            rep = FIX_BEAT.get(c["beat"], {}).get(core) or FIX.get(core)
+            if rep:
+                s = s.lower().replace(core, rep) if core in s.lower() else rep
+            toks.append((w["s"], s))
+        for t, s in toks:
+            out.append((bi, starts[bi] + max(0.0, t - c["start"]), s.upper()))
+    return out
 
 
-def overlay_image(state):
-    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.rectangle([0, FACE_H - 3, W, FACE_H + 3], fill=GREEN + (255,))
-    if state["bug"]:
-        h, a, minute = state["bug"]
-        f = font(40)
-        x, y = 24, 700
-        parts = [("MCI", (108, 171, 221)), (f" {h}-{a} ", (255, 255, 255)), ("CHE", (40, 90, 220))]
-        widths = [d.textlength(p, font=f) for p, _ in parts]
-        d.rounded_rectangle([x, y, x + sum(widths) + 36, y + 62], 12, fill=(12, 14, 20, 235))
-        cx = x + 18
-        for (p, c), wd in zip(parts, widths):
-            d.text((cx, y + 6), p, font=f, fill=c)
-            cx += wd
+def caption_chunks(cw):
+    chunks, buf = [], []
+    for bi, t, s in cw:
+        if buf and (buf[0][0] != bi or len(buf) == 3 or buf[-1][2].endswith((",", "."))):
+            chunks.append(buf); buf = []
+        buf.append((bi, t, s))
+    if buf: chunks.append(buf)
+    return chunks
+
+
+# ---------- 3D: our own moments, framed for the portrait panel ----------
+class Mo(P3.Moment):
+    """play3d's Moment with two extras for the short (play3d itself is unchanged):
+    a camera can be a dict {eye, look, fov, cy}, and every camera's look-point sits at CY of the panel height."""
+    def cam(s, name, t, W_, H_):
+        if isinstance(name, tuple):
+            _, a, b, u = name; ca, cb = s.cam(a, t, W_, H_), s.cam(b, t, W_, H_)
+            u = max(0.0, min(1.0, u))
+            e = ca.eye + (cb.eye - ca.eye) * u; e[1] += math.sin(math.pi * u) * 0.08 * float(((cb.eye - ca.eye) ** 2).sum() ** 0.5)
+            c = P3.C(e, ca.look + (cb.look - ca.look) * u, fov=ca.fov + (cb.fov - ca.fov) * u, W=W_, H=H_)
+            c.cy = ca.cy + (cb.cy - ca.cy) * u; return c
+        if isinstance(name, dict):
+            c = P3.C(name["eye"], name["look"], fov=name.get("fov", 40), W=W_, H=H_); c.cy = name.get("cy", CY) * H_; return c
+        c = super().cam(name, t, W_, H_); c.cy = CY * H_; return c
+
+
+def load_spec(mid):
+    return json.load(open(os.path.join(HERE, "moments", f"{mid}.json")))
+
+
+def goal_t(spec):
+    return spec["ball"][-1]["t1"]
+
+
+def clip_plan(mid, L, goal_u, labels=True):
+    """Frames for L seconds of moment mid, the goal landing goal_u seconds in. Before the moment starts: a held
+    first frame with the camera craning down from the top view. After the plan ends: the last frame held."""
+    spec = load_spec(mid); pl = P3.shots(spec, W, PH)
+    gt = goal_t(spec); gi = next(i for i, p in enumerate(pl) if P3.is_live(p) and p[0] >= gt - 1e-6)
+    n = int(round(L * FPS)); a = gi - int(round(goal_u * FPS)); live_cam = spec.get("live_cam", "tv")
+    out = []
+    for k in range(a, a + n):
+        if k < 0:
+            u = (k - a) / max(1, -a); u = u * u * (3 - 2 * u)
+            p = (0.0, ("blend", "top", live_cam, u), False, None, None)
+        else:
+            p = pl[min(k, len(pl) - 1)]
+            if P3.is_live(p) and labels: p = (p[0], p[1], True, None, None)
+        out.append(("3d", mid, p))
+    return out, a
+
+
+def still_plan(mid, t, L, cam_a, cam_b, ana=None):
+    n = int(round(L * FPS)); out = []
+    for k in range(n):
+        u = k / max(1, n - 1); u = u * u * (3 - 2 * u)
+        p = (t, ("blend", cam_a, cam_b, u), False, None, None) + ((dict(ana, age=k / FPS + 3),) if ana else ())
+        out.append(("3d", mid, p))
+    return out
+
+
+# The intro: Palmer parked on Donnarumma (m1, the ball in the air), slow motion, a slow dolly in.
+INTRO_A = {"eye": [41.5, 6.5, 8.5], "look": [50.6, 0.9, -0.2], "fov": 42, "cy": 0.60}
+INTRO_B = {"eye": [44.5, 4.2, 4.6], "look": [50.8, 0.9, -0.4], "fov": 38, "cy": 0.60}
+INTRO_ANA = {"draw": [{"ring": "Palmer", "at": 0}, {"ring": "Donnarumma", "color": "red", "at": 0},
+                      {"label": "Palmer", "text": "PALMER", "at": 0},
+                      {"label": "Donnarumma", "text": "DONNARUMMA", "color": "red", "at": 0}]}
+
+
+def intro_plan(L):
+    n = int(round(L * FPS)); out = []
+    for k in range(n):
+        u = k / max(1, n - 1); e = u * u * (3 - 2 * u)
+        t = 0.75 + 0.6 * u    # the free kick floats in, very slowly (the keeper dives at 1.75: stay before it)
+        out.append(("3d", "m1", (t, ("blend", INTRO_A, INTRO_B, e), False, None, None, dict(INTRO_ANA, age=3 + k / FPS))))
+    return out
+
+
+# ---------- overlays (panel coords) ----------
+def rounded_text(d, xy, s, f, fill, box, pad=(28, 14), r=18):
+    x, y = xy; tw = d.textlength(s, font=f)
+    d.rounded_rectangle([x - tw / 2 - pad[0], y - pad[1], x + tw / 2 + pad[0], y + f.size + pad[1]], r, fill=box)
+    d.text((x, y + f.size / 2 + 4), s, font=f, fill=fill, anchor="mm")
+
+
+def stat_card(d, card, k):
+    """card = (big, small, big2 or None). k = 0..1 pop-in."""
+    big, small, big2 = card
+    s = 0.85 + 0.15 * k; al = int(235 * k)
+    fb, fs = font(int(150 * s)), font(int(46 * s), True)
+    rows = [(big, fb, (255, 255, 255))] + ([(big2, font(int(150 * s)), GREEN)] if big2 else []) + [(small, fs, (255, 255, 255))]
+    def tw(r): return d.textlength(r[0], font=r[1])
+    while max(tw(r) for r in rows[:-1]) > W - 140:
+        rows = [(t, font(int(f.size * 0.9)) if f is not fs else f, c) for t, f, c in rows]
+    hgt = sum(int(f.size * 1.08) for _, f, _ in rows) + 40
+    y0 = 140; bw = max(tw(r) for r in rows) + 100
+    d.rounded_rectangle([W / 2 - bw / 2, y0, W / 2 + bw / 2, y0 + hgt], 28, fill=(10, 12, 16, al))
+    y = y0 + 22
+    for t, f, c in rows:
+        d.text((W / 2, y + f.size * 0.54), t, font=f, fill=c + (int(255 * k),), anchor="mm"); y += int(f.size * 1.08)
+
+
+def end_card(d):
+    d.rectangle([0, 0, W, PH], fill=(10, 12, 16, 255))
+    for i, (s, f, c) in enumerate([("FULL BREAKDOWN", font(118), (255, 255, 255)), ("ON THE CHANNEL", font(118), GREEN)]):
+        d.text((W / 2, 300 + i * 150), s, font=f, fill=c, anchor="mm")
+    rounded_text(d, (W / 2, 560), "MCI 3-3 CHE  ·  12 DEC 2026", font(44, True), (255, 255, 255), (40, 44, 54, 255))
+
+
+def overlay(st):
+    im = Image.new("RGBA", (W, PH), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    if st.get("end"): end_card(d)
+    d.rectangle([0, 0, W, 5], fill=GREEN + (255,))
+    if st.get("bug"):
+        h, a, minute = st["bug"]; f = font(40); x, y = 24, 700 - FACE_H
+        parts = [("MCI", MCI), (f" {h}-{a} ", (255, 255, 255)), ("CHE", CHE)]
+        ws = [d.textlength(p, font=f) for p, _ in parts]
+        d.rounded_rectangle([x, y, x + sum(ws) + 36, y + 62], 12, fill=(12, 14, 20, 235)); cx = x + 18
+        for (p, c), wd in zip(parts, ws): d.text((cx, y + 6), p, font=f, fill=c); cx += wd
         if minute:
-            mx = x + sum(widths) + 48
-            mw = d.textlength(minute, font=f)
-            d.rounded_rectangle([mx, y, mx + mw + 28, y + 62], 12, fill=GREEN + (240,))
-            d.text((mx + 14, y + 6), minute, font=f, fill=(10, 10, 10))
-    cf = font(24, True)
-    txt = "Broadcast footage, for analysis"
-    d.text((W - 24 - d.textlength(txt, font=cf), 750 if state["bug"] else 700), txt, font=cf, fill=(255, 255, 255, 200))
-    if state["var"]:
-        s, col = ("VAR CHECK", (150, 60, 220)) if state["var"] == 1 else ("GOAL STANDS", (0, 170, 90))
-        f = font(96)
-        tw = d.textlength(s, font=f)
-        d.rounded_rectangle([(W - tw) / 2 - 40, 1340, (W + tw) / 2 + 40, 1490], 22, fill=col + (240,))
-        d.text(((W - tw) / 2, 1350), s, font=f, fill=(255, 255, 255))
-    if state["cap"]:
-        words, cur = state["cap"]
-        f = font(70)
-        sp = d.textlength(" ", font=f)
-        ws = [d.textlength(w, font=f) for w in words]
-        total = sum(ws) + sp * (len(words) - 1)
-        if total > W - 120:  # shrink to fit
+            mx = x + sum(ws) + 48; mw = d.textlength(minute, font=f)
+            d.rounded_rectangle([mx, y, mx + mw + 28, y + 62], 12, fill=GREEN + (240,)); d.text((mx + 14, y + 6), minute, font=f, fill=(10, 10, 10))
+    if not st.get("end"):
+        cf = font(24, True); txt = "3D ILLUSTRATION"
+        d.rounded_rectangle([W - 40 - d.textlength(txt, font=cf), 28, W - 16, 70], 10, fill=(10, 12, 16, 170))
+        d.text((W - 28 - d.textlength(txt, font=cf), 34), txt, font=cf, fill=(255, 255, 255, 230))
+    if st.get("card"):
+        stat_card(d, st["card"], st.get("k", 1.0))
+    if st.get("var"):
+        s, col = ("VAR CHECK", (150, 60, 220)) if st["var"] == 1 else ("GOAL STANDS", (0, 170, 90))
+        f = font(96); tw = d.textlength(s, font=f)
+        d.rounded_rectangle([(W - tw) / 2 - 40, 150, (W + tw) / 2 + 40, 300], 22, fill=col + (240,))
+        d.text((W / 2, 225), s, font=f, fill=(255, 255, 255), anchor="mm")
+    if st.get("cap"):
+        words, cur = st["cap"]; f = font(70); sp = d.textlength(" ", font=f)
+        ws = [d.textlength(w, font=f) for w in words]; total = sum(ws) + sp * (len(words) - 1)
+        if total > W - 120:
             f = font(int(70 * (W - 120) / total)); sp = d.textlength(" ", font=f)
             ws = [d.textlength(w, font=f) for w in words]; total = sum(ws) + sp * (len(words) - 1)
-        x = (W - total) / 2
-        yc = (CAP_Y0 + CAP_Y1) / 2
+        x = (W - total) / 2; yc = (CAP_Y0 + CAP_Y1) / 2
         d.rounded_rectangle([x - 28, yc - 58, x + total + 28, yc + 58], 18, fill=(10, 10, 12, 225))
         for i, (w, wd) in enumerate(zip(words, ws)):
-            bb = d.textbbox((0, 0), w, font=f)
-            d.text((x, yc - (bb[1] + bb[3]) / 2), w, font=f, fill=GREEN if i == cur else (255, 255, 255))
-            x += wd + sp
+            d.text((x, yc), w, font=f, fill=GREEN if i == cur else (255, 255, 255), anchor="lm"); x += wd + sp
     return im
 
 
-# ---------- footage ----------
-def seg_clip(piece, D, out, goal_out):
-    folder, t_in, goal, t_out, cx, wms = piece
-    src = os.path.join(REC, folder, "video.mp4")
-    sw, shh = [int(v) for v in sh(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries",
-                                       "stream=width,height", "-of", "csv=p=0", src]).split(",")[:2]]
-    L = t_out - t_in
-    if L > D:  # keep the goal: cut lead-in first
-        t_in = t_out - D
-        if goal is not None and t_in > goal - 1.2:
-            t_in = goal - 1.2
-        t_out = t_in + D
-    elif L < D:  # extend the lead-in from the source
-        t_in = max(0.0, t_out - D)
-    pad = max(0.0, D - (t_out - t_in))
-    g = None if goal is None else goal - t_in
-    vf = []
-    for x0, y0, x1, y1 in wms:
-        X0, Y0 = max(1, int(x0 * sw)), max(1, int(y0 * shh))
-        X1, Y1 = min(sw - 2, int(x1 * sw)), min(shh - 2, int(y1 * shh))
-        vf.append(f"delogo=x={X0}:y={Y0}:w={X1 - X0}:h={Y1 - Y0}")
-    vf += ["fps=30", "crop=iw:ih*0.76:0:ih*0.15", "split[a][b]"]
-    fc = (f"[0:v]{','.join(vf)};"
-          f"[a]scale={W}:{PANEL_H}:force_original_aspect_ratio=increase,crop={W}:{PANEL_H},boxblur=24:2,eq=brightness=-0.18[bg];"
-          f"[b]scale=-2:{FG_H},crop={W}:{FG_H}:'max(0,min(iw-{W},iw*{cx}-{W // 2}))':0[fg];"
-          f"[bg][fg]overlay=0:{FG_Y},tpad=stop_mode=clone:stop_duration={pad:.3f},format=yuv420p[v];")
-    vol = "0.126" if g is None else f"if(between(t,{g:.3f},{g + 1.2:.3f}),0.398,0.126)"
-    fc += f"[0:a]aresample=48000,volume='{vol}':eval=frame,apad[a]"
-    sh(["ffmpeg", "-v", "error", "-y", "-ss", f"{t_in:.3f}", "-t", f"{t_out - t_in:.3f}", "-i", src,
-        "-filter_complex", fc, "-map", "[v]", "-map", "[a]", "-t", f"{D:.3f}", "-r", "30",
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-c:a", "aac", "-ar", "48000", "-ac", "2", out])
-    return g
-
-
-def seg_still(img, D, out):
-    sh(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-framerate", "30", "-i", img,
-        "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", f"{D:.3f}", "-vf", "format=yuv420p",
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-c:a", "aac", "-ar", "48000", "-ac", "2",
-        "-shortest", out])
+# ---------- render ----------
+def render_part(args):
+    frames, states, a, b, part = args
+    m = P3.load_match(); mos = {}
+    ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{PH}",
+                           "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "19",
+                           "-pix_fmt", "yuv420p", part], stdin=subprocess.PIPE)
+    cache = {}
+    for i in range(a, b):
+        fr = frames[i]; st = states[i]
+        if fr is None: base = Image.new("RGB", (W, PH), (10, 12, 16))
+        else:
+            _, mid, p = fr
+            mo = mos.get(mid) or mos.setdefault(mid, Mo(load_spec(mid), m))
+            base = P3.plan_frame(mo, p, W, PH)
+        key = json.dumps(st, sort_keys=True)
+        if key not in cache:
+            if len(cache) > 400: cache.clear()
+            cache[key] = overlay(st)
+        base = base.convert("RGBA"); base.alpha_composite(cache[key])
+        ff.stdin.write(base.convert("RGB").tobytes())
+    ff.stdin.close(); ff.wait()
+    return part
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--face", help="Harry's facecam video (its audio becomes the voice and sets every timing)")
-    ap.add_argument("--model", default="small.en", help="faster_whisper model")
     ap.add_argument("--out", default=os.path.join(OUT, "v54_facecam_short.mp4"))
+    ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--only", help="render only frames from a:b seconds (quick look), e.g. 0:14")
     args = ap.parse_args()
-    os.makedirs(os.path.join(OUT, "work", "ov"), exist_ok=True)
-    work = os.path.join(OUT, "work")
+    work = os.path.join(OUT, "work"); os.makedirs(work, exist_ok=True)
+    cuts = json.load(open(CUTS)); words = json.load(open(WORDS))
+    B = {c["beat"]: i for i, c in enumerate(cuts)}
+    Ls = [c["end"] - c["start"] + GAP for c in cuts]
+    starts = [sum(Ls[:i]) for i in range(len(cuts))]
+    TAIL = 0.6
+    total = sum(Ls) + TAIL; N = int(round(total * FPS))
+    cw = caption_words(cuts, words, starts)
 
-    voice = os.path.join(work, "voice.wav")
-    if args.face:
-        sh(["ffmpeg", "-v", "error", "-y", "-i", args.face, "-vn", "-ac", "1", "-ar", "24000", voice])
-    elif not os.path.exists(voice) or os.path.getmtime(voice) < os.path.getmtime(__file__):
-        make_guide_voice(voice)
-    vdur = dur(voice)
-    toks = caption_tokens()
-    cache = voice + ".words.json"
-    if os.path.exists(cache) and os.path.getmtime(cache) > os.path.getmtime(voice):
-        words = json.load(open(cache))
-    else:
-        words = transcribe(voice, args.model)
-        json.dump(words, open(cache, "w"))
-    starts = align(toks, words, vdur)
-    total = rf(max(vdur, starts[-1] + 0.5) + 0.8)
+    def wt(beat, word, nth=0):   # out time of a spoken word in a beat (first match)
+        hits = [t for bi, t, s in cw if bi == B[beat] and s.strip(".,%").startswith(word.upper())]
+        return hits[nth] if len(hits) > nth else None
 
-    # beat boundaries
-    first = {}
-    for (li, _, _), s in zip(toks, starts):
-        first.setdefault(li, s)
-    bstart = [0.0] + [rf(max(0, first[i] - 0.12)) for i in range(1, len(LINES))]
-    bend = bstart[1:] + [total]
-    print("beats:", [f"{a:.2f}-{b:.2f}" for a, b in zip(bstart, bend)])
+    def fi(t): return int(round(t * FPS))
+    frames = [None] * N
+    states = [dict() for _ in range(N)]
 
-    # base panel segments
-    segs, goals = [], {}
-    c68, c33, cend = (os.path.join(work, n) for n in ("card68.png", "card33.png", "cardend.png"))
-    card("68%", "CITY POSSESSION", c68)
-    card("MCI 3-3 CHE", "AND STILL ONLY A DRAW", c33, big2="3-3")
-    card("3 SHOTS.", "ON TARGET, ALL NIGHT", cend)
-    ImageDraw  # noqa
-    # card 1: 68% until the word "3-3" in line 0
-    t33 = next(s for (li, w, _), s in zip(toks, starts) if li == 0 and w.startswith("3-3"))
-    t33 = rf(min(max(t33, 1.0), bend[0] - 0.5))
-    for i, (img, D) in enumerate([(c68, t33), (c33, bend[0] - t33)]):
-        p = os.path.join(work, f"s0_{i}.mp4"); seg_still(img, D, p); segs.append(p)
-    for b in range(1, 8):
-        D = rf(bend[b] - bstart[b])
-        pieces = CLIPS[b]
-        if len(pieces) == 1:
-            p = os.path.join(work, f"s{b}.mp4")
-            g = seg_clip(pieces[0], D, p, None)
-            segs.append(p)
-        else:
-            D2 = rf(min(pieces[1][3] - pieces[1][1], D - 1.0))
-            p1, p2 = os.path.join(work, f"s{b}_a.mp4"), os.path.join(work, f"s{b}_b.mp4")
-            seg_clip(pieces[0], rf(D - D2), p1, None)
-            g = seg_clip(pieces[1], D2, p2, None)
-            g = None if g is None else g + (D - D2)
-            segs += [p1, p2]
-        goals[b] = None if g is None else bstart[b] + g
-        print(f"beat {b + 1}: {D:.2f}s, goal at {goals[b]}")
-    p = os.path.join(work, "s8.mp4")
-    end_img = os.path.join(work, "cardend2.png")
-    card("3 SHOTS.", "CHELSEA, ON TARGET", end_img, big2="3 GOALS.")
-    seg_still(end_img, rf(bend[8] - bstart[8]), p); segs.append(p)
-    lst = os.path.join(work, "segs.txt")
-    open(lst, "w").write("".join(f"file '{s}'\n" for s in segs))
-    base = os.path.join(work, "base.mp4")
-    sh(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", base])
+    def put(t0, plan):
+        for k, p in enumerate(plan):
+            if 0 <= fi(t0) + k < N: frames[fi(t0) + k] = p
 
-    # overlay timeline
-    events = set([0.0, total] + bstart + [s for s in starts])
-    score_ev = []  # (time, (h,a))
-    var_ev = []
-    for b in range(1, 8):
-        sc = LINES[b][2]
-        if b == VAR_BEAT and goals[b] is not None:
-            v1 = goals[b] + 0.6
-            v2 = min(v1 + 1.6, bend[b] - 0.8)
-            var_ev = [(v1, v2, 1), (v2, bend[b], 2)]
-            score_ev.append((v2, sc)); events.update([v1, v2])
-        elif sc:
-            gt = goals[b] if goals[b] is not None else bstart[b] + 1.0
-            score_ev.append((gt, sc)); events.add(gt)
-    ev = sorted(e for e in events if 0 <= e <= total)
-    # caption chunks: up to 3 words per chunk within a line
-    chunks = []  # (start, words, word starts)
-    cur_line, buf = None, []
-    for (li, w, _), s in zip(toks, starts):
-        if li != cur_line or len(buf) == 3 or (buf and buf[-1][0].endswith((".", ","))):
-            if buf: chunks.append(buf)
-            buf, cur_line = [], li
-        buf.append((w, s))
-    chunks.append(buf)
+    def span(beat, extra=0.0):
+        b = B[beat]; return starts[b], Ls[b] + extra
 
-    def state_at(t):
-        b = max(i for i in range(len(LINES)) if bstart[i] <= t + 1e-6)
-        bug = None
-        if 1 <= b <= 7:
+    # intro + claim: Palmer on the keeper, slow motion, with the match stats
+    t0 = starts[B["intro"]]; L = Ls[B["intro"]] + Ls[B["claim"]]
+    put(t0, intro_plan(L))
+    goals = []   # (out time, (h, a))
+    # colwill: m1 through to the goal
+    t0, L = span("colwill"); pl, a = clip_plan("m1", L, 5.6); put(t0, pl); goals.append((t0 + 5.6, (0, 1)))
+    # haaland: m3 (has a pause-and-look hold); the goal as he says "scores"
+    t0, L = span("haaland"); gu = (wt("haaland", "SCORES") or t0 + 10) - t0
+    pl, a = clip_plan("m3", L, gu); put(t0, pl); goals.append((t0 + gu, (1, 1)))
+    # ndiaye: m4
+    t0, L = span("ndiaye"); gu = (wt("ndiaye", "NDIAYE") or t0 + 2.5) - t0 + 0.2
+    pl, a = clip_plan("m4", L, gu); put(t0, pl); goals.append((t0 + gu, (2, 1)))
+    # drought: a wide still, slow crane
+    t0, L = span("drought"); spec4 = load_spec("m4")
+    put(t0, still_plan("m4", spec4["dur"], L, "top", "tv"))
+    # rogers then palmer (VAR)
+    t0, L = span("rogers_palmer"); tp = (wt("rogers_palmer", "PALMER") or t0 + 4.5) - t0 - 0.4
+    pl, a = clip_plan("m5", tp, min(2.4, tp - 1.0)); put(t0, pl); goals.append((t0 + min(2.4, tp - 1.0), (2, 2)))
+    L6 = L - tp; g6 = 1.4
+    pl, a = clip_plan("m6", L6, g6)
+    gfi = int(round((g6 + 0.4) * FPS))   # VAR: freeze the picture just after the ball goes in
+    pl = pl[:gfi] + [pl[gfi]] * (len(pl) - gfi)
+    put(t0 + tp, pl)
+    v1 = t0 + tp + g6 + 0.4; v2 = min(v1 + 1.6, t0 + L - 0.9)
+    var_ev = [(v1, v2, 1), (v2, t0 + L, 2)]; goals.append((v2, (2, 3)))
+    # own goal: m7
+    t0, L = span("own_goal"); gu = (wt("own_goal", "NET") or t0 + 5) - t0
+    pl, a = clip_plan("m7", L, gu); put(t0, pl); goals.append((t0 + gu, (3, 3)))
+    # weak spot: wide still of the last goal
+    t0, L = span("weak_spot"); spec7 = load_spec("m7")
+    put(t0, still_plan("m7", spec7["dur"], L, "tv", "top"))
+    # cta: end card (no 3D)
+    t_cta = starts[B["cta"]]
+
+    # minute per beat for the bug
+    minute = {"colwill": "20'", "haaland": "52'", "ndiaye": "62'", "drought": None, "rogers_palmer": "74'", "own_goal": "84'", "weak_spot": "FT"}
+    t78 = starts[B["rogers_palmer"]] + tp
+    # stat cards (big, small, big2), from out time a to b
+    ib = starts[B["intro"]]; cb = starts[B["claim"]]
+    t33 = wt("intro", "3-3") or ib + 4.7
+    t_today = wt("claim", "TODAY") or cb + 5.5
+    t_3c = cb + (t_today - cb) / 2
+    cards = [(ib, t33 - 0.1, ("68%", "CITY POSSESSION", None)),
+             (t33 - 0.1, cb, ("16 v 7", "SHOTS: CITY v CHELSEA", None)),
+             (cb, t_3c, ("3 ON TARGET", "CHELSEA, ALL NIGHT", "3 GOALS")),
+             (t_3c, t_today, ("0 SAVES", "DONNARUMMA", None))]
+    t54 = wt("drought", "54") or starts[B["drought"]] + 1.4
+    cards.append((t54 - 0.1, starts[B["drought"]] + Ls[B["drought"]], ("54 MINUTES.", "WITHOUT A CHELSEA SHOT ON TARGET", "NO SHOT ON TARGET.")))
+    t3s = wt("weak_spot", "CHELSEA") or starts[B["weak_spot"]] + 2.4
+    cards.append((t3s - 0.1, t_cta, ("3 SHOTS.", "CHELSEA, ON TARGET, ALL NIGHT", "3 GOALS.")))
+
+    chunks = caption_chunks(cw)
+    for i in range(N):
+        t = i / FPS; st = states[i]
+        b = max(k for k in range(len(cuts)) if starts[k] <= t + 1e-6)
+        beat = cuts[b]["beat"]
+        if t >= t_cta: st["end"] = True
+        if beat in minute:
             sc = (0, 0)
-            for et, s in score_ev:
-                if et <= t + 1e-6: sc = s
-            bug = (sc[0], sc[1], LINES[b][1])
-        var = 0
-        for a, z, k in var_ev:
-            if a <= t + 1e-6 < z: var = k
-        cap = None
+            for gt_, s_ in goals:
+                if gt_ <= t + 1e-6: sc = s_
+            mn = minute[beat]
+            if beat == "rogers_palmer" and t >= t78: mn = "78'"
+            st["bug"] = (sc[0], sc[1], mn)
+        for a_, z_, k_ in var_ev:
+            if a_ <= t < z_: st["var"] = k_
+        for a_, z_, c_ in cards:
+            if a_ <= t < z_:
+                st["card"] = c_; st["k"] = round(min(1.0, (t - a_) / 0.2), 2)
+        cur = None
         for ch in chunks:
-            if ch[0][1] <= t + 1e-6:
-                cap = ch
-        capst = None
-        if cap:
-            cur = max(i for i, (_, s) in enumerate(cap) if s <= t + 1e-6)
-            capst = (tuple(w.upper() for w, _ in cap), cur)
-        return {"bug": bug, "var": var, "cap": capst}
+            if ch[0][1] <= t + 1e-6: cur = ch
+        if cur and t < cur[-1][1] + 0.9:
+            k = max(j for j, w in enumerate(cur) if w[1] <= t + 1e-6)
+            st["cap"] = ([w[2] for w in cur], k)
 
-    lines, seen = [], {}
-    for a, z in zip(ev, ev[1:]):
-        if z - a < 1e-3: continue
-        st = state_at(a)
-        key = json.dumps(st)
-        if key not in seen:
-            seen[key] = os.path.join(work, "ov", f"o{len(seen):04d}.png")
-            overlay_image(st).save(seen[key], compress_level=1)
-        lines.append(f"file '{seen[key]}'\nduration {z - a:.4f}\n")
-    lines.append(f"file '{seen[key]}'\n")
-    olst = os.path.join(work, "ov.txt"); open(olst, "w").write("".join(lines))
-    print(f"{len(seen)} overlay states")
-
-    # face
-    if args.face:
-        face_in = ["-i", args.face]
-        face_f = f"[1:v]fps=30,scale={W}:{FACE_H}:force_original_aspect_ratio=increase,crop={W}:{FACE_H}:(iw-{W})/2:(ih-{FACE_H})*0.3,setsar=1[face]"
-    else:
-        ph = os.path.join(work, "face_placeholder.png")
-        im = Image.new("RGB", (W, FACE_H), (22, 24, 30)); d = ImageDraw.Draw(im)
-        f = font(84); s = "HARRY FACECAM"; tw = d.textlength(s, font=f)
-        d.text(((W - tw) / 2, FACE_H / 2 - 60), s, font=f, fill=(90, 96, 110)); im.save(ph)
-        face_in = ["-loop", "1", "-framerate", "30", "-i", ph]
-        face_f = "[1:v]setsar=1[face]"
-    fc = (f"{face_f};[0:v]setsar=1[m];[face][m]vstack,format=yuv420p[st];"
-          f"[3:v]fps=30,format=rgba[ov];[st][ov]overlay=0:0:eof_action=repeat,format=yuv420p[v];"
-          f"[2:a]aresample=48000,pan=stereo|c0=c0|c1=c0,volume=1.0[vo];[0:a]aresample=48000[cr];"
-          f"[vo][cr]amix=inputs=2:normalize=0:duration=longest,alimiter=limit=0.95[a]")
-    cmd = ["ffmpeg", "-v", "error", "-y", "-i", base] + face_in + ["-i", voice, "-f", "concat", "-safe", "0", "-i", olst,
-           "-filter_complex", fc, "-map", "[v]", "-map", "[a]", "-t", f"{total:.3f}", "-r", "30",
-           "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", "-b:a", "192k",
-           "-movflags", "+faststart", args.out]
-    sh(cmd)
+    a_f, b_f = 0, N
+    if args.only:
+        x, y = (float(v) for v in args.only.split(":")); a_f, b_f = fi(x), min(N, fi(y))
+    # face first (cheap), then the panel in parallel
+    face = os.path.join(work, "face.mp4")
+    if not os.path.exists(face) or os.path.getmtime(face) < os.path.getmtime(CUTS): build_face(cuts, face)
+    n = b_f - a_f; jobs = args.jobs; chunk = (n + jobs - 1) // jobs
+    parts_args = [(frames, states, a_f + j * chunk, min(b_f, a_f + (j + 1) * chunk), os.path.join(work, f"panel.p{j}.mp4"))
+                  for j in range(jobs) if j * chunk < n]
+    with mp.Pool(len(parts_args)) as pool: parts = pool.map(render_part, parts_args)
+    lst = os.path.join(work, "panel.txt"); open(lst, "w").write("".join(f"file '{p}'\n" for p in parts))
+    panel = os.path.join(work, "panel.mp4")
+    sh(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", panel])
+    for p in parts: os.remove(p)
+    ss, tt = a_f / FPS, n / FPS
+    fc = (f"[0:v]trim={ss:.3f},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration={TAIL + 1:.2f},setsar=1[f];"
+          f"[1:v]setsar=1[p];[f][p]vstack,format=yuv420p[v];[0:a]atrim={ss:.3f},asetpts=PTS-STARTPTS,apad[a]")
+    sh(["ffmpeg", "-v", "error", "-y", "-i", face, "-i", panel, "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
+        "-t", f"{tt:.3f}", "-r", str(FPS), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", "-b:a", "192k",
+        "-movflags", "+faststart", args.out])
+    os.remove(panel)
 
     # contact sheet: 12 evenly spaced frames
-    sheet = args.out.replace(".mp4", "_sheet.jpg")
-    n = 12
-    fr = []
-    for i in range(n):
-        t = total * (i + 0.5) / n
-        pth = os.path.join(work, f"sheet_{i}.jpg")
-        sh(["ffmpeg", "-v", "error", "-y", "-ss", f"{t:.2f}", "-i", args.out, "-frames:v", "1", "-vf", "scale=360:640", pth])
-        fr.append((t, pth))
+    sheet = args.out.replace(".mp4", "_sheet.jpg"); n12 = 12; fr = []
+    for i in range(n12):
+        t = tt * (i + 0.5) / n12; pth = os.path.join(work, f"sheet_{i}.jpg")
+        sh(["ffmpeg", "-v", "error", "-y", "-ss", f"{t:.2f}", "-i", args.out, "-frames:v", "1", "-vf", "scale=360:640", pth]); fr.append((t + ss, pth))
     sim = Image.new("RGB", (360 * 6, 680 * 2), (0, 0, 0)); d = ImageDraw.Draw(sim)
     for i, (t, pth) in enumerate(fr):
         x, y = (i % 6) * 360, (i // 6) * 680
-        sim.paste(Image.open(pth), (x, y + 40)); d.text((x + 8, y + 4), f"{t:.1f}s", font=font(28), fill=(255, 255, 0))
+        sim.paste(Image.open(pth), (x, y + 40)); d.text((x + 8, y + 4), f"{t:.1f}s", font=font(28), fill=(255, 255, 0)); os.remove(pth)
     sim.save(sheet, quality=88)
-    print(json.dumps({"out": args.out, "seconds": round(dur(args.out), 2), "sheet": sheet}))
+    print(json.dumps({"out": args.out, "seconds": round(dur(args.out), 2), "sheet": sheet,
+                      "beats": {c["beat"]: round(s, 2) for c, s in zip(cuts, starts)}, "goals": [(round(g, 2), s) for g, s in goals]}))
 
 
 if __name__ == "__main__":

@@ -30,10 +30,48 @@ font = P3.font
 WHITE, DARK, GREEN, YEL, MAG = (255, 255, 255), (14, 16, 24), (52, 208, 88), (255, 214, 60), (233, 0, 82)
 
 def find(stem):
-    for ext in ("mp4", "mov", "m4a", "wav", "mp3", "webm", "aac", "MOV", "MP4"):
-        p = f"{LIVE}/{stem}.{ext}"
-        if os.path.exists(p): return p
+    """Harry's own file first; else the guide voice (guide_voice.py: Kokoro + a HARRY FACECAM card) in LIVE/guide/."""
+    for d in (LIVE, LIVE + "/guide"):
+        for ext in ("mp4", "mov", "m4a", "wav", "mp3", "webm", "aac", "MOV", "MP4"):
+            p = f"{d}/{stem}.{ext}"
+            if os.path.exists(p): return p
     return None
+
+# ---------- cue words: line the 3D pauses up with whatever voice is in (guide or Harry's) ----------
+def _norm(w):
+    import unicodedata
+    w = unicodedata.normalize("NFKD", w).encode("ascii", "ignore").decode().lower()
+    return "".join(ch for ch in w if ch.isalnum())
+
+def cue(words, phrase, end=True):
+    """Seconds into the voice where `phrase` (a few plain words, no digits) starts (end=False) or ends. None if not heard."""
+    if not words or not phrase: return None
+    toks = [_norm(x) for x in phrase.split() if _norm(x)]; ws = [_norm(w[2]) for w in words]; n = len(toks)
+    for i in range(len(ws) - n + 1):
+        if ws[i:i + n] == toks: return words[i + n - 1][1] if end else words[i][0]
+    print(f"  cue not heard: {phrase!r}"); return None
+
+def time_holds(sp, words, voff, start):
+    """moment "analysis" holds with "until": "<words>" stretch so the play restarts just after those words are said;
+    a drawing with "at_word" appears as its words are said; "lead_until" freezes the first frame until its words.
+    start = seconds into the section where the 3D begins. Returns (plan, lead frames)."""
+    lead = []
+    lc = cue(words, sp.get("lead_until"))
+    holds = sorted(sp.get("analysis", []), key=lambda a: a["t"])   # all of them (long=True)
+    if lc is not None and not (holds and holds[0]["t"] <= 0.05):
+        lead = [(0.0, sp.get("live_cam", "tv"), False, None, None)] * max(0, int((voff + lc + 0.2 - start) * FPS))
+    for k, a in enumerate(holds):
+        plan = P3.shots(sp, W_L, H_L, long=True)
+        starts = [j for j, p in enumerate(plan) if len(p) > 5 and p[5] and p[5]["age"] == 0]
+        if k >= len(starts): break
+        S = start + (len(lead) + starts[k]) / FPS
+        u = cue(words, a.get("until"))
+        if u is not None: a["hold"] = round(max(a.get("min_hold", 2.0), voff + u + 0.5 - S), 2)
+        for o in a.get("draw", []):
+            c = cue(words, o.get("at_word"), end=False)
+            if c is not None: o["at"] = round(max(0.15, min(a["hold"] - 0.6, voff + c - S)), 2)
+    return P3.shots(sp, W_L, H_L, long=True), lead
+W_L, H_L = 1920, 1080
 
 def dur_of(p):
     return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p], capture_output=True, text=True).stdout.strip() or 0)
@@ -289,16 +327,28 @@ def stills_of(k):
 def plan_long(m, W=1920, H=1080):
     """-> list of sections: dict(kind, dur, voice(start offset), ...)."""
     secs = []
-    ck = m.get("cold_moment") or m.get("short_moment") or (m["moments"][0] if m["moments"] else None)
+    cf = m.get("cold_freeze"); op = find("open")
+    ck = None if cf else (m.get("cold_moment") or m.get("short_moment") or (m["moments"][0] if m["moments"] else None))
+    if cf:   # 12 Dec (script-v6 s1): the thumbnail's frozen frame first, Harry's open heard over it, then his face
+        csp = json.load(open(f"{HERE}/moments/{cf['id']}.json")); cd = cf.get("dur", 3.0)
+        wav = words = None
+        if op: wav, d, words = voice(op)
+        secs.append(dict(kind="coldfreeze", spec=csp, id=cf["id"] + "_cold", cf=cf, hook=m.get("cold_hook", ""), dur=cd, wav=wav, words=words, voff=0))
+        if op:
+            ov = []
+            for i, o in enumerate(m.get("open_text", [])):
+                c = cue(words, o.get("cue"), end=False); ov.append(dict(o, at=c if c is not None else cd + 0.6 + 1.2 * i))
+            secs.append(dict(kind="face", src=op, skip=cd, dur=max(0.5, d + 0.1 - cd), overlay=ov, cd=cd))
+        secs.append(dict(kind="title", dur=m.get("title_dur", 2.0)))
     if ck:   # cold open (Harry, 12 Dec: "not sure the beginning is interesting enough"): 3D first, talking after
         csp = json.load(open(f"{HERE}/moments/{ck}.json")); live = [p for p in P3.shots(csp, W, H) if P3.is_live(p)]
         secs.append(dict(kind="cold", spec=csp, id=ck, plan=live, hook=m.get("cold_hook") or m.get("short_hook") or "", dur=len(live) / FPS))
     # Order from the 12 Dec breakdown (Football Made Simple, 218k): the question in the first seconds,
     # straight into the first idea, no recap. Title is a 1.6 s VS beat; the numbers come AFTER the first moment.
-    secs.append(dict(kind="title", dur=1.6))
-    op = find("open")
-    if op:
-        wav, d, words = voice(op); secs.append(dict(kind="face", src=op, dur=d + 0.1, wav=wav, words=words))
+    if not cf:
+        secs.append(dict(kind="title", dur=1.6))
+        if op:
+            wav, d, words = voice(op); secs.append(dict(kind="face", src=op, dur=d + 0.1, wav=wav, words=words))
     def stats_block():
         out = []
         if m.get("stats"):   # the numbers, from the live feed (python3 live.py --sync at full time)
@@ -309,7 +359,7 @@ def plan_long(m, W=1920, H=1080):
     ids = m["moments"]; specs = [json.load(open(f"{HERE}/moments/{k}.json")) for k in ids]
     if not ids: secs += stats_block()
     for i, (k, sp) in enumerate(zip(ids, specs)):
-        if i == 1: secs += stats_block()
+        if (i == 1 and not m.get("stats_after")) or (i > 0 and ids[i - 1] == m.get("stats_after")): secs += stats_block()
         secs += extra_secs(m, f"before:{k}")
         fc = find(f"face_{k}")   # optional: Harry sets the moment up to camera first
         if fc:
@@ -318,7 +368,9 @@ def plan_long(m, W=1920, H=1080):
         if vo: wav, vd, words = voice(vo)
         still = f"{LIVE}/still_{k}.jpg"; seq = stills_of(k)
         parts = [("card", 1.1, None)] + ([("tele", 2.5, q) for q in seq] if seq else ([("still", 2.6, still)] if os.path.exists(still) else []))
-        plan = P3.shots(sp, W, H); pd = len(plan) / FPS
+        if words: plan, lead = time_holds(sp, words, 0.35, sum(p[1] for p in parts)); plan = lead + plan
+        else: plan = P3.shots(sp, W, H, long=True)
+        pd = len(plan) / FPS
         need = vd + 0.6 - sum(p[1] for p in parts) - pd   # voice longer than the pictures: slow the replay's top view down
         extra = []
         if need > 0:
@@ -335,9 +387,12 @@ def plan_long(m, W=1920, H=1080):
     end = find("end")
     if end:
         wav, d, words = voice(end)
-        if has_video(end): secs.append(dict(kind="face", src=end, dur=d + 0.1, wav=wav, words=words, lower=f"PLAYER OF THE MATCH: {m['motm'].get('name','').upper()}"))
+        if has_video(end): secs.append(dict(kind="face", src=end, dur=d + 0.1, wav=wav, words=words, lower=m.get("end_lower") or f"PLAYER OF THE MATCH: {m['motm'].get('name','').upper()}"))
         else: secs.append(dict(kind="motm", dur=max(4.0, d + 0.4), wav=wav, words=words, voff=0.3))
     else: secs.append(dict(kind="motm", dur=4.0))
+    oq = find("outro")   # optional: Harry's end question to camera (script-v6 s9)
+    if oq:
+        wav, d, words = voice(oq); secs.append(dict(kind="face", src=oq, dur=d + 0.1, wav=wav, words=words))
     secs.append(dict(kind="end", dur=3.0))
     t = 0
     for s in secs: s["t0"] = t; t += s["dur"]
@@ -387,10 +442,12 @@ def render_frame(secs, specs, caps, m, gi, W, H, face, moments, short=False):
     t = gi / FPS; s = next(x for x in secs if x["t0"] <= t < x["t0"] + x["dur"] + 1e-9) if t < secs[-1]["t0"] + secs[-1]["dur"] else secs[-1]
     u = t - s["t0"]; land = W > H; k = s["kind"]
     if k == "face":
-        im = face.get(s["src"], int(round(u * FPS)))
+        im = face.get(s["src"], int(round((u + s.get("skip", 0)) * FPS)))
+        if s.get("overlay"): open_overlay(im, s, u)
         if s.get("lower") and u > 0.6:
             d = ImageDraw.Draw(im); f = font("Poppins-ExtraBold", 46); w = d.textlength(s["lower"], font=f)
             d.rectangle([60, H - 300, 60 + w + 48, H - 226], fill=YEL); d.text((84, H - 263), s["lower"], font=f, fill=DARK, anchor="lm")
+    elif k == "coldfreeze": im = cold_freeze(m, s, u, W, H, moments)
     elif k == "cold":
         idx = min(len(s["plan"]) - 1, int(u * FPS)); p = s["plan"][idx]
         mo = moments.setdefault(s["id"], P3.Moment(s["spec"], m)); im = P3.frame(mo, p[0], p[1], W, H, False, None, None)
@@ -426,11 +483,42 @@ def render_frame(secs, specs, caps, m, gi, W, H, face, moments, short=False):
         else:
             idx = min(len(s["plan"]) - 1, int((u - acc) * FPS))
             mo = moments.setdefault(s["id"], P3.Moment(sp, m)); im = P3.plan_frame(mo, s["plan"][idx], W, H)
-        names = [x.get("title", "")[:22] for x in specs]
+        names = [m.get("chapters", {}).get(k_, x.get("title", "")[:22]) for k_, x in zip(m["moments"], specs)]
         chapter_bar(im, s["i"], len(specs), names, u / s["dur"])
     if land: draw_caption(im, caps, t, H - 150, 52)
     else: draw_caption(im, caps, t, int(H * 0.74), 60)
     return im
+
+def cold_freeze(m, s, u, W, H, moments):
+    """The frozen 3D frame with the free man ringed (match.json "cold_freeze": id, t, cam, draw), a slow push-in on him."""
+    cf = s["cf"]; mo = moments.setdefault(s["id"], P3.Moment(s["spec"], m)); t = cf["t"]
+    im = P3.frame(mo, t, cf.get("cam", "tv"), W, H, False, None, None, dict(draw=cf.get("draw", []), age=u + cf.get("age0", 0.0)))
+    cam = mo.cam(cf.get("cam", "tv"), t, W, H); foc = cf.get("focus")
+    fx, fy = (W / 2, H / 2)
+    if foc:
+        x, z = P3._apos(mo, foc, t); q = cam.p([x, 1.0, z])
+        if q[2] > 0.3: fx, fy = q[0], q[1]
+    e = u / max(0.1, s["dur"]); z = 1.0 + cf.get("zoom", 0.14) * (1 - (1 - e) ** 2)
+    cx = W / 2 + (fx - W / 2) * (1 - 1 / z); cy = H / 2 + (fy - H / 2) * (1 - 1 / z)
+    w2, h2 = W / z / 2, H / z / 2; cx = min(max(cx, w2), W - w2); cy = min(max(cy, h2), H - h2)
+    im = im.crop((int(cx - w2), int(cy - h2), int(cx + w2), int(cy + h2))).resize((W, H), Image.LANCZOS)
+    if s.get("hook"):
+        d = ImageDraw.Draw(im); f = font("Anton-Regular", 120)
+        for li, ln in enumerate(P3.wrap(s["hook"], f, W * 0.8)):
+            d.text((W / 2, 140 + li * 135), ln, font=f, fill=WHITE, anchor="mm", stroke_width=9, stroke_fill=DARK)
+    return im
+
+def open_overlay(im, s, u):
+    """The opening's numbers as on-screen text over the facecam (muted autoplay reads these): match.json "open_text":
+    [{"text", "cue": "<word heard>"}], each appearing as its word is said (else one every 1.2 s)."""
+    d = ImageDraw.Draw(im); f = font("Anton-Regular", 92); t = u + s["cd"]
+    for i, o in enumerate(s["overlay"]):
+        at = o["at"]; a = (t - at) / 0.25
+        if a <= 0: continue
+        sc = pop(t, at, 0.3); fs = font("Anton-Regular", max(10, int(92 * sc)))
+        w = d.textlength(o["text"], font=fs); y = 150 + i * 132
+        d.rectangle([70, y - 8, 70 + w + 44, y + 112], fill=YEL if i < len(s["overlay"]) - 1 else MAG)
+        d.text((92, y + 52), o["text"], font=fs, fill=DARK if i < len(s["overlay"]) - 1 else WHITE, anchor="lm")
 
 def render_part(args):
     secs, specs, caps, m, a, b, W, H, part, short = args

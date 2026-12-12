@@ -257,16 +257,24 @@
    ]
   }
  },
- "moments": [],
+ "moments": [
+  "m1",
+  "m5",
+  "m6",
+  "m2",
+  "m3",
+  "m4",
+  "m7"
+ ],
  "motm": {
-  "name": "",
+  "name": "Jérémy Doku",
   "team": "home",
-  "line": ""
+  "line": "3 CHANCES MADE AFTER HALF TIME"
  },
- "credit": "Images: Sky Sports",
- "title_line": "THE 3 MOMENTS THAT DECIDED IT",
- "short_moment": "",
- "short_hook": "",
+ "credit": "Broadcast still, for analysis",
+ "title_line": "ALONSO JUST EXPOSED MARESCA'S WEAK SPOT",
+ "short_moment": "m1",
+ "short_hook": "HOW WAS COLWILL THIS FREE?",
  "thumb": {
   "text": [],
   "hero": ".recordings/pl-images/players/haaland_cut.png"
@@ -306,6 +314,13 @@
    "who": "Palmer",
    "kind": "goal",
    "text": "Goal! Manchester City 2, Chelsea 3. Cole Palmer (Chelsea) left footed shot from the centre of the box to the bottom left corner.Goal awarded following VAR Review."
+  },
+  {
+   "min": 84,
+   "team": "home",
+   "who": "Colwill (og)",
+   "kind": "goal",
+   "text": "Own goal by Levi Colwill (feed 84')."
   }
  ],
  "stats": {
@@ -369,5 +384,62 @@
    "Effective Clearances": "27",
    "Clearances": "27"
   }
- }
+ },
+ "stats_after": "m6",
+ "chapters": {
+  "m1": "20' COLWILL",
+  "m5": "74' ROGERS",
+  "m6": "78' PALMER",
+  "m2": "30' HAALAND MISS",
+  "m3": "52' HAALAND",
+  "m4": "62' NDIAYE",
+  "m7": "84' OWN GOAL"
+ },
+ "end_lower": "HERO: DOKU   ·   VILLAIN: CITY'S BOX",
+ "cold_hook": "MARESCA'S WEAK SPOT",
+ "cold_freeze": {
+  "id": "m1",
+  "t": 4.25,
+  "cam": "tv",
+  "dur": 3.0,
+  "age0": 5.0,
+  "focus": "Colwill",
+  "zoom": 0.16,
+  "draw": [
+   {
+    "ring": "Colwill",
+    "color": "red"
+   },
+   {
+    "label": "Colwill",
+    "text": "Nobody picks him up",
+    "color": "red"
+   }
+  ]
+ },
+ "open_text": [
+  {
+   "text": "68% OF THE BALL",
+   "cue": "sixty"
+  },
+  {
+   "text": "16 SHOTS",
+   "cue": "sixteen"
+  },
+  {
+   "text": "3 ON TARGET, 3 GOALS",
+   "cue": "all three"
+  }
+ ],
+ "extras": [
+  {
+   "at": "after:m7",
+   "kind": "bigstat",
+   "min": 8.0,
+   "kicker": "CHELSEA TONIGHT",
+   "big": "3 / 3",
+   "line": "3 SHOTS ON TARGET. 3 GOALS. 0 SAVES.",
+   "source": "ESPN, full time"
+  }
+ ]
 }

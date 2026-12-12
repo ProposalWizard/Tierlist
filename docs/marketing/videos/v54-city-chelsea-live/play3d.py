@@ -344,12 +344,13 @@ def wrap(text, f, maxw):
     return out + ([cur] if cur else [])
 
 # ---------- a shot list for one moment: real speed, then the replay ----------
-def shots(spec, W, H):
+def shots(spec, W, H, long=False):
     """[(t_moment, camera, labels, arrows, note[, ana])] per output frame, 30 fps.
-    A 6th item (ana) marks a frame of a pause-and-analyse hold (moment "analysis"): camera is then ("blend", from, to, u)."""
+    A 6th item (ana) marks a frame of a pause-and-analyse hold (moment "analysis"): camera is then ("blend", from, to, u).
+    A hold with "long_only": true is used only by the long video (build.py passes long=True); the short never sees it."""
     fps = 30; out = []; dur = spec["dur"]; rp = spec.get("replay", {})
     live_cam = spec.get("live_cam", "tv")
-    holds = sorted(spec.get("analysis", []), key=lambda a: a["t"]); hi = 0
+    holds = sorted([a for a in spec.get("analysis", []) if long or not a.get("long_only")], key=lambda a: a["t"]); hi = 0
     for i in range(int(dur * fps)):
         t = i / fps
         while hi < len(holds) and holds[hi]["t"] < t + 1 / fps - 1e-9:
