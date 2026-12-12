@@ -70,6 +70,15 @@ if __name__ == "__main__":
         p = HERE + "/match.json"; m = json.load(open(p)); h, hs, aw, as_, st, clock = head(d)
         m["score"] = [int(hs or 0), int(as_ or 0)]; m["status"] = st; lu = lineups(d)
         if lu: m["lineups"] = lu
+        hn, an = h, aw; evs = []
+        for c, ty, tx, _ in key_events(d):
+            low = ty.lower(); mn = int("".join(ch for ch in c.split("'")[0] if ch.isdigit()) or 0)
+            team = "home" if f"({hn})" in tx else ("away" if f"({an})" in tx else None)
+            who = tx.split("Goal! ")[-1].split(". ", 1)[-1].split(" (")[0] if "goal" in low else tx.split(" (")[0]
+            if "goal" in low and team: evs.append(dict(min=mn, team=team, who=who.split()[-1], kind="goal", text=tx))
+            if "own goal" in low and team: evs[-1]["team"] = "away" if team == "home" else "home"
+            if "red card" in low and team: evs.append(dict(min=mn, team=team, who=who.split()[-1], kind="red", text=tx))
+        m["events"] = evs
         st_ = stats(d, by_side=True)
         if st_: m["stats"] = st_
         json.dump(m, open(p, "w"), indent=1, ensure_ascii=False); print("\nmatch.json updated:", m["score"], st, {k: v["formation"] for k, v in lu.items()})
