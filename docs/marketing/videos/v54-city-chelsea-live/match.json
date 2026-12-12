@@ -604,5 +604,85 @@
    "cue": "weak spot",
    "text": "SO WHERE'S THE WEAK SPOT?"
   }
+ ],
+ "stat_gfx": [
+  {
+   "kind": "question",
+   "text": "THE NUMBERS"
+  },
+  {
+   "kind": "donut",
+   "cue": "68|sixty",
+   "label": "POSSESSION",
+   "home": 68,
+   "away": 32
+  },
+  {
+   "kind": "vs",
+   "cue": "672|passes",
+   "label": "PASSES",
+   "home": 672,
+   "away": 323,
+   "sub": "MORE THAN DOUBLE"
+  },
+  {
+   "kind": "dots",
+   "cue": "they had",
+   "n": 16,
+   "marked": 8,
+   "mark": "x",
+   "label": "CITY: 16 SHOTS",
+   "sub": "8 OF THEM BLOCKED"
+  },
+  {
+   "kind": "dots",
+   "cue": "put in",
+   "n": 20,
+   "marked": 3,
+   "mark": "hit",
+   "label": "CITY: 20 CROSSES",
+   "sub": "ONLY 3 FOUND A MAN"
+  },
+  {
+   "kind": "bars",
+   "cue": "clearances",
+   "label": "CLEARANCES",
+   "home": 14,
+   "away": 27,
+   "sub": "CHELSEA THREW BODIES IN FRONT OF EVERYTHING"
+  },
+  {
+   "kind": "vs",
+   "cue": "went long",
+   "label": "LONG BALLS",
+   "home": 34,
+   "away": 52
+  },
+  {
+   "kind": "bars",
+   "cue": "corners to",
+   "label": "CORNERS",
+   "home": 13,
+   "away": 5,
+   "sub": "CITY SCORED FROM ONE"
+  },
+  {
+   "kind": "ontarget",
+   "cue": "shots on target and",
+   "label": "CHELSEA: 3 ON TARGET, 3 GOALS",
+   "n": 3,
+   "sub": "THE NUMBER THAT DECIDES GAMES"
+  },
+  {
+   "kind": "vs",
+   "cue": "saves at one end",
+   "label": "SAVES",
+   "home": 0,
+   "away": 4,
+   "names": [
+    "DONNARUMMA",
+    "MARTÍNEZ"
+   ]
+  }
  ]
 }

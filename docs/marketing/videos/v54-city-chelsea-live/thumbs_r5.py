@@ -58,8 +58,27 @@ PLATE_HF = dict(  # fallback: Higgsfield gpt_image_2_6 stadium (no crests, no te
     city=[(258, 970), (300, 890), (360, 825), (410, 745), (495, 680), (590, 818), (710, 952), (990, 765)],
     chelsea=[(590, 690), (515, 768), (435, 858), (490, 940), (770, 780), (830, 980)], others=[(115, 798)],
     key=(490, 940), chain=[0, 1, 2, 3, 4, 5, 6])
-USE_PLATE_1 = PLATE1      # set to PLATE_HF to go back to the AI stadium
-USE_PLATE_2 = PLATE2
+# Sky Sports HD highlights (1280x720 broadcast frames, .recordings/v54-sky/stills/). Pitch points and feet read off a pixel grid.
+PLATE_HD_COLWILL_LINES = [((0, -20.16), (303, 200)), ((16.5, -20.16), (733, 205)), ((16.5, 20.16), (687, 652)), ((0, 20.16), (33, 643)),
+                          ((0, -9.16), (253, 288)), ((5.5, -9.16), (400, 290)), ((5.5, 9.16), (327, 481)), ((0, 9.16), (137, 480))]
+#   city: 0 sliding at Neto, 1-5 the line in front of the six-yard box (none on Colwill), 6-9 further out
+PLATE_HD_COLWILL_CITY = [(393, 272), (396, 332), (420, 352), (467, 385), (497, 372), (503, 443), (435, 262), (667, 427), (810, 257), (977, 353)]
+#   chelsea: Neto (byline, ball), Colwill (#6, free at the six-yard line), #22, a third runner, then the rest
+PLATE_HD_COLWILL_CHE = [(379, 262), (382, 365), (367, 372), (370, 410), (623, 317), (640, 360), (1173, 283), (1083, 380), (930, 457), (1260, 247)]
+PLATE_HD_COLWILL = dict(   # Colwill's goal (20'), Sky high replay at 25.6 s: Neto's cut-back leaves his foot, Colwill free
+    path=R5 + "/photos/hd_colwill.png", mirror=False, scale=1.15, ox=-150, oy=-40, ph=22, grade="clean", disc=0.9,
+    lines=PLATE_HD_COLWILL_LINES, city=PLATE_HD_COLWILL_CITY, chelsea=PLATE_HD_COLWILL_CHE, others=[(265, 327), (970, 300)],
+    key=(382, 365), chain=[0, 1, 2, 3, 5])
+PLATE_HD_COLWILL_2 = dict(PLATE_HD_COLWILL, scale=1.45, ox=280, oy=-20, disc=1.0)   # face-left layout
+PLATE_HD_ROGERS = dict(   # Rogers' header (74'), Sky main camera at 81.5 s: Neto's corner in the air, Rogers at the near post
+    path=R5 + "/photos/hd_rogers.png", mirror=False, scale=1.6, ox=-317, oy=-72, ph=30, grade="clean", disc=1.0,
+    lines=[((0, -20.16), (347, 220)), ((0, 20.16), (1157, 432)), ((16.5, 20.16), (627, 533)), ((16.5, -20.16), (-145, 263)),
+           ((5.5, 9.16), (710, 380)), ((0, 9.16), (860, 355)), ((5.5, -9.16), (367, 280)), ((0, -9.16), (493, 261))],
+    city=[(508, 303), (430, 297), (427, 363), (567, 330), (607, 343), (663, 350), (853, 443)],
+    chelsea=[(723, 370), (80, 343), (330, 340), (303, 400), (593, 527), (537, 340), (590, 357), (450, 333)],
+    others=[(23, 343), (660, 297)], key=(723, 370), chain=[1, 3, 4, 5])
+USE_PLATE_1 = PLATE_HD_COLWILL   # was PLATE1 (fan footage); PLATE_HF = the AI stadium
+USE_PLATE_2 = PLATE_HD_ROGERS    # was PLATE2 (fan footage)
 
 PHOTO_ALONSO_1 = R5 + "/photos/alonso_A_1920.webp"     # t5_1 (Harry's pick)
 PHOTO_MARESCA_2 = R5 + "/photos/maresca_A_2000.webp"   # t5_2 (Harry's pick)
@@ -378,7 +397,7 @@ def t5_1(txt):
 
 # ---------------------------------------------------------------- t5_2  (e7Vbb_rITho)
 def t5_2(txt, plate=None):
-    ck = "p2" if plate is None else "p2fk"
+    ck = "p2" if plate is None else "p2:" + plate["path"] + str(plate["scale"])
     if ck not in _CACHE:
         base, Hm, P = plate_with_rings(plate or USE_PLATE_2, "flat")
         im = base.resize((W, H), Image.LANCZOS); im = pop_plate(im, 1.08, 1.04)
@@ -484,7 +503,7 @@ def t5_3(txt):
     return im.convert("RGB")
 
 # ---------------------------------------------------------------- sheet
-def sheet(rows):
+def sheet(rows, fname="sheet.jpg"):
     cw, ch = 640, 360; lab = 34
     sh = Image.new("RGB", (cw * 3 + 40, (ch + lab) * len(rows) + 20), (24, 24, 28)); d = ImageDraw.Draw(sh); f = font("Poppins-Bold", 22)
     for r, (ref, ours) in enumerate(rows):
@@ -492,7 +511,7 @@ def sheet(rows):
         for c, (name, path) in enumerate([("ORIGINAL", ref)] + ours):
             x = 10 + c * (cw + 10); d.text((x, y), name, font=f, fill=(230, 230, 230))
             sh.paste(Image.open(path).convert("RGB").resize((cw, ch), Image.LANCZOS), (x, y + lab - 4))
-    sh.save(OUT + "/sheet.jpg", quality=90)
+    sh.save(OUT + "/" + fname, quality=90)
 
 def main():
     os.makedirs(OUT, exist_ok=True); rows = []
@@ -502,7 +521,8 @@ def main():
             p = f"{OUT}/t5_{n}{'' if j == 0 else 'b'}.jpg"; fn(txt).save(p, quality=93); ours.append((f"OURS {n}{'' if j == 0 else 'b'}: " + " / ".join(txt), p)); print(p)
         rows.append((REFS[n], ours))
     p = f"{OUT}/t5_2c.jpg"; t5_2(TEXT2[0], PLATE2_FK).save(p, quality=93); print(p)   # free-kick footage option
-    sheet(rows); print(OUT + "/sheet.jpg")
+    p = f"{OUT}/t5_2d.jpg"; t5_2(TEXT2[0], PLATE_HD_COLWILL_2).save(p, quality=93); print(p)   # Colwill HD option
+    sheet(rows, "sheet_hd.jpg" if USE_PLATE_1 is PLATE_HD_COLWILL else "sheet.jpg"); print(OUT + "/sheet_hd.jpg")
 
 if __name__ == "__main__":
     main()

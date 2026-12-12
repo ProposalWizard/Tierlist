@@ -442,7 +442,11 @@ def plan_long(m, W=1920, H=1080):
                 cards.append(dict(c, at=(0.0 if j == 0 else (at + 0.4 - 0.15 if at is not None else None))))
             for j, c in enumerate(cards):   # a cue not heard: spread evenly between its neighbours
                 if c["at"] is None: c["at"] = cards[j - 1]["at"] + 3.0
-            out.append(dict(kind="stats", dur=max(5.0, vd + 0.8), wav=wav, words=words, voff=0.4, cards=cards))
+            beats = []
+            for j, g in enumerate(m.get("stat_gfx", [])):   # Frame.io 12 Dec: "repetitive ... use the stats in different graphics"
+                at = cue(words, g.get("cue"), end=False) if g.get("cue") else None
+                beats.append(dict(g, at=(0.0 if j == 0 else (at + 0.4 - 0.15 if at is not None else beats[-1]["at"] + 3.0))))
+            out.append(dict(kind="stats", dur=max(5.0, vd + 0.8), wav=wav, words=words, voff=0.4, cards=cards, beats=beats))
         return out + extra_secs(m, "after_stats")
     ids = m["moments"]; specs = [json.load(open(f"{HERE}/moments/{k}.json")) for k in ids]
     if not ids: secs += stats_block()
@@ -544,6 +548,7 @@ def render_frame(secs, specs, caps, m, gi, W, H, face, moments, short=False):
             d.rectangle([60, H - 300, 60 + w + 48, H - 226], fill=YEL); d.text((84, H - 263), s["lower"], font=f, fill=DARK, anchor="lm")
     elif k == "coldfreeze": im = cold_freeze(m, s, u, W, H, moments)
     elif k == "opengfx": im = card_opengfx(m, s, u + s["skip"], W, H)
+    elif k == "stats" and s.get("beats"): im = card_opengfx(m, s, u, W, H)
     elif k == "cold":
         idx = min(len(s["plan"]) - 1, int(u * FPS)); p = s["plan"][idx]
         mo = moments.setdefault(s["id"], P3.Moment(s["spec"], m)); im = P3.frame(mo, p[0], p[1], W, H, False, None, None)
@@ -663,6 +668,8 @@ def _spaced(d, xy, text, f, fill, sp=6, anchor="mm"):
     x = x - w / 2 if anchor[0] == "m" else (x - w if anchor[0] == "r" else x)
     for c in text: d.text((x, y), c, font=f, fill=fill, anchor="lm"); x += d.textlength(c, font=f) + sp
 
+def cr2(v, u, j): return int(round(v * F_ease(min(1, max(0, u - 0.15 - j * 0.15) / 0.7))))
+
 def card_opengfx(m, s, t, W, H):
     """The opening's numbers as motion graphics (Frame.io 12 Dec: "NO facecam here ... more professional looking motion
     graphics"). match.json open_graphics = [{kind: donut|vs|ontarget|zero|question, cue, ...}], each on its spoken word.
@@ -676,12 +683,15 @@ def card_opengfx(m, s, t, W, H):
     cnt = lambda v, dl=0.7: int(round(v * F_ease(min(1, max(0, u - 0.1) / dl))))
     k = b["kind"]
     if k == "donut":
-        cx, cy, r, th = W / 2, H * 0.50, 250, 54; a = F_ease(min(1, max(0, u - 0.1) / 0.9)) * b["home"] / 100
+        cx, cy, r, th = W / 2, H * 0.50, 250, 54; a = F_ease(min(1, max(0, u - 0.1) / 0.9)) * b.get("share", b["home"] / 100)
         d.arc([cx - r, cy - r, cx + r, cy + r], 0, 360, fill=(255, 255, 255, 40), width=th)
         if a > 0: d.arc([cx - r, cy - r, cx + r, cy + r], -90, -90 + 360 * a, fill=hc + (255,), width=th)
-        d.text((cx, cy - 18), f"{cnt(b['home'], 0.9)}%", font=font("Poppins-Black", 150), fill=WHITE, anchor="mm")
+        a = F_ease(min(1, max(0, u - 0.1) / 0.9)) * b.get("share", b["home"] / 100)
+        d.arc([cx - r, cy - r, cx + r, cy + r], 0, 360, fill=(255, 255, 255, 40), width=th)
+        if a > 0: d.arc([cx - r, cy - r, cx + r, cy + r], -90, -90 + 360 * a, fill=hc + (255,), width=th)
+        d.text((cx, cy - 18), f"{cnt(b.get('center', b['home']), 0.9)}{b.get('unit', '%')}", font=font("Poppins-Black", 150 if b.get("unit", "%") else 130), fill=WHITE, anchor="mm")
         _spaced(d, (cx, cy + 92), b["label"], font("Poppins-SemiBold", 34), (200, 208, 230), 8)
-        for side, name, val in ((-1, m["home_badge"], f"{b['home']}%"), (1, m["away_badge"], f"{b['away']}%")):
+        for side, name, val in ((-1, m["home_badge"], f"{b['home']}{b.get('unit', '%')}"), (1, m["away_badge"], f"{b['away']}{b.get('unit', '%')}")):
             x = cx + side * 560; badge_disc(lay, name, x, cy - 40, 92); d = ImageDraw.Draw(lay)
             d.text((x, cy + 110), val, font=font("Poppins-Black", 64), fill=WHITE if side < 0 else (200, 208, 230), anchor="mm")
     elif k == "vs":
@@ -691,6 +701,10 @@ def card_opengfx(m, s, t, W, H):
             big = b["home"] >= b["away"] if side < 0 else b["away"] > b["home"]
             d.text((x, cy + 10), str(cnt(val)), font=font("Poppins-Black", 230), fill=YEL if big else WHITE, anchor="mm")
         _spaced(d, (W / 2, cy + 10), b["label"], font("Poppins-Black", 52), WHITE, 6)
+        if b.get("names"):
+            for side, nm in ((-1, b["names"][0]), (1, b["names"][1])):
+                _spaced(d, (W / 2 + side * 420, cy + 150), nm, font("Poppins-SemiBold", 34), (200, 208, 230), 5)
+        _spaced(d, (W / 2, cy + 300), b.get("sub", ""), font("Poppins-SemiBold", 34), (200, 208, 230), 6)
         n = b["home"] + b["away"]; bw = 1100; x0 = W / 2 - bw / 2; y = cy + 200; f = F_ease(min(1, max(0, u - 0.2) / 0.7))
         d.rounded_rectangle([x0, y, x0 + bw, y + 22], radius=11, fill=(255, 255, 255, 40))
         hw = bw * b["home"] / n * f; d.rounded_rectangle([x0, y, x0 + max(22, hw), y + 22], radius=11, fill=hc + (255,))
@@ -712,6 +726,31 @@ def card_opengfx(m, s, t, W, H):
             hw = bw * r["home"] / n * f; aw = bw * r["away"] / n * f
             if hw > 2: d.rounded_rectangle([x0, by, x0 + max(18, hw), by + 18], radius=9, fill=hc + (ca,))
             if aw > 2: d.rounded_rectangle([x0 + bw - max(18, aw), by, x0 + bw, by + 18], radius=9, fill=ac + (ca,))
+    elif k == "dots":   # n dots, `marked` of them crossed out (mark "x") or lit up (mark "hit")
+        n, mk = b["n"], b["marked"]; cols = min(n, 10); rows = (n + cols - 1) // cols; gap = 118; cy = H * 0.40
+        badge_disc(lay, m["home_badge"], W / 2, cy - 230, 62); d = ImageDraw.Draw(lay)
+        for j in range(n):
+            r_, c_ = divmod(j, cols); x = W / 2 + (c_ - (cols - 1) / 2) * gap; y = cy + (r_ - (rows - 1) / 2) * gap
+            a = F_ease(min(1, max(0, u - 0.1 - j * 0.04) / 0.25)); rr = 40 * a
+            if rr < 2: continue
+            hit = j < mk; late = u - 0.6 - n * 0.04 - j * 0.12 > 0
+            fill = hc + (255,) if (b["mark"] == "x" or not (hit and late)) else YEL + (255,)
+            if b["mark"] == "hit" and not (hit and late): fill = (255, 255, 255, 60)
+            d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=fill)
+            if b["mark"] == "x" and hit and late:
+                d.line([x - 30, y - 30, x + 30, y + 30], fill=MAG + (255,), width=10); d.line([x - 30, y + 30, x + 30, y - 30], fill=MAG + (255,), width=10)
+        _spaced(d, (W / 2, cy + rows * gap / 2 + 90), b["label"], font("Poppins-Black", 52), WHITE, 6)
+        _spaced(d, (W / 2, cy + rows * gap / 2 + 158), b.get("sub", ""), font("Poppins-SemiBold", 34), (200, 208, 230), 6)
+    elif k == "bars":   # two horizontal bars racing out
+        y0 = H * 0.36; mx = max(b["home"], b["away"]); bl = 1000; x0 = W / 2 - bl / 2 + 60
+        _spaced(d, (W / 2, y0 - 120), b["label"], font("Poppins-Black", 64), WHITE, 8)
+        for j, (name, val, col) in enumerate(((m["home_badge"], b["home"], hc), (m["away_badge"], b["away"], ac))):
+            y = y0 + j * 190; f = F_ease(min(1, max(0, u - 0.15 - j * 0.15) / 0.7))
+            badge_disc(lay, name, x0 - 110, y + 40, 60); d = ImageDraw.Draw(lay)
+            w = bl * val / mx * f; win = val == mx
+            if w > 4: d.rounded_rectangle([x0, y, x0 + w, y + 80], radius=16, fill=(YEL if win else col) + (255,))
+            d.text((x0 + w + 30, y + 40), str(cr2(val, u, j)), font=font("Poppins-Black", 84), fill=WHITE, anchor="lm")
+        _spaced(d, (W / 2, y0 + 440), b.get("sub", ""), font("Poppins-SemiBold", 34), (200, 208, 230), 6)
     elif k == "ontarget":
         cy = H * 0.47; badge_disc(lay, m["away_badge"], W / 2, cy - 230, 70); d = ImageDraw.Draw(lay)
         for j in range(b["n"]):
