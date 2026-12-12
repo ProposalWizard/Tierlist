@@ -880,7 +880,7 @@ def card_opengfx(m, s, t, W, H):
         f = font("Poppins-Black", 96); w = d.textlength(b["text"], font=f); sc = F_ease(min(1, max(0, u) / 0.35))
         d.rounded_rectangle([W / 2 - (w / 2 + 50) * sc, H / 2 - 90, W / 2 + (w / 2 + 50) * sc, H / 2 + 90], radius=20, fill=YEL + (255,))
         if sc > 0.9: d.text((W / 2, H / 2 + 4), b["text"], font=f, fill=DARK, anchor="mm")
-    a = e_in * (1 - e_out); dx = int((1 - e_in) * 140 - e_out * 140)
+    a = 0.55 + 0.45 * e_in; dx = int((1 - e_in) * 60)   # Frame.io da8a78fd "cut": never a near-empty frame as a beat comes in
     if a < 1: lay.putalpha(lay.getchannel("A").point(lambda v: int(v * a)))
     im.paste(lay, (dx, 0), lay); return im
 
