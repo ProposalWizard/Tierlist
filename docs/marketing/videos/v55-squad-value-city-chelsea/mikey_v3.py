@@ -1,0 +1,159 @@
+# Squad value, Mikey's data and music, in the look of the original FullStats reel (Harry, 12 Dec 2026):
+#   "swap the faces and font ... i like the plain background ... their animation for the numbers going up is so much
+#    better ... the names are already there more central before the bars and then appear on the left/right of whoever
+#    wins - change from the light green but have one colour background".
+#   - one flat colour (Knowitball purple) with a faint grid, like the original's plain green
+#   - cut-out heads (the game's own portraits, one style for all 22), no circles
+#   - Anton numbers; each value counts up in a team-colour block at its end and pops when done
+#   - both names sit grey in the middle of the empty bar; when the row completes the loser's name fades and the
+#     winner's name slides out beside its value block
+#   - bars grow from each end block towards the split; rows start on every second beat of Mikey's track (bottom first)
+#
+#   python3 docs/marketing/videos/v55-squad-value-city-chelsea/mikey_v3.py <mikey.mp4> [--still 4 9 13.5]
+# Output (never in git): .recordings/v55-squad-value/knowitball-squad-value-v3.mp4
+import importlib.util, math, os, subprocess, sys
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+D = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(D + "/../../../..")
+WK = REPO + "/.recordings/v55-squad-value"
+FA = REPO + "/docs/marketing/videos/v22-poch-training-cones/build/assets/"
+ANT = lambda s: ImageFont.truetype(FA + "Anton.ttf", s)
+INT = lambda s, w="ExtraBold": ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-" + w + ".otf", s)
+_s = importlib.util.spec_from_file_location("pr", REPO + "/docs/marketing/photo-posts/pl_round.py"); pr = importlib.util.module_from_spec(_s); _s.loader.exec_module(pr)
+W, H, FPS = 1080, 1920, 30
+BG = (46, 10, 60); GRID = (255, 255, 255, 14)
+CITY = (120, 196, 245); CITY_D = (38, 108, 178); CHE = (28, 78, 196); CHE_D = (10, 28, 96)
+WHITE = (255, 255, 255); NAVY = (10, 30, 70); GREY = (160, 150, 175); EMPTY = (255, 255, 255, 34)
+
+# Mikey's rows (his values); sofifa ids for the cut-out heads
+ROWS = [("Haaland", 235, "239085", "João Pedro", 105, "252042"), ("Semenyo", 75, "241236", "Neto", 60, "238616"),
+        ("Doku", 85, "246420", "Rogers", 100, "260247"), ("Cherki", 110, "251570", "Palmer", 115, "257534"),
+        ("Enzo", 105, "247090", "Caicedo", 125, "256079"), ("Anderson", 120, "254243", "Quenda", 45, "279044"),
+        ("Nunes", 45, "253124", "Palestra", 47, "278339"), ("Dias", 48, "239818", "Fofana", 45, "248695"),
+        ("Guéhi", 80, "241159", "Acheampong", 43, "71651"), ("Gvardiol", 68, "251517", "Anselmino", 25, "278455"),
+        ("Donnarumma", 60, "230621", "Martínez", 15, "202811")]
+HT = sum(r[1] for r in ROWS); AT = sum(r[4] for r in ROWS)
+ROW_Y0, ROW_STEP, BH = 560, 96, 31                       # row centres 560 + 96 i; bar 31 px above and below
+X0, X1, BLK = 150, 930, 160                              # bar ends and the value block width
+FILL = 1.6
+STARTS_BOTTOM_UP = [0.994, 1.97, 2.97, 3.90, 4.83, 5.80, 6.78, 7.78, 8.71, 9.61, 10.61]   # Mikey's beats, every 2nd
+START = {10 - k: t for k, t in enumerate(STARTS_BOTTOM_UP)}
+TOTAL = STARTS_BOTTOM_UP[-1] + FILL + 1.9
+
+def ease(x, p=2.2): x = min(1, max(0, x)); return 1 - (1 - x) ** p
+def yc(i): return ROW_Y0 + ROW_STEP * i
+
+def background():
+    im = Image.new("RGBA", (W, H), BG + (255,)); g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(g)
+    for x in range(0, W, 90): d.line([(x, 0), (x, H)], fill=GRID, width=2)
+    for y in range(0, H, 90): d.line([(0, y), (W, y)], fill=GRID, width=2)
+    im.alpha_composite(g); d = ImageDraw.Draw(im)
+    for nm, cx in (("Man City", W / 2 - 58), ("Chelsea", W / 2 + 58)):
+        d.ellipse([cx - 64, 120, cx + 64, 248], fill=WHITE); b = pr.badge(nm, 104); im.alpha_composite(b, (int(cx - b.width / 2), int(184 - b.height / 2)))
+    d.text((W / 2, 300), "SQUAD VALUE", font=ANT(84), fill=WHITE, anchor="mm")
+    x0, x1, y0, y1 = 160, W - 160, 356, 432
+    d.rounded_rectangle([x0, y0, W / 2 + 12, y1], radius=16, fill=CITY); d.rounded_rectangle([W / 2 - 12, y0, x1, y1], radius=16, fill=CHE)
+    d.rectangle([W / 2 - 12, y0, W / 2 + 12, y1], fill=CHE); d.rectangle([W / 2 - 12, y0, W / 2, y1], fill=CITY)
+    d.text(((x0 + W / 2) / 2, (y0 + y1) / 2 + 2), "MAN CITY", font=ANT(52), fill=NAVY, anchor="mm")
+    d.text(((W / 2 + x1) / 2, (y0 + y1) / 2 + 2), "CHELSEA", font=ANT(52), fill=WHITE, anchor="mm")
+    d.text((W / 2, 466), "Starting XI", font=INT(28, "Bold"), fill=(225, 215, 235), anchor="mm")
+    for i in range(11):   # the empty bar for every row (drawn once)
+        y = yc(i); lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ImageDraw.Draw(lay).rounded_rectangle([X0, y - BH, X1, y + BH], radius=14, fill=EMPTY); im.alpha_composite(lay)
+    d.text((W / 2, H - 80), "K N O W I T B A L L", font=INT(26, "Bold"), fill=(200, 185, 215), anchor="mm")
+    return im
+BASE = background()
+
+def head(pid, size=124):
+    p = Image.open(f"{WK}/faces/{pid}.png").convert("RGBA"); p = p.crop(p.getbbox())
+    k = size / p.width; p = p.resize((size, int(p.height * k)), Image.LANCZOS)
+    p = p.crop((0, 0, size, min(p.height, int(size * 1.0))))          # head and a little shoulder
+    sh = Image.new("RGBA", p.size, (0, 0, 0, 0)); sh.putalpha(p.getchannel("A").point(lambda v: int(v * 0.45)))
+    out = Image.new("RGBA", (size + 8, p.height + 8), (0, 0, 0, 0)); out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(4)), (5, 7)); out.alpha_composite(p, (0, 0))
+    return out
+HEADS = [(head(r[2]), head(r[5])) for r in ROWS]
+
+def money(v): return f"€{v:.0f}M"
+
+def pop_scale(u):   # 0 -> 1 with a small overshoot, over 0.25 s
+    if u <= 0: return 0.0
+    if u >= 0.25: return 1.0
+    x = u / 0.25; return 1 + 0.18 * math.sin(math.pi * x) * (1 - x) + (x - 1) * 0 if x > 0.5 else 0.6 + 0.8 * x
+
+def text_img(t, font, fill):
+    d = ImageDraw.Draw(Image.new("L", (1, 1))); w = int(d.textlength(t, font=font)) + 8; h = int(font.size * 1.4)
+    lay = Image.new("RGBA", (w, h), (0, 0, 0, 0)); ImageDraw.Draw(lay).text((4, h / 2), t, font=font, fill=fill, anchor="lm"); return lay
+
+def frame(T):
+    im = BASE.copy(); d = ImageDraw.Draw(im); th = ta = 0
+    for i, (hn, hv, _, an, av, _) in enumerate(ROWS):
+        y = yc(i); u = (T - START[i]) / FILL; q = ease(u); h, a = hv * q, av * q; th += h; ta += a
+        share = hv / (hv + av); split = X0 + BLK + (X1 - X0 - 2 * BLK) * share
+        # end blocks (always there) and the fill growing from them towards the split
+        ce = X0 + BLK + (split - X0 - BLK) * q; ke = X1 - BLK - (X1 - BLK - split) * q
+        d.rounded_rectangle([X0, y - BH, X0 + BLK, y + BH], radius=14, fill=CITY_D); d.rectangle([X0 + BLK - 14, y - BH, X0 + BLK, y + BH], fill=CITY_D)
+        d.rounded_rectangle([X1 - BLK, y - BH, X1, y + BH], radius=14, fill=CHE_D); d.rectangle([X1 - BLK, y - BH, X1 - BLK + 14, y + BH], fill=CHE_D)
+        if q > 0:
+            d.rectangle([X0 + BLK, y - BH, ce, y + BH], fill=CITY); d.rectangle([ke, y - BH, X1 - BLK, y + BH], fill=CHE)
+        sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(sh).rounded_rectangle([X0 + 6, y - BH + 4, X1 - 6, y - BH + 14], radius=5, fill=(255, 255, 255, 46))
+        im.alpha_composite(sh); d = ImageDraw.Draw(im)   # a soft shine along the top, the original's tube look
+        # names: grey in the middle before and during the fill; at the end the winner's name slides beside its block
+        done = T - (START[i] + FILL * 0.9); home_win = hv >= av
+        nf = INT(28, "Bold")
+        if done < 0:
+            d.text((X0 + BLK + 30, y), hn, font=nf, fill=NAVY if ce > X0 + BLK + 30 + d.textlength(hn, font=nf) else GREY, anchor="lm")
+            d.text((X1 - BLK - 30, y), an, font=nf, fill=WHITE if ke < X1 - BLK - 30 - d.textlength(an, font=nf) else GREY, anchor="rm")
+        else:
+            m = ease(done / 0.3, 3); nm = hn if home_win else an
+            f = INT(34)
+            room = (split - (X0 + BLK + 22) - 20) if home_win else ((X1 - BLK - 22) - split - 20)
+            while d.textlength(nm, font=f) > room and f.size > 18: f = INT(f.size - 1)
+            if home_win: x = (X0 + BLK + 30) + (X0 + BLK + 20 - (X0 + BLK + 30)) * m; d.text((x, y), nm, font=f, fill=NAVY, anchor="lm")
+            else: x = (X1 - BLK - 30) + (X1 - BLK - 20 - (X1 - BLK - 30)) * m; d.text((x, y), nm, font=f, fill=WHITE, anchor="rm")
+            # the loser's name fades out where it sat
+            lose = an if home_win else hn; fade = int(255 * (1 - m))
+            if fade > 8:
+                col = (WHITE if home_win else NAVY) + (fade,); lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+                ImageDraw.Draw(lay).text((X1 - BLK - 30, y) if home_win else (X0 + BLK + 30, y), lose, font=nf, fill=col, anchor="rm" if home_win else "lm")
+                im.alpha_composite(lay); d = ImageDraw.Draw(im)
+        # values in the end blocks: count up, pop when the row lands
+        s = 1 + 0.16 * math.exp(-max(0, T - START[i] - FILL) / 0.12) if T >= START[i] + FILL else 1
+        for val, cx, ink in ((h, X0 + BLK / 2, WHITE), (a, X1 - BLK / 2, WHITE)):
+            fs = 48
+            while ImageDraw.Draw(im).textlength(money(max(val, 1) if val < 1 else val), font=ANT(fs)) > BLK - 22 and fs > 30: fs -= 2
+            t = text_img(money(val), ANT(int(fs * s)), ink); im.alpha_composite(t, (int(cx - t.width / 2), int(y - t.height / 2 + 1)))
+        d = ImageDraw.Draw(im)
+        hh, ha = HEADS[i]
+        im.alpha_composite(hh, (int(X0 - hh.width + 14), int(y + BH - hh.height + 8)))
+        im.alpha_composite(ha, (int(X1 - 14), int(y + BH - ha.height + 8)))
+        d = ImageDraw.Draw(im)
+    # totals
+    ty = yc(11) + 4; win = T >= STARTS_BOTTOM_UP[-1] + FILL
+    for (x0, x1), val, col, ink, me in (((200, 520), th, CITY, NAVY, HT >= AT), ((560, 880), ta, CHE, WHITE, AT > HT)):
+        if win and me:
+            g = Image.new("RGBA", (x1 - x0 + 80, 200), (0, 0, 0, 0)); ImageDraw.Draw(g).rounded_rectangle([40, 40, g.width - 40, 160], radius=26, fill=(255, 205, 60, 190))
+            im.alpha_composite(g.filter(ImageFilter.GaussianBlur(18)), (x0 - 40, ty - 40)); d = ImageDraw.Draw(im)
+        d.rounded_rectangle([x0, ty, x1, ty + 120], radius=26, fill=col)
+        s = 1 + 0.12 * math.exp(-max(0, T - STARTS_BOTTOM_UP[-1] - FILL) / 0.15) if win else 1
+        t = text_img(money(val), ANT(int(88 * s)), ink); im.alpha_composite(t, (int((x0 + x1) / 2 - t.width / 2), int(ty + 60 - t.height / 2)))
+        d = ImageDraw.Draw(im)
+    return im.convert("RGB")
+
+def main():
+    src = sys.argv[1]
+    if "--still" in sys.argv:
+        for T in map(float, sys.argv[sys.argv.index("--still") + 1:]): frame(T).save(f"{WK}/v3_{T:05.1f}.jpg", quality=90)
+        print("stills in", WK); return
+    out = WK + "/knowitball-squad-value-v3.mp4"
+    from multiprocessing import Pool
+    ff = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+                           "-i", src, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
+                           "-af", f"afade=t=out:st={TOTAL - 0.5:.3f}:d=0.5", "-c:a", "aac", "-b:a", "192k", "-t", f"{TOTAL:.3f}", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
+    with Pool(3) as p:
+        for buf in p.imap(raw, range(int(TOTAL * FPS)), chunksize=6): ff.stdin.write(buf)
+    ff.stdin.close(); ff.wait(); print(out, round(TOTAL, 2), "s")
+def raw(i): return frame(i / FPS).tobytes()
+
+if __name__ == "__main__":
+    main()
