@@ -157,8 +157,8 @@ def card_still(m, path, t, dur, W, H):
         d.rounded_rectangle([W - w - 52, H - 62, W - 20, H - 20], radius=10, fill=(0, 0, 0)); d.text((W - 36, H - 41), cr, font=f, fill=WHITE, anchor="rm")
     return im
 
-STAT_ROWS = [("Possession", "POSSESSION", "%"), ("SHOTS", "SHOTS", ""), ("ON GOAL", "ON TARGET", ""), ("Corner Kicks", "CORNERS", ""),
-             ("Passes", "PASSES", ""), ("Tackles", "TACKLES", "")]
+# 3 rows only (12 Dec breakdown: a long stats recap up front is what the 150-view 3D channel does)
+STAT_ROWS = [("Possession", "POSSESSION", "%"), ("SHOTS", "SHOTS", ""), ("ON GOAL", "ON TARGET", "")]
 def card_stats(m, t, W, H):
     """Both teams' numbers, a bar each, rows appearing one by one."""
     im = bg(W, H, m); d = ImageDraw.Draw(im); st = m["stats"]; hc = tuple(m["kits"]["home"]["tag"]); ac = tuple(m["kits"]["away"]["tag"])
@@ -282,17 +282,23 @@ def plan_long(m, W=1920, H=1080):
     if ck:   # cold open (Harry, 12 Dec: "not sure the beginning is interesting enough"): 3D first, talking after
         csp = json.load(open(f"{HERE}/moments/{ck}.json")); live = [p for p in P3.shots(csp, W, H) if not p[2]]
         secs.append(dict(kind="cold", spec=csp, id=ck, plan=live, hook=m.get("cold_hook") or m.get("short_hook") or "", dur=len(live) / FPS))
+    # Order from the 12 Dec breakdown (Football Made Simple, 218k): the question in the first seconds,
+    # straight into the first idea, no recap. Title is a 1.6 s VS beat; the numbers come AFTER the first moment.
+    secs.append(dict(kind="title", dur=1.6))
     op = find("open")
     if op:
         wav, d, words = voice(op); secs.append(dict(kind="face", src=op, dur=d + 0.1, wav=wav, words=words))
-    secs.append(dict(kind="title", dur=2.6))
-    if m.get("stats"):   # the numbers, from the live feed (python3 live.py --sync at full time)
-        vs = find("vo_stats"); wav = words = None; vd = 0
-        if vs: wav, vd, words = voice(vs)
-        secs.append(dict(kind="stats", dur=max(6.0, vd + 0.8), wav=wav, words=words, voff=0.4))
-    secs += extra_secs(m, "after_stats")
+    def stats_block():
+        out = []
+        if m.get("stats"):   # the numbers, from the live feed (python3 live.py --sync at full time)
+            vs = find("vo_stats"); wav = words = None; vd = 0
+            if vs: wav, vd, words = voice(vs)
+            out.append(dict(kind="stats", dur=max(5.0, vd + 0.8), wav=wav, words=words, voff=0.4))
+        return out + extra_secs(m, "after_stats")
     ids = m["moments"]; specs = [json.load(open(f"{HERE}/moments/{k}.json")) for k in ids]
+    if not ids: secs += stats_block()
     for i, (k, sp) in enumerate(zip(ids, specs)):
+        if i == 1: secs += stats_block()
         secs += extra_secs(m, f"before:{k}")
         fc = find(f"face_{k}")   # optional: Harry sets the moment up to camera first
         if fc:
@@ -313,6 +319,7 @@ def plan_long(m, W=1920, H=1080):
         secs.append(dict(kind="moment", i=i, id=k, spec=sp, parts=parts, still=still, plan=plan + extra, wav=wav, words=words,
                          dur=sum(p[1] for p in parts) + (len(plan) + len(extra)) / FPS, voff=0.35))
         secs += extra_secs(m, f"after:{k}")
+    if len(ids) == 1: secs += stats_block()
     secs += extra_secs(m, "before_motm")
     end = find("end")
     if end:

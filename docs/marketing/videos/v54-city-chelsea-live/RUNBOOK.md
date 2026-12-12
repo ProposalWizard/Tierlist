@@ -6,13 +6,21 @@ Goal (Harry): "upload an analysis video after 30 mins - 1 hour - pure speed". Sh
 | When | What | Saved as |
 |---|---|---|
 | During the game | Each big moment: the minute + one line ("38' Haaland free at back post, Colwill lost him") + a TV screenshot | `still_m1.jpg`, `still_m2.jpg`, ... |
-| Full time | Your reaction to camera, 15-40 s (score + verdict in one line) | `open.mp4` |
+| Full time | Your opening to camera, 15-25 s: ONE question + one surprising claim + "let's take a look". No score recap, no line-ups (see "The first 30 seconds") | `open.mp4` |
 | Full time | (optional) You on camera setting up each moment, 15-40 s | `face_m1`, `face_m2`, ... |
 | Full time | One voice note per moment, played over the 3D, 30-60 s each | `vo_m1`, `vo_m2`, ... |
 | Full time | (optional) You on the numbers, 20-40 s, over the stats card | `vo_stats` |
 | Full time | Player of the match, 5-15 s (video or audio) | `end` |
 | Full time | The short's voice, 15-25 s, the best moment | `vo_short` |
 Everything lives in `.recordings/v54-live/` (never in git).
+
+## The first 30 seconds (12 Dec breakdown of the reference videos; Harry: "make all changes to the plan based on breakdown vids that perform")
+Football Made Simple (218k views) asks a question in the first 8 s and starts the first idea at 0:24.
+The 3D channel (150 views) does a logo, stats, the result and both line-ups, and reaches its first idea at about 1:45. Copy the first, never the second.
+- Order: 3D cold open with the question on it -> 1.6 s score/VS card (`title_line` = the question) -> your opening -> moment 1 -> the numbers (3 rows) -> the rest.
+- `cold_hook` and `title_line` are a QUESTION the video answers ("64% of the ball and nothing to show. Why?"), never a summary.
+- Your opening: the question, one surprising claim ("X, of all people, ended up..."), then "Let's take a look". Under 25 s.
+- No line-ups read out, no form guide, no logo intro, ever.
 
 ## Length: 5-10 min (Harry, 12 Dec: "this is a 5-10 min vid")
 The pictures stretch to your voice, so the length is set by what you record. Rough budget for ~7 min:
