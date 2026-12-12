@@ -42,13 +42,16 @@ Render: about 40 s per minute of video, so an 8 min video renders in about 5 min
 5. `python3 build.py short` (about 20 s) -> check -> send. `python3 build.py long` (about 1 min per minute of video) -> check -> send. `python3 thumb.py`.
 6. Upload copy below, then Frame.io (`frameio_kib.py up ...` + `note` with the copy).
 
-## Titles by result (pick at FT, fill the blanks)
-| Result | Long title | Thumbnail text | Short hook |
+## Titles and thumbnails by result (12 Dec research: 12 single-match analysis videos, 200k-711k views)
+What wins (SEEN, YouTube search, 12 Dec): **12 of 12 lead with the MANAGER, not a player or the score.** Title = "How [manager]'s tactics [beat/broke/won] [opponent or game]", or manager v manager ("How Pep Nullified Arteta", "Arteta Found The Flaw In Alonso's System"). No score in the title.
+Thumbnail = manager cut-out on one side (face big, a clear mood: smug, worried, fist) + a tactical drawing on the pitch (glowing lines between 3-4 men, a coloured zone) + 2-3 words in caps in a box (MASTERCLASS, DID YOU SEE IT?, TACTICAL DOMINATION, SECRET WEAPON) + both badges small. Our 3D frame is the drawing (our edge: nobody else has it).
+| Result | Long title | Thumbnail | Short hook |
 |---|---|---|---|
-| City win | City v Chelsea: the 3 moments that decided it | `[HERO]` / `BROKE CHELSEA` | HOW WAS [PLAYER] THIS FREE? |
-| Draw | City v Chelsea: why nobody won it | `HOW DID` / `THIS END LEVEL?` | THE MOMENT CITY LOST 2 POINTS |
-| Chelsea win | How Chelsea finally beat City (first PL win since May 2021) | `CHELSEA` / `ENDED THE CURSE` | HOW CHELSEA BROKE CITY |
-"First PL win since May 2021" is checked (docs/marketing/photo-posts/examples/city_chelsea_h2h_pl.json: Chelsea's last PL win over City, 8 May 2021, 3 sources).
+| City win | How Pep Found The Flaw In Alonso's Chelsea | Pep, smug + "TOO EASY" or "MASTERCLASS" | HOW WAS [PLAYER] THIS FREE? |
+| Chelsea win | How Alonso Out-Coached Pep (Chelsea's first PL win at City since 2021: check the record, 2 sources) | Alonso, calm + Pep, head in hands + "HE DID IT AGAIN" | HOW CHELSEA BROKE CITY |
+| Draw | Pep v Alonso: Who Actually Won The Tactical Battle? | both faces + "WHO WON?" | THE MOMENT [TEAM] LOST 2 POINTS |
+| One player decides it, or X won't stop talking about one | Team-weakness form: "How Chelsea Exposed City's Defence" (Brighton/Arsenal, 205k) | the manager + the player ringed in the 3D | -- |
+Manager photos are press photos: cut out, kept in .recordings/, never in git. Pick from the X buzz log (buzz.py) at FT: if one name dominates, use the last row.
 
 ## Rules
 - No match video, ever. Screenshots only, a few seconds, credited (`credit` in match.json).
