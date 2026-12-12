@@ -21,6 +21,13 @@ The 3D channel (150 views) does a logo, stats, the result and both line-ups, and
 - `cold_hook` and `title_line` are a QUESTION the video answers ("64% of the ball and nothing to show. Why?"), never a summary.
 - Your opening: the question, one surprising claim ("X, of all people, ended up..."), then "Let's take a look". Under 25 s.
 - No line-ups read out, no form guide, no logo intro, ever.
+- Each moment's voice note starts with where to look: "Watch Gvardiol..." (CBS, 0:28: "pay attention to the left back"), then the 3D plays. Explain it as a chain: he goes, so his team-mate follows, so the gap opens.
+- Before player of the match: the verdict card with one hero and one villain, you to camera, about 20 s (CBS spends its back half on blame; it is what people comment on).
+- End on a question for the comments ("does this change how you see Pep's City?").
+
+## Clips from X, for reference only (Harry, 12 Dec: "after a big moment - use apify to find it on twitter")
+`python3 find_clip.py "Haaland goal" --mins 15 [--get N]` lists the most-viewed X videos of the last N minutes and saves one to `.recordings/v54-live/clips/`.
+Use it to see where the men and the ball went, then build the 3D. Never put the clip itself in the video. About 1p a search.
 
 ## Length: 5-10 min (Harry, 12 Dec: "this is a 5-10 min vid")
 The pictures stretch to your voice, so the length is set by what you record. Rough budget for ~7 min:
