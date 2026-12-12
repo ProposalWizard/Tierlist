@@ -19,7 +19,7 @@ Files it reads (any missing file is skipped or replaced by a plain card, so a ha
     vo_short.*      the short's voice (optional; without it the short runs on music)
 Captions come from the voice (faster-whisper, word times). Music: the game's own tracks (public/star/music, ours).
 """
-import hashlib, glob, json, math, os, subprocess, sys
+import hashlib, glob, json, math, os, re, subprocess, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -878,7 +878,9 @@ def mix_long(secs, total, out_wav):
         if s.get("wav"):
             st = s["t0"] + s.get("voff", 0); ins += ["-i", s["wav"]]; n = len(ins) // 2 - 1
             # each clip levelled on its own first (Frame.io 12 Dec: "make sure my voice is same volume throughout")
-            fl.append(f"[{n}:a]loudnorm=I=-17:TP=-2:LRA=7,aresample=48000,adelay={int(st * 1000)}|{int(st * 1000)},apad[v{n}]"); vi.append(f"[v{n}]")
+            cd_ = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", s["wav"]], capture_output=True, text=True).stdout or 0)
+            fade = f"afade=t=in:d=0.04,afade=t=out:st={max(0.0, cd_ - 0.35):.3f}:d=0.35," if cd_ > 1 else ""   # Frame.io 5823: never chop the audio
+            fl.append(f"[{n}:a]{fade}loudnorm=I=-17:TP=-2:LRA=7,aresample=48000,adelay={int(st * 1000)}|{int(st * 1000)},apad[v{n}]"); vi.append(f"[v{n}]")
     # the house transition's sound: a soft pink-noise whoosh into each pushed section (+ a quiet kick into a new moment)
     wh = f"{LIVE}/cache/whoosh.wav"
     if not os.path.exists(wh):
@@ -899,8 +901,13 @@ def mix_long(secs, total, out_wav):
     beds = [f"{LV.get(s['kind'], 0.10 if s['kind'].startswith('x_') else 0.08)}*clip((t-{s['t0'] - 0.4:.2f})/0.4,0,1)*clip(({s['t0'] + s['dur'] + 0.4:.2f}-t)/0.4,0,1)" for s in secs]
     g = beds[0]
     for x in beds[1:]: g = f"max({g},{x})"
-    lifts = [f"0.10*clip((t-{a:.2f})/0.6,0,1)*clip(({b:.2f}-t)/0.6,0,1)" for a, b in music_windows(secs, total)]
+    # Frame.io 6417 (HARD RULE): no music swelling in at cuts. The lift in long gaps is tiny (about +3 dB) and slow.
+    lifts = [f"0.04*clip((t-{a:.2f})/1.0,0,1)*clip(({b:.2f}-t)/1.0,0,1)" for a, b in music_windows(secs, total, gap=2.0)]
     if lifts: g = f"{g}+" + "+".join(lifts)
+    # HARD RULE (Harry, Frame.io 6417/3901/2410): the only music is ONE bed. No stings, jingles or music hits, ever.
+    srcs = [x for x in ins if isinstance(x, str) and os.sep in x]
+    assert not [x for x in srcs if re.search(r"sting|jingle|music.?hit|cut-music|riser|swell", os.path.basename(x), re.I)], "music sting in the mix"
+    assert sum(1 for x in srcs if "/music/" in x) == 1, "only one music bed allowed"
     fl.append(f"{''.join(vi)}amix=inputs={len(vi)}:normalize=0,atrim=0:{total:.3f},loudnorm=I=-16:TP=-1.5:LRA=11[voice]")
     fl.append(f"[{mn}:a]atrim=0:{total:.3f},asetpts=PTS-STARTPTS,volume='{g}':eval=frame,afade=t=out:st={max(0, total - 2):.2f}:d=2[mu]")
     fl.append(f"[voice][mu]amix=inputs=2:normalize=0,atrim=0:{total:.3f}[out]")
