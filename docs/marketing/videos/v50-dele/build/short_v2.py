@@ -28,6 +28,7 @@ NAVY = (19, 34, 74)
 SAFE_T, BAR_Y, PILL_Y, CAP_Y = 268, 364, 500, 1262
 LEAD = R.LEAD
 WS = [(R._fixw(w.strip()), a + LEAD, b + LEAD) for w, a, b in json.load(open(R.VOICE + '.words.json'))]   # same name fixes as the long (deli -> Dele)
+WS = R.fix_seq(WS)                                   # the lower-case Lampard/Gerrard/Beckham stretch, as in the long
 if WS[0][0].lower().startswith('turn'): WS.insert(0, ('Flick.', LEAD + 0.1, LEAD + 0.45))
 FIX = {'Flake.': 'Flick.', 'Flaick.': 'Flick.', 'Delhi': 'Dele', 'Alley': 'Alli', 'Alley?': 'Alli?', "Alley's": "Alli's", 'Ali.': 'Alli.', 'Ekham': 'Beckham', '1918': '19'}
 

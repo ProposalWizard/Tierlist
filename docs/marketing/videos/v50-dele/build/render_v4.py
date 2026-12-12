@@ -637,6 +637,17 @@ def _fixw(w):
     if w in CAP_FIX: return CAP_FIX[w]
     import re; m = re.match(r"^(\W*)(.*?)(\W*)$", w); core = m.group(2); key = core[:1].upper() + core[1:]
     return m.group(1) + CAP_FIX[key] + m.group(3) if key in CAP_FIX and CAP_FIX[key][-1:].isalpha() else w
+SEQ_FIX = [  # whisper wrote this stretch lower case with no stops (v9 take track): put the sentence back, word for word
+    ('before he turned 21 Dele had a hand in 40 premier league goals lampard had 15 at that age jerrard 13 becum 12 so all three of them together equals the same amount as Dele Alli but',
+     'Before he turned 21, Dele had a hand in 40 Premier League goals. Lampard had 15 at that age, Gerrard 13, Beckham 12. So all three of them together equals the same amount as Dele Alli. But')]
+def fix_seq(ws):
+    """ws = [(word, a, b)]; replaces whole word runs from SEQ_FIX, keeping each word's times."""
+    for old, new in SEQ_FIX:
+        o, n = old.split(), new.split(); assert len(o) == len(n)
+        for i in range(len(ws) - len(o) + 1):
+            if [w[0] for w in ws[i:i + len(o)]] == o:
+                for k in range(len(o)): ws[i + k] = (n[k],) + tuple(ws[i + k][1:])
+    return ws
 def _caps():
     if not CAMFILE: return []
     raw = json.load(open(VOICE + '.words.json')); ws = []
@@ -656,7 +667,7 @@ def _caps():
         if txt[i] == 'are' and txt[i + 1] == 'given': ws[i] = ("I'll", ws[i][1], ws[i][2]); ws[i + 1] = ('give', ws[i + 1][1], ws[i + 1][2])
         if txt[i] == 'twenty-sixteen' and txt[i + 1].rstrip('.,') == 'seventeen':
             ws[i] = ('2016/17' + txt[i + 1][len('seventeen'):], ws[i][1], ws[i + 1][2]); ws[i + 1] = None
-    ws = [w for w in ws if w]
+    ws = fix_seq([w for w in ws if w])
     d = ImageDraw.Draw(Image.new('L', (1, 1))); f = PX(50); lines, cur = [], []
     for w in ws:
         if cur and (d.textlength(' '.join(x[0] for x in cur + [w]), font=f) > 1150 or cur[-1][0][-1] in '.?!' or w[1] - cur[-1][2] > 0.8):
