@@ -629,7 +629,7 @@ def WRONG(t, u, dur):
 
 # ================================================================== captions (Harry, Frame.io: "why is there no captions in the whole video now???")
 # What he actually said (whisper on his take track), Tifo label, one line at a time, the spoken word green.
-CAP_FIX = {'8-6.': '8 in 6.', '8-6': '8 in 6', 'high,': 'hype,', 'high': 'hype', 'Flaick.': 'Flick.', 'Flick': 'Flick.', '1918': '19', 'Gareth': 'Garth', 'Crook': 'Crooks', 'Delhi': 'Dele', 'Alley': 'Alli', "Alley's": "Alli's",
+CAP_FIX = {'8-6.': '8 in 6.', '8-6': '8 in 6', 'high,': 'hype,', 'high': 'hype', 'Flaick.': 'Flick.', 'Flick': 'Flick.', '1918': '19', 'Gareth': 'Garth', 'Crook': 'Crooks', 'Delhi': 'Dele', 'Deli': 'Dele', 'deli': 'Dele', 'Alley': 'Alli', "Alley's": "Alli's",
            'Ali': 'Alli', 'Dembele': 'Dembélé', 'Mbappe.': 'Mbappé.', 'Mbappe': 'Mbappé', 'play': 'play'}
 def _fixw(w):
     if w in CAP_FIX: return CAP_FIX[w]
@@ -646,7 +646,7 @@ def _caps():
         if w.startswith('unaccount'): w = w[len('unaccount'):]
         if loud(a, b) < 2e-3: continue
         if not w or w.lower().startswith('newsletter'): continue
-        if w.startswith('-') and ws: ws[-1] = (ws[-1][0] + w, ws[-1][1], b + LEAD); continue
+        if w.startswith('-') and ws: ws[-1] = (_fixw(ws[-1][0] + w), ws[-1][1], b + LEAD); continue
         ws.append((_fixw(w), a + LEAD, b + LEAD))
     txt = [x[0] for x in ws]
     for i in range(len(ws) - 1):                         # a few whisper slips that span words
@@ -821,7 +821,7 @@ def mix(out_audio):
     ev += [(at('was the best season') + 0.2, 'boom_sting.mp3')]          # the silhouette lands
     ev = [(t, n) for t, n in ev if t > 0 and os.path.exists(f'{SFX}/{n}')]
     n_in = 1; base = ['[v1]']
-    fl += ';[v]asplit[v1][v2]'
+    fl += ';[v]anull[v1]'
     if os.path.exists(music):
         inputs += ['-i', music_bed(music, out_audio + '.bed.wav')]; n_in += 1
         fl += f';[1:a]aresample=48000,aformat=channel_layouts=mono,atrim=0:{TOTAL:.2f},afade=t=out:st={TOTAL - 2.5:.2f}:d=2.4[md]'; base.append('[md]')
