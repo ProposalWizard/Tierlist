@@ -1,0 +1,19 @@
+{
+ "_note": "TEST moment (made up): Chelsea counter, Palmer curls one from the edge of the box.",
+ "title": "PALMER FROM THE EDGE", "minute": "57'", "team": "away", "attacking": "away", "dur": 4.2,
+ "actors": [
+  {"name": "Palmer", "team": "away", "hl": true, "skin": "light", "hair": "ginger",
+   "path": [[0, 14, 10], [2.4, 32, 6], [2.9, 34, 5], [4.2, 36, 4]], "acts": [{"t": 2.75, "kind": "shot"}, {"t": 3.6, "kind": "celebrate"}]},
+  {"name": "Rodri", "team": "home", "label": true, "skin": "light", "hair": "dark",
+   "path": [[0, 12, 4], [2.4, 29, 4], [3.0, 31, 4.5]]},
+  {"name": "Dias", "team": "home", "skin": "light", "hair": "dark", "path": [[0, 30, 2], [2.6, 36, 3], [4.2, 36.5, 3]]},
+  {"name": "Donnarumma", "team": "home_gk", "path": [[0, 51, 0.5], [2.8, 50.8, 1], [4.2, 50.8, 1]], "acts": [{"t": 3.0, "kind": "dive"}]}
+ ],
+ "ball": [
+  {"t0": 0, "t1": 2.75, "kind": "carry", "by": "Palmer"},
+  {"t0": 2.75, "t1": 3.45, "kind": "shot", "to": [53.4, 2.1, -3.2], "h": 1.2}
+ ],
+ "fill": true,
+ "replay": {"from": 1.0, "to": 3.5, "speed": 0.45, "cam": "behind", "arrows": [{"who": "Palmer", "t0": 1.0, "t1": 2.7}]},
+ "notes": [{"t": 2.6, "text": "Rodri never closes him down", "hold": 1.6}]
+}

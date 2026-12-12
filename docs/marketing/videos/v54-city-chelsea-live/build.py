@@ -157,6 +157,29 @@ def card_still(m, path, t, dur, W, H):
         d.rounded_rectangle([W - w - 52, H - 62, W - 20, H - 20], radius=10, fill=(0, 0, 0)); d.text((W - 36, H - 41), cr, font=f, fill=WHITE, anchor="rm")
     return im
 
+STAT_ROWS = [("Possession", "POSSESSION", "%"), ("SHOTS", "SHOTS", ""), ("ON GOAL", "ON TARGET", ""), ("Corner Kicks", "CORNERS", ""),
+             ("Passes", "PASSES", ""), ("Tackles", "TACKLES", "")]
+def card_stats(m, t, W, H):
+    """Both teams' numbers, a bar each, rows appearing one by one."""
+    im = bg(W, H, m); d = ImageDraw.Draw(im); st = m["stats"]; hc = tuple(m["kits"]["home"]["tag"]); ac = tuple(m["kits"]["away"]["tag"])
+    badge_disc(im, m["home_badge"], 200, 120, 62); badge_disc(im, m["away_badge"], W - 200, 120, 62); d = ImageDraw.Draw(im)
+    d.text((W / 2, 120), "THE NUMBERS", font=font("Anton-Regular", 96), fill=WHITE, anchor="mm")
+    rows = [r for r in STAT_ROWS if r[0] in st.get("home", {}) and r[0] in st.get("away", {})]
+    y0, gap = 240, min(112, (H - 420) // max(1, len(rows)))
+    for i, (key, lab, unit) in enumerate(rows):
+        a = max(0, min(1, (t - 0.3 - i * 0.35) / 0.4))
+        if a <= 0: continue
+        hv, av = float(st["home"][key]), float(st["away"][key]); tot = (hv + av) or 1; y = y0 + i * gap
+        fmt = (lambda v: f"{v:.0f}{unit}")
+        d.text((W / 2, y), lab, font=font("Poppins-ExtraBold", 34), fill=(220, 220, 235), anchor="mm")
+        x0, x1, by = 300, W - 300, y + 40; mid = x0 + (x1 - x0) * hv / tot
+        d.rounded_rectangle([x0, by, x1, by + 26], radius=13, fill=(0, 0, 0))
+        d.rounded_rectangle([x0, by, x0 + (mid - x0) * a, by + 26], radius=13, fill=hc)
+        d.rounded_rectangle([x1 - (x1 - mid) * a, by, x1, by + 26], radius=13, fill=ac)
+        d.text((240, by + 13), fmt(hv), font=font("Anton-Regular", 64), fill=WHITE, anchor="rm")
+        d.text((W - 240, by + 13), fmt(av), font=font("Anton-Regular", 64), fill=WHITE, anchor="lm")
+    return im
+
 def card_motm(m, t, W, H):
     im = bg(W, H, m); d = ImageDraw.Draw(im); mm = m["motm"]
     d.text((W / 2, H * 0.2), "PLAYER OF THE MATCH", font=font("Poppins-ExtraBold", 64), fill=YEL, anchor="mm")
@@ -189,6 +212,69 @@ def chapter_bar(im, i, n, names, u):
         d.text((a + bw / 2, y + 17), f"{k + 1}. {names[k]}", font=f, fill=DARK if (k < i or (k == i and u > 0.5)) else WHITE, anchor="mm")
 
 # ---------- the timeline ----------
+def extra_secs(m, where):
+    """Big-night extras from match.json "extras": [{"at": "after_stats" | "before:<id>" | "after:<id>" | "before_motm",
+    "kind": "timeline" | "bigstat" | "verdict", "vo": "<file stem>", ...}]. Each runs as long as its voice (min 5 s)."""
+    out = []
+    for e in m.get("extras", []):
+        if e.get("at") != where: continue
+        wav = words = None; vd = 0; vo = find(e["vo"]) if e.get("vo") else None
+        if vo: wav, vd, words = voice(vo)
+        out.append(dict(kind="x_" + e["kind"], x=e, dur=max(e.get("min", 5.0), vd + 0.8), wav=wav, words=words, voff=0.4))
+    return out
+
+def card_timeline(m, x, t, W, H):
+    """The score over 90 minutes: goals (and red cards) on a line, the running score above each. From match.json "events"."""
+    im = bg(W, H, m); d = ImageDraw.Draw(im); evs = sorted(m.get("events", []), key=lambda e: e["min"])
+    d.text((W / 2, 120), x.get("title", "HOW IT HAPPENED"), font=font("Anton-Regular", 96), fill=WHITE, anchor="mm")
+    x0, x1, y = 140, W - 140, H * 0.56; end = max([95] + [e["min"] + 3 for e in evs])
+    d.rounded_rectangle([x0, y - 6, x1, y + 6], radius=6, fill=(255, 255, 255))
+    for mn in (0, 45, 90):
+        px = x0 + (x1 - x0) * mn / end; d.line([px, y - 22, px, y + 22], fill=WHITE, width=4)
+        d.text((px, y + 50), "KO" if mn == 0 else ("HT" if mn == 45 else "90'"), font=font("Poppins-ExtraBold", 30), fill=(220, 220, 235), anchor="mm")
+    hs = as_ = 0; shown = (t - 0.4) / 0.55
+    for i, e in enumerate(evs):
+        if i >= shown: break
+        px = x0 + (x1 - x0) * e["min"] / end; up = e.get("team", "home") == "home"; col = tuple(m["kits"][e.get("team", "home")]["tag"])
+        if e.get("kind", "goal") == "goal":
+            hs, as_ = (hs + 1, as_) if up else (hs, as_ + 1)
+            yy = y - 150 if up else y + 150; d.line([px, y, px, yy], fill=col, width=5)
+            d.ellipse([px - 44, yy - 44, px + 44, yy + 44], fill=col, outline=WHITE, width=4)
+            d.text((px, yy), f"{hs}-{as_}", font=font("Anton-Regular", 40), fill=WHITE, anchor="mm")
+            d.text((px, yy + (-70 if up else 70)), f"{e['min']}' {e.get('who', '').upper()}", font=font("Poppins-ExtraBold", 28), fill=WHITE, anchor="mm")
+        else:   # red card
+            d.rectangle([px - 14, y - 22, px + 14, y + 22], fill=(220, 30, 40), outline=WHITE, width=3)   # on the line, label on the free side
+            d.text((px, y + (62 if up else -62)), f"{e['min']}' {e.get('who', '').upper()}", font=font("Poppins-ExtraBold", 24), fill=(255, 120, 120), anchor="mm")
+    badge_disc(im, m["home_badge"], 80, y - 150, 44); badge_disc(im, m["away_badge"], 80, y + 150, 44)
+    return im
+
+def card_bigstat(m, x, t, W, H):
+    """One huge number + one line (a record, a streak, a first)."""
+    im = bg(W, H, m); d = ImageDraw.Draw(im)
+    if x.get("kicker"): d.text((W / 2, H * 0.2), x["kicker"].upper(), font=font("Poppins-ExtraBold", 56), fill=YEL, anchor="mm")
+    d.text((W / 2, H * 0.47), str(x.get("big", "")), font=font("Anton-Regular", int(360 * pop(t, 0.1))), fill=WHITE, anchor="mm")
+    if t > 0.5:
+        f = font("Poppins-ExtraBold", 60)
+        for i, ln in enumerate(P3.wrap(x.get("line", ""), f, W * 0.8)): d.text((W / 2, H * 0.74 + i * 78), ln, font=f, fill=WHITE, anchor="mm")
+    if x.get("source"): d.text((W - 30, H - 30), x["source"], font=font("Poppins-ExtraBold", 22), fill=(200, 200, 215), anchor="rd")
+    return im
+
+def card_verdict(m, x, t, W, H):
+    """A big decision (red card, penalty, VAR): what happened, then RIGHT CALL? with a comment prompt."""
+    im = bg(W, H, m); d = ImageDraw.Draw(im)
+    d.text((W / 2, H * 0.16), x.get("title", "THE DECISION"), font=font("Anton-Regular", 110), fill=WHITE, anchor="mm")
+    f = font("Poppins-ExtraBold", 54)
+    for i, ln in enumerate(P3.wrap(x.get("what", ""), f, W * 0.8)): d.text((W / 2, H * 0.36 + i * 72), ln, font=f, fill=WHITE, anchor="mm")
+    if x.get("law") and t > 0.8:
+        f2 = font("Poppins-ExtraBold", 36)
+        for i, ln in enumerate(P3.wrap(x["law"], f2, W * 0.76)): d.text((W / 2, H * 0.55 + i * 48), ln, font=f2, fill=(220, 220, 235), anchor="mm")
+    if t > 1.4:
+        for k, (lab, col) in enumerate((("RIGHT CALL", GREEN), ("WRONG CALL", (220, 40, 50)))):
+            cx = W / 2 + (-240 if k == 0 else 240); d.rounded_rectangle([cx - 210, H * 0.74, cx + 210, H * 0.74 + 100], radius=22, fill=col)
+            d.text((cx, H * 0.74 + 50), lab, font=font("Anton-Regular", 64), fill=WHITE, anchor="mm")
+        d.text((W / 2, H * 0.90), "SAY WHICH IN THE COMMENTS", font=font("Poppins-ExtraBold", 36), fill=YEL, anchor="mm")
+    return im
+
 def plan_long(m, W=1920, H=1080):
     """-> list of sections: dict(kind, dur, voice(start offset), ...)."""
     secs = []
@@ -196,8 +282,17 @@ def plan_long(m, W=1920, H=1080):
     if op:
         wav, d, words = voice(op); secs.append(dict(kind="face", src=op, dur=d + 0.1, wav=wav, words=words))
     secs.append(dict(kind="title", dur=2.6))
+    if m.get("stats"):   # the numbers, from the live feed (python3 live.py --sync at full time)
+        vs = find("vo_stats"); wav = words = None; vd = 0
+        if vs: wav, vd, words = voice(vs)
+        secs.append(dict(kind="stats", dur=max(6.0, vd + 0.8), wav=wav, words=words, voff=0.4))
+    secs += extra_secs(m, "after_stats")
     ids = m["moments"]; specs = [json.load(open(f"{HERE}/moments/{k}.json")) for k in ids]
     for i, (k, sp) in enumerate(zip(ids, specs)):
+        secs += extra_secs(m, f"before:{k}")
+        fc = find(f"face_{k}")   # optional: Harry sets the moment up to camera first
+        if fc:
+            wav, d, words = voice(fc); secs.append(dict(kind="face", src=fc, dur=d + 0.1, wav=wav, words=words))
         vo = find(f"vo_{k}"); wav = words = None; vd = 0
         if vo: wav, vd, words = voice(vo)
         still = f"{LIVE}/still_{k}.jpg"
@@ -210,6 +305,8 @@ def plan_long(m, W=1920, H=1080):
             extra = [(max(0, mo_d - 3) + 3 * j / max(1, n), "top", True, [(a["who"], a["t0"], a["t1"]) for a in sp.get("replay", {}).get("arrows", [])], None) for j in range(n)]
         secs.append(dict(kind="moment", i=i, id=k, spec=sp, parts=parts, still=still, plan=plan + extra, wav=wav, words=words,
                          dur=sum(p[1] for p in parts) + (len(plan) + len(extra)) / FPS, voff=0.35))
+        secs += extra_secs(m, f"after:{k}")
+    secs += extra_secs(m, "before_motm")
     end = find("end")
     if end:
         wav, d, words = voice(end)
@@ -269,6 +366,10 @@ def render_frame(secs, specs, caps, m, gi, W, H, face, moments, short=False):
             d = ImageDraw.Draw(im); f = font("Poppins-ExtraBold", 46); w = d.textlength(s["lower"], font=f)
             d.rectangle([60, H - 300, 60 + w + 48, H - 226], fill=YEL); d.text((84, H - 263), s["lower"], font=f, fill=DARK, anchor="lm")
     elif k == "title": im = card_title(m, u, W, H)
+    elif k == "stats": im = card_stats(m, u, W, H)
+    elif k == "x_timeline": im = card_timeline(m, s["x"], u, W, H)
+    elif k == "x_bigstat": im = card_bigstat(m, s["x"], u, W, H)
+    elif k == "x_verdict": im = card_verdict(m, s["x"], u, W, H)
     elif k == "motm": im = card_motm(m, u, W, H)
     elif k == "end": im = card_end(m, u, W, H, s.get("short"))
     elif k == "still": im = card_still(m, s["still"], u, s["dur"], W, H)

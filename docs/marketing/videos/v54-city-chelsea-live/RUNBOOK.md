@@ -7,10 +7,17 @@ Goal (Harry): "upload an analysis video after 30 mins - 1 hour - pure speed". Sh
 |---|---|---|
 | During the game | Each big moment: the minute + one line ("38' Haaland free at back post, Colwill lost him") + a TV screenshot | `still_m1.jpg`, `still_m2.jpg`, ... |
 | Full time | Your reaction to camera, 15-40 s (score + verdict in one line) | `open.mp4` |
-| Full time | One voice note per moment, 15-30 s each | `vo_m1`, `vo_m2`, `vo_m3` |
+| Full time | (optional) You on camera setting up each moment, 15-40 s | `face_m1`, `face_m2`, ... |
+| Full time | One voice note per moment, played over the 3D, 30-60 s each | `vo_m1`, `vo_m2`, ... |
+| Full time | (optional) You on the numbers, 20-40 s, over the stats card | `vo_stats` |
 | Full time | Player of the match, 5-15 s (video or audio) | `end` |
 | Full time | The short's voice, 15-25 s, the best moment | `vo_short` |
 Everything lives in `.recordings/v54-live/` (never in git).
+
+## Length: 5-10 min (Harry, 12 Dec: "this is a 5-10 min vid")
+The pictures stretch to your voice, so the length is set by what you record. Rough budget for ~7 min:
+reaction 0:40 · score card 0:03 · numbers 0:30 · 4-5 moments x (set-up 0:30 + over the 3D 0:45) · player of the match 0:20 · end 0:03.
+Render: about 40 s per minute of video, so an 8 min video renders in about 5 min.
 
 ## What Claude does
 1. 16:30: `python3 live.py --sync` (line-ups into match.json), fix kits if either side wears away/third.
@@ -50,3 +57,18 @@ Player of the match: [name]. Rate him out of 10 in the comments.
 Images: [credit]. 3D recreations are illustrations made by Knowitball.
 #ManCity #Chelsea #PremierLeague #MCICHE
 ```
+
+## Big nights: adapt the shape, not the tools (Harry, 12 Dec: "how do we adapt to big moments, crazy results")
+Extras go in match.json `"extras"`: `{"at": "after_stats" | "before:<id>" | "after:<id>" | "before_motm", "kind": "timeline" | "bigstat" | "verdict", "vo": "<stem>", ...}`.
+`live.py --sync` fills `"events"` (goals, red cards) for the timeline.
+
+| What happens | Shape of the long video | Extras | Short |
+|---|---|---|---|
+| Normal game | reaction, numbers, 4-5 moments, player of the match | none | best goal in 3D |
+| Thriller (5+ goals) | every goal is a moment, shorter each (30 s voice) | `timeline` after the numbers | the craziest goal |
+| One huge call (red, penalty, VAR) | lead with it: moment 1 = the call, 3 cameras | `verdict` after that moment (what + the Law + RIGHT/WRONG CALL) | the call in 3D + "right call?" |
+| Late winner / comeback | moments in time order, the turning point last | `timeline` before the last moment | the winner |
+| Chelsea win (first in the PL since May 2021) | the curse angle | `bigstat` big "10", line "PL games without a Chelsea win over City. Until tonight." | how Chelsea broke City |
+| Record or milestone (e.g. a Haaland landmark) | the record is the hook | `bigstat` with the number, 2 sources in `source` | the record goal |
+| 0-0 / dull | "why nobody scored": the 3 best chances + the shape (top camera) | none | the best miss |
+Rule for any number on a card: the feed + a second source, written in `source`.
