@@ -68,3 +68,18 @@ LINK: set the short's related video to the long one once it is live.
 - "8 of City's 16 shots were blocked": confirm with a second source.
 - Rogers' marker named as Khusanov: guessed from a low-quality clip.
 - "Cherki" tag on the 100th-minute chance: not checked.
+
+## Short: post captions per platform
+
+### TikTok
+Chelsea had 3 shots on target at the Etihad. All 3 went in 🤯 City had 68% of the ball and still drew 3-3. Who was your man of the match?
+#ManCity #Chelsea #PremierLeague #football #footballtiktok #Palmer #Haaland #XabiAlonso
+
+### YouTube Shorts
+Title: Chelsea Had 3 Shots On Target. All 3 Went In.
+Description: Man City had 68% of the ball and 16 shots. Chelsea had 3 on target and scored 3. 3-3 at the Etihad. Full breakdown on the channel. 3D scenes are illustrations made by Knowitball. Stats: ESPN.
+#ManCity #Chelsea #PremierLeague #Shorts
+
+### Facebook Reels
+Man City had 68% of the ball and 16 shots. Chelsea had 3 shots on target, scored 3, and Donnarumma didn't make a save. 3-3 at the Etihad. How do you drop points like that? 👇
+#ManCity #Chelsea #PremierLeague #Football
