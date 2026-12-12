@@ -74,7 +74,7 @@ LINES = {
               "They work it into the right side of the box, the ball is fizzed across the six-yard box, Martínez gets a glove to it, and it drops in off Colwill on the line. Three-three.",
               "Colwill scored Chelsea's first, he was the man Haaland got away from for City's first, and he put City's third in his own net.",
               "Then the two moments that kept it level."],
-    "vo_m8": ["Five minutes into stoppage time Ndiaye shoots from the middle of the box, and Martínez gets down to his left."],
+    "vo_m8": ["Six minutes into stoppage time, City go past Colwill on the right, the shot is flying into the top corner, and Martínez flies up to keep it out."],
     "vo_m9": ["And in the hundredth minute the ball falls to Haaland in the middle of the box, left foot, and it goes high and wide.",
               "He missed City's first big chance of the night, and their last one."],
     "end": ["The hero for me is Doku.",

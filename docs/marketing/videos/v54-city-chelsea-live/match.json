@@ -396,7 +396,7 @@
   "m3": "52' HAALAND",
   "m4": "62' NDIAYE",
   "m7": "84' OWN GOAL",
-  "m8": "90+5' SAVE",
+  "m8": "90+6' SAVE",
   "m9": "90+11' MISS"
  },
  "end_lower": "HERO: DOKU   ·   VILLAIN: CITY'S BOX MARKING",
@@ -521,5 +521,31 @@
    "cue": "saves at one end"
   }
  ],
- "stat_cards_source": "ESPN boxscore, full time"
+ "stat_cards_source": "ESPN boxscore, full time",
+ "points": [
+  {
+   "name": "THE WEAK SPOT",
+   "moments": [
+    "m1",
+    "m5",
+    "m6"
+   ]
+  },
+  {
+   "name": "MARESCA'S PLAN WORKED",
+   "moments": [
+    "m2",
+    "m3",
+    "m4"
+   ]
+  },
+  {
+   "name": "THE LAST 20 MINUTES",
+   "moments": [
+    "m7",
+    "m8",
+    "m9"
+   ]
+  }
+ ]
 }

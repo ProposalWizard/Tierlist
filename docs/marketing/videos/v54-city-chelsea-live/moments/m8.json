@@ -1,398 +1,85 @@
 {
- "_note": "Martinez save 90+5' (Ndiaye). POSITIONS GUESSED: no clip of it on disk (every .recordings/v54-clip* checked: clocks 51', 60', 73', 77', 83', 100'; none at 95'). Built from the feed only: 'Iliman Ndiaye (Manchester City) left footed shot from the centre of the box is saved in the bottom left corner. Assisted by Enzo Fernandez.' One X post calls it a volley (WalexAFC1), so the ball to Ndiaye is drawn in the air. GUESSED: where Enzo played it from, every place, the parry's direction, every name but Ndiaye, Enzo and Martinez. Names are only men on the pitch at 95'. Rebuild from a clip if one is downloaded (links in the report).",
- "title": "MARTINEZ SAVE",
- "minute": "90+5'",
+ "_note": "Martinez save, clock 96:03-96:07 (90+6'). Rebuilt 12 Dec ~20:45 from Harry's Drive clip 'Save of the season from Dibu Martinez' (.recordings/v54-save95, 4.35 s, read at 4 fps). SEEN: a City player in sky blue carries it at speed on the right and goes past Chelsea #6 (Colwill), a Chelsea #7 (Neto) chasing behind; shot at ~96:05; reverse angle from behind the goal: the ball rises towards the top corner, Martinez dives full stretch upwards and keeps it out (clip title: 'save of the season'). NOT SEEN / GUESSED: the shooter's name (no number visible; the ESPN feed's 90+5' save is Ndiaye from the centre of the box, bottom left, which does NOT match this clip's high shot), every position (+-4 m), where the ball went after the save. Old guessed build (Ndiaye volley from Enzo, bottom left) replaced.",
+ "title": "MARTÍNEZ AT FULL STRETCH",
+ "minute": "90+6'",
  "team": "away",
  "attacking": "home",
- "dur": 5.6,
+ "dur": 4.6,
  "actors": [
   {
-   "name": "Enzo",
+   "name": "Shooter",
    "team": "home",
    "path": [
     [
      0,
-     32,
-     9
+     29.5,
+     21.0
     ],
     [
      1.0,
-     34.5,
-     9.5
+     33.5,
+     18.5
     ],
     [
-     1.2,
-     34.8,
-     9.5
+     1.7,
+     36.8,
+     15.2
     ],
     [
-     5.6,
-     35.5,
-     9
-    ]
-   ],
-   "acts": [
-    {
-     "t": 1.2,
-     "kind": "pass"
-    }
-   ],
-   "hl": true,
-   "skin": "light",
-   "hair": "dark"
-  },
-  {
-   "name": "Ndiaye",
-   "team": "home",
-   "path": [
-    [
-     0,
-     38,
-     -4
-    ],
-    [
-     1.5,
-     41.2,
-     -1.6
-    ],
-    [
-     2.2,
-     41.8,
-     -1.0
+     2.15,
+     38.6,
+     12.6
     ],
     [
      2.3,
-     41.9,
-     -0.9
+     38.9,
+     12.2
     ],
     [
-     5.6,
-     42.5,
-     -0.6
+     4.6,
+     40.0,
+     11.5
     ]
    ],
    "acts": [
     {
-     "t": 2.3,
+     "t": 2.2,
      "kind": "shot"
     }
-   ],
-   "hl": true,
-   "skin": "dark",
-   "hair": "dark"
-  },
-  {
-   "name": "Haaland",
-   "team": "home",
-   "path": [
-    [
-     0,
-     41,
-     5
-    ],
-    [
-     2.3,
-     44.5,
-     4.6
-    ],
-    [
-     5.6,
-     45.2,
-     4.8
-    ]
-   ],
-   "skin": "light",
-   "hair": "blond"
-  },
-  {
-   "name": "Cherki",
-   "team": "home",
-   "path": [
-    [
-     0,
-     30,
-     -2
-    ],
-    [
-     5.6,
-     34,
-     -3
-    ]
-   ],
-   "skin": "light",
-   "hair": "dark"
-  },
-  {
-   "name": "Doku",
-   "team": "home",
-   "path": [
-    [
-     0,
-     40,
-     -18
-    ],
-    [
-     5.6,
-     44,
-     -15
-    ]
-   ],
-   "skin": "dark",
-   "hair": "dark"
-  },
-  {
-   "name": "Anderson",
-   "team": "home",
-   "path": [
-    [
-     0,
-     28,
-     4
-    ],
-    [
-     5.6,
-     31,
-     3
-    ]
-   ],
-   "skin": "light",
-   "hair": "dark"
-  },
-  {
-   "name": "Gvardiol",
-   "team": "home",
-   "path": [
-    [
-     0,
-     22,
-     -14
-    ],
-    [
-     5.6,
-     25,
-     -13
-    ]
-   ],
-   "skin": "light",
-   "hair": "dark"
-  },
-  {
-   "name": "Khusanov",
-   "team": "home",
-   "path": [
-    [
-     0,
-     24,
-     16
-    ],
-    [
-     5.6,
-     27,
-     15
-    ]
-   ],
-   "skin": "dark",
-   "hair": "dark"
-  },
-  {
-   "name": "Dias",
-   "team": "home",
-   "path": [
-    [
-     0,
-     10,
-     -4
-    ],
-    [
-     5.6,
-     13,
-     -4
-    ]
-   ],
-   "skin": "light",
-   "hair": "dark"
-  },
-  {
-   "name": "Guehi",
-   "team": "home",
-   "path": [
-    [
-     0,
-     10,
-     6
-    ],
-    [
-     5.6,
-     13,
-     6
-    ]
-   ],
-   "skin": "light",
-   "hair": "dark"
+   ]
   },
   {
    "name": "Colwill",
    "team": "away",
+   "hl": true,
    "path": [
     [
      0,
-     44,
-     -2
+     33.0,
+     19.5
     ],
     [
-     2.3,
-     43.4,
-     -2.2
+     1.0,
+     35.2,
+     17.0
     ],
     [
-     5.6,
-     43.5,
-     -2.4
+     1.6,
+     36.4,
+     15.8
+    ],
+    [
+     2.2,
+     36.8,
+     15.0
+    ],
+    [
+     4.6,
+     37.5,
+     14.0
     ]
    ],
-   "skin": "light",
-   "hair": "dark"
-  },
-  {
-   "name": "Acheampong",
-   "team": "away",
-   "path": [
-    [
-     0,
-     45,
-     3
-    ],
-    [
-     2.3,
-     46.2,
-     2.5
-    ],
-    [
-     5.6,
-     46.5,
-     2.2
-    ]
-   ],
-   "skin": "dark",
-   "hair": "dark"
-  },
-  {
-   "name": "Chavarria",
-   "team": "away",
-   "path": [
-    [
-     0,
-     40,
-     12
-    ],
-    [
-     1.2,
-     38,
-     11
-    ],
-    [
-     5.6,
-     38.5,
-     10.5
-    ]
-   ],
-   "skin": "light",
-   "hair": "dark"
-  },
-  {
-   "name": "Gusto",
-   "team": "away",
-   "path": [
-    [
-     0,
-     44,
-     -11
-    ],
-    [
-     5.6,
-     45,
-     -9
-    ]
-   ],
-   "skin": "dark",
-   "hair": "dark"
-  },
-  {
-   "name": "Caicedo",
-   "team": "away",
-   "path": [
-    [
-     0,
-     38,
-     -1
-    ],
-    [
-     2.3,
-     39.5,
-     -2.4
-    ],
-    [
-     5.6,
-     40,
-     -2.5
-    ]
-   ],
-   "skin": "dark",
-   "hair": "dark"
-  },
-  {
-   "name": "Henderson",
-   "team": "away",
-   "path": [
-    [
-     0,
-     35,
-     4
-    ],
-    [
-     5.6,
-     37,
-     4
-    ]
-   ],
-   "skin": "light",
-   "hair": "dark"
-  },
-  {
-   "name": "Estevao",
-   "team": "away",
-   "path": [
-    [
-     0,
-     33,
-     -10
-    ],
-    [
-     5.6,
-     35,
-     -9
-    ]
-   ],
-   "skin": "dark",
-   "hair": "dark"
-  },
-  {
-   "name": "Palmer",
-   "team": "away",
-   "path": [
-    [
-     0,
-     30,
-     10
-    ],
-    [
-     5.6,
-     32,
-     8
-    ]
-   ],
-   "skin": "dark",
-   "hair": "dark"
+   "acts": []
   },
   {
    "name": "Neto",
@@ -400,69 +87,55 @@
    "path": [
     [
      0,
-     28,
-     -16
+     26.0,
+     21.0
     ],
     [
-     5.6,
-     30,
-     -15
-    ]
-   ],
-   "skin": "light",
-   "hair": "dark"
-  },
-  {
-   "name": "Rogers",
-   "team": "away",
-   "path": [
-    [
-     0,
-     40,
-     18
+     2.3,
+     32.5,
+     17.0
     ],
     [
-     5.6,
-     41,
-     16
+     4.6,
+     35.0,
+     15.0
     ]
-   ],
-   "skin": "dark",
-   "hair": "dark"
+   ]
   },
   {
    "name": "Martinez",
    "team": "away_gk",
+   "hl": true,
    "path": [
     [
      0,
-     51.4,
-     0.5
+     51.3,
+     0.8
     ],
     [
-     2.3,
-     51.2,
-     -0.3
-    ],
-    [
-     2.45,
+     2.2,
      51.1,
-     -1.2
+     1.6
     ],
     [
-     2.75,
+     2.5,
      51.0,
-     -3.0
+     2.6
     ],
     [
-     5.6,
-     51.0,
-     -3.2
+     2.8,
+     50.9,
+     3.3
+    ],
+    [
+     4.6,
+     51.2,
+     3.6
     ]
    ],
    "acts": [
     {
-     "t": 2.42,
+     "t": 2.55,
      "kind": "dive"
     }
    ]
@@ -471,96 +144,106 @@
  "ball": [
   {
    "t0": 0,
-   "t1": 1.2,
+   "t1": 2.2,
    "kind": "carry",
-   "by": "Enzo"
+   "by": "Shooter"
   },
   {
-   "t0": 1.2,
-   "t1": 2.3,
-   "kind": "cross",
-   "to": [
-    42.2,
-    0.6,
-    -1.1
-   ],
-   "h": 2.2
-  },
-  {
-   "t0": 2.3,
-   "t1": 2.72,
+   "t0": 2.2,
+   "t1": 2.78,
    "kind": "shot",
    "to": [
     51.6,
-    0.3,
-    -2.9
+    2.25,
+    3.0
    ],
-   "h": 0.15
+   "h": 0.7
   },
   {
-   "t0": 2.72,
-   "t1": 3.5,
+   "t0": 2.78,
+   "t1": 3.4,
    "kind": "pass",
    "to": [
-    49.0,
-    0.11,
-    -9.0
+    53.8,
+    2.9,
+    3.9
    ],
-   "h": 0.9
+   "h": 0.3
   }
  ],
  "fill": true,
  "replay": {
   "from": 0.8,
-  "to": 3.4,
+  "to": 3.2,
   "speed": 0.5,
   "cam": "goal",
   "arrows": [
    {
-    "who": "Ndiaye",
+    "who": "Shooter",
     "t0": 0,
-    "t1": 2.3
+    "t1": 2.2
    }
   ]
  },
  "notes": [
   {
-   "t": 1.0,
-   "text": "Watch Ndiaye: free in the middle",
+   "t": 1.6,
+   "text": "Past Colwill on the right",
    "hold": 1.1
   },
   {
-   "t": 2.35,
-   "text": "Left foot, bottom corner",
-   "hold": 0.9
-  },
-  {
-   "t": 2.8,
-   "text": "Martinez gets down",
-   "hold": 1.2
+   "t": 2.75,
+   "text": "Martinez at full stretch",
+   "hold": 1.3
   }
  ],
  "analysis": [
   {
-   "t": 2.3,
+   "t": 2.7,
    "hold": 3.0,
    "cam_from": "behind",
-   "cam_to": "top",
+   "cam_to": "goal",
+   "board": true,
+   "min_hold": 4.5,
+   "until": "his left|keep it out|over the bar|saves it|save",
    "draw": [
     {
-     "text": "MARTINEZ SAVE"
+     "text": "MARTÍNEZ AT FULL STRETCH"
+    },
+    {
+     "x": "Colwill"
+    },
+    {
+     "label": "Colwill",
+     "text": "Beaten",
+     "color": "red"
     },
     {
      "ring": "Martinez"
     },
     {
      "label": "Martinez",
-     "text": "Martinez: bottom left"
+     "text": "Martínez",
+     "side": "above"
+    },
+    {
+     "arrow": [
+      [
+       38.9,
+       12.2
+      ],
+      [
+       45.5,
+       7.5
+      ],
+      [
+       51.6,
+       3.0
+      ]
+     ],
+     "color": "white"
     }
-   ],
-   "board": true,
-   "min_hold": 4.5,
-   "until": "down to his left"
+   ]
   }
  ]
 }

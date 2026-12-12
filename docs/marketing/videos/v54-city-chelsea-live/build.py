@@ -112,7 +112,7 @@ FIX = {"haaland": "Haaland", "holland": "Haaland", "harland": "Haaland", "palmer
        "rodri": "Rodri", "enzo": "Enzo", "caicedo": "Caicedo", "cucurella": "Cucurella", "colwill": "Colwill", "neto": "Neto",
        "colwell": "Colwill", "coldwell": "Colwill", "nito": "Neto", "rodgers": "Rogers", "donarama": "Donnarumma", "meerska's": "Maresca's",
        "meerska": "Maresca", "meirsk": "Maresca", "chavaria": "Chavarría", "ndairai": "Ndiaye", "indiye": "Ndiaye", "paelstra": "Palestra",
-       "martinez": "Martínez", "harlan's": "Haaland's", "harlan": "Haaland", "estevao": "Estêvão", "guehi": "Guéhi", "lavia": "Lavia", "semenyo": "Semenyo", "alonso": "Alonso"}
+       "martinez": "Martínez", "harlan's": "Haaland's", "citi": "City", "endairai": "Ndiaye", "harlan": "Haaland", "estevao": "Estêvão", "guehi": "Guéhi", "lavia": "Lavia", "semenyo": "Semenyo", "alonso": "Alonso"}
 PAIRS = {("dona", "rama"): "Donnarumma"}
 def fix_words(ws):
     out = []; ws = list(ws); i = 0; merged = []
@@ -253,7 +253,7 @@ def card_statseq(m, cards, t, W, H):
     for side, x in (("home", W * 0.22), ("away", W * 0.78)):
         win = c.get("win") == side; sz = max(8, int((300 if win else 240) * pop(u, 0.15, 0.35)))
         d.text((x, H * 0.60), str(c[side]), font=font("Anton-Regular", sz), fill=YEL if win else (235, 235, 240), anchor="mm")
-    hv, av = float(c["home"]), float(c["away"]); tot = (hv + av) or 1; a = max(0, min(1, (u - 0.3) / 0.4))
+    hv, av = float(c["home"]), float(c["away"]); tot = (hv + av) or 1; a = min(1.0, 0.4 + u / 0.4)   # never an empty bar
     x0, x1, by = 360, W - 360, H * 0.74; mid = x0 + (x1 - x0) * hv / tot
     d.rounded_rectangle([x0, by, x1, by + 26], radius=13, fill=(0, 0, 0))
     if a > 0:
@@ -289,15 +289,15 @@ def card_end(m, t, W, H, short=False):
         d.text((W / 2, y), txt, font=font("Anton-Regular", sz) if sz > 100 else font("Poppins-ExtraBold", sz), fill=col, anchor="mm"); y += sz + 40
     return im
 
-def chapter_bar(im, i, n, names, u):
-    """Top bar: one block per moment; the current one fills with time (u 0..1)."""
-    W = im.width; d = ImageDraw.Draw(im); x0, x1, y = 40, W - 40, 22; gap = 12; bw = (x1 - x0 - gap * (n - 1)) / n
-    f = font("Poppins-ExtraBold", 20)
+def chapter_bar(im, i, n, names, u, size=20):
+    """Top bar: one block per chapter; the current one fills with time (u 0..1)."""
+    W = im.width; d = ImageDraw.Draw(im); hh = size + 16; x0, x1, y = 40, W - 40, 20; gap = 12; bw = (x1 - x0 - gap * (n - 1)) / n
+    f = font("Poppins-ExtraBold", size)
     for k in range(n):
-        a = x0 + k * (bw + gap); d.rounded_rectangle([a, y, a + bw, y + 34], radius=10, fill=(0, 0, 0))
+        a = x0 + k * (bw + gap); d.rounded_rectangle([a, y, a + bw, y + hh], radius=10, fill=(0, 0, 0))
         fill = 1 if k < i else (u if k == i else 0)
-        if fill > 0: d.rounded_rectangle([a, y, a + bw * fill, y + 34], radius=10, fill=YEL if k == i else (150, 150, 160))
-        d.text((a + bw / 2, y + 17), f"{k + 1}. {names[k]}", font=f, fill=DARK if (k < i or (k == i and u > 0.5)) else WHITE, anchor="mm")
+        if fill > 0: d.rounded_rectangle([a, y, a + bw * fill, y + hh], radius=10, fill=YEL if k == i else (150, 150, 160))
+        d.text((a + bw / 2, y + hh / 2), f"{k + 1}. {names[k]}", font=f, fill=WHITE, anchor="mm", stroke_width=4, stroke_fill=DARK)
 
 # ---------- the timeline ----------
 def extra_secs(m, where):
@@ -355,7 +355,7 @@ def card_halves(m, x, t, W, H):
     for k, (lab, v) in enumerate(((x.get("a_label", "FIRST HALF"), x.get("a", 0)), (x.get("b_label", "SECOND HALF"), x.get("b", 0)))):
         a = max(0, min(1, (t - 0.4 - k * 0.9) / 0.5))
         if a <= 0: continue
-        cx = W / 2 + (-330 if k == 0 else 330); base = H * 0.70; hmax = H * 0.36; h = max(8, hmax * float(v) / top * F_ease(a))
+        cx = W / 2 + (-330 if k == 0 else 330); base = H * 0.72; hmax = H * 0.26; h = max(8, hmax * float(v) / top * F_ease(a))
         col = (90, 90, 105) if float(v) == 0 else tuple(m["kits"][x.get("team", "home")]["shirt"])
         d.rounded_rectangle([cx - 120, base - h, cx + 120, base], radius=16, fill=col)
         d.text((cx, base - h - 90), str(v), font=font("Anton-Regular", max(8, int(170 * pop(t, 0.4 + k * 0.9)))), fill=WHITE if k == 0 else YEL, anchor="mm")
@@ -557,8 +557,13 @@ def render_frame(secs, specs, caps, m, gi, W, H, face, moments, short=False):
         else:
             idx = min(len(s["plan"]) - 1, int((u - acc) * FPS))
             mo = moments.setdefault(s["id"], P3.Moment(sp, m)); im = P3.plan_frame(mo, s["plan"][idx], W, H)
-        names = [m.get("chapters", {}).get(k_, x.get("title", "")[:22]) for k_, x in zip(m["moments"], specs)]
-        chapter_bar(im, s["i"], len(specs), names, u / s["dur"])
+        pts = m.get("points")
+        if pts:   # one block per point of the script (3 big labels), not one per moment
+            pi = next(j for j, p_ in enumerate(pts) if s["id"] in p_["moments"]); mm = pts[pi]["moments"]
+            chapter_bar(im, pi, len(pts), [p_["name"] for p_ in pts], (mm.index(s["id"]) + u / s["dur"]) / len(mm), size=30)
+        else:
+            names = [m.get("chapters", {}).get(k_, x.get("title", "")[:22]) for k_, x in zip(m["moments"], specs)]
+            chapter_bar(im, s["i"], len(specs), names, u / s["dur"])
     if land: draw_caption(im, caps, t, H - 150, 52)
     else: draw_caption(im, caps, t, int(H * 0.74), 60)
     return im
@@ -590,10 +595,10 @@ def open_overlay(im, s, u):
     for i, o in enumerate(s["overlay"]):
         at = o["at"]; a = (t - at) / 0.25
         if a <= 0: continue
-        sc = pop(t, at, 0.3); fs = font("Anton-Regular", max(10, int(92 * sc)))
-        w = d.textlength(o["text"], font=fs); y = 150 + i * 132
-        d.rectangle([70, y - 8, 70 + w + 44, y + 112], fill=YEL if i < len(s["overlay"]) - 1 else MAG)
-        d.text((92, y + 52), o["text"], font=fs, fill=DARK if i < len(s["overlay"]) - 1 else WHITE, anchor="lm")
+        sc = pop(t, at, 0.3); fs = font("Anton-Regular", max(10, int(76 * sc)))   # right side, clear of a centred face
+        w = d.textlength(o["text"], font=fs); y = int(im.height * 0.20) + i * 116; xr = im.width - 60
+        d.rectangle([xr - w - 44, y - 8, xr, y + 96], fill=YEL if i < len(s["overlay"]) - 1 else MAG)
+        d.text((xr - 22, y + 44), o["text"], font=fs, fill=DARK if i < len(s["overlay"]) - 1 else WHITE, anchor="rm")
 
 def render_part(args):
     secs, specs, caps, m, a, b, W, H, part, short = args
