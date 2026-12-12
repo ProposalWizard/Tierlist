@@ -23,9 +23,12 @@ The title says there is a weak spot. The thumbnail shows the number. The video s
 
 ---
 
-## 1. Cold open (Harry to camera, under 25 s)
+## 1. Cold open (the autoplay window: first 10 s must match the title and thumbnail)
+YouTube home and search play the opening muted, with captions. So the first frame is the thumbnail still itself (the free man ringed in red), with Maresca and Alonso either side, then the push-in. The first spoken line says "weak spot", so the captions show the title's promise inside 3 seconds.
+[PICTURE 0-3 s: the thumbnail still, then push in on the ringed man. 3-10 s: Harry to camera with the 3 numbers as on-screen text: 68% · 16 SHOTS · 3 ON TARGET, 3 GOALS]
+Alonso found Maresca's weak spot tonight, and it's this man here, the one nobody in a City shirt is watching.
 City had sixty-eight per cent of the ball, sixteen shots and thirteen corners, and Chelsea scored with all three of their shots on target. Donnarumma didn't make a single save.
-So how does Alonso get a draw at the Etihad with a third of the ball? It comes down to one weak spot, and I'll show you exactly where. Let's take a look.
+So how does Alonso get a draw at the Etihad with a third of the ball? It happened three times, and I'll show you all three. Let's take a look.
 [EVIDENCE: ESPN FT: possession 67.9 v 32.1, shots 16 v 7, on target 6 v 3, corners 13 v 5, City saves 0]
 
 ## 3. Point 1: the weak spot (m1, m5, m6)
