@@ -56,7 +56,7 @@ In the first half, Doku doesn't set up a single shot. In the second, he sets up 
 [EVIDENCE: feed assists, none before HT; 52', 70', 71']
 Watch Colwill. Doku takes Palestra on at the byline and drags it back.
 [PAUSE: freeze as Doku plays it across, ring Haaland, line between Chelsea's centre backs, camera behind → top]
-Colwill is watching the ball, Haaland peels off him, and there's nobody within three yards of him at the penalty spot. Twenty-two minutes after the miss, he doesn't miss this one.
+Colwill is watching the ball, and Haaland peels off his shoulder towards the penalty spot. Twenty-two minutes after the miss, he doesn't miss this one.
 [EVIDENCE: m3 from the clip; Harry confirmed Colwill and Palestra]
 Ten minutes later it's 2-1, and it's the man Maresca sent on.
 Watch Ndiaye. Chelsea clear a corner, City keep it, Anderson's ball across goal is going wide, and Ndiaye has gambled on the far post. Palestra is a step behind.
