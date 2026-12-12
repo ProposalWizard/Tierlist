@@ -1572,5 +1572,22 @@
     "log": [
       "2026-12-09 Code 002 given. v1 on Frame.io."
     ]
+  },
+  {
+    "id": "v53-every-city-chelsea",
+    "title": "v53 · Every Man City v Chelsea Premier League game",
+    "stage": "check",
+    "owner": "Claude",
+    "updated": "2026-12-12T12:20:00Z",
+    "postOn": "2026-12-12",
+    "line": "35 s, 60 fps mosaic; own-made 132 bpm track, every result on a detected beat. Post before the 17:30 kick-off.",
+    "script": "docs/marketing/videos/v53-every-city-chelsea/notes.md",
+    "cover": null,
+    "video": null,
+    "seconds": 35,
+    "links": [],
+    "log": [
+      "2026-12-12 Built: 58 PL games checked game by game; new look and sound vs v27/v28."
+    ]
   }
 ]

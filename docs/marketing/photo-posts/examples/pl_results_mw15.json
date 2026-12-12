@@ -1,0 +1,68 @@
+{
+ "_note": "Results template for matchweek 15. Fill each \"score\": [home, away] (or run with --espn and check every score against a second source, e.g. BBC Sport). A game left at null shows as not played.",
+ "kind": "results",
+ "matchweek": 15,
+ "season": "2026/27",
+ "games": [
+  {
+   "date": "2026-12-12",
+   "home": "Fulham",
+   "away": "Brentford",
+   "score": null
+  },
+  {
+   "date": "2026-12-12",
+   "home": "Ipswich",
+   "away": "Newcastle",
+   "score": null
+  },
+  {
+   "date": "2026-12-12",
+   "home": "Liverpool",
+   "away": "Leeds",
+   "score": null
+  },
+  {
+   "date": "2026-12-12",
+   "home": "Man City",
+   "away": "Chelsea",
+   "score": null
+  },
+  {
+   "date": "2026-12-13",
+   "home": "Arsenal",
+   "away": "Bournemouth",
+   "score": null
+  },
+  {
+   "date": "2026-12-13",
+   "home": "Brighton",
+   "away": "Everton",
+   "score": null
+  },
+  {
+   "date": "2026-12-13",
+   "home": "Sunderland",
+   "away": "Forest",
+   "score": null
+  },
+  {
+   "date": "2026-12-13",
+   "home": "Coventry",
+   "away": "Aston Villa",
+   "score": null
+  },
+  {
+   "date": "2026-12-13",
+   "home": "Palace",
+   "away": "Man United",
+   "score": null
+  },
+  {
+   "date": "2026-12-14",
+   "home": "Hull",
+   "away": "Spurs",
+   "score": null
+  }
+ ]
+}

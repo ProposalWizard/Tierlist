@@ -1,0 +1,69 @@
+{
+ "_note": "Checked 12 Dec 2026 against two sources: football-data.co.uk fixtures.csv and ESPN's eng.1 scoreboard for 12, 13 and 14 Dec. Same 10 games, same kick-off times (UK). Matchweek 15: every club had played 14 league games (football-data.co.uk 2026/27 results).",
+ "kind": "fixtures",
+ "matchweek": 15,
+ "season": "2026/27",
+ "footer": "UK kick-off times",
+ "games": [
+  {
+   "date": "2026-12-12",
+   "time": "15:00",
+   "home": "Fulham",
+   "away": "Brentford"
+  },
+  {
+   "date": "2026-12-12",
+   "time": "15:00",
+   "home": "Ipswich",
+   "away": "Newcastle"
+  },
+  {
+   "date": "2026-12-12",
+   "time": "15:00",
+   "home": "Liverpool",
+   "away": "Leeds"
+  },
+  {
+   "date": "2026-12-12",
+   "time": "17:30",
+   "home": "Man City",
+   "away": "Chelsea"
+  },
+  {
+   "date": "2026-12-13",
+   "time": "14:00",
+   "home": "Arsenal",
+   "away": "Bournemouth"
+  },
+  {
+   "date": "2026-12-13",
+   "time": "14:00",
+   "home": "Brighton",
+   "away": "Everton"
+  },
+  {
+   "date": "2026-12-13",
+   "time": "14:00",
+   "home": "Sunderland",
+   "away": "Forest"
+  },
+  {
+   "date": "2026-12-13",
+   "time": "16:30",
+   "home": "Coventry",
+   "away": "Aston Villa"
+  },
+  {
+   "date": "2026-12-13",
+   "time": "19:00",
+   "home": "Palace",
+   "away": "Man United"
+  },
+  {
+   "date": "2026-12-14",
+   "time": "20:00",
+   "home": "Hull",
+   "away": "Spurs"
+  }
+ ]
+}

@@ -121,3 +121,14 @@ With no photo, the player's name fills the slot in big faint letters.
 
 Only post facts we have checked. Put the source in `_note` (and in `source` on a stat card).
 The `rating` and `profile` examples are placeholders, not real players.
+
+## Premier League round: fixtures or results (`pl_round.py`)
+
+One 1080 x 1350 picture with every game of a matchweek, in the same look (Harry, 12 Dec 2026).
+
+- **Fixtures:** `python3 docs/marketing/photo-posts/pl_round.py docs/marketing/photo-posts/examples/pl_fixtures_mw15.json`
+- **Results:** copy `examples/pl_results_mw15.json`, change the games, fill each `"score": [home, away]`, run the same command.
+- **Results, fastest:** add `--espn` and ESPN fills the scores of finished games. Then check every score against a second source (BBC Sport or Sky) before posting.
+- A game with no score shows an empty pill (not played yet).
+- Team names are the short names in `TEAMS` at the top of the script (Spurs, Palace, Forest, Man United). Add a club there with its ESPN team id when one is promoted.
+- The picture lands in `.recordings/pl-images/<json name>.png`. `--out` saves it elsewhere.
