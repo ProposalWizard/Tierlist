@@ -37,10 +37,10 @@ def lineups(d):
         out[side] = dict(formation=r.get("formation", ""), xi=xi)
     return out
 
-def stats(d):
+def stats(d, by_side=False):
     out = {}
     for t in d.get("boxscore", {}).get("teams", []):
-        out[t["team"]["displayName"]] = {s["label"]: s["displayValue"] for s in t.get("statistics", [])}
+        out[t.get("homeAway") if by_side else t["team"]["displayName"]] = {s["label"]: s["displayValue"] for s in t.get("statistics", [])}
     return out
 
 def show(d, n=12):
@@ -70,4 +70,6 @@ if __name__ == "__main__":
         p = HERE + "/match.json"; m = json.load(open(p)); h, hs, aw, as_, st, clock = head(d)
         m["score"] = [int(hs or 0), int(as_ or 0)]; m["status"] = st; lu = lineups(d)
         if lu: m["lineups"] = lu
+        st_ = stats(d, by_side=True)
+        if st_: m["stats"] = st_
         json.dump(m, open(p, "w"), indent=1, ensure_ascii=False); print("\nmatch.json updated:", m["score"], st, {k: v["formation"] for k, v in lu.items()})

@@ -157,6 +157,29 @@ def card_still(m, path, t, dur, W, H):
         d.rounded_rectangle([W - w - 52, H - 62, W - 20, H - 20], radius=10, fill=(0, 0, 0)); d.text((W - 36, H - 41), cr, font=f, fill=WHITE, anchor="rm")
     return im
 
+STAT_ROWS = [("Possession", "POSSESSION", "%"), ("SHOTS", "SHOTS", ""), ("ON GOAL", "ON TARGET", ""), ("Corner Kicks", "CORNERS", ""),
+             ("Passes", "PASSES", ""), ("Tackles", "TACKLES", "")]
+def card_stats(m, t, W, H):
+    """Both teams' numbers, a bar each, rows appearing one by one."""
+    im = bg(W, H, m); d = ImageDraw.Draw(im); st = m["stats"]; hc = tuple(m["kits"]["home"]["tag"]); ac = tuple(m["kits"]["away"]["tag"])
+    badge_disc(im, m["home_badge"], 200, 120, 62); badge_disc(im, m["away_badge"], W - 200, 120, 62); d = ImageDraw.Draw(im)
+    d.text((W / 2, 120), "THE NUMBERS", font=font("Anton-Regular", 96), fill=WHITE, anchor="mm")
+    rows = [r for r in STAT_ROWS if r[0] in st.get("home", {}) and r[0] in st.get("away", {})]
+    y0, gap = 250, min(118, (H - 330) // max(1, len(rows)))
+    for i, (key, lab, unit) in enumerate(rows):
+        a = max(0, min(1, (t - 0.3 - i * 0.35) / 0.4))
+        if a <= 0: continue
+        hv, av = float(st["home"][key]), float(st["away"][key]); tot = (hv + av) or 1; y = y0 + i * gap
+        fmt = (lambda v: f"{v:.0f}{unit}")
+        d.text((W / 2, y), lab, font=font("Poppins-ExtraBold", 34), fill=(220, 220, 235), anchor="mm")
+        x0, x1, by = 300, W - 300, y + 40; mid = x0 + (x1 - x0) * hv / tot
+        d.rounded_rectangle([x0, by, x1, by + 26], radius=13, fill=(0, 0, 0))
+        d.rounded_rectangle([x0, by, x0 + (mid - x0) * a, by + 26], radius=13, fill=hc)
+        d.rounded_rectangle([x1 - (x1 - mid) * a, by, x1, by + 26], radius=13, fill=ac)
+        d.text((240, by + 13), fmt(hv), font=font("Anton-Regular", 64), fill=WHITE, anchor="rm")
+        d.text((W - 240, by + 13), fmt(av), font=font("Anton-Regular", 64), fill=WHITE, anchor="lm")
+    return im
+
 def card_motm(m, t, W, H):
     im = bg(W, H, m); d = ImageDraw.Draw(im); mm = m["motm"]
     d.text((W / 2, H * 0.2), "PLAYER OF THE MATCH", font=font("Poppins-ExtraBold", 64), fill=YEL, anchor="mm")
@@ -196,8 +219,15 @@ def plan_long(m, W=1920, H=1080):
     if op:
         wav, d, words = voice(op); secs.append(dict(kind="face", src=op, dur=d + 0.1, wav=wav, words=words))
     secs.append(dict(kind="title", dur=2.6))
+    if m.get("stats"):   # the numbers, from the live feed (python3 live.py --sync at full time)
+        vs = find("vo_stats"); wav = words = None; vd = 0
+        if vs: wav, vd, words = voice(vs)
+        secs.append(dict(kind="stats", dur=max(6.0, vd + 0.8), wav=wav, words=words, voff=0.4))
     ids = m["moments"]; specs = [json.load(open(f"{HERE}/moments/{k}.json")) for k in ids]
     for i, (k, sp) in enumerate(zip(ids, specs)):
+        fc = find(f"face_{k}")   # optional: Harry sets the moment up to camera first
+        if fc:
+            wav, d, words = voice(fc); secs.append(dict(kind="face", src=fc, dur=d + 0.1, wav=wav, words=words))
         vo = find(f"vo_{k}"); wav = words = None; vd = 0
         if vo: wav, vd, words = voice(vo)
         still = f"{LIVE}/still_{k}.jpg"
@@ -269,6 +299,7 @@ def render_frame(secs, specs, caps, m, gi, W, H, face, moments, short=False):
             d = ImageDraw.Draw(im); f = font("Poppins-ExtraBold", 46); w = d.textlength(s["lower"], font=f)
             d.rectangle([60, H - 300, 60 + w + 48, H - 226], fill=YEL); d.text((84, H - 263), s["lower"], font=f, fill=DARK, anchor="lm")
     elif k == "title": im = card_title(m, u, W, H)
+    elif k == "stats": im = card_stats(m, u, W, H)
     elif k == "motm": im = card_motm(m, u, W, H)
     elif k == "end": im = card_end(m, u, W, H, s.get("short"))
     elif k == "still": im = card_still(m, s["still"], u, s["dur"], W, H)
