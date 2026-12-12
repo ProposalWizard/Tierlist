@@ -35,25 +35,26 @@
   },
   "away": {
    "shirt": [
-    22,
-    70,
-    160
+    26,
+    26,
+    30
    ],
    "shorts": [
-    22,
-    70,
-    160
+    26,
+    26,
+    30
    ],
    "socks": [
-    245,
-    245,
-    248
+    26,
+    26,
+    30
    ],
    "tag": [
-    22,
-    70,
-    160
-   ]
+    236,
+    196,
+    48
+   ],
+   "note": "third kit, black with yellow (ChelseaFC on X, 12 Dec 17:2x: 'In black today!')"
   },
   "home_gk": {
    "shirt": [
