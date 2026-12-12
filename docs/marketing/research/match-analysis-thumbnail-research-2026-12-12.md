@@ -72,3 +72,19 @@ Defaults under every rule: title is a claim (no "How/Why"), names the winning ma
 13. **IF the losing manager is under pressure THEN** title "Alonso Has A [Problem] Problem" + that manager huge, worried, 2-3 word claim, no question mark. ("NOWHERE TO GO?" 346,774 even as a question; worried + claim n=12 best pairing.)
 14. **IF Haaland (or one star) is shut out THEN** title "How Chelsea Made Haaland Disappear" is the one place "How" fits + player huge, a stat as the words ("0 SHOTS"). ("FOUR GAMES ZERO GOALS"; numbers 0.85 views/sub, best style.)
 15. **IF nothing stands out in the first hour THEN** default: claim title naming the winning manager + manager huge face right, drawn zone on a match frame, 2-3 word claim. Upload 3 options for Test & Compare: manager-led, two managers, no-face drawing. (Safe analyst default 85/121; but it loses in 7 of 11 channels, so test it. Skill 3e.)
+
+## 6. Title word types (Harry, 12 Dec 19:10: "run some sort of code or understanding specific word types")
+323 titles; each title's views/day divided by its own channel's median (so big channels don't win by size). x1.00 = normal for that channel.
+| Word type | n | vs channel |
+|---|---|---|
+| Flaw words (mistake, problem, weakness, flaw) | 13 | x2.64 |
+| "Just" (it just happened) | 5 | x2.62 (thin) |
+| Dominance verbs (broke, toyed, outclassed, exposed, destroyed, dismantled) | 34 | x2.40 |
+| Question mark | 41 | x1.07 |
+| How/Why opener | 99 | x1.00 |
+| Neutral explainer words (tactics, explained, analysis, system) | 148 | x0.99 |
+| Possessive name ("Alonso's") | 75 | x0.92 |
+| "This is why" | 4 | x0.60 |
+| Secret / genius / masterclass | 18 | x0.58 |
+Rule: one actor + a dominance verb or a flaw word + the victim. "How" is fine but adds nothing; "secret" and "masterclass" hurt.
+Best real examples: "How Barcelona Tactically Outclassed Manchester City" x172, "Alonso Just Toyed With Iraola's Tactics" x93, "How Real Madrid BROKE Arsenal's Defense" x46, "Man City Keep Making The SAME Mistake" x10, "This ONE Mistake Cost Iraola Against Chelsea!" x3.5.
