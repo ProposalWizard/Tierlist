@@ -14,16 +14,17 @@ for side in ("home", "away"):
 for extra in ("pep", "guardiola", "alonso", "xabi", "var", "referee", "penalty", "offside", "red card", "enzo"): names.setdefault(extra, extra)
 def scan():
     q = "(#MCICHE OR \"Man City\" OR \"Chelsea\") -filter:replies lang:en"
-    body = {"searchTerms": [q], "sort": "Top", "maxItems": 50}
+    body = {"searchTerms": [q], "sort": "Latest", "maxItems": 80}
     url = f"https://api.apify.com/v2/acts/apidojo~tweet-scraper/run-sync-get-dataset-items?token={os.environ['APIFY_TOKEN']}&timeout=150"
     d = json.load(urllib.request.urlopen(urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json"}), timeout=200))
     if isinstance(d, dict): return f"Apify: {d}"
-    now = time.time(); d = [x for x in d if now - email.utils.parsedate_to_datetime(x["createdAt"]).timestamp() < 3 * 3600]
+    now = time.time(); KO = 1797096600  # 12 Dec 2026 17:30 UTC: only posts during the game
+    d = [x for x in d if email.utils.parsedate_to_datetime(x["createdAt"]).timestamp() >= KO]
     c = collections.Counter()
     for x in d:
-        t = x["text"].lower()
-        for k, full in names.items():
-            if re.search(r"\b" + re.escape(k) + r"\b", t): c[full] += 1 + (x.get("likeCount") or 0) // 200
+        t = x["text"].lower(); hit = [full for k, full in names.items() if re.search(r"\b" + re.escape(k) + r"\b", t)]
+        if len(hit) > 4: continue   # a team-sheet post, not a talking point
+        for full in set(hit): c[full] += 1 + (x.get("likeCount") or 0) // 50
     top = sorted(d, key=lambda x: x.get("likeCount") or 0, reverse=True)[:8]
     out = [time.strftime("%H:%M UTC") + f"  {len(d)} posts  talked about: " + ", ".join(f"{k} {v}" for k, v in c.most_common(8))]
     out += [f"  {x.get('likeCount',0):>6} likes  {' '.join(x['text'].split())[:120]}  {x['url']}" for x in top]
