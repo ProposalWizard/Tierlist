@@ -440,7 +440,7 @@ def plan_long(m, W=1920, H=1080):
             for i, o in enumerate(m.get("open_text", [])):
                 c = cue(words, o.get("cue"), end=False); ov.append(dict(o, at=c if c is not None else cd + 0.6 + 1.2 * i))
             secs.append(dict(kind="face", src=op, skip=cd, dur=max(0.5, d + 0.1 - cd), overlay=ov, cd=cd))
-        secs.append(dict(kind="title", dur=m.get("title_dur", 2.0)))
+        if not m.get("no_title"): secs.append(dict(kind="title", dur=m.get("title_dur", 2.0)))   # Frame.io 676: "improve it or remove"
     if ck:   # cold open (Harry, 12 Dec: "not sure the beginning is interesting enough"): 3D first, talking after
         csp = json.load(open(f"{HERE}/moments/{ck}.json")); live = [p for p in P3.shots(csp, W, H) if P3.is_live(p)]
         secs.append(dict(kind="cold", spec=csp, id=ck, plan=live, hook=m.get("cold_hook") or m.get("short_hook") or "", dur=len(live) / FPS))
@@ -863,10 +863,15 @@ def mix_long(secs, total, out_wav):
             fl.append(f"[{n}:a]loudnorm=I=-17:TP=-2:LRA=7,aresample=48000,adelay={int(st * 1000)}|{int(st * 1000)},apad[v{n}]"); vi.append(f"[v{n}]")
     ins += ["-stream_loop", "-1", "-i", music]; mn = ins.count("-i") - 1
     cold = next((s["t0"] + s["dur"] for s in secs if s["kind"] == "coldfreeze"), 0)
-    terms = [f"0.5*clip((t-{a:.2f})/0.3,0,1)*clip(({b:.2f}-t)/0.3,0,1)" for a, b in music_windows(secs, total)]
-    terms.append(f"0.07*clip(({cold:.2f}-t)/0.8,0,1)")   # the intro bed
-    g = terms[0]
-    for x in terms[1:]: g = f"max({g},{x})"
+    # Frame.io 12 Dec (frame 12): "start music from 0 and scale it with interest in the script - louder slightly when no VO".
+    # A bed from frame 0 that follows the energy of each section (goals and the cold open highest, facecam lowest),
+    # plus a lift wherever no one is speaking.
+    LV = {"coldfreeze": 0.15, "moment": 0.13, "opengfx": 0.10, "stats": 0.10, "title": 0.12, "face": 0.06, "end": 0.5}
+    beds = [f"{LV.get(s['kind'], 0.10 if s['kind'].startswith('x_') else 0.08)}*clip((t-{s['t0'] - 0.4:.2f})/0.4,0,1)*clip(({s['t0'] + s['dur'] + 0.4:.2f}-t)/0.4,0,1)" for s in secs]
+    g = beds[0]
+    for x in beds[1:]: g = f"max({g},{x})"
+    lifts = [f"0.22*clip((t-{a:.2f})/0.3,0,1)*clip(({b:.2f}-t)/0.3,0,1)" for a, b in music_windows(secs, total)]
+    if lifts: g = f"{g}+" + "+".join(lifts)
     fl.append(f"{''.join(vi)}amix=inputs={len(vi)}:normalize=0,atrim=0:{total:.3f},loudnorm=I=-16:TP=-1.5:LRA=11[voice]")
     fl.append(f"[{mn}:a]atrim=0:{total:.3f},asetpts=PTS-STARTPTS,volume='{g}':eval=frame,afade=t=out:st={max(0, total - 2):.2f}:d=2[mu]")
     fl.append(f"[voice][mu]amix=inputs=2:normalize=0,atrim=0:{total:.3f}[out]")
@@ -916,6 +921,7 @@ def build(kind, out=None, jobs=4, plan_only=False):
         mid = s.get("id", ""); mf = f"{HERE}/moments/{str(mid).split('_')[0]}.json"
         key = json.dumps([kind, i, {k: v for k, v in s.items() if k != "t0"}, rc, _mkey(m, s["kind"]), open(mf).read() if os.path.exists(mf) else "", b - a],
                          default=str, sort_keys=True)
+        if os.environ.get("V54_KEYDUMP"): open(os.environ["V54_KEYDUMP"], "a").write(key + "\n"); continue
         part = f"{LIVE}/cache/sec/{kind}-{i:02d}-{s['kind']}-{hashlib.sha1(key.encode()).hexdigest()[:12]}.mp4"
         parts.append(part)
         if os.path.exists(part) and not (REDO & {s["kind"], str(mid), str(mid).split("_")[0]}): continue
