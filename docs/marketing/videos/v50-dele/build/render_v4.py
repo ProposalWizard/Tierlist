@@ -611,7 +611,7 @@ def questions():
 def end_s(t, u, dur): return 2.2 + (S_VOL + 1.4 - 2.2) * sstep(0, 1, u / max(1.0, dur - 0.8))
 def end_extra(im, t, u, dur):
     """v7 2:58 "there should be some sort of bellingham thing on screen while talking about him"."""
-    a, b = at("I'm sure Bellingham") - 0.2, at('And Dele Alli will') - 0.15
+    a, b = at('So, better than Bellingham') - 0.2, at('And Dele Alli will') - 0.15
     if a < t < b + 0.45:
         k = eout((t - a) / 0.45) * (1 - eout((t - b) / 0.45) if t > b else 1)
         put_c(im, bell_full(700), W + 300 - (W + 300 - 1530) * k, BBOT)
