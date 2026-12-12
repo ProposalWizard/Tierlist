@@ -3,6 +3,10 @@
  "media": ".recordings/v54-live",
  "titles": [
   {
+   "text": "Alonso Just Exposed Maresca's Weak Spot",
+   "note": "The chosen title (3-3). Flaw words x2.64 vs channel (research section 6); a claim, names the winning-side manager. R3 thumbnails go with it."
+  },
+  {
    "text": "Alonso's Free-Kick Trick Beat Maresca",
    "note": "Claim (claims 7,229/day vs How/Why 2,799, research 12 Dec); manager v manager; the trick is the goal. If it ends 0-1."
   },
@@ -203,6 +207,82 @@
    "testing": "Can our 3D show 'Palmer blocks the keeper' at phone size?",
    "why": "R1: the trick needs the red X to read; research rule 3 says a no-face drawn routine is the best subject for a set-piece goal.",
    "status": "planned (after half time)"
+  },
+  {
+   "id": "R3",
+   "date": "2026-12-12",
+   "idea": "Alonso Just Exposed Maresca's Weak Spot",
+   "testing": "Which words carry the free-man picture: NOBODY WATCHING vs 3 SHOTS. 3 GOALS. vs WEAK SPOT, across 4 layout weights (big faces / big still / big words / three panels).",
+   "why": "Final score City 3-3 Chelsea. In all 3 Chelsea goals the scorer was the man City were not watching (Colwill 20', Rogers 74', Palmer 78'); 3 shots on target, 3 goals, 0 saves. Research: manager-led is the analyst default (17 of 19), a number is the best word style (finding 6), drawn zone on a real frame is the standard (38 videos).",
+   "notes": [
+    "Pictures: REAL broadcast stills drawn on with telestrate.py (free man ringed red, the City men looking at the ball shaded yellow), not our 3D.",
+    "Colwill (v54-goal1, 720p) is the clearest free man, so it carries 8 of 10. Palmer's frame (v54-clip8, 360p close-up) is too soft to carry a thumbnail alone; he and Rogers (v54-clip7, 360p, my reading of who is at the near post) appear only in the three-panel options.",
+    "Faces: Maresca = Commons 'Enzo Maresca 20042025 (2).jpg', CC0, Timmy96 (Chelsea training top, cut at the collar). Alonso = 'Xabi Alonso 01.png', CC BY 3.0, MARCA (credit in the description).",
+    "WEAK SPOT repeats a word of the title; kept to test it, but the title rule says the words must not repeat it."
+   ],
+   "learned": "Built, not yet judged by Harry. My read at 320 px: two faces + the ringed man + 2 big words (#01, #02) read first; three panels (#09, #10) go tiny. Next: Harry picks; then a YouTube Test & Compare of #01 vs #02 vs #07.",
+   "options": [
+    {
+     "img": "thumbs-r2/r3_01.jpg",
+     "label": "R3 #01 split · NOBODY WATCHING",
+     "verdict": "pick",
+     "note": "Clearest: both faces + the ringed free man + 2 big words; reads at 320 px. NOBODY WATCHING says the argument"
+    },
+    {
+     "img": "thumbs-r2/r3_02.jpg",
+     "label": "R3 #02 split · 3 SHOTS. 3 GOALS.",
+     "verdict": "pick",
+     "note": "Same picture, the number line: number style is the best word style (research finding 6)"
+    },
+    {
+     "img": "thumbs-r2/r3_03.jpg",
+     "label": "R3 #03 split · WEAK SPOT",
+     "verdict": "test",
+     "note": "Same picture, WEAK SPOT: flaw words x2.64, but close to the title's 'Weak Spot' (repeats it)"
+    },
+    {
+     "img": "thumbs-r2/r3_04.jpg",
+     "label": "R3 #04 hero · WEAK SPOT",
+     "verdict": "test",
+     "note": "Still as the picture: the free man and the shaded City men read best here; faces small. Repeats the title word"
+    },
+    {
+     "img": "thumbs-r2/r3_05.jpg",
+     "label": "R3 #05 hero · 3 SHOTS. 3 GOALS.",
+     "verdict": "test",
+     "note": "Still as the picture + the number line; the line is long, so smaller letters"
+    },
+    {
+     "img": "thumbs-r2/r3_06.jpg",
+     "label": "R3 #06 hero · NOBODY WATCHING",
+     "verdict": "later",
+     "note": "Still as the picture + NOBODY WATCHING; faces small lose the manager-led look"
+    },
+    {
+     "img": "thumbs-r2/r3_07.jpg",
+     "label": "R3 #07 words · 3 SHOTS. 3 GOALS. 0 SAVES.",
+     "verdict": "test",
+     "note": "Words own half: 3 SHOTS / 3 GOALS / 0 SAVES. Strong at 320 px, the drawing is the smaller half"
+    },
+    {
+     "img": "thumbs-r2/r3_08.jpg",
+     "label": "R3 #08 words · NOBODY WATCHING",
+     "verdict": "later",
+     "note": "Words own half: NOBODY WATCHING. Big empty dark space under the words"
+    },
+    {
+     "img": "thumbs-r2/r3_09.jpg",
+     "label": "R3 #09 tri · 3 SHOTS. 3 GOALS.",
+     "verdict": "drop",
+     "note": "All three goals: the argument in one look, but words and panels go tiny at 320 px; Palmer's ring sits at the panel edge"
+    },
+    {
+     "img": "thumbs-r2/r3_10.jpg",
+     "label": "R3 #10 tri · NOBODY WATCHING",
+     "verdict": "drop",
+     "note": "Same three panels + NOBODY WATCHING: too small at search size"
+    }
+   ]
   }
  ]
 }
