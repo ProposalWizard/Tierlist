@@ -3,6 +3,18 @@
  "media": ".recordings/v50-dele",
  "titles": [
   {
+   "text": "18 Goals at 20. So What Went Wrong for Dele?",
+   "note": "R13 pick 1 (44 chars), pairs with R13 E 'WHAT WENT WRONG?'. Prime number in the title, the mystery in the picture; true to the video's last chapter and its 2016/17 numbers (18 PL goals aged 20)."
+  },
+  {
+   "text": "Was Dele Alli at 20 Better Than Bellingham?",
+   "note": "R13 pick 2 (43 chars), pairs with R13 B 'BETTER THAN JUDE?'. A question the video answers in 'Dele vs Bellingham' (18 in 37 vs 19 in 28)."
+  },
+  {
+   "text": "Everyone Forgot How Good Dele Alli Was",
+   "note": "R13 pick 3 (38 chars), pairs with R13 A 'YOU FORGOT.'. A strong claim; replaces 'Better Than You Remember' with the same promise said harder."
+  },
+  {
    "text": "Dele Alli 2016/17 (You Had To Be There)",
    "note": "Harry's lead. 6/10 on the research: glory angle (only 1 of 14 Dele thumbnails), but the PL's own 'You had to be there' post had ~900k views and season titles work for the PL (13/14 Suarez 1.18M). Pair it with a question or claim thumbnail."
   },
@@ -864,9 +876,91 @@
    ],
    "learned": "",
    "options": []
+  },
+  {
+   "id": "R13",
+   "date": "2026-12-12",
+   "idea": "Real photos at the v54 round-5 bar (to replace the Test & Compare)",
+   "testing": "Does a sharp real face at the edge, 2-3 words in a tilted box and one idea per thumbnail beat the live test (2.7% CTR on ~365 views)?",
+   "why": "The live test (T4_prime, T5b_chart_white, T6_tifo) is stuck at 2.7% CTR. Harry wants to end it and swap in a stronger pair. R2-R9 looked soft because a 544 px photo was blown up 2.8x; v54 round 5 set the bar Harry wants: one sharp face at the edge (~40% wide), clean cut-out, tilted word boxes.",
+   "notes": [
+    "Real photos only: PL/Spurs 2016/17 photos (clap, Kane hug, Player of the Month) scaled 1.5x or less, and Dele's face from The Overlap (2023), the sharpest face we have. Backgrounds are real photos too (White Hart Lane crowd, the Palace volley frame), blurred. No AI, no Higgsfield.",
+    "Each thumbnail is paired with a title so the two make one promise: A with 'Everyone Forgot How Good Dele Alli Was', B/C with 'Was Dele Alli at 20 Better Than Bellingham?', E with '18 Goals at 20. So What Went Wrong for Dele?'.",
+    "H (then | now) breaks the one-face rule on purpose, as a control. G and D carry a number, which scored worst in the research."
+   ],
+   "options": [
+    {
+     "img": "rounds/R13/a_clap_forgot.jpg",
+     "label": "A: clap + YOU FORGOT.",
+     "verdict": "pick",
+     "note": "Pairs with \"Everyone Forgot How Good Dele Alli Was\". Claim, not a number"
+    },
+    {
+     "img": "rounds/R13/b_clap_jude.jpg",
+     "label": "B: clap + BETTER THAN JUDE?",
+     "verdict": "pick",
+     "note": "Pairs with \"Was Dele Alli at 20 Better Than Bellingham?\". One face, Jude only in words"
+    },
+    {
+     "img": "rounds/R13/c_kane_jude.jpg",
+     "label": "C: Kane hug + BETTER THAN JUDE?",
+     "verdict": "",
+     "note": "Same promise as B, a goal-celebration face instead of the clap"
+    },
+    {
+     "img": "rounds/R13/d_kane_aged20.jpg",
+     "label": "D: Kane hug + AGED 20.",
+     "verdict": "",
+     "note": "The prime in 2 words; the title carries the number"
+    },
+    {
+     "img": "rounds/R13/e_overlap_wrong.jpg",
+     "label": "E: The Overlap face + WHAT WENT WRONG?",
+     "verdict": "pick",
+     "note": "Pairs with \"18 Goals at 20. So What Went Wrong for Dele?\". The fall/mystery angle 11 of 14 Dele videos sell"
+    },
+    {
+     "img": "rounds/R13/f_overlap_hadit.jpg",
+     "label": "F: The Overlap face + HE HAD IT ALL.",
+     "verdict": "",
+     "note": "Same face as E, a sadder claim instead of a question"
+    },
+    {
+     "img": "rounds/R13/g_overlap_18.jpg",
+     "label": "G: The Overlap face, washed out + 18 GOALS AT 20.",
+     "verdict": "",
+     "note": "Number test (numbers scored worst in the research); kept as a control"
+    },
+    {
+     "img": "rounds/R13/h_then_now.jpg",
+     "label": "H: then | now (clap, colour | The Overlap, grey)",
+     "verdict": "",
+     "note": "Two faces: breaks the one-face rule on purpose, the then-vs-now shape (4 of 38)"
+    },
+    {
+     "img": "rounds/R13/i_potm_prime.jpg",
+     "label": "I: Player of the Month smile + PRIME DELE.",
+     "verdict": "",
+     "note": "Real award photo; the old title in 2 words"
+    },
+    {
+     "img": "rounds/R13/j_clap_volley.jpg",
+     "label": "J: clap on the Palace volley frame + THAT VOLLEY.",
+     "verdict": "",
+     "note": "The video's first 30 s; the volley picture sits behind him"
+    }
+   ],
+   "learned": "Not tested yet. Proposed swap: E + its title first (the fall/mystery angle 11 of 14 Dele videos sell, sharpest face), then B, then A."
   }
  ],
- "tests": [],
+ "tests": [
+  {
+   "date": "2026-12-11",
+   "what": "Live Test & Compare: T4_prime vs T5b_chart_white vs T6_tifo, title 'Prime Dele Alli Was Better Than You Remember'",
+   "winner": "ending (Harry, 12 Dec)",
+   "ctr": "2.7% on ~365 views"
+  }
+ ],
  "page0_round": "R-research",
  "headlines": [
   {
@@ -915,6 +1009,10 @@
   }
  ],
  "planned_tests": [
+  {
+   "what": "Thumbnail swap (R13): E 'WHAT WENT WRONG?' vs B 'BETTER THAN JUDE?' vs A 'YOU FORGOT.', each with its paired title",
+   "status": "not started"
+  },
   {
    "what": "Thumbnail test (YouTube Test & Compare): top 3 after R12",
    "status": "not started"

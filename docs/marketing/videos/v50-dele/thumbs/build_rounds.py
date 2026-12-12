@@ -453,7 +453,161 @@ def r9():
     return o
 
 
-ROUNDS = {'R2': r2, 'R3': r3, 'R4': r4, 'R5': r5, 'R6': r6, 'R7': r7, 'R8': r8, 'R9': r9}
+# ---------- R13: the v54 round-5 quality bar (12 Dec 2026) ----------
+# Real photos only, never AI and never altered faces. One sharp face at the edge (~40% of the width), cut out
+# clean (no white outline), 2-3 words in a tilted box, one idea each. Every photo is scaled 1.5x or less so it
+# stays sharp (R2-R9 blew a 544 px photo up 2.8x; that is why they looked soft).
+PL = f'{ROOT}/.recordings/pl-dele-post'
+OVERLAP = (f'{SRC}/yt_neville.jpg', (0, 52, 530, 720))   # Dele on The Overlap, 2023: the sharpest face we have
+
+
+def bg_photo(path, crop=None, blur=7, dark=0.45, grey=False, tint=None):
+    """A real photo (crowd, stadium) as the background: cropped to 16:9, blurred, darkened."""
+    im = Image.open(path).convert('RGB')
+    if crop:
+        im = im.crop(crop)
+    s = max(W / im.width, H / im.height)
+    im = im.resize((int(im.width * s) + 1, int(im.height * s) + 1), Image.LANCZOS)
+    x, y = (im.width - W) // 2, (im.height - H) // 2
+    im = im.crop((x, y, x + W, y + H)).filter(ImageFilter.GaussianBlur(blur))
+    if grey:
+        im = ImageOps.grayscale(im).convert('RGB')
+    if tint:
+        im = Image.blend(im, Image.new('RGB', (W, H), tint), 0.25)
+    return vignette(darken(im, dark))
+
+
+def edge_person(canvas, key, scale, side='right', top=30, margin=0):
+    """Cut-out scaled by `scale` (<=1.5), bottom of the photo at or below the frame bottom, pressed to one edge."""
+    src = cut(key)
+    a = src.getchannel('A')
+    l, t, r, b = a.getbbox()
+    im = src.crop((l, 0, r, src.height))
+    im = im.resize((int(im.width * scale), int(im.height * scale)), Image.LANCZOS)
+    im = im.filter(ImageFilter.UnsharpMask(radius=1.6, percent=80, threshold=2))
+    hair = CUT[key][2] * scale
+    y = int(top - hair)
+    if y + im.height < H:          # never leave a gap under the body
+        y = H - im.height
+    x = W - im.width - margin if side == 'right' else margin
+    return paste(canvas, dict(im=im, x=x, y=y, rim=None, shadow=True))
+
+
+def edge_photo(canvas, path, crop, side='left', fade=90, grey=0.0):
+    """A full-height photo panel at the edge (for a face we have no clean cut-out of), its inner side fading into the
+    background. No outline."""
+    im = Image.open(path).convert('RGB').crop(crop)
+    s = H / im.height
+    im = im.resize((int(im.width * s), H), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=1.2, percent=60, threshold=2))
+    if grey:
+        g = ImageOps.grayscale(im).convert('RGB')
+        im = Image.blend(im, g, grey)
+    m = Image.new('L', im.size, 255)
+    d = ImageDraw.Draw(m)
+    for i in range(fade):
+        x = im.width - 1 - i if side == 'left' else i
+        d.line((x, 0, x, H), fill=int(255 * (i / fade) ** 1.4))
+    x = 0 if side == 'left' else W - im.width
+    canvas = canvas.convert('RGB')
+    canvas.paste(im, (x, 0), m)
+    return canvas
+
+
+def side_shade(im, side='left', width=760, k=0.55):
+    """Darken the text side so a box reads at search size."""
+    m = Image.new('L', (W, H), 0)
+    d = ImageDraw.Draw(m)
+    for i in range(width):
+        x = i if side == 'left' else W - 1 - i
+        d.line((x, 0, x, H), fill=int(255 * k * (1 - i / width)))
+    return Image.composite(Image.new('RGB', (W, H), (0, 0, 0)), im, m)
+
+
+def boxes(im, lines, x, y, gap=16, tilt=-4, maxw=600):
+    """2-3 words in tilted boxes, stacked (v54 r5 / Cunha shape). lines: [(text, size, bg, fg)]; each box fits maxw."""
+    for s, size, bg, fg in lines:
+        size = fit(s, 'pop', maxw - 52 - 18 * len(lines), size)
+        r = label(im, s, (x, y), size, bg=bg, fg=fg, f='pop', pad=(26, 12), tilt=tilt)
+        y = r[3] + gap - 18
+        x += 18
+    return im
+
+
+CROWD = (f'{PL}/p2.jpg', (0, 0, 544, 300))   # the jump photo: blue, blurred White Hart Lane crowd
+LANE = (f'{PL}/p10.jpg', None)               # White Hart Lane, wide, from the stand
+
+
+def r13():
+    """Real photos, the v54 round-5 bar."""
+    o = []
+    # A: the clap (proud, looking up) + YOU FORGOT.
+    im = side_shade(bg_photo(*CROWD, blur=8, dark=0.4), 'left')
+    im = edge_person(im, 'clap', 1.38, 'right', top=34)
+    boxes(im, [('YOU', 150, YEL, BLK), ('FORGOT.', 150, YEL, BLK)], 60, 150)
+    o.append((save(im, 'R13', 'a_clap_forgot'), 'A: clap + YOU FORGOT.',
+              'Pairs with "Everyone Forgot How Good Dele Alli Was". Claim, not a number'))
+    # B: the clap + BETTER THAN JUDE?
+    im = side_shade(bg_photo(*CROWD, blur=8, dark=0.4), 'left')
+    im = edge_person(im, 'clap', 1.38, 'right', top=34)
+    boxes(im, [('BETTER', 140, WHT, BLK), ('THAN JUDE?', 120, YEL, BLK)], 40, 170, maxw=640)
+    o.append((save(im, 'R13', 'b_clap_jude'), 'B: clap + BETTER THAN JUDE?',
+              'Pairs with "Was Dele Alli at 20 Better Than Bellingham?". One face, Jude only in words'))
+    # C: Kane hug (joy) + BETTER THAN JUDE?
+    im = side_shade(bg_photo(*LANE, blur=6, dark=0.45), 'left')
+    im = edge_person(im, 'kane', 1.42, 'right', top=20)
+    boxes(im, [('BETTER', 140, WHT, BLK), ('THAN JUDE?', 120, YEL, BLK)], 40, 170, maxw=640)
+    o.append((save(im, 'R13', 'c_kane_jude'), 'C: Kane hug + BETTER THAN JUDE?',
+              'Same promise as B, a goal-celebration face instead of the clap'))
+    # D: Kane hug + AGED 20.
+    im = side_shade(bg_photo(*LANE, blur=6, dark=0.45), 'left')
+    im = edge_person(im, 'kane', 1.42, 'right', top=20)
+    boxes(im, [('AGED 20.', 170, YEL, BLK)], 40, 260, maxw=560)
+    o.append((save(im, 'R13', 'd_kane_aged20'), 'D: Kane hug + AGED 20.',
+              'The prime in 2 words; the title carries the number'))
+    # E: The Overlap face (now, reflective) + WHAT WENT WRONG?
+    im = side_shade(bg_photo(*LANE, blur=9, dark=0.55, grey=True), 'right', k=0.5)
+    im = edge_photo(im, *OVERLAP, side='left')
+    boxes(im, [('WHAT WENT', 112, WHT, BLK), ('WRONG?', 150, RED, WHT)], 610, 200, maxw=640)
+    o.append((save(im, 'R13', 'e_overlap_wrong'), 'E: The Overlap face + WHAT WENT WRONG?',
+              'Pairs with "18 Goals at 20. So What Went Wrong for Dele?". The fall/mystery angle 11 of 14 Dele videos sell'))
+    # F: The Overlap face + HE HAD IT ALL
+    im = side_shade(bg_photo(*LANE, blur=9, dark=0.55, grey=True), 'right', k=0.5)
+    im = edge_photo(im, *OVERLAP, side='left')
+    boxes(im, [('HE HAD', 140, WHT, BLK), ('IT ALL.', 150, YEL, BLK)], 640, 200, maxw=620)
+    o.append((save(im, 'R13', 'f_overlap_hadit'), 'F: The Overlap face + HE HAD IT ALL.',
+              'Same face as E, a sadder claim instead of a question'))
+    # G: The Overlap face, half grey (a fading prime) + 18 AT 20
+    im = side_shade(bg_photo(*LANE, blur=9, dark=0.55, grey=True), 'right', k=0.5)
+    im = edge_photo(im, *OVERLAP, side='left', grey=0.7)
+    boxes(im, [('18 GOALS', 130, YEL, BLK), ('AT 20.', 150, WHT, BLK)], 620, 200, maxw=630)
+    o.append((save(im, 'R13', 'g_overlap_18'), 'G: The Overlap face, washed out + 18 GOALS AT 20.',
+              'Number test (numbers scored worst in the research); kept as a control'))
+    # H: then | now, two real photos
+    im = bg_photo(*CROWD, blur=8, dark=0.35)
+    im = edge_person(im, 'clap', 1.12, 'left', top=110, margin=40)
+    im = edge_photo(im, OVERLAP[0], OVERLAP[1], side='right', grey=1.0)
+    d = ImageDraw.Draw(im)
+    d.polygon([(W - 571 - 6, 0), (W - 571 + 6, 0), (W - 571 - 18, H), (W - 571 - 30, H)], fill=YEL)
+    label(im, 'AGED 20', (40, 40), 80, bg=YEL, tilt=-4)
+    label(im, 'NOW', (W - 300, 560), 90, bg=WHT, tilt=-4)
+    o.append((save(im, 'R13', 'h_then_now'), 'H: then | now (clap, colour | The Overlap, grey)',
+              'Two faces: breaks the one-face rule on purpose, the then-vs-now shape (4 of 38)'))
+    # I: Player of the Month smile + PRIME DELE
+    im = side_shade(bg_photo(*CROWD, blur=8, dark=0.4), 'left')
+    im = edge_person(im, 'potm', 1.48, 'right', top=24)
+    boxes(im, [('PRIME', 160, YEL, BLK), ('DELE.', 160, WHT, BLK)], 60, 150)
+    o.append((save(im, 'R13', 'i_potm_prime'), 'I: Player of the Month smile + PRIME DELE.',
+              'Real award photo; the old title in 2 words'))
+    # J: the clap on the Palace volley frame (real) + AT 19.
+    im = side_shade(bg_photo(f'{PL}/g_volley.jpg', None, blur=3, dark=0.35), 'left', k=0.4)
+    im = edge_person(im, 'clap', 1.38, 'right', top=34)
+    boxes(im, [('THAT', 130, WHT, BLK), ('VOLLEY.', 150, YEL, BLK)], 60, 170)
+    o.append((save(im, 'R13', 'j_clap_volley'), 'J: clap on the Palace volley frame + THAT VOLLEY.',
+              'The video\'s first 30 s; the volley picture sits behind him'))
+    return o
+
+
+ROUNDS = {'R2': r2, 'R3': r3, 'R4': r4, 'R5': r5, 'R6': r6, 'R7': r7, 'R8': r8, 'R9': r9, 'R13': r13}
 
 
 def sheet(rnd, opts):
