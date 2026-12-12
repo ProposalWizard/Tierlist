@@ -18,6 +18,6 @@ for i,r in enumerate(D['rows']):
     t2,e2=env(int(SR*.05),90);add(tf,.5*np.random.RandomState(k).randn(len(t2))*e2*.5)
     note=523.25*2**((pent[k%5]+12*(k//5))/12)
     t3,e3=env(int(SR*.5),7);add(tf+.02,.35*(np.sin(2*np.pi*note*t3)+.4*np.sin(2*np.pi*2*note*t3))*e3)
-n=int(SR*1.6);t=np.arange(n)/SR;ch=sum(np.sin(2*np.pi*f*t) for f in (523.25,659.25,783.99,1046.5));add(9.55,.4*ch*np.exp(-t*3.2))
+n=int(SR*1.6);t=np.arange(n)/SR;ch=sum(np.sin(2*np.pi*f*t) for f in (523.25,659.25,783.99,1046.5));add(D['tot']+.05,.4*ch*np.exp(-t*3.2))
 y=np.clip(y/np.abs(y).max()*.85,-1,1);w=wave.open(H+'/a2.wav','wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((y*32767).astype(np.int16).tobytes());w.close()
 subprocess.run(['ffmpeg','-v','error','-y','-i',H+'/v2.mp4','-i',H+'/a2.wav','-c:v','copy','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',H+'/b-squad-mancity-chelsea.mp4'],check=True);print('ok')
