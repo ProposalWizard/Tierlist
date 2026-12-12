@@ -83,9 +83,20 @@ async def main(cmd, *args):
         async for where, a in walk(fr, kb):
             if getattr(a, 'type', 'file') != 'file': continue
             async for c in await fr.sdk.comments.index(A, a.id):
-                if c.completed_at is None and not c.text.startswith(('TITLE:', 'CAPTION:')):
+                if c.completed_at is None and not c.text.startswith(('TITLE:', 'CAPTION:', 'UPLOAD COPY', 'QUIZ')):
                     n += 1; print(f'{c.id} | {where}/{a.name} | {c.timestamp} | {c.text}')
         print(f'{n} open')
+    elif cmd == 'note':
+        # note <week> <video> <kind> <name contains> <text file>: post the upload copy (or a quiz) as a comment on the NEWEST
+        # file whose name contains <name contains>, so we can always see what each upload went out with (Harry, 12 Dec 2026)
+        from frameio.comments import CreateCommentParamsData
+        week, video, kind, part, tfile = args
+        v = await folder(fr, await folder(fr, await folder(fr, kb, week), video), KINDS[kind]); best = None
+        async for where, a in walk(fr, v):
+            if getattr(a, 'type', 'file') == 'file' and part in a.name and (best is None or str(a.created_at) > str(best.created_at)): best = a
+        assert best, f'no file with {part!r}'
+        await fr.sdk.comments.create(A, best.id, data=CreateCommentParamsData(text=open(tfile).read().strip()))
+        print('noted on', best.name, best.created_at, f'https://next.frame.io/project/{PROJECT}/view/{best.id}')
     elif cmd == 'done':
         from frameio.comments import UpdateCommentParamsData
         await fr.sdk.comments.update(A, args[0], data=UpdateCommentParamsData(completed=True))

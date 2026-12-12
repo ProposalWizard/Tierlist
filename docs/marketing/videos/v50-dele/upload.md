@@ -27,3 +27,12 @@ dele alli, prime dele alli, dele alli 2016/17, dele alli goals, dele alli skills
 
 ## Thumbnails (Test & Compare) — on Frame.io, December Week 2 / 005 Dele Alli / Thumbnails
 A: PRIME (T4_prime.jpg) · B: white chart (T5b_chart_white.jpg) · C: artistic (T6_tifo.jpg)
+
+## Quiz (long)
+Question: Before he turned 21, how many Premier League goals did Dele have a hand in?
+A) 25
+B) 32
+C) 40 (correct)
+D) 51
+Show from 0:52 ("So how good were his numbers, really?"), hide at 1:05, just before he says "40" (1:06). 13 s on screen.
+Backup if YouTube allows a second one: Bellingham's first season at Real Madrid, aged 20: how many league goals? A) 9  B) 14  C) 19 (correct)  D) 24. Show 1:54 (the reveal), hide 2:02, before "19" (2:03).
