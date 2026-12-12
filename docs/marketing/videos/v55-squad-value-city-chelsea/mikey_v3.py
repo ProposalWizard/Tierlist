@@ -38,19 +38,20 @@ ROW_Y0, ROW_STEP, BH = 560, 96, 31                       # row centres 560 + 96 
 X0, X1, BLK = 150, 930, 160                              # bar ends and the value block width
 FILL = 1.6
 B = 60 / 132                                             # our v53 house track (own-made, 132 bpm); the beat drops at beat 4
-STARTS_BOTTOM_UP = [B * (4 + 2 * k) for k in range(11)]   # a row on every second beat from the drop
+# Harry, 12 Dec 2026: "why always taking seconds to get into it": the music starts AT the drop (track beat 4), so the
+# first row fills from frame 1; rows on every second beat after that.
+AUDIO_OFF = 4 * B
+STARTS_BOTTOM_UP = [B * 2 * k for k in range(11)]
 START = {10 - k: t for k, t in enumerate(STARTS_BOTTOM_UP)}
-TOTAL = STARTS_BOTTOM_UP[-1] + FILL + 1.9
+TOTAL = STARTS_BOTTOM_UP[-1] + FILL + 1.4
 
 NO_GLOW = False
 def ease(x, p=2.2): x = min(1, max(0, x)); return 1 - (1 - x) ** p
 def yc(i): return ROW_Y0 + ROW_STEP * i
 
 def background():
-    im = Image.new("RGBA", (W, H), BG + (255,)); g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(g)
-    for x in range(0, W, 90): d.line([(x, 0), (x, H)], fill=GRID, width=2)
-    for y in range(0, H, 90): d.line([(0, y), (W, y)], fill=GRID, width=2)
-    im.alpha_composite(g); d = ImageDraw.Draw(im)
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(g)
+    d = ImageDraw.Draw(im)                                   # (the grid is drawn per frame, drifting)
     for nm, cx in (("Man City", W / 2 - 58), ("Chelsea", W / 2 + 58)):
         d.ellipse([cx - 64, 120, cx + 64, 248], fill=WHITE, outline=(205, 212, 222), width=3); b = pr.badge(nm, 104); im.alpha_composite(b, (int(cx - b.width / 2), int(184 - b.height / 2)))
     d.text((W / 2, 300), "SQUAD VALUE", font=ANT(84), fill=INK, anchor="mm")
@@ -60,7 +61,14 @@ def background():
         ImageDraw.Draw(lay).rounded_rectangle([X0, y - BH, X1, y + BH], radius=14, fill=EMPTY); im.alpha_composite(lay)
     d.text((W / 2, H - 80), "K N O W I T B A L L", font=INT(26, "Bold"), fill=INK, anchor="mm")
     return im
-BASE = background()
+BASE = background(); BASE_FG = BASE
+def grid_layer():
+    g = Image.new("RGBA", (W + 90, H + 90), (0, 0, 0, 0)); d = ImageDraw.Draw(g)
+    for x in range(0, W + 90, 90): d.line([(x, 0), (x, H + 90)], fill=GRID, width=2)
+    for y in range(0, H + 90, 90): d.line([(0, y), (W + 90, y)], fill=GRID, width=2)
+    return g
+GRIDL = grid_layer()
+def beat_pulse(T): return math.exp(-((T % B) / 0.11))        # 1 on each beat, falling away (always something moving)
 
 def head(pid, size=124):
     p = Image.open(f"{WK}/faces/{pid}.png").convert("RGBA"); p = p.crop(p.getbbox())
@@ -83,7 +91,9 @@ def text_img(t, font, fill):
     lay = Image.new("RGBA", (w, h), (0, 0, 0, 0)); ImageDraw.Draw(lay).text((4, h / 2), t, font=font, fill=fill, anchor="lm"); return lay
 
 def frame(T):
-    im = BASE.copy(); d = ImageDraw.Draw(im); th = ta = 0
+    im = Image.new("RGBA", (W, H), BG + (255,)); o = int(T * 28) % 90
+    im.alpha_composite(GRIDL.crop((o, o, o + W, o + H))); im.alpha_composite(BASE_FG); d = ImageDraw.Draw(im); th = ta = 0
+    bp = beat_pulse(T)
     for i, (hn, hv, _, an, av, _) in enumerate(ROWS):
         y = yc(i); u = (T - START[i]) / FILL; q = ease(u); h, a = hv * q, av * q; th += h; ta += a
         share = hv / (hv + av); split = X0 + BLK + (X1 - X0 - 2 * BLK) * share
@@ -121,13 +131,15 @@ def frame(T):
             while ImageDraw.Draw(im).textlength(money(max(val, 1) if val < 1 else val), font=ANT(fs)) > BLK - 22 and fs > 30: fs -= 2
             t = text_img(money(val), ANT(int(fs * s)), ink); im.alpha_composite(t, (int(cx - t.width / 2), int(y - t.height / 2 + 1)))
         d = ImageDraw.Draw(im)
-        hh, ha = HEADS[i]
+        hh, ha = HEADS[i]; k = 1 + 0.035 * bp                # heads bounce a little on every beat
+        if bp > 0.05: hh = hh.resize((int(hh.width * k), int(hh.height * k)), Image.BILINEAR); ha = ha.resize((int(ha.width * k), int(ha.height * k)), Image.BILINEAR)
         im.alpha_composite(hh, (int(X0 - hh.width + 14), int(y + BH - hh.height + 8)))
         im.alpha_composite(ha, (int(X1 - 14), int(y + BH - ha.height + 8)))
         d = ImageDraw.Draw(im)
     # the top bar is a tug of war: it splits by the running totals (50/50 at the start)
     x0, x1, y0, y1 = 160, W - 160, 356, 432
-    sp = x0 + (x1 - x0) * (min(0.7, max(0.3, th / (th + ta))) if th + ta > 0 else 0.5)
+    share = th / (th + ta) if th + ta > 0 else 0.5; share = 0.5 + (share - 0.5) * min(1, (th + ta) / 300)   # eases in, no jump at the start
+    sp = x0 + (x1 - x0) * min(0.7, max(0.3, share))
     d.rounded_rectangle([x0, y0, x1, y1], radius=16, fill=CHE); d.rounded_rectangle([x0, y0, sp + 16, y1], radius=16, fill=CITY); d.rectangle([sp - 16, y0, sp, y1], fill=CITY)
     d.text(((x0 + sp) / 2, (y0 + y1) / 2 + 2), "MAN CITY", font=ANT(52), fill=NAVY, anchor="mm")
     d.text(((sp + x1) / 2, (y0 + y1) / 2 + 2), "CHELSEA", font=ANT(52), fill=WHITE, anchor="mm")
@@ -138,7 +150,7 @@ def frame(T):
             g = Image.new("RGBA", (x1 - x0 + 80, 200), (0, 0, 0, 0)); ImageDraw.Draw(g).rounded_rectangle([40, 40, g.width - 40, 160], radius=26, fill=(255, 205, 60, 190))
             im.alpha_composite(g.filter(ImageFilter.GaussianBlur(18)), (x0 - 40, ty - 40)); d = ImageDraw.Draw(im)
         d.rounded_rectangle([x0, ty, x1, ty + 120], radius=26, fill=col)
-        s = 1 + 0.12 * math.exp(-max(0, T - STARTS_BOTTOM_UP[-1] - FILL) / 0.15) if win else 1
+        s = (1 + 0.12 * math.exp(-max(0, T - STARTS_BOTTOM_UP[-1] - FILL) / 0.15) + 0.04 * bp) if win else 1 + 0.02 * bp
         t = text_img(money(val), ANT(int(88 * s)), ink); im.alpha_composite(t, (int((x0 + x1) / 2 - t.width / 2), int(ty + 60 - t.height / 2)))
         d = ImageDraw.Draw(im)
     return im.convert("RGB")
@@ -189,7 +201,7 @@ def mix(path):
     tr = REPO + "/.recordings/v53-every-city-chelsea/track.wav"
     if not os.path.exists(tr): subprocess.run([sys.executable, REPO + "/docs/marketing/videos/v53-every-city-chelsea/music.py"], check=True)
     w = wave.open(tr); mus = np.frombuffer(w.readframes(w.getnframes()), np.int16).reshape(-1, 2).astype(np.float32) / 32768; w.close()
-    out = mus[:int(TOTAL * SR)].copy() * 0.8
+    a0 = int(AUDIO_OFF * SR); out = mus[a0:a0 + int(TOTAL * SR)].copy() * 0.8      # start at the drop
     def put(x, t, g):
         i = int(round(t * SR)); n = min(len(x), len(out) - i)
         if n > 0: out[i:i + n] += (x[:n] * g)[:, None]
