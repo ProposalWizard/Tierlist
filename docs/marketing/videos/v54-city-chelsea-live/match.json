@@ -468,15 +468,6 @@
    "b": 3,
    "team": "home",
    "source": "ESPN feed: shots assisted"
-  },
-  {
-   "at": "after:m9",
-   "kind": "bigstat",
-   "min": 8.0,
-   "kicker": "CHELSEA TONIGHT",
-   "big": "3 / 3",
-   "line": "3 SHOTS ON TARGET. 3 GOALS. 0 SAVES.",
-   "source": "ESPN, full time"
   }
  ],
  "stat_cards": [

@@ -69,17 +69,20 @@
   {
    "from": "two of those goals look like they were planned",
    "to": "complete chaos",
-   "after": 526
+   "after": 526,
+   "face": true
   },
   {
    "from": "in all three a city defender lost",
    "to": "meant to be marking",
-   "after": 553
+   "after": 553,
+   "face": true
   },
   {
    "from": "let's not even mention how this was the week",
    "to": "came out swinging",
-   "after": 565
+   "after": 565,
+   "face": true
   }
  ],
  "vo_stats": [
@@ -100,15 +103,22 @@
   },
   {
    "from": "city",
+   "to": "city",
+   "after": 803.5,
+   "_why": "Frame.io 5060: cut the pause between city and won"
+  },
+  {
+   "from": "won 13 corners",
    "to": "at the other",
-   "after": 803.5
+   "after": 806
   }
  ],
  "vo_m2": [
   {
    "from": "and to be fair to Maresco",
    "to": "started the first half slow",
-   "after": 833
+   "after": 833,
+   "face": true
   },
   {
    "from": "cities first big chance came at 30 minutes watch",
@@ -137,7 +147,8 @@
   {
    "from": "He never misses this one",
    "to": "He never misses this one",
-   "after": 945
+   "after": 945,
+   "face": true
   }
  ],
  "vo_m4": [
@@ -183,7 +194,8 @@
   {
    "from": "you would have bet your life savings",
    "to": "scoring that",
-   "after": 1087
+   "after": 1087,
+   "face": true
   },
   {
    "from": "He missed City's first big chance",

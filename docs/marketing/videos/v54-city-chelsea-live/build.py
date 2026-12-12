@@ -59,6 +59,8 @@ def cue(words, phrase, end=True):
     if "|" in phrase: pass
     print(f"  cue not heard: {phrase!r}"); return None
 
+TAIL = 0.6   # seconds of picture after the voice ends (Frame.io 12 Dec: "cut this dead space"; was 2.5)
+
 def time_holds(sp, words, voff, start):
     """moment "analysis" holds with "until": "<words>" stretch so the play restarts just after those words are said;
     a drawing with "at_word" appears as its words are said; "lead_until" freezes the first frame until its words.
@@ -453,12 +455,13 @@ def plan_long(m, W=1920, H=1080):
         vo = find(f"vo_{k}"); wav = words = None; vd = 0
         if vo: wav, vd, words = voice(vo)
         still = f"{LIVE}/still_{k}.jpg"; seq = stills_of(k)
-        parts = [("card", 1.1, None)] + ([("tele", 2.5, q) for q in seq] if seq else ([("still", 2.6, still)] if os.path.exists(still) else []))
+        # no silent title card before a moment (Frame.io 12 Dec: "really bad graphic", "graphic with no voice - no fluff")
+        parts = ([("card", 1.1, None)] if m.get("moment_cards") else []) + ([("tele", 2.5, q) for q in seq] if seq else ([("still", 2.6, still)] if os.path.exists(still) else []))
         if words: plan, lead = time_holds(sp, words, 0.35, sum(p[1] for p in parts)); plan = lead + plan
         else: plan = P3.shots(sp, W, H, long=True)
         if words:   # the voice is shorter than the pictures: cut the replay tail (keep the real-speed play and 2.5 s after the voice)
             last_live = max((j for j, p in enumerate(plan) if P3.is_live(p)), default=0)
-            keep = max(last_live + int(0.6 * FPS), int((vd + 0.35 + 2.5 - sum(p[1] for p in parts)) * FPS))
+            keep = max(last_live + int(0.6 * FPS), int((vd + 0.35 + TAIL - sum(p[1] for p in parts)) * FPS))
             plan = plan[:max(1, keep)]
         pd = len(plan) / FPS
         need = vd + 0.6 - sum(p[1] for p in parts) - pd   # voice longer than the pictures: slow the replay's top view down
@@ -469,7 +472,9 @@ def plan_long(m, W=1920, H=1080):
             r0 = sp.get("replay", {}).get("from", max(0, mo_d - 4)); r1 = sp.get("replay", {}).get("to", mo_d); seg = int((r1 - r0) / 0.5 * FPS)
             cams = ["goal", "tv", "behind", "top"]
             extra = [(r0 + (j % seg) * 0.5 / FPS, cams[(j // seg) % 4], True, arr, None) for j in range(n)]
+        fj = f"{LIVE}/vo_{k}.face.json"; fr = json.load(open(fj)) if (vo and os.path.exists(fj) and os.path.exists(f"{LIVE}/vo_{k}_v.mp4")) else []
         secs.append(dict(kind="moment", i=i, id=k, spec=sp, parts=parts, still=still, plan=plan + extra, wav=wav, words=words,
+                         face_ranges=fr, face_src=f"{LIVE}/vo_{k}_v.mp4" if fr else None,
                          dur=sum(p[1] for p in parts) + (len(plan) + len(extra)) / FPS, voff=0.35))
         secs += extra_secs(m, f"after:{k}")
     if len(ids) == 1: secs += stats_block()
@@ -572,6 +577,8 @@ def render_frame(secs, specs, caps, m, gi, W, H, face, moments, short=False):
         if part and part[0] == "card": im = card_moment(m, s["i"], sp, part[1], W, H, len(m["moments"]))
         elif part and part[0] == "still": im = card_still(m, part[3], part[1], part[2], W, H)
         elif part and part[0] == "tele": im = card_still(m, part[3], part[1], part[2], W, H, quick=True)
+        elif s.get("face_ranges") and any(a_ <= u - s.get("voff", 0) <= b_ for a_, b_ in s["face_ranges"]):   # he said it to camera
+            im = face.get(s["face_src"], int(round((u - s.get("voff", 0)) * FPS)))
         else:
             idx = min(len(s["plan"]) - 1, int((u - acc) * FPS))
             mo = moments.setdefault(s["id"], P3.Moment(sp, m)); im = P3.plan_frame(mo, s["plan"][idx], W, H)
@@ -766,7 +773,8 @@ def mix_long(secs, total, out_wav):
     for s in secs:
         if s.get("wav"):
             st = s["t0"] + s.get("voff", 0); ins += ["-i", s["wav"]]; n = len(ins) // 2 - 1
-            fl.append(f"[{n}:a]adelay={int(st * 1000)}|{int(st * 1000)},apad[v{n}]"); vi.append(f"[v{n}]")
+            # each clip levelled on its own first (Frame.io 12 Dec: "make sure my voice is same volume throughout")
+            fl.append(f"[{n}:a]loudnorm=I=-17:TP=-2:LRA=7,aresample=48000,adelay={int(st * 1000)}|{int(st * 1000)},apad[v{n}]"); vi.append(f"[v{n}]")
     ins += ["-stream_loop", "-1", "-i", music]; mn = ins.count("-i") - 1
     cold = next((s["t0"] + s["dur"] for s in secs if s["kind"] == "coldfreeze"), 0)
     terms = [f"0.5*clip((t-{a:.2f})/0.3,0,1)*clip(({b:.2f}-t)/0.3,0,1)" for a, b in music_windows(secs, total)]

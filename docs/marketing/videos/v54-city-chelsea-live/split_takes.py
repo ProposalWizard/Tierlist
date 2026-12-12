@@ -139,8 +139,21 @@ def hand(src, plan_file):
         for p in pieces:   # a piece may come from another recording (re-records): "src" relative to the main one's folder
             ps = os.path.join(os.path.dirname(os.path.dirname(src)), p["src"]) if p.get("src") else src
             t = find_piece(transcribe(ps) if ps != src else words, p); t["src"] = ps; parts.append(t)
-        for t in parts: print(f"{stem:9s} {t['t0'] - 0.25:7.2f}-{t['t1'] + 0.35:7.2f} | {t['text']}")
-        if "--plan" not in sys.argv: print(cut(src, stem, parts, stem in FACECAM))
+        for t, p in zip(parts, pieces): t["face"] = bool(p.get("face"))
+        for t in parts: print(f"{stem:9s} {t['t0'] - 0.25:7.2f}-{t['t1'] + 0.35:7.2f} {'FACE' if t['face'] else '    '} | {t['text']}")
+        if "--plan" in sys.argv: continue
+        print(cut(src, stem, parts, stem in FACECAM))
+        fj = f"{LIVE}/{stem}.face.json"
+        if stem not in FACECAM and any(t["face"] for t in parts):
+            # lines he said to camera (Frame.io 12 Dec: "whenever I said I'm gonna do it to camera it's usable"): the same cut as
+            # video, plus where in the voice file his face should show
+            print(cut(src, stem + "_v", parts, True)); rng, acc = [], 0.0
+            for t in parts:
+                d = (t["t1"] + 0.35) - (t["t0"] - 0.25)
+                if t["face"]: rng.append([round(acc + 0.1, 2), round(acc + d - 0.1, 2)])
+                acc += d
+            json.dump(rng, open(fj, "w"))
+        elif os.path.exists(fj): os.remove(fj)
 
 if __name__ == "__main__" and "--hand" in sys.argv:
     hand(sys.argv[1], sys.argv[sys.argv.index("--hand") + 1])
