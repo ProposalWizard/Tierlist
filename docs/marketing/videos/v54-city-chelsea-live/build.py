@@ -919,10 +919,10 @@ def build(kind, out=None, jobs=4, plan_only=False):
         if b <= a: continue
         rc = [[(round(w[0] - s["t0"], 3), round(w[1] - s["t0"], 3), w[2]) for w in c] for c in caps if _cap_in(c, s["t0"], s["t0"] + s["dur"])]
         mid = s.get("id", ""); mf = f"{HERE}/moments/{str(mid).split('_')[0]}.json"
-        key = json.dumps([kind, i, {k: v for k, v in s.items() if k != "t0"}, rc, _mkey(m, s["kind"]), open(mf).read() if os.path.exists(mf) else "", b - a],
+        key = json.dumps([kind, {k: v for k, v in s.items() if k != "t0"}, rc, _mkey(m, s["kind"]), open(mf).read() if os.path.exists(mf) else "", b - a],
                          default=str, sort_keys=True)
         if os.environ.get("V54_KEYDUMP"): open(os.environ["V54_KEYDUMP"], "a").write(key + "\n"); continue
-        part = f"{LIVE}/cache/sec/{kind}-{i:02d}-{s['kind']}-{hashlib.sha1(key.encode()).hexdigest()[:12]}.mp4"
+        part = f"{LIVE}/cache/sec/{kind}-{s['kind']}-{hashlib.sha1(key.encode()).hexdigest()[:12]}.mp4"
         parts.append(part)
         if os.path.exists(part) and not (REDO & {s["kind"], str(mid), str(mid).split("_")[0]}): continue
         args.append((secs, specs, caps, m, a, b, W, H, part, short))
