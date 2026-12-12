@@ -325,7 +325,8 @@ def dele_vs_q(t, u, dur):
 _STC = {}
 def stream_card(w):
     if w not in _STC:
-        S = m_stream(0, 1.0, 3.0).convert('RGB'); h = int(w * 0.75); S = S.crop((60, 100, 1380, 1090)).resize((w, h), Image.LANCZOS)
+        h = int(w * 0.75); S = Image.open(f'{REC}/v50-dele/src/dele_stream.jpg').convert('RGB').resize((w, h), Image.LANCZOS)   # v8: the real stream still, not the POTM cut-out
+        dd = ImageDraw.Draw(S); dd.rounded_rectangle([10, 10, 70, 36], 6, fill=RED); dd.text((40, 23), 'LIVE', font=PX(18), fill=WHITE, anchor='mm')
         L = Image.new('RGBA', (w + 28, h + 28), (250, 250, 246, 255)); L.paste(S, (14, 14)); _STC[w] = C.shadowed(L)
     return _STC[w]
 def roadmap4(t, u, dur):
@@ -369,7 +370,7 @@ def post_card():
 _GRID = {}
 def pl_post_extra(im, t, u, dur):
     """The Premier League post: ten prints land on the left over the replay, then the quote and the reach."""
-    a0, e = p_end(5) + 0.05, p_start(7) - 0.3        # the no-voice gap where the post lives
+    a0, e = at('happened next') + 0.65, p_start(7) - 0.3        # the no-voice gap where the post lives
     if t > e + 0.5: return
     out = max(0.0, t - e) / 0.5
     for i in range(10):
@@ -593,7 +594,7 @@ def questions():
         if q <= 0: return
         stamp(im, txt, q, cx, cy, size=64, bg=col, fg=WHITE, rot=-4 if col == RED else 4, name='io' + txt)
     def f(t, u, dur):
-        i = max([k for k, s in enumerate(starts) if s <= t] or [0]); s0 = starts[i] if t >= starts[0] else t - u; q = t - s0
+        i = max([k for k, s in enumerate(starts) if s <= t] or [0]); s0 = starts[i] if i > 0 else t - u; q = t - s0   # v8: Poch popped in twice (scene start, then the word)
         if i == 0:
             im = fx.tifo_bg().convert('RGBA')
             pop_print(im, 'q_poch', q, 560, 520, -4, 560); tag(im, 'OUT', q - 0.5, 560, 860, RED)
@@ -622,9 +623,10 @@ def FREEDOM(t, u, dur):
     OVR['Garth Crooks'] = 1e9; im = rgba(S3.palace_replay(t, 2.2 + u * 0.55, dur)); OVR.pop('Garth Crooks', None)
     C.illus(im); return im.convert('RGB')
 def WRONG(t, u, dur):
-    im = photo_full('p9', u, max(dur, 2.0), 0.35, 0.15)
-    big(im, (W / 2, H / 2 - 20), 'SO WHAT WENT WRONG?', int(110 * min(1, back_out(u / 0.35))) or 10, WHITE)
-    credit(im); return im.convert('RGB')
+    im = fx.tifo_bg().convert('RGBA')                               # v8 note: the Gary Neville podcast picture, as a print
+    pop_print(im, 'q_neville_wide', u + 0.3, W / 2, 440, -3, 600)
+    big(im, (W / 2, 870), 'SO WHAT WENT WRONG?', int(100 * min(1, back_out(u / 0.35))) or 10, WHITE)
+    credit(im, 'Interview: The Overlap'); return im.convert('RGB')
 
 
 # ================================================================== captions (Harry, Frame.io: "why is there no captions in the whole video now???")
@@ -684,7 +686,7 @@ SHOTS = [
     (P(3) - 0.35, cam_shot(3, intro=rewind), None),
     (P(4) - 0.1, dele_vs_q, 'flip'),
     (P(5) - 0.1, roadmap4, 'whip'),
-    (P(6) - 0.1, replay, 'net'),
+    (at('happened next') + 0.8, replay, 'net'),        # pinned to the end of 'what happened next' (a gap line has no words to time it)
     (P(8) - 0.1, S3.chelsea_3d, 'runner'),
     (P(9) - 0.1, S3.real_madrid, 'whip'),
     (P(10) - 0.05, None, None),            # freeze of the Real Madrid board (filled below)
@@ -697,7 +699,7 @@ SHOTS = [
     (P(17) - 0.1, FREEDOM, None),        # his line over the flick, so his face never jumps from one take to the next
     (P(18) - 0.1, europe, 'runner'),
     (P(19) - 0.1, reveal, 'net'),
-    (P(20) - 0.1, comments_then_vs, 'flip'),
+    (P(20) + 1.5, comments_then_vs, 'flip'),            # v8 note: his voice starts on the reveal, the reveal plays under 'The comments under every Dele video'
     (P(23) - 0.15, cam_shot(23), 'flip'),
     # (the Everton -> Ballon d'Or montage is cut: v7 2:27 "just cut this section")
     (P(25) - 0.1, WRONG, None),          # was his face: a different take right after another face take = a visible jump
@@ -778,18 +780,18 @@ def render_part(args):
 
 SFX = f'{REC}/v31v7sfx'
 WHOOSH = {'whip': 'whoosh_light.mp3', 'flip': 'whoosh_light.mp3', 'net': 'goal-net.mp3', 'runner': 'whoosh_light.mp3', 'ball': 'kick.mp3', 'keeper': 'whoosh_hit.mp3'}
-VOICE_CHAIN = ('highpass=f=80,deesser=i=0.35,equalizer=f=180:t=q:w=1:g=2,equalizer=f=3500:t=q:w=1.2:g=-2,'
-               'acompressor=threshold=-20dB:ratio=3:attack=8:release=160:makeup=2')
+VOICE_CHAIN = ('highpass=f=80,deesser=i=0.5,equalizer=f=180:t=q:w=1:g=1,equalizer=f=3500:t=q:w=1.2:g=-2,'
+               'acompressor=threshold=-22dB:ratio=2:attack=12:release=220:makeup=1')
 def room_tone():
     """Harry's own room noise (cut by cam_takes.py from the quietest gap of the raw take), so cuts never drop to digital zero."""
     rt = (CAMFILE or '') + '.roomtone.wav'
     return rt if CAMFILE and os.path.exists(rt) else None
 def loudnorm2(src, out, extra=[]):
     """Two-pass loudnorm to -14 LUFS integrated, -1 dBTP."""
-    r = subprocess.run(['ffmpeg', '-hide_banner', '-y', '-i', src, '-af', 'loudnorm=I=-14:TP=-1:LRA=11:print_format=json', '-f', 'null', '-'],
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-y', '-i', src, '-af', 'loudnorm=I=-16:TP=-1:LRA=11:print_format=json', '-f', 'null', '-'],
                        capture_output=True, text=True).stderr
     m = json.loads(r[r.rindex('{'):r.rindex('}') + 1])
-    af = (f"loudnorm=I=-14:TP=-1:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
+    af = (f"loudnorm=I=-16:TP=-1:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
           f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-af', af, '-ar', '48000', *extra, out], check=True)
 def music_bed(music, out, low=0.13, high=0.36):
