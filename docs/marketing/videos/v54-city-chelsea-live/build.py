@@ -112,7 +112,7 @@ FIX = {"haaland": "Haaland", "holland": "Haaland", "harland": "Haaland", "palmer
        "rodri": "Rodri", "enzo": "Enzo", "caicedo": "Caicedo", "cucurella": "Cucurella", "colwill": "Colwill", "neto": "Neto",
        "colwell": "Colwill", "coldwell": "Colwill", "nito": "Neto", "rodgers": "Rogers", "donarama": "Donnarumma", "meerska's": "Maresca's",
        "meerska": "Maresca", "meirsk": "Maresca", "chavaria": "Chavarría", "ndairai": "Ndiaye", "indiye": "Ndiaye", "paelstra": "Palestra",
-       "martinez": "Martínez", "estevao": "Estêvão", "guehi": "Guéhi", "lavia": "Lavia", "semenyo": "Semenyo", "alonso": "Alonso"}
+       "martinez": "Martínez", "harlan's": "Haaland's", "harlan": "Haaland", "estevao": "Estêvão", "guehi": "Guéhi", "lavia": "Lavia", "semenyo": "Semenyo", "alonso": "Alonso"}
 PAIRS = {("dona", "rama"): "Donnarumma"}
 def fix_words(ws):
     out = []; ws = list(ws); i = 0; merged = []
@@ -355,7 +355,7 @@ def card_halves(m, x, t, W, H):
     for k, (lab, v) in enumerate(((x.get("a_label", "FIRST HALF"), x.get("a", 0)), (x.get("b_label", "SECOND HALF"), x.get("b", 0)))):
         a = max(0, min(1, (t - 0.4 - k * 0.9) / 0.5))
         if a <= 0: continue
-        cx = W / 2 + (-330 if k == 0 else 330); base = H * 0.80; hmax = H * 0.42; h = max(8, hmax * float(v) / top * F_ease(a))
+        cx = W / 2 + (-330 if k == 0 else 330); base = H * 0.70; hmax = H * 0.36; h = max(8, hmax * float(v) / top * F_ease(a))
         col = (90, 90, 105) if float(v) == 0 else tuple(m["kits"][x.get("team", "home")]["shirt"])
         d.rounded_rectangle([cx - 120, base - h, cx + 120, base], radius=16, fill=col)
         d.text((cx, base - h - 90), str(v), font=font("Anton-Regular", max(8, int(170 * pop(t, 0.4 + k * 0.9)))), fill=WHITE if k == 0 else YEL, anchor="mm")

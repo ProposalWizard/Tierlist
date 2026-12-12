@@ -481,7 +481,7 @@ def board_frame(mo, t, W, H, ana):
             d2.rounded_rectangle([cx - w / 2 - 14, y - 22, cx + w / 2 + 14, y + 24], radius=10, fill=c + (255,))
             d2.text((cx, y), txt, font=ff, fill=(255, 255, 255) if sum(c) < 450 else (16, 16, 24), anchor="mm")
         elif "text" in o:
-            c = col or ACOL["yellow"]; ff = font("Poppins-ExtraBold", 50 if W > H else 54); y = 84 if W > H else 150
+            c = col or ACOL["yellow"]; ff = font("Poppins-ExtraBold", 50 if W > H else 54); y = 100 if W > H else 150
             for ln in wrap(o["text"], ff, W * 0.5):
                 w = d2.textlength(ln, font=ff); d2.rectangle([44, y - 8, 44 + w + 44, y + ff.size + 14], fill=c + (255,))
                 d2.text((66, y + ff.size / 2 + 2), ln, font=ff, fill=(16, 16, 24), anchor="lm"); y += ff.size + 26
