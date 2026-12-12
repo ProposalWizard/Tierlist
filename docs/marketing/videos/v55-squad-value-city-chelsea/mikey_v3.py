@@ -22,9 +22,9 @@ ANT = lambda s: ImageFont.truetype(FA + "Anton.ttf", s)
 INT = lambda s, w="ExtraBold": ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-" + w + ".otf", s)
 _s = importlib.util.spec_from_file_location("pr", REPO + "/docs/marketing/photo-posts/pl_round.py"); pr = importlib.util.module_from_spec(_s); _s.loader.exec_module(pr)
 W, H, FPS = 1080, 1920, 30
-BG = (233, 237, 242); GRID = (20, 30, 60, 16)          # light grey (Harry: "I don't like the purple")
+BG = (150, 212, 140); GRID = (255, 255, 255, 40)        # light green (Harry: "the white still doesn't contrast the bars enough, maybe green is the way")
 CITY = (120, 196, 245); CITY_D = (38, 108, 178); CHE = (28, 78, 196); CHE_D = (10, 28, 96)
-WHITE = (255, 255, 255); NAVY = (10, 30, 70); GREY = (120, 128, 145); EMPTY = (20, 30, 60, 22); INK = (14, 22, 44)
+WHITE = (255, 255, 255); NAVY = (10, 30, 70); GREY = (70, 105, 70); EMPTY = (255, 255, 255, 120); INK = (14, 48, 24)
 
 # Mikey's rows (his values); sofifa ids for the cut-out heads
 ROWS = [("Haaland", 235, "239085", "João Pedro", 105, "252042"), ("Semenyo", 75, "241236", "Neto", 60, "238616"),
@@ -53,16 +53,11 @@ def background():
     for nm, cx in (("Man City", W / 2 - 58), ("Chelsea", W / 2 + 58)):
         d.ellipse([cx - 64, 120, cx + 64, 248], fill=WHITE, outline=(205, 212, 222), width=3); b = pr.badge(nm, 104); im.alpha_composite(b, (int(cx - b.width / 2), int(184 - b.height / 2)))
     d.text((W / 2, 300), "SQUAD VALUE", font=ANT(84), fill=INK, anchor="mm")
-    x0, x1, y0, y1 = 160, W - 160, 356, 432
-    d.rounded_rectangle([x0, y0, W / 2 + 12, y1], radius=16, fill=CITY); d.rounded_rectangle([W / 2 - 12, y0, x1, y1], radius=16, fill=CHE)
-    d.rectangle([W / 2 - 12, y0, W / 2 + 12, y1], fill=CHE); d.rectangle([W / 2 - 12, y0, W / 2, y1], fill=CITY)
-    d.text(((x0 + W / 2) / 2, (y0 + y1) / 2 + 2), "MAN CITY", font=ANT(52), fill=NAVY, anchor="mm")
-    d.text(((W / 2 + x1) / 2, (y0 + y1) / 2 + 2), "CHELSEA", font=ANT(52), fill=WHITE, anchor="mm")
-    d.text((W / 2, 466), "Starting XI", font=INT(28, "Bold"), fill=(80, 88, 105), anchor="mm")
+    d.text((W / 2, 466), "Starting XI", font=INT(28, "Bold"), fill=INK, anchor="mm")
     for i in range(11):   # the empty bar for every row (drawn once)
         y = yc(i); lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         ImageDraw.Draw(lay).rounded_rectangle([X0, y - BH, X1, y + BH], radius=14, fill=EMPTY); im.alpha_composite(lay)
-    d.text((W / 2, H - 80), "K N O W I T B A L L", font=INT(26, "Bold"), fill=(110, 118, 135), anchor="mm")
+    d.text((W / 2, H - 80), "K N O W I T B A L L", font=INT(26, "Bold"), fill=INK, anchor="mm")
     return im
 BASE = background()
 
@@ -129,6 +124,12 @@ def frame(T):
         im.alpha_composite(hh, (int(X0 - hh.width + 14), int(y + BH - hh.height + 8)))
         im.alpha_composite(ha, (int(X1 - 14), int(y + BH - ha.height + 8)))
         d = ImageDraw.Draw(im)
+    # the top bar is a tug of war: it splits by the running totals (50/50 at the start)
+    x0, x1, y0, y1 = 160, W - 160, 356, 432
+    sp = x0 + (x1 - x0) * (min(0.7, max(0.3, th / (th + ta))) if th + ta > 0 else 0.5)
+    d.rounded_rectangle([x0, y0, x1, y1], radius=16, fill=CHE); d.rounded_rectangle([x0, y0, sp + 16, y1], radius=16, fill=CITY); d.rectangle([sp - 16, y0, sp, y1], fill=CITY)
+    d.text(((x0 + sp) / 2, (y0 + y1) / 2 + 2), "MAN CITY", font=ANT(52), fill=NAVY, anchor="mm")
+    d.text(((sp + x1) / 2, (y0 + y1) / 2 + 2), "CHELSEA", font=ANT(52), fill=WHITE, anchor="mm")
     # totals
     ty = yc(11) + 4; win = T >= STARTS_BOTTOM_UP[-1] + FILL
     for (x0, x1), val, col, ink, me in (((200, 520), th, CITY, NAVY, HT >= AT), ((560, 880), ta, CHE, WHITE, AT > HT)):
