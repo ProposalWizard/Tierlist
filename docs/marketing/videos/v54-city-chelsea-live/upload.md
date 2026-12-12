@@ -17,17 +17,17 @@ Is this a marking problem Maresca can coach out of City, or does it come with pl
 Subscribe for more football analysis like this.
 
 0:00 Chelsea's first goal
-0:31 Maresca's weak spot
-2:30 The numbers
-3:15 Where Maresca's plan worked
-5:00 The last twenty minutes
-5:40 Hero and villain
+0:22 Maresca's weak spot
+1:56 The numbers
+2:45 Where Maresca's plan worked
+3:57 The last twenty minutes
+4:42 Hero and villain
 
-Stats: ESPN. Photos: Xabi Alonso by MARCA, CC BY 3.0; Enzo Maresca by Timmy96, CC0. 3D scenes are illustrations made by Knowitball.
+Stats: ESPN. Match stills: broadcast stills used for analysis. News images: The Football Faithful, The False 9, The Independent. Photos: Xabi Alonso by MARCA, CC BY 3.0; Enzo Maresca by Timmy96, CC0. 3D scenes are illustrations made by Knowitball.
 
 #ManCity #Chelsea #PremierLeague #MCICHE #Maresca #XabiAlonso
 
-CHAPTER TIMES ARE FROM THE GUIDE-VOICE RENDER. Re-time them from the final render with Harry's voice before upload.
+Chapter times are from v6 (final, 5:30).
 If thumbnail r4_20 is used, add: "Xabi Alonso photo by DONOSTIA KULTURA, CC BY-SA 2.0".
 If the long video keeps the one broadcast still (Haaland goal), add: "Broadcast still used for analysis."
 
