@@ -943,20 +943,25 @@ def mix_long(secs, total, out_wav):
     # A bed from frame 0 that follows the energy of each section (goals and the cold open highest, facecam lowest),
     # plus a lift wherever no one is speaking.
     # Levels close together and slow 1.2 s ramps, so a section change never sounds like a music "transition" (Frame.io 678).
-    LV = {"coldfreeze": 0.12, "moment": 0.10, "opengfx": 0.09, "stats": 0.09, "title": 0.10, "face": 0.07, "end": 0.30}
-    beds = [f"{LV.get(s['kind'], 0.09 if s['kind'].startswith('x_') else 0.08)}*clip((t-{s['t0'] - 1.2:.2f})/1.2,0,1)*clip(({s['t0'] + s['dur'] + 1.2:.2f}-t)/1.2,0,1)" for s in secs]
+    # v6 (Harry: "way too quiet"): the track is -21.4 LUFS at gain 1, the voice bus -16, so 0.33 puts the bed ~15 dB under speech.
+    LV = {"coldfreeze": 0.45, "moment": 0.36, "opengfx": 0.33, "stats": 0.33, "title": 0.36, "face": 0.28, "end": 0.6}
+    beds = [f"{LV.get(s['kind'], 0.33 if s['kind'].startswith('x_') else 0.30)}*clip((t-{s['t0'] - 1.2:.2f})/1.2,0,1)*clip(({s['t0'] + s['dur'] + 1.2:.2f}-t)/1.2,0,1)" for s in secs]
     g = beds[0]
     for x in beds[1:]: g = f"max({g},{x})"
     # Frame.io 6417 (HARD RULE): no music swelling in at cuts. The lift in long gaps is tiny (about +3 dB) and slow.
-    lifts = [f"0.04*clip((t-{a:.2f})/1.0,0,1)*clip(({b:.2f}-t)/1.0,0,1)" for a, b in music_windows(secs, total, gap=2.0)]
-    if lifts: g = f"{g}+" + "+".join(lifts)
+    lifts = [f"0.41*clip((t-{a:.2f})/1.0,0,1)*clip(({b:.2f}-t)/1.0,0,1)" for a, b in music_windows(secs, total, gap=2.0)]
+    if lifts: g = f"({g})*(1+" + "+".join(lifts) + ")"   # a slow +3 dB in gaps of 2 s or more
+    mute = os.environ.get("V54_MUTE", "")   # stems for measuring: V54_MUTE=voice or music
+    if mute == "music": g = "0"
     # HARD RULE (Harry, Frame.io 6417/3901/2410): the only music is ONE bed. No stings, jingles or music hits, ever.
     srcs = [x for x in ins if isinstance(x, str) and os.sep in x]
     assert not [x for x in srcs if re.search(r"sting|jingle|music.?hit|cut-music|riser|swell", os.path.basename(x), re.I)], "music sting in the mix"
     assert sum(1 for x in srcs if "/music/" in x) == 1, "only one music bed allowed"
     fl.append(f"{''.join(vi)}amix=inputs={len(vi)}:normalize=0,atrim=0:{total:.3f},loudnorm=I=-16:TP=-1.5:LRA=11[voice]")
     fl.append(f"[{mn}:a]atrim=0:{total:.3f},asetpts=PTS-STARTPTS,volume='{g}':eval=frame,afade=t=out:st={max(0, total - 2):.2f}:d=2[mu]")
-    fl.append(f"[voice][mu]amix=inputs=2:normalize=0,atrim=0:{total:.3f}[out]")
+    vg = "0" if mute == "voice" else "1"
+    norm = "" if mute else ",loudnorm=I=-14:TP=-1.5:LRA=11"   # v6: final loudness ~ -14 LUFS integrated
+    fl.append(f"[voice]volume={vg}[vv];[vv][mu]amix=inputs=2:normalize=0,atrim=0:{total:.3f}{norm}[out]")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error"] + ins + ["-filter_complex", ";".join(fl), "-map", "[out]", "-ar", "48000", "-ac", "2", out_wav], check=True)
 
 def mix_audio(secs, total, out_wav, short=False, music=None):
