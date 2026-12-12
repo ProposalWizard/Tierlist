@@ -20,19 +20,22 @@
    "date": "2026-12-12",
    "home": "Liverpool",
    "away": "Leeds",
-   "score": null
+   "score": null,
+   "big": true
   },
   {
    "date": "2026-12-12",
    "home": "Man City",
    "away": "Chelsea",
-   "score": null
+   "score": null,
+   "big": true
   },
   {
    "date": "2026-12-13",
    "home": "Arsenal",
    "away": "Bournemouth",
-   "score": null
+   "score": null,
+   "big": true
   },
   {
    "date": "2026-12-13",
@@ -56,13 +59,24 @@
    "date": "2026-12-13",
    "home": "Palace",
    "away": "Man United",
-   "score": null
+   "score": null,
+   "big": true
   },
   {
    "date": "2026-12-14",
    "home": "Hull",
    "away": "Spurs",
    "score": null
+  }
+ ],
+ "players": [
+  {
+   "cut": ".recordings/pl-images/cut/haaland_b.png",
+   "side": "left"
+  },
+  {
+   "cut": ".recordings/pl-images/cut/bruno_a.png",
+   "side": "right"
   }
  ]
 }
