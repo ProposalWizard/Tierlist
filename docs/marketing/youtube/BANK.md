@@ -19,6 +19,7 @@ Evidence: `docs/marketing/research/evergreen-formats-2026-12-10.md` (views, link
 | C. Great teams and coaches | System explained in 3D | 10 | 10 | Zidane's Madrid 3.3M, tactics history 1.68M, Pep 1.28M |
 | D. Player paradox | Haaland-paradox style, only for players whose story will hold a year | 8 | 10 | our own Haaland/Raphinha |
 | E. Niche deep dives | Manual research, one big idea per video. First series: "If you were born as X" (the Ronaldo video) | 4 | 6 | not measured yet |
+| F. Harry plays our games | Harry playing Knowitball's own games on camera (NSS first). Promotes the site directly | TBD | TBD | our own NSS videos "did very well" (Harry); numbers not pulled yet |
 
 ## Strand A — first 12 (S = Short, L = long)
 1. Why the ball is hexagons and pentagons (S+L)
@@ -47,6 +48,15 @@ positional play's 5 lanes · every formation explained
 
 ## Strand E — niche (Harry, 10 Dec 2026: "niche content (i.e the Ronaldo vid) - this one needs more manual research")
 - "If you were born as X" series: Ronaldo first (v42, in progress), then others chosen with Harry.
+
+## Strand F — Harry plays our games (Harry, 12 Dec 2026)
+"a 6th format which I didn't mention - me playing football games - as seen previously on the channel me playing NSS. did very well and will directly help us promote the site"
+- Start from the NSS videos already on the channel: pull their views and watch time before planning the series.
+- Every video links to the game on knowitball.co.uk.
+- Plus: match-day fast analysis (v54, City v Chelsea, 12 Dec) is a news strand, made on the day like Cunha.
+
+## Volume (Harry, 12 Dec 2026)
+"we need to start working on getting a high amount of videos done and scheduled". Harry sorts auto-uploading + admin first; then we batch.
 
 ## Shorts to try (Harry, 10 Dec 2026)
 - **Referee POV**: "how hard is it to be a referee", first person, the ref's view. Two cuts:
