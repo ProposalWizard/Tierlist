@@ -870,7 +870,7 @@ def mix_long(secs, total, out_wav):
     beds = [f"{LV.get(s['kind'], 0.10 if s['kind'].startswith('x_') else 0.08)}*clip((t-{s['t0'] - 0.4:.2f})/0.4,0,1)*clip(({s['t0'] + s['dur'] + 0.4:.2f}-t)/0.4,0,1)" for s in secs]
     g = beds[0]
     for x in beds[1:]: g = f"max({g},{x})"
-    lifts = [f"0.22*clip((t-{a:.2f})/0.3,0,1)*clip(({b:.2f}-t)/0.3,0,1)" for a, b in music_windows(secs, total)]
+    lifts = [f"0.10*clip((t-{a:.2f})/0.6,0,1)*clip(({b:.2f}-t)/0.6,0,1)" for a, b in music_windows(secs, total)]
     if lifts: g = f"{g}+" + "+".join(lifts)
     fl.append(f"{''.join(vi)}amix=inputs={len(vi)}:normalize=0,atrim=0:{total:.3f},loudnorm=I=-16:TP=-1.5:LRA=11[voice]")
     fl.append(f"[{mn}:a]atrim=0:{total:.3f},asetpts=PTS-STARTPTS,volume='{g}':eval=frame,afade=t=out:st={max(0, total - 2):.2f}:d=2[mu]")

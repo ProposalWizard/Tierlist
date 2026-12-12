@@ -752,6 +752,20 @@
     "credit": "Broadcast still, for analysis",
     "dur": 2.2
    }
+  ],
+  "m1": [
+   {
+    "cue": "start the same way|the same way",
+    "img": ".recordings/v54-sky/stills/colwill_wide-fk_6.0.png",
+    "credit": "Broadcast still, for analysis",
+    "dur": 2.4
+   },
+   {
+    "cue": "first goal",
+    "img": ".recordings/v54-sky/stills/colwill_wide-delivery_9.0.png",
+    "credit": "Broadcast still, for analysis",
+    "dur": 2.4
+   }
   ]
  },
  "tight_tail": [

@@ -394,6 +394,178 @@
      10.5
     ]
    ]
+  },
+  {
+   "name": "Taker",
+   "team": "away",
+   "path": [
+    [
+     0,
+     16.3,
+     16.3
+    ],
+    [
+     0.3,
+     17.2,
+     16.0
+    ],
+    [
+     1.5,
+     19,
+     15
+    ],
+    [
+     6.4,
+     22,
+     13
+    ]
+   ],
+   "skin": "light",
+   "hair": "dark",
+   "acts": [
+    {
+     "t": 0.0,
+     "kind": "cross"
+    }
+   ]
+  },
+  {
+   "name": "City 5",
+   "team": "home",
+   "path": [
+    [
+     0,
+     36.5,
+     -6
+    ],
+    [
+     1.5,
+     46,
+     -5
+    ],
+    [
+     4.0,
+     45,
+     -4
+    ],
+    [
+     6.4,
+     45.5,
+     -3.5
+    ]
+   ],
+   "skin": "light",
+   "hair": "dark"
+  },
+  {
+   "name": "City 6",
+   "team": "home",
+   "path": [
+    [
+     0,
+     37,
+     -1.5
+    ],
+    [
+     1.5,
+     46.5,
+     0
+    ],
+    [
+     4.0,
+     44.5,
+     1.5
+    ],
+    [
+     6.4,
+     45,
+     1
+    ]
+   ],
+   "skin": "light",
+   "hair": "dark"
+  },
+  {
+   "name": "City 7",
+   "team": "home",
+   "path": [
+    [
+     0,
+     24,
+     11
+    ],
+    [
+     1.5,
+     25,
+     10
+    ],
+    [
+     6.4,
+     30,
+     9
+    ]
+   ],
+   "skin": "dark",
+   "hair": "dark"
+  },
+  {
+   "name": "City 8",
+   "team": "home",
+   "path": [
+    [
+     0,
+     26,
+     14
+    ],
+    [
+     1.5,
+     27,
+     13
+    ],
+    [
+     6.4,
+     33,
+     12
+    ]
+   ],
+   "skin": "light",
+   "hair": "dark"
+  },
+  {
+   "name": "Chelsea deep 1",
+   "team": "away",
+   "path": [
+    [
+     0,
+     22,
+     0
+    ],
+    [
+     6.4,
+     26,
+     0
+    ]
+   ],
+   "skin": "dark",
+   "hair": "dark"
+  },
+  {
+   "name": "Chelsea deep 2",
+   "team": "away",
+   "path": [
+    [
+     0,
+     20,
+     -8
+    ],
+    [
+     6.4,
+     24,
+     -6
+    ]
+   ],
+   "skin": "light",
+   "hair": "dark"
   }
  ],
  "ball": [
@@ -465,7 +637,7 @@
    "h": 0.3
   }
  ],
- "fill": true,
+ "fill": false,
  "replay": {
   "from": 0.0,
   "to": 4.9,
@@ -506,11 +678,20 @@
    "t": 0.0,
    "hold": 6.0,
    "long_only": true,
-   "cam_from": "behind",
+   "cam_from": "tv",
    "cam_to": "top",
    "cam_after": "tv",
    "until": "does that do",
    "draw": [
+    {
+     "ring": "Taker",
+     "at_word": "deep free kick"
+    },
+    {
+     "label": "Taker",
+     "text": "Free kick taken here",
+     "at_word": "deep free kick"
+    },
     {
      "text": "PALMER ON THE KEEPER",
      "at_word": "look at Palmer"
@@ -567,5 +748,10 @@
    "board": true,
    "min_hold": 5.0
   }
+ ],
+ "ball_start": [
+  17.0,
+  0.11,
+  16.0
  ]
 }
