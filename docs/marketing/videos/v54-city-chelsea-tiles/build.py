@@ -324,7 +324,28 @@ def music(path):
                     f"afade=t=out:st={TOTAL - 0.9:.3f}:d=0.9,loudnorm=I=-14:TP=-1.5", "-ar", "44100", path], check=True)
     os.remove(tmp)
 
+def cover(T=None):
+    """The cover (Harry, 12 Dec 2026: "need a cover for the piano tiles"): a real frame with tiles mid-flight, darkened,
+    and a big title in the middle (inside the 4:5 grid crop, y 285-1635)."""
+    import importlib.util as iu
+    sp = iu.spec_from_file_location("pp", REPO + "/docs/marketing/photo-posts/build.py"); pp = iu.module_from_spec(sp); sp.loader.exec_module(pp)
+    global TITLE
+    T = HIT[-4] + 0.1 if T is None else T                    # near the end: the counts read almost 21 / 10 / 27
+    TITLE = Image.new("RGBA", (W, 300), (0, 0, 0, 0))         # the cover's own title replaces the small one
+    im = frame(T).convert("RGBA")
+    band = Image.new("L", (W, H), 0); ImageDraw.Draw(band).rectangle([0, 700, W, 1290], fill=240)
+    im.paste(Image.new("RGBA", (W, H), DEEP + (255,)), (0, 0), band.filter(ImageFilter.GaussianBlur(60)))
+    l1 = pp.fit_italic("EVERY CITY v CHELSEA", 120, WHITE, W - 90, shadow=DEEP, sw=5)
+    l2 = pp.fit_italic("GAME...", 150, WHITE, W - 90, shadow=DEEP, sw=5)
+    im.alpha_composite(l1, (int(W / 2 - l1.width / 2), 770)); im.alpha_composite(l2, (int(W / 2 - l2.width / 2), 770 + l1.height + 6))
+    d = ImageDraw.Draw(im); t = "AS PIANO TILES"; f = ANT(92); tw = d.textlength(t, font=f); y = 770 + l1.height + l2.height + 40
+    d.rounded_rectangle([W / 2 - tw / 2 - 40, y, W / 2 + tw / 2 + 40, y + 120], radius=30, fill=MAGENTA)
+    d.text((W / 2, y + 62), t, font=f, fill=WHITE, anchor="mm")
+    em = pp.emoji_img("🎹", 110); im.alpha_composite(em, (int(W / 2 + tw / 2 + 10), int(y - 50)))
+    out = WK + "/cover-v54-city-chelsea-tiles.png"; im.convert("RGB").save(out); print(out); return out
+
 def main():
+    if "--cover" in sys.argv: cover(); return
     if "--still" in sys.argv:
         for T in map(float, sys.argv[sys.argv.index("--still") + 1:]): frame(T).save(f"{WK}/still_{T:05.1f}.jpg", quality=90)
         print("stills in", WK); return
