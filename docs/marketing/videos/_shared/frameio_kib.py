@@ -11,6 +11,8 @@ Run with the frameio-mcp python (needs the Frame.io login: skill `frameio-login`
   PY=~/.local/share/uv/tools/frameio-mcp/bin/python; T=docs/marketing/videos/_shared/frameio_kib.py
   $PY $T up   "<week>" "<NNN Name>" long|short|thumb <file> <name>   upload (makes folders if missing);
                                      a name that starts the same as an old one, up to " - vN", stacks on it
+  $PY $T sched <YYYY-MM-DD> <file> "<HH:MM - Name>" ["caption"]   a static into Knowitball/Upload Schedule/<date>/
+                                     (Harry, 12 Dec 2026), the caption as a comment starting "CAPTION:"
   $PY $T todo                         every open comment (not ticked done) in Knowitball
   $PY $T done <comment id>            tick a comment done after the change is made
 Our own "TITLE: ..." comments on thumbnails are not to-dos and are skipped."""
@@ -68,12 +70,20 @@ async def main(cmd, *args):
         week, video, kind, path, name = args
         v = await folder(fr, await folder(fr, await folder(fr, kb, week), video), KINDS[kind])
         await upload(fr, v, path, name)
+    elif cmd == 'sched':
+        from frameio.comments import CreateCommentParamsData
+        day, path, name = args[:3]
+        d = await folder(fr, await folder(fr, kb, 'Upload Schedule'), day)
+        up = await upload_local_file(fr, A, d, path, name=name)
+        fid = up['id'] if isinstance(up, dict) else getattr(up, 'id', None) or up.data.id
+        if len(args) > 3: await fr.sdk.comments.create(A, fid, data=CreateCommentParamsData(text=f'CAPTION: {args[3]}'))
+        print('VIEW', f'https://next.frame.io/project/{PROJECT}/view/{fid}')
     elif cmd == 'todo':
         n = 0
         async for where, a in walk(fr, kb):
             if getattr(a, 'type', 'file') != 'file': continue
             async for c in await fr.sdk.comments.index(A, a.id):
-                if c.completed_at is None and not c.text.startswith('TITLE:'):
+                if c.completed_at is None and not c.text.startswith(('TITLE:', 'CAPTION:')):
                     n += 1; print(f'{c.id} | {where}/{a.name} | {c.timestamp} | {c.text}')
         print(f'{n} open')
     elif cmd == 'done':

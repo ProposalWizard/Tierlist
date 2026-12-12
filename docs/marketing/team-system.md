@@ -19,7 +19,7 @@ Goal to 1 Jan 2027: schedule as much as possible (one reel a day at least), then
 2. **Names:** `NNN - Title - Long|Short - vN - 16x9|9x16.mp4`. A new `vN` goes on top of the old one as a version.
 3. **Thumbnails** each carry one comment, `TITLE: ...` (the title it is tested with). Reply to change it.
 4. **Notes:** Harry (or anyone) comments on a cut. Claude runs `todo` to list every open comment, makes the change, re-uploads as the next version, and ticks the comment done (`done`). A ticked comment is never read again.
-5. **Upload Schedule:** not set up in Harry's account yet; ask Harry where it goes before making one.
+5. **Upload Schedule (12 Dec 2026):** Knowitball › Upload Schedule › <date>, one file per post named "HH:MM - Name - POSTED|SCHEDULED", caption as a `CAPTION:` comment (`frameio_kib.py sched`). Login from a cloud chat: see `docs/marketing/statics/SCHEDULE.md`.
 
 ## Mikey and Leo on Frame.io
 - Harry invited Mikey (11 Dec). Each person's Claude chat logs in with skill `frameio-login`, then runs the same tool.
