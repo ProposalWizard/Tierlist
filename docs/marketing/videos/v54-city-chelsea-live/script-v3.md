@@ -23,7 +23,7 @@ Full match at 79' (ESPN boxscore): possession 64.8 v 35.2, shots 11 v 6, on targ
 [IF FT 2-2] City had nearly two thirds of the ball, and Chelsea had two shots on target all night. Both went in, and neither came from open play.
 [IF CITY WIN] Chelsea had two shots on target all night. Both went in. And they still lost.
 [IF CHELSEA WIN] City had nearly two thirds of the ball. Chelsea had two shots on target and won.
-And Doku, of all people, didn't make one pass to a shot in the first half. Then he made three in twenty minutes. What changed? Let's take a look.
+And Doku didn't make one pass to a shot in the first half. Then he made three in twenty minutes. What changed? Let's take a look.
 [EVIDENCE: ESPN boxscore possession 64.8 / on goal 2; feed 20' "following a set piece situation", 74' "following a corner"; Doku assists in feed: none before HT, 52', 70', 71'] [NEEDS CHECK: the feed only logs the last pass before a shot; confirm on the highlights that Doku had no big first-half chance we're missing]
 
 ## 2. Title card
@@ -31,8 +31,8 @@ And Doku, of all people, didn't make one pass to a shot in the first half. Then 
 
 ## 3. Moment 1: Colwill, 20' (3D, m1)
 Let's start with the first half, because for half an hour Chelsea got this right.
-The goal starts with Enzo Fernández fouling Caicedo. That's a free kick deep in Chelsea's half of City's pitch, not a crossing position.
-[EVIDENCE: feed 19' "Caicedo wins a free kick in the attacking half", "Foul by Enzo Fernández"]
+The goal starts with Enzo Fernández fouling Caicedo. It's a deep free kick, a long way out, from the far side.
+[EVIDENCE: feed 19' "Caicedo wins a free kick in the attacking half", "Foul by Enzo Fernández"; m1.json "deep free kick from the far side"]
 Watch Palmer. He isn't attacking the ball. He's standing next to Donnarumma before it's even kicked.
 So when it floats into the six-yard box, the keeper has a man on him. He doesn't claim it, and he ends up on the floor.
 [EVIDENCE: m1.json, from the X clip read frame by frame: Palmer parked on the keeper, scramble with the keeper down] [NEEDS CHECK: whether Palmer blocked Donnarumma or just stood there; "can't come for it" is our reading, not the referee's]
