@@ -165,7 +165,7 @@ def card_stats(m, t, W, H):
     badge_disc(im, m["home_badge"], 200, 120, 62); badge_disc(im, m["away_badge"], W - 200, 120, 62); d = ImageDraw.Draw(im)
     d.text((W / 2, 120), "THE NUMBERS", font=font("Anton-Regular", 96), fill=WHITE, anchor="mm")
     rows = [r for r in STAT_ROWS if r[0] in st.get("home", {}) and r[0] in st.get("away", {})]
-    y0, gap = 250, min(118, (H - 330) // max(1, len(rows)))
+    y0, gap = 240, min(112, (H - 420) // max(1, len(rows)))
     for i, (key, lab, unit) in enumerate(rows):
         a = max(0, min(1, (t - 0.3 - i * 0.35) / 0.4))
         if a <= 0: continue
@@ -243,8 +243,8 @@ def card_timeline(m, x, t, W, H):
             d.text((px, yy), f"{hs}-{as_}", font=font("Anton-Regular", 40), fill=WHITE, anchor="mm")
             d.text((px, yy + (-70 if up else 70)), f"{e['min']}' {e.get('who', '').upper()}", font=font("Poppins-ExtraBold", 28), fill=WHITE, anchor="mm")
         else:   # red card
-            yy = y - 90 if up else y + 90; d.rectangle([px - 16, yy - 24, px + 16, yy + 24], fill=(220, 30, 40), outline=WHITE, width=3)
-            d.text((px, yy + (-50 if up else 50)), f"{e['min']}' {e.get('who', '').upper()}", font=font("Poppins-ExtraBold", 26), fill=WHITE, anchor="mm")
+            d.rectangle([px - 14, y - 22, px + 14, y + 22], fill=(220, 30, 40), outline=WHITE, width=3)   # on the line, label on the free side
+            d.text((px, y + (62 if up else -62)), f"{e['min']}' {e.get('who', '').upper()}", font=font("Poppins-ExtraBold", 24), fill=(255, 120, 120), anchor="mm")
     badge_disc(im, m["home_badge"], 80, y - 150, 44); badge_disc(im, m["away_badge"], 80, y + 150, 44)
     return im
 
