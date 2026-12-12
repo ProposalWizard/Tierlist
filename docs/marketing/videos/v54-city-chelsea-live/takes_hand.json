@@ -156,13 +156,8 @@
    "from": "so Chelsea lose a man",
    "to": "doesn't miss this one",
    "after": 926,
-   "_why": "Frame.io 5517 'cut': the pause after 'penalty spot'"
-  },
-  {
-   "from": "He never misses this one",
-   "to": "He never misses this one",
-   "after": 945,
-   "face": true
+   "_why": "Frame.io 5517 'cut': the pause after 'penalty spot'",
+   "_why2": "Frame.io 475db58c (v7 3:34.7 'cut'): the to-camera repeat 'He never misses this one' and the smile after it are gone"
   }
  ],
  "vo_m4": [

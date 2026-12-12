@@ -548,6 +548,16 @@ def plan_long(m, W=1920, H=1080):
         if fr2 and fr2[0][0] + vo_ < MIN_SHOT: fr2[0][0] = -vo_
         if fr2 and sd_ - (fr2[-1][1] + vo_) < MIN_SHOT: fr2[-1][1] = sd_
         fr = fr2
+        # v7 cut sweep (2:52): after his face or a still, what is left of the 3D shot underneath can be under MIN_SHOT.
+        # Then the next shot starts straight away (its first frame held for those few frames).
+        acc_ = sum(p[1] for p in parts); full = plan + extra
+        for b_ in [b for _, b in fr] + [x[1] for x in phs]:
+            i0 = int(round((b_ + vo_ - acc_) * FPS))
+            if not 0 <= i0 < len(full) - 1: continue
+            k0 = P3.shot_key(full[i0]); j = next((q for q in range(i0, len(full)) if P3.shot_key(full[q]) != k0), len(full))
+            covered = any(a2 <= (q_ + 0.5) / FPS + acc_ - vo_ <= b2 for a2, b2 in fr for q_ in range(i0 + 1, j)) if fr else False
+            if j < len(full) and j - i0 < int(MIN_SHOT * FPS) and not covered: full[i0:j] = [full[j]] * (j - i0)
+        plan, extra = full, []
         secs.append(dict(kind="moment", i=i, id=k, spec=sp, parts=parts, still=still, plan=plan + extra, wav=wav, words=words,
                          photos=phs, face_ranges=fr, face_src=f"{LIVE}/vo_{k}_v.mp4" if fr else None,
                          dur=sum(p[1] for p in parts) + (len(plan) + len(extra)) / FPS, voff=0.35))
@@ -718,7 +728,7 @@ def photo_card(src, credit, u, W, H):
     ph = _PH[src]; im = Image.new("RGB", (W, H), (23, 23, 23))
     sc = min(W * 0.86 / ph.width, H * 0.7 / ph.height) * (1.0 + 0.04 * min(1.0, u / 3.0))
     q = ph.resize((int(ph.width * sc), int(ph.height * sc)), Image.LANCZOS)
-    a = min(1.0, u / 0.2); x, y = (W - q.width) // 2, int(H * 0.43 - q.height / 2)
+    a = 1.0; x, y = (W - q.width) // 2, int(H * 0.43 - q.height / 2)   # Frame.io v7 review: hard cut, no fade from dark
     if a < 1: q = Image.blend(Image.new("RGB", q.size, (23, 23, 23)), q, a)
     im.paste(q, (x, y)); d = ImageDraw.Draw(im)
     if credit: d.text((x + q.width, y + q.height + 12), credit, font=font("Poppins-ExtraBold", 22), fill=(200, 200, 200), anchor="ra")

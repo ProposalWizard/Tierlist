@@ -20,14 +20,14 @@ Subscribe for more football analysis like this.
 0:22 Maresca's weak spot
 1:55 The numbers
 2:44 Where Maresca's plan worked
-3:56 The last twenty minutes
-4:41 Hero and villain
+3:53 The last twenty minutes
+4:39 Hero and villain
 
 Stats: ESPN. Match stills: broadcast stills used for analysis. News images: The Football Faithful, The False 9, The Independent. Photos: Xabi Alonso by MARCA, CC BY 3.0; Enzo Maresca by Timmy96, CC0. 3D scenes are illustrations made by Knowitball.
 
 #ManCity #Chelsea #PremierLeague #MCICHE #Maresca #XabiAlonso
 
-Chapter times are from v7 (final, 5:30).
+Chapter times are from v7b (final, 5:27).
 If thumbnail r4_20 is used, add: "Xabi Alonso photo by DONOSTIA KULTURA, CC BY-SA 2.0".
 If the long video keeps the one broadcast still (Haaland goal), add: "Broadcast still used for analysis."
 
