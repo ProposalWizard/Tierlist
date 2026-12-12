@@ -922,8 +922,9 @@ def mix_long(secs, total, out_wav):
     # Frame.io 12 Dec (frame 12): "start music from 0 and scale it with interest in the script - louder slightly when no VO".
     # A bed from frame 0 that follows the energy of each section (goals and the cold open highest, facecam lowest),
     # plus a lift wherever no one is speaking.
-    LV = {"coldfreeze": 0.15, "moment": 0.13, "opengfx": 0.10, "stats": 0.10, "title": 0.12, "face": 0.06, "end": 0.5}
-    beds = [f"{LV.get(s['kind'], 0.10 if s['kind'].startswith('x_') else 0.08)}*clip((t-{s['t0'] - 0.4:.2f})/0.4,0,1)*clip(({s['t0'] + s['dur'] + 0.4:.2f}-t)/0.4,0,1)" for s in secs]
+    # Levels close together and slow 1.2 s ramps, so a section change never sounds like a music "transition" (Frame.io 678).
+    LV = {"coldfreeze": 0.12, "moment": 0.10, "opengfx": 0.09, "stats": 0.09, "title": 0.10, "face": 0.07, "end": 0.30}
+    beds = [f"{LV.get(s['kind'], 0.09 if s['kind'].startswith('x_') else 0.08)}*clip((t-{s['t0'] - 1.2:.2f})/1.2,0,1)*clip(({s['t0'] + s['dur'] + 1.2:.2f}-t)/1.2,0,1)" for s in secs]
     g = beds[0]
     for x in beds[1:]: g = f"max({g},{x})"
     # Frame.io 6417 (HARD RULE): no music swelling in at cuts. The lift in long gaps is tiny (about +3 dB) and slow.
