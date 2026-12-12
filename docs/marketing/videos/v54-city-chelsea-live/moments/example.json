@@ -1,0 +1,24 @@
+{
+ "_note": "TEST moment (made up, not from the match): City break down the left, cut-back, Haaland finishes. Copy this file for each real moment.",
+ "title": "THE CUT-BACK", "minute": "23'", "team": "home", "attacking": "home", "dur": 4.6,
+ "actors": [
+  {"name": "Foden", "team": "home", "hl": true, "skin": "light", "hair": "brown",
+   "path": [[0, 18, -24], [2.2, 38, -17], [2.6, 39, -16]], "acts": [{"t": 2.4, "kind": "pass"}]},
+  {"name": "Haaland", "team": "home", "hl": true, "skin": "light", "hair": "blond",
+   "path": [[0, 28, 4], [1.6, 36, 2], [2.9, 43, -1], [3.3, 44.5, -1.2], [4.6, 46, -1.5]], "acts": [{"t": 3.15, "kind": "shot"}, {"t": 3.9, "kind": "celebrate"}]},
+  {"name": "Colwill", "team": "away", "label": true, "skin": "light", "hair": "dark",
+   "path": [[0, 31, 6], [2.0, 39, 3], [3.2, 43.5, 1], [4.6, 44, 0.5]]},
+  {"name": "James", "team": "away", "skin": "mid", "hair": "dark",
+   "path": [[0, 24, -20], [2.2, 36, -18.5], [3.0, 37, -18]], "acts": [{"t": 2.35, "kind": "slide"}]},
+  {"name": "Sanchez", "team": "away_gk", "path": [[0, 51, -1], [3.0, 50.5, -1.5], [4.6, 50.5, -1.5]], "acts": [{"t": 3.3, "kind": "dive"}]}
+ ],
+ "ball": [
+  {"t0": 0, "t1": 2.4, "kind": "carry", "by": "Foden"},
+  {"t0": 2.4, "t1": 3.15, "kind": "pass", "to": [44.9, 0.11, -0.9], "h": 0.25},
+  {"t0": 3.15, "t1": 3.55, "kind": "shot", "to": [53.4, 0.9, 2.6], "h": 0.4}
+ ],
+ "fill": true,
+ "replay": {"from": 1.2, "to": 3.6, "speed": 0.45, "cam": "behind",
+            "arrows": [{"who": "Haaland", "t0": 1.2, "t1": 3.1}]},
+ "notes": [{"t": 2.4, "text": "Haaland drifts off Colwill's shoulder", "hold": 1.6}]
+}

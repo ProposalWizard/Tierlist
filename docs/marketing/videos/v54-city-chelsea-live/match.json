@@ -1,0 +1,111 @@
+{
+ "_note": "Fill live. Every fact here is checked against a live source (ESPN/BBC) before it goes in. Kick-off 17:30 UK, Etihad.",
+ "home": "Man City",
+ "away": "Chelsea",
+ "home_badge": "Man City",
+ "away_badge": "Chelsea",
+ "kickoff": "17:30",
+ "score": [
+  0,
+  0
+ ],
+ "status": "pre",
+ "kits": {
+  "home": {
+   "shirt": [
+    108,
+    171,
+    221
+   ],
+   "shorts": [
+    250,
+    250,
+    252
+   ],
+   "socks": [
+    108,
+    171,
+    221
+   ],
+   "tag": [
+    108,
+    171,
+    221
+   ]
+  },
+  "away": {
+   "shirt": [
+    22,
+    70,
+    160
+   ],
+   "shorts": [
+    22,
+    70,
+    160
+   ],
+   "socks": [
+    245,
+    245,
+    248
+   ],
+   "tag": [
+    22,
+    70,
+    160
+   ]
+  },
+  "home_gk": {
+   "shirt": [
+    230,
+    200,
+    40
+   ],
+   "shorts": [
+    230,
+    200,
+    40
+   ],
+   "socks": [
+    230,
+    200,
+    40
+   ]
+  },
+  "away_gk": {
+   "shirt": [
+    40,
+    190,
+    120
+   ],
+   "shorts": [
+    40,
+    190,
+    120
+   ],
+   "socks": [
+    40,
+    190,
+    120
+   ]
+  }
+ },
+ "lineups": {
+  "home": [],
+  "away": []
+ },
+ "moments": [],
+ "motm": {
+  "name": "",
+  "team": "home",
+  "line": ""
+ },
+ "credit": "Images: Sky Sports",
+ "title_line": "THE 3 MOMENTS THAT DECIDED IT",
+ "short_moment": "",
+ "short_hook": "",
+ "thumb": {
+  "text": [],
+  "hero": ".recordings/pl-images/players/haaland_cut.png"
+ }
+}

@@ -1,0 +1,349 @@
+"""Build the fast post-match video from what lands in .recordings/v54-live/ (Harry, 12 Dec 2026: "upload an analysis video
+after 30 mins - 1 hour - pure speed").
+
+  python3 build.py long  [--out file.mp4]     16:9, 1920x1080: facecam open -> score card -> moments -> player of the match -> end
+  python3 build.py short [--out file.mp4]     9:16, 1080x1920: one moment (match.json "short_moment"), hook, replay, end
+  python3 build.py long --plan                print the timeline only (fast check, nothing rendered)
+
+Files it reads (any missing file is skipped or replaced by a plain card, so a half-ready build still renders):
+  match.json                     score, moments list, player of the match, titles
+  moments/<id>.json              each moment, in our 3D (play3d.py)
+  .recordings/v54-live/
+    open.*          Harry's full-time reaction (video with sound; phone or webcam, any size)
+    vo_<id>.*       Harry's voice for that moment (audio or video; only the sound is used)
+    still_<id>.jpg  a screenshot of the real moment (shown 2.5 s, credited)
+    end.*           Harry on the player of the match (video with sound, or audio)
+    vo_short.*      the short's voice (optional; without it the short runs on music)
+Captions come from the voice (faster-whisper, word times). Music: the game's own tracks (public/star/music, ours).
+"""
+import glob, json, math, os, subprocess, sys
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(HERE + "/../../../..")
+sys.path.insert(0, HERE); import play3d as P3
+LIVE = os.environ.get("V54_LIVE", REPO + "/.recordings/v54-live"); FPS = 30
+font = P3.font
+WHITE, DARK, GREEN, YEL, MAG = (255, 255, 255), (14, 16, 24), (52, 208, 88), (255, 214, 60), (233, 0, 82)
+
+def find(stem):
+    for ext in ("mp4", "mov", "m4a", "wav", "mp3", "webm", "aac", "MOV", "MP4"):
+        p = f"{LIVE}/{stem}.{ext}"
+        if os.path.exists(p): return p
+    return None
+
+def dur_of(p):
+    return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p], capture_output=True, text=True).stdout.strip() or 0)
+
+def has_video(p):
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=codec_type", "-of", "csv=p=0", p], capture_output=True, text=True).stdout
+    return "video" in r and not p.lower().endswith((".m4a", ".wav", ".mp3", ".aac"))
+
+# ---------- voice: clean wav + word times ----------
+def voice(p):
+    """-> (wav path, duration, words[(start, end, word)]). Cached by file size + time."""
+    st = os.stat(p); key = f"{LIVE}/cache/{os.path.basename(p)}_{st.st_size}_{int(st.st_mtime)}"
+    os.makedirs(LIVE + "/cache", exist_ok=True)
+    wav = key + ".wav"
+    if not os.path.exists(wav):
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", p, "-vn", "-ac", "1", "-ar", "48000",
+                        "-af", "highpass=f=80,acompressor=threshold=-22dB:ratio=2:attack=12:release=220:makeup=1,deesser=i=0.5", wav], check=True)
+    wj = key + ".words.json"
+    if not os.path.exists(wj):
+        from faster_whisper import WhisperModel
+        mdl = WhisperModel("small.en", device="cpu", compute_type="int8", cpu_threads=4)
+        raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", wav, "-f", "f32le", "-ac", "1", "-ar", "16000", "-"], capture_output=True).stdout
+        segs, _ = mdl.transcribe(np.frombuffer(raw, np.float32), word_timestamps=True, vad_filter=True, language="en")
+        words = [(w.start, w.end, w.word.strip()) for s in segs for w in s.words]
+        json.dump(fix_words(words), open(wj, "w"))
+    return wav, dur_of(wav), [tuple(w) for w in json.load(open(wj))]
+
+FIX = {"haaland": "Haaland", "holland": "Haaland", "harland": "Haaland", "palmer": "Palmer", "chelsea": "Chelsea", "city": "City",
+       "etihad": "Etihad", "guardiola": "Guardiola", "pep": "Pep", "maresca": "Maresca", "foden": "Foden", "doku": "Doku",
+       "rodri": "Rodri", "enzo": "Enzo", "caicedo": "Caicedo", "cucurella": "Cucurella", "colwill": "Colwill", "neto": "Neto"}
+def fix_words(ws):
+    out = []
+    for a, b, w in ws:
+        core = w.strip(".,!?").lower(); tail = w[len(w.rstrip(".,!?")):]
+        if core in FIX: w = FIX[core] + tail
+        out.append((a, b, w))
+    return out
+
+def time_left(p): return dur_of(p)
+
+# ---------- captions (Tifo style: label boxes, spoken word green) ----------
+def chunks(words, maxw=34):
+    out, cur = [], []
+    for w in words:
+        cur.append(w)
+        if len(" ".join(x[2] for x in cur)) > maxw or w[2].endswith((".", "?", "!")): out.append(cur); cur = []
+    return out + ([cur] if cur else [])
+
+def draw_caption(im, words_abs, t, y, size):
+    live = [c for c in words_abs if c[0][0] - 0.05 <= t <= c[-1][1] + 0.25]
+    if not live: return
+    c = live[-1]; f = font("Poppins-ExtraBold", size); d = ImageDraw.Draw(im); W = im.width
+    txt = [w[2] for w in c]; widths = [d.textlength(x, font=f) for x in txt]; sp = d.textlength(" ", font=f)
+    lines, cur, cw = [], [], 0
+    for i, wd in enumerate(widths):
+        if cur and cw + sp + wd > W * 0.8: lines.append(cur); cur, cw = [], 0
+        cur.append(i); cw += (sp if len(cur) > 1 else 0) + wd
+    lines.append(cur)
+    for li, ln in enumerate(lines):
+        lw = sum(widths[i] for i in ln) + sp * (len(ln) - 1); x = W / 2 - lw / 2; yy = y + li * (size + 22)
+        d.rectangle([x - 18, yy - 10, x + lw + 18, yy + size + 12], fill=WHITE)
+        for i in ln:
+            col = GREEN if c[i][0] <= t <= c[i][1] + 0.08 else DARK
+            d.text((x, yy), txt[i], font=f, fill=col); x += widths[i] + sp
+
+# ---------- plain cards ----------
+_bg_cache = {}
+def bg(W, H, m):
+    k = (W, H)
+    if k not in _bg_cache:
+        a = np.zeros((H, W, 3), np.float32); c1 = np.array(m["kits"]["home"]["shirt"], np.float32); c2 = np.array(m["kits"]["away"]["shirt"], np.float32)
+        xs = np.linspace(0, 1, W)[None, :, None]; ys = np.linspace(0, 1, H)[:, None, None]
+        base = np.array([22, 8, 40], np.float32)
+        a = base + (c1 - base) * np.clip(0.55 - xs, 0, 1) * 0.9 * (1 - ys * 0.5) + (c2 - base) * np.clip(xs - 0.45, 0, 1) * 0.9 * (1 - ys * 0.5)
+        _bg_cache[k] = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+    return _bg_cache[k].copy()
+
+def badge(name, size):
+    sys.path.insert(0, REPO + "/docs/marketing/photo-posts")
+    import pl_round as pr
+    return pr.badge(name, size)
+
+def badge_disc(im, name, cx, cy, r):
+    ImageDraw.Draw(im).ellipse([cx - r, cy - r, cx + r, cy + r], fill=WHITE)
+    b = badge(name, int(r * 1.5)); im.paste(b, (int(cx - b.width / 2), int(cy - b.height / 2)), b)
+
+def pop(u, start, dur=0.35):
+    x = max(0, min(1, (u - start) / dur)); return 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2 if x < 1 else 1
+
+def card_title(m, t, W, H):
+    im = bg(W, H, m); d = ImageDraw.Draw(im); land = W > H
+    hs, as_ = m["score"]; s = pop(t, 0.0)
+    cy = int(H * (0.38 if land else 0.34)); r = int((150 if land else 170) * s)
+    if r > 4: badge_disc(im, m["home_badge"], W * (0.22 if land else 0.24), cy, r); badge_disc(im, m["away_badge"], W * (0.78 if land else 0.76), cy, r)
+    d = ImageDraw.Draw(im); f = font("Anton-Regular", 230 if land else 210)
+    if t > 0.15: d.text((W / 2, cy), f"{hs} – {as_}", font=f, fill=WHITE, anchor="mm")
+    if t > 0.45:
+        f2 = font("Poppins-ExtraBold", 74 if land else 66); txt = m.get("title_line", "THE 3 MOMENTS THAT DECIDED IT")
+        for i, ln in enumerate(P3.wrap(txt, f2, W * 0.86)):
+            w = d.textlength(ln, font=f2); y = int(H * (0.66 if land else 0.56)) + i * 96
+            d.rectangle([W / 2 - w / 2 - 22, y - 10, W / 2 + w / 2 + 22, y + 86], fill=YEL); d.text((W / 2, y + 38), ln, font=f2, fill=DARK, anchor="mm")
+    d.text((W / 2, H - 50), "FULL TIME  ·  PREMIER LEAGUE", font=font("Poppins-ExtraBold", 30), fill=(220, 220, 235), anchor="mm")
+    return im
+
+def card_moment(m, i, mo, t, W, H, n):
+    im = bg(W, H, m); d = ImageDraw.Draw(im); land = W > H
+    f = font("Anton-Regular", int((300 if land else 280) * pop(t, 0))); d.text((W / 2, H * 0.40), f"{i + 1}", font=f, fill=YEL, anchor="mm")
+    if t > 0.2:
+        f2 = font("Poppins-ExtraBold", 80 if land else 76)
+        for k, ln in enumerate(P3.wrap(mo.get("title", ""), f2, W * 0.86)):
+            d.text((W / 2, H * 0.62 + k * 96), ln, font=f2, fill=WHITE, anchor="mm")
+    if t > 0.35 and mo.get("minute"):
+        side = mo.get("team", "home"); badge_disc(im, m["home_badge"] if side == "home" else m["away_badge"], W / 2 - 110, H * 0.80, 44)
+        ImageDraw.Draw(im).text((W / 2 - 50, H * 0.80), mo["minute"], font=font("Anton-Regular", 76), fill=WHITE, anchor="lm")
+    return im
+
+def card_still(m, path, t, dur, W, H):
+    src = Image.open(path).convert("RGB"); z = 1.0 + 0.08 * (t / max(dur, 0.1))
+    s = max(W / src.width, H / src.height) * z; im = src.resize((int(src.width * s), int(src.height * s)), Image.LANCZOS)
+    x, y = (im.width - W) // 2, (im.height - H) // 2; im = im.crop((x, y, x + W, y + H)); d = ImageDraw.Draw(im)
+    cr = m.get("credit", "")
+    if cr:
+        f = font("Poppins-ExtraBold", 24); w = d.textlength(cr, font=f)
+        d.rounded_rectangle([W - w - 52, H - 62, W - 20, H - 20], radius=10, fill=(0, 0, 0)); d.text((W - 36, H - 41), cr, font=f, fill=WHITE, anchor="rm")
+    return im
+
+def card_motm(m, t, W, H):
+    im = bg(W, H, m); d = ImageDraw.Draw(im); mm = m["motm"]
+    d.text((W / 2, H * 0.2), "PLAYER OF THE MATCH", font=font("Poppins-ExtraBold", 64), fill=YEL, anchor="mm")
+    badge_disc(im, m["home_badge"] if mm.get("team", "home") == "home" else m["away_badge"], W / 2, H * 0.38, int(110 * pop(t, 0)) or 1)
+    d = ImageDraw.Draw(im); d.text((W / 2, H * 0.58), mm.get("name", "").upper(), font=font("Anton-Regular", 160), fill=WHITE, anchor="mm")
+    if t > 0.5:
+        f = font("Poppins-ExtraBold", 60); txt = mm.get("line") or "RATE HIM OUT OF 10 IN THE COMMENTS"; w = d.textlength(txt, font=f)
+        d.rectangle([W / 2 - w / 2 - 24, H * 0.74 - 10, W / 2 + w / 2 + 24, H * 0.74 + 76], fill=YEL); d.text((W / 2, H * 0.74 + 33), txt, font=f, fill=DARK, anchor="mm")
+    return im
+
+def card_end(m, t, W, H, short=False):
+    im = Image.new("RGB", (W, H), (10, 12, 16)); d = ImageDraw.Draw(im)
+    if short:
+        lines = [("FULL BREAKDOWN", WHITE, 110), ("ON OUR YOUTUBE", YEL, 110)]
+    else:
+        lines = [("KNOWITBALL", WHITE, 120), ("SUBSCRIBE FOR THE NEXT ONE", YEL, 64)]
+    y = H * 0.42
+    for txt, col, sz in lines:
+        d.text((W / 2, y), txt, font=font("Anton-Regular", sz) if sz > 100 else font("Poppins-ExtraBold", sz), fill=col, anchor="mm"); y += sz + 40
+    return im
+
+def chapter_bar(im, i, n, names, u):
+    """Top bar: one block per moment; the current one fills with time (u 0..1)."""
+    W = im.width; d = ImageDraw.Draw(im); x0, x1, y = 40, W - 40, 22; gap = 12; bw = (x1 - x0 - gap * (n - 1)) / n
+    f = font("Poppins-ExtraBold", 20)
+    for k in range(n):
+        a = x0 + k * (bw + gap); d.rounded_rectangle([a, y, a + bw, y + 34], radius=10, fill=(0, 0, 0))
+        fill = 1 if k < i else (u if k == i else 0)
+        if fill > 0: d.rounded_rectangle([a, y, a + bw * fill, y + 34], radius=10, fill=YEL if k == i else (150, 150, 160))
+        d.text((a + bw / 2, y + 17), f"{k + 1}. {names[k]}", font=f, fill=DARK if (k < i or (k == i and u > 0.5)) else WHITE, anchor="mm")
+
+# ---------- the timeline ----------
+def plan_long(m, W=1920, H=1080):
+    """-> list of sections: dict(kind, dur, voice(start offset), ...)."""
+    secs = []
+    op = find("open")
+    if op:
+        wav, d, words = voice(op); secs.append(dict(kind="face", src=op, dur=d + 0.1, wav=wav, words=words))
+    secs.append(dict(kind="title", dur=2.6))
+    ids = m["moments"]; specs = [json.load(open(f"{HERE}/moments/{k}.json")) for k in ids]
+    for i, (k, sp) in enumerate(zip(ids, specs)):
+        vo = find(f"vo_{k}"); wav = words = None; vd = 0
+        if vo: wav, vd, words = voice(vo)
+        still = f"{LIVE}/still_{k}.jpg"
+        parts = [("card", 1.1)] + ([("still", 2.6)] if os.path.exists(still) else [])
+        plan = P3.shots(sp, W, H); pd = len(plan) / FPS
+        need = vd + 0.6 - sum(p[1] for p in parts) - pd   # voice longer than the pictures: slow the replay's top view down
+        extra = []
+        if need > 0:
+            mo_d = sp["dur"]; n = int(need * FPS)
+            extra = [(max(0, mo_d - 3) + 3 * j / max(1, n), "top", True, [(a["who"], a["t0"], a["t1"]) for a in sp.get("replay", {}).get("arrows", [])], None) for j in range(n)]
+        secs.append(dict(kind="moment", i=i, id=k, spec=sp, parts=parts, still=still, plan=plan + extra, wav=wav, words=words,
+                         dur=sum(p[1] for p in parts) + (len(plan) + len(extra)) / FPS, voff=0.35))
+    end = find("end")
+    if end:
+        wav, d, words = voice(end)
+        if has_video(end): secs.append(dict(kind="face", src=end, dur=d + 0.1, wav=wav, words=words, lower=f"PLAYER OF THE MATCH: {m['motm'].get('name','').upper()}"))
+        else: secs.append(dict(kind="motm", dur=max(4.0, d + 0.4), wav=wav, words=words, voff=0.3))
+    else: secs.append(dict(kind="motm", dur=4.0))
+    secs.append(dict(kind="end", dur=3.0))
+    t = 0
+    for s in secs: s["t0"] = t; t += s["dur"]
+    return secs, specs
+
+def plan_short(m, W=1080, H=1920):
+    k = m.get("short_moment") or m["moments"][0]; sp = json.load(open(f"{HERE}/moments/{k}.json"))
+    secs = []; vo = find("vo_short"); wav = words = None; vd = 0
+    if vo: wav, vd, words = voice(vo)
+    plan = P3.shots(dict(sp, replay=dict(sp.get("replay", {}), then_top=False)), W, H)
+    live = [p for p in plan if not p[2]]; rep = [p for p in plan if p[2]]
+    hook = m.get("short_hook", "HOW DID THIS HAPPEN?")
+    secs.append(dict(kind="sh3d", plan=live, hook=hook, dur=len(live) / FPS, wav=wav, words=words, voff=0.1))
+    secs.append(dict(kind="sh3d", plan=rep, hook=None, dur=len(rep) / FPS))
+    still = f"{LIVE}/still_{k}.jpg"
+    if os.path.exists(still): secs.insert(1, dict(kind="still", still=still, dur=1.6))
+    secs.append(dict(kind="end", dur=2.4, short=True))
+    total = sum(s["dur"] for s in secs)
+    if vd + 0.5 > total: secs[-2]["plan"] = secs[-2]["plan"] + [secs[-2]["plan"][-1]] * int((vd + 0.5 - total) * FPS); secs[-2]["dur"] = len(secs[-2]["plan"]) / FPS
+    t = 0
+    for s in secs: s["t0"] = t; t += s["dur"]
+    return secs, [sp]
+
+# ---------- frames ----------
+class Face:
+    def __init__(s, W, H): s.W, s.H, s.p, s.src, s.idx = W, H, None, None, -1
+    def get(s, src, idx):
+        if src != s.src or idx != s.idx + 1:
+            if s.p: s.p.kill()
+            vf = f"scale={s.W}:{s.H}:force_original_aspect_ratio=increase,crop={s.W}:{s.H},fps={FPS}"
+            s.p = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-ss", f"{idx / FPS:.3f}", "-i", src, "-vf", vf, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+            s.src = src
+        s.idx = idx; b = s.p.stdout.read(s.W * s.H * 3)
+        if len(b) < s.W * s.H * 3: return Image.new("RGB", (s.W, s.H), (10, 12, 16))
+        return Image.frombytes("RGB", (s.W, s.H), b)
+
+def all_caps(secs):
+    """Every caption chunk, in absolute time."""
+    out = []
+    for s in secs:
+        if s.get("words"):
+            off = s["t0"] + s.get("voff", 0); out += chunks([(a + off, b + off, w) for a, b, w in s["words"]])
+    return out
+
+def render_frame(secs, specs, caps, m, gi, W, H, face, moments, short=False):
+    t = gi / FPS; s = next(x for x in secs if x["t0"] <= t < x["t0"] + x["dur"] + 1e-9) if t < secs[-1]["t0"] + secs[-1]["dur"] else secs[-1]
+    u = t - s["t0"]; land = W > H; k = s["kind"]
+    if k == "face":
+        im = face.get(s["src"], int(round(u * FPS)))
+        if s.get("lower") and u > 0.6:
+            d = ImageDraw.Draw(im); f = font("Poppins-ExtraBold", 46); w = d.textlength(s["lower"], font=f)
+            d.rectangle([60, H - 300, 60 + w + 48, H - 226], fill=YEL); d.text((84, H - 263), s["lower"], font=f, fill=DARK, anchor="lm")
+    elif k == "title": im = card_title(m, u, W, H)
+    elif k == "motm": im = card_motm(m, u, W, H)
+    elif k == "end": im = card_end(m, u, W, H, s.get("short"))
+    elif k == "still": im = card_still(m, s["still"], u, s["dur"], W, H)
+    elif k == "sh3d":
+        idx = min(len(s["plan"]) - 1, int(u * FPS)); tt, cam, lab, arr, note = s["plan"][idx]
+        mo = moments.setdefault(id(specs[0]), P3.Moment(specs[0], m)); im = P3.frame(mo, tt, cam, W, H, lab, arr, note)
+        if s.get("hook"):
+            d = ImageDraw.Draw(im); f = font("Anton-Regular", 120)
+            for li, ln in enumerate(P3.wrap(s["hook"], f, W * 0.86)):
+                d.text((W / 2, 330 + li * 136), ln, font=f, fill=WHITE, anchor="mm", stroke_width=8, stroke_fill=DARK)
+        if not s.get("hook") and note is None and lab:
+            d = ImageDraw.Draw(im); d.text((W / 2, 300), "REPLAY", font=font("Anton-Regular", 90), fill=YEL, anchor="mm", stroke_width=6, stroke_fill=DARK)
+    else:   # moment
+        sp = s["spec"]; acc = 0; part = None
+        for name, dd in s["parts"]:
+            if u < acc + dd: part = (name, u - acc, dd); break
+            acc += dd
+        if part and part[0] == "card": im = card_moment(m, s["i"], sp, part[1], W, H, len(m["moments"]))
+        elif part and part[0] == "still": im = card_still(m, s["still"], part[1], part[2], W, H)
+        else:
+            idx = min(len(s["plan"]) - 1, int((u - acc) * FPS)); tt, cam, lab, arr, note = s["plan"][idx]
+            mo = moments.setdefault(s["id"], P3.Moment(sp, m)); im = P3.frame(mo, tt, cam, W, H, lab, arr, note)
+        names = [x.get("title", "")[:22] for x in specs]
+        chapter_bar(im, s["i"], len(specs), names, u / s["dur"])
+    if land: draw_caption(im, caps, t, H - 150, 52)
+    else: draw_caption(im, caps, t, int(H * 0.74), 60)
+    return im
+
+def render_part(args):
+    secs, specs, caps, m, a, b, W, H, part, short = args
+    face = Face(W, H); moments = {}
+    ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+                           "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", part], stdin=subprocess.PIPE)
+    for gi in range(a, b): ff.stdin.write(render_frame(secs, specs, caps, m, gi, W, H, face, moments, short).tobytes())
+    ff.stdin.close(); ff.wait(); return part
+
+def mix_audio(secs, total, out_wav, short=False, music=None):
+    music = music or REPO + "/public/star/music/" + ("09-last-attack.mp3" if not short else "11-final-boss.mp3")
+    ins, fl = [], []; vi = []
+    for s in secs:
+        if s.get("wav"):
+            st = s["t0"] + s.get("voff", 0); ins += ["-i", s["wav"]]; n = len(ins) // 2 - 1
+            fl.append(f"[{n}:a]adelay={int(st * 1000)}|{int(st * 1000)},apad[v{n}]"); vi.append(f"[v{n}]")
+    mstart = next((s["t0"] for s in secs if s["kind"] in ("title", "sh3d")), 0)
+    ins += ["-stream_loop", "-1", "-i", music]; mn = len(ins) // 2 - 1 if False else None
+    mn = sum(1 for x in ins if x == "-i") - 1
+    if vi:
+        fl.append(f"{''.join(vi)}amix=inputs={len(vi)}:normalize=0,atrim=0:{total:.3f}[voice]")
+        fl.append("[voice]asplit[vo][sc]")
+        fl.append(f"[{mn}:a]atrim=0:{total:.3f},volume=0.30,adelay={int(mstart * 1000)}|{int(mstart * 1000)},afade=t=out:st={max(0, total - 2):.2f}:d=2[mu]")
+        fl.append("[mu][sc]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[duck]")
+        fl.append(f"[vo][duck]amix=inputs=2:normalize=0,atrim=0:{total:.3f},loudnorm=I=-16:TP=-1.5:LRA=11[out]")
+    else:
+        fl.append(f"[{mn}:a]atrim=0:{total:.3f},volume=0.6,adelay={int(mstart * 1000)}|{int(mstart * 1000)},afade=t=out:st={max(0, total - 2):.2f}:d=2,loudnorm=I=-16:TP=-1.5[out]")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error"] + ins + ["-filter_complex", ";".join(fl), "-map", "[out]", "-ar", "48000", "-ac", "2", out_wav], check=True)
+
+def build(kind, out=None, jobs=4, plan_only=False):
+    m = P3.load_match(); short = kind == "short"; W, H = (1080, 1920) if short else (1920, 1080)
+    secs, specs = plan_short(m) if short else plan_long(m)
+    total = secs[-1]["t0"] + secs[-1]["dur"]
+    for s in secs: print(f"{s['t0']:7.2f}  {s['dur']:5.2f}  {s['kind']:7s} {s.get('id', '')} {'voice' if s.get('wav') else ''}")
+    print(f"total {total:.1f} s")
+    if plan_only: return
+    caps = all_caps(secs); n = int(total * FPS)
+    out = out or f"{LIVE}/city-chelsea-{kind}.mp4"; chunk = (n + jobs - 1) // jobs
+    import multiprocessing as mp
+    args = [(secs, specs, caps, m, j * chunk, min(n, (j + 1) * chunk), W, H, f"{out}.p{j}.mp4", short) for j in range(jobs) if j * chunk < n]
+    with mp.Pool(len(args)) as pool: parts = pool.map(render_part, args)
+    lst = out + ".txt"; open(lst, "w").write("".join(f"file '{p}'\n" for p in parts))
+    wav = out + ".wav"; mix_audio(secs, total, wav, short)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-i", wav, "-map", "0:v", "-map", "1:a",
+                    "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out], check=True)
+    for p in parts + [lst, wav]: os.remove(p)
+    print(out)
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    build(a[0], a[a.index("--out") + 1] if "--out" in a else None, plan_only="--plan" in a)
