@@ -115,6 +115,14 @@ if __name__ == "__main__" and "--hand" not in sys.argv:
 #   {"from": "<first words>", "to": "<last words>", "after": <seconds into the recording to start looking>}
 # Each piece is found in the word times, cut with a little air, and the pieces are joined in order.
 #   python3 split_takes.py <recording.mp4> --hand takes_hand.json
+def find_pieces(words, p):
+    """Like find_piece, but split at long pauses (unless the piece says "keep_pauses")."""
+    one = find_piece(words, p)
+    if p.get("keep_pauses"): return [one]
+    i = next(k for k, w in enumerate(words) if abs((w[0] - 0.12) - (one["t0"] - 0.25)) < 0.2 or w[0] >= one["t0"] - 0.25 + 0.05)
+    j = max(k for k, w in enumerate(words) if w[1] <= one["t1"] + 0.35 + 0.01)
+    return _spans(words, i, j)
+
 def find_piece(words, p):
     # tokens with their word index; "68 %" -> "68", empties dropped, "3 -2" -> "3", "2"
     tok = [(k, norm(x)) for k, w in enumerate(words) for x in w[2].split() if norm(x)]
@@ -125,6 +133,17 @@ def find_piece(words, p):
     except StopIteration:
         raise SystemExit(f"not found: {p}")
     i, j = tok[i][0], tok[j][0]
+    return _span(words, i, j)
+
+PAUSE = 0.55   # a pause inside a take longer than this is cut down to ~0.3 s (Frame.io 12 Dec: "cut all these types of pauses out")
+def _spans(words, i, j):
+    """The words i..j as one or more spans, split wherever he pauses for longer than PAUSE."""
+    out, k0 = [], i
+    for k in range(i, j):
+        if words[k + 1][0] - words[k][1] > PAUSE: out.append(_span(words, k0, k)); k0 = k + 1
+    return out + [_span(words, k0, j)]
+
+def _span(words, i, j):
     a = words[i][0] - 0.12; b = words[j][1] + 0.22
     if i > 0: a = max(a, (words[i - 1][1] + words[i][0]) / 2)
     if j + 1 < len(words): b = min(b, (words[j][1] + words[j + 1][0]) / 2)
@@ -138,8 +157,9 @@ def hand(src, plan_file):
         parts = []
         for p in pieces:   # a piece may come from another recording (re-records): "src" relative to the main one's folder
             ps = os.path.join(os.path.dirname(os.path.dirname(src)), p["src"]) if p.get("src") else src
-            t = find_piece(transcribe(ps) if ps != src else words, p); t["src"] = ps; parts.append(t)
-        for t, p in zip(parts, pieces): t["face"] = bool(p.get("face"))
+            for t in find_pieces(transcribe(ps) if ps != src else words, p):
+                t["src"] = ps; t["face_"] = bool(p.get("face")); parts.append(t)
+        for t in parts: t["face"] = t.pop("face_", False)
         for t in parts: print(f"{stem:9s} {t['t0'] - 0.25:7.2f}-{t['t1'] + 0.35:7.2f} {'FACE' if t['face'] else '    '} | {t['text']}")
         if "--plan" in sys.argv: continue
         print(cut(src, stem, parts, stem in FACECAM))

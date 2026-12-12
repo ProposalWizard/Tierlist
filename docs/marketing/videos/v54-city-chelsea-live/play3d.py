@@ -425,8 +425,8 @@ def _board_bg(W, H):
     if (W, H) in _BOARD_BG: return _BOARD_BG[(W, H)].copy()
     s, P = _board_map(W, H)
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); r = np.hypot((xx - W / 2) / (W * 0.62), (yy - H * 0.42) / (H * 0.8))
-    base = np.array([30, 74, 52], np.float32); a = base[None, None, :] * np.clip(1.08 - 0.55 * r ** 2, 0.35, 1.1)[..., None]
-    stripe = ((yy - P(GX, 0)[1]) // (s * 5.5)).astype(int) % 2 == 0; a[stripe] *= 1.06
+    # charcoal board, #4D4D4D in the middle fading to #171717 at the edges (Football Made Simple style decode, 12 Dec)
+    k = np.clip(r ** 1.4, 0, 1)[..., None]; a = np.array([77, 77, 77], np.float32) * (1 - k) + np.array([23, 23, 23], np.float32) * k
     im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im, "RGBA"); c = (240, 246, 240, 200); w = 4
     def L(p, q): d.line([P(*p), P(*q)], fill=c, width=w)
     L((GX, -34), (GX, 34)); L((GX, -34), (-GX, -34)); L((GX, 34), (-GX, 34)); L((0, -34), (0, 34))
@@ -445,6 +445,7 @@ def _team_of(mo, kit):
         if tuple(kit["shirt"]) == mo.K[side]["shirt"]: return side
     return "home"
 
+BOARD_RING = (254, 255, 15)   # the key man's ring on the board (#FEFF0F, style decode 12 Dec)
 def board_frame(mo, t, W, H, ana):
     m = mo.m; s, P = _board_map(W, H); im = _board_bg(W, H).convert("RGBA"); age = ana.get("age", 9)
     if ana.get("minute"):   # big faint minute stamp
@@ -463,7 +464,7 @@ def board_frame(mo, t, W, H, ana):
         if "zone" in o:
             q = [P(x, z) for x, z in o["zone"]]; d.polygon(q, fill=(255, 176, 40, 70)); d.line(q + [q[0]], fill=(255, 176, 40, 230), width=5)
         else:
-            x, z = _apos(mo, o["ring"], t); cx, cy = P(x, z); col = ACOL.get(o.get("color"), ACOL["yellow"]); r = rd * 2.1
+            x, z = _apos(mo, o["ring"], t); cx, cy = P(x, z); col = ACOL.get(o.get("color"), BOARD_RING); r = rd * 2.1
             d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=col + (255,), width=7, fill=col + (50,))
         comp(L, k)
     d = ImageDraw.Draw(im)

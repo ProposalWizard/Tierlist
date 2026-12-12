@@ -66,19 +66,21 @@ PLATE_HD_COLWILL_CITY = [(393, 272), (396, 332), (420, 352), (467, 385), (497, 3
 #   chelsea: Neto (byline, ball), Colwill (#6, free at the six-yard line), #22, a third runner, then the rest
 PLATE_HD_COLWILL_CHE = [(379, 262), (382, 365), (367, 372), (370, 410), (623, 317), (640, 360), (1173, 283), (1083, 380), (930, 457), (1260, 247)]
 PLATE_HD_COLWILL = dict(   # Colwill's goal (20'), Sky high replay at 25.6 s: Neto's cut-back leaves his foot, Colwill free
-    path=R5 + "/photos/hd_colwill.png", mirror=False, scale=1.15, ox=-150, oy=-40, ph=22, grade="clean", disc=0.9,
+    path=R5 + "/photos/hd_colwill.png", mirror=False, scale=1.15, ox=-150, oy=-40, ph=22, grade="clean", disc=0.9, hide=[(58, 30, 296, 90)],
     lines=PLATE_HD_COLWILL_LINES, city=PLATE_HD_COLWILL_CITY, chelsea=PLATE_HD_COLWILL_CHE, others=[(265, 327), (970, 300)],
-    key=(382, 365), chain=[0, 1, 2, 3, 5])
+    key=(382, 365), chain=[6, 0, 1, 2, 3, 5, 7])
 PLATE_HD_COLWILL_2 = dict(PLATE_HD_COLWILL, scale=1.45, ox=280, oy=-20, disc=1.0)   # face-left layout
-PLATE_HD_ROGERS = dict(   # Rogers' header (74'), Sky main camera at 81.5 s: Neto's corner in the air, Rogers at the near post
-    path=R5 + "/photos/hd_rogers.png", mirror=False, scale=1.6, ox=-317, oy=-72, ph=30, grade="clean", disc=1.0,
+PLATE_HD_ROGERS = dict(   # Rogers' header (74'), Sky main camera at 81.5 s: Neto's corner coming in; Rogers (#17, chelsea[6]) rising
+    #   in the near-post cluster with City men on him (checked against the behind-goal replay at 92.5 s). Not a free man.
+    path=R5 + "/photos/hd_rogers.png", mirror=False, scale=1.6, ox=-260, oy=-72, ph=30, grade="clean", disc=0.65,
+    hide=[(58, 30, 296, 90), (58, 590, 196, 652)],
     lines=[((0, -20.16), (347, 220)), ((0, 20.16), (1157, 432)), ((16.5, 20.16), (627, 533)), ((16.5, -20.16), (-145, 263)),
            ((5.5, 9.16), (710, 380)), ((0, 9.16), (860, 355)), ((5.5, -9.16), (367, 280)), ((0, -9.16), (493, 261))],
     city=[(508, 303), (430, 297), (427, 363), (567, 330), (607, 343), (663, 350), (853, 443)],
     chelsea=[(723, 370), (80, 343), (330, 340), (303, 400), (593, 527), (537, 340), (590, 357), (450, 333)],
-    others=[(23, 343), (660, 297)], key=(723, 370), chain=[1, 3, 4, 5])
+    others=[(23, 343), (660, 297)], key=(590, 357), chain=[1, 3, 4, 5])
 USE_PLATE_1 = PLATE_HD_COLWILL   # was PLATE1 (fan footage); PLATE_HF = the AI stadium
-USE_PLATE_2 = PLATE_HD_ROGERS    # was PLATE2 (fan footage)
+USE_PLATE_2 = PLATE_HD_COLWILL_2 # was PLATE2 (fan footage); PLATE_HD_ROGERS = option t5_2r
 
 PHOTO_ALONSO_1 = R5 + "/photos/alonso_A_1920.webp"     # t5_1 (Harry's pick)
 PHOTO_MARESCA_2 = R5 + "/photos/maresca_A_2000.webp"   # t5_2 (Harry's pick)
@@ -230,6 +232,10 @@ def load_plate(cfg):
     """The picture placed on a 2x canvas, graded; returns (image, homography, points) all in 2x-canvas pixels."""
     import cv2
     src = Image.open(cfg["path"]).convert("RGB")
+    if cfg.get("hide"):   # broadcast graphics (score bug, clock): filled from the pixels around them (classic inpaint, no AI)
+        a = np.asarray(src).copy(); m = np.zeros(a.shape[:2], np.uint8)
+        for x0, y0, x1, y1 in cfg["hide"]: m[y0:y1, x0:x1] = 255
+        src = Image.fromarray(cv2.inpaint(a, m, 9, cv2.INPAINT_TELEA))
     if cfg.get("mirror"): src = src.transpose(Image.FLIP_LEFT_RIGHT)
     if cfg["grade"] == "footage":   # low-res fan video: light denoise before scaling (pitch only; never a face)
         src = Image.fromarray(cv2.fastNlMeansDenoisingColored(np.asarray(src), None, 3, 3, 7, 21))
@@ -521,7 +527,7 @@ def main():
             p = f"{OUT}/t5_{n}{'' if j == 0 else 'b'}.jpg"; fn(txt).save(p, quality=93); ours.append((f"OURS {n}{'' if j == 0 else 'b'}: " + " / ".join(txt), p)); print(p)
         rows.append((REFS[n], ours))
     p = f"{OUT}/t5_2c.jpg"; t5_2(TEXT2[0], PLATE2_FK).save(p, quality=93); print(p)   # free-kick footage option
-    p = f"{OUT}/t5_2d.jpg"; t5_2(TEXT2[0], PLATE_HD_COLWILL_2).save(p, quality=93); print(p)   # Colwill HD option
+    p = f"{OUT}/t5_2r.jpg"; t5_2(TEXT2[0], PLATE_HD_ROGERS).save(p, quality=93); print(p)   # Rogers HD option
     sheet(rows, "sheet_hd.jpg" if USE_PLATE_1 is PLATE_HD_COLWILL else "sheet.jpg"); print(OUT + "/sheet_hd.jpg")
 
 if __name__ == "__main__":
