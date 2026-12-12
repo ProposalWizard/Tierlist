@@ -11,7 +11,10 @@ Files it reads (any missing file is skipped or replaced by a plain card, so a ha
   .recordings/v54-live/
     open.*          Harry's full-time reaction (video with sound; phone or webcam, any size)
     vo_<id>.*       Harry's voice for that moment (audio or video; only the sound is used)
-    still_<id>.jpg  a screenshot of the real moment (shown 2.5 s, credited)
+    still_<id>.jpg  a screenshot of the real moment (shown 2.6 s, credited)
+    still_<id>_1.jpg, still_<id>_2.jpg ...  annotated stills (telestrate.py), shown in order, 2.5 s each with a quick
+                    zoom-in; when they exist they replace still_<id>.jpg in the long video
+  moments/<id>.json "analysis" (play3d.py): pause-and-analyse holds inside the 3D; their length is in the moment's time.
     end.*           Harry on the player of the match (video with sound, or audio)
     vo_short.*      the short's voice (optional; without it the short runs on music)
 Captions come from the voice (faster-whisper, word times). Music: the game's own tracks (public/star/music, ours).
@@ -147,8 +150,10 @@ def card_moment(m, i, mo, t, W, H, n):
         ImageDraw.Draw(im).text((W / 2 - 50, H * 0.80), mo["minute"], font=font("Anton-Regular", 76), fill=WHITE, anchor="lm")
     return im
 
-def card_still(m, path, t, dur, W, H):
-    src = Image.open(path).convert("RGB"); z = 1.0 + 0.08 * (t / max(dur, 0.1))
+def card_still(m, path, t, dur, W, H, quick=False):
+    """quick = an annotated still in a sequence: a fast push-in that settles (ease-out), then a slow drift."""
+    src = Image.open(path).convert("RGB"); x = t / max(dur, 0.1)
+    z = (1.0 + 0.06 * (1 - (1 - min(1, t / 0.45)) ** 3) + 0.02 * x) if quick else 1.0 + 0.08 * x
     s = max(W / src.width, H / src.height) * z; im = src.resize((int(src.width * s), int(src.height * s)), Image.LANCZOS)
     x, y = (im.width - W) // 2, (im.height - H) // 2; im = im.crop((x, y, x + W, y + H)); d = ImageDraw.Draw(im)
     cr = m.get("credit", "")
@@ -275,12 +280,18 @@ def card_verdict(m, x, t, W, H):
         d.text((W / 2, H * 0.90), "SAY WHICH IN THE COMMENTS", font=font("Poppins-ExtraBold", 36), fill=YEL, anchor="mm")
     return im
 
+def stills_of(k):
+    """still_<id>_1.jpg, still_<id>_2.jpg ... in number order (annotated broadcast stills from telestrate.py)."""
+    import re
+    fs = [(int(re.search(r"_(\d+)\.jpg$", f).group(1)), f) for f in glob.glob(f"{LIVE}/still_{k}_*.jpg") if re.search(rf"still_{re.escape(k)}_\d+\.jpg$", f)]
+    return [f for _, f in sorted(fs)]
+
 def plan_long(m, W=1920, H=1080):
     """-> list of sections: dict(kind, dur, voice(start offset), ...)."""
     secs = []
     ck = m.get("cold_moment") or m.get("short_moment") or (m["moments"][0] if m["moments"] else None)
     if ck:   # cold open (Harry, 12 Dec: "not sure the beginning is interesting enough"): 3D first, talking after
-        csp = json.load(open(f"{HERE}/moments/{ck}.json")); live = [p for p in P3.shots(csp, W, H) if not p[2]]
+        csp = json.load(open(f"{HERE}/moments/{ck}.json")); live = [p for p in P3.shots(csp, W, H) if P3.is_live(p)]
         secs.append(dict(kind="cold", spec=csp, id=ck, plan=live, hook=m.get("cold_hook") or m.get("short_hook") or "", dur=len(live) / FPS))
     # Order from the 12 Dec breakdown (Football Made Simple, 218k): the question in the first seconds,
     # straight into the first idea, no recap. Title is a 1.6 s VS beat; the numbers come AFTER the first moment.
@@ -305,8 +316,8 @@ def plan_long(m, W=1920, H=1080):
             wav, d, words = voice(fc); secs.append(dict(kind="face", src=fc, dur=d + 0.1, wav=wav, words=words))
         vo = find(f"vo_{k}"); wav = words = None; vd = 0
         if vo: wav, vd, words = voice(vo)
-        still = f"{LIVE}/still_{k}.jpg"
-        parts = [("card", 1.1)] + ([("still", 2.6)] if os.path.exists(still) else [])
+        still = f"{LIVE}/still_{k}.jpg"; seq = stills_of(k)
+        parts = [("card", 1.1, None)] + ([("tele", 2.5, q) for q in seq] if seq else ([("still", 2.6, still)] if os.path.exists(still) else []))
         plan = P3.shots(sp, W, H); pd = len(plan) / FPS
         need = vd + 0.6 - sum(p[1] for p in parts) - pd   # voice longer than the pictures: slow the replay's top view down
         extra = []
@@ -337,11 +348,12 @@ def plan_short(m, W=1080, H=1920):
     secs = []; vo = find("vo_short"); wav = words = None; vd = 0
     if vo: wav, vd, words = voice(vo)
     plan = P3.shots(dict(sp, replay=dict(sp.get("replay", {}), then_top=False)), W, H)
-    live = [p for p in plan if not p[2]]; rep = [p for p in plan if p[2]]
+    live = [p for p in plan if P3.is_live(p)]; rep = [p for p in plan if p[2]]   # analysis holds stay in the long video
     hook = m.get("short_hook", "HOW DID THIS HAPPEN?")
     secs.append(dict(kind="sh3d", plan=live, hook=hook, dur=len(live) / FPS, wav=wav, words=words, voff=0.1))
     secs.append(dict(kind="sh3d", plan=rep, hook=None, dur=len(rep) / FPS))
     still = f"{LIVE}/still_{k}.jpg"
+    if not os.path.exists(still) and stills_of(k): still = stills_of(k)[0]
     if os.path.exists(still): secs.insert(1, dict(kind="still", still=still, dur=1.6))
     secs.append(dict(kind="end", dur=2.4, short=True))
     total = sum(s["dur"] for s in secs)
@@ -380,8 +392,8 @@ def render_frame(secs, specs, caps, m, gi, W, H, face, moments, short=False):
             d = ImageDraw.Draw(im); f = font("Poppins-ExtraBold", 46); w = d.textlength(s["lower"], font=f)
             d.rectangle([60, H - 300, 60 + w + 48, H - 226], fill=YEL); d.text((84, H - 263), s["lower"], font=f, fill=DARK, anchor="lm")
     elif k == "cold":
-        idx = min(len(s["plan"]) - 1, int(u * FPS)); tt, cam, lab, arr, note = s["plan"][idx]
-        mo = moments.setdefault(s["id"], P3.Moment(s["spec"], m)); im = P3.frame(mo, tt, cam, W, H, False, None, None)
+        idx = min(len(s["plan"]) - 1, int(u * FPS)); p = s["plan"][idx]
+        mo = moments.setdefault(s["id"], P3.Moment(s["spec"], m)); im = P3.frame(mo, p[0], p[1], W, H, False, None, None)
         if s.get("hook"):
             d = ImageDraw.Draw(im); f = font("Anton-Regular", 130)
             for li, ln in enumerate(P3.wrap(s["hook"], f, W * 0.8)):
@@ -395,8 +407,8 @@ def render_frame(secs, specs, caps, m, gi, W, H, face, moments, short=False):
     elif k == "end": im = card_end(m, u, W, H, s.get("short"))
     elif k == "still": im = card_still(m, s["still"], u, s["dur"], W, H)
     elif k == "sh3d":
-        idx = min(len(s["plan"]) - 1, int(u * FPS)); tt, cam, lab, arr, note = s["plan"][idx]
-        mo = moments.setdefault(id(specs[0]), P3.Moment(specs[0], m)); im = P3.frame(mo, tt, cam, W, H, lab, arr, note)
+        idx = min(len(s["plan"]) - 1, int(u * FPS)); p = s["plan"][idx]; lab, note = p[2], p[4]
+        mo = moments.setdefault(id(specs[0]), P3.Moment(specs[0], m)); im = P3.plan_frame(mo, p, W, H)
         if s.get("hook"):
             d = ImageDraw.Draw(im); f = font("Anton-Regular", 120)
             for li, ln in enumerate(P3.wrap(s["hook"], f, W * 0.86)):
@@ -405,14 +417,15 @@ def render_frame(secs, specs, caps, m, gi, W, H, face, moments, short=False):
             d = ImageDraw.Draw(im); d.text((W / 2, 300), "REPLAY", font=font("Anton-Regular", 90), fill=YEL, anchor="mm", stroke_width=6, stroke_fill=DARK)
     else:   # moment
         sp = s["spec"]; acc = 0; part = None
-        for name, dd in s["parts"]:
-            if u < acc + dd: part = (name, u - acc, dd); break
+        for name, dd, src in s["parts"]:
+            if u < acc + dd: part = (name, u - acc, dd, src); break
             acc += dd
         if part and part[0] == "card": im = card_moment(m, s["i"], sp, part[1], W, H, len(m["moments"]))
-        elif part and part[0] == "still": im = card_still(m, s["still"], part[1], part[2], W, H)
+        elif part and part[0] == "still": im = card_still(m, part[3], part[1], part[2], W, H)
+        elif part and part[0] == "tele": im = card_still(m, part[3], part[1], part[2], W, H, quick=True)
         else:
-            idx = min(len(s["plan"]) - 1, int((u - acc) * FPS)); tt, cam, lab, arr, note = s["plan"][idx]
-            mo = moments.setdefault(s["id"], P3.Moment(sp, m)); im = P3.frame(mo, tt, cam, W, H, lab, arr, note)
+            idx = min(len(s["plan"]) - 1, int((u - acc) * FPS))
+            mo = moments.setdefault(s["id"], P3.Moment(sp, m)); im = P3.plan_frame(mo, s["plan"][idx], W, H)
         names = [x.get("title", "")[:22] for x in specs]
         chapter_bar(im, s["i"], len(specs), names, u / s["dur"])
     if land: draw_caption(im, caps, t, H - 150, 52)
