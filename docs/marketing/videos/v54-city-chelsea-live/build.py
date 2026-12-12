@@ -123,6 +123,12 @@ PAIRS = {("dona", "rama"): "Donnarumma", ("dona", "roma"): "Donnarumma", ("donna
 FIX.update({"cholesterol": "Palestra", "marmer": "Palmer", "marmer's": "Palmer's", "docu": "Doku", "jai": "Ndiaye", "maresco": "Maresca", "mariska": "Maresca", "shavaria": "Chavarría",
             "estevall": "Estêvão", "gehi": "Guéhi", "chabi": "Xabi", "chavi": "Xabi", "alonzo": "Alonso", "cities": "City's",
             "harlan": "Haaland", "harlan's": "Haaland's", "donnaroma": "Donnarumma", "martinez": "Martínez", "rodgers": "Rogers"})
+# caption check 12 Dec 2026 (caption-check.md): more of what Whisper hears for his names
+FIX.update({"mareska": "Maresca", "esteval": "Estêvão", "estebal": "Estêvão", "palma": "Palmer", "tabby": "Xabi", "dokku": "Doku", "belestra": "Palestra",
+            "ballestra": "Palestra", "pelestra": "Palestra", "aniston's": "Anderson's", "lavio": "Lavia", "chavarria": "Chavarría", "netto": "Neto",
+            "injai": "Ndiaye", "harlem's": "Haaland's", "harlem": "Haaland", "citi's": "City's", "colwell": "Colwill"})
+PAIRS.update({("don", "aruma"): "Donnarumma", ("dona", "romain"): "Donnarumma", ("some", "menial"): "Semenyo",
+              ("68", "%"): "68%", ("2", "-1"): "2-1", ("3", "-2"): "3-2", ("3", "-3"): "3-3", ("two", "-two"): "2-2", ("2", "-2"): "2-2"})
 def fix_words(ws):
     out = []; ws = list(ws); i = 0; merged = []
     while i < len(ws):   # two-word mishearings ("Dona Rama")
