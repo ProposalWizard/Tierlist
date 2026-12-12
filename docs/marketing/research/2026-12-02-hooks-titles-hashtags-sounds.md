@@ -141,3 +141,21 @@ Most sources are marketing blogs (vendors). Platform pages are rated higher. The
 - No test of "trending sound at low volume under voice-over".
 - TikTok's 5-hashtag cap and YouTube's hashtag handling have no official statement.
 - Many numbers come from tool vendors who sell the advice.
+
+## Update 12 Dec 2026: hashtags in the YouTube title or the description? (Harry asked for deeper research)
+- **YouTube Help (read directly today):** you can put hashtags in the title and in the description; both link to the hashtag
+  results page. "Out of all the hashtags that you add to the video's description, up to three hashtags that are considered
+  the most engaging will appear by your video title" (not "the first three", as many blogs say). Over 60 hashtags: all ignored.
+  YouTube says nothing about one place ranking better. SEEN: https://support.google.com/youtube/answer/6390658?hl=en-GB
+- **What Shorts do:** 76.6% of 2,210 Shorts use no hashtag in the title; 3.0% still use #shorts in the title. Short titles
+  (40 characters or less) had 2.2x the median views of 71+ character titles. MEASURED by createthat.ai (correlation, not a test):
+  https://www.createthat.ai/statistics/youtube-shorts-statistics
+- **Do hashtags change views at all:** 4,326 Shorts on YouTube's Korea popular chart: median views about the same (0.95M to 1.05M)
+  whatever the hashtag count; 32.7% had none. MEASURED by Sera Studio: https://serastudio.app/insights/shorts-hashtags .
+  1,500 Shorts: medians flat (953 to 1,026 views) from 0 to 8+ hashtags. MEASURED by ContHunt:
+  https://conthunt.app/blog/youtube-shorts-hashtags-title-vs-description . One blog (Revid) found a rise to 4 then a fall;
+  it disagrees with both: https://www.revid.ai/blog/youtube-shorts-hashtag
+- **No study tests title v description on its own.** All are vendor blogs with their own methods.
+- **Verdict (reasoned):** no evidence a hashtag in the title helps; it makes the title longer, and short titles do better.
+  Keep 2-3 in the description. To check it on our own channel: one topical hashtag (#ManCity) in the title on every other
+  Short for 2 weeks, compare views and click-through in YouTube Studio.
