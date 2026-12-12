@@ -209,7 +209,9 @@
    "from": "you would have bet your life savings",
    "to": "scoring that",
    "after": 1087,
-   "face": true
+   "face": true,
+   "pad_start": 0.35,
+   "_why_pad": "v7: raw 'You' starts 1087.3, whisper said ~1087.67"
   },
   {
    "from": "He missed City's first big chance",

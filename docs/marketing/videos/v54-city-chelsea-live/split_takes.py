@@ -185,7 +185,7 @@ def quiet_split(src, t, gap=0.4, keep=0.08):   # Frame.io dadbffef (v6 170.7 s "
     out = []
     for k, e in spans:
         a = a0 + max(0, k * 0.02 - keep); b = a0 + min(n * 0.02, e * 0.02 + keep)
-        if b - a < 0.3: continue
+        if b - a < 0.2: continue
         out.append(dict(t, t0=a + 0.25, t1=b - 0.35, hide=b - a < 1.2))   # a bit under 1.2 s is heard, not shown (1.2 s rule)
     return out or [t]
 
@@ -197,7 +197,9 @@ def hand(src, plan_file):
         parts = []
         for p in pieces:   # a piece may come from another recording (re-records): "src" relative to the main one's folder
             ps = os.path.join(os.path.dirname(os.path.dirname(src)), p["src"]) if p.get("src") else src
-            for t in find_pieces(transcribe(ps) if ps != src else words, p):
+            got = find_pieces(transcribe(ps) if ps != src else words, p)
+            if p.get("pad_start"): got[0]["t0"] -= p["pad_start"]   # whisper put the first word late (v7: "You" was clipped)
+            for t in got:
                 t["src"] = ps; t["face_"] = bool(p.get("face")); parts.append(t)
         for t in parts: t["face"] = t.pop("face_", False)
         parts = [q for t in parts for q in (quiet_split(t["src"], t) if t["face"] and stem not in FACECAM else [t])]
