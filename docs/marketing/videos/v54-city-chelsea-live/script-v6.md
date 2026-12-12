@@ -56,7 +56,7 @@ Add it all up and City had the ball sixty-eight to thirty-two, sixteen shots to 
 
 ## 5. Point 2: for the most part, Maresca's plan worked (m2, m3, m4)
 And to be fair to Maresca, most of what City did tonight worked.
-The first big chance of the night was theirs. Watch Haaland on thirty minutes, one touch from goal, and he hits it straight at Martínez. Lavia throws himself in front of the rebound.
+City's first big chance came on thirty minutes. Watch Haaland, one touch from goal, and he hits it straight at Martínez. Lavia throws himself in front of the rebound.
 [NEEDS CHECK: m2 positions guessed; replace with highlights]
 So what changed at half time? Maresca took Semenyo off and put Ndiaye on, and you can see where City's chances came from after that.
 In the first half Doku didn't set up a single shot. In the second he set up three in nineteen minutes.
@@ -78,7 +78,7 @@ Then the two moments that kept it level. Five minutes into stoppage time Ndiaye 
 [EVIDENCE: feed 90+5' Ndiaye left foot, centre of the box, saved bottom left, assisted by Enzo; Harry saw it at 94:30] [NEEDS CHECK: no clip yet]
 And in the hundredth minute the ball falls to Haaland in the middle of the box, left foot, and it goes high and wide.
 [EVIDENCE: feed 90+11' Haaland left foot, centre of the box, high and wide to the left; Harry: "HUGE haaland miss"] [NEEDS CHECK: no clip yet]
-He missed the first big chance of the night, and the last one.
+He missed City's first big chance of the night, and their last one.
 
 ## 7. Big stat (on screen only, not spoken: the fact is already said twice)
 [CARD: 3 SHOTS ON TARGET. 3 GOALS. 0 SAVES.]
