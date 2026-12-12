@@ -512,6 +512,11 @@ def plan_long(m, W=1920, H=1080):
             keep = max(last_live + int(0.6 * FPS), int((vd + 0.35 + TAIL - sum(p[1] for p in parts)) * FPS))
             if k in m.get("tight_tail", []): keep = int((vd + 0.35 + 0.5 - sum(p[1] for p in parts)) * FPS)   # Frame.io 9067: move on 0.5 s after the voice
             plan = plan[:max(1, keep)]
+            camk = lambda p: (p[1] if isinstance(p[1], str) else str(p[1][:3]), bool(p[2]), bool(len(p) > 5 and p[5]))
+            j0 = len(plan) - 1
+            while j0 > 0 and camk(plan[j0 - 1]) == camk(plan[-1]): j0 -= 1
+            if 0 < len(plan) - j0 < int(MIN_SHOT * FPS): plan = plan[:j0] + [plan[j0 - 1]] * (len(plan) - j0)   # hold the shot before
+            plan = plan[:max(1, keep)]
         pd = len(plan) / FPS
         need = vd + 0.6 - sum(p[1] for p in parts) - pd   # voice longer than the pictures: slow the replay's top view down
         extra = []
@@ -528,7 +533,17 @@ def plan_long(m, W=1920, H=1080):
         for j in range(len(phs)):
             nx = phs[j + 1][0] if j + 1 < len(phs) else round(vd + 0.2, 3)
             phs[j][1] = min(nx, round(phs[j][0] + phs[j][4], 3)) if phs[j][4] else nx; phs[j].pop()
+        for j in range(len(phs) - 1):   # a gap shorter than MIN_SHOT between two pictures: the first holds until the next
+            if phs[j + 1][0] - phs[j][1] < MIN_SHOT: phs[j][1] = phs[j + 1][0]
+        phs = [x for x in phs if x[1] - x[0] >= MIN_SHOT]
         fj = f"{LIVE}/vo_{k}.face.json"; fr = json.load(open(fj)) if (vo and os.path.exists(fj) and os.path.exists(f"{LIVE}/vo_{k}_v.mp4")) else []
+        sd_ = sum(p[1] for p in parts) + (len(plan) + len(extra)) / FPS; vo_ = 0.35; fr2 = []
+        for a_, b_ in fr:   # v5 cut sweep: no 3D flash shorter than MIN_SHOT between, before or after his face
+            if fr2 and a_ - fr2[-1][1] < MIN_SHOT: fr2[-1][1] = b_
+            else: fr2.append([a_, b_])
+        if fr2 and fr2[0][0] + vo_ < MIN_SHOT: fr2[0][0] = -vo_
+        if fr2 and sd_ - (fr2[-1][1] + vo_) < MIN_SHOT: fr2[-1][1] = sd_
+        fr = fr2
         secs.append(dict(kind="moment", i=i, id=k, spec=sp, parts=parts, still=still, plan=plan + extra, wav=wav, words=words,
                          photos=phs, face_ranges=fr, face_src=f"{LIVE}/vo_{k}_v.mp4" if fr else None,
                          dur=sum(p[1] for p in parts) + (len(plan) + len(extra)) / FPS, voff=0.35))
@@ -582,8 +597,9 @@ class Face:
             s.p = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-ss", f"{idx / FPS:.3f}", "-i", src, "-vf", vf, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
             s.src = src
         s.idx = idx; b = s.p.stdout.read(s.W * s.H * 3)
-        if len(b) < s.W * s.H * 3: return Image.new("RGB", (s.W, s.H), (10, 12, 16))
-        return Image.frombytes("RGB", (s.W, s.H), b)
+        if len(b) < s.W * s.H * 3:   # past the end of the clip: hold its last frame, never a black flash (v5 cut sweep)
+            return s.last.copy() if getattr(s, "last", None) is not None and s.last.size == (s.W, s.H) else Image.new("RGB", (s.W, s.H), (10, 12, 16))
+        s.last = Image.frombytes("RGB", (s.W, s.H), b); return s.last
 
 def all_caps(secs):
     """Every caption chunk, in absolute time."""
@@ -646,7 +662,7 @@ def render_frame(secs, specs, caps, m, gi, W, H, face, moments, short=False):
         elif any(a_ <= u - s.get("voff", 0) < b_ for a_, b_, *_ in s.get("photos") or []):
             ph = next(x for x in s["photos"] if x[0] <= u - s.get("voff", 0) < x[1]); im = photo_card(ph[2], ph[3], u - s.get("voff", 0) - ph[0], W, H)
         elif s.get("face_ranges") and any(a_ <= u - s.get("voff", 0) <= b_ for a_, b_ in s["face_ranges"]):   # he said it to camera
-            im = face.get(s["face_src"], int(round((u - s.get("voff", 0)) * FPS)))
+            im = face.get(s["face_src"], max(0, int(round((u - s.get("voff", 0)) * FPS))))
         else:
             idx = min(len(s["plan"]) - 1, int((u - acc) * FPS))
             mo = moments.setdefault(s["id"], P3.Moment(sp, m)); im = P3.plan_frame(mo, s["plan"][idx], W, H)
