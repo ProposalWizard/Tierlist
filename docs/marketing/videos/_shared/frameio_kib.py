@@ -31,7 +31,7 @@ async def folder(fr, parent, name):
         if a.type == 'folder' and a.name.strip() == name: return a.id
     return (await fr.sdk.folders.create(A, parent, data=FolderCreateParamsData(name=name))).data.id
 
-def key(name): return re.split(r'( - |_)v\d', os.path.splitext(name)[0])[0]
+def key(name): return re.split(r'( - |_| )v\d', os.path.splitext(name)[0])[0]
 
 async def share(fr, asset, name):
     sh = (await fr.sdk.shares.create(A, PROJECT, data=CreateShareParamsData_Asset(
