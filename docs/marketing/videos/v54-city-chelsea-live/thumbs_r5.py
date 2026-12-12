@@ -34,19 +34,23 @@ FD = REPO + "/.recordings/fonts"
 #   city / chelsea / others   player feet (px, py) in the picture;  key = the free man;  chain = City men joined by lines, in order
 #   ph       a player's height in picture pixels (sets how big a box is kept around each player when he is put back on top)
 #   grade    'footage' (low-res fan video: denoise, darker, greener) or 'clean'
+PLATE1_LINES = [((0, -9.16), (472, 405)), ((5.5, -9.16), (652, 445)), ((5.5, 9.16), (147, 579)), ((16.5, 20.16), (205, 812)),
+                ((0, -20.16), (740, 340)), ((16.5, -20.16), (1273, 459)), ((0, 3.66), (120, 487))]
+PLATE1_CITY = [(315, 562), (382, 517), (530, 505), (635, 422), (615, 610), (410, 465), (440, 445), (550, 405)]
+PLATE1_CHE = [(250, 516), (282, 472), (325, 475), (532, 370), (700, 550), (822, 520), (893, 715)]
 PLATE1 = dict(   # Harry's fan footage of Colwill's goal (20'), from high in the stand
-    path=R5 + "/photos/wide_colwill_goal.webp", mirror=False, scale=1.181, ox=0, oy=-165, ph=48, grade="footage",
-    lines=[((0, -9.16), (472, 405)), ((5.5, -9.16), (652, 445)), ((5.5, 9.16), (147, 579)), ((16.5, 20.16), (205, 812)),
-           ((0, -20.16), (740, 340)), ((16.5, -20.16), (1273, 459)), ((0, 3.66), (120, 487))],
-    city=[(315, 562), (382, 517), (530, 505), (635, 422), (615, 610), (410, 465), (440, 445), (550, 405)],
-    chelsea=[(250, 516), (282, 472), (325, 475), (532, 370), (700, 550), (822, 520), (893, 715)], others=[(390, 440)],
+    path=R5 + "/photos/wide_colwill_goal.webp", mirror=False, scale=1.181, ox=0, oy=-165, ph=48, grade="footage", disc=0.9,
+    lines=PLATE1_LINES, city=PLATE1_CITY, chelsea=PLATE1_CHE, others=[(390, 440)],
     key=(250, 516), chain=[0, 1, 2, 3])
-PLATE2 = dict(   # Harry's fan footage of the free kick for the same goal (Palmer free next to the keeper, left)
-    path=R5 + "/photos/wide_colwill_freekick.webp", mirror=False, scale=1.565, ox=560, oy=0, ph=34, grade="footage",
+PLATE2 = dict(   # the same goal footage, framed for the face-left layout (the six-yard box sits right of the face)
+    path=R5 + "/photos/wide_colwill_goal.webp", mirror=False, scale=1.23, ox=419, oy=-87, ph=48, grade="footage", disc=1.05,
+    lines=PLATE1_LINES, city=PLATE1_CITY, chelsea=PLATE1_CHE, others=[(390, 440)], key=(250, 516), chain=[0, 1, 2, 3])
+PLATE2_FK = dict(   # Harry's free-kick footage (Palmer free next to the keeper, far left); option, see t5_2c
+    path=R5 + "/photos/wide_colwill_freekick.webp", mirror=False, scale=2.0, ox=40, oy=-50, ph=34, grade="footage", disc=1.05,
     lines=[((0, -20.16), (255, 120)), ((16.5, -20.16), (525, 162.5)), ((0, -9.16), (132.5, 157.5)), ((5.5, -9.16), (220, 172.5))],
     city=[(342, 317), (389, 299), (414, 282), (447, 266), (425, 275), (491, 247), (534, 285), (650, 182), (675, 222)],
-    chelsea=[(74, 220), (395, 260), (424, 237), (447, 225), (470, 262), (480, 340), (615, 302)], others=[(103, 207), (470, 310)],
-    key=(74, 220), chain=[0, 1, 2, 3])
+    chelsea=[(480, 340), (74, 220), (395, 260), (424, 237), (447, 225), (470, 262), (615, 302)], others=[(103, 207), (470, 310)],
+    key=(480, 340), chain=[0, 1, 2, 3, 5])
 PLATE_HF = dict(  # fallback: Higgsfield gpt_image_2_6 stadium (no crests, no text, tiny anonymous players)
     path=R5 + "/src/bg_p1.jpg", mirror=False, scale=0.6737, ox=0, oy=-135, ph=90, grade="clean",
     lines=[((0, -34.0), (400, 505)), ((0, -20.16), (250, 608)), ((16.5, -20.16), (885, 608)), ((16.5, 20.16), (490, 1127)),
@@ -93,7 +97,7 @@ def grade(rgb, light):
     """Classic photo grade only (no AI): clarity, contrast curve, sharpen, and a side light across the frame."""
     a = np.asarray(rgb).astype(np.float32) / 255
     blur = np.asarray(rgb.filter(ImageFilter.GaussianBlur(28))).astype(np.float32) / 255
-    a = np.clip(a + 0.35 * (a - blur), 0, 1)                                    # clarity (local contrast)
+    a = np.clip(a + 0.25 * (a - blur), 0, 1)                                    # clarity (local contrast)
     a = np.clip((a - 0.5) * 1.12 + 0.5, 0, 1)                                   # contrast
     a = a ** 1.05
     h, w = a.shape[:2]
@@ -101,7 +105,7 @@ def grade(rgb, light):
     a = np.clip(a * g[None, :, None], 0, 1)                                     # side light
     lum = a.mean(2, keepdims=True); a = np.clip(lum + (a - lum) * 0.92, 0, 1)   # a touch less saturated, like press photos
     im = Image.fromarray((a * 255).astype(np.uint8))
-    return im.filter(ImageFilter.UnsharpMask(radius=1.6, percent=90, threshold=1))
+    return im.filter(ImageFilter.UnsharpMask(radius=1.4, percent=70, threshold=2))
 
 def cutout(photo, place):
     src = Image.open(photo).convert("RGB"); m = mask_for(photo)
@@ -209,21 +213,20 @@ def load_plate(cfg):
     src = Image.open(cfg["path"]).convert("RGB")
     if cfg.get("mirror"): src = src.transpose(Image.FLIP_LEFT_RIGHT)
     if cfg["grade"] == "footage":   # low-res fan video: light denoise before scaling (pitch only; never a face)
-        src = Image.fromarray(cv2.fastNlMeansDenoisingColored(np.asarray(src), None, 5, 5, 7, 21))
+        src = Image.fromarray(cv2.fastNlMeansDenoisingColored(np.asarray(src), None, 3, 3, 7, 21))
     s = cfg["scale"] * SS; ox, oy = cfg["ox"] * SS, cfg["oy"] * SS
     big = src.resize((round(src.width * s), round(src.height * s)), Image.LANCZOS)
     canvas = Image.new("RGB", (W * SS, H * SS), (10, 14, 22))
-    if ox > 0:   # area left of the picture: a dark, blurred stretch of its own left side (it sits behind the face)
-        fill = big.crop((0, 0, max(8, int(40 * SS)), big.height)).resize((int(ox) + 4, big.height)).filter(ImageFilter.GaussianBlur(25))
-        canvas.paste(ImageEnhance.Brightness(fill).enhance(0.45), (0, int(oy)))
     canvas.paste(big, (int(ox), int(oy)))
-    if ox > 0:   # soft seam
-        m = Image.new("L", canvas.size, 0); ImageDraw.Draw(m).rectangle([0, 0, int(ox) + 60, canvas.height], fill=255)
-        m = m.filter(ImageFilter.GaussianBlur(40)); dark = ImageEnhance.Brightness(canvas).enhance(0.5); canvas = Image.composite(dark, canvas, m)
+    if ox > 0:   # left of the picture (behind the face): dark, with a soft ramp into the picture
+        dark = Image.new("RGB", canvas.size, (8, 10, 16)); ramp = np.zeros((canvas.height, canvas.width), np.float32)
+        ramp[:, int(ox):] = np.clip((np.arange(canvas.width - int(ox)) / (140 * SS)), 0, 1)[None, :]
+        canvas = Image.composite(canvas, dark, Image.fromarray((ramp * 255).astype(np.uint8)))
     if cfg["grade"] == "footage":
         a = np.asarray(canvas).astype(np.float32)
-        a = a * np.array([0.80, 0.93, 0.98]) * 0.92            # less yellow, a bit darker (broadcast green)
-        a = np.clip((a - 110) * 1.10 + 110, 0, 255); canvas = Image.fromarray(a.astype(np.uint8))
+        a = a * np.array([0.80, 0.93, 0.98])                   # less yellow (broadcast green)
+        a = np.clip((a - 38) / (238 - 38), 0, 1) ** 1.25 * 255  # lift the haze: levels + darker mids
+        lum = a.mean(2, keepdims=True); a = np.clip(lum + (a - lum) * 1.18, 0, 255); canvas = Image.fromarray(a.astype(np.uint8))
     T = np.array([[s, 0, ox], [0, s, oy], [0, 0, 1.0]])
     Hm = T @ homography(cfg["lines"])
     tp = lambda p: (p[0] * s + ox, p[1] * s + oy)
@@ -241,7 +244,7 @@ def plate_with_rings(cfg, style):
     plate, Hm, P = load_plate(cfg)
     under = Image.new("RGBA", plate.size, (0, 0, 0, 0))
     chain, KEY = P["chain"], P["key"]
-    R = 1.25 if style == "glow" else 1.4   # disc radius, metres
+    R = cfg.get("disc", 0.95)   # disc radius, metres
     if style == "glow":
         lines = Image.new("RGBA", plate.size, (0, 0, 0, 0)); dl = ImageDraw.Draw(lines)
         core = Image.new("RGBA", plate.size, (0, 0, 0, 0)); dc = ImageDraw.Draw(core)
@@ -287,10 +290,10 @@ def spotlight(base, foot, top_y, wb, wt, color=(255, 226, 80)):
     for y in range(int(max(0, top_y)), int(min(h, fy + 1))):
         t = (y - top_y) / max(1, fy - top_y); half = (wt + (wb - wt) * t) / 2
         xs = np.arange(max(0, int(fx - half * 1.3)), min(w, int(fx + half * 1.3) + 1)); u = np.abs(xs - fx) / max(1, half)
-        arr[y, xs] = np.clip(1.15 - u, 0, 1) ** 1.4 * (0.20 + 0.50 * t ** 1.5)
+        arr[y, xs] = np.clip(1.15 - u, 0, 1) ** 1.4 * (0.30 + 0.55 * t ** 1.2)
     arr = np.asarray(Image.fromarray((arr * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(4))).astype(np.float32)[..., None] / 255
     rgb = np.asarray(base.convert("RGB")).astype(np.float32); col = np.array(color, np.float32)[None, None, :]
-    out = rgb * (1 - arr * 0.35) + arr * col * 0.95 + rgb * arr * 0.25
+    out = rgb * (1 - arr * 0.55) + arr * col * 1.05 + rgb * arr * 0.15
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).convert("RGBA")
 
 def vignette(im, k=0.35):
@@ -374,17 +377,18 @@ def t5_1(txt):
     return im.convert("RGB")
 
 # ---------------------------------------------------------------- t5_2  (e7Vbb_rITho)
-def t5_2(txt):
-    if "p2" not in _CACHE:
-        base, Hm, P = plate_with_rings(USE_PLATE_2, "flat")
+def t5_2(txt, plate=None):
+    ck = "p2" if plate is None else "p2fk"
+    if ck not in _CACHE:
+        base, Hm, P = plate_with_rings(plate or USE_PLATE_2, "flat")
         im = base.resize((W, H), Image.LANCZOS); im = pop_plate(im, 1.08, 1.04)
         a = np.asarray(im.convert("RGB")).astype(np.float32); hh = np.arange(H)[:, None]
         st = np.clip((330 - hh) / 330, 0, 1); a = a * (1 - 0.40 * st[..., None]) + np.array([30, 10, 60]) * 0.25 * st[..., None]
         xx = np.arange(W)[None, :]; lf = np.clip((700 - xx) / 700, 0, 1); a *= (1 - 0.55 * lf[..., None] ** 1.3)
         im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert("RGBA")
         cut = cutout(PHOTO_MARESCA_2, PLACE_2); put_face(im, cut, PLACE_2, shadow=0.7)
-        _CACHE["p2"] = im
-    im = _CACHE["p2"].copy()
+        _CACHE[ck] = im
+    im = _CACHE[ck].copy()
     top, bot = txt
     f1 = font("Poppins-Bold", 108); t1 = text_img(top, f1, (255, 255, 255))
     cx = 905; _paste(im, shadow_of(t1, 10, 0.8), int(cx - t1.width / 2) + 3, 80 + 6); _paste(im, t1, int(cx - t1.width / 2), 80)
@@ -448,7 +452,7 @@ def t5_3(txt):
     for t0 in np.arange(0, 2 * math.pi, 2 * math.pi / 22):
         pts = [((cx + rx * math.cos(t)) * S, (cy + ry * math.sin(t)) * S) for t in np.linspace(t0, t0 + 2 * math.pi / 22 * 0.55, 6)]
         d.line(pts, fill=(248, 224, 90, 255), width=4 * S)
-    P0, P1, P2 = (402, 236), (650, 255), (630, 520)
+    P0, P1, P2 = (402, 236), (710, 250), (645, 522)
     curve = [((1 - t) ** 2 * P0[0] + 2 * (1 - t) * t * P1[0] + t * t * P2[0], (1 - t) ** 2 * P0[1] + 2 * (1 - t) * t * P1[1] + t * t * P2[1]) for t in np.linspace(0, 1, 400)]
     acc, last, on = 0, curve[0], True; seg = [curve[0]]
     for p in curve[1:]:
@@ -465,7 +469,7 @@ def t5_3(txt):
     city = rim(figure(3, 118), (200, 220, 255), 0.35); che = rim(figure(0, 112), (210, 225, 255), 0.7)
     _paste(im, city, 335 - city.width // 2, 545 + 8 - city.height); _paste(im, che, 553 - che.width // 2, 588 + 8 - che.height)
     b1 = bubble("DIAS", (236, 236, 238, 255), (20, 20, 22)); _paste(im, b1, 190, 325)
-    b2 = bubble("COLWILL", (226, 30, 36, 255), (255, 255, 255)); _paste(im, b2, 400, 355)
+    b2 = bubble("COLWILL", (226, 30, 36, 255), (255, 255, 255)); _paste(im, b2, 352, 355)
     # face
     cut = cutout(PHOTO_ALONSO_3, PLACE_3); put_face(im, cut, PLACE_3, shadow=0.0)
     # title
@@ -497,6 +501,7 @@ def main():
         for j, txt in enumerate(texts):
             p = f"{OUT}/t5_{n}{'' if j == 0 else 'b'}.jpg"; fn(txt).save(p, quality=93); ours.append((f"OURS {n}{'' if j == 0 else 'b'}: " + " / ".join(txt), p)); print(p)
         rows.append((REFS[n], ours))
+    p = f"{OUT}/t5_2c.jpg"; t5_2(TEXT2[0], PLATE2_FK).save(p, quality=93); print(p)   # free-kick footage option
     sheet(rows); print(OUT + "/sheet.jpg")
 
 if __name__ == "__main__":
