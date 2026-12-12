@@ -17,10 +17,10 @@ Status: **ready** (made and checked at phone size) · **to fill** (template read
 | 15:00 | City v Chelsea head-to-head (27-21, no Chelsea win in 10) | `city_chelsea_2026-12-12_h2h.png` | `photo-posts/match_statics.py examples/city_chelsea_2026-12-12.json h2h` | ready |
 | 15:15 | SHORT: Squad value City v Chelsea v3: Mikey's players, values and music in the original reel's style (plain purple, cut-out heads, Anton numbers, winner's name slides out, bars on the beat) | `.recordings/v55-squad-value/knowitball-squad-value-v3.mp4` | `videos/v55-squad-value-city-chelsea/mikey_v3.py <mikey.mp4>` | scheduled (on Frame.io, v6: starts on frame 1, always moving, light green, our house track) |
 | 16:00 | City v Chelsea matchday card | `city_chelsea_2026-12-12_matchday.png` | `... matchday` | ready |
-| ~19:25 | City v Chelsea full time | `city_chelsea_2026-12-12_fulltime.png` | `... fulltime --score H-A` (check the score on two sources) | to fill |
-| ~19:30 | PL Saturday results so far (4 games) | `pl_results_mw15_v2.png` | `pl_round_v2.py examples/pl_results_mw15.json --espn` (check a second source) | to fill |
+| 19:50 | City 3-3 Chelsea full time (score checked on ESPN + BBC). Caption: "FULL TIME: Man City 3-3 Chelsea 🔥 Six goals at the Etihad. Rate the game out of 10 👇 #ManCity #Chelsea #MCICHE #PremierLeague #Knowitball" | `city_chelsea_2026-12-12_fulltime.png` | `match_statics.py ... fulltime --score 3-3` | ready (on Frame.io) |
+| 20:15 | PL Saturday results so far (4 of 10; ESPN + BBC). Caption on Frame.io | `pl_results_mw15_v2.png` | `pl_round_v2.py examples/pl_results_mw15.json --espn` | ready (on Frame.io) |
 
-| after the last game | PL table (`pl_table_v2.py`, ESPN checked against football-data.co.uk) | `pl_table_v2.png` | `photo-posts/pl_table_v2.py "AFTER MATCHWEEK 15 · SAT"` | ready (pre-round version made) |
+| 20:00 | PL table after Saturday, split with arrows, Haaland + Palmer (ESPN = football-data + 4 BBC-checked results). Caption on Frame.io | `pl_table_v2_split.png` | `pl_table_v2.py "AFTER SATURDAY · MATCHWEEK 15" --split --extra "Fulham 0-2 Brentford;Ipswich 0-3 Newcastle;Liverpool 0-0 Leeds;Man City 3-3 Chelsea"` | ready (on Frame.io) |
 
 ## Sun 13 Dec / Mon 14 Dec
 
