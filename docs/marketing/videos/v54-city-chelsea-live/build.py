@@ -380,6 +380,19 @@ def card_halves(m, x, t, W, H):
 
 def F_ease(u): return u * u * (3 - 2 * u)
 
+def card_sub(m, sp, t, W, H):
+    """A substitution board: a question, then OFF (red) and ON (green) rows popping in on their words (voice time)."""
+    im = bg(W, H, m); d = ImageDraw.Draw(im)
+    d.text((W / 2, H * 0.2), sp.get("title", "WHAT CHANGED?"), font=font("Anton-Regular", 110), fill=WHITE, anchor="mm")
+    for k, (lab, name, at, col) in enumerate((("OFF", sp["off"], sp["off_at"], (220, 40, 50)), ("ON", sp["on"], sp["on_at"], GREEN))):
+        a = max(0.0, min(1.0, (t - at) / 0.35))
+        if a <= 0: continue
+        y = H * (0.45 + 0.2 * k); x0 = W / 2 - 420 - (1 - F_ease(a)) * 200
+        d.rounded_rectangle([x0, y - 70, x0 + 230, y + 70], radius=18, fill=col)
+        d.text((x0 + 115, y), lab, font=font("Anton-Regular", 80), fill=WHITE, anchor="mm")
+        d.text((x0 + 280, y), name, font=font("Anton-Regular", 110), fill=WHITE, anchor="lm")
+    return im
+
 def card_verdict(m, x, t, W, H):
     """A big decision (red card, penalty, VAR): what happened, then RIGHT CALL? with a comment prompt."""
     im = bg(W, H, m); d = ImageDraw.Draw(im)
@@ -485,8 +498,10 @@ def plan_long(m, W=1920, H=1080):
         phs = []   # real news pictures over a line (match.json "photos": {id: [{cue, img, credit}]}, Frame.io 12 Dec)
         for j, ph in enumerate(m.get("photos", {}).get(k, []) if words else []):
             a_ = cue(words, ph["cue"], end=False)
-            if a_ is not None: phs.append([round(a_ - 0.1, 3), None, ph["img"], ph.get("credit", "")])
-        for j in range(len(phs)): phs[j][1] = phs[j + 1][0] if j + 1 < len(phs) else round(vd + 0.2, 3)
+            if a_ is not None: phs.append([round(a_ - 0.1, 3), None, ph["img"], ph.get("credit", ""), ph.get("dur")])
+        for j in range(len(phs)):
+            nx = phs[j + 1][0] if j + 1 < len(phs) else round(vd + 0.2, 3)
+            phs[j][1] = min(nx, round(phs[j][0] + phs[j][4], 3)) if phs[j][4] else nx; phs[j].pop()
         fj = f"{LIVE}/vo_{k}.face.json"; fr = json.load(open(fj)) if (vo and os.path.exists(fj) and os.path.exists(f"{LIVE}/vo_{k}_v.mp4")) else []
         secs.append(dict(kind="moment", i=i, id=k, spec=sp, parts=parts, still=still, plan=plan + extra, wav=wav, words=words,
                          photos=phs, face_ranges=fr, face_src=f"{LIVE}/vo_{k}_v.mp4" if fr else None,
@@ -572,6 +587,11 @@ def render_frame(secs, specs, caps, m, gi, W, H, face, moments, short=False):
     elif k == "x_timeline": im = card_timeline(m, s["x"], u, W, H)
     elif k == "x_bigstat": im = card_bigstat(m, s["x"], u, W, H)
     elif k == "x_verdict": im = card_verdict(m, s["x"], u, W, H)
+    elif k == "x_halves" and s["x"].get("split"):   # Frame.io 12 Dec "13 seconds on one graphic": the change, a real still, then the halves
+        sp_ = s["x"]["split"]; vo_ = s.get("voff", 0); ha = sp_["halves_at"] + vo_
+        if u >= ha: im = card_halves(m, s["x"], u - ha, W, H)
+        elif sp_.get("photo") and u >= sp_["photo_at"] + vo_: im = photo_card(sp_["photo"], sp_.get("credit", ""), u - sp_["photo_at"] - vo_, W, H)
+        else: im = card_sub(m, sp_, u - vo_, W, H)
     elif k == "x_halves": im = card_halves(m, s["x"], u, W, H)
     elif k == "motm": im = card_motm(m, u, W, H)
     elif k == "end": im = card_end(m, u, W, H, s.get("short"))

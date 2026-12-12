@@ -467,7 +467,18 @@
    "b_label": "SECOND HALF",
    "b": 3,
    "team": "home",
-   "source": "ESPN feed: shots assisted"
+   "source": "ESPN feed: shots assisted",
+   "split": {
+    "title": "WHAT CHANGED AT HALF-TIME?",
+    "off": "SEMENYO",
+    "off_at": 3.5,
+    "on": "NDIAYE",
+    "on_at": 4.5,
+    "photo": ".recordings/v54-sky/stills/haaland52_close-cross_38.5.png",
+    "credit": "Broadcast still, for analysis",
+    "photo_at": 5.8,
+    "halves_at": 9.3
+   }
   }
  ],
  "stat_cards": [
@@ -706,6 +717,40 @@
     "cue": "private matter|a private",
     "img": ".recordings/v54-sky/stills/rogers_palmer_together-arms-crossed_133.8.png",
     "credit": "Broadcast still, for analysis"
+   }
+  ],
+  "m7": [
+   {
+    "cue": "fizzed across|is fizzed",
+    "img": ".recordings/v54-sky/stills/og84_high-before_157.0.png",
+    "credit": "Broadcast still, for analysis",
+    "dur": 2.2
+   },
+   {
+    "cue": "gets a glove|a glove",
+    "img": ".recordings/v54-sky/stills/og84_high-fumble_160.5.png",
+    "credit": "Broadcast still, for analysis",
+    "dur": 2.0
+   },
+   {
+    "cue": "off colwill|drops in",
+    "img": ".recordings/v54-sky/stills/og84_close-fumble_165.5.png",
+    "credit": "Broadcast still, for analysis",
+    "dur": 2.0
+   }
+  ],
+  "m9": [
+   {
+    "cue": "falls to|the ball falls",
+    "img": ".recordings/v54-sky/stills/haaland9011_wide-before_183.5.png",
+    "credit": "Broadcast still, for analysis",
+    "dur": 2.0
+   },
+   {
+    "cue": "high and wide|and wide",
+    "img": ".recordings/v54-sky/stills/haaland9011_behind-shot_192.5.png",
+    "credit": "Broadcast still, for analysis",
+    "dur": 2.2
    }
   ]
  }
