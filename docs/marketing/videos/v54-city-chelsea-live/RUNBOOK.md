@@ -44,6 +44,8 @@ Render: about 40 s per minute of video, so an 8 min video renders in about 5 min
 
 **City's manager is Enzo Maresca, not Pep** (Man City channel 'Five In Five: The Enzo Maresca Era Begins'; Sky Sports News 11 Dec: 'Do I have regrets leaving Chelsea? Enzo Maresca weighs up former club clash'). He managed Chelsea before Alonso: his old club, like Enzo Fernandez.
 
+**Thumbnails ALWAYS go through the thumbnail lab page** (Harry, 12 Dec 2026: "not 3 options - always run the thumbnail artifact"). Each title gets a new round (8-12 variants) in thumb-lab.json, the page is rebuilt and republished to the same lab link (https://claude.ai/artifact/Hkfy84k8e2z7Zzd9oW3C2i). Never hand back a short list of images in chat instead.
+
 ## Titles and thumbnails by result (12 Dec research: 12 single-match analysis videos, 200k-711k views)
 What wins (SEEN, YouTube search, 12 Dec): **12 of 12 lead with the MANAGER, not a player or the score.** Title = "How [manager]'s tactics [beat/broke/won] [opponent or game]", or manager v manager ("How Pep Nullified Arteta", "Arteta Found The Flaw In Alonso's System"). No score in the title.
 Thumbnail = manager cut-out on one side (face big, a clear mood: smug, worried, fist) + a tactical drawing on the pitch (glowing lines between 3-4 men, a coloured zone) + 2-3 words in caps in a box (MASTERCLASS, DID YOU SEE IT?, TACTICAL DOMINATION, SECRET WEAPON) + both badges small. Our 3D frame is the drawing (our edge: nobody else has it).
