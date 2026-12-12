@@ -29,7 +29,7 @@ INT = lambda s, w="ExtraBold": ImageFont.truetype(INTER + "Inter-" + w + ".otf",
 _pr = importlib.util.spec_from_file_location("pl_round", REPO + "/docs/marketing/photo-posts/pl_round.py"); pr = importlib.util.module_from_spec(_pr); _pr.loader.exec_module(pr)
 
 W, H = 1080, 1920; FPS = 60
-CITY = (108, 174, 226); CHE = (30, 84, 190); DRAWC = (150, 150, 172); GOLD = (255, 205, 60)
+CITY = (120, 196, 245); CHE = (28, 78, 196); DRAWC = (118, 124, 146); GOLD = (255, 205, 60)
 WHITE = (255, 255, 255); DEEP = (22, 0, 30); PURPLE = (56, 0, 60); MAGENTA = (233, 0, 82); CYAN = (4, 245, 255)
 KICKOFF = "TODAY 5:30PM"   # Man City v Chelsea, Sat 12 Dec 2026, 17:30 UK. If posted after the game, change the end banner.
 
@@ -126,19 +126,27 @@ def background(T):
 
 # ------------------------------------------------------------------ tiles
 MONTHS = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split()
+def key_tile(col, lit):
+    """A solid piano-key tile (Harry, 12 Dec 2026: "City ones more light blue, not this classic glass/blurred look"):
+    solid colour, a lighter top band, a darker bottom lip like a key, a hard drop shadow. Lit = flashes white."""
+    t = Image.new("RGBA", (TW + 40, TH + 40), (0, 0, 0, 0)); d = ImageDraw.Draw(t)
+    dark = tuple(int(c * 0.62) for c in col); light = tuple(int(c + (255 - c) * 0.28) for c in col)
+    face = WHITE if lit else col
+    d.rounded_rectangle([20, 30, TW + 20, TH + 26], radius=20, fill=(0, 0, 0, 150))                 # hard shadow
+    d.rounded_rectangle([20, 20, TW + 20, TH + 20], radius=20, fill=(WHITE if lit else dark) + (255,))  # the lip
+    d.rounded_rectangle([20, 20, TW + 20, TH + 8], radius=20, fill=face + (255,))                     # the face
+    if not lit: d.rounded_rectangle([34, 25, TW + 6, 25 + 10], radius=5, fill=light + (150,))        # thin top shine
+    return t
+
 def tile_img(g, lit):
     col = GOLD if g["big"] else LCOL[LANE[g["res"]]]
-    t = Image.new("RGBA", (TW + 40, TH + 40), (0, 0, 0, 0)); d = ImageDraw.Draw(t)
-    d.rounded_rectangle([24, 28, TW + 16, TH + 20], radius=22, fill=(0, 0, 0, 120))          # shadow
-    fill = col + (255,) if lit else (14, 6, 22, 240)
-    d.rounded_rectangle([20, 20, TW + 20, TH + 20], radius=22, fill=fill, outline=col + (255,), width=5)
-    ink = DEEP if lit else WHITE
-    d.text((20 + TW / 2, 20 + 82), f"{g['c']}–{g['k']}", font=ANT(96), fill=ink, anchor="mm")
+    t = key_tile(col, lit); d = ImageDraw.Draw(t)
+    ink = col if lit else WHITE; stroke = WHITE if lit else tuple(int(c * 0.45) for c in col)
+    if g["res"] == "C" and not lit and not g["big"]: ink, stroke = (10, 30, 70), WHITE        # navy on the light blue
+    d.text((20 + TW / 2, 20 + 84), f"{g['c']}–{g['k']}", font=ANT(98), fill=ink, anchor="mm", stroke_width=3, stroke_fill=stroke)
     y, m = g["date"][:4], MONTHS[int(g["date"][5:7]) - 1]
-    where = "ETIHAD" if g["home"] == "Man City" else "STAMFORD BRIDGE"
-    if g["date"] < "2003-08": where = "MAINE ROAD" if g["home"] == "Man City" else "STAMFORD BRIDGE"
-    d.text((20 + TW / 2, 20 + 150), f"{m} {y}", font=INT(30), fill=ink, anchor="mm")
-    if g["big"]: d.text((20 + TW / 2, 20 + 18 + 4), "BIGGEST WIN", font=INT(20), fill=ink if lit else GOLD, anchor="mt")
+    d.text((20 + TW / 2, 20 + 148), f"{m} {y}", font=INT(30), fill=ink, anchor="mm")
+    if g["big"]: d.text((20 + TW / 2, 20 + 14), "BIGGEST WIN", font=INT(20), fill=(60, 30, 0), anchor="mt")
     return t
 TILES = [(tile_img(g, False), tile_img(g, True)) for g in games]
 def q_tile(lit):
@@ -207,9 +215,10 @@ def header(im, T):
         if T >= T_Q: last = max(last, T_Q)
         fl = math.exp(-(T - last) / 0.16) if T >= last else 0
         lay = Image.new("RGBA", (int(LW), HEAD_Y1 - HEAD_Y0), (0, 0, 0, 0)); dl = ImageDraw.Draw(lay)
-        base = tuple(int(c * 0.35 + 20) for c in col)
-        mixc = tuple(int(b + (c - b) * fl) for b, c in zip(base, col))
-        dl.rounded_rectangle([0, 0, lay.width - 1, lay.height - 1], radius=26, fill=mixc + (235,), outline=col + (255,), width=4)
+        base = col; lip = tuple(int(c * 0.62) for c in col)
+        mixc = tuple(int(b + (255 - b) * 0.55 * fl) for b in base)          # flashes towards white on a hit
+        dl.rounded_rectangle([0, 0, lay.width - 1, lay.height - 1], radius=26, fill=lip + (255,))
+        dl.rounded_rectangle([0, 0, lay.width - 1, lay.height - 12], radius=26, fill=mixc + (255,))
         im.alpha_composite(lay, (int(x0), HEAD_Y0))
         if fl > 0.02:   # glow above the lane when it is hit
             gl = Image.new("RGBA", (int(LW) + 120, 340), (0, 0, 0, 0))
