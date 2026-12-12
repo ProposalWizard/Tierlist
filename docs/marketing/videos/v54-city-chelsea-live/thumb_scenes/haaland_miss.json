@@ -1,0 +1,13 @@
+{
+ "_note": "THUMBNAIL SCENE, not a real moment: Haaland's 29' chance and Lavia's block, positions made up (no footage seen). City attack +x here. Use only behind a thumbnail that says ILLUSTRATION.",
+ "title": "LAVIA BLOCKS HAALAND", "minute": "29'", "team": "away", "attacking": "home", "dur": 2.0,
+ "actors": [
+  {"name": "Haaland", "team": "home", "hl": true, "skin": "light", "hair": "blond", "path": [[0, 38, 4], [0.9, 41, 3.2], [2.0, 41.5, 3]], "acts": [{"t": 1.0, "kind": "shot"}]},
+  {"name": "Lavia", "team": "away", "hl": true, "skin": "mid", "hair": "dark", "path": [[0, 42, 5.5], [0.9, 42.6, 3.4], [2.0, 42.9, 3.0]], "acts": [{"t": 1.0, "kind": "slide"}]},
+  {"name": "Colwill", "team": "away", "skin": "light", "hair": "dark", "path": [[0, 44, -2], [2.0, 45, -1]]},
+  {"name": "Keeper", "team": "away_gk", "path": [[0, 50.5, 1.5], [2.0, 50.2, 2]]},
+  {"name": "Enzo", "team": "home", "skin": "light", "hair": "dark", "path": [[0, 30, 10], [2.0, 33, 9]]}
+ ],
+ "ball": [{"t0": 0, "t1": 1.0, "kind": "carry", "by": "Haaland"}, {"t0": 1.0, "t1": 1.25, "kind": "shot", "to": [42.9, 0.4, 3.1], "h": 0.2}, {"t0": 1.25, "t1": 2.0, "kind": "pass", "to": [44, 0.11, 8], "h": 1.0}],
+ "fill": true
+}

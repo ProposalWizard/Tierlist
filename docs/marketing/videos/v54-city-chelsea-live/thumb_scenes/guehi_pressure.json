@@ -1,0 +1,14 @@
+{
+ "_note": "THUMBNAIL SCENE, not a real moment: Guehi on the ball near his own box with Chelsea pressing, positions made up. Chelsea attack +x. Use only behind a thumbnail that says ILLUSTRATION.",
+ "title": "GUEHI UNDER PRESSURE", "minute": "", "team": "away", "attacking": "away", "dur": 2.0,
+ "actors": [
+  {"name": "Guehi", "team": "home", "hl": true, "skin": "dark", "hair": "dark", "path": [[0, 41, -7], [2.0, 40.5, -7.5]], "face": 180},
+  {"name": "Palmer", "team": "away", "hl": true, "skin": "light", "hair": "ginger", "path": [[0, 34, -4], [2.0, 37.6, -6.2]]},
+  {"name": "Neto", "team": "away", "hl": true, "skin": "light", "hair": "dark", "path": [[0, 36, -14], [2.0, 38.5, -10]]},
+  {"name": "Emegha", "team": "away", "skin": "dark", "hair": "dark", "path": [[0, 36, 2], [2.0, 39, -1.5]]},
+  {"name": "Dias", "team": "home", "skin": "light", "hair": "dark", "path": [[0, 44, 2], [2.0, 44, 1]]},
+  {"name": "Donnarumma", "team": "home_gk", "path": [[0, 51, 0], [2.0, 50.5, -1]]}
+ ],
+ "ball": [{"t0": 0, "t1": 2.0, "kind": "carry", "by": "Guehi"}],
+ "fill": true
+}

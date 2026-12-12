@@ -9,7 +9,7 @@
   0,
   0
  ],
- "status": "pre",
+ "status": "STATUS_SCHEDULED",
  "kits": {
   "home": {
    "shirt": [
@@ -35,25 +35,26 @@
   },
   "away": {
    "shirt": [
-    22,
-    70,
-    160
+    26,
+    26,
+    30
    ],
    "shorts": [
-    22,
-    70,
-    160
+    26,
+    26,
+    30
    ],
    "socks": [
-    245,
-    245,
-    248
+    26,
+    26,
+    30
    ],
    "tag": [
-    22,
-    70,
-    160
-   ]
+    236,
+    196,
+    48
+   ],
+   "note": "third kit, black with yellow (ChelseaFC on X, 12 Dec 17:2x: 'In black today!')"
   },
   "home_gk": {
    "shirt": [
@@ -91,8 +92,170 @@
   }
  },
  "lineups": {
-  "home": [],
-  "away": []
+  "home": {
+   "formation": "4-2-3-1",
+   "xi": [
+    {
+     "name": "Gianluigi Donnarumma",
+     "short": "G. Donnarumma",
+     "pos": "G",
+     "place": "1",
+     "shirt": "1"
+    },
+    {
+     "name": "Marc Guéhi",
+     "short": "M. Guéhi",
+     "pos": "CD-L",
+     "place": "6",
+     "shirt": "6"
+    },
+    {
+     "name": "Rúben Dias",
+     "short": "R. Dias",
+     "pos": "CD-R",
+     "place": "5",
+     "shirt": "3"
+    },
+    {
+     "name": "Josko Gvardiol",
+     "short": "J. Gvardiol",
+     "pos": "LB",
+     "place": "3",
+     "shirt": "24"
+    },
+    {
+     "name": "Abdukodir Khusanov",
+     "short": "A. Khusanov",
+     "pos": "RB",
+     "place": "2",
+     "shirt": "45"
+    },
+    {
+     "name": "Enzo Fernández",
+     "short": "E. Fernández",
+     "pos": "AM",
+     "place": "10",
+     "shirt": "17"
+    },
+    {
+     "name": "Ayyoub Bouaddi",
+     "short": "A. Bouaddi",
+     "pos": "LM",
+     "place": "4",
+     "shirt": "32"
+    },
+    {
+     "name": "Elliot Anderson",
+     "short": "E. Anderson",
+     "pos": "RM",
+     "place": "8",
+     "shirt": "5"
+    },
+    {
+     "name": "Erling Haaland",
+     "short": "E. Haaland",
+     "pos": "F",
+     "place": "9",
+     "shirt": "9"
+    },
+    {
+     "name": "Jérémy Doku",
+     "short": "J. Doku",
+     "pos": "AM-L",
+     "place": "11",
+     "shirt": "11"
+    },
+    {
+     "name": "Antoine Semenyo",
+     "short": "A. Semenyo",
+     "pos": "AM-R",
+     "place": "7",
+     "shirt": "42"
+    }
+   ]
+  },
+  "away": {
+   "formation": "4-2-3-1",
+   "xi": [
+    {
+     "name": "Emiliano Martínez",
+     "short": "E. Martínez",
+     "pos": "G",
+     "place": "1",
+     "shirt": "1"
+    },
+    {
+     "name": "Levi Colwill",
+     "short": "L. Colwill",
+     "pos": "CD-L",
+     "place": "6",
+     "shirt": "6"
+    },
+    {
+     "name": "Josh Acheampong",
+     "short": "J. Acheampong",
+     "pos": "CD-R",
+     "place": "5",
+     "shirt": "34"
+    },
+    {
+     "name": "Pep Chavarría",
+     "short": "P. Chavarría",
+     "pos": "LB",
+     "place": "3",
+     "shirt": "29"
+    },
+    {
+     "name": "Marco Palestra",
+     "short": "M. Palestra",
+     "pos": "RB",
+     "place": "2",
+     "shirt": "2"
+    },
+    {
+     "name": "Morgan Rogers",
+     "short": "M. Rogers",
+     "pos": "AM",
+     "place": "10",
+     "shirt": "17"
+    },
+    {
+     "name": "Romeo Lavia",
+     "short": "R. Lavia",
+     "pos": "LM",
+     "place": "4",
+     "shirt": "45"
+    },
+    {
+     "name": "Moisés Caicedo",
+     "short": "M. Caicedo",
+     "pos": "RM",
+     "place": "8",
+     "shirt": "25"
+    },
+    {
+     "name": "Emmanuel Emegha",
+     "short": "E. Emegha",
+     "pos": "F",
+     "place": "9",
+     "shirt": "22"
+    },
+    {
+     "name": "Pedro Neto",
+     "short": "P. Neto",
+     "pos": "AM-L",
+     "place": "11",
+     "shirt": "7"
+    },
+    {
+     "name": "Cole Palmer",
+     "short": "C. Palmer",
+     "pos": "AM-R",
+     "place": "7",
+     "shirt": "10"
+    }
+   ]
+  }
  },
  "moments": [],
  "motm": {
@@ -107,5 +270,20 @@
  "thumb": {
   "text": [],
   "hero": ".recordings/pl-images/players/haaland_cut.png"
+ },
+ "events": [],
+ "stats": {
+  "home": {
+   "Goal Difference": "10",
+   "Total Goals": "27",
+   "Assists": "20",
+   "Goals Against": "17"
+  },
+  "away": {
+   "Goal Difference": "3",
+   "Total Goals": "27",
+   "Assists": "20",
+   "Goals Against": "24"
+  }
  }
 }

@@ -1,0 +1,14 @@
+{
+ "_note": "THUMBNAIL SCENE, not a real moment: positions are made up to show the Enzo v Caicedo / midfield battle. Use only behind a thumbnail that says ILLUSTRATION.",
+ "title": "MIDFIELD BATTLE", "minute": "", "team": "away", "attacking": "away", "dur": 3.0,
+ "actors": [
+  {"name": "Caicedo", "team": "away", "hl": true, "skin": "dark", "hair": "blond", "path": [[0, -2, 2], [1.5, 1, 1.5], [3.0, 2, 1.5]]},
+  {"name": "Enzo", "team": "home", "hl": true, "skin": "light", "hair": "dark", "path": [[0, 5, -1], [1.5, 2.6, 0.6], [3.0, 2.8, 0.9]]},
+  {"name": "Lavia", "team": "away", "hl": true, "skin": "mid", "hair": "dark", "path": [[0, -8, -7], [3.0, -6, -6]]},
+  {"name": "Palmer", "team": "away", "skin": "light", "hair": "ginger", "path": [[0, 10, 10], [3.0, 12, 9]]},
+  {"name": "Haaland", "team": "home", "skin": "light", "hair": "blond", "path": [[0, -12, 1], [3.0, -11, 2]]},
+  {"name": "Guehi", "team": "home", "skin": "dark", "hair": "dark", "path": [[0, 18, -4], [3.0, 17, -3]]}
+ ],
+ "ball": [{"t0": 0, "t1": 3.0, "kind": "carry", "by": "Caicedo"}],
+ "fill": true
+}

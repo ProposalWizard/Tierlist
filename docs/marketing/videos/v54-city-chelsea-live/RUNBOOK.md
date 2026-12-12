@@ -6,13 +6,28 @@ Goal (Harry): "upload an analysis video after 30 mins - 1 hour - pure speed". Sh
 | When | What | Saved as |
 |---|---|---|
 | During the game | Each big moment: the minute + one line ("38' Haaland free at back post, Colwill lost him") + a TV screenshot | `still_m1.jpg`, `still_m2.jpg`, ... |
-| Full time | Your reaction to camera, 15-40 s (score + verdict in one line) | `open.mp4` |
+| Full time | Your opening to camera, 15-25 s: ONE question + one surprising claim + "let's take a look". No score recap, no line-ups (see "The first 30 seconds") | `open.mp4` |
 | Full time | (optional) You on camera setting up each moment, 15-40 s | `face_m1`, `face_m2`, ... |
 | Full time | One voice note per moment, played over the 3D, 30-60 s each | `vo_m1`, `vo_m2`, ... |
 | Full time | (optional) You on the numbers, 20-40 s, over the stats card | `vo_stats` |
 | Full time | Player of the match, 5-15 s (video or audio) | `end` |
 | Full time | The short's voice, 15-25 s, the best moment | `vo_short` |
 Everything lives in `.recordings/v54-live/` (never in git).
+
+## The first 30 seconds (12 Dec breakdown of the reference videos; Harry: "make all changes to the plan based on breakdown vids that perform")
+Football Made Simple (218k views) asks a question in the first 8 s and starts the first idea at 0:24.
+The 3D channel (150 views) does a logo, stats, the result and both line-ups, and reaches its first idea at about 1:45. Copy the first, never the second.
+- Order: 3D cold open with the question on it -> 1.6 s score/VS card (`title_line` = the question) -> your opening -> moment 1 -> the numbers (3 rows) -> the rest.
+- `cold_hook` and `title_line` are a QUESTION the video answers ("64% of the ball and nothing to show. Why?"), never a summary.
+- Your opening: the question, one surprising claim ("X, of all people, ended up..."), then "Let's take a look". Under 25 s.
+- No line-ups read out, no form guide, no logo intro, ever.
+- Each moment's voice note starts with where to look: "Watch Gvardiol..." (CBS, 0:28: "pay attention to the left back"), then the 3D plays. Explain it as a chain: he goes, so his team-mate follows, so the gap opens.
+- Before player of the match: the verdict card with one hero and one villain, you to camera, about 20 s (CBS spends its back half on blame; it is what people comment on).
+- End on a question for the comments ("does this change how you see Maresca's City?").
+
+## Clips from X, for reference only (Harry, 12 Dec: "after a big moment - use apify to find it on twitter")
+`python3 find_clip.py "Haaland goal" --mins 15 [--get N]` lists the most-viewed X videos of the last N minutes and saves one to `.recordings/v54-live/clips/`.
+Use it to see where the men and the ball went, then build the 3D. Never put the clip itself in the video. About 1p a search.
 
 ## Length: 5-10 min (Harry, 12 Dec: "this is a 5-10 min vid")
 The pictures stretch to your voice, so the length is set by what you record. Rough budget for ~7 min:
@@ -27,13 +42,18 @@ Render: about 40 s per minute of video, so an 8 min video renders in about 5 min
 5. `python3 build.py short` (about 20 s) -> check -> send. `python3 build.py long` (about 1 min per minute of video) -> check -> send. `python3 thumb.py`.
 6. Upload copy below, then Frame.io (`frameio_kib.py up ...` + `note` with the copy).
 
-## Titles by result (pick at FT, fill the blanks)
-| Result | Long title | Thumbnail text | Short hook |
+**City's manager is Enzo Maresca, not Pep** (Man City channel 'Five In Five: The Enzo Maresca Era Begins'; Sky Sports News 11 Dec: 'Do I have regrets leaving Chelsea? Enzo Maresca weighs up former club clash'). He managed Chelsea before Alonso: his old club, like Enzo Fernandez.
+
+## Titles and thumbnails by result (12 Dec research: 12 single-match analysis videos, 200k-711k views)
+What wins (SEEN, YouTube search, 12 Dec): **12 of 12 lead with the MANAGER, not a player or the score.** Title = "How [manager]'s tactics [beat/broke/won] [opponent or game]", or manager v manager ("How Pep Nullified Arteta", "Arteta Found The Flaw In Alonso's System"). No score in the title.
+Thumbnail = manager cut-out on one side (face big, a clear mood: smug, worried, fist) + a tactical drawing on the pitch (glowing lines between 3-4 men, a coloured zone) + 2-3 words in caps in a box (MASTERCLASS, DID YOU SEE IT?, TACTICAL DOMINATION, SECRET WEAPON) + both badges small. Our 3D frame is the drawing (our edge: nobody else has it).
+| Result | Long title | Thumbnail | Short hook |
 |---|---|---|---|
-| City win | City v Chelsea: the 3 moments that decided it | `[HERO]` / `BROKE CHELSEA` | HOW WAS [PLAYER] THIS FREE? |
-| Draw | City v Chelsea: why nobody won it | `HOW DID` / `THIS END LEVEL?` | THE MOMENT CITY LOST 2 POINTS |
-| Chelsea win | How Chelsea finally beat City (first PL win since May 2021) | `CHELSEA` / `ENDED THE CURSE` | HOW CHELSEA BROKE CITY |
-"First PL win since May 2021" is checked (docs/marketing/photo-posts/examples/city_chelsea_h2h_pl.json: Chelsea's last PL win over City, 8 May 2021, 3 sources).
+| City win | How Maresca Found The Flaw In Alonso's Chelsea | Maresca, smug + "TOO EASY" or "MASTERCLASS" | HOW WAS [PLAYER] THIS FREE? |
+| Chelsea win | How Alonso Out-Coached Maresca (Chelsea's first PL win at City since 2021: check the record, 2 sources) | Alonso, calm + Maresca, head in hands + "HE DID IT AGAIN" | HOW CHELSEA BROKE CITY |
+| Draw | Maresca v Alonso: Who Actually Won The Tactical Battle? | both faces + "WHO WON?" | THE MOMENT [TEAM] LOST 2 POINTS |
+| One player decides it, or X won't stop talking about one | Team-weakness form: "How Chelsea Exposed City's Defence" (Brighton/Arsenal, 205k) | the manager + the player ringed in the 3D | -- |
+Manager photos are press photos: cut out, kept in .recordings/, never in git. Pick from the X buzz log (buzz.py) at FT: if one name dominates, use the last row.
 
 ## Rules
 - No match video, ever. Screenshots only, a few seconds, credited (`credit` in match.json).
