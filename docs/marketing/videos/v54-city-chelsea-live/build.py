@@ -19,7 +19,7 @@ Files it reads (any missing file is skipped or replaced by a plain card, so a ha
     vo_short.*      the short's voice (optional; without it the short runs on music)
 Captions come from the voice (faster-whisper, word times). Music: the game's own tracks (public/star/music, ours).
 """
-import glob, json, math, os, subprocess, sys
+import hashlib, glob, json, math, os, subprocess, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -113,7 +113,12 @@ FIX = {"haaland": "Haaland", "holland": "Haaland", "harland": "Haaland", "palmer
        "colwell": "Colwill", "coldwell": "Colwill", "nito": "Neto", "rodgers": "Rogers", "donarama": "Donnarumma", "meerska's": "Maresca's",
        "meerska": "Maresca", "meirsk": "Maresca", "chavaria": "Chavarría", "ndairai": "Ndiaye", "indiye": "Ndiaye", "paelstra": "Palestra",
        "martinez": "Martínez", "harlan's": "Haaland's", "citi": "City", "endairai": "Ndiaye", "harlan": "Haaland", "estevao": "Estêvão", "guehi": "Guéhi", "lavia": "Lavia", "semenyo": "Semenyo", "alonso": "Alonso"}
-PAIRS = {("dona", "rama"): "Donnarumma"}
+PAIRS = {("dona", "rama"): "Donnarumma", ("dona", "roma"): "Donnarumma", ("donna", "romard"): "Donnarumma", ("don", "rimmer"): "Donnarumma",
+         ("in", "jai"): "Ndiaye", ("and", "jai"): "and Ndiaye", ("three", "kick"): "free kick", ("deep", "free"): "deep free"}
+# Harry's recording (12 Dec 2026): what Whisper hears for his names
+FIX.update({"cholesterol": "Palestra", "docu": "Doku", "jai": "Ndiaye", "maresco": "Maresca", "mariska": "Maresca", "shavaria": "Chavarría",
+            "estevall": "Estêvão", "gehi": "Guéhi", "chabi": "Xabi", "chavi": "Xabi", "alonzo": "Alonso", "cities": "City's",
+            "harlan": "Haaland", "harlan's": "Haaland's", "donnaroma": "Donnarumma", "martinez": "Martínez", "rodgers": "Rogers"})
 def fix_words(ws):
     out = []; ws = list(ws); i = 0; merged = []
     while i < len(ws):   # two-word mishearings ("Dona Rama")
@@ -604,7 +609,7 @@ def render_part(args):
     secs, specs, caps, m, a, b, W, H, part, short = args
     face = Face(W, H); moments = {}
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-                           "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", part], stdin=subprocess.PIPE)
+                           "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", part], stdin=subprocess.PIPE)
     for gi in range(a, b): ff.stdin.write(render_frame(secs, specs, caps, m, gi, W, H, face, moments, short).tobytes())
     ff.stdin.close(); ff.wait(); return part
 
@@ -636,17 +641,46 @@ def build(kind, out=None, jobs=4, plan_only=False):
     print(f"total {total:.1f} s")
     if plan_only: return
     caps = all_caps(secs); n = int(total * FPS)
-    out = out or f"{LIVE}/city-chelsea-{kind}.mp4"; chunk = (n + jobs - 1) // jobs
-    import multiprocessing as mp
-    args = [(secs, specs, caps, m, j * chunk, min(n, (j + 1) * chunk), W, H, f"{out}.p{j}.mp4", short) for j in range(jobs) if j * chunk < n]
-    with mp.Pool(len(args)) as pool: parts = pool.map(render_part, args)
+    out = out or f"{LIVE}/city-chelsea-{kind}.mp4"
+    import multiprocessing as mp, time as _t
+    t_start = _t.time()
+    # Section cache (12 Dec 2026): each section is its own mp4 in LIVE/cache/sec/, named by a hash of what is drawn in it
+    # (the section, its captions relative to its start, match.json, its moment file). An unchanged section is reused;
+    # the video is then joined with a stream copy. Code changes are NOT in the key: pass --redo <kind|id>,... to force.
+    os.makedirs(f"{LIVE}/cache/sec", exist_ok=True); bounds = [round(s["t0"] * FPS) for s in secs] + [n]
+    mtxt = open(HERE + "/match.json").read(); args, parts = [], []
+    for i, s in enumerate(secs):
+        a, b = bounds[i], bounds[i + 1]
+        if b <= a: continue
+        rc = [(round(c[0] - s["t0"], 3), round(c[1] - s["t0"], 3)) + tuple(c[2:]) if isinstance(c, (list, tuple)) and len(c) >= 2 and isinstance(c[0], (int, float)) else c
+              for c in caps if _cap_in(c, s["t0"], s["t0"] + s["dur"])]
+        mid = s.get("id", ""); mf = f"{HERE}/moments/{str(mid).split('_')[0]}.json"
+        key = json.dumps([kind, i, {k: v for k, v in s.items() if k != "t0"}, rc, mtxt, open(mf).read() if os.path.exists(mf) else "", b - a],
+                         default=str, sort_keys=True)
+        part = f"{LIVE}/cache/sec/{kind}-{i:02d}-{s['kind']}-{hashlib.sha1(key.encode()).hexdigest()[:12]}.mp4"
+        parts.append(part)
+        if os.path.exists(part) and not (REDO & {s["kind"], str(mid), str(mid).split("_")[0]}): continue
+        args.append((secs, specs, caps, m, a, b, W, H, part, short))
+    print(f"sections: {len(parts)}, rendering {len(args)}, reusing {len(parts) - len(args)}")
+    args.sort(key=lambda x: x[4] - x[5])   # longest first
+    if args:
+        with mp.Pool(min(jobs, len(args))) as pool: pool.map(render_part, args)
+    keep = set(os.path.basename(p) for p in parts)
+    for f in os.listdir(f"{LIVE}/cache/sec"):   # old versions of this kind's sections go (disk is tight)
+        if f.startswith(kind + "-") and f not in keep: os.remove(f"{LIVE}/cache/sec/{f}")
     lst = out + ".txt"; open(lst, "w").write("".join(f"file '{p}'\n" for p in parts))
     wav = out + ".wav"; mix_audio(secs, total, wav, short)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-i", wav, "-map", "0:v", "-map", "1:a",
                     "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out], check=True)
-    for p in parts + [lst, wav]: os.remove(p)
-    print(out)
+    for p in [lst, wav]: os.remove(p)
+    print(out); print(f"render time {_t.time() - t_start:.0f} s")
 
+def _cap_in(c, a, b):
+    try: return c[0] < b and c[1] > a
+    except Exception: return True
+
+REDO = set()
 if __name__ == "__main__":
     a = sys.argv[1:]
+    if "--redo" in a: REDO = set(a[a.index("--redo") + 1].split(","))
     build(a[0], a[a.index("--out") + 1] if "--out" in a else None, plan_only="--plan" in a)

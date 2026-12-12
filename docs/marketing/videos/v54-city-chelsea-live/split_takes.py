@@ -106,5 +106,36 @@ def main():
     if "--plan" in sys.argv: return
     for stem, parts in plan.items(): print(cut(src, stem, parts, stem in FACECAM))
 
-if __name__ == "__main__":
+if __name__ == "__main__" and "--hand" not in sys.argv:
     main()
+
+# ---------- hand plan (12 Dec 2026): Harry records sentence by sentence and talks between takes, so the automatic
+# matching above is only a first guess. takes_hand.json lists, per file, the pieces to keep:
+#   {"from": "<first words>", "to": "<last words>", "after": <seconds into the recording to start looking>}
+# Each piece is found in the word times, cut with a little air, and the pieces are joined in order.
+#   python3 split_takes.py <recording.mp4> --hand takes_hand.json
+def find_piece(words, p):
+    # tokens with their word index; "68 %" -> "68", empties dropped, "3 -2" -> "3", "2"
+    tok = [(k, norm(x)) for k, w in enumerate(words) for x in w[2].split() if norm(x)]
+    n = [t for _, t in tok]; fr = [norm(x) for x in p["from"].split() if norm(x)]; to = [norm(x) for x in p["to"].split() if norm(x)]
+    try:
+        i = next(i for i in range(len(tok)) if words[tok[i][0]][0] >= p.get("after", 0) - 0.3 and n[i:i + len(fr)] == fr)
+        j = next(j for j in range(i + len(fr) - 1, len(tok)) if n[j - len(to) + 1:j + 1] == to)
+    except StopIteration:
+        raise SystemExit(f"not found: {p}")
+    i, j = tok[i][0], tok[j][0]
+    a = words[i][0] - 0.12; b = words[j][1] + 0.22
+    if i > 0: a = max(a, (words[i - 1][1] + words[i][0]) / 2)
+    if j + 1 < len(words): b = min(b, (words[j][1] + words[j + 1][0]) / 2)
+    return dict(t0=a + 0.25, t1=b - 0.35, text=" ".join(w[2] for w in words[i:j + 1]), best=True)   # cut() adds 0.25 / 0.35 back
+
+def hand(src, plan_file):
+    words = transcribe(src); plan = json.load(open(plan_file))
+    for stem, pieces in plan.items():
+        if stem.startswith("_"): continue
+        parts = [find_piece(words, p) for p in pieces]
+        for t in parts: print(f"{stem:9s} {t['t0'] - 0.25:7.2f}-{t['t1'] + 0.35:7.2f} | {t['text']}")
+        if "--plan" not in sys.argv: print(cut(src, stem, parts, stem in FACECAM))
+
+if __name__ == "__main__" and "--hand" in sys.argv:
+    hand(sys.argv[1], sys.argv[sys.argv.index("--hand") + 1])

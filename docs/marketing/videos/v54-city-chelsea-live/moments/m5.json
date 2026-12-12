@@ -641,21 +641,21 @@
    "long_only": true,
    "cam_from": "tv",
    "cam_to": "tv",
-   "until": "near post",
+   "until": "front post|near post",
    "draw": [
     {
      "text": "ROGERS TO THE NEAR POST",
-     "at_word": "takes a corner"
+     "at_word": "takes the corner|takes a corner"
     },
     {
      "ring": "Rogers",
-     "at_word": "takes a corner",
+     "at_word": "takes the corner|takes a corner",
      "color": "red"
     },
     {
      "label": "Rogers",
      "text": "Rogers",
-     "at_word": "takes a corner"
+     "at_word": "takes the corner|takes a corner"
     },
     {
      "arrow": [
@@ -672,11 +672,11 @@
        3.3
       ]
      ],
-     "at_word": "gets across"
+     "at_word": "past his man|gets across"
     },
     {
      "x": "Khusanov",
-     "at_word": "across his man"
+     "at_word": "past his man|across his man"
     }
    ],
    "board": true,

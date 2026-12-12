@@ -539,7 +539,7 @@
    "hold": 1.2
   }
  ],
- "lead_until": "the third one",
+ "lead_until": "the third goal|the third one",
  "analysis": [
   {
    "t": 2.0,
