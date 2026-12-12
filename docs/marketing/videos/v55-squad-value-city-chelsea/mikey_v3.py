@@ -22,9 +22,9 @@ ANT = lambda s: ImageFont.truetype(FA + "Anton.ttf", s)
 INT = lambda s, w="ExtraBold": ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-" + w + ".otf", s)
 _s = importlib.util.spec_from_file_location("pr", REPO + "/docs/marketing/photo-posts/pl_round.py"); pr = importlib.util.module_from_spec(_s); _s.loader.exec_module(pr)
 W, H, FPS = 1080, 1920, 30
-BG = (46, 10, 60); GRID = (255, 255, 255, 14)
+BG = (233, 237, 242); GRID = (20, 30, 60, 16)          # light grey (Harry: "I don't like the purple")
 CITY = (120, 196, 245); CITY_D = (38, 108, 178); CHE = (28, 78, 196); CHE_D = (10, 28, 96)
-WHITE = (255, 255, 255); NAVY = (10, 30, 70); GREY = (160, 150, 175); EMPTY = (255, 255, 255, 34)
+WHITE = (255, 255, 255); NAVY = (10, 30, 70); GREY = (120, 128, 145); EMPTY = (20, 30, 60, 22); INK = (14, 22, 44)
 
 # Mikey's rows (his values); sofifa ids for the cut-out heads
 ROWS = [("Haaland", 235, "239085", "João Pedro", 105, "252042"), ("Semenyo", 75, "241236", "Neto", 60, "238616"),
@@ -37,7 +37,8 @@ HT = sum(r[1] for r in ROWS); AT = sum(r[4] for r in ROWS)
 ROW_Y0, ROW_STEP, BH = 560, 96, 31                       # row centres 560 + 96 i; bar 31 px above and below
 X0, X1, BLK = 150, 930, 160                              # bar ends and the value block width
 FILL = 1.6
-STARTS_BOTTOM_UP = [0.994, 1.97, 2.97, 3.90, 4.83, 5.80, 6.78, 7.78, 8.71, 9.61, 10.61]   # Mikey's beats, every 2nd
+B = 60 / 132                                             # our v53 house track (own-made, 132 bpm); the beat drops at beat 4
+STARTS_BOTTOM_UP = [B * (4 + 2 * k) for k in range(11)]   # a row on every second beat from the drop
 START = {10 - k: t for k, t in enumerate(STARTS_BOTTOM_UP)}
 TOTAL = STARTS_BOTTOM_UP[-1] + FILL + 1.9
 
@@ -50,18 +51,18 @@ def background():
     for y in range(0, H, 90): d.line([(0, y), (W, y)], fill=GRID, width=2)
     im.alpha_composite(g); d = ImageDraw.Draw(im)
     for nm, cx in (("Man City", W / 2 - 58), ("Chelsea", W / 2 + 58)):
-        d.ellipse([cx - 64, 120, cx + 64, 248], fill=WHITE); b = pr.badge(nm, 104); im.alpha_composite(b, (int(cx - b.width / 2), int(184 - b.height / 2)))
-    d.text((W / 2, 300), "SQUAD VALUE", font=ANT(84), fill=WHITE, anchor="mm")
+        d.ellipse([cx - 64, 120, cx + 64, 248], fill=WHITE, outline=(205, 212, 222), width=3); b = pr.badge(nm, 104); im.alpha_composite(b, (int(cx - b.width / 2), int(184 - b.height / 2)))
+    d.text((W / 2, 300), "SQUAD VALUE", font=ANT(84), fill=INK, anchor="mm")
     x0, x1, y0, y1 = 160, W - 160, 356, 432
     d.rounded_rectangle([x0, y0, W / 2 + 12, y1], radius=16, fill=CITY); d.rounded_rectangle([W / 2 - 12, y0, x1, y1], radius=16, fill=CHE)
     d.rectangle([W / 2 - 12, y0, W / 2 + 12, y1], fill=CHE); d.rectangle([W / 2 - 12, y0, W / 2, y1], fill=CITY)
     d.text(((x0 + W / 2) / 2, (y0 + y1) / 2 + 2), "MAN CITY", font=ANT(52), fill=NAVY, anchor="mm")
     d.text(((W / 2 + x1) / 2, (y0 + y1) / 2 + 2), "CHELSEA", font=ANT(52), fill=WHITE, anchor="mm")
-    d.text((W / 2, 466), "Starting XI", font=INT(28, "Bold"), fill=(225, 215, 235), anchor="mm")
+    d.text((W / 2, 466), "Starting XI", font=INT(28, "Bold"), fill=(80, 88, 105), anchor="mm")
     for i in range(11):   # the empty bar for every row (drawn once)
         y = yc(i); lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         ImageDraw.Draw(lay).rounded_rectangle([X0, y - BH, X1, y + BH], radius=14, fill=EMPTY); im.alpha_composite(lay)
-    d.text((W / 2, H - 80), "K N O W I T B A L L", font=INT(26, "Bold"), fill=(200, 185, 215), anchor="mm")
+    d.text((W / 2, H - 80), "K N O W I T B A L L", font=INT(26, "Bold"), fill=(110, 118, 135), anchor="mm")
     return im
 BASE = background()
 
@@ -145,15 +146,39 @@ def main():
     if "--still" in sys.argv:
         for T in map(float, sys.argv[sys.argv.index("--still") + 1:]): frame(T).save(f"{WK}/v3_{T:05.1f}.jpg", quality=90)
         print("stills in", WK); return
+    wav = WK + "/v3_mix.wav"; mix(wav)
     out = WK + "/knowitball-squad-value-v3.mp4"
     from multiprocessing import Pool
     ff = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-                           "-i", src, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
-                           "-af", f"afade=t=out:st={TOTAL - 0.5:.3f}:d=0.5", "-c:a", "aac", "-b:a", "192k", "-t", f"{TOTAL:.3f}", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
+                           "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
+                           "-c:a", "aac", "-b:a", "192k", "-t", f"{TOTAL:.3f}", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
     with Pool(3) as p:
         for buf in p.imap(raw, range(int(TOTAL * FPS)), chunksize=6): ff.stdin.write(buf)
     ff.stdin.close(); ff.wait(); print(out, round(TOTAL, 2), "s")
 def raw(i): return frame(i / FPS).tobytes()
+
+SR = 44100
+def mix(path):
+    """Harry, 12 Dec 2026: "the audio is really bad there should be a backing track too". Our own v53 house track
+    (docs/marketing/videos/v53-every-city-chelsea/music.py) + a soft tick as each row starts + a hit as the totals land."""
+    import wave
+    tr = REPO + "/.recordings/v53-every-city-chelsea/track.wav"
+    if not os.path.exists(tr): subprocess.run([sys.executable, REPO + "/docs/marketing/videos/v53-every-city-chelsea/music.py"], check=True)
+    w = wave.open(tr); mus = np.frombuffer(w.readframes(w.getnframes()), np.int16).reshape(-1, 2).astype(np.float32) / 32768; w.close()
+    out = mus[:int(TOTAL * SR)].copy() * 0.8
+    def put(x, t, g):
+        i = int(round(t * SR)); n = min(len(x), len(out) - i)
+        if n > 0: out[i:i + n] += (x[:n] * g)[:, None]
+    t = np.arange(int(0.09 * SR)) / SR
+    tick = (np.sin(2 * np.pi * 1700 * t) * np.exp(-t / 0.018)).astype(np.float32)
+    for st in STARTS_BOTTOM_UP: put(tick, st, 0.22)
+    raw_ = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", REPO + "/docs/marketing/videos/_template-every-game/sfx/stamp.mp3", "-f", "s16le", "-ac", "1", "-ar", str(SR), "-"], capture_output=True, check=True).stdout
+    put(np.frombuffer(raw_, np.int16).astype(np.float32) / 32768, STARTS_BOTTOM_UP[-1] + FILL, 0.55)
+    fade = int(0.8 * SR); out[-fade:] *= np.linspace(1, 0, fade)[:, None]; out /= np.abs(out).max() / 0.9
+    tmp = WK + "/v3_raw.wav"
+    with wave.open(tmp, "wb") as f:
+        f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes((out * 32767).astype(np.int16).tobytes())
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", tmp, "-af", "loudnorm=I=-14:TP=-1.5", "-ar", "44100", path], check=True); os.remove(tmp)
 
 if __name__ == "__main__":
     main()
