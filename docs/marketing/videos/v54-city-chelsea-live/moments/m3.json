@@ -785,8 +785,9 @@
      "at_word": "watching the ball"
     }
    ],
-   "until": "penalty spot",
-   "board": true
+   "until": "doesn't miss this one",
+   "board": true,
+   "min_hold": 5.0
   }
  ],
  "lead_until": "Watch Colwill"

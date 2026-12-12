@@ -497,7 +497,8 @@
      "side": "above"
     }
    ],
-   "board": true
+   "board": true,
+   "min_hold": 5.0
   },
   {
    "t": 4.25,
@@ -523,7 +524,8 @@
      "at_word": "free in the"
     }
    ],
-   "board": true
+   "board": true,
+   "min_hold": 5.0
   }
  ]
 }

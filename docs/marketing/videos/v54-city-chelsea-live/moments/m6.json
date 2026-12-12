@@ -582,7 +582,8 @@
      "at_word": "stays out"
     }
    ],
-   "board": true
+   "board": true,
+   "min_hold": 5.0
   }
  ]
 }

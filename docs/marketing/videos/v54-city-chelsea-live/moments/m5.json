@@ -680,7 +680,8 @@
     }
    ],
    "board": true,
-   "cam_after": "tv"
+   "cam_after": "tv",
+   "min_hold": 5.0
   }
  ]
 }
