@@ -1,3 +1,8 @@
+> **Build it (from the repo root).** Guide voice now: `python3 docs/marketing/videos/v54-city-chelsea-live/build_short.py`.
+> With Harry's recording: `python3 docs/marketing/videos/v54-city-chelsea-live/build_short.py --face /path/to/harry.mp4`.
+> That one command transcribes his audio (faster_whisper), matches his words to the 9 lines below and re-times every beat, caption, goal and score change.
+> Output: `.recordings/v54-live/short/v54_facecam_short.mp4` + `_sheet.jpg`. Media stays in `.recordings/` and never goes in git.
+
 # v54 short: facecam highlights (Harry on top, the match underneath)
 Layout: 1080x1920. Harry's facecam fills the top 35% (0-672 px). Underneath are the real clips with a score bug and captions. Credit line: "Broadcast footage, for analysis".
 About 150 words, about 55 s at Harry's pace.
