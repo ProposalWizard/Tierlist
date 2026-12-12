@@ -324,7 +324,79 @@ def music(path):
                     f"afade=t=out:st={TOTAL - 0.9:.3f}:d=0.9,loudnorm=I=-14:TP=-1.5", "-ar", "44100", path], check=True)
     os.remove(tmp)
 
+def cover(T=None):
+    """The cover (Harry, 12 Dec 2026: "need a cover for the piano tiles"): a real frame with tiles mid-flight, darkened,
+    and a big title in the middle (inside the 4:5 grid crop, y 285-1635)."""
+    import importlib.util as iu
+    sp = iu.spec_from_file_location("pp", REPO + "/docs/marketing/photo-posts/build.py"); pp = iu.module_from_spec(sp); sp.loader.exec_module(pp)
+    global TITLE
+    T = HIT[-4] + 0.1 if T is None else T                    # near the end: the counts read almost 21 / 10 / 27
+    TITLE = Image.new("RGBA", (W, 300), (0, 0, 0, 0))         # the cover's own title replaces the small one
+    im = frame(T).convert("RGBA")
+    band = Image.new("L", (W, H), 0); ImageDraw.Draw(band).rectangle([0, 700, W, 1290], fill=240)
+    im.paste(Image.new("RGBA", (W, H), DEEP + (255,)), (0, 0), band.filter(ImageFilter.GaussianBlur(60)))
+    l1 = pp.fit_italic("EVERY CITY v CHELSEA", 120, WHITE, W - 90, shadow=DEEP, sw=5)
+    l2 = pp.fit_italic("GAME...", 150, WHITE, W - 90, shadow=DEEP, sw=5)
+    im.alpha_composite(l1, (int(W / 2 - l1.width / 2), 770)); im.alpha_composite(l2, (int(W / 2 - l2.width / 2), 770 + l1.height + 6))
+    d = ImageDraw.Draw(im); t = "AS PIANO TILES"; f = ANT(92); tw = d.textlength(t, font=f); y = 770 + l1.height + l2.height + 40
+    d.rounded_rectangle([W / 2 - tw / 2 - 40, y, W / 2 + tw / 2 + 40, y + 120], radius=30, fill=MAGENTA)
+    d.text((W / 2, y + 62), t, font=f, fill=WHITE, anchor="mm")
+    em = pp.emoji_img("🎹", 110); im.alpha_composite(em, (int(W / 2 + tw / 2 + 10), int(y - 50)))
+    out = WK + "/cover-v54-city-chelsea-tiles.png"; im.convert("RGB").save(out); print(out); return out
+
+def cover_custom():
+    """The custom cover (Harry, 12 Dec 2026: "make it custom"): both stars at the top, the title, and a drawn piano
+    keyboard with three real result tiles dropping onto it. Title and keys sit inside the 4:5 grid crop (y 285-1635)."""
+    import importlib.util as iu
+    sp = iu.spec_from_file_location("pp", REPO + "/docs/marketing/photo-posts/build.py"); pp = iu.module_from_spec(sp); sp.loader.exec_module(pp)
+    im = BASE.copy(); im.alpha_composite(WALL.crop((0, 0, W, H)))
+    # the two stars: Haaland (smiling, arm up) left, Palmer right, faded at the bottom
+    def star(path, crop, hh, cx, top, side):
+        q = Image.open(REPO + "/" + path).convert("RGBA")
+        if crop: q = q.crop(crop)
+        q = q.resize((int(q.width * hh / q.height), hh), Image.LANCZOS); q = ImageEnhance.Contrast(q).enhance(1.12)
+        a = np.array(q.getchannel("A")).astype(float); fade = np.clip((hh - np.arange(hh)) / (hh * 0.35), 0, 1)[:, None]
+        q.putalpha(Image.fromarray((a * fade).astype("uint8")))
+        rim = Image.new("RGBA", q.size, (CITY if side == 0 else CHE) + (0,)); rim.putalpha(q.getchannel("A").filter(ImageFilter.GaussianBlur(16)))
+        x = int(cx - q.width / 2); im.alpha_composite(rim, (x + (-10 if side == 0 else 10), top)); im.alpha_composite(q, (x, top))
+    star(".recordings/pl-images/cut/haaland_c.png", (0, 0, 800, 482), 740, 250, 90, 0)
+    star(".recordings/pl-images/cut/palmer_a.png", None, 640, 880, 230, 1)
+    band = Image.new("L", (W, H), 0); ImageDraw.Draw(band).rectangle([0, 740, W, 1130], fill=225)
+    im.paste(Image.new("RGBA", (W, H), DEEP + (255,)), (0, 0), band.filter(ImageFilter.GaussianBlur(50)))
+    l1 = pp.fit_italic("EVERY CITY v CHELSEA", 116, WHITE, W - 80, shadow=DEEP, sw=5)
+    l2 = pp.fit_italic("PL GAME...", 140, WHITE, W - 80, shadow=DEEP, sw=5)
+    y = 740; im.alpha_composite(l1, (int(W / 2 - l1.width / 2), y)); y += l1.height + 2
+    im.alpha_composite(l2, (int(W / 2 - l2.width / 2), y)); y += l2.height + 18
+    d = ImageDraw.Draw(im); t = "AS PIANO TILES"; f = ANT(86); tw = d.textlength(t, font=f)
+    d.rounded_rectangle([W / 2 - tw / 2 - 36, y, W / 2 + tw / 2 + 36, y + 112], radius=30, fill=MAGENTA)
+    d.text((W / 2, y + 58), t, font=f, fill=WHITE, anchor="mm")
+    # the keyboard
+    KY0, KY1 = 1430, 1660; n = 8; kw = (W - 80) / n
+    kb = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dk = ImageDraw.Draw(kb)
+    dk.rounded_rectangle([30, KY0 - 24, W - 30, KY1 + 22], radius=22, fill=(18, 6, 26, 255))
+    for i in range(n):
+        x0 = 40 + i * kw
+        dk.rounded_rectangle([x0 + 3, KY0, x0 + kw - 3, KY1], radius=10, fill=(200, 200, 210, 255))
+        dk.rounded_rectangle([x0 + 3, KY0, x0 + kw - 3, KY1 - 14], radius=10, fill=(250, 250, 252, 255))
+    for i in (0, 1, 3, 4, 5, 7):
+        if i == n - 1: continue
+        cx = 40 + (i + 1) * kw
+        dk.rounded_rectangle([cx - kw * 0.3, KY0, cx + kw * 0.3, KY0 + 150], radius=8, fill=(14, 14, 20, 255))
+    im.alpha_composite(kb)
+    # three real tiles dropping onto the keys: City 3-0 (Apr 2026), a draw 4-4 (Nov 2023), Chelsea 3-0 away (Aug 2006)
+    pick = [next(i for i, g in enumerate(games) if g["date"].startswith(dt)) for dt in ("2026-04", "2023-11", "2006-08")]
+    for (i, cx, y0, rot) in zip(pick, (210, 540, 870), (1205, 1175, 1215), (-6, 3, 7)):
+        t_ = TILES[i][0].rotate(rot, resample=Image.BICUBIC, expand=True)
+        im.alpha_composite(t_, (int(cx - t_.width / 2), int(y0)))
+    # the record, small, above the stars' heads is busy: put it under the keys inside the safe area
+    d = ImageDraw.Draw(im); line = "CHELSEA 27  ·  DRAWS 10  ·  CITY 21"
+    d.text((W / 2, 1735), line, font=INT(40), fill=WHITE, anchor="mm")
+    em = pp.emoji_img("🎹", 84); im.alpha_composite(em, (int(W / 2 + tw / 2 + 48), int(y + 56 - em.height / 2)))
+    out = WK + "/cover-v54-city-chelsea-tiles.png"; im.convert("RGB").save(out); print(out); return out
+
 def main():
+    if "--cover" in sys.argv: cover_custom(); return
+    if "--cover-frame" in sys.argv: cover(); return
     if "--still" in sys.argv:
         for T in map(float, sys.argv[sys.argv.index("--still") + 1:]): frame(T).save(f"{WK}/still_{T:05.1f}.jpg", quality=90)
         print("stills in", WK); return
