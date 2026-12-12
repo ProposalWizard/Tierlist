@@ -351,7 +351,8 @@ def mix_audio(face, events, t_end_bed, total, out_wav):
     for i, a in enumerate(act):
         g = g + (a - g) * (0.5 if a > g else 0.057); sm[i] = g
     env = np.repeat(sm, hop); env = np.pad(env, (0, n - len(env)), mode="edge")
-    vdb = rms_db(v[np.repeat(act, hop)[:len(v)] > 0.5]) if act.any() else -20
+    mask = np.pad(np.repeat(act, hop), (0, len(v) - len(act) * hop)) > 0.5
+    vdb = rms_db(v[mask]) if mask.any() else -20
     def place(x, gain_rel_speech, gain_rel_gap):
         """x scaled so its RMS sits gain_rel_* dB relative to the voice's speech RMS, ducked by the envelope."""
         g_s, g_g = 10 ** ((vdb + gain_rel_speech - rms_db(x)) / 20), 10 ** ((vdb + gain_rel_gap - rms_db(x)) / 20)
@@ -411,6 +412,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(OUT, "v54_facecam_short.mp4"))
     ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--reuse-panel", action="store_true", help="keep work/panel.mp4 from a run that failed after the 3D render")
     ap.add_argument("--only", help="render only frames from a:b seconds (quick look), e.g. 0:14")
     args = ap.parse_args()
     work = os.path.join(OUT, "work"); os.makedirs(work, exist_ok=True)
@@ -528,11 +530,12 @@ def main():
     n = b_f - a_f; jobs = args.jobs; np_ = jobs * 6; chunk = (n + np_ - 1) // np_   # many small parts: close-up frames are slow
     parts_args = [(frames, states, a_f + j * chunk, min(b_f, a_f + (j + 1) * chunk), os.path.join(work, f"panel.p{j:02d}.mp4"))
                   for j in range(np_) if j * chunk < n]
-    with mp.Pool(jobs) as pool: parts = pool.map(render_part, parts_args, chunksize=1)
-    lst = os.path.join(work, "panel.txt"); open(lst, "w").write("".join(f"file '{p}'\n" for p in parts))
     panel = os.path.join(work, "panel.mp4")
-    sh(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", panel])
-    for p in parts: os.remove(p)
+    if not (args.reuse_panel and os.path.exists(panel)):
+        with mp.Pool(jobs) as pool: parts = pool.map(render_part, parts_args, chunksize=1)
+        lst = os.path.join(work, "panel.txt"); open(lst, "w").write("".join(f"file '{p}'\n" for p in parts))
+        sh(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", panel])
+        for p in parts: os.remove(p)
     ss, tt = a_f / FPS, n / FPS
     mixw = os.path.join(work, "mix.wav"); mix_audio(face, events, t_cta, N / FPS, mixw)
     fc = (f"[0:v]trim={ss:.3f},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration={TAIL + 1:.2f},setsar=1[f];"
