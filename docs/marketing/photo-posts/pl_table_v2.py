@@ -27,6 +27,7 @@ def standings():
     rows.sort(key=lambda r: (-r["Pts"], -(r["F"] - r["A"]), -r["F"]))
     return rows
 
+PREV = {}    # position before this round's new results (from check())
 EXTRA = []   # results football-data.co.uk has not added yet, each checked by hand on a second source (--extra)
 def check(rows):
     """Second source: football-data.co.uk results (+ --extra results checked on BBC) -> table. Stops on any difference."""
@@ -40,6 +41,14 @@ def check(rows):
         for tm, gf, ga in ((r["HomeTeam"], int(r["FTHG"]), int(r["FTAG"])), (r["AwayTeam"], int(r["FTAG"]), int(r["FTHG"]))):
             tm = FD.get(tm, tm); v = t.setdefault(tm, [0] * 7); w, d = gf > ga, gf == ga
             for i, add in enumerate((1, w, d, not w and not d, gf, ga, 3 * w + d)): v[i] += add
+    global PREV
+    base = {k: v[:] for k, v in t.items()}
+    for hm, hg, ag, aw in EXTRA:                       # take the extra results back out: the table before them
+        for tm, gf, ga in ((hm, hg, ag), (aw, ag, hg)):
+            w, d_ = gf > ga, gf == ga
+            for i, add in enumerate((1, w, d_, not w and not d_, gf, ga, 3 * w + d_)): base[tm][i] -= add
+    order = sorted(base, key=lambda k: (-base[k][6], -(base[k][4] - base[k][5]), -base[k][4]))   # PL order: points, GD, goals
+    PREV = {k: i + 1 for i, k in enumerate(order)}
     bad = [r["team"] for r in rows if t.get(r["team"]) != [r[k] for k in ("P", "W", "D", "L", "F", "A", "Pts")]]
     if bad: sys.exit(f"ESPN and football-data.co.uk differ for: {bad} (a game may be finished on one and not the other; wait and re-run)")
     print("checked: all 20 clubs match football-data.co.uk")
@@ -75,6 +84,12 @@ def render(rows, sub):
     d.text((X1, ly), "KNOWITBALL", font=INT(22), fill=WHITE, anchor="rm")
     return im
 
+def arrow(d, cx, cy, move, s=11):
+    """Green up / red down for places gained or lost since the round started, grey dash for no change."""
+    if move > 0: d.polygon([(cx - s, cy + s * 0.6), (cx + s, cy + s * 0.6), (cx, cy - s * 0.8)], fill=(40, 220, 120))
+    elif move < 0: d.polygon([(cx - s, cy - s * 0.6), (cx + s, cy - s * 0.6), (cx, cy + s * 0.8)], fill=(255, 70, 90))
+    else: d.rounded_rectangle([cx - s * 0.7, cy - 2, cx + s * 0.7, cy + 2], radius=2, fill=(170, 160, 185))
+
 def render_split(rows, sub, players):
     """Two columns of 10, like the Champions League table (Harry, 12 Dec 2026: "split it across the screen like for the
     ucl ... Have the players be Haaland and Palmer"). Players at the top, the table below."""
@@ -98,11 +113,12 @@ def render_split(rows, sub, players):
             im.alpha_composite(lay, (int(x0), int(y))); d = ImageDraw.Draw(im)
             zone = CYAN if i < 4 else (MAGENTA if i >= 17 else None)
             if zone: d.rounded_rectangle([x0, y + 5, x0 + 7, y + rh - 13], radius=3, fill=zone)
-            d.text((x0 + 36, cy), str(i + 1), font=ANT(34), fill=WHITE, anchor="mm")
-            d.ellipse([x0 + 62, cy - 23, x0 + 108, cy + 23], fill=WHITE); b = pr.badge(r["team"], 36); im.alpha_composite(b, (int(x0 + 85 - b.width / 2), int(cy - b.height / 2)))
+            d.text((x0 + 32, cy), str(i + 1), font=ANT(34), fill=WHITE, anchor="mm")
+            arrow(d, x0 + 64, cy, PREV.get(r["team"], i + 1) - (i + 1)) if PREV else None
+            d.ellipse([x0 + 82, cy - 23, x0 + 128, cy + 23], fill=WHITE); b = pr.badge(r["team"], 36); im.alpha_composite(b, (int(x0 + 105 - b.width / 2), int(cy - b.height / 2)))
             d = ImageDraw.Draw(im); nm = r["team"].upper(); nf = INT(26)
-            while d.textlength(nm, font=nf) > cw - 120 - 190 and nf.size > 18: nf = INT(nf.size - 1)
-            d.text((x0 + 122, cy), nm, font=nf, fill=WHITE, anchor="lm")
+            while d.textlength(nm, font=nf) > cw - 142 - 190 and nf.size > 18: nf = INT(nf.size - 1)
+            d.text((x0 + 142, cy), nm, font=nf, fill=WHITE, anchor="lm")
             gd = r["F"] - r["A"]; d.text((x1 - 136, cy), f"+{gd}" if gd > 0 else str(gd), font=INT(25, "Bold"), fill=WHITE, anchor="mm")
             d.rounded_rectangle([x1 - 84, cy - 22, x1 - 8, cy + 22], radius=10, fill=WHITE); d.text((x1 - 46, cy + 1), str(r["Pts"]), font=ANT(34), fill=DEEP, anchor="mm")
     ly = top + 10 * rh + 22; X0, X1 = 36, W - 36
