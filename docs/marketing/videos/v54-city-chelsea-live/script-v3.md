@@ -83,7 +83,7 @@ And it's a low ball. City put fifteen crosses in this game and two found a man. 
 
 ## 8. Moment 4: Ndiaye, 62' (3D, m4)
 Watch Ndiaye. City win a corner, it gets cleared, and they keep it, round the edge of the box, and in.
-Bouaddi hits it low across goal. It's going wide, and the man Maresca sent on at half time is the one waiting at the far post. Palestra is a step behind him.
+Anderson hits it low across goal. It's going wide, and the man Maresca sent on at half time is the one waiting at the far post. Palestra is a step behind him.
 [EVIDENCE: m4.json from the Golazo clip: corner cleared, recycled, low shot across, far-post tap-in, a black shirt trailing; feed 62' Bouaddi "misses to the left following a corner", Ndiaye "very close range... assisted by Elliot Anderson following a corner"] [NEEDS CHECK: m4 guesses Enzo as the passer, the feed says Anderson. Fix the 3D or the line. The trailing defender's name (Palestra) is also guessed]
 That's the second goal off a corner that wasn't really a corner any more. Chelsea cleared the first ball and then lost the second phase, the same thing City did on 20 minutes.
 [EVIDENCE: m1 (second ball, Colwill) and m4 (cleared corner, recycled)]
