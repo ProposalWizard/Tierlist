@@ -12,7 +12,13 @@ players, something a little bit different about it."
    - `--still 6 14 27` for stills; `--audio-only` re-mixes the sound onto the finished picture.
 3. Output: `.recordings/v54-city-chelsea-tiles/knowitball-v54-city-chelsea-tiles.mp4` (not in git). 33.3 s, 1080x1920, 60 fps.
 
-## What it is
+## v2 edits (Harry, 12 Dec 2026)
+"make sure it's centred and cut the last few seconds with the results reveal and discord, just have follow for more in there sometimes in the tiles".
+- Lanes centred on the frame (x 120 to 960).
+- Three magenta "+ FOLLOW FOR MORE" tiles ride in the stream after games 14, 32 and 48 (own beat, a soft high note, never counted).
+- Ends on the three gold "?" tiles (game 59): no banner, no Discord card. 30.3 s. 61 notes, sync median 5 ms, worst 25 ms.
+
+## What it is (v1 of this build; the banner and Discord card below are now cut)
 - Three lanes: CITY WINS, DRAWS, CHELSEA WINS. Each of the 58 results is a tile that rises from the bottom into its
   lane's header. On the hit the header flashes and its count goes up. Tiles speed up: 0.50 s apart at the start,
   0.35 s at the end. Gold tiles for the two 6-0s. Then three gold "?" tiles (game 59) hit together, the banner

@@ -53,16 +53,18 @@ def background():
     return im
 
 
-def player(im, cut, side, top=30, height=660):
+def player(im, cut, side, top=30, height=660, crop=None, cx=None, contrast=1.06):
+    """crop: [x0, y0, x1, y1] of the cut-out to keep (for wide poses); cx: centre x on the page (default by side)."""
     p = Image.open(REPO + "/" + cut if not cut.startswith("/") else cut).convert("RGBA")
+    if crop: p = p.crop(tuple(crop))
     k = height / p.height; p = p.resize((int(p.width * k), height), Image.LANCZOS)
-    p = ImageEnhance.Contrast(p).enhance(1.06); p = ImageEnhance.Color(p).enhance(1.08)
+    p = ImageEnhance.Contrast(p).enhance(contrast); p = ImageEnhance.Color(p).enhance(1.08)
     # fade the bottom into the page
     a = np.array(p.split()[3]).astype(float); fade = np.clip((height - np.arange(height)) / (height * 0.38), 0, 1)[:, None]
     p.putalpha(Image.fromarray((a * fade).astype("uint8")))
     rim = CYAN if side == "left" else MAGENTA          # coloured rim light behind
     sil = Image.new("RGBA", p.size, rim + (0,)); sil.putalpha(p.split()[3].filter(ImageFilter.GaussianBlur(14)).point(lambda v: int(v * 0.75)))
-    x = int(W * 0.27 - p.width / 2) if side == "left" else int(W * 0.80 - p.width / 2)
+    x = int((cx if cx is not None else (W * 0.27 if side == "left" else W * 0.80)) - p.width / 2)
     im.alpha_composite(sil, (x + (-10 if side == "left" else 10), top)); im.alpha_composite(p, (x, top))
 
 
@@ -116,7 +118,7 @@ def render(post):
     games = sorted(post["games"], key=lambda g: (g["date"], g.get("time", "")))
     big = [g for g in games if g.get("big")][:4]; small = [g for g in games if g not in big]
     im = background()
-    for p in post.get("players", []): player(im, p["cut"], p["side"])
+    for p in post.get("players", []): player(im, p["cut"], p["side"], top=p.get("top", 30), height=p.get("height", 660), crop=p.get("crop"), cx=p.get("cx"), contrast=p.get("contrast", 1.06))
     # dark band under the title so the words always read over the players
     band = Image.new("L", (W, H), 0); ImageDraw.Draw(band).rectangle([0, 380, W, 560], fill=200)
     im.paste(Image.new("RGBA", (W, H), DEEP + (255,)), (0, 0), band.filter(ImageFilter.GaussianBlur(60)))

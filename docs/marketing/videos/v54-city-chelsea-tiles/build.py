@@ -29,7 +29,7 @@ INT = lambda s, w="ExtraBold": ImageFont.truetype(INTER + "Inter-" + w + ".otf",
 _pr = importlib.util.spec_from_file_location("pl_round", REPO + "/docs/marketing/photo-posts/pl_round.py"); pr = importlib.util.module_from_spec(_pr); _pr.loader.exec_module(pr)
 
 W, H = 1080, 1920; FPS = 60
-CITY = (108, 174, 226); CHE = (30, 84, 190); DRAWC = (150, 150, 172); GOLD = (255, 205, 60)
+CITY = (120, 196, 245); CHE = (28, 78, 196); DRAWC = (118, 124, 146); GOLD = (255, 205, 60)
 WHITE = (255, 255, 255); DEEP = (22, 0, 30); PURPLE = (56, 0, 60); MAGENTA = (233, 0, 82); CYAN = (4, 245, 255)
 KICKOFF = "TODAY 5:30PM"   # Man City v Chelsea, Sat 12 Dec 2026, 17:30 UK. If posted after the game, change the end banner.
 
@@ -45,13 +45,28 @@ LANE = {"C": 0, "D": 1, "K": 2}; LCOL = [CITY, DRAWC, CHE]
 
 # ------------------------------------------------------------------ timing: tiles hit faster and faster
 T0 = 2.2
-iv = [0.50 - 0.15 * (i / 57) for i in range(58)]
-HIT = [T0 + sum(iv[:i]) for i in range(58)]
+# Harry, 12 Dec 2026 (v2 notes): "make sure it's centred and cut the last few seconds with the results reveal and
+# discord, just have follow for more in there sometimes in the tiles". So: three FOLLOW FOR MORE tiles ride in the
+# stream (their own beat, they never count), and the video ends on the three "?" tiles for game 59.
+FOLLOW_AFTER = (14, 32, 48)                # a follow tile comes after these games (1-based count)
+SEQ = []
+for i in range(58):
+    SEQ.append(("G", i))
+    if i + 1 in FOLLOW_AFTER: SEQ.append(("F", None))
+NS = len(SEQ)
+SLOT = [T0 + sum(0.50 - 0.15 * (j / (NS - 1)) for j in range(k)) for k in range(NS)]
+HIT = [t for (kind, _), t in zip(SEQ, SLOT) if kind == "G"]
+FHIT = [t for (kind, _), t in zip(SEQ, SLOT) if kind == "F"]
+iv = [(HIT[i + 1] if i + 1 < 58 else HIT[i] + 0.36) - HIT[i] for i in range(58)]   # gap to the next game
+def flane(t):   # a follow tile rides in the lane the games either side of it do not use
+    prv = max(i for i in range(58) if HIT[i] < t); used = {LANE[games[prv]["res"]], LANE[games[prv + 1]["res"]]}
+    return next(l for l in (1, 0, 2) if l not in used) if len(used) < 3 else 1
 T_Q = HIT[-1] + 0.62                       # the "?" tiles (game 59) hit all three lanes at once
-T_DISC = T_Q + 3.0; TOTAL = T_Q + 6.2
+T_DISC = 1e9; TOTAL = T_Q + 1.9            # no banner, no Discord card: end on the "?" tiles
 
 # ------------------------------------------------------------------ layout (inside the Shorts safe area)
-LX0, LX1, GAP = 84, 924, 14; LW = (LX1 - LX0 - 2 * GAP) / 3
+LX0, LX1, GAP = 120, 960, 14;   # centred on the 1080 frame
+_ = 0; LW = (LX1 - LX0 - 2 * GAP) / 3
 def lane_x(l): return LX0 + l * (LW + GAP)
 HEAD_Y0, HEAD_Y1 = 296, 548                # lane headers (the hit zone)
 HIT_Y = HEAD_Y1 + 6                        # a tile's top edge touches this when it hits
@@ -111,19 +126,27 @@ def background(T):
 
 # ------------------------------------------------------------------ tiles
 MONTHS = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split()
+def key_tile(col, lit):
+    """A solid piano-key tile (Harry, 12 Dec 2026: "City ones more light blue, not this classic glass/blurred look"):
+    solid colour, a lighter top band, a darker bottom lip like a key, a hard drop shadow. Lit = flashes white."""
+    t = Image.new("RGBA", (TW + 40, TH + 40), (0, 0, 0, 0)); d = ImageDraw.Draw(t)
+    dark = tuple(int(c * 0.62) for c in col); light = tuple(int(c + (255 - c) * 0.28) for c in col)
+    face = WHITE if lit else col
+    d.rounded_rectangle([20, 30, TW + 20, TH + 26], radius=20, fill=(0, 0, 0, 150))                 # hard shadow
+    d.rounded_rectangle([20, 20, TW + 20, TH + 20], radius=20, fill=(WHITE if lit else dark) + (255,))  # the lip
+    d.rounded_rectangle([20, 20, TW + 20, TH + 8], radius=20, fill=face + (255,))                     # the face
+    if not lit: d.rounded_rectangle([34, 25, TW + 6, 25 + 10], radius=5, fill=light + (150,))        # thin top shine
+    return t
+
 def tile_img(g, lit):
     col = GOLD if g["big"] else LCOL[LANE[g["res"]]]
-    t = Image.new("RGBA", (TW + 40, TH + 40), (0, 0, 0, 0)); d = ImageDraw.Draw(t)
-    d.rounded_rectangle([24, 28, TW + 16, TH + 20], radius=22, fill=(0, 0, 0, 120))          # shadow
-    fill = col + (255,) if lit else (14, 6, 22, 240)
-    d.rounded_rectangle([20, 20, TW + 20, TH + 20], radius=22, fill=fill, outline=col + (255,), width=5)
-    ink = DEEP if lit else WHITE
-    d.text((20 + TW / 2, 20 + 82), f"{g['c']}–{g['k']}", font=ANT(96), fill=ink, anchor="mm")
+    t = key_tile(col, lit); d = ImageDraw.Draw(t)
+    ink = col if lit else WHITE; stroke = WHITE if lit else tuple(int(c * 0.45) for c in col)
+    if g["res"] == "C" and not lit and not g["big"]: ink, stroke = (10, 30, 70), WHITE        # navy on the light blue
+    d.text((20 + TW / 2, 20 + 84), f"{g['c']}–{g['k']}", font=ANT(98), fill=ink, anchor="mm", stroke_width=3, stroke_fill=stroke)
     y, m = g["date"][:4], MONTHS[int(g["date"][5:7]) - 1]
-    where = "ETIHAD" if g["home"] == "Man City" else "STAMFORD BRIDGE"
-    if g["date"] < "2003-08": where = "MAINE ROAD" if g["home"] == "Man City" else "STAMFORD BRIDGE"
-    d.text((20 + TW / 2, 20 + 150), f"{m} {y}", font=INT(30), fill=ink, anchor="mm")
-    if g["big"]: d.text((20 + TW / 2, 20 + 18 + 4), "BIGGEST WIN", font=INT(20), fill=ink if lit else GOLD, anchor="mt")
+    d.text((20 + TW / 2, 20 + 148), f"{m} {y}", font=INT(30), fill=ink, anchor="mm")
+    if g["big"]: d.text((20 + TW / 2, 20 + 14), "BIGGEST WIN", font=INT(20), fill=(60, 30, 0), anchor="mt")
     return t
 TILES = [(tile_img(g, False), tile_img(g, True)) for g in games]
 def q_tile(lit):
@@ -136,6 +159,14 @@ def q_tile(lit):
     d.text((20 + TW / 2, 20 + 162), "TODAY", font=INT(30), fill=ink, anchor="mm")
     return t
 Q_DARK, Q_LIT = q_tile(False), q_tile(True)
+def follow_tile():
+    t = Image.new("RGBA", (TW + 40, TH + 40), (0, 0, 0, 0)); d = ImageDraw.Draw(t)
+    d.rounded_rectangle([24, 28, TW + 16, TH + 20], radius=22, fill=(0, 0, 0, 120))
+    d.rounded_rectangle([20, 20, TW + 20, TH + 20], radius=22, fill=MAGENTA + (255,), outline=WHITE + (255,), width=5)
+    d.text((20 + TW / 2, 20 + 74), "+ FOLLOW", font=ANT(62), fill=WHITE, anchor="mm")
+    d.text((20 + TW / 2, 20 + 142), "FOR MORE", font=INT(30), fill=WHITE, anchor="mm")
+    return t
+_F = follow_tile(); FOLLOW = (_F, _F)
 
 def tile_y(t_hit, T):
     """Top edge of a tile: rises from below and meets HIT_Y at t_hit (constant speed, a little ease at the very end)."""
@@ -184,9 +215,10 @@ def header(im, T):
         if T >= T_Q: last = max(last, T_Q)
         fl = math.exp(-(T - last) / 0.16) if T >= last else 0
         lay = Image.new("RGBA", (int(LW), HEAD_Y1 - HEAD_Y0), (0, 0, 0, 0)); dl = ImageDraw.Draw(lay)
-        base = tuple(int(c * 0.35 + 20) for c in col)
-        mixc = tuple(int(b + (c - b) * fl) for b, c in zip(base, col))
-        dl.rounded_rectangle([0, 0, lay.width - 1, lay.height - 1], radius=26, fill=mixc + (235,), outline=col + (255,), width=4)
+        base = col; lip = tuple(int(c * 0.62) for c in col)
+        mixc = tuple(int(b + (255 - b) * 0.55 * fl) for b in base)          # flashes towards white on a hit
+        dl.rounded_rectangle([0, 0, lay.width - 1, lay.height - 1], radius=26, fill=lip + (255,))
+        dl.rounded_rectangle([0, 0, lay.width - 1, lay.height - 12], radius=26, fill=mixc + (255,))
         im.alpha_composite(lay, (int(x0), HEAD_Y0))
         if fl > 0.02:   # glow above the lane when it is hit
             gl = Image.new("RGBA", (int(LW) + 120, 340), (0, 0, 0, 0))
@@ -231,7 +263,7 @@ def ending(im, T):
             c = Q_LIT.resize((int(Q_LIT.width * p), int(Q_LIT.height * p)), Image.BICUBIC)
             im.alpha_composite(c, (int(x + Q_LIT.width / 2 - c.width / 2), int(HIT_Y + 4 - 20)))
     u = T - (T_Q + 0.35)
-    if u >= 0:
+    if False:   # the banner was cut (Harry, 12 Dec 2026)
         s = 0.6 + 0.4 * ease_out(u / 0.32) + 0.05 * math.sin(math.pi * min(1, u / 0.32))
         if u > 0.32: s = 1 + 0.04 * math.exp(-(u - 0.32) / 0.08) * math.cos(2 * math.pi * (u - 0.32) / 0.25)
         b = BANNER.resize((int(BANNER.width * s), int(BANNER.height * s)), Image.BICUBIC)
@@ -248,6 +280,7 @@ def frame(T):
     # intro: the lanes slide up into place in the first 0.6 s
     header(im, T)
     for i, g in enumerate(games): draw_tile(im, TILES[i], LANE[g["res"]], HIT[i], T)
+    for t in FHIT: draw_tile(im, FOLLOW, flane(t), t, T)
     ending(im, T)
     if T < 0.5:   # fade in from black
         im.alpha_composite(Image.new("RGBA", (W, H), (0, 0, 0, int(255 * (1 - T / 0.5)))))
@@ -283,11 +316,12 @@ def music(path):
             for q in tones(ch, 60, 79): mx.add(piano, q, t, 0.9, 112)
     # game 59: a question (E7 without resolve), then the answer chord under the banner
     for q in (52, 56, 59, 62, 64, 68): mx.add(piano, q, T_Q, 1.6, 104)
-    for q in (45, 57, 60, 64, 69, 72): mx.add(piano, q, T_DISC - 0.6, 2.6, 92)
-    for j, q in enumerate((69, 72, 76, 81)): mx.add(piano, q, T_DISC + 0.4 + j * 0.3, 0.6, 70)
+    for t in FHIT:                                       # follow tiles: a soft high grace note, keeps the pulse
+        k = max(i for i in range(58) if HIT[i] < t); ch = CHORDS[(k // 4) % 4]
+        mx.add(piano, tones(ch, 79, 91)[-1], t, 0.3, 66)
     tmp = WK + "/piano.wav"; y = mx.out(tmp, wet={"dry": 0.22})
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", tmp, "-t", f"{TOTAL:.3f}", "-af",
-                    f"afade=t=out:st={TOTAL - 0.6:.3f}:d=0.6,loudnorm=I=-14:TP=-1.5", "-ar", "44100", path], check=True)
+                    f"afade=t=out:st={TOTAL - 0.9:.3f}:d=0.9,loudnorm=I=-14:TP=-1.5", "-ar", "44100", path], check=True)
     os.remove(tmp)
 
 def main():
@@ -310,7 +344,7 @@ def main():
             ff.stdin.write(buf)
             if k % 300 == 0: print(f"frame {k}/{n}", flush=True)
     ff.stdin.close(); ff.wait()
-    json.dump({"hit": HIT, "q": T_Q, "discord": T_DISC, "total": TOTAL, "fps": FPS}, open(WK + "/timing.json", "w"))
+    json.dump({"hit": HIT, "follow": FHIT, "q": T_Q, "discord": T_DISC, "total": TOTAL, "fps": FPS}, open(WK + "/timing.json", "w"))
     print(out, "total", round(TOTAL, 2))
 
 if __name__ == "__main__":
