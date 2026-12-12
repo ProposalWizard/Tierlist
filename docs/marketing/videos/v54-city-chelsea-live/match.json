@@ -6,10 +6,10 @@
  "away_badge": "Chelsea",
  "kickoff": "17:30",
  "score": [
-  0,
-  0
+  3,
+  3
  ],
- "status": "STATUS_SCHEDULED",
+ "status": "STATUS_FULL_TIME",
  "kits": {
   "home": {
    "shirt": [
@@ -138,18 +138,18 @@
      "shirt": "17"
     },
     {
-     "name": "Ayyoub Bouaddi",
-     "short": "A. Bouaddi",
-     "pos": "LM",
-     "place": "4",
-     "shirt": "32"
-    },
-    {
      "name": "Elliot Anderson",
      "short": "E. Anderson",
+     "pos": "LM",
+     "place": "4",
+     "shirt": "5"
+    },
+    {
+     "name": "Ayyoub Bouaddi",
+     "short": "A. Bouaddi",
      "pos": "RM",
      "place": "8",
-     "shirt": "5"
+     "shirt": "32"
     },
     {
      "name": "Erling Haaland",
@@ -220,18 +220,18 @@
      "shirt": "17"
     },
     {
-     "name": "Romeo Lavia",
-     "short": "R. Lavia",
-     "pos": "LM",
-     "place": "4",
-     "shirt": "45"
-    },
-    {
      "name": "Moisés Caicedo",
      "short": "M. Caicedo",
+     "pos": "LM",
+     "place": "4",
+     "shirt": "25"
+    },
+    {
+     "name": "Romeo Lavia",
+     "short": "R. Lavia",
      "pos": "RM",
      "place": "8",
-     "shirt": "25"
+     "shirt": "45"
     },
     {
      "name": "Emmanuel Emegha",
@@ -271,19 +271,103 @@
   "text": [],
   "hero": ".recordings/pl-images/players/haaland_cut.png"
  },
- "events": [],
+ "events": [
+  {
+   "min": 20,
+   "team": "away",
+   "who": "Colwill",
+   "kind": "goal",
+   "text": "Goal! Manchester City 0, Chelsea 1. Levi Colwill (Chelsea) left footed shot from very close range to the centre of the goal. Assisted by Pedro Neto following a set piece situation."
+  },
+  {
+   "min": 52,
+   "team": "home",
+   "who": "Haaland",
+   "kind": "goal",
+   "text": "Goal! Manchester City 1, Chelsea 1. Erling Haaland (Manchester City) left footed shot from the centre of the box to the bottom left corner. Assisted by Jérémy Doku."
+  },
+  {
+   "min": 62,
+   "team": "home",
+   "who": "Ndiaye",
+   "kind": "goal",
+   "text": "Goal! Manchester City 2, Chelsea 1. Iliman Ndiaye (Manchester City) right footed shot from very close range to the centre of the goal. Assisted by Elliot Anderson following a corner."
+  },
+  {
+   "min": 74,
+   "team": "away",
+   "who": "Rogers",
+   "kind": "goal",
+   "text": "Goal! Manchester City 2, Chelsea 2. Morgan Rogers (Chelsea) header from the right side of the six yard box to the bottom left corner. Assisted by Pedro Neto with a cross following a corner."
+  },
+  {
+   "min": 78,
+   "team": "away",
+   "who": "Palmer",
+   "kind": "goal",
+   "text": "Goal! Manchester City 2, Chelsea 3. Cole Palmer (Chelsea) left footed shot from the centre of the box to the bottom left corner.Goal awarded following VAR Review."
+  }
+ ],
  "stats": {
   "home": {
-   "Goal Difference": "10",
-   "Total Goals": "27",
-   "Assists": "20",
-   "Goals Against": "17"
+   "Fouls": "14",
+   "Yellow Cards": "2",
+   "Red Cards": "0",
+   "Offsides": "2",
+   "Corner Kicks": "13",
+   "Saves": "0",
+   "Possession": "67.9",
+   "SHOTS": "16",
+   "ON GOAL": "6",
+   "On Target %": "0.4",
+   "Penalty Goals": "0",
+   "Penalty Kicks Taken": "0",
+   "Accurate Passes": "597",
+   "Passes": "672",
+   "Pass Completion %": "0.9",
+   "Accurate Crosses": "3",
+   "Crosses": "20",
+   "Cross %": "0.2",
+   "Long Balls": "34",
+   "Accurate Long Balls": "16",
+   "Long Balls %": "0.5",
+   "Blocked Shots": "8",
+   "Effective Tackles": "10",
+   "Tackles": "18",
+   "Tackle %": "0.6",
+   "Interceptions": "9",
+   "Effective Clearances": "14",
+   "Clearances": "14"
   },
   "away": {
-   "Goal Difference": "3",
-   "Total Goals": "27",
-   "Assists": "20",
-   "Goals Against": "24"
+   "Fouls": "9",
+   "Yellow Cards": "4",
+   "Red Cards": "0",
+   "Offsides": "0",
+   "Corner Kicks": "5",
+   "Saves": "4",
+   "Possession": "32.1",
+   "SHOTS": "7",
+   "ON GOAL": "3",
+   "On Target %": "0.4",
+   "Penalty Goals": "0",
+   "Penalty Kicks Taken": "0",
+   "Accurate Passes": "254",
+   "Passes": "323",
+   "Pass Completion %": "0.8",
+   "Accurate Crosses": "1",
+   "Crosses": "7",
+   "Cross %": "0.1",
+   "Long Balls": "52",
+   "Accurate Long Balls": "15",
+   "Long Balls %": "0.3",
+   "Blocked Shots": "2",
+   "Effective Tackles": "11",
+   "Tackles": "21",
+   "Tackle %": "0.5",
+   "Interceptions": "14",
+   "Effective Clearances": "27",
+   "Clearances": "27"
   }
  }
 }

@@ -46,6 +46,10 @@ SLIDE = F.pose(pitch=-55, roll=10, Lf=80, Lk=5, Rf=40, Rk=70, aLf=-40, aLab=50, 
 CELEB = F.pose(pitch=-8, Lf=6, Lab=8, Rf=-20, Rk=60, aLf=-150, aLab=30, aLe=0, aRf=-150, aRab=30, aRe=0)
 FALL = F.pose(pitch=-70, roll=20, Lf=60, Lk=20, Rf=50, Rk=40, aLf=-80, aLab=60, aRf=-60, aRab=60)
 
+def C(eye, look, fov=40, W=1080, H=1920):
+    """F.Cam that remembers where it sits and looks, so two cameras can be blended (analysis holds)."""
+    c = F.Cam(eye, look, fov=fov, W=W, H=H); c.eye = np.array(eye, float); c.look = np.array(look, float); c.fov = fov; return c
+
 def interp_path(path, t):
     if t <= path[0][0]: return path[0][1], path[0][2], 0.0, 0.0
     for (t0, x0, z0), (t1, x1, z1) in zip(path, path[1:]):
@@ -150,18 +154,24 @@ class Moment:
         return out
 
     def cam(s, name, t, W, H):
+        if isinstance(name, tuple):   # ("blend", cam_from, cam_to, u): an eased move between two cameras (analysis holds)
+            _, a, b, u = name; ca, cb = s.cam(a, t, W, H), s.cam(b, t, W, H)
+            if u <= 0 or a == b: return ca
+            if u >= 1: return cb
+            e = ca.eye + (cb.eye - ca.eye) * u; e[1] += math.sin(math.pi * u) * 0.15 * np.linalg.norm(cb.eye - ca.eye)   # a slight crane arc
+            lk = ca.look + (cb.look - ca.look) * u; return C(e, lk, fov=ca.fov + (cb.fov - ca.fov) * u, W=W, H=H)
         i = min(int(np.searchsorted(s._cam_ts, t)), len(s._cam_b) - 1); b = s._cam_b[i]; fo = s._cam_f[i]; spread = s._cam_s[i]
         wide = H > W   # a phone frame needs a closer camera
         if name == "tv":
-            if wide: return F.Cam([b[0] - 4, 12, b[2] + 11], [b[0] + 2, 0, b[2] - 1], fov=50, W=W, H=H)
-            ex = b[0] * 0.92; return F.Cam([ex, 22, 50], [b[0] + 2, 0, b[2] * 0.6], fov=30, W=W, H=H)
+            if wide: return C([b[0] - 4, 12, b[2] + 11], [b[0] + 2, 0, b[2] - 1], fov=50, W=W, H=H)
+            ex = b[0] * 0.92; return C([ex, 22, 50], [b[0] + 2, 0, b[2] * 0.6], fov=30, W=W, H=H)
         if name == "behind":
             dist = max(13, (spread + 3) * 2.0) if not wide else max(9, (spread + 3) * 1.15)
-            return F.Cam([fo[0] - dist, dist * (0.42 if not wide else 0.8), fo[2] * 0.85], [fo[0] + 3, 0.4, fo[2] * 0.9], fov=46 if not wide else 66, W=W, H=H)
+            return C([fo[0] - dist, dist * (0.42 if not wide else 0.8), fo[2] * 0.85], [fo[0] + 3, 0.4, fo[2] * 0.9], fov=46 if not wide else 66, W=W, H=H)
         if name == "goal":
-            return F.Cam([GX + 6, 3.2, 0], [b[0], 0.8, b[2]], fov=38 if not wide else 58, W=W, H=H)
+            return C([GX + 6, 3.2, 0], [b[0], 0.8, b[2]], fov=38 if not wide else 58, W=W, H=H)
         if name == "top":
-            return F.Cam([fo[0] - 16, 34, fo[2] * 0.6], [fo[0] + 5, 0, fo[2] * 0.6], fov=46 if not wide else 70, W=W, H=H)
+            return C([fo[0] - 16, 34, fo[2] * 0.6], [fo[0] + 5, 0, fo[2] * 0.6], fov=46 if not wide else 70, W=W, H=H)
         raise ValueError(name)
 
 # ---------- drawing ----------
@@ -194,19 +204,22 @@ def run_arrow(im, cam, path, t_from, t_to, col):
     d.polygon([(x1 + math.cos(ang) * s, y1 + math.sin(ang) * s), (x1 + math.cos(ang + 2.4) * s, y1 + math.sin(ang + 2.4) * s),
                (x1 + math.cos(ang - 2.4) * s, y1 + math.sin(ang - 2.4) * s)], fill=col)
 
-def tag(im, cam, J, text, col, y=None):
+def tag(im, cam, J, text, col, y=None, layer=None):
     h = cam.p(J["head"] + np.array([0, 0.55, 0]))
     if h[2] < 0.3: return
     if y is not None: h = (h[0], y, h[2])
-    f = font("Poppins-ExtraBold", max(20, min(40, int(cam.foc * 0.5 / h[2])))); d = ImageDraw.Draw(im)
+    f = font("Poppins-ExtraBold", max(20, min(40, int(cam.foc * 0.5 / h[2]))))
+    d = im if layer is not None else ImageDraw.Draw(im)
+    if layer is not None: f = font("Poppins-ExtraBold", max(30, min(48, int(cam.foc * 0.6 / h[2]))))
     w = d.textlength(text, font=f); x, y = h[0], h[1]
     d.rounded_rectangle([x - w / 2 - 14, y - f.size - 10, x + w / 2 + 14, y + 4], radius=12, fill=col)
     d.text((x, y - f.size / 2 - 3), text, font=f, fill=(255, 255, 255) if sum(col) < 450 else (16, 16, 24), anchor="mm")
 
-def frame(mo, t, camname, W, H, labels=True, arrows=None, note=None):
+def frame(mo, t, camname, W, H, labels=True, arrows=None, note=None, ana=None):
     cam = mo.cam(camname, t, W, H); im = Image.new("RGB", (W, H))
     full_pitch(im, cam)
     men = mo.men(t); m = mo.m
+    if ana: im = analysis_draw(im, mo, cam, t, men, ana, "under")
     for J, kit, a in men:
         if a and a.get("hl"): ring(im, cam, J["pelvis"][0], J["pelvis"][2], tuple(m["kits"][a["team"].replace("_gk", "")]["tag"]))
     if arrows:
@@ -214,6 +227,7 @@ def frame(mo, t, camname, W, H, labels=True, arrows=None, note=None):
     b = mo.ball(t)
     F.draw_men(im, cam, [(J, kit, 1) for J, kit, _ in men])
     F.ball(im, cam, b)
+    if ana: im = analysis_draw(im, mo, cam, t, men, ana, "over")
     if labels:
         tags = [(J, a) for J, kit, a in men if a and (a.get("hl") or a.get("label"))]
         placed = []
@@ -232,6 +246,95 @@ def frame(mo, t, camname, W, H, labels=True, arrows=None, note=None):
             d.text((W / 2, y + f.size / 2 + 2), ln, font=f, fill=(16, 16, 24), anchor="mm"); y += f.size + 26
     return im
 
+# ---------- pause and analyse: drawings on the frozen frame, in pitch coordinates ----------
+# A moment's "analysis": [{"t", "hold", "cam_from", "cam_to", "cam_after"?, "draw": [overlay, ...]}]
+# Overlays: {"ring": name} | {"arrow": [[x, z], ...]} | {"zone": [[x, z], ...]} | {"line": [name, name, ...]}
+#           | {"label": name, "text": "..."} | {"text": "caption at top"}
+# Optional on any overlay: "color": yellow | red | white, "at": seconds into the hold it appears (default 0.25 + 0.35 * index).
+ACOL = {"yellow": (255, 214, 60), "red": (233, 40, 60), "white": (255, 255, 255)}
+FADE = 0.3
+
+def _apos(mo, name, t):
+    a = mo.actors.get(name)
+    if a is None: raise KeyError(f"analysis: no actor called {name!r} in this moment")
+    x, z, _, _ = interp_path(a["path"], t); return x, z
+
+def _smooth(pts, n=10):
+    """Catmull-Rom through the given points, so a 3+ point arrow curves."""
+    if len(pts) < 3: return pts
+    P = [pts[0]] + pts + [pts[-1]]; out = []
+    for i in range(1, len(P) - 2):
+        p0, p1, p2, p3 = (np.array(P[j], float) for j in (i - 1, i, i + 1, i + 2))
+        for u in np.linspace(0, 1, n, endpoint=False):
+            out.append(0.5 * (2 * p1 + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (-p0 + 3 * p1 - 3 * p2 + p3) * u ** 3))
+    return out + [np.array(pts[-1], float)]
+
+def _ground(cam, pts, y=0.04):
+    q = [cam.p([p[0], y, p[1]]) for p in pts]; return [(a, b) for a, b, z in q if z > 0.3]
+
+def _layer(W, H): L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); return L, ImageDraw.Draw(L)
+
+def analysis_draw(im, mo, cam, t, men, ana, stage):
+    """ana = {"draw": [...], "age": seconds into the hold}. stage "under" = on the grass (zones, rings), "over" = on top."""
+    W, H = im.size; age = ana["age"]; base = im.convert("RGBA")
+    for i, o in enumerate(ana["draw"]):
+        k = max(0.0, min(1.0, (age - o.get("at", 0.25 + 0.35 * i)) / FADE))
+        if k <= 0: continue
+        col = ACOL.get(o.get("color"), None)
+        under = "zone" in o or "ring" in o
+        if under != (stage == "under"): continue
+        L, d = _layer(W, H)
+        if "zone" in o:
+            c = col or ACOL["yellow"]; q = F.clip_poly(cam, [[p[0], 0.03, p[1]] for p in o["zone"]])
+            if len(q) > 2: d.polygon(q, fill=c + (80,)); d.line(q + [q[0]], fill=c + (230,), width=5, joint="curve")
+        elif "ring" in o:
+            c = col or ACOL["yellow"]; x, z = _apos(mo, o["ring"], t); r = o.get("r", 1.5)
+            for rr, w, al in ((r * 1.35, 4, 120), (r, 9, 255)):
+                pts = _ground(cam, [(x + rr * math.cos(a), z + rr * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 48)])
+                if len(pts) > 2: d.line(pts + [pts[0]], fill=c + (al,), width=w, joint="curve")
+            pts = _ground(cam, [(x + r * math.cos(a), z + r * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 48)])
+            if len(pts) > 2: d.polygon(pts, fill=c + (60,))
+        elif "arrow" in o:
+            c = col or ACOL["yellow"]; P = _smooth([list(p) for p in o["arrow"]])
+            seg = np.cumsum([0] + [np.linalg.norm(np.array(P[j + 1]) - np.array(P[j])) for j in range(len(P) - 1)])
+            cut = seg[-1] * F.ease(k)   # the arrow draws itself as it fades in
+            Q = [P[0]]
+            for j in range(1, len(P)):
+                if seg[j] <= cut: Q.append(P[j])
+                else:
+                    u = (cut - seg[j - 1]) / max(1e-6, seg[j] - seg[j - 1]); Q.append(np.array(P[j - 1]) + (np.array(P[j]) - np.array(P[j - 1])) * u); break
+            pts = _ground(cam, Q, 0.06)
+            if len(pts) >= 2:
+                d.line(pts, fill=(16, 16, 24, 150), width=16, joint="curve"); d.line(pts, fill=c + (255,), width=9, joint="curve")
+                (x0, y0), (x1, y1) = pts[max(0, len(pts) - 3)], pts[-1]; ang = math.atan2(y1 - y0, x1 - x0); sz = 30
+                tri = [(x1 + math.cos(ang) * sz, y1 + math.sin(ang) * sz), (x1 + math.cos(ang + 2.5) * sz, y1 + math.sin(ang + 2.5) * sz),
+                       (x1 + math.cos(ang - 2.5) * sz, y1 + math.sin(ang - 2.5) * sz)]
+                d.polygon(tri, fill=c + (255,), outline=(16, 16, 24, 180))
+        elif "line" in o:
+            c = col or ACOL["white"]; ps = [_apos(mo, n, t) for n in o["line"]]
+            pts = [cam.p([x, 0.05, z]) for x, z in ps]; pts = [(a, b) for a, b, zz in pts if zz > 0.3]
+            if len(pts) >= 2:
+                d.line(pts, fill=(16, 16, 24, 140), width=13); d.line(pts, fill=c + (255,), width=7)
+                for a, b in pts: d.ellipse([a - 11, b - 11, a + 11, b + 11], fill=c + (255,), outline=(16, 16, 24, 200), width=3)
+        elif "label" in o:
+            J = next((J for J, kit, a in men if a and a["name"] == o["label"]), None)
+            if J is None: raise KeyError(f"analysis: no actor called {o['label']!r} in this moment")
+            c = col or ACOL["yellow"]; tag(d, cam, J, o.get("text", o["label"]).upper(), c, None, L)
+        elif "text" in o:
+            c = col or ACOL["yellow"]; f = font("Poppins-ExtraBold", 54 if W > H else 58); y = int(H * (0.10 if W > H else 0.2))
+            for ln in wrap(o["text"], f, W * 0.8):
+                w = d.textlength(ln, font=f); d.rectangle([W / 2 - w / 2 - 22, y - 8, W / 2 + w / 2 + 22, y + f.size + 14], fill=c + (255,))
+                d.text((W / 2, y + f.size / 2 + 2), ln, font=f, fill=(16, 16, 24), anchor="mm"); y += f.size + 26
+        if k < 1:
+            a = L.getchannel("A").point(lambda v: int(v * k)); L.putalpha(a)
+        base = Image.alpha_composite(base, L)
+    if stage == "over":   # small PAUSED chip so the viewer knows the play is frozen
+        d = ImageDraw.Draw(base); f = font("Poppins-ExtraBold", 22 if W > H else 26)
+        d.rounded_rectangle([24, H - 62, 24 + d.textlength("PAUSED", font=f) + 56, H - 20], radius=10, fill=(16, 16, 24))
+        d.rectangle([40, H - 52, 46, H - 30], fill=ACOL["yellow"]); d.rectangle([52, H - 52, 58, H - 30], fill=ACOL["yellow"])
+        d.text((70, H - 41), "PAUSED", font=f, fill=(255, 255, 255), anchor="lm")
+    return base.convert("RGB")
+
 def wrap(text, f, maxw):
     d = ImageDraw.Draw(Image.new("RGB", (8, 8))); out, cur = [], ""
     for w in text.split():
@@ -242,10 +345,21 @@ def wrap(text, f, maxw):
 
 # ---------- a shot list for one moment: real speed, then the replay ----------
 def shots(spec, W, H):
-    """[(t_moment, camera, labels, arrows, note)] per output frame, 30 fps."""
+    """[(t_moment, camera, labels, arrows, note[, ana])] per output frame, 30 fps.
+    A 6th item (ana) marks a frame of a pause-and-analyse hold (moment "analysis"): camera is then ("blend", from, to, u)."""
     fps = 30; out = []; dur = spec["dur"]; rp = spec.get("replay", {})
     live_cam = spec.get("live_cam", "tv")
-    for i in range(int(dur * fps)): out.append((i / fps, live_cam, False, None, None))
+    holds = sorted(spec.get("analysis", []), key=lambda a: a["t"]); hi = 0
+    for i in range(int(dur * fps)):
+        t = i / fps
+        while hi < len(holds) and holds[hi]["t"] < t + 1 / fps - 1e-9:
+            a = holds[hi]; hi += 1; n = int(round(a.get("hold", 3.0) * fps)); cf = a.get("cam_from", live_cam); ct = a.get("cam_to", cf)
+            m0, m1 = 0.12, 0.88   # still a beat, move, still a beat
+            for j in range(n):
+                u = max(0.0, min(1.0, (j / max(1, n - 1) - m0) / (m1 - m0))); u = u * u * u * (u * (u * 6 - 15) + 10)
+                out.append((a["t"], ("blend", cf, ct, u), False, None, None, dict(draw=a.get("draw", []), age=j / fps)))
+            live_cam = a.get("cam_after", ct)
+        out.append((t, live_cam, False, None, None))
     out += [(dur, live_cam, False, None, None)] * int(0.4 * fps)
     r0, r1 = rp.get("from", max(0, dur - 4)), rp.get("to", dur); sp = rp.get("speed", 0.5); cam = rp.get("cam", "behind")
     arrows = [(a["who"], a["t0"], a["t1"]) for a in rp.get("arrows", [])]
@@ -260,6 +374,13 @@ def shots(spec, W, H):
         for i in range(int(min(dur, 3.0) * fps)):
             tt = max(0, r1 - 3.0) + i / fps; out.append((tt, "top", True, arrows, None))
     return out
+
+def is_live(p):
+    """A real-speed frame (not the replay, not an analysis hold)."""
+    return not p[2] and (len(p) < 6 or p[5] is None)
+
+def plan_frame(mo, p, W, H):
+    return frame(mo, p[0], p[1], W, H, p[2], p[3], p[4], p[5] if len(p) > 5 else None)
 
 def render(spec, out_mp4, W=1920, H=1080, jobs=4, plan=None):
     m = load_match(); plan = plan or shots(spec, W, H)
@@ -281,8 +402,7 @@ def _render_part(spec, m, plan, part, W, H):
     mo = Moment(spec, m)
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", "30", "-i", "-",
                            "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", part], stdin=subprocess.PIPE)
-    for t, cam, labels, arrows, note in plan:
-        ff.stdin.write(frame(mo, t, cam, W, H, labels, arrows, note).tobytes())
+    for p in plan: ff.stdin.write(plan_frame(mo, p, W, H).tobytes())
     ff.stdin.close(); ff.wait()
 
 if __name__ == "__main__":

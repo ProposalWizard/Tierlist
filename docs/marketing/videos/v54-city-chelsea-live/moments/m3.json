@@ -720,5 +720,67 @@
    "text": "Bottom left corner",
    "hold": 1.0
   }
+ ],
+ "analysis": [
+  {
+   "t": 4.6,
+   "hold": 3.0,
+   "cam_from": "behind",
+   "cam_to": "top",
+   "draw": [
+    {
+     "text": "COLWILL LOSES HAALAND"
+    },
+    {
+     "line": [
+      "Acheampong",
+      "Colwill"
+     ],
+     "color": "red"
+    },
+    {
+     "ring": "Haaland"
+    },
+    {
+     "arrow": [
+      [
+       43.4,
+       2.9
+      ],
+      [
+       42.7,
+       1.9
+      ],
+      [
+       41.8,
+       1.2
+      ]
+     ],
+     "color": "yellow"
+    },
+    {
+     "arrow": [
+      [
+       46.6,
+       -14.0
+      ],
+      [
+       44.2,
+       -6.5
+      ],
+      [
+       42.2,
+       0.6
+      ]
+     ],
+     "color": "white"
+    },
+    {
+     "label": "Colwill",
+     "text": "Eyes on the ball",
+     "color": "red"
+    }
+   ]
+  }
  ]
 }

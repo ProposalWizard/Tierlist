@@ -1,5 +1,5 @@
 {
- "_note": "Palmer 78' (2-3), goal awarded after VAR review. Rebuilt from the TalkFootX clip (.recordings/v54-clip8, 32.8 s, read at 8-10 fps; t = clip time, live wide shot 0-5.8 s, clock 77:56-78:01; replays after). Positions in the box measured with a line-fitted homography on clip 1.5, 2.5 and 3.75 s (about +-2 m), the rest by eye. SEEN: Estevao (#41, on 76') carries at the D with Guehi (#6) on his shoulder and Dias (#3) close (replays 6-10 s, 13-17 s); they tangle, Estevao goes down at the D edge about 32 m out and Guehi falls on top of him (replay 16-18 s); Neto (#7) and Anderson (#5) in the pile, ball loose, bouncing (replay 18-19 s); Palmer (#10) on the ball about 38 m out, centre (live 2.4 s), carries two touches to about 40.5 m with a sky-blue man lunging from his left, left-foot shot at live ~3.5 s, Donnarumma dives late to his right, ball in the far (bottom left) corner ~4.2 s. Bouaddi (#32) and Enzo (#17) near the pile. GUESSED: the exact touch that sent the ball to Palmer, which City man lunged (Anderson), Gvardiol/Khusanov/Haaland/Henderson/Rogers/Lavia spots, and what VAR checked (most likely Estevao v Guehi as a Chelsea foul; ESPN only says 'Goal awarded following VAR Review'). CONFLICT: builder placed the shot ~38 m out; ESPN says 'centre of the box'. Check on the highlights before using.",
+ "_note": "Palmer 78' (2-3), goal awarded after VAR review. Rebuilt from the TalkFootX clip (.recordings/v54-clip8, 32.8 s, read at 8-10 fps; t = clip time, live wide shot 0-5.8 s, clock 77:56-78:01; replays after). Positions in the box measured with a line-fitted homography on clip 1.5, 2.5 and 3.75 s (about +-2 m), the rest by eye. SEEN: Estevao (#41, on 76') carries at the D with Guehi (#6) on his shoulder and Dias (#3) close (replays 6-10 s, 13-17 s); they tangle, Estevao goes down at the D edge about 32 m out and Guehi falls on top of him (replay 16-18 s); Neto (#7) and Anderson (#5) in the pile, ball loose, bouncing (replay 18-19 s); Palmer (#10) on the ball about 38 m out, centre (live 2.4 s), carries two touches to about 40.5 m with a sky-blue man lunging from his left, left-foot shot at live ~3.5 s, Donnarumma dives late to his right, ball in the far (bottom left) corner ~4.2 s. Bouaddi (#32) and Enzo (#17) near the pile. GUESSED: the exact touch that sent the ball to Palmer, which City man lunged (Anderson), Gvardiol/Khusanov/Haaland/Henderson/Rogers/Lavia spots, and what VAR checked (most likely Estevao v Guehi as a Chelsea foul; ESPN only says 'Goal awarded following VAR Review'). CONFLICT: builder placed the shot ~38 m out; ESPN says 'centre of the box'. Check on the highlights before using. VAR (Harry, watched live): a long OFFSIDE check on Palmer, not the Estevao-Guehi challenge.",
  "title": "PALMER FROM THE PILE-UP",
  "minute": "78'",
  "team": "away",
@@ -530,7 +530,7 @@
   },
   {
    "t": 1.9,
-   "text": "VAR checks Estevao v Guehi: goal stands",
+   "text": "VAR checks Palmer for offside: it stands",
    "hold": 1.5
   },
   {
