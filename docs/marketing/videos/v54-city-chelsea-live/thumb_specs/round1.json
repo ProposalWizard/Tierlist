@@ -1,0 +1,170 @@
+{
+ "name": "round1",
+ "_idea": "Round 1 tests ONE idea: manager face as the hero vs our 3D moment as the hero vs both. Same words, same story (the free-kick trick: Palmer parked on the keeper, Colwill 20'), same box colour. Only the hero changes.",
+ "defaults": {
+  "words": [
+   "SECRET",
+   "WEAPON"
+  ],
+  "box": "yellow",
+  "badges": true,
+  "score": true,
+  "score_text": "0-1",
+  "frame": {
+   "moment": "moments/m1.json",
+   "t": 0.4,
+   "cam": {
+    "look": [
+     "Palmer",
+     "Donnarumma"
+    ],
+    "yaw": -75,
+    "dist": 16,
+    "height": 5,
+    "fov": 36
+   }
+  },
+  "overlay": {
+   "ring": [
+    "Palmer"
+   ],
+   "lines": [
+    [
+     "Palmer",
+     "Donnarumma"
+    ]
+   ],
+   "block": {
+    "from": "Donnarumma",
+    "to": [
+     49.3,
+     0.9
+    ]
+   },
+   "spots": [
+    [
+     49.3,
+     0.9
+    ]
+   ],
+   "tags": [
+    [
+     "Palmer",
+     "PALMER"
+    ],
+    [
+     "Donnarumma",
+     "KEEPER"
+    ]
+   ]
+  },
+  "focus_y": 0.6
+ },
+ "specs": [
+  {
+   "id": "r1_1_face_hero",
+   "tests": "manager face is the hero (huge); 3D only a dim backdrop",
+   "layout": "face-left",
+   "faces": [
+    "alonso_smug"
+   ],
+   "face_h": 1.0,
+   "frame_dim": 0.55
+  },
+  {
+   "id": "r1_2_face_hero_right",
+   "tests": "same as 1, face on the right: does the side matter?",
+   "layout": "face-right",
+   "faces": [
+    "alonso_smug"
+   ],
+   "face_h": 1.0,
+   "frame_dim": 0.55,
+   "focus_x": 0.27
+  },
+  {
+   "id": "r1_3_both_split",
+   "tests": "both: manager and a readable 3D trick, about 40/60",
+   "layout": "face-left",
+   "faces": [
+    "alonso_smug"
+   ],
+   "face_h": 0.8
+  },
+  {
+   "id": "r1_4_3d_hero_cameo",
+   "tests": "3D is the hero; the manager is a small cameo",
+   "layout": "face-left",
+   "faces": [
+    "alonso_smug"
+   ],
+   "face_h": 0.52,
+   "face_x": -10
+  },
+  {
+   "id": "r1_5_3d_only_close",
+   "tests": "our 3D alone, close on Palmer and the keeper",
+   "layout": "no-face",
+   "focus_x": 0.6,
+   "text_y": 24
+  },
+  {
+   "id": "r1_6_3d_only_tactics",
+   "tests": "our 3D alone, high tactics-board angle",
+   "layout": "no-face",
+   "focus_x": 0.62,
+   "frame": {
+    "moment": "moments/m1.json",
+    "t": 0.4,
+    "zoom": 1.5,
+    "cam": {
+     "look": [
+      "Palmer",
+      "Donnarumma"
+     ],
+     "yaw": 0,
+     "dist": 9,
+     "height": 20,
+     "fov": 40
+    }
+   },
+   "focus_y": 0.62
+  },
+  {
+   "id": "r1_7_two_managers",
+   "tests": "both managers, 3D trick in the middle (Pep = placeholder unless a photo lands)",
+   "layout": "two-faces",
+   "faces": [
+    "alonso_smug",
+    "pep_worried"
+   ],
+   "face_h": 0.62,
+   "overlay": {
+    "ring": [
+     "Palmer"
+    ],
+    "lines": [
+     [
+      "Palmer",
+      "Donnarumma"
+     ]
+    ],
+    "block": {
+     "from": "Donnarumma",
+     "to": [
+      49.3,
+      0.9
+     ]
+    },
+    "spots": [
+     [
+      49.3,
+      0.9
+     ]
+    ]
+   },
+   "focus_y": 0.66,
+   "focus_x": 0.44
+  }
+ ]
+}
