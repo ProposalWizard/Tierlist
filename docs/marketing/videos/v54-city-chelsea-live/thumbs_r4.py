@@ -419,7 +419,7 @@ def _():
 
 @variant("r4_14", "figures, not discs · Alonso big left · FREE MAN white box", "Top-down little men (shoulders + head, turned to the ball) instead of discs; Alonso big left, Maresca smaller right")
 def _():
-    c = board(W, H, "grass", "colwill", "right", span=30, fx=0.56, fy=0.5, men="figure", ring_m=2.6, disc_m=1.1)
+    c = board(W, H, "grass", "colwill", "right", span=30, fx=0.56, fy=0.5, men="figure", ring_m=2.6, disc_m=1.1, label=False)
     grad(c, "l", 460, 190); grad(c, "r", 300, 150)
     put(c, face("alonso", 640), -30, H + 6, "lb"); put(c, face("maresca", 400), W + 20, H + 6, "rb")
     put(c, rot(text_layer("FREE MAN", 112, box=WHITE, fill=DARK, stroke=None, pad=(28, 4)), -3), 840, 22, "ct"); return c

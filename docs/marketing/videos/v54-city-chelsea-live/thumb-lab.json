@@ -54,28 +54,35 @@
   }
  ],
  "page0_round": "R-research",
- "top3_intro": "Round 1 only so far. The top 3 will come from round 2 and the final score.",
+ "top3_intro": "R4 (newest round, 12 Dec): my top 4 for the chosen title 'Alonso Just Exposed Maresca's Weak Spot'. Scroll to R4 for all 28.",
  "top3": [
   {
-   "img": "thumbs/r1_3_both_split.jpg",
-   "label": "1. Both: face + trick (R1 #3)",
-   "evidence": "Manager-led (17 of 19 analyst post-match), 2 words, a claim. Held up best at 320 px in R1.",
-   "weak": "Alonso photo soft; the trick (Palmer on the keeper) needs the red X to read; 'SECRET WEAPON' is generic.",
-   "fix": "R2: a pose where Palmer leans on the keeper; sharper photo."
+   "img": "thumbs-r4/c1_b3n0.jpg",
+   "label": "R4 c1_b3n0",
+   "evidence": "Both managers huge, the board between them, the stat line in one white box: the most 'manager v manager' option, and the words read best at 320 px.",
+   "weak": "Copied layout: the board is a small part; ring only reads at full size.",
+   "fix": "R5: zoom the board so the ring is twice the size."
   },
   {
-   "img": "thumbs/r1_1_face_hero.jpg",
-   "label": "2. Huge face (R1 #1)",
-   "evidence": "Huge face reads first at phone size; worried/smug face + claim is the strongest pair (n=12).",
-   "weak": "The 3D barely shows, so it looks like everyone else's.",
-   "fix": "R2/R3: test against the no-face drawing (rule 3)."
+   "img": "thumbs-r4/r4_02.jpg",
+   "label": "R4 r4_02",
+   "evidence": "2 faces, 1 ring, 2 words: the simplest; manager-led duo (2,974/day, n=17).",
+   "weak": "Navy board says 'tactics' less than grass does.",
+   "fix": "R5: same layout on grass."
   },
   {
-   "img": "thumbs/r1_6_3d_only_tactics.jpg",
-   "label": "3. No face, the routine drawn (R1 #6)",
-   "evidence": "Rule 3: no-person thumbnails 0.96 views/sub, best of all subjects; 'THEY HACKED THIS' 490k.",
-   "weak": "Our 3D men are tiny at 320 px; the routine does not read yet.",
-   "fix": "R2: bigger figures, runs drawn, 'THEY HACKED THIS'-style words."
+   "img": "thumbs-r4/r4_15.jpg",
+   "label": "R4 r4_15",
+   "evidence": "A score on the thumb gets fast early views (8,526/day vs 803, finding 7); a number line (finding 6).",
+   "weak": "Faces are badges, not huge faces.",
+   "fix": "R5: one huge face + one badge with the 3-3 chip."
+  },
+  {
+   "img": "thumbs-r4/c5_gN7g.jpg",
+   "label": "R4 c5_gN7g",
+   "evidence": "Loudest words of the round; clone of a 1-day video at 7k.",
+   "weak": "Maresca only a small badge; LOST HIM! has an exclamation mark.",
+   "fix": "R5: Maresca face bigger, top left."
   }
  ],
  "tests": [],
@@ -281,6 +288,192 @@
      "label": "R3 #10 tri · NOBODY WATCHING",
      "verdict": "drop",
      "note": "Same three panels + NOBODY WATCHING: too small at search size"
+    }
+   ]
+  },
+  {
+   "id": "R4",
+   "date": "2026-12-12",
+   "idea": "One title, many looks: both managers + a top-down board",
+   "testing": "For 'Alonso Just Exposed Maresca's Weak Spot' only: which layout, background, face size and word style carries 'both managers + the free man circled from above'? 28 options, 6 of them clones of reference thumbnails.",
+   "why": "Harry after R3: 'a tonne of different options just for our chosen title, right now it's all pretty similar. Both managers' faces on screen, circled top down. No 3D models, can use Higgsfield. Perfectly copy some of the thumbs.' Research: two managers 2,974/day vs one 713 (n=17); a number is the best word style (finding 6); 1-3 words.",
+   "notes": [
+    "Board: drawn here from moments m1/m5/m6 (metres), seen from directly above. Red ring = the free Chelsea man. Yellow halo + dashed yellow line to the ball = a City man watching the ball (the men who lost him). Chelsea discs black (they wore black), City sky blue, Donnarumma orange.",
+    "Colwill 20' is the main drawing: City men moved onto the goal line and Colwill to the six-yard edge to match the broadcast still from R3 (m1 positions are +-3 m). Rogers 74' (r4_09) and Palmer 78' (r4_10, r4_11) are the alternates.",
+    "Higgsfield (gpt_image_2_6, 4 images, 1 credit each = 4 credits): grass texture, chalkboard, navy board, an empty pitch photo from above. Texture only: no people, no badges, no text. All words, lines and players drawn here.",
+    "Faces: the same real photos as R3 (Maresca: Commons 'Enzo Maresca 20042025 (2).jpg', CC0, Timmy96; Alonso: 'Xabi Alonso 01.png', CC BY 3.0, MARCA) plus 'Los Caminos del futbol. Xabi Alonso' (CC BY-SA 2.0, DONOSTIA KULTURA) in r4_20. Only scaled, outlined or cropped into a circle. Wikimedia answered 429 (too many requests) twice, so no new photos this round: Maresca has only one expression.",
+    "Clones (layout measured on a 1280x720 grid of each reference; our faces, board and words): c1 = b3n0GbhvLtU, c2 = xB-xdMZTzvA, c3 = e7Vbb_rITho, c4 = LSd2dBYT6Uo, c5 = gN7gqmWEDwo, c6 = LDZN2wbyM4M. Every reference shows one manager except b3n0, so in c2-c6 the second manager takes the spot of a badge or logo.",
+    "Words never repeat the title. NOBODY WATCHING is only on Colwill drawings (it overclaims for Rogers)."
+   ],
+   "learned": "Built, not yet judged by Harry. My read at 320 px: one ring + 2 big words wins (r4_02, c5); the clone of the Alonso v Maresca thumb (c1) is the most 'two managers'; three boards or figures go unreadable (r4_11, r4_14). Next: Harry picks 3; then a YouTube Test & Compare.",
+   "options": [
+    {
+     "img": "thumbs-r4/c1_b3n0.jpg",
+     "label": "R4 c1_b3n0 · clone of b3n0GbhvLtU (HOW ALONSO CAN BEAT MARESCA)",
+     "verdict": "pick",
+     "note": "Clone of the Alonso v Maresca preview thumb: both faces huge, the board between them, one condensed line in a white box. The words read best of the round at 320 px."
+    },
+    {
+     "img": "thumbs-r4/r4_02.jpg",
+     "label": "R4 r4_02 · split · navy board · LOST HIM (box)",
+     "verdict": "pick",
+     "note": "Navy board, ONE ring, LOST HIM in a red box. The cleanest at 320 px: 2 faces, 1 ring, 2 words."
+    },
+    {
+     "img": "thumbs-r4/r4_15.jpg",
+     "label": "R4 r4_15 · scoreboard faces · 3-3 chip · 0 SAVES",
+     "verdict": "pick",
+     "note": "Faces as two round badges with a 3-3 chip: reads like a scoreboard. 0 SAVES is true for the whole game (Donnarumma made none)."
+    },
+    {
+     "img": "thumbs-r4/c5_gN7g.jpg",
+     "label": "R4 c5_gN7g · clone of gN7gqmWEDwo (EXPLOIT THIS!)",
+     "verdict": "pick",
+     "note": "Clone of EXPLOIT THIS!: brush strip LOST HIM! is the loudest words of the round. Maresca is only a small badge."
+    },
+    {
+     "img": "thumbs-r4/r4_01.jpg",
+     "label": "R4 r4_01 · split · flat board · 3 SHOTS. 3 GOALS.",
+     "verdict": "test",
+     "note": "Both faces + the full Colwill play + the number line. The play is small at 320 px; the words carry it."
+    },
+    {
+     "img": "thumbs-r4/r4_03.jpg",
+     "label": "R4 r4_03 · one huge (Alonso) + Maresca badge · grass · FREE MAN tilted",
+     "verdict": "test",
+     "note": "Alonso huge, Maresca a badge, tilted FREE MAN. Strong; weak on 'both managers' (Maresca is small)."
+    },
+    {
+     "img": "thumbs-r4/r4_04.jpg",
+     "label": "R4 r4_04 · one huge (Maresca) + Alonso badge · chalk · 0 SAVES",
+     "verdict": "test",
+     "note": "Maresca huge (the victim) on chalk + 0 SAVES. Alonso badge small at 320 px."
+    },
+    {
+     "img": "thumbs-r4/r4_05.jpg",
+     "label": "R4 r4_05 · Higgsfield pitch photo · faces stacked left · NOBODY WATCHING",
+     "verdict": "test",
+     "note": "Higgsfield pitch photo looks the most 'real'. Faces stacked left go small; NOBODY WATCHING is Colwill-only, which this is."
+    },
+    {
+     "img": "thumbs-r4/r4_08.jpg",
+     "label": "R4 r4_08 · zoomed six-yard box · huge ring · FREE MAN bottom",
+     "verdict": "test",
+     "note": "Zoomed six-yard box, ring huge: the drawing reads at 320 px; faces only as top badges."
+    },
+    {
+     "img": "thumbs-r4/r4_09.jpg",
+     "label": "R4 r4_09 · ALT Rogers 74' · near post · LOST HIM",
+     "verdict": "test",
+     "note": "Rogers alternate: Khusanov sits inside the ring (that is the story: got in front of him) but it is busy. LOST HIM is safe for Rogers."
+    },
+    {
+     "img": "thumbs-r4/r4_12.jpg",
+     "label": "R4 r4_12 · words own the left · board right · faces stacked",
+     "verdict": "test",
+     "note": "Words own the left (3 SHOTS / 3 GOALS / 0 SAVES): strong at 320 px; faces small bottom right."
+    },
+    {
+     "img": "thumbs-r4/r4_13.jpg",
+     "label": "R4 r4_13 · light paper board · LOST HIM in black",
+     "verdict": "test",
+     "note": "Light paper board: stands out against dark YouTube; black LOST HIM is clear."
+    },
+    {
+     "img": "thumbs-r4/r4_19.jpg",
+     "label": "R4 r4_19 · chalk · faces both sides · NOBODY WATCHING",
+     "verdict": "test",
+     "note": "Chalk + NOBODY WATCHING with a red underline: reads; looks like a classroom board."
+    },
+    {
+     "img": "thumbs-r4/r4_20.jpg",
+     "label": "R4 r4_20 · other Alonso photo (talking) · 0 SAVES red",
+     "verdict": "test",
+     "note": "Second Alonso photo (2018, talking, sharper source) + 0 SAVES in red. Earpiece mic visible."
+    },
+    {
+     "img": "thumbs-r4/r4_21.jpg",
+     "label": "R4 r4_21 · heads cut big at the top corners · board below · FREE MAN",
+     "verdict": "test",
+     "note": "Heads as big top-corner badges, FREE MAN between: clean, but faces are not huge."
+    },
+    {
+     "img": "thumbs-r4/c2_xB.jpg",
+     "label": "R4 c2_xB · clone of xB-xdMZTzvA (ALONSO OUTCLASSED HIM)",
+     "verdict": "test",
+     "note": "Clone of ALONSO OUTCLASSED HIM: CITY / LOST HIM slanted boxes, Alonso huge; Maresca badge sits where the badges were."
+    },
+    {
+     "img": "thumbs-r4/c3_e7Vb.jpg",
+     "label": "R4 c3_e7Vb · clone of e7Vbb_rITho (No Space To Breathe)",
+     "verdict": "test",
+     "note": "Clone of No Space To Breathe: Maresca huge left, Nobody / Watching (red italic box). Board is small lower right."
+    },
+    {
+     "img": "thumbs-r4/c6_LDZN.jpg",
+     "label": "R4 c6_LDZN · clone of LDZN2wbyM4M (CRACKING THE CODE)",
+     "verdict": "test",
+     "note": "Clone of CRACKING THE CODE: panel + navy bar, NOBODY WATCHING with the last word yellow."
+    },
+    {
+     "img": "thumbs-r4/r4_06.jpg",
+     "label": "R4 r4_06 · split colour City | Chelsea · WHO'S GOT HIM?",
+     "verdict": "later",
+     "note": "City/Chelsea split colour works; the question style tested weakest in research (29k vs 123k median)."
+    },
+    {
+     "img": "thumbs-r4/r4_07.jpg",
+     "label": "R4 r4_07 · faces face to face · board across the top · 3 SHOTS / 3 GOALS",
+     "verdict": "later",
+     "note": "Faces face to face under a board strip: the board is too far from the words."
+    },
+    {
+     "img": "thumbs-r4/r4_10.jpg",
+     "label": "R4 r4_10 · ALT Palmer 78' · out of the pile · 3 SHOTS. 3 GOALS.",
+     "verdict": "later",
+     "note": "Palmer alternate: the pile zone barely shows behind Maresca's face."
+    },
+    {
+     "img": "thumbs-r4/r4_16.jpg",
+     "label": "R4 r4_16 · macro ring · half the frame · LOST HIM tilted",
+     "verdict": "later",
+     "note": "Macro ring: bold, but with no box lines it does not say 'football' at a glance."
+    },
+    {
+     "img": "thumbs-r4/r4_17.jpg",
+     "label": "R4 r4_17 · tilted board card · WHO'S GOT HIM?",
+     "verdict": "later",
+     "note": "Tilted board card: nice, but the play is small and the question is the weak style."
+    },
+    {
+     "img": "thumbs-r4/r4_22.jpg",
+     "label": "R4 r4_22 · spotlight · black + one round board · LOST HIM",
+     "verdict": "later",
+     "note": "Spotlight circle on black: dramatic; the ring inside is small at 320 px."
+    },
+    {
+     "img": "thumbs-r4/c4_LSd2.jpg",
+     "label": "R4 c4_LSd2 · clone of LSd2dBYT6Uo (Total Football 2.0)",
+     "verdict": "later",
+     "note": "Clone of Total Football 2.0: 'Saves made [0]' on a black board. Sentence case reads smaller than caps."
+    },
+    {
+     "img": "thumbs-r4/r4_11.jpg",
+     "label": "R4 r4_11 · all 3 goals · 3 top-down boards · 3 SHOTS. 3 GOALS.",
+     "verdict": "drop",
+     "note": "All three goals as three boards: boards go tiny at 320 px (same lesson as R3 #09)."
+    },
+    {
+     "img": "thumbs-r4/r4_14.jpg",
+     "label": "R4 r4_14 · figures, not discs · Alonso big left · FREE MAN white box",
+     "verdict": "drop",
+     "note": "Top-down figures read as eyes, not men. Discs are clearer."
+    },
+    {
+     "img": "thumbs-r4/r4_18.jpg",
+     "label": "R4 r4_18 · navy glow · faces overlap the board · 3 SHOTS / 3 GOALS boxes",
+     "verdict": "drop",
+     "note": "Two small word boxes squeezed between faces that cover the board."
     }
    ]
   }
