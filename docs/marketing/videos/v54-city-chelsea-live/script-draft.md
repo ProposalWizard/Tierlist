@@ -36,7 +36,7 @@ Watch Colwill. Doku takes on his man on the left, and the one player Chelsea can
 Twenty minutes after missing from six yards, he doesn't miss this one.
 
 ## Moment 4: Ndiaye, 62' (3D, m4, from the real clip)
-Watch Ndiaye. The man Maresca sent on at half time is the one left free at the corner, and he finishes from close range.
+Watch Ndiaye. Chelsea clear the corner, City keep it, Bouaddi's shot across goal is going wide, and the man Maresca sent on at half time is the one who's gambled on the far post.
 
 ## The second half in numbers
 Chelsea's only shot on target all game was the goal, in the twentieth minute. From the 37th minute to the 74th City had nine shots to Chelsea's two.
