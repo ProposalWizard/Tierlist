@@ -916,27 +916,39 @@ def music_windows(secs, total, gap=1.0):
         prev = max(prev, b)
     return [(a, b) for a, b in out if b - a > 0.4]
 
+def declick(wav):
+    """Frame.io 616952b7: the take joins left a click (the wave jumps in one sample, e.g. silence -> 0.06 at a word start).
+    Find every such jump and ramp over it (5 ms), so no join is ever heard. Cached copy; the source file is not touched."""
+    import numpy as np, wave
+    st_ = os.stat(wav); out = f"{LIVE}/cache/declick/{os.path.basename(wav)}_{st_.st_size}_{int(st_.st_mtime)}.wav"
+    if os.path.exists(out): return out
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    a = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", wav, "-ac", "1", "-ar", "48000", "-f", "f32le", "-"],
+                                     capture_output=True).stdout, dtype=np.float32).copy()
+    d = np.abs(np.diff(a)); pre = np.convolve(d, np.ones(16) / 16, "same"); pk = float(np.abs(a).max() or 1)
+    hits = np.where((d > 0.04 * pk) & (d > 30 * (np.roll(pre, 10) + 1e-5)))[0]; R = 240
+    for i in hits:
+        if abs(a[i + 1]) > abs(a[i]):   # jump UP out of near-silence: fade in after it
+            a[i + 1:i + 1 + R] *= np.linspace(0, 1, len(a[i + 1:i + 1 + R]))
+        else:                           # cut off mid-sound: fade out before it
+            seg = a[max(0, i - R + 1):i + 1]; a[max(0, i - R + 1):i + 1] = seg * np.linspace(1, 0, len(seg))
+    w = wave.open(out, "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(48000)
+    w.writeframes((np.clip(a, -1, 1) * 32767).astype("<i2").tobytes()); w.close()
+    print(f"  declick {os.path.basename(wav)}: {len(hits)} join(s) smoothed")
+    return out
+
 def mix_long(secs, total, out_wav):
     """Voice up front; music as a very quiet bed under the cold open, then only in the gaps with no voice."""
     music = REPO + "/public/star/music/" + LONG_MUSIC; ins, fl, vi = [], [], []
     for s in secs:
         if s.get("wav"):
-            st = s["t0"] + s.get("voff", 0); ins += ["-i", s["wav"]]; n = len(ins) // 2 - 1
+            st = s["t0"] + s.get("voff", 0); ins += ["-i", declick(s["wav"])]; n = len(ins) // 2 - 1
             # each clip levelled on its own first (Frame.io 12 Dec: "make sure my voice is same volume throughout")
             cd_ = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", s["wav"]], capture_output=True, text=True).stdout or 0)
             fade = f"afade=t=in:d=0.04,afade=t=out:st={max(0.0, cd_ - 0.35):.3f}:d=0.35," if cd_ > 1 else ""   # Frame.io 5823: never chop the audio
             fl.append(f"[{n}:a]{fade}loudnorm=I=-17:TP=-2:LRA=7,aresample=48000,adelay={int(st * 1000)}|{int(st * 1000)},apad[v{n}]"); vi.append(f"[v{n}]")
-    # the house transition's sound: a soft pink-noise whoosh into each pushed section (+ a quiet kick into a new moment)
-    wh = f"{LIVE}/cache/whoosh.wav"
-    if not os.path.exists(wh):
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "anoisesrc=d=0.45:c=pink:a=0.5", "-af",
-                        "highpass=f=400,lowpass=f=2800,afade=t=in:d=0.3,afade=t=out:st=0.3:d=0.15", "-ar", "48000", "-ac", "1", wh], check=True)
-    kick = REPO + "/public/sfx/kick-soft.mp3"
-    for s in secs:
-        if not s.get("push"): continue
-        for src, vol, lead in ((wh, 0.22, 0.3),) + (((kick, 0.12, 0.0),) if s["kind"] == "moment" and os.path.exists(kick) else ()):
-            st = max(0.0, s["t0"] - lead); ins += ["-i", src]; n = ins.count("-i") - 1
-            fl.append(f"[{n}:a]aresample=48000,volume={vol},adelay={int(st * 1000)}|{int(st * 1000)},apad[f{n}]"); vi.append(f"[f{n}]")
+    # NO transition sound (Frame.io 616952b7, "whats with leaving in this weird sound everytime???"): the push-in is silent,
+    # the music bed carries it. No whoosh, no kick, no effect of any kind on the voice bus.
     ins += ["-stream_loop", "-1", "-i", music]; mn = ins.count("-i") - 1
     cold = next((s["t0"] + s["dur"] for s in secs if s["kind"] == "coldfreeze"), 0)
     # Frame.io 12 Dec (frame 12): "start music from 0 and scale it with interest in the script - louder slightly when no VO".
@@ -957,6 +969,7 @@ def mix_long(secs, total, out_wav):
     srcs = [x for x in ins if isinstance(x, str) and os.sep in x]
     assert not [x for x in srcs if re.search(r"sting|jingle|music.?hit|cut-music|riser|swell", os.path.basename(x), re.I)], "music sting in the mix"
     assert sum(1 for x in srcs if "/music/" in x) == 1, "only one music bed allowed"
+    assert not [x for x in srcs if "/sfx/" in x or re.search(r"whoosh|swoosh|kick|impact|riser", os.path.basename(x), re.I)], "no transition sound effects (Frame.io 616952b7)"
     fl.append(f"{''.join(vi)}amix=inputs={len(vi)}:normalize=0,atrim=0:{total:.3f},loudnorm=I=-16:TP=-1.5:LRA=11[voice]")
     fl.append(f"[{mn}:a]atrim=0:{total:.3f},asetpts=PTS-STARTPTS,volume='{g}':eval=frame,afade=t=out:st={max(0, total - 2):.2f}:d=2[mu]")
     vg = "0" if mute == "voice" else "1"
@@ -970,7 +983,7 @@ def mix_audio(secs, total, out_wav, short=False, music=None):
     ins, fl = [], []; vi = []
     for s in secs:
         if s.get("wav"):
-            st = s["t0"] + s.get("voff", 0); ins += ["-i", s["wav"]]; n = len(ins) // 2 - 1
+            st = s["t0"] + s.get("voff", 0); ins += ["-i", declick(s["wav"])]; n = len(ins) // 2 - 1
             fl.append(f"[{n}:a]adelay={int(st * 1000)}|{int(st * 1000)},apad[v{n}]"); vi.append(f"[v{n}]")
     mstart = next((s["t0"] for s in secs if s["kind"] in ("title", "sh3d")), 0)
     ins += ["-stream_loop", "-1", "-i", music]; mn = len(ins) // 2 - 1 if False else None
