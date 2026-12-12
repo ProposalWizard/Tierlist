@@ -195,7 +195,7 @@ def card_title(m, t, W, H):
 
 def card_moment(m, i, mo, t, W, H, n):
     im = bg(W, H, m); d = ImageDraw.Draw(im); land = W > H
-    f = font("Anton-Regular", int((300 if land else 280) * pop(t, 0))); d.text((W / 2, H * 0.40), f"{i + 1}", font=f, fill=YEL, anchor="mm")
+    f = font("Anton-Regular", max(8, int((300 if land else 280) * pop(t, 0)))); d.text((W / 2, H * 0.40), f"{i + 1}", font=f, fill=YEL, anchor="mm")
     if t > 0.2:
         f2 = font("Poppins-ExtraBold", 80 if land else 76)
         for k, ln in enumerate(P3.wrap(mo.get("title", ""), f2, W * 0.86)):
@@ -312,7 +312,7 @@ def card_bigstat(m, x, t, W, H):
     """One huge number + one line (a record, a streak, a first)."""
     im = bg(W, H, m); d = ImageDraw.Draw(im)
     if x.get("kicker"): d.text((W / 2, H * 0.2), x["kicker"].upper(), font=font("Poppins-ExtraBold", 56), fill=YEL, anchor="mm")
-    d.text((W / 2, H * 0.47), str(x.get("big", "")), font=font("Anton-Regular", int(360 * pop(t, 0.1))), fill=WHITE, anchor="mm")
+    d.text((W / 2, H * 0.47), str(x.get("big", "")), font=font("Anton-Regular", max(8, int(360 * pop(t, 0.1)))), fill=WHITE, anchor="mm")
     if t > 0.5:
         f = font("Poppins-ExtraBold", 60)
         for i, ln in enumerate(P3.wrap(x.get("line", ""), f, W * 0.8)): d.text((W / 2, H * 0.74 + i * 78), ln, font=f, fill=WHITE, anchor="mm")
@@ -330,7 +330,7 @@ def card_halves(m, x, t, W, H):
         cx = W / 2 + (-330 if k == 0 else 330); base = H * 0.80; hmax = H * 0.42; h = max(8, hmax * float(v) / top * F_ease(a))
         col = (90, 90, 105) if float(v) == 0 else tuple(m["kits"][x.get("team", "home")]["shirt"])
         d.rounded_rectangle([cx - 120, base - h, cx + 120, base], radius=16, fill=col)
-        d.text((cx, base - h - 90), str(v), font=font("Anton-Regular", int(170 * pop(t, 0.4 + k * 0.9))), fill=WHITE if k == 0 else YEL, anchor="mm")
+        d.text((cx, base - h - 90), str(v), font=font("Anton-Regular", max(8, int(170 * pop(t, 0.4 + k * 0.9)))), fill=WHITE if k == 0 else YEL, anchor="mm")
         d.text((cx, base + 46), lab, font=font("Poppins-ExtraBold", 44), fill=WHITE, anchor="mm")
     if x.get("source"): d.text((W - 30, H - 30), x["source"], font=font("Poppins-ExtraBold", 22), fill=(200, 200, 215), anchor="rd")
     return im
