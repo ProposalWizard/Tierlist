@@ -42,6 +42,7 @@ STARTS_BOTTOM_UP = [B * (4 + 2 * k) for k in range(11)]   # a row on every secon
 START = {10 - k: t for k, t in enumerate(STARTS_BOTTOM_UP)}
 TOTAL = STARTS_BOTTOM_UP[-1] + FILL + 1.9
 
+NO_GLOW = False
 def ease(x, p=2.2): x = min(1, max(0, x)); return 1 - (1 - x) ** p
 def yc(i): return ROW_Y0 + ROW_STEP * i
 
@@ -133,7 +134,7 @@ def frame(T):
     # totals
     ty = yc(11) + 4; win = T >= STARTS_BOTTOM_UP[-1] + FILL
     for (x0, x1), val, col, ink, me in (((200, 520), th, CITY, NAVY, HT >= AT), ((560, 880), ta, CHE, WHITE, AT > HT)):
-        if win and me:
+        if win and me and not NO_GLOW:
             g = Image.new("RGBA", (x1 - x0 + 80, 200), (0, 0, 0, 0)); ImageDraw.Draw(g).rounded_rectangle([40, 40, g.width - 40, 160], radius=26, fill=(255, 205, 60, 190))
             im.alpha_composite(g.filter(ImageFilter.GaussianBlur(18)), (x0 - 40, ty - 40)); d = ImageDraw.Draw(im)
         d.rounded_rectangle([x0, ty, x1, ty + 120], radius=26, fill=col)
@@ -142,7 +143,29 @@ def frame(T):
         d = ImageDraw.Draw(im)
     return im.convert("RGB")
 
+def cover():
+    """The cover (Harry, 12 Dec 2026: "give me a cover for the squad value one"): the board near the end, totals hidden
+    behind ?, and a big hook title in place of the header. Title and board sit inside the 4:5 grid crop (y 285-1635)."""
+    sp = importlib.util.spec_from_file_location("pp", REPO + "/docs/marketing/photo-posts/build.py"); pp = importlib.util.module_from_spec(sp); sp.loader.exec_module(pp)
+    global NO_GLOW; NO_GLOW = True                                       # the cover never shows who wins
+    im = frame(STARTS_BOTTOM_UP[-1] + FILL * 0.9 + 0.35).convert("RGBA")   # every name has finished sliding
+    d = ImageDraw.Draw(im); d.rectangle([0, 0, W, 440], fill=BG); d.rectangle([X0, 440, X1, 486], fill=BG)   # header and "Starting XI"          # clear the old header (the top row's heads start at 459)
+    g = Image.new("RGBA", (W, 440), (0, 0, 0, 0)); dg = ImageDraw.Draw(g)
+    for x in range(0, W, 90): dg.line([(x, 0), (x, 440)], fill=GRID, width=2)
+    for y in range(0, 440, 90): dg.line([(0, y), (W, y)], fill=GRID, width=2)
+    im.alpha_composite(g); d = ImageDraw.Draw(im)
+    for nm, cx in (("Man City", W / 2 - 58), ("Chelsea", W / 2 + 58)):
+        d.ellipse([cx - 46, 34, cx + 46, 126], fill=WHITE); b = pr.badge(nm, 74); im.alpha_composite(b, (int(cx - b.width / 2), int(80 - b.height / 2)))
+    l1 = pp.fit_italic("WHICH XI IS", 116, WHITE, W - 90, shadow=INK, sw=5); l2 = pp.fit_italic("WORTH MORE?", 116, (255, 214, 0), W - 90, shadow=INK, sw=5)
+    im.alpha_composite(l1, (int(W / 2 - l1.width / 2), 138)); im.alpha_composite(l2, (int(W / 2 - l2.width / 2), 138 + l1.height - 8))
+    d = ImageDraw.Draw(im); ty = yc(11) + 4                                 # hide both totals
+    for (x0, x1), col, ink in (((200, 520), CITY, NAVY), ((560, 880), CHE, WHITE)):
+        d.rounded_rectangle([x0, ty, x1, ty + 120], radius=26, fill=col)
+        d.text(((x0 + x1) / 2, ty + 62), "€???M", font=ANT(88), fill=ink, anchor="mm")
+    out = WK + "/cover-squad-value-9x16.png"; im.convert("RGB").save(out); print(out); return out
+
 def main():
+    if "--cover" in sys.argv: cover(); return
     src = sys.argv[1]
     if "--still" in sys.argv:
         for T in map(float, sys.argv[sys.argv.index("--still") + 1:]): frame(T).save(f"{WK}/v3_{T:05.1f}.jpg", quality=90)
