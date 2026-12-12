@@ -157,7 +157,7 @@ def _span(words, i, j):
     return dict(t0=a + 0.25, t1=b - 0.35, text=" ".join(w[2] for w in words[i:j + 1]), best=True)   # cut() adds 0.25 / 0.35 back
 
 _AUD = {}
-def quiet_split(src, t, gap=0.45, keep=0.15):
+def quiet_split(src, t, gap=0.4, keep=0.08):   # Frame.io dadbffef (v6 170.7 s "cut"): 0.15 s each side still left a 0.6 s pause
     """Frame.io (v5: 108.7 s, 173 s, 278.5 s, "cut"): a to-camera piece is not silence-trimmed (its picture must stay in
     step), so his pauses stayed in. Split it wherever the sound is quiet for `gap` s or more, keeping `keep` s each side.
     Audio and picture are then cut at the same points. -> list of pieces (same shape as t)."""

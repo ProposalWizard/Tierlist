@@ -933,14 +933,15 @@ def render_part(args):
 
 LONG_MUSIC = "02-working-it-out.mp3"   # Frame.io 12 Dec: "HORRID music" (was 09-last-attack)
 
-LONG_BED = f"{LIVE}/music/action_bed.mp3"   # Harry, 12 Dec v6: "so chill and boring ... more action like" (ElevenLabs, 124 bpm, -11 LUFS)
-BED_TRIM = 0.30   # the new bed is ~10.4 dB hotter than 02-working-it-out (-11.0 vs -21.4 LUFS): every bed gain x0.30 (-10.5 dB)
+LONG_BED = f"{LIVE}/music/cunha_bed_long.mp3"   # Harry, 12 Dec: action bed "a bit too punchy - use what we did in cunha vid but for longer" (340 s, -14.7 LUFS)
+BED_TRIM = 0.46   # the Cunha bed is ~6.7 dB hotter than 02-working-it-out (-14.7 vs -21.4 LUFS): every bed gain x0.46 (-6.7 dB)
 def long_bed(total):
     """The action bed made long enough: the whole track, then a loop back to bar 31 (60.0 s at 124 bpm) with a 2 s
     crossfade, repeated until it covers the video. No silence anywhere."""
     out = f"{LIVE}/music/action_bed_long_{int(total)}.wav"
     if os.path.exists(out): return out
     d = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", LONG_BED], capture_output=True, text=True).stdout)
+    if d >= total + 1: return LONG_BED   # long enough already: no loop
     n, have = 1, d
     while have < total + 3: n += 1; have += d - 60.0 - 2.0
     ins = ["-i", LONG_BED] + sum((["-ss", "60.0", "-i", LONG_BED] for _ in range(n - 1)), [])
