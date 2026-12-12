@@ -116,7 +116,7 @@ FIX = {"haaland": "Haaland", "holland": "Haaland", "harland": "Haaland", "palmer
 PAIRS = {("dona", "rama"): "Donnarumma", ("dona", "roma"): "Donnarumma", ("donna", "romard"): "Donnarumma", ("don", "rimmer"): "Donnarumma",
          ("in", "jai"): "Ndiaye", ("and", "jai"): "and Ndiaye", ("three", "kick"): "free kick", ("deep", "free"): "deep free"}
 # Harry's recording (12 Dec 2026): what Whisper hears for his names
-FIX.update({"cholesterol": "Palestra", "docu": "Doku", "jai": "Ndiaye", "maresco": "Maresca", "mariska": "Maresca", "shavaria": "Chavarría",
+FIX.update({"cholesterol": "Palestra", "marmer": "Palmer", "marmer's": "Palmer's", "docu": "Doku", "jai": "Ndiaye", "maresco": "Maresca", "mariska": "Maresca", "shavaria": "Chavarría",
             "estevall": "Estêvão", "gehi": "Guéhi", "chabi": "Xabi", "chavi": "Xabi", "alonzo": "Alonso", "cities": "City's",
             "harlan": "Haaland", "harlan's": "Haaland's", "donnaroma": "Donnarumma", "martinez": "Martínez", "rodgers": "Rogers"})
 def fix_words(ws):
@@ -767,7 +767,7 @@ def mix_long(secs, total, out_wav):
             fl.append(f"[{n}:a]adelay={int(st * 1000)}|{int(st * 1000)},apad[v{n}]"); vi.append(f"[v{n}]")
     ins += ["-stream_loop", "-1", "-i", music]; mn = ins.count("-i") - 1
     cold = next((s["t0"] + s["dur"] for s in secs if s["kind"] == "coldfreeze"), 0)
-    terms = [f"0.25*clip((t-{a:.2f})/0.3,0,1)*clip(({b:.2f}-t)/0.3,0,1)" for a, b in music_windows(secs, total)]
+    terms = [f"0.5*clip((t-{a:.2f})/0.3,0,1)*clip(({b:.2f}-t)/0.3,0,1)" for a, b in music_windows(secs, total)]
     terms.append(f"0.07*clip(({cold:.2f}-t)/0.8,0,1)")   # the intro bed
     g = terms[0]
     for x in terms[1:]: g = f"max({g},{x})"
@@ -816,8 +816,7 @@ def build(kind, out=None, jobs=4, plan_only=False):
     for i, s in enumerate(secs):
         a, b = bounds[i], bounds[i + 1]
         if b <= a: continue
-        rc = [(round(c[0] - s["t0"], 3), round(c[1] - s["t0"], 3)) + tuple(c[2:]) if isinstance(c, (list, tuple)) and len(c) >= 2 and isinstance(c[0], (int, float)) else c
-              for c in caps if _cap_in(c, s["t0"], s["t0"] + s["dur"])]
+        rc = [[(round(w[0] - s["t0"], 3), round(w[1] - s["t0"], 3), w[2]) for w in c] for c in caps if _cap_in(c, s["t0"], s["t0"] + s["dur"])]
         mid = s.get("id", ""); mf = f"{HERE}/moments/{str(mid).split('_')[0]}.json"
         key = json.dumps([kind, i, {k: v for k, v in s.items() if k != "t0"}, rc, _mkey(m, s["kind"]), open(mf).read() if os.path.exists(mf) else "", b - a],
                          default=str, sort_keys=True)
@@ -846,8 +845,8 @@ def _mkey(m, kind):
     return {k: v for k, v in m.items() if k not in _MOWN or kind.startswith(_MOWN[k])}
 
 def _cap_in(c, a, b):
-    try: return c[0] < b and c[1] > a
-    except Exception: return True
+    """A caption chunk (a list of (start, end, word)) on screen during [a, b) (it lingers 0.25 s after its last word)."""
+    return c[0][0] - 0.05 < b and c[-1][1] + 0.25 > a
 
 REDO = set()
 if __name__ == "__main__":
