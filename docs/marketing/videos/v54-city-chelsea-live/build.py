@@ -916,11 +916,15 @@ def music_windows(secs, total, gap=1.0):
         prev = max(prev, b)
     return [(a, b) for a, b in out if b - a > 0.4]
 
-def declick(wav):
+def declick(wav, words=None):
     """Frame.io 616952b7: the take joins left a click (the wave jumps in one sample, e.g. silence -> 0.06 at a word start).
     Find every such jump and ramp over it (5 ms), so no join is ever heard. Cached copy; the source file is not touched."""
     import numpy as np, wave
-    st_ = os.stat(wav); out = f"{LIVE}/cache/declick/{os.path.basename(wav)}_{st_.st_size}_{int(st_.st_mtime)}.wav"
+    # Frame.io 616952b7 (149 s on v5): a 1.4 s burst of loud broadband noise sat in a pause of vo_stats, 16 dB above
+    # the voice. Every pause of 0.6 s or more between words is made silent (30 ms ramps); the music bed fills it.
+    import hashlib
+    st_ = os.stat(wav); wk = hashlib.sha1(json.dumps(words or []).encode()).hexdigest()[:8]
+    out = f"{LIVE}/cache/declick/{os.path.basename(wav)}_{st_.st_size}_{int(st_.st_mtime)}_{wk}.wav"
     if os.path.exists(out): return out
     os.makedirs(os.path.dirname(out), exist_ok=True)
     a = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", wav, "-ac", "1", "-ar", "48000", "-f", "f32le", "-"],
@@ -932,9 +936,16 @@ def declick(wav):
             a[i + 1:i + 1 + R] *= np.linspace(0, 1, len(a[i + 1:i + 1 + R]))
         else:                           # cut off mid-sound: fade out before it
             seg = a[max(0, i - R + 1):i + 1]; a[max(0, i - R + 1):i + 1] = seg * np.linspace(1, 0, len(seg))
+    gaps, prev = 0, None
+    for wa, wb, *_ in sorted(words or []) + [(len(a) / 48000 + 1, 0)]:
+        if prev is not None and wa - prev >= 0.6:
+            g0, g1 = int((prev + 0.06) * 48000), min(len(a), int((wa - 0.04) * 48000)); R2 = 1440
+            if g1 - g0 > 2 * R2:
+                a[g0:g0 + R2] *= np.linspace(1, 0, R2); a[g0 + R2:g1 - R2] = 0; a[g1 - R2:g1] *= np.linspace(0, 1, R2); gaps += 1
+        prev = wb if prev is None else max(prev, wb)
     w = wave.open(out, "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(48000)
     w.writeframes((np.clip(a, -1, 1) * 32767).astype("<i2").tobytes()); w.close()
-    print(f"  declick {os.path.basename(wav)}: {len(hits)} join(s) smoothed")
+    print(f"  declick {os.path.basename(wav)}: {len(hits)} join(s) smoothed, {gaps} pause(s) silenced")
     return out
 
 def mix_long(secs, total, out_wav):
@@ -942,7 +953,7 @@ def mix_long(secs, total, out_wav):
     music = REPO + "/public/star/music/" + LONG_MUSIC; ins, fl, vi = [], [], []
     for s in secs:
         if s.get("wav"):
-            st = s["t0"] + s.get("voff", 0); ins += ["-i", declick(s["wav"])]; n = len(ins) // 2 - 1
+            st = s["t0"] + s.get("voff", 0); ins += ["-i", declick(s["wav"], s.get("words"))]; n = len(ins) // 2 - 1
             # each clip levelled on its own first (Frame.io 12 Dec: "make sure my voice is same volume throughout")
             cd_ = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", s["wav"]], capture_output=True, text=True).stdout or 0)
             fade = f"afade=t=in:d=0.04,afade=t=out:st={max(0.0, cd_ - 0.35):.3f}:d=0.35," if cd_ > 1 else ""   # Frame.io 5823: never chop the audio
@@ -983,7 +994,7 @@ def mix_audio(secs, total, out_wav, short=False, music=None):
     ins, fl = [], []; vi = []
     for s in secs:
         if s.get("wav"):
-            st = s["t0"] + s.get("voff", 0); ins += ["-i", declick(s["wav"])]; n = len(ins) // 2 - 1
+            st = s["t0"] + s.get("voff", 0); ins += ["-i", declick(s["wav"], s.get("words"))]; n = len(ins) // 2 - 1
             fl.append(f"[{n}:a]adelay={int(st * 1000)}|{int(st * 1000)},apad[v{n}]"); vi.append(f"[v{n}]")
     mstart = next((s["t0"] for s in secs if s["kind"] in ("title", "sh3d")), 0)
     ins += ["-stream_loop", "-1", "-i", music]; mn = len(ins) // 2 - 1 if False else None
