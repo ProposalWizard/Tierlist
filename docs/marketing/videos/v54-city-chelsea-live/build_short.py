@@ -51,7 +51,7 @@ ARAB = [(0.43, 0.79, 0.56, 0.89)]
 CLIPS = {
     1: [("v54-goal1", 2.0, 9.0, 10.6, 0.40, TALK)],
     2: [("v54-clip1", 5.5, 11.4, 12.93, 0.42, TALK)],
-    3: [("v54-clip6", 16.5, 22.2, 23.6, 0.42, [])],
+    3: [("v54-clip6", 16.5, 22.2, 23.6, 0.42, [(0.22, 0.85, 0.78, 0.905)])],
     4: [("v54-clip7", 3.6, 8.6, 9.48, 0.58, IION)],
     5: [("v54-clip8", 24.5, 29.9, 32.8, 0.50, TALK)],
     6: [("v54-clip9", 1.0, 5.5, 7.2, 0.40, IION)],
@@ -193,7 +193,7 @@ def card(big, small, path, big2=None):
         d.text((x, y), s, font=f, fill=fill)
 
     if big2:
-        ctext(170, big, font(200), (255, 255, 255))
+        ctext(200, big, font(120), (255, 255, 255))
         ctext(410, big2, font(200), GREEN)
         ctext(690, small, font(54, True), (255, 255, 255))
     else:
@@ -229,8 +229,8 @@ def overlay_image(state):
         s, col = ("VAR CHECK", (150, 60, 220)) if state["var"] == 1 else ("GOAL STANDS", (0, 170, 90))
         f = font(96)
         tw = d.textlength(s, font=f)
-        d.rounded_rectangle([(W - tw) / 2 - 40, 1060, (W + tw) / 2 + 40, 1210], 22, fill=col + (240,))
-        d.text(((W - tw) / 2, 1070), s, font=f, fill=(255, 255, 255))
+        d.rounded_rectangle([(W - tw) / 2 - 40, 1340, (W + tw) / 2 + 40, 1490], 22, fill=col + (240,))
+        d.text(((W - tw) / 2, 1350), s, font=f, fill=(255, 255, 255))
     if state["cap"]:
         words, cur = state["cap"]
         f = font(70)
@@ -354,7 +354,7 @@ def main():
         print(f"beat {b + 1}: {D:.2f}s, goal at {goals[b]}")
     p = os.path.join(work, "s8.mp4")
     end_img = os.path.join(work, "cardend2.png")
-    card("3 SHOTS.", "CHELSEA ON TARGET, ALL NIGHT", end_img, big2="3 GOALS.")
+    card("3 SHOTS.", "CHELSEA, ON TARGET", end_img, big2="3 GOALS.")
     seg_still(end_img, rf(bend[8] - bstart[8]), p); segs.append(p)
     lst = os.path.join(work, "segs.txt")
     open(lst, "w").write("".join(f"file '{s}'\n" for s in segs))
