@@ -88,3 +88,14 @@ Defaults under every rule: title is a claim (no "How/Why"), names the winning ma
 | Secret / genius / masterclass | 18 | x0.58 |
 Rule: one actor + a dominance verb or a flaw word + the victim. "How" is fine but adds nothing; "secret" and "masterclass" hurt.
 Best real examples: "How Barcelona Tactically Outclassed Manchester City" x172, "Alonso Just Toyed With Iraola's Tactics" x93, "How Real Madrid BROKE Arsenal's Defense" x46, "Man City Keep Making The SAME Mistake" x10, "This ONE Mistake Cost Iraola Against Chelsea!" x3.5.
+
+## 7. Does posting fast win? (12 Dec, 19:35; Harry: "how do we know being first doesn't win")
+40 analysis videos (highlights, fan reactions and watch-alongs taken out) on Barcelona v City, Arsenal v Real Madrid and Chelsea v Liverpool, exact upload time from each channel's feed, views compared with that channel's own median.
+| Posted after FT | n | median views | vs own channel | beat own channel |
+|---|---|---|---|---|
+| 0-3 h | 10 | 97,850 | x1.72 | 8 of 10 |
+| 3-10 h | 8 | 76,362 | x1.33 | 5 of 8 |
+| 10-20 h | 15 | 14,758 | x1.15 | 10 of 15 |
+| 20 h+ | 7 | 2,351 | x1.16 | 4 of 7 |
+Fast does better, on raw views and against each channel's own normal. Small sample; channels that post fast may differ in other ways.
+Fast analysis examples: TACTICS NOW 2.6 h x17.5 (173k); PEDRO EL INGENIERO 1.7 h x3.4 and x2.7; Connor Holden 2.5 h "How Xabi Alonso's GENIUS Tactics DESTROYED Liverpool!".
