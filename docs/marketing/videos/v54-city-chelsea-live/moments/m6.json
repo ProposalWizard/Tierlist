@@ -573,7 +573,8 @@
      ]
     },
     {
-     "ring": "Palmer"
+     "ring": "Palmer",
+     "color": "red"
     },
     {
      "label": "Palmer",

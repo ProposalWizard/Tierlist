@@ -640,7 +640,7 @@
    "hold": 6.0,
    "long_only": true,
    "cam_from": "tv",
-   "cam_to": "top",
+   "cam_to": "tv",
    "until": "near post",
    "draw": [
     {
@@ -649,7 +649,8 @@
     },
     {
      "ring": "Rogers",
-     "at_word": "takes a corner"
+     "at_word": "takes a corner",
+     "color": "red"
     },
     {
      "label": "Rogers",
@@ -678,7 +679,8 @@
      "at_word": "across his man"
     }
    ],
-   "board": true
+   "board": true,
+   "cam_after": "tv"
   }
  ]
 }

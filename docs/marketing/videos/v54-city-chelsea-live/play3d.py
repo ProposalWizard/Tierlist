@@ -441,7 +441,7 @@ def board_frame(mo, t, W, H, ana):
         if "zone" in o:
             q = [P(x, z) for x, z in o["zone"]]; d.polygon(q, fill=(255, 176, 40, 70)); d.line(q + [q[0]], fill=(255, 176, 40, 230), width=5)
         else:
-            x, z = _apos(mo, o["ring"], t); cx, cy = P(x, z); col = ACOL.get(o.get("color"), ACOL["red"]); r = rd * 2.1
+            x, z = _apos(mo, o["ring"], t); cx, cy = P(x, z); col = ACOL.get(o.get("color"), ACOL["yellow"]); r = rd * 2.1
             d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=col + (255,), width=7, fill=col + (50,))
         comp(L, k)
     d = ImageDraw.Draw(im)
@@ -452,7 +452,7 @@ def board_frame(mo, t, W, H, ana):
         col = BOARD_COL.get(side, tuple(kit["shirt"])); edge = (255, 255, 255) if side != "away" else (236, 196, 48)
         d.ellipse([cx - rd + 3, cy - rd + 5, cx + rd + 3, cy + rd + 5], fill=(0, 0, 0, 90))
         d.ellipse([cx - rd, cy - rd, cx + rd, cy + rd], fill=col, outline=edge, width=4)
-        if a and (a.get("hl") or a["name"] in tagged): pos.append((cx, cy, a["name"].upper(), col))
+        if a and a.get("hl") and a["name"] not in tagged: pos.append((cx, cy, a["name"].upper(), col))
     bx, by = P(mo.ball(t)[0], mo.ball(t)[2]); d.ellipse([bx - 9, by - 9, bx + 9, by + 9], fill=(255, 255, 255), outline=(16, 16, 24), width=3)
     f = font("Poppins-ExtraBold", 26 if W > H else 24)
     for cx, cy, name, col in pos:
@@ -477,7 +477,7 @@ def board_frame(mo, t, W, H, ana):
             for dx in (-1, 1): d2.line([(cx - r, cy - r * dx), (cx + r, cy + r * dx)], fill=(16, 16, 24, 200), width=17); d2.line([(cx - r, cy - r * dx), (cx + r, cy + r * dx)], fill=ACOL["red"] + (255,), width=10)
         elif "label" in o:
             x, z = _apos(mo, o["label"], t); cx, cy = P(x, z); c = col or ACOL["yellow"]; txt = o.get("text", o["label"]).upper()
-            ff = font("Poppins-ExtraBold", 34); w = d2.textlength(txt, font=ff); y = cy + rd + 34
+            ff = font("Poppins-ExtraBold", 34); w = d2.textlength(txt, font=ff); y = cy - rd - 34 if o.get("side") == "above" else cy + rd + 34
             d2.rounded_rectangle([cx - w / 2 - 14, y - 22, cx + w / 2 + 14, y + 24], radius=10, fill=c + (255,))
             d2.text((cx, y), txt, font=ff, fill=(255, 255, 255) if sum(c) < 450 else (16, 16, 24), anchor="mm")
         elif "text" in o:

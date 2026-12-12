@@ -493,7 +493,8 @@
      "label": "Donnarumma",
      "text": "Donnarumma",
      "color": "red",
-     "at_word": "right next to"
+     "at_word": "right next to",
+     "side": "above"
     }
    ],
    "board": true
