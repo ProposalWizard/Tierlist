@@ -24,7 +24,7 @@ Each line is something Harry asked for or a Brain rule (code given). Copy from t
 ## Motion and pace
 - Something moves on every frame (Harry, 12 Dec: "should be animated the whole time"). No slow intro: the music
   starts at its drop, the first event lands in the first second.
-- Hook or question on screen at once; a comment prompt during the video ("COMMENT WHO WINS NOW!"). RUL-KIB-009.
+- Hook or question on screen at once; a comment prompt during the video. RUL-KIB-009.
 - Show the result only after the thing completes (the winner's name appears when its bar is full).
 - End: a winner card held about 4.5-5 s.
 
@@ -32,7 +32,7 @@ Each line is something Harry asked for or a Brain rule (code given). Copy from t
 - Our own v53 house track (132 bpm, A minor, `docs/marketing/videos/v53-every-city-chelsea/music.py`), never
   someone else's music. Events land on beats where we control the timing (squad value rows on every 2nd beat).
 - Each event can play a NOTE of the song (a marimba/piano note from the chord sounding then; VSCO 2 CE samples, free,
-  `tools/game-music/sampler.py`). That is what made the maze "satisfying".
+  `tools/game-music/sampler.py`).
 - Every effect belongs to something on screen; no risers, whooshes, random dings, stock cheers. RUL-KIB-010.
 
 ## Pictures
@@ -41,7 +41,7 @@ Each line is something Harry asked for or a Brain rule (code given). Copy from t
   and a white sticker outline.
 - Statics (research in `docs/marketing/research/`): bright (average grey 100-135), 1-3 words, no question on the
   picture, a number on it, the player huge, a ring/arrow on what matters, yellow accent (cunha_variants.py scores this).
-- Covers hide the answer (squad value shows €???M; the maze shows no winner).
+- Covers hide the answer (squad value shows €???M).
 
 ## Words
 - Captions: one question for comments, 3-5 hashtags; on YouTube the hashtags go in the description, not the title.
