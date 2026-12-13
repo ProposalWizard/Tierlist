@@ -35,3 +35,4 @@ The other clubs go out in a shuffled order (v2 had them leaving A to Z by league
   Percussion/Glock` in .recordings/vsco/vsco). Measured: each catch lifts the 400-2500 Hz band x3.2 (median; was x1.2).
 - Countdown is 2, 1 (one second each), as the original shows it (checked frame by frame: it opens on 2).
 - Monster's eyebrows fixed (they slanted the sad way: now high outside, low in the middle). Cover: cover.py (96 CLUBS vs 1 MONSTER, monster huge, 8 big badges, WHICH CLUB SURVIVES?, logo).
+- Rebuild the posted cut: `python3 docs/marketing/videos/v56-pl-maze/build_top5.py --seed 98 --ending "Real Madrid,Arsenal,Barcelona,Man Utd,Hull,Bayern,Liverpool,Lens,PSG,Como"` then `python3 docs/marketing/videos/v56-pl-maze/cover.py` (needs `--still 2.05` first). Riser removed (RUL-KIB-010).

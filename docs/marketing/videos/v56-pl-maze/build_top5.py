@@ -268,8 +268,8 @@ PROG = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]]
 def mix(path, events, T_END, TOTAL, T_C=None):
     """Harry 13 Dec: "the music could be more satisfying". The bed is still our own v53 groove, but every catch now PLAYS
     the song: a marimba note from the chord that is sounding, climbing note by note while the monster is on a run,
-    falling back when it pauses. The last 10 add a glockenspiel and a low piano note, the final chase gets a riser and
-    the music drops away, and the win lands on a big C major piano chord with a glock run up."""
+    falling back when it pauses. The last 10 add a glockenspiel and a low piano note, the music drops away for the final
+    chase (no riser: RUL-KIB-010), and the win lands on a big C major piano chord with a glock run up."""
     os.environ.setdefault("VSCO_DIR", REPO + "/.recordings/vsco/vsco")
     sys.path.insert(0, REPO + "/tools/game-music"); import sampler
     sampler.CACHE = WK + "/pitch_cache.json"; sampler._cache = json.load(open(sampler.CACHE)) if os.path.exists(sampler.CACHE) else {}
@@ -314,12 +314,7 @@ def mix(path, events, T_END, TOTAL, T_C=None):
         if m > 0: out[i:i + m] += (x[:m] * g)[:, None]
     tp = np.arange(int(0.05 * SR)) / SR; pop = (np.sin(2 * np.pi * (700 * tp + 9000 * tp * tp)) * np.exp(-tp / 0.012)).astype(np.float32)   # a bubble pop
     for e in events: put(thump, e[0], 0.45 if e[2] >= 10 else 0.7); put(pop, e[0], 0.3)
-    if len(events) > 1:
-        d = T_END - tl; n_ = int(d * SR); tt = np.arange(n_) / SR
-        noise = np.random.default_rng(5).standard_normal(n_).astype(np.float32)
-        from scipy.signal import sosfilt, butter
-        hi = sosfilt(butter(2, 1500, "high", fs=SR, output="sos"), noise).astype(np.float32)
-        put(hi * (tt / d) ** 2.2 * 0.5, tl, 1.0)
+    # no riser into the last catch: RUL-KIB-010 bans risers (every sound must belong to something on screen)
     raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", REPO + "/docs/marketing/videos/_template-every-game/sfx/stamp.mp3", "-f", "s16le", "-ac", "1", "-ar", str(SR), "-"], capture_output=True, check=True).stdout
     put(np.frombuffer(raw, np.int16).astype(np.float32) / 32768, T_END, 0.45)
     fade = int(0.8 * SR); out[-fade:] *= np.linspace(1, 0, fade)[:, None]; out /= np.abs(out).max() / 0.9
