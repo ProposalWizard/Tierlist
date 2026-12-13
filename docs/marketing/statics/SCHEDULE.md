@@ -41,3 +41,4 @@ Status: **ready** (made and checked at phone size) · **to fill** (template read
 |------|------|--------|
 | tbc | Cunha static FINAL v2 "NOT CLUMSY." with the 15° lean guide (cunha_static_final.py). Ignore every earlier Cunha upload | READY on Frame.io |
 | tbc | v56 Maze FINAL v4 + COVER: 96 clubs vs VAR monster (53 s), "COMMENT WHO WINS NOW!" at 10 left, notes on every catch, Real Madrid win. 2-1 countdown like the original. angry monster, no riser. Ignore every earlier maze upload | READY on Frame.io |
+| ~21:00 | PL table after Sunday (Palace 2-1 Man United FT; Spurs v Hull Mon still to play) | READY on Frame.io |
