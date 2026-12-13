@@ -30,6 +30,10 @@ vig = (np.clip(r - 0.45, 0, 1) * 190).astype("uint8"); im.alpha_composite(Image.
 # Cunha
 k = 1.4; p = CUT.resize((int(CUT.width * k), int(CUT.height * k)), Image.LANCZOS); x0, y0 = W - p.width + 36, H - p.height + 2   # the photo ends under his boot: put that edge on the frame edge
 def at(pt): return x0 + pt[0] * k, y0 + pt[1] * k
+fade = np.asarray(p.getchannel("A")).astype(float); fade[:, :40] *= np.linspace(0, 1, 40)[None, :]; p.putalpha(Image.fromarray(fade.astype("uint8")))
+# soft light behind him so he lifts off the grass
+gl = Image.new("RGBA", (W, H), (0, 0, 0, 0)); gm = Image.new("L", (W, H)); gm.paste(p.getchannel("A").filter(ImageFilter.MaxFilter(41)), (x0, y0))
+gl.paste(Image.new("RGBA", (W, H), (255, 250, 200, 255)), (0, 0), gm.point(lambda v: int(v * 0.55)).filter(ImageFilter.GaussianBlur(45))); im.alpha_composite(gl)
 sh = Image.new("RGBA", p.size, (0, 0, 0, 0)); sh.putalpha(p.getchannel("A").point(lambda v: int(v * 0.5)))
 im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(20)), (x0 + 18, y0 + 24))
 ol = Image.new("RGBA", p.size, WHITE + (255,)); ol.putalpha(p.getchannel("A").filter(ImageFilter.MaxFilter(15))); im.alpha_composite(ol, (x0, y0))
@@ -39,20 +43,27 @@ ol = Image.new("RGBA", p.size, WHITE + (255,)); ol.putalpha(p.getchannel("A").fi
 ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
 hx, hy = at(HIP); ex, ey = at(HEAD); L = 660
 ang = np.arctan2(hx - ex, hy - ey); tx, ty = hx - np.sin(ang) * L, hy - np.cos(ang) * L
-for s_ in range(0, L, 34): d.line([(hx, hy - s_), (hx, hy - s_ - 18)], fill=(255, 255, 255, 235), width=9)
-d.line([(hx, hy), (tx, ty)], fill=YEL + (255,), width=13)
+for s_ in range(0, L, 36): d.line([(hx, hy - s_), (hx, hy - s_ - 20)], fill=(255, 255, 255, 245), width=11)
 ux, uy = (tx - hx) / L, (ty - hy) / L
-d.polygon([(tx + ux * 44, ty + uy * 44), (tx - uy * 26, ty + ux * 26), (tx + uy * 26, ty - ux * 26)], fill=YEL + (255,))
-R = 590; d.arc([hx - R, hy - R, hx + R, hy + R], start=-90 - np.degrees(ang), end=-90, fill=YEL + (255,), width=11)
+for col, wd, hd in ((INK + (255,), 24, 8), (YEL + (255,), 15, 0)):       # yellow with a dark edge
+    d.line([(hx, hy), (tx, ty)], fill=col, width=wd)
+    d.polygon([(tx + ux * (52 + hd), ty + uy * (52 + hd)), (tx - uy * (32 + hd), ty + ux * (32 + hd)), (tx + uy * (32 + hd), ty - ux * (32 + hd))], fill=col)
+R = 585
+for col, wd in ((INK + (255,), 20), (YEL + (255,), 12)):
+    d.arc([hx - R, hy - R, hx + R, hy + R], start=-90 - np.degrees(ang), end=-90, fill=col, width=wd)
+lab = f"{np.degrees(ang):.0f}°"; f_ = pp.ANT(64); am = -np.pi / 2 - ang / 2; lx, ly = hx + (R + 58) * np.cos(am), hy + (R + 58) * np.sin(am)
+d.text((lx + 4, ly - 8), lab, font=f_, fill=YEL + (255,), anchor="mm", stroke_width=6, stroke_fill=INK + (255,))
 im.alpha_composite(ov.filter(ImageFilter.GaussianBlur(0.6))); im.alpha_composite(p, (x0, y0))
 # show the body under the line again so the line reads as passing behind his chest, then the ring on the boot
 d = ImageDraw.Draw(im); bx, by = at(PLANT); rr = 66
-d.ellipse([bx - rr, by - rr * 0.6, bx + rr, by + rr * 0.6], outline=RED, width=11)
+rr = 74
+d.ellipse([bx - rr, by - rr * 0.6, bx + rr, by + rr * 0.6], outline=WHITE, width=17)
+d.ellipse([bx - rr, by - rr * 0.6, bx + rr, by + rr * 0.6], outline=RED, width=10)
 
 # words: 2 words, the second in yellow; name on a red tag
 y = 104
 for t, c in (("NOT", WHITE), ("CLUMSY.", YEL)):
-    l = pp.fit_italic(t, 168, c, 500, shadow=INK, sw=7); im.alpha_composite(l, (36, y)); y += l.height - 20
+    l = pp.fit_italic(t, 168, c, 470, shadow=INK, sw=7); im.alpha_composite(l, (36, y)); y += l.height - 20
 d = ImageDraw.Draw(im); f = pp.INT(34, "ExtraBold"); n = "MATHEUS CUNHA"; nw = d.textlength(n, font=f)
 d.rounded_rectangle([46, y + 22, 46 + nw + 36, y + 80], radius=12, fill=RED); d.text((64, y + 51), n, font=f, fill=WHITE, anchor="lm")
 
