@@ -57,4 +57,4 @@ Rows: `ROWS` at the top of the script (name, €M, sofifa id, per side). Run: `p
 - yt-dlp is blocked; use Apify for reference reels. Facebook: try once, never get round a login wall.
 
 ## Still running
-- Maze re-render without the riser (started 13 Dec). If it is lost: re-run the `build_top5.py --seed 98 --ending ...` line in `notes.md`.
+- Nothing. (The maze re-render without the riser finished and is on Frame.io as "v56 Maze FINAL v4 - no riser".)
