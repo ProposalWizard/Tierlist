@@ -39,5 +39,5 @@ Status: **ready** (made and checked at phone size) · **to fill** (template read
 ## 13 Dec 2026
 | Time | Post | Status |
 |------|------|--------|
-| tbc | Cunha static "Hit it. Fall over. Score." (genius or clumsy?) | READY on Frame.io |
+| tbc | Cunha static v24 "NOT CLUMSY." (picked from 24 versions by the research, cunha_variants.py). Ignore the first "Hit it" one | READY on Frame.io |
 | tbc | v56 Maze v3: 96 clubs vs a faster, meaner VAR monster (53 s), Real Madrid beat Arsenal. Ignore v1 and v2 | READY on Frame.io |
