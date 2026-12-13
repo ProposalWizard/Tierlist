@@ -185,6 +185,12 @@
  ],
  "made": [
   {
+   "title": "The last to stay gets relegated: Man United (20 Premier League clubs, ring)",
+   "len": "35 s",
+   "video": "clips/b-laststay-relegated.mp4",
+   "thumb": "img/b-laststay-relegated.jpg"
+  },
+  {
    "title": "The last to stay wins La Liga (20 clubs, ring)",
    "len": "35 s",
    "video": "clips/b-laststay-laliga.mp4",
@@ -808,6 +814,13 @@
      "name": "La Liga",
      "built": [
       "The last to stay wins La Liga (20-club ring)"
+     ],
+     "todo": []
+    },
+    {
+     "name": "Relegation (last to stay goes down)",
+     "built": [
+      "Premier League, Man United relegated"
      ],
      "todo": []
     }
