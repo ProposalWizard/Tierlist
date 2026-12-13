@@ -14,7 +14,7 @@
 import importlib.util, math, os, random, subprocess, sys, wave
 from collections import deque
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import ImageChops, Image, ImageDraw, ImageFilter, ImageFont
 
 D = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(D + "/../../../..")
 WK = REPO + "/.recordings/v56-pl-maze/top5"; os.makedirs(WK, exist_ok=True)
@@ -75,8 +75,8 @@ def simulate(seed):
         out_n = len(balls) - len(alive)
         since = T - (events[-1][0] if events else 0)
         nleft = len(alive)
-        bspeed = 2.0 if nleft > 10 else 2.6
-        mspeed = 5.2 + 0.03 * out_n + 0.35 * max(0, since - 2.0) if nleft > 10 else 3.9 + 0.7 * max(0, since - 1.5)   # fast through the crowd, a real chase for the last 10   # faster per catch, and hungrier the longer it goes without one
+        bspeed = 2.4 if nleft > 10 else 3.2
+        mspeed = 8.0 + 0.05 * out_n + 0.8 * max(0, since - 1.0) if nleft > 10 else 6.0 + 1.0 * max(0, since - 1.0)   # fast through the crowd, a real chase for the last 10   # faster per catch, and hungrier the longer it goes without one
         for b in alive:
             b["t"] += bspeed * dt
             if b["t"] >= 1:
@@ -107,7 +107,7 @@ def rig(seed, ending):
     _, _, ev = simulate(seed)
     order = [e[1] for e in ev]; order.append(next(c for c in CLUBS if c not in order))   # first out ... winner
     want = list(reversed(ending))                       # ... 3rd, 2nd, winner
-    rest = [c for c in CLUBS if c not in want]
+    rest = [c for c in CLUBS if c not in want]; random.Random(seed * 7 + 1).shuffle(rest)   # no A-to-Z order
     new_for = dict(zip(order, rest + want))             # old badge on a ball -> new badge on that ball
     CLUBS = [new_for[c] for c in CLUBS]
 
@@ -135,19 +135,40 @@ def ball_img(club, r=24):
     d.ellipse([4, 6, 2 * r + 4, 2 * r + 6], fill=(0, 0, 0, 120)); d.ellipse([2, 2, 2 * r + 2, 2 * r + 2], fill=WHITE)
     b = badge(club, int(r * 1.45)); im.alpha_composite(b, (int(r + 2 - b.width / 2), int(r + 2 - b.height / 2))); return im
 
-def monster_img(s=84, chomp=0.0):
-    """The VAR monster: an angry TV screen with legs of static. chomp 0..1 opens the mouth."""
-    im = Image.new("RGBA", (s + 20, s + 20), (0, 0, 0, 0)); d = ImageDraw.Draw(im); o = 10
-    d.rounded_rectangle([o, o + 4, o + s, o + s * 0.86], radius=18, fill=(30, 30, 40), outline=RED, width=6)
-    d.rounded_rectangle([o + 10, o + 14, o + s - 10, o + s * 0.76], radius=10, fill=(230, 40, 60))
-    d.text((o + s / 2, o + 26), "VAR", font=ANT(int(s * 0.2)), fill=WHITE, anchor="mm")
-    for ex in (o + s * 0.32, o + s * 0.68):
-        d.ellipse([ex - 11, o + 34, ex + 11, o + 56], fill=WHITE); d.ellipse([ex - 4, o + 42, ex + 6, o + 52], fill=(10, 10, 10))
-    d.line([(o + s * 0.18, o + 30), (o + s * 0.42, o + 38)], fill=(10, 10, 10), width=5); d.line([(o + s * 0.82, o + 30), (o + s * 0.58, o + 38)], fill=(10, 10, 10), width=5)
-    mh = 6 + 16 * chomp; d.rounded_rectangle([o + s * 0.26, o + 62, o + s * 0.74, o + 62 + mh], radius=4, fill=(10, 10, 10))
-    for tx in np.linspace(o + s * 0.3, o + s * 0.7, 5): d.polygon([(tx - 4, o + 62), (tx + 4, o + 62), (tx, o + 68)], fill=WHITE)
-    for lx in (o + s * 0.3, o + s * 0.7): d.line([(lx, o + s * 0.86), (lx, o + s + 6)], fill=(30, 30, 40), width=7)
-    return im
+def monster_img(s=96, chomp=0.0, look=(0.0, 0.0), T=0.0):
+    """The VAR beast (ours): a round crimson monster with gold horns, angry eyes that look where it is going,
+    a huge saw-tooth mouth that never stops chomping, and VAR on its forehead. Drawn at 3x, then shrunk."""
+    k = 3; S = (s + 40) * k; im = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    cx, cy = S / 2, S / 2 + 6 * k; r = s / 2 * k
+    # horns
+    for sg in (-1, 1):
+        hx = cx + sg * r * 0.55
+        d.polygon([(hx - sg * r * 0.25, cy - r * 0.62), (hx + sg * r * 0.45, cy - r * 1.32), (hx + sg * r * 0.22, cy - r * 0.55)], fill=(255, 205, 60), outline=(60, 20, 10), width=3 * k)
+    # body
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(60, 8, 18))
+    d.ellipse([cx - r + 5 * k, cy - r + 5 * k, cx + r - 5 * k, cy + r - 5 * k], fill=(225, 30, 55))
+    d.ellipse([cx - r * 0.75, cy - r * 0.85, cx + r * 0.1, cy - r * 0.35], fill=(255, 90, 105))      # shine
+    d.text((cx, cy - r * 0.68), "VAR", font=ANT(int(r * 0.30)), fill=(255, 235, 150), anchor="mm")
+    # eyes
+    lx, ly = look
+    for sg in (-1, 1):
+        ex, ey = cx + sg * r * 0.36, cy - r * 0.22; er = r * 0.24
+        d.ellipse([ex - er, ey - er, ex + er, ey + er], fill=WHITE, outline=(40, 0, 10), width=2 * k)
+        pr_ = er * 0.5; px, py = ex + lx * er * 0.42, ey + ly * er * 0.42
+        d.ellipse([px - pr_, py - pr_, px + pr_, py + pr_], fill=(15, 0, 5))
+        d.ellipse([px - pr_ * 0.35 - 2 * k, py - pr_ * 0.6, px - 2 * k + pr_ * 0.15, py - pr_ * 0.1], fill=WHITE)
+        d.line([(ex - sg * er * 1.25, ey - er * 1.35), (ex + sg * er * 0.9, ey - er * 0.45)], fill=(40, 0, 10), width=7 * k)   # angry brow
+    # mouth: opens and shuts all the time, wide on a catch
+    o = 0.25 + 0.35 * (0.5 + 0.5 * math.sin(T * 2 * math.pi * 5.5)); o = max(o, chomp)
+    mw, mt = r * 0.62, cy + r * 0.22; mh = r * (0.12 + 0.52 * o)
+    d.rounded_rectangle([cx - mw, mt, cx + mw, mt + mh], radius=int(10 * k), fill=(30, 0, 8), outline=(40, 0, 10), width=2 * k)
+    d.ellipse([cx - mw * 0.5, mt + mh * 0.55, cx + mw * 0.5, mt + mh + r * 0.05], fill=(240, 80, 120))   # tongue
+    n = 6; tw = 2 * mw / n
+    for i in range(n):
+        x0 = cx - mw + i * tw
+        d.polygon([(x0 + 2 * k, mt), (x0 + tw - 2 * k, mt), (x0 + tw / 2, mt + min(mh * 0.45, r * 0.2))], fill=WHITE)
+        if i % 2 == 0: d.polygon([(x0 + tw * 0.3, mt + mh), (x0 + tw * 1.2, mt + mh), (x0 + tw * 0.75, mt + mh - min(mh * 0.4, r * 0.17))], fill=WHITE)
+    return im.resize((S // k, S // k), Image.LANCZOS)
 
 def run(seed, stills=None):
     open_, track, events = simulate(seed)
@@ -176,9 +197,31 @@ def run(seed, stills=None):
             elif tout is not None and T - tout < 0.35:      # pop
                 u = (T - tout) / 0.35; bi = BALLS[club].resize((int(BALLS[club].width * (1 + 0.8 * u)),) * 2, Image.BILINEAR)
                 bi.putalpha(bi.getchannel("A").point(lambda v: int(v * (1 - u)))); im.alpha_composite(bi, (int(p[0] - bi.width / 2), int(p[1] - bi.height / 2)))
-        # monster (chomps for a moment after each catch)
-        ch = max([max(0, 1 - (T - e[0]) / 0.3) for e in events if e[0] <= T] + [0.15 + 0.15 * math.sin(T * 9)])
-        mi = monster_img(chomp=ch); im.alpha_composite(mi, (int(mpos[0] - mi.width / 2), int(mpos[1] - mi.height / 2 - 6)))
+        # monster: chomps all the time, lunges on a catch, leaves a trail, sparks fly
+        ce = [T - e[0] for e in events if 0 <= T - e[0] < 0.35]; hit = 1 - min(ce) / 0.35 if ce else 0.0
+        pm = track[max(0, k - 2)][1]; vx, vy = mpos[0] - pm[0], mpos[1] - pm[1]; vl = math.hypot(vx, vy) or 1
+        look = (vx / vl, vy / vl) if vl > 1.5 else (0.0, 0.3)
+        ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
+        for j, al in ((9, 50), (6, 80), (3, 120)):                       # speed trail
+            q = track[max(0, k - j)][1]
+            if math.hypot(q[0] - mpos[0], q[1] - mpos[1]) > 8:
+                d.ellipse([q[0] - 34, q[1] - 34, q[0] + 34, q[1] + 34], fill=(255, 40, 70, al))
+        for e in events:                                                  # sparks + badge shards on every catch
+            u = T - e[0]
+            if 0 <= u < 0.5:
+                rr = random.Random(hash(e[1]) & 0xffff); bp = track[min(len(track) - 1, int(e[0] * FPS))][1]
+                for _ in range(16):
+                    an = rr.uniform(0, 2 * math.pi); sp = rr.uniform(160, 420); sz = rr.uniform(4, 9) * (1 - u / 0.5)
+                    x = bp[0] + math.cos(an) * sp * u; y = bp[1] + math.sin(an) * sp * u + 300 * u * u
+                    d.ellipse([x - sz, y - sz, x + sz, y + sz], fill=rr.choice([GOLD, WHITE, RED, (255, 150, 40)]))
+        im.alpha_composite(ov)
+        mi = monster_img(chomp=0.25 + 0.75 * hit, look=look, T=T)
+        bob = math.sin(T * 2 * math.pi * 3.2); sq = 1 + 0.06 * bob + 0.28 * hit
+        mi = mi.resize((int(mi.width * sq * (1 + 0.04 * bob)), int(mi.height * sq * (1 - 0.05 * bob))), Image.BILINEAR)
+        mi = mi.rotate(-8 * look[0] + 4 * math.sin(T * 2 * math.pi * 1.7), resample=Image.BICUBIC, expand=True)
+        im.alpha_composite(mi, (int(mpos[0] - mi.width / 2), int(mpos[1] - mi.height / 2 - 4 - 6 * abs(bob))))
+        if hit > 0.6:                                                     # a little screen shake on the bite
+            sh = int(7 * (hit - 0.6) / 0.4); im = ImageChops.offset(im, random.Random(int(T * 100)).randint(-sh, sh), random.Random(int(T * 77)).randint(-sh, sh))
         d = ImageDraw.Draw(im)
         d.text((W - 60, MY + R * CS + 40), "KNOWITBALL", font=INT(30), fill=(150, 130, 170), anchor="rm")
         if T < COUNT:   # 3-2-1
@@ -233,9 +276,9 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if "--search" in a:
         good = []
-        for sd in range(1, 60):
+        for sd in range(1, 120):
             r = score(sd)
-            if r and 55 <= r[0] <= 85 and r[2] <= 6.0: good.append((sd, round(r[0], 1), round(r[1], 1), round(r[2], 1)))
+            if r and 40 <= r[0] <= 65 and r[2] <= 4.0: good.append((sd, round(r[0], 1), round(r[1], 1), round(r[2], 1)))
         good.sort(key=lambda g: -g[2]); print("seed, length s, final-two chase s, longest lull s:", good[:8]); sys.exit()
     seed = int(a[a.index("--seed") + 1]) if "--seed" in a else 1
     if "--ending" in a: rig(seed, a[a.index("--ending") + 1].split(","))
