@@ -15,3 +15,7 @@ Survive the Maze?", 1.2M plays, 80 s) for football; then "Maybe a top 5 league c
   WINNER screen. Seed 4: 77.9 s chase (+4.5 s winner), longest lull 4.8 s, final two Man City v Elche, Elche win.
 - `build.py`: the first, 20 Premier League clubs version (seed 39, 49.7 s, Coventry... see its stills).
 - `--search` tries seeds and keeps runs of the right length with no long lull; music = our v53 track from the drop.
+
+## v2 (Harry: "No one cares about Elche ... final 10 have at least 4 HUGE clubs")
+`--ending "Real Madrid,Arsenal,Barcelona,Man Utd,Hull,Bayern,Liverpool,Lens,PSG,Como"` (winner first) puts those badges
+on the balls that last longest. The chase is the same seed-4 run move for move; only the badges move. Real Madrid win.

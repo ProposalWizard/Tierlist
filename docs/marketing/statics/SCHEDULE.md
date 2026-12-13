@@ -40,4 +40,4 @@ Status: **ready** (made and checked at phone size) · **to fill** (template read
 | Time | Post | Status |
 |------|------|--------|
 | tbc | Cunha static "Hit it. Fall over. Score." (genius or clumsy?) | READY on Frame.io |
-| tbc | v56 Maze: 96 top-5-league clubs vs VAR monster (82 s, Elche win) | READY on Frame.io |
+| tbc | v56 Maze v2: 96 clubs vs VAR monster, last 10 big clubs, Real Madrid beat Arsenal (82 s). Ignore v1 (Elche) | READY on Frame.io |

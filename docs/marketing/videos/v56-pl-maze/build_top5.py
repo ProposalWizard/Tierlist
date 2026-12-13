@@ -99,6 +99,18 @@ def simulate(seed):
         T += dt
     return open_, track, events
 
+def rig(seed, ending):
+    """Choose who survives longest. ending = winner first, then 2nd, 3rd ... (the last clubs left).
+    The chase never looks at which badge a ball carries, so the same seed plays out move for move;
+    only the badges on the balls change."""
+    global CLUBS
+    _, _, ev = simulate(seed)
+    order = [e[1] for e in ev]; order.append(next(c for c in CLUBS if c not in order))   # first out ... winner
+    want = list(reversed(ending))                       # ... 3rd, 2nd, winner
+    rest = [c for c in CLUBS if c not in want]
+    new_for = dict(zip(order, rest + want))             # old badge on a ball -> new badge on that ball
+    CLUBS = [new_for[c] for c in CLUBS]
+
 def score(seed):
     open_, track, ev = simulate(seed); n = len(track) / FPS
     if len(ev) < len(CLUBS) - 1: return None
@@ -226,4 +238,5 @@ if __name__ == "__main__":
             if r and 55 <= r[0] <= 85 and r[2] <= 6.0: good.append((sd, round(r[0], 1), round(r[1], 1), round(r[2], 1)))
         good.sort(key=lambda g: -g[2]); print("seed, length s, final-two chase s, longest lull s:", good[:8]); sys.exit()
     seed = int(a[a.index("--seed") + 1]) if "--seed" in a else 1
+    if "--ending" in a: rig(seed, a[a.index("--ending") + 1].split(","))
     run(seed, [float(x) for x in a[a.index("--still") + 1:]] if "--still" in a else None)
