@@ -25,3 +25,11 @@ New monster (our own drawing): round crimson body, gold horns, VAR on the forehe
 moves, a saw-tooth mouth chomping 5.5 times a second. It bobs, squashes, tilts, leaves a red trail, lunges on each bite
 (sparks fly, the screen shakes a little). About twice as fast: 24 clubs out by 10 s (was 10). Seed 98, 53 s in all.
 The other clubs go out in a shuffled order (v2 had them leaving A to Z by league, a giveaway).
+
+## Final (Harry: "add a comment who wins now at some point ... the music could be more satisfying")
+- "COMMENT WHO WINS NOW!" yellow pill pops in over the top of the maze the moment 10 clubs are left (35 s), 3.4 s.
+- Sound: the v53 groove stays as the bed (quieter, drops away in the final chase). Every catch plays a marimba note
+  from the chord that is sounding (Am F C G), climbing while the monster is on a run; a bubble pop and a low thump on
+  each bite; last 10 add glockenspiel + a low piano note; a riser into the final catch; the win is a C major piano chord
+  with a glock run. Samples: VSCO 2 CE (CC0) marimba, glock, upright piano (`git checkout HEAD -- Percussion/Marimba
+  Percussion/Glock` in .recordings/vsco/vsco). Measured: each catch lifts the 400-2500 Hz band x3.2 (median; was x1.2).
