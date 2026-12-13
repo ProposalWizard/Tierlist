@@ -90,11 +90,11 @@ def arrow(d, cx, cy, move, s=11):
     elif move < 0: d.polygon([(cx - s, cy - s * 0.6), (cx + s, cy - s * 0.6), (cx, cy + s * 0.8)], fill=(255, 70, 90))
     else: d.rounded_rectangle([cx - s * 0.7, cy - 2, cx + s * 0.7, cy + 2], radius=2, fill=(170, 160, 185))
 
-def render_split(rows, sub, players):
+def render_split(rows, sub, players, logo=None):
     """Two columns of 10, like the Champions League table (Harry, 12 Dec 2026: "split it across the screen like for the
     ucl ... Have the players be Haaland and Palmer"). Players at the top, the table below."""
     im = v2.background()
-    for pl in players: v2.player(im, pl["cut"], pl["side"], top=pl.get("top", 20), height=pl.get("height", 560))
+    for pl in players: pl(im) if callable(pl) else v2.player(im, pl["cut"], pl["side"], top=pl.get("top", 20), height=pl.get("height", 560))
     band = Image.new("L", (W, H), 0); ImageDraw.Draw(band).rectangle([0, 360, W, 560], fill=215)
     from PIL import ImageFilter
     im.paste(Image.new("RGBA", (W, H), DEEP + (255,)), (0, 0), band.filter(ImageFilter.GaussianBlur(50)))
@@ -124,7 +124,8 @@ def render_split(rows, sub, players):
     ly = top + 10 * rh + 22; X0, X1 = 36, W - 36
     d.rounded_rectangle([X0 + 4, ly - 8, X0 + 11, ly + 8], radius=3, fill=CYAN); d.text((X0 + 22, ly), "Champions League places", font=INT(20, "SemiBold"), fill=SOFT, anchor="lm")
     d.rounded_rectangle([X0 + 330, ly - 8, X0 + 337, ly + 8], radius=3, fill=MAGENTA); d.text((X0 + 348, ly), "Relegation", font=INT(20, "SemiBold"), fill=SOFT, anchor="lm")
-    d.text((X1, ly), "KNOWITBALL", font=INT(22), fill=WHITE, anchor="rm")
+    if logo is not None: im.alpha_composite(logo, (X1 - logo.width, int(ly - logo.height / 2)))      # Mikey 13 Dec: the Knowitball logo (icon + text) bottom right
+    else: d.text((X1, ly), "KNOWITBALL", font=INT(22), fill=WHITE, anchor="rm")
     return im
 
 PLAYERS = [{"cut": ".recordings/pl-images/cut/haaland_a.png", "side": "left"}, {"cut": ".recordings/pl-images/cut/palmer_a.png", "side": "right"}]
