@@ -300,7 +300,7 @@ Every fact is from v1's checked list (`script.md` §4, `research.md`). Nothing n
 **9:42** — And you're still playing, and still short of a thousand goals.
 > Counter: '982 (23 OCT 2026)'.
 
-**9:46** — A boy a club took to clear a debt. Two Lisbons, one final lost and nine hundred goals. One father lost at twenty and one son lost at thirty-seven. And a stadium full of rivals who stood up for number seven.
+**9:46** — A boy a club took to clear a debt. Two Lisbons, one final lost and one nine hundredth goal. One father lost at twenty and one son lost at thirty-seven. And a stadium full of rivals who stood up for number seven.
 > Quick run of the pictures from the video, 2 s each: the IOU, Lisbon 2004, the 900th, the hands, the blue hat, Anfield.
 
 **10:02** — 🎥 TO CAMERA: So would you take it? All of it, the goals, the tears, the year at thirty-seven? Or would you stay on the hill? Tell me in the comments.
