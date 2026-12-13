@@ -436,6 +436,7 @@ if __name__ == "__main__":
         used = {"MAN UNITED", "MAN CITY", "PALACE", "LIVERPOOL", "CHELSEA", "SPURS", "ARSENAL"}
         smalls = [c for c in CLUBS if c[0] not in used]; rr.shuffle(smalls)
         names = [byname["MAN UNITED"]] + two + smalls + bigs + [byname["ARSENAL"]]
+        a_, b_ = names.index(byname["SUNDERLAND"]), names.index(byname["BRIGHTON"]); names[a_], names[b_] = names[b_], names[a_]   # Mikey 13 Dec: Sunderland and Brighton swap places in the exit order
         finish = [WIN] + order[::-1]
         new = [None] * N
         for place, ball in enumerate(finish): new[ball] = names[place]
