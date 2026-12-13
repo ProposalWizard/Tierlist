@@ -35,3 +35,9 @@ Status: **ready** (made and checked at phone size) · **to fill** (template read
    (public Adobe app id, not a secret) and give Harry the printed link. He signs in (incognito), the browser fails on
    `https://localhost:8723/callback?code=...`, and he pastes that address back.
 3. `... frameio_login_twostep.py code '<pasted address>'`. Tokens land in `~/.frameio-mcp/tokens.json` (never print or commit).
+
+## 13 Dec 2026
+| Time | Post | Status |
+|------|------|--------|
+| tbc | Cunha static FINAL v2 "NOT CLUMSY." with the 15° lean guide (cunha_static_final.py). Ignore every earlier Cunha upload | READY on Frame.io |
+| tbc | v56 Maze v3: 96 clubs vs a faster, meaner VAR monster (53 s), Real Madrid beat Arsenal. Ignore v1 and v2 | READY on Frame.io |
