@@ -90,19 +90,20 @@ def arrow(d, cx, cy, move, s=11):
     elif move < 0: d.polygon([(cx - s, cy - s * 0.6), (cx + s, cy - s * 0.6), (cx, cy + s * 0.8)], fill=(255, 70, 90))
     else: d.rounded_rectangle([cx - s * 0.7, cy - 2, cx + s * 0.7, cy + 2], radius=2, fill=(170, 160, 185))
 
-def render_split(rows, sub, players, logo=None):
+def render_split(rows, sub, players, logo=None, lay=None):
+    L = dict(band=(360, 560), title=360, pill=(486, 532), top=584, rh=70); L.update(lay or {})
     """Two columns of 10, like the Champions League table (Harry, 12 Dec 2026: "split it across the screen like for the
     ucl ... Have the players be Haaland and Palmer"). Players at the top, the table below."""
     im = v2.background()
     for pl in players: pl(im) if callable(pl) else v2.player(im, pl["cut"], pl["side"], top=pl.get("top", 20), height=pl.get("height", 560))
-    band = Image.new("L", (W, H), 0); ImageDraw.Draw(band).rectangle([0, 360, W, 560], fill=215)
+    band = Image.new("L", (W, H), 0); ImageDraw.Draw(band).rectangle([0, L['band'][0], W, L['band'][1]], fill=215)
     from PIL import ImageFilter
     im.paste(Image.new("RGBA", (W, H), DEEP + (255,)), (0, 0), band.filter(ImageFilter.GaussianBlur(50)))
     d = ImageDraw.Draw(im)
-    pp.paste(im, pp.italic("PREMIER LEAGUE TABLE", ANT(86), WHITE, shadow=DEEP, sw=4), W / 2, 360, "mt")
+    pp.paste(im, pp.italic("PREMIER LEAGUE TABLE", ANT(86), WHITE, shadow=DEEP, sw=4), W / 2, L["title"], "mt")
     f = INT(28); tw = d.textlength(sub, font=f)
-    d.rounded_rectangle([W / 2 - tw / 2 - 26, 486, W / 2 + tw / 2 + 26, 532], radius=23, fill=MAGENTA); d.text((W / 2, 509), sub, font=f, fill=WHITE, anchor="mm")
-    top, rh, gap = 584, 70, 16; cw = (W - 72 - gap) / 2
+    d.rounded_rectangle([W / 2 - tw / 2 - 26, L['pill'][0], W / 2 + tw / 2 + 26, L['pill'][1]], radius=23, fill=MAGENTA); d.text((W / 2, (L['pill'][0] + L['pill'][1]) / 2), sub, font=f, fill=WHITE, anchor="mm")
+    top, rh, gap = L['top'], L['rh'], 16; cw = (W - 72 - gap) / 2
     for c in range(2):
         x0 = 36 + c * (cw + gap); x1 = x0 + cw
         d.text((x1 - 136, top - 16), "GD", font=INT(19), fill=SOFT, anchor="mm"); d.text((x1 - 46, top - 16), "PTS", font=INT(19), fill=SOFT, anchor="mm")
