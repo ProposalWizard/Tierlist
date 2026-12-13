@@ -35,7 +35,7 @@ def smooth(pts, n=12):
             out.append(tuple(0.5 * (2 * p1 + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (-p0 + 3 * p1 - 3 * p2 + p3) * u ** 3)))
     return out + [tuple(pts[-1])]
 
-def telestrate(src, spec):
+def telestrate(src, spec, credit=True):
     im = src.convert("RGB"); s = max(W / im.width, H / im.height)
     im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
     ox, oy = (im.width - W) // 2, (im.height - H) // 2; im = im.crop((ox, oy, ox + W, oy + H))
@@ -92,8 +92,8 @@ def telestrate(src, spec):
                 w = d.textlength(ln, font=f); d.rectangle([W * SS / 2 - w / 2 - lw(22), y - lw(8), W * SS / 2 + w / 2 + lw(22), y + f.size + lw(14)], fill=col + (255,))
                 d.text((W * SS / 2, y + f.size / 2 + lw(2)), ln, font=f, fill=DARK, anchor="mm"); y += f.size + lw(26)
     f = font(22 * SS); w = d.textlength(CREDIT, font=f); x, y = lw(104), H * SS - lw(96)   # inside a 1.08 zoom's crop (build.py)
-    d.rounded_rectangle([x - lw(14), y - lw(8), x + w + lw(14), y + f.size + lw(12)], radius=lw(9), fill=(0, 0, 0, 170))
-    d.text((x, y + f.size / 2 + lw(2)), CREDIT, font=f, fill=(255, 255, 255, 235), anchor="lm")
+    if credit: d.rounded_rectangle([x - lw(14), y - lw(8), x + w + lw(14), y + f.size + lw(12)], radius=lw(9), fill=(0, 0, 0, 170))
+    if credit: d.text((x, y + f.size / 2 + lw(2)), CREDIT, font=f, fill=(255, 255, 255, 235), anchor="lm")
     L = L.resize((W, H), Image.LANCZOS)
     return Image.alpha_composite(im.convert("RGBA"), L).convert("RGB")
 

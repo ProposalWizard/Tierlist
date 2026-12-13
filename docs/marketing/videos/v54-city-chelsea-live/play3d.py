@@ -25,6 +25,7 @@ import poses as P
 FONTS = REPO + "/.recordings/fonts"
 def font(n, size): return ImageFont.truetype(f"{FONTS}/{n}.ttf", size)
 GX = 52.5
+MARKS = True   # the bottom ILLUSTRATION / PAUSED marks; the vertical short sets False and draws its own in the safe area
 
 # ---------- kits ----------
 def load_match():
@@ -237,7 +238,7 @@ def frame(mo, t, camname, W, H, labels=True, arrows=None, note=None, ana=None):
                 if abs(px - h[0]) < 190 and abs(py - y) < 52: y = py - 54
             placed.append((h[0], y)); tag(im, cam, J, a["name"].upper(), tuple(m["kits"][a["team"].replace("_gk", "")]["tag"]), y)
     d = ImageDraw.Draw(im); f = font("Poppins-ExtraBold", 22 if W > H else 26)
-    d.text((W - 24, H - 22), "ILLUSTRATION", font=f, fill=(255, 255, 255, 150), anchor="rd")
+    if MARKS: d.text((W - 24, H - 22), "ILLUSTRATION", font=f, fill=(255, 255, 255, 150), anchor="rd")
     if note:
         f = font("Poppins-ExtraBold", 54 if W > H else 58); lines = wrap(note, f, W * 0.8)
         y = int(H * (0.12 if W > H else 0.58))
@@ -328,7 +329,7 @@ def analysis_draw(im, mo, cam, t, men, ana, stage):
         if k < 1:
             a = L.getchannel("A").point(lambda v: int(v * k)); L.putalpha(a)
         base = Image.alpha_composite(base, L)
-    if stage == "over":   # small PAUSED chip so the viewer knows the play is frozen
+    if stage == "over" and MARKS:   # small PAUSED chip so the viewer knows the play is frozen
         d = ImageDraw.Draw(base); f = font("Poppins-ExtraBold", 22 if W > H else 26)
         d.rounded_rectangle([24, H - 62, 24 + d.textlength("PAUSED", font=f) + 56, H - 20], radius=10, fill=(16, 16, 24))
         d.rectangle([40, H - 52, 46, H - 30], fill=ACOL["yellow"]); d.rectangle([52, H - 52, 58, H - 30], fill=ACOL["yellow"])
@@ -344,12 +345,13 @@ def wrap(text, f, maxw):
     return out + ([cur] if cur else [])
 
 # ---------- a shot list for one moment: real speed, then the replay ----------
-def shots(spec, W, H):
+def shots(spec, W, H, long=False):
     """[(t_moment, camera, labels, arrows, note[, ana])] per output frame, 30 fps.
-    A 6th item (ana) marks a frame of a pause-and-analyse hold (moment "analysis"): camera is then ("blend", from, to, u)."""
+    A 6th item (ana) marks a frame of a pause-and-analyse hold (moment "analysis"): camera is then ("blend", from, to, u).
+    A hold with "long_only": true is used only by the long video (build.py passes long=True); the short never sees it."""
     fps = 30; out = []; dur = spec["dur"]; rp = spec.get("replay", {})
     live_cam = spec.get("live_cam", "tv")
-    holds = sorted(spec.get("analysis", []), key=lambda a: a["t"]); hi = 0
+    holds = sorted([a for a in spec.get("analysis", []) if long or not a.get("long_only")], key=lambda a: a["t"]); hi = 0
     for i in range(int(dur * fps)):
         t = i / fps
         while hi < len(holds) and holds[hi]["t"] < t + 1 / fps - 1e-9:
@@ -357,7 +359,9 @@ def shots(spec, W, H):
             m0, m1 = 0.12, 0.88   # still a beat, move, still a beat
             for j in range(n):
                 u = max(0.0, min(1.0, (j / max(1, n - 1) - m0) / (m1 - m0))); u = u * u * u * (u * (u * 6 - 15) + 10)
-                out.append((a["t"], ("blend", cf, ct, u), False, None, None, dict(draw=a.get("draw", []), age=j / fps)))
+                ana = dict(draw=a.get("draw", []), age=j / fps)
+                if long and a.get("board", True): ana.update(board=True, n=n, minute=spec.get("minute", ""))   # long video only (every hold, Frame.io 12 Dec)
+                out.append((a["t"], ("blend", cf, ct, u), False, None, None, ana))
             live_cam = a.get("cam_after", ct)
         out.append((t, live_cam, False, None, None))
     out += [(dur, live_cam, False, None, None)] * int(0.4 * fps)
@@ -379,8 +383,165 @@ def is_live(p):
     """A real-speed frame (not the replay, not an analysis hold)."""
     return not p[2] and (len(p) < 6 or p[5] is None)
 
+HOLD_CYCLE, HOLD_BOARD, REPLAY, REPLAY_SPEED = 7.5, 5.0, 2.5, 0.75
+def _hold_times(t0, age, n, lead=False):
+    """A long-video hold never sits still (Frame.io 12 Dec: "never just be static like this for 12 seconds", "change the
+    shot every 5-7 seconds"). -> (board time, 3D time or None, 3D camera). In each 7.5 s cycle: the board 5 s (1.2 s on
+    the frozen moment, then the lead-up replayed at 0.75x, then back on the moment), then 2.5 s of slow 3D from behind.
+    The last few seconds always land on the frozen moment, so the cut back to the live play is clean."""
+    a = age - 0.7
+    if a <= 0: return t0, None, None
+    ci, c = int(a // HOLD_CYCLE), a % HOLD_CYCLE; cstart = 0.7 + ci * HOLD_CYCLE; rl = REPLAY / REPLAY_SPEED
+    if lead or t0 < 1.0:   # before the play (or a pause at the very start): the shape drifts forward slowly, a 3D look every cycle
+        tb = t0 + min(1.6, a * 0.12) * (1 - F.ease(min(1, max(0, (age - (n - 1.2)) / 1.0))))
+        # Frame.io 12 Dec (812): "a bit flat just having moving players for 8 seconds - show different angles": a new picture
+        # every 2.5 s (board, 3D from behind, 3D low by the goal), landing on the board for the last 2 s.
+        ph = int(a // 2.5) % 3
+        if ph and n - age > 2.0: return tb, tb, ("behind" if ph == 1 else "goal")
+        return tb, None, None
+    if c >= HOLD_BOARD and n - (cstart + HOLD_BOARD) >= HOLD_CYCLE - HOLD_BOARD + 1.2:
+        return t0, max(0.0, t0 - 1.6 + (c - HOLD_BOARD) * 0.64), ("behind" if ci % 2 == 0 else "tv")
+    r = c - 1.2
+    if r < 0 or r > rl or n - (cstart + 1.2) < rl + 0.8: return t0, None, None
+    return max(0.0, t0 - REPLAY + r * REPLAY_SPEED), None, None
+
+def shot_key(p):
+    """Which picture a plan frame shows (board, a 3D camera, ...), the same choice plan_frame makes. Used to find shots
+    that would be on screen for only a few frames."""
+    ana = p[5] if len(p) > 5 else None
+    if ana and ana.get("board"):
+        n = ana["n"] / 30; age = ana["age"]; bw = min(max((age - 0.7) / 0.45, 0), 1, max((n - age - 0.15) / 0.45, 0))
+        if ana.get("lead"): bw = 1.0 if n - age > 0.35 else 0.0
+        tb, t3, cam = _hold_times(p[0], age, n, ana.get("lead"))
+        if t3 is not None: return ("3d", cam)
+        return ("board",) if bw >= 0.5 else ("freeze",)
+    return ("live" if not p[2] else "replay", p[1] if isinstance(p[1], str) else "move")
+
+def no_short_shots(plan, min_frames):
+    """Any run of frames showing one picture for fewer than min_frames is replaced by the frame before it (a short hold
+    of the previous shot), so no shot flashes up for a split second (Frame.io 12 Dec, 3493/3621/7165)."""
+    if not plan: return plan
+    keys = [shot_key(p) for p in plan]; out = list(plan); i = 0
+    while i < len(out):
+        j = i
+        while j + 1 < len(out) and keys[j + 1] == keys[i]: j += 1
+        if j - i + 1 < min_frames and i > 0:
+            for k in range(i, j + 1): out[k] = out[i - 1]; keys[k] = keys[i - 1]
+        i = j + 1
+    return out
+
 def plan_frame(mo, p, W, H):
-    return frame(mo, p[0], p[1], W, H, p[2], p[3], p[4], p[5] if len(p) > 5 else None)
+    ana = p[5] if len(p) > 5 else None
+    if ana and ana.get("board"):   # a hold (long video): 3D freeze -> cross-fade to the moving board -> back
+        n = ana["n"] / 30; age = ana["age"]; bw = min(max((age - 0.7) / 0.45, 0), 1, max((n - age - 0.15) / 0.45, 0))
+        if ana.get("lead"): bw = 1.0 if n - age > 0.35 else 0.0   # a lead-in opens ON the board (no empty 3D pitch first)
+        bw = 1.0 if bw >= 0.5 else 0.0   # Frame.io 12 Dec (1825) "weird visuals in between cuts": hard cuts, never a half-and-half blend
+        tb, t3, cam = _hold_times(p[0], age, n, ana.get("lead"))
+        if t3 is not None: return frame(mo, t3, cam, W, H, False, None, None, dict(ana, draw=[o for o in ana["draw"] if "text" not in o]))
+        if bw >= 1: return board_frame(mo, tb, W, H, ana)
+        im = frame(mo, p[0], p[1], W, H, p[2], p[3], p[4], dict(ana, draw=[o for o in ana["draw"] if "text" in o]))
+        return im if bw <= 0 else Image.blend(im, board_frame(mo, tb, W, H, ana), F.ease(bw))
+    return frame(mo, p[0], p[1], W, H, p[2], p[3], p[4], ana)
+
+# ---------- the tactics board: the same moment seen straight from above, flat discs (Harry, 12 Dec: like Football Made Simple) ----------
+# Turned so the attacked goal is at the top; the full width of the pitch fills the frame. Same "draw" list as the 3D hold,
+# plus {"x": name | [x, z]} (a red X for the mistake). Default play3d output never calls this.
+_BOARD_BG = {}
+def _board_map(W, H):
+    s = (W - 120) / 68.0 if W > H else (W - 40) / 68.0; top = 70 if W > H else 260
+    return s, (lambda x, z: (W / 2 + z * s, top + (GX + 2.5 - x) * s))
+
+def _board_bg(W, H):
+    if (W, H) in _BOARD_BG: return _BOARD_BG[(W, H)].copy()
+    s, P = _board_map(W, H)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); r = np.hypot((xx - W / 2) / (W * 0.62), (yy - H * 0.42) / (H * 0.8))
+    # charcoal board, #4D4D4D in the middle fading to #171717 at the edges (Football Made Simple style decode, 12 Dec)
+    k = np.clip(r ** 1.4, 0, 1)[..., None]; a = np.array([77, 77, 77], np.float32) * (1 - k) + np.array([23, 23, 23], np.float32) * k
+    im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im, "RGBA"); c = (240, 246, 240, 200); w = 4
+    def L(p, q): d.line([P(*p), P(*q)], fill=c, width=w)
+    L((GX, -34), (GX, 34)); L((GX, -34), (-GX, -34)); L((GX, 34), (-GX, 34)); L((0, -34), (0, 34))
+    for dx, hz in ((16.5, 20.16), (5.5, 9.16)):
+        L((GX, -hz), (GX - dx, -hz)); L((GX - dx, -hz), (GX - dx, hz)); L((GX - dx, hz), (GX, hz))
+    sx, sy = P(GX - 11, 0); d.ellipse([sx - 6, sy - 6, sx + 6, sy + 6], fill=c)
+    arc = [P(GX - 11 - 9.15 * math.cos(t), 9.15 * math.sin(t)) for t in np.linspace(-0.93, 0.93, 30)]
+    d.line(arc, fill=c, width=w)
+    cc = [P(9.15 * math.cos(t), 9.15 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 60)]; d.line(cc, fill=c, width=w)
+    gx0, gy0 = P(GX + 2.0, -3.66); gx1, gy1 = P(GX, 3.66); d.rectangle([gx0, gy0, gx1, gy1], outline=c, width=w, fill=(255, 255, 255, 40))
+    _BOARD_BG[(W, H)] = im; return im.copy()
+
+BOARD_COL = {"home": (108, 171, 221), "away": (38, 56, 120)}
+def _team_of(mo, kit):
+    for side in ("home_gk", "away_gk", "home", "away"):
+        if tuple(kit["shirt"]) == mo.K[side]["shirt"]: return side
+    return "home"
+
+BOARD_RING = (254, 255, 15)   # the key man's ring on the board (#FEFF0F, style decode 12 Dec)
+def board_frame(mo, t, W, H, ana):
+    m = mo.m; s, P = _board_map(W, H); im = _board_bg(W, H).convert("RGBA"); age = ana.get("age", 9)
+    if ana.get("minute"):   # big faint minute stamp
+        L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(L).text((W - 40, H - 30), ana["minute"], font=font("Anton-Regular", int(H * 0.42)),
+                                                                            fill=(255, 255, 255, 34), anchor="rd"); im.alpha_composite(L)
+    men = mo.men(t); rd = max(11, int(s * 0.62))
+    def lay(i, o):
+        k = max(0.0, min(1.0, (age - o.get("at", 0.25 + 0.35 * i)) / FADE)); return k
+    def comp(L, k):
+        if k < 1: L.putalpha(L.getchannel("A").point(lambda v: int(v * k)))
+        im.alpha_composite(L)
+    for i, o in enumerate(ana.get("draw", [])):   # under the discs: zones and rings
+        k = lay(i, o)
+        if k <= 0 or not ("zone" in o or "ring" in o): continue
+        L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+        if "zone" in o:
+            q = [P(x, z) for x, z in o["zone"]]; d.polygon(q, fill=(255, 176, 40, 70)); d.line(q + [q[0]], fill=(255, 176, 40, 230), width=5)
+        else:
+            x, z = _apos(mo, o["ring"], t); cx, cy = P(x, z); col = ACOL.get(o.get("color"), BOARD_RING); r = rd * 2.1
+            d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=col + (255,), width=7, fill=col + (50,))
+        comp(L, k)
+    d = ImageDraw.Draw(im)
+    tagged = {o["label"]: o.get("text", o["label"]) for o in ana.get("draw", []) if "label" in o}
+    pos = []
+    for J, kit, a in men:
+        x, z = J["pelvis"][0], J["pelvis"][2]; cx, cy = P(x, z); side = _team_of(mo, kit)
+        col = BOARD_COL.get(side, tuple(kit["shirt"])); edge = (255, 255, 255) if side != "away" else (236, 196, 48)
+        d.ellipse([cx - rd + 3, cy - rd + 5, cx + rd + 3, cy + rd + 5], fill=(0, 0, 0, 90))
+        d.ellipse([cx - rd, cy - rd, cx + rd, cy + rd], fill=col, outline=edge, width=4)
+        if a and a.get("hl") and a["name"] not in tagged: pos.append((cx, cy, a["name"].upper(), col))
+    bx, by = P(mo.ball(t)[0], mo.ball(t)[2]); d.ellipse([bx - 9, by - 9, bx + 9, by + 9], fill=(255, 255, 255), outline=(16, 16, 24), width=3)
+    f = font("Poppins-ExtraBold", 26 if W > H else 24)
+    for cx, cy, name, col in pos:
+        w = d.textlength(name, font=f); y = cy - rd - 34
+        d.rounded_rectangle([cx - w / 2 - 10, y - 16, cx + w / 2 + 10, y + 18], radius=9, fill=(16, 16, 24, 220)); d.text((cx, y), name, font=f, fill=(255, 255, 255), anchor="mm")
+    for i, o in enumerate(ana.get("draw", [])):   # over: arrows, lines, X, labels, the caption box
+        k = lay(i, o)
+        if k <= 0 or "zone" in o or "ring" in o: continue
+        L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d2 = ImageDraw.Draw(L); col = ACOL.get(o.get("color"))
+        if "arrow" in o:
+            c = col or ACOL["yellow"]; Pp = _smooth([list(p) for p in o["arrow"]]); n = max(2, int(len(Pp) * F.ease(k)))
+            pts = [P(p[0], p[1]) for p in Pp[:n]]
+            d2.line(pts, fill=(16, 16, 24, 150), width=15, joint="curve"); d2.line(pts, fill=c + (255,), width=8, joint="curve")
+            (x0, y0), (x1, y1) = pts[max(0, len(pts) - 3)], pts[-1]; ang = math.atan2(y1 - y0, x1 - x0); sz = 26
+            d2.polygon([(x1 + math.cos(ang) * sz, y1 + math.sin(ang) * sz), (x1 + math.cos(ang + 2.5) * sz, y1 + math.sin(ang + 2.5) * sz),
+                        (x1 + math.cos(ang - 2.5) * sz, y1 + math.sin(ang - 2.5) * sz)], fill=c + (255,))
+        elif "line" in o:
+            c = col or ACOL["white"]; pts = [P(*_apos(mo, nm, t)) for nm in o["line"]]
+            d2.line(pts, fill=c + (255,), width=6)
+        elif "x" in o:
+            x, z = _apos(mo, o["x"], t) if isinstance(o["x"], str) else o["x"]; cx, cy = P(x, z); r = rd * 1.1
+            for dx in (-1, 1): d2.line([(cx - r, cy - r * dx), (cx + r, cy + r * dx)], fill=(16, 16, 24, 200), width=17); d2.line([(cx - r, cy - r * dx), (cx + r, cy + r * dx)], fill=ACOL["red"] + (255,), width=10)
+        elif "label" in o:
+            x, z = _apos(mo, o["label"], t); cx, cy = P(x, z); c = col or ACOL["yellow"]; txt = o.get("text", o["label"]).upper()
+            ff = font("Poppins-ExtraBold", 34); w = d2.textlength(txt, font=ff); y = cy - rd - 34 if o.get("side") == "above" else cy + rd + 34
+            d2.rounded_rectangle([cx - w / 2 - 14, y - 22, cx + w / 2 + 14, y + 24], radius=10, fill=c + (255,))
+            d2.text((cx, y), txt, font=ff, fill=(255, 255, 255) if sum(c) < 450 else (16, 16, 24), anchor="mm")
+        elif "text" in o:
+            c = col or ACOL["yellow"]; ff = font("Poppins-ExtraBold", 50 if W > H else 54); y = 100 if W > H else 150
+            for ln in wrap(o["text"], ff, W * 0.5):
+                w = d2.textlength(ln, font=ff); d2.rectangle([44, y - 8, 44 + w + 44, y + ff.size + 14], fill=c + (255,))
+                d2.text((66, y + ff.size / 2 + 2), ln, font=ff, fill=(16, 16, 24), anchor="lm"); y += ff.size + 26
+        comp(L, k)
+    d = ImageDraw.Draw(im); f = font("Poppins-ExtraBold", 22 if W > H else 26)
+    if MARKS: d.text((W - 24, H - 22), "ILLUSTRATION", font=f, fill=(255, 255, 255, 150), anchor="rd")
+    return im.convert("RGB")
 
 def render(spec, out_mp4, W=1920, H=1080, jobs=4, plan=None):
     m = load_match(); plan = plan or shots(spec, W, H)

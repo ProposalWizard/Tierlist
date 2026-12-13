@@ -779,8 +779,16 @@
      "label": "Colwill",
      "text": "Eyes on the ball",
      "color": "red"
+    },
+    {
+     "x": "Colwill",
+     "at_word": "watching the ball"
     }
-   ]
+   ],
+   "until": "doesn't miss this one",
+   "board": true,
+   "min_hold": 5.0
   }
- ]
+ ],
+ "lead_until": "Watch Colwill"
 }

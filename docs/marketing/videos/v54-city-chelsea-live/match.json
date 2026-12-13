@@ -257,16 +257,26 @@
    ]
   }
  },
- "moments": [],
+ "moments": [
+  "m1",
+  "m5",
+  "m6",
+  "m2",
+  "m3",
+  "m4",
+  "m7",
+  "m8",
+  "m9"
+ ],
  "motm": {
-  "name": "",
+  "name": "Jérémy Doku",
   "team": "home",
-  "line": ""
+  "line": "3 CHANCES MADE AFTER HALF TIME"
  },
- "credit": "Images: Sky Sports",
- "title_line": "THE 3 MOMENTS THAT DECIDED IT",
- "short_moment": "",
- "short_hook": "",
+ "credit": "Broadcast still, for analysis",
+ "title_line": "ALONSO JUST EXPOSED MARESCA'S WEAK SPOT",
+ "short_moment": "m1",
+ "short_hook": "HOW WAS COLWILL THIS FREE?",
  "thumb": {
   "text": [],
   "hero": ".recordings/pl-images/players/haaland_cut.png"
@@ -306,6 +316,13 @@
    "who": "Palmer",
    "kind": "goal",
    "text": "Goal! Manchester City 2, Chelsea 3. Cole Palmer (Chelsea) left footed shot from the centre of the box to the bottom left corner.Goal awarded following VAR Review."
+  },
+  {
+   "min": 84,
+   "team": "home",
+   "who": "Colwill (og)",
+   "kind": "goal",
+   "text": "Own goal by Levi Colwill (feed 84')."
   }
  ],
  "stats": {
@@ -369,5 +386,438 @@
    "Effective Clearances": "27",
    "Clearances": "27"
   }
+ },
+ "stats_after": "m6",
+ "chapters": {
+  "m1": "20' COLWILL",
+  "m5": "74' ROGERS",
+  "m6": "78' PALMER",
+  "m2": "30' HAALAND MISS",
+  "m3": "52' HAALAND",
+  "m4": "62' NDIAYE",
+  "m7": "84' OWN GOAL",
+  "m8": "90+6' SAVE",
+  "m9": "90+11' MISS"
+ },
+ "end_lower": "none",
+ "cold_hook": "MARESCA'S WEAK SPOT",
+ "cold_freeze": {
+  "id": "m1",
+  "t": 0.6,
+  "cam": "behind",
+  "dur": 7.0,
+  "age0": 5.0,
+  "focus": "Palmer",
+  "zoom": 0.45,
+  "draw": [
+   {
+    "ring": "Palmer",
+    "color": "red"
+   },
+   {
+    "label": "Palmer",
+    "text": "Palmer: on the keeper",
+    "color": "red"
+   }
+  ],
+  "hook_y": 0.66,
+  "real": {
+   "src": ".recordings/v54-goal1/video.mp4",
+   "t": 0.3,
+   "crop": [
+    0,
+    120,
+    880,
+    495
+   ],
+   "ring": [
+    192,
+    236
+   ],
+   "label": "PALMER: ON THE KEEPER",
+   "until": 1.6,
+   "_note": "TalkFootX broadcast, 19:40, the free kick before Chelsea's first goal. One frame only."
+  },
+  "freeze_until": 3.0,
+  "play_speed": 1.45,
+  "face_until": "third of the ball"
+ },
+ "open_text": [
+  {
+   "text": "68% OF THE BALL",
+   "cue": "sixty|68"
+  },
+  {
+   "text": "16 SHOTS",
+   "cue": "sixteen|16"
+  },
+  {
+   "text": "3 ON TARGET, 3 GOALS",
+   "cue": "all three"
+  }
+ ],
+ "extras": [
+  {
+   "at": "before:m3",
+   "kind": "halves",
+   "vo": "vo_doku",
+   "title": "DOKU: CHANCES SET UP",
+   "a_label": "FIRST HALF",
+   "a": 0,
+   "b_label": "SECOND HALF",
+   "b": 3,
+   "team": "home",
+   "source": "ESPN feed: shots assisted",
+   "split": {
+    "title": "WHAT CHANGED AT HALF-TIME?",
+    "off": "SEMENYO",
+    "off_at": 3.5,
+    "on": "NDIAYE",
+    "on_at": 4.5,
+    "photo": ".recordings/v54-sky/stills/haaland52_close-cross_38.5.png",
+    "credit": "Broadcast still, for analysis",
+    "photo_at": 5.8,
+    "halves_at": 9.3,
+    "cue_off": "took semenyo|semenyo off|took some",
+    "cue_on": "ndiaye on|putting|and you're",
+    "cue_photo": "you can see where|where city's",
+    "cue_halves": "in the first half|first half"
+   }
+  }
+ ],
+ "stat_cards": [
+  {
+   "label": "PASSES",
+   "home": "672",
+   "away": "323",
+   "win": "home",
+   "note": "MORE THAN DOUBLE"
+  },
+  {
+   "label": "SHOTS",
+   "home": "16",
+   "away": "7",
+   "win": "home",
+   "note": "8 OF CITY'S 16 BLOCKED",
+   "cue": "they had"
+  },
+  {
+   "label": "CROSSES",
+   "home": "20",
+   "away": "7",
+   "win": null,
+   "note": "ONLY 3 OF CITY'S 20 FOUND A MAN",
+   "cue": "put in"
+  },
+  {
+   "label": "CLEARANCES",
+   "home": "14",
+   "away": "27",
+   "win": "away",
+   "cue": "clearances"
+  },
+  {
+   "label": "LONG BALLS",
+   "home": "34",
+   "away": "52",
+   "win": "away",
+   "cue": "went long"
+  },
+  {
+   "label": "CORNERS",
+   "home": "13",
+   "away": "5",
+   "win": "home",
+   "cue": "corners to"
+  },
+  {
+   "label": "ON TARGET",
+   "home": "6",
+   "away": "3",
+   "win": "home",
+   "note": "CHELSEA: 3 ON TARGET, 3 GOALS",
+   "cue": "shots on target and"
+  },
+  {
+   "label": "SAVES",
+   "home": "0",
+   "away": "4",
+   "win": "away",
+   "note": "DONNARUMMA: NONE",
+   "cue": "saves at one end"
+  }
+ ],
+ "stat_cards_source": "ESPN boxscore, full time",
+ "points": [
+  {
+   "name": "THE WEAK SPOT",
+   "moments": [
+    "m1",
+    "m5",
+    "m6"
+   ]
+  },
+  {
+   "name": "MARESCA'S PLAN WORKED",
+   "moments": [
+    "m2",
+    "m3",
+    "m4"
+   ]
+  },
+  {
+   "name": "THE LAST 20 MINUTES",
+   "moments": [
+    "m7",
+    "m8",
+    "m9"
+   ]
+  }
+ ],
+ "open_graphics": [
+  {
+   "kind": "donut",
+   "cue": "68|sixty",
+   "label": "POSSESSION",
+   "home": 68,
+   "away": 32
+  },
+  {
+   "kind": "rows",
+   "cue": "16|sixteen",
+   "rows": [
+    {
+     "label": "SHOTS",
+     "home": 16,
+     "away": 7,
+     "cue": "16|sixteen"
+    },
+    {
+     "label": "CORNERS",
+     "home": 13,
+     "away": 5,
+     "cue": "13 corners|thirteen corners|corners"
+    }
+   ]
+  },
+  {
+   "kind": "ontarget",
+   "cue": "all three",
+   "label": "CHELSEA: 3 ON TARGET, 3 GOALS",
+   "n": 3,
+   "sub": "EVERY SHOT ON TARGET WENT IN"
+  },
+  {
+   "kind": "zero",
+   "cue": "single save|make a single",
+   "label": "DONNARUMMA SAVES",
+   "value": 0,
+   "sub": "NOT ONE ALL NIGHT"
+  },
+  {
+   "kind": "question",
+   "cue": "weak spot",
+   "text": "SO WHERE'S THE WEAK SPOT?"
+  }
+ ],
+ "stat_gfx": [
+  {
+   "kind": "donut",
+   "cue": "68|sixty",
+   "label": "POSSESSION",
+   "home": 68,
+   "away": 32
+  },
+  {
+   "kind": "vs",
+   "cue": "672|passes",
+   "label": "PASSES",
+   "home": 672,
+   "away": 323,
+   "sub": "MORE THAN DOUBLE"
+  },
+  {
+   "kind": "dots",
+   "cue": "they had",
+   "n": 16,
+   "marked": 8,
+   "mark": "x",
+   "label": "CITY: 16 SHOTS",
+   "sub": "8 OF THEM BLOCKED"
+  },
+  {
+   "kind": "dots",
+   "cue": "put in",
+   "n": 20,
+   "marked": 3,
+   "mark": "hit",
+   "label": "CITY: 20 CROSSES",
+   "sub": "ONLY 3 FOUND A MAN"
+  },
+  {
+   "kind": "bars",
+   "cue": "clearances",
+   "label": "CLEARANCES",
+   "home": 14,
+   "away": 27,
+   "sub": "CHELSEA THREW BODIES IN FRONT OF EVERYTHING"
+  },
+  {
+   "kind": "vs",
+   "cue": "went long",
+   "label": "LONG BALLS",
+   "home": 34,
+   "away": 52
+  },
+  {
+   "kind": "bars",
+   "cue": "corners to",
+   "label": "CORNERS",
+   "home": 13,
+   "away": 5,
+   "sub": "CITY SCORED FROM ONE"
+  },
+  {
+   "kind": "ontarget",
+   "cue": "shots on target and",
+   "label": "CHELSEA: 3 ON TARGET, 3 GOALS",
+   "n": 3,
+   "sub": "THE NUMBER THAT DECIDES GAMES"
+  },
+  {
+   "kind": "vs",
+   "cue": "saves at one end",
+   "label": "SAVES",
+   "home": 0,
+   "away": 4,
+   "names": [
+    "DONNARUMMA",
+    "MARTÍNEZ"
+   ]
+  }
+ ],
+ "photos": {
+  "m6": [
+   {
+    "cue": "let's not even|not even mention",
+    "img": ".recordings/v54-live/news/crop_tff.jpg",
+    "credit": "The Football Faithful"
+   },
+   {
+    "cue": "spoke to the press|to the press",
+    "img": ".recordings/v54-live/news/crop_false9.jpg",
+    "credit": "The False 9"
+   },
+   {
+    "cue": "morgan rogers|and morgan",
+    "img": ".recordings/v54-live/news/independent.jpg",
+    "credit": "The Independent"
+   },
+   {
+    "cue": "private matter|a private",
+    "img": ".recordings/v54-sky/stills/rogers_palmer_together-arms-crossed_133.8.png",
+    "credit": "Broadcast still, for analysis"
+   }
+  ],
+  "m7": [
+   {
+    "cue": "fizzed across|is fizzed",
+    "img": ".recordings/v54-sky/stills/og84_high-before_157.0.png",
+    "credit": "Broadcast still, for analysis",
+    "dur": 2.2
+   },
+   {
+    "cue": "gets a glove|a glove",
+    "img": ".recordings/v54-sky/stills/og84_high-fumble_160.5.png",
+    "credit": "Broadcast still, for analysis",
+    "dur": 2.0
+   },
+   {
+    "cue": "off colwill|drops in",
+    "img": ".recordings/v54-sky/stills/og84_close-fumble_165.5.png",
+    "credit": "Broadcast still, for analysis",
+    "dur": 2.0
+   },
+   {
+    "cue": "colwill scored|scored chelsea",
+    "img": ".recordings/v54-sky/stills/colwill_wide-goal_13.0.png",
+    "credit": "Broadcast still, for analysis",
+    "dur": 2.3,
+    "_why": "Frame.io 1306f8dc: no picture held more than ~2.5 s"
+   },
+   {
+    "cue": "haaland got|got away",
+    "img": ".recordings/v54-sky/stills/haaland52_behind-goal_49.5.png",
+    "credit": "Broadcast still, for analysis",
+    "dur": 2.5
+   }
+  ],
+  "m9": [
+   {
+    "cue": "falls to|the ball falls",
+    "img": ".recordings/v54-sky/stills/haaland9011_wide-before_183.5.png",
+    "credit": "Broadcast still, for analysis",
+    "dur": 2.0
+   },
+   {
+    "cue": "high and wide|and wide",
+    "img": ".recordings/v54-sky/stills/haaland9011_behind-shot_192.5.png",
+    "credit": "Broadcast still, for analysis",
+    "dur": 2.2
+   }
+  ],
+  "m1": [
+   {
+    "cue": "start the same way|the same way",
+    "img": ".recordings/v54-sky/stills/colwill_wide-fk_6.0.png",
+    "credit": "Broadcast still, for analysis",
+    "dur": 2.4
+   },
+   {
+    "cue": "first goal",
+    "img": ".recordings/v54-sky/stills/colwill_wide-delivery_9.0.png",
+    "credit": "Broadcast still, for analysis",
+    "dur": 2.4
+   }
+  ]
+ },
+ "tight_tail": [
+  "m1",
+  "m5",
+  "m6",
+  "m2",
+  "m3",
+  "m4",
+  "m7",
+  "m8",
+  "m9"
+ ],
+ "no_title": true,
+ "end_panels": {
+  "_why": "Frame.io 36e2b82a: Doku left of Harry, his match stats right. Only figures already sourced in this file.",
+  "photo": ".recordings/v54-sky/stills/haaland52_close-cross_38.5.png",
+  "crop": [
+   0.13,
+   0.07,
+   0.69,
+   0.95
+  ],
+  "credit": "Broadcast still, for analysis",
+  "title": "JÉRÉMY DOKU",
+  "rows": [
+   [
+    "CHANCES SET UP, 1ST HALF",
+    "0"
+   ],
+   [
+    "CHANCES SET UP, 2ND HALF",
+    "3"
+   ],
+   [
+    "ASSIST",
+    "HAALAND 52'"
+   ]
+  ],
+  "source": "ESPN feed: shots assisted"
  }
 }
