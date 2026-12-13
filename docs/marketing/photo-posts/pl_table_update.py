@@ -25,8 +25,8 @@ FACE, TOP, CUT = 108.0, 34, 398     # every face is scaled to this width (px), f
 CYAN, MAG = t2.CYAN, t2.MAGENTA
 H4 = REPO + "/.recordings/pl-images/hq/"
 # cut file, face x, face y, face width in the cut file, slot centre on the page, rim colour. Photos: 2026/27 match reports.
-CAST = [("c_mateta1.png", 607, 54, 166, 405, CYAN), ("c_jackson.png", 286, 231, 449, 672, MAG),
-        ("c_haaland.png", 526, 113, 119, 150, CYAN), ("c_palmer.png", 343, 81, 221, 925, MAG, 1.18)]   # drawn in this order: outer two in front
+CAST = [("c_mateta1.png", 607, 54, 166, 385, CYAN), ("c_jackson.png", 286, 231, 449, 615, MAG),
+        ("c_haaland.png", 526, 113, 119, 150, CYAN), ("c_palmer.png", 343, 81, 221, 825, MAG, 1.18)]   # drawn in this order: outer two in front
 def person(im, f, fx, fy, fw, cx, rim, scale=1.0):
     c = Image.open(H4 + f).convert("RGBA"); k = FACE * scale / fw
     c = c.resize((int(c.width * k), int(c.height * k)), Image.LANCZOS)
