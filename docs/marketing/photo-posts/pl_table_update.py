@@ -21,19 +21,20 @@ for r in csv.DictReader(io.StringIO(t2.get("https://www.football-data.co.uk/mmz4
         v[0] += 3 * w + d; v[1] += gf - ga; v[2] += gf
 t2.PREV = {k: i + 1 for i, k in enumerate(sorted(base, key=lambda k: (-base[k][0], -base[k][1], -base[k][2])))}
 
-FACE, TOP, CUT = 96.0, 40, 398     # every face is scaled to this width (px), face top at TOP, all four cut flat at y=CUT (a card edge)
+FACE, TOP, CUT = 92.0, 40, 398     # every face is scaled to this width (px), face top at TOP, all four cut flat at y=CUT (a card edge)
 CYAN, MAG = t2.CYAN, t2.MAGENTA
 H4 = REPO + "/.recordings/pl-images/hq/"
 # cut file, face x, face y, face width in the cut file, slot centre on the page, rim colour. Photos: 2026/27 match reports.
-CAST = [("c_mateta1.png", 607, 54, 166, 385, CYAN), ("c_jackson.png", 286, 231, 449, 615, MAG),
-        ("c_haaland.png", 526, 113, 119, 150, CYAN), ("c_palmer.png", 343, 81, 221, 762, MAG, 1.22)]   # drawn in this order: outer two in front
+CAST = [("c_mateta1.png", 607, 54, 166, 385, CYAN), ("c_jackson.png", 286, 231, 449, 615, MAG, 1.12),
+        ("c_haaland.png", 526, 113, 119, 150, CYAN), ("c_palmer.png", 343, 81, 221, 762, MAG, 1.34)]   # drawn in this order: outer two in front
 def layer(im, f, fx, fy, fw, cx, scale=1.0, face=None):
     c = Image.open(H4 + f).convert("RGBA"); k = (face or FACE) * scale / fw
     c = c.resize((int(c.width * k), int(c.height * k)), Image.LANCZOS)
     X = int(cx - (fx + fw / 2) * k); Y = int(TOP - (fy - fw * 0.28) * k)          # hair top ~0.28 face above the face box
     o = Image.new("RGBA", im.size, (0, 0, 0, 0)); o.paste(c, (X, Y), c)
     ys = np.arange(im.height)[:, None]
-    fade = np.clip((CUT + 8 - ys) / 120.0, 0, 1)                                    # bottom melts into the title band (no hard cut)
+    rows = np.where(np.array(o.split()[3]).max(1) > 128)[0]; bot = min(CUT + 8, int(rows[-1]) + 1)   # a photo that ends early fades out where it ends
+    fade = np.clip((bot - ys) / 120.0, 0, 1)                                    # bottom melts into the title band (no hard cut)
     a = (np.array(o.split()[3]).astype(float) * fade).astype("uint8"); o.putalpha(Image.fromarray(a)); return o
 def players(im):
     o = ov = 38; face = FACE
