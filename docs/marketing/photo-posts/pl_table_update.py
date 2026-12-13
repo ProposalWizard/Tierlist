@@ -4,7 +4,7 @@
 #   python3 pl_table_update.py <supplied.jpg> "PILL TEXT" out.png
 import csv, io, sys, importlib.util, os
 from PIL import Image, ImageDraw
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(HERE + '/../../..')
 _s = importlib.util.spec_from_file_location("t2", HERE + "/pl_table_v2.py"); t2 = importlib.util.module_from_spec(_s); _s.loader.exec_module(t2)
 src, pill, out = sys.argv[1:4]
 rows = t2.standings()
@@ -21,7 +21,23 @@ new = new.convert("RGB")
 # the top (photos + title) comes from the supplied image; the table comes from the new render
 from PIL import ImageFilter
 m = Image.new("L", (1080, 1350), 0); ImageDraw.Draw(m).rectangle([0, 0, 1080, 440], fill=255); m = m.filter(ImageFilter.GaussianBlur(14))
-new.paste(orig, (0, 0), m)
+head = orig.convert("RGBA")
+# Mikey 13 Dec: "add an image of Mateta ... and Nicolas Jackson ... recent images from the 2026/27 season". Cut-outs (rembg birefnet-general)
+# of this season's match photos kept in .recordings/pl-images/new/ (never in git): Mateta at Selhurst (the "14 JEAN-PHILIPPE MATETA GOAL" board
+# is in the photo), Jackson with the match ball after his hat-trick for Aston Villa.
+N = REPO + "/.recordings/pl-images/new/"
+import numpy as np
+def prep(name, crop, fl=0, fr=0, pad=40):
+    """crop a cut-out, soften the vertical edges where the crop cuts through the body, pad with clear room so the rim light is not clipped"""
+    c = Image.open(N + name).convert("RGBA").crop(crop); a_ = np.array(c.split()[3]).astype(float); w = c.width
+    ramp = np.ones(w)
+    if fl: ramp[:fl] = np.linspace(0, 1, fl)
+    if fr: ramp[-fr:] = np.linspace(1, 0, fr)
+    c.putalpha(Image.fromarray((a_ * ramp[None, :]).astype("uint8")))
+    o = Image.new("RGBA", (c.width + 2 * pad, c.height + pad), (0, 0, 0, 0)); o.alpha_composite(c, (pad, pad)); p_ = N + "prep_" + name; o.save(p_); return p_
+t2.v2.player(head, prep("mateta_cut.png", (110, 10, 560, 440), fr=60), "left", top=4, height=310, cx=405)
+t2.v2.player(head, prep("jackson_cut.png", (350, 0, 880, 440), fl=40, fr=40), "right", top=4, height=300, cx=630)
+new.paste(head.convert("RGB"), (0, 0), m)
 # a new, wider pill over the old one (the old pill is inside it)
 d = ImageDraw.Draw(new); f = t2.INT(28); tw = d.textlength(pill, font=f)
 x0, x1 = 1080 / 2 - max(tw / 2 + 30, 250), 1080 / 2 + max(tw / 2 + 30, 250)
