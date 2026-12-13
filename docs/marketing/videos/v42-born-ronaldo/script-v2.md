@@ -251,7 +251,7 @@ Every fact is from v1's checked list (`script.md` §4, `research.md`). Nothing n
 > STILL: him on the bench, summer 2022. Pill '~89th MIN'. STILL: him walking down the tunnel.
 
 **7:43** — In November you sit down with Piers Morgan. You say you feel betrayed, that you don't respect your manager, that the club's made zero progress since Ferguson.
-> DRAWN: two chairs, studio light. Tags: 'BETRAYED', 'NO RESPECT', 'ZERO PROGRESS'. Tag: 'HIS 1563, PARAPHRASED'.
+> DRAWN: two chairs, studio light. Tags: 'BETRAYED', 'NO RESPECT', 'ZERO PROGRESS'. Tag: 'HIS WORDS, PARAPHRASED'.
 
 **7:53** — 🎥 TO CAMERA: You don't do that interview and keep your job. Everyone knew what was coming.
 > Harry to camera, eyebrows up.
@@ -292,7 +292,7 @@ Every fact is from v1's checked list (`script.md` §4, `research.md`). Nothing n
 > STILL: v Uzbekistan, scoreboard 'PORTUGAL 5-0 UZBEKISTAN', pill '6 WORLD CUPS'. STILL: the Croatia penalty.
 
 **9:22** — It ends in Texas, against Spain. Merino scores in stoppage time, one-nil. You say you did your best and you leave with a clear conscience.
-> DRAWN: map pin on Arlington, Texas. STILL: Merino's goal. STILL: him at full time. Tag: 'HIS 1563, PARAPHRASED'.
+> DRAWN: map pin on Arlington, Texas. STILL: Merino's goal. STILL: him at full time. Tag: 'HIS WORDS, PARAPHRASED'.
 
 **9:31** — In August you marry Georgina in Cascais. In November you retire from Portugal with two hundred and thirty-four games and a hundred and forty-six goals, both records.
 > DRAWN: a simple wedding arch by the sea. Then the 7 shirt: '234 CAPS · 146 GOALS'.
