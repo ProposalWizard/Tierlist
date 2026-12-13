@@ -546,5 +546,294 @@
    "img": "img/p-pl-matchweek-1214.jpg",
    "ticked": false
   }
+ ],
+ "types": [
+  {
+   "name": "Winners every year",
+   "line": "A list of winners with trophy and badge",
+   "subs": [
+    {
+     "name": "Domestic leagues",
+     "built": [
+      "Premier League champions",
+      "English champions since 1888",
+      "La Liga champions",
+      "Serie A champions",
+      "Bundesliga champions",
+      "Eredivisie champions",
+      "Ligue 1 champions",
+      "Scottish champions since 1998"
+     ],
+     "todo": []
+    },
+    {
+     "name": "Cups",
+     "built": [
+      "FA Cup winners",
+      "League Cup winners"
+     ],
+     "todo": []
+    },
+    {
+     "name": "International",
+     "built": [
+      "World Cup winners",
+      "Euros winners",
+      "Copa América winners",
+      "Africa Cup of Nations winners",
+      "Club World Cup winners"
+     ],
+     "todo": []
+    },
+    {
+     "name": "European and South American",
+     "built": [
+      "Europa League and UEFA Cup winners",
+      "Copa Libertadores winners",
+      "Every Champions League winner"
+     ],
+     "todo": []
+    },
+    {
+     "name": "Awards",
+     "built": [
+      "Ballon d'Or by player",
+      "Ballon d'Or by club"
+     ],
+     "todo": []
+    },
+    {
+     "name": "Layout variant",
+     "built": [
+      "La Liga champions 2006-2026 (second layout, copied from a TikTok)"
+     ],
+     "todo": []
+    }
+   ]
+  },
+  {
+   "name": "Top scorer or award, every season",
+   "line": "One winner per season",
+   "subs": [
+    {
+     "name": "Top one per season",
+     "built": [
+      "Champions League top scorer",
+      "La Liga Pichichi",
+      "Serie A top scorer",
+      "World Cup Golden Boot",
+      "Most Premier League assists",
+      "Premier League Golden Glove",
+      "Premier League Player of the Season",
+      "Young Player of the Year"
+     ],
+     "todo": [
+      "Premier League Golden Boot, every season"
+     ]
+    },
+    {
+     "name": "Top five per season",
+     "built": [
+      "Champions League top 5 scorers, 1997/98 to now"
+     ],
+     "todo": []
+    }
+   ]
+  },
+  {
+   "name": "Every finish",
+   "line": "One club's league position every year, 2001 to 2026",
+   "subs": [
+    {
+     "name": "Premier League",
+     "built": [
+      "Man United",
+      "Arsenal",
+      "Liverpool",
+      "Chelsea (blue version)"
+     ],
+     "todo": []
+    },
+    {
+     "name": "Bundesliga",
+     "built": [
+      "Dortmund"
+     ],
+     "todo": []
+    },
+    {
+     "name": "Champions League",
+     "built": [],
+     "todo": [
+      "Champions League every finish (same style, European results)"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Squad value head-to-head",
+   "line": "11 pairs, values counting up",
+   "subs": [
+    {
+     "name": "Barça v Man City",
+     "built": [
+      "TikTok copy"
+     ],
+     "todo": []
+    },
+    {
+     "name": "Man City v Chelsea",
+     "built": [
+      "Green version",
+      "Tighter style",
+      "Rebuilt in Harry's engine (your values)"
+     ],
+     "todo": []
+    }
+   ]
+  },
+  {
+   "name": "Club v club over time",
+   "line": "",
+   "subs": [
+    {
+     "name": "Head-to-head",
+     "built": [
+      "Barça v Atlético since 2010"
+     ],
+     "todo": []
+    }
+   ]
+  },
+  {
+   "name": "Every goal",
+   "line": "",
+   "subs": [
+    {
+     "name": "National teams",
+     "built": [
+      "3v3v3v3v3: Brazil, Portugal, Argentina, France, England"
+     ],
+     "todo": []
+    }
+   ]
+  },
+  {
+   "name": "One player's career, season by season",
+   "line": "",
+   "subs": [
+    {
+     "name": "Christian Eriksen",
+     "built": [
+      "v3: globe zooms into each stadium",
+      "v4: pastel style"
+     ],
+     "todo": []
+    }
+   ]
+  },
+  {
+   "name": "Trophy comparisons",
+   "line": "",
+   "subs": [
+    {
+     "name": "Players",
+     "built": [
+      "Messi v Ronaldo: trophies and awards",
+      "Most trophies: Messi, Ronaldo, Neymar, Benzema, Iniesta"
+     ],
+     "todo": [
+      "Most career trophies for players (idea)",
+      "Most trophies for managers"
+     ]
+    },
+    {
+     "name": "Clubs",
+     "built": [
+      "Arsenal v Real Madrid: every trophy"
+     ],
+     "todo": [
+      "Bundesliga: most trophies"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Points totals",
+   "line": "",
+   "subs": [
+    {
+     "name": "Most points",
+     "built": [
+      "English top-flight history, 1892 to 2026",
+      "Most Premier League points, 1992 to 2026"
+     ],
+     "todo": [
+      "Most Premier League points, season by season"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Records and rankings",
+   "line": "",
+   "subs": [
+    {
+     "name": "Most defeats",
+     "built": [
+      "Most Champions League final defeats"
+     ],
+     "todo": []
+    }
+   ]
+  },
+  {
+   "name": "Elimination game",
+   "line": "",
+   "subs": [
+    {
+     "name": "Last to stay",
+     "built": [
+      "The last to stay wins the Premier League (20-club ring)"
+     ],
+     "todo": []
+    }
+   ]
+  },
+  {
+   "name": "Probability",
+   "line": "",
+   "subs": [
+    {
+     "name": "Transfer rumours",
+     "built": [
+      "11 players, how likely is each move"
+     ],
+     "todo": []
+    }
+   ]
+  },
+  {
+   "name": "Photos",
+   "line": "",
+   "subs": [
+    {
+     "name": "Premier League matchweek",
+     "built": [
+      "12-14 December",
+      "19-21 December"
+     ],
+     "todo": []
+    },
+    {
+     "name": "Biggest games around the world",
+     "built": [
+      "12-13 December",
+      "19-20 December"
+     ],
+     "todo": []
+    }
+   ]
+  }
  ]
 }

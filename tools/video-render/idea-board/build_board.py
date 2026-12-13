@@ -1,7 +1,7 @@
 # Builds index.html (the Video Board artifact) from ideas.json. Statuses: "idea" | "confirmed"; finished videos go in "done".
 # Mikey confirms an idea -> change its status to "confirmed"; he confirms a video is done -> move it to "done" with its clip.
 import json,html
-D=json.load(open('ideas.json'));I=D['ideas'];done=D['done'];made=D.get('made',[]);upl=D.get('uploaded',[]);photos=D.get('photos',[])
+D=json.load(open('ideas.json'));I=D['ideas'];done=D['done'];made=D.get('made',[]);upl=D.get('uploaded',[]);photos=D.get('photos',[]);types=D.get('types',[])
 conf=[i for i in I if i['status']=='confirmed'];idea=[i for i in I if i['status']=='idea']
 e=html.escape
 def card(i,tag):return f'<li class="card"><span class="n">{i["n"]}</span><div><b>{e(i["title"])}</b><p>{e(i["line"])}</p></div></li>'
@@ -17,6 +17,15 @@ mdn=f'<div class="grid" data-col="made" data-empty="Nothing waiting.">{mdn}</div
 udn=f'<div class="grid" data-col="upl" data-empty="Nothing uploaded yet.">{udn}</div>'
 cf=''.join(card(i,'c') for i in conf);cf=f'<ol class="list">{cf}</ol>' if cf else '<p class="empty">No confirmed ideas yet. Tell Claude which ones to make.</p>'
 ii=f'<ol class="list">{"".join(card(i,"i") for i in idea)}</ol>' if idea else '<p class="empty">No ideas left.</p>'
+def tp(t):
+    s=''
+    for u in t['subs']:
+        b=''.join(f'<li class="ok">{e(x)}</li>' for x in u['built'])+''.join(f'<li class="no">{e(x)} <em>not built yet</em></li>' for x in u['todo'])
+        s+=f'<div class="sub"><h4>{e(u["name"])}</h4><ul>{b}</ul></div>'
+    nb=sum(len(u['built']) for u in t['subs']);nt=sum(len(u['todo']) for u in t['subs'])
+    ln=f'<p>{e(t["line"])}</p>' if t['line'] else ''
+    return f'<details class="ty"><summary><b>{e(t["name"])}</b><span>{len(t["subs"])} categor{"y" if len(t["subs"])==1 else "ies"}, {nb} built{f", {nt} to do" if nt else ""}</span></summary>{ln}{s}</details>'
+tn=''.join(tp(t) for t in types)
 page=f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Video Board</title>
@@ -32,7 +41,7 @@ h1{{font-size:28px;margin:0;letter-spacing:-.5px}}h2{{font-size:13px;letter-spac
 .dot{{width:12px;height:12px;border-radius:50%;display:inline-block}}
 .strip{{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}}.strip div{{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}}
 .strip b{{display:block;font-size:30px;font-variant-numeric:tabular-nums;line-height:1}}.strip span{{font-size:11px;letter-spacing:1px;color:var(--mut);text-transform:uppercase}}
-.tabs{{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}}.tabs button{{font:inherit;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:10px;min-width:0;cursor:pointer}}.tabs button.on{{border-color:var(--idea);box-shadow:0 0 0 2px var(--idea) inset}}.tabs b{{display:block;font-size:26px;font-variant-numeric:tabular-nums;line-height:1}}.tabs span{{font-size:10px;letter-spacing:.8px;color:var(--mut);text-transform:uppercase;display:block;margin-top:4px}}.tabs i{{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px}}.tab{{display:none}}.tab.on{{display:block}}@media (max-width:640px){{.tabs{{grid-template-columns:repeat(3,1fr)}}}}
+.tabs{{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}}.tabs button{{font:inherit;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:10px;min-width:0;cursor:pointer}}.tabs button.on{{border-color:var(--idea);box-shadow:0 0 0 2px var(--idea) inset}}.tabs b{{display:block;font-size:26px;font-variant-numeric:tabular-nums;line-height:1}}.tabs span{{font-size:10px;letter-spacing:.8px;color:var(--mut);text-transform:uppercase;display:block;margin-top:4px}}.tabs i{{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px}}.tab{{display:none}}.tab.on{{display:block}}@media (max-width:640px){{.tabs{{grid-template-columns:repeat(3,1fr)}}}}
 .grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}}
 .vid{{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0;display:flex;flex-direction:column}}video{{display:block;width:100%;aspect-ratio:9/16;object-fit:contain;background:#000}}video:fullscreen{{object-fit:contain;width:100%;height:100%}}video:-webkit-full-screen{{object-fit:contain}}
 .pl{{position:relative}}.pb{{position:absolute;inset:0;margin:auto;width:56px;height:56px;border-radius:50%;border:0;background:rgba(29,18,80,.8);color:#fff;font-size:22px;cursor:pointer}}.pl.on .pb{{opacity:0}}.bar{{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.3)}}.bar i{{display:block;height:100%;width:0;background:#ffd65a}}.fs{{position:absolute;right:6px;top:6px;width:32px;height:32px;border-radius:8px;border:0;background:rgba(29,18,80,.7);color:#fff;font-size:18px;cursor:pointer}}
@@ -45,6 +54,7 @@ h1{{font-size:28px;margin:0;letter-spacing:-.5px}}h2{{font-size:13px;letter-spac
 .card div{{min-width:0}}.card b{{font-size:14px}}.card p{{margin:1px 0 0;color:var(--mut);font-size:12.5px;line-height:1.35}}.empty{{color:var(--mut);margin:0;padding:12px 14px;border:1px dashed var(--line);border-radius:12px}}
 .ph img{{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;cursor:zoom-in}}.tick{{display:flex;align-items:center;gap:8px;flex:1 1 100%;color:var(--ink);font-size:12px;font-weight:700;cursor:pointer}}.tick input{{width:22px;height:22px;accent-color:var(--ready)}}.ph.tk{{opacity:.55}}.ph.tk .vt b{{text-decoration:line-through}}
 .grid:empty::before{{content:attr(data-empty);display:block;grid-column:1/-1;color:var(--mut);padding:12px 14px;border:1px dashed var(--line);border-radius:12px}}.mv{{font-family:inherit;background:var(--idea);color:#fff;cursor:pointer;flex:1 1 100%;text-align:center;font-weight:700;font-size:11px;border:0;border-radius:8px;padding:7px 8px}}#mm{{position:fixed;inset:0;background:rgba(10,6,30,.7);display:none;align-items:center;justify-content:center;z-index:10}}#mm.on{{display:flex}}#mm div{{background:var(--card);color:var(--ink);border-radius:14px;padding:16px;width:min(300px,90vw);display:flex;flex-direction:column;gap:8px}}#mm b{{font-size:13px}}#mm button{{font:inherit;font-weight:700;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}}#mm button:disabled{{opacity:.4}}#mm small{{color:var(--mut);font-size:11px}}
+.ty{{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}}.ty summary{{cursor:pointer;display:flex;flex-direction:column;gap:2px}}.ty summary b{{font-size:15px}}.ty summary span,.ty>p{{font-size:12px;color:var(--mut);margin:2px 0}}.sub{{margin-top:10px;padding-left:10px;border-left:3px solid var(--idea)}}.sub h4{{margin:0 0 4px;font-size:12px;letter-spacing:1px;text-transform:uppercase}}.sub ul{{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px}}.sub li{{font-size:13px}}.sub li.ok::before{{content:'\\2713 ';color:var(--ready);font-weight:700}}.sub li.no{{color:var(--mut)}}.sub li.no::before{{content:'\\25CB ';color:var(--made)}}.sub em{{font-size:11px;color:var(--made);font-style:normal;font-weight:700}}
 </style></head><body><main>
 <header><h1>Video Board</h1></header>
 <nav class="tabs" role="tablist">
@@ -53,13 +63,15 @@ h1{{font-size:28px;margin:0;letter-spacing:-.5px}}h2{{font-size:13px;letter-spac
 <button data-t="conf"><b>{len(conf)}</b><span><i style="background:var(--made)"></i>Being made</span></button>
 <button data-t="idea"><b>{len(idea)}</b><span><i style="background:var(--idea)"></i>Ideas left</span></button>
 <button data-t="upl"><b>{len(upl)}</b><span><i style="background:#8a86b3"></i>Uploaded</span></button>
-<button data-t="photos"><b>{len(photos)}</b><span><i style="background:#e0559c"></i>Photos</span></button></nav>
+<button data-t="photos"><b>{len(photos)}</b><span><i style="background:#e0559c"></i>Photos</span></button>
+<button data-t="types"><b>{len(types)}</b><span><i style="background:#2bb3b3"></i>Types</span></button></nav>
 <section class="tab" id="t-ready"><h2><i class="dot" style="background:var(--ready)"></i>Ready to upload</h2>{dn}</section>
 <section class="tab on" id="t-made"><h2><i class="dot" style="background:#3aa0ff"></i>Made, waiting for your OK</h2>{mdn}</section>
 <section class="tab" id="t-upl"><h2><i class="dot" style="background:#8a86b3"></i>Uploaded</h2>{udn}</section>
 <section class="tab" id="t-photos"><h2><i class="dot" style="background:#e0559c"></i>Photos</h2>{pn}</section>
 <section class="tab" id="t-conf"><h2><i class="dot" style="background:var(--made)"></i>Confirmed, being made</h2>{cf}</section>
 <section class="tab" id="t-idea"><h2><i class="dot" style="background:var(--idea)"></i>Ideas to pick from</h2>{ii}</section>
+<section class="tab" id="t-types"><h2><i class="dot" style="background:#2bb3b3"></i>Video types and their categories</h2>{tn}</section>
 </main><div id="lb"><img alt="Thumbnail"></div><div id="mm"><div><b></b><small>Move to:</small><button data-c="ready">Ready to upload</button><button data-c="made">Waiting for OK</button><button data-c="upl">Uploaded</button><button id="mmx">Cancel</button></div></div>
 <script>
 document.querySelectorAll('.tabs button').forEach(function(b){{b.onclick=function(){{document.querySelectorAll('.tabs button,.tab').forEach(function(x){{x.classList.remove('on')}});b.classList.add('on');document.getElementById('t-'+b.dataset.t).classList.add('on');document.querySelectorAll('video').forEach(function(v){{v.pause()}})}}}});
