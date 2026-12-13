@@ -185,6 +185,12 @@
  ],
  "made": [
   {
+   "title": "The last to stay wins La Liga (20 clubs, ring)",
+   "len": "35 s",
+   "video": "clips/b-laststay-laliga.mp4",
+   "thumb": "img/b-laststay-laliga.jpg"
+  },
+  {
    "title": "Man City v Chelsea squad value, rebuilt in Harry's engine (your values)",
    "len": "12 s",
    "video": "clips/b-squad-mancity-chelsea-v2.mp4",
@@ -795,6 +801,13 @@
      "name": "Last to stay",
      "built": [
       "The last to stay wins the Premier League (20-club ring)"
+     ],
+     "todo": []
+    },
+    {
+     "name": "La Liga",
+     "built": [
+      "The last to stay wins La Liga (20-club ring)"
      ],
      "todo": []
     }
