@@ -34,3 +34,4 @@ The other clubs go out in a shuffled order (v2 had them leaving A to Z by league
   with a glock run. Samples: VSCO 2 CE (CC0) marimba, glock, upright piano (`git checkout HEAD -- Percussion/Marimba
   Percussion/Glock` in .recordings/vsco/vsco). Measured: each catch lifts the 400-2500 Hz band x3.2 (median; was x1.2).
 - Countdown is 2, 1 (one second each), as the original shows it (checked frame by frame: it opens on 2).
+- Monster's eyebrows fixed (they slanted the sad way: now high outside, low in the middle). Cover: cover.py (96 CLUBS vs 1 MONSTER, monster huge, 8 big badges, WHICH CLUB SURVIVES?, logo).

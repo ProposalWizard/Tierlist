@@ -157,7 +157,7 @@ def monster_img(s=96, chomp=0.0, look=(0.0, 0.0), T=0.0):
         pr_ = er * 0.5; px, py = ex + lx * er * 0.42, ey + ly * er * 0.42
         d.ellipse([px - pr_, py - pr_, px + pr_, py + pr_], fill=(15, 0, 5))
         d.ellipse([px - pr_ * 0.35 - 2 * k, py - pr_ * 0.6, px - 2 * k + pr_ * 0.15, py - pr_ * 0.1], fill=WHITE)
-        d.line([(ex - sg * er * 1.25, ey - er * 1.35), (ex + sg * er * 0.9, ey - er * 0.45)], fill=(40, 0, 10), width=7 * k)   # angry brow
+        d.line([(ex + sg * er * 1.2, ey - er * 1.45), (ex - sg * er * 0.95, ey - er * 0.55)], fill=(40, 0, 10), width=8 * k)   # angry brow: high outside, low in the middle
     # mouth: opens and shuts all the time, wide on a catch
     o = 0.25 + 0.35 * (0.5 + 0.5 * math.sin(T * 2 * math.pi * 5.5)); o = max(o, chomp)
     mw, mt = r * 0.62, cy + r * 0.22; mh = r * (0.12 + 0.52 * o)

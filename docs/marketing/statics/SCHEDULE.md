@@ -40,4 +40,4 @@ Status: **ready** (made and checked at phone size) · **to fill** (template read
 | Time | Post | Status |
 |------|------|--------|
 | tbc | Cunha static FINAL v2 "NOT CLUMSY." with the 15° lean guide (cunha_static_final.py). Ignore every earlier Cunha upload | READY on Frame.io |
-| tbc | v56 Maze FINAL v2: 96 clubs vs VAR monster (53 s), "COMMENT WHO WINS NOW!" at 10 left, notes on every catch, Real Madrid win. 2-1 countdown like the original. Ignore every earlier maze upload | READY on Frame.io |
+| tbc | v56 Maze FINAL v3 + COVER: 96 clubs vs VAR monster (53 s), "COMMENT WHO WINS NOW!" at 10 left, notes on every catch, Real Madrid win. 2-1 countdown like the original. angry monster. Ignore every earlier maze upload | READY on Frame.io |
