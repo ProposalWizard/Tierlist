@@ -34,7 +34,7 @@ def badge(name, size):
 
 # ------------------------------------------------------------------ the maze (a grid, DFS, then extra openings for loops)
 C, R, CS = 14, 20, 68; MX, MY = (W - C * CS) // 2, 390
-COUNT = 2.0                                               # 3-2-1 before anyone moves
+COUNT = 2.0                                               # 2-1 countdown before anyone moves
 def make_maze(rng):
     open_ = {}
     seen = {(0, 0)}; st = [(0, 0)]
@@ -235,8 +235,8 @@ def run(seed, stills=None):
             sh = int(7 * (hit - 0.6) / 0.4); im = ImageChops.offset(im, random.Random(int(T * 100)).randint(-sh, sh), random.Random(int(T * 77)).randint(-sh, sh))
         d = ImageDraw.Draw(im)
         d.text((W - 60, MY + R * CS + 40), "KNOWITBALL", font=INT(30), fill=(150, 130, 170), anchor="rm")
-        if T < COUNT:   # 3-2-1
-            n = 3 - int(T / (COUNT / 3)); l = pp.fit_italic(str(n), 300, GOLD, 400, shadow=(0, 0, 0), sw=8); im.alpha_composite(l, (int(W / 2 - l.width / 2), int(MY + R * CS / 2 - l.height / 2)))
+        if T < COUNT:   # 2, 1 countdown, one second each, as the original reel shows it
+            n = 2 - int(T / (COUNT / 2)); l = pp.fit_italic(str(n), 300, GOLD, 400, shadow=(0, 0, 0), sw=8); im.alpha_composite(l, (int(W / 2 - l.width / 2), int(MY + R * CS / 2 - l.height / 2)))
         # the end: WINNER! with confetti (as the reel does), held about 5 s
         if T >= T_END:
             u = T - T_END; s_ = min(1, 0.4 + u / 0.4)
