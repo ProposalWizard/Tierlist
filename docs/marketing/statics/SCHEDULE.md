@@ -35,3 +35,9 @@ Status: **ready** (made and checked at phone size) · **to fill** (template read
    (public Adobe app id, not a secret) and give Harry the printed link. He signs in (incognito), the browser fails on
    `https://localhost:8723/callback?code=...`, and he pastes that address back.
 3. `... frameio_login_twostep.py code '<pasted address>'`. Tokens land in `~/.frameio-mcp/tokens.json` (never print or commit).
+
+## 13 Dec 2026
+| Time | Post | Status |
+|------|------|--------|
+| tbc | Cunha static "Hit it. Fall over. Score." (genius or clumsy?) | READY on Frame.io |
+| tbc | v56 Maze: 96 top-5-league clubs vs VAR monster (82 s, Elche win) | READY on Frame.io |
