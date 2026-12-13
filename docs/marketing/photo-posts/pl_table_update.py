@@ -21,24 +21,35 @@ for r in csv.DictReader(io.StringIO(t2.get("https://www.football-data.co.uk/mmz4
         v[0] += 3 * w + d; v[1] += gf - ga; v[2] += gf
 t2.PREV = {k: i + 1 for i, k in enumerate(sorted(base, key=lambda k: (-base[k][0], -base[k][1], -base[k][2])))}
 
-FACE, TOP, CUT = 108.0, 34, 398     # every face is scaled to this width (px), face top at TOP, all four cut flat at y=CUT (a card edge)
+FACE, TOP, CUT = 96.0, 40, 398     # every face is scaled to this width (px), face top at TOP, all four cut flat at y=CUT (a card edge)
 CYAN, MAG = t2.CYAN, t2.MAGENTA
 H4 = REPO + "/.recordings/pl-images/hq/"
 # cut file, face x, face y, face width in the cut file, slot centre on the page, rim colour. Photos: 2026/27 match reports.
 CAST = [("c_mateta1.png", 607, 54, 166, 385, CYAN), ("c_jackson.png", 286, 231, 449, 615, MAG),
         ("c_haaland.png", 526, 113, 119, 150, CYAN), ("c_palmer.png", 343, 81, 221, 762, MAG, 1.22)]   # drawn in this order: outer two in front
-def person(im, f, fx, fy, fw, cx, rim, scale=1.0):
-    c = Image.open(H4 + f).convert("RGBA"); k = FACE * scale / fw
+def layer(im, f, fx, fy, fw, cx, scale=1.0, face=None):
+    c = Image.open(H4 + f).convert("RGBA"); k = (face or FACE) * scale / fw
     c = c.resize((int(c.width * k), int(c.height * k)), Image.LANCZOS)
     X = int(cx - (fx + fw / 2) * k); Y = int(TOP - (fy - fw * 0.28) * k)          # hair top ~0.28 face above the face box
-    o = Image.new("RGBA", im.size, (0, 0, 0, 0)); o.alpha_composite(c, (X, Y)) if X >= 0 and Y >= 0 else o.paste(c, (X, Y), c)
-    a = o.split()[3]; mask = Image.new("L", im.size, 0); ImageDraw.Draw(mask).rectangle([0, 0, im.width, CUT], fill=255)
-    a = Image.fromarray(np.minimum(np.array(a), np.array(mask)))                   # flat cut, fully opaque body: no see-through overlap
-    o.putalpha(a)
-    sil = Image.new("RGBA", im.size, rim + (0,)); sil.putalpha(a.filter(ImageFilter.GaussianBlur(16)).point(lambda v: int(v * 0.7)))
-    im.alpha_composite(sil); im.alpha_composite(o)
+    o = Image.new("RGBA", im.size, (0, 0, 0, 0)); o.paste(c, (X, Y), c)
+    ys = np.arange(im.height)[:, None]
+    fade = np.clip((CUT + 8 - ys) / 120.0, 0, 1)                                    # bottom melts into the title band (no hard cut)
+    a = (np.array(o.split()[3]).astype(float) * fade).astype("uint8"); o.putalpha(Image.fromarray(a)); return o
 def players(im):
-    for t in CAST: person(im, *t)
+    o = ov = 38; face = FACE
+    ext = []
+    for f, fx, fy, fw, cx, rim, *sc in CAST:
+        a = np.array(layer(im, f, fx, fy, fw, 540, *(sc or [1.0]), face=face).split()[3]); xs = np.where(a[: CUT - 40].max(0) > 40)[0]; ext.append((xs[0] - 540, xs[-1] - 540))
+    # CAST order is drawing order; page order left to right is HAALAND, MATETA, JACKSON, PALMER
+    order = [2, 0, 1, 3]; total = sum(ext[i][1] - ext[i][0] for i in order) - ov * 3
+    left = (im.width - total) / 2; pos = {}
+    for n, i in enumerate(order):
+        pos[i] = left - ext[i][0]; left += ext[i][1] - ext[i][0] - ov
+    print("group width", total, "margin", (im.width - total) / 2)
+    for i, (f, fx, fy, fw, cx, rim, *sc) in enumerate(CAST):
+        o = layer(im, f, fx, fy, fw, pos[i], *(sc or [1.0]), face=face); a = o.split()[3]
+        sil = Image.new("RGBA", im.size, rim + (0,)); sil.putalpha(a.filter(ImageFilter.GaussianBlur(16)).point(lambda v: int(v * 0.7)))
+        im.alpha_composite(sil); im.alpha_composite(o)
 b = Image.open(REPO + "/tools/video-render/batch/ucl/brand.png").convert("RGBA"); logo = b.resize((int(b.width * 46 / b.height), 46), Image.LANCZOS)
 im = t2.render_split(rows, pill, [players], logo=logo, lay=dict(band=(CUT - 4, 600), title=CUT + 8, pill=(CUT + 112, CUT + 156), top=612, rh=66))
 im.convert("RGB").save(out, optimize=True); print(out)
