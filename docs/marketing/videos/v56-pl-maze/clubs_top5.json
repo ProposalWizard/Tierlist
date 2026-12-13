@@ -1,0 +1,578 @@
+[
+ {
+  "league": "eng.1",
+  "id": "349",
+  "name": "Bournemouth",
+  "full": "AFC Bournemouth"
+ },
+ {
+  "league": "eng.1",
+  "id": "359",
+  "name": "Arsenal",
+  "full": "Arsenal"
+ },
+ {
+  "league": "eng.1",
+  "id": "362",
+  "name": "Aston Villa",
+  "full": "Aston Villa"
+ },
+ {
+  "league": "eng.1",
+  "id": "337",
+  "name": "Brentford",
+  "full": "Brentford"
+ },
+ {
+  "league": "eng.1",
+  "id": "331",
+  "name": "Brighton",
+  "full": "Brighton & Hove Albion"
+ },
+ {
+  "league": "eng.1",
+  "id": "363",
+  "name": "Chelsea",
+  "full": "Chelsea"
+ },
+ {
+  "league": "eng.1",
+  "id": "388",
+  "name": "Coventry",
+  "full": "Coventry City"
+ },
+ {
+  "league": "eng.1",
+  "id": "384",
+  "name": "C Palace",
+  "full": "Crystal Palace"
+ },
+ {
+  "league": "eng.1",
+  "id": "368",
+  "name": "Everton",
+  "full": "Everton"
+ },
+ {
+  "league": "eng.1",
+  "id": "370",
+  "name": "Fulham",
+  "full": "Fulham"
+ },
+ {
+  "league": "eng.1",
+  "id": "306",
+  "name": "Hull",
+  "full": "Hull City"
+ },
+ {
+  "league": "eng.1",
+  "id": "373",
+  "name": "Ipswich",
+  "full": "Ipswich Town"
+ },
+ {
+  "league": "eng.1",
+  "id": "357",
+  "name": "Leeds",
+  "full": "Leeds United"
+ },
+ {
+  "league": "eng.1",
+  "id": "364",
+  "name": "Liverpool",
+  "full": "Liverpool"
+ },
+ {
+  "league": "eng.1",
+  "id": "382",
+  "name": "Man City",
+  "full": "Manchester City"
+ },
+ {
+  "league": "eng.1",
+  "id": "360",
+  "name": "Man Utd",
+  "full": "Manchester United"
+ },
+ {
+  "league": "eng.1",
+  "id": "361",
+  "name": "Newcastle",
+  "full": "Newcastle United"
+ },
+ {
+  "league": "eng.1",
+  "id": "393",
+  "name": "Nottm Forest",
+  "full": "Nottingham Forest"
+ },
+ {
+  "league": "eng.1",
+  "id": "366",
+  "name": "Sunderland",
+  "full": "Sunderland"
+ },
+ {
+  "league": "eng.1",
+  "id": "367",
+  "name": "Spurs",
+  "full": "Tottenham Hotspur"
+ },
+ {
+  "league": "esp.1",
+  "id": "96",
+  "name": "Alavés",
+  "full": "Alavés"
+ },
+ {
+  "league": "esp.1",
+  "id": "93",
+  "name": "Athletic",
+  "full": "Athletic Club"
+ },
+ {
+  "league": "esp.1",
+  "id": "1068",
+  "name": "Atlético",
+  "full": "Atlético Madrid"
+ },
+ {
+  "league": "esp.1",
+  "id": "83",
+  "name": "Barcelona",
+  "full": "Barcelona"
+ },
+ {
+  "league": "esp.1",
+  "id": "85",
+  "name": "Celta Vigo",
+  "full": "Celta Vigo"
+ },
+ {
+  "league": "esp.1",
+  "id": "90",
+  "name": "Deportivo",
+  "full": "Deportivo"
+ },
+ {
+  "league": "esp.1",
+  "id": "3751",
+  "name": "Elche",
+  "full": "Elche"
+ },
+ {
+  "league": "esp.1",
+  "id": "88",
+  "name": "Espanyol",
+  "full": "Espanyol"
+ },
+ {
+  "league": "esp.1",
+  "id": "2922",
+  "name": "Getafe",
+  "full": "Getafe"
+ },
+ {
+  "league": "esp.1",
+  "id": "1538",
+  "name": "Levante",
+  "full": "Levante"
+ },
+ {
+  "league": "esp.1",
+  "id": "99",
+  "name": "Málaga",
+  "full": "Málaga"
+ },
+ {
+  "league": "esp.1",
+  "id": "97",
+  "name": "Osasuna",
+  "full": "Osasuna"
+ },
+ {
+  "league": "esp.1",
+  "id": "87",
+  "name": "Racing",
+  "full": "Racing Santander"
+ },
+ {
+  "league": "esp.1",
+  "id": "101",
+  "name": "Rayo",
+  "full": "Rayo Vallecano"
+ },
+ {
+  "league": "esp.1",
+  "id": "244",
+  "name": "Betis",
+  "full": "Real Betis"
+ },
+ {
+  "league": "esp.1",
+  "id": "86",
+  "name": "Real Madrid",
+  "full": "Real Madrid"
+ },
+ {
+  "league": "esp.1",
+  "id": "89",
+  "name": "Real Sociedad",
+  "full": "Real Sociedad"
+ },
+ {
+  "league": "esp.1",
+  "id": "243",
+  "name": "Sevilla",
+  "full": "Sevilla"
+ },
+ {
+  "league": "esp.1",
+  "id": "94",
+  "name": "Valencia",
+  "full": "Valencia"
+ },
+ {
+  "league": "esp.1",
+  "id": "102",
+  "name": "Villarreal",
+  "full": "Villarreal"
+ },
+ {
+  "league": "ita.1",
+  "id": "103",
+  "name": "Milan",
+  "full": "AC Milan"
+ },
+ {
+  "league": "ita.1",
+  "id": "104",
+  "name": "AS Roma",
+  "full": "AS Roma"
+ },
+ {
+  "league": "ita.1",
+  "id": "105",
+  "name": "Atalanta",
+  "full": "Atalanta"
+ },
+ {
+  "league": "ita.1",
+  "id": "107",
+  "name": "Bologna",
+  "full": "Bologna"
+ },
+ {
+  "league": "ita.1",
+  "id": "2925",
+  "name": "Cagliari",
+  "full": "Cagliari"
+ },
+ {
+  "league": "ita.1",
+  "id": "2572",
+  "name": "Como",
+  "full": "Como"
+ },
+ {
+  "league": "ita.1",
+  "id": "109",
+  "name": "Fiorentina",
+  "full": "Fiorentina"
+ },
+ {
+  "league": "ita.1",
+  "id": "4057",
+  "name": "Frosinone",
+  "full": "Frosinone"
+ },
+ {
+  "league": "ita.1",
+  "id": "3263",
+  "name": "Genoa",
+  "full": "Genoa"
+ },
+ {
+  "league": "ita.1",
+  "id": "110",
+  "name": "Inter Milan",
+  "full": "Internazionale"
+ },
+ {
+  "league": "ita.1",
+  "id": "111",
+  "name": "Juventus",
+  "full": "Juventus"
+ },
+ {
+  "league": "ita.1",
+  "id": "112",
+  "name": "Lazio",
+  "full": "Lazio"
+ },
+ {
+  "league": "ita.1",
+  "id": "113",
+  "name": "Lecce",
+  "full": "Lecce"
+ },
+ {
+  "league": "ita.1",
+  "id": "4007",
+  "name": "Monza",
+  "full": "Monza"
+ },
+ {
+  "league": "ita.1",
+  "id": "114",
+  "name": "Napoli",
+  "full": "Napoli"
+ },
+ {
+  "league": "ita.1",
+  "id": "115",
+  "name": "Parma",
+  "full": "Parma"
+ },
+ {
+  "league": "ita.1",
+  "id": "3997",
+  "name": "Sassuolo",
+  "full": "Sassuolo"
+ },
+ {
+  "league": "ita.1",
+  "id": "239",
+  "name": "Torino",
+  "full": "Torino"
+ },
+ {
+  "league": "ita.1",
+  "id": "118",
+  "name": "Udinese",
+  "full": "Udinese"
+ },
+ {
+  "league": "ita.1",
+  "id": "17530",
+  "name": "Venezia",
+  "full": "Venezia"
+ },
+ {
+  "league": "ger.1",
+  "id": "598",
+  "name": "Union Berlin",
+  "full": "1. FC Union Berlin"
+ },
+ {
+  "league": "ger.1",
+  "id": "131",
+  "name": "Leverkusen",
+  "full": "Bayer Leverkusen"
+ },
+ {
+  "league": "ger.1",
+  "id": "132",
+  "name": "Bayern",
+  "full": "Bayern Munich"
+ },
+ {
+  "league": "ger.1",
+  "id": "124",
+  "name": "Dortmund",
+  "full": "Borussia Dortmund"
+ },
+ {
+  "league": "ger.1",
+  "id": "268",
+  "name": "Gladbach",
+  "full": "Borussia Mönchengladbach"
+ },
+ {
+  "league": "ger.1",
+  "id": "125",
+  "name": "Frankfurt",
+  "full": "Eintracht Frankfurt"
+ },
+ {
+  "league": "ger.1",
+  "id": "3841",
+  "name": "Augsburg",
+  "full": "FC Augsburg"
+ },
+ {
+  "league": "ger.1",
+  "id": "122",
+  "name": "Cologne",
+  "full": "FC Cologne"
+ },
+ {
+  "league": "ger.1",
+  "id": "127",
+  "name": "Hamburg",
+  "full": "Hamburg SV"
+ },
+ {
+  "league": "ger.1",
+  "id": "2950",
+  "name": "Mainz",
+  "full": "Mainz"
+ },
+ {
+  "league": "ger.1",
+  "id": "11420",
+  "name": "RB Leipzig",
+  "full": "RB Leipzig"
+ },
+ {
+  "league": "ger.1",
+  "id": "126",
+  "name": "Freiburg",
+  "full": "SC Freiburg"
+ },
+ {
+  "league": "ger.1",
+  "id": "3307",
+  "name": "Paderborn",
+  "full": "SC Paderborn 07"
+ },
+ {
+  "league": "ger.1",
+  "id": "10388",
+  "name": "Elversberg",
+  "full": "SV Elversberg"
+ },
+ {
+  "league": "ger.1",
+  "id": "133",
+  "name": "Schalke",
+  "full": "Schalke 04"
+ },
+ {
+  "league": "ger.1",
+  "id": "7911",
+  "name": "Hoffenheim",
+  "full": "TSG Hoffenheim"
+ },
+ {
+  "league": "ger.1",
+  "id": "134",
+  "name": "Stuttgart",
+  "full": "VfB Stuttgart"
+ },
+ {
+  "league": "ger.1",
+  "id": "137",
+  "name": "Bremen",
+  "full": "Werder Bremen"
+ },
+ {
+  "league": "fra.1",
+  "id": "172",
+  "name": "Auxerre",
+  "full": "AJ Auxerre"
+ },
+ {
+  "league": "fra.1",
+  "id": "174",
+  "name": "Monaco",
+  "full": "AS Monaco"
+ },
+ {
+  "league": "fra.1",
+  "id": "7868",
+  "name": "Angers",
+  "full": "Angers"
+ },
+ {
+  "league": "fra.1",
+  "id": "6997",
+  "name": "Brest",
+  "full": "Brest"
+ },
+ {
+  "league": "fra.1",
+  "id": "3236",
+  "name": "Le Havre AC",
+  "full": "Le Havre AC"
+ },
+ {
+  "league": "fra.1",
+  "id": "2697",
+  "name": "Le Mans",
+  "full": "Le Mans"
+ },
+ {
+  "league": "fra.1",
+  "id": "175",
+  "name": "Lens",
+  "full": "Lens"
+ },
+ {
+  "league": "fra.1",
+  "id": "166",
+  "name": "Lille",
+  "full": "Lille"
+ },
+ {
+  "league": "fra.1",
+  "id": "273",
+  "name": "Lorient",
+  "full": "Lorient"
+ },
+ {
+  "league": "fra.1",
+  "id": "167",
+  "name": "Lyon",
+  "full": "Lyon"
+ },
+ {
+  "league": "fra.1",
+  "id": "176",
+  "name": "Marseille",
+  "full": "Marseille"
+ },
+ {
+  "league": "fra.1",
+  "id": "2502",
+  "name": "Nice",
+  "full": "Nice"
+ },
+ {
+  "league": "fra.1",
+  "id": "6851",
+  "name": "Paris FC",
+  "full": "Paris FC"
+ },
+ {
+  "league": "fra.1",
+  "id": "160",
+  "name": "PSG",
+  "full": "Paris Saint-Germain"
+ },
+ {
+  "league": "fra.1",
+  "id": "169",
+  "name": "Rennes",
+  "full": "Stade Rennais"
+ },
+ {
+  "league": "fra.1",
+  "id": "180",
+  "name": "Strasbourg",
+  "full": "Strasbourg"
+ },
+ {
+  "league": "fra.1",
+  "id": "179",
+  "name": "Toulouse",
+  "full": "Toulouse"
+ },
+ {
+  "league": "fra.1",
+  "id": "170",
+  "name": "Troyes",
+  "full": "Troyes"
+ }
+]
