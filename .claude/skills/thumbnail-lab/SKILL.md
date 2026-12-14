@@ -24,7 +24,7 @@ New chats kept freestyling: two fixed neighbours, no research, no copies, our ow
 
 ## The method, step by step
 1. **Title from the script.** Take the script's title (fact-checked). Harry, 11 Dec: *"First thijgs first is finalise title based on script"*.
-2. **Niche research, real data, every time.** Follow THUMBNAIL_RESEARCH.md steps 1-5: 20-30 searches in `<video>/niche-queries.json`, `_shared/yt_niche.py` (Apify, about 400-450 videos, `APIFY_TOKEN`, never printed), `groups.json`, contact sheets with `yt_niche_sheet.py`, look at every sheet. Include faceless and AI channels of the same niche. Include OUR closest past video and its click rate from `results.md`. A second round on the same video uses NEW searches (`--refresh`): never the same two neighbours again.
+2. **Niche research, real data, every time.** Follow THUMBNAIL_RESEARCH.md steps 1-5: 20-30 searches in `<video>/niche-queries.json`, `_shared/yt_niche.py` (Apify, about 400-450 videos, `APIFY_TOKEN`, never printed), `groups.json`, contact sheets with `yt_niche_sheet.py`, look at every sheet. Include faceless and AI channels of the same niche. Include OUR closest past video and its click rate from `results.md`. Then group it with `_shared/thumb_niche_groups.py` (niche / format / outliers; it keeps other keys in groups.json). If Apify refuses ("Monthly usage hard limit exceeded"), borrow another video's results for shared searches with its `borrow` option and say so in the findings. A second round on the same video uses NEW searches (`--refresh`): never the same two neighbours again.
 3. **Count the patterns.** By hand, "N of M": who is shown, real photo or drawing, face size, word count, rings and arrows, question or claim, dark or bright ground. Give the median views a day and views per subscriber for each pattern. Write the counts to the tab's findings.
 4. **Write the parameters (the brief).** 5-8 rules that follow from the counts. Each later round names the one parameter it changes.
 5. **Make a tonne of genuinely different options (20-30).** In rounds, oldest first:
@@ -54,6 +54,7 @@ New chats kept freestyling: two fixed neighbours, no research, no copies, our ow
 - **Not a screenshot.** 9 Dec: *"nah not just screenshots - create a thumbnail like we usuall ydo"*.
 - **Reads top left to bottom right, simple.** 9 Dec: *"remember simple rules, people read from top left to bottom right"*.
 - **Name in the title only if the face is in the thumbnail.** 8 Dec: *"does mentioning Mbappe acc the best, if he's not in the thumb"*.
+- **Our 3D drawings are tests, not top picks.** 12 Dec: *"no 3d models in thumb"*.
 - **Logo:** option D only (RUL-KIB-012), and only where the reference has one.
 - **Every long video has a Thumbnails folder** on Frame.io. 11 Dec.
 
