@@ -148,9 +148,12 @@ def s_title(t, u, span):
 def s_question(t, u, span):
     cam = fixed_cam([-1.0, 1.6, 5.5], [5.5, 0.3, -1.4], foc=1500)
     im = draw3d(cam, CHOP, 1.45); im = K.zoom(im, 1.0 + 0.05 * u / span, W * 0.6, H * 0.6)
-    if t > S("L04") + 0.1: KT.tifo(im, "WHY DOES EVERYONE FALL FOR IT?", W / 2, 300, size=52, bg=WHITE, edge=RED, s=KT.pop(t - S("L04") - 0.1))
+    k = t - wt("L04", "know")
+    if k > 0: KT.tifo(im, "THEY KNOW IT'S COMING", W / 2, 690, size=46, bg=WHITE, edge=RED, s=KT.pop(k))
+    k = t - wt("L04", "why")
+    if k > 0: KT.tifo(im, "SO WHY DO THEY STILL FALL?", W / 2, 790, size=46, bg=WHITE, edge=RED, s=KT.pop(k))
     k = t - wt("L04", "worse")
-    if k > 0: KT.tifo(im, "WORSE THE FASTER YOU ARE?", W / 2, 420, size=52, bg=YEL, fg=INK, edge=RED, s=KT.pop(k))
+    if k > 0: KT.tifo(im, "WORSE THE FASTER YOU ARE?", W / 2, 890, size=46, bg=YEL, fg=INK, edge=RED, s=KT.pop(k))
     illus(im); return im
 @scene(S("L05") - 0.1, "promise")
 def s_promise(t, u, span):
