@@ -19,6 +19,15 @@ Format: date · PRAISE / CRITICISM / RESULT · his exact words · which output �
 
 | Date | Kind | Harry's exact words | Output | File / link |
 |---|---|---|---|---|
+| 14 Dec | PRAISE | (on a Konsa-chop fan edit, mb-ref4) "like this angle, this pace, everything is so cool, id love if we can recreate this look at some point and make the intro super interesting" | look reference for v56 long v4 cold open | SKILL.md §8b rule 13b; `build.py` draw3d_film / film_grade / open_net / body_wipe |
+| 14 Dec | CRITICISM | "yes rebuild the chop and I think we can make the zoom in/camera movement slow mo even better" | v56 long v3 (0:04-0:08) | SKILL.md §8b rule 13; `v56-mbappe-chop/long/chop3d.py`, `build.py` cine_cam |
+| 14 Dec | CRITICISM | "let's make this look more like the arsenal one was on the right side of penalty box more so when konsa got sent, let's give him his shirt number, clean up the models a little but and have like a 3d slow mo animation as Mbappe does his trick with matching sound effects" | v56 long v2 (0:06) | SKILL.md §8b rule 13; `v56-mbappe-chop/long/chop3d.py` |
+| 14 Dec | CRITICISM | "make him full body and give him depth like s tifo video, can give him a better effect too" / "let's show the images behind the text" | v56 long v2 (0:08, 0:09) | `v56-mbappe-chop/long/build.py` victims |
+| 14 Dec | CRITICISM | "have the text enter with more motion., maybe being drawn in by a pencil or smth" | v56 long v2 (0:15) | `build.py` pencil_text |
+| 14 Dec | CRITICISM | "I don't love thee static shot's we could do like a rewind of the opening shot here, then have it zoom out and have defenders watching a tv then the screen going b+w with the headline" | v56 long v2 (0:16) | `build.py` rewind_tv |
+| 14 Dec | CRITICISM | "this today section could be better, I also feel the music could be more interesting and we need a ??? section that hooks people until the end ... maybe it reveals that in reality this is the RONALDO chop and that's the big reveal" | v56 long v2 (0:24) | SKILL.md §8b rules 12, 14 |
+| 14 Dec | CRITICISM | "overlapping captions/graphic." / (GVARDIOL and MBAPPÉ labels overlap at 1:00) | v56 long v2 (0:37, 1:00) | `build.py` diagram |
+| 14 Dec | CRITICISM | "again chop was further into the box" / "this one was more in the box, definitely didn't look the same, we shld show this one in 3d with the same slow mo mechanic" / "again update this to be the right way" | v56 long v2 (0:40, 0:58, 1:16) | SKILL.md §8b rule 13 |
 | 14 Dec | PRAISE | "The cunha vid performed amazing and we need to try and understand why and build on it" | v31 long | `docs/marketing/videos/v55-slip-part2/why-cunha-worked.md` |
 | 12 Dec | RESULT | "okay nice 240 impressions on Dele Allie 3.7% ctr. Not too impressed" | v50 long | `v50-dele/upload.md` |
 | 12 Dec | CRITICISM | "make sure not only that every change is right, but that one clip into the next is right, the joins are right, the transitions are good(like the salt/cunha one - get creative with new ones)" | v50 long v7 | `v50-dele/build/render_v4.py` |

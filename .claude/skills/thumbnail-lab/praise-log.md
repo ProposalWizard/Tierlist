@@ -12,6 +12,8 @@ Format: date · PRAISE / CRITICISM / RULE / RESULT · his exact words · which o
 
 | Date | Kind | Harry's exact words | Output | File / link |
 |---|---|---|---|---|
+| 14 Dec | RULE | "for 3 thumbnails have. 1 just mbappe doing the movement, 1 mbappe and konsa cutout and 1 be ronaldo/mbappe side by side. All with the same left side just different action" | v56 three-way Test & Compare (replaces C4): T1_move, T2_konsa, T3_ronaldo, all on the C4 left side | `.recordings/thumbs/v56-mbappe-chop/final/` |
+| 14 Dec | PICK | "and the explained thumbnail" | v56 Mbappé C4 (Cunha EXPLAINED layout) chosen over SAME MOVE / THEY ALL FALL | `results.md` |
 | 14 Dec | RULE | "now do the same for mbappe and bellingham, too narrow on those - I want the same level always" | Mbappé + Bellingham tabs (first versions) | lab artifact UMNDKLVagucvTpmci5RRiA |
 | 14 Dec | CRITICISM | "again for mbappe - we have a video very similar with our thumbnail type - how comes ur never remmeber our best protocol on the thumbnail lab" | Mbappé tab round 0 (a-j, no research, no Cunha base) | `v56-mbappe-chop/thumb-feed.json` |
 | 14 Dec | CRITICISM | "I dont rlly understand ur process on the ronaldo vid - there are ai faceless videos with this exact niche - u used the same two thumbnails for research every time and never changed ur paremeters - terrible thumbnail planning" | v42 Ronaldo tab, first version | `v42-born-ronaldo/` |

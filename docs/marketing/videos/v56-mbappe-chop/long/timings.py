@@ -11,6 +11,8 @@ REC = "/home/user/Tierlist/.recordings/v56-mbappe-chop"
 SR = 48000
 LEAD, GAP, GAP_CHAPTER, AFTER = 0.35, 0.34, 0.8, 1.6       # silence before the first line, between lines, at a chapter change, after the last
 L = json.load(open(HERE + "/lines.json"))
+# v3: extra silence before a line, for a picture beat with no voice (Harry v2 notes: the L04 rewind; the riser before the reveal)
+PAUSE = {"L03": 0.5, "L04": 0.9, "L34": 0.9}
 
 def load(p):
     out = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
@@ -69,6 +71,7 @@ def main():
         ws = words_whisper(p, text, off) if src else words_eleven(key, text, off)
         if i and chap != L[i - 1][1]:                              # a longer breath at each chapter change
             voice.append(np.zeros(int((GAP_CHAPTER - GAP) * SR), np.float32)); T += GAP_CHAPTER - GAP
+        if key in PAUSE: voice.append(np.zeros(int(PAUSE[key] * SR), np.float32)); T += PAUSE[key]
         if i == len(L) - 1:                                        # the last line gets room (§6)
             voice.append(np.zeros(int(0.2 * SR), np.float32)); T += 0.2
         dur = len(x) / SR
