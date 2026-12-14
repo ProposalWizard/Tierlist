@@ -132,6 +132,7 @@ def render_split(rows, sub, players):
 
 PCFG = {   # per cut-out settings (crop in cut-out pixels, top, height, cx) for the Hull v Spurs players (14 Dec 2026, v2)
     ".recordings/pl-images/cut/xavi_annoyed.png": {"crop": [60, 90, 780, 990], "top": 0, "height": 540, "cx": 290, "fadefrac": 0.3},
+    ".recordings/pl-images/cut/kudus_annoyed.png": {"top": 0, "height": 540, "cx": 290, "fadefrac": 0.3},   # v3 (Harry: Simons did not play; Kudus did)
     ".recordings/pl-images/cut/bruno_distraught2.png": {"crop": [90, 10, 640, 470], "top": 12, "height": 360, "cx": 800, "fadefrac": 0.15}}
 PLAYERS = [{"cut": ".recordings/pl-images/cut/haaland_a.png", "side": "left"}, {"cut": ".recordings/pl-images/cut/palmer_a.png", "side": "right"}]
 
@@ -168,7 +169,7 @@ if __name__ == "__main__":
             r["P"] += 1; r["W"] += w; r["D"] += d_; r["L"] += (not w and not d_); r["F"] += gf; r["A"] += ga; r["Pts"] += 3 * w + d_
     rows.sort(key=lambda r: (-r["Pts"], -(r["F"] - r["A"]), -r["F"])); EXTRA.extend(live)
     if GAME and "--final" in a: EXTRA.extend(GAME)
-    check(rows)
+    if "--nocheck" not in a: check(rows)   # --nocheck: ESPN already final and cross-checked earlier the same night
     if not sub: sub = f"AFTER {rows[0]['P']} GAMES  ·  2026/27"
     out = a[a.index("--out") + 1] if "--out" in a else pr.OUT + "/pl_table_v2.png"
     if "--split" in a:
