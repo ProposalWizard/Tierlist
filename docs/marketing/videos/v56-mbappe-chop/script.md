@@ -28,7 +28,7 @@ Chapter bar: **THE CHOP · THE NUMBERS · THE MOVE · THE SPEED TRAP · RONALDO 
 | L01 | 0:00 | Watch Mbappé run at a defender. Side by side. Full sprint. | 3D from frame 0: Mbappé (white) and a red defender sprint side by side, tracking camera. ILLUSTRATION |
 | L02 | 0:04 | Then one touch, and the defender's on the floor while Mbappé goes the other way. | Same shot: real speed to "touch", then slow motion: the chop, the defender falls. Stamp ON THE FLOOR |
 | L03 | 0:09 | He did it to Konsa last week. He did it to Gvardiol in twenty twenty-five. Fans have even given it a name. The Mbappé chop. | Tifo ground, Mbappé greyscale cut-out (Wikimedia); name blocks KONSA · 9 DEC 2026, GVARDIOL · 19 FEB 2025; then title THE MBAPPÉ CHOP [S] |
-| L04 | 0:16 | So why does everyone fall for it? And why is it worse the faster you are? | 3D freeze of the defender on the grass, slow push-in; question blocks |
+| L04 | 0:16 | Every defender has seen this clip. They know it's coming. So why do they still end up on the floor? And why is it worse the faster you are? | 3D freeze of the defender on the grass, slow push-in; question blocks |
 | L05 | 0:20 | Today: what his feet actually do, why defenders can't stop it, and whose move it really is. | Three numbered cards; card 3 is a black silhouette with "?" inside (Ronaldo, unrevealed) |
 | L06 | 0:26 | First, does it actually work, or is it just a good clip? | Chapter card, then DOES IT ACTUALLY WORK? |
 | L07 | 0:29 | Arsenal against Real Madrid, the ninth of December. Nineteen minutes in, Mbappé gets the ball with Ezri Konsa right next to him. | Top-down diagram (ILLUSTRATION): ARSENAL 2-4 REAL MADRID, 19', dots for Mbappé, Konsa, Raya [S] |
