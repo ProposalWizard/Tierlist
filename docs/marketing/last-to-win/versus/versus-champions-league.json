@@ -1,0 +1,86 @@
+{
+ "id": "versus-champions-league",
+ "title": [
+  "WHO WINS THE",
+  "CHAMPIONS LEAGUE?"
+ ],
+ "theme": "champions-league",
+ "trophy": "trophies/champions-league.png",
+ "favourites": [
+  "REAL MADRID",
+  "BARCELONA",
+  "BAYERN",
+  "PSG",
+  "ARSENAL",
+  "MAN CITY",
+  "LIVERPOOL",
+  "INTER"
+ ],
+ "teams": [
+  {
+   "name": "REAL MADRID",
+   "img": "badges/86.png"
+  },
+  {
+   "name": "SPORTING",
+   "img": "badges/2250.png"
+  },
+  {
+   "name": "ARSENAL",
+   "img": "badges/359.png"
+  },
+  {
+   "name": "GALATASARAY",
+   "img": "badges/432.png"
+  },
+  {
+   "name": "BAYERN",
+   "img": "badges/132.png"
+  },
+  {
+   "name": "VILLA",
+   "img": "badges/362.png"
+  },
+  {
+   "name": "INTER",
+   "img": "badges/110.png"
+  },
+  {
+   "name": "FENERBAHCE",
+   "img": "badges/436.png"
+  },
+  {
+   "name": "BARCELONA",
+   "img": "badges/83.png"
+  },
+  {
+   "name": "NAPOLI",
+   "img": "badges/114.png"
+  },
+  {
+   "name": "PSG",
+   "img": "badges/160.png"
+  },
+  {
+   "name": "DORTMUND",
+   "img": "badges/124.png"
+  },
+  {
+   "name": "MAN CITY",
+   "img": "badges/382.png"
+  },
+  {
+   "name": "ATLÉTICO",
+   "img": "badges/1068.png"
+  },
+  {
+   "name": "LIVERPOOL",
+   "img": "badges/364.png"
+  },
+  {
+   "name": "MAN UNITED",
+   "img": "badges/360.png"
+  }
+ ],
+ "caption": "16 clubs, one ring at a time. First out goes through 👀 Pick your winner BEFORE it starts and comment it 👇 Did you call it? #ChampionsLeague #UCL #Football #Knowitball"
+}
