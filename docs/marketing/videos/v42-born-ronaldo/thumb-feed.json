@@ -3,44 +3,30 @@
  "video": "What If You Were Born as Cristiano Ronaldo? (v2, about 10 min)",
  "slug": "v42-born-ronaldo",
  "media": ".recordings/thumbs/v42-born-ronaldo",
- "note": "A life story told in the second person. The thumbnail has to sell 'you, living his life' to someone who has never heard of us. Ronaldo's face does the stopping; the words do the 'you'.",
+ "note": "Round 2, built research-first (14 Dec). 41 'What if you were born as Cristiano Ronaldo?' videos went up in the last 30 days from 39 different AI faceless channels; median 100 views. 30 of the top 30 football copies are AI drawings, 0 use a real photo, and 16 copy Born in Lore's 'AGE 0 baby | grown-up' split. So: keep the format's signal (child → man, an AGE label), but make ours the only one with his REAL face, and our own drawings for the start.",
  "titles": [
   {
+   "text": "What If You Were Born as Cristiano Ronaldo? (Bought With a Debt at 12)",
+   "note": "Keeps the exact search words (38 of 41 rivals use only these words, nothing after) and adds the one fact none of them lead with, in brackets: the bracket twist is what the format's winners add ('…With 1 IN A BILLION Eyes', '…but Understood Everything'). Goes with N2 / N10."
+  },
+  {
+   "text": "You Were Born as Ronaldo: From a Tin Roof to 900 Goals",
+   "note": "The Ronaldo outliers' formula, made concrete: 'From Slums to Superstar' (848K on a 4K channel), 'The Boy Who Became…' (734K). Two true numbers from the script. Goes with N1 / N4."
+  },
+  {
+   "text": "Cristiano Ronaldo's Whole Life, Lived as You",
+   "note": "The life-story formula ('His entire life' 30M, 'The Entire History' 2.9M) plus the 'you' that makes it ours. Wins Browse more than search: it does not contain 'born as'."
+  },
+  {
    "text": "What If You Were Born as Cristiano Ronaldo?",
-   "note": "The script's title. A 'what if' about the most famous face in football; reads in one glance."
-  },
-  {
-   "text": "You Were Born as Ronaldo. Would You Take His Life?",
-   "note": "The video's last question, up front. Longer (51 characters) but it promises a choice at the end."
-  },
-  {
-   "text": "Born as Ronaldo: From Nothing to Everything",
-   "note": "Plainer; says the arc. Use if the 'what if' tests low."
-  }
- ],
- "feed": [
-  {
-   "img": ".recordings/v52-mbappe-chop/thumbs/qsNKYgx6KCg.jpg",
-   "title": "TOP 10 Cristiano Ronaldo Skills",
-   "ch": "AllAttack",
-   "views": "6.1M views",
-   "age": "5 years ago",
-   "len": "7:17"
-  },
-  {
-   "img": ".recordings/v54-live/thumb-research/img/qRLgwCXYVqc.jpg",
-   "title": "How Zidane's Real Madrid BROKE European Football",
-   "ch": "Top Bins",
-   "views": "3.3M views",
-   "age": "1 year ago",
-   "len": "14:52"
+   "note": "The old title. It is word for word the same as 38 rival videos: kept only as the baseline."
   }
  ],
  "len": "10:12",
  "thumbs": [
   {
    "id": "n1_age0_split",
-   "idea": "The niche's own signal (AGE 0 baby | grown-up, Born in Lore's split) but the grown-up is a REAL photo: in a search page of 40 cartoon copies, ours is the only real face",
+   "idea": "The niche's own signal (AGE 0 baby | grown-up, Born in Lore's split) but the grown-up is a REAL photo: in a search page of 40 cartoon copies, ours is the only real face. Right label is AGE 41, not 900 GOALS: a rival (Born for Success) already uses 'AGE 0 / 900 GOALS'",
    "bg": [
     "#c8102e",
     "#2a0006"
@@ -97,7 +83,7 @@
      "size": 150
     },
     {
-     "t": "900 GOALS",
+     "t": "AGE 41",
      "x": 1250,
      "y": 24,
      "anchor": "tr",
@@ -167,30 +153,15 @@
      "size": 140
     },
     {
-     "t": "€25K|DEBT",
-     "x": 40,
+     "t": "€25K DEBT",
+     "x": 1260,
      "y": 700,
-     "anchor": "bl",
-     "w": 430,
-     "size": 130,
+     "anchor": "br",
+     "w": 600,
+     "size": 120,
      "color": "#ffd400",
      "font": "anton",
      "stroke": 9
-    }
-   ],
-   "arrows": [
-    {
-     "from": [
-      330,
-      520
-     ],
-     "to": [
-      400,
-      420
-     ],
-     "bend": -40,
-     "color": "#ffd400",
-     "w": 14
     }
    ]
   },
@@ -247,8 +218,8 @@
       250
      ],
      "to": [
-      395,
-      400
+      330,
+      345
      ],
      "bend": -70,
      "color": "#ff2a2a",
@@ -296,16 +267,11 @@
    },
    "layers": [
     {
-     "cut": ".recordings/thumbs/_photos/raw/cr_scores_kneel.jpg",
-     "h": 820,
-     "cx": 960,
-     "bottom": 760,
-     "crop": [
-      0.0,
-      0.0,
-      1.0,
-      0.78
-     ]
+     "cut": ".recordings/v42/raw/ronaldo_por.png",
+     "h": 980,
+     "cx": 950,
+     "bottom": 1000,
+     "pop": 0.06
     }
    ],
    "text": [
@@ -321,10 +287,10 @@
     },
     {
      "t": "EVERYTHING",
-     "x": 1255,
-     "y": 650,
+     "x": 1260,
+     "y": 700,
      "anchor": "br",
-     "w": 560,
+     "w": 480,
      "size": 110,
      "color": "#ffd400",
      "font": "anton",
@@ -592,7 +558,7 @@
      "size": 110
     },
     {
-     "t": "AGE 39",
+     "t": "AGE 41",
      "x": 1250,
      "y": 24,
      "anchor": "tr",
@@ -656,16 +622,16 @@
    "arrows": [
     {
      "from": [
-      260,
-      330
+      330,
+      300
      ],
      "to": [
-      330,
-      470
+      590,
+      500
      ],
-     "bend": -50,
+     "bend": -70,
      "color": "#ffd400",
-     "w": 16
+     "w": 18
     }
    ]
   },
@@ -737,16 +703,16 @@
  ],
  "top3": [
   {
-   "id": "a_would_you",
-   "reason": "The face fills the right half and the 2 yellow words read at 360 px; it asks the same question as the title, so the pair works as one hook."
+   "id": "n1_age0_split",
+   "reason": "Speaks the niche's own language (AGE 0 baby | the man), so a searcher knows the format at a glance, but it is the only one of the 41 with his real face. 3 words."
   },
   {
-   "id": "b_born_nothing",
-   "reason": "Warm red stands out in a dark feed and the young, cheeky Ronaldo is a face strangers have seen less; the words set up the story."
+   "id": "n8_split_face",
+   "reason": "The biggest child-to-man contrast at 360 px: two faces, both huge, one drawn and one real. Goal Zone's split face did 2.9M."
   },
   {
-   "id": "c_not_planned",
-   "reason": "The most different in the feed: grey face, red stamp. A fact most fans don't know, so it makes a stranger curious."
+   "id": "n2_age12_debt",
+   "reason": "The split again, but with the video's first line: 12, on a plane, a debt. A fact none of the rivals put on the thumbnail; pairs with title 1."
   }
  ],
  "retired": [
@@ -782,5 +748,45 @@
    "id": "i_live_it",
    "idea": "Face centred and huge, words on top like a film poster"
   }
- ]
+ ],
+ "niche": {
+  "pools": [
+   "niche",
+   "football_bornas"
+  ],
+  "per_pool": [
+   30,
+   15
+  ],
+  "n": 4,
+  "search": "raw/01.json",
+  "query": "what if you were born as ronaldo",
+  "at": 3,
+  "date": "14 Dec 2026",
+  "rows": 10,
+  "sheets": {
+   "niche": "Top 30 of the whole niche (born-as / your-life-as / Ronaldo life story), by views a day",
+   "football_bornas": "Top 30 football 'born as' videos: every one is an AI drawing, and the AGE 0 split is everywhere",
+   "outliers": "Top 30 by views per subscriber (channels with 300+ subs): the videos that beat their channel size"
+  },
+  "findings": [
+   "437 long videos from 28 searches. The exact niche, 'What if you were born as Cristiano Ronaldo?', is 41 videos from 39 channels, 40 of them under 30 days old, median 100 views. It is a crowd of new AI channels, not a proven winner.",
+   "The football 'born as' videos (117) have a median of 7 views a day. The best Ronaldo one (Cradle to GOAT) does 194 a day.",
+   "The demand is the Ronaldo life story: 31 life-story videos, median 1.4M views, 2,750 views a day (FDOR 'The Full Story of Cristiano Ronaldo' 50M).",
+   "The format's winners are not football: Born in Lore (Harry's reference channel) 'Born as Ghost' 7.6M, Miko '100x Gravity' 3.4M in 2 days.",
+   "Art: 25 of the top 30 niche thumbnails are drawings; 30 of 30 football copies are AI drawings; 0 of 30 use a real photo.",
+   "Split 'young | grown-up': 16 of the top 30 football copies, 8 of them the exact 'AGE 0 baby in a cot' panel. Number labels (AGE 0, AGE 12, years): 12 of 30.",
+   "Words: 27 of the top 30 niche thumbnails use 4 words or fewer (median 3).",
+   "The Ronaldo videos that beat their channel size (20x subs or more): 6 of 9 show a poor child or poor place next to the rich man ('From Nothing to Everything' 222x, Pungoe 131x, Goal Zone 43x)."
+  ],
+  "brief": [
+   "Show the start AND the end in one frame: the child (or his house) on the left, the man on the right. Time reads left to right.",
+   "The man is his REAL face (a Commons photo, cut out). It is the one thing none of the 41 rivals have.",
+   "The child is OUR drawing from the video (the cot in Santo António, the boy on the plane, the crying boy), grey and poor; the man side is warm and saturated.",
+   "3 words or fewer, plus an AGE or year label: the label is the format's signal.",
+   "One true, specific fact beats a vague word: AGE 12 + €25K DEBT, CRYBABY. Check the rivals' words first: 'AGE 0 / 900 GOALS' is already taken (Born for Success).",
+   "Never an AI-drawn Ronaldo face (the 'cartoon Ronaldo' every rival uses, and our own rule since v1).",
+   "Test every option at 360 px between real niche videos, a different set each time, and in the real search page."
+  ]
+ }
 }
