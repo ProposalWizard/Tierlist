@@ -179,3 +179,6 @@ Chapter bar: **THE SLIP · THE RULE · THE TURN · BELLINGHAM · THE PENALTY · 
 ### Rights
 3D men are ours, marked ILLUSTRATION. No match video. Real faces are cut-outs from press/Wikimedia photos, never
 generated or altered, kept in `.recordings/` only. Any broadcast still is credited "Broadcast still, for analysis".
+
+## Parked thumbnail idea (Harry, 14 Dec 2026: "no for now but save that")
+- AI real-emotion faces on Higgsfield (~1 credit each), allowed since RUL-KIB-014: e.g. the player mid-fall screaming / crying / shocked, instead of the calm press-photo stare. The thumbnail lab's current options are mostly stares; this is the next thing to try if click rate stays ~2.5%.

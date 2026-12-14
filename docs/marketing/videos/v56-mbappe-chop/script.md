@@ -95,3 +95,6 @@ chop work. The second twist: the move isn't his; it is his idol's. De-AI check (
 All football action is our own 3D, marked ILLUSTRATION. Real photos: Mbappé (Wikimedia Commons, France) and Ronaldo
 (Wikimedia Commons, Real Madrid, 2012), cut out, greyscale print look, credited on screen, kept in `.recordings/` only.
 No match video, no broadcast stills, no AI-made or altered faces, no X videos downloaded.
+
+## Parked thumbnail idea (Harry, 14 Dec 2026: "no for now but save that")
+- AI real-emotion faces on Higgsfield (~1 credit each), allowed since RUL-KIB-014: e.g. the player mid-fall screaming / crying / shocked, instead of the calm press-photo stare. The thumbnail lab's current options are mostly stares; this is the next thing to try if click rate stays ~2.5%.

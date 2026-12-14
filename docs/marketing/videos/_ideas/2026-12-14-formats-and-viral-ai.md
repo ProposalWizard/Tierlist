@@ -365,3 +365,6 @@ Episode 4 ties the series to the game (and the site) without saying "play our ga
 **Before the first paid generation:** (a) Harry says "go" on Higgsfield (RUL-3D-002 is still live), (b) a Brain note records that real-player likeness is allowed for viral work, with the AI label rule, (c) make the 11 stills first (~33 credits) and show them to Harry before any video is generated.
 
 **For the format gap without AI, build M1 "Tier list debate" next.** It costs nothing, uses our own site, and makes the most comments.
+
+## Parked by Harry, 14 Dec 2026 ("no for now but save that in those concepts files")
+- **Abandoned Football stills on Higgsfield:** the first step is the 11 stills (~33 credits), shown to Harry before any video. Not approved yet; ask again when we pick the next viral build.

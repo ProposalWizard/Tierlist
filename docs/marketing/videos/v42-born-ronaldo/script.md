@@ -796,3 +796,6 @@ Everything is drawn in code. No AI pictures, no photos, no crests or logos. File
 | Teleprompter | `python3 teleprompter.py out.mp4 [speed] [mirror]` | scrolls at the guide voice's pace, with pauses and camera cues |
 
 Harry's on-camera spots are yellow cards that say "HARRY ON CAMERA" with the line before them. Swap in his clips in the edit.
+
+## Parked thumbnail idea (Harry, 14 Dec 2026: "no for now but save that")
+- AI real-emotion faces on Higgsfield (~1 credit each), allowed since RUL-KIB-014: e.g. the player mid-fall screaming / crying / shocked, instead of the calm press-photo stare. The thumbnail lab's current options are mostly stares; this is the next thing to try if click rate stays ~2.5%.

@@ -201,6 +201,18 @@ async def main(cmd, *args):
             elif t == 'version_stack': out = await fr.sdk.version_stacks.copy(A, aid, data=VersionStackCopyParamsData(parent_id=d))
             else: raise SystemExit('cp copies files and version stacks only')
             print('copied', t, r.name, '->', dest, getattr(getattr(out, 'data', None), 'id', ''))
+    elif cmd == 'stack':     # stack <old id> <new id>: put a new version on top of the old file/stack (same folder)
+        told, rold = await kind_of(fr, kb, args[0]); tnew, rnew = await kind_of(fr, kb, args[1]); assert tnew == 'file'
+        if told == 'version_stack': await fr.sdk.files.move(A, args[1], data=FileMoveParamsData(parent_id=args[0])); print('added', rnew.name, 'on top of', rold.name)
+        else:
+            pid = rold.parent_id
+            out = await fr.sdk.version_stacks.create(A, pid, data=VersionStackCreateParamsData(file_ids=[args[0], args[1]]))
+            print('stacked', rold.name, '+', rnew.name, out.data.id)
+    elif cmd == 'rmdir':     # rmdir <folder id>: removes a folder ONLY if it is empty (never anything with files in it)
+        t, r = await kind_of(fr, kb, args[0]); assert t == 'folder'
+        kids = [a async for a in await fr.sdk.folders.index(A, args[0])]
+        if kids: raise SystemExit(f'not empty ({len(kids)} items), left alone: {r.name}')
+        await fr.sdk.folders.delete(A, args[0]); print('removed empty folder', r.name)
     elif cmd == 'rename':
         from frameio.folders import FolderUpdateParamsData
         from frameio.files import FileUpdateParamsData
