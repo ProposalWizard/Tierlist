@@ -9,6 +9,11 @@
   "ring": "N18_BR63_L30-45.json",
   "seed": 98
  },
+ "champions-league-banned": {
+  "penalty": 0.62,
+  "ring": "N36_BR49_L30-45.json",
+  "seed": 1087
+ },
  "champions-league-winner": {
   "penalty": 0.23,
   "ring": "N36_BR49_L30-45.json",
@@ -29,15 +34,30 @@
   "ring": "N20_BR63_L30-45.json",
   "seed": 577
  },
+ "fa-cup-winner": {
+  "penalty": 1.99,
+  "ring": "N24_BR60_L30-45.json",
+  "seed": 1169
+ },
  "la-liga-relegated": {
   "penalty": 1.76,
   "ring": "N20_BR63_L30-45.json",
   "seed": 924
  },
+ "la-liga-winner": {
+  "penalty": 4.13,
+  "ring": "N20_BR63_L30-45.json",
+  "seed": 263
+ },
  "ligue-1-relegated": {
   "penalty": 2.3,
   "ring": "N18_BR63_L30-45.json",
   "seed": 1453
+ },
+ "premier-league-billion-january": {
+  "penalty": 3.98,
+  "ring": "N20_BR63_L30-45.json",
+  "seed": 241
  },
  "premier-league-invincible": {
   "penalty": 3.98,
@@ -93,5 +113,10 @@
   "penalty": 2.18,
   "ring": "N20_BR63_L30-45.json",
   "seed": 374
+ },
+ "world-cup-2030-winner": {
+  "penalty": 0.93,
+  "ring": "N48_BR42_L30-45.json",
+  "seed": 51
  }
 }

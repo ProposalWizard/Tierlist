@@ -104,6 +104,26 @@
   "026": {
    "key": "ltw:europe-giants-ucl",
    "title": "Legend Edition UCL Winner"
+  },
+  "027": {
+   "key": "ltw:premier-league-invincible",
+   "title": "Premier League Invincibles"
+  },
+  "028": {
+   "key": "ltw:premier-league-billion-january",
+   "title": "Premier League £1 Billion January"
+  },
+  "029": {
+   "key": "ltw:fa-cup-winner",
+   "title": "FA Cup Winner"
+  },
+  "030": {
+   "key": "ltw:champions-league-banned",
+   "title": "Champions League Banned From Europe"
+  },
+  "031": {
+   "key": "ltw:world-cup-2030-winner",
+   "title": "World Cup 2030 Winner"
   }
  }
 }

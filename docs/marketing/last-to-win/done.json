@@ -1,11 +1,16 @@
 {
  "_versions": {
   "bundesliga-relegated": 1,
+  "champions-league-banned": 1,
   "champions-league-winner": 1,
   "europe-giants-relegated": 2,
   "europe-giants-ucl": 1,
+  "fa-cup-winner": 1,
   "la-liga-relegated": 2,
-  "premier-league-winner": 1
+  "premier-league-billion-january": 1,
+  "premier-league-invincible": 1,
+  "premier-league-winner": 1,
+  "world-cup-2030-winner": 1
  },
  "bundesliga-relegated": {
   "last": "DORTMUND",
@@ -13,6 +18,13 @@
   "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/1a07e3c2-8fc1-47e2-924d-603b821e0871",
   "name": "The Last To Stay Gets Relegated - Dortmund",
   "seed": 98
+ },
+ "champions-league-banned": {
+  "last": "MAN CITY",
+  "length": 35.17,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/42eb82ab-d23d-454d-91e4-70c944425ebe",
+  "name": "030 - Champions League Banned From Europe - v1.mp4",
+  "seed": 1087
  },
  "champions-league-winner": {
   "last": "BAYERN",
@@ -42,6 +54,13 @@
   "name": "026 - Legend Edition UCL Winner - v1.mp4",
   "seed": 577
  },
+ "fa-cup-winner": {
+  "last": "SPURS",
+  "length": 34.27,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/04c70659-fcd2-44f5-bba8-a65daf3dab6e",
+  "name": "029 - FA Cup Winner - v1.mp4",
+  "seed": 1169
+ },
  "la-liga-relegated": {
   "last": "REAL MADRID",
   "length": 36.69,
@@ -55,6 +74,20 @@
   "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/f7d492ea-1dec-4a62-bc7a-7e8353183f57",
   "name": "The Last To Stay Gets Relegated - Lyon",
   "seed": 1453
+ },
+ "premier-league-billion-january": {
+  "last": "ARSENAL",
+  "length": 31.46,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/2ea55e0f-6f0f-42e9-8b24-286a434ea76e",
+  "name": "028 - Premier League \u00a31 Billion January - v1.mp4",
+  "seed": 241
+ },
+ "premier-league-invincible": {
+  "last": "CHELSEA",
+  "length": 34.72,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/7f335379-fd7e-400f-941d-df07ffa45d22",
+  "name": "027 - Premier League Invincibles - v1.mp4",
+  "seed": 93
  },
  "premier-league-points-deduction": {
   "last": "MAN CITY",
@@ -118,5 +151,12 @@
   "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/95de19f8-42bd-4003-9c7d-d79732369e4f",
   "name": "The Last To Stay Gets Relegated - Napoli",
   "seed": 374
+ },
+ "world-cup-2030-winner": {
+  "last": "NETHERLANDS",
+  "length": 36.35,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/b317c3e3-643f-40a6-a0a8-1e91c129d17e",
+  "name": "031 - World Cup 2030 Winner - v1.mp4",
+  "seed": 51
  }
 }
