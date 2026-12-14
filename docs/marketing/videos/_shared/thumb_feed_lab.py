@@ -8,11 +8,19 @@ Add a video = make <video folder>/thumb-feed.json (see thumb_feed_make.py for th
 reads tab, video, slug, note, titles, feed, len, top3), render it with thumb_feed_make.py, add the folder to
 "tabs" in thumb-feed-tabs.json, run this, publish.
 
+NICHE MODE (Harry, 14 Dec 2026: "you used the same two thumbnails for research every time"). If thumb-feed.json has
+"niche": {"pools": ["niche", "football_bornas"], "per_pool": [30, 15], "n": 4, "search": "raw/01.json",
+"query": "...", "at": 3, "sheets": ["niche", "football_bornas"], "brief": [...], "findings": [...]},
+every option's feed row gets a DIFFERENT seeded random set of real niche videos from yt_niche.py's niche.json
+(.recordings/thumbs/<slug>/niche/), and the tab adds a search-results page for the query with our video at
+position "at" (the option shown is switchable). The old fixed "feed" list is only used without "niche".
+
 Writes <out>/index.html + img/ (1280 full + 720 feed copies, JPEG), and copies each video's top 3 as PNG to
 .recordings/thumbs/<slug>/recommended/ (for Frame.io). Images stay in .recordings/, never in git.
 The last line printed is the files map for publishing as an artifact.
 """
-import html, json, os, shutil, sys
+import html, json, os, random, re, shutil, sys
+import datetime as dt
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -46,6 +54,34 @@ def pic(src, name, full=True):
     return f, g
 
 
+def sheet(src, name):
+    f = f"img/{name}.jpg"
+    im = Image.open(P(src)).convert("RGB")
+    im.thumbnail((1600, 1600))
+    im.save(os.path.join(out, f), quality=80)
+    files[f] = os.path.join(out, f)
+    return f
+
+
+def _k(n):
+    return f"{n/1e6:.1f}M" if n >= 1e6 else f"{n/1e3:.0f}K" if n >= 1e3 else str(int(n))
+
+
+def _age(days):
+    for n, w in ((365, "year"), (30, "month"), (7, "week"), (1, "day")):
+        if days >= n:
+            c = int(days // n)
+            return f"{c} {w}{'s' if c > 1 else ''} ago"
+    return "today"
+
+
+def _len(d):
+    d = (d or "").split(":")
+    while len(d) > 2 and d[0] in ("00", "0"):
+        d = d[1:]
+    return ":".join([d[0].lstrip("0") or "0"] + d[1:]) if d and d[0] else ""
+
+
 def card(img, title, ch, meta, length, ours=False):
     av = '<span class="av k">K</span>' if ours else f'<span class="av">{E(ch[:1])}</span>'
     return (f'<div class="yt{" ours" if ours else ""}"><div class="th"><img src="{img}" alt="" loading="lazy"><span class="len">{E(length)}</span></div>'
@@ -58,9 +94,26 @@ for folder in cfg["tabs"]:
     slug, media = v["slug"], P(v["media"])
     top = {t["id"]: (i + 1, t["reason"]) for i, t in enumerate(v.get("top3", []))}
     nb = []
-    for j, n in enumerate(v.get("feed", [])):
-        f, _ = pic(n["img"], f"{slug}_feed{j}", full=False)
-        nb.append(card(f, n["title"], n["ch"], f'{n["views"]} · {n["age"]}', n.get("len", "")))
+    NI = v.get("niche")
+    ncard = {}
+    if NI:
+        nb_dir = os.path.join(REPO, ".recordings/thumbs", slug, "niche")
+        NV = {x["id"]: x for x in json.load(open(os.path.join(nb_dir, "niche.json")))["videos"]}
+        G = json.load(open(os.path.join(nb_dir, "groups.json")))
+        pool = []
+        for g, n in zip(NI["pools"], NI["per_pool"]):
+            pool += [i for i in G[g] if i not in pool and os.path.exists(os.path.join(nb_dir, "img", i + ".jpg"))][:n]
+
+        def ncard_of(i):
+            if i not in ncard:
+                x = NV[i]
+                f, _ = pic(os.path.join(nb_dir, "img", i + ".jpg"), f"n_{i}", full=False)
+                ncard[i] = card(f, x["title"], x["channel"], f'{_k(x["views"])} views · {_age(x["age_days"])}', _len(x["duration"]))
+            return ncard[i]
+    else:
+        for j, n in enumerate(v.get("feed", [])):
+            f, _ = pic(n["img"], f"{slug}_feed{j}", full=False)
+            nb.append(card(f, n["title"], n["ch"], f'{n["views"]} · {n["age"]}', n.get("len", "")))
     first = v["titles"][0]["text"]
     opts, toprow = [], {}
     rec_dir = os.path.join(REPO, ".recordings/thumbs", slug, "recommended")
@@ -71,6 +124,9 @@ for folder in cfg["tabs"]:
             continue
         f, g = pic(src, f"{slug}_{t['id']}")
         ours = card(f, first, "Knowitball", "New", v.get("len", ""), ours=True)
+        if NI:
+            pick = random.Random(t["id"]).sample(pool, NI.get("n", 4))
+            nb = [ncard_of(i) for i in pick]
         row = (nb[0] if nb else "") + ours + "".join(nb[1:])
         words = " / ".join(x["t"].replace("|", " ") for x in t.get("text", [])) or t.get("stamp", {}).get("t", "")
         rk = top.get(t["id"])
@@ -88,12 +144,35 @@ for folder in cfg["tabs"]:
                    for n, (f, t, w, r) in sorted(toprow.items()))
     titles = "".join(f'<li><button type="button" class="tbtn{" on" if i == 0 else ""}" data-t="{E(x["text"])}">{E(x["text"])}</button><span>{E(x.get("note", ""))}</span></li>'
                      for i, x in enumerate(v["titles"]))
+    research, feedhint = "", "Each row is a phone-size home feed (360 px cards) with two real videos from this topic beside ours. Swipe the row. Open \"Full size\" for 1280 × 720."
+    if NI:
+        feedhint = (f"Each row is a phone-size home feed (360 px cards). The {NI.get('n', 4)} videos around ours are a DIFFERENT random draw for every row, "
+                    f"from the top {len(pool)} real videos of this niche (the winners and the {NI['per_pool'][-1]} best football copies). Swipe the row. Open \"Full size\" for 1280 × 720.")
+        sr = [x for x in json.load(open(os.path.join(nb_dir, NI["search"]))) if x.get("type") == "video" and x.get("id") in NV][:NI.get("rows", 10)]
+        def srow(x):
+            f, _ = pic(os.path.join(nb_dir, "img", x["id"] + ".jpg"), f"n_{x['id']}", full=False) if os.path.exists(os.path.join(nb_dir, "img", x["id"] + ".jpg")) else (None, None)
+            y = NV[x["id"]]
+            return f'<div class="sr"><div class="th"><img src="{f}" alt=""><span class="len">{E(_len(y["duration"]))}</span></div><div class="srm"><p class="tt">{E(y["title"])}</p><p class="ch">{_k(y["views"])} views · {_age(y["age_days"])}</p><p class="ch">{E(y["channel"])} · {_k(y["subs"])} subscribers</p></div></div>'
+        ids = [t["id"] for t in v["thumbs"] if os.path.exists(os.path.join(media, t["id"] + ".jpg"))]
+        ours_sr = (f'<div class="sr ours"><div class="th"><img id="sr-{slug}" src="img/{slug}_{ids[0]}_720.jpg" alt=""><span class="len">{E(v.get("len", ""))}</span></div>'
+                   f'<div class="srm"><p class="tt" data-ours>{E(first)}</p><p class="ch">New</p><p class="ch">Knowitball</p></div></div>')
+        rows = [srow(x) for x in sr]
+        rows.insert(NI.get("at", 3) - 1, ours_sr)
+        picks = "".join(f'<button type="button" class="pk{" on" if i == 0 else ""}" data-img="img/{slug}_{tid}_720.jpg" data-to="sr-{slug}">{E(tid.split("_", 1)[0].upper())}</button>' for i, tid in enumerate(ids))
+        sheets = "".join(f'<figure><img src="{sheet(os.path.join(nb_dir, "sheet_" + g + ".jpg"), f"{slug}_sheet_{g}")}" alt="Contact sheet: {E(g)}" loading="lazy"><figcaption>{E(c)}</figcaption></figure>'
+                         for g, c in NI.get("sheets", {}).items())
+        research = (f'<h3 class="sh">What the niche research found</h3><ul class="find">{"".join(f"<li>{E(x)}</li>" for x in NI.get("findings", []))}</ul>'
+                    f'<h3 class="sh">The new brief</h3><ol class="find">{"".join(f"<li>{E(x)}</li>" for x in NI.get("brief", []))}</ol>'
+                    f'<details><summary>Contact sheets: the real thumbnails, ranked by views a day</summary>{sheets}</details>'
+                    f'<h3 class="sh">Search: “{E(NI["query"])}”</h3><p class="hint">The real top {len(sr)} results for this search (Apify, {E(NI.get("date", ""))}), with ours at number {NI.get("at", 3)}. Tap an option to put it in.</p>'
+                    f'<div class="pks">{picks}</div><div class="srl">{"".join(rows)}</div>')
     tabs.append(f'<button type="button" role="tab" class="tab" data-tab="{slug}">{E(v["tab"])}</button>')
     panels.append(f'''<section class="panel" id="tab-{slug}" data-slug="{slug}" role="tabpanel" hidden>
 <h2>{E(v['video'])}</h2><p class="lead">{E(v.get('note', ''))}</p>
 <h3 class="sh">Recommended top 3</h3><div class="tops">{tops}</div>
 <h3 class="sh">Titles</h3><p class="hint">Tap one to put it under every option below.</p><ul class="titles">{titles}</ul>
-<h3 class="sh">All {len(opts)} options in the feed</h3><p class="hint">Each row is a phone-size home feed (360 px cards) with two real videos from this topic beside ours. Swipe the row. Open "Full size" for 1280 × 720.</p>
+{research}
+<h3 class="sh">All {len(opts)} options in the feed</h3><p class="hint">{feedhint}</p>
 {''.join(opts)}</section>''')
 
 page = f'''<title>{E(cfg['title'])}</title>
@@ -151,11 +230,20 @@ body::before{{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-are
 details{{margin-top:10px}}summary{{cursor:pointer;color:var(--mut);font-size:14px;min-height:32px}}
 details img{{display:block;width:100%;max-width:1280px;margin-top:8px;border-radius:8px}}
 .foot{{color:var(--mut);font-size:13px;margin-top:30px}}
+.find{{margin:0;padding-left:22px;max-width:80ch}}.find li{{margin:4px 0}}
+figure{{margin:10px 0}}figure img{{display:block;width:100%;border-radius:8px}}figcaption{{color:var(--mut);font-size:14px;margin-top:4px}}
+.pks{{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}}
+.pk{{font:700 14px/1 system-ui,sans-serif;background:var(--card);color:var(--ink);border:1px solid #3a3f42;border-radius:16px;padding:8px 11px;min-height:36px;cursor:pointer}}
+.pk.on{{background:var(--y);color:#111;border-color:var(--y)}}
+.srl{{background:var(--fbg);border-radius:14px;padding:12px;display:grid;gap:14px;max-width:560px}}
+.sr{{font-family:Roboto,system-ui,sans-serif}}.sr .th img{{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px}}
+.sr.ours{{outline:3px solid var(--y);outline-offset:4px;border-radius:12px}}
+.srm{{padding:8px 2px 0}}
 </style>
 <div class="band"><h1>{E(cfg['title'])}</h1><p class="lead">{E(cfg['why'])}</p>
 <div class="bar" role="tablist">{''.join(tabs)}<button type="button" class="mode" id="mode">Feed: dark</button></div>
 {''.join(panels)}
-<p class="foot">Faces are real press and Wikimedia Commons photos, cut out, never AI-made or AI-altered. Feed neighbours are real YouTube thumbnails from our research, for scale only.</p></div>
+<p class="foot">Faces are real press and Wikimedia Commons photos, cut out, never AI-made or AI-altered. Drawn scenes are our own drawings from the video. Feed and search neighbours are real YouTube thumbnails from our niche research (Apify), for comparison only.</p></div>
 <script>
 {{
 const tabs=[...document.querySelectorAll('.tab')],panels=[...document.querySelectorAll('.panel')];
@@ -172,6 +260,10 @@ document.querySelectorAll('.panel').forEach(p=>p.querySelectorAll('.tbtn').forEa
   p.querySelectorAll('.tbtn').forEach(x=>x.classList.toggle('on',x===b));
   p.querySelectorAll('[data-ours]').forEach(x=>x.textContent=b.dataset.t);
 }})));
+document.querySelectorAll('.pk').forEach(b=>b.addEventListener('click',()=>{{
+  b.parentNode.querySelectorAll('.pk').forEach(x=>x.classList.toggle('on',x===b));
+  document.getElementById(b.dataset.to).src=b.dataset.img;
+}}));
 const m=document.getElementById('mode');
 m.addEventListener('click',()=>{{const l=document.documentElement.classList.toggle('light-feed');m.textContent='Feed: '+(l?'light':'dark');}});
 window.addEventListener('resize',()=>{{const p=panels.find(p=>!p.hidden);if(p)centre(p);}});
