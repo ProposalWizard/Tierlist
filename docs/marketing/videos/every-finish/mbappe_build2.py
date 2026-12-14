@@ -4,8 +4,8 @@
 # Awards = individual honours that come with a physical trophy (Ligue 1 top scorer has none, so it is not shown).
 import json,os,subprocess,sys,numpy as np,wave
 R=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..'));HERE=os.path.join(R,'batch','mbappe');T=os.path.join(R,'tally')
-TR='/home/user/Tierlist/.recordings/last-to-win/assets/trophies/';t_=lambda *s:[TR+x+'.png' for x in s]
-H1='ligue-1-hexagoal';CDF='coupe-de-france';CDL='coupe-de-la-ligue';TDC='trophee-des-champions'
+t_=lambda *s:list(s)   # drawn icons (Harry 14 Dec: "all drawn"), keys of TK in rows_stack.html
+H1='ligue-1';CDF='coupe-de-france';CDL='coupe-de-la-ligue';TDC='trophee-des-champions'
 S=[('15/16',1,1,'monaco',[],[]),
    ('16/17',15,8,'monaco',[H1],[]),
    ('17/18',13,8,'psg',[H1,CDF,CDL,'world-cup'],['golden-boy','wc-young-player','kopa-trophy']),
