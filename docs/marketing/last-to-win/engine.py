@@ -56,7 +56,7 @@ VMIN, VMAX = float(os.environ.get("VMIN", 300)), float(os.environ.get("VMAX", 92
 WALL_E = float(os.environ.get("WALL_E", 1.1))
 HITS = []                               # (t, x, y) of every wall hit, for the small flash
 EXIT_V = 320.0
-GAP = float(os.environ.get("GAP", 32 if N >= 18 else max(20.0, round(32 * math.sqrt(N / 20), 1))))   # small groups: a narrower gap, or they all escape in under 30 s  # one fixed gap (v35, Harry 7 Dec: "let's not do the hole getting bigger thing")
+GAP = float(os.environ.get("GAP", 32 if N >= 8 else 26))   # measured 14 Dec: 32 gives 18-25 usable 30-45 s runs per 300 for 8-12 teams (with the small-group pacing below); 7 teams needs 26. One fixed gap (v35, Harry 7 Dec)
 
 # ------------------------------------------------------------------ the watch-time rule (Harry 11 Dec, set before any run; tightened the same day)
 SPEC = dict(total=tuple(CFG.get("length", (30.0, 45.0))) if CFG else (30.0, 45.0), card=2.8, first=1.2, max_wait_5plus=2.5, min_gap_6to2=1.4, three_left=(2.5, 6.0), duel=(3.0, 6.0), four_left=4.5)   # Harry 11 Dec: "it can be 40 seconds"; round 2 adds the 4-left limit
@@ -471,6 +471,9 @@ def penalty(e):
     return round(p, 2)
 
 RELAX = dict(first=2.0, max_wait_5plus=3.5, min_gap_6to2=0.8, three_left=(1.5, 8.0), duel=(2.0, 8.5), four_left=7.0)
+if N <= 12:   # small groups: only 6-11 exits, so the 2.5 s pacing rules cap the run under 30 s; each exit is a bigger moment, so allow a longer build-up
+    SPEC.update(max_wait_5plus=4.5, three_left=(3.0, 9.0), duel=(3.5, 9.0), four_left=7.5)
+    RELAX = dict(first=2.5, max_wait_5plus=6.0, min_gap_6to2=0.8, three_left=(2.0, 11.0), duel=(2.5, 11.0), four_left=10.0)
 def _near_one(s):
     strict = dict(SPEC); SPEC.update(RELAX); SPEC["total"] = (strict["total"][0] - 4, strict["total"][1] + 4)
     try: r = simulate(s, scan=True)
@@ -479,7 +482,7 @@ def _near_one(s):
     if r[4] is None or len(e) != N - 1: return None
     return [s, penalty(e), round(e[-1] + SPEC["card"], 1)]
 
-SEEDS = D + f"/seeds/N{N}_BR{BR}_L{int(SPEC['total'][0])}-{int(SPEC['total'][1])}" + (f"_G{GAP:g}" if GAP != 32 else "") + ".json"
+SEEDS = D + f"/seeds/N{N}_BR{BR}_L{int(SPEC['total'][0])}-{int(SPEC['total'][1])}" + (f"_G{GAP:g}" if GAP != 32 else "") + ("_S2" if N <= 12 else "") + ".json"
 def seed_list(upto=1500):
     if os.path.exists(SEEDS): return json.load(open(SEEDS))
     os.makedirs(D + "/seeds", exist_ok=True); out = []

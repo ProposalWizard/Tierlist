@@ -4,6 +4,16 @@
   "ring": "N20_BR63_L30-45.json",
   "seed": 289
  },
+ "argentina-winner": {
+  "penalty": 1.08,
+  "ring": "N30_BR53_L30-45.json",
+  "seed": 61
+ },
+ "brasileirao-winner": {
+  "penalty": 4.75,
+  "ring": "N20_BR63_L30-45.json",
+  "seed": 182
+ },
  "bundesliga-relegated": {
   "penalty": 3.71,
   "ring": "N18_BR63_L30-45.json",
@@ -24,10 +34,30 @@
   "ring": "N36_BR49_L30-45.json",
   "seed": 1385
  },
+ "championship-hollywood": {
+  "penalty": 2.05,
+  "ring": "N24_BR60_L30-45.json",
+  "seed": 988
+ },
  "championship-promoted": {
   "penalty": 1.74,
   "ring": "N24_BR60_L30-45.json",
   "seed": 1218
+ },
+ "championship-relegated": {
+  "penalty": 2.07,
+  "ring": "N24_BR60_L30-45.json",
+  "seed": 1052
+ },
+ "efl-best-club": {
+  "penalty": 0.38,
+  "ring": "N72_BR35_L30-45.json",
+  "seed": 733
+ },
+ "eredivisie-winner": {
+  "penalty": 4.43,
+  "ring": "N18_BR63_L30-45.json",
+  "seed": 555
  },
  "europa-league-winner": {
   "penalty": 0.74,
@@ -59,6 +89,26 @@
   "ring": "N20_BR63_L30-45.json",
   "seed": 263
  },
+ "league-one-promoted": {
+  "penalty": 2.15,
+  "ring": "N24_BR60_L30-45.json",
+  "seed": 525
+ },
+ "league-two-promoted": {
+  "penalty": 2.17,
+  "ring": "N24_BR60_L30-45.json",
+  "seed": 1014
+ },
+ "liga-mx-winner": {
+  "penalty": 4.19,
+  "ring": "N18_BR63_L30-45.json",
+  "seed": 583
+ },
+ "liga-portugal-winner": {
+  "penalty": 4.52,
+  "ring": "N18_BR63_L30-45.json",
+  "seed": 1344
+ },
  "ligue-1-relegated": {
   "penalty": 2.3,
   "ring": "N18_BR63_L30-45.json",
@@ -68,6 +118,11 @@
   "penalty": 4.16,
   "ring": "N18_BR63_L30-45.json",
   "seed": 1127
+ },
+ "mls-winner": {
+  "penalty": 0.87,
+  "ring": "N30_BR53_L30-45.json",
+  "seed": 1078
  },
  "premier-league-billion-january": {
   "penalty": 3.98,
@@ -124,6 +179,11 @@
   "ring": "N20_BR63_L30-45.json",
   "seed": 497
  },
+ "saudi-pro-league-winner": {
+  "penalty": 4.18,
+  "ring": "N18_BR63_L30-45.json",
+  "seed": 620
+ },
  "serie-a-relegated": {
   "penalty": 2.18,
   "ring": "N20_BR63_L30-45.json",
@@ -133,6 +193,21 @@
   "penalty": 4.35,
   "ring": "N20_BR63_L30-45.json",
   "seed": 963
+ },
+ "super-lig-winner": {
+  "penalty": 4.74,
+  "ring": "N18_BR63_L30-45.json",
+  "seed": 839
+ },
+ "top5-all-96": {
+  "penalty": 1.21,
+  "ring": "N96_BR30_L30-45.json",
+  "seed": 1477
+ },
+ "ucl-winners-greatest": {
+  "penalty": 2.04,
+  "ring": "N24_BR60_L30-45.json",
+  "seed": 48
  },
  "world-best-20": {
   "penalty": 4.69,

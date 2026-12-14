@@ -144,6 +144,70 @@
   "036": {
    "key": "ltw:europa-league-winner",
    "title": "Europa League Winner"
+  },
+  "037": {
+   "key": "ltw:world-best-20",
+   "title": "World's Best 20 Teams"
+  },
+  "038": {
+   "key": "ltw:ucl-winners-greatest",
+   "title": "Every UCL Winner"
+  },
+  "039": {
+   "key": "ltw:championship-hollywood",
+   "title": "Championship Hollywood Takeover"
+  },
+  "040": {
+   "key": "ltw:championship-relegated",
+   "title": "Championship Relegation"
+  },
+  "041": {
+   "key": "ltw:league-one-promoted",
+   "title": "League One Promoted"
+  },
+  "042": {
+   "key": "ltw:league-two-promoted",
+   "title": "League Two Promoted"
+  },
+  "043": {
+   "key": "ltw:saudi-pro-league-winner",
+   "title": "Saudi Pro League Winner"
+  },
+  "044": {
+   "key": "ltw:brasileirao-winner",
+   "title": "Brasileirão Winner"
+  },
+  "045": {
+   "key": "ltw:liga-mx-winner",
+   "title": "Liga MX Winner"
+  },
+  "046": {
+   "key": "ltw:eredivisie-winner",
+   "title": "Eredivisie Winner"
+  },
+  "047": {
+   "key": "ltw:liga-portugal-winner",
+   "title": "Liga Portugal Winner"
+  },
+  "048": {
+   "key": "ltw:super-lig-winner",
+   "title": "Super Lig Winner"
+  },
+  "049": {
+   "key": "ltw:efl-best-club",
+   "title": "All 72 EFL Clubs"
+  },
+  "050": {
+   "key": "ltw:top5-all-96",
+   "title": "All 96 Top-5 League Clubs"
+  },
+  "051": {
+   "key": "ltw:mls-winner",
+   "title": "MLS Winner"
+  },
+  "052": {
+   "key": "ltw:argentina-winner",
+   "title": "Argentina Winner"
   }
  }
 }
