@@ -4,6 +4,11 @@
   "ring": "N20_BR63_L30-45.json",
   "seed": 289
  },
+ "la-liga-relegated": {
+  "penalty": 1.76,
+  "ring": "N20_BR63_L30-45.json",
+  "seed": 924
+ },
  "premier-league-relegated-arsenal": {
   "penalty": 0.62,
   "ring": "N20_BR63_L30-45.json",

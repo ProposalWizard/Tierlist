@@ -43,8 +43,8 @@ N = len(CLUBS)
 SAFE_X, SAFE_TOP, SAFE_BOT = 130, 270, 1480
 CX, CY, R, LINE = 540, 908, 416, 14
 BR = int(os.environ.get("BR", 63 if N <= 20 else round(63 * math.sqrt(20 / N) * 1.04)))   # 20 teams: 126 px; more teams: smaller, same filled area     # 126 px badge discs (v35: 112 px)
-COLS = 10 if N <= 20 else 12; NROWS = -(-N // COLS)
-TB = 60 if N <= 20 else (48 if N <= 36 else 40)   # badges in the out-table
+COLS = 10 if N <= 20 else (12 if N <= 48 else 18); NROWS = -(-N // COLS)
+TB = 60 if N <= 20 else (48 if N <= 36 else (40 if N <= 48 else 34))   # badges in the out-table
 TROWS = (1384, 1448) if NROWS <= 2 else tuple(1366 + k * (TB + 6) for k in range(NROWS))   # 2 rows as v51; 3-4 rows for 24-48 teams
 FLY, PULL = 0.35, 0.5                   # round 3: free flight outside the ring, then the pull into the table
 def slot(place):                        # places 1-10 on the top row, 11-20 on the bottom; 20th is the last slot

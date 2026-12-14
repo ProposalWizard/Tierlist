@@ -1,0 +1,59 @@
+{
+ "id": "pl-champions-greatest",
+ "competition": "Premier League",
+ "bucket": "Greatest club",
+ "theme": "premier-league",
+ "mode": "win",
+ "title": [
+  "EVERY PREMIER LEAGUE CHAMPION",
+  "LAST TO STAY IS THE GREATEST"
+ ],
+ "end_pill": "THE GREATEST PL CLUB!",
+ "teams": [
+  {
+   "name": "MAN UNITED",
+   "img": "badges/360.png"
+  },
+  {
+   "name": "BLACKBURN",
+   "img": "badges/365.png"
+  },
+  {
+   "name": "ARSENAL",
+   "img": "badges/359.png"
+  },
+  {
+   "name": "CHELSEA",
+   "img": "badges/363.png"
+  },
+  {
+   "name": "MAN CITY",
+   "img": "badges/382.png"
+  },
+  {
+   "name": "LEICESTER",
+   "img": "badges/375.png"
+  },
+  {
+   "name": "LIVERPOOL",
+   "img": "badges/364.png"
+  }
+ ],
+ "last": [],
+ "late": [
+  "MAN UNITED",
+  "MAN CITY",
+  "ARSENAL",
+  "LIVERPOOL",
+  "CHELSEA"
+ ],
+ "cover_title": [
+  "EVERY PL CHAMPION",
+  "WHO'S THE GREATEST?"
+ ],
+ "cover_pill": "7 CLUBS  ·  1 WINNER",
+ "cover_question": "WHO'S YOUR PICK?",
+ "caption": "Every club that's ever won the Premier League, one ring. The last one left is the greatest PL club ever 🏆 Who's your pick? 👇 #Football #Football #Knowitball",
+ "exit_pill": "OUT · {name}",
+ "trophy": "trophies/premier-league.png"
+}

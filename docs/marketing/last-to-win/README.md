@@ -42,3 +42,9 @@ python3 docs/marketing/last-to-win/batch.py <id>                  # render + cov
 New container: fonts `.recordings/fonts/Poppins-{Bold,ExtraBold}.ttf` (google/fonts, ofl/poppins); badges come back with
 `teams.py`; trophies with the steps in TROPHIES.md. When a league's teams change (new season): run `ideas.py` (it re-reads
 ESPN) and re-render that league's ids (delete them from done.json first).
+
+## Scheduling a short (Harry, 14 Dec 2026)
+- Library: `Short Form/Last To Win/...` (every video, with its cover).
+- Going out on a day: copy into `Knowitball/YouTube Long Form/Upload Schedule/2026 W51 (Mon 14 – Sun 20 Dec)/<Mon 14 Dec>/Short form/`
+  (the long-form chat's layout) AND into `Knowitball/Short Form/To Upload/`; once posted it moves to `Short Form/Uploaded/`.
+  Old or retired: `Short Form/Archive/`.
