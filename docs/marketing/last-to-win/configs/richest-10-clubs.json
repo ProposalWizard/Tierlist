@@ -1,0 +1,70 @@
+{
+ "id": "richest-10-clubs",
+ "competition": "Mash-ups",
+ "bucket": "Richest club",
+ "theme": "ballon-dor",
+ "mode": "win",
+ "title": [
+  "THE 10 RICHEST CLUBS ON EARTH",
+  "LAST TO STAY TAKES IT ALL"
+ ],
+ "end_pill": "THE RICHEST CLUB ON EARTH!",
+ "teams": [
+  {
+   "name": "REAL MADRID",
+   "img": "badges/86.png"
+  },
+  {
+   "name": "BARCELONA",
+   "img": "badges/83.png"
+  },
+  {
+   "name": "BAYERN",
+   "img": "badges/132.png"
+  },
+  {
+   "name": "PSG",
+   "img": "badges/160.png"
+  },
+  {
+   "name": "LIVERPOOL",
+   "img": "badges/364.png"
+  },
+  {
+   "name": "MAN CITY",
+   "img": "badges/382.png"
+  },
+  {
+   "name": "ARSENAL",
+   "img": "badges/359.png"
+  },
+  {
+   "name": "MAN UNITED",
+   "img": "badges/360.png"
+  },
+  {
+   "name": "SPURS",
+   "img": "badges/367.png"
+  },
+  {
+   "name": "CHELSEA",
+   "img": "badges/363.png"
+  }
+ ],
+ "last": [],
+ "late": [
+  "REAL MADRID",
+  "BARCELONA",
+  "BAYERN",
+  "PSG",
+  "MAN UNITED"
+ ],
+ "cover_title": [
+  "10 RICHEST CLUBS",
+  "1 TAKES IT ALL"
+ ],
+ "cover_pill": "10 CLUBS  ·  1 WINNER",
+ "cover_question": "WHO'S YOUR PICK?",
+ "caption": "The 10 richest clubs in the world (Deloitte Money League), one ring. The last one left takes it all 💰 Who's your pick? 👇 #Football #Football #Knowitball",
+ "exit_pill": "OUT · {name}"
+}

@@ -1,0 +1,111 @@
+{
+ "id": "world-best-20",
+ "competition": "Mash-ups",
+ "bucket": "Best team in the world",
+ "theme": "champions-league",
+ "mode": "win",
+ "title": [
+  "THE WORLD'S 20 BEST TEAMS",
+  "LAST TO STAY IS THE BEST"
+ ],
+ "end_pill": "BEST TEAM IN THE WORLD!",
+ "teams": [
+  {
+   "name": "BARCELONA",
+   "img": "badges/83.png"
+  },
+  {
+   "name": "PSG",
+   "img": "badges/160.png"
+  },
+  {
+   "name": "ARSENAL",
+   "img": "badges/359.png"
+  },
+  {
+   "name": "BAYERN",
+   "img": "badges/132.png"
+  },
+  {
+   "name": "REAL MADRID",
+   "img": "badges/86.png"
+  },
+  {
+   "name": "MAN CITY",
+   "img": "badges/382.png"
+  },
+  {
+   "name": "INTER",
+   "img": "badges/110.png"
+  },
+  {
+   "name": "LIVERPOOL",
+   "img": "badges/364.png"
+  },
+  {
+   "name": "BRIGHTON",
+   "img": "badges/331.png"
+  },
+  {
+   "name": "ATLÉTICO",
+   "img": "badges/1068.png"
+  },
+  {
+   "name": "DORTMUND",
+   "img": "badges/124.png"
+  },
+  {
+   "name": "ROMA",
+   "img": "badges/104.png"
+  },
+  {
+   "name": "COMO",
+   "img": "badges/2572.png"
+  },
+  {
+   "name": "BOURNEMOUTH",
+   "img": "badges/349.png"
+  },
+  {
+   "name": "BRENTFORD",
+   "img": "badges/337.png"
+  },
+  {
+   "name": "CHELSEA",
+   "img": "badges/363.png"
+  },
+  {
+   "name": "VILLA",
+   "img": "badges/362.png"
+  },
+  {
+   "name": "BENFICA",
+   "img": "badges/1929.png"
+  },
+  {
+   "name": "LEVERKUSEN",
+   "img": "badges/131.png"
+  },
+  {
+   "name": "SPURS",
+   "img": "badges/367.png"
+  }
+ ],
+ "last": [],
+ "late": [
+  "BARCELONA",
+  "PSG",
+  "ARSENAL",
+  "BAYERN",
+  "REAL MADRID",
+  "MAN CITY"
+ ],
+ "cover_title": [
+  "THE WORLD'S BEST 20",
+  "WHO'S NUMBER 1?"
+ ],
+ "cover_pill": "20 CLUBS  ·  1 WINNER",
+ "cover_question": "WHO'S YOUR PICK?",
+ "caption": "The 20 best teams in the world right now (Opta Power Rankings), one ring. The last one left is the best team on the planet 🌍 Who's your pick? 👇 #Football #Football #Knowitball",
+ "exit_pill": "OUT · {name}"
+}

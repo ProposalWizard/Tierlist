@@ -1,6 +1,6 @@
 # Last to win: every idea (made by ideas.py; do not edit by hand)
 
-24 ready to build, 0 of them crazy (0%). 14 more need faces or data first.
+26 ready to build, 0 of them crazy (0%). 14 more need faces or data first.
 
 | id | Frame.io folder | title | teams | |
 |---|---|---|---|---|
@@ -25,6 +25,8 @@
 | ucl-winners-greatest | Champions League/Greatest club | EVERY CHAMPIONS LEAGUE WINNER LAST TO STAY IS THE GREATEST | 24 |  |
 | pl-champions-greatest | Premier League/Greatest club | EVERY PREMIER LEAGUE CHAMPION LAST TO STAY IS THE GREATEST | 7 |  |
 | wc-winners-greatest | World Cup/Greatest nation | EVERY WORLD CUP WINNER LAST TO STAY IS THE GREATEST | 8 |  |
+| world-best-20 | Mash-ups/Best team in the world | THE WORLD'S 20 BEST TEAMS LAST TO STAY IS THE BEST | 20 |  |
+| richest-10-clubs | Mash-ups/Richest club | THE 10 RICHEST CLUBS ON EARTH LAST TO STAY TAKES IT ALL | 10 |  |
 | top5-all-96 | Mash-ups/Best | ALL 96 CLUBS IN THE TOP 5 LEAGUES THE LAST TO STAY IS THE BEST | 96 |  |
 | premier-league-saudi | Premier League/Takeover | THE LAST TO STAY GETS BOUGHT BY SAUDI | 20 |  |
 | premier-league-points-deduction | Premier League/Points deduction | THE LAST TO STAY GETS A 100 POINT DEDUCTION | 20 |  |

@@ -109,6 +109,21 @@ add(id="wc-winners-greatest", folder="World Cup/Greatest nation", src=WCW, theme
     title=["EVERY WORLD CUP WINNER", "LAST TO STAY IS THE GREATEST"], end_pill="THE GREATEST FOOTBALL NATION!", exit_pill="OUT · {name}",
     late=["BRAZIL", "GERMANY", "ARGENTINA", "FRANCE", "ITALY"], trophy=TROPHY["fifa.world"], cover=["EVERY WORLD CUP WINNER", "WHO'S THE GREATEST?"],
     hook="Every nation that's ever won the World Cup, one ring. The last one left is the greatest football nation 🌍 Who's your pick? 👇")
+# Opta Power Rankings 11 Dec 2026 and Deloitte Money League 2026 (lists-2026-12.md, sourced and cross-checked)
+OPTA20 = [("esp.1", "BARCELONA"), ("fra.1", "PSG"), ("eng.1", "ARSENAL"), ("ger.1", "BAYERN"), ("esp.1", "REAL MADRID"), ("eng.1", "MAN CITY"),
+          ("ita.1", "INTER"), ("eng.1", "LIVERPOOL"), ("eng.1", "BRIGHTON"), ("esp.1", "ATLÉTICO"), ("ger.1", "DORTMUND"), ("ita.1", "ROMA"),
+          ("ita.1", "COMO"), ("eng.1", "BOURNEMOUTH"), ("eng.1", "BRENTFORD"), ("eng.1", "CHELSEA"), ("eng.1", "VILLA"), ("por.1", "BENFICA"),
+          ("ger.1", "LEVERKUSEN"), ("eng.1", "SPURS")]
+add(id="world-best-20", folder="Mash-ups/Best team in the world", src=OPTA20, theme="champions-league", mode="win",
+    title=["THE WORLD'S 20 BEST TEAMS", "LAST TO STAY IS THE BEST"], end_pill="BEST TEAM IN THE WORLD!", exit_pill="OUT · {name}",
+    late=["BARCELONA", "PSG", "ARSENAL", "BAYERN", "REAL MADRID", "MAN CITY"], cover=["THE WORLD'S BEST 20", "WHO'S NUMBER 1?"],
+    hook="The 20 best teams in the world right now (Opta Power Rankings), one ring. The last one left is the best team on the planet 🌍 Who's your pick? 👇")
+MONEY10 = [("esp.1", "REAL MADRID"), ("esp.1", "BARCELONA"), ("ger.1", "BAYERN"), ("fra.1", "PSG"), ("eng.1", "LIVERPOOL"), ("eng.1", "MAN CITY"),
+           ("eng.1", "ARSENAL"), ("eng.1", "MAN UNITED"), ("eng.1", "SPURS"), ("eng.1", "CHELSEA")]
+add(id="richest-10-clubs", folder="Mash-ups/Richest club", src=MONEY10, theme="ballon-dor", mode="win",
+    title=["THE 10 RICHEST CLUBS ON EARTH", "LAST TO STAY TAKES IT ALL"], end_pill="THE RICHEST CLUB ON EARTH!", exit_pill="OUT · {name}",
+    late=["REAL MADRID", "BARCELONA", "BAYERN", "PSG", "MAN UNITED"], cover=["10 RICHEST CLUBS", "1 TAKES IT ALL"],
+    hook="The 10 richest clubs in the world (Deloitte Money League), one ring. The last one left takes it all 💰 Who's your pick? 👇")
 TOP5ALL = [(lg, None) for lg in ("eng.1", "esp.1", "ita.1", "ger.1", "fra.1")]
 add(id="top5-all-96", folder="Mash-ups/Best", src=TOP5ALL, theme="mashup", mode="win", title=["ALL 96 CLUBS IN THE TOP 5 LEAGUES", "THE LAST TO STAY IS THE BEST"],
     end_pill="THE BEST CLUB IN EUROPE!", exit_pill="OUT · {name}", late=["REAL MADRID", "BARCELONA", "BAYERN", "LIVERPOOL", "ARSENAL", "MAN CITY", "PSG", "INTER", "MAN UNITED", "CHELSEA"],
