@@ -18,7 +18,8 @@ for cid in ids:
     mp4 = f"{wk}/{cid}.mp4"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", mp4, "-vf", "fps=1/3,scale=180:-1,tile=8x2", "-frames:v", "1", wk + "/check.jpg"])
     run = json.load(open(wk + "/run.json"))
-    name = f"{cfg['title'][0].title()} {cfg['title'][1].title()} - {run['last'].title()}"
+    cap = lambda t: " ".join(w[:1].upper() + w[1:].lower() for w in t.split())     # "EUROPE'S" -> "Europe's" (not .title())
+    name = f"{cap(cfg['title'][0])} {cap(cfg['title'][1])} - {cap(run['last'])}"
     up = subprocess.run([PY, REPO + "/docs/marketing/videos/_shared/frameio_kib.py", "lib", f"{cfg['competition']}/{cfg['bucket']}", mp4, name,
                          wk + "/cover.jpg", cfg["caption"]], capture_output=True, text=True, cwd=REPO)
     link = next((l.split()[-1] for l in up.stdout.splitlines() if l.startswith("VIEW")), None)

@@ -497,8 +497,9 @@ def pick_seed():
     mine = used.get(ID)
     if mine and mine.get("ring") == os.path.basename(SEEDS): return mine["seed"]
     taken = {v["seed"] for k, v in used.items() if v.get("ring") == os.path.basename(SEEDS)}
+    lo, hi = SPEC["total"]
     for s_, pen, tot in seed_list():
-        if s_ not in taken:
+        if s_ not in taken and lo <= tot <= hi:          # never shorter than 30 s or longer than 45 s (Harry, 14 Dec)
             used[ID] = dict(seed=s_, ring=os.path.basename(SEEDS), penalty=pen); json.dump(used, open(USED, "w"), indent=1, sort_keys=True); return s_
     raise SystemExit("no unused seed left for this ring size: raise seed_list(upto)")
 
