@@ -134,6 +134,11 @@
   "ring": "N20_BR63_L30-45.json",
   "seed": 963
  },
+ "world-best-20": {
+  "penalty": 4.69,
+  "ring": "N20_BR63_L30-45.json",
+  "seed": 984
+ },
  "world-cup-2030-winner": {
   "penalty": 0.93,
   "ring": "N48_BR42_L30-45.json",

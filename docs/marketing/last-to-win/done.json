@@ -4,6 +4,7 @@
   "bundesliga-winner": 1,
   "champions-league-banned": 1,
   "champions-league-winner": 1,
+  "europa-league-winner": 1,
   "europe-giants-relegated": 2,
   "europe-giants-ucl": 1,
   "fa-cup-winner": 1,
@@ -50,6 +51,13 @@
   "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/ad3f49eb-0b44-4887-9e9f-84c5fb2c1c7d",
   "name": "The Last To Stay Gets Promoted - West Ham",
   "seed": 1218
+ },
+ "europa-league-winner": {
+  "last": "SOCIEDAD",
+  "length": 31.49,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/a07593da-4ce2-4836-95f8-50dc7d487d47",
+  "name": "036 - Europa League Winner - v1.mp4",
+  "seed": 965
  },
  "europe-giants-relegated": {
   "last": "REAL MADRID",
