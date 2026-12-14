@@ -23,7 +23,7 @@ Also search the niche for OTHER channels doing it, including faceless AI ones. H
 6. **One visual first.** Show Harry ONE finished scene before building the rest. Harry, 9 Dec: *"show me just ONE rinaldo visuasl then I can confirm u to do the whole video"*.
 7. **Accurate places.** Use Google Street View and real photos of the real streets and houses. Colours carry meaning (poor = greyer).
 8. **Record.** Harry reads the voice-over in one go from the teleprompter, then the 7 to-camera spots, one sitting, same clothes and light.
-9. **Build** from `v2/` (shots, timeline, mix). Thumbnails: the thumbnail lab with a NEW research brief for this video.
+9. **Build** from `v2/` (shots, timeline, mix). Thumbnails: niche research FIRST (`docs/marketing/videos/_shared/THUMBNAIL_RESEARCH.md`), then the thumbnail lab with real rotating competitors. v42 example: `v42-born-ronaldo/thumbnail-research.md`.
 
 ## Hard rules
 1. **Accuracy and the right look.** Harry, 9 Dec: *"I want this to be super accurate, let's use google street view, really research ronaldos life and use colours to represent things well ... it's definitely the right style though, I just think baby ronaldo wouldve been in a less luxurious looking place, maybe mkre greyed out, obvious portugal flag somewhere"*.
