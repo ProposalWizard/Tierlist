@@ -1,0 +1,42 @@
+# Team of the Year vote short. python3 build.py stills t1,t2 | python3 build.py
+import json,os,sys,subprocess,numpy as np,wave
+H=os.path.dirname(os.path.abspath(__file__));T=os.path.abspath(H+'/../../tally');TV=H+'/../transfers/v3'
+M=json.load(open(H+'/meta.json'));MT=json.load(open(TV+'/meta.json'))
+def tv(k):return dict(img=f'{TV}/out/{k}_A.png',f=MT[k+'_A'])
+def mine(k):return dict(img=f'{H}/out/{k}.png',f=M[k])
+CANDS=[('Vinícius Júnior',tv('vinicius')),('Kvaratskhelia',mine('kvara')),('Luis Díaz',mine('diaz')),('Rafael Leão',mine('leao')),('Raphinha',mine('raphinha')),('Nico Williams',mine('nico'))]
+cands=[dict(n=n,club='',crest=None,**d) for n,d in CANDS]
+# quick nominees flash: names the community expects; photo where we already have a cutout
+NOM=[('Vinícius Jr','vinicius'),('Yamal',None),('Olise','olise'),('Kane',None),('Pedri',None),('Pacho',None),('Mendes',None),('Haaland',None),('Mbappé',None),('Bellingham',None),('Rice',None),('Saka',None),('Dembélé',None),('Raphinha',None),('Kvaratskhelia',None),('Salah',None),('Cherki',None),('Palmer',None),('Musiala',None),('Rodri',None),('Van Dijk',None),('Saliba',None),('Hakimi',None),('Donnarumma',None),('Courtois',None),('Lewandowski','lewandowski'),('De Bruyne','kdb'),('Endrick','endrick'),('Watkins','watkins'),('Nusa','nusa')]
+names=[]
+for n,k in NOM:
+    d=dict(n=n,img=None,f=None)
+    if k:d.update(tv(k))
+    names.append(d)
+D=dict(brand=os.path.abspath(H+'/../ucl/brand.png'),col='#2f80ed',pos='Left winger',slot=8,flashAt=3.4,flashPer=.17,names=names,cands=cands,cardAt=9.6,cardPer=.38)
+D['voteAt']=D['flashAt']+len(names)*D['flashPer'];D['cardAt']=D['voteAt']+.7;D['ctaAt']=D['cardAt']+len(cands)*D['cardPer']+.7;D['dur']=D['ctaAt']+4.2
+os.makedirs(H+'/out',exist_ok=True);dp=H+'/out/toty.json';json.dump(D,open(dp,'w'))
+env=dict(os.environ,HTML='toty.html')
+if len(sys.argv)>2:
+    env['STILLS']=sys.argv[2];subprocess.run(['node',T+'/render2.mjs',dp,'/dev/null'],env=env,cwd=H+'/out');sys.exit()
+subprocess.run(['node',T+'/render2.mjs',dp,H+'/out/toty_v.mp4'],env=env,cwd=H+'/out',check=True)
+SR=44100;y=np.zeros(int(SR*(D['dur']+1)))
+def add(t,s):
+    i=int(t*SR);y[i:i+len(s)]+=s[:len(y)-i]
+def tick(f,l=.08,a=.4):
+    n=int(SR*l);t=np.arange(n)/SR;return a*np.sin(2*np.pi*f*t)*np.exp(-t*35)
+def whoosh(l=.32,a=.5):
+    n=int(SR*l);x=np.random.RandomState(1).randn(n);k=np.hanning(n)**1.5;return a*np.convolve(x,np.ones(60)/60,'same')*k*3
+def riser(T):
+    n=int(SR*T);t=np.arange(n)/SR;u=t/T;f=170*np.exp(np.log(9)*u**1.6);ph=2*np.pi*np.cumsum(f)/SR
+    return (.28*np.sin(ph)+.1*np.sin(2*ph))*(.1+.9*u**1.6)
+for i in range(11):add(.7+i*.15,tick(520+i*40))          # slots pop in
+add(.1,whoosh())
+add(D['flashAt']-1.1,riser(1.1))
+for i in range(len(names)):add(D['flashAt']+i*D['flashPer'],tick(700+(i%6)*90,.05,.3))
+add(D['voteAt']-.05,whoosh(.45,.6))
+for i in range(len(cands)):add(D['cardAt']+i*D['cardPer'],tick(440+i*60,.12,.45));add(D['cardAt']+i*D['cardPer'],whoosh(.18,.3))
+add(D['ctaAt'],tick(880,.25,.5))
+y=np.clip(y/max(1e-6,np.abs(y).max())*.85,-1,1);w=wave.open(H+'/out/toty.wav','wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((y*32767).astype(np.int16).tobytes());w.close()
+out=H+'/out/b-toty-lw.mp4'
+subprocess.run(['ffmpeg','-v','error','-y','-i',H+'/out/toty_v.mp4','-i',H+'/out/toty.wav','-c:v','copy','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',out],check=True);print('wrote',out,D['dur'])
