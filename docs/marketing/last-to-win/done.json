@@ -308,6 +308,20 @@
   "name": "024 - Premier League Winner - v1.mp4",
   "seed": 497
  },
+ "premier-league-winner@FB": {
+  "last": "CHELSEA",
+  "length": 34.67,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/d3b665f0-99e5-44a7-aef4-b2cb3f708f5f",
+  "name": "024 - Premier League Winner - v1 - FB.mp4",
+  "seed": 497
+ },
+ "premier-league-winner@TT": {
+  "last": "CHELSEA",
+  "length": 34.67,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/9afd3bbe-9d5f-4987-b342-dc3ad6f33c90",
+  "name": "024 - Premier League Winner - v1 - TT.mp4",
+  "seed": 497
+ },
  "richest-10-clubs": {
   "last": "BARCELONA",
   "length": 34.89,
