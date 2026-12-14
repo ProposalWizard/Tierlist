@@ -28,6 +28,10 @@ Reference builds: `docs/marketing/statics/kit2.py` (the UCL-style look Harry lik
 6. **Caption:** one shock word in capitals, one number, a "..." pause, a real question. No "comment YES if" (Meta marks that as bait).
 7. **Schedule.** Add a row to `SCHEDULE.md` (UK time, file, script, status) and upload to Frame.io `Upload Schedule/<date>` with `frameio_kib.py sched` and the caption as a `CAPTION:` comment.
 
+## The game-night table (14 Dec 2026: Hull v Spurs)
+`photo-posts/pl_table_v2.py --split` now takes: `--game "Hull 2-0 Spurs"` (the game the post is about: arrows compare with the table just BEFORE it; added to ESPN's table while live, add `--final` once ESPN counts it), `--highlight "Hull,Spurs"` (yellow outline on the two rows), `--players "<left cut>,<right cut>"` (settings per cut-out in `PCFG`), `--extra` for results football-data.co.uk has not added yet (use our short club names: Forest, Palace, Spurs), each checked on BBC. The subtitle pill carries the score ("HULL CITY 2-0 TOTTENHAM · FULL TIME").
+Photos for a mood ("annoyed", "distraught"): Wikimedia Commons has no such expressions of 2026 players (and its API rate-limits this network), so the source is a YouTube thumbnail frame (`yt-dlp --flat-playlist ytsearchN:` then `i.ytimg.com/vi/<id>/maxresdefault.jpg`; the video files themselves are blocked here). Look at contact sheets, crop out burned-in text BEFORE `rembg` (birefnet-general, one image per process, it runs out of memory otherwise), then check the face at phone size. Confirm the man is in the club's ESPN roster (`.../teams/<id>/roster`). Third-party: stays in `.recordings/`, never git.
+
 ## Hard rules (each from Harry)
 1. **Contrast first.** Harry, 8 Dec: *"could we make the players pop a bit more on the pitch, I feel like the text, colours isn't contrasting enough, contrasting colours is super important"*.
 2. **The logo is seen.** Harry, 8 Dec: *"let's make the knowitball logo more proficient somewhere"*. Always option D (RUL-KIB-012).
