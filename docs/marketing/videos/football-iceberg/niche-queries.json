@@ -1,0 +1,22 @@
+{
+ "slug": "football-iceberg",
+ "min_secs": 300,
+ "queries": [
+  "premier league iceberg",
+  "premier league iceberg explained",
+  "football iceberg",
+  "football iceberg explained",
+  "darkest premier league iceberg",
+  "premier league iceberg 2026",
+  "champions league iceberg",
+  "nfl iceberg",
+  "nba iceberg",
+  "f1 iceberg"
+ ],
+ "must": [
+  "iceberg"
+ ],
+ "drop": [
+  "#shorts"
+ ]
+}

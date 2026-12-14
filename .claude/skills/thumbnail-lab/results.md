@@ -1,0 +1,16 @@
+# Thumbnail results: what we used and the real click rate
+
+Add a row when Harry picks a thumbnail (step 11) and again when the click rate is known (step 12). Newest first.
+Click rate = YouTube Studio "Impressions click-through rate". Say how many impressions it was measured on.
+
+| Video | Thumbnail used | Click rate | Measured on | Notes |
+|---|---|---|---|---|
+| v56 Mbappé chop (009) | not picked yet | - | - | Lab rebuilt 14 Dec at the Ronaldo depth. Top 3 in Frame.io `009 The Mbappe Chop/Thumbnails`. No THUMBNAIL USED comment yet. |
+| v55 Bellingham slip part 2 (008) | not picked yet | - | - | Lab rebuilt 14 Dec. Top 3 in Frame.io `008 The Slip Part 2/Thumbnails`. |
+| v42 Born as Ronaldo | not picked yet | - | - | First full research run (437 videos), 14 Dec. |
+| v54 Xabi / City v Chelsea live | one of c1_b3n0 / r4_02 / c5_gN7g (not recorded which) | 2.4-2.5% | ~700 views | Harry 13 Dec: "700 views but only 2.5% ctr again consistently this is happening (same ctr as dele and Haaland)". |
+| v50 Dele Alli | Test & Compare: T4 PRIME / T5b white chart / T6 tifo | 2.3% → 3.7% → 2.7% | 43 → 240 impressions → 365 views | Harry ended the test 12 Dec. |
+| v43 Haaland paradox | Cunha-style copy, then the Blender picture A | 2% | 700 impressions | Harry 10 Dec: "we need to save this wuick". |
+| v34 Glazers | Cunha copies L / M / N (8 Dec) | not recorded | - | "it's just not pushing out" before the change. |
+| v32 Raphinha | A: near-black, "10 → 1st" | 2.9% → 1.8% (busy version) | - | 8 Dec 19:42 after the Cunha-style swap: "seeing imrpoved views and ctr instantly". Later about 2.5%. |
+| v31 Cunha slip | Test & Compare: thumb_A (ON PURPOSE?), thumb_C (THE CUNHA SLIP / EXPLAINED), thumb_D | **6.2%** (Harry once said 7.2) | 226K views | The live thumbnail is thumb_C, the plain black one. 1:29 average watched of 3:40. Our best. |

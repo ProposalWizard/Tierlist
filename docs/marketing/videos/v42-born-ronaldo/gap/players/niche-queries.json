@@ -1,0 +1,161 @@
+{
+ "slug": "v42-gap-players",
+ "players": [
+  [
+   "messi",
+   "lionel messi"
+  ],
+  [
+   "mbappe",
+   "kylian mbappe"
+  ],
+  [
+   "haaland",
+   "erling haaland"
+  ],
+  [
+   "yamal",
+   "lamine yamal"
+  ],
+  [
+   "bellingham",
+   "jude bellingham"
+  ],
+  [
+   "salah",
+   "mohamed salah"
+  ],
+  [
+   "neymar",
+   "neymar"
+  ],
+  [
+   "zlatan",
+   "zlatan ibrahimovic"
+  ],
+  [
+   "ronaldinho",
+   "ronaldinho"
+  ],
+  [
+   "beckham",
+   "david beckham"
+  ],
+  [
+   "rooney",
+   "wayne rooney"
+  ],
+  [
+   "gerrard",
+   "steven gerrard"
+  ],
+  [
+   "henry",
+   "thierry henry"
+  ],
+  [
+   "pogba",
+   "paul pogba"
+  ],
+  [
+   "balotelli",
+   "mario balotelli"
+  ],
+  [
+   "adriano",
+   "adriano"
+  ],
+  [
+   "maradona",
+   "diego maradona"
+  ],
+  [
+   "pele",
+   "pele"
+  ],
+  [
+   "kane",
+   "harry kane"
+  ],
+  [
+   "saka",
+   "bukayo saka"
+  ],
+  [
+   "palmer",
+   "cole palmer"
+  ],
+  [
+   "vinicius",
+   "vinicius jr"
+  ],
+  [
+   "mourinho",
+   "jose mourinho"
+  ],
+  [
+   "guardiola",
+   "pep guardiola"
+  ],
+  [
+   "ferguson",
+   "sir alex ferguson"
+  ]
+ ],
+ "queries": [
+  "what if you were born as lionel messi",
+  "lionel messi life story",
+  "what if you were born as kylian mbappe",
+  "kylian mbappe life story",
+  "what if you were born as erling haaland",
+  "erling haaland life story",
+  "what if you were born as lamine yamal",
+  "lamine yamal life story",
+  "what if you were born as jude bellingham",
+  "jude bellingham life story",
+  "what if you were born as mohamed salah",
+  "mohamed salah life story",
+  "what if you were born as neymar",
+  "neymar life story",
+  "what if you were born as zlatan ibrahimovic",
+  "zlatan ibrahimovic life story",
+  "what if you were born as ronaldinho",
+  "ronaldinho life story",
+  "what if you were born as david beckham",
+  "david beckham life story",
+  "what if you were born as wayne rooney",
+  "wayne rooney life story",
+  "what if you were born as steven gerrard",
+  "steven gerrard life story",
+  "what if you were born as thierry henry",
+  "thierry henry life story",
+  "what if you were born as paul pogba",
+  "paul pogba life story",
+  "what if you were born as mario balotelli",
+  "mario balotelli life story",
+  "what if you were born as adriano",
+  "adriano life story",
+  "what if you were born as diego maradona",
+  "diego maradona life story",
+  "what if you were born as pele",
+  "pele life story",
+  "what if you were born as harry kane",
+  "harry kane life story",
+  "what if you were born as bukayo saka",
+  "bukayo saka life story",
+  "what if you were born as cole palmer",
+  "cole palmer life story",
+  "what if you were born as vinicius jr",
+  "vinicius jr life story",
+  "what if you were born as jose mourinho",
+  "jose mourinho life story",
+  "what if you were born as pep guardiola",
+  "pep guardiola life story",
+  "what if you were born as sir alex ferguson",
+  "sir alex ferguson life story"
+ ],
+ "drop": [
+  "#shorts"
+ ],
+ "min_secs": 120
+}
