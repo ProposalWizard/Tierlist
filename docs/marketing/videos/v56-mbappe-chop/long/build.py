@@ -975,10 +975,10 @@ def s_rome(t, u, span):
     tf = ROME.shot[0] + 0.1          # the curler: the camera rises and turns to the far top corner
     if tau > tf:                     # behind and above him, wide enough to keep him in the picture as it flies in
         a_ = ROME.att_xz(min(tau, tf + 0.3)); g_ = np.array([0.0, ROME.shot[1][2] * (-1 if ROME.mir else 1)]); dv = (a_ - g_) / np.linalg.norm(a_ - g_)
-        e_ = a_ + dv * 4.8; l_ = a_ + (g_ - a_) * 0.55
-        cam = orbit((cam.e, cam.e + cam.f * 10), ([e_[0], 2.9, e_[1]], [l_[0], 0.9, l_[1]]), eout((tau - tf) / 0.6), cam.foc, 1250)
+        e_ = a_ + dv * 4.8; l_ = a_ + (g_ - a_) * 0.8                          # (v4: aimed further on, and the lens closes in on the goal as it flies)
+        cam = orbit((cam.e, cam.e + cam.f * 10), ([e_[0], 2.7, e_[1]], [l_[0], 1.15, l_[1]]), eout((tau - tf) / 0.6), cam.foc, 1300 + 1100 * sstep(tf + 0.2, tf + 0.9, tau))
     im = draw3d(cam, ROME, tau, SIL, "sil", FLO, "flo", gk=GK1, trail=chop3d.T_RELEASE < tau < 2.0); contact_ring(im, cam, ROME, tau)
-    head_q(im, cam, ROME.att(tau), u)
+    if tau < ROME.shot[0]: head_q(im, cam, ROME.att(tau), u)          # off once he strikes it: the ball into the top corner is the picture
     KT.tifo(im, "ROME · 17 FEB 2016 · 57'", 560, 250, size=36, bg=WHITE, edge=YEL, name="rt")
     for j, (w_, txt) in enumerate((("run", "SAME RUN"), ("defender", "SAME DEFENDER NEXT TO HIM"))):
         k_ = t - wt("L32", w_)
