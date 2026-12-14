@@ -23,6 +23,8 @@ Reorganising (14 Dec 2026; move or copy only, NEVER delete; paths are inside Kno
   $PY $T mkdir "<a/b/c>" ...          make nested folders; a folder that is already there is reused
   $PY $T mv <id> "<dest path>"        move a file, version stack or folder (by id, from `tree --files`) into dest
   $PY $T cp <id> "<dest path>"        copy a file or version stack into dest (the original stays)
+  $PY $T rename <folder id> "<new name>"   rename a folder (Knowitball only)
+  $PY $T put <file> "<dest path>" [name]   upload one local file into a folder path (no stacking)
   $PY $T link "<path>"                a public share link (f.io) for a folder or file at that path
   $PY $T resolve <f.io link>          which asset a share link points at (id, name, where)
 Layout: docs/marketing/videos/FRAMEIO_LAYOUT.md
@@ -185,16 +187,27 @@ async def main(cmd, *args):
             elif t == 'version_stack': out = await fr.sdk.version_stacks.copy(A, aid, data=VersionStackCopyParamsData(parent_id=d))
             else: raise SystemExit('cp copies files and version stacks only')
             print('copied', t, r.name, '->', dest, getattr(getattr(out, 'data', None), 'id', ''))
+    elif cmd == 'rename':
+        from frameio.folders import FolderUpdateParamsData
+        t, r = await kind_of(fr, kb, args[0]); assert t == 'folder', 'rename is for folders'
+        await fr.sdk.folders.update(A, args[0], data=FolderUpdateParamsData(name=args[1])); print('renamed', r.name, '->', args[1])
+    elif cmd == 'put':
+        d = await mkpath(fr, kb, args[1]); name = args[2] if len(args) > 2 else os.path.basename(args[0])
+        have = [a.name async for a in await fr.sdk.folders.index(A, d)]
+        if name in have: print('SKIP (already there)', name)
+        else:
+            up = await upload_local_file(fr, A, d, args[0], name=name)
+            fid = up['id'] if isinstance(up, dict) else getattr(up, 'id', None) or up.data.id
+            print('UP', name, f'https://next.frame.io/project/{PROJECT}/view/{fid}')
     elif cmd == 'link':
         aid, t = await find(fr, kb, args[0]); print('SHARE', await share(fr, aid, args[0].split('/')[-1]))
     elif cmd == 'resolve':
-        import urllib.request
-        req = urllib.request.Request(args[0], method='HEAD'); url = urllib.request.urlopen(req).geturl()
-        print('URL', url)
-        for aid in re.findall(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', url):
-            for show in (fr.sdk.files.show, fr.sdk.version_stacks.show, fr.sdk.folders.show):
-                try: r = (await show(A, aid)).data; print('ASSET', aid, r.name, 'parent', getattr(r, 'parent_id', None)); break
-                except Exception: pass
+        import http.client, urllib.parse
+        u = urllib.parse.urlparse(args[0]); c = http.client.HTTPSConnection(u.netloc); c.request('HEAD', u.path)
+        loc = c.getresponse().getheader('Location') or args[0]; print('URL', loc)
+        for sid in re.findall(r'/share/([0-9a-f-]{36})', loc):
+            r = await fr.sdk.shares.list_assets(A, sid)
+            for a in (getattr(r, 'data', None) or []): print('ASSET', a.id, a.type, a.name, 'parent', getattr(a, 'parent_id', None))
     elif cmd == 'done':
         from frameio.comments import UpdateCommentParamsData
         await fr.sdk.comments.update(A, args[0], data=UpdateCommentParamsData(completed=True))
