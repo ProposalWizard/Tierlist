@@ -25,9 +25,11 @@
   "ligue-1-winner": 1,
   "london-best-club": 1,
   "mls-winner": 1,
+  "pl-champions-greatest": 1,
   "premier-league-billion-january": 1,
   "premier-league-invincible": 1,
   "premier-league-winner": 1,
+  "richest-10-clubs": 1,
   "richest-players": 1,
   "saudi-pro-league-winner": 1,
   "scottish-premiership-winner": 1,
@@ -36,6 +38,7 @@
   "super-lig-winner": 1,
   "top5-all-96": 1,
   "ucl-winners-greatest": 1,
+  "wc-winners-greatest": 1,
   "world-best-20": 1,
   "world-cup-2030-winner": 1
  },
@@ -228,6 +231,13 @@
   "name": "051 - MLS Winner - v1.mp4",
   "seed": 1078
  },
+ "pl-champions-greatest": {
+  "last": "MAN UNITED",
+  "length": 31.63,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/ca86e6b0-594b-47cb-960d-481fbc834f58",
+  "name": "061 - Every Premier League Champion - v1.mp4",
+  "seed": 157
+ },
  "premier-league-billion-january": {
   "last": "ARSENAL",
   "length": 31.46,
@@ -298,6 +308,13 @@
   "name": "024 - Premier League Winner - v1.mp4",
   "seed": 497
  },
+ "richest-10-clubs": {
+  "last": "BARCELONA",
+  "length": 34.89,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/717f2059-1751-4c09-945b-ab07aaee6277",
+  "name": "059 - Richest 10 Clubs - v1.mp4",
+  "seed": 1026
+ },
  "richest-players": {
   "last": "HAALAND",
   "length": 32.76,
@@ -360,6 +377,13 @@
   "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/7923e5bb-fc56-4b81-9679-28d465539f44",
   "name": "038 - Every UCL Winner - v1.mp4",
   "seed": 48
+ },
+ "wc-winners-greatest": {
+  "last": "GERMANY",
+  "length": 31.98,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/196dc2df-4122-44a8-8bc7-9a355e47118b",
+  "name": "060 - Every World Cup Winner - v1.mp4",
+  "seed": 1452
  },
  "world-best-20": {
   "last": "PSG",

@@ -232,6 +232,18 @@
   "058": {
    "key": "ltw:scottish-premiership-winner",
    "title": "Scottish Premiership Winner"
+  },
+  "059": {
+   "key": "ltw:richest-10-clubs",
+   "title": "Richest 10 Clubs"
+  },
+  "060": {
+   "key": "ltw:wc-winners-greatest",
+   "title": "Every World Cup Winner"
+  },
+  "061": {
+   "key": "ltw:pl-champions-greatest",
+   "title": "Every Premier League Champion"
   }
  }
 }
