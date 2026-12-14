@@ -1,0 +1,10 @@
+{
+ "title": "Thumbnail lab",
+ "out": ".recordings/thumbs/lab",
+ "why": "Our last videos got 2.4-2.5% click rate, and 82% of their views came from Browse (the home feed). Thumbnails have to stop a stranger who has never seen us. Every option here: one big real face (a press photo cut out, no white outline, never AI-made), 2-3 words, no tactic drawings, high contrast.",
+ "tabs": [
+  "docs/marketing/videos/v42-born-ronaldo",
+  "docs/marketing/videos/v56-mbappe-chop",
+  "docs/marketing/videos/v55-slip-part2"
+ ]
+}

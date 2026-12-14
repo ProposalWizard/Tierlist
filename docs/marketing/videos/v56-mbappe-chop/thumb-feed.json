@@ -1,0 +1,384 @@
+{
+ "tab": "v56 Mbappé chop",
+ "video": "Why Does Everyone Fall For The Mbappé Chop? (long, about 3 min)",
+ "slug": "v56-mbappe-chop",
+ "media": ".recordings/thumbs/v56-mbappe-chop",
+ "note": "Mbappé is the most clicked face of the three. The feed around this video is full of skill compilations, so ours must say 'why', not 'watch'. No tactic drawings: the face and two or three words carry it.",
+ "titles": [
+  {
+   "text": "Why Does Everyone Fall For The Mbappé Chop?",
+   "note": "The script's pick: the cold-open question word for word."
+  },
+  {
+   "text": "Why Can't Defenders Stop Mbappé's Chop?",
+   "note": "Same question from the defender's side; 39 characters."
+  },
+  {
+   "text": "Is The Mbappé Chop Actually Ronaldo's Move?",
+   "note": "The twist as the hook. Pairs with the two-face options (d, e)."
+  }
+ ],
+ "feed": [
+  {
+   "img": ".recordings/v52-mbappe-chop/thumbs/4klg8XVpez0.jpg",
+   "title": "MBAPPE DESTROYS KONSA🔥 (Arsenal 2-4 Real Madrid Champions League Highlights)",
+   "ch": "442oons",
+   "views": "197K views",
+   "age": "1 day ago",
+   "len": "2:03"
+  },
+  {
+   "img": ".recordings/v52-mbappe-chop/thumbs/cmHrDJIKFZ4.jpg",
+   "title": "The 7 BEST Mbappé Skill Moves",
+   "ch": "AllAttack",
+   "views": "2.5M views",
+   "age": "2 years ago",
+   "len": "6:16"
+  }
+ ],
+ "len": "3:03",
+ "thumbs": [
+  {
+   "id": "a_everyone_falls",
+   "idea": "The cold stare, huge, + the title's promise in 2 words",
+   "bg": [
+    "#2a0f4f",
+    "#07030f"
+   ],
+   "glow": "#6d3bd1",
+   "glow_at": [
+    900,
+    330,
+    380
+   ],
+   "vignette": 0.4,
+   "layers": [
+    {
+     "cut": ".recordings/faces/Kylian_Mbappe_cut.png",
+     "h": 800,
+     "cx": 920,
+     "bottom": 760,
+     "pop": 0.06
+    }
+   ],
+   "text": [
+    {
+     "t": "EVERYONE|FALLS",
+     "x": 50,
+     "y": 120,
+     "w": 540,
+     "size": 170,
+     "color": "#ffd400",
+     "font": "anton"
+    }
+   ]
+  },
+  {
+   "id": "b_too_easy",
+   "idea": "Mbappé laughing: the joke is on the defender",
+   "bg": [
+    "#5b2bd6",
+    "#1a0640"
+   ],
+   "vignette": 0.35,
+   "layers": [
+    {
+     "cut": ".recordings/v32long/photos/cut_mbappe_rm.png",
+     "crop": [
+      0.0,
+      0.0,
+      1.0,
+      0.82
+     ],
+     "h": 800,
+     "cx": 930,
+     "bottom": 780
+    }
+   ],
+   "text": [
+    {
+     "t": "TOO|EASY",
+     "x": 60,
+     "y": 150,
+     "w": 480,
+     "size": 190,
+     "color": "#0a0a0a",
+     "box": "#ffd400",
+     "font": "anton",
+     "tilt": 4
+    }
+   ]
+  },
+  {
+   "id": "c_one_touch",
+   "idea": "Grey face on hot red: loud colour, the move in 2 words",
+   "bg": "#d0161f",
+   "layers": [
+    {
+     "cut": ".recordings/faces/Kylian_Mbappe_cut.png",
+     "h": 780,
+     "cx": 900,
+     "bottom": 760,
+     "mono": true
+    }
+   ],
+   "text": [
+    {
+     "t": "ONE|TOUCH.",
+     "x": 50,
+     "y": 120,
+     "w": 500,
+     "size": 190,
+     "color": "#ffffff",
+     "font": "anton"
+    }
+   ]
+  },
+  {
+   "id": "d_whose_move",
+   "idea": "Two real faces, Mbappé and Ronaldo: the twist as a question",
+   "bg": [
+    "#0e1116",
+    "#020304"
+   ],
+   "layers": [
+    {
+     "cut": ".recordings/thumbs/_photos/raw/cr_face_close.jpg",
+     "h": 520,
+     "cx": 290,
+     "bottom": 740,
+     "mono": true
+    },
+    {
+     "cut": ".recordings/faces/Kylian_Mbappe_cut.png",
+     "h": 720,
+     "cx": 960,
+     "bottom": 760
+    }
+   ],
+   "text": [
+    {
+     "t": "WHOSE|MOVE?",
+     "x": 50,
+     "y": 40,
+     "w": 470,
+     "size": 130,
+     "color": "#ffd400",
+     "font": "anton"
+    }
+   ]
+  },
+  {
+   "id": "e_not_his",
+   "idea": "Ronaldo's face only, NOT MBAPPÉ'S: the payoff, said first",
+   "bg": [
+    "#0b2a5c",
+    "#02060f"
+   ],
+   "glow": "#2a64c8",
+   "glow_at": [
+    920,
+    330,
+    360
+   ],
+   "layers": [
+    {
+     "cut": ".recordings/thumbs/_photos/raw/cr_face_close.jpg",
+     "h": 780,
+     "cx": 930,
+     "bottom": 750,
+     "flip": true
+    }
+   ],
+   "text": [
+    {
+     "t": "NOT|MBAPPÉ'S",
+     "x": 50,
+     "y": 130,
+     "w": 520,
+     "size": 170,
+     "color": "#ffffff",
+     "font": "anton"
+    }
+   ]
+  },
+  {
+   "id": "f_why",
+   "idea": "Extreme crop on the eyes + one giant WHY?",
+   "bg": "#000000",
+   "layers": [
+    {
+     "cut": ".recordings/faces/Kylian_Mbappe_cut.png",
+     "crop": [
+      0.06,
+      0.18,
+      0.94,
+      0.66
+     ],
+     "h": 860,
+     "cx": 760,
+     "bottom": 790,
+     "shadow": false,
+     "pop": 0.08
+    }
+   ],
+   "text": [
+    {
+     "t": "WHY?",
+     "x": 40,
+     "y": 700,
+     "w": 520,
+     "size": 240,
+     "color": "#ffd400",
+     "font": "anton",
+     "anchor": "bl"
+    }
+   ]
+  },
+  {
+   "id": "g_cant_stop",
+   "idea": "Laughing face on Madrid white-and-gold: a light thumbnail in a dark feed",
+   "bg": [
+    "#f4f1e8",
+    "#d9cfae"
+   ],
+   "layers": [
+    {
+     "cut": ".recordings/v32long/photos/cut_mbappe_rm.png",
+     "crop": [
+      0.0,
+      0.0,
+      1.0,
+      0.82
+     ],
+     "h": 780,
+     "cx": 930,
+     "bottom": 770
+    }
+   ],
+   "text": [
+    {
+     "t": "CAN'T|STOP IT",
+     "x": 50,
+     "y": 130,
+     "w": 520,
+     "size": 170,
+     "color": "#0a0a0a",
+     "font": "anton",
+     "stroke": 0
+    }
+   ]
+  },
+  {
+   "id": "h_down",
+   "idea": "Black ground, the laugh, a red DOWN. stamp: what happens to the defender",
+   "bg": "#08080a",
+   "layers": [
+    {
+     "cut": ".recordings/v32long/photos/cut_mbappe_rm.png",
+     "crop": [
+      0.0,
+      0.0,
+      1.0,
+      0.82
+     ],
+     "h": 800,
+     "cx": 940,
+     "bottom": 780
+    }
+   ],
+   "stamp": {
+    "t": "DOWN.",
+    "x": 340,
+    "y": 330,
+    "size": 150,
+    "color": "#ff2a2a",
+    "tilt": -10
+   }
+  },
+  {
+   "id": "i_gone_under",
+   "idea": "One giant word filling half the frame (the script: ONE STEP, GONE)",
+   "bg": [
+    "#12a150",
+    "#043b1c"
+   ],
+   "text": [
+    {
+     "t": "GONE",
+     "x": 30,
+     "y": 50,
+     "w": 760,
+     "size": 360,
+     "color": "#ffffff",
+     "font": "anton",
+     "anchor": "tl",
+     "under": true,
+     "stroke": 0
+    },
+    {
+     "t": "ONE STEP",
+     "x": 50,
+     "y": 690,
+     "w": 520,
+     "size": 90,
+     "color": "#0a0a0a",
+     "box": "#ffd400",
+     "font": "anton",
+     "anchor": "bl"
+    }
+   ],
+   "layers": [
+    {
+     "cut": ".recordings/faces/Kylian_Mbappe_cut.png",
+     "h": 680,
+     "cx": 1010,
+     "bottom": 760
+    }
+   ]
+  },
+  {
+   "id": "j_speed_trap",
+   "idea": "Face left, words right: the reverse layout, the video's chapter name",
+   "bg": [
+    "#ff7a00",
+    "#b32d00"
+   ],
+   "layers": [
+    {
+     "cut": ".recordings/faces/Kylian_Mbappe_cut.png",
+     "h": 780,
+     "cx": 380,
+     "bottom": 760,
+     "flip": true
+    }
+   ],
+   "text": [
+    {
+     "t": "SPEED|TRAP",
+     "x": 1230,
+     "y": 140,
+     "w": 500,
+     "size": 190,
+     "color": "#ffffff",
+     "font": "anton",
+     "anchor": "tr"
+    }
+   ]
+  }
+ ],
+ "top3": [
+  {
+   "id": "a_everyone_falls",
+   "reason": "The biggest, sharpest face of the set and the title's promise in 2 yellow words; purple is not a colour the skill-video feed uses."
+  },
+  {
+   "id": "b_too_easy",
+   "reason": "The only real emotion in our Mbappé photos (a laugh), and a yellow box that still reads at 360 px."
+  },
+  {
+   "id": "d_whose_move",
+   "reason": "Two famous faces make a stranger ask 'why both?'; pairs with the Ronaldo title and is unlike every compilation thumbnail in the feed."
+  }
+ ]
+}
