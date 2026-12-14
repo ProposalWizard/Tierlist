@@ -1,0 +1,178 @@
+{
+ "id": "champions-league-winner",
+ "competition": "Champions League",
+ "bucket": "Win",
+ "theme": "champions-league",
+ "mode": "win",
+ "title": [
+  "THE LAST TO STAY",
+  "WINS THE CHAMPIONS LEAGUE"
+ ],
+ "end_pill": "WIN THE CHAMPIONS LEAGUE!",
+ "teams": [
+  {
+   "name": "AEK ATHENS",
+   "img": "badges/887.png"
+  },
+  {
+   "name": "ROMA",
+   "img": "badges/104.png"
+  },
+  {
+   "name": "ARSENAL",
+   "img": "badges/359.png"
+  },
+  {
+   "name": "VILLA",
+   "img": "badges/362.png"
+  },
+  {
+   "name": "ATLÉTICO",
+   "img": "badges/1068.png"
+  },
+  {
+   "name": "BARCELONA",
+   "img": "badges/83.png"
+  },
+  {
+   "name": "BAYERN",
+   "img": "badges/132.png"
+  },
+  {
+   "name": "BODO/GLIMT",
+   "img": "badges/2980.png"
+  },
+  {
+   "name": "DORTMUND",
+   "img": "badges/124.png"
+  },
+  {
+   "name": "CLUB BRUGGE",
+   "img": "badges/570.png"
+  },
+  {
+   "name": "COMO",
+   "img": "badges/2572.png"
+  },
+  {
+   "name": "FC PORTO",
+   "img": "badges/437.png"
+  },
+  {
+   "name": "FENERBAHCE",
+   "img": "badges/436.png"
+  },
+  {
+   "name": "FEYENOORD",
+   "img": "badges/142.png"
+  },
+  {
+   "name": "GALATASARAY",
+   "img": "badges/432.png"
+  },
+  {
+   "name": "INTER",
+   "img": "badges/110.png"
+  },
+  {
+   "name": "LASK LINZ",
+   "img": "badges/4411.png"
+  },
+  {
+   "name": "LENS",
+   "img": "badges/175.png"
+  },
+  {
+   "name": "LILLE",
+   "img": "badges/166.png"
+  },
+  {
+   "name": "LIVERPOOL",
+   "img": "badges/364.png"
+  },
+  {
+   "name": "MAN CITY",
+   "img": "badges/382.png"
+  },
+  {
+   "name": "MAN UNITED",
+   "img": "badges/360.png"
+  },
+  {
+   "name": "NAPOLI",
+   "img": "badges/114.png"
+  },
+  {
+   "name": "PSV",
+   "img": "badges/148.png"
+  },
+  {
+   "name": "PSG",
+   "img": "badges/160.png"
+  },
+  {
+   "name": "LEIPZIG",
+   "img": "badges/11420.png"
+  },
+  {
+   "name": "BETIS",
+   "img": "badges/244.png"
+  },
+  {
+   "name": "REAL MADRID",
+   "img": "badges/86.png"
+  },
+  {
+   "name": "SABAH",
+   "img": "badges/21922.png"
+  },
+  {
+   "name": "SHAKHTAR",
+   "img": "badges/493.png"
+  },
+  {
+   "name": "SLAVIA PRAGUE",
+   "img": "badges/494.png"
+  },
+  {
+   "name": "S BRATISLAVA",
+   "img": "badges/521.png"
+  },
+  {
+   "name": "SPORTING",
+   "img": "badges/2250.png"
+  },
+  {
+   "name": "STUTTGART",
+   "img": "badges/134.png"
+  },
+  {
+   "name": "VIKING FK",
+   "img": "badges/510.png"
+  },
+  {
+   "name": "VILLARREAL",
+   "img": "badges/102.png"
+  }
+ ],
+ "last": [],
+ "late": [
+  "REAL MADRID",
+  "BARCELONA",
+  "BAYERN",
+  "PSG",
+  "LIVERPOOL",
+  "ARSENAL",
+  "MAN CITY",
+  "INTER"
+ ],
+ "cover_title": [
+  "LAST ONE IN",
+  "WINS CHAMPIONS LEAGUE"
+ ],
+ "cover_pill": "36 CLUBS  ·  1 WINNER",
+ "cover_question": "WHO'S YOUR PICK?",
+ "caption": "All 36 Champions League clubs, one ring. The last one left lifts the trophy 🏆 Who's your pick? 👇 #ChampionsLeague #UCL #Football #Knowitball",
+ "exit_pill": "OUT · {name}",
+ "trophy": "trophies/champions-league.png"
+}

@@ -1,0 +1,126 @@
+{
+ "id": "championship-promoted",
+ "competition": "Championship",
+ "bucket": "Promotion",
+ "theme": "championship",
+ "mode": "win",
+ "title": [
+  "THE LAST TO STAY",
+  "GETS PROMOTED"
+ ],
+ "end_pill": "1ST · PROMOTED!",
+ "teams": [
+  {
+   "name": "BIRMINGHAM",
+   "img": "badges/392.png"
+  },
+  {
+   "name": "BLACKBURN",
+   "img": "badges/365.png"
+  },
+  {
+   "name": "BOLTON",
+   "img": "badges/358.png"
+  },
+  {
+   "name": "BRISTOL CITY",
+   "img": "badges/333.png"
+  },
+  {
+   "name": "BURNLEY",
+   "img": "badges/379.png"
+  },
+  {
+   "name": "CARDIFF",
+   "img": "badges/347.png"
+  },
+  {
+   "name": "CHARLTON",
+   "img": "badges/372.png"
+  },
+  {
+   "name": "DERBY",
+   "img": "badges/374.png"
+  },
+  {
+   "name": "LINCOLN CITY",
+   "img": "badges/314.png"
+  },
+  {
+   "name": "BORO",
+   "img": "badges/369.png"
+  },
+  {
+   "name": "MILLWALL",
+   "img": "badges/391.png"
+  },
+  {
+   "name": "NORWICH CITY",
+   "img": "badges/381.png"
+  },
+  {
+   "name": "PORTSMOUTH",
+   "img": "badges/385.png"
+  },
+  {
+   "name": "PRESTON",
+   "img": "badges/394.png"
+  },
+  {
+   "name": "QPR",
+   "img": "badges/334.png"
+  },
+  {
+   "name": "SHEFFIELD UTD",
+   "img": "badges/398.png"
+  },
+  {
+   "name": "SOUTHAMPTON",
+   "img": "badges/376.png"
+  },
+  {
+   "name": "STOKE",
+   "img": "badges/336.png"
+  },
+  {
+   "name": "SWANSEA",
+   "img": "badges/318.png"
+  },
+  {
+   "name": "WATFORD",
+   "img": "badges/395.png"
+  },
+  {
+   "name": "WEST BROM",
+   "img": "badges/383.png"
+  },
+  {
+   "name": "WEST HAM",
+   "img": "badges/371.png"
+  },
+  {
+   "name": "WOLVES",
+   "img": "badges/380.png"
+  },
+  {
+   "name": "WREXHAM",
+   "img": "badges/352.png"
+  }
+ ],
+ "last": [],
+ "late": [
+  "WEST HAM",
+  "WOLVES",
+  "SOUTHAMPTON",
+  "WREXHAM",
+  "BURNLEY",
+  "SHEFFIELD UTD"
+ ],
+ "cover_title": [
+  "LAST ONE IN",
+  "PROMOTED"
+ ],
+ "cover_pill": "24 CLUBS  ·  1 WINNER",
+ "cover_question": "WHO'S YOUR PICK?",
+ "caption": "All 24 Championship clubs, one ring. The last one left goes up 📈 Who's your pick? 👇 #Championship #EFL #Football #Knowitball"
+}

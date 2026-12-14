@@ -1,0 +1,226 @@
+{
+ "id": "world-cup-winner",
+ "competition": "World Cup",
+ "bucket": "Win",
+ "theme": "world-cup",
+ "mode": "win",
+ "title": [
+  "THE LAST TO STAY",
+  "WINS THE WORLD CUP"
+ ],
+ "end_pill": "WORLD CHAMPIONS!",
+ "teams": [
+  {
+   "name": "ALGERIA",
+   "img": "badges/624.png"
+  },
+  {
+   "name": "ARGENTINA",
+   "img": "badges/202.png"
+  },
+  {
+   "name": "AUSTRALIA",
+   "img": "badges/628.png"
+  },
+  {
+   "name": "AUSTRIA",
+   "img": "badges/474.png"
+  },
+  {
+   "name": "BELGIUM",
+   "img": "badges/459.png"
+  },
+  {
+   "name": "BOSNIA-HERZ",
+   "img": "badges/452.png"
+  },
+  {
+   "name": "BRAZIL",
+   "img": "badges/205.png"
+  },
+  {
+   "name": "CANADA",
+   "img": "badges/206.png"
+  },
+  {
+   "name": "CAPE VERDE",
+   "img": "badges/2597.png"
+  },
+  {
+   "name": "COLOMBIA",
+   "img": "badges/208.png"
+  },
+  {
+   "name": "CONGO DR",
+   "img": "badges/2850.png"
+  },
+  {
+   "name": "CROATIA",
+   "img": "badges/477.png"
+  },
+  {
+   "name": "CURAÇAO",
+   "img": "badges/11678.png"
+  },
+  {
+   "name": "CZECHIA",
+   "img": "badges/450.png"
+  },
+  {
+   "name": "ECUADOR",
+   "img": "badges/209.png"
+  },
+  {
+   "name": "EGYPT",
+   "img": "badges/2620.png"
+  },
+  {
+   "name": "ENGLAND",
+   "img": "badges/448.png"
+  },
+  {
+   "name": "FRANCE",
+   "img": "badges/478.png"
+  },
+  {
+   "name": "GERMANY",
+   "img": "badges/481.png"
+  },
+  {
+   "name": "GHANA",
+   "img": "badges/4469.png"
+  },
+  {
+   "name": "HAITI",
+   "img": "badges/2654.png"
+  },
+  {
+   "name": "IRAN",
+   "img": "badges/469.png"
+  },
+  {
+   "name": "IRAQ",
+   "img": "badges/4375.png"
+  },
+  {
+   "name": "IVORY COAST",
+   "img": "badges/4789.png"
+  },
+  {
+   "name": "JAPAN",
+   "img": "badges/627.png"
+  },
+  {
+   "name": "JORDAN",
+   "img": "badges/2917.png"
+  },
+  {
+   "name": "MEXICO",
+   "img": "badges/203.png"
+  },
+  {
+   "name": "MOROCCO",
+   "img": "badges/2869.png"
+  },
+  {
+   "name": "NETHERLANDS",
+   "img": "badges/449.png"
+  },
+  {
+   "name": "NEW ZEALAND",
+   "img": "badges/2666.png"
+  },
+  {
+   "name": "NORWAY",
+   "img": "badges/464.png"
+  },
+  {
+   "name": "PANAMA",
+   "img": "badges/2659.png"
+  },
+  {
+   "name": "PARAGUAY",
+   "img": "badges/210.png"
+  },
+  {
+   "name": "PORTUGAL",
+   "img": "badges/482.png"
+  },
+  {
+   "name": "QATAR",
+   "img": "badges/4398.png"
+  },
+  {
+   "name": "SAUDI ARABIA",
+   "img": "badges/655.png"
+  },
+  {
+   "name": "SCOTLAND",
+   "img": "badges/580.png"
+  },
+  {
+   "name": "SENEGAL",
+   "img": "badges/654.png"
+  },
+  {
+   "name": "SOUTH AFRICA",
+   "img": "badges/467.png"
+  },
+  {
+   "name": "SOUTH KOREA",
+   "img": "badges/451.png"
+  },
+  {
+   "name": "SPAIN",
+   "img": "badges/164.png"
+  },
+  {
+   "name": "SWEDEN",
+   "img": "badges/466.png"
+  },
+  {
+   "name": "SWITZERLAND",
+   "img": "badges/475.png"
+  },
+  {
+   "name": "TUNISIA",
+   "img": "badges/659.png"
+  },
+  {
+   "name": "TÜRKIYE",
+   "img": "badges/465.png"
+  },
+  {
+   "name": "USA",
+   "img": "badges/660.png"
+  },
+  {
+   "name": "URUGUAY",
+   "img": "badges/212.png"
+  },
+  {
+   "name": "UZBEKISTAN",
+   "img": "badges/2570.png"
+  }
+ ],
+ "last": [],
+ "late": [
+  "ARGENTINA",
+  "BRAZIL",
+  "FRANCE",
+  "ENGLAND",
+  "SPAIN",
+  "GERMANY",
+  "PORTUGAL",
+  "NETHERLANDS"
+ ],
+ "cover_title": [
+  "LAST ONE IN",
+  "WINS WORLD CUP"
+ ],
+ "cover_pill": "48 NATIONS  ·  1 WINNER",
+ "cover_question": "WHO'S YOUR PICK?",
+ "caption": "All 48 World Cup 2026 nations, one ring. The last one left lifts the World Cup 🏆 Who's your pick? 👇 #WorldCup #WorldCup2026 #Football #Knowitball",
+ "exit_pill": "OUT · {name}",
+ "trophy": "trophies/world-cup.png"
+}

@@ -1,0 +1,111 @@
+{
+ "id": "serie-a-relegated-juventus",
+ "competition": "Serie A",
+ "bucket": "Relegation",
+ "theme": "serie-a",
+ "mode": "drop",
+ "title": [
+  "THE LAST TO STAY",
+  "GETS RELEGATED"
+ ],
+ "end_pill": "LAST · RELEGATED!",
+ "teams": [
+  {
+   "name": "MILAN",
+   "img": "badges/103.png"
+  },
+  {
+   "name": "ROMA",
+   "img": "badges/104.png"
+  },
+  {
+   "name": "ATALANTA",
+   "img": "badges/105.png"
+  },
+  {
+   "name": "BOLOGNA",
+   "img": "badges/107.png"
+  },
+  {
+   "name": "CAGLIARI",
+   "img": "badges/2925.png"
+  },
+  {
+   "name": "COMO",
+   "img": "badges/2572.png"
+  },
+  {
+   "name": "FIORENTINA",
+   "img": "badges/109.png"
+  },
+  {
+   "name": "FROSINONE",
+   "img": "badges/4057.png"
+  },
+  {
+   "name": "GENOA",
+   "img": "badges/3263.png"
+  },
+  {
+   "name": "INTER",
+   "img": "badges/110.png"
+  },
+  {
+   "name": "JUVENTUS",
+   "img": "badges/111.png"
+  },
+  {
+   "name": "LAZIO",
+   "img": "badges/112.png"
+  },
+  {
+   "name": "LECCE",
+   "img": "badges/113.png"
+  },
+  {
+   "name": "MONZA",
+   "img": "badges/4007.png"
+  },
+  {
+   "name": "NAPOLI",
+   "img": "badges/114.png"
+  },
+  {
+   "name": "PARMA",
+   "img": "badges/115.png"
+  },
+  {
+   "name": "SASSUOLO",
+   "img": "badges/3997.png"
+  },
+  {
+   "name": "TORINO",
+   "img": "badges/239.png"
+  },
+  {
+   "name": "UDINESE",
+   "img": "badges/118.png"
+  },
+  {
+   "name": "VENEZIA",
+   "img": "badges/17530.png"
+  }
+ ],
+ "last": [
+  "JUVENTUS",
+  "INTER"
+ ],
+ "late": [
+  "MILAN",
+  "NAPOLI",
+  "ROMA",
+  "LAZIO"
+ ],
+ "cover_title": [
+  "LAST ONE IN",
+  "RELEGATED"
+ ],
+ "cover_pill": "20 CLUBS  ·  1 LOSER",
+ "cover_question": "WHO'S IT GOING TO BE?",
+ "caption": "Every Serie A club, one ring. Escape and you're safe… the last one left goes down 😬 Who's your pick for the drop? 👇 #SerieA #Football #Knowitball"
+}

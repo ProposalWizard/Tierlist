@@ -1,0 +1,178 @@
+{
+ "id": "europa-league-winner",
+ "competition": "Europa League",
+ "bucket": "Win",
+ "theme": "europa-league",
+ "mode": "win",
+ "title": [
+  "THE LAST TO STAY",
+  "WINS THE EUROPA LEAGUE"
+ ],
+ "end_pill": "WIN THE EUROPA LEAGUE!",
+ "teams": [
+  {
+   "name": "MILAN",
+   "img": "badges/103.png"
+  },
+  {
+   "name": "BOURNEMOUTH",
+   "img": "badges/349.png"
+  },
+  {
+   "name": "AZ ALKMAAR",
+   "img": "badges/140.png"
+  },
+  {
+   "name": "ANDERLECHT",
+   "img": "badges/441.png"
+  },
+  {
+   "name": "ARARAT-ARMENIA",
+   "img": "badges/20024.png"
+  },
+  {
+   "name": "LEVERKUSEN",
+   "img": "badges/131.png"
+  },
+  {
+   "name": "BENFICA",
+   "img": "badges/1929.png"
+  },
+  {
+   "name": "BESIKTAS",
+   "img": "badges/1895.png"
+  },
+  {
+   "name": "CELTA VIGO",
+   "img": "badges/85.png"
+  },
+  {
+   "name": "CELTIC",
+   "img": "badges/256.png"
+  },
+  {
+   "name": "PALACE",
+   "img": "badges/384.png"
+  },
+  {
+   "name": "DINAMO ZAGREB",
+   "img": "badges/597.png"
+  },
+  {
+   "name": "FERENCVAROS",
+   "img": "badges/622.png"
+  },
+  {
+   "name": "HAPOEL BE'ER",
+   "img": "badges/13083.png"
+  },
+  {
+   "name": "JAGIELLONIA ",
+   "img": "badges/11505.png"
+  },
+  {
+   "name": "JUVENTUS",
+   "img": "badges/111.png"
+  },
+  {
+   "name": "LECH POZNAN",
+   "img": "badges/2990.png"
+  },
+  {
+   "name": "LEVSKI SOFIA",
+   "img": "badges/490.png"
+  },
+  {
+   "name": "LILLESTROM",
+   "img": "badges/987.png"
+  },
+  {
+   "name": "LYON",
+   "img": "badges/167.png"
+  },
+  {
+   "name": "MARSEILLE",
+   "img": "badges/176.png"
+  },
+  {
+   "name": "NEC",
+   "img": "badges/147.png"
+  },
+  {
+   "name": "NK CELJE",
+   "img": "badges/3362.png"
+  },
+  {
+   "name": "OFI CRETE",
+   "img": "badges/1010.png"
+  },
+  {
+   "name": "OLYMPIACOS",
+   "img": "badges/435.png"
+  },
+  {
+   "name": "OMONIA",
+   "img": "badges/617.png"
+  },
+  {
+   "name": "RB SALZBURG",
+   "img": "badges/2790.png"
+  },
+  {
+   "name": "SOCIEDAD",
+   "img": "badges/89.png"
+  },
+  {
+   "name": "STURM GRAZ",
+   "img": "badges/3746.png"
+  },
+  {
+   "name": "SPARTA",
+   "img": "badges/433.png"
+  },
+  {
+   "name": "RENNES",
+   "img": "badges/169.png"
+  },
+  {
+   "name": "SUNDERLAND",
+   "img": "badges/366.png"
+  },
+  {
+   "name": "HOFFENHEIM",
+   "img": "badges/7911.png"
+  },
+  {
+   "name": "TORREENSE",
+   "img": "badges/21615.png"
+  },
+  {
+   "name": "UNION SG",
+   "img": "badges/5807.png"
+  },
+  {
+   "name": "VIKTORIA PLZEN",
+   "img": "badges/11706.png"
+  }
+ ],
+ "last": [],
+ "late": [
+  "MILAN",
+  "JUVENTUS",
+  "LEVERKUSEN",
+  "BENFICA",
+  "MARSEILLE",
+  "CELTIC",
+  "LYON",
+  "SOCIEDAD"
+ ],
+ "cover_title": [
+  "LAST ONE IN",
+  "WINS EUROPA LEAGUE"
+ ],
+ "cover_pill": "36 CLUBS  ·  1 WINNER",
+ "cover_question": "WHO'S YOUR PICK?",
+ "caption": "All 36 Europa League clubs, one ring. The last one left wins it 🏆 Who's your pick? 👇 #EuropaLeague #UEL #Football #Knowitball",
+ "exit_pill": "OUT · {name}",
+ "trophy": "trophies/europa-league.png"
+}

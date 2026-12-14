@@ -1,0 +1,103 @@
+{
+ "id": "ligue-1-relegated-lyon",
+ "competition": "Ligue 1",
+ "bucket": "Relegation",
+ "theme": "ligue-1",
+ "mode": "drop",
+ "title": [
+  "THE LAST TO STAY",
+  "GETS RELEGATED"
+ ],
+ "end_pill": "LAST · RELEGATED!",
+ "teams": [
+  {
+   "name": "AUXERRE",
+   "img": "badges/172.png"
+  },
+  {
+   "name": "MONACO",
+   "img": "badges/174.png"
+  },
+  {
+   "name": "ANGERS",
+   "img": "badges/7868.png"
+  },
+  {
+   "name": "BREST",
+   "img": "badges/6997.png"
+  },
+  {
+   "name": "LE HAVRE AC",
+   "img": "badges/3236.png"
+  },
+  {
+   "name": "LE MANS",
+   "img": "badges/2697.png"
+  },
+  {
+   "name": "LENS",
+   "img": "badges/175.png"
+  },
+  {
+   "name": "LILLE",
+   "img": "badges/166.png"
+  },
+  {
+   "name": "LORIENT",
+   "img": "badges/273.png"
+  },
+  {
+   "name": "LYON",
+   "img": "badges/167.png"
+  },
+  {
+   "name": "MARSEILLE",
+   "img": "badges/176.png"
+  },
+  {
+   "name": "NICE",
+   "img": "badges/2502.png"
+  },
+  {
+   "name": "PARIS FC",
+   "img": "badges/6851.png"
+  },
+  {
+   "name": "PSG",
+   "img": "badges/160.png"
+  },
+  {
+   "name": "RENNES",
+   "img": "badges/169.png"
+  },
+  {
+   "name": "STRASBOURG",
+   "img": "badges/180.png"
+  },
+  {
+   "name": "TOULOUSE",
+   "img": "badges/179.png"
+  },
+  {
+   "name": "TROYES",
+   "img": "badges/170.png"
+  }
+ ],
+ "last": [
+  "LYON",
+  "MARSEILLE"
+ ],
+ "late": [
+  "PSG",
+  "MONACO",
+  "LILLE",
+  "LENS"
+ ],
+ "cover_title": [
+  "LAST ONE IN",
+  "RELEGATED"
+ ],
+ "cover_pill": "18 CLUBS  ·  1 LOSER",
+ "cover_question": "WHO'S IT GOING TO BE?",
+ "caption": "Every Ligue 1 club, one ring. Escape and you're safe… the last one left goes down 😬 Who's your pick for the drop? 👇 #Ligue1 #Football #Knowitball"
+}
