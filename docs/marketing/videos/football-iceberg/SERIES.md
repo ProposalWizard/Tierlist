@@ -154,3 +154,21 @@ Run every script through the de-ai checker before recording:
 - `ep01-premier-league/script.md` (full script)
 - `ep02-champions-league/script.md` (full script)
 - `ep03-transfers/` to `ep10-fa-cup/` (entries and beats)
+
+---
+
+## 5. Saturation gate, 14 Dec 2026: is "Premier League iceberg" saturated? (MEASURED)
+
+**No. It is dormant, not crowded.** 10 searches (`niche-queries.json`: Premier League / football / Champions League
+iceberg, plus NFL, NBA and F1), 88 unique videos, 72 kept (5 min or longer, "iceberg" in the title). Data and sheet:
+`.recordings/thumbs/football-iceberg/niche/` (`sheet_football.jpg`, looked at).
+1. **English Premier League icebergs: 3 in total, the newest from Oct 2023** (Vizeh 182K, Off The Post 153K, a Polish
+   one 154K). None in 2024, 2025 or 2026. Any football iceberg in the last 30 days: **0**. In the last 12 months: 4
+   (Vizeh World Cup 93K, Man City "Victim" 18K, a Portuguese English-divisions one 14K, a game iceberg 44K).
+2. **The format is still alive in other sports:** NFL "Gets REALLY Dark" 256K (Jun 2026), "Failed LeBron" 198K (Jul
+   2026), Overwatch 635K (Aug 2026). F1 icebergs sit at 0.3M-3.2M (yt-dlp search; Apify cap was hit for F1).
+3. **The thumbnail is one template:** 22 of the 29 football ones show the iceberg drawing itself; 12 are Vizeh's exact
+   layout (a big red ball or logo on the left, a 2x2 grid of old photos on the right). The odd ones out are a face reaction
+   (LA COBRA 336K) and a drawn-player poster (Paragon 154K, 117x subs). A different look stands out at once.
+4. **Reading:** GAP with a known risk. Demand for the bare word is low (the newest football ones got 3K and 599), so
+   the subject and the angle have to carry it. Keep the EP01 plan; do not use the Vizeh template.

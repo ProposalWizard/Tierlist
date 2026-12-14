@@ -61,15 +61,15 @@ Our title has the exact shape of #1: "Why [everyone / defenders] [always] fall f
 
 ## 3. Thumbnail patterns that banged (SEEN, counted by me on `sheet_top_vpd.jpg` and `sheet_outliers.jpg`, 60 thumbs)
 
-1. **Real photo or match frame:** 52 of 60. Drawings only win as "every X explained" icon grids (3 of the top 6
+1. **Real photo or match frame:** 53 of 60. Drawings only win as "every X explained" icon grids (3 of the top 6
    outliers by views ÷ subs: the shot grids and Curry's angle lines). Not our title.
 2. **The defender on the floor, real frame:** IbraAlliance's Konsa still (142K, 33K a day) is just Konsa on the grass
    and Mbappé running on. The moment itself sells. Messi "Deadly Feint" (54x) is also the defender beaten, mid-move.
 3. **Face + a 3-5 word claim, face on one side, words on the other:** Robben "NOBODY COULD STOP HIS ONE MOVE" (97x);
    Saka "HE IS F*CKED" (30x); our Cunha "THE CUNHA SLIP EXPLAINED" (47x). Words are a claim, not the title again.
-4. **One giant word:** IMPOSSIBLE (72x, 37M), UNSHAKEABLE (24x), LE FLOP (37x), INSANE, DANGER. 7 of 60.
+4. **One giant word:** IMPOSSIBLE (72x, 37M; on both sheets), UNSHAKEABLE (24x), LE FLOP (37x), INSANE. 5 of 60.
 5. **A circle or arrow on the feet:** "CAN'T BEAT YOUR DEFENDER?" (green circle on the foot, 34x); "UNSHAKEABLE"
-   (red arrow to the ball). 4 of 60. Good fit for "what his feet actually do".
+   (red arrow to the ball). Circles or arrows: 4 of 60, 2 of them on the feet. Good fit for "what his feet actually do".
 6. **What did NOT bang here:** tactic boards with dots, logos-and-score cards (only big channels' highlights use them),
    black screens.
 
@@ -86,7 +86,7 @@ Guap Motion and The Rest Is Football as the real competitors on the search page;
 | Football Larper, signature moves | "Cruyff. June 1974, the World Cup in Germany... Jan Olsson is right behind him... Cruyff drags the ball behind his standing leg... Olsson almost falls over." | 12:01. One named moment per move: name, date, place, defender, what the feet do. |
 | Number 9, Mbappé v Argentina | "Have you ever seen your team go against a player who absolutely put the fear of God in you?" then the date. | 12:53. A question to the viewer, then the story. |
 | Guap Motion (the twist-taker) | "Brother, I'm speechless..." | 16:29. Live reaction. |
-| Jayse, Robben | blocked (YouTube bot check). | 21:00 (from search). |
+| Jayse, Robben | blocked (YouTube bot check, twice). | 15:39. |
 
 **Our first 30 s v the winners:** ours (L01-L05) opens on the move in 3D, then names Konsa and Gvardiol, then asks
 the title question at 0:16. That matches Larper (a named moment fast) and asks the title in the first 20 s (3d rule).
@@ -104,6 +104,6 @@ still falls. Ours says "he did it to Konsa... he did it to Gvardiol" but never s
    titles in the last 30 days, all on Güler or Messi, none on Mbappé).
 3. **Thumbnail:** real frame over drawing; the defender on the grass or a circle on the feet; 2-4 words that are a
    claim, not the title (section 3).
-4. **Timing:** the Konsa night is decaying (highlights at 410K a day on day 4). Tuesday 15 Dec is day 6. Do not slip it.
+4. **Timing:** the Konsa-night videos are 3-4 days old and averaging 4K-410K views a day; interest in a trigger fades within days (Cunha's slip lived on Browse the week it happened). Tuesday 15 Dec is day 6. Do not slip it.
 
 Cost of this gate: see the v55 file (one shared Apify bill, about $2.70 for both videos and the iceberg).
