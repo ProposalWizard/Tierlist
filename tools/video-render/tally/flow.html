@@ -70,7 +70,7 @@ const FLOW_SETUP=window.setup;window.setup=async d=>{await FLOW_SETUP(d);RUN=d.r
  BALLS=[];D.clubs.forEach((k,ci)=>{let nxt=BALLPTS;for(let tt=T0;tt<=END+.0001;tt+=.01){while(totAt(ci,tt)>=nxt){BALLS.push({t:tt,ci,k:nxt/BALLPTS,y:hash(nxt*1.7+ci*13)-.5});nxt+=BALLPTS}}});
  SWAPS=[];let po=orderAt(T0).join();for(let tt=T0;tt<=END;tt+=.02){const o=orderAt(tt).join();if(o!==po){SWAPS.push(tt);po=o}}return true};
 window.DUR=()=>T0+RUN+OUT;
-const FLY=.6;
+const FLY=.45;
 window.draw=tt=>{NOW=tt;bg();const fin=tt>=END,fe=fin?tt-END:-1,ts=Math.min(tt,END),n=D.steps.length,tc=Math.max(T0,ts);
  t(D.title,W/2,D.titleY??158,D.titleSize??66,"#fff",{a:"center",w:800,shadow:22,maxW:960});
  const sp=Math.min(n-1,Math.floor(seasonsAt(tc)));if(!fin)t(D.steps[sp].name,W/2,262,132,"#fff",{a:"center",w:900,shadow:26,ls:3,maxW:900});
@@ -80,8 +80,8 @@ window.draw=tt=>{NOW=tt;bg();const fin=tt>=END,fe=fin?tt-END:-1,ts=Math.min(tt,E
  const ballIm=TI[D.steps[0].img];const tileX=ci=>{const bw=barW(tots[ci]);return X0+bw-(bw>0?26:0)+TILEW/2};
  const rowYc=ci=>ROW0+fracRank(ci,ts)*PITCH;
  const pulse=D.clubs.map(()=>0);
- if(ballIm&&tt>=T0)for(const b of BALLS){const age=tt-b.t;if(age<-FLY||age>.25)continue;const p=cl((age+FLY)/FLY);if(p<=0)continue;const ci=b.ci,yc=rowYc(ci)+RH/2,tx=tileX(ci),e=Math.pow(p,1.7),sx=Math.min(W-90,tx+TILEW/2+330),sy=yc+b.y*RH*.9,x=lerp(sx,tx,e),y=lerp(sy,yc,e),sc=lerp(1,.25,e),sz=D.ballSize||70;
-  if(p>=1){pulse[ci]+=Math.exp(-age*16);continue}g.save();g.globalAlpha=1-Math.max(0,(e-.75)/.25)*.6;g.translate(x,y);g.rotate(e*5*(b.ci%2?1:-1));g.scale(sc,sc);g.drawImage(ballIm,-sz/2,-sz/2*ballIm.height/ballIm.width,sz,sz*ballIm.height/ballIm.width);g.restore()}
+ if(ballIm&&tt>=T0)for(const b of BALLS){const age=tt-b.t;if(age<-FLY||age>.25)continue;const p=cl((age+FLY)/FLY);if(p<=0)continue;const ci=b.ci,yc=rowYc(ci)+RH/2,tx=tileX(ci),e=Math.pow(p,1.7),sx=Math.min(W-40,tx+TILEW/2+200+hash(b.k*3.1+ci)*260),sy=yc+b.y*RH*.9,x=lerp(sx,tx,e),y=lerp(sy,yc,e),sc=lerp(1,.25,e),sz=D.ballSize||70;
+  if(p>=1){continue}g.save();g.globalAlpha=1-Math.max(0,(e-.75)/.25)*.6;g.translate(x,y);g.rotate(e*5*(b.ci%2?1:-1));g.scale(sc,sc);g.drawImage(ballIm,-sz/2,-sz/2*ballIm.height/ballIm.width,sz,sz*ballIm.height/ballIm.width);g.restore()}
  const extent=ci=>{const bw=barW(tots[ci]),tx=X0+bw-(bw>0?26:0);return{x0:X0,x1:tx+TILEW}};
  D.clubs.forEach((k,ci)=>{const y=rowYc(ci),w=fin&&tots[ci]===maxT;let boost=1;
   if(w){const e=ez(fe/.45);boost=1+.07*Math.sin(cl(fe/.5)*Math.PI)+.022*Math.sin(tt*5)*e;const ex=extent(ci),glow=e*(.78+.22*Math.sin(tt*4));g.save();g.shadowColor="rgba(255,214,90,1)";g.shadowBlur=70*glow;g.fillStyle="#ffd65a";g.globalAlpha=Math.min(1,glow);rr(ex.x0,y,ex.x1-ex.x0,RH,34);g.fill();g.restore()}
