@@ -32,6 +32,7 @@ keys=sys.argv[1:2] or ['endrick','lewandowski','schlotterbeck','kdb','olise','ab
 for k in keys:
     for tag,src in [t for t in(('A',f'src/{k}.jpg'),('B',f'hfout/{k}.png')) if t[0] in TAGS]:
         a=cut(src);f=face(a)
+        if os.environ.get('FACE'):f=[int(v) for v in os.environ['FACE'].split(',')]
         if f is None:
             if tag=='B' and f'{k}_A' in meta:
                 mA=meta[f'{k}_A'];r=a.shape[1]/mA['W'];f=[int(mA['fx']*r),int(mA['fy']*r),int(mA['fw']*r),int(mA['fh']*r)];print('mirror',k)
