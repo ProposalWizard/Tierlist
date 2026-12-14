@@ -69,6 +69,11 @@
   "ring": "N20_BR63_L30-45.json",
   "seed": 1383
  },
+ "premier-league-winner": {
+  "penalty": 2.92,
+  "ring": "N20_BR63_L30-45.json",
+  "seed": 497
+ },
  "serie-a-relegated": {
   "penalty": 2.18,
   "ring": "N20_BR63_L30-45.json",

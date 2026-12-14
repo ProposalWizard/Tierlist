@@ -1,8 +1,8 @@
 {
  "_versions": {
   "bundesliga-relegated": 1,
-  "europe-giants-relegated": 1,
-  "la-liga-relegated": 1
+  "europe-giants-relegated": 2,
+  "la-liga-relegated": 2
  },
  "bundesliga-relegated": {
   "last": "DORTMUND",
@@ -17,6 +17,20 @@
   "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/ad3f49eb-0b44-4887-9e9f-84c5fb2c1c7d",
   "name": "The Last To Stay Gets Promoted - West Ham",
   "seed": 1218
+ },
+ "europe-giants-relegated": {
+  "last": "REAL MADRID",
+  "length": 36.85,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/17825985-45f8-48bb-9eb2-8847bef91e1a",
+  "name": "006 - Mash-ups - One Of Europe's Giants Gets Relegated - Short - v2 - 9x16.mp4",
+  "seed": 1340
+ },
+ "la-liga-relegated": {
+  "last": "REAL MADRID",
+  "length": 36.69,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/35bd5a98-a9a4-4365-a5e7-0200d367d349",
+  "name": "006 - La Liga - The Last To Stay Gets Relegated - Short - v2 - 9x16.mp4",
+  "seed": 924
  },
  "ligue-1-relegated": {
   "last": "LYON",

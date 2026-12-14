@@ -155,7 +155,9 @@ async def main(cmd, *args):
         # sched <YYYY-MM-DD> <file> "<name>" ["caption"] [slot 1|2|3]: Upload Schedule/<Monday 14th December 2026>/[Slot n - ...]/
         day, path, name = args[:3]
         slot = int(args[4]) if len(args) > 4 and args[4] else None
-        d = await folder(fr, await folder(fr, kb, 'Upload Schedule'), day_name(day))
+        # Harry 14 Dec: inside each day "long form (youtube), short form ... and then statics"; slots inside a type when it has several
+        kind = 'Long Form (YouTube)' if ' - Long - ' in name else ('Short Form' if path.lower().endswith(('.mp4', '.mov')) else 'Statics')
+        d = await folder(fr, await folder(fr, await folder(fr, kb, 'Upload Schedule'), day_name(day)), kind)
         if slot: d = await folder(fr, d, SLOTS[slot])
         up = await upload_local_file(fr, A, d, path, name=name)
         fid = up['id'] if isinstance(up, dict) else getattr(up, 'id', None) or up.data.id
