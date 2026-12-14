@@ -1,0 +1,112 @@
+{
+ "id": "premier-league-winner-man-city",
+ "competition": "Premier League",
+ "bucket": "Win",
+ "theme": "premier-league",
+ "mode": "win",
+ "title": [
+  "THE LAST TO STAY",
+  "WINS THE PREMIER LEAGUE"
+ ],
+ "end_pill": "1ST · WIN THE PREMIER LEAGUE!",
+ "teams": [
+  {
+   "name": "BOURNEMOUTH",
+   "img": "badges/349.png"
+  },
+  {
+   "name": "ARSENAL",
+   "img": "badges/359.png"
+  },
+  {
+   "name": "VILLA",
+   "img": "badges/362.png"
+  },
+  {
+   "name": "BRENTFORD",
+   "img": "badges/337.png"
+  },
+  {
+   "name": "BRIGHTON",
+   "img": "badges/331.png"
+  },
+  {
+   "name": "CHELSEA",
+   "img": "badges/363.png"
+  },
+  {
+   "name": "COVENTRY",
+   "img": "badges/388.png"
+  },
+  {
+   "name": "PALACE",
+   "img": "badges/384.png"
+  },
+  {
+   "name": "EVERTON",
+   "img": "badges/368.png"
+  },
+  {
+   "name": "FULHAM",
+   "img": "badges/370.png"
+  },
+  {
+   "name": "HULL",
+   "img": "badges/306.png"
+  },
+  {
+   "name": "IPSWICH",
+   "img": "badges/373.png"
+  },
+  {
+   "name": "LEEDS",
+   "img": "badges/357.png"
+  },
+  {
+   "name": "LIVERPOOL",
+   "img": "badges/364.png"
+  },
+  {
+   "name": "MAN CITY",
+   "img": "badges/382.png"
+  },
+  {
+   "name": "MAN UNITED",
+   "img": "badges/360.png"
+  },
+  {
+   "name": "NEWCASTLE",
+   "img": "badges/361.png"
+  },
+  {
+   "name": "FOREST",
+   "img": "badges/393.png"
+  },
+  {
+   "name": "SUNDERLAND",
+   "img": "badges/366.png"
+  },
+  {
+   "name": "SPURS",
+   "img": "badges/367.png"
+  }
+ ],
+ "last": [
+  "MAN CITY",
+  "MAN UNITED"
+ ],
+ "late": [
+  "ARSENAL",
+  "LIVERPOOL",
+  "CHELSEA",
+  "SPURS"
+ ],
+ "cover_title": [
+  "LAST ONE IN",
+  "WINS PREMIER LEAGUE"
+ ],
+ "cover_pill": "20 CLUBS  ·  1 WINNER",
+ "cover_question": "WHO'S YOUR PICK?",
+ "caption": "Every Premier League club, one ring. The last one left wins the league 🏆 Who's your pick? 👇 #PremierLeague #PL #Football #Knowitball",
+ "trophy": "trophies/premier-league.png"
+}

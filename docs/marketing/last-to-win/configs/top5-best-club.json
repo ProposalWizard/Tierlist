@@ -1,0 +1,112 @@
+{
+ "id": "top5-best-club",
+ "competition": "Mash-ups",
+ "bucket": "Win",
+ "theme": "mashup",
+ "mode": "win",
+ "title": [
+  "THE LAST TO STAY",
+  "IS THE BEST CLUB IN EUROPE"
+ ],
+ "end_pill": "BEST CLUB IN EUROPE!",
+ "teams": [
+  {
+   "name": "ARSENAL",
+   "img": "badges/359.png"
+  },
+  {
+   "name": "LIVERPOOL",
+   "img": "badges/364.png"
+  },
+  {
+   "name": "MAN CITY",
+   "img": "badges/382.png"
+  },
+  {
+   "name": "MAN UNITED",
+   "img": "badges/360.png"
+  },
+  {
+   "name": "CHELSEA",
+   "img": "badges/363.png"
+  },
+  {
+   "name": "SPURS",
+   "img": "badges/367.png"
+  },
+  {
+   "name": "REAL MADRID",
+   "img": "badges/86.png"
+  },
+  {
+   "name": "BARCELONA",
+   "img": "badges/83.png"
+  },
+  {
+   "name": "ATLÉTICO",
+   "img": "badges/1068.png"
+  },
+  {
+   "name": "ATHLETIC",
+   "img": "badges/93.png"
+  },
+  {
+   "name": "INTER",
+   "img": "badges/110.png"
+  },
+  {
+   "name": "MILAN",
+   "img": "badges/103.png"
+  },
+  {
+   "name": "JUVENTUS",
+   "img": "badges/111.png"
+  },
+  {
+   "name": "NAPOLI",
+   "img": "badges/114.png"
+  },
+  {
+   "name": "BAYERN",
+   "img": "badges/132.png"
+  },
+  {
+   "name": "DORTMUND",
+   "img": "badges/124.png"
+  },
+  {
+   "name": "LEVERKUSEN",
+   "img": "badges/131.png"
+  },
+  {
+   "name": "PSG",
+   "img": "badges/160.png"
+  },
+  {
+   "name": "MARSEILLE",
+   "img": "badges/176.png"
+  },
+  {
+   "name": "LYON",
+   "img": "badges/167.png"
+  }
+ ],
+ "last": [],
+ "late": [
+  "REAL MADRID",
+  "BARCELONA",
+  "BAYERN",
+  "LIVERPOOL",
+  "ARSENAL",
+  "MAN CITY",
+  "PSG",
+  "INTER"
+ ],
+ "cover_title": [
+  "LAST ONE IN",
+  "IS THE BEST CLUB IN EUROPE"
+ ],
+ "cover_pill": "20 CLUBS  ·  1 WINNER",
+ "cover_question": "WHO'S YOUR PICK?",
+ "caption": "The top 5 leagues' biggest clubs, one ring. The last one left is the best in Europe 🏆 Who's your pick? 👇 #Football #Football #Knowitball"
+}

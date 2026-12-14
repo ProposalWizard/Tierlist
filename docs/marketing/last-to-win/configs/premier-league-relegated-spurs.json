@@ -1,0 +1,111 @@
+{
+ "id": "premier-league-relegated-spurs",
+ "competition": "Premier League",
+ "bucket": "Relegation",
+ "theme": "premier-league",
+ "mode": "drop",
+ "title": [
+  "THE LAST TO STAY",
+  "GETS RELEGATED"
+ ],
+ "end_pill": "LAST · RELEGATED!",
+ "teams": [
+  {
+   "name": "BOURNEMOUTH",
+   "img": "badges/349.png"
+  },
+  {
+   "name": "ARSENAL",
+   "img": "badges/359.png"
+  },
+  {
+   "name": "VILLA",
+   "img": "badges/362.png"
+  },
+  {
+   "name": "BRENTFORD",
+   "img": "badges/337.png"
+  },
+  {
+   "name": "BRIGHTON",
+   "img": "badges/331.png"
+  },
+  {
+   "name": "CHELSEA",
+   "img": "badges/363.png"
+  },
+  {
+   "name": "COVENTRY",
+   "img": "badges/388.png"
+  },
+  {
+   "name": "PALACE",
+   "img": "badges/384.png"
+  },
+  {
+   "name": "EVERTON",
+   "img": "badges/368.png"
+  },
+  {
+   "name": "FULHAM",
+   "img": "badges/370.png"
+  },
+  {
+   "name": "HULL",
+   "img": "badges/306.png"
+  },
+  {
+   "name": "IPSWICH",
+   "img": "badges/373.png"
+  },
+  {
+   "name": "LEEDS",
+   "img": "badges/357.png"
+  },
+  {
+   "name": "LIVERPOOL",
+   "img": "badges/364.png"
+  },
+  {
+   "name": "MAN CITY",
+   "img": "badges/382.png"
+  },
+  {
+   "name": "MAN UNITED",
+   "img": "badges/360.png"
+  },
+  {
+   "name": "NEWCASTLE",
+   "img": "badges/361.png"
+  },
+  {
+   "name": "FOREST",
+   "img": "badges/393.png"
+  },
+  {
+   "name": "SUNDERLAND",
+   "img": "badges/366.png"
+  },
+  {
+   "name": "SPURS",
+   "img": "badges/367.png"
+  }
+ ],
+ "last": [
+  "SPURS",
+  "ARSENAL"
+ ],
+ "late": [
+  "LIVERPOOL",
+  "MAN CITY",
+  "MAN UNITED",
+  "CHELSEA"
+ ],
+ "cover_title": [
+  "LAST ONE IN",
+  "RELEGATED"
+ ],
+ "cover_pill": "20 CLUBS  ·  1 LOSER",
+ "cover_question": "WHO'S IT GOING TO BE?",
+ "caption": "Every Premier League club, one ring. Escape and you're safe… the last one left goes down 😬 Who's your pick for the drop? 👇 #PremierLeague #PL #Football #Knowitball"
+}

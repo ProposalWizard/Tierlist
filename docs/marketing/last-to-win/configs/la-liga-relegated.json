@@ -1,0 +1,110 @@
+{
+ "id": "la-liga-relegated",
+ "competition": "La Liga",
+ "bucket": "Relegation",
+ "theme": "la-liga",
+ "mode": "drop",
+ "title": [
+  "THE LAST TO STAY",
+  "GETS RELEGATED"
+ ],
+ "end_pill": "LAST · RELEGATED!",
+ "teams": [
+  {
+   "name": "ALAVÉS",
+   "img": "badges/96.png"
+  },
+  {
+   "name": "ATHLETIC",
+   "img": "badges/93.png"
+  },
+  {
+   "name": "ATLÉTICO",
+   "img": "badges/1068.png"
+  },
+  {
+   "name": "BARCELONA",
+   "img": "badges/83.png"
+  },
+  {
+   "name": "CELTA VIGO",
+   "img": "badges/85.png"
+  },
+  {
+   "name": "DEPORTIVO",
+   "img": "badges/90.png"
+  },
+  {
+   "name": "ELCHE",
+   "img": "badges/3751.png"
+  },
+  {
+   "name": "ESPANYOL",
+   "img": "badges/88.png"
+  },
+  {
+   "name": "GETAFE",
+   "img": "badges/2922.png"
+  },
+  {
+   "name": "LEVANTE",
+   "img": "badges/1538.png"
+  },
+  {
+   "name": "MÁLAGA",
+   "img": "badges/99.png"
+  },
+  {
+   "name": "OSASUNA",
+   "img": "badges/97.png"
+  },
+  {
+   "name": "RACING",
+   "img": "badges/87.png"
+  },
+  {
+   "name": "RAYO",
+   "img": "badges/101.png"
+  },
+  {
+   "name": "BETIS",
+   "img": "badges/244.png"
+  },
+  {
+   "name": "REAL MADRID",
+   "img": "badges/86.png"
+  },
+  {
+   "name": "SOCIEDAD",
+   "img": "badges/89.png"
+  },
+  {
+   "name": "SEVILLA",
+   "img": "badges/243.png"
+  },
+  {
+   "name": "VALENCIA",
+   "img": "badges/94.png"
+  },
+  {
+   "name": "VILLARREAL",
+   "img": "badges/102.png"
+  }
+ ],
+ "last": [],
+ "late": [
+  "REAL MADRID",
+  "BARCELONA",
+  "ATLÉTICO",
+  "ATHLETIC",
+  "SEVILLA",
+  "BETIS"
+ ],
+ "cover_title": [
+  "LAST ONE IN",
+  "RELEGATED"
+ ],
+ "cover_pill": "20 CLUBS  ·  1 LOSER",
+ "cover_question": "WHO'S IT GOING TO BE?",
+ "caption": "Every La Liga club, one ring. Escape and you're safe… the last one left goes down 😬 Who's going down? 👇 #LaLiga #Football #Knowitball"
+}

@@ -13,6 +13,9 @@ Run with the frameio-mcp python (needs the Frame.io login: skill `frameio-login`
                                      a name that starts the same as an old one, up to " - vN", stacks on it
   $PY $T sched <YYYY-MM-DD> <file> "<HH:MM - Name>" ["caption"]   a static into Knowitball/Upload Schedule/<date>/
                                      (Harry, 12 Dec 2026), the caption as a comment starting "CAPTION:"
+  $PY $T lib "<Competition>/<Bucket>" <video> "<Name>" <cover> ["caption"]   a last-to-win video and its cover into
+                                     Knowitball/Short Form/Last To Win/<Competition>/<Bucket>/ (Harry, 14 Dec 2026); the cover
+                                     sits beside the video as "<Name> - COVER", the caption is a "CAPTION:" comment on the video
   $PY $T todo                         every open comment (not ticked done) in Knowitball
   $PY $T done <comment id>            tick a comment done after the change is made
 Our own "TITLE: ..." comments on thumbnails are not to-dos and are skipped."""
@@ -77,6 +80,16 @@ async def main(cmd, *args):
         up = await upload_local_file(fr, A, d, path, name=name)
         fid = up['id'] if isinstance(up, dict) else getattr(up, 'id', None) or up.data.id
         if len(args) > 3: await fr.sdk.comments.create(A, fid, data=CreateCommentParamsData(text=f'CAPTION: {args[3]}'))
+        print('VIEW', f'https://next.frame.io/project/{PROJECT}/view/{fid}')
+    elif cmd == 'lib':
+        from frameio.comments import CreateCommentParamsData
+        where, video, name, cov = args[:4]
+        d = await folder(fr, await folder(fr, kb, 'Short Form'), 'Last To Win')
+        for part in where.split('/'): d = await folder(fr, d, part)
+        up = await upload_local_file(fr, A, d, video, name=name + os.path.splitext(video)[1])
+        fid = up['id'] if isinstance(up, dict) else getattr(up, 'id', None) or up.data.id
+        if len(args) > 4: await fr.sdk.comments.create(A, fid, data=CreateCommentParamsData(text=f'CAPTION: {args[4]}'))
+        await upload_local_file(fr, A, d, cov, name=name + ' - COVER' + os.path.splitext(cov)[1])
         print('VIEW', f'https://next.frame.io/project/{PROJECT}/view/{fid}')
     elif cmd == 'todo':
         n = 0
