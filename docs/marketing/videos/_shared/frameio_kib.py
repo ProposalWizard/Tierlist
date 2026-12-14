@@ -23,7 +23,7 @@ Reorganising (14 Dec 2026; move or copy only, NEVER delete; paths are inside Kno
   $PY $T mkdir "<a/b/c>" ...          make nested folders; a folder that is already there is reused
   $PY $T mv <id> "<dest path>"        move a file, version stack or folder (by id, from `tree --files`) into dest
   $PY $T cp <id> "<dest path>"        copy a file or version stack into dest (the original stays)
-  $PY $T rename <folder id> "<new name>"   rename a folder (Knowitball only)
+  $PY $T rename <id> "<new name>"    rename a folder or a file (Knowitball only)
   $PY $T put <file> "<dest path>" [name]   upload one local file into a folder path (no stacking)
   $PY $T link "<path>"                a public share link (f.io) for a folder or file at that path
   $PY $T resolve <f.io link>          which asset a share link points at (id, name, where)
@@ -197,8 +197,11 @@ async def main(cmd, *args):
             print('copied', t, r.name, '->', dest, getattr(getattr(out, 'data', None), 'id', ''))
     elif cmd == 'rename':
         from frameio.folders import FolderUpdateParamsData
-        t, r = await kind_of(fr, kb, args[0]); assert t == 'folder', 'rename is for folders'
-        await fr.sdk.folders.update(A, args[0], data=FolderUpdateParamsData(name=args[1])); print('renamed', r.name, '->', args[1])
+        from frameio.files import FileUpdateParamsData
+        t, r = await kind_of(fr, kb, args[0]); assert t in ('folder', 'file'), 'rename is for folders and files'
+        if t == 'folder': await fr.sdk.folders.update(A, args[0], data=FolderUpdateParamsData(name=args[1]))
+        else: await fr.sdk.files.update(A, args[0], data=FileUpdateParamsData(name=args[1]))
+        print('renamed', t, r.name, '->', args[1])
     elif cmd == 'put':
         d = await mkpath(fr, kb, args[1]); name = args[2] if len(args) > 2 else os.path.basename(args[0])
         have = [a.name async for a in await fr.sdk.folders.index(A, d)]
