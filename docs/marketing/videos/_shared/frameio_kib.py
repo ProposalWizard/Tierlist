@@ -201,8 +201,14 @@ async def main(cmd, *args):
         # uploaded ones, ones yet to go live can be called bank"); retire <file id>: replaced, never posted -> Short Form/Bank/Not used.
         # Either way the "<name> - COVER" beside it moves too.
         sf = await folder(fr, kb, 'Short Form')
-        src_series = (await fr.sdk.folders.show(A, (await fr.sdk.files.show(A, args[0])).data.parent_id)).data.name   # keep the series folder
-        ar = await folder(fr, await folder(fr, sf, 'Archive'), src_series)
+        chain, p_ = [], (await fr.sdk.files.show(A, args[0])).data.parent_id     # keep the WHOLE series path under Bank (Last To Win/Premier League)
+        for _ in range(8):
+            fd = (await fr.sdk.folders.show(A, p_)).data
+            if fd.name == 'Bank' or fd.id == sf: break
+            chain.insert(0, fd.name); p_ = fd.parent_id
+        ar = await folder(fr, sf, 'Archive')
+        for part in chain: ar = await folder(fr, ar, part)
+        print('to', 'Short Form/Archive/' + '/'.join(chain))
         fl = (await fr.sdk.files.show(A, args[0])).data; base = os.path.splitext(fl.name)[0]
         async for a in await fr.sdk.folders.index(A, fl.parent_id):
             if a.id == fl.id or a.name.startswith(base + ' - COVER'):
