@@ -19,6 +19,16 @@ Format: date · PRAISE / CRITICISM / RESULT · his exact words · which output �
 
 | Date | Kind | Harry's exact words | Output | File / link |
 |---|---|---|---|---|
+| 14 Dec 2026 | CRITICISM | "Do these with max efficiency please but quality." / "my notes aren't always frame accurate, look around 3 seconds either side." | v56 long v5 → v6 | Frame.io notes on v5 |
+| 14 Dec 2026 | CRITICISM | 4.6 s and 85 s: "weird audio echo"; "remove pauses and master audio perfectly" | v56 long v5 voice | Cause: two lines replayed the tail of the line before. Fixed in `timings.py` |
+| 14 Dec 2026 | CRITICISM | 16.4 s: the facecam reveal is "very low res"; "we lose the Mbappé transition here" | v56 long v5 title | Back to v4's full-frame pencil title over the hero Mbappé |
+| 14 Dec 2026 | CRITICISM | 104 s: "a weird Gvardiol flash" (half a transition); 113 s another half transition; 128 s "too quick"; 146 s "bad transition again" | v56 long v5 `fig_wipe` | Replaced by a whip pan (`whip`), SKILL.md rule 15 |
+| 14 Dec 2026 | CRITICISM | 146 s: graphics cover the highlight; "the same visual over and over is boring" | v56 long v5 stop_it/trap | New angles: from behind and above, from in front |
+| 14 Dec 2026 | REQUEST | 152 s: a cartoon bear trap snapping on Konsa, a comedic fall sound "like a Star Wars death noise" | v56 long v6 trap | Our own ElevenLabs scream, not the real recording |
+| 14 Dec 2026 | REQUEST | 0.0 s: a Pro Clubs-style name tag over Mbappé's head for 3 s; no top bar for the first 9 s | v56 long v6 cold open | `name_tag`, `BAR_IN` |
+| 14 Dec 2026 | CRITICISM | 24 s: player names instead of "FOLLOW"; 89 s: text on top of the players, bring back the tags; 136 s "get rid of cut off"; 141 s a word half cut; 209.5 s Ronaldo cut off | v56 long v5 | All fixed in v6 |
+| 14 Dec 2026 | REQUEST | 220.5 s: the end screen should start at the last facecam, the video ends a few seconds after | v56 long v6 end screen | SKILL.md rule 17 |
+| 14 Dec 2026 | CRITICISM | Necks barely changed in v5 | v56 long v5 men | `NECK_K` 0.12, SKILL.md rule 18 |
 | 14 Dec | CRITICISM | (via the coordinator) "also adding a Konsa POV version of the shot mixed in with ref POV would be cool on one of the replays" | v56 long v5 | `v56-mbappe-chop/long/build.py` s_pov (L09) |
 | 14 Dec | CRITICISM | "skin colours must match the real players" / "the models show too much neck" | v56 long v4 models | `build.py` SKIN, neck_fix; SKILL.md §8b rule 18 |
 | 14 Dec | CRITICISM | (end screen, in his recording) "I don't like this cut out. That's like cut off at the bottom. I prefer the full screen one a lot ... a side by side of Ronaldo and Mbappé in the middle the two videos on the other side and the subscribe thing at the top" | v56 long v4 end | `build.py` s_endscreen; SKILL.md §8b rule 17 |

@@ -15,9 +15,9 @@ TAKES = {   # key: (window start, window end)
  "L13": (294.4, 304.8),                         # "He got a hat-trick" starts at 294.6 (silence from 285.9 to 294.5)
  "L14": (304.9, 307.0), "L15": (306.95, 312.5), "L16": (312.6, 317.95), "L17": (318.5, 322.37), "L18": (322.37, 325.95), "L19": (326.4, 329.9),
  "L20": (368.0, 373.42), "L21": (373.5, 378.5), "L22": (378.6, 385.2), "L23": (385.5, 391.25), "L24": (391.5, 394.85),
- "L26": (440.7, 446.62), "L27": (446.62, 451.0), "L28": (451.6, 457.6), "L29": (458.0, 462.8), "L30": (462.9, 466.8), "L31": (467.2, 470.95),
+ "L26": (440.7, 446.8), "L27": (447.2, 451.0), "L28": (451.6, 457.6), "L29": (458.0, 462.8), "L30": (462.9, 466.8), "L31": (467.2, 470.95),   # v6: L26 ends 446.8 ("career" ran to 446.7; Harry 141 s: the word half cut)
  "L32": (490.5, 496.62), "L33": (497.0, 501.7), "L34": (502.8, 510.3), "L35": (511.3, 519.3),
  "L36": (544.35, 549.2), "L37": (550.1, 558.5),
  "L38": (559.2, 564.1),                         # facecam (the outro)
 }
-FACE = {"L03": "Fans", "L38": "If"}           # facecam lines: from this word to the end of the line, his face (no pause trimmed inside)
+FACE = {"L38": "If"}          # v6: the L03 facecam is gone (Harry 16.4 s: "very low res"), a full-frame title instead           # facecam lines: from this word to the end of the line, his face (no pause trimmed inside)

@@ -13,7 +13,7 @@ REC = "/home/user/Tierlist/.recordings/v56-mbappe-chop"
 AUD = REC + "/audio"
 SFX = {"shutter": "/home/user/Tierlist/.recordings/sfx-pool/tiktok/camera_shutter.wav"}
 XF = 1.2   # crossfade between chapter beds, seconds
-SR = 48000; UNDER_TALK, UNDER_GAP = 14.5, 11.0
+SR = 48000; UNDER_TALK, UNDER_GAP = 14.5, 12.5      # v6: a smaller swing, smoothed longer (Harry: "no pumping")
 ARGS = sys.argv[1:]
 
 def load(p):
@@ -52,7 +52,7 @@ def main():
         s0 = int(max(0, a - (XF / 2 if i else 0)) * SR); e0 = min(N, s0 + len(seg)); m[s0:e0] += seg[: e0 - s0]
     lm = rms_db(m)
     g = np.where(tk, lvr - UNDER_TALK - lm, lvr - UNDER_GAP - lm).astype(np.float32)
-    env = 10 ** (uniform_filter1d(g, int(0.4 * SR)) / 20)
+    env = 10 ** (uniform_filter1d(g, int(0.9 * SR)) / 20)
     fi, fo = int(0.4 * SR), int(2.5 * SR); env[:fi] *= np.linspace(0.4, 1, fi); env[N - fo:] *= np.linspace(1, 0, fo)
     mix = v + m * env
     fx = np.zeros(N, np.float32); ev = json.load(open(REC + "/sfx_events.json")) if os.path.exists(REC + "/sfx_events.json") else []
@@ -63,13 +63,21 @@ def main():
         if p not in cache: c = load(p); cache[p] = c / (np.abs(c).max() + 1e-9)
         c = cache[p]; s0 = int(t0 * SR); e0 = min(N, s0 + len(c))
         if 0 <= s0 < N: fx[s0:e0] += c[: e0 - s0] * gain * 10 ** ((lvr - 9) / 20) / 0.3
-    mix = mix + fx
+    duck = 10 ** (uniform_filter1d(np.where(tk, -4.0, 0.0).astype(np.float32), int(0.3 * SR)) / 20)   # v6: effects sit 4 dB lower while he talks
+    mix = mix + fx * duck
+    if os.path.exists(REC + "/amb.json") and os.path.exists(AUD + "/crowd.mp3"):          # v6: a quiet crowd under every 3D shot
+        c = load(AUD + "/crowd.mp3"); c = c / (np.sqrt(np.mean(c ** 2)) + 1e-9); x = int(0.8 * SR); bed = c.copy()
+        while len(bed) < N:
+            bed = np.concatenate([bed[:-x], bed[-x:] * np.linspace(1, 0, x) + c[:x] * np.linspace(0, 1, x), c[x:]])
+        mask = np.zeros(N, np.float32)
+        for a0, b0 in json.load(open(REC + "/amb.json")): mask[int(a0 * SR): int(b0 * SR)] = 1.0
+        mask = uniform_filter1d(mask, int(0.5 * SR)); mix = mix + bed[:N] * mask * 10 ** ((lvr - 24) / 20)
     # measured check: how far under the voice the bed really sits while he talks
     under = lvr - rms_db((m * env)[tk])
     pre = REC + "/mix_pre.wav"; sf.write(pre, mix / max(1.0, np.abs(mix).max() / 0.98), SR, subtype="FLOAT")
     gain = -14.0 - integ(pre); out = REC + "/mix.wav"
-    for _ in range(2):
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", pre, "-af", f"volume={gain:.2f}dB,alimiter=limit=0.89:level=false", "-c:a", "pcm_s16le", out], check=True)
+    for _ in range(4):                                     # v6: 4 passes (2 left it at -14.6), limiter at -1.4 dBFS for the AAC
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", pre, "-af", f"volume={gain:.2f}dB,alimiter=limit=0.85:level=false", "-c:a", "pcm_s16le", out], check=True)
         gain += -14.0 - integ(out)
     print(f"music under the voice while talking: {under:.1f} dB; {integ(out):.1f} LUFS -> {out}")
     if "--mux" in ARGS:

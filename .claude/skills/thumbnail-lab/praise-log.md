@@ -12,6 +12,7 @@ Format: date · PRAISE / CRITICISM / RULE / RESULT · his exact words · which o
 
 | Date | Kind | Harry's exact words | Output | File / link |
 |---|---|---|---|---|
+| 14 Dec | CRITICISM | "for all 3 thumbnails use mbappe in a madrid kit - ideally in motion from the match - use ronaldo in a united kit to contrast, just use the actual mbappe and konsa image for that one" | v56 three-way v1 (Mbappé in a France kit, Ronaldo in a Real Madrid kit, Konsa from a Ghana photo, cut-out composite). Rule: the player is in the kit of the story (Mbappé in Madrid, Ronaldo in United), from a real match still, and a two-player moment is ONE real photo, never two stitched cut-outs. | `.recordings/thumbs/v56-mbappe-chop/final/*_v2.png` |
 | 14 Dec | RULE | "for 3 thumbnails have. 1 just mbappe doing the movement, 1 mbappe and konsa cutout and 1 be ronaldo/mbappe side by side. All with the same left side just different action" | v56 three-way Test & Compare (replaces C4): T1_move, T2_konsa, T3_ronaldo, all on the C4 left side | `.recordings/thumbs/v56-mbappe-chop/final/` |
 | 14 Dec | PICK | "and the explained thumbnail" | v56 Mbappé C4 (Cunha EXPLAINED layout) chosen over SAME MOVE / THEY ALL FALL | `results.md` |
 | 14 Dec | RULE | "now do the same for mbappe and bellingham, too narrow on those - I want the same level always" | Mbappé + Bellingham tabs (first versions) | lab artifact UMNDKLVagucvTpmci5RRiA |
