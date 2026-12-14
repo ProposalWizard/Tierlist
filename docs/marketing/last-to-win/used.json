@@ -14,6 +14,16 @@
   "ring": "N24_BR60_L30-45.json",
   "seed": 1218
  },
+ "europe-giants-relegated": {
+  "penalty": 2.78,
+  "ring": "N20_BR63_L30-45.json",
+  "seed": 1340
+ },
+ "la-liga-relegated": {
+  "penalty": 1.76,
+  "ring": "N20_BR63_L30-45.json",
+  "seed": 924
+ },
  "ligue-1-relegated": {
   "penalty": 2.3,
   "ring": "N18_BR63_L30-45.json",

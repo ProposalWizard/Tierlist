@@ -77,9 +77,9 @@ GIANTS = [("uefa.champions", n) for n in ["REAL MADRID", "BARCELONA", "BAYERN", 
          [("eng.1", n) for n in ["CHELSEA", "SPURS"]] + [("ita.1", "ROMA"), ("fra.1", "MARSEILLE")]
 add(id="premier-league-sacked", folder="Premier League/Sacked", src="eng.1", mode="drop", title=["THE LAST TO STAY", "SACKS THEIR MANAGER"],
     end_pill="LAST · MANAGER SACKED!", late=BIG["eng.1"], hook="Every Premier League club, one ring. The last one left sacks their manager 👋 Who's next? 👇")
-add(id="europe-giants-ucl", folder="Mash-ups/Win", src=GIANTS, theme="champions-league", mode="win", title=["EUROPE'S 20 GIANTS", "LAST TO STAY WINS THE UCL"],
+add(id="europe-giants-ucl", folder="Mash-ups/Win", src=GIANTS, theme="champions-league", mode="win", title=["LAST TO STAY WINS THE UCL", "LEGEND EDITION"],
     end_pill="WIN THE CHAMPIONS LEAGUE!", exit_pill="OUT · {name}", late=["REAL MADRID", "BARCELONA", "BAYERN", "LIVERPOOL", "MAN CITY", "PSG"],
-    trophy=TROPHY["uefa.champions"], hook="Europe's 20 biggest clubs, one ring. The last one left wins the Champions League 🏆 Who's your pick? 👇")
+    trophy=TROPHY["uefa.champions"], cover=["LEGEND EDITION", "WHO WINS THE UCL?"], hook="Legend edition: Europe's 20 biggest clubs, one ring. The last one left wins the Champions League 🏆 Who's your pick? 👇")
 add(id="europe-giants-relegated", folder="Mash-ups/Relegation", src=GIANTS, theme="mashup", mode="drop", title=["ONE OF EUROPE'S GIANTS", "GETS RELEGATED"],
     end_pill="LAST · RELEGATED!", last=["REAL MADRID"], late=["BARCELONA", "BAYERN", "MAN UNITED", "JUVENTUS", "MILAN"],
     hook="Europe's 20 biggest clubs, one ring. Escape and you're safe… the last one left goes down 😳 Who? 👇")
@@ -142,19 +142,11 @@ stake("premier-league-invincible", "Premier League/Invincible", "eng.1", "win", 
       "Every Premier League club, one ring. The last one left goes the whole season unbeaten 🛡️ Who? 👇", cover=["LAST ONE IN", "GOES INVINCIBLE"])
 stake("premier-league-billion-january", "Premier League/Transfer window", "eng.1", "win", "SPENDS £1 BILLION IN JANUARY", "£1 BILLION SPENT!", PL6,
       "Every Premier League club, one ring. The last one left spends £1 billion this January 💸 Who? 👇", cover=["LAST ONE IN", "SPENDS £1 BILLION"])
-stake("premier-league-mourinho", "Premier League/New manager", "eng.1", "win", "HIRES JOSÉ MOURINHO", "THE SPECIAL ONE IS BACK!", PL6,
-      "Every Premier League club, one ring. The last one left hires José Mourinho 😏 Who? 👇", cover=["LAST ONE IN", "GETS MOURINHO"])
-stake("premier-league-loses-star-saudi", "Premier League/Transfer window", "eng.1", "drop", "LOSES ITS STAR TO SAUDI", "LAST · STAR SOLD TO SAUDI!", PL6,
-      "Every Premier League club, one ring. Escape and you keep your best player… the last one left loses him to Saudi 😬 Who? 👇", cover=["LAST ONE IN", "LOSES ITS STAR"])
 stake("fa-cup-winner", "FA Cup/Win", [("eng.1", None), ("eng.2", "WREXHAM"), ("eng.2", "WEST HAM"), ("eng.2", "WOLVES"), ("eng.2", "SOUTHAMPTON")], "win",
       "WINS THE FA CUP", "WIN THE FA CUP!", PL6, "Every Premier League club and four Championship sides, one ring. The last one left lifts the FA Cup 🏆 Who? 👇",
       theme="fa-cup", trophy="trophies/fa-cup.png", exit_pill="OUT · {name}", cover=["LAST ONE IN", "WINS THE FA CUP"], tags="#FACup #EmiratesFACup")
 stake("champions-league-banned", "Champions League/Banned", "uefa.champions", "drop", "GETS BANNED FROM EUROPE", "LAST · BANNED FROM EUROPE!", BIG["uefa.champions"],
       "All 36 Champions League clubs, one ring. Escape and you're safe… the last one left is banned from Europe 🚫 Who? 👇", exit_pill="SAFE · {name}", cover=["LAST ONE IN", "GETS BANNED"])
-stake("europe-giants-haaland", "Mash-ups/Transfer", GIANTS, "win", "SIGNS ERLING HAALAND", "SIGN ERLING HAALAND!", ["REAL MADRID", "BARCELONA", "BAYERN", "PSG", "MAN UNITED", "LIVERPOOL"],
-      "Europe's 20 biggest clubs, one ring. The last one left signs Erling Haaland 🤖 Who? 👇", theme="mashup", exit_pill="OUT · {name}", t1="EUROPE'S 20 GIANTS", cover=["LAST ONE IN", "SIGNS HAALAND"])
-stake("europe-giants-treble", "Mash-ups/Treble", GIANTS, "win", "WINS THE TREBLE", "TREBLE WINNERS!", ["REAL MADRID", "BARCELONA", "BAYERN", "PSG", "MAN CITY", "LIVERPOOL", "ARSENAL", "INTER"],
-      "Europe's 20 biggest clubs, one ring. The last one left wins the treble 🏆🏆🏆 Who? 👇", theme="champions-league", exit_pill="OUT · {name}", t1="EUROPE'S 20 GIANTS", cover=["LAST ONE IN", "WINS THE TREBLE"])
 stake("championship-hollywood", "Championship/Takeover", "eng.2", "win", "GETS BOUGHT BY HOLLYWOOD", "HOLLYWOOD TAKEOVER!", BIG["eng.2"],
       "All 24 Championship clubs, one ring. The last one left gets a Hollywood takeover 🎬 Who? 👇", cover=["LAST ONE IN", "GOES HOLLYWOOD"])
 stake("championship-relegated", "Championship/Relegation", "eng.2", "drop", "DROPS TO LEAGUE ONE", "LAST · RELEGATED!", BIG["eng.2"][:4],
