@@ -459,6 +459,7 @@ def s_passjoke(u, c):
 def s_penq(u, c):
     im = ground(u, 11); kicker(im, "THE BEST QUESTION IN THE THREAD", u)
     tq = c.w("why") - 0.15
+    if u < tq + 0.2: big_text(im, "THE BEST QUESTION", W / 2, 480, 150, fg=WHITE, name="bq", alpha=1 - sstep(tq - 0.1, tq + 0.2, u))
     L = comment_card("Why i never see this during penalties?", 0, w=1100, size=56); drop_card(im, L, u - tq, W / 2, 500, "penq")
     return im
 def s_terry_name(u, c):
@@ -470,7 +471,12 @@ def s_terry_name(u, c):
     return im
 def s_moscow(u, c):
     im = ground(u, 13); kicker(im, "21 MAY 2008 · LUZHNIKI STADIUM, MOSCOW", u)
-    if u > c.w("champions") - 0.1: tifo(im, "CHAMPIONS LEAGUE FINAL", W / 2, 260, size=54, s=pop(u - c.w("champions") + 0.1), name="clf")
+    tc = c.w("champions") - 0.1
+    if u < tc + 0.2:
+        al = sstep(0.0, 0.3, u) * (1 - sstep(tc - 0.1, tc + 0.2, u))
+        big_text(im, "MOSCOW", W / 2, 430, 190, fg=WHITE, name="msk", alpha=al)
+        if u > c.w("may") - 0.15: big_text(im, "21 MAY 2008", W / 2, 640, 110, fg=YEL, name="date", alpha=al)
+    if u > tc: tifo(im, "CHAMPIONS LEAGUE FINAL", W / 2, 260, size=54, s=pop(u - c.w("champions") + 0.1), name="clf")
     if u > c.w("chelsea") - 0.1: scoreboard(im, "CHELSEA", 1, "MAN UNITED", 1, clock="AFTER EXTRA TIME" if u > c.w("extra") - 0.1 else None, y=520)
     srcline(im, "Sources: Wikipedia (UEFA); The National"); return im
 def s_shootout(u, c):
