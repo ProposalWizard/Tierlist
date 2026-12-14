@@ -88,7 +88,7 @@ INTRO = 1.6
 VT = []; tv, ts = 0.0, 0.0
 while ts < F[-1][0]:
     VT.append(ts); n = left_at(ts); rate = 1.5 if n > 30 else (1.0 + 0.5 * (n - 12) / 18 if n > 12 else 1.0); ts += rate / FPS
-CARD = 5.2
+CARD = 6.0
 TOTAL = INTRO + len(VT) / FPS + 0.0
 T_ENDV = INTRO + next(k for k, s in enumerate(VT) if s >= T_END) / FPS
 TOTAL = T_ENDV + CARD
@@ -121,7 +121,7 @@ def ctext(im, y, s, size, fill, maxw=960):
     im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6))); ImageDraw.Draw(im).text((W / 2, y), s, font=f, fill=fill, anchor="mm")
 
 def ordinal(n): return f"{n}{'TH' if 10 <= n % 100 <= 20 else {1: 'ST', 2: 'ND', 3: 'RD'}.get(n % 10, 'TH')}"
-HEAD = [f"{N0:,} OF OUR FOLLOWERS", "LAST ONE IN IS OUR #1 FAN"]
+HEAD = ["OUR FOLLOWERS", "LAST ONE IN PICKS OUR NEXT VIDEO"]   # Harry 14 Dec: no exact number; the winner decides a video idea
 
 def frame(T):
     im = BG.copy(); ts = sim_at(T); k = min(int(ts * FPS), len(F) - 1); t, P, alive, r, gap = F[k]
@@ -142,16 +142,24 @@ def frame(T):
     # header + count
     ctext(im, 150, HEAD[0], 84, WHITE); ctext(im, 232, HEAD[1], 46, GOLD)
     if not fin:
-        ctext(im, 330, f"{n:,} LEFT", 64, CYAN)
+        if n <= 10: ctext(im, 330, f"{n} LEFT", 64, CYAN)
+        # Harry 14 Dec: "say names as they leave and say thank you": a feed under the ring, newest on top
+        gone = [x for x in EX if x[0] <= ts]
+        if gone and n > 10:
+            ctext(im, S.CY + S.R + 82, "THANK YOU FOR FOLLOWING", 40, GOLD)
+            for k, (tt, i) in enumerate(reversed(gone[-4:])):
+                a_ = ts - tt; al = 1 - k / 4.5; nm = name_img(i, 60, 860).copy()
+                nm.putalpha(nm.getchannel("A").point(lambda v, al=al: int(v * al)))
+                yk = S.CY + S.R + 158 + k * 74 ; im.alpha_composite(nm, (int(W / 2 - nm.width / 2), int(yk - nm.height / 2)))
         last = [x for x in EX if x[0] <= ts]
         if last and len(last) >= N0 - 10 and ts - last[-1][0] < 2.0:     # the last ten outs get a pill
             tt, i = last[-1]; place = N0 - len(last) + 1; a_ = ts - tt; nm = name_img(i, 44, 640)
-            s_ = f"OUT · {ordinal(place)}  "; f_ = PX(40); tw = ImageDraw.Draw(im).textlength(s_, font=f_) + nm.width
+            s_ = f"{ordinal(place)} · THANK YOU  "; f_ = PX(40); tw = ImageDraw.Draw(im).textlength(s_, font=f_) + nm.width
             sc = 0.7 + 0.3 * E.backout(min(1, a_ / 0.22)); al = int(255 * min(1, a_ / 0.08)); ww, hh = (tw + 56) * sc, 76 * sc
             o = Image.new("RGBA", (W, H)); ImageDraw.Draw(o).rounded_rectangle([W / 2 - ww / 2, 420 - hh / 2, W / 2 + ww / 2, 420 + hh / 2], hh / 2, fill=PINK + (al,)); im.alpha_composite(o)
             if sc > 0.97:
                 x0 = W / 2 - tw / 2; ImageDraw.Draw(im).text((x0, 421), s_, font=f_, fill=WHITE, anchor="lm"); im.alpha_composite(nm, (int(x0 + tw - nm.width), int(420 - nm.height / 2)))
-    if T < INTRO + 1.2:                                              # opening ask (Facebook: a real question, not "type X")
+    if T < INTRO:                                              # opening ask (Facebook: a real question, not "type X")
         a_ = T; E.pill(im, S.CY + S.R + 110, "ARE YOU IN HERE? FIND YOURSELF 👀".replace(" 👀", ""), PX(40), GOLD, txt=NAVY, scale=0.8 + 0.2 * E.backout(min(1, a_ / 0.3)))
     if fin:
         u = E.ease(wt / 0.6)
@@ -160,9 +168,9 @@ def frame(T):
         f_ = face(WIN, d); im.alpha_composite(f_, (int(x - f_.width / 2), int(y - f_.height / 2)))
         ctext(im, 330, "OUR #1 FOLLOWER", 58, GOLD); put_name(im, WIN, S.CX, S.CY + 236, 72, 960)
         if wt >= 1.4:
-            v = E.ease((wt - 1.4) / 0.4); E.pill(im, S.CY + S.R + 110, "WANT TO BE IN THE NEXT ONE?", PX(40), GOLD, txt=NAVY, alpha=int(255 * v))
+            v = E.ease((wt - 1.4) / 0.4); E.pill(im, S.CY + S.R + 110, "YOU PICK OUR NEXT VIDEO IDEA!", PX(42), GOLD, txt=NAVY, alpha=int(255 * v))
         if wt >= 2.4:
-            v = E.ease((wt - 2.4) / 0.4); E.pill(im, S.CY + S.R + 190, "FOLLOW + SAY HI IN THE COMMENTS", PX(34), WHITE, txt=NAVY, alpha=int(255 * v))
+            v = E.ease((wt - 2.4) / 0.4); E.pill(im, S.CY + S.R + 195, "COMMENT TO BE IN THE NEXT VIDEO", PX(38), WHITE, txt=NAVY, alpha=int(255 * v))
         rng = np.random.default_rng(9); cn = 150; s_ = wt                 # confetti
         cx0 = rng.uniform(0, W, cn); cy0 = rng.uniform(-H, 0, cn); vy = rng.uniform(260, 520, cn); col = rng.integers(0, 4, cn); cc = [WHITE, GOLD, CYAN, PINK]
         c = Image.new("RGBA", (W, H)); cd = ImageDraw.Draw(c)
@@ -197,7 +205,7 @@ def mix():
 def cover():
     im = BG.copy(); t, P, alive, r, gap = F[0]; ring(im, gap)
     for i in range(N0): f_ = face(i, 2 * r); im.alpha_composite(f_, (int(P[i, 0] - f_.width / 2), int(P[i, 1] - f_.height / 2)))
-    ctext(im, 170, f"{N0:,} FOLLOWERS", 100, WHITE); ctext(im, 270, "1 WINNER", 84, GOLD)
+    ctext(im, 170, "OUR FOLLOWERS", 100, WHITE); ctext(im, 270, "WHO PICKS OUR NEXT VIDEO?", 64, GOLD)
     ctext(im, S.CY, "?", 300, WHITE)
     E.pill(im, S.CY + S.R + 110, "ARE YOU IN HERE?", PX(52), GOLD, txt=NAVY)
     E.mark(im, W // 2, 1860, 52); im.convert("RGB").save(WK + "/cover.jpg", quality=93); print(WK + "/cover.jpg")
