@@ -1,4 +1,4 @@
-# v56 The Mbappé Chop: YouTube upload copy (14 Dec 2026, final v5 render, 3:55)
+# v56 The Mbappé Chop: YouTube upload copy (14 Dec 2026, final v6 render, 3:29)
 
 Locked by Harry: title and thumbnail. Chapter times are the real line starts in `.recordings/v56-mbappe-chop/timings.json`.
 Method: `.claude/skills/youtube-upload-copy/SKILL.md` (shape of v31 and v50). Saturation: `saturation.md`.
@@ -25,10 +25,10 @@ Would you stay tight on Mbappé, or give him a yard? Tell us in the comments �
 Chapters
 0:00 The chop
 0:35 The numbers
-1:22 The move
-1:48 The speed trap
-2:15 How to stop it
-2:46 ???
+1:18 The move
+1:42 The speed trap
+2:09 How to stop it
+2:39 ???
 
 Sources
 • Arsenal 2-4 Real Madrid, 9 Dec 2026: The Analyst, Flashscore, Al Jazeera (Mbappé's 78th Champions League goal, ahead of Messi's 77; the goal at 19')
@@ -77,5 +77,5 @@ They know it's coming. They still fall. The Mbappé chop, explained. Full video 
 ```
 
 ## Checked
-- Every number in the description is in the video (78, 77, 19', 33', 2016/2025 dates). Chapter times from the real v5 timings (Harry's voice).
+- Every number in the description is in the video (78, 77, 19', 33', 2016/2025 dates). Chapter times from the real v6 timings (Harry's voice).
 - Ronaldo is not in the title, hook or first lines; twist not spoiled.
