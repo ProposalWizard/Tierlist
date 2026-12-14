@@ -3,6 +3,8 @@ voice (Harry's recording) re-times the whole video.
 
   python3 timings.py                      # the guide voice (.recordings/v56-mbappe-chop/vo, ElevenLabs alignment)
   python3 timings.py <folder>             # Harry's voice: <folder>/L01.wav ... L35.wav (wav/mp3/m4a), faster_whisper word times
+  python3 timings.py --harry              # v5: Harry's facecam recording, the takes in harry_takes.py (cut on silence,
+                                          # long pauses closed, cleaned, room tone under the gaps, same loudness as v4's voice)
 -> .recordings/v56-mbappe-chop/timings.json + voice.wav (48 kHz mono)"""
 import json, os, re, subprocess, sys
 import numpy as np, soundfile as sf
@@ -82,4 +84,110 @@ def main():
     json.dump(dict(lines=out, total=round(len(v) / SR, 3), source=src or "guide (ElevenLabs Axell)"), open(REC + "/timings.json", "w"), indent=1)
     print(f"{len(out)} lines, total {len(v) / SR:.1f} s -> {REC}/timings.json")
 
-if __name__ == "__main__": main()
+# ================================================================== v5: Harry's real voice from his facecam recording
+HV = REC + "/harry"                         # raw48.wav (his sound), clean48.wav, words.json (whisper, whole recording)
+V4_LUFS = -21.5                             # v4's guide voice.wav, measured (ebur128) before it was replaced
+SIL_DB, MAXP, KEEPP = -50.0, 0.6, 0.42      # silence under -50 dB (10 ms; breaths fall under it); a pause over 0.6 s inside a line -> 0.42 s
+CLEAN = ("highpass=f=75,afftdn=nr=10:nf=-48:tn=1,equalizer=f=220:t=q:w=1.2:g=-1.5,equalizer=f=3200:t=q:w=1.4:g=1.2,"
+         "acompressor=threshold=-24dB:ratio=2.5:attack=12:release=220:makeup=2")
+ROOM = (287.2, 293.6)
+END_SCREEN = 20.0                           # Harry's note: the YouTube end screen, up for 20 s after his last word
+_K = ["konsa"]; ALIAS = {**{k: _K for k in ("concert", "konser", "konza", "conza", "konta", "const", "conces", "concer", "console")},
+    "cavadio": ["gvardiol"], "gradio": ["gvardiol"], "vardio": ["gvardiol"], "josco": ["joko"], "joko": ["joko"], "esri": ["ezri"],
+    "9th": ["ninth"], "19": ["nineteen"], "78th": ["seventyeighth"], "28": ["twentyeight"], "77": ["seventyseven"], "33": ["thirtythree"],
+    "2025": ["twenty", "twentyfive"], "2016": ["twentysixteen"], "8th": ["eighth"], "halftime": ["halftime"], "half": ["half"], "time": ["time"],
+    "gillian": ["kylian"], "called": ["curled"], "hattrick": ["hattrick"], "hat": ["hattrick"], "trick": [], "sidebyside": ["side", "by", "side"],
+    "by": ["by"], "three": ["threeone"], "one": ["one"], "raya": ["raya"], "right": ["right"], "slashes": ["slices"], "breaking": ["braking"], "break": ["brake"],
+    "say": ["stay"], "mbappes": ["mbappés"], "from": ["from"]}                       # his quietest stretch (between takes 13 and 13 again): room tone for the gaps
+
+def harry():
+    import difflib, harry_takes as HT
+    if not os.path.exists(HV + "/clean48.wav"):
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", HV + "/raw48.wav", "-af", CLEAN, "-ac", "1", "-ar", str(SR), "-c:a", "pcm_f32le", HV + "/clean48.wav"], check=True)
+    x, _ = sf.read(HV + "/clean48.wav", dtype="float32")
+    hop = int(0.01 * SR); n = len(x) // hop; e = 20 * np.log10(np.sqrt((x[: n * hop].reshape(n, hop) ** 2).mean(1)) + 1e-9)
+    E = lambda t: e[min(n - 1, max(0, int(t * 100)))]
+    allw = json.load(open(HV + "/words.json"))
+    room = x[int(ROOM[0] * SR): int(ROOM[1] * SR)]
+    def fill(dur):
+        k = int(dur * SR); return np.resize(room, k).copy() if k > 0 else np.zeros(0, np.float32)
+    out, voice, T, edl = [], [fill(LEAD)], LEAD, []
+    prev_end_src = None
+    for i, (key, chap, text) in enumerate(L):
+        a, b = HT.TAKES[key]
+        ws = [w for w in allw if a - 0.05 <= (w[1] + w[2]) / 2 <= b]
+        nxt = [w for w in allw if w[1] > b - 0.3 and w not in ws]
+        w0, w1 = ws[0][1], ws[-1][2]
+        s0 = max(a, w0 - 0.4) if key not in ("L36",) else a      # (whisper lumped "And Mbappé" into one long word there)
+        t = min(w0 + 0.05, b) if key not in ("L36",) else a + 0.05
+        while t > s0 and E(t - 0.01) > SIL_DB: t -= 0.01
+        s0 = max(a, t - 0.05)
+        t = w1 - 0.05
+        lim = min(b, nxt[0][1] + 0.05) if nxt else b
+        while t < lim and E(t) > SIL_DB: t += 0.01
+        s1 = min(b, t + 0.07)
+        if nxt and nxt[0][1] - w1 < 0.4:                              # the next word runs straight on: cut at the quietest point
+            g0, g1 = int((w1 - 0.12) * 100), int(min(b, nxt[0][1] + 0.08) * 100); s1 = (g0 + int(np.argmin(e[g0:g1]))) / 100
+        # pieces: close any pause over MAXP inside the line (not on a facecam line: his face would jump)
+        pieces, cur = [], s0; q = int(s0 * 100)
+        if key not in HT.FACE:
+            j = q
+            while j < int(s1 * 100):
+                if e[j] < SIL_DB:
+                    k = j
+                    while k < int(s1 * 100) and e[k] < SIL_DB: k += 1
+                    if (k - j) / 100 > MAXP and j > q + 5 and k < int(s1 * 100) - 5:
+                        m = (k - j) / 100; cut_a = j / 100 + KEEPP / 2; cut_b = k / 100 - KEEPP / 2
+                        pieces.append((cur, cut_a)); cur = cut_b
+                    j = k
+                else: j += 1
+        pieces.append((cur, s1))
+        # the gap before this line: his own pause if the take runs on, else GAP; plus a chapter breath and the picture beats
+        if i:
+            g = GAP
+            if prev_end_src is not None and 0 < s0 - prev_end_src < 1.5: g = float(np.clip(s0 - prev_end_src, 0.22, 0.55))
+            if chap != L[i - 1][1]: g = GAP_CHAPTER
+            g += PAUSE.get(key, 0.0)
+            if i == len(L) - 1: g += 0.4                          # the last line gets room (§6)
+            voice.append(fill(g)); T += g
+        prev_end_src = s1
+        start = T; tl = []
+        for pa, pb in pieces:
+            seg = x[int(pa * SR): int(pb * SR)].copy(); f = int(0.008 * SR); seg[:f] *= np.linspace(0, 1, f); seg[-f:] *= np.linspace(1, 0, f)
+            tl.append([round(pa, 3), round(pb, 3), round(T, 3)]); voice.append(seg); T += len(seg) / SR
+        def m(ts):                                                 # source time -> seconds into this line
+            for pa, pb, t0 in tl:
+                if ts <= pb: return max(0.0, t0 + max(0.0, ts - pa) - start)
+            return tl[-1][2] + (tl[-1][1] - tl[-1][0]) - start
+        # caption words = the line's words (his wording, lines.json), times from whisper, matched in order
+        norm = lambda z: re.sub(r"[^a-z0-9]", "", z.lower())
+        ws2 = []
+        for w in ws:                                               # whisper's digits and name spellings -> the script's tokens
+            parts = ALIAS.get(norm(w[0]), [norm(w[0])])
+            if not parts: continue
+            d_ = (w[2] - w[1]) / len(parts)
+            ws2 += [[p_, w[1] + d_ * j, w[1] + d_ * (j + 1)] for j, p_ in enumerate(parts)]
+        ws = ws2
+        tw = text.split(); hw = [w[0] for w in ws]; sm = difflib.SequenceMatcher(None, [norm(w) for w in tw], hw, autojunk=False)
+        tt = [None] * len(tw)
+        for p_, q_, n_ in sm.get_matching_blocks():
+            for k in range(n_): tt[p_ + k] = (ws[q_ + k][1], ws[q_ + k][2])
+        got = sum(v is not None for v in tt); last = (s0, s0)
+        for k in range(len(tt)):
+            if tt[k] is None:
+                nx = next((v for v in tt[k + 1:] if v), (s1, s1)); tt[k] = (last[1], last[1] + max(0.08, (nx[0] - last[1]) / 2))
+            last = tt[k]
+        words = [[w, round(m(p), 3), round(m(q), 3)] for w, (p, q) in zip(tw, tt)]
+        out.append(dict(key=key, chapter=chap, text=text, start=round(start, 3), dur=round(T - start, 3), words=words, src=tl, matched=f"{got}/{len(tw)}"))
+        if got < len(tw) * 0.8: print(f"?  {key}: only {got}/{len(tw)} words matched to whisper", file=sys.stderr)
+    voice.append(fill(END_SCREEN + 0.12)); T += END_SCREEN + 0.12
+    v = np.concatenate(voice).astype(np.float32); sf.write(REC + "/voice_pre.wav", v, SR, subtype="FLOAT")
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", REC + "/voice_pre.wav", "-af", "ebur128=framelog=quiet", "-f", "null", "-"], capture_output=True, text=True).stderr
+    lu = float([l for l in r.splitlines() if l.strip().startswith("I:")][-1].split()[1]); v = v * 10 ** ((V4_LUFS - lu) / 20)
+    v = v / max(1.0, np.abs(v).max() / 0.97); sf.write(REC + "/voice.wav", v, SR); os.remove(REC + "/voice_pre.wav")
+    json.dump(dict(lines=out, total=round(len(v) / SR, 3), source="Harry, mb-facecam (harry_takes.py)", face=HT.FACE), open(REC + "/timings.json", "w"), indent=1)
+    print(f"{len(out)} lines, total {len(v) / SR:.1f} s, voice {lu:.1f} -> {V4_LUFS} LUFS -> {REC}/timings.json")
+
+if __name__ == "__main__":
+    if "--harry" in sys.argv: harry()
+    else: main()

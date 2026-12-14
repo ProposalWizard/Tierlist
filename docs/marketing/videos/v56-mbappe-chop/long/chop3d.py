@@ -20,8 +20,10 @@ from men3d import skeleton7, mix7, run_pose, mirror as mirror_pose
 from fig3d_snap import pose
 from poses_snap import C_SLIDE, C_DOWN, G_BRAKE, K_SET, M_PLANT, M_STRIKE, M_LAND
 
-CUT = math.radians(-60)              # his new direction (to his left); the ball goes a little sharper (CUT_B)
-CUT_B = math.radians(-62)
+# v5 (Frame.io note on v2/v3: "exaggerate the chop", "looks like he moved it left"): the ball now leaves at 78 degrees, almost
+# square across behind the standing heel, and he turns 70 degrees after it (v4: 62 / 60). A bigger angle reads as a chop, not a nudge.
+CUT = math.radians(-70)              # his new direction (to his left); the ball goes sharper still (CUT_B)
+CUT_B = math.radians(-78)
 # v4 (Harry on v3, 14 Dec: "his foot never visibly slices the ball back behind his standing leg ... Konsa drops in a stiff,
 # fast pose"). The real mechanics, in match seconds (tau), checked against his clips (mb-ref2 0:03-0:05 / 0:15-0:17, mb-ref3):
 T_PUSH = -0.294                      # shoulder to shoulder, the right foot pushes the ball a little ahead (a running stride)
@@ -54,8 +56,8 @@ def _path(speed, heading, t0=-8.0, t1=4.0):
     return ts, x, z
 
 class Chop:
-    def __init__(s, x0=-15.5, z0=17.5, mirror=False, stay=False, v=8.0, gap=1.05, lag=0.15, defend_v=None, shot=None):
-        s.x0, s.z0, s.mir, s.stay, s.v, s.shot = x0, z0, mirror, stay, v, shot
+    def __init__(s, x0=-15.5, z0=17.5, mirror=False, stay=False, v=8.0, gap=1.05, lag=0.15, defend_v=None, shot=None, flair=1.0):
+        s.x0, s.z0, s.mir, s.stay, s.v, s.shot, s.flair = x0, z0, mirror, stay, v, shot, flair
         def a_speed(t):
             if t < -0.18: return v
             if t < 0.10: return v + (2.4 - v) * sstep(-0.18, 0.10, t)
@@ -101,6 +103,11 @@ class Chop:
         elif tau < 0.40: p = mix7(CHOP_SLICE, TURN_STEP, sstep(0.12, 0.38, tau))
         else: p = mix7(TURN_STEP, run_pose(tau, 1.6), sstep(0.40, 0.65, tau))
         yaw = math.degrees(CUT) * sstep(0.10, 0.42, tau)
+        if s.flair != 1.0:              # v5 "exaggerate Ronaldo's movement": bigger arms through the chop and the turn, a deeper dip
+            w = sstep(-0.35, -0.1, tau) * (1 - sstep(0.5, 0.8, tau)); p = dict(p)
+            for k_ in ("aLab", "aRab"): p[k_] = p.get(k_, 0.0) * (1 + (s.flair - 1) * w)
+            for k_ in ("Lk", "Rk"): p[k_] = p.get(k_, 0.0) * (1 + 0.35 * (s.flair - 1) * w)
+            p["roll"] = p.get("roll", 0.0) * (1 + (s.flair - 1) * w)
         if s.shot:
             ts = s.shot[0]
             if tau > ts - 0.2:
@@ -214,4 +221,4 @@ def konsa(**k): return Chop(x0=-15.8, z0=17.4, shot=(0.95, (0.0, 0.25, 2.9), 0.4
 def gvardiol(): return Chop(x0=-12.8, z0=8.6, mirror=True, shot=(0.85, (0.0, 0.3, 2.9), 0.36, 0.2))
 # Ronaldo, Roma 0-2 Real Madrid, 17 Feb 2016, 57': from the LEFT (Marcelo's pass), chopped inside Florenzi at the edge of
 # the box, curled into the far top corner. Mirrored.
-def rome(): return Chop(x0=-19.5, z0=11.5, mirror=True, shot=(0.95, (0.0, 2.15, -3.25), 0.75, -1.6))
+def rome(): return Chop(x0=-19.5, z0=11.5, mirror=True, shot=(0.95, (0.0, 2.15, -3.25), 0.75, -1.6), flair=1.45)
