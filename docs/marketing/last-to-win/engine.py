@@ -550,9 +550,9 @@ def cover():
         glow_text((cx, cy - 40), "?", PX(300), WHITE, T3("glow"), op=160)
     late = CFG.get("cover_big") or (CFG.get("last", []) + CFG.get("late", []))[:6]
     others = [c[0] for c in CLUBS if c[0] not in late]; rr = random.Random(ID + "cover"); rr.shuffle(others)
+    flyer = late[-1] if (len(late) > 5 or (len(others) < 6 and late)) else (others.pop() if len(others) < 6 else None)   # small groups (7-10): the flyer comes from the big names so no badge shows twice
     for n_, (x, y, rt) in zip(others[:5], [(420, 1435, -8), (330, 800, 6), (240, 1120, -12), (850, 1080, 8), (690, 1410, -6)]): put(bad(n_, 104, rt), x, y)
     spots = [(380, 960, -10, 176), (720, 900, 8, 168), (300, 1240, 6, 160), (780, 1220, -8, 150), (560, 1330, 4, 164)]
-    flyer = late[-1] if len(late) > 5 else None
     for n_, (x, y, rt, sz) in zip([n for n in late if n != flyer], spots): put(bad(n_, sz, rt), x, y)
     fly = flyer or others[5]
     ex, ey = cx + (r + 30) * math.cos(gc), cy + (r + 30) * math.sin(gc); dxn, dyn = math.cos(gc), math.sin(gc)

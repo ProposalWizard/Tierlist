@@ -208,6 +208,30 @@
   "052": {
    "key": "ltw:argentina-winner",
    "title": "Argentina Winner"
+  },
+  "053": {
+   "key": "ltw:goat",
+   "title": "The GOAT"
+  },
+  "054": {
+   "key": "ltw:super-ballon-dor",
+   "title": "Super Ballon d'Or"
+  },
+  "055": {
+   "key": "ltw:richest-players",
+   "title": "Richest Players £1 Billion Contract"
+  },
+  "056": {
+   "key": "ltw:ballon-dor-2027",
+   "title": "Ballon d'Or 2027"
+  },
+  "057": {
+   "key": "ltw:london-best-club",
+   "title": "London's Best Club"
+  },
+  "058": {
+   "key": "ltw:scottish-premiership-winner",
+   "title": "Scottish Premiership Winner"
   }
  }
 }

@@ -9,6 +9,11 @@
   "ring": "N30_BR53_L30-45.json",
   "seed": 61
  },
+ "ballon-dor-2027": {
+  "penalty": 0.38,
+  "ring": "N10_BR63_L30-45_S2.json",
+  "seed": 734
+ },
  "brasileirao-winner": {
   "penalty": 4.75,
   "ring": "N20_BR63_L30-45.json",
@@ -79,6 +84,11 @@
   "ring": "N24_BR60_L30-45.json",
   "seed": 1169
  },
+ "goat": {
+  "penalty": 0.0,
+  "ring": "N10_BR63_L30-45_S2.json",
+  "seed": 257
+ },
  "la-liga-relegated": {
   "penalty": 1.76,
   "ring": "N20_BR63_L30-45.json",
@@ -119,10 +129,20 @@
   "ring": "N18_BR63_L30-45.json",
   "seed": 1127
  },
+ "london-best-club": {
+  "penalty": 0.6,
+  "ring": "N10_BR63_L30-45_S2.json",
+  "seed": 977
+ },
  "mls-winner": {
   "penalty": 0.87,
   "ring": "N30_BR53_L30-45.json",
   "seed": 1078
+ },
+ "pl-champions-greatest": {
+  "penalty": 1.38,
+  "ring": "N7_BR63_L30-45_G26_S2.json",
+  "seed": 157
  },
  "premier-league-billion-january": {
   "penalty": 3.98,
@@ -179,10 +199,25 @@
   "ring": "N20_BR63_L30-45.json",
   "seed": 497
  },
+ "richest-10-clubs": {
+  "penalty": 1.06,
+  "ring": "N10_BR63_L30-45_S2.json",
+  "seed": 1026
+ },
+ "richest-players": {
+  "penalty": 0.33,
+  "ring": "N10_BR63_L30-45_S2.json",
+  "seed": 774
+ },
  "saudi-pro-league-winner": {
   "penalty": 4.18,
   "ring": "N18_BR63_L30-45.json",
   "seed": 620
+ },
+ "scottish-premiership-winner": {
+  "penalty": 0.0,
+  "ring": "N12_BR63_L30-45_S2.json",
+  "seed": 12
  },
  "serie-a-relegated": {
   "penalty": 2.18,
@@ -193,6 +228,11 @@
   "penalty": 4.35,
   "ring": "N20_BR63_L30-45.json",
   "seed": 963
+ },
+ "super-ballon-dor": {
+  "penalty": 0.0,
+  "ring": "N10_BR63_L30-45_S2.json",
+  "seed": 1315
  },
  "super-lig-winner": {
   "penalty": 4.74,
@@ -208,6 +248,11 @@
   "penalty": 2.04,
   "ring": "N24_BR60_L30-45.json",
   "seed": 48
+ },
+ "wc-winners-greatest": {
+  "penalty": 0.27,
+  "ring": "N8_BR63_L30-45_S2.json",
+  "seed": 1452
  },
  "world-best-20": {
   "penalty": 4.69,

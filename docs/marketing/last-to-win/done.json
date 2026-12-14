@@ -1,6 +1,7 @@
 {
  "_versions": {
   "argentina-winner": 1,
+  "ballon-dor-2027": 1,
   "brasileirao-winner": 1,
   "bundesliga-relegated": 1,
   "bundesliga-winner": 1,
@@ -14,6 +15,7 @@
   "europe-giants-relegated": 2,
   "europe-giants-ucl": 1,
   "fa-cup-winner": 1,
+  "goat": 1,
   "la-liga-relegated": 2,
   "la-liga-winner": 1,
   "league-one-promoted": 1,
@@ -21,12 +23,16 @@
   "liga-mx-winner": 1,
   "liga-portugal-winner": 1,
   "ligue-1-winner": 1,
+  "london-best-club": 1,
   "mls-winner": 1,
   "premier-league-billion-january": 1,
   "premier-league-invincible": 1,
   "premier-league-winner": 1,
+  "richest-players": 1,
   "saudi-pro-league-winner": 1,
+  "scottish-premiership-winner": 1,
   "serie-a-winner": 1,
+  "super-ballon-dor": 1,
   "super-lig-winner": 1,
   "top5-all-96": 1,
   "ucl-winners-greatest": 1,
@@ -39,6 +45,13 @@
   "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/433d4889-925a-4d17-8b49-95319b0ebb04",
   "name": "052 - Argentina Winner - v1.mp4",
   "seed": 61
+ },
+ "ballon-dor-2027": {
+  "last": "HAALAND",
+  "length": 30.5,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/e9be8227-3590-4e09-87dc-238782234d75",
+  "name": "056 - Ballon d'Or 2027 - v1.mp4",
+  "seed": 734
  },
  "brasileirao-winner": {
   "last": "FLAMENGO",
@@ -138,6 +151,13 @@
   "name": "029 - FA Cup Winner - v1.mp4",
   "seed": 1169
  },
+ "goat": {
+  "last": "MESSI",
+  "length": 32.8,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/77dc9d7f-1461-499a-9de3-1c5b3f268df1",
+  "name": "053 - The GOAT - v1.mp4",
+  "seed": 257
+ },
  "la-liga-relegated": {
   "last": "REAL MADRID",
   "length": 36.69,
@@ -193,6 +213,13 @@
   "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/54d0fd2a-cab9-4a39-9954-e7e658bdd327",
   "name": "035 - Ligue 1 Winner - v1.mp4",
   "seed": 1127
+ },
+ "london-best-club": {
+  "last": "WEST HAM",
+  "length": 34.83,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/ff5ac0a5-266b-44b4-afc1-a25ec162f031",
+  "name": "057 - London's Best Club - v1.mp4",
+  "seed": 977
  },
  "mls-winner": {
   "last": "COLUMBUS",
@@ -271,12 +298,26 @@
   "name": "024 - Premier League Winner - v1.mp4",
   "seed": 497
  },
+ "richest-players": {
+  "last": "HAALAND",
+  "length": 32.76,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/9519af03-7d59-46b0-9543-c63ad240155e",
+  "name": "055 - Richest Players \u00a31 Billion Contract - v1.mp4",
+  "seed": 774
+ },
  "saudi-pro-league-winner": {
   "last": "AL HILAL",
   "length": 35.17,
   "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/236850b7-f12a-4f1d-9828-6083675135cd",
   "name": "043 - Saudi Pro League Winner - v1.mp4",
   "seed": 620
+ },
+ "scottish-premiership-winner": {
+  "last": "RANGERS",
+  "length": 33.56,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/2f2723cc-45f2-4361-a29d-e2e50946ecba",
+  "name": "058 - Scottish Premiership Winner - v1.mp4",
+  "seed": 12
  },
  "serie-a-relegated": {
   "last": "NAPOLI",
@@ -291,6 +332,13 @@
   "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/f215b27b-3f3c-4211-ac2e-865fa3656ade",
   "name": "033 - Serie A Winner - v1.mp4",
   "seed": 963
+ },
+ "super-ballon-dor": {
+  "last": "R9",
+  "length": 33.2,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/5a88bb8b-8f09-41c6-b8a7-075a0725e845",
+  "name": "054 - Super Ballon d'Or - v1.mp4",
+  "seed": 1315
  },
  "super-lig-winner": {
   "last": "BESIKTAS",
