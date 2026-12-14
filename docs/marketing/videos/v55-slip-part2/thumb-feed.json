@@ -1,0 +1,397 @@
+{
+ "tab": "v55 Bellingham",
+ "video": "Why Is Bellingham Always On The Floor? (long, about 3:40)",
+ "slug": "v55-slip-part2",
+ "media": ".recordings/thumbs/v55-slip-part2",
+ "note": "Part 1 (Cunha) got 6.2% from people who already cared about Cunha. This one must work for strangers, so Bellingham leads, not Cunha. We have no real photo of him on the grass, so the face and the words carry 'the floor'.",
+ "titles": [
+  {
+   "text": "Why Is Bellingham Always On The Floor?",
+   "note": "The script's pick: a question fans already ask about a bigger name."
+  },
+  {
+   "text": "Why The Best Players Fall Over On Purpose",
+   "note": "Wider: no name needed, a claim the video backs. Pairs with ON PURPOSE? (b)."
+  },
+  {
+   "text": "Cunha Isn't The Only One Who Slips",
+   "note": "For people who saw part 1. Weaker for strangers; keep for a title test only."
+  }
+ ],
+ "feed": [
+  {
+   "img": ".recordings/v54-live/thumb-research/img/unHjBUqFpFo.jpg",
+   "title": "Jose Mourinho heaps praise on Bellingham & Mbappe after Arsenal win ⚪",
+   "ch": "TNT Sports Football",
+   "views": "344K views",
+   "age": "5 days ago",
+   "len": "4:12"
+  },
+  {
+   "img": ".recordings/v54-live/thumb-research/img/ppAYaL_aVuo.jpg",
+   "title": "Real Madrid & the Role of Tactics at Elite Teams",
+   "ch": "Tifo Football by The Athletic",
+   "views": "418K views",
+   "age": "3 weeks ago",
+   "len": "11:40"
+  }
+ ],
+ "len": "3:40",
+ "thumbs": [
+  {
+   "id": "a_always_down",
+   "idea": "The hard stare, huge, + the title in 2 words",
+   "bg": [
+    "#0b1f45",
+    "#02050c"
+   ],
+   "glow": "#1d4fa8",
+   "glow_at": [
+    900,
+    320,
+    380
+   ],
+   "vignette": 0.4,
+   "layers": [
+    {
+     "cut": ".recordings/v50-dele/src/bell_cut.png",
+     "crop": [
+      0.0,
+      0.0,
+      1.0,
+      0.56
+     ],
+     "h": 800,
+     "cx": 920,
+     "bottom": 790,
+     "pop": 0.06
+    }
+   ],
+   "text": [
+    {
+     "t": "ALWAYS|DOWN",
+     "x": 50,
+     "y": 120,
+     "w": 520,
+     "size": 180,
+     "color": "#ffd400",
+     "font": "anton"
+    }
+   ]
+  },
+  {
+   "id": "b_on_purpose",
+   "idea": "Grey face, red words: the accusation as a question",
+   "bg": "#0a0a0b",
+   "layers": [
+    {
+     "cut": ".recordings/v50-dele/src/bell_cut.png",
+     "crop": [
+      0.0,
+      0.0,
+      1.0,
+      0.56
+     ],
+     "h": 800,
+     "cx": 920,
+     "bottom": 790,
+     "mono": true
+    }
+   ],
+   "text": [
+    {
+     "t": "ON|PURPOSE?",
+     "x": 50,
+     "y": 130,
+     "w": 520,
+     "size": 180,
+     "color": "#ff2a2a",
+     "font": "anton",
+     "stroke_color": "#000000"
+    }
+   ]
+  },
+  {
+   "id": "c_floor_under",
+   "idea": "A giant FLOOR behind his head, magazine-cover style",
+   "bg": [
+    "#f2f2ee",
+    "#cfd3d8"
+   ],
+   "text": [
+    {
+     "t": "FLOOR",
+     "x": 30,
+     "y": 30,
+     "w": 1220,
+     "size": 460,
+     "color": "#e01e2b",
+     "font": "anton",
+     "anchor": "tl",
+     "under": true,
+     "stroke": 0
+    }
+   ],
+   "layers": [
+    {
+     "cut": ".recordings/v50-dele/src/bell_cut.png",
+     "crop": [
+      0.0,
+      0.0,
+      1.0,
+      0.62
+     ],
+     "h": 650,
+     "cx": 1010,
+     "bottom": 760
+    }
+   ]
+  },
+  {
+   "id": "d_not_just_cunha",
+   "idea": "Bellingham big + Cunha on the grass small: part 2 for part-1 fans",
+   "bg": [
+    "#2b0a0d",
+    "#050304"
+   ],
+   "layers": [
+    {
+     "cut": ".recordings/v31/photos/cut_cunha_floor.png",
+     "h": 300,
+     "cx": 250,
+     "bottom": 720,
+     "mono": true
+    },
+    {
+     "cut": ".recordings/v50-dele/src/bell_cut.png",
+     "crop": [
+      0.0,
+      0.0,
+      1.0,
+      0.56
+     ],
+     "h": 780,
+     "cx": 940,
+     "bottom": 790
+    }
+   ],
+   "text": [
+    {
+     "t": "NOT JUST|CUNHA",
+     "x": 50,
+     "y": 70,
+     "w": 520,
+     "size": 150,
+     "color": "#ffffff",
+     "font": "anton"
+    }
+   ]
+  },
+  {
+   "id": "e_arms_wide",
+   "idea": "His real celebration, arms wide: the star, not the slip",
+   "bg": [
+    "#5a2bd6",
+    "#160638"
+   ],
+   "layers": [
+    {
+     "cut": ".recordings/v50-dele/src/bell_cele_cut.png",
+     "crop": [
+      0.2,
+      0.0,
+      0.8,
+      0.8
+     ],
+     "h": 760,
+     "cx": 880,
+     "bottom": 770
+    }
+   ],
+   "text": [
+    {
+     "t": "WHY HE|FALLS",
+     "x": 40,
+     "y": 60,
+     "w": 440,
+     "size": 160,
+     "color": "#ffd400",
+     "font": "anton"
+    }
+   ]
+  },
+  {
+   "id": "f_why",
+   "idea": "Extreme crop on the eyes + one giant WHY?",
+   "bg": "#000000",
+   "layers": [
+    {
+     "cut": ".recordings/v50-dele/src/bell_cut.png",
+     "crop": [
+      0.16,
+      0.2,
+      0.88,
+      0.37
+     ],
+     "h": 780,
+     "cx": 760,
+     "bottom": 760,
+     "shadow": false,
+     "pop": 0.08
+    }
+   ],
+   "text": [
+    {
+     "t": "WHY?",
+     "x": 40,
+     "y": 700,
+     "w": 520,
+     "size": 240,
+     "color": "#ffd400",
+     "font": "anton",
+     "anchor": "bl"
+    }
+   ]
+  },
+  {
+   "id": "g_pointing",
+   "idea": "Bellingham pointing out of the frame: your eye follows his arm to the words",
+   "bg": [
+    "#0e3d24",
+    "#03100a"
+   ],
+   "layers": [
+    {
+     "cut": ".recordings/statics/photos/cut_bellingham.png",
+     "h": 620,
+     "cx": 760,
+     "bottom": 740
+    }
+   ],
+   "text": [
+    {
+     "t": "WATCH|HIS FEET",
+     "x": 40,
+     "y": 690,
+     "w": 400,
+     "size": 120,
+     "color": "#0a0a0a",
+     "box": "#ffd400",
+     "font": "anton",
+     "anchor": "bl"
+    }
+   ]
+  },
+  {
+   "id": "h_bright",
+   "idea": "Bright yellow ground, black words: the loudest square in the feed",
+   "bg": "#ffd400",
+   "layers": [
+    {
+     "cut": ".recordings/v50-dele/src/bell_cut.png",
+     "crop": [
+      0.0,
+      0.0,
+      1.0,
+      0.56
+     ],
+     "h": 800,
+     "cx": 920,
+     "bottom": 790
+    }
+   ],
+   "text": [
+    {
+     "t": "ALWAYS|FALLING",
+     "x": 50,
+     "y": 130,
+     "w": 520,
+     "size": 170,
+     "color": "#0a0a0a",
+     "font": "anton",
+     "stroke": 0
+    }
+   ]
+  },
+  {
+   "id": "i_stamp",
+   "idea": "Red rubber stamp over a calm face: a verdict to argue with",
+   "bg": [
+    "#1a1d22",
+    "#050607"
+   ],
+   "layers": [
+    {
+     "cut": ".recordings/v50-dele/src/bell_cut.png",
+     "crop": [
+      0.0,
+      0.0,
+      1.0,
+      0.56
+     ],
+     "h": 800,
+     "cx": 900,
+     "bottom": 790
+    }
+   ],
+   "stamp": {
+    "t": "ON PURPOSE",
+    "x": 330,
+    "y": 360,
+    "size": 96,
+    "color": "#ff2a2a",
+    "tilt": -9
+   }
+  },
+  {
+   "id": "j_best_when_down",
+   "idea": "Face left, words right: the video's claim, bold and short",
+   "bg": [
+    "#e8edf5",
+    "#b8c4d6"
+   ],
+   "layers": [
+    {
+     "cut": ".recordings/v50-dele/src/bell_cut.png",
+     "crop": [
+      0.0,
+      0.0,
+      1.0,
+      0.56
+     ],
+     "h": 800,
+     "cx": 380,
+     "bottom": 790,
+     "flip": true
+    }
+   ],
+   "text": [
+    {
+     "t": "FALLING|= GOOD?",
+     "x": 1240,
+     "y": 140,
+     "w": 520,
+     "size": 160,
+     "color": "#0a0a0a",
+     "font": "anton",
+     "anchor": "tr",
+     "stroke": 0
+    }
+   ]
+  }
+ ],
+ "top3": [
+  {
+   "id": "a_always_down",
+   "reason": "The title's question answered in 2 words next to the sharpest, biggest face; navy and yellow read clearly on a dark feed."
+  },
+  {
+   "id": "c_floor_under",
+   "reason": "The most different look in the feed: a light card with a giant red word behind him. Strangers get the topic before they read the title."
+  },
+  {
+   "id": "b_on_purpose",
+   "reason": "Grey face and red question: an accusation people want to argue with, which pulls clicks and comments."
+  }
+ ]
+}
