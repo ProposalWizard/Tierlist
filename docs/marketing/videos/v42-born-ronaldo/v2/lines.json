@@ -1,0 +1,872 @@
+[
+ {
+  "i": 0,
+  "t0": 0,
+  "chap": "COLD",
+  "text": "If you were born as Cristiano Ronaldo, a debt would buy you when you're twelve.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "DRAWN: boy (12) on a plane seat, a paper IOU pinned to his jacket. Then on \"debt\": the IOU close up, 'PAID OFF: A DEBT'."
+ },
+ {
+  "i": 1,
+  "t0": 5,
+  "chap": "COLD",
+  "text": "Your dad would die the day before you play for Portugal.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "DRAWN: a phone held out in a dressing room, Portugal kit. The colour drains on \"die\"."
+ },
+ {
+  "i": 2,
+  "t0": 10,
+  "chap": "COLD",
+  "text": "And your fiercest rivals would stand up and sing for you.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "STILL: Anfield, both ends standing, 7th minute, April 2022. Pill: '7th MINUTE'."
+ },
+ {
+  "i": 3,
+  "t0": 14,
+  "chap": "COLD",
+  "text": "This is his whole life, lived as you. From a house on a hill with no money, to the man the whole world knows. And at the end, I'll ask you if you'd take it.",
+  "cam": true,
+  "tags": [],
+  "pause": 0.0,
+  "note": "Harry to camera. Title bar slides in under him: 'BORN AS RONALDO'."
+ },
+ {
+  "i": 4,
+  "t0": 28,
+  "chap": "COLD",
+  "text": "But right now, you're a baby, and you've got nothing.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "DRAWN: baby in a cot, greyed 1985 palette. Stamp: 'AGE 0'. Three tags pop with a red X each: 'GOALS', 'MONEY', 'BOOTS'."
+ },
+ {
+  "i": 5,
+  "t0": 32,
+  "chap": "I",
+  "text": "Funchal, Madeira, the fifth of February 1985. You're the youngest of four.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "Chapter card (1 s): 'I. THE CHILD NOBODY PLANNED'. Then the hill at dawn, roofs down to a grey bay. Date stamp: '5 FEB 1985'. Then the cot, tag 'YOUNGEST OF 4'."
+ },
+ {
+  "i": 6,
+  "t0": 36,
+  "chap": "I",
+  "text": "And you weren't planned.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "Red stamp: 'NOT PLANNED'."
+ },
+ {
+  "i": 7,
+  "t0": 38,
+  "chap": "I",
+  "text": "Money is tight and your mum already has three kids. Years later, in her own book, she says she wanted an abortion, and the doctor refused.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "DRAWN: Mum at an oilcloth table, a few coins. Then a plain drawn book cover, tag 'HER BOOK, 2014'. Gentle, no medical pictures."
+ },
+ {
+  "i": 8,
+  "t0": 48,
+  "chap": "I",
+  "text": "So she drank warm beer and ran until she dropped. You came anyway.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "DRAWN: a woman's silhouette running up a steep lane at dusk. Pill: 'WARM BEER'. Then back to the baby, asleep."
+ },
+ {
+  "i": 9,
+  "t0": 53,
+  "chap": "I",
+  "text": "You two would joke about it later. She didn't want you, and now you pay the bills.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "DRAWN: adult him and his mum laughing at a table, warm colour for a second. Tag: 'HIS JOKE, PARAPHRASED'."
+ },
+ {
+  "i": 10,
+  "t0": 60,
+  "chap": "I",
+  "text": "Even your name's strange. It comes from an American president, Ronald Reagan. Your dad's a fan.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "DRAWN: a boxy CRT telly with a cartoon politician (no real likeness). Pill: 'RONALD → RONALDO'."
+ },
+ {
+  "i": 11,
+  "t0": 66,
+  "chap": "I",
+  "text": "Ronaldo. Named after Reagan. I didn't know that either.",
+  "cam": true,
+  "tags": [],
+  "pause": 0.0,
+  "note": "Harry to camera, 2–3 s."
+ },
+ {
+  "i": 12,
+  "t0": 70,
+  "chap": "I",
+  "text": "Your dad, José, is a gardener for the parish, and on the side he's the kit man at a little club called Andorinha. Your mum, Dolores, cooks and cleans.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "DRAWN: Dad with a rake, then with a bag of kits. Tag: 'KIT MAN'. Then Mum at a gas cooker."
+ },
+ {
+  "i": 13,
+  "t0": 81,
+  "chap": "I",
+  "text": "Home is a small house up the hill in Santo António. White walls gone grey, a staircase up the outside, a tin roof, and six of you inside.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "DRAWN: map pull-out, pin on Santo António. Then the house: grey render, outside staircase, zinc roof, gas bottle by the door. Six faces at the windows."
+ },
+ {
+  "i": 14,
+  "t0": 92,
+  "chap": "I",
+  "text": "Before you were born, your dad fought in a war in Angola. Some say that's where his drinking comes from.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "DRAWN: Dad alone on the outside stairs at night, bottle in silhouette only. Tag: 'ANGOLA'."
+ },
+ {
+  "i": 15,
+  "t0": 99,
+  "chap": "II",
+  "text": "But you've found something better. At six, a neighbour watches you juggling outside the house, and he says the ball never touched the ground.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "Chapter card (1 s): 'II. THE LITTLE BEE WHO CRIED'. Then a football rolls in, the first bright thing in the video. Stamp: 'AGE 6'. Slow motion: ball, foot, knee. Pill: 'NEVER TOUCHED THE GROUND'."
+ },
+ {
+  "i": 16,
+  "t0": 109,
+  "chap": "II",
+  "text": "And when your dad goes down to Andorinha, he takes you by the hand.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "DRAWN: low shot, a big hand and a small hand walking down a cobbled lane to a tiny pitch."
+ },
+ {
+  "i": 17,
+  "t0": 114,
+  "chap": "II",
+  "text": "Remember that hand.",
+  "cam": false,
+  "tags": [
+   "PLANT"
+  ],
+  "pause": 0.0,
+  "note": "Hold on the two hands. Text: 'REMEMBER THAT HAND'."
+ },
+ {
+  "i": 18,
+  "t0": 115,
+  "chap": "II",
+  "text": "At Andorinha you're tiny and fast, and the other boys call you Abelhinha. Little bee.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "DRAWN: boys in blue-and-black stripes on a dirt pitch, him zipping past. Stamp: 'AGE 7'. A cartoon bee. Pill: 'ABELHINHA = LITTLE BEE'."
+ },
+ {
+  "i": 19,
+  "t0": 121,
+  "chap": "II",
+  "text": "They've got another name for you too. Crybaby. If you don't get the ball, you cry, and if you lose, you cry.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "The bee pops. Red stamp: 'CRYBABY'. Two quick panels: arms out, no pass, tears; scoreboard 'LOST', tears."
+ },
+ {
+  "i": 20,
+  "t0": 130,
+  "chap": "II",
+  "text": "Remember those tears.",
+  "cam": false,
+  "tags": [
+   "PLANT"
+  ],
+  "pause": 0.0,
+  "note": "Hold on one tear. Text: 'REMEMBER THOSE TEARS'."
+ },
+ {
+  "i": 21,
+  "t0": 131,
+  "chap": "II",
+  "text": "At ten you move to Nacional. And two years later, a club in Lisbon pays for you. Sort of.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "DRAWN: black-and-white kit, stamp 'AGE 10'. Then a plane over a grey sea, text 'SORT OF.'"
+ },
+ {
+  "i": 22,
+  "t0": 139,
+  "chap": "II",
+  "text": "Nacional owe Sporting about twenty-five thousand euros. So the debt is wiped out, and Sporting get you. You're twelve, and you are the payment.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "DRAWN: two badges on a desk, a long bill between them. Counter: '€25,000'. The bill tears; behind it, him with a bag. Red stamp on the bill: 'PAID IN FULL'."
+ },
+ {
+  "i": 23,
+  "t0": 148,
+  "chap": "III",
+  "text": "1997. Your godfather flies to Lisbon with you, you get three days of trials, and they keep you.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "Chapter card (1 s): 'III. ALONE IN LISBON'. Calendar: '1997'. Plane window. Then Sporting's green hoops on a training pitch, pill '3-DAY TRIAL', a green tick."
+ },
+ {
+  "i": 24,
+  "t0": 155,
+  "chap": "III",
+  "text": "But the other boys laugh at your Madeiran accent, you cry for days, and in your second year they send you home for a while.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "DRAWN: speech bubbles full of 'HA HA'. A bunk bed at night, him facing the wall, tag 'HOMESICK'. A map line: plane to the island and back."
+ },
+ {
+  "i": 25,
+  "t0": 164,
+  "chap": "III",
+  "text": "At school a teacher disrespects you, that's how you tell it, and you throw a chair. You're expelled.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "DRAWN: classroom, a chair mid-air. Red stamp: 'EXPELLED'."
+ },
+ {
+  "i": 26,
+  "t0": 171,
+  "chap": "III",
+  "text": "At night you and some other boys knock on the back door of a McDonald's near the stadium. A worker called Edna gives you the leftover burgers.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "DRAWN: a lit back door (no logo), three skinny boys, a paper bag held out. Name pill: 'EDNA'."
+ },
+ {
+  "i": 27,
+  "t0": 182,
+  "chap": "III",
+  "text": "Then at fifteen, your heart starts racing, even when you're sitting still. It could end your career before it starts.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "DRAWN: stamp 'AGE 15', him on a bench, a red heart pounding through his shirt. Pill: 'RACING HEART'. Then a doctor's clipboard: 'CAREER OVER?'"
+ },
+ {
+  "i": 28,
+  "t0": 190,
+  "chap": "III",
+  "text": "So they use a laser to burn away the faulty spot. You're in surgery in the morning, home by the late afternoon, and training again within days.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "DRAWN: simple heart diagram, a small laser dot. Clock: morning → afternoon. Him running."
+ },
+ {
+  "i": 29,
+  "t0": 200,
+  "chap": "III",
+  "text": "At seventeen you make your first-team debut, in a Champions League qualifier against Inter.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "DRAWN: floodlit stadium, green hoops, him running on. Stamp: 'AGE 17'. Pill: '14 AUG 2002'. Full colour for the first time."
+ },
+ {
+  "i": 30,
+  "t0": 205,
+  "chap": "IV",
+  "text": "August 2003. Sporting open their new stadium against Manchester United, and you run their defender John O'Shea ragged. Sporting win three-one.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "Chapter card (1 s): 'IV. THE NUMBER SEVEN'. The boy becomes the drawn adult (18) in the same kit: a plain cross-fade, the house transition. STILL: him on the ball against United, Aug 2003. Scoreboard: 'SPORTING 3-1 MAN UTD'."
+ },
+ {
+  "i": 31,
+  "t0": 214,
+  "chap": "IV",
+  "text": "Six days later you're a United player, for twelve million pounds. You ask for number twenty-eight. They give you seven.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "DRAWN: contract and pen, counter '£12M'. Kit man holds up '28'. Then the 7 shirt turns round. Names behind it: 'BEST · CANTONA · BECKHAM'."
+ },
+ {
+  "i": 32,
+  "t0": 221,
+  "chap": "IV",
+  "text": "Twenty-eight. He asked for twenty-eight. And they handed an eighteen-year-old the shirt of George Best.",
+  "cam": true,
+  "tags": [],
+  "pause": 0.0,
+  "note": "Harry to camera."
+ },
+ {
+  "i": 33,
+  "t0": 227,
+  "chap": "IV",
+  "text": "A year later, Portugal play the Euro final at home, in Lisbon, against Greece. Greece win one-nil, and on the pitch, in your own country, you cry.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "STILL: Lisbon, July 2004, the Portugal end in red and green. Stamp 'AGE 19'. Scoreboard 'GREECE 1-0 PORTUGAL'. STILL: him in tears on the grass."
+ },
+ {
+  "i": 34,
+  "t0": 238,
+  "chap": "IV",
+  "text": "The crybaby from Andorinha is nineteen now. Still crying.",
+  "cam": false,
+  "tags": [
+   "PAYOFF"
+  ],
+  "pause": 0.0,
+  "note": "Split screen: the 7-year-old crying on the dirt pitch (DRAWN), the 19-year-old on the grass (STILL)."
+ },
+ {
+  "i": 35,
+  "t0": 241,
+  "chap": "IV",
+  "text": "Remember Lisbon.",
+  "cam": false,
+  "tags": [
+   "PLANT"
+  ],
+  "pause": 0.0,
+  "note": "Hold. Text: 'REMEMBER LISBON'."
+ },
+ {
+  "i": 36,
+  "t0": 242,
+  "chap": "IV",
+  "text": "Meanwhile your dad is ill. His liver is failing, and you pay for his treatment in London.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "DRAWN: a London hospital window at night, rain. Grey at the edges."
+ },
+ {
+  "i": 37,
+  "t0": 249,
+  "chap": "IV",
+  "text": "September 2005, you're in Moscow with Portugal, and your manager Scolari needs to talk to you.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "DRAWN: hotel corridor in Moscow, a door, a coach's silhouette. Stop on the door handle."
+ },
+ {
+  "i": 38,
+  "t0": 255,
+  "chap": "IV",
+  "text": "Your dad has died in London. He was in his early fifties.",
+  "cam": false,
+  "tags": [
+   "MUSIC OUT"
+  ],
+  "pause": 1.0,
+  "note": "Music out. Black, then the grey door again. Small text: 'SEPT 2005'."
+ },
+ {
+  "i": 39,
+  "t0": 261,
+  "chap": "IV",
+  "text": "The man who walked you to Andorinha by the hand.",
+  "cam": false,
+  "tags": [
+   "PAYOFF"
+  ],
+  "pause": 0.0,
+  "note": "DRAWN: the big hand and the small hand on the lane. The big hand fades out. Music back in, soft."
+ },
+ {
+  "i": 40,
+  "t0": 265,
+  "chap": "IV",
+  "text": "Portugal play Russia the next day. You could go home. You choose to play, and it ends nil-nil.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "DRAWN: him in the tunnel in Portugal kit, drawn in grey. Stamp 'AGE 20'. Scoreboard 'RUSSIA 0-0 PORTUGAL'."
+ },
+ {
+  "i": 41,
+  "t0": 272,
+  "chap": "IV",
+  "text": "And that little house on the hill? It's been knocked down. Today it's a small car park with a view of the bay.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "DRAWN: the house, then it turns into a grey car park over the bay."
+ },
+ {
+  "i": 42,
+  "t0": 281,
+  "chap": "V",
+  "text": "Summer 2006, the World Cup, Portugal against England. Your United team-mate Wayne Rooney is sent off, and you wink at your bench.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "Chapter card (1 s): 'V. THE VILLAIN WHO WON EVERYTHING'. STILL: the red card to Rooney. STILL: the wink. Pill: 'THE WINK'."
+ },
+ {
+  "i": 43,
+  "t0": 289,
+  "chap": "V",
+  "text": "That wink. One second, and half of England hated him for a year.",
+  "cam": true,
+  "tags": [],
+  "pause": 0.0,
+  "note": "Harry to camera, half a smile."
+ },
+ {
+  "i": 44,
+  "t0": 294,
+  "chap": "V",
+  "text": "Then you score the winning penalty. England's papers call it betrayal, and English crowds boo you for a whole season. Rooney later says the wink was nothing.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "STILL: his penalty in the net. DRAWN: newspaper fronts (no real mastheads), the word 'BETRAYAL'. Tag: 'ROONEY: THE WINK WAS NOTHING'."
+ },
+ {
+  "i": 45,
+  "t0": 305,
+  "chap": "V",
+  "text": "In 2007 your mum has breast cancer. She beats it.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "DRAWN: Mum in a hospital chair, him holding her hand. Text: '2007'."
+ },
+ {
+  "i": 46,
+  "t0": 309,
+  "chap": "V",
+  "text": "May 2008, the Champions League final against Chelsea. And it's in Moscow.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "STILL: Luzhniki in the rain, red against blue. Stamp 'AGE 23'. Text: 'MOSCOW. AGAIN.'"
+ },
+ {
+  "i": 47,
+  "t0": 313,
+  "chap": "V",
+  "text": "You score, it goes to penalties, and you miss. Then John Terry slips on his kick, and United win six-five.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "STILL: his header goal. STILL: his penalty saved. STILL: Terry slipping. Scoreboard 'PENS 6-5'."
+ },
+ {
+  "i": 48,
+  "t0": 321,
+  "chap": "V",
+  "text": "Moscow is where you heard about your dad. This time it hands you the cup.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "STILL: him on his knees, then lifting the trophy in the rain."
+ },
+ {
+  "i": 49,
+  "t0": 327,
+  "chap": "V",
+  "text": "In December you win the Ballon d'Or, the first United player since George Best. And the next summer Real Madrid pay a world record, eighty million pounds.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "DRAWN: a golden ball on a plinth, pill 'FIRST SINCE 1968'. Counter: '£80M · WORLD RECORD'. Red washes to white and gold."
+ },
+ {
+  "i": 50,
+  "t0": 337,
+  "chap": "V",
+  "text": "Eighty thousand people fill the Bernabéu just to watch you walk out.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "STILL: the Bernabéu unveiling, July 2009. Crowd counter: '80,000'. Real crowd sound."
+ },
+ {
+  "i": 51,
+  "t0": 342,
+  "chap": "V",
+  "text": "Quick one. From a debt at twelve to eighty thousand people. If this story's landed with you, subscribe. It's the only way I can keep making these.",
+  "cam": true,
+  "tags": [
+   "MID-ROLL ASK"
+  ],
+  "pause": 0.0,
+  "note": "Harry to camera. Small subscribe nudge, no sound effect."
+ },
+ {
+  "i": 52,
+  "t0": 353,
+  "chap": "VI",
+  "text": "In 2010 your son is born, and you name him Cristiano. At Madrid you win four Champions Leagues and four more Ballon d'Ors.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "Chapter card (1 s): 'VI. THE KNEE IN PARIS'. DRAWN: a baby in his arms, soft white light. Then four cups in a row, four golden balls beside them, 3 s."
+ },
+ {
+  "i": 53,
+  "t0": 361,
+  "chap": "VI",
+  "text": "But Portugal have still never won a major trophy.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "DRAWN: an empty trophy cabinet, Portugal flag on it."
+ },
+ {
+  "i": 54,
+  "t0": 365,
+  "chap": "VI",
+  "text": "July 2016, another Euro final, against France in Paris. In the eighth minute, Dimitri Payet crashes into your knee.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "STILL: Stade de France at night. Stamp 'AGE 31'. STILL: the Payet challenge. Pill: '8th MIN'."
+ },
+ {
+  "i": 55,
+  "t0": 372,
+  "chap": "VI",
+  "text": "You try to play on, but you can't. Twenty-five minutes in, you go off in tears.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "STILL: him leaving the pitch, armband off, in tears."
+ },
+ {
+  "i": 56,
+  "t0": 379,
+  "chap": "VI",
+  "text": "In extra time you're on the touchline next to your manager, shouting and pointing like a coach.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "STILL: him limping on the touchline, knee strapped, arms out."
+ },
+ {
+  "i": 57,
+  "t0": 385,
+  "chap": "VI",
+  "text": "In the hundred and ninth minute, Éder scores. Portugal win one-nil. It's the first major trophy in your country's history.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "STILL: Éder's shot. Pill '109th MIN'. STILL: him lifting the trophy, knee strapped."
+ },
+ {
+  "i": 58,
+  "t0": 393,
+  "chap": "VI",
+  "text": "Twelve years after Lisbon, you finally have it.",
+  "cam": false,
+  "tags": [
+   "PAYOFF"
+  ],
+  "pause": 0.0,
+  "note": "Split screen: Lisbon 2004 in tears (STILL), Paris 2016 with the cup (STILL)."
+ },
+ {
+  "i": 59,
+  "t0": 396,
+  "chap": "VII",
+  "text": "Juventus come next. Then in August 2021, twelve years after you left, Manchester United want you back. You say yes.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "Chapter card (1 s): 'VII. THIRTY-SEVEN'. DRAWN: Juventus stripes, stamp 'AGE 33'. Then Old Trafford, '12 YEARS LATER'."
+ },
+ {
+  "i": 60,
+  "t0": 404,
+  "chap": "VII",
+  "text": "Second debut, against Newcastle. You score twice, United win four-one, and for a moment it's 2008 again.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "STILL: his second goal v Newcastle, Sep 2021. Scoreboard 'UNITED 4-1 NEWCASTLE'."
+ },
+ {
+  "i": 61,
+  "t0": 411,
+  "chap": "VII",
+  "text": "In February you turn thirty-seven. You and Georgina are expecting twins, a boy and a girl.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "DRAWN: two tiny knitted hats, blue and pink. Stamp 'AGE 37'."
+ },
+ {
+  "i": 62,
+  "t0": 417,
+  "chap": "VII",
+  "text": "In April 2022, your son does not survive the birth. His twin sister does.",
+  "cam": false,
+  "tags": [
+   "MUSIC OUT"
+  ],
+  "pause": 1.0,
+  "note": "Music out. DRAWN: the blue hat alone in a pool of light. No faces."
+ },
+ {
+  "i": 63,
+  "t0": 423,
+  "chap": "VII",
+  "text": "You and Georgina call it the greatest pain any parent can feel.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "Text only, small, on black: 'THE GREATEST PAIN ANY PARENT CAN FEEL'. Music back in, very soft."
+ },
+ {
+  "i": 64,
+  "t0": 428,
+  "chap": "VII",
+  "text": "The next night United play at Anfield. You're on leave, you're not even there. But in the seventh minute, both sets of fans stand up and clap for a whole minute, and the Liverpool fans sing You'll Never Walk Alone for you.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "STILL: Anfield, the 7th minute, both ends standing. Pill: '7th MINUTE'. Real applause rising under the music."
+ },
+ {
+  "i": 65,
+  "t0": 444,
+  "chap": "VII",
+  "text": "If the year stopped there, it would already be the worst of your life. It doesn't stop.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "DRAWN: the 7 on the shirt, colour draining."
+ },
+ {
+  "i": 66,
+  "t0": 451,
+  "chap": "VII",
+  "text": "A new manager, Erik ten Hag, puts you on the bench. In October, against Spurs, you're told to come on. You refuse, and you walk down the tunnel before full time.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "STILL: him on the bench, summer 2022. Pill '~89th MIN'. STILL: him walking down the tunnel."
+ },
+ {
+  "i": 67,
+  "t0": 463,
+  "chap": "VII",
+  "text": "In November you sit down with Piers Morgan. You say you feel betrayed, that you don't respect your manager, that the club's made zero progress since Ferguson.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "DRAWN: two chairs, studio light. Tags: 'BETRAYED', 'NO RESPECT', 'ZERO PROGRESS'. Tag: 'HIS WORDS, PARAPHRASED'."
+ },
+ {
+  "i": 68,
+  "t0": 473,
+  "chap": "VII",
+  "text": "You don't do that interview and keep your job. Everyone knew what was coming.",
+  "cam": true,
+  "tags": [],
+  "pause": 0.0,
+  "note": "Harry to camera, eyebrows up."
+ },
+ {
+  "i": 69,
+  "t0": 479,
+  "chap": "VII",
+  "text": "Days later your contract is ended, with immediate effect. The club that gave you number seven, gone again.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "DRAWN: a red folder stamped 'ENDED'. The 7 shirt fades."
+ },
+ {
+  "i": 70,
+  "t0": 486,
+  "chap": "VII",
+  "text": "And you've still got a World Cup to play. You score against Ghana, the first man to score at five World Cups.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "STILL: his penalty v Ghana, Nov 2022. Pill: '5 WORLD CUPS'."
+ },
+ {
+  "i": 71,
+  "t0": 494,
+  "chap": "VII",
+  "text": "But in the last sixteen your manager drops you. A twenty-one-year-old, Gonçalo Ramos, takes your place, scores a hat-trick, and Portugal win six-one. At the end, you walk off alone.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "STILL: him on the bench v Switzerland. Scoreboard 'PORTUGAL 6-1 SWITZERLAND'. STILL: him walking off alone."
+ },
+ {
+  "i": 72,
+  "t0": 506,
+  "chap": "VII",
+  "text": "Four days later, Morocco. You come off the bench, Morocco win one-nil, and you walk down the tunnel in tears.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "STILL: him in tears in the tunnel, Dec 2022. No music change; it is already low."
+ },
+ {
+  "i": 73,
+  "t0": 513,
+  "chap": "VII",
+  "text": "The crybaby from Andorinha. Thirty-seven years old.",
+  "cam": false,
+  "tags": [
+   "PAYOFF"
+  ],
+  "pause": 0.0,
+  "note": "Split screen: the 7-year-old on the dirt pitch (DRAWN), the 37-year-old in the tunnel (STILL)."
+ },
+ {
+  "i": 74,
+  "t0": 516,
+  "chap": "VII",
+  "text": "Your son, your club and your place in the team, all gone in one year.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "Three tags in a row, each fading: 'YOUR SON', 'YOUR CLUB', 'YOUR PLACE'."
+ },
+ {
+  "i": 75,
+  "t0": 522,
+  "chap": "VIII",
+  "text": "Weeks later you're in Riyadh, at Al Nassr, and about twenty-five thousand people come to see you unveiled.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "Chapter card (1 s): 'VIII. THE DESERT AND THE LAST GOALS'. STILL: the unveiling, Jan 2023. Counter '25,000'."
+ },
+ {
+  "i": 76,
+  "t0": 529,
+  "chap": "VIII",
+  "text": "September 2024, back in Lisbon, against Croatia. You score your nine hundredth goal, the first man ever to get there, and you cry.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "STILL: the 900th goal, Estádio da Luz. Stamp 'AGE 39'. Counter '900'. STILL: him in tears. Real crowd sound."
+ },
+ {
+  "i": 77,
+  "t0": 538,
+  "chap": "VIII",
+  "text": "Nine hundred. Same city where he cried at nineteen.",
+  "cam": true,
+  "tags": [],
+  "pause": 0.0,
+  "note": "Harry to camera, a quiet 'nine hundred'."
+ },
+ {
+  "i": 78,
+  "t0": 542,
+  "chap": "VIII",
+  "text": "Portugal win the Nations League, and in May 2026 Al Nassr win the league, and you score twice.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "STILL: Nations League lift, June 2025. STILL: him in Al Nassr yellow, May 2026."
+ },
+ {
+  "i": 79,
+  "t0": 549,
+  "chap": "VIII",
+  "text": "June 2026, your sixth World Cup, at forty-one. Two goals against Uzbekistan, the first player ever to score at six World Cups. Then a penalty against Croatia, your first ever World Cup knockout goal.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "STILL: v Uzbekistan, scoreboard 'PORTUGAL 5-0 UZBEKISTAN', pill '6 WORLD CUPS'. STILL: the Croatia penalty."
+ },
+ {
+  "i": 80,
+  "t0": 562,
+  "chap": "VIII",
+  "text": "It ends in Texas, against Spain. Merino scores in stoppage time, one-nil. You say you did your best and you leave with a clear conscience.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "DRAWN: map pin on Arlington, Texas. STILL: Merino's goal. STILL: him at full time. Tag: 'HIS WORDS, PARAPHRASED'."
+ },
+ {
+  "i": 81,
+  "t0": 571,
+  "chap": "VIII",
+  "text": "In August you marry Georgina in Cascais. In November you retire from Portugal with two hundred and thirty-four games and a hundred and forty-six goals, both records.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "DRAWN: a simple wedding arch by the sea. Then the 7 shirt: '234 CAPS · 146 GOALS'."
+ },
+ {
+  "i": 82,
+  "t0": 582,
+  "chap": "VIII",
+  "text": "And you're still playing, and still short of a thousand goals.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "Counter: '982 (23 OCT 2026)'."
+ },
+ {
+  "i": 83,
+  "t0": 586,
+  "chap": "VIII",
+  "text": "A boy a club took to clear a debt. Two Lisbons, one final lost and one nine hundredth goal. One father lost at twenty and one son lost at thirty-seven. And a stadium full of rivals who stood up for number seven.",
+  "cam": false,
+  "tags": [],
+  "pause": 0.0,
+  "note": "Quick run of the pictures from the video, 2 s each: the IOU, Lisbon 2004, the 900th, the hands, the blue hat, Anfield."
+ },
+ {
+  "i": 84,
+  "t0": 602,
+  "chap": "VIII",
+  "text": "So would you take it? All of it, the goals, the tears, the year at thirty-seven? Or would you stay on the hill? Tell me in the comments.",
+  "cam": true,
+  "tags": [],
+  "pause": 0.0,
+  "note": "Harry to camera. Then the end screen."
+ }
+]
