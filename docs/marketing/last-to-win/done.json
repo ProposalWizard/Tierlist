@@ -1,4 +1,25 @@
 {
+ "championship-promoted": {
+  "last": "WEST HAM",
+  "length": 30.51,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/ad3f49eb-0b44-4887-9e9f-84c5fb2c1c7d",
+  "name": "The Last To Stay Gets Promoted - West Ham",
+  "seed": 1218
+ },
+ "ligue-1-relegated": {
+  "last": "LYON",
+  "length": 31.57,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/f7d492ea-1dec-4a62-bc7a-7e8353183f57",
+  "name": "The Last To Stay Gets Relegated - Lyon",
+  "seed": 1453
+ },
+ "premier-league-points-deduction": {
+  "last": "MAN CITY",
+  "length": 35.39,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/9aabfa4d-36cb-4b47-8321-cf6213c0e4ed",
+  "name": "The Last To Stay Gets A 100 Point Deduction - Man City",
+  "seed": 205
+ },
  "premier-league-relegated-arsenal": {
   "last": "ARSENAL",
   "length": 30.67,
@@ -26,5 +47,26 @@
   "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/9c0298cb-ca28-4e55-8165-2c4dfc1d4593",
   "name": "The Last To Stay Gets Relegated - Man United",
   "seed": 135
+ },
+ "premier-league-sacked": {
+  "last": "ARSENAL",
+  "length": 33.97,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/7f5f85bd-8c5b-44ef-b479-4b8a789fb918",
+  "name": "The Last To Stay Sacks Their Manager - Arsenal",
+  "seed": 15
+ },
+ "premier-league-saudi": {
+  "last": "ARSENAL",
+  "length": 31.58,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/ffebae4a-4c45-457e-907d-a4cad77a42f3",
+  "name": "The Last To Stay Gets Bought By Saudi - Arsenal",
+  "seed": 1383
+ },
+ "serie-a-relegated": {
+  "last": "NAPOLI",
+  "length": 30.49,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/95de19f8-42bd-4003-9c7d-d79732369e4f",
+  "name": "The Last To Stay Gets Relegated - Napoli",
+  "seed": 374
  }
 }

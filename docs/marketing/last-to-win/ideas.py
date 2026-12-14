@@ -55,7 +55,7 @@ for lg in ("eng.1", "esp.1", "ita.1", "ger.1", "fra.1"):
         end_pill=f"1ST · WIN {LEAGUE_WORD[lg].replace('THE ', '')}!", late=BIG[lg], trophy=TROPHY[lg],
         hook=f"Every {c} club, one ring. The last one left wins the league 🏆 Who's your pick? 👇")
     add(id=f"{slug}-relegated" if lg != "eng.1" else "premier-league-relegated-man-united", folder=f"{c}/Relegation", src=lg, mode="drop", title=["THE LAST TO STAY", "GETS RELEGATED"],
-        end_pill="LAST · RELEGATED!", late=BIG[lg] if lg != "eng.1" else ["ARSENAL", "LIVERPOOL", "CHELSEA", "SPURS"],
+        end_pill="LAST · RELEGATED!", late=BIG[lg][:3] if lg != "eng.1" else ["ARSENAL", "LIVERPOOL", "CHELSEA", "SPURS"],   # a giant going down is the hook
         last=[] if lg != "eng.1" else ["MAN UNITED", "MAN CITY"], hook=f"Every {c} club, one ring. Escape and you're safe… the last one left goes down 😬 Who's going down? 👇")
 # ---------------------------------------------------------------- Championship
 add(id="championship-promoted", folder="Championship/Promotion", src="eng.2", mode="win", title=["THE LAST TO STAY", "GETS PROMOTED"],
@@ -81,7 +81,7 @@ add(id="europe-giants-ucl", folder="Mash-ups/Win", src=GIANTS, theme="champions-
     end_pill="WIN THE CHAMPIONS LEAGUE!", exit_pill="OUT · {name}", late=["REAL MADRID", "BARCELONA", "BAYERN", "LIVERPOOL", "MAN CITY", "PSG"],
     trophy=TROPHY["uefa.champions"], hook="Europe's 20 biggest clubs, one ring. The last one left wins the Champions League 🏆 Who's your pick? 👇")
 add(id="europe-giants-relegated", folder="Mash-ups/Relegation", src=GIANTS, theme="mashup", mode="drop", title=["ONE OF EUROPE'S GIANTS", "GETS RELEGATED"],
-    end_pill="LAST · RELEGATED!", late=["REAL MADRID", "BARCELONA", "BAYERN", "MAN UNITED", "JUVENTUS", "MILAN"],
+    end_pill="LAST · RELEGATED!", last=["REAL MADRID"], late=["BARCELONA", "BAYERN", "MAN UNITED", "JUVENTUS", "MILAN"],
     hook="Europe's 20 biggest clubs, one ring. Escape and you're safe… the last one left goes down 😳 Who? 👇")
 LONDON = [("eng.1", n) for n in ["ARSENAL", "CHELSEA", "SPURS", "PALACE", "FULHAM", "BRENTFORD"]] + [("eng.2", n) for n in ["WEST HAM", "QPR", "MILLWALL", "CHARLTON"]]
 # ---------------------------------------------------------------- more club scenarios (Harry 14 Dec: "the entire EFL ... the best 20 teams in

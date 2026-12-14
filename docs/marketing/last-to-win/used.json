@@ -4,10 +4,20 @@
   "ring": "N20_BR63_L30-45.json",
   "seed": 289
  },
- "la-liga-relegated": {
-  "penalty": 1.76,
+ "championship-promoted": {
+  "penalty": 1.74,
+  "ring": "N24_BR60_L30-45.json",
+  "seed": 1218
+ },
+ "ligue-1-relegated": {
+  "penalty": 2.3,
+  "ring": "N18_BR63_L30-45.json",
+  "seed": 1453
+ },
+ "premier-league-points-deduction": {
+  "penalty": 2.53,
   "ring": "N20_BR63_L30-45.json",
-  "seed": 924
+  "seed": 205
  },
  "premier-league-relegated-arsenal": {
   "penalty": 0.62,
@@ -33,5 +43,20 @@
   "penalty": null,
   "ring": "N20_BR63_L30-45.json",
   "seed": 135
+ },
+ "premier-league-sacked": {
+  "penalty": 2.38,
+  "ring": "N20_BR63_L30-45.json",
+  "seed": 15
+ },
+ "premier-league-saudi": {
+  "penalty": 2.76,
+  "ring": "N20_BR63_L30-45.json",
+  "seed": 1383
+ },
+ "serie-a-relegated": {
+  "penalty": 2.18,
+  "ring": "N20_BR63_L30-45.json",
+  "seed": 374
  }
 }

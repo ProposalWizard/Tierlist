@@ -155,6 +155,12 @@ async def main(cmd, *args):
                 print('  ' * ind + ('[' + a.name + ']' if a.type == 'folder' else a.name))
                 if a.type == 'folder' and depth > 1: await show(a.id, ind + 1, depth - 1)
         await show(d, 0, int(args[1]) if len(args) > 1 else 2)
+    elif cmd == 'archive':   # archive <file id>: move a short (and its "<name> - COVER" beside it) to Short Form/Archive
+        ar = await folder(fr, await folder(fr, kb, 'Short Form'), 'Archive')
+        fl = (await fr.sdk.files.show(A, args[0])).data; base = os.path.splitext(fl.name)[0]
+        async for a in await fr.sdk.folders.index(A, fl.parent_id):
+            if a.id == fl.id or a.name.startswith(base + ' - COVER'):
+                await fr.sdk.files.move(A, a.id, data=FileMoveParamsData(parent_id=ar)); print('archived', a.name)
     elif cmd == 'todo':
         n = 0
         async for where, a in walk(fr, kb):
