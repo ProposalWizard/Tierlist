@@ -84,6 +84,25 @@ GK1 = dict(shirt=(40, 170, 150), shorts=(30, 34, 44), socks=(40, 170, 150), skin
 GK2 = dict(shirt=(240, 196, 40), shorts=(30, 34, 44), socks=(240, 196, 40), skin=SKIN["ederson"], hair=(30, 22, 16), boots=(20, 20, 20))
 men3d.SHIRT_TXT.update({"mbg": ((236, 236, 226), "10"), "mbw": ((30, 40, 80), "9"), "konsa": ((255, 255, 255), "15"), "gva": ((24, 34, 70), "24"),
                         "crg": ((30, 40, 80), "7"), "flo": ((250, 190, 60), "24"), "opp": ((30, 40, 80), "4"), "mb": ((30, 40, 80), "10")})
+men3d.SHIRT_TXT.update({"wk": ((255, 255, 255), "15"), "wg": ((24, 34, 70), "24")})
+# v6 (Harry 24 s: "player names instead of FOLLOW ... KONSA, GVARDIOL"): the watchers wear their names; FOLLOW stays elsewhere
+BACKNAME = {"wk": "KONSA", "wg": "GVARDIOL"}
+_ST = men3d.shirt_text
+def _shirt_text(im, cam, J, who):
+    if who not in BACKNAME: return _ST(im, cam, J, who)
+    col, num = men3d.SHIRT_TXT[who]
+    right = J["shoR"] - J["shoL"]; fw = np.cross([0, 1, 0], right); fw = fw / (np.linalg.norm(fw) + 1e-9)
+    mid = (J["shoL"] + J["shoR"]) / 2; hip = (J["hipL"] + J["hipR"]) / 2
+    view = cam.e - mid; view = view / np.linalg.norm(view)
+    a = np.array(cam.p(J["shoL"])[:2]); b = np.array(cam.p(J["shoR"])[:2]); sw = np.linalg.norm(a - b); torso_px = cam.foc * 0.36 / cam.p(mid)[2]
+    if sw < 26 or float(fw @ view) > -0.35: return
+    if a[0] > b[0]: a, b = b, a
+    ang = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])); width = min(sw * 0.82, torso_px * 0.80)
+    for t_, c3, wf in ((BACKNAME[who], mid * 0.80 + hip * 0.20, 0.86), (num, mid * 0.45 + hip * 0.55, 0.42)):
+        L = men3d._word(t_, col); sc = width * wf / L.width
+        L = L.resize((max(1, int(L.width * sc)), max(1, int(L.height * sc))), Image.LANCZOS).rotate(-ang, expand=True, resample=Image.BICUBIC)
+        c = cam.p(c3); im.paste(L, (int(c[0] - L.width / 2), int(c[1] - L.height / 2)), L)
+men3d.shirt_text = _shirt_text
 KONSA, GVAR, ROME = chop3d.konsa(), chop3d.gvardiol(), chop3d.rome()
 STAY = chop3d.konsa(stay=True, defend_v=6.0)
 CUTS = {"mb": "/home/user/Tierlist/.recordings/faces/Kylian_Mbappe_cut.png", "cr": REC + "/cuts/ronaldo_rm.png",
@@ -107,6 +126,20 @@ def credit(im, t, x, y, anchor="l"):
     if x + w > BADGE[0] - 10 and y + 26 > BADGE[1] - 10: y = BADGE[1] - 40          # v5: never under the badge (bottom right)
     d.text((x, y), t, font=f, fill=(236, 236, 236), stroke_width=3, stroke_fill=DARK); reg("fx:credit", (x, y, x + w, y + 26))
 def ground(): return KT.tifo_ground()
+def name_tag(im, key, name, col, a=1.0, num=None):
+    """v6 (Harry 0.0 s: "a Pro Clubs style name tag floating over Mbappé's head"): a dark tag, a kit-colour edge, the name
+    (and number), a pointer down to his head. Reads the head box draw_clean registered this frame."""
+    b = BOX.get("head:" + key)
+    if not b or a <= 0.01: return
+    f = PX(34); g = PX(26); dd = ImageDraw.Draw(im); w = dd.textlength(name, font=f) + (dd.textlength(num, font=g) + 18 if num else 0)
+    L = Image.new("RGBA", (int(w) + 52, 66), (0, 0, 0, 0)); d = ImageDraw.Draw(L); cw = int(w) + 46
+    d.rounded_rectangle([0, 0, cw, 50], 9, fill=(14, 17, 22, 230)); d.rounded_rectangle([0, 0, 10, 44], 4, fill=tuple(col) + (255,))
+    d.text((22, 6), name, font=f, fill=WHITE)
+    if num: d.text((22 + dd.textlength(name, font=f) + 14, 11), num, font=g, fill=(255, 205, 60))
+    d.polygon([(cw / 2 - 11, 50), (cw / 2 + 11, 50), (cw / 2, 62)], fill=(14, 17, 22, 230))
+    if a < 1: L.putalpha(L.getchannel("A").point(lambda v: int(v * a)))
+    cx = (b[0] + b[2]) / 2; y = b[1] - 66 + 6 * (1 - a)
+    im.alpha_composite(L, (int(cx - cw / 2), int(y))); reg("label:tag" + key, (cx - cw / 2, y, cx + cw / 2, y + 58))
 BADGE = (W - 250, H - 74, W - 22, H - 22)          # v5 (Harry: "the Knowitball badge ... bottom left or the bottom right"): bottom right, small
 def ink(): return KT.NAVY if KT.is_light(KT.chap_col()) else KT.CREAM
 def illus(im): K.illus(im, y=150)
@@ -171,9 +204,10 @@ K.draw_men7 = draw_clean
 # the physics and the camera aims do not move) and a shirt collar rises round the base of the neck.
 NECK = [os.environ.get("V56_NECK", "1") == "1"]
 COLLAR = [("chest", "collar", "shirt", 0.22)]
+NECK_K = [0.12]          # v6 (Harry: the necks "barely changed"): head centre 0.75 -> 0.61 above the pelvis (v5 0.67), chin on the collar
 def neck_fix(J):
     J = dict(J); n, h, c = J["neck"], J["head"], J["chest"]
-    J["head"] = n + (h - n) * 0.5; J["collar"] = c + (n - c) * 0.86; J["neck"] = c + (n - c) * 0.84; return J
+    J["head"] = n + (h - n) * NECK_K[0]; J["collar"] = c + (n - c) * 0.80; J["neck"] = c + (n - c) * 0.70; return J
 _BALLS = []
 def scene3d(cam, men, balls=(), gx=K.GX, size=None):
     """core_long.scene3d, but the balls go into the men's depth sort (v4: no ball greyed by a shadow or wrongly hidden)."""
@@ -469,8 +503,10 @@ def s_open(t, u, span):
     k = t - max(wt("L02", "floor") - 0.1, T_DOWN)
     if k > 0 and t < T_NET: KT.stamp(im, "ON THE FLOOR", k, W * 0.70, 330, size=56, bg=RED)      # only on the shot where he slides
     if t < wt("L01", "Side") + 1.4 and t > 0.3:
-        KT.label(im, "ARSENAL 2-4 REAL MADRID · 9 DEC 2026", 560, 250, size=30, bg=(14, 17, 22), fg=WHITE, name="openmatch")
-    im = slowmo_fx(im, cine_slow(tau), t); illus(im); return im
+        KT.label(im, "ARSENAL 2-4 REAL MADRID · 9 DEC 2026", 1380, 250, size=30, bg=(14, 17, 22), fg=WHITE, name="openmatch")
+    im = slowmo_fx(im, cine_slow(tau), t)
+    if t < 3.0 and t < T_NET: name_tag(im, "mbg", "MBAPPÉ", (236, 236, 226), a=min(1.0, (t - 0.15) / 0.3, (3.0 - t) / 0.3), num="10")
+    illus(im); return im
 cine_sfx(KONSA, T_TOUCH, net=False)
 sfx(next(x for x in np.arange(T_NET, T_NET + 3, 0.01) if net_tau(x) >= KONSA.shot[0] + KONSA.shot[2] + 0.16), "net", 0.6)   # the ball hits the netting
 _WIPE = {}
@@ -610,15 +646,15 @@ def face_img(k, t):
         if len(_FC) > 8: _FC.clear()
         im = Image.open(f).convert("RGB"); _FC[f] = film_grade(im, 0.45)
     return _FC[f].copy()
-@scene(wt("L03", "Fans") - 0.05, "face_title")
+@scene(wt("L03", "Fans") - 0.1, "title")
 def s_title(t, u, span):
-    """Hard cut to his face on "Fans"; the pencil writes THE MBAPPÉ CHOP over him (Harry asked for it by name), on the wall
-    to his right (screen-left), clear of his face."""
-    im = face_img("L03", t); im = K.zoom(im, 1.0 + 0.04 * u / max(1.0, span), W * 0.55, H * 0.45)
+    """v6 (Harry 16.4 s: the facecam here was "very low res" and "we lose the Mbappé transition"): v4's title back, full frame.
+    The hero Mbappé carries straight on from the victims shot; the pencil writes THE MBAPPÉ CHOP big across the left."""
+    im = ground(); hero(im, t, t - (S("L03") - 0.1))
     ka = t - wt("L03", "Fans"); kb = t - wt("L03", "Mbappé"); kc = t - wt("L03", "chop", 0)
-    if ka > 0: KT.label(im, "WHAT FANS CALL IT", 420, 250, size=34, bg=(14, 17, 22), fg=WHITE)
-    pencil_text(im, "THE MBAPPÉ", 420, 390, 100, WHITE, kb / 0.55, "t1")
-    pencil_text(im, "CHOP", 420, 560, 170, YEL, kc / 0.4, "t2", wob=1.3)
+    if ka > 0: KT.label(im, "WHAT FANS CALL IT", 640, 250, size=40, bg=(14, 17, 22), fg=WHITE)
+    pencil_text(im, "THE MBAPPÉ", 640, 440, 150, ink(), kb / 0.55, "t1")
+    pencil_text(im, "CHOP", 640, 700, 260, YEL, kc / 0.4, "t2", wob=1.3)
     return im
 sfx(wt("L03", "Mbappé") - 0.05, "pencil", 0.6)
 
@@ -628,7 +664,7 @@ def watchers():
     """Three defenders from behind, arms folded, watching (our 3D: Konsa 15, Gvardiol 24, one more)."""
     if "w" not in _ROOM:
         L = Image.new("RGBA", (W, 520), (0, 0, 0, 0)); men = []
-        for i, (x, kitd, nm) in enumerate(((-1.25, KON, "konsa"), (0.05, GVA, "gva"), (1.3, OPP, "opp"))):
+        for i, (x, kitd, nm) in enumerate(((-1.25, KON, "wk"), (0.05, GVA, "wg"), (1.3, OPP, "opp"))):
             p = dict(M_FOLD); p["pitch"] = -2; men.append((skeleton7(p, (0.0, x), yaw=0), kitd, nm))
         cam = cam16([-3.2, 1.55, 0.0], [0.0, 1.35, 0.0], foc=1250, Wd=W, Hd=520, cy=120)
         draw_clean(L, cam, men, boxes=False); _ROOM["w"] = L
@@ -648,7 +684,7 @@ def room(inner, bw, T):
     gd.polygon([(0, 0), (int((x1 - x0) * 0.35), 0), (0, int((y1 - y0) * 0.5))], fill=(255, 255, 255, 18)); im.alpha_composite(g, (x0, y0))
     Wt = watchers(); im.alpha_composite(Wt, (0, H - Wt.height + 40)); reg("fx:watchers", (0, H - Wt.height + 40, W, H))
     return im
-T_RW = min(S("L04") - 0.95, E("L03") + 0.12)              # v5: hard cut off his face at his last word + 0.12 (§8b rule 4)
+T_RW = max(min(S("L04") - 0.95, E("L03") + 0.12), wt("L03", "chop", 0) + 0.9)      # v6: the title holds till CHOP is written (0.9 s)
 RW_LEN, OUT_LEN = 1.25, 1.35
 def rewind_tau(u): return 1.6 - (1.6 + 1.4) * sstep(0, 1, u / RW_LEN)
 @scene(T_RW, "rewind_tv", three_d=True)
@@ -892,10 +928,11 @@ def s_slow1(t, u, span):
     tau = min(-0.25, (t - (E("L15") + 0.6)) * 0.5)
     im = draw3d(bcast(KONSA, tau, dist=9.0, up=3.6, back=-0.6, lead=1.6, foc=1600), KONSA, tau, MBG, "mbg", KON, "konsa")
     KT.label(im, "SLOW MOTION", W - 260, 236, size=30, bg=(14, 17, 22), fg=WHITE)
-    k = t - wt("L15", "shoulder")
-    if k > 0: KT.tifo(im, "SHOULDER TO SHOULDER", 1340, 330, size=46, bg=WHITE, edge=GREEN, s=KT.pop(k))
+    name_tag(im, "mbg", "MBAPPÉ", (236, 236, 226), num="10"); name_tag(im, "konsa", "KONSA", RED, num="15")     # v6 (Harry 89 s): the tags back
+    k = t - wt("L15", "shoulder")                       # v6 (Harry 89 s: "the text sits right on top of the players"): the other side
+    if k > 0: KT.tifo(im, "SHOULDER TO SHOULDER", 520, 330, size=46, bg=WHITE, edge=GREEN, s=KT.pop(k))
     k = t - wt("L15", "pushes")
-    if k > 0: KT.tifo(im, "BALL PUSHED AHEAD", 1340, 440, size=46, bg=YEL, fg=INK, edge=GREEN, s=KT.pop(k))
+    if k > 0: KT.tifo(im, "BALL PUSHED AHEAD", 520, 440, size=46, bg=YEL, fg=INK, edge=GREEN, s=KT.pop(k))
     illus(im); return im
 T_PLANT = wt("L16", "standing")
 # ---- v5 the explaining shot (Frame.io: "clearer explaining shot: game-like models, perfect behind-the-leg mechanics, central
@@ -1021,31 +1058,71 @@ def s_more(t, u, span):
             d.rectangle([960 + 10, y - 50 + 10, 960 + L + 10, y + 50 + 10], fill=(14, 17, 22)); d.rectangle([960, y - 50, 960 + L, y + 50], fill=col)
             reg("label:sbar" + str(i), (960, y - 50, 1790, y + 60))
     KT.tifo(im, "SPEED YOU HAVE TO GET RID OF", W / 2, 240, size=44, bg=WHITE, edge=RED)
-    k = t - wt("L24", "rid")
-    if k > 0: KT.stamp(im, "THE FASTER, THE HARDER YOU FALL", k, W / 2, 790, size=46, bg=RED)
-    return im
+    return im                                         # v6 (Harry 136 s: "get rid of cut off"): the last stamp lived 5 frames before the card
 
 # ---------------------------------------------------------------- HOW TO STOP IT
 @scene(S("L26") - 0.1, "stop_it", three_d=True)
 def s_stopit(t, u, span):
-    tau = -1.3 + 0.9 * u / span
-    im = draw3d(bcast(KONSA, tau, dist=10.0, up=4.0, lead=2.0), KONSA, tau, MBG, "mbg", KON, "konsa")
+    tau = -1.3 + 0.9 * u / span                       # v6 (Harry 146 s: "the same visual over and over is boring"): from behind, high
+    im = draw3d(chase_cam(KONSA, tau), KONSA, tau, MBG, "mbg", KON, "konsa")
     k = t - S("L26")
     KT.tifo(im, "HOW DO YOU STOP IT?", W / 2, 280, size=52, bg=WHITE, edge=GREEN, s=KT.pop(k))
     ko = t - wt("L26", "older")
-    if ko > 0 and t < S("L27"): KT.stamp(im, "OLDER THAN HIS CAREER", ko, W / 2, 410, size=48, bg=YEL, fg=INK)
+    if ko > 0 and t < S("L27"): KT.stamp(im, "OLDER THAN HIS CAREER", ko, W / 2, 380, size=48, bg=YEL, fg=INK)
     for j, (w, txt) in enumerate((("stay", "STAY WITH HIM"), ("Match", "MATCH HIS SPEED"))):
         k = t - wt("L27", w)
-        if k > 0: KT.stamp(im, txt, k, 560 + j * 800, 420, size=46, bg=GREEN)
+        if k > 0: KT.stamp(im, txt, k, 400 + j * 1120, 420, size=46, bg=GREEN)
     illus(im); return im
+def chase_cam(sim, tau):
+    m = mid_xz(sim, tau); return cam16([m[0] - 7.0, 4.4, m[1] - 2.2], [m[0] + 2.6, 0.5, m[1] + 0.2], foc=1400)
+def front_cam(sim, tau):
+    m = mid_xz(sim, min(tau, 0.1)); return cam16([m[0] + 11.5, 3.4, m[1] + 4.0], [m[0] - 0.2, 0.35, m[1] + 0.3], foc=1500, cy=470)
+T_TRAP0 = wt("L28", "chops")
+TRAP_RATE = 0.7
+def trap_tau(t): return min(1.6, (t - T_TRAP0) * (1.0 if t < T_TRAP0 else TRAP_RATE))
+def _trap_pos(tau):
+    J = [m for m in cast(KONSA, tau, MBG, "mbg", KON, "konsa") if m[2] == "konsa"][0][0]
+    a = min((J["ankL"], J["ankR"]), key=lambda v: v[1]); return np.array([a[0], 0.0, a[2]])
+TRAP_SNAP = chop3d.T_SKID
+def bear_trap(im, cam, tau):
+    """v6 (Harry 152 s: "a cartoon bear trap snapping on him"): open on the grass where his foot lands, snaps on T_SKID, then
+    rides his ankle down."""
+    if tau < chop3d.T_CONTACT - 0.12: return
+    pos = _trap_pos(min(tau, TRAP_SNAP)) if tau < TRAP_SNAP else _trap_pos(tau)
+    p = cam.p(pos)
+    if p[2] < 0.3: return
+    sc = cam.foc * 0.62 / p[2]; x, y = p[0], p[1]; d = ImageDraw.Draw(im, "RGBA")
+    pop = min(1.0, (tau - (chop3d.T_CONTACT - 0.12)) / 0.08); sc *= 0.6 + 0.4 * pop
+    d.ellipse([x - sc * 0.75 + 6, y - sc * 0.2 + 6, x + sc * 0.75 + 6, y + sc * 0.2 + 6], fill=(10, 12, 16, 120))
+    d.ellipse([x - sc * 0.62, y - sc * 0.16, x + sc * 0.62, y + sc * 0.16], fill=(70, 74, 82), outline=(14, 17, 22), width=4)
+    if tau < TRAP_SNAP:                                   # open: the two jaws flat, teeth up
+        for sgn in (-1, 1):
+            cx = x + sgn * sc * 0.42; d.ellipse([cx - sc * 0.36, y - sc * 0.13, cx + sc * 0.36, y + sc * 0.13], outline=(150, 156, 166), width=max(4, int(sc * 0.07)))
+            for k in range(5):
+                tx = cx - sc * 0.24 + k * sc * 0.12; d.polygon([(tx - sc * 0.04, y - sc * 0.05), (tx + sc * 0.04, y - sc * 0.05), (tx, y - sc * 0.2)], fill=(214, 218, 226), outline=(14, 17, 22))
+        d.ellipse([x - sc * 0.08, y - sc * 0.05, x + sc * 0.08, y + sc * 0.05], fill=(200, 160, 40), outline=(14, 17, 22), width=2)
+    else:                                                 # shut: two jaws up round the ankle, teeth locked
+        k = min(1.0, (tau - TRAP_SNAP) / 0.05); hgt = sc * (0.25 + 0.45 * k)
+        for sgn in (-1, 1):
+            d.chord([x - sc * 0.4, y - hgt - sc * 0.1, x + sc * 0.4, y + sc * 0.1], 180 if sgn < 0 else 180, 360, fill=None, outline=(150, 156, 166), width=max(5, int(sc * 0.09)))
+        zz = [(x - sc * 0.38 + i * sc * 0.095, y - hgt * (0.55 if i % 2 else 0.35)) for i in range(9)]
+        d.line(zz, fill=(230, 232, 238), width=max(3, int(sc * 0.05)), joint="curve"); d.line([(x - sc * 0.4, y), (x + sc * 0.4, y)], fill=(14, 17, 22), width=3)
+        if tau - TRAP_SNAP < 0.35:                        # the comic burst
+            r = sc * (0.6 + 0.8 * (tau - TRAP_SNAP) / 0.35); pts = [(x + r * (1.0 if i % 2 else 0.55) * math.cos(i * math.pi / 8), y - hgt * 0.5 + r * (1.0 if i % 2 else 0.55) * math.sin(i * math.pi / 8)) for i in range(16)]
+            d.polygon(pts, outline=(255, 205, 60, 230), width=6)
 @scene(S("L28") - 0.1, "trap", three_d=True)
 def s_trap(t, u, span):
-    t0 = wt("L28", "chops"); tau = min(1.6, (t - t0) * (1.0 if t < t0 else 0.5))
-    im = draw3d(bcast(KONSA, tau, dist=11.0, up=4.2, lead=1.8), KONSA, tau, MBG, "mbg", KON, "konsa")
+    tau = trap_tau(t)                                    # v6 (Harry 146 s): a new angle, from in front of them
+    cam = front_cam(KONSA, tau); im = draw3d(cam, KONSA, tau, MBG, "mbg", KON, "konsa"); bear_trap(im, cam, tau)
     k = t - wt("L28", "trap")
-    if k > 0: KT.stamp(im, "THE TRAP", k, 1400, 300, size=70, bg=RED)
+    if k > 0: KT.stamp(im, "THE TRAP", k, 1440, 300, size=70, bg=RED)
+    ks = t - (T_TRAP0 + TRAP_SNAP / TRAP_RATE)
+    if ks > 0: KT.stamp(im, "SNAP!", ks, 470, 330, size=80, bg=YEL, fg=INK)
     illus(im); return im
-@scene(S("L29") - 0.1, "yard", three_d=True)
+sfx(T_TRAP0 + (chop3d.T_CONTACT - 0.12) / 0.5, "pop", 0.35)
+sfx(T_TRAP0 + TRAP_SNAP / TRAP_RATE - 0.02, "trapsnap", 0.9)
+sfx(T_TRAP0 + TRAP_SNAP / TRAP_RATE + 0.12, "scream", 0.55)
+@scene(max(S("L29") - 0.1, T_TRAP0 + chop3d.T_SKID / 0.7 + 1.1), "yard", three_d=True)          # v6: the trap shot holds till he is down
 def s_yard(t, u, span):
     t0 = wt("L29", "yard") + 0.4; tau = min(1.3, (t - t0) * 0.6)
     im = draw3d(bcast(STAY, tau, dist=11.5, up=4.2, lead=1.8), STAY, tau, MBG, "mbg", KON, "konsa")
@@ -1208,17 +1285,14 @@ def s_streak(t, u, span):
         if on: d.text((x, 400), str(i + 1), font=KT.AN(70), fill=INK, anchor="mm")
     reg("label:balls", (300, 340, 1630, 468))
     KT.tifo(im, "UCL GAMES IN A ROW WITH A GOAL, FOR MADRID", W / 2, 560, size=40, bg=WHITE, edge=(200, 146, 36))
-    k = t - wt("L37", "Ronaldo")
-    if k > 0:
-        put_cut(im, "cr", 420, 1300, H - 40, T=t, cred=True)
-        KT.stamp(im, "ONLY OTHER: RONALDO", k, 700, 760, size=52, bg=RED)
+    k = t - wt("L37", "Ronaldo"); kin = t - wt("L37", "Only")    # v6 (Harry 209.5 s: "Ronaldo cut off"): in full, above the captions, from "Only"
+    if kin > 0:
+        L = KT.mono_cut(full_cut("cr", 400)); q = eout(min(1.0, kin / 0.4)); x = 1560 - L.width / 2 + (1 - q) * 300; y = 870 - L.height
+        rim = Image.new("RGBA", L.size, YEL + (255,)); rim.putalpha(L.getchannel("A").filter(ImageFilter.MaxFilter(9)))
+        KT.flat_shadow(im, L, x, y, off=(18, 14)); im.alpha_composite(rim, (int(x), int(y))); im.alpha_composite(L, (int(x), int(y)))
+        reg("cut:streakcr", (x, y, x + L.width, y + L.height)); credit(im, CREDIT["cr"], W - 40, 832, "r")
+    if k > 0: KT.stamp(im, "ONLY OTHER: RONALDO", k, 700, 760, size=52, bg=RED)
     K.source(im, "Source: Opta via The Analyst", x=SAFE[0], y=860)
-    return im
-@scene(wt("L38", "If") - 0.05, "face_outro")
-def s_outro(t, u, span):
-    im = face_img("L38", t); im = K.zoom(im, 1.0 + 0.05 * u / max(1.0, span), W * 0.55, H * 0.45)
-    k = t - wt("L38", "subscribe")
-    if k > 0: KT.stamp(im, "SUBSCRIBE", k, 420, 330, size=64, bg=RED)
     return im
 # ---- the YouTube end screen (Harry, in his recording: "I don't like this cut out, it's cut off at the bottom. I prefer the
 # full screen one ... a side by side of Ronaldo and Mbappé in the middle, the two videos on the other side and the subscribe
@@ -1230,13 +1304,20 @@ def full_cut(name, h):
     if (name, h) not in _ES:
         L = K.trim(Image.open(CUTS[name]).convert("RGBA")); L = sized(L, h); _ES[(name, h)] = pad(L, 12)
     return _ES[(name, h)]
-@scene(E("L38") + 0.12, "endscreen")
+FACE_BOX = (620, 345)
+def face_window_img(t):
+    im = face_img("L38", t); cw, ch = 1100, 619; cx, cy = W * 0.55, H * 0.45
+    return im.crop((int(cx - cw / 2), int(cy - ch / 2), int(cx + cw / 2), int(cy + ch / 2))).resize(FACE_BOX, Image.LANCZOS)
+@scene(wt("L38", "If") - 0.05, "endscreen")
 def s_endscreen(t, u, span):
+    """v6 (Harry 220.5 s: the end screen starts at the last facecam): his face in a window in the middle of the end screen
+    (subscribe on top, Ronaldo and Mbappé behind, the two video slots at the sides); when he stops, the window closes."""
     im = ground(); col = KT.chap_col()
     paste_at(im, rays(KT.shade(col, 1.12), u * 5), 1.0, W / 2, 640)
     d = ImageDraw.Draw(im)
     for i, (n, x0) in enumerate((("cr", 0), ("mbfull", 1))):
-        q = eout(min(1.0, (u - 0.15 * i) / 0.6)) if u > 0.15 * i else 0.0
+        up_ = t - (E("L38") + 0.35) - 0.15 * i            # v6: they slide in as his window closes (while he talks: his face, the slots, subscribe)
+        q = eout(min(1.0, up_ / 0.6)) if up_ > 0 else 0.0
         if q <= 0: continue
         L = full_cut("cr", 700) if n == "cr" else full_cut("mbfull", 560)
         cx = (W / 2 - 230) if n == "cr" else (W / 2 + 215); bot = H - 70
@@ -1262,6 +1343,14 @@ def s_endscreen(t, u, span):
         paste_at(im, B, q, cx, cy, "label:sub")
         if u > 0.7: KT.label(im, "ONE NEW EXPLAINER EVERY WEEK", W / 2, 300, size=28, bg=(14, 17, 22), fg=WHITE, name="subtxt")
     credit(im, "Photos: Wikimedia Commons (2012);", 40, H - 74); credit(im, "2022 World Cup final, via web", 40, H - 44)          # v5: bottom left, clear of the MBAPPÉ label
+    kc = t - (E("L38") + 0.25); op = 1.0 if kc < 0 else max(0.0, 1 - eout(min(1.0, kc / 0.45)))
+    if op > 0.01 and t < E("L38") + 0.12 + 0.01 + 0.5:
+        F_ = face_window_img(min(t, E("L38") + 0.1)).convert("RGBA"); fw_, fh_ = FACE_BOX
+        fr = Image.new("RGBA", (fw_ + 16, fh_ + 16), WHITE + (255,)); fr.alpha_composite(F_, (8, 8)); s_ = 0.6 + 0.4 * op if kc > 0 else min(1.0, 0.85 + u / 2)
+        fr = fr.resize((max(1, int(fr.width * s_)), max(1, int(fr.height * s_))), Image.BICUBIC)
+        if op < 1: fr.putalpha(fr.getchannel("A").point(lambda v: int(v * op)))
+        x, y = W / 2 - fr.width / 2, 590 - fr.height / 2; KT.flat_shadow(im, fr, x, y, off=(18, 14)); im.alpha_composite(fr, (int(x), int(y)))
+        reg("fx:face", (x, y, x + fr.width, y + fr.height))
     return im
 
 SC.sort(key=lambda s: s["start"]); SB = [s["start"] for s in SC]
@@ -1270,6 +1359,13 @@ _WK = [(KON, "konsa"), (MBG, "mbg"), (GVA, "gva"), (KON, "konsa"), (FLO, "flo"),
 for _i in range(1, len(SC)):
     if SC[_i]["three_d"] and SC[_i - 1]["three_d"] and SC[_i - 1]["name"] != "open3d":
         _k = _WK[len(WIPE_AT) % len(_WK)]; WIPE_AT[_i] = (SC[_i]["start"], _k[0], _k[1], 1 if len(WIPE_AT) % 2 == 0 else -1)
+# v6 (Harry: "more sound effects to raise the level, but never over the voice and not annoying"): a whoosh on every whip,
+# a thud on each chapter card, a soft pop on each stamp; mix.py lays a quiet crowd under the 3D shots and ducks these under him.
+for _v in WIPE_AT.values(): sfx(_v[0] - 0.22, "whoosh", 0.35)
+for _k in ("L07", "L14", "L20", "L26", "L32"): sfx(S(_k) - 0.75, "thud", 0.4)
+for _k, _w in (("L02", "floor"), ("L15", "shoulder"), ("L15", "pushes"), ("L26", "older"), ("L27", "stay"), ("L27", "Match"), ("L28", "trap"),
+               ("L29", "yard"), ("L29", "turn"), ("L37", "Ronaldo")): sfx(wt(_k, _w) - 0.03, "pop", 0.22)
+AMB = [(SC[_i]["start"], SC[_i + 1]["start"] if _i + 1 < len(SC) else TOTAL) for _i in range(len(SC)) if SC[_i]["three_d"]]
 def scene_idx(T): return max(i for i in range(len(SC)) if T >= SC[i]["start"] or i == 0)
 def scene_end(i): return SC[i + 1]["start"] if i + 1 < len(SC) else TOTAL
 
@@ -1330,7 +1426,7 @@ def top_bar(im, T):
             d.rounded_rectangle([mid - w / 2 - 14, y + 20, mid + w / 2 + 14, y + 58], 10, fill=(255, 196, 40)); d.text((mid - w / 2, y + 22), n, font=f, fill=(20, 12, 0))
         else: d.text((mid - w / 2, y + 24), n, font=f, fill=(255, 220, 140) if i < ch else (190, 196, 210), stroke_width=3, stroke_fill=(14, 17, 22))
     key = CH_ICON[ch] if ch < len(CH_ICON) and CH_ICON[ch] else ("cr" if T >= T_REVEAL else "sil")
-    paste_at(im, _LOGO[key], 1.0, min(max(xc, x0 + 28), x1 - 30), y - 2)
+    paste_at(im, _LOGO[key], 0.8, min(max(xc, x0 + 28), x1 - 30), y)
     reg("bar", (x0, y - 30, x1 + 6, y + 62))
 
 SUBS = [(("seventy-eighth",), "78th"), (("twenty-eight.",), "28."), (("seventy-seven.",), "77."), (("nineteen",), "19"), (("three-one.",), "3-1."),
@@ -1406,30 +1502,37 @@ for n, (a, b, nm) in CARD.items(): sfx(a + 0.05, "impact" if nm == "???" else "s
 TR = 0.3                                            # the ONE transition: a 0.3 s dissolve
 # v5 (Harry on the v4 cold open: "the crowd, the colours, the transitions ... for the whole clip"): every cut from one 3D shot
 # to the next hides behind a body crossing the lens, out of focus, like the cold open's out. Each a different man and side.
-_FW = {}
-def fig_wipe(im, T, t0, kit, name, dirn, dur=0.5):
-    q = (T - (t0 - dur / 2)) / dur
-    if not 0 <= q <= 1: return im
-    if name not in _FW:
-        J = skeleton7(men3d.run_pose(0.12 + 0.2 * len(_FW)), (0.0, 0.0), yaw=0.0); c = cam16([-1.05, 1.15, 0.0], [0.0, 1.05, 0.0], foc=1250, cy=560)
-        L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); draw_clean(L, c, [(J, kit, name)], boxes=False); _FW[name] = L.filter(ImageFilter.GaussianBlur(9))
-    L = _FW[name]; x = int(dirn * (-1.15 + 2.3 * sstep(0, 1, q)) * W)
-    if -W < x < W: im = im.convert("RGBA"); im.alpha_composite(L, (x, 0))
-    return im
+BAR_IN, BAR_FADE = 9.0, 0.6
+WD = 0.5
+def whip(img, T, t0, dirn, dur=WD):
+    """v6 (Harry 104/113/128/146 s: "a weird Gvardiol flash", "half a transition", "too quick"): the body crossing only
+    covered the middle of the frame, so the cut showed at the sides. Now a whip pan: the whole frame slides and smears
+    sideways, the cut sits at the peak of the blur, the next shot slides in out of the same smear."""
+    q = min(1.0, max(0.0, (T - (t0 - dur / 2)) / dur)); s_ = math.sin(math.pi * q)
+    sh = -dirn * W * 0.9 * ((q if T < t0 else q - 1.0)); a = np.asarray(img.convert("RGB"))
+    a = np.roll(a, int(sh), axis=1)
+    r = int(2 + 46 * s_)
+    sm = np.asarray(Image.fromarray(a).resize((W // 4, H // 4), Image.BILINEAR)).astype(np.float32)
+    c = np.cumsum(np.pad(sm, ((0, 0), (r + 1, r), (0, 0)), mode="edge"), axis=1); bl = (c[:, 2 * r + 1:] - c[:, :-2 * r - 1]) / (2 * r + 1)
+    bl = Image.fromarray(np.clip(bl, 0, 255).astype(np.uint8)).resize((W, H), Image.BILINEAR)
+    return Image.blend(Image.fromarray(a), bl, min(1.0, s_ * 1.5)).convert("RGBA")
 def scene_pic(i, T):
     KT.NOW[0] = T; s = SC[i]; im = s["fn"](T, T - s["start"], scene_end(i) - s["start"]).convert("RGBA")
     return im
 def frame(T):
     BOX.clear(); i = scene_idx(T)
     wipe = WIPE_AT.get(i + 1) if i + 1 < len(SC) else None
-    if wipe is None and i in WIPE_AT and T < SC[i]["start"] + 0.25: wipe = WIPE_AT[i]
-    if wipe is not None and abs(T - wipe[0]) < 0.25: im = fig_wipe(scene_pic(i, T), T, *wipe)
+    if wipe is None and i in WIPE_AT and T < SC[i]["start"] + WD / 2: wipe = WIPE_AT[i]
+    if wipe is not None and abs(T - wipe[0]) < WD / 2: im = whip(scene_pic(i, T), T, wipe[0], wipe[3])
     elif i + 1 < len(SC) and T > SC[i + 1]["start"] - TR and SC[i]["name"] != "open3d":
         q = (T - (SC[i + 1]["start"] - TR)) / TR; A = scene_pic(i, T); B = scene_pic(i + 1, T); im = Image.blend(A, B, sstep(0, 1, q))
     else: im = scene_pic(i, T)
     im = body_wipe(im, T)
     im, card = chapter_card(im, T)
-    top_bar(im, T)
+    if T >= BAR_IN + BAR_FADE: top_bar(im, T)
+    elif T >= BAR_IN:                                   # v6 (Harry 0.0 s: no bar for the first 9 s, then it fades in where it would be)
+        L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); top_bar(L, T); a_ = sstep(0, 1, (T - BAR_IN) / BAR_FADE)
+        L.putalpha(L.getchannel("A").point(lambda v: int(v * a_))); im.alpha_composite(L)
     if card: caption(im, T)
     return im.convert("RGB")
 
@@ -1494,6 +1597,7 @@ if __name__ == "__main__":
     if "--list" in ARGS: listing(); print("POV", round(POV_IN, 2), round(T9C, 2), round(T9G, 2), round(POV_OUT, 2), "wipes", {SC[k]["name"]: round(v[0], 2) for k, v in WIPE_AT.items()})
     if "--events" in ARGS:
         json.dump(sorted(SFXEV), open(REC + "/sfx_events.json", "w"), indent=0); print(len(SFXEV), "sound cues ->", REC + "/sfx_events.json")
+        json.dump(AMB, open(REC + "/amb.json", "w")); print(len(AMB), "crowd spans ->", REC + "/amb.json")
     if "--still" in ARGS:
         for a in ARGS[ARGS.index("--still") + 1:]:
             try: t = float(a)

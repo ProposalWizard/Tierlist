@@ -28,3 +28,10 @@ python3 mix.py --mux --name "v56 The Mbappe Chop long v5.mp4"
 ```
 His face shows only from "Fans" in L03 (the pencil title drawn over him) and on the L38 outro (`harry_takes.FACE`).
 Captions are his wording: `lines.json` was changed to what he said. L25 is removed.
+
+## v6 (14 Dec 2026, Harry's Frame.io notes on v5)
+- Voice: `python3 timings.py --harry` (delete `.recordings/v56-mbappe-chop/harry/clean48.wav` first when the clean chain changes). No line starts before the last one ends (the v5 echo), tighter gaps, an expander for the room tail. Total 208.6 s.
+- Picture: `python3 build.py --picture` (scene cache, RUL-KIB-015; a voice re-time moves every scene, so all redraw once).
+- Sound: `python3 build.py --events` writes `sfx_events.json` and `amb.json` (crowd under the 3D shots); new effects (whoosh, pop, thud, trapsnap, scream, ding, crowd) are ElevenLabs sound effects in `.recordings/v56-mbappe-chop/audio/`.
+- `python3 mix.py --mux --name "v56 The Mbappe Chop long v6.mp4"`.
+- Facecam only in the end screen (L38), in a window; the L03 facecam is gone (full-frame pencil title instead).

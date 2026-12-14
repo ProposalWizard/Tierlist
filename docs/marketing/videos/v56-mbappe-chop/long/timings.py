@@ -11,10 +11,10 @@ import numpy as np, soundfile as sf
 HERE = os.path.dirname(os.path.abspath(__file__))
 REC = "/home/user/Tierlist/.recordings/v56-mbappe-chop"
 SR = 48000
-LEAD, GAP, GAP_CHAPTER, AFTER = 0.35, 0.34, 0.8, 1.6       # silence before the first line, between lines, at a chapter change, after the last
+LEAD, GAP, GAP_CHAPTER, AFTER = 0.3, 0.24, 0.55, 1.6       # silence before the first line, between lines, at a chapter change, after the last
 L = json.load(open(HERE + "/lines.json"))
 # v3: extra silence before a line, for a picture beat with no voice (Harry v2 notes: the L04 rewind; the riser before the reveal)
-PAUSE = {"L03": 0.5, "L04": 0.9, "L34": 0.9}
+PAUSE = {"L03": 0.3, "L04": 0.6, "L34": 0.7}
 
 def load(p):
     out = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
@@ -87,11 +87,12 @@ def main():
 # ================================================================== v5: Harry's real voice from his facecam recording
 HV = REC + "/harry"                         # raw48.wav (his sound), clean48.wav, words.json (whisper, whole recording)
 V4_LUFS = -21.5                             # v4's guide voice.wav, measured (ebur128) before it was replaced
-SIL_DB, MAXP, KEEPP = -50.0, 0.6, 0.42      # silence under -50 dB (10 ms; breaths fall under it); a pause over 0.6 s inside a line -> 0.42 s
+SIL_DB, MAXP, KEEPP = -50.0, 0.45, 0.3      # v6 (Harry: "remove pauses"): tighter      # silence under -50 dB (10 ms; breaths fall under it); a pause over 0.6 s inside a line -> 0.42 s
 CLEAN = ("highpass=f=75,afftdn=nr=10:nf=-48:tn=1,equalizer=f=220:t=q:w=1.2:g=-1.5,equalizer=f=3200:t=q:w=1.4:g=1.2,"
-         "acompressor=threshold=-24dB:ratio=2.5:attack=12:release=220:makeup=2")
+         "equalizer=f=420:t=q:w=1.0:g=-2.5,acompressor=threshold=-24dB:ratio=2.5:attack=12:release=220:makeup=2,"
+         "agate=threshold=0.018:ratio=2.5:range=0.18:attack=2:release=70")   # v6: the expander cuts his room's tail between words (Harry: "weird audio echo"); 420 Hz dip = less box
 ROOM = (287.2, 293.6)
-END_SCREEN = 20.0                           # Harry's note: the YouTube end screen, up for 20 s after his last word
+END_SCREEN = 3.6                            # Harry's note: the YouTube end screen, up for 20 s after his last word
 _K = ["konsa"]; ALIAS = {**{k: _K for k in ("concert", "konser", "konza", "conza", "konta", "const", "conces", "concer", "console")},
     "cavadio": ["gvardiol"], "gradio": ["gvardiol"], "vardio": ["gvardiol"], "josco": ["joko"], "joko": ["joko"], "esri": ["ezri"],
     "9th": ["ninth"], "19": ["nineteen"], "78th": ["seventyeighth"], "28": ["twentyeight"], "77": ["seventyseven"], "33": ["thirtythree"],
@@ -122,10 +123,13 @@ def harry():
         t = min(w0 + 0.05, b) if key not in ("L36",) else a + 0.05
         while t > s0 and E(t - 0.01) > SIL_DB: t -= 0.01
         s0 = max(a, t - 0.05)
+        while s0 < w1 - 0.2 and E(s0) < SIL_DB and E(s0 + 0.05) < SIL_DB: s0 += 0.01   # v6: whisper stretches a first word over silence (L18 began with 0.9 s of nothing)
+        s0 = max(a, s0 - 0.04)
+        if prev_end_src is not None and abs(s0 - prev_end_src) < 2 and s0 < prev_end_src: s0 = prev_end_src   # v6: never replay the last line's tail (the echo at 4.6 s and 85 s)
         t = w1 - 0.05
         lim = min(b, nxt[0][1] + 0.05) if nxt else b
         while t < lim and E(t) > SIL_DB: t += 0.01
-        s1 = min(b, t + 0.07)
+        s1 = min(b, t + 0.12)                                    # v6: 0.07 -> 0.12, the expander shortens tails
         if nxt and nxt[0][1] - w1 < 0.4:                              # the next word runs straight on: cut at the quietest point
             g0, g1 = int((w1 - 0.12) * 100), int(min(b, nxt[0][1] + 0.08) * 100); s1 = (g0 + int(np.argmin(e[g0:g1]))) / 100
         # pieces: close any pause over MAXP inside the line (not on a facecam line: his face would jump)
@@ -145,10 +149,10 @@ def harry():
         # the gap before this line: his own pause if the take runs on, else GAP; plus a chapter breath and the picture beats
         if i:
             g = GAP
-            if prev_end_src is not None and 0 < s0 - prev_end_src < 1.5: g = float(np.clip(s0 - prev_end_src, 0.22, 0.55))
+            if prev_end_src is not None and 0 < s0 - prev_end_src < 1.5: g = float(np.clip(s0 - prev_end_src, 0.16, 0.32))
             if chap != L[i - 1][1]: g = GAP_CHAPTER
             g += PAUSE.get(key, 0.0)
-            if i == len(L) - 1: g += 0.4                          # the last line gets room (§6)
+            if i == len(L) - 1: g += 0.15                         # the last line gets room (§6)
             voice.append(fill(g)); T += g
         prev_end_src = s1
         start = T; tl = []
