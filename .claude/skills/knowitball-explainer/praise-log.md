@@ -19,6 +19,8 @@ Format: date · PRAISE / CRITICISM / RESULT · his exact words · which output �
 
 | Date | Kind | Harry's exact words | Output | File / link |
 |---|---|---|---|---|
+| 14 Dec | PRAISE | (on a Konsa-chop fan edit, mb-ref4) "like this angle, this pace, everything is so cool, id love if we can recreate this look at some point and make the intro super interesting" | look reference for v56 long v4 cold open | SKILL.md §8b rule 13b; `build.py` draw3d_film / film_grade / open_net / body_wipe |
+| 14 Dec | CRITICISM | "yes rebuild the chop and I think we can make the zoom in/camera movement slow mo even better" | v56 long v3 (0:04-0:08) | SKILL.md §8b rule 13; `v56-mbappe-chop/long/chop3d.py`, `build.py` cine_cam |
 | 14 Dec | CRITICISM | "let's make this look more like the arsenal one was on the right side of penalty box more so when konsa got sent, let's give him his shirt number, clean up the models a little but and have like a 3d slow mo animation as Mbappe does his trick with matching sound effects" | v56 long v2 (0:06) | SKILL.md §8b rule 13; `v56-mbappe-chop/long/chop3d.py` |
 | 14 Dec | CRITICISM | "make him full body and give him depth like s tifo video, can give him a better effect too" / "let's show the images behind the text" | v56 long v2 (0:08, 0:09) | `v56-mbappe-chop/long/build.py` victims |
 | 14 Dec | CRITICISM | "have the text enter with more motion., maybe being drawn in by a pencil or smth" | v56 long v2 (0:15) | `build.py` pencil_text |

@@ -20,11 +20,25 @@ from men3d import skeleton7, mix7, run_pose, mirror as mirror_pose
 from fig3d_snap import pose
 from poses_snap import C_SLIDE, C_DOWN, G_BRAKE, K_SET, M_PLANT, M_STRIKE, M_LAND
 
-CUT = math.radians(-58)              # the new direction (to his left)
-CHOP_PLANT = pose(pitch=-4, roll=4, Lf=26, Lab=4, Lk=16, Rf=-30, Rk=70, aLf=-20, aLab=30, aLe=-50, aRf=30, aRab=35, aRe=-50)
-CHOP_SLICE = pose(pitch=2, roll=-12, Lf=10, Lab=2, Lk=24, Rf=6, Rab=-34, Rk=56, aLf=-30, aLab=55, aLe=-40, aRf=20, aRab=50, aRe=-40)
-TURN_STEP = pose(pitch=12, roll=-14, Lf=-20, Lk=60, Rf=34, Rab=-10, Rk=24, aLf=40, aLab=20, aLe=-70, aRf=-30, aRab=20, aRe=-70)
-D_SPLAY = pose(pitch=-14, roll=28, Lf=40, Lab=30, Lk=10, Rf=-20, Rab=20, Rk=30, aLf=-30, aLab=85, aLe=-10, aRf=-20, aRab=70, aRe=-20)
+CUT = math.radians(-60)              # his new direction (to his left); the ball goes a little sharper (CUT_B)
+CUT_B = math.radians(-62)
+# v4 (Harry on v3, 14 Dec: "his foot never visibly slices the ball back behind his standing leg ... Konsa drops in a stiff,
+# fast pose"). The real mechanics, in match seconds (tau), checked against his clips (mb-ref2 0:03-0:05 / 0:15-0:17, mb-ref3):
+T_PUSH = -0.294                      # shoulder to shoulder, the right foot pushes the ball a little ahead (a running stride)
+T_PLANT = -0.04                      # the LEFT (standing) foot lands PAST the ball and stays pinned to the grass
+T_CONTACT = 0.0                      # the RIGHT foot, wrapping behind the standing leg, meets the ball with its inside
+T_RELEASE = 0.035                    # ... carries it across behind the standing heel and lets it go at full swing: new direction
+T_SKID, T_LAND = 0.50, 0.80          # the defender: his planted foot starts to slide / he hits the grass (then slides)
+CHOP_PLANT = pose(pitch=-6, roll=4, Lf=30, Lab=9, Lk=20, Rf=-30, Rab=6, Rk=74, aLf=-22, aLab=42, aLe=-40, aRf=26, aRab=46, aRe=-40)
+CHOP_WRAP = pose(pitch=2, roll=7, Lf=18, Lab=10, Lk=36, Rf=-16, Rab=2, Rk=46, aLf=-26, aLab=62, aLe=-30, aRf=16, aRab=56, aRe=-36)
+CHOP_SLICE = pose(pitch=6, roll=10, Lf=12, Lab=12, Lk=40, Rf=-26, Rab=-38, Rk=38, aLf=-30, aLab=62, aLe=-30, aRf=18, aRab=56, aRe=-36)
+TURN_STEP = pose(pitch=12, roll=-10, Lf=30, Lab=4, Lk=22, Rf=-20, Rab=-8, Rk=56, aLf=40, aLab=24, aLe=-70, aRf=-30, aRab=22, aRe=-70)
+# the defender (a sprinter whose plant foot goes): look back, plant the outside foot, it slides, legs go, land, slide
+D_PLANT = pose(pitch=-10, roll=-8, Lf=-22, Lk=72, Rf=44, Rab=16, Rk=8, aLf=-10, aLab=70, aLe=-30, aRf=20, aRab=62, aRe=-30, yawT=-30)
+D_GO = pose(pitch=-36, roll=-18, Lf=46, Lab=10, Lk=54, Rf=74, Rab=24, Rk=6, aLf=-40, aLab=80, aLe=-20, aRf=10, aRab=86, aRe=-20, yawT=-24, air=0.12)
+D_LAND = pose(pitch=-62, roll=-30, Lf=64, Lab=14, Lk=40, Rf=80, Rab=20, Rk=10, aLf=-60, aLab=70, aLe=-20, aRf=-20, aRab=80, aRe=-30, yawT=-16)
+D_REST = pose(pitch=-70, roll=-26, Lf=70, Lab=12, Lk=48, Rf=78, Rab=16, Rk=18, aLf=-70, aLab=50, aLe=-30, aRf=-40, aRab=60, aRe=-40, yawT=-10)
+D_SPLAY = D_GO                       # (old name)
 # the finish after the chop: struck with the LEFT foot in the chop's own frame (he has cut inside onto it)
 S_PLANT, S_STRIKE, S_LAND = mirror_pose(M_PLANT), mirror_pose(M_STRIKE), mirror_pose(M_LAND)
 
@@ -61,20 +75,72 @@ class Chop:
                 if t < 0.55: return dv * (1 - sstep(0.05, 0.55, t))
                 return 4.5 * sstep(0.6, 1.2, t)
             def d_head(t): return CUT * 0.9 * sstep(0.45, 0.8, t)
-        else:        # glued to him: brakes late, can't get rid of the speed, turns while still going forward
+        else:        # glued to him: carries on the old way for a stride or two, can't get rid of the speed, feet go, slides
             def d_speed(t):
-                if t < 0.22: return dv
-                return max(0.0, dv - 5.2 * (t - 0.22))
-            def d_head(t): return CUT * 0.35 * sstep(0.35, 0.65, t)
+                if t < 0.30: return dv
+                if t < T_LAND: return dv - 3.0 * (t - 0.30)
+                v1 = dv - 3.0 * (T_LAND - 0.30); return max(0.0, v1 - 6.5 * (t - T_LAND))     # sliding on the grass
+            def d_head(t): return CUT * 0.12 * sstep(0.35, 0.8, t)
         s.dt_, s.dx, s.dz = _path(d_speed, d_head)
         s.doff = np.array([-lag, -gap]) if not stay else np.array([-2.2, -1.6])
-        def b_speed(t):
-            if t < -0.18: return v
-            if t < 0.12: return v + (1.2 - v) * sstep(-0.18, 0.08, t)
-            return 6.0 * math.exp(-(t - 0.12) * 1.1) + 0.6
-        def b_head(t): return CUT * 1.08 * sstep(0.115, 0.135, t)
-        s.bt, s.bx, s.bz = _path(b_speed, b_head)
-        s.boff = np.array([0.62, 0.12])
+        s._bcache = {}
+        s._pin = None
+        J0 = s._att_raw(T_PLANT); s._pin = (J0["ankL"][[0, 2]] + J0["toeL"][[0, 2]]) / 2          # where the standing foot lands
+        s._bp = s._foot_ball(T_PUSH, push=True); s._bc = s._foot_ball(T_CONTACT); s._br = s._foot_ball(T_RELEASE)
+        def b_speed(t): return 6.4 * math.exp(-(t - T_RELEASE) * 1.1) + 0.5
+        ts = np.arange(T_RELEASE, 4.0 + DT, DT); bx = np.zeros(len(ts)); bz = np.zeros(len(ts))
+        for i in range(1, len(ts)):
+            sp = b_speed(ts[i]); bx[i] = bx[i - 1] + sp * math.cos(CUT_B) * DT; bz[i] = bz[i - 1] + sp * math.sin(CUT_B) * DT
+        s.bt, s.bx, s.bz = ts, bx + s._br[0], bz + s._br[1]
+    # ------------------------------------------------------------------ the attacker in the chop's own frame
+    def _pose(s, tau):
+        if tau < -0.22: p = run_pose(tau, 1.7)
+        elif tau < T_PLANT - 0.02: p = mix7(run_pose(-0.22, 1.7), CHOP_PLANT, sstep(-0.22, T_PLANT - 0.02, tau))
+        elif tau < T_CONTACT: q = (tau - T_PLANT + 0.02) / (T_CONTACT - T_PLANT + 0.02); p = mix7(CHOP_PLANT, CHOP_WRAP, q * q)       # the swing speeds up into the ball
+        elif tau < 0.12: q = (tau - T_CONTACT) / (0.12 - T_CONTACT); p = mix7(CHOP_WRAP, CHOP_SLICE, 1 - (1 - q) ** 2)   # and slows after it
+        elif tau < 0.40: p = mix7(CHOP_SLICE, TURN_STEP, sstep(0.12, 0.38, tau))
+        else: p = mix7(TURN_STEP, run_pose(tau, 1.6), sstep(0.40, 0.65, tau))
+        yaw = math.degrees(CUT) * sstep(0.10, 0.42, tau)
+        if s.shot:
+            ts = s.shot[0]
+            if tau > ts - 0.2:
+                if tau < ts: p = mix7(p, S_PLANT, sstep(ts - 0.2, ts - 0.05, tau))
+                elif tau < ts + 0.12: p = mix7(S_PLANT, S_STRIKE, sstep(ts, ts + 0.1, tau))
+                else: p = mix7(S_STRIKE, S_LAND, sstep(ts + 0.12, ts + 0.4, tau))
+            yaw = yaw + (math.degrees(s._shot_head()) - math.degrees(CUT)) * sstep(ts - 0.35, ts - 0.05, tau)
+        return p, yaw
+    def _att_raw(s, tau):
+        """Joints in the chop frame (x forward, z: his LEFT is -z), the standing foot pinned to the grass through the chop."""
+        p, yaw = s._pose(tau); xz = s.att_l(tau); J = skeleton7(p, (xz[0], xz[1]), yaw=yaw)
+        if s._pin is not None:
+            w = sstep(T_PLANT - 0.08, T_PLANT, tau) * (1 - sstep(0.17, 0.32, tau))
+            if w > 0:
+                f = (J["ankL"][[0, 2]] + J["toeL"][[0, 2]]) / 2; o = (s._pin - f) * w
+                J = {k: v + np.array([o[0], 0, o[1]]) for k, v in J.items()}
+        return J
+    def _foot_ball(s, tau, push=False):
+        """Where the ball sits when this foot touches it: in front of the right toe (the push), or against the INSIDE of the
+        right foot (the chop: the inside faces his left, so the ball is on the left of the foot)."""
+        J = s._att_raw(tau); a, t = J["ankR"][[0, 2]], J["toeR"][[0, 2]]
+        fwd = t - a; fwd = fwd / (np.linalg.norm(fwd) + 1e-9)
+        if push: return t + fwd * 0.12
+        left = np.array([fwd[1], -fwd[0]])            # his left (the -z side when he faces +x)
+        return a * 0.35 + t * 0.65 + left * 0.16
+    def _ball_l(s, tau):
+        if s.shot and tau > s.shot[0] - 0.3:          # he runs onto it: the ball sits in front of his left foot for the shot
+            i = s.att_l(min(tau, s.shot[0])); h = s._shot_head(); k = sstep(s.shot[0] - 0.3, s.shot[0] - 0.05, tau)
+            b0 = s._ball_free(tau); b1 = i + np.array([math.cos(h), math.sin(h)]) * 0.55 + np.array([-math.sin(h), math.cos(h)]) * -0.12
+            return b0 + (b1 - b0) * k
+        return s._ball_free(tau)
+    def _ball_free(s, tau):
+        if tau < T_PUSH: return s._bp + np.array([(tau - T_PUSH) * (s.v - 1.3), 0.0])            # rolling just ahead; he catches it up
+        if tau < T_CONTACT:                                                                         # pushed ahead, slowing; he plants past it
+            T = T_CONTACT - T_PUSH; u = (tau - T_PUSH) / T; P0, P1 = s._bp, s._bc; d = P1 - P0
+            v0, v1 = d * 1.45, d * 0.55                                                           # (fast off the boot, slow at the chop)
+            h00, h10, h01, h11 = 2 * u**3 - 3 * u**2 + 1, u**3 - 2 * u**2 + u, -2 * u**3 + 3 * u**2, u**3 - u**2
+            return h00 * P0 + h10 * v0 + h01 * P1 + h11 * v1
+        if tau < T_RELEASE: return s._foot_ball(tau)                                               # ON the foot: the slice
+        i = min(len(s.bt) - 1, int(round((tau - T_RELEASE) / DT))); return np.array([s.bx[i], s.bz[i]])
     # ------------------------------------------------------------------ frames
     def _shot_head(s):
         """Heading from where he is just before the shot to the target (chop frame)."""
@@ -113,44 +179,26 @@ class Chop:
             p = (1 - u) ** 2 * c3 + 2 * (1 - u) * u * mid + u * u * tgl
             return s.W3(p)
         b = s._ball_l(tau); return s.W3([b[0], 0.11, b[1]])
-    def _ball_l(s, tau):
-        if s.shot and tau > s.shot[0] - 0.3:          # he runs onto it: the ball sits in front of his left foot for the shot
-            i = s.att_l(min(tau, s.shot[0])); h = s._shot_head(); k = sstep(s.shot[0] - 0.3, s.shot[0] - 0.05, tau)
-            b0 = s._at(s.bt, s.bx, s.bz, tau) + s.boff; b1 = i + np.array([math.cos(h), math.sin(h)]) * 0.55 + np.array([-math.sin(h), math.cos(h)]) * -0.12
-            return b0 + (b1 - b0) * k
-        return s._at(s.bt, s.bx, s.bz, tau) + s.boff
-    def att(s, tau):
-        if tau < -0.22: p = run_pose(tau, 1.7)
-        elif tau < 0.02: p = mix7(run_pose(-0.22, 1.7), CHOP_PLANT, sstep(-0.22, 0.02, tau))
-        elif tau < 0.16: p = mix7(CHOP_PLANT, CHOP_SLICE, sstep(0.02, 0.14, tau))
-        elif tau < 0.40: p = mix7(CHOP_SLICE, TURN_STEP, sstep(0.16, 0.38, tau))
-        else: p = mix7(TURN_STEP, run_pose(tau, 1.6), sstep(0.40, 0.65, tau))
-        yaw = math.degrees(CUT) * sstep(0.12, 0.42, tau)
-        if s.shot:
-            ts = s.shot[0]
-            if tau > ts - 0.2:
-                if tau < ts: p = mix7(p, S_PLANT, sstep(ts - 0.2, ts - 0.05, tau))
-                elif tau < ts + 0.12: p = mix7(S_PLANT, S_STRIKE, sstep(ts, ts + 0.1, tau))
-                else: p = mix7(S_STRIKE, S_LAND, sstep(ts + 0.12, ts + 0.4, tau))
-            yaw = yaw + (math.degrees(s._shot_head()) - math.degrees(CUT)) * sstep(ts - 0.35, ts - 0.05, tau)
-        xz = s.att_l(tau)
-        return s._flip(s._place(skeleton7(p, (xz[0], xz[1]), yaw=yaw)))
+    def att(s, tau): return s._flip(s._place(s._att_raw(tau)))
     def _place(s, J):
         return {k: np.array([v[0] + s.x0, v[1], v[2] + s.z0]) for k, v in J.items()}
-    def dfd(s, tau):
-        xz = s.def_l(tau)
+    def _dfd_pose(s, tau):
         if s.stay:
             if tau < 0.05: p = run_pose(tau + 0.3, 1.5)
             elif tau < 0.55: p = mix7(run_pose(0.35, 1.5), G_BRAKE, sstep(0.05, 0.4, tau))
             elif tau < 0.8: p = mix7(G_BRAKE, K_SET, sstep(0.55, 0.8, tau))
             else: p = mix7(K_SET, run_pose(tau, 1.4), sstep(0.8, 1.1, tau))
-            return s._flip(s._place(skeleton7(p, (xz[0], xz[1]), yaw=math.degrees(CUT) * 0.9 * sstep(0.45, 0.85, tau))))
-        if tau < 0.22: p = run_pose(tau + 0.3, 1.7)
-        elif tau < 0.45: p = mix7(run_pose(0.52, 1.7), G_BRAKE, sstep(0.22, 0.42, tau))
-        elif tau < 0.62: p = mix7(G_BRAKE, D_SPLAY, sstep(0.45, 0.62, tau))
-        elif tau < 0.95: p = mix7(D_SPLAY, C_SLIDE, sstep(0.62, 0.9, tau))
-        else: p = mix7(C_SLIDE, C_DOWN, sstep(0.95, 1.35, tau))
-        return s._flip(s._place(skeleton7(p, (xz[0], xz[1]), yaw=math.degrees(CUT) * 0.35 * sstep(0.35, 0.65, tau))))
+            return p, math.degrees(CUT) * 0.9 * sstep(0.45, 0.85, tau)
+        # he keeps running the old way (two more strides), twisting to look back at the ball as it goes behind him
+        if tau < 0.30: p = dict(run_pose(tau + 0.3, 1.7)); p["yawT"] = -28 * sstep(0.08, 0.30, tau); p["pitch"] = p["pitch"] - 8 * sstep(0.1, 0.3, tau)
+        elif tau < T_SKID: p = mix7(dict(run_pose(0.6, 1.7), yawT=-28, pitch=6), D_PLANT, sstep(0.30, T_SKID, tau))       # reaches out to plant and turn
+        elif tau < T_LAND - 0.06: p = mix7(D_PLANT, D_GO, sstep(T_SKID, T_LAND - 0.06, tau))                             # the foot slides on: legs go
+        elif tau < T_LAND + 0.12: p = mix7(D_GO, D_LAND, sstep(T_LAND - 0.06, T_LAND + 0.08, tau))                        # lands on his hip
+        else: p = mix7(D_LAND, D_REST, sstep(T_LAND + 0.12, T_LAND + 0.7, tau))                                          # slides on
+        return p, math.degrees(CUT) * 0.12 * sstep(0.35, 0.8, tau)
+    def dfd(s, tau):
+        xz = s.def_l(tau); p, yaw = s._dfd_pose(tau)
+        return s._flip(s._place(skeleton7(p, (xz[0], xz[1]), yaw=yaw)))
     def speeds(s, tau):
         """(attacker, defender) speed in m/s at tau, from the paths."""
         def sp(fn):

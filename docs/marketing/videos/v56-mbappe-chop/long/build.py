@@ -118,10 +118,12 @@ def draw_clean(im, cam, men, outline_=True, text=True, boxes=True):
     """men3d.draw_men7, tidied: a thinner ink outline, a soft two-step contact shadow, a lit edge on every limb (round, not
     flat), white sleeves where the kit has them, and the shirt number on the back (men3d.SHIRT_TXT)."""
     d = ImageDraw.Draw(im, "RGBA"); items = []
-    for J, kt, name in men:
+    for J, kt, name in men:            # v4: every contact shadow first, so a shadow never greys the ball
         pc = J["pelvis"]; s0 = cam.p([pc[0], 0, pc[2]]); rx_ = cam.foc * 0.45 / s0[2]
         d.ellipse([s0[0] - rx_ * 1.15, s0[1] - rx_ * 0.33, s0[0] + rx_ * 1.15, s0[1] + rx_ * 0.33], fill=(0, 0, 0, 40))
         d.ellipse([s0[0] - rx_ * 0.8, s0[1] - rx_ * 0.22, s0[0] + rx_ * 0.8, s0[1] + rx_ * 0.22], fill=(0, 0, 0, 70))
+    for B in _BALLS: items.append((cam.p(B[0])[2], "ball", B))     # v4: the ball sorted with the limbs (in front of a leg = drawn in front)
+    for J, kt, name in men:
         tz = tzt = 1e9
         for a, b, part, w in SEGS:
             col = kt.get("sleeve", kt["shirt"]) if (part == "shirt" and a[:3] == "sho" and b[:3] == "elb") else kt[part]
@@ -147,6 +149,8 @@ def draw_clean(im, cam, men, outline_=True, text=True, boxes=True):
                 d.line([(pa[0] - o * 0.3, pa[1] - o), (pb[0] - o * 0.3, pb[1] - o)], fill=hl, width=max(2, int(px * 0.28)))
         elif it[1] == "txt":
             men3d.shirt_text(im, cam, it[2], it[3]); d = ImageDraw.Draw(im)
+        elif it[1] == "ball":
+            K.draw_ball(im, cam, it[2][0], it[2][1]); d = ImageDraw.Draw(im)
         else:
             _, _, ph, kt, J = it; r = cam.foc * (0.15 if kt.get("look") else 0.13) / ph[2]
             d.ellipse([ph[0] - r - 2, ph[1] - r - 2, ph[0] + r + 2, ph[1] + r + 2], fill=(14, 17, 22))
@@ -155,6 +159,13 @@ def draw_clean(im, cam, men, outline_=True, text=True, boxes=True):
                 d.ellipse([ph[0] - r, ph[1] - r, ph[0] + r, ph[1] + r], fill=kt["skin"])
                 d.chord([ph[0] - r, ph[1] - r, ph[0] + r, ph[1] + r], 180, 360, fill=kt["hair"])
 K.draw_men7 = draw_clean
+_BALLS = []
+def scene3d(cam, men, balls=(), gx=K.GX, size=None):
+    """core_long.scene3d, but the balls go into the men's depth sort (v4: no ball greyed by a shadow or wrongly hidden)."""
+    _BALLS[:] = list(balls) if men else []
+    try: im = K.scene3d(cam, men, balls=() if men else balls, gx=gx, size=size)
+    finally: _BALLS[:] = []
+    return im
 
 # ================================================================== 3D helpers
 def keeper(sim, tau):
@@ -196,6 +207,124 @@ def slowmo_fx(im, k, T):
     d.rectangle([0, 0, W, bh], fill=(8, 10, 14)); d.rectangle([0, H - bh, W, H], fill=(8, 10, 14))
     if k > 0.5: KT.label(im, "SLOW-MO", W - 210, 236, size=28, bg=(14, 17, 22), fg=YEL, name="slowmo")
     return im
+# ---- v4 THE CINEMATIC SLOW-MO (Harry on v3, 14 Dec: "rebuild the chop and I think we can make the zoom in/camera movement slow
+# mo even better"). One method for every chop (cold open, Gvardiol, Rome): real speed in, ramp into slow motion just before
+# the touch, push in tight on the feet as the foot wraps behind the standing leg, hold, orbit round to show the ball going
+# behind that leg, ramp back to speed and pull out wide as the defender slides. Every move eased, no cuts.
+CINE_RATE = [(-0.30, 1.0), (-0.10, 0.25), (-0.015, 0.07), (0.06, 0.07), (0.13, 0.25), (0.42, 1.0)]     # (match tau, playback rate)
+_CW = {}
+def _cine_table(pre=1.0):
+    if pre not in _CW:
+        tg = np.arange(-9.0, 3.0, 0.002); ks = [(-9.0, pre)] + [(a, (pre if r == 1.0 and a < 0 else r)) for a, r in CINE_RATE]
+        r = np.full(len(tg), pre)
+        for (a, ra), (b, rb) in zip(ks, ks[1:]):
+            m = (tg >= a) & (tg < b); x = np.clip((tg[m] - a) / (b - a), 0, 1); r[m] = ra + (rb - ra) * x * x * (3 - 2 * x)
+        r[tg >= ks[-1][0]] = ks[-1][1]
+        s = np.concatenate([[0], np.cumsum(0.002 / r[:-1])]); _CW[pre] = (s, tg, r)
+    return _CW[pre]
+TAU_HIT = chop3d.T_CONTACT + 0.5 * (chop3d.T_RELEASE - chop3d.T_CONTACT)     # the middle of the touch lands on the anchor time
+def cine_tau(t, t_hit, pre=1.0):
+    s, tg, _ = _cine_table(pre); return float(np.interp(t - t_hit + np.interp(TAU_HIT, tg, s), s, tg))
+def cine_t(tau, t_hit, pre=1.0):
+    s, tg, _ = _cine_table(pre); return float(t_hit + np.interp(tau, tg, s) - np.interp(TAU_HIT, tg, s))
+def cine_slow(tau, pre=1.0):
+    """0 at full speed, 1 at the deepest slow motion (drives the letterbox and the grade)."""
+    _, tg, r = _cine_table(pre); return float(np.clip((pre - np.interp(tau, tg, r)) / (pre - 0.065), 0, 1))
+# camera keys: (tau, azimuth in the chop's own frame (180 = straight behind him, 90 = his right, 270 = his left; "bc" = the TV
+# side), distance, height, focal px, pivot (0 = follow the pair, 1 = locked on the touch), look height)
+CINE_KEYS = [(-3.0, "bc", 10.5, 3.8, 1650, 0.0, 0.7), (-0.30, "bc", 7.5, 3.0, 1650, 0.3, 0.7),
+             (-0.17, 232, 5.0, 3.4, 1650, 0.75, 0.7),          # rising over the defender's shoulder, so he never hides the attacker
+             (-0.06, 200, 3.4, 1.35, 1600, 1.0, 0.72),         # pushed in behind his left shoulder: both men head to feet, the ball between his feet
+             (0.015, 188, 2.5, 0.72, 1900, 1.0, 0.34),        # the key frame: the foot wrapping behind the standing leg fills the screen
+             (0.075, 152, 2.65, 0.85, 1850, 1.0, 0.38),        # orbit round behind him: the ball comes out past the standing heel
+             (0.42, 120, 7.5, 3.9, 1550, 0.0, 0.5), (1.1, 135, 10.5, 5.4, 1450, 0.0, 0.5)]     # back to speed: pull out wide, high, from his right
+LEAD = [0.8]                         # how far ahead of the pair the camera aims (the long lens wants less)
+def _pivots(sim, tau):
+    a, d = sim.att_l(tau), sim.def_l(tau); tr = np.array([(a[0] + d[0]) / 2 + LEAD[0], (a[1] + d[1]) / 2])
+    pin = sim._pin; tc = (pin + sim._bc) / 2 + np.array([-0.05, 0.0])
+    return tr, tc
+def cine_cam(sim, t, t_hit, pre=1.0, keys=None, drift=0.0):
+    keys = keys or CINE_KEYS; tau = cine_tau(t, t_hit, pre); kt = [cine_t(k[0], t_hit, pre) for k in keys]
+    i = max([j for j in range(len(keys)) if t >= kt[j]] or [0]); j = min(i + 1, len(keys) - 1)
+    q = 0.0 if i == j else sstep(kt[i], kt[j], t)
+    def az(k): return (90.0 if sim.mir else 270.0) if keys[k][1] == "bc" else float(keys[k][1])
+    A = az(i) + (az(j) - az(i)) * q
+    r, h, foc, pw, ly = [keys[i][n] + (keys[j][n] - keys[i][n]) * q for n in (2, 3, 4, 5, 6)]
+    tr, tc = _pivots(sim, tau); pv = tr + (tc - tr) * pw
+    eye = sim.W3([pv[0] + r * math.cos(math.radians(A)), h, pv[1] + r * math.sin(math.radians(A))]); look = sim.W3([pv[0], ly, pv[1]])
+    if drift:                        # handheld: a slow wander of the aim, bigger on the long lens
+        a_ = drift * r * 0.0035; look = look + np.array([0.0, a_ * (math.sin(1.7 * t) + 0.5 * math.sin(3.1 * t + 1.0)), a_ * (math.sin(1.1 * t + 2.0) + 0.4 * math.sin(2.6 * t))])
+    c = cam16(list(eye), list(look), foc=foc, cy=560); c.dist = r
+    _, tg, rr = _cine_table(pre); rate = float(np.interp(tau, tg, rr))
+    c.smear = (1 - pw) * 8.0 * rate * foc / max(r, 0.5) / FPS * 0.5          # px the background streaks when the camera pans at running pace
+    return c, tau
+def contact_ring(im, cam, sim, tau):
+    """The touch made visible: a white ring bursts off the ball the moment the foot meets it (and a small one on the push)."""
+    for t0, big in ((chop3d.T_CONTACT, 1.0), (chop3d.T_PUSH, 0.55)):
+        q = (tau - t0) / 0.03
+        if 0 <= q < 1:
+            b = cam.p(sim.ball(min(tau, chop3d.T_RELEASE))); r0 = cam.foc * 0.11 / b[2]; r = r0 * (1.2 + 0.75 * eout(q) * big); d = ImageDraw.Draw(im, "RGBA")
+            d.ellipse([b[0] - r, b[1] - r, b[0] + r, b[1] + r], outline=(255, 255, 255, int(220 * (1 - q))), width=max(3, int(r0 * 0.22 * (1 - q)) + 2))
+def cine_sfx(sim, t_hit, pre=1.0, net=True, gain=1.0):
+    """The chop's sounds, read off its own contact frames: the whoosh as the slow motion starts, the push, the touch,
+    the defender's foot going (slip + thud), the crowd as he lands, the net."""
+    sfx(cine_t(-0.30, t_hit, pre) - 0.15, "slowmo", 0.85 * gain); sfx(cine_t(chop3d.T_PUSH, t_hit, pre) - 0.02, "touch", 0.35 * gain)
+    sfx(cine_t(chop3d.T_CONTACT, t_hit, pre) - 0.02, "touch", 1.0 * gain); sfx(cine_t(chop3d.T_SKID, t_hit, pre) - 0.05, "slide", 0.85 * gain)
+    sfx(cine_t(chop3d.T_LAND, t_hit, pre) + 0.1, "gasp", 0.5 * gain)
+    if net and sim.shot: sfx(cine_t(sim.shot[0] + sim.shot[2], t_hit, pre), "net", 0.55 * gain)
+# ---- v4 THE FILM LOOK for the cold open (Harry, 14 Dec, on a Konsa-chop fan edit, mb-ref4: "like this angle, this pace,
+# everything is so cool, id love if we can recreate this look ... make the intro super interesting"). A look reference only:
+# no match footage. Pitch-level, side-on, long lens, tracking at running pace with a little handheld drift; a blurred body
+# passing the lens to open; the background soft (depth of field) and smeared when the camera pans; a stand + ad boards behind;
+# a dark, contrasty, slightly desaturated grade with warm reds; a hard cut to behind the net on the strike; a body wipe out.
+_RNG = np.random.default_rng(56)
+_CROWD = []
+for _side in (1, -1):
+    xs = _RNG.uniform(-70, 40, 5200); hs = _RNG.uniform(0.0, 1.0, 5200)
+    zs = _side * (40.0 + hs * 18.0); ys = 1.4 + hs * 11.0
+    cols = _RNG.choice(np.array([[150, 40, 46], [210, 200, 196], [60, 54, 62], [120, 30, 40], [40, 44, 56], [190, 60, 60]]), 5200)
+    _CROWD.append((np.stack([xs, ys, zs], 1), cols))
+def _proj(cam, P):
+    d = P - cam.e; z = d @ cam.f; ok = z > 0.5
+    return cam.W / 2 + cam.foc * (d @ cam.r) / np.maximum(z, 0.5), cam.cy - cam.foc * (d @ cam.u) / np.maximum(z, 0.5), z, ok
+def side_stands(im, cam):
+    """Both touchline stands: a dark rake of seats, a crowd (dots), a band of LED ad boards at pitch level."""
+    from fig3d_snap import clip_poly
+    d = ImageDraw.Draw(im)
+    for sd in (1, -1):
+        st = clip_poly(cam, [[-90, 1.2, sd * 39.5], [50, 1.2, sd * 39.5], [50, 14.0, sd * 59.0], [-90, 14.0, sd * 59.0]])
+        if len(st) > 2: d.polygon(st, fill=(26, 22, 30))
+    for P, cols in _CROWD:
+        x, y, z, ok = _proj(cam, P); r = np.clip(cam.foc * 0.28 / np.maximum(z, 0.5), 1, 30)
+        for i in np.flatnonzero(ok & (x > -40) & (x < W + 40) & (y > -40) & (y < H + 40)):
+            d.ellipse([x[i] - r[i], y[i] - r[i] * 1.3, x[i] + r[i], y[i] + r[i] * 1.3], fill=tuple(int(c) for c in cols[i]))
+    pal = [(200, 40, 52), (236, 236, 240), (30, 60, 140), (200, 40, 52), (250, 196, 40), (236, 236, 240)]
+    for sd in (1, -1):
+        for k, x0 in enumerate(range(-90, 50, 6)):
+            q = clip_poly(cam, [[x0, 0, sd * 37.0], [x0 + 6, 0, sd * 37.0], [x0 + 6, 0.95, sd * 37.0], [x0, 0.95, sd * 37.0]])
+            if len(q) > 2: d.polygon(q, fill=pal[k % len(pal)])
+def draw3d_film(cam, sim, tau, akit, aname, dkit, dname, gk=None, trail=False, dof=None, smear=0.0):
+    """draw3d with the film look: the background (pitch, stands, goal) rendered alone, blurred for depth of field (and
+    smeared sideways when the camera pans), then the men and the ball drawn sharp on top in one depth sort."""
+    bg = K.scene3d(cam, [], balls=()).convert("RGB"); side_stands(bg, cam)
+    if dof is None: dof = float(np.clip(cam.foc / max(1.0, getattr(cam, "dist", 8.0)) / 110.0, 0, 7))      # long lens = shallow focus
+    if smear > 1.5:
+        k = int(min(60, smear)); bg = bg.resize((max(8, W // k), H), Image.BILINEAR).resize((W, H), Image.BILINEAR)
+    if dof > 0.3: bg = bg.filter(ImageFilter.GaussianBlur(dof))
+    im = bg; b = sim.ball(tau)                        # (RGB canvas: the soft contact shadows blend, as in scene3d)
+    _BALLS[:] = [(b, ball_trail(sim, tau) if trail else None)]
+    try: draw_clean(im, cam, cast(sim, tau, akit, aname, dkit, dname, gk), boxes=True)
+    finally: _BALLS[:] = []
+    return im.convert("RGBA")
+def film_grade(im, k=1.0):
+    """Dark, contrasty, a little desaturated, crushed blacks, warm reds, a soft vignette."""
+    a = np.asarray(im.convert("RGB")).astype(np.float32) / 255.0; g = a.mean(2, keepdims=True)
+    a = g + (a - g) * (1 - 0.16 * k)
+    a = np.clip((a - 0.06 * k) / (1 - 0.06 * k), 0, 1); a = a + (a - 0.5) * 0.22 * k * (1 - np.abs(a - 0.5) * 1.2)
+    red = np.clip(a[..., 0] - (a[..., 1] + a[..., 2]) / 2, 0, 1); a[..., 0] += red * 0.10 * k; a[..., 1] -= red * 0.03 * k
+    a[..., 2] *= 1 - 0.04 * k
+    yy, xx = np.ogrid[:H, :W]; v = 1 - 0.38 * k * (((xx - W / 2) / (W * 0.62)) ** 2 + ((yy - H / 2) / (H * 0.62)) ** 2); a *= np.clip(v, 0.55, 1)[..., None]
+    return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).convert("RGBA")
 def path_pts(cam, fn, a, b, n=40):
     out = []
     for i in range(n + 1):
@@ -212,6 +341,7 @@ def speed_bars(im, sim, tau, x=SAFE[0] + 10, y=800):
 def head_q(im, cam, J, u):
     """A yellow "?" over a mystery man's head."""
     h = cam.p(J["head"]); g = K.q_glyph(90); s = KT.pop(u) if u < 0.4 else 1.0
+    if h[1] - 110 < 200 or not (60 < h[0] < W - 60): return          # v4: his head is out of the close-up: no half-cut "?"
     if s > 0.02: paste_at(im, g, s, h[0], h[1] - 110, "label:q")
 
 # ================================================================== the scenes. fn(t, u, span): t = absolute time, u = time into the scene
@@ -221,31 +351,73 @@ def scene(start, name, nobar=False, three_d=False):
     return deco
 
 # ---------------------------------------------------------------- THE CHOP: the cold open, the Konsa chop in 3D with the slow-mo
-T_TOUCH = wt("L02", "touch") + 0.12
-OPEN_W = dict(lo=0.22, c=0.2, d=0.42, post=1.0)
-def open_tau(t): return min(1.6, warp(t, T_TOUCH, **OPEN_W))
-def open_cam(tau):
-    """Broadcast side; through the slow-mo it swings round behind Konsa's shoulder (his number) and comes down to the duel."""
-    k = sstep(-0.42, -0.12, tau) * (1 - sstep(0.25, 0.85, tau))
-    c0 = bcast(KONSA, tau, dist=7.6 + 1.4 * sstep(0.3, 1.0, tau), up=3.3 + 0.6 * sstep(0.3, 1.0, tau), back=-1.0, lead=1.6, foc=1800)
-    b = KONSA.ball(min(tau, 0.25)); dpos = KONSA.def_xz(min(tau, 0.25))
-    e1 = [dpos[0] - 4.4, 2.15, dpos[1] - 3.1]; l1 = [b[0] + 0.9, 0.55, b[2] + 0.2]
-    return orbit((c0.e, c0.e + c0.f * 10), (e1, l1), eout(k), 1500, 1750, cy=560)
-T_DOWN = next(x for x in np.arange(T_TOUCH, T_TOUCH + 8, 0.02) if min(1.6, warp(x, T_TOUCH, lo=0.22, c=0.2, d=0.42, post=1.0)) > 1.0)
-sfx(T_TOUCH - 1.05, "slowmo", 0.9); sfx(T_TOUCH - 0.02, "touch", 1.0)
+T_TOUCH = wt("L02", "touch") + 0.12                # the middle of the touch lands just after he says "touch"
+def open_tau(t): return min(1.6, cine_tau(t, T_TOUCH))
+T_DOWN = cine_t(chop3d.T_LAND, T_TOUCH)
+T_NET = cine_t(KONSA.shot[0], T_TOUCH)               # the strike: hard cut to behind the net (mb-ref4 0:17)
+OPEN_END = wt("L03", "He") - 0.1                     # (the open hands over to the victims here: the body wipe covers the cut)
+# the cold open's camera: the shared slow-mo moves (push in behind, hold on the touch, orbit), but the run in and the pull out
+# are the fan-edit angle: pitch level, side-on, long lens, tracking (mb-ref4 0:02-0:08, 0:12)
+OPEN_KEYS = [(-3.2, "bc", 19.0, 1.05, 6400, 0.0, 1.0), (-0.30, "bc", 16.5, 1.0, 6000, 0.0, 0.85),
+             (-0.06, 205, 3.4, 1.3, 1600, 1.0, 0.72), (0.015, 188, 2.5, 0.72, 1900, 1.0, 0.34),
+             (0.075, 150, 2.65, 0.85, 1850, 1.0, 0.38), (0.42, 112, 15.0, 0.95, 4000, 0.0, 0.7), (1.0, 104, 17.0, 0.95, 3600, 0.0, 0.7)]
+FGK = dict(_F, shirt=(240, 240, 244), shorts=(240, 240, 244), socks=(240, 240, 244), skin=(214, 172, 140), hair=(40, 30, 20), boots=(20, 20, 20))
+men3d.SHIRT_TXT["fg"] = ((30, 40, 80), "1")
+def fg_pass(im, cam, t, t0=0.0, dur=0.9):
+    """A body crossing very close to the lens, out of focus: the deep foreground layer that opens the fan edit (0:02)."""
+    q = (t - t0) / dur
+    if not 0 <= q <= 1: return im
+    side = -1.6 + 3.4 * q; P = cam.e + cam.f * 3.2 + cam.r * side; J = skeleton7(men3d.run_pose(t * 1.3), (P[0], P[2]), yaw=math.degrees(math.atan2(-cam.r[2], cam.r[0])))
+    L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); draw_clean(L, cam, [(J, FGK, "fg")], boxes=False)
+    L = L.filter(ImageFilter.GaussianBlur(22)); im.alpha_composite(L); return im
+def open_net(t, tau):
+    """Behind the net (mb-ref4 0:16-0:18): the mesh across the lens, out of focus, the ball flying at us, Mbappé behind it."""
+    u = t - T_NET; a = KONSA.att_xz(KONSA.shot[0] + 0.3); gz = KONSA.shot[1][2]
+    m = eout(min(1.0, u / 1.7))                                        # a slow dolly across the back of the net, so the hold never freezes
+    e = np.array([4.3 + 0.35 * m, 1.1, -gz * 0.25 + 1.3 * m]); l = np.array([a[0], 0.75 - 0.15 * m, a[1] * 0.6 + gz * 0.4])
+    cam = cam16(list(e), list(l), foc=2100 + 700 * m, cy=560); cam.dist = 12.0
+    im = draw3d_film(cam, KONSA, tau, MBG, "mbg", KON, "konsa", gk=GK1, trail=tau < KONSA.shot[0] + KONSA.shot[2] + 0.1, dof=2.0).convert("RGB")
+    N = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(N)      # the back netting, 0.8 m in front of the lens
+    xn = 2.2
+    for zz in np.arange(-3.66, 3.67, 0.16):
+        p0, p1 = cam.p([xn, 0.0, zz]), cam.p([xn, 2.0, zz])
+        if p0[2] > 0.1 and p1[2] > 0.1: d.line([p0[:2], p1[:2]], fill=(225, 230, 236, 150), width=max(2, int(cam.foc * 0.012 / p0[2])))
+    for yy in np.arange(0.0, 2.01, 0.16):
+        p0, p1 = cam.p([xn, yy, -3.66]), cam.p([xn, yy, 3.66])
+        if p0[2] > 0.1 and p1[2] > 0.1: d.line([p0[:2], p1[:2]], fill=(225, 230, 236, 150), width=max(2, int(cam.foc * 0.012 / ((p0[2] + p1[2]) / 2))))
+    k = 0.0
+    if KONSA.shot[0] + KONSA.shot[2] < tau < KONSA.shot[0] + KONSA.shot[2] + 0.25: k = 1 - (tau - KONSA.shot[0] - KONSA.shot[2]) / 0.25     # it bulges as the ball hits
+    N = N.filter(ImageFilter.GaussianBlur(2.2 + 2 * k)); im = im.convert("RGBA"); im.alpha_composite(N)
+    return im
 @scene(0.0, "open3d", three_d=True)
 def s_open(t, u, span):
-    tau = open_tau(t); cam = open_cam(tau)
-    im = draw3d(cam, KONSA, tau, MBG, "mbg", KON, "konsa", trail=-0.2 < tau < 0.9)
+    tau = min(1.6, cine_tau(t, T_TOUCH))
+    if t >= T_NET: im = open_net(t, tau)
+    else:
+        LEAD[0] = -0.35
+        try: cam, tau = cine_cam(KONSA, t, T_TOUCH, keys=OPEN_KEYS, drift=1.0)
+        finally: LEAD[0] = 0.8
+        tau = min(1.6, tau)
+        im = draw3d_film(cam, KONSA, tau, MBG, "mbg", KON, "konsa", trail=chop3d.T_RELEASE < tau < 0.9, smear=cam.smear); contact_ring(im, cam, KONSA, tau)
+        im = fg_pass(im, cam, t)
+    im = film_grade(im)
     k = t - max(wt("L02", "floor") - 0.1, T_DOWN)
     if k > 0: KT.stamp(im, "ON THE FLOOR", k, W * 0.70, 330, size=56, bg=RED)
     if t < wt("L01", "Side") + 1.4 and t > 0.3:
         KT.label(im, "ARSENAL 2-4 REAL MADRID · 9 DEC 2026", 560, 250, size=30, bg=(14, 17, 22), fg=WHITE, name="openmatch")
-    im = slowmo_fx(im, slow_amt(tau, c=0.2, d=0.42), t); illus(im); return im
-_ts_ = None
-for _x in np.arange(T_TOUCH, T_TOUCH + 6, 0.02):
-    if open_tau(_x) > 0.72: _ts_ = _x; break
-sfx(_ts_ or T_TOUCH + 2, "slide", 0.9); sfx((_ts_ or T_TOUCH + 2) + 0.15, "gasp", 0.55)
+    im = slowmo_fx(im, cine_slow(tau), t); illus(im); return im
+cine_sfx(KONSA, T_TOUCH, net=False); sfx(cine_t(KONSA.shot[0] + KONSA.shot[2], T_TOUCH), "net", 0.6)
+_WIPE = {}
+def body_wipe(im, T, t0=None, dur=0.5):
+    """Konsa's back (#15) fills the lens and wipes across, out of focus (mb-ref4 0:14-0:16): the cut hides behind him."""
+    t0 = OPEN_END - dur / 2 if t0 is None else t0; q = (T - t0) / dur
+    if not 0 <= q <= 1: return im
+    if "L" not in _WIPE:
+        J = skeleton7(men3d.run_pose(0.12), (0.0, 0.0), yaw=0.0); c = cam16([-1.05, 1.15, 0.0], [0.0, 1.05, 0.0], foc=1250, cy=560)
+        L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); draw_clean(L, c, [(J, KON, "konsa")], boxes=False); _WIPE["L"] = L.filter(ImageFilter.GaussianBlur(9))
+    L = _WIPE["L"]; x = int((-1.15 + 2.3 * sstep(0, 1, q)) * W)
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); lay.alpha_composite(L, (max(-W, min(W, x)), 0)) if -W < x < W else None
+    im = im.convert("RGBA"); im.alpha_composite(lay); return im
 
 # ---- Mbappé, full body, with depth (note 0:08: "make him full body and give him depth like s tifo video ... a better effect")
 def quad_tilt(L, e):
@@ -534,7 +706,7 @@ def s_subbed(t, u, span):
 
 # ---- Gvardiol: the diagram, then the same 3D slow-mo (note 0:58: "show this one in 3d with the same slow mo mechanic")
 T_GV = wt("L12", "chops") + 0.15
-def gv_tau(t): return min(1.9, warp(t, T_GV))
+def gv_tau(t): return min(1.9, cine_tau(t, T_GV))
 @scene(S("L12") - 0.1, "gvardiol_diag")
 def s_gvardiol(t, u, span):
     im = ground()
@@ -544,24 +716,16 @@ def s_gvardiol(t, u, span):
     return im
 @scene(wt("L12", "Thirty") - 0.1, "gvardiol3d", three_d=True)
 def s_gv3d(t, u, span):
-    tau = gv_tau(t); k = sstep(-0.42, -0.12, tau) * (1 - 0.5 * sstep(0.5, 1.2, tau))
-    c0 = bcast(GVAR, tau, dist=12.0, up=5.0, back=-1.0, lead=3.0)
-    b = GVAR.ball(min(tau, 0.25)); a = GVAR.att_xz(min(tau, 0.25))
-    e1 = [a[0] - 4.0, 2.0, a[1] - 3.2]; l1 = [b[0] + 1.0, 0.55, b[2] + 0.4]
-    cam = orbit((c0.e, c0.e + c0.f * 10), (e1, l1), eout(k), 1500, 1700)
-    im = draw3d(cam, GVAR, tau, MBW, "mbw", GVA, "gva", gk=GK2, trail=-0.2 < tau < 1.6)
+    cam, tau = cine_cam(GVAR, t, T_GV); tau = min(1.9, tau)
+    im = draw3d(cam, GVAR, tau, MBW, "mbw", GVA, "gva", gk=GK2, trail=chop3d.T_RELEASE < tau < 1.6); contact_ring(im, cam, GVAR, tau)
     KT.tifo(im, "REAL MADRID 3-1 MAN CITY · 33'", 600, 250, size=34, bg=WHITE, edge=(122, 182, 230), name="gvt")
     kk = t - wt("L12", "flying")
     if kk > 0: KT.stamp(im, "SENT FLYING", kk, 1450, 360, size=56, bg=RED)
     kb = t - wt("L12", "buries")
     if kb > 0: KT.stamp(im, "NEAR POST", kb, 1450, 480, size=50, bg=YEL, fg=INK)
     KT.label(im, "POSITION: OUR READING", 470, 330, size=22, bg=(14, 17, 22), fg=WHITE, name="ours")
-    im = slowmo_fx(im, slow_amt(tau), t); illus(im); return im
-sfx(T_GV - 1.05, "slowmo", 0.8); sfx(T_GV - 0.02, "touch", 0.9)
-for _x in np.arange(T_GV, T_GV + 6, 0.02):
-    if gv_tau(_x) > 0.72: sfx(_x, "slide", 0.8); break
-for _x in np.arange(T_GV, T_GV + 8, 0.02):
-    if gv_tau(_x) > GVAR.shot[0] + GVAR.shot[2]: sfx(_x, "net", 0.55); break
+    im = slowmo_fx(im, cine_slow(tau), t); illus(im); return im
+cine_sfx(GVAR, T_GV, gain=0.95)
 
 @scene(S("L13") - 0.1, "tally")
 def s_tally(t, u, span):
@@ -757,33 +921,28 @@ def s_kept(t, u, span):
 
 # ---------------------------------------------------------------- ??? -> RONALDO (the payoff at the end)
 T_RO = wt("L33", "behind") + 0.1
-def rome_tau(t): return min(2.2, warp(t, T_RO, pre=0.42))
+def rome_tau(t): return min(2.2, cine_tau(t, T_RO, pre=0.42))
 @scene(S("L32") - 0.1, "rome_sil", three_d=True)
 def s_rome(t, u, span):
     """The other one, as a black silhouette with a '?': Rome 2016, from the left, Florenzi on his inside, the same slow-mo."""
-    tau = rome_tau(t); k = sstep(-0.42, -0.12, tau) * (1 - 0.6 * sstep(0.45, 1.1, tau))
-    c0 = bcast(ROME, tau, dist=12.0, up=5.0, back=-1.0, lead=3.0)
-    b = ROME.ball(min(tau, 0.25)); a = ROME.att_xz(min(tau, 0.25))
-    e1 = [a[0] - 4.2, 2.1, a[1] - 3.0]; l1 = [b[0] + 1.0, 0.6, b[2] + 0.5]
-    cam = orbit((c0.e, c0.e + c0.f * 10), (e1, l1), eout(k), 1500, 1650)
-    tf = ROME.shot[0] + 0.1
-    if tau > tf: cam = orbit((cam.e, cam.e + cam.f * 10), ([ROME.x0 - 2, 3.2, -ROME.z0 + 6.0], [0.0, 1.2, 1.0]), eout((tau - tf) / 0.6), 1650, 1500)
-    im = draw3d(cam, ROME, tau, SIL, "sil", FLO, "flo", gk=GK1, trail=-0.2 < tau < 2.0)
+    cam, tau = cine_cam(ROME, t, T_RO, pre=0.42); tau = min(2.2, tau)
+    tf = ROME.shot[0] + 0.1          # the curler: the camera rises and turns to the far top corner
+    if tau > tf:                     # behind and above him, wide enough to keep him in the picture as it flies in
+        a_ = ROME.att_xz(min(tau, tf + 0.3)); g_ = np.array([0.0, ROME.shot[1][2] * (-1 if ROME.mir else 1)]); dv = (a_ - g_) / np.linalg.norm(a_ - g_)
+        e_ = a_ + dv * 4.8; l_ = a_ + (g_ - a_) * 0.55
+        cam = orbit((cam.e, cam.e + cam.f * 10), ([e_[0], 2.9, e_[1]], [l_[0], 0.9, l_[1]]), eout((tau - tf) / 0.6), cam.foc, 1250)
+    im = draw3d(cam, ROME, tau, SIL, "sil", FLO, "flo", gk=GK1, trail=chop3d.T_RELEASE < tau < 2.0); contact_ring(im, cam, ROME, tau)
     head_q(im, cam, ROME.att(tau), u)
     KT.tifo(im, "ROME · 17 FEB 2016 · 57'", 560, 250, size=36, bg=WHITE, edge=YEL, name="rt")
     for j, (w_, txt) in enumerate((("run", "SAME RUN"), ("defender", "SAME DEFENDER NEXT TO HIM"))):
         k_ = t - wt("L32", w_)
-        if k_ > 0 and t < S("L33"): KT.tifo(im, txt, 1400, 300 + j * 100, size=40, bg=WHITE, edge=YEL, s=KT.pop(k_), name="r" + str(j))
+        if k_ > 0 and t < min(S("L33"), cine_t(-0.2, T_RO, 0.42)): KT.tifo(im, txt, 1400, 300 + j * 100, size=40, bg=WHITE, edge=YEL, s=KT.pop(k_), name="r" + str(j))   # off before the push-in
     kg = t - wt("L33", "ground")
     if kg > 0: KT.stamp(im, "DEFENDER DOWN", kg, 1450, 330, size=52, bg=RED)
     kc = t - wt("L33", "corner")
     if kc > 0: KT.stamp(im, "TOP CORNER", kc, 1450, 450, size=52, bg=YEL, fg=INK)
-    im = slowmo_fx(im, slow_amt(tau), t); illus(im); return im
-sfx(T_RO - 1.05, "slowmo", 0.8); sfx(T_RO - 0.02, "touch", 0.9)
-for _x in np.arange(T_RO, T_RO + 6, 0.02):
-    if rome_tau(_x) > 0.72: sfx(_x, "slide", 0.8); break
-for _x in np.arange(T_RO, T_RO + 8, 0.02):
-    if rome_tau(_x) > ROME.shot[0] + ROME.shot[2]: sfx(_x, "net", 0.6); break
+    im = slowmo_fx(im, cine_slow(tau, 0.42), t); illus(im); return im
+cine_sfx(ROME, T_RO, pre=0.42)
 sfx(T_REVEAL - 1.6, "riser", 0.6); sfx(T_REVEAL - 0.02, "impact", 0.7)
 @scene(S("L34") - 0.95, "reveal")
 def s_reveal(t, u, span):
@@ -989,9 +1148,10 @@ def scene_pic(i, T):
     return im
 def frame(T):
     BOX.clear(); i = scene_idx(T)
-    if i + 1 < len(SC) and T > SC[i + 1]["start"] - TR:
+    if i + 1 < len(SC) and T > SC[i + 1]["start"] - TR and SC[i]["name"] != "open3d":
         q = (T - (SC[i + 1]["start"] - TR)) / TR; A = scene_pic(i, T); B = scene_pic(i + 1, T); im = Image.blend(A, B, sstep(0, 1, q))
     else: im = scene_pic(i, T)
+    im = body_wipe(im, T)
     im, card = chapter_card(im, T)
     top_bar(im, T)
     if card: caption(im, T)
@@ -1038,8 +1198,24 @@ def listing():
     for n, (a, b, nm) in CARD.items(): print(f"card {nm}: {a:.2f}-{b:.2f}")
     print(f"{len(SC)} scenes, total {TOTAL:.1f} s, {bad} under 1.2 s")
 
+def cine_report():
+    for nm, sim, th, pre, a, b in (("open3d", KONSA, T_TOUCH, 1.0, 0.0, SB[1]), ("gvardiol3d", GVAR, T_GV, 1.0, wt("L12", "Thirty") - 0.1, S("L13") - 0.1),
+                                   ("rome_sil", ROME, T_RO, 0.42, S("L32") - 0.1, wt("L34", "Cristiano") - 0.95)):
+        row = [f"{k}={cine_t(v, th, pre):.2f}" for k, v in (("slow-in", -0.30), ("push", chop3d.T_PUSH), ("touch", chop3d.T_CONTACT), ("release", chop3d.T_RELEASE),
+                                                       ("orbit-end", 0.10), ("full-speed", 0.42), ("skid", chop3d.T_SKID), ("land", chop3d.T_LAND))]
+        if sim.shot: row.append(f"net={cine_t(sim.shot[0] + sim.shot[2], th, pre):.2f}")
+        print(f"{nm} [{a:.2f}-{b:.2f}] tau at start {cine_tau(a, th, pre):.2f}, at end {cine_tau(b, th, pre):.2f}: " + " ".join(row))
 if __name__ == "__main__":
     os.makedirs(SCR, exist_ok=True)
+    if "--cine" in ARGS: cine_report()
+    if "--clipsheet" in ARGS:          # a frame-by-frame sheet of a stretch: --clipsheet a b fps name
+        a_, b_, fps_, nm = float(ARGS[ARGS.index("--clipsheet") + 1]), float(ARGS[ARGS.index("--clipsheet") + 2]), float(ARGS[ARGS.index("--clipsheet") + 3]), ARGS[ARGS.index("--clipsheet") + 4]
+        ts = list(np.arange(a_, b_ + 1e-6, 1 / fps_)); cols, w, h = 4, 480, 270; per = 24
+        for pg in range(0, len(ts), per):
+            S_ = Image.new("RGB", (cols * w, ((min(per, len(ts) - pg) + cols - 1) // cols) * (h + 26)), (16, 16, 16)); d_ = ImageDraw.Draw(S_)
+            for n, tt in enumerate(ts[pg:pg + per]):
+                x, y = (n % cols) * w, (n // cols) * (h + 26); S_.paste(frame(tt).resize((w, h), Image.BILINEAR), (x, y + 26)); d_.text((x + 6, y + 2), f"{tt:7.2f}s", font=PX(18), fill=YEL)
+            fn = f"{SCR}/clip_{nm}_{pg // per + 1}.jpg"; S_.save(fn, quality=85); print(fn)
     if "--list" in ARGS: listing()
     if "--events" in ARGS:
         json.dump(sorted(SFXEV), open(REC + "/sfx_events.json", "w"), indent=0); print(len(SFXEV), "sound cues ->", REC + "/sfx_events.json")
