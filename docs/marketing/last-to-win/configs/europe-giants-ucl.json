@@ -5,8 +5,8 @@
  "theme": "champions-league",
  "mode": "win",
  "title": [
-  "EUROPE'S 20 GIANTS",
-  "LAST TO STAY WINS THE UCL"
+  "LAST TO STAY WINS THE UCL",
+  "LEGEND EDITION"
  ],
  "end_pill": "WIN THE CHAMPIONS LEAGUE!",
  "teams": [
@@ -101,12 +101,12 @@
   "PSG"
  ],
  "cover_title": [
-  "EUROPE'S 20 GIANTS",
-  "LAST TO STAY WINS THE UCL"
+  "LEGEND EDITION",
+  "WHO WINS THE UCL?"
  ],
  "cover_pill": "20 CLUBS  ·  1 WINNER",
  "cover_question": "WHO'S YOUR PICK?",
- "caption": "Europe's 20 biggest clubs, one ring. The last one left wins the Champions League 🏆 Who's your pick? 👇 #Football #Football #Knowitball",
+ "caption": "Legend edition: Europe's 20 biggest clubs, one ring. The last one left wins the Champions League 🏆 Who's your pick? 👇 #Football #Football #Knowitball",
  "exit_pill": "OUT · {name}",
  "trophy": "trophies/champions-league.png"
 }

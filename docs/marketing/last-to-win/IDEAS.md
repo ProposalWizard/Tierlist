@@ -1,6 +1,6 @@
 # Last to win: every idea (made by ideas.py; do not edit by hand)
 
-48 ready to build, 0 of them crazy (0%). 14 more need faces or data first.
+44 ready to build, 0 of them crazy (0%). 14 more need faces or data first.
 
 | id | Frame.io folder | title | teams | |
 |---|---|---|---|---|
@@ -19,7 +19,7 @@
 | europa-league-winner | Europa League/Win | THE LAST TO STAY WINS THE EUROPA LEAGUE | 36 |  |
 | world-cup-2030-winner | World Cup/Win | THE LAST TO STAY WINS WORLD CUP 2030 | 48 |  |
 | premier-league-sacked | Premier League/Sacked | THE LAST TO STAY SACKS THEIR MANAGER | 20 |  |
-| europe-giants-ucl | Mash-ups/Win | EUROPE'S 20 GIANTS LAST TO STAY WINS THE UCL | 20 |  |
+| europe-giants-ucl | Mash-ups/Win | LAST TO STAY WINS THE UCL LEGEND EDITION | 20 |  |
 | europe-giants-relegated | Mash-ups/Relegation | ONE OF EUROPE'S GIANTS GETS RELEGATED | 20 |  |
 | efl-best-club | EFL/Best | ALL 72 EFL CLUBS THE LAST TO STAY IS THE BEST | 72 |  |
 | ucl-winners-greatest | Champions League/Greatest club | EVERY CHAMPIONS LEAGUE WINNER LAST TO STAY IS THE GREATEST | 24 |  |
@@ -32,12 +32,8 @@
 | premier-league-points-deduction | Premier League/Points deduction | THE LAST TO STAY GETS A 100 POINT DEDUCTION | 20 |  |
 | premier-league-invincible | Premier League/Invincible | THE LAST TO STAY GOES THE SEASON UNBEATEN | 20 |  |
 | premier-league-billion-january | Premier League/Transfer window | THE LAST TO STAY SPENDS £1 BILLION IN JANUARY | 20 |  |
-| premier-league-mourinho | Premier League/New manager | THE LAST TO STAY HIRES JOSÉ MOURINHO | 20 |  |
-| premier-league-loses-star-saudi | Premier League/Transfer window | THE LAST TO STAY LOSES ITS STAR TO SAUDI | 20 |  |
 | fa-cup-winner | FA Cup/Win | THE LAST TO STAY WINS THE FA CUP | 24 |  |
 | champions-league-banned | Champions League/Banned | THE LAST TO STAY GETS BANNED FROM EUROPE | 36 |  |
-| europe-giants-haaland | Mash-ups/Transfer | EUROPE'S 20 GIANTS SIGNS ERLING HAALAND | 20 |  |
-| europe-giants-treble | Mash-ups/Treble | EUROPE'S 20 GIANTS WINS THE TREBLE | 20 |  |
 | championship-hollywood | Championship/Takeover | THE LAST TO STAY GETS BOUGHT BY HOLLYWOOD | 24 |  |
 | championship-relegated | Championship/Relegation | THE LAST TO STAY DROPS TO LEAGUE ONE | 24 |  |
 | league-one-promoted | League One/Promotion | THE LAST TO STAY GETS PROMOTED | 24 |  |

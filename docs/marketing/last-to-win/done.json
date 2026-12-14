@@ -1,4 +1,16 @@
 {
+ "_versions": {
+  "bundesliga-relegated": 1,
+  "europe-giants-relegated": 1,
+  "la-liga-relegated": 1
+ },
+ "bundesliga-relegated": {
+  "last": "DORTMUND",
+  "length": 31.31,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/1a07e3c2-8fc1-47e2-924d-603b821e0871",
+  "name": "The Last To Stay Gets Relegated - Dortmund",
+  "seed": 98
+ },
  "championship-promoted": {
   "last": "WEST HAM",
   "length": 30.51,

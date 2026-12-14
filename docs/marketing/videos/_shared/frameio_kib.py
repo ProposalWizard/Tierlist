@@ -13,7 +13,7 @@ Run with the frameio-mcp python (needs the Frame.io login: skill `frameio-login`
                                      a name that starts the same as an old one, up to " - vN", stacks on it
   $PY $T sched <YYYY-MM-DD> <file> "<HH:MM - Name>" ["caption"]   a static into Knowitball/Upload Schedule/<date>/
                                      (Harry, 12 Dec 2026), the caption as a comment starting "CAPTION:"
-  $PY $T lib "<Competition>/<Bucket>" <video> "<Name>" <cover> ["caption"]   a last-to-win video and its cover into
+  $PY $T lib <video> "<Name>" <cover> ["caption"]   a last-to-win video and its cover into
                                      Knowitball/Short Form/Bank/Last To Win/<Competition>/<Bucket>/ (Harry, 14 Dec 2026); the cover
                                      sits beside the video as "<Name> - COVER", the caption is a "CAPTION:" comment on the video
   $PY $T todo                         every open comment (not ticked done) in Knowitball
@@ -67,6 +67,24 @@ async def upload(fr, parent, path, name, stack=True):
             target = (await fr.sdk.version_stacks.create(A, parent, data=VersionStackCreateParamsData(file_ids=[old.id, fid]))).data.id
     print('VIEW', f'https://next.frame.io/project/{PROJECT}/view/{fid}')
     print('SHARE', await share(fr, target, name))
+
+async def attach(fr, file_id, path, text):
+    """a comment on a file with a picture attached (Harry 14 Dec: "each video's cover goes in that video's comments")"""
+    import httpx
+    from frameio.comments import CreateCommentParamsData
+    from frameio import AttachmentInput
+    c = (await fr.sdk.comments.create(A, file_id, data=CreateCommentParamsData(text=text))).data
+    data = open(path, 'rb').read(); mt = 'image/jpeg' if path.lower().endswith(('.jpg', '.jpeg')) else 'image/png'
+    at = (await fr.sdk.comments.create_attachment(A, c.id, data=AttachmentInput(file_size=len(data), media_type=mt, name=os.path.basename(path)))).data
+    off = 0
+    async with httpx.AsyncClient(timeout=120) as h:
+        urls = at.upload_urls if isinstance(at.upload_urls, list) else [at.upload_urls]
+        step = -(-len(data) // len(urls))
+        for u in urls:
+            url = u if isinstance(u, str) else u.url; n = (getattr(u, 'size', None) if not isinstance(u, str) else None) or step
+            part = data[off:off + n]; off += len(part)
+            r = await h.put(url, content=part, headers={'Content-Type': mt, 'x-amz-acl': 'private'}); r.raise_for_status()
+    return c.id
 
 async def walk(fr, parent, path=''):
     async for a in await fr.sdk.folders.index(A, parent):
@@ -133,14 +151,22 @@ async def main(cmd, *args):
         if len(args) > 3: await fr.sdk.comments.create(A, fid, data=CreateCommentParamsData(text=f'CAPTION: {args[3]}'))
         print('VIEW', f'https://next.frame.io/project/{PROJECT}/view/{fid}')
     elif cmd == 'lib':
+        # lib <video> "<name>" <cover> ["caption"]: Short Form/Bank/Last To Win/ (one folder, Harry 14 Dec); a name that matches an
+        # older file up to " - v<n>" stacks on it as a new version; the cover goes in a "COVER" comment, the caption in a "CAPTION:" one
         from frameio.comments import CreateCommentParamsData
-        where, video, name, cov = args[:4]
+        video, name, cov = args[:3]
         d = await folder(fr, await folder(fr, await folder(fr, kb, 'Short Form'), 'Bank'), 'Last To Win')
-        for part in where.split('/'): d = await folder(fr, d, part)
-        up = await upload_local_file(fr, A, d, video, name=name + os.path.splitext(video)[1])
+        old = None
+        async for a in await fr.sdk.folders.index(A, d):
+            if a.type in ('file', 'version_stack') and key(a.name) == key(name): old = a
+        up = await upload_local_file(fr, A, d, video, name=name)
         fid = up['id'] if isinstance(up, dict) else getattr(up, 'id', None) or up.data.id
-        if len(args) > 4: await fr.sdk.comments.create(A, fid, data=CreateCommentParamsData(text=f'CAPTION: {args[4]}'))
-        await upload_local_file(fr, A, d, cov, name=name + ' - COVER' + os.path.splitext(cov)[1])
+        if old is not None:
+            await asyncio.sleep(3)
+            if old.type == 'version_stack': await fr.sdk.files.move(A, fid, data=FileMoveParamsData(parent_id=old.id))
+            else: await fr.sdk.version_stacks.create(A, d, data=VersionStackCreateParamsData(file_ids=[old.id, fid]))
+        if len(args) > 3: await fr.sdk.comments.create(A, fid, data=CreateCommentParamsData(text=f'CAPTION: {args[3]}'))
+        await attach(fr, fid, cov, 'COVER (attached)')
         print('VIEW', f'https://next.frame.io/project/{PROJECT}/view/{fid}')
     elif cmd == 'libfile':   # libfile "<Competition>/<Bucket>" <file> "<name>": one more file into a last-to-win folder (a new cover)
         where, path, name = args[:3]
@@ -159,7 +185,8 @@ async def main(cmd, *args):
         # uploaded ones, ones yet to go live can be called bank"); retire <file id>: replaced, never posted -> Short Form/Bank/Not used.
         # Either way the "<name> - COVER" beside it moves too.
         sf = await folder(fr, kb, 'Short Form')
-        ar = await folder(fr, sf, 'Archive') if cmd == 'archive' else await folder(fr, await folder(fr, sf, 'Bank'), 'Not used')
+        src_series = (await fr.sdk.folders.show(A, (await fr.sdk.files.show(A, args[0])).data.parent_id)).data.name   # keep the series folder
+        ar = await folder(fr, await folder(fr, sf, 'Archive'), src_series)
         fl = (await fr.sdk.files.show(A, args[0])).data; base = os.path.splitext(fl.name)[0]
         async for a in await fr.sdk.folders.index(A, fl.parent_id):
             if a.id == fl.id or a.name.startswith(base + ' - COVER'):
@@ -169,7 +196,7 @@ async def main(cmd, *args):
         async for where, a in walk(fr, kb):
             if getattr(a, 'type', 'file') != 'file': continue
             async for c in await fr.sdk.comments.index(A, a.id):
-                if c.completed_at is None and not c.text.startswith(('TITLE:', 'CAPTION:', 'UPLOAD COPY', 'QUIZ')):
+                if c.completed_at is None and not c.text.startswith(('TITLE:', 'CAPTION:', 'COVER', 'UPLOAD COPY', 'QUIZ')):
                     n += 1; print(f'{c.id} | {where}/{a.name} | {c.timestamp} | {c.text}')
         print(f'{n} open')
     elif cmd == 'note':

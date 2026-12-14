@@ -30,8 +30,10 @@ competition ... we should never have to generate one of these videos again until
 - **Sound:** v51's (ticks, marimba notes, bells, a pop per exit); no crowd cheers or stock effects (RUL-KIB-010).
 
 ## Frame.io
-`Knowitball/Short Form/Bank/Last To Win/<Competition>/<Bucket>/` - the video, its cover beside it as "<name> - COVER", and the
-caption as a "CAPTION:" comment on the video (`frameio_kib.py lib`).
+`Knowitball/Short Form/Bank/Last To Win/` - every last-to-win video in ONE folder, named `006 - <Competition> - <Title> - Short - v<n> - 9x16`.
+A remake is the next v<n>, stacked on the old file. Its cover is attached to a "COVER" comment on the video; the caption is a
+"CAPTION:" comment; "RESULT:" says who was left (`frameio_kib.py lib`). Once posted: `frameio_kib.py archive <id>` ->
+`Short Form/Archive/Last To Win/`. Engagement videos made per platform carry IG/FB/TT/YT in the name (NAMING.md).
 
 ## Make one
 ```
@@ -44,6 +46,5 @@ New container: fonts `.recordings/fonts/Poppins-{Bold,ExtraBold}.ttf` (google/fo
 ESPN) and re-render that league's ids (delete them from done.json first).
 
 ## Scheduling a short (Harry, 14 Dec 2026)
-- **Bank** = made, not live yet: `Short Form/Bank/Last To Win/...` (every video, with its cover). Replaced, never posted: `Short Form/Bank/Not used/` (`frameio_kib.py retire <id>`).
-- **Archive** = gone live (Harry 14 Dec: "'archive' are the uploaded ones, ones yet to go live can be called bank"): once posted, `frameio_kib.py archive <id>`.
+- **Bank** = made, not live yet; **Archive** = gone live (Harry 14 Dec: "'archive' are the uploaded ones, ones yet to go live can be called bank").
 - Going out on a day: also copy into `Knowitball/YouTube Long Form/Upload Schedule/2026 W51 (Mon 14 – Sun 20 Dec)/<Mon 14 Dec>/Short form/` (the long-form chat's layout).
