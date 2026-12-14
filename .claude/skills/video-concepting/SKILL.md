@@ -12,6 +12,14 @@ Tool: `scripts/marketing/concept-research/signal.py` (public YouTube search + au
 
 **Read `praise-log.md` first** (Harry's praise and criticism of past concept rounds, newest first). Append his next reaction there in the same commit.
 
+## 0. THE SATURATION GATE - before ANY script, build or recording (Harry, 14 Dec 2026)
+Harry, after the Ronaldo niche pull: *"THIS is why research is SO important - here you can see that I was about to spend time on a concept which is EXTREMELY saturated ... niches are getting eaten up and we need to find the gaps - u can also see what video thumbnails BANGED and if u can access transcripts that too - this is an important step of every video"*.
+1. Pull the niche (`docs/marketing/videos/_shared/yt_niche.py`, 20+ searches incl. the exact title, the format, the player, and non-football versions of the format).
+2. Count the competition: how many videos on this exact idea, how many in the last 30 days, their median views and views/day. Example that failed the gate: "What If You Were Born as Cristiano Ronaldo?" = 41 videos from 39 channels, 40 under 30 days old, median 100 views, 38 identical titles (v42, 14 Dec).
+3. Find what BANGED: the outliers (views/day, views ÷ subs), their thumbnails on a contact sheet (`yt_niche_sheet.py`), and their transcripts where we can get them (hook, structure, length).
+4. Verdict, written before anything is built: GAP (go), CROWDED BUT WE HAVE AN EDGE (name it), or SATURATED (change the angle, the player or the story form, then re-run the gate).
+5. Only then: script, thumbnail lab, build.
+
 ## 1. The four questions (answer all four before an idea is "on")
 
 | # | Question | How to measure | Command |

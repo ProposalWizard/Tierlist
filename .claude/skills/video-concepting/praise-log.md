@@ -9,6 +9,7 @@ Whenever Harry praises or criticises concept research (signals, gap, title + thu
 
 | Date | Kind | Harry's exact words | Output | File / link |
 |---|---|---|---|---|
+| 14 Dec | PRAISE (method) + RULE | "THIS is why research is SO important - here you can see that I was about to spend time on a concept which is EXTREMELY saturated ... niches are getting eaten up and we need to find the gaps - u can also see what video thumbnails BANGED and if u can access transcripts that too - this is an important step of every video" | v42 Ronaldo niche pull (41 identical videos) | `v42-born-ronaldo/thumbnail-research.md` |
 | 14 Dec | CRITICISM | "there are ai faceless videos with this exact niche - u used the same two thumbnails for research every time and never changed ur paremeters" | v42 Ronaldo niche research | `v42-born-ronaldo/niche-queries.json` |
 | 12 Dec | CRITICISM | "have you actually analysed youtube videos or do I need to go and manuall ydownload ofr you to look at" | v54 reference research | `v54-city-chelsea-live/research/` |
 | 11 Dec | PRAISE | "I really love this new level of research, I will give my manual feedback on this shortly, I do think some of it is the wrong order/could be better" | v50 Dele concept research | `v50-dele/concept.md` |
