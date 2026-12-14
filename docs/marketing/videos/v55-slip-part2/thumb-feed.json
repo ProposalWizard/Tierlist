@@ -2,8 +2,8 @@
  "tab": "v55 Bellingham",
  "video": "Why Is Bellingham Always On The Floor? (long, about 3:40)",
  "slug": "v55-slip-part2",
- "media": ".recordings/thumbs/v55-slip-part2",
- "note": "Part 1 (Cunha) got 6.2% from people who already cared about Cunha. This one must work for strangers, so Bellingham leads, not Cunha. We have no real photo of him on the grass, so the face and the words carry 'the floor'.",
+ "media": ".recordings/thumbs/v55-slip-part2/lab",
+ "note": "Rebuilt 14 Dec with the thumbnail-lab skill: niche research first, then R1 copies of our Cunha thumbnail (6.2%), R2 exact copies of the niche's winners, R3 the words. R0 is the first freestyle round, kept for comparison. Rows: 4 real niche videos around ours, a different 4 every row. No Higgsfield, no AI faces.",
  "titles": [
   {
    "text": "Why Is Bellingham Always On The Floor?",
@@ -39,8 +39,194 @@
  "len": "3:40",
  "thumbs": [
   {
+   "id": "k1",
+   "idea": "R1: Cunha copy: THE SLIP / PART 2, Bellingham as the new face. Copies: thumb_C.jpg (6.2%).",
+   "text": [
+    {
+     "t": "THE SLIP|PART 2"
+    },
+    {
+     "t": "BELLINGHAM"
+    }
+   ],
+   "made_by": "docs/marketing/videos/v55-slip-part2/thumbs/build.py"
+  },
+  {
+   "id": "k2",
+   "idea": "R1: Cunha copy with the title's words: ALWAYS ON THE FLOOR / EXPLAINED. Copies: thumb_C.jpg.",
+   "text": [
+    {
+     "t": "ALWAYS ON|THE FLOOR"
+    },
+    {
+     "t": "EXPLAINED"
+    }
+   ],
+   "made_by": "docs/marketing/videos/v55-slip-part2/thumbs/build.py"
+  },
+  {
+   "id": "k3",
+   "idea": "R1: Cunha copy for part-1 viewers: Bellingham big, Cunha on the grass small. Copies: thumb_C.jpg + v55 d.",
+   "text": [
+    {
+     "t": "NOT JUST|CUNHA"
+    },
+    {
+     "t": "THE SLIP PART 2"
+    }
+   ],
+   "made_by": "docs/marketing/videos/v55-slip-part2/thumbs/build.py"
+  },
+  {
+   "id": "k4",
+   "idea": "R1: Cunha copy, the pointing photo (Real Madrid kit): THE BELLINGHAM SLIP. Copies: thumb_C.jpg.",
+   "text": [
+    {
+     "t": "THE BELLINGHAM|SLIP"
+    },
+    {
+     "t": "EXPLAINED"
+    }
+   ],
+   "made_by": "docs/marketing/videos/v55-slip-part2/thumbs/build.py"
+  },
+  {
+   "id": "k5",
+   "idea": "R1: Cunha copy, real face + our 3D landing as a slanted panel. Copies: thumb_C.jpg + thumb_A (pitch).",
+   "text": [
+    {
+     "t": "ALWAYS ON|THE FLOOR"
+    },
+    {
+     "t": "EXPLAINED"
+    }
+   ],
+   "made_by": "docs/marketing/videos/v55-slip-part2/thumbs/build.py"
+  },
+  {
+   "id": "q1",
+   "idea": "R2: Copy The Football Story (30x subs): huge face left, two-line claim, red rule. Copies: Sr_DxA03qyc 'HE IS F*CKED'.",
+   "text": [
+    {
+     "t": "ALWAYS"
+    },
+    {
+     "t": "DOWN"
+    }
+   ],
+   "made_by": "docs/marketing/videos/v55-slip-part2/thumbs/build.py"
+  },
+  {
+   "id": "q2",
+   "idea": "R2: Copy The Pressing Question (15x): one giant word behind the head. Copies: eKbS6eEhDCQ 'ABSURD'.",
+   "text": [
+    {
+     "t": "FLOOR"
+    }
+   ],
+   "made_by": "docs/marketing/videos/v55-slip-part2/thumbs/build.py"
+  },
+  {
+   "id": "q3",
+   "idea": "R2: Copy Number 9 (37x): the match picture (our Euro 2024 overhead kick), words across the top. Copies: pSDzZXdJqo4 'WHEN HE WAS SCARY'.",
+   "text": [
+    {
+     "t": "NOBODY LANDS THIS"
+    }
+   ],
+   "made_by": "docs/marketing/videos/v55-slip-part2/thumbs/build.py"
+  },
+  {
+   "id": "q4",
+   "idea": "R2: Copy BEYOND THE NINETY (132x): the scene, sides smeared, yellow underline. Copies: xjlpTj2dO2Q 'WHY NOBODY COULD STOP HIM'.",
+   "text": [
+    {
+     "t": "WHY HE'S ALWAYS"
+    },
+    {
+     "t": "DOWN"
+    }
+   ],
+   "made_by": "docs/marketing/videos/v55-slip-part2/thumbs/build.py"
+  },
+  {
+   "id": "q5",
+   "idea": "R2: Copy ZTH 'THE TRICK' (373k): our 3D figure, red ring on the centre dot, arrow, face right. Copies: g6KL4pQ2wfc 'THE TRICK'.",
+   "text": [
+    {
+     "t": "THE"
+    },
+    {
+     "t": "SLIP"
+    }
+   ],
+   "made_by": "docs/marketing/videos/v55-slip-part2/thumbs/build.py"
+  },
+  {
+   "id": "q6",
+   "idea": "R2: Copy CHEAT CODE (87k): two players, words split left and right. Copies: IB4UynR66no 'CHEAT CODE'.",
+   "text": [
+    {
+     "t": "HIM"
+    },
+    {
+     "t": "TOO"
+    }
+   ],
+   "made_by": "docs/marketing/videos/v55-slip-part2/thumbs/build.py"
+  },
+  {
+   "id": "q7",
+   "idea": "R2: Copy Tifo (navy, grey photo, yellow blocks). Copies: Tifo Football house style.",
+   "text": [
+    {
+     "t": "THE SLIP"
+    },
+    {
+     "t": "WHY THE BEST FALL"
+    }
+   ],
+   "made_by": "docs/marketing/videos/v55-slip-part2/thumbs/build.py"
+  },
+  {
+   "id": "v1",
+   "idea": "R3: Cunha layout, words: ON PURPOSE?. Copies: k2.",
+   "text": [
+    {
+     "t": "ON|PURPOSE?"
+    },
+    {
+     "t": "THE SLIP PART 2"
+    }
+   ],
+   "made_by": "docs/marketing/videos/v55-slip-part2/thumbs/build.py"
+  },
+  {
+   "id": "v2",
+   "idea": "R3: Cunha layout, words: ALWAYS DOWN (2 words, the counts say 1-3). Copies: k2.",
+   "text": [
+    {
+     "t": "ALWAYS|DOWN"
+    },
+    {
+     "t": "EXPLAINED"
+    }
+   ],
+   "made_by": "docs/marketing/videos/v55-slip-part2/thumbs/build.py"
+  },
+  {
+   "id": "v3",
+   "idea": "R3: Cunha layout, no box: one claim, white. Copies: k2.",
+   "text": [
+    {
+     "t": "FALLING|IS THE|SKILL"
+    }
+   ],
+   "made_by": "docs/marketing/videos/v55-slip-part2/thumbs/build.py"
+  },
+  {
    "id": "a_always_down",
-   "idea": "The hard stare, huge, + the title in 2 words",
+   "idea": "R0, first freestyle round (no research): The hard stare, huge, + the title in 2 words",
    "bg": [
     "#0b1f45",
     "#02050c"
@@ -81,7 +267,7 @@
   },
   {
    "id": "b_on_purpose",
-   "idea": "Grey face, red words: the accusation as a question",
+   "idea": "R0, first freestyle round (no research): Grey face, red words: the accusation as a question",
    "bg": "#0a0a0b",
    "layers": [
     {
@@ -113,7 +299,7 @@
   },
   {
    "id": "c_floor_under",
-   "idea": "A giant FLOOR behind his head, magazine-cover style",
+   "idea": "R0, first freestyle round (no research): A giant FLOOR behind his head, magazine-cover style",
    "bg": [
     "#f2f2ee",
     "#cfd3d8"
@@ -149,7 +335,7 @@
   },
   {
    "id": "d_not_just_cunha",
-   "idea": "Bellingham big + Cunha on the grass small: part 2 for part-1 fans",
+   "idea": "R0, first freestyle round (no research): Bellingham big + Cunha on the grass small: part 2 for part-1 fans",
    "bg": [
     "#2b0a0d",
     "#050304"
@@ -189,7 +375,7 @@
   },
   {
    "id": "e_arms_wide",
-   "idea": "His real celebration, arms wide: the star, not the slip",
+   "idea": "R0, first freestyle round (no research): His real celebration, arms wide: the star, not the slip",
    "bg": [
     "#5a2bd6",
     "#160638"
@@ -222,7 +408,7 @@
   },
   {
    "id": "f_why",
-   "idea": "Extreme crop on the eyes + one giant WHY?",
+   "idea": "R0, first freestyle round (no research): Extreme crop on the eyes + one giant WHY?",
    "bg": "#000000",
    "layers": [
     {
@@ -255,7 +441,7 @@
   },
   {
    "id": "g_pointing",
-   "idea": "Bellingham pointing out of the frame: your eye follows his arm to the words",
+   "idea": "R0, first freestyle round (no research): Bellingham pointing out of the frame: your eye follows his arm to the words",
    "bg": [
     "#0e3d24",
     "#03100a"
@@ -284,7 +470,7 @@
   },
   {
    "id": "h_bright",
-   "idea": "Bright yellow ground, black words: the loudest square in the feed",
+   "idea": "R0, first freestyle round (no research): Bright yellow ground, black words: the loudest square in the feed",
    "bg": "#ffd400",
    "layers": [
     {
@@ -315,7 +501,7 @@
   },
   {
    "id": "i_stamp",
-   "idea": "Red rubber stamp over a calm face: a verdict to argue with",
+   "idea": "R0, first freestyle round (no research): Red rubber stamp over a calm face: a verdict to argue with",
    "bg": [
     "#1a1d22",
     "#050607"
@@ -345,7 +531,7 @@
   },
   {
    "id": "j_best_when_down",
-   "idea": "Face left, words right: the video's claim, bold and short",
+   "idea": "R0, first freestyle round (no research): Face left, words right: the video's claim, bold and short",
    "bg": [
     "#e8edf5",
     "#b8c4d6"
@@ -382,16 +568,53 @@
  ],
  "top3": [
   {
-   "id": "a_always_down",
-   "reason": "The title's question answered in 2 words next to the sharpest, biggest face; navy and yellow read clearly on a dark feed."
+   "id": "k2",
+   "reason": "Our Cunha thumbnail copied exactly, with the title's own words. Part 1 is number 3 in this niche by views a day (47x subs), so part 2 should look like it. Weakness: 5 words (4+ words do worst). Fix: v2 ALWAYS DOWN."
   },
   {
-   "id": "c_floor_under",
-   "reason": "The most different look in the feed: a light card with a giant red word behind him. Strangers get the topic before they read the title."
+   "id": "q1",
+   "reason": "Copy of The Football Story (30x subs): his face huge, ALWAYS / DOWN in red and white. The face is the biggest thing in the row at 360 px. Weakness: reads like a scandal video. Fix: k2 is the calmer twin."
   },
   {
-   "id": "b_on_purpose",
-   "reason": "Grey face and red question: an accusation people want to argue with, which pulls clicks and comments."
+   "id": "q2",
+   "reason": "Copy of the giant word behind the head (DANGER 7x, BELLINGHAM 10x in this niche): FLOOR, the one idea no rival shows. Weakness: one word, so the title must carry the 'why'. Fix: pair with title 1."
   }
- ]
+ ],
+ "niche": {
+  "pools": [
+   "niche",
+   "outliers"
+  ],
+  "per_pool": [
+   30,
+   15
+  ],
+  "n": 4,
+  "search": "raw/00.json",
+  "query": "why is bellingham always on the floor",
+  "at": 2,
+  "date": "14 Dec 2026",
+  "rows": 10,
+  "sheets": {
+   "niche": "Top 30 of the niche (Bellingham, falls, slips, dives, explained), by views a day",
+   "outliers": "Top 30 by views per subscriber (channels with 300+ subs)",
+   "format": "The same format outside football (NBA flops, physics of falling)"
+  },
+  "findings": [
+   "277 long videos: 122 from 12 of our 30 searches, plus 155 from the Mbappé pull's shared searches (Cunha, why footballers fall, flops, explained). Apify stopped the other 18 searches: the account's monthly limit is used up.",
+   "150 on topic, median 37,446 views and 237 views a day; 36 under 30 days old. Big channels (CBS, ESPN, Sky, the clubs) take 13 of the top 30, with no words or broadcast graphics.",
+   "Counted by hand on the top 30: real photo 27, drawn 3 (Football Larper, Football Elevation 128x, Tifo). Words: 1-3 on 16, 4 or more on 5, none on 9.",
+   "Bellingham on the floor: only 3 of 30 (a dive clip, 'PENALTY OR DIVE?' 50x, one on the floor with a defender). Nobody owns 'the floor' look yet.",
+   "One giant word behind the head: 3 of 30 (DANGER 7x, BELLINGHAM 10x, SCARY 2x). Huge face + two-line claim: The Football Story 30x. Face + red question box: Buster 29x.",
+   "Our own Cunha thumbnail is number 3 of the whole niche by views a day (35K a day, 47x subs). The format already works here."
+  ],
+  "brief": [
+   "Start from our Cunha thumbnail: same black, same word place, same green box. Part 2 should look like part 1.",
+   "Bellingham's real face, big, in the England shirt (the Euro 2024 overhead kick is the video's big moment).",
+   "1-3 words, the floor idea in words, because no rival shows him on the floor.",
+   "Copy the niche winners exactly: The Football Story, the giant word, Number 9, BEYOND THE NINETY, ZTH, CHEAT CODE, Tifo.",
+   "Our 3D drawings are for tests only (Harry, 12 Dec: 'no 3d models in thumb').",
+   "Test every option at 360 px between 4 real niche videos, a different 4 each row, and in the real search page."
+  ]
+ }
 }

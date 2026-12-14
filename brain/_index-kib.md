@@ -25,6 +25,7 @@ PRO-KIB-001 | Stat Twins episode for any player-season: write episodes/<player>.
 PRO-KIB-002 | "Update my stats" (Mikey) = read publish_posts results from Supabase and write one doc per post into Mikey's Brain artifact database (collection stats); "post my videos" = post what he sent from Mikey's Brain with scripts/publish/post.mjs. | team,style,brain
 PRO-KIB-003 | Publish has spaces - football (Mikey's Brain), content (Mikey's Brain: Content, artifact Enn1Dd9KwhEkJjvZSJNsxW), kib (team, later); each its own accounts, videos, posts; post.mjs --space; "post my content videos" / "update my content stats" use space content. | team,brain
 PRO-KIB-004 | Every marketing workstream has a skill, an agent and a praise log; load the skill and the praise log before the work; append Harry's praise or criticism to the praise log in the same commit. | client-kib
+PRO-KIB-005 | Every YouTube thumbnail goes through the thumbnail-lab agent and skill - niche research of 400+ videos first, 20-30 options in rounds (a Cunha copy and exact copies of niche winners), a rotating real feed and search test, top 3 to Frame.io, then the real click rate logged. | 
 REF-KIB-001 | Script v01, patch notes 0.1 to 0.3: the first Knowitball short, word for word with its sources. | process,client-kib
 RUL-KIB-001 | Voice: short, cheeky, football-mad, numbers first ("9.8% to 47.6%"). | client-kib
 RUL-KIB-002 | Real game footage only, or marked "ILLUSTRATION" on screen. | client-kib
