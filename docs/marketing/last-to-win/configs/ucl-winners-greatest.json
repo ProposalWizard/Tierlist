@@ -1,0 +1,128 @@
+{
+ "id": "ucl-winners-greatest",
+ "competition": "Champions League",
+ "bucket": "Greatest club",
+ "theme": "champions-league",
+ "mode": "win",
+ "title": [
+  "EVERY CHAMPIONS LEAGUE WINNER",
+  "LAST TO STAY IS THE GREATEST"
+ ],
+ "end_pill": "EUROPE'S GREATEST CLUB!",
+ "teams": [
+  {
+   "name": "REAL MADRID",
+   "img": "badges/86.png"
+  },
+  {
+   "name": "MILAN",
+   "img": "badges/103.png"
+  },
+  {
+   "name": "BAYERN",
+   "img": "badges/132.png"
+  },
+  {
+   "name": "LIVERPOOL",
+   "img": "badges/364.png"
+  },
+  {
+   "name": "BARCELONA",
+   "img": "badges/83.png"
+  },
+  {
+   "name": "AJAX",
+   "img": "badges/139.png"
+  },
+  {
+   "name": "INTER",
+   "img": "badges/110.png"
+  },
+  {
+   "name": "MAN UNITED",
+   "img": "badges/360.png"
+  },
+  {
+   "name": "JUVENTUS",
+   "img": "badges/111.png"
+  },
+  {
+   "name": "BENFICA",
+   "img": "badges/1929.png"
+  },
+  {
+   "name": "CHELSEA",
+   "img": "badges/363.png"
+  },
+  {
+   "name": "FOREST",
+   "img": "badges/393.png"
+  },
+  {
+   "name": "FC PORTO",
+   "img": "badges/437.png"
+  },
+  {
+   "name": "CELTIC",
+   "img": "badges/256.png"
+  },
+  {
+   "name": "HAMBURG",
+   "img": "badges/127.png"
+  },
+  {
+   "name": "FCSB",
+   "img": "badges/484.png"
+  },
+  {
+   "name": "MARSEILLE",
+   "img": "badges/176.png"
+  },
+  {
+   "name": "DORTMUND",
+   "img": "badges/124.png"
+  },
+  {
+   "name": "FEYENOORD",
+   "img": "badges/142.png"
+  },
+  {
+   "name": "VILLA",
+   "img": "badges/362.png"
+  },
+  {
+   "name": "PSV",
+   "img": "badges/148.png"
+  },
+  {
+   "name": "RED STAR",
+   "img": "badges/2290.png"
+  },
+  {
+   "name": "MAN CITY",
+   "img": "badges/382.png"
+  },
+  {
+   "name": "PSG",
+   "img": "badges/160.png"
+  }
+ ],
+ "last": [],
+ "late": [
+  "REAL MADRID",
+  "MILAN",
+  "BAYERN",
+  "LIVERPOOL",
+  "BARCELONA",
+  "AJAX"
+ ],
+ "cover_title": [
+  "EVERY UCL WINNER",
+  "WHO'S THE GREATEST?"
+ ],
+ "cover_pill": "24 CLUBS  ·  1 WINNER",
+ "cover_question": "WHO'S YOUR PICK?",
+ "caption": "Every club that's ever won the Champions League, one ring. The last one left is Europe's greatest club 🏆 Who's your pick? 👇 #Football #Football #Knowitball",
+ "exit_pill": "OUT · {name}",
+ "trophy": "trophies/champions-league.png"
+}

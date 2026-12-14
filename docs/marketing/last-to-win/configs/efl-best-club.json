@@ -1,0 +1,321 @@
+{
+ "id": "efl-best-club",
+ "competition": "EFL",
+ "bucket": "Best",
+ "theme": "championship",
+ "mode": "win",
+ "title": [
+  "ALL 72 EFL CLUBS",
+  "THE LAST TO STAY IS THE BEST"
+ ],
+ "end_pill": "THE EFL'S BEST CLUB!",
+ "teams": [
+  {
+   "name": "BIRMINGHAM",
+   "img": "badges/392.png"
+  },
+  {
+   "name": "BLACKBURN",
+   "img": "badges/365.png"
+  },
+  {
+   "name": "BOLTON",
+   "img": "badges/358.png"
+  },
+  {
+   "name": "BRISTOL CITY",
+   "img": "badges/333.png"
+  },
+  {
+   "name": "BURNLEY",
+   "img": "badges/379.png"
+  },
+  {
+   "name": "CARDIFF",
+   "img": "badges/347.png"
+  },
+  {
+   "name": "CHARLTON",
+   "img": "badges/372.png"
+  },
+  {
+   "name": "DERBY",
+   "img": "badges/374.png"
+  },
+  {
+   "name": "LINCOLN CITY",
+   "img": "badges/314.png"
+  },
+  {
+   "name": "BORO",
+   "img": "badges/369.png"
+  },
+  {
+   "name": "MILLWALL",
+   "img": "badges/391.png"
+  },
+  {
+   "name": "NORWICH CITY",
+   "img": "badges/381.png"
+  },
+  {
+   "name": "PORTSMOUTH",
+   "img": "badges/385.png"
+  },
+  {
+   "name": "PRESTON",
+   "img": "badges/394.png"
+  },
+  {
+   "name": "QPR",
+   "img": "badges/334.png"
+  },
+  {
+   "name": "SHEFFIELD UTD",
+   "img": "badges/398.png"
+  },
+  {
+   "name": "SOUTHAMPTON",
+   "img": "badges/376.png"
+  },
+  {
+   "name": "STOKE",
+   "img": "badges/336.png"
+  },
+  {
+   "name": "SWANSEA",
+   "img": "badges/318.png"
+  },
+  {
+   "name": "WATFORD",
+   "img": "badges/395.png"
+  },
+  {
+   "name": "WEST BROM",
+   "img": "badges/383.png"
+  },
+  {
+   "name": "WEST HAM",
+   "img": "badges/371.png"
+  },
+  {
+   "name": "WOLVES",
+   "img": "badges/380.png"
+  },
+  {
+   "name": "WREXHAM",
+   "img": "badges/352.png"
+  },
+  {
+   "name": "WIMBLEDON",
+   "img": "badges/3802.png"
+  },
+  {
+   "name": "BARNSLEY",
+   "img": "badges/397.png"
+  },
+  {
+   "name": "BLACKPOOL",
+   "img": "badges/346.png"
+  },
+  {
+   "name": "BRADFORD",
+   "img": "badges/387.png"
+  },
+  {
+   "name": "BROMLEY",
+   "img": "badges/3129.png"
+  },
+  {
+   "name": "BURTON ALBION",
+   "img": "badges/2567.png"
+  },
+  {
+   "name": "CAMBRIDGE",
+   "img": "badges/351.png"
+  },
+  {
+   "name": "DONCASTER",
+   "img": "badges/279.png"
+  },
+  {
+   "name": "HUDDERSFIELD",
+   "img": "badges/335.png"
+  },
+  {
+   "name": "LEICESTER",
+   "img": "badges/375.png"
+  },
+  {
+   "name": "LEYTON ORIENT",
+   "img": "badges/309.png"
+  },
+  {
+   "name": "LUTON",
+   "img": "badges/301.png"
+  },
+  {
+   "name": "MANSFIELD",
+   "img": "badges/304.png"
+  },
+  {
+   "name": "MK DONS",
+   "img": "badges/390.png"
+  },
+  {
+   "name": "NOTTS COUNTY",
+   "img": "badges/340.png"
+  },
+  {
+   "name": "OXFORD UTD",
+   "img": "badges/311.png"
+  },
+  {
+   "name": "PETERBOROUGH",
+   "img": "badges/342.png"
+  },
+  {
+   "name": "PLYMOUTH",
+   "img": "badges/307.png"
+  },
+  {
+   "name": "READING",
+   "img": "badges/338.png"
+  },
+  {
+   "name": "SHEFFIELD WED",
+   "img": "badges/399.png"
+  },
+  {
+   "name": "STEVENAGE",
+   "img": "badges/285.png"
+  },
+  {
+   "name": "STOCKPORT",
+   "img": "badges/400.png"
+  },
+  {
+   "name": "WIGAN",
+   "img": "badges/350.png"
+  },
+  {
+   "name": "WYCOMBE",
+   "img": "badges/344.png"
+  },
+  {
+   "name": "ACCRINGTON",
+   "img": "badges/2731.png"
+  },
+  {
+   "name": "BARNET",
+   "img": "badges/280.png"
+  },
+  {
+   "name": "BRISTOL ROVERS",
+   "img": "badges/308.png"
+  },
+  {
+   "name": "CHELTENHAM",
+   "img": "badges/320.png"
+  },
+  {
+   "name": "CHESTERFIELD",
+   "img": "badges/343.png"
+  },
+  {
+   "name": "COLCHESTER",
+   "img": "badges/339.png"
+  },
+  {
+   "name": "CRAWLEY",
+   "img": "badges/2594.png"
+  },
+  {
+   "name": "CREWE",
+   "img": "badges/396.png"
+  },
+  {
+   "name": "EXETER",
+   "img": "badges/324.png"
+  },
+  {
+   "name": "FLEETWOOD TOWN",
+   "img": "badges/3891.png"
+  },
+  {
+   "name": "GILLINGHAM",
+   "img": "badges/389.png"
+  },
+  {
+   "name": "GRIMSBY",
+   "img": "badges/386.png"
+  },
+  {
+   "name": "NEWPORT",
+   "img": "badges/635.png"
+  },
+  {
+   "name": "NORTHAMPTON",
+   "img": "badges/353.png"
+  },
+  {
+   "name": "OLDHAM",
+   "img": "badges/332.png"
+  },
+  {
+   "name": "PORT VALE",
+   "img": "badges/348.png"
+  },
+  {
+   "name": "ROCHDALE",
+   "img": "badges/303.png"
+  },
+  {
+   "name": "ROTHERHAM",
+   "img": "badges/402.png"
+  },
+  {
+   "name": "SALFORD CITY",
+   "img": "badges/4703.png"
+  },
+  {
+   "name": "SHREWSBURY",
+   "img": "badges/302.png"
+  },
+  {
+   "name": "SWINDON",
+   "img": "badges/341.png"
+  },
+  {
+   "name": "TRANMERE",
+   "img": "badges/345.png"
+  },
+  {
+   "name": "WALSALL",
+   "img": "badges/401.png"
+  },
+  {
+   "name": "YORK CITY",
+   "img": "badges/315.png"
+  }
+ ],
+ "last": [],
+ "late": [
+  "WREXHAM",
+  "WEST HAM",
+  "LEICESTER",
+  "SOUTHAMPTON",
+  "SHEFFIELD WED",
+  "BIRMINGHAM",
+  "WOLVES",
+  "DERBY"
+ ],
+ "cover_title": [
+  "ALL 72 EFL CLUBS",
+  "WHO'S THE BEST?"
+ ],
+ "cover_pill": "72 CLUBS  ·  1 WINNER",
+ "cover_question": "WHO'S YOUR PICK?",
+ "caption": "All 72 EFL clubs, one ring. The last one left is the best club in the Football League 🏴󠁧󠁢󠁥󠁮󠁧󠁿 Who's your pick? 👇 #Football #Football #Knowitball",
+ "exit_pill": "OUT · {name}"
+}

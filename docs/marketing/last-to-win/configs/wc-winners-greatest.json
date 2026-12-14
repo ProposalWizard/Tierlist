@@ -1,0 +1,63 @@
+{
+ "id": "wc-winners-greatest",
+ "competition": "World Cup",
+ "bucket": "Greatest nation",
+ "theme": "world-cup",
+ "mode": "win",
+ "title": [
+  "EVERY WORLD CUP WINNER",
+  "LAST TO STAY IS THE GREATEST"
+ ],
+ "end_pill": "THE GREATEST FOOTBALL NATION!",
+ "teams": [
+  {
+   "name": "BRAZIL",
+   "img": "badges/205.png"
+  },
+  {
+   "name": "GERMANY",
+   "img": "badges/481.png"
+  },
+  {
+   "name": "ARGENTINA",
+   "img": "badges/202.png"
+  },
+  {
+   "name": "FRANCE",
+   "img": "badges/478.png"
+  },
+  {
+   "name": "URUGUAY",
+   "img": "badges/212.png"
+  },
+  {
+   "name": "ENGLAND",
+   "img": "badges/448.png"
+  },
+  {
+   "name": "SPAIN",
+   "img": "badges/164.png"
+  },
+  {
+   "name": "ITALY",
+   "img": "badges/162.png"
+  }
+ ],
+ "last": [],
+ "late": [
+  "BRAZIL",
+  "GERMANY",
+  "ARGENTINA",
+  "FRANCE",
+  "ITALY"
+ ],
+ "cover_title": [
+  "EVERY WORLD CUP WINNER",
+  "WHO'S THE GREATEST?"
+ ],
+ "cover_pill": "8 NATIONS  ·  1 WINNER",
+ "cover_question": "WHO'S YOUR PICK?",
+ "caption": "Every nation that's ever won the World Cup, one ring. The last one left is the greatest football nation 🌍 Who's your pick? 👇 #Football #Football #Knowitball",
+ "exit_pill": "OUT · {name}",
+ "trophy": "trophies/world-cup.png"
+}

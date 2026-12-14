@@ -1,0 +1,419 @@
+{
+ "id": "top5-all-96",
+ "competition": "Mash-ups",
+ "bucket": "Best",
+ "theme": "mashup",
+ "mode": "win",
+ "title": [
+  "ALL 96 CLUBS IN THE TOP 5 LEAGUES",
+  "THE LAST TO STAY IS THE BEST"
+ ],
+ "end_pill": "THE BEST CLUB IN EUROPE!",
+ "teams": [
+  {
+   "name": "BOURNEMOUTH",
+   "img": "badges/349.png"
+  },
+  {
+   "name": "ARSENAL",
+   "img": "badges/359.png"
+  },
+  {
+   "name": "VILLA",
+   "img": "badges/362.png"
+  },
+  {
+   "name": "BRENTFORD",
+   "img": "badges/337.png"
+  },
+  {
+   "name": "BRIGHTON",
+   "img": "badges/331.png"
+  },
+  {
+   "name": "CHELSEA",
+   "img": "badges/363.png"
+  },
+  {
+   "name": "COVENTRY",
+   "img": "badges/388.png"
+  },
+  {
+   "name": "PALACE",
+   "img": "badges/384.png"
+  },
+  {
+   "name": "EVERTON",
+   "img": "badges/368.png"
+  },
+  {
+   "name": "FULHAM",
+   "img": "badges/370.png"
+  },
+  {
+   "name": "HULL",
+   "img": "badges/306.png"
+  },
+  {
+   "name": "IPSWICH",
+   "img": "badges/373.png"
+  },
+  {
+   "name": "LEEDS",
+   "img": "badges/357.png"
+  },
+  {
+   "name": "LIVERPOOL",
+   "img": "badges/364.png"
+  },
+  {
+   "name": "MAN CITY",
+   "img": "badges/382.png"
+  },
+  {
+   "name": "MAN UNITED",
+   "img": "badges/360.png"
+  },
+  {
+   "name": "NEWCASTLE",
+   "img": "badges/361.png"
+  },
+  {
+   "name": "FOREST",
+   "img": "badges/393.png"
+  },
+  {
+   "name": "SUNDERLAND",
+   "img": "badges/366.png"
+  },
+  {
+   "name": "SPURS",
+   "img": "badges/367.png"
+  },
+  {
+   "name": "ALAVÉS",
+   "img": "badges/96.png"
+  },
+  {
+   "name": "ATHLETIC",
+   "img": "badges/93.png"
+  },
+  {
+   "name": "ATLÉTICO",
+   "img": "badges/1068.png"
+  },
+  {
+   "name": "BARCELONA",
+   "img": "badges/83.png"
+  },
+  {
+   "name": "CELTA VIGO",
+   "img": "badges/85.png"
+  },
+  {
+   "name": "DEPORTIVO",
+   "img": "badges/90.png"
+  },
+  {
+   "name": "ELCHE",
+   "img": "badges/3751.png"
+  },
+  {
+   "name": "ESPANYOL",
+   "img": "badges/88.png"
+  },
+  {
+   "name": "GETAFE",
+   "img": "badges/2922.png"
+  },
+  {
+   "name": "LEVANTE",
+   "img": "badges/1538.png"
+  },
+  {
+   "name": "MÁLAGA",
+   "img": "badges/99.png"
+  },
+  {
+   "name": "OSASUNA",
+   "img": "badges/97.png"
+  },
+  {
+   "name": "RACING",
+   "img": "badges/87.png"
+  },
+  {
+   "name": "RAYO",
+   "img": "badges/101.png"
+  },
+  {
+   "name": "BETIS",
+   "img": "badges/244.png"
+  },
+  {
+   "name": "REAL MADRID",
+   "img": "badges/86.png"
+  },
+  {
+   "name": "SOCIEDAD",
+   "img": "badges/89.png"
+  },
+  {
+   "name": "SEVILLA",
+   "img": "badges/243.png"
+  },
+  {
+   "name": "VALENCIA",
+   "img": "badges/94.png"
+  },
+  {
+   "name": "VILLARREAL",
+   "img": "badges/102.png"
+  },
+  {
+   "name": "MILAN",
+   "img": "badges/103.png"
+  },
+  {
+   "name": "ROMA",
+   "img": "badges/104.png"
+  },
+  {
+   "name": "ATALANTA",
+   "img": "badges/105.png"
+  },
+  {
+   "name": "BOLOGNA",
+   "img": "badges/107.png"
+  },
+  {
+   "name": "CAGLIARI",
+   "img": "badges/2925.png"
+  },
+  {
+   "name": "COMO",
+   "img": "badges/2572.png"
+  },
+  {
+   "name": "FIORENTINA",
+   "img": "badges/109.png"
+  },
+  {
+   "name": "FROSINONE",
+   "img": "badges/4057.png"
+  },
+  {
+   "name": "GENOA",
+   "img": "badges/3263.png"
+  },
+  {
+   "name": "INTER",
+   "img": "badges/110.png"
+  },
+  {
+   "name": "JUVENTUS",
+   "img": "badges/111.png"
+  },
+  {
+   "name": "LAZIO",
+   "img": "badges/112.png"
+  },
+  {
+   "name": "LECCE",
+   "img": "badges/113.png"
+  },
+  {
+   "name": "MONZA",
+   "img": "badges/4007.png"
+  },
+  {
+   "name": "NAPOLI",
+   "img": "badges/114.png"
+  },
+  {
+   "name": "PARMA",
+   "img": "badges/115.png"
+  },
+  {
+   "name": "SASSUOLO",
+   "img": "badges/3997.png"
+  },
+  {
+   "name": "TORINO",
+   "img": "badges/239.png"
+  },
+  {
+   "name": "UDINESE",
+   "img": "badges/118.png"
+  },
+  {
+   "name": "VENEZIA",
+   "img": "badges/17530.png"
+  },
+  {
+   "name": "UNION BERLIN",
+   "img": "badges/598.png"
+  },
+  {
+   "name": "LEVERKUSEN",
+   "img": "badges/131.png"
+  },
+  {
+   "name": "BAYERN",
+   "img": "badges/132.png"
+  },
+  {
+   "name": "DORTMUND",
+   "img": "badges/124.png"
+  },
+  {
+   "name": "GLADBACH",
+   "img": "badges/268.png"
+  },
+  {
+   "name": "FRANKFURT",
+   "img": "badges/125.png"
+  },
+  {
+   "name": "AUGSBURG",
+   "img": "badges/3841.png"
+  },
+  {
+   "name": "COLOGNE",
+   "img": "badges/122.png"
+  },
+  {
+   "name": "HAMBURG",
+   "img": "badges/127.png"
+  },
+  {
+   "name": "MAINZ",
+   "img": "badges/2950.png"
+  },
+  {
+   "name": "LEIPZIG",
+   "img": "badges/11420.png"
+  },
+  {
+   "name": "FREIBURG",
+   "img": "badges/126.png"
+  },
+  {
+   "name": "PADERBORN",
+   "img": "badges/3307.png"
+  },
+  {
+   "name": "ELVERSBERG",
+   "img": "badges/10388.png"
+  },
+  {
+   "name": "SCHALKE",
+   "img": "badges/133.png"
+  },
+  {
+   "name": "HOFFENHEIM",
+   "img": "badges/7911.png"
+  },
+  {
+   "name": "STUTTGART",
+   "img": "badges/134.png"
+  },
+  {
+   "name": "BREMEN",
+   "img": "badges/137.png"
+  },
+  {
+   "name": "AUXERRE",
+   "img": "badges/172.png"
+  },
+  {
+   "name": "MONACO",
+   "img": "badges/174.png"
+  },
+  {
+   "name": "ANGERS",
+   "img": "badges/7868.png"
+  },
+  {
+   "name": "BREST",
+   "img": "badges/6997.png"
+  },
+  {
+   "name": "LE HAVRE AC",
+   "img": "badges/3236.png"
+  },
+  {
+   "name": "LE MANS",
+   "img": "badges/2697.png"
+  },
+  {
+   "name": "LENS",
+   "img": "badges/175.png"
+  },
+  {
+   "name": "LILLE",
+   "img": "badges/166.png"
+  },
+  {
+   "name": "LORIENT",
+   "img": "badges/273.png"
+  },
+  {
+   "name": "LYON",
+   "img": "badges/167.png"
+  },
+  {
+   "name": "MARSEILLE",
+   "img": "badges/176.png"
+  },
+  {
+   "name": "NICE",
+   "img": "badges/2502.png"
+  },
+  {
+   "name": "PARIS FC",
+   "img": "badges/6851.png"
+  },
+  {
+   "name": "PSG",
+   "img": "badges/160.png"
+  },
+  {
+   "name": "RENNES",
+   "img": "badges/169.png"
+  },
+  {
+   "name": "STRASBOURG",
+   "img": "badges/180.png"
+  },
+  {
+   "name": "TOULOUSE",
+   "img": "badges/179.png"
+  },
+  {
+   "name": "TROYES",
+   "img": "badges/170.png"
+  }
+ ],
+ "last": [],
+ "late": [
+  "REAL MADRID",
+  "BARCELONA",
+  "BAYERN",
+  "LIVERPOOL",
+  "ARSENAL",
+  "MAN CITY",
+  "PSG",
+  "INTER",
+  "MAN UNITED",
+  "CHELSEA"
+ ],
+ "cover_title": [
+  "96 CLUBS. 1 RING.",
+  "WHO'S THE BEST?"
+ ],
+ "cover_pill": "96 CLUBS  ·  1 WINNER",
+ "cover_question": "WHO'S YOUR PICK?",
+ "caption": "Every club in the top 5 leagues, all 96, one ring. The last one left is the best club in Europe 🏆 Who's your pick? 👇 #Football #Football #Knowitball",
+ "exit_pill": "OUT · {name}"
+}

@@ -1,7 +1,7 @@
 {
  "id": "premier-league-points-deduction",
  "competition": "Premier League",
- "bucket": "Crazy",
+ "bucket": "Points deduction",
  "theme": "premier-league",
  "mode": "drop",
  "title": [

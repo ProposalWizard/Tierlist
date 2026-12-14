@@ -54,79 +54,69 @@ for lg in ("eng.1", "esp.1", "ita.1", "ger.1", "fra.1"):
     add(id=f"{slug}-winner", folder=f"{c}/Win", src=lg, mode="win", title=["THE LAST TO STAY", f"WINS {LEAGUE_WORD[lg]}"],
         end_pill=f"1ST · WIN {LEAGUE_WORD[lg].replace('THE ', '')}!", late=BIG[lg], trophy=TROPHY[lg],
         hook=f"Every {c} club, one ring. The last one left wins the league 🏆 Who's your pick? 👇")
-    add(id=f"{slug}-relegated", folder=f"{c}/Relegation", src=lg, mode="drop", title=["THE LAST TO STAY", "GETS RELEGATED"],
-        end_pill="LAST · RELEGATED!", late=BIG[lg], hook=f"Every {c} club, one ring. Escape and you're safe… the last one left goes down 😬 Who's going down? 👇")
-    for club in BIG[lg][:3 if lg != "eng.1" else 6]:      # fan bait: one video per big club going down (and for the PL, all six)
-        riv = RIVAL[club]; others = [b for b in BIG[lg] if b not in (club, riv)]
-        add(id=f"{slug}-relegated-{club.lower().replace(' ', '-').replace('é', 'e')}", folder=f"{c}/Relegation", src=lg, mode="drop",
-            title=["THE LAST TO STAY", "GETS RELEGATED"], end_pill="LAST · RELEGATED!", last=[club, riv], late=others,
-            hook=f"Every {c} club, one ring. Escape and you're safe… the last one left goes down 😬 Who's your pick for the drop? 👇")
-    add(id=f"{slug}-sacked", folder=f"{c}/Sacked", src=lg, mode="drop", title=["THE LAST TO STAY", "SACKS THEIR MANAGER"],
-        end_pill="LAST · MANAGER SACKED!", late=BIG[lg], hook=f"Every {c} club, one ring. The last one left sacks their manager 👋 Who's next? 👇")
-# the PL title for each big club (fan bait the other way)
-for club in BIG["eng.1"]:
-    riv = RIVAL[club]; others = [b for b in BIG["eng.1"] if b not in (club, riv)]
-    add(id=f"premier-league-winner-{club.lower().replace(' ', '-')}", folder="Premier League/Win", src="eng.1", mode="win",
-        title=["THE LAST TO STAY", "WINS THE PREMIER LEAGUE"], end_pill="1ST · WIN THE PREMIER LEAGUE!", last=[club, riv], late=others,
-        trophy=TROPHY["eng.1"], hook="Every Premier League club, one ring. The last one left wins the league 🏆 Who's your pick? 👇")
+    add(id=f"{slug}-relegated" if lg != "eng.1" else "premier-league-relegated-man-united", folder=f"{c}/Relegation", src=lg, mode="drop", title=["THE LAST TO STAY", "GETS RELEGATED"],
+        end_pill="LAST · RELEGATED!", late=BIG[lg] if lg != "eng.1" else ["ARSENAL", "LIVERPOOL", "CHELSEA", "SPURS"],
+        last=[] if lg != "eng.1" else ["MAN UNITED", "MAN CITY"], hook=f"Every {c} club, one ring. Escape and you're safe… the last one left goes down 😬 Who's going down? 👇")
 # ---------------------------------------------------------------- Championship
 add(id="championship-promoted", folder="Championship/Promotion", src="eng.2", mode="win", title=["THE LAST TO STAY", "GETS PROMOTED"],
     end_pill="1ST · PROMOTED!", late=BIG["eng.2"], hook="All 24 Championship clubs, one ring. The last one left goes up 📈 Who's your pick? 👇")
-add(id="championship-relegated", folder="Championship/Relegation", src="eng.2", mode="drop", title=["THE LAST TO STAY", "DROPS TO LEAGUE ONE"],
-    end_pill="LAST · RELEGATED!", late=BIG["eng.2"], hook="All 24 Championship clubs, one ring. Escape and you're safe… the last one left drops to League One 😬 👇")
 # ---------------------------------------------------------------- Europe
 add(id="champions-league-winner", folder="Champions League/Win", src="uefa.champions", mode="win", title=["THE LAST TO STAY", "WINS THE CHAMPIONS LEAGUE"],
     end_pill="WIN THE CHAMPIONS LEAGUE!", exit_pill="OUT · {name}", late=BIG["uefa.champions"], trophy=TROPHY["uefa.champions"],
     hook="All 36 Champions League clubs, one ring. The last one left lifts the trophy 🏆 Who's your pick? 👇")
-add(id="champions-league-out", folder="Champions League/Knocked out", src="uefa.champions", mode="drop", title=["THE LAST TO STAY", "IS KNOCKED OUT"],
-    end_pill="LAST · KNOCKED OUT!", exit_pill="THROUGH · {name}", late=BIG["uefa.champions"],
-    hook="All 36 Champions League clubs, one ring. Escape and you're through… the last one left is knocked out 😬 👇")
 add(id="europa-league-winner", folder="Europa League/Win", src="uefa.europa", mode="win", title=["THE LAST TO STAY", "WINS THE EUROPA LEAGUE"],
     end_pill="WIN THE EUROPA LEAGUE!", exit_pill="OUT · {name}", late=BIG["uefa.europa"], trophy=TROPHY["uefa.europa"],
     hook="All 36 Europa League clubs, one ring. The last one left wins it 🏆 Who's your pick? 👇")
 # ---------------------------------------------------------------- World Cup 2026 (48 nations)
-add(id="world-cup-winner", folder="World Cup/Win", src="fifa.world", mode="win", title=["THE LAST TO STAY", "WINS THE WORLD CUP"],
+add(id="world-cup-2030-winner", folder="World Cup/Win", src="fifa.world", mode="win", title=["THE LAST TO STAY", "WINS WORLD CUP 2030"],
     end_pill="WORLD CHAMPIONS!", exit_pill="OUT · {name}", late=BIG["fifa.world"], trophy=TROPHY["fifa.world"],
-    hook="All 48 World Cup 2026 nations, one ring. The last one left lifts the World Cup 🏆 Who's your pick? 👇")
-add(id="world-cup-first-out", folder="World Cup/Knocked out", src="fifa.world", mode="drop", title=["THE LAST TO STAY", "GOES HOME FIRST"],
-    end_pill="LAST · GOING HOME!", exit_pill="THROUGH · {name}", late=BIG["fifa.world"],
-    hook="All 48 World Cup nations, one ring. Escape and you're through… the last one left goes home 😬 👇")
-add(id="world-cup-england", folder="World Cup/Win", src="fifa.world", mode="win", title=["THE LAST TO STAY", "WINS THE WORLD CUP"],
-    end_pill="WORLD CHAMPIONS!", exit_pill="OUT · {name}", last=["ENGLAND", "ARGENTINA"], late=[b for b in BIG["fifa.world"] if b not in ("ENGLAND", "ARGENTINA")],
-    trophy=TROPHY["fifa.world"], hook="All 48 World Cup 2026 nations, one ring. The last one left lifts the World Cup 🏆 Is it coming home? 👇")
+    hook="48 nations, one ring. The last one left wins the 2030 World Cup 🏆 Who's your pick? 👇")
 # ---------------------------------------------------------------- mash-ups (teams from several sources)
 GIANTS = [("uefa.champions", n) for n in ["REAL MADRID", "BARCELONA", "BAYERN", "PSG", "LIVERPOOL", "ARSENAL", "MAN CITY", "MAN UNITED", "INTER",
           "DORTMUND", "ATLÉTICO", "NAPOLI"]] + [("uefa.europa", n) for n in ["MILAN", "JUVENTUS", "BENFICA", "CELTIC"]] + \
          [("eng.1", n) for n in ["CHELSEA", "SPURS"]] + [("ita.1", "ROMA"), ("fra.1", "MARSEILLE")]
+add(id="premier-league-sacked", folder="Premier League/Sacked", src="eng.1", mode="drop", title=["THE LAST TO STAY", "SACKS THEIR MANAGER"],
+    end_pill="LAST · MANAGER SACKED!", late=BIG["eng.1"], hook="Every Premier League club, one ring. The last one left sacks their manager 👋 Who's next? 👇")
 add(id="europe-giants-ucl", folder="Mash-ups/Win", src=GIANTS, theme="champions-league", mode="win", title=["EUROPE'S 20 GIANTS", "LAST TO STAY WINS THE UCL"],
     end_pill="WIN THE CHAMPIONS LEAGUE!", exit_pill="OUT · {name}", late=["REAL MADRID", "BARCELONA", "BAYERN", "LIVERPOOL", "MAN CITY", "PSG"],
     trophy=TROPHY["uefa.champions"], hook="Europe's 20 biggest clubs, one ring. The last one left wins the Champions League 🏆 Who's your pick? 👇")
-add(id="europe-giants-relegated", folder="Mash-ups/Relegation", src=GIANTS, theme="mashup", mode="drop", crazy=True, title=["ONE OF EUROPE'S GIANTS", "GETS RELEGATED"],
+add(id="europe-giants-relegated", folder="Mash-ups/Relegation", src=GIANTS, theme="mashup", mode="drop", title=["ONE OF EUROPE'S GIANTS", "GETS RELEGATED"],
     end_pill="LAST · RELEGATED!", late=["REAL MADRID", "BARCELONA", "BAYERN", "MAN UNITED", "JUVENTUS", "MILAN"],
     hook="Europe's 20 biggest clubs, one ring. Escape and you're safe… the last one left goes down 😳 Who? 👇")
 LONDON = [("eng.1", n) for n in ["ARSENAL", "CHELSEA", "SPURS", "PALACE", "FULHAM", "BRENTFORD"]] + [("eng.2", n) for n in ["WEST HAM", "QPR", "MILLWALL", "CHARLTON"]]
-add(id="london-best-club", folder="Mash-ups/Win", src=LONDON, theme="premier-league", mode="win", title=["THE LAST TO STAY", "IS LONDON'S BEST CLUB"],
-    end_pill="KINGS OF LONDON!", late=["ARSENAL", "CHELSEA", "SPURS", "WEST HAM"], hook="Every London club, one ring. The last one left is the king of London 👑 Who's your pick? 👇")
-TOP5 = [("eng.1", n) for n in BIG["eng.1"]] + [("esp.1", n) for n in BIG["esp.1"][:4]] + [("ita.1", n) for n in BIG["ita.1"][:4]] + \
-       [("ger.1", n) for n in BIG["ger.1"][:3]] + [("fra.1", n) for n in BIG["fra.1"][:3]]
-add(id="top5-best-club", folder="Mash-ups/Win", src=TOP5, theme="mashup", mode="win", title=["THE LAST TO STAY", "IS THE BEST CLUB IN EUROPE"],
-    end_pill="BEST CLUB IN EUROPE!", late=["REAL MADRID", "BARCELONA", "BAYERN", "LIVERPOOL", "ARSENAL", "MAN CITY", "PSG", "INTER"],
-    hook="The top 5 leagues' biggest clubs, one ring. The last one left is the best in Europe 🏆 Who's your pick? 👇")
-# ---------------------------------------------------------------- the crazy ones (about 15%)
-add(id="premier-league-saudi", folder="Premier League/Crazy", src="eng.1", mode="win", crazy=True, title=["THE LAST TO STAY", "GETS BOUGHT BY SAUDI"],
+# ---------------------------------------------------------------- more club scenarios (Harry 14 Dec: "the entire EFL ... the best 20 teams in
+# the world ... the richest 10 teams"; "it doesn't always have to be win ... is the best")
+add(id="efl-best-club", folder="EFL/Best", src=[("eng.2", None), ("eng.3", None), ("eng.4", None)], theme="championship", mode="win",
+    title=["ALL 72 EFL CLUBS", "THE LAST TO STAY IS THE BEST"], end_pill="THE EFL'S BEST CLUB!", exit_pill="OUT · {name}",
+    late=["WREXHAM", "WEST HAM", "LEICESTER", "SOUTHAMPTON", "SHEFFIELD WED", "BIRMINGHAM", "WOLVES", "DERBY"],
+    cover=["ALL 72 EFL CLUBS", "WHO'S THE BEST?"], hook="All 72 EFL clubs, one ring. The last one left is the best club in the Football League 🏴󠁧󠁢󠁥󠁮󠁧󠁿 Who's your pick? 👇")
+UCLW = [("uefa.champions", "REAL MADRID"), ("uefa.europa", "MILAN"), ("uefa.champions", "BAYERN"), ("uefa.champions", "LIVERPOOL"), ("uefa.champions", "BARCELONA"),
+        ("ned.1", "AJAX"), ("uefa.champions", "INTER"), ("uefa.champions", "MAN UNITED"), ("uefa.europa", "JUVENTUS"), ("uefa.europa", "BENFICA"),
+        ("eng.1", "CHELSEA"), ("eng.1", "FOREST"), ("por.1", "FC PORTO"), ("sco.1", "CELTIC"), ("ger.1", "HAMBURG"), ("rou.1", "FCSB"),
+        ("uefa.europa", "MARSEILLE"), ("uefa.champions", "DORTMUND"), ("ned.1", "FEYENOORD"), ("eng.1", "VILLA"), ("ned.1", "PSV"),
+        ("id:2290", "RED STAR"), ("uefa.champions", "MAN CITY"), ("uefa.champions", "PSG")]
+add(id="ucl-winners-greatest", folder="Champions League/Greatest club", src=UCLW, theme="champions-league", mode="win",
+    title=["EVERY CHAMPIONS LEAGUE WINNER", "LAST TO STAY IS THE GREATEST"], end_pill="EUROPE'S GREATEST CLUB!", exit_pill="OUT · {name}",
+    late=["REAL MADRID", "MILAN", "BAYERN", "LIVERPOOL", "BARCELONA", "AJAX"], trophy=TROPHY["uefa.champions"], cover=["EVERY UCL WINNER", "WHO'S THE GREATEST?"],
+    hook="Every club that's ever won the Champions League, one ring. The last one left is Europe's greatest club 🏆 Who's your pick? 👇")
+PLCH = [("eng.1", "MAN UNITED"), ("eng.2", "BLACKBURN"), ("eng.1", "ARSENAL"), ("eng.1", "CHELSEA"), ("eng.1", "MAN CITY"), ("eng.3", "LEICESTER"), ("eng.1", "LIVERPOOL")]
+add(id="pl-champions-greatest", folder="Premier League/Greatest club", src=PLCH, theme="premier-league", mode="win",
+    title=["EVERY PREMIER LEAGUE CHAMPION", "LAST TO STAY IS THE GREATEST"], end_pill="THE GREATEST PL CLUB!", exit_pill="OUT · {name}",
+    late=["MAN UNITED", "MAN CITY", "ARSENAL", "LIVERPOOL", "CHELSEA"], trophy=TROPHY["eng.1"], cover=["EVERY PL CHAMPION", "WHO'S THE GREATEST?"],
+    hook="Every club that's ever won the Premier League, one ring. The last one left is the greatest PL club ever 🏆 Who's your pick? 👇")
+WCW = [("fifa.world", n) for n in ["BRAZIL", "GERMANY", "ARGENTINA", "FRANCE", "URUGUAY", "ENGLAND", "SPAIN"]] + [("id:162", "ITALY")]
+add(id="wc-winners-greatest", folder="World Cup/Greatest nation", src=WCW, theme="world-cup", mode="win",
+    title=["EVERY WORLD CUP WINNER", "LAST TO STAY IS THE GREATEST"], end_pill="THE GREATEST FOOTBALL NATION!", exit_pill="OUT · {name}",
+    late=["BRAZIL", "GERMANY", "ARGENTINA", "FRANCE", "ITALY"], trophy=TROPHY["fifa.world"], cover=["EVERY WORLD CUP WINNER", "WHO'S THE GREATEST?"],
+    hook="Every nation that's ever won the World Cup, one ring. The last one left is the greatest football nation 🌍 Who's your pick? 👇")
+TOP5ALL = [(lg, None) for lg in ("eng.1", "esp.1", "ita.1", "ger.1", "fra.1")]
+add(id="top5-all-96", folder="Mash-ups/Best", src=TOP5ALL, theme="mashup", mode="win", title=["ALL 96 CLUBS IN THE TOP 5 LEAGUES", "THE LAST TO STAY IS THE BEST"],
+    end_pill="THE BEST CLUB IN EUROPE!", exit_pill="OUT · {name}", late=["REAL MADRID", "BARCELONA", "BAYERN", "LIVERPOOL", "ARSENAL", "MAN CITY", "PSG", "INTER", "MAN UNITED", "CHELSEA"],
+    cover=["96 CLUBS. 1 RING.", "WHO'S THE BEST?"], hook="Every club in the top 5 leagues, all 96, one ring. The last one left is the best club in Europe 🏆 Who's your pick? 👇")
+add(id="premier-league-saudi", folder="Premier League/Takeover", src="eng.1", mode="win", title=["THE LAST TO STAY", "GETS BOUGHT BY SAUDI"],
     end_pill="SOLD TO SAUDI! 💰".replace(" 💰", ""), late=BIG["eng.1"], hook="Every Premier League club, one ring. The last one left gets a Saudi takeover 💰 Who? 👇")
-add(id="premier-league-points-deduction", folder="Premier League/Crazy", src="eng.1", mode="drop", crazy=True, title=["THE LAST TO STAY", "GETS A 100 POINT DEDUCTION"],
+add(id="premier-league-points-deduction", folder="Premier League/Points deduction", src="eng.1", mode="drop", title=["THE LAST TO STAY", "GETS A 100 POINT DEDUCTION"],
     end_pill="LAST · MINUS 100 POINTS!", late=BIG["eng.1"], hook="Every Premier League club, one ring. The last one left gets docked 100 points 😳 Who? 👇")
-add(id="premier-league-sunday-league", folder="Premier League/Crazy", src="eng.1", mode="drop", crazy=True, title=["THE LAST TO STAY", "PLAYS IN THE SUNDAY LEAGUE"],
-    end_pill="LAST · SUNDAY LEAGUE!", late=BIG["eng.1"], hook="Every Premier League club, one ring. The last one left drops all the way to Sunday league 😂 Who? 👇")
-add(id="champions-league-signs-messi", folder="Champions League/Crazy", src="uefa.champions", mode="win", crazy=True, title=["THE LAST TO STAY", "SIGNS LIONEL MESSI"],
-    end_pill="SIGN LIONEL MESSI!", exit_pill="OUT · {name}", late=BIG["uefa.champions"], hook="All 36 Champions League clubs, one ring. The last one left signs Messi 🐐 Who? 👇")
-add(id="world-cup-hosts-next", folder="World Cup/Crazy", src="fifa.world", mode="win", crazy=True, title=["THE LAST NATION IN", "HOSTS THE NEXT WORLD CUP"],
-    end_pill="HOSTS OF THE WORLD CUP!", exit_pill="OUT · {name}", late=BIG["fifa.world"], hook="48 nations, one ring. The last one left hosts the next World Cup 🌍 Who? 👇")
-add(id="europe-giants-merge", folder="Mash-ups/Crazy", src=GIANTS, theme="mashup", mode="drop", crazy=True, title=["THE LAST TO STAY", "MERGES WITH ITS RIVAL"],
-    end_pill="LAST · MERGES WITH ITS RIVAL!", late=["REAL MADRID", "BARCELONA", "MAN UNITED", "LIVERPOOL", "INTER", "MILAN"],
-    hook="Europe's 20 biggest clubs, one ring. The last one left has to merge with its biggest rival 😱 Who? 👇")
-
 # ---------------------------------------------------------------- not buildable yet (need faces or more data): listed for IDEAS.md
 LATER = [
  ("Individual awards/Ballon d'Or", "THE LAST TO STAY WINS THE BALLON D'OR: the 30 nominees' faces (needs faces of non-PL players)"),
@@ -154,7 +144,13 @@ def teams_of(src):
             cache[l] = {x["name"]: {"name": x["name"], "img": x["img"]} for x in t}
         return cache[l]
     if isinstance(src, str): return list(lg(src).values())
-    return [lg(l)[n] for l, n in src]
+    out = []
+    for l, n in src:
+        if n is None: out += list(lg(l).values())
+        elif l.startswith("id:"):
+            sys.path.insert(0, D); import teams; out.append(teams.by_id(l[3:], n))
+        else: out.append(lg(l)[n])
+    return out
 
 if __name__ == "__main__":
     os.makedirs(D + "/configs", exist_ok=True); rows = []
@@ -163,13 +159,13 @@ if __name__ == "__main__":
         teams = teams_of(src)
         names = {t["name"] for t in teams}
         for n in k.get("last", []) + k.get("late", []): assert n in names, (k["id"], n)
-        noun = NOUN.get(lg, "CLUBS"); n_ = len(teams)
+        noun = NOUN.get(lg, "NATIONS" if k.get("theme") == "world-cup" else "CLUBS"); n_ = len(teams)
         cfg = dict(id=k["id"], competition=k["folder"].split("/")[0], bucket=k["folder"].split("/")[1], theme=k.get("theme") or THEME[lg],
                    mode=k["mode"], title=k["title"], end_pill=k["end_pill"], teams=teams, last=k.get("last", []), late=k.get("late", []),
                    cover_title=k.get("cover") or (["LAST ONE IN", COVER2.get(k["title"][1], k["title"][1])] if k["title"][0] == "THE LAST TO STAY" else k["title"]),
                    cover_pill=f"{n_} {noun}  ·  1 {'WINNER' if k['mode'] == 'win' else 'LOSER'}",
                    cover_question="WHO'S YOUR PICK?" if k["mode"] == "win" else "WHO'S IT GOING TO BE?",
-                   caption=k["hook"] + " " + (TAGS.get(lg, "#Football") + " #Football #Knowitball"))
+                   caption=k["hook"] + " " + (TAGS.get(lg, k.get("tags", "#Football")) + " #Football #Knowitball"))
         if k["id"] in SEED: cfg["seed"] = SEED[k["id"]]
         for f in ("exit_pill", "trophy"):
             if k.get(f): cfg[f] = k[f]

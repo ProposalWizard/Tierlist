@@ -96,6 +96,14 @@ async def main(cmd, *args):
         d = await folder(fr, await folder(fr, kb, 'Short Form'), 'Last To Win')
         for part in where.split('/'): d = await folder(fr, d, part)
         await upload(fr, d, path, name)
+    elif cmd == 'ls':        # ls ["A/B/C"]: the folders and files under Knowitball (or a path inside it), 2 levels down
+        d = kb
+        for part in (args[0].split('/') if args and args[0] else []): d = await folder(fr, d, part)
+        async def show(p, ind, depth):
+            async for a in await fr.sdk.folders.index(A, p):
+                print('  ' * ind + ('[' + a.name + ']' if a.type == 'folder' else a.name))
+                if a.type == 'folder' and depth > 1: await show(a.id, ind + 1, depth - 1)
+        await show(d, 0, int(args[1]) if len(args) > 1 else 2)
     elif cmd == 'todo':
         n = 0
         async for where, a in walk(fr, kb):
