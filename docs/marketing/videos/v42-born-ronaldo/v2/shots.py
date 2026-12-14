@@ -93,7 +93,7 @@ L[18] = [S(('pitch', {'mode': 'wide'}), ov=[age('AGE 7', t=.1)], sat=.85, z=(1.0
 L[19] = [S(('pitch', {'mode': 'bee'}), sat=.9, z=(1.3, 1.36), f=(960, 540)),
          S(('pitch', {'mode': 'cry'}), at='Crybaby.', ov=[stamp('CRYBABY', x=1420, y=300, t=0, fs=96)], sat=.8),
          S(('pitch', {'mode': 'cry'}), at=('If', 1), z=(1.4, 1.46), f=(760, 640), sat=.75),
-         S(('pitch', {'mode': 'lost'}), at='lose,', ov=[pill('LOST', x=1400, y=220, t=0)], sat=.7)]
+         S(('pitch', {'mode': 'lost'}), at='lose,', sat=.7)]
 L[20] = [S(('pitch', {'mode': 'tear'}), ov=[textR('REMEMBER THOSE TEARS', 960, 200, fs=84, t=.05, anim='fade')], z=(1.3, 1.32), sepia=.4)]
 L[21] = [S(('pitch', {'mode': 'nacional'}), ov=[age('AGE 10', t=.1), tag('CD NACIONAL', w='Nacional.')], sat=.85),
          S(('sea', {'p': .1}), at='two', anim=('p', seq(.1, .9, 26), 8), sat=.6),
@@ -142,7 +142,7 @@ L[33] = [S(PH('lis04_crowd', f=(470, 315), z=(1.0, 1.06)), ov=[age('AGE 19', t=.
          S(PH('lis04_crowd', f=(470, 250), z=(1.3, 1.34)), at='Greece', ov=[score('GREECE', '1-0', 'PORTUGAL', w=('Greece', 2))]),
          S(PH('lis04_tears', f=(1500, 800), z=(1.0, 1.05)), at='pitch,'),
          S(PH('lis04_tears2', f=(600, 400), z=(1.0, 1.05)), at='cry.')]
-L[34] = [S(SPLIT(('pitch', {'mode': 'cry'}), PH('lis04_tears', f=(1500, 900))), ov=[textR('AGE 7', 480, 900, fs=56, t=.2), textR('AGE 19', 1440, 900, fs=56, t=.2)])]
+L[34] = [S(SPLIT(('pitch', {'mode': 'cry'}), PH('lis04_tears', f=(1500, 900))), ov=[textR('AGE 7', 480, 150, fs=56, t=.2), textR('AGE 19', 1440, 150, fs=56, t=.2)])]
 L[35] = [S(PH('lis04_tears', f=(1400, 800), z=(1.25, 1.28)), ov=[textR('REMEMBER LISBON', 960, 200, fs=84, t=.05, anim='fade')])]
 L[36] = [S(ST('londonWindow', {'ph': 0}), ov=[tag('LONDON', w='London.')], anim=('bg.ph', seq(0, 1, 8), 8), sat=.35),
          S(ST('londonWindow', {'ph': 0}), at='pay', anim=('bg.ph', seq(0, 1, 8), 8), sat=.3, z=(1.3, 1.36), f=(960, 500))]
@@ -205,7 +205,7 @@ L[56] = [S(PH('paris_coach', f=(380, 166), z=(1.0, 1.05))),
 L[57] = [S(PH('paris_eder', f=(306, 200), z=(1.0, 1.05)), ov=[pill('109th MIN', x=520, y=200, t=.1), small('ÉDER, 109th MINUTE', y=960, t=.3)]),
          S(PH('paris_eder2', f=(500, 280), z=(1.0, 1.05)), at='Portugal', ov=[score('PORTUGAL', '1-0', 'FRANCE', t=.1)]),
          S(PH('paris_joy', f=(600, 315), z=(1.0, 1.05)), at='first')]
-L[58] = [S(SPLIT(PH('lis04_tears', f=(1500, 900)), PH('paris_cup', f=(330, 175))), ov=[textR('LISBON 2004', 480, 900, fs=54, t=.2), textR('PARIS 2016', 1440, 900, fs=54, t=.2)])]
+L[58] = [S(SPLIT(PH('lis04_tears', f=(1500, 900)), PH('paris_cup', f=(330, 175))), ov=[textR('LISBON 2004', 480, 150, fs=54, t=.2), textR('PARIS 2016', 1440, 150, fs=54, t=.2)])]
 
 # ================================================================ VII. THIRTY-SEVEN
 L[59] = [S(ST('white', {}, CR(hx=960, hy=330, u=46, kit='juve', expr='smile', arms='hips')), ov=[age('AGE 33', t=.1)], sat=1.0),
@@ -243,7 +243,7 @@ L[70] = [S(ST('stadium', stadium(PT_CROWD)), ov=[pill('WORLD CUP 2022', x=960, y
          S(PH('ghana2', f=(1300, 400), z=(1.0, 1.06)), at='score', ov=[pill('v GHANA · PENALTY', x=520, y=200, t=.1)]),
          S(PH('ghana', f=(640, 300), z=(1.0, 1.05)), at='first', ov=[pill('5 WORLD CUPS', x=1480, y=860, t=.1)])]
 L[71] = [S(PH('swiss_bench', f=(1771, 968), z=(1.0, 1.05)), ov=[pill('v SWITZERLAND', x=480, y=200, t=.1)]),
-         S(PH('swiss_bench', f=(1900, 700), z=(1.3, 1.34)), at='twenty-one-year-old,', ov=[pill('GONÇALO RAMOS, 21', x=1440, y=220, t=.1)]),
+         S(PH('swiss_bench2', z=(1.0, 1.05)), at='twenty-one-year-old,', ov=[pill('GONÇALO RAMOS, 21', x=1440, y=220, t=.1)]),
          S(ST('stadium', stadium(PT_CROWD), MAN(hx=960, hy=330, u=44, kit='portugal', expr='shout', arms='siu', hair='curly')), at='hat-trick,', ov=[pill('HAT-TRICK', x=1480, y=820, t=0)], sat=.8),
          S(ST('stadium', stadium(PT_CROWD)), at='Portugal', ov=[score('PORTUGAL', '6-1', 'SWITZERLAND', t=.1)], sat=.8),
          S(ST('stadium', stadium(PT_CROWD), MAN(hx=360, hy=420, u=30, kit='portugal', expr='shout', arms='up'), MAN(hx=1560, hy=420, u=30, kit='portugal', expr='grin', arms='up', hair='curly'),
@@ -252,7 +252,7 @@ L[72] = [S(ST('stadium', stadium(['#c1272d', '#1f7a3a', '#c1272d']), MAN(hx=960,
          S(ST('stadium', stadium(['#c1272d', '#1f7a3a', '#c1272d'])), at=('Morocco', 2), ov=[score('MOROCCO', '1-0', 'PORTUGAL', t=.1)], sat=.6),
          S(PH('morocco', f=(400, 300), z=(1.0, 1.06)), at='walk'),
          S(PH('morocco2', f=(250, 262), z=(1.0, 1.05)), at='tears.')]
-L[73] = [S(SPLIT(('pitch', {'mode': 'cry'}), PH('morocco', f=(330, 300))), ov=[textR('AGE 7', 480, 900, fs=56, t=.2), textR('AGE 37', 1440, 900, fs=56, t=.2)])]
+L[73] = [S(SPLIT(('pitch', {'mode': 'cry'}), PH('morocco', f=(330, 300))), ov=[textR('AGE 7', 480, 150, fs=56, t=.2), textR('AGE 37', 1440, 150, fs=56, t=.2)])]
 L[74] = [S(ST('black', {}, I('shoe', x=960, y=560, col='#7fa8d8', s=1.4, op=.9)), ov=[pill('YOUR SON', x=960, y=860, t=.1)], sat=.5),
          S(ST('black', {}, I('shirt', x=960, y=560, kit='united', num='7', s=.9)), at='club', ov=[pill('YOUR CLUB', x=960, y=860, t=.05)], sat=.4),
          S(ST('black', {}, I('sheet', x=960, y=560, rot=0)), at='place', ov=[pill('YOUR PLACE', x=960, y=860, t=.05)], sat=.3)]

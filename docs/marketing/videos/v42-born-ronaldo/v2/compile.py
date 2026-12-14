@@ -138,7 +138,9 @@ def main():
             if ov['kind'] == 'count':
                 ovs += [dict(x, end=x['end'] or s['t1']) for x in expand_count(ov, at)]; continue
             end = s['t1'] if ov['until'] is None else s['t0'] + ov['until']
-            ovs.append({'kind': ov['kind'], 'o': ov['o'], 'at': at, 'end': end, 'anim': ov['anim']})
+            o = dict(ov['o'])
+            if ov['kind'] in ('pill', 'textR', 'small') and o.get('y', 0) >= 800: o['y'] = 780   # keep clear of the word captions
+            ovs.append({'kind': ov['kind'], 'o': o, 'at': at, 'end': end, 'anim': ov['anim']})
         s['ovs'] = ovs
         s['bg'] = bg(s)
         out.append(s)

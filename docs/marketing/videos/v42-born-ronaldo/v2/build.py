@@ -303,6 +303,7 @@ TITLES = {'I': 'The Child Nobody Planned', 'II': 'The Little Bee Who Cried', 'II
 
 
 def draw_captions(im, t):
+    if any(e['t0'] - 0.02 <= t < e['t1'] for e in CHAPS): return   # nothing on the plain cards
     c = next((c for c in CAPS if c['a'] <= t < c['b']), None)
     if not c: return
     d = ImageDraw.Draw(im); f = font('Poppins-Bold', 58)
