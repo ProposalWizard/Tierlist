@@ -1,0 +1,101 @@
+{
+ "id": "super-lig-winner",
+ "competition": "Super Lig",
+ "bucket": "Win",
+ "theme": "super-lig",
+ "mode": "win",
+ "title": [
+  "THE LAST TO STAY",
+  "WINS THE SÜPER LIG"
+ ],
+ "end_pill": "CHAMPIONS!",
+ "teams": [
+  {
+   "name": "ALANYASPOR",
+   "img": "badges/9078.png"
+  },
+  {
+   "name": "AMED SFK",
+   "img": "badges/132335.png"
+  },
+  {
+   "name": "BESIKTAS",
+   "img": "badges/1895.png"
+  },
+  {
+   "name": "CAYKUR RIZESPOR",
+   "img": "badges/7656.png"
+  },
+  {
+   "name": "ERZURUM",
+   "img": "badges/19267.png"
+  },
+  {
+   "name": "EYUPSPOR",
+   "img": "badges/20729.png"
+  },
+  {
+   "name": "FENERBAHCE",
+   "img": "badges/436.png"
+  },
+  {
+   "name": "GALATASARAY",
+   "img": "badges/432.png"
+  },
+  {
+   "name": "GAZIANTEP",
+   "img": "badges/20070.png"
+  },
+  {
+   "name": "GENCLERBIRLI",
+   "img": "badges/996.png"
+  },
+  {
+   "name": "GOZTEPE",
+   "img": "badges/789.png"
+  },
+  {
+   "name": "ISTANBUL BB",
+   "img": "badges/7914.png"
+  },
+  {
+   "name": "KASIMPASA",
+   "img": "badges/6870.png"
+  },
+  {
+   "name": "KOCAELISPOR",
+   "img": "badges/995.png"
+  },
+  {
+   "name": "KONYASPOR",
+   "img": "badges/7648.png"
+  },
+  {
+   "name": "SAMSUNSPOR",
+   "img": "badges/11429.png"
+  },
+  {
+   "name": "TRABZONSPOR",
+   "img": "badges/997.png"
+  },
+  {
+   "name": "ÇORUM FK",
+   "img": "badges/132334.png"
+  }
+ ],
+ "last": [],
+ "late": [
+  "GALATASARAY",
+  "FENERBAHCE",
+  "BESIKTAS",
+  "TRABZONSPOR"
+ ],
+ "cover_title": [
+  "LAST ONE IN",
+  "WINS IT"
+ ],
+ "cover_pill": "18 CLUBS  ·  1 WINNER",
+ "cover_question": "WHO'S YOUR PICK?",
+ "caption": "Every Super Lig club, one ring. The last one left wins the title 🏆 Who's your pick? 👇 #SuperLig #Football #Knowitball",
+ "exit_pill": "OUT · {name}"
+}

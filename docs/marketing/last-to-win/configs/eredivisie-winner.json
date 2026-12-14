@@ -1,0 +1,100 @@
+{
+ "id": "eredivisie-winner",
+ "competition": "Eredivisie",
+ "bucket": "Win",
+ "theme": "eredivisie",
+ "mode": "win",
+ "title": [
+  "THE LAST TO STAY",
+  "WINS THE EREDIVISIE"
+ ],
+ "end_pill": "CHAMPIONS!",
+ "teams": [
+  {
+   "name": "ADO DEN HAAG",
+   "img": "badges/2726.png"
+  },
+  {
+   "name": "AZ ALKMAAR",
+   "img": "badges/140.png"
+  },
+  {
+   "name": "AJAX",
+   "img": "badges/139.png"
+  },
+  {
+   "name": "EXCELSIOR",
+   "img": "badges/2566.png"
+  },
+  {
+   "name": "FC GRONINGEN",
+   "img": "badges/145.png"
+  },
+  {
+   "name": "FC TWENTE",
+   "img": "badges/152.png"
+  },
+  {
+   "name": "FC UTRECHT",
+   "img": "badges/153.png"
+  },
+  {
+   "name": "FEYENOORD",
+   "img": "badges/142.png"
+  },
+  {
+   "name": "FORTUNA",
+   "img": "badges/143.png"
+  },
+  {
+   "name": "GO AHEAD EAGLES",
+   "img": "badges/3706.png"
+  },
+  {
+   "name": "HEERENVEEN",
+   "img": "badges/146.png"
+  },
+  {
+   "name": "NEC",
+   "img": "badges/147.png"
+  },
+  {
+   "name": "PEC ZWOLLE",
+   "img": "badges/2565.png"
+  },
+  {
+   "name": "PSV",
+   "img": "badges/148.png"
+  },
+  {
+   "name": "CAMBUUR",
+   "img": "badges/3736.png"
+  },
+  {
+   "name": "SPARTA",
+   "img": "badges/151.png"
+  },
+  {
+   "name": "TELSTAR",
+   "img": "badges/3735.png"
+  },
+  {
+   "name": "WILLEM II",
+   "img": "badges/156.png"
+  }
+ ],
+ "last": [],
+ "late": [
+  "AJAX",
+  "PSV",
+  "FEYENOORD"
+ ],
+ "cover_title": [
+  "LAST ONE IN",
+  "WINS IT"
+ ],
+ "cover_pill": "18 CLUBS  ·  1 WINNER",
+ "cover_question": "WHO'S YOUR PICK?",
+ "caption": "Every Eredivisie club, one ring. The last one left wins the title 🏆 Who's your pick? 👇 #Eredivisie #Football #Knowitball",
+ "exit_pill": "OUT · {name}"
+}

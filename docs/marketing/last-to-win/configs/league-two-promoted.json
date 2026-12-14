@@ -1,0 +1,126 @@
+{
+ "id": "league-two-promoted",
+ "competition": "League Two",
+ "bucket": "Promotion",
+ "theme": "championship",
+ "mode": "win",
+ "title": [
+  "THE LAST TO STAY",
+  "GETS PROMOTED"
+ ],
+ "end_pill": "1ST · PROMOTED!",
+ "teams": [
+  {
+   "name": "ACCRINGTON",
+   "img": "badges/2731.png"
+  },
+  {
+   "name": "BARNET",
+   "img": "badges/280.png"
+  },
+  {
+   "name": "BRISTOL ROVERS",
+   "img": "badges/308.png"
+  },
+  {
+   "name": "CHELTENHAM",
+   "img": "badges/320.png"
+  },
+  {
+   "name": "CHESTERFIELD",
+   "img": "badges/343.png"
+  },
+  {
+   "name": "COLCHESTER",
+   "img": "badges/339.png"
+  },
+  {
+   "name": "CRAWLEY",
+   "img": "badges/2594.png"
+  },
+  {
+   "name": "CREWE",
+   "img": "badges/396.png"
+  },
+  {
+   "name": "EXETER",
+   "img": "badges/324.png"
+  },
+  {
+   "name": "FLEETWOOD TOWN",
+   "img": "badges/3891.png"
+  },
+  {
+   "name": "GILLINGHAM",
+   "img": "badges/389.png"
+  },
+  {
+   "name": "GRIMSBY",
+   "img": "badges/386.png"
+  },
+  {
+   "name": "NEWPORT",
+   "img": "badges/635.png"
+  },
+  {
+   "name": "NORTHAMPTON",
+   "img": "badges/353.png"
+  },
+  {
+   "name": "OLDHAM",
+   "img": "badges/332.png"
+  },
+  {
+   "name": "PORT VALE",
+   "img": "badges/348.png"
+  },
+  {
+   "name": "ROCHDALE",
+   "img": "badges/303.png"
+  },
+  {
+   "name": "ROTHERHAM",
+   "img": "badges/402.png"
+  },
+  {
+   "name": "SALFORD CITY",
+   "img": "badges/4703.png"
+  },
+  {
+   "name": "SHREWSBURY",
+   "img": "badges/302.png"
+  },
+  {
+   "name": "SWINDON",
+   "img": "badges/341.png"
+  },
+  {
+   "name": "TRANMERE",
+   "img": "badges/345.png"
+  },
+  {
+   "name": "WALSALL",
+   "img": "badges/401.png"
+  },
+  {
+   "name": "YORK CITY",
+   "img": "badges/315.png"
+  }
+ ],
+ "last": [],
+ "late": [
+  "GRIMSBY",
+  "SWINDON",
+  "OLDHAM",
+  "BRISTOL ROVERS",
+  "TRANMERE",
+  "COLCHESTER"
+ ],
+ "cover_title": [
+  "LAST ONE IN",
+  "GOES UP"
+ ],
+ "cover_pill": "24 CLUBS  ·  1 WINNER",
+ "cover_question": "WHO'S YOUR PICK?",
+ "caption": "All 24 League Two clubs, one ring. The last one left goes up 📈 Who? 👇 #LeagueTwo #EFL #Football #Knowitball"
+}

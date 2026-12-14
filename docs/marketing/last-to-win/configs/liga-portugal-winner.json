@@ -1,0 +1,100 @@
+{
+ "id": "liga-portugal-winner",
+ "competition": "Liga Portugal",
+ "bucket": "Win",
+ "theme": "liga-portugal",
+ "mode": "win",
+ "title": [
+  "THE LAST TO STAY",
+  "WINS LIGA PORTUGAL"
+ ],
+ "end_pill": "CHAMPIONS!",
+ "teams": [
+  {
+   "name": "ACADÉMICO",
+   "img": "badges/21607.png"
+  },
+  {
+   "name": "ALVERCA",
+   "img": "badges/21613.png"
+  },
+  {
+   "name": "AROUCA",
+   "img": "badges/15784.png"
+  },
+  {
+   "name": "BENFICA",
+   "img": "badges/1929.png"
+  },
+  {
+   "name": "BRAGA",
+   "img": "badges/2994.png"
+  },
+  {
+   "name": "NACIONAL",
+   "img": "badges/3472.png"
+  },
+  {
+   "name": "CASA PIA",
+   "img": "badges/21581.png"
+  },
+  {
+   "name": "ESTORIL",
+   "img": "badges/12216.png"
+  },
+  {
+   "name": "ESTRELA",
+   "img": "badges/21610.png"
+  },
+  {
+   "name": "FC FAMALICAO",
+   "img": "badges/12698.png"
+  },
+  {
+   "name": "FC PORTO",
+   "img": "badges/437.png"
+  },
+  {
+   "name": "GIL VICENTE",
+   "img": "badges/3699.png"
+  },
+  {
+   "name": "MARITIMO",
+   "img": "badges/552.png"
+  },
+  {
+   "name": "MOREIRENSE",
+   "img": "badges/3696.png"
+  },
+  {
+   "name": "RIO AVE",
+   "img": "badges/3822.png"
+  },
+  {
+   "name": "SANTA CLARA",
+   "img": "badges/12215.png"
+  },
+  {
+   "name": "SPORTING",
+   "img": "badges/2250.png"
+  },
+  {
+   "name": "VITÓRIA",
+   "img": "badges/5309.png"
+  }
+ ],
+ "last": [],
+ "late": [
+  "BENFICA",
+  "FC PORTO",
+  "SPORTING"
+ ],
+ "cover_title": [
+  "LAST ONE IN",
+  "WINS IT"
+ ],
+ "cover_pill": "18 CLUBS  ·  1 WINNER",
+ "cover_question": "WHO'S YOUR PICK?",
+ "caption": "Every Liga Portugal club, one ring. The last one left wins the title 🏆 Who's your pick? 👇 #LigaPortugal #Football #Knowitball",
+ "exit_pill": "OUT · {name}"
+}

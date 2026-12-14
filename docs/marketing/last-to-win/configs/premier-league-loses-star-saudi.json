@@ -1,0 +1,110 @@
+{
+ "id": "premier-league-loses-star-saudi",
+ "competition": "Premier League",
+ "bucket": "Transfer window",
+ "theme": "premier-league",
+ "mode": "drop",
+ "title": [
+  "THE LAST TO STAY",
+  "LOSES ITS STAR TO SAUDI"
+ ],
+ "end_pill": "LAST · STAR SOLD TO SAUDI!",
+ "teams": [
+  {
+   "name": "BOURNEMOUTH",
+   "img": "badges/349.png"
+  },
+  {
+   "name": "ARSENAL",
+   "img": "badges/359.png"
+  },
+  {
+   "name": "VILLA",
+   "img": "badges/362.png"
+  },
+  {
+   "name": "BRENTFORD",
+   "img": "badges/337.png"
+  },
+  {
+   "name": "BRIGHTON",
+   "img": "badges/331.png"
+  },
+  {
+   "name": "CHELSEA",
+   "img": "badges/363.png"
+  },
+  {
+   "name": "COVENTRY",
+   "img": "badges/388.png"
+  },
+  {
+   "name": "PALACE",
+   "img": "badges/384.png"
+  },
+  {
+   "name": "EVERTON",
+   "img": "badges/368.png"
+  },
+  {
+   "name": "FULHAM",
+   "img": "badges/370.png"
+  },
+  {
+   "name": "HULL",
+   "img": "badges/306.png"
+  },
+  {
+   "name": "IPSWICH",
+   "img": "badges/373.png"
+  },
+  {
+   "name": "LEEDS",
+   "img": "badges/357.png"
+  },
+  {
+   "name": "LIVERPOOL",
+   "img": "badges/364.png"
+  },
+  {
+   "name": "MAN CITY",
+   "img": "badges/382.png"
+  },
+  {
+   "name": "MAN UNITED",
+   "img": "badges/360.png"
+  },
+  {
+   "name": "NEWCASTLE",
+   "img": "badges/361.png"
+  },
+  {
+   "name": "FOREST",
+   "img": "badges/393.png"
+  },
+  {
+   "name": "SUNDERLAND",
+   "img": "badges/366.png"
+  },
+  {
+   "name": "SPURS",
+   "img": "badges/367.png"
+  }
+ ],
+ "last": [],
+ "late": [
+  "ARSENAL",
+  "LIVERPOOL",
+  "MAN CITY",
+  "MAN UNITED",
+  "CHELSEA",
+  "SPURS"
+ ],
+ "cover_title": [
+  "LAST ONE IN",
+  "LOSES ITS STAR"
+ ],
+ "cover_pill": "20 CLUBS  ·  1 LOSER",
+ "cover_question": "WHO'S IT GOING TO BE?",
+ "caption": "Every Premier League club, one ring. Escape and you keep your best player… the last one left loses him to Saudi 😬 Who? 👇 #PremierLeague #PL #Football #Knowitball"
+}

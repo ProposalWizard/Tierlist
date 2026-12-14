@@ -1,6 +1,6 @@
 # Last to win: every idea (made by ideas.py; do not edit by hand)
 
-26 ready to build, 0 of them crazy (0%). 14 more need faces or data first.
+48 ready to build, 0 of them crazy (0%). 14 more need faces or data first.
 
 | id | Frame.io folder | title | teams | |
 |---|---|---|---|---|
@@ -30,6 +30,28 @@
 | top5-all-96 | Mash-ups/Best | ALL 96 CLUBS IN THE TOP 5 LEAGUES THE LAST TO STAY IS THE BEST | 96 |  |
 | premier-league-saudi | Premier League/Takeover | THE LAST TO STAY GETS BOUGHT BY SAUDI | 20 |  |
 | premier-league-points-deduction | Premier League/Points deduction | THE LAST TO STAY GETS A 100 POINT DEDUCTION | 20 |  |
+| premier-league-invincible | Premier League/Invincible | THE LAST TO STAY GOES THE SEASON UNBEATEN | 20 |  |
+| premier-league-billion-january | Premier League/Transfer window | THE LAST TO STAY SPENDS £1 BILLION IN JANUARY | 20 |  |
+| premier-league-mourinho | Premier League/New manager | THE LAST TO STAY HIRES JOSÉ MOURINHO | 20 |  |
+| premier-league-loses-star-saudi | Premier League/Transfer window | THE LAST TO STAY LOSES ITS STAR TO SAUDI | 20 |  |
+| fa-cup-winner | FA Cup/Win | THE LAST TO STAY WINS THE FA CUP | 24 |  |
+| champions-league-banned | Champions League/Banned | THE LAST TO STAY GETS BANNED FROM EUROPE | 36 |  |
+| europe-giants-haaland | Mash-ups/Transfer | EUROPE'S 20 GIANTS SIGNS ERLING HAALAND | 20 |  |
+| europe-giants-treble | Mash-ups/Treble | EUROPE'S 20 GIANTS WINS THE TREBLE | 20 |  |
+| championship-hollywood | Championship/Takeover | THE LAST TO STAY GETS BOUGHT BY HOLLYWOOD | 24 |  |
+| championship-relegated | Championship/Relegation | THE LAST TO STAY DROPS TO LEAGUE ONE | 24 |  |
+| league-one-promoted | League One/Promotion | THE LAST TO STAY GETS PROMOTED | 24 |  |
+| league-two-promoted | League Two/Promotion | THE LAST TO STAY GETS PROMOTED | 24 |  |
+| london-best-club | Mash-ups/Best | THE LAST TO STAY IS LONDON'S BEST CLUB | 10 |  |
+| saudi-pro-league-winner | Saudi Pro League/Win | THE LAST TO STAY WINS THE SAUDI PRO LEAGUE | 18 |  |
+| mls-winner | MLS/Win | THE LAST TO STAY WINS MLS CUP | 30 |  |
+| brasileirao-winner | Brasileirão/Win | THE LAST TO STAY WINS THE BRASILEIRÃO | 20 |  |
+| argentina-winner | Argentina/Win | THE LAST TO STAY WINS THE ARGENTINE LEAGUE | 30 |  |
+| liga-mx-winner | Liga MX/Win | THE LAST TO STAY WINS LIGA MX | 18 |  |
+| eredivisie-winner | Eredivisie/Win | THE LAST TO STAY WINS THE EREDIVISIE | 18 |  |
+| liga-portugal-winner | Liga Portugal/Win | THE LAST TO STAY WINS LIGA PORTUGAL | 18 |  |
+| super-lig-winner | Super Lig/Win | THE LAST TO STAY WINS THE SÜPER LIG | 18 |  |
+| scottish-premiership-winner | Scottish Premiership/Win | THE LAST TO STAY WINS THE SCOTTISH PREMIERSHIP | 12 |  |
 
 ## Later (need faces or data)
 

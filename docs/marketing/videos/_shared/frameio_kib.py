@@ -14,7 +14,7 @@ Run with the frameio-mcp python (needs the Frame.io login: skill `frameio-login`
   $PY $T sched <YYYY-MM-DD> <file> "<HH:MM - Name>" ["caption"]   a static into Knowitball/Upload Schedule/<date>/
                                      (Harry, 12 Dec 2026), the caption as a comment starting "CAPTION:"
   $PY $T lib "<Competition>/<Bucket>" <video> "<Name>" <cover> ["caption"]   a last-to-win video and its cover into
-                                     Knowitball/Short Form/Last To Win/<Competition>/<Bucket>/ (Harry, 14 Dec 2026); the cover
+                                     Knowitball/Short Form/Bank/Last To Win/<Competition>/<Bucket>/ (Harry, 14 Dec 2026); the cover
                                      sits beside the video as "<Name> - COVER", the caption is a "CAPTION:" comment on the video
   $PY $T todo                         every open comment (not ticked done) in Knowitball
   $PY $T done <comment id>            tick a comment done after the change is made
@@ -135,7 +135,7 @@ async def main(cmd, *args):
     elif cmd == 'lib':
         from frameio.comments import CreateCommentParamsData
         where, video, name, cov = args[:4]
-        d = await folder(fr, await folder(fr, kb, 'Short Form'), 'Last To Win')
+        d = await folder(fr, await folder(fr, await folder(fr, kb, 'Short Form'), 'Bank'), 'Last To Win')
         for part in where.split('/'): d = await folder(fr, d, part)
         up = await upload_local_file(fr, A, d, video, name=name + os.path.splitext(video)[1])
         fid = up['id'] if isinstance(up, dict) else getattr(up, 'id', None) or up.data.id
@@ -144,7 +144,7 @@ async def main(cmd, *args):
         print('VIEW', f'https://next.frame.io/project/{PROJECT}/view/{fid}')
     elif cmd == 'libfile':   # libfile "<Competition>/<Bucket>" <file> "<name>": one more file into a last-to-win folder (a new cover)
         where, path, name = args[:3]
-        d = await folder(fr, await folder(fr, kb, 'Short Form'), 'Last To Win')
+        d = await folder(fr, await folder(fr, await folder(fr, kb, 'Short Form'), 'Bank'), 'Last To Win')
         for part in where.split('/'): d = await folder(fr, d, part)
         await upload(fr, d, path, name)
     elif cmd == 'ls':        # ls ["A/B/C"]: the folders and files under Knowitball (or a path inside it), 2 levels down
@@ -155,8 +155,11 @@ async def main(cmd, *args):
                 print('  ' * ind + ('[' + a.name + ']' if a.type == 'folder' else a.name))
                 if a.type == 'folder' and depth > 1: await show(a.id, ind + 1, depth - 1)
         await show(d, 0, int(args[1]) if len(args) > 1 else 2)
-    elif cmd == 'archive':   # archive <file id>: move a short (and its "<name> - COVER" beside it) to Short Form/Archive
-        ar = await folder(fr, await folder(fr, kb, 'Short Form'), 'Archive')
+    elif cmd in ('archive', 'retire'):   # archive <file id>: it has gone live -> Short Form/Archive (Harry 14 Dec: "'archive' are the
+        # uploaded ones, ones yet to go live can be called bank"); retire <file id>: replaced, never posted -> Short Form/Bank/Not used.
+        # Either way the "<name> - COVER" beside it moves too.
+        sf = await folder(fr, kb, 'Short Form')
+        ar = await folder(fr, sf, 'Archive') if cmd == 'archive' else await folder(fr, await folder(fr, sf, 'Bank'), 'Not used')
         fl = (await fr.sdk.files.show(A, args[0])).data; base = os.path.splitext(fl.name)[0]
         async for a in await fr.sdk.folders.index(A, fl.parent_id):
             if a.id == fl.id or a.name.startswith(base + ' - COVER'):

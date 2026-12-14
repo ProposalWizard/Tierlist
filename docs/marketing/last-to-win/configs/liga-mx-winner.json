@@ -1,0 +1,102 @@
+{
+ "id": "liga-mx-winner",
+ "competition": "Liga MX",
+ "bucket": "Win",
+ "theme": "liga-mx",
+ "mode": "win",
+ "title": [
+  "THE LAST TO STAY",
+  "WINS LIGA MX"
+ ],
+ "end_pill": "CHAMPIONS!",
+ "teams": [
+  {
+   "name": "AMÉRICA",
+   "img": "badges/227.png"
+  },
+  {
+   "name": "ATLANTE",
+   "img": "badges/226.png"
+  },
+  {
+   "name": "ATLAS",
+   "img": "badges/216.png"
+  },
+  {
+   "name": "ATL. SAN LUIS",
+   "img": "badges/15720.png"
+  },
+  {
+   "name": "CRUZ AZUL",
+   "img": "badges/218.png"
+  },
+  {
+   "name": "JUÁREZ",
+   "img": "badges/17851.png"
+  },
+  {
+   "name": "GUADALAJARA",
+   "img": "badges/219.png"
+  },
+  {
+   "name": "LEÓN",
+   "img": "badges/228.png"
+  },
+  {
+   "name": "MONTERREY",
+   "img": "badges/220.png"
+  },
+  {
+   "name": "NECAXA",
+   "img": "badges/229.png"
+  },
+  {
+   "name": "PACHUCA",
+   "img": "badges/234.png"
+  },
+  {
+   "name": "PUEBLA",
+   "img": "badges/231.png"
+  },
+  {
+   "name": "UNAM",
+   "img": "badges/233.png"
+  },
+  {
+   "name": "QUERETARO",
+   "img": "badges/222.png"
+  },
+  {
+   "name": "SANTOS",
+   "img": "badges/225.png"
+  },
+  {
+   "name": "TIGRES",
+   "img": "badges/232.png"
+  },
+  {
+   "name": "TIJUANA",
+   "img": "badges/10125.png"
+  },
+  {
+   "name": "TOLUCA",
+   "img": "badges/223.png"
+  }
+ ],
+ "last": [],
+ "late": [
+  "AMÉRICA",
+  "GUADALAJARA",
+  "CRUZ AZUL",
+  "TIGRES",
+  "MONTERREY"
+ ],
+ "cover_title": [
+  "LAST ONE IN",
+  "WINS IT"
+ ],
+ "cover_pill": "18 CLUBS  ·  1 WINNER",
+ "cover_question": "WHO'S YOUR PICK?",
+ "caption": "Every Liga MX club, one ring. The last one left wins the title 🏆 Who's your pick? 👇 #LigaMX #Football #Knowitball",
+ "exit_pill": "OUT · {name}"
+}

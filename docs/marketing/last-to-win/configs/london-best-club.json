@@ -1,0 +1,68 @@
+{
+ "id": "london-best-club",
+ "competition": "Mash-ups",
+ "bucket": "Best",
+ "theme": "premier-league",
+ "mode": "win",
+ "title": [
+  "THE LAST TO STAY",
+  "IS LONDON'S BEST CLUB"
+ ],
+ "end_pill": "KINGS OF LONDON!",
+ "teams": [
+  {
+   "name": "ARSENAL",
+   "img": "badges/359.png"
+  },
+  {
+   "name": "CHELSEA",
+   "img": "badges/363.png"
+  },
+  {
+   "name": "SPURS",
+   "img": "badges/367.png"
+  },
+  {
+   "name": "PALACE",
+   "img": "badges/384.png"
+  },
+  {
+   "name": "FULHAM",
+   "img": "badges/370.png"
+  },
+  {
+   "name": "BRENTFORD",
+   "img": "badges/337.png"
+  },
+  {
+   "name": "WEST HAM",
+   "img": "badges/371.png"
+  },
+  {
+   "name": "QPR",
+   "img": "badges/334.png"
+  },
+  {
+   "name": "MILLWALL",
+   "img": "badges/391.png"
+  },
+  {
+   "name": "CHARLTON",
+   "img": "badges/372.png"
+  }
+ ],
+ "last": [],
+ "late": [
+  "ARSENAL",
+  "CHELSEA",
+  "SPURS",
+  "WEST HAM"
+ ],
+ "cover_title": [
+  "LAST ONE IN",
+  "KING OF LONDON"
+ ],
+ "cover_pill": "10 CLUBS  ·  1 WINNER",
+ "cover_question": "WHO'S YOUR PICK?",
+ "caption": "Every London club, one ring. The last one left is the king of London 👑 Who? 👇 #Football #Football #Knowitball"
+}

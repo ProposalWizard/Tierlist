@@ -1,0 +1,113 @@
+{
+ "id": "europe-giants-treble",
+ "competition": "Mash-ups",
+ "bucket": "Treble",
+ "theme": "champions-league",
+ "mode": "win",
+ "title": [
+  "EUROPE'S 20 GIANTS",
+  "WINS THE TREBLE"
+ ],
+ "end_pill": "TREBLE WINNERS!",
+ "teams": [
+  {
+   "name": "REAL MADRID",
+   "img": "badges/86.png"
+  },
+  {
+   "name": "BARCELONA",
+   "img": "badges/83.png"
+  },
+  {
+   "name": "BAYERN",
+   "img": "badges/132.png"
+  },
+  {
+   "name": "PSG",
+   "img": "badges/160.png"
+  },
+  {
+   "name": "LIVERPOOL",
+   "img": "badges/364.png"
+  },
+  {
+   "name": "ARSENAL",
+   "img": "badges/359.png"
+  },
+  {
+   "name": "MAN CITY",
+   "img": "badges/382.png"
+  },
+  {
+   "name": "MAN UNITED",
+   "img": "badges/360.png"
+  },
+  {
+   "name": "INTER",
+   "img": "badges/110.png"
+  },
+  {
+   "name": "DORTMUND",
+   "img": "badges/124.png"
+  },
+  {
+   "name": "ATLÉTICO",
+   "img": "badges/1068.png"
+  },
+  {
+   "name": "NAPOLI",
+   "img": "badges/114.png"
+  },
+  {
+   "name": "MILAN",
+   "img": "badges/103.png"
+  },
+  {
+   "name": "JUVENTUS",
+   "img": "badges/111.png"
+  },
+  {
+   "name": "BENFICA",
+   "img": "badges/1929.png"
+  },
+  {
+   "name": "CELTIC",
+   "img": "badges/256.png"
+  },
+  {
+   "name": "CHELSEA",
+   "img": "badges/363.png"
+  },
+  {
+   "name": "SPURS",
+   "img": "badges/367.png"
+  },
+  {
+   "name": "ROMA",
+   "img": "badges/104.png"
+  },
+  {
+   "name": "MARSEILLE",
+   "img": "badges/176.png"
+  }
+ ],
+ "last": [],
+ "late": [
+  "REAL MADRID",
+  "BARCELONA",
+  "BAYERN",
+  "PSG",
+  "MAN CITY",
+  "LIVERPOOL",
+  "ARSENAL",
+  "INTER"
+ ],
+ "cover_title": [
+  "LAST ONE IN",
+  "WINS THE TREBLE"
+ ],
+ "cover_pill": "20 CLUBS  ·  1 WINNER",
+ "cover_question": "WHO'S YOUR PICK?",
+ "caption": "Europe's 20 biggest clubs, one ring. The last one left wins the treble 🏆🏆🏆 Who? 👇 #Football #Football #Knowitball",
+ "exit_pill": "OUT · {name}"
+}

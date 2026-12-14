@@ -1,0 +1,149 @@
+{
+ "id": "mls-winner",
+ "competition": "MLS",
+ "bucket": "Win",
+ "theme": "mls",
+ "mode": "win",
+ "title": [
+  "THE LAST TO STAY",
+  "WINS MLS CUP"
+ ],
+ "end_pill": "CHAMPIONS!",
+ "teams": [
+  {
+   "name": "ATLANTA",
+   "img": "badges/18418.png"
+  },
+  {
+   "name": "AUSTIN",
+   "img": "badges/20906.png"
+  },
+  {
+   "name": "CF MONTRÉAL",
+   "img": "badges/9720.png"
+  },
+  {
+   "name": "CHARLOTTE",
+   "img": "badges/21300.png"
+  },
+  {
+   "name": "CHICAGO",
+   "img": "badges/182.png"
+  },
+  {
+   "name": "COLORADO",
+   "img": "badges/184.png"
+  },
+  {
+   "name": "COLUMBUS",
+   "img": "badges/183.png"
+  },
+  {
+   "name": "D.C. UNITED",
+   "img": "badges/193.png"
+  },
+  {
+   "name": "CINCINNATI",
+   "img": "badges/18267.png"
+  },
+  {
+   "name": "DALLAS",
+   "img": "badges/185.png"
+  },
+  {
+   "name": "HOUSTON",
+   "img": "badges/6077.png"
+  },
+  {
+   "name": "MIAMI",
+   "img": "badges/20232.png"
+  },
+  {
+   "name": "LA GALAXY",
+   "img": "badges/187.png"
+  },
+  {
+   "name": "LAFC",
+   "img": "badges/18966.png"
+  },
+  {
+   "name": "MINNESOTA",
+   "img": "badges/17362.png"
+  },
+  {
+   "name": "NASHVILLE",
+   "img": "badges/18986.png"
+  },
+  {
+   "name": "NEW ENGLAND",
+   "img": "badges/189.png"
+  },
+  {
+   "name": "NYCFC",
+   "img": "badges/17606.png"
+  },
+  {
+   "name": "ORLANDO",
+   "img": "badges/12011.png"
+  },
+  {
+   "name": "PHILADELPHIA",
+   "img": "badges/10739.png"
+  },
+  {
+   "name": "PORTLAND",
+   "img": "badges/9723.png"
+  },
+  {
+   "name": "SALT LAKE",
+   "img": "badges/4771.png"
+  },
+  {
+   "name": "RED BULL NY",
+   "img": "badges/190.png"
+  },
+  {
+   "name": "SAN DIEGO",
+   "img": "badges/22529.png"
+  },
+  {
+   "name": "SAN JOSE",
+   "img": "badges/191.png"
+  },
+  {
+   "name": "SEATTLE",
+   "img": "badges/9726.png"
+  },
+  {
+   "name": "KANSAS CITY",
+   "img": "badges/186.png"
+  },
+  {
+   "name": "ST. LOUIS",
+   "img": "badges/21812.png"
+  },
+  {
+   "name": "TORONTO",
+   "img": "badges/7318.png"
+  },
+  {
+   "name": "VANCOUVER",
+   "img": "badges/9727.png"
+  }
+ ],
+ "last": [],
+ "late": [
+  "MIAMI",
+  "LA GALAXY",
+  "LAFC",
+  "COLUMBUS"
+ ],
+ "cover_title": [
+  "LAST ONE IN",
+  "WINS IT"
+ ],
+ "cover_pill": "30 CLUBS  ·  1 WINNER",
+ "cover_question": "WHO'S YOUR PICK?",
+ "caption": "Every MLS club, one ring. The last one left wins the title 🏆 Who's your pick? 👇 #MLS #Football #Knowitball",
+ "exit_pill": "OUT · {name}"
+}

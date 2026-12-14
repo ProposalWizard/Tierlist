@@ -1,0 +1,149 @@
+{
+ "id": "argentina-winner",
+ "competition": "Argentina",
+ "bucket": "Win",
+ "theme": "argentina",
+ "mode": "win",
+ "title": [
+  "THE LAST TO STAY",
+  "WINS THE ARGENTINE LEAGUE"
+ ],
+ "end_pill": "CHAMPIONS!",
+ "teams": [
+  {
+   "name": "ALDOSIVI",
+   "img": "badges/9739.png"
+  },
+  {
+   "name": "ARGENTINOS",
+   "img": "badges/3.png"
+  },
+  {
+   "name": "ATL TUCUMÁN",
+   "img": "badges/9785.png"
+  },
+  {
+   "name": "BANFIELD",
+   "img": "badges/235.png"
+  },
+  {
+   "name": "BARRACAS",
+   "img": "badges/10060.png"
+  },
+  {
+   "name": "BELGRANO",
+   "img": "badges/4.png"
+  },
+  {
+   "name": "BOCA",
+   "img": "badges/5.png"
+  },
+  {
+   "name": "C. CÓRDOBA (SE)",
+   "img": "badges/11989.png"
+  },
+  {
+   "name": "DEF. Y JUS.",
+   "img": "badges/8950.png"
+  },
+  {
+   "name": "RIESTRA",
+   "img": "badges/17702.png"
+  },
+  {
+   "name": "ESTUDIANTES",
+   "img": "badges/8.png"
+  },
+  {
+   "name": "ESTUDIANTES RC",
+   "img": "badges/19685.png"
+  },
+  {
+   "name": "GIMNASIA (M)",
+   "img": "badges/11972.png"
+  },
+  {
+   "name": "GIMNASIA LP",
+   "img": "badges/9.png"
+  },
+  {
+   "name": "HURACÁN",
+   "img": "badges/10.png"
+  },
+  {
+   "name": "INDEPENDIENTE",
+   "img": "badges/11.png"
+  },
+  {
+   "name": "IND. RIVADAVIA",
+   "img": "badges/9744.png"
+  },
+  {
+   "name": "INSTITUTO",
+   "img": "badges/2975.png"
+  },
+  {
+   "name": "LANÚS",
+   "img": "badges/12.png"
+  },
+  {
+   "name": "NEWELL'S",
+   "img": "badges/14.png"
+  },
+  {
+   "name": "PLATENSE",
+   "img": "badges/7764.png"
+  },
+  {
+   "name": "RACING",
+   "img": "badges/15.png"
+  },
+  {
+   "name": "RIVER PLATE",
+   "img": "badges/16.png"
+  },
+  {
+   "name": "ROSARIO CENTRAL",
+   "img": "badges/17.png"
+  },
+  {
+   "name": "SAN LORENZO",
+   "img": "badges/18.png"
+  },
+  {
+   "name": "SARMIENTO (J)",
+   "img": "badges/10158.png"
+  },
+  {
+   "name": "TALLERES",
+   "img": "badges/19.png"
+  },
+  {
+   "name": "TIGRE",
+   "img": "badges/7767.png"
+  },
+  {
+   "name": "UNIÓN (SF)",
+   "img": "badges/20.png"
+  },
+  {
+   "name": "VÉLEZ",
+   "img": "badges/21.png"
+  }
+ ],
+ "last": [],
+ "late": [
+  "BOCA",
+  "RIVER PLATE",
+  "RACING",
+  "INDEPENDIENTE"
+ ],
+ "cover_title": [
+  "LAST ONE IN",
+  "WINS IT"
+ ],
+ "cover_pill": "30 CLUBS  ·  1 WINNER",
+ "cover_question": "WHO'S YOUR PICK?",
+ "caption": "Every Argentina club, one ring. The last one left wins the title 🏆 Who's your pick? 👇 #LigaProfesional #Football #Knowitball",
+ "exit_pill": "OUT · {name}"
+}
