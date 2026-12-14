@@ -257,7 +257,9 @@ def frame(T):
                 im.alpha_composite(fl)                                    # the ring dims so the result stands out
                 if a_ < 0.12: wf = Image.new("RGBA", (W, H), WHITE + (int(120 * (1 - a_ / 0.12)),)); im.alpha_composite(wf)
                 bl = [b_ for b_, tm in run["ball_of"].items() if tm == l_][0]; lx, ly = to_screen(*P[bl])
-                ls = BS * (1 - 0.35 * min(1, a_ / 0.3)); lx += (RCX + 170 - lx) * min(1, a_ / 0.3) * 0; put(im, badge(l_, ls, grey=True), lx, ly)
+                m_ = ease(min(1, a_ / 0.3)); ls = BS + (120 - BS) * m_; lx += (RCX + 225 - lx) * m_; ly += (RCY - 195 - ly) * m_   # the team that stayed in: small, grey, top right
+                put(im, badge(l_, ls, grey=True), lx, ly); put(im, badge(l_, ls, grey=True), lx, ly)
+                if a_ > 0.2: ImageDraw.Draw(im).text((lx, ly + 82), "OUT", font=PX(34), fill=NEG, anchor="mm")
                 dl = ImageDraw.Draw(im); q = ls * 0.36                     # a red cross on the team that stayed in
                 if a_ > 0.1:
                     for s1_, s2_ in ((-1, -1), (-1, 1)): dl.line([(lx + s1_ * q, ly + s2_ * q), (lx - s1_ * q, ly - s2_ * q)], fill=NEG + (235,), width=12)
