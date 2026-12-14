@@ -131,7 +131,6 @@ PLAYERS = [{"cut": ".recordings/pl-images/cut/haaland_a.png", "side": "left"}, {
 
 if __name__ == "__main__":
     a = [x for x in sys.argv[1:]]
-    sub = next((x for x in a if not x.startswith("--") and not x.endswith(".png")), None)
     if "--extra" in a:   # e.g. --extra "Fulham 0-2 Brentford;Ipswich 0-3 Newcastle"  (football-data names)
         import re
         for g in a[a.index("--extra") + 1].split(";"):
@@ -143,6 +142,7 @@ if __name__ == "__main__":
         for g in a[a.index("--live") + 1].split(";"):
             m = re.match(r"\s*(.+?) (\d+)-(\d+) (.+?)\s*$", g); live.append((m.group(1), int(m.group(2)), int(m.group(3)), m.group(4)))
         a = [x for i, x in enumerate(a) if not (x == "--live" or (i > 0 and a[i - 1] == "--live"))]
+    sub = next((x for x in a if not x.startswith("--") and not x.endswith(".png")), None)   # after --extra/--live are taken out
     rows = standings()
     for hm, hg, ag, aw in live:          # add the live game to ESPN's table too (ESPN only counts finished games)
         for tm, gf, ga in ((hm, hg, ag), (aw, ag, hg)):

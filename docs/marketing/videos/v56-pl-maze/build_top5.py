@@ -34,7 +34,7 @@ def badge(name, size):
 
 # ------------------------------------------------------------------ the maze (a grid, DFS, then extra openings for loops)
 C, R, CS = 14, 20, 68; MX, MY = (W - C * CS) // 2, 390
-COUNT = 2.0                                               # 3-2-1 before anyone moves
+COUNT = 2.0                                               # 2-1 countdown before anyone moves
 def make_maze(rng):
     open_ = {}
     seen = {(0, 0)}; st = [(0, 0)]
@@ -157,7 +157,7 @@ def monster_img(s=96, chomp=0.0, look=(0.0, 0.0), T=0.0):
         pr_ = er * 0.5; px, py = ex + lx * er * 0.42, ey + ly * er * 0.42
         d.ellipse([px - pr_, py - pr_, px + pr_, py + pr_], fill=(15, 0, 5))
         d.ellipse([px - pr_ * 0.35 - 2 * k, py - pr_ * 0.6, px - 2 * k + pr_ * 0.15, py - pr_ * 0.1], fill=WHITE)
-        d.line([(ex - sg * er * 1.25, ey - er * 1.35), (ex + sg * er * 0.9, ey - er * 0.45)], fill=(40, 0, 10), width=7 * k)   # angry brow
+        d.line([(ex + sg * er * 1.2, ey - er * 1.45), (ex - sg * er * 0.95, ey - er * 0.55)], fill=(40, 0, 10), width=8 * k)   # angry brow: high outside, low in the middle
     # mouth: opens and shuts all the time, wide on a catch
     o = 0.25 + 0.35 * (0.5 + 0.5 * math.sin(T * 2 * math.pi * 5.5)); o = max(o, chomp)
     mw, mt = r * 0.62, cy + r * 0.22; mh = r * (0.12 + 0.52 * o)
@@ -174,6 +174,7 @@ def run(seed, stills=None):
     open_, track, events = simulate(seed)
     MAZE = maze_layer(open_); BALLS = {c: ball_img(c) for c in CLUBS}; win = next(b for b in CLUBS if b not in [e[1] for e in events])
     T_END = len(track) / FPS; TOTAL = T_END + 4.5
+    T_C = next((e[0] + 0.25 for e in events if e[2] == 10), None)      # the moment 10 clubs are left
     def frame(i):
         T = i / FPS; k = min(i, len(track) - 1); st, mpos = track[k]
         im = Image.new("RGBA", (W, H), BG + (255,)); d = ImageDraw.Draw(im)
@@ -189,6 +190,16 @@ def run(seed, stills=None):
             b = badge(e[1], 44); x0 = W / 2 - (tw + 60) / 2
             im.alpha_composite(b, (int(x0), int(318 - b.height / 2))); d.text((x0 + 60, 318), t, font=f, fill=RED, anchor="lm")
         im.alpha_composite(MAZE)
+        if T_C is not None and T_C <= T < T_C + 3.4:      # Harry 13 Dec: "add a comment who wins now at some point"
+            u = T - T_C; sc = min(1.0, u / 0.18) * (1 + 0.12 * math.sin(min(1, u / 0.18) * math.pi)) * (1 + 0.03 * math.sin(T * 2 * math.pi * 2.2))
+            if u > 3.1: sc *= max(0, (3.4 - u) / 0.3)
+            if sc > 0.02:
+                pw, ph = 920, 150; pill = Image.new("RGBA", (pw + 40, ph + 80), (0, 0, 0, 0)); pd = ImageDraw.Draw(pill)
+                pd.rounded_rectangle([20, 26, 20 + pw, 26 + ph], radius=75, fill=(0, 0, 0, 150))
+                pd.rounded_rectangle([20, 14, 20 + pw, 14 + ph], radius=75, fill=GOLD, outline=(20, 10, 0), width=6)
+                pd.text((20 + pw / 2, 14 + ph / 2 - 4), "COMMENT WHO WINS NOW!", font=ANT(78), fill=(16, 4, 26), anchor="mm")
+                pill = pill.resize((max(1, int(pill.width * sc)), max(1, int(pill.height * sc))), Image.LANCZOS)
+                im.alpha_composite(pill, (int(W / 2 - pill.width / 2), int(MY + 70 - pill.height / 2)))
         # clubs
         for (p, alive, tout), club in zip(st, CLUBS):
             if alive:
@@ -224,8 +235,8 @@ def run(seed, stills=None):
             sh = int(7 * (hit - 0.6) / 0.4); im = ImageChops.offset(im, random.Random(int(T * 100)).randint(-sh, sh), random.Random(int(T * 77)).randint(-sh, sh))
         d = ImageDraw.Draw(im)
         d.text((W - 60, MY + R * CS + 40), "KNOWITBALL", font=INT(30), fill=(150, 130, 170), anchor="rm")
-        if T < COUNT:   # 3-2-1
-            n = 3 - int(T / (COUNT / 3)); l = pp.fit_italic(str(n), 300, GOLD, 400, shadow=(0, 0, 0), sw=8); im.alpha_composite(l, (int(W / 2 - l.width / 2), int(MY + R * CS / 2 - l.height / 2)))
+        if T < COUNT:   # 2, 1 countdown, one second each, as the original reel shows it
+            n = 2 - int(T / (COUNT / 2)); l = pp.fit_italic(str(n), 300, GOLD, 400, shadow=(0, 0, 0), sw=8); im.alpha_composite(l, (int(W / 2 - l.width / 2), int(MY + R * CS / 2 - l.height / 2)))
         # the end: WINNER! with confetti (as the reel does), held about 5 s
         if T >= T_END:
             u = T - T_END; s_ = min(1, 0.4 + u / 0.4)
@@ -243,7 +254,7 @@ def run(seed, stills=None):
     if stills:
         for T in stills: frame(int(T * FPS)).save(f"{WK}/still_{T:05.1f}.jpg", quality=88)
         print("stills", WK, "length", round(T_END, 1), "winner", win, "events", [(round(e[0], 1), e[1]) for e in events]); return
-    wav = WK + "/mix.wav"; mix(wav, events, T_END, TOTAL)
+    wav = WK + "/mix.wav"; mix(wav, events, T_END, TOTAL, T_C)
     out = WK + "/knowitball-v56-pl-maze.mp4"
     ff = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                            "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "19", "-preset", "medium", "-pix_fmt", "yuv420p",
@@ -252,20 +263,60 @@ def run(seed, stills=None):
     ff.stdin.close(); ff.wait(); print(out, round(TOTAL, 1), "s, winner", win)
 
 SR = 44100
-def mix(path, events, T_END, TOTAL):
+B = 60 / 132                                        # the v53 track: 132 bpm, A minor, Am F C G, one chord a bar
+PROG = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]]
+def mix(path, events, T_END, TOTAL, T_C=None):
+    """Harry 13 Dec: "the music could be more satisfying". The bed is still our own v53 groove, but every catch now PLAYS
+    the song: a marimba note from the chord that is sounding, climbing note by note while the monster is on a run,
+    falling back when it pauses. The last 10 add a glockenspiel and a low piano note, the music drops away for the final
+    chase (no riser: RUL-KIB-010), and the win lands on a big C major piano chord with a glock run up."""
+    os.environ.setdefault("VSCO_DIR", REPO + "/.recordings/vsco/vsco")
+    sys.path.insert(0, REPO + "/tools/game-music"); import sampler
+    sampler.CACHE = WK + "/pitch_cache.json"; sampler._cache = json.load(open(sampler.CACHE)) if os.path.exists(sampler.CACHE) else {}
+    mar = sampler.Inst("Percussion/Marimba/*.wav", gain=1.0, release=0.3)
+    glk = sampler.Inst("Percussion/Glock/*.wav", gain=0.55, release=0.6)
+    pno = sampler.Inst("Keys/Upright Piano/*.wav", gain=0.8, release=0.6)
     tr = REPO + "/.recordings/v53-every-city-chelsea/track.wav"
     if not os.path.exists(tr): subprocess.run([sys.executable, REPO + "/docs/marketing/videos/v53-every-city-chelsea/music.py"], check=True)
     w = wave.open(tr); mus = np.frombuffer(w.readframes(w.getnframes()), np.int16).reshape(-1, 2).astype(np.float32) / 32768; w.close()
-    a0 = int(4 * 60 / 132 * SR); loop = mus[a0:int(64 * 60 / 132 * SR)]            # the groove, from the drop to the end hit
-    need = int(TOTAL * SR); out = np.concatenate([loop] * (need // len(loop) + 1))[:need] * 0.7
-    t = np.arange(int(0.18 * SR)) / SR
-    chomp = (np.sin(2 * np.pi * (180 - 400 * t) * t) * np.exp(-t / 0.05) + 0.4 * np.random.default_rng(3).standard_normal(len(t)) * np.exp(-t / 0.02)).astype(np.float32)
+    a0 = int(4 * B * SR); loop = mus[a0:int(64 * B * SR)]; LOOP = len(loop) / SR
+    need = int(TOTAL * SR); bed = np.concatenate([loop] * (need // len(loop) + 1))[:need].copy()
+    # the bed ducks for the final chase and comes back for the winner
+    env = np.full(need, 0.45, np.float32); tl = events[-2][0] if len(events) > 1 else T_END - 3
+    i0, i1 = int(tl * SR), int(T_END * SR); env[i0:i1] = np.linspace(0.45, 0.22, i1 - i0); env[i1:] = 0.45
+    bed *= env[:, None]
+    def chord(t): return PROG[int((t % LOOP) / (4 * B)) % 4]
+    def tones(ch, lo, hi): return sorted({p + 12 * k for p in ch for k in range(-3, 5) if lo <= p + 12 * k <= hi})
+    mx = sampler.Mix(TOTAL + 2)
+    step = 0; last = -9
+    for n, (t, club, left) in enumerate(events):
+        step = step + 1 if t - last < 0.7 else 0; last = t       # a run climbs, a pause starts again from the bottom
+        ts = tones(chord(t), 69, 93); p = ts[min(step, len(ts) - 1)] if step < len(ts) else ts[-1 - (step % 3)]
+        late = left < 10
+        mx.add(mar, p, t, 0.35, min(127, 92 + 3 * min(step, 8) + (14 if late else 0)), "dry")
+        if late:
+            mx.add(glk, p + 12, t, 0.5, 96, "wet"); mx.add(pno, chord(t)[0] - 12, t, 0.8, 88, "wet")
+    if T_C is not None:                                    # "COMMENT WHO WINS NOW!": two bright notes
+        mx.add(glk, 88, T_C, 0.3, 110, "wet"); mx.add(glk, 93, T_C + 0.16, 0.6, 118, "wet")
+    # the win: C major, piano low to high, glock run up
+    for j, q in enumerate([36, 48, 55, 60, 64, 67, 72]): mx.add(pno, q, T_END, 3.0, 112, "wet")
+    for j, q in enumerate([72, 76, 79, 84, 88, 91, 96]): mx.add(glk, q, T_END + 0.07 * j, 0.6, 100 + j * 3, "wet")
+    notes = np.zeros((2, need), np.float32)
+    for g, x in mx.groups.items():
+        x = mx.hall(x, wet=0.25) if g == "wet" else mx.hall(x, wet=0.1); notes[:, :] += x[:, :need]
+    notes = notes.T * (0.9 / (np.abs(notes[:, :int(T_END * SR)]).max() + 1e-9))   # level set by the catches, not the big win chord
+    notes[int(T_END * SR):] *= 0.5
+    out = bed + notes * 1.0
+    # a low thump under every catch (the bite), and a riser into the last catch
+    t = np.arange(int(0.16 * SR)) / SR; thump = (np.sin(2 * np.pi * (90 - 180 * t) * t) * np.exp(-t / 0.05)).astype(np.float32)
     def put(x, tt, g):
-        i = int(tt * SR); n = min(len(x), len(out) - i)
-        if n > 0: out[i:i + n] += (x[:n] * g)[:, None]
-    for e in events: put(chomp, e[0], 0.55)
+        i = int(tt * SR); m = min(len(x), len(out) - i)
+        if m > 0: out[i:i + m] += (x[:m] * g)[:, None]
+    tp = np.arange(int(0.05 * SR)) / SR; pop = (np.sin(2 * np.pi * (700 * tp + 9000 * tp * tp)) * np.exp(-tp / 0.012)).astype(np.float32)   # a bubble pop
+    for e in events: put(thump, e[0], 0.45 if e[2] >= 10 else 0.7); put(pop, e[0], 0.3)
+    # no riser into the last catch: RUL-KIB-010 bans risers (every sound must belong to something on screen)
     raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", REPO + "/docs/marketing/videos/_template-every-game/sfx/stamp.mp3", "-f", "s16le", "-ac", "1", "-ar", str(SR), "-"], capture_output=True, check=True).stdout
-    put(np.frombuffer(raw, np.int16).astype(np.float32) / 32768, T_END, 0.7)
+    put(np.frombuffer(raw, np.int16).astype(np.float32) / 32768, T_END, 0.45)
     fade = int(0.8 * SR); out[-fade:] *= np.linspace(1, 0, fade)[:, None]; out /= np.abs(out).max() / 0.9
     tmp = WK + "/raw.wav"
     with wave.open(tmp, "wb") as f:
