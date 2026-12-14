@@ -81,6 +81,9 @@ def pick_seed():
     return best[0]
 if SEED is None: SEED = pick_seed()
 F, EX, WIN, T_END = S.simulate(N0, SEED)
+if "--winner" in A:                                   # Harry 14 Dec: choose who wins (by picture file, e.g. 0262.png); the run stays the same
+    wj = next(k for k, p in enumerate(PEOPLE) if os.path.basename(p.get("img") or "") == A[A.index("--winner") + 1])
+    PEOPLE[WIN], PEOPLE[wj] = PEOPLE[wj], PEOPLE[WIN]
 OUT_T = {i: t for t, i in EX}; ORDER = [i for t, i in EX]
 left_at = lambda t: N0 - sum(1 for x in EX if x[0] <= t)
 # video time -> sim time: the swarm plays faster (x1.5 above 30 left), the end real time
