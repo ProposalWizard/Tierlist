@@ -8,6 +8,10 @@ description: The LOCKED Knowitball "explainer" video style (Harry, 7 Dec 2026: "
 Reference build: `docs/marketing/videos/v31-cunha-slip/build7.py` (+ `poses.py`, `fig3d.py`, `_shared/kit.py`).
 Copy it for a new explainer. Change the content, keep everything below. Changing any rule here needs Harry's yes.
 
+**Read `praise-log.md` first** (every time Harry praised or knocked an explainer, newest first). Append his next reaction there in the same commit. Agent: `.claude/agents/knowitball-explainer.md`.
+
+**Long version (YouTube, 3-10 min, Harry's voice + facecam + 3D).** Formula: RUL-KIB-013 (the Cunha formula: question title, 3D habit in the first 20 s, numbers, 3D mechanics, star comparison, twist, re-hook every 30-40 s). Method: §8 and §8b below. Reference builds: `v31-cunha-slip/long/` (the hit), `v50-dele/build/render_v4.py` + `cam_takes.py` (the edit rules, learnt the hard way). Follow-ups of a hit: `comment-follow-up` skill. Titles/description: `youtube-upload-copy`. Cover: `short-cover`.
+
 ## 1. Shape (40-41 s)
 | Part | Lines | What it does |
 |---|---|---|

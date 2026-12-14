@@ -21,7 +21,14 @@ Each thumb in the JSON:
                       tilt, stroke, font (bold|black|anton|italic), center, under (draw behind the player)}]
                     "|" breaks a line
   stamp             optional {t, x, y, size, color, tilt}: a hollow rubber-stamp word
-"""
+  panels            optional [{img, box:[x0,y0,x1,y1], crop:[x0,y0,x1,y1] (0..1 of the picture), slant (px: the right
+                    edge's top moves right by slant, bottom left by slant), mono, sat (colour 0..2), dim (0..1),
+                    tint "#hex", mix}]: flat picture panels (our own drawings, a scene) drawn over bg, under the people.
+                    The niche's "AGE 0 | grown-up" split is two panels + a divider (THUMBNAIL_RESEARCH.md).
+  divider           optional {x, slant, w, color} or a list of them: the line between panels
+                    (a panel can also take border (px) + border_color: a framed inset, like a photo)
+  arrows            optional [{from:[x,y], to:[x,y], bend (px sideways), w, color}]: the hand-drawn "YOU" arrow
+""" 
 import json, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
@@ -200,8 +207,68 @@ def vignette(im, k):
     return Image.composite(Image.new("RGBA", (W, H), (0, 0, 0, 255)), im, v)
 
 
+def _poly(box, slant):
+    x0, y0, x1, y1 = box
+    return [(x0, y0), (x1 + slant, y0), (x1 - slant, y1), (x0, y1)]
+
+
+def panels(im, spec):
+    for P in spec.get("panels", []):
+        x0, y0, x1, y1 = P["box"]
+        sl = P.get("slant", 0)
+        pic = Image.open(path(P["img"])).convert("RGB")
+        if P.get("crop"):
+            a, b, c, d = P["crop"]
+            pic = pic.crop((int(a * pic.width), int(b * pic.height), int(c * pic.width), int(d * pic.height)))
+        bw, bh = x1 - x0 + 2 * abs(sl), y1 - y0
+        pic = ImageOps.fit(pic, (bw, bh), Image.LANCZOS, centering=tuple(P.get("center", (0.5, 0.5))))
+        if P.get("mono"):
+            pic = ImageOps.grayscale(pic).convert("RGB")
+        if "sat" in P:
+            from PIL import ImageEnhance
+            pic = ImageEnhance.Color(pic).enhance(P["sat"])
+        if P.get("tint"):
+            pic = Image.blend(pic, Image.new("RGB", pic.size, rgb(P["tint"])[:3]), P.get("mix", 0.3))
+        if P.get("dim"):
+            pic = Image.blend(pic, Image.new("RGB", pic.size, (0, 0, 0)), P["dim"])
+        m = Image.new("L", (W, H), 0)
+        ImageDraw.Draw(m).polygon(_poly(P["box"], sl), fill=255)
+        full = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        full.paste(pic.convert("RGBA"), (x0 - abs(sl), y0))
+        im.paste(full, (0, 0), m)
+        if P.get("border"):
+            ImageDraw.Draw(im).polygon(_poly(P["box"], sl), outline=rgb(P.get("border_color", "#ffffff")), width=P["border"])
+    Ds = spec.get("divider") or []
+    for D in ([Ds] if isinstance(Ds, dict) else Ds):
+        x, sl, w = D["x"], D.get("slant", 0), D.get("w", 14)
+        ImageDraw.Draw(im).polygon([(x + sl - w / 2, 0), (x + sl + w / 2, 0), (x - sl + w / 2, H), (x - sl - w / 2, H)], fill=rgb(D.get("color", "#ffffff")))
+
+
+def arrows(im, spec):
+    d = ImageDraw.Draw(im)
+    for A in spec.get("arrows", []):
+        (ax, ay), (bx, by) = A["from"], A["to"]
+        mx, my = (ax + bx) / 2, (ay + by) / 2
+        nx, ny = -(by - ay), bx - ax
+        ln = max(1, (nx * nx + ny * ny) ** 0.5)
+        cx, cy = mx + nx / ln * A.get("bend", 60), my + ny / ln * A.get("bend", 60)
+        pts = [((1 - t) ** 2 * ax + 2 * (1 - t) * t * cx + t * t * bx, (1 - t) ** 2 * ay + 2 * (1 - t) * t * cy + t * t * by)
+               for t in [i / 40 for i in range(41)]]
+        c, w = rgb(A.get("color", "#ff2a2a")), A.get("w", 16)
+        for col, ww in ((rgb("#000000"), w + 10), (c, w)):
+            d.line(pts, fill=col, width=ww, joint="curve")
+            (px, py), (qx, qy) = pts[-4], pts[-1]
+            vx, vy = qx - px, qy - py
+            vl = max(1, (vx * vx + vy * vy) ** 0.5); vx, vy = vx / vl, vy / vl
+            hs = w * 3.2 + (ww - w)
+            d.polygon([(qx + vx * (ww - w) / 2, qy + vy * (ww - w) / 2),
+                       (qx - vx * hs - vy * hs * 0.6, qy - vy * hs + vx * hs * 0.6),
+                       (qx - vx * hs + vy * hs * 0.6, qy - vy * hs - vx * hs * 0.6)], fill=col)
+
+
 def render(spec, out):
     im = background(spec)
+    panels(im, spec)
     for T in spec.get("text", []):
         if T.get("under"):          # big word BEHIND the player
             text(im, T)
@@ -214,6 +281,7 @@ def render(spec, out):
     for T in spec.get("text", []):
         if not T.get("under"):
             text(im, T)
+    arrows(im, spec)
     im.convert("RGB").save(out, quality=93)
     return out
 
