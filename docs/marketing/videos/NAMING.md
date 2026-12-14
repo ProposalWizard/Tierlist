@@ -29,4 +29,13 @@ e.g. `001 - The Haaland Paradox - Short - Clock hook - v3 - 9x16.mp4`
 | 001 | The Haaland Paradox (was "Why Haaland Barely Touches the Ball", renamed by Harry 9 Dec) | v43-haaland-touches | yes | yes |
 | 002 | What If You Were Born as Cristiano Ronaldo | v42-born-ronaldo | not yet | yes |
 | 003 | Champions League All-Time Top Scorers Race | v44-ucl-scorers-race | yes | no |
-| 006 | Last To Win series: "The last to stay ..." (every competition and stake) | v51-last-to-stay-pl, v57-last-to-stay-relegated, docs/marketing/last-to-win | yes | no |
+| 005 | Dele Alli 2016-17 | v50-dele | yes | yes |
+| 006 | Last To Win series (was "PL Last To Stay"): every "the last to stay ..." video, any competition or stake | v51-last-to-stay-pl, v57-last-to-stay-relegated, docs/marketing/last-to-win | yes | no |
+| 007 | City 3-3 Chelsea | v54-city-chelsea-live | yes | yes |
+| 008 | The Slip Part 2 (Why Is Bellingham Always On The Floor?) | v55-slip-part2 | not yet | yes |
+| 009 | The Mbappe Chop | v56-mbappe-chop | not yet | yes |
+| 010 | Raphinha Top Goalscorer In Europe | v32-raphinha-explainer | yes | yes |
+
+
+Codes 005-010 written down 14 Dec 2026 from the names already on Frame.io. 004 is not in this register: check before reusing it (a short-form file uses 004).
+Frame.io folders, from 14 Dec 2026: `YouTube Long Form/<Yet to upload|Archive (uploaded)>/<code> <title>/Long|Short|Thumbnails`. vN is only the edit version inside a file name; a new version goes on top of the old file (version stack), never into a new folder.
