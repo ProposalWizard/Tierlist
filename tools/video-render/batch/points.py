@@ -30,5 +30,5 @@ def run(key,D,secs):
     subprocess.run(['ffmpeg','-v','error','-y','-i',f'{H}/out/{key}_v.mp4','-i',f'{H}/out/{key}.wav','-c:v','copy','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',f'{V}/b-{key}.mp4'],check=True);print('OK',key)
 if __name__=='__main__':
     w=sys.argv[1];secs=sys.argv[2] if len(sys.argv)>2 else None
-    if w=='all':run('ptsall',build('ptsall',1888,'MOST ENGLISH TOP-FLIGHT POINTS',.75,.2,8),secs)
+    if w=='all':run('ptsall',build('ptsall',1888,'MOST ENGLISH TOP-FLIGHT POINTS',.45,.1,8,dict(outro=6)),secs)
     else:run('ptspl',build('ptspl',1992,'MOST PREMIER LEAGUE POINTS',1.6,.4,16,dict(tx=905,tw=300,barW=300,plusDx=-10,plusSize=54)),secs)
