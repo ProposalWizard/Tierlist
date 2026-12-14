@@ -85,8 +85,8 @@ RCX, RCY, RR = 540, 1450, 330                          # the ring on screen (sim
 SC = RR / E.R
 def to_screen(x, y): return RCX + (x - E.CX) * SC, RCY + (y - E.CY) * SC
 BTOP, BSTEP = 350, 88                                  # bracket rows
-COLX = [58, 160, 260, 364]                             # R16, QF, SF, final slot x (left half); right half mirrored
-SIZE = [84, 92, 100, 112]
+COLX = [114, 198, 280, 358]                             # R16, QF, SF, final slot x (left half); right half mirrored
+SIZE = [80, 86, 94, 104]   # v3 (Harry 14 Dec: "wouldn't some of the teams be off the side ... with zoom"): every badge 64 px+ inside the edge
 def slot(r, k):
     """bracket slot of the k-th team still in at the start of round r (r = 0..3; r = 4 = champion, centre)"""
     if r == 4: return 540, BTOP + 3.5 * BSTEP, 140
