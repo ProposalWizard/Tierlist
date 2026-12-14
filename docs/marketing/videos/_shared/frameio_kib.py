@@ -249,6 +249,9 @@ async def main(cmd, *args):
             pid = rold.parent_id
             out = await fr.sdk.version_stacks.create(A, pid, data=VersionStackCreateParamsData(file_ids=[args[0], args[1]]))
             print('stacked', rold.name, '+', rnew.name, out.data.id)
+    elif cmd == 'renamev':   # renamev <file id> <name>: rename a file that sits INSIDE a version stack (ids from `tree --files`)
+        from frameio.files import FileUpdateParamsData
+        await fr.sdk.files.update(A, args[0], data=FileUpdateParamsData(name=args[1])); print('renamed version ->', args[1])
     elif cmd == 'rmdir':     # rmdir <folder id>: removes a folder ONLY if it is empty (never anything with files in it)
         t, r = await kind_of(fr, kb, args[0]); assert t == 'folder'
         kids = [a async for a in await fr.sdk.folders.index(A, args[0])]
