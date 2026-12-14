@@ -18,6 +18,14 @@ Run with the frameio-mcp python (needs the Frame.io login: skill `frameio-login`
                                      sits beside the video as "<Name> - COVER", the caption is a "CAPTION:" comment on the video
   $PY $T todo                         every open comment (not ticked done) in Knowitball
   $PY $T done <comment id>            tick a comment done after the change is made
+Reorganising (14 Dec 2026; move or copy only, NEVER delete; paths are inside Knowitball, "/" between folders):
+  $PY $T tree ["<path>"] [--files]    the folder tree (with ids); --files lists files and version stacks too
+  $PY $T mkdir "<a/b/c>" ...          make nested folders; a folder that is already there is reused
+  $PY $T mv <id> "<dest path>"        move a file, version stack or folder (by id, from `tree --files`) into dest
+  $PY $T cp <id> "<dest path>"        copy a file or version stack into dest (the original stays)
+  $PY $T link "<path>"                a public share link (f.io) for a folder or file at that path
+  $PY $T resolve <f.io link>          which asset a share link points at (id, name, where)
+Layout: docs/marketing/videos/FRAMEIO_LAYOUT.md
 Our own "TITLE: ..." comments on thumbnails are not to-dos and are skipped."""
 import asyncio, os, re, sys
 from frameio.folders import FolderCreateParamsData
@@ -66,6 +74,47 @@ async def walk(fr, parent, path=''):
             async for v in await fr.sdk.version_stacks.index(A, a.id): yield (f'{path}/{a.name}', v)
         else:
             yield (path, a)
+
+async def mkpath(fr, kb, path):
+    d = kb
+    for part in [p.strip() for p in path.split('/') if p.strip()]: d = await folder(fr, d, part)
+    return d
+
+async def find(fr, kb, path):
+    """The asset at <path> inside Knowitball (never creates anything)."""
+    cur, typ = kb, 'folder'
+    for part in [p.strip() for p in path.split('/') if p.strip()]:
+        hit = None
+        async for a in await fr.sdk.folders.index(A, cur):
+            if a.name.strip() == part: hit = a; break
+        assert hit, f'not found: {part!r} in {path!r}'
+        cur, typ = hit.id, hit.type
+    return cur, typ
+
+async def tree(fr, parent, files, depth=0):
+    async for a in await fr.sdk.folders.index(A, parent):
+        if a.type == 'folder':
+            print('  ' * depth + f'{a.name}/  [{a.id}]')
+            await tree(fr, a.id, files, depth + 1)
+        elif files and a.type == 'version_stack':
+            print('  ' * depth + f'{a.name}  (version stack) [{a.id}]')
+            async for v in await fr.sdk.version_stacks.index(A, a.id): print('  ' * (depth + 1) + f'- {v.name} [{v.id}]')
+        elif files:
+            print('  ' * depth + f'{a.name}  [{a.id}]')
+
+async def kind_of(fr, kb, aid):
+    for show, t in ((fr.sdk.files.show, 'file'), (fr.sdk.version_stacks.show, 'version_stack'), (fr.sdk.folders.show, 'folder')):
+        try:
+            r = (await show(A, aid)).data
+            # Knowitball only: walk up until we meet the Knowitball folder
+            p, hops = getattr(r, 'parent_id', None), 0
+            while p and p != kb and hops < 20:
+                p = getattr((await fr.sdk.folders.show(A, p)).data, 'parent_id', None); hops += 1
+            assert p == kb, f'{aid} is not inside Knowitball; refusing'
+            return t, r
+        except AssertionError: raise
+        except Exception: continue
+    raise SystemExit(f'no file, version stack or folder with id {aid}')
 
 async def main(cmd, *args):
     fr = f(); kb = await folder(fr, ROOT, 'Knowitball')
@@ -123,6 +172,37 @@ async def main(cmd, *args):
         assert best, f'no file with {part!r}'
         await fr.sdk.comments.create(A, best.id, data=CreateCommentParamsData(text=open(tfile).read().strip()))
         print('noted on', best.name, best.created_at, f'https://next.frame.io/project/{PROJECT}/view/{best.id}')
+    elif cmd == 'tree':
+        files = '--files' in args; rest = [a for a in args if a != '--files']
+        start = kb if not rest else (await find(fr, kb, rest[0]))[0]
+        print(('Knowitball/' + rest[0] if rest else 'Knowitball') + '/'); await tree(fr, start, files, 1)
+    elif cmd == 'mkdir':
+        for p in args: print(p, '->', await mkpath(fr, kb, p))
+    elif cmd in ('mv', 'cp'):
+        from frameio.files import FileCopyParamsData
+        from frameio.folders import FolderMoveParamsData
+        from frameio.version_stacks import VersionStackMoveParamsData, VersionStackCopyParamsData
+        aid, dest = args; t, r = await kind_of(fr, kb, aid); d = await mkpath(fr, kb, dest)
+        if cmd == 'mv':
+            if t == 'file': await fr.sdk.files.move(A, aid, data=FileMoveParamsData(parent_id=d))
+            elif t == 'version_stack': await fr.sdk.version_stacks.move(A, aid, data=VersionStackMoveParamsData(parent_id=d))
+            else: await fr.sdk.folders.move(A, aid, data=FolderMoveParamsData(parent_id=d))
+            print('moved', t, r.name, '->', dest)
+        else:
+            if t == 'file': out = await fr.sdk.files.copy(A, aid, copy_comments='all', data=FileCopyParamsData(parent_id=d))
+            elif t == 'version_stack': out = await fr.sdk.version_stacks.copy(A, aid, data=VersionStackCopyParamsData(parent_id=d))
+            else: raise SystemExit('cp copies files and version stacks only')
+            print('copied', t, r.name, '->', dest, getattr(getattr(out, 'data', None), 'id', ''))
+    elif cmd == 'link':
+        aid, t = await find(fr, kb, args[0]); print('SHARE', await share(fr, aid, args[0].split('/')[-1]))
+    elif cmd == 'resolve':
+        import urllib.request
+        req = urllib.request.Request(args[0], method='HEAD'); url = urllib.request.urlopen(req).geturl()
+        print('URL', url)
+        for aid in re.findall(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', url):
+            for show in (fr.sdk.files.show, fr.sdk.version_stacks.show, fr.sdk.folders.show):
+                try: r = (await show(A, aid)).data; print('ASSET', aid, r.name, 'parent', getattr(r, 'parent_id', None)); break
+                except Exception: pass
     elif cmd == 'done':
         from frameio.comments import UpdateCommentParamsData
         await fr.sdk.comments.update(A, args[0], data=UpdateCommentParamsData(completed=True))
