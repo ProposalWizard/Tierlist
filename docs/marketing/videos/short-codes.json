@@ -92,6 +92,18 @@
   "023": {
    "key": "ltw:championship-promoted",
    "title": "Championship Promoted"
+  },
+  "024": {
+   "key": "ltw:premier-league-winner",
+   "title": "Premier League Winner"
+  },
+  "025": {
+   "key": "ltw:champions-league-winner",
+   "title": "Champions League Winner"
+  },
+  "026": {
+   "key": "ltw:europe-giants-ucl",
+   "title": "Legend Edition UCL Winner"
   }
  }
 }

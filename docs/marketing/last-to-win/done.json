@@ -1,8 +1,11 @@
 {
  "_versions": {
   "bundesliga-relegated": 1,
+  "champions-league-winner": 1,
   "europe-giants-relegated": 2,
-  "la-liga-relegated": 2
+  "europe-giants-ucl": 1,
+  "la-liga-relegated": 2,
+  "premier-league-winner": 1
  },
  "bundesliga-relegated": {
   "last": "DORTMUND",
@@ -10,6 +13,13 @@
   "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/1a07e3c2-8fc1-47e2-924d-603b821e0871",
   "name": "The Last To Stay Gets Relegated - Dortmund",
   "seed": 98
+ },
+ "champions-league-winner": {
+  "last": "BAYERN",
+  "length": 31.33,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/fef93728-fa83-49d4-ba73-db7c5da9baea",
+  "name": "025 - Champions League Winner - v1.mp4",
+  "seed": 1385
  },
  "championship-promoted": {
   "last": "WEST HAM",
@@ -24,6 +34,13 @@
   "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/17825985-45f8-48bb-9eb2-8847bef91e1a",
   "name": "006 - Mash-ups - One Of Europe's Giants Gets Relegated - Short - v2 - 9x16.mp4",
   "seed": 1340
+ },
+ "europe-giants-ucl": {
+  "last": "MAN CITY",
+  "length": 33.41,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/9132e4a1-652e-45d4-95cc-e744cb25dc2f",
+  "name": "026 - Legend Edition UCL Winner - v1.mp4",
+  "seed": 577
  },
  "la-liga-relegated": {
   "last": "REAL MADRID",
@@ -87,6 +104,13 @@
   "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/ffebae4a-4c45-457e-907d-a4cad77a42f3",
   "name": "The Last To Stay Gets Bought By Saudi - Arsenal",
   "seed": 1383
+ },
+ "premier-league-winner": {
+  "last": "CHELSEA",
+  "length": 33.37,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/4a922a3a-3806-486c-bb4c-31945b149563",
+  "name": "024 - Premier League Winner - v1.mp4",
+  "seed": 497
  },
  "serie-a-relegated": {
   "last": "NAPOLI",

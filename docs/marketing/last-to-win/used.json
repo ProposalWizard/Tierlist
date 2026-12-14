@@ -9,6 +9,11 @@
   "ring": "N18_BR63_L30-45.json",
   "seed": 98
  },
+ "champions-league-winner": {
+  "penalty": 0.23,
+  "ring": "N36_BR49_L30-45.json",
+  "seed": 1385
+ },
  "championship-promoted": {
   "penalty": 1.74,
   "ring": "N24_BR60_L30-45.json",
@@ -19,6 +24,11 @@
   "ring": "N20_BR63_L30-45.json",
   "seed": 1340
  },
+ "europe-giants-ucl": {
+  "penalty": 3.79,
+  "ring": "N20_BR63_L30-45.json",
+  "seed": 577
+ },
  "la-liga-relegated": {
   "penalty": 1.76,
   "ring": "N20_BR63_L30-45.json",
@@ -28,6 +38,11 @@
   "penalty": 2.3,
   "ring": "N18_BR63_L30-45.json",
   "seed": 1453
+ },
+ "premier-league-invincible": {
+  "penalty": 3.98,
+  "ring": "N20_BR63_L30-45.json",
+  "seed": 93
  },
  "premier-league-points-deduction": {
   "penalty": 2.53,
