@@ -1,0 +1,101 @@
+{
+ "id": "saudi-pro-league-winner",
+ "competition": "Saudi Pro League",
+ "bucket": "Win",
+ "theme": "saudi-pro-league",
+ "mode": "win",
+ "title": [
+  "THE LAST TO STAY",
+  "WINS THE SAUDI PRO LEAGUE"
+ ],
+ "end_pill": "CHAMPIONS!",
+ "teams": [
+  {
+   "name": "ABHA",
+   "img": "badges/21833.png"
+  },
+  {
+   "name": "AL AHLI",
+   "img": "badges/8346.png"
+  },
+  {
+   "name": "AL DIRIYAH",
+   "img": "badges/131746.png"
+  },
+  {
+   "name": "AL ETTIFAQ",
+   "img": "badges/8363.png"
+  },
+  {
+   "name": "AL FAISALY",
+   "img": "badges/21446.png"
+  },
+  {
+   "name": "AL FATEH",
+   "img": "badges/13033.png"
+  },
+  {
+   "name": "AL FAYHA",
+   "img": "badges/21827.png"
+  },
+  {
+   "name": "AL HAZEM",
+   "img": "badges/21964.png"
+  },
+  {
+   "name": "AL HILAL",
+   "img": "badges/929.png"
+  },
+  {
+   "name": "AL ITTIHAD",
+   "img": "badges/2276.png"
+  },
+  {
+   "name": "AL KHALEEJ",
+   "img": "badges/21829.png"
+  },
+  {
+   "name": "AL KHOLOOD",
+   "img": "badges/22028.png"
+  },
+  {
+   "name": "AL NASSR",
+   "img": "badges/817.png"
+  },
+  {
+   "name": "AL QADSIAH",
+   "img": "badges/22022.png"
+  },
+  {
+   "name": "AL RIYADH",
+   "img": "badges/21965.png"
+  },
+  {
+   "name": "AL SHABAB",
+   "img": "badges/793.png"
+  },
+  {
+   "name": "AL TAAWOUN",
+   "img": "badges/18459.png"
+  },
+  {
+   "name": "NEOM SC",
+   "img": "badges/130899.png"
+  }
+ ],
+ "last": [],
+ "late": [
+  "AL HILAL",
+  "AL NASSR",
+  "AL ITTIHAD",
+  "AL AHLI"
+ ],
+ "cover_title": [
+  "LAST ONE IN",
+  "WINS IT"
+ ],
+ "cover_pill": "18 CLUBS  ·  1 WINNER",
+ "cover_question": "WHO'S YOUR PICK?",
+ "caption": "Every Saudi Pro League club, one ring. The last one left wins the title 🏆 Who's your pick? 👇 #SaudiProLeague #RoshnSPL #Football #Knowitball",
+ "exit_pill": "OUT · {name}"
+}

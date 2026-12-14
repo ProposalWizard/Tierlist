@@ -4,6 +4,11 @@
   "ring": "N20_BR63_L30-45.json",
   "seed": 289
  },
+ "bundesliga-relegated": {
+  "penalty": 3.71,
+  "ring": "N18_BR63_L30-45.json",
+  "seed": 98
+ },
  "championship-promoted": {
   "penalty": 1.74,
   "ring": "N24_BR60_L30-45.json",

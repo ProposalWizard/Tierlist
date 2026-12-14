@@ -1,0 +1,126 @@
+{
+ "id": "league-one-promoted",
+ "competition": "League One",
+ "bucket": "Promotion",
+ "theme": "championship",
+ "mode": "win",
+ "title": [
+  "THE LAST TO STAY",
+  "GETS PROMOTED"
+ ],
+ "end_pill": "1ST · PROMOTED!",
+ "teams": [
+  {
+   "name": "WIMBLEDON",
+   "img": "badges/3802.png"
+  },
+  {
+   "name": "BARNSLEY",
+   "img": "badges/397.png"
+  },
+  {
+   "name": "BLACKPOOL",
+   "img": "badges/346.png"
+  },
+  {
+   "name": "BRADFORD",
+   "img": "badges/387.png"
+  },
+  {
+   "name": "BROMLEY",
+   "img": "badges/3129.png"
+  },
+  {
+   "name": "BURTON ALBION",
+   "img": "badges/2567.png"
+  },
+  {
+   "name": "CAMBRIDGE",
+   "img": "badges/351.png"
+  },
+  {
+   "name": "DONCASTER",
+   "img": "badges/279.png"
+  },
+  {
+   "name": "HUDDERSFIELD",
+   "img": "badges/335.png"
+  },
+  {
+   "name": "LEICESTER",
+   "img": "badges/375.png"
+  },
+  {
+   "name": "LEYTON ORIENT",
+   "img": "badges/309.png"
+  },
+  {
+   "name": "LUTON",
+   "img": "badges/301.png"
+  },
+  {
+   "name": "MANSFIELD",
+   "img": "badges/304.png"
+  },
+  {
+   "name": "MK DONS",
+   "img": "badges/390.png"
+  },
+  {
+   "name": "NOTTS COUNTY",
+   "img": "badges/340.png"
+  },
+  {
+   "name": "OXFORD UTD",
+   "img": "badges/311.png"
+  },
+  {
+   "name": "PETERBOROUGH",
+   "img": "badges/342.png"
+  },
+  {
+   "name": "PLYMOUTH",
+   "img": "badges/307.png"
+  },
+  {
+   "name": "READING",
+   "img": "badges/338.png"
+  },
+  {
+   "name": "SHEFFIELD WED",
+   "img": "badges/399.png"
+  },
+  {
+   "name": "STEVENAGE",
+   "img": "badges/285.png"
+  },
+  {
+   "name": "STOCKPORT",
+   "img": "badges/400.png"
+  },
+  {
+   "name": "WIGAN",
+   "img": "badges/350.png"
+  },
+  {
+   "name": "WYCOMBE",
+   "img": "badges/344.png"
+  }
+ ],
+ "last": [],
+ "late": [
+  "LEICESTER",
+  "SHEFFIELD WED",
+  "LUTON",
+  "HUDDERSFIELD",
+  "READING",
+  "PLYMOUTH"
+ ],
+ "cover_title": [
+  "LAST ONE IN",
+  "GOES UP"
+ ],
+ "cover_pill": "24 CLUBS  ·  1 WINNER",
+ "cover_question": "WHO'S YOUR PICK?",
+ "caption": "All 24 League One clubs, one ring. The last one left goes up 📈 Who? 👇 #LeagueOne #EFL #Football #Knowitball"
+}

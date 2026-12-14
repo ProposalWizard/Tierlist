@@ -23,7 +23,7 @@ def espn(league):
         t = t["team"]; tid = t["id"]; p = f"{ASSETS}/badges/{tid}.png"
         if not os.path.exists(p) or os.path.getsize(p) < 500:
             open(p, "wb").write(get(f"https://a.espncdn.com/i/teamlogos/soccer/500/{tid}.png"))
-        name = SHORT.get(t["displayName"], t.get("shortDisplayName", t["displayName"]).upper())
+        name = SHORT.get(t["displayName"], t.get("shortDisplayName", t["displayName"]).upper()).strip()
         out.append({"name": name.upper(), "img": f"badges/{tid}.png", "full": t["displayName"]})
     return out
 def by_id(tid, name):

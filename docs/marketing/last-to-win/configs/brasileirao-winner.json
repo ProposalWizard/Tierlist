@@ -1,0 +1,110 @@
+{
+ "id": "brasileirao-winner",
+ "competition": "Brasileirão",
+ "bucket": "Win",
+ "theme": "brazil",
+ "mode": "win",
+ "title": [
+  "THE LAST TO STAY",
+  "WINS THE BRASILEIRÃO"
+ ],
+ "end_pill": "CHAMPIONS!",
+ "teams": [
+  {
+   "name": "ATHLETICO-PR",
+   "img": "badges/3458.png"
+  },
+  {
+   "name": "ATLÉTICO-MG",
+   "img": "badges/7632.png"
+  },
+  {
+   "name": "BAHIA",
+   "img": "badges/9967.png"
+  },
+  {
+   "name": "BOTAFOGO",
+   "img": "badges/6086.png"
+  },
+  {
+   "name": "CHAPECOENSE",
+   "img": "badges/9318.png"
+  },
+  {
+   "name": "CORINTHIANS",
+   "img": "badges/874.png"
+  },
+  {
+   "name": "CORITIBA",
+   "img": "badges/3456.png"
+  },
+  {
+   "name": "CRUZEIRO",
+   "img": "badges/2022.png"
+  },
+  {
+   "name": "FLAMENGO",
+   "img": "badges/819.png"
+  },
+  {
+   "name": "FLUMINENSE",
+   "img": "badges/3445.png"
+  },
+  {
+   "name": "GRÊMIO",
+   "img": "badges/6273.png"
+  },
+  {
+   "name": "INTERNACIONAL",
+   "img": "badges/1936.png"
+  },
+  {
+   "name": "MIRASSOL",
+   "img": "badges/9169.png"
+  },
+  {
+   "name": "PALMEIRAS",
+   "img": "badges/2029.png"
+  },
+  {
+   "name": "BRAGANTINO",
+   "img": "badges/6079.png"
+  },
+  {
+   "name": "REMO",
+   "img": "badges/4936.png"
+  },
+  {
+   "name": "SANTOS",
+   "img": "badges/2674.png"
+  },
+  {
+   "name": "SÃO PAULO",
+   "img": "badges/2026.png"
+  },
+  {
+   "name": "VASCO",
+   "img": "badges/3454.png"
+  },
+  {
+   "name": "VITÓRIA",
+   "img": "badges/3457.png"
+  }
+ ],
+ "last": [],
+ "late": [
+  "FLAMENGO",
+  "PALMEIRAS",
+  "CORINTHIANS",
+  "SÃO PAULO",
+  "BOTAFOGO"
+ ],
+ "cover_title": [
+  "LAST ONE IN",
+  "WINS IT"
+ ],
+ "cover_pill": "20 CLUBS  ·  1 WINNER",
+ "cover_question": "WHO'S YOUR PICK?",
+ "caption": "Every Brasileirão club, one ring. The last one left wins the title 🏆 Who's your pick? 👇 #Brasileirao #Football #Knowitball",
+ "exit_pill": "OUT · {name}"
+}

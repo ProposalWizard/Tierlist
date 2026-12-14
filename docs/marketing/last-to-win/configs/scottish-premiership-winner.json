@@ -1,0 +1,75 @@
+{
+ "id": "scottish-premiership-winner",
+ "competition": "Scottish Premiership",
+ "bucket": "Win",
+ "theme": "scotland",
+ "mode": "win",
+ "title": [
+  "THE LAST TO STAY",
+  "WINS THE SCOTTISH PREMIERSHIP"
+ ],
+ "end_pill": "CHAMPIONS!",
+ "teams": [
+  {
+   "name": "ABERDEEN",
+   "img": "badges/263.png"
+  },
+  {
+   "name": "CELTIC",
+   "img": "badges/256.png"
+  },
+  {
+   "name": "DUNDEE",
+   "img": "badges/261.png"
+  },
+  {
+   "name": "DUNDEE UTD",
+   "img": "badges/264.png"
+  },
+  {
+   "name": "FALKIRK",
+   "img": "badges/254.png"
+  },
+  {
+   "name": "HEARTS",
+   "img": "badges/262.png"
+  },
+  {
+   "name": "HIBERNIAN",
+   "img": "badges/258.png"
+  },
+  {
+   "name": "KILMARNOCK",
+   "img": "badges/260.png"
+  },
+  {
+   "name": "MOTHERWELL",
+   "img": "badges/266.png"
+  },
+  {
+   "name": "RANGERS",
+   "img": "badges/257.png"
+  },
+  {
+   "name": "ST JOHNSTONE",
+   "img": "badges/267.png"
+  },
+  {
+   "name": "ST MIRREN",
+   "img": "badges/250.png"
+  }
+ ],
+ "last": [],
+ "late": [
+  "CELTIC",
+  "RANGERS"
+ ],
+ "cover_title": [
+  "LAST ONE IN",
+  "WINS IT"
+ ],
+ "cover_pill": "12 CLUBS  ·  1 WINNER",
+ "cover_question": "WHO'S YOUR PICK?",
+ "caption": "Every Scottish Premiership club, one ring. The last one left wins the title 🏆 Who's your pick? 👇 #SPFL #Football #Knowitball",
+ "exit_pill": "OUT · {name}"
+}

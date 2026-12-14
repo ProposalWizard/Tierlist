@@ -132,6 +132,55 @@ add(id="premier-league-saudi", folder="Premier League/Takeover", src="eng.1", mo
     end_pill="SOLD TO SAUDI! 💰".replace(" 💰", ""), late=BIG["eng.1"], hook="Every Premier League club, one ring. The last one left gets a Saudi takeover 💰 Who? 👇")
 add(id="premier-league-points-deduction", folder="Premier League/Points deduction", src="eng.1", mode="drop", title=["THE LAST TO STAY", "GETS A 100 POINT DEDUCTION"],
     end_pill="LAST · MINUS 100 POINTS!", late=BIG["eng.1"], hook="Every Premier League club, one ring. The last one left gets docked 100 points 😳 Who? 👇")
+# ---------------------------------------------------------------- CLUB STAKES (Harry 14 Dec: "last to stay gets a Saudi takeover ... that's just a
+# club idea. We want like 20 of those ideas"; "it doesn't always have to be win ... is the best, or different variations")
+def stake(id_, folder, src, mode, line2, pill, late, hook, **kw):
+    add(id=id_, folder=folder, src=src, mode=mode, title=kw.pop("t1", "THE LAST TO STAY"), end_pill=pill, late=late, hook=hook, **kw) if False else \
+    add(id=id_, folder=folder, src=src, mode=mode, title=[kw.pop("t1", "THE LAST TO STAY"), line2], end_pill=pill, late=late, hook=hook, **kw)
+PL6 = BIG["eng.1"]
+stake("premier-league-invincible", "Premier League/Invincible", "eng.1", "win", "GOES THE SEASON UNBEATEN", "INVINCIBLES!", PL6,
+      "Every Premier League club, one ring. The last one left goes the whole season unbeaten 🛡️ Who? 👇", cover=["LAST ONE IN", "GOES INVINCIBLE"])
+stake("premier-league-billion-january", "Premier League/Transfer window", "eng.1", "win", "SPENDS £1 BILLION IN JANUARY", "£1 BILLION SPENT!", PL6,
+      "Every Premier League club, one ring. The last one left spends £1 billion this January 💸 Who? 👇", cover=["LAST ONE IN", "SPENDS £1 BILLION"])
+stake("premier-league-mourinho", "Premier League/New manager", "eng.1", "win", "HIRES JOSÉ MOURINHO", "THE SPECIAL ONE IS BACK!", PL6,
+      "Every Premier League club, one ring. The last one left hires José Mourinho 😏 Who? 👇", cover=["LAST ONE IN", "GETS MOURINHO"])
+stake("premier-league-loses-star-saudi", "Premier League/Transfer window", "eng.1", "drop", "LOSES ITS STAR TO SAUDI", "LAST · STAR SOLD TO SAUDI!", PL6,
+      "Every Premier League club, one ring. Escape and you keep your best player… the last one left loses him to Saudi 😬 Who? 👇", cover=["LAST ONE IN", "LOSES ITS STAR"])
+stake("fa-cup-winner", "FA Cup/Win", [("eng.1", None), ("eng.2", "WREXHAM"), ("eng.2", "WEST HAM"), ("eng.2", "WOLVES"), ("eng.2", "SOUTHAMPTON")], "win",
+      "WINS THE FA CUP", "WIN THE FA CUP!", PL6, "Every Premier League club and four Championship sides, one ring. The last one left lifts the FA Cup 🏆 Who? 👇",
+      theme="fa-cup", trophy="trophies/fa-cup.png", exit_pill="OUT · {name}", cover=["LAST ONE IN", "WINS THE FA CUP"], tags="#FACup #EmiratesFACup")
+stake("champions-league-banned", "Champions League/Banned", "uefa.champions", "drop", "GETS BANNED FROM EUROPE", "LAST · BANNED FROM EUROPE!", BIG["uefa.champions"],
+      "All 36 Champions League clubs, one ring. Escape and you're safe… the last one left is banned from Europe 🚫 Who? 👇", exit_pill="SAFE · {name}", cover=["LAST ONE IN", "GETS BANNED"])
+stake("europe-giants-haaland", "Mash-ups/Transfer", GIANTS, "win", "SIGNS ERLING HAALAND", "SIGN ERLING HAALAND!", ["REAL MADRID", "BARCELONA", "BAYERN", "PSG", "MAN UNITED", "LIVERPOOL"],
+      "Europe's 20 biggest clubs, one ring. The last one left signs Erling Haaland 🤖 Who? 👇", theme="mashup", exit_pill="OUT · {name}", t1="EUROPE'S 20 GIANTS", cover=["LAST ONE IN", "SIGNS HAALAND"])
+stake("europe-giants-treble", "Mash-ups/Treble", GIANTS, "win", "WINS THE TREBLE", "TREBLE WINNERS!", ["REAL MADRID", "BARCELONA", "BAYERN", "PSG", "MAN CITY", "LIVERPOOL", "ARSENAL", "INTER"],
+      "Europe's 20 biggest clubs, one ring. The last one left wins the treble 🏆🏆🏆 Who? 👇", theme="champions-league", exit_pill="OUT · {name}", t1="EUROPE'S 20 GIANTS", cover=["LAST ONE IN", "WINS THE TREBLE"])
+stake("championship-hollywood", "Championship/Takeover", "eng.2", "win", "GETS BOUGHT BY HOLLYWOOD", "HOLLYWOOD TAKEOVER!", BIG["eng.2"],
+      "All 24 Championship clubs, one ring. The last one left gets a Hollywood takeover 🎬 Who? 👇", cover=["LAST ONE IN", "GOES HOLLYWOOD"])
+stake("championship-relegated", "Championship/Relegation", "eng.2", "drop", "DROPS TO LEAGUE ONE", "LAST · RELEGATED!", BIG["eng.2"][:4],
+      "All 24 Championship clubs, one ring. Escape and you're safe… the last one left drops to League One 😬 Who? 👇")
+stake("league-one-promoted", "League One/Promotion", "eng.3", "win", "GETS PROMOTED", "1ST · PROMOTED!", ["LEICESTER", "SHEFFIELD WED", "LUTON", "HUDDERSFIELD", "READING", "PLYMOUTH"],
+      "All 24 League One clubs, one ring. The last one left goes up 📈 Who? 👇", theme="championship", tags="#LeagueOne #EFL")
+stake("league-two-promoted", "League Two/Promotion", "eng.4", "win", "GETS PROMOTED", "1ST · PROMOTED!", ["GRIMSBY", "SWINDON", "OLDHAM", "NOTTS COUNTY" if False else "BRISTOL ROVERS", "TRANMERE", "COLCHESTER"],
+      "All 24 League Two clubs, one ring. The last one left goes up 📈 Who? 👇", theme="championship", tags="#LeagueTwo #EFL")
+stake("london-best-club", "Mash-ups/Best", [("eng.1", n) for n in ["ARSENAL", "CHELSEA", "SPURS", "PALACE", "FULHAM", "BRENTFORD"]] + [("eng.2", n) for n in ["WEST HAM", "QPR", "MILLWALL", "CHARLTON"]],
+      "win", "IS LONDON'S BEST CLUB", "KINGS OF LONDON!", ["ARSENAL", "CHELSEA", "SPURS", "WEST HAM"], "Every London club, one ring. The last one left is the king of London 👑 Who? 👇",
+      theme="premier-league", cover=["LAST ONE IN", "KING OF LONDON"])
+# ---------------------------------------------------------------- MORE LEAGUES (big fanbases: one winner each)
+for lg, comp, theme, big, word, tags in [
+    ("ksa.1", "Saudi Pro League", "saudi-pro-league", ["AL HILAL", "AL NASSR", "AL ITTIHAD", "AL AHLI"], "THE SAUDI PRO LEAGUE", "#SaudiProLeague #RoshnSPL"),
+    ("usa.1", "MLS", "mls", ["MIAMI", "LA GALAXY", "LAFC", "COLUMBUS"], "MLS CUP", "#MLS"),
+    ("bra.1", "Brasileirão", "brazil", ["FLAMENGO", "PALMEIRAS", "CORINTHIANS", "SÃO PAULO", "BOTAFOGO"], "THE BRASILEIRÃO", "#Brasileirao"),
+    ("arg.1", "Argentina", "argentina", ["BOCA", "RIVER PLATE", "RACING", "INDEPENDIENTE"], "THE ARGENTINE LEAGUE", "#LigaProfesional"),
+    ("mex.1", "Liga MX", "liga-mx", ["AMÉRICA", "GUADALAJARA", "CRUZ AZUL", "TIGRES", "MONTERREY"], "LIGA MX", "#LigaMX"),
+    ("ned.1", "Eredivisie", "eredivisie", ["AJAX", "PSV", "FEYENOORD"], "THE EREDIVISIE", "#Eredivisie"),
+    ("por.1", "Liga Portugal", "liga-portugal", ["BENFICA", "FC PORTO", "SPORTING"], "LIGA PORTUGAL", "#LigaPortugal"),
+    ("tur.1", "Super Lig", "super-lig", ["GALATASARAY", "FENERBAHCE", "BESIKTAS", "TRABZONSPOR"], "THE SÜPER LIG", "#SuperLig"),
+    ("sco.1", "Scottish Premiership", "scotland", ["CELTIC", "RANGERS"], "THE SCOTTISH PREMIERSHIP", "#SPFL")]:
+    add(id=f"{comp.lower().replace(' ', '-').replace('ã', 'a')}-winner", folder=f"{comp}/Win", src=lg, theme=theme, mode="win", title=["THE LAST TO STAY", f"WINS {word}"],
+        end_pill="CHAMPIONS!", exit_pill="OUT · {name}", late=big, tags=tags, cover=["LAST ONE IN", "WINS IT"],
+        hook=f"Every {comp} club, one ring. The last one left wins the title 🏆 Who's your pick? 👇")
+
 # ---------------------------------------------------------------- not buildable yet (need faces or more data): listed for IDEAS.md
 LATER = [
  ("Individual awards/Ballon d'Or", "THE LAST TO STAY WINS THE BALLON D'OR: the 30 nominees' faces (needs faces of non-PL players)"),
@@ -180,7 +229,7 @@ if __name__ == "__main__":
                    cover_title=k.get("cover") or (["LAST ONE IN", COVER2.get(k["title"][1], k["title"][1])] if k["title"][0] == "THE LAST TO STAY" else k["title"]),
                    cover_pill=f"{n_} {noun}  ·  1 {'WINNER' if k['mode'] == 'win' else 'LOSER'}",
                    cover_question="WHO'S YOUR PICK?" if k["mode"] == "win" else "WHO'S IT GOING TO BE?",
-                   caption=k["hook"] + " " + (TAGS.get(lg, k.get("tags", "#Football")) + " #Football #Knowitball"))
+                   caption=k["hook"] + " " + ((k.get("tags") or TAGS.get(lg, "#Football")) + " #Football #Knowitball"))
         if k["id"] in SEED: cfg["seed"] = SEED[k["id"]]
         for f in ("exit_pill", "trophy"):
             if k.get(f): cfg[f] = k[f]
