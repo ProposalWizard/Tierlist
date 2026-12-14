@@ -11,7 +11,7 @@ Run with the frameio-mcp python (needs the Frame.io login: skill `frameio-login`
   PY=~/.local/share/uv/tools/frameio-mcp/bin/python; T=docs/marketing/videos/_shared/frameio_kib.py
   $PY $T up   "<week>" "<NNN Name>" long|short|thumb <file> <name>   upload (makes folders if missing);
                                      a name that starts the same as an old one, up to " - vN", stacks on it
-  $PY $T sched <YYYY-MM-DD> <file> "<HH:MM - Name>" ["caption"]   a static into Knowitball/Upload Schedule/<date>/
+  $PY $T sched <YYYY-MM-DD> <file> "<Name>" ["caption"] [slot]   a static into Knowitball/Upload Schedule/<date>/
                                      (Harry, 12 Dec 2026), the caption as a comment starting "CAPTION:"
   $PY $T lib <video> "<Name>" <cover> ["caption"]   a last-to-win video and its cover into
                                      Knowitball/Short Form/Bank/Last To Win/<Competition>/<Bucket>/ (Harry, 14 Dec 2026); the cover
@@ -86,6 +86,14 @@ async def attach(fr, file_id, path, text):
             r = await h.put(url, content=part, headers={'Content-Type': mt, 'x-amz-acl': 'private'}); r.raise_for_status()
     return c.id
 
+import datetime as _dt
+SLOTS = {1: 'Slot 1 - Morning', 2: 'Slot 2 - Afternoon', 3: 'Slot 3 - Evening'}   # Harry 14 Dec: up to 3 slots a day (analytics will set times)
+def day_name(iso):
+    """2026-12-14 -> 'Monday 14th December 2026' (Harry, 14 Dec 2026)"""
+    d = _dt.date.fromisoformat(iso); n = d.day
+    suf = 'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')
+    return f"{d.strftime('%A')} {n}{suf} {d.strftime('%B')} {d.year}"
+
 async def walk(fr, parent, path=''):
     async for a in await fr.sdk.folders.index(A, parent):
         if a.type == 'folder':
@@ -144,8 +152,11 @@ async def main(cmd, *args):
         await upload(fr, v, path, name)
     elif cmd == 'sched':
         from frameio.comments import CreateCommentParamsData
+        # sched <YYYY-MM-DD> <file> "<name>" ["caption"] [slot 1|2|3]: Upload Schedule/<Monday 14th December 2026>/[Slot n - ...]/
         day, path, name = args[:3]
-        d = await folder(fr, await folder(fr, kb, 'Upload Schedule'), day)
+        slot = int(args[4]) if len(args) > 4 and args[4] else None
+        d = await folder(fr, await folder(fr, kb, 'Upload Schedule'), day_name(day))
+        if slot: d = await folder(fr, d, SLOTS[slot])
         up = await upload_local_file(fr, A, d, path, name=name)
         fid = up['id'] if isinstance(up, dict) else getattr(up, 'id', None) or up.data.id
         if len(args) > 3: await fr.sdk.comments.create(A, fid, data=CreateCommentParamsData(text=f'CAPTION: {args[3]}'))
