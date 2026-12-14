@@ -20,3 +20,22 @@ Note: Wikimedia rate-limited the full-size downloads, so most cut-outs were made
 | golden-boot | 566x366 | https://commons.wikimedia.org/wiki/File:Messi%27s_Golden_Shoe_(51937265513).jpg | Radek Kucharski | CC BY 2.0 | File:Bota de Oro.jpg (Forlán's) | This is the **European Golden Shoe**, not the Premier League Golden Boot. Small: the boot is wide and only 366 px tall (from the 960 px preview). Redo from the full 4724 px file when Commons allows it |
 
 Apify: 7 Google Images runs (hooli/google-images-scraper), each capped at maxTotalChargeUsd=0.05. Total about USD 0.25 at most.
+
+## Mbappé set (14 Dec 2026)
+
+For the Mbappé season-by-season bars (icons about 60 px tall). Contact sheet: `.recordings/last-to-win/assets/trophies/sheet-mbappe.jpg` (60 px row, then a large row). Sources kept in `trophies/src/mbappe/`. Same method as above: rembg `birefnet-general` (one image at a time; two at once ran out of memory), crop, then remove other objects and stands by hand. All were made from Commons' 960 px previews (Commons and upload.wikimedia.org gave HTTP 429 on almost every request, so no full-size downloads).
+
+| Slug | Size | Source | Author | Licence | Checked against | Problems |
+|---|---|---|---|---|---|---|
+| coupe-de-france | 960x1238 | https://commons.wikimedia.org/wiki/File:Coupe-de-France-2023-TFC.png | Laurie Laberinto (@TolosaQueen) | CC BY-SA 4.0 (**weak**: uploaded from a tweet; the page says the photographer agreed, but there is no VRT ticket) | File:Coupe de France trophy.png (drawing, MacMoreno): same lid, cherub, handles | Toulouse's 2023 violet final ribbons stay on, and they hang wide to both sides. A colour-key removal of the ribbons left dark smears, so it was not used. The foot touches the bottom edge of the photo and may be a little cut |
+| coupe-de-la-ligue | 755x1155 | https://commons.wikimedia.org/wiki/File:Second_troph%C3%A9e_de_la_Coupe_de_la_Ligue_petit.JPG | Xavoun (derivative: Ottobdn) | CC BY-SA 3.0 / GFDL | File:RCSA Coupe de la Ligue Hôtel de ville Strasbourg 31 mars 2019.jpg (Strasbourg, 2019 winners): same gold ringed cup on a ball | The photo is from 2008 in a glass case. Glass edges and the reflection were removed. This is the gold ringed cup used up to the last final (2020). Note: File:Trophée de la Coupe de la Ligue.jpg is the **handball** Coupe de la Ligue, not football |
+| nations-league | 323x1129 | https://commons.wikimedia.org/wiki/File:2019_UEFA_Nations_League_Trophy_CR7Museum.jpg | Tkotw12 | CC BY-SA 4.0 | File:Trophy LN.png (drawing only). No second photo could be fetched (429) | The Euro trophy and Portugal ribbon at the left of the photo were cropped out. The black museum plinth was cut off. Thin (323 px wide) |
+| uefa-super-cup | 398x984 | https://commons.wikimedia.org/wiki/File:Trof%C3%A9u_da_UEFA_Super_Cup.jpg | Rafael Curtinaz Severo (Flickr) | CC BY 2.0 | File:UEFA Super Cup Trophy (6896943435).jpg | The ring at the foot reads "SUPER COMPETITION". The second photo shows this ring is part of the trophy, so it stays on. Museum light gives a slight green-gold tint |
+| pichichi | 274x313 | https://commons.wikimedia.org/wiki/File:Trofeo_Pichichi_CR7Museum.jpg | Tkotw12 | CC BY-SA 4.0 | The same photo shows three identical cups (Ronaldo's three). File:Trofeo Pichichi.jpg is a **different**, 1950s trophy (Juan Arza, Sevilla museum), so it is no check | **Small: 313 px tall** (the 960 px preview; the 1920 px thumb gave 429). Redo from the full 3840 px file. The cup reads "MARCA". The black plinth was cut off |
+
+Not made (14 Dec 2026), and why:
+- **ligue-1-hexagoal**: Commons still has only File:Hexagoal.jpg (361x323). Openverse found nothing else. fr.wikipedia returned 429. Apify Google Images is off: "Monthly usage hard limit exceeded". Flickr search pages are drawn by script, so nothing could be read without an API key.
+- **trophee-des-champions**: Commons has only File:Trophée des champions.jpeg (195x271, too small) and far-away stadium shots (PSG-Toulouse 2024).
+- **intercontinental-cup**: Commons has only an icon (File:IC Trophy 2024.png, 140x500, a drawing). No photo.
+- **wc-golden-boot, golden-boy, kopa-trophy, ligue-1-poty, wc-silver-ball, wc-bronze-ball, wc-young-player**: no photo found on Commons before the rate limit stopped the searches. Category:Golden Boy (award) and Category:Kopa Trophy hold only player categories.
+- **ucl-top-scorer**: not looked into. UEFA gives no separate top-scorer trophy object that we know of. Check this before a redo.
