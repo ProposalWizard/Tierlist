@@ -20,15 +20,17 @@ def build(key,y0,title,step,hold,cap,tune=None):
     D=dict(c20);D.update(title=title,titleSize=(56 if 'TOP-FLIGHT' in title else 66),steps=steps,step=step,hold=hold,holdAll=False,holdFrom='',barMax=max(tot.values()),outro=7,intro=1.2,
         source='League points per season: Wikipedia club season tables (top flight only). 3 points for a win in every season; real points from 1981-82.')
     D['plus']=True;D.update(tune or {});D['plusSize']=50;D['cap']=cap;print(key,len(steps),'seasons',tot);return D
-def run(key,D,secs):
+def run(key,D,secs,html='players.html',sfx='players_sfx.py',ev='events2.mjs'):
     dp=f'{H}/out/{key}.json';json.dump(D,open(dp,'w'))
-    env=dict(os.environ,HTML='players.html')
+    env=dict(os.environ,HTML=html)
     if secs:env['STILLS']=secs;subprocess.run(['node',f'{T}/render2.mjs',dp,'/dev/null'],env=env,cwd=f'{H}/out');return
     subprocess.run(['node',f'{T}/events2.mjs',dp,f'{H}/out/{key}_ev.json'],env=env,check=True)
     subprocess.run(['node',f'{T}/render2.mjs',dp,f'{H}/out/{key}_v.mp4'],env=env,check=True)
-    subprocess.run(['python3',f'{T}/players_sfx.py',f'{H}/out/{key}_ev.json',f'{H}/out/{key}.wav'],check=True)
+    subprocess.run(['python3',f'{T}/{sfx}',f'{H}/out/{key}_ev.json',f'{H}/out/{key}.wav'],check=True)
     subprocess.run(['ffmpeg','-v','error','-y','-i',f'{H}/out/{key}_v.mp4','-i',f'{H}/out/{key}.wav','-c:v','copy','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',f'{V}/b-{key}.mp4'],check=True);print('OK',key)
 if __name__=='__main__':
     w=sys.argv[1];secs=sys.argv[2] if len(sys.argv)>2 else None
-    if w=='all':run('ptsall',build('ptsall',1888,'MOST ENGLISH TOP-FLIGHT POINTS',.45,.1,8,dict(outro=6)),secs)
+    if w=='flow':
+        D=build('ptsall',1888,'MOST ENGLISH TOP-FLIGHT POINTS',.45,.1,8,dict(outro=6,run=55,ballPts=70));run('ptsall',D,secs,'flow.html','flow_sfx.py')
+    elif w=='all':run('ptsall',build('ptsall',1888,'MOST ENGLISH TOP-FLIGHT POINTS',.45,.1,8,dict(outro=6)),secs)
     else:run('ptspl',build('ptspl',1992,'MOST PREMIER LEAGUE POINTS',1.6,.4,16,dict(tx=905,tw=300,barW=300,plusDx=-10,plusSize=54)),secs)
