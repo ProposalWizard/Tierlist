@@ -124,7 +124,7 @@ def ctext(im, y, s, size, fill, maxw=960):
     im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6))); ImageDraw.Draw(im).text((W / 2, y), s, font=f, fill=fill, anchor="mm")
 
 def ordinal(n): return f"{n}{'TH' if 10 <= n % 100 <= 20 else {1: 'ST', 2: 'ND', 3: 'RD'}.get(n % 10, 'TH')}"
-HEAD = ["OUR FOLLOWERS", "LAST ONE IN PICKS OUR NEXT VIDEO"]   # Harry 14 Dec: no exact number; the winner decides a video idea
+HEAD = ["OUR FOLLOWERS", "LAST ONE IN WINS"]   # Harry 14 Dec: no exact number; the winner decides a video idea
 
 def frame(T):
     im = BG.copy(); ts = sim_at(T); k = min(int(ts * FPS), len(F) - 1); t, P, alive, r, gap = F[k]
@@ -171,9 +171,7 @@ def frame(T):
         f_ = face(WIN, d); im.alpha_composite(f_, (int(x - f_.width / 2), int(y - f_.height / 2)))
         ctext(im, 330, "WINNER", 72, GOLD); put_name(im, WIN, S.CX, S.CY + 236, 72, 960)
         if wt >= 1.4:
-            v = E.ease((wt - 1.4) / 0.4); E.pill(im, S.CY + S.R + 110, "DM US FOR YOUR VIDEO IDEA", PX(42), GOLD, txt=NAVY, alpha=int(255 * v))
-        if wt >= 2.4:
-            v = E.ease((wt - 2.4) / 0.4); E.pill(im, S.CY + S.R + 195, "COMMENT TO BE IN THE NEXT ONE", PX(38), WHITE, txt=NAVY, alpha=int(255 * v))
+            v = E.ease((wt - 1.4) / 0.4); E.pill(im, S.CY + S.R + 110, "COMMENT TO BE IN THE NEXT BATTLE", PX(42), GOLD, txt=NAVY, alpha=int(255 * v))
         rng = np.random.default_rng(9); cn = 150; s_ = wt                 # confetti
         cx0 = rng.uniform(0, W, cn); cy0 = rng.uniform(-H, 0, cn); vy = rng.uniform(260, 520, cn); col = rng.integers(0, 4, cn); cc = [WHITE, GOLD, CYAN, PINK]
         c = Image.new("RGBA", (W, H)); cd = ImageDraw.Draw(c)
@@ -208,7 +206,7 @@ def mix():
 def cover():
     im = BG.copy(); t, P, alive, r, gap = F[0]; ring(im, gap)
     for i in range(N0): f_ = face(i, 2 * r); im.alpha_composite(f_, (int(P[i, 0] - f_.width / 2), int(P[i, 1] - f_.height / 2)))
-    ctext(im, 170, "OUR FOLLOWERS", 100, WHITE); ctext(im, 270, "WHO PICKS OUR NEXT VIDEO?", 64, GOLD)
+    ctext(im, 170, "OUR FOLLOWERS", 100, WHITE); ctext(im, 270, "WHO'S THE LAST ONE IN?", 70, GOLD)
     ctext(im, S.CY, "?", 300, WHITE)
     E.pill(im, S.CY + S.R + 110, "ARE YOU IN HERE?", PX(52), GOLD, txt=NAVY)
     E.mark(im, W // 2, 1860, 52); im.convert("RGB").save(WK + "/cover.jpg", quality=93); print(WK + "/cover.jpg")

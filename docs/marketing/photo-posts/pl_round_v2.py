@@ -53,14 +53,14 @@ def background():
     return im
 
 
-def player(im, cut, side, top=30, height=660, crop=None, cx=None, contrast=1.06):
+def player(im, cut, side, top=30, height=660, crop=None, cx=None, contrast=1.06, fadefrac=0.38):
     """crop: [x0, y0, x1, y1] of the cut-out to keep (for wide poses); cx: centre x on the page (default by side)."""
     p = Image.open(REPO + "/" + cut if not cut.startswith("/") else cut).convert("RGBA")
     if crop: p = p.crop(tuple(crop))
     k = height / p.height; p = p.resize((int(p.width * k), height), Image.LANCZOS)
     p = ImageEnhance.Contrast(p).enhance(contrast); p = ImageEnhance.Color(p).enhance(1.08)
     # fade the bottom into the page
-    a = np.array(p.split()[3]).astype(float); fade = np.clip((height - np.arange(height)) / (height * 0.38), 0, 1)[:, None]
+    a = np.array(p.split()[3]).astype(float); fade = np.clip((height - np.arange(height)) / (height * fadefrac), 0, 1)[:, None]
     p.putalpha(Image.fromarray((a * fade).astype("uint8")))
     rim = CYAN if side == "left" else MAGENTA          # coloured rim light behind
     sil = Image.new("RGBA", p.size, rim + (0,)); sil.putalpha(p.split()[3].filter(ImageFilter.GaussianBlur(14)).point(lambda v: int(v * 0.75)))
