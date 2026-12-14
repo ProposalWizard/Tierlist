@@ -21,11 +21,11 @@ Would you stay tight on Mbappé, or give him a yard? Tell us in the comments �
 
 Chapters
 0:00 The chop
-0:28 The numbers
-1:12 The move
-1:33 The speed trap
-1:59 Whose move is it?
-2:35 The twist
+0:34 The numbers
+1:20 The move
+1:46 The speed trap
+2:17 How to stop it
+2:47 ???
 
 Sources
 • Arsenal 2-4 Real Madrid, 9 Dec 2026: The Analyst, Flashscore, Al Jazeera (Mbappé's 78th Champions League goal, ahead of Messi's 77; the goal at 19')
@@ -33,6 +33,7 @@ Sources
 • Real Madrid 3-1 Man City, 19 Feb 2025 (Mbappé hat-trick, Gvardiol at 33'): Flashscore, Yahoo Sports
 • How the chop works: Goal, MOJO coaching
 • Roma 0-2 Real Madrid, 17 Feb 2016: Fox Sports, SI, ESPN
+• Photos: Joško Gvardiol by Bryan Berlin (CC BY-SA 4.0, Wikimedia Commons); Cristiano Ronaldo, Wikimedia Commons (2012)
 • Mbappé on his idols: FourFourTwo
 The 3D scenes, paths and speed bars are our own illustrations from a simulation, not tracking data. "Our reading" on screen means our own view, not a stat.
 Photos of Mbappé and Ronaldo: Wikimedia Commons. No match footage is used.
