@@ -43,6 +43,12 @@ COVER2 = {"GETS RELEGATED": "GOES DOWN", "DROPS TO LEAGUE ONE": "GOES DOWN", "GE
           "SIGNS LIONEL MESSI": "SIGNS MESSI", "MERGES WITH ITS RIVAL": "MERGES", "IS LONDON'S BEST CLUB": "KING OF LONDON",
           "IS THE BEST CLUB IN EUROPE": "BEST IN EUROPE", "WINS THE PREMIER LEAGUE": "WINS THE PL", "WINS THE CHAMPIONS LEAGUE": "WINS THE UCL",
           "WINS THE EUROPA LEAGUE": "WINS THE UEL", "WINS THE BUNDESLIGA": "WINS THE TITLE", "WINS THE WORLD CUP": "WINS IT ALL"}
+# the plain title in the file name (short-codes.json); others are "<Competition> <stake>", e.g. "Premier League Winner"
+SHORT = {"europe-giants-ucl": "Legend Edition UCL Winner", "europe-giants-relegated": "Europe's Giants Relegation", "world-best-20": "World's Best 20 Teams",
+         "richest-10-clubs": "Richest 10 Clubs", "top5-all-96": "All 96 Top-5 League Clubs", "london-best-club": "London's Best Club", "efl-best-club": "All 72 EFL Clubs",
+         "ucl-winners-greatest": "Every UCL Winner", "pl-champions-greatest": "Every Premier League Champion", "wc-winners-greatest": "Every World Cup Winner",
+         "world-cup-2030-winner": "World Cup 2030 Winner", "championship-hollywood": "Championship Hollywood Takeover", "premier-league-billion-january": "Premier League £1 Billion January",
+         "premier-league-invincible": "Premier League Invincibles", "champions-league-banned": "Champions League Banned From Europe", "fa-cup-winner": "FA Cup Winner"}
 SEED = {"premier-league-relegated-man-united": 135}    # the first one (v57, 14 Dec), already made and sent
 
 I = []
@@ -223,6 +229,7 @@ if __name__ == "__main__":
                    cover_question="WHO'S YOUR PICK?" if k["mode"] == "win" else "WHO'S IT GOING TO BE?",
                    caption=k["hook"] + " " + ((k.get("tags") or TAGS.get(lg, "#Football")) + " #Football #Knowitball"))
         if k["id"] in SEED: cfg["seed"] = SEED[k["id"]]
+        if k["id"] in SHORT: cfg["short"] = SHORT[k["id"]]
         for f in ("exit_pill", "trophy"):
             if k.get(f): cfg[f] = k[f]
         json.dump(cfg, open(f"{D}/configs/{k['id']}.json", "w"), ensure_ascii=False, indent=1)

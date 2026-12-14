@@ -15,16 +15,20 @@ for cid in ids:
         print("WAIT (no trophy yet)", cid, flush=True); continue
     r = subprocess.run([sys.executable, D + "/engine.py", "--cfg", f"{D}/configs/{cid}.json"], capture_output=True, text=True)
     if r.returncode: print("FAILED", cid, r.stderr[-600:], flush=True); continue
-    mp4 = f"{wk}/{cid}.mp4"
+    mp4 = f"{wk}/{cid}.mp4"; cap = lambda t: " ".join(w[:1].upper() + w[1:].lower() for w in t.split())
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", mp4, "-vf", "fps=1/3,scale=180:-1,tile=8x2", "-frames:v", "1", wk + "/check.jpg"])
     run = json.load(open(wk + "/run.json"))
-    cap = lambda t: " ".join(w[:1].upper() + w[1:].lower() for w in t.split())     # "EUROPE'S" -> "Europe's" (not .title())
-    # NAMING.md: <code> - <title> - Short - v<n> - 9x16; the whole series is code 006 (Last To Stay); a remake = the same name, next v
+    # short-codes.json: every video its own code, in the order made; a remake keeps the code and is the next v (Harry 14 Dec)
+    sys.path.insert(0, REPO + "/docs/marketing/videos/_shared"); import codes
+    STAKE = {"Win": "Winner", "Relegation": "Relegation", "Sacked": "Manager Sacked", "Points deduction": "100 Point Deduction", "Takeover": "Saudi Takeover",
+             "Promotion": "Promoted", "Invincible": "Invincibles", "Transfer window": "£1 Billion January", "Banned": "Banned From Europe",
+             "Greatest club": "Greatest Club", "Greatest nation": "Greatest Nation", "Best": "Best Club"}
+    title = cfg.get("short") or f"{cfg['competition']} {STAKE.get(cfg['bucket'], cfg['bucket'])}"
+    code = codes.code_for("ltw:" + cid, title)
     ver = (json.load(open(DONE)) if os.path.exists(DONE) else {}).get("_versions", {}).get(cid, 0) + 1
-    title = f"{cfg['competition']} - {cap(cfg['title'][0])} {cap(cfg['title'][1])}"
-    name = f"006 - {title} - Short - v{ver} - 9x16.mp4"
+    name = codes.file_name(code, title, ver)
     up = subprocess.run([PY, REPO + "/docs/marketing/videos/_shared/frameio_kib.py", "lib", mp4, name, wk + "/cover.jpg",
-                         cfg["caption"] + f"  [last one left: {cap(run['last'])}]"], capture_output=True, text=True, cwd=REPO)
+                         cfg["caption"] + f"  [last one left: {cap(run['last'])}]", cfg["competition"]], capture_output=True, text=True, cwd=REPO)
     link = next((l.split()[-1] for l in up.stdout.splitlines() if l.startswith("VIEW")), None)
     if not link: print("UPLOAD FAILED", cid, up.stderr[-400:], flush=True); continue
     done = json.load(open(DONE)) if os.path.exists(DONE) else {}
