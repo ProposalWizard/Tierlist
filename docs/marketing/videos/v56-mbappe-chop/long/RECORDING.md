@@ -18,3 +18,13 @@ python3 build.py --picture                        # every scene and caption re-t
 python3 mix.py --mux --name "v56 The Mbappe Chop long v2.mp4"
 ```
 Captions are word-timed from what you actually said. The music bed stays about 14.5 dB under your voice.
+
+## v5: Harry's facecam recording (14 Dec 2026)
+Harry recorded every line to camera in one take with retakes (`.recordings/mb-facecam/video.mp4`, 580.9 s; never in git).
+```
+python3 timings.py --harry          # the takes in harry_takes.py -> voice.wav (cleaned, -21.5 LUFS like v4's voice) + timings.json
+python3 build.py --events && python3 build.py --picture
+python3 mix.py --mux --name "v56 The Mbappe Chop long v5.mp4"
+```
+His face shows only from "Fans" in L03 (the pencil title drawn over him) and on the L38 outro (`harry_takes.FACE`).
+Captions are his wording: `lines.json` was changed to what he said. L25 is removed.

@@ -22,7 +22,9 @@ is clear: the Ronaldo chop, done by Mbappé. Scraped posts: `.recordings/v56-mba
 
 ## The script, v3 (time = guide voice; NEW = new line in v3)
 Chapter bar: **THE CHOP · THE NUMBERS · THE MOVE · THE SPEED TRAP · HOW TO STOP IT · ???** (the last shows RONALDO after the reveal).
-Open loops (Harry v2 note 0:24): L06, L13, L19, L25, L26 point at the ??? chapter. The payoff is L32-L35.
+**v5 (14 Dec): Harry read the script on camera. `long/lines.json` now holds his exact wording (the captions follow it); L25 is removed (Harry: "just remove 25"); L20 is now "So here's why: Mbappé knows when he's going to stop, and the defender has to wait to find out."; L31 "So yes, Konsa kept up with Mbappé, but then look what happened after that." The table below is the v4 script.**
+
+Open loops (Harry v2 note 0:24): L06, L13, L19, L25 (removed in v5), L26 point at the ??? chapter. The payoff is L32-L35.
 
 | # | Time | Spoken line | Picture |
 |---|---|---|---|

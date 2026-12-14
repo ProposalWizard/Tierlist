@@ -67,16 +67,21 @@ T_REVEAL = wt("L34", "Cristiano")
 
 # ================================================================== people, kits (v3: the real kits of each night)
 _F = dict(look="mbappe")
-MBG = dict(_F, shirt=(20, 58, 44), shorts=(20, 58, 44), socks=(20, 58, 44), skin=(120, 80, 58), hair=(24, 18, 14), boots=(255, 120, 40), trim=(236, 236, 226))   # Real third, Arsenal away 9 Dec 2026
-MBW = dict(_F, shirt=(246, 246, 248), shorts=(246, 246, 248), socks=(246, 246, 248), skin=(120, 80, 58), hair=(24, 18, 14), boots=(255, 120, 40))              # Real home, Feb 2025
-KON = dict(_F, shirt=(204, 22, 40), sleeve=(246, 246, 248), shorts=(246, 246, 248), socks=(204, 22, 40), skin=(92, 62, 46), hair=(20, 16, 12), boots=(20, 20, 20))   # Arsenal home
-GVA = dict(_F, shirt=(122, 182, 230), shorts=(246, 246, 248), socks=(122, 182, 230), skin=(226, 190, 160), hair=(70, 50, 30), boots=(20, 20, 20))
-CRG = dict(_F, shirt=(200, 204, 212), shorts=(200, 204, 212), socks=(200, 204, 212), skin=(198, 150, 112), hair=(30, 22, 16), boots=(250, 120, 40))           # Real away, Rome 2016
-FLO = dict(_F, shirt=(128, 22, 38), shorts=(128, 22, 38), socks=(128, 22, 38), skin=(214, 172, 140), hair=(70, 50, 30), boots=(20, 20, 20))
+# v5 skin (Harry, 14 Dec: "skin colours must match the real players"). Measured: the median skin pixel of a real photo,
+# face area, skin-hue mask (scratchpad check, photos in .recordings): Mbappé Commons portrait lit side (203,141,106) / shade
+# (125,84,62) -> the mid tone; Ronaldo Commons portrait (188,136,105); Gvardiol Commons photo (203,167,133); Konsa from the
+# 9 Dec broadcast (mb-ref4, dark grade) (86,50,34) -> lifted for the grade. Florenzi, Raya, Ederson: no photo on disk, our reading.
+SKIN = dict(mb=(158, 106, 78), konsa=(98, 63, 45), gva=(203, 167, 133), cr=(190, 140, 110), flo=(206, 162, 128), raya=(212, 170, 138), ederson=(192, 146, 116))
+MBG = dict(_F, shirt=(20, 58, 44), shorts=(20, 58, 44), socks=(20, 58, 44), skin=SKIN["mb"], hair=(24, 18, 14), boots=(255, 120, 40), trim=(236, 236, 226))   # Real third, Arsenal away 9 Dec 2026
+MBW = dict(_F, shirt=(246, 246, 248), shorts=(246, 246, 248), socks=(246, 246, 248), skin=SKIN["mb"], hair=(24, 18, 14), boots=(255, 120, 40))              # Real home, Feb 2025
+KON = dict(_F, shirt=(204, 22, 40), sleeve=(246, 246, 248), shorts=(246, 246, 248), socks=(204, 22, 40), skin=SKIN["konsa"], hair=(20, 16, 12), boots=(20, 20, 20))   # Arsenal home
+GVA = dict(_F, shirt=(122, 182, 230), shorts=(246, 246, 248), socks=(122, 182, 230), skin=SKIN["gva"], hair=(30, 22, 16), boots=(20, 20, 20))
+CRG = dict(_F, shirt=(200, 204, 212), shorts=(200, 204, 212), socks=(200, 204, 212), skin=SKIN["cr"], hair=(30, 22, 16), boots=(250, 120, 40))           # Real away, Rome 2016
+FLO = dict(_F, shirt=(128, 22, 38), shorts=(128, 22, 38), socks=(128, 22, 38), skin=SKIN["flo"], hair=(40, 30, 20), boots=(20, 20, 20))
 SIL = dict(shirt=(16, 18, 24), shorts=(16, 18, 24), socks=(16, 18, 24), skin=(16, 18, 24), hair=(16, 18, 24), boots=(16, 18, 24))
 OPP = dict(_F, shirt=(240, 240, 244), shorts=(30, 34, 44), socks=(240, 240, 244), skin=(180, 130, 100), hair=(30, 22, 16), boots=(20, 20, 20))
-GK1 = dict(shirt=(40, 170, 150), shorts=(30, 34, 44), socks=(40, 170, 150), skin=(214, 172, 140), hair=(40, 30, 20), boots=(20, 20, 20))
-GK2 = dict(shirt=(240, 196, 40), shorts=(30, 34, 44), socks=(240, 196, 40), skin=(170, 120, 90), hair=(30, 22, 16), boots=(20, 20, 20))
+GK1 = dict(shirt=(40, 170, 150), shorts=(30, 34, 44), socks=(40, 170, 150), skin=SKIN["raya"], hair=(40, 30, 20), boots=(20, 20, 20))
+GK2 = dict(shirt=(240, 196, 40), shorts=(30, 34, 44), socks=(240, 196, 40), skin=SKIN["ederson"], hair=(30, 22, 16), boots=(20, 20, 20))
 men3d.SHIRT_TXT.update({"mbg": ((236, 236, 226), "10"), "mbw": ((30, 40, 80), "9"), "konsa": ((255, 255, 255), "15"), "gva": ((24, 34, 70), "24"),
                         "crg": ((30, 40, 80), "7"), "flo": ((250, 190, 60), "24"), "opp": ((30, 40, 80), "4"), "mb": ((30, 40, 80), "10")})
 KONSA, GVAR, ROME = chop3d.konsa(), chop3d.gvardiol(), chop3d.rome()
@@ -98,9 +103,11 @@ def put_cut(im, name, h, cx, bottom, mono=True, shadow=True, cred=True, T=0.0):
     im.alpha_composite(L, (int(x), int(y))); reg("cut:" + name, (x, y, x + L.width, y + L.height))
     if cred: credit(im, CREDIT[name], x + L.width - 10, min(H - 40, bottom - 36), "r")
 def credit(im, t, x, y, anchor="l"):
-    d = ImageDraw.Draw(im); f = PX(20); w = d.textlength(t, font=f); x = x - w if anchor == "r" else x
+    d = ImageDraw.Draw(im); f = PX(20); w = d.textlength(t, font=f); x = x - w if anchor == "r" else (x - w / 2 if anchor == "c" else x)
+    if x + w > BADGE[0] - 10 and y + 26 > BADGE[1] - 10: y = BADGE[1] - 40          # v5: never under the badge (bottom right)
     d.text((x, y), t, font=f, fill=(236, 236, 236), stroke_width=3, stroke_fill=DARK); reg("fx:credit", (x, y, x + w, y + 26))
 def ground(): return KT.tifo_ground()
+BADGE = (W - 250, H - 74, W - 22, H - 22)          # v5 (Harry: "the Knowitball badge ... bottom left or the bottom right"): bottom right, small
 def ink(): return KT.NAVY if KT.is_light(KT.chap_col()) else KT.CREAM
 def illus(im): K.illus(im, y=150)
 _SILC = {}
@@ -118,6 +125,7 @@ def draw_clean(im, cam, men, outline_=True, text=True, boxes=True):
     """men3d.draw_men7, tidied: a thinner ink outline, a soft two-step contact shadow, a lit edge on every limb (round, not
     flat), white sleeves where the kit has them, and the shirt number on the back (men3d.SHIRT_TXT)."""
     d = ImageDraw.Draw(im, "RGBA"); items = []
+    if NECK[0]: men = [(neck_fix(J), kt, name) for J, kt, name in men]
     for J, kt, name in men:            # v4: every contact shadow first, so a shadow never greys the ball
         pc = J["pelvis"]; s0 = cam.p([pc[0], 0, pc[2]]); rx_ = cam.foc * 0.45 / s0[2]
         d.ellipse([s0[0] - rx_ * 1.15, s0[1] - rx_ * 0.33, s0[0] + rx_ * 1.15, s0[1] + rx_ * 0.33], fill=(0, 0, 0, 40))
@@ -125,7 +133,7 @@ def draw_clean(im, cam, men, outline_=True, text=True, boxes=True):
     for B in _BALLS: items.append((cam.p(B[0])[2], "ball", B))     # v4: the ball sorted with the limbs (in front of a leg = drawn in front)
     for J, kt, name in men:
         tz = tzt = 1e9
-        for a, b, part, w in SEGS:
+        for a, b, part, w in SEGS + (COLLAR if NECK[0] else []):
             col = kt.get("sleeve", kt["shirt"]) if (part == "shirt" and a[:3] == "sho" and b[:3] == "elb") else kt[part]
             pa, pb = cam.p(J[a]), cam.p(J[b]); zz = (pa[2] + pb[2]) / 2; items.append((zz, "seg", pa, pb, col, w))
             if part == "shirt" and a in ("pelvis", "chest"): tz = min(tz, zz)
@@ -159,6 +167,13 @@ def draw_clean(im, cam, men, outline_=True, text=True, boxes=True):
                 d.ellipse([ph[0] - r, ph[1] - r, ph[0] + r, ph[1] + r], fill=kt["skin"])
                 d.chord([ph[0] - r, ph[1] - r, ph[0] + r, ph[1] + r], 180, 360, fill=kt["hair"])
 K.draw_men7 = draw_clean
+# v5 (Harry, 14 Dec: "the models show too much neck"): the head sits lower on the shoulders (the drawn head only: the bodies,
+# the physics and the camera aims do not move) and a shirt collar rises round the base of the neck.
+NECK = [os.environ.get("V56_NECK", "1") == "1"]
+COLLAR = [("chest", "collar", "shirt", 0.22)]
+def neck_fix(J):
+    J = dict(J); n, h, c = J["neck"], J["head"], J["chest"]
+    J["head"] = n + (h - n) * 0.5; J["collar"] = c + (n - c) * 0.86; J["neck"] = c + (n - c) * 0.84; return J
 _BALLS = []
 def scene3d(cam, men, balls=(), gx=K.GX, size=None):
     """core_long.scene3d, but the balls go into the men's depth sort (v4: no ball greyed by a shadow or wrongly hidden)."""
@@ -191,7 +206,10 @@ def cast(sim, tau, akit, aname, dkit, dname, gk=None):
     return m
 def ball_trail(sim, tau, n=8, dt=0.03):
     return [sim.ball(tau - i * dt) for i in range(n, -1, -1)]
-def draw3d(cam, sim, tau, akit, aname, dkit, dname, gk=None, trail=False):
+def draw3d(cam, sim, tau, akit, aname, dkit, dname, gk=None, trail=False, film=True):
+    """v5 (Harry, watching the v4 cold open: "this animation is sick ... we need to do this for every clip, the crowd, the
+    colours, the transitions"): every 3D shot gets the cold open's film look: the crowd and boards, soft background, the grade."""
+    if film: return film_grade(draw3d_film(cam, sim, tau, akit, aname, dkit, dname, gk=gk, trail=trail))
     b = sim.ball(tau); return scene3d(cam, cast(sim, tau, akit, aname, dkit, dname, gk), balls=[(b, ball_trail(sim, tau) if trail else None)])
 def mid_xz(sim, tau): return (sim.att_xz(tau) + sim.def_xz(tau)) / 2
 def bcast(sim, tau, dist=11.0, up=4.6, back=-1.0, lead=2.4, foc=1500, look_y=0.6, cy=560):
@@ -314,7 +332,7 @@ def side_stands(im, cam):
         for k, x0 in enumerate(range(-90, 50, 6)):
             q = clip_poly(cam, [[x0, 0, sd * 37.0], [x0 + 6, 0, sd * 37.0], [x0 + 6, 0.95, sd * 37.0], [x0, 0.95, sd * 37.0]])
             if len(q) > 2: d.polygon(q, fill=pal[k % len(pal)])
-def draw3d_film(cam, sim, tau, akit, aname, dkit, dname, gk=None, trail=False, dof=None, smear=0.0, ball=None):
+def draw3d_film(cam, sim, tau, akit, aname, dkit, dname, gk=None, trail=False, dof=None, smear=0.0, ball=None, men=None):
     """draw3d with the film look: the background (pitch, stands, goal) rendered alone, blurred for depth of field (and
     smeared sideways when the camera pans), then the men and the ball drawn sharp on top in one depth sort."""
     bg = K.scene3d(cam, [], balls=()).convert("RGB"); side_stands(bg, cam)
@@ -324,7 +342,9 @@ def draw3d_film(cam, sim, tau, akit, aname, dkit, dname, gk=None, trail=False, d
     if dof > 0.3: bg = bg.filter(ImageFilter.GaussianBlur(dof))
     im = bg; b = sim.ball(tau) if ball is None else ball     # (RGB canvas: the soft contact shadows blend, as in scene3d)
     _BALLS[:] = [(b, ball_trail(sim, tau) if trail else None)]
-    try: draw_clean(im, cam, cast(sim, tau, akit, aname, dkit, dname, gk), boxes=True)
+    men = cast(sim, tau, akit, aname, dkit, dname, gk) if men is None else men
+    men = [m for m in men if (m[0]["pelvis"] - cam.e) @ cam.f > 0.7]          # (a man behind the lens is not drawn: POV shots)
+    try: draw_clean(im, cam, men, boxes=True)
     finally: _BALLS[:] = []
     return im.convert("RGBA")
 def film_grade(im, k=1.0):
@@ -443,7 +463,7 @@ def s_open(t, u, span):
         try: cam, tau = cine_cam(KONSA, t, T_TOUCH, keys=OPEN_KEYS, drift=1.0)
         finally: LEAD[0] = 0.8
         tau = min(1.6, tau)
-        im = draw3d_film(cam, KONSA, tau, MBG, "mbg", KON, "konsa", trail=chop3d.T_RELEASE < tau < 0.9, smear=cam.smear); contact_ring(im, cam, KONSA, tau)
+        im = draw3d_film(cam, KONSA, tau, MBG, "mbg", KON, "konsa", trail=chop3d.T_RELEASE < tau < 0.9, smear=cam.smear); chop_path(im, cam, KONSA, tau); contact_ring(im, cam, KONSA, tau)
         im = fg_pass(im, cam, t)
     im = film_grade(im)
     k = t - max(wt("L02", "floor") - 0.1, T_DOWN)
@@ -567,13 +587,38 @@ def pencil_text(im, t, cx, cy, size, fg, k, name, wob=0.0):
     reg("label:" + name, (x0, y0, x0 + w, y0 + h))
     if kk < 1:
         py = y0 + h * (0.5 + 0.42 * math.sin(k * 55 + wob)); P = pencil(); im.alpha_composite(P, (int(x0 + rx - 18), int(py - P.height + 20)))
-@scene(wt("L03", "Fans") - 0.1, "title")
+# ---- v5: Harry's FACECAM, only in two places (his recording: "not face cam until it says fans have given it a name ... that's
+# when I come on the screen"; "the intro and the outro will be face cams"): from "Fans" in L03, and the L38 outro.
+FACE_DIR = REC + "/harry"; FACE_SRC = "/home/user/Tierlist/.recordings/mb-facecam/video.mp4"
+FACE_CROP = "crop=1152:648:110:58,scale=1920:1080:flags=lanczos"     # 1280x720 -> a 1.11x crop (less ceiling), scaled to 1080p
+def face_window(k):
+    """(timeline start, timeline end, source time at the timeline start) of his face on line k."""
+    a = wt(k, TJ["face"][k]) - 0.05; b = E(k) + 0.12; pa, pb, t0 = LB[k]["src"][0]; return a, b, pa + (a - t0)
+def ensure_faces():
+    for k in TJ.get("face", {}):
+        a, b, sa = face_window(k); d = f"{FACE_DIR}/face_{k}_{sa:.2f}"
+        if os.path.isdir(d) and len(os.listdir(d)) > 10: continue
+        os.makedirs(d, exist_ok=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{sa:.3f}", "-i", FACE_SRC, "-t", f"{b - a + 0.2:.3f}", "-vf", f"fps={FPS}," + FACE_CROP,
+                        "-q:v", "3", f"{d}/%05d.jpg"], check=True)
+_FC = {}
+def face_img(k, t):
+    """His face at timeline t (frame-exact from the recording), with a light version of the film grade so it sits in the look."""
+    a, b, sa = face_window(k); d = f"{FACE_DIR}/face_{k}_{sa:.2f}"; i = int(round((t - a) * FPS)) + 1
+    fs = sorted(os.listdir(d)); f = f"{d}/{fs[min(len(fs) - 1, max(0, i - 1))]}"
+    if f not in _FC:
+        if len(_FC) > 8: _FC.clear()
+        im = Image.open(f).convert("RGB"); _FC[f] = film_grade(im, 0.45)
+    return _FC[f].copy()
+@scene(wt("L03", "Fans") - 0.05, "face_title")
 def s_title(t, u, span):
-    im = ground(); hero(im, t, t - (S("L03") - 0.1))
+    """Hard cut to his face on "Fans"; the pencil writes THE MBAPPÉ CHOP over him (Harry asked for it by name), on the wall
+    to his right (screen-left), clear of his face."""
+    im = face_img("L03", t); im = K.zoom(im, 1.0 + 0.04 * u / max(1.0, span), W * 0.55, H * 0.45)
     ka = t - wt("L03", "Fans"); kb = t - wt("L03", "Mbappé"); kc = t - wt("L03", "chop", 0)
-    if ka > 0: KT.label(im, "WHAT FANS CALL IT", 600, 300, size=36, bg=(14, 17, 22), fg=WHITE)
-    pencil_text(im, "THE MBAPPÉ", 600, 480, 120, ink(), kb / 0.55, "t1")
-    pencil_text(im, "CHOP", 600, 680, 190, YEL, kc / 0.4, "t2", wob=1.3)
+    if ka > 0: KT.label(im, "WHAT FANS CALL IT", 420, 250, size=34, bg=(14, 17, 22), fg=WHITE)
+    pencil_text(im, "THE MBAPPÉ", 420, 390, 100, WHITE, kb / 0.55, "t1")
+    pencil_text(im, "CHOP", 420, 560, 170, YEL, kc / 0.4, "t2", wob=1.3)
     return im
 sfx(wt("L03", "Mbappé") - 0.05, "pencil", 0.6)
 
@@ -603,7 +648,7 @@ def room(inner, bw, T):
     gd.polygon([(0, 0), (int((x1 - x0) * 0.35), 0), (0, int((y1 - y0) * 0.5))], fill=(255, 255, 255, 18)); im.alpha_composite(g, (x0, y0))
     Wt = watchers(); im.alpha_composite(Wt, (0, H - Wt.height + 40)); reg("fx:watchers", (0, H - Wt.height + 40, W, H))
     return im
-T_RW = S("L04") - 0.95                                    # the scene starts in the silent beat before L04
+T_RW = min(S("L04") - 0.95, E("L03") + 0.12)              # v5: hard cut off his face at his last word + 0.12 (§8b rule 4)
 RW_LEN, OUT_LEN = 1.25, 1.35
 def rewind_tau(u): return 1.6 - (1.6 + 1.4) * sstep(0, 1, u / RW_LEN)
 @scene(T_RW, "rewind_tv", three_d=True)
@@ -721,6 +766,58 @@ def s_konsa(t, u, span):
     diagram(im, t, KONSA, wt("L09", "chop"), 0.8, "ARSENAL 2-4 REAL MADRID", "CHAMPIONS LEAGUE · 9 DEC 2026", "19'", "MBAPPÉ", "KONSA", "RAYA",
             wt("L09", "finishes"), score="3-1", zwin=(-4.0, 24.5))
     return im
+# ---- v5 Harry's note: "a Konsa POV version of the shot mixed in with ref POV would be cool on one of the replays". L09, the
+# moment it happens: the referee's view (trailing the play, handheld), cut on "chop" to KONSA'S EYES (shoulder to shoulder, the
+# ball goes behind him, he looks back, the world tips as his feet go), cut back to the referee on the finish. Same chop, one clock.
+T9C = wt("L09", "chop") + 0.1; T9G = wt("L09", "grass") + 0.15
+def pov_tau(t):
+    if t < T9C: return t - T9C
+    if t < T9G: return chop3d.T_LAND * (t - T9C) / (T9G - T9C)
+    return chop3d.T_LAND + 0.6 * (t - T9G)
+POV_IN, POV_OUT = wt("L09", "chop") - 0.3, T9G + 0.45
+def konsa_eye(tau):
+    """Konsa's own camera: his eye, looking where he runs, turning back after the ball once it goes behind him; the roll as he falls."""
+    J = KONSA.dfd(tau); h = J["head"]; v = KONSA.def_xz(tau + 0.05) - KONSA.def_xz(tau - 0.05)
+    hd = np.array([v[0], 0.0, v[1]]) / (np.linalg.norm(v) + 1e-6) if np.linalg.norm(v) > 0.02 else np.array([1.0, 0.0, 0.0])
+    e = h + hd * 0.12 + np.array([0, 0.04, 0]); fwd = e + hd * 8.0 + np.array([0, -1.2, 0])
+    b = KONSA.ball(tau); m = KONSA.att(tau)["pelvis"]
+    lk = 0.78 * (1 - sstep(0.0, 0.15, tau))                                               # watching Mbappé beside him
+    lb = sstep(0.02, 0.35, tau)                                                          # then whipping round after the ball
+    nz = lambda v: v / (np.linalg.norm(v) + 1e-9)
+    dv = nz(fwd - e) * (1 - lk) + nz(m + np.array([0, 0.3, 0]) - e) * lk; dv = nz(dv) * (1 - lb) + nz(b - e) * lb; look = e + nz(dv) * 6.0
+    bob = 0.03 * math.sin(tau * 2 * math.pi * 1.7) * (1 - sstep(0.4, 0.6, tau))
+    cam = cam16(list(e + np.array([0, bob, 0])), list(look), foc=1050, cy=560); cam.dist = 6.0
+    roll = -38 * sstep(chop3d.T_SKID, chop3d.T_LAND + 0.05, tau); return cam, roll
+def ref_cam(t, tau):
+    m = mid_xz(KONSA, min(tau, 1.2)); a = KONSA.att_xz(min(tau, 1.3)); f = sstep(0.4, 1.4, tau)
+    ex, ez = m[0] - 8.5 + 1.5 * f, m[1] + 2.6
+    bob = np.array([0.0, 0.05 * math.sin(t * 9.0), 0.04 * math.sin(t * 4.5)])
+    look = np.array([m[0] + 2.0 + 4.0 * f, 0.9, m[1] + (a[1] - m[1]) * 0.6])
+    cam = cam16([ex, 1.78, ez] + bob, list(look + bob * 0.5), foc=1550, cy=560); cam.dist = 9.0; return cam
+@scene(wt("L08", "with") - 0.1, "pov", three_d=True)
+def s_pov(t, u, span):
+    tau = pov_tau(t)
+    if POV_IN <= t < POV_OUT:
+        cam, roll = konsa_eye(tau)
+        men = [m for m in cast(KONSA, tau, MBG, "mbg", KON, "konsa", GK1) if m[2] != "konsa"]
+        im = film_grade(draw3d_film(cam, KONSA, tau, MBG, "mbg", KON, "konsa", men=men, dof=1.2))
+        contact_ring(im, cam, KONSA, tau)
+        if abs(roll) > 0.5: im = K.zoom(im.rotate(roll, resample=Image.BICUBIC, fillcolor=(20, 26, 20)), 1.0 + 0.5 * abs(math.sin(math.radians(roll))), W / 2, H / 2)
+        if tau > chop3d.T_SKID:                                   # the knock: a blur kick as he hits the grass
+            k = 1 - abs(tau - chop3d.T_LAND) / 0.15
+            if k > 0: im = Image.blend(im.convert("RGB"), im.convert("RGB").filter(ImageFilter.GaussianBlur(10)), 0.7 * k).convert("RGBA")
+        KT.label(im, "KONSA'S EYES", 300, 250, size=32, bg=KON["shirt"], fg=WHITE, name="pov")
+    else:
+        cam = ref_cam(t, tau); im = draw3d(cam, KONSA, tau, MBG, "mbg", KON, "konsa", gk=GK1, trail=chop3d.T_RELEASE < tau < 1.4)
+        contact_ring(im, cam, KONSA, tau)
+        KT.label(im, "REFEREE'S VIEW", 300, 250, size=32, bg=YEL, fg=INK, name="pov")
+        kg = t - T9G
+        if kg > 0 and t >= POV_OUT: KT.stamp(im, "ON THE GRASS", kg, 1450, 330, size=54, bg=RED)
+        kf = t - wt("L09", "Three")
+        if kf > 0: KT.stamp(im, "3-1", kf, 1450, 460, size=80, bg=RED)
+    illus(im); return im
+sfx(T9C - 0.02, "touch", 1.0); sfx(T9C + (T9G - T9C) * chop3d.T_SKID / chop3d.T_LAND - 0.05, "slide", 0.85); sfx(T9G + 0.05, "gasp", 0.5)
+sfx(T9G + (KONSA.shot[0] + KONSA.shot[2] - chop3d.T_LAND) / 0.6, "net", 0.55)
 @scene(S("L10") - 0.1, "record")
 def s_record(t, u, span):
     im = ground(); d = ImageDraw.Draw(im)
@@ -763,7 +860,7 @@ def s_gvardiol(t, u, span):
 @scene(wt("L12", "Thirty") - 0.1, "gvardiol3d", three_d=True)
 def s_gv3d(t, u, span):
     cam, tau = cine_cam(GVAR, t, T_GV); tau = min(1.9, tau)
-    im = draw3d(cam, GVAR, tau, MBW, "mbw", GVA, "gva", gk=GK2, trail=chop3d.T_RELEASE < tau < 1.6); contact_ring(im, cam, GVAR, tau)
+    im = draw3d(cam, GVAR, tau, MBW, "mbw", GVA, "gva", gk=GK2, trail=chop3d.T_RELEASE < tau < 1.6); chop_path(im, cam, GVAR, tau); contact_ring(im, cam, GVAR, tau)
     KT.tifo(im, "REAL MADRID 3-1 MAN CITY · 33'", 600, 250, size=34, bg=WHITE, edge=(122, 182, 230), name="gvt")
     kk = t - wt("L12", "flying")
     if kk > 0: KT.stamp(im, "SENT FLYING", kk, 1450, 360, size=56, bg=RED)
@@ -801,24 +898,49 @@ def s_slow1(t, u, span):
     if k > 0: KT.tifo(im, "BALL PUSHED AHEAD", 1340, 440, size=46, bg=YEL, fg=INK, edge=GREEN, s=KT.pop(k))
     illus(im); return im
 T_PLANT = wt("L16", "standing")
+# ---- v5 the explaining shot (Frame.io: "clearer explaining shot: game-like models, perfect behind-the-leg mechanics, central
+# framing, satisfying camera"): the camera is locked on the touch (the standing foot and the ball in the middle of the frame),
+# low and close, and orbits slowly round from behind his left shoulder to behind him as the foot wraps behind the leg.
+def feet_tau(t):
+    ks = [(S("L16") - 0.1, -0.30), (wt("L16", "standing"), chop3d.T_PLANT), (wt("L16", "slices"), chop3d.T_CONTACT - 0.004),
+          (wt("L16", "leg", end=True), chop3d.T_RELEASE + 0.05), (S("L17") - 0.1, 0.30)]
+    for (a, x), (b, y) in zip(ks, ks[1:]):
+        if t <= b: return x + (y - x) * sstep(a, b, t) if b > a else y
+    return ks[-1][1]
+def feet_cam(t):
+    q = sstep(S("L16") - 0.1, S("L17") - 0.1, t); A = 172 - 42 * q; r = 4.3 - 0.5 * q        # behind him, round to his right
+    pv = (KONSA._pin + KONSA._bc) / 2; e = KONSA.W3([pv[0] + r * math.cos(math.radians(A)), 1.15, pv[1] + r * math.sin(math.radians(A))])
+    c = cam16(list(e), list(KONSA.W3([pv[0], 0.62, pv[1]])), foc=1350, cy=600); c.dist = r; return c
 @scene(S("L16") - 0.1, "feet", three_d=True)
 def s_feet(t, u, span):
-    t_sl = wt("L16", "slices")
-    tau = (t - (T_PLANT + 0.1)) * 0.16 if t < t_sl else 0.02 + (t - t_sl) * 0.12
-    tau = min(tau, 0.36); a = KONSA.att_xz(0.0)
-    cam = cam16([a[0] + 4.6, 1.15, a[1] + 3.8], [a[0] + 0.3, 0.45, a[1] - 0.2], foc=1550, cy=560)
-    im = draw3d(cam, KONSA, tau, MBG, "mbg", KON, "konsa"); d = ImageDraw.Draw(im); J = KONSA.att(tau)
-    k = t - T_PLANT
+    tau = feet_tau(t); cam = feet_cam(t)
+    im = draw3d(cam, KONSA, tau, MBG, "mbg", KON, "konsa"); chop_path(im, cam, KONSA, tau); contact_ring(im, cam, KONSA, tau)
+    d = ImageDraw.Draw(im); J = KONSA.att(tau)
+    k = t - wt("L16", "standing")
     if k > 0:
-        p = cam.p(J["ankL"]); KT.tifo(im, "STANDING FOOT PAST THE BALL", 600, 300, size=42, bg=WHITE, edge=GREEN, s=KT.pop(k))
-        K.arrow(d, (600, 350), (p[0], p[1] - 30), col=WHITE, w=8)
+        p = cam.p(J["ankL"]); KT.tifo(im, "STANDING FOOT PAST THE BALL", 520, 300, size=40, bg=WHITE, edge=GREEN, s=KT.pop(k))
+        K.arrow(d, (520, 345), (p[0], p[1] - 40), col=WHITE, w=8)
     k = t - wt("L16", "inside")
     if k > 0:
-        p = cam.p(J["toeR"]); KT.tifo(im, "INSIDE OF THE OTHER FOOT", 1320, 300, size=42, bg=YEL, fg=INK, edge=GREEN, s=KT.pop(k))
-        d = ImageDraw.Draw(im); K.arrow(d, (1320, 350), (p[0], p[1] - 30), col=YEL, w=8)
+        p = cam.p(J["toeR"]); KT.tifo(im, "INSIDE OF THE OTHER FOOT", 1400, 300, size=40, bg=YEL, fg=INK, edge=GREEN, s=KT.pop(k))
+        d = ImageDraw.Draw(im); K.arrow(d, (1400, 345), (p[0], p[1] - 40), col=YEL, w=8)
     k = t - wt("L16", "behind")
-    if k > 0: KT.stamp(im, "BEHIND THE LEG", k, 1500, 560, size=52, bg=RED)
-    illus(im); return im
+    if k > 0: KT.stamp(im, "BEHIND THE LEG", k, 1450, 780, size=52, bg=RED)
+    im = slowmo_fx(im, 0.7, t); illus(im); return im
+def chop_path(im, cam, sim, tau):
+    """v5 (exaggerate the chop): the ball's path drawn on the grass as it happens: a yellow line from the push, round behind the
+    standing heel, out the new way, with an arrowhead. Only near the touch."""
+    if not (-0.12 < tau < 0.9): return
+    pts = [cam.p(sim.ball(x)) for x in np.arange(chop3d.T_PUSH + 0.05, min(tau, 0.6), 0.01)]
+    pts = [(p[0], p[1]) for p in pts if p[2] > 0.3]
+    if len(pts) < 3: return
+    a = 1.0 if tau < 0.6 else max(0.0, 1 - (tau - 0.6) / 0.3)
+    L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+    d.line(pts, fill=(14, 17, 22, int(200 * a)), width=16, joint="curve"); d.line(pts, fill=YEL + (int(255 * a),), width=9, joint="curve")
+    (x1, y1), (x0, y0) = pts[-1], pts[-4]; ang = math.atan2(y1 - y0, x1 - x0); s_ = 28
+    d.polygon([(x1 + s_ * math.cos(ang), y1 + s_ * math.sin(ang)), (x1 + s_ * math.cos(ang + 2.4), y1 + s_ * math.sin(ang + 2.4)),
+               (x1 + s_ * math.cos(ang - 2.4), y1 + s_ * math.sin(ang - 2.4))], fill=YEL + (int(255 * a),))
+    im.alpha_composite(L)
 def top_cam(): x, z = KONSA.x0, KONSA.z0; return cam16([x - 3.0, 10.5, z - 1.8], [x + 3.0, 0.0, z - 3.0], foc=1450)
 def top_pic(tau, akit=MBG, aname="mbg"):
     cam = top_cam(); im = draw3d(cam, KONSA, tau, akit, aname, KON, "konsa"); d = ImageDraw.Draw(im)
@@ -902,20 +1024,6 @@ def s_more(t, u, span):
     k = t - wt("L24", "rid")
     if k > 0: KT.stamp(im, "THE FASTER, THE HARDER YOU FALL", k, W / 2, 790, size=46, bg=RED)
     return im
-@scene(S("L25") - 0.1, "loop2")
-def s_loop2(t, u, span):
-    """'Mbappé isn't the only one': Mbappé's print on the left, the black silhouette with the '?' on the right."""
-    im = ground(); k0 = eout(min(1, u / 0.5))
-    put_cut(im, "mb", 640, 400 - (1 - k0) * 600, H - 40, T=t)
-    kf = t - wt("L25", "floor")
-    if kf > 0: KT.tifo(im, "DEFENDERS ON THE FLOOR: 1", 560, 300, size=40, bg=WHITE, edge=GREEN, s=KT.pop(kf))
-    ko = t - wt("L25", "other")
-    if ko > 0:
-        M = mystery_sil(720); x = W + M.width / 2 - (W + M.width / 2 - 1380) * eout(ko / 0.5); paste_at(im, M, 1.0, x, H - 30 - M.height / 2, "cut:sil")
-    ke = t - wt("L25", "end")
-    if ke > 0: KT.stamp(im, "AT THE END", ke, 1380, 300, size=60, bg=RED)
-    return im
-sfx(wt("L25", "other") - 0.4, "riser", 0.35)
 
 # ---------------------------------------------------------------- HOW TO STOP IT
 @scene(S("L26") - 0.1, "stop_it", three_d=True)
@@ -961,8 +1069,8 @@ def s_kept(t, u, span):
     im = draw3d(cam, KONSA, tau, MBG, "mbg", KON, "konsa"); im = K.zoom(im, 1.06 - 0.04 * u / span, W * 0.5, H * 0.6)
     k = t - wt("L31", "kept")
     if k > 0: KT.stamp(im, "HE KEPT UP", k, W / 2, 300, size=64, bg=(14, 17, 22))
-    k = t - wt("L31", "problem")
-    if k > 0: KT.stamp(im, "THAT WAS THE PROBLEM", k, W / 2, 430, size=56, bg=RED)
+    k = t - wt("L31", "happened")
+    if k > 0: KT.stamp(im, "AND THEN...", k, W / 2, 430, size=56, bg=RED)
     illus(im); return im
 
 # ---------------------------------------------------------------- ??? -> RONALDO (the payoff at the end)
@@ -977,7 +1085,7 @@ def s_rome(t, u, span):
         a_ = ROME.att_xz(min(tau, tf + 0.3)); g_ = np.array([0.0, ROME.shot[1][2] * (-1 if ROME.mir else 1)]); dv = (a_ - g_) / np.linalg.norm(a_ - g_)
         e_ = a_ + dv * 4.8; l_ = a_ + (g_ - a_) * 0.8                          # (v4: aimed further on, and the lens closes in on the goal as it flies)
         cam = orbit((cam.e, cam.e + cam.f * 10), ([e_[0], 2.7, e_[1]], [l_[0], 1.15, l_[1]]), eout((tau - tf) / 0.6), cam.foc, 1300 + 1100 * sstep(tf + 0.2, tf + 0.9, tau))
-    im = draw3d(cam, ROME, tau, SIL, "sil", FLO, "flo", gk=GK1, trail=chop3d.T_RELEASE < tau < 2.0); contact_ring(im, cam, ROME, tau)
+    im = draw3d(cam, ROME, tau, SIL, "sil", FLO, "flo", gk=GK1, trail=chop3d.T_RELEASE < tau < 2.0); chop_path(im, cam, ROME, tau); contact_ring(im, cam, ROME, tau)
     if tau < ROME.shot[0]: head_q(im, cam, ROME.att(tau), u)          # off once he strikes it: the ball into the top corner is the picture
     KT.tifo(im, "ROME · 17 FEB 2016 · 57'", 560, 250, size=36, bg=WHITE, edge=YEL, name="rt")
     for j, (w_, txt) in enumerate((("run", "SAME RUN"), ("defender", "SAME DEFENDER NEXT TO HIM"))):
@@ -992,50 +1100,86 @@ cine_sfx(ROME, T_RO, pre=0.42)
 sfx(T_REVEAL - 1.6, "riser", 0.6); sfx(T_REVEAL - 0.02, "impact", 0.7)
 @scene(S("L34") - 0.95, "reveal")
 def s_reveal(t, u, span):
-    im = ground(); k = t - T_REVEAL; cx, bot, h = 1420, H - 30, 900
+    """v5 (Frame.io: "this reveal should be better ... slower, with great motion"): the silhouette turns slowly to camera under
+    turning rays; on "Cristiano" a white flash, then the real photo sweeps up through him over 1.2 s behind a bright gold edge,
+    the camera keeps pushing in, the name stamps in, then the pencil re-writes the name of the move."""
+    im = ground(); k = t - T_REVEAL; cx, bot, h = 1400, H - 30, 900
+    col = KT.chap_col(); paste_at(im, rays(KT.shade(col, 1.25 if k > 0 else 1.08), u * (10 if k < 0 else 4)), 1.0 + 0.1 * sstep(0, 2, k), cx, 520)
+    turn = 0.10 * (1 - sstep(-1.2, 0.2, k))
     if k < 0:
-        M = mystery_sil(h); sc = 1.0 + 0.03 * u; paste_at(im, M, sc, cx, bot - M.height * sc / 2, "cut:sil")
+        M = quad_tilt(mystery_sil(h), turn); sc = 0.94 + 0.05 * sstep(-1.5, 0, k); paste_at(im, M, sc, cx, bot - M.height * sc / 2, "cut:sil")
         KT.tifo(im, "SO WHO IS IT?", 600, 400, size=56, bg=(14, 17, 22), fg=YEL, edge=YEL)
     else:
-        q = sstep(0, 0.35, k); M = mystery_sil(h, q=False); R = cut("cr", h, mono=True)
+        q = sstep(0.05, 1.25, k); M = mystery_sil(h, q=False); R = cut("cr", h, mono=True)
         Mx = M.copy(); Rp = Image.new("RGBA", M.size, (0, 0, 0, 0)); Rp.alpha_composite(R, ((M.width - R.width) // 2, (M.height - R.height) // 2))
-        mk = Image.new("L", M.size, 0); ImageDraw.Draw(mk).rectangle([0, int(M.height * (1 - q)), M.width, M.height], fill=255); mk = mk.filter(ImageFilter.GaussianBlur(20))
+        yl = int(M.height * (1 - q)); mk = Image.new("L", M.size, 0); ImageDraw.Draw(mk).rectangle([0, yl, M.width, M.height], fill=255); mk = mk.filter(ImageFilter.GaussianBlur(14))
         Rp.putalpha(Image.fromarray(np.minimum(np.array(Rp.getchannel("A")), np.array(mk)))); Mx.alpha_composite(Rp)
-        KT.flat_shadow(im, Mx, cx - Mx.width / 2, bot - Mx.height) if q > 0.95 else None
-        im.alpha_composite(Mx, (int(cx - Mx.width / 2), int(bot - Mx.height))); reg("cut:cr", (cx - Mx.width / 2, bot - Mx.height, cx + Mx.width / 2, bot))
-        if k < 0.18: im.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, int(220 * (1 - k / 0.18)))))
-        credit(im, CREDIT["cr"], W - 30, bot - 40, "r")
-        KT.big_text(im, "CRISTIANO RONALDO", 600, 215, 70, fg=YEL, name="crn") if k > 0.15 else None
-        kt = t - wt("L34", "taught")
+        if 0 < q < 1:                                                    # the gold edge riding up through him
+            ed = Image.new("L", M.size, 0); ImageDraw.Draw(ed).rectangle([0, yl - 10, M.width, yl + 10], fill=255); ed = ed.filter(ImageFilter.GaussianBlur(8))
+            G = Image.new("RGBA", M.size, (255, 214, 80, 0)); G.putalpha(Image.fromarray(np.minimum(np.array(M.getchannel("A")), np.array(ed))))
+            Mx.alpha_composite(G)
+        z = 1.0 + 0.06 * sstep(0, 3.0, k); Mz = Mx.resize((int(Mx.width * z), int(Mx.height * z)), Image.LANCZOS)
+        KT.flat_shadow(im, Mz, cx - Mz.width / 2, bot - Mz.height, off=(int(26 * q), int(20 * q))) if q > 0.3 else None
+        im.alpha_composite(Mz, (int(cx - Mz.width / 2), int(bot - Mz.height))); reg("cut:cr", (cx - Mz.width / 2, bot - Mz.height, cx + Mz.width / 2, bot))
+        if k < 0.25: im.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, int(235 * (1 - k / 0.25)))))
+        credit(im, CREDIT["cr"], W - 30, bot - 80, "r")
+        kn = k - 0.35
+        if kn > 0: KT.stamp(im, "CRISTIANO RONALDO", kn, 600, 230, size=74, bg=YEL, fg=INK)
         kb = t - wt("L34", "Mbappé")
         if kb > 0:
             KT.big_text(im, "THE MBAPPÉ", 600, 500, 110, fg=WHITE, name="m1"); KT.big_text(im, "CHOP", 600, 670, 170, fg=YEL, name="m2")
             d = ImageDraw.Draw(im); KT.strike(d, (330, 440, 870, 560), min(1, (t - wt("L34", "It's")) / 0.3) if t > wt("L34", "It's") else 0, col=RED, w=16)
         kr = t - wt("L34", "Ronaldo", 1)
-        if kr > 0: pencil_text(im, "RONALDO", 600, 390, 96, RED, kr / 0.45, "rn")
+        if kr > 0: pencil_text(im, "RONALDO", 600, 380, 96, RED, kr / 0.45, "rn")
     return im
 sfx(wt("L34", "Ronaldo", 1) - 0.05, "pencil", 0.5)
-def split_cam(sim, tau, mirror=False):
-    """From behind and above the attacker, towards the goal, following the pair: Ronaldo's chop and Mbappé's chop read as mirror images."""
-    m = mid_xz(sim, min(tau, 0.9)); x = min(m[0], -7.0)
-    return cam16([x - 7.5, 4.6, m[1] * 1.08], [x + 3.5, 0.2, m[1] * 0.7], foc=800, Wd=W // 2, Hd=H, cy=560)
+# ---- v5 the side by side (Frame.io: "full body, central, 50/50 with Ronaldo"; "exaggerate Ronaldo's movement; each has their
+# own flair in the side by side"): each half follows its man, full body, in the middle of his half; then each celebrates his
+# own way: Ronaldo's jump-turn and "SIU" landing, Mbappé's folded arms.
+from fig3d_snap import pose as _pose
+CR_SIU = _pose(pitch=-4, roll=0, Lf=-10, Lab=22, Lk=14, Rf=-10, Rab=22, Rk=14, aLf=-10, aLab=58, aLe=-6, aRf=-10, aRab=58, aRe=-6)
+CR_JUMP = dict(CR_SIU, air=0.55, Lk=60, Rk=60, Lf=30, Rf=30, aLab=150, aRab=150)
+def celebrate(sim, tau, who):
+    """The attacker after the goal: his own celebration, facing the camera side, where he finished."""
+    t_end = sim.shot[0] + sim.shot[2] + 0.25
+    if tau < t_end: return sim.att(tau)
+    v = tau - t_end; P = sim.att_xz(t_end)
+    if who == "cr":
+        p = mix7(CR_JUMP, CR_SIU, sstep(0.45, 0.7, v)) if v > 0.2 else mix7(dict(men3d.run_pose(t_end, 1.6)), CR_JUMP, sstep(0, 0.2, v))
+        yaw = 90 - 180 * sstep(0.1, 0.5, v)                       # the spin in the air, landing facing the camera
+    else:
+        p = mix7(dict(men3d.run_pose(t_end, 1.6)), M_FOLD, sstep(0, 0.45, v)); yaw = 90 if not sim.mir else -90
+    return skeleton7(p, (P[0], P[1]), yaw=yaw)
+def split_cam(sim, tau):
+    """Side-on from the near touchline, close: the pair full body in the middle of the half."""
+    tt = min(tau, sim.shot[0] + sim.shot[2] + 0.3); a = sim.att_xz(tt); dz = 1 if not sim.mir else -1     # on HIS side: the defender never hides him
+    return cam16([a[0] - 1.0, 1.35, a[1] + dz * 6.4], [a[0] + 0.3, 0.9, a[1]], foc=1150, Wd=W // 2, Hd=H, cy=600)
+_SPL = {}
 @scene(S("L35") - 0.1, "split", three_d=True)
 def s_split(t, u, span):
-    t0 = wt("L35", "Ronaldo") + 0.3; tau = -1.1 + (t - t0) * 0.55 if t > t0 else -1.1
-    tau = min(tau, 2.2); out = Image.new("RGBA", (W, H))
-    for i, (sim, ak, an, dk, dn, gk, lbl) in enumerate(((ROME, CRG, "crg", FLO, "flo", GK1, "RONALDO · 2016 · FROM THE LEFT"),
-                                                        (KONSA, MBG, "mbg", KON, "konsa", GK1, "MBAPPÉ · 2026 · FROM THE RIGHT"))):
-        cam = split_cam(sim, tau); KT.NOW[0] = t
-        im = scene3d(cam, cast(sim, tau, ak, an, dk, dn, gk), balls=[(sim.ball(tau), ball_trail(sim, tau) if -0.2 < tau < 2 else None)], size=(W // 2, H))
-        out.alpha_composite(im.convert("RGBA"), (i * W // 2, 0))
+    t0 = wt("L35", "Ronaldo") - 0.2; tau = -1.3 + (t - t0) * 0.62 if t > t0 else -1.3
+    out = Image.new("RGBA", (W, H))
+    for i, (sim, ak, an, dk, dn, gk, lbl, who, fl) in enumerate(((ROME, CRG, "crg", FLO, "flo", GK1, "RONALDO · 2016 · FROM THE LEFT", "cr", "THE SIU"),
+                                                                 (KONSA, MBG, "mbg", KON, "konsa", GK1, "MBAPPÉ · 2026 · FROM THE RIGHT", "mb", "ARMS FOLDED"))):
+        tt = min(tau, 3.2); cam = split_cam(sim, tt); KT.NOW[0] = t
+        men = [(celebrate(sim, tt, who), ak, an), (sim.dfd(tt), dk, dn)]
+        bg = K.scene3d(cam, [], balls=(), size=(W // 2, H)).convert("RGB"); side_stands(bg, cam); bg = bg.filter(ImageFilter.GaussianBlur(1.6))
+        b = sim.ball(tt); _BALLS[:] = [(b, ball_trail(sim, tt) if -0.2 < tt < 2 else None)]
+        try: draw_clean(bg, cam, [m for m in men if (m[0]["pelvis"] - cam.e) @ cam.f > 0.7], boxes=False)
+        finally: _BALLS[:] = []
+        half = bg.convert("RGBA")
+        out.alpha_composite(half, (i * W // 2, 0))
         KT.label(out, lbl, i * W // 2 + W // 4, 250, size=30, bg=(14, 17, 22), fg=WHITE, name="sl" + str(i))
+        kf_ = tt - (sim.shot[0] + sim.shot[2] + 0.4)
+        if kf_ > 0: KT.stamp(out, fl, kf_, i * W // 2 + W // 4, 345, size=50, bg=YEL if who == "cr" else GREEN, fg=INK if who == "cr" else WHITE)
+    out = film_grade(out)
     d = ImageDraw.Draw(out); d.rectangle([W // 2 - 6, 0, W // 2 + 6, H], fill=(14, 17, 22))
     kc = t - wt("L35", "curled")
-    if kc > 0: KT.stamp(out, "TOP CORNER", kc, W // 4, 790, size=44, bg=YEL, fg=INK)
+    if kc > 0 and t < wt("L35", "Same"): KT.stamp(out, "TOP CORNER", kc, W // 4, 450, size=44, bg=YEL, fg=INK)
     kd = t - wt("L35", "drilled")
-    if kd > 0: KT.stamp(out, "LOW, NEAR POST", kd, 3 * W // 4, 790, size=44, bg=YEL, fg=INK)
+    if kd > 0 and t < wt("L35", "Same"): KT.stamp(out, "LOW, NEAR POST", kd, 3 * W // 4, 450, size=44, bg=YEL, fg=INK)
     kf = t - wt("L35", "Same")
-    if kf > 0: KT.stamp(out, "SAME MOVE, JUST FLIPPED", kf, W / 2, 640, size=56, bg=RED)
+    if kf > 0: KT.stamp(out, "SAME MOVE, JUST FLIPPED", kf, W / 2, 800, size=56, bg=RED)
     illus(out); return out
 @scene(S("L36") - 0.1, "idol")
 def s_idol(t, u, span):
@@ -1070,35 +1214,106 @@ def s_streak(t, u, span):
         KT.stamp(im, "ONLY OTHER: RONALDO", k, 700, 760, size=52, bg=RED)
     K.source(im, "Source: Opta via The Analyst", x=SAFE[0], y=860)
     return im
-@scene(S("L38") - 0.1, "end", nobar=False)
-def s_end(t, u, span):
-    im = ground(); put_cut(im, "mb", 760, 520, H - 40, T=t)
+@scene(wt("L38", "If") - 0.05, "face_outro")
+def s_outro(t, u, span):
+    im = face_img("L38", t); im = K.zoom(im, 1.0 + 0.05 * u / max(1.0, span), W * 0.55, H * 0.45)
     k = t - wt("L38", "subscribe")
-    if k > 0: KT.stamp(im, "SUBSCRIBE", k, 520, 280, size=64, bg=RED)
-    d = ImageDraw.Draw(im); d.rectangle([1150, 300, 1820, 800], outline=(14, 17, 22), width=6)
-    KT.label(im, "NEXT VIDEO", 1485, 550, size=36, bg=(14, 17, 22), fg=WHITE)
+    if k > 0: KT.stamp(im, "SUBSCRIBE", k, 420, 330, size=64, bg=RED)
+    return im
+# ---- the YouTube end screen (Harry, in his recording: "I don't like this cut out, it's cut off at the bottom. I prefer the
+# full screen one ... a side by side of Ronaldo and Mbappé in the middle, the two videos on the other side and the subscribe
+# thing at the top"). 20 s. The two slots are empty frames: YouTube puts the video cards on them.
+SLOT_W, SLOT_H = 460, 259
+SLOTS = [(50, 470), (W - 50 - SLOT_W, 470)]
+_ES = {}
+def full_cut(name, h):
+    if (name, h) not in _ES:
+        L = K.trim(Image.open(CUTS[name]).convert("RGBA")); L = sized(L, h); _ES[(name, h)] = pad(L, 12)
+    return _ES[(name, h)]
+@scene(E("L38") + 0.12, "endscreen")
+def s_endscreen(t, u, span):
+    im = ground(); col = KT.chap_col()
+    paste_at(im, rays(KT.shade(col, 1.12), u * 5), 1.0, W / 2, 640)
+    d = ImageDraw.Draw(im)
+    for i, (n, x0) in enumerate((("cr", 0), ("mbfull", 1))):
+        q = eout(min(1.0, (u - 0.15 * i) / 0.6)) if u > 0.15 * i else 0.0
+        if q <= 0: continue
+        L = full_cut("cr", 700) if n == "cr" else full_cut("mbfull", 560)
+        cx = (W / 2 - 230) if n == "cr" else (W / 2 + 215); bot = H - 70
+        L2 = KT.mono_cut(L); x = cx - L2.width / 2 + (1 - q) * (-500 if n == "cr" else 500); y = bot - L2.height + 4 * math.sin(u * 1.4 + i)
+        rim = Image.new("RGBA", L2.size, YEL + (255,)); rim.putalpha(L2.getchannel("A").filter(ImageFilter.MaxFilter(9)))
+        KT.flat_shadow(im, L2, x, y, off=(22, 18)); im.alpha_composite(rim, (int(x), int(y))); im.alpha_composite(L2, (int(x), int(y)))
+        reg("cut:end" + n, (x, y, x + L2.width, y + L2.height))
+        KT.label(im, "RONALDO" if n == "cr" else "MBAPPÉ", cx, bot + 30, size=30, bg=(14, 17, 22), fg=YEL if n == "cr" else WHITE, name="en" + n)
+    for j, (x0, y0) in enumerate(SLOTS):
+        q = eout(min(1.0, max(0.0, u - 0.4 - 0.15 * j) / 0.5))
+        if q <= 0: continue
+        yy = y0 + (1 - q) * 80; d = ImageDraw.Draw(im, "RGBA")
+        d.rectangle([x0 + 12, yy + 12, x0 + SLOT_W + 12, yy + SLOT_H + 12], fill=(14, 17, 22, 255))
+        d.rectangle([x0, yy, x0 + SLOT_W, yy + SLOT_H], fill=(20, 24, 34, 255), outline=WHITE, width=5)
+        KT.label(im, ("WATCH NEXT", "MORE LIKE THIS")[j], x0 + SLOT_W / 2, yy - 34, size=28, bg=WHITE, fg=INK, name="slot" + str(j))
+        reg("fx:slot" + str(j), (x0, yy, x0 + SLOT_W, yy + SLOT_H))
+    q = KT.pop(u - 0.2)                                       # subscribe, at the top
+    if u > 0.2:
+        d = ImageDraw.Draw(im); bw, bh, cx, cy = 520, 96, W / 2, 200
+        B = Image.new("RGBA", (bw + 16, bh + 16), (0, 0, 0, 0)); bd = ImageDraw.Draw(B)
+        bd.rounded_rectangle([12, 12, bw + 12, bh + 12], 48, fill=(14, 17, 22)); bd.rounded_rectangle([0, 0, bw, bh], 48, fill=(232, 30, 40))
+        bd.text((bw / 2, bh / 2), "SUBSCRIBE", font=KT.AN(64), fill=WHITE, anchor="mm")
+        paste_at(im, B, q, cx, cy, "label:sub")
+        if u > 0.7: KT.label(im, "ONE NEW EXPLAINER EVERY WEEK", W / 2, 300, size=28, bg=(14, 17, 22), fg=WHITE, name="subtxt")
+    credit(im, "Photos: Wikimedia Commons (2012);", 40, H - 74); credit(im, "2022 World Cup final, via web", 40, H - 44)          # v5: bottom left, clear of the MBAPPÉ label
     return im
 
 SC.sort(key=lambda s: s["start"]); SB = [s["start"] for s in SC]
+WIPE_AT = {}
+_WK = [(KON, "konsa"), (MBG, "mbg"), (GVA, "gva"), (KON, "konsa"), (FLO, "flo"), (MBG, "mbg")]
+for _i in range(1, len(SC)):
+    if SC[_i]["three_d"] and SC[_i - 1]["three_d"] and SC[_i - 1]["name"] != "open3d":
+        _k = _WK[len(WIPE_AT) % len(_WK)]; WIPE_AT[_i] = (SC[_i]["start"], _k[0], _k[1], 1 if len(WIPE_AT) % 2 == 0 else -1)
 def scene_idx(T): return max(i for i in range(len(SC)) if T >= SC[i]["start"] or i == 0)
 def scene_end(i): return SC[i + 1]["start"] if i + 1 < len(SC) else TOTAL
 
 # ================================================================== the bar, the captions, the chapter cards
 _LOGO = {}
+def _disc(col, draw):
+    """A 58 px chapter icon: a coloured disc with a drawn picture (the bar's rider for that chapter)."""
+    L = Image.new("RGBA", (64, 64), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+    d.ellipse([2, 2, 61, 61], fill=(14, 17, 22)); d.ellipse([5, 5, 58, 58], fill=col); draw(d); return L
+def _icons():
+    if _LOGO: return
+    Lg = Image.new("RGBA", (520, 150), (0, 0, 0, 0)); brand_big(Lg, x1=470, y=24, icon=70, size=40); Lg = Lg.crop(Lg.getchannel("A").getbbox())
+    Lg = Lg.resize((int(Lg.width * 46 / Lg.height), 46), Image.LANCZOS)
+    Sh = Image.new("RGBA", Lg.size, (14, 17, 22, 0)); Sh.putalpha(Lg.getchannel("A").point(lambda a: 200 if a > 60 else 0))
+    B = Image.new("RGBA", (Lg.width + 4, Lg.height + 4), (0, 0, 0, 0)); B.alpha_composite(Sh, (3, 3)); B.alpha_composite(Lg); _LOGO["logo"] = B
+    _LOGO["mb"] = K.outline(pad(sized(KT.mono_cut(K.trim(Image.open(CUTS["mb"]).convert("RGBA"))), 54)), 4)
+    _LOGO["sil"] = K.outline(pad(sized(K.trim(K.silhouette(cut("cr", 300, mono=False))), 54)), 4)
+    _LOGO["cr"] = K.outline(pad(sized(KT.mono_cut(K.trim(Image.open(CUTS["cr"]).convert("RGBA"))), 54)), 4)
+    _LOGO["num"] = _disc(YEL, lambda d: d.text((32, 33), "78", font=KT.AN(34), fill=INK, anchor="mm"))           # THE NUMBERS: his 78th
+    def boot(d):                                                                                                 # THE MOVE: boot + ball
+        d.ellipse([33, 30, 51, 48], fill=WHITE, outline=INK, width=2); d.polygon([(12, 22), (24, 22), (26, 38), (38, 44), (36, 50), (12, 50)], fill=(255, 120, 40), outline=INK)
+    _LOGO["move"] = _disc(GREEN, boot)
+    def gauge(d):                                                                                                # THE SPEED TRAP: a speedo in the red
+        d.arc([12, 14, 52, 54], 180, 360, fill=WHITE, width=5); d.line([(32, 36), (48, 22)], fill=YEL, width=5); d.ellipse([28, 32, 36, 40], fill=WHITE)
+    _LOGO["speed"] = _disc(RED, gauge)
+    def shirt(d):                                                                                                # HOW TO STOP IT: Konsa's 15
+        d.polygon([(18, 18), (26, 14), (38, 14), (46, 18), (50, 28), (43, 30), (43, 50), (21, 50), (21, 30), (14, 28)], fill=KON["shirt"], outline=WHITE)
+        d.text((32, 34), "15", font=KT.AN(18), fill=WHITE, anchor="mm")
+    _LOGO["stop"] = _disc((36, 40, 52), shirt)
+CH_ICON = ["mb", "num", "move", "speed", "stop", None]
+def bar_x(T, x0, x1):
+    """v5 (Frame.io note: "fills quickly then slows per chapter"): each chapter's stretch of bar is sized by its length, and
+    inside it the fill eases out: it jumps ahead as the chapter starts, then creeps."""
+    ch = chapter_at(T); c0 = CH_T[ch]; c1 = CH_T[ch + 1] if ch + 1 < len(CH_T) else TOTAL
+    q = min(1.0, max(0.0, (T - c0) / max(0.1, c1 - c0))); q = 1 - (1 - q) ** 2.6
+    X = lambda t: x0 + (x1 - x0) * min(1, max(0, t / TOTAL)); return X(c0) + (X(c1) - X(c0)) * q, X
 def top_bar(im, T):
-    ch = chapter_at(T)
-    if "logo" not in _LOGO:
-        Lg = Image.new("RGBA", (520, 150), (0, 0, 0, 0)); brand_big(Lg, x1=470, y=24, icon=70, size=40)
-        Sh = Image.new("RGBA", Lg.size, (14, 17, 22, 0)); Sh.putalpha(Lg.getchannel("A").point(lambda a: 255 if a > 60 else 0))
-        B = Image.new("RGBA", Lg.size, (0, 0, 0, 0)); B.alpha_composite(Sh, (4, 4)); B.alpha_composite(Lg); _LOGO["logo"] = B
-        _LOGO["icon"] = K.outline(pad(sized(KT.mono_cut(K.trim(Image.open(CUTS["mb"]).convert("RGBA"))), 54)), 4)
-        _LOGO["sil"] = K.outline(pad(sized(K.trim(K.silhouette(cut("cr", 300, mono=False))), 54)), 4)
-        _LOGO["cr"] = K.outline(pad(sized(KT.mono_cut(K.trim(Image.open(CUTS["cr"]).convert("RGBA"))), 54)), 4)
-    im.alpha_composite(_LOGO["logo"], (0, 0)); d = ImageDraw.Draw(im)
-    x0, x1, y = 520, W - 90, 66
+    """v5 (Harry, in his recording: "the bar at the top should be the full screen"): the chapter bar runs edge to edge; the
+    KNOWITBALL badge sits small in the bottom-right corner."""
+    ch = chapter_at(T); _icons()
+    lg = _LOGO["logo"]; im.alpha_composite(lg, (BADGE[2] - lg.width, BADGE[3] - lg.height)); reg("fx:badge", (BADGE[2] - lg.width, BADGE[3] - lg.height, BADGE[2], BADGE[3]))
+    d = ImageDraw.Draw(im); x0, x1, y = 40, W - 40, 40
     d.rounded_rectangle([x0 - 4, y - 14, x1 + 4, y + 14], 14, fill=(20, 24, 34), outline=(255, 190, 30), width=2)
-    def X(t): return x0 + (x1 - x0) * min(1, max(0, t / TOTAL))
-    xc = X(T)
+    xc, X = bar_x(T, x0, x1)
     if xc - x0 > 4: d.rounded_rectangle([x0, y - 10, xc, y + 10], 10, fill=GREEN)
     for i, (n, c0) in enumerate(CHAPTERS):
         if n == "???" and T >= T_REVEAL: n = "RONALDO"
@@ -1114,9 +1329,9 @@ def top_bar(im, T):
         if on:
             d.rounded_rectangle([mid - w / 2 - 14, y + 20, mid + w / 2 + 14, y + 58], 10, fill=(255, 196, 40)); d.text((mid - w / 2, y + 22), n, font=f, fill=(20, 12, 0))
         else: d.text((mid - w / 2, y + 24), n, font=f, fill=(255, 220, 140) if i < ch else (190, 196, 210), stroke_width=3, stroke_fill=(14, 17, 22))
-    icon = _LOGO["icon"] if ch < len(CHAPTERS) - 1 else (_LOGO["cr"] if T >= T_REVEAL else _LOGO["sil"])
-    paste_at(im, icon, 1.0, min(max(xc, x0 + 28), x1 - 40), y - 4)
-    reg("bar", (40, 20, x1 + 6, y + 62))
+    key = CH_ICON[ch] if ch < len(CH_ICON) and CH_ICON[ch] else ("cr" if T >= T_REVEAL else "sil")
+    paste_at(im, _LOGO[key], 1.0, min(max(xc, x0 + 28), x1 - 30), y - 2)
+    reg("bar", (x0, y - 30, x1 + 6, y + 62))
 
 SUBS = [(("seventy-eighth",), "78th"), (("twenty-eight.",), "28."), (("seventy-seven.",), "77."), (("nineteen",), "19"), (("three-one.",), "3-1."),
         (("thirty-three",), "33"), (("twenty", "twenty-five."), "2025."), (("twenty", "twenty-five,"), "2025,"), (("twenty-sixteen.",), "2016."),
@@ -1189,12 +1404,27 @@ for n, (a, b, nm) in CARD.items(): sfx(a + 0.05, "impact" if nm == "???" else "s
 
 # ================================================================== a frame
 TR = 0.3                                            # the ONE transition: a 0.3 s dissolve
+# v5 (Harry on the v4 cold open: "the crowd, the colours, the transitions ... for the whole clip"): every cut from one 3D shot
+# to the next hides behind a body crossing the lens, out of focus, like the cold open's out. Each a different man and side.
+_FW = {}
+def fig_wipe(im, T, t0, kit, name, dirn, dur=0.5):
+    q = (T - (t0 - dur / 2)) / dur
+    if not 0 <= q <= 1: return im
+    if name not in _FW:
+        J = skeleton7(men3d.run_pose(0.12 + 0.2 * len(_FW)), (0.0, 0.0), yaw=0.0); c = cam16([-1.05, 1.15, 0.0], [0.0, 1.05, 0.0], foc=1250, cy=560)
+        L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); draw_clean(L, c, [(J, kit, name)], boxes=False); _FW[name] = L.filter(ImageFilter.GaussianBlur(9))
+    L = _FW[name]; x = int(dirn * (-1.15 + 2.3 * sstep(0, 1, q)) * W)
+    if -W < x < W: im = im.convert("RGBA"); im.alpha_composite(L, (x, 0))
+    return im
 def scene_pic(i, T):
     KT.NOW[0] = T; s = SC[i]; im = s["fn"](T, T - s["start"], scene_end(i) - s["start"]).convert("RGBA")
     return im
 def frame(T):
     BOX.clear(); i = scene_idx(T)
-    if i + 1 < len(SC) and T > SC[i + 1]["start"] - TR and SC[i]["name"] != "open3d":
+    wipe = WIPE_AT.get(i + 1) if i + 1 < len(SC) else None
+    if wipe is None and i in WIPE_AT and T < SC[i]["start"] + 0.25: wipe = WIPE_AT[i]
+    if wipe is not None and abs(T - wipe[0]) < 0.25: im = fig_wipe(scene_pic(i, T), T, *wipe)
+    elif i + 1 < len(SC) and T > SC[i + 1]["start"] - TR and SC[i]["name"] != "open3d":
         q = (T - (SC[i + 1]["start"] - TR)) / TR; A = scene_pic(i, T); B = scene_pic(i + 1, T); im = Image.blend(A, B, sstep(0, 1, q))
     else: im = scene_pic(i, T)
     im = body_wipe(im, T)
@@ -1203,38 +1433,36 @@ def frame(T):
     if card: caption(im, T)
     return im.convert("RGB")
 
-# ================================================================== render: each chapter is its own cached section
-def _sect_hash(a, b):
-    src = b"".join(open(os.path.join(HERE, f), "rb").read() for f in ("build.py", "chop3d.py"))
-    tj = json.dumps([r for r in LINES if r["start"] < b + 1 and r["start"] + r["dur"] > a - 1]).encode()
-    return hashlib.md5(src + tj + f"{a:.3f}-{b:.3f}-{TOTAL}".encode()).hexdigest()[:10]
-def _render_range(job):
-    n0, n1, out = job
-    p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-                          "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
-    for fi in range(n0, n1): p.stdin.write(frame(fi / FPS).tobytes())
-    p.stdin.close(); p.wait(); return out
+# ================================================================== RENDER (RUL-KIB-015: never from scratch). Each SCENE is cached on its own
+# key: its own code and its neighbours' (the cuts and wipes at its edges), the words said over it, its start and end, and
+# everything shared (this file above this line with the scene code taken out, chop3d.py, the chapter times). A run renders only
+# the scenes whose key changed; a full redraw only with --from-scratch (and Harry's yes).
+import inspect
+sys.path.insert(0, os.path.join(HERE, "../../_shared")); import scene_cache
+def scene_jobs():
+    txt = open(os.path.join(HERE, "build.py")).read(); txt = txt[: txt.index("# ================================================================== RENDER (RUL-KIB-015")]
+    srcs = [inspect.getsource(sc["fn"]) for sc in SC]
+    common = scene_cache.common_key(txt, srcs, extra=[open(os.path.join(HERE, "chop3d.py")).read(), json.dumps([TOTAL, CH_T, TJ.get("face")])])
+    jobs = []
+    for i, sc in enumerate(SC):
+        a, b = sc["start"], scene_end(i); f0, f1 = int(round(a * FPS)), int(round(b * FPS))
+        near = json.dumps([[r["key"], r["start"], r["dur"], r["words"]] for r in LINES if r["start"] < b + 1 and r["start"] + r["dur"] > a - 1])
+        key = scene_cache.scene_key(common, srcs[max(0, i - 1): i + 2], near, f"{f0}-{f1}")
+        jobs.append((sc["name"], f0, f1, key))
+    return jobs
 def picture(procs=4):
-    os.makedirs(REC + "/sections", exist_ok=True); NF = int(round(TOTAL * FPS))
-    bounds = [int(round(c * FPS)) for c in CH_T] + [NF]; jobs = []; allp = []
-    for n in range(len(CHAPTERS)):
-        a, b = bounds[n], bounds[n + 1]
-        cuts_ = [a + (b - a) * j // max(1, (b - a) // 600) for j in range(max(1, (b - a) // 600))] + [b]     # ~20 s pieces keep 4 workers busy
-        for x, y in zip(cuts_, cuts_[1:]):
-            out = f"{REC}/sections/s{n}_{x:05d}-{_sect_hash(x / FPS, y / FPS)}.mp4"; allp.append(out)
-            if not os.path.exists(out): jobs.append((x, y, out))
-            else: print("cached", os.path.basename(out))
-    if jobs:
-        print(f"rendering {len(jobs)} sections, {sum(j[1] - j[0] for j in jobs)} frames", flush=True)
-        jobs.sort(key=lambda j: -(j[1] - j[0]))
-        with Pool(procs) as pool:
-            for o in pool.imap_unordered(_render_range, jobs): print("  done", os.path.basename(o), flush=True)
-    lst = REC + "/sections/list.txt"; open(lst, "w").write("".join(f"file '{p}'\n" for p in allp))
+    parts = scene_cache.render_scenes(scene_jobs(), frame, REC + "/scenes", fps=FPS, size=(W, H), procs=procs, from_scratch="--from-scratch" in ARGS, sec_per_frame=0.25)
+    lst = REC + "/scenes/list.txt"; open(lst, "w").write("".join(f"file '{p}'\n" for p in parts))
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", REC + "/picture.mp4"], check=True)
-    keep = set(allp)
-    for f in os.listdir(REC + "/sections"):
-        if f.endswith(".mp4") and REC + "/sections/" + f not in keep: os.remove(REC + "/sections/" + f)
     print(REC + "/picture.mp4")
+def seed_from(mp4):
+    """One-off: cut an existing full render made from THIS code into the per-scene cache (no redraw)."""
+    os.makedirs(REC + "/scenes", exist_ok=True)
+    for name, f0, f1, key in scene_jobs():
+        out = f"{REC}/scenes/{f0:06d}_{name}_{key}.mp4"
+        if f1 > f0 and not os.path.exists(out):
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", mp4, "-vf", f"trim=start_frame={f0}:end_frame={f1},setpts=PTS-STARTPTS", "-an",
+                            "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", out], check=True); print("seeded", os.path.basename(out))
 
 def listing():
     bad = 0
@@ -1253,6 +1481,7 @@ def cine_report():
         print(f"{nm} [{a:.2f}-{b:.2f}] tau at start {cine_tau(a, th, pre):.2f}, at end {cine_tau(b, th, pre):.2f}: " + " ".join(row))
 if __name__ == "__main__":
     os.makedirs(SCR, exist_ok=True)
+    if any(a in ARGS for a in ("--still", "--picture", "--clipsheet", "--range")): ensure_faces()
     if "--cine" in ARGS: cine_report()
     if "--clipsheet" in ARGS:          # a frame-by-frame sheet of a stretch: --clipsheet a b fps name
         a_, b_, fps_, nm = float(ARGS[ARGS.index("--clipsheet") + 1]), float(ARGS[ARGS.index("--clipsheet") + 2]), float(ARGS[ARGS.index("--clipsheet") + 3]), ARGS[ARGS.index("--clipsheet") + 4]
@@ -1262,7 +1491,7 @@ if __name__ == "__main__":
             for n, tt in enumerate(ts[pg:pg + per]):
                 x, y = (n % cols) * w, (n // cols) * (h + 26); S_.paste(frame(tt).resize((w, h), Image.BILINEAR), (x, y + 26)); d_.text((x + 6, y + 2), f"{tt:7.2f}s", font=PX(18), fill=YEL)
             fn = f"{SCR}/clip_{nm}_{pg // per + 1}.jpg"; S_.save(fn, quality=85); print(fn)
-    if "--list" in ARGS: listing()
+    if "--list" in ARGS: listing(); print("POV", round(POV_IN, 2), round(T9C, 2), round(T9G, 2), round(POV_OUT, 2), "wipes", {SC[k]["name"]: round(v[0], 2) for k, v in WIPE_AT.items()})
     if "--events" in ARGS:
         json.dump(sorted(SFXEV), open(REC + "/sfx_events.json", "w"), indent=0); print(len(SFXEV), "sound cues ->", REC + "/sfx_events.json")
     if "--still" in ARGS:
@@ -1270,4 +1499,5 @@ if __name__ == "__main__":
             try: t = float(a)
             except ValueError: break
             frame(t).save(f"{SCR}/still_{t:06.2f}.jpg", quality=88); print(f"{SCR}/still_{t:06.2f}.jpg")
+    if "--seed-from" in ARGS: seed_from(arg("--seed-from"))
     if "--picture" in ARGS: picture(int(arg("--procs", "4")))
