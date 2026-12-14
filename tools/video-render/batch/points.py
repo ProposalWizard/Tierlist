@@ -31,6 +31,6 @@ def run(key,D,secs,html='players.html',sfx='players_sfx.py',ev='events2.mjs'):
 if __name__=='__main__':
     w=sys.argv[1];secs=sys.argv[2] if len(sys.argv)>2 else None
     if w=='flow':
-        D=build('ptsall',1888,'MOST ENGLISH TOP-FLIGHT POINTS',.45,.1,8,dict(outro=6,cur=True,fastRun=50,slowPer=1.4,ballPts=1,ballSize=34));run('ptsall',D,secs,'flow.html','flow_sfx.py')
+        D=build('ptsall',1888,'MOST ENGLISH TOP-FLIGHT POINTS',.45,.1,8,dict(outro=6,cur=True,fastRun=50,slowPer=1.4,ballPts=1,ballSize=34,logo=os.path.abspath(H+'/ucl/brand.png'),logoH=78));run('ptsall',D,secs,'flow.html','flow_sfx.py')
     elif w=='all':run('ptsall',build('ptsall',1888,'MOST ENGLISH TOP-FLIGHT POINTS',.45,.1,8,dict(outro=6)),secs)
     else:run('ptspl',build('ptspl',1992,'MOST PREMIER LEAGUE POINTS',1.6,.4,16,dict(tx=905,tw=300,barW=300,plusDx=-10,plusSize=54)),secs)

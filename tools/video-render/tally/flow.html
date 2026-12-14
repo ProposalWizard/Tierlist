@@ -68,7 +68,7 @@ const seasonIdx=tt=>{const n=D.steps.length,u=Math.max(0,tt-T0),m=Math.min(SLOWF
 const totAt=(ci,tt)=>{const sp=seasonsAt(tt),n=D.steps.length,i=Math.min(n-1,Math.floor(sp)),f=sp-i,code=D.clubs[ci].code;return lerp(TOT[i][code],TOT[i+1][code],f)};
 const fracRank=(ci,tt)=>{const bi=x=>(D.clubs.length-1-x)*30,me=totAt(ci,tt)+bi(ci);let r=0;D.clubs.forEach((k,j)=>{if(j===ci)return;const d=(totAt(j,tt)+bi(j)-me)/24+.5;r+=cl(d)*cl(d)*(3-2*cl(d))});return r};
 const orderAt=tt=>D.clubs.map((k,i)=>i).sort((a,b)=>(totAt(b,tt)+(D.clubs.length-1-b)*30)-(totAt(a,tt)+(D.clubs.length-1-a)*30));
-const FLOW_SETUP=window.setup;window.setup=async d=>{await FLOW_SETUP(d);FASTRUN=d.fastRun||55;SLOWPER=d.slowPer||2.3;SLOWFROM=d.slowFrom!=null?d.slowFrom:D.steps.findIndex(s=>s.name.startsWith(d.slowName||'2017'));if(SLOWFROM<0)SLOWFROM=1e9;RUN=FASTRUN+SLOWPER*Math.max(0,D.steps.length-Math.min(SLOWFROM,D.steps.length));BALLPTS=d.ballPts||70;END=T0+RUN;
+const FLOW_SETUP=window.setup;let LOGO=null;window.setup=async d=>{await FLOW_SETUP(d);if(d.logo)LOGO=await load(d.logo);FASTRUN=d.fastRun||55;SLOWPER=d.slowPer||2.3;SLOWFROM=d.slowFrom!=null?d.slowFrom:D.steps.findIndex(s=>s.name.startsWith(d.slowName||'2017'));if(SLOWFROM<0)SLOWFROM=1e9;RUN=FASTRUN+SLOWPER*Math.max(0,D.steps.length-Math.min(SLOWFROM,D.steps.length));BALLPTS=d.ballPts||70;END=T0+RUN;
  BALLS=[];D.clubs.forEach((k,ci)=>{let nxt=BALLPTS;for(let tt=T0;tt<=END+.0001;tt+=.01){while(totAt(ci,tt)>=nxt){BALLS.push({t:tt,ci,k:nxt/BALLPTS,y:hash(nxt*1.7+ci*13)-.5});nxt+=BALLPTS}}});
  SWAPS=[];let po=orderAt(T0).join();for(let tt=T0;tt<=END;tt+=.02){const o=orderAt(tt).join();if(o!==po){SWAPS.push(tt);po=o}}return true};
 window.DUR=()=>T0+RUN+OUT;
@@ -97,7 +97,7 @@ window.draw=tt=>{NOW=tt;bg();const fin=tt>=END,fe=fin?tt-END:-1,ts=Math.min(tt,E
    crown(cx+10,y+36+drop,104,ez(f*1.6));confetti(cx,y+RH/2,fe,ci*977+11)});
   const e2=ez((fe-.5)/.4),pp=1+.12*Math.sin(cl((fe-.5)/.4)*Math.PI);
   if(e2>0){g.save();g.translate(W/2,262);g.scale(pp,pp);g.globalAlpha=e2;const word="WINNER";g.font="900 62px Mont";g.letterSpacing="4px";const bw2=g.measureText(word).width+90;rr(-bw2/2,-48,bw2,96,30);const bgx=g.createLinearGradient(0,-48,0,48);bgx.addColorStop(0,"#fff0a8");bgx.addColorStop(1,"#f0b32a");g.fillStyle=bgx;g.shadowColor="rgba(255,214,90,.9)";g.shadowBlur=36;g.fill();g.shadowBlur=0;g.strokeStyle="#16110a";g.lineWidth=5;g.stroke();t(word,0,4,62,"#16110a",{a:"center",w:900,ls:4});g.restore()}}
- g.save();g.font="900 30px Mont";g.letterSpacing="3px";const w=g.measureText("KNOWITBALL").width+64;g.restore();rr(W/2-w/2,1772,w,56,28);g.fillStyle="#fff";g.fill();t("KNOWITBALL",W/2,1800,30,"#16110a",{a:"center",w:900,ls:3});
+ if(LOGO){const lh=D.logoH||78,lw=LOGO.width*lh/LOGO.height;g.save();g.shadowColor="rgba(0,0,0,.45)";g.shadowBlur=14;g.drawImage(LOGO,W/2-lw/2,1800-lh/2,lw,lh);g.restore()}else{g.save();g.font="900 30px Mont";g.letterSpacing="3px";const w=g.measureText("KNOWITBALL").width+64;g.restore();rr(W/2-w/2,1772,w,56,28);g.fillStyle="#fff";g.fill();t("KNOWITBALL",W/2,1800,30,"#16110a",{a:"center",w:900,ls:3})}
  if(D.source&&fin)t(D.source,W/2,1856,20,"rgba(255,255,255,.6)",{a:"center"})};
 window.EVENTS=()=>{const maxT=Math.max(...D.clubs.map((k,i)=>totAt(i,END)));return{balls:BALLS.map(b=>({t:b.t+FLY,p:b.ci})),swaps:SWAPS,start:END,dur:T0+RUN+OUT,rate:Array.from({length:Math.ceil(RUN*10)},(_,i)=>{const a=T0+i/10;return D.clubs.reduce((s,k,ci)=>s+totAt(ci,a+.1)-totAt(ci,a),0)}),lead:totAt(0,END)>=0?maxT:0}};
 window.ready=true;
