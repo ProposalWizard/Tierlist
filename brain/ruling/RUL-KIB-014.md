@@ -5,7 +5,7 @@ client: kib
 tags: [three-d, team, process, rule, client-kib]
 status: live
 date: 2026-12-14
-source: "docs/marketing/rulings/2026-12-14-viral.md:3-4"
+source: "docs/marketing/rulings/2026-12-14-viral.md:3-5"
 summary: For viral Knowitball content, AI may generate or alter real players' faces and likeness (e.g. Mikey turned into Ronaldo); the old "Higgsfield for backgrounds only, never AI faces" chat rule is lifted. Silent, caption-only shorts are preferred.
 ---
 Harry, 14 Dec 2026: "Get rule two, man. We're here to go viral. Viral, viral. We will do anything." Rule two was "never AI-generate or alter managers' or players' faces; Higgsfield is for backgrounds only" (a chat rule, never a Brain note).
