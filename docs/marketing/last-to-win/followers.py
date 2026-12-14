@@ -27,9 +27,36 @@ if "--test" in A:
     FIRST = "JAMIE SAM ALEX CHRIS DAN MO TOM LUKE AMIR RHYS OWEN JACK RYAN KAI LEWIS ZAK ELLA MIA JOSH ADAM".split()
     PEOPLE = [dict(name=f"{rng.choice(FIRST)} {chr(65 + rng.randrange(26))}.", img=None, col=tuple(rng.randrange(60, 230) for _ in range(3))) for _ in range(n0)]
 else:
-    PEOPLE = json.load(open(A[A.index("--list") + 1]))
+    PEOPLE = json.load(open(A[A.index("--list") + 1])); random.Random("knowitball-followers").shuffle(PEOPLE)   # who sits where = who wins: a fair draw
 N0 = len(PEOPLE)
 SEED = int(A[A.index("--seed") + 1]) if "--seed" in A else None
+
+NAMEIMG = {}
+def name_img(i, h=30, maxw=420):
+    """the follower's name exactly as Facebook shows it (cut from the recording), as white text with a dark outline"""
+    k = (i, h, maxw)
+    if k in NAMEIMG: return NAMEIMG[k]
+    p = PEOPLE[i]
+    if not p.get("name_img"):
+        im = Image.new("RGBA", (600, 60)); ImageDraw.Draw(im).text((300, 30), p["name"], font=PX(40), fill=WHITE, anchor="mm", stroke_width=5, stroke_fill=DARK); im = im.crop(im.getbbox())
+    else:
+        src = Image.open(p["name_img"]).convert("RGB"); a = np.asarray(src).astype(int)
+        blue = (a[..., 2] - a[..., 0] > 80).any(0); cut = np.where(blue)[0]; x1 = cut[0] - 6 if len(cut) else a.shape[1]
+        L = a[:, :x1].sum(2) / 3.0; L = (L - L.min()) / max(1.0, 255 - L.min()) * 255          # faded (still loading) text -> full black
+        ink = np.clip((170 - L) / 110, 0, 1)                                                   # dark text -> 1; page and the light spinner -> 0
+        ys, xs = np.where(ink > 0.3)
+        if not len(xs): ink = np.zeros((10, 10)); ys, xs = np.array([0]), np.array([0])
+        ink = ink[max(0, ys.min() - 2):ys.max() + 3, max(0, xs.min() - 2):xs.max() + 3]
+        al = Image.fromarray((ink * 255).astype(np.uint8)); pad = 6
+        big = Image.new("L", (al.width + 2 * pad, al.height + 2 * pad)); big.paste(al, (pad, pad))
+        edge = big.filter(ImageFilter.MaxFilter(7)); im = Image.new("RGBA", big.size, DARK + (0,)); im.putalpha(edge)
+        txt = Image.new("RGBA", big.size, WHITE + (0,)); txt.putalpha(big); im.alpha_composite(txt)
+    s_ = h / im.height; im = im.resize((max(1, int(im.width * s_)), h), Image.LANCZOS)
+    if im.width > maxw: im = im.resize((maxw, int(im.height * maxw / im.width)), Image.LANCZOS)
+    NAMEIMG[k] = im; return im
+
+def put_name(im, i, x, y, h=30, maxw=420):
+    n = name_img(i, h, maxw); im.alpha_composite(n, (int(x - n.width / 2), int(y - n.height / 2)))
 
 FACE = {}
 def face(i, d):
@@ -94,7 +121,7 @@ def ctext(im, y, s, size, fill, maxw=960):
     im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6))); ImageDraw.Draw(im).text((W / 2, y), s, font=f, fill=fill, anchor="mm")
 
 def ordinal(n): return f"{n}{'TH' if 10 <= n % 100 <= 20 else {1: 'ST', 2: 'ND', 3: 'RD'}.get(n % 10, 'TH')}"
-HEAD = [CFG_T := f"{N0:,} FOLLOWERS", "LAST ONE IN IS OUR #1 FAN"]
+HEAD = [f"{N0:,} OF OUR FOLLOWERS", "LAST ONE IN IS OUR #1 FAN"]
 
 def frame(T):
     im = BG.copy(); ts = sim_at(T); k = min(int(ts * FPS), len(F) - 1); t, P, alive, r, gap = F[k]
@@ -111,15 +138,19 @@ def frame(T):
         if fin: continue
         f_ = face(int(i), 2 * r); im.alpha_composite(f_, (int(P[i, 0] - f_.width / 2), int(P[i, 1] - f_.height / 2)))
         if n <= 12 and r >= 30:                                     # names once they are big enough to read
-            nm = PEOPLE[int(i)]["name"]; fo = PX(24); ImageDraw.Draw(im).text((P[i, 0], P[i, 1] + r + 16), nm, font=fo, fill=WHITE, anchor="mm", stroke_width=4, stroke_fill=DARK)
+            put_name(im, int(i), P[i, 0], P[i, 1] + r + 24, 38, 400)
     # header + count
     ctext(im, 150, HEAD[0], 84, WHITE); ctext(im, 232, HEAD[1], 46, GOLD)
     if not fin:
         ctext(im, 330, f"{n:,} LEFT", 64, CYAN)
         last = [x for x in EX if x[0] <= ts]
         if last and len(last) >= N0 - 10 and ts - last[-1][0] < 2.0:     # the last ten outs get a pill
-            tt, i = last[-1]; place = N0 - len(last) + 1; a_ = ts - tt; s_ = f"OUT · {PEOPLE[i]['name']} · {ordinal(place)}"
-            E.pill(im, 410, s_, E.fit(s_, PX, 32, 900), PINK, scale=0.7 + 0.3 * E.backout(a_ / 0.22), alpha=int(255 * min(1, a_ / 0.08)))
+            tt, i = last[-1]; place = N0 - len(last) + 1; a_ = ts - tt; nm = name_img(i, 44, 640)
+            s_ = f"OUT · {ordinal(place)}  "; f_ = PX(40); tw = ImageDraw.Draw(im).textlength(s_, font=f_) + nm.width
+            sc = 0.7 + 0.3 * E.backout(min(1, a_ / 0.22)); al = int(255 * min(1, a_ / 0.08)); ww, hh = (tw + 56) * sc, 76 * sc
+            o = Image.new("RGBA", (W, H)); ImageDraw.Draw(o).rounded_rectangle([W / 2 - ww / 2, 420 - hh / 2, W / 2 + ww / 2, 420 + hh / 2], hh / 2, fill=PINK + (al,)); im.alpha_composite(o)
+            if sc > 0.97:
+                x0 = W / 2 - tw / 2; ImageDraw.Draw(im).text((x0, 421), s_, font=f_, fill=WHITE, anchor="lm"); im.alpha_composite(nm, (int(x0 + tw - nm.width), int(420 - nm.height / 2)))
     if T < INTRO + 1.2:                                              # opening ask (Facebook: a real question, not "type X")
         a_ = T; E.pill(im, S.CY + S.R + 110, "ARE YOU IN HERE? FIND YOURSELF 👀".replace(" 👀", ""), PX(40), GOLD, txt=NAVY, scale=0.8 + 0.2 * E.backout(min(1, a_ / 0.3)))
     if fin:
@@ -127,7 +158,7 @@ def frame(T):
         g = Image.new("RGBA", (W, H)); ImageDraw.Draw(g).ellipse([S.CX - 380, S.CY - 380, S.CX + 380, S.CY + 380], fill=(255, 200, 60, int(120 * u))); im.alpha_composite(g.filter(ImageFilter.GaussianBlur(90)))
         x0, y0 = P[WIN]; x = x0 + (S.CX - x0) * u; y = y0 + (S.CY - 40 - y0) * u; d = 2 * r + (330 - 2 * r) * E.backout(min(1, wt / 0.5))
         f_ = face(WIN, d); im.alpha_composite(f_, (int(x - f_.width / 2), int(y - f_.height / 2)))
-        ctext(im, 330, "OUR #1 FOLLOWER", 58, GOLD); ctext(im, S.CY + 230, PEOPLE[WIN]["name"], 72, WHITE)
+        ctext(im, 330, "OUR #1 FOLLOWER", 58, GOLD); put_name(im, WIN, S.CX, S.CY + 236, 72, 960)
         if wt >= 1.4:
             v = E.ease((wt - 1.4) / 0.4); E.pill(im, S.CY + S.R + 110, "WANT TO BE IN THE NEXT ONE?", PX(40), GOLD, txt=NAVY, alpha=int(255 * v))
         if wt >= 2.4:
@@ -172,8 +203,8 @@ def cover():
     E.mark(im, W // 2, 1860, 52); im.convert("RGB").save(WK + "/cover.jpg", quality=93); print(WK + "/cover.jpg")
 
 if __name__ == "__main__":
-    json.dump(dict(seed=SEED, n0=N0, total=round(TOTAL, 2), end=round(T_ENDV, 2), winner=PEOPLE[WIN]["name"]), open(WK + "/run.json", "w"), indent=1)
-    print("seed", SEED, "n0", N0, "video", round(TOTAL, 1), "s, winner", PEOPLE[WIN]["name"], flush=True)
+    json.dump(dict(seed=SEED, n0=N0, total=round(TOTAL, 2), end=round(T_ENDV, 2), winner=PEOPLE[WIN].get("name_img") or PEOPLE[WIN]["name"]), open(WK + "/run.json", "w"), indent=1)
+    print("seed", SEED, "n0", N0, "video", round(TOTAL, 1), "s, winner", PEOPLE[WIN].get("name_img") or PEOPLE[WIN]["name"], "last 12:", [PEOPLE[i].get("name_img") for t, i in EX[-11:]], flush=True)
     if "--cover" in A: cover(); sys.exit()
     if "--still" in A:
         for s in A[A.index("--still") + 1:]:
