@@ -172,8 +172,19 @@ def keeper(sim, tau):
     """The keeper on the near post side; dives at the shot."""
     tg = sim.W3([sim.shot[1][0] - sim.x0, sim.shot[1][1], sim.shot[1][2] - sim.z0]) if sim.shot else np.array([0, 0, 0])
     kz0 = float(np.clip(tg[2] * 0.35, -1.6, 1.6)); u = sstep(sim.shot[0] + 0.05, sim.shot[0] + 0.4, tau) if sim.shot else 0
-    side = 1 if tg[2] > kz0 else -1; p = mix7(K_SET, K_DIVE_L if side > 0 else mirror_pose(K_DIVE_L), u)
+    side = 1 if tg[2] > kz0 else -1
+    if GK_LAND[0] and sim.shot:                       # the cold open's hold: the dive carries on, he lands, rolls a little, lies there
+        t0 = sim.shot[0]; u = sstep(t0 + 0.05, t0 + 0.48, tau); g = sstep(t0 + 0.40, t0 + 0.56, tau); r = sstep(t0 + 0.56, t0 + 0.82, tau)
+        w = sstep(t0 + 0.82, t0 + 1.15, tau)                                      # then pushes up on one arm to look at the net
+        p = mix7(mix7(mix7(mix7(K_SET, K_DIVE_L, u), K_LANDED, g), K_LIE, r), K_UP, w)
+        if side < 0: p = mirror_pose(p)
+        return skeleton7(p, (-0.7 - 0.25 * g, kz0 + side * (1.2 * u + 0.15 * g + 0.05 * r)), yaw=180)
+    p = mix7(K_SET, K_DIVE_L if side > 0 else mirror_pose(K_DIVE_L), u)
     return skeleton7(p, (-0.7, kz0 + side * 1.2 * u), yaw=180)
+GK_LAND = [False]
+K_LANDED = dict(K_DIVE_L, air=0.0, roll=94, Rab=10, Rk=18, aLab=165, aRab=140)     # hits the grass on his side, arms still reaching
+K_UP = dict(K_DIVE_L, air=0.0, roll=70, pitch=-8, Rab=4, Rk=60, Lk=50, aLf=10, aLab=40, aLe=-10, aRf=40, aRab=100, aRe=-40)   # up on one arm
+K_LIE = dict(K_DIVE_L, air=0.0, roll=98, Rab=6, Rk=30, Lk=20, aLf=40, aLab=120, aRf=30, aRab=95, aRe=-30)   # stays down, arms drop to the grass
 def cast(sim, tau, akit, aname, dkit, dname, gk=None):
     m = [(sim.att(tau), akit, aname), (sim.dfd(tau), dkit, dname)]
     if gk is not None and sim.shot: m.append((keeper(sim, tau), gk, "gk"))
@@ -303,7 +314,7 @@ def side_stands(im, cam):
         for k, x0 in enumerate(range(-90, 50, 6)):
             q = clip_poly(cam, [[x0, 0, sd * 37.0], [x0 + 6, 0, sd * 37.0], [x0 + 6, 0.95, sd * 37.0], [x0, 0.95, sd * 37.0]])
             if len(q) > 2: d.polygon(q, fill=pal[k % len(pal)])
-def draw3d_film(cam, sim, tau, akit, aname, dkit, dname, gk=None, trail=False, dof=None, smear=0.0):
+def draw3d_film(cam, sim, tau, akit, aname, dkit, dname, gk=None, trail=False, dof=None, smear=0.0, ball=None):
     """draw3d with the film look: the background (pitch, stands, goal) rendered alone, blurred for depth of field (and
     smeared sideways when the camera pans), then the men and the ball drawn sharp on top in one depth sort."""
     bg = K.scene3d(cam, [], balls=()).convert("RGB"); side_stands(bg, cam)
@@ -311,7 +322,7 @@ def draw3d_film(cam, sim, tau, akit, aname, dkit, dname, gk=None, trail=False, d
     if smear > 1.5:
         k = int(min(60, smear)); bg = bg.resize((max(8, W // k), H), Image.BILINEAR).resize((W, H), Image.BILINEAR)
     if dof > 0.3: bg = bg.filter(ImageFilter.GaussianBlur(dof))
-    im = bg; b = sim.ball(tau)                        # (RGB canvas: the soft contact shadows blend, as in scene3d)
+    im = bg; b = sim.ball(tau) if ball is None else ball     # (RGB canvas: the soft contact shadows blend, as in scene3d)
     _BALLS[:] = [(b, ball_trail(sim, tau) if trail else None)]
     try: draw_clean(im, cam, cast(sim, tau, akit, aname, dkit, dname, gk), boxes=True)
     finally: _BALLS[:] = []
@@ -370,24 +381,52 @@ def fg_pass(im, cam, t, t0=0.0, dur=0.9):
     side = -1.6 + 3.4 * q; P = cam.e + cam.f * 3.2 + cam.r * side; J = skeleton7(men3d.run_pose(t * 1.3), (P[0], P[2]), yaw=math.degrees(math.atan2(-cam.r[2], cam.r[0])))
     L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); draw_clean(L, cam, [(J, FGK, "fg")], boxes=False)
     L = L.filter(ImageFilter.GaussianBlur(22)); im.alpha_composite(L); return im
+NET_X = 2.2                                          # the back netting (world x; the goal line is x = 0)
+def net_tau(t):
+    """Match time in the net shot: it cuts in at full speed and eases to 0.55x, so the ball, the dive, the landing and the
+    bulge all play out across the hold (nothing freezes)."""
+    v = max(0.0, t - T_NET); vs = np.linspace(0, v, 40)
+    return KONSA.shot[0] + float(np.trapezoid(0.55 + 0.45 * (1 - np.array([sstep(0, 0.35, x) for x in vs])), vs)) if v > 0 else KONSA.shot[0]
+def net_ball(tau):
+    """The ball over the line carries on into the back netting, pushes it out, then drops and rolls back."""
+    t0, tg, fly, _ = KONSA.shot; ta = t0 + fly
+    if tau <= ta: return KONSA.ball(tau), 0.0
+    v = tau - ta; tgv = np.array(tg, float)
+    if v < 0.16: q = eout(v / 0.16); return np.array([tgv[0] + (NET_X - 0.15) * q, tgv[1] + 0.12 * q, tgv[2] + 0.25 * q]), 0.0
+    w = v - 0.16; push = math.exp(-w * 7.0) * math.cos(w * 18.0)                    # the netting gives, then springs back
+    y = max(0.11, tgv[1] + 0.12 - 4.9 * w * w); x = NET_X - 0.15 + 0.18 * max(0.0, push) - 1.1 * sstep(0.12, 0.9, w)
+    return np.array([x, y, tgv[2] + 0.25]), max(0.0, push) * (1 if w < 0.6 else 0) + 0.0 * w
 def open_net(t, tau):
-    """Behind the net (mb-ref4 0:16-0:18): the mesh across the lens, out of focus, the ball flying at us, Mbappé behind it."""
-    u = t - T_NET; a = KONSA.att_xz(KONSA.shot[0] + 0.3); gz = KONSA.shot[1][2]
-    m = eout(min(1.0, u / 1.7))                                        # a slow dolly across the back of the net, so the hold never freezes
-    e = np.array([4.3 + 0.35 * m, 1.1, -gz * 0.25 + 1.3 * m]); l = np.array([a[0], 0.75 - 0.15 * m, a[1] * 0.6 + gz * 0.4])
-    cam = cam16(list(e), list(l), foc=2100 + 700 * m, cy=560); cam.dist = 12.0
-    im = draw3d_film(cam, KONSA, tau, MBG, "mbg", KON, "konsa", gk=GK1, trail=tau < KONSA.shot[0] + KONSA.shot[2] + 0.1, dof=2.0).convert("RGB")
-    N = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(N)      # the back netting, 0.8 m in front of the lens
-    xn = 2.2
-    for zz in np.arange(-3.66, 3.67, 0.16):
-        p0, p1 = cam.p([xn, 0.0, zz]), cam.p([xn, 2.0, zz])
-        if p0[2] > 0.1 and p1[2] > 0.1: d.line([p0[:2], p1[:2]], fill=(225, 230, 236, 150), width=max(2, int(cam.foc * 0.012 / p0[2])))
-    for yy in np.arange(0.0, 2.01, 0.16):
-        p0, p1 = cam.p([xn, yy, -3.66]), cam.p([xn, yy, 3.66])
-        if p0[2] > 0.1 and p1[2] > 0.1: d.line([p0[:2], p1[:2]], fill=(225, 230, 236, 150), width=max(2, int(cam.foc * 0.012 / ((p0[2] + p1[2]) / 2))))
-    k = 0.0
-    if KONSA.shot[0] + KONSA.shot[2] < tau < KONSA.shot[0] + KONSA.shot[2] + 0.25: k = 1 - (tau - KONSA.shot[0] - KONSA.shot[2]) / 0.25     # it bulges as the ball hits
-    N = N.filter(ImageFilter.GaussianBlur(2.2 + 2 * k)); im = im.convert("RGBA"); im.alpha_composite(N)
+    """Behind the net (mb-ref4 0:16-0:18): the mesh across the lens, out of focus, the ball flying at us and into the netting,
+    the keeper beaten in the corner of the frame, Mbappé behind it."""
+    u = t - T_NET; a = KONSA.att_xz(KONSA.shot[0] + 0.3); tg = np.array(KONSA.shot[1], float)
+    m = eout(min(1.0, u / 1.8))                                        # a slow dolly round the back of the net
+    e = np.array([5.6 + 0.3 * m, 0.75 + 0.1 * m, tg[2] - 1.9 + 0.5 * m])       # behind the net, inside the posts, low
+    l = np.array([(a[0] + NET_X) * 0.5, 0.45, a[1] * 0.5 + (tg[2] + 0.25) * 0.5])  # aimed between the shooter and where the ball meets the net
+    cam = cam16(list(e), list(l), foc=1500 + 350 * m, cy=560); cam.dist = 14.0
+    b, bulge = net_ball(tau)
+    GK_LAND[0] = True
+    try: im = draw3d_film(cam, KONSA, tau, MBG, "mbg", KON, "konsa", gk=GK1, trail=tau < KONSA.shot[0] + KONSA.shot[2] + 0.12, dof=1.6, ball=b).convert("RGB")
+    finally: GK_LAND[0] = False
+    hit = np.array([NET_X, tg[1] + 0.12, tg[2] + 0.25])
+    def P(y, z):                                                       # a net point, pushed out toward the lens round the ball
+        r2 = (y - hit[1]) ** 2 + (z - hit[2]) ** 2; return cam.p([NET_X + 0.45 * bulge * math.exp(-r2 / 0.35), y, z])
+    N = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(N)
+    ys, zs = np.arange(0.0, 2.21, 0.11), np.arange(-3.66, 3.67, 0.11)
+    for zz in zs:
+        pts = [P(yy, zz) for yy in ys]
+        if min(p_[2] for p_ in pts) > 0.1: d.line([p_[:2] for p_ in pts], fill=(225, 230, 236, 140), width=max(2, int(cam.foc * 0.01 / pts[0][2])))
+    for yy in ys:
+        pts = [P(yy, zz) for zz in zs]
+        if min(p_[2] for p_ in pts) > 0.1: d.line([p_[:2] for p_ in pts], fill=(225, 230, 236, 140), width=max(2, int(cam.foc * 0.01 / pts[len(pts) // 2][2])))
+    for zs_ in (-3.66, 3.66):                                         # the side netting, back net to goal line, so the mesh has edges that make sense
+        for xx in np.arange(0.0, NET_X + 0.01, 0.11):
+            p0, p1 = cam.p([xx, 0.0, zs_]), cam.p([xx, 2.2, zs_])
+            if p0[2] > 0.1 and p1[2] > 0.1: d.line([p0[:2], p1[:2]], fill=(225, 230, 236, 110), width=max(1, int(cam.foc * 0.008 / p0[2])))
+        for yy in ys:
+            p0, p1 = cam.p([0.0, yy, zs_]), cam.p([NET_X, yy, zs_])
+            if p0[2] > 0.1 and p1[2] > 0.1: d.line([p0[:2], p1[:2]], fill=(225, 230, 236, 110), width=max(1, int(cam.foc * 0.008 / p1[2])))
+    N = N.filter(ImageFilter.GaussianBlur(1.6)); im = im.convert("RGBA"); im.alpha_composite(N)
     return im
 def open_cam(tau):
     """The cold open's own camera at match time tau (the rewind on the TV replays it)."""
@@ -398,7 +437,7 @@ def open_cam(tau):
 @scene(0.0, "open3d", three_d=True)
 def s_open(t, u, span):
     tau = min(1.6, cine_tau(t, T_TOUCH))
-    if t >= T_NET: im = open_net(t, tau)
+    if t >= T_NET: tau = net_tau(t); im = open_net(t, tau)
     else:
         LEAD[0] = -0.35
         try: cam, tau = cine_cam(KONSA, t, T_TOUCH, keys=OPEN_KEYS, drift=1.0)
@@ -408,11 +447,12 @@ def s_open(t, u, span):
         im = fg_pass(im, cam, t)
     im = film_grade(im)
     k = t - max(wt("L02", "floor") - 0.1, T_DOWN)
-    if k > 0: KT.stamp(im, "ON THE FLOOR", k, W * 0.70, 330, size=56, bg=RED)
+    if k > 0 and t < T_NET: KT.stamp(im, "ON THE FLOOR", k, W * 0.70, 330, size=56, bg=RED)      # only on the shot where he slides
     if t < wt("L01", "Side") + 1.4 and t > 0.3:
         KT.label(im, "ARSENAL 2-4 REAL MADRID · 9 DEC 2026", 560, 250, size=30, bg=(14, 17, 22), fg=WHITE, name="openmatch")
     im = slowmo_fx(im, cine_slow(tau), t); illus(im); return im
-cine_sfx(KONSA, T_TOUCH, net=False); sfx(cine_t(KONSA.shot[0] + KONSA.shot[2], T_TOUCH), "net", 0.6)
+cine_sfx(KONSA, T_TOUCH, net=False)
+sfx(next(x for x in np.arange(T_NET, T_NET + 3, 0.01) if net_tau(x) >= KONSA.shot[0] + KONSA.shot[2] + 0.16), "net", 0.6)   # the ball hits the netting
 _WIPE = {}
 def body_wipe(im, T, t0=None, dur=0.5):
     """Konsa's back (#15) fills the lens and wipes across, out of focus (mb-ref4 0:14-0:16): the cut hides behind him."""
