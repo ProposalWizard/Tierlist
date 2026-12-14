@@ -124,6 +124,22 @@
   "031": {
    "key": "ltw:world-cup-2030-winner",
    "title": "World Cup 2030 Winner"
+  },
+  "032": {
+   "key": "ltw:la-liga-winner",
+   "title": "La Liga Winner"
+  },
+  "033": {
+   "key": "ltw:serie-a-winner",
+   "title": "Serie A Winner"
+  },
+  "034": {
+   "key": "ltw:bundesliga-winner",
+   "title": "Bundesliga Winner"
+  },
+  "035": {
+   "key": "ltw:ligue-1-winner",
+   "title": "Ligue 1 Winner"
   }
  }
 }

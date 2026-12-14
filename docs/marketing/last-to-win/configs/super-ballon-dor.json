@@ -1,0 +1,81 @@
+{
+ "id": "super-ballon-dor",
+ "competition": "Players",
+ "bucket": "Super Ballon d'Or",
+ "theme": "ballon-dor",
+ "mode": "win",
+ "title": [
+  "EVERY 2-TIME BALLON D'OR WINNER",
+  "LAST TO STAY WINS THE SUPER BALLON D'OR"
+ ],
+ "end_pill": "SUPER BALLON D'OR!",
+ "teams": [
+  {
+   "name": "MESSI",
+   "img": "faces/lionel-messi.png",
+   "kind": "face"
+  },
+  {
+   "name": "RONALDO",
+   "img": "faces/cristiano-ronaldo.png",
+   "kind": "face"
+  },
+  {
+   "name": "PLATINI",
+   "img": "faces/michel-platini.png",
+   "kind": "face"
+  },
+  {
+   "name": "CRUYFF",
+   "img": "faces/johan-cruyff.png",
+   "kind": "face"
+  },
+  {
+   "name": "VAN BASTEN",
+   "img": "faces/marco-van-basten.png",
+   "kind": "face"
+  },
+  {
+   "name": "DI STÉFANO",
+   "img": "faces/alfredo-di-stefano.png",
+   "kind": "face"
+  },
+  {
+   "name": "BECKENBAUER",
+   "img": "faces/franz-beckenbauer.png",
+   "kind": "face"
+  },
+  {
+   "name": "KEEGAN",
+   "img": "faces/kevin-keegan.png",
+   "kind": "face"
+  },
+  {
+   "name": "RUMMENIGGE",
+   "img": "faces/karl-heinz-rummenigge.png",
+   "kind": "face"
+  },
+  {
+   "name": "R9",
+   "img": "faces/ronaldo-nazario.png",
+   "kind": "face"
+  }
+ ],
+ "last": [],
+ "late": [
+  "MESSI",
+  "RONALDO",
+  "CRUYFF",
+  "R9"
+ ],
+ "cover_title": [
+  "SUPER BALLON D'OR",
+  "WHO WINS IT?"
+ ],
+ "cover_pill": "10 PLAYERS  ·  1 WINNER",
+ "cover_question": "WHO'S YOUR PICK?",
+ "caption": "Every player who's won the Ballon d'Or more than once, one ring. The last one left wins the Super Ballon d'Or 🏆 Who? 👇 #BallonDor #Messi #Ronaldo #Football #Knowitball",
+ "short": "Super Ballon d'Or",
+ "exit_pill": "OUT · {name}",
+ "trophy": "trophies/ballon-dor.png"
+}

@@ -1,0 +1,80 @@
+{
+ "id": "goat",
+ "competition": "Players",
+ "bucket": "GOAT",
+ "theme": "ballon-dor",
+ "mode": "win",
+ "title": [
+  "THE 10 GREATEST EVER",
+  "LAST TO STAY IS THE GOAT"
+ ],
+ "end_pill": "THE GOAT!",
+ "teams": [
+  {
+   "name": "MESSI",
+   "img": "faces/lionel-messi.png",
+   "kind": "face"
+  },
+  {
+   "name": "MARADONA",
+   "img": "faces/diego-maradona.png",
+   "kind": "face"
+  },
+  {
+   "name": "PELÉ",
+   "img": "faces/pele.png",
+   "kind": "face"
+  },
+  {
+   "name": "CRUYFF",
+   "img": "faces/johan-cruyff.png",
+   "kind": "face"
+  },
+  {
+   "name": "RONALDO",
+   "img": "faces/cristiano-ronaldo.png",
+   "kind": "face"
+  },
+  {
+   "name": "R9",
+   "img": "faces/ronaldo-nazario.png",
+   "kind": "face"
+  },
+  {
+   "name": "BECKENBAUER",
+   "img": "faces/franz-beckenbauer.png",
+   "kind": "face"
+  },
+  {
+   "name": "MÜLLER",
+   "img": "faces/gerd-muller.png",
+   "kind": "face"
+  },
+  {
+   "name": "PUSKÁS",
+   "img": "faces/ferenc-puskas.png",
+   "kind": "face"
+  },
+  {
+   "name": "VAN BASTEN",
+   "img": "faces/marco-van-basten.png",
+   "kind": "face"
+  }
+ ],
+ "last": [],
+ "late": [
+  "MESSI",
+  "RONALDO",
+  "PELÉ",
+  "MARADONA"
+ ],
+ "cover_title": [
+  "THE 10 GREATEST EVER",
+  "WHO'S THE GOAT?"
+ ],
+ "cover_pill": "10 PLAYERS  ·  1 WINNER",
+ "cover_question": "WHO'S YOUR PICK?",
+ "caption": "The 10 greatest players of all time (FourFourTwo's list), one ring. The last one left is the GOAT 🐐 Who's yours? 👇 #GOAT #Messi #Ronaldo #Football #Knowitball",
+ "short": "The GOAT",
+ "exit_pill": "OUT · {name}"
+}
