@@ -172,6 +172,8 @@ def frame(T):
         ctext(im, 330, "WINNER", 72, GOLD); put_name(im, WIN, S.CX, S.CY + 236, 72, 960)
         if wt >= 1.4:
             v = E.ease((wt - 1.4) / 0.4); E.pill(im, S.CY + S.R + 110, "COMMENT TO BE IN THE NEXT BATTLE", PX(42), GOLD, txt=NAVY, alpha=int(255 * v))
+        if wt >= 2.4:                                               # Harry 14 Dec: "add @your mutuals to get them involved"
+            v = E.ease((wt - 2.4) / 0.4); E.pill(im, S.CY + S.R + 195, "@ YOUR MUTUALS TO GET THEM IN", PX(38), WHITE, txt=NAVY, alpha=int(255 * v))
         rng = np.random.default_rng(9); cn = 150; s_ = wt                 # confetti
         cx0 = rng.uniform(0, W, cn); cy0 = rng.uniform(-H, 0, cn); vy = rng.uniform(260, 520, cn); col = rng.integers(0, 4, cn); cc = [WHITE, GOLD, CYAN, PINK]
         c = Image.new("RGBA", (W, H)); cd = ImageDraw.Draw(c)
