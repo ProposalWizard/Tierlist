@@ -166,11 +166,11 @@ def frame(T):
         g = Image.new("RGBA", (W, H)); ImageDraw.Draw(g).ellipse([S.CX - 380, S.CY - 380, S.CX + 380, S.CY + 380], fill=(255, 200, 60, int(120 * u))); im.alpha_composite(g.filter(ImageFilter.GaussianBlur(90)))
         x0, y0 = P[WIN]; x = x0 + (S.CX - x0) * u; y = y0 + (S.CY - 40 - y0) * u; d = 2 * r + (330 - 2 * r) * E.backout(min(1, wt / 0.5))
         f_ = face(WIN, d); im.alpha_composite(f_, (int(x - f_.width / 2), int(y - f_.height / 2)))
-        ctext(im, 330, "OUR #1 FOLLOWER", 58, GOLD); put_name(im, WIN, S.CX, S.CY + 236, 72, 960)
+        ctext(im, 330, "WINNER", 72, GOLD); put_name(im, WIN, S.CX, S.CY + 236, 72, 960)
         if wt >= 1.4:
-            v = E.ease((wt - 1.4) / 0.4); E.pill(im, S.CY + S.R + 110, "YOU PICK OUR NEXT VIDEO IDEA!", PX(42), GOLD, txt=NAVY, alpha=int(255 * v))
+            v = E.ease((wt - 1.4) / 0.4); E.pill(im, S.CY + S.R + 110, "DM US FOR YOUR VIDEO IDEA", PX(42), GOLD, txt=NAVY, alpha=int(255 * v))
         if wt >= 2.4:
-            v = E.ease((wt - 2.4) / 0.4); E.pill(im, S.CY + S.R + 195, "COMMENT TO BE IN THE NEXT VIDEO", PX(38), WHITE, txt=NAVY, alpha=int(255 * v))
+            v = E.ease((wt - 2.4) / 0.4); E.pill(im, S.CY + S.R + 195, "COMMENT TO BE IN THE NEXT ONE", PX(38), WHITE, txt=NAVY, alpha=int(255 * v))
         rng = np.random.default_rng(9); cn = 150; s_ = wt                 # confetti
         cx0 = rng.uniform(0, W, cn); cy0 = rng.uniform(-H, 0, cn); vy = rng.uniform(260, 520, cn); col = rng.integers(0, 4, cn); cc = [WHITE, GOLD, CYAN, PINK]
         c = Image.new("RGBA", (W, H)); cd = ImageDraw.Draw(c)
