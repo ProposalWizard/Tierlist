@@ -290,6 +290,15 @@ async def main(cmd, *args):
             up = await upload_local_file(fr, A, d, args[0], name=name)
             fid = up['id'] if isinstance(up, dict) else getattr(up, 'id', None) or up.data.id
             print('UP', name, f'https://next.frame.io/project/{PROJECT}/view/{fid}')
+    elif cmd == 'short':     # short <video> "<name>" <cover> "<Series>" ["caption"]: any short -> Short Form/Bank/<Series>/, cover + caption in comments
+        from frameio.comments import CreateCommentParamsData
+        video, name, cov, series = args[:4]
+        d = await mkpath(fr, kb, f'Short Form/Bank/{series}')
+        up = await upload_local_file(fr, A, d, video, name=name)
+        fid = up['id'] if isinstance(up, dict) else getattr(up, 'id', None) or up.data.id
+        if len(args) > 4 and args[4]: await fr.sdk.comments.create(A, fid, data=CreateCommentParamsData(text=f'CAPTION: {args[4]}'))
+        await attach(fr, fid, cov, 'COVER (attached)')
+        print('VIEW', f'https://next.frame.io/project/{PROJECT}/view/{fid}')
     elif cmd == 'attach':    # attach <file id> <picture> ["text"]: a picture in a comment (a short's cover: text defaults to "COVER (attached)")
         await attach(fr, args[0], args[1], args[2] if len(args) > 2 else 'COVER (attached)'); print('attached', args[1], '->', args[0])
     elif cmd == 'link':

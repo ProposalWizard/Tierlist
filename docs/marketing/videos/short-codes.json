@@ -244,6 +244,18 @@
   "061": {
    "key": "ltw:pl-champions-greatest",
    "title": "Every Premier League Champion"
+  },
+  "062": {
+   "key": "every-finish:real-madrid",
+   "title": "Real Madrid Every La Liga Finish"
+  },
+  "063": {
+   "key": "every-season:mbappe",
+   "title": "Mbappé Every Season"
+  },
+  "064": {
+   "key": "viral3d:mbappe-chop",
+   "title": "The Mbappé Chop 3D"
   }
  }
 }
