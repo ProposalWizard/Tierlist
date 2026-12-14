@@ -30,7 +30,9 @@ tt_=np.arange(N)/sr; t_start=ev["start"]-(len(rate)/10.0)
 r_i=np.interp(tt_,t_start+np.arange(len(rate))/10.0+.05,rate,left=0,right=0).astype(np.float32)
 lead=np.clip((tt_-t_start)/(len(rate)/10.0),0,1)
 f=180*2**(1.6*lead); ph=2*np.pi*np.cumsum(f)/sr
-bed=(np.sin(ph)*.6+np.sin(2*ph)*.25).astype(np.float32)*(0.025+0.05*r_i)*np.minimum(1,(tt_)/1.0)
+r_s=np.convolve(r_i,np.ones(int(.12*sr))/int(.12*sr),'same').astype(np.float32)          # follow the real gaining: silent while the bars hold, loud while they eat
+amp=.9*(0.025*np.clip(r_s*40,0,1)+0.05*r_s)                                          # 10 % quieter than before (Mikey, 14 Dec)
+bed=(np.sin(ph)*.6+np.sin(2*ph)*.25).astype(np.float32)*amp*np.minimum(1,(tt_)/1.0)
 sfx+=bed*(tt_<ev["start"]+.1)
 last=-9
 for e in sorted(ev["balls"],key=lambda x:x["t"]):
