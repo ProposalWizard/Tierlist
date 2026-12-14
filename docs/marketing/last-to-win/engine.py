@@ -296,6 +296,14 @@ def pill(im, y, text, font, fill, txt=WHITE, scale=1.0, alpha=255, cx=W / 2):
         f2 = font if scale >= 0.99 else font.font_variant(size=max(8, int(font.size * scale)))
         ImageDraw.Draw(im).text((cx, y + 1), text, font=f2, fill=txt + (alpha,), anchor="mm")
 
+# Engagement versions per platform (Harry 14 Dec: "gotta be more engagement bait ... each engagement one has to be modified by
+# platform"). PLATFORM=FB (Facebook + Instagram: Meta shows posts less that tell people what to type, so it asks real questions)
+# or PLATFORM=TT (TikTok + YouTube Shorts: asks for the comment straight out). Unset = the plain version.
+PLATFORM = os.environ.get("PLATFORM") or None
+ASK = {"FB": dict(start="WHO'S YOUR PICK?", four="{n} LEFT · WHO ARE YOU BACKING?", end="DID YOU GUESS IT?", next="WHAT SHOULD WE DO NEXT?"),
+       "TT": dict(start="PICK ONE NOW · COMMENT IT", four="{n} LEFT · COMMENT YOUR PICK", end="COMMENT IF YOU GOT IT", next="COMMENT WHAT WE DO NEXT")}.get(PLATFORM)
+EXTRA = 1.3 if ASK else 0.0                            # the end card holds longer so the "what next" ask can be read
+
 def frame(k):
     t, P, st, rad, gap_ang, gw = F[k]; im = BG.copy()
     left = int((st == 0).sum()); fin = T_END is not None and t >= T_END
@@ -347,13 +355,19 @@ def frame(k):
             rr = BR + 10 + 70 * ease(a / 0.5); al = int(240 * (1 - a / 0.5))
             ImageDraw.Draw(im).ellipse([xo - rr, yo - rr, xo + rr, yo + rr], outline=(GREEN if MODE != "win" else PINK) + (al,), width=6)
     im.alpha_composite(HEAD if wt < 0.5 else HEAD2); d = ImageDraw.Draw(im)
+    if ASK and t < 2.0:                                                           # the opening ask takes the "N LEFT" line for 2 s
+        a_ = t; pill(im, 412, ASK["start"], fit(ASK["start"], PX, 40, TEXT_W - 40), CYAN, txt=PURPLE, scale=0.75 + 0.25 * backout(min(1, a_ / 0.25)), alpha=int(255 * min(1, a_ / 0.1)))
     if wt < 0.5:                                                                  # "N LEFT" on the left, the OUT pill to its right
         n = left; f1, f2 = PX(74), PX(44); s2 = " LEFT"; w1 = d.textlength(str(n), font=f1); w2 = d.textlength(s2, font=f2)
         x0 = (W - w1 - w2) / 2; y0 = 430                                        # round 3: centred under the title
-        for (xx_, s_, f_, c_) in ((x0, str(n), f1, GREEN), (x0 + w1, s2, f2, WHITE)):
+        for (xx_, s_, f_, c_) in (() if (ASK and t < 2.0) else ((x0, str(n), f1, GREEN), (x0 + w1, s2, f2, WHITE))):
             sh = Image.new("RGBA", (W, H)); ImageDraw.Draw(sh).text((xx_, y0 + 5), s_, font=f_, fill=DARK + (190,), anchor="ls"); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6)))
             ImageDraw.Draw(im).text((xx_, y0), s_, font=f_, fill=c_, anchor="ls")
         last = [o for o in OUTS if o[0] <= t]
+        if ASK and not (last and t - last[-1][0] < 2.2):                          # the asks sit where the OUT pill goes, when it is free
+            if left in (3, 4) and last: a_ = t - max(o[0] for o in last) - 2.2; txt_ = ASK["four"].format(n=left)
+            else: txt_ = None
+            if txt_: pill(im, 462, txt_, fit(txt_, PX, 30, TEXT_W - 60), CYAN, txt=PURPLE, scale=0.75 + 0.25 * backout(min(1, max(0, a_) / 0.25)), alpha=int(255 * min(1, max(0, a_) / 0.1)))
         if last and t - last[-1][0] < 2.2:
             j = len(last); place = j if MODE != "win" else N - j + 1; a = t - last[-1][0]
             txt = CFG.get("exit_pill", "OUT · {name} · {place}" if MODE == "win" else "SAFE · {name} · {place}").format(name=CLUBS[last[-1][1]][0], place=ordinal(place))
@@ -366,7 +380,9 @@ def frame(k):
         if MODE == "win": pill(im, CY + 262, ep, fit(ep, PX, 30, 560), GREEN, txt=PURPLE, alpha=int(255 * u))
         else: pill(im, CY + 262, ep, fit(ep, PX, 34, 560), PINK, alpha=int(255 * u))
         if wt >= 1.1:
-            v = ease((wt - 1.1) / 0.35); pill(im, CY + 334 + 10 * (1 - v), CFG.get("end_question", "DID YOU GUESS IT?"), PX(32), PURPLE, alpha=int(255 * v))
+            v = ease((wt - 1.1) / 0.35); pill(im, CY + 334 + 10 * (1 - v), ASK["end"] if ASK else CFG.get("end_question", "DID YOU GUESS IT?"), PX(32), PURPLE, alpha=int(255 * v))
+        if ASK and wt >= 2.4:
+            v = ease((wt - 2.4) / 0.35); pill(im, CY + 400 + 10 * (1 - v), ASK["next"], PX(30), CYAN, txt=PURPLE, alpha=int(255 * v))
         if MODE == "win":                                                         # confetti for a winner (v51)
             rng = np.random.default_rng(51); cn = 150
             cx0 = rng.uniform(0, W, cn); cy0 = rng.uniform(-H, 0, cn); vy = rng.uniform(260, 520, cn); sw = rng.uniform(0, 6.28, cn); col = rng.integers(0, 4, cn)
@@ -589,7 +605,8 @@ if __name__ == "__main__":
         if kind == "out":
             k = min(range(len(F)), key=lambda q: abs(F[q][0] - t0)); k2 = min(range(len(F)), key=lambda q: abs(F[q][0] - t0 - FLY))
             xf = min(max(F[k2][1][i][0], BR + 4), W - BR - 4); OUTS.append((t0, i, F[k][1][i][0], F[k][1][i][1], xf, F[k2][1][i][1]))
-    HEAD = header(); HEAD2 = header(False); TOTAL = round(T_END + SPEC["card"], 2); F = [f for f in F if f[0] <= TOTAL]
+    HEAD = header(); HEAD2 = header(False); TOTAL = round(T_END + SPEC["card"] + EXTRA, 2); F = [f for f in F if f[0] <= TOTAL]
+    while F[-1][0] < TOTAL - 0.5 / FPS: F.append((F[-1][0] + 1.0 / FPS,) + tuple(F[-1][1:]))   # hold the last picture for the longer end card
     pl = (lambda k: ordinal(k + 1)) if MODE != "win" else (lambda k: ordinal(N - k))
     table = [(pl(k), CLUBS[order[k]][0], round(tt[k], 2)) for k in range(len(order))] + [("LAST", CLUBS[WIN][0], round(T_END, 2))]
     json.dump(dict(id=ID, seed=seed, last=CLUBS[WIN][0], exits=table, elimination_end=round(T_END, 2), total=TOTAL), open(WK + "/run.json", "w"), indent=1)
@@ -599,7 +616,7 @@ if __name__ == "__main__":
         print(json.dumps(table)); sys.exit()
     shutil.rmtree(FR, ignore_errors=True); os.makedirs(FR)
     with Pool(3) as p: p.map(save, range(len(F)), chunksize=8)
-    wav = mix_sfx(E, tt, TOTAL); OUT = WK + f"/{ID}.mp4"
+    wav = mix_sfx(E, tt, TOTAL); OUT = WK + f"/{ID}" + (f"-{PLATFORM}" if PLATFORM else "") + ".mp4"
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(FPS), "-i", f"{FR}/f%05d.jpg", "-f", "f32le", "-ar", "44100", "-ac", "1", "-i", wav,
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-c:a", "aac", "-b:a", "192k", "-af", "loudnorm=I=-15:TP=-1.5", "-shortest", OUT], check=True)
     shutil.rmtree(FR, ignore_errors=True)

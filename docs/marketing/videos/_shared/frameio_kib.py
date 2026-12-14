@@ -44,7 +44,9 @@ async def folder(fr, parent, name):
         if a.type == 'folder' and a.name.strip() == name: return a.id
     return (await fr.sdk.folders.create(A, parent, data=FolderCreateParamsData(name=name))).data.id
 
-def key(name): return re.split(r'( - |_| )v\d', os.path.splitext(name)[0])[0]
+def key(name):   # a platform version (" - v1 - FB") is its own file, never stacked on the plain one
+    n = os.path.splitext(name)[0]; m = re.search(r' - (FB|IG|TT|YT)$', n)
+    return re.split(r'( - |_| )v\d', n)[0] + (m.group(0) if m else '')
 
 async def share(fr, asset, name):
     sh = (await fr.sdk.shares.create(A, PROJECT, data=CreateShareParamsData_Asset(
