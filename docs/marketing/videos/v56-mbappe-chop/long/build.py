@@ -389,6 +389,12 @@ def open_net(t, tau):
     if KONSA.shot[0] + KONSA.shot[2] < tau < KONSA.shot[0] + KONSA.shot[2] + 0.25: k = 1 - (tau - KONSA.shot[0] - KONSA.shot[2]) / 0.25     # it bulges as the ball hits
     N = N.filter(ImageFilter.GaussianBlur(2.2 + 2 * k)); im = im.convert("RGBA"); im.alpha_composite(N)
     return im
+def open_cam(tau):
+    """The cold open's own camera at match time tau (the rewind on the TV replays it)."""
+    LEAD[0] = -0.35
+    try: cam, _ = cine_cam(KONSA, cine_t(max(-3.2, min(1.0, tau)), T_TOUCH), T_TOUCH, keys=OPEN_KEYS)
+    finally: LEAD[0] = 0.8
+    return cam
 @scene(0.0, "open3d", three_d=True)
 def s_open(t, u, span):
     tau = min(1.6, cine_tau(t, T_TOUCH))
