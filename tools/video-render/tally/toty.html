@@ -1,0 +1,68 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:#000"><canvas id=c width=1080 height=1920></canvas><script>
+// Team of the Year vote short. D:{brand,col,pos:'Left winger',slot:8,intro,flashAt,flashPer,voteAt,cardAt,cardPer,ctaAt,dur,names:[{n,img,f}],cands:[{n,club,crest,img,f}]}
+const cv=document.getElementById('c'),g=cv.getContext('2d');let D,IM={};
+const ld=s=>new Promise(r=>{if(!s)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
+window.setup=async d=>{D=d;IM.brand=await ld(d.brand);
+ for(const p of[...d.names,...d.cands]){for(const k of['img','crest'])if(p[k]&&!(p[k] in IM))IM[p[k]]=await ld(p[k])}
+ await document.fonts.load('900 40px Montserrat').catch(()=>{})};
+window.DUR=()=>D.dur;
+const cl=x=>Math.min(1,Math.max(0,x)),ease=x=>1-Math.pow(1-cl(x),3),back=x=>{x=cl(x);const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const F=(s,w=900)=>`${w} ${s}px Montserrat,Arial Black,sans-serif`;
+function rr(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
+const POS=[['GK',.5,.9],['LB',.12,.72],['CB',.37,.72],['CB',.63,.72],['RB',.88,.72],['CM',.25,.5],['CM',.5,.5],['CM',.75,.5],['LW',.17,.2],['ST',.5,.17],['RW',.83,.2]];
+function bg(t){
+ const gr=g.createLinearGradient(0,0,0,1920);gr.addColorStop(0,'#0b1330');gr.addColorStop(1,'#04060f');g.fillStyle=gr;g.fillRect(0,0,1080,1920);
+ g.save();g.globalAlpha=.10;g.strokeStyle='#8fb4ff';g.lineWidth=1;for(let x=0;x<1080;x+=60){g.beginPath();g.moveTo(x,0);g.lineTo(x,1920);g.stroke()}for(let y=0;y<1920;y+=60){g.beginPath();g.moveTo(0,y);g.lineTo(1080,y);g.stroke()}g.restore();
+ g.save();const cg=g.createLinearGradient(0,0,0,1300);cg.addColorStop(0,D.col+'cc');cg.addColorStop(1,D.col+'00');g.fillStyle=cg;g.globalAlpha=.55;g.beginPath();g.moveTo(380,0);g.lineTo(700,0);g.lineTo(1100,1300);g.lineTo(-20,1300);g.fill();g.restore();
+ if(IM.brand){const h=70,w=IM.brand.width/IM.brand.height*h;g.drawImage(IM.brand,26,26,w,h)}}
+function card(cx,cy,w,h,label,hl,t,filled){
+ g.save();g.translate(cx,cy);
+ if(hl){const p=.5+.5*Math.sin(t*7);g.shadowColor=D.col;g.shadowBlur=30+30*p}
+ g.fillStyle=hl?'rgba(255,255,255,.30)':'rgba(255,255,255,.11)';g.strokeStyle=hl?'#fff':'rgba(255,255,255,.35)';g.lineWidth=hl?5:3;rr(-w/2,-h/2,w,h,w*.14);g.fill();g.stroke();g.shadowBlur=0;
+ g.fillStyle=hl?'#fff':'rgba(255,255,255,.55)';g.textAlign='center';g.textBaseline='middle';g.font=F(h*.42,900);g.fillText('?',0,-h*.04);g.font=F(h*.16,800);g.fillText(label,0,h*.33);
+ g.restore()}
+function pitch(cx,top,W,H,sc,t,hlIdx,popT){ // popT: time since pitch start; cards pop one by one if >=0
+ g.save();g.translate(cx-W/2,top);
+ g.strokeStyle='rgba(255,255,255,.22)';g.lineWidth=3;g.fillStyle='rgba(20,60,120,.18)';rr(0,0,W,H,30*sc);g.fill();g.stroke();
+ g.beginPath();g.moveTo(0,H/2);g.lineTo(W,H/2);g.stroke();g.beginPath();g.arc(W/2,H/2,W*.12,0,7);g.stroke();
+ g.strokeRect(W*.25,0,W*.5,H*.13);g.strokeRect(W*.25,H*.87,W*.5,H*.13);
+ const cw=W*.16,ch=cw*1.25;
+ POS.forEach((p,i)=>{const s=popT==null?1:back((popT-i*.15)/.3);if(s<=0)return;g.save();g.translate(p[1]*W,p[2]*H);g.scale(s,s);card(0,0,cw,ch,p[0],hlIdx===i,t);g.restore()});
+ g.restore()}
+function face(img,f,cx,top,fh,w,h,rad){ // draw cutout with face centred
+ const s=fh/f.fh;g.save();rr(cx-w/2,top,w,h,rad);g.clip();
+ const x=cx-(f.fx+f.fw/2)*s,y=top+h*.12-f.fy*s;g.drawImage(img,x,y,img.width*s,img.height*s);g.restore()}
+function title(t,y,sub,a){g.save();g.globalAlpha=a;g.textAlign='center';g.fillStyle='#fff';g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=24;g.font=F(92);g.fillText('TEAM OF THE YEAR',540,y);g.shadowBlur=0;g.font=F(38,700);g.fillStyle=D.col==='#2f80ed'?'#9fc3ff':'#cfe';g.fillText(sub,540,y+64);g.restore()}
+window.draw=t=>{
+ bg(t);g.textBaseline='alphabetic';
+ if(t<D.flashAt){ // intro: title + empty XI building up
+  title(t,300,'YOU PICK THE XI',ease((t-.15)/.5));
+  pitch(540,440,760,980,1,t,null,t-.7);
+  g.save();g.globalAlpha=ease((t-2.2)/.5);g.textAlign='center';g.fillStyle='#fff';g.font=F(46,800);g.fillText('WHO MAKES THE SIDE?',540,1600);g.restore();
+ }else if(t<D.voteAt){ // nominees flash
+  const u=t-D.flashAt,i=Math.min(D.names.length-1,Math.floor(u/D.flashPer)),n=D.names[i],lt=(u-i*D.flashPer)/D.flashPer;
+  title(t,230,'NOMINEES',1);
+  pitch(540,1120,520,640,.7,t,null,null);
+  if(n.img&&IM[n.img]){const im=IM[n.img],f=n.f;const fh=200,s=fh/f.fh;g.save();g.globalAlpha=Math.min(1,lt*5);const x=540-(f.fx+f.fw/2)*s,y=520-f.fy*s;g.save();g.beginPath();g.rect(0,400,1080,720);g.clip();g.drawImage(im,x,y,im.width*s,im.height*s);g.restore();g.restore()}
+  g.save();g.textAlign='center';const sc=1+.12*(1-ease(lt*4));g.translate(540,1040);g.scale(sc,sc);g.fillStyle='#fff';g.shadowColor='rgba(0,0,0,.8)';g.shadowBlur=30;g.font=F(n.n.length>12?84:104);g.fillText(n.n.toUpperCase(),0,0);g.restore();
+ }else{ // vote
+  const u=t-D.voteAt;
+  g.save();g.textAlign='center';g.fillStyle='#fff';g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=20;
+  g.globalAlpha=ease(u/.35);g.font=F(40,700);g.fillText("TODAY'S VOTE",540,150);g.font=F(120);g.fillText(D.pos.toUpperCase(),540,270);g.restore();
+  pitch(540,310,300,380,.4,t,D.slot,null);
+  const cw=320,chh=470,gx=20,x0=40,y0=740;
+  D.cands.forEach((c,i)=>{const s=back((t-(D.cardAt+i*D.cardPer))/.45);if(s<=0)return;const col=i%3,row=Math.floor(i/3);const cx=x0+col*(cw+gx)+cw/2,cy=y0+row*(chh+gx)+chh/2;
+   g.save();g.translate(cx,cy);g.scale(s,s);g.translate(-cx,-cy);
+   const x=cx-cw/2,y=cy-chh/2;g.save();g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=24;g.fillStyle='#16213f';rr(x,y,cw,chh,30);g.fill();g.restore();
+   g.fillStyle='rgba(255,255,255,.08)';rr(x,y,cw,chh,30);g.fill();
+   if(IM[c.img])face(IM[c.img],c.f,cx,y,150,cw,chh,30);
+   g.save();rr(x,y,cw,chh,30);g.clip();const ng=g.createLinearGradient(0,y+chh-150,0,y+chh);ng.addColorStop(0,'rgba(4,6,15,0)');ng.addColorStop(.5,'rgba(4,6,15,.85)');ng.addColorStop(1,'rgba(4,6,15,.97)');g.fillStyle=ng;g.fillRect(x,y+chh-150,cw,150);g.restore();
+   g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=3;rr(x,y,cw,chh,30);g.stroke();
+   g.textAlign='center';g.fillStyle='#fff';g.font=F(c.n.length>11?31:38,900);g.fillText(c.n.toUpperCase(),cx,y+chh-48);
+   if(IM[c.crest]){const im=IM[c.crest],h=46,w=im.width/im.height*h;g.drawImage(im,cx-w/2,y+chh-38,w,h)}
+   g.restore()});
+  const ca=ease((t-D.ctaAt)/.5);
+  if(ca>0){g.save();g.globalAlpha=ca;g.textAlign='center';g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=20;g.fillStyle='#fff';g.font=F(76);g.fillText('COMMENT YOUR PICK',540,1560);
+   const pu=1+.04*Math.sin(t*6);g.translate(540,1690);g.scale(pu,pu);g.fillStyle=D.col;rr(-330,-52,660,104,52);g.fill();g.shadowBlur=0;g.fillStyle='#fff';g.font=F(40,800);g.fillText('MOST LIKED TAKES THE SPOT',0,14);g.restore()}
+ }}
+</script>
