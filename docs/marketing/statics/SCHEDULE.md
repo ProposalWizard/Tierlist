@@ -46,4 +46,4 @@ Status: **ready** (made and checked at phone size) · **to fill** (template read
 ## 14 Dec 2026 (night)
 | Time | Post | Status |
 |------|------|--------|
-| ~21:35 | PL table with Hull 2-0 Spurs counted as a Hull win (score at 70', ESPN + BBC; table worked out with Hull +3, Spurs 0, arrows vs before this game). Kudus (annoyed) + Bruno Fernandes (distraught). `.recordings/pl-images/pl_table_hull_spurs_split.png`, made with `pl_table_v2.py --split --game "Hull 2-0 Spurs" --highlight "Hull,Spurs" --players ...` | READY on Frame.io (Statics, Slot 1). Not the real full-time table: redo with `--final` if the score changes |
+| ~21:35 | PL table with Hull 2-0 Spurs counted as a Hull win (score at 70', ESPN + BBC; table worked out with Hull +3, Spurs 0, arrows vs before this game). Kudus (annoyed) + Bruno Fernandes (distraught). `.recordings/pl-images/pl_table_hull_spurs_v2_split.png`, made with `pl_table_v2.py --split --game "Hull 2-0 Spurs" --highlight "Hull,Spurs" --players ...` | READY on Frame.io (Statics, Slot 1). Not the real full-time table: redo with `--final` if the score changes |

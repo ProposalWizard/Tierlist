@@ -130,9 +130,9 @@ def render_split(rows, sub, players):
     d.text((X1, ly), "KNOWITBALL", font=INT(22), fill=WHITE, anchor="rm")
     return im
 
-PCFG = {   # per cut-out settings (crop in cut-out pixels, top, height, cx) for the Hull v Spurs players (14 Dec 2026)
-    ".recordings/pl-images/cut/kudus_annoyed.png": {"crop": [30, 60, 690, 560], "top": 26, "height": 500, "cx": 290, "fadefrac": 0.3},
-    ".recordings/pl-images/cut/bruno_distraught.png": {"crop": [90, 10, 640, 480], "top": 0, "height": 372, "cx": 800, "fadefrac": 0.18}}
+PCFG = {   # per cut-out settings (crop in cut-out pixels, top, height, cx) for the Hull v Spurs players (14 Dec 2026, v2)
+    ".recordings/pl-images/cut/xavi_annoyed.png": {"crop": [60, 90, 780, 990], "top": 0, "height": 540, "cx": 290, "fadefrac": 0.3},
+    ".recordings/pl-images/cut/bruno_distraught2.png": {"crop": [90, 10, 640, 470], "top": 12, "height": 360, "cx": 800, "fadefrac": 0.15}}
 PLAYERS = [{"cut": ".recordings/pl-images/cut/haaland_a.png", "side": "left"}, {"cut": ".recordings/pl-images/cut/palmer_a.png", "side": "right"}]
 
 if __name__ == "__main__":
