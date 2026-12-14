@@ -632,7 +632,7 @@ class Space(Base):
         if mo > 0: ImageDraw.Draw(im).ellipse([60 - 80 * u, 1500 - 60 * mo, 60 + 120 * mo - 80 * u, 1500 + 60 * mo], fill=(170, 170, 176))
         P = dict(SLIDE); J = konsa(0.0, 0.0, -20 + 25 * u, P, u * 0.6, wob=1.5)
         draw_men(im, c, [(J, KON, "konsa")]); return im
-    def slide(s, u): return (None, 0.0)
+    def slide(s, u): return ("moon", 4.0 * (1 - sstep(0.0, 0.9, u))) if u < 0.9 else (None, 0.0)     # the moon scrape fades: space is quiet, not cut
     def metres(s, u): return 384_400_000 + 384_400_000 * sstep(0, 2.4, u)
     def over(s, im, u): hud(im, s.metres(u)); caps(im, u, [(0.0, "BACK ACROSS"), (0.55, "SPACE"), (1.3, "TO EARTH")])
 
@@ -802,7 +802,7 @@ def sound():
             sur, v = s.slide((i - i0) / SR)
             if sur is None or v <= 0: continue
             if sur not in sur_cache: sur_cache[sur] = scrape(sur, i1 - i0 + blk, rng)
-            g = min(1.0, 0.35 + v / 12.0); seg_ = sur_cache[sur][i - i0:i - i0 + blk]; out[i:i + len(seg_)] += seg_[:max(0, min(blk, N - i))] * g
+            g = min(1.0, 0.35 + v / 12.0) * min(1.0, v / 2.0); seg_ = sur_cache[sur][i - i0:i - i0 + blk]; out[i:i + len(seg_)] += seg_[:max(0, min(blk, N - i))] * g
     sm = np.convolve(np.abs(out), np.ones(960) / 960, mode="same"); out = out * (np.convolve((sm > 1e-4).astype(np.float32), np.ones(960) / 960, mode="same"))
     mix[:N] += out * 0.55
     # the stadium crowd under the pitch shots only, slowed with the picture
@@ -812,6 +812,7 @@ def sound():
         m = (tt >= s.start) & (tt < s.end)
         if isinstance(s, (Chop, Down, OutWide, Land, Finish, Payoff)): lvl[m] = 1.0 if not isinstance(s, Payoff) else 0.7
         if isinstance(s, EndCard): lvl[m] = np.clip(0.5 - (tt[m] - s.start) / 2.0, 0, 1)
+        if isinstance(s, Space): lvl[m] = 0.6 * np.clip((tt[m] - (s.end - 0.7)) / 0.7, 0, 1)      # the stadium comes up as the Earth fills the frame
         if hasattr(s, "rate"):
             uu = tt[m][::480] - s.start; rr = np.array([s.rate(u) for u in uu]); rate[m] = np.interp(tt[m] - s.start, uu, rr)
         if isinstance(s, OutWide): rate[m] = 0.03
