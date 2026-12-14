@@ -4,6 +4,26 @@
   "ring": "N20_BR63_L30-45.json",
   "seed": 289
  },
+ "premier-league-relegated-arsenal": {
+  "penalty": 0.62,
+  "ring": "N20_BR63_L30-45.json",
+  "seed": 731
+ },
+ "premier-league-relegated-chelsea": {
+  "penalty": 1.28,
+  "ring": "N20_BR63_L30-45.json",
+  "seed": 614
+ },
+ "premier-league-relegated-liverpool": {
+  "penalty": 0.96,
+  "ring": "N20_BR63_L30-45.json",
+  "seed": 589
+ },
+ "premier-league-relegated-man-city": {
+  "penalty": 1.05,
+  "ring": "N20_BR63_L30-45.json",
+  "seed": 1178
+ },
  "premier-league-relegated-man-united": {
   "penalty": null,
   "ring": "N20_BR63_L30-45.json",

@@ -36,6 +36,13 @@ NOUN = {"fifa.world": "NATIONS"}
 RIVAL = {"MAN UNITED": "MAN CITY", "MAN CITY": "MAN UNITED", "ARSENAL": "SPURS", "SPURS": "ARSENAL", "LIVERPOOL": "EVERTON", "CHELSEA": "ARSENAL",
          "REAL MADRID": "BARCELONA", "BARCELONA": "REAL MADRID", "ATLÉTICO": "REAL MADRID", "INTER": "MILAN", "MILAN": "INTER", "JUVENTUS": "INTER",
          "BAYERN": "DORTMUND", "DORTMUND": "SCHALKE", "LEVERKUSEN": "COLOGNE", "PSG": "MARSEILLE", "MARSEILLE": "PSG", "LYON": "MARSEILLE"}
+# the cover's second line (short and punchy; "LAST ONE IN / ..." reads as a sentence)
+COVER2 = {"GETS RELEGATED": "GOES DOWN", "DROPS TO LEAGUE ONE": "GOES DOWN", "GETS PROMOTED": "GOES UP", "IS KNOCKED OUT": "GOES OUT",
+          "GOES HOME FIRST": "GOES HOME", "SACKS THEIR MANAGER": "SACKS THE BOSS", "GETS BOUGHT BY SAUDI": "GOES SAUDI",
+          "GETS A 100 POINT DEDUCTION": "LOSES 100 POINTS", "PLAYS IN THE SUNDAY LEAGUE": "GOES SUNDAY LEAGUE",
+          "SIGNS LIONEL MESSI": "SIGNS MESSI", "MERGES WITH ITS RIVAL": "MERGES", "IS LONDON'S BEST CLUB": "KING OF LONDON",
+          "IS THE BEST CLUB IN EUROPE": "BEST IN EUROPE", "WINS THE PREMIER LEAGUE": "WINS THE PL", "WINS THE CHAMPIONS LEAGUE": "WINS THE UCL",
+          "WINS THE EUROPA LEAGUE": "WINS THE UEL", "WINS THE BUNDESLIGA": "WINS THE TITLE", "WINS THE WORLD CUP": "WINS IT ALL"}
 SEED = {"premier-league-relegated-man-united": 135}    # the first one (v57, 14 Dec), already made and sent
 
 I = []
@@ -159,7 +166,7 @@ if __name__ == "__main__":
         noun = NOUN.get(lg, "CLUBS"); n_ = len(teams)
         cfg = dict(id=k["id"], competition=k["folder"].split("/")[0], bucket=k["folder"].split("/")[1], theme=k.get("theme") or THEME[lg],
                    mode=k["mode"], title=k["title"], end_pill=k["end_pill"], teams=teams, last=k.get("last", []), late=k.get("late", []),
-                   cover_title=["LAST ONE IN", k["title"][1].replace("WINS THE ", "WINS ").replace("GETS ", "")] if k["title"][0] == "THE LAST TO STAY" else k["title"],
+                   cover_title=k.get("cover") or (["LAST ONE IN", COVER2.get(k["title"][1], k["title"][1])] if k["title"][0] == "THE LAST TO STAY" else k["title"]),
                    cover_pill=f"{n_} {noun}  ·  1 {'WINNER' if k['mode'] == 'win' else 'LOSER'}",
                    cover_question="WHO'S YOUR PICK?" if k["mode"] == "win" else "WHO'S IT GOING TO BE?",
                    caption=k["hook"] + " " + (TAGS.get(lg, "#Football") + " #Football #Knowitball"))

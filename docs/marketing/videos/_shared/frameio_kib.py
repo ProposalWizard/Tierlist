@@ -91,6 +91,11 @@ async def main(cmd, *args):
         if len(args) > 4: await fr.sdk.comments.create(A, fid, data=CreateCommentParamsData(text=f'CAPTION: {args[4]}'))
         await upload_local_file(fr, A, d, cov, name=name + ' - COVER' + os.path.splitext(cov)[1])
         print('VIEW', f'https://next.frame.io/project/{PROJECT}/view/{fid}')
+    elif cmd == 'libfile':   # libfile "<Competition>/<Bucket>" <file> "<name>": one more file into a last-to-win folder (a new cover)
+        where, path, name = args[:3]
+        d = await folder(fr, await folder(fr, kb, 'Short Form'), 'Last To Win')
+        for part in where.split('/'): d = await folder(fr, d, part)
+        await upload(fr, d, path, name)
     elif cmd == 'todo':
         n = 0
         async for where, a in walk(fr, kb):

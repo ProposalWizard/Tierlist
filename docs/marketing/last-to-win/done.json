@@ -1,0 +1,30 @@
+{
+ "premier-league-relegated-arsenal": {
+  "last": "ARSENAL",
+  "length": 30.67,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/549c7fa5-cf5d-48d7-ab1e-e008be60591f",
+  "name": "The Last To Stay Gets Relegated - Arsenal",
+  "seed": 731
+ },
+ "premier-league-relegated-liverpool": {
+  "last": "LIVERPOOL",
+  "length": 34.12,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/e1986500-79c7-4e0a-ac44-6732e17f7614",
+  "name": "The Last To Stay Gets Relegated - Liverpool",
+  "seed": 589
+ },
+ "premier-league-relegated-man-city": {
+  "last": "MAN CITY",
+  "length": 30.68,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/5f7dbebb-46e7-485c-bc24-763f11f97892",
+  "name": "The Last To Stay Gets Relegated - Man City",
+  "seed": 1178
+ },
+ "premier-league-relegated-man-united": {
+  "last": "MAN UNITED",
+  "length": 34.72,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/9c0298cb-ca28-4e55-8165-2c4dfc1d4593",
+  "name": "The Last To Stay Gets Relegated - Man United",
+  "seed": 135
+ }
+}
