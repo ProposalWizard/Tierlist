@@ -10,6 +10,8 @@ And: *"what you did ... where u found other haaland vids similar to mine and saw
 
 Tool: `scripts/marketing/concept-research/signal.py` (public YouTube search + autocomplete, no login, no key).
 
+**Read `praise-log.md` first** (Harry's praise and criticism of past concept rounds, newest first). Append his next reaction there in the same commit.
+
 ## 1. The four questions (answer all four before an idea is "on")
 
 | # | Question | How to measure | Command |

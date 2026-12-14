@@ -1,0 +1,17 @@
+# Video concepting praise log
+
+**Update rule.** Harry, 14 Dec 2026: *"make an agent and skill based on the original video and whenever i have praised the output and we can update it - we shld do this for all things we are working on"*.
+Whenever Harry praises or criticises concept research (signals, gap, title + thumbnail idea), append it here, newest first, in the SAME commit as the work. If the method changes, change `SKILL.md` in that commit too.
+
+**The original:** the Dele Alli research round of 11 Dec (`docs/marketing/videos/v50-dele/concept.md`), started from the Premier League X post Harry sent (https://x.com/premierleague/status/2131067670095417562).
+
+## Entries (newest first)
+
+| Date | Kind | Harry's exact words | Output | File / link |
+|---|---|---|---|---|
+| 14 Dec | CRITICISM | "there are ai faceless videos with this exact niche - u used the same two thumbnails for research every time and never changed ur paremeters" | v42 Ronaldo niche research | `v42-born-ronaldo/niche-queries.json` |
+| 12 Dec | CRITICISM | "have you actually analysed youtube videos or do I need to go and manuall ydownload ofr you to look at" | v54 reference research | `v54-city-chelsea-live/research/` |
+| 11 Dec | PRAISE | "I really love this new level of research, I will give my manual feedback on this shortly, I do think some of it is the wrong order/could be better" | v50 Dele concept research | `v50-dele/concept.md` |
+| 11 Dec | PRAISE (method) | "what you did earlier where u found other haaland vids similar to mine and saw their views was interesting not only to find a gap in the market but to see interest" | v43 retitle research | `SKILL.md` |
+| 11 Dec | RULE | "the research should lead to an idea (title/thumbnail) and that idea should lead to the final product. I don't think that haaland or raphinha vids would 'fail' because of execution, I think we just didn't find the correct signals for a concept" | the method | `SKILL.md` |
+| 10 Dec | CRITICISM | "ur only just giving me the same cunha vibes - do wide research" | v43 title/thumb research | `v43-haaland-touches/` |

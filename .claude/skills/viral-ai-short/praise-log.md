@@ -1,0 +1,29 @@
+# Viral AI shorts praise log
+
+**Update rule.** Harry, 14 Dec 2026: *"make an agent and skill based on the original video and whenever i have praised the output and we can update it - we shld do this for all things we are working on"*.
+Whenever Harry praises or criticises a viral AI short (troll 3D, AI fable, Higgsfield likeness), append it here, newest first, in the SAME commit as the work. If the method changes, change `SKILL.md` in that commit too.
+Format: date · PRAISE / CRITICISM / RESULT · his exact words · which output · file or link.
+
+**The original videos:** "Man United vs NOBODY" (https://www.tiktok.com/@jogaboquizo/video/7713309649629383958) for kind A; the "In this town" fables (https://vm.tiktok.com/ZN8CMG9T4/, https://vm.tiktok.com/ZN8CMak1y/) for kind B; kind C has no made reference yet.
+
+**Status:** kind A (troll 3D) is PROVEN: "banged lowkey, crazy viewer retention". Kind B drew only criticism. Kind C is NOT made yet, so unproven.
+
+## Entries (newest first)
+
+| Date | Kind | Harry's exact words | Output | File / link |
+|---|---|---|---|---|
+| 14 Dec | RULE | "Get rule two, man. We're here to go viral. Viral, viral. We will do anything ... I actually think not talking in some of this content will make it better" | kind C brief | `docs/marketing/rulings/2026-12-14-viral.md`, RUL-KIB-014 |
+| 14 Dec | IDEA | "There's a video of a guy kind of walking through an old-style abandoned place ... it's like a nostalgia bait ... kung fu panda statues ... we could do that with football" | kind C idea | `_ideas/2026-12-14-formats-and-viral-ai.md` |
+| 10 Dec | CRITICISM | "Again same thing for match never ended, looks flat/not good enough not the same voice" | v47 The match never ends | `v47-match-never-ends/` |
+| 10 Dec | CRITICISM | "we need the exact voice as in the video from the roblox, and the music needs to be the same" | v46 The keeper town | `v46-keeper-town/` |
+| 10 Dec | ASK | "Full Ai, and you decide everything" | v46/v47 | `v46-keeper-town/script.md` |
+| 9 Dec | PRAISE (callback) | "GO with your pick and try and match the style - we already had one do very well on yt shorts (united vs nobody)" | v45 asteroid brief | `v45-haaland-asteroid/script.md` |
+| 4 Dec | CRITICISM | "please diagnose why this voice is cutting in and out too" / "after 'bruno argues with a cone, the co-' it cuts off very harsh" | v22 | `v22-poch-training-cones/build/` |
+| 4 Dec | CRITICISM | "cuts off at bruno argues with cone, the transition is too harsh (don't need to rerender full thing just fix transition" | v22 | `v22-poch-training-cones/build/` |
+| 4 Dec | CRITICISM | "I think something missing on the last vid was comment farming, something that woild cause a lot of comments - maybe adding someone like casemiro in the background" | v22 / troll format | `v22-poch-training-cones/script.md` |
+| 4 Dec | CRITICISM | "use actual sped up voice clips for poch's quotes hold the discord a bit longer ... Alsotheres alot of those lag blups throughout" | v22 | `v22-poch-training-cones/build/` |
+| 4 Dec | ASK | "let's make it 59 seconds and have a discord pop up last second" | v22 | `v22-poch-training-cones/knowitball-v22-poch-training-cones-59s.mp4` |
+| 4 Dec | PRAISE + CRITICISM | "this is good but we shld add some meme sounds like. 'we are animals of the grass' and 'I am not nice'" | v22 v1 | `v22-poch-training-cones/script.md` |
+| 4 Dec | PRAISE | "that last united vs nobody video banged lowkey, crazy viewer retention, make another type of thst vid relevant to smth (cna still be united)" | matchday troll 3D (Newcastle v United) | `matchday-2026-12-02/troll3d/`, FACT-KIB-020 |
+| 2 Dec | CRITICISM | "make sure on the troll video the models are quite clean" | matchday troll 3D | `matchday-2026-12-02/troll3d/` |
+| 2 Dec | CRITICISM | "for the united loss one, it's terrible - did u even watch the example - use zocialgen breakdown and editing skills. I want a fulk 3d blender remake of something like that" | troll 3D v1 | `matchday-2026-12-02/troll3d/` |

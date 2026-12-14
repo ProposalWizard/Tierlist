@@ -32,3 +32,22 @@ Goal to 1 Jan 2027: schedule as much as possible (one reel a day at least), then
 4. Drive: make the "Reference vault" folder, share with Mikey and Leo.
 5. Slack + bot: planned in its own chat (sent 11 Dec).
 6. Later: a daily job that runs `todo` and posts open notes to Slack.
+
+## Workstream skills: one skill + one agent + one praise log each (Harry, 14 Dec 2026)
+Harry: *"make an agent and skill based on the original video and whenever i have praised the output and we can update it - we shld do this for all things we are working on"*.
+Rule: every marketing workstream has a skill (`.claude/skills/<name>/SKILL.md`), an agent (`.claude/agents/<name>.md`) and a praise log (`.claude/skills/<name>/praise-log.md`). Load the skill and the praise log before the work. Append Harry's praise or criticism to the praise log in the same commit as the work.
+
+| Workstream | Skill = agent name |
+|---|---|
+| Explainer, short and long (Cunha formula) | `knowitball-explainer` |
+| Match analysis (fast, match day) | `match-analysis-video` |
+| Born as X | `born-as-video` |
+| Comment follow-up (part 2 of a hit) | `comment-follow-up` |
+| Football Iceberg | `football-iceberg` |
+| Statics | `football-statics` |
+| Short covers | `short-cover` |
+| Frame.io organisation | `frameio-organise` |
+| Titles, descriptions, tags, captions | `youtube-upload-copy` |
+| Viral AI shorts (troll 3D, AI fables, Higgsfield) | `viral-ai-short` |
+| Concepting (skill + praise log only) | `video-concepting` |
+| Thumbnails / last to win | `thumbnail-lab` / `last-to-win` (owned by other chats) |
