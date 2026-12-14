@@ -13,8 +13,8 @@ def build(key,y0,title,step,hold,cap,tune=None):
         c={k:(pts(raw[n][str(y)],y) if str(y) in raw[n] else 0) for k,n in MAP.items()}
         for k in c:tot[k]+=c[k]
         steps.append(dict(name=f'{y}–{(y+1)%100:02d}',img='ball',counts=c,club={}))
-    if key=='ptspl':
-        c={'ARS':31,'MCI':27,'LIV':25,'CHE':22,'TOT':20,'MUN':11}
+    if key=='ptspl' or (tune or {}).get('cur'):
+        c={'ARS':31,'MCI':27,'LIV':25,'CHE':22,'TOT':20,'MUN':11} if key=='ptspl' else {'ARS':34,'MCI':28,'LIV':26,'CHE':23,'TOT':20,'MUN':11}   # 2026-27 so far (ESPN table, 14 Dec 2026)
         for k in c:tot[k]+=c[k]
         steps.append(dict(name='2026–27',img='ball',counts=c,club={}))
     D=dict(c20);D.update(title=title,titleSize=(56 if 'TOP-FLIGHT' in title else 66),steps=steps,step=step,hold=hold,holdAll=False,holdFrom='',barMax=max(tot.values()),outro=7,intro=1.2,
@@ -31,6 +31,6 @@ def run(key,D,secs,html='players.html',sfx='players_sfx.py',ev='events2.mjs'):
 if __name__=='__main__':
     w=sys.argv[1];secs=sys.argv[2] if len(sys.argv)>2 else None
     if w=='flow':
-        D=build('ptsall',1888,'MOST ENGLISH TOP-FLIGHT POINTS',.45,.1,8,dict(outro=6,run=55,ballPts=1,ballSize=34));run('ptsall',D,secs,'flow.html','flow_sfx.py')
+        D=build('ptsall',1888,'MOST ENGLISH TOP-FLIGHT POINTS',.45,.1,8,dict(outro=6,cur=True,fastRun=50,slowPer=2.3,ballPts=1,ballSize=34));run('ptsall',D,secs,'flow.html','flow_sfx.py')
     elif w=='all':run('ptsall',build('ptsall',1888,'MOST ENGLISH TOP-FLIGHT POINTS',.45,.1,8,dict(outro=6)),secs)
     else:run('ptspl',build('ptspl',1992,'MOST PREMIER LEAGUE POINTS',1.6,.4,16,dict(tx=905,tw=300,barW=300,plusDx=-10,plusSize=54)),secs)

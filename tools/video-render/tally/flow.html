@@ -61,19 +61,21 @@ function row(k,y,num,pulse=0,boost=1,x2={}){ // the number bar and the badge til
  g.restore()}
 // ---- FLOW version (Mikey, 14 Dec 2026): no season steps. The points of every club grow continuously over one run; the bars lengthen smoothly,
 // rows slide past each other as totals cross, balls stream into each tile at the rate the club is gaining points. window.draw(t) is a pure function of t.
-let RUN=55,BALLPTS=70,FLOWT=null,BALLS=[],SWAPS=[],END=0;
-const seasonsAt=tt=>cl((tt-T0)/RUN)*D.steps.length;
+let RUN=55,SLOWFROM=1e9,FASTRUN=55,SLOWPER=2.3,BALLPTS=70,FLOWT=null,BALLS=[],SWAPS=[],END=0;
+// seasons before SLOWFROM run past in FASTRUN seconds; from then on each season takes SLOWPER seconds: the points climb over the first 75 % of it, then hold so the +N can be read
+const seasonsAt=tt=>{const n=D.steps.length,u=Math.max(0,tt-T0),m=Math.min(SLOWFROM,n);if(u<=FASTRUN)return m*u/FASTRUN;const k=(u-FASTRUN)/SLOWPER,i=Math.floor(k);return Math.min(n,m+i+cl((k-i)/.75))};
+const seasonIdx=tt=>{const n=D.steps.length,u=Math.max(0,tt-T0),m=Math.min(SLOWFROM,n);if(u<FASTRUN)return Math.min(n-1,Math.floor(m*u/FASTRUN));return Math.min(n-1,m+Math.floor((u-FASTRUN)/SLOWPER))};
 const totAt=(ci,tt)=>{const sp=seasonsAt(tt),n=D.steps.length,i=Math.min(n-1,Math.floor(sp)),f=sp-i,code=D.clubs[ci].code;return lerp(TOT[i][code],TOT[i+1][code],f)};
 const fracRank=(ci,tt)=>{const bi=x=>(D.clubs.length-1-x)*30,me=totAt(ci,tt)+bi(ci);let r=0;D.clubs.forEach((k,j)=>{if(j===ci)return;const d=(totAt(j,tt)+bi(j)-me)/24+.5;r+=cl(d)*cl(d)*(3-2*cl(d))});return r};
 const orderAt=tt=>D.clubs.map((k,i)=>i).sort((a,b)=>(totAt(b,tt)+(D.clubs.length-1-b)*30)-(totAt(a,tt)+(D.clubs.length-1-a)*30));
-const FLOW_SETUP=window.setup;window.setup=async d=>{await FLOW_SETUP(d);RUN=d.run||55;BALLPTS=d.ballPts||70;END=T0+RUN;
+const FLOW_SETUP=window.setup;window.setup=async d=>{await FLOW_SETUP(d);FASTRUN=d.fastRun||55;SLOWPER=d.slowPer||2.3;SLOWFROM=d.slowFrom!=null?d.slowFrom:D.steps.findIndex(s=>s.name.startsWith(d.slowName||'2017'));if(SLOWFROM<0)SLOWFROM=1e9;RUN=FASTRUN+SLOWPER*Math.max(0,D.steps.length-Math.min(SLOWFROM,D.steps.length));BALLPTS=d.ballPts||70;END=T0+RUN;
  BALLS=[];D.clubs.forEach((k,ci)=>{let nxt=BALLPTS;for(let tt=T0;tt<=END+.0001;tt+=.01){while(totAt(ci,tt)>=nxt){BALLS.push({t:tt,ci,k:nxt/BALLPTS,y:hash(nxt*1.7+ci*13)-.5});nxt+=BALLPTS}}});
  SWAPS=[];let po=orderAt(T0).join();for(let tt=T0;tt<=END;tt+=.02){const o=orderAt(tt).join();if(o!==po){SWAPS.push(tt);po=o}}return true};
 window.DUR=()=>T0+RUN+OUT;
 const FLY=.45;
 window.draw=tt=>{NOW=tt;bg();const fin=tt>=END,fe=fin?tt-END:-1,ts=Math.min(tt,END),n=D.steps.length,tc=Math.max(T0,ts);
  t(D.title,W/2,D.titleY??158,D.titleSize??66,"#fff",{a:"center",w:800,shadow:22,maxW:960});
- const sp=Math.min(n-1,Math.floor(seasonsAt(tc)));if(!fin)t(D.steps[sp].name,W/2,262,132,"#fff",{a:"center",w:900,shadow:26,ls:3,maxW:900});
+ const sp=seasonIdx(tc);if(!fin)t(D.steps[sp].name,W/2,262,132,"#fff",{a:"center",w:900,shadow:26,ls:3,maxW:900});
  const tots=D.clubs.map((k,i)=>totAt(i,ts)),maxT=Math.max(...tots),winners=D.clubs.filter((k,i)=>fin&&tots[i]===maxT).map(k=>k);
  const ents=D.clubs.map((k,ci)=>ez((tt-.07*ci)/.6));
  // balls streaming in (drawn behind the rows)
@@ -88,6 +90,7 @@ window.draw=tt=>{NOW=tt;bg();const fin=tt>=END,fe=fin?tt-END:-1,ts=Math.min(tt,E
   g.save();g.translate(-(1-ents[ci])*(500-60*Math.sin(ents[ci]*3.14)),0);
   row(k,y,Math.floor(tots[ci]),Math.min(.5,pulse[ci]*.5),boost,{});
   if(!D.noNames&&tt<T0+2.5){const nal=ez((tt-.07*ci-.3)/.4)*(1-cl((tt-T0-1.8)/.6));if(nal>0)t(k.name.toUpperCase(),tileX(ci)+TILEW/2+30,y+RH/2,58,"#fff",{w:900,al:nal,shadow:18,ls:2,maxW:520})}
+  if(!fin&&sp>=SLOWFROM&&tt>=T0){const gain=Math.round(tots[ci]-TOT[sp][k.code]);t("+"+gain,tileX(ci)+TILEW/2+34,y+RH/2+4,84,"#ffe14d",{w:900,shadow:22,al:ez(1)})}
   g.restore();
   if(fin&&!w){const ex=extent(ci);g.save();g.globalAlpha=.5*ez(fe/.5);g.fillStyle="#2a1b7a";rr(ex.x0-4,y-4,ex.x1-ex.x0+8,RH+8,36);g.fill();g.restore()}});
  if(fin){D.clubs.forEach((k,ci)=>{if(tots[ci]!==maxT)return;const ex=extent(ci),y=rowYc(ci),cx=(ex.x1-TILEW/2),f=cl((fe-.25)/.55),drop=-130*(1-ez(f))+(f>=1?-6*Math.abs(Math.sin((fe-.8)*4))*Math.exp(-(fe-.8)*1.2):0);
