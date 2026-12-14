@@ -161,7 +161,9 @@ async def main(cmd, *args):
         if slot: d = await folder(fr, d, SLOTS[slot])
         up = await upload_local_file(fr, A, d, path, name=name)
         fid = up['id'] if isinstance(up, dict) else getattr(up, 'id', None) or up.data.id
-        if len(args) > 3: await fr.sdk.comments.create(A, fid, data=CreateCommentParamsData(text=f'CAPTION: {args[3]}'))
+        if len(args) > 3 and args[3]: await fr.sdk.comments.create(A, fid, data=CreateCommentParamsData(text=f'CAPTION: {args[3]}'))
+        if len(args) > 5 and args[5]: await attach(fr, fid, args[5], 'COVER (attached)')   # sched ... [slot] <cover>: Harry 14 Dec, every short's cover in its comments
+        elif kind == 'Short Form': print('WARNING: no cover given - every short needs its cover in a COVER comment (pass it as the 6th argument)')
         print('VIEW', f'https://next.frame.io/project/{PROJECT}/view/{fid}')
     elif cmd == 'lib':
         # lib <video> "<name>" <cover> ["caption"]: Short Form/Bank/Last To Win/ (one folder, Harry 14 Dec); a name that matches an
@@ -245,6 +247,11 @@ async def main(cmd, *args):
             elif t == 'version_stack': out = await fr.sdk.version_stacks.copy(A, aid, data=VersionStackCopyParamsData(parent_id=d))
             else: raise SystemExit('cp copies files and version stacks only')
             print('copied', t, r.name, '->', dest, getattr(getattr(out, 'data', None), 'id', ''))
+            nid = getattr(getattr(out, 'data', None), 'id', '')
+            if t == 'file' and nid and r.name.lower().endswith(('.mp4', '.mov')):   # a copied short must keep its cover (Harry 14 Dec: the Monday 011 copy lost it)
+                await asyncio.sleep(3); ok = False
+                async for c in await fr.sdk.comments.index(A, nid): ok = ok or c.text.startswith('COVER')
+                if not ok: print('WARNING: the copy has no COVER comment - attach it: attach', nid, '<cover file>')
     elif cmd == 'stack':     # stack <old id> <new id>: put a new version on top of the old file/stack (same folder)
         told, rold = await kind_of(fr, kb, args[0]); tnew, rnew = await kind_of(fr, kb, args[1]); assert tnew == 'file'
         if told == 'version_stack': await fr.sdk.files.move(A, args[1], data=FileMoveParamsData(parent_id=args[0])); print('added', rnew.name, 'on top of', rold.name)
@@ -275,6 +282,8 @@ async def main(cmd, *args):
             up = await upload_local_file(fr, A, d, args[0], name=name)
             fid = up['id'] if isinstance(up, dict) else getattr(up, 'id', None) or up.data.id
             print('UP', name, f'https://next.frame.io/project/{PROJECT}/view/{fid}')
+    elif cmd == 'attach':    # attach <file id> <picture> ["text"]: a picture in a comment (a short's cover: text defaults to "COVER (attached)")
+        await attach(fr, args[0], args[1], args[2] if len(args) > 2 else 'COVER (attached)'); print('attached', args[1], '->', args[0])
     elif cmd == 'link':
         aid, t = await find(fr, kb, args[0]); print('SHARE', await share(fr, aid, args[0].split('/')[-1]))
     elif cmd == 'resolve':
@@ -289,4 +298,4 @@ async def main(cmd, *args):
         await fr.sdk.comments.update(A, args[0], data=UpdateCommentParamsData(completed=True))
         print('ticked', args[0])
 
-asyncio.run(main(*sys.argv[1:]))
+if __name__ == "__main__": asyncio.run(main(*sys.argv[1:]))
