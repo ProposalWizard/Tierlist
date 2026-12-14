@@ -1,4 +1,25 @@
-# Video codes and file names (Harry, 9 Dec 2026)
+# Video codes, file names and folders (Harry, 9 and 14 Dec 2026) - READ BEFORE NAMING OR FILING ANY VIDEO
+
+## The rules (14 Dec 2026, they replace anything below that disagrees)
+1. **Every single video gets its own 3-digit code, in the order it was made.** Even videos of the same idea or series (every last-to-win
+   video has its own code). Harry: "EVERY single video gets its own code - in chronological order of creation".
+2. **Shorts and long form count separately.** Shorts: `docs/marketing/videos/short-codes.json` (001 = The Haaland Paradox short ...).
+   Long form: the register at the bottom of this file. The folder says which one it is.
+3. **A new video takes the next free number. A new version never takes a number:** it keeps the code, its v goes up, and it goes ON TOP of
+   the old file in Frame.io (a version stack) - never a new file beside it, never a new folder.
+4. **File name: `<code> - <Title> - v<n>.<ext>`**, e.g. `024 - Premier League Winner - v1.mp4`. Plain title, no "Short"/"Long", no "9x16",
+   no hook names, no build folder names (v56...), no FINAL/READY/POSTED, no times. Harry: "the naming convention sucks ... too confusing".
+5. **Platform only when it is platform-specific:** `... - v1 - FB.mp4` (FB, IG, TT, YT). Most go everywhere; add it only when Harry says.
+6. **Covers live in the video's comments** (a "COVER" comment with the image attached: `frameio_kib.py` `attach()`), never as a file beside it.
+   The caption is a "CAPTION:" comment.
+7. **Folders, Short Form:** `Short Form/Bank/<series>/` = made, not live; `Short Form/Archive/<series>/` = live. A series keeps its own
+   sub-folders when it moves (Last To Win/<Competition>/). Series, not one folder per video: "Roblox AI Animations" (The Keeper Town +
+   The Match Never Ends), "Last To Win" (per competition inside), "Races", "Secretly The Best", "Squad Value", "The Maze". No "Not used".
+8. **Upload Schedule:** one, top-level. `Upload Schedule/Monday 14th December 2026/{Long Form (YouTube), Short Form, Statics}/`;
+   if a type has several posts that day: `Slot 1 - Morning`, `Slot 2 - Afternoon`, `Slot 3 - Evening` inside it. Only the FINAL version
+   goes in the schedule (a copy of the video, same name).
+
+## Older notes (9 Dec)
 
 Harry: "instead of calling it Haaland Short B, just call it what the video is named. And then the clock hook is a type of hook. So we need to have a naming convention across everything ... give each video a code ... three digit codes ... 001."
 

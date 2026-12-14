@@ -13,7 +13,7 @@ Run with the frameio-mcp python (needs the Frame.io login: skill `frameio-login`
                                      a name that starts the same as an old one, up to " - vN", stacks on it
   $PY $T sched <YYYY-MM-DD> <file> "<Name>" ["caption"] [slot]   a static into Knowitball/Upload Schedule/<date>/
                                      (Harry, 12 Dec 2026), the caption as a comment starting "CAPTION:"
-  $PY $T lib <video> "<Name>" <cover> ["caption"]   a last-to-win video and its cover into
+  $PY $T lib <video> "<code> - <Title> - v<n>.mp4" <cover> ["caption"] ["<Competition>"]   a last-to-win video and its cover into
                                      Knowitball/Short Form/Bank/Last To Win/<Competition>/<Bucket>/ (Harry, 14 Dec 2026); the cover
                                      sits beside the video as "<Name> - COVER", the caption is a "CAPTION:" comment on the video
   $PY $T todo                         every open comment (not ticked done) in Knowitball
@@ -169,6 +169,7 @@ async def main(cmd, *args):
         from frameio.comments import CreateCommentParamsData
         video, name, cov = args[:3]
         d = await folder(fr, await folder(fr, await folder(fr, kb, 'Short Form'), 'Bank'), 'Last To Win')
+        if len(args) > 4 and args[4]: d = await folder(fr, d, args[4])        # the competition folder (Harry 14 Dec: folders inside Last To Win)
         old = None
         async for a in await fr.sdk.folders.index(A, d):
             if a.type in ('file', 'version_stack') and key(a.name) == key(name): old = a

@@ -1,0 +1,97 @@
+{
+ "_note": "short-form codes, in the order the videos were made (Harry 14 Dec 2026); new video = next number, new version = same number",
+ "codes": {
+  "001": {
+   "key": "haaland-paradox-short",
+   "title": "The Haaland Paradox"
+  },
+  "002": {
+   "key": "ucl-scorers-race",
+   "title": "UCL Top Scorers Race"
+  },
+  "003": {
+   "key": "secretly-best-gyokeres",
+   "title": "Secretly The Best (Gyokeres)"
+  },
+  "004": {
+   "key": "keeper-town",
+   "title": "The Keeper Town"
+  },
+  "005": {
+   "key": "match-never-ends",
+   "title": "The Match Never Ends"
+  },
+  "006": {
+   "key": "pl-last-to-stay-v51",
+   "title": "Premier League Last To Stay"
+  },
+  "007": {
+   "key": "dele-alli-short",
+   "title": "Dele Alli 2016-17"
+  },
+  "008": {
+   "key": "squad-value-city-chelsea",
+   "title": "Squad Value City v Chelsea"
+  },
+  "009": {
+   "key": "city-chelsea-3-3-short",
+   "title": "City 3-3 Chelsea"
+  },
+  "010": {
+   "key": "maze-96-clubs",
+   "title": "The Maze (96 Clubs vs VAR)"
+  },
+  "011": {
+   "key": "ltw:premier-league-relegated-man-united",
+   "title": "Premier League Relegation (Man United)"
+  },
+  "012": {
+   "key": "ltw:premier-league-relegated-arsenal",
+   "title": "Premier League Relegation (Arsenal)"
+  },
+  "013": {
+   "key": "ltw:premier-league-relegated-liverpool",
+   "title": "Premier League Relegation (Liverpool)"
+  },
+  "014": {
+   "key": "ltw:premier-league-relegated-man-city",
+   "title": "Premier League Relegation (Man City)"
+  },
+  "015": {
+   "key": "ltw:la-liga-relegated",
+   "title": "La Liga Relegation"
+  },
+  "016": {
+   "key": "ltw:serie-a-relegated",
+   "title": "Serie A Relegation"
+  },
+  "017": {
+   "key": "ltw:bundesliga-relegated",
+   "title": "Bundesliga Relegation"
+  },
+  "018": {
+   "key": "ltw:ligue-1-relegated",
+   "title": "Ligue 1 Relegation"
+  },
+  "019": {
+   "key": "ltw:europe-giants-relegated",
+   "title": "Europe's Giants Relegation"
+  },
+  "020": {
+   "key": "ltw:premier-league-sacked",
+   "title": "Premier League Manager Sacked"
+  },
+  "021": {
+   "key": "ltw:premier-league-points-deduction",
+   "title": "Premier League 100 Point Deduction"
+  },
+  "022": {
+   "key": "ltw:premier-league-saudi",
+   "title": "Premier League Saudi Takeover"
+  },
+  "023": {
+   "key": "ltw:championship-promoted",
+   "title": "Championship Promoted"
+  }
+ }
+}
