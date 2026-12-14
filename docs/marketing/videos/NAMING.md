@@ -35,6 +35,9 @@ e.g. `001 - The Haaland Paradox - Short - Clock hook - v3 - 9x16.mp4`
 | 008 | The Slip Part 2 (Why Is Bellingham Always On The Floor?) | v55-slip-part2 | not yet | yes |
 | 009 | The Mbappe Chop | v56-mbappe-chop | not yet | yes |
 | 010 | Raphinha Top Goalscorer In Europe | v32-raphinha-explainer | yes | yes |
+| 011 | Secretly The Best (Gyokeres) (was 002 on its file, a clash; renamed 14 Dec) | v48-secretly-best | yes | no |
+| 012 | The Keeper Town (Roblox AI Animations series; was 003 on its file) | v46-keeper-town | yes | no |
+| 013 | The Match Never Ends (Roblox AI Animations series; was 004 on its file) | v47-match-never-ends | yes | no |
 
 
 Codes 005-010 written down 14 Dec 2026 from the names already on Frame.io. 004 is not in this register: check before reusing it (a short-form file uses 004).
