@@ -2,8 +2,8 @@
  "tab": "v56 Mbappé chop",
  "video": "Why Does Everyone Fall For The Mbappé Chop? (long, about 3 min)",
  "slug": "v56-mbappe-chop",
- "media": ".recordings/thumbs/v56-mbappe-chop",
- "note": "Mbappé is the most clicked face of the three. The feed around this video is full of skill compilations, so ours must say 'why', not 'watch'. No tactic drawings: the face and two or three words carry it.",
+ "media": ".recordings/thumbs/v56-mbappe-chop/lab",
+ "note": "Rebuilt 14 Dec with the thumbnail-lab skill: niche research first, then R1 copies of our Cunha thumbnail (6.2%), R2 exact copies of the niche's winners, R3 the words. R0 is the first freestyle round, kept for comparison. Rows: 4 real niche videos around ours, a different 4 every row. No Higgsfield, no AI faces.",
  "titles": [
   {
    "text": "Why Does Everyone Fall For The Mbappé Chop?",
@@ -39,8 +39,252 @@
  "len": "3:03",
  "thumbs": [
   {
+   "id": "c1",
+   "idea": "R1: Cunha copy, faithful: white sticker edge kept. Copies: thumb_C.jpg (6.2%) pixel layout.",
+   "text": [
+    {
+     "t": "THE MBAPPÉ|CHOP"
+    },
+    {
+     "t": "EXPLAINED"
+    }
+   ],
+   "made_by": "docs/marketing/videos/v56-mbappe-chop/thumbs/build.py"
+  },
+  {
+   "id": "c2",
+   "idea": "R1: Cunha copy, no sticker edge (house rule). Copies: thumb_C.jpg.",
+   "text": [
+    {
+     "t": "THE MBAPPÉ|CHOP"
+    },
+    {
+     "t": "EXPLAINED"
+    }
+   ],
+   "made_by": "docs/marketing/videos/v56-mbappe-chop/thumbs/build.py"
+  },
+  {
+   "id": "c3",
+   "idea": "R1: Cunha copy, France running photo (action, bigger face). Copies: thumb_C.jpg.",
+   "text": [
+    {
+     "t": "THE MBAPPÉ|CHOP"
+    },
+    {
+     "t": "EXPLAINED"
+    }
+   ],
+   "made_by": "docs/marketing/videos/v56-mbappe-chop/thumbs/build.py"
+  },
+  {
+   "id": "c4",
+   "idea": "R1: Cunha copy, laughing Mbappé (he is laughing at the defender). Copies: thumb_C.jpg.",
+   "text": [
+    {
+     "t": "THE MBAPPÉ|CHOP"
+    },
+    {
+     "t": "EXPLAINED"
+    }
+   ],
+   "made_by": "docs/marketing/videos/v56-mbappe-chop/thumbs/build.py"
+  },
+  {
+   "id": "c5",
+   "idea": "R1: Cunha copy, our 3D fall as a panel behind the real face. Copies: thumb_C.jpg + thumb_A (pitch).",
+   "text": [
+    {
+     "t": "THE MBAPPÉ|CHOP"
+    },
+    {
+     "t": "EXPLAINED"
+    }
+   ],
+   "made_by": "docs/marketing/videos/v56-mbappe-chop/thumbs/build.py"
+  },
+  {
+   "id": "c6",
+   "idea": "R1: Cunha copy, huge cold-stare face instead of the full body. Copies: thumb_C.jpg + 'huge face' (counts: 14,530 views a day).",
+   "text": [
+    {
+     "t": "THE MBAPPÉ|CHOP"
+    },
+    {
+     "t": "EXPLAINED"
+    }
+   ],
+   "made_by": "docs/marketing/videos/v56-mbappe-chop/thumbs/build.py"
+  },
+  {
+   "id": "r1",
+   "idea": "R2: Copy BEYOND THE NINETY (132x subs): scene, sides smeared, yellow underline. Copies: xjlpTj2dO2Q 'WHY NOBODY COULD STOP HIM'.",
+   "text": [
+    {
+     "t": "WHY EVERYONE"
+    },
+    {
+     "t": "FALLS"
+    }
+   ],
+   "made_by": "docs/marketing/videos/v56-mbappe-chop/thumbs/build.py"
+  },
+  {
+   "id": "r2",
+   "idea": "R2: Copy CHEAT CODE (87k): two huge faces, word split left and right. Copies: IB4UynR66no 'CHEAT CODE'.",
+   "text": [
+    {
+     "t": "SAME"
+    },
+    {
+     "t": "MOVE"
+    }
+   ],
+   "made_by": "docs/marketing/videos/v56-mbappe-chop/thumbs/build.py"
+  },
+  {
+   "id": "r3",
+   "idea": "R2: Copy Godtier 'PERFECT FIT' (14x): two players, target ring on the badge. Copies: Vtn4lbljqTc 'PERFECT FIT'.",
+   "text": [
+    {
+     "t": "SAME"
+    },
+    {
+     "t": "CHOP"
+    }
+   ],
+   "made_by": "docs/marketing/videos/v56-mbappe-chop/thumbs/build.py"
+  },
+  {
+   "id": "r4",
+   "idea": "R2: Copy The Football Story (30x): huge face left, two-line claim, red rule. Copies: Sr_DxA03qyc 'HE IS F*CKED'.",
+   "text": [
+    {
+     "t": "THEY ALL"
+    },
+    {
+     "t": "FALL"
+    }
+   ],
+   "made_by": "docs/marketing/videos/v56-mbappe-chop/thumbs/build.py"
+  },
+  {
+   "id": "r5",
+   "idea": "R2: Copy The Pressing Question (15x): one giant word behind the head. Copies: eKbS6eEhDCQ 'ABSURD'.",
+   "text": [
+    {
+     "t": "CHOP"
+    }
+   ],
+   "made_by": "docs/marketing/videos/v56-mbappe-chop/thumbs/build.py"
+  },
+  {
+   "id": "r6",
+   "idea": "R2: Copy Number 9 (37x): the match picture, words across the top. Copies: pSDzZXdJqo4 'WHEN HE WAS SCARY'.",
+   "text": [
+    {
+     "t": "WHY THEY ALL FALL"
+    }
+   ],
+   "made_by": "docs/marketing/videos/v56-mbappe-chop/thumbs/build.py"
+  },
+  {
+   "id": "r7",
+   "idea": "R2: Copy RA Explained (216x): black, our 3D drawings in labelled cells. Copies: eqvDKwsWBrc 'Every shot explained'.",
+   "text": [
+    {
+     "t": "THE RUN"
+    },
+    {
+     "t": "THE TOUCH"
+    },
+    {
+     "t": "THE FEET"
+    },
+    {
+     "t": "THE FALL"
+    }
+   ],
+   "made_by": "docs/marketing/videos/v56-mbappe-chop/thumbs/build.py"
+  },
+  {
+   "id": "r8",
+   "idea": "R2: Copy ZTH 'THE TRICK' (373k): the feet circled, arrow, face right. Copies: g6KL4pQ2wfc 'THE TRICK'.",
+   "text": [
+    {
+     "t": "THE"
+    },
+    {
+     "t": "CHOP"
+    }
+   ],
+   "made_by": "docs/marketing/videos/v56-mbappe-chop/thumbs/build.py"
+  },
+  {
+   "id": "r9",
+   "idea": "R2: Copy Tifo (navy, grey photo, yellow blocks): the channel-style explainer. Copies: Tifo Football house style.",
+   "text": [
+    {
+     "t": "THE CHOP"
+    },
+    {
+     "t": "EVERYONE FALLS FOR"
+    }
+   ],
+   "made_by": "docs/marketing/videos/v56-mbappe-chop/thumbs/build.py"
+  },
+  {
+   "id": "w1",
+   "idea": "R3: Cunha layout, words: EVERYONE FALLS. Copies: c3.",
+   "text": [
+    {
+     "t": "EVERYONE|FALLS"
+    },
+    {
+     "t": "FOR THIS"
+    }
+   ],
+   "made_by": "docs/marketing/videos/v56-mbappe-chop/thumbs/build.py"
+  },
+  {
+   "id": "w2",
+   "idea": "R3: Cunha layout, words: THE CHOP + ON THE FLOOR. Copies: c3.",
+   "text": [
+    {
+     "t": "THE|CHOP"
+    },
+    {
+     "t": "ON THE FLOOR"
+    }
+   ],
+   "made_by": "docs/marketing/videos/v56-mbappe-chop/thumbs/build.py"
+  },
+  {
+   "id": "w3",
+   "idea": "R3: Cunha layout, words: NOT HIS MOVE (the Ronaldo twist). Copies: c3.",
+   "text": [
+    {
+     "t": "NOT HIS|MOVE?"
+    },
+    {
+     "t": "THE CHOP"
+    }
+   ],
+   "made_by": "docs/marketing/videos/v56-mbappe-chop/thumbs/build.py"
+  },
+  {
+   "id": "w4",
+   "idea": "R3: Cunha layout, no words but the name: THE MBAPPÉ CHOP, no box. Copies: c3.",
+   "text": [
+    {
+     "t": "THE|MBAPPÉ|CHOP"
+    }
+   ],
+   "made_by": "docs/marketing/videos/v56-mbappe-chop/thumbs/build.py"
+  },
+  {
    "id": "a_everyone_falls",
-   "idea": "The cold stare, huge, + the title's promise in 2 words",
+   "idea": "R0, first freestyle round (no research): The cold stare, huge, + the title's promise in 2 words",
    "bg": [
     "#2a0f4f",
     "#07030f"
@@ -75,7 +319,7 @@
   },
   {
    "id": "b_too_easy",
-   "idea": "Mbappé laughing: the joke is on the defender",
+   "idea": "R0, first freestyle round (no research): Mbappé laughing: the joke is on the defender",
    "bg": [
     "#5b2bd6",
     "#1a0640"
@@ -111,7 +355,7 @@
   },
   {
    "id": "c_one_touch",
-   "idea": "Grey face on hot red: loud colour, the move in 2 words",
+   "idea": "R0, first freestyle round (no research): Grey face on hot red: loud colour, the move in 2 words",
    "bg": "#d0161f",
    "layers": [
     {
@@ -136,7 +380,7 @@
   },
   {
    "id": "d_whose_move",
-   "idea": "Two real faces, Mbappé and Ronaldo: the twist as a question",
+   "idea": "R0, first freestyle round (no research): Two real faces, Mbappé and Ronaldo: the twist as a question",
    "bg": [
     "#0e1116",
     "#020304"
@@ -170,7 +414,7 @@
   },
   {
    "id": "e_not_his",
-   "idea": "Ronaldo's face only, NOT MBAPPÉ'S: the payoff, said first",
+   "idea": "R0, first freestyle round (no research): Ronaldo's face only, NOT MBAPPÉ'S: the payoff, said first",
    "bg": [
     "#0b2a5c",
     "#02060f"
@@ -204,7 +448,7 @@
   },
   {
    "id": "f_why",
-   "idea": "Extreme crop on the eyes + one giant WHY?",
+   "idea": "R0, first freestyle round (no research): Extreme crop on the eyes + one giant WHY?",
    "bg": "#000000",
    "layers": [
     {
@@ -237,7 +481,7 @@
   },
   {
    "id": "g_cant_stop",
-   "idea": "Laughing face on Madrid white-and-gold: a light thumbnail in a dark feed",
+   "idea": "R0, first freestyle round (no research): Laughing face on Madrid white-and-gold: a light thumbnail in a dark feed",
    "bg": [
     "#f4f1e8",
     "#d9cfae"
@@ -271,7 +515,7 @@
   },
   {
    "id": "h_down",
-   "idea": "Black ground, the laugh, a red DOWN. stamp: what happens to the defender",
+   "idea": "R0, first freestyle round (no research): Black ground, the laugh, a red DOWN. stamp: what happens to the defender",
    "bg": "#08080a",
    "layers": [
     {
@@ -298,7 +542,7 @@
   },
   {
    "id": "i_gone_under",
-   "idea": "One giant word filling half the frame (the script: ONE STEP, GONE)",
+   "idea": "R0, first freestyle round (no research): One giant word filling half the frame (the script: ONE STEP, GONE)",
    "bg": [
     "#12a150",
     "#043b1c"
@@ -339,7 +583,7 @@
   },
   {
    "id": "j_speed_trap",
-   "idea": "Face left, words right: the reverse layout, the video's chapter name",
+   "idea": "R0, first freestyle round (no research): Face left, words right: the reverse layout, the video's chapter name",
    "bg": [
     "#ff7a00",
     "#b32d00"
@@ -369,16 +613,54 @@
  ],
  "top3": [
   {
-   "id": "a_everyone_falls",
-   "reason": "The biggest, sharpest face of the set and the title's promise in 2 yellow words; purple is not a colour the skill-video feed uses."
+   "id": "c4",
+   "reason": "Our Cunha thumbnail copied exactly (6.2%, black, words top left, green box), with the only Real Madrid photo that has emotion: he laughs, the defender is on the floor. Dark ground is the strongest count here (25x subs). Weakness: 4 words. Fix if it stalls: w4 (no box)."
   },
   {
-   "id": "b_too_easy",
-   "reason": "The only real emotion in our Mbappé photos (a laugh), and a yellow box that still reads at 360 px."
+   "id": "r2",
+   "reason": "Copy of CHEAT CODE (87K): two huge faces, one word each side. Two faces are 5,820 views a day in the counts, and it sells the Ronaldo twist. Pairs with title 3. Weakness: Ronaldo is in a Portugal shirt. Fix: a Madrid photo of Ronaldo's face."
   },
   {
-   "id": "d_whose_move",
-   "reason": "Two famous faces make a stranger ask 'why both?'; pairs with the Ronaldo title and is unlike every compilation thumbnail in the feed."
+   "id": "r4",
+   "reason": "Copy of The Football Story (30x subs): a huge face and a two-line claim in red and white. Huge faces are the best count here (14,530 views a day). Weakness: the face is in France kit. Fix: a Real Madrid close-up."
   }
- ]
+ ],
+ "niche": {
+  "pools": [
+   "niche",
+   "outliers"
+  ],
+  "per_pool": [
+   30,
+   15
+  ],
+  "n": 4,
+  "search": "raw/00.json",
+  "query": "mbappe chop",
+  "at": 2,
+  "date": "14 Dec 2026",
+  "rows": 10,
+  "sheets": {
+   "niche": "Top 30 of the niche (Mbappé, the chop, skills explained, why defenders can't stop X), by views a day",
+   "outliers": "Top 30 by views per subscriber (channels with 300+ subs): the videos that beat their channel size",
+   "format": "The same format outside football (flops, ankle breakers, crossovers explained)"
+  },
+  "findings": [
+   "390 long videos from 32 searches (Apify, 14 Dec). 297 are on topic, median 126,604 views and 183 views a day; 35 of them are under 30 days old.",
+   "Counted by hand on the 59 on-topic videos in the top 80 by views a day (counts.json). Kind: presenter on camera 19 (median 0.64x subs), match frame 23 (2.88x), real photo cut-out 6 (9.04x), two faces 6 (3.71x), drawn 5 (6.57x).",
+   "Words: none 24 (2.88x), 1-3 words 24 (2.04x), 4 or more 11 (0.47x). Huge face: 4 videos, 14,530 views a day. Rings and arrows: 11, median 0.5x subs against 2.75x without. A question on the picture: 4, 1.02x against 2.38x. A number: 10, 0.84x against 2.6x.",
+   "Dark ground: 4 videos, 18,437 views a day, 25.4x subs (our Cunha one is one of them). Faceless channels: 8 videos, median 30.25x subs against 1.56x for everyone else.",
+   "The ones that beat their channel: RA Explained 216x (drawn cells on black), Football Elevation 128x (drawn cells on white), BEYOND THE NINETY 132x (scene, sides smeared, yellow underline), our Cunha 47x, Number 9 37x (match frame, words on top), The Football Story 30x (huge face, two-line red and white claim), Godtier 14x (two players, target ring), The Pressing Question 15x (one giant word behind the head).",
+   "Exact search 'mbappe chop': the top 20 are FIFA clips, shorts-style compilations and tutorials. No explainer. Nobody answers 'why'."
+  ],
+  "brief": [
+   "Start from our Cunha thumbnail (thumb_C, 6.2%): black ground, the player cut out on the right, 1-3 big white words top left, one green box.",
+   "Real Madrid kit where we can (the chop was for Real Madrid). Real photos only, no AI faces, no white sticker edge (one faithful copy keeps it, as a test).",
+   "1-3 words. Never 4 or more (0.47x). No rings, arrows or numbers on the top picks (all below the median here).",
+   "Face big: a huge face or a full body as big as Cunha's.",
+   "Copy the niche winners exactly (layout, crop, word place) with our player and words: CHEAT CODE, HE IS F*CKED, ABSURD, Number 9, BEYOND THE NINETY, RA Explained, ZTH.",
+   "Our 3D drawings are for tests only: Harry, 12 Dec, 'no 3d models in thumb'.",
+   "Test every option at 360 px between 4 real niche videos, a different 4 each row, and in the real 'mbappe chop' search page."
+  ]
+ }
 }
