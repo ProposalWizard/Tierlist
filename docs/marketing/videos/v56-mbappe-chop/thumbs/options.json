@@ -1,0 +1,116 @@
+[
+ {
+  "id": "c1",
+  "r": "R1",
+  "idea": "Cunha copy, faithful: white sticker edge kept",
+  "copies": "thumb_C.jpg (6.2%) pixel layout"
+ },
+ {
+  "id": "c2",
+  "r": "R1",
+  "idea": "Cunha copy, no sticker edge (house rule)",
+  "copies": "thumb_C.jpg"
+ },
+ {
+  "id": "c3",
+  "r": "R1",
+  "idea": "Cunha copy, France running photo (action, bigger face)",
+  "copies": "thumb_C.jpg"
+ },
+ {
+  "id": "c4",
+  "r": "R1",
+  "idea": "Cunha copy, laughing Mbappé (he is laughing at the defender)",
+  "copies": "thumb_C.jpg"
+ },
+ {
+  "id": "c5",
+  "r": "R1",
+  "idea": "Cunha copy, our 3D fall as a panel behind the real face",
+  "copies": "thumb_C.jpg + thumb_A (pitch)"
+ },
+ {
+  "id": "c6",
+  "r": "R1",
+  "idea": "Cunha copy, huge cold-stare face instead of the full body",
+  "copies": "thumb_C.jpg + 'huge face' (counts: 14,530 views a day)"
+ },
+ {
+  "id": "r1",
+  "r": "R2",
+  "idea": "Copy BEYOND THE NINETY (132x subs): scene, sides smeared, yellow underline",
+  "copies": "xjlpTj2dO2Q 'WHY NOBODY COULD STOP HIM'"
+ },
+ {
+  "id": "r2",
+  "r": "R2",
+  "idea": "Copy CHEAT CODE (87k): two huge faces, word split left and right",
+  "copies": "IB4UynR66no 'CHEAT CODE'"
+ },
+ {
+  "id": "r3",
+  "r": "R2",
+  "idea": "Copy Godtier 'PERFECT FIT' (14x): two players, target ring on the badge",
+  "copies": "Vtn4lbljqTc 'PERFECT FIT'"
+ },
+ {
+  "id": "r4",
+  "r": "R2",
+  "idea": "Copy The Football Story (30x): huge face left, two-line claim, red rule",
+  "copies": "Sr_DxA03qyc 'HE IS F*CKED'"
+ },
+ {
+  "id": "r5",
+  "r": "R2",
+  "idea": "Copy The Pressing Question (15x): one giant word behind the head",
+  "copies": "eKbS6eEhDCQ 'ABSURD'"
+ },
+ {
+  "id": "r6",
+  "r": "R2",
+  "idea": "Copy Number 9 (37x): the match picture, words across the top",
+  "copies": "pSDzZXdJqo4 'WHEN HE WAS SCARY'"
+ },
+ {
+  "id": "r7",
+  "r": "R2",
+  "idea": "Copy RA Explained (216x): black, our 3D drawings in labelled cells",
+  "copies": "eqvDKwsWBrc 'Every shot explained'"
+ },
+ {
+  "id": "r8",
+  "r": "R2",
+  "idea": "Copy ZTH 'THE TRICK' (373k): the feet circled, arrow, face right",
+  "copies": "g6KL4pQ2wfc 'THE TRICK'"
+ },
+ {
+  "id": "r9",
+  "r": "R2",
+  "idea": "Copy Tifo (navy, grey photo, yellow blocks): the channel-style explainer",
+  "copies": "Tifo Football house style"
+ },
+ {
+  "id": "w1",
+  "r": "R3",
+  "idea": "Cunha layout, words: EVERYONE FALLS",
+  "copies": "c3"
+ },
+ {
+  "id": "w2",
+  "r": "R3",
+  "idea": "Cunha layout, words: THE CHOP + ON THE FLOOR",
+  "copies": "c3"
+ },
+ {
+  "id": "w3",
+  "r": "R3",
+  "idea": "Cunha layout, words: NOT HIS MOVE (the Ronaldo twist)",
+  "copies": "c3"
+ },
+ {
+  "id": "w4",
+  "r": "R3",
+  "idea": "Cunha layout, no words but the name: THE MBAPPÉ CHOP, no box",
+  "copies": "c3"
+ }
+]

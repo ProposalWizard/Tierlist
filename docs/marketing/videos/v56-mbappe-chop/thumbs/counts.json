@@ -1,0 +1,223 @@
+{
+ "n": 59,
+ "kind": {
+  "drawn": {
+   "n": 5,
+   "views": 369979,
+   "per_day": 3662.5,
+   "x_subs": 6.57
+  },
+  "frame": {
+   "n": 23,
+   "views": 2028743,
+   "per_day": 3681.7,
+   "x_subs": 2.88
+  },
+  "photo": {
+   "n": 6,
+   "views": 230836.0,
+   "per_day": 4703.85,
+   "x_subs": 9.04
+  },
+  "presenter": {
+   "n": 19,
+   "views": 2516131,
+   "per_day": 2097.3,
+   "x_subs": 0.64
+  },
+  "two": {
+   "n": 6,
+   "views": 538848.5,
+   "per_day": 5820.25,
+   "x_subs": 3.71
+  }
+ },
+ "words": {
+  "0": {
+   "n": 24,
+   "views": 1904338.0,
+   "per_day": 3528.55,
+   "x_subs": 2.88
+  },
+  "1-3": {
+   "n": 24,
+   "views": 1522754.5,
+   "per_day": 2923.15,
+   "x_subs": 2.04
+  },
+  "4+": {
+   "n": 11,
+   "views": 1094478,
+   "per_day": 3836.3,
+   "x_subs": 0.47
+  }
+ },
+ "face": {
+  "big": {
+   "n": 13,
+   "views": 373653,
+   "per_day": 5545.9,
+   "x_subs": 0.52
+  },
+  "huge": {
+   "n": 4,
+   "views": 321009.0,
+   "per_day": 14530.35,
+   "x_subs": 2.91
+  },
+  "none": {
+   "n": 16,
+   "views": 2102226.5,
+   "per_day": 1751.9,
+   "x_subs": 1.18
+  },
+  "small": {
+   "n": 26,
+   "views": 2626518.0,
+   "per_day": 3538.15,
+   "x_subs": 2.68
+  }
+ },
+ "ring_or_arrow": {
+  "false": {
+   "n": 48,
+   "views": 1827011.0,
+   "per_day": 3672.1,
+   "x_subs": 2.75
+  },
+  "true": {
+   "n": 11,
+   "views": 1094478,
+   "per_day": 2103.8,
+   "x_subs": 0.5
+  }
+ },
+ "question": {
+  "false": {
+   "n": 55,
+   "views": 1696241,
+   "per_day": 3394.6,
+   "x_subs": 2.38
+  },
+  "true": {
+   "n": 4,
+   "views": 1047563.5,
+   "per_day": 2601.75,
+   "x_subs": 1.02
+  }
+ },
+ "number": {
+  "false": {
+   "n": 49,
+   "views": 1094478,
+   "per_day": 3681.7,
+   "x_subs": 2.6
+  },
+  "true": {
+   "n": 10,
+   "views": 2857432.0,
+   "per_day": 1780.05,
+   "x_subs": 0.84
+  }
+ },
+ "dark_ground": {
+  "false": {
+   "n": 55,
+   "views": 1556203,
+   "per_day": 3089.0,
+   "x_subs": 1.8
+  },
+  "true": {
+   "n": 4,
+   "views": 233946.5,
+   "per_day": 18437.4,
+   "x_subs": 25.42
+  }
+ },
+ "faceless_channel": {
+  "false": {
+   "n": 51,
+   "views": 1696241,
+   "per_day": 2760.0,
+   "x_subs": 1.56
+  },
+  "true": {
+   "n": 8,
+   "views": 173373.5,
+   "per_day": 5718.5,
+   "x_subs": 30.25
+  }
+ },
+ "best_x_subs": [
+  [
+   67,
+   "RA Explained",
+   "Every Major Football Shot Explained In 6 Minutes",
+   241687,
+   215.79
+  ],
+  [
+   37,
+   "Football Elevation",
+   "Every Type of Football Shot Explained In 8 Minutes!",
+   2330364,
+   128.04
+  ],
+  [
+   2,
+   "KNOWITBALL",
+   "Why Does Cunha Fall When He Shoots? (It's On Purpose)",
+   226206,
+   47.42
+  ],
+  [
+   22,
+   "Number 9",
+   "The Day Kylian Mbappé Made An Entire Country Shiver",
+   4442004,
+   37.02
+  ],
+  [
+   5,
+   "The Football Story",
+   "Bukayo Saka's Career is Falling Apart",
+   79558,
+   30.25
+  ],
+  [
+   6,
+   "Madrid Army",
+   "Kylian Mbappe Top PERFORMANCE vs Arsenal",
+   104151,
+   23.78
+  ],
+  [
+   24,
+   "MNcompsJR2",
+   "When Kylian Mbappé Hits TOP SPEED",
+   11731509,
+   23.56
+  ],
+  [
+   26,
+   "GOAT",
+   "When Players Were Asked About Neymar Jr...",
+   1421929,
+   18.21
+  ],
+  [
+   15,
+   "Messi TheBoss",
+   "20 Lionel Messi Dribbles That Shocked The World | HD",
+   27492042,
+   17.74
+  ],
+  [
+   27,
+   "The Pressing Question",
+   "Why Nobody Can Stop Arda Güler",
+   103651,
+   14.66
+  ]
+ ]
+}
