@@ -1,0 +1,80 @@
+{
+ "id": "richest-players",
+ "competition": "Players",
+ "bucket": "Richest",
+ "theme": "ballon-dor",
+ "mode": "win",
+ "title": [
+  "FOOTBALL'S 10 HIGHEST PAID",
+  "LAST TO STAY GETS £1 BILLION"
+ ],
+ "end_pill": "THE £1 BILLION CONTRACT!",
+ "teams": [
+  {
+   "name": "RONALDO",
+   "img": "faces/cristiano-ronaldo.png",
+   "kind": "face"
+  },
+  {
+   "name": "MESSI",
+   "img": "faces/lionel-messi.png",
+   "kind": "face"
+  },
+  {
+   "name": "MBAPPÉ",
+   "img": "faces/kylian-mbappe.png",
+   "kind": "face"
+  },
+  {
+   "name": "HAALAND",
+   "img": "faces/erling-haaland.png",
+   "kind": "face"
+  },
+  {
+   "name": "VINÍCIUS",
+   "img": "faces/vinicius-junior.png",
+   "kind": "face"
+  },
+  {
+   "name": "YAMAL",
+   "img": "faces/lamine-yamal.png",
+   "kind": "face"
+  },
+  {
+   "name": "MANÉ",
+   "img": "faces/sadio-mane.png",
+   "kind": "face"
+  },
+  {
+   "name": "BELLINGHAM",
+   "img": "faces/jude-bellingham.png",
+   "kind": "face"
+  },
+  {
+   "name": "KANE",
+   "img": "faces/harry-kane.png",
+   "kind": "face"
+  },
+  {
+   "name": "SALAH",
+   "img": "faces/mohamed-salah.png",
+   "kind": "face"
+  }
+ ],
+ "last": [],
+ "late": [
+  "RONALDO",
+  "MESSI",
+  "MBAPPÉ",
+  "HAALAND"
+ ],
+ "cover_title": [
+  "10 RICHEST PLAYERS",
+  "1 GETS £1 BILLION"
+ ],
+ "cover_pill": "10 PLAYERS  ·  1 WINNER",
+ "cover_question": "WHO'S YOUR PICK?",
+ "caption": "Football's 10 highest-paid players (Forbes 2026), one ring. The last one left signs a £1 billion contract 💰 Who? 👇 #Ronaldo #Messi #Mbappe #Football #Knowitball",
+ "short": "Richest Players £1 Billion Contract",
+ "exit_pill": "OUT · {name}"
+}

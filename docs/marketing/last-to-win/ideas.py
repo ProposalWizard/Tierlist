@@ -179,6 +179,32 @@ for lg, comp, theme, big, word, tags in [
         end_pill="CHAMPIONS!", exit_pill="OUT · {name}", late=big, tags=tags, cover=["LAST ONE IN", "WINS IT"],
         hook=f"Every {comp} club, one ring. The last one left wins the title 🏆 Who's your pick? 👇")
 
+# ---------------------------------------------------------------- PLAYERS (faces: assets/faces/, each checked against a second photo, FACES.md).
+# Harry 14 Dec: "it still has to be like last to stay wins probably like an individual trophy ... still have some sort of stakes"
+FACE = lambda slug, name: ("face:" + slug, name)
+FORBES = [FACE(s, n) for s, n in [("cristiano-ronaldo", "RONALDO"), ("lionel-messi", "MESSI"), ("kylian-mbappe", "MBAPPÉ"), ("erling-haaland", "HAALAND"),
+          ("vinicius-junior", "VINÍCIUS"), ("lamine-yamal", "YAMAL"), ("sadio-mane", "MANÉ"), ("jude-bellingham", "BELLINGHAM"), ("harry-kane", "KANE"), ("mohamed-salah", "SALAH")]]
+add(id="richest-players", folder="Players/Richest", src=FORBES, theme="ballon-dor", mode="win", title=["FOOTBALL'S 10 HIGHEST PAID", "LAST TO STAY GETS £1 BILLION"],
+    end_pill="THE £1 BILLION CONTRACT!", exit_pill="OUT · {name}", late=["RONALDO", "MESSI", "MBAPPÉ", "HAALAND"], cover=["10 RICHEST PLAYERS", "1 GETS £1 BILLION"],
+    short="Richest Players £1 Billion Contract", tags="#Ronaldo #Messi #Mbappe",
+    hook="Football's 10 highest-paid players (Forbes 2026), one ring. The last one left signs a £1 billion contract 💰 Who? 👇")
+SUPER = [FACE(s, n) for s, n in [("lionel-messi", "MESSI"), ("cristiano-ronaldo", "RONALDO"), ("michel-platini", "PLATINI"), ("johan-cruyff", "CRUYFF"),
+         ("marco-van-basten", "VAN BASTEN"), ("alfredo-di-stefano", "DI STÉFANO"), ("franz-beckenbauer", "BECKENBAUER"), ("kevin-keegan", "KEEGAN"),
+         ("karl-heinz-rummenigge", "RUMMENIGGE"), ("ronaldo-nazario", "R9")]]
+add(id="super-ballon-dor", folder="Players/Super Ballon d'Or", src=SUPER, theme="ballon-dor", mode="win", title=["EVERY 2-TIME BALLON D'OR WINNER", "LAST TO STAY WINS THE SUPER BALLON D'OR"],
+    end_pill="SUPER BALLON D'OR!", exit_pill="OUT · {name}", late=["MESSI", "RONALDO", "CRUYFF", "R9"], trophy="trophies/ballon-dor.png", cover=["SUPER BALLON D'OR", "WHO WINS IT?"],
+    short="Super Ballon d'Or", tags="#BallonDor #Messi #Ronaldo", hook="Every player who's won the Ballon d'Or more than once, one ring. The last one left wins the Super Ballon d'Or 🏆 Who? 👇")
+GOAT = [FACE(s, n) for s, n in [("lionel-messi", "MESSI"), ("diego-maradona", "MARADONA"), ("pele", "PELÉ"), ("johan-cruyff", "CRUYFF"), ("cristiano-ronaldo", "RONALDO"),
+        ("ronaldo-nazario", "R9"), ("franz-beckenbauer", "BECKENBAUER"), ("gerd-muller", "MÜLLER"), ("ferenc-puskas", "PUSKÁS"), ("marco-van-basten", "VAN BASTEN")]]
+add(id="goat", folder="Players/GOAT", src=GOAT, theme="ballon-dor", mode="win", title=["THE 10 GREATEST EVER", "LAST TO STAY IS THE GOAT"], end_pill="THE GOAT! 🐐".replace(" 🐐", ""),
+    exit_pill="OUT · {name}", late=["MESSI", "RONALDO", "PELÉ", "MARADONA"], cover=["THE 10 GREATEST EVER", "WHO'S THE GOAT?"], short="The GOAT", tags="#GOAT #Messi #Ronaldo",
+    hook="The 10 greatest players of all time (FourFourTwo's list), one ring. The last one left is the GOAT 🐐 Who's yours? 👇")
+BDO = [FACE(s, n) for s, n in [("harry-kane", "KANE"), ("kylian-mbappe", "MBAPPÉ"), ("lamine-yamal", "YAMAL"), ("rodri", "RODRI"), ("khvicha-kvaratskhelia", "KVARA"),
+       ("ousmane-dembele", "DEMBÉLÉ"), ("michael-olise", "OLISE"), ("fabian-ruiz", "FABIÁN RUIZ"), ("erling-haaland", "HAALAND"), ("vinicius-junior", "VINÍCIUS")]]
+add(id="ballon-dor-2027", folder="Players/Ballon d'Or", src=BDO, theme="ballon-dor", mode="win", title=["THE LAST TO STAY", "WINS THE 2027 BALLON D'OR"], end_pill="BALLON D'OR 2027!",
+    exit_pill="OUT · {name}", late=["MBAPPÉ", "YAMAL", "KANE", "HAALAND"], trophy="trophies/ballon-dor.png", cover=["LAST ONE IN", "WINS THE BALLON D'OR"], short="Ballon d'Or 2027",
+    tags="#BallonDor", hook="This year's Ballon d'Or top 10, one ring. The last one left wins the 2027 Ballon d'Or 🏆 Who's your pick? 👇")
+
 # ---------------------------------------------------------------- not buildable yet (need faces or more data): listed for IDEAS.md
 LATER = [
  ("Individual awards/Ballon d'Or", "THE LAST TO STAY WINS THE BALLON D'OR: the 30 nominees' faces (needs faces of non-PL players)"),
@@ -209,6 +235,7 @@ def teams_of(src):
     out = []
     for l, n in src:
         if n is None: out += list(lg(l).values())
+        elif l.startswith("face:"): out.append({"name": n, "img": f"faces/{l[5:]}.png", "kind": "face"})
         elif l.startswith("id:"):
             sys.path.insert(0, D); import teams; out.append(teams.by_id(l[3:], n))
         else: out.append(lg(l)[n])
@@ -221,7 +248,7 @@ if __name__ == "__main__":
         teams = teams_of(src)
         names = {t["name"] for t in teams}
         for n in k.get("last", []) + k.get("late", []): assert n in names, (k["id"], n)
-        noun = NOUN.get(lg, "NATIONS" if k.get("theme") == "world-cup" else "CLUBS"); n_ = len(teams)
+        noun = NOUN.get(lg, "NATIONS" if k.get("theme") == "world-cup" else ("PLAYERS" if k["folder"].startswith("Players") else "CLUBS")); n_ = len(teams)
         cfg = dict(id=k["id"], competition=k["folder"].split("/")[0], bucket=k["folder"].split("/")[1], theme=k.get("theme") or THEME[lg],
                    mode=k["mode"], title=k["title"], end_pill=k["end_pill"], teams=teams, last=k.get("last", []), late=k.get("late", []),
                    cover_title=k.get("cover") or (["LAST ONE IN", COVER2.get(k["title"][1], k["title"][1])] if k["title"][0] == "THE LAST TO STAY" else k["title"]),
@@ -230,6 +257,7 @@ if __name__ == "__main__":
                    caption=k["hook"] + " " + ((k.get("tags") or TAGS.get(lg, "#Football")) + " #Football #Knowitball"))
         if k["id"] in SEED: cfg["seed"] = SEED[k["id"]]
         if k["id"] in SHORT: cfg["short"] = SHORT[k["id"]]
+        if k.get("short"): cfg["short"] = k["short"]
         for f in ("exit_pill", "trophy"):
             if k.get(f): cfg[f] = k[f]
         json.dump(cfg, open(f"{D}/configs/{k['id']}.json", "w"), ensure_ascii=False, indent=1)

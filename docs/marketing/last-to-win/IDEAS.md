@@ -1,6 +1,6 @@
 # Last to win: every idea (made by ideas.py; do not edit by hand)
 
-44 ready to build, 0 of them crazy (0%). 14 more need faces or data first.
+48 ready to build, 0 of them crazy (0%). 14 more need faces or data first.
 
 | id | Frame.io folder | title | teams | |
 |---|---|---|---|---|
@@ -48,6 +48,10 @@
 | liga-portugal-winner | Liga Portugal/Win | THE LAST TO STAY WINS LIGA PORTUGAL | 18 |  |
 | super-lig-winner | Super Lig/Win | THE LAST TO STAY WINS THE SÜPER LIG | 18 |  |
 | scottish-premiership-winner | Scottish Premiership/Win | THE LAST TO STAY WINS THE SCOTTISH PREMIERSHIP | 12 |  |
+| richest-players | Players/Richest | FOOTBALL'S 10 HIGHEST PAID LAST TO STAY GETS £1 BILLION | 10 |  |
+| super-ballon-dor | Players/Super Ballon d'Or | EVERY 2-TIME BALLON D'OR WINNER LAST TO STAY WINS THE SUPER BALLON D'OR | 10 |  |
+| goat | Players/GOAT | THE 10 GREATEST EVER LAST TO STAY IS THE GOAT | 10 |  |
+| ballon-dor-2027 | Players/Ballon d'Or | THE LAST TO STAY WINS THE 2027 BALLON D'OR | 10 |  |
 
 ## Later (need faces or data)
 

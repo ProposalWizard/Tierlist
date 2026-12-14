@@ -1,0 +1,81 @@
+{
+ "id": "ballon-dor-2027",
+ "competition": "Players",
+ "bucket": "Ballon d'Or",
+ "theme": "ballon-dor",
+ "mode": "win",
+ "title": [
+  "THE LAST TO STAY",
+  "WINS THE 2027 BALLON D'OR"
+ ],
+ "end_pill": "BALLON D'OR 2027!",
+ "teams": [
+  {
+   "name": "KANE",
+   "img": "faces/harry-kane.png",
+   "kind": "face"
+  },
+  {
+   "name": "MBAPPÉ",
+   "img": "faces/kylian-mbappe.png",
+   "kind": "face"
+  },
+  {
+   "name": "YAMAL",
+   "img": "faces/lamine-yamal.png",
+   "kind": "face"
+  },
+  {
+   "name": "RODRI",
+   "img": "faces/rodri.png",
+   "kind": "face"
+  },
+  {
+   "name": "KVARA",
+   "img": "faces/khvicha-kvaratskhelia.png",
+   "kind": "face"
+  },
+  {
+   "name": "DEMBÉLÉ",
+   "img": "faces/ousmane-dembele.png",
+   "kind": "face"
+  },
+  {
+   "name": "OLISE",
+   "img": "faces/michael-olise.png",
+   "kind": "face"
+  },
+  {
+   "name": "FABIÁN RUIZ",
+   "img": "faces/fabian-ruiz.png",
+   "kind": "face"
+  },
+  {
+   "name": "HAALAND",
+   "img": "faces/erling-haaland.png",
+   "kind": "face"
+  },
+  {
+   "name": "VINÍCIUS",
+   "img": "faces/vinicius-junior.png",
+   "kind": "face"
+  }
+ ],
+ "last": [],
+ "late": [
+  "MBAPPÉ",
+  "YAMAL",
+  "KANE",
+  "HAALAND"
+ ],
+ "cover_title": [
+  "LAST ONE IN",
+  "WINS THE BALLON D'OR"
+ ],
+ "cover_pill": "10 PLAYERS  ·  1 WINNER",
+ "cover_question": "WHO'S YOUR PICK?",
+ "caption": "This year's Ballon d'Or top 10, one ring. The last one left wins the 2027 Ballon d'Or 🏆 Who's your pick? 👇 #BallonDor #Football #Knowitball",
+ "short": "Ballon d'Or 2027",
+ "exit_pill": "OUT · {name}",
+ "trophy": "trophies/ballon-dor.png"
+}

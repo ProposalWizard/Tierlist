@@ -223,8 +223,11 @@ def frame(T):
         E.pill(im, RCY + 210, "PICK YOUR WINNER NOW", PX(40), POS, txt=MID if sum(POS) > 500 else WHITE)
     lock = next(x for x in TL if x["r"] == 3)
     if lock["t0"] - LOCK <= T < lock["t0"]:
-        a_ = T - (lock["t0"] - LOCK); E.pill(im, RCY, "LOCK IN YOUR PREDICTION", E.fit("LOCK IN YOUR PREDICTION", PX, 40, 760), NEG, scale=0.7 + 0.3 * E.backout(a_ / 0.25))
-        E.pill(im, RCY + 90, "COMMENT IT NOW", PX(34), WHITE, txt=DARK)
+        a_ = T - (lock["t0"] - LOCK); u_ = ease(a_ / 0.35)
+        ring(im, math.radians(-60), math.radians(44)); ctext(im, 1022, "THE FINAL", 36, ACC); ctext(im, 1068, f"{TEAMS[lock['a']][0]}  vs  {TEAMS[lock['b']][0]}", 48, WHITE)
+        put(im, badge(lock["a"], 150 * (0.5 + 0.5 * u_)), RCX - 110, RCY - 95, POS + (80,)); put(im, badge(lock["b"], 150 * (0.5 + 0.5 * u_)), RCX + 110, RCY - 95, POS + (80,))
+        E.pill(im, RCY + 70, "LOCK IN YOUR PREDICTION", E.fit("LOCK IN YOUR PREDICTION", PX, 40, 760), NEG, scale=0.7 + 0.3 * E.backout(a_ / 0.25))
+        E.pill(im, RCY + 160, "COMMENT IT NOW", PX(34), WHITE, txt=DARK)
     if T >= T_CHAMP:
         u = ease((T - T_CHAMP) / 0.6)
         g = Image.new("RGBA", (W, H)); ImageDraw.Draw(g).ellipse([RCX - 300, RCY - 300, RCX + 300, RCY + 300], fill=GLOW + (int(170 * u),)); im.alpha_composite(g.filter(ImageFilter.GaussianBlur(80)))
