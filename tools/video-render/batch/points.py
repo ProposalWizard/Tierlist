@@ -1,7 +1,7 @@
 # Most league points per club: all-time English top flight (1892-93 on, first season any of the six played) and Premier League era.
 # python3 points.py all|pl [stills t1,t2]. Points: 3 per win in every season (win+draw counts x3/x1 before 1981-82), real Pts from 1981-82 (deductions kept).
 import json,sys,os,subprocess
-H=os.path.dirname(os.path.abspath(__file__));T=os.path.join(H,'..','tally');V=os.path.abspath(os.path.join(H,'..','..','..','docs','marketing','videos'))
+H=os.path.dirname(os.path.abspath(__file__));T=os.path.join(H,'..','tally');V=os.environ.get('OUTDIR') or os.path.abspath(os.path.join(H,'..','..','..','docs','marketing','videos'))
 raw=json.load(open(H+'/points/top_flight_seasons.json'))
 c20=json.load(open(T+'/data_pl_clubs.json'))
 MAP={'MUN':'Manchester_United','ARS':'Arsenal','LIV':'Liverpool','CHE':'Chelsea','TOT':'Tottenham_Hotspur','MCI':'Manchester_City'}
@@ -34,5 +34,8 @@ if __name__=='__main__':
         D=build('ptsall',1888,'MOST ENGLISH TOP-FLIGHT POINTS',.45,.1,8,dict(outro=6,cur=True,fastRun=50,slowPer=1.4,ballPts=1,ballSize=34,logo=os.path.abspath(H+'/ucl/brand.png'),logoH=78));run('ptsall',D,secs,'flow.html','flow_sfx.py')
     elif w=='race':
         D=build('ptsall',1888,'MOST ENGLISH TOP-FLIGHT POINTS',.45,.1,8,dict(outro=6,cur=True,fastRun=50,slowPer=1.4,ballPts=1,ballSize=34,logo=os.path.abspath(H+'/ucl/brand.png'),logoH=78));run('ptsrace',D,secs,'race.html','flow_sfx.py')
+    elif w in('race2','horse','runners'):
+        key,html={'race2':('ptsrace2','race.html'),'horse':('ptshorse','race_horse.html'),'runners':('ptsrun','race_runners.html')}[w]
+        D=build('ptsall',1888,'MOST ENGLISH TOP-FLIGHT POINTS',.45,.1,8,dict(outro=6,cur=True,fastRun=50,slowPer=1.4,ballPts=1,ballSize=34,logo=os.path.abspath(H+'/ucl/brand.png'),logoH=78));run(key,D,secs,html,'flow_sfx.py')
     elif w=='all':run('ptsall',build('ptsall',1888,'MOST ENGLISH TOP-FLIGHT POINTS',.45,.1,8,dict(outro=6)),secs)
     else:run('ptspl',build('ptspl',1992,'MOST PREMIER LEAGUE POINTS',1.6,.4,16,dict(tx=905,tw=300,barW=300,plusDx=-10,plusSize=54)),secs)

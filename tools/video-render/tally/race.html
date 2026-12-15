@@ -75,17 +75,30 @@ window.DUR=()=>T0+RUN+OUT;
 const FLY=.45;
 // ---- RACE version (test, Mikey 14 Dec 2026): the same points, but six F1 cars racing up a track. The leader holds the top of the screen, the others fall back by the points gap.
 const LANEW=160,LANE0=60,CARL=250,CARW=130,YTOP=560,YBOT=1580;
-function car(cx,y,col,bim,fire,tt,ci){ // top-down, nose up; (cx,y) = nose tip
- const L=CARL,Wd=CARW;g.save();g.translate(cx,y);
- if(fire>0){for(let i=0;i<5;i++){const ln=(40+120*fire)*(.5+hash(i*3.3+ci+Math.floor(tt*20))),xx=-Wd*.18+i*Wd*.09;g.fillStyle="rgba(255,255,255,"+(.18*fire)+")";g.fillRect(xx,L+8,6,ln)}}
- g.fillStyle="#15101f";[[-Wd/2,L*.17],[Wd/2-28,L*.17],[-Wd/2-4,L*.66],[Wd/2-24,L*.66]].forEach(([x,yy])=>{rr(x,yy,28,L*.22,8);g.fill()});
- g.fillStyle="#1d1730";rr(-Wd*.5,0,Wd,12,5);g.fill();g.fillStyle=col;g.fillRect(-Wd*.5,0,Wd,4);                       // front wing
- g.fillStyle="#1d1730";rr(-Wd*.46,L-14,Wd*.92,16,4);g.fill();g.fillStyle=col;g.fillRect(-Wd*.46,L-14,Wd*.92,4);        // rear wing
- g.beginPath();g.moveTo(-Wd*.07,10);g.lineTo(Wd*.07,10);g.lineTo(Wd*.14,L*.36);g.lineTo(Wd*.36,L*.46);g.lineTo(Wd*.34,L*.88);g.lineTo(-Wd*.34,L*.88);g.lineTo(-Wd*.36,L*.46);g.lineTo(-Wd*.14,L*.36);g.closePath();
+function shade(col,k){const n=parseInt(col.slice(1),16),r=(n>>16)&255,gg=(n>>8)&255,b=n&255,f=v=>Math.max(0,Math.min(255,Math.round(v*k)));return "rgb("+f(r)+","+f(gg)+","+f(b)+")"}
+function car(cx,y,col,bim,fire,tt,ci){ // top-down F1 car, nose up; (cx,y) = nose tip. Wheels, wings with end plates, side pods, halo, exhaust flame.
+ const L=CARL,Wd=CARW,dk=shade(col,.55),spin=tt*(10+40*fire)+ci;g.save();g.translate(cx,y);
+ if(fire>0){for(let i=0;i<5;i++){const ln=(40+140*fire)*(.5+hash(i*3.3+ci+Math.floor(tt*20))),xx=-Wd*.18+i*Wd*.09;g.fillStyle="rgba(255,255,255,"+(.2*fire)+")";g.fillRect(xx,L+8,6,ln)}}
+ g.fillStyle="rgba(0,0,0,.32)";g.beginPath();g.ellipse(6,L*.52,Wd*.62,L*.56,0,0,7);g.fill();                                  // ground shadow
+ g.strokeStyle="#0e0b16";g.lineWidth=9;g.beginPath();g.moveTo(-Wd*.4,L*.28);g.lineTo(Wd*.4,L*.28);g.moveTo(-Wd*.4,L*.77);g.lineTo(Wd*.4,L*.77);g.stroke(); // axles
+ const tyre=(x,yy,w,h)=>{g.fillStyle="#0e0b16";rr(x,yy,w,h,9);g.fill();g.fillStyle=col;g.fillRect(x+3,yy+h*.46,w-6,4);g.strokeStyle="rgba(255,255,255,.18)";g.lineWidth=2;for(let k=0;k<5;k++){const u=((k/5+spin*.02)%1);g.beginPath();g.moveTo(x+3,yy+u*h);g.lineTo(x+w-3,yy+u*h);g.stroke()}};
+ tyre(-Wd/2-6,L*.14,30,L*.22);tyre(Wd/2-24,L*.14,30,L*.22);tyre(-Wd/2-12,L*.62,36,L*.26);tyre(Wd/2-24,L*.62,36,L*.26);
+ // front wing: main plane, upper flap, end plates
+ g.fillStyle="#1d1730";rr(-Wd*.52,0,Wd*1.04,13,5);g.fill();g.fillStyle=col;g.fillRect(-Wd*.52,0,Wd*1.04,4);g.fillStyle=dk;rr(-Wd*.44,13,Wd*.88,7,3);g.fill();
+ g.fillStyle=col;rr(-Wd*.54,-4,8,26,3);g.fill();rr(Wd*.54-8,-4,8,26,3);g.fill();g.fillStyle="#fff";g.fillRect(-Wd*.54,-4,8,5);g.fillRect(Wd*.54-8,-4,8,5);
+ // side pods + body
+ g.fillStyle=dk;rr(-Wd*.44,L*.40,Wd*.2,L*.34,12);g.fill();rr(Wd*.24,L*.40,Wd*.2,L*.34,12);g.fill();g.fillStyle="#0b0813";g.beginPath();g.ellipse(-Wd*.34,L*.43,Wd*.07,L*.03,0,0,7);g.fill();g.beginPath();g.ellipse(Wd*.34,L*.43,Wd*.07,L*.03,0,0,7);g.fill();
+ g.beginPath();g.moveTo(-Wd*.07,10);g.lineTo(Wd*.07,10);g.lineTo(Wd*.14,L*.36);g.lineTo(Wd*.32,L*.44);g.lineTo(Wd*.30,L*.9);g.lineTo(-Wd*.30,L*.9);g.lineTo(-Wd*.32,L*.44);g.lineTo(-Wd*.14,L*.36);g.closePath();
  g.shadowColor="rgba(0,0,0,.5)";g.shadowBlur=18;g.fillStyle=col;g.fill();g.shadowBlur=0;g.strokeStyle="rgba(255,255,255,.85)";g.lineWidth=4;g.stroke();
- g.fillStyle="rgba(255,255,255,.9)";g.fillRect(-5,12,10,L*.3);                                                          // nose stripe
- g.fillStyle="#120d1c";g.beginPath();g.ellipse(0,L*.42,Wd*.12,L*.07,0,0,7);g.fill();g.fillStyle="#fff";g.beginPath();g.arc(0,L*.42,Wd*.07,0,7);g.fill(); // cockpit + helmet
- const br=Wd*.27,by=L*.66;g.fillStyle="#fff";g.beginPath();g.arc(0,by,br,0,7);g.fill();if(bim){const sc=Math.min(br*1.45/bim.width,br*1.45/bim.height);g.drawImage(bim,-bim.width*sc/2,by-bim.height*sc/2,bim.width*sc,bim.height*sc)}
+ g.fillStyle="rgba(255,255,255,.92)";g.fillRect(-5,12,10,L*.3);g.fillStyle="rgba(0,0,0,.28)";g.fillRect(-Wd*.07,L*.34,Wd*.14,L*.56);g.fillStyle="rgba(255,255,255,.7)";g.fillRect(-2.5,L*.34,5,L*.56); // nose stripe + engine cover with centre line
+ // cockpit, helmet, halo
+ g.fillStyle="#120d1c";g.beginPath();g.ellipse(0,L*.42,Wd*.12,L*.075,0,0,7);g.fill();g.fillStyle="#fff";g.beginPath();g.arc(0,L*.42,Wd*.07,0,7);g.fill();g.fillStyle=col;g.beginPath();g.arc(0,L*.42,Wd*.07,Math.PI*1.1,Math.PI*1.9);g.lineTo(0,L*.42);g.fill();
+ g.strokeStyle="#cfcfd8";g.lineWidth=5;g.beginPath();g.arc(0,L*.42,Wd*.14,Math.PI*1.05,Math.PI*1.95);g.stroke();g.beginPath();g.moveTo(0,L*.42-Wd*.14);g.lineTo(0,L*.34);g.stroke();
+ const br=Wd*.25,by=L*.67;g.fillStyle="#fff";g.beginPath();g.arc(0,by,br,0,7);g.fill();if(bim){const sc=Math.min(br*1.45/bim.width,br*1.45/bim.height);g.drawImage(bim,-bim.width*sc/2,by-bim.height*sc/2,bim.width*sc,bim.height*sc)}
+ // rear wing: two planes, end plates, red DRS light
+ g.fillStyle="#1d1730";rr(-Wd*.5,L-20,Wd,13,4);g.fill();rr(-Wd*.46,L-6,Wd*.92,12,4);g.fill();g.fillStyle=col;g.fillRect(-Wd*.5,L-20,Wd,4);g.fillRect(-Wd*.46,L-6,Wd*.92,4);
+ g.fillStyle=col;rr(-Wd*.52,L-24,8,34,3);g.fill();rr(Wd*.52-8,L-24,8,34,3);g.fill();g.fillStyle="#ff2b2b";g.fillRect(-4,L+4,8,5);
+ if(fire>.35){const fl=(14+34*fire)*(.7+.5*hash(tt*30+ci));g.fillStyle="rgba(255,160,40,.9)";g.beginPath();g.moveTo(-9,L+8);g.lineTo(0,L+8+fl);g.lineTo(9,L+8);g.fill();g.fillStyle="rgba(255,240,170,.95)";g.beginPath();g.moveTo(-4,L+8);g.lineTo(0,L+8+fl*.55);g.lineTo(4,L+8);g.fill()}
  g.restore()}
 window.draw=tt=>{NOW=tt;bg();const fin=tt>=END,fe=fin?tt-END:-1,ts=Math.min(tt,END),n=D.steps.length,tc=Math.max(T0,ts),sp=seasonIdx(tc);
  t(D.title,W/2,D.titleY??158,D.titleSize??66,"#fff",{a:"center",w:800,shadow:22,maxW:960});
