@@ -77,10 +77,17 @@ def grid_layer():
 GRIDL = grid_layer()
 def beat_pulse(T): return math.exp(-((T % B) / 0.11))        # 1 on each beat, falling away (always something moving)
 
+HEADK = 1.28    # only used when the list says "headNorm": true
 def head(pid, size=124):
     p = Image.open(face(pid)).convert("RGBA"); p = p.crop(p.getbbox())
-    k = size / p.width; p = p.resize((size, int(p.height * k)), Image.LANCZOS)
-    p = p.crop((0, 0, size, min(p.height, int(size * 1.0))))          # head and a little shoulder
+    if CFG.get("headNorm"):
+        # one scale for every head (the portraits all come with the face about the same size), so a narrow cut-out is no longer blown up
+        k = HEADK; p = p.resize((int(p.width * k), int(p.height * k)), Image.LANCZOS)
+        L = max(0, (p.width - size) // 2); p = p.crop((L, 0, L + min(p.width, size), min(p.height, int(size * 1.0))))
+        c = Image.new("RGBA", (size, p.height), (0, 0, 0, 0)); c.alpha_composite(p, ((size - p.width) // 2, 0)); p = c
+    else:
+        k = size / p.width; p = p.resize((size, int(p.height * k)), Image.LANCZOS)
+        p = p.crop((0, 0, size, min(p.height, int(size * 1.0))))          # head and a little shoulder
     sh = Image.new("RGBA", p.size, (0, 0, 0, 0)); sh.putalpha(p.getchannel("A").point(lambda v: int(v * 0.45)))
     out = Image.new("RGBA", (size + 8, p.height + 8), (0, 0, 0, 0)); out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(4)), (5, 7)); out.alpha_composite(p, (0, 0))
     return out

@@ -18,6 +18,7 @@ LOCKED (never change, never "improve"; if the stills do not look like the screen
 VARIABLE (the only things that change, all in `lists/<name>.json`):
 - `home` / `away`: club name (top bar text), `espn` (ESPN team id, the crest), `fill` (bar colour), `block` (darker end-block colour), `ink` (name and total text colour on that side). Keep the same recipe as the example: the left side a light fill with dark ink, the right side a mid-dark fill with white ink, both blocks dark so the white values stay readable. If a club's colours do not suit, pick the nearest that keep the contrast and tell Mikey.
 - `rows`: 11 rows, each with the two players' names, the two values in EUR millions, and the two sofifa ids (for the portraits).
+- `headNorm` (true for every NEW list; leave it out only to reproduce the Man City v Chelsea example bit for bit): gives every head the same scale, so a narrow cut-out is not blown up. Without it, a narrow portrait (Barcola, Silva, Petrović) comes out about 60% bigger than a wide one. Mikey asked for this on 15 Dec 2026 ("make the faces a similar size"); a small difference between players is fine.
 - Optional: `sub` (default "Starting XI", e.g. "Today's XI"), `title`, `hook` (the two cover lines) and `bg` (default the green). Change `bg` only if Mikey asks.
 
 If Mikey asks for a change to a LOCKED thing, say so in one line, make it as a new version, and do not overwrite this handoff until he confirms it is the new perfect version.
