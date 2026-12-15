@@ -24,11 +24,11 @@ K['ita3']=eu('{s} Serie C1','{s} Lega Pro Prima Divisione','{s} Serie C')
 K['fra1']=lambda y:{2001:['2000–01 Division 1'],2002:['2001–02 French Division 1','2001–02 Division 1']}.get(y,['{s} Ligue 1'.format(s=S(y))])
 K['fra2']=lambda y:['{s} Ligue 2'.format(s=S(y)),'{s} French Division 2'.format(s=S(y)),'{s} Division 2'.format(s=S(y))]
 K['fra3']=eu('{s} Championnat National','{s} Championnat National 1')
-K['fra4']=eu('{s} Championnat National 2','{s} Championnat de France Amateur');K['ita4']=eu('{s} Serie C2','{s} Serie D');K['ned1']=eu('{s} Eredivisie');K['ned2']=eu('{s} Eerste Divisie')
+K['fra5']=eu('{s} Championnat National 3');K['fra4']=eu('{s} Championnat National 2','{s} Championnat de France Amateur');K['ita4']=eu('{s} Serie C2','Serie C2 {s}','{s} Serie D');K['ned1']=eu('{s} Eredivisie');K['ned2']=eu('{s} Eerste Divisie')
 K['por1']=eu('{s} Primeira Liga','{s} Primeira Divisão');K['por2']=eu('{s} Liga Portugal 2','{s} Segunda Liga','{s} LigaPro','{s} Liga de Honra')
 K['sco1']=eu('{s} Scottish Premiership','{s} Scottish Premier League');K['sco2']=eu('{s} Scottish Championship','{s} Scottish First Division')
 K['sco3']=eu('{s} Scottish League One','{s} Scottish Second Division');K['sco4']=eu('{s} Scottish League Two','{s} Scottish Third Division')
-K['tur1']=eu('{s} Süper Lig');K['tur2']=eu('{s} TFF First League','{s} TFF 1. Lig','{s} 1. Lig')
+K['tur1']=eu('{s} Süper Lig','{s} Turkish First Football League','{s} Turkish Super League');K['tur2']=eu('{s} TFF First League','{s} TFF 1. Lig','{s} 1. Lig','{s} Turkish Second Football League','{s} Turkish Second League')
 K['bel1']=eu('{s} Belgian Pro League','{s} Belgian First Division A','{s} Belgian First Division');K['bel2']=eu('{s} Belgian First Division B','{s} Belgian Second Division','{s} Challenger Pro League')
 K['swe1']=cal('{y} Allsvenskan');K['swe2']=cal('{y} Superettan')
 K['bra1']=cal('{y} Campeonato Brasileiro Série A');K['bra2']=cal('{y} Campeonato Brasileiro Série B')
@@ -70,7 +70,7 @@ if __name__=='__main__':
             if not f:continue
             ts=parse(f)
             if ts:
-                if key in('esp3','ita3','ger3','fra3','eng5') or len(ts)>1 and key.endswith('3'):got=[row for g in ts for row in g]
+                if key[-1] in '345' and key!='sco3x':got=[row for g in ts for row in g]
                 else:got=ts[0]
                 break
         if got:out[y]=got;print(key,y,len(got),flush=True)
