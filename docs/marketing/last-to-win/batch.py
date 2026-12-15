@@ -8,6 +8,11 @@ D = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(D + "/../
 DONE = D + "/done.json"; PY = os.path.expanduser("~/.local/share/uv/tools/frameio-mcp/bin/python")
 PLAT = os.environ.get("PLATFORM") or None              # PLATFORM=FB|TT: the engagement version for that platform (engine.py ASK)
 ids = sys.argv[1:] or [l.split("|")[1].strip() for l in open(D + "/IDEAS.md") if l.startswith("| ") and not l.startswith("| id")]
+def folder_of(cfg):   # Harry 14 Dec: "too many folders now, just do leagues, players, and wildcard"
+    c = cfg["competition"]
+    if c == "Players": return "Players"
+    if c in ("Mash-ups", "EFL", "Champions League", "Europa League", "FA Cup", "World Cup", "Euros"): return "Wildcard"
+    return "Leagues"
 for cid in ids:
     done = json.load(open(DONE)) if os.path.exists(DONE) else {}
     dk = cid + (f"@{PLAT}" if PLAT else "")
@@ -30,7 +35,7 @@ for cid in ids:
     ver = (json.load(open(DONE)) if os.path.exists(DONE) else {}).get("_versions", {}).get(cid, 0) + (0 if PLAT else 1)   # a platform version shares the edit's v
     name = codes.file_name(code, title, max(ver, 1), platform=PLAT)
     up = subprocess.run([PY, REPO + "/docs/marketing/videos/_shared/frameio_kib.py", "lib", mp4, name, wk + "/cover.jpg",
-                         cfg["caption"] + f"  [last one left: {cap(run['last'])}]", cfg["competition"]], capture_output=True, text=True, cwd=REPO)
+                         cfg["caption"] + f"  [last one left: {cap(run['last'])}]", folder_of(cfg)], capture_output=True, text=True, cwd=REPO)
     link = next((l.split()[-1] for l in up.stdout.splitlines() if l.startswith("VIEW")), None)
     if not link: print("UPLOAD FAILED", cid, up.stderr[-400:], flush=True); continue
     done = json.load(open(DONE)) if os.path.exists(DONE) else {}
