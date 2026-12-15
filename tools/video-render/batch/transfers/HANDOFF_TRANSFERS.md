@@ -4,6 +4,22 @@ Give this whole file to an AI and say: "Make the Transfer rumours video for <PLA
 
 Mikey is not a coder. Talk to him in plain English. Report honestly what you saw, measured or reasoned. Never claim you watched or listened to a video you did not.
 
+## What is LOCKED and what you may change (Mikey, 15 Dec 2026)
+This video is the perfected design. The 11 players above are only an EXAMPLE list, not the video. The same design must work for any list of players Mikey gives.
+
+LOCKED (never change, never "improve", never drift from the screenshots):
+- Canvas, 30 fps, layout, fonts, colours of the text, counter animation, glitch, title pan, logo position, crest size and dim/bright pairing.
+- All timings (0.2 s intro, 3.4 s per player, glitch at 1.15 s for 0.8 s, counter 1.1 to 2.4 s, 1.0 s outro) and the whoosh sound.
+- The picture treatment: cutout, 6.2 face-heights crop, old kit then new kit, unsqueeze step.
+- The edit prompt wording and the model (seedream_5_5).
+
+VARIABLE (the only things that change per video):
+- Which players, and how many (length follows the formula in "What the video is").
+- Per player: old club, new club, crests, club names, spotlight colour (the new club's main colour), percentage, photo, new-club kit, dx and sc nudges.
+- Optionally the title words, only if Mikey asks.
+
+If Mikey asks for a change to a LOCKED thing, say so in one line, make it as a new version, and do not overwrite this handoff until he confirms it is the new perfect version.
+
 ## What the video is
 - 1080x1920, 30 fps, vertical. One slide per player, 3.4 s each. Total = 0.2 s + (players x 3.4 s) + 1.0 s. 11 players = 38.6 s.
 - Each slide: a spotlight cone in the colour of the club he might join, his photo in his old kit, then at 1.15 s a 0.8 s glitch where the photo changes to the same picture with the new club's shirt. A counter rises from 0 to the percentage between 1.1 s and 2.4 s. Under it: old club crest > new club crest (old one dim, new one bright), the word LIKELY, his first name small and his last name big.
