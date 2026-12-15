@@ -11,9 +11,11 @@ for lg in sys.argv[1:]:
         if not os.path.exists(f):
             url='https://en.wikipedia.org/wiki/'+t.replace(' ','_')
             subprocess.run(['curl','-s','-m','40','-A','KnowitballResearch/1.0 (football video tables)','-o',f,url]);time.sleep(1.2)
-        try:tabs=pd.read_html(f,match='Pld')
+        try:tabs=pd.read_html(f,match='Pos')
         except Exception as e:print(lg,y,'NO TABLE',e);continue
-        d=tabs[0];d=d[pd.to_numeric(d['Pos'],errors='coerce').notna()]
-        out[y]=[[int(r['Pos']),re.sub(r'\s*\((C|R|O|P|T|Q|X|D|E|A|S|V)(,\s*\w)*\)|\[.*?\]','',str(r['Team'])).strip()] for _,r in d.iterrows()]
+        tabs=[t for t in tabs if 'Pos' in [str(c) for c in t.columns] and len(t)>=16 and any(str(c) in('Team','Club') for c in t.columns) and any(str(c) in('Pts','Pld','Pts.') for c in t.columns)]
+        if not tabs:print(lg,y,'NO LEAGUE TABLE');continue
+        d=tabs[0];tc='Team' if 'Team' in d.columns else 'Club';d=d[pd.to_numeric(d['Pos'],errors='coerce').notna()]
+        out[y]=[[int(r['Pos']),re.sub(r'\s*\((C|R|O|P|T|Q|X|D|E|A|S|V)(,\s*\w)*\)|\[.*?\]','',str(r[tc])).strip()] for _,r in d.iterrows()]
         print(lg,y,len(out[y]),out[y][0][1],'|',out[y][-1][1],flush=True)
     json.dump(out,open(f'{H}/data/{lg}.json','w'),ensure_ascii=False)
