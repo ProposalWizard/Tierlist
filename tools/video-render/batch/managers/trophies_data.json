@@ -1,0 +1,195 @@
+{
+ "managers": [
+  {
+   "key": "ferguson",
+   "first": "Sir Alex",
+   "last": "Ferguson",
+   "club": "Man United",
+   "crest": "manunited",
+   "years": "1986-2013",
+   "trophies": [
+    [
+     "pl",
+     13
+    ],
+    [
+     "facup",
+     5
+    ],
+    [
+     "leaguecup",
+     4
+    ],
+    [
+     "shield",
+     10
+    ],
+    [
+     "cl",
+     2
+    ],
+    [
+     "cupwinners",
+     1
+    ],
+    [
+     "uefasuper",
+     1
+    ],
+    [
+     "intercontinental",
+     1
+    ],
+    [
+     "cwc",
+     1
+    ]
+   ],
+   "total": 38
+  },
+  {
+   "key": "pochettino",
+   "first": "Mauricio",
+   "last": "Pochettino",
+   "club": "Tottenham",
+   "crest": "tottenham",
+   "years": "2014-2019",
+   "trophies": [
+    [
+     "audi",
+     1
+    ]
+   ],
+   "note": "Audi Cup 2019 (pre-season tournament), as requested; no official trophy",
+   "total": 1
+  },
+  {
+   "key": "guardiola",
+   "first": "Pep",
+   "last": "Guardiola",
+   "club": "Man City",
+   "crest": "manchestercity",
+   "years": "2016-2026",
+   "trophies": [
+    [
+     "pl",
+     6
+    ],
+    [
+     "facup",
+     3
+    ],
+    [
+     "leaguecup",
+     5
+    ],
+    [
+     "shield",
+     3
+    ],
+    [
+     "cl",
+     1
+    ],
+    [
+     "uefasuper",
+     1
+    ],
+    [
+     "cwc",
+     1
+    ]
+   ],
+   "total": 20
+  },
+  {
+   "key": "mourinho",
+   "first": "José",
+   "last": "Mourinho",
+   "club": "Chelsea",
+   "crest": "chelsea",
+   "years": "2004-07, 2013-15",
+   "trophies": [
+    [
+     "pl",
+     3
+    ],
+    [
+     "facup",
+     1
+    ],
+    [
+     "leaguecup",
+     3
+    ],
+    [
+     "shield",
+     1
+    ]
+   ],
+   "total": 8
+  },
+  {
+   "key": "klopp",
+   "first": "Jürgen",
+   "last": "Klopp",
+   "club": "Liverpool",
+   "crest": "liverpool",
+   "years": "2015-2024",
+   "trophies": [
+    [
+     "pl",
+     1
+    ],
+    [
+     "facup",
+     1
+    ],
+    [
+     "leaguecup",
+     2
+    ],
+    [
+     "shield",
+     1
+    ],
+    [
+     "cl",
+     1
+    ],
+    [
+     "uefasuper",
+     1
+    ],
+    [
+     "cwc",
+     1
+    ]
+   ],
+   "total": 8
+  },
+  {
+   "key": "arteta",
+   "first": "Mikel",
+   "last": "Arteta",
+   "club": "Arsenal",
+   "crest": "arsenal",
+   "years": "2019-",
+   "trophies": [
+    [
+     "pl",
+     1
+    ],
+    [
+     "facup",
+     1
+    ],
+    [
+     "shield",
+     3
+    ]
+   ],
+   "total": 5
+  }
+ ]
+}

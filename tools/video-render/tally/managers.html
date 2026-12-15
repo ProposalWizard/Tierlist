@@ -1,0 +1,71 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:#000"><canvas id=c width=1080 height=1920></canvas><script>
+// Manager trophies short. D:{brand,title,slides:[{type:'mgr',first,last,club,years,crest,photo,face,color,trophies:[{img,label,n}],total,note,dur,t0}|{type:'rank',rows:[{name,crest,color,total,star}],dur,t0}],end}
+const cv=document.getElementById('c'),g=cv.getContext('2d');let D,IM={};
+const ld=s=>new Promise(r=>{if(!s)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
+window.setup=async d=>{D=d;IM.brand=await ld(d.brand);
+ for(const s of d.slides){if(s.type=='mgr'){IM[s.crest]=await ld(s.crest);IM[s.photo]=await ld(s.photo);for(const t of s.trophies)if(!(t.img in IM))IM[t.img]=await ld(t.img)}else for(const r of s.rows)IM[r.crest]=await ld(r.crest)}
+ await document.fonts.load('900 40px Montserrat').catch(()=>{})};
+window.DUR=()=>D.slides[D.slides.length-1].t0+D.slides[D.slides.length-1].dur+D.end;
+const cl=x=>Math.min(1,Math.max(0,x)),ease=x=>1-Math.pow(1-cl(x),3),back=x=>{x=cl(x);const c=2.2;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const F=(s,w=900)=>`${w} ${s}px Montserrat,Arial Black,sans-serif`;
+function rr(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
+function fit(img,x,y,bw,bh){if(!img)return;const a=img.width/img.height;let w=bw,h=bw/a;if(h>bh){h=bh;w=bh*a}g.drawImage(img,x-w/2,y-h/2,w,h)}
+const off=document.createElement('canvas');off.width=1080;off.height=1920;const og=off.getContext('2d');
+const T0=.9,STEP=.42;
+function portrait(p,lt){const im=IM[p.photo];if(!im)return;const f=p.face,FH=215,s=FH/f.fh,w=im.width*s,h=im.height*s,a=ease(lt/.4),x=540-(f.fx+f.fw/2)*s,y=340-f.fy*s+(1-a)*40;
+ og.clearRect(0,0,1080,1920);og.globalCompositeOperation='source-over';og.globalAlpha=1;og.drawImage(im,x,y,w,h);
+ og.globalCompositeOperation='destination-out';const b=900,bf=300,gr=og.createLinearGradient(0,b-bf,0,b);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,1)');og.fillStyle=gr;og.fillRect(0,b-bf,1080,bf);og.fillRect(0,b,1080,1020);og.globalCompositeOperation='source-over';
+ g.save();g.globalAlpha=a;g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=30;g.drawImage(off,0,0);g.restore()}
+function layout(n){const rows=Math.ceil(n/3),rowH=250,top=1150+(710-rows*rowH)/2,pos=[];for(let i=0;i<n;i++){const r=Math.floor(i/3),inRow=Math.min(3,n-r*3),c=i-r*3,xs=inRow==3?[190,540,890]:inRow==2?[365,715]:[540];pos.push([xs[c],top+r*rowH+rowH/2])}return pos}
+function slideMgr(p,lt,tx){
+ g.save();g.translate(tx,0);
+ g.fillStyle='#07080d';g.fillRect(0,0,1080,1920);
+ g.save();g.globalAlpha=.07;g.strokeStyle='#fff';g.lineWidth=2;for(let x=0;x<1080;x+=135){g.beginPath();g.moveTo(x,0);g.lineTo(x,1920);g.stroke()}for(let y=0;y<1920;y+=135){g.beginPath();g.moveTo(0,y);g.lineTo(1080,y);g.stroke()}g.restore();
+ g.save();g.globalAlpha=.6;const lg=g.createLinearGradient(0,0,0,1300);lg.addColorStop(0,p.color);lg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=lg;g.beginPath();g.moveTo(400,0);g.lineTo(680,0);g.lineTo(1080,1300);g.lineTo(0,1300);g.fill();g.restore();
+ const eg=g.createRadialGradient(540,1500,10,540,1500,650);eg.addColorStop(0,p.color);eg.addColorStop(1,'rgba(0,0,0,0)');g.save();g.globalAlpha=.30;g.fillStyle=eg;g.fillRect(0,1000,1080,920);g.restore();
+ portrait(p,lt);
+ g.textBaseline='middle';
+ // crest + years (top right)
+ const ca=ease((lt-.15)/.35);g.save();g.globalAlpha=ca;g.translate(900,400);const cs=.8+.2*back((lt-.15)/.4);g.scale(cs,cs);g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=24;g.fillStyle='rgba(255,255,255,.94)';g.beginPath();g.arc(0,0,108,0,7);g.fill();g.shadowBlur=0;fit(IM[p.crest],0,0,150,150);g.restore();
+ g.save();g.globalAlpha=ca;g.textAlign='center';g.fillStyle='#fff';g.font=F(30,800);g.fillText(p.club.toUpperCase(),900,540);g.font=F(26,600);g.globalAlpha=ca*.7;g.fillText(p.years,900,580);g.restore();
+ // running total (top left)
+ let run=0,cur=0;p.trophies.forEach((t,i)=>{const tp=T0+i*STEP;cur+=t.n*ease((lt-tp)/.3)});const shown=Math.round(cur);
+ g.save();g.textAlign='left';g.font=F(shown>=100?170:200);const pu=1+.06*Math.max(0,1-((lt-T0)%STEP)/.2)*(lt>T0&&lt<T0+p.trophies.length*STEP?1:0);
+ g.translate(70,410);g.scale(pu,pu);g.shadowColor=p.color;g.shadowBlur=40;g.fillStyle='#fff';g.fillText(String(shown),0,0);g.shadowBlur=0;g.font=F(32,800);g.fillStyle='rgba(255,255,255,.75)';g.fillText(p.total==1?'TROPHY':'TROPHIES',4,110);g.restore();
+ // name
+ g.textAlign='center';const na=ease((lt-.1)/.35);g.save();g.globalAlpha=na;g.font=F(42,500);g.fillStyle='rgba(255,255,255,.75)';g.fillText(p.first.toUpperCase(),540,950);
+ let fs=124;g.font=F(fs,900);const nm=p.last.toUpperCase();while(g.measureText(nm).width>940&&fs>60){fs-=4;g.font=F(fs,900)}g.fillStyle='#fff';g.fillText(nm,540,1042);
+ g.fillStyle='rgba(255,255,255,.25)';g.fillRect(340,1112,400,3);g.restore();
+ // trophies
+ const pos=layout(p.trophies.length);
+ p.trophies.forEach((t,i)=>{const tp=T0+i*STEP,u=lt-tp;if(u<0)return;const sc=Math.max(.01,back(u/.32)),[cx,cy]=pos[i];
+  g.save();g.translate(cx,cy);g.scale(sc,sc);g.globalAlpha=cl(u/.12);
+  const glow=Math.max(0,1-u/.5);if(glow>0){const rg=g.createRadialGradient(0,-15,5,0,-15,130);rg.addColorStop(0,'rgba(255,255,255,'+(.55*glow)+')');rg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=rg;g.fillRect(-150,-160,300,300)}
+  g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=18;fit(IM[t.img],0,-30,250,200);g.shadowBlur=0;
+  g.font=F(24,800);g.fillStyle='rgba(255,255,255,.82)';g.textAlign='center';g.fillText(t.label.toUpperCase(),0,95);
+  if(t.n>1||p.trophies.length>0){const txt='×'+t.n;g.font=F(54,900);const w=g.measureText(txt).width+34;g.fillStyle=p.color;g.strokeStyle='#fff';g.lineWidth=4;rr(60,-125,w,70,35);g.fill();g.stroke();g.fillStyle='#fff';g.textAlign='left';g.fillText(txt,60+17,-89)}
+  g.restore()});
+ if(p.note){const a=ease((lt-T0-.5)/.4);g.save();g.globalAlpha=a*.85;g.textAlign='center';g.font=F(26,700);g.fillStyle='#fff';g.fillText(p.note.toUpperCase(),540,1800);g.restore()}
+ g.restore()}
+function slideRank(p,lt,tx){
+ g.save();g.translate(tx,0);g.fillStyle='#07080d';g.fillRect(0,0,1080,1920);
+ g.save();g.globalAlpha=.07;g.strokeStyle='#fff';g.lineWidth=2;for(let x=0;x<1080;x+=135){g.beginPath();g.moveTo(x,0);g.lineTo(x,1920);g.stroke()}for(let y=0;y<1920;y+=135){g.beginPath();g.moveTo(0,y);g.lineTo(1080,y);g.stroke()}g.restore();
+ g.textBaseline='middle';g.textAlign='center';g.fillStyle='#fff';g.font=F(76);g.fillText('TROPHIES WON',540,350);g.font=F(34,600);g.globalAlpha=.7;g.fillText('AT THEIR PREMIER LEAGUE CLUB',540,420);g.globalAlpha=1;
+ const mx=Math.max(...p.rows.map(r=>r.total));
+ p.rows.forEach((r,i)=>{const y=590+i*190,t0=.5+i*.4,u=cl((lt-t0)/.9),e=ease(u),a=ease((lt-t0+.3)/.3);
+  g.save();g.globalAlpha=a;g.shadowColor='rgba(0,0,0,.5)';g.fillStyle='rgba(255,255,255,.94)';g.beginPath();g.arc(120,y+6,66,0,7);g.fill();g.shadowBlur=0;fit(IM[r.crest],120,y+6,92,92);
+  g.textAlign='left';g.font=F(32,800);g.fillStyle='rgba(255,255,255,.85)';g.fillText(r.name.toUpperCase(),230,y-52);
+  const bw=Math.max(40,(r.total/mx)*(560))*e;g.fillStyle=r.color;rr(230,y-26,Math.max(10,bw),64,18);g.fill();g.fillStyle='rgba(255,255,255,.18)';rr(230,y-26,Math.max(10,bw),26,13);g.fill();
+  g.fillStyle='#fff';g.font=F(76);g.fillText(String(Math.round(r.total*e))+(r.star?'*':''),230+Math.max(10,bw)+22,y+10);g.restore()});
+ const last=p.rows.find(r=>r.star);if(last&&last.foot){g.save();g.globalAlpha=ease((lt-3)/.4)*.8;g.textAlign='center';g.font=F(26,700);g.fillStyle='#fff';g.fillText(last.foot.toUpperCase(),540,1800);g.restore()}
+ g.restore()}
+const DS=(s,lt,tx)=>s.type=='mgr'?slideMgr(s,lt,tx):slideRank(s,lt,tx);
+window.draw=t=>{
+ g.fillStyle='#000';g.fillRect(0,0,1080,1920);
+ let i=0;for(let k=0;k<D.slides.length;k++)if(t>=D.slides[k].t0)i=k;const s=D.slides[i],lt=Math.min(s.dur+D.end,t-s.t0),sw=.32,tin=i>0?cl(lt/sw):1;
+ if(i>0&&lt<sw)DS(D.slides[i-1],D.slides[i-1].dur,-ease(tin)*300);
+ DS(s,lt,(1-ease(tin))*1080);
+ if(IM.brand){const h=70,w=IM.brand.width/IM.brand.height*h;g.drawImage(IM.brand,26,26,w,h)}
+ g.save();g.textAlign='center';g.textBaseline='middle';g.font=F(44);g.fillStyle='#fff';g.fillText(D.title,540,205);g.fillStyle='#ff2a48';g.fillRect(380,245,320,7);g.restore();
+};
+</script>
