@@ -33,6 +33,7 @@ for y in allys:
     c={k:pts(k,y) for k in ys if y in ys[k]};c={k:v for k,v in c.items() if v>0}
     for k,v in c.items():tot[k]+=v
     st=dict(name=f'{y}–{(y+1)%100:02d}',img='ball',counts=c)
+    if y<2013:st['sp']=3.2   # Ferguson (and Mourinho's first spell) before 2013-14: fly through
     if not steps:st['club']={m['key']:dict(logo=m['key'],name='') for m in M}
     steps.append(st)
 print(tot)
