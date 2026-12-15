@@ -15,13 +15,14 @@ L=[('n_cunha','Matheus','Cunha','manunited','Man United','psg','PSG','#1c3f94',1
 ('n_lepaul','Esteban','Lepaul','rennes','Rennes','tottenham','Spurs','#8a96c8',18),
 ('n_dke','Charles','De Ketelaere','atalanta','Atalanta','brighton','Brighton','#0057b8',5)]
 PCT={}
+SC={'n_lepaul':1.3}
 # sideways nudge in px (+ = right), from Mikey's notes
 DX={'n_osimhen':80,'n_benzema':40,'n_greenwood':-55,'n_aitnouri':25,'n_brown':35,'n_lepaul':130,'n_dke':-25}
 ORDER=[r[0] for r in L]
 L=sorted(L,key=lambda r:ORDER.index(r[0]))
 ps=[]
 for k,fn,ln,fc,fnm,tc,tnm,col,pc in L:
-    ps.append(dict(dx=DX.get(k,0),first=fn,last=ln,fromName=fnm,toName=tnm,fromCrest=f'{H}/crests/{fc}.png',toCrest=f'{H}/crests/{tc}.png',bg=col,bg2='#0b0d16',photoA=f'{H}/out/{k}_A.png',photoB=f'{H}/out/{k}_B.png',fa=META[k+'_A'],fb=META[k+'_B'],pct=PCT.get(k,pc),stuck=False,steps=[0],flash=['#ffffff',col,'#ffffff',col,'#ffffff']))
+    ps.append(dict(dx=DX.get(k,0),sc=SC.get(k,1),first=fn,last=ln,fromName=fnm,toName=tnm,fromCrest=f'{H}/crests/{fc}.png',toCrest=f'{H}/crests/{tc}.png',bg=col,bg2='#0b0d16',photoA=f'{H}/out/{k}_A.png',photoB=f'{H}/out/{k}_B.png',fa=META[k+'_A'],fb=META[k+'_B'],pct=PCT.get(k,pc),stuck=False,steps=[0],flash=['#ffffff',col,'#ffffff',col,'#ffffff']))
 D=dict(style=5,players=ps,per=3.4,intro=.2,outro=1.0,flashAt=1.15,flashLen=.8,rise=[1.1,2.4],glitch=1,brandX=26,brandY=26,label='TRANSFER PROBABILITY',disclaimer='',brand=R+'/batch/ucl/brand.png',brandH=70)
 VAR=os.environ.get('VARIANT','a')
 VAR=os.environ.get('VARIANT','b')
