@@ -204,15 +204,17 @@
   },
   {
    "title": "Liverpool every Premier League finish, 2001-2026",
-   "len": "64 s",
+   "len": "55 s",
    "video": "clips/b-liverpool.mp4",
-   "thumb": "img/b-liverpool.jpg"
+   "thumb": "img/b-liverpool.jpg",
+   "tag": "Every finish · League"
   },
   {
    "title": "Arsenal every Premier League finish, 2001-2026",
    "len": "64 s",
    "video": "clips/b-arsenal.mp4",
-   "thumb": "img/b-arsenal.jpg"
+   "thumb": "img/b-arsenal.jpg",
+   "tag": "Every finish · League"
   },
   {
    "title": "Man City v Chelsea squad value (in the new, tighter style)",
@@ -224,7 +226,8 @@
    "title": "Manchester United: Premier League finish every year 2001-2026",
    "len": "64 s",
    "video": "clips/b-manutd.mp4",
-   "thumb": "img/b-manutd.jpg"
+   "thumb": "img/b-manutd.jpg",
+   "tag": "Every finish · League"
   },
   {
    "title": "Every goal 3v3v3v3v3: Brazil, Portugal, Argentina, France, England (TikTok copy 3 of 4)",
@@ -242,7 +245,8 @@
    "title": "Chelsea: Premier League finish every year 2001-2026 (Dortmund video, Chelsea blue)",
    "len": "64 s",
    "video": "clips/b-chelsea.mp4",
-   "thumb": "img/b-chelsea.jpg"
+   "thumb": "img/b-chelsea.jpg",
+   "tag": "Every finish · League"
   },
   {
    "title": "Barca v Man City squad value (TikTok copy 1 of 4)",
@@ -483,7 +487,8 @@
    "len": "64 s",
    "video": "clips/b-dortmund.mp4",
    "thumb": "img/b-dortmund.jpg",
-   "poster": "img/b-dortmund.jpg"
+   "poster": "img/b-dortmund.jpg",
+   "tag": "Every finish · League"
   },
   {
    "title": "Christian Eriksen: season-by-season goals, assists and trophies on a travelling globe, ending in retirement",
@@ -680,7 +685,40 @@
       "Champions League every finish (same style, European results)"
      ]
     }
-   ]
+   ],
+   "handoffs": [
+    {
+     "name": "Handoff prompt: League (Premier League, Bundesliga, any league)",
+     "status": "Perfected 15 Dec 2026",
+     "text": "# HANDOFF: \"Every finish\", LEAGUE version (Premier League, Bundesliga, any league)\n\nGive this whole file to an AI and say: \"Make the Every finish video for <CLUB>.\" It must come back with the same video we made for Liverpool, with only the club-specific parts changed. This is the perfected version: Mikey checked it on 15 Dec 2026 and said it needs no further edits. Do not \"improve\" anything.\n\nMikey is not a coder. Report in plain English. Say what you SAW (looked at a picture), what you MEASURED, and what you only REASONED. Never say you listened to the audio: you cannot.\n\n## What the video is (the perfect Liverpool one)\nOne club, one league. One row per year, 2001 to 2026 (26 rows). Each row is a bar that grows from the left to the club's finishing position. The label in the bar is the position (\"3RD\", \"7TH\") or \"WINNER\" for 1st. The club crest pops on the end of the bar. A gold trophy marks position 1 at the right. Position numbers 20 to 2 sit along the top, relegation numbers in red. Vertical lines: last three red, the one above them light red, positions 1 to 6 green (1 is gold and thick), the rest white. The bottom line reads \"2001 - <CLUB> - 2026\". The Knowitball logo is at the bottom.\n- Format: 1080 x 1920, 30 fps, 55.5 seconds, with sound.\n- Look: dark club-colour gradient, moving diagonal stripes, a faint crest watermark in the middle, white-on-colour bars, gold year text.\n- Timing (do not change): first bar starts 0.1 s in. Each row takes 2.0975 s. The bar grows for 0.95 s, then a pause until the next row. The last bar (2026) lands at about 53.5 s. The video stops 0.86 s after the last row, about 2 s after the 2026 bar lands. Mikey cut the dead time at the start and the end by hand in the old versions. Those cuts are now built in.\n- Sound (our own, no copied audio): soft pad, pulse, a swish when a bar starts, a thump and a ding when it lands (the ding is higher for a better finish), a chord for a WINNER row and a chord at the end. It is made in code with a fixed seed, so it is the same every time.\n\n## Pictures to look at (on the Video Board, \"Video types\" tab)\n- ef-league-mid.jpg: Liverpool half built. ef-league-end.jpg: Liverpool finished. ef-league-blue.jpg: Chelsea, to show the colour change.\n\n## Files (all in tools/video-render)\n- batch/everyfinish/make.py: the generator. One command per club.\n- batch/everyfinish/clubs/<slug>.json: the club's settings (liverpool.json is the model, chelsea.json shows a blue club).\n- tally/rows_finish.html: the picture (canvas). Do not edit it for one club.\n- batch/ucl/brand.png: the Knowitball logo.\nLiverpool through this generator was checked against the perfected video: every frame identical (SSIM 1.000000) and the audio identical.\n\n## Steps for a new club (example: Chelsea)\n1. Make `batch/everyfinish/clubs/chelsea.json`:\n   `{\"name\":\"CHELSEA\",\"league\":\"Premier League\",\"title2\":\"IN THE PREMIER LEAGUE\",\"maxPos\":20,\"euro\":6,\"hue\":225,\"espn\":363,\"positions\":{\"2001\":6,\"2002\":6,...,\"2026\":10}}`\n   - name: club in capitals, short form (LIVERPOOL, MAN UNITED).\n   - title2: \"IN THE PREMIER LEAGUE\", \"IN THE BUNDESLIGA\", and so on, capitals.\n   - maxPos: number of clubs in the league that year (Premier League 20, Bundesliga 18). euro: how many top places are green (6 for the Premier League; ask Mikey for other leagues).\n   - positions: the year is the year the season ENDS (2000/01 = 2001). Give all 26 years, 2001 to 2026. Source: the club's Wikipedia \"List of <club> seasons\" page. Check every number twice. 2026 is the 2025/26 season: if it is not final yet, STOP and ask Mikey. If the club was outside the top flight in any of the 26 years, STOP and ask Mikey what to show; do not invent a rule.\n   - espn: the club's ESPN team id (the number in a.espncdn.com/i/teamlogos/soccer/500/<id>.png). The generator downloads that crest and checks nothing else, so LOOK at the crest in the preview.\n   - hue: turns the red theme into the club's colour. 0 = red (Liverpool, Arsenal, Man United), about 225 = blue (Chelsea), 120 = green, 280 = purple. Use the club's kit colour, then LOOK at the picture. Yellow or white clubs (Dortmund, Spurs, Newcastle) do not work with a plain hue turn because the gold text is lost on the bars: tell Mikey and ask.\n2. Look at a still first: `python3 batch/everyfinish/make.py <slug> 28,55` writes tally/still_28.jpg and tally/still_55.jpg. Open them. Check: the crest is on every bar and the right club, every row's label matches your positions list, WINNER rows only where the club won, the colour matches the club, nothing overlaps. Delete the two still files afterwards.\n3. Render: `python3 batch/everyfinish/make.py <slug>`. It takes about 2 minutes. Output: `.recordings/everyfinish/<slug>.mp4`, 55.5 seconds. Check the length with ffprobe.\n4. Send the video to Mikey. Do not call it \"perfect\": he decides.\n5. Commit ONLY the config file (`clubs/<slug>.json`) and any script change. Never commit the video, crests or stills. Push only to the branch you were given. No pull request unless asked.\n\n## Hard rules (from Mikey)\n- Own sound only, never copy someone else's audio, faces or branding. Use the Knowitball logo as is.\n- No invented numbers. Positions come from the source and are cross-checked.\n- Do not change the timing, the layout or the sound for one club. A change for all clubs needs Mikey's yes first.\n- One heavy job at a time (the machine has a shared memory limit; run renders one after another).\n- Do not merge, deploy or write patch notes unless Mikey asks.\n\n## Known limits (honest)\n- The colour change is a hue turn of the red design. Seen for Chelsea (blue): good. Not yet seen for green, purple, yellow or white clubs.\n- A club whose crest is round and filled (Chelsea's) gets a watermark made from the dark parts of the crest; Liverpool's is a plain silhouette. This is decided by the crest, not by hand.\n- The thumbnail (batch/liverpool/thumb.py) is still Liverpool-only and red. Not part of this generator yet.\n",
+     "shots": [
+      [
+       "img/ef-league-mid.jpg",
+       "Liverpool, half built"
+      ],
+      [
+       "img/ef-league-end.jpg",
+       "Liverpool, finished"
+      ],
+      [
+       "img/ef-league-blue.jpg",
+       "Chelsea, colour changed by one setting"
+      ]
+     ]
+    },
+    {
+     "name": "Handoff prompt: Champions League",
+     "status": "Not built yet",
+     "text": "# HANDOFF: \"Every finish\", CHAMPIONS LEAGUE version\n\nSTATUS: NOT BUILT YET. There is no Champions League \"every finish\" video and no perfected version. This file says what is known so the next AI does not guess.\n\nWhat Mikey has said (15 Dec 2026): Champions League is a different style from the league version, because it gets its own background. The league version (see HANDOFF_LEAGUE.md) is the same for the Premier League and the Bundesliga.\n\nWhat exists to build from:\n- The look of our Champions League videos: deep blue background with a faint star-ball and stars (made by `batch/ucl/make_bg.py`, file `batch/ucl/bg.png`). Picture on the Video Board: ef-cl-style.jpg (from the \"Champions League top scorer\" video, a different video, shown only for the look).\n- The league generator (`batch/everyfinish/make.py` and `tally/rows_finish.html`) already accepts a background picture (`bgImg` in the data). It draws the picture first, then the red gradient on top, so the Champions League version needs a small template change (a `theme: \"ucl\"` that skips the gradient). Do that only after Mikey agrees.\n\nQuestions Mikey must answer before anyone builds it (do not guess):\n1. What does a row mean? Options: furthest round reached each season (winner, final, semi-final, quarter-final, last 16, group or league phase, did not qualify) or knockout result only.\n2. Which years? 2001 to 2026 like the league version, or since 1992/93?\n3. Years the club did not qualify: an empty row, or a short bar with \"DNQ\"?\n4. Where do the data come from? Suggested: the club's Wikipedia \"List of <club> seasons\" page, cross-checked against the UEFA site.\n\nWhen it is built and Mikey says it is perfect, replace this file with a full handoff in the same shape as HANDOFF_LEAGUE.md and add a real screenshot.\n",
+     "shots": [
+      [
+       "img/ef-cl-style.jpg",
+       "Look reference only (from the Champions League top scorer video, not an every-finish video)"
+      ]
+     ]
+    }
+   ],
+   "tag": "Every finish · League"
   },
   {
    "name": "Squad value head-to-head",
