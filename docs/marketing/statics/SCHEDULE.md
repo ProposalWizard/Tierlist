@@ -42,3 +42,8 @@ Status: **ready** (made and checked at phone size) · **to fill** (template read
 | tbc | Cunha static FINAL v2 "NOT CLUMSY." with the 15° lean guide (cunha_static_final.py). Ignore every earlier Cunha upload | READY on Frame.io |
 | tbc | v56 Maze FINAL v4 + COVER: 96 clubs vs VAR monster (53 s), "COMMENT WHO WINS NOW!" at 10 left, notes on every catch, Real Madrid win. 2-1 countdown like the original. angry monster, no riser. Ignore every earlier maze upload | READY on Frame.io |
 | ~21:00 | PL table after Sunday (Palace 2-1 Man United FT; Spurs v Hull Mon still to play) | READY on Frame.io |
+
+## 14 Dec 2026 (night)
+| Time | Post | Status |
+|------|------|--------|
+| ~21:35 | PL table with Hull 2-0 Spurs counted as a Hull win (score at 70', ESPN + BBC; table worked out with Hull +3, Spurs 0, arrows vs before this game). Kudus (annoyed) + Bruno Fernandes (distraught). `.recordings/pl-images/pl_table_hull_spurs_v2_split.png`, made with `pl_table_v2.py --split --game "Hull 2-0 Spurs" --highlight "Hull,Spurs" --players ...` | READY on Frame.io (Statics, Slot 1). Not the real full-time table: redo with `--final` if the score changes |

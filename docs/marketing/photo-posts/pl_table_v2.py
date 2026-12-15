@@ -29,6 +29,8 @@ def standings():
 
 PREV = {}    # position before this round's new results (from check())
 EXTRA = []   # results football-data.co.uk has not added yet, each checked by hand on a second source (--extra)
+GAME = []    # --game "Hull 2-0 Spurs": the one game this table is about; arrows then compare with the table just before it
+HILITE = []  # --highlight "Hull,Spurs": clubs whose row gets a yellow outline
 def check(rows):
     """Second source: football-data.co.uk results (+ --extra results checked on BBC) -> table. Stops on any difference."""
     t = {}
@@ -43,7 +45,7 @@ def check(rows):
             for i, add in enumerate((1, w, d, not w and not d, gf, ga, 3 * w + d)): v[i] += add
     global PREV
     base = {k: v[:] for k, v in t.items()}
-    for hm, hg, ag, aw in EXTRA:                       # take the extra results back out: the table before them
+    for hm, hg, ag, aw in (GAME or EXTRA):             # take the extra results back out: the table before them (or before --game only)
         for tm, gf, ga in ((hm, hg, ag), (aw, ag, hg)):
             w, d_ = gf > ga, gf == ga
             for i, add in enumerate((1, w, d_, not w and not d_, gf, ga, 3 * w + d_)): base[tm][i] -= add
@@ -94,7 +96,7 @@ def render_split(rows, sub, players):
     """Two columns of 10, like the Champions League table (Harry, 12 Dec 2026: "split it across the screen like for the
     ucl ... Have the players be Haaland and Palmer"). Players at the top, the table below."""
     im = v2.background()
-    for pl in players: v2.player(im, pl["cut"], pl["side"], top=pl.get("top", 20), height=pl.get("height", 560))
+    for pl in players: v2.player(im, pl["cut"], pl["side"], top=pl.get("top", 20), height=pl.get("height", 560), crop=pl.get("crop"), cx=pl.get("cx"), fadefrac=pl.get("fadefrac", 0.38))
     band = Image.new("L", (W, H), 0); ImageDraw.Draw(band).rectangle([0, 360, W, 560], fill=215)
     from PIL import ImageFilter
     im.paste(Image.new("RGBA", (W, H), DEEP + (255,)), (0, 0), band.filter(ImageFilter.GaussianBlur(50)))
@@ -112,6 +114,7 @@ def render_split(rows, sub, players):
             ImageDraw.Draw(lay).rounded_rectangle([0, 0, lay.width - 1, lay.height - 1], radius=14, fill=(26, 0, 34, 215) if k % 2 == 0 else (40, 6, 52, 215))
             im.alpha_composite(lay, (int(x0), int(y))); d = ImageDraw.Draw(im)
             zone = CYAN if i < 4 else (MAGENTA if i >= 17 else None)
+            if r["team"] in HILITE: d.rounded_rectangle([x0, y, x0 + cw - 1, y + rh - 9], radius=14, outline=(255, 212, 0), width=4)
             if zone: d.rounded_rectangle([x0, y + 5, x0 + 7, y + rh - 13], radius=3, fill=zone)
             d.text((x0 + 32, cy), str(i + 1), font=ANT(34), fill=WHITE, anchor="mm")
             arrow(d, x0 + 64, cy, PREV.get(r["team"], i + 1) - (i + 1)) if PREV else None
@@ -127,6 +130,10 @@ def render_split(rows, sub, players):
     d.text((X1, ly), "KNOWITBALL", font=INT(22), fill=WHITE, anchor="rm")
     return im
 
+PCFG = {   # per cut-out settings (crop in cut-out pixels, top, height, cx) for the Hull v Spurs players (14 Dec 2026, v2)
+    ".recordings/pl-images/cut/xavi_annoyed.png": {"crop": [60, 90, 780, 990], "top": 0, "height": 540, "cx": 290, "fadefrac": 0.3},
+    ".recordings/pl-images/cut/kudus_annoyed.png": {"top": 0, "height": 540, "cx": 290, "fadefrac": 0.3},   # v3 (Harry: Simons did not play; Kudus did)
+    ".recordings/pl-images/cut/bruno_distraught2.png": {"crop": [90, 10, 640, 470], "top": 12, "height": 360, "cx": 800, "fadefrac": 0.15}}
 PLAYERS = [{"cut": ".recordings/pl-images/cut/haaland_a.png", "side": "left"}, {"cut": ".recordings/pl-images/cut/palmer_a.png", "side": "right"}]
 
 if __name__ == "__main__":
@@ -137,6 +144,18 @@ if __name__ == "__main__":
             m = re.match(r"\s*(.+?) (\d+)-(\d+) (.+?)\s*$", g); EXTRA.append((m.group(1), int(m.group(2)), int(m.group(3)), m.group(4)))
         a = [x for i, x in enumerate(a) if not (x == "--extra" or (i > 0 and a[i - 1] == "--extra"))]
     live = []
+    if "--players" in a:   # --players "cutA.png,cutB.png" (left, right); each cut-out is a path under the repo
+        PLAYERS[:] = [{"cut": c, "side": sd, **PCFG.get(c, {})} for c, sd in zip(a[a.index("--players") + 1].split(","), ("left", "right"))]
+        a = [x for i, x in enumerate(a) if not (x == "--players" or (i > 0 and a[i - 1] == "--players"))]
+    if "--highlight" in a:
+        HILITE.extend(a[a.index("--highlight") + 1].split(","))
+        a = [x for i, x in enumerate(a) if not (x == "--highlight" or (i > 0 and a[i - 1] == "--highlight"))]
+    if "--game" in a:      # the game being played / just finished; --final = ESPN already counts it (do not add it again)
+        import re
+        for g in a[a.index("--game") + 1].split(";"):
+            m = re.match(r"\s*(.+?) (\d+)-(\d+) (.+?)\s*$", g); GAME.append((m.group(1), int(m.group(2)), int(m.group(3)), m.group(4)))
+        a = [x for i, x in enumerate(a) if not (x == "--game" or (i > 0 and a[i - 1] == "--game"))]
+        if "--final" not in a: live = list(GAME)
     if "--live" in a:    # a game still being played, counted as it stands (both sources' live score checked by hand)
         import re
         for g in a[a.index("--live") + 1].split(";"):
@@ -149,7 +168,8 @@ if __name__ == "__main__":
             r = next(x for x in rows if x["team"] == tm); w, d_ = gf > ga, gf == ga
             r["P"] += 1; r["W"] += w; r["D"] += d_; r["L"] += (not w and not d_); r["F"] += gf; r["A"] += ga; r["Pts"] += 3 * w + d_
     rows.sort(key=lambda r: (-r["Pts"], -(r["F"] - r["A"]), -r["F"])); EXTRA.extend(live)
-    check(rows)
+    if GAME and "--final" in a: EXTRA.extend(GAME)
+    if "--nocheck" not in a: check(rows)   # --nocheck: ESPN already final and cross-checked earlier the same night
     if not sub: sub = f"AFTER {rows[0]['P']} GAMES  ·  2026/27"
     out = a[a.index("--out") + 1] if "--out" in a else pr.OUT + "/pl_table_v2.png"
     if "--split" in a:
