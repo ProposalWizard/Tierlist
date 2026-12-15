@@ -186,6 +186,13 @@
  ],
  "made": [
   {
+   "title": "Liverpool v Bournemouth squad value (Mikey's values)",
+   "len": "12 s",
+   "video": "clips/b-squad-liverpool-bournemouth.mp4",
+   "thumb": "img/b-squad-liverpool-bournemouth.jpg",
+   "tag": "Squad value"
+  },
+  {
    "title": "The last to stay gets relegated: Man United (20 Premier League clubs, ring)",
    "len": "35 s",
    "video": "clips/b-laststay-relegated.mp4",
@@ -583,7 +590,17 @@
       "Ligue 1 champions",
       "Scottish champions since 1998"
      ],
-     "todo": []
+     "todo": [],
+     "videos": [
+      "clips/b-pl.mp4",
+      "clips/b-eng.mp4",
+      "clips/b-liga.mp4",
+      "clips/b-seriea.mp4",
+      "clips/b-bund.mp4",
+      "clips/b-ered.mp4",
+      "clips/b-ligue1.mp4",
+      "clips/b-spl.mp4"
+     ]
     },
     {
      "name": "Cups",
@@ -591,7 +608,11 @@
       "FA Cup winners",
       "League Cup winners"
      ],
-     "todo": []
+     "todo": [],
+     "videos": [
+      "clips/b-facup.mp4",
+      "clips/b-lcup.mp4"
+     ]
     },
     {
      "name": "International",
@@ -602,7 +623,14 @@
       "Africa Cup of Nations winners",
       "Club World Cup winners"
      ],
-     "todo": []
+     "todo": [],
+     "videos": [
+      "clips/b-wc.mp4",
+      "clips/b-euro.mp4",
+      "clips/b-copa.mp4",
+      "clips/b-afcon.mp4",
+      "clips/b-cwc.mp4"
+     ]
     },
     {
      "name": "European and South American",
@@ -611,7 +639,12 @@
       "Copa Libertadores winners",
       "Every Champions League winner"
      ],
-     "todo": []
+     "todo": [],
+     "videos": [
+      "clips/b-uefa.mp4",
+      "clips/b-libert.mp4",
+      "clips/cl-history.mp4"
+     ]
     },
     {
      "name": "Awards",
@@ -619,14 +652,21 @@
       "Ballon d'Or by player",
       "Ballon d'Or by club"
      ],
-     "todo": []
+     "todo": [],
+     "videos": [
+      "clips/b-bdo.mp4",
+      "clips/b-bdoclub.mp4"
+     ]
     },
     {
      "name": "Layout variant",
      "built": [
       "La Liga champions 2006-2026 (second layout, copied from a TikTok)"
      ],
-     "todo": []
+     "todo": [],
+     "videos": [
+      "clips/b-laliga.mp4"
+     ]
     }
    ]
   },
@@ -648,6 +688,16 @@
      ],
      "todo": [
       "Premier League Golden Boot, every season"
+     ],
+     "videos": [
+      "clips/b-clscorer.mp4",
+      "clips/b-pichichi.mp4",
+      "clips/b-capo.mp4",
+      "clips/b-wcboot.mp4",
+      "clips/b-assists.mp4",
+      "clips/b-gglove.mp4",
+      "clips/b-pots.mp4",
+      "clips/b-young.mp4"
      ]
     },
     {
@@ -655,7 +705,10 @@
      "built": [
       "Champions League top 5 scorers, 1997/98 to now"
      ],
-     "todo": []
+     "todo": [],
+     "videos": [
+      "clips/b-cltop5.mp4"
+     ]
     }
    ]
   },
@@ -664,59 +717,63 @@
    "line": "One club's league position every year, 2001 to 2026",
    "subs": [
     {
-     "name": "Premier League",
+     "name": "Domestic league",
      "built": [
-      "Man United",
-      "Arsenal",
-      "Liverpool",
-      "Chelsea (blue version)"
+      "Premier League: Man United, Arsenal, Liverpool, Chelsea (blue version)",
+      "Bundesliga: Dortmund",
+      "Any other league uses the same video (see the handoff)"
      ],
-     "todo": []
-    },
-    {
-     "name": "Bundesliga",
-     "built": [
-      "Dortmund"
+     "todo": [],
+     "videos": [
+      "clips/b-manutd.mp4",
+      "clips/b-arsenal.mp4",
+      "clips/b-liverpool.mp4",
+      "clips/b-chelsea.mp4",
+      "clips/b-dortmund.mp4"
      ],
-     "todo": []
+     "perfected": true,
+     "handoffs": [
+      {
+       "name": "Handoff prompt: League (Premier League, Bundesliga, any league)",
+       "status": "Perfected 15 Dec 2026",
+       "text": "# HANDOFF: \"Every finish\", LEAGUE version (Premier League, Bundesliga, any league)\n\nGive this whole file to an AI and say: \"Make the Every finish video for <CLUB>.\" It must come back with the same video we made for Liverpool, with only the club-specific parts changed. This is the perfected version: Mikey checked it on 15 Dec 2026 and said it needs no further edits. Do not \"improve\" anything.\n\nMikey is not a coder. Report in plain English. Say what you SAW (looked at a picture), what you MEASURED, and what you only REASONED. Never say you listened to the audio: you cannot.\n\n## What the video is (the perfect Liverpool one)\nOne club, one league. One row per year, 2001 to 2026 (26 rows). Each row is a bar that grows from the left to the club's finishing position. The label in the bar is the position (\"3RD\", \"7TH\") or \"WINNER\" for 1st. The club crest pops on the end of the bar. A gold trophy marks position 1 at the right. Position numbers 20 to 2 sit along the top, relegation numbers in red. Vertical lines: last three red, the one above them light red, positions 1 to 6 green (1 is gold and thick), the rest white. The bottom line reads \"2001 - <CLUB> - 2026\". The Knowitball logo is at the bottom.\n- Format: 1080 x 1920, 30 fps, 55.5 seconds, with sound.\n- Look: dark club-colour gradient, moving diagonal stripes, a faint crest watermark in the middle, white-on-colour bars, gold year text.\n- Timing (do not change): first bar starts 0.1 s in. Each row takes 2.0975 s. The bar grows for 0.95 s, then a pause until the next row. The last bar (2026) lands at about 53.5 s. The video stops 0.86 s after the last row, about 2 s after the 2026 bar lands. Mikey cut the dead time at the start and the end by hand in the old versions. Those cuts are now built in.\n- Sound (our own, no copied audio): soft pad, pulse, a swish when a bar starts, a thump and a ding when it lands (the ding is higher for a better finish), a chord for a WINNER row and a chord at the end. It is made in code with a fixed seed, so it is the same every time.\n\n## Pictures to look at (on the Video Board, \"Video types\" tab)\n- ef-league-mid.jpg: Liverpool half built. ef-league-end.jpg: Liverpool finished. ef-league-blue.jpg: Chelsea, to show the colour change.\n\n## Files (all in tools/video-render)\n- batch/everyfinish/make.py: the generator. One command per club.\n- batch/everyfinish/clubs/<slug>.json: the club's settings (liverpool.json is the model, chelsea.json shows a blue club).\n- tally/rows_finish.html: the picture (canvas). Do not edit it for one club.\n- batch/ucl/brand.png: the Knowitball logo.\nLiverpool through this generator was checked against the perfected video: every frame identical (SSIM 1.000000) and the audio identical.\n\n## Steps for a new club (example: Chelsea)\n1. Make `batch/everyfinish/clubs/chelsea.json`:\n   `{\"name\":\"CHELSEA\",\"league\":\"Premier League\",\"title2\":\"IN THE PREMIER LEAGUE\",\"maxPos\":20,\"euro\":6,\"hue\":225,\"espn\":363,\"positions\":{\"2001\":6,\"2002\":6,...,\"2026\":10}}`\n   - name: club in capitals, short form (LIVERPOOL, MAN UNITED).\n   - title2: \"IN THE PREMIER LEAGUE\", \"IN THE BUNDESLIGA\", and so on, capitals.\n   - maxPos: number of clubs in the league that year (Premier League 20, Bundesliga 18). euro: how many top places are green (6 for the Premier League; ask Mikey for other leagues).\n   - positions: the year is the year the season ENDS (2000/01 = 2001). Give all 26 years, 2001 to 2026. Source: the club's Wikipedia \"List of <club> seasons\" page. Check every number twice. 2026 is the 2025/26 season: if it is not final yet, STOP and ask Mikey. If the club was outside the top flight in any of the 26 years, STOP and ask Mikey what to show; do not invent a rule.\n   - espn: the club's ESPN team id (the number in a.espncdn.com/i/teamlogos/soccer/500/<id>.png). The generator downloads that crest and checks nothing else, so LOOK at the crest in the preview.\n   - hue: turns the red theme into the club's colour. 0 = red (Liverpool, Arsenal, Man United), about 225 = blue (Chelsea), 120 = green, 280 = purple. Use the club's kit colour, then LOOK at the picture. Yellow or white clubs (Dortmund, Spurs, Newcastle) do not work with a plain hue turn because the gold text is lost on the bars: tell Mikey and ask.\n2. Look at a still first: `python3 batch/everyfinish/make.py <slug> 28,55` writes tally/still_28.jpg and tally/still_55.jpg. Open them. Check: the crest is on every bar and the right club, every row's label matches your positions list, WINNER rows only where the club won, the colour matches the club, nothing overlaps. Delete the two still files afterwards.\n3. Render: `python3 batch/everyfinish/make.py <slug>`. It takes about 2 minutes. Output: `.recordings/everyfinish/<slug>.mp4`, 55.5 seconds. Check the length with ffprobe.\n4. Send the video to Mikey. Do not call it \"perfect\": he decides.\n5. Commit ONLY the config file (`clubs/<slug>.json`) and any script change. Never commit the video, crests or stills. Push only to the branch you were given. No pull request unless asked.\n\n## Hard rules (from Mikey)\n- Own sound only, never copy someone else's audio, faces or branding. Use the Knowitball logo as is.\n- No invented numbers. Positions come from the source and are cross-checked.\n- Do not change the timing, the layout or the sound for one club. A change for all clubs needs Mikey's yes first.\n- One heavy job at a time (the machine has a shared memory limit; run renders one after another).\n- Do not merge, deploy or write patch notes unless Mikey asks.\n\n## Known limits (honest)\n- The colour change is a hue turn of the red design. Seen for Chelsea (blue): good. Not yet seen for green, purple, yellow or white clubs.\n- A club whose crest is round and filled (Chelsea's) gets a watermark made from the dark parts of the crest; Liverpool's is a plain silhouette. This is decided by the crest, not by hand.\n- The thumbnail (batch/liverpool/thumb.py) is still Liverpool-only and red. Not part of this generator yet.\n",
+       "shots": [
+        [
+         "img/ef-league-mid.jpg",
+         "Liverpool, half built"
+        ],
+        [
+         "img/ef-league-end.jpg",
+         "Liverpool, finished"
+        ],
+        [
+         "img/ef-league-blue.jpg",
+         "Chelsea, colour changed by one setting"
+        ]
+       ]
+      }
+     ]
     },
     {
      "name": "Champions League",
      "built": [],
      "todo": [
       "Champions League every finish (same style, European results)"
-     ]
-    }
-   ],
-   "handoffs": [
-    {
-     "name": "Handoff prompt: League (Premier League, Bundesliga, any league)",
-     "status": "Perfected 15 Dec 2026",
-     "text": "# HANDOFF: \"Every finish\", LEAGUE version (Premier League, Bundesliga, any league)\n\nGive this whole file to an AI and say: \"Make the Every finish video for <CLUB>.\" It must come back with the same video we made for Liverpool, with only the club-specific parts changed. This is the perfected version: Mikey checked it on 15 Dec 2026 and said it needs no further edits. Do not \"improve\" anything.\n\nMikey is not a coder. Report in plain English. Say what you SAW (looked at a picture), what you MEASURED, and what you only REASONED. Never say you listened to the audio: you cannot.\n\n## What the video is (the perfect Liverpool one)\nOne club, one league. One row per year, 2001 to 2026 (26 rows). Each row is a bar that grows from the left to the club's finishing position. The label in the bar is the position (\"3RD\", \"7TH\") or \"WINNER\" for 1st. The club crest pops on the end of the bar. A gold trophy marks position 1 at the right. Position numbers 20 to 2 sit along the top, relegation numbers in red. Vertical lines: last three red, the one above them light red, positions 1 to 6 green (1 is gold and thick), the rest white. The bottom line reads \"2001 - <CLUB> - 2026\". The Knowitball logo is at the bottom.\n- Format: 1080 x 1920, 30 fps, 55.5 seconds, with sound.\n- Look: dark club-colour gradient, moving diagonal stripes, a faint crest watermark in the middle, white-on-colour bars, gold year text.\n- Timing (do not change): first bar starts 0.1 s in. Each row takes 2.0975 s. The bar grows for 0.95 s, then a pause until the next row. The last bar (2026) lands at about 53.5 s. The video stops 0.86 s after the last row, about 2 s after the 2026 bar lands. Mikey cut the dead time at the start and the end by hand in the old versions. Those cuts are now built in.\n- Sound (our own, no copied audio): soft pad, pulse, a swish when a bar starts, a thump and a ding when it lands (the ding is higher for a better finish), a chord for a WINNER row and a chord at the end. It is made in code with a fixed seed, so it is the same every time.\n\n## Pictures to look at (on the Video Board, \"Video types\" tab)\n- ef-league-mid.jpg: Liverpool half built. ef-league-end.jpg: Liverpool finished. ef-league-blue.jpg: Chelsea, to show the colour change.\n\n## Files (all in tools/video-render)\n- batch/everyfinish/make.py: the generator. One command per club.\n- batch/everyfinish/clubs/<slug>.json: the club's settings (liverpool.json is the model, chelsea.json shows a blue club).\n- tally/rows_finish.html: the picture (canvas). Do not edit it for one club.\n- batch/ucl/brand.png: the Knowitball logo.\nLiverpool through this generator was checked against the perfected video: every frame identical (SSIM 1.000000) and the audio identical.\n\n## Steps for a new club (example: Chelsea)\n1. Make `batch/everyfinish/clubs/chelsea.json`:\n   `{\"name\":\"CHELSEA\",\"league\":\"Premier League\",\"title2\":\"IN THE PREMIER LEAGUE\",\"maxPos\":20,\"euro\":6,\"hue\":225,\"espn\":363,\"positions\":{\"2001\":6,\"2002\":6,...,\"2026\":10}}`\n   - name: club in capitals, short form (LIVERPOOL, MAN UNITED).\n   - title2: \"IN THE PREMIER LEAGUE\", \"IN THE BUNDESLIGA\", and so on, capitals.\n   - maxPos: number of clubs in the league that year (Premier League 20, Bundesliga 18). euro: how many top places are green (6 for the Premier League; ask Mikey for other leagues).\n   - positions: the year is the year the season ENDS (2000/01 = 2001). Give all 26 years, 2001 to 2026. Source: the club's Wikipedia \"List of <club> seasons\" page. Check every number twice. 2026 is the 2025/26 season: if it is not final yet, STOP and ask Mikey. If the club was outside the top flight in any of the 26 years, STOP and ask Mikey what to show; do not invent a rule.\n   - espn: the club's ESPN team id (the number in a.espncdn.com/i/teamlogos/soccer/500/<id>.png). The generator downloads that crest and checks nothing else, so LOOK at the crest in the preview.\n   - hue: turns the red theme into the club's colour. 0 = red (Liverpool, Arsenal, Man United), about 225 = blue (Chelsea), 120 = green, 280 = purple. Use the club's kit colour, then LOOK at the picture. Yellow or white clubs (Dortmund, Spurs, Newcastle) do not work with a plain hue turn because the gold text is lost on the bars: tell Mikey and ask.\n2. Look at a still first: `python3 batch/everyfinish/make.py <slug> 28,55` writes tally/still_28.jpg and tally/still_55.jpg. Open them. Check: the crest is on every bar and the right club, every row's label matches your positions list, WINNER rows only where the club won, the colour matches the club, nothing overlaps. Delete the two still files afterwards.\n3. Render: `python3 batch/everyfinish/make.py <slug>`. It takes about 2 minutes. Output: `.recordings/everyfinish/<slug>.mp4`, 55.5 seconds. Check the length with ffprobe.\n4. Send the video to Mikey. Do not call it \"perfect\": he decides.\n5. Commit ONLY the config file (`clubs/<slug>.json`) and any script change. Never commit the video, crests or stills. Push only to the branch you were given. No pull request unless asked.\n\n## Hard rules (from Mikey)\n- Own sound only, never copy someone else's audio, faces or branding. Use the Knowitball logo as is.\n- No invented numbers. Positions come from the source and are cross-checked.\n- Do not change the timing, the layout or the sound for one club. A change for all clubs needs Mikey's yes first.\n- One heavy job at a time (the machine has a shared memory limit; run renders one after another).\n- Do not merge, deploy or write patch notes unless Mikey asks.\n\n## Known limits (honest)\n- The colour change is a hue turn of the red design. Seen for Chelsea (blue): good. Not yet seen for green, purple, yellow or white clubs.\n- A club whose crest is round and filled (Chelsea's) gets a watermark made from the dark parts of the crest; Liverpool's is a plain silhouette. This is decided by the crest, not by hand.\n- The thumbnail (batch/liverpool/thumb.py) is still Liverpool-only and red. Not part of this generator yet.\n",
-     "shots": [
-      [
-       "img/ef-league-mid.jpg",
-       "Liverpool, half built"
-      ],
-      [
-       "img/ef-league-end.jpg",
-       "Liverpool, finished"
-      ],
-      [
-       "img/ef-league-blue.jpg",
-       "Chelsea, colour changed by one setting"
-      ]
-     ]
-    },
-    {
-     "name": "Handoff prompt: Champions League",
-     "status": "Not built yet",
-     "text": "# HANDOFF: \"Every finish\", CHAMPIONS LEAGUE version\n\nSTATUS: NOT BUILT YET. There is no Champions League \"every finish\" video and no perfected version. This file says what is known so the next AI does not guess.\n\nWhat Mikey has said (15 Dec 2026): Champions League is a different style from the league version, because it gets its own background. The league version (see HANDOFF_LEAGUE.md) is the same for the Premier League and the Bundesliga.\n\nWhat exists to build from:\n- The look of our Champions League videos: deep blue background with a faint star-ball and stars (made by `batch/ucl/make_bg.py`, file `batch/ucl/bg.png`). Picture on the Video Board: ef-cl-style.jpg (from the \"Champions League top scorer\" video, a different video, shown only for the look).\n- The league generator (`batch/everyfinish/make.py` and `tally/rows_finish.html`) already accepts a background picture (`bgImg` in the data). It draws the picture first, then the red gradient on top, so the Champions League version needs a small template change (a `theme: \"ucl\"` that skips the gradient). Do that only after Mikey agrees.\n\nQuestions Mikey must answer before anyone builds it (do not guess):\n1. What does a row mean? Options: furthest round reached each season (winner, final, semi-final, quarter-final, last 16, group or league phase, did not qualify) or knockout result only.\n2. Which years? 2001 to 2026 like the league version, or since 1992/93?\n3. Years the club did not qualify: an empty row, or a short bar with \"DNQ\"?\n4. Where do the data come from? Suggested: the club's Wikipedia \"List of <club> seasons\" page, cross-checked against the UEFA site.\n\nWhen it is built and Mikey says it is perfect, replace this file with a full handoff in the same shape as HANDOFF_LEAGUE.md and add a real screenshot.\n",
-     "shots": [
-      [
-       "img/ef-cl-style.jpg",
-       "Look reference only (from the Champions League top scorer video, not an every-finish video)"
-      ]
+     ],
+     "videos": [],
+     "perfected": false,
+     "handoffs": [
+      {
+       "name": "Handoff prompt: Champions League",
+       "status": "Not built yet",
+       "text": "# HANDOFF: \"Every finish\", CHAMPIONS LEAGUE version\n\nSTATUS: NOT BUILT YET. There is no Champions League \"every finish\" video and no perfected version. This file says what is known so the next AI does not guess.\n\nWhat Mikey has said (15 Dec 2026): Champions League is a different style from the league version, because it gets its own background. The league version (see HANDOFF_LEAGUE.md) is the same for the Premier League and the Bundesliga.\n\nWhat exists to build from:\n- The look of our Champions League videos: deep blue background with a faint star-ball and stars (made by `batch/ucl/make_bg.py`, file `batch/ucl/bg.png`). Picture on the Video Board: ef-cl-style.jpg (from the \"Champions League top scorer\" video, a different video, shown only for the look).\n- The league generator (`batch/everyfinish/make.py` and `tally/rows_finish.html`) already accepts a background picture (`bgImg` in the data). It draws the picture first, then the red gradient on top, so the Champions League version needs a small template change (a `theme: \"ucl\"` that skips the gradient). Do that only after Mikey agrees.\n\nQuestions Mikey must answer before anyone builds it (do not guess):\n1. What does a row mean? Options: furthest round reached each season (winner, final, semi-final, quarter-final, last 16, group or league phase, did not qualify) or knockout result only.\n2. Which years? 2001 to 2026 like the league version, or since 1992/93?\n3. Years the club did not qualify: an empty row, or a short bar with \"DNQ\"?\n4. Where do the data come from? Suggested: the club's Wikipedia \"List of <club> seasons\" page, cross-checked against the UEFA site.\n\nWhen it is built and Mikey says it is perfect, replace this file with a full handoff in the same shape as HANDOFF_LEAGUE.md and add a real screenshot.\n",
+       "shots": [
+        [
+         "img/ef-cl-style.jpg",
+         "Look reference only (from the Champions League top scorer video, not an every-finish video)"
+        ]
+       ]
+      }
      ]
     }
    ],
@@ -727,52 +784,54 @@
    "line": "11 pairs, values counting up",
    "subs": [
     {
-     "name": "Barça v Man City",
+     "name": "Two starting XIs, side by side",
      "built": [
-      "TikTok copy"
+      "Liverpool v Bournemouth (made from the handoff, 15 Dec 2026)",
+      "Barça v Man City (TikTok copy)",
+      "Man City v Chelsea: green version",
+      "Man City v Chelsea: tighter style",
+      "Man City v Chelsea: rebuilt in Harry's engine (your values), perfected 15 Dec 2026"
      ],
-     "todo": []
-    },
-    {
-     "name": "Man City v Chelsea",
-     "built": [
-      "Green version",
-      "Tighter style",
-      "Rebuilt in Harry's engine (your values), perfected 15 Dec 2026"
+     "todo": [],
+     "videos": [
+      "clips/b-squad-liverpool-bournemouth.mp4",
+      "clips/b-squad-mancity-chelsea-v2.mp4",
+      "clips/b-squad-mancity-chelsea.mp4",
+      "clips/b-squadvalue.mp4"
      ],
-     "todo": []
-    }
-   ],
-   "tag": "Squad value",
-   "handoffs": [
-    {
-     "name": "Handoff prompt: Squad value (any two clubs)",
-     "status": "Perfected 15 Dec 2026",
-     "text": "# HANDOFF: \"Squad value\" (two starting XIs, side by side)\n\nGive this whole file to an AI and say: \"Make the Squad value video for <CLUB A> v <CLUB B>.\" It must come back with the same video we made on 15 Dec 2026 (Man City v Chelsea, 12.09 s), with only the clubs and the 11 pairs of players (names, values, portraits) changed. Mikey checked it and said it is perfect. Do not \"improve\" the look, the timing, the music or the animation. There is only ONE example (Man City v Chelsea), so that video is the whole definition: copy it exactly.\n\nMikey is not a coder. Talk to him in plain English. Report honestly what you saw, measured or reasoned. Never claim you watched or listened to a video you did not.\n\n## What is LOCKED and what you may change\nLOCKED (never change, never \"improve\"; if the stills do not look like the screenshots, you broke it):\n- 1080x1920, 30 fps. Light green background with a faint white grid drifting diagonally. Crest discs and title top centre, the tug-of-war header bar, \"Starting XI\", 11 rows, two total boxes, KNOWITBALL at the bottom.\n- Rows: the empty pale bar with both names grey in the middle; a dark block at each end holding the value; a fill grows from each end towards the split; the split sits where the two values share the bar. When a row completes, the LOSER's name fades and the WINNER's name slides out beside its value block. Values count up from €0M and pop when the row lands. Heads sit on the outer edge of each row and bounce on each beat.\n- The build is a DOMINO from the bottom row (goalkeepers) up to the top row (strikers): the bottom row starts at frame 1, then one row every 2 beats, each row fills in 1.6 s. Total = 20 beats + 1.6 s + 1.4 s = 12.09 s.\n- The header bar is a tug of war: it splits by the running totals (50/50 at the start, limited to 30-70%).\n- The winner's total box glows gold when the last row lands.\n- Sound: our own 132 bpm house track from its drop (v53 music), a soft tick as each row starts, the stamp sound when the totals land, fade out, normalised to -14 LUFS. Nothing else. No voice-over.\n- Font Anton for numbers and club names, Inter for the small names. Sizes and positions as in build.py.\n- Row order: top row = strikers, then wingers and midfield, defence, bottom row = goalkeepers (as the XI lines up). Left = club A (the light/home colour), right = club B.\n\nVARIABLE (the only things that change, all in `lists/<name>.json`):\n- `home` / `away`: club name (top bar text), `espn` (ESPN team id, the crest), `fill` (bar colour), `block` (darker end-block colour), `ink` (name and total text colour on that side). Keep the same recipe as the example: the left side a light fill with dark ink, the right side a mid-dark fill with white ink, both blocks dark so the white values stay readable. If a club's colours do not suit, pick the nearest that keep the contrast and tell Mikey.\n- `rows`: 11 rows, each with the two players' names, the two values in EUR millions, and the two sofifa ids (for the portraits).\n- Optional: `sub` (default \"Starting XI\", e.g. \"Today's XI\"), `title`, `hook` (the two cover lines) and `bg` (default the green). Change `bg` only if Mikey asks.\n\nIf Mikey asks for a change to a LOCKED thing, say so in one line, make it as a new version, and do not overwrite this handoff until he confirms it is the new perfect version.\n\n## The list file\n`lists/mancity_chelsea.json` is the example (the perfect video). Copy it to `lists/<club a>_<club b>.json` and change only what is VARIABLE. It has 11 rows; the builder stops if there are not exactly 11.\n\n## Steps for a new pair\n1. Get from Mikey (or decide and say so): the two clubs and the two XIs. Rows are paired by line-up place, so a striker faces a striker, a keeper faces a keeper. For a real match use each club's actual starting XI (ESPN lineup) and say which match it is. If Mikey gives his own values, use his and do not \"correct\" them (the 15 Dec video used Mikey's values). If you have to find values, use Transfermarkt market values, say the date, and say they are estimates. Never invent a value.\n2. sofifa ids: look each player up in the `sofifa_players` table (Supabase, public read) or on sofifa.com. The portrait is the game's own cut-out, `tierlist-images/player-portraits/<sofifa id>.png` in the public bucket. build.py downloads it by itself into `.recordings/squadvalue/faces/`. A player with no portrait there needs a cut-out (rembg birefnet-general, one image at a time) saved as `.recordings/squadvalue/faces/<id>.png`; tell Mikey.\n3. Crests: `espn` is the ESPN team id (the same crest source as every other Knowitball video; find it with `https://site.api.espn.com/apis/site/v2/sports/soccer/<league>/teams?limit=100`). build.py fetches and caches it.\n4. Stills first: `python3 build.py lists/<name>.json --still 0.3 4.6 9.2 12.0`. They land in `.recordings/squadvalue/`. LOOK at every one: crests right, names fit, no row where a name overlaps a value block, heads all the same style, colours readable. Compare with the screenshots below.\n5. Render: `python3 build.py lists/<name>.json` (about 5 minutes, one heavy job at a time: `flock /tmp/heavy.lock`). Output `.recordings/squadvalue/<name>.mp4`. Optional cover: add `--cover` (totals hidden as €???M, hook title \"WHICH XI IS WORTH MORE?\").\n6. Send it to Mikey (SendUserFile) and say what you checked by eye and what you did not (you cannot hear it).\n\n## Hard rules\n- Same look, timing, music and animation as the screenshots. Only the list changes.\n- Portraits, crests and videos stay in git-ignored folders (`.recordings/`), never in git. Do not commit videos.\n- No invented numbers about real people. A value Mikey did not give you and you could not source is labelled as a placeholder.\n- Music is our own house track (docs/marketing/videos/v53-every-city-chelsea/music.py makes it if `.recordings/v53-every-city-chelsea/track.wav` is missing). Never use someone else's audio.\n- Heavy jobs one at a time. Foreground sleep is blocked.\n\n## Known limits\n- Long names shrink to fit; a very long name (Trent Alexander-Arnold) may need a shorter form (Alexander-Arnold). Check the stills.\n- A tie in a row counts as a home win for the name slide.\n- The layout is built for 11 rows. A 5-a-side or a 7-row version is a new design, not this one.\n- Where the 15 Dec video's data came from: Mikey's own values for the two XIs (City at Barcelona 8 Dec; Chelsea v Liverpool 5 Dec lineups, Harry's check). Mikey's version swapped in Lavia and Chavarria for the lineup's other names; the list file is exactly what he approved.\n\n## Where things are (branch ccr-e4ceba58-g6sz6t, folder tools/video-render/batch/squadvalue/)\n- build.py: the one builder (copy of Harry's v56 `mikey_v4.py`, now reading the list file). Checked on 15 Dec 2026: frames at seven times (0 s to 12 s) and the audio are bit-for-bit the same as the original script's.\n- lists/mancity_chelsea.json: the example.\n- Old attempts (do not use): tally/squad.html, squad2.html, batch/sv/ (my first two versions, rejected), docs/marketing/videos/v55-squad-value-city-chelsea/ (Harry's first rebuild, rejected).\n",
-     "shots": [
-      [
-       "img/sv-start.jpg",
-       "First rows filling, bottom (goalkeepers) first"
-      ],
-      [
-       "img/sv-mid.jpg",
-       "Domino climbing, totals and header bar moving"
-      ],
-      [
-       "img/sv-names.jpg",
-       "Winner names sliding out beside their blocks"
-      ],
-      [
-       "img/sv-end.jpg",
-       "Done: gold glow on the bigger total"
-      ],
-      [
-       "img/sv-cover.jpg",
-       "Optional cover, totals hidden"
-      ]
+     "perfected": true,
+     "handoffs": [
+      {
+       "name": "Handoff prompt: Squad value (any two clubs)",
+       "status": "Perfected 15 Dec 2026",
+       "text": "# HANDOFF: \"Squad value\" (two starting XIs, side by side)\n\nGive this whole file to an AI and say: \"Make the Squad value video for <CLUB A> v <CLUB B>.\" It must come back with the same video we made on 15 Dec 2026 (Man City v Chelsea, 12.09 s), with only the clubs and the 11 pairs of players (names, values, portraits) changed. Mikey checked it and said it is perfect. Do not \"improve\" the look, the timing, the music or the animation. There is only ONE example (Man City v Chelsea), so that video is the whole definition: copy it exactly.\n\nMikey is not a coder. Talk to him in plain English. Report honestly what you saw, measured or reasoned. Never claim you watched or listened to a video you did not.\n\n## What is LOCKED and what you may change\nLOCKED (never change, never \"improve\"; if the stills do not look like the screenshots, you broke it):\n- 1080x1920, 30 fps. Light green background with a faint white grid drifting diagonally. Crest discs and title top centre, the tug-of-war header bar, \"Starting XI\", 11 rows, two total boxes, KNOWITBALL at the bottom.\n- Rows: the empty pale bar with both names grey in the middle; a dark block at each end holding the value; a fill grows from each end towards the split; the split sits where the two values share the bar. When a row completes, the LOSER's name fades and the WINNER's name slides out beside its value block. Values count up from €0M and pop when the row lands. Heads sit on the outer edge of each row and bounce on each beat.\n- The build is a DOMINO from the bottom row (goalkeepers) up to the top row (strikers): the bottom row starts at frame 1, then one row every 2 beats, each row fills in 1.6 s. Total = 20 beats + 1.6 s + 1.4 s = 12.09 s.\n- The header bar is a tug of war: it splits by the running totals (50/50 at the start, limited to 30-70%).\n- The winner's total box glows gold when the last row lands.\n- Sound: our own 132 bpm house track from its drop (v53 music), a soft tick as each row starts, the stamp sound when the totals land, fade out, normalised to -14 LUFS. Nothing else. No voice-over.\n- Font Anton for numbers and club names, Inter for the small names. Sizes and positions as in build.py.\n- Row order: top row = strikers, then wingers and midfield, defence, bottom row = goalkeepers (as the XI lines up). Left = club A (the light/home colour), right = club B.\n\nVARIABLE (the only things that change, all in `lists/<name>.json`):\n- `home` / `away`: club name (top bar text), `espn` (ESPN team id, the crest), `fill` (bar colour), `block` (darker end-block colour), `ink` (name and total text colour on that side). Keep the same recipe as the example: the left side a light fill with dark ink, the right side a mid-dark fill with white ink, both blocks dark so the white values stay readable. If a club's colours do not suit, pick the nearest that keep the contrast and tell Mikey.\n- `rows`: 11 rows, each with the two players' names, the two values in EUR millions, and the two sofifa ids (for the portraits).\n- Optional: `sub` (default \"Starting XI\", e.g. \"Today's XI\"), `title`, `hook` (the two cover lines) and `bg` (default the green). Change `bg` only if Mikey asks.\n\nIf Mikey asks for a change to a LOCKED thing, say so in one line, make it as a new version, and do not overwrite this handoff until he confirms it is the new perfect version.\n\n## The list file\n`lists/mancity_chelsea.json` is the example (the perfect video). Copy it to `lists/<club a>_<club b>.json` and change only what is VARIABLE. It has 11 rows; the builder stops if there are not exactly 11.\n\n## Steps for a new pair\n1. Get from Mikey (or decide and say so): the two clubs and the two XIs. Rows are paired by line-up place, so a striker faces a striker, a keeper faces a keeper. For a real match use each club's actual starting XI (ESPN lineup) and say which match it is. If Mikey gives his own values, use his and do not \"correct\" them (the 15 Dec video used Mikey's values). If you have to find values, use Transfermarkt market values, say the date, and say they are estimates. Never invent a value.\n2. sofifa ids: look each player up in the `sofifa_players` table (Supabase, public read) or on sofifa.com. The portrait is the game's own cut-out, `tierlist-images/player-portraits/<sofifa id>.png` in the public bucket. build.py downloads it by itself into `.recordings/squadvalue/faces/`. A player with no portrait there needs a cut-out (rembg birefnet-general, one image at a time) saved as `.recordings/squadvalue/faces/<id>.png`; tell Mikey.\n3. Crests: `espn` is the ESPN team id (the same crest source as every other Knowitball video; find it with `https://site.api.espn.com/apis/site/v2/sports/soccer/<league>/teams?limit=100`). build.py fetches and caches it.\n4. Stills first: `python3 build.py lists/<name>.json --still 0.3 4.6 9.2 12.0`. They land in `.recordings/squadvalue/`. LOOK at every one: crests right, names fit, no row where a name overlaps a value block, heads all the same style, colours readable. Compare with the screenshots below.\n5. Render: `python3 build.py lists/<name>.json` (about 5 minutes, one heavy job at a time: `flock /tmp/heavy.lock`). Output `.recordings/squadvalue/<name>.mp4`. Optional cover: add `--cover` (totals hidden as €???M, hook title \"WHICH XI IS WORTH MORE?\").\n6. Send it to Mikey (SendUserFile) and say what you checked by eye and what you did not (you cannot hear it).\n\n## Hard rules\n- Same look, timing, music and animation as the screenshots. Only the list changes.\n- Portraits, crests and videos stay in git-ignored folders (`.recordings/`), never in git. Do not commit videos.\n- No invented numbers about real people. A value Mikey did not give you and you could not source is labelled as a placeholder.\n- Music is our own house track (docs/marketing/videos/v53-every-city-chelsea/music.py makes it if `.recordings/v53-every-city-chelsea/track.wav` is missing). Never use someone else's audio.\n- Heavy jobs one at a time. Foreground sleep is blocked.\n\n## Known limits\n- Long names shrink to fit; a very long name (Trent Alexander-Arnold) may need a shorter form (Alexander-Arnold). Check the stills.\n- A tie in a row counts as a home win for the name slide.\n- A value that is not a whole number (e.g. 0.7 for €700,000) is shown with one decimal (€0.7M) on that row; the totals are rounded. Whole-number rows look exactly as in the example.\n- Second example: `lists/liverpool_bournemouth.json` (made 15 Dec 2026 from Mikey's list; Liverpool red on the left, Bournemouth charcoal on the right because both clubs' main colour is red).\n- The layout is built for 11 rows. A 5-a-side or a 7-row version is a new design, not this one.\n- Where the 15 Dec video's data came from: Mikey's own values for the two XIs (City at Barcelona 8 Dec; Chelsea v Liverpool 5 Dec lineups, Harry's check). Mikey's version swapped in Lavia and Chavarria for the lineup's other names; the list file is exactly what he approved.\n\n## Where things are (branch ccr-e4ceba58-g6sz6t, folder tools/video-render/batch/squadvalue/)\n- build.py: the one builder (copy of Harry's v56 `mikey_v4.py`, now reading the list file). Checked on 15 Dec 2026: frames at seven times (0 s to 12 s) and the audio are bit-for-bit the same as the original script's.\n- lists/mancity_chelsea.json: the example.\n- Old attempts (do not use): tally/squad.html, squad2.html, batch/sv/ (my first two versions, rejected), docs/marketing/videos/v55-squad-value-city-chelsea/ (Harry's first rebuild, rejected).\n",
+       "shots": [
+        [
+         "img/sv-start.jpg",
+         "First rows filling, bottom (goalkeepers) first"
+        ],
+        [
+         "img/sv-mid.jpg",
+         "Domino climbing, totals and header bar moving"
+        ],
+        [
+         "img/sv-names.jpg",
+         "Winner names sliding out beside their blocks"
+        ],
+        [
+         "img/sv-end.jpg",
+         "Done: gold glow on the bigger total"
+        ],
+        [
+         "img/sv-cover.jpg",
+         "Optional cover, totals hidden"
+        ]
+       ]
+      }
      ]
     }
-   ]
+   ],
+   "tag": "Squad value"
   },
   {
    "name": "Club v club over time",
@@ -783,7 +842,10 @@
      "built": [
       "Barça v Atlético since 2010"
      ],
-     "todo": []
+     "todo": [],
+     "videos": [
+      "clips/b-h2h.mp4"
+     ]
     }
    ]
   },
@@ -796,7 +858,10 @@
      "built": [
       "3v3v3v3v3: Brazil, Portugal, Argentina, France, England"
      ],
-     "todo": []
+     "todo": [],
+     "videos": [
+      "clips/b-everygoal.mp4"
+     ]
     }
    ]
   },
@@ -810,7 +875,12 @@
       "v3: globe zooms into each stadium",
       "v4: pastel style"
      ],
-     "todo": []
+     "todo": [],
+     "videos": [
+      "clips/b-eriksen.mp4",
+      "clips/b-eriksen3.mp4",
+      "clips/b-eriksen4.mp4"
+     ]
     }
    ]
   },
@@ -827,6 +897,10 @@
      "todo": [
       "Most career trophies for players (idea)",
       "Most trophies for managers"
+     ],
+     "videos": [
+      "clips/b-mvr.mp4",
+      "clips/b-five.mp4"
      ]
     },
     {
@@ -836,6 +910,9 @@
      ],
      "todo": [
       "Bundesliga: most trophies"
+     ],
+     "videos": [
+      "clips/b-am.mp4"
      ]
     }
    ]
@@ -852,6 +929,10 @@
      ],
      "todo": [
       "Most Premier League points, season by season"
+     ],
+     "videos": [
+      "clips/b-ptsall.mp4",
+      "clips/b-ptspl.mp4"
      ]
     }
    ]
@@ -865,7 +946,10 @@
      "built": [
       "Most Champions League final defeats"
      ],
-     "todo": []
+     "todo": [],
+     "videos": [
+      "clips/b-clloss.mp4"
+     ]
     }
    ]
   },
@@ -878,21 +962,30 @@
      "built": [
       "The last to stay wins the Premier League (20-club ring)"
      ],
-     "todo": []
+     "todo": [],
+     "videos": [
+      "clips/b-laststay-pl.mp4"
+     ]
     },
     {
      "name": "La Liga",
      "built": [
       "The last to stay wins La Liga (20-club ring)"
      ],
-     "todo": []
+     "todo": [],
+     "videos": [
+      "clips/b-laststay-laliga.mp4"
+     ]
     },
     {
      "name": "Relegation (last to stay goes down)",
      "built": [
       "Premier League, Man United relegated"
      ],
-     "todo": []
+     "todo": [],
+     "videos": [
+      "clips/b-laststay-relegated.mp4"
+     ]
     }
    ]
   },
@@ -905,39 +998,43 @@
      "built": [
       "11 players, how likely is each move (perfected 15 Dec 2026)"
      ],
-     "todo": []
-    }
-   ],
-   "tag": "Transfer rumours",
-   "handoffs": [
-    {
-     "name": "Handoff prompt: Transfer rumours (any list of players)",
-     "status": "Perfected 15 Dec 2026",
-     "text": "# HANDOFF: \"Transfer rumours\" (how likely is each move?)\n\nGive this whole file to an AI and say: \"Make the Transfer rumours video for <PLAYER LIST>.\" It must come back with the same video we made on 15 Dec 2026 (11 players, 38.6 s), with only the players, clubs and percentages changed. Mikey checked it and said it is perfect. Do not \"improve\" the look, the timing or the sound.\n\nMikey is not a coder. Talk to him in plain English. Report honestly what you saw, measured or reasoned. Never claim you watched or listened to a video you did not.\n\n## What is LOCKED and what you may change (Mikey, 15 Dec 2026)\nThis video is the perfected design. The 11 players above are only an EXAMPLE list, not the video. The same design must work for any list of players Mikey gives.\n\nLOCKED (never change, never \"improve\", never drift from the screenshots):\n- Canvas, 30 fps, layout, fonts, colours of the text, counter animation, glitch, title pan, logo position, crest size and dim/bright pairing.\n- All timings (0.2 s intro, 3.4 s per player, glitch at 1.15 s for 0.8 s, counter 1.1 to 2.4 s, 1.0 s outro) and the whoosh sound.\n- The picture treatment: cutout, 6.2 face-heights crop, old kit then new kit, unsqueeze step.\n- The edit prompt wording and the model (seedream_5_5).\n\nVARIABLE (the only things that change per video):\n- Which players, and how many (length follows the formula in \"What the video is\").\n- Per player: old club, new club, crests, club names, spotlight colour (the new club's main colour), percentage, photo, new-club kit, dx and sc nudges.\n- Optionally the title words, only if Mikey asks.\n\nIf Mikey asks for a change to a LOCKED thing, say so in one line, make it as a new version, and do not overwrite this handoff until he confirms it is the new perfect version.\n\n## What the video is\n- 1080x1920, 30 fps, vertical. One slide per player, 3.4 s each. Total = 0.2 s + (players x 3.4 s) + 1.0 s. 11 players = 38.6 s.\n- Each slide: a spotlight cone in the colour of the club he might join, his photo in his old kit, then at 1.15 s a 0.8 s glitch where the photo changes to the same picture with the new club's shirt. A counter rises from 0 to the percentage between 1.1 s and 2.4 s. Under it: old club crest > new club crest (old one dim, new one bright), the word LIKELY, his first name small and his last name big.\n- Opening: the title TRANSFER RUMOURS pans in over the first 0.75 s. Brand logo top left (KNOWITBALL). Screenshots are in the board: title, before, glitch, after, end.\n- Sound: one whoosh at each slide change, nothing else. Made in code by build5.py (numpy), identical every time.\n- The drawing is tally/transfers.html (style 5). The build script is batch/transfers/v3/build5.py. Both are in the repo (branch ccr-e4ceba58-g6sz6t, folder tools/video-render/).\n\n## The list file (this is all you change)\nbuild5.py reads a list file: `python3 build5.py lists/<name>.json` (renders), `python3 build5.py lists/<name>.json stills 4.5,6.2` (stills only, written to out/still_<t>.jpg). Output: out/b-<name>b.mp4. Fields per player: key (cutout names out/<key>_A.png and _B.png), first, last, fromCrest and toCrest (file name in crests/ without .png), fromName and toName (text under the crests), color (spotlight, hex), pct (number from Mikey), dx (sideways nudge in px, + = right), sc (size, 1 = normal). The order of the list is the order in the video. The 15 Dec list, for reference:\n\n{\n \"title\": \"TRANSFER RUMOURS\",\n \"label\": \"TRANSFER PROBABILITY\",\n \"players\": [\n  {\n   \"key\": \"n_cunha\",\n   \"first\": \"Matheus\",\n   \"last\": \"Cunha\",\n   \"fromCrest\": \"manunited\",\n   \"fromName\": \"Man United\",\n   \"toCrest\": \"psg\",\n   \"toName\": \"PSG\",\n   \"color\": \"#1c3f94\",\n   \"pct\": 17,\n   \"dx\": 0,\n   \"sc\": 1\n  },\n  {\n   \"key\": \"n_mateta\",\n   \"first\": \"Jean-Philippe\",\n   \"last\": \"Mateta\",\n   \"fromCrest\": \"palace\",\n   \"fromName\": \"Crystal Palace\",\n   \"toCrest\": \"manunited\",\n   \"toName\": \"Man United\",\n   \"color\": \"#e2312a\",\n   \"pct\": 45,\n   \"dx\": 0,\n   \"sc\": 1\n  },\n  {\n   \"key\": \"n_osimhen\",\n   \"first\": \"Victor\",\n   \"last\": \"Osimhen\",\n   \"fromCrest\": \"galatasaray\",\n   \"fromName\": \"Galatasaray\",\n   \"toCrest\": \"bayern\",\n   \"toName\": \"Bayern\",\n   \"color\": \"#dc052d\",\n   \"pct\": 30,\n   \"dx\": 80,\n   \"sc\": 1\n  },\n  {\n   \"key\": \"n_stones\",\n   \"first\": \"John\",\n   \"last\": \"Stones\",\n   \"fromCrest\": \"inter\",\n   \"fromName\": \"Inter\",\n   \"toCrest\": \"everton\",\n   \"toName\": \"Everton\",\n   \"color\": \"#1b4fa8\",\n   \"pct\": 22,\n   \"dx\": 0,\n   \"sc\": 1\n  },\n  {\n   \"key\": \"n_benzema\",\n   \"first\": \"Karim\",\n   \"last\": \"Benzema\",\n   \"fromCrest\": \"alhilal\",\n   \"fromName\": \"Free agent\",\n   \"toCrest\": \"lyon\",\n   \"toName\": \"Lyon\",\n   \"color\": \"#2a52b8\",\n   \"pct\": 65,\n   \"dx\": 40,\n   \"sc\": 1\n  },\n  {\n   \"key\": \"n_greenwood\",\n   \"first\": \"Mason\",\n   \"last\": \"Greenwood\",\n   \"fromCrest\": \"fenerbahce\",\n   \"fromName\": \"Fenerbahçe\",\n   \"toCrest\": \"chelsea\",\n   \"toName\": \"Chelsea\",\n   \"color\": \"#0a3a8c\",\n   \"pct\": 3,\n   \"dx\": -55,\n   \"sc\": 1\n  },\n  {\n   \"key\": \"n_ramon\",\n   \"first\": \"Jacobo\",\n   \"last\": \"Ramón\",\n   \"fromCrest\": \"como\",\n   \"fromName\": \"Como\",\n   \"toCrest\": \"realmadrid\",\n   \"toName\": \"Real Madrid\",\n   \"color\": \"#6f86c2\",\n   \"pct\": 55,\n   \"dx\": 0,\n   \"sc\": 1\n  },\n  {\n   \"key\": \"n_aitnouri\",\n   \"first\": \"Rayan\",\n   \"last\": \"Aït-Nouri\",\n   \"fromCrest\": \"manchestercity\",\n   \"fromName\": \"Man City\",\n   \"toCrest\": \"manunited\",\n   \"toName\": \"Man United\",\n   \"color\": \"#e2312a\",\n   \"pct\": 33,\n   \"dx\": 25,\n   \"sc\": 1\n  },\n  {\n   \"key\": \"n_brown\",\n   \"first\": \"Archie\",\n   \"last\": \"Brown\",\n   \"fromCrest\": \"fenerbahce\",\n   \"fromName\": \"Fenerbahçe\",\n   \"toCrest\": \"palace\",\n   \"toName\": \"Crystal Palace\",\n   \"color\": \"#1b458f\",\n   \"pct\": 40,\n   \"dx\": 35,\n   \"sc\": 1\n  },\n  {\n   \"key\": \"n_lepaul\",\n   \"first\": \"Esteban\",\n   \"last\": \"Lepaul\",\n   \"fromCrest\": \"rennes\",\n   \"fromName\": \"Rennes\",\n   \"toCrest\": \"tottenham\",\n   \"toName\": \"Spurs\",\n   \"color\": \"#8a96c8\",\n   \"pct\": 18,\n   \"dx\": 130,\n   \"sc\": 1.3\n  },\n  {\n   \"key\": \"n_dke\",\n   \"first\": \"Charles\",\n   \"last\": \"De Ketelaere\",\n   \"fromCrest\": \"atalanta\",\n   \"fromName\": \"Atalanta\",\n   \"toCrest\": \"brighton\",\n   \"toName\": \"Brighton\",\n   \"color\": \"#0057b8\",\n   \"pct\": 5,\n   \"dx\": -25,\n   \"sc\": 1\n  }\n ]\n}\n\n## Steps for a new list\n1. Get from Mikey: the players IN ORDER, the club each might join, and a percentage for each. If a percentage is missing, put a placeholder and tell Mikey in plain words (Osimhen was 30 as a placeholder). Never invent stats or quotes about real people. Check the move really is being reported (news search), and say if you could not confirm it.\n2. Photo of the player (becomes picture A, old kit). Use batch/transfers/v3/harvest_t5.py: edit the queries in P, run `python3 harvest_t5.py <name>`. It pulls the main picture of recent news articles (dated Aug 2026 or later), keeps a picture only if it is at least 1000 px wide, shows exactly one face, and has room under the face. Look at every candidate yourself and pick the best (clear face, upper body, no other people). Save the pick as src/n_<name>.jpg. The label for his old club comes from the shirt in the photo or the news; say so if unconfirmed.\n3. Kit of the new club (the 2026/27 home shirt). batch/transfers/v3/kits5.py searches for it (a flat picture of the shirt). Look at the pictures and pick a clean one. Say to Mikey if you could not confirm it is the 2026/27 shirt.\n4. Higgsfield edit (picture B). Upload the player photo and the kit picture (media_upload, then PUT the file to the link, then media_confirm). Then generate_image with model seedream_5_5, aspect_ratio auto, both as image_references (photo first, kit second), and this exact prompt (change only the club name): \"The first image is a photo of a footballer. The second image is the <CLUB> 2026/27 home shirt. Edit the first image: replace ONLY the football shirt (and its sleeves) with the exact <CLUB> shirt from the second image: same design, colours, stripes, sponsor, badge and kit maker logo. Keep the same person, face, hair, skin, body pose, lighting, framing and background exactly as in the first photo. Realistic photo, no extra text.\" Save the result as hfout/n_<name>.png. Look at it: the face must still be him, the shirt must be the new club's.\n5. UNSQUEEZE. Higgsfield returns 4:3 (2352x1760) whatever shape the photo was, so a wide photo comes back squeezed sideways and the head looks too thin (Mikey noticed this on Mateta, Osimhen, Ait-Nouri and Lepaul). Run `python3 unsqueeze.py n_<name>` for every new player: it stretches the edit back to the photo's shape and keeps the squeezed copy in hfout_squeezed/. (Cunha, Stones and Ramon in the 15 Dec video were not stretched because Mikey had approved them as they were; do not stretch those three.)\n6. Cutouts. `python3 cut3.py n_<name>` (rembg birefnet-general, keeps the biggest blob, finds the face with OpenCV, crops to 6.2 face-heights, writes out/n_<name>_A.png, _B.png and the face box into meta.json). Slow (about 1 min per player, run one at a time, in the foreground with timeout 115). If it says NO FACE, give the face box by hand: FACE=x,y,w,h python3 cut3.py n_<name>.\n7. Crests. Put each club crest in crests/<club>.png (a transparent PNG; ESPN has them at a.espncdn.com/i/teamlogos/soccer/500/<espn id>.png). Pick the spotlight colour from the new club's main colour.\n8. Write lists/<name>.json, render stills at each player's \"after\" time (0.2 + 3.4 x index + 2.6 s) and LOOK at every one.\n9. Position by eye, Mikey's rule: not just the head, MOST OF THE BODY should sit in the middle of the card. If he is too far left, give dx a positive number; too far right, negative. A small player can get sc 1.3. Typical dx values were 25 to 130 px. Check again.\n10. Render the whole video, then send it to Mikey (SendUserFile). Say what you checked by eye and what you did not.\n\n## Hard rules\n- Same look, timing and sound as the screenshots. Only the list changes.\n- Photos, kit pictures and cutouts are other people's pictures: keep them in the git-ignored folders (src/, hfout/, hfout_squeezed/, out/, cand/, kit/), never in git. Do not commit videos.\n- Do not put invented stats about real people in a video. Label every placeholder number to Mikey.\n- Never use someone else's audio, faces or branding. The logo is tally/../batch/ucl/brand.png.\n- Heavy jobs one at a time (flock /tmp/heavy.lock). Foreground sleep is blocked.\n\n## Known limits\n- The glitch needs the old and new photo to be the same shape, which is why step 5 matters.\n- Higgsfield sometimes changes the face or crops an arm. Look at every B picture and redo one that is wrong.\n- The kit year and the old-club label are read from pictures and news; say when you could not confirm them.\n",
-     "shots": [
-      [
-       "img/tr-title.jpg",
-       "Opening: title pans in"
-      ],
-      [
-       "img/tr-before.jpg",
-       "Player in his old kit"
-      ],
-      [
-       "img/tr-glitch.jpg",
-       "The glitch to the new kit, counter rising"
-      ],
-      [
-       "img/tr-after.jpg",
-       "New kit, percentage settled"
-      ],
-      [
-       "img/tr-end.jpg",
-       "Last player, then the end"
-      ]
+     "todo": [],
+     "videos": [
+      "clips/b-transfers2.mp4"
+     ],
+     "perfected": true,
+     "handoffs": [
+      {
+       "name": "Handoff prompt: Transfer rumours (any list of players)",
+       "status": "Perfected 15 Dec 2026",
+       "text": "# HANDOFF: \"Transfer rumours\" (how likely is each move?)\n\nGive this whole file to an AI and say: \"Make the Transfer rumours video for <PLAYER LIST>.\" It must come back with the same video we made on 15 Dec 2026 (11 players, 38.6 s), with only the players, clubs and percentages changed. Mikey checked it and said it is perfect. Do not \"improve\" the look, the timing or the sound.\n\nMikey is not a coder. Talk to him in plain English. Report honestly what you saw, measured or reasoned. Never claim you watched or listened to a video you did not.\n\n## What is LOCKED and what you may change (Mikey, 15 Dec 2026)\nThis video is the perfected design. The 11 players above are only an EXAMPLE list, not the video. The same design must work for any list of players Mikey gives.\n\nLOCKED (never change, never \"improve\", never drift from the screenshots):\n- Canvas, 30 fps, layout, fonts, colours of the text, counter animation, glitch, title pan, logo position, crest size and dim/bright pairing.\n- All timings (0.2 s intro, 3.4 s per player, glitch at 1.15 s for 0.8 s, counter 1.1 to 2.4 s, 1.0 s outro) and the whoosh sound.\n- The picture treatment: cutout, 6.2 face-heights crop, old kit then new kit, unsqueeze step.\n- The edit prompt wording and the model (seedream_5_5).\n\nVARIABLE (the only things that change per video):\n- Which players, and how many (length follows the formula in \"What the video is\").\n- Per player: old club, new club, crests, club names, spotlight colour (the new club's main colour), percentage, photo, new-club kit, dx and sc nudges.\n- Optionally the title words, only if Mikey asks.\n\nIf Mikey asks for a change to a LOCKED thing, say so in one line, make it as a new version, and do not overwrite this handoff until he confirms it is the new perfect version.\n\n## What the video is\n- 1080x1920, 30 fps, vertical. One slide per player, 3.4 s each. Total = 0.2 s + (players x 3.4 s) + 1.0 s. 11 players = 38.6 s.\n- Each slide: a spotlight cone in the colour of the club he might join, his photo in his old kit, then at 1.15 s a 0.8 s glitch where the photo changes to the same picture with the new club's shirt. A counter rises from 0 to the percentage between 1.1 s and 2.4 s. Under it: old club crest > new club crest (old one dim, new one bright), the word LIKELY, his first name small and his last name big.\n- Opening: the title TRANSFER RUMOURS pans in over the first 0.75 s. Brand logo top left (KNOWITBALL). Screenshots are in the board: title, before, glitch, after, end.\n- Sound: one whoosh at each slide change, nothing else. Made in code by build5.py (numpy), identical every time.\n- The drawing is tally/transfers.html (style 5). The build script is batch/transfers/v3/build5.py. Both are in the repo (branch ccr-e4ceba58-g6sz6t, folder tools/video-render/).\n\n## The list file (this is all you change)\nbuild5.py reads a list file: `python3 build5.py lists/<name>.json` (renders), `python3 build5.py lists/<name>.json stills 4.5,6.2` (stills only, written to out/still_<t>.jpg). Output: out/b-<name>b.mp4. Fields per player: key (cutout names out/<key>_A.png and _B.png), first, last, fromCrest and toCrest (file name in crests/ without .png), fromName and toName (text under the crests), color (spotlight, hex), pct (number from Mikey), dx (sideways nudge in px, + = right), sc (size, 1 = normal). The order of the list is the order in the video. The 15 Dec list, for reference:\n\n{\n \"title\": \"TRANSFER RUMOURS\",\n \"label\": \"TRANSFER PROBABILITY\",\n \"players\": [\n  {\n   \"key\": \"n_cunha\",\n   \"first\": \"Matheus\",\n   \"last\": \"Cunha\",\n   \"fromCrest\": \"manunited\",\n   \"fromName\": \"Man United\",\n   \"toCrest\": \"psg\",\n   \"toName\": \"PSG\",\n   \"color\": \"#1c3f94\",\n   \"pct\": 17,\n   \"dx\": 0,\n   \"sc\": 1\n  },\n  {\n   \"key\": \"n_mateta\",\n   \"first\": \"Jean-Philippe\",\n   \"last\": \"Mateta\",\n   \"fromCrest\": \"palace\",\n   \"fromName\": \"Crystal Palace\",\n   \"toCrest\": \"manunited\",\n   \"toName\": \"Man United\",\n   \"color\": \"#e2312a\",\n   \"pct\": 45,\n   \"dx\": 0,\n   \"sc\": 1\n  },\n  {\n   \"key\": \"n_osimhen\",\n   \"first\": \"Victor\",\n   \"last\": \"Osimhen\",\n   \"fromCrest\": \"galatasaray\",\n   \"fromName\": \"Galatasaray\",\n   \"toCrest\": \"bayern\",\n   \"toName\": \"Bayern\",\n   \"color\": \"#dc052d\",\n   \"pct\": 30,\n   \"dx\": 80,\n   \"sc\": 1\n  },\n  {\n   \"key\": \"n_stones\",\n   \"first\": \"John\",\n   \"last\": \"Stones\",\n   \"fromCrest\": \"inter\",\n   \"fromName\": \"Inter\",\n   \"toCrest\": \"everton\",\n   \"toName\": \"Everton\",\n   \"color\": \"#1b4fa8\",\n   \"pct\": 22,\n   \"dx\": 0,\n   \"sc\": 1\n  },\n  {\n   \"key\": \"n_benzema\",\n   \"first\": \"Karim\",\n   \"last\": \"Benzema\",\n   \"fromCrest\": \"alhilal\",\n   \"fromName\": \"Free agent\",\n   \"toCrest\": \"lyon\",\n   \"toName\": \"Lyon\",\n   \"color\": \"#2a52b8\",\n   \"pct\": 65,\n   \"dx\": 40,\n   \"sc\": 1\n  },\n  {\n   \"key\": \"n_greenwood\",\n   \"first\": \"Mason\",\n   \"last\": \"Greenwood\",\n   \"fromCrest\": \"fenerbahce\",\n   \"fromName\": \"Fenerbahçe\",\n   \"toCrest\": \"chelsea\",\n   \"toName\": \"Chelsea\",\n   \"color\": \"#0a3a8c\",\n   \"pct\": 3,\n   \"dx\": -55,\n   \"sc\": 1\n  },\n  {\n   \"key\": \"n_ramon\",\n   \"first\": \"Jacobo\",\n   \"last\": \"Ramón\",\n   \"fromCrest\": \"como\",\n   \"fromName\": \"Como\",\n   \"toCrest\": \"realmadrid\",\n   \"toName\": \"Real Madrid\",\n   \"color\": \"#6f86c2\",\n   \"pct\": 55,\n   \"dx\": 0,\n   \"sc\": 1\n  },\n  {\n   \"key\": \"n_aitnouri\",\n   \"first\": \"Rayan\",\n   \"last\": \"Aït-Nouri\",\n   \"fromCrest\": \"manchestercity\",\n   \"fromName\": \"Man City\",\n   \"toCrest\": \"manunited\",\n   \"toName\": \"Man United\",\n   \"color\": \"#e2312a\",\n   \"pct\": 33,\n   \"dx\": 25,\n   \"sc\": 1\n  },\n  {\n   \"key\": \"n_brown\",\n   \"first\": \"Archie\",\n   \"last\": \"Brown\",\n   \"fromCrest\": \"fenerbahce\",\n   \"fromName\": \"Fenerbahçe\",\n   \"toCrest\": \"palace\",\n   \"toName\": \"Crystal Palace\",\n   \"color\": \"#1b458f\",\n   \"pct\": 40,\n   \"dx\": 35,\n   \"sc\": 1\n  },\n  {\n   \"key\": \"n_lepaul\",\n   \"first\": \"Esteban\",\n   \"last\": \"Lepaul\",\n   \"fromCrest\": \"rennes\",\n   \"fromName\": \"Rennes\",\n   \"toCrest\": \"tottenham\",\n   \"toName\": \"Spurs\",\n   \"color\": \"#8a96c8\",\n   \"pct\": 18,\n   \"dx\": 130,\n   \"sc\": 1.3\n  },\n  {\n   \"key\": \"n_dke\",\n   \"first\": \"Charles\",\n   \"last\": \"De Ketelaere\",\n   \"fromCrest\": \"atalanta\",\n   \"fromName\": \"Atalanta\",\n   \"toCrest\": \"brighton\",\n   \"toName\": \"Brighton\",\n   \"color\": \"#0057b8\",\n   \"pct\": 5,\n   \"dx\": -25,\n   \"sc\": 1\n  }\n ]\n}\n\n## Steps for a new list\n1. Get from Mikey: the players IN ORDER, the club each might join, and a percentage for each. If a percentage is missing, put a placeholder and tell Mikey in plain words (Osimhen was 30 as a placeholder). Never invent stats or quotes about real people. Check the move really is being reported (news search), and say if you could not confirm it.\n2. Photo of the player (becomes picture A, old kit). Use batch/transfers/v3/harvest_t5.py: edit the queries in P, run `python3 harvest_t5.py <name>`. It pulls the main picture of recent news articles (dated Aug 2026 or later), keeps a picture only if it is at least 1000 px wide, shows exactly one face, and has room under the face. Look at every candidate yourself and pick the best (clear face, upper body, no other people). Save the pick as src/n_<name>.jpg. The label for his old club comes from the shirt in the photo or the news; say so if unconfirmed.\n3. Kit of the new club (the 2026/27 home shirt). batch/transfers/v3/kits5.py searches for it (a flat picture of the shirt). Look at the pictures and pick a clean one. Say to Mikey if you could not confirm it is the 2026/27 shirt.\n4. Higgsfield edit (picture B). Upload the player photo and the kit picture (media_upload, then PUT the file to the link, then media_confirm). Then generate_image with model seedream_5_5, aspect_ratio auto, both as image_references (photo first, kit second), and this exact prompt (change only the club name): \"The first image is a photo of a footballer. The second image is the <CLUB> 2026/27 home shirt. Edit the first image: replace ONLY the football shirt (and its sleeves) with the exact <CLUB> shirt from the second image: same design, colours, stripes, sponsor, badge and kit maker logo. Keep the same person, face, hair, skin, body pose, lighting, framing and background exactly as in the first photo. Realistic photo, no extra text.\" Save the result as hfout/n_<name>.png. Look at it: the face must still be him, the shirt must be the new club's.\n5. UNSQUEEZE. Higgsfield returns 4:3 (2352x1760) whatever shape the photo was, so a wide photo comes back squeezed sideways and the head looks too thin (Mikey noticed this on Mateta, Osimhen, Ait-Nouri and Lepaul). Run `python3 unsqueeze.py n_<name>` for every new player: it stretches the edit back to the photo's shape and keeps the squeezed copy in hfout_squeezed/. (Cunha, Stones and Ramon in the 15 Dec video were not stretched because Mikey had approved them as they were; do not stretch those three.)\n6. Cutouts. `python3 cut3.py n_<name>` (rembg birefnet-general, keeps the biggest blob, finds the face with OpenCV, crops to 6.2 face-heights, writes out/n_<name>_A.png, _B.png and the face box into meta.json). Slow (about 1 min per player, run one at a time, in the foreground with timeout 115). If it says NO FACE, give the face box by hand: FACE=x,y,w,h python3 cut3.py n_<name>.\n7. Crests. Put each club crest in crests/<club>.png (a transparent PNG; ESPN has them at a.espncdn.com/i/teamlogos/soccer/500/<espn id>.png). Pick the spotlight colour from the new club's main colour.\n8. Write lists/<name>.json, render stills at each player's \"after\" time (0.2 + 3.4 x index + 2.6 s) and LOOK at every one.\n9. Position by eye, Mikey's rule: not just the head, MOST OF THE BODY should sit in the middle of the card. If he is too far left, give dx a positive number; too far right, negative. A small player can get sc 1.3. Typical dx values were 25 to 130 px. Check again.\n10. Render the whole video, then send it to Mikey (SendUserFile). Say what you checked by eye and what you did not.\n\n## Hard rules\n- Same look, timing and sound as the screenshots. Only the list changes.\n- Photos, kit pictures and cutouts are other people's pictures: keep them in the git-ignored folders (src/, hfout/, hfout_squeezed/, out/, cand/, kit/), never in git. Do not commit videos.\n- Do not put invented stats about real people in a video. Label every placeholder number to Mikey.\n- Never use someone else's audio, faces or branding. The logo is tally/../batch/ucl/brand.png.\n- Heavy jobs one at a time (flock /tmp/heavy.lock). Foreground sleep is blocked.\n\n## Known limits\n- The glitch needs the old and new photo to be the same shape, which is why step 5 matters.\n- Higgsfield sometimes changes the face or crops an arm. Look at every B picture and redo one that is wrong.\n- The kit year and the old-club label are read from pictures and news; say when you could not confirm them.\n",
+       "shots": [
+        [
+         "img/tr-title.jpg",
+         "Opening: title pans in"
+        ],
+        [
+         "img/tr-before.jpg",
+         "Player in his old kit"
+        ],
+        [
+         "img/tr-glitch.jpg",
+         "The glitch to the new kit, counter rising"
+        ],
+        [
+         "img/tr-after.jpg",
+         "New kit, percentage settled"
+        ],
+        [
+         "img/tr-end.jpg",
+         "Last player, then the end"
+        ]
+       ]
+      }
      ]
     }
-   ]
+   ],
+   "tag": "Transfer rumours"
   },
   {
    "name": "Photos",

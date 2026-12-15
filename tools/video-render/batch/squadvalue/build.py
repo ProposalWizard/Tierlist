@@ -86,7 +86,7 @@ def head(pid, size=124):
     return out
 HEADS = [(head(r[2]), head(r[5])) for r in ROWS]
 
-def money(v): return f"€{v:.0f}M"
+def money(v, dec=False): return f"€{v:.1f}M" if dec else f"€{v:.0f}M"   # dec only for a value like €0.7M (a row whose value is not a whole number)
 
 def pop_scale(u):   # 0 -> 1 with a small overshoot, over 0.25 s
     if u <= 0: return 0.0
@@ -133,10 +133,11 @@ def frame(T):
                 im.alpha_composite(lay); d = ImageDraw.Draw(im)
         # values in the end blocks: count up, pop when the row lands
         s = 1 + 0.16 * math.exp(-max(0, T - START[i] - FILL) / 0.12) if T >= START[i] + FILL else 1
-        for val, cx, ink in ((h, X0 + BLK / 2, WHITE), (a, X1 - BLK / 2, WHITE)):
+        for val, cx, ink, tgt in ((h, X0 + BLK / 2, WHITE, hv), (a, X1 - BLK / 2, WHITE, av)):
+            dec = tgt % 1 != 0
             fs = 48
-            while ImageDraw.Draw(im).textlength(money(max(val, 1) if val < 1 else val), font=ANT(fs)) > BLK - 22 and fs > 30: fs -= 2
-            t = text_img(money(val), ANT(int(fs * s)), ink); im.alpha_composite(t, (int(cx - t.width / 2), int(y - t.height / 2 + 1)))
+            while ImageDraw.Draw(im).textlength(money(max(val, 1) if val < 1 else val, dec), font=ANT(fs)) > BLK - 22 and fs > 30: fs -= 2
+            t = text_img(money(val, dec), ANT(int(fs * s)), ink); im.alpha_composite(t, (int(cx - t.width / 2), int(y - t.height / 2 + 1)))
         d = ImageDraw.Draw(im)
         hh, ha = HEADS[i]; k = 1 + 0.035 * bp                # heads bounce a little on every beat
         if bp > 0.05: hh = hh.resize((int(hh.width * k), int(hh.height * k)), Image.BILINEAR); ha = ha.resize((int(ha.width * k), int(ha.height * k)), Image.BILINEAR)

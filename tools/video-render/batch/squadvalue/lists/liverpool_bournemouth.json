@@ -1,0 +1,113 @@
+{
+ "title": "SQUAD VALUE",
+ "sub": "Starting XI",
+ "hook": [
+  "WHICH XI IS",
+  "WORTH MORE?"
+ ],
+ "bg": "#96d48c",
+ "home": {
+  "name": "Liverpool",
+  "espn": 364,
+  "fill": "#f0707c",
+  "block": "#a3111f",
+  "ink": "#3a0710"
+ },
+ "away": {
+  "name": "Bournemouth",
+  "espn": 349,
+  "fill": "#3d3d44",
+  "block": "#111114",
+  "ink": "#ffffff"
+ },
+ "rows": [
+  {
+   "home": "Isak",
+   "homeM": 105,
+   "homeId": 233731,
+   "away": "Evanilson",
+   "awayM": 56,
+   "awayId": 256612
+  },
+  {
+   "home": "Ngumoha",
+   "homeM": 90,
+   "homeId": 80376,
+   "away": "Rayan",
+   "awayM": 78,
+   "awayId": 83494
+  },
+  {
+   "home": "Barcola",
+   "homeM": 99,
+   "homeId": 264652,
+   "away": "Kroupi",
+   "awayM": 95,
+   "awayId": 277909
+  },
+  {
+   "home": "Wirtz",
+   "homeM": 123,
+   "homeId": 256630,
+   "away": "Tavernier",
+   "awayM": 32,
+   "awayId": 237477
+  },
+  {
+   "home": "Szoboszlai",
+   "homeM": 112,
+   "homeId": 236772,
+   "away": "Scott",
+   "awayM": 88,
+   "awayId": 261299
+  },
+  {
+   "home": "Mac Allister",
+   "homeM": 80,
+   "homeId": 239837,
+   "away": "Adams",
+   "awayM": 32,
+   "awayId": 232999
+  },
+  {
+   "home": "Frimpong",
+   "homeM": 60,
+   "homeId": 253149,
+   "away": "Smith",
+   "awayM": 0.7,
+   "awayId": 190885
+  },
+  {
+   "home": "Jacquet",
+   "homeM": 98,
+   "homeId": 278903,
+   "away": "Hill",
+   "awayM": 69,
+   "awayId": 248492
+  },
+  {
+   "home": "Van Dijk",
+   "homeM": 23,
+   "homeId": 203376,
+   "away": "Silva",
+   "awayM": 65,
+   "awayId": 270086
+  },
+  {
+   "home": "Kerkez",
+   "homeM": 45,
+   "homeId": 260908,
+   "away": "Truffert",
+   "awayM": 48,
+   "awayId": 256769
+  },
+  {
+   "home": "Alisson",
+   "homeM": 25,
+   "homeId": 212831,
+   "away": "Petrović",
+   "awayM": 26,
+   "awayId": 269626
+  }
+ ]
+}

@@ -18,18 +18,26 @@ mdn=f'<div class="grid" data-col="made" data-empty="Nothing waiting.">{mdn}</div
 udn=f'<div class="grid" data-col="upl" data-empty="Nothing uploaded yet.">{udn}</div>'
 cf=''.join(card(i,'c') for i in conf);cf=f'<ol class="list">{cf}</ol>' if cf else '<p class="empty">No confirmed ideas yet. Tell Claude which ones to make.</p>'
 ii=f'<ol class="list">{"".join(card(i,"i") for i in idea)}</ol>' if idea else '<p class="empty">No ideas left.</p>'
-def tp(t):
-    s=''
-    for u in t['subs']:
-        b=''.join(f'<li class="ok">{e(x)}</li>' for x in u['built'])+''.join(f'<li class="no">{e(x)} <em>not built yet</em></li>' for x in u['todo'])
-        s+=f'<div class="sub"><h4>{e(u["name"])}</h4><ul>{b}</ul></div>'
-    nb=sum(len(u['built']) for u in t['subs']);nt=sum(len(u['todo']) for u in t['subs'])
-    for h in t.get('handoffs',[]):
+VID={x['video']:x for x in done+made+upl}
+STAR='<span class="star" title="Perfected: ready to make again with new data">&#9733;</span>'
+def vtile(v):
+    d=VID[v];return f'<article class="vid tv"><div class="vt"><b>{e(d["title"])}</b><span>{e(d["len"])}</span></div><div class="pl"><video controls playsinline preload="none" poster="{d["thumb"]}"><source src="{d["video"]}" type="video/mp4"></video></div><div class="th"><button class="dl" data-src="{d["video"]}" data-name="{e(d["title"])}.mp4">Download video</button></div></article>'
+def cat(u):
+    b=''.join(f'<li class="ok">{e(x)}</li>' for x in u['built'])+''.join(f'<li class="no">{e(x)} <em>not built yet</em></li>' for x in u['todo'])
+    vids=u.get('videos',[]);vh=f'<div class="grid tvg">{"".join(vtile(v) for v in vids)}</div>' if vids else ''
+    hs=''
+    for h in u.get('handoffs',[]):
         sh=''.join(f'<figure><img src="{e(p)}" alt="" data-zoom><figcaption>{e(c)}</figcaption></figure>' for p,c in h['shots'])
-        s+=f'<details class="ho"><summary><b>{e(h["name"])}</b> <em>{e(h["status"])}</em></summary><div class="shots">{sh}</div><button class="cp" onclick="navigator.clipboard.writeText(this.nextElementSibling.textContent);this.textContent=\'Copied\'">Copy the handoff prompt</button><pre>{e(h["text"])}</pre></details>'
+        hs+=f'<div class="ho"><b>{e(h["name"])}</b> <em>{e(h["status"])}</em><div class="shots">{sh}</div><button class="cp" onclick="navigator.clipboard.writeText(this.nextElementSibling.textContent);this.textContent=\'Copied\'">Copy the handoff prompt</button><pre>{e(h["text"])}</pre></div>'
+    n=len(vids);meta=f'{n} video{"" if n==1 else "s"}'+(', perfected' if u.get('perfected') else '')
+    return f'<details class="cat" data-n="{e(u["name"])}"><summary><span class="hd" title="Drag to move">&#10303;</span><b>{e(u["name"])}</b>{STAR if u.get("perfected") else ""}<small>{meta}</small></summary><div class="cb">{vh}<ul class="chk">{b}</ul>{hs}</div></details>'
+def tp(t):
+    subs=t['subs'];np_=sum(1 for u in subs if u.get('perfected'))
+    star=STAR if np_==len(subs) else ''
     ln=f'<p>{e(t["line"])}</p>' if t['line'] else ''
-    return f'<details class="ty"><summary><b>{e(t["name"])}</b><span>{len(t["subs"])} categor{"y" if len(t["subs"])==1 else "ies"}, {nb} built{f", {nt} to do" if nt else ""}</span></summary>{ln}{s}</details>'
-tn=''.join(tp(t) for t in types)
+    pf=f', {np_} perfected' if np_ else ''
+    return f'<section class="ty" data-n="{e(t["name"])}"><div class="th2"><span class="hd" title="Drag to move">&#10303;</span><div><b>{e(t["name"])}{star}</b><span>{len(subs)} categor{"y" if len(subs)==1 else "ies"}{pf}</span></div></div>{ln}<div class="cats">{"".join(cat(u) for u in subs)}</div></section>'
+tn='<div id="tl">'+''.join(tp(t) for t in types)+'</div>'
 page=f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Video Board</title>
@@ -58,7 +66,7 @@ h1{{font-size:28px;margin:0;letter-spacing:-.5px}}h2{{font-size:13px;letter-spac
 .card div{{min-width:0}}.card b{{font-size:14px}}.card p{{margin:1px 0 0;color:var(--mut);font-size:12.5px;line-height:1.35}}.empty{{color:var(--mut);margin:0;padding:12px 14px;border:1px dashed var(--line);border-radius:12px}}
 .ph img{{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;cursor:zoom-in}}.tick{{display:flex;align-items:center;gap:8px;flex:1 1 100%;color:var(--ink);font-size:12px;font-weight:700;cursor:pointer}}.tick input{{width:22px;height:22px;accent-color:var(--ready)}}.ph.tk{{opacity:.55}}.ph.tk .vt b{{text-decoration:line-through}}
 .grid:empty::before{{content:attr(data-empty);display:block;grid-column:1/-1;color:var(--mut);padding:12px 14px;border:1px dashed var(--line);border-radius:12px}}.mv{{font-family:inherit;background:var(--idea);color:#fff;cursor:pointer;flex:1 1 100%;text-align:center;font-weight:700;font-size:11px;border:0;border-radius:8px;padding:7px 8px}}#mm{{position:fixed;inset:0;background:rgba(10,6,30,.7);display:none;align-items:center;justify-content:center;z-index:10}}#mm.on{{display:flex}}#mm div{{background:var(--card);color:var(--ink);border-radius:14px;padding:16px;width:min(300px,90vw);display:flex;flex-direction:column;gap:8px}}#mm b{{font-size:13px}}#mm button{{font:inherit;font-weight:700;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}}#mm button:disabled{{opacity:.4}}#mm small{{color:var(--mut);font-size:11px}}
-.ty{{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}}.ty summary{{cursor:pointer;display:flex;flex-direction:column;gap:2px}}.ty summary b{{font-size:15px}}.ty summary span,.ty>p{{font-size:12px;color:var(--mut);margin:2px 0}}.sub{{margin-top:10px;padding-left:10px;border-left:3px solid var(--idea)}}.sub h4{{margin:0 0 4px;font-size:12px;letter-spacing:1px;text-transform:uppercase}}.sub ul{{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px}}.sub li{{font-size:13px}}.sub li.ok::before{{content:'\\2713 ';color:var(--ready);font-weight:700}}.sub li.no{{color:var(--mut)}}.sub li.no::before{{content:'\\25CB ';color:var(--made)}}.sub em{{font-size:11px;color:var(--made);font-style:normal;font-weight:700}}
+.ty{{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}}.ty.dragging,.cat.dragging{{opacity:.55;box-shadow:0 6px 18px rgba(0,0,0,.25)}}.th2{{display:flex;gap:10px;align-items:center}}.th2 b{{font-size:15px}}.th2 span:not(.hd):not(.star){{display:block;font-size:12px;color:var(--mut)}}.hd{{flex:none;width:28px;height:28px;display:grid;place-items:center;font-size:18px;color:var(--mut);cursor:grab;touch-action:none;user-select:none;border-radius:8px;background:var(--bg)}}.star{{color:#f2b01e;margin-left:6px;font-size:16px}}.ty>p{{font-size:12px;color:var(--mut);margin:4px 0 0 38px}}.cats{{margin:8px 0 0 38px;display:flex;flex-direction:column;gap:6px}}.cat{{border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--bg)}}.cat summary{{cursor:pointer;display:flex;align-items:center;gap:8px;list-style:none}}.cat summary::-webkit-details-marker{{display:none}}.cat summary b{{font-size:13px;letter-spacing:.3px}}.cat summary small{{margin-left:auto;font-size:11px;color:var(--mut)}}.cb{{margin-top:8px}}.tvg{{margin-bottom:8px}}.chk{{margin:0 0 6px;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px}}.chk li{{font-size:13px}}.chk li.ok::before{{content:'\\2713 ';color:var(--ready);font-weight:700}}.chk li.no{{color:var(--mut)}}.chk li.no::before{{content:'\\25CB ';color:var(--made)}}.chk em{{font-size:11px;color:var(--made);font-style:normal;font-weight:700}}
 .tg{{font-style:normal;font-size:9.5px;font-weight:700;background:var(--idea);color:#fff;border-radius:6px;padding:1px 6px;align-self:flex-start;margin-top:3px}}.ho{{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}}.ho summary{{cursor:pointer;font-size:13px}}.ho em{{font-style:normal;font-size:11px;color:var(--mut)}}.shots{{display:flex;gap:8px;overflow-x:auto;margin:8px 0}}.shots figure{{margin:0;flex:none;width:120px}}.shots img{{width:120px;border-radius:6px;cursor:zoom-in}}.shots figcaption{{font-size:10px;color:var(--mut)}}.cp{{font:inherit;font-size:12px;font-weight:700;background:var(--idea);color:#fff;border:0;border-radius:8px;padding:6px 10px;cursor:pointer}}.ho pre{{white-space:pre-wrap;font-size:11.5px;line-height:1.4;max-height:360px;overflow:auto;background:var(--bg);border-radius:8px;padding:10px;margin:8px 0 0}}
 </style></head><body><main>
 <header><h1>Video Board</h1></header>
@@ -93,6 +101,21 @@ document.getElementById('mmx').onclick=function(){{mm.classList.remove('on')}};
 (async function(){{try{{db=await claude.use('db');if(!db)return;var snap=await db.collection('moves').get();snap.docs.forEach(function(d){{var m=d.data();place(m.k,m.col)}});recount()}}catch(e){{}}}})();
 document.querySelectorAll('.ph .tick input').forEach(function(c){{c.onchange=async function(){{var a=c.closest('.ph'),g=a.parentNode;a.classList.toggle('tk',c.checked);if(c.checked)g.appendChild(a);else g.insertBefore(a,g.firstChild);if(db){{try{{await db.doc('ticks/'+encodeURIComponent(a.dataset.k)).set({{k:a.dataset.k,on:c.checked,at:Date.now()}})}}catch(e){{}}}}}}}});
 (async function(){{try{{var d2=await claude.use('db');if(!d2)return;var sn=await d2.collection('ticks').get();sn.docs.forEach(function(x){{var m=x.data(),a=document.querySelector('.ph[data-k="'+m.k+'"]');if(!a)return;var c=a.querySelector('input');c.checked=m.on;a.classList.toggle('tk',m.on);if(m.on)a.parentNode.appendChild(a)}})}}catch(e){{}}}})();
+
+(function(){{
+var tl=document.getElementById('tl'),store=null;
+function load(){{return (async function(){{try{{store=await claude.use('db')}}catch(e){{}}}})()}}
+function key(c){{return c===tl?'types':'cats-'+encodeURIComponent(c.closest('.ty').dataset.n)}}
+function save(c){{var l=Array.prototype.map.call(c.children,function(x){{return x.dataset.n}});try{{localStorage.setItem(key(c),JSON.stringify(l))}}catch(e){{}};if(store){{try{{store.doc('order/'+key(c)).set({{k:key(c),list:l,at:Date.now()}})}}catch(e){{}}}}}}
+function apply(c,l){{if(!l)return;l.forEach(function(n){{var x=Array.prototype.find.call(c.children,function(y){{return y.dataset.n===n}});if(x)c.appendChild(x)}})}}
+async function restore(){{await load();var saved={{}};if(store){{try{{var sn=await store.collection('order').get();sn.docs.forEach(function(d){{var m=d.data();saved[m.k]=m.list}})}}catch(e){{}}}};var all=[tl].concat(Array.prototype.slice.call(document.querySelectorAll('.cats')));all.forEach(function(c){{var l=saved[key(c)];if(!l){{try{{l=JSON.parse(localStorage.getItem(key(c)))}}catch(e){{}}}};apply(c,l)}})}}
+document.querySelectorAll('.hd').forEach(function(h){{
+h.onclick=function(ev){{ev.preventDefault();ev.stopPropagation()}};
+h.onpointerdown=function(ev){{ev.preventDefault();var it=h.closest('.cat,.ty'),c=it.parentNode;it.classList.add('dragging');
+function mv(m){{var y=m.clientY;var sib=Array.prototype.filter.call(c.children,function(x){{return x!==it}});var before=null;for(var i=0;i<sib.length;i++){{var r=sib[i].getBoundingClientRect();if(y<r.top+r.height/2){{before=sib[i];break}}}}if(before!==it.nextSibling&&before!==it)c.insertBefore(it,before)}}
+function up(){{it.classList.remove('dragging');document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);save(c)}}
+document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)}}}});
+restore()}})();
 var lb=document.getElementById('lb');document.querySelectorAll('[data-zoom]').forEach(function(i){{i.onclick=function(){{lb.querySelector('img').src=i.src;lb.classList.add('on')}}}});
 document.querySelectorAll('.dl').forEach(function(b){{b.onclick=async function(){{try{{var d=await claude.use('downloads');if(!d){{b.textContent='Not available here';return}}var r=await fetch(b.dataset.src);var blob=await r.blob();await d.save({{filename:b.dataset.name,data:blob}});b.textContent='Saved'}}catch(x){{b.textContent='Could not save'}}}}}});
 lb.onclick=function(){{lb.classList.remove('on')}};

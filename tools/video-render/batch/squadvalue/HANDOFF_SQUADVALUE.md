@@ -43,6 +43,8 @@ If Mikey asks for a change to a LOCKED thing, say so in one line, make it as a n
 ## Known limits
 - Long names shrink to fit; a very long name (Trent Alexander-Arnold) may need a shorter form (Alexander-Arnold). Check the stills.
 - A tie in a row counts as a home win for the name slide.
+- A value that is not a whole number (e.g. 0.7 for €700,000) is shown with one decimal (€0.7M) on that row; the totals are rounded. Whole-number rows look exactly as in the example.
+- Second example: `lists/liverpool_bournemouth.json` (made 15 Dec 2026 from Mikey's list; Liverpool red on the left, Bournemouth charcoal on the right because both clubs' main colour is red).
 - The layout is built for 11 rows. A 5-a-side or a 7-row version is a new design, not this one.
 - Where the 15 Dec video's data came from: Mikey's own values for the two XIs (City at Barcelona 8 Dec; Chelsea v Liverpool 5 Dec lineups, Harry's check). Mikey's version swapped in Lavia and Chavarria for the lineup's other names; the list file is exactly what he approved.
 
