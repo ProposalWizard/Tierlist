@@ -31,6 +31,8 @@ SPEC={
 'malmo':('swe','MALMO FF',2720,205,None,['Malmö FF','Malmo FF']),
 'santos':('bra','SANTOS',2674,0,0,['Santos']),'flamengo':('bra','FLAMENGO',819,0,None,['Flamengo']),'palmeiras':('bra','PALMEIRAS',2029,130,None,['Palmeiras']),'corinthians':('bra','CORINTHIANS',874,0,0,['Corinthians']),
 }
+# hand-found results (source in comment)
+OVR={'fiorentina':{'2003':[4,1]}}  # Florentia Viola won Serie C2 group B 2002-03 (it.wikipedia 'Serie C2 2002-2003')
 def load(key):
     p=H+'/'+TOP.get(key,f'data2/{key}.json')
     return {int(k):v for k,v in json.load(open(p)).items()} if os.path.exists(p) else {}
@@ -42,6 +44,8 @@ def build(slug):
             hit=[p for p,t in tabs[k].get(y,[]) if norm(t) in al]
             if hit:pos[str(y)]=hit[0] if d==1 else [d,hit[0]];break
         else:miss.append(y)
+    for yy,v in OVR.get(slug,{}).items():
+        pos[yy]=v;miss=[m for m in miss if str(m)!=yy]
     return dict(name=name,league=LEAGUE[cc][0],title2=LEAGUE[cc][1],maxPos=LEAGUE[cc][2],euro=LEAGUE[cc][3],hue=hue,sat=sat,espn=espn,positions=pos),miss,{k:sorted(set(tabs[k]))==list(range(2001,2027)) or 'gaps:'+str([y for y in range(2001,2027) if y not in tabs[k]]) for k in CHAIN[cc]}
 if __name__=='__main__':
     for s in (sys.argv[1:] or SPEC):
