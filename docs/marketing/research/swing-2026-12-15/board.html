@@ -1,0 +1,157 @@
+<title>Video ideas lab</title>
+<meta name="claude:search" content="A working board for deciding which football YouTube videos to make. A saturation map plots each video idea by how many channels make it against how many views it gets, and every idea and research finding is a card you can keep, question, want or park, add a note to, or ask Claude about with web search. Like a research wall or idea tracker.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f4,#0b120e);--ink:light-dark(#0f1a14,#e7efe9);--mut:light-dark(#55665c,#93a69a);--card:light-dark(#fff,#121c16);--line:light-dark(#d9e3dc,#22322a);--acc:#1fb85a;--keep:#1fb85a;--q:#e0a21a;--want:#2f7de1;--park:#8a948e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1100px;margin:0 auto}
+h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0 0 .35em}
+h1{font-size:clamp(34px,5.5vw,50px)}h2{font-size:clamp(26px,3.6vw,34px)}
+.hero{background:#0f2a1a;color:#eafff1;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2rem)}
+.hero p{color:#bfe9cf;max-width:66ch;margin:.2em 0}
+.mut{color:var(--mut);font-size:14px}
+.key{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:2px 10px;margin-top:6px}.key button{text-align:left;background:none;border:0;color:var(--ink);font:14px Inter,sans-serif;padding:6px 4px;min-height:36px;cursor:pointer}.key b{display:inline-block;width:22px;color:var(--acc)}
+.map{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+#svg{width:100%;height:420px;display:block}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 14px;font:600 14px Inter,sans-serif;min-height:40px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:12px;padding:16px;scroll-margin-top:20px}
+.card[data-s=keep]{border-left-color:var(--keep)}.card[data-s=question]{border-left-color:var(--q)}.card[data-s=want]{border-left-color:var(--want)}.card[data-s=park]{border-left-color:var(--park);opacity:.75}
+.card h3{margin:0 0 4px;font-size:18px}
+.lab{display:inline-block;font-size:12.5px;font-weight:700;border-radius:99px;padding:2px 9px;margin-bottom:6px;background:#0001}
+.lab.saturated,.lab.skip{background:#d8432f22;color:#c63a28}.lab.strong{background:#1fb85a22;color:#17924a}.lab.open{background:#2f7de122;color:#2f6fd0}.lab.owned,.lab.mixed,.lab.crowded{background:#e0a21a26;color:#b07c0c}.lab.finding{background:#7b5cd622;color:#7b5cd6}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+.nums div{background:var(--bg);border-radius:8px;padding:6px 8px}.nums b{display:block;font-size:17px;font-variant-numeric:tabular-nums}.nums span{font-size:12.5px;color:var(--mut)}
+.vids{margin:6px 0 0;padding:0;list-style:none;font-size:14px}.vids li{padding:4px 0;border-top:1px solid var(--line)}.vids a{color:inherit}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.acts button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;min-height:44px;font:600 14px Inter,sans-serif;cursor:pointer}
+.acts button[aria-pressed=true][data-v=keep]{background:var(--keep);color:#fff;border-color:var(--keep)}
+.acts button[aria-pressed=true][data-v=question]{background:var(--q);color:#111;border-color:var(--q)}
+.acts button[aria-pressed=true][data-v=want]{background:var(--want);color:#fff;border-color:var(--want)}
+.acts button[aria-pressed=true][data-v=park]{background:var(--park);color:#fff;border-color:var(--park)}
+textarea,input{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:8px}
+textarea{min-height:44px;resize:vertical}
+.ask{display:flex;gap:6px;margin-top:6px}.ask input{margin:0}.ask button{flex:none;border:0;background:var(--acc);color:#fff;border-radius:8px;padding:0 14px;min-height:44px;font:700 14px Inter,sans-serif;cursor:pointer}
+.ans{font-size:14.5px;background:var(--bg);border-radius:8px;padding:8px 10px;margin-top:8px;white-space:pre-wrap}
+.ans .q{font-weight:700;display:block;margin-bottom:4px}.ans a{color:var(--want);font-size:13px;margin-right:8px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.status{font-size:13px;color:var(--mut);margin-top:6px}
+</style>
+
+<section class="band hero"><div class="in">
+<h1>Video ideas lab</h1>
+<p>Every idea and finding from the 15 Dec research, in one place. Mark each one <b>Keep</b>, <b>Question</b>, <b>Want</b> or <b>Park</b>, add a note, or ask Claude about it. Everything you do is saved, and Claude reads it back in chat.</p>
+<p class="mut" style="color:#9fd4b2" id="sync">Connecting…</p>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Saturation map</h2>
+<p class="mut">Across: how many videos on this idea came up in the last 12 months (more = more crowded). Up: the median views of those videos. The shaded top-left corner is the sweet spot: wanted and not crowded. Dot colours follow your choices. Tap a dot to jump to its card. Numbers come from YouTube's own search on 15 Dec 2026, which shows winners first, so every median is on the high side.</p>
+<div class="map"><svg id="svg" role="img" aria-label="Saturation map of video ideas"></svg><div id="key" class="key"></div></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+<div class="filters" id="filters"></div>
+<div class="grid" id="grid"><p class="mut" id="empty">Loading the cards…</p></div>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+'M':n>=1e3?Math.round(n/1e3)+'k':String(n||0);
+const ST=[['keep','Keep'],['question','Question'],['want','Want'],['park','Park']];
+let items=[],state={},asks={},filter='all',db=null,sample=null,web=false;
+
+function render(){
+  const g=$('#grid');
+  const list=items.filter(i=>filter==='all'||(filter==='ideas'?i.kind==='idea':filter==='findings'?i.kind==='finding':(state[i.id]?.s||'')===filter));
+  if(!items.length){g.innerHTML='<p class="mut">No cards yet. They are added from the chat.</p>';drawMap();return}
+  g.innerHTML=list.map(i=>{
+    const s=state[i.id]?.s||'';const n=i.nums;
+    const my=Object.values(asks).filter(a=>a.item===i.id).sort((a,b)=>(a.at||0)-(b.at||0));
+    return `<article class="card" id="c-${esc(i.id)}" data-s="${esc(s)}">
+      <span class="lab ${esc(i.label)}">${esc(i.kind==='idea'?i.verdict:'Finding')}</span>
+      <h3>${esc(i.title)}</h3>
+      ${i.kind==='idea'?`<div class="nums"><div><b>${fmt(n.median)}</b><span>median views, 12 mo</span></div><div><b>${n.fresh}</b><span>videos, 12 mo</span></div><div><b>${n.owner_share}%</b><span>of views: ${esc(n.owner||'nobody')}</span></div></div><p style="margin:.3em 0">${esc(i.spin)}</p>`:`<p style="margin:.3em 0">${esc(i.verdict)}</p>`}
+      ${i.videos?.length?`<details><summary class="mut">Example videos</summary><ul class="vids">${i.videos.map(v=>`<li><a href="${/^https:\/\//.test(v.url)?esc(v.url):'#'}" target="_blank" rel="noopener">${esc(v.title)}</a> · ${fmt(v.views)} · ${esc(v.age)} · ${esc(v.channel)}</li>`).join('')}</ul></details>`:''}
+      <div class="acts">${ST.map(([v,l])=>`<button data-id="${esc(i.id)}" data-v="${v}" aria-pressed="${s===v}">${l}</button>`).join('')}</div>
+      <textarea data-note="${esc(i.id)}" id="note-${esc(i.id)}" placeholder="Your note">${esc(state[i.id]?.note||'')}</textarea>
+      ${sample?`<div class="ask"><input id="ask-${esc(i.id)}" data-askin="${esc(i.id)}" placeholder="Ask Claude about this…"><button data-ask="${esc(i.id)}">Ask</button></div>`:''}
+      <div data-ans="${esc(i.id)}">${my.map(a=>`<div class="ans"><span class="q">${esc(a.q)}</span>${esc(a.a||'')}${(a.sources||[]).filter(x=>/^https?:\/\//.test(x.url)).map(x=>`<br><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title||x.url)}</a>`).join('')}</div>`).join('')}</div>
+    </article>`}).join('')||'<p class="mut">Nothing in this filter yet.</p>';
+  drawMap();
+}
+
+function drawFilters(){
+  const c={all:items.length,ideas:items.filter(i=>i.kind==='idea').length,findings:items.filter(i=>i.kind==='finding').length};
+  ST.forEach(([v])=>c[v]=items.filter(i=>state[i.id]?.s===v).length);
+  const F=[['all','All'],['ideas','Ideas'],['findings','Findings'],...ST];
+  $('#filters').innerHTML=F.map(([v,l])=>`<button class="chip" data-f="${v}" aria-pressed="${filter===v}">${l} ${c[v]}</button>`).join('');
+}
+
+function drawMap(){
+  const svg=$('#svg');const W=svg.clientWidth||600,H=420,pl=46,pb=36,pt=14,pr=16;
+  const ideas=items.filter(i=>i.kind==='idea'&&i.nums);
+  if(!ideas.length){svg.innerHTML='';return}
+  const xs=ideas.map(i=>i.nums.fresh),ys=ideas.map(i=>Math.max(1e3,i.nums.median));
+  const xmax=Math.max(...xs)*1.08,ylo=Math.log10(3e3),yhi=Math.log10(Math.max(...ys)*1.6);
+  const X=v=>pl+(v/xmax)*(W-pl-pr),Y=v=>pt+(1-(Math.log10(Math.max(3e3,v))-ylo)/(yhi-ylo))*(H-pt-pb);
+  const col={keep:'var(--keep)',question:'var(--q)',want:'var(--want)',park:'var(--park)'};
+  let o=`<rect x="${pl}" y="${pt}" width="${(W-pl-pr)/2}" height="${(H-pt-pb)/2}" fill="var(--acc)" opacity=".08"/>`;
+  [1e4,1e5,1e6].forEach(t=>{if(Math.log10(t)>ylo&&Math.log10(t)<yhi)o+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(t)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${fmt(t)}</text>`});
+  o+=`<text x="${(W+pl)/2}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mut)">more videos in the last 12 months →</text>`;
+  ideas.forEach((i,k)=>{const x=X(i.nums.fresh),y=Y(i.nums.median);const s=state[i.id]?.s;
+    o+=`<g style="cursor:pointer" data-go="${esc(i.id)}"><circle cx="${x}" cy="${y}" r="12" fill="${s?col[s]:'var(--ink)'}" opacity="${s==='park'?.4:.9}"/><text x="${x}" y="${y+4}" font-size="11.5" font-weight="700" fill="${s==='question'?'#111':'var(--bg)'}" text-anchor="middle">${k+1}</text></g>`});
+  $('#key').innerHTML=ideas.map((i,k)=>`<button data-go="${esc(i.id)}"><b>${k+1}</b> ${esc(i.title)}</button>`).join('');
+  svg.innerHTML=o;
+}
+
+async function save(id,patch){
+  state[id]={...(state[id]||{}),...patch};drawFilters();
+  if(!db){$('#sync').textContent='Not saved: saving is not available in this view.';return}
+  try{await db.doc('state/'+id).set({...state[id],at:Date.now()});$('#sync').textContent='Saved.'}catch(e){$('#sync').textContent='Could not save ('+(e.code||'error')+').'}
+}
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-v]');if(b){const id=b.dataset.id,v=b.dataset.v;const nv=state[id]?.s===v?'':v;await save(id,{s:nv});render();return}
+  const f=e.target.closest('[data-f]');if(f){filter=f.dataset.f;drawFilters();render();return}
+  const g=e.target.closest('[data-go]');if(g){filter='all';drawFilters();render();document.getElementById('c-'+g.dataset.go)?.scrollIntoView({behavior:'smooth'});return}
+  const a=e.target.closest('[data-ask]');if(a)ask(a.dataset.ask);
+});
+let nt={};
+document.addEventListener('input',e=>{const id=e.target.dataset.note;if(!id)return;clearTimeout(nt[id]);const v=e.target.value;nt[id]=setTimeout(()=>save(id,{note:v}),700)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.askin)ask(e.target.dataset.askin)});
+
+async function ask(id){
+  const inp=document.getElementById('ask-'+id);const q=inp?.value.trim();if(!q||!sample)return;
+  const it=items.find(i=>i.id===id);const box=document.querySelector(`[data-ans="${CSS.escape(id)}"]`);
+  const div=document.createElement('div');div.className='ans';const qs=document.createElement('span');qs.className='q';qs.textContent=q;const body=document.createElement('span');body.textContent='Thinking…';div.append(qs,body);box.append(div);inp.value='';
+  const prompt=`You are helping a small UK football YouTube channel (Knowitball; long videos with the owner's voice, our own match simulation engine with real FIFA ratings 2007-2026, 3D Tifo-style graphics) decide what videos to make. Answer in plain English, short sentences, no jargon, under 180 words. Lead with the answer. Say what is measured and what is your guess.\n\nThe card:\n${JSON.stringify(it)}\n\nOwner's note: ${state[id]?.note||'(none)'}\n\nQuestion: ${q}`;
+  try{const r=await sample(prompt,{webSearch:web,onText:({text})=>{body.textContent=text}});
+    body.textContent=r.text;const src=(r.sources||[]).slice(0,4);
+    src.filter(x=>/^https?:\/\//.test(x.url)).forEach(x=>{div.append(document.createElement('br'));const l=document.createElement('a');l.href=x.url;l.target='_blank';l.rel='noopener';l.textContent=x.title||x.url;div.append(l)});
+    if(db){const aid=id+'-'+Date.now();asks[aid]={item:id,q,a:r.text,sources:src,at:Date.now()};try{await db.doc('asks/'+aid).set(asks[aid])}catch(e){}}
+  }catch(e){body.textContent=e.code==='not_granted'?'Asking Claude is turned off for this page.':e.code==='rate_limited'?'Too many questions at once. Try again in a minute.':'Could not get an answer ('+(e.code||'error')+').'}
+}
+
+new ResizeObserver(drawMap).observe($('#svg'));
+render();
+(async()=>{
+  const c=window.claude;if(!c){$('#sync').textContent='Open this page on claude.ai to save your choices.';return}
+  c.use('sample').then(async s=>{sample=s;if(s){try{web=!!(await s.limits()).webSearch}catch(e){}render()}});
+  db=await c.use('db');
+  if(!db){$('#sync').textContent='Sign in to save your choices.';return}
+  const tm=setTimeout(()=>{$('#sync').textContent='Still connecting…'},10000);
+  db.collection('items').onSnapshot(s=>{clearTimeout(tm);items=s.docs.map(d=>d.data()).sort((a,b)=>(a.kind===b.kind?0:a.kind==='idea'?-1:1)||((a.order??0)-(b.order??0)));$('#sync').textContent='Connected. Your choices save as you go.';drawFilters();render()},e=>{$('#sync').textContent='Could not load ('+(e.code||'error')+').'});
+  db.collection('state').onSnapshot(s=>{const fresh={};s.docs.forEach(d=>fresh[d.id]=d.data());const focus=document.activeElement?.dataset?.note;state={...fresh};if(focus&&state[focus]){}drawFilters();if(!focus)render();else drawMap()});
+  db.collection('asks').onSnapshot(s=>{asks={};s.docs.forEach(d=>asks[d.id]=d.data());if(!document.activeElement?.dataset?.askin&&!document.activeElement?.dataset?.note)render()});
+})();
+}
+</script>

@@ -48,11 +48,12 @@ def txt(o):
 
 
 def age_days(s):
-    m = re.search(r"(\d+)\s+(second|minute|hour|day|week|month|year)", s or "")
+    m = re.search(r"(\d+)\s*(sec|min|hour|hr|day|week|wk|month|mo|year|yr)", s or "")
     if not m:
         return None
     n, u = int(m.group(1)), m.group(2)
-    return max(1, n * {"second": 0, "minute": 0, "hour": 0, "day": 1, "week": 7, "month": 30, "year": 365}[u])
+    mult = {"sec": 0, "min": 0, "hour": 0, "hr": 0, "day": 1, "week": 7, "wk": 7, "month": 30, "mo": 30, "year": 365, "yr": 365}[u]
+    return max(1, n * mult)
 
 
 def views(s):
