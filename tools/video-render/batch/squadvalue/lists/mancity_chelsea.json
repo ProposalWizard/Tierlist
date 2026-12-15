@@ -1,0 +1,113 @@
+{
+ "title": "SQUAD VALUE",
+ "sub": "Starting XI",
+ "hook": [
+  "WHICH XI IS",
+  "WORTH MORE?"
+ ],
+ "bg": "#96d48c",
+ "home": {
+  "name": "Man City",
+  "espn": 382,
+  "fill": "#78c4f5",
+  "block": "#266cb2",
+  "ink": "#0a1e46"
+ },
+ "away": {
+  "name": "Chelsea",
+  "espn": 363,
+  "fill": "#1c4ec4",
+  "block": "#0a1c60",
+  "ink": "#ffffff"
+ },
+ "rows": [
+  {
+   "home": "Haaland",
+   "homeM": 235,
+   "homeId": 239085,
+   "away": "João Pedro",
+   "awayM": 105,
+   "awayId": 252042
+  },
+  {
+   "home": "Semenyo",
+   "homeM": 75,
+   "homeId": 241236,
+   "away": "Neto",
+   "awayM": 60,
+   "awayId": 238616
+  },
+  {
+   "home": "Doku",
+   "homeM": 85,
+   "homeId": 246420,
+   "away": "Rogers",
+   "awayM": 100,
+   "awayId": 260247
+  },
+  {
+   "home": "Cherki",
+   "homeM": 110,
+   "homeId": 251570,
+   "away": "Palmer",
+   "awayM": 115,
+   "awayId": 257534
+  },
+  {
+   "home": "Enzo",
+   "homeM": 105,
+   "homeId": 247090,
+   "away": "Caicedo",
+   "awayM": 125,
+   "awayId": 256079
+  },
+  {
+   "home": "Anderson",
+   "homeM": 120,
+   "homeId": 254243,
+   "away": "Lavia",
+   "awayM": 45,
+   "awayId": 263620
+  },
+  {
+   "home": "Nunes",
+   "homeM": 45,
+   "homeId": 253124,
+   "away": "Palestra",
+   "awayM": 47,
+   "awayId": 278339
+  },
+  {
+   "home": "Dias",
+   "homeM": 48,
+   "homeId": 239818,
+   "away": "Fofana",
+   "awayM": 45,
+   "awayId": 248695
+  },
+  {
+   "home": "Guéhi",
+   "homeM": 80,
+   "homeId": 241159,
+   "away": "Acheampong",
+   "awayM": 43,
+   "awayId": 71651
+  },
+  {
+   "home": "Gvardiol",
+   "homeM": 68,
+   "homeId": 251517,
+   "away": "Chavarría",
+   "awayM": 25,
+   "awayId": 258371
+  },
+  {
+   "home": "Donnarumma",
+   "homeM": 60,
+   "homeId": 230621,
+   "away": "Martínez",
+   "awayM": 15,
+   "awayId": 202811
+  }
+ ]
+}
