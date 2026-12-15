@@ -1,0 +1,135 @@
+<title>The big swing plan</title>
+<meta name="claude:search" content="A research page for a football YouTube channel: what to make this week. Ranked video hypotheses with the YouTube evidence behind each, a minute-by-minute structure for a simulation video the host reacts to blind, and an interactive Premier League iceberg you tap to read each tier's script. Like a content strategy brief.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f9,#0b1117);--ink:light-dark(#0f1a22,#e8eef2);--mut:light-dark(#566673,#93a4b1);--card:light-dark(#fff,#121c25);--line:light-dark(#dbe3e8,#22303b);--acc:#1fb85a;--warn:#e0a21a;--bad:#d8432f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:980px;margin:0 auto}
+h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.05;letter-spacing:.01em;margin:0 0 .4em}
+h1{font-size:clamp(34px,6vw,54px)}h2{font-size:clamp(28px,4vw,38px)}
+h3{font-size:18px;margin:0 0 .3em}
+.hero{background:#0f2a1a;color:#eafff1;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.5rem)}
+.hero p{max-width:62ch;color:#bfe9cf;font-size:17px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:22px}
+.big div{border-top:3px solid var(--acc);padding-top:8px}.big b{font-family:Anton,Impact,sans-serif;font-size:34px;font-weight:400;display:block;color:#fff}.big span{font-size:14px;color:#bfe9cf}
+.h{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.h .n{font-family:Anton,Impact,sans-serif;font-size:22px;color:var(--acc);margin-right:6px}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:2px 10px;margin-left:6px;vertical-align:2px}
+.t-s{background:#1fb85a22;color:var(--acc)}.t-m{background:#e0a21a22;color:var(--warn)}.t-w{background:#d8432f22;color:var(--bad)}
+.ev{margin:10px 0 0;padding:0;list-style:none}.ev li{padding:6px 0;border-top:1px solid var(--line);font-size:15px}
+.ev li b{font-variant-numeric:tabular-nums}
+.mut{color:var(--mut);font-size:14px}
+.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+.steps li{display:grid;grid-template-columns:78px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.steps .tm{font-family:Anton,Impact,sans-serif;font-size:20px;color:var(--acc)}
+.rank{width:100%;border-collapse:collapse;font-size:15px}.rank td,.rank th{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
+.bar{height:10px;border-radius:5px;background:var(--acc)}
+.ice{background:#02070b;color:#fff;border-radius:16px;overflow:hidden}
+.tier{display:block;width:100%;text-align:left;border:0;background:transparent;color:inherit;font:inherit;padding:16px 18px;cursor:pointer;min-height:44px;border-bottom:1px solid #ffffff1f}
+.tier:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.tier .nm{font-family:Anton,Impact,sans-serif;font-size:22px;letter-spacing:.02em}.tier .tt{font-size:13px;opacity:.8;margin-left:8px}
+.tier .ents{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tier .ents span{background:#ffffff26;border-radius:6px;padding:3px 8px;font-size:13px;font-weight:600}
+.tier.top{color:#0f1a22}.tier.top .ents span{background:#0f1a2218}
+.lines{padding:4px 18px 16px;background:#00000059;color:#fff}.lines p{margin:.55em 0;font-size:15.5px;line-height:1.5}
+.title{font-family:Anton,Impact,sans-serif;font-size:clamp(22px,3.6vw,30px);line-height:1.15;background:var(--card);border:2px solid var(--acc);border-radius:12px;padding:12px 16px;margin:8px 0}
+.week{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.week div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.week b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;color:var(--acc)}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0}summary{cursor:pointer;font-weight:700;min-height:28px}
+.scroll{overflow-x:auto}
+@media (max-width:600px){.steps li{grid-template-columns:62px 1fr}}
+</style>
+
+<section class="band hero"><div class="in">
+<h1>Take the swing: "Can 11 Haalands Win League Two?" with you reacting blind</h1>
+<p>Iceberg episode 1 goes out alongside it, and the explainers carry on. Every number below comes from a fresh scan of 1,700 YouTube videos on 15 Dec 2026 (free search), plus 470 top comments read through Apify.</p>
+<div class="big">
+<div><b>1.42M</b><span>"Can 11 Ronaldinhos Win The World Cup?" in 9 days</span></div>
+<div><b>952</b><span>likes on the top comment of a sim video, and it is about the host's reaction</span></div>
+<div><b>282</b><span>likes on "That's not ChatGPT 😂" under a 4.8M AI video</span></div>
+<div><b>1.2M</b><span>a 9:43 football conspiracy list in 1 month</span></div>
+</div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>What I think works, and why</h2>
+<p class="mut">Strong = several big recent hits plus comments that back it up. Medium = proof exists but it is older or mixed. Weak = no proof for our version. Everything is SEEN on YouTube unless it says "reasoned".</p>
+<div id="hyp"></div>
+</div></section>
+
+<section class="band" style="background:var(--card)"><div class="in">
+<h2>The swing video: how it runs</h2>
+<p>Our engine runs the season 1,000 times. A drama score picks the most dramatic run and locks it. You have not seen it. You record yourself watching it on the full-screen sim page. The structure takes two things from TABS videos: a scoreboard that is always on screen, and stakes that go up each round.</p>
+<ol class="steps" id="steps"></ol>
+<details><summary>Why "11 Haalands" and not the other sim ideas</summary><table class="rank" id="rank"></table></details>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Iceberg episode 1: The Premier League</h2>
+<p>The script is written and fact-checked (14 Dec, 1,030 words, about 8:45). Tap a tier to read what you would say. It needs your voice; recording is about 15 minutes.</p>
+<p><b>Title, A/B test:</b></p>
+<div class="title">The Darkest Premier League Iceberg</div>
+<div class="title" style="border-color:var(--warn)">The Premier League Iceberg Nobody Talks About</div>
+<p class="mut">Why: every football iceberg over 100k views has "Darkest" or "Creepiest" in the title, and the plain ones got under 1,000. But our tiers 1 to 3 are trivia, not dark. So title A only works if tiers 4 and 5 deliver. They do: the Tevez affair, Ali Dia and the floodlight betting gang. B is the safer test. PL history is hot right now: an Andy Cole story got 147k in 2 days and "22 Original PL Clubs, Ranked" got 198k in 4 days.</p>
+<div class="ice" id="ice"></div>
+<p class="mut">Warning from the comments: the "22 Original PL Clubs" channel was called "an AI slop channel (generic British voice...)" (10 likes). Your own voice is our protection. Also, under "Football In 1000 Years" (2.2M): "Good that the drawings are back, the 3D animations looked super uncanny" (56 likes). Keep our 3D flat and Tifo-styled, not realistic.</p>
+</div></section>
+
+<section class="band" style="background:var(--card)"><div class="in">
+<h2>This week</h2>
+<div class="week" id="week"></div>
+</div></section>
+
+<section class="band"><div class="in">
+<details><summary>The numbers, if you want them</summary><div class="scroll"><table class="rank" id="nums"></table></div>
+<p class="mut">Free search: YouTube's own search page, 198 searches in about 2 minutes, £0. Apify: 6 videos' comments after YouTube blocked the free route (about $0.70). Credit left this cycle: $3.64. Views a day are rough (YouTube only says "9 days ago").</p></details>
+</div></section>
+
+<script>
+{
+const H=[
+{t:"Your reaction is the product, not the sim",c:"s",w:"A sim is just numbers. People watch a person care about the result. Your blind reaction is what nobody else can copy.",e:["S2G \"I Simulated the Next 10 Years of Ballon d'Or\": <b>723k</b> in 6 weeks. Top comments: \"Glazing Yamal for almost 17 minutes\" (<b>952</b> likes), \"Sid crying because Yamal didn't win a single one\" (<b>292</b>). The comments are about him, not the sim.","More Chuff \"Guess The Football Club Decides My Team\": <b>532k</b> in 3 days. The host loses control, and the viewer watches him suffer.","Reasoned: you must really not know. Say it on screen: \"I haven't seen this.\" Pick something you care about so the reaction is real."]},
+{t:"\"Can 11 X win Y?\" is the hottest sim title right now",c:"s",w:"It is a yes/no question with an absurd picture in your head. The title tells the whole video in five words.",e:["MoreCrunch \"Can 11 Ronaldinhos Win The World Cup?\": <b>1.42M in 9 days</b>.","Pazjor: \"Can 11 Ronaldos Win the World Cup?\" <b>5.1M</b> (11 months), \"Can 11 Messis Win the World Cup?\" <b>3.3M</b>, \"Team of Messis\" <b>2.3M</b>.","But KIX \"Can 11 Mbappé's Win the World Cup?\": only <b>25k</b> in 9 days. The big channels own the World Cup version. Our way in is English and lower league: League Two, the Championship, Haaland, Saka, Palmer.","Reasoned, check before building: our engine rates TEAMS. 11 Haalands must be rated by position (Haaland in goal, Haaland at centre-back), or it looks fake. That is also the comedy."]},
+{t:"\"AI\" in the title works only if AI really makes the calls",c:"s",w:"AI framing clearly gets clicks. But viewers check, and they call it out when it is fake.",e:["More Chuff \"Can ChatGPT Win The UCL?\": <b>4.8M</b>. Top comment: \"That's not Chatgpt 😂\" (<b>282</b> likes), and another: \"this is liverpool fans, not chatgpt\" (30).","More Chuff \"AI Built The Ultimate GOAT XI\" <b>2.95M</b>; Pazjor \"Which AI Will Win the World Cup?\" <b>2.1M</b>; Goodwin \"I let A.I. Rebuild Real Madrid\" <b>35k in 3 days</b>.","So: Claude really picks the team, tactics and subs through a real call, with its reasons on screen. Then \"AI\" is honest. Use the word AI, not Claude.","Adding \"AI simulated\" to old titles where AI did nothing: no. That is the \"that's not ChatGPT\" comment waiting to happen."]},
+{t:"Short, sourced icebergs and conspiracy lists still work",c:"m",w:"The long 40 to 100 minute icebergs peaked in 2023. Short ones are doing well now, and English football has almost no new ones.",e:["Football Larper \"Every Crazy Football Conspiracy Theory Pt. 2\": <b>1.2M</b> in 1 month, <b>9:43</b> long. The comments argue about the theories (Vini Jr \"clone\": 223 likes).","MoonONE \"World Cup Iceberg\": <b>811k</b>, 18 min, 5 months ago (95k subs, Spanish).","Only 3 football icebergs from the last 12 months showed up in English. That is a gap, or a dying format. Reasoned: the PL history hits (Andy Cole 147k in 2 days) say it is a gap."]},
+{t:"Whole-season sims work best with a story and a person",c:"m",w:"A table alone is dull. A season where someone you know is rooting for a result is a story.",e:["Torec \"Football In 1000 Years\": <b>2.2M</b>, 11 minutes, 4 months ago (drawn, not 3D).","Live \"Arsenal vs Bournemouth full match simulation\" streams got <b>30k to 118k</b> within 1 to 2 days. People search the fixture and find the sim. Reasoned: a \"we simulated this weekend's big game\" short could ride that search.","Older FM \"100 years\" sims: 0.3M to 1.7M, mostly 2 to 6 years old."]},
+{t:"Era v era (Barclays v now) is good, but not first",c:"m",w:"It starts a fight in the comments, but it is harder to make clear in 5 words.",e:["Zik \"Champions League, But Everyone Is In Their Prime\": <b>1.93M</b>. MWS \"I Reset PL Teams Back To 2008\": <b>199k</b>. Ramman \"Reset World Football To 2008\": <b>530k</b>.","Our edge: real ratings from every FIFA, 2007 to 2026, so \"by that year's ratings\" is a rule, not an opinion. Good video 2 or 3."]},
+{t:"TABS: copy the structure, not the idea",c:"w",w:"The huge 100 v 1 videos are real people. Sim versions are small.",e:["SV2 \"100 KIDS vs 1 PRO\": <b>37.9M</b>. Sidemen v 100 kids: <b>27.6M</b>. All filmed for real.","TABS-style football sims in the last 12 months: <b>under 40k</b>.","What to take: rising stakes each round and a scoreboard always on screen. Both go into the swing video."]},
+{t:"Explainers: topic first, style second",c:"m",w:"Your CTR has sat at 2.5 to 2.9% on every \"EXPLAINED\" thumbnail. The one that hit (Cunha, 6.2%, 226k) was a topic people were already arguing about.",e:["Football Made Simple \"Barcelona's Tactics Are Unmatched\": <b>155k</b> in 11 days. \"Messi's Dribbling Shouldn't Work. So Why Can't Anyone Stop It?\": <b>40k</b> in 10 days.","Keep 2 or 3 a week, and pick each one by what people are arguing about that week. Test a thumbnail without \"EXPLAINED\"."]}
+];
+const cls={s:["Strong","t-s"],m:["Medium","t-m"],w:["Weak","t-w"]};
+document.getElementById('hyp').innerHTML=H.map((h,i)=>`<div class="h"><h3><span class="n">${i+1}</span>${h.t}<span class="tag ${cls[h.c][1]}">${cls[h.c][0]}</span></h3><p style="margin:.2em 0">${h.w}</p><ul class="ev">${h.e.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+
+const S=[
+["0:00","Cold open. The best 5 seconds from later in the video: you shouting at a result. Then the title card: CAN 11 HAALANDS WIN LEAGUE TWO?"],
+["0:10","The rules, on screen and fast. 11 copies of FC 26 Haaland, everyone out of position, a real League Two season, 46 games. \"We ran it 1,000 times, picked one, and I haven't seen it.\""],
+["0:35","Your prediction to camera: points, goals, where they finish. Comment bait: \"What's yours?\""],
+["0:50","Round 1: first 5 games, fast. Goals as our 3D clips, scoreboard always on screen (W-D-L, goals, Haaland goals). Stakes: \"Will they lose a game?\""],
+["2:30","The first problem. A loss, a red card, Haaland-in-goal conceding. Your real reaction. Table check (a re-hook every 60 to 90 s)."],
+["4:00","Round 2: the middle of the season, sped up. A cup tie against a big club as the detour: \"Can 11 Haalands beat a Premier League side?\""],
+["6:30","Round 3: last 10 games, slower. Top scorers race on screen. The stakes are at their highest: title, records, the 100-goal mark."],
+["8:30","Last day. Played in full on the radar view, you watching live."],
+["9:30","The honest ending: \"In 1,000 runs, they won League Two X times. Their best season: Y points.\" Then the next video's tease: \"Next: Can 11 Haalands win the Premier League?\""]
+];
+document.getElementById('steps').innerHTML=S.map(s=>`<li><span class="tm">${s[0]}</span><span>${s[1]}</span></li>`).join('');
+
+const R=[["Can 11 Haalands Win League Two?","Strongest pattern right now (1.42M in 9 days), English twist nobody owns, your reaction fits it","Engine must rate players by position (check first)"],["I let AI manage Man United for a season","AI hook proven (4.8M), honest if Claude really picks","Video 2: needs the AI-picks layer built"],["Barclays PL v today's PL","Good comment fight, our real-ratings edge","Harder to say in 5 words; video 3"],["Best ever PL: every club's best FIFA version","1.9M comparable, real ratings","Same build as Barclays; video 3 or 4"],["100 League Two players v prime Messi (TABS)","Big structure","Sim versions are small; our model doesn't do 1 v 100"]];
+document.getElementById('rank').innerHTML='<tr><th>Idea</th><th>For</th><th>Against</th></tr>'+R.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+
+const ICE=[{"h": "HOOK (0:00-0:16)", "l": ["This is the Premier League iceberg. At the top, the stuff everyone knows. Agüero, the Invincibles, Leicester.", "At the bottom, a gang who switched the floodlights off at Premier League grounds to win bets in Asia.", "We're going all the way down, and every one of these has its source on screen."]}, {"h": "TIER 1: ABOVE THE WATER (0:16-1:24)", "l": ["Arsenal, 2003-04. Thirty eight league games, twenty six wins, twelve draws, no defeats.", "The run went on into the next season, forty nine games, until Manchester United beat them in October 2004.", "May 2012. City need to beat QPR to win the league. They're losing 2-1 in the ninety first minute.", "Dzeko scores. Then Agüero scores at ninety three minutes twenty. City win it on goal difference, level on points with United.", "And you'll have heard this one. Leicester were five thousand to one to win the league in 2015-16.", "A year earlier, in April 2015, they were bottom.", "They won it by ten points.", "Last one up here. Alan Shearer scored two hundred and sixty Premier League goals, and he's still top of the list.", "That's the top, the bit everyone knows. From here it gets stranger."]}, {"h": "TIER 2: JUST UNDER (1:24-2:59)", "l": ["Man City got one hundred points in 2017-18. Nobody had done it before, and nobody has done it since.", "They also scored one hundred and six goals. The last point came in the last minute of the last game, Gabriel Jesus at Southampton.", "April 2014. Liverpool are top with three games left. Chelsea come to Anfield.", "Just before half time Steven Gerrard takes a pass, slips, and Demba Ba runs through and scores. Chelsea win two nil.", "Liverpool finished second, two points behind City.", "If you've watched our Cunha video, you know we've got a lot to say about slipping.", "Sadio Mané, for Southampton against Aston Villa, May 2015. Three goals in two minutes and fifty six seconds.", "That's still the fastest hat-trick in Premier League history.", "Derby County, 2007-08. One win all season, and eleven points.", "They scored twenty goals in thirty eight games. They were relegated in March.", "That's the lowest points total in Premier League history. Keep the word Derby in your head. There's a worse defence further down."]}, {"h": "TIER 3: THE DEEP (2:59-4:47)", "l": ["The first goal in Premier League history was scored by Brian Deane, for Sheffield United against Manchester United, on the fifteenth of August 1992.", "It came after five minutes, from a header.", "In that first season there were twenty two clubs, not twenty.", "It stayed that way for three seasons. In 1995 four clubs went down to make it twenty.", "Pause it now if you can name all twenty two. I couldn't.", "Fastest goal. Shane Long, for Southampton at Watford, April 2019. Seven point six nine seconds.", "Watford kicked off. Long charged down the defender's clearance and chipped the keeper.", "March 1995. Manchester United beat Ipswich nine nil. Andy Cole scored five.", "He was the first player to score five in a Premier League game. Nine nil is still the biggest winning score, and four teams have done it now.", "Now we're past what most fans know. These next ones, you'll be fact-checking in the comments."]}, {"h": "TIER 4: THE DARK (4:47-6:52)", "l": ["Remember Derby's defence? Swindon Town, 1993-94, let in one hundred goals.", "It was a forty two game season, and they won five of them. Nobody let in a hundred again for thirty years. Then Sheffield United let in a hundred and four in 2023-24, in four fewer games.", "October 2001. Aston Villa are losing at Everton, and their goalkeeper goes up for a corner.", "He volleys it in. That keeper was Peter Schmeichel, and he became the first keeper to score in the Premier League.", "Villa still lost three two.", "February 2010. Portsmouth become the first Premier League club to go into administration.", "They had nine points taken off, and went down. That same season, they reached the FA Cup final.", "And this is the one that cost a club its place in the league. West Ham, 2007. Carlos Tevez.", "Outside companies owned the rights to him, and their contract gave them a say over the club. That broke the rules. West Ham were fined five and a half million pounds, but they kept their points.", "On the last day, Tevez scored the winner at Old Trafford. West Ham stayed up, and Sheffield United went down.", "Sheffield United sued. West Ham later paid them a settlement, reported to be around twenty million pounds.", "And Tevez? We'll come back to the company that owned him in the transfer iceberg."]}, {"h": "TIER 5: THE BOTTOM (6:52-8:44)", "l": ["November 1996. Southampton's manager, Graeme Souness, gets a phone call. The caller says he's George Weah, the world player of the year.", "He says his cousin, Ali Dia, has played for PSG and thirteen times for Senegal. None of it was true, and the caller wasn't Weah.", "Southampton signed him anyway. Against Leeds, Dia came on in the first half for Matthew Le Tissier.", "He was taken off again before the end. That was his only Premier League game.", "Middlesbrough, December 1996. They're due at Blackburn, and they don't turn up.", "The club said too many players were ill or injured. The league took three points off them.", "They were relegated at the end of the season by two points.", "And the bottom of the iceberg. November 1997. West Ham against Crystal Palace. In the second half, the floodlights go out and the game is called off.", "Seven weeks later, the same thing happens at Wimbledon against Arsenal.", "In February 1999, police stopped a plot at Charlton. A gang had offered the head of security twenty thousand pounds to help fit a device that would cut the lights at the Liverpool game. Four men went to prison, him included.", "Why? It's reported that in Asian betting at the time, if a game was stopped in the second half, the score at that moment stood. Whoever bet on that score got paid.", "So that's the Premier League iceberg, from Agüero to the floodlights. What did I miss? The best one in the comments goes in the next iceberg, and I'll say your idea out loud."]}, {"h": "END SCREEN (8:44-9:00)", "l": ["Next week, the Champions League iceberg. At the bottom of that one, the whole competition started as a newspaper's idea."]}];
+const ents=["Agüero · Invincibles · Leicester","Invincibles · Agüero 93:20 · Leicester 5000-1 · Shearer 260","City 100 points · Gerrard slip · Mané 2:56 hat-trick · Derby 11 points","Brian Deane first goal · 22 clubs · Shane Long 7.69 s · Andy Cole five","Swindon 100 conceded · Schmeichel scores · Portsmouth administration · Tevez affair","Ali Dia · Middlesbrough no-show · the floodlight gang","Next week: the Champions League iceberg"];
+const ice=document.getElementById('ice');const COL=['#cfe6f3','#bcdcee','#2d6b8f','#1c4a66','#0f2c40','#081824','#02070b'];
+ice.innerHTML=ICE.map((x,i)=>{const m=x.h.match(/^(.*?)\s*\((.*)\)$/)||[0,x.h,''];return `<div style="background:${COL[i]}"><button class="tier${i<2?' top':''}" aria-expanded="false" id="tier${i}"><span class="nm">${m[1]}</span><span class="tt">${m[2]}</span><div class="ents">${ents[i].split(' · ').map(e=>`<span>${e}</span>`).join('')}</div></button><div class="lines" hidden>${x.l.map(l=>`<p>${l.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</p>`).join('')}</div></div>`}).join('');
+ice.addEventListener('click',e=>{const b=e.target.closest('.tier');if(!b)return;const d=b.nextElementSibling;d.hidden=!d.hidden;b.setAttribute('aria-expanded',String(!d.hidden))});
+
+const W=[["Tue-Wed","Build: position ratings for 11 Haalands, the 1,000-run drama picker, the full-screen sim page and its recorder. I'll show you a 60 s test before anything else."],["Wed","You: record iceberg episode 1 (about 15 min of reading). I build it the same day."],["Thu","You: watch the locked season blind and record your reaction. I cut it to about 10 min."],["Fri-Sat","Post the iceberg first (ready sooner), then the Haaland video. Explainers carry on as normal."]];
+document.getElementById('week').innerHTML=W.map(w=>`<div><b>${w[0]}</b>${w[1]}</div>`).join('');
+
+const N=[["Can 11 Ronaldinhos Win The World Cup? (MoreCrunch)","1,420,127","9 days"],["Can 11 Ronaldos Win the World Cup? (Pazjor)","5,123,596","11 months"],["Can 11 Mbappe's Win the World Cup? (KIX)","24,913","9 days"],["Can ChatGPT Win The UCL? (More Chuff)","4,799,295","1 year"],["AI Built The Ultimate GOAT XI (More Chuff)","2,950,456","1 year"],["I let A.I. Rebuild Real Madrid (Goodwin)","35,387","3 days"],["I Simulated the Next 10 Years of Ballon d'Or (S2G)","723,138","6 weeks"],["Guess The Football Club Decides My Team (More Chuff)","532,316","3 days"],["Football In 1000 Years (Torec)","2,183,428","4 months"],["Every Crazy Football Conspiracy Theory Pt. 2","1,201,878","1 month"],["World Cup Iceberg (MoonONE)","811,160","5 months"],["The Forgotten Story Of The Most Absurd Goalscoring Season","146,742","2 days"],["The 22 Original PL Clubs, Ranked by How Far They Fell","198,172","4 days"],["Champions League, But Everyone Is In Their Prime (Zik)","1,926,836","older"],["100 KIDS vs 1 PRO (SV2)","37,861,017","1 year"],["FC 27 Imperialism: Last Club Standing (Baller EAFC)","166,345","10 days"]];
+document.getElementById('nums').innerHTML='<tr><th>Video</th><th>Views</th><th>Age</th></tr>'+N.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+}
+</script>

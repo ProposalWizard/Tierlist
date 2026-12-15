@@ -1,0 +1,849 @@
+[
+ {
+  "id": "idea-team-of-x",
+  "kind": "idea",
+  "title": "Can 11 X win Y?",
+  "label": "owned",
+  "verdict": "Owned by one channel, huge demand",
+  "spin": "Pazjor has 91% of the views, but the median recent video gets 685k. Copy the title, change the world: English lower leagues, each Haaland rated for the position he plays, your blind reaction.",
+  "nums": {
+   "makers": 14,
+   "big": 10,
+   "fresh": 12,
+   "freshbig": 9,
+   "median": 684998,
+   "best": 5124077,
+   "owner": "Pazjor",
+   "owner_share": 91
+  },
+  "videos": [
+   {
+    "title": "Can 11 Ronaldos Win the World Cup?",
+    "channel": "Pazjor",
+    "views": 5124077,
+    "age": "11 mo ago",
+    "length": "25:33",
+    "url": "https://youtu.be/V1bj0jTLeco",
+    "vpd": 15528
+   },
+   {
+    "title": "Can 11 Messis Win the World Cup?",
+    "channel": "Pazjor",
+    "views": 3346295,
+    "age": "3 mo ago",
+    "length": "14:39",
+    "url": "https://youtu.be/r8UHf1JD9-M",
+    "vpd": 37181
+   },
+   {
+    "title": "Can 11 Ronaldinhos Win The World Cup?",
+    "channel": "MoreCrunch",
+    "views": 1421041,
+    "age": "9 days ago",
+    "length": "20:53",
+    "url": "https://youtu.be/R2U8yCchKfk",
+    "vpd": 157893
+   },
+   {
+    "title": "Can 11 Neymars Win the World Cup?",
+    "channel": "Pazjor",
+    "views": 1377504,
+    "age": "11 mo ago",
+    "length": "19:16",
+    "url": "https://youtu.be/su0Dy10kok4",
+    "vpd": 4174
+   }
+  ]
+ },
+ {
+  "id": "idea-x-lower-league",
+  "kind": "idea",
+  "title": "Superstar dropped into a lower league",
+  "label": "open",
+  "verdict": "Open: lots of small hits, nobody owns it",
+  "spin": "Fragmented (top channel 26%). Our edge: every League One and Two squad with real FIFA ratings from 2007 to 2026.",
+  "nums": {
+   "makers": 34,
+   "big": 16,
+   "fresh": 23,
+   "freshbig": 10,
+   "median": 79095,
+   "best": 1517494,
+   "owner": "SIM2",
+   "owner_share": 26
+  },
+  "videos": [
+   {
+    "title": "I Put Ronaldo, Messi & Neymar On The Worst Team In FIFA",
+    "channel": "Zik",
+    "views": 1517494,
+    "age": "1 yr ago",
+    "length": "22:09",
+    "url": "https://youtu.be/zprGwziH1zE",
+    "vpd": 4158
+   },
+   {
+    "title": "I Gave Ronaldo the Worst Teammates in FC Mobile",
+    "channel": "RazzHD",
+    "views": 1151284,
+    "age": "6 mo ago",
+    "length": "14:11",
+    "url": "https://youtu.be/btI4BWt5a5g",
+    "vpd": 6396
+   },
+   {
+    "title": "I Gave Messi the Worst Teammates in FC Mobile",
+    "channel": "RkReddy",
+    "views": 1145223,
+    "age": "5 mo ago",
+    "length": "19:47",
+    "url": "https://youtu.be/rvwIfkClOpk",
+    "vpd": 7635
+   },
+   {
+    "title": "Blitz: The League 2 (FULL MOVIE) - Prison Football",
+    "channel": "Not The Expert",
+    "views": 1022100,
+    "age": "1 yr ago",
+    "length": "1:28:13",
+    "url": "https://youtu.be/0vZhztkjnO0",
+    "vpd": 2800
+   }
+  ]
+ },
+ {
+  "id": "idea-ai-manages",
+  "kind": "idea",
+  "title": "AI makes the calls",
+  "label": "crowded",
+  "verdict": "Crowded, and viewers check",
+  "spin": "90 videos, 47 over 100k this year, across every topic. The spin is honesty: the AI really makes the picks, with its reasons on screen.",
+  "nums": {
+   "makers": 90,
+   "big": 48,
+   "fresh": 88,
+   "freshbig": 47,
+   "median": 117983,
+   "best": 4799393,
+   "owner": "GothamChess",
+   "owner_share": 20
+  },
+  "videos": [
+   {
+    "title": "Can ChatGPT Win The UCL?",
+    "channel": "More Chuff",
+    "views": 4799393,
+    "age": "1 yr ago",
+    "length": "12:11",
+    "url": "https://youtu.be/rN32xGh2VNY",
+    "vpd": 13149
+   },
+   {
+    "title": "ChatGPT CHEATED vs Stockfish",
+    "channel": "GothamChess",
+    "views": 4499925,
+    "age": "1 yr ago",
+    "length": "30:35",
+    "url": "https://youtu.be/IuDiBYEjOOQ",
+    "vpd": 12329
+   },
+   {
+    "title": "I'm Changing How I Invest My Money Because of AI",
+    "channel": "Mark Tilbury and Mark Tilbury Economics",
+    "views": 3031941,
+    "age": "9 mo ago",
+    "length": "19:52",
+    "url": "https://youtu.be/O8t50OxsfB8",
+    "vpd": 11229
+   },
+   {
+    "title": "AI Built The Ultimate GOAT XI",
+    "channel": "More Chuff",
+    "views": 2950576,
+    "age": "1 yr ago",
+    "length": "12:28",
+    "url": "https://youtu.be/ADTg15lbLVQ",
+    "vpd": 8084
+   }
+  ]
+ },
+ {
+  "id": "idea-season-sim",
+  "kind": "idea",
+  "title": "Whole-season or future sim",
+  "label": "mixed",
+  "verdict": "Hit or miss",
+  "spin": "Median 43k, but Torec's drawn 'Football In 1000 Years' style takes 63% of the views. A table alone is dull; it needs a story and a person.",
+  "nums": {
+   "makers": 76,
+   "big": 26,
+   "fresh": 68,
+   "freshbig": 22,
+   "median": 43245,
+   "best": 5961274,
+   "owner": "Torec",
+   "owner_share": 63
+  },
+  "videos": [
+   {
+    "title": "MrBeast Videos in 1,000 Years",
+    "channel": "Torec",
+    "views": 5961274,
+    "age": "1 yr ago",
+    "length": "8:25",
+    "url": "https://youtu.be/L6jiOOYkDCs",
+    "vpd": 16332
+   },
+   {
+    "title": "Trapped 1000 Years in Prison",
+    "channel": "Torec",
+    "views": 4298609,
+    "age": "1 yr ago",
+    "length": "24:40",
+    "url": "https://youtu.be/gQo6xpwPbME",
+    "vpd": 11777
+   },
+   {
+    "title": "Football In 1000 Years",
+    "channel": "Torec",
+    "views": 2183513,
+    "age": "4 mo ago",
+    "length": "11:06",
+    "url": "https://youtu.be/eMYfApzSIv8",
+    "vpd": 18196
+   },
+   {
+    "title": "Squid Games in 1000 Years",
+    "channel": "Torec",
+    "views": 1951025,
+    "age": "1 yr ago",
+    "length": "12:09",
+    "url": "https://youtu.be/MUoq7RyPNIM",
+    "vpd": 5345
+   }
+  ]
+ },
+ {
+  "id": "idea-era-v-era",
+  "kind": "idea",
+  "title": "Old era v today",
+  "label": "open",
+  "verdict": "Open, lower demand",
+  "spin": "Median 52k, few makers. Our rule 'by that year's FIFA ratings' is unique. Better as video 2 or 3.",
+  "nums": {
+   "makers": 30,
+   "big": 14,
+   "fresh": 24,
+   "freshbig": 9,
+   "median": 51680,
+   "best": 3759140,
+   "owner": "Zik",
+   "owner_share": 33
+  },
+  "videos": [
+   {
+    "title": "Cristiano Ronaldo MASTERCLASS vs Prime Chelsea | 2008/09",
+    "channel": "Moon Ball",
+    "views": 3759140,
+    "age": "11 mo ago",
+    "length": "12:18",
+    "url": "https://youtu.be/qZcs8PWsBVI",
+    "vpd": 11391
+   },
+   {
+    "title": "Champions League, But Everyone Is In Their Prime",
+    "channel": "Zik",
+    "views": 1926855,
+    "age": "1 yr ago",
+    "length": "15:37",
+    "url": "https://youtu.be/PZPBfqOvozY",
+    "vpd": 5279
+   },
+   {
+    "title": "Last Minute Drama At Old Trafford | Man Utd 3-2 Aston Villa | Classic Premier League Highlights",
+    "channel": "Premier League",
+    "views": 1168930,
+    "age": "11 mo ago",
+    "length": "25:34",
+    "url": "https://youtu.be/fNJpHJ5bShE",
+    "vpd": 3542
+   },
+   {
+    "title": "Final Day Relegation Battle - 2008/2009",
+    "channel": "FAPL",
+    "views": 803437,
+    "age": "1 mo ago",
+    "length": "11:56",
+    "url": "https://youtu.be/STNPHnmMdCE",
+    "vpd": 26781
+   }
+  ]
+ },
+ {
+  "id": "idea-best-ever",
+  "kind": "idea",
+  "title": "Every club / nation at its best ever",
+  "label": "strong",
+  "verdict": "Strong demand, split between many channels",
+  "spin": "Median 264k this year, top channel only 17%. Real ratings for every club's best season is a spin nobody has.",
+  "nums": {
+   "makers": 52,
+   "big": 45,
+   "fresh": 34,
+   "freshbig": 28,
+   "median": 263761,
+   "best": 3499138,
+   "owner": "MoreCrunch",
+   "owner_share": 17
+  },
+  "videos": [
+   {
+    "title": "Best Ever World Cup Winner's Team!",
+    "channel": "MoreCrunch",
+    "views": 3499138,
+    "age": "5 mo ago",
+    "length": "18:41",
+    "url": "https://youtu.be/AMmES1GEdRY",
+    "vpd": 23328
+   },
+   {
+    "title": "Best Ever Argentina XI",
+    "channel": "MoreCrunch",
+    "views": 3093058,
+    "age": "4 mo ago",
+    "length": "14:39",
+    "url": "https://youtu.be/bdAdr3-42eM",
+    "vpd": 25775
+   },
+   {
+    "title": "Champions League, But Everyone Is In Their Prime",
+    "channel": "Zik",
+    "views": 1926855,
+    "age": "1 yr ago",
+    "length": "15:37",
+    "url": "https://youtu.be/PZPBfqOvozY",
+    "vpd": 5279
+   },
+   {
+    "title": "Premier League | All-Time Top Goalscorers (1992 - 2025)",
+    "channel": "Elite Ranking",
+    "views": 1342152,
+    "age": "1 yr ago",
+    "length": "8:07",
+    "url": "https://youtu.be/ggRysPMGDAI",
+    "vpd": 3677
+   }
+  ]
+ },
+ {
+  "id": "idea-imperialism",
+  "kind": "idea",
+  "title": "Last one standing / imperialism",
+  "label": "saturated",
+  "verdict": "Saturated: avoid",
+  "spin": "139 videos, median 6.5k. Pazjor owns it (58%); copycats flop.",
+  "nums": {
+   "makers": 139,
+   "big": 58,
+   "fresh": 108,
+   "freshbig": 31,
+   "median": 6514,
+   "best": 20160953,
+   "owner": "Pazjor",
+   "owner_share": 58
+  },
+  "videos": [
+   {
+    "title": "Last Player Standing Wins $100,000",
+    "channel": "Karl",
+    "views": 20160953,
+    "age": "1 yr ago",
+    "length": "28:59",
+    "url": "https://youtu.be/8G-XoTe5SdA",
+    "vpd": 55235
+   },
+   {
+    "title": "WORLD CUP IMPERIALISM",
+    "channel": "Pazjor",
+    "views": 3376079,
+    "age": "5 mo ago",
+    "length": "24:40",
+    "url": "https://youtu.be/Eny1sWSLi94",
+    "vpd": 22507
+   },
+   {
+    "title": "FC imperialism, Last Player Standing Wins!",
+    "channel": "MoreCrunch",
+    "views": 2752289,
+    "age": "1 yr ago",
+    "length": "15:44",
+    "url": "https://youtu.be/1u9fHyUWVYY",
+    "vpd": 7541
+   },
+   {
+    "title": "FC27 Imperialism: Last Team Standing Wins!",
+    "channel": "Pazjor",
+    "views": 1825350,
+    "age": "2 mo ago",
+    "length": "18:00",
+    "url": "https://youtu.be/La1jjt17PN8",
+    "vpd": 30422
+   }
+  ]
+ },
+ {
+  "id": "idea-react-sim",
+  "kind": "idea",
+  "title": "Host reacts to a sim / result he can't control",
+  "label": "strong",
+  "verdict": "Strong: the person is the product",
+  "spin": "Median 177k (noisy: includes non-football). The S2G Ballon d'Or comments are all about the host.",
+  "nums": {
+   "makers": 89,
+   "big": 62,
+   "fresh": 69,
+   "freshbig": 44,
+   "median": 176638,
+   "best": 1817560,
+   "owner": "Kurzgesagt – In a Nutshell",
+   "owner_share": 29
+  },
+  "videos": [
+   {
+    "title": "The REAL Reason Scientists Know We're In A Simulation",
+    "channel": "The Diary Of A CEO Clips",
+    "views": 1817560,
+    "age": "11 mo ago",
+    "length": "22:22",
+    "url": "https://youtu.be/bI8dGQDjfLY",
+    "vpd": 5508
+   },
+   {
+    "title": "World Cup But Your Club Decides Your Country",
+    "channel": "Pazjor",
+    "views": 1307237,
+    "age": "6 mo ago",
+    "length": "15:48",
+    "url": "https://youtu.be/bGI409ZBuko",
+    "vpd": 7262
+   },
+   {
+    "title": "Guess The Nation Decides My Team (2025)",
+    "channel": "More Chuff",
+    "views": 1169483,
+    "age": "1 yr ago",
+    "length": "13:57",
+    "url": "https://youtu.be/fBgzEQYlnIk",
+    "vpd": 3204
+   },
+   {
+    "title": "World Cup Stick or Twist Decides My Team",
+    "channel": "More Chuff",
+    "views": 776370,
+    "age": "5 mo ago",
+    "length": "14:19",
+    "url": "https://youtu.be/wiroTenUMxM",
+    "vpd": 5176
+   }
+  ]
+ },
+ {
+  "id": "idea-iceberg",
+  "kind": "idea",
+  "title": "Football iceberg",
+  "label": "open",
+  "verdict": "Fragmented, steady",
+  "spin": "70 videos, 35 over 100k, top channel 24%. Short, sourced, your own voice is the gap.",
+  "nums": {
+   "makers": 70,
+   "big": 35,
+   "fresh": 42,
+   "freshbig": 17,
+   "median": 52788,
+   "best": 1451386,
+   "owner": "Vizeh",
+   "owner_share": 24
+  },
+  "videos": [
+   {
+    "title": "DAVOO XENEIZE REACTS TO THE FOOTBALL ICEBERG: THE DARK SIDE OF THE SPORT (TRUE STORIES)",
+    "channel": "Davoo Xeneize Plus",
+    "views": 1451386,
+    "age": "4 mo ago",
+    "length": "50:15",
+    "url": "https://youtu.be/J4J1hdj_OvE",
+    "vpd": 12095
+   },
+   {
+    "title": "DAVOO XENEIZE REACTS TO THE WORST SOCCER ICEBERG: THE SADDEST SIDE OF THE SPORT (REAL CASES)",
+    "channel": "Davoo Xeneize Plus",
+    "views": 804926,
+    "age": "3 mo ago",
+    "length": "50:36",
+    "url": "https://youtu.be/U1toTQRSBo8",
+    "vpd": 8944
+   },
+   {
+    "title": "THE ICEBERG OF FOOTBALL: THE DARK SIDE OF THIS SPORT. DOPING, CONTROVERSIES, AND CONSPIRACY THEOR...",
+    "channel": "LA COBRA Xtra",
+    "views": 751321,
+    "age": "8 mo ago",
+    "length": "42:21",
+    "url": "https://youtu.be/J6VszppqD2M",
+    "vpd": 3131
+   },
+   {
+    "title": "THE WORLD CUP ICEBERG (1930 - 2026)",
+    "channel": "Gabe Buitron",
+    "views": 593205,
+    "age": "6 mo ago",
+    "length": "59:53",
+    "url": "https://youtu.be/So8b6Xf_NJ8",
+    "vpd": 3296
+   }
+  ]
+ },
+ {
+  "id": "idea-conspiracy",
+  "kind": "idea",
+  "title": "Football conspiracy / mystery list",
+  "label": "mixed",
+  "verdict": "Mostly flops, rare huge outlier",
+  "spin": "Median 12.8k this year, but a 16k-sub channel hit 1.2M. High risk, high reward.",
+  "nums": {
+   "makers": 62,
+   "big": 20,
+   "fresh": 45,
+   "freshbig": 9,
+   "median": 12760,
+   "best": 1202039,
+   "owner": "Football Daily",
+   "owner_share": 21
+  },
+  "videos": [
+   {
+    "title": "Every Crazy Football Conspiracy Theory Pt. 2",
+    "channel": "Football Larper",
+    "views": 1202039,
+    "age": "1 mo ago",
+    "length": "9:43",
+    "url": "https://youtu.be/OQrlFjkpLsI",
+    "vpd": 40068
+   },
+   {
+    "title": "Playing With Pain: NFL's Dark Injury History | Dark Side of Football",
+    "channel": "VICE Vault",
+    "views": 913122,
+    "age": "1 mo ago",
+    "length": "44:04",
+    "url": "https://youtu.be/Hh0I6gHQCjg",
+    "vpd": 30437
+   },
+   {
+    "title": "Why This \"140M$ Nobody\" Exposes The Dark Side Of Football",
+    "channel": "Daily Dose Of Football",
+    "views": 650999,
+    "age": "3 mo ago",
+    "length": "15:54",
+    "url": "https://youtu.be/BlmJZIyQlJc",
+    "vpd": 7233
+   },
+   {
+    "title": "The Dark Art of Bill Belichick | Dark Side of Football",
+    "channel": "VICE Vault",
+    "views": 588454,
+    "age": "2 mo ago",
+    "length": "44:00",
+    "url": "https://youtu.be/t-sGvtCfFa8",
+    "vpd": 9808
+   }
+  ]
+ },
+ {
+  "id": "idea-pl-history",
+  "kind": "idea",
+  "title": "Forgotten PL history story",
+  "label": "open",
+  "verdict": "Small channels hitting fast",
+  "spin": "Median 35k, but Andy Cole 147k in 2 days, 22 original clubs 198k in 4 days. Fits iceberg ep 1.",
+  "nums": {
+   "makers": 24,
+   "big": 10,
+   "fresh": 18,
+   "freshbig": 6,
+   "median": 34813,
+   "best": 1604366,
+   "owner": "Premier League",
+   "owner_share": 56
+  },
+  "videos": [
+   {
+    "title": "Legends You Have Forgotten Played For These Clubs!",
+    "channel": "Premier League",
+    "views": 1604366,
+    "age": "1 yr ago",
+    "length": "15:53",
+    "url": "https://youtu.be/15f4UT-5deo",
+    "vpd": 4396
+   },
+   {
+    "title": "The Tightest Relegation Battle In Premier League History | 2010/11 Season",
+    "channel": "Premier League",
+    "views": 1292513,
+    "age": "7 mo ago",
+    "length": "12:58",
+    "url": "https://youtu.be/SBEl-LF2tBI",
+    "vpd": 6155
+   },
+   {
+    "title": "The Greatest Era in Football History (2000's Premier League)",
+    "channel": "Footy Frontier",
+    "views": 612473,
+    "age": "1 yr ago",
+    "length": "36:31",
+    "url": "https://youtu.be/IDcoZkb4qoM",
+    "vpd": 1678
+   },
+   {
+    "title": "The 22 Original Premier League Clubs, Ranked by How Far They Fell",
+    "channel": "Football Sketchbook",
+    "views": 198766,
+    "age": "4 days ago",
+    "length": "13:43",
+    "url": "https://youtu.be/CclzGRi6heA",
+    "vpd": 49692
+   }
+  ]
+ },
+ {
+  "id": "idea-messi-ronaldo",
+  "kind": "idea",
+  "title": "Messi and Ronaldo together",
+  "label": "skip",
+  "verdict": "Noisy: mostly clip compilations",
+  "spin": "The numbers are inflated by highlight reels. Not a sim lane for us.",
+  "nums": {
+   "makers": 38,
+   "big": 30,
+   "fresh": 30,
+   "freshbig": 22,
+   "median": 377975,
+   "best": 12672092,
+   "owner": "442oons",
+   "owner_share": 41
+  },
+  "videos": [
+   {
+    "title": "38 Years Old Ronaldo MASTERCLASS vs Messi, Neymar & Mbappé",
+    "channel": "ArtSoccer",
+    "views": 12672092,
+    "age": "6 mo ago",
+    "length": "16:08",
+    "url": "https://youtu.be/moRX1XoBUFo",
+    "vpd": 70401
+   },
+   {
+    "title": "We Replayed the Career of Messi & Ronaldo...🐐",
+    "channel": "S2G and CaniSports",
+    "views": 2137427,
+    "age": "6 mo ago",
+    "length": "40:55",
+    "url": "https://youtu.be/MF00TahP1yY",
+    "vpd": 11875
+   },
+   {
+    "title": "I Put Ronaldo, Messi & Neymar On The Worst Team In FIFA",
+    "channel": "Zik",
+    "views": 1517494,
+    "age": "1 yr ago",
+    "length": "22:09",
+    "url": "https://youtu.be/zprGwziH1zE",
+    "vpd": 4158
+   },
+   {
+    "title": "Why do teammates KILL for MESSI but NOT for CRISTIANO RONALDO?",
+    "channel": "Vitu",
+    "views": 1161988,
+    "age": "5 mo ago",
+    "length": "16:28",
+    "url": "https://youtu.be/-fpOfH0c2Gc",
+    "vpd": 7747
+   }
+  ]
+ },
+ {
+  "id": "idea-tabs-scale",
+  "kind": "idea",
+  "title": "How many X to beat Y (TABS / 100 v 1)",
+  "label": "skip",
+  "verdict": "Real-life format, not a sim",
+  "spin": "MrBeast holds 55% of views. Take the structure (rising rounds, scoreboard), not the idea.",
+  "nums": {
+   "makers": 62,
+   "big": 52,
+   "fresh": 51,
+   "freshbig": 41,
+   "median": 660372,
+   "best": 222211426,
+   "owner": "MrBeast",
+   "owner_share": 55
+  },
+  "videos": [
+   {
+    "title": "100 Kids Vs World's Strongest Man!",
+    "channel": "MrBeast",
+    "views": 222211426,
+    "age": "1 yr ago",
+    "length": "26:57",
+    "url": "https://youtu.be/oBXSvS2QKxU",
+    "vpd": 608798
+   },
+   {
+    "title": "Ages 1 - 100 Race For $250,000!",
+    "channel": "MrBeast",
+    "views": 197413033,
+    "age": "10 mo ago",
+    "length": "22:29",
+    "url": "https://youtu.be/9WEQts7b8Pw",
+    "vpd": 658043
+   },
+   {
+    "title": "I Granted 100 Kids Their Biggest Wish!",
+    "channel": "MrBeast",
+    "views": 83945835,
+    "age": "4 mo ago",
+    "length": "14:35",
+    "url": "https://youtu.be/lVylRtlPOIE",
+    "vpd": 699549
+   },
+   {
+    "title": "100 KIDS vs 1 PRO In A Football Match",
+    "channel": "SV2",
+    "views": 37861542,
+    "age": "1 yr ago",
+    "length": "20:29",
+    "url": "https://youtu.be/fE7jn9Yj8H4",
+    "vpd": 103730
+   }
+  ]
+ },
+ {
+  "id": "idea-tactics-explainer",
+  "kind": "idea",
+  "title": "Tactics / player explainer",
+  "label": "strong",
+  "verdict": "Our lane: strong, split",
+  "spin": "Median 179k, top channel only 13%. Topic choice is what decides it.",
+  "nums": {
+   "makers": 74,
+   "big": 50,
+   "fresh": 65,
+   "freshbig": 41,
+   "median": 178890,
+   "best": 4447324,
+   "owner": "Football Made Simple",
+   "owner_share": 13
+  },
+  "videos": [
+   {
+    "title": "How Long Can I Lead an Elite Marathon?",
+    "channel": "Tyler Speers",
+    "views": 4447324,
+    "age": "9 mo ago",
+    "length": "11:33",
+    "url": "https://youtu.be/9rLKbGhatlA",
+    "vpd": 16472
+   },
+   {
+    "title": "Daoko「TACTIC」- TVアニメ『転生したらスライムだった件』第4期OP主題歌 第2弾",
+    "channel": "Daoko",
+    "views": 2927193,
+    "age": "5 mo ago",
+    "length": "3:21",
+    "url": "https://youtu.be/6Rgui3VeMP0",
+    "vpd": 19515
+   },
+   {
+    "title": "That Time I Got Reincarnated as a Slime Season 4 Part 2 - Opening FULL \"TACTIC\" by Daoko (Lyrics)",
+    "channel": "Jamong",
+    "views": 1794391,
+    "age": "5 mo ago",
+    "length": "3:15",
+    "url": "https://youtu.be/CwUDRbA2_Dg",
+    "vpd": 11963
+   },
+   {
+    "title": "Why Football's Most Effective Tactic Died Over Night",
+    "channel": "Football Made Simple",
+    "views": 1292555,
+    "age": "10 mo ago",
+    "length": "16:57",
+    "url": "https://youtu.be/fB8gT9TvKXs",
+    "vpd": 4309
+   }
+  ]
+ },
+ {
+  "id": "f-reaction",
+  "kind": "finding",
+  "title": "Your reaction is the product",
+  "verdict": "S2G's sim got 723k; top comment (952 likes) is about the host, not the sim.",
+  "label": "finding"
+ },
+ {
+  "id": "f-11x",
+  "kind": "finding",
+  "title": "'Can 11 X win Y?' is the hottest sim title",
+  "verdict": "Can 11 Ronaldinhos: 1.42M in 9 days. Can 11 Mbappés (small channel): 25k. Big channels own the World Cup version.",
+  "label": "finding"
+ },
+ {
+  "id": "f-ai",
+  "kind": "finding",
+  "title": "AI in a title only if AI really decides",
+  "verdict": "'Can ChatGPT Win The UCL?' 4.8M; top comment 'That's not Chatgpt' (282 likes).",
+  "label": "finding"
+ },
+ {
+  "id": "f-voice",
+  "kind": "finding",
+  "title": "AI voices get called out",
+  "verdict": "A PL history channel was called 'AI slop channel (generic British voice)'. Your voice protects us.",
+  "label": "finding"
+ },
+ {
+  "id": "f-3d",
+  "kind": "finding",
+  "title": "Realistic 3D reads as uncanny",
+  "verdict": "Under 'Football In 1000 Years' (2.2M): 'the 3D animations looked super uncanny' (56 likes). Keep our 3D flat and Tifo-styled.",
+  "label": "finding"
+ },
+ {
+  "id": "f-small",
+  "kind": "finding",
+  "title": "Small channels can break out",
+  "verdict": "The conspiracy video: 16,100 subscribers, 1.2M views (75x its size).",
+  "label": "finding"
+ },
+ {
+  "id": "f-lang",
+  "kind": "finding",
+  "title": "Other languages: YouTube auto-dub is free for everyone",
+  "verdict": "Since 4 Feb 2026, 27 languages, on by default. Your own cloned-voice tracks need 'Advanced features'. One test: a Spanish track on a big English channel got 32 views in 90 days, a separate Spanish channel 3,897 (one vendor test, not proven). Full notes: docs/marketing/research/multi-language-youtube-2026-12-15.md",
+  "label": "finding"
+ },
+ {
+  "id": "f-transcripts",
+  "kind": "finding",
+  "title": "Transcripts: free from a home computer, Apify from here",
+  "verdict": "YouTube blocks cloud servers from transcripts and video pages. Search pages stay free. From here a transcript costs a little Apify credit; tested, it works (1,739 words).",
+  "label": "finding"
+ },
+ {
+  "id": "f-ctr",
+  "kind": "finding",
+  "title": "Your CTR is stuck at 2.5-2.9% on 'EXPLAINED' thumbnails",
+  "verdict": "Cunha (6.2%) was a topic people already argued about. Test a thumbnail without 'EXPLAINED'.",
+  "label": "finding"
+ }
+]
