@@ -4,7 +4,7 @@ R=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..'));HERE=os.pat
 # Bundesliga finish, season ending in year y (2000/01 = 2001). Source: en.wikipedia List of Borussia Dortmund seasons.
 POS={2001:3,2002:2,2003:5,2004:4,2005:5,2006:3,2007:3,2008:4,2009:2,2010:7,2011:6,2012:8,2013:7,2014:2,2015:6,2016:8,2017:4,2018:4,2019:2,2020:1,2021:3,2022:2,2023:5,2024:3,2025:1,2026:5}
 rows=[dict(y=y,p=p) for y,p in POS.items()]
-D=dict(club='LIVERPOOL',league='Premier League',**{'from':2001,'to':2026},maxPos=20,euro=6,rows=rows,t0=1.6,per=2.3,grow=.95,endHold=3.0,
+D=dict(club='LIVERPOOL',league='Premier League',**{'from':2001,'to':2026},maxPos=20,euro=6,rows=rows,t0=.1,per=2.0975,grow=.95,endHold=.86,
  crest=HERE+'/crest.png',crestBig=HERE+'/crest_big.png',own=True,brand=R+'/batch/ucl/brand.png',title='LIVERPOOL',title2='IN THE PREMIER LEAGUE')
 json.dump(D,open(T+'/data_liverpool.json','w'))
 if len(sys.argv)>1:
@@ -35,5 +35,5 @@ for i,r in enumerate(rows):
         add(t0+D['grow'],swish(.5,.5))
 for f in(392,523,659,784):add(D['t0']+len(rows)*D['per']+.1,tone(f,2.6,.14,1.2))
 y=y/np.max(np.abs(y))*.8;w=wave.open('/tmp/lv.wav','wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((y*32767).astype('<i2').tobytes());w.close()
-out=R+'/../../tools/video-render/batch/liverpool/b-liverpool.mp4'
+out=R+'/../../tools/video-render/batch/liverpool/b-liverpool2.mp4'
 subprocess.run(f'cd {T} && HTML=rows_red.html node render2.mjs data_liverpool.json /tmp/lv_v.mp4 && ffmpeg -v error -y -i /tmp/lv_v.mp4 -i /tmp/lv.wav -c:v copy -c:a aac -b:a 160k -shortest {out}',shell=True,check=True);print(out)
