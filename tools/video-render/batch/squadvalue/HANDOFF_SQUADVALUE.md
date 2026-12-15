@@ -13,6 +13,7 @@ LOCKED (never change, never "improve"; if the stills do not look like the screen
 - The winner's total box glows gold when the last row lands.
 - Sound: our own 132 bpm house track from its drop (v53 music), a soft tick as each row starts, the stamp sound when the totals land, fade out, normalised to -14 LUFS. Nothing else. No voice-over.
 - Font Anton for numbers and club names, Inter for the small names. Sizes and positions as in build.py.
+- HEAD SIZE (added 15 Dec 2026, Mikey: "make the faces a similar size"): every head is drawn at the same scale (`headNorm: true` in the list file). Never leave it off for a new video: without it narrow cut-outs come out about 60% bigger than wide ones. Check in the stills that no head looks clearly bigger or smaller than its neighbours; one slightly off is fine.
 - Row order: top row = strikers, then wingers and midfield, defence, bottom row = goalkeepers (as the XI lines up). Left = club A (the light/home colour), right = club B.
 
 VARIABLE (the only things that change, all in `lists/<name>.json`):
@@ -24,13 +25,13 @@ VARIABLE (the only things that change, all in `lists/<name>.json`):
 If Mikey asks for a change to a LOCKED thing, say so in one line, make it as a new version, and do not overwrite this handoff until he confirms it is the new perfect version.
 
 ## The list file
-`lists/mancity_chelsea.json` is the example (the perfect video). Copy it to `lists/<club a>_<club b>.json` and change only what is VARIABLE. It has 11 rows; the builder stops if there are not exactly 11.
+`lists/mancity_chelsea.json` is the example (the perfect video). Copy the NEWEST list, `lists/liverpool_bournemouth.json` (it has `headNorm: true`), to `lists/<club a>_<club b>.json` and change only what is VARIABLE. (`mancity_chelsea.json` is kept only to reproduce the first video bit for bit; it does not have `headNorm`.) It has 11 rows; the builder stops if there are not exactly 11.
 
 ## Steps for a new pair
 1. Get from Mikey (or decide and say so): the two clubs and the two XIs. Rows are paired by line-up place, so a striker faces a striker, a keeper faces a keeper. For a real match use each club's actual starting XI (ESPN lineup) and say which match it is. If Mikey gives his own values, use his and do not "correct" them (the 15 Dec video used Mikey's values). If you have to find values, use Transfermarkt market values, say the date, and say they are estimates. Never invent a value.
 2. sofifa ids: look each player up in the `sofifa_players` table (Supabase, public read) or on sofifa.com. The portrait is the game's own cut-out, `tierlist-images/player-portraits/<sofifa id>.png` in the public bucket. build.py downloads it by itself into `.recordings/squadvalue/faces/`. A player with no portrait there needs a cut-out (rembg birefnet-general, one image at a time) saved as `.recordings/squadvalue/faces/<id>.png`; tell Mikey.
 3. Crests: `espn` is the ESPN team id (the same crest source as every other Knowitball video; find it with `https://site.api.espn.com/apis/site/v2/sports/soccer/<league>/teams?limit=100`). build.py fetches and caches it.
-4. Stills first: `python3 build.py lists/<name>.json --still 0.3 4.6 9.2 12.0`. They land in `.recordings/squadvalue/`. LOOK at every one: crests right, names fit, no row where a name overlaps a value block, heads all the same style, colours readable. Compare with the screenshots below.
+4. Stills first: `python3 build.py lists/<name>.json --still 0.3 4.6 9.2 12.0`. They land in `.recordings/squadvalue/`. LOOK at every one: crests right, head sizes similar, names fit, no row where a name overlaps a value block, heads all the same style, colours readable. Compare with the screenshots below.
 5. Render: `python3 build.py lists/<name>.json` (about 5 minutes, one heavy job at a time: `flock /tmp/heavy.lock`). Output `.recordings/squadvalue/<name>.mp4`. Optional cover: add `--cover` (totals hidden as €???M, hook title "WHICH XI IS WORTH MORE?").
 6. Send it to Mikey (SendUserFile) and say what you checked by eye and what you did not (you cannot hear it).
 
