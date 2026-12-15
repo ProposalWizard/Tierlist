@@ -1,0 +1,27 @@
+import sys,urllib.request,io,re,cv2,numpy as np
+from ddgs import DDGS
+from PIL import Image
+fc=cv2.CascadeClassifier(cv2.data.haarcascades+'haarcascade_frontalface_default.xml')
+P={"cunha":["Matheus Cunha Manchester United","Cunha Manchester United goal","Cunha Man United Old Trafford","Matheus Cunha Premier League 2026","Cunha Manchester United Arsenal","Cunha Manchester United Brazil"]}
+k=sys.argv[1];n=0;seen=set()
+for q in P[k]:
+    try:r=list(DDGS().news(q,max_results=25,backend='bing'))
+    except Exception:continue
+    for x in r:
+        u=x['url']
+        if u in seen or x['date']<'2026-08':continue
+        seen.add(u)
+        try:
+            h=urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'}),timeout=12).read(300000).decode('utf8','ignore')
+            m=re.search(r'<meta[^>]+(?:property|name)=["\'](?:og:image|twitter:image)["\'][^>]+content=["\']([^"\']+)',h)
+            if not m:continue
+            d=urllib.request.urlopen(urllib.request.Request(m.group(1).replace('&amp;','&'),headers={'User-Agent':'Mozilla/5.0'}),timeout=12).read();im=Image.open(io.BytesIO(d)).convert('RGB')
+            if im.width<1000:continue
+            g=cv2.cvtColor(np.array(im),cv2.COLOR_RGB2GRAY);f=fc.detectMultiScale(g,1.1,5,minSize=(60,60))
+            if len(f)!=1:continue
+            fx,fy,fw,fh=f[0]
+            if fy<fh*0.3 or im.height-(fy+fh)<fh*1.6:continue
+            im.save(f'cand/{k}_{n}.jpg',quality=93);print(k,n,im.size,(int(fx),int(fy),int(fw)),x['date'][:10],x['source'],x['title'][:60],flush=True);n+=1
+        except Exception:pass
+print('FIN',k)
+
