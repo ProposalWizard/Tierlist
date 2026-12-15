@@ -7,7 +7,8 @@ HERE=os.path.dirname(os.path.abspath(__file__));R=os.path.abspath(os.path.join(H
 slug=sys.argv[1];C=json.load(open(f'{HERE}/clubs/{slug}.json'));W=f'{HERE}/work/{slug}';os.makedirs(W,exist_ok=True)
 POS={int(k):v for k,v in C['positions'].items()}
 assert sorted(POS)==list(range(2001,2027)),'need one position for each year 2001..2026'
-assert all(1<=p<=C['maxPos'] for p in POS.values())
+# a value is a top-flight position (int) or [division, position] for a season in a lower division
+assert all((1<=p<=C['maxPos']) if isinstance(p,int) else (p[0]>=2 and p[1]>=1) for p in POS.values())
 # ---- crest: badge on a white disc (small) + white silhouette (big background mark)
 src=W+'/badge.png'
 if not os.path.exists(src):subprocess.run(['curl','-sfL','-o',src,f"https://a.espncdn.com/i/teamlogos/soccer/500/{C['espn']}.png"],check=True)  # ESPN 500 px crest, needs the club's ESPN team id
@@ -20,8 +21,8 @@ if (a[...,3]>200).mean()>.55:
     lum=np.array(im.resize((1500,1500),Image.LANCZOS).convert('RGB')).astype(float).mean(2)/255;a[...,3]=(a[...,3]*(1-lum)**.7).astype('uint8')
 Image.fromarray(a).save(W+'/crest_big.png')
 # ---- timing (perfected on Liverpool, Mikey 15 Dec 2026): bar starts 0.1 s in, 2.0975 s per row, ends 2 s after the winner row
-rows=[dict(y=y,p=p) for y,p in POS.items()]
-D=dict(club=C['name'],league=C['league'],**{'from':2001,'to':2026},maxPos=C['maxPos'],euro=C['euro'],rows=rows,t0=.1,per=2.0975,grow=.95,endHold=.86,hue=C.get('hue',0),
+rows=[dict(y=y,p=p) if isinstance(p,int) else dict(y=y,p=p[1],div=p[0]) for y,p in POS.items()]
+D=dict(club=C['name'],league=C['league'],**{'from':2001,'to':2026},maxPos=C['maxPos'],euro=C['euro'],rows=rows,t0=.1,per=2.0975,grow=.95,endHold=.86,hue=C.get('hue',0),sat=C.get('sat'),
  crest=W+'/crest.png',crestBig=W+'/crest_big.png',own=True,brand=R+'/batch/ucl/brand.png',title=C['name'],title2=C['title2'])
 json.dump(D,open(W+'/data.json','w'))
 if len(sys.argv)>2:
@@ -45,8 +46,9 @@ for i,r in enumerate(rows):
     t0=D['t0']+i*D['per'];p=r['p']
     add(t0,swish(D['grow']*.9,.35));add(t0+D['grow'],thump(.6))
     n=[0,392,330,294,262,247,220,196,185,175,165,156,147,139,131,124,117,110,104][min(p,18)]
-    add(t0+D['grow']+.02,tone(n*2,.5,.30,.16))
-    if p==1:
+    if 'div' in r:add(t0+D['grow']+.02,tone(98,.4,.22,.14))  # other division: one low dull note, no ding
+    else:add(t0+D['grow']+.02,tone(n*2,.5,.30,.16))
+    if p==1 and 'div' not in r:
         for f in(523,659,784,1047):add(t0+D['grow']+.05,tone(f,1.2,.16,.5))
         add(t0+D['grow'],swish(.5,.5))
 for f in(392,523,659,784):add(D['t0']+len(rows)*D['per']+.1,tone(f,2.6,.14,1.2))
