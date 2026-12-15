@@ -24,7 +24,7 @@ K['ita3']=eu('{s} Serie C1','{s} Lega Pro Prima Divisione','{s} Serie C')
 K['fra1']=lambda y:{2001:['2000–01 Division 1'],2002:['2001–02 French Division 1','2001–02 Division 1']}.get(y,['{s} Ligue 1'.format(s=S(y))])
 K['fra2']=lambda y:['{s} Ligue 2'.format(s=S(y)),'{s} French Division 2'.format(s=S(y)),'{s} Division 2'.format(s=S(y))]
 K['fra3']=eu('{s} Championnat National','{s} Championnat National 1')
-K['fra5']=eu('{s} Championnat National 3');K['fra4']=eu('{s} Championnat National 2','{s} Championnat de France Amateur');K['ita4']=eu('{s} Serie C2','Serie C2 {s}','{s} Serie D');K['arg1']=lambda y:['{s} Argentine Primera División'.format(s=S(y)),'{y} Argentine Primera División'.format(y=y),'{y} Copa de la Liga Profesional'.format(y=y)]
+K['fra5']=eu('{s} Championnat National 3');K['fra4']=eu('{s} Championnat National 2','{s} Championnat de France Amateur');K['ita4']=eu('{s} Serie C2','Serie C2 {s}','{s} Serie D');K['arg1']=lambda y:['{s} Argentine Primera División'.format(s=S(y)),'{y} Argentine Primera División'.format(y=y),'{y} Copa de la Liga Profesional'.format(y=y),'{s} Argentine Primera División season'.format(s=S(y)),'{y} Argentine Primera División season'.format(y=y)]
 K['ned1']=eu('{s} Eredivisie');K['ned2']=eu('{s} Eerste Divisie')
 K['por1']=eu('{s} Primeira Liga','{s} Primeira Divisão');K['por2']=eu('{s} Liga Portugal 2','{s} Segunda Liga','{s} LigaPro','{s} Liga de Honra')
 K['sco1']=eu('{s} Scottish Premiership','{s} Scottish Premier League');K['sco2']=eu('{s} Scottish Championship','{s} Scottish First Division')
