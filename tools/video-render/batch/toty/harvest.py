@@ -15,6 +15,14 @@ P={"kvara":["Khvicha Kvaratskhelia PSG","Kvaratskhelia PSG goal","Kvaratskhelia 
 "leao3":["Rafael Leao","Leao AC Milan goal celebration","Rafael Leao Milan","Leao Milan Fiorentina","Leao Milan Roma"],
 "doku2":["Jeremy Doku","Doku Manchester City winger","Jeremy Doku dribble"],
 "rash2":["Marcus Rashford","Rashford Barcelona winger","Rashford Aston Villa"],
+"donnarumma":["Gianluigi Donnarumma Manchester City","Donnarumma Man City save","Donnarumma Italy goalkeeper","Donnarumma Premier League"],
+"courtois":["Thibaut Courtois Real Madrid","Courtois Real Madrid save","Courtois Belgium","Courtois La Liga"],
+"raya":["David Raya Arsenal","Raya Arsenal save","Raya Arsenal Champions League","David Raya Spain"],
+"alisson":["Alisson Becker Liverpool","Alisson Liverpool save","Alisson Brazil","Alisson Premier League"],
+"emi":["Emiliano Martinez Aston Villa","Emi Martinez Villa save","Emiliano Martinez Argentina","Martinez Aston Villa goalkeeper"],
+"joang":["Joan Garcia Barcelona","Joan Garcia Barcelona save","Joan Garcia goalkeeper","Joan Garcia La Liga"],
+"raya2":["David Raya","Raya goalkeeper Arsenal clean sheet","Raya Arsenal Premier League","Arsenal goalkeeper Raya Arteta"],
+"oblak":["Jan Oblak Atletico Madrid","Oblak Atletico save","Oblak goalkeeper"],
 "vini":["Vinicius Junior Real Madrid goal","Vinicius Real Madrid Champions League","Vinicius Brazil","Vinicius Real Madrid La Liga","Vinicius Junior celebrates"]}
 k=sys.argv[1];n=0;seen=set()
 for q in P[k]:

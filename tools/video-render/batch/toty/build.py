@@ -4,8 +4,18 @@ H=os.path.dirname(os.path.abspath(__file__));T=os.path.abspath(H+'/../../tally')
 M=json.load(open(H+'/meta.json'));MT=json.load(open(TV+'/meta.json'))
 def tv(k):return dict(img=f'{TV}/out/{k}_A.png',f=MT[k+'_A'])
 def mine(k):return dict(img=f'{H}/out/{k}.png',f=M[k])
-CANDS=[('Vinícius Júnior',tv('vinicius')),('Kvaratskhelia',mine('kvara')),('Luis Díaz',mine('diaz')),('Rafael Leão',mine('leao')),('Raphinha',mine('raphinha')),('Nico Williams',mine('nico'))]
-cands=[dict(n=n,club='',crest=None,**d) for n,d in CANDS]
+# position key -> (label, slot index in POS of toty.html, candidates [(card name, source)]); source 'tv:key' = transfers/v3 cutout, 'mine:key' = toty/out cutout
+POSITIONS={
+'lw':('Left winger',8,[('Vinícius Júnior','tv:vinicius'),('Kvaratskhelia','mine:kvara'),('Luis Díaz','mine:diaz'),('Rafael Leão','mine:leao'),('Raphinha','mine:raphinha'),('Nico Williams','mine:nico')]),
+'gk':('Goalkeeper',0,[('Alisson','mine:alisson'),('Courtois','mine:courtois'),('Donnarumma','mine:donnarumma'),('Emi Martínez','mine:emi'),('Joan García','mine:joang'),('Jan Oblak','mine:oblak')]),
+}
+# usage: python3 build.py <position> [stills t1,t2]
+PK=sys.argv[1] if len(sys.argv)>1 and sys.argv[1] in POSITIONS else 'lw'
+ARGS=[x for x in sys.argv[1:] if x!=PK]
+LABEL,SLOT,CL=POSITIONS[PK]
+def src(s):
+    w,k=s.split(':');return tv(k) if w=='tv' else mine(k)
+cands=[dict(n=n,club='',crest=None,**src(s)) for n,s in CL]
 # quick nominees flash: names the community expects; photo where we already have a cutout
 NOM=[('Vinícius Jr','vinicius'),('Yamal',None),('Olise','olise'),('Kane',None),('Pedri',None),('Pacho',None),('Mendes',None),('Haaland',None),('Mbappé',None),('Bellingham',None),('Rice',None),('Saka',None),('Dembélé',None),('Raphinha',None),('Kvaratskhelia',None),('Salah',None),('Cherki',None),('Palmer',None),('Musiala',None),('Rodri',None),('Van Dijk',None),('Saliba',None),('Hakimi',None),('Donnarumma',None),('Courtois',None),('Lewandowski','lewandowski'),('De Bruyne','kdb'),('Endrick','endrick'),('Watkins','watkins'),('Nusa','nusa')]
 names=[]
@@ -13,13 +23,13 @@ for n,k in NOM:
     d=dict(n=n,img=None,f=None)
     if k:d.update(tv(k))
     names.append(d)
-D=dict(brand=os.path.abspath(H+'/../ucl/brand.png'),col='#2f80ed',pos='Left winger',slot=8,flashAt=3.4,flashPer=.17,names=names,cands=cands,cardAt=9.6,cardPer=.38)
+D=dict(brand=os.path.abspath(H+'/../ucl/brand.png'),col='#2f80ed',pos=LABEL,slot=SLOT,flashAt=3.4,flashPer=.17,names=names,cands=cands,cardAt=9.6,cardPer=.38)
 D['voteAt']=D['flashAt']+len(names)*D['flashPer'];D['cardAt']=D['voteAt']+.7;D['ctaAt']=D['cardAt']+len(cands)*D['cardPer']+.7;D['dur']=D['ctaAt']+4.2
-os.makedirs(H+'/out',exist_ok=True);dp=H+'/out/toty.json';json.dump(D,open(dp,'w'))
+os.makedirs(H+'/out',exist_ok=True);dp=H+'/out/toty_'+PK+'.json';json.dump(D,open(dp,'w'))
 env=dict(os.environ,HTML='toty.html')
-if len(sys.argv)>2:
-    env['STILLS']=sys.argv[2];subprocess.run(['node',T+'/render2.mjs',dp,'/dev/null'],env=env,cwd=H+'/out');sys.exit()
-subprocess.run(['node',T+'/render2.mjs',dp,H+'/out/toty_v.mp4'],env=env,cwd=H+'/out',check=True)
+if len(ARGS)>1:
+    env['STILLS']=ARGS[1];subprocess.run(['node',T+'/render2.mjs',dp,'/dev/null'],env=env,cwd=H+'/out');sys.exit()
+subprocess.run(['node',T+'/render2.mjs',dp,H+'/out/toty_'+PK+'_v.mp4'],env=env,cwd=H+'/out',check=True)
 SR=44100;y=np.zeros(int(SR*(D['dur']+1)))
 def add(t,s):
     i=int(t*SR);y[i:i+len(s)]+=s[:len(y)-i]
@@ -37,6 +47,6 @@ for i in range(len(names)):add(D['flashAt']+i*D['flashPer'],tick(700+(i%6)*90,.0
 add(D['voteAt']-.05,whoosh(.45,.6))
 for i in range(len(cands)):add(D['cardAt']+i*D['cardPer'],tick(440+i*60,.12,.45));add(D['cardAt']+i*D['cardPer'],whoosh(.18,.3))
 add(D['ctaAt'],tick(880,.25,.5))
-y=np.clip(y/max(1e-6,np.abs(y).max())*.85,-1,1);w=wave.open(H+'/out/toty.wav','wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((y*32767).astype(np.int16).tobytes());w.close()
-out=H+'/out/b-toty-lw.mp4'
-subprocess.run(['ffmpeg','-v','error','-y','-i',H+'/out/toty_v.mp4','-i',H+'/out/toty.wav','-c:v','copy','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',out],check=True);print('wrote',out,D['dur'])
+y=np.clip(y/max(1e-6,np.abs(y).max())*.85,-1,1);w=wave.open(H+'/out/toty_'+PK+'.wav','wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((y*32767).astype(np.int16).tobytes());w.close()
+out=H+'/out/b-toty-'+PK+'.mp4'
+subprocess.run(['ffmpeg','-v','error','-y','-i',H+'/out/toty_'+PK+'_v.mp4','-i',H+'/out/toty_'+PK+'.wav','-c:v','copy','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',out],check=True);print('wrote',out,D['dur'])
