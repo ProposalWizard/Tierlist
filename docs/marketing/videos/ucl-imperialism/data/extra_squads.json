@@ -1,0 +1,452 @@
+{
+ "Slovan Bratislava": {
+  "source": "Wikipedia ŠK Slovan Bratislava squad table (as of 16 Sep 2026, page last edited 13 Dec 2026) + UEFA.com 2026/27 CL squad page for cross-check. Ages and ratings are ESTIMATES (ages from memory, not on page; Transfermarkt blocked).",
+  "players": [
+   {
+    "name": "Aleksandar Popović",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 69,
+    "age": 30,
+    "nat": "Serbia",
+    "yr": "est"
+   },
+   {
+    "name": "Matúš Macík",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 63,
+    "age": 24,
+    "nat": "Slovakia",
+    "yr": "est"
+   },
+   {
+    "name": "Samuel Kozlovský",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 67,
+    "age": 24,
+    "nat": "Slovakia",
+    "yr": "est"
+   },
+   {
+    "name": "Kevin Wimmer",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 68,
+    "age": 34,
+    "nat": "Austria",
+    "yr": "est"
+   },
+   {
+    "name": "Kenan Bajrić",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 66,
+    "age": 27,
+    "nat": "Slovenia",
+    "yr": "est"
+   },
+   {
+    "name": "Svetozar Marković",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 67,
+    "age": 23,
+    "nat": "Serbia",
+    "yr": "est"
+   },
+   {
+    "name": "Jurij Medveděv",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 66,
+    "age": 25,
+    "nat": "Czechia",
+    "yr": "est"
+   },
+   {
+    "name": "César Blackman",
+    "pos": [
+     "RB"
+    ],
+    "ovr": 67,
+    "age": 28,
+    "nat": "Panama",
+    "yr": "est"
+   },
+   {
+    "name": "Sandro Cruz",
+    "pos": [
+     "LB"
+    ],
+    "ovr": 66,
+    "age": 23,
+    "nat": "Angola",
+    "yr": "est"
+   },
+   {
+    "name": "Peter Pokorný",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 68,
+    "age": 25,
+    "nat": "Slovakia",
+    "yr": "est"
+   },
+   {
+    "name": "Rahim Ibrahim",
+    "pos": [
+     "CDM"
+    ],
+    "ovr": 68,
+    "age": 23,
+    "nat": "Ghana",
+    "yr": "est"
+   },
+   {
+    "name": "Leo Hofstädter",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 65,
+    "age": 27,
+    "nat": "Slovakia",
+    "yr": "est"
+   },
+   {
+    "name": "Artur Gajdoš",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 66,
+    "age": 26,
+    "nat": "Slovakia",
+    "yr": "est"
+   },
+   {
+    "name": "Alen Mustafić",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 67,
+    "age": 26,
+    "nat": "Bosnia and Herzegovina",
+    "yr": "est"
+   },
+   {
+    "name": "Cristian Martínez",
+    "pos": [
+     "CAM"
+    ],
+    "ovr": 68,
+    "age": 26,
+    "nat": "Panama",
+    "yr": "est"
+   },
+   {
+    "name": "Danylo Ihnatenko",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 67,
+    "age": 27,
+    "nat": "Ukraine",
+    "yr": "est"
+   },
+   {
+    "name": "Daiki Matsuoka",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 66,
+    "age": 24,
+    "nat": "Japan",
+    "yr": "est"
+   },
+   {
+    "name": "Nino Marcelli",
+    "pos": [
+     "RW"
+    ],
+    "ovr": 72,
+    "age": 21,
+    "nat": "Slovakia",
+    "yr": "est"
+   },
+   {
+    "name": "Tigran Barseghyan",
+    "pos": [
+     "LW"
+    ],
+    "ovr": 68,
+    "age": 31,
+    "nat": "Armenia",
+    "yr": "est"
+   },
+   {
+    "name": "Andraž Šporar",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 72,
+    "age": 32,
+    "nat": "Slovenia",
+    "yr": "est"
+   },
+   {
+    "name": "Mykola Kukharevych",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 69,
+    "age": 25,
+    "nat": "Ukraine",
+    "yr": "est"
+   },
+   {
+    "name": "Alasana Yirajang",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 67,
+    "age": 24,
+    "nat": "Gambia",
+    "yr": "est"
+   }
+  ]
+ },
+ "Sabah": {
+  "source": "Wikipedia Sabah FK squad table (as of 1 Sep 2026) + UEFA.com 2026/27 CL squad page for cross-check. Ages and ratings are ESTIMATES (ages from memory, not on page; Transfermarkt blocked).",
+  "players": [
+   {
+    "name": "Amin Ramazanov",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 67,
+    "age": 30,
+    "nat": "Azerbaijan",
+    "yr": "est"
+   },
+   {
+    "name": "Stas Pokatilov",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 65,
+    "age": 32,
+    "nat": "Kazakhstan",
+    "yr": "est"
+   },
+   {
+    "name": "Tymoteusz Puchacz",
+    "pos": [
+     "LB"
+    ],
+    "ovr": 70,
+    "age": 27,
+    "nat": "Poland",
+    "yr": "est"
+   },
+   {
+    "name": "Akim Zedadka",
+    "pos": [
+     "RB"
+    ],
+    "ovr": 68,
+    "age": 31,
+    "nat": "Algeria",
+    "yr": "est"
+   },
+   {
+    "name": "Erivaldo Almeida",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 67,
+    "age": 28,
+    "nat": "Brazil",
+    "yr": "est"
+   },
+   {
+    "name": "Aden McCarthy",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 65,
+    "age": 27,
+    "nat": "South Africa",
+    "yr": "est"
+   },
+   {
+    "name": "Rahman Dashdamirov",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 64,
+    "age": 25,
+    "nat": "Azerbaijan",
+    "yr": "est"
+   },
+   {
+    "name": "Steve Solvet",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 65,
+    "age": 28,
+    "nat": "Guadeloupe",
+    "yr": "est"
+   },
+   {
+    "name": "Tellur Mutallimov",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 64,
+    "age": 29,
+    "nat": "Azerbaijan",
+    "yr": "est"
+   },
+   {
+    "name": "Ivan Lepinjica",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 68,
+    "age": 27,
+    "nat": "Croatia",
+    "yr": "est"
+   },
+   {
+    "name": "Veljko Simić",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 67,
+    "age": 28,
+    "nat": "Serbia",
+    "yr": "est"
+   },
+   {
+    "name": "Rodrigo Fernandes",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 67,
+    "age": 27,
+    "nat": "Portugal",
+    "yr": "est"
+   },
+   {
+    "name": "Zinédine Ould Khaled",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 66,
+    "age": 27,
+    "nat": "France",
+    "yr": "est"
+   },
+   {
+    "name": "Du Queiroz",
+    "pos": [
+     "CDM"
+    ],
+    "ovr": 69,
+    "age": 23,
+    "nat": "Brazil",
+    "yr": "est"
+   },
+   {
+    "name": "Abdulakh Khaybulayev",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 65,
+    "age": 28,
+    "nat": "Azerbaijan",
+    "yr": "est"
+   },
+   {
+    "name": "Aleksey Isayev",
+    "pos": [
+     "CAM"
+    ],
+    "ovr": 66,
+    "age": 31,
+    "nat": "Azerbaijan",
+    "yr": "est"
+   },
+   {
+    "name": "Umarali Rakhmonaliev",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 67,
+    "age": 26,
+    "nat": "Uzbekistan",
+    "yr": "est"
+   },
+   {
+    "name": "Kaheem Parris",
+    "pos": [
+     "LW"
+    ],
+    "ovr": 69,
+    "age": 27,
+    "nat": "Jamaica",
+    "yr": "est"
+   },
+   {
+    "name": "Younes Lachaab",
+    "pos": [
+     "RW"
+    ],
+    "ovr": 68,
+    "age": 22,
+    "nat": "France",
+    "yr": "est"
+   },
+   {
+    "name": "Carlos Eduardo",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 70,
+    "age": 37,
+    "nat": "Brazil",
+    "yr": "est"
+   },
+   {
+    "name": "Christian Nwachukwu",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 68,
+    "age": 25,
+    "nat": "Nigeria",
+    "yr": "est"
+   },
+   {
+    "name": "Orphé Mbina",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 66,
+    "age": 24,
+    "nat": "Gabon",
+    "yr": "est"
+   }
+  ]
+ }
+}

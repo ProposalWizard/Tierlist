@@ -1,0 +1,10350 @@
+{
+"PSG": {
+"country": "France",
+"pot": 1,
+"players": [
+{
+"name": "Ousmane Dembélé",
+"pos": [
+"RW,ST"
+],
+"ovr": 90,
+"age": 29,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Achraf Hakimi",
+"pos": [
+"RB"
+],
+"ovr": 89,
+"age": 27,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Khvicha Kvaratskhelia",
+"pos": [
+"LW,LM"
+],
+"ovr": 89,
+"age": 25,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Nuno Mendes",
+"pos": [
+"LB"
+],
+"ovr": 89,
+"age": 24,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Vitinha",
+"pos": [
+"CM,CDM"
+],
+"ovr": 89,
+"age": 26,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Fabián Ruiz",
+"pos": [
+"CM,CDM"
+],
+"ovr": 88,
+"age": 30,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Joao Neves",
+"pos": [
+"CM,CDM"
+],
+"ovr": 88,
+"age": 21,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Marquinhos",
+"pos": [
+"CB"
+],
+"ovr": 87,
+"age": 32,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Désiré Doué",
+"pos": [
+"LW,RW,CM"
+],
+"ovr": 87,
+"age": 21,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Willian Pacho",
+"pos": [
+"CB"
+],
+"ovr": 87,
+"age": 24,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Matvey Safonov",
+"pos": [
+"GK"
+],
+"ovr": 84,
+"age": 27,
+"nat": "Russia",
+"yr": 2027
+},
+{
+"name": "Ferran Torres",
+"pos": [
+"LW,RW,ST"
+],
+"ovr": 84,
+"age": 26,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Warren Zaïre-Emery",
+"pos": [
+"CM,CDM"
+],
+"ovr": 83,
+"age": 20,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Lucas Chevalier",
+"pos": [
+"GK"
+],
+"ovr": 82,
+"age": 24,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Illia Zabarnyi",
+"pos": [
+"CB"
+],
+"ovr": 81,
+"age": 23,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Maghnes Akliouche",
+"pos": [
+"RM,CAM"
+],
+"ovr": 81,
+"age": 24,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Lucas Digne",
+"pos": [
+"LB,LM"
+],
+"ovr": 80,
+"age": 32,
+"nat": "France",
+"yr": 2027
+},
+{
+"name": "Mika Godts",
+"pos": [
+"LW,LM"
+],
+"ovr": 79,
+"age": 21,
+"nat": "Belgium",
+"yr": 2027
+},
+{
+"name": "Lucas Hernández",
+"pos": [
+"CB,LB"
+],
+"ovr": 79,
+"age": 30,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Lucas  Beraldo",
+"pos": [
+"CB,LB"
+],
+"ovr": 78,
+"age": 22,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Senny Mayulu",
+"pos": [
+"CM"
+],
+"ovr": 77,
+"age": 20,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Sergio Rico",
+"pos": [
+"GK"
+],
+"ovr": 73,
+"age": 30,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Dro Fernández",
+"pos": [
+"CM,CAM"
+],
+"ovr": 70,
+"age": 18,
+"nat": "Spain",
+"yr": 2027
+},
+{
+"name": "Quentin Ndjantou",
+"pos": [
+"LW,ST,CM,LM"
+],
+"ovr": 69,
+"age": 18,
+"nat": "France",
+"yr": 2027
+},
+{
+"name": "Ayman Kari",
+"pos": [
+"CM,CAM"
+],
+"ovr": 66,
+"age": 20,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Serif Nhaga",
+"pos": [
+"LB"
+],
+"ovr": 65,
+"age": 18,
+"nat": "Portugal",
+"yr": 2027
+},
+{
+"name": "Lucas Lavallée",
+"pos": [
+"GK"
+],
+"ovr": 62,
+"age": 22,
+"nat": null,
+"yr": 2027
+}
+]
+},
+"Bayern": {
+"country": "Germany",
+"pot": 1,
+"players": [
+{
+"name": "Harry Kane",
+"pos": [
+"ST"
+],
+"ovr": 91,
+"age": 32,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Michael Olise",
+"pos": [
+"RM,RW"
+],
+"ovr": 89,
+"age": 24,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Joshua Kimmich",
+"pos": [
+"CDM,RB"
+],
+"ovr": 87,
+"age": 31,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Luis Díaz",
+"pos": [
+"LM,LW,ST"
+],
+"ovr": 87,
+"age": 29,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Dayot Upamecano",
+"pos": [
+"CB"
+],
+"ovr": 87,
+"age": 27,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Jonathan Tah",
+"pos": [
+"CB"
+],
+"ovr": 86,
+"age": 30,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Konrad Laimer",
+"pos": [
+"RB,CDM,CM"
+],
+"ovr": 84,
+"age": 29,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Jamal Musiala",
+"pos": [
+"CAM,LM,CM"
+],
+"ovr": 84,
+"age": 23,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Alphonso Davies",
+"pos": [
+"LB,LM"
+],
+"ovr": 83,
+"age": 25,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Serge Gnabry",
+"pos": [
+"RM,LM,ST"
+],
+"ovr": 83,
+"age": 30,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Manuel Neuer",
+"pos": [
+"GK"
+],
+"ovr": 82,
+"age": 40,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Aleksandar Pavlović",
+"pos": [
+"CDM"
+],
+"ovr": 82,
+"age": 22,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Ismael Saibari",
+"pos": [
+"CAM,CM,ST"
+],
+"ovr": 81,
+"age": 25,
+"nat": "Morocco",
+"yr": 2027
+},
+{
+"name": "Min Jae Kim",
+"pos": [
+"CB"
+],
+"ovr": 80,
+"age": 29,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Nathaniel Brown",
+"pos": [
+"LB,CM,CB"
+],
+"ovr": 80,
+"age": 23,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Josip Stanišić",
+"pos": [
+"RB,CB"
+],
+"ovr": 79,
+"age": 26,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Hiroki Ito",
+"pos": [
+"CB,LB"
+],
+"ovr": 78,
+"age": 27,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Tom Bischof",
+"pos": [
+"CM,RM"
+],
+"ovr": 78,
+"age": 21,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Jonas Urbig",
+"pos": [
+"GK"
+],
+"ovr": 77,
+"age": 22,
+"nat": "Germany",
+"yr": 2027
+},
+{
+"name": "Lennart Karl",
+"pos": [
+"CAM,RM"
+],
+"ovr": 77,
+"age": 18,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Sacha Boey",
+"pos": [
+"RB"
+],
+"ovr": 75,
+"age": 25,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Sven Ulreich",
+"pos": [
+"GK"
+],
+"ovr": 73,
+"age": 37,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Guido Della Rovere",
+"pos": [
+"CAM,CM"
+],
+"ovr": 61,
+"age": 19,
+"nat": "Italy",
+"yr": 2027
+},
+{
+"name": "Bara Sapoko Ndiaye",
+"pos": [
+"CM,CAM,CDM"
+],
+"ovr": 61,
+"age": 18,
+"nat": "Senegal",
+"yr": 2027
+},
+{
+"name": "Luca Denk",
+"pos": [
+"CB,CDM"
+],
+"ovr": 60,
+"age": 21,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Maycon Douglas Normanha Cardozo",
+"pos": [
+"RM,LM,RW"
+],
+"ovr": 59,
+"age": 17,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Gabriel Marusic",
+"pos": [
+"CB"
+],
+"ovr": 59,
+"age": 20,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Cassiano Kiala",
+"pos": [
+"CB"
+],
+"ovr": 58,
+"age": 17,
+"nat": "Germany",
+"yr": 2027
+}
+]
+},
+"Real Madrid": {
+"country": "Spain",
+"pot": 1,
+"players": [
+{
+"name": "Kylian Mbappé",
+"pos": [
+"ST,LW"
+],
+"ovr": 91,
+"age": 27,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Thibaut Courtois",
+"pos": [
+"GK"
+],
+"ovr": 90,
+"age": 34,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Federico Valverde",
+"pos": [
+"CM,CDM,RB,RM"
+],
+"ovr": 89,
+"age": 27,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Jude Bellingham",
+"pos": [
+"CAM,CM"
+],
+"ovr": 89,
+"age": 23,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Vinícius Júnior",
+"pos": [
+"LW,ST"
+],
+"ovr": 89,
+"age": 25,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Marc Cucurella",
+"pos": [
+"LB,LWB,LM,CB"
+],
+"ovr": 86,
+"age": 27,
+"nat": "Spain",
+"yr": 2027
+},
+{
+"name": "Aurélien Tchouaméni",
+"pos": [
+"CDM,CM,CB"
+],
+"ovr": 84,
+"age": 26,
+"nat": "France",
+"yr": 2027
+},
+{
+"name": "Trent Alexander-Arnold",
+"pos": [
+"RB,RWB,CM"
+],
+"ovr": 84,
+"age": 27,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Denzel Dumfries",
+"pos": [
+"RB,RM,RWB"
+],
+"ovr": 84,
+"age": 30,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Rodrygo",
+"pos": [
+"RW,ST,RM,LW"
+],
+"ovr": 84,
+"age": 25,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Bernardo Silva",
+"pos": [
+"CM,CDM,RW,CAM"
+],
+"ovr": 84,
+"age": 31,
+"nat": "Portugal",
+"yr": 2027
+},
+{
+"name": "I. Konaté",
+"pos": [
+"CB"
+],
+"ovr": 84,
+"age": 27,
+"nat": "France",
+"yr": 2027
+},
+{
+"name": "Antonio Rüdiger",
+"pos": [
+"CB"
+],
+"ovr": 83,
+"age": 33,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Éder Militão",
+"pos": [
+"CB"
+],
+"ovr": 83,
+"age": 28,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Arda Güler",
+"pos": [
+"CAM,RM"
+],
+"ovr": 83,
+"age": 21,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Brahim Díaz",
+"pos": [
+"CAM,RW,LW"
+],
+"ovr": 82,
+"age": 26,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Eduardo Camavinga",
+"pos": [
+"CM,CDM,LB"
+],
+"ovr": 81,
+"age": 23,
+"nat": "France",
+"yr": 2027
+},
+{
+"name": "Dean Huijsen",
+"pos": [
+"CB"
+],
+"ovr": 81,
+"age": 21,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Yan Diomande",
+"pos": [
+"ST"
+],
+"ovr": 81,
+"age": 19,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Álvaro  Carreras",
+"pos": [
+"LB,CB,LM"
+],
+"ovr": 80,
+"age": 23,
+"nat": "Spain",
+"yr": 2027
+},
+{
+"name": "Carlos Espí",
+"pos": [
+"ST"
+],
+"ovr": 80,
+"age": 20,
+"nat": "Spain",
+"yr": 2027
+},
+{
+"name": "Ferland Mendy",
+"pos": [
+"LB"
+],
+"ovr": 79,
+"age": 31,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Endrick",
+"pos": [
+"ST,RW"
+],
+"ovr": 78,
+"age": 19,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Raúl Asencio",
+"pos": [
+"CB,RB"
+],
+"ovr": 78,
+"age": 23,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Thiago Pitarch",
+"pos": [
+"CM,CDM,CAM"
+],
+"ovr": 68,
+"age": 18,
+"nat": "Spain",
+"yr": 2027
+},
+{
+"name": "Víctor Valdepeñas Talavera",
+"pos": [
+"CB,LB,LM"
+],
+"ovr": 64,
+"age": 19,
+"nat": "Spain",
+"yr": 2027
+}
+]
+},
+"Liverpool": {
+"country": "England",
+"pot": 1,
+"players": [
+{
+"name": "Alisson",
+"pos": [
+"GK"
+],
+"ovr": 88,
+"age": 33,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Virgil van Dijk",
+"pos": [
+"CB"
+],
+"ovr": 88,
+"age": 34,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Dominik Szoboszlai",
+"pos": [
+"CAM,RB,CM"
+],
+"ovr": 87,
+"age": 25,
+"nat": "Hungary",
+"yr": 2027
+},
+{
+"name": "Ryan Gravenberch",
+"pos": [
+"CDM,CM"
+],
+"ovr": 86,
+"age": 24,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Alexander Isak",
+"pos": [
+"ST"
+],
+"ovr": 86,
+"age": 26,
+"nat": "Sweden",
+"yr": 2027
+},
+{
+"name": "Bradley Barcola",
+"pos": [
+"LW,RW"
+],
+"ovr": 85,
+"age": 23,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Hugo Ekitiké",
+"pos": [
+"ST,CAM"
+],
+"ovr": 85,
+"age": 24,
+"nat": "France",
+"yr": 2027
+},
+{
+"name": "Cody Gakpo",
+"pos": [
+"LM,LW,ST,RW"
+],
+"ovr": 84,
+"age": 27,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Florian Wirtz",
+"pos": [
+"CAM,LM,CM"
+],
+"ovr": 84,
+"age": 23,
+"nat": "Germany",
+"yr": 2027
+},
+{
+"name": "Alexis Mac Allister",
+"pos": [
+"CM,CDM"
+],
+"ovr": 84,
+"age": 27,
+"nat": "Argentina",
+"yr": 2027
+},
+{
+"name": "Milos Kerkez",
+"pos": [
+"LB,LM"
+],
+"ovr": 81,
+"age": 22,
+"nat": "Hungary",
+"yr": 2027
+},
+{
+"name": "Giorgi Mamardashvili",
+"pos": [
+"GK"
+],
+"ovr": 81,
+"age": 25,
+"nat": "Georgia",
+"yr": 2027
+},
+{
+"name": "Ronald Araujo",
+"pos": [
+"CB"
+],
+"ovr": 81,
+"age": 27,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Jeremie Frimpong",
+"pos": [
+"RB,RM,RW,RWB"
+],
+"ovr": 80,
+"age": 25,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Joe Gomez",
+"pos": [
+"CB,RB,LB,RM"
+],
+"ovr": 79,
+"age": 29,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "Conor Bradley",
+"pos": [
+"RB,RM"
+],
+"ovr": 79,
+"age": 22,
+"nat": "Northern Ireland",
+"yr": 2027
+},
+{
+"name": "Víctor Muñoz",
+"pos": [
+"LW,LM,RW"
+],
+"ovr": 78,
+"age": 22,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Federico Chiesa",
+"pos": [
+"RM,ST,RW"
+],
+"ovr": 78,
+"age": 28,
+"nat": "Italy",
+"yr": 2027
+},
+{
+"name": "Rio Ngumoha",
+"pos": [
+"LM,LW,RM,RW"
+],
+"ovr": 77,
+"age": 17,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "Wataru Endo",
+"pos": [
+"CDM,CM"
+],
+"ovr": 77,
+"age": 33,
+"nat": "Japan",
+"yr": 2027
+},
+{
+"name": "Kostas Tsimikas",
+"pos": [
+"LB,LM"
+],
+"ovr": 77,
+"age": 30,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Jérémy Jacquet",
+"pos": [
+"CB"
+],
+"ovr": 76,
+"age": 20,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Giovanni Leoni",
+"pos": [
+"CB"
+],
+"ovr": 72,
+"age": 19,
+"nat": "Italy",
+"yr": 2027
+},
+{
+"name": "Freddie Woodman",
+"pos": [
+"GK"
+],
+"ovr": 71,
+"age": 29,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "Trey Nyoni",
+"pos": [
+"CM,CAM,CDM"
+],
+"ovr": 71,
+"age": 19,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "Lewis Koumas",
+"pos": [
+"LM,RM,LW"
+],
+"ovr": 69,
+"age": 20,
+"nat": "Wales",
+"yr": 2027
+},
+{
+"name": "Jack McConnell",
+"pos": [
+"CDM,CM"
+],
+"ovr": 68,
+"age": 21,
+"nat": "England",
+"yr": 2027
+}
+]
+},
+"Inter": {
+"country": "Italy",
+"pot": 1,
+"players": [
+{
+"name": "Lautaro Martínez",
+"pos": [
+"ST"
+],
+"ovr": 88,
+"age": 28,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Federico Dimarco",
+"pos": [
+"LB,LM"
+],
+"ovr": 86,
+"age": 28,
+"nat": "Italy",
+"yr": 2027
+},
+{
+"name": "Hakan Çalhanoğlu",
+"pos": [
+"CDM,CM"
+],
+"ovr": 86,
+"age": 32,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Nicolò Barella",
+"pos": [
+"CM,CDM"
+],
+"ovr": 86,
+"age": 29,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Alessandro Bastoni",
+"pos": [
+"CB"
+],
+"ovr": 86,
+"age": 27,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Marcus Thuram",
+"pos": [
+"ST"
+],
+"ovr": 85,
+"age": 28,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Henrikh Mkhitaryan",
+"pos": [
+"CM,CAM"
+],
+"ovr": 83,
+"age": 37,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Manuel Akanji",
+"pos": [
+"CB"
+],
+"ovr": 83,
+"age": 30,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Ivan Provedel",
+"pos": [
+"GK"
+],
+"ovr": 83,
+"age": 32,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Piotr Zieliński",
+"pos": [
+"CM,CDM"
+],
+"ovr": 81,
+"age": 32,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Benjamin Pavard",
+"pos": [
+"CB,RB"
+],
+"ovr": 81,
+"age": 30,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Carlos Augusto",
+"pos": [
+"LM,LB,CB"
+],
+"ovr": 81,
+"age": 27,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Curtis Jones",
+"pos": [
+"CM,CDM,CAM"
+],
+"ovr": 81,
+"age": 25,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "Yoan Bonny",
+"pos": [
+"ST"
+],
+"ovr": 80,
+"age": 22,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Djed Spence",
+"pos": [
+"LB,RB,LM"
+],
+"ovr": 80,
+"age": 25,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "John Stones",
+"pos": [
+"CB,RB,CDM"
+],
+"ovr": 80,
+"age": 32,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "Yann Bisseck",
+"pos": [
+"CB"
+],
+"ovr": 78,
+"age": 25,
+"nat": "Germany",
+"yr": 2027
+},
+{
+"name": "Luis Henrique",
+"pos": [
+"RM,LM"
+],
+"ovr": 78,
+"age": 24,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Petar Sučić",
+"pos": [
+"CM,CAM,CDM"
+],
+"ovr": 77,
+"age": 22,
+"nat": "Croatia",
+"yr": 2027
+},
+{
+"name": "Francesco Esposito",
+"pos": [
+"ST"
+],
+"ovr": 76,
+"age": 21,
+"nat": "Italy",
+"yr": 2027
+},
+{
+"name": "Aleksandar Stanković",
+"pos": [
+"CDM,CM,CB"
+],
+"ovr": 75,
+"age": 20,
+"nat": "Serbia",
+"yr": 2027
+},
+{
+"name": "Matteo Cocchi",
+"pos": [
+"LB,LM"
+],
+"ovr": 67,
+"age": 19,
+"nat": "Italy",
+"yr": 2027
+},
+{
+"name": "Matteo Lavelli",
+"pos": [
+"ST"
+],
+"ovr": 66,
+"age": 19,
+"nat": "Italy",
+"yr": 2027
+},
+{
+"name": "Luka Topalovič",
+"pos": [
+"CM"
+],
+"ovr": 65,
+"age": 20,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Mattia Mosconi",
+"pos": [
+"ST"
+],
+"ovr": 61,
+"age": 19,
+"nat": "Italy",
+"yr": 2027
+},
+{
+"name": "Leon Jakirović",
+"pos": [
+"CB,LB"
+],
+"ovr": 61,
+"age": 18,
+"nat": "Croatia",
+"yr": 2027
+},
+{
+"name": "Matteo Motta",
+"pos": [
+"LB"
+],
+"ovr": 59,
+"age": 19,
+"nat": "Italy",
+"yr": 2027
+}
+]
+},
+"Man City": {
+"country": "England",
+"pot": 1,
+"players": [
+{
+"name": "Erling Haaland",
+"pos": [
+"ST"
+],
+"ovr": 90,
+"age": 25,
+"nat": "Norway",
+"yr": 2027
+},
+{
+"name": "Gianluigi Donnarumma",
+"pos": [
+"GK"
+],
+"ovr": 88,
+"age": 27,
+"nat": "Italy",
+"yr": 2027
+},
+{
+"name": "Rúben Dias",
+"pos": [
+"CB"
+],
+"ovr": 87,
+"age": 29,
+"nat": "Portugal",
+"yr": 2027
+},
+{
+"name": "Enzo Fernández",
+"pos": [
+"CM,CDM,CAM"
+],
+"ovr": 86,
+"age": 25,
+"nat": "Argentina",
+"yr": 2027
+},
+{
+"name": "Antoine Semenyo",
+"pos": [
+"RW,LW,RM"
+],
+"ovr": 85,
+"age": 26,
+"nat": "Ghana",
+"yr": 2027
+},
+{
+"name": "Rayan Cherki",
+"pos": [
+"CAM, RW,RM,"
+],
+"ovr": 85,
+"age": 22,
+"nat": "France",
+"yr": 2027
+},
+{
+"name": "Jeremy Doku",
+"pos": [
+"LW,LM,RW"
+],
+"ovr": 85,
+"age": 24,
+"nat": "Belgium",
+"yr": 2027
+},
+{
+"name": "Josvo Gvardiol",
+"pos": [
+"CB,LB,LM"
+],
+"ovr": 85,
+"age": 24,
+"nat": "Croatia",
+"yr": 2027
+},
+{
+"name": "Marc Guéhi",
+"pos": [
+"CB"
+],
+"ovr": 84,
+"age": 25,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "Phil Foden",
+"pos": [
+"CAM,CM,RW"
+],
+"ovr": 84,
+"age": 26,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "Iliman Ndiaye",
+"pos": [
+"LM,LW,RM,RW,ST,CAM"
+],
+"ovr": 83,
+"age": 26,
+"nat": "Senegal",
+"yr": 2027
+},
+{
+"name": "Nico O'Reilly",
+"pos": [
+"LB,CM"
+],
+"ovr": 83,
+"age": 21,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "Matheus Nunes",
+"pos": [
+"RB,CM,RWB,CDM"
+],
+"ovr": 83,
+"age": 27,
+"nat": "Portugal",
+"yr": 2027
+},
+{
+"name": "Elliot Anderson",
+"pos": [
+"CDM,CM"
+],
+"ovr": 83,
+"age": 23,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "Abdukodir Khusanov",
+"pos": [
+"CB"
+],
+"ovr": 81,
+"age": 22,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Mateo Kovačić",
+"pos": [
+"CM,CDM,CAM"
+],
+"ovr": 81,
+"age": 32,
+"nat": "Croatia",
+"yr": 2027
+},
+{
+"name": "Rayan Aït-Nouri",
+"pos": [
+"LB,LM"
+],
+"ovr": 81,
+"age": 25,
+"nat": "Algeria",
+"yr": 2027
+},
+{
+"name": "Gerónimo Rulli",
+"pos": [
+"GK"
+],
+"ovr": 81,
+"age": 34,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Ayyoub Bouaddi",
+"pos": [
+"CM,CDM"
+],
+"ovr": 79,
+"age": 18,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Rico Lewis",
+"pos": [
+"RB,LB,CM"
+],
+"ovr": 77,
+"age": 21,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "Vitor Reis",
+"pos": [
+"CB"
+],
+"ovr": 76,
+"age": 20,
+"nat": null,
+"yr": 2027
+}
+]
+},
+"Arsenal": {
+"country": "England",
+"pot": 1,
+"players": [
+{
+"name": "William Saliba",
+"pos": [
+"CB"
+],
+"ovr": 89,
+"age": 25,
+"nat": "France",
+"yr": 2027
+},
+{
+"name": "Declan Rice",
+"pos": [
+"CDM,CM"
+],
+"ovr": 89,
+"age": 27,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "Gabriel",
+"pos": [
+"CB"
+],
+"ovr": 89,
+"age": 28,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Bukayo Saka",
+"pos": [
+"RW,RM,CAM"
+],
+"ovr": 88,
+"age": 24,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "David Raya",
+"pos": [
+"GK"
+],
+"ovr": 88,
+"age": 30,
+"nat": "Spain",
+"yr": 2027
+},
+{
+"name": "Bruno Guimarães",
+"pos": [
+"CM,CDM"
+],
+"ovr": 86,
+"age": 28,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Martin Ødegaard",
+"pos": [
+"CM,CAM"
+],
+"ovr": 86,
+"age": 27,
+"nat": "Norway",
+"yr": 2027
+},
+{
+"name": "Zubimendi",
+"pos": [
+"CDM,CM"
+],
+"ovr": 85,
+"age": 27,
+"nat": "Spain",
+"yr": 2027
+},
+{
+"name": "Jurrien Timber",
+"pos": [
+"RB,LB,CB"
+],
+"ovr": 85,
+"age": 25,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Ezri Konsa",
+"pos": [
+"CB,RB"
+],
+"ovr": 84,
+"age": 28,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "Mikel Merino",
+"pos": [
+"CM,ST,CDM"
+],
+"ovr": 84,
+"age": 30,
+"nat": "Spain",
+"yr": 2027
+},
+{
+"name": "Kai Havertz",
+"pos": [
+"ST,CAM,CM"
+],
+"ovr": 84,
+"age": 27,
+"nat": "Germany",
+"yr": 2027
+},
+{
+"name": "R. Calafiori",
+"pos": [
+"LB,CB,CM"
+],
+"ovr": 84,
+"age": 24,
+"nat": "Italy",
+"yr": 2027
+},
+{
+"name": "Ebereche Eze",
+"pos": [
+"CAM,CM,LW"
+],
+"ovr": 84,
+"age": 28,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "P. Hincapié",
+"pos": [
+"LB,CB"
+],
+"ovr": 83,
+"age": 24,
+"nat": "Ecuador",
+"yr": 2027
+},
+{
+"name": "Myles Lewis-Skelly",
+"pos": [
+"LB,CM,CDM"
+],
+"ovr": 83,
+"age": 19,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "Viktor Gyökeres",
+"pos": [
+"ST"
+],
+"ovr": 83,
+"age": 28,
+"nat": "Sweden",
+"yr": 2027
+},
+{
+"name": "B. White",
+"pos": [
+"RB,CB"
+],
+"ovr": 82,
+"age": 28,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "Christos Tzolis",
+"pos": [
+"LM,LW,RW"
+],
+"ovr": 82,
+"age": 24,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "N. Madueke",
+"pos": [
+"RW,RM"
+],
+"ovr": 81,
+"age": 24,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "Kepa",
+"pos": [
+"GK"
+],
+"ovr": 79,
+"age": 31,
+"nat": "Spain",
+"yr": 2027
+},
+{
+"name": "Cristhian Mosquera",
+"pos": [
+"CB"
+],
+"ovr": 79,
+"age": 22,
+"nat": "Spain",
+"yr": 2027
+},
+{
+"name": "Illan Meslier",
+"pos": [
+"GK"
+],
+"ovr": 76,
+"age": 26,
+"nat": "France",
+"yr": 2027
+}
+]
+},
+"Barcelona": {
+"country": "Spain",
+"pot": 1,
+"players": [
+{
+"name": "Rodri",
+"pos": [
+"CDM,CM"
+],
+"ovr": 90,
+"age": 30,
+"nat": "Spain",
+"yr": 2027
+},
+{
+"name": "Lamine Yamal",
+"pos": [
+"RW,RM"
+],
+"ovr": 90,
+"age": 18,
+"nat": "Spain",
+"yr": 2027
+},
+{
+"name": "Raphinha",
+"pos": [
+"LM,RW"
+],
+"ovr": 89,
+"age": 29,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Pedri",
+"pos": [
+"CM,CDM,CAM"
+],
+"ovr": 87,
+"age": 23,
+"nat": "Spain",
+"yr": 2027
+},
+{
+"name": "Frenkie de Jong",
+"pos": [
+"CM,CDM"
+],
+"ovr": 87,
+"age": 29,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Joan García",
+"pos": [
+"GK"
+],
+"ovr": 86,
+"age": 25,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Jules Koundé",
+"pos": [
+"RB,CB"
+],
+"ovr": 85,
+"age": 27,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Daniel Olmo",
+"pos": [
+"CAM,CM"
+],
+"ovr": 85,
+"age": 28,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Pau Cubarsí",
+"pos": [
+"CB"
+],
+"ovr": 85,
+"age": 19,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "João Cancelo",
+"pos": [
+"RB,LB,RM"
+],
+"ovr": 84,
+"age": 32,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Wojciech Szczęsny",
+"pos": [
+"GK"
+],
+"ovr": 83,
+"age": 36,
+"nat": "Poland",
+"yr": 2027
+},
+{
+"name": "Anthony Gordon",
+"pos": [
+"LW,ST,RW,LM"
+],
+"ovr": 83,
+"age": 25,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "Eric García",
+"pos": [
+"CB,RB,CDM"
+],
+"ovr": 83,
+"age": 25,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Alejandro Balde",
+"pos": [
+"LB"
+],
+"ovr": 83,
+"age": 22,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Gavi",
+"pos": [
+"CM,CAM"
+],
+"ovr": 83,
+"age": 21,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Fermín López",
+"pos": [
+"CAM,CM,LW"
+],
+"ovr": 83,
+"age": 23,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Karim Adeyemi",
+"pos": [
+"RM,LW,ST"
+],
+"ovr": 82,
+"age": 24,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Andreas Christensen",
+"pos": [
+"CB,CDM"
+],
+"ovr": 80,
+"age": 30,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Gabriel Jesus",
+"pos": [
+"ST,CAM"
+],
+"ovr": 80,
+"age": 29,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Gerard Martín",
+"pos": [
+"LB,CB"
+],
+"ovr": 79,
+"age": 24,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Dominik Livaković",
+"pos": [
+"GK"
+],
+"ovr": 78,
+"age": 31,
+"nat": "Croatia",
+"yr": 2027
+},
+{
+"name": "Marc Bernal",
+"pos": [
+"CDM,CM"
+],
+"ovr": 78,
+"age": 19,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Roony Bardghji",
+"pos": [
+"RW,RM"
+],
+"ovr": 74,
+"age": 20,
+"nat": "Sweden",
+"yr": 2027
+},
+{
+"name": "Xavi Espart Font",
+"pos": [
+"RB,CDM,CM"
+],
+"ovr": 71,
+"age": 19,
+"nat": "Spain",
+"yr": 2027
+},
+{
+"name": "Hamza Abdelkarim",
+"pos": [
+"ST"
+],
+"ovr": 71,
+"age": 18,
+"nat": "Egypt",
+"yr": 2027
+}
+]
+},
+"Atlético": {
+"country": "Spain",
+"pot": 1,
+"players": [
+{
+"name": "Jan Oblak",
+"pos": [
+"GK"
+],
+"ovr": 88,
+"age": 33,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Julián Alvarez",
+"pos": [
+"ST,CAM"
+],
+"ovr": 88,
+"age": 26,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Alejandro Grimaldo",
+"pos": [
+"LM,LB,LWB"
+],
+"ovr": 85,
+"age": 30,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Marcos Llorente",
+"pos": [
+"RB,CM,RM"
+],
+"ovr": 85,
+"age": 31,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Cristian Romero",
+"pos": [
+"CB"
+],
+"ovr": 83,
+"age": 28,
+"nat": "Argentina",
+"yr": 2027
+},
+{
+"name": "Alexander Sørloth",
+"pos": [
+"ST"
+],
+"ovr": 83,
+"age": 30,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Ademola Lookman",
+"pos": [
+"ST,CAM,LW"
+],
+"ovr": 83,
+"age": 28,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Alejandro Baena",
+"pos": [
+"LM,ST,LW"
+],
+"ovr": 83,
+"age": 24,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Pablo Barrios",
+"pos": [
+"CM,CDM"
+],
+"ovr": 83,
+"age": 23,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Morten Hjulmand",
+"pos": [
+"CDM,CM"
+],
+"ovr": 83,
+"age": 27,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Dávid Hancko",
+"pos": [
+"LB,CB,CDM"
+],
+"ovr": 82,
+"age": 28,
+"nat": "Slovakia",
+"yr": 2027
+},
+{
+"name": "Giuliano Simeone",
+"pos": [
+"RM,ST,LM"
+],
+"ovr": 82,
+"age": 23,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Koke",
+"pos": [
+"CM,CDM"
+],
+"ovr": 81,
+"age": 34,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Robin Le Normand",
+"pos": [
+"CB"
+],
+"ovr": 81,
+"age": 29,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Jonathan David",
+"pos": [
+"ST"
+],
+"ovr": 81,
+"age": 26,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Kang In Lee",
+"pos": [
+"RW,CM"
+],
+"ovr": 81,
+"age": 25,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Juan Musso",
+"pos": [
+"GK"
+],
+"ovr": 80,
+"age": 32,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "João Cardoso",
+"pos": [
+"CDM,CM"
+],
+"ovr": 80,
+"age": 24,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Marc Pubill",
+"pos": [
+"RB,RWB"
+],
+"ovr": 80,
+"age": 23,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Obed Vargas",
+"pos": [
+"CDM,CM,RM"
+],
+"ovr": 72,
+"age": 20,
+"nat": "Mexico",
+"yr": 2027
+},
+{
+"name": "Adan",
+"pos": [
+"GK"
+],
+"ovr": 68,
+"age": 22,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Christian Gómez Vela",
+"pos": [
+"GK"
+],
+"ovr": 65,
+"age": 22,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Javier Serrano",
+"pos": [
+"CDM,CM"
+],
+"ovr": 64,
+"age": 22,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Daniel Martinez Moreno",
+"pos": [
+"CB,LB,CDM,CM"
+],
+"ovr": 62,
+"age": 22,
+"nat": "Spain",
+"yr": 2027
+},
+{
+"name": "Sergio Díez Roldán",
+"pos": [
+"RB,CB"
+],
+"ovr": 62,
+"age": 21,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Mario Da Costa López",
+"pos": [
+"CM,LM"
+],
+"ovr": 60,
+"age": 23,
+"nat": "Spain",
+"yr": 2027
+}
+]
+},
+"Dortmund": {
+"country": "Germany",
+"pot": 2,
+"players": [
+{
+"name": "Gregor Kobel",
+"pos": [
+"GK"
+],
+"ovr": 86,
+"age": 28,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Nico Schlotterbeck",
+"pos": [
+"CB"
+],
+"ovr": 86,
+"age": 26,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Serhou Guirassy",
+"pos": [
+"ST"
+],
+"ovr": 85,
+"age": 30,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Felix Nmecha",
+"pos": [
+"CDM,CM"
+],
+"ovr": 84,
+"age": 25,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Waldemar Anton",
+"pos": [
+"CB"
+],
+"ovr": 83,
+"age": 29,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Emre Can",
+"pos": [
+"CB,CDM"
+],
+"ovr": 82,
+"age": 32,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Joey Veerman",
+"pos": [
+"CM,CDM,CAM"
+],
+"ovr": 81,
+"age": 27,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Marcel Sabitzer",
+"pos": [
+"CDM,CAM,CM"
+],
+"ovr": 81,
+"age": 32,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Julian Ryerson",
+"pos": [
+"RB,LB"
+],
+"ovr": 81,
+"age": 28,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Maximilian Beier",
+"pos": [
+"ST,RM,RW"
+],
+"ovr": 80,
+"age": 23,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Ramy Bensebaini",
+"pos": [
+"LB,CB"
+],
+"ovr": 79,
+"age": 31,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Fábio  Silva",
+"pos": [
+"ST,LW"
+],
+"ovr": 79,
+"age": 23,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Daniel Svensson",
+"pos": [
+"LB,CM,LM"
+],
+"ovr": 79,
+"age": 24,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Giannis Konstantelias",
+"pos": [
+"CAM,LW,LM,CM"
+],
+"ovr": 79,
+"age": 23,
+"nat": "Greece",
+"yr": 2027
+},
+{
+"name": "Carney Chukwuemeka",
+"pos": [
+"CAM,CM"
+],
+"ovr": 78,
+"age": 22,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Jobe Bellingham",
+"pos": [
+"CM,CDM"
+],
+"ovr": 77,
+"age": 20,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "Ethan Nwaneri",
+"pos": [
+"RW,CAM,RM"
+],
+"ovr": 77,
+"age": 19,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Anthony Modeste",
+"pos": [
+"ST"
+],
+"ovr": 75,
+"age": 35,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Konstantinos Karetsas",
+"pos": [
+"CAM,RW,CM"
+],
+"ovr": 74,
+"age": 18,
+"nat": "Greece",
+"yr": 2027
+},
+{
+"name": "Patrick Drewes",
+"pos": [
+"GK"
+],
+"ovr": 71,
+"age": 33,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "J. Gadou",
+"pos": [
+"CB"
+],
+"ovr": 68,
+"age": 19,
+"nat": "France",
+"yr": 2027
+},
+{
+"name": "Luca Reggiani",
+"pos": [
+"CB"
+],
+"ovr": 66,
+"age": 18,
+"nat": "Italy",
+"yr": 2027
+},
+{
+"name": "Samuele Inacio",
+"pos": [
+"CAM,ST"
+],
+"ovr": 66,
+"age": 18,
+"nat": "Italy",
+"yr": 2027
+},
+{
+"name": "Mathis Albert",
+"pos": [
+"LM,CAM,RM,LW"
+],
+"ovr": 66,
+"age": 17,
+"nat": "United States",
+"yr": 2027
+},
+{
+"name": "Ayman Azhil",
+"pos": [
+"CM,CDM"
+],
+"ovr": 66,
+"age": 25,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Justin Lerma",
+"pos": [
+"CAM,CM,LM"
+],
+"ovr": 66,
+"age": 18,
+"nat": "Ecuador",
+"yr": 2027
+},
+{
+"name": "Filippo Mane",
+"pos": [
+"CB"
+],
+"ovr": 65,
+"age": 21,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Silas Ostrzinski",
+"pos": [
+"GK"
+],
+"ovr": 63,
+"age": 22,
+"nat": "Germany",
+"yr": 2027
+},
+{
+"name": "Mussa Kaba",
+"pos": [
+"CDM,CM"
+],
+"ovr": 61,
+"age": 17,
+"nat": "Germany",
+"yr": 2027
+},
+{
+"name": "Elias Benkara",
+"pos": [
+"CB"
+],
+"ovr": 61,
+"age": 19,
+"nat": null,
+"yr": 2027
+}
+]
+},
+"Roma": {
+"country": "Italy",
+"pot": 2,
+"players": [
+{
+"name": "Paulo Dybala",
+"pos": [
+"CAM,ST"
+],
+"ovr": 85,
+"age": 32,
+"nat": "Argentina",
+"yr": 2027
+},
+{
+"name": "Gianluca Mancini",
+"pos": [
+"CB"
+],
+"ovr": 84,
+"age": 30,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Mile Svilar",
+"pos": [
+"GK"
+],
+"ovr": 84,
+"age": 26,
+"nat": "Serbia",
+"yr": 2027
+},
+{
+"name": "Donyell Malen",
+"pos": [
+"RM,RW,LM"
+],
+"ovr": 83,
+"age": 27,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Bryan Cristante",
+"pos": [
+"CM,CDM,CB"
+],
+"ovr": 81,
+"age": 31,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Evan Ndicka",
+"pos": [
+"CB"
+],
+"ovr": 81,
+"age": 26,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Marten de Roon",
+"pos": [
+"CM,CDM"
+],
+"ovr": 81,
+"age": 35,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Lorenzo Pellegrini",
+"pos": [
+"CAM,CM"
+],
+"ovr": 80,
+"age": 30,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Leonardo Balerdi",
+"pos": [
+"CB"
+],
+"ovr": 80,
+"age": 27,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Manu Koné",
+"pos": [
+"CM,CDM"
+],
+"ovr": 80,
+"age": 25,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Mario Hermoso",
+"pos": [
+"CB"
+],
+"ovr": 79,
+"age": 31,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Matías Soulé",
+"pos": [
+"CAM,RM"
+],
+"ovr": 79,
+"age": 23,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Wesley",
+"pos": [
+"RM,LM,RB,RW"
+],
+"ovr": 79,
+"age": 22,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Nahuel Molina",
+"pos": [
+"RB"
+],
+"ovr": 77,
+"age": 28,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Konstantinos Koulierakis",
+"pos": [
+"CB"
+],
+"ovr": 77,
+"age": 22,
+"nat": "Greece",
+"yr": 2027
+},
+{
+"name": "Santiago Castro",
+"pos": [
+"ST"
+],
+"ovr": 77,
+"age": 21,
+"nat": "Argentina",
+"yr": 2027
+},
+{
+"name": "Rodrigo Mora",
+"pos": [
+"CAM,LW,CM,ST"
+],
+"ovr": 77,
+"age": 19,
+"nat": "Portugal",
+"yr": 2027
+},
+{
+"name": "Jayden Oosterwolde",
+"pos": [
+"CB,LB"
+],
+"ovr": 76,
+"age": 25,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Anass Salah-Eddine",
+"pos": [
+"LB,CM"
+],
+"ovr": 75,
+"age": 24,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Pierluigi Gollini",
+"pos": [
+"GK"
+],
+"ovr": 74,
+"age": 31,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Devyne Rensch",
+"pos": [
+"RB,CB,LB"
+],
+"ovr": 74,
+"age": 23,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Niccolò Pisilli",
+"pos": [
+"CM,CAM"
+],
+"ovr": 72,
+"age": 21,
+"nat": "Italy",
+"yr": 2027
+},
+{
+"name": "Daniele Ghilardi",
+"pos": [
+"CB"
+],
+"ovr": 72,
+"age": 23,
+"nat": "Italy",
+"yr": 2027
+},
+{
+"name": "Jan Ziółkowski",
+"pos": [
+"CB"
+],
+"ovr": 69,
+"age": 21,
+"nat": "Poland",
+"yr": 2027
+},
+{
+"name": "Radosław Żelezny",
+"pos": [
+"GK"
+],
+"ovr": 64,
+"age": 19,
+"nat": "Poland",
+"yr": 2027
+},
+{
+"name": "Filippo Tripi",
+"pos": [
+"CB,CDM"
+],
+"ovr": 62,
+"age": 21,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Filippo Alessio",
+"pos": [
+"ST"
+],
+"ovr": 61,
+"age": 19,
+"nat": "Italy",
+"yr": 2027
+},
+{
+"name": "Mory Bamba",
+"pos": [
+"RW"
+],
+"ovr": 61,
+"age": 19,
+"nat": null,
+"yr": 2027
+}
+]
+},
+"Sporting": {
+"country": "Portugal",
+"pot": 2,
+"players": [
+{
+"name": "Gonçalo  Inácio",
+"pos": [
+"CB"
+],
+"ovr": 82,
+"age": 24,
+"nat": "Portugal",
+"yr": 2027
+},
+{
+"name": "Pedro Gonçalves",
+"pos": [
+"LM,CAM,LW"
+],
+"ovr": 82,
+"age": 28,
+"nat": "Portugal",
+"yr": 2027
+},
+{
+"name": "Rui Tiago Dantas da Silva",
+"pos": [
+"GK"
+],
+"ovr": 81,
+"age": 32,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Luis Suárez",
+"pos": [
+"ST"
+],
+"ovr": 80,
+"age": 28,
+"nat": "Colombia",
+"yr": 2027
+},
+{
+"name": "Rodrigo Zalazar",
+"pos": [
+"CM,CAM"
+],
+"ovr": 80,
+"age": 26,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Marcus Wendel Valle da Silva",
+"pos": [
+"CM"
+],
+"ovr": 79,
+"age": 23,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Geny  Catamo",
+"pos": [
+"RM,LM,CAM,RW"
+],
+"ovr": 78,
+"age": 25,
+"nat": "Mozambique",
+"yr": 2027
+},
+{
+"name": "João Paulo  Fernandes",
+"pos": [
+"ST,LW,CF"
+],
+"ovr": 78,
+"age": 31,
+"nat": "Portugal",
+"yr": 2027
+},
+{
+"name": "Antonio Adán Garrido",
+"pos": [
+"GK"
+],
+"ovr": 78,
+"age": 37,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Zeno Debast",
+"pos": [
+"CB,CDM,CM"
+],
+"ovr": 78,
+"age": 22,
+"nat": "Belgium",
+"yr": 2027
+},
+{
+"name": "Maximiliano Araújo",
+"pos": [
+"LM,LB,LW"
+],
+"ovr": 78,
+"age": 26,
+"nat": "Uruguay",
+"yr": 2027
+},
+{
+"name": "Eduardo Filipe Quaresma",
+"pos": [
+"CB,RB"
+],
+"ovr": 77,
+"age": 24,
+"nat": "Portugal",
+"yr": 2027
+},
+{
+"name": "Sergio Altimira Clavell",
+"pos": [
+"CDM,CM"
+],
+"ovr": 77,
+"age": 24,
+"nat": "Spain",
+"yr": 2027
+},
+{
+"name": "Fotis Ioannidis",
+"pos": [
+"ST"
+],
+"ovr": 77,
+"age": 26,
+"nat": "Greece",
+"yr": 2027
+},
+{
+"name": "Daniel Santos Bragança",
+"pos": [
+"CM,CAM,CDM"
+],
+"ovr": 77,
+"age": 27,
+"nat": "Portugal",
+"yr": 2027
+},
+{
+"name": "Matheus Reis",
+"pos": [
+"LB,CB,LM,LW"
+],
+"ovr": 76,
+"age": 31,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Bryan Ruíz",
+"pos": [
+"CAM,ST,RM"
+],
+"ovr": 76,
+"age": 32,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Iván Fresneda Corraliza",
+"pos": [
+"RB"
+],
+"ovr": 75,
+"age": 21,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Georgios Vagiannidis",
+"pos": [
+"RB,RM"
+],
+"ovr": 75,
+"age": 24,
+"nat": "Greece",
+"yr": 2027
+},
+{
+"name": "Arthur Gomes Lourenço",
+"pos": [
+"LW,RW"
+],
+"ovr": 73,
+"age": 24,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Nestory Irankunda",
+"pos": [
+"RM,ST,LM,RW"
+],
+"ovr": 73,
+"age": 20,
+"nat": "Australia",
+"yr": 2027
+},
+{
+"name": "Issa Doumbia",
+"pos": [
+"CM,CDM"
+],
+"ovr": 73,
+"age": 22,
+"nat": "Italy",
+"yr": 2027
+},
+{
+"name": "Luis Guilherme Lira dos Santos",
+"pos": [
+"RM,LM,CAM,RW"
+],
+"ovr": 71,
+"age": 20,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "João Pedro Simões",
+"pos": [
+"CM,CDM,CAM"
+],
+"ovr": 70,
+"age": 19,
+"nat": "Portugal",
+"yr": 2027
+},
+{
+"name": "J. Derry",
+"pos": [
+"LM,LW"
+],
+"ovr": 68,
+"age": 19,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "Rodrigo Vieira Fernandes",
+"pos": [
+"CDM"
+],
+"ovr": 68,
+"age": 21,
+"nat": "Portugal",
+"yr": 2027
+},
+{
+"name": "Ibrahima Ba",
+"pos": [
+"CB"
+],
+"ovr": 68,
+"age": 21,
+"nat": "Senegal",
+"yr": 2027
+},
+{
+"name": "Diego Calai Silva",
+"pos": [
+"GK"
+],
+"ovr": 68,
+"age": 21,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Mateo Tanlongo",
+"pos": [
+"CDM,CM"
+],
+"ovr": 67,
+"age": 21,
+"nat": "Argentina",
+"yr": 2027
+},
+{
+"name": "Diogo Filipe Pacheco Abreu",
+"pos": [
+"CM,CAM"
+],
+"ovr": 67,
+"age": 20,
+"nat": "Portugal",
+"yr": 2027
+},
+{
+"name": "Rayan Lucas Marques de Souza",
+"pos": [
+"CDM,CM"
+],
+"ovr": 67,
+"age": 21,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Rafael Euclides Soares Camacho",
+"pos": [
+"LW,RB"
+],
+"ovr": 67,
+"age": 24,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Pedro Lima Barros",
+"pos": [
+"CM,CAM,CDM"
+],
+"ovr": 67,
+"age": 23,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Rafael Ferreira Nel",
+"pos": [
+"ST,RW,CAM"
+],
+"ovr": 67,
+"age": 21,
+"nat": "Portugal",
+"yr": 2027
+},
+{
+"name": "Lucas Rodrigues Carvalho dos Anjos",
+"pos": [
+"ST,LW,CAM"
+],
+"ovr": 66,
+"age": 21,
+"nat": "Portugal",
+"yr": 2027
+},
+{
+"name": "Eduardo Manuel Felicíssimo",
+"pos": [
+"CDM,CM,CB"
+],
+"ovr": 65,
+"age": 19,
+"nat": "Portugal",
+"yr": 2027
+},
+{
+"name": "Francisco Diogo Pereira Silva",
+"pos": [
+"GK"
+],
+"ovr": 64,
+"age": 20,
+"nat": "Portugal",
+"yr": 2027
+},
+{
+"name": "Mauro Meireles Couto",
+"pos": [
+"LW,LM"
+],
+"ovr": 63,
+"age": 19,
+"nat": "Portugal",
+"yr": 2027
+},
+{
+"name": "Rafael da Silva Pontelo",
+"pos": [
+"CB"
+],
+"ovr": 62,
+"age": 21,
+"nat": "Brazil",
+"yr": 2027
+}
+]
+},
+"Aston Villa": {
+"country": "England",
+"pot": 2,
+"players": [
+{
+"name": "John McGinn",
+"pos": [
+"RM,LM,CAM,RB,CM"
+],
+"ovr": 84,
+"age": 31,
+"nat": "Scotland",
+"yr": 2027
+},
+{
+"name": "Boubacar Kamara",
+"pos": [
+"CDM,CM"
+],
+"ovr": 84,
+"age": 26,
+"nat": "France",
+"yr": 2027
+},
+{
+"name": "Pau Torres",
+"pos": [
+"CB"
+],
+"ovr": 83,
+"age": 29,
+"nat": "Spain",
+"yr": 2027
+},
+{
+"name": "Amadou Onana",
+"pos": [
+"CDM,CM"
+],
+"ovr": 82,
+"age": 24,
+"nat": "Belgium",
+"yr": 2027
+},
+{
+"name": "Matty Cash",
+"pos": [
+"RB,RWB"
+],
+"ovr": 81,
+"age": 28,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Nicolas Jackson",
+"pos": [
+"ST"
+],
+"ovr": 81,
+"age": 25,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Matteo Ruggeri",
+"pos": [
+"LB,LM"
+],
+"ovr": 80,
+"age": 23,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Leon Goretzka",
+"pos": [
+"CDM,CM"
+],
+"ovr": 80,
+"age": 31,
+"nat": "Germany",
+"yr": 2027
+},
+{
+"name": "Aaron Wan-Bissaka",
+"pos": [
+"RB"
+],
+"ovr": 79,
+"age": 28,
+"nat": "Congo DR",
+"yr": 2027
+},
+{
+"name": "Johan Manzambi",
+"pos": [
+"CM,CDM,CAM"
+],
+"ovr": 79,
+"age": 20,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Ian  Maatsen",
+"pos": [
+"LB,LM"
+],
+"ovr": 79,
+"age": 24,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "João Gomes",
+"pos": [
+"CDM,CM"
+],
+"ovr": 79,
+"age": 25,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Emiliano Buendía",
+"pos": [
+"LM,CAM,LW"
+],
+"ovr": 79,
+"age": 29,
+"nat": "Argentina",
+"yr": 2027
+},
+{
+"name": "Victor Lindelöf",
+"pos": [
+"CB"
+],
+"ovr": 79,
+"age": 31,
+"nat": "Sweden",
+"yr": 2027
+},
+{
+"name": "Zion Suzuki",
+"pos": [
+"GK"
+],
+"ovr": 78,
+"age": 23,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Ibrahim Mbaye",
+"pos": [
+"LW"
+],
+"ovr": 78,
+"age": 18,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Tyrone Mings",
+"pos": [
+"CB"
+],
+"ovr": 78,
+"age": 33,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "Marco Bizot",
+"pos": [
+"GK"
+],
+"ovr": 78,
+"age": 35,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Taylor Harwood-Bellis",
+"pos": [
+"CB"
+],
+"ovr": 77,
+"age": 24,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Tammy Abraham",
+"pos": [
+"ST"
+],
+"ovr": 77,
+"age": 28,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "Ross Barkley",
+"pos": [
+"CM,CAM,CDM"
+],
+"ovr": 77,
+"age": 32,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "Alejandro Garnacho",
+"pos": [
+"LM,LW"
+],
+"ovr": 76,
+"age": 22,
+"nat": "Argentina",
+"yr": 2027
+},
+{
+"name": "Lamar Bogarde",
+"pos": [
+"CDM,CM,RB"
+],
+"ovr": 75,
+"age": 22,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Alysson",
+"pos": [
+"RW"
+],
+"ovr": 72,
+"age": 20,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Modou Kéba Cissé",
+"pos": [
+"CB"
+],
+"ovr": 71,
+"age": 20,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Caleb Chukwuemeka",
+"pos": [
+"LW,ST"
+],
+"ovr": 57,
+"age": 22,
+"nat": "England",
+"yr": 2027
+}
+]
+},
+"Porto": {
+"country": "Portugal",
+"pot": 2,
+"players": [
+{
+"name": "Diogo  Costa",
+"pos": [
+"GK"
+],
+"ovr": 84,
+"age": 26,
+"nat": "Portugal",
+"yr": 2027
+},
+{
+"name": "Jan Bednarek",
+"pos": [
+"CB"
+],
+"ovr": 80,
+"age": 30,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Jakub Kiwior",
+"pos": [
+"CB,LB"
+],
+"ovr": 80,
+"age": 26,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Alan Varela",
+"pos": [
+"CDM,CM"
+],
+"ovr": 80,
+"age": 24,
+"nat": "Argentina",
+"yr": 2027
+},
+{
+"name": "Victor Froholdt",
+"pos": [
+"CM,CDM,CAM"
+],
+"ovr": 79,
+"age": 20,
+"nat": "Denmark",
+"yr": 2027
+},
+{
+"name": "Santiago Giménez",
+"pos": [
+"ST"
+],
+"ovr": 79,
+"age": 25,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Gabriel Veiga",
+"pos": [
+"CM,CAM"
+],
+"ovr": 79,
+"age": 24,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Samu Omorodion",
+"pos": [
+"ST"
+],
+"ovr": 79,
+"age": 22,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Seko Fofana",
+"pos": [
+"CM,CDM"
+],
+"ovr": 79,
+"age": 31,
+"nat": "CôTe D'Ivoire",
+"yr": 2027
+},
+{
+"name": "Pablo Rosario",
+"pos": [
+"CDM,CM,CB"
+],
+"ovr": 78,
+"age": 29,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Francisco Moura",
+"pos": [
+"LB,LM"
+],
+"ovr": 77,
+"age": 26,
+"nat": "Portugal",
+"yr": 2027
+},
+{
+"name": "Alberto Oliveira Baio",
+"pos": [
+"RB"
+],
+"ovr": 77,
+"age": 22,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "André Silva",
+"pos": [
+"ST"
+],
+"ovr": 76,
+"age": 30,
+"nat": "Portugal",
+"yr": 2027
+},
+{
+"name": "In Beom Hwang",
+"pos": [
+"CM,CDM,CAM"
+],
+"ovr": 76,
+"age": 29,
+"nat": "Korea Republic",
+"yr": 2027
+},
+{
+"name": "Nehuén Pérez",
+"pos": [
+"CB"
+],
+"ovr": 76,
+"age": 26,
+"nat": "Argentina",
+"yr": 2027
+},
+{
+"name": "Martim Fernandes",
+"pos": [
+"RB,RM"
+],
+"ovr": 76,
+"age": 20,
+"nat": "Portugal",
+"yr": 2027
+},
+{
+"name": "William Santos",
+"pos": [
+"RW,LW,RM"
+],
+"ovr": 75,
+"age": 20,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Dominik Prpić",
+"pos": [
+"CB"
+],
+"ovr": 73,
+"age": 22,
+"nat": "Croatia",
+"yr": 2027
+},
+{
+"name": "Gabriel Veron",
+"pos": [
+"RM,LM,RW"
+],
+"ovr": 72,
+"age": 23,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Oskar Pietuszewski",
+"pos": [
+"LM,LW,RM"
+],
+"ovr": 70,
+"age": 18,
+"nat": "Poland",
+"yr": 2027
+},
+{
+"name": "Souza",
+"pos": [
+"LB,LM"
+],
+"ovr": 70,
+"age": 20,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Zaidu Sanusi",
+"pos": [
+"LB"
+],
+"ovr": 70,
+"age": 29,
+"nat": "Nigeria",
+"yr": 2027
+},
+{
+"name": "Deniz Gül",
+"pos": [
+"ST,CAM"
+],
+"ovr": 70,
+"age": 21,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "João Ferreira",
+"pos": [
+"CB"
+],
+"ovr": 65,
+"age": 23,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Tomás Pérez",
+"pos": [
+"CDM,CM"
+],
+"ovr": 65,
+"age": 20,
+"nat": "Argentina",
+"yr": 2027
+},
+{
+"name": "Bernardo Pereira Folha",
+"pos": [
+"CM"
+],
+"ovr": 64,
+"age": 22,
+"nat": "Portugal",
+"yr": 2027
+},
+{
+"name": "Bernardo  Lima",
+"pos": [
+"CM,CDM"
+],
+"ovr": 63,
+"age": 18,
+"nat": "Portugal",
+"yr": 2027
+},
+{
+"name": "Tiago Gonçalves",
+"pos": [
+"CM,CDM"
+],
+"ovr": 63,
+"age": 18,
+"nat": "Portugal",
+"yr": 2027
+},
+{
+"name": "João de Oliveira Afonso",
+"pos": [
+"GK"
+],
+"ovr": 58,
+"age": 19,
+"nat": "Portugal",
+"yr": 2027
+}
+]
+},
+"Man United": {
+"country": "England",
+"pot": 2,
+"players": [
+{
+"name": "Bruno Fernandes",
+"pos": [
+"CAM,CM"
+],
+"ovr": 90,
+"age": 31,
+"nat": "Portugal",
+"yr": 2027
+},
+{
+"name": "Bryan Mbeumo",
+"pos": [
+"RW,RM,ST"
+],
+"ovr": 85,
+"age": 26,
+"nat": "Cameroon",
+"yr": 2027
+},
+{
+"name": "Youri Tielemans",
+"pos": [
+"CM,CDM,CAM"
+],
+"ovr": 85,
+"age": 29,
+"nat": "Belgium",
+"yr": 2027
+},
+{
+"name": "Lisandro Martínez",
+"pos": [
+"CB"
+],
+"ovr": 84,
+"age": 28,
+"nat": "Argentina",
+"yr": 2027
+},
+{
+"name": "Matheus Cunha",
+"pos": [
+"CAM,LM,ST"
+],
+"ovr": 84,
+"age": 27,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Kobbie Mainoo",
+"pos": [
+"CDM,CM"
+],
+"ovr": 83,
+"age": 21,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "Senne Lammens",
+"pos": [
+"GK"
+],
+"ovr": 82,
+"age": 23,
+"nat": "Belgium",
+"yr": 2027
+},
+{
+"name": "Matthijs de Ligt",
+"pos": [
+"CB"
+],
+"ovr": 82,
+"age": 26,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Marcus Rashford",
+"pos": [
+"LW,LM,ST"
+],
+"ovr": 82,
+"age": 28,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Harry Maguire",
+"pos": [
+"CB"
+],
+"ovr": 82,
+"age": 33,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "Amad Diallo",
+"pos": [
+"RM,RB,RW"
+],
+"ovr": 81,
+"age": 23,
+"nat": "CôTe D'Ivoire",
+"yr": 2027
+},
+{
+"name": "Benjamin Šeško",
+"pos": [
+"ST"
+],
+"ovr": 81,
+"age": 23,
+"nat": "Slovenia",
+"yr": 2027
+},
+{
+"name": "Luke Shaw",
+"pos": [
+"LB,CB,LM"
+],
+"ovr": 80,
+"age": 30,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "Andrey Santos",
+"pos": [
+"CM,CDM"
+],
+"ovr": 80,
+"age": 22,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Carlos Baleba",
+"pos": [
+"CDM,CM"
+],
+"ovr": 80,
+"age": 22,
+"nat": "Cameroon",
+"yr": 2027
+},
+{
+"name": "Diogo Dalot",
+"pos": [
+"RB,LB"
+],
+"ovr": 79,
+"age": 27,
+"nat": "Portugal",
+"yr": 2027
+},
+{
+"name": "Mason Mount",
+"pos": [
+"CAM,LM,CM"
+],
+"ovr": 78,
+"age": 27,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "Patrick Dorgu",
+"pos": [
+"LM,LWB,RM,LW"
+],
+"ovr": 78,
+"age": 21,
+"nat": "Denmark",
+"yr": 2027
+},
+{
+"name": "Noussair Mazraoui",
+"pos": [
+"RB,CB,LB,RM"
+],
+"ovr": 78,
+"age": 28,
+"nat": "Morocco",
+"yr": 2027
+},
+{
+"name": "Leny Yoro",
+"pos": [
+"CB"
+],
+"ovr": 76,
+"age": 20,
+"nat": "France",
+"yr": 2027
+},
+{
+"name": "Joshua Zirkzee",
+"pos": [
+"ST,CAM"
+],
+"ovr": 76,
+"age": 25,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Ayden Heaven",
+"pos": [
+"CB"
+],
+"ovr": 76,
+"age": 19,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "Manuel Ugarte",
+"pos": [
+"CDM,CM"
+],
+"ovr": 75,
+"age": 25,
+"nat": "Uruguay",
+"yr": 2027
+},
+{
+"name": "Karl Darlow",
+"pos": [
+"GK"
+],
+"ovr": 74,
+"age": 35,
+"nat": "Wales",
+"yr": 2027
+},
+{
+"name": "Harry Amass",
+"pos": [
+"LB,LM"
+],
+"ovr": 73,
+"age": 19,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Shea Lacey",
+"pos": [
+"RM,RW"
+],
+"ovr": 69,
+"age": 19,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "Chido Obi",
+"pos": [
+"ST"
+],
+"ovr": 66,
+"age": 18,
+"nat": "Denmark",
+"yr": 2027
+},
+{
+"name": "Jack Fletcher",
+"pos": [
+"CDM,CM"
+],
+"ovr": 64,
+"age": 19,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Diego León",
+"pos": [
+"LB,LM"
+],
+"ovr": 64,
+"age": 19,
+"nat": "Paraguay",
+"yr": 2027
+},
+{
+"name": "Tyler Fletcher",
+"pos": [
+"CM,CDM"
+],
+"ovr": 63,
+"age": 19,
+"nat": "Scotland",
+"yr": 2027
+},
+{
+"name": "B. Mantato",
+"pos": [
+null
+],
+"ovr": 62,
+"age": 18,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "Tom Wooster",
+"pos": [
+"GK"
+],
+"ovr": 53,
+"age": 17,
+"nat": null,
+"yr": 2027
+}
+]
+},
+"Club Brugge": {
+"country": "Belgium",
+"pot": 2,
+"players": [
+{
+"name": "Yann Sommer",
+"pos": [
+"GK"
+],
+"ovr": 86,
+"age": 37,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Hans Vanaken",
+"pos": [
+"CAM,CM,CDM"
+],
+"ovr": 81,
+"age": 33,
+"nat": "Belgium",
+"yr": 2027
+},
+{
+"name": "Brandon Mechele",
+"pos": [
+"CB"
+],
+"ovr": 78,
+"age": 33,
+"nat": "Belgium",
+"yr": 2027
+},
+{
+"name": "Joel Ordoñez",
+"pos": [
+"CB,RB"
+],
+"ovr": 76,
+"age": 22,
+"nat": "Ecuador",
+"yr": 2027
+},
+{
+"name": "Freddie Potts",
+"pos": [
+"CDM,CM"
+],
+"ovr": 75,
+"age": 22,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Jan Tenas",
+"pos": [
+"LW,LM,RM"
+],
+"ovr": 75,
+"age": 19,
+"nat": "Spain",
+"yr": 2027
+},
+{
+"name": "Nicolò Tresoldi",
+"pos": [
+"ST"
+],
+"ovr": 74,
+"age": 21,
+"nat": "Germany",
+"yr": 2027
+},
+{
+"name": "Félix Lemaréchal",
+"pos": [
+"CAM,CM"
+],
+"ovr": 74,
+"age": 22,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Joaquin Seys",
+"pos": [
+"LB,RB,LM"
+],
+"ovr": 74,
+"age": 21,
+"nat": "Belgium",
+"yr": 2027
+},
+{
+"name": "Gustaf Nilsson",
+"pos": [
+"ST"
+],
+"ovr": 73,
+"age": 29,
+"nat": "Sweden",
+"yr": 2027
+},
+{
+"name": "Wisdom Mike",
+"pos": [
+"LM,LW"
+],
+"ovr": 73,
+"age": 17,
+"nat": "Germany",
+"yr": 2027
+},
+{
+"name": "Kyriani Sabbe",
+"pos": [
+"RB,LB,RM"
+],
+"ovr": 72,
+"age": 21,
+"nat": "Belgium",
+"yr": 2027
+},
+{
+"name": "Carlos Forbs",
+"pos": [
+"LW,RW"
+],
+"ovr": 72,
+"age": 22,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Romeo Vermant",
+"pos": [
+"ST"
+],
+"ovr": 72,
+"age": 22,
+"nat": "Belgium",
+"yr": 2027
+},
+{
+"name": "Hugo Vetlesen",
+"pos": [
+"CDM,RW,CM"
+],
+"ovr": 71,
+"age": 26,
+"nat": "Norway",
+"yr": 2027
+},
+{
+"name": "José Izquierdo",
+"pos": [
+"LM,LW"
+],
+"ovr": 71,
+"age": 29,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Han Beom Lee",
+"pos": [
+"CB"
+],
+"ovr": 71,
+"age": 24,
+"nat": "Korea Republic",
+"yr": 2027
+},
+{
+"name": "Hugo Siquet",
+"pos": [
+"RB,RWB"
+],
+"ovr": 70,
+"age": 23,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Mamadou Diakhon",
+"pos": [
+"RM,RW,LM"
+],
+"ovr": 70,
+"age": 20,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Nordin Jackers",
+"pos": [
+"GK"
+],
+"ovr": 70,
+"age": 28,
+"nat": "Belgium",
+"yr": 2027
+},
+{
+"name": "Jorne Spileers",
+"pos": [
+"CB,RB,CM"
+],
+"ovr": 69,
+"age": 21,
+"nat": "Belgium",
+"yr": 2027
+},
+{
+"name": "Lynnt Audoor",
+"pos": [
+"CDM,CM"
+],
+"ovr": 67,
+"age": 22,
+"nat": "Belgium",
+"yr": 2027
+},
+{
+"name": "Cisse Sandra",
+"pos": [
+"ST,RM,CAM"
+],
+"ovr": 66,
+"age": 22,
+"nat": "Belgium",
+"yr": 2027
+},
+{
+"name": "Tibo Persyn",
+"pos": [
+"RW,RM,RB"
+],
+"ovr": 66,
+"age": 20,
+"nat": "Belgium",
+"yr": 2027
+},
+{
+"name": "Vince Osuji",
+"pos": [
+"CB"
+],
+"ovr": 65,
+"age": 20,
+"nat": "Nigeria",
+"yr": 2027
+},
+{
+"name": "Daniel Pérez",
+"pos": [
+"ST"
+],
+"ovr": 65,
+"age": 21,
+"nat": "Venezuela",
+"yr": 2027
+},
+{
+"name": "Shion Homma",
+"pos": [
+"LM,LW,CAM"
+],
+"ovr": 65,
+"age": 23,
+"nat": "Japan",
+"yr": 2027
+},
+{
+"name": "Shandre Campbell",
+"pos": [
+"LW,RW,LM"
+],
+"ovr": 65,
+"age": 20,
+"nat": "South Africa",
+"yr": 2027
+},
+{
+"name": "Alejandro  Torres",
+"pos": [
+"CM,CAM,CDM"
+],
+"ovr": 65,
+"age": 20,
+"nat": "Spain",
+"yr": 2027
+},
+{
+"name": "Víctor Barberá Romero",
+"pos": [
+"ST,RW"
+],
+"ovr": 64,
+"age": 20,
+"nat": "Spain",
+"yr": 2027
+},
+{
+"name": "Andre Garcia",
+"pos": [
+"LB,LM,LW"
+],
+"ovr": 63,
+"age": 18,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "Dani van den Heuvel",
+"pos": [
+"GK"
+],
+"ovr": 62,
+"age": 23,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Andrej Vasović",
+"pos": [
+"ST"
+],
+"ovr": 62,
+"age": 18,
+"nat": "Switzerland",
+"yr": 2027
+}
+]
+},
+"Real Betis": {
+"country": "Spain",
+"pot": 2,
+"players": [
+{
+"name": "Isco",
+"pos": [
+"CAM,LM,CM"
+],
+"ovr": 84,
+"age": 34,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Pablo Fornals",
+"pos": [
+"CM,CAM,CDM"
+],
+"ovr": 81,
+"age": 30,
+"nat": "Spain",
+"yr": 2027
+},
+{
+"name": "Giovani Lo Celso",
+"pos": [
+"CAM,RM"
+],
+"ovr": 81,
+"age": 30,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Antony",
+"pos": [
+"RM,RW"
+],
+"ovr": 81,
+"age": 26,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Dani Ceballos",
+"pos": [
+"CM,CDM,CAM"
+],
+"ovr": 80,
+"age": 29,
+"nat": "Spain",
+"yr": 2027
+},
+{
+"name": "Troy Parrott",
+"pos": [
+"ST"
+],
+"ovr": 80,
+"age": 24,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Abdessamad Ezzalzouli",
+"pos": [
+"LM"
+],
+"ovr": 80,
+"age": 24,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Juan Camilo Hernández",
+"pos": [
+"ST"
+],
+"ovr": 79,
+"age": 27,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Álvaro Valles",
+"pos": [
+"GK"
+],
+"ovr": 79,
+"age": 28,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Marc Roca",
+"pos": [
+"CDM,CM"
+],
+"ovr": 78,
+"age": 29,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Rodrigo Sánchez Rodríguez",
+"pos": [
+"LM,RM,CAM"
+],
+"ovr": 78,
+"age": 25,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Natan",
+"pos": [
+"CB,LB"
+],
+"ovr": 78,
+"age": 25,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Álvaro  Fernández",
+"pos": [
+"CM,CAM,LM"
+],
+"ovr": 77,
+"age": 29,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Fran García",
+"pos": [
+"LB"
+],
+"ovr": 77,
+"age": 26,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Vitor Roque",
+"pos": [
+"ST,RW,LW"
+],
+"ovr": 77,
+"age": 20,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Valentín Gómez",
+"pos": [
+"CB,LB,CDM"
+],
+"ovr": 76,
+"age": 23,
+"nat": "Argentina",
+"yr": 2027
+},
+{
+"name": "Héctor Bellerín",
+"pos": [
+"RB,RM"
+],
+"ovr": 76,
+"age": 31,
+"nat": "Spain",
+"yr": 2027
+},
+{
+"name": "Arnau Tenas",
+"pos": [
+"GK"
+],
+"ovr": 75,
+"age": 25,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Nelson Deossa",
+"pos": [
+"CDM,CM,CAM"
+],
+"ovr": 75,
+"age": 26,
+"nat": "Colombia",
+"yr": 2027
+},
+{
+"name": "Junior Firpo",
+"pos": [
+"LB,LWB"
+],
+"ovr": 74,
+"age": 29,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Facundo Bernal",
+"pos": [
+"CDM,CM"
+],
+"ovr": 73,
+"age": 20,
+"nat": "Uruguay",
+"yr": 2027
+},
+{
+"name": "Pablo García Fernández",
+"pos": [
+"RM,LM"
+],
+"ovr": 70,
+"age": 20,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Ángel Ortiz Monterrey",
+"pos": [
+"RB,RM"
+],
+"ovr": 70,
+"age": 21,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Félix Martí Garreta",
+"pos": [
+"CB"
+],
+"ovr": 67,
+"age": 21,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Antonio Marchena Millán",
+"pos": [
+"CM,CAM"
+],
+"ovr": 63,
+"age": 20,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Daniel Pérez Guerrero",
+"pos": [
+"CM,CAM"
+],
+"ovr": 63,
+"age": 20,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Aitor Gismera Monge",
+"pos": [
+"CM,CDM"
+],
+"ovr": 63,
+"age": 22,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Manuel Morillo León",
+"pos": [
+"ST,RM,LM"
+],
+"ovr": 62,
+"age": 20,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Manuel González Pallarés",
+"pos": [
+"GK"
+],
+"ovr": 62,
+"age": 19,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Miguel Ángel Sanz Campos",
+"pos": [
+"GK"
+],
+"ovr": 60,
+"age": 21,
+"nat": null,
+"yr": 2027
+}
+]
+},
+"PSV": {
+"country": "Netherlands",
+"pot": 2,
+"players": [
+{
+"name": "Ivan Perišić",
+"pos": [
+"LWB,LM"
+],
+"ovr": 81,
+"age": 37,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Mauro Junior",
+"pos": [
+"LB,CDM,RB,LM"
+],
+"ovr": 80,
+"age": 27,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Filip Kostić",
+"pos": [
+"LM,LWB"
+],
+"ovr": 80,
+"age": 33,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Sergiño Dest",
+"pos": [
+"RB,RM,LB"
+],
+"ovr": 79,
+"age": 25,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Jerdy Schouten",
+"pos": [
+"CDM,CM"
+],
+"ovr": 79,
+"age": 29,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "L. Geertruida",
+"pos": [
+"CB,RB,CDM,RM"
+],
+"ovr": 78,
+"age": 25,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Eran Zahavi",
+"pos": [
+"CAM,LM,RM,ST"
+],
+"ovr": 78,
+"age": 34,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Alassane Pléa",
+"pos": [
+"CAM,ST,LM"
+],
+"ovr": 78,
+"age": 33,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Guus Til",
+"pos": [
+"CM,CAM"
+],
+"ovr": 77,
+"age": 28,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Dennis Man",
+"pos": [
+"RM,LM"
+],
+"ovr": 77,
+"age": 27,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Matěj Kovář",
+"pos": [
+"GK"
+],
+"ovr": 77,
+"age": 26,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Kodai Sano",
+"pos": [
+"CDM,CM"
+],
+"ovr": 77,
+"age": 22,
+"nat": "Japan",
+"yr": 2027
+},
+{
+"name": "Sven Mijnans",
+"pos": [
+"CAM,CM"
+],
+"ovr": 76,
+"age": 26,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Ryan Flamingo",
+"pos": [
+"CB"
+],
+"ovr": 76,
+"age": 23,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Rick Karsdorp",
+"pos": [
+"RM,RWB,RB"
+],
+"ovr": 76,
+"age": 30,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Ricardo Pepi",
+"pos": [
+"ST"
+],
+"ovr": 76,
+"age": 23,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Yarek Gąsiorowski",
+"pos": [
+"CB,LB"
+],
+"ovr": 76,
+"age": 21,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "André Ramalho Silva",
+"pos": [
+"CB,CDM"
+],
+"ovr": 75,
+"age": 32,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Paul Wanner",
+"pos": [
+"CAM,RM"
+],
+"ovr": 75,
+"age": 20,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Armando Obispo",
+"pos": [
+"CB"
+],
+"ovr": 74,
+"age": 27,
+"nat": "Curacao",
+"yr": 2027
+},
+{
+"name": "Ibrahim Afellay",
+"pos": [
+"CAM,CM,LM,RM"
+],
+"ovr": 74,
+"age": 34,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Ruben van Bommel",
+"pos": [
+"LW,LM"
+],
+"ovr": 74,
+"age": 21,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Sami Ouaissa",
+"pos": [
+"RW,LW"
+],
+"ovr": 74,
+"age": 21,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Esmir Bajraktarević",
+"pos": [
+"RW,RM"
+],
+"ovr": 72,
+"age": 21,
+"nat": "Bosnia and Herzegovina",
+"yr": 2027
+},
+{
+"name": "Couhaib Driouech",
+"pos": [
+"LW,LM"
+],
+"ovr": 72,
+"age": 24,
+"nat": "Morocco",
+"yr": 2027
+},
+{
+"name": "Kiliann Sildillia",
+"pos": [
+"RB,CB"
+],
+"ovr": 72,
+"age": 24,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Adamo Nagalo",
+"pos": [
+"CB"
+],
+"ovr": 72,
+"age": 23,
+"nat": "Burkina Faso",
+"yr": 2027
+},
+{
+"name": "Isaac Babadi",
+"pos": [
+"CAM,CM,LW"
+],
+"ovr": 71,
+"age": 21,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Jason van Duiven",
+"pos": [
+"ST"
+],
+"ovr": 65,
+"age": 20,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Robin van Duiven",
+"pos": [
+"ST"
+],
+"ovr": 64,
+"age": 20,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Luis Felipe Hungria Martins",
+"pos": [
+"CB"
+],
+"ovr": 62,
+"age": 20,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Joël van den Berg",
+"pos": [
+"CM,CAM"
+],
+"ovr": 62,
+"age": 19,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Noah Fernandez",
+"pos": [
+"CAM,LW,CM"
+],
+"ovr": 61,
+"age": 18,
+"nat": "Belgium",
+"yr": 2027
+},
+{
+"name": "Wessel Kuhn",
+"pos": [
+"CB,LB"
+],
+"ovr": 61,
+"age": 19,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Michael Bresser",
+"pos": [
+"CB,RB"
+],
+"ovr": 60,
+"age": 18,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Youri Roulaux",
+"pos": [
+"GK"
+],
+"ovr": 59,
+"age": 21,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Tijn Daverveld",
+"pos": [
+"CB"
+],
+"ovr": 58,
+"age": 20,
+"nat": "Netherlands",
+"yr": 2027
+}
+]
+},
+"Feyenoord": {
+"country": "Netherlands",
+"pot": 3,
+"players": [
+{
+"name": "Tsuyoshi Watanabe",
+"pos": [
+"CB"
+],
+"ovr": 77,
+"age": 29,
+"nat": "Japan",
+"yr": 2027
+},
+{
+"name": "Luciano Valente",
+"pos": [
+"CM,CAM,CDM"
+],
+"ovr": 77,
+"age": 22,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Charles Vanhoutte",
+"pos": [
+"CDM,CM"
+],
+"ovr": 77,
+"age": 27,
+"nat": "Belgium",
+"yr": 2027
+},
+{
+"name": "Sem Steijn",
+"pos": [
+"CAM,CM"
+],
+"ovr": 77,
+"age": 24,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Givairo Read",
+"pos": [
+"RB,RM,RWB"
+],
+"ovr": 76,
+"age": 20,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Anis Hadj-Moussa",
+"pos": [
+"RW,RM"
+],
+"ovr": 76,
+"age": 24,
+"nat": "Algeria",
+"yr": 2027
+},
+{
+"name": "Mika Mármol",
+"pos": [
+"CB,LB"
+],
+"ovr": 76,
+"age": 25,
+"nat": "Spain",
+"yr": 2027
+},
+{
+"name": "Jeremiah St. Juste",
+"pos": [
+"CB,RB"
+],
+"ovr": 75,
+"age": 29,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Oussama Targhalline",
+"pos": [
+"CM,CDM"
+],
+"ovr": 75,
+"age": 24,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Reiss Nelson",
+"pos": [
+"RM,LM,RW"
+],
+"ovr": 75,
+"age": 26,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "Thomas Beelen",
+"pos": [
+"CB"
+],
+"ovr": 74,
+"age": 25,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Jordan Bos",
+"pos": [
+"LB,LW,RM,LM"
+],
+"ovr": 74,
+"age": 23,
+"nat": "Australia",
+"yr": 2027
+},
+{
+"name": "Jakub Moder",
+"pos": [
+"CM,CDM,CAM"
+],
+"ovr": 74,
+"age": 27,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Gijs Smal",
+"pos": [
+"LB,CM,CDM,LM"
+],
+"ovr": 73,
+"age": 28,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Bart Nieuwkoop",
+"pos": [
+"RB,RW,CM"
+],
+"ovr": 73,
+"age": 30,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Casper Tengstedt",
+"pos": [
+"ST"
+],
+"ovr": 73,
+"age": 26,
+"nat": "Denmark",
+"yr": 2027
+},
+{
+"name": "Jordan Lotomba",
+"pos": [
+"RB"
+],
+"ovr": 73,
+"age": 27,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Javier López Carballo",
+"pos": [
+"LB,LM"
+],
+"ovr": 73,
+"age": 24,
+"nat": "Spain",
+"yr": 2027
+},
+{
+"name": "Mats Deijl",
+"pos": [
+"RB,CDM"
+],
+"ovr": 72,
+"age": 28,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Joris Mathijsen",
+"pos": [
+"CB"
+],
+"ovr": 72,
+"age": 35,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Tjark Ernst",
+"pos": [
+"GK"
+],
+"ovr": 72,
+"age": 23,
+"nat": "Germany",
+"yr": 2027
+},
+{
+"name": "Gonçalo Oscar Albuquerque Borges",
+"pos": [
+"RW,LW,RM"
+],
+"ovr": 71,
+"age": 25,
+"nat": "Portugal",
+"yr": 2027
+},
+{
+"name": "Neraysho Kasanwirjo",
+"pos": [
+"CB,RB,CDM"
+],
+"ovr": 68,
+"age": 24,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Malcolm Jeng",
+"pos": [
+"CB"
+],
+"ovr": 65,
+"age": 21,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Ayoub Ouarghi",
+"pos": [
+"CAM,LW,CM"
+],
+"ovr": 62,
+"age": 18,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Keyennu Lont",
+"pos": [
+"RW"
+],
+"ovr": 61,
+"age": 21,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Shaqueel van Persie",
+"pos": [
+"ST"
+],
+"ovr": 61,
+"age": 19,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Thijs Jansen",
+"pos": [
+"GK"
+],
+"ovr": 60,
+"age": 21,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Mannou Berger",
+"pos": [
+"GK"
+],
+"ovr": 59,
+"age": 21,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Jivayno Zinhagel",
+"pos": [
+"LW,LM"
+],
+"ovr": 59,
+"age": 17,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Sem Valk",
+"pos": [
+"CB"
+],
+"ovr": 57,
+"age": 20,
+"nat": "Netherlands",
+"yr": 2027
+}
+]
+},
+"Lille": {
+"country": "France",
+"pot": 3,
+"players": [
+{
+"name": "Alexsandro  Ribeiro",
+"pos": [
+"CB"
+],
+"ovr": 79,
+"age": 26,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Ayase Ueda",
+"pos": [
+"ST"
+],
+"ovr": 78,
+"age": 27,
+"nat": "Japan",
+"yr": 2027
+},
+{
+"name": "Berke Özer",
+"pos": [
+"GK"
+],
+"ovr": 78,
+"age": 26,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "Hákon Haraldsson",
+"pos": [
+"CAM,LM"
+],
+"ovr": 78,
+"age": 23,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Nabil Bentaleb",
+"pos": [
+"CDM,CM"
+],
+"ovr": 77,
+"age": 31,
+"nat": "Algeria",
+"yr": 2027
+},
+{
+"name": "Olivier Giroud",
+"pos": [
+"ST"
+],
+"ovr": 77,
+"age": 39,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Gaëtan Perrin",
+"pos": [
+"RM,LM"
+],
+"ovr": 77,
+"age": 30,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Maurits Kjaergaard",
+"pos": [
+"CM,CDM,CAM"
+],
+"ovr": 76,
+"age": 23,
+"nat": "Denmark",
+"yr": 2027
+},
+{
+"name": "Romain Perraud",
+"pos": [
+"LB"
+],
+"ovr": 76,
+"age": 28,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Osame Sahraoui",
+"pos": [
+"LM,LW"
+],
+"ovr": 76,
+"age": 25,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Hamza Igamane",
+"pos": [
+"ST,CAM"
+],
+"ovr": 75,
+"age": 23,
+"nat": "Morocco",
+"yr": 2027
+},
+{
+"name": "Tiago Carvalho Santos",
+"pos": [
+"RB"
+],
+"ovr": 75,
+"age": 23,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Nathan Ngoy",
+"pos": [
+"CB"
+],
+"ovr": 75,
+"age": 23,
+"nat": "Belgium",
+"yr": 2027
+},
+{
+"name": "Dilane Bakwa",
+"pos": [
+"RM,RW"
+],
+"ovr": 75,
+"age": 23,
+"nat": "France",
+"yr": 2027
+},
+{
+"name": "Ngal'ayel Mukau",
+"pos": [
+"CDM,CM"
+],
+"ovr": 74,
+"age": 21,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Leonardo Cesar Jardim",
+"pos": [
+"GK"
+],
+"ovr": 73,
+"age": 28,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Adam Ounas",
+"pos": [
+"RM,ST"
+],
+"ovr": 73,
+"age": 27,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Arnaud Bodart",
+"pos": [
+"GK"
+],
+"ovr": 73,
+"age": 28,
+"nat": "Belgium",
+"yr": 2027
+},
+{
+"name": "Başar Önal",
+"pos": [
+"LM,RM,LW"
+],
+"ovr": 73,
+"age": 21,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "Calvin Verdonk",
+"pos": [
+"LB,CB,LM"
+],
+"ovr": 72,
+"age": 29,
+"nat": "Indonesia",
+"yr": 2027
+},
+{
+"name": "Ethan Mbappé",
+"pos": [
+"CM,RM"
+],
+"ovr": 72,
+"age": 19,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Tanguy Nianzou",
+"pos": [
+"CB"
+],
+"ovr": 71,
+"age": 24,
+"nat": "France",
+"yr": 2027
+},
+{
+"name": "Noah Edjouma",
+"pos": [
+"RM"
+],
+"ovr": 68,
+"age": 20,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "L. Srdanovic",
+"pos": [
+"RB"
+],
+"ovr": 66,
+"age": 19,
+"nat": "Switzerland",
+"yr": 2027
+},
+{
+"name": "Maxima Goffi",
+"pos": [
+"CB,RB"
+],
+"ovr": 64,
+"age": 18,
+"nat": "France",
+"yr": 2027
+},
+{
+"name": "Aaron Malouda",
+"pos": [
+"CAM"
+],
+"ovr": 62,
+"age": 19,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Ismail Bouleghcha",
+"pos": [
+"RB"
+],
+"ovr": 61,
+"age": 18,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Fadiga Ouattara",
+"pos": [
+"ST"
+],
+"ovr": 60,
+"age": 20,
+"nat": "France",
+"yr": 2027
+}
+]
+},
+"Bodø/Glimt": {
+"country": "Norway",
+"pot": 3,
+"players": [
+{
+"name": "Patrick Berg",
+"pos": [
+"CM"
+],
+"ovr": 80,
+"age": 28,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Jens Petter Hauge",
+"pos": [
+"LM,RM"
+],
+"ovr": 78,
+"age": 26,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Nikita Haikin",
+"pos": [
+"GK"
+],
+"ovr": 77,
+"age": 30,
+"nat": "Russia",
+"yr": 2027
+},
+{
+"name": "Håkon Evjen",
+"pos": [
+"CM,RM,CDM"
+],
+"ovr": 75,
+"age": 26,
+"nat": "Norway",
+"yr": 2027
+},
+{
+"name": "Fredrik Bjørkan",
+"pos": [
+"LB"
+],
+"ovr": 75,
+"age": 27,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Fredrik Sjøvold",
+"pos": [
+"RB,RM"
+],
+"ovr": 71,
+"age": 22,
+"nat": "Norway",
+"yr": 2027
+},
+{
+"name": "J. Kitolano",
+"pos": [
+"CDM,CM"
+],
+"ovr": 71,
+"age": 24,
+"nat": "Norway",
+"yr": 2027
+},
+{
+"name": "Joel Mvuka",
+"pos": [
+"RM,RB"
+],
+"ovr": 71,
+"age": 23,
+"nat": "Norway",
+"yr": 2027
+},
+{
+"name": "Michal Tomič",
+"pos": [
+"RB,RM"
+],
+"ovr": 70,
+"age": 26,
+"nat": "Slovakia",
+"yr": 2027
+},
+{
+"name": "Ole Didrik Blomberg",
+"pos": [
+"RW,LW,ST,RM"
+],
+"ovr": 69,
+"age": 26,
+"nat": "Norway",
+"yr": 2027
+},
+{
+"name": "Villads Nielsen",
+"pos": [
+"CB"
+],
+"ovr": 67,
+"age": 21,
+"nat": "Denmark",
+"yr": 2027
+},
+{
+"name": "Sondre Auklend",
+"pos": [
+"RW,CM,CAM,RM"
+],
+"ovr": 66,
+"age": 23,
+"nat": "Norway",
+"yr": 2027
+},
+{
+"name": "Isak Dybvik Määttä",
+"pos": [
+"RW,LW,LB,RM"
+],
+"ovr": 66,
+"age": 24,
+"nat": "Norway",
+"yr": 2027
+},
+{
+"name": "Magnus Riisnæs",
+"pos": [
+"RW,RB,RM"
+],
+"ovr": 65,
+"age": 21,
+"nat": "Norway",
+"yr": 2027
+},
+{
+"name": "Daniel Bassi",
+"pos": [
+"LW,RW,LB,LM"
+],
+"ovr": 64,
+"age": 21,
+"nat": "Norway",
+"yr": 2027
+},
+{
+"name": "Oscar Forsmo Kapskarmo",
+"pos": [
+"ST"
+],
+"ovr": 62,
+"age": 25,
+"nat": "Norway",
+"yr": 2027
+},
+{
+"name": "José Vitor dos Santos",
+"pos": [
+"LW"
+],
+"ovr": 62,
+"age": 24,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Mikkel Bro Hansen",
+"pos": [
+"ST"
+],
+"ovr": 60,
+"age": 17,
+"nat": "Denmark",
+"yr": 2027
+},
+{
+"name": "Samuel Burakovsky",
+"pos": [
+"LW,RW,LM"
+],
+"ovr": 59,
+"age": 23,
+"nat": "Sweden",
+"yr": 2027
+},
+{
+"name": "Lucas Kubr",
+"pos": [
+"LB"
+],
+"ovr": 57,
+"age": 20,
+"nat": "Czechia",
+"yr": 2027
+},
+{
+"name": "Isak Sjong",
+"pos": [
+"GK"
+],
+"ovr": 56,
+"age": 19,
+"nat": "Norway",
+"yr": 2027
+},
+{
+"name": "Marcus Andersen",
+"pos": [
+"GK"
+],
+"ovr": 56,
+"age": 22,
+"nat": "Norway",
+"yr": 2027
+},
+{
+"name": "Brynjar Johnsplass",
+"pos": [
+"RB"
+],
+"ovr": 54,
+"age": 19,
+"nat": "Norway",
+"yr": 2027
+},
+{
+"name": "Kent Malic Swaleh",
+"pos": [
+"RW"
+],
+"ovr": 50,
+"age": 19,
+"nat": "Norway",
+"yr": 2027
+}
+]
+},
+"Napoli": {
+"country": "Italy",
+"pot": 3,
+"players": [
+{
+"name": "Kevin De Bruyne",
+"pos": [
+"CM,CAM"
+],
+"ovr": 86,
+"age": 35,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Scott McTominay",
+"pos": [
+"CM,CDM"
+],
+"ovr": 86,
+"age": 29,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Giovanni Di Lorenzo",
+"pos": [
+"RB,CB"
+],
+"ovr": 83,
+"age": 32,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "André-Franck Zambo Anguissa",
+"pos": [
+"CM,CDM"
+],
+"ovr": 83,
+"age": 30,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Amir Rrahmani",
+"pos": [
+"CB"
+],
+"ovr": 83,
+"age": 32,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Alessandro Buongiorno",
+"pos": [
+"CB"
+],
+"ovr": 82,
+"age": 27,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Matteo Politano",
+"pos": [
+"RW,RM"
+],
+"ovr": 81,
+"age": 32,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "David Neres",
+"pos": [
+"LW,LM,RM"
+],
+"ovr": 81,
+"age": 29,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Leonardo Spinazzola",
+"pos": [
+"LM,LB"
+],
+"ovr": 80,
+"age": 33,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Vanja Milinković-Savić",
+"pos": [
+"GK"
+],
+"ovr": 79,
+"age": 29,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Rasmus Højlund",
+"pos": [
+"ST"
+],
+"ovr": 79,
+"age": 23,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Sam Beukema",
+"pos": [
+"CB"
+],
+"ovr": 78,
+"age": 27,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Mathías Olivera",
+"pos": [
+"LB"
+],
+"ovr": 77,
+"age": 28,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Alisson",
+"pos": [
+"LW,RW,CAM,LM"
+],
+"ovr": 76,
+"age": 23,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Rafael Marín",
+"pos": [
+"CB"
+],
+"ovr": 76,
+"age": 24,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Benoît Badiashile",
+"pos": [
+"CB"
+],
+"ovr": 76,
+"age": 25,
+"nat": "France",
+"yr": 2027
+},
+{
+"name": "Billy Gilmour",
+"pos": [
+"CM,CDM"
+],
+"ovr": 75,
+"age": 25,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Lorenzo Lucca",
+"pos": [
+"ST"
+],
+"ovr": 75,
+"age": 25,
+"nat": "Italy",
+"yr": 2027
+},
+{
+"name": "Pasquale Mazzocchi",
+"pos": [
+"RM,LM,RB"
+],
+"ovr": 71,
+"age": 30,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Costantino Favasuli",
+"pos": [
+"RM,LM,LB,RB"
+],
+"ovr": 71,
+"age": 22,
+"nat": "Italy",
+"yr": 2027
+},
+{
+"name": "Giovane Santana",
+"pos": [
+"ST,RW,RM,CAM"
+],
+"ovr": 69,
+"age": 22,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Antonio Vergara",
+"pos": [
+"RW,RM,CAM"
+],
+"ovr": 67,
+"age": 23,
+"nat": "Italy",
+"yr": 2027
+},
+{
+"name": "Nikita Contini",
+"pos": [
+"GK"
+],
+"ovr": 67,
+"age": 30,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Hubert Idasiak",
+"pos": [
+"GK"
+],
+"ovr": 55,
+"age": 22,
+"nat": null,
+"yr": 2027
+}
+]
+},
+"Leipzig": {
+"country": "Germany",
+"pot": 3,
+"players": [
+{
+"name": "Willi Orban",
+"pos": [
+"CB"
+],
+"ovr": 83,
+"age": 33,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "David Raum",
+"pos": [
+"LB,LM"
+],
+"ovr": 83,
+"age": 28,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Christopher Nkunku",
+"pos": [
+"CAM,LM,ST"
+],
+"ovr": 81,
+"age": 28,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Christoph Baumgartner",
+"pos": [
+"CAM,ST,CM"
+],
+"ovr": 81,
+"age": 26,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Castello Lukeba",
+"pos": [
+"CB"
+],
+"ovr": 81,
+"age": 23,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Benjamin Henrichs",
+"pos": [
+"RB,RM,LB"
+],
+"ovr": 80,
+"age": 29,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Nicolas Seiwald",
+"pos": [
+"CDM,CM,CB"
+],
+"ovr": 80,
+"age": 25,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Rômulo José Cardoso",
+"pos": [
+"ST"
+],
+"ovr": 78,
+"age": 24,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Antonio Nusa",
+"pos": [
+"LM,CAM,LW"
+],
+"ovr": 78,
+"age": 21,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Neil El Aynaoui",
+"pos": [
+"CM,CDM"
+],
+"ovr": 78,
+"age": 24,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Arthur Vermeeren",
+"pos": [
+"CM,CDM"
+],
+"ovr": 77,
+"age": 21,
+"nat": "Belgium",
+"yr": 2027
+},
+{
+"name": "Maarten Vandevoordt",
+"pos": [
+"GK"
+],
+"ovr": 77,
+"age": 24,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Johan Bakayoko",
+"pos": [
+"RW,RM"
+],
+"ovr": 77,
+"age": 23,
+"nat": "Belgium",
+"yr": 2027
+},
+{
+"name": "Rocco Reitz",
+"pos": [
+"CM,CDM,RM"
+],
+"ovr": 77,
+"age": 24,
+"nat": "Germany",
+"yr": 2027
+},
+{
+"name": "Ørjan Nyland",
+"pos": [
+"GK"
+],
+"ovr": 76,
+"age": 35,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Maxim Estève",
+"pos": [
+"CB"
+],
+"ovr": 76,
+"age": 24,
+"nat": "France",
+"yr": 2027
+},
+{
+"name": "Brajan Gruda",
+"pos": [
+"CAM,RM"
+],
+"ovr": 75,
+"age": 22,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Assan Ouédraogo",
+"pos": [
+"CAM,CM"
+],
+"ovr": 74,
+"age": 20,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Ezechiel Banzuzi",
+"pos": [
+"CM,CDM,CAM"
+],
+"ovr": 73,
+"age": 21,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Marc Guiu",
+"pos": [
+"ST"
+],
+"ovr": 73,
+"age": 20,
+"nat": "Spain",
+"yr": 2027
+},
+{
+"name": "Andrija Maksimović",
+"pos": [
+"RW,CAM,CM,RM"
+],
+"ovr": 71,
+"age": 19,
+"nat": "Serbia",
+"yr": 2027
+},
+{
+"name": "Max Finkgräfe",
+"pos": [
+"LB,LM,CM"
+],
+"ovr": 70,
+"age": 22,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Tidiam Gomis",
+"pos": [
+"LM,RM,ST"
+],
+"ovr": 70,
+"age": 19,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Suleman Sani",
+"pos": [
+"LW,LM"
+],
+"ovr": 68,
+"age": 19,
+"nat": "Nigeria",
+"yr": 2027
+},
+{
+"name": "Ayodele Thomas",
+"pos": [
+"LW,ST,LM"
+],
+"ovr": 64,
+"age": 18,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Viggo Gebel",
+"pos": [
+"CAM,LM,RM"
+],
+"ovr": 63,
+"age": 18,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Lionel Voufack",
+"pos": [
+"LB,LM,CB"
+],
+"ovr": 61,
+"age": 17,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Julius Pfennig",
+"pos": [
+"CB"
+],
+"ovr": 59,
+"age": 19,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Samba Konaté",
+"pos": [
+"ST"
+],
+"ovr": 59,
+"age": 17,
+"nat": "France",
+"yr": 2027
+},
+{
+"name": "Fabian Eutinger",
+"pos": [
+"GK"
+],
+"ovr": 57,
+"age": 18,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Daniel Krasucki",
+"pos": [
+"ST,CAM"
+],
+"ovr": 57,
+"age": 19,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Oskar Preil",
+"pos": [
+"GK"
+],
+"ovr": 56,
+"age": 19,
+"nat": null,
+"yr": 2027
+}
+]
+},
+"Villarreal": {
+"country": "Spain",
+"pot": 3,
+"players": [
+{
+"name": "Alberto Moleiro",
+"pos": [
+"LM,CAM,LW"
+],
+"ovr": 82,
+"age": 22,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Péter Gulácsi",
+"pos": [
+"GK"
+],
+"ovr": 81,
+"age": 36,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Ayoze Pérez",
+"pos": [
+"LM,ST,CAM"
+],
+"ovr": 81,
+"age": 32,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Nicolas Pépé",
+"pos": [
+"RM,ST,RW"
+],
+"ovr": 81,
+"age": 31,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Gerard Moreno",
+"pos": [
+"ST,RW,CAM"
+],
+"ovr": 81,
+"age": 34,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Pape Gueye",
+"pos": [
+"CM,CDM"
+],
+"ovr": 80,
+"age": 27,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Juan Foyth",
+"pos": [
+"RB,CB"
+],
+"ovr": 79,
+"age": 28,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Georges Mikautadze",
+"pos": [
+"ST"
+],
+"ovr": 79,
+"age": 25,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Sergi Cardona",
+"pos": [
+"LB"
+],
+"ovr": 79,
+"age": 26,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Santiago  Veiga",
+"pos": [
+"CM,CDM"
+],
+"ovr": 79,
+"age": 29,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Renato  Veiga",
+"pos": [
+"CB,CDM"
+],
+"ovr": 78,
+"age": 22,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Santiago Mouriño",
+"pos": [
+"CB,RB"
+],
+"ovr": 78,
+"age": 24,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Luiz  Júnior",
+"pos": [
+"GK"
+],
+"ovr": 78,
+"age": 25,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Logan Costa",
+"pos": [
+"CB"
+],
+"ovr": 77,
+"age": 25,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Tajon Buchanan",
+"pos": [
+"RM,RB"
+],
+"ovr": 76,
+"age": 27,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Diego José Conde Alcolado",
+"pos": [
+"GK"
+],
+"ovr": 76,
+"age": 27,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Alfonso González Martínez",
+"pos": [
+"RM,ST"
+],
+"ovr": 75,
+"age": 27,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Pau Navarro",
+"pos": [
+"CB,RB"
+],
+"ovr": 74,
+"age": 21,
+"nat": "Spain",
+"yr": 2027
+},
+{
+"name": "Alex Freeman",
+"pos": [
+"RB,CM"
+],
+"ovr": 73,
+"age": 21,
+"nat": "United States",
+"yr": 2027
+},
+{
+"name": "Tani Oluwaseyi",
+"pos": [
+"ST"
+],
+"ovr": 71,
+"age": 26,
+"nat": "Canada",
+"yr": 2027
+},
+{
+"name": "Nathan-Dylan Saliba",
+"pos": [
+"CM,CAM,CDM"
+],
+"ovr": 70,
+"age": 22,
+"nat": "Canada",
+"yr": 2027
+},
+{
+"name": "Rubén Gómez Peris",
+"pos": [
+"GK"
+],
+"ovr": 63,
+"age": 24,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Carlos Macià Coves",
+"pos": [
+"CM,CDM"
+],
+"ovr": 62,
+"age": 17,
+"nat": "Spain",
+"yr": 2027
+},
+{
+"name": "Enrique Bartual González",
+"pos": [
+"GK"
+],
+"ovr": 61,
+"age": 22,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Daniel Budesca López",
+"pos": [
+"RB"
+],
+"ovr": 60,
+"age": 18,
+"nat": null,
+"yr": 2027
+}
+]
+},
+"Fenerbahçe": {
+"country": "Turkey",
+"pot": 3,
+"players": [
+{
+"name": "N'Golo Kanté",
+"pos": [
+"CDM,CM"
+],
+"ovr": 84,
+"age": 35,
+"nat": "France",
+"yr": 2027
+},
+{
+"name": "Mason Greenwood",
+"pos": [
+"CAM,RM,ST"
+],
+"ovr": 83,
+"age": 24,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Romelu Lukaku",
+"pos": [
+"ST"
+],
+"ovr": 83,
+"age": 33,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Ederson",
+"pos": [
+"GK"
+],
+"ovr": 83,
+"age": 32,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Dušan Tadić",
+"pos": [
+"CAM,LW,RW"
+],
+"ovr": 82,
+"age": 36,
+"nat": "Serbia",
+"yr": 2027
+},
+{
+"name": "Nathan Aké",
+"pos": [
+"CB,LB,CDM"
+],
+"ovr": 82,
+"age": 31,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Mattéo Guendouzi",
+"pos": [
+"CM,CDM"
+],
+"ovr": 82,
+"age": 27,
+"nat": "France",
+"yr": 2027
+},
+{
+"name": "Milan Škriniar",
+"pos": [
+"CB"
+],
+"ovr": 81,
+"age": 31,
+"nat": "Slovakia",
+"yr": 2027
+},
+{
+"name": "Vedat Muriqi",
+"pos": [
+"ST"
+],
+"ovr": 81,
+"age": 32,
+"nat": "Kosovo",
+"yr": 2027
+},
+{
+"name": "Marco Asensio",
+"pos": [
+"CAM,RW,CM"
+],
+"ovr": 80,
+"age": 30,
+"nat": "Spain",
+"yr": 2027
+},
+{
+"name": "Kerem Aktürkoğlu",
+"pos": [
+"LW,LM,ST"
+],
+"ovr": 79,
+"age": 27,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "Diego Ribas da Cunha",
+"pos": [
+"CAM,LM"
+],
+"ovr": 79,
+"age": 31,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Nélson Cabral Semedo",
+"pos": [
+"RB,RM"
+],
+"ovr": 78,
+"age": 32,
+"nat": "Portugal",
+"yr": 2027
+},
+{
+"name": "İsmail Yüksek",
+"pos": [
+"CDM,CM"
+],
+"ovr": 77,
+"age": 27,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "Emre Belözoğlu",
+"pos": [
+"CM,CDM"
+],
+"ovr": 77,
+"age": 39,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "C. Ünder",
+"pos": [
+"RM,RW"
+],
+"ovr": 77,
+"age": 28,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "Mert Günok",
+"pos": [
+"GK"
+],
+"ovr": 75,
+"age": 37,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "Luan Peres Petroni",
+"pos": [
+"LB,CB"
+],
+"ovr": 75,
+"age": 30,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Çağlar Söyüncü",
+"pos": [
+"CB"
+],
+"ovr": 75,
+"age": 30,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "İrfan Can Kahveci",
+"pos": [
+"RM,CM,RW"
+],
+"ovr": 74,
+"age": 30,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "Nene Dorgeles",
+"pos": [
+"RW,LW,RM"
+],
+"ovr": 74,
+"age": 23,
+"nat": "Mali",
+"yr": 2027
+},
+{
+"name": "Oğuz Aydın",
+"pos": [
+"LW,RW,RM,LM"
+],
+"ovr": 74,
+"age": 25,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "Levent Mercan",
+"pos": [
+"LB,CM,LM"
+],
+"ovr": 73,
+"age": 25,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "Archie Brown",
+"pos": [
+"LB,LM"
+],
+"ovr": 73,
+"age": 24,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "Rodrigo Nascimento França",
+"pos": [
+"CB"
+],
+"ovr": 72,
+"age": 30,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Ognjen Mimović",
+"pos": [
+"RB,RM"
+],
+"ovr": 70,
+"age": 21,
+"nat": "Serbia",
+"yr": 2027
+},
+{
+"name": "Yiğit Efe Demir",
+"pos": [
+"CB,RB"
+],
+"ovr": 64,
+"age": 21,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "Bora Aydınlık",
+"pos": [
+"LW,CAM,ST"
+],
+"ovr": 61,
+"age": 20,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "Oytun Özdoğan",
+"pos": [
+"GK"
+],
+"ovr": 60,
+"age": 23,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "Ertuğrul Çetin",
+"pos": [
+"GK"
+],
+"ovr": 60,
+"age": 22,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "Ali Demirbilek",
+"pos": [
+"LW,RW,LM"
+],
+"ovr": 56,
+"age": 17,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "Eyüp Akcan",
+"pos": [
+"CM"
+],
+"ovr": 55,
+"age": 19,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "Barış Sungur",
+"pos": [
+"ST"
+],
+"ovr": 54,
+"age": 19,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "Furkan Onur Akyüz",
+"pos": [
+"GK"
+],
+"ovr": 53,
+"age": 19,
+"nat": "Türkiye",
+"yr": 2027
+}
+]
+},
+"Shakhtar": {
+"country": "Ukraine",
+"pot": 3,
+"players": [
+{
+"name": "Artem Bondarenko",
+"pos": [
+"CAM,CM,CDM"
+],
+"ovr": 77,
+"age": 25,
+"nat": "Ukraine",
+"yr": 2027
+},
+{
+"name": "Mykola Matviienko",
+"pos": [
+"CB,LB,RB"
+],
+"ovr": 77,
+"age": 30,
+"nat": "Ukraine",
+"yr": 2027
+},
+{
+"name": "Valeriy Bondar",
+"pos": [
+"CB,RB,LB"
+],
+"ovr": 75,
+"age": 27,
+"nat": "Ukraine",
+"yr": 2027
+},
+{
+"name": "Pedro Victor Delmino da Silva",
+"pos": [
+"RM,CAM,LW,RW"
+],
+"ovr": 74,
+"age": 28,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Dmytro Riznyk",
+"pos": [
+"GK"
+],
+"ovr": 74,
+"age": 27,
+"nat": "Ukraine",
+"yr": 2027
+},
+{
+"name": "Alan Patrick Lourenço",
+"pos": [
+"CAM,CDM"
+],
+"ovr": 72,
+"age": 30,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Pedro Henrique Azevedo Pereira",
+"pos": [
+"LB,LM,RB"
+],
+"ovr": 72,
+"age": 23,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Dmytro Kryskiv",
+"pos": [
+"CM,CDM"
+],
+"ovr": 72,
+"age": 25,
+"nat": "Ukraine",
+"yr": 2027
+},
+{
+"name": "Yukhym Konoplia",
+"pos": [
+"RB,RM,LB"
+],
+"ovr": 72,
+"age": 26,
+"nat": "Ukraine",
+"yr": 2027
+},
+{
+"name": "Vinícius Tobías da Silva",
+"pos": [
+"RB"
+],
+"ovr": 71,
+"age": 22,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Bruno Ferreira Bonfim",
+"pos": [
+"ST"
+],
+"ovr": 71,
+"age": 33,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Kauã Elias Nogueira",
+"pos": [
+"ST"
+],
+"ovr": 71,
+"age": 20,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Newerton Martins da Silva",
+"pos": [
+"LW,LM"
+],
+"ovr": 70,
+"age": 21,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Eguinaldo de Sousa Lemos",
+"pos": [
+"LM,LW,ST"
+],
+"ovr": 70,
+"age": 21,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Marlon Gomes Claudino",
+"pos": [
+"CM,CAM,CDM"
+],
+"ovr": 70,
+"age": 22,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Alisson Santana Lopes da Fonseca",
+"pos": [
+"RW,CAM,LW,RM"
+],
+"ovr": 70,
+"age": 20,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Irakli Azarov",
+"pos": [
+"LB,LM,LW"
+],
+"ovr": 70,
+"age": 24,
+"nat": "Georgia",
+"yr": 2027
+},
+{
+"name": "Andriy Totovytskyi",
+"pos": [
+"CAM,RM"
+],
+"ovr": 69,
+"age": 30,
+"nat": "Ukraine",
+"yr": 2027
+},
+{
+"name": "Maryan Shved",
+"pos": [
+"RW,ST,LW"
+],
+"ovr": 69,
+"age": 28,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Viktor Korniienko",
+"pos": [
+"LB,LM"
+],
+"ovr": 67,
+"age": 27,
+"nat": "Ukraine",
+"yr": 2027
+},
+{
+"name": "Alaa Ghram",
+"pos": [
+"CB,CDM,CM"
+],
+"ovr": 67,
+"age": 24,
+"nat": "Tunisia",
+"yr": 2027
+},
+{
+"name": "Luca Oliveira Meirelles",
+"pos": [
+"ST,LW"
+],
+"ovr": 66,
+"age": 19,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Isaque Severino Silva",
+"pos": [
+"CAM,CM"
+],
+"ovr": 66,
+"age": 19,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Neven Djurasek",
+"pos": [
+"CDM,CM"
+],
+"ovr": 66,
+"age": 24,
+"nat": "Croatia",
+"yr": 2027
+},
+{
+"name": "Oleg Ocheretko",
+"pos": [
+"CAM,CM"
+],
+"ovr": 66,
+"age": 23,
+"nat": "Ukraine",
+"yr": 2027
+},
+{
+"name": "Viktor Tsukanov",
+"pos": [
+"CM,CAM,RM,CDM"
+],
+"ovr": 65,
+"age": 20,
+"nat": "Ukraine",
+"yr": 2027
+},
+{
+"name": "Maryan Faryna",
+"pos": [
+"CB,LB,RB"
+],
+"ovr": 65,
+"age": 22,
+"nat": "Ukraine",
+"yr": 2027
+},
+{
+"name": "Dmytro Topalov",
+"pos": [
+"LB,LM"
+],
+"ovr": 64,
+"age": 26,
+"nat": "Ukraine",
+"yr": 2027
+},
+{
+"name": "Vladyslav Vakula",
+"pos": [
+"LW,ST"
+],
+"ovr": 63,
+"age": 24,
+"nat": "Ukraine",
+"yr": 2027
+},
+{
+"name": "Andriy Kulakov",
+"pos": [
+"ST"
+],
+"ovr": 62,
+"age": 24,
+"nat": "Ukraine",
+"yr": 2027
+},
+{
+"name": "Khusrav Toirov",
+"pos": [
+"LW,RW,ST,LM"
+],
+"ovr": 62,
+"age": 21,
+"nat": "Tajikistan",
+"yr": 2027
+},
+{
+"name": "Denys Tvardovskyi",
+"pos": [
+"GK"
+],
+"ovr": 61,
+"age": 23,
+"nat": "Ukraine",
+"yr": 2027
+},
+{
+"name": "Tymur Puzankov",
+"pos": [
+"GK"
+],
+"ovr": 60,
+"age": 23,
+"nat": "Ukraine",
+"yr": 2027
+},
+{
+"name": "Eduard Kozik",
+"pos": [
+"CB,RB"
+],
+"ovr": 59,
+"age": 20,
+"nat": "Ukraine",
+"yr": 2027
+}
+]
+},
+"Galatasaray": {
+"country": "Turkey",
+"pot": 3,
+"players": [
+{
+"name": "Victor Osimhen",
+"pos": [
+"ST"
+],
+"ovr": 87,
+"age": 27,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Rafael Leão",
+"pos": [
+"LW,LM"
+],
+"ovr": 84,
+"age": 27,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Lucas Torreira",
+"pos": [
+"CDM,CM"
+],
+"ovr": 82,
+"age": 30,
+"nat": "Uruguay",
+"yr": 2027
+},
+{
+"name": "Davinson Sánchez",
+"pos": [
+"CB"
+],
+"ovr": 81,
+"age": 30,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Leroy Sané",
+"pos": [
+"RM,LM,RW"
+],
+"ovr": 81,
+"age": 30,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Abdülkerim Bardakcı",
+"pos": [
+"CB"
+],
+"ovr": 80,
+"age": 31,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "Uğurcan Çakır",
+"pos": [
+"GK"
+],
+"ovr": 80,
+"age": 30,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "Gabriel Sara",
+"pos": [
+"CM,CAM,RM,CDM"
+],
+"ovr": 80,
+"age": 27,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Barış Yılmaz",
+"pos": [
+"LM,RM,ST,LW"
+],
+"ovr": 80,
+"age": 26,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "İlkay Gündoğan",
+"pos": [
+"CM,CDM,CAM"
+],
+"ovr": 80,
+"age": 35,
+"nat": "Germany",
+"yr": 2027
+},
+{
+"name": "Yunus Akgün",
+"pos": [
+"RM,CAM,LM,RW"
+],
+"ovr": 79,
+"age": 25,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "Mario Lemina",
+"pos": [
+"CDM,CM"
+],
+"ovr": 78,
+"age": 32,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Wilfried Singo",
+"pos": [
+"CB,RB"
+],
+"ovr": 78,
+"age": 25,
+"nat": "Côte d'Ivoire",
+"yr": 2027
+},
+{
+"name": "Mariano Ferreira Filho",
+"pos": [
+"RB,RM"
+],
+"ovr": 77,
+"age": 34,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "El Chadaille Bitshiabu",
+"pos": [
+"CB"
+],
+"ovr": 77,
+"age": 21,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Hakan Şükür",
+"pos": [
+"ST"
+],
+"ovr": 77,
+"age": 36,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "Lesley Ugochukwu",
+"pos": [
+"CDM,CM,CAM"
+],
+"ovr": 76,
+"age": 22,
+"nat": "France",
+"yr": 2027
+},
+{
+"name": "Ismail Jakobs",
+"pos": [
+"LB,LM,LWB"
+],
+"ovr": 75,
+"age": 26,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Eren Elmalı",
+"pos": [
+"LB,LM"
+],
+"ovr": 75,
+"age": 25,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "Carlos Cuesta",
+"pos": [
+"CB"
+],
+"ovr": 71,
+"age": 27,
+"nat": "Colombia",
+"yr": 2027
+},
+{
+"name": "Metehan Baltacı",
+"pos": [
+"CB,RB"
+],
+"ovr": 66,
+"age": 23,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "Siraçhan Nas",
+"pos": [
+"CAM,CM"
+],
+"ovr": 64,
+"age": 24,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "Arda Ünyay",
+"pos": [
+"CB,RB"
+],
+"ovr": 64,
+"age": 19,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "Can Güner",
+"pos": [
+"RW,RM,CAM"
+],
+"ovr": 63,
+"age": 18,
+"nat": "Argentina",
+"yr": 2027
+},
+{
+"name": "Gökdeniz Gürpüz",
+"pos": [
+"CM,CAM,CDM"
+],
+"ovr": 60,
+"age": 20,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "Baran Aksaka",
+"pos": [
+"CDM,CM"
+],
+"ovr": 60,
+"age": 23,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "İsmail Çipe",
+"pos": [
+"GK"
+],
+"ovr": 60,
+"age": 27,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "Beknaz Almazbekov",
+"pos": [
+"LW"
+],
+"ovr": 59,
+"age": 19,
+"nat": "Kyrgyz Republic",
+"yr": 2027
+},
+{
+"name": "Ada Yüzgeç",
+"pos": [
+"ST"
+],
+"ovr": 57,
+"age": 17,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "Ali Yeşilyurt",
+"pos": [
+"CB"
+],
+"ovr": 57,
+"age": 19,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "Baran Demiroğlu",
+"pos": [
+"ST"
+],
+"ovr": 57,
+"age": 20,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "Işık Kaan Arslan",
+"pos": [
+"CB"
+],
+"ovr": 56,
+"age": 22,
+"nat": "Türkiye",
+"yr": 2027
+},
+{
+"name": "Berk Balaban",
+"pos": [
+"GK"
+],
+"ovr": 56,
+"age": 24,
+"nat": "Türkiye",
+"yr": 2027
+}
+]
+},
+"Slavia Praha": {
+"country": "Czechia",
+"pot": 4,
+"players": [
+{
+"name": "Oscar Dorley",
+"pos": [
+"CDM,CM,LM"
+],
+"ovr": 78,
+"age": 27,
+"nat": "Liberia",
+"yr": 2027
+},
+{
+"name": "Jindřich Staněk",
+"pos": [
+"GK"
+],
+"ovr": 76,
+"age": 30,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Tomáš Holeš",
+"pos": [
+"CB,CDM"
+],
+"ovr": 76,
+"age": 33,
+"nat": "Czechia",
+"yr": 2027
+},
+{
+"name": "Vasil Kušej",
+"pos": [
+"LW,RW,CAM,LM"
+],
+"ovr": 76,
+"age": 26,
+"nat": "Czechia",
+"yr": 2027
+},
+{
+"name": "Tomáš Chorý",
+"pos": [
+"ST"
+],
+"ovr": 75,
+"age": 31,
+"nat": "Czechia",
+"yr": 2027
+},
+{
+"name": "Igoh Ogbu",
+"pos": [
+"CB"
+],
+"ovr": 75,
+"age": 26,
+"nat": "Nigeria",
+"yr": 2027
+},
+{
+"name": "David Zima",
+"pos": [
+"CB"
+],
+"ovr": 75,
+"age": 25,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Mojmír Chytil",
+"pos": [
+"ST"
+],
+"ovr": 74,
+"age": 27,
+"nat": "Czechia",
+"yr": 2027
+},
+{
+"name": "David Jurásek",
+"pos": [
+"LB,LM"
+],
+"ovr": 73,
+"age": 25,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "David Douděra",
+"pos": [
+"RM,RB,RW"
+],
+"ovr": 73,
+"age": 28,
+"nat": "Czechia",
+"yr": 2027
+},
+{
+"name": "Ewerton Paixão da Silva",
+"pos": [
+"LM,RM"
+],
+"ovr": 73,
+"age": 26,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Aleš Mandous",
+"pos": [
+"GK"
+],
+"ovr": 73,
+"age": 33,
+"nat": "Czechia",
+"yr": 2027
+},
+{
+"name": "Ivan Schranz",
+"pos": [
+"LM,RW,LW"
+],
+"ovr": 71,
+"age": 32,
+"nat": "Slovakia",
+"yr": 2027
+},
+{
+"name": "Eduardo Gonzaga Mendes Santos",
+"pos": [
+"CB,RB"
+],
+"ovr": 71,
+"age": 25,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Michal Beran",
+"pos": [
+"CAM,CM"
+],
+"ovr": 69,
+"age": 20,
+"nat": "Czechia",
+"yr": 2027
+},
+{
+"name": "Jan Stejskal",
+"pos": [
+"GK"
+],
+"ovr": 69,
+"age": 27,
+"nat": "Czechia",
+"yr": 2027
+},
+{
+"name": "Muhamed Tijani",
+"pos": [
+"ST"
+],
+"ovr": 68,
+"age": 25,
+"nat": "Nigeria",
+"yr": 2027
+},
+{
+"name": "Petr Hronek",
+"pos": [
+"CAM,CDM"
+],
+"ovr": 68,
+"age": 30,
+"nat": "Czechia",
+"yr": 2027
+},
+{
+"name": "Lukáš Vorlický",
+"pos": [
+"LM,CAM"
+],
+"ovr": 68,
+"age": 24,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "João Felipe Estevam Aguiar",
+"pos": [
+"LW,RW"
+],
+"ovr": 65,
+"age": 20,
+"nat": "Brazil",
+"yr": 2027
+},
+{
+"name": "Ange Caumenan N'Guessan",
+"pos": [
+"CB,RB"
+],
+"ovr": 65,
+"age": 21,
+"nat": "France",
+"yr": 2027
+},
+{
+"name": "Bolu Ogungbayi",
+"pos": [
+"LW,ST,RW"
+],
+"ovr": 64,
+"age": 20,
+"nat": "Nigeria",
+"yr": 2027
+}
+]
+},
+"Slovan Bratislava": {
+"country": "Slovakia",
+"pot": 4,
+"players": [
+{
+"name": "Nino Marcelli",
+"pos": [
+"RW"
+],
+"ovr": 72,
+"age": 21,
+"nat": "Slovakia",
+"yr": "est"
+},
+{
+"name": "Andraž Šporar",
+"pos": [
+"ST"
+],
+"ovr": 72,
+"age": 32,
+"nat": "Slovenia",
+"yr": "est"
+},
+{
+"name": "Aleksandar Popović",
+"pos": [
+"GK"
+],
+"ovr": 69,
+"age": 30,
+"nat": "Serbia",
+"yr": "est"
+},
+{
+"name": "Mykola Kukharevych",
+"pos": [
+"ST"
+],
+"ovr": 69,
+"age": 25,
+"nat": "Ukraine",
+"yr": "est"
+},
+{
+"name": "Kevin Wimmer",
+"pos": [
+"CB"
+],
+"ovr": 68,
+"age": 34,
+"nat": "Austria",
+"yr": "est"
+},
+{
+"name": "Peter Pokorný",
+"pos": [
+"CM"
+],
+"ovr": 68,
+"age": 25,
+"nat": "Slovakia",
+"yr": "est"
+},
+{
+"name": "Rahim Ibrahim",
+"pos": [
+"CDM"
+],
+"ovr": 68,
+"age": 23,
+"nat": "Ghana",
+"yr": "est"
+},
+{
+"name": "Cristian Martínez",
+"pos": [
+"CAM"
+],
+"ovr": 68,
+"age": 26,
+"nat": "Panama",
+"yr": "est"
+},
+{
+"name": "Tigran Barseghyan",
+"pos": [
+"LW"
+],
+"ovr": 68,
+"age": 31,
+"nat": "Armenia",
+"yr": "est"
+},
+{
+"name": "Samuel Kozlovský",
+"pos": [
+"CB"
+],
+"ovr": 67,
+"age": 24,
+"nat": "Slovakia",
+"yr": "est"
+},
+{
+"name": "Svetozar Marković",
+"pos": [
+"CB"
+],
+"ovr": 67,
+"age": 23,
+"nat": "Serbia",
+"yr": "est"
+},
+{
+"name": "César Blackman",
+"pos": [
+"RB"
+],
+"ovr": 67,
+"age": 28,
+"nat": "Panama",
+"yr": "est"
+},
+{
+"name": "Alen Mustafić",
+"pos": [
+"CM"
+],
+"ovr": 67,
+"age": 26,
+"nat": "Bosnia and Herzegovina",
+"yr": "est"
+},
+{
+"name": "Danylo Ihnatenko",
+"pos": [
+"CM"
+],
+"ovr": 67,
+"age": 27,
+"nat": "Ukraine",
+"yr": "est"
+},
+{
+"name": "Alasana Yirajang",
+"pos": [
+"ST"
+],
+"ovr": 67,
+"age": 24,
+"nat": "Gambia",
+"yr": "est"
+},
+{
+"name": "Kenan Bajrić",
+"pos": [
+"CB"
+],
+"ovr": 66,
+"age": 27,
+"nat": "Slovenia",
+"yr": "est"
+},
+{
+"name": "Jurij Medveděv",
+"pos": [
+"CB"
+],
+"ovr": 66,
+"age": 25,
+"nat": "Czechia",
+"yr": "est"
+},
+{
+"name": "Sandro Cruz",
+"pos": [
+"LB"
+],
+"ovr": 66,
+"age": 23,
+"nat": "Angola",
+"yr": "est"
+},
+{
+"name": "Artur Gajdoš",
+"pos": [
+"CM"
+],
+"ovr": 66,
+"age": 26,
+"nat": "Slovakia",
+"yr": "est"
+},
+{
+"name": "Daiki Matsuoka",
+"pos": [
+"CM"
+],
+"ovr": 66,
+"age": 24,
+"nat": "Japan",
+"yr": "est"
+},
+{
+"name": "Leo Hofstädter",
+"pos": [
+"CM"
+],
+"ovr": 65,
+"age": 27,
+"nat": "Slovakia",
+"yr": "est"
+},
+{
+"name": "Matúš Macík",
+"pos": [
+"GK"
+],
+"ovr": 63,
+"age": 24,
+"nat": "Slovakia",
+"yr": "est"
+}
+],
+"source": "Wikipedia ŠK Slovan Bratislava squad table (as of 16 Sep 2026, page last edited 13 Dec 2026) + UEFA.com 2026/27 CL squad page for cross-check. Ages and ratings are ESTIMATES (ages from memory, not on page; Transfermarkt blocked)."
+},
+"Stuttgart": {
+"country": "Germany",
+"pot": 4,
+"players": [
+{
+"name": "Angelo Stiller",
+"pos": [
+"CDM,CM"
+],
+"ovr": 83,
+"age": 25,
+"nat": "Germany",
+"yr": 2027
+},
+{
+"name": "Maximilian Mittelstädt",
+"pos": [
+"LB,LM"
+],
+"ovr": 83,
+"age": 29,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Deniz Undav",
+"pos": [
+"ST,CAM"
+],
+"ovr": 82,
+"age": 29,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Ermedin Demirović",
+"pos": [
+"ST"
+],
+"ovr": 80,
+"age": 28,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Julian Chabot",
+"pos": [
+"CB"
+],
+"ovr": 80,
+"age": 28,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Jamie Leweling",
+"pos": [
+"RM,RW,ST"
+],
+"ovr": 78,
+"age": 25,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Bilal El Khannouss",
+"pos": [
+"CAM"
+],
+"ovr": 78,
+"age": 22,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Chris Führich",
+"pos": [
+"LM,LW,CAM"
+],
+"ovr": 77,
+"age": 28,
+"nat": "Germany",
+"yr": 2027
+},
+{
+"name": "Tiago  Tomás",
+"pos": [
+"LW,LM,ST"
+],
+"ovr": 76,
+"age": 24,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Josha Vagnoman",
+"pos": [
+"RB,RM"
+],
+"ovr": 75,
+"age": 25,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Lorenz Assignon",
+"pos": [
+"RB,RM"
+],
+"ovr": 75,
+"age": 26,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Dan-Axel Zagadou",
+"pos": [
+"CB"
+],
+"ovr": 74,
+"age": 27,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Badredine Bouanani",
+"pos": [
+"CAM,RW"
+],
+"ovr": 74,
+"age": 21,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Finn Jeltsch",
+"pos": [
+"CB"
+],
+"ovr": 74,
+"age": 19,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "G. Prömel",
+"pos": [
+"CM,CDM"
+],
+"ovr": 74,
+"age": 31,
+"nat": "Germany",
+"yr": 2027
+},
+{
+"name": "Dženan Pejčinović",
+"pos": [
+"ST"
+],
+"ovr": 74,
+"age": 21,
+"nat": "Germany",
+"yr": 2027
+},
+{
+"name": "Leo Sauer",
+"pos": [
+"LW,LM"
+],
+"ovr": 73,
+"age": 20,
+"nat": "Slovakia",
+"yr": 2027
+},
+{
+"name": "Nikolas Nartey",
+"pos": [
+"CM,CDM,LB"
+],
+"ovr": 73,
+"age": 26,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "José María Andrés Baixauli",
+"pos": [
+"CM,CDM"
+],
+"ovr": 73,
+"age": 21,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Ameen Al Dakhil",
+"pos": [
+"CB"
+],
+"ovr": 72,
+"age": 24,
+"nat": "Belgium",
+"yr": 2027
+},
+{
+"name": "Leonidas Stergiou",
+"pos": [
+"RB,CB,CM"
+],
+"ovr": 72,
+"age": 24,
+"nat": "Switzerland",
+"yr": 2027
+},
+{
+"name": "Luca Jaquez",
+"pos": [
+"CB"
+],
+"ovr": 71,
+"age": 23,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Dennis Seimen",
+"pos": [
+"GK"
+],
+"ovr": 71,
+"age": 20,
+"nat": "Germany",
+"yr": 2027
+},
+{
+"name": "Stefan Drljača",
+"pos": [
+"GK"
+],
+"ovr": 66,
+"age": 27,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Justin Diehl",
+"pos": [
+"LM,ST,LW"
+],
+"ovr": 66,
+"age": 21,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Marius Funk",
+"pos": [
+"GK"
+],
+"ovr": 66,
+"age": 30,
+"nat": "Germany",
+"yr": 2027
+},
+{
+"name": "Jeremy Arévalo Mera",
+"pos": [
+"ST,CAM"
+],
+"ovr": 66,
+"age": 21,
+"nat": "Ecuador",
+"yr": 2027
+},
+{
+"name": "Momo Cissé",
+"pos": [
+"RM,LM"
+],
+"ovr": 60,
+"age": 21,
+"nat": null,
+"yr": 2027
+}
+]
+},
+"AEK Athens": {
+"country": "Greece",
+"pot": 4,
+"players": [
+{
+"name": "Erik Lamela",
+"pos": [
+"RW,CAM"
+],
+"ovr": 78,
+"age": 34,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "O. Zubkov",
+"pos": [
+"RW,CAM,RM"
+],
+"ovr": 78,
+"age": 29,
+"nat": "Ukraine",
+"yr": 2027
+},
+{
+"name": "Thomas Strakosha",
+"pos": [
+"GK"
+],
+"ovr": 77,
+"age": 31,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Luka Jović",
+"pos": [
+"ST"
+],
+"ovr": 77,
+"age": 28,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Lovro Majer",
+"pos": [
+"CAM,CM,RM"
+],
+"ovr": 77,
+"age": 28,
+"nat": "Croatia",
+"yr": 2027
+},
+{
+"name": "K. Kairinen",
+"pos": [
+"CM,CDM"
+],
+"ovr": 76,
+"age": 27,
+"nat": "Finland",
+"yr": 2027
+},
+{
+"name": "Petros Mantalos",
+"pos": [
+"CAM,CM,LM"
+],
+"ovr": 76,
+"age": 34,
+"nat": "Greece",
+"yr": 2027
+},
+{
+"name": "Răzvan Marin",
+"pos": [
+"CM,CDM"
+],
+"ovr": 75,
+"age": 30,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Lazaros Rota",
+"pos": [
+"RB"
+],
+"ovr": 75,
+"age": 28,
+"nat": "Greece",
+"yr": 2027
+},
+{
+"name": "Filipe Bem Relvas",
+"pos": [
+"CB"
+],
+"ovr": 75,
+"age": 26,
+"nat": "Portugal",
+"yr": 2027
+},
+{
+"name": "Aboubakary Koita",
+"pos": [
+"LM,RM,ST,LW"
+],
+"ovr": 75,
+"age": 27,
+"nat": "Mauritania",
+"yr": 2027
+},
+{
+"name": "Kervin Arriaga",
+"pos": [
+"CDM,CM"
+],
+"ovr": 74,
+"age": 28,
+"nat": "Honduras",
+"yr": 2027
+},
+{
+"name": "Cican Stanković",
+"pos": [
+"GK"
+],
+"ovr": 73,
+"age": 32,
+"nat": "Austria",
+"yr": 2027
+},
+{
+"name": "Domagoj Vida",
+"pos": [
+"CB,RB,CDM"
+],
+"ovr": 73,
+"age": 37,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Dereck Kutesa",
+"pos": [
+"RM,RW,LW"
+],
+"ovr": 73,
+"age": 28,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Mijat Gaćinović",
+"pos": [
+"CAM,CM"
+],
+"ovr": 73,
+"age": 31,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "C. Lykogiannis",
+"pos": [
+"LB,LM"
+],
+"ovr": 73,
+"age": 32,
+"nat": "Greece",
+"yr": 2027
+},
+{
+"name": "Ambrósini Salvador",
+"pos": [
+"ST,LW,RW"
+],
+"ovr": 72,
+"age": 23,
+"nat": "Angola",
+"yr": 2027
+},
+{
+"name": "Gerasimos Mitoglou",
+"pos": [
+"CB"
+],
+"ovr": 71,
+"age": 26,
+"nat": "Greece",
+"yr": 2027
+},
+{
+"name": "Stavro Pilo",
+"pos": [
+"LB"
+],
+"ovr": 71,
+"age": 25,
+"nat": "Greece",
+"yr": 2027
+},
+{
+"name": "Stavros Vasilantonopoulos",
+"pos": [
+"RB,RM,LB"
+],
+"ovr": 69,
+"age": 29,
+"nat": "Greece",
+"yr": 2027
+},
+{
+"name": "Theodosis Machairas",
+"pos": [
+"LM"
+],
+"ovr": 68,
+"age": 24,
+"nat": "Greece",
+"yr": 2027
+},
+{
+"name": "Žiga Laci",
+"pos": [
+"CB"
+],
+"ovr": 67,
+"age": 20,
+"nat": "Slovenia",
+"yr": 2027
+},
+{
+"name": "Nassim Hnid",
+"pos": [
+"CB"
+],
+"ovr": 66,
+"age": 24,
+"nat": "Tunisia",
+"yr": 2027
+},
+{
+"name": "Hakim Sahabo",
+"pos": [
+"CDM,CM,CAM"
+],
+"ovr": 65,
+"age": 21,
+"nat": "Rwanda",
+"yr": 2027
+},
+{
+"name": "Vasileios Chatziemmanouil",
+"pos": [
+"GK"
+],
+"ovr": 65,
+"age": 23,
+"nat": "Greece",
+"yr": 2027
+},
+{
+"name": "Vedad Radonja",
+"pos": [
+"RB"
+],
+"ovr": 64,
+"age": 23,
+"nat": "Bosnia and Herzegovina",
+"yr": 2027
+},
+{
+"name": "Alexandros Parras",
+"pos": [
+"LB"
+],
+"ovr": 63,
+"age": 24,
+"nat": "Greece",
+"yr": 2027
+},
+{
+"name": "Petar Karaklajić",
+"pos": [
+"LW,CAM"
+],
+"ovr": 60,
+"age": 21,
+"nat": "Serbia",
+"yr": 2027
+},
+{
+"name": "Konstantinos Roukounakis",
+"pos": [
+"CM,CDM"
+],
+"ovr": 60,
+"age": 20,
+"nat": "Greece",
+"yr": 2027
+},
+{
+"name": "Panagiotis Ginis",
+"pos": [
+"GK"
+],
+"ovr": 60,
+"age": 25,
+"nat": "Greece",
+"yr": 2027
+},
+{
+"name": "Efthymis Christopoulos",
+"pos": [
+"ST"
+],
+"ovr": 59,
+"age": 21,
+"nat": "Greece",
+"yr": 2027
+},
+{
+"name": "Georgios Theocharis",
+"pos": [
+"GK"
+],
+"ovr": 59,
+"age": 22,
+"nat": "Greece",
+"yr": 2027
+},
+{
+"name": "Paris Bampis",
+"pos": [
+"CM,CDM"
+],
+"ovr": 58,
+"age": 21,
+"nat": "Greece",
+"yr": 2027
+}
+]
+},
+"LASK": {
+"country": "Austria",
+"pot": 4,
+"players": [
+{
+"name": "Saša Kalajdžić",
+"pos": [
+null
+],
+"ovr": 73,
+"age": 27,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Moses Usor",
+"pos": [
+null
+],
+"ovr": 71,
+"age": 23,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "João Victor Tornich",
+"pos": [
+null
+],
+"ovr": 70,
+"age": 22,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Xavier Mbuyamba",
+"pos": [
+null
+],
+"ovr": 70,
+"age": 23,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "George Bello",
+"pos": [
+null
+],
+"ovr": 69,
+"age": 23,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Kryštof Daněk",
+"pos": [
+null
+],
+"ovr": 69,
+"age": 22,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Melayro Bogarde",
+"pos": [
+null
+],
+"ovr": 68,
+"age": 23,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Modou Kéba Cissé",
+"pos": [
+null
+],
+"ovr": 68,
+"age": 19,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Lukas Kačavenda",
+"pos": [
+null
+],
+"ovr": 67,
+"age": 22,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Lukas Jungwirth",
+"pos": [
+null
+],
+"ovr": 67,
+"age": 21,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Samuel Adeniran",
+"pos": [
+null
+],
+"ovr": 67,
+"age": 26,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Christoph Lang",
+"pos": [
+null
+],
+"ovr": 66,
+"age": 23,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Jérôme Boateng",
+"pos": [
+null
+],
+"ovr": 65,
+"age": 36,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Alexis Tibidi",
+"pos": [
+null
+],
+"ovr": 65,
+"age": 20,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Bryan Silva Teixeira",
+"pos": [
+"ST,RW,LW,CAM"
+],
+"ovr": 65,
+"age": 24,
+"nat": "Cabo Verde",
+"yr": 2026
+},
+{
+"name": "Adil Taoui",
+"pos": [
+null
+],
+"ovr": 65,
+"age": 22,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Ibrahim Mustapha",
+"pos": [
+null
+],
+"ovr": 65,
+"age": 24,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Patrick Plojer",
+"pos": [
+null
+],
+"ovr": 63,
+"age": 20,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Oumar Sako",
+"pos": [
+null
+],
+"ovr": 63,
+"age": 25,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Enrique Wild",
+"pos": [
+null
+],
+"ovr": 62,
+"age": 21,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Fredy Valencia",
+"pos": [
+null
+],
+"ovr": 61,
+"age": 20,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Stefan Radulovic",
+"pos": [
+null
+],
+"ovr": 61,
+"age": 20,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Cheikne Kébé",
+"pos": [
+null
+],
+"ovr": 59,
+"age": 19,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Luca Wimhofer",
+"pos": [
+null
+],
+"ovr": 56,
+"age": 20,
+"nat": null,
+"yr": 2026
+}
+]
+},
+"Como": {
+"country": "Italy",
+"pot": 4,
+"players": [
+{
+"name": "Nico Paz",
+"pos": [
+"CAM"
+],
+"ovr": 83,
+"age": 21,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Moise Kean",
+"pos": [
+"ST"
+],
+"ovr": 83,
+"age": 26,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Robert Sánchez",
+"pos": [
+"GK"
+],
+"ovr": 80,
+"age": 28,
+"nat": "Spain",
+"yr": 2027
+},
+{
+"name": "Trevoh Chalobah",
+"pos": [
+"CB,RB"
+],
+"ovr": 80,
+"age": 26,
+"nat": "England",
+"yr": 2027
+},
+{
+"name": "Martin Baturina",
+"pos": [
+"CAM,LM,CM"
+],
+"ovr": 79,
+"age": 23,
+"nat": "Croatia",
+"yr": 2027
+},
+{
+"name": "Samuele Ricci",
+"pos": [
+"CM,CDM"
+],
+"ovr": 79,
+"age": 24,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Luis Milla",
+"pos": [
+"CM,CDM"
+],
+"ovr": 79,
+"age": 31,
+"nat": "Spain",
+"yr": 2027
+},
+{
+"name": "Jacobo Ramón",
+"pos": [
+"CB"
+],
+"ovr": 78,
+"age": 21,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Jean Butez",
+"pos": [
+"GK"
+],
+"ovr": 78,
+"age": 31,
+"nat": "France",
+"yr": 2027
+},
+{
+"name": "Nicolas Kühn",
+"pos": [
+"RW,RM,LM"
+],
+"ovr": 77,
+"age": 26,
+"nat": "Germany",
+"yr": 2027
+},
+{
+"name": "Yan  Couto",
+"pos": [
+"RB,RM"
+],
+"ovr": 77,
+"age": 24,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Jesús Rodríguez",
+"pos": [
+"RM,LM"
+],
+"ovr": 77,
+"age": 20,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Tasos Douvikas",
+"pos": [
+"ST"
+],
+"ovr": 76,
+"age": 26,
+"nat": "Greece",
+"yr": 2027
+},
+{
+"name": "Lucas Da Cunha",
+"pos": [
+"CM,CDM,CAM"
+],
+"ovr": 76,
+"age": 25,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Assane Diao",
+"pos": [
+"RM,LM"
+],
+"ovr": 76,
+"age": 20,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Máximo Perrone",
+"pos": [
+"CDM,CM,CB"
+],
+"ovr": 76,
+"age": 23,
+"nat": "Argentina",
+"yr": 2027
+},
+{
+"name": "Marc-Oliver Kempf",
+"pos": [
+"CB"
+],
+"ovr": 75,
+"age": 31,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Ivan Smolčić",
+"pos": [
+"RB"
+],
+"ovr": 75,
+"age": 25,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Willy Kambwala",
+"pos": [
+"CB"
+],
+"ovr": 74,
+"age": 21,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Álex Valle",
+"pos": [
+"LB,LM"
+],
+"ovr": 74,
+"age": 22,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Noel Törnqvist",
+"pos": [
+"GK"
+],
+"ovr": 73,
+"age": 24,
+"nat": "Sweden",
+"yr": 2027
+},
+{
+"name": "Nicholas Gioacchini",
+"pos": [
+"RM,ST"
+],
+"ovr": 71,
+"age": 24,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Alessio Iovine",
+"pos": [
+"RB,RM"
+],
+"ovr": 71,
+"age": 34,
+"nat": "Italy",
+"yr": 2027
+},
+{
+"name": "Jayden Addai",
+"pos": [
+"RM,RW"
+],
+"ovr": 70,
+"age": 20,
+"nat": "Netherlands",
+"yr": 2027
+},
+{
+"name": "Iván Azón",
+"pos": [
+"ST"
+],
+"ovr": 69,
+"age": 23,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Mattia Liberali",
+"pos": [
+"CAM,RW,RM,CM"
+],
+"ovr": 69,
+"age": 19,
+"nat": "Italy",
+"yr": 2027
+},
+{
+"name": "Diamante Crispino",
+"pos": [
+"GK"
+],
+"ovr": 64,
+"age": 21,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Pierre Bolchini",
+"pos": [
+"GK"
+],
+"ovr": 61,
+"age": 26,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Edoardo Pierozzi",
+"pos": [
+"RM"
+],
+"ovr": 61,
+"age": 21,
+"nat": "Italy",
+"yr": 2027
+},
+{
+"name": "Diego Ronco",
+"pos": [
+"CB"
+],
+"ovr": 58,
+"age": 19,
+"nat": "Italy",
+"yr": 2027
+},
+{
+"name": "Racine Ba",
+"pos": [
+"CDM,CM"
+],
+"ovr": 56,
+"age": 20,
+"nat": "Senegal",
+"yr": 2027
+}
+]
+},
+"Lens": {
+"country": "France",
+"pot": 4,
+"players": [
+{
+"name": "Florian Thauvin",
+"pos": [
+"ST,CAM"
+],
+"ovr": 81,
+"age": 33,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Matthieu Udol",
+"pos": [
+"LB"
+],
+"ovr": 80,
+"age": 30,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Robin Risser",
+"pos": [
+"GK"
+],
+"ovr": 78,
+"age": 21,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Jean-Clair Todibo",
+"pos": [
+"CB"
+],
+"ovr": 78,
+"age": 26,
+"nat": "France",
+"yr": 2027
+},
+{
+"name": "Odsonne Édouard",
+"pos": [
+"ST"
+],
+"ovr": 77,
+"age": 28,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Samson Baidoo",
+"pos": [
+"CB"
+],
+"ovr": 76,
+"age": 22,
+"nat": "Austria",
+"yr": 2027
+},
+{
+"name": "Saud Abdulhamid",
+"pos": [
+"RB"
+],
+"ovr": 76,
+"age": 26,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Ismaëlo Ganiou",
+"pos": [
+"CB,RB,RM"
+],
+"ovr": 75,
+"age": 21,
+"nat": "Burkina Faso",
+"yr": 2027
+},
+{
+"name": "Amadou Haidara",
+"pos": [
+"CM,CDM"
+],
+"ovr": 75,
+"age": 28,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Michael Cuisance",
+"pos": [
+"CM,RM,CAM"
+],
+"ovr": 75,
+"age": 26,
+"nat": "France",
+"yr": 2027
+},
+{
+"name": "Franjo Ivanović",
+"pos": [
+"ST,CAM"
+],
+"ovr": 74,
+"age": 22,
+"nat": "Croatia",
+"yr": 2027
+},
+{
+"name": "Thorgan Hazard",
+"pos": [
+"CAM,LW,RW,CM"
+],
+"ovr": 74,
+"age": 33,
+"nat": "Belgium",
+"yr": 2027
+},
+{
+"name": "Abdallah Sima",
+"pos": [
+"LW,LM"
+],
+"ovr": 73,
+"age": 25,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Rayan Fofana",
+"pos": [
+"ST"
+],
+"ovr": 72,
+"age": 20,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Michał Skóraś",
+"pos": [
+"LM,RM,LW"
+],
+"ovr": 72,
+"age": 26,
+"nat": "Poland",
+"yr": 2027
+},
+{
+"name": "Yacine Titraoui",
+"pos": [
+"CDM,CAM,CM"
+],
+"ovr": 72,
+"age": 22,
+"nat": "Algeria",
+"yr": 2027
+},
+{
+"name": "Andrija Bulatović",
+"pos": [
+"CM,CDM"
+],
+"ovr": 71,
+"age": 19,
+"nat": "Montenegro",
+"yr": 2027
+},
+{
+"name": "Maik Nawrocki",
+"pos": [
+"CB"
+],
+"ovr": 70,
+"age": 25,
+"nat": "Poland",
+"yr": 2027
+},
+{
+"name": "Kyllian Antonio",
+"pos": [
+"CB"
+],
+"ovr": 66,
+"age": 18,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Keny Mbala",
+"pos": [
+"CB"
+],
+"ovr": 62,
+"age": 20,
+"nat": "France",
+"yr": 2027
+},
+{
+"name": "Mamadou Camara",
+"pos": [
+"CM"
+],
+"ovr": 62,
+"age": 22,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Nolan Bonte",
+"pos": [
+"LW"
+],
+"ovr": 62,
+"age": 20,
+"nat": "France",
+"yr": 2027
+},
+{
+"name": "Adam Oudjani",
+"pos": [
+"CAM"
+],
+"ovr": 61,
+"age": 20,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Boubakar Camara",
+"pos": [
+"LW,RW"
+],
+"ovr": 58,
+"age": 20,
+"nat": null,
+"yr": 2027
+},
+{
+"name": "Valentino Lesieur",
+"pos": [
+"GK"
+],
+"ovr": 58,
+"age": 19,
+"nat": null,
+"yr": 2027
+}
+]
+},
+"Viking": {
+"country": "Norway",
+"pot": 4,
+"players": [
+{
+"name": "Joe Bell",
+"pos": [
+null
+],
+"ovr": 75,
+"age": 26,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Henrik Falchener",
+"pos": [
+null
+],
+"ovr": 69,
+"age": 22,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Henrik Heggheim",
+"pos": [
+null
+],
+"ovr": 69,
+"age": 24,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Edvin Austbø",
+"pos": [
+null
+],
+"ovr": 69,
+"age": 20,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Martin Ove Roseth",
+"pos": [
+null
+],
+"ovr": 68,
+"age": 26,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Steinþór Freyr Þorsteinsson",
+"pos": [
+null
+],
+"ovr": 67,
+"age": 30,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Claes Phillip Kronberg",
+"pos": [
+null
+],
+"ovr": 66,
+"age": 30,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Simen Kvia-Egeskog",
+"pos": [
+null
+],
+"ovr": 66,
+"age": 22,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Herman Haugen",
+"pos": [
+null
+],
+"ovr": 65,
+"age": 25,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Samúel Kári Friðjónsson",
+"pos": [
+null
+],
+"ovr": 65,
+"age": 26,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Jošt Urbančič",
+"pos": [
+null
+],
+"ovr": 64,
+"age": 23,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Viljar Helland Vevatne",
+"pos": [
+null
+],
+"ovr": 64,
+"age": 30,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Hilmir Rafn Mikaelsson",
+"pos": [
+null
+],
+"ovr": 63,
+"age": 21,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Vetle Auklend",
+"pos": [
+null
+],
+"ovr": 62,
+"age": 20,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Magnus Rugland Ree",
+"pos": [
+null
+],
+"ovr": 60,
+"age": 21,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Kasper Sætherbø",
+"pos": [
+null
+],
+"ovr": 59,
+"age": 20,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Kelvin Frimpong",
+"pos": [
+null
+],
+"ovr": 58,
+"age": 17,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Kristoffer Paulsen",
+"pos": [
+null
+],
+"ovr": 57,
+"age": 20,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Jefferson de Souza",
+"pos": [
+null
+],
+"ovr": 55,
+"age": 24,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Sebastian S. Henriksen",
+"pos": [
+null
+],
+"ovr": 54,
+"age": 19,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Jesper Fiksdal",
+"pos": [
+null
+],
+"ovr": 53,
+"age": 18,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Vebjørn Hagen",
+"pos": [
+"LB"
+],
+"ovr": 53,
+"age": 19,
+"nat": "Norway",
+"yr": 2026
+},
+{
+"name": "Felix Taraldset",
+"pos": [
+null
+],
+"ovr": 53,
+"age": 17,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Jone Berg",
+"pos": [
+null
+],
+"ovr": 52,
+"age": 18,
+"nat": null,
+"yr": 2026
+},
+{
+"name": "Trym Sølvberg Ur",
+"pos": [
+"GK"
+],
+"ovr": 52,
+"age": 20,
+"nat": "Norway",
+"yr": 2026
+},
+{
+"name": "Jørgen Galta",
+"pos": [
+null
+],
+"ovr": 51,
+"age": 17,
+"nat": null,
+"yr": 2026
+}
+]
+},
+"Sabah": {
+"country": "Azerbaijan",
+"pot": 4,
+"players": [
+{
+"name": "Tymoteusz Puchacz",
+"pos": [
+"LB"
+],
+"ovr": 70,
+"age": 27,
+"nat": "Poland",
+"yr": "est"
+},
+{
+"name": "Carlos Eduardo",
+"pos": [
+"ST"
+],
+"ovr": 70,
+"age": 37,
+"nat": "Brazil",
+"yr": "est"
+},
+{
+"name": "Du Queiroz",
+"pos": [
+"CDM"
+],
+"ovr": 69,
+"age": 23,
+"nat": "Brazil",
+"yr": "est"
+},
+{
+"name": "Kaheem Parris",
+"pos": [
+"LW"
+],
+"ovr": 69,
+"age": 27,
+"nat": "Jamaica",
+"yr": "est"
+},
+{
+"name": "Akim Zedadka",
+"pos": [
+"RB"
+],
+"ovr": 68,
+"age": 31,
+"nat": "Algeria",
+"yr": "est"
+},
+{
+"name": "Ivan Lepinjica",
+"pos": [
+"CM"
+],
+"ovr": 68,
+"age": 27,
+"nat": "Croatia",
+"yr": "est"
+},
+{
+"name": "Younes Lachaab",
+"pos": [
+"RW"
+],
+"ovr": 68,
+"age": 22,
+"nat": "France",
+"yr": "est"
+},
+{
+"name": "Christian Nwachukwu",
+"pos": [
+"ST"
+],
+"ovr": 68,
+"age": 25,
+"nat": "Nigeria",
+"yr": "est"
+},
+{
+"name": "Amin Ramazanov",
+"pos": [
+"GK"
+],
+"ovr": 67,
+"age": 30,
+"nat": "Azerbaijan",
+"yr": "est"
+},
+{
+"name": "Erivaldo Almeida",
+"pos": [
+"CB"
+],
+"ovr": 67,
+"age": 28,
+"nat": "Brazil",
+"yr": "est"
+},
+{
+"name": "Veljko Simić",
+"pos": [
+"CM"
+],
+"ovr": 67,
+"age": 28,
+"nat": "Serbia",
+"yr": "est"
+},
+{
+"name": "Rodrigo Fernandes",
+"pos": [
+"CM"
+],
+"ovr": 67,
+"age": 27,
+"nat": "Portugal",
+"yr": "est"
+},
+{
+"name": "Umarali Rakhmonaliev",
+"pos": [
+"CM"
+],
+"ovr": 67,
+"age": 26,
+"nat": "Uzbekistan",
+"yr": "est"
+},
+{
+"name": "Zinédine Ould Khaled",
+"pos": [
+"CM"
+],
+"ovr": 66,
+"age": 27,
+"nat": "France",
+"yr": "est"
+},
+{
+"name": "Aleksey Isayev",
+"pos": [
+"CAM"
+],
+"ovr": 66,
+"age": 31,
+"nat": "Azerbaijan",
+"yr": "est"
+},
+{
+"name": "Orphé Mbina",
+"pos": [
+"ST"
+],
+"ovr": 66,
+"age": 24,
+"nat": "Gabon",
+"yr": "est"
+},
+{
+"name": "Stas Pokatilov",
+"pos": [
+"GK"
+],
+"ovr": 65,
+"age": 32,
+"nat": "Kazakhstan",
+"yr": "est"
+},
+{
+"name": "Aden McCarthy",
+"pos": [
+"CB"
+],
+"ovr": 65,
+"age": 27,
+"nat": "South Africa",
+"yr": "est"
+},
+{
+"name": "Steve Solvet",
+"pos": [
+"CB"
+],
+"ovr": 65,
+"age": 28,
+"nat": "Guadeloupe",
+"yr": "est"
+},
+{
+"name": "Abdulakh Khaybulayev",
+"pos": [
+"CM"
+],
+"ovr": 65,
+"age": 28,
+"nat": "Azerbaijan",
+"yr": "est"
+},
+{
+"name": "Rahman Dashdamirov",
+"pos": [
+"CB"
+],
+"ovr": 64,
+"age": 25,
+"nat": "Azerbaijan",
+"yr": "est"
+},
+{
+"name": "Tellur Mutallimov",
+"pos": [
+"CB"
+],
+"ovr": 64,
+"age": 29,
+"nat": "Azerbaijan",
+"yr": "est"
+}
+],
+"source": "Wikipedia Sabah FK squad table (as of 1 Sep 2026) + UEFA.com 2026/27 CL squad page for cross-check. Ages and ratings are ESTIMATES (ages from memory, not on page; Transfermarkt blocked)."
+}
+}
