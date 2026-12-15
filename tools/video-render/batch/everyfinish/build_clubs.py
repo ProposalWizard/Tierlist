@@ -15,7 +15,7 @@ SPEC={
 'palace':('eng','CRYSTAL PALACE',384,225,None,['Crystal Palace']),'wolves':('eng','WOLVES',380,30,None,['Wolverhampton Wanderers','Wolves']),'burnley':('eng','BURNLEY',379,345,None,['Burnley']),
 'bournemouth':('eng','BOURNEMOUTH',349,0,None,['AFC Bournemouth','Bournemouth']),'brighton':('eng','BRIGHTON',331,215,None,['Brighton & Hove Albion','Brighton and Hove Albion']),'leeds':('eng','LEEDS UNITED',357,225,None,['Leeds United']),
 'brentford':('eng','BRENTFORD',337,0,None,['Brentford']),'forest':('eng','NOTTINGHAM FOREST',393,0,None,['Nottingham Forest']),
-'schalke':('ger','SCHALKE 04',133,225,None,['Schalke 04']),'werder':('ger','WERDER BREMEN',137,130,None,['Werder Bremen']),'gladbach':('ger','BORUSSIA MONCHENGLADBACH',268,140,None,['Borussia Mönchengladbach',"Borussia M'gladbach"]),
+'schalke':('ger','SCHALKE 04',133,225,None,['Schalke 04']),'werder':('ger','WERDER BREMEN',137,130,None,['Werder Bremen']),'gladbach':('ger',"BORUSSIA M'GLADBACH",268,140,None,['Borussia Mönchengladbach',"Borussia M'gladbach"]),
 'stuttgart':('ger','VFB STUTTGART',134,0,None,['VfB Stuttgart']),'frankfurt':('ger','EINTRACHT FRANKFURT',125,0,0,['Eintracht Frankfurt']),'hamburg':('ger','HAMBURGER SV',127,215,None,['Hamburger SV','Hamburg']),
 'hertha':('ger','HERTHA BERLIN',129,220,None,['Hertha BSC','Hertha Berlin']),'koln':('ger','1. FC KOLN',122,0,None,['1. FC Köln','FC Köln','Köln']),
 'atletico':('esp','ATLETICO MADRID',1068,355,None,['Atlético Madrid','Atletico Madrid']),'sevilla':('esp','SEVILLA',243,0,None,['Sevilla']),'villarreal':('esp','VILLARREAL',102,50,None,['Villarreal']),
