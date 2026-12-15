@@ -52,6 +52,8 @@ def face(pid):
         urllib.request.urlretrieve(f"https://cagkgfketucousksgtbk.supabase.co/storage/v1/object/public/tierlist-images/player-portraits/{pid}.png", p)
     return p
 
+COVER_DY = 28   # cover only: badges and title sit this many px lower (Mikey, 15 Dec 2026: "a tiny bit lower")
+CDY = COVER_DY
 NO_GLOW = False
 def ease(x, p=2.2): x = min(1, max(0, x)); return 1 - (1 - x) ** p
 def yc(i): return ROW_Y0 + ROW_STEP * i
@@ -182,9 +184,9 @@ def cover():
     for y in range(0, 440, 90): dg.line([(0, y), (W, y)], fill=GRID, width=2)
     im.alpha_composite(g); d = ImageDraw.Draw(im)
     for nm, cx in ((TA["espn"], W / 2 - 58), (TB["espn"], W / 2 + 58)):
-        d.ellipse([cx - 46, 34, cx + 46, 126], fill=WHITE); b = badge(nm, 74); im.alpha_composite(b, (int(cx - b.width / 2), int(80 - b.height / 2)))
+        d.ellipse([cx - 46, 34 + CDY, cx + 46, 126 + CDY], fill=WHITE); b = badge(nm, 74); im.alpha_composite(b, (int(cx - b.width / 2), int(80 + CDY - b.height / 2)))
     l1 = pp.fit_italic(CFG.get("hook", ["WHICH XI IS", "WORTH MORE?"])[0], 116, WHITE, W - 90, shadow=INK, sw=5); l2 = pp.fit_italic(CFG.get("hook", ["WHICH XI IS", "WORTH MORE?"])[1], 116, (255, 214, 0), W - 90, shadow=INK, sw=5)
-    im.alpha_composite(l1, (int(W / 2 - l1.width / 2), 138)); im.alpha_composite(l2, (int(W / 2 - l2.width / 2), 138 + l1.height - 8))
+    im.alpha_composite(l1, (int(W / 2 - l1.width / 2), 138 + CDY)); im.alpha_composite(l2, (int(W / 2 - l2.width / 2), 138 + CDY + l1.height - 8))
     d = ImageDraw.Draw(im); ty = yc(11) + 4                                 # hide both totals
     for (x0, x1), col, ink in (((200, 520), CITY, NAVY), ((560, 880), CHE, INK_B)):
         d.rounded_rectangle([x0, ty, x1, ty + 120], radius=26, fill=col)
