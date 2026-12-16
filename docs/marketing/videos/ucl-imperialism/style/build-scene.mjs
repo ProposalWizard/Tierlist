@@ -106,18 +106,19 @@ for (const [k, cs] of owners) {
 
 // ---- the war (seed 1) and one good mid-war moment
 const squads = JSON.parse(fs.readFileSync(path.join(here, "../data/squads.json")));
-const clubs = setup(squads), run = runWar(clubs, adj, SEED);
+const managers = JSON.parse(fs.readFileSync(path.join(here, "../data/managers.json")));
+const clubs = setup(squads, managers), run = runWar(clubs, adj, SEED);
 const state = { owner: cells.map((_, i) => i), squad: clubs.map(c => c.squad.map(p => ({ ...p }))), alive: clubs.map(() => true) };
 const lands = id => state.owner.filter(o => o === id).length;
 const snaps = [];
 for (const ev of run.events) {
   const mine = state.owner.map((o, t) => o === ev.att ? t : -1).filter(t => t >= 0);
   const from = mine.filter(t => adj[t].includes(ev.targetLand)).sort((a, b) => Math.hypot(cells[a].cx - cells[ev.targetLand].cx, cells[a].cy - cells[ev.targetLand].cy) - Math.hypot(cells[b].cx - cells[ev.targetLand].cx, cells[b].cy - cells[ev.targetLand].cy))[0];
-  const risk = id => bestXI(state.squad[id]).slice().sort((a, b) => b.ovr - a.ovr).slice(0, 3).map(p => ({ name: p.name, ovr: p.ovr, pos: (p.pos[0] || "").split(",")[0], from: p.from }));
-  const xi = id => bestXI(state.squad[id]).map(p => ({ name: p.name, ovr: p.ovr, pos: p.slot || (p.pos[0] || "").split(",")[0], slot: p.slot, from: p.from })); // the engine's 4-3-3 slots: GK, LB, CB, CB, RB, CM, CM, CM, LW, ST, RW
+  const risk = id => bestXI(state.squad[id], clubs[id].formation).slice().sort((a, b) => b.ovr - a.ovr).slice(0, 3).map(p => ({ name: p.name, ovr: p.ovr, pos: (p.pos[0] || "").split(",")[0], from: p.from }));
+  const xi = id => bestXI(state.squad[id], clubs[id].formation).map(p => ({ name: p.name, ovr: p.ovr, pos: p.slot || (p.pos[0] || "").split(",")[0], slot: p.slot, from: p.from })); // each club's own shape (data/managers.json); every player carries his slot
   snaps.push({ game: ev.turn, n: snaps.length + 1, owner: state.owner.slice(), alive: state.alive.map((a, i) => a ? i : -1).filter(i => i >= 0), att: ev.att, def: ev.def,
     targetLand: ev.targetLand, fromLand: from, homeLand: ev.homeLand, sA: ev.sA, sD: ev.sD, landsAtt: lands(ev.att), landsDef: lands(ev.def), riskAtt: risk(ev.att), riskDef: risk(ev.def),
-    giant: Math.abs(ev.sA - ev.sD) >= RULES.giantKiller, xiAtt: xi(ev.att), xiDef: xi(ev.def) });
+    giant: Math.abs(ev.sA - ev.sD) >= RULES.giantKiller, xiAtt: xi(ev.att), xiDef: xi(ev.def), formAtt: clubs[ev.att].formation, formDef: clubs[ev.def].formation, coachAtt: clubs[ev.att].coach, coachDef: clubs[ev.def].coach });
   for (const t of ev.landsTaken) state.owner[t] = ev.winner; state.alive[ev.loser] = false;
   for (const s of ev.steals) { const i = state.squad[ev.loser].findIndex(p => p.name === s.name && p.from === s.from); if (i >= 0) state.squad[ev.winner].push(...state.squad[ev.loser].splice(i, 1)); }
   if (ev.rebellion) { state.owner[ev.rebellion.club] = ev.rebellion.club; state.alive[ev.rebellion.club] = true; }
@@ -143,7 +144,7 @@ for (const id of [...order, ...cells.map(c => c.id).filter(i => !order.includes(
   colour[id] = d3.color(best).formatHex(); if (order.includes(id)) used.push(colour[id]);
 }
 // hand-set where the club colour clashes with a neighbour's or reads badly on a map
-const HAND = { Roma: "#9b1c31", Stuttgart: "#f6d21f", "Real Madrid": "#f4f1e8", "Man United": "#2a2b33", "Fenerbahçe": "#1d4b8f", "Slavia Praha": "#ef5fa0",
+const HAND = { LASK: "#9aa3b8", Roma: "#9b1c31", Stuttgart: "#f6d21f", "Real Madrid": "#f4f1e8", "Man United": "#2a2b33", "Fenerbahçe": "#1d4b8f", "Slavia Praha": "#ef5fa0",
   Arsenal: "#e8202a", Galatasaray: "#ff7a1a", Sporting: "#0a9a5f", "Club Brugge": "#2f7df0", PSV: "#ff8d85", Lens: "#b7e23a" };
 cells.forEach(c => c.col = HAND[c.key] || colour[c.id]);
 const board = order.map(id => ({ id, lands: moment.owner.filter(o => o === id).length })).slice(0, 5);

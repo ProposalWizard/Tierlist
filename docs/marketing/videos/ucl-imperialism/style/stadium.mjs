@@ -63,6 +63,7 @@ const camAt = (u) => { // a slow crane from the upper tier behind one goal: drif
 const A0 = +flag("from", "0"), A1 = +flag("to", String(N));
 const shots = probe ? [[0, 0], [1, 0.5], [2, 1]] : Array.from({ length: N }, (_, i) => [i, i / (N - 1)]).slice(A0, A1);
 for (const [i, u] of shots) {
+  if (!probe && fs.existsSync(`${out}/stadium/f${String(i).padStart(4, "0")}.png`)) continue; // already drawn
   await page.evaluate(([k, tt]) => { window.__cam = k; window.__virt = tt; }, [camAt(u), 600000 + i * 1000 / 30]);
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
   const f = `${out}/stadium/${probe ? "probe" : "f"}${String(i).padStart(4, "0")}.png`;

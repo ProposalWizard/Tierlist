@@ -41,6 +41,7 @@ function cardU(stage) {
 // The line-up card: one club's XI on a pitch, names and ratings, stolen players marked with the badge they came from.
 function lineupU(stage, which) {
   const m = S.moment, id = which === "def" ? m.def : m.att, xi = which === "def" ? m.xiDef : m.xiAtt, c = club(id), col = brightU(c.col);
+  const form = which === "def" ? m.formDef : m.formAtt, coach = which === "def" ? m.coachDef : m.coachAtt;
   const rating = which === "def" ? (m.sD - (m.homeLand ? 2 : 0)).toFixed(1) : m.sA.toFixed(1);
   pgBg(stage, { beams: 0.7, quiet: true });
   // Any formation, from the XI's slot labels: rows by line (GK, back line, holding, midfield, behind the striker, attack).
@@ -83,7 +84,7 @@ function lineupU(stage, which) {
     <div class="abs" style="left:-80px;top:-140px;width:700px;height:520px;background:radial-gradient(closest-side,${rgba(col, 0.6)},transparent)"></div>
     <div style="position:relative;display:flex;align-items:center;gap:26px;padding:26px 34px 18px">
       <div style="width:150px;height:150px;display:flex;align-items:center;justify-content:center"><img src="${badge(id)}" style="max-width:100%;max-height:100%;filter:drop-shadow(0 12px 18px rgba(0,0,10,.65))"></div>
-      <div style="flex:1"><div style="font-weight:800;font-size:${NAME(id).length > 9 ? 58 : 76}px;line-height:1.05;letter-spacing:2px;white-space:nowrap;${FRINGE}">${NAME(id)}</div><div style="${capS};font-size:20px;margin-top:6px">Starting XI · ${shape}</div></div>
+      <div style="flex:1"><div style="font-weight:800;font-size:${NAME(id).length > 9 ? 58 : 76}px;line-height:1.05;letter-spacing:2px;white-space:nowrap;${FRINGE}">${NAME(id)}</div><div style="${capS};font-size:20px;margin-top:6px;white-space:nowrap">${window.FAKE_SLOTS ? shape : form || shape}${coach ? " · " + coach.split(" ").slice(-1)[0] : ""}</div></div>
       <div style="text-align:center"><div style="font-weight:800;font-size:78px;line-height:1">${rating}</div><div style="${capS};font-size:16px;letter-spacing:4px">XI rating</div></div></div>
     <div style="position:relative;border-top:1.5px solid rgba(200,215,255,.3)">${xs.map((p, i) => `<div style="display:flex;align-items:center;gap:16px;height:67px;padding:0 34px;${i % 2 ? "" : "background:rgba(255,255,255,.045)"}">
         <span style="${capS};font-size:18px;letter-spacing:2px;width:58px">${p.pos}</span><span style="flex:1;font-weight:700;font-size:31px;white-space:nowrap">${p.name.toUpperCase()}</span>
