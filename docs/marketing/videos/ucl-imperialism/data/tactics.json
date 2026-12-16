@@ -70,13 +70,16 @@
   "width": 4,
   "chanceSource": "direct balls and chaos from pressing turnovers",
   "setPieces": 3,
-  "weakness": "leaky defence and exposed counters; thin defensive options",
+  "weakness": "open and disorganised: conceded 3 at LASK and 3 v Villarreal, lost 1-2 at home to Porto despite first-half chances",
   "keyMan": "Gakpo / Gravenberch",
-  "styleLine": "Iraola's Liverpool press in a pack, play direct and accept the risk behind.",
+  "styleLine": "Iraola's Liverpool press in a pack and play end to end: 6-3 at LASK, 4-3 v Villarreal, but beaten by Porto.",
   "confidence": "medium",
   "sources": [
    "https://m.allfootballapp.com/amp/news/Headline/Andoni-Iraola39s-Liverpool-start-assessed-Creating-chaos-going-direct-and-fixing-leaky-defence/6005266",
-   "https://www.sportsdunia.com/football-analysis/andoni-iraola-tactics-manager"
+   "https://www.sportsdunia.com/football-analysis/andoni-iraola-tactics-manager",
+   "https://theanalyst.com/articles/lask-vs-liverpool-stats-uefa-champions-league-10-2026",
+   "https://www.livescore.com/en/news/football/champions-league/liverpools-horror-night-underlines-andoni-iraolas-champions-league-gamble-the-independent/",
+   "https://liverpoolfc.com/en/news/andoni-iraola-press-conference-liverpool-1-2-porto"
   ]
  },
  "Inter": {
@@ -162,7 +165,7 @@
  "Atlético": {
   "shapeIn": "4-4-2 / 3-5-2 style",
   "shapeOut": "5-3-2 / 4-4-2 mid-low block (about half the defending in a high block)",
-  "press": 3,
+  "press": 2,
   "ppda": null,
   "line": 2,
   "buildUp": "direct",
@@ -170,13 +173,15 @@
   "width": 2,
   "chanceSource": "counters, set pieces and direct balls to the forwards",
   "setPieces": 4,
-  "weakness": "limited creativity vs deep blocks; wide gaps when pressing high",
+  "weakness": "most goals conceded of the Simeone era (44 in 2025/26); weak pressing ranking (CIES)",
   "keyMan": "Julián Álvarez / Griezmann",
   "styleLine": "Simeone's Atlético stay compact, win it and strike fast.",
   "confidence": "low",
   "sources": [
    "https://www.uefa.com/uefachampionsleague/news/028a-1a3ff4bbce0b-2e94fa110758-1000--performance-insights-inter-s-effective-pressing/",
-   "https://breakingthelines.com/tactical-analysis/tactical-analysis-diego-simeones-atletico-madrid-out-of-possession/"
+   "https://breakingthelines.com/tactical-analysis/tactical-analysis-diego-simeones-atletico-madrid-out-of-possession/",
+   "https://www.elgoldigital.com/futbol/atletico-de-madrid/simeone-atletico-presion-cies-elite/",
+   "https://pt.soccerway.com/noticias/futebol-laliga-analise-diego-simeone-tao-longe-de-se-reinventar-pela-terceira-vez/xbTfgmue"
   ]
  },
  "Dortmund": {
@@ -220,23 +225,25 @@
   ]
  },
  "Sporting": {
-  "shapeIn": "4-3-3 / 3-2-5",
-  "shapeOut": "4-4-2 compact; changed approach vs Roma",
+  "shapeIn": "3-4-2-1 / 3-2-5",
+  "shapeOut": "5-4-1 / 3-4-2-1 mid-block",
   "press": 3,
   "ppda": null,
   "line": 3,
   "buildUp": "short",
   "tempo": 3,
-  "width": 3,
+  "width": 4,
   "chanceSource": "positional play and wide combinations",
   "setPieces": 3,
-  "weakness": "only about 8 training sessions with new coach; system still forming",
+  "weakness": "system still changing: tried 4-2-3-1, 4-3-3, 4-1-3-2 and 3-4-2-1 in his first six games",
   "keyMan": "Pedro Gonçalves / Trincão-type 10",
-  "styleLine": "Fonseca's Sporting are mid-transition from Amorim's wing-back system.",
-  "confidence": "low",
+  "styleLine": "Fonseca's Sporting are moving to a back three: possession and build-up from the back, with more control than the Amorim side.",
+  "confidence": "medium",
   "sources": [
    "https://www.livescore.com/en/news/football/more/fonseca-sporting-cp-dropped-two-points-with-roma-neutralised-gasperini-strengths-football-italia/",
-   "https://abola.pt/noticias/sporting-a-arma-invisivel-de-paulo-fonseca-para-o-classico-2026112719595116284"
+   "https://abola.pt/noticias/sporting-a-arma-invisivel-de-paulo-fonseca-para-o-classico-2026112719595116284",
+   "https://www.abola.pt/noticias/fonseca-quer-um-sporting-a-sua-imagem-tres-centrais-e-mais-controlo-2026120921290845113",
+   "https://www.abola.pt/noticias/um-leao-a-solta-na-area-tecnica-paulo-fonseca-viveu-estreia-em-alta-rotacao-2026110819061559426"
   ]
  },
  "Aston Villa": {
@@ -302,26 +309,29 @@
  "Club Brugge": {
   "shapeIn": "4-2-3-1 / 2-3-5",
   "shapeOut": "4-4-2 mid-block",
-  "press": 3,
+  "press": 4,
   "ppda": null,
-  "line": 3,
+  "line": 4,
   "buildUp": "mixed",
-  "tempo": 3,
+  "tempo": 4,
   "width": 3,
   "chanceSource": "wide play and quick transitions",
   "setPieces": 3,
-  "weakness": "lacks depth against elite sides",
+  "weakness": "risky and 'naive': passive openings (e.g. v Liverpool), more brave than clever",
   "keyMan": "Hans Vanaken",
-  "styleLine": "Leko's Brugge are a balanced domestic champion with a compact mid-block.",
-  "confidence": "low",
+  "styleLine": "Leko's Brugge play 'casino football': brave, high-risk, and it paid off in a 2-1 win over PSV.",
+  "confidence": "medium",
   "sources": [
-   "https://starting11.com/club-brugge"
+   "https://starting11.com/club-brugge",
+   "https://sporza.be/nl/2026/11/05/ivan-leko-ziet-casinovoetbal-weer-goed-uitpakken-en-prikt-terug-noem-me-maar-naief-maar-ik-heb-plezier~1793833576803/",
+   "https://www.voetbalprimeur.nl/nieuws/2155250/leko-ziet-club-brugge-van-psv-winnen-met-casino-voetbal.html",
+   "https://sporza.be/nl/2026/11/26/-dit-was-even-het-club-van-tien-jaar-geleden-leko-blijft-met-pijnlijk-gevoel-achter-door-openingsfase-en-zet-ploeg-extra-op-scherp~1795653076470/"
   ]
  },
  "Real Betis": {
   "shapeIn": "4-2-3-1 / 2-3-5",
   "shapeOut": "4-4-2 mid-block",
-  "press": 2,
+  "press": 3,
   "ppda": null,
   "line": 2,
   "buildUp": "short",
@@ -331,10 +341,11 @@
   "setPieces": 2,
   "weakness": "slow, struggles on the break and against pace",
   "keyMan": "Isco-type No.10",
-  "styleLine": "Pellegrini's Betis pass patiently and sit in a compact mid-block.",
+  "styleLine": "Pellegrini's Betis play 4-2-3-1 with attacking full-backs and press the opponent's build-up (beat Lille 3-2).",
   "confidence": "low",
   "sources": [
-   "https://es.coachesvoice.com/cv/manuel-pellegrini-analisis-betis-chile/"
+   "https://es.coachesvoice.com/cv/manuel-pellegrini-analisis-betis-chile/",
+   "https://www.elgoldigital.com/futbol/real-betis-balompie/pellegrini-destaca-el-trabajo-del-betis-pese-a-las-bajas-en-la-victoria-ante-osasuna/"
   ]
  },
  "PSV": {
@@ -368,12 +379,13 @@
   "width": 4,
   "chanceSource": "wide play",
   "setPieces": 2,
-  "weakness": "11 winless games; no direction under caretaker",
+  "weakness": "goalkeeper and results crisis; Hulshoff reported as assistant who guards the Slot-era principles",
   "keyMan": "Hwang-type forward",
   "styleLine": "Feyenoord are in crisis under a caretaker after 11 winless games.",
   "confidence": "low",
   "sources": [
-   "https://www.fcupdate.nl/voetbalnieuws/2026/12/feyenoord-mogelijke-opvolgers-giovanni-van-bronckhorst-trainer"
+   "https://www.fcupdate.nl/voetbalnieuws/2026/12/feyenoord-mogelijke-opvolgers-giovanni-van-bronckhorst-trainer",
+   "https://www.fcupdate.nl/voetbalnieuws/2026/11/vermoedelijke-opstelling-feyenoord-klassieker-ajax"
   ]
  },
  "Lille": {
@@ -383,16 +395,18 @@
   "ppda": null,
   "line": 3,
   "buildUp": "short",
-  "tempo": 3,
+  "tempo": 4,
   "width": 3,
-  "chanceSource": "quick combinations",
+  "chanceSource": "vertical attacks; forwards trigger a high press, but intensity varies",
   "setPieces": 3,
-  "weakness": "inexperienced coach at top level",
+  "weakness": "1 point from the first 4 league-phase games (4 scored, 10 conceded)",
   "keyMan": "Hakon Haraldsson",
-  "styleLine": "Davide Ancelotti's Lille are a balanced, flexible side.",
-  "confidence": "low",
+  "styleLine": "Davide Ancelotti's Lille play vertical, trigger the press with the forwards and drop the line when needed.",
+  "confidence": "medium",
   "sources": [
-   "https://starting11.com/lille?fixture=1635612"
+   "https://starting11.com/lille?fixture=1635612",
+   "https://www.flashscore.fr/actualites/football-ligue-1-davide-ancelotti-une-grande-premiere-europeenne-en-solitaire-dans-l-ombre-du-pere/QHfYe6bc/",
+   "https://footballwhispers.com/fr/blog/davide-ancelotti-lille-attaque-ligue-des-champions/"
   ]
  },
  "Bodø/Glimt": {
@@ -456,22 +470,25 @@
   ]
  },
  "Villarreal": {
-  "shapeIn": "2-3-5 / 4-2-3-1",
-  "shapeOut": "4-4-2 mid-block",
+  "shapeIn": "4-3-3 (trivote) / 2-3-5",
+  "shapeOut": "4-3-3 / 4-1-4-1 mid-block",
   "press": 3,
   "ppda": null,
-  "line": 3,
+  "line": 4,
   "buildUp": "short",
-  "tempo": 3,
+  "tempo": 4,
   "width": 3,
-  "chanceSource": "quick combinations and through balls",
+  "chanceSource": "holding the ball, then runs in behind a high line (Buchanan, Oluwaseyi)",
   "setPieces": 3,
-  "weakness": "depth and consistency vs elite sides",
+  "weakness": "blew leads v Liverpool and Barcelona; pressed back after half-time at Dortmund (3-2 loss)",
   "keyMan": "Gerard Moreno-type",
-  "styleLine": "Iñigo Pérez's Villarreal are a compact, technical side.",
-  "confidence": "low",
+  "styleLine": "Iñigo Pérez's Villarreal use a three-man midfield to press, then hit the high line with runners.",
+  "confidence": "medium",
   "sources": [
-   "https://hurbra.se/villarreal-2026-2027/"
+   "https://hurbra.se/villarreal-2026-2027/",
+   "https://www.futbolfantasy.com/laliga/noticias/150850-inigo-perez-analiza-la-derrota-destaca-a-gulacsi-y-explica-el-trivote",
+   "https://www.futbolfantasy.com/laliga/noticias/150856-inigo-perez-crea-un-precedente-con-trivote",
+   "https://www.flashscore.es/noticias/futbol-champions-league-inigo-perez-previa-villarreal-napoles/88ppfGHk/"
   ]
  },
  "Fenerbahçe": {
@@ -483,14 +500,15 @@
   "buildUp": "mixed",
   "tempo": 4,
   "width": 4,
-  "chanceSource": "wide play and counters",
+  "chanceSource": "inverted full-back and midfield trio (İsmail, Kante, Guendouzi) v LASK; shape may be nearer 4-3-3",
   "setPieces": 2,
-  "weakness": "new coach; limited coaching time",
+  "weakness": "new coach, only a few weeks; drew 2-2 at Başakşehir (Week 14)",
   "keyMan": "Tadić-type 10",
-  "styleLine": "Fenerbahçe have a new coach (early Nov) and a flexible 4-2-3-1.",
+  "styleLine": "Fenerbahçe under Belözoğlu use an inverted full-back and a three-man midfield; the system is brand new.",
   "confidence": "low",
   "sources": [
-   "https://www.turkiyetoday.com/sports/fenerbahce-names-emre-belozoglu-as-new-head-coach-after-ismail-kartals-departure-3231693"
+   "https://www.turkiyetoday.com/sports/fenerbahce-names-emre-belozoglu-as-new-head-coach-after-ismail-kartals-departure-3231693",
+   "https://www.fanatik.com.tr/en/here-are-emre-belozoglus-5-touches-to-fenerbahce-he-made-a-difference-right-away-2643927"
   ]
  },
  "Shakhtar": {
@@ -542,12 +560,13 @@
   "width": 3,
   "chanceSource": "set pieces and quick transitions",
   "setPieces": 4,
-  "weakness": "quality gap against the top sides",
+  "weakness": "man-marking and set-piece vulnerability; heavy league-phase losses (reports undated, possibly 2025/26)",
   "keyMan": "Provod / Chytil",
-  "styleLine": "Trpišovský's Slavia are organised and physical.",
+  "styleLine": "Trpišovský's Slavia use man-marking, and aim to be 'as uncomfortable as possible' for stronger sides.",
   "confidence": "low",
   "sources": [
-   "https://sportscafe.in/football/live/international/uefa-champions-league/sla-vs-ars-6717731/lineups"
+   "https://sportscafe.in/football/live/international/uefa-champions-league/sla-vs-ars-6717731/lineups",
+   "https://www.ceskenoviny.cz/zpravy/2912216"
   ]
  },
  "Slovan Bratislava": {
@@ -571,21 +590,23 @@
  },
  "Stuttgart": {
   "shapeIn": "3-4-2-1 / 2-3-5",
-  "shapeOut": "3-4-2-1 / 5-2-2-1 mid-block",
+  "shapeOut": "5-2-2-1 / 3-4-2-1 with man-marking",
   "press": 4,
   "ppda": null,
   "line": 4,
   "buildUp": "mixed",
   "tempo": 4,
   "width": 3,
-  "chanceSource": "quick transitions and high regains",
+  "chanceSource": "quick transitions, two attack-minded wing-backs, varied build-up",
   "setPieces": 3,
-  "weakness": "depth; flexible but inconsistent",
+  "weakness": "young back three; 'where did the nice play go?' (Stuttgarter Zeitung)",
   "keyMan": "Undav / Demirovic-type",
-  "styleLine": "Hoeneß's Stuttgart switch shapes and press forward.",
-  "confidence": "low",
+  "styleLine": "Hoeneß's Stuttgart use a young back three and man-marking across the pitch.",
+  "confidence": "medium",
   "sources": [
-   "https://fcbayern.com/en/matches/profis/bundesliga/2026-2027/fc-bayern-muenchen-vfb-stuttgart-28-08-2026/lineup"
+   "https://fcbayern.com/en/matches/profis/bundesliga/2026-2027/fc-bayern-muenchen-vfb-stuttgart-28-08-2026/lineup",
+   "https://www.stuttgarter-zeitung.de/sport/vfb-stuttgart/vfb-stuttgart-setzt-hoeness-auch-in-porto-wieder-auf-die-juvenile-dreierkette-78924931.html",
+   "https://www.stuttgarter-zeitung.de/sport/vfb-stuttgart/taktik-des-vfb-stuttgart-knallhart-wie-einst-karlheinz-foerster-die-manndeckung-kehrt-zurueck-78978411.html"
   ]
  },
  "AEK Athens": {
@@ -649,7 +670,7 @@
  "Lens": {
   "shapeIn": "3-4-2-1",
   "shapeOut": "5-2-2-1 mid-block",
-  "press": 3,
+  "press": 4,
   "ppda": null,
   "line": 3,
   "buildUp": "mixed",
@@ -657,31 +678,36 @@
   "width": 4,
   "chanceSource": "wing-back crosses and transitions",
   "setPieces": 3,
-  "weakness": "third coach of the season; instability",
+  "weakness": "1-9 loss to Como and 0-3 at Brugge before Digard; 4-0 v Bodø since; shape unverified",
   "keyMan": "Wing-backs",
-  "styleLine": "Lens are on their third coach this season and play a back three.",
+  "styleLine": "Digard's Lens are a pressing-and-stability fix after three coaches in one season.",
   "confidence": "low",
   "sources": [
-   "https://www.uefa.com/uefachampionsleague/news/02a9-2182ea52f5a1-aaf47bf86374-1000--lens-in-the-2026-27-champions-league-what-are-their-fixtu/"
+   "https://www.uefa.com/uefachampionsleague/news/02a9-2182ea52f5a1-aaf47bf86374-1000--lens-in-the-2026-27-champions-league-what-are-their-fixtu/",
+   "https://footballwhispers.com/fr/blog/lens-didier-digard-nouvel-entraineur-troisieme-coach-saison/"
   ]
  },
  "Viking": {
-  "shapeIn": "4-3-3",
-  "shapeOut": "4-4-2 low block",
-  "press": 2,
+  "shapeIn": "4-3-3 / 4-2-3-1",
+  "shapeOut": "4-3-3 high man-oriented press or low block (no mid-block)",
+  "press": 3,
   "ppda": null,
-  "line": 2,
-  "buildUp": "direct",
-  "tempo": 3,
+  "line": 3,
+  "buildUp": "mixed",
+  "tempo": 4,
   "width": 3,
-  "chanceSource": "set pieces and long balls",
+  "chanceSource": "fast transitions and direct play after regains (3-3 v Bayern)",
   "setPieces": 4,
-  "weakness": "UCL debutants; quality gap",
+  "weakness": "gave away space in a mid-block v Stuttgart; the joint coaches now pick high man press or a low block",
   "keyMan": "Unknown",
-  "styleLine": "Viking are UCL debutants who will defend deep and play direct.",
-  "confidence": "low",
+  "styleLine": "Viking, run by two joint coaches, either press man to man or sit low, and held Bayern 3-3.",
+  "confidence": "medium",
   "sources": [
-   "https://www.uefa.com/uefachampionsleague/news/02a9-2182ed0e1934-100355607b5e-1000--viking-in-the-2026-27-champions-league-what-are-their-fixtu/"
+   "https://www.uefa.com/uefachampionsleague/news/02a9-2182ed0e1934-100355607b5e-1000--viking-in-the-2026-27-champions-league-what-are-their-fixtu/",
+   "https://www.uefa.com/uefachampionsleague/news/02aa-21d75849bcd5-7a2b1d97c9a5-1000--champions-league-performance-insights-how-viking-and-harry-/",
+   "https://www.uefa.com/uefachampionsleague/news/02aa-21d340ce86b7-f3206bdb68d3-1000--in-the-zone-how-spirited-viking-matched-bayern-munchen/",
+   "https://www.livescore.com/en/news/football/champions-league/meet-viking-fk-the-champions-league-club-operating-with-two-head-coaches-goal/",
+   "https://www.tff.org/Resources/Tamsaha/254/70-71/"
   ]
  },
  "Sabah": {
@@ -695,12 +721,14 @@
   "width": 3,
   "chanceSource": "counters and set pieces",
   "setPieces": 3,
-  "weakness": "quality gap",
+  "weakness": "lost 1-4 at home to Barcelona (25 Nov); three goals in 10 minutes after half-time; the coach cited Barcelona's passing speed",
   "keyMan": "Unknown",
-  "styleLine": "Sabah are UCL debutants who will sit deep.",
+  "styleLine": "Sabah (4-2-3-1 projected) are first-time UCL entrants who were run over by Barcelona's passing speed.",
   "confidence": "low",
   "sources": [
-   "https://bolavip.com/en/amp/soccer/lineups-for-sabah-fk-vs-barcelona-today-in-2026-27-uefa-champions-league-on-november-25"
+   "https://bolavip.com/en/amp/soccer/lineups-for-sabah-fk-vs-barcelona-today-in-2026-27-uefa-champions-league-on-november-25",
+   "https://worldsoccertalk.com/news/sabah-fk-vs-barcelona-lineups-for-the-2026-27-uefa-champions-league-match/",
+   "https://karlobag.eu/en/sports/valdas-dambrauskas-highlights-barcelona-s-passing-speed-after-sabah-s-1-4-champi-zln2k/"
   ]
  }
 }
