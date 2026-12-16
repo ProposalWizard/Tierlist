@@ -34,35 +34,52 @@ function bgU(stage, v, o = {}) {
 
 // ---------------------------------------------------------------- the 3D island
 function boardU(stage, v, o = {}) {
-  const m = S.moment, Hh = 46, Rr = 40, step = 2, B2 = v === "B2";
+  const m = S.moment, Hh = 46, Rr = 40, step = 2, B2 = v === "B2", W4 = !!o.water;
   bgU(stage, v);
   const dark = B2 ? "#0a0a52" : "#030620";
-  const base = land => { const c = club(ownerOf(land)).col; return isActive(land) ? c : mix(desat(c, 0.3), B2 ? "#1a1f9c" : "#0b1458", B2 ? 0.34 : 0.4); };
+  const base = land => { const c = club(ownerOf(land)).col; return isActive(land) ? c : mix(desat(c, W4 ? 0.1 : 0.3), B2 ? "#1a1f9c" : "#0b1458", W4 ? 0.2 : B2 ? 0.34 : 0.4); };
   const shade = (c, f) => mix(c, dark, 1 - f);
   const persp = html(stage, `<div class="fill" style="perspective:2300px;perspective-origin:960px 250px"></div>`);
-  const plane = html(persp, `<div class="abs" style="left:${960 - S.bbox.cx}px;top:132px;width:1600px;height:900px;transform-style:preserve-3d;transform-origin:${S.bbox.cx}px ${S.bbox.cy}px;transform:rotateX(43deg) scale(1.03)"></div>`);
-  const layer = (z, inner) => { const k = Math.round(z * 10) + 1000; return html(plane, `<svg class="abs" width="1600" height="900" style="left:0;top:0;overflow:visible;transform:translateZ(${z}px)"><defs><clipPath id="c${k}"><path d="${coastD()}"/></clipPath>
+  const plane = html(persp, `<div class="abs" style="left:${960 - S.bbox.cx}px;top:132px;width:1600px;height:900px;transform-style:preserve-3d;transform-origin:${S.bbox.cx}px ${S.bbox.cy}px;transform:rotateX(${W4 ? o.tilt ?? 30 : 43}deg) scale(${W4 ? o.scale ?? 0.9 : 1.03})"></div>`);
+  const layer = (z, inner) => { const k = Math.round(z * 10) + 1000; return html(plane, `<svg class="abs" width="1600" height="900" style="left:0;top:0;overflow:visible;transform:translateZ(${z}px)"><defs><clipPath id="c${k}"><path d="${cD()}"/></clipPath>
     <filter id="g${k}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter><filter id="s${k}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter><filter id="w${k}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="34"/></filter>
     <linearGradient id="lg${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="${B2 ? 0.3 : 0.2}"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
     <linearGradient id="pr${k}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1600" y2="900">${prismStops}</linearGradient>
-    <radialGradient id="pf${k}" gradientUnits="userSpaceOnUse" cx="800" cy="450" r="1500"><stop offset=".3" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="pm${k}"><rect x="-1400" y="-1200" width="4400" height="3300" fill="url(#pf${k})"/></mask></defs>${inner(k)}</svg>`); };
+    <radialGradient id="pf${k}" gradientUnits="userSpaceOnUse" cx="800" cy="450" r="1500"><stop offset="${W4 ? 0.55 : 0.3}" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="${W4 ? 0.25 : 0}"/></radialGradient><mask id="pm${k}"><rect x="-1400" y="-1200" width="4400" height="3300" fill="url(#pf${k})"/></mask></defs>${inner(k)}</svg>`); };
   const N = S.coast.length, smooth = w => P(S.coast.map((_, i) => { let x = 0, y = 0; for (let j = -w; j <= w; j++) { const q = S.coast[(i + j + N) % N]; x += q[0]; y += q[1]; } return [+(x / (2 * w + 1)).toFixed(1), +(y / (2 * w + 1)).toFixed(1)]; }), true);
+  const round = smooth(o.round ?? 7), cD = () => (W4 ? round : coastD());
   const softCoast = [smooth(14), smooth(26), smooth(40), smooth(56), smooth(70)];
   const ring = (sc, stroke, w, op, dash = "", i = 0) => `<g transform="translate(${S.bbox.cx} ${S.bbox.cy}) scale(${sc}) translate(${-S.bbox.cx} ${-S.bbox.cy})"><path d="${softCoast[Math.min(i, 4)]}" fill="none" stroke="${stroke}" stroke-width="${w / sc}" stroke-linejoin="round" opacity="${op}" ${dash}/></g>`;
   // the floor: pitch (B1) or waves of light (B2), the island's shadow and glow
+  // the sea (round 4): depth colour, stepped shallows, surf on the coast, little waves and glints
+  const blob = (sc, i, fill, op) => `<g transform="translate(${S.bbox.cx} ${S.bbox.cy}) scale(${sc}) translate(${-S.bbox.cx} ${-S.bbox.cy})"><path d="${softCoast[i]}" fill="${fill}" opacity="${op}"/></g>`;
+  const sea = k => { const r = rng(77); let wv = "", gl = "";
+    for (let i = 0; i < 230; i++) { const x = -1000 + r() * 3600, y = -800 + r() * 2500, q = 1.1 + r() * 1.3; wv += `<path d="M${x.toFixed(0)} ${y.toFixed(0)}q${(13 * q).toFixed(0)} ${(-10 * q).toFixed(0)} ${(26 * q).toFixed(0)} 0q${(13 * q).toFixed(0)} ${(10 * q).toFixed(0)} ${(26 * q).toFixed(0)} 0" opacity="${(0.25 + r() * 0.45).toFixed(2)}"/>`; }
+    for (let i = 0; i < 70; i++) { const x = -900 + r() * 3400, y = -700 + r() * 2300, q = 7 + r() * 12; gl += `<path d="M${x} ${y - q}L${x + q * 0.22} ${y - q * 0.22}L${x + q} ${y}L${x + q * 0.22} ${y + q * 0.22}L${x} ${y + q}L${x - q * 0.22} ${y + q * 0.22}L${x - q} ${y}L${x - q * 0.22} ${y - q * 0.22}Z" opacity="${(0.5 + r() * 0.5).toFixed(2)}"/>`.replace(/(\d+\.\d)\d+/g, "$1"); }
+    return `<defs><radialGradient id="sea${k}" gradientUnits="userSpaceOnUse" cx="${S.bbox.cx}" cy="${S.bbox.cy}" r="1700"><stop offset="0" stop-color="#2f9dff"/><stop offset=".4" stop-color="#2a66f6"/><stop offset=".72" stop-color="#3230c8"/><stop offset="1" stop-color="#3a169a"/></radialGradient></defs>
+      <g mask="url(#pm${k})"><rect x="-1400" y="-1200" width="4400" height="3300" fill="url(#sea${k})"/>
+      ${blob(1.52, 4, "#3f86ff", 0.45)}${blob(1.34, 3, "#3fa8ff", 0.6)}${blob(1.2, 2, "#4fd2ff", 0.75)}${blob(1.1, 1, "#96f4ff", 0.92)}
+      <g fill="none" stroke="#eaf6ff" stroke-width="6.5" stroke-linecap="round">${wv}</g><g fill="#fff">${gl}</g>
+      ${ring(1.2, "#fff", 5, 0.5, 'stroke-dasharray="70 50" stroke-linecap="round"', 2)}${ring(1.1, "#fff", 7, 0.7, 'stroke-dasharray="110 44" stroke-linecap="round"', 1)}</g>
+      <path d="${cD()}" fill="#0b1a8c" opacity=".55" transform="translate(0 40)" filter="url(#g${k})"/>
+      <path d="${cD()}" fill="none" stroke="#fff" stroke-width="40" opacity=".55" filter="url(#s${k})"/>
+      <path d="${cD()}" fill="none" stroke="#fff" stroke-width="26" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="46 16 22 12" opacity=".95"/>
+      <g transform="translate(-4 0)"><path d="${cD()}" fill="none" stroke="${UC.cyan}" stroke-width="20" opacity=".5"/></g><g transform="translate(4 0)"><path d="${cD()}" fill="none" stroke="${UC.pink}" stroke-width="20" opacity=".4"/></g>
+      <path d="${cD()}" fill="none" stroke="#fff" stroke-width="14"/>`; };
+  if (W4) layer(-4, sea); else
   layer(-4, k => (B2
     ? [1.1, 1.24, 1.42, 1.64].map((sc, i) => `<g transform="translate(${-6 / sc} 0)">${ring(sc, UC.cyan, 5, 0.42 - i * 0.1, "", i)}</g><g transform="translate(${6 / sc} 0)">${ring(sc, UC.pink, 5, 0.42 - i * 0.1, "", i)}</g>${ring(sc, "#fff", 4, 0.6 - i * 0.15, "", i)}`).join("")
     : `<g mask="url(#pm${k})"><g opacity=".5">${Array.from({ length: 22 }, (_, i) => `<rect x="${-1400 + i * 200}" y="-1200" width="100" height="3300" fill="#3558f0" opacity=".3"/>`).join("")}</g>
        <g fill="none" stroke="#dfe9ff" stroke-width="7" opacity=".55"><path d="M800 -1200 V2100"/><circle cx="800" cy="450" r="760"/><rect x="-900" y="-560" width="3400" height="2020"/></g></g>
        ${[1.09, 1.2].map((sc, i) => ring(sc, "#cfe0ff", 3.5, 0.32 - i * 0.14, "", i)).join("")}`)
-    + `<path d="${coastD()}" fill="${B2 ? "#06073c" : "#01020e"}" opacity=".7" transform="translate(0 46)" filter="url(#g${k})"/>
-       <path d="${coastD()}" fill="none" stroke="${B2 ? "#ffffff" : "#8fb6ff"}" stroke-width="34" opacity="${B2 ? 0.55 : 0.5}" filter="url(#w${k})"/>`);
-  for (let z = 0; z < Hh; z += step) layer(z, k => `<g clip-path="url(#c${k})">${fillsSvg(l => shade(base(l), 0.3 + 0.32 * z / Hh))}</g>${z === 0 ? `<path d="${coastD()}" fill="none" stroke="${B2 ? `url(#pr${k})` : "#9cc0ff"}" stroke-width="5" opacity=".9"/>` : ""}`);
-  const groove = pred => edgesSvg(pred, `stroke="rgba(2,4,28,.82)" stroke-width="5.5"`) + `<g transform="translate(0 2.6)">${edgesSvg(pred, 'stroke="rgba(255,255,255,.3)" stroke-width="1.6"')}</g>`;
+    + `<path d="${cD()}" fill="${B2 ? "#06073c" : "#01020e"}" opacity=".7" transform="translate(0 46)" filter="url(#g${k})"/>
+       <path d="${cD()}" fill="none" stroke="${B2 ? "#ffffff" : "#8fb6ff"}" stroke-width="34" opacity="${B2 ? 0.55 : 0.5}" filter="url(#w${k})"/>`);
+  for (let z = 0; z < Hh; z += step) layer(z, k => `<g clip-path="url(#c${k})">${fillsSvg(l => shade(base(l), 0.3 + 0.32 * z / Hh))}</g>${z === 0 ? `<path d="${cD()}" fill="none" stroke="${B2 ? `url(#pr${k})` : "#9cc0ff"}" stroke-width="5" opacity=".9"/>` : ""}`);
+  const groove = pred => edgesSvg(pred, `stroke="rgba(2,4,28,.82)" stroke-width="${W4 ? 8 : 5.5}"`) + `<g transform="translate(0 2.6)">${edgesSvg(pred, 'stroke="rgba(255,255,255,.3)" stroke-width="1.6"')}</g>`;
   const shadows = pred => S.cells.filter(c => pred(c.id)).map(c => `<ellipse cx="${c.bx}" cy="${c.by + 6}" rx="${rOf(c.id) * 0.74}" ry="${rOf(c.id) * 0.5}" fill="#01020e" opacity=".45" filter="url(#s%K)"/>`).join("");
   layer(Hh, k => `<g clip-path="url(#c${k})">${fillsSvg(base)}<rect width="1600" height="900" fill="url(#lg${k})"/>
       ${edgesSvg(d => !d, 'stroke="rgba(2,4,28,.22)" stroke-width="2"')}${groove(d => d)}
-      <path d="${coastD()}" fill="none" stroke="${B2 ? `url(#pr${k})` : "rgba(220,232,255,.75)"}" stroke-width="${B2 ? 11 : 8}"/>
+      <path d="${cD()}" fill="none" stroke="${B2 ? `url(#pr${k})` : "rgba(220,232,255,.75)"}" stroke-width="${B2 ? 11 : 8}"/>
       <g fill="none" stroke-linejoin="round" filter="url(#g${k})">${S.cells.filter(c => isActive(c.id)).map(c => `<path d="${P(c.poly, true)}" stroke="${ownerOf(c.id) === m.att ? UC.cyan : "#ffffff"}" stroke-width="30" opacity=".8"/>`).join("")}</g>
       ${shadows(l => !isActive(l)).replaceAll("%K", k)}
     </g>`);
@@ -72,7 +89,7 @@ function boardU(stage, v, o = {}) {
       <g clip-path="url(#a${k})"><rect width="1600" height="900" fill="url(#lg${k})"/></g>
       ${edgesSvg((d, e) => !d && isActive(e.a), 'stroke="rgba(2,4,28,.2)" stroke-width="2"')}${groove((d, e) => d && isActive(e.a) && isActive(e.b))}
       <g fill="none" stroke-linejoin="round" stroke="${B2 ? `url(#pr${k})` : "rgba(255,255,255,.75)"}" stroke-width="${B2 ? 7 : 5}">${edgesSvg((d, e) => d && (isActive(e.a) !== isActive(e.b)), "")}</g>
-      <g clip-path="url(#a${k})"><path d="${coastD()}" fill="none" stroke="${B2 ? `url(#pr${k})` : "rgba(255,255,255,.75)"}" stroke-width="${B2 ? 12 : 9}"/></g>
+      <g clip-path="url(#a${k})"><path d="${cD()}" fill="none" stroke="${B2 ? `url(#pr${k})` : "rgba(255,255,255,.75)"}" stroke-width="${B2 ? 12 : 9}"/></g>
       ${shadows(isActive).replaceAll("%K", k)}
     </g><defs><clipPath id="a${k}">${S.cells.filter(c => isActive(c.id)).map(c => `<path d="${P(c.poly, true)}"/>`).join("")}</clipPath></defs>`);
   // badges stand on the land
@@ -162,4 +179,4 @@ function wheelU(stage, v) {
   html(stage, uPanel("left:36px;top:28px;width:250px;height:88px", `<span style="${capS};font-size:20px">Game</span><span style="font-weight:800;font-size:56px">${m.n}</span>`));
 }
 
-window.V3 = Object.assign(window.V3 || {}, { "board-B1": s => boardU(s, "B1"), "board-B2": s => boardU(s, "B2"), "wheel-B1": s => wheelU(s, "B1"), "wheel-B2": s => wheelU(s, "B2") });
+window.V3 = Object.assign(window.V3 || {}, { "board-B1": s => boardU(s, "B1"), "board-B2": s => boardU(s, "B2"), "wheel-B1": s => wheelU(s, "B1"), "wheel-B2": s => wheelU(s, "B2"), "board-B2w": s => boardU(s, "B2", { water: 1 }) });

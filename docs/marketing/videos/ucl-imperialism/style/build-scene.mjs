@@ -114,7 +114,7 @@ for (const ev of run.events) {
   const mine = state.owner.map((o, t) => o === ev.att ? t : -1).filter(t => t >= 0);
   const from = mine.filter(t => adj[t].includes(ev.targetLand)).sort((a, b) => Math.hypot(cells[a].cx - cells[ev.targetLand].cx, cells[a].cy - cells[ev.targetLand].cy) - Math.hypot(cells[b].cx - cells[ev.targetLand].cx, cells[b].cy - cells[ev.targetLand].cy))[0];
   const risk = id => bestXI(state.squad[id]).slice().sort((a, b) => b.ovr - a.ovr).slice(0, 3).map(p => ({ name: p.name, ovr: p.ovr, pos: (p.pos[0] || "").split(",")[0], from: p.from }));
-  const xi = id => bestXI(state.squad[id]).map(p => ({ name: p.name, ovr: p.ovr, pos: (p.pos[0] || "").split(",")[0], from: p.from })); // order: GK, 4 DEF, 3 MID, 3 ATT
+  const xi = id => bestXI(state.squad[id]).map(p => ({ name: p.name, ovr: p.ovr, pos: p.slot || (p.pos[0] || "").split(",")[0], slot: p.slot, from: p.from })); // the engine's 4-3-3 slots: GK, LB, CB, CB, RB, CM, CM, CM, LW, ST, RW
   snaps.push({ game: ev.turn, n: snaps.length + 1, owner: state.owner.slice(), alive: state.alive.map((a, i) => a ? i : -1).filter(i => i >= 0), att: ev.att, def: ev.def,
     targetLand: ev.targetLand, fromLand: from, homeLand: ev.homeLand, sA: ev.sA, sD: ev.sD, landsAtt: lands(ev.att), landsDef: lands(ev.def), riskAtt: risk(ev.att), riskDef: risk(ev.def),
     giant: Math.abs(ev.sA - ev.sD) >= RULES.giantKiller, xiAtt: xi(ev.att), xiDef: xi(ev.def) });
