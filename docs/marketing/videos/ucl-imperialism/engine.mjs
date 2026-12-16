@@ -44,23 +44,51 @@ const NEED = { GK: 1, DEF: 4, MID: 3, ATT: 3 };
 function lineOf(p) { const pos = p.pos[0]; for (const [l, ps] of Object.entries(LINES)) if (ps.includes(pos)) return l; return "MID"; }
 
 // Best 4-3-3 from a squad; strength = its average rating.
-// Best 4-3-3, slot by slot (a player fits a slot if ANY of his positions does), scarce slots first.
-const SLOTS = [["GK", ["GK"]], ["ST", ["ST", "CF"]], ["LB", ["LB", "LWB"]], ["RB", ["RB", "RWB"]],
-  ["LW", ["LW", "LM"]], ["RW", ["RW", "RM"]], ["CB", ["CB"]], ["CB", ["CB"]],
-  ["CM", ["CDM", "CM", "CAM"]], ["CM", ["CDM", "CM", "CAM"]], ["CM", ["CDM", "CM", "CAM", "LM", "RM"]]];
-const ORDER = ["GK", "LB", "CB", "CB", "RB", "CM", "CM", "CM", "LW", "ST", "RW"];
-export function bestXI(squad) {
-  const used = new Set(), picked = [];
-  for (const [slot, fits] of SLOTS) {
-    let c = squad.filter(p => !used.has(p.name) && p.pos.some(x => fits.includes(x))).sort((a, b) => b.ovr - a.ovr)[0];
+// Each club plays its own real shape (data/managers.json). A slot takes a player if ANY of his
+// positions fits; scarce slots fill first, then the XI is listed back to front.
+const FIT = { GK: ["GK"], LB: ["LB", "LWB"], RB: ["RB", "RWB"], CB: ["CB"], LWB: ["LWB", "LB", "LM"], RWB: ["RWB", "RB", "RM"],
+  DM: ["CDM", "CM"], CM: ["CM", "CDM", "CAM"], AM: ["CAM", "CF", "CM"], LAM: ["LW", "LM", "CAM"], RAM: ["RW", "RM", "CAM"],
+  LM: ["LM", "LW"], RM: ["RM", "RW"], LW: ["LW", "LM"], RW: ["RW", "RM"], ST: ["ST", "CF"] };
+export const FORMATIONS = {
+  "4-3-3": ["GK", "LB", "CB", "CB", "RB", "CM", "CM", "CM", "LW", "ST", "RW"],
+  "4-2-3-1": ["GK", "LB", "CB", "CB", "RB", "DM", "DM", "LAM", "AM", "RAM", "ST"],
+  "4-1-4-1": ["GK", "LB", "CB", "CB", "RB", "DM", "LM", "CM", "CM", "RM", "ST"],
+  "4-4-2": ["GK", "LB", "CB", "CB", "RB", "LM", "CM", "CM", "RM", "ST", "ST"],
+  "4-4-1-1": ["GK", "LB", "CB", "CB", "RB", "LM", "CM", "CM", "RM", "AM", "ST"],
+  "4-3-1-2": ["GK", "LB", "CB", "CB", "RB", "CM", "DM", "CM", "AM", "ST", "ST"],
+  "3-4-2-1": ["GK", "CB", "CB", "CB", "LWB", "CM", "CM", "RWB", "LAM", "RAM", "ST"],
+  "3-4-3": ["GK", "CB", "CB", "CB", "LWB", "CM", "CM", "RWB", "LW", "ST", "RW"],
+  "3-5-2": ["GK", "CB", "CB", "CB", "LWB", "CM", "DM", "CM", "RWB", "ST", "ST"],
+  "5-3-2": ["GK", "LWB", "CB", "CB", "CB", "RWB", "CM", "DM", "CM", "ST", "ST"],
+  "5-4-1": ["GK", "LWB", "CB", "CB", "CB", "RWB", "LM", "CM", "CM", "RM", "ST"],
+};
+const FILL = ["GK", "ST", "LB", "RB", "LWB", "RWB", "LW", "RW", "LAM", "RAM", "LM", "RM", "CB", "AM", "DM", "CM"];
+export function bestXI(squad, formation = "4-3-3") {
+  const shape = FORMATIONS[formation] || FORMATIONS["4-3-3"];
+  const order = shape.map((slot, i) => ({ slot, i })).sort((a, b) => FILL.indexOf(a.slot) - FILL.indexOf(b.slot));
+  const used = new Set(), xi = new Array(shape.length);
+  for (const { slot, i } of order) {
+    let c = squad.filter(p => !used.has(p.name) && p.pos.some(x => FIT[slot].includes(x))).sort((a, b) => b.ovr - a.ovr)[0];
     if (!c && slot !== "GK") c = squad.filter(p => !used.has(p.name) && !p.pos.includes("GK")).sort((a, b) => b.ovr - a.ovr)[0];
-    if (c) { used.add(c.name); picked.push({ slot, p: c }); }
+    if (c) { used.add(c.name); xi[i] = { ...c, slot }; }
   }
-  const left = [...picked]; const xi = [];
-  for (const s of ORDER) { const i = left.findIndex(x => x.slot === s); if (i >= 0) { const x = left.splice(i, 1)[0]; xi.push({ ...x.p, slot: x.slot }); } }
-  return xi;
+  return xi.filter(Boolean);
 }
-export const strengthOf = squad => { const xi = bestXI(squad); return xi.reduce((s, p) => s + p.ovr, 0) / Math.max(1, xi.length); };
+// How much each slot counts for attack and for defence. A shape with more forwards attacks
+// better and defends worse, so the same players in a different shape play differently.
+const ATT_W = { GK: 0, CB: 0.05, LB: 0.25, RB: 0.25, LWB: 0.45, RWB: 0.45, DM: 0.2, CM: 0.45, AM: 0.85, LAM: 0.85, RAM: 0.85, LM: 0.6, RM: 0.6, LW: 0.95, RW: 0.95, ST: 1 };
+const DEF_W = { GK: 1.3, CB: 1, LB: 0.8, RB: 0.8, LWB: 0.6, RWB: 0.6, DM: 0.75, CM: 0.45, AM: 0.12, LAM: 0.12, RAM: 0.12, LM: 0.3, RM: 0.3, LW: 0.1, RW: 0.1, ST: 0.05 };
+const wavg = (xi, W) => { let s = 0, w = 0; for (const p of xi) { s += W[p.slot] * p.ovr; w += W[p.slot]; } return w ? s / w : 0; };
+// intent: how attacking the shape is (4-3-3 = 0; 3-4-3 above, 5-4-1 below)
+const intentRaw = slots => slots.reduce((s, k) => s + ATT_W[k] - DEF_W[k], 0) / 11;
+export const INTENT0 = intentRaw(FORMATIONS["4-3-3"]);
+const intentOf = xi => intentRaw(xi.map(p => p.slot)) - INTENT0;
+export function profile(squad, formation, manager = 3) {
+  const xi = bestXI(squad, formation), boost = (manager - 3) * 0.75;   // standing 1-5: -1.5 .. +1.5
+  return { xi, att: wavg(xi, ATT_W) + boost, def: wavg(xi, DEF_W) + boost, intent: intentOf(xi),
+    avg: xi.reduce((s, p) => s + p.ovr, 0) / Math.max(1, xi.length) };
+}
+export const strengthOf = (squad, formation) => { const xi = bestXI(squad, formation); return xi.reduce((s, p) => s + p.ovr, 0) / Math.max(1, xi.length); };
 
 const SCORE_W = { ST: 6, CF: 6, LW: 4, RW: 4, CAM: 3, LM: 2, RM: 2, CM: 1.3, CDM: 0.6, LB: 0.5, RB: 0.5, LWB: 0.6, RWB: 0.6, CB: 0.5, GK: 0 };
 function pickScorer(xi, r) {
@@ -78,9 +106,11 @@ export const RULES = {
   rebellionChance: 0.07, // after a conquest, an empire of 6+ lands may see one land rise up
 };
 
-export function setup(squads) {
+export function setup(squads, managers = {}) {
   const clubs = CLUBS.map(([key, short, lat, lon, c1, c2], i) => ({
-    id: i, key, short, lat, lon, c1, c2, squad: (squads[key]?.players || []).map(p => ({ ...p, pos: (p.pos || []).flatMap(s => String(s).split(",")).map(s => s.trim()).filter(Boolean), from: key })),
+    id: i, key, short, lat, lon, c1, c2,
+    formation: FORMATIONS[managers[key]?.formation] ? managers[key].formation : "4-3-3",
+    manager: managers[key]?.standing ?? 3, coach: managers[key]?.coach ?? null, squad: (squads[key]?.players || []).map(p => ({ ...p, pos: (p.pos || []).flatMap(s => String(s).split(",")).map(s => s.trim()).filter(Boolean), from: key })),
     pot: squads[key]?.pot, country: squads[key]?.country,
   }));
   return clubs;
@@ -107,11 +137,10 @@ export function runWar(clubs0, adj, seed, rules = RULES) {
   const goals = {};                                // "name|from" -> {name, club, n}
   const events = [];
   const lands = id => owner.reduce((n, o) => n + (o === id ? 1 : 0), 0);
-  const str = id => {
-    const base = strengthOf(clubs[id].squad), n = lands(id);
-    return base - (n >= rules.overstretchFrom ? Math.min(3, 0.4 * (n - rules.overstretchFrom + 1)) : 0);
-  };
-  const initial = clubs.map(c => strengthOf(c.squad));
+  const stretch = id => { const n = lands(id); return n >= rules.overstretchFrom ? Math.min(3, 0.4 * (n - rules.overstretchFrom + 1)) : 0; };
+  const prof = id => { const c = clubs[id], pr = profile(c.squad, c.formation, c.manager), x = stretch(id);
+    return { ...pr, att: pr.att - x, def: pr.def - x }; };
+  const initial = clubs.map(c => strengthOf(c.squad, c.formation));
   let turn = 0;
   while (clubs.filter(c => c.alive).length > 1 && turn < 200) {
     turn++;
@@ -125,12 +154,16 @@ export function runWar(clubs0, adj, seed, rules = RULES) {
     const arr = [...cand.entries()];
     const [targetLand, defId] = arr[Math.floor(r() * arr.length)];
     const def = clubs[defId];
-    const homeLand = owner[def.id] === def.id;      // defending its own home city?
-    const sA = str(att.id), sD = str(def.id) + rules.homeBonus;
-    const xgA = Math.max(0.4, Math.min(3.5, 1.5 + (sA - sD) * 0.065));
-    const xgD = Math.max(0.4, Math.min(3.5, 1.5 + (sD - sA) * 0.065));
+    const homeLand = targetLand === def.id;         // defending its own home city
+    const pA = prof(att.id), pD = prof(def.id), hb = homeLand ? rules.homeBonus : 0;
+    pD.att += hb; pD.def += hb;
+    const sA = (pA.att + pA.def) / 2, sD = (pD.att + pD.def) / 2;
+    // chances: my attack against your defence; attacking shapes make more chances and leave more space
+    const clamp = x => Math.max(0.4, Math.min(3.5, x));
+    const xgA = clamp((1.5 + (pA.att - pD.def) * 0.065) * (1 + 0.3 * pA.intent + 0.2 * pD.intent));
+    const xgD = clamp((1.5 + (pD.att - pA.def) * 0.065) * (1 + 0.3 * pD.intent + 0.2 * pA.intent));
     let ga = poisson(xgA, r), gd = poisson(xgD, r);
-    const xiA = bestXI(att.squad), xiD = bestXI(def.squad);
+    const xiA = pA.xi, xiD = pD.xi;
     const scorers = [];
     const goalOf = (xi, side) => { const p = pickScorer(xi, r); const k = p.name + "|" + p.from;
       goals[k] = goals[k] || { name: p.name, from: p.from, n: 0 }; goals[k].n++;
@@ -155,9 +188,9 @@ export function runWar(clubs0, adj, seed, rules = RULES) {
     const nSteal = upsetBy >= rules.giantKiller ? 2 : 1;
     const steals = [];
     for (let s = 0; s < nSteal && L.squad.length; s++) {
-      const base = strengthOf(W.squad);
+      const base = strengthOf(W.squad, W.formation);
       let best = null, gain = -1e9;
-      for (const p of L.squad) { const g = strengthOf([...W.squad, p]) - base + p.ovr * 0.001; if (g > gain) { gain = g; best = p; } }
+      for (const p of L.squad) { const g = strengthOf([...W.squad, p], W.formation) - base + p.ovr * 0.001; if (g > gain) { gain = g; best = p; } }
       L.squad = L.squad.filter(p => p !== best); W.squad.push(best);
       steals.push({ name: best.name, ovr: best.ovr, pos: best.pos[0], from: best.from, gain: +gain.toFixed(2) });
     }
