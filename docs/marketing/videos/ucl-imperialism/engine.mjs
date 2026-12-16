@@ -68,7 +68,9 @@ export function bestXI(squad, formation = "4-3-3") {
   const order = shape.map((slot, i) => ({ slot, i })).sort((a, b) => FILL.indexOf(a.slot) - FILL.indexOf(b.slot));
   const used = new Set(), xi = new Array(shape.length);
   for (const { slot, i } of order) {
-    let c = squad.filter(p => !used.has(p.name) && p.pos.some(x => FIT[slot].includes(x))).sort((a, b) => b.ovr - a.ovr)[0];
+    // a player in his main position beats a slightly better one playing out of position (6 points)
+    const fitScore = p => p.ovr - (FIT[slot].includes(p.pos[0]) ? 0 : 6);
+    let c = squad.filter(p => !used.has(p.name) && p.pos.some(x => FIT[slot].includes(x))).sort((a, b) => fitScore(b) - fitScore(a))[0];
     if (!c && slot !== "GK") c = squad.filter(p => !used.has(p.name) && !p.pos.includes("GK")).sort((a, b) => b.ovr - a.ovr)[0];
     if (c) { used.add(c.name); xi[i] = { ...c, slot }; }
   }
@@ -104,13 +106,14 @@ export const RULES = {
   overstretchFrom: 5,  // holding 5+ territories: -0.4 per extra, max -3
   giantKiller: 4,      // beat a side 4+ points stronger: steal TWO players
   rebellionChance: 0.07, // after a conquest, an empire of 6+ lands may see one land rise up
+  tactics: 1,          // style clashes (press v build-up, high line v pace, low block, set pieces); 0 = off
 };
 
-export function setup(squads, managers = {}) {
+export function setup(squads, managers = {}, tactics = {}) {
   const clubs = CLUBS.map(([key, short, lat, lon, c1, c2], i) => ({
     id: i, key, short, lat, lon, c1, c2,
     formation: FORMATIONS[managers[key]?.formation] ? managers[key].formation : "4-3-3",
-    manager: managers[key]?.standing ?? 3, coach: managers[key]?.coach ?? null, squad: (squads[key]?.players || []).map(p => ({ ...p, pos: (p.pos || []).flatMap(s => String(s).split(",")).map(s => s.trim()).filter(Boolean), from: key })),
+    manager: managers[key]?.standing ?? 3, coach: managers[key]?.coach ?? null, tac: tactics[key] || null, squad: (squads[key]?.players || []).map(p => ({ ...p, pos: (p.pos || []).flatMap(s => String(s).split(",")).map(s => s.trim()).filter(Boolean), from: key })),
     pot: squads[key]?.pot, country: squads[key]?.country,
   }));
   return clubs;
@@ -128,6 +131,23 @@ export function neighbours(points, Delaunay, maxLen = 430) {
   for (const [i, j, L] of edges) if (L <= maxLen) { adj[i].push(j); adj[j].push(i); par[f(i)] = f(j); }
   for (const [i, j] of edges) if (f(i) !== f(j)) { adj[i].push(j); adj[j].push(i); par[f(i)] = f(j); }
   return adj;
+}
+
+// Style clash: how much more (or less) A creates against B because of how both play.
+// Small on purpose: at most +-15% on A's chances, so players and luck still decide most games.
+export function clash(a, b) {
+  if (!a || !b) return 1;
+  const n = (x, d = 3) => (typeof x === "number" ? x : d);
+  let m = 1;
+  // A presses high: wins the ball near goal against a side that plays out short, gets bypassed by a direct one
+  if (b.buildUp === "short") m += 0.04 * (n(a.press) - 3); else if (b.buildUp === "direct") m -= 0.03 * Math.max(0, n(a.press) - 3);
+  // B holds a high line: A's fast, direct play gets in behind it
+  if (n(b.line) >= 4 && (n(a.tempo) >= 4 || a.buildUp === "direct")) m += 0.04 * (n(b.line) - 3) * (n(a.tempo) >= 4 ? 1 : 0.6);
+  // B sits in a low block: a slow, patient A struggles to break it
+  if (n(b.line) <= 2 && n(a.tempo) <= 3 && a.buildUp !== "direct") m -= 0.05 * (3 - n(b.line));
+  // set pieces
+  m += 0.025 * (n(a.setPieces) - 3);
+  return Math.max(0.85, Math.min(1.15, m));
 }
 
 export function runWar(clubs0, adj, seed, rules = RULES) {
@@ -162,7 +182,8 @@ export function runWar(clubs0, adj, seed, rules = RULES) {
     const clamp = x => Math.max(0.4, Math.min(3.5, x));
     const xgA = clamp((1.5 + (pA.att - pD.def) * 0.065) * (1 + 0.3 * pA.intent + 0.2 * pD.intent));
     const xgD = clamp((1.5 + (pD.att - pA.def) * 0.065) * (1 + 0.3 * pD.intent + 0.2 * pA.intent));
-    let ga = poisson(xgA, r), gd = poisson(xgD, r);
+    const tw = rules.tactics ?? 0, cA = 1 + tw * (clash(att.tac, def.tac) - 1), cD = 1 + tw * (clash(def.tac, att.tac) - 1);
+    let ga = poisson(clamp(xgA * cA), r), gd = poisson(clamp(xgD * cD), r);
     const xiA = pA.xi, xiD = pD.xi;
     const scorers = [];
     const goalOf = (xi, side) => { const p = pickScorer(xi, r); const k = p.name + "|" + p.from;

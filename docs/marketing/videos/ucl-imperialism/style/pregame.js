@@ -1,7 +1,7 @@
 // Round 3: the pre-game screens in the night broadcast look (Harry: "I do like the night broadcast for the pre games").
 // Same night, stars, split-light line and lettering as the island (ucl.js), so it reads as one video.
 // round 4: the cards sit over a night stadium from the game's own 3D match (stadium.mjs makes the frames)
-const bgStad = stage => { stage.style.setProperty("--ga", ".46"); stage.style.setProperty("--gb", ".66"); html(stage, `<img class="fill" src="${A.out}/stadium/${window.BGF || "f0000"}.png" style="width:1920px;height:1080px;object-fit:cover">`);
+const bgStad = stage => { stage.style.setProperty("--ga", ".46"); stage.style.setProperty("--gb", ".66"); html(stage, `<img class="fill" src="${A.out}/stadium/${window.BGF || "f0075"}.png" style="width:1920px;height:1080px;object-fit:cover">`);
   html(stage, `<div class="fill" style="background:radial-gradient(ellipse 75% 70% at 50% 45%, rgba(6,10,58,.1), rgba(2,4,28,.5) 100%),linear-gradient(180deg,rgba(4,8,60,.4),rgba(4,8,60,.08) 40%,rgba(2,4,28,.4))"></div>`); };
 const pgBg = (stage, o) => (window.STAD ? bgStad(stage) : bgU(stage, "B1", o));
 const glassU = "font-family:U;backdrop-filter:blur(14px) saturate(1.25);background:linear-gradient(160deg,rgba(34,54,170,var(--ga,.62)),rgba(6,10,58,var(--gb,.8)));border:1.5px solid rgba(200,215,255,.42);box-shadow:0 16px 40px rgba(0,0,10,.55),inset 0 1px 0 rgba(255,255,255,.28);border-radius:10px;overflow:hidden";
