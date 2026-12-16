@@ -132,7 +132,11 @@ export const RULES = {
   windowAt: 18,
   wildcard: 0.08,      // each turn from game 7: chance the wheel lands on WILDCARD - a knocked-out club
                        // (the more it was robbed, the likelier) gets one match to win its home city back
-  wildcardFrom: 7,        // when this many clubs are left: a transfer window, weakest club picks first (0 = off)
+  wildcardFrom: 7,
+  redCard: 0.07,       // chance each side gets a man sent off; that side then makes ~30% fewer chances
+  ownGoal: 0.04,       // share of goals that are own goals
+  howler: 0.05,        // share of goals that are a keeper mistake (a funny moment)
+  bigFrom: 12,         // a "big game" (every moment shown in 3D) has a top-12 club, a 4+ land empire, 8 or fewer clubs left, a wildcard or a giant-killing        // when this many clubs are left: a transfer window, weakest club picks first (0 = off)
 };
 // Chance a manager changes the game at half time, by standing 1..5, when behind (half that when level)
 const ADAPT_P = [0.05, 0.15, 0.3, 0.5, 0.7];
@@ -191,6 +195,7 @@ export function runWar(clubs0, adj, seed, rules = RULES) {
   const prof = id => { const c = clubs[id], pr = profile(c.squad, c.formation, c.manager, c.picks), x = stretch(id);
     return { ...pr, att: pr.att - x, def: pr.def - x }; };
   const initial = clubs.map(c => strengthOf(c.squad, c.formation, c.picks));
+  const initialRank = []; initial.map((v, i) => i).sort((a, b) => initial[b] - initial[a]).forEach((id, k) => initialRank[id] = k + 1);
   let turn = 0, windowDone = false;
   while (clubs.filter(c => c.alive).length > 1 && turn < 200) {
     turn++;
@@ -225,8 +230,19 @@ export function runWar(clubs0, adj, seed, rules = RULES) {
     const xgA = clamp((1.5 + (pA.att - pD.def) * 0.065) * (1 + 0.3 * pA.intent + 0.2 * pD.intent));
     const xgD = clamp((1.5 + (pD.att - pA.def) * 0.065) * (1 + 0.3 * pD.intent + 0.2 * pA.intent));
     const tw = rules.tactics ?? 0, cA = 1 + tw * (clash(att.tac, def.tac) - 1), cD = 1 + tw * (clash(def.tac, att.tac) - 1);
+    // red cards are decided first: a man down from minute m makes fewer chances and leaves more space
+    const xiA = pA.xi, xiD = pD.xi, reds = [];
+    const redMin = { att: null, def: null };
+    for (const [side, xi] of [["att", xiA], ["def", xiD]]) if (rules.redCard && r() < rules.redCard) {
+      const out = xi.filter(p => p.slot !== "GK"), w = out.map(p => 0.4 + DEF_W[p.slot]);
+      let t = r() * w.reduce((a, b) => a + b, 0), who = out[0]; for (let i = 0; i < out.length; i++) { t -= w[i]; if (t <= 0) { who = out[i]; break; } }
+      redMin[side] = 10 + Math.floor(r() * 80); reds.push({ type: "red", side, name: who.name, min: redMin[side] });
+    }
+    // how much of a half each side plays a man down (0..1)
+    const down = (side, half) => { const m = redMin[side]; if (m == null) return 0; const a = half === 1 ? 0 : 45; return Math.max(0, Math.min(1, (a + 45 - m) / 45)); };
+    const redF = (side, half) => { const o = side === "att" ? "def" : "att"; return (1 - 0.3 * down(side, half)) * (1 + 0.25 * down(o, half)); };
     // first half, then each manager may change it: chase the game, fix a bad matchup, or shut up shop
-    const h1A = poisson(clamp(xgA * cA) / 2, r), h1D = poisson(clamp(xgD * cD) / 2, r);
+    const h1A = poisson(clamp(xgA * cA) / 2 * redF("att", 1), r), h1D = poisson(clamp(xgD * cD) / 2 * redF("def", 1), r);
     let mA = cA, mD = cD;
     const adapts = [];
     if (rules.adapt) for (const [side, me, my, op, diff] of [["att", att, h1A, h1D, h1A - h1D], ["def", def, h1D, h1A, h1D - h1A]]) {
@@ -241,13 +257,27 @@ export function runWar(clubs0, adj, seed, rules = RULES) {
       }
       adapts.push({ side, coach: me.coach, kind, min });
     }
-    const ga = h1A + poisson(clamp(xgA * mA) / 2, r), gd = h1D + poisson(clamp(xgD * mD) / 2, r);
-    const xiA = pA.xi, xiD = pD.xi;
+    const ga = h1A + poisson(clamp(xgA * mA) / 2 * redF("att", 2), r), gd = h1D + poisson(clamp(xgD * mD) / 2 * redF("def", 2), r);
     const scorers = [];
-    const goalOf = (xi, side, half) => { const p = pickScorer(xi, r); const k = p.name + "|" + p.from;
+    const gkOf = xi => xi.find(p => p.slot === "GK")?.name || null;
+    const defOf = xi => { const d = xi.filter(p => ["CB", "LB", "RB", "LWB", "RWB", "DM"].includes(p.slot)); return (d.length ? d : xi)[Math.floor(r() * (d.length || xi.length))].name; };
+    const goalOf = (xi, side, half) => {
+      const min = half === 1 ? 1 + Math.floor(r() * 45) : 46 + Math.floor(r() * 45), oppXi = side === "att" ? xiD : xiA, x = r();
+      if (x < rules.ownGoal) { scorers.push({ side, name: defOf(oppXi), og: true, min }); return; }   // own goal: not in the Golden Boot
+      const p = pickScorer(xi, r); const k = p.name + "|" + p.from;
       goals[k] = goals[k] || { name: p.name, from: p.from, n: 0 }; goals[k].n++;
-      scorers.push({ side, name: p.name, min: half === 1 ? 1 + Math.floor(r() * 45) : 46 + Math.floor(r() * 45) }); };
+      const g = { side, name: p.name, min };
+      if (x < rules.ownGoal + rules.howler) g.howler = gkOf(oppXi);   // the keeper's mistake
+      scorers.push(g); };
     for (let i = 0; i < ga; i++) goalOf(xiA, "att", i < h1A ? 1 : 2); for (let i = 0; i < gd; i++) goalOf(xiD, "def", i < h1D ? 1 : 2);
+    // near misses: big chances that did not go in (woodwork, a big save, cleared off the line, an open goal missed)
+    const misses = [];
+    for (const [side, xg, xi, oppXi] of [["att", xgA * mA, xiA, xiD], ["def", xgD * mD, xiD, xiA]]) {
+      const n = Math.min(3, poisson(clamp(xg) * 0.35, r));   // only VERY close ones
+      for (let i = 0; i < n; i++) { const p = pickScorer(xi, r), y = r(), min = 1 + Math.floor(r() * 90);
+        const type = y < 0.35 ? "woodwork" : y < 0.8 ? "save" : y < 0.92 ? "offTheLine" : "openGoalMiss";
+        misses.push({ type, side, name: p.name, min, by: type === "save" ? gkOf(oppXi) : type === "offTheLine" ? defOf(oppXi) : null, funny: type === "openGoalMiss" || undefined }); }
+    }
     scorers.sort((a, b) => a.min - b.min);
     let pens = null;
     if (ga === gd) { // penalties: slight edge to the stronger side
@@ -285,7 +315,7 @@ export function runWar(clubs0, adj, seed, rules = RULES) {
       }
     }
     const ev = { turn, att: att.id, def: def.id, targetLand, homeLand, sA: +sA.toFixed(1), sD: +sD.toFixed(1),
-      score: [ga, gd], half: [h1A, h1D], adapts, pens, winner: W.id, loser: wild ? (attWon ? null : wild.id) : L.id, wildcard, upsetBy: +upsetBy.toFixed(1), steals, scorers,
+      score: [ga, gd], half: [h1A, h1D], adapts, reds, misses, pens, winner: W.id, loser: wild ? (attWon ? null : wild.id) : L.id, wildcard, upsetBy: +upsetBy.toFixed(1), steals, scorers,
       landsTaken: wild ? (attWon ? [wild.id] : []) : before.map((o, t) => o === L.id ? t : -1).filter(t => t >= 0), alive: clubs.filter(c => c.alive).length };
     // rebellion: one conquered home city of a big empire rises up with its leftover squad
     if (lands(W.id) >= 6 && clubs.filter(c => c.alive).length > 2 && r() < rules.rebellionChance) {
@@ -316,6 +346,13 @@ export function runWar(clubs0, adj, seed, rules = RULES) {
         ev.window.push({ club: c.id, name: best.p.name, ovr: best.p.ovr, pos: best.p.pos[0], from: best.p.from, gain: +gain.toFixed(2) });
       }
     }
+    // what gets 3D: a big game shows every moment; a small game (two small sides) shows goals only
+    const lands0 = Math.max(ev.landsTaken.length, 0), aliveNow = clubs.filter(c => c.alive).length;
+    const topN = id => initialRank[id] <= rules.bigFrom;
+    ev.bigGame = !!(topN(att.id) || topN(def.id) || lands(att.id) >= 4 || lands(def.id) >= 4 || before.filter(o => o === def.id).length >= 4 || aliveNow <= 8 || ev.wildcard || Math.abs(ev.upsetBy) >= rules.giantKiller);
+    const goalsM = scorers.map(g => ({ ...g, type: g.og ? "ownGoal" : "goal", funny: g.og || !!g.howler || undefined }));
+    ev.moments = [...goalsM, ...(ev.bigGame ? [...reds, ...misses] : [])].sort((a, b) => a.min - b.min);
+    if (pens && ev.bigGame) ev.moments.push({ type: "shootout", min: 120, score: pens });
     events.push(ev);
   }
   const champ = clubs.find(c => c.alive);

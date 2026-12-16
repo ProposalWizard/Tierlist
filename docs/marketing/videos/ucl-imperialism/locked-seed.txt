@@ -1,3 +1,3 @@
-467
-locked 2026-12-16 on the island borders, rules: {"homeBonus":2,"overstretchFrom":5,"giantKiller":4,"rebellionChance":0.07,"tactics":1,"adapt":1,"revenge":1,"windowAt":18,"wildcard":0.08,"wildcardFrom":7}
+550
+locked 2026-12-16 on the island borders, rules: {"homeBonus":2,"overstretchFrom":5,"giantKiller":4,"rebellionChance":0.07,"tactics":1,"adapt":1,"revenge":1,"windowAt":18,"wildcard":0.08,"wildcardFrom":7,"redCard":0.07,"ownGoal":0.04,"howler":0.05,"bigFrom":12}
 Do not run this seed if you are Harry: it is the result.
