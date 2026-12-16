@@ -63,18 +63,38 @@ export const FORMATIONS = {
   "5-4-1": ["GK", "LWB", "CB", "CB", "CB", "RWB", "LM", "CM", "CM", "RM", "ST"],
 };
 const FILL = ["GK", "ST", "LB", "RB", "LWB", "RWB", "LW", "RW", "LAM", "RAM", "LM", "RM", "CB", "AM", "DM", "CM"];
-export function bestXI(squad, formation = "4-3-3") {
+// A manager's real picks (data/managers.json): "pin" puts a player in a slot (Valverde at RB),
+// "bench" marks a player who rarely starts (he still plays if nobody else fits).
+export function bestXI(squad, formation = "4-3-3", picks = null) {
   const shape = FORMATIONS[formation] || FORMATIONS["4-3-3"];
+  const pin = picks?.pin || {}, bench = new Set(picks?.bench || []);
+  const fits = (p, slot) => p.pos.some(x => FIT[slot].includes(x)) || pin[p.name] === slot;
+  // a player in his main position beats a slightly better one playing out of position (6 points)
+  const score = (p, slot) => !p ? -1e6 : !fits(p, slot) ? (slot === "GK" || p.pos.includes("GK") ? -1e6 : p.ovr - 30)
+    : p.ovr - (FIT[slot].includes(p.pos[0]) || pin[p.name] === slot ? 0 : 6) - (bench.has(p.name) ? 10 : 0) + (pin[p.name] === slot ? 50 : 0);
+  // score every player in every slot once (players by index; -1 = empty)
+  const n = shape.length, m = squad.length, M = squad.map(p => shape.map(slot => score(p, slot)));
+  const sc = (k, i) => k < 0 ? -1e6 : M[k][i];
   const order = shape.map((slot, i) => ({ slot, i })).sort((a, b) => FILL.indexOf(a.slot) - FILL.indexOf(b.slot));
-  const used = new Set(), xi = new Array(shape.length);
-  for (const { slot, i } of order) {
-    // a player in his main position beats a slightly better one playing out of position (6 points)
-    const fitScore = p => p.ovr - (FIT[slot].includes(p.pos[0]) ? 0 : 6);
-    let c = squad.filter(p => !used.has(p.name) && p.pos.some(x => FIT[slot].includes(x))).sort((a, b) => fitScore(b) - fitScore(a))[0];
-    if (!c && slot !== "GK") c = squad.filter(p => !used.has(p.name) && !p.pos.includes("GK")).sort((a, b) => b.ovr - a.ovr)[0];
-    if (c) { used.add(c.name); xi[i] = { ...c, slot }; }
+  const used = new Uint8Array(m), xi = new Array(n).fill(-1);
+  for (const { i } of order) {
+    let c = -1; for (let k = 0; k < m; k++) if (!used[k] && (c < 0 || M[k][i] > M[c][i])) c = k;
+    if (c >= 0 && M[c][i] > -1e5) { used[c] = 1; xi[i] = c; }
   }
-  return xi.filter(Boolean);
+  // then improve: swap two starters, or bring a sub in and move a starter into the gap he leaves
+  for (let pass = 0, better = true; better && pass < 6; pass++) {
+    better = false;
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++)
+      if (sc(xi[j], i) + sc(xi[i], j) > sc(xi[i], i) + sc(xi[j], j) + 1e-9) { [xi[i], xi[j]] = [xi[j], xi[i]]; better = true; }
+    for (let k = 0; k < m; k++) { if (used[k]) continue;
+      let bi = -1, bj = -1, bd = 1e-9;
+      for (let i = 0; i < n; i++) { const pi = M[k][i]; if (pi < -1e5) continue;
+        if (pi - sc(xi[i], i) > bd) { bd = pi - sc(xi[i], i); bi = i; bj = i; }
+        for (let j = 0; j < n; j++) if (j !== i) { const d = pi + sc(xi[i], j) - sc(xi[i], i) - sc(xi[j], j); if (d > bd) { bd = d; bi = i; bj = j; } } }
+      if (bi >= 0) { const out = bi === bj ? xi[bi] : xi[bj]; if (bi !== bj) xi[bj] = xi[bi]; xi[bi] = k; used[k] = 1; if (out >= 0) used[out] = 0; better = true; }
+    }
+  }
+  return xi.map((k, i) => k >= 0 && { ...squad[k], slot: shape[i] }).filter(Boolean);
 }
 // How much each slot counts for attack and for defence. A shape with more forwards attacks
 // better and defends worse, so the same players in a different shape play differently.
@@ -85,12 +105,12 @@ const wavg = (xi, W) => { let s = 0, w = 0; for (const p of xi) { s += W[p.slot]
 const intentRaw = slots => slots.reduce((s, k) => s + ATT_W[k] - DEF_W[k], 0) / 11;
 export const INTENT0 = intentRaw(FORMATIONS["4-3-3"]);
 const intentOf = xi => intentRaw(xi.map(p => p.slot)) - INTENT0;
-export function profile(squad, formation, manager = 3) {
-  const xi = bestXI(squad, formation), boost = (manager - 3) * 0.75;   // standing 1-5: -1.5 .. +1.5
+export function profile(squad, formation, manager = 3, picks = null) {
+  const xi = bestXI(squad, formation, picks), boost = (manager - 3) * 0.75;   // standing 1-5: -1.5 .. +1.5
   return { xi, att: wavg(xi, ATT_W) + boost, def: wavg(xi, DEF_W) + boost, intent: intentOf(xi),
     avg: xi.reduce((s, p) => s + p.ovr, 0) / Math.max(1, xi.length) };
 }
-export const strengthOf = (squad, formation) => { const xi = bestXI(squad, formation); return xi.reduce((s, p) => s + p.ovr, 0) / Math.max(1, xi.length); };
+export const strengthOf = (squad, formation, picks = null) => { const xi = bestXI(squad, formation, picks); return xi.reduce((s, p) => s + p.ovr, 0) / Math.max(1, xi.length); };
 
 const SCORE_W = { ST: 6, CF: 6, LW: 4, RW: 4, CAM: 3, LM: 2, RM: 2, CM: 1.3, CDM: 0.6, LB: 0.5, RB: 0.5, LWB: 0.6, RWB: 0.6, CB: 0.5, GK: 0 };
 function pickScorer(xi, r) {
@@ -107,13 +127,20 @@ export const RULES = {
   giantKiller: 4,      // beat a side 4+ points stronger: steal TWO players
   rebellionChance: 0.07, // after a conquest, an empire of 6+ lands may see one land rise up
   tactics: 1,          // style clashes (press v build-up, high line v pace, low block, set pieces); 0 = off
+  adapt: 1,            // managers change things at half time; better managers more often (0 = off)
+  revenge: 1,          // a club that rises up takes back every player stolen from it (0 = off)
+  windowAt: 18,        // when this many clubs are left: a transfer window, weakest club picks first (0 = off)
 };
+// Chance a manager changes the game at half time, by standing 1..5, when behind (half that when level)
+const ADAPT_P = [0.05, 0.15, 0.3, 0.5, 0.7];
 
-export function setup(squads, managers = {}, tactics = {}) {
+export function setup(squads, managers = {}, tactics = {}, posPatch = {}) {
   const clubs = CLUBS.map(([key, short, lat, lon, c1, c2], i) => ({
     id: i, key, short, lat, lon, c1, c2,
     formation: FORMATIONS[managers[key]?.formation] ? managers[key].formation : "4-3-3",
-    manager: managers[key]?.standing ?? 3, coach: managers[key]?.coach ?? null, tac: tactics[key] || null, squad: (squads[key]?.players || []).map(p => ({ ...p, pos: (p.pos || []).flatMap(s => String(s).split(",")).map(s => s.trim()).filter(Boolean), from: key })),
+    manager: managers[key]?.standing ?? 3, coach: managers[key]?.coach ?? null, picks: managers[key]?.picks || null, tac: tactics[key] || null, squad: (squads[key]?.players || []).map(p => { let pos = (p.pos || []).flatMap(s => String(s).split(",")).map(s => s.trim()).filter(x => x && x !== "null");
+      if (!pos.length) pos = posPatch[key]?.[p.name] || ["CM"];   // missing in our data: data/positions-patch.json
+      return { ...p, pos, from: key }; }),
     pot: squads[key]?.pot, country: squads[key]?.country,
   }));
   return clubs;
@@ -158,10 +185,10 @@ export function runWar(clubs0, adj, seed, rules = RULES) {
   const events = [];
   const lands = id => owner.reduce((n, o) => n + (o === id ? 1 : 0), 0);
   const stretch = id => { const n = lands(id); return n >= rules.overstretchFrom ? Math.min(3, 0.4 * (n - rules.overstretchFrom + 1)) : 0; };
-  const prof = id => { const c = clubs[id], pr = profile(c.squad, c.formation, c.manager), x = stretch(id);
+  const prof = id => { const c = clubs[id], pr = profile(c.squad, c.formation, c.manager, c.picks), x = stretch(id);
     return { ...pr, att: pr.att - x, def: pr.def - x }; };
-  const initial = clubs.map(c => strengthOf(c.squad, c.formation));
-  let turn = 0;
+  const initial = clubs.map(c => strengthOf(c.squad, c.formation, c.picks));
+  let turn = 0, windowDone = false;
   while (clubs.filter(c => c.alive).length > 1 && turn < 200) {
     turn++;
     const alive = clubs.filter(c => c.alive);
@@ -183,13 +210,29 @@ export function runWar(clubs0, adj, seed, rules = RULES) {
     const xgA = clamp((1.5 + (pA.att - pD.def) * 0.065) * (1 + 0.3 * pA.intent + 0.2 * pD.intent));
     const xgD = clamp((1.5 + (pD.att - pA.def) * 0.065) * (1 + 0.3 * pD.intent + 0.2 * pA.intent));
     const tw = rules.tactics ?? 0, cA = 1 + tw * (clash(att.tac, def.tac) - 1), cD = 1 + tw * (clash(def.tac, att.tac) - 1);
-    let ga = poisson(clamp(xgA * cA), r), gd = poisson(clamp(xgD * cD), r);
+    // first half, then each manager may change it: chase the game, fix a bad matchup, or shut up shop
+    const h1A = poisson(clamp(xgA * cA) / 2, r), h1D = poisson(clamp(xgD * cD) / 2, r);
+    let mA = cA, mD = cD;
+    const adapts = [];
+    if (rules.adapt) for (const [side, me, my, op, diff] of [["att", att, h1A, h1D, h1A - h1D], ["def", def, h1D, h1A, h1D - h1A]]) {
+      const pr = ADAPT_P[Math.max(1, Math.min(5, me.manager)) - 1] * (diff < 0 ? 1 : diff === 0 ? 0.5 : 0.35);
+      if (r() >= pr) continue;
+      const kind = diff < 0 ? "chase" : diff === 0 ? "fix" : "shut";
+      const min = 46 + Math.floor(r() * 25);
+      if (side === "att") {
+        if (kind === "shut") { mD *= 0.85; mA *= 0.9; } else { mA = Math.max(mA, 1) * (kind === "chase" ? 1.12 : 1.06); mD = 1 + (mD - 1) / 2; }
+      } else {
+        if (kind === "shut") { mA *= 0.85; mD *= 0.9; } else { mD = Math.max(mD, 1) * (kind === "chase" ? 1.12 : 1.06); mA = 1 + (mA - 1) / 2; }
+      }
+      adapts.push({ side, coach: me.coach, kind, min });
+    }
+    const ga = h1A + poisson(clamp(xgA * mA) / 2, r), gd = h1D + poisson(clamp(xgD * mD) / 2, r);
     const xiA = pA.xi, xiD = pD.xi;
     const scorers = [];
-    const goalOf = (xi, side) => { const p = pickScorer(xi, r); const k = p.name + "|" + p.from;
+    const goalOf = (xi, side, half) => { const p = pickScorer(xi, r); const k = p.name + "|" + p.from;
       goals[k] = goals[k] || { name: p.name, from: p.from, n: 0 }; goals[k].n++;
-      scorers.push({ side, name: p.name, min: 1 + Math.floor(r() * 90) }); };
-    for (let i = 0; i < ga; i++) goalOf(xiA, "att"); for (let i = 0; i < gd; i++) goalOf(xiD, "def");
+      scorers.push({ side, name: p.name, min: half === 1 ? 1 + Math.floor(r() * 45) : 46 + Math.floor(r() * 45) }); };
+    for (let i = 0; i < ga; i++) goalOf(xiA, "att", i < h1A ? 1 : 2); for (let i = 0; i < gd; i++) goalOf(xiD, "def", i < h1D ? 1 : 2);
     scorers.sort((a, b) => a.min - b.min);
     let pens = null;
     if (ga === gd) { // penalties: slight edge to the stronger side
@@ -209,14 +252,15 @@ export function runWar(clubs0, adj, seed, rules = RULES) {
     const nSteal = upsetBy >= rules.giantKiller ? 2 : 1;
     const steals = [];
     for (let s = 0; s < nSteal && L.squad.length; s++) {
-      const base = strengthOf(W.squad, W.formation);
+      const base = strengthOf(W.squad, W.formation, W.picks);
       let best = null, gain = -1e9;
-      for (const p of L.squad) { const g = strengthOf([...W.squad, p], W.formation) - base + p.ovr * 0.001; if (g > gain) { gain = g; best = p; } }
+      const floorW = Math.min(...bestXI(W.squad, W.formation, W.picks).map(p => p.ovr));
+      for (const p of L.squad) { if (p.ovr <= floorW && best) continue; const g = strengthOf([...W.squad, p], W.formation, W.picks) - base + p.ovr * 0.001; if (g > gain) { gain = g; best = p; } }
       L.squad = L.squad.filter(p => p !== best); W.squad.push(best);
       steals.push({ name: best.name, ovr: best.ovr, pos: best.pos[0], from: best.from, gain: +gain.toFixed(2) });
     }
     const ev = { turn, att: att.id, def: def.id, targetLand, homeLand, sA: +sA.toFixed(1), sD: +sD.toFixed(1),
-      score: [ga, gd], pens, winner: W.id, loser: L.id, upsetBy: +upsetBy.toFixed(1), steals, scorers,
+      score: [ga, gd], half: [h1A, h1D], adapts, pens, winner: W.id, loser: L.id, upsetBy: +upsetBy.toFixed(1), steals, scorers,
       landsTaken: before.map((o, t) => o === L.id ? t : -1).filter(t => t >= 0), alive: clubs.filter(c => c.alive).length };
     // rebellion: one conquered home city of a big empire rises up with its leftover squad
     if (lands(W.id) >= 6 && clubs.filter(c => c.alive).length > 2 && r() < rules.rebellionChance) {
@@ -224,8 +268,27 @@ export function runWar(clubs0, adj, seed, rules = RULES) {
       if (homes.length) {
         const t = homes[Math.floor(r() * homes.length)];
         owner[t] = t; clubs[t].alive = true;
-        ev.rebellion = { club: t, from: W.id, squadLeft: clubs[t].squad.length };
+        const reclaimed = [];
+        if (rules.revenge) for (const c of clubs) if (c.id !== t) for (const p of c.squad.filter(p => p.from === clubs[t].key)) {
+          c.squad = c.squad.filter(q => q !== p); clubs[t].squad.push(p); reclaimed.push({ name: p.name, ovr: p.ovr, holder: c.id });
+        }
+        ev.rebellion = { club: t, from: W.id, squadLeft: clubs[t].squad.length, reclaimed };
         ev.alive = clubs.filter(c => c.alive).length;
+      }
+    }
+    // halfway transfer window: once, when few enough clubs are left; weakest club picks first
+    if (rules.windowAt && !windowDone && clubs.filter(c => c.alive).length <= rules.windowAt) {
+      windowDone = true;
+      const pool = () => clubs.filter(c => !c.alive).flatMap(c => c.squad.map(p => ({ p, c })));
+      const order = clubs.filter(c => c.alive).sort((a, b) => strengthOf(a.squad, a.formation, a.picks) - strengthOf(b.squad, b.formation, b.picks));
+      ev.window = [];
+      for (const c of order) {
+        const base = strengthOf(c.squad, c.formation, c.picks); let best = null, gain = -1e9;
+        const floorC = Math.min(...bestXI(c.squad, c.formation, c.picks).map(p => p.ovr));
+        for (const x of pool()) { if (x.p.ovr <= floorC && best) continue; const g = strengthOf([...c.squad, x.p], c.formation, c.picks) - base + x.p.ovr * 0.001; if (g > gain) { gain = g; best = x; } }
+        if (!best) break;
+        best.c.squad = best.c.squad.filter(q => q !== best.p); c.squad.push(best.p);
+        ev.window.push({ club: c.id, name: best.p.name, ovr: best.p.ovr, pos: best.p.pos[0], from: best.p.from, gain: +gain.toFixed(2) });
       }
     }
     events.push(ev);

@@ -107,7 +107,9 @@ for (const [k, cs] of owners) {
 // ---- the war (seed 1) and one good mid-war moment
 const squads = JSON.parse(fs.readFileSync(path.join(here, "../data/squads.json")));
 const managers = JSON.parse(fs.readFileSync(path.join(here, "../data/managers.json")));
-const clubs = setup(squads, managers), run = runWar(clubs, adj, SEED);
+const opt = f => { const q = path.join(here, "../data/" + f); return fs.existsSync(q) ? JSON.parse(fs.readFileSync(q)) : {}; };
+const tactics = opt("tactics.json"), posPatch = opt("positions-patch.json");
+const clubs = setup(squads, managers, tactics, posPatch), run = runWar(clubs, adj, SEED);
 const state = { owner: cells.map((_, i) => i), squad: clubs.map(c => c.squad.map(p => ({ ...p }))), alive: clubs.map(() => true) };
 const lands = id => state.owner.filter(o => o === id).length;
 const snaps = [];

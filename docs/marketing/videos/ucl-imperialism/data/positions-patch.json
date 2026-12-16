@@ -1,0 +1,6 @@
+{
+  "_why": "Our squad data had no positions for most LASK and Viking players (and one Man United player). Group (GK/DF/MF/FW) checked on the clubs' Wikipedia squad lists, 16 Dec 2026; the exact role is a guess. Players not on those lists default to CM. Only used where the squad file has no position.",
+  "LASK": {"Lukas Jungwirth":["GK"],"Saša Kalajdžić":["ST"],"Samuel Adeniran":["ST"],"Moses Usor":["LW","ST"],"Christoph Lang":["RW","ST"],"George Bello":["LB","LWB"],"João Victor Tornich":["RB","RWB"],"Xavier Mbuyamba":["CB"],"Cheikne Kébé":["CB"],"Jérôme Boateng":["CB"],"Modou Kéba Cissé":["CB"],"Melayro Bogarde":["CDM","CM"],"Kryštof Daněk":["CAM","LM"],"Lukas Kačavenda":["CAM","CM"],"Alexis Tibidi":["LW","RW"]},
+  "Viking": {"Herman Haugen":["RB"],"Viljar Helland Vevatne":["LB","CB"],"Martin Ove Roseth":["CB"],"Henrik Heggheim":["CB"],"Vetle Auklend":["CB"],"Henrik Falchener":["RB","CB"],"Joe Bell":["CM","CDM"],"Simen Kvia-Egeskog":["CM"],"Kelvin Frimpong":["ST"],"Edvin Austbø":["RW","LW"],"Steinþór Freyr Þorsteinsson":["LW","RW"],"Hilmir Rafn Mikaelsson":["ST"],"Samúel Kári Friðjónsson":["CM","CDM"]},
+  "Man United": {}
+}
