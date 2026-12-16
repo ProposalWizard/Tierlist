@@ -111,7 +111,7 @@ function take(tr: GoalTrack, kits: any, which: "main" | "replay", sideSeed: numb
   // main: the high camera on the 18-yard line, on the side the move starts from; replay: low behind the goal, offset to one side
   const startBall = frameAt(tr, t0).ball;
   const side = startBall.x < CX - 2 ? -1 : startBall.x > CX + 2 ? 1 : sideSeed;
-  const pos = which === "main" ? [side * 52, 17, 20] : [-side * 7, 2.1, -11];
+  const pos = which === "main" ? [side * 52, 17, 20] : [-side * 6.5, 1.7, -3.4];
   const raw: number[][] = [], frames: any[] = [];
   let prevBall: any = null;
   for (let i = 0; i < n; i++) {
