@@ -1,0 +1,27 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>UCL Imperialism style tests</title>
+<style>
+  html, body { margin: 0; background: #000; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: P, sans-serif; font-weight: 800; color: #fff; }
+  #stage * { box-sizing: border-box; }
+  .abs { position: absolute; }
+  .fill { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+</style>
+<div id="stage"></div>
+<script src="lib.js"></script>
+<script src="board.js"></script>
+<script src="wheel.js"></script>
+<script src="card.js"></script>
+<script>
+  window.draw = async (scene, assets, opt, screen) => {
+    S = scene; A = assets; OPT = opt; prep();
+    const st = document.createElement("style");
+    st.textContent = [["800", "normal", "Poppins-ExtraBold"], ["800", "italic", "Poppins-ExtraBoldItalic"], ["600", "normal", "Poppins-SemiBold"], ["900", "normal", "Poppins-Black"], ["900", "italic", "Poppins-BlackItalic"], ["500", "normal", "Poppins-Medium"]]
+      .map(([w, s, f]) => `@font-face{font-family:P;font-weight:${w};font-style:${s};src:url(${A.fonts}/${f}.ttf)}`).join("");
+    document.head.appendChild(st);
+    await Promise.all(["800 40px P", "italic 800 40px P", "600 40px P", "900 40px P", "italic 900 40px P", "500 40px P"].map(f => document.fonts.load(f)));
+    const stage = document.getElementById("stage");
+    await ({ board: drawBoard, wheel: drawWheel, card: drawCard })[screen](stage, opt);
+  };
+</script>
