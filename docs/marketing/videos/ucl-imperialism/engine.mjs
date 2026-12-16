@@ -129,7 +129,10 @@ export const RULES = {
   tactics: 1,          // style clashes (press v build-up, high line v pace, low block, set pieces); 0 = off
   adapt: 1,            // managers change things at half time; better managers more often (0 = off)
   revenge: 1,          // a club that rises up takes back every player stolen from it (0 = off)
-  windowAt: 18,        // when this many clubs are left: a transfer window, weakest club picks first (0 = off)
+  windowAt: 18,
+  wildcard: 0.08,      // each turn from game 7: chance the wheel lands on WILDCARD - a knocked-out club
+                       // (the more it was robbed, the likelier) gets one match to win its home city back
+  wildcardFrom: 7,        // when this many clubs are left: a transfer window, weakest club picks first (0 = off)
 };
 // Chance a manager changes the game at half time, by standing 1..5, when behind (half that when level)
 const ADAPT_P = [0.05, 0.15, 0.3, 0.5, 0.7];
@@ -192,18 +195,30 @@ export function runWar(clubs0, adj, seed, rules = RULES) {
   while (clubs.filter(c => c.alive).length > 1 && turn < 200) {
     turn++;
     const alive = clubs.filter(c => c.alive);
-    const att = alive[Math.floor(r() * alive.length)];
-    // targets: clubs owning a land next to any of att's lands
-    const mine = owner.map((o, t) => o === att.id ? t : -1).filter(t => t >= 0);
-    const cand = new Map();
-    for (const t of mine) for (const nb of adj[t]) if (owner[nb] !== att.id) cand.set(nb, owner[nb]);
-    if (!cand.size) continue;
-    const arr = [...cand.entries()];
-    const [targetLand, defId] = arr[Math.floor(r() * arr.length)];
-    const def = clubs[defId];
+    // WILDCARD: a knocked-out club gets one shot at its home city; the most robbed are likeliest
+    let wild = null;
+    if (rules.wildcard && turn >= rules.wildcardFrom && r() < rules.wildcard) {
+      const out = clubs.filter(c => !c.alive && !c.wildUsed && c.squad.length >= 11);
+      const w = out.map(c => 1 + Math.max(0, clubs0[c.id].squad.length - c.squad.length));
+      let t = r() * w.reduce((a, b) => a + b, 0);
+      for (let i = 0; i < out.length; i++) { t -= w[i]; if (t <= 0) { wild = out[i]; break; } }
+    }
+    let att, targetLand, def;
+    if (wild) { att = wild; targetLand = wild.id; def = clubs[owner[wild.id]]; wild.wildUsed = true; }
+    else {
+      att = alive[Math.floor(r() * alive.length)];
+      // targets: clubs owning a land next to any of att's lands
+      const mine = owner.map((o, t) => o === att.id ? t : -1).filter(t => t >= 0);
+      const cand = new Map();
+      for (const t of mine) for (const nb of adj[t]) if (owner[nb] !== att.id) cand.set(nb, owner[nb]);
+      if (!cand.size) continue;
+      const arr = [...cand.entries()];
+      [targetLand] = arr[Math.floor(r() * arr.length)]; def = clubs[owner[targetLand]];
+    }
     const homeLand = targetLand === def.id;         // defending its own home city
     const pA = prof(att.id), pD = prof(def.id), hb = homeLand ? rules.homeBonus : 0;
     pD.att += hb; pD.def += hb;
+    if (wild) { pA.att += rules.homeBonus; pA.def += rules.homeBonus; }   // the wildcard plays in front of its own crowd
     const sA = (pA.att + pA.def) / 2, sD = (pD.att + pD.def) / 2;
     // chances: my attack against your defence; attacking shapes make more chances and leave more space
     const clamp = x => Math.max(0.4, Math.min(3.5, x));
@@ -244,24 +259,34 @@ export function runWar(clubs0, adj, seed, rules = RULES) {
     const attWon = ga > gd || (pens && pens[0] > pens[1]);
     const W = attWon ? att : def, L = attWon ? def : att;
     const upsetBy = (attWon ? sD - sA : sA - sD);
-    // land change
-    const before = owner.slice();
-    for (let t = 0; t < owner.length; t++) if (owner[t] === L.id) owner[t] = W.id;
-    L.alive = false;
-    // steals: the player who lifts the winner's XI most (Claude's pick)
-    const nSteal = upsetBy >= rules.giantKiller ? 2 : 1;
-    const steals = [];
-    for (let s = 0; s < nSteal && L.squad.length; s++) {
-      const base = strengthOf(W.squad, W.formation, W.picks);
-      let best = null, gain = -1e9;
-      const floorW = Math.min(...bestXI(W.squad, W.formation, W.picks).map(p => p.ovr));
-      for (const p of L.squad) { if (p.ovr <= floorW && best) continue; const g = strengthOf([...W.squad, p], W.formation, W.picks) - base + p.ovr * 0.001; if (g > gain) { gain = g; best = p; } }
-      L.squad = L.squad.filter(p => p !== best); W.squad.push(best);
-      steals.push({ name: best.name, ovr: best.ovr, pos: best.pos[0], from: best.from, gain: +gain.toFixed(2) });
+    const before = owner.slice(), steals = [];
+    let wildcard = null;
+    if (wild) {
+      wildcard = { club: wild.id, holder: def.id, won: attWon, reclaimed: [] };
+      if (attWon) {   // back from the dead: home city back, and every stolen player comes home
+        owner[wild.id] = wild.id; wild.alive = true;
+        for (const c of clubs) if (c.id !== wild.id) for (const p of c.squad.filter(p => p.from === wild.key)) {
+          c.squad = c.squad.filter(q => q !== p); wild.squad.push(p); wildcard.reclaimed.push({ name: p.name, ovr: p.ovr, holder: c.id });
+        }
+      }
+    } else {
+      // land change
+      for (let t = 0; t < owner.length; t++) if (owner[t] === L.id) owner[t] = W.id;
+      L.alive = false;
+      // steals: the player who lifts the winner's XI most (Claude's pick)
+      const nSteal = upsetBy >= rules.giantKiller ? 2 : 1;
+      for (let s = 0; s < nSteal && L.squad.length; s++) {
+        const base = strengthOf(W.squad, W.formation, W.picks);
+        let best = null, gain = -1e9;
+        const floorW = Math.min(...bestXI(W.squad, W.formation, W.picks).map(p => p.ovr));
+        for (const p of L.squad) { if (p.ovr <= floorW && best) continue; const g = strengthOf([...W.squad, p], W.formation, W.picks) - base + p.ovr * 0.001; if (g > gain) { gain = g; best = p; } }
+        L.squad = L.squad.filter(p => p !== best); W.squad.push(best);
+        steals.push({ name: best.name, ovr: best.ovr, pos: best.pos[0], from: best.from, gain: +gain.toFixed(2) });
+      }
     }
     const ev = { turn, att: att.id, def: def.id, targetLand, homeLand, sA: +sA.toFixed(1), sD: +sD.toFixed(1),
-      score: [ga, gd], half: [h1A, h1D], adapts, pens, winner: W.id, loser: L.id, upsetBy: +upsetBy.toFixed(1), steals, scorers,
-      landsTaken: before.map((o, t) => o === L.id ? t : -1).filter(t => t >= 0), alive: clubs.filter(c => c.alive).length };
+      score: [ga, gd], half: [h1A, h1D], adapts, pens, winner: W.id, loser: wild ? (attWon ? null : wild.id) : L.id, wildcard, upsetBy: +upsetBy.toFixed(1), steals, scorers,
+      landsTaken: wild ? (attWon ? [wild.id] : []) : before.map((o, t) => o === L.id ? t : -1).filter(t => t >= 0), alive: clubs.filter(c => c.alive).length };
     // rebellion: one conquered home city of a big empire rises up with its leftover squad
     if (lands(W.id) >= 6 && clubs.filter(c => c.alive).length > 2 && r() < rules.rebellionChance) {
       const homes = owner.map((o, t) => (o === W.id && t !== W.id && !clubs[t].alive && clubs[t].squad.length >= 11) ? t : -1).filter(t => t >= 0);

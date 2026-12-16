@@ -104,6 +104,9 @@ for (const [k, cs] of owners) {
   edges.push({ a: cs[0], b: cs[1], pts: line.map(q => [+q[0].toFixed(1), +q[1].toFixed(1)]) }); adj[cs[0]].push(cs[1]); adj[cs[1]].push(cs[0]);
 }
 
+// the island's borders are the war's map: pick.mjs locks the war on this exact adjacency
+fs.writeFileSync(path.join(here, "../data/island-adj.json"), JSON.stringify({ why: "Island borders (club id -> neighbour ids), written by style/build-scene.mjs. pick.mjs uses these.", adj }));
+
 // ---- the war (seed 1) and one good mid-war moment
 const squads = JSON.parse(fs.readFileSync(path.join(here, "../data/squads.json")));
 const managers = JSON.parse(fs.readFileSync(path.join(here, "../data/managers.json")));
