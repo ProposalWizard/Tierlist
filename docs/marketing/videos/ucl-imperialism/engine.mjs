@@ -44,21 +44,27 @@ const NEED = { GK: 1, DEF: 4, MID: 3, ATT: 3 };
 function lineOf(p) { const pos = p.pos[0]; for (const [l, ps] of Object.entries(LINES)) if (ps.includes(pos)) return l; return "MID"; }
 
 // Best 4-3-3 from a squad; strength = its average rating.
+// Best 4-3-3, slot by slot (a player fits a slot if ANY of his positions does), scarce slots first.
+const SLOTS = [["GK", ["GK"]], ["ST", ["ST", "CF"]], ["LB", ["LB", "LWB"]], ["RB", ["RB", "RWB"]],
+  ["LW", ["LW", "LM"]], ["RW", ["RW", "RM"]], ["CB", ["CB"]], ["CB", ["CB"]],
+  ["CM", ["CDM", "CM", "CAM"]], ["CM", ["CDM", "CM", "CAM"]], ["CM", ["CDM", "CM", "CAM", "LM", "RM"]]];
+const ORDER = ["GK", "LB", "CB", "CB", "RB", "CM", "CM", "CM", "LW", "ST", "RW"];
 export function bestXI(squad) {
-  const xi = [], used = new Set();
-  for (const [l, n] of Object.entries(NEED)) {
-    const c = squad.filter(p => lineOf(p) === l && !used.has(p.name)).sort((a, b) => b.ovr - a.ovr).slice(0, n);
-    c.forEach(p => { used.add(p.name); xi.push(p); });
+  const used = new Set(), picked = [];
+  for (const [slot, fits] of SLOTS) {
+    let c = squad.filter(p => !used.has(p.name) && p.pos.some(x => fits.includes(x))).sort((a, b) => b.ovr - a.ovr)[0];
+    if (!c && slot !== "GK") c = squad.filter(p => !used.has(p.name) && !p.pos.includes("GK")).sort((a, b) => b.ovr - a.ovr)[0];
+    if (c) { used.add(c.name); picked.push({ slot, p: c }); }
   }
-  const rest = squad.filter(p => !used.has(p.name) && lineOf(p) !== "GK").sort((a, b) => b.ovr - a.ovr);
-  while (xi.length < 11 && rest.length) xi.push(rest.shift());
+  const left = [...picked]; const xi = [];
+  for (const s of ORDER) { const i = left.findIndex(x => x.slot === s); if (i >= 0) { const x = left.splice(i, 1)[0]; xi.push({ ...x.p, slot: x.slot }); } }
   return xi;
 }
 export const strengthOf = squad => { const xi = bestXI(squad); return xi.reduce((s, p) => s + p.ovr, 0) / Math.max(1, xi.length); };
 
 const SCORE_W = { ST: 6, CF: 6, LW: 4, RW: 4, CAM: 3, LM: 2, RM: 2, CM: 1.3, CDM: 0.6, LB: 0.5, RB: 0.5, LWB: 0.6, RWB: 0.6, CB: 0.5, GK: 0 };
 function pickScorer(xi, r) {
-  const w = xi.map(p => (SCORE_W[p.pos[0]] ?? 1) * Math.max(1, p.ovr - 60) ** 1.3);
+  const w = xi.map(p => (SCORE_W[p.slot === "CM" ? (p.pos.find(x => ["CDM","CM","CAM"].includes(x)) || "CM") : p.slot] ?? 1) * Math.max(1, p.ovr - 60) ** 1.3);
   let t = r() * w.reduce((a, b) => a + b, 0);
   for (let i = 0; i < xi.length; i++) { t -= w[i]; if (t <= 0) return xi[i]; }
   return xi[0];
@@ -74,7 +80,7 @@ export const RULES = {
 
 export function setup(squads) {
   const clubs = CLUBS.map(([key, short, lat, lon, c1, c2], i) => ({
-    id: i, key, short, lat, lon, c1, c2, squad: (squads[key]?.players || []).map(p => ({ ...p, from: key })),
+    id: i, key, short, lat, lon, c1, c2, squad: (squads[key]?.players || []).map(p => ({ ...p, pos: (p.pos || []).flatMap(s => String(s).split(",")).map(s => s.trim()).filter(Boolean), from: key })),
     pot: squads[key]?.pot, country: squads[key]?.country,
   }));
   return clubs;
