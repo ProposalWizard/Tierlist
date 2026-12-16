@@ -25,7 +25,7 @@ for (const g of game.goals.filter((x) => x.film)) {
       ? `[0]tpad=stop_mode=clone:stop_duration=${hold}[v];[v][1]overlay=enable='lt(t,${gs})'[a];[a][2]overlay=enable='gte(t,${gs})'[b];[3]format=rgba,fade=in:st=${(+gs + 0.15).toFixed(2)}:d=0.3:alpha=1[c];[b][c]overlay[d];[d]fade=in:d=0.2,fade=out:st=${(dur - 0.25).toFixed(2)}:d=0.25,format=yuv420p`
       : `[0][2]overlay[a];[a][4]overlay[d];[d]fade=in:d=0.2,fade=out:st=${(dur - 0.25).toFixed(2)}:d=0.25,format=yuv420p`;
     ff(["-framerate", "30", "-i", `${dir}/f%04d.jpg`, "-loop", "1", "-i", `${ov}/g${g.n}-bug0.png`, "-loop", "1", "-i", `${ov}/g${g.n}-bug1.png`, "-loop", "1", "-i", `${ov}/g${g.n}-cap.png`, "-loop", "1", "-i", `${ov}/replay.png`,
-      "-filter_complex", filter, "-t", dur.toFixed(3), "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-r", "30", seg]);
+      "-filter_complex", filter, "-t", dur.toFixed(3), "-c:v", "libx264", "-crf", "21", "-preset", "slow", "-r", "30", seg]);
     segs.push(seg);
     if (w === "main") {
       // the still: a frame just after the ball goes in, overlays on
