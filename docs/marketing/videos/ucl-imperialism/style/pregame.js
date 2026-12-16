@@ -11,14 +11,16 @@ const topLine = (stage, t) => html(stage, `<div class="abs" style="left:0;top:30
 
 function cardU(stage) {
   const D = cardData(), { m } = D; pgBg(stage, { beams: 0.75, quiet: true });
-  const ca = brightU(club(m.att).col), cd = brightU(club(m.def).col), pct = r => Math.max(8, Math.min(100, (r - 60) / 32 * 100));
+  const ca = brightU(club(m.att).col), cd = brightU(club(m.def).col);
   const side = (id, lands, home) => `<div style="position:relative;width:600px;display:flex;flex-direction:column;align-items:center">
       <div style="width:300px;height:300px;display:flex;align-items:center;justify-content:center"><img src="${badge(id)}" style="max-width:100%;max-height:100%;filter:drop-shadow(0 18px 26px rgba(0,0,10,.7))"></div>
       <div style="font-weight:800;font-size:${NAME(id).length > 9 ? 70 : 84}px;line-height:1.1;margin-top:16px;letter-spacing:2px;white-space:nowrap;${FRINGE}">${NAME(id)}</div>
       <div style="${capS};font-size:20px;margin-top:4px">${lands} lands${home ? " · home land" : ""}</div></div>`;
-  const meter = (rating, col, right, home) => `<div style="flex:1;display:flex;align-items:center;gap:22px;flex-direction:${right ? "row" : "row-reverse"}">
-      <div style="flex:1;height:14px;border-radius:3px;background:rgba(255,255,255,.13);overflow:hidden;display:flex;justify-content:${right ? "flex-start" : "flex-end"}"><div style="width:${pct(+rating)}%;height:100%;background:linear-gradient(${right ? 90 : 270}deg,#ffffff,${mix(col, "#ffffff", 0.25)});box-shadow:0 0 16px ${rgba(col, 0.9)}"></div></div>
-      <div style="display:flex;align-items:center;gap:12px;flex-direction:${right ? "row" : "row-reverse"}"><span style="font-weight:800;font-size:70px;line-height:1">${rating}</span>${home ? `<span style="font-weight:800;font-size:18px;letter-spacing:2px;color:${UC.deep};background:#fff;padding:5px 11px;border-radius:4px;white-space:nowrap">+2 HOME</span>` : ""}</div></div>`;
+  // the dugout: manager, shape and style. No team rating on screen (Harry, 16 Dec 2026: "hide ratings")
+  const sur = n => (n || "").split(" ").slice(-1)[0].toUpperCase();
+  const dug = (coach, form, tag, right, home) => `<div style="flex:1;display:flex;flex-direction:column;align-items:${right ? "flex-start" : "flex-end"};gap:4px">
+      <div style="display:flex;align-items:center;gap:14px;flex-direction:${right ? "row" : "row-reverse"}"><span style="font-weight:800;font-size:54px;line-height:1;letter-spacing:2px;white-space:nowrap">${sur(coach)}</span>${home ? `<span style="font-weight:800;font-size:18px;letter-spacing:2px;color:${UC.deep};background:#fff;padding:5px 11px;border-radius:4px;white-space:nowrap">HOME CROWD</span>` : ""}</div>
+      <div style="${capS};font-size:20px;letter-spacing:3px;white-space:nowrap">${form}${tag ? " · " + tag : ""}</div></div>`;
   topLine(stage, `GAME ${m.n} &nbsp;·&nbsp; ${m.alive.length} CLUBS LEFT`);
   html(stage, `<div class="abs" style="left:150px;top:100px;width:1620px;height:622px;${glassU}">
     <div class="abs" style="left:-140px;top:-120px;width:900px;height:700px;background:radial-gradient(closest-side,${rgba(ca, 0.62)},transparent)"></div>
@@ -29,7 +31,7 @@ function cardU(stage) {
       <svg width="200" height="60" viewBox="0 0 200 60">${[-2, -1, 0, 1, 2].map(i => `<path d="${star(100 + i * 38, 34 - (2 - Math.abs(i)) * 7, 11)}" fill="#eef3ff" opacity="${1 - Math.abs(i) * 0.22}"/>`).join("")}</svg>
       <div style="font-weight:800;font-size:176px;line-height:1.05;text-shadow:-5px 0 rgba(25,224,255,.9),5px 0 rgba(255,43,214,.9),0 8px 30px rgba(60,110,255,.8)">V</div></div>
     <div class="abs" style="left:0;bottom:0;width:100%;height:136px;border-top:1.5px solid rgba(200,215,255,.3);background:rgba(2,4,28,.42);display:flex;align-items:center;padding:0 60px 4px;gap:26px">
-      ${meter(D.attR, ca, false, false)}<div style="${capS};font-size:19px;text-align:center;line-height:1.3">XI<br>rating</div>${meter(D.defBase, cd, true, m.homeLand)}</div>${prismLine(5)}</div>`);
+      ${dug(m.coachAtt, m.formAtt, m.tagAtt, false, false)}<div style="${capS};font-size:19px;text-align:center;line-height:1.3;padding:0 18px">the<br>dugout</div>${dug(m.coachDef, m.formDef, m.tagDef, true, m.homeLand)}</div>${prismLine(5)}</div>`);
   html(stage, `<div class="abs" style="left:150px;top:742px;width:1620px;height:84px;${glassU};display:flex;align-items:center;justify-content:center;gap:28px">
     <span style="${capS};font-size:21px">Winner takes all</span><span style="font-weight:800;font-size:56px;letter-spacing:1px;${FRINGE}">${D.total} LANDS</span><span style="width:2px;height:40px;background:rgba(200,215,255,.35)"></span><span style="${capS};font-size:21px;color:#ff9fb0">Loser is out</span></div>`);
   const risk = (x, id, list, other, n) => html(stage, `<div class="abs" style="left:${x}px;top:846px;width:800px;height:206px;${glassU};padding:14px 26px">
@@ -42,7 +44,6 @@ function cardU(stage) {
 function lineupU(stage, which) {
   const m = S.moment, id = which === "def" ? m.def : m.att, xi = which === "def" ? m.xiDef : m.xiAtt, c = club(id), col = brightU(c.col);
   const form = which === "def" ? m.formDef : m.formAtt, coach = which === "def" ? m.coachDef : m.coachAtt;
-  const rating = which === "def" ? (m.sD - (m.homeLand ? 2 : 0)).toFixed(1) : m.sA.toFixed(1);
   pgBg(stage, { beams: 0.7, quiet: true });
   // Any formation, from the XI's slot labels: rows by line (GK, back line, holding, midfield, behind the striker, attack).
   const xs = (window.FAKE_SLOTS ? xi.map((p, i) => ({ ...p, slot: window.FAKE_SLOTS[i], pos: window.FAKE_SLOTS[i] })) : xi).map(p => ({ ...p, slot: (p.slot || p.pos || "CM").toUpperCase() }));
@@ -85,7 +86,7 @@ function lineupU(stage, which) {
     <div style="position:relative;display:flex;align-items:center;gap:26px;padding:26px 34px 18px">
       <div style="width:150px;height:150px;display:flex;align-items:center;justify-content:center"><img src="${badge(id)}" style="max-width:100%;max-height:100%;filter:drop-shadow(0 12px 18px rgba(0,0,10,.65))"></div>
       <div style="flex:1"><div style="font-weight:800;font-size:${NAME(id).length > 9 ? 58 : 76}px;line-height:1.05;letter-spacing:2px;white-space:nowrap;${FRINGE}">${NAME(id)}</div><div style="${capS};font-size:20px;margin-top:6px;white-space:nowrap">${window.FAKE_SLOTS ? shape : form || shape}${coach ? " · " + coach.split(" ").slice(-1)[0] : ""}</div></div>
-      <div style="text-align:center"><div style="font-weight:800;font-size:78px;line-height:1">${rating}</div><div style="${capS};font-size:16px;letter-spacing:4px">XI rating</div></div></div>
+      </div>
     <div style="position:relative;border-top:1.5px solid rgba(200,215,255,.3)">${xs.map((p, i) => `<div style="display:flex;align-items:center;gap:16px;height:67px;padding:0 34px;${i % 2 ? "" : "background:rgba(255,255,255,.045)"}">
         <span style="${capS};font-size:18px;letter-spacing:2px;width:58px">${p.pos}</span><span style="flex:1;font-weight:700;font-size:31px;white-space:nowrap">${p.name.toUpperCase()}</span>
         ${p.from !== c.key ? `<span style="${capS};font-size:14px;letter-spacing:3px;color:${UC.cyan}">stolen</span><span style="width:40px;height:40px;display:flex;align-items:center;justify-content:center"><img src="${badge(fromId(p))}" style="max-width:38px;max-height:38px"></span>` : ""}

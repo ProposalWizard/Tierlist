@@ -107,6 +107,10 @@ for (const [k, cs] of owners) {
 // the island's borders are the war's map: pick.mjs locks the war on this exact adjacency
 fs.writeFileSync(path.join(here, "../data/island-adj.json"), JSON.stringify({ why: "Island borders (club id -> neighbour ids), written by style/build-scene.mjs. pick.mjs uses these.", adj }));
 
+// a 1-3 word style tag for the dugout row (no numbers on screen: Harry, 16 Dec 2026 "hide ratings")
+const styleTag = t => !t ? "" : t.press >= 4 && t.line >= 4 ? "high press" : t.line <= 2 && (t.tempo >= 4 || t.buildUp === "direct") ? "counter-attack"
+  : t.line <= 2 ? "low block" : t.buildUp === "direct" ? "direct" : t.buildUp === "short" && t.tempo <= 3 ? "possession" : t.press >= 4 ? "pressing" : "balanced";
+
 // ---- the war (seed 1) and one good mid-war moment
 const squads = JSON.parse(fs.readFileSync(path.join(here, "../data/squads.json")));
 const managers = JSON.parse(fs.readFileSync(path.join(here, "../data/managers.json")));
@@ -119,11 +123,11 @@ const snaps = [];
 for (const ev of run.events) {
   const mine = state.owner.map((o, t) => o === ev.att ? t : -1).filter(t => t >= 0);
   const from = mine.filter(t => adj[t].includes(ev.targetLand)).sort((a, b) => Math.hypot(cells[a].cx - cells[ev.targetLand].cx, cells[a].cy - cells[ev.targetLand].cy) - Math.hypot(cells[b].cx - cells[ev.targetLand].cx, cells[b].cy - cells[ev.targetLand].cy))[0];
-  const risk = id => bestXI(state.squad[id], clubs[id].formation).slice().sort((a, b) => b.ovr - a.ovr).slice(0, 3).map(p => ({ name: p.name, ovr: p.ovr, pos: (p.pos[0] || "").split(",")[0], from: p.from }));
-  const xi = id => bestXI(state.squad[id], clubs[id].formation).map(p => ({ name: p.name, ovr: p.ovr, pos: p.slot || (p.pos[0] || "").split(",")[0], slot: p.slot, from: p.from })); // each club's own shape (data/managers.json); every player carries his slot
+  const risk = id => bestXI(state.squad[id], clubs[id].formation, clubs[id].picks).slice().sort((a, b) => b.ovr - a.ovr).slice(0, 3).map(p => ({ name: p.name, ovr: p.ovr, pos: (p.pos[0] || "").split(",")[0], from: p.from }));
+  const xi = id => bestXI(state.squad[id], clubs[id].formation, clubs[id].picks).map(p => ({ name: p.name, ovr: p.ovr, pos: p.slot || (p.pos[0] || "").split(",")[0], slot: p.slot, from: p.from })); // each club's own shape (data/managers.json); every player carries his slot
   snaps.push({ game: ev.turn, n: snaps.length + 1, owner: state.owner.slice(), alive: state.alive.map((a, i) => a ? i : -1).filter(i => i >= 0), att: ev.att, def: ev.def,
     targetLand: ev.targetLand, fromLand: from, homeLand: ev.homeLand, sA: ev.sA, sD: ev.sD, landsAtt: lands(ev.att), landsDef: lands(ev.def), riskAtt: risk(ev.att), riskDef: risk(ev.def),
-    giant: Math.abs(ev.sA - ev.sD) >= RULES.giantKiller, xiAtt: xi(ev.att), xiDef: xi(ev.def), formAtt: clubs[ev.att].formation, formDef: clubs[ev.def].formation, coachAtt: clubs[ev.att].coach, coachDef: clubs[ev.def].coach });
+    giant: Math.abs(ev.sA - ev.sD) >= RULES.giantKiller, xiAtt: xi(ev.att), xiDef: xi(ev.def), formAtt: clubs[ev.att].formation, formDef: clubs[ev.def].formation, coachAtt: clubs[ev.att].coach, coachDef: clubs[ev.def].coach, tagAtt: styleTag(clubs[ev.att].tac), tagDef: styleTag(clubs[ev.def].tac) });
   for (const t of ev.landsTaken) state.owner[t] = ev.winner; state.alive[ev.loser] = false;
   for (const s of ev.steals) { const i = state.squad[ev.loser].findIndex(p => p.name === s.name && p.from === s.from); if (i >= 0) state.squad[ev.winner].push(...state.squad[ev.loser].splice(i, 1)); }
   if (ev.rebellion) { state.owner[ev.rebellion.club] = ev.rebellion.club; state.alive[ev.rebellion.club] = true; }
