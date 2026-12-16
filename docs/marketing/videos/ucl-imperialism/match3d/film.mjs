@@ -111,7 +111,7 @@ for (const i of list) {
   const f = `${out}/${probe ? "probe" : "f"}${String(i).padStart(4, "0")}.jpg`;
   if (!probe && fs.existsSync(f)) continue;
   for (let j = at; j < i; j++) await step(take.frames[j], 2);
-  await step(take.frames[i]);
+  await step(take.frames[i], 2);
   await page.screenshot({ path: f, type: "jpeg", quality: 92, timeout: 240000 });
   at = i + 1;
   if (probe || i % 15 === 0) console.log("wrote", f, `${((Date.now() - t1) / 1000).toFixed(0)} s`);

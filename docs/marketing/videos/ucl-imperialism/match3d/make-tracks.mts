@@ -3,59 +3,45 @@
 // makes the recording; this turns every recorded frame into an engine frame (what lib/star/style3d/engineView.ts
 // draws) plus a broadcast camera, for film.mjs to draw. Nothing is simulated here.
 //
-//   npx tsx make-tracks.mts --seed=1 --turn=23 --out=/home/user/Tierlist/.recordings/ucl-imperialism/match-test
+//   npx tsx make-tracks.mts --game=games/stu-psv.json --out=/home/user/Tierlist/.recordings/ucl-imperialism/match-test
+//   --moments=1,4,6  only these goals (in match order) get a 3D film; the rest stay score/graphics (default: all)
 //   (--replays=2,6  which goals also get a slow-motion replay angle; --kinds=run_in,long_range,...  one per goal)
 // Writes <out>/goals.json (the game, for the overlay and the stitch) and <out>/takes/gN-main.json, gN-replay.json.
 import fs from "node:fs";
 import path from "node:path";
 import { synthTrack, type SynthKind } from "../../../../../lib/star/goalClip/synth";
 import { frameAt, type GoalTrack } from "../../../../../lib/star/goalClip/track";
-import { setup, runWar } from "../engine.mjs";
 import { KITS, CODES, kitFor } from "./kits.mjs";
 
 const here = path.dirname(new URL(import.meta.url).pathname);
 const root = path.join(here, "..");
 const flag = (k: string, d: string) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
-const seed = +flag("seed", "1"), turn = +flag("turn", "23");
+const gameFile = flag("game", path.join(here, "games/stu-psv.json"));
 const out = flag("out", "/home/user/Tierlist/.recordings/ucl-imperialism/match-test");
 fs.mkdirSync(path.join(out, "takes"), { recursive: true });
 
-// ── the game, re-derived from the war engine (practice seed only; never the locked one) ──
-const locked = fs.readFileSync(path.join(root, "locked-seed.txt"), "utf8").split(/\s/)[0];
-if (String(seed) === locked.trim()) throw new Error("that is the locked war's seed: refusing (Harry records blind)");
-const J = (f: string) => JSON.parse(fs.readFileSync(path.join(root, f), "utf8"));
-const clubs = setup(J("data/squads.json"), J("data/managers.json"), J("data/tactics.json"), J("data/positions-patch.json"));
-const war = runWar(clubs, J("data/island-adj.json").adj, seed);
-const ev = war.events.find((e: any) => e.turn === turn);
-if (!ev) throw new Error(`no game at turn ${turn}`);
-const att = clubs[ev.att], def = clubs[ev.def];
-// home side: the defender at its own home land, else the attacker (the wildcard plays at home too)
-const home = ev.homeLand ? def : att, away = home === def ? att : def;
-// who was stolen before this game, and from whom (the steal's "from" is the club he came from)
-const stolenFrom = new Map<string, string>();
-for (const e of war.events) { if (e.turn >= turn) break; for (const s of e.steals ?? []) stolenFrom.set(s.name, s.from); }
-
+// ── the game: a hand-written goal list (games/*.json), NOT re-derived from engine.mjs (its rules keep changing) ──
+const spec = JSON.parse(fs.readFileSync(gameFile, "utf8"));
+const home = { key: spec.home as string }, away = { key: spec.away as string };
 const DEFAULT_KINDS: SynthKind[] = ["run_in", "long_range", "tap_in", "header", "tap_in", "run_in", "long_range"];
 const kinds = flag("kinds", "").split(",").filter(Boolean) as SynthKind[];
-const replays = new Set(flag("replays", "6").split(",").filter(Boolean).map(Number));
+const moments = new Set(flag("moments", "").split(",").filter(Boolean).map(Number));
+const replays = new Set(flag("replays", "").split(",").filter(Boolean).map(Number));
 let h = 0, a = 0;
-const goals = ev.scorers.map((s: any, i: number) => {
-  const club = s.side === "att" ? att : def;
-  const isHome = club === home;
+const goals = spec.goals.map((s: any, i: number) => {
+  const isHome = s.club === home.key;
   if (isHome) h++; else a++;
   return {
-    n: i + 1, name: s.name, minute: s.min, club: club.key, isHome, score: [h, a] as [number, number],
-    kind: (kinds[i] ?? DEFAULT_KINDS[i % DEFAULT_KINDS.length]) as SynthKind,
-    stolenFrom: stolenFrom.get(s.name) && stolenFrom.get(s.name) !== club.key ? stolenFrom.get(s.name) : null,
+    n: i + 1, name: s.name, minute: s.minute, club: s.club, isHome, score: [h, a] as [number, number],
+    kind: (s.kind ?? kinds[i] ?? DEFAULT_KINDS[i % DEFAULT_KINDS.length]) as SynthKind,
+    stolenFrom: s.stolenFrom ?? null,
     replay: replays.has(i + 1),
+    film: !moments.size || moments.has(i + 1),
   };
 });
-const game = {
-  seed, turn, home: home.key, away: away.key, codes: { [home.key]: CODES[home.key] ?? home.key.slice(0, 3).toUpperCase(), [away.key]: CODES[away.key] ?? away.key.slice(0, 3).toUpperCase() },
-  score: [h, a], half: ev.half, winner: clubs[ev.winner].key, loser: clubs[ev.loser].key, steals: ev.steals, goals,
-};
+const game = { ...spec, codes: { [home.key]: spec.codes?.[home.key] ?? CODES[home.key] ?? home.key.slice(0, 3).toUpperCase(), [away.key]: spec.codes?.[away.key] ?? CODES[away.key] ?? away.key.slice(0, 3).toUpperCase() }, score: [h, a], goals };
 fs.writeFileSync(path.join(out, "goals.json"), JSON.stringify(game, null, 1));
-console.log(`${home.key} ${h}-${a} ${away.key} (turn ${turn}, seed ${seed})`);
+console.log(`${home.key} ${h}-${a} ${away.key} (${path.basename(gameFile)})`);
 
 // ── recording → engine frames ──
 const FPS = 30, BASE = 1000; // frame clock: BASE + clip seconds (film.mjs holds the page's clock there)
@@ -151,10 +137,11 @@ function take(tr: GoalTrack, kits: any, which: "main" | "replay", sideSeed: numb
 }
 
 for (const g of goals) {
+  if (!g.film) continue;
   const scorerClub = g.club, otherClub = g.club === home.key ? away.key : home.key;
   const track = synthTrack({
     home: home.key, away: away.key, scorer: g.name, scorerShort: g.name.split(" ").slice(-1)[0], scorerHome: g.isHome,
-    minute: g.minute, scoreAfter: g.score, competition: "Champions League", seed: `ucl-imp|${seed}|${turn}|${g.n}|${g.name}`, kind: g.kind,
+    minute: g.minute, scoreAfter: g.score, competition: "Champions League", seed: `${spec.moveSeed ?? "ucl-imp|" + path.basename(gameFile)}|${g.n}|${g.name}`, kind: g.kind,
   });
   if (!track) { console.log(`goal ${g.n}: synth failed`); continue; }
   const atk = kitFor(scorerClub, "home"), defHome = kitFor(otherClub, "home");
