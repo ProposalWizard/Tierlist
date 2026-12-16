@@ -9,7 +9,7 @@ body{margin:0;background:#000}</style></head><body><canvas id="c" width="1080" h
 // window.setup(data) then window.draw(t). Sizes are the original's (720 x 1280) times 1.5.
 const W=1080,H=1920,c=document.getElementById("c"),g=c.getContext("2d");
 const cl=x=>Math.max(0,Math.min(1,x)),ez=x=>1-Math.pow(1-cl(x),3),eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},lerp=(a,b,u)=>a+(b-a)*u;
-const FL={};const flagFill=(im,x,y,w,h)=>{let fw=w,fh=w*im.height/im.width;if(fh<h){fh=h;fw=h*im.width/im.height}g.drawImage(im,x,y+(h-fh)/2,fw,fh)};
+let BR=null;const FL={};const flagFill=(im,x,y,w,h)=>{let fw=w,fh=w*im.height/im.width;if(fh<h){fh=h;fw=h*im.width/im.height}g.drawImage(im,x,y+(h-fh)/2,fw,fh)};
 let CUR=-1,STARTS=[],NOW=0,LG={},D,IM={},TI={},ORD=[],TOT=[],STEP=3.4,T0=1.0,OUT=3.5;
 const SPD=i=>(D.speed||1)*((D.steps[i]||{}).sp||1);
 window.DUR=()=>STARTS[D.steps.length]+OUT;
@@ -19,7 +19,7 @@ function t(s,x,y,size,col,o={}){g.save();g.font=`${o.w||800} ${size}px Mont`;g.l
 function rr(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
 const load=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src="file://"+src});
 window.setup=async d=>{D=d;if(d.rh){RH=d.rh;PITCH=d.pitch;ROW0=d.row0||ROW0}TILEW=d.tileW||TILEW0;STEP=d.step||3.4;T0=d.intro??1.0;OUT=d.outro??3.5;await document.fonts.load("900 40px Mont");await document.fonts.load("800 40px Mont");
- for(const k of d.clubs)IM[k.code]=await load(k.badge);for(const [lk,lp] of Object.entries(d.logos||{}))LG[lk]=await load(lp);for(const [fk,fp] of Object.entries(d.flags||{}))FL[fk]=await load(fp);{const keys=new Set();for(const s of d.steps){if(s.img)keys.add(s.img);for(const l of Object.values(s.imgs||{}))for(const k of l)keys.add(k)}for(const k of keys)TI[k]=await load(d.trophyDir+"/"+k+".png")}
+ if(d.brand)BR=await load(d.brand);for(const k of d.clubs)IM[k.code]=await load(k.badge);for(const [lk,lp] of Object.entries(d.logos||{}))LG[lk]=await load(lp);for(const [fk,fp] of Object.entries(d.flags||{}))FL[fk]=await load(fp);{const keys=new Set();for(const s of d.steps){if(s.img)keys.add(s.img);for(const l of Object.values(s.imgs||{}))for(const k of l)keys.add(k)}for(const k of keys)TI[k]=await load(d.trophyDir+"/"+k+".png")}
  ORD=[D.clubs.map(k=>k.code)];TOT=[Object.fromEntries(D.clubs.map(k=>[k.code,0]))];
  D.steps.forEach((s,i)=>{const tot={...TOT[i]};for(const k of D.clubs)tot[k.code]+=s.counts[k.code]||0;TOT.push(tot);const prev=ORD[i];ORD.push([...prev].sort((a,b)=>(tot[b]-tot[a])||(prev.indexOf(a)-prev.indexOf(b))))});const hf=Math.max(0,D.steps.findIndex(x=>(x.counts[d.holdFrom||'']||0)>0));STARTS=[T0];D.steps.forEach((st,i)=>{const ch=ORD[i].join()!==ORD[i+1].join();STARTS.push(STARTS[i]+(STEP+((i>=hf&&(ch||d.holdAll))?(d.hold??.5):0))/SPD(i))});return true};
 
@@ -100,7 +100,7 @@ window.draw=tt=>{NOW=tt;bg();let zoomed=false;
 }}
  if(zoomed)g.restore();
  // the footer
- g.save();g.font="900 30px Mont";g.letterSpacing="3px";const w=g.measureText("KNOWITBALL").width+64;g.restore();rr(W/2-w/2,1772,w,56,28);g.fillStyle="#fff";g.fill();t("KNOWITBALL",W/2,1800,30,"#16110a",{a:"center",w:900,ls:3});
+ if(BR){const bh=(D.brandH||96),bw=bh*BR.width/BR.height;g.drawImage(BR,W/2-bw/2,1800-bh/2,bw,bh)}else{g.save();g.font="900 30px Mont";g.letterSpacing="3px";const w=g.measureText("KNOWITBALL").width+64;g.restore();rr(W/2-w/2,1772,w,56,28);g.fillStyle="#fff";g.fill();t("KNOWITBALL",W/2,1800,30,"#16110a",{a:"center",w:900,ls:3});}
  if(D.source&&fin)t(D.source,W/2,1856,20,"rgba(255,255,255,.6)",{a:"center"})};
 window.EVENTS=()=>{const ev=[],K=D.uk||3.4/STEP,n=D.steps.length;
  D.steps.forEach((st,si)=>{D.clubs.forEach((k,pi)=>{const cnt=st.counts[k.code]||0;if(!cnt)return;const chunk=Math.max(1,Math.ceil(cnt/(D.cap||999))),incs=[];for(let r=cnt;r>0;r-=chunk)incs.push(Math.min(chunk,r));const nI=incs.length,stag=eatStag(Math.max(1,nI));let run=TOT[si][k.code];
