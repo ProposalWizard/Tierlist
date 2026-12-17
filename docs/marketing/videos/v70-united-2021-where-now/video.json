@@ -1,0 +1,13 @@
+{
+ "photo": ".recordings/v70-united-2021-where-now/src/sheriff2022.jpg",
+ "recordings": ".recordings/v70-united-2021-where-now",
+ "hook": "MAN UNITED 2022|WHERE ARE THEY NOW?",
+ "hook_sizes": [76, 70],
+ "question": "WHO HAD THE BEST CAREER?",
+ "cover_line1": "MAN UNITED 2022",
+ "bpm": 160,
+ "beats_per_swap": 2,
+ "first_swap": 0.675,
+ "hold": 2.4,
+ "_photo_note": "Man United v Sheriff Tiraspol, Europa League, Old Trafford, 27 Oct 2022 (3-0). From strettynews.com (wp-content/uploads/2022/10/manchester-united-v-sheriff-tiraspol-group-e-uefa-europa-league.jpeg), 1200x800, no watermark. No clean photo of the 11 Sep 2021 XI was found (see notes.md)."
+}

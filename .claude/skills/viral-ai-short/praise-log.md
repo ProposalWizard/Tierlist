@@ -12,6 +12,7 @@ Format: date · PRAISE / CRITICISM / RESULT · his exact words · which output �
 
 | Date | Kind | Harry's exact words | Output | File / link |
 |---|---|---|---|---|
+| 17 Dec | CRITICISM | "ours isn't executed anywhere near as good as them, too many people half cut off, also it showed them in their new clubs kits." / "is 2017 even the best year for this, could just do even 2021 with Ronaldo, varane, sancho, casemiro, greenwoood, martial, cavani etc" | v67 Man United 2017 where are they now (Score 90 Monaco reel remake) | `.recordings/v67-united-where-now/`; rebuilt as `v70-united-2021-where-now/` (kit swap with real cut-outs, close pan) |
 | 14 Dec | ASK | "let's make the konsa one more troll like and have it be that konsa slides out of the stadium, goes shopping, goes home and plays gta 6 while sliding, slides onto a spaceship, slides on the moon and plants an arsenal flag, slides across space back to earth and then lands and mbappe scores" | v62 Konsa still sliding (a more troll take on v58) | `v62-konsa-troll/` |
 | 14 Dec | RULE | "Get rule two, man. We're here to go viral. Viral, viral. We will do anything ... I actually think not talking in some of this content will make it better" | kind C brief | `docs/marketing/rulings/2026-12-14-viral.md`, RUL-KIB-014 |
 | 14 Dec | IDEA | "There's a video of a guy kind of walking through an old-style abandoned place ... it's like a nostalgia bait ... kung fu panda statues ... we could do that with football" | kind C idea | `_ideas/2026-12-14-formats-and-viral-ai.md` |

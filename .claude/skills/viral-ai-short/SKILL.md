@@ -38,6 +38,15 @@ description: Knowitball's viral AI-made shorts (9:16, mostly silent or flat-narr
 6. **No stock AI sound effects** (RUL-KIB-010).
 7. **Fix only the broken part.** Re-render the one transition or line, not the whole video.
 
+## "Where are they now?" team-photo shorts (Score 90 format, Harry 17 Dec 2026)
+Harry on v67: *"too many people half cut off, also it showed them in their new clubs kits."* The method now
+(`docs/marketing/videos/v70-united-2021-where-now/kitswap.py`, read its `notes.md`):
+1. Close framing: photo height = screen height (heads to boots), about 2.5 players across; hook above the heads, logo on the grass under the boots. Nobody cut by text or frame at his swap moment.
+2. The kit swap: a REAL recent photo of each player in his current kit, cut out (UEFA.com 2026/27 cut-outs where they exist, else rembg birefnet-general), sized by face boxes. White flash, new picture, badge pop. Back row goes behind front-row SAM masks (box prompts, not points).
+3. Retired = light grey + white shield with boots; free agent = light grey + white no-entry shield.
+4. Clubs: ESPN athlete record + the club's ESPN squad list + ESPN news (a stale squad list once still listed a retired player).
+5. Photos: never a watermarked preview (Alamy, Getty, Reuters Connect, NurPhoto). Identity from the page title.
+
 ## Before sending
 - A contact sheet (1 frame a second) looked at; models clean; captions inside the safe area (FACT-KIB-019).
 - Every voice line heard to its last word.

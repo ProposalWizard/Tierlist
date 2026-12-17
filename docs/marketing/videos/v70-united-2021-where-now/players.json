@@ -1,0 +1,219 @@
+{
+ "players": [
+  {
+   "name": "Martinez",
+   "row": "front",
+   "face": [
+    198,
+    328,
+    70
+   ],
+   "badge": "manutd",
+   "cutout": ".recordings/v70-united-2021-where-now/cutouts/martinez.png",
+   "cut_face": [
+    187,
+    121,
+    359
+   ],
+   "mask": ".recordings/v70-united-2021-where-now/masks/front_Martinez.png",
+   "cut_below_face": 1.75,
+   "fade_px": 70
+  },
+  {
+   "name": "DeGea",
+   "row": "back",
+   "face": [
+    295,
+    196,
+    56
+   ],
+   "badge": "fiorentina",
+   "cutout": ".recordings/v70-united-2021-where-now/cutouts/degea.png",
+   "cut_face": [
+    1096,
+    204,
+    278
+   ],
+   "scale": 1.12
+  },
+  {
+   "name": "Antony",
+   "row": "front",
+   "face": [
+    303,
+    321,
+    57
+   ],
+   "badge": "betis",
+   "cutout": ".recordings/v70-united-2021-where-now/cutouts/antony.png",
+   "cut_face": [
+    421,
+    134,
+    205
+   ],
+   "mask": ".recordings/v70-united-2021-where-now/masks/front_Antony.png",
+   "cut_below_face": 2.85,
+   "fade_px": 70
+  },
+  {
+   "name": "Lindelof",
+   "row": "back",
+   "face": [
+    414,
+    204,
+    57
+   ],
+   "badge": "astonvilla",
+   "cutout": ".recordings/v70-united-2021-where-now/cutouts/lindelof.png",
+   "cut_face": [
+    417,
+    119,
+    190
+   ]
+  },
+  {
+   "name": "Malacia",
+   "row": "front",
+   "face": [
+    453,
+    330,
+    58
+   ],
+   "badge": "cincinnati",
+   "cutout": ".recordings/v70-united-2021-where-now/cutouts/malacia_t37.png",
+   "cut_face": [
+    127,
+    168,
+    94
+   ],
+   "mask": ".recordings/v70-united-2021-where-now/masks/front_Malacia.png",
+   "cut_below_face": 2.75,
+   "fade_px": 70
+  },
+  {
+   "name": "Dalot",
+   "row": "back",
+   "face": [
+    586,
+    208,
+    55
+   ],
+   "badge": "manutd",
+   "cutout": ".recordings/v70-united-2021-where-now/cutouts/dalot.png",
+   "cut_face": [
+    466,
+    198,
+    198
+   ]
+  },
+  {
+   "name": "Eriksen",
+   "row": "front",
+   "face": [
+    619,
+    332,
+    64
+   ],
+   "badge": "retired",
+   "mask": ".recordings/v70-united-2021-where-now/masks/front_Eriksen.png"
+  },
+  {
+   "name": "Casemiro",
+   "row": "back",
+   "face": [
+    742,
+    208,
+    60
+   ],
+   "badge": "intermiami",
+   "cutout": ".recordings/v70-united-2021-where-now/cutouts/casemiro_t113.png",
+   "cut_face": [
+    129,
+    27,
+    168
+   ],
+   "cut_below_face": 3.3,
+   "fade_px": 40
+  },
+  {
+   "name": "Garnacho",
+   "row": "front",
+   "face": [
+    800,
+    328,
+    54
+   ],
+   "badge": "astonvilla",
+   "cutout": ".recordings/v70-united-2021-where-now/cutouts/garnacho.png",
+   "cut_face": [
+    478,
+    160,
+    189
+   ],
+   "mask": ".recordings/v70-united-2021-where-now/masks/front_Garnacho.png",
+   "cut_below_face": 2.8,
+   "fade_px": 70
+  },
+  {
+   "name": "Ronaldo",
+   "row": "back",
+   "face": [
+    912,
+    202,
+    56
+   ],
+   "badge": "alnassr",
+   "cutout": ".recordings/v70-united-2021-where-now/cutouts/ronaldo_t91.png",
+   "cut_face": [
+    129,
+    38,
+    137
+   ],
+   "cut_below_face": 3.9,
+   "fade_px": 40,
+   "badge_down": 1.95,
+   "scale": 1.06
+  },
+  {
+   "name": "Bruno",
+   "row": "front",
+   "face": [
+    968,
+    339,
+    58
+   ],
+   "badge": "manutd",
+   "cutout": ".recordings/v70-united-2021-where-now/cutouts/bruno.png",
+   "cut_face": [
+    488,
+    109,
+    208
+   ],
+   "mask": ".recordings/v70-united-2021-where-now/masks/front_Bruno.png",
+   "cut_below_face": 2.25,
+   "fade_px": 70,
+   "keep_on_top": [
+    [
+     940,
+     526
+    ],
+    [
+     1042,
+     522
+    ],
+    [
+     1040,
+     640
+    ],
+    [
+     990,
+     676
+    ],
+    [
+     942,
+     642
+    ]
+   ]
+  }
+ ]
+}
