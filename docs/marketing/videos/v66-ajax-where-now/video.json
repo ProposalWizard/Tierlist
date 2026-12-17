@@ -1,0 +1,72 @@
+{
+ "photo": ".recordings/where-now-photos/ajax.jpg",
+ "hook": "AJAX'S 2019|CHAMPIONS LEAGUE SEMI-FINALISTS",
+ "cover_line1": "AJAX 2019",
+ "squad": [
+  {
+   "name": "Onana",
+   "badge": "trabzonspor"
+  },
+  {
+   "name": "Mazraoui",
+   "badge": "manutd"
+  },
+  {
+   "name": "De Ligt",
+   "badge": "manutd"
+  },
+  {
+   "name": "Blind",
+   "badge": "ajax"
+  },
+  {
+   "name": "Tagliafico",
+   "badge": "lyon"
+  },
+  {
+   "name": "Schone",
+   "badge": "retired"
+  },
+  {
+   "name": "De Jong",
+   "badge": "barcelona"
+  },
+  {
+   "name": "Van de Beek",
+   "badge": "girona"
+  },
+  {
+   "name": "Ziyech",
+   "badge": "botafogo"
+  },
+  {
+   "name": "Tadic",
+   "badge": "nec"
+  },
+  {
+   "name": "Neres",
+   "badge": "napoli"
+  },
+  {
+   "name": "Veltman",
+   "badge": "westham"
+  },
+  {
+   "name": "Dolberg",
+   "badge": "ajax"
+  },
+  {
+   "name": "Huntelaar",
+   "badge": "retired"
+  },
+  {
+   "name": "Sinkgraven",
+   "badge": "fortuna"
+  }
+ ],
+ "n": 11,
+ "order": [],
+ "sub": "WHERE ARE THEY NOW?",
+ "question": "WHO HAD THE BEST CAREER?",
+ "_how": "1) save the photo at 'photo'. 2) python3 docs/marketing/videos/v67-united-where-now/prepare.py <this folder>. 3) look at .recordings/<video>/faces.jpg, fill 'order' (names left to right as numbered), run prepare again. 4) check players.draft.json, save as players.json. 5) python3 docs/marketing/videos/v67-united-where-now/render.py <this folder>. Badges marked CHECK must be settled first."
+}

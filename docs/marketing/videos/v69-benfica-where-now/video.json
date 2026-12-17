@@ -1,0 +1,92 @@
+{
+ "photo": ".recordings/where-now-photos/benfica.jpg",
+ "hook": "BENFICA'S 2016|TALENT FACTORY",
+ "cover_line1": "BENFICA 2016",
+ "squad": [
+  {
+   "name": "Ederson",
+   "badge": "fenerbahce"
+  },
+  {
+   "name": "Semedo",
+   "badge": "fenerbahce"
+  },
+  {
+   "name": "Lindelof",
+   "badge": "astonvilla"
+  },
+  {
+   "name": "Guedes",
+   "badge": "realsociedad"
+  },
+  {
+   "name": "Grimaldo",
+   "badge": "atletico"
+  },
+  {
+   "name": "Gaitan",
+   "badge": "aldosivi"
+  },
+  {
+   "name": "Talisca",
+   "badge": "aljazira"
+  },
+  {
+   "name": "Fejsa",
+   "badge": "retired"
+  },
+  {
+   "name": "Mitroglou",
+   "badge": "retired"
+  },
+  {
+   "name": "Samaris",
+   "badge": "retired"
+  },
+  {
+   "name": "Jardel",
+   "badge": "retired"
+  },
+  {
+   "name": "Renato Sanches",
+   "badge": "CHECK"
+  },
+  {
+   "name": "Raul Jimenez",
+   "badge": "CHECK"
+  },
+  {
+   "name": "Salvio",
+   "badge": "CHECK"
+  },
+  {
+   "name": "Luisao",
+   "badge": "CHECK"
+  },
+  {
+   "name": "Pizzi",
+   "badge": "CHECK"
+  },
+  {
+   "name": "Jonas",
+   "badge": "CHECK"
+  },
+  {
+   "name": "Julio Cesar",
+   "badge": "CHECK"
+  },
+  {
+   "name": "Eliseu",
+   "badge": "CHECK"
+  },
+  {
+   "name": "Andre Almeida",
+   "badge": "CHECK"
+  }
+ ],
+ "n": 11,
+ "order": [],
+ "sub": "WHERE ARE THEY NOW?",
+ "question": "WHO HAD THE BEST CAREER?",
+ "_how": "1) save the photo at 'photo'. 2) python3 docs/marketing/videos/v67-united-where-now/prepare.py <this folder>. 3) look at .recordings/<video>/faces.jpg, fill 'order' (names left to right as numbered), run prepare again. 4) check players.draft.json, save as players.json. 5) python3 docs/marketing/videos/v67-united-where-now/render.py <this folder>. Badges marked CHECK must be settled first."
+}

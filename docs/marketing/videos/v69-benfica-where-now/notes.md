@@ -3,7 +3,7 @@
 Asked: Harry, 17 Dec 2026: "maybe even a team like monaco that had a bunch of wonderkids too", then
 "not monaco, a club like monaco that was a talent heaven, maybe like a benfica team or smth like that."
 Main chat's pick: Benfica 2015/16 (league champions; Champions League quarter-final v Bayern).
-Method, reference and build: exactly as `../v63-united-where-now/notes.md` (same `where_now.py` and `cover.py`).
+Method, reference and build: exactly as `../v67-united-where-now/notes.md` (same `where_now.py` and `cover.py`).
 
 ## The squad
 Use whoever is in the line-up photo. Best candidates: the Champions League quarter-final v Bayern
