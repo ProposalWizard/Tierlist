@@ -257,7 +257,8 @@ class Moment {
             const va = mul(sub(a.bodyAt(t + DT), a.bodyAt(t)), 1 / DT), dv = i ? sub(v0, va) : V(0, 0);
             let T = clamp(len(err) / 2 + len(dv) * 0.11 + 0.2, 0.25, 0.9);
             // a clip that meets the ball is joined before the contact
-            if (a.tc != null) T = Math.max(0.12, Math.min(T, (a.tc - t) * 0.9));
+            // (a big gap may finish just after it: at most 0.12 s, by when the curve has closed all but a few cm)
+            if (a.tc != null) T = Math.max(0.12, Math.min(T, (a.tc - t) * 0.9 + (len(err) > 0.5 ? Math.min(0.12, (a.tc - t) * 0.1 + 0.08) : 0)));
             cur[m.id] = { a, err, dv, t, T };
             a.startErr = i ? len(err) : 0;
           }

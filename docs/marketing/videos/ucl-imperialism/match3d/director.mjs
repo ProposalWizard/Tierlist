@@ -130,7 +130,7 @@ export const SHOTS = {
     const dir = Math.hypot(v.x, v.y) > 1 ? unit2(v) : P(0, c.aDir);
     const pos = P(m.x + s.side * 7.5 - dir.x * 1.5, m.y - dir.y * 1.5, 1.25);
     const at = P(m.x + dir.x * 2.2, m.y + dir.y * 2.2, 1.0);
-    return { pos, at, fov: 34, focus: d3(pos, P(m.x, m.y, 1)) };
+    return { pos, at, fov: 34, focus: d3(pos, P(m.x, m.y, 1)), who };
   } },
   ots: { label: "Over the shoulder", tau: 0.25, cam(c, t, s) {
     // behind the shooter's shoulder, seeing what he sees as he strikes; after the strike the camera stays planted
@@ -145,7 +145,7 @@ export const SHOTS = {
     const b = c.r.win(c.r.ball, t, -0.08, 0.08, 6);
     const k = ease((t - tS) / 0.35);
     const at = mix(look, P(b.x, b.y, clamp(b.z, 0, 3) * 0.8 + 0.3), k * 0.85);
-    return { pos, at, fov: 40 };
+    return { pos, at, fov: 40, who };
   } },
   netcam: { label: "Net camera", tau: 0.2, net: 0.12, cam(c, t, s) {
     // low behind the goal, through the net, looking back out at the shot
@@ -228,7 +228,7 @@ export const SHOTS = {
     const dist = lerp(6.5, 5.2, ease(s.u));
     const pos = P(M.x + perp.x * dist, M.y + perp.y * dist, 1.6);
     const at = P(M.x, M.y, 1.3);
-    return { pos, at, fov: fovSpan(d2(R, F) + 3.2, dist, c.aspect), focus: dist };
+    return { pos, at, fov: fovSpan(d2(R, F) + 3.2, dist, c.aspect), focus: dist, who: [c.ref, c.offender] };
   } },
   playerClose: { label: "Player close-up", tau: 0.5, cam(c, t, s) {
     // the sent-off man from the side his face points to (no facing: toward the referee, who he is facing)
@@ -245,7 +245,9 @@ export const SHOTS = {
     const b = c.r.win(c.r.ball, t, -0.1, 0.1, 6);
     const far = P(CX - k * 1.5, c.goal.y - c.out * 14, 0.9);
     const at = mix(far, P(b.x, b.y, clamp(b.z, 0, 3)), clamp(1 - d2(b, c.goal) / 30, 0, 0.55));
-    return { pos, at, fov: 92 };
+    // near: the camera's near clip at 0.75 m, so the post and bar it is strapped to (0.2-0.4 m away) are cut out of
+    // the picture instead of filling a third of it (fix round, 17 Dec)
+    return { pos, at, fov: 92, who: c.keeper ?? null, near: 0.75 };
   } },
   refCam: { label: "Ref cam", tau: 0.1, cam(c, t, s) {
     // the referee's chest camera: on him, 1.35 m up, looking the way he looks (or at s.look: the man he books, the
@@ -265,7 +267,8 @@ export const SHOTS = {
     // he looks where his body points; the lens swings toward what he is looking at
     const ahead = P(pos.x + fwd.x * 8, pos.y + fwd.y * 8, 1.0);
     const at = mix(ahead, tgt, 0.75);
-    return { pos, at, fov: 70 };
+    // the referee is the camera: the page hides his body on this shot (cam.hide)
+    return { pos, at, fov: 70, hide: ref };
   } },
   saveCam: { label: "Save close-up", tau: 0.3, fixed: true, cam(c, t, s) {
     // side-on to the dive at the keeper's own height, close enough to see the fingertips meet the ball
@@ -275,7 +278,8 @@ export const SHOTS = {
     const mid = mix(K, B, 0.5);
     const pos = P(mid.x + perp.x * 6.5 - D.x * 2.2, mid.y - c.out * 1.0 + perp.y * 0.4 - D.y * 2.2, clamp(B.z * 0.8 + 0.3, 0.5, 1.9));
     const at = P(lerp(K.x, B.x, 0.6), lerp(K.y, B.y, 0.6), clamp(B.z * 0.85 + 0.15, 0.4, 2.3));
-    return { pos, at, fov: 36 };
+    // (fix round, 17 Dec: was 36 degrees, the keeper small; 21 frames his dive at about 35-45% of the height)
+    return { pos, at, fov: 21, who: c.keeper ?? null };
   } },
   monitorCam: { label: "VAR monitor", tau: 0.4, cam(c, t, s) {
     // over the referee's shoulder at the pitch-side screen
@@ -301,7 +305,7 @@ export const SHOTS = {
     const m = c.r.win((tt) => c.r.man(who, tt), t, -0.3, 0.3);
     const a = (s.side < 0 ? 2.3 : 0.8) + s.u * 0.35;
     const pos = P(m.x + Math.cos(a) * 3.4, m.y + Math.sin(a) * 3.4, 0.9);
-    return { pos, at: P(m.x, m.y, 0.35), fov: 34, focus: 3.4 };
+    return { pos, at: P(m.x, m.y, 0.35), fov: 34, focus: 3.4, who };
   } },
 };
 // Where each camera leaves the net (a number for the page's net opacity; none = as drawn)
@@ -515,7 +519,7 @@ export function shotsFor(track, opts = {}) {
       const f0 = Math.round(((sh.t0 - t0) / sg.speed) * o.fps), f1 = k === sg.list.length - 1 ? n : Math.round(((sh.t1 - t0) / sg.speed) * o.fps);
       if (f1 <= f0) continue;
       const def = SHOTS[sh.type];
-      const rows = [], foc = [], subj = [];
+      const rows = [], foc = [], subj = [], tags = [];
       // close-ups: orbit round the subject and/or pull back (narrowing the lens to keep the framing) until no body
       // is near the lens and nobody stands between the lens and him, over the whole shot
       let turn = 0, pull = 1;
@@ -544,6 +548,7 @@ export function shotsFor(track, opts = {}) {
         if (sg.kind === "replay" && !cam.subj && sh.type !== "keeperPov" && sh.type !== "netcam" && sh.type !== "goPro") cam.fov = Math.min(cam.fov, (2 * Math.atan(1.85 / 0.18 / 2 / Math.max(1, d3(cam.pos, cam.at))) * 180) / Math.PI);
         rows.push([cam.pos.x, cam.pos.y, cam.pos.z, cam.at.x, cam.at.y, cam.at.z, cam.fov]);
         foc.push(cam.focus ?? null);
+        tags.push({ who: cam.who ?? null, hide: cam.hide ?? null, near: cam.near ?? null });
         subj.push(cam.subj ? cam : null);
       }
       const dt = sg.speed / o.fps;
@@ -575,7 +580,7 @@ export function shotsFor(track, opts = {}) {
         const i = f0 + j, t = t0 + (i / o.fps) * sg.speed;
         const pos = P(sp[j][0], sp[j][1], sp[j][2]), at = P(sm[j][0], sm[j][1], sm[j][2]);
         const focus = foc[j] != null ? d3(pos, at) : null;
-        frames.push({ t: +t.toFixed(4), shot: shots.length, cam: { pos: toThree(pos), at: toThree(at), fov: +clamp(sm[j][3], 8, 95).toFixed(2), dof: focus ? { focus: +focus.toFixed(2), near: +(focus + 1.2).toFixed(2), far: +(focus + 9).toFixed(2), amount: 1 } : null, ...(def.net != null ? { net: def.net } : {}) } });
+        frames.push({ t: +t.toFixed(4), shot: shots.length, cam: { pos: toThree(pos), at: toThree(at), fov: +clamp(sm[j][3], 8, 95).toFixed(2), dof: focus ? { focus: +focus.toFixed(2), near: +(focus + 1.2).toFixed(2), far: +(focus + 9).toFixed(2), amount: 1 } : null, ...(def.net != null ? { net: def.net } : {}), ...(tags[j].who ? { who: tags[j].who } : {}), ...(tags[j].hide ? { hide: tags[j].hide } : {}), ...(tags[j].near ? { near: tags[j].near } : {}) } });
       }
       shots.push({ type: sh.type, label: def.label + (sg.kind === "replay" ? ` (replay ${sg.speed}x)` : ""), f0: startIdx, f1: frames.length, t0: +sh.t0.toFixed(3), t1: +sh.t1.toFixed(3) });
       if (startIdx > 0) cuts.push({ seg: si, frame: startIdx, t: +sh.t0.toFixed(3), from: shots[shots.length - 2].type, to: sh.type });

@@ -168,6 +168,55 @@ async function build(track: any) {
         : `<div style="display:inline-flex;align-items:center;gap:10px;background:rgba(10,14,22,0.85);padding:9px 14px;border-radius:4px;border-left:5px solid #38bdf8"><span style="color:#38bdf8">VAR</span><span>${fr.t >= V.review ? "ON-FIELD REVIEW" : "CHECKING: GOAL"}</span><span style="font-weight:600;color:#cbd5e1;font-size:15px">${V.reason ?? ""}</span></div>`;
     } else deco.varBox.style.display = "none";
   };
+  // ── the lens guard (fix round, 17 Dec 2026): on every camera, every frame, nothing blocks the lens ──
+  // A man (not the shot's subject, cam.who) whose body comes within 1.2 m of the lens, or who stands in front of
+  // what the camera looks at and covers more than 15% of the frame, is hidden for that frame; the subject only
+  // when closer than 0.45 m; the man who is the camera (cam.hide: the referee on the ref cam) always. A goal
+  // post or bar within 1 m of the lens is hidden for that frame (the GoPro in the top corner).
+  const GUARD = ["Head", "Spine02", "Hips", "LeftHand", "RightHand", "LeftForeArm", "RightForeArm", "LeftArm", "RightArm", "LeftFoot", "RightFoot", "LeftLeg", "RightLeg", "LeftUpLeg", "RightUpLeg"];
+  let goalParts: any[] | null = null;
+  const W2 = W as any;
+  W2.__guardStats = W2.__guardStats ?? [];
+  const guard = (fr: any) => {
+    const cam = fr.cam3;
+    if (!cam || !built) return;
+    const T = built.THREE, v = new T.Vector3(), cp = new T.Vector3(cam.pos[0], cam.pos[1], cam.pos[2]);
+    const aspect = stage().clientWidth / Math.max(1, stage().clientHeight);
+    const subj: string[] = cam.who == null ? [] : [cam.who].flat();
+    const atD = Math.hypot(cam.at[0] - cam.pos[0], cam.at[1] - cam.pos[1], cam.at[2] - cam.pos[2]);
+    const st: any = { i: fr.i, label: fr.label, hidden: [], posts: 0, worst: 0, subjH: null };
+    for (const b of built.bodies) {
+      const m = byPid.get(b.who.id), p = b.p;
+      if (!m || !p.root.visible) continue;
+      if (cam.hide === m.id) { p.root.visible = false; st.hidden.push(`${m.id}:camera`); continue; }
+      p.root.updateMatrixWorld(true);
+      let near = 1e9, x0 = 9, x1 = -9, y0 = 9, y1 = -9, n = 0, hipD = 1e9;
+      for (const name of GUARD) {
+        const bn = p.bones?.[name]; if (!bn) continue;
+        bn.getWorldPosition(v);
+        const d = v.distanceTo(cp); near = Math.min(near, d); if (name === "Hips") hipD = d;
+        const q = projectCam(cam, [v.x, v.y, v.z], aspect);
+        if (q) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); n++; }
+      }
+      const cl = (a: number) => Math.max(-1, Math.min(1, a));
+      // (padded by its own on-screen size, then cut to the screen: a man off to the side covers nothing)
+      const pw = (cl(x1) - cl(x0)) * 0.15, ph = (cl(y1) - cl(y0)) * 0.12;
+      const area = n && x1 > -1 && x0 < 1 && y1 > -1 && y0 < 1 ? (Math.max(0, cl(x1 + pw) - cl(x0 - pw)) * Math.max(0, cl(y1 + ph) - cl(y0 - ph))) / 4 : 0;
+      const isSubj = subj.includes(m.id);
+      if (isSubj) st.subjH = +((Math.max(0, cl(y1) - cl(y0))) / 2).toFixed(3);
+      const block = isSubj ? near < 0.45 : near < 1.2 || (area > 0.15 && hipD < atD - 0.5);
+      if (block) { p.root.visible = false; st.hidden.push(`${m.id}:${near < 1.2 ? "near" : "cover"}`); }
+      else if (!isSubj && area > st.worst) { st.worst = area; st.worstId = `${m.id} near ${near.toFixed(1)} hip ${hipD.toFixed(1)} at ${atD.toFixed(1)} n ${n} box ${x0.toFixed(1)},${x1.toFixed(1)},${y0.toFixed(1)},${y1.toFixed(1)}`; }
+    }
+    if (!goalParts) {
+      goalParts = [];
+      built.scene.traverse((x: any) => { if (x.name === "h-goal") { x.updateMatrixWorld(true); x.traverse((y: any) => { if (y.isMesh && !(y.material?.transparent)) goalParts!.push({ mesh: y, box: new T.Box3().setFromObject(y) }); }); } });
+    }
+    for (const g of goalParts) { const hide = g.box.distanceToPoint(cp) < 1.0; g.mesh.visible = !hide; if (hide) st.posts++; }
+    st.worst = +st.worst.toFixed(3);
+    st.goalParts = goalParts.length; st.goalNear = +Math.min(99, ...goalParts.map((g) => g.box.distanceToPoint(cp))).toFixed(2);
+    W2.__guardStats.push(st);
+  };
   /** Put every man exactly where the track says, playing exactly what it says. */
   const pose = (camera?: any) => {
     if (!built) return;
@@ -213,6 +262,7 @@ async function build(track: any) {
         if (s.card === "yellow") p.__card.material.color.set(0xf5d90a); else p.__card.material.color.set(0xe11d2a);
       }
     }
+    guard(fr);
   };
   // the back of the shirt (Harry, 17 Dec 2026: "name + number on back of kits"): his number and surname, in the
   // kit's trim (people3d's own Style A name-over-number; the numbers are the game's, style3d/gameplay.ts)
@@ -239,7 +289,11 @@ async function build(track: any) {
       const pos = cur.cam3 ? c.pos : P3(c.pos), look = cur.cam3 ? c.at : P3(c.at);
       return { pos: pos as any, look: look as any, heading: Math.atan2(look[2] - pos[2], look[0] - pos[0]), fov: c.fov, own: true };
     },
-    draw: (r: any, s: any, c: any) => { pose(c); h.opts.draw(r, s, c); },
+    draw: (r: any, s: any, c: any) => {
+      // a shot's own near clip (the GoPro: the frame it is strapped to is cut out), else the scene's
+      if (c?.isCamera) { if (c.__near0 == null) c.__near0 = c.near; const nn = cur.cam3?.near ?? c.__near0; if (c.near !== nn) { c.near = nn; c.updateProjectionMatrix(); } }
+      pose(c); h.opts.draw(r, s, c);
+    },
     onBuilt: (ctx: any) => {
       built = ctx;
       h.opts.onBuilt(ctx);
@@ -265,6 +319,7 @@ async function build(track: any) {
     /** Draw frame i of the track. */
     async frame(i: number) {
       const fr = track.frames[i];
+      fr.i = i;
       cur = fr;
       const b = fr.ball;
       Object.assign(world.ball, { x: b.x, y: b.y, z: b.z, vx: b.vx ?? 0, vy: b.vy ?? 0, vz: b.vz ?? 0, inNet: !!b.inNet });

@@ -128,6 +128,11 @@ for (let i = A0; i < A1; i++) {
   n++;
   if (n % 10 === 0) console.log("wrote", f, `${((Date.now() - t1) / 1000).toFixed(0)} s`);
 }
+// the lens guard's record (page guard): who was hidden on which frame, goal parts hidden, the largest other body
+const gs = await page.evaluate(() => window.__guardStats ?? []);
+const seen = new Map(); for (const g of gs) seen.set(g.i, g);
+fs.writeFileSync(`${out}/guard.json`, JSON.stringify([...seen.values()]));
+console.log(`guard: ${[...seen.values()].filter((g) => g.hidden.length).length} frames hid a body, ${[...seen.values()].filter((g) => g.posts).length} hid goal parts, largest other body ${Math.max(0, ...[...seen.values()].map((g) => g.worst)).toFixed(2)} of the frame`);
 console.log(`done ${n} frames in ${((Date.now() - t1) / 1000).toFixed(0)} s (${n ? ((Date.now() - t1) / 1000 / n).toFixed(1) : 0} s/frame, + load ${((t1 - T0) / 1000).toFixed(0)} s)`);
 await browser.close();
 server.close();

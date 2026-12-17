@@ -77,3 +77,15 @@ Each new camera is a pure function of (moment, time, shot settings) with no stat
    as `moves/page/entry.ts` `setupDeco` does; sizes never change.
 4. Behind a new edit style in `edit.ts`, so today's goal videos stay as they are until someone decides
    (RUL-UI-001, RUL-UI-003). No game file is changed by this round.
+
+### Fix round (17 Dec 2026): nothing blocks the lens
+
+- `goPro` carries `near: 0.75` (cam.near): the camera's near clip cuts the post and bar it is strapped to out of
+  the picture (they filled about a third of the frame).
+- `refCam` carries `hide: <referee id>`: the page hides the referee while he is the camera.
+- Shots name their subject (`who`: the closeup, dolly, ots, goPro and saveCam man; refTwo both men).
+- The page's lens guard (`moves/page/entry.ts` `guard`), on every camera, every frame: a man who is not the
+  subject and comes within 1.2 m of the lens, or stands in front of the aim point covering more than 15% of the
+  frame, is hidden for that frame (the subject only within 0.45 m). `film-moves.mjs` writes what it hid to
+  `<out>/guard.json`.
+- `saveCam` is 21 degrees (was 36): the keeper about 30-47% of the frame height (measured median, by bones).
