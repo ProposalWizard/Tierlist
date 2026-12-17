@@ -11,7 +11,8 @@ def get(url,binary=False):
             b=urllib.request.urlopen(urllib.request.Request(url,headers=UA),timeout=40).read()
             time.sleep(15 if 'api.php' in url else 0.7); return b
         except urllib.error.HTTPError as e:
-            if e.code==429: time.sleep(int(e.headers.get('retry-after','60'))+2); continue
+            if e.code==429 and 'api.php' not in url and int(e.headers.get('retry-after','60'))>90: raise
+            if e.code==429: print('429',url[:70],e.headers.get('retry-after'),flush=True); time.sleep(int(e.headers.get('retry-after','60'))+2); continue
             raise
     raise Exception('429')
 API='https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageimages|description|pageprops&ppprop=wikibase_item&piprop=thumbnail&pithumbsize=330&titles='
@@ -49,8 +50,9 @@ if __name__=='__main__':
                 m['extract']=p.get('description','');m['qid']=(p.get('pageprops') or {}).get('wikibase_item')
                 th=(p.get('thumbnail') or {}).get('source')
                 if th:
-                    try: open(m['file'],'wb').write(get(th)); m['img']=th.split('?')[0]
-                    except Exception as e: m['err']=str(e)
+                    try:
+                        b=get(th); open(m['file'],'wb').write(b); m['img']=th.split('?')[0]
+                    except Exception as e: m['err']=str(e); m['pending_img']=th.split('?')[0]; m['pending_url']=th
             cache[f'{c}|{n}']=m
         json.dump(cache,open(OUT+'/meta.json','w'),ensure_ascii=False,indent=1)
         print(i,len(todo),flush=True)

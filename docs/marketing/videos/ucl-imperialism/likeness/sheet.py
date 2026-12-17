@@ -15,6 +15,7 @@ def sheet(club,names=None,path=None):
             p=Image.open(m['file']).convert('RGB'); p.thumbnail((W-4,H)); im.paste(p,(x+2,y+22))
         else: d.rectangle([x+2,y+22,x+W-2,y+H],fill='#ddd'); d.text((x+60,y+150),'NO PHOTO',fill='black',font=f)
         d.text((x+3,y+3),f"{i+1}. {m['name']}"[:30],fill='black',font=f)
+        if m.get('via_title'): d.text((x+3,y+H+4),('= '+m['via_title'])[:34],fill='#a00',font=f)
     path=path or f"{OUT}/sheets/{club.replace(' ','_').replace('/','_')}.jpg"
     os.makedirs(os.path.dirname(path),exist_ok=True); im.save(path,quality=85); return path,[m['name'] for m in ms]
 if __name__=='__main__':
