@@ -43,7 +43,7 @@ for p, a, b in spans:
     f = int(XF * SR); body[:f] *= np.linspace(0, 1, f); body[-f:] *= np.linspace(1, 0, f)
     i = int(a * SR); j = min(len(music), i + n); music[i:j] += body[: j - i]
 level = np.full(len(mix), 0.16, np.float32)
-LV = {"call": 0.07, "react": 0.07, "slot3d": 0.05, "cold": 0.07, "outro": 0.05, "rule": 0.08}
+LV = {"call": 0.07, "react": 0.07, "slot3d": 0.05, "cold": 0.45, "title": 0.4, "outro": 0.4, "rule": 0.4, "end": 0.3}   # 17 Dec: the opening and the outro were too quiet (-42 / -47 dB); now about the middle's -32 dB
 for c in cues:
     if c["kind"] in LV: level[int(c["t"] * SR): int((c["t"] + c["dur"]) * SR)] = LV[c["kind"]]
 k = int(0.25 * SR); level = np.convolve(level, np.ones(k) / k, mode="same").astype(np.float32)   # glide, no steps
@@ -90,6 +90,9 @@ for c in cues:
 
 peak = float(np.max(np.abs(mix))); mix /= max(1.0, peak / 0.89)   # no clipping
 print(f"{T:.1f} s, peak before limit {peak:.2f}, effects files {len(_cache)}")
+db = lambda a, b: 10 * np.log10(np.mean(mix[int(a * SR): int(b * SR)] ** 2) + 1e-12)
+print("loudness (dB): opening %.1f | middle %.1f | outro %.1f" % (db(0, 116), db(635, 845), db(T - 50, T)))
+if os.environ.get("MIX_ONLY"): raise SystemExit   # measure the levels without writing the film
 p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-i", f"{FO}/silent.mp4",
                       "-map", "1:v", "-map", "0:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-ac", "2", "-shortest", "-movflags", "+faststart", f"{FO}/practice-full.mp4"], stdin=subprocess.PIPE)
 try: p.stdin.write(mix.tobytes()); p.stdin.close()

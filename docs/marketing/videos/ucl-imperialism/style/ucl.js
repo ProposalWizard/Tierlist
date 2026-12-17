@@ -1,6 +1,7 @@
 // Round 3: the 3D island and the wheel in a Champions League look (our own drawing of it: deep blue night,
 // stars, light split into colours at the edges, waves of light). No UEFA logo, starball mark or trophy.
 // B1 = night pitch under floodlights. B2 = bolder: blue-to-violet colour, big stars, colour-fringed light waves.
+const L3SCALE = 0.84;   // the whole island with sea all round (live video, 17 Dec); measured on the frame
 const UC = { navy: "#060a3a", deep: "#02041c", royal: "#1226aa", blue: "#2b4bff", cyan: "#19e0ff", violet: "#7a2bff", pink: "#ff2bd6", amber: "#ff9a3c" };
 const PRISM = `linear-gradient(90deg,${UC.cyan},${UC.blue} 28%,${UC.violet} 52%,${UC.pink} 78%,${UC.amber})`;
 const prismStops = `<stop offset="0" stop-color="${UC.cyan}"/><stop offset=".3" stop-color="${UC.blue}"/><stop offset=".55" stop-color="${UC.violet}"/><stop offset=".8" stop-color="${UC.pink}"/><stop offset="1" stop-color="${UC.amber}"/>`;
@@ -35,19 +36,20 @@ function bgU(stage, v, o = {}) {
 // ---------------------------------------------------------------- the 3D island
 function boardU(stage, v, o = {}) {
   const m = S.moment, Hh = 46, Rr = 40, step = 2, B2 = v === "B2", W4 = !!o.water;
-  bgU(stage, v);
+  const L3 = W4 && window.LOOK3;   // 17 Dec (Harry: "the island feels a bit too zoomed and the water isn't obvious enough")
+  if (L3) html(stage, `<div class="fill" style="background:radial-gradient(ellipse 75% 70% at 50% 55%,#1f8ff5 0%,#1170e0 45%,#0a4fb8 80%,#073a92 100%)"></div>`); else bgU(stage, v);
   const dark = B2 ? "#0a0a52" : "#030620";
   const base = land => { const c = club(ownerOf(land)).col;
     if (window.LOOK2) return isActive(land) ? desat(c, -0.15) : mix(desat(c, 0.65), "#0a1250", 0.2);   // 17 Dec: in play at full strength +15%, the rest 35% colour, 20% darker
     return isActive(land) ? c : mix(desat(c, W4 ? 0.1 : 0.3), B2 ? "#1a1f9c" : "#0b1458", W4 ? 0.2 : B2 ? 0.34 : 0.4); };
   const shade = (c, f) => mix(c, dark, 1 - f);
   const persp = html(stage, `<div class="fill" style="perspective:2300px;perspective-origin:960px 250px"></div>`);
-  const plane = html(persp, `<div class="abs" style="left:${960 - S.bbox.cx}px;top:132px;width:1600px;height:900px;transform-style:preserve-3d;transform-origin:${S.bbox.cx}px ${S.bbox.cy}px;transform:rotateX(${W4 ? o.tilt ?? 30 : 43}deg) scale(${W4 ? o.scale ?? 0.9 : 1.03})"></div>`);
+  const plane = html(persp, `<div class="abs" style="left:${960 - S.bbox.cx}px;top:132px;width:1600px;height:900px;transform-style:preserve-3d;transform-origin:${S.bbox.cx}px ${S.bbox.cy}px;transform:rotateX(${W4 ? o.tilt ?? 30 : 43}deg) scale(${W4 ? o.scale ?? (L3 ? L3SCALE : 0.9) : 1.03})"></div>`);
   const layer = (z, inner) => { const k = Math.round(z * 10) + 1000; return html(plane, `<svg class="abs" width="1600" height="900" style="left:0;top:0;overflow:visible;transform:translateZ(${z}px)"><defs><clipPath id="c${k}"><path d="${cD()}"/></clipPath>
     <filter id="g${k}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter><filter id="s${k}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter><filter id="w${k}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="34"/></filter>
     <linearGradient id="lg${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="${B2 ? 0.3 : 0.2}"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
     <linearGradient id="pr${k}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1600" y2="900">${prismStops}</linearGradient>
-    <radialGradient id="pf${k}" gradientUnits="userSpaceOnUse" cx="800" cy="450" r="1500"><stop offset="${W4 ? 0.55 : 0.3}" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="${W4 ? 0.25 : 0}"/></radialGradient><mask id="pm${k}"><rect x="-1400" y="-1200" width="4400" height="3300" fill="url(#pf${k})"/></mask></defs>${inner(k)}</svg>`); };
+    <radialGradient id="pf${k}" gradientUnits="userSpaceOnUse" cx="800" cy="450" r="1500"><stop offset="${W4 ? 0.55 : 0.3}" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="${L3 ? 1 : W4 ? 0.25 : 0}"/></radialGradient><mask id="pm${k}"><rect x="-1400" y="-1200" width="4400" height="3300" fill="url(#pf${k})"/></mask></defs>${inner(k)}</svg>`); };
   const N = S.coast.length, smooth = w => P(S.coast.map((_, i) => { let x = 0, y = 0; for (let j = -w; j <= w; j++) { const q = S.coast[(i + j + N) % N]; x += q[0]; y += q[1]; } return [+(x / (2 * w + 1)).toFixed(1), +(y / (2 * w + 1)).toFixed(1)]; }), true);
   const round = smooth(o.round ?? 7), cD = () => (W4 ? round : coastD());
   const softCoast = [smooth(14), smooth(26), smooth(40), smooth(56), smooth(70)];
@@ -58,14 +60,14 @@ function boardU(stage, v, o = {}) {
   const sea = k => { const r = rng(77); let wv = "", gl = "";
     for (let i = 0; i < 230; i++) { const x = -1000 + r() * 3600, y = -800 + r() * 2500, q = 1.1 + r() * 1.3; wv += `<path d="M${x.toFixed(0)} ${y.toFixed(0)}q${(13 * q).toFixed(0)} ${(-10 * q).toFixed(0)} ${(26 * q).toFixed(0)} 0q${(13 * q).toFixed(0)} ${(10 * q).toFixed(0)} ${(26 * q).toFixed(0)} 0" opacity="${(0.25 + r() * 0.45).toFixed(2)}"/>`; }
     for (let i = 0; i < 70; i++) { const x = -900 + r() * 3400, y = -700 + r() * 2300, q = 7 + r() * 12; gl += `<path d="M${x} ${y - q}L${x + q * 0.22} ${y - q * 0.22}L${x + q} ${y}L${x + q * 0.22} ${y + q * 0.22}L${x} ${y + q}L${x - q * 0.22} ${y + q * 0.22}L${x - q} ${y}L${x - q * 0.22} ${y - q * 0.22}Z" opacity="${(0.5 + r() * 0.5).toFixed(2)}"/>`.replace(/(\d+\.\d)\d+/g, "$1"); }
-    return `<defs><radialGradient id="sea${k}" gradientUnits="userSpaceOnUse" cx="${S.bbox.cx}" cy="${S.bbox.cy}" r="1700"><stop offset="0" stop-color="#2f9dff"/><stop offset=".4" stop-color="#2a66f6"/><stop offset=".72" stop-color="#3230c8"/><stop offset="1" stop-color="#3a169a"/></radialGradient></defs>
+    return `<defs><radialGradient id="sea${k}" gradientUnits="userSpaceOnUse" cx="${S.bbox.cx}" cy="${S.bbox.cy}" r="1700">${L3 ? `<stop offset="0" stop-color="#2aa0ff"/><stop offset=".4" stop-color="#1580ee"/><stop offset=".72" stop-color="#0c5fcc"/><stop offset="1" stop-color="#073a92"/>` : `<stop offset="0" stop-color="#2f9dff"/><stop offset=".4" stop-color="#2a66f6"/><stop offset=".72" stop-color="#3230c8"/><stop offset="1" stop-color="#3a169a"/>`}</radialGradient></defs>
       <g mask="url(#pm${k})"><rect x="-1400" y="-1200" width="4400" height="3300" fill="url(#sea${k})"/>
       ${blob(1.52, 4, "#3f86ff", 0.45)}${blob(1.34, 3, "#3fa8ff", 0.6)}${blob(1.2, 2, "#4fd2ff", 0.75)}${blob(1.1, 1, "#96f4ff", 0.92)}
-      <g fill="none" stroke="#eaf6ff" stroke-width="6.5" stroke-linecap="round">${wv}</g><g fill="#fff">${gl}</g>
-      ${ring(1.2, "#fff", 5, 0.5, 'stroke-dasharray="70 50" stroke-linecap="round"', 2)}${ring(1.1, "#fff", 7, 0.7, 'stroke-dasharray="110 44" stroke-linecap="round"', 1)}</g>
+      <g class="sea-w" fill="none" stroke="#eaf6ff" stroke-width="6.5" stroke-linecap="round">${wv}</g><g class="sea-g" fill="#fff">${gl}</g>
+      <g class="sea-f">${ring(1.2, "#fff", 5, 0.5, 'stroke-dasharray="70 50" stroke-linecap="round"', 2)}${ring(1.1, "#fff", 7, 0.7, 'stroke-dasharray="110 44" stroke-linecap="round"', 1)}</g></g>
       <path d="${cD()}" fill="#0b1a8c" opacity=".55" transform="translate(0 40)" filter="url(#g${k})"/>
       <path d="${cD()}" fill="none" stroke="#fff" stroke-width="40" opacity=".55" filter="url(#s${k})"/>
-      <path d="${cD()}" fill="none" stroke="#fff" stroke-width="26" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="46 16 22 12" opacity=".95"/>
+      <path class="sea-c" d="${cD()}" fill="none" stroke="#fff" stroke-width="26" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="46 16 22 12" opacity=".95"/>
       <g transform="translate(-4 0)"><path d="${cD()}" fill="none" stroke="${UC.cyan}" stroke-width="20" opacity=".5"/></g><g transform="translate(4 0)"><path d="${cD()}" fill="none" stroke="${UC.pink}" stroke-width="20" opacity=".4"/></g>
       <path d="${cD()}" fill="none" stroke="#fff" stroke-width="14"/>`; };
   if (W4) layer(-4, sea); else
@@ -103,7 +105,7 @@ function boardU(stage, v, o = {}) {
   for (const { c, x, y, k } of list) {
     const big = c.id === m.fromLand || c.id === m.targetLand, act = isActive(c.id), sz = (big ? 146 : ownerOf(c.id) === c.id ? 110 : 84) * k, lift = big ? 26 : 0;
     if (big) html(over, `<div class="abs" style="left:${x - 4}px;top:${y - lift - 6}px;width:8px;height:${lift + 6}px;background:linear-gradient(#fff,rgba(255,255,255,.2));border-radius:4px"></div>`);
-    html(over, `<div class="abs" style="left:${x - sz / 2}px;top:${y - sz * 0.8 - lift}px;width:${sz}px;height:${sz}px;display:flex;align-items:flex-end;justify-content:center">
+    html(over, `<div class="abs" data-l="${c.id}" style="left:${x - sz / 2}px;top:${y - sz * 0.8 - lift}px;width:${sz}px;height:${sz}px;display:flex;align-items:flex-end;justify-content:center">
       <img src="${badge(ownerOf(c.id))}" style="max-width:100%;max-height:100%;filter:${sticker(big ? 3 : 2)}${big ? fringe : ""} drop-shadow(0 ${big ? 12 : 6}px ${big ? 10 : 5}px rgba(0,0,20,.6))${act ? "" : " saturate(.55) brightness(.85)"}"></div>`);
     c._scr = { x, y: y - sz * 0.8 - lift + sz / 2, r: sz / 2 };
   }
@@ -138,9 +140,9 @@ function hudU(stage) {
 }
 
 // ---------------------------------------------------------------- the wheel
-function wheelU(stage, v) {
+function wheelU(stage, v, o = {}) {
   const m = S.moment, cx = 650, cy = 548, R = 440, g = wheelGeo(cx, cy, R), T = 40, B2 = v === "B2";
-  bgU(stage, v, { beams: 0.5 });
+  if (!o.noBg) bgU(stage, v, { beams: 0.5 });
   const sticker = w => `drop-shadow(${w}px 0 0 #fff) drop-shadow(-${w}px 0 0 #fff) drop-shadow(0 ${w}px 0 #fff) drop-shadow(0 -${w}px 0 #fff)`;
   let depth = ""; for (let i = T; i > 0; i -= 2) depth += `<circle cx="${cx}" cy="${cy + i}" r="${R + 16}" fill="${mix(B2 ? "#0a0a52" : "#02041c", B2 ? "#3a2bd0" : "#1a2a9a", 1 - i / T)}"/>`;
   const sl = g.ids.map((id, k) => `<path d="${g.slice(k)}" fill="${k === g.kc ? club(id).col : mix(club(id).col, B2 ? "#1a1f9c" : "#060a3a", B2 ? 0.2 : 0.3)}"/>`).join("");
@@ -160,14 +162,14 @@ function wheelU(stage, v) {
     <circle cx="${cx}" cy="${cy}" r="${R + 30}" fill="${B2 ? "#fff" : "#6fa0ff"}" opacity=".5" filter="url(#wbb)"/>
     ${sweep}${depth}
     <circle cx="${cx}" cy="${cy}" r="${R + 16}" fill="url(#${B2 ? "wpr" : "wsil"})"/><circle cx="${cx}" cy="${cy}" r="${R + 16}" fill="none" stroke="${UC.deep}" stroke-width="4"/>
-    <g clip-path="url(#wc)">${sl}<path d="${g.slice(g.kc)}" fill="none" stroke="#fff" stroke-width="26"/>
-      <path d="${lines}" stroke="rgba(2,4,28,.85)" stroke-width="6"/><path d="${lines}" stroke="rgba(255,255,255,.3)" stroke-width="1.6" transform="translate(0 2.5)"/><rect x="${cx - R}" y="${cy - R}" width="${2 * R}" height="${2 * R}" fill="url(#wl)"/></g>
-    <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${UC.deep}" stroke-width="5"/>${pegs}
+    <g class="wrot" style="transform-origin:${cx}px ${cy}px"><g clip-path="url(#wc)">${sl}<path d="${g.slice(g.kc)}" fill="none" stroke="#fff" stroke-width="26"/>
+      <path d="${lines}" stroke="rgba(2,4,28,.85)" stroke-width="6"/><path d="${lines}" stroke="rgba(255,255,255,.3)" stroke-width="1.6" transform="translate(0 2.5)"/></g>
+    <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${UC.deep}" stroke-width="5"/>${pegs}</g><rect x="${cx - R}" y="${cy - R}" width="${2 * R}" height="${2 * R}" fill="url(#wl)" clip-path="url(#wc)"/>
     <circle cx="${cx}" cy="${cy + 10}" r="106" fill="${UC.deep}"/><circle cx="${cx}" cy="${cy}" r="104" fill="url(#hubU)" stroke="url(#${B2 ? "wpr" : "wsil"})" stroke-width="7"/>
     ${starRing(cx, cy, 60, 13)}<path d="${star(cx, cy, 30)}" fill="#fff"/>
     <g transform="translate(${cx + R + 34} ${cy})"><path d="M-52 0 L46 -52 L46 52Z" fill="${B2 ? UC.pink : UC.cyan}" filter="url(#wg8)" opacity=".8"/>${[12, 8, 4].map(i => `<path d="M-52 0 L46 -52 L46 52Z" fill="#1a2a9a" stroke="${UC.deep}" stroke-width="7" stroke-linejoin="round" transform="translate(0 ${i})"/>`).join("")}<path d="M-52 0 L46 -52 L46 52Z" fill="url(#${B2 ? "wpr" : "wsil"})" stroke="${UC.deep}" stroke-width="7" stroke-linejoin="round"/></g>
   </svg>`);
-  const over = html(stage, `<div class="fill"></div>`);
+  const over = html(stage, `<div class="fill wrot-b" style="transform-origin:${cx}px ${cy}px"></div>`);
   g.ids.map((id, k) => ({ id, k, p: g.pt(g.mid(k), R * 0.7) })).sort((a, b) => a.p[1] - b.p[1]).forEach(({ id, k, p }) => { const big = k === g.kc, sz = g.bsz * (big ? 1.3 : 1);
     html(over, `<div class="abs" style="left:${p[0] - sz / 2}px;top:${p[1] - sz / 2 - (big ? 8 : 0)}px;width:${sz}px;height:${sz}px;display:flex;align-items:center;justify-content:center"><img src="${badge(id)}" style="max-width:100%;max-height:100%;filter:${sticker(2.5)} drop-shadow(0 ${big ? 12 : 7}px ${big ? 8 : 5}px rgba(0,0,20,.55))${big ? "" : " saturate(.85)"}"></div>`); });
   // next up

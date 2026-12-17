@@ -1,7 +1,11 @@
 // Screen 1: the island board. A = close to the reference, B = our 3D island, C = night broadcast.
 const FX = { s: 1, tx: 0, ty: 0 }; // set by prep()
 const rOf = land => (land === S.moment.fromLand || land === S.moment.targetLand) ? 58 : ownerOf(land) === land ? 54 : 43;
-const fillsSvg = (colFn, only) => S.cells.filter(c => !only || only(c.id)).map(c => `<path d="${P(c.poly, true)}" fill="${colFn(c.id)}" stroke="${colFn(c.id)}" stroke-width="1.6" stroke-linejoin="round"/>`).join("");
+// S.flood (live video, 17 Dec): the owners after a capture. A land that changes hands carries its after-colour in
+// data-to, so the live renderer can flood it across every layer. Unset, the paths are as before (plus data-l).
+const floodCol = (colFn, l) => { const o = S.moment.owner; S.moment.owner = S.flood; try { return colFn(l); } finally { S.moment.owner = o; } };
+const fillsSvg = (colFn, only) => S.cells.filter(c => !only || only(c.id)).map(c => { const col = colFn(c.id), to = S.flood && S.flood[c.id] !== ownerOf(c.id) ? floodCol(colFn, c.id) : null;
+  return `<path data-l="${c.id}"${to ? ` data-to="${to}"` : ""} d="${P(c.poly, true)}" fill="${col}" stroke="${col}" stroke-width="1.6" stroke-linejoin="round"/>`; }).join("");
 const edgesSvg = (pred, style) => S.edges.filter(e => pred(ownerOf(e.a) !== ownerOf(e.b), e)).map(e => `<path d="${P(e.pts)}" fill="none" stroke-linecap="round" stroke-linejoin="round" ${style}/>`).join("");
 const coastD = () => P(S.coast, true);
 const topEmpires = () => S.board.slice(0, 3);
