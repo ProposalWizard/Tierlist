@@ -27,6 +27,40 @@ const SLOW = 0.5;
 
 export type Take = "main" | "replay";
 
+// A mirrored body (root scale.x < 0) mirrors the kit shader's rest-space lettering too, so the number,
+// name and chest number read backwards (seen 17 Dec 2026, "PIRES 11"). The mirrored scorer wears
+// left-right flipped copies of his own number and name textures instead; the sizes are unchanged.
+const flippedTex = new WeakMap<object, unknown>();
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function flipTexture(T: any, t: any): any {
+  const img = t?.image;
+  const drawable = typeof HTMLCanvasElement !== "undefined" && (img instanceof HTMLCanvasElement || img instanceof HTMLImageElement || (typeof ImageBitmap !== "undefined" && img instanceof ImageBitmap));
+  if (!drawable) return t; // a blank DataTexture has no picture to flip
+  if (!flippedTex.has(t)) {
+    const c = document.createElement("canvas");
+    c.width = img.width; c.height = img.height;
+    const g = c.getContext("2d");
+    if (!g) return t;
+    g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(img, 0, 0);
+    const f = new T.CanvasTexture(c);
+    f.colorSpace = t.colorSpace; f.anisotropy = t.anisotropy; f.flipY = t.flipY;
+    f.userData.mirrorOf = t;
+    flippedTex.set(t, f);
+  }
+  return flippedTex.get(t);
+}
+/** Keep a mirrored body's shirt lettering reading the right way round (number, name, chest number). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function shirtReadsMirrored(T: any, p: any) {
+  const u = p?.u;
+  if (!u) return;
+  for (const [k, on] of [["uNum", "uNumOn"], ["uName", "uNameOn"]] as const) {
+    const v = u[k]?.value;
+    if (!v || !(u[on]?.value > 0.5) || v.userData?.mirrorOf) continue; // not worn, or already the flipped copy
+    u[k].value = flipTexture(T, v);
+  }
+}
+
 function readMatch(): RecreateMatch {
   const w = window as any;
   if (w.__goalRecreate) return w.__goalRecreate as RecreateMatch;
@@ -187,7 +221,7 @@ export default function GoalRecreate3D({ goalIndex, take, plain }: { goalIndex: 
         onFrame: (dt) => {
           h?.frame(dt);
           // a left-footed finish: the strike clip mirrored (three.js flips the faces itself)
-          if (left && builtCtx) for (const b of builtCtx.bodies) if (b.who.id === plan.scorer) b.p.root.scale.x = -Math.abs(b.p.root.scale.x);
+          if (left && builtCtx) for (const b of builtCtx.bodies) if (b.who.id === plan.scorer) { b.p.root.scale.x = -Math.abs(b.p.root.scale.x); shirtReadsMirrored(builtCtx.THREE, b.p); }
         },
         isDead: () => dead,
       });

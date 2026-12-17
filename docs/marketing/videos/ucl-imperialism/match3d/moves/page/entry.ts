@@ -272,9 +272,10 @@ async function build(track: any) {
   // left-right flipped copies of its number and name, so they read the right way round, back and front.
   const flipped = new Map<any, any>(), flips = new Set<any>();
   const flipOf = (t: any) => {
-    if (!t?.image || !built) return t;
+    const img = t?.image;
+    if (!built || !(img instanceof HTMLCanvasElement || img instanceof HTMLImageElement || img instanceof ImageBitmap)) return t; // a blank DataTexture: nothing to flip
     if (!flipped.has(t)) {
-      const img = t.image, c = document.createElement("canvas");
+      const c = document.createElement("canvas");
       c.width = img.width; c.height = img.height;
       const g = c.getContext("2d")!; g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(img, 0, 0);
       const f = new built.THREE.CanvasTexture(c);
@@ -286,8 +287,8 @@ async function build(track: any) {
   const shirtReads = (p: any, mirror: boolean) => {
     const u = p.u;
     if (!u) return;
-    for (const k of ["uNum", "uName"]) {
-      if (!u[k]) continue;
+    for (const [k, on] of [["uNum", "uNumOn"], ["uName", "uNameOn"]]) {
+      if (!u[k] || !(u[on]?.value > 0.5)) continue;                // not worn: leave it
       const v = u[k].value;
       if (!flips.has(v)) (p.__plain ??= {})[k] = v;          // a fresh dress (look H re-dresses) is the plain one
       const plain = p.__plain?.[k] ?? v;
