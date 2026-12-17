@@ -1,7 +1,7 @@
 """v55: part 1's YouTube comments, word for word (fetched 17 Dec 2026 with yt-dlp; raw file in .recordings/v55-slip2/
 comments_2026-12-17.json, never in git). Text and like counts ONLY: no usernames, no avatars (comment-follow-up hard rule 4).
 An @name inside a comment's text is replaced by "@@" and drawn as a blank grey bar. Spelling and emoji exactly as written.
-64 on YouTube = 5 of ours + 1 blank + 58 with words. 57 are shown; 1 left out (a racist line about "african and indian experts").
+64 on YouTube = 5 of ours + 1 blank + 58 with words. 53 are shown; left out: 1 racist line ("african and indian experts") and 4 about the video being AI/Claude-made (Harry, 17 Dec: "Cut AI comments").
 Regenerate: see README.md ("The comments")."""
 FETCHED = "17 Dec 2026"; YT_COUNT = 64; VIEWS = 235781; LIKES = 1337; SUBS = 4820
 C = {
@@ -68,4 +68,5 @@ C = {
     'pulisic': dict(text='I noticed Pulisic do the same', likes=25, reply=False, ours=False),
 }
 LEFT_OUT = {"racist line": 1, "blank": 1}
-VIEWER = [k for k, v in C.items() if not v["ours"]]          # the 57 shown
+CUT_AI = {"aigen", "claude1", "claude2", "prat"}            # Harry, 17 Dec: "Cut AI comments" (every comment saying the video is AI/Claude-made)
+VIEWER = [k for k, v in C.items() if not v["ours"] and k not in CUT_AI]   # the 53 shown
