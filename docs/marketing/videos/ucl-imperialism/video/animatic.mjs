@@ -34,7 +34,12 @@ function shotsOf(s) {
       return pairs.map(([a, b]) => [still(`hook-${a}-${b}`, { scr: "board", mode: "plain", snap: { ...snaps[0], att: a, def: b } }), T / pairs.length]);
     }
     case "title": return [[still("title", { scr: "text", head: CFG.title || "CHAMPIONS LEAGUE IMPERIALISM", headSize: CFG.titleSize || 92, body: CFG.titleBody || "36 clubs · one island · one survives" }), T]];
-    case "rule": return [[still("rule-" + s.head, { scr: "text", head: s.head, headSize: 100, body: s.body, note: "voice-over: you, recorded before" }), T]];
+    case "rule": {   // the rule card, then the wheel turning under the voice-over (spin only, it never lands: no spoiler)
+      const ri = segments.filter(x => x.kind === "rule").indexOf(s), gw = 1 + ri, sw = snaps[gw - 1], ew = ev(gw), sp = [];
+      const head = T * 0.42, K = Math.round((T - head) * 12);
+      for (let i = 0; i < K; i++) { const o = 900 - Math.round(600 * i / K); sp.push([still(`wheel-${gw}-${o}`, { scr: "wheel", snap: sw, spin: o, wild: !!ew.wildcard, cam: false }), (T - head) / K]); }
+      return [[still("rule-" + s.head, { scr: "text", head: s.head, headSize: 100, body: s.body, note: "voice-over: you, recorded before" }), head], ...sp];
+    }
     case "call": return [[still(`call-${s.id}`, { scr: "call", prompt: s.prompt, cut: s.cut, snap: g && s.tag !== "winner" ? sn : null }), T]];
     case "react": return [[still(`call-${s.id}`, { scr: "call", react: true, prompt: s.prompt, cut: s.cut }), T]];
     case "wild": return [[still(`wild-${g}`, { scr: "text", bg: "stad", head: "WILDCARD", body: `${short(e.att)} were knocked out. One match to win their home city back from ${short(e.def)}.`, badges: [e.att, e.def] }), T]];
@@ -161,7 +166,11 @@ if (mode === "final") {
   const enc = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p", "-r", "30", "-threads", "2"];
   const WORLD = k => ({ cold: "map", arrow: "map", after: "map", recap: "map", wheel: "wheel", card: "stad", lineup: "stad", steal: "stad", window: "stad", boot: "stad",
     call: "face", react: "face", slot3d: "3d", result: "prism" })[k] ?? "prism";
-  const SHAKE = { steal: 0.05, result: 0.3 };
+  // brightness (compare gate, 17 Dec: ref median luma 0.42, ours 0.23 with 73% near-black): a gamma lift per screen,
+// measured on the stills so each lands near 0.44; the island boards were already bright
+const GAM = { arrow: 1.2, after: 1.2, recap: 1.2, winner: 1.35, cold: 1.1, wheel: 1.55, card: 1.65, lineup: 1.6, call: 1.75, react: 1.75, result: 1.7, steal: 1.7,
+  rule: 1.75, title: 1.75, windowIntro: 1.75, rebel: 1.75, reclaim: 1.75, outro: 1.75, end: 1.75, window: 1.6, boot: 1.75, slot3d: 1.9 };
+const SHAKE = { steal: 0.05, result: 0.3 };
   const pos = st => { try { return JSON.parse(fs.readFileSync(path.join(ST, st + ".json"))); } catch { return null; } };
   const lines = [], cues = []; let n = 0, t = 0, prev = null, prevW = null, missing = 0; const t0 = Date.now();
   for (const { s, shots, fbug, nbar } of film) {
@@ -177,7 +186,7 @@ if (mode === "final") {
       fs.writeFileSync(list, clips.map(c => `file '${path.join(CL, c.id + ".mp4")}'`).join("\n") + "\n");
       const T0 = Math.min(s.dur - 1, cue.slot.parts[0].strike + 0.45);   // the name bar slides in just after the strike
       const ins = ["-f", "concat", "-safe", "0", "-i", list, "-loop", "1", "-i", path.join(ST, fbug + ".png")];
-      let fc = `[0:v]fps=30,scale=1280:720,setsar=1,tpad=stop_mode=clone:stop_duration=3[a];[a][1:v]overlay=0:0:shortest=1[b]`;
+      let fc = `[0:v]fps=30,scale=1280:720,setsar=1,eq=gamma=1.8:saturation=0.95:contrast=1.05,tpad=stop_mode=clone:stop_duration=3[a];[a][1:v]overlay=0:0:shortest=1[b]`;
       if (nbar && fs.existsSync(path.join(ST, nbar + ".png"))) { ins.push("-loop", "1", "-i", path.join(ST, nbar + ".png")); fc += `;[b][2:v]overlay=x='if(lt(t\,${T0.toFixed(2)})\,-1400\,-500*pow(max(0\,1-(t-${T0.toFixed(2)})/0.3)\,2))':y=0:shortest=1[c]`; } else fc += ";[b]null[c]";
       ins.push("-loop", "1", "-i", path.join(ST, "marks-cam.png"));   // the facecam box and the band stay on through the 3D too (Pazjor: a corner box through every game)
       fc += `;[c][${ins.filter(x => x === "-i").length - 1}:v]overlay=0:0:shortest=1${CFG.clean ? tagText() : ""}${whip || slam ? ",fade=t=in:st=0:d=0.12:color=white" : ""}`;
@@ -185,7 +194,13 @@ if (mode === "final") {
     } else {
       if (s.kind === "slot3d") missing++;
       // zoom: z = base push x slam; focus: the middle, or the two lands for the arrow and the land take
-      const drift = { cold: 0.16, call: 0.02, react: 0.02, wheel: 0.0, window: 0.02, recap: 0.05 }[s.kind] ?? 0.04;
+      // more motion (compare gate, 17 Dec: ref motion 0.029, ours 0.012): a real push on every still, a slow pan,
+      // and a punch-in cut every 2.4 s on anything held longer than 4.5 s (rules, calls, results)
+      const drift = { cold: 0.0, call: 0.06, react: 0.06, outro: 0.08, end: 0.08, wheel: 0.0, window: 0.12, recap: 0.12, arrow: 0.08, after: 0.06 }[s.kind] ?? 0.22;
+      const TXT = ["call", "react", "rule", "title", "windowIntro", "rebel", "reclaim", "outro", "end", "winner", "window"];   // words reach the frame edge: push only, no pan
+      const dir = n % 2 ? 1 : -1, pan = s.kind === "rule" ? `+${dir * 240}*(on/${N}-0.5)` : ["wheel", "arrow", "after", "cold", ...TXT].includes(s.kind) ? "" : `+${dir * 320}*(on/${N}-0.5)`;
+      const punch = s.dur > 4.5 && !["wheel", "arrow", "after", "cold", "call", "react", "outro", "end", "winner", "window"].includes(s.kind) ? `*if(mod(floor(on/72)\,2)\,${TXT.includes(s.kind) ? 1.1 : 1.35}\,1)` : "";
+      const punchX = punch ? `+if(mod(floor(on/72)\,2)\,${TXT.includes(s.kind) ? 0 : dir * 420}\,0)` : "";
       const slamE = slam ? `if(lt(on\,8)\,1.35-0.38*(1-pow(1-on/8\,2))\,if(lt(on\,12)\,0.97+0.03*(on-8)/4\,1))` : "1";
       let zc = "1", cx = "iw/2", cy = "ih/2";
       const ar = s.kind === "arrow" ? pos(shots.at(-1)[0]) : s.kind === "after" ? pos(shots[0][0]) : null;
@@ -196,13 +211,18 @@ if (mode === "final") {
         else { const k1 = Math.round(N * 0.5), e = `pow(max(0\,min(1\,(on-${k1})/${N - k1}))\,2)*(3-2*max(0\,min(1\,(on-${k1})/${N - k1})))`;   // smoothstep pull back
           zc = `(${Z.toFixed(3)}+(1-${Z.toFixed(3)})*${e})`; cx = `(${mx.toFixed(0)}+(1280-${mx.toFixed(0)})*${e})`; cy = `(${my.toFixed(0)}+(720-${my.toFixed(0)})*${e})`; }
       }
-      if (s.kind === "wheel") { const k1 = Math.round(N * 0.6), e = `pow(max(0\,min(1\,(on-${k1})/8))\,2)`; zc = `(1+0.15*${e})`; cx = `(1280+700*${e})`; cy = `(720-120*${e})`; }   // the stop: push toward the pointer and the name   // the stop: push to the pointer
-      if (s.kind === "cold") cx = `(1280+500*(on/${N}-0.5))`;
+      if (s.kind === "wheel") { const k1 = Math.round(N * 0.6), e = `pow(max(0\,min(1\,(on-${k1})/8))\,2)`; zc = `(1+0.15*${e})`; cx = `(1280+700*${e})`; cy = `(720+127*${e})`; }   // the stop: push toward the pointer and the name   // the stop: push to the pointer
+      if (s.kind === "cold") {   // one push per pair of clubs, 1.05 -> 1.55, toward the two lands (17 Dec: the opening was 44-63% near-static)
+        const P = shots.map(([st]) => pos(st)), M = Math.round(N / shots.length), u = `(mod(on\,${M})/${M})`, k = 2560 / 1920;
+        const pick = f => P.reduceRight((acc, p, i) => `if(lt(on\,${(i + 1) * M})\,${p?.from && p?.to ? f(p).toFixed(0) : f === undefined ? 0 : 0}\,${acc})`, P.at(-1)?.from ? f(P.at(-1)).toFixed(0) : "0");
+        const fx = p => (p.from[0] + p.to[0]) / 2 * k, fy = p => (p.from[1] + p.to[1]) / 2 * k;
+        zc = `(1.05+0.5*${u})/1.03`; cx = `(1280+(${pick(fx)}-1280)*${u})`; cy = `(720+(${pick(fy)}-720)*${u})`;
+      }
       const shakeAt = s.kind === "after" ? Math.round(N * 0.4) : SHAKE[s.kind] != null ? Math.round(SHAKE[s.kind] * 30) : -99;
       const shake = shakeAt >= 0 ? `+12*sin(on*2.3)*between(on\,${shakeAt}\,${shakeAt + 5})` : "";
       const whipX = whip ? `+160*max(0\,1-on/5)` : "";
-      const z = `1.03*(1+${drift}*on/${N})*${slamE}*${zc}`;
-      const motion = `scale=2560:1440:flags=bicubic,zoompan=z='${z}':d=1:x='max(0\,min(iw-iw/zoom\,${cx}-iw/zoom/2${shake}${whipX}))':y='max(0\,min(ih-ih/zoom\,${cy}-ih/zoom/2))':s=1280x720:fps=30,eq=saturation=1.12:contrast=1.05`
+      const z = `1.03*(1+${drift}*on/${N})*${slamE}*${zc}${punch}`;
+      const motion = `scale=2560:1440:flags=bicubic,zoompan=z='${z}':d=1:x='max(0\,min(iw-iw/zoom\,${cx}-iw/zoom/2${shake}${whipX}${pan}${punchX}))':y='max(0\,min(ih-ih/zoom\,${cy}-ih/zoom/2))':s=1280x720:fps=30,eq=gamma=${GAM[s.kind] ?? 1.6}:saturation=0.9:contrast=1.08`
         + (whip ? `,gblur=sigma=16:enable='lt(n\,5)'` : "") + (slam ? `,drawbox=x=0:y=0:w=iw:h=ih:color=white@0.4:t=fill:enable='eq(n\,1)'` : "");
       let pre = "";
       if (s.kind === "call" || s.kind === "react") pre = `,drawtext=fontfile=${FONT}:text='%{eif\\:max(1\\,ceil(${s.dur}-t))\\:d}':fontsize=64:fontcolor=white:x=1187-text_w/2:y=620-text_h/2`;
@@ -225,7 +245,9 @@ if (mode === "final") {
       }
     }
     if (s.kind === "wheel") cue.alive = snaps[s.game - 1].alive.length;
-    cues.push(cue); t += s.dur;
+    // the cue clock follows the real encoded length (frame rounding lost 7.5 s over the whole cut, so sound drifted)
+    const real = fs.existsSync(out) ? +execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", out]).toString() : s.dur;
+    cue.dur = real; cues.push(cue); t += real;
     if (++n % 50 === 0) console.log(n, s.id, `${((Date.now() - t0) / 1000).toFixed(0)} s`);
   }
   fs.writeFileSync(path.join(FS, "all.txt"), lines.join("\n"));
