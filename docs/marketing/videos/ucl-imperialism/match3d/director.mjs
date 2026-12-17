@@ -254,7 +254,9 @@ export const SHOTS = {
     const R = c.r.man(ref, t);
     if (!R) return SHOTS.broadcast.cam(c, t, s);
     const lookAt = s.look === "ball" || !s.look ? c.r.ball(t) : typeof s.look === "string" ? (c.r.man(s.look, t) ?? c.r.ball(t)) : s.look;
-    const fwd = c.r.face(ref, t, 0.15) ?? unit2(P(lookAt.x - R.x, lookAt.y - R.y));
+    // (the lens sits on the side of him that faces what he looks at: inside a clip his body can turn away from the
+    // track's facing, and a lens placed by facing then saw the back of his own collar)
+    const fwd = Math.hypot(lookAt.x - R.x, lookAt.y - R.y) > 0.5 ? unit2(P(lookAt.x - R.x, lookAt.y - R.y)) : c.r.face(ref, t, 0.15) ?? P(0, -c.out);
     const v = c.r.vel((tt) => c.r.man(ref, tt), t, 0.1), sp = Math.hypot(v.x, v.y);
     const bob = Math.sin(t * (sp > 1 ? 11 : 4)) * Math.min(0.06, 0.012 + sp * 0.008);
     // (0.6 m ahead of his hips: clear of his own chest and arms when his body turns inside a clip)
