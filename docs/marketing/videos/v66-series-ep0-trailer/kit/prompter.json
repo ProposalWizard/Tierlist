@@ -1,0 +1,19 @@
+[
+{"k": "T1", "c": "HARRY (DJI, to camera)", "q": "Straight to lens. Calm, not hype.", "t": "This is a football game. Three mates are building it."},
+{"k": "T2", "c": "HARRY (DJI, to camera)", "q": "Small shrug on 'can't'.", "t": "Two of us can't write a single line of code."},
+{"k": "T3", "c": "HARRY (DJI, to camera)", "t": "We build it by talking to an AI called Claude. In plain English."},
+{"k": "T4", "c": "HARRY (DJI, to camera)", "q": "Lean back a little: we're going back in time.", "t": "It started as a website for football tier lists."},
+{"k": "T5", "c": "HARRY (DJI, to camera)", "t": "Then a draft game. Then, in July, a career game where the first match was a countdown and a coin flip."},
+{"k": "T6", "c": "HARRY (DJI, to camera)", "t": "On the twenty first of September, we wrote patch notes zero."},
+{"k": "T7", "c": "HARRY (DJI, to camera)", "q": "Number first, a beat after it.", "t": "Since then, a hundred and forty six patch notes."},
+{"k": "T8", "c": "OVER THE GAME (voice-over, same take is fine)", "q": "Each line sits over its own clip. Leave 1 s between them.", "t": "Every goal you score is recorded as a video."},
+{"k": "T9", "c": "OVER THE GAME (voice-over, same take is fine)", "t": "Two hundred and eleven nations in their real kits."},
+{"k": "T10", "c": "OVER THE GAME (voice-over, same take is fine)", "t": "A 3D garden. A shop. A casino."},
+{"k": "T11", "c": "OVER THE GAME (voice-over, same take is fine)", "q": "Grin. This is the funny one.", "t": "Some of it broke in ways you won't believe. A centre back once won the Golden Boot. As a striker."},
+{"k": "T12", "c": "HARRY (DJI, to camera)", "q": "Back to lens.", "t": "So we're going back to the start. Patch notes zero."},
+{"k": "T13", "c": "HARRY (DJI, to camera)", "t": "One episode at a time. Every build, every bug, all the way to the beta."},
+{"k": "T14", "c": "HARRY (DJI, to camera)", "t": "Build it with us."},
+{"k": "T15", "c": "HARRY (DJI, to camera)", "q": "Last words (RUL-KIB-005).", "t": "Follow for more."},
+{"k": "MK", "c": "OPTIONAL: MIKEY AND LEO (selfie video, phone, 5 s each)", "q": "Send this line to Mikey. He films it on his phone, landscape, face to camera.", "t": "I'm Mikey. I can't code either."},
+{"k": "LE", "c": "OPTIONAL: MIKEY AND LEO (selfie video, phone, 5 s each)", "q": "Leo says his own one line about what he does on the game. Landscape.", "t": "I'm Leo. [HIS LINE]."}
+]
