@@ -579,8 +579,9 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
       lampMat.color.copy(on ? lampOn : lampOff);
       shafts.visible = on && hi;
       glare.visible = on;
-      // at night the stands sit darker than the floodlit pitch
-      cu.uLit.value = on ? 0.62 : 1;
+      // at night the stands sit darker than the floodlit pitch (0.62 until 17 Dec 2026: the crowd read grey-white,
+      // lit like an afternoon; a floodlit crowd is a darker band round a bright pitch)
+      cu.uLit.value = on ? 0.42 : 1;
       for (const m of ledMats) m.color.setScalar(on ? 1.5 : 1.05);
     },
     setColours(c) {

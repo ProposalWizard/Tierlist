@@ -14,6 +14,7 @@ import type { Play3DBuilt } from "../../play3d/scene";
 import { quality3dTier } from "../../three3d/quality";
 import { grassMaps, hTexture, type TimeOfDay } from "./assets";
 import type { RealLook } from "./look";
+import { PERSON_ROUGH, PERSON_ENV } from "./tod";
 import type { ArenaColours } from "./arena";
 
 /** Look H drills: people a touch broader than the shop model (see onBuilt). */
@@ -79,7 +80,7 @@ export async function play3dH(world: World, o: { tod?: TimeOfDay; colours?: Aren
           // a broadcast footballer's build (Harry: "the player looks like a slim pixel character"): measured from behind,
           // shoulders were 0.24 of his height; a real one with his arms is about 0.27
           for (const b of ctx.bodies) b.p.root.scale.set(BUILD_WIDTH, 1, BUILD_WIDTH);
-          for (const b of ctx.bodies) { const raw = b.p.body.material as any; for (const m of Array.isArray(raw) ? raw : [raw]) if (m) { m.roughness = 0.62; m.metalness = 0; } }
+          for (const b of ctx.bodies) { const raw = b.p.body.material as any; for (const m of Array.isArray(raw) ? raw : [raw]) if (m) { m.roughness = PERSON_ROUGH; m.metalness = 0; m.envMapIntensity = PERSON_ENV; } }
         }).catch((e) => console.error("look H failed to load", e));
       },
       draw: (renderer, scene, camera) => {

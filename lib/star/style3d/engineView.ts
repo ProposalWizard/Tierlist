@@ -61,7 +61,7 @@ import type { TimeOfDay } from "./real/assets";
 import { playerLightLook } from "./realGameLook";
 import { followStep } from "./figureFollow";
 import { kickStyleFor, type KickStyle } from "./kickStyle";
-import { TODS } from "./real/tod";
+import { TODS, PERSON_ROUGH, PERSON_ENV } from "./real/tod";
 import { bcPose } from "./broadcastCam";
 import { SIZE3D } from "./size3d";
 import { worldPack, onTexturePack } from "./texturePack";
@@ -1316,7 +1316,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           kit?.setActive(false); // the kit drew the wait; its post pictures are freed now H draws
           ballShadow.visible = false;
           h.dressPeople(list.map((b) => b.p));
-          for (const b of list) { const raw = b.p.body.material as any; for (const m of Array.isArray(raw) ? raw : [raw]) if (m) { m.roughness = 0.62; m.metalness = 0; } }
+          for (const b of list) { const raw = b.p.body.material as any; for (const m of Array.isArray(raw) ? raw : [raw]) if (m) { m.roughness = PERSON_ROUGH; m.metalness = 0; m.envMapIntensity = PERSON_ENV; } }
           const warm = warmPeople();
           (window as unknown as { __engineView3dReady?: boolean }).__engineView3dReady = true;
           return warm;
@@ -1344,7 +1344,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     kit?.stylePeople([p]);
     h?.dressPeople([p]);
     const raw = p.body.material as any;
-    for (const m of Array.isArray(raw) ? raw : [raw]) if (m) { m.roughness = 0.62; m.metalness = 0; solidBody(m, playerLightLook() === "new"); }
+    for (const m of Array.isArray(raw) ? raw : [raw]) if (m) { m.roughness = PERSON_ROUGH; m.metalness = 0; m.envMapIntensity = PERSON_ENV; solidBody(m, playerLightLook() === "new"); }
     root.add(p.root);
     p.root.visible = true;
     p.root.position.set(0, 0, 30);

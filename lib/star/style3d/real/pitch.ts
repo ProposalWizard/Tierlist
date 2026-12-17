@@ -10,7 +10,12 @@
  *     scuffed penalty spot and centre spot
  *   - every line painted INTO the grass from its exact distance (no strips): a
  *     clean 12 cm edge at any zoom, a little uneven, the grass showing through
- *   - wet: the lights glint off it (night)
+ *   - wet: the lights glint off it (night), softly
+ *   - real grass is not a glossy sheet (Harry, 17 Dec 2026: "the pitch is flat
+ *     and shiny"): the light it throws back as a mirror is cut to a third
+ *     (uSpec), it is rough everywhere, and close to the camera a third, finer
+ *     layer of blades, their own little shadows and bumps fades in, so a low
+ *     shot by the spot reads as turf and the broadcast view stays clean
  *
  * World metres: X across (−34..34), Z out from the near goal line (0..105).
  */
@@ -18,6 +23,8 @@ import type { GrassMaps } from "./assets";
 
 export const PITCH_LEN = 105;
 export const PITCH_HALF_W = 34;
+/** The share of mirror light the grass keeps (1 = plain three.js, the glossy sheet before 17 Dec 2026). */
+export const PITCH_SPEC = 0.2;
 
 const VERT_HEAD = /* glsl */ `varying vec2 vH;`;
 const VERT_POS = /* glsl */ `vH = (modelMatrix * vec4(transformed, 1.0)).xz;`;
@@ -26,7 +33,7 @@ const FRAG_HEAD = /* glsl */ `
 varying vec2 vH;
 uniform sampler2D tGCol, tGNrm, tGOrh;
 uniform vec3 uGrassA, uGrassB, uLine, uDirt;
-uniform float uWet, uL, uHW, uStripes, uLines, uBlades, uStripeK, uFrost;
+uniform float uWet, uL, uHW, uStripes, uLines, uBlades, uStripeK, uFrost, uSpec;
 float hh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(hh(i), hh(i + vec2(1, 0)), f.x), mix(hh(i + vec2(0, 1)), hh(i + vec2(1, 1)), f.x), f.y); }
@@ -64,6 +71,7 @@ float pitchD(vec2 p) {
 float gPaint = 0.0;
 float gStripe = 0.0;
 float gWear = 0.0;
+float gNear = 0.0;
 `;
 
 const FRAG_MAP = /* glsl */ `
@@ -74,6 +82,14 @@ const FRAG_MAP = /* glsl */ `
   vec3 d2 = texture2D(tGCol, P / 4.7 + vec2(0.37, 0.11)).rgb * 2.0;
   vec3 det = mix(d1, d2, 0.38);
   vec4 orh = texture2D(tGOrh, tuv);
+  // close to the camera (a metre of grass over many pixels): a third, finer layer of blades and their own
+  // little shadows fades in; at broadcast distance it is gone (same picture, no shimmer)
+  gNear = 1.0 - smoothstep(0.004, 0.022, max(fwidth(P.x), fwidth(P.y)));
+  // (read every pixel, not in a branch: a texture read under an if loses its mip level on some phones)
+  vec2 fuv = P / 0.43 + vec2(0.71, 0.29);
+  vec3 d3 = texture2D(tGCol, fuv).rgb * 2.0;
+  det = mix(det, det * mix(vec3(1.0), d3, 0.55), gNear);
+  det *= mix(1.0, 0.72 + 0.4 * texture2D(tGOrh, fuv).r, gNear * 0.7);
   // stripes down the pitch, and a faint cross-cut
   float band = floor(P.y / (uL / 18.0));
   gStripe = mod(band, 2.0);
@@ -91,15 +107,24 @@ const FRAG_MAP = /* glsl */ `
   g *= 0.96 + 0.08 * tuft;
   g = mix(g, g * vec3(0.9, 1.05, 0.8), smoothstep(0.62, 0.9, vn(P * 0.9 + 9.0)) * 0.18);
   g = mix(g, g * vec3(1.06, 1.02, 0.86), smoothstep(0.55, 0.8, m1) * 0.35);
+  // a few tired, drier patches and darker lush ones (never the same green twice)
+  float m3 = fbm3(P * 0.07 + 21.0);
+  g = mix(g, g * vec3(1.1, 1.04, 0.78), smoothstep(0.6, 0.85, m3) * 0.3);
+  g = mix(g, g * vec3(0.86, 0.95, 0.86), smoothstep(0.62, 0.88, 1.0 - m3) * 0.25);
   // wear: goalmouths, the spots, the centre
   vec2 q = vec2(P.x, P.y > uL * 0.5 ? uL - P.y : P.y);
   float wm = exp(-pow((q.x) / 4.2, 2.0) - pow((q.y - 3.2) / 3.0, 2.0));
   wm += 0.55 * exp(-pow(q.x / 1.6, 2.0) - pow((q.y - 11.0) / 1.2, 2.0));
   wm += 0.35 * exp(-pow(P.x / 3.0, 2.0) - pow((P.y - uL * 0.5) / 2.2, 2.0));
   wm += 0.25 * exp(-pow(P.x / 9.0, 2.0) - pow((q.y - 9.0) / 5.0, 2.0));
+  // the keeper's six-yard box and the centre circle take a beating too
+  wm += 0.3 * exp(-pow(q.x / 7.5, 2.0) - pow((q.y - 2.0) / 3.2, 2.0));
+  wm += 0.18 * exp(-pow(P.x / 7.0, 2.0) - pow((P.y - uL * 0.5) / 5.0, 2.0));
   float wn = fbm3(P * 1.7);
   gWear = clamp(wm * smoothstep(0.3, 0.75, wn + wm * 0.35), 0.0, 1.0) * inPitch;
-  g = mix(g, uDirt, gWear * 0.75);
+  // worn grass first goes thin and yellow, then to soil
+  g = mix(g, g * vec3(1.15, 1.02, 0.62), smoothstep(0.0, 0.45, gWear) * 0.45);
+  g = mix(g, uDirt, smoothstep(0.25, 1.0, gWear) * 0.8);
   // blade detail (the look's dial): the grass photo's own light and dark, stretched round its middle
   det = max(mix(vec3(dot(det, vec3(0.3333))), det, 1.0) + (det - vec3(1.0)) * (uBlades - 1.0), vec3(0.0));
   vec3 col = g * mix(vec3(1.0), det, 0.85) * (0.82 + 0.18 * mix(1.0, orh.r, min(uBlades, 2.0)));
@@ -133,16 +158,19 @@ const FRAG_MAP = /* glsl */ `
 `;
 
 const FRAG_ROUGH = /* glsl */ `
-float roughnessFactor = mix(0.97, 0.86, gStripe) * (0.85 + 0.15 * texture2D(tGOrh, vH / 1.55).g);
-roughnessFactor = mix(roughnessFactor, 0.62, gPaint * 0.6);
+// grass is rough everywhere (a floodlight makes a soft glow on it, never a mirror); the stripes differ a little
+float roughnessFactor = mix(1.0, 0.93, gStripe) * (0.94 + 0.06 * texture2D(tGOrh, vH / 1.55).g);
+roughnessFactor = mix(roughnessFactor, 0.78, gPaint * 0.6);
 roughnessFactor = mix(roughnessFactor, 1.0, gWear * 0.6);
-roughnessFactor = mix(roughnessFactor, roughnessFactor * 0.55, uWet);
+roughnessFactor = mix(roughnessFactor, roughnessFactor * 0.82, uWet);
 `;
 
 const FRAG_NORMAL = /* glsl */ `
 {
   vec3 nT = texture2D(tGNrm, vH / 1.55).xyz * 2.0 - 1.0;
-  nT.xy *= 0.75 * (1.0 - gPaint * 0.6);
+  // close up: the finer blades' bumps on top (they catch the light and shade one another)
+  nT.xy += (texture2D(tGNrm, vH / 0.43 + vec2(0.71, 0.29)).xy * 2.0 - 1.0) * gNear * 0.9;
+  nT.xy *= (0.75 + 0.35 * gNear) * (1.0 - gPaint * 0.6);
 #ifdef H_FLAT
   nT = vec3(0.0, 0.0, 1.0);
 #endif
@@ -150,6 +178,16 @@ const FRAG_NORMAL = /* glsl */ `
   vec3 Bv = normalize((viewMatrix * vec4(0.0, 0.0, 1.0, 0.0)).xyz);
   vec3 Nv = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
   normal = normalize(Tv * nT.x + Bv * nT.y + Nv * nT.z);
+}
+`;
+
+/** How much of the mirror light the grass keeps: real turf scatters it (paint a little more, wet a little more). */
+const FRAG_SPEC = /* glsl */ `
+#include <lights_fragment_end>
+{
+  float sk = uSpec * mix(1.0, 1.8, gPaint) * (1.0 + uWet * 0.8) * (1.0 - gWear * 0.5);
+  reflectedLight.directSpecular *= sk;
+  reflectedLight.indirectSpecular *= sk;
 }
 `;
 
@@ -174,6 +212,7 @@ export function buildRealPitch(T: any, maps: GrassMaps, o: { w?: number; l?: num
     uWet: { value: 0 }, uL: { value: PITCH_LEN }, uHW: { value: PITCH_HALF_W },
     uStripes: { value: o.stripes === false ? 0 : 1 }, uLines: { value: o.lines === false ? 0 : 1 },
     uBlades: { value: 1 }, uStripeK: { value: 1 }, uFrost: { value: 0 },
+    uSpec: { value: PITCH_SPEC },
   };
   const mat = new T.MeshStandardMaterial({ color: "#ffffff", roughness: 0.95, metalness: 0 });
   mat.onBeforeCompile = (sh: any) => {
@@ -185,9 +224,10 @@ export function buildRealPitch(T: any, maps: GrassMaps, o: { w?: number; l?: num
       .replace("#include <common>", `#include <common>\n${FRAG_HEAD}`)
       .replace("#include <map_fragment>", `#include <map_fragment>\n${FRAG_MAP}`)
       .replace("#include <roughnessmap_fragment>", FRAG_ROUGH)
-      .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\n${FRAG_NORMAL}`);
+      .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\n${FRAG_NORMAL}`)
+      .replace("#include <lights_fragment_end>", FRAG_SPEC);
   };
-  mat.customProgramCacheKey = () => (o.flat ? "h-pitch-v1-flat" : "h-pitch-v1");
+  mat.customProgramCacheKey = () => (o.flat ? "h-pitch-v2-flat" : "h-pitch-v2");
   if (o.flat) mat.defines = { ...(mat.defines ?? {}), H_FLAT: "" };
   const mesh = new T.Mesh(new T.PlaneGeometry(w, l), mat);
   mesh.rotation.x = -Math.PI / 2;
