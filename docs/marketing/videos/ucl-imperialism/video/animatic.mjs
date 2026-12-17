@@ -273,7 +273,10 @@ const SHAKE = { steal: 0.05, result: 0.3 };
     const cue = { seg: s.id, kind: s.kind, game: s.game, t, dur: s.dur, fresh: whip || slam, phase: s.phase, music: s.music, label: s.label };
     const list = path.join(FS, s.id + ".txt"); let skip = fs.existsSync(out) && !process.argv.includes("--force");
     const WORKER = process.argv.includes("--render");   // a second (or third) worker: renders missing live segments, writes no cues
-    if (WORKER && process.env.NO_SLOT && s.kind === "slot3d") continue;   // 3D clips can be re-rendered in place: their segments are cut at assembly
+    if (WORKER && process.env.NO_SLOT && s.kind === "slot3d") continue;
+    // a recut of some kinds only (LIVE_KINDS=card,result) or some segments (LIVE_SEGS=s000,s012): a worker renders just those
+    if (WORKER && process.env.LIVE_KINDS && !process.env.LIVE_KINDS.split(",").includes(s.kind)) continue;
+    if (WORKER && process.env.LIVE_SEGS && !process.env.LIVE_SEGS.split(",").includes(s.id)) continue;   // 3D clips can be re-rendered in place: their segments are cut at assembly
     if (LV && !skip) { const lock = out + ".lock"; if (fs.existsSync(lock)) { skip = true; if (WORKER) continue; } else fs.writeFileSync(lock, String(process.pid)); }
     if (WORKER && (skip || s.kind === "slot3d" && !LV)) { if (skip) continue; }
     const clips = s.kind === "slot3d" ? clipsBy[s.slot3d.key] : null;
