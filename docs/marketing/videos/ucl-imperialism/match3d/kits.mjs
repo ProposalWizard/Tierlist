@@ -2,7 +2,10 @@
 // look real). `band` and `stripes` are put on by film.mjs (the shirt shader's pattern uniform), the rest is the
 // game's own kit plumbing: shirt, shorts (the engine view uses the shorts as the trim). Clubs not listed here fall
 // back to their two colours from engine.mjs.
-import { CLUBS } from "../engine.mjs";
+import { CLUBS as UCL_CLUBS } from "../engine.mjs";
+// Another war: IMP_KITS = a module exporting { clubs, kits } (club rows like engine.mjs, kits like `real` below). Unset = UCL.
+const EXT = process.env.IMP_KITS ? await import(process.env.IMP_KITS) : {};
+const CLUBS = EXT.clubs || UCL_CLUBS;
 
 const real = {
   Stuttgart: {
@@ -20,7 +23,7 @@ const real = {
 export const CODES = { Stuttgart: "STU", PSV: "PSV", "Real Madrid": "RMA", Inter: "INT", Bayern: "BAY", Barcelona: "BAR", Arsenal: "ARS", Liverpool: "LIV", "Man City": "MCI", "Man United": "MUN" };
 
 export function kitFor(club, which) {
-  const r = real[club]?.[which];
+  const r = (EXT.kits?.[club] || real[club])?.[which];
   if (r) return r;
   const c = CLUBS.find((x) => x[0] === club);
   const c1 = c?.[4] ?? "#cccccc", c2 = c?.[5] ?? "#222222";

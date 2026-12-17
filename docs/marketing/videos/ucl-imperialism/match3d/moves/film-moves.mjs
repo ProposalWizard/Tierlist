@@ -10,7 +10,8 @@ import fs from "node:fs";
 import path from "node:path";
 const require = createRequire("/home/user/Tierlist/package.json");
 const { chromium } = require("playwright");
-const WWW = "/home/user/Tierlist/.recordings/ucl-imperialism/moves-www";
+// --www=<dir>: another war's own copy of the moves page (PL Past & Present builds its own, so two renders never share one)
+const WWW = (process.argv.find((x) => x.startsWith("--www=")) || "").slice(6) || "/home/user/Tierlist/.recordings/ucl-imperialism/moves-www";
 const PUB = "/home/user/Tierlist/public";
 const flag = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
 const args = process.argv.slice(2).filter((a) => !a.startsWith("--"));

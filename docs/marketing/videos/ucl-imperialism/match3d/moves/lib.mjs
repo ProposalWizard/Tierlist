@@ -5,7 +5,9 @@ import path from "node:path";
 
 export const HERE = path.dirname(new URL(import.meta.url).pathname);
 export const UCL = path.join(HERE, "../..");
-export const CACHE = "/home/user/Tierlist/.recordings/ucl-imperialism/moves-cache";
+export const CACHE = process.env.MOVES_CACHE || "/home/user/Tierlist/.recordings/ucl-imperialism/moves-cache";
+// Another war's team data (PL Past & Present): IMP_DATA = its data folder (managers, squads, likeness). Unset = UCL.
+const DATA = process.env.IMP_DATA || path.join(UCL, "data");
 export const CX = 34, LEN = 105, GOAL_W = 7.32, BAR = 2.44, BALL_R = 0.11, G = 9.81;
 
 // ── maths ──
@@ -98,11 +100,11 @@ export const LOOP = { idle: 0, ready_shuffle: 0, walk: 1.05 * 1.1, jog: 2.88 * 1
 export const GAITS = [["idle", 0], ["walk", 1.2], ["jog", 3.0], ["run", 4.4], ["sprint", 6.2]];
 
 // ── teams ──
-const read = (f) => JSON.parse(fs.readFileSync(path.join(UCL, "data", f), "utf8"));
+const read = (f) => JSON.parse(fs.readFileSync(path.join(DATA, f), "utf8"));
 export const managers = () => read("managers.json");
 export const squads = () => { const s = read("squads.json"); try { Object.assign(s, read("extra_squads.json")); } catch { /* none */ } return s; };
 export function likeness() {
-  try { return JSON.parse(fs.readFileSync(path.join(UCL, "data", "likeness.json"), "utf8")); } catch { return {}; }
+  try { return JSON.parse(fs.readFileSync(path.join(DATA, "likeness.json"), "utf8")); } catch { return {}; }
 }
 
 /** Slots per shape: [label, lateral l (+1 = the team's own left), depth d (0 back line … 1 front)]. */

@@ -1,0 +1,105 @@
+{
+ "Arsenal Present": {
+  "shapeIn": "2-3-5 / 3-2-5",
+  "shapeOut": "4-4-2 mid-block with high press moments",
+  "press": 4,
+  "ppda": null,
+  "line": 4,
+  "buildUp": "short",
+  "tempo": 3,
+  "width": 3,
+  "chanceSource": "set pieces and structured build-up (but cold on corners in 2026/27)",
+  "setPieces": 5,
+  "weakness": "cautious in possession; fewer corner goals this season",
+  "keyMan": "Eze / Saka",
+  "styleLine": "Arteta's Arsenal squeeze you, control the ball cautiously and lean on set pieces.",
+  "confidence": "medium",
+  "sources": [
+   "https://theanalyst.com/articles/arsenal-corner-struggles-no-goals-premier-league-title",
+   "https://www.fourfourtwo.com/competition/mikel-artetas-cautious-streak-is-actively-holding-arsenal-back-and-it-almost-cost-them-against-manchester-city"
+  ]
+ },
+ "Liverpool Present": {
+  "shapeIn": "4-2-3-1 / 3-2-5",
+  "shapeOut": "4-2-4 / 4-1-3-2 hybrid high press",
+  "press": 5,
+  "ppda": null,
+  "line": 4,
+  "buildUp": "mixed",
+  "tempo": 5,
+  "width": 4,
+  "chanceSource": "direct balls and chaos from pressing turnovers",
+  "setPieces": 3,
+  "weakness": "open and disorganised: conceded 3 at LASK and 3 v Villarreal, lost 1-2 at home to Porto despite first-half chances",
+  "keyMan": "Gakpo / Gravenberch",
+  "styleLine": "Iraola's Liverpool press in a pack and play end to end: 6-3 at LASK, 4-3 v Villarreal, but beaten by Porto.",
+  "confidence": "medium",
+  "sources": [
+   "https://m.allfootballapp.com/amp/news/Headline/Andoni-Iraola39s-Liverpool-start-assessed-Creating-chaos-going-direct-and-fixing-leaky-defence/6005266",
+   "https://www.sportsdunia.com/football-analysis/andoni-iraola-tactics-manager",
+   "https://theanalyst.com/articles/lask-vs-liverpool-stats-uefa-champions-league-10-2026",
+   "https://www.livescore.com/en/news/football/champions-league/liverpools-horror-night-underlines-andoni-iraolas-champions-league-gamble-the-independent/",
+   "https://liverpoolfc.com/en/news/andoni-iraola-press-conference-liverpool-1-2-porto"
+  ]
+ },
+ "Man City Present": {
+  "shapeIn": "3-2-5 / 3-1-6",
+  "shapeOut": "4-4-2 / 4-2-4 press",
+  "press": 4,
+  "ppda": null,
+  "line": 4,
+  "buildUp": "short",
+  "tempo": 3,
+  "width": 4,
+  "chanceSource": "isolating wingers one on one and half-space overloads",
+  "setPieces": 3,
+  "weakness": "loose in build-up and transitions",
+  "keyMan": "Nico O'Reilly / Haaland",
+  "styleLine": "Maresca's City build with an inverted full-back into a 3-2-5 and isolate wingers.",
+  "confidence": "medium",
+  "sources": [
+   "https://www.squawka.com/en/features/tactical-analysis-enzo-maresca-to-manchester-city/",
+   "https://www.premierleague.com/en/news/4676111/analysis-how-will-man-city-look-under-maresca"
+  ]
+ },
+ "Villa Present": {
+  "shapeIn": "2-3-5 / 4-2-3-1",
+  "shapeOut": "4-4-2 with very high line and offside trap",
+  "press": 2,
+  "ppda": null,
+  "line": 5,
+  "buildUp": "mixed",
+  "tempo": 3,
+  "width": 3,
+  "chanceSource": "balls over the top, wide crosses and quick transitions",
+  "setPieces": 3,
+  "weakness": "long balls in behind the high line; little high press to protect it",
+  "keyMan": "Watkins / Rogers",
+  "styleLine": "Emery's Villa hold a very high line and catch teams offside.",
+  "confidence": "medium",
+  "sources": [
+   "https://www.skysports.com/football/news/11096/12890704/aston-villa-the-premier-leagues-new-kings-of-the-offside-trap",
+   "https://www.squawka.com/en/?p=1477804"
+  ]
+ },
+ "Man United Present": {
+  "shapeIn": "4-2-3-1 / 3-2-5",
+  "shapeOut": "4-4-2 pressing; high-intensity Bielsa-style",
+  "press": 4,
+  "ppda": null,
+  "line": 3,
+  "buildUp": "mixed",
+  "tempo": 4,
+  "width": 3,
+  "chanceSource": "transitions and wide play; early days",
+  "setPieces": 2,
+  "weakness": "midfield lacks physicality; fitness; still installing the system",
+  "keyMan": "Bruno Fernandes",
+  "styleLine": "Pochettino's United are early in a high-intensity rebuild (appointed mid-Nov).",
+  "confidence": "low",
+  "sources": [
+   "https://www.footballtransfers.com/en/transfer-news/uk-premier-league/2026/11/mauricio-pochettino-man-utd-tactics-sporting-cp-champions-league",
+   "https://www.fourfourtwo.com/news/how-would-manchester-united-play-under-mauricio-pochettino"
+  ]
+ }
+}

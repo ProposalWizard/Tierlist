@@ -3,14 +3,18 @@
 // The island: real cities are spread out (rank + real distance), relaxed into even cells inside a
 // hand-feeling coast, so real neighbours stay neighbours. Borders wobble; both sides share one line.
 import fs from "fs"; import path from "path"; import { createRequire } from "module";
-import { CLUBS, setup, runWar, mulberry32, bestXI, strengthOf, RULES } from "../engine.mjs";
+import { CLUBS as UCL_CLUBS, setup, runWar, mulberry32, bestXI, strengthOf, RULES } from "../engine.mjs";
 const require = createRequire(import.meta.url);
 const d3 = require(path.join(process.env.UCLIMP_LIBS, "node_modules/d3"));
 const here = path.dirname(new URL(import.meta.url).pathname);
 const out = process.argv[2];
-const SEED = 1;                       // style tests only. The real war's seed is never read here.
+// Another war can build its island here: IMP_CFG = a module whose default export is { clubs, data, hand, seed, coast }
+// (PL Past & Present: pl-past-present-imperialism/island/config.mjs). Without it, everything is the UCL war as before.
+const CFG = process.env.IMP_CFG ? (await import(process.env.IMP_CFG)).default : {};
+const CLUBS = CFG.clubs || UCL_CLUBS, DATA = CFG.data || path.join(here, "../data");
+const SEED = CFG.seed || 1;                       // style tests only. The real war's seed is never read here.
 const W = 1600, H = 900, CX = W / 2, CY = H / 2;
-const rnd = mulberry32(20261216);
+const rnd = mulberry32(CFG.coastSeed || 20261216);
 
 // ---- coast: a rounded blob with bays and headlands, then fine hand jitter
 const harm = []; for (let k = 2; k <= 7; k++) harm.push([k, 0.055 / Math.sqrt(k - 1) * (0.6 + rnd() * 0.8), rnd() * 6.283]);
@@ -105,18 +109,18 @@ for (const [k, cs] of owners) {
 }
 
 // the island's borders are the war's map: pick.mjs locks the war on this exact adjacency
-fs.writeFileSync(path.join(here, "../data/island-adj.json"), JSON.stringify({ why: "Island borders (club id -> neighbour ids), written by style/build-scene.mjs. pick.mjs uses these.", adj }));
+fs.writeFileSync(path.join(DATA, "island-adj.json"), JSON.stringify({ why: "Island borders (club id -> neighbour ids), written by style/build-scene.mjs. pick.mjs uses these.", adj }));
 
 // a 1-3 word style tag for the dugout row (no numbers on screen: Harry, 16 Dec 2026 "hide ratings")
 const styleTag = t => !t ? "" : t.press >= 4 && t.line >= 4 ? "high press" : t.line <= 2 && (t.tempo >= 4 || t.buildUp === "direct") ? "counter-attack"
   : t.line <= 2 ? "low block" : t.buildUp === "direct" ? "direct" : t.buildUp === "short" && t.tempo <= 3 ? "possession" : t.press >= 4 ? "pressing" : "balanced";
 
 // ---- the war (seed 1) and one good mid-war moment
-const squads = JSON.parse(fs.readFileSync(path.join(here, "../data/squads.json")));
-const managers = JSON.parse(fs.readFileSync(path.join(here, "../data/managers.json")));
-const opt = f => { const q = path.join(here, "../data/" + f); return fs.existsSync(q) ? JSON.parse(fs.readFileSync(q)) : {}; };
+const squads = JSON.parse(fs.readFileSync(path.join(DATA, "squads.json")));
+const managers = JSON.parse(fs.readFileSync(path.join(DATA, "managers.json")));
+const opt = f => { const q = path.join(DATA, f); return fs.existsSync(q) ? JSON.parse(fs.readFileSync(q)) : {}; };
 const tactics = opt("tactics.json"), posPatch = opt("positions-patch.json");
-const clubs = setup(squads, managers, tactics, posPatch), run = runWar(clubs, adj, SEED);
+const clubs = setup(squads, managers, tactics, posPatch, CLUBS), run = runWar(clubs, adj, SEED);
 const state = { owner: cells.map((_, i) => i), squad: clubs.map(c => c.squad.map(p => ({ ...p }))), alive: clubs.map(() => true) };
 const lands = id => state.owner.filter(o => o === id).length;
 const snaps = [];
@@ -155,7 +159,7 @@ for (const id of [...order, ...cells.map(c => c.id).filter(i => !order.includes(
 // hand-set where the club colour clashes with a neighbour's or reads badly on a map
 const HAND = { LASK: "#9aa3b8", Roma: "#9b1c31", Stuttgart: "#f6d21f", "Real Madrid": "#f4f1e8", "Man United": "#2a2b33", "Fenerbahçe": "#1d4b8f", "Slavia Praha": "#ef5fa0",
   Arsenal: "#e8202a", Galatasaray: "#ff7a1a", Sporting: "#0a9a5f", "Club Brugge": "#2f7df0", PSV: "#ff8d85", Lens: "#b7e23a" };
-cells.forEach(c => c.col = HAND[c.key] || colour[c.id]);
+cells.forEach(c => c.col = (CFG.hand || HAND)[c.key] || colour[c.id]);
 const board = order.map(id => ({ id, lands: moment.owner.filter(o => o === id).length })).slice(0, 5);
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, JSON.stringify({ W, H, coast: coast.map(q => [+q[0].toFixed(1), +q[1].toFixed(1)]), cells, edges, adj, moment, board, games: run.events.length }));

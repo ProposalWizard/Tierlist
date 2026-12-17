@@ -141,8 +141,9 @@ export const RULES = {
 // Chance a manager changes the game at half time, by standing 1..5, when behind (half that when level)
 const ADAPT_P = [0.05, 0.15, 0.3, 0.5, 0.7];
 
-export function setup(squads, managers = {}, tactics = {}, posPatch = {}) {
-  const clubs = CLUBS.map(([key, short, lat, lon, c1, c2], i) => ({
+// list: another war's club rows in the same [key, short, lat, lon, c1, c2] shape (PL Past & Present passes its 40 sides)
+export function setup(squads, managers = {}, tactics = {}, posPatch = {}, list = CLUBS) {
+  const clubs = list.map(([key, short, lat, lon, c1, c2], i) => ({
     id: i, key, short, lat, lon, c1, c2,
     formation: FORMATIONS[managers[key]?.formation] ? managers[key].formation : "4-3-3",
     manager: managers[key]?.standing ?? 3, coach: managers[key]?.coach ?? null, picks: managers[key]?.picks || null, tac: tactics[key] || null, squad: (squads[key]?.players || []).map(p => { let pos = (p.pos || []).flatMap(s => String(s).split(",")).map(s => s.trim()).filter(x => x && x !== "null");

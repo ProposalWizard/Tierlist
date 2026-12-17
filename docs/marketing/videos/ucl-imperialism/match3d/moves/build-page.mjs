@@ -3,7 +3,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 const here = new URL(".", import.meta.url).pathname;
-export const WWW = "/home/user/Tierlist/.recordings/ucl-imperialism/moves-www/";
+export const WWW = process.env.MOVES_WWW || "/home/user/Tierlist/.recordings/ucl-imperialism/moves-www/";   // MOVES_WWW ends in "/"
 fs.mkdirSync(WWW, { recursive: true });
 execFileSync("npx", ["--yes", "esbuild@0.23", here + "page/entry.ts", "--bundle", "--format=iife", "--target=es2020", "--minify",
   `--outfile=${WWW}moves.js`, "--define:process.env.NODE_ENV=\"production\"", "--log-level=warning", "--alias:@=/home/user/Tierlist"], { stdio: "inherit", cwd: "/home/user/Tierlist" });
