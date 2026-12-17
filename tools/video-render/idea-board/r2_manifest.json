@@ -1,0 +1,1406 @@
+{
+ "board/b-afcon.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-afcon-8cb653.mp4",
+  "bytes": 9463278,
+  "sha256": "f45ffdfb2295d1ab",
+  "ok": true
+ },
+ "board/b-am.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-am-bc1e88.mp4",
+  "bytes": 4719885,
+  "sha256": "cd74ce32b46f7bf8",
+  "ok": true
+ },
+ "board/b-arsenal.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-arsenal-4116c3.mp4",
+  "bytes": 10744451,
+  "sha256": "b4c952e8ed31d829",
+  "ok": true
+ },
+ "board/b-assists.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-assists-2588eb.mp4",
+  "bytes": 11655083,
+  "sha256": "0244937c9a5d04ed",
+  "ok": true
+ },
+ "board/b-bdo.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-bdo-7d8c68.mp4",
+  "bytes": 19836440,
+  "sha256": "795dc8bca5040d36",
+  "ok": true
+ },
+ "board/b-bdoclub.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-bdoclub-311908.mp4",
+  "bytes": 19132549,
+  "sha256": "76bd5503145ec330",
+  "ok": true
+ },
+ "board/b-bund.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-bund-3e1af7.mp4",
+  "bytes": 12997597,
+  "sha256": "1de586e57004255e",
+  "ok": true
+ },
+ "board/b-capo.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-capo-7fe112.mp4",
+  "bytes": 21242562,
+  "sha256": "2e26bd850699c55a",
+  "ok": true
+ },
+ "board/b-chelsea.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-chelsea-3c16f5.mp4",
+  "bytes": 8143491,
+  "sha256": "4f2d5863d643a8cc",
+  "ok": true
+ },
+ "board/b-clloss.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-clloss-f48fdf.mp4",
+  "bytes": 23510429,
+  "sha256": "ca127734adb0d2dc",
+  "ok": true
+ },
+ "board/b-clscorer.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-clscorer-b372b5.mp4",
+  "bytes": 21427466,
+  "sha256": "13aa5e1fa92ae5aa",
+  "ok": true
+ },
+ "board/b-cltop5.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-cltop5-3b3bd5.mp4",
+  "bytes": 21710389,
+  "sha256": "e309c2b189688986",
+  "ok": true
+ },
+ "board/b-copa.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-copa-bd2bc9.mp4",
+  "bytes": 10792928,
+  "sha256": "85169dc174ec4411",
+  "ok": true
+ },
+ "board/b-cwc.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-cwc-8d9743.mp4",
+  "bytes": 18836410,
+  "sha256": "58e7713de46abda5",
+  "ok": true
+ },
+ "board/b-dortmund.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-dortmund-a79599.mp4",
+  "bytes": 7789018,
+  "sha256": "7956336fa01ffbca",
+  "ok": true
+ },
+ "board/b-eng.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-eng-cbb3b5.mp4",
+  "bytes": 24938384,
+  "sha256": "2e833e4141f9d693",
+  "ok": true
+ },
+ "board/b-ered.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-ered-c60199.mp4",
+  "bytes": 14360547,
+  "sha256": "73266c6df649f9de",
+  "ok": true
+ },
+ "board/b-eriksen.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-eriksen-127866.mp4",
+  "bytes": 9791655,
+  "sha256": "db0ec8fe886db0f3",
+  "ok": true
+ },
+ "board/b-eriksen3.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-eriksen3-72ff91.mp4",
+  "bytes": 20932045,
+  "sha256": "94d8c19ccce72d68",
+  "ok": true
+ },
+ "board/b-eriksen4.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-eriksen4-f175e0.mp4",
+  "bytes": 23164019,
+  "sha256": "6b44daf872f6ee90",
+  "ok": true
+ },
+ "board/b-euro.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-euro-c9dcd3.mp4",
+  "bytes": 5316039,
+  "sha256": "1c6de0cadeb41e3d",
+  "ok": true
+ },
+ "board/b-everygoal.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-everygoal-e621c4.mp4",
+  "bytes": 9497569,
+  "sha256": "44586d1bc44e3029",
+  "ok": true
+ },
+ "board/b-facup.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-facup-b7b4ec.mp4",
+  "bytes": 32043678,
+  "sha256": "b28dd42276605caa",
+  "ok": true
+ },
+ "board/b-five.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-five-a0c195.mp4",
+  "bytes": 25035112,
+  "sha256": "55870bd41cc30865",
+  "ok": true
+ },
+ "board/b-gglove.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-gglove-51ea18.mp4",
+  "bytes": 6796568,
+  "sha256": "b9b7ccc0dd4e150c",
+  "ok": true
+ },
+ "board/b-h2h.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-h2h-c6a59b.mp4",
+  "bytes": 8313615,
+  "sha256": "5275336bfc0f5d9f",
+  "ok": true
+ },
+ "board/b-laliga.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-laliga-bf5e2b.mp4",
+  "bytes": 1818601,
+  "sha256": "fd58f9ea71501bdd",
+  "ok": true
+ },
+ "board/b-laststay-laliga.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-laststay-laliga-16724c.mp4",
+  "bytes": 25401105,
+  "sha256": "0be20096d934bce7",
+  "ok": true
+ },
+ "board/b-laststay-pl.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-laststay-pl-302c02.mp4",
+  "bytes": 11830238,
+  "sha256": "2cedb20d5c26db87",
+  "ok": true
+ },
+ "board/b-laststay-relegated.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-laststay-relegated-6c3d1b.mp4",
+  "bytes": 26643467,
+  "sha256": "1b595a8d32bb9d73",
+  "ok": true
+ },
+ "board/b-lcup.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-lcup-650533.mp4",
+  "bytes": 19898279,
+  "sha256": "de4a82436b709213",
+  "ok": true
+ },
+ "board/b-libert.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-libert-03e579.mp4",
+  "bytes": 19380574,
+  "sha256": "9bcb1986398233d8",
+  "ok": true
+ },
+ "board/b-liga.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-liga-76d02b.mp4",
+  "bytes": 16665044,
+  "sha256": "ac05560c7128bce6",
+  "ok": true
+ },
+ "board/b-ligue1.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-ligue1-352e0b.mp4",
+  "bytes": 19316673,
+  "sha256": "4b21b6550e728ca6",
+  "ok": true
+ },
+ "board/b-liverpool.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-liverpool-aee141.mp4",
+  "bytes": 9301090,
+  "sha256": "11fd628ce1337b60",
+  "ok": true
+ },
+ "board/b-manutd.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-manutd-187632.mp4",
+  "bytes": 11531570,
+  "sha256": "88f1e0016b8efe61",
+  "ok": true
+ },
+ "board/b-mvr.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-mvr-f1ffc8.mp4",
+  "bytes": 10912855,
+  "sha256": "5d1df02d07595c1a",
+  "ok": true
+ },
+ "board/b-pichichi.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-pichichi-023090.mp4",
+  "bytes": 21024860,
+  "sha256": "35d8fb5557e48abc",
+  "ok": true
+ },
+ "board/b-pl.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-pl-0b344e.mp4",
+  "bytes": 8770132,
+  "sha256": "3b2cbc6b024bd18e",
+  "ok": true
+ },
+ "board/b-pots.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-pots-662c8d.mp4",
+  "bytes": 9305862,
+  "sha256": "891b58103673d378",
+  "ok": true
+ },
+ "board/b-ptsall.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-ptsall-d30b54.mp4",
+  "bytes": 48770250,
+  "sha256": "a9d0e2befa00c9ff",
+  "ok": true
+ },
+ "board/b-ptspl.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-ptspl-62ceda.mp4",
+  "bytes": 38970023,
+  "sha256": "03dc1c58186c0af0",
+  "ok": true
+ },
+ "board/b-seriea.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-seriea-939368.mp4",
+  "bytes": 14540163,
+  "sha256": "3b6b2441bc57f019",
+  "ok": true
+ },
+ "board/b-spl.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-spl-5d1608.mp4",
+  "bytes": 6914571,
+  "sha256": "1af238267eb20231",
+  "ok": true
+ },
+ "board/b-squad-liverpool-bournemouth.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-squad-liverpool-bournemouth-288783.mp4",
+  "bytes": 3258207,
+  "sha256": "e3521e9d6eb12fa9",
+  "ok": true
+ },
+ "board/b-squad-mancity-chelsea-v2.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-squad-mancity-chelsea-v2-ca1108.mp4",
+  "bytes": 3390775,
+  "sha256": "f9497606abf3807e",
+  "ok": true
+ },
+ "board/b-squad-mancity-chelsea.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-squad-mancity-chelsea-ccadf7.mp4",
+  "bytes": 1604962,
+  "sha256": "59f931e684dac799",
+  "ok": true
+ },
+ "board/b-squadvalue.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-squadvalue-95df34.mp4",
+  "bytes": 1402316,
+  "sha256": "485738c263f74bc2",
+  "ok": true
+ },
+ "board/b-transfers.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-transfers-759af0.mp4",
+  "bytes": 10359796,
+  "sha256": "7345f77b5a9accd4",
+  "ok": true
+ },
+ "board/b-transfers2.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-transfers2-923727.mp4",
+  "bytes": 13660924,
+  "sha256": "c079ef49483f7272",
+  "ok": true
+ },
+ "board/b-uefa.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-uefa-c9dcfa.mp4",
+  "bytes": 16808833,
+  "sha256": "ed5eeeeafe7d6787",
+  "ok": true
+ },
+ "board/b-wc.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-wc-2c90bc.mp4",
+  "bytes": 6971064,
+  "sha256": "25537eacc2deb54a",
+  "ok": true
+ },
+ "board/b-wcboot.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-wcboot-bf7022.mp4",
+  "bytes": 6466896,
+  "sha256": "252b3c5b59146a0b",
+  "ok": true
+ },
+ "board/b-young.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-young-c237fc.mp4",
+  "bytes": 15905446,
+  "sha256": "f99c8aca96077838",
+  "ok": true
+ },
+ "board/cl-history.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/cl-history-ae4242.mp4",
+  "bytes": 18523292,
+  "sha256": "beaa1c1203993a35",
+  "ok": true
+ },
+ "cups/b-cups-v1.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/cups/b-cups-v1-c99638.mp4",
+  "bytes": 7313835,
+  "sha256": "7bdd588abdecc11a",
+  "ok": true
+ },
+ "cups/b-cups-v2.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/cups/b-cups-v2-7c4014.mp4",
+  "bytes": 7350955,
+  "sha256": "da8b430d16a4f98f",
+  "ok": true
+ },
+ "every-finish/ajax.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/ajax-d128f5.mp4",
+  "bytes": 10827157,
+  "sha256": "1131f9189bf305ff",
+  "ok": true
+ },
+ "every-finish/anderlecht.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/anderlecht-7f85b6.mp4",
+  "bytes": 9018607,
+  "sha256": "a629767b44889705",
+  "ok": true
+ },
+ "every-finish/astonvilla.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/astonvilla-c8bae0.mp4",
+  "bytes": 10065664,
+  "sha256": "321a3f713508cdff",
+  "ok": true
+ },
+ "every-finish/atalanta.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/atalanta-b85d62.mp4",
+  "bytes": 9217595,
+  "sha256": "5f55092f74b9ada3",
+  "ok": true
+ },
+ "every-finish/athletic.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/athletic-3da3e0.mp4",
+  "bytes": 9243456,
+  "sha256": "c41a18b8f1963230",
+  "ok": true
+ },
+ "every-finish/atletico.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/atletico-f4b754.mp4",
+  "bytes": 9260003,
+  "sha256": "7fe62f6517b58070",
+  "ok": true
+ },
+ "every-finish/barcelona.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/barcelona-e120c6.mp4",
+  "bytes": 9925010,
+  "sha256": "0bafb34f5eaa7d39",
+  "ok": true
+ },
+ "every-finish/bayern.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/bayern-0d4767.mp4",
+  "bytes": 10083042,
+  "sha256": "21c53afe36621c80",
+  "ok": true
+ },
+ "every-finish/benfica.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/benfica-5599d1.mp4",
+  "bytes": 9278061,
+  "sha256": "330a74265bd7ffad",
+  "ok": true
+ },
+ "every-finish/besiktas.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/besiktas-d2fe59.mp4",
+  "bytes": 8149403,
+  "sha256": "f55d8bd226a2be70",
+  "ok": true
+ },
+ "every-finish/betis.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/betis-19fedb.mp4",
+  "bytes": 9103961,
+  "sha256": "ec5f1fe5c423f690",
+  "ok": true
+ },
+ "every-finish/bordeaux.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/bordeaux-65d7d9.mp4",
+  "bytes": 9737024,
+  "sha256": "bd2c762d3a573732",
+  "ok": true
+ },
+ "every-finish/bournemouth.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/bournemouth-03bb2b.mp4",
+  "bytes": 10321884,
+  "sha256": "872fde67dad78837",
+  "ok": true
+ },
+ "every-finish/brentford.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/brentford-2e5171.mp4",
+  "bytes": 10757514,
+  "sha256": "d279bc019ffb4734",
+  "ok": true
+ },
+ "every-finish/brighton.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/brighton-8cd401.mp4",
+  "bytes": 9353415,
+  "sha256": "a1ada42650fafbeb",
+  "ok": true
+ },
+ "every-finish/brugge.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/brugge-e77a76.mp4",
+  "bytes": 9504068,
+  "sha256": "fd01fc81be8f0742",
+  "ok": true
+ },
+ "every-finish/burnley.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/burnley-82afae.mp4",
+  "bytes": 10263697,
+  "sha256": "e6796ec9dcac5c56",
+  "ok": true
+ },
+ "every-finish/celtic.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/celtic-9203d8.mp4",
+  "bytes": 9982792,
+  "sha256": "ca2bb11092be1e6c",
+  "ok": true
+ },
+ "every-finish/chelsea.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/chelsea-de4e66.mp4",
+  "bytes": 9639231,
+  "sha256": "1b35e9e91238808d",
+  "ok": true
+ },
+ "every-finish/corinthians.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/corinthians-f3f603.mp4",
+  "bytes": 8096171,
+  "sha256": "d6bef53c7dabd0e3",
+  "ok": true
+ },
+ "every-finish/deportivo.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/deportivo-00a4d5.mp4",
+  "bytes": 9324966,
+  "sha256": "3b0d6104c925c8a4",
+  "ok": true
+ },
+ "every-finish/everton.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/everton-906938.mp4",
+  "bytes": 10147790,
+  "sha256": "de2af00db590393d",
+  "ok": true
+ },
+ "every-finish/fenerbahce.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/fenerbahce-fe9282.mp4",
+  "bytes": 9138780,
+  "sha256": "5326a22ea94d461e",
+  "ok": true
+ },
+ "every-finish/feyenoord.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/feyenoord-dd79c2.mp4",
+  "bytes": 9926022,
+  "sha256": "6584184a1bb858e6",
+  "ok": true
+ },
+ "every-finish/fiorentina.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/fiorentina-420fac.mp4",
+  "bytes": 8609778,
+  "sha256": "a5068c4c8ee45234",
+  "ok": true
+ },
+ "every-finish/flamengo.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/flamengo-376703.mp4",
+  "bytes": 10134534,
+  "sha256": "f9c8fda69f999504",
+  "ok": true
+ },
+ "every-finish/forest.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/forest-4414d5.mp4",
+  "bytes": 8508465,
+  "sha256": "9a155bbfae4c771e",
+  "ok": true
+ },
+ "every-finish/frankfurt.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/frankfurt-2c1e16.mp4",
+  "bytes": 8657369,
+  "sha256": "562cc21f2f23f3eb",
+  "ok": true
+ },
+ "every-finish/fulham.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/fulham-e364d6.mp4",
+  "bytes": 8069492,
+  "sha256": "5c5d82b683e8584d",
+  "ok": true
+ },
+ "every-finish/galatasaray.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/galatasaray-1c9419.mp4",
+  "bytes": 8447595,
+  "sha256": "c11f0ded3fc13742",
+  "ok": true
+ },
+ "every-finish/gladbach.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/gladbach-08cc59.mp4",
+  "bytes": 9147230,
+  "sha256": "0a1a410b5567ca67",
+  "ok": true
+ },
+ "every-finish/hamburg.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/hamburg-27d886.mp4",
+  "bytes": 8816914,
+  "sha256": "07ef10f559c698a3",
+  "ok": true
+ },
+ "every-finish/hertha.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/hertha-1f4bba.mp4",
+  "bytes": 9064873,
+  "sha256": "53db003ec1c60ebe",
+  "ok": true
+ },
+ "every-finish/inter.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/inter-f13718.mp4",
+  "bytes": 9092934,
+  "sha256": "43ca1f932d160395",
+  "ok": true
+ },
+ "every-finish/juventus.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/juventus-25fe3b.mp4",
+  "bytes": 7271199,
+  "sha256": "d07311f283728f33",
+  "ok": true
+ },
+ "every-finish/koln.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/koln-5bc8e1.mp4",
+  "bytes": 9809234,
+  "sha256": "76007d8d928925ec",
+  "ok": true
+ },
+ "every-finish/lazio.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/lazio-bdac4e.mp4",
+  "bytes": 7949560,
+  "sha256": "3a725c5f48113380",
+  "ok": true
+ },
+ "every-finish/leeds.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/leeds-45c31a.mp4",
+  "bytes": 9813061,
+  "sha256": "3881f3291019810d",
+  "ok": true
+ },
+ "every-finish/lens.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/lens-6ff87e.mp4",
+  "bytes": 10503409,
+  "sha256": "bc19d225dd943d77",
+  "ok": true
+ },
+ "every-finish/leverkusen.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/leverkusen-dea951.mp4",
+  "bytes": 9628164,
+  "sha256": "ddeabbda0b06578d",
+  "ok": true
+ },
+ "every-finish/lille.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/lille-a159b7.mp4",
+  "bytes": 9229228,
+  "sha256": "261876b7057e31c0",
+  "ok": true
+ },
+ "every-finish/liverpool.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/liverpool-d66819.mp4",
+  "bytes": 8110821,
+  "sha256": "978b3dd52cd87330",
+  "ok": true
+ },
+ "every-finish/lyon.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/lyon-8b9294.mp4",
+  "bytes": 9334887,
+  "sha256": "214f93fe1c20f8bb",
+  "ok": true
+ },
+ "every-finish/malmo.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/malmo-dc207e.mp4",
+  "bytes": 8594114,
+  "sha256": "2222c1ecd9a3a3c1",
+  "ok": true
+ },
+ "every-finish/mancity.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/mancity-12b3a7.mp4",
+  "bytes": 9972581,
+  "sha256": "3e6360ee0d91b48c",
+  "ok": true
+ },
+ "every-finish/marseille.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/marseille-e637c4.mp4",
+  "bytes": 9101009,
+  "sha256": "672a8f3be31be808",
+  "ok": true
+ },
+ "every-finish/milan.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/milan-7c059a.mp4",
+  "bytes": 9005091,
+  "sha256": "d4e954e8ff9b2402",
+  "ok": true
+ },
+ "every-finish/monaco.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/monaco-545b82.mp4",
+  "bytes": 8958887,
+  "sha256": "b093d1e7d2aca33d",
+  "ok": true
+ },
+ "every-finish/napoli.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/napoli-4839eb.mp4",
+  "bytes": 9752949,
+  "sha256": "6190b1ef34f72e92",
+  "ok": true
+ },
+ "every-finish/newcastle.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/newcastle-3a9b3b.mp4",
+  "bytes": 8560185,
+  "sha256": "4f9cbded65c770ea",
+  "ok": true
+ },
+ "every-finish/nice.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/nice-cd7c6a.mp4",
+  "bytes": 9951128,
+  "sha256": "1efb509cb678ddac",
+  "ok": true
+ },
+ "every-finish/palace.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/palace-897dea.mp4",
+  "bytes": 9069192,
+  "sha256": "d0263171f90114e1",
+  "ok": true
+ },
+ "every-finish/palmeiras.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/palmeiras-2dc3fe.mp4",
+  "bytes": 9943810,
+  "sha256": "d1760c20972bf72a",
+  "ok": true
+ },
+ "every-finish/porto.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/porto-08c0b6.mp4",
+  "bytes": 9491183,
+  "sha256": "e5be6d60c91e9ccd",
+  "ok": true
+ },
+ "every-finish/psg.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/psg-671f83.mp4",
+  "bytes": 10473232,
+  "sha256": "a5ec8bf4264d3968",
+  "ok": true
+ },
+ "every-finish/psv.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/psv-f031a0.mp4",
+  "bytes": 9262945,
+  "sha256": "11847d307f3aa770",
+  "ok": true
+ },
+ "every-finish/rangers.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/rangers-caee41.mp4",
+  "bytes": 9579599,
+  "sha256": "032924be5b1344d3",
+  "ok": true
+ },
+ "every-finish/realmadrid.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/realmadrid-b0d790.mp4",
+  "bytes": 8836724,
+  "sha256": "256c1b58cc1644d1",
+  "ok": true
+ },
+ "every-finish/realsociedad.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/realsociedad-467149.mp4",
+  "bytes": 9633528,
+  "sha256": "9ad64737717d904d",
+  "ok": true
+ },
+ "every-finish/roma.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/roma-d3d0ef.mp4",
+  "bytes": 8985563,
+  "sha256": "dfa609ebe84553cc",
+  "ok": true
+ },
+ "every-finish/santos.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/santos-27f28e.mp4",
+  "bytes": 8121844,
+  "sha256": "5d4cb92617d59a6f",
+  "ok": true
+ },
+ "every-finish/schalke.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/schalke-13528b.mp4",
+  "bytes": 8782790,
+  "sha256": "4416e947feee4cd0",
+  "ok": true
+ },
+ "every-finish/sevilla.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/sevilla-571a50.mp4",
+  "bytes": 9370958,
+  "sha256": "2a440185fceb894b",
+  "ok": true
+ },
+ "every-finish/sporting.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/sporting-035503.mp4",
+  "bytes": 9533088,
+  "sha256": "15261e34b78ddbf9",
+  "ok": true
+ },
+ "every-finish/stuttgart.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/stuttgart-cd10a4.mp4",
+  "bytes": 9678039,
+  "sha256": "d312e61f68ec010a",
+  "ok": true
+ },
+ "every-finish/sunderland.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/sunderland-2fe90c.mp4",
+  "bytes": 9763720,
+  "sha256": "805d1a1913102f59",
+  "ok": true
+ },
+ "every-finish/tottenham.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/tottenham-c2adf5.mp4",
+  "bytes": 7723147,
+  "sha256": "260e1ea3829132fd",
+  "ok": true
+ },
+ "every-finish/udinese.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/udinese-21261a.mp4",
+  "bytes": 9541559,
+  "sha256": "717280bbe570f03a",
+  "ok": true
+ },
+ "every-finish/valencia.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/valencia-fbbd2e.mp4",
+  "bytes": 9501060,
+  "sha256": "72270ae25e5d2d54",
+  "ok": true
+ },
+ "every-finish/villarreal.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/villarreal-1616b1.mp4",
+  "bytes": 9876711,
+  "sha256": "4c20fe7c8c73800e",
+  "ok": true
+ },
+ "every-finish/werder.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/werder-bd31d4.mp4",
+  "bytes": 8775052,
+  "sha256": "7b7a46c348260793",
+  "ok": true
+ },
+ "every-finish/westham.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/westham-4bb241.mp4",
+  "bytes": 10406076,
+  "sha256": "a7f6916a63c8ad31",
+  "ok": true
+ },
+ "every-finish/wolfsburg.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/wolfsburg-671006.mp4",
+  "bytes": 9018272,
+  "sha256": "441a7e649d8d9570",
+  "ok": true
+ },
+ "every-finish/wolves.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/wolves-676e1d.mp4",
+  "bytes": 10269766,
+  "sha256": "71ca2fed7b7a0b49",
+  "ok": true
+ },
+ "liverpool/b-liverpool-trim.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/liverpool/b-liverpool-trim-d73a27.mp4",
+  "bytes": 11212392,
+  "sha256": "b8d756844da256db",
+  "ok": true
+ },
+ "liverpool/b-liverpool-v2.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/liverpool/b-liverpool-v2-594507.mp4",
+  "bytes": 8110821,
+  "sha256": "978b3dd52cd87330",
+  "ok": true
+ },
+ "managers/b-managers-flow-v1.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/managers/b-managers-flow-v1-e15a37.mp4",
+  "bytes": 9591573,
+  "sha256": "bf6309484cdcf891",
+  "ok": true
+ },
+ "managers/b-managers-points-v1.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/managers/b-managers-points-v1-23027f.mp4",
+  "bytes": 18928680,
+  "sha256": "709621f7b5712e94",
+  "ok": true
+ },
+ "managers/b-managers-points-v2.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/managers/b-managers-points-v2-0a37ea.mp4",
+  "bytes": 13084513,
+  "sha256": "bde0334ade5634aa",
+  "ok": true
+ },
+ "managers/b-managers-race-v1.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/managers/b-managers-race-v1-1f5677.mp4",
+  "bytes": 9891432,
+  "sha256": "6ac5424141d10d20",
+  "ok": true
+ },
+ "managers/b-managers-v1.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/managers/b-managers-v1-db4fc9.mp4",
+  "bytes": 4517120,
+  "sha256": "6fd84d47f6682a4b",
+  "ok": true
+ },
+ "points/b-ptsall-flow-full.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/points/b-ptsall-flow-full-46bc00.mp4",
+  "bytes": 72730706,
+  "sha256": "d1fb1ebd1c9f76e6",
+  "ok": true
+ },
+ "points/b-ptsall-logo-full.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/points/b-ptsall-logo-full-ba3f88.mp4",
+  "bytes": 77682023,
+  "sha256": "08e3701031de204e",
+  "ok": true
+ },
+ "points/b-ptsall-old105.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/points/b-ptsall-old105-82a8da.mp4",
+  "bytes": 59071657,
+  "sha256": "573376f49d896d06",
+  "ok": true
+ },
+ "points/b-ptsall-slow-full.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/points/b-ptsall-slow-full-958f95.mp4",
+  "bytes": 81467924,
+  "sha256": "cf581de9c1dc192a",
+  "ok": true
+ },
+ "points/b-ptsall-slow80-small.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/points/b-ptsall-slow80-small-10cd72.mp4",
+  "bytes": 51149523,
+  "sha256": "93ab2e48593eef7d",
+  "ok": true
+ },
+ "points/b-ptsall-steps65.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/points/b-ptsall-steps65-eb5e67.mp4",
+  "bytes": 38441066,
+  "sha256": "34af4f0ffb68f718",
+  "ok": true
+ },
+ "points/b-ptsall-v71-full.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/points/b-ptsall-v71-full-d6dabb.mp4",
+  "bytes": 77586661,
+  "sha256": "c98b8b2f862aed56",
+  "ok": true
+ },
+ "points/b-ptshorse.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/points/b-ptshorse-44ce53.mp4",
+  "bytes": 28258083,
+  "sha256": "907449ebac551587",
+  "ok": true
+ },
+ "points/b-ptsrace-full.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/points/b-ptsrace-full-69f967.mp4",
+  "bytes": 17037157,
+  "sha256": "43c98f5dbe12b040",
+  "ok": true
+ },
+ "points/b-ptsrace2.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/points/b-ptsrace2-aee64d.mp4",
+  "bytes": 19878037,
+  "sha256": "bab320354f8eb7f3",
+  "ok": true
+ },
+ "points/b-ptsrun.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/points/b-ptsrun-23593d.mp4",
+  "bytes": 19830774,
+  "sha256": "67d5f9089c083946",
+  "ok": true
+ },
+ "thumbnails/board/b-afcon.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-afcon-565aea.jpg",
+  "bytes": 105371,
+  "sha256": "a45414d2b75e50b1",
+  "ok": true
+ },
+ "thumbnails/board/b-am.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-am-febfe8.jpg",
+  "bytes": 80144,
+  "sha256": "620aac27d93f11c4",
+  "ok": true
+ },
+ "thumbnails/board/b-arsenal.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-arsenal-506400.jpg",
+  "bytes": 77154,
+  "sha256": "a50d8ea23d29a25a",
+  "ok": true
+ },
+ "thumbnails/board/b-assists.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-assists-0fbb00.jpg",
+  "bytes": 97355,
+  "sha256": "014e6ded46a4a04a",
+  "ok": true
+ },
+ "thumbnails/board/b-bdo.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-bdo-ba95a9.jpg",
+  "bytes": 110274,
+  "sha256": "9097e52fc1e449bd",
+  "ok": true
+ },
+ "thumbnails/board/b-bdoclub.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-bdoclub-cff678.jpg",
+  "bytes": 106551,
+  "sha256": "c4cfbf16c1257fe2",
+  "ok": true
+ },
+ "thumbnails/board/b-bund.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-bund-09d630.jpg",
+  "bytes": 110899,
+  "sha256": "1f152c5c3034cc7a",
+  "ok": true
+ },
+ "thumbnails/board/b-capo.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-capo-137f0d.jpg",
+  "bytes": 102974,
+  "sha256": "1c7763ef6efe9928",
+  "ok": true
+ },
+ "thumbnails/board/b-chelsea.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-chelsea-c56c63.jpg",
+  "bytes": 77513,
+  "sha256": "03066e8ba6cc89db",
+  "ok": true
+ },
+ "thumbnails/board/b-clloss.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-clloss-69783e.jpg",
+  "bytes": 98247,
+  "sha256": "2705aa173ad2926c",
+  "ok": true
+ },
+ "thumbnails/board/b-clscorer.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-clscorer-f75f68.jpg",
+  "bytes": 166189,
+  "sha256": "33e2e30f27b7fbf7",
+  "ok": true
+ },
+ "thumbnails/board/b-cltop5.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-cltop5-4787ef.jpg",
+  "bytes": 159985,
+  "sha256": "ccfcfa4d8ea49238",
+  "ok": true
+ },
+ "thumbnails/board/b-copa.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-copa-2eda52.jpg",
+  "bytes": 100945,
+  "sha256": "97e4a1b82c60caf1",
+  "ok": true
+ },
+ "thumbnails/board/b-cwc.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-cwc-0fa364.jpg",
+  "bytes": 98720,
+  "sha256": "b2b1640462cb9b36",
+  "ok": true
+ },
+ "thumbnails/board/b-dortmund.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-dortmund-25fd3d.jpg",
+  "bytes": 113592,
+  "sha256": "8933e272a823ec76",
+  "ok": true
+ },
+ "thumbnails/board/b-eng.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-eng-900ae4.jpg",
+  "bytes": 112264,
+  "sha256": "c8083ff40bbc30c9",
+  "ok": true
+ },
+ "thumbnails/board/b-ered.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-ered-53e8d4.jpg",
+  "bytes": 92515,
+  "sha256": "54102577534356bc",
+  "ok": true
+ },
+ "thumbnails/board/b-eriksen.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-eriksen-f09551.jpg",
+  "bytes": 109620,
+  "sha256": "cb0378a281796fd0",
+  "ok": true
+ },
+ "thumbnails/board/b-eriksen3.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-eriksen3-84fb48.jpg",
+  "bytes": 35321,
+  "sha256": "f4443d8e1cc48838",
+  "ok": true
+ },
+ "thumbnails/board/b-eriksen4.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-eriksen4-3223ee.jpg",
+  "bytes": 56374,
+  "sha256": "16885512d09ae1b8",
+  "ok": true
+ },
+ "thumbnails/board/b-euro.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-euro-b901f5.jpg",
+  "bytes": 91621,
+  "sha256": "ea4742b38c0bd53c",
+  "ok": true
+ },
+ "thumbnails/board/b-everygoal.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-everygoal-cfb7a6.jpg",
+  "bytes": 46988,
+  "sha256": "e450e34c80818cc4",
+  "ok": true
+ },
+ "thumbnails/board/b-facup.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-facup-292c1f.jpg",
+  "bytes": 93952,
+  "sha256": "cfd7c9bc27518852",
+  "ok": true
+ },
+ "thumbnails/board/b-five.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-five-fa3230.jpg",
+  "bytes": 163048,
+  "sha256": "d82df32ae4e3322e",
+  "ok": true
+ },
+ "thumbnails/board/b-gglove.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-gglove-039b50.jpg",
+  "bytes": 114183,
+  "sha256": "e65c650d07704dd2",
+  "ok": true
+ },
+ "thumbnails/board/b-h2h.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-h2h-0f2965.jpg",
+  "bytes": 25797,
+  "sha256": "837ae4162a00950a",
+  "ok": true
+ },
+ "thumbnails/board/b-laliga.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-laliga-af91bb.jpg",
+  "bytes": 65180,
+  "sha256": "74a40613ae6829c5",
+  "ok": true
+ },
+ "thumbnails/board/b-laststay-laliga.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-laststay-laliga-9827b5.jpg",
+  "bytes": 91854,
+  "sha256": "c7e6e69d25146a4c",
+  "ok": true
+ },
+ "thumbnails/board/b-laststay-pl.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-laststay-pl-b66a73.jpg",
+  "bytes": 118338,
+  "sha256": "cd7783782575787a",
+  "ok": true
+ },
+ "thumbnails/board/b-laststay-relegated.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-laststay-relegated-386a87.jpg",
+  "bytes": 93760,
+  "sha256": "42555dc10a1c2102",
+  "ok": true
+ },
+ "thumbnails/board/b-lcup.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-lcup-9a52c3.jpg",
+  "bytes": 91999,
+  "sha256": "192bb44f64db25e8",
+  "ok": true
+ },
+ "thumbnails/board/b-libert.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-libert-7c6ae2.jpg",
+  "bytes": 97294,
+  "sha256": "4d802be6051bfff6",
+  "ok": true
+ },
+ "thumbnails/board/b-liga.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-liga-30512c.jpg",
+  "bytes": 89478,
+  "sha256": "adae495dbc579e0b",
+  "ok": true
+ },
+ "thumbnails/board/b-ligue1.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-ligue1-7fd440.jpg",
+  "bytes": 88066,
+  "sha256": "bd8cce334028bd79",
+  "ok": true
+ },
+ "thumbnails/board/b-liverpool.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-liverpool-981a22.jpg",
+  "bytes": 79269,
+  "sha256": "59dbbd79f801fd12",
+  "ok": true
+ },
+ "thumbnails/board/b-manutd.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-manutd-b2a834.jpg",
+  "bytes": 208177,
+  "sha256": "bac6538f905a2da7",
+  "ok": true
+ },
+ "thumbnails/board/b-mvr.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-mvr-153d45.jpg",
+  "bytes": 98662,
+  "sha256": "828c849868c7b68b",
+  "ok": true
+ },
+ "thumbnails/board/b-pichichi.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-pichichi-d240f0.jpg",
+  "bytes": 107263,
+  "sha256": "f367a02f67bec7ad",
+  "ok": true
+ },
+ "thumbnails/board/b-pl.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-pl-2f278e.jpg",
+  "bytes": 106182,
+  "sha256": "c7064ec0c78c8b02",
+  "ok": true
+ },
+ "thumbnails/board/b-pots.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-pots-56bf82.jpg",
+  "bytes": 104873,
+  "sha256": "de8824791fea6386",
+  "ok": true
+ },
+ "thumbnails/board/b-ptsall.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-ptsall-a234f3.jpg",
+  "bytes": 73255,
+  "sha256": "377b78243b16ba1d",
+  "ok": true
+ },
+ "thumbnails/board/b-ptspl.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-ptspl-6b1fef.jpg",
+  "bytes": 139695,
+  "sha256": "b8f8180c1322a028",
+  "ok": true
+ },
+ "thumbnails/board/b-seriea.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-seriea-933796.jpg",
+  "bytes": 86295,
+  "sha256": "b1e8504f322102b2",
+  "ok": true
+ },
+ "thumbnails/board/b-spl.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-spl-1620e7.jpg",
+  "bytes": 93316,
+  "sha256": "7241164d73bdb923",
+  "ok": true
+ },
+ "thumbnails/board/b-squad-liverpool-bournemouth.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-squad-liverpool-bournemouth-8e104f.jpg",
+  "bytes": 149798,
+  "sha256": "d65bd0005378d2eb",
+  "ok": true
+ },
+ "thumbnails/board/b-squad-mancity-chelsea-v2.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-squad-mancity-chelsea-v2-97cb1d.jpg",
+  "bytes": 101350,
+  "sha256": "dc7bc5d7b34f47b6",
+  "ok": true
+ },
+ "thumbnails/board/b-squad-mancity-chelsea.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-squad-mancity-chelsea-0aa31c.jpg",
+  "bytes": 101746,
+  "sha256": "772288287fc78481",
+  "ok": true
+ },
+ "thumbnails/board/b-squadvalue.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-squadvalue-5b8bfe.jpg",
+  "bytes": 54588,
+  "sha256": "d755e88db1b3bcbf",
+  "ok": true
+ },
+ "thumbnails/board/b-transfers.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-transfers-5060dc.jpg",
+  "bytes": 133819,
+  "sha256": "ed258cbbe66a5fce",
+  "ok": true
+ },
+ "thumbnails/board/b-transfers2.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-transfers2-5a21b3.jpg",
+  "bytes": 145850,
+  "sha256": "b7f8679f46b7c1e3",
+  "ok": true
+ },
+ "thumbnails/board/b-uefa.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-uefa-76b3b6.jpg",
+  "bytes": 106770,
+  "sha256": "13e115ce8fa8593d",
+  "ok": true
+ },
+ "thumbnails/board/b-wc.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-wc-b24977.jpg",
+  "bytes": 103045,
+  "sha256": "3e3fea6cae20cb51",
+  "ok": true
+ },
+ "thumbnails/board/b-wcboot.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-wcboot-805ce3.jpg",
+  "bytes": 109796,
+  "sha256": "1bc2f1f26102f0ba",
+  "ok": true
+ },
+ "thumbnails/board/b-young.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-young-d18b03.jpg",
+  "bytes": 97123,
+  "sha256": "0208af00f9833e8b",
+  "ok": true
+ },
+ "thumbnails/board/cl-poster.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/cl-poster-96a797.jpg",
+  "bytes": 78057,
+  "sha256": "cf3e68ed606a29d7",
+  "ok": true
+ },
+ "thumbnails/board/cl-thumb.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/cl-thumb-66d9d4.jpg",
+  "bytes": 104078,
+  "sha256": "f7d21c8acb795902",
+  "ok": true
+ },
+ "thumbnails/board/ef-cl-style.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/ef-cl-style-3dc21d.jpg",
+  "bytes": 61529,
+  "sha256": "55280c1960e0b860",
+  "ok": true
+ },
+ "thumbnails/board/ef-league-blue.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/ef-league-blue-ca4ccd.jpg",
+  "bytes": 129363,
+  "sha256": "e9ce8e3fae9cc869",
+  "ok": true
+ },
+ "thumbnails/board/ef-league-end.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/ef-league-end-4271d4.jpg",
+  "bytes": 121592,
+  "sha256": "3b203de3bd050be6",
+  "ok": true
+ },
+ "thumbnails/board/ef-league-mid.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/ef-league-mid-257bac.jpg",
+  "bytes": 109724,
+  "sha256": "51a9284e2a9fffd4",
+  "ok": true
+ },
+ "thumbnails/board/p-pl-matchweek-1214.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/p-pl-matchweek-1214-f77c6c.jpg",
+  "bytes": 305505,
+  "sha256": "143ba48c820b1ad0",
+  "ok": true
+ },
+ "thumbnails/board/p-pl-matchweek-1921.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/p-pl-matchweek-1921-a78b87.jpg",
+  "bytes": 310267,
+  "sha256": "de6dce8578db0e35",
+  "ok": true
+ },
+ "thumbnails/board/p-world-weekend-1213.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/p-world-weekend-1213-e90b92.jpg",
+  "bytes": 333281,
+  "sha256": "70e6367de3b98713",
+  "ok": true
+ },
+ "thumbnails/board/p-world-weekend-1920.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/p-world-weekend-1920-a16ec1.jpg",
+  "bytes": 311741,
+  "sha256": "83e837c50c458458",
+  "ok": true
+ },
+ "thumbnails/board/sv-cover.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/sv-cover-76e9c7.jpg",
+  "bytes": 129530,
+  "sha256": "9ada064986fd26fd",
+  "ok": true
+ },
+ "thumbnails/board/sv-end.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/sv-end-ffdeb2.jpg",
+  "bytes": 122838,
+  "sha256": "2aab7c6a9caa91e4",
+  "ok": true
+ },
+ "thumbnails/board/sv-mid.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/sv-mid-52b6c1.jpg",
+  "bytes": 117258,
+  "sha256": "437bfe263e955093",
+  "ok": true
+ },
+ "thumbnails/board/sv-names.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/sv-names-1cdb37.jpg",
+  "bytes": 120825,
+  "sha256": "7dbd40148e622fc5",
+  "ok": true
+ },
+ "thumbnails/board/sv-start.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/sv-start-a22b09.jpg",
+  "bytes": 115961,
+  "sha256": "d6537dda9a557aef",
+  "ok": true
+ },
+ "thumbnails/board/tr-after.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/tr-after-cd482c.jpg",
+  "bytes": 58406,
+  "sha256": "e57c8cf8d64a6851",
+  "ok": true
+ },
+ "thumbnails/board/tr-before.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/tr-before-9e1521.jpg",
+  "bytes": 62808,
+  "sha256": "9a8a2b3bf9de1bcf",
+  "ok": true
+ },
+ "thumbnails/board/tr-end.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/tr-end-1f82a4.jpg",
+  "bytes": 65945,
+  "sha256": "3f16ccf06841b946",
+  "ok": true
+ },
+ "thumbnails/board/tr-glitch.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/tr-glitch-651894.jpg",
+  "bytes": 69089,
+  "sha256": "cd106b934c26aa78",
+  "ok": true
+ },
+ "thumbnails/board/tr-title.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/tr-title-c2a206.jpg",
+  "bytes": 68845,
+  "sha256": "e125549c65769605",
+  "ok": true
+ },
+ "thumbnails/thumb_bayern.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/thumb_bayern-fa69b0.jpg",
+  "bytes": 93111,
+  "sha256": "2f3f9834184ea39d",
+  "ok": true
+ },
+ "thumbnails/thumb_cups.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/thumb_cups-90ec25.jpg",
+  "bytes": 90080,
+  "sha256": "70a8bd4cdb84204d",
+  "ok": true
+ },
+ "thumbnails/thumb_everton.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/thumb_everton-bf87f4.jpg",
+  "bytes": 86599,
+  "sha256": "32e7f748b0f1768f",
+  "ok": true
+ },
+ "thumbnails/thumb_transfers5.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/thumb_transfers5-7d0967.jpg",
+  "bytes": 332848,
+  "sha256": "2fb319e24c94f546",
+  "ok": true
+ },
+ "toty/b-toty-gk.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/toty/b-toty-gk-bf531e.mp4",
+  "bytes": 1537657,
+  "sha256": "37f778db9edc3047",
+  "ok": true
+ },
+ "toty/b-toty-lw.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/toty/b-toty-lw-70bec1.mp4",
+  "bytes": 1489064,
+  "sha256": "9c5e933f17430cbd",
+  "ok": true
+ },
+ "transfers/b-transfers4-psg.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/transfers/b-transfers4-psg-a6770c.mp4",
+  "bytes": 6174346,
+  "sha256": "ec44f138c021d2c4",
+  "ok": true
+ },
+ "transfers/b-transfers4.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/transfers/b-transfers4-1a75be.mp4",
+  "bytes": 6103214,
+  "sha256": "3c6d4a222fc14c36",
+  "ok": true
+ },
+ "transfers/b-transfers5-v2.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/transfers/b-transfers5-v2-3531b1.mp4",
+  "bytes": 13465261,
+  "sha256": "fb72d1c7631de4dc",
+  "ok": true
+ },
+ "transfers/b-transfers5-v3.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/transfers/b-transfers5-v3-ad60c5.mp4",
+  "bytes": 13660924,
+  "sha256": "c079ef49483f7272",
+  "ok": true
+ },
+ "transfers/b-transfers5.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/transfers/b-transfers5-e15687.mp4",
+  "bytes": 13464296,
+  "sha256": "30a7d19a8e813840",
+  "ok": true
+ }
+}
