@@ -87,7 +87,7 @@ def main():
     sizes = [86] * (len(lines) - 1) + [100]
     tl, _ = text_layer(lines, 292, fills, sizes)
     hook.alpha_composite(tl)
-    kit2.brand_big(hook, cx=W // 2, y=1450, icon=80, size=44)   # below the players' faces, above the caption zone
+    kit2.brand_big(hook, cx=W // 2, y=1850, icon=64, size=36)   # at the very bottom, on the grass: never over a player   # below the players' faces, above the caption zone
 
     # question: a gold pill in the lower safe area
     q = Image.new("RGBA", (W, H))

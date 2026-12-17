@@ -59,7 +59,8 @@ def main():
                     "--out", os.path.join(out, name + ".mp4"), "--hook", v["hook"], "--sub", v.get("sub", "WHERE ARE THEY NOW?"),
                     "--question", v.get("question", "WHO HAD THE BEST CAREER?"),
                     "--sheet", os.path.join(out, "sheet.jpg")], check=True)
-    cov = [sys.executable, os.path.join(HERE, "cover.py"), "--photo", photo, "--out", os.path.join(out, "cover.jpg"),
+    cov = [sys.executable, os.path.join(HERE, "cover.py"), "--photo", os.path.join(ROOT, v["photo"]),   # the cover uses the clean photo (no headroom strip)
+           "--out", os.path.join(out, "cover.jpg"),
            "--line1", v["cover_line1"]]
     if v.get("cover_crop"):
         cov += ["--crop", v["cover_crop"]]

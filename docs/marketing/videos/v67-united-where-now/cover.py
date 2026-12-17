@@ -41,7 +41,8 @@ def main():
     if a.crop:
         ph = ph.crop(tuple(int(v) for v in a.crop.split(",")))
     # the team fills the lower two thirds: fit the photo to the width, then make it tall enough
-    k = max(W / ph.width, 1240 / ph.height)
+    top = 520                                            # the team fills everything under the hook (Harry: no empty top half)
+    k = max(W / ph.width, (H - top) / ph.height)
     big = ph.resize((round(ph.width * k), round(ph.height * k)), Image.LANCZOS)
     x0 = int((big.width - W) * a.fx)
     im = Image.new("RGB", (W, H), (8, 10, 16))
@@ -49,7 +50,6 @@ def main():
     bg = ph.resize((round(ph.width * H / ph.height), H), Image.LANCZOS).filter(ImageFilter.GaussianBlur(30))
     bx = (bg.width - W) // 2
     im.paste(bg.crop((bx, 0, bx + W, H)).point(lambda v: int(v * 0.45)), (0, 0))
-    top = 560
     team = big.crop((x0, 0, x0 + W, min(big.height, H - top)))
     m = Image.new("L", team.size, 255)
     ImageDraw.Draw(m).rectangle([0, 0, W, 90], fill=0)
@@ -71,7 +71,7 @@ def main():
         f = fit(d, t, s, W - 110)
         d.text((W / 2, y), t, font=f, fill=fill, anchor="ma", stroke_width=7, stroke_fill=(10, 10, 14, 255))
         y += int(f.size * 1.08)
-    kit2.brand_big(im, cx=W // 2, y=1520, icon=92, size=50)
+    kit2.brand_big(im, cx=W // 2, y=1838, icon=72, size=40)   # on the grass, under the players
     im.convert("RGB").save(a.out, quality=93)
     print("wrote", a.out)
 
