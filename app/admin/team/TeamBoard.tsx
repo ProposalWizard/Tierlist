@@ -33,9 +33,9 @@ import PatchNotesArchive from "@/app/admin/patch-notes/PatchNotesArchive";
 import MediaSyncPanel from "@/app/admin/patch-notes/MediaSyncPanel";
 import { perDay, type Person, type PullRequest, type Push, type PushCount, type TeamBoardData } from "@/lib/teamBoard";
 import type { DevStatus } from "@/lib/devStatus";
+import { startSlowPoll } from "@/lib/slowPoll";
 import "./teamBoard.css";
 
-const REFRESH_MS = 60_000;
 const PATCH_META: PatchMeta[] = (HEADLINES as { version: string; title: string; publishedAt: string; updatedAt?: string | null; updateNote?: string | null }[])
   .map((n) => ({ version: n.version, title: n.title, publishedAt: n.publishedAt, updatedAt: n.updatedAt ?? null, updateNote: n.updateNote ?? null }));
 
@@ -92,8 +92,9 @@ export default function TeamBoard({ initialTab, initialVersion, initialMessage, 
     }
   }, []);
 
-  // Not while the tab is hidden (6 Nov 2026: server time).
-  useEffect(() => { load(); const id = setInterval(() => { if (document.visibilityState === "visible") load(); }, REFRESH_MS); return () => clearInterval(id); }, [load]);
+  // Not while the tab is hidden (6 Nov 2026: server time). Every 3 minutes, and again when you come back to the tab
+  // (lib/slowPoll.ts, 17 Dec 2026: the free plan's processor time ran out, FACT-DAT-018).
+  useEffect(() => { load(); return startSlowPoll(load); }, [load]);
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 15_000); return () => clearInterval(id); }, []);
 
   // The address follows the tab, so a link to a patch note can be shared.
