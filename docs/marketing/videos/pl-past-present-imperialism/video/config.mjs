@@ -15,7 +15,7 @@ useWar(seed => runPL(LOCKED ? lockedSeed() : seed));
 export const OUT = LOCKED ? path.join(REC, "pl-past-present/SPOILER-locked/video") : path.join(REC, "pl-past-present/video");
 
 const RULES = [
-  ["THE ISLAND", "Every Premier League club, twice. PAST: its best ever Premier League side. PRESENT: its squad today. 40 sides, each owns its home ground."],
+  ["THE ISLAND", "Every Premier League club, twice. PAST: its best ever Premier League side. PRESENT: its squad today. Not one mixed team: then and now fight each other. 40 sides, each owns its home ground."],
   ["THE WHEEL", "The wheel picks who attacks. The arrow picks who they attack."],
   ["ONE MATCH", "One game decides it. The winner takes every land the loser had."],
   ["STEAL A PLAYER", "The winner steals the loser's best player. Beat a side far better than you: steal two."],
@@ -30,18 +30,15 @@ function patchPlan(plan) {
   const sh = i => clubs[i].short;
   let r = 0;
   for (const s of segs) {
-    if (s.kind === "cold") s.prompt = "(recorded BEFORE, see guide) Hook: every Premier League club, then and now. 40 sides, one island, one survives.";
+    if (s.kind === "cold") { s.label = "Opening: your premise line over the island"; s.prompt = "(recorded BEFORE, see guide) The premise, about 20 s: every Premier League club, twice. Its best ever Premier League side against its team today. 40 sides, one island. Spin the wheel, attack a neighbour, winner takes the land, loser is out. Then the question: then or now, who survives?"; }
     if (s.kind === "title") s.label = "Title: Premier League Past & Present Imperialism";
     if (s.kind === "rule") { const [h, b] = RULES[r++] || [s.head, s.body]; s.head = h; s.body = b; s.label = `Rules: ${h}`; }
     if (s.kind === "call" && s.tag === "pre-war") s.prompt = "Before a ball is kicked: who wins it all? Pick one side, Past or Present, and one dark horse.";
     if (s.kind === "winner") s.label = `WINNER: ${sh(run.champion)}`;
     if (s.prompt) s.prompt = s.prompt.replace(/^8 clubs left/, "8 sides left");
   }
-  // 40 sides make ~45 games (UCL: 39): the fast middle runs quicker so the posted video stays under ~30 min.
-  // Screens that are not talk or 3D run at 80% (quick, middle) or 90% (build); YOUR CALL before an ordinary
-  // quick-phase game goes (derbies and wildcards keep theirs; every 3rd game keeps one so the rhythm holds).
-  const SCALE = { quick: 0.8, middle: 0.8, build: 0.9 }, FAST = new Set(["wheel", "arrow", "card", "kickoff", "fulltime", "result", "steal", "after"]);
-  for (const s of segs) if (SCALE[s.phase] && FAST.has(s.kind)) s.dur = +(s.dur * SCALE[s.phase]).toFixed(2);
+  // Pace: the shared plan owns the cut rhythm (ucl-imperialism/video/motion-direction.md). We only drop the YOUR CALL
+  // before an ordinary quick-phase game (40 sides = ~45 games); derbies and wildcards keep theirs, and every 3rd game.
   const dropCall = s => { if (s.kind !== "call" || s.phase !== "quick" || s.tag) return false; const ev = run.events[s.game - 1];
     return !ev.wildcard && clubs[ev.att].clubKey !== clubs[ev.def].clubKey && s.game % 3 !== 0 && /who wins this\?$/.test(s.prompt); };
   const out = [];
@@ -79,6 +76,8 @@ export default {
   tag: LOCKED ? "" : "PRACTICE WAR — NOT THE REAL RESULT",
   clean: LOCKED,
   patchPlan,
+  // the opening lights up these pairs in turn: a club's Past and Present side by side
+  hookPairs: [["Man United Past", "Man United Present"], ["Arsenal Past", "Arsenal Present"], ["Liverpool Past", "Liverpool Present"], ["Chelsea Past", "Chelsea Present"], ["Man City Past", "Man City Present"]],
   guideWords: [["UCL Imperialism recording guide", "PL Past & Present Imperialism recording guide"],
     ["Champions League Imperialism: how you record it", "Premier League Past &amp; Present Imperialism: how you record it"],
     ['"36 clubs. One island. One survives."', '"Every Premier League club, then and now. 40 sides. One island. One survives."'],
