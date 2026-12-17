@@ -169,8 +169,8 @@ async function build(track: any) {
     } else deco.varBox.style.display = "none";
   };
   // ── the lens guard (fix round, 17 Dec 2026): on every camera, every frame, nothing blocks the lens ──
-  // A man (not the shot's subject, cam.who) whose body comes within 1.2 m of the lens, or who stands in front of
-  // what the camera looks at and covers more than 15% of the frame, is hidden for that frame; the subject only
+  // A man (not the shot's subject, cam.who) whose body comes within 1.2 m of the lens, or stands in front of
+  // what the camera looks at and covers more than 15% of the frame (or covers that much within 2 m), is hidden for that frame; the subject only
   // when closer than 0.45 m; the man who is the camera (cam.hide: the referee on the ref cam) always. A goal
   // post or bar within 1 m of the lens is hidden for that frame (the GoPro in the top corner).
   const GUARD = ["Head", "Spine02", "Hips", "LeftHand", "RightHand", "LeftForeArm", "RightForeArm", "LeftArm", "RightArm", "LeftFoot", "RightFoot", "LeftLeg", "RightLeg", "LeftUpLeg", "RightUpLeg"];
@@ -204,7 +204,7 @@ async function build(track: any) {
       const area = n && x1 > -1 && x0 < 1 && y1 > -1 && y0 < 1 ? (Math.max(0, cl(x1 + pw) - cl(x0 - pw)) * Math.max(0, cl(y1 + ph) - cl(y0 - ph))) / 4 : 0;
       const isSubj = subj.includes(m.id);
       if (isSubj) st.subjH = +((Math.max(0, cl(y1) - cl(y0))) / 2).toFixed(3);
-      const block = isSubj ? near < 0.45 : near < 1.2 || (area > 0.15 && hipD < atD - 0.5);
+      const block = isSubj ? near < 0.45 : near < 1.2 || (area > 0.15 && (hipD < atD - 0.5 || near < 2.0));
       if (block) { p.root.visible = false; st.hidden.push(`${m.id}:${near < 1.2 ? "near" : "cover"}`); }
       else if (!isSubj && area > st.worst) { st.worst = area; st.worstId = `${m.id} near ${near.toFixed(1)} hip ${hipD.toFixed(1)} at ${atD.toFixed(1)} n ${n} box ${x0.toFixed(1)},${x1.toFixed(1)},${y0.toFixed(1)},${y1.toFixed(1)}`; }
     }
