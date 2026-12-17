@@ -710,7 +710,7 @@ DOUBTERS = ["bs", "flawed", "hardly", "arsenal", "lottery", "hojlund", "sevengoa
 def s_doubt(u, c):
     """X1: the push-back, all at once (7 shown; the 8th is left out for a racist line)."""
     im = ground(u, 26); kicker(im, "NOT CONVINCED", u, col=RED)
-    grid(im, u, DOUBTERS, (110, 236, 1810, 880), 4, 26, [0.05 + 0.12 * i for i in range(7)])
+    grid(im, u, ["bs", "flawed", "hardly", "arsenal", "hojlund"], (110, 236, 1810, 880), 3, 32, [0.05 + 0.12 * i for i in range(5)])   # the two long ones get their own scenes (X3, X5)
     if u > 0.3: label(im, "8 OF YOU", 1640, 196, size=34, bg=RED, fg=WHITE, name="d8")
     return im
 def s_flawed(u, c):
@@ -752,12 +752,12 @@ def s_top(u, c):
     tl = c.w("hundred") - 0.1; L = ccard("top", 1230, 40, glow=u > tl); put_ccard(im, L, u - 0.05, 110, 236, "top")
     y = 236 + L.height + 18
     for i, cid in enumerate(("claude1", "claude2")):
-        R = ccard(cid, 1150, 28); put_ccard(im, R, u - 0.5 - 0.2 * i, 190, y, cid); y += R.height + 14
+        R = ccard(cid, 1150, 28); put_ccard(im, R, u - 0.5 - 0.2 * i, 190, y - 6, cid); y += R.height + 8
     y2 = 236
     for i, cid in enumerate(("fantastic", "us_love")):
         R = ccard(cid, 460 - (40 if i else 0), 30); put_ccard(im, R, u - 0.9 - 0.25 * i, 1370 + (40 if i else 0), y2, cid); y2 += R.height + 14
     if u > tl: stamp(im, "103 LIKES", u - tl, 1590, 750, size=56, bg=RED, name="l103")
-    if u > c.w("thank") - 0.1: stamp(im, "THANK YOU", u - c.w("thank") + 0.1, 1590, 850 - 0, size=40, bg=GREEN, name="ty")
+    if u > c.w("thank") - 0.1: stamp(im, "THANK YOU", u - c.w("thank") + 0.1, 1590, 835, size=40, bg=GREEN, name="ty")
     return im
 REST = ["everytime", "askmbappe", "mbappetoo", "mbappesilp", "dorgu", "sliding", "aesthetics", "plantfoot", "ronaldo", "ronaldoreply", "bruhh"]
 def s_rest(u, c):
