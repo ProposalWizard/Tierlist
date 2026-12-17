@@ -280,22 +280,37 @@ def s_hook(u, c):
         tw = c.w(wd) - 0.05
         if u >= tw: stamp(im, wd.upper(), u - tw, 1180 + i * 260, 370, size=46, bg=(GREEN, YEL, KT.CREAM)[i], fg=INK, name="h" + wd)
     illus16(im); return im
-def s_alaves(u, c):
-    """H2: the Alaves red card, as the referee gave it (BBC Sport). We never say whether it was a dive."""
-    im = ground(u, 1); kicker(im, "LA LIGA · 28 NOVEMBER 2026", u)
-    scoreboard(im, "REAL MADRID", 1, "ALAVÉS", 2, clock="88'", sub="BERNABÉU", y=440)
-    tw = c.w("sent") - 0.1
-    if u > tw: stamp(im, "SECOND YELLOW: DIVING", u - tw, W / 2, 760, size=56, bg=RED, name="red")
-    srcline(im, "Source: BBC Sport, 28 Nov 2026"); return im
-def s_notdive(u, c):
-    """H3: his real cut-out; DIVING? crossed out on "isn't"."""
-    im = ground(u, 2); put_cut(im, "bell", 760, 1500, 170, u, k=sstep(0, 0.3, u))
-    tifo(im, "DIVING?", 620, 430, size=120, bg=WHITE, edge=RED, s=pop(u - 0.05), name="dv")
-    if u > c.w("most") - 0.1: label(im, "MOST OF THE TIME", 620, 270, size=40, bg=(14, 17, 22), fg=WHITE, name="most")
-    ti = c.w("isn") - 0.05
-    if u > ti: cross(ImageDraw.Draw(im), 620, 430, 150, RED, min(1, (u - ti) / 0.25))
-    if u > c.w("all") - 0.1: stamp(im, "NOT A DIVE", u - c.w("all") + 0.1, 620, 650, size=56, bg=GREEN, name="nd")
+# ---- 17 Dec (Harry: "show when you say smth like against alaves he got a yello for diving"): the real moment, a press still
+STILLS = {"fall": (REPO + "/.recordings/v55-slip2/alaves/29acba10-eb76-11f1-8090-899b04cabb99.jpg", "Photo: via BBC Sport, 28 Nov 2026"),
+          "sit": (REPO + "/.recordings/v55-slip2/alaves/341d4dc0-eb76-11f1-8090-899b04cabb99.jpg", "Photo: via BBC Sport, 28 Nov 2026")}
+_ST = {}
+def real_still(name, u, D, z=(1.02, 1.12), focus=(0.5, 0.5)):
+    """A real match still, full frame, slow push (stills only, credited, kept in .recordings: knowitball-explainer section 8)."""
+    if name not in _ST: _ST[name] = Image.open(STILLS[name][0]).convert("RGB").resize((W, H), Image.LANCZOS)
+    k = sstep(0, max(1.0, D), u); im = zoom(_ST[name].copy(), z[0] + (z[1] - z[0]) * k, W * focus[0], H * focus[1]).convert("RGBA")
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(sh)
+    for y in range(0, 260): d.line([(0, y), (W, y)], fill=(8, 10, 14, int(150 * (1 - y / 260))))
+    for y in range(700, H): d.line([(0, y), (W, y)], fill=(8, 10, 14, int(170 * (y - 700) / (H - 700))))
+    im.alpha_composite(sh); d = ImageDraw.Draw(im); f = PX(20); t = STILLS[name][1]; tw = d.textlength(t, font=f)
+    d.text((SAFE[2] - tw, 852), t, font=f, fill=(236, 238, 242), stroke_width=3, stroke_fill=DARK); reg("fx:credit", (SAFE[2] - tw, 852, SAFE[2], 880))
     return im
+def s_alaves(u, c):
+    """H2: the real moment (press still): Bellingham going down v Alaves; the call as the referee gave it (BBC Sport)."""
+    im = real_still("fall", u, c.D, z=(1.02, 1.14), focus=(0.42, 0.55)); kicker(im, "REAL MADRID 1-2 ALAVÉS · 28 NOV 2026", u)
+    tw = c.w("sent") - 0.1
+    if u > tw: stamp(im, "SECOND YELLOW: DIVING", u - tw, 1440, 300, size=60, bg=RED, rot=-3, name="red")
+    if u > tw + 0.3: label(im, "88'", 1440, 400, size=44, bg=(14, 17, 22), fg=WHITE, name="min")
+    return im
+def s_notdive(u, c):
+    """H3: the real still of him sat on the grass (full body); DIVING? crossed out on "isn't"."""
+    im = real_still("sit", u, c.D, z=(1.06, 1.0), focus=(0.7, 0.5))
+    tifo(im, "DIVING?", 400, 460, size=104, bg=WHITE, edge=RED, s=pop(u - 0.05), name="dv")
+    if u > c.w("most") - 0.1: label(im, "MOST OF THE TIME", 400, 310, size=40, bg=(14, 17, 22), fg=WHITE, name="most")
+    ti = c.w("isn") - 0.05
+    if u > ti: cross(ImageDraw.Draw(im), 400, 460, 130, RED, min(1, (u - ti) / 0.25))
+    if u > c.w("all") - 0.1: stamp(im, "NOT A DIVE", u - c.w("all") + 0.1, 400, 660, size=56, bg=GREEN, name="nd")
+    return im
+
 # ---- 17 Dec: part 2 of a video that blew up, said and shown by 0:15
 THUMB = REPO + "/.recordings/v55-slip2/part1/thumb.jpg"       # our own part-1 thumbnail (i.ytimg.com maxresdefault)
 _TH = {}
@@ -317,10 +332,11 @@ def s_part1(u, c):
     if u > t2: stamp(im, "THIS IS PART 2", u - t2, 1430, 270, size=66, bg=YEL, fg=INK, name="p2")
     tv = c.w("views", key="P2") - 0.5
     if u > tv:
-        k = eout(min(1, (u - tv) / 1.2)); n = int(round(VIEWS * k)); big_text(im, f"{n:,}", 1430, 470, 120, fg=WHITE, name="views")
-        label(im, "VIEWS", 1430, 570, size=40, bg=GREEN, fg=WHITE, name="vl")
+        k = eout(min(1, (u - tv) / 1.2)); n = int(round(VIEWS * k)); panel(im, (1050, 370, 1810, 610))
+        big_text(im, f"{n:,}", 1430, 470, 150, fg=YEL, name="views")
+        label(im, "VIEWS ON PART 1 · 17 DEC", 1430, 585, size=36, bg=GREEN, fg=WHITE, name="vl")
     ts = c.w("subscribers", key="P2") - 0.15
-    if u > ts: label(im, f"OUR CHANNEL: {SUBS:,} SUBSCRIBERS", 1430, 660, size=34, bg=(14, 17, 22), fg=WHITE, name="subs")
+    if u > ts: label(im, f"OUR CHANNEL: {SUBS:,} SUBSCRIBERS", 1430, 675, size=34, bg=(14, 17, 22), fg=WHITE, name="subs")
     te = c.le("P2") - 0.2
     if u > te: stamp(im, f"{VIEWS / SUBS:.0f}x OUR SUBSCRIBERS", u - te, 1430, 770, size=46, bg=RED, name="x49")
     srcline(im, "Source: YouTube, 17 Dec 2026"); return im
@@ -369,15 +385,16 @@ def s_welbeck(u, c):
     if u > c.w("never") - 0.1: stamp(im, "10 PLAYERS NAMED", u - c.w("never") + 0.1, 620, 760, size=50, bg=RED, name="ten")
     return im
 def s_bell_comment2(u, c):
-    """C4: the Bellingham comment, whole, word for word; then his cut-out; SHOT · PASS · TACKLE."""
-    im = ground(u, 2); kicker(im, "THE ONE THAT STOPPED US", u)
-    tb = c.w("bellingham") - 0.1
-    put_cut(im, "bell", 700, 1600, 180, u, k=sstep(tb, tb + 0.35, u))
-    L = ccard("bellingham", 1060, 36); put_ccard(im, L, u - 0.05, 110, 236, "bell")
+    """C4: the Bellingham comment, whole, word for word, over our 3D Bellingham (full body, Real Madrid white) going to ground."""
+    tb = c.w("bellingham") - 0.1; J, b = bell_lunge(max(0.0, u - tb) * 0.9, t_down=1.6)
+    cam = cam16([-13.4, 1.15, 5.8], [-14.3, 0.62, 0], foc=1150, cy=600)
+    im = scene3d(cam, [(J, KIT["bellrm"], "bellrm")], [(b, None)]); kicker(im, "THE ONE THAT STOPPED US", u)
+    L = ccard("bellingham", 1020, 36); put_ccard(im, L, u - 0.05, 110, 236, "bell")
     for i, wd in enumerate(("shot", "pass", "tackle")):
         tw = c.w(wd) - 0.05
-        if u >= tw: stamp(im, wd.upper(), u - tw, 1390 + (i - 1) * 190, 640 + i * 70, size=44, bg=(GREEN, YEL, KT.CREAM)[i], fg=INK, name="t" + wd)
-    if u > c.w("floor") - 0.05: stamp(im, "ALWAYS ON THE FLOOR", u - c.w("floor") + 0.05, 1500, 830, size=46, bg=RED, name="fl")
+        if u >= tw: stamp(im, wd.upper(), u - tw, 1300 + i * 210, 250, size=44, bg=(GREEN, YEL, KT.CREAM)[i], fg=INK, name="t" + wd)
+    if u > c.w("floor") - 0.05: stamp(im, "ALWAYS ON THE FLOOR", u - c.w("floor") + 0.05, 1560, 830, size=46, bg=RED, name="fl")
+    d = ImageDraw.Draw(im); f = PX(20); t = "ILLUSTRATION"; d.text((SAFE[2] - d.textlength(t, font=f), 360), t, font=f, fill=(230, 232, 236), stroke_width=3, stroke_fill=DARK)
     return im
 def s_reply(u, c):
     """C5: our own reply under it, as it is on YouTube; THIS IS IT."""
@@ -579,10 +596,19 @@ def s_skid(u, c):
     illus16(im); return im
 
 # ================================================================== CHAPTER: BELLINGHAM
+def fig_fixed(im, J, kit, cx, base_y, sc=1.0, name="fx"):
+    """One 3D man, full body, at a FIXED scale (so he doesn't grow or shrink as he moves), feet on base_y."""
+    from fig3d_snap import Cam
+    cam = Cam([-11.3, 1.0, 5.0], [-11.3, 0.8, 0], fov=40, W=700, H=700, cy=350); L = Image.new("RGBA", (700, 700), (0, 0, 0, 0))
+    draw_men7(L, cam, [(J, kit, name)], text=False, boxes=False)
+    a = np.array(L); g = (a[..., 1] > 80) & (a[..., 0] < 60) & (a[..., 2] < 70); a[g, 3] = 0; L = Image.fromarray(a)
+    L = L.resize((int(700 * sc), int(700 * sc)), Image.LANCZOS); gy = cam.p([-11.3, 0.0, 0])[1] * sc
+    KT.flat_shadow(im, L, cx - L.width / 2, base_y - gy); comp(im, L, cx - L.width / 2, base_y - gy)
+    reg("fx:fig", (cx - L.width / 2, base_y - gy, cx + L.width / 2, base_y))
 def s_bell(u, c):
     """L21-L22: his cut-out, then three 3D cards: a block, a stretch pass, a shot, each ending on the grass."""
-    im = ground(u, 7); put_cut(im, "bell", 700, 330, 200, u, k=sstep(0, 0.35, u))
-    tifo(im, "JUDE BELLINGHAM", 330, 920 - 60, size=40, s=pop(u - 0.3), name="bname")
+    im = ground(u, 7); fig_fixed(im, bell_lunge(max(0.0, u - 0.4) * 0.8, t_down=1.8)[0], KIT["bellrm"], 420, 840, 1.1)
+    tifo(im, "JUDE BELLINGHAM", 360, 240, size=40, s=pop(u - 0.3), name="bname")
     t0 = c.ls("L22") + 0.4
     for i, (t, pz) in enumerate((("BLOCK", P.LUNGE_DOWN), ("PASS", P.LUNGE), ("SHOT", P.OH_LAND))):
         tt = t0 + 0.45 * i

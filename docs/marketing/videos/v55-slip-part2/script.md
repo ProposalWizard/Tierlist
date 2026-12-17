@@ -25,10 +25,10 @@ Chapter bar: **THE SLIP · YOUR COMMENTS · THE RULE · THE TURN · BELLINGHAM �
   (Added 17 Dec from the saturation gate, `saturation.md` §5: line 1 confirms the click, line 2 names what everyone thinks.)
 
 > {H2} Last month against Alavés, it got him sent off for diving.
-- Picture: [S] scoreboard REAL MADRID 1-2 ALAVÉS, 88', "SECOND YELLOW: DIVING" stamp. Source line: BBC Sport, 28 Nov 2026.
+- Picture: [S] the REAL moment: a press still of Bellingham going down v Alavés (full body), slow push, "SECOND YELLOW: DIVING" + 88' stamp. Credit: "Photo: via BBC Sport, 28 Nov 2026" (still in .recordings only). Harry 17 Dec: "show when you say smth like against alaves he got a yello for diving".
 
 > {H3} But most of the time, he isn't diving at all.
-- Picture: [OURS] real Bellingham cut-out (greyscale); "DIVING?" block, crossed out on "isn't".
+- Picture: [S] press still of him sat on the grass after it (full body, same match); "DIVING?" block, crossed out on "isn't".
 
 > {P1} And this is part two of a video you made blow up.
 - Picture: [S] our real part-1 thumbnail ("The Cunha Slip, Explained") in a YouTube frame, its real title under it; "PART 1" tag; "THIS IS PART 2" stamp.
@@ -54,7 +54,7 @@ Chapter bar: **THE SLIP · YOUR COMMENTS · THE RULE · THE TURN · BELLINGHAM �
 - Picture: [YOU] the Welbeck comment, big (it is a joke; said as theirs).
 
 > {C4} But the one that stopped us was about Bellingham. After a shot, a pass, a tackle, he's always on the floor.
-- Picture: [YOU] the Bellingham comment, whole (6 likes), then the real Bellingham cut-out; SHOT · PASS · TACKLE stamp on.
+- Picture: [YOU] the Bellingham comment, whole (6 likes), over our 3D Bellingham (full body, Real Madrid white) lunging to the floor; SHOT · PASS · TACKLE stamp on. Never a portrait cut-out for an action (Harry, 17 Dec).
 
 > {C5} We replied that we'd make a follow up. This is it.
 - Picture: our own reply under it ("I'm gonna make a follow up on this slipping phenomenon the comments have opened my eyes"); "THIS IS IT" stamp.
@@ -123,7 +123,7 @@ Chapter bar: **THE SLIP · YOUR COMMENTS · THE RULE · THE TURN · BELLINGHAM �
 
 ### BELLINGHAM
 > {L21} Which brings us back to Bellingham.
-- Picture: real Bellingham cut-out slides in, name block.
+- Picture: our 3D Bellingham, full body, lunges and ends on the floor; name block. (Was a portrait cut-out until 17 Dec.)
 
 > {L22} Watch what he does when he really wants the ball. He throws everything at it.
 - Picture: [OURS] three 3D mini scenes in a row: a stretch block, a lunge pass, a shot, each ending on the grass.
