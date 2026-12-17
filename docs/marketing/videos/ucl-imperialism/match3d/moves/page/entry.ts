@@ -246,6 +246,7 @@ async function build(track: any) {
       p.root.rotation.set(0, yawOf(s.facing), 0);
       const sx = Math.abs(p.root.scale.x) || 1;
       p.root.scale.x = s.mirror ? -sx : sx;
+      shirtReads(p, !!s.mirror);
       // the referee's card, in his raised hand while the track says so
       if (s.card || p.__card) {
         if (!p.__card) {
@@ -266,6 +267,34 @@ async function build(track: any) {
   };
   // the back of the shirt (Harry, 17 Dec 2026: "name + number on back of kits"): his number and surname, in the
   // kit's trim (people3d's own Style A name-over-number; the numbers are the game's, style3d/gameplay.ts)
+  // A mirrored clip (a left-footed finish is the right-footed clip with root scale.x = -1) mirrors the shader's
+  // rest-space lettering too: "PIRES 11" read backwards (17 Dec 2026). While a body is mirrored it wears
+  // left-right flipped copies of its number and name, so they read the right way round, back and front.
+  const flipped = new Map<any, any>(), flips = new Set<any>();
+  const flipOf = (t: any) => {
+    if (!t?.image || !built) return t;
+    if (!flipped.has(t)) {
+      const img = t.image, c = document.createElement("canvas");
+      c.width = img.width; c.height = img.height;
+      const g = c.getContext("2d")!; g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(img, 0, 0);
+      const f = new built.THREE.CanvasTexture(c);
+      f.colorSpace = t.colorSpace; f.anisotropy = t.anisotropy; f.flipY = t.flipY;
+      flipped.set(t, f); flips.add(f);
+    }
+    return flipped.get(t);
+  };
+  const shirtReads = (p: any, mirror: boolean) => {
+    const u = p.u;
+    if (!u) return;
+    for (const k of ["uNum", "uName"]) {
+      if (!u[k]) continue;
+      const v = u[k].value;
+      if (!flips.has(v)) (p.__plain ??= {})[k] = v;          // a fresh dress (look H re-dresses) is the plain one
+      const plain = p.__plain?.[k] ?? v;
+      const want = mirror ? flipOf(plain) : plain;
+      if (u[k].value !== want) u[k].value = want;
+    }
+  };
   const numTex = new Map<number, any>();
   const backOf = (m: any) => {
     if (m.number == null || track.shirtNames === false || !built) return { number: null, name: null };
