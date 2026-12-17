@@ -46,7 +46,13 @@ export function drillTod(_now = new Date()): TimeOfDay {
   return "golden";
 }
 
-export async function play3dH(world: World, o: { tod?: TimeOfDay; colours?: ArenaColours; /** Clean broadcast grade (look.ts RealLookOptions.clean); also ?clean=1. */ clean?: boolean; /** A fixed light/shadow focus (three x, z) instead of the ball: the shadow box then never steps (filming). */ focus?: { x: number; z: number } } = {}): Promise<Play3dH> {
+/** ?look=vivid turns the vivid look on, on a test page only (RUL-UI-002): the game's default stays as it is. */
+export function vividFromUrl(): boolean {
+  if (typeof location === "undefined") return false;
+  return /^\/star-[^/]*-dev/.test(location.pathname) && new URLSearchParams(location.search).get("look") === "vivid";
+}
+
+export async function play3dH(world: World, o: { tod?: TimeOfDay; colours?: ArenaColours; /** Clean broadcast grade (look.ts RealLookOptions.clean); also ?clean=1. */ clean?: boolean; /** The vivid look (look.ts RealLookOptions.vivid); also ?look=vivid, on a /star-*-dev test page only. */ vivid?: boolean; /** A fixed light/shadow focus (three x, z) instead of the ball: the shadow box then never steps (filming). */ focus?: { x: number; z: number } } = {}): Promise<Play3dH> {
   const T: any = await import("three");
   await installAssetVersions(); // every file this place asks for by its versioned address (three3d/assetUrl.ts)
   // the files first, so the stadium is there on the first frame
@@ -73,7 +79,7 @@ export async function play3dH(world: World, o: { tod?: TimeOfDay; colours?: Aren
             c.position.set(x, 0.17, z); c.castShadow = true; ctx.root.add(c); cones.push(c);
           }
         }
-        void createRealLook(T, ctx.renderer, ctx.scene, tier, { tod: o.tod ?? drillTod(), ball: ctx.ball, colours: o.colours, sharp: true, clean: o.clean ?? (typeof location !== "undefined" && new URLSearchParams(location.search).get("clean") === "1") }).then((l) => {
+        void createRealLook(T, ctx.renderer, ctx.scene, tier, { tod: o.tod ?? drillTod(), ball: ctx.ball, colours: o.colours, sharp: true, clean: o.clean ?? (typeof location !== "undefined" && new URLSearchParams(location.search).get("clean") === "1"), vivid: o.vivid ?? vividFromUrl() }).then((l) => {
           if (dead) { l.dispose(); return; }
           look = l;
           l.dressPeople(ctx.bodies.map((b) => b.p));

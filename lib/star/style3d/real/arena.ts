@@ -61,6 +61,8 @@ export interface Arena {
   cheer(v: number): void;
   setNight(on: boolean): void;
   setColours(c: ArenaColours): void;
+  /** The vivid look (look.ts RealLookOptions.vivid): more of the crowd in club colours, stronger colour. */
+  setVivid?(on: boolean): void;
   update(dt: number, ball?: { x: number; y: number; z: number; vx: number; vy: number; vz: number }): void;
   dispose(): void;
 }
@@ -75,7 +77,7 @@ varying float vShade;`;
 const CROWD_FRAG_HEAD = /* glsl */ `
 varying float vTeam;
 varying float vShade;
-uniform float uTime, uBob, uCheer, uLit, uMipBias;
+uniform float uTime, uBob, uCheer, uLit, uMipBias, uVivid;
 uniform vec3 uHome, uHome2, uAway;
 float ch(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 15731.743); }`;
 const CROWD_MAP = /* glsl */ `
@@ -94,8 +96,11 @@ const CROWD_MAP = /* glsl */ `
   float lum = dot(tc.rgb, vec3(0.3333));
   float cloth = (1.0 - smoothstep(0.14, 0.32, sat)) * smoothstep(0.03, 0.2, lum);
   vec3 kit = vTeam > 0.5 ? uAway : (hs < 0.58 ? uHome : uHome2);
-  float wears = hs < 0.8 ? 1.0 : 0.0;
-  tc.rgb = mix(tc.rgb, kit * (0.2 + lum * 2.4), cloth * wears * 0.92);
+  float wears = hs < mix(0.8, 0.94, uVivid) ? 1.0 : 0.0;
+  tc.rgb = mix(tc.rgb, kit * (0.2 + lum * mix(2.4, 2.9, uVivid)), cloth * wears * mix(0.92, 0.97, uVivid));
+  // the vivid look: the shirts in the stands a touch more saturated (a sea of club colour)
+  float tl = dot(tc.rgb, vec3(0.299, 0.587, 0.114));
+  tc.rgb = max(vec3(0.0), mix(vec3(tl), tc.rgb, 1.0 + 0.35 * uVivid));
   diffuseColor *= vec4(tc.rgb * vShade * uLit, 1.0);
 }`;
 
@@ -167,7 +172,7 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
 
   // ── the crowd material ──
   const cu: Record<string, { value: any }> = {
-    uTime: { value: 0 }, uBob: { value: 1 }, uCheer: { value: 0 }, uLit: { value: 1 }, uMipBias: { value: crowdMipBias(tier) },
+    uTime: { value: 0 }, uBob: { value: 1 }, uCheer: { value: 0 }, uLit: { value: 1 }, uMipBias: { value: crowdMipBias(tier) }, uVivid: { value: 0 },
     uHome: { value: new T.Color(colours.home) }, uHome2: { value: new T.Color(colours.home2) }, uAway: { value: new T.Color(colours.away) },
   };
   const crowdMat = keep(new T.MeshStandardMaterial({ map: maps.crowd, roughness: 0.95, side: T.FrontSide }));
@@ -581,9 +586,10 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
       glare.visible = on;
       // at night the stands sit darker than the floodlit pitch (0.62 until 17 Dec 2026: the crowd read grey-white,
       // lit like an afternoon; a floodlit crowd is a darker band round a bright pitch)
-      cu.uLit.value = on ? 0.42 : 1;
+      cu.uLit.value = (on ? 0.42 : 1) * (cu.uVivid.value ? 1.18 : 1);
       for (const m of ledMats) m.color.setScalar(on ? 1.5 : 1.05);
     },
+    setVivid(on) { cu.uVivid.value = on ? 1 : 0; cu.uLit.value = (night ? 0.42 : 1) * (on ? 1.18 : 1); },
     setColours(c) {
       cu.uHome.value.set(c.home); cu.uHome2.value.set(c.home2); cu.uAway.value.set(c.away);
       seatMat.color.set(c.home);

@@ -60,7 +60,7 @@ function reader(track) {
     return P(sx / sw, sy / sw, sz / sw);
   };
   const vel = (fn, t, h = 0.15) => { const a = fn(clamp(t - h, T0, T1)), b = fn(clamp(t + h, T0, T1)); return P((b.x - a.x) / (2 * h), (b.y - a.y) / (2 * h), ((b.z ?? 0) - (a.z ?? 0)) / (2 * h)); };
-  const carrier = (t) => { const b = ball(t); const f = F[idx(t)[0]]; let best = null, bd = 1e9; for (const m of f.men) { if (m.role === "keeper" || m.role === "ref") continue; const d = Math.hypot(m.x - b.x, m.y - b.y); if (d < bd) { bd = d; best = m.id; } } return best; };
+  const carrier = (t) => { const b = ball(t); const f = F[idx(t)[0]]; let best = null, bd = 1e9; for (const m of f.men) { if (m.role === "keeper" || m.role === "ref" || m.role === "staff" || m.team === "staff" || m.team === "ref") continue; const d = Math.hypot(m.x - b.x, m.y - b.y); if (d < bd) { bd = d; best = m.id; } } return best; };
   // the way a man looks (a unit vector), averaged over a short window; null if the track has no facing
   const face = (id, t, half = 0.3) => {
     let sx = 0, sy = 0;
@@ -147,14 +147,16 @@ export const SHOTS = {
     const at = mix(look, P(b.x, b.y, clamp(b.z, 0, 3) * 0.8 + 0.3), k * 0.85);
     return { pos, at, fov: 40 };
   } },
-  netcam: { label: "Net camera", tau: 0.2, cam(c, t, s) {
+  netcam: { label: "Net camera", tau: 0.2, net: 0.12, cam(c, t, s) {
     // low behind the goal, through the net, looking back out at the shot
     const b = c.r.win(c.r.ball, t, -0.3, 0.15);
-    const pos = P(CX + clamp((b.x - CX) * 0.25, -1.6, 1.6) + s.side * 0.9, c.goal.y + c.out * 2.5, 1.05);
+    // (Harry, 17 Dec: "hard to see" through the net: the lens now sits inside it, 1.7 m back of the line, and the
+    // page draws the net nearly see-through on this shot: `net`)
+    const pos = P(CX + clamp((b.x - CX) * 0.25, -1.6, 1.6) + s.side * 0.9, c.goal.y + c.out * 1.7, 1.05);
     const at = mix(P(b.x, b.y, clamp(b.z, 0, 2.6) * 0.7 + 0.35), P(CX, c.goal.y - c.out * 11, 1.0), 0.3);
-    return { pos, at, fov: 50 };
+    return { pos, at, fov: 54 };
   } },
-  behindGoal: { label: "Behind the goal", tau: 0.35, cam(c, t, s) {
+  behindGoal: { label: "Behind the goal", tau: 0.35, net: 0.3, cam(c, t, s) {
     // raised, in the front row of the end stand: the header, the cross, the keeper all in one line
     const b = c.r.win(c.r.ball, t, -0.4, 0.3);
     const pos = P(CX + clamp((b.x - CX) * 0.25, -3, 3) + s.side * 1.5, c.goal.y + c.out * 12, 5.2);
@@ -167,6 +169,8 @@ export const SHOTS = {
     const k = c.keeper ? c.r.man(c.keeper, Math.min(t, (c.strikeT ?? t) - 0.05)) : P(CX, c.goal.y - c.out * 1.5);
     // the ball, up to the moment it passes him (the eye never turns round to watch it go in behind)
     let tb = t; if (c.strikeT != null && t > c.strikeT) for (let u = c.strikeT; u <= t; u += 1 / 60) { if ((c.r.ball(u).y - k.y) * c.out > -0.4) { tb = u; break; } }
+    // (nor up after a ball he has tipped over the bar: the eye stops at the save)
+    if (c.saveT != null) tb = Math.min(tb, c.saveT);
     const b = c.r.win(c.r.ball, tb, -0.06, 0.06, 4);
     const D = unit2(P(c.shotFrom.x - k.x, c.shotFrom.y - k.y));
     const pos = P(k.x + D.x * 0.7, k.y + D.y * 0.7, 1.72);
@@ -232,7 +236,74 @@ export const SHOTS = {
     const F = c.r.man(who, t), Rf = c.ref ? c.r.man(c.ref, t) : null;
     return faceRig(c, t, s, who, lerp(4.4, 3.6, ease(s.u)), 1.45, 30, Rf && F ? unit2(P(Rf.x - F.x, Rf.y - F.y)) : null);
   } },
+  // ── Harry, 17 Dec 2026: "GoPro in the top corners" and "ref cam" ──
+  goPro: { label: "GoPro, top corner", tau: 0.08, fixed: true, net: 0.08, cam(c, t, s) {
+    // a little wide-lens camera strapped inside the goal's top corner (s.corner: -1 or +1 across), just behind the
+    // line, looking out at the play: the ball comes straight at it, the keeper flies across it
+    const k = s.corner ?? s.side;
+    const pos = P(CX + k * 3.3, c.goal.y + c.out * 0.3, 2.3);
+    const b = c.r.win(c.r.ball, t, -0.1, 0.1, 6);
+    const far = P(CX - k * 1.5, c.goal.y - c.out * 14, 0.9);
+    const at = mix(far, P(b.x, b.y, clamp(b.z, 0, 3)), clamp(1 - d2(b, c.goal) / 30, 0, 0.55));
+    return { pos, at, fov: 92 };
+  } },
+  refCam: { label: "Ref cam", tau: 0.1, cam(c, t, s) {
+    // the referee's chest camera: on him, 1.35 m up, looking the way he looks (or at s.look: the man he books, the
+    // monitor), with the small bob of a man walking or running
+    const ref = s.ref ?? c.ref;
+    const R = c.r.man(ref, t);
+    if (!R) return SHOTS.broadcast.cam(c, t, s);
+    const lookAt = s.look === "ball" || !s.look ? c.r.ball(t) : typeof s.look === "string" ? (c.r.man(s.look, t) ?? c.r.ball(t)) : s.look;
+    const fwd = c.r.face(ref, t, 0.15) ?? unit2(P(lookAt.x - R.x, lookAt.y - R.y));
+    const v = c.r.vel((tt) => c.r.man(ref, tt), t, 0.1), sp = Math.hypot(v.x, v.y);
+    const bob = Math.sin(t * (sp > 1 ? 11 : 4)) * Math.min(0.06, 0.012 + sp * 0.008);
+    // (0.6 m ahead of his hips: clear of his own chest and arms when his body turns inside a clip)
+    const pos = P(R.x + fwd.x * 0.6, R.y + fwd.y * 0.6, 1.45 + bob);
+    const tgt = P(lookAt.x, lookAt.y, s.lookZ ?? (typeof s.look === "string" ? 1.1 : clamp(lookAt.z ?? 0.4, 0.2, 2.5)));
+    // he looks where his body points; the lens swings toward what he is looking at
+    const ahead = P(pos.x + fwd.x * 8, pos.y + fwd.y * 8, 1.0);
+    const at = mix(ahead, tgt, 0.75);
+    return { pos, at, fov: 70 };
+  } },
+  saveCam: { label: "Save close-up", tau: 0.3, fixed: true, cam(c, t, s) {
+    // side-on to the dive at the keeper's own height, close enough to see the fingertips meet the ball
+    const tS = c.saveT ?? c.endT, K = c.r.man(c.keeper, tS) ?? c.goal, B = c.r.ball(tS);
+    const D = unit2(P(B.x - c.shotFrom.x, B.y - c.shotFrom.y));
+    let perp = P(-D.y, D.x); if (perp.y * c.out < 0) perp = P(-perp.x, -perp.y); // from the pitch side of the line
+    const mid = mix(K, B, 0.5);
+    const pos = P(mid.x + perp.x * 6.5 - D.x * 2.2, mid.y - c.out * 1.0 + perp.y * 0.4 - D.y * 2.2, clamp(B.z * 0.8 + 0.3, 0.5, 1.9));
+    const at = P(lerp(K.x, B.x, 0.6), lerp(K.y, B.y, 0.6), clamp(B.z * 0.85 + 0.15, 0.4, 2.3));
+    return { pos, at, fov: 36 };
+  } },
+  monitorCam: { label: "VAR monitor", tau: 0.4, cam(c, t, s) {
+    // over the referee's shoulder at the pitch-side screen
+    const M = c.monitor ?? P(-1.6, 52.5), R = c.r.man(c.ref, t) ?? P(M.x + 1, M.y);
+    const away = unit2(P(R.x - M.x, R.y - M.y));
+    const side = P(-away.y, away.x);
+    // (always on the pitch side of the screen: never behind the boards)
+    const pos = P(Math.max(M.x + 1.3, R.x + away.x * 1.6 + side.x * 0.9), R.y + away.y * 1.6 + side.y * 0.9, 1.85);
+    const at = P(lerp(M.x, R.x, 0.25), lerp(M.y, R.y, 0.25), 1.35);
+    return { pos, at, fov: lerp(46, 38, ease(s.u)) };
+  } },
+  wideWait: { label: "Wide, waiting", tau: 0.8, cam(c, t, s) {
+    // the main camera pulled wide: the players standing about, the referee with a finger to his ear
+    // (the scorer and the men round him, the referee at the edge of it: 17 m off, 6 m up)
+    const R = c.r.man(c.ref, t) ?? c.r.ball(t), F = s.who ? c.r.man(s.who, t) ?? R : R;
+    const at = P(lerp(F.x, R.x, 0.3), lerp(F.y, R.y, 0.3), 1.0);
+    const pos = P(at.x + (s.side < 0 ? -15 : 15), at.y + c.out * -6, 6);
+    return { pos, at, fov: fovSpan(clamp(d2(R, F) * 0.8 + 12, 12, 30), d3(pos, at), c.aspect) };
+  } },
+  injuryClose: { label: "Player down", tau: 0.5, cam(c, t, s) {
+    // low beside the man on the grass, his face and the hand on the knock in frame
+    const who = s.who ?? c.victim;
+    const m = c.r.win((tt) => c.r.man(who, tt), t, -0.3, 0.3);
+    const a = (s.side < 0 ? 2.3 : 0.8) + s.u * 0.35;
+    const pos = P(m.x + Math.cos(a) * 3.4, m.y + Math.sin(a) * 3.4, 0.9);
+    return { pos, at: P(m.x, m.y, 0.35), fov: 34, focus: 3.4 };
+  } },
 };
+// Where each camera leaves the net (a number for the page's net opacity; none = as drawn)
+export const NET_SEE = Object.fromEntries(Object.entries(SHOTS).filter(([, d]) => d.net != null).map(([k, d]) => [k, d.net]));
 
 /** A close-up from the side a man's face points to: the camera `dist` m off him in the way he looks (turned a
  *  little toward the camera side), aimed at his head and chest (`aimZ`), so they sit in the centre of the frame.
@@ -256,15 +327,34 @@ function plan(c, R, opts) {
   const big = opts.big;
   const live = [], replays = [];
   if (c.card) {
-    // red card: the tackle, the contact, the referee and the player, the player alone
+    // a card (red or yellow): the tackle, the contact, the referee's own chest camera as he goes to the man, the
+    // referee and the player, the player alone
     const tc = c.contactT ?? c.card.t - 1.5, tk = c.card.t;
     const t0 = Math.max(c.r.T0, tc - 2.4), t1 = Math.min(c.r.T1, tk + (big ? 3.2 : 2.2));
     live.push({ type: pick(["broadcast", "spider"]), t0, t1: tc + 0.06 });
-    live.push({ type: "dolly", t0: tc + 0.06, t1: tk - 0.1, who: c.victim ?? c.offender });
+    const tr = c.ref && tk - tc > 2.6 ? tk - 1.5 : tk - 0.1;
+    live.push({ type: "dolly", t0: tc + 0.06, t1: tr, who: c.victim ?? c.offender });
+    if (tr < tk - 0.2) live.push({ type: "refCam", t0: tr, t1: tk - 0.1, look: c.offender });
     live.push({ type: "refTwo", t0: tk - 0.1, t1: Math.min(t1, tk + 1.7) });
     if (t1 > tk + 2.3) live.push({ type: "playerClose", t0: tk + 1.7, t1, who: c.offender });
     if (big) replays.push({ type: "sideCurve", t0: tc - 0.9, t1: tc + 0.6, speed: 0.4, from: c.r.man(c.offender, tc - 0.6), to: c.r.man(c.victim ?? c.offender, tc) });
     return { live, replays };
+  }
+  if (c.injury) {
+    // a bad knock (no card): the tackle, the man down, the referee's camera as he waves for help, then two jumps in
+    // time: the player on the grass close, the physio with him, back on his feet
+    const tc = c.contactT ?? c.r.T0 + 4, tw = c.whistleT ?? tc + 0.9;
+    const t0 = Math.max(c.r.T0, tc - 2.4);
+    live.push({ type: pick(["broadcast", "spider"]), t0, t1: tc + 0.06 });
+    live.push({ type: "dolly", t0: tc + 0.06, t1: tw + 0.8, who: c.victim });
+    live.push({ type: "refCam", t0: tw + 0.8, t1: tw + 2.8, look: c.victim });
+    const extra = [];
+    const ti = c.injury.t ?? tw + 4;
+    extra.push({ name: "down", list: [{ type: "injuryClose", t0: ti - 0.6, t1: ti + 2.2, who: c.victim }] });
+    if (c.physio) extra.push({ name: "physio", list: [{ type: "wideWait", t0: c.physio.t - 1.6, t1: c.physio.t + 2.4, who: c.victim }] });
+    if (c.backUp) extra.push({ name: "back_up", list: [{ type: "reverse", t0: c.backUp.t - 0.8, t1: Math.min(c.r.T1, c.backUp.t + 2.4) }] });
+    if (big) replays.push({ type: "sideCurve", t0: tc - 0.9, t1: tc + 0.6, speed: 0.4, from: c.r.man(c.offender, tc - 0.6), to: c.r.man(c.victim ?? c.offender, tc) });
+    return { live, replays, extra };
   }
   const fam = FAMILY[c.finish] ?? "plain";
   const tS = c.strikeT, tG = c.endT; // endT = goal, save or miss
@@ -272,7 +362,7 @@ function plan(c, R, opts) {
   const lastPass = passes[passes.length - 1];
   let t0 = passes.length ? passes[Math.max(0, passes.length - 3)].t - 0.7 : tS - 3.2;
   t0 = clamp(t0, Math.max(c.r.T0, tS - 6.5), tS - 1.2);
-  const t1 = Math.min(c.r.T1, tG + (big ? 4.3 : 2.2));
+  const t1 = Math.min(c.r.T1, tG + (big ? 4.3 : 2.2), c.var ? c.var.check - 0.1 : Infinity);
   // A: the build-up
   const aType = fam === "long" ? pick(["spider", "spider", "broadcast"]) : fam === "run" ? pick(["broadcast", "dolly", "spider"]) : pick(["broadcast", "broadcast", "spider", "dolly"]);
   // cut on the last pass (the cross, the through ball) if both sides of it are long enough to read
@@ -284,7 +374,7 @@ function plan(c, R, opts) {
   if (cutA == null || bType === aType) { cutA = null; live.push({ type: aType, t0, t1: tS, who: aType === "dolly" ? c.r.carrier(lerp(t0, tS, 0.6)) : undefined }); }
   else { live.push({ type: aType, t0, t1: cutA, who: aType === "dolly" ? c.r.carrier(lerp(t0, cutA, 0.6)) : undefined }); live.push({ type: bType, t0: cutA, t1: tS, who: bType === "dolly" ? c.shooter : undefined }); }
   // C: the flight, cut on the contact (only if the flight is long enough to read)
-  const flightType = fam === "long" ? "netcam" : fam === "header" ? (big ? "behindGoal" : bType) : fam === "finesse" ? "ots" : fam === "acro" ? "netcam" : big ? pickNot(["netcam", "goalLine", "keeperPov", "netcam"], [bType]) : bType;
+  const flightType = c.saved && big ? pickNot(["goPro", "keeperPov", "goPro"], [bType]) : fam === "long" ? "netcam" : fam === "header" ? (big ? "behindGoal" : bType) : fam === "finesse" ? "ots" : fam === "acro" ? "netcam" : big ? pickNot(["netcam", "goalLine", "keeperPov", "netcam"], [bType]) : bType;
   const cutS = tS + 0.07, hold = big ? 0.75 : 0.5;
   if (tG - tS >= 0.5 && flightType !== live[live.length - 1].type) live.push({ type: flightType, t0: cutS, t1: tG + hold });
   else live[live.length - 1].t1 = tG + hold;
@@ -302,17 +392,29 @@ function plan(c, R, opts) {
   if (big && opts.replays > 0) {
     const table = { acro: ["sideCurve", "behindGoal", "keeperPov", "reverse"], foot: ["ots", "sideCurve", "keeperPov", "reverse"], long: ["sideCurve", "keeperPov", "netcam", "ots"], header: ["goalLine", "sideCurve", "keeperPov", "reverse"], finesse: ["sideCurve", "keeperPov", "netcam"], tap: ["goalLine", "netcam", "reverse"], run: ["ots", "keeperPov", "sideCurve", "reverse"], pen: ["keeperPov", "netcam", "behindGoal"], plain: ["ots", "keeperPov", "sideCurve", "reverse", "goalLine", "netcam"] }[fam];
     const used = live.map((s) => s.type);
-    const first = fam === "long" || fam === "finesse" ? "sideCurve" : pickNot(table, used);
-    const second = pickNot(table.filter((x) => x !== first), used);
+    // a save (Harry, 17 Dec: "super-good saves"): the dive side-on at his own height, then the corner GoPro, slow
+    const first = c.saved ? "saveCam" : fam === "long" || fam === "finesse" ? "sideCurve" : pickNot(table, used);
+    const second = c.saved ? (used.includes("goPro") ? "keeperPov" : "goPro") : pickNot(table.filter((x) => x !== first), used);
     [first, second].slice(0, opts.replays).forEach((type, i) => {
       // the strike always in, a beat of run-up before it, the ball in the net after; 0.3-0.5x, at most ~5 s on screen
       const r0 = Math.max(c.r.T0, tS - (i === 0 ? 0.8 : 0.55)), r1 = Math.min(c.r.T1, tG + 0.45);
       const want = i === 0 ? pick([0.4, 0.45]) : pick([0.3, 0.35]);
       const speed = +clamp(Math.max(want, (r1 - r0) / 5.2), 0.3, 0.5).toFixed(2);
-      replays.push({ type, t0: r0, t1: Math.min(r1, r0 + 5.2 * speed), speed });
+      const sv = c.saved ? { corner: Math.sign(c.r.ball(tG).x - CX) || 1 } : {};
+      replays.push({ type, t0: r0, t1: Math.min(r1, r0 + 5.2 * speed), speed: c.saved ? Math.min(speed, 0.33) : speed, ...sv });
     });
   }
-  return { live, replays };
+  // the corner GoPro on a save: the corner the ball goes towards (it flies at the lens, the glove meets it)
+  for (const sh of live) if (sh.type === "goPro") sh.corner = Math.sign(c.r.ball(tG).x - CX) || 1;
+  // VAR (Harry, 17 Dec): after the celebration, two jumps in time: the check (everyone waiting, the referee's finger
+  // to his ear), then the referee at the screen and the decision
+  const extra = [];
+  if (c.var) {
+    const v = c.var;
+    extra.push({ name: "var_check", list: [{ type: "wideWait", t0: v.check - 0.2, t1: v.check + 2.4, who: c.scorer }, { type: "refCam", t0: v.check + 2.4, t1: v.check + 4.4, look: P(v.monitor.x, v.monitor.y, 1.3), lookZ: 1.3 }] });
+    extra.push({ name: "var_review", list: [{ type: "monitorCam", t0: v.review - 0.8, t1: v.decision - 0.2 }, { type: "closeup", t0: v.decision - 0.2, t1: v.decision + 1.6, who: c.ref }, { type: "closeup", t0: v.decision + 1.6, t1: Math.min(c.r.T1, v.decision + 4), who: c.scorer }] });
+  }
+  return { live, replays, extra };
 }
 
 // ── caption safety: which screen corner stays clear of people for the whole shot ──────────────────────────────
@@ -390,11 +492,18 @@ export function shotsFor(track, opts = {}) {
     shooter, scorer: track.meta?.scorer ?? (end?.kind === "goal" ? end.who ?? shooter : shooter), scored: end?.kind === "goal", saved: end?.kind === "save",
     keeper: track.meta?.keeper ?? null, shotFrom: r.ball(strikeT),
     card, contactT: contact?.t, offender: card?.who ?? track.meta?.offender ?? contact?.who, victim: contact?.to ?? track.meta?.victim, ref: card?.ref ?? track.meta?.ref,
+    saveT: beats.find((b) => b.kind === "save")?.t ?? null,
+    var: track.meta?.var ?? null, monitor: track.meta?.var?.monitor ? P(track.meta.var.monitor.x, track.meta.var.monitor.y) : null,
+    injury: track.meta?.injury ? beats.find((b) => b.kind === "injury") ?? { t: null } : null,
+    physio: beats.find((b) => b.kind === "physio") ?? null, backUp: beats.find((b) => b.kind === "back_up") ?? null,
+    whistleT: beats.find((b) => b.kind === "whistle")?.t ?? null,
   };
   // own goals: the scorer is a defender; film it like a tap-in
   if (c.finish === "own_goal") c.scorer = end?.who ?? shooter;
-  const { live, replays } = plan(c, R, o);
-  const segs = [{ name: "live", kind: "live", speed: 1, list: live }, ...replays.map((s, i) => ({ name: `replay${i + 1}`, kind: "replay", speed: s.speed, list: [s] }))];
+  const { live, replays, extra = [] } = plan(c, R, o);
+  // segments: the live action, the slow replays, then any later live parts (a jump in time: VAR, an injury)
+  const segs = [{ name: "live", kind: "live", speed: 1, list: live }, ...replays.map((s, i) => ({ name: `replay${i + 1}`, kind: "replay", speed: s.speed, list: [s] })),
+    ...extra.map((e) => ({ name: e.name, kind: "live", speed: 1, list: e.list.map((x) => ({ ...x, t0: clamp(x.t0, r.T0, r.T1), t1: clamp(x.t1, r.T0, r.T1) })).filter((x) => x.t1 > x.t0 + 0.2) })).filter((e) => e.list.length)];
   const outSegs = [], cuts = [];
   for (const [si, sg] of segs.entries()) {
     const t0 = sg.list[0].t0, t1 = sg.list[sg.list.length - 1].t1;
@@ -430,7 +539,7 @@ export function shotsFor(track, opts = {}) {
           for (let e = 0; e < 8 && blockers(r, t, cam, cam.who); e++) cam = pulled(cam, 0, 1 + 0.5 / Math.max(1, d2(cam.pos, cam.subj)) * 1.0);
         }
         // a replay's men at least ~18% of the frame's height: the lens never wider than that at this distance
-        if (sg.kind === "replay" && !cam.subj && sh.type !== "keeperPov" && sh.type !== "netcam") cam.fov = Math.min(cam.fov, (2 * Math.atan(1.85 / 0.18 / 2 / Math.max(1, d3(cam.pos, cam.at))) * 180) / Math.PI);
+        if (sg.kind === "replay" && !cam.subj && sh.type !== "keeperPov" && sh.type !== "netcam" && sh.type !== "goPro") cam.fov = Math.min(cam.fov, (2 * Math.atan(1.85 / 0.18 / 2 / Math.max(1, d3(cam.pos, cam.at))) * 180) / Math.PI);
         rows.push([cam.pos.x, cam.pos.y, cam.pos.z, cam.at.x, cam.at.y, cam.at.z, cam.fov]);
         foc.push(cam.focus ?? null);
         subj.push(cam.subj ? cam : null);
@@ -464,7 +573,7 @@ export function shotsFor(track, opts = {}) {
         const i = f0 + j, t = t0 + (i / o.fps) * sg.speed;
         const pos = P(sp[j][0], sp[j][1], sp[j][2]), at = P(sm[j][0], sm[j][1], sm[j][2]);
         const focus = foc[j] != null ? d3(pos, at) : null;
-        frames.push({ t: +t.toFixed(4), shot: shots.length, cam: { pos: toThree(pos), at: toThree(at), fov: +clamp(sm[j][3], 8, 75).toFixed(2), dof: focus ? { focus: +focus.toFixed(2), near: +(focus + 1.2).toFixed(2), far: +(focus + 9).toFixed(2), amount: 1 } : null } });
+        frames.push({ t: +t.toFixed(4), shot: shots.length, cam: { pos: toThree(pos), at: toThree(at), fov: +clamp(sm[j][3], 8, 95).toFixed(2), dof: focus ? { focus: +focus.toFixed(2), near: +(focus + 1.2).toFixed(2), far: +(focus + 9).toFixed(2), amount: 1 } : null, ...(def.net != null ? { net: def.net } : {}) } });
       }
       shots.push({ type: sh.type, label: def.label + (sg.kind === "replay" ? ` (replay ${sg.speed}x)` : ""), f0: startIdx, f1: frames.length, t0: +sh.t0.toFixed(3), t1: +sh.t1.toFixed(3) });
       if (startIdx > 0) cuts.push({ seg: si, frame: startIdx, t: +sh.t0.toFixed(3), from: shots[shots.length - 2].type, to: sh.type });

@@ -82,12 +82,26 @@ function frameAt(t) {
   return { t, men, ball };
 }
 if (flag("cam", "") === "top") film = null;
+// the ball's trail on a strike (page draws it, Harry 17 Dec: "subtle glow/trail"): where it was over the last 0.22 s
+const trailAt = (t) => { const out = []; for (let k = 1; k <= 9; k++) { const tt = t - k * 0.025; if (tt < 0) break; const b = frameAt(tt).ball; out.push([+b.x.toFixed(3), +b.y.toFixed(3), +b.z.toFixed(3)]); } return out; };
+// the FIFA-style name tag (Harry: "toggleable ... over the man on the ball"): on the wider cameras only, the man with
+// the ball (or the one nearest a loose ball at his feet), held 0.6 s after he lets it go
+const TAG_SHOTS = new Set(["broadcast", "reverse", "spider", "wideWait"]);
+const team = Object.fromEntries(track.men.map((m) => [m.id, m.team]));
+let lastTag = null, lastTagT = -9;
+const tagAt = (f, type) => {
+  if (!TAG_SHOTS.has(type) || flag("tag", "1") === "0") return null;
+  let who = f.ball.owner && team[f.ball.owner] !== "ref" && team[f.ball.owner] !== "staff" ? f.ball.owner : null;
+  if (!who && f.ball.z < 1.2) { let bd = 1.2; for (const m of f.men) { if (team[m.id] === "ref" || team[m.id] === "staff") continue; const d = Math.hypot(m.x - f.ball.x, m.y - f.ball.y); if (d < bd) { bd = d; who = m.id; } } }
+  if (who) { lastTag = who; lastTagT = f.t; return who; }
+  return f.t - lastTagT < 0.6 && f.t >= lastTagT ? lastTag : null;
+};
 const want = flag("segs", "all");
 const render = [];
 if (film) {
   for (const sg of film.segments) {
     if (want !== "all" && !want.split(",").includes(sg.name)) continue;
-    for (const fr of sg.frames) render.push({ ...frameAt(fr.t), cam3: fr.cam, label: `${sg.name} ${sg.shots[fr.shot]?.type ?? ""}` });
+    for (const fr of sg.frames) { const f = frameAt(fr.t), type = sg.shots[fr.shot]?.type ?? ""; render.push({ ...f, cam3: fr.cam, label: `${sg.name} ${type}`, trail: trailAt(fr.t), tag: tagAt(f, type) }); }
   }
   fs.writeFileSync(`${out}/film.json`, JSON.stringify({ ...film, segments: film.segments.map((s) => ({ ...s, frames: s.frames.length })) }, null, 1));
 } else {

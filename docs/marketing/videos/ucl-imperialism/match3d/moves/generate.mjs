@@ -1408,7 +1408,7 @@ function varMoment(M) {
     M.act(m, { clip: r.pick(["idle_relaxed", "idle_relaxed_m", "talk", "frustrated"]), root: p, facing: ang(sub(rp, p)), t0: tV + r.range(0.6, 1.6), fadeIn: 0.45, hold: true });
   }
   // the monitor on the touchline at halfway (the bench side), the run to it
-  const mon = V(-1.6, 52.5), at = add(mon, V(1.1, 0));
+  const mon = V(-1.4, 36.5) /* clear of the dugouts (y 40-65) and the tunnel canopy at halfway */, at = add(mon, V(1.1, 0));
   const tGo = tV + 1.7, tA = tGo + dist(rp, at) / 5.4 + 0.6;
   M.wayAt(ref, tGo, rp, 0.01);
   M.wayAt(ref, tA, at);

@@ -20,6 +20,7 @@ import { dressPerson3d } from "@/lib/star/people3d";
 import { likenessLook } from "@/lib/star/people/likeness";
 import { withMeshopt } from "@/lib/star/three3d/meshopt";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { numberTexture } from "@/lib/star/style3d/gameplay";
 
 const CX = 34;
 const W = window as any;
@@ -27,6 +28,19 @@ const stage = () => document.getElementById("stage")!;
 const yawOf = (facing: number) => Math.PI / 2 - facing;
 /** pitch metres (x across, y out from the goal at y = 0, z up) → three (X = x − CX, Y up, Z = y) */
 const P3 = (p: number[]) => [p[0] - CX, p[2], p[1]];
+
+/** A point (three coords) on screen (-1..1, y up) through a camera { pos, at, fov } (director.mjs project). */
+function projectCam(cam: any, p: number[], aspect: number) {
+  const [px, py, pz] = cam.pos, [ax, ay, az] = cam.at;
+  let f = [ax - px, ay - py, az - pz]; const fl = Math.hypot(f[0], f[1], f[2]); f = f.map((v) => v / fl);
+  let r = [-f[2], 0, f[0]]; const rl = Math.hypot(r[0], r[2]) || 1; r = r.map((v) => v / rl);
+  const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+  const d = [p[0] - px, p[1] - py, p[2] - pz];
+  const z = d[0] * f[0] + d[1] * f[1] + d[2] * f[2];
+  if (z < 0.3) return null;
+  const th = Math.tan((cam.fov * Math.PI) / 360);
+  return { x: (d[0] * r[0] + d[1] * r[1] + d[2] * r[2]) / z / (th * aspect), y: (d[0] * u[0] + d[1] * u[1] + d[2] * u[2]) / z / th };
+}
 
 const JOINTS = ["Hips", "Spine02", "Head", "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg", "LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase",
   "LeftArm", "RightArm", "LeftForeArm", "RightForeArm", "LeftHand", "RightHand"];
@@ -38,7 +52,7 @@ async function build(track: any) {
   const at0 = new Map<string, any>(f0.men.map((m: any) => [m.id, m]));
   const players = men.map((m) => {
     const s = at0.get(m.id) ?? { x: 34, y: 50 };
-    return makePlayer({ id: m.pid ?? m.id, x: s.x, y: s.y, skills, team: m.team === "ref" ? 2 : m.team === "def" ? 1 : 0, keeper: !!m.keeper, name: m.name });
+    return makePlayer({ id: m.pid ?? m.id, x: s.x, y: s.y, skills, team: m.team === "ref" || m.team === "staff" ? 2 : m.team === "def" ? 1 : 0, keeper: !!m.keeper, name: m.name });
   });
   const world = new World({ seed: 1, players, rules: { id: "moves", finished: () => false } as any });
   (world as any).advance = () => { /* the track says everything */ };
@@ -46,7 +60,8 @@ async function build(track: any) {
   // the likeness hook: a man with data/likeness.json words gets the game's own look for them (lib/star/people/likeness.ts:
   // head, modelled hair, beard, skin), worked out in the scene; without them, the plain look lib.mjs gave him
   men.forEach((m, i) => { people[players[i].id] = { skin: m.look.skin, hair: m.look.hair, hairStyle: "short", kit: m.kit, likeness: m.look.likeness ?? undefined }; });
-  const h = await play3dH(world, { tod: track.tod ?? "night", colours: { home: track.crowd ?? track.kits?.att?.shirt ?? "#ffffff", home2: track.kits?.att?.shorts ?? "#111111", away: track.crowdAway ?? track.kits?.def?.shirt ?? "#1d4ed8" } as any, focus: { x: 0, z: 30 } });
+  // the vivid look (Harry, 17 Dec 2026: "colours are dull"): lib/star/style3d/real look.ts `vivid`, on for the video
+  const h = await play3dH(world, { tod: track.tod ?? "night", vivid: track.vivid !== false, colours: { home: track.crowd ?? track.kits?.att?.shirt ?? "#ffffff", home2: track.kits?.att?.shorts ?? "#111111", away: track.crowdAway ?? track.kits?.def?.shirt ?? "#1d4ed8" } as any, focus: { x: 0, z: 30 } });
   const loader: any = new GLTFLoader();
   await withMeshopt(loader);
   const extra: any = track.extraClips ? await new Promise((res, rej) => loader.load(track.extraClips, res, undefined, rej)).catch((e) => { console.error("extra clips", e); return null; }) : null;
@@ -55,10 +70,109 @@ async function build(track: any) {
   let cur: any = f0;
   let built: any = null;
   const byPid = new Map<string, any>();
+  // ── the broadcast dressing (Harry's notes, 17 Dec 2026) ──
+  let deco: any = null;
+  const setupDeco = () => {
+    const T = built.THREE;
+    // 3: the net, see-through on the cameras behind or inside it (director.mjs NET_SEE: cam.net)
+    const nets: any[] = [];
+    built.scene.traverse((x: any) => { if (x.name === "h-goal") x.traverse((y: any) => { const m = y.material; if (y.isMesh && m && m.transparent && m.alphaMap && !nets.includes(m)) nets.push(m); }); });
+    const netBase = nets.map((m) => ({ m, o: m.opacity, e: m.emissiveIntensity }));
+    // 4: the ball brighter (its own pattern lit from inside, never bigger: RUL-3D-006), a soft glow, a trail on strikes
+    built.ball?.traverse?.((x: any) => {
+      if (!x.isMesh) return;
+      for (const m of [x.material].flat()) if (m && m.emissive) { m.emissive.setRGB(1, 1, 1); if (m.map && !m.emissiveMap) m.emissiveMap = m.map; m.emissiveIntensity = track.ballGlow === false ? m.emissiveIntensity : 0.42; m.needsUpdate = true; }
+    });
+    const c = document.createElement("canvas"); c.width = c.height = 64;
+    const g = c.getContext("2d")!, gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, "rgba(255,255,240,1)"); gr.addColorStop(0.35, "rgba(255,250,220,0.45)"); gr.addColorStop(1, "rgba(255,250,220,0)");
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    const tex = new T.CanvasTexture(c);
+    const spr = (o: number) => { const sp = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: o })); sp.renderOrder = 5; built.scene.add(sp); return sp; };
+    const glow = spr(0.3);
+    const trail = Array.from({ length: 9 }, () => spr(0));
+    // 7: the VAR screen by the touchline (track.props, kind "monitor")
+    for (const pr of track.props ?? []) {
+      if (pr.kind !== "monitor") continue;
+      const grp = new T.Group();
+      const pole = new T.Mesh(new T.CylinderGeometry(0.035, 0.035, 1.15, 8), new T.MeshStandardMaterial({ color: "#2b2f36", roughness: 0.6 }));
+      pole.position.y = 0.575; grp.add(pole);
+      const box = new T.Mesh(new T.BoxGeometry(0.06, 0.52, 0.86), new T.MeshStandardMaterial({ color: "#16181d", roughness: 0.5 }));
+      box.position.y = 1.38; grp.add(box);
+      const sc = document.createElement("canvas"); sc.width = 256; sc.height = 160;
+      const sg = sc.getContext("2d")!;
+      sg.fillStyle = "#0b3d1f"; sg.fillRect(0, 0, 256, 160); sg.strokeStyle = "rgba(255,255,255,0.7)"; sg.lineWidth = 2; sg.strokeRect(14, 14, 228, 132); sg.beginPath(); sg.moveTo(128, 14); sg.lineTo(128, 146); sg.stroke();
+      sg.fillStyle = "#38bdf8"; sg.font = "bold 30px sans-serif"; sg.fillText("VAR", 98, 92);
+      const scr = new T.Mesh(new T.PlaneGeometry(0.8, 0.46), new T.MeshBasicMaterial({ map: new T.CanvasTexture(sc) }));
+      scr.position.set(0.035, 1.38, 0); scr.rotation.y = Math.PI / 2; grp.add(scr);
+      grp.position.set(pr.x - CX, 0, pr.y);
+      built.scene.add(grp);
+    }
+    // 8: the name tag over the man on the ball (DOM, above his head, never over it)
+    const tag = document.createElement("div");
+    tag.style.cssText = "position:absolute;left:0;top:0;transform:translate(-50%,-100%);display:none;pointer-events:none;font:700 15px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff;white-space:nowrap;z-index:5";
+    tag.innerHTML = '<div style="display:flex;align-items:stretch;background:rgba(10,14,22,0.78);border-radius:3px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.4)"><span data-k="bar" style="width:5px"></span><span data-k="num" style="padding:4px 5px 4px 6px;color:#e5e7eb;font-weight:800"></span><span data-k="name" style="padding:4px 7px 4px 2px;letter-spacing:0.4px"></span></div><div style="width:0;height:0;margin:0 auto;border-left:5px solid transparent;border-right:5px solid transparent;border-top:5px solid rgba(10,14,22,0.78)"></div>';
+    stage().style.position = "relative";
+    stage().appendChild(tag);
+    // 7: the VAR caption (top left) and the decision (a banner)
+    const varBox = document.createElement("div");
+    varBox.style.cssText = "position:absolute;left:24px;top:64px;display:none;pointer-events:none;font:800 18px/1.15 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff;z-index:6";
+    stage().appendChild(varBox);
+    const meta = new Map<string, any>(men.map((m: any) => [m.id, m]));
+    deco = { nets: netBase, glow, trail, tag, varBox, meta, lastTag: null as any, lastTagT: -9 };
+  };
+  const decorate = (fr: any, camera: any) => {
+    if (!deco) { if (!h.ready()) return; setupDeco(); }
+    const net = fr.cam3?.net;
+    for (const n of deco.nets) { n.m.opacity = net != null ? net : n.o; n.m.emissiveIntensity = net != null ? n.e * net : n.e; }
+    const b = fr.ball, sp = Math.hypot(b.vx ?? 0, b.vy ?? 0, b.vz ?? 0), strike = Math.min(1, Math.max(0, (sp - 10) / 14));
+    const on = track.ballGlow !== false;
+    deco.glow.visible = on;
+    deco.glow.position.set(b.x - CX, b.z, b.y);
+    deco.glow.scale.setScalar(0.62 + 0.25 * strike);
+    deco.glow.material.opacity = 0.28 + 0.3 * strike;
+    const tr: number[][] = fr.trail ?? [];
+    deco.trail.forEach((s: any, k: number) => {
+      const p = tr[k];
+      s.visible = on && !!p && strike > 0.05;
+      if (!s.visible) return;
+      s.position.set(p[0] - CX, p[2], p[1]);
+      s.scale.setScalar(0.42 * (1 - k / 11));
+      s.material.opacity = 0.32 * strike * (1 - k / 10);
+    });
+    // the name tag
+    const tg = fr.tag && track.nameTag !== false && !/[?&]tag=0/.test(location.search) ? deco.meta.get(fr.tag) : null;
+    const st = tg && fr.byId[tg.id];
+    if (st && fr.cam3) {
+      // projected with the director's own camera (pos, at, fov), as its caption check does
+      const W = stage().clientWidth, H = stage().clientHeight;
+      const v = projectCam(fr.cam3, [st.x - CX, 2.2, st.y], W / H);
+      if (v && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1) {
+        // anchored 2.2 m up (his head tops out ~1.9 m), plus 6 px: the tag sits above him, never on his head
+        deco.tag.style.left = `${((v.x + 1) / 2) * W}px`;
+        deco.tag.style.top = `${((1 - v.y) / 2) * H - 6}px`;
+        (deco.tag.querySelector("[data-k=bar]") as HTMLElement).style.background = `linear-gradient(${tg.kit?.shirt ?? "#fff"} 60%, ${tg.kit?.trim ?? "#000"} 60%)`;
+        (deco.tag.querySelector("[data-k=num]") as HTMLElement).textContent = tg.number != null ? String(tg.number) : "";
+        (deco.tag.querySelector("[data-k=name]") as HTMLElement).textContent = (tg.shirtName ?? tg.name ?? "").toUpperCase();
+        deco.tag.style.display = "block";
+      } else deco.tag.style.display = "none";
+    } else deco.tag.style.display = "none";
+    // the VAR caption
+    const V = track.meta?.var, seg = String(fr.label ?? "").split(" ")[0];
+    if (V && seg.startsWith("var") && fr.t >= V.check - 0.3) {
+      const decided = fr.t >= V.decision;
+      const res = V.result === "no_goal" ? "NO GOAL" : "GOAL STANDS";
+      deco.varBox.style.display = "block";
+      deco.varBox.innerHTML = decided
+        ? `<div style="display:inline-block;background:${V.result === "no_goal" ? "#dc2626" : "#16a34a"};padding:10px 16px;border-radius:4px;font-size:26px;letter-spacing:1px">VAR DECISION: ${res}</div>`
+        : `<div style="display:inline-flex;align-items:center;gap:10px;background:rgba(10,14,22,0.85);padding:9px 14px;border-radius:4px;border-left:5px solid #38bdf8"><span style="color:#38bdf8">VAR</span><span>${fr.t >= V.review ? "ON-FIELD REVIEW" : "CHECKING: GOAL"}</span><span style="font-weight:600;color:#cbd5e1;font-size:15px">${V.reason ?? ""}</span></div>`;
+    } else deco.varBox.style.display = "none";
+  };
   /** Put every man exactly where the track says, playing exactly what it says. */
-  const pose = () => {
+  const pose = (camera?: any) => {
     if (!built) return;
     const fr = cur;
+    decorate(fr, camera);
     for (const b of built.bodies) {
       const m = byPid.get(b.who.id);
       if (!m) continue;
@@ -100,14 +214,22 @@ async function build(track: any) {
       }
     }
   };
+  // the back of the shirt (Harry, 17 Dec 2026: "name + number on back of kits"): his number and surname, in the
+  // kit's trim (people3d's own Style A name-over-number; the numbers are the game's, style3d/gameplay.ts)
+  const numTex = new Map<number, any>();
+  const backOf = (m: any) => {
+    if (m.number == null || track.shirtNames === false || !built) return { number: null, name: null };
+    if (!numTex.has(m.number)) numTex.set(m.number, numberTexture(built.THREE, m.number));
+    return { number: numTex.get(m.number), name: m.shirtName ?? null };
+  };
   const lookOf = (m: any) => {
     if (m.look.likeness) {
       const l = likenessLook(m.look.likeness, m.pid ?? m.id, { meshes: true, shapes: true });
-      return { skin: l.skin, hair: l.hair, kit: m.kit, number: null, hairCut: l.hairCut, browDark: l.browDark, hairMesh: l.hairMesh };
+      return { skin: l.skin, hair: l.hair, kit: m.kit, ...backOf(m), hairCut: l.hairCut, browDark: l.browDark, hairMesh: l.hairMesh };
     }
-    return { skin: m.look.skin, hair: m.look.hair, kit: m.kit, number: null, hairCut: m.look.hairCut, grey: m.look.grey };
+    return { skin: m.look.skin, hair: m.look.hair, kit: m.kit, ...backOf(m), hairCut: m.look.hairCut, grey: m.look.grey };
   };
-  const ownLook = (m: any) => !!(m.look.hairCut || m.look.grey || m.look.likeness);
+  const ownLook = (m: any) => !!(m.look.hairCut || m.look.grey || m.look.likeness || m.number != null);
   const ctrl = await createPlay3DScene(stage(), world, { kit: track.kits?.att, oppKit: track.kits?.def, keeperKit: track.kits?.gk, people } as any, {
     camera: "chase", bare: true, sharp: true, quality: track.tier ?? "high",
     rig: () => {
@@ -117,7 +239,7 @@ async function build(track: any) {
       const pos = cur.cam3 ? c.pos : P3(c.pos), look = cur.cam3 ? c.at : P3(c.at);
       return { pos: pos as any, look: look as any, heading: Math.atan2(look[2] - pos[2], look[0] - pos[0]), fov: c.fov, own: true };
     },
-    draw: (r: any, s: any, c: any) => { pose(); h.opts.draw(r, s, c); },
+    draw: (r: any, s: any, c: any) => { pose(c); h.opts.draw(r, s, c); },
     onBuilt: (ctx: any) => {
       built = ctx;
       h.opts.onBuilt(ctx);

@@ -15,7 +15,9 @@ the game's own 3D world (look H stadium). Nothing here changes a game file (one-
 |------|--------------|
 | `generate.mjs` | `makeMoment(spec)`, `trackOf(M)`, `specFromMoment(ev, m, clubs)` (from engine.mjs + moments.mjs) |
 | `lib.mjs` | maths, the clip database (measured joints), shapes, line-ups, likeness (`data/likeness.json`) |
-| `check.mjs` | the overlap check and the ball-contact check (`node check.mjs <track.json>`) |
+| `check.mjs` | the overlap check, the ball-contact check (saves too: the glove) and the motion check `checkMotion` (`node check.mjs <track.json>`) |
+| `motion-test.mjs` | no teleporting: the nine reel moments + N random ones, every man's top speed and jumps (`node motion-test.mjs 30`, must print 39/39) |
+| `broadcast-test.json`, `render-broadcast.sh`, `reel.mjs` | the ten-moment broadcast test reel (`.recordings/ucl-imperialism/broadcast-test/`) |
 | `run.mjs` | makes tracks: `node run.mjs builtin` (the test reel's nine) or `node run.mjs specs.json <dir> [ids]` |
 | `page/entry.ts`, `build-page.mjs` | the moves page: draws a track in look H (glue only) |
 | `film-moves.mjs` | films a track frame by frame; cameras from `../director.mjs` when it is there |
@@ -42,12 +44,32 @@ No goal: save (fingertip_over, low_dive, point_blank, one_on_one_spread, double_
 post_and_out_along_line, bar_down_not_in), offTheLine (slide_clear, header_clear, overhead_hook), openGoalMiss
 (skied, wide_from_2_yards, fell_over), red (two_footed_slide, studs_up, last_man_trip, elbow, second_yellow),
 shootout (scored, or `saved: true`). Left foot: `foot: "left"` (or likeness `foot`) plays the clip mirrored or `kick_l`.
+Since 17 Dec 2026: yellow (late_tackle, trip, shirt_pull: a booking, no red), injury (knock, collision: the man
+stays down, the referee waves, the physio (`id: "physio"`, `team: "staff"`) runs on, kneels, he gets up), var
+(goal_checked, penalty_checked: the goal, then everyone waits, the referee goes to the screen (`props`: a
+`monitor`), the decision; `decision: "goal" | "no_goal"` or seeded; `meta.var`).
+
+## How men move (no teleporting, Harry 17 Dec 2026)
+
+Every man starts where a footballer's run reaches his first job (`startOf`, `REACH_IN`), runs at most 8.6 m/s
+(`RUN.top`, the game's sprint at pace 100 is 8.2) with limited speeding up and slowing down (`RUN.acc`,
+`RUN.stop`), brakes into a strike to arrive at the clip's own pace, and joins every clip on a smooth curve (no
+jump in where he is or how fast he goes). A strike whose run-up starts where he cannot be has its run-up cut
+shorter (the contact keeps its time and place); a reaction that would start before he is there waits for him.
+`checkMotion` measures the drawn hips of every man every frame: fail over 9.5 m/s, or a jump (a change of
+speed beyond what the clip itself does). Measured 17 Dec: the nine reel moments + 30 random all pass (top
+8.6 m/s); a second seed (`node motion-test.mjs 40 other`) passes 47/49 (two clip joins at 87-91 m/s², well
+under the old teleports of thousands).
 
 ## Track format
 
 `{ id, fps, tod, kits, men: [{ id, pid, team: att|def|ref, role, name, club, slot, keeper, kit, look }], meta,
 beats: [{ t, kind, who, ... }], events: [{ t, type, who, ... }], frames: [{ t, ball: { x, y, z, vx, vy, vz, inNet },
-men: [{ id, team, role, x, y, z, facing, clip, clipT, blend?, rx, ry, rz, mirror?, card? }] }] }`.
+men: [{ id, team, role, x, y, z, facing, clip, clipT, blend?, rx, ry, rz, mirror?, card? }] }], props? }`.
+Men also carry `number` (shirt number, by position: GK 1, RB 2, LB 3, CB 4/5, DM 6, RW 7, CM 8, ST 9, AM 10,
+LW 11) and `shirtName` (his surname), which the page prints on the back of the shirt. Page switches on the
+track: `vivid: false` (the plain look H grade), `shirtNames: false`, `nameTag: false` (or `?tag=0`),
+`ballGlow: false`.
 Pitch metres: x across (goal centre 34), y along (the attacked goal at y = 0), z up. Facing is a pitch angle.
 
 ## Shared with the game

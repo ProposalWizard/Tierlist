@@ -127,6 +127,12 @@ export interface RealLookOptions {
    * was way too much"): bloom nearly off, half the contrast and vignette, a touch less saturation, half the LUT.
    */
   clean?: boolean;
+  /**
+   * The vivid look (Harry, 17 Dec 2026: "colours are dull"; "if people love this style we should have it in game"):
+   * stronger colour and contrast, brighter kits and a crowd in club colours. A named look, off by default: the UCL
+   * video uses it; in the game only on a test page (play3dH reads ?look=vivid on a /star-*-dev page).
+   */
+  vivid?: boolean;
 }
 
 /** Bright's grass: the look's own two mown shades, much lighter and a little fresher. */
@@ -317,6 +323,7 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
   }
   const arena: Arena | null = withArena ? buildArena(T, tier, { crowd: crowdTex, led: ledTex }, { colours: o.colours, merge: (bgu as any)?.mergeGeometries }) : null;
   if (arena) root.add(arena.group);
+  if (arena && o.vivid) arena.setVivid?.(true);
   // the crowd keeps a neutral, lifted shade under the baked light (lib/star/look/bakedLight.ts)
   arena?.group.traverse((x: any) => { if (x.name === "h-crowd" && x.material) x.material.userData.bakeNeutral = true; });
   // Texture pack Cartoon: the stadium in flat cel bands, its own colours, no photo textures. The crowd
@@ -636,14 +643,16 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
       };
       // the goal end sits at the top of the screen, where the vignette is darkest: a lighter vignette in Real and Light
       const cleanG = (g: typeof g0) => (o.clean ? { ...g, bloom: g.bloom * 0.12, bloomThresh: Math.max(g.bloomThresh, 1.8), contrast: 1 + (g.contrast - 1) * 0.4, sat: g.sat * 0.94, vignette: g.vignette * 0.3, lutAmt: g.lutAmt * 0.5 } : g);
-      post.render(sc, camera, cleanG(spec ? packGrade(g0, spec.grade)
+      // vivid: richer colour (kits, grass, crowd), a firmer contrast curve, darks held down, little bloom or vignette
+      const vividG = (g: typeof g0) => (o.vivid ? { ...g, exposure: g.exposure * 1.06, sat: g.sat * 1.3, contrast: Math.max(1.1, 1 + (g.contrast - 1) * 1.25), bloom: g.bloom * 0.5, vignette: g.vignette * 0.4, lift: g.lift.map((v) => v * 0.6) as [number, number, number], lutAmt: g.lutAmt * 0.7 } : g);
+      post.render(sc, camera, vividG(cleanG(spec ? packGrade(g0, spec.grade)
         : pack === "real" ? { ...g0, vignette: g0.vignette * 0.5 }
         // Bright: a lighter picture, the darks lifted, a touch less contrast and vignette
         // Light: half of Bright's lift
         : light ? { ...g0, exposure: g0.exposure * 1.025, contrast: 1 + (g0.contrast - 1) * 0.88, tint: g0.tint.map((t) => 1 + (t - 1) * 0.7) as [number, number, number], lift: [g0.lift[0] + 0.005, g0.lift[1] + 0.006, g0.lift[2] + 0.006] as [number, number, number], vignette: g0.vignette * 0.45 }
         : bright ? { ...g0, exposure: g0.exposure * 1.05, contrast: 1 + (g0.contrast - 1) * 0.75, tint: g0.tint.map((t) => 1 + (t - 1) * 0.4) as [number, number, number], lift: [g0.lift[0] + 0.01, g0.lift[1] + 0.012, g0.lift[2] + 0.012] as [number, number, number], vignette: g0.vignette * 0.4 }
         // Cartoon: no broadcast grade (no colour LUT, curve, tint or vignette); clean bright colours
-        : { ...g0, exposure: g0.exposure, bloom: g0.bloom * 0.3, contrast: 1, sat: 1.12, tint: [1, 1, 1] as [number, number, number], lift: [0, 0, 0] as [number, number, number], vignette: 0, lutAmt: 0, sharpen: 0 }));
+        : { ...g0, exposure: g0.exposure, bloom: g0.bloom * 0.3, contrast: 1, sat: 1.12, tint: [1, 1, 1] as [number, number, number], lift: [0, 0, 0] as [number, number, number], vignette: 0, lutAmt: 0, sharpen: 0 })));
       renderer.shadowMap.autoUpdate = true;
       // dev builds: the look-tuner re-draws this same frame after turning a dial
       if (!last) {

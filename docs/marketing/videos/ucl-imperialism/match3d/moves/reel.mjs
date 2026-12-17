@@ -4,10 +4,16 @@
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 const T = "/home/user/Tierlist/.recordings/ucl-imperialism";
-const OUT = `${T}/moves-test`;
+// --out=<dir> (frames in <dir>/<id>/, the reel and sheet in <dir>), --tracks=<dir> (the moments' tracks)
+const flag = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
+const OUT = flag("out", `${T}/moves-test`), TRACKS = flag("tracks", `${T}/moves-cache/tracks`);
 const NAMES = { "left-foot": "Left-foot finish", finesse: "Finesse curl", "long-shot": "Long shot (35 yd)", "diving-header": "Diving header",
-  bicycle: "Bicycle kick", "own-goal": "Own goal (deflection)", "big-save": "Big save (fingertip over)", woodwork: "Off the post", "red-card": "Sliding tackle, red card" };
-const ids = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(NAMES);
+  bicycle: "Bicycle kick", "own-goal": "Own goal (deflection)", "big-save": "Big save (fingertip over)", woodwork: "Off the post", "red-card": "Sliding tackle, red card",
+  "bt-save-fingertip": "Save: fingertip over (GoPro, save cam)", "bt-save-low": "Save: low dive", "bt-var": "VAR check: no goal", "bt-injury": "Injury: physio on",
+  "bt-yellow": "Late tackle: yellow (ref cam)", "bt-header": "Diving header (net see-through)", "bt-long": "Long shot (net cam, ball trail)", "bt-left": "Left foot (no teleport)",
+  "bt-finesse": "Finesse (names on shirts)", "bt-red": "Red card (ref cam)" };
+const pos = process.argv.slice(2).filter((a) => !a.startsWith("--"));
+const ids = pos.length ? pos : Object.keys(NAMES).filter((k) => !k.startsWith("bt-"));
 const ff = (a) => execFileSync("ffmpeg", ["-loglevel", "error", "-y", ...a], { stdio: "inherit" });
 const FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf";
 const segs = [], stills = [];
@@ -28,14 +34,14 @@ for (const id of ids) {
   ff(["-framerate", "15", "-i", `${dir}/f%04d.jpg`, "-vf", vf, "-c:v", "libx264", "-crf", "22", "-preset", "medium", "-r", "15", seg]);
   segs.push(seg);
   // stills: from the live part, by the track's beats
-  const tr = JSON.parse(fs.readFileSync(`${T}/moves-cache/tracks/${id}.json`, "utf8"));
+  const tr = JSON.parse(fs.readFileSync(`${TRACKS}/${id}.json`, "utf8"));
   // segment frame ranges in the frame files
   let base = 0; const segAt = film.segments.map((sg) => { const r = { ...sg, base }; base += sg.frames; return r; });
   const idx = (sg, t) => sg.base + Math.max(0, Math.min(sg.frames - 1, Math.round(((t - sg.t0) / sg.speed) * 15)));
   const typeAt = (sg, i) => sg.shots.find((x) => i - sg.base >= x.f0 && i - sg.base < x.f1)?.type;
   const live = segAt[0], rep = segAt.find((x) => x.kind === "replay") ?? live;
   const key = tr.beats.find((b) => ["shot", "header", "contact", "foul"].includes(b.kind))?.t ?? 3;
-  const after = tr.beats.find((b) => ["goal", "save", "miss", "card"].includes(b.kind) && b.t >= key)?.t ?? key + 1;
+  const after = tr.beats.find((b) => ["goal", "save", "miss", "card", "var_decision", "injury"].includes(b.kind) && b.t >= key)?.t ?? key + 1;
   const ok = (sg, i) => !["crowd", "keeperPov"].includes(typeAt(sg, i));
   const pickLive = (t) => { let i = idx(live, t); for (let k = 0; k < 40 && !ok(live, i) && i > live.base; k++) i--; return i; };
   const picks = [["build-up", pickLive(Math.max(0.5, key - 2.2))], ["strike (replay)", idx(rep, Math.max(rep.t0, Math.min(rep.t1, key)))], ["after", pickLive(after + 0.6)], ["end", pickLive(live.t1 - 0.3)]];
