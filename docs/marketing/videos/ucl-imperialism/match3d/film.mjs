@@ -17,7 +17,7 @@ const probe = flag("probe", "");
 fs.mkdirSync(out, { recursive: true });
 const T0 = Date.now();
 const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
-const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
+const ctx = await browser.newContext({ viewport: { width: +flag("w", "1920"), height: +flag("h", "1080") }, deviceScaleFactor: 1 }); // --w=960 --h=540 to iterate
 await ctx.addInitScript(() => {
   const real = performance.now.bind(performance);
   window.__virt = null;
@@ -74,6 +74,12 @@ await page.evaluate(([patterns, band]) => {
         if (m) for (const x of Array.isArray(m) ? m : [m]) {
           if (x.clippingPlanes && x.clippingPlanes.length) { x.clippingPlanes = null; x.needsUpdate = true; }
           patch(x);
+          // director.mjs close-ups: the post pass's soft focus moved onto the subject's distance (cam.dof), else the game's own
+          if (x.uniforms && x.uniforms.dofNear) {
+            const u = x.uniforms, d = window.__cam.dof;
+            if (!x.__dof0) x.__dof0 = [u.dof.value, u.dofNear.value, u.dofFar.value];
+            [u.dof.value, u.dofNear.value, u.dofFar.value] = d ? [d.amount, d.near, d.far] : x.__dof0;
+          }
           const u = x.__u;
           if (u && u.uPattern && u.uShirt) {
             const p = pats.find((q) => near(q.c, u.uShirt.value));
