@@ -1,0 +1,116 @@
+// Film a moment track (generate.mts) on the moves page (page/entry.ts, bundled by build-page.mjs), frame by frame,
+// in software GL. Serves the page and the game's public/ files itself (no other server needed).
+//
+//   node film-moves.mjs <track.json> <out-dir> [--w=960 --h=540] [--from=0 --to=N] [--every=1] [--tier=high]
+//   node film-moves.mjs --measure <clipdb.json> [--extra=<clips.glb>]   every clip's joints on one body (clipdb)
+// A frame already on disk is skipped, so re-runs resume. Frames: <out-dir>/f0000.jpg ...
+import { createRequire } from "node:module";
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+const require = createRequire("/home/user/Tierlist/package.json");
+const { chromium } = require("playwright");
+const WWW = "/home/user/Tierlist/.recordings/ucl-imperialism/moves-www";
+const PUB = "/home/user/Tierlist/public";
+const flag = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
+const args = process.argv.slice(2).filter((a) => !a.startsWith("--"));
+const measure = process.argv.includes("--measure");
+
+const types = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".glb": "model/gltf-binary", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".json": "application/json", ".ktx2": "image/ktx2", ".mp3": "audio/mpeg" };
+const extraFiles = {};
+const server = http.createServer((req, res) => {
+  const p = decodeURIComponent(new URL(req.url, "http://x").pathname);
+  const f = extraFiles[p] ?? (p.startsWith("/star/") || p.startsWith("/shop/") ? path.join(PUB, p) : path.join(WWW, p === "/" ? "index.html" : p));
+  fs.stat(f, (e, st) => {
+    if (e || !st.isFile()) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { "content-type": types[path.extname(f)] || "application/octet-stream", "content-length": st.size, "cache-control": "no-store" });
+    fs.createReadStream(f).pipe(res);
+  });
+});
+await new Promise((r) => server.listen(0, r));
+const port = server.address().port;
+const extra = flag("extra", "");
+if (extra) extraFiles["/extra/clips.glb"] = extra;
+
+const T0 = Date.now();
+const W = +flag("w", "960"), H = +flag("h", "540");
+const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+await ctx.addInitScript(() => { localStorage.setItem("star-look-3d-camera", "new"); });
+const page = await ctx.newPage();
+page.on("pageerror", (e) => console.log("pageerror", String(e).slice(0, 300)));
+page.on("console", (m) => { if (m.type() === "error") console.log("console", m.text().slice(0, 200)); });
+await page.goto(`http://localhost:${port}/index.html?gov=0&tod=night`);
+
+if (measure) {
+  const db = await page.evaluate((u) => window.__moves.measure(u), extra ? "/extra/clips.glb" : undefined);
+  fs.writeFileSync(args[0], JSON.stringify(db));
+  console.log("clips", Object.keys(db.clips).length, "bones", db.bones.join(","), `${((Date.now() - T0) / 1000).toFixed(0)} s`);
+  await browser.close(); server.close(); process.exit(0);
+}
+
+const [trackFile, out] = args;
+const track = JSON.parse(fs.readFileSync(trackFile, "utf8"));
+if (track.extraClipsFile) { extraFiles["/extra/clips.glb"] = track.extraClipsFile; track.extraClips = "/extra/clips.glb"; }
+track.tier = flag("tier", track.tier ?? "high");
+fs.mkdirSync(out, { recursive: true });
+// The cameras: the director's shot list (../director.mjs, another builder's) when it is there, else the page's plain
+// default view. The director can ask for any time (slow-motion replays), so track frames are blended between the two
+// nearest. --segs=live,replay1 picks segments; --fps sets the film rate.
+const FPS = +flag("fps", "15");
+let film = null;
+try { const D = await import("../director.mjs"); film = D.shotsFor(track, { fps: FPS, seed: flag("seed", "moves") }); } catch (e) { console.log("no director, plain camera:", String(e).slice(0, 120)); }
+const lerp = (a, b, k) => a + (b - a) * k;
+const lerpAng = (a, b, k) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return a + d * k; };
+function frameAt(t) {
+  const F = track.frames, dt = F[1].t - F[0].t;
+  const f = Math.max(0, Math.min(F.length - 1.0001, t / dt)), i = Math.floor(f), k = f - i;
+  const A = F[i], B = F[i + 1] ?? A;
+  if (k < 1e-3) return A;
+  const byB = Object.fromEntries(B.men.map((m) => [m.id, m]));
+  const men = A.men.map((a) => {
+    const b = byB[a.id]; if (!b) return a;
+    const m = { ...a };
+    for (const key of ["x", "y", "z", "rx", "ry", "rz"]) if (a[key] != null && b[key] != null) m[key] = lerp(a[key], b[key], k);
+    m.facing = lerpAng(a.facing, b.facing, k);
+    if (a.clip === b.clip && b.clipT >= a.clipT && b.clipT - a.clipT < 0.5) m.clipT = lerp(a.clipT, b.clipT, k);
+    if (a.blend && b.blend && a.blend.clip === b.blend.clip) m.blend = { ...a.blend, w: lerp(a.blend.w, b.blend.w, k) };
+    return m;
+  });
+  const ball = {}; for (const key of Object.keys(A.ball)) ball[key] = typeof A.ball[key] === "number" ? lerp(A.ball[key], B.ball[key], k) : A.ball[key];
+  return { t, men, ball };
+}
+const want = flag("segs", "all");
+const render = [];
+if (film) {
+  for (const sg of film.segments) {
+    if (want !== "all" && !want.split(",").includes(sg.name)) continue;
+    for (const fr of sg.frames) render.push({ ...frameAt(fr.t), cam3: fr.cam, label: `${sg.name} ${sg.shots[fr.shot]?.type ?? ""}` });
+  }
+  fs.writeFileSync(`${out}/film.json`, JSON.stringify({ ...film, segments: film.segments.map((s) => ({ ...s, frames: s.frames.length })) }, null, 1));
+} else {
+  const T = track.frames.at(-1).t;
+  for (let t = 0; t <= T; t += 1 / FPS) render.push({ ...frameAt(t), label: "plain" });
+}
+console.log(`${render.length} frames to film at ${FPS} fps (${film ? film.segments.map((s) => `${s.name} ${s.frames.length}`).join(", ") : "plain"})`);
+track.frames = render;
+track.fps = FPS;
+await page.evaluate((t) => { window.__track = t; }, track);
+const info = await page.evaluate(() => window.__moves.boot());
+if (info.missing.length) console.log("clips missing on the body (shown as idle):", info.missing.join(", "));
+await page.waitForTimeout(+flag("settle", "4000"));
+console.log(`ready in ${((Date.now() - T0) / 1000).toFixed(0)} s`);
+const A0 = +flag("from", "0"), A1 = Math.min(track.frames.length, +flag("to", String(track.frames.length))), every = +flag("every", "1");
+const t1 = Date.now();
+let n = 0;
+for (let i = A0; i < A1; i++) {
+  const f = `${out}/f${String(i).padStart(4, "0")}.jpg`;
+  if ((i - A0) % every || fs.existsSync(f)) continue;
+  await page.evaluate((i) => window.__moves.frame(i), i);
+  await page.screenshot({ path: f, type: "jpeg", quality: 90, timeout: 240000 });
+  n++;
+  if (n % 10 === 0) console.log("wrote", f, `${((Date.now() - t1) / 1000).toFixed(0)} s`);
+}
+console.log(`done ${n} frames in ${((Date.now() - t1) / 1000).toFixed(0)} s (${n ? ((Date.now() - t1) / 1000 / n).toFixed(1) : 0} s/frame, + load ${((t1 - T0) / 1000).toFixed(0)} s)`);
+await browser.close();
+server.close();
