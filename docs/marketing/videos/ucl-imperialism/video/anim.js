@@ -157,6 +157,7 @@ window.drawOne = async (base, assets, d) => {
   SCR[d.scr](stage, d);
   if (d.scr !== "bug" && d.scr !== "nbar" && !d.noMarks) marks(stage, { cam: d.cam, camLeft: d.scr === "lineup" || d.camLeft });   // line-ups: the facecam sits bottom-left, off the ratings
   await Promise.all([...document.images].map(i => i.decode().catch(() => 0)));
+  fitNames(stage, BASE.cells.map(c => c.short));   // long side names shrink to fit (style/lib.js); names that fit are untouched
   if (d.scr === "board" && S?.moment) { const f = S.cells[S.moment.fromLand]?._scr, t = S.cells[S.moment.targetLand]?._scr; return { from: f ? [f.x, f.y] : null, to: t ? [t.x, t.y] : null }; }
   return null;
 };

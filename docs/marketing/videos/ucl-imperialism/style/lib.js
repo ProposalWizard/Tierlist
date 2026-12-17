@@ -12,6 +12,42 @@ const desat = (h, t) => mix(h, grey(h), t);
 const rgba = (h, a) => `rgba(${hx(h).join(",")},${a})`;
 const ink = h => luma(h) > 0.62 ? "#10131a" : "#ffffff";
 const html = (el, h) => { el.insertAdjacentHTML("beforeend", h); return el.lastElementChild; };
+// Side names that do not fit their box (PL Past & Present: "BOURNEMOUTH PRESENT", 19 letters). A name counts as not
+// fitting when its text runs past its own box, past a clipping parent or the 1920x1080 frame, or under the facecam
+// box. Then the font steps down to 60%; still too long, it may take two lines. A name that fits (every UCL name, 17 Dec)
+// is never touched, so those frames stay exactly as they were.
+function fitNames(stage, names) {
+  const want = new Set(names.filter(Boolean).map(n => n.toUpperCase()));
+  // a score ("2-3") squeezed onto two lines by long names beside it stays on one line (one-line scores are unchanged)
+  for (const e of stage.querySelectorAll("*")) if (!e.children.length && /^\d+\s*[-–]\s*\d+$/.test(e.textContent.trim()) && e.getBoundingClientRect().height > parseFloat(getComputedStyle(e).fontSize) * 1.6) e.style.whiteSpace = "nowrap";
+  const sr = stage.getBoundingClientRect();
+  const cams = [...stage.querySelectorAll("div")].filter(e => !e.children.length && e.textContent.trim() === "FACECAM").map(e => e.closest(".abs")).filter(Boolean).map(e => e.getBoundingClientRect());
+  const hit = (a, b) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
+  const els = [...stage.querySelectorAll("*")].filter(e => want.has(e.textContent.trim().toUpperCase()) && ![...e.children].some(c => want.has(c.textContent.trim().toUpperCase())));
+  for (const el of els) {
+    if (el.closest(".abs") && cams.length && cams.some(c => { const r = el.closest(".abs").getBoundingClientRect(); return r.width < 300 && hit(r, c); })) continue;   // inside the facecam box itself
+    let clip = sr; for (let p = el.parentElement; p && p !== stage; p = p.parentElement) { const o = getComputedStyle(p); if (o.overflow !== "visible" || o.overflowX !== "visible") { clip = p.getBoundingClientRect(); break; } }
+    const long = el.textContent.trim().length > 12;   // longer than any UCL name: keep it on one line if it can be (a wrapped name squeezes the score beside it)
+    const oneLine = () => !long || el.getBoundingClientRect().height < parseFloat(getComputedStyle(el).fontSize) * 1.6;
+    const fits = () => { const r = el.getBoundingClientRect();
+      return oneLine() && el.scrollWidth <= el.clientWidth + 1 && r.left >= clip.left - 1 && r.right <= clip.right + 1 && r.top >= clip.top - 1 && r.bottom <= clip.bottom + 1 && r.right <= sr.right && !cams.some(c => hit(r, c)); };
+    if (fits()) continue;
+    const fs0 = parseFloat(getComputedStyle(el).fontSize), lh = getComputedStyle(el).lineHeight;
+    let ok = false;
+    for (let k = 0.95; k >= 0.6 - 1e-9 && !ok; k -= 0.05) { el.style.fontSize = (fs0 * k).toFixed(1) + "px"; el.style.whiteSpace = "nowrap"; ok = fits(); }
+    const fits2 = () => { const r = el.getBoundingClientRect(); return el.scrollWidth <= el.clientWidth + 1 && r.left >= clip.left - 1 && r.right <= clip.right + 1 && r.right <= sr.right && !cams.some(c => hit(r, c)); };
+    for (let k = 0.85; k >= 0.6 - 1e-9 && !ok; k -= 0.05) { el.style.fontSize = (fs0 * k).toFixed(1) + "px"; el.style.whiteSpace = "normal"; el.style.lineHeight = "1.02"; ok = fits2() && el.getBoundingClientRect().height <= fs0 * k * 2.2; }
+    if (!ok) { el.style.fontSize = (fs0 * 0.6).toFixed(1) + "px"; el.style.whiteSpace = "normal"; el.style.lineHeight = "1.02"; }
+  }
+  const lines = [...stage.querySelectorAll("div")].filter(e => { const t = e.textContent.trim().toUpperCase(); return t.length <= 45 && !want.has(t) && [...want].some(n => t.includes(n)) && [...e.children].every(c => /^(SPAN|B|I)$/.test(c.tagName)); });
+  for (const el of lines) {
+    const out = () => { const g = document.createRange(); g.selectNodeContents(el); const r = g.getBoundingClientRect();   // the text itself, not its full-width box
+      return r.right > sr.right + 1 || cams.some(c => hit(r, c)) || el.scrollWidth > el.clientWidth + 1; };
+    if (!out()) continue;
+    const fs0 = parseFloat(getComputedStyle(el).fontSize);
+    for (let k = 0.95; k >= 0.6 - 1e-9; k -= 0.05) { el.style.fontSize = (fs0 * k).toFixed(1) + "px"; if (!out()) break; }
+  }
+}
 function rng(a) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const club = id => S.cells[id];
 const ownerOf = land => S.moment.owner[land];

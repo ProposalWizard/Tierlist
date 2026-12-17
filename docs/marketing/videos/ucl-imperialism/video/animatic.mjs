@@ -42,7 +42,7 @@ function shotsOf(s) {
     }
     case "call": return [[still(`call-${s.id}`, { scr: "call", prompt: s.prompt, cut: s.cut, snap: g && s.tag !== "winner" ? sn : null }), T]];
     case "react": return [[still(`call-${s.id}`, { scr: "call", react: true, prompt: s.prompt, cut: s.cut }), T]];
-    case "wild": return [[still(`wild-${g}`, { scr: "text", bg: "stad", head: "WILDCARD", body: `${short(e.att)} were knocked out. One match to win their home city back from ${short(e.def)}.`, badges: [e.att, e.def] }), T]];
+    case "wild": return [[still(`wild-${g}`, { scr: "text", bg: "stad", head: "WILDCARD", body: `${short(e.att)} were knocked out. One match to win their ${CFG.home || "home city"} back from ${short(e.def)}.`, badges: [e.att, e.def] }), T]];
     case "wheel": {   // a smooth spin that eases out (ease-out cubic), 2.5 turns, then lands; one still per ~1/15 s of spin
       const spin = T * 0.6, N = Math.max(8, Math.min(30, Math.round(spin * 15))), sh = [];
       for (let i = 0; i < N; i++) { const u = i / N, o = Math.round(900 * (1 - u) ** 3); if (o < 1) break; sh.push([still(`wheel-${g}-${o}`, { scr: "wheel", snap: sn, spin: o, wild: !!e.wildcard, cam }), spin / N]); }

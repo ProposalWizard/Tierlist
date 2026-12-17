@@ -34,6 +34,7 @@ function patchPlan(plan) {
     if (s.kind === "title") s.label = "Title: Premier League Past & Present Imperialism";
     if (s.kind === "rule") { const [h, b] = RULES[r++] || [s.head, s.body]; s.head = h; s.body = b; s.label = `Rules: ${h}`; }
     if (s.kind === "call" && s.tag === "pre-war") s.prompt = "Before a ball is kicked: who wins it all? Pick one side, Past or Present, and one dark horse.";
+    if (s.kind === "wild") s.label = s.label.replace("home city", "home ground");
     if (s.kind === "winner") s.label = `WINNER: ${sh(run.champion)}`;
     if (s.prompt) s.prompt = s.prompt.replace(/^8 clubs left/, "8 sides left");
   }
@@ -76,6 +77,7 @@ export default {
   tag: LOCKED ? "" : "PRACTICE WAR — NOT THE REAL RESULT",
   clean: LOCKED,
   patchPlan,
+  home: "home ground",   // the wildcard card: "One match to win their home ground back"
   // the opening lights up these pairs in turn: a club's Past and Present side by side
   hookPairs: [["Man United Past", "Man United Present"], ["Arsenal Past", "Arsenal Present"], ["Liverpool Past", "Liverpool Present"], ["Chelsea Past", "Chelsea Present"], ["Man City Past", "Man City Present"]],
   guideWords: [["UCL Imperialism recording guide", "PL Past & Present Imperialism recording guide"],
