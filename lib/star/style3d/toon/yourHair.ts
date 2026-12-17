@@ -29,7 +29,7 @@ function loader(): Promise<any> {
 type Held = Person3D & { yourHair?: ToonHairOn | null; yourHairWant?: ToonHair | null };
 const ON = { get: (p: Person3D) => (p as Held).yourHair ?? undefined, set: (p: Person3D, h: ToonHairOn) => { (p as Held).yourHair = h; }, delete: (p: Person3D) => { (p as Held).yourHair = null; } };
 const WANT = { get: (p: Person3D) => (p as Held).yourHairWant, set: (p: Person3D, s: ToonHair | null) => { (p as Held).yourHairWant = s; } };
-/** The hair your player wears (null before it has loaded, or with no modelled style). */
+/** The modelled hair this body wears (yours, or a likeness's; null before it has loaded, or with no modelled style). */
 export const yourHairOf = (p: Person3D): ToonHairOn | null => ON.get(p) ?? null;
 
 /**
@@ -37,6 +37,16 @@ export const yourHairOf = (p: Person3D): ToonHairOn | null => ON.get(p) ?? null;
  * null (no style, or a head it does not fit). A second call with another style takes the first one off.
  */
 export async function wearYourHair(T: any, p: Person3D, style: ToonHair | undefined = toonYou().hairLook?.mesh): Promise<ToonHairOn | null> {
+  const h = await wearHairOn(T, p, style ?? null);
+  if (h) h.mesh.userData.yourHair = true;
+  return h;
+}
+
+/**
+ * Any person's modelled hairstyle (people3d.ts dressPerson3d with `hairMesh`: a footballer's likeness,
+ * lib/star/people/likeness.ts). null takes it off. Same rules as yours: one head of hair per body, the last ask wins.
+ */
+export async function wearHairOn(T: any, p: Person3D, style: ToonHair | null): Promise<ToonHairOn | null> {
   WANT.set(p, style ?? null);
   const had = ON.get(p);
   if (had && had.hair === style) return had;
@@ -48,7 +58,7 @@ export async function wearYourHair(T: any, p: Person3D, style: ToonHair | undefi
   if (now && now.hair === style) return now;
   now?.dispose();
   const h = addToonHair(T, p, g, style);
-  if (h) { ON.set(p, h); h.mesh.userData.yourHair = true; } else ON.delete(p);
+  if (h) ON.set(p, h); else ON.delete(p);
   return h;
 }
 

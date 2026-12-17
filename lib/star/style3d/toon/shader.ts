@@ -826,6 +826,23 @@ ${(T.ShaderChunk as Record<string, string>).map_fragment.replace("texture2D( map
     vec3 hSun = uSmall.x > 0.5 ? vec3(mix(0.45, 1.0, smoothstep(0.2 - hW, 0.2 + hW, hSd))) : toonStep(hSd);
     vec3 hl = diffuseColor.rgb * RECIPROCAL_PI * (hemi + hSun * ${v3(HOME_SUN)} * ${HOME_LIGHT.sun.toFixed(2)});
     hl += (1.0 - uSmall.x) * step(0.72, tnF) * step(0.42, hSd) * 0.42 * vec3(1.0, 0.75, 0.45) * diffuseColor.rgb;
+    // TOON_DARK_SKIN under the Home light too (17 Dec 2026, the story work's dark-skin fix ported to the match men:
+    // before, this branch replaced the light and dropped it, so the darkest tones drew as one flat shape). The same
+    // sheen and warm edge, from this branch's own light level; softer on a far, small man (flat cel, 35 px).
+    if (uDarkSkin.w > 0.0 && tnSkin > 0.5) {
+      const vec3 hdY = vec3(0.2126, 0.7152, 0.0722);
+      float hdK = (1.0 - smoothstep(${TOON_DARK_SKIN.from.toFixed(3)}, ${TOON_DARK_SKIN.to.toFixed(3)}, dot(uSkinTone, hdY))) * uDarkSkin.w * (1.0 - 0.6 * uSmall.x);
+      if (hdK > 0.0) {
+        vec3 hdV = normalize(vViewPosition);
+        float hdNv = clamp(dot(normal, hdV), 0.0, 1.0);
+        float hdSheen = pow(clamp(dot(normal, normalize(hdV + upV * 0.85)), 0.0, 1.0), 5.0);
+        float hdEdge = pow(1.0 - hdNv, 2.5) * smoothstep(-0.3, 0.5, dot(normal, upV));
+        float hdE = dot(hemi + hSun * ${v3(HOME_SUN)} * ${HOME_LIGHT.sun.toFixed(2)}, vec3(0.3333)) * RECIPROCAL_PI;
+        vec3 hdHue = uSkinTone / max(dot(uSkinTone, hdY), 1e-4);
+        vec3 hdWarm = mix(vec3(1.0, 0.86, 0.74), hdHue * vec3(1.0, 0.95, 0.9), 0.55);
+        hl += hdK * hdE * (uDarkSkin.x * hdSheen + uDarkSkin.y * hdEdge) * hdWarm * RECIPROCAL_PI * 3.0;
+      }
+    }
     hl *= 1.0 - 0.72 * smoothstep(0.80, 0.94, tnF) * uHome.y;
     outgoingLight = min(hl, vec3(uHome.z));
   }

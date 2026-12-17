@@ -49,6 +49,7 @@ import { toonProportions, warpToonBody, type ToonPropId } from "./style3d/toon/p
 import { SMALL_INK } from "./style3d/smallMen";
 import { PHOTO_FACES } from "./faceStyle";
 import { kitPatternFor, KIT_PATTERN_CODE, type KitPattern } from "./style3d/toon/kitPattern";
+import type { ToonHair } from "./style3d/toon/hairStyles";
 import { relaxIdleArms, IDLE_POSTURE_CLIPS, RELAXED_FINGERS_DEG } from "./three3d/runPosture";
 import { bootWorn, bootLookFromWorn } from "./wearables";
 
@@ -212,6 +213,11 @@ export interface PersonLook {
   hairCut?: { scalp?: number; beard?: number; stubble?: number; pattern?: number };
   /** Style A: how much darker than the hair the brows are drawn (0 as the hair … 0.6; a grey-haired man keeps brows that read). */
   browDark?: number;
+  /**
+   * Style A: a modelled hairstyle worn on his close-cut head (style3d/toon/hairStyles.ts; a footballer's likeness,
+   * lib/star/people/likeness.ts), put on when its file is in. null takes one off. Unset: whatever he has stays.
+   */
+  hairMesh?: ToonHair | null;
 }
 
 // ── Loading ───────────────────────────────────────────────────────────────
@@ -1040,6 +1046,11 @@ export function dressPerson3d(T: Three, p: Person3D, look: PersonLook) {
   // your barber's cut and beard step (toonYou().hairLook) wherever a scene dresses you without naming a haircut
   const hc = look.hairCut ?? (p.you && p.toonHead && toonYou().hairLook?.head === p.toonHead ? toonYou().hairLook!.cut : undefined);
   if (u.uHairCut) u.uHairCut.value.set(hc?.scalp ?? 0, hc?.beard ?? 0, hc?.stubble ?? 0, hc?.pattern ?? 0);
+  // a modelled hairstyle (a likeness): loaded once per page, worn on this body (yourHair.ts wearHairOn)
+  if (look.hairMesh !== undefined && p.toonHead && !p.you) {
+    const style = look.hairMesh;
+    void import("./style3d/toon/yourHair").then((m) => m.wearHairOn(T, p, style)).catch((e) => console.error("hair", e));
+  }
   if (u.uBadgeOn) {
     u.uBadgeOn.value = look.badge ? 2 : 1;
     if (look.badge) u.uBadge.value = look.badge;

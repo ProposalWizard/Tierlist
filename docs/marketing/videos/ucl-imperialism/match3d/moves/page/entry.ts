@@ -17,6 +17,7 @@ import { World } from "@/lib/star/play3d/world";
 import { makePlayer } from "@/lib/star/play3d/player";
 import { addClips } from "@/lib/star/three3d/footballAnims";
 import { dressPerson3d } from "@/lib/star/people3d";
+import { likenessLook } from "@/lib/star/people/likeness";
 import { withMeshopt } from "@/lib/star/three3d/meshopt";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
@@ -42,8 +43,10 @@ async function build(track: any) {
   const world = new World({ seed: 1, players, rules: { id: "moves", finished: () => false } as any });
   (world as any).advance = () => { /* the track says everything */ };
   const people: Record<string, any> = {};
-  men.forEach((m, i) => { people[players[i].id] = { skin: m.look.skin, hair: m.look.hair, hairStyle: "short", kit: m.kit }; });
-  const h = await play3dH(world, { tod: track.tod ?? "night", colours: { home: track.kits?.att?.shirt ?? "#ffffff", home2: track.kits?.att?.shorts ?? "#111111", away: track.kits?.def?.shirt ?? "#1d4ed8" } as any, focus: { x: 0, z: 30 } });
+  // the likeness hook: a man with data/likeness.json words gets the game's own look for them (lib/star/people/likeness.ts:
+  // head, modelled hair, beard, skin), worked out in the scene; without them, the plain look lib.mjs gave him
+  men.forEach((m, i) => { people[players[i].id] = { skin: m.look.skin, hair: m.look.hair, hairStyle: "short", kit: m.kit, likeness: m.look.likeness ?? undefined }; });
+  const h = await play3dH(world, { tod: track.tod ?? "night", colours: { home: track.crowd ?? track.kits?.att?.shirt ?? "#ffffff", home2: track.kits?.att?.shorts ?? "#111111", away: track.kits?.def?.shirt ?? "#1d4ed8" } as any, focus: { x: 0, z: 30 } });
   const loader: any = new GLTFLoader();
   await withMeshopt(loader);
   const extra: any = track.extraClips ? await new Promise((res, rej) => loader.load(track.extraClips, res, undefined, rej)).catch((e) => { console.error("extra clips", e); return null; }) : null;
@@ -97,7 +100,14 @@ async function build(track: any) {
       }
     }
   };
-  const lookOf = (m: any) => ({ skin: m.look.skin, hair: m.look.hair, kit: m.kit, number: null, hairCut: m.look.hairCut, grey: m.look.grey });
+  const lookOf = (m: any) => {
+    if (m.look.likeness) {
+      const l = likenessLook(m.look.likeness, m.pid ?? m.id, { meshes: true, shapes: true });
+      return { skin: l.skin, hair: l.hair, kit: m.kit, number: null, hairCut: l.hairCut, browDark: l.browDark, hairMesh: l.hairMesh };
+    }
+    return { skin: m.look.skin, hair: m.look.hair, kit: m.kit, number: null, hairCut: m.look.hairCut, grey: m.look.grey };
+  };
+  const ownLook = (m: any) => !!(m.look.hairCut || m.look.grey || m.look.likeness);
   const ctrl = await createPlay3DScene(stage(), world, { kit: track.kits?.att, oppKit: track.kits?.def, keeperKit: track.kits?.gk, people } as any, {
     camera: "chase", bare: true, sharp: true, quality: track.tier ?? "high",
     rig: () => {
@@ -116,7 +126,7 @@ async function build(track: any) {
         if (!m) return;
         byPid.set(b.who.id, m);
         if (extra) addClips(ctx.THREE, b.p, extra);
-        if (m.look.hairCut || m.look.grey) dressPerson3d(ctx.THREE, b.p, lookOf(m) as any);
+        if (ownLook(m)) dressPerson3d(ctx.THREE, b.p, lookOf(m) as any);
         void i;
       });
     },
@@ -125,7 +135,7 @@ async function build(track: any) {
   for (let i = 0; i < 900 && !h.ready(); i++) await new Promise((r) => setTimeout(r, 100));
   W.__play3d?.stepper?.freeze?.();
   // look H dresses everyone again when it lands (dressPeople): our own cut goes back on after it
-  for (const b of built.bodies) { const m = byPid.get(b.who.id); if (m && (m.look.hairCut || m.look.grey)) dressPerson3d(built.THREE, b.p, lookOf(m) as any); }
+  for (const b of built.bodies) { const m = byPid.get(b.who.id); if (m && ownLook(m)) dressPerson3d(built.THREE, b.p, lookOf(m) as any); }
   const missing = new Set<string>();
   for (const fr of track.frames) for (const s of fr.men) if (!built.bodies[0].p.actions[s.clip]) missing.add(s.clip);
   return {

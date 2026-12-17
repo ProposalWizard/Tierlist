@@ -14,14 +14,20 @@
  *   CDM     — more often Strong (stockier)
  *   wingers — more often Slim, a touch shorter, flair hair more often
  *   strikers, attacking mids — mixed, flair hair more often
- * "Flair" = the Bun (top-knot, h4) or the Quiff (h2), and bleached / blond hair.
- * Long hair, mohawks and braids need new heads (not built yet).
+ * "Flair" = a bolder cut (quiff, man bun, afro, twists, locs) and bleached / blond hair (people/likeness.ts).
  *
  * Skin: a real player's own tone when the caller has it (from his face photo
  * or nation), else seeded.
+ *
+ * 17 Dec 2026 (Harry: "we haven't updated the 3d engine with the developments to 3d from the story work"):
+ * head, hair colour, haircut and beard now come from people/likeness.ts, the same rules as the story's people
+ * (hair texture follows skin: no quiff or fringe on a coily-haired man; bald, waves, cornrows, stubble, beard on or
+ * off). A caller that knows who he looks like passes `likeness`; else one is seeded from his id. Only the six player
+ * heads here (every match loads just those) and no modelled hair: play3d and the videos get those (likeness.ts opts).
  */
 import { hashId, type ToonHead, type ToonBody } from "./style3d/toon/bodies";
-import { SKIN_TONES, HAIR_COLOURS } from "./playerIdentity";
+import { likenessLook, seededLikeness, type Likeness } from "./people/likeness";
+import type { HairCut } from "./people/presets";
 
 export type PlayerRole = "GK" | "CB" | "FB" | "CDM" | "CM" | "CAM" | "W" | "ST";
 
@@ -32,6 +38,8 @@ export interface PlayerLookInput {
   position?: string;
   /** His real skin tone (hex), if known (face photo or nation). */
   skin?: string;
+  /** Who he looks like, if known (people/likeness.ts words). */
+  likeness?: Likeness;
 }
 
 export interface PlayerLook {
@@ -44,6 +52,10 @@ export interface PlayerLook {
   boots: string;
   /** He got a flair haircut or colour. */
   flair: boolean;
+  /** The scalp and beard paint on his head (people3d.ts PersonLook.hairCut). */
+  hairCut: HairCut;
+  /** How much darker than his hair the brows are (people3d.ts PersonLook.browDark). */
+  browDark: number;
 }
 
 /** A squad position ("LW", "RB", "GK" …) as one of the eight roles. */
@@ -74,9 +86,6 @@ const ROLE: Record<PlayerRole | "any", { build: [number, number, number]; h: [nu
   any: { build: [3, 3, 2], h: [0.97, 1.03], flair: 0.25 },
 };
 const BODIES: ToonBody[] = ["c1", "c2", "c3"];
-const PLAIN_HEADS: ToonHead[] = ["h1", "h3", "h5", "h6"];
-const FLAIR_HEADS: ToonHead[] = ["h2", "h4"];
-/** Boots: mostly black, then the bright colours real players wear (no brands). */
 const BOOTS = ["#141416", "#141416", "#141416", "#f4f4f4", "#e11d48", "#f97316", "#facc15", "#22d3ee", "#a3e635", "#1d4ed8", "#d946ef", "#f5d0a9"];
 
 const u01 = (id: string, salt: string) => (hashId(`${id}#${salt}`) % 10007) / 10007;
@@ -94,13 +103,10 @@ export function playerLookFor(p: PlayerLookInput): PlayerLook {
   const body = weighted(BODIES, R.build, u01(p.id, "build"));
   const height = R.h[0] + (R.h[1] - R.h[0]) * u01(p.id, "height");
   const flair = u01(p.id, "flair") < R.flair;
-  const head = flair ? FLAIR_HEADS[hashId(`${p.id}#fhead`) % FLAIR_HEADS.length] : PLAIN_HEADS[hashId(`${p.id}#head`) % PLAIN_HEADS.length];
-  const skin = p.skin ?? SKIN_TONES[hashId(`${p.id}#skin`) % SKIN_TONES.length].hex;
-  const hr = u01(p.id, "hair");
-  const hairId = flair
-    ? (hr < 0.45 ? "blond" : hr < 0.65 ? "fair" : hr < 0.85 ? "black" : "brown") // bleached / blond more often
-    : (hr < 0.5 ? "black" : hr < 0.8 ? "brown" : hr < 0.92 ? "fair" : "blond");
-  const hair = (HAIR_COLOURS.find((h) => h.id === hairId) ?? HAIR_COLOURS[0]).hex;
+  const lk = p.likeness ?? seededLikeness(p.id, { skinTone: p.skin, flair });
+  const l = likenessLook(lk, p.id, { meshes: false, shapes: false });
+  const skin = p.skin ?? l.skin;
+  const { head, hair, hairCut, browDark } = l;
   const boots = BOOTS[hashId(`${p.id}#boots`) % BOOTS.length];
-  return { head, body, height, skin, hair, boots, flair };
+  return { head, body, height, skin, hair, boots, flair, hairCut, browDark };
 }

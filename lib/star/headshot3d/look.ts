@@ -94,6 +94,10 @@ export interface HeadshotLook {
   shirt: string;
   trim: string;
   shorts: string;
+  /** His haircut and beard paint, as "scalp,beard,stubble,pattern" (playerLook.ts hairCut); absent: as modelled. */
+  cut?: string;
+  /** How much darker than the hair his brows are (playerLook.ts browDark). */
+  browDark?: number;
 }
 
 export interface HeadshotWho {
@@ -117,12 +121,13 @@ export function headshotLookFor(w: HeadshotWho, youPick?: ToonPick): HeadshotLoo
     return { head: youPick.head, body: youPick.body, skin: hex(youPick.skin), hair: hex(youPick.hair), ...kit };
   }
   const l = playerLookFor({ id: w.id, position: w.position, skin: w.skin });
-  return { head: l.head, body: l.body, skin: hex(l.skin), hair: hex(l.hair), ...kit };
+  const c = l.hairCut;
+  return { head: l.head, body: l.body, skin: hex(l.skin), hair: hex(l.hair), ...kit, cut: [c.scalp, c.beard, c.stubble, c.pattern ?? 0].join(","), browDark: l.browDark };
 }
 
 /** The key his picture is kept under (memory and this device's database): version, his id and his look. */
 export function headshotKey(id: string, look: HeadshotLook, frame: HeadshotFrame = "head"): string {
-  return [frame === "card" ? `hs${HEADSHOT_VERSION}c${CARD_SHOT_VERSION}` : `hs${HEADSHOT_VERSION}`, id, look.head, look.body, look.skin, look.hair, look.shirt, look.trim, look.shorts].join("|");
+  return [frame === "card" ? `hs${HEADSHOT_VERSION}c${CARD_SHOT_VERSION}` : `hs${HEADSHOT_VERSION}`, id, look.head, look.body, look.skin, look.hair, look.shirt, look.trim, look.shorts, ...(look.cut ? [look.cut, look.browDark ?? 0] : [])].join("|");
 }
 
 /** The id a card uses for a man it only knows by name and club (the PotM rule: `${club}|${name}`). */

@@ -1467,3 +1467,14 @@ the kit man's corner, the cage pitch, your mural (unlocks, `lib/star/life/builds
 `lib/star/karting/` (`sim.ts` pure, `scene3d.ts` the track, `components/star/life/KartRace.tsx`). Test page:
 `/star-life-dev?place=<id>` (`&moment=`, `&talk=1`), `?kart=track&bot=1`. Stills:
 `node scripts/life/story-places-shots.mjs`. Joining them to the 3D world's doors: `docs/handoffs/world3d-for-stories.md`.
+
+### The match men get the story's people (17 Dec 2026)
+
+A footballer's look is ONE call: `likenessLook({ skinTone, hairColour, hairStyle, facialHair }, id, { meshes, shapes })`
+(`lib/star/people/likeness.ts`; the same words the UCL video's likeness file uses). Hair texture follows skin (presets'
+heritage rule), haircuts (bald, waves, cornrows), beard on/off and stubble, the 15 modelled hairstyles and the re-shaped
+heads h7-h9. The real match's men go through `playerLook.ts` (seeded likeness, six heads, no modelled hair: it loads only
+those). play3d takes `Play3DPerson.likeness`; any scene can put modelled hair on anyone with `PersonLook.hairMesh`
+(`toon/yourHair.ts wearHairOn`). Dark skin's own shine now also under the match's Home light (`toon/shader.ts`).
+Hair is as matte as the body (`real/tod.ts PERSON_ROUGH`, `PERSON_ENV`). Audit: `docs/3d-audit-story-to-match.md`.
+Stills: `tools/people-port/`. Test: `tests/star/likeness.mts`.

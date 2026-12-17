@@ -80,7 +80,7 @@ class Moment {
         const look = lookFor(club, p.name, this.missingLook);
         const head = look.head ?? ["h1", "h2", "h3", "h4", "h5", "h6"][this.r() * 6 | 0];
         this.addMan({ id, pid: idForHead(`${club}|${p.name}`, head), team: side, club, name: p.name, label: p.label, l: p.l, d: p.d, family: p.family, keeper: p.family === "GK",
-          kit: p.family === "GK" ? (side === "att" ? this.kits.gkAtt : this.kits.gkDef) : this.kits[side], look: { skin: look.skin, hair: look.hair, head, hairCut: look.hairCut }, foot: look.foot });
+          kit: p.family === "GK" ? (side === "att" ? this.kits.gkAtt : this.kits.gkDef) : this.kits[side], look: { skin: look.skin, hair: look.hair, head, hairCut: look.hairCut, ...(look.likeness ? { likeness: look.likeness } : {}) }, foot: look.foot });
       });
     }
     this.addMan({ id: "ref", pid: idForHead("referee", "h6"), team: "ref", club: null, name: "Referee", label: "REF", family: "REF", kit: this.kits.ref, look: { skin: "#d4a373", hair: "#2b1b12", head: "h6", hairCut: null } });

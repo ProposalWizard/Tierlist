@@ -30,6 +30,7 @@ import { loadGltfCached } from "../../three3d/perf";
 import { TOON_SOFT, toonRimUniforms } from "./shader";
 import { TOON_HAIR_INFO, TOON_HAIR_LIFT, toonHairFile, toonHairFits, type ToonHair } from "./hairStyles";
 import { hairFitsScalp } from "../fit/hairMatch";
+import { PERSON_ENV, PERSON_ROUGH } from "../real/tod";
 
 type Three = typeof THREE;
 
@@ -114,8 +115,9 @@ function hairOutline(T: Three, width: number, sw: SwingUniforms | null): THREE.M
 }
 
 function hairMaterial(T: Three, uHairK: { value: unknown }, sheen: number, shadeMax: number, sw: SwingUniforms | null): THREE.MeshStandardMaterial {
-  const mat = new T.MeshStandardMaterial({ color: 0xffffff, metalness: 0, roughness: 0.9 });
-  mat.envMapIntensity = 0.8;
+  // as matte as the body it sits on (real/tod.ts PERSON_ROUGH, PERSON_ENV: Harry, 17 Dec 2026, "less shine")
+  const mat = new T.MeshStandardMaterial({ color: 0xffffff, metalness: 0, roughness: Math.max(0.9, PERSON_ROUGH) });
+  mat.envMapIntensity = PERSON_ENV;
   const lightsPars = (T.ShaderChunk as Record<string, string>).lights_physical_pars_fragment
     .replace("vec3 irradiance = dotNL * directLight.color;", `vec3 irradiance = mix(${v3(TOON_SOFT.low)}, ${v3(TOON_SOFT.lit)}, smoothstep(${TOON_SOFT.edge[0].toFixed(3)}, ${TOON_SOFT.edge[1].toFixed(3)}, dotNL)) * directLight.color;\n\tthLitEdge = max(thLitEdge, step(0.42, dotNL) * dot(directLight.color, vec3(0.33)));`)
     .replace("reflectedLight.directSpecular += irradiance * BRDF_GGX(", "reflectedLight.directSpecular += (dotNL * directLight.color) * BRDF_GGX(");
