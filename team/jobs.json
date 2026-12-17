@@ -326,5 +326,13 @@
   "added": "2026-12-04T19:54:00Z",
   "title": "Progress 4 Dec: Mini Soccer Star kick feel and test area extras (test page)",
   "prompt": "Daily progress update, 3 Dec 19:54 to 4 Dec 19:54 (UK).\n\nStraight to main (4 changes), all on the test page /star-mss-dev and switched off in the game:\n- Mini Soccer Star: a fixed low aim camera behind you and a real 3D ball on the kick screen; kick feel (thump, hit-stop, shake, spin), camera lean and breath, a crowd cut and Man of the Match in the celebration.\n- Test area extras: coach hints, power % with a dotted fan, a Win/Draw target bar, rewind, rain and snow, goal words by kind, and share or save a goal picture.\n- Concept images for menus and home (mock-ups only, not built).\n\nPatch notes (Admin, Patch notes: https://knowitball.co.uk/admin/patch-notes):\n- No new patch note. Latest are 0.150 and 0.151 Harry: https://claude.ai/artifact/RhFAsHCMQJGKo7T5xV5TSk"
+ },
+ {
+  "id": "progress-2026-12-17",
+  "owner": "all",
+  "from": "Leo",
+  "added": "2026-12-17T19:54:00Z",
+  "title": "Progress 17 Dec: site paused on Vercel free plan, polling cut (one migration to run)",
+  "prompt": "Daily progress update, 16 Dec 19:54 to 17 Dec 19:54 (UK).\nNothing reached main from 5 to 16 Dec.\n\nStraight to main (1 change):\n- The free Vercel plan paused the site (processor time 4h 3s of 4h). To cut use: the Team board, Admin home, Team room board, Publish and the media-sync card now check every 3 minutes (was 60 seconds), only while the tab is open, and again when you come back to it; Publish's 10-second check runs only for a post that is posting or due within 4 minutes; the picture move waits an hour after failures or an empty run.\n- Still to run: a Supabase migration that makes media-sync hourly and the Team room bots every 30 minutes (supabase/migrations/frequent_jobs_cron_v2_lighter.sql, NOT RUN).\n\nPatch notes (Admin, Patch notes: https://knowitball.co.uk/admin/patch-notes):\n- No new patch note. Latest are 0.150 and 0.151 Harry: https://claude.ai/artifact/RhFAsHCMQJGKo7T5xV5TSk"
  }
 ]
