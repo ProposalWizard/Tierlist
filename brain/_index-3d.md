@@ -16,3 +16,4 @@ RUL-3D-007 | Every GLTFLoader must call withMeshopt(loader) or it fails on the p
 RUL-3D-008 | 3D games take shared basics (ball size, gravity, how skills scale a kick) from one shared file. | three-d
 RUL-3D-009 | Realistic people doesn't mean changing the style: it means body proportions, no bugs, pitches, sponsor boards, proportions in general, views, hands, picking things up, interacting. | three-d
 RUL-3D-010 | Mixed race and darker skinned characters must have features of those ethnicities (e.g. no black assistant manager with a quiff); research black hair and black hairstyles; the player's hair is good, managers' hair gets cooked. | rule,three-d
+RUL-3D-011 | 3D built for a video must also help the game, future games and all videos; new clips go into the shared clip set, and any animation or look fix that applies to Road to the Golden Ball goes into the game too. | three-d,ui,process,rule
