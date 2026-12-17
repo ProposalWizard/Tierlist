@@ -19,6 +19,14 @@ import { pairGap, checkTrack } from "./check.mjs";
 const POST = 3.66;
 const DT = 1 / 30;
 const HALF_W = 7.32 / 2;
+/** A footballer's legs, from the game (lib/star/three3d/gait.ts PACE_SPEEDS: sprint 8.2 m/s at pace 100; MOVE: about
+ *  0.4 s up to a run): the top speed anyone may run here (a hair under a human sprint), how fast he speeds up and
+ *  slows down (m/s²). check.mjs checkMotion fails anything over 9.5 m/s or a jump. */
+const APPROACH = process.env.APPROACH === "1";
+export const RUN = { top: 8.6, acc: 8, stop: 10 };
+/** How far a man can get in T s from a standing start (a little under RUN, for turns and the ball): the plan uses it
+ *  to start men where their first job can be reached. */
+export const REACH_IN = (T) => { const v = 7.2, a = 5; T = Math.max(0, T); return T < v / a ? 0.5 * a * T * T : v * T - (v * v) / (2 * a); };
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────── the ball ──
 /** A ball flight from a (x,y,z) to b in T s under gravity; `curl` metres of sideways bend at the middle (a finesse). */
@@ -83,10 +91,16 @@ class Moment {
           kit: p.family === "GK" ? (side === "att" ? this.kits.gkAtt : this.kits.gkDef) : this.kits[side], look: { skin: look.skin, hair: look.hair, head, hairCut: look.hairCut, ...(look.likeness ? { likeness: look.likeness } : {}) }, foot: look.foot });
       });
     }
+    // shirt numbers by job (GK 1, RB 2, LB 3, CB 4 5, DM 6, RW 7, CM 8, ST 9, AM 10, LW 11, the rest from 12), one each
+    for (const side of ["att", "def"]) {
+      const want = { GK: [1], RB: [2], RWB: [2], LB: [3], LWB: [3], CB: [4, 5, 15], DM: [6, 16], RW: [7], CM: [8, 14, 6], ST: [9, 19], AM: [10], LW: [11] };
+      const used = new Set(); let spare = 12;
+      for (const m of this.team(side)) { const n = (want[m.family] ?? []).find((k) => !used.has(k)) ?? (() => { while (used.has(spare)) spare++; return spare; })(); used.add(n); m.number = n; }
+    }
     this.addMan({ id: "ref", pid: idForHead("referee", "h6"), team: "ref", club: null, name: "Referee", label: "REF", family: "REF", kit: this.kits.ref, look: { skin: "#d4a373", hair: "#2b1b12", head: "h6", hairCut: null } });
   }
   addMan(m) {
-    Object.assign(m, { way: [], acts: [], faces: [], role: m.keeper ? "keeper" : m.team === "ref" ? "ref" : "player", release: [] });
+    Object.assign(m, { way: [], acts: [], faces: [], role: m.keeper ? "keeper" : m.team === "ref" ? "ref" : m.team === "staff" ? "staff" : "player", release: [] });
     this.men.push(m); this.byId[m.id] = m; return m;
   }
   team(side) { return this.men.filter((m) => m.team === side); }
@@ -205,77 +219,131 @@ class Moment {
     }
     const i = clamp(Math.round((t - this.t0) / DT), 0, s.length - 1); return s[i];
   }
+  offAt(id, t) { const s = this.off?.[id]; if (!s) return null; return s[clamp(Math.round((t - this.t0) / DT), 0, s.length - 1)] ?? null; }
   actAt(m, t) { let best = null; for (const a of m.acts) if (t >= a.t0 - 1e-6 && (t <= a.t1 || a.hold)) best = a; return best; }
 
   simulate() {
     const t0 = this.t0, n = Math.round((this.end - t0) / DT) + 1;
-    const sim = {}, face = {};
-    this.sim = sim; this.face = face;
+    const sim = {}, face = {}, off = {};
+    this.sim = sim; this.face = face; this.off = off;
     const lag = 0.7;
-    // a first pass of the ball (needs nobody: segments at someone's feet read posOf, filled as we go)
-    const pos = {}, vel = {};
+    // Harry, 17 Dec 2026: "players shouldn't teleport or 'fast glitch/travel' from one spot to the next just to meet
+    // where the generator says they should be ... put them in the right places originally and make them get there
+    // through animations". So: every man starts where his runs can really reach (startOf, worked out backwards from
+    // his first job), and from then on he only ever moves at a footballer's speed and acceleration (the game's own
+    // legs: lib/star/three3d/gait.ts, top pace sprint 8.2 m/s, ~0.25-0.5 s to full speed). A clip that begins where
+    // he is not quite standing is joined to him over a short blend (`off`), never by a jump.
+    const pos = {}, vel = {}, cur = {}, app = {};
     for (const m of this.men) {
-      const firstAct = m.acts[0], firstWay = m.way[0];
-      // start where the shape wants him at the start
-      let p = this.shapeAt(m, this.ballStart);
-      if (firstAct && firstAct.t0 <= t0 + 0.05) p = firstAct.bodyAt(firstAct.t0);
-      else if (firstWay && firstWay.t <= t0 + 0.05) p = V(firstWay.x, firstWay.y);
-      pos[m.id] = p; vel[m.id] = V(0, 0); sim[m.id] = []; face[m.id] = [];
+      pos[m.id] = this.startOf(m); vel[m.id] = V(0, 0); sim[m.id] = []; face[m.id] = []; off[m.id] = []; cur[m.id] = null;
+      // the moment is cut from a live game: a man with a run to make in the first two seconds is already moving
+      const fw = m.way.find((w) => w.t > t0 + 0.05), fa = m.acts.find((a) => a.t0 > t0 + 0.05);
+      const job = fw && (!fa || fw.t <= fa.t0) ? { t: fw.t, p: V(fw.x, fw.y) } : fa ? { t: fa.t0, p: fa.bodyAt(fa.t0) } : null;
+      if (job && job.t - t0 < 2.2) { const d = sub(job.p, pos[m.id]); if (len(d) > 0.5) vel[m.id] = mul(norm(d), Math.min(6, len(d) / Math.max(0.4, job.t - t0))); }
     }
     for (let i = 0; i < n; i++) {
       const t = t0 + i * DT;
       const bRef = this.ballAt(Math.min(this.freezeShapeAt, Math.max(t0, t - lag)));
       for (const m of this.men) {
         const a = this.actAt(m, t);
-        let p = pos[m.id];
+        const p0 = pos[m.id], v0 = vel[m.id];
+        let p;
         if (a) {
-          p = a.bodyAt(t);
+          // a clip: his body is where the clip puts it; where it starts away from him, the gap closes over a blend
+          if (cur[m.id]?.a !== a) {
+            const pred = i ? add(p0, mul(v0, DT)) : a.bodyAt(t);
+            const err = sub(pred, a.bodyAt(t));
+            // and his speed going in: the clip takes it over smoothly (a man running into a pass slows into it)
+            const va = mul(sub(a.bodyAt(t + DT), a.bodyAt(t)), 1 / DT), dv = i ? sub(v0, va) : V(0, 0);
+            let T = clamp(len(err) / 2 + len(dv) * 0.11 + 0.2, 0.25, 0.9);
+            // a clip that meets the ball is joined before the contact
+            if (a.tc != null) T = Math.max(0.12, Math.min(T, (a.tc - t) * 0.9));
+            cur[m.id] = { a, err, dv, t, T };
+            a.startErr = i ? len(err) : 0;
+          }
+          const c = cur[m.id], u = clamp((t - c.t) / c.T, 0, 1);
+          // a cubic from (the gap, his speed) to nothing: no jump in where he is or how fast he goes
+          const h00 = 2 * u ** 3 - 3 * u ** 2 + 1, h10 = u ** 3 - 2 * u ** 2 + u;
+          const o = add(mul(c.err, h00), mul(c.dv, c.T * h10));
+          off[m.id][i] = o;
+          p = add(a.bodyAt(t), o);
+        } else if (this.approach(m, t, p0, v0, app)) {
+          // the last strides into a strike, a tackle or a save: one smooth curve from where he is, at the speed he
+          // has, onto the clip's first frame at the clip's own speed (no stop-and-turn, no jump)
+          cur[m.id] = null;
+          off[m.id][i] = null;
+          const A = app[m.id], u = clamp((t - A.t) / A.L, 0, 1), L = A.L;
+          const h00 = 2 * u ** 3 - 3 * u ** 2 + 1, h10 = u ** 3 - 2 * u ** 2 + u, h01 = -2 * u ** 3 + 3 * u ** 2, h11 = u ** 3 - u ** 2;
+          p = V(h00 * A.p0.x + h10 * L * A.v0.x + h01 * A.p1.x + h11 * L * A.v1.x, h00 * A.p0.y + h10 * L * A.v0.y + h01 * A.p1.y + h11 * L * A.v1.y);
+          // never faster than his legs: a curve that asks more leaves a small gap the clip's own join closes
+          const st = sub(p, p0);
+          if (len(st) > RUN.top * DT) p = add(p0, mul(norm(st), RUN.top * DT));
         } else {
+          cur[m.id] = null;
+          off[m.id][i] = null;
+          let pp = p0;
           // the next way point he must make, and the one he just made
-          const next = m.way.find((w) => w.t >= t - 1e-6);
+          // (a point the plan set just before a strike is skipped: the strike's own run-up start is where he must be)
+          let next = m.way.find((w) => w.t >= t - 1e-6 && !m.acts.some((x) => x.tc != null && x.t0 >= w.t - 1e-6 && x.t0 - w.t < 0.75));
+          // a clip coming up is somewhere he must be too (a reaction placed where the plan thought he would stand)
+          const na = m.acts.find((x) => x.t0 > t + 1e-6);
+          if (na && (!next || na.t0 <= next.t + 0.08)) { const b = na.bodyAt(na.t0); next = { t: na.t0, x: b.x, y: b.y, lead: null, act: na }; }
+          // nearly there with another point soon after: run on through it (no stop and turn back)
+          if (next && dist(pp, next) < 1.3 && next.t - t < 0.5) { const n2 = m.way.find((w) => w.t > next.t + 1e-6); if (n2 && n2.t - next.t < 1.2) next = n2; }
           const prev = [...m.way].reverse().find((w) => w.t < t - 1e-6);
           const held = [...m.release].reverse().find((r) => r.t <= t);
-          const after = prev && (!next || next.t - t > (next.lead ?? 99));
           let target = null, need = null;
           if (next) {
-            const lead = next.lead ?? clamp(dist(p, next) / 5.5 + 0.4, 0.6, 4);
-            if (next.t - t <= lead) { target = next; need = dist(p, next) / Math.max(DT, next.t - t); }
+            // he sets off in time to make it at a footballer's pace (never later than the plan's own lead)
+            const lead = Math.max(next.lead ?? 0, dist(pp, next) / 5.5 + 0.8);
+            if (next.t - t <= lead) { target = next; need = dist(pp, next) / Math.max(DT, next.t - t); }
           }
+          const after = prev && (!next || !target);
           if (!target) {
             if ((after && prev) || (held && (!prev || held.t >= prev.t))) target = prev && (!held || prev.t >= held.t) ? prev : null;
             if (!target && !(held && held.mode === "hold")) target = m.target ? m.target(t, bRef) : this.shapeAt(m, bRef);
           }
+          let want = V(0, 0);
           if (target) {
-            const d = sub(target, p), dl = len(d);
-            const vmax = need != null ? Math.max(need, 0) : m.keeper ? 4 : m.team === "ref" ? 5.5 : 6.4;
-            const want = dl > 1e-3 ? mul(norm(d), Math.min(vmax, need != null ? need : dl * 1.6)) : V(0, 0);
-            const acc = need != null ? 60 : 7;
-            const v = vel[m.id], dv = sub(want, v), dvl = len(dv);
-            const nv = dvl > acc * DT ? add(v, mul(dv, (acc * DT) / dvl)) : want;
-            vel[m.id] = nv;
-            p = add(p, mul(nv, DT));
+            const d = sub(target, pp), dl = len(d);
+            const cap = need != null ? RUN.top : m.keeper ? 4 : m.team === "ref" ? 6 : 6.4;
+            // on a run to a point: the speed that makes it on time; else ease into the spot
+            let sp = need != null ? Math.min(cap, Math.max(need, Math.min(dl * 2.2, 4))) : Math.min(cap, dl * 1.6);
+            // into a clip: he brakes in time to arrive at the clip's own speed (a man slows into a strike)
+            if (target.act) {
+              const A = target.act, v1 = len(sub(A.bodyAt(A.t0 + DT), A.bodyAt(A.t0))) / DT;
+              sp = Math.min(sp, Math.sqrt(v1 * v1 + 2 * RUN.stop * 0.7 * dl));
+            }
+            want = dl > 1e-3 ? mul(norm(d), dl < 0.05 ? 0 : sp) : V(0, 0);
           }
-        }
-        // keep apart from everyone near: as far as both bodies reach (arms out in a celebration reach further than a
-        // man jogging). A man in a clip does not give way; a man on a run gives way half as much.
-        if (!a) {
+          // keep apart from everyone near (as far as both bodies reach: arms out in a celebration reach further than
+          // a man jogging), as a step aside, never a jump
+          let push = V(0, 0);
           const onRun = m.way.find((w) => w.t >= t - 1e-6 && w.t - t <= 1.2);
           for (const o of this.men) {
             if (o === m) continue;
             const q = sim[o.id][i] ?? pos[o.id];
-            const d = sub(p, q), dl = len(d);
+            const d = sub(pp, q), dl = len(d);
             const oa = this.actAt(o, t);
-            const want = reachOf(null) + reachOf(oa) + 0.12 + (m.pad ?? 0) + (o.pad ?? 0);
-            if (dl < want) p = add(p, mul(dl > 1e-4 ? norm(d) : V(1, 0), (want - dl) * (oa ? 1 : 0.5) * (onRun ? 0.5 : 1)));
+            const wd = reachOf(null) + reachOf(oa) + 0.12 + (m.pad ?? 0) + (o.pad ?? 0);
+            if (dl < wd) push = add(push, mul(dl > 1e-4 ? norm(d) : V(1, 0), (wd - dl) * (oa ? 1 : 0.5) * (onRun ? 0.5 : 1)));
           }
-        }
-        // and off the ball's path (a man not playing it never lets it pass through him)
-        if (!a && m.ballPad) {
-          const bb = this.ballAt(t), owner = this.ball.find((sg) => sg.who === m.id && t >= sg.t0 && t <= sg.t1);
-          if (!owner && bb.z < 2.3) { const d = sub(p, bb), dl = len(d), want = 0.5 + m.ballPad; if (dl < want) p = add(p, mul(dl > 1e-4 ? norm(d) : V(1, 0), want - dl)); }
+          // and off the ball's path (a man not playing it never lets it pass through him)
+          if (m.ballPad) {
+            const bb = this.ballAt(t), owner = this.ball.find((sg) => sg.who === m.id && t >= sg.t0 && t <= sg.t1);
+            if (!owner && bb.z < 2.3) { const d = sub(pp, bb), dl = len(d), wd = 0.5 + m.ballPad; if (dl < wd) push = add(push, mul(dl > 1e-4 ? norm(d) : V(1, 0), wd - dl)); }
+          }
+          // the step aside is a velocity (at most 3 m/s on top of his run)
+          want = add(want, mul(push, Math.min(3, len(push) * 8) / Math.max(1e-4, len(push))));
+          // his legs: no faster than a sprint, no quicker to change than a footballer can
+          if (len(want) > RUN.top) want = mul(norm(want), RUN.top);
+          const dv = sub(want, v0), dvl = len(dv), acc = (len(want) < len(v0) ? RUN.stop : RUN.acc) * DT;
+          const nv = dvl > acc ? add(v0, mul(dv, acc / dvl)) : want;
+          p = add(pp, mul(nv, DT));
         }
         p = V(clamp(p.x, -3, 71), clamp(p.y, -2.5, LEN + 2.5));
-        if (!a && i > 0) vel[m.id] = mul(sub(p, sim[m.id][i - 1]), 1 / DT);
+        if (i > 0) vel[m.id] = mul(sub(p, p0), 1 / DT);
+        if (len(vel[m.id]) > RUN.top) vel[m.id] = mul(norm(vel[m.id]), RUN.top);
         pos[m.id] = p;
         sim[m.id][i] = p;
       }
@@ -295,9 +363,52 @@ class Moment {
           else { const b = this.ballAt(Math.max(t0, t - 0.2)); want = dist(b, sim[m.id][i]) > 0.3 ? ang(sub(b, sim[m.id][i])) : prevF; }
         }
         const rate = a ? 99 : 7.5;
-        face[m.id][i] = i === 0 && !a ? want : prevF + clamp(wrap(want - prevF), -rate * DT, rate * DT);
+        face[m.id][i] = i === 0 ? (a ? a.facing : want) : prevF + clamp(wrap(want - prevF), -rate * DT, rate * DT);
       }
     }
+  }
+  /** Is he on the last approach into a clip that meets the ball (app[m.id] holds the curve)? */
+  approach(m, t, p0, v0, app) {
+    if (!APPROACH) return false;
+    const a = m.acts.find((x) => x.tc != null && x.t0 > t + 1e-6 && x.t0 - t < 2.1);
+    if (!a) { app[m.id] = null; return false; }
+    if (app[m.id]?.a === a) return true;
+    const p1 = a.bodyAt(a.t0), v1 = mul(sub(a.bodyAt(a.t0 + DT), p1), 1 / DT);
+    // the window: the curve starts as soon as it asks no more than his legs can give (speed under RUN.top, a turn
+    // under ~12 m/s²); at the latest 0.9 s out, whatever it asks
+    if (t <= this.t0 + 1e-6) return false;
+    const Lc = a.t0 - t + DT;
+    const want = clamp(Math.max(0.9 + len(sub(v0, v1)) / 7, (1.5 * dist(p0, p1)) / RUN.top), 0.9, 2);
+    if (Lc > 0.9 + 1e-6) {
+      if (Lc > want + 0.6) return false;
+      const c = curveCost(p0, v0, p1, v1, Lc);
+      if (c.v > RUN.top || c.a > 12) return false;
+    }
+    // (the curve starts where he was a frame ago, so this frame already moves along it)
+    app[m.id] = { a, t: t - DT, L: a.t0 - t + DT, p0, v0, p1, v1 };
+    return true;
+  }
+  /**
+   * Where a man stands when the moment starts: a place set for him (a set piece, a clip from the first frame), else
+   * his shape's place, moved towards his first job (a run to a point, a clip) as far as it must be for a footballer's
+   * run (REACH) to get there on time. The plan is worked backwards from the contacts this way, so nobody has to
+   * cover ground faster than a man can.
+   */
+  startOf(m) {
+    const t0 = this.t0;
+    const fa = m.acts[0], fw = m.way[0];
+    if (fa && fa.t0 <= t0 + 0.05) return fa.bodyAt(fa.t0);
+    if (fw && fw.t <= t0 + 0.05) return V(fw.x, fw.y);
+    let p = this.shapeAt(m, this.ballStart);
+    // his jobs in time order: the first one that cannot be reached from the shape spot pulls the spot towards it
+    const jobs = [...m.way.map((w) => ({ t: w.t, p: V(w.x, w.y), soft: (w.lead ?? 0) >= 9 })), ...m.acts.map((a) => ({ t: a.t0, p: a.bodyAt(a.t0) }))].sort((a, b) => a.t - b.t);
+    for (const j of jobs) {
+      if (j.soft) continue;
+      const R = REACH_IN(j.t - t0), d = dist(p, j.p);
+      if (d > R) p = add(j.p, mul(norm(sub(p, j.p)), R));
+      break;
+    }
+    return onPitch(p, 0.6);
   }
 
   // ─────────────────────────────────────────────────────────────────────────────────── output frames ──
@@ -318,10 +429,14 @@ class Moment {
         const sp = dist(pv, pn) / 0.2;
         if (last) dists[m.id] += dist(p, last[m.id]);
         const loco = this.locoOf(m, sp, dists[m.id], t);
+        loco.clipT = +loco.clipT.toFixed(3); // the time the page plays (a loop's last frame and its first differ)
         const a = this.actAt(m, t);
         let s = { id: m.id, team: m.team, role: m.role, name: m.name, x: +p.x.toFixed(3), y: +p.y.toFixed(3), z: 0, facing: +facing.toFixed(4), clip: loco.clip, clipT: +loco.clipT.toFixed(3) };
         if (loco.blend) s.blend = loco.blend;
-        let root = sub(p, toWorld(jointsAt(loco.clip, loco.clipT, true)[J.Hips], facing));
+        // his root: where the drawn hips (the loop and the loop it blends with, mixed as the page mixes them) land on
+        // his body point, so a change of loop never moves him
+        const hl = jointsAt(loco.clip, loco.clipT, true)[J.Hips], hb = loco.blend ? jointsAt(loco.blend.clip, loco.blend.clipT, true)[J.Hips] : hl, bw0 = loco.blend?.w ?? 0;
+        let root = sub(p, toWorld([lerp(hl[0], hb[0], bw0), lerp(hl[1], hb[1], bw0), 0], facing));
         if (a) {
           const ct = a.from + (Math.min(t, a.t1) - a.t0) * a.rate;
           const wIn = a.fadeIn > 0 ? smoothstep((t - a.t0) / a.fadeIn) : 1;
@@ -330,8 +445,18 @@ class Moment {
           s.clip = a.clip; s.clipT = +ct.toFixed(3);
           s.blend = w < 0.999 ? { clip: loco.clip, clipT: +loco.clipT.toFixed(3), w: +(1 - w).toFixed(3) } : undefined;
           if (!s.blend) delete s.blend;
-          root = a.root;
-          s.facing = +a.facing.toFixed(4);
+          // the clip's root, plus what is left of the blend that joins it to where he really was (simulate: off);
+          // while the run is still blended in, the root sits between the two (so the drawn hips never jump)
+          const o = this.offAt(m.id, t);
+          const fc = s.blend ? facing + wrap(a.facing - facing) * w : a.facing;
+          // under the blended turn, the root that keeps the clip's hips where the clip (plus the join) puts them
+          const ha = jointsAt(a.clip, ct)[J.Hips];
+          let aRoot = o ? add(a.root, o) : a.root;
+          if (s.blend) aRoot = sub(add(aRoot, toWorld(ha, a.facing, a.mirror)), toWorld(ha, fc, a.mirror));
+          // (the run's root under the same turn: its hips land on his body point)
+          const rl = sub(p, toWorld([hl[0], hl[1], 0], fc, a.mirror)); // (only the run's main loop is blended under a clip; a mirrored clip mirrors it too)
+          root = s.blend ? V(lerp(aRoot.x, rl.x, 1 - w), lerp(aRoot.y, rl.y, 1 - w)) : aRoot;
+          s.facing = +fc.toFixed(4);
           if (a.mirror) s.mirror = true;
           if (a.lift) { const u = (t - (a.lift.at - a.lift.w)) / (2 * a.lift.w); s.rz = +(u > 0 && u < 1 ? a.lift.h * Math.sin(Math.PI * u) : 0).toFixed(3); s.z = s.rz; }
           if (a.card) s.card = a.card;
@@ -465,10 +590,10 @@ function buildUp(M, scorer, S, zAt, kind, n, sideX, t0) {
   }
   chain.reverse();
   // ── forwards in time ──
-  let t = t0 + 0.6;
+  let t = t0 + 1.3;
   const first = chain[0];
-  // the first man has it at his feet: a little carry in
-  const c0 = onPitch(add(first.at, V(r.range(-2, 2), r.range(3, 6))), 1);
+  // the first man has it at his feet: a little carry in (already on the move when the moment starts)
+  const c0 = onPitch(add(first.at, V(r.range(-1, 1), r.range(1.2, 2.2))), 1);
   M.wayAt(first.man, t0, c0, 0.01);
   M.ballFeet(t0, t + 0.01, first.man, first.at);
   M.wayAt(first.man, t - 0.25, sub(first.at, mul(norm(sub(first.at, c0)), 0.7)));
@@ -500,7 +625,7 @@ function buildUp(M, scorer, S, zAt, kind, n, sideX, t0) {
       const cdir = norm(sub(nn, to));
       const c = k === chain.length - 2 ? carry : r.range(0.5, 3);
       const end = onPitch(add(to, mul(cdir, c)), 1);
-      const tc = t + 0.35 + c / 5.5;
+      const tc = t + 0.45 + c / 4.4; // (he has just taken it and turned: a carry at a dribbler's pace)
       M.ballFeet(t, tc, nxt.man, end);
       M.wayAt(nxt.man, tc - 0.28, sub(end, mul(cdir, 0.75)));
       nxt.at = end;
@@ -516,10 +641,47 @@ function finishAct(M, scorer, ballAt, tc, shotDir, st) {
   // his run in: from 6-9 m behind where the clip starts
   const start = a.bodyAt(a.t0);
   const back = norm(sub(start, ballAt));
-  const runFrom = onPitch(add(start, mul(V(back.x + 0.25 * Math.sign(back.x || 1), back.y + 0.4), 6)));
-  M.wayAt(scorer, a.t0 - 1.5, runFrom, 2.5);
+  // the last strides straight in from behind the ball; how he gets to them is his own run
+  // from behind the ball, turned towards the side he is coming from (up to 100 degrees), so he never runs past the
+  // spot and has to turn back into his own strike
+  const bAng = shotDir + Math.PI; void back; // behind the ball, against the way it is struck
+  const him = M.posAtPlan(scorer, a.t0 - 1.5), hAng = dist(him, start) > 0.5 ? ang(sub(him, start)) : bAng;
+  // (the last 0.7 s at about the clip's own run-up pace, so he plants into the strike instead of stopping dead)
+  const own = dist(a.bodyAt(a.t0), a.bodyAt(Math.min(a.t1, a.t0 + 0.2))) / 0.2;
+  const rd = clamp(0.7 * (own + 1.6), 1.6, 3.5);
+  let runFrom = onPitch(add(start, mul(dirOf(bAng + clamp(wrap(hAng - bAng), -1.75, 1.75)), rd)));
+  // (the plan's guess of where he is can be wrong: a run-up from the goal side of the strike is cut to 50 degrees)
+  if (runFrom.y < start.y - 0.3) runFrom = onPitch(add(start, mul(dirOf(bAng + clamp(wrap(hAng - bAng), -0.9, 0.9)), rd)));
+  M.wayAt(scorer, a.t0 - 0.7, runFrom);
   M.wayAt(scorer, a.t0, start);
   return a;
+}
+
+/** The fastest speed and the hardest change of speed along a Hermite run of L s (p0, v0) to (p1, v1). */
+function curveCost(p0, v0, p1, v1, L) {
+  let vm = 0, am = 0;
+  for (let k = 0; k <= 12; k++) {
+    const u = k / 12;
+    const d00 = 6 * u * u - 6 * u, d10 = 3 * u * u - 4 * u + 1, d01 = -6 * u * u + 6 * u, d11 = 3 * u * u - 2 * u;
+    const e00 = 12 * u - 6, e10 = 6 * u - 4, e01 = -12 * u + 6, e11 = 6 * u - 2;
+    const vx = (d00 * p0.x + d10 * L * v0.x + d01 * p1.x + d11 * L * v1.x) / L, vy = (d00 * p0.y + d10 * L * v0.y + d01 * p1.y + d11 * L * v1.y) / L;
+    const ax = (e00 * p0.x + e10 * L * v0.x + e01 * p1.x + e11 * L * v1.x) / (L * L), ay = (e00 * p0.y + e10 * L * v0.y + e01 * p1.y + e11 * L * v1.y) / (L * L);
+    vm = Math.max(vm, Math.hypot(vx, vy)); am = Math.max(am, Math.hypot(ax, ay));
+  }
+  return { v: vm, a: am };
+}
+
+/** The last strides into a clip that meets the ball (a tackle, a clearance): a point 0.6 s before it, on the side he
+ *  comes from, at the clip's own pace plus a little, so he runs through it instead of stopping and turning. */
+function runIn(M, m, a, maxD = 3) {
+  const start = a.bodyAt(a.t0);
+  const own = dist(start, a.bodyAt(Math.min(a.t1, a.t0 + 0.2))) / 0.2;
+  const fwd = dirOf(a.facing);
+  const him = M.posAtPlan(m, a.t0 - 1.2), back = ang(mul(fwd, -1));
+  const hAng = dist(him, start) > 0.5 ? ang(sub(him, start)) : back;
+  const p = onPitch(add(start, mul(dirOf(back + clamp(wrap(hAng - back), -1.4, 1.4)), clamp(0.6 * (own + 1.8), 1.2, maxD))));
+  M.wayAt(m, a.t0 - 0.6, p);
+  M.wayAt(m, a.t0, start);
 }
 
 /** A keeper's dive: hands reach `R` (x, y = his line, z) at time tc (or fall short by `short` m). */
@@ -535,7 +697,7 @@ function keeperDive(M, k, R, tc, o = {}) {
   let reach = V(R.x, R.y);
   if (o.short) reach = add(reach, mul(norm(V(kp.x - R.x, 0)), o.short));
   const root = sub(reach, off);
-  const a = M.act(k, { clip, root, facing, t0: tc - c.t + (o.late ?? 0), from: 0, lift: z - c.p[2] > 0.1 ? { h: Math.min(0.7, z - c.p[2]), at: tc, w: 0.35 } : null, fadeIn: 0.08 });
+  const a = M.act(k, { clip, root, facing, tc, t0: tc - c.t + (o.late ?? 0), from: 0, lift: z - c.p[2] > 0.1 ? { h: Math.min(h === "_high" ? 1.0 : 0.7, z - c.p[2]), at: tc, w: 0.38 } : null, fadeIn: 0.08 });
   M.wayAt(k, a.t0, a.bodyAt(a.t0), 1.2);
   return a;
 }
@@ -546,7 +708,8 @@ function celebrate(M, scorer, tg) {
   const from = M.posAtPlan(scorer, tg);
   const flagX = from.x > CX ? 64 : 4;
   const spot = r() < 0.5 ? onPitch(V(flagX, r.range(5, 12))) : onPitch(V(lerp(from.x, flagX, 0.55), clamp(from.y + r.range(4, 9), 6, 30)));
-  const kind = r.pick(["knee_slide", "celebrate_roar", "celebrate_airplane", "celebrate_corner_flag", "celebrate_statue", "celebrate_jump", "celebrate_pump", "celebrate_own_name", "celebrate_backflip"]);
+  // (no backflip: its hips flew round at 26 m/s on checkMotion)
+  const kind = r.pick(["knee_slide", "celebrate_roar", "celebrate_airplane", "celebrate_corner_flag", "celebrate_statue", "celebrate_jump", "celebrate_pump", "celebrate_own_name"]);
   const arrive = tg + clamp(dist(from, spot) / 6.5, 1.0, 3.2);
   const facing = ang(sub(V(CX, 30), spot)) + r.range(-0.5, 0.5);
   M.wayAt(scorer, arrive, spot, 9);
@@ -974,7 +1137,8 @@ function chanceMoment(M) {
     Gp = { x: CX + -Math.sign(S.x - CX || 1) * r.range(1.5, 2.5), y: 0, z: 0.3 };
     kind = "save";
   } else if (type === "save") {
-    Gp = { x: CX + -Math.sign(S.x - CX || 1) * r.range(2.2, 3.2), y: 0, z: f === "low_dive" ? 0.3 : f === "fingertip_over" ? 2.2 : r.range(0.4, 1.8) };
+    // Harry, 17 Dec: "Make the goalie saves super good": aimed for the corners, so every save is at full stretch
+    Gp = { x: CX + -Math.sign(S.x - CX || 1) * r.range(2.75, 3.4), y: 0, z: f === "low_dive" ? 0.28 : f === "fingertip_over" ? r.range(2.08, 2.25) : r.range(0.5, 1.9) };
     kind = "save";
   } else if (type === "woodwork") {
     const bar = /bar/.test(f ?? "");
@@ -1000,7 +1164,7 @@ function chanceMoment(M) {
     const u = f === "one_on_one_spread" ? clamp(1 - (M.posAtPlan(k, tc).y + 0.6) / Math.max(1, S.y), 0.3, 0.95) : 0.94;
     const tS = tc + T * u, Rp = fl(T * u);
     M.ballSeg(tc, tS, (t) => fl(t - tc));
-    if (f === "point_blank") M.act(k, { clip: "catch_chest", ball: Rp, tc: tS, dir: Math.PI / 2, from: 0.2 });
+    if (f === "point_blank") { const ka = M.act(k, { clip: "catch_chest", ball: Rp, tc: tS, dir: Math.PI / 2, from: 0.2 }); M.wayAt(k, ka.t0, ka.bodyAt(ka.t0), 1.2); }
     else keeperDive(M, k, { ...Rp, y: Rp.y }, tS);
     if (f === "double_save") {
       // parried out to a second man; his shot is blocked by the keeper scrambling across again
@@ -1057,7 +1221,7 @@ function chanceMoment(M) {
     const clip = f === "header_clear" ? "header_stand" : f === "overhead_hook" ? "bicycle_kick" : "sliding_tackle";
     const awayDir = ang(V(Math.sign(Cp.x - CX || 1), 0.6));
     const a = M.act(def, { clip, ball: Cp, tc: tCl, dir: clip === "bicycle_kick" ? undefined : awayDir, facing: clip === "bicycle_kick" ? ang(V(-Math.sign(Cp.x - CX || 1), -0.6)) : undefined, from: clip === "sliding_tackle" ? 0.2 : undefined });
-    M.wayAt(def, a.t0, a.bodyAt(a.t0), 2.5);
+    runIn(M, def, a);
     const away = { x: Cp.x + Math.sign(Cp.x - CX || 1) * 16, y: 14, z: BALL_R };
     const f2 = flight(Cp, away, 1.1);
     M.ballSeg(tCl, tCl + 1.1, (t) => f2(t - tCl));
@@ -1091,10 +1255,10 @@ function chanceMoment(M) {
 }
 
 /** A sliding tackle from the side on a man breaking through: the foul, the referee runs in, the red card, the walk off. */
-function redMoment(M) {
+function redMoment(M, o = {}) {
   const s = M.spec, r = M.r;
   const side = r.sign();
-  const f = s.finish ?? "two_footed_slide";
+  const f = s.finish ?? (o.colour === "yellow" ? "late_tackle" : o.injury ? "knock" : "two_footed_slide");
   const victim = M.who("att", "ST", "LW", "RW");
   victim.busy = true;
   const villain = (s.name && M.named("def", s.name)) || M.who("def", "CB", "RCB", "LCB", "DM");
@@ -1109,19 +1273,20 @@ function redMoment(M) {
   const tF = t1 + 1.05;
   M.ballFeet(t1, tF - 0.05, victim, C);
   M.wayAt(victim, tF - 0.25, sub(C, mul(run, 0.6)));
-  const slide = f === "last_man_trip" ? "poke_tackle" : f === "elbow" ? "header_stand" : "sliding_tackle";
+  const slide = /^(last_man_trip|trip|shirt_pull|collision)$/.test(f) ? "poke_tackle" : f === "elbow" ? "header_stand" : "sliding_tackle";
   const comeDir = ang(add(mul(run, 0.55), mul(perp(run), side)));
   // the slider's studs meet the ball's spot just after the ball is gone: his foot through the victim's standing leg.
   // An elbow: he goes up beside him as if for a header, arm out, a metre to the side.
   const hit = f === "elbow" ? { ...add(C, mul(perp(run), side * 0.55)), z: contactOf("header_stand").p[2] } : { ...add(C, mul(run, 0.25)), z: BALL_R };
-  const a = M.act(villain, { clip: slide, ball: hit, tc: tF, dir: f === "elbow" ? ang(run) : comeDir, from: 0.1 });
-  M.wayAt(villain, a.t0, a.bodyAt(a.t0), 2.4);
+  const a = M.act(villain, { clip: slide, ball: hit, tc: tF, dir: f === "elbow" ? ang(run) : comeDir, from: slide === "poke_tackle" ? 0 : 0.1 });
+  runIn(M, villain, a);
   // the ball squirts on; the victim goes down over the leg (the diving-header clip is a full-length fall forward)
   const loose = add(C, mul(run, 5));
   const fr = roll(C, loose, 1.2);
   M.ballSeg(tF - 0.05, tF + 1.2, (t) => fr(t - tF + 0.05));
   const fallAt = add(C, mul(run, 0.95));
-  const fall = M.act(victim, { clip: "header_diving", root: sub(fallAt, toWorld(jointsAt("header_diving", 0.12)[J.Hips], ang(run))), facing: ang(run), t0: tF + 0.02, from: 0.12, hold: false, fadeIn: 0.08 });
+  const fall = M.act(victim, { clip: "header_diving", root: sub(fallAt, toWorld(jointsAt("header_diving", 0.12)[J.Hips], ang(run))), facing: ang(run), t0: tF + 0.02, from: 0.12, hold: !!o.injury, fadeIn: 0.08 });
+  if (o.injury) return injuryAfter(M, { victim, villain, fall, run, tF, f, C });
   M.act(victim, { clip: "get_up_side", root: fall.bodyAt(fall.t1), facing: ang(run) + Math.PI / 2, t0: fall.t1 + 1.6, from: 0, fadeIn: 0.4, rate: 0.9 });
   M.beat(tF, "foul", villain, { to: victim.id, move: f });
   M.beat(tF, "tackle", villain, { to: victim.id });
@@ -1136,7 +1301,11 @@ function redMoment(M) {
   // the villain gets up and stands (the slide clip gets him up), turns to the ref
   M.act(villain, { clip: "frustrated", root: vEnd, facing: ang(sub(refAt, vEnd)), t0: a.t1 + 0.2, fadeIn: 0.3 });
   let card;
-  if (f === "second_yellow") {
+  if (o.colour === "yellow") {
+    // a booking: the yellow, he holds his hands up, then jogs back into the game
+    card = M.act(ref, { clip: "show_card", root: refAt, facing: ang(sub(vEnd, refAt)), t0: tR + 0.15, card: "yellow", fadeIn: 0.25 });
+    M.beat(tR + 0.15 + 0.55, "card", villain, { colour: "yellow", ref: ref.id });
+  } else if (f === "second_yellow") {
     // the second yellow, then the red
     const y = M.act(ref, { clip: "show_card", root: refAt, facing: ang(sub(vEnd, refAt)), t0: tR + 0.15, card: "yellow", fadeIn: 0.25, to: 1.5 });
     M.beat(tR + 0.7, "card", villain, { colour: "yellow", ref: ref.id });
@@ -1146,12 +1315,17 @@ function redMoment(M) {
     card = M.act(ref, { clip: "show_card", root: refAt, facing: ang(sub(vEnd, refAt)), t0: tR + 0.15, card: "red", fadeIn: 0.25 });
     M.beat(tR + 0.15 + 0.55, "card", villain, { colour: "red", ref: ref.id });
   }
-  // the walk off: head down, towards the near touchline
+  // the walk off: head down, towards the near touchline (a booking: he jogs back to his place)
   const off = V(vEnd.x > CX ? 70 : -2, vEnd.y + 6);
   const tW = card.t1 - 0.2;
-  villain.mood = [{ t0: tW, t1: 99, walk: "slump_walk" }];
-  M.wayAt(villain, tW + 0.2, vEnd, 0.01);
-  M.wayAt(villain, tW + 0.2 + dist(vEnd, off) / 1.1, off, 99);
+  if (o.colour === "yellow") {
+    M.act(villain, { clip: "talk", root: vEnd, facing: ang(sub(refAt, vEnd)), t0: tR + 0.5, fadeIn: 0.3, to: 2.6 });
+    M.wayAt(villain, tW + 1.5, onPitch(add(vEnd, V(r.range(-4, 4), 8))), 99);
+  } else {
+    villain.mood = [{ t0: tW, t1: 99, walk: "slump_walk" }];
+    M.wayAt(villain, tW + 0.2, vEnd, 0.01);
+    M.wayAt(villain, tW + 0.2 + dist(vEnd, off) / 1.1, off, 99);
+  }
   // team-mates of the victim run in to the ref; the villain's mates protest
   M.team("att").filter((m) => !m.keeper && m !== victim).sort((p, q) => dist(M.posAtPlan(p, tF), C) - dist(M.posAtPlan(q, tF), C)).slice(0, 3).forEach((m, j) => {
     const at = add(refAt, mul(dirOf(ang(sub(refAt, vEnd)) + (j - 1) * 0.9), 2.2 + j * 0.4));
@@ -1165,7 +1339,97 @@ function redMoment(M) {
   });
   M.freezeShapeAt = tF + 0.6;
   M.end = tW + 3.2;
-  M.meta = { scorer: null, finish: f, offender: villain.id, victim: victim.id, ref: "ref" };
+  M.meta = { scorer: null, finish: f, offender: villain.id, victim: victim.id, ref: "ref", card: o.colour ?? "red" };
+}
+
+/** An injury: the tackle (or a clash), he stays down, the referee stops it and waves the physio on, the physio runs
+ *  on and kneels over him, the players stand round; then he gets up slowly. No card. */
+function injuryAfter(M, { victim, villain, fall, run, tF, f, C }) {
+  const r = M.r;
+  M.beat(tF, "foul", villain, { to: victim.id, move: f, injury: true });
+  M.beat(tF, "contact", villain, { to: victim.id });
+  const ref = M.byId.ref;
+  const down = fall.bodyAt(fall.t1);
+  M.beat(tF + 0.9, "whistle", ref);
+  // the villain checks on him, a hand up (no foul meant)
+  const va = villain.acts[villain.acts.length - 1], vAt = va.bodyAt(va.t1);
+  M.act(villain, { clip: "frustrated", root: vAt, facing: ang(sub(down, vAt)), t0: va.t1 + 0.2, fadeIn: 0.3 });
+  // the referee comes over and waves for the physio
+  const refAt = add(down, mul(norm(V(Math.sign(CX - down.x) || 1, 0.5)), 2.4));
+  const tR = tF + 1.2 + dist(M.posAtPlan(ref, tF), refAt) / 5.2;
+  M.wayAt(ref, tR, refAt, 3);
+  M.act(ref, { clip: "point", root: refAt, facing: ang(V(down.x > CX ? 1 : -1, 0)), t0: tR + 0.2, fadeIn: 0.3 });
+  M.beat(tR + 0.5, "injury", victim, { ref: ref.id });
+  // the physio: from the bench side touchline (x < 0), a jog with the bag
+  const physio = M.addMan({ id: "physio", pid: idForHead("physio", "h3"), team: "staff", club: null, name: "Physio", label: "PHY", family: "STAFF",
+    kit: { shirt: "#22c55e", trim: "#14532d", shorts: "#111827", socks: "#111827" }, look: { skin: "#c68642", hair: "#1b120c", head: "h3", hairCut: null } });
+  const bench = V(-2.4, clamp(down.y + 8, 10, 95));
+  const kneel = add(down, mul(norm(sub(bench, down)), 0.95));
+  const tP0 = tR + 0.8, tP = tP0 + dist(bench, kneel) / 5.0 + 0.4;
+  M.wayAt(physio, M.t0, bench, 0.01); M.hold(physio, M.t0);
+  M.wayAt(physio, tP0, bench, 0.01);
+  M.wayAt(physio, tP, kneel);
+  const pk = M.act(physio, { clip: "pickup", root: sub(kneel, toWorld(jointsAt("pickup", 0)[J.Hips], ang(sub(down, kneel)))), facing: ang(sub(down, kneel)), t0: tP + 0.05, from: 0.4, to: 1.8, fadeIn: 0.3, hold: true });
+  M.beat(tP, "physio", physio, { to: victim.id });
+  // the players stand round, hands on hips
+  const near = M.men.filter((m) => !m.keeper && m.team !== "ref" && m.team !== "staff" && m !== victim && m !== villain).sort((p, q) => dist(M.posAtPlan(p, tF), down) - dist(M.posAtPlan(q, tF), down)).slice(0, 4);
+  near.forEach((m, j) => {
+    const at = add(down, mul(dirOf(ang(sub(M.posAtPlan(m, tF), down)) + (j % 2 ? 0.3 : -0.3)), 3.4 + j * 0.5));
+    M.wayAt(m, tF + 2.4 + j * 0.4, onPitch(at), 4);
+    M.act(m, { clip: r.pick(["frustrated", "idle_relaxed", "talk"]), root: onPitch(at), facing: ang(sub(down, at)), t0: tF + 2.6 + j * 0.4, fadeIn: 0.35, hold: true });
+  });
+  // he gets up, slowly, with the physio
+  const up = M.act(victim, { clip: "get_up_side", root: down, facing: ang(run) + Math.PI / 2, t0: tP + 3.4, fadeIn: 0.5, rate: 0.75 });
+  M.act(physio, { clip: "idle", root: pk.bodyAt(pk.t0), facing: pk.facing, t0: up.t0 + 1.6, fadeIn: 0.5, hold: true });
+  M.beat(up.t1, "back_up", victim);
+  M.freezeShapeAt = tF + 0.6;
+  M.end = up.t1 + 1.6;
+  M.meta = { scorer: null, finish: f, offender: villain.id, victim: victim.id, ref: "ref", injury: true, physio: physio.id };
+}
+
+/** A VAR check on a goal: the goal and the celebration, the referee's hand to his ear, the wait, his run to the
+ *  pitch-side monitor, the review, the decision (the screen signal), and both sides' reaction. The decision is the
+ *  spec's (`decision: "goal" | "no_goal"`), else seeded. */
+function varMoment(M) {
+  const s = M.spec, r = M.r;
+  goalMoment(M);
+  const tg = M.beats.find((b) => b.kind === "goal").t;
+  const ref = M.byId.ref, scorer = M.byId[M.meta.scorer];
+  const decision = s.decision ?? (r() < 0.5 ? "no_goal" : "goal");
+  const reason = s.reason ?? (s.finish === "penalty_checked" ? "Possible handball" : r.pick(["Possible offside", "Possible foul in the build-up", "Possible handball"]));
+  const tV = tg + 3.2;
+  const rp = M.posAtPlan(ref, tV);
+  M.act(ref, { clip: "talk", root: rp, facing: ang(sub(V(CX, 0), rp)), t0: tV, fadeIn: 0.3, to: 1.6 });
+  M.beat(tV, "var_check", ref, { reason });
+  // everyone waits: hands on hips, talking, looking at the ref
+  for (const m of M.men) {
+    if (m.keeper || m.team === "ref" || m.team === "staff") continue;
+    const p = M.posAtPlan(m, tV + 1);
+    M.act(m, { clip: r.pick(["idle_relaxed", "idle_relaxed_m", "talk", "frustrated"]), root: p, facing: ang(sub(rp, p)), t0: tV + r.range(0.6, 1.6), fadeIn: 0.45, hold: true });
+  }
+  // the monitor on the touchline at halfway (the bench side), the run to it
+  const mon = V(-1.6, 52.5), at = add(mon, V(1.1, 0));
+  const tGo = tV + 1.7, tA = tGo + dist(rp, at) / 5.4 + 0.6;
+  M.wayAt(ref, tGo, rp, 0.01);
+  M.wayAt(ref, tA, at);
+  const look = M.act(ref, { clip: "idle_relaxed", root: at, facing: ang(sub(mon, at)), t0: tA + 0.05, fadeIn: 0.3, hold: true });
+  M.beat(tA, "var_review", ref);
+  const tD = tA + 4.2;
+  // the decision: the TV signal (both arms, the "point" clip), then a point to the centre spot or for a goal kick
+  M.act(ref, { clip: "point", root: at, facing: decision === "goal" ? 0 : Math.PI / 2, t0: tD, fadeIn: 0.25 });
+  M.beat(tD, "var_decision", ref, { decision, reason });
+  void look;
+  const winners = decision === "goal" ? "att" : "def";
+  for (const m of M.men) {
+    if (m.keeper || m.team === "ref" || m.team === "staff") continue;
+    const p = M.posAtPlan(m, tD);
+    const happy = m.team === winners;
+    M.act(m, { clip: happy ? r.pick(["celebrate_pump", "celebrate_roar", "applause"]) : r.pick(["frustrated", "dejected"]), root: p, facing: ang(sub(at, p)) + r.range(-0.6, 0.6), t0: tD + r.range(0.3, 1.0), fadeIn: 0.3, hold: true });
+  }
+  void scorer;
+  M.end = tD + 3.6;
+  M.meta = { ...M.meta, var: { check: +tV.toFixed(3), review: +tA.toFixed(3), decision: +tD.toFixed(3), result: decision, reason, monitor: mon } };
+  M.props = [...(M.props ?? []), { kind: "monitor", x: mon.x, y: mon.y, facing: 0 }];
 }
 
 /** The nearest two men can stand, hips apart, both playing "hug" face to face, with no part passing into the other
@@ -1188,6 +1452,15 @@ function fitHug() {
   return (HUG = 1.0);
 }
 
+/** The name on his back: the surname (the last word; "van Dijk", "De Bruyne" keep their particle), capitals. */
+export function shirtName(name) {
+  const w = String(name ?? "").trim().split(/\s+/);
+  if (w.length < 2) return (w[0] ?? "").toUpperCase();
+  const pre = w[w.length - 2].toLowerCase();
+  const last = /^(van|von|de|da|di|del|der|le|la|dos|do)$/.test(pre) ? `${w[w.length - 2]} ${w[w.length - 1]}` : w[w.length - 1];
+  return last.toUpperCase();
+}
+
 // ─────────────────────────────────────────────────────────────────────────────────────── entry ──
 export function makeMoment(spec, o = {}) {
   clipdb();
@@ -1201,6 +1474,9 @@ export function makeMoment(spec, o = {}) {
   else if (type === "goal") goalMoment(M);
   else if (type === "ownGoal") ownGoalMoment(M);
   else if (type === "red") redMoment(M);
+  else if (type === "yellow") redMoment(M, { colour: "yellow" });
+  else if (type === "injury") redMoment(M, { injury: true });
+  else if (type === "var") varMoment(M);
   else if (type === "shootout") shootoutMoment(M);
   else chanceMoment(M);
   M.ball.sort((a, b) => a.t0 - b.t0);
@@ -1213,6 +1489,23 @@ export function makeMoment(spec, o = {}) {
     M.overlaps = pairs;
     M.ballHits = ballHits;
     let moved = false;
+    // a reaction or celebration that would begin before he has got there waits for him (no skating into it)
+    for (const m of M.men) for (const a of m.acts) {
+      if (a.tc != null || a.card || !(a.startErr > 0.6) || a.t0 <= M.t0 + 0.05) continue;
+      const d = Math.min(2.5, a.startErr / 5 + 0.15);
+      for (const b of m.acts) if (b.t0 >= a.t0 - 1e-6) { b.t0 += d; b.t1 += d; if (b.lift) b.lift.at += d; }
+      for (const w of m.way) if (w.t >= a.t0 - d - 0.05) w.t += d;
+      M.end = Math.max(M.end, Math.min(M.end + 1, a.t1));
+      a.startErr = 0;
+      moved = true;
+    }
+    // a strike whose run-up starts where he cannot be: the run-up is cut shorter (the contact keeps its time and place)
+    for (const m of M.men) for (const a of m.acts) {
+      if (a.tc == null || !(a.startErr > 0.8) || a.t0 <= M.t0 + 0.05) continue;
+      const k = Math.min(0.12, a.tc - 0.22 - a.t0);
+      if (k <= 0.01) continue;
+      a.from += k * a.rate; a.t0 += k; a.startErr = 0; moved = true;
+    }
     for (const h of ballHits) {
       const m = M.byId[h.id], a = M.actAt(m, h.t);
       if (!a) { m.ballPad = Math.min(1.2, (m.ballPad ?? 0) + 0.25); moved = true; }
@@ -1254,7 +1547,8 @@ export function trackOf(M, fps = 30) {
     id: s.id ?? `${s.type}-${s.finish}`, fps, tod: "night",
     extraClipsFile: `${CACHE}/extra-clips.glb`,
     kits: { att: M.kits.att, def: M.kits.def, gk: M.kits.gkDef },
-    men: M.men.map((m) => ({ id: m.id, pid: m.pid, team: m.team, role: m.role, name: m.name, club: m.club, slot: m.label, keeper: !!m.keeper, kit: m.kit, look: m.look })),
+    men: M.men.map((m) => ({ id: m.id, pid: m.pid, team: m.team, role: m.role, name: m.name, club: m.club, slot: m.label, keeper: !!m.keeper, kit: m.kit, look: m.look, ...(m.number ? { number: m.number, shirtName: shirtName(m.name) } : {}) })),
+    props: M.props ?? [],
     meta: { id: s.id, type: s.type, finish: s.finish, buildUp: s.buildUp, att: s.att, def: s.def, attTeam: "att", goalY: 0, big: !s.small, keeper: M.keeperOf("def").id, ref: "ref", ...M.meta, notes: M.notes, overlaps: M.overlaps, ballHits: M.ballHits?.length ?? 0, missingLikeness: [...M.missingLook] },
     beats: M.beats.sort((a, b) => a.t - b.t),
     events: M.events.sort((a, b) => a.t - b.t),

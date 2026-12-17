@@ -84,7 +84,10 @@ export function contactOf(clip, mirror = false) {
   const inf = INFO[clip];
   const at = (t) => {
     const js = jointsAt(clip, t);
-    const p = inf.part === "head" ? headPt(js) : inf.part === "hands" ? handsPt(js) : inf.part === "chest" ? js[J.Spine02] : footPt(js, inf.part);
+    // a dive: the leading hand (the one stretched furthest out), which is the one that meets the ball
+    // (a high dive: the top hand; a low one: the lower; else the one furthest out from his hips)
+    const lead = () => { const h = js[J.Hips], a = js[J.LeftHand], b = js[J.RightHand]; if (/_high$/.test(clip)) return a[2] > b[2] ? a : b; if (/_low$/.test(clip)) return a[2] < b[2] ? a : b; const da = Math.hypot(a[0] - h[0], a[1] - h[1], a[2] - h[2]), db = Math.hypot(b[0] - h[0], b[1] - h[1], b[2] - h[2]); return da > db ? a : b; };
+    const p = inf.part === "head" ? headPt(js) : inf.part === "hands" ? (/^dive_/.test(clip) ? lead() : handsPt(js)) : inf.part === "chest" ? js[J.Spine02] : footPt(js, inf.part);
     return p;
   };
   const p = at(inf.c), a = at(inf.c - 1 / 30), b = at(inf.c + 1 / 30);

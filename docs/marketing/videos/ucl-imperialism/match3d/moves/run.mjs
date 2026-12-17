@@ -14,6 +14,7 @@ export const TEST = [
   { id: "woodwork", type: "woodwork", finish: "post", passes: 3 },
   { id: "red-card", type: "red", finish: "two_footed_slide", passes: 2 },
 ];
+if (import.meta.url === `file://${process.argv[1]}`) {
 const arg = process.argv[2] ?? "builtin";
 const out = process.argv[3] || path.join(CACHE, "tracks");
 fs.mkdirSync(out, { recursive: true });
@@ -26,4 +27,5 @@ for (const s0 of specs) {
   const tr = trackOf(M, 30);
   fs.writeFileSync(path.join(out, `${s.id}.json`), JSON.stringify(tr));
   console.log(s.id, `${tr.frames.length}f ${(tr.frames.at(-1).t).toFixed(1)}s`, tr.beats.map((b) => `${b.t.toFixed(1)}:${b.kind}`).join(" "), M.notes.join(";"));
+}
 }
