@@ -61,11 +61,42 @@ function reader(track) {
   };
   const vel = (fn, t, h = 0.15) => { const a = fn(clamp(t - h, T0, T1)), b = fn(clamp(t + h, T0, T1)); return P((b.x - a.x) / (2 * h), (b.y - a.y) / (2 * h), ((b.z ?? 0) - (a.z ?? 0)) / (2 * h)); };
   const carrier = (t) => { const b = ball(t); const f = F[idx(t)[0]]; let best = null, bd = 1e9; for (const m of f.men) { if (m.role === "keeper" || m.role === "ref") continue; const d = Math.hypot(m.x - b.x, m.y - b.y); if (d < bd) { bd = d; best = m.id; } } return best; };
-  return { T0, T1, ball, man, info, win, vel, carrier, men: (t) => F[idx(t)[0]].men };
+  // the way a man looks (a unit vector), averaged over a short window; null if the track has no facing
+  const face = (id, t, half = 0.3) => {
+    let sx = 0, sy = 0;
+    for (let k = -4; k <= 4; k++) { const f = F[idx(clamp(t + (k / 4) * half, T0, T1))[0]]; const m = f.men.find((q) => q.id === id); if (!m || m.facing == null) return null; sx += Math.cos(m.facing); sy += Math.sin(m.facing); }
+    const l = Math.hypot(sx, sy); return l > 1e-3 ? P(sx / l, sy / l) : null;
+  };
+  return { T0, T1, ball, man, info, win, vel, carrier, face, men: (t) => F[idx(t)[0]].men };
 }
 
 /** p turned by `a` radians round s (in the ground plane; height kept). */
 function turnAbout(p, s, a) { const dx = p.x - s.x, dy = p.y - s.y, cs = Math.cos(a), sn = Math.sin(a); return P(s.x + dx * cs - dy * sn, s.y + dx * sn + dy * cs, p.z); }
+/** A close-up camera turned by `tr` round its subject and pulled back `pl` times as far, the lens narrowed to match. */
+function pulled(k, tr, pl) {
+  const q = turnAbout(k.pos, k.subj, tr);
+  const pos = P(k.subj.x + (q.x - k.subj.x) * pl, k.subj.y + (q.y - k.subj.y) * pl, k.pos.z);
+  const fov = (2 * Math.atan(Math.tan((k.fov * Math.PI) / 360) / pl) * 180) / Math.PI;
+  return { ...k, pos, fov, focus: k.focus != null ? d3(pos, k.at) : undefined };
+}
+/** How many bodies spoil a close-up: one within ~0.6 m of the lens (a man is ~0.35 m round, more with his arms
+ *  out), one standing between the lens and the subject, or the subject himself closer than 2.4 m (an arm in the
+ *  lens). Both his body point and his root point count (a diving man is long). */
+function blockers(r, t, k, who) {
+  let n = 0;
+  for (const m of r.men(t)) {
+    const pts = [[m.x, m.y]]; if (m.rx != null) pts.push([m.rx, m.ry]);
+    if (m.id === who) { if (pts.some(([x, y]) => Math.hypot(x - k.pos.x, y - k.pos.y) < 2.4)) n++; continue; }
+    let hit = false;
+    for (const [x, y] of pts) {
+      if (Math.hypot(x - k.pos.x, y - k.pos.y) < 0.95) hit = true;
+      const ax = k.subj.x - k.pos.x, ay = k.subj.y - k.pos.y, L2 = ax * ax + ay * ay || 1, w = ((x - k.pos.x) * ax + (y - k.pos.y) * ay) / L2;
+      if (w > 0.02 && w < 0.92 && Math.hypot(k.pos.x + ax * w - x, k.pos.y + ay * w - y) < 0.6) hit = true;
+    }
+    if (hit) n++;
+  }
+  return n;
+}
 const fovSpan = (span, dist, aspect) => (2 * Math.atan(span / 2 / Math.max(0.5, dist) / aspect) * 180) / Math.PI;
 
 // ── the shot library ───────────────────────────────────────────────────────────────────────────────────────────
@@ -84,7 +115,13 @@ export const SHOTS = {
     const span = clamp(21 + Math.hypot(v.x, v.y) * 0.45 + near * 12, 21, 36);
     return { pos, at, fov: fovSpan(span, d3(pos, at), c.aspect) };
   } },
-  reverse: { label: "Reverse angle", tau: 0.5, cam(c, t, s) { const k = SHOTS.broadcast.cam(c, t, { ...s, side: -s.side }); return { ...k, fov: k.fov * 0.8 }; } },
+  reverse: { label: "Reverse angle", tau: 0.5, cam(c, t, s) {
+    // the other touchline, low and close (8 m off it, 6 m up), on a rail that keeps level with the ball
+    const b = c.r.win(c.r.ball, t, -0.4, 0.3);
+    const pos = P(s.side < 0 ? 68 + 8 : -8, clamp(lerp(52.5, b.y, 0.9), 4, 101), 6);
+    const at = P(b.x, b.y, 0.9);
+    return { pos, at, fov: fovSpan(16, d3(pos, at), c.aspect) };
+  } },
   dolly: { label: "Low tracking dolly", tau: 0.35, cam(c, t, s) {
     // a camera on a track at grass level beside the man on the ball, running with him
     const who = s.who ?? c.r.carrier(t);
@@ -153,39 +190,32 @@ export const SHOTS = {
     return { pos, at, fov: 21 };
   } },
   closeup: { label: "Celebration close-up", tau: 0.5, cam(c, t, s) {
-    // in front of the scorer as he runs off, slow push-in, background soft
-    const who = s.who ?? c.scorer;
-    const m = c.r.win((tt) => c.r.man(who, tt), t, -0.35, 0.35);
-    const v = c.r.vel((tt) => c.r.man(who, tt), t, 0.5);
-    const dir = Math.hypot(v.x, v.y) > 1.2 ? unit2(v) : unit2(P(s.side, -c.aDir * 0.4));
-    const dist = lerp(6.2, 3.9, ease(s.u));
-    const pos = P(m.x + dir.x * dist - dir.y * s.side * 1.0, m.y + dir.y * dist + dir.x * s.side * 1.0, 1.55);
-    const at = P(m.x + dir.x * 0.3, m.y + dir.y * 0.3, 1.22);
-    return { pos, at, fov: 38, focus: d3(pos, at), subj: P(m.x, m.y, 1.2) };
+    // in front of the scorer, on the side his face points to, slow push-in, background soft
+    return faceRig(c, t, s, s.who ?? c.scorer, lerp(5.2, 3.9, ease(s.u)), 1.45, 32);
   } },
   keeperReact: { label: "Keeper reaction", tau: 0.4, cam(c, t, s) {
-    const k = c.r.win((tt) => c.r.man(c.keeper, tt), t, -0.3, 0.3);
-    const pos = P(k.x + s.side * 2.2, k.y - c.out * 5.5, 1.35);
-    const at = P(k.x, k.y, 0.75);
-    return { pos, at, fov: lerp(30, 26, s.u), focus: d3(pos, at), subj: P(k.x, k.y, 0.8) };
+    // the keeper is often on the grass after a dive: aim lower, the pitch side of him (his face to the play)
+    return faceRig(c, t, s, c.keeper, lerp(5.2, 4.4, ease(s.u)), 0.9, 30, unit2(P(0, -c.out)));
   } },
   crowd: { label: "Crowd reaction", tau: 0.6, cam(c, t, s) {
-    // from the pitch, up into the stand behind the goal, a slow pan along the fans
-    const pos = P(CX - s.side * 9, c.goal.y - c.out * 5, 1.4);
-    const at = P(CX + s.side * lerp(-14, 4, s.u), c.goal.y + c.out * 28, 9.5);
-    return { pos, at, fov: 32 };
+    // (not cut to by plan(): it read as a flat dark wall.) Framed with the pitch edge and the boards in the
+    // lower third, the stand above them, a slow pan.
+    const pos = P(CX - s.side * 12, c.goal.y - c.out * 16, 1.6);
+    const at = P(CX + s.side * lerp(-12, 6, s.u), c.goal.y + c.out * 14, 3.2);
+    return { pos, at, fov: 34 };
   } },
-  sideCurve: { label: "Side-on, the whole flight", tau: 0.5, cam(c, t, s) {
-    // side-on to the line of the shot, wide enough for the shooter and the goal: the curve, the dip
+  sideCurve: { label: "Side-on tracking", tau: 0.45, cam(c, t, s) {
+    // on a rail parallel to the line of the shot (or the tackle), 15 m off it, sliding with the ball: the strike,
+    // the curve, the dip, with the men big enough to read (no longer the whole flight in one wide frame)
     const A = s.from ?? c.shotFrom, B = s.to ?? P(CX, c.goal.y);
-    const M = mix(A, B, 0.5), L = Math.max(6, d2(A, B));
     const D = unit2(P(B.x - A.x, B.y - A.y));
     let perp = P(-D.y, D.x); if (Math.sign(perp.x || 1) !== Math.sign(s.side)) perp = P(-perp.x, -perp.y);
-    const dist = L * 0.85 + 5;
-    const pos = P(M.x + perp.x * dist, M.y + perp.y * dist, 2.6 + L * 0.04);
-    const b = c.r.win(c.r.ball, t, -0.25, 0.25);
-    const at = mix(P(M.x, M.y, 1.2), P(b.x, b.y, clamp(b.z, 0, 4) * 0.5 + 0.5), 0.3);
-    return { pos, at, fov: fovSpan(L * 1.05 + 4, d3(pos, at), c.aspect) };
+    const b = c.r.win(c.r.ball, t, -0.3, 0.3);
+    const along = clamp((b.x - A.x) * D.x + (b.y - A.y) * D.y, -4, d2(A, B) + 2);
+    const base = P(A.x + D.x * along * 0.9, A.y + D.y * along * 0.9);
+    const pos = P(base.x + perp.x * 15, base.y + perp.y * 15, 2.4);
+    const at = P(b.x, b.y, clamp(b.z, 0, 4) * 0.5 + 0.8);
+    return { pos, at, fov: 30 };
   } },
   refTwo: { label: "Referee and player", tau: 0.5, cam(c, t, s) {
     const R = c.r.win((tt) => c.r.man(c.ref, tt), t, -0.3, 0.3), F = c.r.win((tt) => c.r.man(c.offender, tt), t, -0.3, 0.3);
@@ -197,18 +227,25 @@ export const SHOTS = {
     return { pos, at, fov: fovSpan(d2(R, F) + 3.2, dist, c.aspect), focus: dist };
   } },
   playerClose: { label: "Player close-up", tau: 0.5, cam(c, t, s) {
+    // the sent-off man from the side his face points to (no facing: toward the referee, who he is facing)
     const who = s.who ?? c.offender;
-    const F = c.r.win((tt) => c.r.man(who, tt), t, -0.3, 0.3), R = c.ref ? c.r.man(c.ref, t) : P(F.x + s.side, F.y);
-    // from the side of the man, a little toward the referee (never behind the referee's back)
-    const D = unit2(P(R.x - F.x, R.y - F.y));
-    let perp = P(-D.y, D.x); if (Math.sign(perp.x || 1) !== Math.sign(s.side)) perp = P(-perp.x, -perp.y);
-    const W2 = unit2(P(perp.x * 0.85 + D.x * 0.5, perp.y * 0.85 + D.y * 0.5));
-    const dist = lerp(4.2, 3.3, ease(s.u));
-    const pos = P(F.x + W2.x * dist, F.y + W2.y * dist, 1.55);
-    const at = P(F.x, F.y, 1.3);
-    return { pos, at, fov: 34, focus: d3(pos, at), subj: P(F.x, F.y, 1.3) };
+    const F = c.r.man(who, t), Rf = c.ref ? c.r.man(c.ref, t) : null;
+    return faceRig(c, t, s, who, lerp(4.4, 3.6, ease(s.u)), 1.45, 30, Rf && F ? unit2(P(Rf.x - F.x, Rf.y - F.y)) : null);
   } },
 };
+
+/** A close-up from the side a man's face points to: the camera `dist` m off him in the way he looks (turned a
+ *  little toward the camera side), aimed at his head and chest (`aimZ`), so they sit in the centre of the frame.
+ *  Where the track has no facing: `fallback`, then the way he moves, then the camera side. */
+function faceRig(c, t, s, who, dist, aimZ, fov, fallback = null) {
+  const m = c.r.win((tt) => c.r.man(who, tt), t, -0.3, 0.3);
+  let dir = c.r.face(who, t, 0.4);
+  if (!dir) { const v = c.r.vel((tt) => c.r.man(who, tt), t, 0.5); dir = fallback ?? (Math.hypot(v.x, v.y) > 1.2 ? unit2(v) : unit2(P(s.side, -c.aDir * 0.4))); }
+  const tw = turnAbout(P(dir.x, dir.y), P(0, 0), 0.3 * (dir.x * -s.side >= 0 ? 1 : -1));
+  const pos = P(m.x + tw.x * dist, m.y + tw.y * dist, aimZ + 0.15);
+  const at = P(m.x, m.y, aimZ);
+  return { pos, at, fov, focus: d3(pos, at), subj: P(m.x, m.y, aimZ), who };
+}
 
 // ── the editor ─────────────────────────────────────────────────────────────────────────────────────────────────
 const FAMILY = { long: "long", long_range: "long", long_shot: "long", header: "header", diving_header: "header", bicycle: "acro", scissor: "acro", volley: "acro", finesse: "finesse", curl: "finesse", tap_in: "tap", own_goal: "tap", run_in: "run", penalty: "pen", left: "foot", left_foot: "foot", placed: "plain", power: "plain" };
@@ -255,7 +292,7 @@ function plan(c, R, opts) {
   let at = tG + hold;
   // a save: the keeper is the hero, always his close-up; a goal: his despair, sometimes
   if (big && c.keeper && (c.saved || (c.scored && R() < 0.65)) && t1 - at > 2.4) { live.push({ type: "keeperReact", t0: at, t1: at + (c.saved ? 1.5 : 1.05) }); at += c.saved ? 1.5 : 1.05; }
-  const crowd = big && R() < 0.6 && t1 - at > 2.2;
+  const crowd = false; // Harry's review, 17 Dec: the crowd shot read as a flat dark wall; dropped from the edit
   const who = c.scored ? c.scorer : c.shooter;
   live.push({ type: "closeup", t0: at, t1: crowd ? t1 - 1.1 : t1, who });
   if (crowd) live.push({ type: "crowd", t0: t1 - 1.1, t1 });
@@ -367,37 +404,61 @@ export function shotsFor(track, opts = {}) {
       const f0 = Math.round(((sh.t0 - t0) / sg.speed) * o.fps), f1 = k === sg.list.length - 1 ? n : Math.round(((sh.t1 - t0) / sg.speed) * o.fps);
       if (f1 <= f0) continue;
       const def = SHOTS[sh.type];
-      const rows = [], foc = [];
-      // close-ups: turn round the subject (up to about 60 degrees either way) until no other man stands in between
-      let turn = 0;
+      const rows = [], foc = [], subj = [];
+      // close-ups: orbit round the subject and/or pull back (narrowing the lens to keep the framing) until no body
+      // is near the lens and nobody stands between the lens and him, over the whole shot
+      let turn = 0, pull = 1;
       const probe = def.cam(c, lerp(sh.t0, sh.t1, 0.5), { ...sh, u: 0.5, side });
       if (probe.subj) {
         let best = 1e9;
-        for (const tr of [0, 0.45, -0.45, 0.9, -0.9, 1.2, -1.2]) {
-          let hits = 0;
-          for (const u of [0.1, 0.5, 0.9]) {
-            const tt = lerp(sh.t0, sh.t1, u), k = def.cam(c, tt, { ...sh, u, side }), q = turnAbout(k.pos, k.subj, tr);
-            for (const m of r.men(tt)) {
-              if (m.id === (sh.who ?? (sh.type === "keeperReact" ? c.keeper : sh.type === "closeup" ? c.scorer : c.offender))) continue;
-              const ax = k.subj.x - q.x, ay = k.subj.y - q.y, L2 = ax * ax + ay * ay || 1, w = ((m.x - q.x) * ax + (m.y - q.y) * ay) / L2;
-              if (w < 0.03 || w > 0.97) continue;
-              if (Math.hypot(q.x + ax * w - m.x, q.y + ay * w - m.y) < 0.65) hits++;
-            }
+        for (const pl of [1, 1.3, 1.65]) for (const tr of [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2]) {
+          let bad = 0;
+          for (let q = 0; q <= 8; q++) {
+            const u = q / 8, tt = lerp(sh.t0, sh.t1, u), k = def.cam(c, tt, { ...sh, u, side });
+            bad += blockers(r, tt, pulled(k, tr, pl), probe.who);
           }
-          const sc = hits + Math.abs(tr) * 0.3;
-          if (sc < best) { best = sc; turn = tr; }
+          const sc = bad * 10 + Math.abs(tr) * 0.5 + (pl - 1) * 1.2;
+          if (sc < best) { best = sc; turn = tr; pull = pl; }
         }
       }
       for (let i = f0; i < f1; i++) {
         const t = t0 + (i / o.fps) * sg.speed, u = (i - f0) / Math.max(1, f1 - f0 - 1);
-        const cam = def.cam(c, t, { ...sh, u, side });
-        if (turn && cam.subj) cam.pos = turnAbout(cam.pos, cam.subj, turn);
+        let cam = def.cam(c, t, { ...sh, u, side });
+        if (cam.subj) {
+          cam = pulled(cam, turn, pull);
+          // last resort, frame by frame: back off along the line until clear (at most 4 m more)
+          for (let e = 0; e < 8 && blockers(r, t, cam, cam.who); e++) cam = pulled(cam, 0, 1 + 0.5 / Math.max(1, d2(cam.pos, cam.subj)) * 1.0);
+        }
+        // a replay's men at least ~18% of the frame's height: the lens never wider than that at this distance
+        if (sg.kind === "replay" && !cam.subj && sh.type !== "keeperPov" && sh.type !== "netcam") cam.fov = Math.min(cam.fov, (2 * Math.atan(1.85 / 0.18 / 2 / Math.max(1, d3(cam.pos, cam.at))) * 180) / Math.PI);
         rows.push([cam.pos.x, cam.pos.y, cam.pos.z, cam.at.x, cam.at.y, cam.at.z, cam.fov]);
         foc.push(cam.focus ?? null);
+        subj.push(cam.subj ? cam : null);
       }
       const dt = sg.speed / o.fps;
       let sm = smooth(rows.map((r) => r.slice(3)), def.tau, dt);
       let sp = def.fixed ? rows.map(() => rows[Math.floor(rows.length / 2)].slice(0, 3)) : smooth(rows.map((r) => r.slice(0, 3)), def.tau * 1.4, dt);
+      if (subj[0]) {
+        // a close-up is smoothed AROUND its subject (angle, distance), never straight across: when he turns round,
+        // the camera swings round him instead of cutting through his body
+        let prev = null;
+        const pol = rows.map((rw) => { let a = Math.atan2(rw[1] - rw[4], rw[0] - rw[3]); if (prev != null) { while (a - prev > Math.PI) a -= 2 * Math.PI; while (a - prev < -Math.PI) a += 2 * Math.PI; } prev = a; return [a, Math.hypot(rw[0] - rw[3], rw[1] - rw[4]), rw[2]]; });
+        const ps = smooth(pol, Math.max(0.8, def.tau * 1.6), dt);
+        // then, frame by frame, how far it must still back off to be clear; that push is held a little and smoothed
+        const push = ps.map((q, j) => {
+          const t = t0 + ((f0 + j) / o.fps) * sg.speed, S = P(sm[j][0], sm[j][1], sm[j][2]);
+          for (let e = 0; e <= 4; e += 0.25) {
+            const pos = P(S.x + Math.cos(q[0]) * (q[1] + e), S.y + Math.sin(q[0]) * (q[1] + e), q[2]);
+            if (!blockers(r, t, { pos, subj: S }, subj[j].who)) return e;
+          }
+          return 4;
+        });
+        const hold = Math.round(0.4 / dt), held = push.map((_, j) => Math.max(...push.slice(Math.max(0, j - hold), j + hold + 1)));
+        const ph = smooth(held.map((e) => [e]), 0.25, dt).map((x, j) => Math.max(x[0], push[j]));
+        sp = ps.map((q, j) => [sm[j][0] + Math.cos(q[0]) * (q[1] + ph[j]), sm[j][1] + Math.sin(q[0]) * (q[1] + ph[j]), q[2]]);
+        // keep the framing as it backs off: narrow the lens by the same ratio
+        sm = sm.map((x, j) => [x[0], x[1], x[2], (2 * Math.atan(Math.tan((x[3] * Math.PI) / 360) * ps[j][1] / (ps[j][1] + ph[j])) * 180) / Math.PI]);
+      }
       const startIdx = frames.length;
       for (let j = 0; j < rows.length; j++) {
         const i = f0 + j, t = t0 + (i / o.fps) * sg.speed;
