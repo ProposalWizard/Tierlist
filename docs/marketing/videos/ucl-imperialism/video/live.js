@@ -11,11 +11,11 @@ window.liveAt = t => { const ms = t * 1000; for (const a of document.getAnimatio
 // ---------------------------------------------------------------- shared parts
 function seaMove(root) {   // the sea is alive: waves drift, foam rings run, the surf on the coast creeps, glints twinkle
   root.querySelectorAll(".sea-w").forEach((g, i) => ani(g, [{ transform: "translate(0px,0px)" }, { transform: `translate(${i % 2 ? -46 : 46}px,-18px)` }], { duration: 2600, iterations: Infinity, direction: "alternate", easing: "ease-in-out" }));
-  root.querySelectorAll(".sea-f path").forEach((p, i) => ani(p, [{ strokeDashoffset: "0px" }, { strokeDashoffset: `${i % 2 ? 240 : -240}px` }], { duration: 3200, iterations: Infinity, easing: "linear" }));
+  root.querySelectorAll(".sea-f path").forEach((p, i) => ani(p, [{ strokeDashoffset: "0px" }, { strokeDashoffset: `${i % 2 ? 240 : -240}px` }], { duration: 2600, iterations: Infinity, easing: "linear" }));
   root.querySelectorAll(".sea-c").forEach(p => ani(p, [{ strokeDashoffset: "0px" }, { strokeDashoffset: "-192px" }], { duration: 4000, iterations: Infinity, easing: "linear" }));
   root.querySelectorAll(".sea-g").forEach(g => ani(g, [{ opacity: 0.35 }, { opacity: 1 }], { duration: 700, iterations: Infinity, direction: "alternate", easing: "ease-in-out" }));
 }
-let CUR_DUR = 0;
+let CUR_DUR = 0, FLATN = 0;
 const HUDRE = /left:(36px;top:(28|846)px|500px;top:24px|460px;top:24px|1594px;top:28px)/;
 // the island in a camera: cam holds the map (it can push in and pull back), the HUD sits on top and never zooms
 function mapCam(stage, m, o = {}) {
@@ -39,6 +39,14 @@ function push(cam, dur, x, y, z = 1.35, a = 0.35, b = 0.8) {
   ani(cam, [{ transform: T(1), offset: 0 }, { transform: T(z), offset: a, easing: "linear" }, { transform: T(z * 1.07), offset: b, easing: EIO }, { transform: T(1), offset: 1 }], { duration: dur * 1000, easing: EIO });
 }
 const drift = (cam, dur, dx = 30, z = 1.04) => ani(cam, [{ transform: "translate(0px,0px) scale(1)" }, { transform: `translate(${dx}px,-10px) scale(${z})` }], { duration: dur * 1000, easing: "ease-in-out" });
+// a tour (the cold open): from the whole island in to each point in turn at z, then back out; the camera never stops
+function tour(cam, dur, pts, z = 1.3) {
+  const cl = (v, m) => Math.max(-m, Math.min(m, v)), T = (x, y, k) => `translate(${cl(-(x - 960) * (k - 1) * 1.6, 960 * (k - 1)).toFixed(1)}px,${cl(-(y - 540) * (k - 1) * 1.6, 540 * (k - 1)).toFixed(1)}px) scale(${k})`;
+  const n = pts.length, kf = [{ transform: T(960, 540, 1), offset: 0 }];
+  pts.forEach(([x, y], i) => kf.push({ transform: T(x, y, z), offset: (i + 0.5) / (n + 0.5) }));
+  kf.push({ transform: T(960, 540, 1), offset: 1 });
+  ani(cam, kf, { duration: dur * 1000, easing: "linear" });
+}
 function pill(stage, head, body, at = 0.15) {   // the lower-third caption: the map stays, the words come to it
   const tall = head && head.length > 16;   // a long head (the title) sits above its line, not beside it
   const el = html(stage, `<div class="abs" style="left:300px;top:${tall ? 800 : 850}px;width:1000px;display:flex;justify-content:center"><div style="${glassU};position:relative;padding:16px 34px 20px;border-radius:40px;display:flex;${tall ? "flex-direction:column;gap:10px" : "gap:22px"};align-items:center;max-width:1000px;overflow:hidden">
@@ -86,7 +94,8 @@ window.bakeCount = () => { const B = BAKE; if (!B) return 0; if (B.flat) return 
   B.steps = ["A", "W", "C", "F0", "F1", "B0", ...B.flood.map((_, i) => "B" + (i + 1))]; return B.steps.length; };
 window.bakePrep = i => { const B = BAKE, step = B.steps[i]; bakeCss();
   if (B.flat) { const stage = B.cam.parentElement; for (let e = stage; e && e !== document.body; e = e.parentElement) e.classList.add("bk-up");
-    B.still = [...B.cam.children].filter(el => !el.getAnimations({ subtree: true }).length && !el.querySelector(".lv") && !el.classList.contains("lv"));
+    // only the backdrop goes in the picture: it moves on its own (B.move), so still content (the line-up pitch) stays live with the words
+    B.still = [...B.cam.children].filter(el => (!B.move || el.classList.contains("fill")) && !el.getAnimations({ subtree: true }).length && !el.querySelector(".lv") && !el.classList.contains("lv"));
     B.still.forEach(el => el.classList.add("bk-c")); document.documentElement.dataset.bake = "C";
     return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(step)))); }
   if (i === 0) { const stage = B.cam.parentElement; stage.classList.add("bk-up");
@@ -108,7 +117,7 @@ window.bakePrep = i => { const B = BAKE, step = B.steps[i]; bakeCss();
 };
 window.bakeApply = urls => { const B = BAKE; delete document.documentElement.dataset.bake;
   const img = u => { const el = document.createElement("img"); el.src = u; el.className = "abs"; el.style.cssText = "left:0;top:0;width:1920px;height:1080px"; return el; };
-  if (B.flat) { const f = img(urls[0]); B.cam.prepend(f); B.still.forEach(el => el.remove());
+  if (B.flat) { const f = img(urls[0]); B.cam.prepend(f); B.still.forEach(el => el.remove()); if (B.move) { f.style.transformOrigin = "960px 540px"; ani(f, B.move, { duration: B.dur * 1000, easing: "linear" }); }
     document.querySelectorAll(BK.map(k => "." + k).join(",")).forEach(el => el.classList.remove(...BK)); BAKE = null; return f.decode(); }
   const [uA, uW, uC, uF0, uF1, ...uB] = urls;
   const a = img(uA), w = img(uW), c = img(uC), f0 = img(uF0), f1 = img(uF1); B.cam.replaceChild(a, B.bg); a.after(w); w.after(f0); f0.after(f1);
@@ -128,8 +137,10 @@ const LIVE = {};
 // the opening: the whole island, the sea moving, big clubs lighting up in pairs
 LIVE.cold = (stage, d) => {
   const { cam, pos } = mapCam(stage, d.snap, { hud: false });
-  drift(cam, d.dur, -40, 1.06);
   const per = d.dur / d.pairs.length;
+  // stronger than a drift (compare v3: the cold open was 95% near-static): the camera tours each pair as it lights up
+  const mids = d.pairs.map(pr => pr.map(pos).filter(Boolean)).filter(ps => ps.length).map(ps => [ps.reduce((a, p) => a + p.x, 0) / ps.length, ps.reduce((a, p) => a + p.y, 0) / ps.length]);
+  if (mids.length) tour(cam, d.dur, mids, 1.32); else drift(cam, d.dur, -140, 1.14);
   d.pairs.forEach(([a, b], i) => [a, b].forEach((id, j) => { const p = pos(id); if (!p) return;
     const ring = html(cam, `<div class="abs" style="left:${p.x - 90}px;top:${p.y - 90}px;width:180px;height:180px;border-radius:50%;border:8px solid ${j ? UC.cyan : "#ffd84a"};box-shadow:0 0 40px ${j ? UC.cyan : "#ffd84a"}"></div>`);
     ani(ring, [{ opacity: 0, transform: "scale(.3)" }, { opacity: 1, transform: "scale(1)", offset: 0.25 }, { opacity: 0.9, transform: "scale(1.08)", offset: 0.75 }, { opacity: 0, transform: "scale(1.5)" }], { duration: per * 1000, delay: (i * per + j * 0.12) * 1000 });
@@ -252,7 +263,18 @@ function flat(stage, d, draw) {
     html(rig, `<div class="fill" style="background:rgba(3,12,60,.45)"></div>`);
     cam = html(rig, `<div class="fill"></div>`); draw(cam);
     [...cam.children].filter(el => el.classList.contains("fill")).forEach(el => el.remove());   // the card's own backdrop goes; the island shows through
-  } else { draw(cam); ani(rig, [{ transform: "scale(1)" }, { transform: `scale(${(1 + Math.min(0.08, 0.012 * d.dur)).toFixed(4)})` }], { duration: d.dur * 1000, easing: "ease-out" }); BAKE = { flat: true, cam }; }
+  } else { draw(cam);
+    // a constant drift that never stops, like the map (compare v3: these screens were 48-100% near-static): the backdrop
+    // picture pushes and pans (bakeApply moves it), the content creeps in gently so no words leave the frame, and a
+    // soft light sweep crosses the backdrop under the content
+    const k = 1 + Math.min(0.18, 0.035 * d.dur), dx = Math.min(110, 16 * d.dur) * (FLATN++ % 2 ? 1 : -1);
+    BAKE = { flat: true, cam, move: [{ transform: "translate(0px,0px) scale(1)" }, { transform: `translate(${dx}px,${-dx / 4}px) scale(${k.toFixed(4)})` }], dur: d.dur };
+    ani(rig, [{ transform: "scale(1)" }, { transform: `scale(${(1 + Math.min(0.04, 0.01 * d.dur)).toFixed(4)})` }], { duration: d.dur * 1000, easing: "linear" });
+    const fills = [...cam.children].filter(el => el.classList.contains("fill")), last = fills[fills.length - 1];
+    const sw = document.createElement("div"); sw.className = "fill sweep"; sw.style.cssText = "overflow:hidden;pointer-events:none";
+    sw.innerHTML = `<div style="position:absolute;top:-300px;left:-900px;width:700px;height:1700px;transform:rotate(18deg);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.24),rgba(255,255,255,0))"></div>`;
+    if (last) last.after(sw); else cam.prepend(sw);
+    ani(sw.firstChild, [{ transform: "translateX(0px) rotate(18deg)" }, { transform: "translateX(3600px) rotate(18deg)" }], { duration: 2600, iterations: Infinity, easing: "linear" }); }
   const content = [...cam.children].filter(el => !el.classList.contains("fill"));
   return { rig, cam, content };
 }
@@ -278,7 +300,7 @@ LIVE.result = (stage, d) => {
 };
 // YOUR CALL / REACT / OUTRO: Harry's face is the screen; the placeholder breathes, the label slams, the prompt slides up
 LIVE.call = (stage, d) => {
-  const { rig } = flat(stage, d, c => scrCall(c, d)); BAKE = null;
+  const { rig } = flat(stage, d, c => scrCall(c, d)); BAKE = null; rig.querySelector(".sweep")?.remove();   // Harry's face is the screen: no light sweep
   const kids = [...rig.children];
   if (kids[0]) ani(kids[0], [{ transform: "scale(1)" }, { transform: "scale(1.06)" }], { duration: d.dur * 1000, easing: "linear" });
   if (d.label) kids.forEach(el => { const s = el.querySelector("div"); if (s && /^(REACT|YOUR CALL)$/.test(s.textContent)) s.textContent = d.label; });
