@@ -1,0 +1,12 @@
+[
+  { "id": "bt-save-fingertip", "type": "save", "finish": "fingertip_over", "passes": 3 },
+  { "id": "bt-save-low", "type": "save", "finish": "low_dive", "buildUp": "cutback", "passes": 3 },
+  { "id": "bt-var", "type": "var", "finish": "goal_checked", "buildUp": "through_ball", "passes": 3, "decision": "no_goal" },
+  { "id": "bt-injury", "type": "injury", "finish": "knock", "passes": 2 },
+  { "id": "bt-yellow", "type": "yellow", "finish": "late_tackle", "passes": 2 },
+  { "id": "bt-header", "type": "goal", "finish": "diving_header", "buildUp": "low_cross", "passes": 3 },
+  { "id": "bt-long", "type": "goal", "finish": "long_shot", "buildUp": "lay_off", "passes": 3 },
+  { "id": "bt-left", "type": "goal", "finish": "placed", "foot": "left", "buildUp": "cutback", "passes": 3 },
+  { "id": "bt-finesse", "type": "goal", "finish": "finesse", "buildUp": "cut_inside", "passes": 3 },
+  { "id": "bt-red", "type": "red", "finish": "two_footed_slide", "passes": 2 }
+]

@@ -12,7 +12,10 @@ REC = os.path.abspath(HERE + "/../../../../../.recordings/v55-slip2")
 SR = T32.SR
 LEAD = 0.35            # the 3D is already moving under the first word
 GAP, GAP_Q, GAP_CHAPTER, GAP_LAST, TAIL = 0.36, 0.5, 1.45, 0.6, 6.0    # TAIL: the end-screen hold for YouTube's end cards
-AFTER = {"L03": 0.3, "L28": 0.5, "L34": 0.8, "L35": 0.4}          # a picture beat after these lines (names, the slip, the post)
+AFTER = {"C2": 0.4, "L28": 0.5, "L34": 0.8, "L35": 0.4,          # a picture beat after these lines (names, the slip, the post)
+         # 17 Dec: reading time on the comment cards (the comments are the spine; they must be readable, not flashed)
+         "P2": 0.5, "P3": 0.4, "P4": 0.6, "C1": 0.2, "C3": 0.9, "C4": 0.9, "C5": 0.6, "C6": 1.2, "C7": 1.2, "L08": 0.6, "E1": 0.4,
+         "E2": 1.6, "X1": 0.6, "X2": 0.9, "X3": 1.4, "X4": 0.8, "L27": 0.6, "X5": 2.0, "X6": 1.4, "X7": 0.9, "J1": 2.2, "L30": 0.6, "Z1": 0.6}
 
 def build(folder):
     lines = json.load(open(os.path.join(folder, "lines.json"))); rows = []; t = LEAD; voice = []

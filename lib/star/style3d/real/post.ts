@@ -80,7 +80,8 @@ float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 // the alpha of the last scene() read: 0.5 marks a Style A match man (toon/shader.ts, MEN_MARK)
 float gA;
-bool isMan(float a) { return abs(a - 0.5) < 0.12; }
+// (a match man's bare skin carries the skin mark instead: he is still a man for the clean edges)
+bool isMan(float a) { return abs(a - 0.5) < 0.12 || (menClean > 0.5 && abs(a - ${TOON_SKIN_MARK.toFixed(2)}) < 0.06); }
 // bare skin (toon/shader.ts TOON_SKIN): its alpha mark, and the curve by brightness only (hue kept)
 float skinOf(float a) { return skinFix > 0.5 ? 1.0 - smoothstep(0.03, 0.09, abs(a - ${TOON_SKIN_MARK.toFixed(2)})) : 0.0; }
 vec3 acesHue(vec3 x) { float m = max(max(x.r, x.g), x.b); return x * (aces(vec3(m)).r / max(m, 1e-5)); }
@@ -158,7 +159,8 @@ void main() {
   float skS = skinOf(aM), skK = skS * ${TOON_SKIN.gradeOff.toFixed(2)};
   c = c * mix(tint, vec3(1.0), skK) + lift * (1.0 - skK);
   vec3 s = c * c * (3.0 - 2.0 * c);
-  c = mix(c, s, clamp(contrast - 1.0, 0.0, 1.0) * 2.0);
+  // skin is spared most of the S-curve too (it pushed warm mid-tones to orange: brown 1.30 / 1.20 / 1.25 of its paint at night)
+  c = mix(c, s, clamp(contrast - 1.0, 0.0, 1.0) * 2.0 * (1.0 - skK));
   float l = luma(c);
   c *= mix(mix(shadowTint, lightTint, smoothstep(0.15, 0.75, l)), vec3(1.0), skK);
   c = mix(vec3(luma(c)), c, mix(sat, ${TOON_SKIN.sat.toFixed(2)}, skS));

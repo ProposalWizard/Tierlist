@@ -1,6 +1,6 @@
-# v55 long: The Slip, Part 2 (YouTube, 16:9, about 3:40)
+# v55 long: The Slip, Part 2 (YouTube, 16:9, about 6 min)
 
-Written 14 Dec 2026. Follow-up to v31 long (225,784 views, 6.2% click rate). Built from the comments:
+Written 14 Dec 2026. Reworked 17 Dec 2026 as a comment follow-up (Harry: "I want to show all the comments ... and let that show it. It could also be longer if needed"): the comments are the spine, re-read fresh on 17 Dec (64 on YouTube; 57 shown). Follow-up to v31 long (225,784 views, 6.2% click rate). Built from the comments:
 `why-cunha-worked.md`. Formula: RUL-KIB-013. Look: knowitball-explainer §8 (Tifo print look, 3D marked
 ILLUSTRATION, chapter bar, Tifo captions with the spoken word in green).
 
@@ -15,147 +15,220 @@ Tags: **[S]** sourced (table at the end) · **[OURS]** our own reading, said as 
 2. Why The Best Players Fall Over On Purpose
 3. Cunha Isn't The Only One Who Slips
 
-Chapter bar: **THE SLIP · THE RULE · THE TURN · BELLINGHAM · THE PENALTY · THE PRICE**
+Chapter bar: **THE SLIP · YOUR COMMENTS · THE RULE · THE TURN · BELLINGHAM · THE DOUBTERS · THE PENALTY · THE PRICE**
 
 ## The script (every spoken line starts with ">", the picture note is under it)
 
 ### THE SLIP
-> Last week we showed you why Matheus Cunha falls over every time he shoots.
-- Picture: 0:00, 3D Cunha (ILLUSTRATION) sprints, strikes, standing foot slides, down. Ball curls in behind him.
+> {H1} Jude Bellingham is always on the floor. After a shot, a pass, a tackle.
+- Picture: 0:00, 3D Bellingham (ILLUSTRATION, white kit, plain head) lunges for a ball and ends on the grass; SHOT · PASS · TACKLE stamp on.
+  (Added 17 Dec from the saturation gate, `saturation.md` §5: line 1 confirms the click, line 2 names what everyone thinks.)
 
-> Then you went into the comments and named everyone else who does it.
-- Picture: comment cards drop onto the Tifo ground, one per name, no usernames.
+> {H2} Last month against Alavés, it got him sent off for diving.
+- Picture: [S] scoreboard REAL MADRID 1-2 ALAVÉS, 88', "SECOND YELLOW: DIVING" stamp. Source line: BBC Sport, 28 Nov 2026.
 
-> Pulisic. Dzeko. Henry. Mané. Mbappé.
-- Picture: each name lands as a stamp on its word; a counter "9 PLAYERS NAMED" in the corner.
+> {H3} But most of the time, he isn't diving at all.
+- Picture: [OURS] real Bellingham cut-out (greyscale); "DIVING?" block, crossed out on "isn't".
 
-> And one of you said this. Jude Bellingham is always on the floor. After a shot, a pass, a tackle. Everything.
-- Picture: [YOU] the comment as a card, then the real Bellingham cut-out (greyscale); "SHOT · PASS · TACKLE" tick on.
+> {P1} And this is part two of a video you made blow up.
+- Picture: [S] our real part-1 thumbnail ("The Cunha Slip, Explained") in a YouTube frame, its real title under it; "PART 1" tag; "THIS IS PART 2" stamp.
+  (Added 17 Dec, Harry: "I want to say that this is also like a follow up from a viral video - have we made it clear in the vid". Lands at about 0:10.)
 
-> So is it just shooting? Or is falling over part of being good?
+> {P2} Our video on why Matheus Cunha falls over when he shoots has over two hundred and thirty five thousand views. On a channel with under five thousand subscribers.
+- Picture: [S] the thumbnail; counter rolls to 235,781 VIEWS; then 4,820 SUBSCRIBERS; "49x OUR SUBSCRIBERS" stamp. Source line: YouTube, 17 Dec 2026.
+
+> {P3} It got sixty four comments. We've read every single one.
+- Picture: [YOU] "64 COMMENTS", then a wall of every comment card (57 of them) scrolling up, fast. The volume is the point.
+
+> {P4} So this whole video is built from what you said.
+- Picture: the wall keeps scrolling; stamp "BUILT FROM YOUR COMMENTS".
+
+### YOUR COMMENTS
+> {C1} First, you named ten more players who do it.
+- Picture: [YOU] the name comments drop in, word for word, one per name; counter "10 PLAYERS NAMED".
+
+> {C2} Pulisic. Dzeko. Mbappé. Henry. Nuno Gomes. Mané. Mount. Højlund.
+- Picture: each name stamps on its own card as it is said.
+
+> {C3} And Danny Welbeck. One of you says he's never scored a goal without falling over.
+- Picture: [YOU] the Welbeck comment, big (it is a joke; said as theirs).
+
+> {C4} But the one that stopped us was about Bellingham. After a shot, a pass, a tackle, he's always on the floor.
+- Picture: [YOU] the Bellingham comment, whole (6 likes), then the real Bellingham cut-out; SHOT · PASS · TACKLE stamp on.
+
+> {C5} We replied that we'd make a follow up. This is it.
+- Picture: our own reply under it ("I'm gonna make a follow up on this slipping phenomenon the comments have opened my eyes"); "THIS IS IT" stamp.
+
+> {C6} Five of you had spotted the slip already. The top one got thirty two likes.
+- Picture: [YOU] the five "I thought I was the only one" cards; the 32-likes card glows.
+
+> {C7} And three of you said you shoot like this yourselves.
+- Picture: [YOU] the three "I do this too" cards.
+
+> {L05} So is it just shooting? Or is falling over part of being good?
 - Picture: the title question in two Tifo blocks over 3D: a man mid-lean, frozen. Re-hook 1 (0:20).
 
 ### THE RULE
-> Quick reminder. At Wolves, Cunha scored fifteen Premier League goals from chances worth eight point six.
+> {L06} Quick reminder. At Wolves, Cunha scored fifteen Premier League goals from chances worth eight point six.
 - Picture: [S] two counters, 8.6 expected v 15 scored, "+6.4" stamp. Source line: Opta Analyst.
 
-> He shoots at full speed, plants wide and leans away. The ball goes in. He goes down.
+> {L07} He shoots at full speed, plants wide and leans away. The ball goes in. He goes down.
 - Picture: 3D side-on slow-mo, three labels draw on: FULL SPEED · WIDE PLANT · LEAN.
 
-> The most liked explanation came from a forward. You said you get more time to angle the shot when you don't have to worry about planting your foot after.
-- Picture: [YOU] the comment as a card with "80 likes" in the corner.
+> {L08} The most liked explanation came from a forward. You said you get more time to angle the shot when you don't have to worry about planting your foot after.
+- Picture: [YOU] the comment as a card, whole, "83 LIKES" (17 Dec).
 
-> That's the idea. Stop caring about the landing, and you can do more with the ball.
+> {E1} Six more of you explained it in your own words.
+- Picture: [YOU] six explanation cards scroll up like the comment section, word for word.
+
+> {E2} Power. Reach. Follow through. Muscle memory.
+- Picture: each word stamps on the card that says it.
+
+> {L09} That's the idea. Stop caring about the landing, and you can do more with the ball.
 - Picture: stamp "STOP CARING ABOUT THE LANDING".
 
-> Here's why it works for more than shots.
+> {L10} Here's why it works for more than shots.
 - Picture: plain 3D man standing still, chapter colour behind.
 
-> Your body has a centre. Picture a dot around your belly button.
+> {L11} Your body has a centre. Picture a dot around your belly button.
 - Picture: [S] a red dot appears at his pelvis; a line drops from it to the grass.
 
-> While that dot is over your feet, you stay up. Move it outside your feet, and you have to take a step, or you fall.
+> {L12} While that dot is over your feet, you stay up. Move it outside your feet, and you have to take a step, or you fall.
 - Picture: [S] a green zone between his feet (base of support); the dot slides out of it, the zone turns red, he tips.
 
-> To bend a run, reach a ball or hit it hard, you have to push that dot out past your feet.
+> {L13} To bend a run, reach a ball or hit it hard, you have to push that dot out past your feet.
 - Picture: three mini 3D men in a row, each with the dot outside the zone: RUN · REACH · HIT.
 
-> Most players pull it back in time. They give up a bit of reach to stay standing.
+> {L14} Most players pull it back in time. They give up a bit of reach to stay standing.
 - Picture: [OURS] grey man: dot outside, then back in; "SAFE" stamp; a short reach arrow.
 
-> The players you named don't. They go all in, and sort the landing out later.
+> {L15} The players you named don't. They go all in, and sort the landing out later.
 - Picture: [OURS] same move, dot stays out, the arrow is longer, he goes down. Re-hook 2 (about 1:05).
 
 ### THE TURN
-> Take a sharp turn at full speed.
+> {L16} Take a sharp turn at full speed.
 - Picture: 3D from above-behind: a dribbler at speed, a cone ahead, a 70-degree cut drawn on the grass.
 
-> Sports scientists call this the angle velocity trade off. The faster you come in, the harder it is to turn sharp.
+> {L17} Sports scientists call this the angle velocity trade off. The faster you come in, the harder it is to turn sharp.
 - Picture: [S] a slider: SPEED up, ANGLE down. Source line: Dos'Santos et al., Sports Medicine 2018.
 
-> The way round it is to lean. Drop low and throw your body inside the turn, like a motorbike in a corner.
+> {L18} The way round it is to lean. Drop low and throw your body inside the turn, like a motorbike in a corner.
 - Picture: [OURS] 3D man leans into the cut; a tilt line through his body; the dot sits inside the turn.
 
-> Lean that far and you make the turn. You might not make the next step.
+> {L19} Lean that far and you make the turn. You might not make the next step.
 - Picture: [OURS] he cuts, the outside foot slides, he goes down on one hip; the ball runs on.
 
-> So when a dribbler skids over after a cut, that's the bill for the turn.
+> {L20} So when a dribbler skids over after a cut, that's the bill for the turn.
 - Picture: stamp "THE BILL FOR THE TURN". Re-hook 3 (about 1:40).
 
 ### BELLINGHAM
-> Which brings us back to Bellingham.
+> {L21} Which brings us back to Bellingham.
 - Picture: real Bellingham cut-out slides in, name block.
 
-> Watch what he does when he really wants the ball. He throws everything at it.
+> {L22} Watch what he does when he really wants the ball. He throws everything at it.
 - Picture: [OURS] three 3D mini scenes in a row: a stretch block, a lunge pass, a shot, each ending on the grass.
 
-> The famous one is Euro twenty twenty four. England are a goal down to Slovakia in the ninety fifth minute.
+> {L23} The famous one is Euro twenty twenty four. England are a goal down to Slovakia in the ninety fifth minute.
 - Picture: [S] a scoreboard: ENGLAND 0-1 SLOVAKIA, clock 90+5.
 
-> Bellingham goes upside down. Overhead kick. One all. England win it in extra time.
+> {L24} Bellingham goes upside down. Overhead kick. One all. England win it in extra time.
 - Picture: [S] 3D overhead kick (ILLUSTRATION), scoreboard flips to 1-1, then "2-1 AET".
 
-> Nobody lands an overhead kick on their feet. The fall is part of the move.
+> {L25} Nobody lands an overhead kick on their feet. The fall is part of the move.
 - Picture: 3D freeze on him flat on his back, ball in the net.
 
-> He'd rather reach the ball and land badly than stay up and miss it.
+> {L26} He'd rather reach the ball and land badly than stay up and miss it.
 - Picture: [OURS] two columns: STAY UP = miss (red cross); REACH = goal (green tick).
 
-> One of you made a fair point about part one. At Arsenal, Cunha stayed on his feet. So it's not every time. It's when the action needs everything.
+### THE DOUBTERS
+> {X1} Eight of you weren't convinced.
+- Picture: [YOU] the push-back cards drop onto the ground (7 shown; the 8th is left out for a racist line).
+
+> {X2} One of you called it flawed technique. If it goes in, it gets called a skill.
+- Picture: [YOU] the card (3 likes) and the reply under it, "how is it flawed?" (2 likes).
+
+> {X3} Another said it's basically a lottery, and power is never better than accuracy.
+- Picture: [YOU] the whole comment, word for word ("Power is never better than accurate.").
+
+> {X4} One of you went back and watched Cunha's goals, and said he hardly falls.
+- Picture: [YOU] the card; "HE HARDLY FALLS?" stamp.
+
+> {L27} And one of you caught him in part one itself. At Arsenal, Cunha stayed on his feet. So it's not every time. It's when the action needs everything.
 - Picture: [YOU] the comment card; a "FAIR" stamp. Honest beat.
 
-> And one of you said you fall when you pass, so you're ready for the return ball. We'll allow it.
+> {X5} Some of you just don't rate him. And some of you jumped straight in to defend him.
+- Picture: [YOU] two columns of cards: DON'T RATE HIM · DEFEND HIM.
+
+> {X6} Then you had notes on us. One of you said the arms and elbows on our 3D face the wrong way. We're working on it.
+- Picture: [YOU] the look comments ("what the f are those animations", "Probably AI generated", "its all claude btw" ...) and our real reply "working on it!".
+
+> {X7} But the top comment on the whole video, with a hundred and three likes, was about the graphics. Thank you.
+- Picture: [YOU] the top comment, big, "103 LIKES".
+
+> {L28} And one of you said you fall when you pass, so you're ready for the return ball. We'll allow it.
 - Picture: [YOU] the comment card (12 likes); a 3D man lying on the grass, pointing for the ball back.
 
+> {J1} The rest of you had questions, theories and jokes. We read those too.
+- Picture: [YOU] the short ones in a grid: "Everytime bro 😂", "Ask mbappe", "Does it apply to ronaldo tho?" and the reply, and more.
+
 ### THE PENALTY
-> Then someone asked the best question in the whole thread. Why do you never see it on penalties?
+> {L29} Then someone asked the best question in the whole thread. Why do you never see it on penalties?
 - Picture: [YOU] the question card. Re-hook 4 (about 2:35).
 
-> Someone else answered. John Terry.
+> {L30} Someone else answered. John Terry.
 - Picture: [YOU] the reply card, then the name in a huge Tifo block.
 
-> Moscow, May twenty first, two thousand and eight. The Champions League final. Chelsea against Manchester United. One all after extra time.
+> {L31} Moscow, May twenty first, two thousand and eight. The Champions League final. Chelsea against Manchester United. One all after extra time.
 - Picture: [S] scoreboard: CHELSEA 1-1 MAN UNITED (AET), "LUZHNIKI STADIUM, MOSCOW".
 
-> Penalties. Four all. Chelsea's fifth. If he scores, Chelsea win the Champions League.
+> {L32} Penalties. Four all. Chelsea's fifth. If he scores, Chelsea win the Champions League.
 - Picture: [S] the shoot-out row of dots, 4-4, Terry's dot glowing.
 
-> Terry runs up. He plants his standing foot. And it goes.
+> {L33} Terry runs up. He plants his standing foot. And it goes.
 - Picture: [S] 3D penalty from behind (ILLUSTRATION): run-up, plant, the standing foot slides out.
 
-> The ball hits the outside of the post and goes wide.
+> {L34} The ball hits the outside of the post and goes wide.
 - Picture: [S] 3D ball clips the post, wide; "POST" stamp.
 
-> United win six five, when Van der Sar saves from Anelka.
+> {L35} United win six five, when Van der Sar saves from Anelka.
 - Picture: [S] shoot-out dots fill: UNITED 6-5.
 
-> And Terry had spent two weeks in training chipping his penalties down the middle.
+> {L36} And Terry had spent two weeks in training chipping his penalties down the middle.
 - Picture: [S] quote card: "We'd been doing that for two weeks at the training ground" (Terry, via Goal).
 
 ### THE PRICE
-> So why is his slip different?
+> {L37} So why is his slip different?
 - Picture: Terry's 3D slip on one side, Cunha's on the other.
 
-> Cunha, Bellingham, a dribbler in a turn. They're all moving fast, and the fall buys them something. Speed, reach, angle.
+> {L38} Cunha, Bellingham, a dribbler in a turn. They're all moving fast, and the fall buys them something. Speed, reach, angle.
 - Picture: [OURS] three cards: SPEED · REACH · ANGLE, each with a green tick.
 
-> On a penalty the ball is still. Nobody is closing you down. There's nothing to reach. So the slip buys nothing.
+> {L39} On a penalty the ball is still. Nobody is closing you down. There's nothing to reach. So the slip buys nothing.
 - Picture: [OURS] Terry's card: three red crosses.
 
-> When you're flying, a slip can be the price of a goal. Standing still, it's just a slip.
+> {L40} When you're flying, a slip can be the price of a goal. Standing still, it's just a slip.
 - Picture: stamp "THE PRICE OF A GOAL" over the Cunha 3D, then "JUST A SLIP" over the Terry 3D.
 
-> And Terry paid it on the biggest night of his career.
+> {L41} And Terry paid it on the biggest night of his career.
 - Picture: 3D Terry on the grass by the spot, slow push-in.
 
-> Who else hits the deck on purpose? Tell us in the comments. Part three might be yours.
-- Picture: end card: comment icon, subscribe space on the right for YouTube's end screen.
+> {D1} And that's the difference with a dive. A dive is falling to get something from the referee.
+- Picture: [OURS] two panels: A DIVE → FROM THE REFEREE (red) · THESE FALLS → FROM THE BALL (green). Pays off the hook (H2-H3).
 
+> {D2} When Bellingham hits the floor, he's going for the ball, not the referee.
+- Picture: the green panel lights; the 3D Bellingham from H1 on the grass, ball in front of him.
+
+> {Z1} Every comment in this video came from part one, word for word. It's on the end screen if you missed it.
+- Picture: [YOU] the whole wall again, zoomed out; the part-1 thumbnail in the middle.
+
+> {L42} Who else hits the deck on purpose? Tell us in the comments. Part three might be yours.
+- Picture: end card: comment icon, subscribe space on the right for YouTube's end screen.
 ## Sources
 
 | Fact | Source |
 |---|---|
-| Part 1: 225,784 views, 1,200 likes, 62 comments (14 Dec 2026); the comments quoted | Our channel via Apify, `.recordings/v55-slip2/` (not in git). Video: https://www.youtube.com/watch?v=clzG5u1xcMA |
+| Alavés: Real Madrid 1-2 Alavés, 28 Nov 2026, Bernabéu; Bellingham booked for dissent 74', penalty given 87', overturned by the referee at the monitor, second yellow for diving 88' | BBC Sport live text and report, 28 Nov 2026: https://www.bbc.com/sport/football/live/cwdd12qdyrpmt ("Bellingham sent off for diving in Real loss as Mourinho criticises ref"); Wikipedia, 2026-27 Real Madrid CF season (as of 13 Dec 2026). Checked 17 Dec 2026. |
+| Part 1: 235,781 views, 1,337 likes, 64 comments, channel 4,820 subscribers (17 Dec 2026; was 225,784 / 62 on 14 Dec); every comment quoted word for word | yt-dlp --write-comments, 17 Dec 2026, saved to `.recordings/v55-slip2/comments_2026-12-17.json` (not in git). 64 = 5 of ours + 1 blank + 58 with words; 57 shown, 1 left out (a racist line). Thumbnail: our own, i.ytimg.com maxresdefault. Video: https://www.youtube.com/watch?v=clzG5u1xcMA |
 | Cunha: 15 PL goals from 8.6 non-penalty xG, Wolves 2024/25 | Opta Analyst, 28 May 2025: https://theanalyst.com/2025/05/matheus-cunha-man-utd-wolves-transfer ; Premier League (Opta, Matt Furniss), 1 Jun 2025: https://www.premierleague.com/en/news/4322028 |
 | Balance: the line down from the centre of mass has to stay within the base of support; outside it you must step or fall | Wikipedia, "Balance (ability)": https://en.wikipedia.org/wiki/Balance_(ability) ; Human Movement (eCampusOntario pressbook): https://ecampusontario.pressbooks.pub/humanmovement/?p=69 |
 | "Angle-velocity trade-off": faster approaches compromise the intended change of direction | Dos'Santos, Thomas, Comfort, Jones, Sports Medicine 48(10), 2018: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6132493/ |
@@ -169,8 +242,11 @@ Chapter bar: **THE SLIP · THE RULE · THE TURN · BELLINGHAM · THE PENALTY · 
 - That most players "pull the dot back in time" and give up reach to stay up.
 - That a skid after a hard cut is the cost of leaning into the turn.
 - That a penalty slip "buys nothing" because the ball is still and nobody is closing in.
+- That "most of the time" Bellingham is not diving (H3), and that a dive asks the referee for something while these falls ask the ball (D1-D2). We do not say whether the Alavés fall was a dive: we only say what the referee gave.
 
 ### Could not confirm, left out
+- Commenters' own claims (Welbeck "never scored a goal standing up", "7 goals in 58 shots", Cunha "hardly falls"): shown as their words, never said as fact.
+- No usernames on screen (comment-follow-up hard rule 4). An @name inside a comment's text is a grey blank bar.
 - Why Bellingham goes to ground: no coach, study or quote found (searched 14 Dec 2026).
 - Pulisic, Dzeko, Henry, Mané, Nuno Gomes, Mount falling after actions: commenters only; named as "you said", never as fact.
 - "Does it apply to Ronaldo?": no source either way.

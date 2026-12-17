@@ -14,6 +14,7 @@ import type { Play3DBuilt } from "../../play3d/scene";
 import { quality3dTier } from "../../three3d/quality";
 import { grassMaps, hTexture, type TimeOfDay } from "./assets";
 import type { RealLook } from "./look";
+import { PERSON_ROUGH, PERSON_ENV } from "./tod";
 import type { ArenaColours } from "./arena";
 
 /** Look H drills: people a touch broader than the shop model (see onBuilt). */
@@ -45,7 +46,13 @@ export function drillTod(_now = new Date()): TimeOfDay {
   return "golden";
 }
 
-export async function play3dH(world: World, o: { tod?: TimeOfDay; colours?: ArenaColours; /** Clean broadcast grade (look.ts RealLookOptions.clean); also ?clean=1. */ clean?: boolean; /** A fixed light/shadow focus (three x, z) instead of the ball: the shadow box then never steps (filming). */ focus?: { x: number; z: number } } = {}): Promise<Play3dH> {
+/** ?look=vivid turns the vivid look on, on a test page only (RUL-UI-002): the game's default stays as it is. */
+export function vividFromUrl(): boolean {
+  if (typeof location === "undefined") return false;
+  return /^\/star-[^/]*-dev/.test(location.pathname) && new URLSearchParams(location.search).get("look") === "vivid";
+}
+
+export async function play3dH(world: World, o: { tod?: TimeOfDay; colours?: ArenaColours; /** Clean broadcast grade (look.ts RealLookOptions.clean); also ?clean=1. */ clean?: boolean; /** The vivid look (look.ts RealLookOptions.vivid); also ?look=vivid, on a /star-*-dev test page only. */ vivid?: boolean; /** A fixed light/shadow focus (three x, z) instead of the ball: the shadow box then never steps (filming). */ focus?: { x: number; z: number } } = {}): Promise<Play3dH> {
   const T: any = await import("three");
   await installAssetVersions(); // every file this place asks for by its versioned address (three3d/assetUrl.ts)
   // the files first, so the stadium is there on the first frame
@@ -72,14 +79,14 @@ export async function play3dH(world: World, o: { tod?: TimeOfDay; colours?: Aren
             c.position.set(x, 0.17, z); c.castShadow = true; ctx.root.add(c); cones.push(c);
           }
         }
-        void createRealLook(T, ctx.renderer, ctx.scene, tier, { tod: o.tod ?? drillTod(), ball: ctx.ball, colours: o.colours, sharp: true, clean: o.clean ?? (typeof location !== "undefined" && new URLSearchParams(location.search).get("clean") === "1") }).then((l) => {
+        void createRealLook(T, ctx.renderer, ctx.scene, tier, { tod: o.tod ?? drillTod(), ball: ctx.ball, colours: o.colours, sharp: true, clean: o.clean ?? (typeof location !== "undefined" && new URLSearchParams(location.search).get("clean") === "1"), vivid: o.vivid ?? vividFromUrl() }).then((l) => {
           if (dead) { l.dispose(); return; }
           look = l;
           l.dressPeople(ctx.bodies.map((b) => b.p));
           // a broadcast footballer's build (Harry: "the player looks like a slim pixel character"): measured from behind,
           // shoulders were 0.24 of his height; a real one with his arms is about 0.27
           for (const b of ctx.bodies) b.p.root.scale.set(BUILD_WIDTH, 1, BUILD_WIDTH);
-          for (const b of ctx.bodies) { const raw = b.p.body.material as any; for (const m of Array.isArray(raw) ? raw : [raw]) if (m) { m.roughness = 0.62; m.metalness = 0; } }
+          for (const b of ctx.bodies) { const raw = b.p.body.material as any; for (const m of Array.isArray(raw) ? raw : [raw]) if (m) { m.roughness = PERSON_ROUGH; m.metalness = 0; m.envMapIntensity = PERSON_ENV; } }
         }).catch((e) => console.error("look H failed to load", e));
       },
       draw: (renderer, scene, camera) => {

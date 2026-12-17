@@ -56,6 +56,29 @@ Output, in `.recordings/<name>/` (git-ignored):
 | `sheets/` | Those pictures twelve to a page, each stamped |
 | `clips/<from>/` | Every frame of a short stretch (`--clip`), for fast moments |
 
+## Measure and compare (the numbers stills can't show)
+
+Contact sheets hide motion, brightness and pace (the UCL Imperialism animatic,
+17 Dec 2026, looked fine in stills and was half as bright as its reference,
+with nothing moving inside a shot). So:
+
+```bash
+python3 scripts/screen-video/measure.py .recordings/some-ref/video.mp4      # measures.json + measures.md
+python3 scripts/screen-video/compare.py .recordings/some-ref/video.mp4 our.mp4 --out docs/.../compare-v1.md
+```
+
+- `measure.py`: cuts per minute, shot length (median, 25th-75th), same-look
+  runs, motion inside shots, near-static share, brightness / near-black share,
+  colour strength, contrast, 6 dominant colours, face share and size (OpenCV
+  Haar, frontal faces only), text area (heuristic). One ffmpeg decode, 1
+  thread, no frames written. A video called `video.mp4` gets `measures.json`;
+  any other gets `<name>.measures.json`, in the same folder (or `--out`).
+  About 8 s per minute of 720p60 AV1, 2 s per minute of a 15 fps H.264 cut.
+- `compare.py <reference> <ours>`: every measure side by side, FLAG past 25%,
+  a timeline in tenths, both palettes, and `<out>-strip.jpg` (frames at 5% to
+  95% of each, reference above ours). `--also` adds a second reference;
+  `--strict` exits 1 on any flag. The gate before Harry sees a remake (RUL-KIB-018).
+
 ## Options
 
 | Option | Default | What it does |

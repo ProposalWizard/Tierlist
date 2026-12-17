@@ -33,12 +33,19 @@ export function makeFreeRoam(o: { seed: number; you: Person3; mates: Person3[]; 
     makePlayer({ id: m.id, name: m.name, x: i ? 46 : 22, y: 25, skills: m.skills, photo: m.photo, mind: { brain: "support", lane: i ? 1 : -1 } }));
   const keeper = makePlayer({ id: "keeper", name: "Keeper", team: 1, keeper: true, x: CX, y: 1, facing: Math.PI / 2, skills: skillsOf(o.keeperOverall ?? 66) });
 
-  const kickOff = (w: World) => {
+  /** `now`: the very first kick-off (nothing drawn yet): put there. After that everyone runs to his mark (World.regroup, 17 Dec 2026). */
+  const kickOff = (w: World, now = false) => {
     const r = w.rng;
-    you.x = CX + (r() - 0.5) * 16; you.y = 30 + r() * 4; you.facing = -Math.PI / 2; you.vx = you.vy = 0;
-    mates.forEach((m, i) => { m.x = i ? 46 : 22; m.y = 24 + r() * 4; m.vx = m.vy = 0; m.facing = -Math.PI / 2; });
-    keeper.x = CX; keeper.y = 1; keeper.mind = {}; keeper.dive = undefined;
-    w.placeBall(you.x, you.y - 0.5, you.id);
+    const yx = CX + (r() - 0.5) * 16, yy = 30 + r() * 4;
+    const moves = [
+      { p: you, x: yx, y: yy, facing: -Math.PI / 2 },
+      ...mates.map((m, i) => ({ p: m, x: i ? 46 : 22, y: 24 + r() * 4, facing: -Math.PI / 2 })),
+      { p: keeper, x: CX, y: 1, facing: Math.PI / 2 },
+    ];
+    const minds = mates.map((m) => m.mind);
+    const go = () => { mates.forEach((m, i) => { m.mind = minds[i]; }); keeper.mind = {}; keeper.dive = undefined; w.placeBall(you.x, you.y - 0.5, you.id); };
+    if (now) { for (const m of moves) { m.p.x = m.x; m.p.y = m.y; m.p.vx = m.p.vy = 0; m.p.facing = m.facing; } go(); return; }
+    w.regroup(moves, go);
   };
 
   const rules: Rules = {
@@ -73,7 +80,7 @@ export function makeFreeRoam(o: { seed: number; you: Person3; mates: Person3[]; 
     stamina: true,
   };
   const world = new World({ seed: o.seed, players: [you, ...mates, keeper], rules });
-  kickOff(world);
+  kickOff(world, true);
   return { world, state };
 }
 

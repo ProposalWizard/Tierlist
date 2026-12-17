@@ -12,6 +12,7 @@ Format: date · PRAISE / CRITICISM / RESULT · his exact words · which output �
 
 | Date | Kind | Harry's exact words | Output | File / link |
 |---|---|---|---|---|
+| 17 Dec | DIRECTION | "I want to say that this is also like a follow up from a viral video - have we made it clear in the vid, I want to show all the comments and you can re read them now, and let that show it. It could also be longer if needed" | v55 v2 (3:53) did not say it was a follow-up to a hit, and showed 7 comments. v3 (5:38) says "part two of a video you made blow up" at 0:11 with the real thumbnail + 235,781 views, and shows 57 of 64 comments | `v55-slip-part2/script.md`, `long/comments55.py` |
 | 14 Dec | ASK | "follow up to the cunha video - using all the youtube comments (use apify to read the video if needed) ... The cunha vid performed amazing and we need to try and understand why and build on it" | v55 brief | `v55-slip-part2/why-cunha-worked.md` |
 | 12 Dec | DIRECTION | "side note on the planned Slip follow up, a commenter mentioned bellingham and that made me realise it's across loads of actions not just shots, and we can use John terry as a joke" | v55 angle | `v55-slip-part2/script.md` |
 | 11 Dec | ASK | "on the cunha video the comments are leading me to believe there's enough interest for a follow up ... I want to know how people succesfulyl follow up a 'viral' video" | research | `docs/marketing/research/viral-follow-up-2026-12-11.md` |

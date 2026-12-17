@@ -123,8 +123,10 @@ export function makeTwoTouch(o: { seed: number; you: Person3; mate: Person3; aut
 
   /** He serves it up to the receiver (a gentle lob from the hands). */
   const serve = (w: World) => {
-    you.x = home.you.x; you.y = home.you.y; mate.x = home.mate.x; mate.y = home.mate.y;
-    you.vx = you.vy = mate.vx = mate.vy = 0; you.facing = 0; mate.facing = Math.PI;
+    // both walk back to their spots first (World.regroup, 17 Dec 2026: never a teleport home), then he serves
+    w.regroup([{ p: you, x: home.you.x, y: home.you.y, facing: 0 }, { p: mate, x: home.mate.x, y: home.mate.y, facing: Math.PI }], () => serveNow(w));
+  };
+  const serveNow = (w: World) => {
     const b = w.ball;
     b.x = mate.x - 0.4; b.y = mate.y; b.z = 1.2;
     const T = 1.2;

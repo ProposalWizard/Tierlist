@@ -33,11 +33,19 @@ import { makeWorldSeek } from "../frameStep";
 import { makePracticeCam, setPeek, stepPracticeCam, type PlayState } from "../three3d/practiceCam";
 import { DRILL_VIEW_FOV, drillViewPose, type DrillView } from "../three3d/drillView";
 import { showBody } from "../three3d/viewCam";
+import { likenessLook, type Likeness, type LikenessLook } from "../people/likeness";
+import { yourHairOf } from "../style3d/toon/yourHair";
 
 export interface Play3DPerson {
   skin: string; hair: string; hairStyle?: "short" | "long" | "buzz" | "none"; face?: FacePic | null;
   /** Optional (highlights v2): his own kit, painted extras (sleeves, armband) and smart clothes, as people3d takes them. Unset: as before. */
   kit?: KitColours; accessories?: PersonLook["accessories"]; suit?: PersonLook["suit"]; grey?: number;
+  /**
+   * Optional: who he looks like, in four words (lib/star/people/likeness.ts: skinTone, hairColour, hairStyle,
+   * facialHair). Sets his head (the story work's re-shaped heads too), modelled hair, beard and skin; `skin` and
+   * `hair` above are then ignored. Unset: as before.
+   */
+  likeness?: Likeness;
 }
 export interface Play3DLook {
   /** Your side's training top. */
@@ -140,10 +148,14 @@ export async function createPlay3DScene(
   const body = people3dLook();
   const models = new Map<PlayerModel, any>();
   const want = new Set<PlayerModel>(world.players.map((p) => playerModelFor(look.people[p.id]?.hairStyle)));
+  // a likeness picks his head (and modelled hair) itself: those heads are loaded too
+  const liked = new Map<string, LikenessLook>();
+  for (const p of world.players) { const lk = look.people[p.id]?.likeness; if (lk && p !== world.you()) liked.set(String(p.id), likenessLook(lk, String(p.id), { meshes: true, shapes: true })); }
+  const headsWanted = () => Array.from(new Set([...toonHeadsFor(world.players.filter((p) => !liked.has(String(p.id))).map((p) => ({ who: String(p.id), you: p === world.you() }))), ...Array.from(liked.values()).map((l) => l.head)]));
   const [animG] = await Promise.all([
     loadPeople3d(loader, "anims", body),
     // only the heads on this pitch (toonHeadsFor; Style A)
-    ...Array.from(want).map(async (m) => { models.set(m, await loadPeople3d(loader, m, body, toonHeadsFor(world.players.map((p) => ({ who: String(p.id), you: p === world.you() }))), matchPlayerStyle())); }),
+    ...Array.from(want).map(async (m) => { models.set(m, await loadPeople3d(loader, m, body, headsWanted(), matchPlayerStyle())); }),
   ]);
   const fb: any = await loadAnims3d(loader, "football").catch((e) => { console.error("football clips failed to load", e); return null; });
 
@@ -345,11 +357,13 @@ export async function createPlay3DScene(
   for (const who of world.players) {
     const lk = look.people[who.id] ?? { skin: "#c68642", hair: "#1b120c", hairStyle: "short" };
     const g = models.get(playerModelFor(lk.hairStyle));
-    const p: Person3D = makePerson3d(THREE, SK, g, animG, { outline: prof.outlines ? 0.006 : 0, castShadow: prof.shadows, who: String(who.id), you: who === world.you() });
+    const ll = liked.get(String(who.id));
+    const p: Person3D = makePerson3d(THREE, SK, g, animG, { outline: prof.outlines ? 0.006 : 0, castShadow: prof.shadows, who: String(who.id), you: who === world.you(), ...(ll ? { toonHead: ll.head } : {}) });
     const kit = who.keeper ? (look.keeperKit ?? { shirt: "#16a34a", trim: "#0b3d1d" })
       : who.team === 0 ? look.kit
       : (look.teamKits?.[who.team] ?? look.oppKit ?? { shirt: "#dc2626", trim: "#ffffff" });
-    dressPerson3d(THREE, p, { skin: lk.skin, hair: lk.hair, kit: lk.kit ?? kit, number: null, face: lk.face ?? null, accessories: lk.accessories, suit: lk.suit, grey: lk.grey });
+    dressPerson3d(THREE, p, { skin: ll?.skin ?? lk.skin, hair: ll?.hair ?? lk.hair, kit: lk.kit ?? kit, number: null, face: lk.face ?? null, accessories: lk.accessories, suit: lk.suit, grey: lk.grey,
+      ...(ll ? { hairCut: ll.hairCut, browDark: ll.browDark, hairMesh: ll.hairMesh } : {}) });
     relaxHands(THREE, p);
     if (fb) addClips(THREE, p, fb);
     root.add(p.root);
@@ -631,6 +645,7 @@ export async function createPlay3DScene(
     }
     b.play.update(dt);
     b.p.mixer.update(dt);
+    yourHairOf(b.p)?.update(dt); // loose modelled hair (locs, braids, a ponytail) swings after he is posed
     // place him (plus the contact nudge, fading after the contact)
     let k = 0;
     if (b.state.startsWith("once:")) {

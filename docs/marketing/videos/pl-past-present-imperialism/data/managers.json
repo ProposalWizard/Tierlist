@@ -1,0 +1,282 @@
+{
+ "Arsenal Past": {
+  "coach": "Arsène Wenger",
+  "formation": "4-4-2",
+  "standing": 5,
+  "era": "past",
+  "why": "The club's iconic manager (Claude's pick)."
+ },
+ "Arsenal Present": {
+  "coach": "Mikel Arteta",
+  "formation": "4-2-3-1",
+  "standing": 4,
+  "era": "now",
+  "why": "Current manager (lib/star/data/clubProfileData.ts, researched Oct 2026; Man United from ucl-imperialism managers.json, Dec 2026)."
+ },
+ "Bournemouth Past": {
+  "coach": "Eddie Howe",
+  "formation": "4-4-2",
+  "standing": 4,
+  "era": "past",
+  "why": "The club's iconic manager (Claude's pick)."
+ },
+ "Bournemouth Present": {
+  "coach": "Marco Rose",
+  "formation": "4-2-3-1",
+  "standing": 3,
+  "era": "now",
+  "why": "Current manager (lib/star/data/clubProfileData.ts, researched Oct 2026; Man United from ucl-imperialism managers.json, Dec 2026)."
+ },
+ "Liverpool Past": {
+  "coach": "Jürgen Klopp",
+  "formation": "4-3-3",
+  "standing": 5,
+  "era": "past",
+  "why": "The club's iconic manager (Claude's pick)."
+ },
+ "Liverpool Present": {
+  "coach": "Andoni Iraola",
+  "formation": "4-2-3-1",
+  "standing": 3,
+  "era": "now",
+  "why": "Current manager (lib/star/data/clubProfileData.ts, researched Oct 2026; Man United from ucl-imperialism managers.json, Dec 2026)."
+ },
+ "Leeds Past": {
+  "coach": "Marcelo Bielsa",
+  "formation": "4-1-4-1",
+  "standing": 4,
+  "era": "past",
+  "why": "The club's iconic manager (Claude's pick)."
+ },
+ "Leeds Present": {
+  "coach": "Daniel Farke",
+  "formation": "4-2-3-1",
+  "standing": 3,
+  "era": "now",
+  "why": "Current manager (lib/star/data/clubProfileData.ts, researched Oct 2026; Man United from ucl-imperialism managers.json, Dec 2026)."
+ },
+ "Palace Past": {
+  "coach": "Roy Hodgson",
+  "formation": "4-4-2",
+  "standing": 3,
+  "era": "past",
+  "why": "The club's iconic manager (Claude's pick)."
+ },
+ "Palace Present": {
+  "coach": "Pierre Sage",
+  "formation": "3-4-2-1",
+  "standing": 3,
+  "era": "now",
+  "why": "Current manager (lib/star/data/clubProfileData.ts, researched Oct 2026; Man United from ucl-imperialism managers.json, Dec 2026)."
+ },
+ "Brentford Past": {
+  "coach": "Thomas Frank",
+  "formation": "4-3-3",
+  "standing": 4,
+  "era": "past",
+  "why": "The club's iconic manager (Claude's pick)."
+ },
+ "Brentford Present": {
+  "coach": "Keith Andrews",
+  "formation": "4-2-3-1",
+  "standing": 3,
+  "era": "now",
+  "why": "Current manager (lib/star/data/clubProfileData.ts, researched Oct 2026; Man United from ucl-imperialism managers.json, Dec 2026)."
+ },
+ "Hull Past": {
+  "coach": "Steve Bruce",
+  "formation": "3-5-2",
+  "standing": 3,
+  "era": "past",
+  "why": "The club's iconic manager (Claude's pick)."
+ },
+ "Hull Present": {
+  "coach": "Sergej Jakirović",
+  "formation": "4-2-3-1",
+  "standing": 2,
+  "era": "now",
+  "why": "Current manager (lib/star/data/clubProfileData.ts, researched Oct 2026; Man United from ucl-imperialism managers.json, Dec 2026)."
+ },
+ "Brighton Past": {
+  "coach": "Graham Potter",
+  "formation": "3-4-2-1",
+  "standing": 3,
+  "era": "past",
+  "why": "The club's iconic manager (Claude's pick)."
+ },
+ "Brighton Present": {
+  "coach": "Fabian Hürzeler",
+  "formation": "4-2-3-1",
+  "standing": 4,
+  "era": "now",
+  "why": "Current manager (lib/star/data/clubProfileData.ts, researched Oct 2026; Man United from ucl-imperialism managers.json, Dec 2026)."
+ },
+ "Everton Past": {
+  "coach": "David Moyes",
+  "formation": "4-4-1-1",
+  "standing": 3,
+  "era": "past",
+  "why": "The club's iconic manager (Claude's pick)."
+ },
+ "Everton Present": {
+  "coach": "David Moyes",
+  "formation": "4-2-3-1",
+  "standing": 3,
+  "era": "now",
+  "why": "Current manager (lib/star/data/clubProfileData.ts, researched Oct 2026; Man United from ucl-imperialism managers.json, Dec 2026)."
+ },
+ "Newcastle Past": {
+  "coach": "Kevin Keegan",
+  "formation": "4-4-2",
+  "standing": 4,
+  "era": "past",
+  "why": "The club's iconic manager (Claude's pick)."
+ },
+ "Newcastle Present": {
+  "coach": "Matthias Jaissle",
+  "formation": "4-3-3",
+  "standing": 3,
+  "era": "now",
+  "why": "Current manager (lib/star/data/clubProfileData.ts, researched Oct 2026; Man United from ucl-imperialism managers.json, Dec 2026)."
+ },
+ "Forest Past": {
+  "coach": "Brian Clough",
+  "formation": "4-4-2",
+  "standing": 5,
+  "era": "past",
+  "why": "The club's iconic manager (Claude's pick)."
+ },
+ "Forest Present": {
+  "coach": "Oliver Glasner",
+  "formation": "3-4-2-1",
+  "standing": 4,
+  "era": "now",
+  "why": "Current manager (lib/star/data/clubProfileData.ts, researched Oct 2026; Man United from ucl-imperialism managers.json, Dec 2026)."
+ },
+ "Ipswich Past": {
+  "coach": "Bobby Robson",
+  "formation": "4-4-2",
+  "standing": 4,
+  "era": "past",
+  "why": "The club's iconic manager (Claude's pick)."
+ },
+ "Ipswich Present": {
+  "coach": "Gary O'Neil",
+  "formation": "4-2-3-1",
+  "standing": 3,
+  "era": "now",
+  "why": "Current manager (lib/star/data/clubProfileData.ts, researched Oct 2026; Man United from ucl-imperialism managers.json, Dec 2026)."
+ },
+ "Man City Past": {
+  "coach": "Pep Guardiola",
+  "formation": "4-3-3",
+  "standing": 5,
+  "era": "past",
+  "why": "The club's iconic manager (Claude's pick)."
+ },
+ "Man City Present": {
+  "coach": "Enzo Maresca",
+  "formation": "4-2-3-1",
+  "standing": 3,
+  "era": "now",
+  "why": "Current manager (lib/star/data/clubProfileData.ts, researched Oct 2026; Man United from ucl-imperialism managers.json, Dec 2026)."
+ },
+ "Spurs Past": {
+  "coach": "Harry Redknapp",
+  "formation": "4-4-2",
+  "standing": 3,
+  "era": "past",
+  "why": "The club's iconic manager (Claude's pick)."
+ },
+ "Spurs Present": {
+  "coach": "Roberto De Zerbi",
+  "formation": "4-2-3-1",
+  "standing": 4,
+  "era": "now",
+  "why": "Current manager (lib/star/data/clubProfileData.ts, researched Oct 2026; Man United from ucl-imperialism managers.json, Dec 2026)."
+ },
+ "Villa Past": {
+  "coach": "Martin O'Neill",
+  "formation": "4-4-2",
+  "standing": 3,
+  "era": "past",
+  "why": "The club's iconic manager (Claude's pick)."
+ },
+ "Villa Present": {
+  "coach": "Unai Emery",
+  "formation": "4-2-3-1",
+  "standing": 4,
+  "era": "now",
+  "why": "Current manager (lib/star/data/clubProfileData.ts, researched Oct 2026; Man United from ucl-imperialism managers.json, Dec 2026)."
+ },
+ "Chelsea Past": {
+  "coach": "José Mourinho",
+  "formation": "4-3-3",
+  "standing": 5,
+  "era": "past",
+  "why": "The club's iconic manager (Claude's pick)."
+ },
+ "Chelsea Present": {
+  "coach": "Xabi Alonso",
+  "formation": "3-4-2-1",
+  "standing": 5,
+  "era": "now",
+  "why": "Current manager (lib/star/data/clubProfileData.ts, researched Oct 2026; Man United from ucl-imperialism managers.json, Dec 2026)."
+ },
+ "Fulham Past": {
+  "coach": "Marco Silva",
+  "formation": "4-2-3-1",
+  "standing": 3,
+  "era": "past",
+  "why": "The club's iconic manager (Claude's pick)."
+ },
+ "Fulham Present": {
+  "coach": "Álvaro Arbeloa",
+  "formation": "4-2-3-1",
+  "standing": 2,
+  "era": "now",
+  "why": "Current manager (lib/star/data/clubProfileData.ts, researched Oct 2026; Man United from ucl-imperialism managers.json, Dec 2026)."
+ },
+ "Sunderland Past": {
+  "coach": "Peter Reid",
+  "formation": "4-4-2",
+  "standing": 3,
+  "era": "past",
+  "why": "The club's iconic manager (Claude's pick)."
+ },
+ "Sunderland Present": {
+  "coach": "Régis Le Bris",
+  "formation": "4-2-3-1",
+  "standing": 3,
+  "era": "now",
+  "why": "Current manager (lib/star/data/clubProfileData.ts, researched Oct 2026; Man United from ucl-imperialism managers.json, Dec 2026)."
+ },
+ "Man United Past": {
+  "coach": "Sir Alex Ferguson",
+  "formation": "4-4-2",
+  "standing": 5,
+  "era": "past",
+  "why": "The club's iconic manager (Claude's pick)."
+ },
+ "Man United Present": {
+  "coach": "Mauricio Pochettino",
+  "formation": "4-2-3-1",
+  "standing": 3,
+  "era": "now",
+  "why": "Current manager (lib/star/data/clubProfileData.ts, researched Oct 2026; Man United from ucl-imperialism managers.json, Dec 2026)."
+ },
+ "Coventry Past": {
+  "coach": "Gordon Strachan",
+  "formation": "4-4-2",
+  "standing": 3,
+  "era": "past",
+  "why": "The club's iconic manager (Claude's pick)."
+ },
+ "Coventry Present": {
+  "coach": "Frank Lampard",
+  "formation": "4-2-3-1",
+  "standing": 3,
+  "era": "now",
+  "why": "Current manager (lib/star/data/clubProfileData.ts, researched Oct 2026; Man United from ucl-imperialism managers.json, Dec 2026)."
+ }
+}

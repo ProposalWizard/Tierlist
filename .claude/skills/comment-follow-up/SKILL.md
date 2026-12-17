@@ -18,15 +18,15 @@ And 14 Dec: *"follow up to the cunha video - using all the youtube comments (use
 Our own v31 Cunha long: https://www.youtube.com/watch?v=clzG5u1xcMA (225,784 views, 6.2% click rate, 62 comments on 14 Dec 2026).
 
 ## The method, step by step
-1. **Pull the numbers and every comment.** Apify `streamers~youtube-scraper` (views, likes) and `streamers~youtube-comments-scraper` (all comments, with likes). Save raw to `.recordings/<id>/comments.json`, never git.
+1. **Pull the numbers and every comment.** Free first: `yt-dlp --cookies <file decoded from $YT_COOKIES_B64> --write-comments --skip-download <id>` gives views, likes, subscribers and every comment with its likes (v55, 17 Dec: 64 of 64). Apify (`streamers~youtube-comments-scraper`) only if that fails and there is credit. Save raw to `.recordings/<id>/`, never git. Generate the on-screen data file from it (v55 `long/comments55.py`): text and likes only, never the author.
 2. **Count, don't guess.** Group the comments. Give each group a count and the like totals. Label each claim MEASURED or REASONED.
 3. **Find the 5 reasons it worked.** Quote the comment and its likes for each one (`why-cunha-worked.md` is the model).
 4. **Pick the angle from the comments.** The best follow-up widens the idea to a bigger name a commenter gave. v55: a commenter said Bellingham is "ALWAYS on the floor", so the title became "Why Is Bellingham Always On The Floor?".
 5. **Take the jokes from the comments** for the twist. v55: John Terry's 2008 penalty slip, given by a commenter. Harry, 12 Dec: *"a commenter mentioned bellingham and that made me realise it's across loads of actions not just shots, and we can use John terry as a joke"*.
 6. **Keep the formula** (RUL-KIB-013): question title, 3D in the first 20 s, numbers, 3D mechanics, star comparison, twist, re-hook every 30-40 s.
-7. **Credit the commenters on screen** as cards with NO usernames ("you said in the comments").
+7. **The comments are the spine, shown, not summarised** (Harry, 17 Dec: "I want to show all the comments ... and let that show it"). Every comment worth showing goes on screen, word for word (spelling and emoji kept), as a Tifo card with NO username (an @name inside the text = a grey blank bar). Group them (players named, "I thought I was the only one", "I do it too", explanations, doubters, notes on our look, top comment, questions and jokes); each group gets a line with its count ("Five of you ..."). A fast wall of ALL of them early ("we read every one") and again at the end. Leave out only what is hateful, and say so in the script. Hold each card long enough to read (timings `AFTER`). Worked example: v55 `long/scenes55.py` (`ccard`, `grid`, `feed`, `wall_bg`).
 8. **Fix what the comments knocked.** v31: "the arms and elbows face the wrong way", "Probably AI generated". Make the 3D men cleaner.
-9. **Open on the first video in one line** ("Last week we showed you ..."), then go straight to the new question by about 0:20.
+9. **Say it is the follow-up to a hit by about 0:15** (Harry, 17 Dec: "have we made it clear in the vid"). Keep the new hook first (v55: Bellingham, 0:00-0:11), then "this is part two of a video you made blow up" with part 1's REAL thumbnail and title in a YouTube frame, its real view count (checked that day) next to our subscriber count. Never an episode number in the title.
 10. **Reply in the old video's comments** once it is posted, and link it from the first video (end screen, pinned comment).
 
 ## Hard rules

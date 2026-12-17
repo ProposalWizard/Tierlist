@@ -65,7 +65,12 @@ shirt up over a real stand).
 **Keyed by hand** in `keyed.py` (no free capture exists): the keeper dives
 `dive_left/_right` plus `_low` and `_high` (each lands, gathers and gets back up
 into the set inside the clip; `getUp` in the file), `sliding_tackle`,
-`poke_tackle`, `knee_slide`. They go into mocap.glb under the same names, so
+`poke_tackle`, `knee_slide`; in `keyed_moves.py` (17 Dec 2026, from the UCL
+video's move library) `bicycle_kick` (contact 0.56 s, right foot over the head)
+and `show_card` (a referee's arm up; the card is a prop in the right hand). Add
+or change one without a CMU rebuild: `build.py --cmu <empty dir> --only <names>
+--out /tmp/new --no-shrink`, then `merge_clips.mjs` into mocap.glb and
+mocap-ual.glb, `shrink-models.mjs`, `settle_clips.mts`. They go into mocap.glb under the same names, so
 Motion: Old keeps the old ones. build.py prints FOOT SLIDE per clip (worst
 drift of a planted foot inside one planted run, cm) and writes `plants` for the
 keyed clips too. Every keyed clip goes through `steady()` (keyed.py): no knee or

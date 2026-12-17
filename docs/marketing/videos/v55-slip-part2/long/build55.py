@@ -47,7 +47,7 @@ for i, r in enumerate(LINES):
         CHAPTERS.append((r["chapter"], 0.0 if i == 0 else E(LINES[i - 1]["key"]) + 0.05))
 CH_T = [t for _, t in CHAPTERS]
 def chapter_at(T): return max(i for i in range(len(CH_T)) if T >= CH_T[i] or i == 0)
-KT.PALC[:] = [(18, 32, 74), (238, 228, 206), (36, 84, 170), (150, 28, 62), (22, 110, 70), (200, 70, 50)]
+KT.PALC[:] = [(18, 32, 74), (20, 70, 84), (238, 228, 206), (36, 84, 170), (150, 28, 62), (84, 40, 110), (22, 110, 70), (200, 70, 50)]   # 17 Dec: + YOUR COMMENTS, THE DOUBTERS
 KT.CHAP[0] = lambda T: chapter_at(T)
 K.SKY_FN[0] = lambda: KT.tifo_ground(lines=False).convert("RGB")
 K.SKY_COL[0] = lambda: (KT.shade(KT.chap_col(), 0.86), KT.chap_col(), KT.shade(KT.chap_col(), 0.62))
@@ -118,7 +118,8 @@ def top_bar(im, T):
     im.alpha_composite(Lr); reg("bar", (40, 20, x1 + 6, y + 62))
 
 # ================================================================== captions (Tifo boxes, the spoken word in green)
-SUBS = [(("fifteen",), "15"), (("eight", "point", "six."), "8.6."), (("twenty", "twenty", "four."), "2024."), (("ninety", "fifth"), "95th"),
+SUBS = [(("two", "hundred", "and", "thirty", "five", "thousand"), "235,000"), (("five", "thousand"), "5,000"), (("sixty", "four"), "64"),
+        (("thirty", "two"), "32"), (("a", "hundred", "and", "three"), "103"), (("fifteen",), "15"), (("eight", "point", "six."), "8.6."), (("twenty", "twenty", "four."), "2024."), (("ninety", "fifth"), "95th"),
         (("may", "twenty", "first,", "two", "thousand", "and", "eight."), "21 May 2008."), (("six", "five,"), "6-5,"), (("four", "all."), "4-4."),
         (("angle", "velocity", "trade", "off."), "angle-velocity trade-off."), (("one", "all."), "1-1.")]
 CAP_SIZE, CAP_W, CAP_Y = 46, 1440, (904, 966)
@@ -285,7 +286,7 @@ if __name__ == "__main__":
         N = int(round(TOTAL * FPS)); step = int(_arg("--step", "3"))
         def _chk(fi):
             out = []; frame(fi / FPS, out); return out[0]
-        with Pool(4) as p: res = p.map(_chk, range(0, N, step), chunksize=4)
+        with Pool(int(_arg("--procs", "1"))) as p: res = p.map(_chk, range(0, N, step), chunksize=4)
         per = {}
         for T, nm, bad, box in res:
             e = per.setdefault(nm, [0, 0, {}]); e[0] += 1

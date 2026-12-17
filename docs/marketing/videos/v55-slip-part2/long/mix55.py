@@ -2,7 +2,7 @@
 (no stings, no whooshes, no risers). The bed lifts a little in the pauses and fades out over the end-screen hold.
 
   python3 mix55.py            -> .recordings/v55-slip2/mix.wav (-14 LUFS integrated, limiter)
-  python3 mix55.py --mux      -> also joins picture.mp4 + mix.wav into knowitball-v55-slip2-long-v1.mp4 (AAC)
+  python3 mix55.py --mux      -> also joins picture.mp4 + mix.wav into knowitball-v55-slip2-long-v2.mp4 (AAC)
   --music <file>              -> a different bed (default: the Cunha bed, 340 s)"""
 import json, subprocess, os, sys
 import numpy as np, soundfile as sf
@@ -52,7 +52,7 @@ def main():
     os.remove(pre)
     mt = rms_db((m * env)[tk]); print(f"voice {lvr:.1f} dB, music under talk {mt:.1f} dB ({lvr - mt:.1f} dB below); talking {100 * talk.mean():.0f}%; {I:.1f} LUFS, true peak {P:.1f} dBFS; no SFX")
     if "--mux" in sys.argv:
-        fin = REC + "/knowitball-v55-slip2-long-v1.mp4"
+        fin = REC + "/" + (sys.argv[sys.argv.index("--name") + 1] if "--name" in sys.argv else "knowitball-v55-slip2-long-v2.mp4")
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", REC + "/picture.mp4", "-i", out, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
                         "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-shortest", "-movflags", "+faststart", fin], check=True)
         print("->", fin, f"{integ(fin)[0]:.1f} LUFS after AAC")

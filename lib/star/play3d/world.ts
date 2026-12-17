@@ -203,6 +203,56 @@ export class World {
   drain(): WorldEvent[] { const e = this.events; this.events = []; return e; }
 
   after(seconds: number, fn: () => void) { this.timers.push({ at: this.t + seconds, fn }); }
+
+  /**
+   * BACK TO THE MARKS ON FOOT (Harry, 17 Dec 2026: "players shouldn't teleport … put them in the right places
+   * originally and make them get there through animations"). A drill's next rep puts men on new marks: instead
+   * of setting x/y (a teleport the picture draws as one frame), each man runs there at a footballer's pace
+   * (stepMover: his own cruise, flat out when far), even while the World is frozen, then turns to `facing`.
+   * `then` runs once all are on their marks (they are set exactly then, the last few cm), or after `cap` s
+   * (a man who can't get there is placed: the rep must start). Calling it again replaces the last one.
+   * The rest of the World is held frozen meanwhile (a restart beat, as the teleport's pause was): only the
+   * walk is new, the drill's rules and its results are the same.
+   */
+  regroup(moves: { p: P3; x: number; y: number; facing?: number }[], then: () => void, cap = 4) {
+    for (const m of moves) m.p.dive = undefined;
+    this.regrouping = { moves, then, until: this.t + cap };
+    this.frozen = Math.max(this.frozen, cap + 1);
+  }
+  /** The regroup under way (regroup()). */
+  regrouping: { moves: { p: P3; x: number; y: number; facing?: number }[]; then: () => void; until: number } | null = null;
+  private stepRegroup(dt: number) {
+    const r = this.regrouping;
+    if (!r) return;
+    let left = 0;
+    for (const m of r.moves as { p: P3; x: number; y: number; facing?: number; on?: boolean }[]) {
+      const p = m.p, dx = m.x - p.x, dy = m.y - p.y, d = Math.hypot(dx, dy);
+      if (m.on || d < 0.25) {
+        // on his mark: pulls up on it (no drifting past) and turns to face the play
+        m.on = true;
+        const k = Math.min(1, dt * 8);
+        p.vx *= 1 - k; p.vy *= 1 - k;
+        p.x += dx * k; p.y += dy * k;
+        if (m.facing !== undefined) {
+          const da = angDiff(p.facing, m.facing);
+          p.facing += clamp(da, -6 * dt, 6 * dt);
+          if (Math.abs(da) > 0.15) left++;
+        }
+        continue;
+      }
+      left++;
+      // full push until the last couple of metres, then ease in (he arrives, not overshoots)
+      const push = Math.min(1, Math.max(0.35, d / 2.5));
+      stepMover(p, { x: (dx / d) * push, y: (dy / d) * push }, d > 6, dt);
+    }
+    if (left === 0 || this.t >= r.until) {
+      this.regrouping = null;
+      this.frozen = 0;
+      for (const m of r.moves) { m.p.x = m.x; m.p.y = m.y; m.p.vx = 0; m.p.vy = 0; if (m.facing !== undefined) m.p.facing = m.facing; }
+      r.then();
+    }
+  }
+
   act(a: Action3) { this.queue.push(a); }
 
   /** Put the ball somewhere, dead, optionally at a man's feet. */
@@ -233,6 +283,7 @@ export class World {
       if (due.length) { this.timers = this.timers.filter((x) => x.at > this.t); due.forEach((x) => x.fn()); }
     }
     this.rules.step?.(this, dt);
+    if (this.regrouping) this.stepRegroup(dt);
     if (this.frozen > 0) { this.frozen = Math.max(0, this.frozen - dt); this.queue.length = 0; return; }
     if (this.t - this.pathAt > 0.1) this.refreshPath();
 
@@ -246,6 +297,7 @@ export class World {
     // people
     for (const p of this.players) {
       if (!p.active) continue;
+      if (this.regrouping?.moves.some((m) => m.p === p)) continue; // walking back to his mark (regroup)
       if (p.keeper) {
         const holding = this.owner === p.id;
         const ev = stepKeeper3d(p, this.ball, dt, this.rng, holding, this.shotBy ? this.shotSeq : 0, !this.owner && !this.passTarget && !this.shotBy);

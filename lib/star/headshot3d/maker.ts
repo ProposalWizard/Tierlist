@@ -268,6 +268,7 @@ async function shoot(r: Rig, look: HeadshotLook, frame: HeadshotFrame = "head", 
     skin: look.skin, hair: look.hair,
     kit: { shirt: look.shirt, trim: look.trim, shorts: look.shorts },
     number: null, badge: null, name: null,
+    ...(look.cut ? { hairCut: ((c) => ({ scalp: c[0], beard: c[1], stubble: c[2], pattern: c[3] }))(look.cut.split(",").map(Number)), browDark: look.browDark ?? 0 } : {}),
   });
   p.root.updateMatrixWorld(true);
   // the camera: the same lens, distance and angle every time, aimed at his head (he is never resized)

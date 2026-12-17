@@ -1,0 +1,335 @@
+{
+  "PSG": {
+    "coach": "Luis Enrique",
+    "formation": "4-3-3",
+    "alt": null,
+    "standing": 5,
+    "why": "Won the 2025 UCL; elite proven winner. Formation is his long-run base (not confirmed from 2026/27 lineups).",
+    "confidence": "medium",
+    "source": "https://www.uefa.com/uefachampionsleague/news/02a8-2171a88881a0-c70193b972c6-1000--meet-the-2026-27-champions-league-league-phase-teams/"
+  },
+  "Bayern": {
+    "coach": "Vincent Kompany",
+    "formation": "4-2-3-1",
+    "alt": null,
+    "standing": 4,
+    "why": "Back-to-back Bundesliga-level top coach, high-line attacking side. 4-2-3-1 per Bundesliga.com 2026/27 preview.",
+    "confidence": "medium",
+    "source": "https://www.bundesliga.com/en/bundesliga/news/how-will-bayern-line-up-26-27-kane-olise-neuer-brown-saibari-38081"
+  },
+  "Real Madrid": {
+    "coach": "José Mourinho",
+    "formation": "4-2-3-1",
+    "alt": "4-3-3",
+    "standing": 5,
+    "why": "Two-time UCL winner (Porto, Inter) back at Madrid; has used a 4-2-3-1 with Bellingham at 10 Aug-Nov 2026.",
+    "confidence": "high",
+    "source": "https://www.espn.com/story/_/id/49608528",
+    "picks": {
+      "pin": {
+        "Federico Valverde": "RB"
+      },
+      "bench": [
+        "Trent Alexander-Arnold"
+      ],
+      "why": "Harry, 16 Dec 2026: Trent rarely plays for Madrid; Valverde (or Camavinga) covers right-back."
+    }
+  },
+  "Liverpool": {
+    "coach": "Andoni Iraola",
+    "formation": "4-2-3-1",
+    "alt": "4-3-3",
+    "standing": 3,
+    "why": "Strong PL pressing coach from Bournemouth, new to a top-six club (appointed June 2026). Shape unverified: lineup pages found were ambiguous.",
+    "confidence": "low",
+    "source": "https://www.liverpoolfc.com/news/liverpool-fc-appoint-andoni-iraola-new-head-coach"
+  },
+  "Inter": {
+    "coach": "Cristian Chivu",
+    "formation": "3-5-2",
+    "alt": "3-4-2-1",
+    "standing": 3,
+    "why": "Solid, young at this level; Serie A side. 3-5-2 reference system with 3-4-2-1 switches (TuttoMercatoWeb May 2026, 2025 reports).",
+    "confidence": "medium",
+    "source": "https://www.tuttomercatoweb.com/serie-a/chivu-e-il-nuovo-corso-base-3-5-2-con-l-ambizione-di-evolversi-ma-dipende-dal-mercato-2235737"
+  },
+  "Man City": {
+    "coach": "Enzo Maresca",
+    "formation": "4-2-3-1",
+    "alt": "4-3-3",
+    "standing": 3,
+    "why": "Won Conference League and Club World Cup at Chelsea; new to City in 2026/27. Predicted lineups mostly 4-2-3-1, sources mixed.",
+    "confidence": "medium",
+    "source": "https://www.premierleague.com/en/news/4676111/analysis-how-will-man-city-look-under-maresca"
+  },
+  "Arsenal": {
+    "coach": "Mikel Arteta",
+    "formation": "4-2-3-1",
+    "alt": "4-3-3",
+    "standing": 4,
+    "why": "Top coach, reigning PL champions per SI preview. Used 4-2-3-1 at Napoli (9 Sep 2026) and 4-3-3 vs Man Utd opener.",
+    "confidence": "medium",
+    "source": "https://www.si.com/soccer/arsenal-2026-27-season-preview-more-history-awaits-title-winning-gunners"
+  },
+  "Barcelona": {
+    "coach": "Hansi Flick",
+    "formation": "4-2-3-1",
+    "alt": "4-3-3",
+    "standing": 4,
+    "why": "Treble winner with Bayern (2020 UCL) and double-winning Barca coach. 4-2-3-1 is his career default; 2026/27 not directly confirmed.",
+    "confidence": "medium",
+    "source": "https://learning.coachesvoice.com/cv/hansi-flick-tactics-barcelona/"
+  },
+  "Atlético": {
+    "coach": "Diego Simeone",
+    "formation": "4-4-2",
+    "alt": "5-3-2",
+    "standing": 4,
+    "why": "Long-serving top coach, two UCL finals, multiple La Liga titles. 2026/27 shape NOT confirmed: historical 4-4-2 / back five.",
+    "confidence": "low",
+    "source": "https://www.uefa.com/uefachampionsleague/news/02a8-2171a88881a0-c70193b972c6-1000--meet-the-2026-27-champions-league-league-phase-teams/"
+  },
+  "Dortmund": {
+    "coach": "Niko Kovač",
+    "formation": "3-4-2-1",
+    "alt": "4-2-3-1",
+    "standing": 3,
+    "why": "Solid Bundesliga coach. Back three is his base; 2026/27 tactical preview says 3-4-2-1 remained intact.",
+    "confidence": "medium",
+    "source": "https://www.getfootballnewsgermany.com/2026/bundesliga-dortmund-prev-26/"
+  },
+  "Roma": {
+    "coach": "Gian Piero Gasperini",
+    "formation": "3-4-2-1",
+    "alt": "4-2-3-1",
+    "standing": 4,
+    "why": "Elite tactician, won the 2024 Europa League with Atalanta. Used 3-4-2-1 in 2026/27 opener and vs Inter.",
+    "confidence": "high",
+    "source": "https://www.inter.it/en/news/team-news-roma-inter-serie-a-2026-27"
+  },
+  "Sporting": {
+    "coach": "Paulo Fonseca",
+    "formation": "3-4-2-1",
+    "alt": "4-2-3-1",
+    "standing": 3,
+    "why": "Experienced coach but arrived 3 Nov 2026 after leaving Lyon. Shape inferred from one UCL XI (Roma v Sporting, late Nov). | Shape: A Bola 9 Dec 2026 says Fonseca is settling on three centre-backs.",
+    "confidence": "low",
+    "source": "https://www.livescore.com/en/news/football/more/champions-league-line-ups-roma-vs-sporting-cp-football-italia/"
+  },
+  "Aston Villa": {
+    "coach": "Unai Emery",
+    "formation": "4-2-3-1",
+    "alt": "4-4-2",
+    "standing": 4,
+    "why": "Multiple Europa League winner, reportedly Europa League champions again. 4-2-3-1 with a flat 4-4-2 out of possession (Squawka).",
+    "confidence": "medium",
+    "source": "https://www.squawka.com/en/?p=1477804"
+  },
+  "Porto": {
+    "coach": "Francesco Farioli",
+    "formation": "4-3-3",
+    "alt": null,
+    "standing": 3,
+    "why": "Strong young coach, won Eredivisie with Ajax profile; 4-3-3 with low build-up. Confirmed XI vs Napoli 4 Nov 2026 fits 4-3-3.",
+    "confidence": "medium",
+    "source": "https://www.sportsdunia.com/football-analysis/francesco-farioli-tactics-manager"
+  },
+  "Man United": {
+    "coach": "Mauricio Pochettino",
+    "formation": "4-2-3-1",
+    "alt": "3-4-3",
+    "standing": 3,
+    "why": "UCL finalist (2019) but appointed mid-Nov 2026 after Carrick was sacked; 4-2-3-1 is his career base. Little time to show a United system.",
+    "confidence": "medium",
+    "source": "https://www.thenationalnews.com/sport/football/2026/11/14/man-united-turn-to-pochettino-after-carrick-pays-price-for-transfer-difficulties-and-dramatic-slump-in-form/"
+  },
+  "Club Brugge": {
+    "coach": "Ivan Leko",
+    "formation": "4-2-3-1",
+    "alt": "4-3-3",
+    "standing": 3,
+    "why": "Solid, domestic champion coach. 4-2-3-1 in 5 of 6 matches per tracker (data from ~Sept, may be stale).",
+    "confidence": "medium",
+    "source": "https://starting11.com/club-brugge"
+  },
+  "Real Betis": {
+    "coach": "Manuel Pellegrini",
+    "formation": "4-2-3-1",
+    "alt": null,
+    "standing": 4,
+    "why": "Veteran top coach (La Liga, PL, Europa/Conference success). 4-2-3-1 is his long-term base; no confirmed 2026/27 XI found.",
+    "confidence": "low",
+    "source": "https://es.coachesvoice.com/cv/manuel-pellegrini-analisis-betis-chile/"
+  },
+  "PSV": {
+    "coach": "Peter Bosz",
+    "formation": "4-3-3",
+    "alt": "4-2-3-1",
+    "standing": 3,
+    "why": "Solid, title-winning coach. Formation from 2023-25 data only; nothing 2026/27 found. Coach per UEFA list.",
+    "confidence": "low",
+    "source": "https://www.uefa.com/uefachampionsleague/news/02a8-2171a88881a0-c70193b972c6-1000--meet-the-2026-27-champions-league-league-phase-teams/"
+  },
+  "Feyenoord": {
+    "coach": "Sipke Hulshoff (interim)",
+    "formation": "4-3-3",
+    "alt": null,
+    "standing": 1,
+    "why": "Van Bronckhorst resigned 15 Dec 2026 after 11 winless games; assistant Hulshoff caretaker at least to the winter break. Shape assumed 4-3-3.",
+    "confidence": "low",
+    "source": "https://www.fcupdate.nl/voetbalnieuws/2026/12/feyenoord-mogelijke-opvolgers-giovanni-van-bronckhorst-trainer"
+  },
+  "Lille": {
+    "coach": "Davide Ancelotti",
+    "formation": "4-2-3-1",
+    "alt": "4-3-3",
+    "standing": 2,
+    "why": "Young, first big job in Europe (after Botafogo). 4-2-3-1 in 9 of first 10 league games; 4-3-3 vs Auxerre.",
+    "confidence": "medium",
+    "source": "https://starting11.com/lille?fixture=1635612"
+  },
+  "Bodø/Glimt": {
+    "coach": "Kjetil Knutsen",
+    "formation": "4-3-3",
+    "alt": null,
+    "standing": 3,
+    "why": "Respected, reached last 16+ in recent UCL runs. Listed 4-3-3 in 2026/27 UCL lineups.",
+    "confidence": "high",
+    "source": "https://fcbayern.com/en/matches/profis/champions-league/2026-2027/fc-bayern-muenchen-fk-bod-glimt-10-09-2026/lineup"
+  },
+  "Napoli": {
+    "coach": "Massimiliano Allegri",
+    "formation": "4-3-3",
+    "alt": "3-4-2-1",
+    "standing": 4,
+    "why": "Multiple Serie A winner, two UCL finals. 4-3-3 in Aug 2026 (vs Como) but reports say 3-4-2-1 also; sources mixed.",
+    "confidence": "medium",
+    "source": "https://www.eurosport.it/calcio/serie-a/2026-2027/napoli-como_mtc21874140/live-lineup.shtml"
+  },
+  "Leipzig": {
+    "coach": "Martín Demichelis",
+    "formation": "4-3-3",
+    "alt": "4-2-3-1",
+    "standing": 2,
+    "why": "New to Leipzig and still building. Aggregator shows 4-3-3 most used; 4-5-1 vs Bayern 17 Oct.",
+    "confidence": "medium",
+    "source": "https://www.getfootballnewsgermany.com/2026/bundesliga-rb-leipzig-prev-26/"
+  },
+  "Villarreal": {
+    "coach": "Iñigo Pérez",
+    "formation": "4-2-3-1",
+    "alt": "4-4-2",
+    "standing": 2,
+    "why": "Newer coach at this level. 4-2-3-1 default per previews; 4-4-2-like with two strikers possible.",
+    "confidence": "medium",
+    "source": "https://hurbra.se/villarreal-2026-2027/"
+  },
+  "Fenerbahçe": {
+    "coach": "Emre Belözoğlu",
+    "formation": "4-2-3-1",
+    "alt": null,
+    "standing": 2,
+    "why": "Appointed early Nov 2026 (replacing Kartal); first senior-club top job. 4-2-3-1 in first game, Süper Lig tracker agrees.",
+    "confidence": "medium",
+    "source": "https://www.turkiyetoday.com/sports/fenerbahce-names-emre-belozoglu-as-new-head-coach-after-ismail-kartals-departure-3231693"
+  },
+  "Shakhtar": {
+    "coach": "Arda Turan",
+    "formation": "4-1-4-1",
+    "alt": "4-2-3-1",
+    "standing": 2,
+    "why": "Young coach, first int'l job (since May 2025). 4-1-4-1 in four 2026/27 UCL games (PSV, AEK, Inter, Slovan).",
+    "confidence": "medium",
+    "source": "https://shakhtar.com/en/news/2025/may/27_news/27_arda-turan/"
+  },
+  "Galatasaray": {
+    "coach": "Okan Buruk",
+    "formation": "4-2-3-1",
+    "alt": "4-4-2",
+    "standing": 3,
+    "why": "Solid, multiple Turkish titles, UCL last-16. 4-2-3-1 vs Barcelona 13 Oct 2026.",
+    "confidence": "medium",
+    "source": "https://sportscafe.in/football/live/international/uefa-champions-league/gal-vs-bar-6715741/lineups"
+  },
+  "Slavia Praha": {
+    "coach": "Jindřich Trpišovský",
+    "formation": "4-2-3-1",
+    "alt": null,
+    "standing": 3,
+    "why": "Slavia coach since 2017, five titles. One lineup (v Arsenal, 4 Nov 2026) shows 4-2-3-1, source not verified.",
+    "confidence": "low",
+    "source": "https://sportscafe.in/football/live/international/uefa-champions-league/sla-vs-ars-6717731/lineups"
+  },
+  "Slovan Bratislava": {
+    "coach": "Yaya Touré",
+    "formation": "4-3-3",
+    "alt": null,
+    "standing": 2,
+    "why": "First-time head coach (appointed July 2026). Formation NOT found: 4-3-3 is a placeholder guess.",
+    "confidence": "low",
+    "source": "https://www.aljazeera.com/sports/2026/8/27/yaya-toure-becomes-first-african-coach-to-lead-a-team-into-champions-league"
+  },
+  "Stuttgart": {
+    "coach": "Sebastian Hoeneß",
+    "formation": "3-4-2-1",
+    "alt": "4-2-3-1",
+    "standing": 3,
+    "why": "Solid, flexible coach (DFB-Pokal winner 2025). 3-4-2-1 vs Bayern 28 Aug 2026; 4-2-3-1 frequent.",
+    "confidence": "medium",
+    "source": "https://fcbayern.com/en/matches/profis/bundesliga/2026-2027/fc-bayern-muenchen-vfb-stuttgart-28-08-2026/lineup"
+  },
+  "AEK Athens": {
+    "coach": "Marko Nikolić",
+    "formation": "4-4-2",
+    "alt": null,
+    "standing": 3,
+    "why": "Experienced, title-winning domestic coach. 4-4-2 only from one projected XI (date inconsistent).",
+    "confidence": "low",
+    "source": "https://worldsoccertalk.com/news/aek-athens-vs-real-madrid-projected-lineups-for-the-2026-27-uefa-champions-league-match/"
+  },
+  "LASK": {
+    "coach": "Dietmar Kühbauer",
+    "formation": "3-5-2",
+    "alt": "5-3-2",
+    "standing": 2,
+    "why": "Second spell at LASK; first UCL league phase. 5-3-2 vs Liverpool, 3-5-2 expected vs Bodø.",
+    "confidence": "medium",
+    "source": "https://www.weekend.at/sport/bodo-glimt-lask-moegliche-aufstellung"
+  },
+  "Como": {
+    "coach": "Cesc Fàbregas",
+    "formation": "4-2-3-1",
+    "alt": "4-3-3",
+    "standing": 2,
+    "why": "Young coach, impressive Como project, still new at this level. 4-2-3-1 per most analyses; not checked for 2026/27.",
+    "confidence": "medium",
+    "source": "https://learning.coachesvoice.com/cv/cesc-fabregas-tactics-como/"
+  },
+  "Lens": {
+    "coach": "Didier Digard",
+    "formation": "3-4-2-1",
+    "alt": null,
+    "standing": 2,
+    "why": "Third Lens coach of the season (Toppmöller sacked 15 Sep, Cahuzac interim). 3-4-2-1 from one provisional lineup page.",
+    "confidence": "low",
+    "source": "https://www.uefa.com/uefachampionsleague/news/02a9-2182ea52f5a1-aaf47bf86374-1000--lens-in-the-2026-27-champions-league-what-are-their-fixtu/"
+  },
+  "Viking": {
+    "coach": "Bjarte Lunde Aarsheim & Morten Jensen (joint)",
+    "formation": "4-3-3",
+    "alt": null,
+    "standing": 2,
+    "why": "Joint head coaches, UCL debut. Formation NOT found: 4-3-3 is a placeholder guess.",
+    "confidence": "low",
+    "source": "https://www.uefa.com/uefachampionsleague/news/02a9-2182ed0e1934-100355607b5e-1000--viking-in-the-2026-27-champions-league-what-are-their-fixtu/"
+  },
+  "Sabah": {
+    "coach": "Valdas Dambrauskas",
+    "formation": "4-2-3-1",
+    "alt": null,
+    "standing": 2,
+    "why": "First UCL campaign for club and coach. 4-2-3-1 only from a predicted XI (v Barcelona, 25 Nov).",
+    "confidence": "low",
+    "source": "https://bolavip.com/en/amp/soccer/lineups-for-sabah-fk-vs-barcelona-today-in-2026-27-uefa-champions-league-on-november-25"
+  }
+}

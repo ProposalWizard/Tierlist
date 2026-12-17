@@ -1,0 +1,10129 @@
+{
+ "Arsenal Present": {
+  "era": "now",
+  "club": "Arsenal",
+  "players": [
+   {
+    "name": "Gabriel",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 89,
+    "age": 28,
+    "nat": "Brazil",
+    "yr": 2027
+   },
+   {
+    "name": "William Saliba",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 88,
+    "age": 25,
+    "nat": "France",
+    "yr": 2027
+   },
+   {
+    "name": "Declan Rice",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 88,
+    "age": 27,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Bukayo Saka",
+    "pos": [
+     "RW",
+     "RM"
+    ],
+    "ovr": 87,
+    "age": 24,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "David Raya",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 87,
+    "age": 30,
+    "nat": "Spain",
+    "yr": 2027
+   },
+   {
+    "name": "Bruno Guimarães",
+    "pos": [
+     "CM",
+     "CDM"
+    ],
+    "ovr": 86,
+    "age": 28,
+    "nat": "Brazil",
+    "yr": 2027
+   },
+   {
+    "name": "Viktor Gyökeres",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 86,
+    "age": 28,
+    "nat": "Sweden",
+    "yr": 2027
+   },
+   {
+    "name": "Martin Ødegaard",
+    "pos": [
+     "CM",
+     "CAM"
+    ],
+    "ovr": 86,
+    "age": 27,
+    "nat": "Norway",
+    "yr": 2027
+   },
+   {
+    "name": "Zubimendi",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 85,
+    "age": 27,
+    "nat": "Spain",
+    "yr": 2027
+   },
+   {
+    "name": "Ezri Konsa",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 84,
+    "age": 28,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Jurrien Timber",
+    "pos": [
+     "RB",
+     "LB",
+     "CB",
+     "RM"
+    ],
+    "ovr": 84,
+    "age": 25,
+    "nat": "Netherlands",
+    "yr": 2027
+   },
+   {
+    "name": "Ebereche Eze",
+    "pos": [
+     "CAM",
+     "CM",
+     "LW"
+    ],
+    "ovr": 84,
+    "age": 28,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "P. Hincapié",
+    "pos": [
+     "LB",
+     "CB"
+    ],
+    "ovr": 83,
+    "age": 24,
+    "nat": "Ecuador",
+    "yr": 2027
+   },
+   {
+    "name": "Mikel Merino",
+    "pos": [
+     "CM",
+     "ST",
+     "CDM"
+    ],
+    "ovr": 83,
+    "age": 30,
+    "nat": "Spain",
+    "yr": 2027
+   },
+   {
+    "name": "B. White",
+    "pos": [
+     "RB",
+     "CM"
+    ],
+    "ovr": 82,
+    "age": 28,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Kai Havertz",
+    "pos": [
+     "ST",
+     "CAM",
+     "CM"
+    ],
+    "ovr": 82,
+    "age": 27,
+    "nat": "Germany",
+    "yr": 2027
+   },
+   {
+    "name": "R. Calafiori",
+    "pos": [
+     "LB",
+     "CB",
+     "CM"
+    ],
+    "ovr": 82,
+    "age": 24,
+    "nat": "Italy",
+    "yr": 2027
+   },
+   {
+    "name": "Christos Tzolis",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 81,
+    "age": 24,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "N. Madueke",
+    "pos": [
+     "RW",
+     "RM"
+    ],
+    "ovr": 80,
+    "age": 24,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Kepa",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 79,
+    "age": 31,
+    "nat": "Spain",
+    "yr": 2027
+   },
+   {
+    "name": "Myles Lewis-Skelly",
+    "pos": [
+     "LB",
+     "CM"
+    ],
+    "ovr": 78,
+    "age": 19,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Cristhian Mosquera",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 77,
+    "age": 22,
+    "nat": "Spain",
+    "yr": 2027
+   },
+   {
+    "name": "Illan Meslier",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 71,
+    "age": 26,
+    "nat": "France",
+    "yr": 2027
+   }
+  ]
+ },
+ "Bournemouth Present": {
+  "era": "now",
+  "club": "AFC Bournemouth",
+  "players": [
+   {
+    "name": "Michele Di Gregorio",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 81,
+    "age": 28,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Alex Scott",
+    "pos": [
+     "CDM",
+     "CM",
+     "CAM"
+    ],
+    "ovr": 80,
+    "age": 22,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Justin Kluivert",
+    "pos": [
+     "CAM",
+     "LM",
+     "CM"
+    ],
+    "ovr": 79,
+    "age": 27,
+    "nat": "Netherlands",
+    "yr": 2027
+   },
+   {
+    "name": "Đorđe Petrović",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 79,
+    "age": 26,
+    "nat": "Serbia",
+    "yr": 2027
+   },
+   {
+    "name": "Tyler Adams",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 79,
+    "age": 27,
+    "nat": "United States",
+    "yr": 2027
+   },
+   {
+    "name": "Evanilson",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 79,
+    "age": 26,
+    "nat": "Brazil",
+    "yr": 2027
+   },
+   {
+    "name": "Bafode Diakité",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 79,
+    "age": 25,
+    "nat": "France",
+    "yr": 2027
+   },
+   {
+    "name": "Adrien Truffert",
+    "pos": [
+     "LB",
+     "LM"
+    ],
+    "ovr": 79,
+    "age": 24,
+    "nat": "France",
+    "yr": 2027
+   },
+   {
+    "name": "Ryan Christie",
+    "pos": [
+     "CDM"
+    ],
+    "ovr": 78,
+    "age": 31,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Lewis Cook",
+    "pos": [
+     "CDM"
+    ],
+    "ovr": 78,
+    "age": 29,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Rayan",
+    "pos": [
+     "RM",
+     "ST",
+     "RW"
+    ],
+    "ovr": 78,
+    "age": 19,
+    "nat": "Brazil",
+    "yr": 2027
+   },
+   {
+    "name": "António Silva",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 78,
+    "age": 22,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Marcus Tavernier",
+    "pos": [
+     "LM",
+     "RM",
+     "CAM",
+     "LW"
+    ],
+    "ovr": 78,
+    "age": 27,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Eli Junior Kroupi",
+    "pos": [
+     "ST",
+     "CAM"
+    ],
+    "ovr": 78,
+    "age": 20,
+    "nat": "France",
+    "yr": 2027
+   },
+   {
+    "name": "Amine Adli",
+    "pos": [
+     "ST",
+     "LM",
+     "CAM"
+    ],
+    "ovr": 77,
+    "age": 26,
+    "nat": "Morocco",
+    "yr": 2027
+   },
+   {
+    "name": "Juanlu Sánchez",
+    "pos": [
+     "RB",
+     "RM"
+    ],
+    "ovr": 77,
+    "age": 22,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "David Brooks",
+    "pos": [
+     "RM",
+     "RW"
+    ],
+    "ovr": 76,
+    "age": 28,
+    "nat": "Wales",
+    "yr": 2027
+   },
+   {
+    "name": "Julian Araujo",
+    "pos": [
+     "RB"
+    ],
+    "ovr": 76,
+    "age": 24,
+    "nat": "Mexico",
+    "yr": 2027
+   },
+   {
+    "name": "James Hill",
+    "pos": [
+     "CB",
+     "RB"
+    ],
+    "ovr": 75,
+    "age": 24,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Adam Smith",
+    "pos": [
+     "RB",
+     "RM"
+    ],
+    "ovr": 75,
+    "age": 35,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "M. Aarons",
+    "pos": [
+     "RB",
+     "LB",
+     "CM"
+    ],
+    "ovr": 74,
+    "age": 26,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "A. Tóth",
+    "pos": [
+     "CM",
+     "CDM"
+    ],
+    "ovr": 72,
+    "age": 20,
+    "nat": "Hungary",
+    "yr": 2027
+   },
+   {
+    "name": "F. Forster",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 72,
+    "age": 38,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "V. Milosavljević",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 71,
+    "age": 19,
+    "nat": "Serbia",
+    "yr": 2027
+   },
+   {
+    "name": "B. Gannon-Doak",
+    "pos": [
+     "RM",
+     "RW"
+    ],
+    "ovr": 71,
+    "age": 20,
+    "nat": "Scotland",
+    "yr": 2027
+   },
+   {
+    "name": "D. Jebbison",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 69,
+    "age": 22,
+    "nat": "Canada",
+    "yr": 2027
+   }
+  ]
+ },
+ "Liverpool Present": {
+  "era": "now",
+  "club": "Liverpool",
+  "players": [
+   {
+    "name": "Alisson",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 88,
+    "age": 33,
+    "nat": "Brazil",
+    "yr": 2027
+   },
+   {
+    "name": "Virgil van Dijk",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 88,
+    "age": 34,
+    "nat": "Netherlands",
+    "yr": 2027
+   },
+   {
+    "name": "Alexander Isak",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 87,
+    "age": 26,
+    "nat": "Sweden",
+    "yr": 2027
+   },
+   {
+    "name": "Florian Wirtz",
+    "pos": [
+     "CAM",
+     "LM",
+     "CM"
+    ],
+    "ovr": 87,
+    "age": 23,
+    "nat": "Germany",
+    "yr": 2027
+   },
+   {
+    "name": "Ryan Gravenberch",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 86,
+    "age": 24,
+    "nat": "Netherlands",
+    "yr": 2027
+   },
+   {
+    "name": "Dominik Szoboszlai",
+    "pos": [
+     "CAM",
+     "RB",
+     "CM"
+    ],
+    "ovr": 86,
+    "age": 25,
+    "nat": "Hungary",
+    "yr": 2027
+   },
+   {
+    "name": "Hugo Ekitiké",
+    "pos": [
+     "ST",
+     "CAM"
+    ],
+    "ovr": 85,
+    "age": 24,
+    "nat": "France",
+    "yr": 2027
+   },
+   {
+    "name": "Alexis Mac Allister",
+    "pos": [
+     "CM",
+     "CDM"
+    ],
+    "ovr": 85,
+    "age": 27,
+    "nat": "Argentina",
+    "yr": 2027
+   },
+   {
+    "name": "Bradley Barcola",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 84,
+    "age": 23,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Cody Gakpo",
+    "pos": [
+     "LM",
+     "LW"
+    ],
+    "ovr": 83,
+    "age": 27,
+    "nat": "Netherlands",
+    "yr": 2027
+   },
+   {
+    "name": "Giorgi Mamardashvili",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 83,
+    "age": 25,
+    "nat": "Georgia",
+    "yr": 2027
+   },
+   {
+    "name": "Jeremie Frimpong",
+    "pos": [
+     "RB",
+     "RM",
+     "RW"
+    ],
+    "ovr": 82,
+    "age": 25,
+    "nat": "Netherlands",
+    "yr": 2027
+   },
+   {
+    "name": "Milos Kerkez",
+    "pos": [
+     "LB",
+     "LM"
+    ],
+    "ovr": 81,
+    "age": 22,
+    "nat": "Hungary",
+    "yr": 2027
+   },
+   {
+    "name": "Ronald Araujo",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 81,
+    "age": 27,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Federico Chiesa",
+    "pos": [
+     "RM",
+     "ST",
+     "RW"
+    ],
+    "ovr": 80,
+    "age": 28,
+    "nat": "Italy",
+    "yr": 2027
+   },
+   {
+    "name": "Joe Gomez",
+    "pos": [
+     "CB",
+     "RB",
+     "LB",
+     "RM"
+    ],
+    "ovr": 79,
+    "age": 29,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Wataru Endo",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 79,
+    "age": 33,
+    "nat": "Japan",
+    "yr": 2027
+   },
+   {
+    "name": "Conor Bradley",
+    "pos": [
+     "RB",
+     "RM"
+    ],
+    "ovr": 79,
+    "age": 22,
+    "nat": "Northern Ireland",
+    "yr": 2027
+   },
+   {
+    "name": "Víctor Muñoz",
+    "pos": [
+     "LW",
+     "LM",
+     "RW"
+    ],
+    "ovr": 78,
+    "age": 22,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Kostas Tsimikas",
+    "pos": [
+     "LB",
+     "LM"
+    ],
+    "ovr": 77,
+    "age": 30,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Jérémy Jacquet",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 76,
+    "age": 20,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Rio Ngumoha",
+    "pos": [
+     "LM",
+     "LW"
+    ],
+    "ovr": 72,
+    "age": 17,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Freddie Woodman",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 71,
+    "age": 29,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Lewis Koumas",
+    "pos": [
+     "LM",
+     "RM",
+     "LW"
+    ],
+    "ovr": 69,
+    "age": 20,
+    "nat": "Wales",
+    "yr": 2027
+   },
+   {
+    "name": "Giovanni Leoni",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 69,
+    "age": 19,
+    "nat": "Italy",
+    "yr": 2027
+   },
+   {
+    "name": "Jack McConnell",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 68,
+    "age": 21,
+    "nat": "England",
+    "yr": 2027
+   }
+  ]
+ },
+ "Leeds Present": {
+  "era": "now",
+  "club": "Leeds United",
+  "players": [
+   {
+    "name": "H. Wilson",
+    "pos": [
+     "RM",
+     "CAM",
+     "RW"
+    ],
+    "ovr": 80,
+    "age": 29,
+    "nat": "Wales",
+    "yr": 2027
+   },
+   {
+    "name": "A. Stach",
+    "pos": [
+     "CM",
+     "CDM"
+    ],
+    "ovr": 79,
+    "age": 27,
+    "nat": "Germany",
+    "yr": 2027
+   },
+   {
+    "name": "E. Ampadu",
+    "pos": [
+     "CDM",
+     "CB",
+     "CM"
+    ],
+    "ovr": 78,
+    "age": 25,
+    "nat": "Wales",
+    "yr": 2027
+   },
+   {
+    "name": "Melvin Bard",
+    "pos": [
+     "LB",
+     "LWB",
+     "CB"
+    ],
+    "ovr": 77,
+    "age": 25,
+    "nat": "France",
+    "yr": 2027
+   },
+   {
+    "name": "J. Rodon",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 77,
+    "age": 28,
+    "nat": "Wales",
+    "yr": 2027
+   },
+   {
+    "name": "G. Gudmundsson",
+    "pos": [
+     "LB",
+     "CB",
+     "LM"
+    ],
+    "ovr": 77,
+    "age": 27,
+    "nat": "Sweden",
+    "yr": 2027
+   },
+   {
+    "name": "Nico Elvedi",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 77,
+    "age": 29,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "J. Bijol",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 77,
+    "age": 27,
+    "nat": "Slovenia",
+    "yr": 2027
+   },
+   {
+    "name": "Tarik Muharemović",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 77,
+    "age": 23,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "J. Trafford",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 77,
+    "age": 23,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "D. Calvert-Lewin",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 77,
+    "age": 29,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "S. Longstaff",
+    "pos": [
+     "CM",
+     "CDM"
+    ],
+    "ovr": 76,
+    "age": 28,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "J. Justin",
+    "pos": [
+     "RB",
+     "LB",
+     "CB"
+    ],
+    "ovr": 76,
+    "age": 28,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "A. Tanaka",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 76,
+    "age": 27,
+    "nat": "Japan",
+    "yr": 2027
+   },
+   {
+    "name": "D. James",
+    "pos": [
+     "RW",
+     "RM"
+    ],
+    "ovr": 76,
+    "age": 28,
+    "nat": "Wales",
+    "yr": 2027
+   },
+   {
+    "name": "J. Bogle",
+    "pos": [
+     "RB",
+     "RM"
+    ],
+    "ovr": 76,
+    "age": 25,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Noah Okafor",
+    "pos": [
+     "ST",
+     "LW",
+     "CAM"
+    ],
+    "ovr": 76,
+    "age": 26,
+    "nat": "Switzerland",
+    "yr": 2027
+   },
+   {
+    "name": "Lukas Nmecha",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 76,
+    "age": 27,
+    "nat": "Germany",
+    "yr": 2027
+   },
+   {
+    "name": "B. Aaronson",
+    "pos": [
+     "RW",
+     "CAM",
+     "CM",
+     "RM"
+    ],
+    "ovr": 76,
+    "age": 25,
+    "nat": "United States",
+    "yr": 2027
+   },
+   {
+    "name": "Jean-Mattéo Bahoya",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 75,
+    "age": 21,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "I. Gruev",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 75,
+    "age": 26,
+    "nat": "Bulgaria",
+    "yr": 2027
+   },
+   {
+    "name": "Mateo Joseph",
+    "pos": [
+     "ST",
+     "RM",
+     "RW"
+    ],
+    "ovr": 73,
+    "age": 22,
+    "nat": null,
+    "yr": 2027
+   }
+  ]
+ },
+ "Palace Present": {
+  "era": "now",
+  "club": "Crystal Palace",
+  "players": [
+   {
+    "name": "D. Henderson",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 82,
+    "age": 29,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "J. Mateta",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 82,
+    "age": 29,
+    "nat": "France",
+    "yr": 2027
+   },
+   {
+    "name": "I. Sarr",
+    "pos": [
+     "RW",
+     "CAM",
+     "RM"
+    ],
+    "ovr": 81,
+    "age": 28,
+    "nat": "Senegal",
+    "yr": 2027
+   },
+   {
+    "name": "A. Wharton",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 81,
+    "age": 22,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Óscar Mingueza",
+    "pos": [
+     "RB",
+     "LM",
+     "RM"
+    ],
+    "ovr": 81,
+    "age": 27,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Quinten Timber",
+    "pos": [
+     "CM",
+     "CDM",
+     "CAM"
+    ],
+    "ovr": 80,
+    "age": 25,
+    "nat": "Netherlands",
+    "yr": 2027
+   },
+   {
+    "name": "Yeremy Pino",
+    "pos": [
+     "LW",
+     "RW",
+     "CAM",
+     "LM"
+    ],
+    "ovr": 79,
+    "age": 23,
+    "nat": "Spain",
+    "yr": 2027
+   },
+   {
+    "name": "Chris Richards",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 79,
+    "age": 26,
+    "nat": "United States",
+    "yr": 2027
+   },
+   {
+    "name": "T. Mitchell",
+    "pos": [
+     "LB",
+     "LM"
+    ],
+    "ovr": 79,
+    "age": 26,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "E. Guessand",
+    "pos": [
+     "RW",
+     "RM",
+     "ST"
+    ],
+    "ovr": 78,
+    "age": 25,
+    "nat": "CôTe D'Ivoire",
+    "yr": 2027
+   },
+   {
+    "name": "Anan Khalaili",
+    "pos": [
+     "RM",
+     "RB",
+     "RW"
+    ],
+    "ovr": 78,
+    "age": 21,
+    "nat": "Israel",
+    "yr": 2027
+   },
+   {
+    "name": "Takehiro Tomiyasu",
+    "pos": [
+     "RB",
+     "LB",
+     "CB",
+     "CM"
+    ],
+    "ovr": 78,
+    "age": 27,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "D. Kamada",
+    "pos": [
+     "CM",
+     "CAM",
+     "CDM"
+    ],
+    "ovr": 78,
+    "age": 29,
+    "nat": "Japan",
+    "yr": 2027
+   },
+   {
+    "name": "B. Chilwell",
+    "pos": [
+     "LB",
+     "LWB"
+    ],
+    "ovr": 78,
+    "age": 29,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Dwight McNeil",
+    "pos": [
+     "LM",
+     "RM",
+     "CAM",
+     "LW"
+    ],
+    "ovr": 77,
+    "age": 26,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "J. Strand Larsen",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 77,
+    "age": 26,
+    "nat": "Norway",
+    "yr": 2027
+   },
+   {
+    "name": "J. Lerma",
+    "pos": [
+     "CDM",
+     "CM",
+     "CB"
+    ],
+    "ovr": 77,
+    "age": 31,
+    "nat": "Colombia",
+    "yr": 2027
+   },
+   {
+    "name": "A. Disasi",
+    "pos": [
+     "CB",
+     "RB"
+    ],
+    "ovr": 77,
+    "age": 28,
+    "nat": "France",
+    "yr": 2027
+   },
+   {
+    "name": "W. Benítez",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 77,
+    "age": 33,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "E. Nketiah",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 75,
+    "age": 27,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "J. Canvot",
+    "pos": [
+     "CB",
+     "CDM",
+     "CM"
+    ],
+    "ovr": 74,
+    "age": 19,
+    "nat": "France",
+    "yr": 2027
+   },
+   {
+    "name": "Darío Osorio",
+    "pos": [
+     "RM",
+     "RW",
+     "CAM"
+    ],
+    "ovr": 74,
+    "age": 22,
+    "nat": "Chile",
+    "yr": 2027
+   },
+   {
+    "name": "Honest Ahanor",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 72,
+    "age": 18,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "C. Riad",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 72,
+    "age": 23,
+    "nat": "Morocco",
+    "yr": 2027
+   },
+   {
+    "name": "Matheus França",
+    "pos": [
+     "CAM",
+     "LW",
+     "RW"
+    ],
+    "ovr": 69,
+    "age": 22,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Zavier Gozo",
+    "pos": [
+     "RM",
+     "CAM",
+     "RW"
+    ],
+    "ovr": 68,
+    "age": 19,
+    "nat": null,
+    "yr": 2027
+   }
+  ]
+ },
+ "Brentford Present": {
+  "era": "now",
+  "club": "Brentford",
+  "players": [
+   {
+    "name": "Igor Thiago",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 81,
+    "age": 25,
+    "nat": "Brazil",
+    "yr": 2027
+   },
+   {
+    "name": "Mamadou Sangaré",
+    "pos": [
+     "CM",
+     "CDM"
+    ],
+    "ovr": 81,
+    "age": 24,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Michael Kayode",
+    "pos": [
+     "RB",
+     "RM"
+    ],
+    "ovr": 80,
+    "age": 21,
+    "nat": "Italy",
+    "yr": 2027
+   },
+   {
+    "name": "Mikkel Damsgaard",
+    "pos": [
+     "CAM",
+     "CM",
+     "LW"
+    ],
+    "ovr": 80,
+    "age": 25,
+    "nat": "Denmark",
+    "yr": 2027
+   },
+   {
+    "name": "Nathan Collins",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 79,
+    "age": 25,
+    "nat": "Republic Of Ireland",
+    "yr": 2027
+   },
+   {
+    "name": "Mathias Jensen",
+    "pos": [
+     "CM",
+     "CDM",
+     "CAM"
+    ],
+    "ovr": 79,
+    "age": 30,
+    "nat": "Denmark",
+    "yr": 2027
+   },
+   {
+    "name": "Kevin Schade",
+    "pos": [
+     "LM",
+     "LW",
+     "ST"
+    ],
+    "ovr": 79,
+    "age": 24,
+    "nat": "Germany",
+    "yr": 2027
+   },
+   {
+    "name": "Caoimhin Kelleher",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 79,
+    "age": 27,
+    "nat": "Republic Of Ireland",
+    "yr": 2027
+   },
+   {
+    "name": "Dango Ouattara",
+    "pos": [
+     "RM",
+     "LM",
+     "ST",
+     "RW"
+    ],
+    "ovr": 78,
+    "age": 24,
+    "nat": "Burkina Faso",
+    "yr": 2027
+   },
+   {
+    "name": "El Hadji Malick Diouf",
+    "pos": [
+     "LB",
+     "LM"
+    ],
+    "ovr": 78,
+    "age": 21,
+    "nat": "Senegal",
+    "yr": 2027
+   },
+   {
+    "name": "Sepp van den Berg",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 77,
+    "age": 24,
+    "nat": "Netherlands",
+    "yr": 2027
+   },
+   {
+    "name": "Callum Wilson",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 77,
+    "age": 34,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Vitaly Janelt",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 77,
+    "age": 28,
+    "nat": "Germany",
+    "yr": 2027
+   },
+   {
+    "name": "Yehor Yarmoliuk",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 77,
+    "age": 22,
+    "nat": "Ukraine",
+    "yr": 2027
+   },
+   {
+    "name": "Keane Lewis-Potter",
+    "pos": [
+     "LB",
+     "LM"
+    ],
+    "ovr": 76,
+    "age": 25,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Jaidon Anthony",
+    "pos": [
+     "LM",
+     "RM",
+     "LW"
+    ],
+    "ovr": 76,
+    "age": 26,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Kristoffer Ajer",
+    "pos": [
+     "CB",
+     "RB",
+     "LB"
+    ],
+    "ovr": 76,
+    "age": 28,
+    "nat": "Norway",
+    "yr": 2027
+   },
+   {
+    "name": "Rico Henry",
+    "pos": [
+     "LB",
+     "LM"
+    ],
+    "ovr": 76,
+    "age": 28,
+    "nat": "Jamaica",
+    "yr": 2027
+   },
+   {
+    "name": "Aaron Hickey",
+    "pos": [
+     "RB",
+     "LB",
+     "RM"
+    ],
+    "ovr": 75,
+    "age": 24,
+    "nat": "Scotland",
+    "yr": 2027
+   },
+   {
+    "name": "Fábio Carvalho",
+    "pos": [
+     "CAM",
+     "CM"
+    ],
+    "ovr": 74,
+    "age": 23,
+    "nat": "Portugal",
+    "yr": 2027
+   },
+   {
+    "name": "Antoni Milambo",
+    "pos": [
+     "CM",
+     "CAM"
+    ],
+    "ovr": 73,
+    "age": 21,
+    "nat": "Netherlands",
+    "yr": 2027
+   },
+   {
+    "name": "Hákon Valdimarsson",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 69,
+    "age": 24,
+    "nat": "Iceland",
+    "yr": 2027
+   }
+  ]
+ },
+ "Hull Present": {
+  "era": "now",
+  "club": "Hull City",
+  "players": [
+   {
+    "name": "Konstantinos Tzolakis",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 79,
+    "age": 23,
+    "nat": "Greece",
+    "yr": 2027
+   },
+   {
+    "name": "Hidemasa Morita",
+    "pos": [
+     "CM",
+     "CDM"
+    ],
+    "ovr": 78,
+    "age": 31,
+    "nat": "Japan",
+    "yr": 2027
+   },
+   {
+    "name": "Nobel Mendy",
+    "pos": [
+     "CB",
+     "LB"
+    ],
+    "ovr": 77,
+    "age": 21,
+    "nat": "Senegal",
+    "yr": 2027
+   },
+   {
+    "name": "Jack Butland",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 76,
+    "age": 33,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "S. Ajayi",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 76,
+    "age": 32,
+    "nat": "Nigeria",
+    "yr": 2027
+   },
+   {
+    "name": "T. Iroegbunam",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 76,
+    "age": 23,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "O. McBurnie",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 76,
+    "age": 30,
+    "nat": "Scotland",
+    "yr": 2027
+   },
+   {
+    "name": "Brooke Norton-Cuffy",
+    "pos": [
+     "RB",
+     "RWB"
+    ],
+    "ovr": 75,
+    "age": 22,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Ilyas Ansah",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 75,
+    "age": 21,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Mohamed-Ali Cho",
+    "pos": [
+     "ST",
+     "RW"
+    ],
+    "ovr": 75,
+    "age": 22,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Sorba Thomas",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 74,
+    "age": 27,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "J. Egan",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 74,
+    "age": 33,
+    "nat": "Republic of Ireland",
+    "yr": 2027
+   },
+   {
+    "name": "M. Crooks",
+    "pos": [
+     "CAM",
+     "CM",
+     "CDM"
+    ],
+    "ovr": 74,
+    "age": 32,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Elliot Stroud",
+    "pos": [
+     "LB",
+     "LM"
+    ],
+    "ovr": 74,
+    "age": 24,
+    "nat": "Sweden",
+    "yr": 2027
+   },
+   {
+    "name": "Christos Mouzakitis",
+    "pos": [
+     "CM",
+     "CAM",
+     "CDM"
+    ],
+    "ovr": 73,
+    "age": 19,
+    "nat": "Greece",
+    "yr": 2027
+   },
+   {
+    "name": "Joe Gelhardt",
+    "pos": [
+     "ST",
+     "CAM"
+    ],
+    "ovr": 73,
+    "age": 24,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Charlie Hughes",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 73,
+    "age": 22,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Lucas Herrington",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 73,
+    "age": 18,
+    "nat": "Australia",
+    "yr": 2027
+   },
+   {
+    "name": "Paddy McNair",
+    "pos": [
+     "CB",
+     "RB"
+    ],
+    "ovr": 72,
+    "age": 31,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "M. Targett",
+    "pos": [
+     "LB",
+     "LM",
+     "CB"
+    ],
+    "ovr": 72,
+    "age": 30,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Ryan Giles",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 72,
+    "age": 26,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "K. Dowell",
+    "pos": [
+     "RM",
+     "CAM",
+     "RW"
+    ],
+    "ovr": 72,
+    "age": 28,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Lucas Gourna-Douath",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 72,
+    "age": 22,
+    "nat": "France",
+    "yr": 2027
+   },
+   {
+    "name": "Mohamed Belloumi",
+    "pos": [
+     "RM",
+     "RW"
+    ],
+    "ovr": 72,
+    "age": 24,
+    "nat": "Algeria",
+    "yr": 2027
+   },
+   {
+    "name": "Regan Slater",
+    "pos": [
+     "CDM",
+     "CM",
+     "RB"
+    ],
+    "ovr": 71,
+    "age": 26,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Eliot Matazo",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 71,
+    "age": 24,
+    "nat": null,
+    "yr": 2027
+   }
+  ]
+ },
+ "Brighton Present": {
+  "era": "now",
+  "club": "Brighton & Hove Albion",
+  "players": [
+   {
+    "name": "Kaoru Mitoma",
+    "pos": [
+     "LM",
+     "LW"
+    ],
+    "ovr": 81,
+    "age": 29,
+    "nat": "Japan",
+    "yr": 2027
+   },
+   {
+    "name": "Yankuba Minteh",
+    "pos": [
+     "RM",
+     "RW"
+    ],
+    "ovr": 80,
+    "age": 21,
+    "nat": "Gambia",
+    "yr": 2027
+   },
+   {
+    "name": "Bart Verbruggen",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 80,
+    "age": 23,
+    "nat": "Netherlands",
+    "yr": 2027
+   },
+   {
+    "name": "Maxim De Cuyper",
+    "pos": [
+     "LB",
+     "LM"
+    ],
+    "ovr": 79,
+    "age": 25,
+    "nat": "Belgium",
+    "yr": 2027
+   },
+   {
+    "name": "Luka Vušković",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 79,
+    "age": 19,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Pascal Groß",
+    "pos": [
+     "CDM",
+     "CM",
+     "RB"
+    ],
+    "ovr": 79,
+    "age": 35,
+    "nat": "Germany",
+    "yr": 2027
+   },
+   {
+    "name": "Ferdi Kadıoğlu",
+    "pos": [
+     "LB",
+     "RB",
+     "LM"
+    ],
+    "ovr": 79,
+    "age": 26,
+    "nat": "TüRkiye",
+    "yr": 2027
+   },
+   {
+    "name": "Yasin Ayari",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 79,
+    "age": 22,
+    "nat": "Sweden",
+    "yr": 2027
+   },
+   {
+    "name": "Mats Wieffer",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 78,
+    "age": 26,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Olivier Boscagli",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 78,
+    "age": 28,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Lewis Dunk",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 77,
+    "age": 34,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Georginio Rutter",
+    "pos": [
+     "CAM",
+     "ST"
+    ],
+    "ovr": 77,
+    "age": 24,
+    "nat": "France",
+    "yr": 2027
+   },
+   {
+    "name": "Diego Gómez",
+    "pos": [
+     "CDM",
+     "CM",
+     "LM"
+    ],
+    "ovr": 77,
+    "age": 23,
+    "nat": "Paraguay",
+    "yr": 2027
+   },
+   {
+    "name": "Matt O'Riley",
+    "pos": [
+     "CAM",
+     "CM",
+     "CDM"
+    ],
+    "ovr": 77,
+    "age": 25,
+    "nat": "Denmark",
+    "yr": 2027
+   },
+   {
+    "name": "Promise David",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 77,
+    "age": 24,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Costinha",
+    "pos": [
+     "RB",
+     "RM"
+    ],
+    "ovr": 76,
+    "age": 26,
+    "nat": "Portugal",
+    "yr": 2027
+   },
+   {
+    "name": "Jack Hinshelwood",
+    "pos": [
+     "CDM",
+     "RB",
+     "CAM",
+     "CM"
+    ],
+    "ovr": 76,
+    "age": 21,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Pascal Struijk",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 76,
+    "age": 26,
+    "nat": "Netherlands",
+    "yr": 2027
+   },
+   {
+    "name": "E. Ferguson",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 76,
+    "age": 21,
+    "nat": "Republic Of Ireland",
+    "yr": 2027
+   },
+   {
+    "name": "Femi Azeez",
+    "pos": [
+     "RM",
+     "LM",
+     "RW"
+    ],
+    "ovr": 74,
+    "age": 25,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Michael Svoboda",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 74,
+    "age": 27,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Charalampos Kostoulas",
+    "pos": [
+     "ST",
+     "CAM",
+     "RM"
+    ],
+    "ovr": 73,
+    "age": 19,
+    "nat": "Greece",
+    "yr": 2027
+   },
+   {
+    "name": "Stefanos Tzimas",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 72,
+    "age": 20,
+    "nat": "Greece",
+    "yr": 2027
+   },
+   {
+    "name": "Zadok Yohanna",
+    "pos": [
+     "CAM",
+     "RM",
+     "CM"
+    ],
+    "ovr": 71,
+    "age": 19,
+    "nat": null,
+    "yr": 2027
+   }
+  ]
+ },
+ "Everton Present": {
+  "era": "now",
+  "club": "Everton",
+  "players": [
+   {
+    "name": "J. Pickford",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 85,
+    "age": 32,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "J. Grealish",
+    "pos": [
+     "LM",
+     "LW"
+    ],
+    "ovr": 82,
+    "age": 30,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "J. Garner",
+    "pos": [
+     "CDM",
+     "RB",
+     "CM"
+    ],
+    "ovr": 81,
+    "age": 25,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Christian Nørgaard",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 80,
+    "age": 32,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "James Tarkowski",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 80,
+    "age": 33,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "K. Dewsbury-Hall",
+    "pos": [
+     "CAM",
+     "CM"
+    ],
+    "ovr": 80,
+    "age": 27,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "J. Branthwaite",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 79,
+    "age": 24,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Brennan Johnson",
+    "pos": [
+     "RW",
+     "RM",
+     "LW"
+    ],
+    "ovr": 79,
+    "age": 25,
+    "nat": "Wales",
+    "yr": 2027
+   },
+   {
+    "name": "Ainsley Maitland-Niles",
+    "pos": [
+     "RB",
+     "RM",
+     "CM"
+    ],
+    "ovr": 77,
+    "age": 28,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Vitaliy Mykolenko",
+    "pos": [
+     "LB",
+     "LM"
+    ],
+    "ovr": 77,
+    "age": 27,
+    "nat": "Ukraine",
+    "yr": 2027
+   },
+   {
+    "name": "Hayden Hackney",
+    "pos": [
+     "CM",
+     "CDM",
+     "CAM"
+    ],
+    "ovr": 77,
+    "age": 24,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "M. Keane",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 76,
+    "age": 33,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Jake O'Brien",
+    "pos": [
+     "RB",
+     "CB",
+     "RM"
+    ],
+    "ovr": 76,
+    "age": 25,
+    "nat": "Republic of Ireland",
+    "yr": 2027
+   },
+   {
+    "name": "Thierno Barry",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 76,
+    "age": 23,
+    "nat": "France",
+    "yr": 2027
+   },
+   {
+    "name": "C. Alcaraz",
+    "pos": [
+     "CAM",
+     "CM"
+    ],
+    "ovr": 75,
+    "age": 23,
+    "nat": "Argentina",
+    "yr": 2027
+   },
+   {
+    "name": "T. Dibling",
+    "pos": [
+     "RM",
+     "CAM",
+     "RB"
+    ],
+    "ovr": 74,
+    "age": 20,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Merlin Röhl",
+    "pos": [
+     "CAM",
+     "CM",
+     "CDM"
+    ],
+    "ovr": 74,
+    "age": 23,
+    "nat": "Germany",
+    "yr": 2027
+   },
+   {
+    "name": "H. Armstrong",
+    "pos": [
+     "CM",
+     "CDM",
+     "CAM"
+    ],
+    "ovr": 73,
+    "age": 19,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "M. Travers",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 72,
+    "age": 27,
+    "nat": "Republic Of Ireland",
+    "yr": 2027
+   },
+   {
+    "name": "T. George",
+    "pos": [
+     "LM",
+     "RM",
+     "ST",
+     "LW"
+    ],
+    "ovr": 71,
+    "age": 20,
+    "nat": "England",
+    "yr": 2027
+   }
+  ]
+ },
+ "Newcastle Present": {
+  "era": "now",
+  "club": "Newcastle United",
+  "players": [
+   {
+    "name": "Fabian Schär",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 82,
+    "age": 34,
+    "nat": "Switzerland",
+    "yr": 2027
+   },
+   {
+    "name": "Joelinton",
+    "pos": [
+     "CM",
+     "LW"
+    ],
+    "ovr": 81,
+    "age": 29,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Nico González",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 81,
+    "age": 24,
+    "nat": "Spain",
+    "yr": 2027
+   },
+   {
+    "name": "M. Thiaw",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 81,
+    "age": 24,
+    "nat": "Germany",
+    "yr": 2027
+   },
+   {
+    "name": "Y. Wissa",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 81,
+    "age": 29,
+    "nat": "Congo DR",
+    "yr": 2027
+   },
+   {
+    "name": "S. Botman",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 81,
+    "age": 26,
+    "nat": "Netherlands",
+    "yr": 2027
+   },
+   {
+    "name": "L. Hall",
+    "pos": [
+     "LB",
+     "LM"
+    ],
+    "ovr": 81,
+    "age": 21,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "T. Livramento",
+    "pos": [
+     "RB",
+     "LB",
+     "RM"
+    ],
+    "ovr": 80,
+    "age": 23,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "H. Barnes",
+    "pos": [
+     "LW",
+     "RW",
+     "LM"
+    ],
+    "ovr": 80,
+    "age": 28,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "D. Burn",
+    "pos": [
+     "CB",
+     "LB"
+    ],
+    "ovr": 80,
+    "age": 34,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "J. Murphy",
+    "pos": [
+     "RW",
+     "RM"
+    ],
+    "ovr": 79,
+    "age": 31,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "A. Elanga",
+    "pos": [
+     "RW",
+     "RM"
+    ],
+    "ovr": 79,
+    "age": 24,
+    "nat": "Sweden",
+    "yr": 2027
+   },
+   {
+    "name": "Amar Dedić",
+    "pos": [
+     "RB",
+     "LB",
+     "RM"
+    ],
+    "ovr": 78,
+    "age": 23,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Lukas Hornicek",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 77,
+    "age": 23,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Bazoumana Touré",
+    "pos": [
+     "LM",
+     "LW",
+     "RW"
+    ],
+    "ovr": 77,
+    "age": 20,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "J. Ramsey",
+    "pos": [
+     "CM",
+     "LW",
+     "CAM"
+    ],
+    "ovr": 77,
+    "age": 25,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Matias Fernandez-Pardo",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 76,
+    "age": 21,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "J. Willock",
+    "pos": [
+     "CM",
+     "CAM"
+    ],
+    "ovr": 76,
+    "age": 26,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "L. Miley",
+    "pos": [
+     "CM",
+     "RB",
+     "CDM"
+    ],
+    "ovr": 76,
+    "age": 20,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "William Osula",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 73,
+    "age": 22,
+    "nat": "Denmark",
+    "yr": 2027
+   },
+   {
+    "name": "Aladji Bamba",
+    "pos": [
+     "CM",
+     "CDM"
+    ],
+    "ovr": 72,
+    "age": 19,
+    "nat": "France",
+    "yr": 2027
+   },
+   {
+    "name": "Ewen Jaouen",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 72,
+    "age": 20,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Sean Steur",
+    "pos": [
+     "CM",
+     "CDM"
+    ],
+    "ovr": 70,
+    "age": 18,
+    "nat": null,
+    "yr": 2027
+   }
+  ]
+ },
+ "Forest Present": {
+  "era": "now",
+  "club": "Nottingham Forest",
+  "players": [
+   {
+    "name": "Daniel Muñoz",
+    "pos": [
+     "RB",
+     "RM"
+    ],
+    "ovr": 82,
+    "age": 30,
+    "nat": "Colombia",
+    "yr": 2027
+   },
+   {
+    "name": "Murillo",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 82,
+    "age": 23,
+    "nat": "Brazil",
+    "yr": 2027
+   },
+   {
+    "name": "Chris Wood",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 81,
+    "age": 34,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "M. Gibbs-White",
+    "pos": [
+     "CAM",
+     "CM"
+    ],
+    "ovr": 81,
+    "age": 26,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "M. Sels",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 81,
+    "age": 34,
+    "nat": "Belgium",
+    "yr": 2027
+   },
+   {
+    "name": "O. Aina",
+    "pos": [
+     "RB",
+     "LB",
+     "RM"
+    ],
+    "ovr": 80,
+    "age": 29,
+    "nat": "Nigeria",
+    "yr": 2027
+   },
+   {
+    "name": "N. Williams",
+    "pos": [
+     "LB",
+     "RB"
+    ],
+    "ovr": 80,
+    "age": 25,
+    "nat": "Wales",
+    "yr": 2027
+   },
+   {
+    "name": "Ousmane Diomande",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 80,
+    "age": 22,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Nikola Milenković",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 80,
+    "age": 28,
+    "nat": "Serbia",
+    "yr": 2027
+   },
+   {
+    "name": "Xaver Schlager",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 79,
+    "age": 28,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Arnaud Kalimuendo",
+    "pos": [
+     "ST",
+     "LM",
+     "RM"
+    ],
+    "ovr": 79,
+    "age": 24,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Ibrahim Sangaré",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 78,
+    "age": 28,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Nicolás Domínguez",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 78,
+    "age": 28,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "C. Hudson-Odoi",
+    "pos": [
+     "LM",
+     "LW"
+    ],
+    "ovr": 78,
+    "age": 25,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Igor Jesus",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 77,
+    "age": 25,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Liam Delap",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 77,
+    "age": 23,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "D. Ndoye",
+    "pos": [
+     "LM",
+     "RM",
+     "ST",
+     "LW"
+    ],
+    "ovr": 77,
+    "age": 25,
+    "nat": "Switzerland",
+    "yr": 2027
+   },
+   {
+    "name": "R. Yates",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 76,
+    "age": 28,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Jair Cunha",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 75,
+    "age": 21,
+    "nat": "Brazil",
+    "yr": 2027
+   },
+   {
+    "name": "N. Savona",
+    "pos": [
+     "RB",
+     "RM"
+    ],
+    "ovr": 75,
+    "age": 23,
+    "nat": "Italy",
+    "yr": 2027
+   },
+   {
+    "name": "J. McAtee",
+    "pos": [
+     "RM",
+     "CAM",
+     "RW"
+    ],
+    "ovr": 73,
+    "age": 23,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Luca Netz",
+    "pos": [
+     "LB",
+     "LM"
+    ],
+    "ovr": 73,
+    "age": 23,
+    "nat": "Germany",
+    "yr": 2027
+   },
+   {
+    "name": "John Victor",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 71,
+    "age": 30,
+    "nat": "Brazil",
+    "yr": 2027
+   },
+   {
+    "name": "Tyler Bindon",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 71,
+    "age": 21,
+    "nat": "New Zealand",
+    "yr": 2027
+   },
+   {
+    "name": "S. Benda",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 67,
+    "age": 27,
+    "nat": "Germany",
+    "yr": 2027
+   }
+  ]
+ },
+ "Ipswich Present": {
+  "era": "now",
+  "club": "Ipswich Town",
+  "players": [
+   {
+    "name": "Exequiel Palacios",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 83,
+    "age": 27,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "S. Lukić",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 78,
+    "age": 29,
+    "nat": "Serbia",
+    "yr": 2027
+   },
+   {
+    "name": "Daizen Maeda",
+    "pos": [
+     "LW",
+     "ST",
+     "RW",
+     "LM"
+    ],
+    "ovr": 78,
+    "age": 28,
+    "nat": "Japan",
+    "yr": 2027
+   },
+   {
+    "name": "Florentino Luis",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 77,
+    "age": 26,
+    "nat": "Portugal",
+    "yr": 2027
+   },
+   {
+    "name": "I. Diop",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 76,
+    "age": 29,
+    "nat": "Morocco",
+    "yr": 2027
+   },
+   {
+    "name": "Jaden Philogene",
+    "pos": [
+     "LW",
+     "RW"
+    ],
+    "ovr": 76,
+    "age": 24,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Abdul Fatawu",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 76,
+    "age": 22,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Kjell Scherpen",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 76,
+    "age": 26,
+    "nat": "Netherlands",
+    "yr": 2027
+   },
+   {
+    "name": "C. Akpom",
+    "pos": [
+     "ST",
+     "CAM"
+    ],
+    "ovr": 76,
+    "age": 30,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Azor Matusiwa",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 75,
+    "age": 28,
+    "nat": "Netherlands",
+    "yr": 2027
+   },
+   {
+    "name": "Dara O'Shea",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 75,
+    "age": 27,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Leif Davis",
+    "pos": [
+     "LB"
+    ],
+    "ovr": 75,
+    "age": 26,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Julio Enciso",
+    "pos": [
+     "CAM",
+     "LM",
+     "RM"
+    ],
+    "ovr": 75,
+    "age": 22,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Zian Flemming",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 75,
+    "age": 27,
+    "nat": "Netherlands",
+    "yr": 2027
+   },
+   {
+    "name": "Emersonn",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 75,
+    "age": 21,
+    "nat": "Brazil",
+    "yr": 2027
+   },
+   {
+    "name": "Cédric Kipré",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 74,
+    "age": 29,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Jack Clarke",
+    "pos": [
+     "LM",
+     "LW"
+    ],
+    "ovr": 74,
+    "age": 25,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Jacob Greaves",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 74,
+    "age": 25,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Marcelino Núñez",
+    "pos": [
+     "CAM",
+     "CDM",
+     "CM"
+    ],
+    "ovr": 73,
+    "age": 26,
+    "nat": "Chile",
+    "yr": 2027
+   },
+   {
+    "name": "Anis Mehmeti",
+    "pos": [
+     "CAM",
+     "LM",
+     "ST"
+    ],
+    "ovr": 72,
+    "age": 25,
+    "nat": "Albania",
+    "yr": 2027
+   },
+   {
+    "name": "A. Ouattara",
+    "pos": [
+     "RM",
+     "CM",
+     "RW"
+    ],
+    "ovr": 72,
+    "age": 20,
+    "nat": "CôTe D'Ivoire",
+    "yr": 2027
+   },
+   {
+    "name": "Christian Walton",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 71,
+    "age": 30,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Jack Taylor",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 71,
+    "age": 28,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Kasey McAteer",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 71,
+    "age": 24,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Sindre Walle Egeli",
+    "pos": [
+     "RM",
+     "RW"
+    ],
+    "ovr": 69,
+    "age": 20,
+    "nat": "Norway",
+    "yr": 2027
+   },
+   {
+    "name": "Simon Dawkins",
+    "pos": [
+     "LM",
+     "LW"
+    ],
+    "ovr": 67,
+    "age": 31,
+    "nat": "Jamaica",
+    "yr": 2027
+   }
+  ]
+ },
+ "Man City Present": {
+  "era": "now",
+  "club": "Manchester City",
+  "players": [
+   {
+    "name": "Erling Haaland",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 91,
+    "age": 25,
+    "nat": "Norway",
+    "yr": 2027
+   },
+   {
+    "name": "Gianluigi Donnarumma",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 89,
+    "age": 27,
+    "nat": "Italy",
+    "yr": 2027
+   },
+   {
+    "name": "Rúben Dias",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 87,
+    "age": 29,
+    "nat": "Portugal",
+    "yr": 2027
+   },
+   {
+    "name": "Enzo Fernández",
+    "pos": [
+     "CM",
+     "CDM",
+     "CAM"
+    ],
+    "ovr": 85,
+    "age": 25,
+    "nat": "Argentina",
+    "yr": 2027
+   },
+   {
+    "name": "Josvo Gvardiol",
+    "pos": [
+     "CB",
+     "LB",
+     "LM"
+    ],
+    "ovr": 85,
+    "age": 24,
+    "nat": "Croatia",
+    "yr": 2027
+   },
+   {
+    "name": "Phil Foden",
+    "pos": [
+     "CAM",
+     "CM",
+     "RW"
+    ],
+    "ovr": 85,
+    "age": 26,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Antoine Semenyo",
+    "pos": [
+     "RW",
+     "LW",
+     "RM"
+    ],
+    "ovr": 84,
+    "age": 26,
+    "nat": "Ghana",
+    "yr": 2027
+   },
+   {
+    "name": "Rayan Cherki",
+    "pos": [
+     "RW",
+     "RM",
+     "CAM"
+    ],
+    "ovr": 84,
+    "age": 22,
+    "nat": "France",
+    "yr": 2027
+   },
+   {
+    "name": "Marc Guéhi",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 84,
+    "age": 25,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Jeremy Doku",
+    "pos": [
+     "LW",
+     "LM",
+     "RW"
+    ],
+    "ovr": 83,
+    "age": 24,
+    "nat": "Belgium",
+    "yr": 2027
+   },
+   {
+    "name": "Iliman Ndiaye",
+    "pos": [
+     "RM",
+     "LM",
+     "RW"
+    ],
+    "ovr": 82,
+    "age": 26,
+    "nat": "Senegal",
+    "yr": 2027
+   },
+   {
+    "name": "Mateo Kovačić",
+    "pos": [
+     "CM",
+     "CDM",
+     "CAM"
+    ],
+    "ovr": 82,
+    "age": 32,
+    "nat": "Croatia",
+    "yr": 2027
+   },
+   {
+    "name": "Matheus Nunes",
+    "pos": [
+     "RB",
+     "CM",
+     "RM"
+    ],
+    "ovr": 82,
+    "age": 27,
+    "nat": "Portugal",
+    "yr": 2027
+   },
+   {
+    "name": "Elliot Anderson",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 82,
+    "age": 23,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Nico O'Reilly",
+    "pos": [
+     "LB",
+     "CM"
+    ],
+    "ovr": 81,
+    "age": 21,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Rayan Aït-Nouri",
+    "pos": [
+     "LB",
+     "LM"
+    ],
+    "ovr": 81,
+    "age": 25,
+    "nat": "Algeria",
+    "yr": 2027
+   },
+   {
+    "name": "Gerónimo Rulli",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 81,
+    "age": 34,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Abdukodir Khusanov",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 80,
+    "age": 22,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Ayyoub Bouaddi",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 78,
+    "age": 18,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Rico Lewis",
+    "pos": [
+     "RB",
+     "LB",
+     "CM"
+    ],
+    "ovr": 77,
+    "age": 21,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Vitor Reis",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 76,
+    "age": 20,
+    "nat": null,
+    "yr": 2027
+   }
+  ]
+ },
+ "Spurs Present": {
+  "era": "now",
+  "club": "Tottenham Hotspur",
+  "players": [
+   {
+    "name": "Sandro Tonali",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 85,
+    "age": 26,
+    "nat": "Italy",
+    "yr": 2027
+   },
+   {
+    "name": "Dejan Kulusevski",
+    "pos": [
+     "CM",
+     "RW",
+     "CAM"
+    ],
+    "ovr": 83,
+    "age": 26,
+    "nat": "Sweden",
+    "yr": 2027
+   },
+   {
+    "name": "James Maddison",
+    "pos": [
+     "CM",
+     "CAM"
+    ],
+    "ovr": 83,
+    "age": 29,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Omar Marmoush",
+    "pos": [
+     "LW",
+     "ST",
+     "LM"
+    ],
+    "ovr": 83,
+    "age": 27,
+    "nat": "Egypt",
+    "yr": 2027
+   },
+   {
+    "name": "Pedro Porro",
+    "pos": [
+     "RB",
+     "RM"
+    ],
+    "ovr": 82,
+    "age": 26,
+    "nat": "Spain",
+    "yr": 2027
+   },
+   {
+    "name": "Micky van de Ven",
+    "pos": [
+     "CB",
+     "LB"
+    ],
+    "ovr": 82,
+    "age": 25,
+    "nat": "Netherlands",
+    "yr": 2027
+   },
+   {
+    "name": "Xavi Simons",
+    "pos": [
+     "CAM",
+     "LM",
+     "LW",
+     "ST"
+    ],
+    "ovr": 82,
+    "age": 23,
+    "nat": "Netherlands",
+    "yr": 2027
+   },
+   {
+    "name": "Mohammed Kudus",
+    "pos": [
+     "RW",
+     "RM",
+     "ST"
+    ],
+    "ovr": 81,
+    "age": 25,
+    "nat": "Ghana",
+    "yr": 2027
+   },
+   {
+    "name": "Savio",
+    "pos": [
+     "RW",
+     "LW",
+     "RM"
+    ],
+    "ovr": 81,
+    "age": 22,
+    "nat": "Brazil",
+    "yr": 2027
+   },
+   {
+    "name": "Marcos Senesi",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 81,
+    "age": 29,
+    "nat": "Argentina",
+    "yr": 2027
+   },
+   {
+    "name": "Andy Robertson",
+    "pos": [
+     "LB",
+     "LM"
+    ],
+    "ovr": 81,
+    "age": 32,
+    "nat": "Scotland",
+    "yr": 2027
+   },
+   {
+    "name": "Rodrigo Bentancur",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 80,
+    "age": 29,
+    "nat": "Uruguay",
+    "yr": 2027
+   },
+   {
+    "name": "Jan-Paul van Hecke",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 80,
+    "age": 26,
+    "nat": "Netherlands",
+    "yr": 2027
+   },
+   {
+    "name": "Dominic Solanke",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 80,
+    "age": 28,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Mateus Fernandes",
+    "pos": [
+     "CM",
+     "CAM",
+     "CDM"
+    ],
+    "ovr": 79,
+    "age": 21,
+    "nat": "Portugal",
+    "yr": 2027
+   },
+   {
+    "name": "Destiny Udogie",
+    "pos": [
+     "LB",
+     "LM"
+    ],
+    "ovr": 79,
+    "age": 23,
+    "nat": "Italy",
+    "yr": 2027
+   },
+   {
+    "name": "Conor Gallagher",
+    "pos": [
+     "CM",
+     "CDM",
+     "CAM"
+    ],
+    "ovr": 79,
+    "age": 26,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Richarlison",
+    "pos": [
+     "ST",
+     "LW",
+     "LM"
+    ],
+    "ovr": 79,
+    "age": 29,
+    "nat": "Brazil",
+    "yr": 2027
+   },
+   {
+    "name": "Martin Dúbravka",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 78,
+    "age": 37,
+    "nat": "Slovakia",
+    "yr": 2027
+   },
+   {
+    "name": "Lucas Bergvall",
+    "pos": [
+     "CM",
+     "CAM",
+     "CDM"
+    ],
+    "ovr": 78,
+    "age": 20,
+    "nat": "Sweden",
+    "yr": 2027
+   },
+   {
+    "name": "Tosin Adarabioyo",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 78,
+    "age": 28,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Mathys Tel",
+    "pos": [
+     "ST",
+     "LW",
+     "LM",
+     "CAM"
+    ],
+    "ovr": 77,
+    "age": 21,
+    "nat": "France",
+    "yr": 2027
+   },
+   {
+    "name": "Wilson Odobert",
+    "pos": [
+     "LW",
+     "LM",
+     "RM"
+    ],
+    "ovr": 77,
+    "age": 21,
+    "nat": "France",
+    "yr": 2027
+   },
+   {
+    "name": "Archie Gray",
+    "pos": [
+     "CDM",
+     "CB",
+     "RB",
+     "CM"
+    ],
+    "ovr": 77,
+    "age": 20,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Mykhailo Mudryk",
+    "pos": [
+     "LM",
+     "LW"
+    ],
+    "ovr": 77,
+    "age": 24,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Antonin Kinský",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 75,
+    "age": 23,
+    "nat": "Czechia",
+    "yr": 2027
+   }
+  ]
+ },
+ "Villa Present": {
+  "era": "now",
+  "club": "Aston Villa",
+  "players": [
+   {
+    "name": "Boubacar Kamara",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 84,
+    "age": 26,
+    "nat": "France",
+    "yr": 2027
+   },
+   {
+    "name": "Matty Cash",
+    "pos": [
+     "RB"
+    ],
+    "ovr": 81,
+    "age": 28,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "John McGinn",
+    "pos": [
+     "RM",
+     "LM",
+     "CAM",
+     "RB"
+    ],
+    "ovr": 81,
+    "age": 31,
+    "nat": "Scotland",
+    "yr": 2027
+   },
+   {
+    "name": "Leon Goretzka",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 81,
+    "age": 31,
+    "nat": "Germany",
+    "yr": 2027
+   },
+   {
+    "name": "Amadou Onana",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 81,
+    "age": 24,
+    "nat": "Belgium",
+    "yr": 2027
+   },
+   {
+    "name": "Pau Torres",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 80,
+    "age": 29,
+    "nat": "Spain",
+    "yr": 2027
+   },
+   {
+    "name": "Aaron Wan-Bissaka",
+    "pos": [
+     "RB",
+     "RM"
+    ],
+    "ovr": 79,
+    "age": 28,
+    "nat": "Congo DR",
+    "yr": 2027
+   },
+   {
+    "name": "Johan Manzambi",
+    "pos": [
+     "CM",
+     "CDM",
+     "CAM"
+    ],
+    "ovr": 79,
+    "age": 20,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Matteo Ruggeri",
+    "pos": [
+     "LB",
+     "LM"
+    ],
+    "ovr": 79,
+    "age": 23,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Nicolas Jackson",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 79,
+    "age": 25,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Ian  Maatsen",
+    "pos": [
+     "LB",
+     "LM"
+    ],
+    "ovr": 79,
+    "age": 24,
+    "nat": "Netherlands",
+    "yr": 2027
+   },
+   {
+    "name": "Zion Suzuki",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 78,
+    "age": 23,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "João Gomes",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 78,
+    "age": 25,
+    "nat": "Brazil",
+    "yr": 2027
+   },
+   {
+    "name": "Alejandro Garnacho",
+    "pos": [
+     "LM",
+     "LW"
+    ],
+    "ovr": 78,
+    "age": 22,
+    "nat": "Argentina",
+    "yr": 2027
+   },
+   {
+    "name": "Emiliano Buendía",
+    "pos": [
+     "LM",
+     "CAM",
+     "LW"
+    ],
+    "ovr": 78,
+    "age": 29,
+    "nat": "Argentina",
+    "yr": 2027
+   },
+   {
+    "name": "Tyrone Mings",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 78,
+    "age": 33,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Marco Bizot",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 78,
+    "age": 35,
+    "nat": "Netherlands",
+    "yr": 2027
+   },
+   {
+    "name": "Tammy Abraham",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 77,
+    "age": 28,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Ross Barkley",
+    "pos": [
+     "CM",
+     "CAM",
+     "CDM"
+    ],
+    "ovr": 77,
+    "age": 32,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Victor Lindelöf",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 76,
+    "age": 31,
+    "nat": "Sweden",
+    "yr": 2027
+   },
+   {
+    "name": "Lamar Bogarde",
+    "pos": [
+     "CDM",
+     "CM",
+     "RB"
+    ],
+    "ovr": 74,
+    "age": 22,
+    "nat": "Netherlands",
+    "yr": 2027
+   },
+   {
+    "name": "Taylor Harwood-Bellis",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 74,
+    "age": 24,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Ibrahim Mbaye",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 74,
+    "age": 18,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Modou Kéba Cissé",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 71,
+    "age": 20,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Alysson",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 70,
+    "age": 20,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Caleb Chukwuemeka",
+    "pos": [
+     "LW",
+     "ST"
+    ],
+    "ovr": 57,
+    "age": 22,
+    "nat": "England",
+    "yr": 2027
+   }
+  ]
+ },
+ "Chelsea Present": {
+  "era": "now",
+  "club": "Chelsea",
+  "players": [
+   {
+    "name": "Moises Caicedo",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 88,
+    "age": 24,
+    "nat": "Ecuador",
+    "yr": 2027
+   },
+   {
+    "name": "Cole Palmer",
+    "pos": [
+     "CAM",
+     "RM",
+     "CM"
+    ],
+    "ovr": 86,
+    "age": 24,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Emiliano Martínez",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 85,
+    "age": 33,
+    "nat": "Argentina",
+    "yr": 2027
+   },
+   {
+    "name": "Morgan Rogers",
+    "pos": [
+     "CAM",
+     "LM",
+     "CM"
+    ],
+    "ovr": 84,
+    "age": 23,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Reece James",
+    "pos": [
+     "RB",
+     "CDM"
+    ],
+    "ovr": 84,
+    "age": 26,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "João Pedro",
+    "pos": [
+     "ST",
+     "CAM"
+    ],
+    "ovr": 82,
+    "age": 24,
+    "nat": "Brazil",
+    "yr": 2027
+   },
+   {
+    "name": "Pedro Neto",
+    "pos": [
+     "RM",
+     "LM",
+     "RW"
+    ],
+    "ovr": 82,
+    "age": 26,
+    "nat": "Portugal",
+    "yr": 2027
+   },
+   {
+    "name": "Maxcence Lacroix",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 81,
+    "age": 26,
+    "nat": "France",
+    "yr": 2027
+   },
+   {
+    "name": "Levi Colwill",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 80,
+    "age": 23,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Danny Welbeck",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 80,
+    "age": 35,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Valentín Barco",
+    "pos": [
+     "CM",
+     "CDM",
+     "CAM"
+    ],
+    "ovr": 79,
+    "age": 21,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Malo Gusto",
+    "pos": [
+     "RB",
+     "RM"
+    ],
+    "ovr": 79,
+    "age": 23,
+    "nat": "France",
+    "yr": 2027
+   },
+   {
+    "name": "Estêvão",
+    "pos": [
+     "RM",
+     "RW"
+    ],
+    "ovr": 79,
+    "age": 19,
+    "nat": "Brazil",
+    "yr": 2027
+   },
+   {
+    "name": "Wesley Fofana",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 79,
+    "age": 25,
+    "nat": "France",
+    "yr": 2027
+   },
+   {
+    "name": "Jordan Henderson",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 79,
+    "age": 36,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Pep Chavarría",
+    "pos": [
+     "LB",
+     "LM"
+    ],
+    "ovr": 78,
+    "age": 28,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Romeo Lavia",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 78,
+    "age": 22,
+    "nat": "Belgium",
+    "yr": 2027
+   },
+   {
+    "name": "Jorrel Hato",
+    "pos": [
+     "LB",
+     "CB",
+     "CDM"
+    ],
+    "ovr": 78,
+    "age": 20,
+    "nat": "Netherlands",
+    "yr": 2027
+   },
+   {
+    "name": "Mike Penders",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 78,
+    "age": 20,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Jamie Gittens",
+    "pos": [
+     "LM",
+     "LW"
+    ],
+    "ovr": 78,
+    "age": 21,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Emanuel Emegha",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 78,
+    "age": 23,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Geovany Quenda",
+    "pos": [
+     "RM",
+     "LM",
+     "CAM",
+     "RW"
+    ],
+    "ovr": 76,
+    "age": 19,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Marco Palestra",
+    "pos": [
+     "RB",
+     "RM"
+    ],
+    "ovr": 75,
+    "age": 21,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Josh Acheampong",
+    "pos": [
+     "CB",
+     "RB",
+     "CDM"
+    ],
+    "ovr": 74,
+    "age": 20,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Aarón Anselmino",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 74,
+    "age": 21,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Kendry Páez",
+    "pos": [
+     "RW",
+     "LW"
+    ],
+    "ovr": 74,
+    "age": 19,
+    "nat": null,
+    "yr": 2027
+   }
+  ]
+ },
+ "Fulham Present": {
+  "era": "now",
+  "club": "Fulham FC",
+  "players": [
+   {
+    "name": "Antonee Robinson",
+    "pos": [
+     "LB",
+     "LM"
+    ],
+    "ovr": 81,
+    "age": 28,
+    "nat": "United States",
+    "yr": 2027
+   },
+   {
+    "name": "Sander Berge",
+    "pos": [
+     "CDM",
+     "CM",
+     "CB"
+    ],
+    "ovr": 79,
+    "age": 28,
+    "nat": "Norway",
+    "yr": 2027
+   },
+   {
+    "name": "Joachim Andersen",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 79,
+    "age": 30,
+    "nat": "Denmark",
+    "yr": 2027
+   },
+   {
+    "name": "Bernd Leno",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 79,
+    "age": 34,
+    "nat": "Germany",
+    "yr": 2027
+   },
+   {
+    "name": "Alex Iwobi",
+    "pos": [
+     "LM",
+     "RM"
+    ],
+    "ovr": 79,
+    "age": 30,
+    "nat": "Nigeria",
+    "yr": 2027
+   },
+   {
+    "name": "Calvin Bassey",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 78,
+    "age": 26,
+    "nat": "Nigeria",
+    "yr": 2027
+   },
+   {
+    "name": "Ryan Sessegnon",
+    "pos": [
+     "LB"
+    ],
+    "ovr": 77,
+    "age": 26,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Emile Smith Rowe",
+    "pos": [
+     "CAM",
+     "CM",
+     "LM"
+    ],
+    "ovr": 77,
+    "age": 25,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Hugo Larsson",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 77,
+    "age": 22,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "David Affengruber",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 77,
+    "age": 25,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Jorge Cuenca",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 76,
+    "age": 26,
+    "nat": "Spain",
+    "yr": 2027
+   },
+   {
+    "name": "Oscar Bobb",
+    "pos": [
+     "RM",
+     "LM",
+     "RW"
+    ],
+    "ovr": 76,
+    "age": 22,
+    "nat": "Norway",
+    "yr": 2027
+   },
+   {
+    "name": "Rodrigo Muniz",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 76,
+    "age": 25,
+    "nat": "Brazil",
+    "yr": 2027
+   },
+   {
+    "name": "Gonzalo García",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 76,
+    "age": 22,
+    "nat": "Spain",
+    "yr": 2027
+   },
+   {
+    "name": "Timothy Castagne",
+    "pos": [
+     "RB",
+     "RM"
+    ],
+    "ovr": 75,
+    "age": 30,
+    "nat": "Belgium",
+    "yr": 2027
+   },
+   {
+    "name": "Josh King",
+    "pos": [
+     "CAM",
+     "CM"
+    ],
+    "ovr": 74,
+    "age": 19,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Shea Charles",
+    "pos": [
+     "CM",
+     "CDM"
+    ],
+    "ovr": 74,
+    "age": 22,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Benjamin Lecomte",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 74,
+    "age": 35,
+    "nat": "France",
+    "yr": 2027
+   },
+   {
+    "name": "Tom Cairney",
+    "pos": [
+     "CM",
+     "CDM",
+     "CAM"
+    ],
+    "ovr": 74,
+    "age": 35,
+    "nat": "Scotland",
+    "yr": 2027
+   },
+   {
+    "name": "César Palacios",
+    "pos": [
+     "CAM",
+     "CM",
+     "ST"
+    ],
+    "ovr": 72,
+    "age": 21,
+    "nat": "Spain",
+    "yr": 2027
+   },
+   {
+    "name": "Jonah Kusi-Asare",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 62,
+    "age": 18,
+    "nat": "Sweden",
+    "yr": 2027
+   }
+  ]
+ },
+ "Sunderland Present": {
+  "era": "now",
+  "club": "Sunderland",
+  "players": [
+   {
+    "name": "G. Xhaka",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 85,
+    "age": 33,
+    "nat": "Switzerland",
+    "yr": 2027
+   },
+   {
+    "name": "Omar Alderete",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 80,
+    "age": 29,
+    "nat": "Paraguay",
+    "yr": 2027
+   },
+   {
+    "name": "R. Roefs",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 80,
+    "age": 23,
+    "nat": "Netherlands",
+    "yr": 2027
+   },
+   {
+    "name": "Reinildo",
+    "pos": [
+     "LB"
+    ],
+    "ovr": 80,
+    "age": 32,
+    "nat": "Mozambique",
+    "yr": 2027
+   },
+   {
+    "name": "N. Mukiele",
+    "pos": [
+     "CB",
+     "RB"
+    ],
+    "ovr": 80,
+    "age": 28,
+    "nat": "France",
+    "yr": 2027
+   },
+   {
+    "name": "Kevin Danso",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 79,
+    "age": 27,
+    "nat": "Austria",
+    "yr": 2027
+   },
+   {
+    "name": "Malick Fofana",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 78,
+    "age": 21,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "T. Hume",
+    "pos": [
+     "RB",
+     "LB",
+     "RM",
+     "CM"
+    ],
+    "ovr": 78,
+    "age": 24,
+    "nat": "Northern Ireland",
+    "yr": 2027
+   },
+   {
+    "name": "N. Sadiki",
+    "pos": [
+     "CM",
+     "CDM",
+     "CAM"
+    ],
+    "ovr": 78,
+    "age": 21,
+    "nat": "Congo DR",
+    "yr": 2027
+   },
+   {
+    "name": "D. Ballard",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 78,
+    "age": 26,
+    "nat": "Northern Ireland",
+    "yr": 2027
+   },
+   {
+    "name": "Enzo Le Fée",
+    "pos": [
+     "CM",
+     "LM",
+     "CAM"
+    ],
+    "ovr": 78,
+    "age": 26,
+    "nat": "France",
+    "yr": 2027
+   },
+   {
+    "name": "H. Diarra",
+    "pos": [
+     "CM",
+     "CAM",
+     "CDM"
+    ],
+    "ovr": 77,
+    "age": 22,
+    "nat": "Senegal",
+    "yr": 2027
+   },
+   {
+    "name": "B. Brobbey",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 77,
+    "age": 24,
+    "nat": "Netherlands",
+    "yr": 2027
+   },
+   {
+    "name": "C. Talbi",
+    "pos": [
+     "RW",
+     "RM",
+     "LM"
+    ],
+    "ovr": 76,
+    "age": 21,
+    "nat": "Morocco",
+    "yr": 2027
+   },
+   {
+    "name": "T. Meunier",
+    "pos": [
+     "RB",
+     "RM"
+    ],
+    "ovr": 75,
+    "age": 34,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "W. Isidor",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 73,
+    "age": 25,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "C. Rigg",
+    "pos": [
+     "CAM",
+     "CM",
+     "RM"
+    ],
+    "ovr": 72,
+    "age": 19,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "L. O'Nien",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 72,
+    "age": 31,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "R. Mundle",
+    "pos": [
+     "LW",
+     "LM",
+     "RW"
+    ],
+    "ovr": 71,
+    "age": 23,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "N. Angulo",
+    "pos": [
+     "LM",
+     "RM",
+     "LW"
+    ],
+    "ovr": 71,
+    "age": 23,
+    "nat": "Ecuador",
+    "yr": 2027
+   },
+   {
+    "name": "Jocelin Ta Bi",
+    "pos": [
+     "RM",
+     "RW"
+    ],
+    "ovr": 68,
+    "age": 21,
+    "nat": "Côte d'Ivoire",
+    "yr": 2027
+   },
+   {
+    "name": "M. Ellborg",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 67,
+    "age": 23,
+    "nat": "Sweden",
+    "yr": 2027
+   },
+   {
+    "name": "A. Ba",
+    "pos": [
+     "RW",
+     "LW",
+     "RM"
+    ],
+    "ovr": 65,
+    "age": 22,
+    "nat": "France",
+    "yr": 2027
+   },
+   {
+    "name": "A. Abdullahi",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 58,
+    "age": 22,
+    "nat": "Nigeria",
+    "yr": 2027
+   }
+  ]
+ },
+ "Man United Present": {
+  "era": "now",
+  "club": "Manchester United",
+  "players": [
+   {
+    "name": "Bruno Fernandes",
+    "pos": [
+     "CAM",
+     "CM"
+    ],
+    "ovr": 88,
+    "age": 31,
+    "nat": "Portugal",
+    "yr": 2027
+   },
+   {
+    "name": "Bryan Mbeumo",
+    "pos": [
+     "RW",
+     "RM",
+     "ST"
+    ],
+    "ovr": 85,
+    "age": 26,
+    "nat": "Cameroon",
+    "yr": 2027
+   },
+   {
+    "name": "Youri Tielemans",
+    "pos": [
+     "CM",
+     "CDM",
+     "CAM"
+    ],
+    "ovr": 85,
+    "age": 29,
+    "nat": "Belgium",
+    "yr": 2027
+   },
+   {
+    "name": "Matheus Cunha",
+    "pos": [
+     "CAM",
+     "LM",
+     "ST"
+    ],
+    "ovr": 83,
+    "age": 27,
+    "nat": "Brazil",
+    "yr": 2027
+   },
+   {
+    "name": "Matthijs de Ligt",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 82,
+    "age": 26,
+    "nat": "Netherlands",
+    "yr": 2027
+   },
+   {
+    "name": "Marcus Rashford",
+    "pos": [
+     "LW",
+     "LM",
+     "ST"
+    ],
+    "ovr": 82,
+    "age": 28,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Lisandro Martínez",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 81,
+    "age": 28,
+    "nat": "Argentina",
+    "yr": 2027
+   },
+   {
+    "name": "Senne Lammens",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 81,
+    "age": 23,
+    "nat": "Belgium",
+    "yr": 2027
+   },
+   {
+    "name": "Harry Maguire",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 81,
+    "age": 33,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Amad Diallo",
+    "pos": [
+     "RM",
+     "RB",
+     "RW"
+    ],
+    "ovr": 80,
+    "age": 23,
+    "nat": "CôTe D'Ivoire",
+    "yr": 2027
+   },
+   {
+    "name": "Benjamin Šeško",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 80,
+    "age": 23,
+    "nat": "Slovenia",
+    "yr": 2027
+   },
+   {
+    "name": "Andrey Santos",
+    "pos": [
+     "CM",
+     "CDM"
+    ],
+    "ovr": 80,
+    "age": 22,
+    "nat": "Brazil",
+    "yr": 2027
+   },
+   {
+    "name": "Carlos Baleba",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 80,
+    "age": 22,
+    "nat": "Cameroon",
+    "yr": 2027
+   },
+   {
+    "name": "Noussair Mazraoui",
+    "pos": [
+     "RB",
+     "CB",
+     "LB",
+     "RM"
+    ],
+    "ovr": 80,
+    "age": 28,
+    "nat": "Morocco",
+    "yr": 2027
+   },
+   {
+    "name": "Luke Shaw",
+    "pos": [
+     "LB",
+     "CB",
+     "LM"
+    ],
+    "ovr": 79,
+    "age": 30,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Kobbie Mainoo",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 79,
+    "age": 21,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Diogo Dalot",
+    "pos": [
+     "RB",
+     "LB",
+     "CM"
+    ],
+    "ovr": 78,
+    "age": 27,
+    "nat": "Portugal",
+    "yr": 2027
+   },
+   {
+    "name": "Mason Mount",
+    "pos": [
+     "CAM",
+     "LM",
+     "CM"
+    ],
+    "ovr": 78,
+    "age": 27,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Leny Yoro",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 78,
+    "age": 20,
+    "nat": "France",
+    "yr": 2027
+   },
+   {
+    "name": "Manuel Ugarte",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 78,
+    "age": 25,
+    "nat": "Uruguay",
+    "yr": 2027
+   },
+   {
+    "name": "Patrick Dorgu",
+    "pos": [
+     "LM",
+     "LB",
+     "RM",
+     "LW"
+    ],
+    "ovr": 77,
+    "age": 21,
+    "nat": "Denmark",
+    "yr": 2027
+   },
+   {
+    "name": "Joshua Zirkzee",
+    "pos": [
+     "ST",
+     "CAM"
+    ],
+    "ovr": 77,
+    "age": 25,
+    "nat": "Netherlands",
+    "yr": 2027
+   },
+   {
+    "name": "Karl Darlow",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 74,
+    "age": 35,
+    "nat": "Wales",
+    "yr": 2027
+   },
+   {
+    "name": "Ayden Heaven",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 74,
+    "age": 19,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Harry Amass",
+    "pos": [
+     "LB",
+     "LM"
+    ],
+    "ovr": 72,
+    "age": 19,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Chido Obi",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 65,
+    "age": 18,
+    "nat": "Denmark",
+    "yr": 2027
+   }
+  ]
+ },
+ "Coventry Present": {
+  "era": "now",
+  "club": "Coventry City",
+  "players": [
+   {
+    "name": "Gustavo Hamer",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 76,
+    "age": 29,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Caleb Yirenkyi",
+    "pos": [
+     "CM",
+     "CB",
+     "RB",
+     "CDM"
+    ],
+    "ovr": 76,
+    "age": 20,
+    "nat": "Ghana",
+    "yr": 2027
+   },
+   {
+    "name": "E. Pinnock",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 76,
+    "age": 33,
+    "nat": "Jamaica",
+    "yr": 2027
+   },
+   {
+    "name": "Jack Rudoni",
+    "pos": [
+     "CAM",
+     "CM"
+    ],
+    "ovr": 75,
+    "age": 25,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Matt Grimes",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 75,
+    "age": 30,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Carl Rushworth",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 75,
+    "age": 24,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Milan van Ewijk",
+    "pos": [
+     "RB",
+     "RM"
+    ],
+    "ovr": 75,
+    "age": 25,
+    "nat": "Netherlands",
+    "yr": 2027
+   },
+   {
+    "name": "Taiwo Awoniyi",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 74,
+    "age": 28,
+    "nat": "Nigeria",
+    "yr": 2027
+   },
+   {
+    "name": "Haji Wright",
+    "pos": [
+     "ST",
+     "LM",
+     "LW"
+    ],
+    "ovr": 74,
+    "age": 28,
+    "nat": "United States",
+    "yr": 2027
+   },
+   {
+    "name": "Aurèle Amenda",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 74,
+    "age": 22,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "E. Simms",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 74,
+    "age": 25,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Victor Torp",
+    "pos": [
+     "CM",
+     "CDM",
+     "CAM"
+    ],
+    "ovr": 73,
+    "age": 26,
+    "nat": "Denmark",
+    "yr": 2027
+   },
+   {
+    "name": "Ephron Mason-Clark",
+    "pos": [
+     "LM",
+     "LW"
+    ],
+    "ovr": 73,
+    "age": 26,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Bobby Thomas",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 73,
+    "age": 25,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "F. Onyeka",
+    "pos": [
+     "CM",
+     "CDM"
+    ],
+    "ovr": 73,
+    "age": 28,
+    "nat": "Nigeria",
+    "yr": 2027
+   },
+   {
+    "name": "Jay Dasilva",
+    "pos": [
+     "LB",
+     "LM"
+    ],
+    "ovr": 72,
+    "age": 28,
+    "nat": "Wales",
+    "yr": 2027
+   },
+   {
+    "name": "Sidiki Chérif",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 72,
+    "age": 19,
+    "nat": "France",
+    "yr": 2027
+   },
+   {
+    "name": "Brandon Thomas-Asante",
+    "pos": [
+     "ST",
+     "CAM",
+     "RM"
+    ],
+    "ovr": 72,
+    "age": 27,
+    "nat": "Ghana",
+    "yr": 2027
+   },
+   {
+    "name": "L. Tchaouna",
+    "pos": [
+     "RM",
+     "ST",
+     "RW"
+    ],
+    "ovr": 72,
+    "age": 22,
+    "nat": "France",
+    "yr": 2027
+   },
+   {
+    "name": "Kaine Kesler-Hayden",
+    "pos": [
+     "RB",
+     "RWB",
+     "LB"
+    ],
+    "ovr": 71,
+    "age": 23,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Joel Latibeaudiere",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 70,
+    "age": 26,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Josh Eccles",
+    "pos": [
+     "CM",
+     "CDM",
+     "CAM"
+    ],
+    "ovr": 70,
+    "age": 26,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Oliver Dovin",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 70,
+    "age": 23,
+    "nat": "Sweden",
+    "yr": 2027
+   },
+   {
+    "name": "Min Hyeok Yang",
+    "pos": [
+     "RM",
+     "RW",
+     "LM"
+    ],
+    "ovr": 69,
+    "age": 20,
+    "nat": "Korea Republic",
+    "yr": 2027
+   },
+   {
+    "name": "D. Bentley",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 69,
+    "age": 32,
+    "nat": "England",
+    "yr": 2027
+   },
+   {
+    "name": "Yakubu Aiyegbeni",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 68,
+    "age": 34,
+    "nat": "Nigeria",
+    "yr": 2027
+   }
+  ]
+ },
+ "Arsenal Past": {
+  "era": "past",
+  "club": "Arsenal",
+  "players": [
+   {
+    "name": "T. Henry",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 91,
+    "age": 28,
+    "nat": "France",
+    "yr": 2007
+   },
+   {
+    "name": "Patrick Vieira",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 90,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Dennis Bergkamp",
+    "pos": [
+     "CF",
+     "ST"
+    ],
+    "ovr": 90,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "M. Özil",
+    "pos": [
+     "CAM",
+     "LW"
+    ],
+    "ovr": 89,
+    "age": 27,
+    "nat": "Germany",
+    "yr": 2017
+   },
+   {
+    "name": "J. Lehmann",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 88,
+    "age": 36,
+    "nat": "Germany",
+    "yr": 2007
+   },
+   {
+    "name": "Robert Pires",
+    "pos": [
+     "LM",
+     "CAM"
+    ],
+    "ovr": 88,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "F. Fabregas",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 88,
+    "age": 21,
+    "nat": "Spain",
+    "yr": 2009
+   },
+   {
+    "name": "P. Aubameyang",
+    "pos": [
+     "ST",
+     "LM"
+    ],
+    "ovr": 88,
+    "age": 30,
+    "nat": "Gabon",
+    "yr": 2020
+   },
+   {
+    "name": "David Seaman",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 87,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Sol Campbell",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 87,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Ian Wright",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 87,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Tony Adams",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 87,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Marc Overmars",
+    "pos": [
+     "LM",
+     "LW"
+    ],
+    "ovr": 86,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "K. Touré",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 86,
+    "age": 26,
+    "nat": "CôTe D'Ivoire",
+    "yr": 2008
+   },
+   {
+    "name": "E. Adebayor",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 86,
+    "age": 24,
+    "nat": "Togo",
+    "yr": 2009
+   },
+   {
+    "name": "T. Rosicky",
+    "pos": [
+     "CAM"
+    ],
+    "ovr": 85,
+    "age": 26,
+    "nat": "Czechia",
+    "yr": 2008
+   },
+   {
+    "name": "W. Gallas",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 85,
+    "age": 29,
+    "nat": "France",
+    "yr": 2008
+   },
+   {
+    "name": "A. Arshavin",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 85,
+    "age": 28,
+    "nat": "Russia",
+    "yr": 2010
+   },
+   {
+    "name": "L. Koscielny",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 85,
+    "age": 30,
+    "nat": "France",
+    "yr": 2017
+   },
+   {
+    "name": "Santi Cazorla",
+    "pos": [
+     "CAM",
+     "CM",
+     "CDM"
+    ],
+    "ovr": 85,
+    "age": 31,
+    "nat": "Spain",
+    "yr": 2017
+   },
+   {
+    "name": "A. Lacazette",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 85,
+    "age": 27,
+    "nat": "France",
+    "yr": 2019
+   },
+   {
+    "name": "T. Partey",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 85,
+    "age": 29,
+    "nat": "Ghana",
+    "yr": 2023
+   }
+  ]
+ },
+ "Bournemouth Past": {
+  "era": "past",
+  "club": "AFC Bournemouth",
+  "players": [
+   {
+    "name": "J. Wilshere",
+    "pos": [
+     "CM",
+     "CAM",
+     "CDM"
+    ],
+    "ovr": 82,
+    "age": 24,
+    "nat": "England",
+    "yr": 2017
+   },
+   {
+    "name": "Neto",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 80,
+    "age": 32,
+    "nat": "Brazil",
+    "yr": 2023
+   },
+   {
+    "name": "E. Ünal",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 80,
+    "age": 26,
+    "nat": "TüRkiye",
+    "yr": 2024
+   },
+   {
+    "name": "M. Gradel",
+    "pos": [
+     "LW",
+     "RW",
+     "ST"
+    ],
+    "ovr": 79,
+    "age": 27,
+    "nat": "CôTe D'Ivoire",
+    "yr": 2016
+   },
+   {
+    "name": "R. Fraser",
+    "pos": [
+     "LM"
+    ],
+    "ovr": 79,
+    "age": 25,
+    "nat": "Scotland",
+    "yr": 2020
+   },
+   {
+    "name": "S. Cook",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 78,
+    "age": 27,
+    "nat": "England",
+    "yr": 2019
+   },
+   {
+    "name": "I. Zabarnyi",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 78,
+    "age": 21,
+    "nat": "Ukraine",
+    "yr": 2025
+   },
+   {
+    "name": "D. Huijsen",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 78,
+    "age": 19,
+    "nat": "Spain",
+    "yr": 2025
+   },
+   {
+    "name": "J. Iturbe",
+    "pos": [
+     "RW"
+    ],
+    "ovr": 77,
+    "age": 22,
+    "nat": "Paraguay",
+    "yr": 2016
+   },
+   {
+    "name": "Diego Rico",
+    "pos": [
+     "LB"
+    ],
+    "ovr": 77,
+    "age": 26,
+    "nat": "Spain",
+    "yr": 2020
+   },
+   {
+    "name": "P. Billing",
+    "pos": [
+     "CM",
+     "CAM"
+    ],
+    "ovr": 77,
+    "age": 27,
+    "nat": "Denmark",
+    "yr": 2024
+   },
+   {
+    "name": "H. Traorè",
+    "pos": [
+     "LM",
+     "LW",
+     "CAM"
+    ],
+    "ovr": 77,
+    "age": 22,
+    "nat": "CôTe D'Ivoire",
+    "yr": 2023
+   },
+   {
+    "name": "R. Faivre",
+    "pos": [
+     "RM",
+     "CAM"
+    ],
+    "ovr": 77,
+    "age": 24,
+    "nat": "France",
+    "yr": 2024
+   },
+   {
+    "name": "Alex Jiménez",
+    "pos": [
+     "RB",
+     "RM"
+    ],
+    "ovr": 77,
+    "age": 20,
+    "nat": "Spain",
+    "yr": 2026
+   },
+   {
+    "name": "A. Boruc",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 76,
+    "age": 36,
+    "nat": "Poland",
+    "yr": 2017
+   },
+   {
+    "name": "H. Arter",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 76,
+    "age": 27,
+    "nat": "Republic Of Ireland",
+    "yr": 2018
+   },
+   {
+    "name": "S. Francis",
+    "pos": [
+     "CB",
+     "RB"
+    ],
+    "ovr": 76,
+    "age": 32,
+    "nat": "England",
+    "yr": 2018
+   },
+   {
+    "name": "A. Surman",
+    "pos": [
+     "CM",
+     "CDM"
+    ],
+    "ovr": 76,
+    "age": 30,
+    "nat": "England",
+    "yr": 2018
+   },
+   {
+    "name": "C. Daniels",
+    "pos": [
+     "LB",
+     "LWB"
+    ],
+    "ovr": 75,
+    "age": 30,
+    "nat": "England",
+    "yr": 2018
+   },
+   {
+    "name": "D. Gosling",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 75,
+    "age": 28,
+    "nat": "England",
+    "yr": 2019
+   },
+   {
+    "name": "J. Stanislas",
+    "pos": [
+     "LM",
+     "RM"
+    ],
+    "ovr": 75,
+    "age": 28,
+    "nat": "England",
+    "yr": 2019
+   },
+   {
+    "name": "B. Pearson",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 75,
+    "age": 25,
+    "nat": null,
+    "yr": 2021
+   }
+  ]
+ },
+ "Liverpool Past": {
+  "era": "past",
+  "club": "Liverpool",
+  "players": [
+   {
+    "name": "M. Salah",
+    "pos": [
+     "RM",
+     "RW"
+    ],
+    "ovr": 91,
+    "age": 32,
+    "nat": "Egypt",
+    "yr": 2025
+   },
+   {
+    "name": "Michael Owen",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 90,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "S. Mané",
+    "pos": [
+     "LW"
+    ],
+    "ovr": 90,
+    "age": 27,
+    "nat": "Senegal",
+    "yr": 2020
+   },
+   {
+    "name": "S. Gerrard",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 89,
+    "age": 27,
+    "nat": "England",
+    "yr": 2008
+   },
+   {
+    "name": "L. Suárez",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 89,
+    "age": 26,
+    "nat": "Uruguay",
+    "yr": 2014
+   },
+   {
+    "name": "J. Carragher",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 88,
+    "age": 29,
+    "nat": "England",
+    "yr": 2008
+   },
+   {
+    "name": "Fernando Torres",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 88,
+    "age": 25,
+    "nat": "Spain",
+    "yr": 2010
+   },
+   {
+    "name": "Roberto Firmino",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 88,
+    "age": 27,
+    "nat": "Brazil",
+    "yr": 2020
+   },
+   {
+    "name": "Robbie Fowler",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 87,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "T. Alexander-Arnold",
+    "pos": [
+     "RB"
+    ],
+    "ovr": 87,
+    "age": 22,
+    "nat": "England",
+    "yr": 2022
+   },
+   {
+    "name": "Fabinho",
+    "pos": [
+     "CDM",
+     "CB"
+    ],
+    "ovr": 87,
+    "age": 27,
+    "nat": "Brazil",
+    "yr": 2022
+   },
+   {
+    "name": "Sami Hyypiä",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 86,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Coutinho",
+    "pos": [
+     "LW",
+     "LM",
+     "CAM"
+    ],
+    "ovr": 86,
+    "age": 24,
+    "nat": "Brazil",
+    "yr": 2017
+   },
+   {
+    "name": "Thiago",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 86,
+    "age": 31,
+    "nat": "Spain",
+    "yr": 2023
+   },
+   {
+    "name": "Pepe Reina",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 85,
+    "age": 28,
+    "nat": "Spain",
+    "yr": 2012
+   },
+   {
+    "name": "Steve McManaman",
+    "pos": [
+     "RM",
+     "LM"
+    ],
+    "ovr": 85,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "X. Alonso",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 85,
+    "age": 24,
+    "nat": "Spain",
+    "yr": 2007
+   },
+   {
+    "name": "L. García",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 85,
+    "age": 28,
+    "nat": "Spain",
+    "yr": 2007
+   },
+   {
+    "name": "J. Mascherano",
+    "pos": [
+     "CDM"
+    ],
+    "ovr": 85,
+    "age": 25,
+    "nat": "Argentina",
+    "yr": 2010
+   },
+   {
+    "name": "G. Wijnaldum",
+    "pos": [
+     "CM",
+     "CDM"
+    ],
+    "ovr": 85,
+    "age": 28,
+    "nat": "Netherlands",
+    "yr": 2020
+   },
+   {
+    "name": "Diogo Jota",
+    "pos": [
+     "ST",
+     "LW"
+    ],
+    "ovr": 85,
+    "age": 26,
+    "nat": "Portugal",
+    "yr": 2024
+   },
+   {
+    "name": "S. Mignolet",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 82,
+    "age": 26,
+    "nat": "Belgium",
+    "yr": 2015
+   }
+  ]
+ },
+ "Leeds Past": {
+  "era": "past",
+  "club": "Leeds United",
+  "players": [
+   {
+    "name": "Mark Viduka",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 86,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Harry Kewell",
+    "pos": [
+     "LW",
+     "LM"
+    ],
+    "ovr": 86,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Nigel Martyn",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 85,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Tony Yeboah",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 84,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Lucas Radebe",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 83,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Raphinha",
+    "pos": [
+     "RM",
+     "RW"
+    ],
+    "ovr": 83,
+    "age": 24,
+    "nat": "Brazil",
+    "yr": 2022
+   },
+   {
+    "name": "K. Phillips",
+    "pos": [
+     "CDM",
+     "CM",
+     "CB"
+    ],
+    "ovr": 81,
+    "age": 25,
+    "nat": "England",
+    "yr": 2022
+   },
+   {
+    "name": "Gary Kelly",
+    "pos": [
+     "RB"
+    ],
+    "ovr": 80,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Kiko Casilla",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 79,
+    "age": 31,
+    "nat": null,
+    "yr": 2019
+   },
+   {
+    "name": "L. Sinisterra",
+    "pos": [
+     "LM",
+     "RM"
+    ],
+    "ovr": 79,
+    "age": 23,
+    "nat": "Colombia",
+    "yr": 2023
+   },
+   {
+    "name": "Rodrigo",
+    "pos": [
+     "CAM",
+     "ST",
+     "CM"
+    ],
+    "ovr": 79,
+    "age": 29,
+    "nat": "Spain",
+    "yr": 2021
+   },
+   {
+    "name": "W. McKennie",
+    "pos": [
+     "CM",
+     "CDM",
+     "RM"
+    ],
+    "ovr": 79,
+    "age": 23,
+    "nat": "United States",
+    "yr": 2023
+   },
+   {
+    "name": "P. Bamford",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 78,
+    "age": 27,
+    "nat": "England",
+    "yr": 2022
+   },
+   {
+    "name": "P. Jansson",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 77,
+    "age": 27,
+    "nat": null,
+    "yr": 2019
+   },
+   {
+    "name": "J. Harrison",
+    "pos": [
+     "LM",
+     "RM"
+    ],
+    "ovr": 77,
+    "age": 24,
+    "nat": "England",
+    "yr": 2022
+   },
+   {
+    "name": "Diego Llorente",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 77,
+    "age": 27,
+    "nat": "Spain",
+    "yr": 2022
+   },
+   {
+    "name": "R. Koch",
+    "pos": [
+     "CB",
+     "CDM"
+    ],
+    "ovr": 77,
+    "age": 23,
+    "nat": "Germany",
+    "yr": 2021
+   },
+   {
+    "name": "Marc Roca",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 77,
+    "age": 25,
+    "nat": "Spain",
+    "yr": 2023
+   },
+   {
+    "name": "R. Kristensen",
+    "pos": [
+     "RB",
+     "RWB",
+     "CB"
+    ],
+    "ovr": 77,
+    "age": 24,
+    "nat": "Denmark",
+    "yr": 2023
+   },
+   {
+    "name": "M. Solomon",
+    "pos": [
+     "LM",
+     "RM",
+     "CAM"
+    ],
+    "ovr": 77,
+    "age": 24,
+    "nat": null,
+    "yr": 2025
+   },
+   {
+    "name": "Pablo Hernández",
+    "pos": [
+     "CAM",
+     "CM",
+     "RM"
+    ],
+    "ovr": 76,
+    "age": 34,
+    "nat": null,
+    "yr": 2020
+   },
+   {
+    "name": "C. Summerville",
+    "pos": [
+     "RM",
+     "LM"
+    ],
+    "ovr": 76,
+    "age": 21,
+    "nat": null,
+    "yr": 2024
+   }
+  ]
+ },
+ "Palace Past": {
+  "era": "past",
+  "club": "Crystal Palace",
+  "players": [
+   {
+    "name": "S. Mandanda",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 83,
+    "age": 31,
+    "nat": "France",
+    "yr": 2017
+   },
+   {
+    "name": "W. Zaha",
+    "pos": [
+     "LM",
+     "ST"
+    ],
+    "ovr": 83,
+    "age": 26,
+    "nat": "CôTe D'Ivoire",
+    "yr": 2020
+   },
+   {
+    "name": "M. Sakho",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 82,
+    "age": 26,
+    "nat": "France",
+    "yr": 2017
+   },
+   {
+    "name": "Attilio Lombardo",
+    "pos": [
+     "RM"
+    ],
+    "ovr": 81,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "C. Benteke",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 81,
+    "age": 25,
+    "nat": "Belgium",
+    "yr": 2017
+   },
+   {
+    "name": "Guaita",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 80,
+    "age": 33,
+    "nat": "Spain",
+    "yr": 2021
+   },
+   {
+    "name": "L. Milivojević",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 80,
+    "age": 27,
+    "nat": "Serbia",
+    "yr": 2019
+   },
+   {
+    "name": "M. Batshuayi",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 80,
+    "age": 24,
+    "nat": "Belgium",
+    "yr": 2019
+   },
+   {
+    "name": "M. Olise",
+    "pos": [
+     "RM",
+     "RW",
+     "CAM"
+    ],
+    "ovr": 80,
+    "age": 21,
+    "nat": "France",
+    "yr": 2024
+   },
+   {
+    "name": "S. Dann",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 79,
+    "age": 29,
+    "nat": "England",
+    "yr": 2017
+   },
+   {
+    "name": "C. Doucouré",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 79,
+    "age": 23,
+    "nat": "Mali",
+    "yr": 2024
+   },
+   {
+    "name": "Chris Armstrong",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 78,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "A. Townsend",
+    "pos": [
+     "RM",
+     "ST"
+    ],
+    "ovr": 78,
+    "age": 26,
+    "nat": "England",
+    "yr": 2019
+   },
+   {
+    "name": "J. Tomkins",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 78,
+    "age": 29,
+    "nat": "England",
+    "yr": 2019
+   },
+   {
+    "name": "M. Meyer",
+    "pos": [
+     "CM",
+     "LM"
+    ],
+    "ovr": 78,
+    "age": 22,
+    "nat": "Germany",
+    "yr": 2019
+   },
+   {
+    "name": "C. Kouyaté",
+    "pos": [
+     "CB",
+     "CDM"
+    ],
+    "ovr": 78,
+    "age": 30,
+    "nat": "Senegal",
+    "yr": 2021
+   },
+   {
+    "name": "J. McArthur",
+    "pos": [
+     "CDM",
+     "CM",
+     "CAM"
+    ],
+    "ovr": 77,
+    "age": 28,
+    "nat": "Scotland",
+    "yr": 2017
+   },
+   {
+    "name": "J. Ayew",
+    "pos": [
+     "ST",
+     "RM"
+    ],
+    "ovr": 77,
+    "age": 27,
+    "nat": "Ghana",
+    "yr": 2020
+   },
+   {
+    "name": "M. Jedinák",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 76,
+    "age": 30,
+    "nat": "Australia",
+    "yr": 2016
+   },
+   {
+    "name": "P. van Aanholt",
+    "pos": [
+     "LB"
+    ],
+    "ovr": 76,
+    "age": 29,
+    "nat": "Netherlands",
+    "yr": 2021
+   },
+   {
+    "name": "O. Edouard",
+    "pos": [
+     "ST",
+     "LW"
+    ],
+    "ovr": 76,
+    "age": 24,
+    "nat": "France",
+    "yr": 2023
+   },
+   {
+    "name": "W. Hughes",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 76,
+    "age": 29,
+    "nat": "England",
+    "yr": 2025
+   }
+  ]
+ },
+ "Brentford Past": {
+  "era": "past",
+  "club": "Brentford",
+  "players": [
+   {
+    "name": "M. Flekken",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 80,
+    "age": 30,
+    "nat": "Netherlands",
+    "yr": 2024
+   },
+   {
+    "name": "I. Toney",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 80,
+    "age": 27,
+    "nat": "England",
+    "yr": 2024
+   },
+   {
+    "name": "B. Mee",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 78,
+    "age": 33,
+    "nat": "England",
+    "yr": 2024
+   },
+   {
+    "name": "T. Strakosha",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 77,
+    "age": 27,
+    "nat": "Albania",
+    "yr": 2023
+   },
+   {
+    "name": "A. Bjelland",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 76,
+    "age": 26,
+    "nat": null,
+    "yr": 2016
+   },
+   {
+    "name": "S. Benrahma",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 76,
+    "age": 23,
+    "nat": null,
+    "yr": 2020
+   },
+   {
+    "name": "Reiss Nelson",
+    "pos": [
+     "RM",
+     "LM",
+     "RW"
+    ],
+    "ovr": 75,
+    "age": 25,
+    "nat": "England",
+    "yr": 2026
+   },
+   {
+    "name": "Jota",
+    "pos": [
+     "RW",
+     "RM"
+    ],
+    "ovr": 75,
+    "age": 25,
+    "nat": null,
+    "yr": 2017
+   },
+   {
+    "name": "A. Judge",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 73,
+    "age": 27,
+    "nat": null,
+    "yr": 2017
+   },
+   {
+    "name": "L. Vibe",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 73,
+    "age": 29,
+    "nat": null,
+    "yr": 2017
+   },
+   {
+    "name": "H. Dalsgaard",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 73,
+    "age": 30,
+    "nat": null,
+    "yr": 2021
+   },
+   {
+    "name": "W. Reid",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 73,
+    "age": 31,
+    "nat": null,
+    "yr": 2021
+   },
+   {
+    "name": "Zanka",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 73,
+    "age": 33,
+    "nat": "Denmark",
+    "yr": 2024
+   },
+   {
+    "name": "Y. Barbet",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 72,
+    "age": 24,
+    "nat": null,
+    "yr": 2018
+   },
+   {
+    "name": "Sergi Canós",
+    "pos": [
+     "LW",
+     "RWB",
+     "LWB"
+    ],
+    "ovr": 72,
+    "age": 24,
+    "nat": "Spain",
+    "yr": 2022
+   },
+   {
+    "name": "R. Woods",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 72,
+    "age": 23,
+    "nat": null,
+    "yr": 2018
+   },
+   {
+    "name": "K. Mokotjo",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 72,
+    "age": 26,
+    "nat": null,
+    "yr": 2018
+   },
+   {
+    "name": "M. Roerslev",
+    "pos": [
+     "RWB",
+     "RB"
+    ],
+    "ovr": 72,
+    "age": 24,
+    "nat": "Denmark",
+    "yr": 2024
+   },
+   {
+    "name": "H. Dean",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 71,
+    "age": 24,
+    "nat": null,
+    "yr": 2017
+   },
+   {
+    "name": "J. McEachran",
+    "pos": [
+     "CM",
+     "CDM",
+     "LM",
+     "CAM"
+    ],
+    "ovr": 71,
+    "age": 22,
+    "nat": null,
+    "yr": 2016
+   },
+   {
+    "name": "M. Colin",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 71,
+    "age": 24,
+    "nat": null,
+    "yr": 2017
+   },
+   {
+    "name": "F. Jozefzoon",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 71,
+    "age": 26,
+    "nat": null,
+    "yr": 2018
+   }
+  ]
+ },
+ "Hull Past": {
+  "era": "past",
+  "club": "Hull City",
+  "players": [
+   {
+    "name": "A. N'Diaye",
+    "pos": [
+     "CDM",
+     "CM",
+     "CB"
+    ],
+    "ovr": 78,
+    "age": 26,
+    "nat": "Senegal",
+    "yr": 2017
+   },
+   {
+    "name": "D. Mbokani",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 78,
+    "age": 30,
+    "nat": "Congo DR",
+    "yr": 2017
+   },
+   {
+    "name": "B. Myhill",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 76,
+    "age": 26,
+    "nat": "Wales",
+    "yr": 2010
+   },
+   {
+    "name": "D. Cousin",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 76,
+    "age": 32,
+    "nat": null,
+    "yr": 2010
+   },
+   {
+    "name": "D. Marshall",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 75,
+    "age": 31,
+    "nat": "Scotland",
+    "yr": 2017
+   },
+   {
+    "name": "K. Zayatte",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 75,
+    "age": 24,
+    "nat": "Guinea",
+    "yr": 2010
+   },
+   {
+    "name": "M. Figueroa",
+    "pos": [
+     "LB",
+     "LWB",
+     "CB"
+    ],
+    "ovr": 75,
+    "age": 30,
+    "nat": "Honduras",
+    "yr": 2014
+   },
+   {
+    "name": "J. Bowen",
+    "pos": [
+     "ST",
+     "RM"
+    ],
+    "ovr": 75,
+    "age": 21,
+    "nat": null,
+    "yr": 2019
+   },
+   {
+    "name": "A. Hernández",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 75,
+    "age": 26,
+    "nat": null,
+    "yr": 2018
+   },
+   {
+    "name": "A. Ranocchia",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 75,
+    "age": 28,
+    "nat": "Italy",
+    "yr": 2017
+   },
+   {
+    "name": "M. Henriksen",
+    "pos": [
+     "CAM",
+     "CM"
+    ],
+    "ovr": 75,
+    "age": 23,
+    "nat": "Norway",
+    "yr": 2017
+   },
+   {
+    "name": "P. Halmosi",
+    "pos": [
+     "LM"
+    ],
+    "ovr": 74,
+    "age": 29,
+    "nat": null,
+    "yr": 2010
+   },
+   {
+    "name": "G. Boateng",
+    "pos": [
+     "CDM"
+    ],
+    "ovr": 74,
+    "age": 32,
+    "nat": "Netherlands",
+    "yr": 2009
+   },
+   {
+    "name": "M. King",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 74,
+    "age": 28,
+    "nat": "Jamaica",
+    "yr": 2009
+   },
+   {
+    "name": "J. Livermore",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 74,
+    "age": 25,
+    "nat": null,
+    "yr": 2016
+   },
+   {
+    "name": "Evandro",
+    "pos": [
+     "CM",
+     "CAM"
+    ],
+    "ovr": 74,
+    "age": 29,
+    "nat": "Brazil",
+    "yr": 2017
+   },
+   {
+    "name": "O. Elabdellaoui",
+    "pos": [
+     "RB",
+     "RM"
+    ],
+    "ovr": 74,
+    "age": 24,
+    "nat": "Norway",
+    "yr": 2017
+   },
+   {
+    "name": "K. Grosicki",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 74,
+    "age": 30,
+    "nat": null,
+    "yr": 2019
+   },
+   {
+    "name": "D. Pelkas",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 74,
+    "age": 28,
+    "nat": null,
+    "yr": 2023
+   },
+   {
+    "name": "A. Zaroury",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 74,
+    "age": 22,
+    "nat": null,
+    "yr": 2024
+   },
+   {
+    "name": "Lincoln",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 74,
+    "age": 25,
+    "nat": null,
+    "yr": 2025
+   },
+   {
+    "name": "I. Ashbee",
+    "pos": [
+     "CDM"
+    ],
+    "ovr": 73,
+    "age": 32,
+    "nat": "England",
+    "yr": 2010
+   }
+  ]
+ },
+ "Brighton Past": {
+  "era": "past",
+  "club": "Brighton & Hove Albion",
+  "players": [
+   {
+    "name": "Y. Bissouma",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 81,
+    "age": 24,
+    "nat": "Mali",
+    "yr": 2022
+   },
+   {
+    "name": "P. Estupiñán",
+    "pos": [
+     "LB"
+    ],
+    "ovr": 81,
+    "age": 25,
+    "nat": "Ecuador",
+    "yr": 2024
+   },
+   {
+    "name": "M. Ryan",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 80,
+    "age": 27,
+    "nat": "Australia",
+    "yr": 2020
+   },
+   {
+    "name": "S. March",
+    "pos": [
+     "RM"
+    ],
+    "ovr": 79,
+    "age": 28,
+    "nat": "England",
+    "yr": 2024
+   },
+   {
+    "name": "S. Duffy",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 78,
+    "age": 27,
+    "nat": "Republic Of Ireland",
+    "yr": 2020
+   },
+   {
+    "name": "D. Pröpper",
+    "pos": [
+     "CM",
+     "CDM"
+    ],
+    "ovr": 78,
+    "age": 26,
+    "nat": "Netherlands",
+    "yr": 2019
+   },
+   {
+    "name": "J. Izquierdo",
+    "pos": [
+     "LM"
+    ],
+    "ovr": 78,
+    "age": 24,
+    "nat": "Colombia",
+    "yr": 2018
+   },
+   {
+    "name": "A. Webster",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 78,
+    "age": 28,
+    "nat": "England",
+    "yr": 2024
+   },
+   {
+    "name": "J. Veltman",
+    "pos": [
+     "RB"
+    ],
+    "ovr": 78,
+    "age": 32,
+    "nat": "Netherlands",
+    "yr": 2025
+   },
+   {
+    "name": "N. Maupay",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 77,
+    "age": 24,
+    "nat": "France",
+    "yr": 2022
+   },
+   {
+    "name": "J. Locadia",
+    "pos": [
+     "ST",
+     "LW"
+    ],
+    "ovr": 77,
+    "age": 23,
+    "nat": "Curacao",
+    "yr": 2018
+   },
+   {
+    "name": "A. Jahanbakhsh",
+    "pos": [
+     "RW",
+     "LW",
+     "RM"
+    ],
+    "ovr": 77,
+    "age": 24,
+    "nat": "Iran",
+    "yr": 2019
+   },
+   {
+    "name": "F. Andone",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 77,
+    "age": 25,
+    "nat": "Romania",
+    "yr": 2019
+   },
+   {
+    "name": "A. Mooy",
+    "pos": [
+     "CM",
+     "CAM"
+    ],
+    "ovr": 77,
+    "age": 28,
+    "nat": "Australia",
+    "yr": 2020
+   },
+   {
+    "name": "Ansu Fati",
+    "pos": [
+     "LM",
+     "ST",
+     "CAM"
+    ],
+    "ovr": 77,
+    "age": 20,
+    "nat": "Spain",
+    "yr": 2024
+   },
+   {
+    "name": "Igor",
+    "pos": [
+     "CB",
+     "LB"
+    ],
+    "ovr": 77,
+    "age": 26,
+    "nat": "Brazil",
+    "yr": 2025
+   },
+   {
+    "name": "D. Stephens",
+    "pos": [
+     "CM",
+     "CDM"
+    ],
+    "ovr": 76,
+    "age": 30,
+    "nat": "England",
+    "yr": 2020
+   },
+   {
+    "name": "A. Knockaert",
+    "pos": [
+     "RM",
+     "RW"
+    ],
+    "ovr": 76,
+    "age": 26,
+    "nat": "France",
+    "yr": 2019
+   },
+   {
+    "name": "Montoya",
+    "pos": [
+     "RB",
+     "RWB"
+    ],
+    "ovr": 76,
+    "age": 28,
+    "nat": "Spain",
+    "yr": 2020
+   },
+   {
+    "name": "E. Mwepu",
+    "pos": [
+     "CM",
+     "CAM",
+     "CDM"
+    ],
+    "ovr": 76,
+    "age": 23,
+    "nat": "Zambia",
+    "yr": 2022
+   },
+   {
+    "name": "J. Steele",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 75,
+    "age": 32,
+    "nat": "England",
+    "yr": 2024
+   },
+   {
+    "name": "G. Murray",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 75,
+    "age": 35,
+    "nat": "England",
+    "yr": 2020
+   }
+  ]
+ },
+ "Everton Past": {
+  "era": "past",
+  "club": "Everton",
+  "players": [
+   {
+    "name": "Neville Southall",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 86,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "A. Johnson",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 85,
+    "age": 26,
+    "nat": "England",
+    "yr": 2008
+   },
+   {
+    "name": "L. Digne",
+    "pos": [
+     "LB"
+    ],
+    "ovr": 84,
+    "age": 26,
+    "nat": "France",
+    "yr": 2021
+   },
+   {
+    "name": "T. Howard",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 83,
+    "age": 30,
+    "nat": "United States",
+    "yr": 2010
+   },
+   {
+    "name": "Mikel Arteta",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 83,
+    "age": 27,
+    "nat": "Spain",
+    "yr": 2010
+   },
+   {
+    "name": "L. Baines",
+    "pos": [
+     "LB"
+    ],
+    "ovr": 83,
+    "age": 31,
+    "nat": "England",
+    "yr": 2017
+   },
+   {
+    "name": "I. Gueye",
+    "pos": [
+     "CDM"
+    ],
+    "ovr": 83,
+    "age": 28,
+    "nat": "Senegal",
+    "yr": 2019
+   },
+   {
+    "name": "A. Williams",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 83,
+    "age": 31,
+    "nat": "Wales",
+    "yr": 2017
+   },
+   {
+    "name": "Allan",
+    "pos": [
+     "CM",
+     "CDM"
+    ],
+    "ovr": 83,
+    "age": 29,
+    "nat": "Brazil",
+    "yr": 2021
+   },
+   {
+    "name": "Tim Cahill",
+    "pos": [
+     "CAM",
+     "ST"
+    ],
+    "ovr": 82,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Duncan Ferguson",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 82,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "P. Jagielka",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 82,
+    "age": 26,
+    "nat": "England",
+    "yr": 2010
+   },
+   {
+    "name": "S. Coleman",
+    "pos": [
+     "RB"
+    ],
+    "ovr": 82,
+    "age": 27,
+    "nat": "Republic Of Ireland",
+    "yr": 2017
+   },
+   {
+    "name": "K. Mirallas",
+    "pos": [
+     "LM",
+     "RM",
+     "LW"
+    ],
+    "ovr": 82,
+    "age": 28,
+    "nat": "Belgium",
+    "yr": 2017
+   },
+   {
+    "name": "M. Schneiderlin",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 82,
+    "age": 26,
+    "nat": "France",
+    "yr": 2017
+   },
+   {
+    "name": "G. Sigurðsson",
+    "pos": [
+     "CAM"
+    ],
+    "ovr": 82,
+    "age": 28,
+    "nat": "Iceland",
+    "yr": 2019
+   },
+   {
+    "name": "J. Rodríguez",
+    "pos": [
+     "RW",
+     "CAM",
+     "CM"
+    ],
+    "ovr": 82,
+    "age": 28,
+    "nat": "Colombia",
+    "yr": 2021
+   },
+   {
+    "name": "J. McCarthy",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 81,
+    "age": 25,
+    "nat": "Republic Of Ireland",
+    "yr": 2017
+   },
+   {
+    "name": "J. Yobo",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 81,
+    "age": 28,
+    "nat": "Nigeria",
+    "yr": 2010
+   },
+   {
+    "name": "M. Fellaini",
+    "pos": [
+     "CDM",
+     "CM",
+     "ST",
+     "CAM"
+    ],
+    "ovr": 81,
+    "age": 22,
+    "nat": "Belgium",
+    "yr": 2011
+   },
+   {
+    "name": "C. Tosun",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 80,
+    "age": 26,
+    "nat": "TüRkiye",
+    "yr": 2018
+   },
+   {
+    "name": "S. Davies",
+    "pos": [
+     "RM"
+    ],
+    "ovr": 80,
+    "age": 26,
+    "nat": "Wales",
+    "yr": 2007
+   }
+  ]
+ },
+ "Newcastle Past": {
+  "era": "past",
+  "club": "Newcastle United",
+  "players": [
+   {
+    "name": "Alan Shearer",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 91,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "David Ginola",
+    "pos": [
+     "LM",
+     "LW"
+    ],
+    "ovr": 87,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Les Ferdinand",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 86,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Shay Given",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 85,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "K. Trippier",
+    "pos": [
+     "RB"
+    ],
+    "ovr": 85,
+    "age": 32,
+    "nat": "England",
+    "yr": 2024
+   },
+   {
+    "name": "N. Pope",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 84,
+    "age": 31,
+    "nat": "England",
+    "yr": 2024
+   },
+   {
+    "name": "Peter Beardsley",
+    "pos": [
+     "CF",
+     "CAM"
+    ],
+    "ovr": 84,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "A. Gordon",
+    "pos": [
+     "LW",
+     "RW"
+    ],
+    "ovr": 83,
+    "age": 23,
+    "nat": "England",
+    "yr": 2025
+   },
+   {
+    "name": "O. Martins",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 83,
+    "age": 22,
+    "nat": "Nigeria",
+    "yr": 2008
+   },
+   {
+    "name": "Robert Lee",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 82,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Y. Cabaye",
+    "pos": [
+     "CM",
+     "CAM"
+    ],
+    "ovr": 81,
+    "age": 26,
+    "nat": "France",
+    "yr": 2013
+   },
+   {
+    "name": "D. Duff",
+    "pos": [
+     "LW"
+    ],
+    "ovr": 81,
+    "age": 27,
+    "nat": "Republic Of Ireland",
+    "yr": 2007
+   },
+   {
+    "name": "J. Barton",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 81,
+    "age": 24,
+    "nat": "England",
+    "yr": 2008
+   },
+   {
+    "name": "F. Coloccini",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 81,
+    "age": 30,
+    "nat": "Argentina",
+    "yr": 2013
+   },
+   {
+    "name": "H. Ben Arfa",
+    "pos": [
+     "RW",
+     "RM",
+     "LW"
+    ],
+    "ovr": 81,
+    "age": 25,
+    "nat": "France",
+    "yr": 2013
+   },
+   {
+    "name": "P. Cissé",
+    "pos": [
+     "ST",
+     "RW"
+    ],
+    "ovr": 81,
+    "age": 27,
+    "nat": "Senegal",
+    "yr": 2013
+   },
+   {
+    "name": "M. Almirón",
+    "pos": [
+     "CAM",
+     "LW"
+    ],
+    "ovr": 81,
+    "age": 24,
+    "nat": "Paraguay",
+    "yr": 2019
+   },
+   {
+    "name": "A. Saint-Maximin",
+    "pos": [
+     "LW",
+     "LM"
+    ],
+    "ovr": 81,
+    "age": 25,
+    "nat": "France",
+    "yr": 2023
+   },
+   {
+    "name": "D. Rozehnal",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 80,
+    "age": 26,
+    "nat": "Czechia",
+    "yr": 2008
+   },
+   {
+    "name": "C. Tioté",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 80,
+    "age": 26,
+    "nat": "CôTe D'Ivoire",
+    "yr": 2013
+   },
+   {
+    "name": "N. Woltemade",
+    "pos": [
+     "ST",
+     "CM"
+    ],
+    "ovr": 80,
+    "age": 23,
+    "nat": "Germany",
+    "yr": 2026
+   },
+   {
+    "name": "A. Luque",
+    "pos": [
+     "LW"
+    ],
+    "ovr": 79,
+    "age": 28,
+    "nat": "Spain",
+    "yr": 2007
+   }
+  ]
+ },
+ "Forest Past": {
+  "era": "past",
+  "club": "Nottingham Forest",
+  "players": [
+   {
+    "name": "K. Navas",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 87,
+    "age": 35,
+    "nat": "Costa Rica",
+    "yr": 2023
+   },
+   {
+    "name": "Stuart Pearce",
+    "pos": [
+     "LB"
+    ],
+    "ovr": 85,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Stan Collymore",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 84,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Pierre van Hooijdonk",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 82,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "R. Freuler",
+    "pos": [
+     "CM",
+     "CDM"
+    ],
+    "ovr": 80,
+    "age": 30,
+    "nat": "Switzerland",
+    "yr": 2023
+   },
+   {
+    "name": "Felipe",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 80,
+    "age": 33,
+    "nat": "Brazil",
+    "yr": 2023
+   },
+   {
+    "name": "O. Vlachodimos",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 79,
+    "age": 29,
+    "nat": "Greece",
+    "yr": 2024
+   },
+   {
+    "name": "Steve Stone",
+    "pos": [
+     "RM"
+    ],
+    "ovr": 79,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Renan Lodi",
+    "pos": [
+     "LB",
+     "LWB",
+     "LM"
+    ],
+    "ovr": 79,
+    "age": 24,
+    "nat": "Brazil",
+    "yr": 2023
+   },
+   {
+    "name": "M. Niakhaté",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 78,
+    "age": 26,
+    "nat": "Senegal",
+    "yr": 2023
+   },
+   {
+    "name": "G. Reyna",
+    "pos": [
+     "RM",
+     "CAM"
+    ],
+    "ovr": 78,
+    "age": 20,
+    "nat": "United States",
+    "yr": 2024
+   },
+   {
+    "name": "W. Boly",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 77,
+    "age": 31,
+    "nat": "CôTe D'Ivoire",
+    "yr": 2023
+   },
+   {
+    "name": "G. Montiel",
+    "pos": [
+     "RB",
+     "RWB"
+    ],
+    "ovr": 77,
+    "age": 26,
+    "nat": "Argentina",
+    "yr": 2024
+   },
+   {
+    "name": "Jota Silva",
+    "pos": [
+     "RM",
+     "LM",
+     "ST"
+    ],
+    "ovr": 77,
+    "age": 24,
+    "nat": "Portugal",
+    "yr": 2025
+   },
+   {
+    "name": "O. Hutchinson",
+    "pos": [
+     "RM",
+     "CAM",
+     "RW"
+    ],
+    "ovr": 76,
+    "age": 21,
+    "nat": "England",
+    "yr": 2026
+   },
+   {
+    "name": "Danilo",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 76,
+    "age": 23,
+    "nat": "Brazil",
+    "yr": 2025
+   },
+   {
+    "name": "Morato",
+    "pos": [
+     "CB",
+     "LB",
+     "CDM"
+    ],
+    "ovr": 76,
+    "age": 24,
+    "nat": "Brazil",
+    "yr": 2026
+   },
+   {
+    "name": "D. Bakwa",
+    "pos": [
+     "RM",
+     "RW"
+    ],
+    "ovr": 76,
+    "age": 22,
+    "nat": "France",
+    "yr": 2026
+   },
+   {
+    "name": "Nuno Tavares",
+    "pos": [
+     "LB",
+     "LM"
+    ],
+    "ovr": 75,
+    "age": 23,
+    "nat": "Portugal",
+    "yr": 2024
+   },
+   {
+    "name": "B. Jokič",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 75,
+    "age": 29,
+    "nat": null,
+    "yr": 2016
+   },
+   {
+    "name": "J. Lolley",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 75,
+    "age": 26,
+    "nat": null,
+    "yr": 2020
+   },
+   {
+    "name": "H. Soudani",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 75,
+    "age": 30,
+    "nat": null,
+    "yr": 2019
+   }
+  ]
+ },
+ "Ipswich Past": {
+  "era": "past",
+  "club": "Ipswich Town",
+  "players": [
+   {
+    "name": "Kieron Dyer",
+    "pos": [
+     "RM",
+     "CM"
+    ],
+    "ovr": 80,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Richard Wright",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 78,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Matt Holland",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 78,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Marcus Stewart",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 78,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "S. Szmodics",
+    "pos": [
+     "LM",
+     "CAM",
+     "ST"
+    ],
+    "ovr": 76,
+    "age": 28,
+    "nat": "Republic Of Ireland",
+    "yr": 2025
+   },
+   {
+    "name": "B. Białkowski",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 75,
+    "age": 29,
+    "nat": null,
+    "yr": 2018
+   },
+   {
+    "name": "C. Chaplin",
+    "pos": [
+     "CAM"
+    ],
+    "ovr": 75,
+    "age": 27,
+    "nat": "England",
+    "yr": 2025
+   },
+   {
+    "name": "J. Cajuste",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 75,
+    "age": 24,
+    "nat": "Sweden",
+    "yr": 2025
+   },
+   {
+    "name": "C. Ogbene",
+    "pos": [
+     "RM",
+     "RB"
+    ],
+    "ovr": 74,
+    "age": 27,
+    "nat": "Republic Of Ireland",
+    "yr": 2025
+   },
+   {
+    "name": "S. Legwinski",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 74,
+    "age": 33,
+    "nat": null,
+    "yr": 2008
+   },
+   {
+    "name": "C. Berra",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 74,
+    "age": 30,
+    "nat": null,
+    "yr": 2016
+   },
+   {
+    "name": "L. Woolfenden",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 74,
+    "age": 25,
+    "nat": "England",
+    "yr": 2025
+   },
+   {
+    "name": "S. Morsy",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 74,
+    "age": 31,
+    "nat": null,
+    "yr": 2024
+   },
+   {
+    "name": "A. Tuanzebe",
+    "pos": [
+     "RB",
+     "CB"
+    ],
+    "ovr": 74,
+    "age": 26,
+    "nat": "Congo DR",
+    "yr": 2025
+   },
+   {
+    "name": "A. Murić",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 73,
+    "age": 25,
+    "nat": "Kosovo",
+    "yr": 2025
+   },
+   {
+    "name": "N. Broadhead",
+    "pos": [
+     "LM"
+    ],
+    "ovr": 73,
+    "age": 26,
+    "nat": "Wales",
+    "yr": 2025
+   },
+   {
+    "name": "T. Lawrence",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 73,
+    "age": 22,
+    "nat": null,
+    "yr": 2017
+   },
+   {
+    "name": "C. Burgess",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 73,
+    "age": 28,
+    "nat": "Australia",
+    "yr": 2025
+   },
+   {
+    "name": "M. Luongo",
+    "pos": [
+     "CDM"
+    ],
+    "ovr": 73,
+    "age": 31,
+    "nat": "Australia",
+    "yr": 2025
+   },
+   {
+    "name": "Dan Neil",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 73,
+    "age": 23,
+    "nat": null,
+    "yr": 2026
+   },
+   {
+    "name": "J. Williams",
+    "pos": [
+     "CAM",
+     "LW",
+     "CM"
+    ],
+    "ovr": 72,
+    "age": 22,
+    "nat": null,
+    "yr": 2017
+   },
+   {
+    "name": "N. Forster",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 72,
+    "age": 32,
+    "nat": null,
+    "yr": 2007
+   }
+  ]
+ },
+ "Man City Past": {
+  "era": "past",
+  "club": "Manchester City",
+  "players": [
+   {
+    "name": "K. De Bruyne",
+    "pos": [
+     "CM",
+     "CAM"
+    ],
+    "ovr": 91,
+    "age": 32,
+    "nat": "Belgium",
+    "yr": 2024
+   },
+   {
+    "name": "Rodri",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 91,
+    "age": 28,
+    "nat": "Spain",
+    "yr": 2025
+   },
+   {
+    "name": "David Silva",
+    "pos": [
+     "CAM",
+     "CM"
+    ],
+    "ovr": 90,
+    "age": 32,
+    "nat": "Spain",
+    "yr": 2019
+   },
+   {
+    "name": "S. Agüero",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 90,
+    "age": 31,
+    "nat": "Argentina",
+    "yr": 2020
+   },
+   {
+    "name": "Ederson",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 89,
+    "age": 27,
+    "nat": "Brazil",
+    "yr": 2022
+   },
+   {
+    "name": "R. Sterling",
+    "pos": [
+     "LW",
+     "RW"
+    ],
+    "ovr": 88,
+    "age": 24,
+    "nat": "England",
+    "yr": 2020
+   },
+   {
+    "name": "Bernardo Silva",
+    "pos": [
+     "CM",
+     "RW"
+    ],
+    "ovr": 88,
+    "age": 28,
+    "nat": "Portugal",
+    "yr": 2024
+   },
+   {
+    "name": "João Cancelo",
+    "pos": [
+     "LB",
+     "RB"
+    ],
+    "ovr": 88,
+    "age": 27,
+    "nat": "Portugal",
+    "yr": 2022
+   },
+   {
+    "name": "Fernandinho",
+    "pos": [
+     "CDM"
+    ],
+    "ovr": 87,
+    "age": 33,
+    "nat": "Brazil",
+    "yr": 2019
+   },
+   {
+    "name": "A. Laporte",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 87,
+    "age": 25,
+    "nat": "Spain",
+    "yr": 2020
+   },
+   {
+    "name": "V. Kompany",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 86,
+    "age": 30,
+    "nat": "Belgium",
+    "yr": 2017
+   },
+   {
+    "name": "Y. Touré",
+    "pos": [
+     "CM",
+     "CDM"
+    ],
+    "ovr": 86,
+    "age": 31,
+    "nat": "CôTe D'Ivoire",
+    "yr": 2015
+   },
+   {
+    "name": "L. Sané",
+    "pos": [
+     "LW"
+    ],
+    "ovr": 86,
+    "age": 23,
+    "nat": "Germany",
+    "yr": 2020
+   },
+   {
+    "name": "R. Mahrez",
+    "pos": [
+     "RW",
+     "RM"
+    ],
+    "ovr": 86,
+    "age": 30,
+    "nat": "Algeria",
+    "yr": 2022
+   },
+   {
+    "name": "S. Nasri",
+    "pos": [
+     "CAM",
+     "LW",
+     "RW"
+    ],
+    "ovr": 85,
+    "age": 24,
+    "nat": "France",
+    "yr": 2012
+   },
+   {
+    "name": "J. Stones",
+    "pos": [
+     "CB",
+     "CDM",
+     "RB"
+    ],
+    "ovr": 85,
+    "age": 29,
+    "nat": "England",
+    "yr": 2024
+   },
+   {
+    "name": "Robinho",
+    "pos": [
+     "LW"
+    ],
+    "ovr": 85,
+    "age": 25,
+    "nat": null,
+    "yr": 2010
+   },
+   {
+    "name": "N. Otamendi",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 85,
+    "age": 29,
+    "nat": "Argentina",
+    "yr": 2018
+   },
+   {
+    "name": "İ. Gündoğan",
+    "pos": [
+     "CM",
+     "CDM"
+    ],
+    "ovr": 85,
+    "age": 31,
+    "nat": "Germany",
+    "yr": 2023
+   },
+   {
+    "name": "K. Walker",
+    "pos": [
+     "RB"
+    ],
+    "ovr": 85,
+    "age": 31,
+    "nat": "England",
+    "yr": 2022
+   },
+   {
+    "name": "T. Reijnders",
+    "pos": [
+     "CM",
+     "CDM",
+     "CAM"
+    ],
+    "ovr": 85,
+    "age": 26,
+    "nat": "Netherlands",
+    "yr": 2026
+   },
+   {
+    "name": "S. Given",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 84,
+    "age": 33,
+    "nat": "Republic Of Ireland",
+    "yr": 2010
+   }
+  ]
+ },
+ "Spurs Past": {
+  "era": "past",
+  "club": "Tottenham Hotspur",
+  "players": [
+   {
+    "name": "H. Kane",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 90,
+    "age": 24,
+    "nat": "England",
+    "yr": 2019
+   },
+   {
+    "name": "H. Son",
+    "pos": [
+     "LW",
+     "LM",
+     "ST"
+    ],
+    "ovr": 89,
+    "age": 28,
+    "nat": "Korea Republic",
+    "yr": 2022
+   },
+   {
+    "name": "H. Lloris",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 88,
+    "age": 31,
+    "nat": "France",
+    "yr": 2019
+   },
+   {
+    "name": "Jürgen Klinsmann",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 88,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "C. Eriksen",
+    "pos": [
+     "CAM",
+     "CM"
+    ],
+    "ovr": 88,
+    "age": 26,
+    "nat": "Denmark",
+    "yr": 2019
+   },
+   {
+    "name": "J. Vertonghen",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 87,
+    "age": 31,
+    "nat": "Belgium",
+    "yr": 2019
+   },
+   {
+    "name": "T. Alderweireld",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 87,
+    "age": 29,
+    "nat": "Belgium",
+    "yr": 2019
+   },
+   {
+    "name": "P. Robinson",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 86,
+    "age": 26,
+    "nat": "England",
+    "yr": 2007
+   },
+   {
+    "name": "Teddy Sheringham",
+    "pos": [
+     "CF",
+     "ST"
+    ],
+    "ovr": 86,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "R. Keane",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 86,
+    "age": 25,
+    "nat": "Republic Of Ireland",
+    "yr": 2007
+   },
+   {
+    "name": "G. Bale",
+    "pos": [
+     "ST",
+     "LW"
+    ],
+    "ovr": 86,
+    "age": 22,
+    "nat": "Wales",
+    "yr": 2013
+   },
+   {
+    "name": "L. Modrić",
+    "pos": [
+     "CAM",
+     "CM",
+     "LM"
+    ],
+    "ovr": 86,
+    "age": 25,
+    "nat": "Croatia",
+    "yr": 2012
+   },
+   {
+    "name": "R. van der Vaart",
+    "pos": [
+     "CAM",
+     "ST",
+     "CM"
+    ],
+    "ovr": 86,
+    "age": 28,
+    "nat": "Netherlands",
+    "yr": 2012
+   },
+   {
+    "name": "D. Alli",
+    "pos": [
+     "CAM",
+     "CM"
+    ],
+    "ovr": 85,
+    "age": 22,
+    "nat": "England",
+    "yr": 2019
+   },
+   {
+    "name": "D. Bent",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 85,
+    "age": 23,
+    "nat": "England",
+    "yr": 2008
+   },
+   {
+    "name": "J. Defoe",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 84,
+    "age": 24,
+    "nat": "England",
+    "yr": 2008
+   },
+   {
+    "name": "A. Lennon",
+    "pos": [
+     "RW"
+    ],
+    "ovr": 84,
+    "age": 20,
+    "nat": "England",
+    "yr": 2008
+   },
+   {
+    "name": "L. King",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 84,
+    "age": 26,
+    "nat": "England",
+    "yr": 2008
+   },
+   {
+    "name": "M. Dembélé",
+    "pos": [
+     "CM",
+     "CDM"
+    ],
+    "ovr": 84,
+    "age": 29,
+    "nat": "Belgium",
+    "yr": 2018
+   },
+   {
+    "name": "P. Højbjerg",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 84,
+    "age": 26,
+    "nat": "Denmark",
+    "yr": 2023
+   },
+   {
+    "name": "S. Parker",
+    "pos": [
+     "CM",
+     "CDM"
+    ],
+    "ovr": 83,
+    "age": 30,
+    "nat": "England",
+    "yr": 2012
+   },
+   {
+    "name": "D. Sánchez",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 83,
+    "age": 22,
+    "nat": "Colombia",
+    "yr": 2019
+   }
+  ]
+ },
+ "Villa Past": {
+  "era": "past",
+  "club": "Aston Villa",
+  "players": [
+   {
+    "name": "Paul McGrath",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 86,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Dwight Yorke",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 85,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "O. Watkins",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 84,
+    "age": 28,
+    "nat": "England",
+    "yr": 2025
+   },
+   {
+    "name": "G. Barry",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 84,
+    "age": 27,
+    "nat": "England",
+    "yr": 2009
+   },
+   {
+    "name": "A. Young",
+    "pos": [
+     "LW"
+    ],
+    "ovr": 84,
+    "age": 23,
+    "nat": "England",
+    "yr": 2010
+   },
+   {
+    "name": "J. Carew",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 83,
+    "age": 29,
+    "nat": "Norway",
+    "yr": 2010
+   },
+   {
+    "name": "M. Diaby",
+    "pos": [
+     "RW",
+     "ST"
+    ],
+    "ovr": 83,
+    "age": 23,
+    "nat": "France",
+    "yr": 2024
+   },
+   {
+    "name": "B. Friedel",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 82,
+    "age": 38,
+    "nat": "United States",
+    "yr": 2010
+   },
+   {
+    "name": "Gareth Southgate",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 82,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "G. Agbonlahor",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 82,
+    "age": 22,
+    "nat": "England",
+    "yr": 2010
+   },
+   {
+    "name": "Douglas Luiz",
+    "pos": [
+     "CM",
+     "CDM"
+    ],
+    "ovr": 82,
+    "age": 25,
+    "nat": "Brazil",
+    "yr": 2024
+   },
+   {
+    "name": "L. Bailey",
+    "pos": [
+     "RM",
+     "ST",
+     "RW"
+    ],
+    "ovr": 82,
+    "age": 25,
+    "nat": "Jamaica",
+    "yr": 2024
+   },
+   {
+    "name": "Diego Carlos",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 82,
+    "age": 29,
+    "nat": "Brazil",
+    "yr": 2023
+   },
+   {
+    "name": "Dean Saunders",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 81,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "S. Petrov",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 81,
+    "age": 29,
+    "nat": "Bulgaria",
+    "yr": 2010
+   },
+   {
+    "name": "Carlos Cuéllar",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 81,
+    "age": 26,
+    "nat": "Spain",
+    "yr": 2009
+   },
+   {
+    "name": "D. Malen",
+    "pos": [
+     "RM",
+     "RW",
+     "LM"
+    ],
+    "ovr": 80,
+    "age": 25,
+    "nat": "Netherlands",
+    "yr": 2025
+   },
+   {
+    "name": "D. Ings",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 80,
+    "age": 28,
+    "nat": "England",
+    "yr": 2022
+   },
+   {
+    "name": "Álex Moreno",
+    "pos": [
+     "LB"
+    ],
+    "ovr": 80,
+    "age": 30,
+    "nat": "Spain",
+    "yr": 2024
+   },
+   {
+    "name": "M. Baros",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 80,
+    "age": 24,
+    "nat": "Czechia",
+    "yr": 2007
+   },
+   {
+    "name": "J. Makoun",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 80,
+    "age": 27,
+    "nat": "Cameroon",
+    "yr": 2011
+   },
+   {
+    "name": "B. Guzan",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 78,
+    "age": 29,
+    "nat": "United States",
+    "yr": 2015
+   }
+  ]
+ },
+ "Chelsea Past": {
+  "era": "past",
+  "club": "Chelsea",
+  "players": [
+   {
+    "name": "J. Terry",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 91,
+    "age": 25,
+    "nat": "England",
+    "yr": 2007
+   },
+   {
+    "name": "E. Hazard",
+    "pos": [
+     "LW",
+     "ST"
+    ],
+    "ovr": 91,
+    "age": 27,
+    "nat": "Belgium",
+    "yr": 2019
+   },
+   {
+    "name": "F. Lampard",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 90,
+    "age": 28,
+    "nat": "England",
+    "yr": 2007
+   },
+   {
+    "name": "N. Kanté",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 90,
+    "age": 30,
+    "nat": "France",
+    "yr": 2022
+   },
+   {
+    "name": "P. Cech",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 89,
+    "age": 25,
+    "nat": "Czechia",
+    "yr": 2008
+   },
+   {
+    "name": "T. Courtois",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 89,
+    "age": 25,
+    "nat": "Belgium",
+    "yr": 2018
+   },
+   {
+    "name": "Gianfranco Zola",
+    "pos": [
+     "CF",
+     "CAM"
+    ],
+    "ovr": 88,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "M. Essien",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 88,
+    "age": 24,
+    "nat": "Ghana",
+    "yr": 2008
+   },
+   {
+    "name": "A. Shevchenko",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 88,
+    "age": 29,
+    "nat": "Ukraine",
+    "yr": 2007
+   },
+   {
+    "name": "A. Robben",
+    "pos": [
+     "LW"
+    ],
+    "ovr": 88,
+    "age": 22,
+    "nat": "Netherlands",
+    "yr": 2007
+   },
+   {
+    "name": "D. Drogba",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 88,
+    "age": 29,
+    "nat": "CôTe D'Ivoire",
+    "yr": 2008
+   },
+   {
+    "name": "Marcel Desailly",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 87,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "J. Cole",
+    "pos": [
+     "LM"
+    ],
+    "ovr": 87,
+    "age": 24,
+    "nat": "England",
+    "yr": 2007
+   },
+   {
+    "name": "M. Ballack",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 87,
+    "age": 29,
+    "nat": "Germany",
+    "yr": 2007
+   },
+   {
+    "name": "F. Malouda",
+    "pos": [
+     "LW"
+    ],
+    "ovr": 87,
+    "age": 27,
+    "nat": "France",
+    "yr": 2008
+   },
+   {
+    "name": "G. Higuaín",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 87,
+    "age": 30,
+    "nat": "Argentina",
+    "yr": 2019
+   },
+   {
+    "name": "R. Lukaku",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 86,
+    "age": 28,
+    "nat": "Belgium",
+    "yr": 2022
+   },
+   {
+    "name": "Ricardo Carvalho",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 86,
+    "age": 29,
+    "nat": "Portugal",
+    "yr": 2008
+   },
+   {
+    "name": "Alex",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 86,
+    "age": 25,
+    "nat": "Brazil",
+    "yr": 2008
+   },
+   {
+    "name": "Azpilicueta",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 86,
+    "age": 27,
+    "nat": "Spain",
+    "yr": 2018
+   },
+   {
+    "name": "Diego Costa",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 86,
+    "age": 27,
+    "nat": "Spain",
+    "yr": 2017
+   },
+   {
+    "name": "A. Rüdiger",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 86,
+    "age": 28,
+    "nat": "Germany",
+    "yr": 2022
+   }
+  ]
+ },
+ "Fulham Past": {
+  "era": "past",
+  "club": "Fulham FC",
+  "players": [
+   {
+    "name": "Palhinha",
+    "pos": [
+     "CDM"
+    ],
+    "ovr": 84,
+    "age": 27,
+    "nat": "Portugal",
+    "yr": 2024
+   },
+   {
+    "name": "B. Hangeland",
+    "pos": [
+     "CB",
+     "CDM"
+    ],
+    "ovr": 83,
+    "age": 29,
+    "nat": "Norway",
+    "yr": 2011
+   },
+   {
+    "name": "A. Areola",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 82,
+    "age": 27,
+    "nat": "France",
+    "yr": 2021
+   },
+   {
+    "name": "Louis Saha",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 82,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "B. Ruíz",
+    "pos": [
+     "CAM",
+     "ST",
+     "RM"
+    ],
+    "ovr": 82,
+    "age": 26,
+    "nat": "Costa Rica",
+    "yr": 2013
+   },
+   {
+    "name": "A. Niemi",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 81,
+    "age": 34,
+    "nat": "Finland",
+    "yr": 2007
+   },
+   {
+    "name": "Steed Malbranque",
+    "pos": [
+     "CAM",
+     "RM"
+    ],
+    "ovr": 80,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "J. Bullard",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 80,
+    "age": 28,
+    "nat": "England",
+    "yr": 2008
+   },
+   {
+    "name": "J. Seri",
+    "pos": [
+     "CM",
+     "CDM"
+    ],
+    "ovr": 80,
+    "age": 26,
+    "nat": "CôTe D'Ivoire",
+    "yr": 2019
+   },
+   {
+    "name": "C. Dempsey",
+    "pos": [
+     "LM",
+     "RM",
+     "ST"
+    ],
+    "ovr": 80,
+    "age": 28,
+    "nat": "United States",
+    "yr": 2012
+   },
+   {
+    "name": "U. Emanuelson",
+    "pos": [
+     "LM",
+     "RM",
+     "CM"
+    ],
+    "ovr": 80,
+    "age": 26,
+    "nat": "Netherlands",
+    "yr": 2013
+   },
+   {
+    "name": "B. Zamora",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 79,
+    "age": 29,
+    "nat": "England",
+    "yr": 2011
+   },
+   {
+    "name": "A. Mitrović",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 79,
+    "age": 27,
+    "nat": "Serbia",
+    "yr": 2023
+   },
+   {
+    "name": "Z. Knight",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 79,
+    "age": 26,
+    "nat": "England",
+    "yr": 2007
+   },
+   {
+    "name": "L. Boa Morte",
+    "pos": [
+     "LW"
+    ],
+    "ovr": 79,
+    "age": 28,
+    "nat": "Portugal",
+    "yr": 2007
+   },
+   {
+    "name": "P. Diop",
+    "pos": [
+     "CDM"
+    ],
+    "ovr": 79,
+    "age": 28,
+    "nat": "Senegal",
+    "yr": 2007
+   },
+   {
+    "name": "M. Petrić",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 79,
+    "age": 31,
+    "nat": "Croatia",
+    "yr": 2013
+   },
+   {
+    "name": "S. Chukwueze",
+    "pos": [
+     "RM",
+     "LM",
+     "RW"
+    ],
+    "ovr": 79,
+    "age": 26,
+    "nat": "Nigeria",
+    "yr": 2026
+   },
+   {
+    "name": "A. Hughes",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 78,
+    "age": 29,
+    "nat": "Northern Ireland",
+    "yr": 2010
+   },
+   {
+    "name": "L. Holtby",
+    "pos": [
+     "CAM",
+     "CM",
+     "CDM"
+    ],
+    "ovr": 78,
+    "age": 22,
+    "nat": "Germany",
+    "yr": 2014
+   },
+   {
+    "name": "B. McBride",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 78,
+    "age": 34,
+    "nat": "United States",
+    "yr": 2007
+   },
+   {
+    "name": "A. Smertin",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 78,
+    "age": 32,
+    "nat": "Russia",
+    "yr": 2008
+   }
+  ]
+ },
+ "Sunderland Past": {
+  "era": "past",
+  "club": "Sunderland",
+  "players": [
+   {
+    "name": "Kevin Phillips",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 84,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Thomas Sørensen",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 81,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "C. Gordon",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 81,
+    "age": 25,
+    "nat": "Scotland",
+    "yr": 2009
+   },
+   {
+    "name": "S. Sessègnon",
+    "pos": [
+     "CAM",
+     "RM",
+     "LM",
+     "ST"
+    ],
+    "ovr": 81,
+    "age": 28,
+    "nat": "Benin",
+    "yr": 2013
+   },
+   {
+    "name": "Niall Quinn",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 80,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "L. Cana",
+    "pos": [
+     "CDM"
+    ],
+    "ovr": 80,
+    "age": 25,
+    "nat": "Albania",
+    "yr": 2010
+   },
+   {
+    "name": "A. Gyan",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 79,
+    "age": 24,
+    "nat": "Ghana",
+    "yr": 2011
+   },
+   {
+    "name": "J. Lens",
+    "pos": [
+     "LW",
+     "CAM"
+    ],
+    "ovr": 79,
+    "age": 27,
+    "nat": "Netherlands",
+    "yr": 2016
+   },
+   {
+    "name": "W. Khazri",
+    "pos": [
+     "LM",
+     "CAM",
+     "RM"
+    ],
+    "ovr": 79,
+    "age": 25,
+    "nat": "Tunisia",
+    "yr": 2017
+   },
+   {
+    "name": "Julio Arca",
+    "pos": [
+     "LM"
+    ],
+    "ovr": 78,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "N. Bendtner",
+    "pos": [
+     "ST",
+     "RW",
+     "LW"
+    ],
+    "ovr": 78,
+    "age": 23,
+    "nat": "Denmark",
+    "yr": 2012
+   },
+   {
+    "name": "E. Diouf",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 78,
+    "age": 27,
+    "nat": "Senegal",
+    "yr": 2009
+   },
+   {
+    "name": "D. Cissé",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 78,
+    "age": 26,
+    "nat": "France",
+    "yr": 2009
+   },
+   {
+    "name": "J. Mensah",
+    "pos": [
+     "CB",
+     "RB",
+     "LB"
+    ],
+    "ovr": 78,
+    "age": 27,
+    "nat": "Ghana",
+    "yr": 2011
+   },
+   {
+    "name": "S. Larsson",
+    "pos": [
+     "RM",
+     "LM"
+    ],
+    "ovr": 78,
+    "age": 26,
+    "nat": "Sweden",
+    "yr": 2012
+   },
+   {
+    "name": "E. Giaccherini",
+    "pos": [
+     "LM",
+     "CM"
+    ],
+    "ovr": 78,
+    "age": 28,
+    "nat": "Italy",
+    "yr": 2014
+   },
+   {
+    "name": "Y. M'Vila",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 78,
+    "age": 25,
+    "nat": "France",
+    "yr": 2016
+   },
+   {
+    "name": "L. Geertruida",
+    "pos": [
+     "CB",
+     "RB",
+     "CDM",
+     "RM"
+    ],
+    "ovr": 78,
+    "age": 24,
+    "nat": "Netherlands",
+    "yr": 2026
+   },
+   {
+    "name": "A. El Mohamady",
+    "pos": [
+     "RM",
+     "RW",
+     "RWB",
+     "RB"
+    ],
+    "ovr": 77,
+    "age": 22,
+    "nat": "Egypt",
+    "yr": 2011
+   },
+   {
+    "name": "D. Vaughan",
+    "pos": [
+     "CM",
+     "LM",
+     "LB"
+    ],
+    "ovr": 77,
+    "age": 28,
+    "nat": "Wales",
+    "yr": 2012
+   },
+   {
+    "name": "M. Chopra",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 77,
+    "age": 23,
+    "nat": "England",
+    "yr": 2008
+   },
+   {
+    "name": "C. Onuoha",
+    "pos": [
+     "CB",
+     "RB",
+     "LB"
+    ],
+    "ovr": 77,
+    "age": 23,
+    "nat": "England",
+    "yr": 2011
+   }
+  ]
+ },
+ "Man United Past": {
+  "era": "past",
+  "club": "Manchester United",
+  "players": [
+   {
+    "name": "W. Rooney",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 93,
+    "age": 20,
+    "nat": "England",
+    "yr": 2007
+   },
+   {
+    "name": "Peter Schmeichel",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 91,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "De Gea",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 91,
+    "age": 26,
+    "nat": "Spain",
+    "yr": 2018
+   },
+   {
+    "name": "Cristiano Ronaldo",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 91,
+    "age": 36,
+    "nat": "Portugal",
+    "yr": 2022
+   },
+   {
+    "name": "Roy Keane",
+    "pos": [
+     "CDM",
+     "CM"
+    ],
+    "ovr": 90,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Eric Cantona",
+    "pos": [
+     "CF",
+     "ST"
+    ],
+    "ovr": 90,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Z. Ibrahimović",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 90,
+    "age": 34,
+    "nat": "Sweden",
+    "yr": 2017
+   },
+   {
+    "name": "Ruud van Nistelrooy",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 89,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "David Beckham",
+    "pos": [
+     "RM",
+     "CM"
+    ],
+    "ovr": 89,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "R. van Persie",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 89,
+    "age": 29,
+    "nat": "Netherlands",
+    "yr": 2014
+   },
+   {
+    "name": "N. Vidić",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 89,
+    "age": 29,
+    "nat": "Serbia",
+    "yr": 2012
+   },
+   {
+    "name": "Casemiro",
+    "pos": [
+     "CDM"
+    ],
+    "ovr": 89,
+    "age": 30,
+    "nat": "Brazil",
+    "yr": 2023
+   },
+   {
+    "name": "Jaap Stam",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 88,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "A. Sánchez",
+    "pos": [
+     "LW",
+     "ST",
+     "LM"
+    ],
+    "ovr": 88,
+    "age": 28,
+    "nat": "Chile",
+    "yr": 2018
+   },
+   {
+    "name": "C. Tevez",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 88,
+    "age": 23,
+    "nat": "Argentina",
+    "yr": 2008
+   },
+   {
+    "name": "R. Ferdinand",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 88,
+    "age": 28,
+    "nat": "England",
+    "yr": 2008
+   },
+   {
+    "name": "P. Pogba",
+    "pos": [
+     "CM",
+     "CAM"
+    ],
+    "ovr": 88,
+    "age": 25,
+    "nat": "France",
+    "yr": 2019
+   },
+   {
+    "name": "Juan Mata",
+    "pos": [
+     "CAM",
+     "RM"
+    ],
+    "ovr": 87,
+    "age": 25,
+    "nat": "Spain",
+    "yr": 2014
+   },
+   {
+    "name": "H. Mkhitaryan",
+    "pos": [
+     "RM",
+     "LM",
+     "CAM"
+    ],
+    "ovr": 86,
+    "age": 27,
+    "nat": "Armenia",
+    "yr": 2017
+   },
+   {
+    "name": "D. Berbatov",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 86,
+    "age": 27,
+    "nat": "Bulgaria",
+    "yr": 2009
+   },
+   {
+    "name": "P. Scholes",
+    "pos": [
+     "CAM"
+    ],
+    "ovr": 86,
+    "age": 31,
+    "nat": "England",
+    "yr": 2007
+   },
+   {
+    "name": "R. Giggs",
+    "pos": [
+     "LM"
+    ],
+    "ovr": 86,
+    "age": 33,
+    "nat": "Wales",
+    "yr": 2008
+   }
+  ]
+ },
+ "Coventry Past": {
+  "era": "past",
+  "club": "Coventry City",
+  "players": [
+   {
+    "name": "Gary McAllister",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 85,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Dion Dublin",
+    "pos": [
+     "ST",
+     "CB"
+    ],
+    "ovr": 82,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Mustapha Hadji",
+    "pos": [
+     "CAM",
+     "LM"
+    ],
+    "ovr": 80,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Steve Ogrizovic",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 78,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Darren Huckerby",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 77,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "A. De Zeeuw",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 75,
+    "age": 37,
+    "nat": null,
+    "yr": 2008
+   },
+   {
+    "name": "B. Sheaf",
+    "pos": [
+     "CM",
+     "CDM"
+    ],
+    "ovr": 75,
+    "age": 25,
+    "nat": null,
+    "yr": 2024
+   },
+   {
+    "name": "C. O'Hare",
+    "pos": [
+     "CAM",
+     "CM"
+    ],
+    "ovr": 74,
+    "age": 25,
+    "nat": null,
+    "yr": 2024
+   },
+   {
+    "name": "J. Gray",
+    "pos": [
+     "LM"
+    ],
+    "ovr": 73,
+    "age": 27,
+    "nat": null,
+    "yr": 2008
+   },
+   {
+    "name": "S. Hughes",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 73,
+    "age": 29,
+    "nat": null,
+    "yr": 2007
+   },
+   {
+    "name": "E. Cairo",
+    "pos": [
+     "RM",
+     "RW"
+    ],
+    "ovr": 73,
+    "age": 28,
+    "nat": null,
+    "yr": 2008
+   },
+   {
+    "name": "T. Sakamoto",
+    "pos": [
+     "RW",
+     "RM"
+    ],
+    "ovr": 73,
+    "age": 26,
+    "nat": null,
+    "yr": 2024
+   },
+   {
+    "name": "K. Kyle",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 72,
+    "age": 25,
+    "nat": null,
+    "yr": 2007
+   },
+   {
+    "name": "M. Doyle",
+    "pos": [
+     "CM",
+     "CDM"
+    ],
+    "ovr": 71,
+    "age": 24,
+    "nat": null,
+    "yr": 2007
+   },
+   {
+    "name": "M. Hughes",
+    "pos": [
+     "CM",
+     "LM"
+    ],
+    "ovr": 71,
+    "age": 35,
+    "nat": null,
+    "yr": 2008
+   },
+   {
+    "name": "J. Bidwell",
+    "pos": [
+     "LB"
+    ],
+    "ovr": 71,
+    "age": 29,
+    "nat": null,
+    "yr": 2023
+   },
+   {
+    "name": "J. Tabb",
+    "pos": [
+     "RM"
+    ],
+    "ovr": 71,
+    "age": 23,
+    "nat": null,
+    "yr": 2008
+   },
+   {
+    "name": "R. Johnson",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 71,
+    "age": 27,
+    "nat": null,
+    "yr": 2016
+   },
+   {
+    "name": "D. Hyam",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 71,
+    "age": 25,
+    "nat": null,
+    "yr": 2022
+   },
+   {
+    "name": "F. Dabo",
+    "pos": [
+     "RB"
+    ],
+    "ovr": 71,
+    "age": 25,
+    "nat": null,
+    "yr": 2022
+   },
+   {
+    "name": "S. Moore",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 70,
+    "age": 31,
+    "nat": null,
+    "yr": 2022
+   },
+   {
+    "name": "M. Heath",
+    "pos": [
+     "CM"
+    ],
+    "ovr": 70,
+    "age": 24,
+    "nat": null,
+    "yr": 2007
+   }
+  ]
+ }
+}

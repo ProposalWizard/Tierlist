@@ -22,7 +22,8 @@ git-ignored and never committed.
 |---|---|---|
 | Someone talking over this project's app, site or game ("this is broken", "this feels cramped", a playtest) | `screen` | A. App |
 | Someone doing a task and talking it through | `screen` | B. Task |
-| Somebody else's video with fast cuts (an ad, a short, a trailer) | `ad` | C. Someone else's video |
+| Somebody else's video with fast cuts (an ad, a short, a trailer) | `ad` | C. Someone else's video (+ `measure.py`, always) |
+| OUR video made from a reference (a remake, an animatic, a cut) | - | D. The gate: `compare.py` against the reference |
 | A tutorial, a meeting, a course lesson | `screen` | B, without the automation list |
 
 **Why the modes differ:** a screen changes slowly, so `screen` looks every
@@ -132,6 +133,8 @@ Out come, in `.recordings/<name>/`:
 - `sheets/`: the pictures, 12 to a page, each stamped with its time.
 - `transcript.txt` / `.json`: everything said, stamped `[mm:ss]`.
 - `report.html` + `report-files/`: the whole video on one page (step 5).
+- With `measure.py` (always for playbook C): `measures.json` + `measures.md`,
+  the numbers stills can't show (pace, motion, light, colour, faces, text).
 
 **`--stills`: copyable frames, for a video you will re-create in an AI image
 tool.** `breakdown.py <video> --mode ad --stills` also saves every kept picture
@@ -202,8 +205,42 @@ A frame shows what happened, not why. Before any claim about the cause:
 ### C. Someone else's video (an ad, a short, a reference)
 - Break it down beat by beat with timestamps: format, structure, the hook,
   captions, the transcript, every cut.
+- **ALWAYS run the measure step too (RUL-KIB-018).** Stills and contact sheets
+  hide motion, brightness and pace:
+  `python3 scripts/screen-video/measure.py .recordings/<name>/video.mp4`
+  writes `measures.json` + `measures.md` beside the video: cuts per minute,
+  shot length (median and spread), same-look runs (cuts that change nothing
+  for the eye), motion inside shots, near-static share, brightness (median and
+  share near black), colour strength, contrast, the 6 dominant colours, face on
+  screen and its size, text density. Paste the measures table into the
+  breakdown. No frames are written; a 30-minute video takes 3 to 5 minutes on
+  one core (run it in the background beside `breakdown.py`).
+- **Anything we make FROM this reference passes `compare.py` before Harry sees
+  it** (step 4D).
 - If this project has a creative or review skill, load it before judging craft.
 - Use `--stills` when the frames will be re-used as image references.
+
+### D. The gate: our version against the reference (RUL-KIB-018)
+Harry, 17 Dec 2026: "Why does this happen our breakdown system is clearly not
+working if you can get a video that wildly wrong no?" We judged the UCL
+Imperialism animatic by one still every 30 s. It was half as bright as the
+reference, a third of its frames near black, almost nothing moved inside a
+shot, and the facecam was a badge. No still showed any of that.
+```bash
+python3 scripts/screen-video/compare.py .recordings/<ref>/video.mp4 <our video> \
+    --out docs/marketing/videos/<id>/video/compare-vN.md
+```
+- It measures both (re-using fresh `measures.json`), writes every measure side
+  by side with **FLAG** where ours is more than 25% off, a timeline in tenths,
+  both palettes, and `compare-vN-strip.jpg`: frames at the same share of each
+  video (5% to 95%), reference above ours, each with brightness, colour and motion.
+- **Look at the strip AND read the flags.** Every flag is fixed, or gets one
+  line beside it saying why we differ on purpose (e.g. "less face: Harry films
+  3 spots, not 1 in 4 frames"). Put that table in the reply to Harry.
+- `--also <second reference>` shows a second reference beside (no flags):
+  use it when a format has two references, so the range is visible.
+- Never show Harry a remake, or any video built from a reference, judged only
+  by stills or contact sheets.
 
 ## 5. Hand back
 
@@ -256,4 +293,7 @@ Model split: everyday model for the breakdown, top model for analysis (RUL-TEAM-
 cut hidden between two of screen mode's looks and checks: ad mode keeps it,
 screen mode misses it, the report is built, `--stills` works, re-runs leave no
 stale files, clips never share a folder, `--name` can't escape `.recordings`,
-and share links are recognised. Run it after any change to the scripts.
+and share links are recognised. It also builds a 6-second video with two known
+cuts (still, moving, still) and a darker copy: `measure.py` must find both cuts
+and the motion in the middle, and `compare.py` must flag the copy as darker
+and fail with `--strict`. Run it after any change to the scripts.

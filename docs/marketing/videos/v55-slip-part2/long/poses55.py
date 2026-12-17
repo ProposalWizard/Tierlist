@@ -26,3 +26,5 @@ P_SIT = pose(pitch=-48, Lf=80, Lk=20, Lab=10, Rf=70, Rk=60, Rab=10, aLf=-40, aLa
 P_HEAD = pose(pitch=40, Lf=90, Lk=110, Rf=90, Rk=110, Lab=14, Rab=14, aLf=80, aLab=20, aLe=-120, aRf=80, aRab=20, aRe=-120)   # sitting, head in hands
 # lying on his side after a pass, pointing for it back
 LIE_POINT = pose(pitch=-88, Lf=86, Lk=24, Rf=80, Rk=40, aLf=-10, aLab=70, aLe=-10, aRf=-150, aRab=10, aRe=0)
+# stretched out face-down on the grass after reaching for a ball (the v55 hook, 17 Dec)
+LUNGE_FLAT = pose(pitch=84, Lf=-72, Lk=10, Lab=8, Rf=-82, Rk=30, Rab=10, aLf=170, aLab=20, aLe=-8, aRf=150, aRab=35, aRe=-25)   # legs measured from upright, so they swing back with the body

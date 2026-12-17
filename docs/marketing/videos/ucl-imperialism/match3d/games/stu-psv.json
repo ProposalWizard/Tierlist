@@ -1,0 +1,79 @@
+{
+ "note": "Practice war seed 1, game 23 (NOT the locked war). Written out by hand from the brief so later engine.mjs changes do not move it.",
+ "moveSeed": "ucl-imp|1|23",
+ "home": "PSV",
+ "away": "Stuttgart",
+ "attFirst": [
+  "Stuttgart",
+  "PSV"
+ ],
+ "codes": {
+  "Stuttgart": "STU",
+  "PSV": "PSV"
+ },
+ "half": [
+  2,
+  2
+ ],
+ "winner": "Stuttgart",
+ "loser": "PSV",
+ "steals": [
+  {
+   "name": "Lautaro Martínez",
+   "by": "Stuttgart",
+   "from": "PSV",
+   "originally": "Inter"
+  }
+ ],
+ "goals": [
+  {
+   "name": "Ermedin Demirović",
+   "minute": 6,
+   "club": "Stuttgart",
+   "stolenFrom": null,
+   "kind": "tap_in"
+  },
+  {
+   "name": "Bilal El Khannouss",
+   "minute": 15,
+   "club": "Stuttgart",
+   "stolenFrom": null,
+   "kind": "long_range"
+  },
+  {
+   "name": "Filip Kostić",
+   "minute": 32,
+   "club": "PSV",
+   "stolenFrom": null,
+   "kind": "tap_in"
+  },
+  {
+   "name": "Lautaro Martínez",
+   "minute": 45,
+   "club": "PSV",
+   "stolenFrom": "Inter",
+   "kind": "header"
+  },
+  {
+   "name": "Ermedin Demirović",
+   "minute": 62,
+   "club": "Stuttgart",
+   "stolenFrom": null,
+   "kind": "tap_in"
+  },
+  {
+   "name": "Vinícius Júnior",
+   "minute": 67,
+   "club": "Stuttgart",
+   "stolenFrom": "Real Madrid",
+   "kind": "run_in"
+  },
+  {
+   "name": "Sergiño Dest",
+   "minute": 89,
+   "club": "PSV",
+   "stolenFrom": null,
+   "kind": "long_range"
+  }
+ ]
+}

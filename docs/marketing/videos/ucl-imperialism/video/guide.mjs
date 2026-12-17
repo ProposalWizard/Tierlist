@@ -1,0 +1,147 @@
+// Harry's recording guide: the whole video as one phone-first page (plain English), plus the generations list.
+//   node guide.mjs [seed=5001]   -> .recordings/ucl-imperialism/video/guide.html + guide-files/ (never in git)
+import fs from "fs"; import path from "path"; import { execFileSync } from "child_process";
+import { buildPlan, fmt } from "./plan.mjs";
+// Another war (PL Past & Present): IMP_CFG as in animatic.mjs (out folder, plan patch, words to swap on the page)
+const CFG = process.env.IMP_CFG ? (await import(process.env.IMP_CFG)).default : {};
+const OUT = CFG.out || "/home/user/Tierlist/.recordings/ucl-imperialism/video", ST = path.join(OUT, "stills"), GF = path.join(OUT, "guide-files");
+fs.mkdirSync(GF, { recursive: true });
+const PLAN = buildPlan(+(process.argv[2] || 5001)); CFG.patchPlan?.(PLAN); const { segments, summary, run, clubs } = PLAN;
+const real = fs.existsSync(path.join(OUT, "real3d.json")) ? JSON.parse(fs.readFileSync(path.join(OUT, "real3d.json"))) : [];
+const clean = n => n.normalize("NFD").replace(/[^A-Za-z0-9-]+/g, "_");
+const thumb = (still, name) => { const src = path.join(ST, clean(still) + ".jpg"), dst = path.join(GF, name + ".jpg");
+  if (!fs.existsSync(src)) return null; if (!fs.existsSync(dst)) execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", src, "-vf", "scale=480:-1", "-q:v", "5", dst]); return `guide-files/${name}.jpg`; };
+const realThumb = (id, name) => { const dir = path.join(OUT, "3d/frames", id); if (!fs.existsSync(dir)) return null; const fr = fs.readdirSync(dir).filter(f => /^f\d+\.jpg$/.test(f)).sort();
+  const dst = path.join(GF, name + ".jpg"); if (!fs.existsSync(dst)) execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", path.join(dir, fr[Math.floor(fr.length * 0.45)]), "-vf", "scale=480:-1", "-q:v", "5", dst]); return `guide-files/${name}.jpg`; };
+// every 3D slot is now a real clip (batch3d.mjs): a game's row shows its first clip's strike frame
+const DONE = fs.existsSync(path.join(OUT, "3d/clips3d/done.jsonl")) ? fs.readFileSync(path.join(OUT, "3d/clips3d/done.jsonl"), "utf8").trim().split("\n").filter(Boolean).map(l => JSON.parse(l)) : [];
+const clipOf = Object.fromEntries(DONE.filter(c => c.part === 0).map(c => [c.key, c.id]));
+const strikeThumb = (id, name) => { const src = path.join(OUT, "3d/strikes", id + ".jpg"), dst = path.join(GF, name + ".jpg"); if (!fs.existsSync(src)) return null;
+  fs.copyFileSync(src, dst); return `guide-files/${name}.jpg`; };
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+// rows: every non-game segment on its own; each game is one row with its speaking slots inside
+const rows = []; let cur = null;
+for (const s of segments) {
+  if (s.game && !["winner", "recap", "outro", "end"].includes(s.kind) && !(s.kind === "call" && s.tag === "winner")) {
+    if (!cur || cur.game !== s.game) { cur = { game: s.game, t: s.t, dur: 0, segs: [] }; rows.push(cur); }
+    cur.segs.push(s); cur.dur += s.dur;
+  } else { cur = null; rows.push({ one: s, t: s.t, dur: s.dur }); }
+}
+const phaseName = { teach: "Learning the loop", quick: "Fast games", middle: "The middle", build: "Clubs dropping out", last: "The last few", final: "THE FINAL" };
+let lastPhase = "", html = "";
+for (const r of rows) {
+  if (r.one) {
+    const s = r.one, sp = s.speak;
+    const img = s.kind === "call" ? thumb(`call-${s.id}`, s.id) : s.kind === "rule" ? thumb(`rule-${s.head}`, s.id) : s.kind === "winner" ? thumb("winner", s.id) : thumb(s.kind, s.id);
+    html += `<div class="row ${sp ? (s.separate ? "sep" : "talk") : ""}"><div class="time">${fmt(s.t)}</div><div class="body">
+      ${img ? `<img src="${img}" loading="lazy" alt="">` : ""}<div class="lbl">${esc(s.label)}</div>
+      ${sp ? `<div class="say"><b>${s.separate ? (s.separate === "before" ? "Record BEFORE" : "Record AFTER") : "You talk"} · ${Math.round(s.dur)} s</b><br>${esc(s.prompt)}${s.cut ? `<br><span class="cut">Edit: ${esc(s.cut)}</span>` : ""}</div>` : ""}
+      <div class="len">${Math.round(s.dur)} s</div></div></div>`;
+    continue;
+  }
+  const g = r.game, ev = run.events[g - 1], ph = r.segs[0].phase;
+  if (ph !== lastPhase) { html += `<h2>${phaseName[ph] || ph}</h2>`; lastPhase = ph; }
+  const n3 = r.segs.filter(s => s.kind === "slot3d").length, talks = r.segs.filter(s => s.speak);
+  const rr = real.filter(x => r.segs.some(s => s.id === x.seg));
+  const firstClip = r.segs.filter(s => s.kind === "slot3d").map(s => clipOf[s.slot3d.key]).find(Boolean);
+  const img = (firstClip && strikeThumb(firstClip, `g${g}-clip`)) || (rr.length ? realThumb(rr[0].id, `g${g}-3d`) : thumb(`card-${g}`, `g${g}`));
+  html += `<div class="row game"><div class="time">${fmt(r.t)}</div><div class="body">
+    <img src="${img}" loading="lazy" alt="">
+    <div class="lbl">Game ${g}: ${esc(clubs[ev.att].short)} attack ${esc(clubs[ev.def].short)}${ev.wildcard ? " (WILDCARD)" : ""}${ev.window ? " · then the TRANSFER WINDOW" : ""}</div>
+    <div class="meta">wheel → arrow → match card${r.segs.some(s => s.kind === "lineup") ? " → line-ups" : ""} → ${n3} 3D moment${n3 === 1 ? "" : "s"} → result → steal → board</div>
+    ${talks.map(s => `<div class="say"><b>${s.kind === "react" ? "React" : "Your call"} at ${fmt(s.t)} · ${Math.round(s.dur)} s</b><br>${esc(s.prompt)}<br><span class="cut">Edit: ${esc(s.cut)}</span></div>`).join("")}
+    <div class="len">${Math.round(r.dur)} s</div></div></div>`;
+}
+
+const S = summary, liveMin = (S.liveTalk / 60).toFixed(1);
+const pauseA = segments.find(s => s.kind === "windowIntro")?.t || 0, s8 = segments.find(s => s.kind === "after" && / 8 clubs left/.test(s.label)), pauseB = s8 ? s8.t + s8.dur : 0;
+const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UCL Imperialism recording guide</title><style>
+:root{--bg:#070b2e;--card:#111842;--ink:#eef2ff;--dim:#a9b4e6;--talk:#ffd84a;--sep:#7ee0ff;--line:#2a3470;--warn:#ff5b74}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px}h1{font-size:26px;margin:8px 0}h2{font-size:20px;margin:28px 0 8px;color:var(--dim);text-transform:uppercase;letter-spacing:2px}
+.banner{background:var(--warn);color:#fff;font-weight:800;text-align:center;padding:8px;border-radius:8px;letter-spacing:1px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.nums{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.nums div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}.nums b{display:block;font-size:24px}
+ol li,ul li{margin:6px 0}
+.row{display:flex;gap:10px;border-left:3px solid var(--line);padding:6px 0 10px 10px;position:relative}.row .time{width:46px;flex:none;color:var(--dim);font-variant-numeric:tabular-nums;font-weight:700}
+.row .body{flex:1;min-width:0}.row img{width:100%;max-width:480px;border-radius:8px;display:block;margin-bottom:6px}
+.row .lbl{font-weight:700}.row .meta{color:var(--dim);font-size:14px}.row .len{color:var(--dim);font-size:13px}
+.row.talk{border-left-color:var(--talk)}.row.sep{border-left-color:var(--sep)}
+.say{background:#2b2606;border:1px solid var(--talk);color:#fff6c8;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:15px}
+.row.sep .say{background:#062634;border-color:var(--sep);color:#d8f6ff}.cut{color:#c9b96a;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+.key span{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+</style></head><body><main>
+<div class="banner">PRACTICE WAR — NOT THE REAL RESULT</div>
+<h1>Champions League Imperialism: how you record it</h1>
+<p>This page is the whole video, start to finish, built on a practice war (seed ${S.seed}). The real war is locked and nobody has seen it. The real video has the same shape, so the times here are close, not exact.</p>
+<div class="nums"><div><b>${S.totalMin}</b>whole video while you record</div><div><b>${S.games}</b>games</div>
+<div><b>${S.speakingLive} · ${liveMin} min</b>times you talk during the video</div><div><b>${Math.round(S.separateTalk)} s</b>recorded before and after</div>
+<div><b>${S.slot3d}</b>3D moments (${Math.round(S.slot3dSeconds / 60)} min)</div><div><b>~${Math.round((S.total - S.cuttable * 0.5) / 60)} min</b>after the edit trims your pauses</div></div>
+<p class="key"><span style="background:var(--talk)"></span>you talk during the video &nbsp; <span style="background:var(--sep)"></span>you record it on its own</p>
+
+<h2>How to record</h2>
+<div class="box"><b>Before (one short session)</b><ol>
+<li>The opening: your premise line, to camera, about 20 seconds. Example: "36 clubs. One island. One survives. Who do you think it is?" The video opens on a slow push across the island while you say it, then goes straight into the rules. There is no teaser.</li>
+<li>The rules: read the six rule cards as a voice-over, about 11 seconds each.</li></ol>
+These are safe to do first: they say nothing about who wins.</div>
+<h2>Filming plan (decided)</h2>
+<div class="box"><b>1. One take, with the YOUR CALL cards on screen</b><ol>
+<li>You watch the finished video once, live, start to finish (about ${S.totalMin}). It is the first time you see the real war.</li>
+<li>The video stops by itself on every <b>YOUR CALL</b> card and counts down. Talk until the number ends. <b>REACT</b> cards come after a shock.</li>
+<li>Two safe places to pause for a drink or a break: <b>the transfer window</b> (about ${fmt(pauseA)}) and <b>8 clubs left</b> (about ${fmt(pauseB)}). Pause there only. Never skip forward or watch ahead.</li>
+<li>Missed a card? Keep going; the edit fixes it. Camera stopped? Pause, fix it, go back 10 seconds, clap, carry on.</li>
+<li>Why one take: your first reaction is the video. Stopping and starting kills the surprise.</li></ol></div>
+<div class="box"><b>2. Your face: a big corner box, full screen at the big moments, no green screen</b><ul>
+<li>We measured Pazjor's World Cup imperialism video (18:44, one picture every 10 s, 112 pictures). His face is on screen about 39% of the time: full screen 15%, a corner box 15%, a cut-out over the graphics 9%. His corner box is about 30% of the width and 33% of the height, bottom right.</li>
+<li>Ours: the same size box (30% x 32%), bottom right (bottom left on the line-up screens, so the ratings stay clear), in every game. Full screen on every YOUR CALL and REACT card: the first club knocked out, every giant that falls, every rebellion, the predictions before big games, and the crowning. The grey person in the practice video shows where you go.</li>
+<li>A corner box shows your real room, so it needs no green screen. If we want his cut-out look later, an AI background remover can cut you out of normal footage. Green screen is still not needed.</li>
+<li>Make the room behind you tidy and a bit darker than your face. One lamp behind you gives depth.</li></ul></div>
+<div class="box"><b>3. Camera: the DJI, not the webcam</b>
+<p>The DJI gives a sharper, cleaner picture, and the box can be bigger in the moments the edit puts you full screen (the hook, the outro). Settings:</p>
+<table>
+<tr><td>Resolution</td><td>4K if the card has space; 1080p is enough for the corner box</td></tr>
+<tr><td>Frame rate</td><td><b>25 fps</b> (UK lights flicker at 50 Hz; 25 fps with the shutter below stops the flicker)</td></tr>
+<tr><td>Shutter</td><td><b>1/50</b> (lock it in Pro mode)</td></tr>
+<tr><td>White balance</td><td>Manual, not auto: about 3200 K for warm lamps, about 5000 K for a daylight lamp or a window. Auto shifts colour every time the screen flashes.</td></tr>
+<tr><td>ISO / exposure</td><td>Lock it. ISO as low as the light allows (100 to 800).</td></tr>
+<tr><td>Colour</td><td>Normal, not D-Log (no colour work in the edit)</td></tr>
+<tr><td>Face tracking</td><td>Off. You sit still; tracking makes the frame drift.</td></tr>
+<tr><td>Power</td><td>Plug it in. A 30-minute take is near the battery limit. The DJI may split the file into parts: that is fine.</td></tr>
+<tr><td>Framing</td><td>Head and shoulders, face in the middle (the corner box crops a near-square from the middle). Camera just above your screen, at eye level, so watching the screen looks like looking at us.</td></tr>
+</table></div>
+<div class="box"><b>4. Sound and light in the bedroom</b><ul>
+<li><b>Mic:</b> a clip-on mic (the DJI Mic if you have one) about a hand's width below your chin. Peaks near -12 dB. Turn off fans and heaters.</li>
+<li><b>Headphones, not speakers:</b> play the video's sound in closed headphones, so the music and crowd do not get into your mic.</li>
+<li><b>Light:</b> the main light in front of you, a little to one side and a little above your eyes (a window in front is best; never behind you). Ceiling light off (it puts shadows under your eyes). Keep your light brighter than the screen, so the screen's colours do not flash on your face.</li></ul></div>
+<div class="box"><b>5. Lining it up (the clap)</b><ol>
+<li>Start OBS: it records your screen (the video, with every pause you make) and your mic.</li>
+<li>Start the DJI and the clip-on mic.</li>
+<li>Clap once, in view of the camera. Then press play.</li>
+<li>The edit lines the camera up with OBS by the clap, and OBS shows exactly what you saw. If you pause at a safe point, clap again when you start.</li></ol></div>
+<div class="box"><b>6. The practice war is only a rehearsal</b><ol>
+<li>Everything on this page is a practice war. It is a different war with a different winner. Watch it to learn the rhythm, not the results.</li>
+<li>On the day, the real war is made the same way (same screens, same 3D, same pace), straight from the locked file. Claude checks it by measuring and by checking the pictures; you never see it.</li>
+<li>Your take is filmed against the real video, so the edit uses the real video under your take. The practice video is thrown away; nothing from it goes in.</li>
+<li>The real video has a different length, so the times on this page will move a little. The cards, the rules and the pace stay the same.</li></ol></div>
+<div class="box"><b>After (straight after the winner, or later)</b><ol><li>The outro: your verdict, best moment, biggest shock, who you would have bet on, what we do next (about 40 seconds).</li></ol></div>
+<div class="box"><b>What the edit can cut</b><br>Every YOUR CALL and REACT card says what the edit may trim (for example "trim to 4 s, or cut"). In total the edit can shorten your pauses by up to ${Math.round(S.cuttable)} seconds, so the video you post is about ${Math.round((S.total - S.cuttable * 0.5) / 60)} to ${Math.round(S.total / 60)} minutes.</div>
+
+<h2>The whole video</h2>
+${html}
+
+<h2>Everything the video needs (generations)</h2>
+<div class="box"><table><tr><th>What</th><th>How it is made</th><th>Count / time</th></tr>
+<tr><td>Island board, wheel, arrow, match card, line-ups, result, steal, window, Golden Boot, YOUR CALL cards</td><td>Coded (our style code, drawn by the computer)</td><td>about 2,300 pictures, about 55 min to draw (measured: 1.5 s a picture on this shared machine)</td></tr>
+<tr><td>3D moments</td><td>Our own 3D match (same engine as the game), filmed by the camera director</td><td>${S.slot3d} moments: ${Object.entries(S.slot3dByType).map(([k, v]) => `${v} ${k}`).join(", ")}</td></tr>
+<tr><td>Opening</td><td>Your premise line over a slow push across the island (coded), then the rules</td><td>20 s</td></tr>
+<tr><td>Music and sound</td><td>Our own game music (public/star/music, 11 original tracks) and the game's own sound effects (wheel ticks, kicks, net, crowd, whistles). Already mixed into the practice video. Nothing paid.</td><td>whole video</td></tr>
+<tr><td>Your voice and face</td><td>You: before (hook + rules), during (cards), after (outro)</td><td>${Math.round((S.liveTalk + S.separateTalk) / 60)} min of talking in total</td></tr>
+<tr><td>Render time</td><td>Measured on the practice war (17 Dec): all 176 3D clips at 960x540, 2 at a time on a shared machine, in about 2 hours. The full cut (475 screens) in about 25 minutes, the sound mix in about 25 minutes. 1080p would be about 4 times the 3D time (a guess, not measured).</td><td>about 3 hours from war to finished video at 720p</td></tr>
+<tr><td>AI or paid tools</td><td>None needed. AI could help with the thumbnail only (an image tool). Price not checked: we ask you first, we never spend.</td><td>0</td></tr></table></div>
+<p style="color:var(--dim);font-size:13px">Made ${new Date().toISOString().slice(0, 10)} from video/plan.mjs. Practice war only.</p>
+</main></body></html>`;
+fs.writeFileSync(path.join(OUT, "guide.html"), (CFG.guideWords || []).reduce((pg, [x, y]) => pg.split(x).join(y), page));
+console.log("guide", path.join(OUT, "guide.html"), rows.length, "rows");

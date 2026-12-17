@@ -21,7 +21,7 @@
 import { TIER_PROFILES, type Quality3d } from "../../three3d/quality";
 import type { Person3D } from "../../people3d";
 import { envFor, grassMaps, hTexture, preloadHdr, SKY_SCALE, type TimeOfDay } from "./assets";
-import { TODS, type TodLook } from "./tod";
+import { TODS, PERSON_ROUGH, PERSON_ENV, type TodLook } from "./tod";
 import { buildRealPitch, type RealPitch } from "./pitch";
 import { buildArena, type Arena, type ArenaColours } from "./arena";
 import { makeHPost, type HPost } from "./post";
@@ -127,6 +127,12 @@ export interface RealLookOptions {
    * was way too much"): bloom nearly off, half the contrast and vignette, a touch less saturation, half the LUT.
    */
   clean?: boolean;
+  /**
+   * The vivid look (Harry, 17 Dec 2026: "colours are dull"; "if people love this style we should have it in game"):
+   * stronger colour and contrast, brighter kits and a crowd in club colours. A named look, off by default: the UCL
+   * video uses it; in the game only on a test page (play3dH reads ?look=vivid on a /star-*-dev page).
+   */
+  vivid?: boolean;
 }
 
 /** Bright's grass: the look's own two mown shades, much lighter and a little fresher. */
@@ -173,7 +179,11 @@ export interface RealLook {
   dispose(): void;
 }
 
-/** Fabric and per-part sheen on a people3d body: rest-space knit bumps on the kit, shinier boots and skin. */
+/**
+ * Fabric and per-part sheen on a people3d body: rest-space knit bumps on the kit, shinier boots.
+ * 17 Dec 2026 (Harry: "the players being a bit too shiny"): cloth is matte with a soft sheen
+ * (a synthetic shirt 0.8, shorts 0.74), boots keep a little polish (0.38); skin takes PERSON_ROUGH.
+ */
 function fabric(m: any, on: boolean): void {
   // the human body has a list of materials
   if (Array.isArray(m)) { for (const x of m) fabric(x, on); return; }
@@ -193,9 +203,9 @@ if (uKit > 0.5) diffuseColor.rgb *= mix(0.74, 1.0, step(uFaceF.x - 0.04, vRest.y
   float hY = vRest.y;
   float isShirt = step(uLines.x, hY), isBoot = 1.0 - step(uLines.z, hY);
   float isShorts = step(uLines.y, hY) * (1.0 - isShirt);
-  roughnessFactor = mix(roughnessFactor, 0.62, isShirt * uKit);
-  roughnessFactor = mix(roughnessFactor, 0.48, isShorts * uKit);
-  roughnessFactor = mix(roughnessFactor, 0.26, isBoot * uKit);
+  roughnessFactor = mix(roughnessFactor, 0.8, isShirt * uKit);
+  roughnessFactor = mix(roughnessFactor, 0.74, isShorts * uKit);
+  roughnessFactor = mix(roughnessFactor, 0.38, isBoot * uKit);
 }`)
         .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
 {
@@ -313,6 +323,7 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
   }
   const arena: Arena | null = withArena ? buildArena(T, tier, { crowd: crowdTex, led: ledTex }, { colours: o.colours, merge: (bgu as any)?.mergeGeometries }) : null;
   if (arena) root.add(arena.group);
+  if (arena && o.vivid) arena.setVivid?.(true);
   // the crowd keeps a neutral, lifted shade under the baked light (lib/star/look/bakedLight.ts)
   arena?.group.traverse((x: any) => { if (x.name === "h-crowd" && x.material) x.material.userData.bakeNeutral = true; });
   // Texture pack Cartoon: the stadium in flat cel bands, its own colours, no photo textures. The crowd
@@ -519,6 +530,8 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
     dressPeople(people) {
       for (const p of people) {
         fabric(p.body.material as any, true);
+        // one roughness for every man (the ones a chance brings in later too, not only those there at the start)
+        { const raw = p.body.material as any; for (const m of Array.isArray(raw) ? raw : [raw]) if (m) { m.roughness = PERSON_ROUGH; m.metalness = 0; m.envMapIntensity = PERSON_ENV; } }
         // the baked light now, not up to 45 frames later in update(): each new man's shader was
         // built twice, once plain and again with the bake (a mid-chance compile; lag pass 3)
         baked?.apply(p.root);
@@ -546,7 +559,9 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
       });
       const cx = camera.position.x - fx, cz = camera.position.z - fz, cl = Math.hypot(cx, cz) || 1;
       rim.position.set(fx - (cx / cl) * 60, 14, fz - (cz / cl) * 60); rim.target.position.set(fx, 1, fz);
-      rim.intensity = (look.floods ? 1.1 : 0.7) * p.rim * (o.clean ? 0.3 : 1); // clean: no white sheen on the grass towards the camera
+      // 17 Dec 2026: 1.1 / 0.7 until then; the rim from behind the action laid a white sheen across the grass
+      // towards the camera and a shine on every man's edge (Harry: "the shine and reflections")
+      rim.intensity = (look.floods ? 0.6 : 0.45) * p.rim * (o.clean ? 0.3 : 1); // clean: no white sheen on the grass towards the camera
       let ci = 0;
       for (const c of contacts) {
         const r = c.p.root;
@@ -628,14 +643,16 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
       };
       // the goal end sits at the top of the screen, where the vignette is darkest: a lighter vignette in Real and Light
       const cleanG = (g: typeof g0) => (o.clean ? { ...g, bloom: g.bloom * 0.12, bloomThresh: Math.max(g.bloomThresh, 1.8), contrast: 1 + (g.contrast - 1) * 0.4, sat: g.sat * 0.94, vignette: g.vignette * 0.3, lutAmt: g.lutAmt * 0.5 } : g);
-      post.render(sc, camera, cleanG(spec ? packGrade(g0, spec.grade)
+      // vivid: richer colour (kits, grass, crowd), a firmer contrast curve, darks held down, little bloom or vignette
+      const vividG = (g: typeof g0) => (o.vivid ? { ...g, exposure: g.exposure * 1.06, sat: g.sat * 1.3, contrast: Math.max(1.1, 1 + (g.contrast - 1) * 1.25), bloom: g.bloom * 0.5, vignette: g.vignette * 0.4, lift: g.lift.map((v) => v * 0.6) as [number, number, number], lutAmt: g.lutAmt * 0.7 } : g);
+      post.render(sc, camera, vividG(cleanG(spec ? packGrade(g0, spec.grade)
         : pack === "real" ? { ...g0, vignette: g0.vignette * 0.5 }
         // Bright: a lighter picture, the darks lifted, a touch less contrast and vignette
         // Light: half of Bright's lift
         : light ? { ...g0, exposure: g0.exposure * 1.025, contrast: 1 + (g0.contrast - 1) * 0.88, tint: g0.tint.map((t) => 1 + (t - 1) * 0.7) as [number, number, number], lift: [g0.lift[0] + 0.005, g0.lift[1] + 0.006, g0.lift[2] + 0.006] as [number, number, number], vignette: g0.vignette * 0.45 }
         : bright ? { ...g0, exposure: g0.exposure * 1.05, contrast: 1 + (g0.contrast - 1) * 0.75, tint: g0.tint.map((t) => 1 + (t - 1) * 0.4) as [number, number, number], lift: [g0.lift[0] + 0.01, g0.lift[1] + 0.012, g0.lift[2] + 0.012] as [number, number, number], vignette: g0.vignette * 0.4 }
         // Cartoon: no broadcast grade (no colour LUT, curve, tint or vignette); clean bright colours
-        : { ...g0, exposure: g0.exposure, bloom: g0.bloom * 0.3, contrast: 1, sat: 1.12, tint: [1, 1, 1] as [number, number, number], lift: [0, 0, 0] as [number, number, number], vignette: 0, lutAmt: 0, sharpen: 0 }));
+        : { ...g0, exposure: g0.exposure, bloom: g0.bloom * 0.3, contrast: 1, sat: 1.12, tint: [1, 1, 1] as [number, number, number], lift: [0, 0, 0] as [number, number, number], vignette: 0, lutAmt: 0, sharpen: 0 })));
       renderer.shadowMap.autoUpdate = true;
       // dev builds: the look-tuner re-draws this same frame after turning a dial
       if (!last) {

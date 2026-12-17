@@ -453,3 +453,7 @@ KEYED = {name: (dur, loop, steady(fn), meta) for name, (dur, loop, fn, meta) in 
 # the four Star Pass celebrations (keyed_celebs.py, 25 Oct 2026)
 from keyed_celebs import CELEB_KEYED  # noqa: E402
 KEYED.update({name: (dur, loop, steady(fn, **rates), meta) for name, (dur, loop, fn, meta, rates) in CELEB_KEYED.items()})
+
+# the overhead kick and the referee's card (keyed_moves.py, 17 Dec 2026: the UCL video's move library, shared)
+from keyed_moves import MOVES_KEYED  # noqa: E402
+KEYED.update({name: (dur, loop, steady(fn, **rates), meta) for name, (dur, loop, fn, meta, rates) in MOVES_KEYED.items()})
