@@ -71,6 +71,22 @@ function dress(tr, ev, spec) {
 }
 
 // the jobs
+// VAR / injury / yellow (moments.mjs incidents) -> the generator's own types: var, injury, yellow (17 Dec 2026).
+// var: the goal it checks (same finish), and the decision is always "goal" (the engine never rules one out).
+// yellow: like a red, the booked man is the "def" side's villain. injury: the generator picks the victim by position.
+const REASON = { offside: "Possible offside", handball: "Possible handball", foul_in_build_up: "Possible foul in the build-up", penalty_review: "Possible handball" };
+function incidentMoment(ev, m) {
+  if (m.type === "var_check") { const goal = ev.moments.find(x => x.type === "goal" && x.min === m.min && x.name === m.name) || {};
+    return { ...goal, type: "var", finish: goal.finish, side: m.side, name: m.name, min: m.min }; }
+  if (m.type === "yellow_bad_tackle") return { ...m, type: "red" };   // sides as a red; the type goes back to yellow below
+  return { ...m, type: m.kind3d, name: undefined, side: m.side };
+}
+function incidentSpec(ev, m, spec) {
+  if (m.type === "var_check") return { ...spec, type: "var", decision: "goal", reason: REASON[m.check] || "Possible offside" };
+  if (m.type === "yellow_bad_tackle") return { ...spec, type: "yellow", finish: undefined };
+  if (m.type === "injury") return { ...spec, type: "injury", finish: undefined };
+  return spec;
+}
 const jobs = [];
 const segs = plan.segments.filter(s => s.kind === "slot3d");
 for (const sg of segs) {
@@ -91,7 +107,7 @@ for (const sg of segs) {
   }
   const m = ev.moments.find(x => `${g}|${x.type}|${x.min}|${x.name}` === sl.key);
   const id = `g${g}-${sl.type}-${sl.min}-${slug(sl.name?.split(" ").at(-1))}`;
-  jobs.push({ id, slot: sg.id, key: sl.key, part: 0, parts: 1, dur: sg.dur, replay: sl.replay, ev, spec: specFromMoment(ev, m, clubs, { id }) });
+  jobs.push({ id, slot: sg.id, key: sl.key, part: 0, parts: 1, dur: sg.dur, replay: sl.replay, ev, spec: incidentSpec(ev, m, specFromMoment(ev, m.kind3d ? incidentMoment(ev, m) : m, clubs, { id })) });
 }
 fs.writeFileSync(`${OUT}/jobs.json`, JSON.stringify(jobs.map(({ ev, ...j }) => j), null, 1));
 console.log(`${jobs.length} jobs for ${segs.length} slots, ${segs.reduce((a, s) => a + s.dur, 0).toFixed(0)} s on screen`);
@@ -110,14 +126,20 @@ const NET = { used: 0, seen: 0, lastGame: {} };
 function windowsFor(tr, j, seed) {
   const film = shotsFor(tr, { fps: FPS, seed });
   const live = film.segments.find(s => s.name === "live"), rep = film.segments.find(s => s.name === "replay1");
+  const vc = film.segments.find(s => s.name === "var_check"), vr = film.segments.find(s => s.name === "var_review");
+  if (j.spec.type === "var" && vc && vr) {   // VAR: the ref's hand to his ear, the run to the monitor, the review, the signal (the director's own VAR shots)
+    const n = Math.round(j.dur * FPS), Lc = vc.frames.length, f0 = Lc + Math.max(0, Math.min(60, vr.frames.length - n));   // 2 s into the review: the ref at the monitor, then the signal
+    const out = [{ segs: "var_check,var_review", from: f0, to: Math.min(Lc + vr.frames.length, f0 + n), strike: Lc }];
+    return { out, endType: "var", live: vc, L: Lc, typeAt: () => "var", k: Lc };
+  }
   const beats = [...tr.beats].sort((a, b) => a.t - b.t);
-  const strike = beats.find(b => ["shot", "header"].includes(b.kind)) ?? beats.find(b => ["contact", "foul", "tackle"].includes(b.kind)) ?? beats[0];
+  const strike = j.spec.type === "var" ? beats.find(b => b.kind === "var_review") ?? beats[0] : beats.find(b => ["shot", "header"].includes(b.kind)) ?? beats.find(b => ["contact", "foul", "tackle"].includes(b.kind)) ?? beats[0];
   const card = beats.find(b => b.kind === "card");
   const idx = (frames, t) => { let k = frames.findIndex(f => f.t >= t); return k < 0 ? frames.length - 1 : k; };
   const liveDur = j.replay ? j.dur * 0.55 : j.dur;
   const n = Math.round(liveDur * FPS), L = live.frames.length;
   const k = idx(live.frames, strike.t);
-  let pre = j.spec.type === "red" ? 1.2 * FPS : j.spec.type === "shootout" ? Math.min(n - 1.4 * FPS, 1.8 * FPS) : Math.round(n * 0.55);
+  let pre = j.spec.type === "red" || j.spec.type === "var" ? 1.2 * FPS : j.spec.type === "shootout" ? Math.min(n - 1.4 * FPS, 1.8 * FPS) : Math.round(n * 0.55);
   let from = Math.max(0, Math.round(k - pre)), to = Math.min(L, from + n);
   if (card) to = Math.min(L, Math.max(to, idx(live.frames, card.t) + FPS));
   from = Math.max(0, Math.min(from, to - n));

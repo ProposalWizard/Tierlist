@@ -132,7 +132,7 @@ export function buildPlan(seed = 5001) {
       if (m.type === "goal") sc[m.side === "att" ? 0 : 1]++;
       if (m.type === "ownGoal") sc[m.side === "att" ? 0 : 1]++;
       const isGoal = m.type === "goal" || m.type === "ownGoal";
-      const dur = isGoal ? (!big && P.smallGoal ? P.smallGoal : P.goal) : m.type === "red" || m.type === "var_check" ? Math.max(4.5, P.other) : P.other;   // a red needs time for the card to show
+      const dur = isGoal ? (!big && P.smallGoal ? P.smallGoal : P.goal) : m.type === "var_check" ? 6 : m.type === "red" ? Math.max(4.5, P.other) : P.other;   // VAR: the review and the signal need 6 s   // a red needs time for the card to show
       const who = m.name ? sur(m.name) : "";
       const desc = m.type === "var_check" ? `VAR checks ${who}'s goal for ${NICE[m.check] || m.check}: it stands` : m.type === "injury" ? `${who} down injured (${NICE[m.finish] || m.finish}), ${m.outcome === "limps_off" ? "limps off" : "plays on"}`
         : m.type === "yellow_bad_tackle" ? `${who} booked (${NICE[m.finish] || m.finish}${m.on ? ` on ${sur(m.on)}` : ""})` : m.type === "red" ? `${who} sent off (${NICE[m.finish] || m.finish})` : m.type === "save" ? `${sur(m.by || "keeper")} denies ${who} (${NICE[m.finish] || m.finish})`
