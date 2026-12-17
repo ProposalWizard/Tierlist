@@ -204,12 +204,19 @@ async function liveRenderer() {
   await page.goto("file://" + path.join(here, "page.html"));
   const cdp = await page.context().newCDPSession(page);
   const shot = async () => Buffer.from((await cdp.send("Page.captureScreenshot", { format: "jpeg", quality: 90, optimizeForSpeed: true })).data, "base64");
+  // the sea floor, waves and foam pictures (A, W, F0, F1) are the same for every map screen: photograph them once
+  const SEA = {};
   async function bake() {
-    const n = await page.evaluate(() => window.bakeCount()); if (!n) return; const urls = [];
-    for (let i = 0; i < n; i++) { const step = await page.evaluate(i => window.bakePrep(i), i), jpg = step === "A";
+    const n = await page.evaluate(() => window.bakeCount()); if (!n) return;
+    const steps = await page.evaluate(() => window.bakeSteps()), urls = [];
+    for (let i = 0; i < n; i++) { const step = steps[i], keep = ["A", "W", "F0", "F1"].includes(step);
+      if (keep && SEA[step] && i > 0) { urls.push(SEA[step]); continue; }
+      await page.evaluate(i => window.bakePrep(i), i);
+      if (keep && SEA[step]) { urls.push(SEA[step]); continue; }
+      const jpg = step === "A";
       await cdp.send("Emulation.setDefaultBackgroundColorOverride", jpg ? {} : { color: { r: 0, g: 0, b: 0, a: 0 } });
       const { data } = await cdp.send("Page.captureScreenshot", { format: jpg ? "jpeg" : "png", quality: jpg ? 92 : undefined, optimizeForSpeed: true, clip: { x: 0, y: 0, width: 1920, height: 1080, scale: 1.4 } });
-      urls.push(`data:image/${jpg ? "jpeg" : "png"};base64,${data}`); }
+      const u = `data:image/${jpg ? "jpeg" : "png"};base64,${data}`; if (keep) SEA[step] = u; urls.push(u); }
     await cdp.send("Emulation.setDefaultBackgroundColorOverride", {});
     await page.evaluate(u => window.bakeApply(u), urls);
   }
@@ -227,7 +234,7 @@ async function liveRenderer() {
       let vf = `eq=gamma=${LGAM[s.kind] ?? 1}:saturation=${LGAM[s.kind] ? 0.9 : 1}:contrast=${LGAM[s.kind] ? 1.08 : 1}`;
       if (s.kind === "call" || s.kind === "react") vf += `,drawtext=fontfile=${FONT}:text='%{eif\\:max(1\\,ceil(${s.dur}-t))\\:d}':fontsize=64:fontcolor=white:x=1187-text_w/2:y=620-text_h/2`;
       if (o.fresh) vf += ",fade=t=in:st=0:d=0.12:color=white";
-      const ff = spawn("nice", ["-n", "10", "ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", "30", "-c:v", "mjpeg", "-i", "-", "-vf", vf + ",format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "25", "-r", "30", "-threads", "2", "-an", tmp], { stdio: ["pipe", "inherit", "inherit"] });
+      const ff = spawn("nice", ["-n", "10", "ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", "30", "-c:v", "mjpeg", "-i", "-", "-vf", vf + ",scale=1280:720,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "25", "-r", "30", "-threads", "2", "-an", tmp], { stdio: ["pipe", "inherit", "inherit"] });
       const N = Math.max(1, Math.round(s.dur * 30)); let done = 0;
       for (let p = 0; p < parts.length; p++) { const [d, dur] = parts[p];
         const F = p === parts.length - 1 ? N - done : Math.round(dur * 30);
