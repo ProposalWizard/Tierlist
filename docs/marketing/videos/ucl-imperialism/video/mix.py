@@ -92,5 +92,7 @@ peak = float(np.max(np.abs(mix))); mix /= max(1.0, peak / 0.89)   # no clipping
 print(f"{T:.1f} s, peak before limit {peak:.2f}, effects files {len(_cache)}")
 p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-i", f"{FO}/silent.mp4",
                       "-map", "1:v", "-map", "0:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-ac", "2", "-shortest", "-movflags", "+faststart", f"{FO}/practice-full.mp4"], stdin=subprocess.PIPE)
-p.stdin.write(mix.tobytes()); p.stdin.close(); p.wait()
+try: p.stdin.write(mix.tobytes()); p.stdin.close()
+except BrokenPipeError: pass   # -shortest: ffmpeg stops reading once the picture ends (the mix is a few ms longer)
+p.wait()
 print("wrote", f"{FO}/practice-full.mp4", os.path.getsize(f"{FO}/practice-full.mp4") // 2**20, "MB")

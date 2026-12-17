@@ -134,12 +134,12 @@ ${html}
 
 <h2>Everything the video needs (generations)</h2>
 <div class="box"><table><tr><th>What</th><th>How it is made</th><th>Count / time</th></tr>
-<tr><td>Island board, wheel, arrow, match card, line-ups, result, steal, window, Golden Boot, YOUR CALL cards</td><td>Coded (our style code, drawn by the computer)</td><td>about 900 pictures, 10 to 15 min to draw</td></tr>
+<tr><td>Island board, wheel, arrow, match card, line-ups, result, steal, window, Golden Boot, YOUR CALL cards</td><td>Coded (our style code, drawn by the computer)</td><td>about 2,300 pictures, about 55 min to draw (measured: 1.5 s a picture on this shared machine)</td></tr>
 <tr><td>3D moments</td><td>Our own 3D match (same engine as the game), filmed by the camera director</td><td>${S.slot3d} moments: ${Object.entries(S.slot3dByType).map(([k, v]) => `${v} ${k}`).join(", ")}</td></tr>
 <tr><td>Opening</td><td>Your premise line over a slow push across the island (coded), then the rules</td><td>20 s</td></tr>
 <tr><td>Music and sound</td><td>Our own game music (public/star/music, 11 original tracks) and the game's own sound effects (wheel ticks, kicks, net, crowd, whistles). Already mixed into the practice video. Nothing paid.</td><td>whole video</td></tr>
 <tr><td>Your voice and face</td><td>You: before (hook + rules), during (cards), after (outro)</td><td>${Math.round((S.liveTalk + S.separateTalk) / 60)} min of talking in total</td></tr>
-<tr><td>Render time, final 1080p</td><td>3D: measured 0.5 to 0.6 s a picture at 960x540 (this machine, shared). 1080p has 4 times the pixels: about 2 s a picture (a guess, not measured). Footage: every slot plus 1 s either side, plus replays in the last games: about 960 s, at 30 a second = about 29,000 pictures.</td><td>about 16 hours on one worker, about 5 to 6 hours with 4 at once. Rendering at 960x540 and scaling up: about 1.5 hours. Coded screens: about 15 min.</td></tr>
+<tr><td>Render time</td><td>Measured on the practice war (17 Dec): all 176 3D clips at 960x540, 2 at a time on a shared machine, in about 2 hours. The full cut (475 screens) in about 25 minutes, the sound mix in about 25 minutes. 1080p would be about 4 times the 3D time (a guess, not measured).</td><td>about 3 hours from war to finished video at 720p</td></tr>
 <tr><td>AI or paid tools</td><td>None needed. AI could help with the thumbnail only (an image tool). Price not checked: we ask you first, we never spend.</td><td>0</td></tr></table></div>
 <p style="color:var(--dim);font-size:13px">Made ${new Date().toISOString().slice(0, 10)} from video/plan.mjs. Practice war only.</p>
 </main></body></html>`;
