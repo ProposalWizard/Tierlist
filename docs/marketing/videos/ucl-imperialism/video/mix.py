@@ -93,7 +93,9 @@ print(f"{T:.1f} s, peak before limit {peak:.2f}, effects files {len(_cache)}")
 db = lambda a, b: 10 * np.log10(np.mean(mix[int(a * SR): int(b * SR)] ** 2) + 1e-12)
 print("loudness (dB): opening %.1f | middle %.1f | outro %.1f" % (db(0, 116), db(635, 845), db(T - 50, T)))
 if os.environ.get("MIX_ONLY"): raise SystemExit   # measure the levels without writing the film
-p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-i", f"{FO}/silent.mp4",
+# the picture: silent.mp4, or straight from the segment list (the live cut skips silent.mp4 to save ~0.4 GB of disk)
+VIDEO_IN = ["-i", f"{FO}/silent.mp4"] if os.path.exists(f"{FO}/silent.mp4") else ["-f", "concat", "-safe", "0", "-i", f"{FO}/segs/all.txt"]
+p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", *VIDEO_IN,
                       "-map", "1:v", "-map", "0:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-ac", "2", "-shortest", "-movflags", "+faststart", f"{FO}/practice-full.mp4"], stdin=subprocess.PIPE)
 try: p.stdin.write(mix.tobytes()); p.stdin.close()
 except BrokenPipeError: pass   # -shortest: ffmpeg stops reading once the picture ends (the mix is a few ms longer)

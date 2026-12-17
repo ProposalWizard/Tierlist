@@ -15,14 +15,17 @@ function seaMove(root) {   // the sea is alive: waves drift, foam rings run, the
   root.querySelectorAll(".sea-c").forEach(p => ani(p, [{ strokeDashoffset: "0px" }, { strokeDashoffset: "-192px" }], { duration: 4000, iterations: Infinity, easing: "linear" }));
   root.querySelectorAll(".sea-g").forEach(g => ani(g, [{ opacity: 0.35 }, { opacity: 1 }], { duration: 700, iterations: Infinity, direction: "alternate", easing: "ease-in-out" }));
 }
+let CUR_DUR = 0;
 const HUDRE = /left:(36px;top:(28|846)px|500px;top:24px|460px;top:24px|1594px;top:28px)/;
 // the island in a camera: cam holds the map (it can push in and pull back), the HUD sits on top and never zooms
 function mapCam(stage, m, o = {}) {
   useScene(m); if (o.flood) S.flood = o.flood;
-  const cam = html(stage, `<div class="fill" style="transform-origin:960px 540px"></div>`);
+  const rig = html(stage, `<div class="fill" style="transform-origin:960px 540px"></div>`);   // a slow constant drift (1.5% a second) under every push: the map is never a dead still
+  o.dur ??= CUR_DUR; if (o.dur) ani(rig, [{ transform: "scale(1)" }, { transform: `scale(${(1 + Math.min(0.015 * o.dur, 0.07)).toFixed(4)})` }], { duration: o.dur * 1000, easing: "linear" });
+  const cam = html(rig, `<div class="fill" style="transform-origin:960px 540px"></div>`);
   boardU(cam, "B2", { water: 1 }); S.flood = null;
   const hud = [...cam.children].filter(el => HUDRE.test(el.getAttribute("style") || ""));
-  hud.forEach(el => stage.appendChild(el));
+  hud.forEach(el => stage.appendChild(el));   // (the HUD never zooms)
   if (o.noArrow !== false) [...cam.querySelectorAll("svg")].filter(s => s.querySelector("#arS")).forEach(s => s.remove());
   if (o.hud === false) hud.forEach(el => el.remove());
   else if (o.hud === "game") hud.filter(el => !/left:36px;top:28px/.test(el.getAttribute("style"))).forEach(el => el.remove());
@@ -37,7 +40,8 @@ function push(cam, dur, x, y, z = 1.35, a = 0.35, b = 0.8) {
 }
 const drift = (cam, dur, dx = 30, z = 1.04) => ani(cam, [{ transform: "translate(0px,0px) scale(1)" }, { transform: `translate(${dx}px,-10px) scale(${z})` }], { duration: dur * 1000, easing: "ease-in-out" });
 function pill(stage, head, body, at = 0.15) {   // the lower-third caption: the map stays, the words come to it
-  const el = html(stage, `<div class="abs" style="left:300px;top:850px;width:1000px;display:flex;justify-content:center"><div style="${glassU};position:relative;padding:16px 34px 20px;border-radius:40px;display:flex;align-items:center;gap:22px;max-width:1000px;overflow:hidden">
+  const tall = head && head.length > 16;   // a long head (the title) sits above its line, not beside it
+  const el = html(stage, `<div class="abs" style="left:300px;top:${tall ? 800 : 850}px;width:1000px;display:flex;justify-content:center"><div style="${glassU};position:relative;padding:16px 34px 20px;border-radius:40px;display:flex;${tall ? "flex-direction:column;gap:10px" : "gap:22px"};align-items:center;max-width:1000px;overflow:hidden">
     ${head ? `<span style="font-weight:900;font-size:34px;letter-spacing:4px;color:${UC.deep};background:#ffd84a;padding:2px 18px;border-radius:24px;white-space:nowrap">${head}</span>` : ""}<span style="font-weight:800;font-size:${(body || "").length > 60 ? 30 : 36}px;line-height:1.15">${body || ""}</span>${prismLine(4)}</div></div>`);
   ani(el, [{ opacity: 0, transform: "translateY(60px)" }, { opacity: 1, transform: "translateY(0px)" }], { duration: 380, delay: at * 1000, easing: BACK });
   return el;
@@ -69,17 +73,21 @@ const BK = ["bk-x", "bk-up", "bk-bg", "bk-sea", "bk-w", "bk-g", "bk-fc", "bk-isl
 const bakeCss = () => { if (document.getElementById("bkcss")) return; const st = document.createElement("style"); st.id = "bkcss";
   const show = (step, sel) => `html[data-bake="${step}"] ${sel}{visibility:visible!important}`;
   st.textContent = `html[data-bake],html[data-bake] body,html[data-bake] .bk-up{background:transparent!important}html[data-bake] .bk-up,html[data-bake] .bk-up *{visibility:hidden}html[data-bake] :is(mask,clipPath,defs),html[data-bake] :is(mask,clipPath,defs) *{visibility:visible!important}`
-    + show("A", ".bk-bg") + show("A", ".bk-bg *") + show("A", ".bk-sea") + show("A", ".bk-sea *") + `html[data-bake="A"] .bk-sea :is(.bk-w,.bk-g,.bk-fc),html[data-bake="A"] .bk-sea :is(.bk-w,.bk-g,.bk-fc) *{visibility:hidden!important}`
-    + show("W", ".bk-w") + show("W", ".bk-w *") + show("G", ".bk-g") + show("G", ".bk-g *") + show("C", ".bk-c") + show("C", ".bk-c *")
+    + show("A", ".bk-bg") + show("A", ".bk-bg *") + show("A", ".bk-sea") + show("A", ".bk-sea *") + `html[data-bake="A"] .bk-sea :is(.bk-w,.bk-fc),html[data-bake="A"] .bk-sea :is(.bk-w,.bk-fc) *{visibility:hidden!important}`
+    + show("W", ".bk-w") + show("W", ".bk-w *") + show("G", ".bk-g") + show("G", ".bk-g *") + show("C", ".bk-c") + show("C", ".bk-c *") + show("F0", ".bk-fc") + show("F0", ".bk-fc *") + show("F1", ".bk-fc") + show("F1", ".bk-fc *")
     + `html[data-bake^="B"] .bk-isl,html[data-bake^="B"] .bk-isl *{visibility:visible!important}`;
   document.head.appendChild(st); };
 function bakeable(cam, o = {}) {
   const persp = [...cam.children].find(el => /perspective:/.test(el.getAttribute("style") || "")); if (!persp) return;
   BAKE = { cam, persp, bg: cam.firstElementChild, flood: o.flood || [], onB: o.onB };
 }
-window.bakeCount = () => { const B = BAKE; if (!B) return 0;
-  B.steps = ["A", "W", "G", "C", "B0", ...B.flood.map((_, i) => "B" + (i + 1))]; return B.steps.length; };
+window.bakeCount = () => { const B = BAKE; if (!B) return 0; if (B.flat) return (B.steps = ["F"]).length;
+  B.steps = ["A", "W", "C", "F0", "F1", "B0", ...B.flood.map((_, i) => "B" + (i + 1))]; return B.steps.length; };
 window.bakePrep = i => { const B = BAKE, step = B.steps[i]; bakeCss();
+  if (B.flat) { const stage = B.cam.parentElement; for (let e = stage; e && e !== document.body; e = e.parentElement) e.classList.add("bk-up");
+    B.still = [...B.cam.children].filter(el => !el.getAnimations({ subtree: true }).length && !el.querySelector(".lv") && !el.classList.contains("lv"));
+    B.still.forEach(el => el.classList.add("bk-c")); document.documentElement.dataset.bake = "C";
+    return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(step)))); }
   if (i === 0) { const stage = B.cam.parentElement; stage.classList.add("bk-up");
     for (let e = stage.parentElement; e && e !== document.body; e = e.parentElement) e.classList.add("bk-up");
     B.bg.classList.add("bk-bg");
@@ -92,25 +100,26 @@ window.bakePrep = i => { const B = BAKE, step = B.steps[i]; bakeCss();
     B.over = [...B.cam.children].find(el => el !== B.persp && el !== B.bg && el.querySelector("[data-l]"));
     B.still = B.over ? [...B.over.children].filter(el => !el.getAnimations({ subtree: true }).length) : [];
     B.still.forEach(el => el.classList.add("bk-c")); }
+  if (step[0] === "F") B.sea?.querySelectorAll(".bk-fc, .bk-fc *").forEach(el => el.getAnimations().forEach(a => { a.currentTime = step === "F1" ? a.effect.getTiming().duration / 2 : 0; }));   // the foam and surf at two phases of their dash crawl
   if (step[0] === "B") { const k = +step.slice(1); B.flood.slice(0, k).flat().forEach(l => B.persp.querySelectorAll(`path[data-l="${l}"][data-to]`).forEach(p => { p.setAttribute("fill", p.dataset.to); p.setAttribute("stroke", p.dataset.to); })); }
   document.documentElement.dataset.bake = step;
   return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(step))));
 };
 window.bakeApply = urls => { const B = BAKE; delete document.documentElement.dataset.bake;
   const img = u => { const el = document.createElement("img"); el.src = u; el.className = "abs"; el.style.cssText = "left:0;top:0;width:1920px;height:1080px"; return el; };
-  const [uA, uW, uG, uC, ...uB] = urls;
-  const a = img(uA), w = img(uW), g = img(uG), c = img(uC); B.cam.replaceChild(a, B.bg); a.after(w); w.after(g);
+  if (B.flat) { const f = img(urls[0]); B.cam.prepend(f); B.still.forEach(el => el.remove());
+    document.querySelectorAll(BK.map(k => "." + k).join(",")).forEach(el => el.classList.remove(...BK)); BAKE = null; return f.decode(); }
+  const [uA, uW, uC, uF0, uF1, ...uB] = urls;
+  const a = img(uA), w = img(uW), c = img(uC), f0 = img(uF0), f1 = img(uF1); B.cam.replaceChild(a, B.bg); a.after(w); w.after(f0); f0.after(f1);
+  ani(f1, [{ opacity: 0 }, { opacity: 1 }], { duration: 900, iterations: Infinity, direction: "alternate", easing: "ease-in-out" });   // the foam shimmers between two phases of its crawl (pictures: speed)
   ani(w, [{ transform: "translate(-30px,8px)" }, { transform: "translate(40px,-14px)" }], { duration: 1900, iterations: Infinity, direction: "alternate", easing: "ease-in-out" });
-  ani(g, [{ opacity: 0.35 }, { opacity: 1 }], { duration: 700, iterations: Infinity, direction: "alternate", easing: "ease-in-out" });
   B.layers.forEach(el => el !== B.sea && el.remove());
-  if (B.sea) { const keep = new Set(B.sea.querySelectorAll(".bk-fc"));   // keep only the crawling foam and surf; the rest is in A, W and G
-    const walk = el => [...el.children].forEach(ch => { if (keep.has(ch) || ch.tagName === "defs") return; if ([...keep].some(k => ch.contains(k))) walk(ch); else ch.remove(); }); walk(B.sea);
-    B.sea.querySelectorAll("[mask]").forEach(el => el.removeAttribute("mask")); }
+  if (B.sea) { B.sea.getAnimations({ subtree: true }).forEach(x => x.cancel()); B.sea.remove(); }   // the whole sea is pictures now: A, W, G, F0, F1
   const bs = uB.map(img); let at = B.persp; for (const b of bs) { at.after(b); at = b; }
   if (B.over) { B.still.forEach(el => el.remove()); B.over.prepend(c); }
   document.querySelectorAll(BK.map(k => "." + k).join(",")).forEach(el => el.classList.remove(...BK));
   B.onB?.(bs); BAKE = null;
-  return Promise.all([a, w, g, c, ...bs].map(i => i.decode()));
+  return Promise.all([a, w, c, f0, f1, ...bs].map(i => i.decode()));
 };
 
 // ---------------------------------------------------------------- the screens
@@ -207,5 +216,81 @@ LIVE.steal = (stage, d) => {
   const tb = cam.querySelector(`div[data-l="${d.toLand}"]`); if (tb) ani(tb, [{ transform: "scale(1)" }, { transform: "scale(1.4)" }, { transform: "scale(1)" }], { duration: 500, delay: T * 0.86, easing: BACK });
   pill(stage, "STEAL", `${NM(d.winner)} take ${surn(d.name)} from ${NM(d.loser)}`, 0.1);
 };
+// ---------------------------------------------------------------- the rest of the film (17 Dec, the full live build)
+// an explainer beat ON the map: a push to the land it is about (or a slow drift), a caption pill, a badge that pulses
+LIVE.note = (stage, d) => {
+  const { cam, pos } = mapCam(stage, d.snap, { hud: d.hud ?? false });
+  const f = d.focus != null ? pos(d.focus) : null;
+  if (f) push(cam, d.dur, f.x, f.y, d.zoom || 1.3, 0.35, 0.85); else drift(cam, d.dur, d.dx ?? -30, 1.05);
+  if (d.pulse != null && pos(d.pulse)) { const p = pos(d.pulse), b = cam.querySelector(`div[data-l="${d.pulse}"]`);
+    if (b) ani(b, [{ transform: "scale(1)" }, { transform: "scale(1.35) translateY(-10px)", offset: 0.5 }, { transform: "scale(1)" }], { duration: 900, iterations: Infinity, easing: "ease-in-out" });
+    const ring = html(cam, `<div class="abs" style="left:${p.x - 100}px;top:${p.y - 100}px;width:200px;height:200px;border-radius:50%;border:8px solid #ffd84a;box-shadow:0 0 40px #ff9a3c"></div>`);
+    ani(ring, [{ opacity: 0.9, transform: "scale(.6)" }, { opacity: 0, transform: "scale(1.5)" }], { duration: 900, iterations: Infinity, easing: "ease-out" }); }
+  if (d.big != null) { const b = html(stage, `<div class="abs" style="left:660px;top:${d.bigTop ?? 150}px;width:600px;height:600px;display:flex;align-items:center;justify-content:center">${big(d.big, 520)}</div>`);
+    ani(b, [{ opacity: 0, transform: "scale(.2) rotate(-20deg)" }, { opacity: 1, transform: "scale(1.08) rotate(3deg)", offset: 0.6 }, { opacity: 1, transform: "scale(1) rotate(0deg)" }], { duration: 700, delay: 300, easing: EOC }); }
+  if (d.head || d.body) pill(stage, d.head, d.body, d.pillAt ?? 0.2);
+};
+// the rules: on the map, a caption each; THE WHEEL spins the wheel over the map (never lands: no spoiler)
+LIVE.rule = (stage, d) => {
+  if (/WHEEL/.test(d.head)) { const { cam } = mapCam(stage, d.snap, { hud: false }); drift(cam, d.dur, -30, 1.05); LIVE.wheel(stage, { ...d, overMap: cam, noLand: true }); pill(stage, d.head, d.body, 0.2); return; }
+  LIVE.note(stage, { ...d, focus: d.snap.targetLand, pulse: d.snap.fromLand });
+};
+// the recap: one picture of the island per milestone, each with its own small push
+LIVE.recap = (stage, d) => { const { cam } = mapCam(stage, d.snap, { hud: "game" }); drift(cam, d.dur, d.dx ?? 30, 1.08); };
+// the champion: the island in one colour, the badge lands on it
+LIVE.winner = (stage, d) => LIVE.note(stage, { ...d, big: d.champion, head: d.head, body: d.body, pillAt: 0.9 });
+
+// ---- flat screens (the match card, the line-ups, the result, the window, the boot, YOUR CALL / REACT): the agreed
+// stills, made live: the backdrop is baked once and pushes in slowly; each block of content comes in on its own.
+// d.backdrop === "map": the same card over the island instead of the stadium (Harry may want that; no rebuild needed)
+function flat(stage, d, draw) {
+  const rig = html(stage, `<div class="fill" style="transform-origin:960px 540px"></div>`);
+  let cam = rig;
+  if (d.backdrop === "map" && d.snap) {
+    const m = mapCam(rig, d.snap, { hud: false }); drift(m.cam, d.dur, 20, 1.04);
+    html(rig, `<div class="fill" style="background:rgba(3,12,60,.45)"></div>`);
+    cam = html(rig, `<div class="fill"></div>`); draw(cam);
+    [...cam.children].filter(el => el.classList.contains("fill")).forEach(el => el.remove());   // the card's own backdrop goes; the island shows through
+  } else { draw(cam); ani(rig, [{ transform: "scale(1)" }, { transform: `scale(${(1 + Math.min(0.08, 0.012 * d.dur)).toFixed(4)})` }], { duration: d.dur * 1000, easing: "ease-out" }); BAKE = { flat: true, cam }; }
+  const content = [...cam.children].filter(el => !el.classList.contains("fill"));
+  return { rig, cam, content };
+}
+function stagger(els, at = 0.15, gap = 0.12, dy = 50) { els.forEach((el, i) => slideIn(el, at + i * gap, 0, dy, 420)); }
+LIVE.card = (stage, d) => { const { content } = flat(stage, d, c => scrCard(c, d)); stagger(content, 0.1, 0.1); };
+LIVE.lineup = (stage, d) => { const { content } = flat(stage, d, c => scrLineup(c, d)); stagger(content, 0.1, 0.08); };
+LIVE.window = (stage, d) => { const { content } = flat(stage, d, c => scrWindow(c, d));
+  content.forEach(el => { const rows = [...el.children].filter(r => r.tagName === "DIV"); if (rows.length > 2) stagger(rows, 0.3, Math.min(0.5, (d.dur * 0.5) / rows.length), 0); else slideIn(el, 0.1); });
+  content.forEach(el => [...el.children].filter(r => r.tagName === "DIV").forEach(r => { r.style.transform = "translateX(0)"; r.getAnimations().forEach(a => a.effect.setKeyframes([{ opacity: 0, transform: "translateX(-120px)" }, { opacity: 1, transform: "translateX(0px)" }])); })); };
+LIVE.boot = (stage, d) => { const { content } = flat(stage, d, c => scrBoot(c, d));
+  content.forEach(el => { const rows = [...el.children].filter(r => r.tagName === "DIV"); if (rows.length > 1) rows.reverse().forEach((r, i) => slideIn(r, 0.3 + i * 0.45, 160, 0, 450)); else slideIn(el, 0.1); }); };
+// the result: the panels come in, the score counts up goal by goal in minute order, OUT slams on
+LIVE.result = (stage, d) => {
+  const { content } = flat(stage, d, c => scrResult(c, d)); stagger(content.filter(el => !/OUT<\/div>|ARE|HOLD ON/.test(el.outerHTML.slice(0, 600)) || el.querySelector("[style*='font-size:170px']")), 0.05, 0.12);
+  const sc = [...stage.querySelectorAll("div")].find(el => /font-size:170px/.test(el.getAttribute("style") || ""));
+  const goals = (d.scorers || []).slice().sort((a, b) => a.min - b.min), G = goals.length, t0 = 0.6, gap = Math.min(0.55, (d.dur * 0.45) / Math.max(1, G));
+  if (sc) { sc.classList.add("lv"); let last = "";
+    TICKS.push(t => { let a = 0, b = 0; goals.forEach((g, i) => { if (t >= t0 + i * gap) g.side === "att" ? a++ : b++; }); const txt = t >= t0 + G * gap ? `${d.score[0]}-${d.score[1]}` : `${a}-${b}`; if (txt !== last) { sc.textContent = txt; last = txt; } });
+    goals.forEach((g, i) => ani(sc, [{ transform: "scale(1)" }, { transform: "scale(1.25)" }, { transform: "scale(1)" }], { duration: 260, delay: (t0 + i * gap) * 1000, easing: "ease-out", composite: "add" })); }
+  const T = (t0 + G * gap + 0.25) * 1000;
+  [...stage.querySelectorAll("div")].filter(el => /font-size:92px/.test(el.getAttribute("style") || "")).forEach(el => ani(el, [{ opacity: 0, transform: "rotate(-6deg) scale(2.4)" }, { opacity: 1, transform: "rotate(-6deg) scale(1)" }], { duration: 260, delay: T, easing: "cubic-bezier(.5,0,.75,0)" }));
+  [...stage.querySelectorAll("div")].filter(el => /font-size:46px;letter-spacing:4px/.test(el.getAttribute("style") || "")).forEach(el => slideIn(el, T / 1000 + 0.2, 0, 40));
+};
+// YOUR CALL / REACT / OUTRO: Harry's face is the screen; the placeholder breathes, the label slams, the prompt slides up
+LIVE.call = (stage, d) => {
+  const { rig } = flat(stage, d, c => scrCall(c, d)); BAKE = null;
+  const kids = [...rig.children];
+  if (kids[0]) ani(kids[0], [{ transform: "scale(1)" }, { transform: "scale(1.06)" }], { duration: d.dur * 1000, easing: "linear" });
+  if (d.label) kids.forEach(el => { const s = el.querySelector("div"); if (s && /^(REACT|YOUR CALL)$/.test(s.textContent)) s.textContent = d.label; });
+  kids.slice(1).forEach((el, i) => { const st = el.getAttribute("style") || "";
+    if (/top:96px/.test(st)) ani(el, [{ opacity: 0, transform: "scale(2)" }, { opacity: 1, transform: "scale(1)" }], { duration: 300, delay: 150, easing: "cubic-bezier(.5,0,.75,0)" });
+    else if (/top:830px/.test(st)) slideIn(el, 0.4, 0, 80);
+    else if (/right:40px/.test(st)) slideIn(el, 0.3, 80, 0);
+    else if (/border-radius:50%/.test(st)) ani(el, [{ transform: "scale(1)" }, { transform: "scale(1.08)" }], { duration: 500, iterations: Infinity, direction: "alternate", easing: "ease-in-out" });
+    else slideIn(el, 0.1, 0, 20); });
+};
+
 window.LIVE = LIVE;
-SCR.live = (stage, d) => { document.getAnimations().forEach(a => a.cancel()); TICKS = []; BAKE = null; window.LOOK3 = true; LIVE[d.kind](stage, d); };
+// the glass panels' backdrop blur is redrawn every frame the picture under them moves: in the live video they go
+// without it (their own colour is 62-85% solid, so they read the same) - the biggest single cost per frame
+const noBlur = () => { if (document.getElementById("nobl")) return; const st = document.createElement("style"); st.id = "nobl"; st.textContent = `[style*="backdrop-filter"]{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}`; document.head.appendChild(st); };
+SCR.live = (stage, d) => { noBlur(); document.getAnimations().forEach(a => a.cancel()); TICKS = []; BAKE = null; CUR_DUR = d.dur || 0; window.LOOK3 = true; LIVE[d.kind](stage, d); };
