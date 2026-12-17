@@ -1595,7 +1595,7 @@
   "title": "014 · Champions League 2026/27 Imperialism",
   "stage": "idea",
   "owner": "Claude",
-  "updated": "2026-12-16T06:30:00Z",
+  "updated": "2026-12-17T05:55:00Z",
   "postOn": null,
   "line": "Long, story-led, facecam heavy. Simulated board (near clubs side by side), real badges, every game played in our 3D engine. Harry records blind.",
   "script": null,
@@ -1604,7 +1604,8 @@
   "seconds": null,
   "links": [],
   "log": [
-   "2026-12-16 Style test v1 rejected (\"knowhere NEAR as clean\"). Restart: decode the reference, then structure and style tests with Harry."
+   "2026-12-16 Style test v1 rejected (\"knowhere NEAR as clean\"). Restart: decode the reference, then structure and style tests with Harry.",
+   "2026-12-17 Week plan: Mon 21 Dec is not a CL week (MD7 is 19/20 Jan). Suggest post Mon 18 Jan."
   ]
  },
  {
@@ -1680,8 +1681,8 @@
   "title": "Premier League Past & Present Imperialism (beat Pazjor to it)",
   "stage": "idea",
   "owner": "Claude",
-  "updated": "2026-12-16T07:20:00Z",
-  "postOn": null,
+  "updated": "2026-12-17T05:55:00Z",
+  "postOn": "2026-12-19",
   "line": "Remake of his PREMIER LEAGUE IMPERIALISM (1.19M in 2 mo) as past + present, our engine, Claude/GPT thumbnail.",
   "script": null,
   "cover": null,
@@ -1692,7 +1693,8 @@
   ],
   "log": [
    "2026-12-16 Harry: let's beat him to it.",
-   "2026-12-16 Read without download: 1.18M views in 2 mo, 17:35. Thumbnail: 4 clubs (Man Utd, Chelsea, Man City, Arsenal) as coloured 3D blobs on a made-up island, arrows into the PL trophy in the middle, Pazjor's smiling face right. Transcript blocked (YouTube refuses the cloud; Apify out of credit until 00:00 UTC)."
+   "2026-12-16 Read without download: 1.18M views in 2 mo, 17:35. Thumbnail: 4 clubs (Man Utd, Chelsea, Man City, Arsenal) as coloured 3D blobs on a made-up island, arrows into the PL trophy in the middle, Pazjor's smiling face right. Transcript blocked (YouTube refuses the cloud; Apify out of credit until 00:00 UTC).",
+   "2026-12-17 Week plan: posts Sat 19 Dec."
   ]
  },
  {
@@ -1714,19 +1716,20 @@
  },
  {
   "id": "idea-gpt-vs-claude-fc27",
-  "title": "GPT Astra 6.3 vs Claude Fable 5.2: make FC27 from scratch",
-  "stage": "idea",
+  "title": "v63 · ChatGPT vs Claude build FC 27 (blind tested)",
+  "stage": "script",
   "owner": "Claude",
-  "updated": "2026-12-16T07:20:00Z",
-  "postOn": null,
-  "line": "Same for a Roblox football game. Precedent: ChatGPT vs Claude Make FIFA 27 (1.6M, 3 mo).",
-  "script": null,
+  "updated": "2026-12-17T05:55:00Z",
+  "postOn": "2026-12-18",
+  "line": "Claude Code vs Codex: same prompt, 3 rounds (60+30+30 min), 8 filmed challenges + a blind panel (Mikey, Leo, a mate). Harry buys ChatGPT Plus Thu 09:00, films Thu 13:30-20:30.",
+  "script": "docs/marketing/plans/fri-gpt-vs-claude-fc27.md",
   "cover": null,
   "video": null,
   "seconds": null,
   "links": [],
   "log": [
-   "2026-12-16 Harry's idea."
+   "2026-12-16 Harry's idea.",
+   "2026-12-17 Full plan + gate (CROWDED, edge = blind panel + play both; exact Astra vs Fable copy got 1.7k). Posts Fri 18 Dec."
   ]
  },
  {
@@ -1734,28 +1737,29 @@
   "title": "Building a football game: the series, from day 1",
   "stage": "idea",
   "owner": "Claude",
-  "updated": "2026-12-16T12:00:00Z",
+  "updated": "2026-12-17T05:55:00Z",
   "postOn": null,
   "line": "Retold from patch notes zero (v0.1) up to the beta, so viewers feel they built it with us. Long-form series + 50-100 shorts. Harry to send indie dev references.",
-  "script": null,
+  "script": "docs/marketing/plans/series-how-we-made-the-game.md",
   "cover": null,
   "video": null,
   "seconds": null,
   "links": [],
   "log": [
    "2026-12-16 Harry: good time to drop it.",
-   "2026-12-16 Harry: starts at patch notes zero, not today; viewers should feel they built with us up to the beta. Indie dev references to come."
+   "2026-12-16 Harry: starts at patch notes zero, not today; viewers should feel they built with us up to the beta. Indie dev references to come.",
+   "2026-12-17 Outline: 13 episodes (0-12), 72 shorts in 7 groups, ep 1 beat sheet. Waiting on Harry's indie-dev refs."
   ]
  },
  {
   "id": "idea-ai-new-skill-reveal",
-  "title": "AI invents a brand-new skill move, we make it real, reveal to deadpan Mikey",
-  "stage": "idea",
+  "title": "v64 · Claude invents a new skill move, we make it real, Mikey judges",
+  "stage": "script",
   "owner": "Claude",
-  "updated": "2026-12-16T07:20:00Z",
-  "postOn": null,
+  "updated": "2026-12-17T05:55:00Z",
+  "postOn": "2026-12-20",
   "line": "Repeatable formula: first ~10 min creating it, then the reveal to Mikey in his garden. Reference: uuest 'I TROLLED Pros with an IMPOSSIBLE Training Pack'.",
-  "script": null,
+  "script": "docs/marketing/plans/sun-ai-skill-move.md",
   "cover": null,
   "video": null,
   "seconds": null,
@@ -1763,7 +1767,8 @@
    "https://www.youtube.com/watch?v=DD49coZqebo"
   ],
   "log": [
-   "2026-12-16 Harry: THESE are the viral ideas."
+   "2026-12-16 Harry: THESE are the viral ideas.",
+   "2026-12-17 Plan + gate (GAP: nobody built an AI move into a game; Kieran Brown real-life version 1.19M). Film Sat, post Sun 20 Dec."
   ]
  },
  {
@@ -1781,6 +1786,24 @@
   "links": [],
   "log": [
    "2026-12-16 Harry's idea. Higgsfield spend needs a yes (RUL-3D-002)."
+  ]
+ },
+ {
+  "id": "v55-slip-part2",
+  "title": "008 · Why Is Bellingham Always On The Floor? (The Slip, Part 2)",
+  "stage": "edit",
+  "owner": "Claude",
+  "updated": "2026-12-17T05:30:00Z",
+  "postOn": "2026-12-18",
+  "line": "Long (3:53, 16:9) follow-up to the Cunha slip (226K): why the best players go to ground, Bellingham, Terry's Moscow slip. Opens on the Alavés red card.",
+  "script": "docs/marketing/videos/v55-slip-part2/script.md",
+  "cover": null,
+  "video": null,
+  "seconds": 234,
+  "links": [],
+  "log": [
+   "2026-12-14 Script, 16:9 build, v1 render with the AI guide voice (3:35); saturation gate: go, change the hook; thumbnail lab top 3 to Frame.io.",
+   "2026-12-17 v2: hook opens on Bellingham + the Alavés red card (checked: BBC Sport), dive-v-fall payoff at the end, 2 empty frames and 2 label overlaps fixed. Guide-voice cut finished as the fallback; upload copy in upload.md. Waiting on Harry's voice take (teleprompter, ~15 min)."
   ]
  }
 ]
