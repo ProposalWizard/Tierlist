@@ -20,8 +20,18 @@ Chapter bar: **THE SLIP · THE RULE · THE TURN · BELLINGHAM · THE PENALTY · 
 ## The script (every spoken line starts with ">", the picture note is under it)
 
 ### THE SLIP
-> Last week we showed you why Matheus Cunha falls over every time he shoots.
-- Picture: 0:00, 3D Cunha (ILLUSTRATION) sprints, strikes, standing foot slides, down. Ball curls in behind him.
+> {H1} Jude Bellingham is always on the floor. After a shot, a pass, a tackle.
+- Picture: 0:00, 3D Bellingham (ILLUSTRATION, white kit, plain head) lunges for a ball and ends on the grass; SHOT · PASS · TACKLE stamp on.
+  (Added 17 Dec from the saturation gate, `saturation.md` §5: line 1 confirms the click, line 2 names what everyone thinks.)
+
+> {H2} Last month against Alavés, it got him sent off for diving.
+- Picture: [S] scoreboard REAL MADRID 1-2 ALAVÉS, 88', "SECOND YELLOW: DIVING" stamp. Source line: BBC Sport, 28 Nov 2026.
+
+> {H3} But most of the time, he isn't diving at all.
+- Picture: [OURS] real Bellingham cut-out (greyscale); "DIVING?" block, crossed out on "isn't".
+
+> Last time, we showed you why Matheus Cunha falls over every time he shoots.
+- Picture: 3D Cunha (ILLUSTRATION) sprints, strikes, standing foot slides, down. Ball curls in behind him.
 
 > Then you went into the comments and named everyone else who does it.
 - Picture: comment cards drop onto the Tifo ground, one per name, no usernames.
@@ -29,7 +39,7 @@ Chapter bar: **THE SLIP · THE RULE · THE TURN · BELLINGHAM · THE PENALTY · 
 > Pulisic. Dzeko. Henry. Mané. Mbappé.
 - Picture: each name lands as a stamp on its word; a counter "9 PLAYERS NAMED" in the corner.
 
-> And one of you said this. Jude Bellingham is always on the floor. After a shot, a pass, a tackle. Everything.
+> That line about Bellingham came from one of you. After a shot, a pass, a tackle. Everything.
 - Picture: [YOU] the comment as a card, then the real Bellingham cut-out (greyscale); "SHOT · PASS · TACKLE" tick on.
 
 > So is it just shooting? Or is falling over part of being good?
@@ -148,6 +158,12 @@ Chapter bar: **THE SLIP · THE RULE · THE TURN · BELLINGHAM · THE PENALTY · 
 > And Terry paid it on the biggest night of his career.
 - Picture: 3D Terry on the grass by the spot, slow push-in.
 
+> {D1} And that's the difference with a dive. A dive is falling to get something from the referee.
+- Picture: [OURS] two panels: A DIVE → FROM THE REFEREE (red) · THESE FALLS → FROM THE BALL (green). Pays off the hook (H2-H3).
+
+> {D2} When Bellingham hits the floor, he's going for the ball, not the referee.
+- Picture: the green panel lights; the 3D Bellingham from H1 on the grass, ball in front of him.
+
 > Who else hits the deck on purpose? Tell us in the comments. Part three might be yours.
 - Picture: end card: comment icon, subscribe space on the right for YouTube's end screen.
 
@@ -155,6 +171,7 @@ Chapter bar: **THE SLIP · THE RULE · THE TURN · BELLINGHAM · THE PENALTY · 
 
 | Fact | Source |
 |---|---|
+| Alavés: Real Madrid 1-2 Alavés, 28 Nov 2026, Bernabéu; Bellingham booked for dissent 74', penalty given 87', overturned by the referee at the monitor, second yellow for diving 88' | BBC Sport live text and report, 28 Nov 2026: https://www.bbc.com/sport/football/live/cwdd12qdyrpmt ("Bellingham sent off for diving in Real loss as Mourinho criticises ref"); Wikipedia, 2026-27 Real Madrid CF season (as of 13 Dec 2026). Checked 17 Dec 2026. |
 | Part 1: 225,784 views, 1,200 likes, 62 comments (14 Dec 2026); the comments quoted | Our channel via Apify, `.recordings/v55-slip2/` (not in git). Video: https://www.youtube.com/watch?v=clzG5u1xcMA |
 | Cunha: 15 PL goals from 8.6 non-penalty xG, Wolves 2024/25 | Opta Analyst, 28 May 2025: https://theanalyst.com/2025/05/matheus-cunha-man-utd-wolves-transfer ; Premier League (Opta, Matt Furniss), 1 Jun 2025: https://www.premierleague.com/en/news/4322028 |
 | Balance: the line down from the centre of mass has to stay within the base of support; outside it you must step or fall | Wikipedia, "Balance (ability)": https://en.wikipedia.org/wiki/Balance_(ability) ; Human Movement (eCampusOntario pressbook): https://ecampusontario.pressbooks.pub/humanmovement/?p=69 |
@@ -169,6 +186,7 @@ Chapter bar: **THE SLIP · THE RULE · THE TURN · BELLINGHAM · THE PENALTY · 
 - That most players "pull the dot back in time" and give up reach to stay up.
 - That a skid after a hard cut is the cost of leaning into the turn.
 - That a penalty slip "buys nothing" because the ball is still and nobody is closing in.
+- That "most of the time" Bellingham is not diving (H3), and that a dive asks the referee for something while these falls ask the ball (D1-D2). We do not say whether the Alavés fall was a dive: we only say what the referee gave.
 
 ### Could not confirm, left out
 - Why Bellingham goes to ground: no coach, study or quote found (searched 14 Dec 2026).

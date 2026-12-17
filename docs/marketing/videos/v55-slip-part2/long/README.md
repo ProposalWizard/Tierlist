@@ -12,14 +12,29 @@ chapter bar, Tifo captions with the spoken word in green. Media lives in `.recor
 | 2 times | `python3 timings55.py` | `timings.json` + `voice.wav` (one table drives scenes, captions and the music) |
 | 3 checks | `python3 build55.py --cuts` · `--sheet` · `--still 12.5 40` | cut sweep (0 shots under 1.2 s), captions on every line, pictures in the scratchpad |
 | 4 picture | `python3 build55.py --picture --procs 4` | `picture.mp4`, rendered per chapter and cached |
-| 5 sound | `python3 mix55.py --mux` | `knowitball-v55-slip2-long-v1.mp4`: voice + one music bed 14.5 dB under, no sound effects, -14 LUFS |
+| 5 sound | `python3 mix55.py --mux` | `knowitball-v55-slip2-long-v2.mp4`: voice + one music bed 14.5 dB under, no sound effects, -14 LUFS |
 
-## Harry's own voice
+## Harry's own voice (Thu 17 Dec, 09:30-10:00 UK, about 15 minutes)
 
-1. Open `prompter/teleprompter.html` (rebuild it with `python3 prompter/make_prompter.py` after a script change). Read all 42 lines in one take.
-2. Fluffed a line? Pause and say the whole line again. The last good reading is kept.
-3. `python3 split_take.py <your file>` cuts the take into one file per line (`.recordings/v55-slip2/harry/`).
-4. `python3 timings55.py .recordings/v55-slip2/harry`, then steps 4 and 5 above. The whole video re-times to your reading.
+**Harry does 3 things:**
+1. Open the teleprompter: https://htmlpreview.github.io/?https://github.com/ProposalWizard/Tierlist/blob/Harry/docs/marketing/videos/v55-slip-part2/long/prompter/teleprompter.html
+   (or download `prompter/teleprompter.html` and open it in a browser). Space starts and stops it; arrow keys change speed.
+2. Record ALL 47 lines in ONE take, any mic or phone, a quiet room. About 712 words: 5-6 minutes of reading.
+   Leave a 1-second gap between lines. Fluffed one? Pause, say the WHOLE line again; the last good reading is kept.
+   Say the five names (line 6) clearly: "Pulisic. Dzeko. Henry. Mané. Mbappé." with a beat between each.
+3. Send the file to the chat (or Drive / Frame.io) and say "v55 take is in".
+
+**Claude then runs one command** (about 30 min on 1 process, 10-12 min on 4):
+`python3 drop_in.py <take file> --procs 2` cleans the take, cuts it into lines, re-times every scene and caption to
+his reading, renders, mixes, and prints the new chapters for `../upload.md`. Output:
+`.recordings/v55-slip2/knowitball-v55-slip2-long-harry.mp4`. Tested 17 Dec with the guide track as the "take": 47 of 47
+lines found, no two lines share audio. Lines whisper can't read are cut from the gap between their neighbours and
+flagged CHECK BY EAR.
+
+**Fallback:** if there is no take in time, post `knowitball-v55-slip2-long-v2.mp4` (the AI guide voice). It is finished.
+
+The old manual steps still work: `split_take.py <take>`, then `timings55.py .recordings/v55-slip2/harry`, then build steps 4-5.
+To go back to the guide voice: `python3 timings55.py` (no folder), then steps 4-5.
 
 ## House rules for this video
 

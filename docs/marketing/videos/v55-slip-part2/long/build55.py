@@ -285,7 +285,7 @@ if __name__ == "__main__":
         N = int(round(TOTAL * FPS)); step = int(_arg("--step", "3"))
         def _chk(fi):
             out = []; frame(fi / FPS, out); return out[0]
-        with Pool(4) as p: res = p.map(_chk, range(0, N, step), chunksize=4)
+        with Pool(int(_arg("--procs", "1"))) as p: res = p.map(_chk, range(0, N, step), chunksize=4)
         per = {}
         for T, nm, bad, box in res:
             e = per.setdefault(nm, [0, 0, {}]); e[0] += 1

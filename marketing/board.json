@@ -1793,8 +1793,8 @@
   "title": "008 · Why Is Bellingham Always On The Floor? (The Slip, Part 2)",
   "stage": "edit",
   "owner": "Claude",
-  "updated": "2026-12-17T05:30:00Z",
-  "postOn": "2026-12-18",
+  "updated": "2026-12-17T05:55:00Z",
+  "postOn": "2026-12-17",
   "line": "Long (3:53, 16:9) follow-up to the Cunha slip (226K): why the best players go to ground, Bellingham, Terry's Moscow slip. Opens on the Alavés red card.",
   "script": "docs/marketing/videos/v55-slip-part2/script.md",
   "cover": null,
@@ -1803,7 +1803,7 @@
   "links": [],
   "log": [
    "2026-12-14 Script, 16:9 build, v1 render with the AI guide voice (3:35); saturation gate: go, change the hook; thumbnail lab top 3 to Frame.io.",
-   "2026-12-17 v2: hook opens on Bellingham + the Alavés red card (checked: BBC Sport), dive-v-fall payoff at the end, 2 empty frames and 2 label overlaps fixed. Guide-voice cut finished as the fallback; upload copy in upload.md. Waiting on Harry's voice take (teleprompter, ~15 min)."
+   "2026-12-17 v2 rendered (3:53, -14 LUFS): hook opens on Bellingham + the Alavés red card (checked: BBC Sport), dive-v-fall payoff, 3 empty beats and 2 label overlaps fixed. Guide-voice cut is the finished fallback; upload copy in upload.md. Harry records the voice 09:30-10:00 UK (teleprompter, ~15 min); drop_in.py swaps it in (~30 min)."
   ]
  }
 ]

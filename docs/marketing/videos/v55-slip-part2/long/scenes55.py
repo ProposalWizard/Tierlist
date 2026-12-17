@@ -33,12 +33,13 @@ def _plain(k): k = dict(k); k.pop("look", None); return k
 KIT = {
     "cunha": _plain(KITS["cunha"]),
     "bell": dict(shirt=(244, 244, 246), shorts=(26, 36, 86), socks=(244, 244, 246), skin=(132, 92, 66), hair=(26, 20, 16), boots=(240, 240, 240)),
+    "bellrm": dict(shirt=(244, 244, 246), shorts=(244, 244, 246), socks=(244, 244, 246), skin=(132, 92, 66), hair=(26, 20, 16), boots=(30, 30, 34)),
     "terry": dict(shirt=(18, 64, 160), shorts=(18, 64, 160), socks=(244, 244, 246), skin=(226, 186, 156), hair=(70, 50, 30), boots=(20, 20, 20)),
     "drib": dict(shirt=(240, 160, 40), shorts=(20, 22, 28), socks=(240, 160, 40), skin=(170, 120, 90), hair=(30, 22, 16), boots=(250, 250, 250)),
     "grey": dict(shirt=(150, 158, 170), shorts=(110, 118, 130), socks=(150, 158, 170), skin=(170, 176, 186), hair=(110, 118, 130), boots=(90, 96, 106)),
     "keeper": _plain(KITS["keeper"]), "opp": dict(shirt=(40, 90, 200), shorts=(250, 250, 250), socks=(40, 90, 200), skin=(214, 172, 140), hair=(80, 56, 30), boots=(20, 20, 20)),
 }
-M.SHIRT_TXT.update({"cunha": ((255, 255, 255), "10"), "bell": ((26, 36, 86), "10"), "terry": ((255, 255, 255), "26"), "drib": ((20, 22, 28), "7")})
+M.SHIRT_TXT.update({"bellrm": ((196, 160, 60), "5"), "cunha": ((255, 255, 255), "10"), "bell": ((26, 36, 86), "10"), "terry": ((255, 255, 255), "26"), "drib": ((20, 22, 28), "7")})
 
 # ================================================================== shared pieces
 def comp(im, L, x, y):
@@ -144,6 +145,39 @@ def cunha_shot(at, x0=-22.0, z0=-6.0, tgt=(0.3, 0.55, 3.1)):
     J = striker("cunha", at, x0, z0); b = ball_at("cunha", at, x0, z0, tgt, 2.2)
     tr = [ball_at("cunha", at - i * 0.03, x0, z0, tgt, 2.2) for i in range(14, -1, -1)] if at > TC else None
     K = keeper_at(at, tgt[2], TC + 0.32); return J, K, b, tr
+def bell_lunge(u, t_down=1.5):
+    """Bellingham (Real Madrid white) stretches for a ball and ends on the grass: stand, lunge, down."""
+    k = sstep(0.0, t_down * 0.6, u); k2 = sstep(t_down * 0.6, t_down, u)
+    p = mix7(P.STAND, P.LUNGE, k) if k2 <= 0 else mix7(P.LUNGE, P.LUNGE_FLAT, k2)
+    J = skeleton7(p, (-12, 0), yaw=0); b = np.array([-12 + 0.6 + 1.6 * sstep(0, t_down * 0.6, u) + 0.4 * min(0.5, max(0, u - t_down * 0.6)), 0.11, 0.0])
+    return J, b
+def s_hook(u, c):
+    """H1 (0:00): 3D Bellingham lunges for the ball and ends on the floor; SHOT · PASS · TACKLE stamp on."""
+    J, b = bell_lunge(u); k = sstep(0, c.D, u)
+    cam = cam16([-11.0 + 0.3 * k, 1.05, 5.4 - 1.0 * k], [-11.0, 0.55, 0], foc=1400 + 150 * k, cy=640)
+    im = scene3d(cam, [(J, KIT["bellrm"], "bellrm")], [(b, None)])
+    if u > 0.3: label(im, "JUDE BELLINGHAM", 420, 250, size=44, bg=(14, 17, 22), fg=WHITE, name="name")
+    if u > c.w("floor") - 0.05: stamp(im, "ALWAYS ON THE FLOOR", u - c.w("floor") + 0.05, 1380, 250, size=56, bg=RED, name="floor")
+    for i, wd in enumerate(("shot", "pass", "tackle")):
+        tw = c.w(wd) - 0.05
+        if u >= tw: stamp(im, wd.upper(), u - tw, 1180 + i * 260, 370, size=46, bg=(GREEN, YEL, KT.CREAM)[i], fg=INK, name="h" + wd)
+    illus16(im); return im
+def s_alaves(u, c):
+    """H2: the Alaves red card, as the referee gave it (BBC Sport). We never say whether it was a dive."""
+    im = ground(u, 1); kicker(im, "LA LIGA · 28 NOVEMBER 2026", u)
+    scoreboard(im, "REAL MADRID", 1, "ALAVÉS", 2, clock="88'", sub="BERNABÉU", y=440)
+    tw = c.w("sent") - 0.1
+    if u > tw: stamp(im, "SECOND YELLOW: DIVING", u - tw, W / 2, 760, size=56, bg=RED, name="red")
+    srcline(im, "Source: BBC Sport, 28 Nov 2026"); return im
+def s_notdive(u, c):
+    """H3: his real cut-out; DIVING? crossed out on "isn't"."""
+    im = ground(u, 2); put_cut(im, "bell", 760, 1500, 170, u, k=sstep(0, 0.3, u))
+    tifo(im, "DIVING?", 620, 430, size=120, bg=WHITE, edge=RED, s=pop(u - 0.05), name="dv")
+    if u > c.w("most") - 0.1: label(im, "MOST OF THE TIME", 620, 270, size=40, bg=(14, 17, 22), fg=WHITE, name="most")
+    ti = c.w("isn") - 0.05
+    if u > ti: cross(ImageDraw.Draw(im), 620, 430, 150, RED, min(1, (u - ti) / 0.25))
+    if u > c.w("all") - 0.1: stamp(im, "NOT A DIVE", u - c.w("all") + 0.1, 620, 650, size=56, bg=GREEN, name="nd")
+    return im
 def s_cold(u, c):
     """L01: our 3D Cunha strikes and slips (the habit on screen at 0:00), then the camera holds on him on the grass."""
     at = min(TC + 0.75, 0.25 + u * 0.55); J, K, b, tr = cunha_shot(at)
@@ -152,13 +186,13 @@ def s_cold(u, c):
     im = scene3d(cam, [(K, KIT["keeper"], "keeper"), (J, KIT["cunha"], "cunha")], [(b, tr)])
     if u > c.w("matheus") - 0.1: label(im, "MATHEUS CUNHA", 520, 250, size=44, bg=(200, 16, 46), name="name")
     if u > c.w("falls") - 0.05: stamp(im, "FALLS OVER", u - c.w("falls") + 0.05, 1420, 300, size=58, bg=RED, name="falls")
-    kicker(im, "PART 1, LAST WEEK", u - 0.2)
+    kicker(im, "PART 1", u - 0.2)
     illus16(im); return im
 
 NAMES = [("Pulisic", "pulisic"), ("Dzeko", "dzeko"), ("Henry", "henry"), ("Mané", "man"), ("Mbappé", "mbapp")]
 def s_names(u, c):
     """L02-L03: the comments pile in; each name you gave lands on its word."""
-    im = ground(u); t0 = c.w("comments") - 0.15
+    im = ground(u); t0 = min(c.w("comments") - 0.15, 0.1)
     cards = [("Pulisic does the same", 24), ("Dzeko does it a lot too", 23), ("Henry did this a lot too", 5), ("Sadio Mane used to do this a lot as well", 0), ("Mbappe does that too", 1)]
     for i, (t, lk) in enumerate(cards):
         tt = t0 + 0.22 * i
@@ -244,7 +278,7 @@ def s_dot(u, c):
     p = mix7(P.STAND, P.TIP, k1) if k2 <= 0 else mix7(P.TIP, P.TIP_FALL, k2)
     J = skeleton7(p, (-12, 0), yaw=90); cam = front_cam(-12, 0, d=5.6 - 0.4 * sstep(0, 3, u), foc=1550, cy=640)
     im = scene3d(cam, [(J, KIT["grey"], "grey")]); d = ImageDraw.Draw(im, "RGBA")
-    if u < c.ls("L11"): tifo(im, "NOT JUST SHOTS", W / 2, 300, size=64, s=pop(u - 0.1), name="nj")
+    if u < c.ls("L11"): tifo(im, "NOT JUST SHOTS", 1380, 330, size=64, s=pop(u - 0.1), name="nj")
     if u > t_zone:
         out = u > t_out + 0.6; feet_zone(d, cam, J, RED if out else GREEN)
         label(im, "YOUR FEET", 1450, 860 - 140, size=34, bg=(RED if out else GREEN), fg=WHITE, name="feet")
@@ -352,7 +386,7 @@ def s_skid(u, c):
     if u > c.w("turn") - 0.1: stamp(im, "YOU MAKE THE TURN", u - c.w("turn") + 0.1, 520, 260, size=48, bg=GREEN, name="turn")
     if u > c.w("next") - 0.1: stamp(im, "NOT THE NEXT STEP", u - c.w("next") + 0.1, 1400, 260, size=48, bg=RED, name="next")
     tb = c.w("bill", key="L20") - 0.1
-    if u > tb: stamp(im, "THE BILL FOR THE TURN", u - tb, W / 2, 470, size=70, bg=YEL, fg=INK, name="bill")
+    if u > tb: stamp(im, "THE BILL FOR THE TURN", u - tb, W / 2, 770, size=64, bg=YEL, fg=INK, name="bill")
     illus16(im); return im
 
 # ================================================================== CHAPTER: BELLINGHAM
@@ -428,8 +462,9 @@ def s_columns(u, c):
     im = ground(u, 9); d = ImageDraw.Draw(im)
     for i, (h, t, wd, good) in enumerate((("STAY UP", "MISS", "stay", False), ("REACH IT", "GOAL", "reach", True))):
         tt = c.w(wd) - 0.1; cx = 620 + i * 680
-        if u < tt: continue
+        if u < 0.1 + 0.25 * i: continue
         panel(im, (cx - 280, 260, cx + 280, 760)); tifo(im, h, cx, 340, size=56, bg=KT.CREAM, edge=GREEN if good else RED, name="ch" + h)
+        if u < tt: continue
         k = min(1, (u - tt - 0.3) / 0.25)
         if k > 0:
             if good: tick(ImageDraw.Draw(im), cx, 520, 140, GREEN)
@@ -567,7 +602,7 @@ def s_buys(u, c):
 def s_nothing(u, c):
     im = ground(u, 19); kicker(im, "ON A PENALTY", u, col=RED)
     for i, (wd, t) in enumerate((("still", "THE BALL IS STILL"), ("nobody", "NOBODY CLOSING YOU"), ("nothing", "NOTHING TO REACH"))):
-        tt = c.w(wd) - 0.1
+        tt = c.w(wd) - 0.1 if i else min(c.w(wd) - 0.1, 0.35)     # the first row lands as the line starts (no empty frame)
         if u < tt: continue
         y = 300 + i * 150; panel(im, (420, y - 55, 1500, y + 55)); d = ImageDraw.Draw(im)
         cross(d, 500, y, 60, RED, min(1, (u - tt) / 0.2)); d.text((580, y - 34), t, font=PX(50), fill=KT.CREAM); reg("label:n" + t, (420, y - 55, 1500, y + 55))
@@ -581,6 +616,22 @@ def s_terry_end(u, c):
     im = scene3d(cam, [(T, KIT["terry"], "terry")], [])
     if u > c.w("biggest") - 0.1: stamp(im, "THE BIGGEST NIGHT OF HIS CAREER", u - c.w("biggest") + 0.1, 1440, 230, size=44, bg=KT.CREAM, fg=INK, name="big")
     illus16(im); return im
+def s_dive(u, c):
+    """D1-D2: a dive wants something from the referee; his falls want the ball (our reading). Pays off the hook."""
+    im = ground(u, 21); kicker(im, "OUR READING", u)
+    rows = ((0, "A DIVE", "WANTS THE REFEREE", RED, 0.1, c.w("referee", key="D1") - 0.1),
+            (1, "HIS FALLS", "WANT THE BALL", GREEN, c.w("bellingham", key="D2") - 0.1, c.w("ball", key="D2") - 0.1))
+    for i, h, t, col, t_in, t_ans in rows:
+        if u < t_in: continue
+        cx = 620 + i * 680; panel(im, (cx - 300, 260, cx + 300, 780)); tifo(im, h, cx, 330, size=56, bg=KT.CREAM, edge=col, name="dh" + h)
+        if i == 1:
+            J, b = bell_lunge(9.0); Lm = mini(J, KIT["bellrm"], 120, [J["pelvis"][0], 0.9, 4.2], [J["pelvis"][0], 0.3, 0], name="dm")
+            if Lm.width > 460: Lm = Lm.resize((460, int(Lm.height * 460 / Lm.width)), Image.LANCZOS)
+            comp(im, Lm, cx - Lm.width / 2, 610 - Lm.height)
+        else:
+            d = ImageDraw.Draw(im); d.rounded_rectangle([cx - 46, 440, cx + 46, 560], 10, fill=(232, 40, 56)); d.rounded_rectangle([cx - 46, 440, cx + 46, 560], 10, outline=WHITE, width=4)
+        if u > t_ans: stamp(im, t, u - t_ans, cx, 700, size=46, bg=col, fg=WHITE, name="da" + t)
+    return im
 def s_end(u, c):
     """L42 + the end-screen hold: the question on the left, the right half clear for YouTube's end-screen boxes."""
     im = ground(u, 20)
@@ -598,11 +649,11 @@ def build_list():
         elif isinstance(at, str): t = B.wt(key, at, nth) - pre
         else: t = at
         out.append(dict(start=round(max(0.0, t), 3), fn=fn, key=key, name=name or fn.__name__[2:] + "·" + key, **kw))
-    add("L01", s_cold, at=0.0); add("L02", s_names); add("L04", s_bell_comment); add("L05", s_question)
+    add("H1", s_hook, at=0.0); add("H2", s_alaves); add("H3", s_notdive); add("L01", s_cold); add("L02", s_names); add("L04", s_bell_comment); add("L05", s_question)
     add("L06", s_numbers); add("L07", s_recap3d); add("L08", s_forward); add("L09", s_landing); add("L10", s_dot)
     add("L13", s_three); add("L14", s_safe); add("L15", s_allin)
     add("L16", s_turn_setup); add("L17", s_tradeoff); add("L18", s_lean); add("L19", s_skid)
     add("L21", s_bell); add("L23", s_score); add("L24", s_overhead); add("L25", s_flat); add("L26", s_columns); add("L27", s_fair); add("L28", s_passjoke)
     add("L29", s_penq); add("L30", s_terry_name); add("L31", s_moscow); add("L32", s_shootout); add("L33", s_pen3d); add("L35", s_final); add("L36", s_panenka)
-    add("L37", s_why); add("L38", s_buys); add("L39", s_nothing); add("L40", s_verdict); add("L41", s_terry_end); add("L42", s_end)
+    add("L37", s_why); add("L38", s_buys); add("L39", s_nothing); add("L40", s_verdict); add("L41", s_terry_end); add("D1", s_dive); add("L42", s_end)
     out.sort(key=lambda s: s["start"]); return out

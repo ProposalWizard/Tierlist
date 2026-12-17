@@ -48,7 +48,10 @@ def words_from_whisper(path):
     if _WH is None:
         from faster_whisper import WhisperModel
         _WH = WhisperModel("small.en", device="cpu", compute_type="int8")
-    segs, _ = _WH.transcribe(path, word_timestamps=True, language="en")
+    # decode with ffmpeg first: this faster_whisper + av pair fails on a file path (av.open metadata_errors, 17 Dec 2026)
+    import subprocess as _sp, numpy as _np
+    aud = _np.frombuffer(_sp.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True).stdout, _np.float32)
+    segs, _ = _WH.transcribe(aud, word_timestamps=True, language="en", condition_on_previous_text=False)   # no prompt (explainer rule 9)
     return [(w.word.strip(), w.start, w.end) for s in segs for w in s.words]
 
 def map_words(caption, spoken, dur):
