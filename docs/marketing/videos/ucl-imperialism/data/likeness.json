@@ -3432,5 +3432,1787 @@
    },
    "confidence": "medium"
   }
+ },
+ "Club Brugge": {
+  "Yann Sommer": {
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
+   "hairStyle": "long",
+   "facialHair": "stubble",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/FC_Salzburg_gegen_Inter_Mailand_%28Testspiel_2023-08-09%29_69.jpg/330px-FC_Salzburg_gegen_Inter_Mailand_%28Testspiel_2023-08-09%29_69.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Yann_Sommer",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Hans Vanaken": {
+   "skinTone": "fair",
+   "hairColour": "light-brown",
+   "hairStyle": "quiff",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Hans_Vanaken_Belgium_v_USA_6_July_2026-035.jpg/330px-Hans_Vanaken_Belgium_v_USA_6_July_2026-035.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Hans_Vanaken",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Brandon Mechele": {
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "beard",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Brandon_Mechele_Belgium_v_USA_6_July_2026-003.jpg/330px-Brandon_Mechele_Belgium_v_USA_6_July_2026-003.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Brandon_Mechele",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Joel Ordoñez": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "buzz",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Joel_Ordonez_Cote_D%27Ivoire_v_Ecuador_14_June_2026-154_%28cropped%29.jpg/330px-Joel_Ordonez_Cote_D%27Ivoire_v_Ecuador_14_June_2026-154_%28cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Joel_Ord%C3%B3%C3%B1ez",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Freddie Potts": {
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Freddie_Potts_%28cropped%29.jpeg/330px-Freddie_Potts_%28cropped%29.jpeg",
+    "photoPage": "https://en.wikipedia.org/wiki/Freddie_Potts",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Félix Lemaréchal": {
+   "skinTone": "brown",
+   "hairColour": "black",
+   "hairStyle": "curly-short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Lemarechal_asse_rcsa_2425.jpg/330px-Lemarechal_asse_rcsa_2425.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/F%C3%A9lix_Lemar%C3%A9chal",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Joaquin Seys": {
+   "skinTone": "fair",
+   "hairColour": "blonde",
+   "hairStyle": "curly-short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Joaquin_Seys_Belgium_v_USA_6_July_2026-033.jpg/330px-Joaquin_Seys_Belgium_v_USA_6_July_2026-033.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Joaquin_Seys",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Carlos Forbs": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "buzz",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Carlos_Forbs%29.jpg/330px-Carlos_Forbs%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Carlos_Forbs",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Romeo Vermant": {
+   "skinTone": "fair",
+   "hairColour": "blonde",
+   "hairStyle": "long",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/FC_Salzburg_gegen_Club_Br%C3%BCgge_%282025-08-06_Championsleague_Qualifikation_Dritte_Runde%29_69_%28Romeo_Vermant%29.jpg/330px-FC_Salzburg_gegen_Club_Br%C3%BCgge_%282025-08-06_Championsleague_Qualifikation_Dritte_Runde%29_69_%28Romeo_Vermant%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Romeo_Vermant",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Hugo Vetlesen": {
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "stubble",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/FC_Salzburg_gegen_Club_Br%C3%BCgge_%282025-08-06_Championsleague_Qualifikation_Dritte_Runde%29_69_%28Hugo_Vetlesen%29.jpg/330px-FC_Salzburg_gegen_Club_Br%C3%BCgge_%282025-08-06_Championsleague_Qualifikation_Dritte_Runde%29_69_%28Hugo_Vetlesen%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Hugo_Vetlesen",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Hugo Siquet": {
+   "skinTone": "fair",
+   "hairColour": "dyed-blonde",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Hugo_Siquet_Club_Brugge_2025.jpg/330px-Hugo_Siquet_Club_Brugge_2025.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Hugo_Siquet",
+    "footHeight": null
+   },
+   "confidence": "low"
+  },
+  "Mamadou Diakhon": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "braids",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Diakhon_asse_sr_2425.png/330px-Diakhon_asse_sr_2425.png",
+    "photoPage": "https://en.wikipedia.org/wiki/Mamadou_Diakhon",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  }
+ },
+ "Real Betis": {
+  "Isco": {
+   "skinTone": "light",
+   "hairColour": "dark-brown",
+   "hairStyle": "quiff",
+   "facialHair": "beard",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Liver-RM_%285%29_%28cropped%29.jpg/330px-Liver-RM_%285%29_%28cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Isco",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Pablo Fornals": {
+   "skinTone": "light",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "beard",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Hertha_BSC_vs._West_Ham_United_20190731_%28162%29.jpg/330px-Hertha_BSC_vs._West_Ham_United_20190731_%28162%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Pablo_Fornals",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Giovani Lo Celso": {
+   "skinTone": "light",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "stubble",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Giovani_Lo_Celso_Argentina_v_Spain_19_July_2026-058.jpg/330px-Giovani_Lo_Celso_Argentina_v_Spain_19_July_2026-058.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Giovani_Lo_Celso",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Dani Ceballos": {
+   "skinTone": "light",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "stubble",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Dani_Ceballos%2C_Real_Madrid%2C_2022.jpg/330px-Dani_Ceballos%2C_Real_Madrid%2C_2022.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Dani_Ceballos",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Troy Parrott": {
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
+   "hairStyle": "curly-short",
+   "facialHair": "stubble",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Troy_Parrott_2025.png/330px-Troy_Parrott_2025.png",
+    "photoPage": "https://en.wikipedia.org/wiki/Troy_Parrott",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Abdessamad Ezzalzouli": {
+   "skinTone": "tan",
+   "hairColour": "dark-brown",
+   "hairStyle": "curly-short",
+   "facialHair": "beard",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Abdessamad_Ezzalzouli_Morocco_v_Norway_7_June_2026-38.jpg/330px-Abdessamad_Ezzalzouli_Morocco_v_Norway_7_June_2026-38.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Abde_Ezzalzouli",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Juan Camilo Hernández": {
+   "skinTone": "tan",
+   "hairColour": "black",
+   "hairStyle": "quiff",
+   "facialHair": "goatee",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Cucho_Hern%C3%A1ndez%2C_Colombia_NT_presidential_send-off%2C_Jun_2026.jpg/330px-Cucho_Hern%C3%A1ndez%2C_Colombia_NT_presidential_send-off%2C_Jun_2026.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Cucho_Hern%C3%A1ndez",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Álvaro Valles": {
+   "skinTone": "light",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "stubble",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/%C3%81lvaro_Valles_25001.jpg/330px-%C3%81lvaro_Valles_25001.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/%C3%81lvaro_Valles",
+    "footHeight": null
+   },
+   "confidence": "low"
+  },
+  "Vitor Roque": {
+   "skinTone": "brown",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Vitor-roque-palmeiras-internacional-sep2025.jpg/330px-Vitor-roque-palmeiras-internacional-sep2025.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Vitor_Roque",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Valentín Gómez": {
+   "skinTone": "light",
+   "hairColour": "brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Valentin_Gomez_%28cropped%29.jpg/330px-Valentin_Gomez_%28cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Valent%C3%ADn_G%C3%B3mez",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Héctor Bellerín": {
+   "skinTone": "light",
+   "hairColour": "dark-brown",
+   "hairStyle": "quiff",
+   "facialHair": "beard",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/1_hector_bellerin_2015.jpg/330px-1_hector_bellerin_2015.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/H%C3%A9ctor_Beller%C3%ADn",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Arnau Tenas": {
+   "skinTone": "light",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "beard",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Arnau_Tenas.jpg/330px-Arnau_Tenas.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Arnau_Tenas",
+    "footHeight": null
+   },
+   "confidence": "low"
+  },
+  "Junior Firpo": {
+   "skinTone": "brown",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "moustache",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Junior_Firpo_15032025_%281%29.jpg/330px-Junior_Firpo_15032025_%281%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Junior_Firpo",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  }
+ },
+ "PSV": {
+  "Ivan Perišić": {
+   "skinTone": "light",
+   "hairColour": "dark-brown",
+   "hairStyle": "curly-short",
+   "facialHair": "stubble",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Ivan_Perisic_Croatia_v_Portugal_2_July_2026-033.jpg/330px-Ivan_Perisic_Croatia_v_Portugal_2_July_2026-033.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Ivan_Peri%C5%A1i%C4%87",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Filip Kostić": {
+   "skinTone": "light",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "beard",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/2022128173937_2022-05-08_Fussball_Eintracht_Frankfurt_vs_Borussia_M%C3%B6nchengladbach_-_Sven_-_1D_X_MK_II_-_2399_-_B70I8510_%28Filip_Kosti%C4%87_cropped%29.jpg/330px-2022128173937_2022-05-08_Fussball_Eintracht_Frankfurt_vs_Borussia_M%C3%B6nchengladbach_-_Sven_-_1D_X_MK_II_-_2399_-_B70I8510_%28Filip_Kosti%C4%87_cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Filip_Kosti%C4%87",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Sergiño Dest": {
+   "skinTone": "olive",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Sergino_Dest_Australia_v_USA_19_June_2026-50.jpg/330px-Sergino_Dest_Australia_v_USA_19_June_2026-50.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Sergi%C3%B1o_Dest",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Jerdy Schouten": {
+   "skinTone": "fair",
+   "hairColour": "light-brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Jerdy_schouten-1772637173_%28cropped%29.JPG/330px-Jerdy_schouten-1772637173_%28cropped%29.JPG",
+    "photoPage": "https://en.wikipedia.org/wiki/Jerdy_Schouten",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Eran Zahavi": {
+   "skinTone": "light",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "stubble",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/EranZeahviCelebrating.jpg/330px-EranZeahviCelebrating.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Eran_Zahavi",
+    "footHeight": null
+   },
+   "confidence": "low"
+  },
+  "Alassane Pléa": {
+   "skinTone": "brown",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/2022128154313_2022-05-08_Fussball_Eintracht_Frankfurt_vs_Borussia_M%C3%B6nchengladbach_-_Sven_-_1D_X_MK_II_-_0983_-_B70I7094_%28cropped%29.jpg/330px-2022128154313_2022-05-08_Fussball_Eintracht_Frankfurt_vs_Borussia_M%C3%B6nchengladbach_-_Sven_-_1D_X_MK_II_-_0983_-_B70I7094_%28cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Alassane_Pl%C3%A9a",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Guus Til": {
+   "skinTone": "fair",
+   "hairColour": "light-brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Guus_Til_%28Spartak_Moscow%2C_19.08.2019%29.jpg/330px-Guus_Til_%28Spartak_Moscow%2C_19.08.2019%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Guus_Til",
+    "footHeight": null
+   },
+   "confidence": "low"
+  },
+  "Dennis Man": {
+   "skinTone": "light",
+   "hairColour": "dark-brown",
+   "hairStyle": "quiff",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Dennis_Man_-_23_November_2017.jpg/330px-Dennis_Man_-_23_November_2017.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Dennis_Man",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Matěj Kovář": {
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Matj_kova-1772635856_%28cropped%29.JPG/330px-Matj_kova-1772635856_%28cropped%29.JPG",
+    "photoPage": "https://en.wikipedia.org/wiki/Mat%C4%9Bj_Kov%C3%A1%C5%99",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Kodai Sano": {
+   "skinTone": "light",
+   "hairColour": "black",
+   "hairStyle": "long",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Kodai_Sano.JPG/330px-Kodai_Sano.JPG",
+    "photoPage": "https://en.wikipedia.org/wiki/Kodai_Sano_%28footballer%29",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Sven Mijnans": {
+   "skinTone": "fair",
+   "hairColour": "light-brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Sven_Mijnans.jpg/330px-Sven_Mijnans.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Sven_Mijnans",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Ryan Flamingo": {
+   "skinTone": "brown",
+   "hairColour": "black",
+   "hairStyle": "curly-short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/GAE_-_FC_Utrecht_-_Ryan_Flamingo%29.jpg/330px-GAE_-_FC_Utrecht_-_Ryan_Flamingo%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Ryan_Flamingo",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Rick Karsdorp": {
+   "skinTone": "fair",
+   "hairColour": "light-brown",
+   "hairStyle": "short",
+   "facialHair": "stubble",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/UEFA_Europa_Conference_League_CSKA_Sofia_-_Roma%2C_2021-12-09_%28Karsdorp%29.jpg/330px-UEFA_Europa_Conference_League_CSKA_Sofia_-_Roma%2C_2021-12-09_%28Karsdorp%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Rick_Karsdorp",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Ricardo Pepi": {
+   "skinTone": "tan",
+   "hairColour": "black",
+   "hairStyle": "curly-short",
+   "facialHair": "stubble",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Ricardo_Pepi_Australia_v_USA_19_June_2026-51_%28cropped%29.jpg/330px-Ricardo_Pepi_Australia_v_USA_19_June_2026-51_%28cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Ricardo_Pepi",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Yarek Gąsiorowski": {
+   "skinTone": "fair",
+   "hairColour": "light-brown",
+   "hairStyle": "long",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Yarek_gsiorowski-1772636232_%28cropped%29.JPG/330px-Yarek_gsiorowski-1772636232_%28cropped%29.JPG",
+    "photoPage": "https://en.wikipedia.org/wiki/Yarek_Gasiorowski",
+    "footHeight": null
+   },
+   "confidence": "low"
+  },
+  "André Ramalho Silva": {
+   "skinTone": "tan",
+   "hairColour": "dark-brown",
+   "hairStyle": "curly-short",
+   "facialHair": "goatee",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/FC_Admira_Wacker_M%C3%B6dling_vs._FC_Red_Bull_Salzburg_2018-04-15_%28058%29.jpg/330px-FC_Admira_Wacker_M%C3%B6dling_vs._FC_Red_Bull_Salzburg_2018-04-15_%28058%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Andr%C3%A9_Ramalho",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Paul Wanner": {
+   "skinTone": "fair",
+   "hairColour": "light-brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Paul_wanner-1772636856_%28cropped%29.JPG/330px-Paul_wanner-1772636856_%28cropped%29.JPG",
+    "photoPage": "https://en.wikipedia.org/wiki/Paul_Wanner",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Armando Obispo": {
+   "skinTone": "brown",
+   "hairColour": "black",
+   "hairStyle": "curly-short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Austria_U-18_vs._Netherlands_U-18_2017-03-23_%28060%29.jpg/330px-Austria_U-18_vs._Netherlands_U-18_2017-03-23_%28060%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Armando_Obispo",
+    "footHeight": null
+   },
+   "confidence": "high"
+  }
+ },
+ "Feyenoord": {
+  "Luciano Valente": {
+   "skinTone": "light",
+   "hairColour": "light-brown",
+   "hairStyle": "quiff",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Luciano_valente-1662326033_%28cropped_2%29.jpg/330px-Luciano_valente-1662326033_%28cropped_2%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Luciano_Valente",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Charles Vanhoutte": {
+   "skinTone": "light",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "beard",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Charles_Vanhoutte_RUSG_2025.jpg/330px-Charles_Vanhoutte_RUSG_2025.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Charles_Vanhoutte",
+    "footHeight": null
+   },
+   "confidence": "low"
+  },
+  "Sem Steijn": {
+   "skinTone": "fair",
+   "hairColour": "light-brown",
+   "hairStyle": "quiff",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Sem_steijn-1672745571.jpg/330px-Sem_steijn-1672745571.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Sem_Steijn",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Givairo Read": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Givairo_read-1772634849_%28cropped%29.JPG/330px-Givairo_read-1772634849_%28cropped%29.JPG",
+    "photoPage": "https://en.wikipedia.org/wiki/Givairo_Read",
+    "footHeight": null
+   },
+   "confidence": "low"
+  },
+  "Mika Mármol": {
+   "skinTone": "light",
+   "hairColour": "black",
+   "hairStyle": "quiff",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Mika_Marmol_2024.jpg/330px-Mika_Marmol_2024.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Mika_M%C3%A1rmol",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Jeremiah St. Juste": {
+   "skinTone": "brown",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "beard",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/2020-09-20_Fu%C3%9Fball%2C_M%C3%A4nner%2C_1._Bundesliga%2C_RB_Leipzig_-_1._FSV_Mainz_05_1DX_1433_b_by_Stepro.jpg/330px-2020-09-20_Fu%C3%9Fball%2C_M%C3%A4nner%2C_1._Bundesliga%2C_RB_Leipzig_-_1._FSV_Mainz_05_1DX_1433_b_by_Stepro.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Jerry_St._Juste",
+    "footHeight": null
+   },
+   "confidence": "low"
+  },
+  "Oussama Targhalline": {
+   "skinTone": "tan",
+   "hairColour": "black",
+   "hairStyle": "curly-short",
+   "facialHair": "stubble",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Oussama_Targhalline_%28cropped%29.jpg/330px-Oussama_Targhalline_%28cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Oussama_Targhalline",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Reiss Nelson": {
+   "skinTone": "brown",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/1_reiss_nelson_arsenal_2025.jpg/330px-1_reiss_nelson_arsenal_2025.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Reiss_Nelson",
+    "footHeight": null
+   },
+   "confidence": "low"
+  },
+  "Thomas Beelen": {
+   "skinTone": "fair",
+   "hairColour": "light-brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Feyenoord_-_GAE_-_53333390907_%28cropped%29.jpg/330px-Feyenoord_-_GAE_-_53333390907_%28cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Thomas_Beelen",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Jordan Bos": {
+   "skinTone": "light",
+   "hairColour": "dark-brown",
+   "hairStyle": "curly-short",
+   "facialHair": "stubble",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Jordan_Bos_Australia_v_USA_19_June_2026-188.jpg/330px-Jordan_Bos_Australia_v_USA_19_June_2026-188.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Jordan_Bos",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Jakub Moder": {
+   "skinTone": "light",
+   "hairColour": "black",
+   "hairStyle": "quiff",
+   "facialHair": "beard",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Jakub_Moder_smiling.jpg/330px-Jakub_Moder_smiling.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Jakub_Moder",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Gijs Smal": {
+   "skinTone": "fair",
+   "hairColour": "light-brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Gijs_Smal_bij_Feyenoord_%282025%29.JPG/330px-Gijs_Smal_bij_Feyenoord_%282025%29.JPG",
+    "photoPage": "https://en.wikipedia.org/wiki/Gijs_Smal",
+    "footHeight": null
+   },
+   "confidence": "low"
+  },
+  "Bart Nieuwkoop": {
+   "skinTone": "fair",
+   "hairColour": "light-brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Bart_Nieuwkoop_bij_Feyenoord_%282025%29.JPG/330px-Bart_Nieuwkoop_bij_Feyenoord_%282025%29.JPG",
+    "photoPage": "https://en.wikipedia.org/wiki/Bart_Nieuwkoop",
+    "footHeight": null
+   },
+   "confidence": "low"
+  },
+  "Jordan Lotomba": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/RC_Lens_-_OGC_Nice_%2810-04-2022%29_30.jpg/330px-RC_Lens_-_OGC_Nice_%2810-04-2022%29_30.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Jordan_Lotomba",
+    "footHeight": null
+   },
+   "confidence": "low"
+  },
+  "Javier López Carballo": {
+   "skinTone": "light",
+   "hairColour": "dyed-blonde",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Javi_lopez_alaves.jpg/330px-Javi_lopez_alaves.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Javi_L%C3%B3pez_%28footballer%2C_born_2002%29",
+    "footHeight": null
+   },
+   "confidence": "low"
+  },
+  "Mats Deijl": {
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
+   "hairStyle": "quiff",
+   "facialHair": "moustache",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/GAE_-_Ajax_-_53464927346_%28Mats_Deijl%29.jpg/330px-GAE_-_Ajax_-_53464927346_%28Mats_Deijl%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Mats_Deijl",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Joris Mathijsen": {
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Joris_Mathijsen_2014.jpg/330px-Joris_Mathijsen_2014.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Joris_Mathijsen",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  }
+ },
+ "Lille": {
+  "Alexsandro  Ribeiro": {
+   "skinTone": "brown",
+   "hairColour": "black",
+   "hairStyle": "buzz",
+   "facialHair": "beard",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Alessandro_ASSE_losc_2425_%28cropped%29.jpg/330px-Alessandro_ASSE_losc_2425_%28cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Alexsandro_%28footballer%2C_born_1999%29",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Ayase Ueda": {
+   "skinTone": "light",
+   "hairColour": "dark-brown",
+   "hairStyle": "long",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Go_Ahead_Eagles_-_Feyenoord_-_53679351240_%28Ayase_Ueda_02%29.jpg/330px-Go_Ahead_Eagles_-_Feyenoord_-_53679351240_%28Ayase_Ueda_02%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Ayase_Ueda",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Berke Özer": {
+   "skinTone": "light",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Berke_%C3%96zer_%282021-22_S%C3%BCper_Lig%29_%28cropped%29.png/330px-Berke_%C3%96zer_%282021-22_S%C3%BCper_Lig%29_%28cropped%29.png",
+    "photoPage": "https://en.wikipedia.org/wiki/Berke_%C3%96zer",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Hákon Haraldsson": {
+   "skinTone": "fair",
+   "hairColour": "blonde",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/RC_Lens_-_Lille_OSC_%2808-10-2023%29_17_%28cropped%29.jpg/330px-RC_Lens_-_Lille_OSC_%2808-10-2023%29_17_%28cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/H%C3%A1kon_Haraldsson",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Nabil Bentaleb": {
+   "skinTone": "tan",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "beard",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/RC_Lens_-_Lille_OSC_%2808-10-2023%29_19_%28cropped%29.jpg/330px-RC_Lens_-_Lille_OSC_%2808-10-2023%29_19_%28cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Nabil_Bentaleb",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Olivier Giroud": {
+   "skinTone": "light",
+   "hairColour": "dark-brown",
+   "hairStyle": "quiff",
+   "facialHair": "beard",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/9/96/Olivier_Giroud_December_2024.png",
+    "photoPage": "https://en.wikipedia.org/wiki/Olivier_Giroud",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Gaëtan Perrin": {
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "stubble",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Perrin_aja_asse_2425.png/330px-Perrin_aja_asse_2425.png",
+    "photoPage": "https://en.wikipedia.org/wiki/Ga%C3%ABtan_Perrin",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Maurits Kjaergaard": {
+   "skinTone": "fair",
+   "hairColour": "blonde",
+   "hairStyle": "curly-short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/FC_RB_salzburg_gegen_SK_Sturm_Graz_%282024-02-09%29_55.jpg/330px-FC_RB_salzburg_gegen_SK_Sturm_Graz_%282024-02-09%29_55.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Maurits_Kj%C3%A6rgaard",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Romain Perraud": {
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/3/37/Romain_Perraud.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Romain_Perraud",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Osame Sahraoui": {
+   "skinTone": "tan",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Osame_Sahraoui_asse_losc_2425_%28cropped%29.jpg/330px-Osame_Sahraoui_asse_losc_2425_%28cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Osame_Sahraoui",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Hamza Igamane": {
+   "skinTone": "brown",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "stubble",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Hamza_Igamane_2025_%28cropped%29.jpg/330px-Hamza_Igamane_2025_%28cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Hamza_Igamane",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Tiago Carvalho Santos": {
+   "skinTone": "olive",
+   "hairColour": "black",
+   "hairStyle": "curly-short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/RC_Lens_-_Lille_OSC_%2808-10-2023%29_7_%28cropped%29.jpg/330px-RC_Lens_-_Lille_OSC_%2808-10-2023%29_7_%28cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Tiago_Santos",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Nathan Ngoy": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "twists-or-dreads",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Nathan_Ngoy_Belgium_v_USA_6_July_2026-009.jpg/330px-Nathan_Ngoy_Belgium_v_USA_6_July_2026-009.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Nathan_Ngoy",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Dilane Bakwa": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "twists-or-dreads",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Bakwa_asse_rcsa_2425.jpg/330px-Bakwa_asse_rcsa_2425.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Dilane_Bakwa",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Leonardo Cesar Jardim": {
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "beard",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Chelsea_2_Lille_1_%2849203433301%29_Leo_Jardim.jpg/330px-Chelsea_2_Lille_1_%2849203433301%29_Leo_Jardim.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/L%C3%A9o_Jardim",
+    "footHeight": null
+   },
+   "confidence": "low"
+  },
+  "Adam Ounas": {
+   "skinTone": "tan",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "beard",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Adam_Ounas1.jpg/330px-Adam_Ounas1.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Adam_Ounas",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Calvin Verdonk": {
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "stubble",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Calvin_Verdonk_%28Indonesia-Philippines_11_June_2024%29.jpg/330px-Calvin_Verdonk_%28Indonesia-Philippines_11_June_2024%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Calvin_Verdonk",
+    "footHeight": null
+   },
+   "confidence": "high"
+  }
+ },
+ "Bodø/Glimt": {
+  "Patrick Berg": {
+   "skinTone": "fair",
+   "hairColour": "light-brown",
+   "hairStyle": "long",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Patrick_Berg_France_v_Norway_26_June_26-018.jpg/330px-Patrick_Berg_France_v_Norway_26_June_26-018.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Patrick_Berg",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Jens Petter Hauge": {
+   "skinTone": "fair",
+   "hairColour": "blonde",
+   "hairStyle": "quiff",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Jens_Petter_Hauge_France_v_Norway_26_June_26-016.jpg/330px-Jens_Petter_Hauge_France_v_Norway_26_June_26-016.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Jens_Petter_Hauge",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Nikita Haikin": {
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "stubble",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Nikita_Haikin_%28cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Nikita_Haikin",
+    "footHeight": null
+   },
+   "confidence": "low"
+  },
+  "Håkon Evjen": {
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
+   "hairStyle": "curly-short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/H%C3%A5kon_Evjen_2023.jpg/330px-H%C3%A5kon_Evjen_2023.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/H%C3%A5kon_Evjen",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Fredrik Bjørkan": {
+   "skinTone": "fair",
+   "hairColour": "light-brown",
+   "hairStyle": "quiff",
+   "facialHair": "beard",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Fredrik_Andr%C3%A9_Bj%C3%B8rkan_Morocco_v_Norway_7_June_2026-40_%28cropped%29.jpg/330px-Fredrik_Andr%C3%A9_Bj%C3%B8rkan_Morocco_v_Norway_7_June_2026-40_%28cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Fredrik_Andr%C3%A9_Bj%C3%B8rkan",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Joel Mvuka": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Joel_Mvuka.jpg/330px-Joel_Mvuka.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Joel_Mvuka",
+    "footHeight": null
+   },
+   "confidence": "low"
+  },
+  "Sondre Auklend": {
+   "skinTone": "fair",
+   "hairColour": "blonde",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Sondre_Auklend_IMG_5210.jpg/330px-Sondre_Auklend_IMG_5210.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Sondre_Auklend",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Isak Dybvik Määttä": {
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Isak_dybvik_maata-1688594223.jpg/330px-Isak_dybvik_maata-1688594223.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Isak_Dybvik_M%C3%A4%C3%A4tt%C3%A4",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  }
+ },
+ "Napoli": {
+  "Kevin De Bruyne": {
+   "skinTone": "fair",
+   "hairColour": "ginger",
+   "hairStyle": "quiff",
+   "facialHair": "beard",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Kevin_De_Bruyne_USMNT_v_Belgium_Mar_28_2026-64_%28cropped%29.jpg/330px-Kevin_De_Bruyne_USMNT_v_Belgium_Mar_28_2026-64_%28cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Kevin_De_Bruyne",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Scott McTominay": {
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "stubble",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Scott_McTominay_Scotland_v_Bolivia_6_June_2026-41.jpg/330px-Scott_McTominay_Scotland_v_Bolivia_6_June_2026-41.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Scott_McTominay",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Giovanni Di Lorenzo": {
+   "skinTone": "light",
+   "hairColour": "black",
+   "hairStyle": "curly-short",
+   "facialHair": "stubble",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Norway_Italy_-_June_2025_A_20_-_Giovanni_Di_Lorenzo.jpg/330px-Norway_Italy_-_June_2025_A_20_-_Giovanni_Di_Lorenzo.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Giovanni_Di_Lorenzo",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Alessandro Buongiorno": {
+   "skinTone": "light",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "stubble",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Lens_-_Torino_FC_%2802-08-2023%29_47_%28cropped%29.jpg/330px-Lens_-_Torino_FC_%2802-08-2023%29_47_%28cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Alessandro_Buongiorno",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "David Neres": {
+   "skinTone": "brown",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/David_Neres_2017.jpg/330px-David_Neres_2017.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/David_Neres",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Leonardo Spinazzola": {
+   "skinTone": "light",
+   "hairColour": "light-brown",
+   "hairStyle": "buzz",
+   "facialHair": "beard",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/3/32/Leonardo_Spinazzola_03.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Leonardo_Spinazzola",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Vanja Milinković-Savić": {
+   "skinTone": "fair",
+   "hairColour": "black",
+   "hairStyle": "bald",
+   "facialHair": "beard",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Lens_-_Torino_FC_%2802-08-2023%29_50.jpg/330px-Lens_-_Torino_FC_%2802-08-2023%29_50.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Vanja_Milinkovi%C4%87-Savi%C4%87",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Rasmus Højlund": {
+   "skinTone": "fair",
+   "hairColour": "blonde",
+   "hairStyle": "quiff",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Rasmus_H%C3%B8jlund_with_a_fan.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Rasmus_H%C3%B8jlund",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Sam Beukema": {
+   "skinTone": "fair",
+   "hairColour": "light-brown",
+   "hairStyle": "short",
+   "facialHair": "stubble",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Sam_Beukema_La_Gazzetta_dello_Sport_2025.png/330px-Sam_Beukema_La_Gazzetta_dello_Sport_2025.png",
+    "photoPage": "https://en.wikipedia.org/wiki/Sam_Beukema",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Mathías Olivera": {
+   "skinTone": "tan",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Math%C3%ADas_Olivera_WC2022.jpg/330px-Math%C3%ADas_Olivera_WC2022.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Math%C3%ADas_Olivera",
+    "footHeight": null
+   },
+   "confidence": "low"
+  },
+  "Alisson": {
+   "skinTone": "tan",
+   "hairColour": "black",
+   "hairStyle": "long",
+   "facialHair": "beard",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Alisson_Becker_Brazil_V_Morocco_13_June_2026-117_%28cropped%29.jpg/330px-Alisson_Becker_Brazil_V_Morocco_13_June_2026-117_%28cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Alisson_Becker",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Benoît Badiashile": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Beno%C3%AEt_Badiashile_FIFA_Club_World_Cup_final_extraction_2.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Beno%C3%AEt_Badiashile",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Billy Gilmour": {
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Billy_Gilmour_2021-08-07_1_%28cropped%29_%28cropped%29.jpg/330px-Billy_Gilmour_2021-08-07_1_%28cropped%29_%28cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Billy_Gilmour",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Lorenzo Lucca": {
+   "skinTone": "fair",
+   "hairColour": "brown",
+   "hairStyle": "quiff",
+   "facialHair": "stubble",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Lorenzo_Lucca_high_five_%28cropped%2C_head_shot%29.jpg/330px-Lorenzo_Lucca_high_five_%28cropped%2C_head_shot%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Lorenzo_Lucca",
+    "footHeight": null
+   },
+   "confidence": "high"
+  }
+ },
+ "Leipzig": {
+  "Willi Orban": {
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "stubble",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Orbanirl.jpg/330px-Orbanirl.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Willi_Orb%C3%A1n",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "David Raum": {
+   "skinTone": "fair",
+   "hairColour": "light-brown",
+   "hairStyle": "short",
+   "facialHair": "beard",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/David_Raum_Ecuador_v_Germany_25_June_2026-117.jpg/330px-David_Raum_Ecuador_v_Germany_25_June_2026-117.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/David_Raum",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Christopher Nkunku": {
+   "skinTone": "brown",
+   "hairColour": "black",
+   "hairStyle": "twists-or-dreads",
+   "facialHair": "stubble",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/2022-07-30_Fu%C3%9Fball%2C_M%C3%A4nner%2C_DFL-Supercup%2C_RB_Leipzig_-_FC_Bayern_M%C3%BCnchen_1DX_3321_by_Stepro_%28cropped%29.jpg/330px-2022-07-30_Fu%C3%9Fball%2C_M%C3%A4nner%2C_DFL-Supercup%2C_RB_Leipzig_-_FC_Bayern_M%C3%BCnchen_1DX_3321_by_Stepro_%28cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Christopher_Nkunku",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Christoph Baumgartner": {
+   "skinTone": "fair",
+   "hairColour": "light-brown",
+   "hairStyle": "quiff",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Austria_national_under-21_football_team_-_Teamcamp_October_2019_%2861%29_%28cropped%29.jpg/330px-Austria_national_under-21_football_team_-_Teamcamp_October_2019_%2861%29_%28cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Christoph_Baumgartner",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Castello Lukeba": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "braids",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Castello_Lukeba_in_2022.png",
+    "photoPage": "https://en.wikipedia.org/wiki/Castello_Lukeba",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Benjamin Henrichs": {
+   "skinTone": "brown",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "goatee",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Benjamin_Henrichs_for_RB_Leipzig_in_2022_%28cropped%29.jpg/330px-Benjamin_Henrichs_for_RB_Leipzig_in_2022_%28cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Benjamin_Henrichs",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Nicolas Seiwald": {
+   "skinTone": "fair",
+   "hairColour": "ginger",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Meisterteller%C3%BCbergabe_Saison_2021-22_%282022-05-21%29_49.jpg/330px-Meisterteller%C3%BCbergabe_Saison_2021-22_%282022-05-21%29_49.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Nicolas_Seiwald",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Antonio Nusa": {
+   "skinTone": "brown",
+   "hairColour": "dyed-blonde",
+   "hairStyle": "curly-short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Antonio_Nusa_Morocco_v_Norway_7_June_2026-110_%28cropped%29.jpg/330px-Antonio_Nusa_Morocco_v_Norway_7_June_2026-110_%28cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Antonio_Nusa",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Neil El Aynaoui": {
+   "skinTone": "tan",
+   "hairColour": "dark-brown",
+   "hairStyle": "curly-short",
+   "facialHair": "goatee",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Neil_El_Aynaoui_Neil_El_Aynaoui_Morocco_v_Norway_7_June_2026-13_%28cropped%29.jpg/330px-Neil_El_Aynaoui_Neil_El_Aynaoui_Morocco_v_Norway_7_June_2026-13_%28cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Neil_El_Aynaoui",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Arthur Vermeeren": {
+   "skinTone": "fair",
+   "hairColour": "light-brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Arthur_vermeeren-1691915252.png/330px-Arthur_vermeeren-1691915252.png",
+    "photoPage": "https://en.wikipedia.org/wiki/Arthur_Vermeeren",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Maarten Vandevoordt": {
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
+   "hairStyle": "bun-or-ponytail",
+   "facialHair": "stubble",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Maarten_Vandevoordt_USMNT_v_Belgium_Mar_28_2026-26_%28cropped%29.jpg/330px-Maarten_Vandevoordt_USMNT_v_Belgium_Mar_28_2026-26_%28cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Maarten_Vandevoordt",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Johan Bakayoko": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "twists-or-dreads",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Johan_Bakayoko_%282024%29.jpg/330px-Johan_Bakayoko_%282024%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Johan_Bakayoko",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Ørjan Nyland": {
+   "skinTone": "fair",
+   "hairColour": "light-brown",
+   "hairStyle": "bun-or-ponytail",
+   "facialHair": "stubble",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Orjan_Nyland_France_v_Norway_26_June_26-023_%28cropped%29.jpg/330px-Orjan_Nyland_France_v_Norway_26_June_26-023_%28cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/%C3%98rjan_Nyland",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Assan Ouédraogo": {
+   "skinTone": "brown",
+   "hairColour": "black",
+   "hairStyle": "curly-short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Assan_Ouedraogo_Ecuador_v_Germany_25_June_2026-155_%28cropped%29.jpg/330px-Assan_Ouedraogo_Ecuador_v_Germany_25_June_2026-155_%28cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Assan_Ou%C3%A9draogo",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Marc Guiu": {
+   "skinTone": "light",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "stubble",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/5/53/Marc_Guiu_FIFA_Club_World_Cup_final_extraction.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Marc_Guiu",
+    "footHeight": null
+   },
+   "confidence": "high"
+  }
+ },
+ "Villarreal": {
+  "Péter Gulácsi": {
+   "skinTone": "fair",
+   "hairColour": "light-brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/2020-03-10_Fu%C3%9Fball%2C_M%C3%A4nner%2C_UEFA_Champions_League_Achtelfinale%2C_RB_Leipzig_-_Tottenham_Hotspur_1DX_3666_by_Stepro.jpg/330px-2020-03-10_Fu%C3%9Fball%2C_M%C3%A4nner%2C_UEFA_Champions_League_Achtelfinale%2C_RB_Leipzig_-_Tottenham_Hotspur_1DX_3666_by_Stepro.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/P%C3%A9ter_Gul%C3%A1csi",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Ayoze Pérez": {
+   "skinTone": "tan",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Ayoze_Perez_20150710.jpg/330px-Ayoze_Perez_20150710.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Ayoze_P%C3%A9rez",
+    "footHeight": null
+   },
+   "confidence": "low"
+  },
+  "Nicolas Pépé": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "goatee",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Nicolas_Pepe_Cote_D%27Ivoire_v_Ecuador_14_June_2026-30.jpg/330px-Nicolas_Pepe_Cote_D%27Ivoire_v_Ecuador_14_June_2026-30.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Nicolas_P%C3%A9p%C3%A9",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Gerard Moreno": {
+   "skinTone": "light",
+   "hairColour": "dark-brown",
+   "hairStyle": "quiff",
+   "facialHair": "stubble",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/UEFA_EURO_qualifiers_Sweden_vs_Spain_20191015_138_%28cropped%29.jpg/330px-UEFA_EURO_qualifiers_Sweden_vs_Spain_20191015_138_%28cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Gerard_Moreno",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Pape Gueye": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "buzz",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Pape_Gueye_France_v_Senegal_16_June_2026-359_%28cropped%29.jpg/330px-Pape_Gueye_France_v_Senegal_16_June_2026-359_%28cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Pape_Gueye",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Juan Foyth": {
+   "skinTone": "fair",
+   "hairColour": "light-brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Juan_Foyth_2017.jpg/330px-Juan_Foyth_2017.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Juan_Foyth",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Georges Mikautadze": {
+   "skinTone": "light",
+   "hairColour": "black",
+   "hairStyle": "quiff",
+   "facialHair": "beard",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Mikautadze_asse_ol_2425.png/330px-Mikautadze_asse_ol_2425.png",
+    "photoPage": "https://en.wikipedia.org/wiki/Georges_Mikautadze",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Renato  Veiga": {
+   "skinTone": "brown",
+   "hairColour": "black",
+   "hairStyle": "afro",
+   "facialHair": "stubble",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Renato_Veiga_USMNT_v_Portugal_Mar_31_2026-20.jpg/330px-Renato_Veiga_USMNT_v_Portugal_Mar_31_2026-20.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Renato_Veiga",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Logan Costa": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Logan_Costa_-_2023-02-01_%28cropped_medium_shot%29.jpg/330px-Logan_Costa_-_2023-02-01_%28cropped_medium_shot%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Logan_Costa",
+    "footHeight": null
+   },
+   "confidence": "medium"
+  },
+  "Tajon Buchanan": {
+   "skinTone": "brown",
+   "hairColour": "black",
+   "hairStyle": "afro",
+   "facialHair": "none",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Tajon_Buchanan_Canada_v_Qatar_18_June_2026-094.jpg/330px-Tajon_Buchanan_Canada_v_Qatar_18_June_2026-094.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Tajon_Buchanan",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Alex Freeman": {
+   "skinTone": "brown",
+   "hairColour": "black",
+   "hairStyle": "curly-short",
+   "facialHair": "stubble",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Alex_Freeman_Australia_v_USA_19_June_2026-205_%28cropped%29.jpg/330px-Alex_Freeman_Australia_v_USA_19_June_2026-205_%28cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Alex_Freeman",
+    "footHeight": null
+   },
+   "confidence": "high"
+  },
+  "Tani Oluwaseyi": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "buzz",
+   "facialHair": "goatee",
+   "foot": null,
+   "heightCm": null,
+   "source": {
+    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Tani_Oluwaseyi_Canada_v_Qatar_18_June_2026-024.jpg/330px-Tani_Oluwaseyi_Canada_v_Qatar_18_June_2026-024.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Tani_Oluwaseyi",
+    "footHeight": null
+   },
+   "confidence": "high"
+  }
  }
 }
