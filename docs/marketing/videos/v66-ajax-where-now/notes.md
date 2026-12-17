@@ -27,4 +27,15 @@ Loudness: `ffmpeg -i v66....mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5`. Cover: v6
 ## Known flaws
 - Back-row order unconfirmed (see above).
 - De Jong's flash covers the pennant for 2 frames.
-- Sound is the v45 generated music only (RUL-KIB-010); Harry said the sound sucks: recommend posting with a trending sound in the app.
+
+## Sound v2 (Harry, 17 Dec: "compare audio to the original" -> "Remake the sound")
+Measured the reference (.recordings/monaco-ref/video2.mp4): one bright bell-like hit per swap, a soft held chord
+stepping every ~2.6 s, light bass, -14 LUFS. v1 (v45 music) was the same loudness but muddy: 4.4 sounds a second,
+brightness 676 Hz, heavy rumble under 200 Hz. v2 = `docs/marketing/videos/_shared/wn_music.py`: a bell on each swap
+(chord tones climbing, panning with the camera), a darker lower bell for the retired player, a chord step every 4
+players (Am F C G), a last ring when the question lands, high-pass 160 Hz. Measured: 1.1 sounds a second, all on the
+swaps; brightness 1,340 Hz (reference 1,285); -13.9 LUFS.
+```
+python3 docs/marketing/videos/_shared/wn_music.py --swaps 1.425,2.175,...,8.925 --dur 11.88 --grey 10 --question 9.38 --out music_v2.wav
+ffmpeg -i v66-ajax-where-now.mp4 -i music_v2.wav -map 0:v -map 1:a -c:v copy -af loudnorm=I=-14:TP=-1.5 -ar 48000 -c:a aac -b:a 192k -shortest out.mp4
+```
