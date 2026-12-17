@@ -1,0 +1,195 @@
+{
+ "photo": ".recordings/where-now-photos/benfica.jpg",
+ "out": ".recordings/v69-benfica-where-now/paint",
+ "sigma": 3.0,
+ "players": [
+  {
+   "key": "#1",
+   "name": "Gaitan",
+   "badge": "aldosivi",
+   "row": "front",
+   "face": [
+    227,
+    316,
+    114
+   ],
+   "mask": ".recordings/v69-benfica-where-now/pmask/1.png",
+   "old": "white_red",
+   "waist_y": 618,
+   "hem_y": 802,
+   "keep_boxes": [
+    [
+     60,
+     740,
+     295,
+     1030
+    ]
+   ],
+   "kit": {
+    "shirt": {
+     "colour": "#F2C500",
+     "stripes": "#0A7A2F",
+     "stripe_w": 0.42
+    },
+    "shorts": {
+     "colour": "#0A7A2F"
+    },
+    "socks": {
+     "colour": "#F2C500"
+    }
+   }
+  },
+  {
+   "key": "#2",
+   "name": "Mitroglou",
+   "badge": "retired",
+   "row": "back",
+   "face": [
+    305,
+    90,
+    121
+   ],
+   "mask": ".recordings/v69-benfica-where-now/pmask/2.png"
+  },
+  {
+   "key": "#4",
+   "name": "Jardel_A",
+   "badge": "retired",
+   "row": "back",
+   "face": [
+    546,
+    94,
+    119
+   ],
+   "mask": ".recordings/v69-benfica-where-now/pmask/4.png"
+  },
+  {
+   "key": "#3",
+   "name": "Renato",
+   "badge": "free",
+   "row": "front",
+   "face": [
+    498,
+    340,
+    114
+   ],
+   "mask": ".recordings/v69-benfica-where-now/pmask/3.png"
+  },
+  {
+   "key": "#6",
+   "name": "Fejsa_B",
+   "badge": "retired",
+   "row": "back",
+   "face": [
+    815,
+    72,
+    111
+   ],
+   "mask": ".recordings/v69-benfica-where-now/pmask/6.png"
+  },
+  {
+   "key": "#5",
+   "name": "Eliseu",
+   "badge": "retired",
+   "row": "front",
+   "face": [
+    789,
+    348,
+    115
+   ],
+   "mask": ".recordings/v69-benfica-where-now/pmask/5.png"
+  },
+  {
+   "key": "#9",
+   "name": "Almeida_C",
+   "badge": "retired",
+   "row": "back",
+   "face": [
+    1097,
+    58,
+    102
+   ],
+   "mask": ".recordings/v69-benfica-where-now/pmask/9.png"
+  },
+  {
+   "key": "#8",
+   "name": "Jonas",
+   "badge": "retired",
+   "row": "front",
+   "face": [
+    1067,
+    350,
+    122
+   ],
+   "mask": ".recordings/v69-benfica-where-now/pmask/8.png"
+  },
+  {
+   "key": "#10",
+   "name": "Lindelof",
+   "badge": "astonvilla",
+   "row": "back",
+   "face": [
+    1300,
+    74,
+    114
+   ],
+   "mask": ".recordings/v69-benfica-where-now/pmask/10.png",
+   "old": "white_red",
+   "waist_y": 560,
+   "hem_y": 800,
+   "kit": {
+    "shirt": {
+     "colour": "#6B1035",
+     "sleeves": "#8FB8E3",
+     "sleeve_from": 0.95
+    },
+    "shorts": {
+     "colour": "#EDEDED"
+    },
+    "socks": {
+     "colour": "#8FB8E3"
+    }
+   }
+  },
+  {
+   "key": "#11",
+   "name": "Pizzi",
+   "badge": "retired",
+   "row": "front",
+   "face": [
+    1334,
+    295,
+    114
+   ],
+   "mask": ".recordings/v69-benfica-where-now/pmask/11.png"
+  },
+  {
+   "key": "#12",
+   "name": "Ederson",
+   "badge": "fenerbahce",
+   "row": "back",
+   "face": [
+    1525,
+    80,
+    112
+   ],
+   "mask": ".recordings/v69-benfica-where-now/pmask/12.png",
+   "old": "keeper_yellow",
+   "waist_y": 626,
+   "hem_y": 760,
+   "kit": {
+    "shirt": {
+     "colour": "#F5D800",
+     "stripes": "#13285A",
+     "stripe_w": 0.32
+    },
+    "shorts": {
+     "colour": "#13285A"
+    },
+    "socks": {
+     "colour": "#13285A"
+    }
+   }
+  }
+ ]
+}
