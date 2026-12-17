@@ -1,0 +1,8 @@
+import { CLUB_PROFILES, profileOf } from "/home/user/Tierlist/lib/star/data/clubProfiles";
+const names = Object.keys(CLUB_PROFILES);
+const want: Record<string,string[]> = { PSG:["Paris Saint-Germain","PSG"], Bayern:["FC Bayern München","Bayern Munich"], "Real Madrid":["Real Madrid"], Liverpool:["Liverpool"], Inter:["Inter"], "Man City":["Manchester City"], Arsenal:["Arsenal"], Barcelona:["FC Barcelona"], "Atlético":["Atlético Madrid","Atletico Madrid","Club Atlético de Madrid"], Dortmund:["Borussia Dortmund"], Roma:["Roma"], Sporting:["Sporting CP"], "Aston Villa":["Aston Villa"], Porto:["FC Porto"], "Man United":["Manchester United"], "Club Brugge":["Club Brugge KV"], "Real Betis":["Real Betis Balompié"], PSV:["PSV"], Feyenoord:["Feyenoord"], Lille:["Lille OSC"], "Bodø/Glimt":["FK Bodø/Glimt"], Napoli:["Napoli"], Leipzig:["RB Leipzig"], Villarreal:["Villarreal CF"], "Fenerbahçe":["Fenerbahçe SK"], Shakhtar:["Shakhtar Donetsk"], Galatasaray:["Galatasaray SK"], "Slavia Praha":["SK Slavia Praha"], "Slovan Bratislava":["ŠK Slovan Bratislava","Slovan Bratislava"], Stuttgart:["VfB Stuttgart"], "AEK Athens":["AEK Athens"], LASK:["LASK"], Como:["Como"], Lens:["RC Lens"], Viking:["Viking FK","Viking"], Sabah:["Sabah FK","Sabah"] };
+const out: any = {};
+for (const [k, ns] of Object.entries(want)) { let p: any; for (const n of ns) { p = profileOf(n); if (p?.homeKit) break; }
+  if (!p?.homeKit) { const g = names.find(n => ns.some(x => n.toLowerCase().includes(x.toLowerCase().split(" ")[0]))); console.log("MISSING", k, g ?? ""); continue; }
+  out[k] = { home: p.homeKit, away: p.awayKit ?? null }; }
+console.log(JSON.stringify(out));

@@ -29,14 +29,20 @@ function phaseOf(g, N, windowGame) {
   if (g <= windowGame + 7) return "middle";
   return "build";
 }
+// 17 Dec: tightened toward a cut every ~2.4 s outside the talk cards (Pazjor: 2.5 s World Cup, 3.0 s Past & Present;
+// ours measured 2.63 s a screen). Board, card, result and steal holds come down most.
 const PACE = {
-  teach:  { wheel: 4, arrow: 3, card: 4.5, lineups: 0, goal: 4, other: 3.5, extras: 2, shootout: 10, result: 3.5, steal: 3.5, after: 2.5 },
-  quick:  { wheel: 2, arrow: 1.4, card: 2, lineups: 0, goal: 2.2, smallGoal: 1.8, other: 2.2, extras: 1, shootout: 6, result: 1.8, steal: 1.8, after: 1.4 },
-  middle: { wheel: 2.4, arrow: 1.8, card: 2.6, lineups: 0, goal: 2.8, other: 2.6, extras: 1, shootout: 8, result: 2.4, steal: 2.2, after: 1.8 },
-  build:  { wheel: 3, arrow: 2.2, card: 3.4, lineups: 0, goal: 3.6, other: 3.2, extras: 3, shootout: 10, result: 3.2, steal: 3, after: 2.6 },
-  last:   { wheel: 4, arrow: 3, card: 5, lineups: 4, goal: 5.5, other: 4.5, extras: 9, shootout: 14, result: 5, steal: 4.2, after: 4 },
-  final:  { wheel: 0, arrow: 4, card: 7, lineups: 6, goal: 8, other: 6, extras: 9, shootout: 24, result: 8, steal: 0, after: 6 },
+  teach:  { wheel: 3.4, arrow: 2.6, card: 3.6, lineups: 0, goal: 3.6, other: 3.2, extras: 2, shootout: 10, result: 2.8, steal: 2.8, after: 2.1 },
+  quick:  { wheel: 2, arrow: 1.4, card: 1.8, lineups: 0, goal: 2.2, smallGoal: 1.8, other: 2.2, extras: 1, shootout: 6, result: 1.6, steal: 1.6, after: 1.3 },
+  middle: { wheel: 2.2, arrow: 1.6, card: 2.2, lineups: 0, goal: 2.6, other: 2.4, extras: 1, shootout: 8, result: 2, steal: 1.8, after: 1.5 },
+  build:  { wheel: 2.5, arrow: 1.8, card: 2.7, lineups: 0, goal: 3, other: 2.8, extras: 3, shootout: 9, result: 2.4, steal: 2.2, after: 1.9 },
+  last:   { wheel: 3.4, arrow: 2.6, card: 4.2, lineups: 3.6, goal: 5, other: 4.2, extras: 9, shootout: 14, result: 4, steal: 3.4, after: 3.2 },
+  final:  { wheel: 0, arrow: 3.6, card: 6, lineups: 5, goal: 8, other: 6, extras: 9, shootout: 24, result: 7, steal: 0, after: 5 },
 };
+// the music under each part (our own tracks, public/star/music) and its tempo
+export const MUSIC = { pre: { track: "01-turning-point", bpm: 86 }, teach: { track: "08-lobby", bpm: 92 }, quick: { track: "04-dribble", bpm: 103 },
+  middle: { track: "10-good-spell", bpm: 118 }, build: { track: "02-working-it-out", bpm: 72 }, last: { track: "09-last-attack", bpm: 103 },
+  final: { track: "11-final-boss", bpm: 92 }, end: { track: "03-winning", bpm: 103 } };
 // which non-goal moments a big game keeps when only a few fit: red first, then funny, then the rest by time
 const rankExtra = m => (m.type === "red" ? 0 : m.funny ? 1 : m.type === "woodwork" || m.type === "offTheLine" ? 2 : 3);
 
@@ -73,11 +79,12 @@ export function buildPlan(seed = 5001) {
   }
 
   // ---- segments
-  const segs = []; let t = 0;
+  const segs = []; let t = 0, bigCount = 0;
   const add = s => { s.t = +t.toFixed(2); s.dur = +s.dur.toFixed(2); t += s.dur; s.id = `s${String(segs.length).padStart(3, "0")}`; segs.push(s); return s; };
   const call = (prompt, dur, cut, extra = {}) => add({ kind: "call", speak: true, prompt, dur, cut, label: "YOUR CALL", ...extra });
 
-  add({ kind: "cold", dur: 22, label: "Cold open: 20 s teaser + your hook line", speak: true, prompt: "(recorded BEFORE, see guide) Hook: 36 clubs, one island, one survives.", cut: "made in the edit", separate: "before" });
+  // 17 Dec: no teaser (Pazjor has none, and a teaser risks a spoiler). Harry's premise line over a slow push across the island.
+  add({ kind: "cold", dur: 20, label: "Opening: your premise line over the island", speak: true, prompt: "(recorded BEFORE, see guide) The premise, about 20 s: 36 Champions League clubs, one island. Spin the wheel, attack a neighbour, winner takes the land, loser is out. Last club standing wins. Then the question: who do you think survives?", cut: "keep", separate: "before" });
   add({ kind: "title", dur: 4, label: "Title: Champions League Imperialism" });
   const RULE_PAGES = [
     ["THE ISLAND", "36 Champions League clubs. Each one owns its home city.", "board"],
@@ -92,7 +99,11 @@ export function buildPlan(seed = 5001) {
 
   for (const ev of run.events) {
     const g = ev.turn, ph = phaseOf(g, N, windowGame), P = PACE[ph], sn = snaps[g - 1];
-    const A = short(ev.att), D = short(ev.def), big = ev.bigGame;
+    const A = short(ev.att), D = short(ev.def);
+    // big game (our own rule; Harry 17 Dec: the engine's top-12 rule fired 37 of 39 times). A small side is outside the
+    // top 8 at the start and holds 3 lands or fewer. Small v small (no wildcard, not the last 4 games) shows goals only.
+    const smallSide = (id, l) => rankOf[id] >= 8 && l <= 3;
+    const big = !(smallSide(ev.att, sn.landsAtt) && smallSide(ev.def, sn.landsDef)) || !!ev.wildcard || ph === "last" || ph === "final";
     const gs = { game: g, phase: ph };
     if (ev.wildcard) add({ ...gs, kind: "wild", dur: ph === "quick" ? 4 : 5, label: `WILDCARD: ${A} comes back for its home city`, });
     if (ph !== "final") add({ ...gs, kind: "wheel", dur: P.wheel, label: ev.wildcard ? `Wheel lands on WILDCARD` : `Wheel: ${A} attacks` });
@@ -106,6 +117,7 @@ export function buildPlan(seed = 5001) {
     else if (preCall) call(ev.wildcard ? `Wildcard! Can ${A} take its home back from ${D}?` : ph === "last" ? `${sn.alive.length} left. ${A} or ${D}? Who goes through?` : `${A} v ${D}: who wins this?`, ph === "last" ? 12 : ph === "build" ? 7 : 5, ph === "last" ? "keep" : "trim to 4 s, or cut", gs);
     add({ ...gs, kind: "kickoff", dur: ph === "quick" ? 0.6 : ph === "final" ? 3 : 1, label: "Kick-off: scoreboard 0-0" });
     // match moments: every goal; big games add extras
+    if (big) bigCount++;
     const goals = ev.moments.filter(m => m.type === "goal" || m.type === "ownGoal");
     let extras = big ? ev.moments.filter(m => !["goal", "ownGoal", "shootout"].includes(m.type)) : [];
     extras = extras.slice().sort((a, b) => rankExtra(a) - rankExtra(b) || a.min - b.min).slice(0, P.extras);
@@ -115,7 +127,7 @@ export function buildPlan(seed = 5001) {
       if (m.type === "goal") sc[m.side === "att" ? 0 : 1]++;
       if (m.type === "ownGoal") sc[m.side === "att" ? 0 : 1]++;
       const isGoal = m.type === "goal" || m.type === "ownGoal";
-      const dur = isGoal ? (!big && P.smallGoal ? P.smallGoal : P.goal) : P.other;
+      const dur = isGoal ? (!big && P.smallGoal ? P.smallGoal : P.goal) : m.type === "red" ? Math.max(4.5, P.other) : P.other;   // a red needs time for the card to show
       const who = m.name ? sur(m.name) : "";
       const desc = m.type === "red" ? `${who} sent off (${NICE[m.finish] || m.finish})` : m.type === "save" ? `${sur(m.by || "keeper")} denies ${who} (${NICE[m.finish] || m.finish})`
         : m.type === "offTheLine" ? `${sur(m.by || "defender")} clears ${who}'s shot (${NICE[m.finish] || m.finish})` : `${who}: ${NICE[m.finish] || m.finish}${m.foot && m.foot !== "head" && isGoal ? `, ${m.foot} foot` : ""}`;
@@ -150,11 +162,19 @@ export function buildPlan(seed = 5001) {
   add({ kind: "outro", dur: 40, speak: true, label: "Outro: your verdict + what next", prompt: "(recorded AFTER) Your verdict, best moment, who you'd have bet on, what we do next.", separate: "after", cut: "keep" });
   add({ kind: "end", dur: 8, label: "End card" });
 
+  // ---- cut on the beat: each screen's length snaps to the beat of the music under it (mix.py plays one of our own
+  // tracks per part, from that part's first cut, so every cut lands on a beat). Tempos from tools/game-music/cues_all.py.
+  let seen = false;
+  for (const s of segs) { if (s.game) seen = true;
+    s.music = ["winner", "recap", "outro", "end"].includes(s.kind) || s.tag === "winner" ? "end" : s.phase || (seen ? "end" : "pre");
+    const beat = 60 / MUSIC[s.music].bpm, q = beat > 0.75 ? beat / 2 : beat;
+    s.dur = +Math.max(q, Math.round(s.dur / q) * q).toFixed(3); }
+  t = 0; for (const s of segs) { s.t = +t.toFixed(3); t += s.dur; }
   const speak = segs.filter(s => s.speak);
   const live = speak.filter(s => !s.separate), sep = speak.filter(s => s.separate);
   const slot3d = segs.filter(s => s.kind === "slot3d");
   const byType = {}; for (const s of slot3d) byType[s.slot3d.what] = (byType[s.slot3d.what] || 0) + 1;
-  const summary = { seed, drama, games: N, champion: "PRACTICE ONLY", total: +t.toFixed(1), totalMin: `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, "0")}`,
+  const summary = { seed, drama, games: N, bigGames: bigCount, champion: "PRACTICE ONLY", total: +t.toFixed(1), totalMin: `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, "0")}`,
     segments: segs.length, speakingLive: live.length, liveTalk: +live.reduce((a, s) => a + s.dur, 0).toFixed(1), separate: sep.length, separateTalk: +sep.reduce((a, s) => a + s.dur, 0).toFixed(1),
     cuttable: +speak.filter(s => /trim|cut/.test(s.cut || "")).reduce((a, s) => a + s.dur, 0).toFixed(1),
     slot3d: slot3d.length, slot3dSeconds: +slot3d.reduce((a, s) => a + s.dur, 0).toFixed(1), slot3dByType: byType,

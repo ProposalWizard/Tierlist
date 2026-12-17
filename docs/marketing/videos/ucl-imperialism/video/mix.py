@@ -1,0 +1,96 @@
+# The sound bed for the practice cut: our own music (public/star/music, original, CC0 samples) and our own sound
+# effects (public/sfx, the game's), placed from final/cues.json (written by `node animatic.mjs final`).
+# Nothing paid, nothing from outside. Harry's voice goes on top in the edit, so the music sits low and ducks
+# further under every YOUR CALL / REACT and under the 3D clips (the clips get a crowd bed instead).
+#   python3 mix.py        -> final/practice-full.mp4 (silent.mp4 + this mix)
+import json, subprocess, os, numpy as np
+
+OUT = os.environ.get("IMP_OUT") or "/home/user/Tierlist/.recordings/ucl-imperialism/video"   # IMP_OUT: another war's video folder
+FO = f"{OUT}/final"
+PUB = "/home/user/Tierlist/public"
+SR = 44100
+cues = json.load(open(f"{FO}/cues.json"))
+jobs = {j["id"]: j for j in json.load(open(f"{OUT}/3d/jobs.json"))}
+T = cues[-1]["t"] + cues[-1]["dur"]
+mix = np.zeros(int(T * SR) + SR, np.float32)
+
+_cache = {}
+def load(path):
+    if path not in _cache:
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+        _cache[path] = np.frombuffer(raw, np.float32).copy()
+    return _cache[path]
+def sfx(name, t, gain):
+    a = load(f"{PUB}/sfx/{name}.mp3") * gain
+    i = int(t * SR); j = min(len(mix), i + len(a))
+    if i < len(mix): mix[i:j] += a[: j - i]
+
+# ---- music: one track per phase, looped, 1.5 s crossfades; level follows what is on screen
+# the plan picks the part (pre, teach, quick, middle, build, last, final, end) and snaps every cut to that track's beat
+TRACK = {"pre": "01-turning-point", "teach": "08-lobby", "quick": "04-dribble", "middle": "10-good-spell", "build": "02-working-it-out",
+         "last": "09-last-attack", "final": "11-final-boss", "end": "03-winning"}
+def phase(c): return c.get("music") or "pre"
+spans = []
+for c in cues:
+    p = phase(c)
+    if spans and spans[-1][0] == p: spans[-1][2] = c["t"] + c["dur"]
+    else: spans.append([p, c["t"], c["t"] + c["dur"]])
+music = np.zeros_like(mix)
+XF = 1.5
+for p, a, b in spans:
+    tr = load(f"{PUB}/star/music/{TRACK[p]}.mp3")
+    n = int((b - a + XF) * SR); body = np.resize(tr, n).copy()
+    f = int(XF * SR); body[:f] *= np.linspace(0, 1, f); body[-f:] *= np.linspace(1, 0, f)
+    i = int(a * SR); j = min(len(music), i + n); music[i:j] += body[: j - i]
+level = np.full(len(mix), 0.16, np.float32)
+LV = {"call": 0.07, "react": 0.07, "slot3d": 0.05, "cold": 0.07, "outro": 0.05, "rule": 0.08}
+for c in cues:
+    if c["kind"] in LV: level[int(c["t"] * SR): int((c["t"] + c["dur"]) * SR)] = LV[c["kind"]]
+k = int(0.25 * SR); level = np.convolve(level, np.ones(k) / k, mode="same").astype(np.float32)   # glide, no steps
+mix += music * level
+
+# ---- effects
+crowd = load(f"{PUB}/sfx/match-crowd.mp3")
+for c in cues:
+    t, d, kd = c["t"], c["dur"], c["kind"]
+    if kd == "wheel":
+        step, acc, last = 360 / max(2, c.get("alive", 20)), t, None
+        for off, dd in c.get("spin", []):
+            sl = int(off // step)
+            if last is not None and sl != last: sfx("star-tick", acc, 0.32)
+            last, acc = sl, acc + dd
+        sfx("ui-confirm", acc, 0.35)
+    elif kd == "arrow": sfx("ui-tap", t + min(0.6, d * 0.3), 0.35)
+    elif kd == "kickoff": sfx("whistle-start", t, 0.35)
+    elif kd == "fulltime": sfx("whistle-full", t, 0.3)
+    elif kd == "result": sfx("crowd-cheer-small", t, 0.35)
+    elif kd == "steal": sfx("achievement-pop", t, 0.4)
+    elif kd in ("wild", "windowIntro", "rebel"): sfx("breaking-news", t, 0.35)
+    elif kd == "winner": sfx("crowd-cheer-stadium", t, 0.6); sfx("level-up", t + 0.4, 0.4)
+    elif kd in ("call", "react"):
+        for s in range(1, 4):
+            if d - s > 0.5: sfx("star-tick", t + d - s, 0.25)
+    elif kd == "slot3d" and c.get("slot"):
+        i = int(t * SR); n = int(d * SR); bed = np.resize(crowd, n).copy()
+        f = int(0.2 * SR); bed[:f] *= np.linspace(0, 1, f); bed[-f:] *= np.linspace(1, 0, f)
+        mix[i:i + n] += bed[: len(mix) - i] * 0.22
+        big = c.get("phase") in ("last", "final", "build")
+        acc = t; typ = c["slot"]["type"]
+        for part in c["slot"]["parts"]:
+            st = acc + part["strike"]
+            if typ == "red": sfx("whistle-half", st + 0.4, 0.4); sfx("crowd-groan", st + 0.6, 0.35)
+            else:
+                sfx("kick-hard", st, 0.55)
+                saved = jobs.get(part["id"], {}).get("spec", {}).get("saved")
+                if typ in ("goal", "ownGoal") or (typ == "shootout" and not saved):
+                    sfx("goal-net", st + 0.35, 0.5); sfx("crowd-cheer-stadium" if big else "crowd-cheer-small", st + 0.45, 0.5)
+                elif typ == "save" or (typ == "shootout" and saved): sfx("keeper-save", st + 0.3, 0.55); sfx("crowd-groan", st + 0.5, 0.45)
+                else: sfx("crowd-groan", st + 0.5, 0.45)
+            acc += part["frames"] / 30
+
+peak = float(np.max(np.abs(mix))); mix /= max(1.0, peak / 0.89)   # no clipping
+print(f"{T:.1f} s, peak before limit {peak:.2f}, effects files {len(_cache)}")
+p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-i", f"{FO}/silent.mp4",
+                      "-map", "1:v", "-map", "0:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-ac", "2", "-shortest", "-movflags", "+faststart", f"{FO}/practice-full.mp4"], stdin=subprocess.PIPE)
+p.stdin.write(mix.tobytes()); p.stdin.close(); p.wait()
+print("wrote", f"{FO}/practice-full.mp4", os.path.getsize(f"{FO}/practice-full.mp4") // 2**20, "MB")

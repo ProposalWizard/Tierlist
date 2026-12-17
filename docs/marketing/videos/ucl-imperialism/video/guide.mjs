@@ -13,6 +13,11 @@ const thumb = (still, name) => { const src = path.join(ST, clean(still) + ".jpg"
   if (!fs.existsSync(src)) return null; if (!fs.existsSync(dst)) execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", src, "-vf", "scale=480:-1", "-q:v", "5", dst]); return `guide-files/${name}.jpg`; };
 const realThumb = (id, name) => { const dir = path.join(OUT, "3d/frames", id); if (!fs.existsSync(dir)) return null; const fr = fs.readdirSync(dir).filter(f => /^f\d+\.jpg$/.test(f)).sort();
   const dst = path.join(GF, name + ".jpg"); if (!fs.existsSync(dst)) execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", path.join(dir, fr[Math.floor(fr.length * 0.45)]), "-vf", "scale=480:-1", "-q:v", "5", dst]); return `guide-files/${name}.jpg`; };
+// every 3D slot is now a real clip (batch3d.mjs): a game's row shows its first clip's strike frame
+const DONE = fs.existsSync(path.join(OUT, "3d/clips3d/done.jsonl")) ? fs.readFileSync(path.join(OUT, "3d/clips3d/done.jsonl"), "utf8").trim().split("\n").filter(Boolean).map(l => JSON.parse(l)) : [];
+const clipOf = Object.fromEntries(DONE.filter(c => c.part === 0).map(c => [c.key, c.id]));
+const strikeThumb = (id, name) => { const src = path.join(OUT, "3d/strikes", id + ".jpg"), dst = path.join(GF, name + ".jpg"); if (!fs.existsSync(src)) return null;
+  fs.copyFileSync(src, dst); return `guide-files/${name}.jpg`; };
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
 // rows: every non-game segment on its own; each game is one row with its speaking slots inside
@@ -39,16 +44,18 @@ for (const r of rows) {
   if (ph !== lastPhase) { html += `<h2>${phaseName[ph] || ph}</h2>`; lastPhase = ph; }
   const n3 = r.segs.filter(s => s.kind === "slot3d").length, talks = r.segs.filter(s => s.speak);
   const rr = real.filter(x => r.segs.some(s => s.id === x.seg));
-  const img = rr.length ? realThumb(rr[0].id, `g${g}-3d`) : thumb(`card-${g}`, `g${g}`);
+  const firstClip = r.segs.filter(s => s.kind === "slot3d").map(s => clipOf[s.slot3d.key]).find(Boolean);
+  const img = (firstClip && strikeThumb(firstClip, `g${g}-clip`)) || (rr.length ? realThumb(rr[0].id, `g${g}-3d`) : thumb(`card-${g}`, `g${g}`));
   html += `<div class="row game"><div class="time">${fmt(r.t)}</div><div class="body">
     <img src="${img}" loading="lazy" alt="">
     <div class="lbl">Game ${g}: ${esc(clubs[ev.att].short)} attack ${esc(clubs[ev.def].short)}${ev.wildcard ? " (WILDCARD)" : ""}${ev.window ? " · then the TRANSFER WINDOW" : ""}</div>
-    <div class="meta">wheel → arrow → match card${r.segs.some(s => s.kind === "lineup") ? " → line-ups" : ""} → ${n3} 3D moment${n3 === 1 ? "" : "s"} → result → steal → board${rr.length ? ` · <b>real 3D in the animatic: ${esc(rr.map(x => x.label.replace("3D: ", "")).join("; "))}</b>` : ""}</div>
+    <div class="meta">wheel → arrow → match card${r.segs.some(s => s.kind === "lineup") ? " → line-ups" : ""} → ${n3} 3D moment${n3 === 1 ? "" : "s"} → result → steal → board</div>
     ${talks.map(s => `<div class="say"><b>${s.kind === "react" ? "React" : "Your call"} at ${fmt(s.t)} · ${Math.round(s.dur)} s</b><br>${esc(s.prompt)}<br><span class="cut">Edit: ${esc(s.cut)}</span></div>`).join("")}
     <div class="len">${Math.round(r.dur)} s</div></div></div>`;
 }
 
 const S = summary, liveMin = (S.liveTalk / 60).toFixed(1);
+const pauseA = segments.find(s => s.kind === "windowIntro")?.t || 0, s8 = segments.find(s => s.kind === "after" && / 8 clubs left/.test(s.label)), pauseB = s8 ? s8.t + s8.dur : 0;
 const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UCL Imperialism recording guide</title><style>
 :root{--bg:#070b2e;--card:#111842;--ink:#eef2ff;--dim:#a9b4e6;--talk:#ffd84a;--sep:#7ee0ff;--line:#2a3470;--warn:#ff5b74}
@@ -80,17 +87,44 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 <li>The hook for the cold open: one line to camera, about 20 seconds. Example: "36 clubs. One island. One survives."</li>
 <li>The rules: read the six rule cards as a voice-over, about 11 seconds each.</li></ol>
 These are safe to do first: they say nothing about who wins.</div>
-<div class="box"><b>The main take: you watch the finished video for the first time, live</b><ol>
-<li>Set up: camera at eye level, light in front of you, mic close. Phone on do-not-disturb.</li>
-<li>Play the finished video full screen on your second screen. Start the camera and mic first, then clap once (the edit lines the video up on the clap).</li>
-<li>Watch and react. The video stops by itself on a <b>YOUR CALL</b> card. A number counts down. Talk until it ends: predict, pick a side, say what you think.</li>
-<li><b>REACT</b> cards come after a shock (a giant falls, penalties, a wildcard). Just say what you feel.</li>
-<li>Talk any time you want, not only on the cards. The edit keeps the best bits.</li>
-<li>You can pause the player and take a break at the transfer window (about ${fmt(segments.find(s => s.kind === "windowIntro")?.t || 0)}) and at "8 clubs left". Never skip forward.</li></ol></div>
-<div class="box"><b>If you miss a beat</b><ul>
-<li>Keep going. Do not stop the take for a missed card.</li>
-<li>If you want to redo a call, pause, go back a few seconds only, and say it again. Never watch ahead.</li>
-<li>If something breaks (camera stops), pause the video, fix it, rewind 10 seconds, clap again, carry on.</li></ul></div>
+<h2>Filming plan (decided)</h2>
+<div class="box"><b>1. One take, with the YOUR CALL cards on screen</b><ol>
+<li>You watch the finished video once, live, start to finish (about ${S.totalMin}). It is the first time you see the real war.</li>
+<li>The video stops by itself on every <b>YOUR CALL</b> card and counts down. Talk until the number ends. <b>REACT</b> cards come after a shock.</li>
+<li>Two safe places to pause for a drink or a break: <b>the transfer window</b> (about ${fmt(pauseA)}) and <b>8 clubs left</b> (about ${fmt(pauseB)}). Pause there only. Never skip forward or watch ahead.</li>
+<li>Missed a card? Keep going; the edit fixes it. Camera stopped? Pause, fix it, go back 10 seconds, clap, carry on.</li>
+<li>Why one take: your first reaction is the video. Stopping and starting kills the surprise.</li></ol></div>
+<div class="box"><b>2. Green screen: no</b><ul>
+<li>You sit in a small box in the corner (bottom right; bottom left on the line-up screens, so the ratings stay clear). A corner box shows your real room. It needs no green screen.</li>
+<li>A cut-out of you over the board would cover the island and the wheel, and green screen needs flat, even light behind you. Not worth it here.</li>
+<li>Make the room behind you tidy and a bit darker than your face. One lamp behind you gives depth.</li></ul></div>
+<div class="box"><b>3. Camera: the DJI, not the webcam</b>
+<p>The DJI gives a sharper, cleaner picture, and the box can be bigger in the moments the edit puts you full screen (the hook, the outro). Settings:</p>
+<table>
+<tr><td>Resolution</td><td>4K if the card has space; 1080p is enough for the corner box</td></tr>
+<tr><td>Frame rate</td><td><b>25 fps</b> (UK lights flicker at 50 Hz; 25 fps with the shutter below stops the flicker)</td></tr>
+<tr><td>Shutter</td><td><b>1/50</b> (lock it in Pro mode)</td></tr>
+<tr><td>White balance</td><td>Manual, not auto: about 3200 K for warm lamps, about 5000 K for a daylight lamp or a window. Auto shifts colour every time the screen flashes.</td></tr>
+<tr><td>ISO / exposure</td><td>Lock it. ISO as low as the light allows (100 to 800).</td></tr>
+<tr><td>Colour</td><td>Normal, not D-Log (no colour work in the edit)</td></tr>
+<tr><td>Face tracking</td><td>Off. You sit still; tracking makes the frame drift.</td></tr>
+<tr><td>Power</td><td>Plug it in. A 30-minute take is near the battery limit. The DJI may split the file into parts: that is fine.</td></tr>
+<tr><td>Framing</td><td>Head and shoulders, face in the middle (the corner box crops a near-square from the middle). Camera just above your screen, at eye level, so watching the screen looks like looking at us.</td></tr>
+</table></div>
+<div class="box"><b>4. Sound and light in the bedroom</b><ul>
+<li><b>Mic:</b> a clip-on mic (the DJI Mic if you have one) about a hand's width below your chin. Peaks near -12 dB. Turn off fans and heaters.</li>
+<li><b>Headphones, not speakers:</b> play the video's sound in closed headphones, so the music and crowd do not get into your mic.</li>
+<li><b>Light:</b> the main light in front of you, a little to one side and a little above your eyes (a window in front is best; never behind you). Ceiling light off (it puts shadows under your eyes). Keep your light brighter than the screen, so the screen's colours do not flash on your face.</li></ul></div>
+<div class="box"><b>5. Lining it up (the clap)</b><ol>
+<li>Start OBS: it records your screen (the video, with every pause you make) and your mic.</li>
+<li>Start the DJI and the clip-on mic.</li>
+<li>Clap once, in view of the camera. Then press play.</li>
+<li>The edit lines the camera up with OBS by the clap, and OBS shows exactly what you saw. If you pause at a safe point, clap again when you start.</li></ol></div>
+<div class="box"><b>6. The practice war is only a rehearsal</b><ol>
+<li>Everything on this page is a practice war. It is a different war with a different winner. Watch it to learn the rhythm, not the results.</li>
+<li>On the day, the real war is made the same way (same screens, same 3D, same pace), straight from the locked file. Claude checks it by measuring and by checking the pictures; you never see it.</li>
+<li>Your take is filmed against the real video, so the edit uses the real video under your take. The practice video is thrown away; nothing from it goes in.</li>
+<li>The real video has a different length, so the times on this page will move a little. The cards, the rules and the pace stay the same.</li></ol></div>
 <div class="box"><b>After (straight after the winner, or later)</b><ol><li>The outro: your verdict, best moment, biggest shock, who you would have bet on, what we do next (about 40 seconds).</li></ol></div>
 <div class="box"><b>What the edit can cut</b><br>Every YOUR CALL and REACT card says what the edit may trim (for example "trim to 4 s, or cut"). In total the edit can shorten your pauses by up to ${Math.round(S.cuttable)} seconds, so the video you post is about ${Math.round((S.total - S.cuttable * 0.5) / 60)} to ${Math.round(S.total / 60)} minutes.</div>
 
@@ -102,7 +136,7 @@ ${html}
 <tr><td>Island board, wheel, arrow, match card, line-ups, result, steal, window, Golden Boot, YOUR CALL cards</td><td>Coded (our style code, drawn by the computer)</td><td>about 900 pictures, 10 to 15 min to draw</td></tr>
 <tr><td>3D moments</td><td>Our own 3D match (same engine as the game), filmed by the camera director</td><td>${S.slot3d} moments: ${Object.entries(S.slot3dByType).map(([k, v]) => `${v} ${k}`).join(", ")}</td></tr>
 <tr><td>Cold open teaser</td><td>Cut in the edit from the war's best 3D moments, after you record</td><td>20 s</td></tr>
-<tr><td>Music and sound</td><td>Our own game music (public/star/music) and sound effects (wheel ticks, crowd, net); no paid music needed</td><td>whole video</td></tr>
+<tr><td>Music and sound</td><td>Our own game music (public/star/music, 11 original tracks) and the game's own sound effects (wheel ticks, kicks, net, crowd, whistles). Already mixed into the practice video. Nothing paid.</td><td>whole video</td></tr>
 <tr><td>Your voice and face</td><td>You: before (hook + rules), during (cards), after (outro)</td><td>${Math.round((S.liveTalk + S.separateTalk) / 60)} min of talking in total</td></tr>
 <tr><td>Render time, final 1080p</td><td>3D: measured 0.5 to 0.6 s a picture at 960x540 (this machine, shared). 1080p has 4 times the pixels: about 2 s a picture (a guess, not measured). Footage: every slot plus 1 s either side, plus replays in the last games: about 960 s, at 30 a second = about 29,000 pictures.</td><td>about 16 hours on one worker, about 5 to 6 hours with 4 at once. Rendering at 960x540 and scaling up: about 1.5 hours. Coded screens: about 15 min.</td></tr>
 <tr><td>AI or paid tools</td><td>None needed. AI could help with the thumbnail only (an image tool). Price not checked: we ask you first, we never spend.</td><td>0</td></tr></table></div>

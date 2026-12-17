@@ -46,7 +46,7 @@ async function build(track: any) {
   // the likeness hook: a man with data/likeness.json words gets the game's own look for them (lib/star/people/likeness.ts:
   // head, modelled hair, beard, skin), worked out in the scene; without them, the plain look lib.mjs gave him
   men.forEach((m, i) => { people[players[i].id] = { skin: m.look.skin, hair: m.look.hair, hairStyle: "short", kit: m.kit, likeness: m.look.likeness ?? undefined }; });
-  const h = await play3dH(world, { tod: track.tod ?? "night", colours: { home: track.crowd ?? track.kits?.att?.shirt ?? "#ffffff", home2: track.kits?.att?.shorts ?? "#111111", away: track.kits?.def?.shirt ?? "#1d4ed8" } as any, focus: { x: 0, z: 30 } });
+  const h = await play3dH(world, { tod: track.tod ?? "night", colours: { home: track.crowd ?? track.kits?.att?.shirt ?? "#ffffff", home2: track.kits?.att?.shorts ?? "#111111", away: track.crowdAway ?? track.kits?.def?.shirt ?? "#1d4ed8" } as any, focus: { x: 0, z: 30 } });
   const loader: any = new GLTFLoader();
   await withMeshopt(loader);
   const extra: any = track.extraClips ? await new Promise((res, rej) => loader.load(track.extraClips, res, undefined, rej)).catch((e) => { console.error("extra clips", e); return null; }) : null;

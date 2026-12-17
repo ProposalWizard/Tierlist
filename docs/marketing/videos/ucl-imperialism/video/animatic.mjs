@@ -28,17 +28,25 @@ function shotsOf(s) {
   const g = s.game, e = g ? ev(g) : null, sn = g ? snaps[g - 1] : null, cam = !!g;
   const T = s.dur;
   switch (s.kind) {
-    case "cold": return [[still("cold", { scr: "text", head: "COLD OPEN", body: "A 20-second teaser of the war's best 3D moments, cut in the edit after you record. It never shows who wins.", note: "you talk over it: your hook line (recorded before)" }), T]];
+    case "cold": {   // no teaser (17 Dec): Harry's premise line over the island; pairs of big clubs light up in turn (the push is in final mode)
+      const id = k => clubs.findIndex(c => c.key === k), pairs = (CFG.hookPairs || [["Real Madrid", "Bayern"], ["Liverpool", "PSG"], ["Barcelona", "Inter"], ["Man City", "Arsenal"], ["Atlético", "Dortmund"]]).map(p => p.map(id)).filter(p => p.every(i => i >= 0));
+      return pairs.map(([a, b]) => [still(`hook-${a}-${b}`, { scr: "board", mode: "plain", snap: { ...snaps[0], att: a, def: b } }), T / pairs.length]);
+    }
     case "title": return [[still("title", { scr: "text", head: CFG.title || "CHAMPIONS LEAGUE IMPERIALISM", headSize: CFG.titleSize || 92, body: CFG.titleBody || "36 clubs · one island · one survives" }), T]];
     case "rule": return [[still("rule-" + s.head, { scr: "text", head: s.head, headSize: 100, body: s.body, note: "voice-over: you, recorded before" }), T]];
     case "call": return [[still(`call-${s.id}`, { scr: "call", prompt: s.prompt, cut: s.cut, snap: g && s.tag !== "winner" ? sn : null }), T]];
     case "react": return [[still(`call-${s.id}`, { scr: "call", react: true, prompt: s.prompt, cut: s.cut }), T]];
     case "wild": return [[still(`wild-${g}`, { scr: "text", bg: "stad", head: "WILDCARD", body: `${short(e.att)} were knocked out. One match to win their home city back from ${short(e.def)}.`, badges: [e.att, e.def] }), T]];
-    case "wheel": {
-      const offs = [330, 240, 165, 105, 62, 32, 14, 5], spin = T * 0.55, w = offs.map((_, i) => 1 + i * 0.5), W = w.reduce((a, b) => a + b, 0);
-      return [...offs.map((o, i) => [still(`wheel-${g}-${o}`, { scr: "wheel", snap: sn, spin: o, wild: !!e.wildcard, cam }), spin * w[i] / W]), [still(`wheel-${g}`, { scr: "wheel", snap: sn, wild: !!e.wildcard, cam }), T - spin]];
+    case "wheel": {   // a smooth spin that eases out (ease-out cubic), 2.5 turns, then lands; one still per ~1/15 s of spin
+      const spin = T * 0.6, N = Math.max(8, Math.min(30, Math.round(spin * 15))), sh = [];
+      for (let i = 0; i < N; i++) { const u = i / N, o = Math.round(900 * (1 - u) ** 3); if (o < 1) break; sh.push([still(`wheel-${g}-${o}`, { scr: "wheel", snap: sn, spin: o, wild: !!e.wildcard, cam }), spin / N]); }
+      return [...sh, [still(`wheel-${g}`, { scr: "wheel", snap: sn, wild: !!e.wildcard, cam }), T - spin]];
     }
-    case "arrow": return [[still(`board-${g}-plain`, { scr: "board", mode: "plain", snap: sn, cam }), T * 0.35], [still(`board-${g}-arrow`, { scr: "board", mode: "arrow", snap: sn, cam }), T * 0.65]];
+    case "arrow": {   // board, then the arrow draws on from the attacker's badge (ease-out), then holds
+      const g0 = Math.min(0.6, T * 0.3), gr = Math.min(0.6, T * 0.3), K = 9;
+      const grow = Array.from({ length: K }, (_, i) => { const u = (i + 1) / K, k = +(1 - (1 - u) ** 2).toFixed(2); return [still(`board-${g}-arrow-${Math.round(k * 100)}`, { scr: "board", mode: "arrow", grow: k, snap: sn, cam }), gr / K]; });
+      return [[still(`board-${g}-plain`, { scr: "board", mode: "plain", snap: sn, cam }), g0], ...grow.slice(0, -1), [still(`board-${g}-arrow`, { scr: "board", mode: "arrow", snap: sn, cam }), T - g0 - gr + gr / K]];
+    }
     case "card": return [[still(`card-${g}`, { scr: "card", snap: sn, cam }), T]];
     case "lineup": return [[still(`lineup-${g}-${s.side}`, { scr: "lineup", side: s.side, snap: sn, cam }), T]];
     case "kickoff": return [[still(`kick-${g}`, { scr: "kick", snap: sn, score: [0, 0], cam }), T]];
@@ -64,8 +72,15 @@ function shotsOf(s) {
 }
 const film = segments.map(s => ({ s, shots: shotsOf(s), real: s.kind === "slot3d" ? realBy[s.slot3d.key] : null }));
 for (const f of film) if (f.real) f.bug = still(`bug-${f.s.id}`, { scr: "bug", snap: snaps[f.s.game - 1], score: f.s.slot3d.score, min: f.s.slot3d.min });
+// the full practice cut: every slot is a real clip from batch3d.mjs (3d/clips3d), the bug says only the score
+const CL = path.join(OUT, "3d/clips3d"), DONE = fs.existsSync(path.join(CL, "done.jsonl")) ? fs.readFileSync(path.join(CL, "done.jsonl"), "utf8").trim().split("\n").filter(Boolean).map(l => JSON.parse(l)) : [];
+const clipsBy = {}; for (const c of DONE) (clipsBy[c.key] ||= []).push(c);
+for (const k in clipsBy) clipsBy[k].sort((a, b) => a.part - b.part);
+if (mode === "final" || mode === "finalstills") for (const f of film) if (f.s.kind === "slot3d") {
+  const k = f.s.slot3d; f.fbug = still(`fbug-${f.s.id}`, { scr: "bug", tag: false, snap: snaps[f.s.game - 1], score: k.type === "shootout" ? ev(f.s.game).score : k.score, min: k.type === "shootout" ? null : k.min });
+}
 
-if (mode === "stills") {
+if (mode === "stills" || mode === "finalstills") {
   const { chromium } = require("playwright");
   fs.mkdirSync(ST, { recursive: true });
   const base = JSON.parse(fs.readFileSync(CFG.scene || path.join(REC, "ucl-imperialism/style-v5/work/scene.json")));
@@ -75,13 +90,14 @@ if (mode === "stills") {
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 / 3 });
   page.on("pageerror", e => console.error("PAGE ERROR", e.message));
   await page.goto("file://" + path.join(here, "page.html"));
-  const todo = [...jobs].filter(([n]) => !fs.existsSync(path.join(ST, n + (n.startsWith("bug-") ? ".png" : ".jpg"))));
+  const isPng = n => n.startsWith("bug-") || n.startsWith("fbug-");
+  const todo = [...jobs].filter(([n]) => !fs.existsSync(path.join(ST, n + (isPng(n) ? ".png" : ".jpg"))));
   const only = process.argv[4] ? new RegExp(process.argv[4]) : null;
   console.log(`${jobs.size} stills, ${todo.length} to draw`); const t0 = Date.now(); let n = 0;
   for (const [name, d] of todo) {
     if (only && !only.test(name)) continue;
     await page.evaluate(([b, a, dd]) => window.drawOne(b, a, dd), [base, assets, d]);
-    const isBug = name.startsWith("bug-");
+    const isBug = isPng(name);
     await page.screenshot({ path: path.join(ST, name + (isBug ? ".png" : ".jpg")), type: isBug ? "png" : "jpeg", quality: isBug ? undefined : 88, omitBackground: isBug });
     if (++n % 25 === 0) console.log(n, name, `${((Date.now() - t0) / n / 1000).toFixed(2)} s/still`);
   }
@@ -123,4 +139,61 @@ if (mode === "encode") {
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", path.join(SEGS, "all.txt"), "-c", "copy", "-movflags", "+faststart", path.join(OUT, "animatic.mp4")]);
   fs.writeFileSync(path.join(OUT, "real3d.json"), JSON.stringify(film.filter(f => f.real).map(f => ({ seg: f.s.id, at: f.s.t, label: f.s.label, plannedDur: f.s.dur, realDur: f.s.realDur, id: f.real.id })), null, 1));
   console.log(`encoded ${n} segments in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+}
+
+// ---- the full practice video: 1280x720 30 fps, every 3D slot a real clip, quick transitions, then the sound (mix.py)
+if (mode === "final") {
+  const FO = path.join(OUT, "final"), FS = path.join(FO, "segs"); fs.mkdirSync(FS, { recursive: true });
+  const enc = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p", "-r", "30", "-threads", "2"];
+  const FLASH = new Set(["wild", "result", "steal", "winner", "windowIntro", "rebel", "reclaim", "boot", "title"]);
+  const punch = "scale=w='trunc(1280*(1+0.06*max(0\\,1-t/0.22))/2)*2':h=-2:eval=frame,crop=1280:720";
+  const lines = [], cues = []; let n = 0, t = 0, prev = null, missing = 0; const t0 = Date.now();
+  for (const { s, shots, fbug } of film) {
+    const out = path.join(FS, s.id + ".mp4"); lines.push(`file '${out}'`);
+    const fresh = prev !== s.kind; prev = s.kind;
+    const fx = [fresh ? punch : null, fresh && (FLASH.has(s.kind) || (s.kind === "slot3d")) ? "fade=t=in:st=0:d=0.14:color=white" : null].filter(Boolean).join(",");
+    const cue = { seg: s.id, kind: s.kind, game: s.game, t, dur: s.dur, fresh, phase: s.phase, music: s.music, label: s.label };
+    const list = path.join(FS, s.id + ".txt"), skip = fs.existsSync(out) && !process.argv.includes("--force");
+    const clips = s.kind === "slot3d" ? clipsBy[s.slot3d.key] : null;
+    if (clips && clips.length === clips[0].parts) {
+      cue.slot = { type: s.slot3d.type, what: s.slot3d.what, small: !!clips[0].small, parts: clips.map(c => ({ id: c.id, frames: c.frames, strike: (c.windows[0].strike - c.windows[0].from) / 30, saved: /k\d/.test(c.id) ? null : undefined })) };
+      fs.writeFileSync(list, clips.map(c => `file '${path.join(CL, c.id + ".mp4")}'`).join("\n") + "\n");
+      if (!skip) execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", list, "-loop", "1", "-i", path.join(ST, fbug + ".png"),
+        "-filter_complex", `[0:v]fps=30,scale=1280:720,setsar=1,tpad=stop_mode=clone:stop_duration=3[a];[a][1:v]overlay=0:0:shortest=1${tagText()}${fx ? "," + fx : ""}`, "-t", String(s.dur), "-an", ...enc, out]);
+    } else {
+      if (s.kind === "slot3d") missing++;
+      // motion on every 2D screen (17 Dec, "the motion graphics are weak"): a pop-in on a new kind of screen, then a slow push
+      // the whole time; the island opening pushes further and drifts across. Colour a notch richer (saturation, contrast).
+      const N = Math.max(1, Math.round(s.dur * 30));
+      const drift = { cold: 0.16, call: 0.015, react: 0.015, wheel: 0.012, window: 0.02, recap: 0.05 }[s.kind] ?? 0.035;
+      const pop = fresh ? 0.07 : 0;
+      const z = `1+${drift}*on/${N}+${pop}*pow(max(0\\,1-on/8)\\,2)`;
+      const px = s.kind === "cold" ? `(iw-iw/zoom)*(0.2+0.6*on/${N})` : "iw/2-(iw/zoom/2)";
+      const motion = `scale=2560:1440:flags=bicubic,zoompan=z='${z}':d=1:x='${px}':y='ih/2-(ih/zoom/2)':s=1280x720:fps=30,eq=saturation=1.18:contrast=1.06`;
+      let pre = "";
+      if (s.kind === "call" || s.kind === "react") pre = `,drawtext=fontfile=${FONT}:text='%{eif\\:max(1\\,ceil(${s.dur}-t))\\:d}':fontsize=72:fontcolor=white:x=1020-text_w/2:y=505-text_h/2`;
+      const flash = fresh && FLASH.has(s.kind) ? ",fade=t=in:st=0:d=0.14:color=white" : "";
+      if (s.kind === "wheel") cue.spin = shots.filter(([st]) => /-\d+$/.test(st)).map(([st, d]) => [+st.split("-").at(-1), d]);
+      if (!skip) {
+        if ((s.kind === "after" || s.kind === "cold") && shots.length >= 2) {   // states blend into each other (the land changing hands, clubs lighting up)
+          const XF = 0.3, ins = [], parts = [];
+          shots.forEach(([st, d], i) => ins.push("-loop", "1", "-t", String(d + XF), "-i", path.join(ST, st + ".jpg")));
+          let lab = "[0:v]", off = 0;
+          for (let i = 1; i < shots.length; i++) { off += shots[i - 1][1]; parts.push(`${lab}[${i}:v]xfade=transition=fade:duration=${XF}:offset=${(off - XF / 2).toFixed(3)}[x${i}]`); lab = `[x${i}]`; }
+          const fc = shots.map((_, i) => `[${i}:v]fps=30,scale=1280:720,setsar=1[i${i}]`).join(";") + ";" + parts.join(";").replace(/\[(\d+):v\]/g, "[i$1]") + `;${lab}${pre},${motion}${flash}`;
+          execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...ins, "-filter_complex", fc, "-t", String(s.dur), "-an", ...enc, out]);
+        } else {
+          fs.writeFileSync(list, shots.map(([st, d]) => `file '${path.join(ST, st + ".jpg")}'\nduration ${d.toFixed(4)}`).join("\n") + `\nfile '${path.join(ST, shots.at(-1)[0] + ".jpg")}'\n`);
+          execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", list, "-vf", `fps=30,scale=1280:720,setsar=1${pre},${motion}${flash}`, "-t", String(s.dur), "-an", ...enc, out]);
+        }
+      }
+    }
+    if (s.kind === "wheel") cue.alive = snaps[s.game - 1].alive.length;
+    cues.push(cue); t += s.dur;
+    if (++n % 50 === 0) console.log(n, s.id, `${((Date.now() - t0) / 1000).toFixed(0)} s`);
+  }
+  fs.writeFileSync(path.join(FS, "all.txt"), lines.join("\n"));
+  fs.writeFileSync(path.join(FO, "cues.json"), JSON.stringify(cues));
+  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", path.join(FS, "all.txt"), "-c", "copy", path.join(FO, "silent.mp4")]);
+  console.log(`final: ${n} segments, ${t.toFixed(1)} s, ${missing} slots still cards (no clip yet), ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 }

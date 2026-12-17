@@ -22,7 +22,7 @@ const dropBy = (stage, test) => [...stage.children].filter(el => test(el.getAttr
 function marks(stage, o = {}) {
   if (A.clean) return;   // the locked video (assets.clean): no PRACTICE band, no facecam placeholder
   html(stage, `<div class="abs" style="left:0;top:1040px;width:1920px;height:40px;display:flex;align-items:center;justify-content:center;font-family:U;font-weight:700;font-size:22px;letter-spacing:6px;color:#fff;background:rgba(170,20,40,.82)">PRACTICE WAR — NOT THE REAL RESULT</div>`);
-  if (o.cam) html(stage, `<div class="abs" style="left:1652px;top:800px;width:240px;height:200px;border:4px dashed rgba(255,255,255,.85);border-radius:16px;background:rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:U;color:#fff"><div style="font-size:44px;line-height:1">◉</div><div style="font-weight:700;font-size:22px;letter-spacing:4px;margin-top:6px">FACECAM</div><div style="font-weight:500;font-size:15px;letter-spacing:1px;opacity:.8">corner, always on</div></div>`);
+  if (o.cam) html(stage, `<div class="abs" style="left:${o.camLeft ? 28 : 1652}px;top:800px;width:240px;height:200px;border:4px dashed rgba(255,255,255,.85);border-radius:16px;background:rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:U;color:#fff"><div style="font-size:44px;line-height:1">◉</div><div style="font-weight:700;font-size:22px;letter-spacing:4px;margin-top:6px">FACECAM</div><div style="font-weight:500;font-size:15px;letter-spacing:1px;opacity:.8">corner, always on</div></div>`);
 }
 
 // ---------------------------------------------------------------- board / wheel / cards (the agreed looks)
@@ -30,6 +30,11 @@ function scrBoard(stage, d) {
   const m = d.mode === "after" ? { ...d.snap, owner: d.snap.ownerAfter, alive: d.snap.aliveAfter, att: d.winner, def: d.winner } : d.snap;
   useScene(m); boardU(stage, "B2", { water: 1 });
   if (d.mode !== "arrow") [...stage.querySelectorAll("svg")].filter(s => s.querySelector("#arS")).forEach(s => s.remove());
+  else if (d.grow != null && d.grow < 1) {   // the arrow draws on: a circle opening from the attacking club's badge
+    const f = S.cells[S.moment.fromLand]?._scr, t = S.cells[S.moment.targetLand]?._scr;
+    if (f && t) { const R = (Math.hypot(t.x - f.x, t.y - f.y) + 260) * d.grow;
+      [...stage.querySelectorAll("svg")].filter(s => s.querySelector("#arS")).forEach(s => { s.style.clipPath = `circle(${R.toFixed(0)}px at ${f.x.toFixed(0)}px ${f.y.toFixed(0)}px)`; }); }
+  }
   if (d.mode === "after") { dropBy(stage, s => s.includes("left:500px;top:24px"));
     html(stage, uPanel("left:460px;top:24px;width:1000px;height:96px", `${bdg(d.winner, 60)}<span style="font-weight:800;font-size:40px;letter-spacing:1px">${d.taken ? `${NM(d.winner)} TAKE ${d.taken} LAND${d.taken === 1 ? "" : "S"}` : `${NM(d.winner)} HOLD ON`}</span>`, { gap: 20 }));
     dropBy(stage, s => s.includes("left:1594px")); html(stage, uPanel("left:1594px;top:28px;width:290px;height:88px", `<span style="font-weight:800;font-size:56px">${d.snap.aliveAfter.length}</span><span style="${capS};font-size:19px;letter-spacing:4px;line-height:1.15">Clubs<br>left</span>`)); }
@@ -43,7 +48,7 @@ function scrWheel(stage, d) {
   dropBy(stage, s => s.includes("left:1300px;top:858px"));   // no team ratings on screen (Harry, 16 Dec)
   if (d.spin) dropBy(stage, s => s.includes("left:1200px") || s.includes("left:1210px"));
   else html(stage, uPanel("left:1290px;top:858px;width:300px;height:140px", `<div style="text-align:center"><div style="font-weight:800;font-size:60px;line-height:1.05">${d.snap.landsAtt}</div><div style="${capS};font-size:17px">${d.snap.landsAtt === 1 ? "Land" : "Lands"}</div></div>`));
-  if (d.wild && !d.spin) html(stage, `<div class="abs" style="left:1230px;top:40px;width:620px;text-align:center;font-weight:900;font-size:44px;letter-spacing:8px;color:#ffd84a;text-shadow:0 0 20px #ff9a3c">WILDCARD</div>`);
+  if (d.wild && !d.spin) html(stage, `<div class="abs" style="left:1230px;top:748px;width:620px;text-align:center;font-weight:900;font-size:44px;letter-spacing:8px;color:#ffd84a;text-shadow:0 0 20px #ff9a3c">WILDCARD</div>`);   // under the name, clear of NEXT UP
 }
 function scrCard(stage, d) { useScene(d.snap); window.STAD = 1; cardU(stage); }
 function scrLineup(stage, d) { useScene(d.snap); window.STAD = 1; lineupU(stage, d.side); }
@@ -69,7 +74,7 @@ function scrSlot(stage, d) {
     <div style="${capS};font-size:24px">slot ${d.dur.toFixed(1)} s · filled in after recording</div></div>`);
 }
 function scrKick(stage, d) { stad(stage, 0.25); scoreBug(stage, d, 470); html(stage, `<div class="abs" style="left:0;top:380px;width:1920px;text-align:center;${capS};font-size:34px;color:#fff">${d.ft ? "Full time" : "Kick-off"}</div>`); }
-function scrBug(stage, d) { stage.style.background = "transparent"; document.body.style.background = "transparent"; document.documentElement.style.background = "transparent"; scoreBug(stage, d); html(stage, `<div class="abs" style="left:40px;top:960px;padding:6px 16px;${glassU};font-weight:700;font-size:22px;letter-spacing:3px">REAL 3D RENDER · our engine, practice moment</div>`); }
+function scrBug(stage, d) { stage.style.background = "transparent"; document.body.style.background = "transparent"; document.documentElement.style.background = "transparent"; scoreBug(stage, d); if (d.tag !== false) html(stage, `<div class="abs" style="left:40px;top:960px;padding:6px 16px;${glassU};font-weight:700;font-size:22px;letter-spacing:3px">REAL 3D RENDER · our engine, practice moment</div>`); }
 function scrResult(stage, d) {
   stad(stage, 0.4); topLine(stage, `GAME ${d.snap.n} &nbsp;·&nbsp; RESULT`);
   const w = d.winner, a = d.snap.att, b = d.snap.def, sc = d.score;
@@ -127,6 +132,6 @@ window.drawOne = async (base, assets, d) => {
   const stage = document.getElementById("stage"); stage.innerHTML = ""; stage.removeAttribute("style"); document.body.style.background = "#000"; document.documentElement.style.background = "#000";
   if (!S) { S = structuredClone(BASE); S.moment = { owner: BASE.cells.map((_, i) => i), alive: [], att: 0, def: 1, fromLand: 0, targetLand: 1 }; }
   SCR[d.scr](stage, d);
-  if (d.scr !== "bug") marks(stage, { cam: d.cam });
+  if (d.scr !== "bug") marks(stage, { cam: d.cam, camLeft: d.scr === "lineup" });   // line-ups: the facecam sits bottom-left, off the ratings
   await Promise.all([...document.images].map(i => i.decode().catch(() => 0)));
 };
