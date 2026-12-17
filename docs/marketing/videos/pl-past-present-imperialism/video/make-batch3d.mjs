@@ -38,5 +38,9 @@ swap(/const REAL = JSON\.parse[\s\S]*?\n(?=const dark = )/, "const realKit = (ke
 swap(/(`--seed=\$\{w\.seed\}`, )/, "$1`--www=${WWW}`, ", "film --www");
 swap(/(const todo = [^\n]*?)(;\n)/, "$1.filter((j, i) => i % PARTS === PART)$2", "todo");
 swap(/`\$\{OUT\}\/clips3d\/done\.jsonl`/, "`${OUT}/clips3d/done${PARTS > 1 ? \"-\" + PART : \"\"}.jsonl`", "done list");
+// 6. the clips are only a step before the final cut (which encodes again at crf 22): crf 24 halves their disk use
+swap(/"-crf", "20"/, '"-crf", "24"', "clip crf");
+// 7. the track file is rebuilt at the start of every job, so drop it once the clip is encoded (saves ~2 MB a clip)
+swap(/fs\.rmSync\(dir, \{ recursive: true, force: true \}\);/,"fs.rmSync(dir, { recursive: true, force: true }); fs.rmSync(tf, { force: true });", "drop the track once encoded (rebuilt each job)");
 fs.writeFileSync(path.join(here, "batch3d.mjs"), s);
 console.log("wrote batch3d.mjs from the shared batch3d.mjs");
