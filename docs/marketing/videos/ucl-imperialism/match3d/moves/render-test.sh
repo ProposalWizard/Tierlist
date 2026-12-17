@@ -3,5 +3,5 @@
 T=/home/user/Tierlist/.recordings/ucl-imperialism
 cd "$(dirname "$0")"
 for id in ${@:-left-foot finesse long-shot diving-header bicycle own-goal big-save woodwork red-card}; do
-  echo "== $id"; node film-moves.mjs $T/moves-cache/tracks/$id.json $T/moves-test/$id 2>&1 | tail -2
+  echo "== $id"; node film-moves.mjs $T/moves-cache/tracks/$id.json $T/moves-test/$id 2>&1 | grep -v wrote
 done

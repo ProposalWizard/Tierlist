@@ -59,7 +59,7 @@ fs.mkdirSync(out, { recursive: true });
 // nearest. --segs=live,replay1 picks segments; --fps sets the film rate.
 const FPS = +flag("fps", "15");
 let film = null;
-try { const D = await import("../director.mjs"); film = D.shotsFor(track, { fps: FPS, seed: flag("seed", "moves") }); } catch (e) { console.log("no director, plain camera:", String(e).slice(0, 120)); }
+if (flag("cam", "") !== "top") try { const D = await import("../director.mjs"); film = D.shotsFor(track, { fps: FPS, seed: flag("seed", "moves") }); } catch (e) { console.log("no director, plain camera:", String(e).slice(0, 120)); }
 const lerp = (a, b, k) => a + (b - a) * k;
 const lerpAng = (a, b, k) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return a + d * k; };
 function frameAt(t) {
@@ -80,6 +80,7 @@ function frameAt(t) {
   const ball = {}; for (const key of Object.keys(A.ball)) ball[key] = typeof A.ball[key] === "number" ? lerp(A.ball[key], B.ball[key], k) : A.ball[key];
   return { t, men, ball };
 }
+if (flag("cam", "") === "top") film = null;
 const want = flag("segs", "all");
 const render = [];
 if (film) {
@@ -90,7 +91,8 @@ if (film) {
   fs.writeFileSync(`${out}/film.json`, JSON.stringify({ ...film, segments: film.segments.map((s) => ({ ...s, frames: s.frames.length })) }, null, 1));
 } else {
   const T = track.frames.at(-1).t;
-  for (let t = 0; t <= T; t += 1 / FPS) render.push({ ...frameAt(t), label: "plain" });
+  const top = flag("cam", "") === "top";
+  for (let t = +flag("t0", "0"); t <= +flag("t1", String(T)); t += 1 / FPS) { const f = frameAt(t); render.push({ ...f, label: "plain", ...(top ? { cam3: { pos: [f.ball.x - 34, 14, f.ball.y + 6], at: [f.ball.x - 34, 0, f.ball.y], fov: 40 } } : {}) }); }
 }
 console.log(`${render.length} frames to film at ${FPS} fps (${film ? film.segments.map((s) => `${s.name} ${s.frames.length}`).join(", ") : "plain"})`);
 track.frames = render;
