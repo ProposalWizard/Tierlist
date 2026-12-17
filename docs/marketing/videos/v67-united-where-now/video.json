@@ -1,0 +1,56 @@
+{
+ "photo": ".recordings/where-now-photos/united.jpg",
+ "hook": "MAN UNITED'S 2017|EUROPA LEAGUE WINNERS",
+ "cover_line1": "MAN UNITED 2017",
+ "squad": [
+  {
+   "name": "Romero",
+   "badge": "retired"
+  },
+  {
+   "name": "Valencia",
+   "badge": "retired"
+  },
+  {
+   "name": "Smalling",
+   "badge": "porto"
+  },
+  {
+   "name": "Blind",
+   "badge": "ajax"
+  },
+  {
+   "name": "Darmian",
+   "badge": "bologna"
+  },
+  {
+   "name": "Herrera",
+   "badge": "zaragoza"
+  },
+  {
+   "name": "Pogba",
+   "badge": "free"
+  },
+  {
+   "name": "Fellaini",
+   "badge": "retired"
+  },
+  {
+   "name": "Mata",
+   "badge": "CHECK"
+  },
+  {
+   "name": "Mkhitaryan",
+   "badge": "inter"
+  },
+  {
+   "name": "Rashford",
+   "badge": "manutd"
+  }
+ ],
+ "n": 11,
+ "order": [],
+ "sub": "WHERE ARE THEY NOW?",
+ "question": "WHO HAD THE BEST CAREER?",
+ "_how": "1) save the photo at 'photo'. 2) python3 docs/marketing/videos/v67-united-where-now/prepare.py <this folder>. 3) look at .recordings/<video>/faces.jpg, fill 'order' (names left to right as numbered), run prepare again. 4) check players.draft.json, save as players.json. 5) python3 docs/marketing/videos/v67-united-where-now/render.py <this folder>. Badges marked CHECK must be settled first."
+}

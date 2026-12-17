@@ -1,7 +1,7 @@
 # v64 · Arsenal's 2020 FA Cup winners: where are they now?
 
 Asked: Harry, 17 Dec 2026 (same message as v63). Arsenal play United this week.
-Method, reference and build: exactly as `../v63-united-where-now/notes.md` (same `where_now.py` and `cover.py`).
+Method, reference and build: exactly as `../v67-united-where-now/notes.md` (same `where_now.py` and `cover.py`).
 
 ## The squad: the final XI v Chelsea, 1 Aug 2020, Wembley (2-1, behind closed doors)
 Martínez; Holding, David Luiz, Tierney; Bellerín, Ceballos, Xhaka, Maitland-Niles; Pépé, Aubameyang, Lacazette.

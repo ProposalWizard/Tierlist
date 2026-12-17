@@ -45,15 +45,21 @@ Rooney (retired; Derby, inactive).
 
 Badges: `.recordings/where-now-badges/<club>.png`, from `https://a.espncdn.com/i/teamlogos/soccer/500/<id>.png`.
 
-## Build
+## Build (17 Dec, v2: one command per step, for all four videos)
+Photo -> `.recordings/where-now-photos/united.jpg`. Then `python3 prepare.py <video folder>` (finds the faces,
+writes `players.draft.json` and a numbered `.recordings/<video>/faces.jpg`; fill `order` in `video.json`, run
+again, save as `players.json`), then `python3 render.py <video folder>` (video, cover, sheet; adds headroom above
+the team when a head would sit under the hook). Tested end to end on a stand-in picture, 17 Dec.
+
+The long form (what render.py runs):
 ```
-python3 docs/marketing/videos/v63-united-where-now/where_now.py --photo <team photo> \
-  --players docs/marketing/videos/v63-united-where-now/players.json \
-  --out .recordings/v63-united-where-now/v63-united-where-now.mp4 \
+python3 docs/marketing/videos/v67-united-where-now/where_now.py --photo <team photo> \
+  --players docs/marketing/videos/v67-united-where-now/players.json \
+  --out .recordings/v67-united-where-now/v67-united-where-now.mp4 \
   --hook "MAN UNITED'S 2017|EUROPA LEAGUE WINNERS" --sub "WHERE ARE THEY NOW?" \
-  --question "WHO HAD THE BEST CAREER?" --sheet .recordings/v63-united-where-now/sheet.jpg
-python3 docs/marketing/videos/v63-united-where-now/cover.py --photo <team photo> \
-  --out .recordings/v63-united-where-now/cover.jpg --line1 "MAN UNITED 2017"
+  --question "WHO HAD THE BEST CAREER?" --sheet .recordings/v67-united-where-now/sheet.jpg
+python3 docs/marketing/videos/v67-united-where-now/cover.py --photo <team photo> \
+  --out .recordings/v67-united-where-now/cover.jpg --line1 "MAN UNITED 2017"
 ```
 - `where_now.py` runs the v45 builder unchanged in method (pan, grey flash, badge pops, its own music on the
   badge notes) and adds: the hook at the top of the safe area, the logo (kit2.brand_big), and the question

@@ -1,0 +1,64 @@
+{
+ "photo": ".recordings/where-now-photos/arsenal.jpg",
+ "hook": "ARSENAL'S 2020|FA CUP WINNERS",
+ "cover_line1": "ARSENAL 2020",
+ "squad": [
+  {
+   "name": "Martinez",
+   "badge": "chelsea"
+  },
+  {
+   "name": "Holding",
+   "badge": "colorado"
+  },
+  {
+   "name": "David Luiz",
+   "badge": "CHECK"
+  },
+  {
+   "name": "Tierney",
+   "badge": "celtic"
+  },
+  {
+   "name": "Bellerin",
+   "badge": "betis"
+  },
+  {
+   "name": "Ceballos",
+   "badge": "betis"
+  },
+  {
+   "name": "Xhaka",
+   "badge": "sunderland"
+  },
+  {
+   "name": "Maitland-Niles",
+   "badge": "everton"
+  },
+  {
+   "name": "Pepe",
+   "badge": "villarreal"
+  },
+  {
+   "name": "Aubameyang",
+   "badge": "deportivo"
+  },
+  {
+   "name": "Lacazette",
+   "badge": "neom"
+  },
+  {
+   "name": "Kolasinac",
+   "badge": "atalanta"
+  },
+  {
+   "name": "Nketiah",
+   "badge": "palace"
+  }
+ ],
+ "n": 11,
+ "order": [],
+ "sub": "WHERE ARE THEY NOW?",
+ "question": "WHO HAD THE BEST CAREER?",
+ "_how": "1) save the photo at 'photo'. 2) python3 docs/marketing/videos/v67-united-where-now/prepare.py <this folder>. 3) look at .recordings/<video>/faces.jpg, fill 'order' (names left to right as numbered), run prepare again. 4) check players.draft.json, save as players.json. 5) python3 docs/marketing/videos/v67-united-where-now/render.py <this folder>. Badges marked CHECK must be settled first."
+}
