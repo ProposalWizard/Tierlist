@@ -1,41 +1,30 @@
-# v66 · Ajax's 2019 Champions League semi-finalists: where are they now? (FIRST of the set)
+# v66 · Ajax 2019: where are they now? (short code 070)
 
-Asked: Harry, 17 Dec 2026: "Yes, Ajax 2019 and benfica 2016 are good ones, start with Ajax".
-Method, reference and wrapper: as `../v67-united-where-now/notes.md` (v45 builder + `where_now.py`, `cover.py`).
+Asked: Harry, 17 Dec 2026: "also do Ajax first now", then "Yes use Higgsfield" (kit swaps by AI, about 1.5 credits each).
+Reference: Score 90's Monaco 2016/17 reel (each player shown in his CURRENT club's kit, on his own body).
 
-## The squad: CL semi-final XI v Spurs (second leg, 8 May 2019, Johan Cruijff ArenA, 2-3)
-Onana; Mazraoui, De Ligt, Blind, Tagliafico; Schöne, Frenkie de Jong; Ziyech, Van de Beek, Neres; Tadić.
-(Use whoever is in the photo; Veltman, Dolberg, Huntelaar and Sinkgraven are checked too.)
+## Photo and who is who
+- Ajax at Juventus, Champions League quarter-final, 16 Apr 2019 (the pennant says so), gameofthepeople.com, 3543x2362, no watermark.
+- XI from ESPN event 538690. Front row by the numbers on their shorts: Mazraoui 12, Ziyech 22, Neres 7, De Jong 21, Schöne 20; keeper Onana 24.
+- Back row (De Ligt, Blind, Van de Beek, Tadić, Veltman): left-to-right order NOT confirmed by numbers. Harry to check.
 
-## Current clubs, checked 17 Dec 2026
-Source 1 = ESPN athlete record + the team in his latest ESPN game. Source 2 = that club's current ESPN squad list
-(`site.api.espn.com/apis/site/v2/sports/soccer/<league>/teams/<id>/roster`).
+## Kit swaps (Higgsfield, Seedream 5.5 via model auto; De Ligt on GPT Image 2 after 3 Seedream failures)
+- One 9:16 crop per player (`.recordings/v66-ajax-where-now/crops/`), prompt: change ONLY his kit, plain colours,
+  no sponsor/badge/text; keep face, skin, pose, everyone else. Results in `hf/`.
+- Seedream edits come back pixel-aligned (measured: 1-2 grey levels off at the crop edges), so the builder keeps
+  ONLY the pixels that changed, inside the player's own SAM outline (front) or a torso box (back, then hidden behind
+  the front row). Faces stay the real photo. GPT Image redraws the whole crop, so De Ligt's shirt is taken by colour
+  (`pick_rgb`). The real club badge is popped on top by the builder.
+- Schöne: retired, grey + boots shield, no AI.
+- Credits: 11 edits submitted (8 + 1 test on Seedream ok, 3 Seedream failures, 1 GPT Image 2).
 
-| Player | ESPN id | Badge | Source 1 (latest game) | Source 2 (squad list) |
-|---|---|---|---|---|
-| André Onana | 215340 | Trabzonspor (997) | 13 Dec 2026 v Fenerbahçe | on Trabzonspor's 2026-27 squad |
-| Noussair Mazraoui | 239350 | Man United (360) | 13 Dec 2026 v Crystal Palace | on United's squad |
-| Matthijs de Ligt | 239349 | Man United (360) | 5 Dec 2026 v Coventry | on United's squad |
-| Daley Blind | 126489 | Ajax (139) | 29 Nov 2026 v Feyenoord | on Ajax's squad |
-| Nicolás Tagliafico | 145190 | Lyon (167) | 13 Dec 2026 v Marseille | on Lyon's squad |
-| Lasse Schöne | 125165 | RETIRED | ESPN inactive; last game 22 May 2025 (NEC v Twente) | not on NEC's squad. Wikipedia not reachable (rate-limited); "retired" rests on ESPN's inactive flag + the squad list |
-| Frenkie de Jong | 219022 | Barcelona (83) | 29 Nov 2026 v Deportivo | on Barcelona's squad |
-| Donny van de Beek | 215717 | Girona (9812) | 6 Dec 2026 v Real Valladolid (LaLiga 2) | on Girona's squad |
-| Hakim Ziyech | 176733 | Botafogo (6086) | 3 Dec 2026 v Santos | on Botafogo's squad |
-| Dušan Tadić | 122575 | NEC Nijmegen (147) | 13 Dec 2026 v AZ | on NEC's squad |
-| David Neres | 245637 | Napoli (114) | 5 Dec 2026 v Lecce | on Napoli's squad |
-| Joël Veltman | 170597 | West Ham (371) | 12 Dec 2026 v Bristol City (Championship) | on West Ham's squad |
-| Kasper Dolberg | 219284 | Ajax (139) | 19 Sep 2026 v Excelsior | on Ajax's squad |
-| Klaas-Jan Huntelaar | 23164 | RETIRED | ESPN inactive since 2021 | — |
-| Daley Sinkgraven | 190986 | Fortuna Sittard (143) | 12 Dec 2026 v Utrecht | game log |
+## Build
+`python3 docs/marketing/videos/v70-united-2021-where-now/kitswap.py docs/marketing/videos/v66-ajax-where-now [--check]`
+(the v70 builder, now with `edit`, `crop_y`, `hook_until`, `pan_start`, auto-placed back-row badges, whole-outline flash).
+Loudness: `ffmpeg -i v66....mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5`. Cover: v67 `cover.py` on `check_final.jpg`.
+11.9 s, 30 fps. Hook for 1.25 s, then it fades so it never sits on the back row's heads; logo stays.
 
-Comment bait: De Ligt and Mazraoui are now at United (and Onana was), the week United play Arsenal.
-
-## Render (as soon as the photo lands)
-1. Photo -> `.recordings/where-now-photos/ajax.jpg` (press photo: note the source here).
-2. `python3 docs/marketing/videos/v67-united-where-now/prepare.py docs/marketing/videos/v66-ajax-where-now`
-   then look at `.recordings/v66-ajax-where-now/faces.jpg`, fill `order` in `video.json` (names left to right),
-   run prepare again, check `players.draft.json`, save as `players.json`.
-3. `python3 docs/marketing/videos/v67-united-where-now/render.py docs/marketing/videos/v66-ajax-where-now`
-   -> `.recordings/v66-ajax-where-now/v66-ajax-where-now.mp4` (18.5 s), `cover.jpg`, `sheet.jpg`.
-4. Look at the sheet: no badge over a face, grey only on the right man.
+## Known flaws
+- Back-row order unconfirmed (see above).
+- De Jong's flash covers the pennant for 2 frames.
+- Sound is the v45 generated music only (RUL-KIB-010); Harry said the sound sucks: recommend posting with a trending sound in the app.

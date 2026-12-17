@@ -157,6 +157,50 @@ def blend(dst, layer, x0, alpha=1.0, white=0.0, flat_white=False, scale=1.0, cx=
     reg[:] = reg * (1 - a) + src * a
 
 
+def edit_layer(p, photo, cy0, k, front_union, CW):
+    """An AI kit edit of a crop of the team photo (Higgsfield, Harry 17 Dec 2026: "Yes use Higgsfield").
+    The edit comes back pixel-aligned with the crop, so the new kit is taken only where the picture
+    changed, and only inside this player's own region: his SAM outline (front row) or a torso box
+    (back row, then hidden behind the front row). Faces, skin, team-mates and the crowd stay real."""
+    from scipy import ndimage
+    e = p["edit"]
+    x0, y0, w, h = e["crop"]
+    orig = np.asarray(photo.crop((x0, y0, x0 + w, y0 + h)).convert("RGB"), np.float32)
+    new = np.asarray(Image.open(os.path.join(ROOT, e["img"])).convert("RGB").resize((w, h), Image.LANCZOS), np.float32)
+    if "pick_rgb" in e:                                           # a model that redraws everything: take the new kit by colour
+        r_, g_, b_, tol = e["pick_rgb"]
+        m = np.sqrt(((new - np.array([r_, g_, b_], np.float32)) ** 2).sum(2)) < tol
+    else:
+        diff = np.abs(new - orig).mean(2)
+        m = diff > e.get("thr", 20)
+    m = ndimage.binary_opening(m, iterations=2)
+    m = ndimage.binary_closing(m, iterations=e.get("close", 10))
+    m = ndimage.binary_fill_holes(m)
+    reg = np.zeros((h, w), bool)
+    rms = e.get("region_mask", [])
+    for rmp in ([rms] if isinstance(rms, str) else rms):
+        rm = np.asarray(Image.open(os.path.join(ROOT, rmp)).convert("L"))[y0:y0 + h, x0:x0 + w] > 128
+        reg |= ndimage.binary_dilation(rm, iterations=e.get("grow", 25))
+    if "region_box" in e:
+        bx0, by0, bx1, by1 = e["region_box"]
+        reg[max(0, by0 - y0):max(0, by1 - y0), max(0, bx0 - x0):max(0, bx1 - x0)] = True
+    for bx0, by0, bx1, by1 in e.get("keep_boxes", []):             # e.g. the pennant: always the real one
+        reg[max(0, by0 - y0):max(0, by1 - y0), max(0, bx0 - x0):max(0, bx1 - x0)] = False
+    m &= reg
+    a = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(e.get("feather", 2.5))), np.float32)
+    rgba = Image.fromarray(np.dstack([new, a]).clip(0, 255).astype(np.uint8), "RGBA")
+    rgba = rgba.resize((max(1, round(w * k)), max(1, round(h * k))), Image.LANCZOS)
+    rgba = rgba.filter(ImageFilter.UnsharpMask(radius=2.2, percent=70, threshold=2))
+    arr = np.asarray(rgba, np.float32).copy()
+    X0, Y0 = int(round(x0 * k)), int(round((y0 - cy0) * k))
+    if front_union is not None:                                   # back row: behind the men in front
+        hh, ww = arr.shape[:2]
+        cx0_, cy0_ = max(0, X0), max(0, Y0)
+        cx1_, cy1_ = min(CW, X0 + ww), min(H, Y0 + hh)
+        arr[cy0_ - Y0:cy1_ - Y0, cx0_ - X0:cx1_ - X0, 3] *= (1 - front_union[cy0_:cy1_, cx0_:cx1_])
+    return Layer(Image.fromarray(arr.clip(0, 255).astype(np.uint8), "RGBA"), X0, Y0)
+
+
 # ------------------------------------------------------------------ build
 def main():
     ap = argparse.ArgumentParser()
@@ -171,6 +215,9 @@ def main():
     name = os.path.basename(folder)
 
     photo = Image.open(os.path.join(ROOT, v["photo"])).convert("RGB")
+    full_photo = photo
+    cy0, cy1 = v.get("crop_y", [0, photo.height])               # photo rows kept (heads to boots)
+    photo = photo.crop((0, cy0, photo.width, cy1))
     k = H / photo.height                                           # photo px -> canvas px
     CW = round(photo.width * k)
     big = photo.resize((CW, H), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=2.2, percent=70, threshold=2))
@@ -178,7 +225,8 @@ def main():
 
     # front-row masks (canvas size), and their union: back-row swaps go behind them
     def load_mask(p):
-        m = Image.open(os.path.join(ROOT, p)).convert("L").resize((CW, H), Image.BILINEAR)
+        m = Image.open(os.path.join(ROOT, p)).convert("L")
+        m = m.crop((0, cy0, m.width, cy1)).resize((CW, H), Image.BILINEAR)
         return np.asarray(m.filter(ImageFilter.GaussianBlur(1.2)), np.float32) / 255.0
     front_union = np.zeros((H, CW), np.float32)
     for p in spec["players"]:
@@ -189,9 +237,11 @@ def main():
     # ---- per player: the new picture (or the grey) as a layer, and his badge
     for i, p in enumerate(spec["players"]):
         fx, fy, fw = p["face"]                                     # photo px (OpenCV face box: x, y, w)
+        fy -= cy0
         fcx, fcy = (fx + fw / 2) * k, (fy + fw / 2) * k            # face centre, canvas px
         p["_fc"] = (fcx, fcy)
         bsize = int(fw * k * p.get("badge_scale", 1.05))
+        auto_spot = None
         if p["badge"] in ("retired", "free"):
             # grey: his own pixels (mask) made light grey, as the reference
             m = p["_mask"] if "_mask" in p else load_mask(p["mask"])
@@ -202,6 +252,19 @@ def main():
             rgba = np.dstack([g, g, g, m[y0:y1, x0:x1] * 255]).clip(0, 255).astype(np.uint8)
             p["_layer"] = Layer(Image.fromarray(rgba, "RGBA"), x0, y0)
             badge = boots_shield(600) if p["badge"] == "retired" else free_shield_white(600)
+        elif "edit" in p:
+            p["_layer"] = edit_layer(p, full_photo, cy0, k, front_union if p["row"] == "back" else None, CW)
+            # the white flash is his whole outline (as the reference), not just the pixels that changed
+            fm = load_mask(p["mask"])
+            for extra in p.get("flash_masks", []):
+                fm = np.maximum(fm, load_mask(extra))
+            if p["row"] == "back":
+                fm = fm * (1 - front_union)
+            ys, xs = np.where(fm > 0.02)
+            fx0, fx1, fy0, fy1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+            wh = np.dstack([np.full((fy1 - fy0, fx1 - fx0, 3), 255.0), fm[fy0:fy1, fx0:fx1] * 255]).astype(np.uint8)
+            p["_flash"] = Layer(Image.fromarray(wh, "RGBA"), fx0, fy0)
+            badge = Image.open(os.path.join(ROOT, ".recordings/where-now-badges", p["badge"] + ".png")).convert("RGBA")
         else:
             cut = Image.open(os.path.join(ROOT, p["cutout"])).convert("RGBA")
             cx_, cy_, cw_ = p["cut_face"]                          # face box in the cut-out (x, y, w)
@@ -244,6 +307,20 @@ def main():
                 ox, oy = X0, Y0
             p["_layer"] = Layer(Image.fromarray(arr.clip(0, 255).astype(np.uint8), "RGBA"), ox, oy)
             badge = Image.open(os.path.join(ROOT, ".recordings/where-now-badges", p["badge"] + ".png")).convert("RGBA")
+        if p["row"] == "back" and "edit" in p and "badge_dx" not in p:
+            from scipy import ndimage
+            L = p["_layer"]
+            vis = ndimage.binary_erosion(L.a[:, :, 0] > 0.6, iterations=2)
+            dist = ndimage.distance_transform_edt(vis)
+            yy, xx = np.mgrid[0:L.h, 0:L.w]
+            cy_, cx_ = yy + L.y, xx + L.x
+            ok = (cy_ > fcy + fw * k * 0.75) & (cy_ < fcy + fw * k * 2.6) & (np.abs(cx_ - fcx) < fw * k * 1.2)
+            dd = np.where(ok, dist, 0)
+            j = np.unravel_index(np.argmax(dd), dd.shape)
+            r = dd[j]
+            auto_spot = (cx_[j], cy_[j])
+            bsize = int(min(bsize, max(fw * k * 0.55, r * 2.1)))
+            print(f"{p['name']:<10} back-row badge at {auto_spot[0]:.0f},{auto_spot[1]:.0f}  size {bsize}  clear radius {r:.0f}")
         bb = badge.getbbox(); badge = badge.crop(bb)
         bw = bsize; bh = int(bw * badge.height / badge.width)
         if bh > bsize * 1.15:
@@ -251,6 +328,8 @@ def main():
         badge = with_shadow(badge.resize((bw, bh), Image.LANCZOS))
         bcx = fcx + p.get("badge_dx", 0) * k
         bcy = fcy + fw * k * p.get("badge_down", 1.55)
+        if auto_spot:
+            bcx, bcy = auto_spot
         p["_badge"] = Layer(badge, bcx - badge.width / 2, bcy - badge.height / 2)
         p["_bc"] = (bcx, bcy)
 
@@ -268,8 +347,10 @@ def main():
     xa = W / 2
     xb = min(CW - W / 2, spec["players"][-1]["_fc"][0])
 
+    ps = v.get("pan_start", 0.0)
+
     def cam(t):                                                    # camera centre, canvas px
-        u = min(1.0, max(0.0, t / pan_end))
+        u = min(1.0, max(0.0, (t - ps) / (pan_end - ps)))
         u = u * u * (3 - 2 * u) * 0.25 + u * 0.75                  # straight pan, softened ends
         return xa + (xb - xa) * u
 
@@ -292,7 +373,10 @@ def main():
         d.text((W / 2, y), t, font=f, fill=fill, anchor="ma", stroke_width=6, stroke_fill=(10, 10, 14, 255))
         y += int(f.size * 1.08)
     print("hook ends at y", y)
-    kit2.brand_big(hook, cx=W // 2, y=v.get("logo_y", 1838), icon=60, size=34)
+    logo = Image.new("RGBA", (W, H))
+    kit2.brand_big(logo if v.get("hook_until") is not None else hook, cx=W // 2, y=v.get("logo_y", 1838), icon=60, size=34)
+    logo_np = np.asarray(logo, np.float32)
+    logo_rgb, logo_a = logo_np[:, :, :3], logo_np[:, :, 3:] / 255
     hook_np = np.asarray(hook, np.float32)
     hook_rgb, hook_a = hook_np[:, :, :3], hook_np[:, :, 3:] / 255
 
@@ -331,7 +415,7 @@ def main():
             lay = p["_layer"]
             fcx, fcy = p["_fc"]
             if fi < 2:                                             # white silhouette
-                blend(out, lay, x0, flat_white=True, alpha=0.92)
+                blend(out, p.get("_flash", lay), x0, flat_white=True, alpha=0.92)
             else:
                 u = (fi - 2) / 7
                 glow = 0.55 * (1 - ease_out(u))
@@ -348,7 +432,12 @@ def main():
             if "_top" in p and fi >= 2:
                 blend(out, p["_top"], x0)
         if overlays:
-            out = out * (1 - hook_a) + hook_rgb * hook_a
+            hu = v.get("hook_until")
+            ha = 1.0 if hu is None else max(0.0, min(1.0, (hu - t) / 0.3))
+            if ha > 0:
+                out = out * (1 - hook_a * ha) + hook_rgb * hook_a * ha
+            if hu is not None:                                     # the logo stays all the way through
+                out = out * (1 - logo_a) + logo_rgb * logo_a
             if t >= q_at:
                 qa = min(1.0, (t - q_at) / 0.25)
                 sc = 0.92 + 0.08 * ease_out((t - q_at) / 0.25)

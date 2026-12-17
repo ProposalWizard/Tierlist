@@ -1,0 +1,311 @@
+{
+ "players": [
+  {
+   "name": "Mazraoui",
+   "row": "front",
+   "face": [
+    566,
+    644,
+    189
+   ],
+   "badge": "manutd",
+   "mask": ".recordings/v66-ajax-where-now/masks/Mazraoui.png",
+   "edit": {
+    "img": ".recordings/v66-ajax-where-now/hf/Mazraoui.png",
+    "crop": [
+     210,
+     388,
+     900,
+     1600
+    ],
+    "region_mask": [
+     ".recordings/v66-ajax-where-now/masks/Mazraoui.png",
+     ".recordings/v66-ajax-where-now/masks/kit_Mazraoui.png"
+    ],
+    "grow": 12
+   },
+   "flash_masks": [
+    ".recordings/v66-ajax-where-now/masks/kit_Mazraoui.png"
+   ]
+  },
+  {
+   "name": "De_Ligt",
+   "row": "back",
+   "face": [
+    719,
+    353,
+    177
+   ],
+   "badge": "manutd",
+   "mask": ".recordings/v66-ajax-where-now/masks/De_Ligt.png",
+   "edit": {
+    "img": ".recordings/v66-ajax-where-now/hf/De_Ligt.png",
+    "crop": [
+     460,
+     223,
+     720,
+     1280
+    ],
+    "region_box": [
+     569,
+     539,
+     1046,
+     1362
+    ],
+    "pick_rgb": [
+     205,
+     30,
+     42,
+     110
+    ],
+    "close": 6
+   }
+  },
+  {
+   "name": "Ziyech",
+   "row": "front",
+   "face": [
+    955,
+    675,
+    193
+   ],
+   "badge": "botafogo",
+   "mask": ".recordings/v66-ajax-where-now/masks/Ziyech.png",
+   "edit": {
+    "img": ".recordings/v66-ajax-where-now/hf/Ziyech.png",
+    "crop": [
+     690,
+     428,
+     900,
+     1600
+    ],
+    "region_mask": [
+     ".recordings/v66-ajax-where-now/masks/Ziyech.png",
+     ".recordings/v66-ajax-where-now/masks/kit_Ziyech.png"
+    ],
+    "grow": 12
+   },
+   "flash_masks": [
+    ".recordings/v66-ajax-where-now/masks/kit_Ziyech.png"
+   ]
+  },
+  {
+   "name": "Blind",
+   "row": "back",
+   "face": [
+    1113,
+    418,
+    161
+   ],
+   "badge": "ajax",
+   "mask": ".recordings/v66-ajax-where-now/masks/Blind.png",
+   "edit": {
+    "img": ".recordings/v66-ajax-where-now/hf/Blind.png",
+    "crop": [
+     860,
+     223,
+     720,
+     1280
+    ],
+    "region_box": [
+     976,
+     588,
+     1411,
+     1336
+    ]
+   }
+  },
+  {
+   "name": "Neres",
+   "row": "front",
+   "face": [
+    1443,
+    639,
+    196
+   ],
+   "badge": "napoli",
+   "mask": ".recordings/v66-ajax-where-now/masks/Neres.png",
+   "edit": {
+    "img": ".recordings/v66-ajax-where-now/hf/Neres.png",
+    "crop": [
+     1130,
+     408,
+     900,
+     1600
+    ],
+    "region_mask": [
+     ".recordings/v66-ajax-where-now/masks/Neres.png",
+     ".recordings/v66-ajax-where-now/masks/kit_Neres.png"
+    ],
+    "grow": 12,
+    "keep_boxes": [
+     [
+      1480,
+      1500,
+      1625,
+      2010
+     ]
+    ]
+   },
+   "flash_masks": [
+    ".recordings/v66-ajax-where-now/masks/kit_Neres.png"
+   ]
+  },
+  {
+   "name": "Van_de_Beek",
+   "row": "back",
+   "face": [
+    1526,
+    398,
+    173
+   ],
+   "badge": "girona",
+   "mask": ".recordings/v66-ajax-where-now/masks/Van_de_Beek.png",
+   "edit": {
+    "img": ".recordings/v66-ajax-where-now/hf/Van_de_Beek.png",
+    "crop": [
+     1280,
+     223,
+     720,
+     1280
+    ],
+    "region_box": [
+     1379,
+     580,
+     1846,
+     1384
+    ]
+   }
+  },
+  {
+   "name": "Tadic",
+   "row": "back",
+   "face": [
+    1916,
+    393,
+    175
+   ],
+   "badge": "nec",
+   "mask": ".recordings/v66-ajax-where-now/masks/Tadic.png",
+   "edit": {
+    "img": ".recordings/v66-ajax-where-now/hf/Tadic.png",
+    "crop": [
+     1660,
+     223,
+     720,
+     1280
+    ],
+    "region_box": [
+     1767,
+     577,
+     2240,
+     1390
+    ]
+   }
+  },
+  {
+   "name": "De_Jong",
+   "row": "front",
+   "face": [
+    1960,
+    663,
+    184
+   ],
+   "badge": "barcelona",
+   "mask": ".recordings/v66-ajax-where-now/masks/De_Jong.png",
+   "edit": {
+    "img": ".recordings/v66-ajax-where-now/hf/De_Jong.png",
+    "crop": [
+     1630,
+     418,
+     900,
+     1600
+    ],
+    "region_mask": [
+     ".recordings/v66-ajax-where-now/masks/De_Jong.png",
+     ".recordings/v66-ajax-where-now/masks/kit_De_Jong.png"
+    ],
+    "keep_boxes": [
+     [
+      1880,
+      1262,
+      2340,
+      1830
+     ]
+    ],
+    "grow": 12
+   },
+   "flash_masks": [
+    ".recordings/v66-ajax-where-now/masks/kit_De_Jong.png"
+   ]
+  },
+  {
+   "name": "Veltman",
+   "row": "back",
+   "face": [
+    2380,
+    367,
+    173
+   ],
+   "badge": "westham",
+   "mask": ".recordings/v66-ajax-where-now/masks/Veltman.png",
+   "edit": {
+    "img": ".recordings/v66-ajax-where-now/hf/Veltman.png",
+    "crop": [
+     2080,
+     223,
+     720,
+     1280
+    ],
+    "region_box": [
+     2233,
+     549,
+     2700,
+     1353
+    ]
+   }
+  },
+  {
+   "name": "Schone",
+   "row": "front",
+   "face": [
+    2461,
+    667,
+    196
+   ],
+   "badge": "retired",
+   "mask": ".recordings/v66-ajax-where-now/masks/Schone.png",
+   "flash_masks": [
+    ".recordings/v66-ajax-where-now/masks/kit_Schone.png"
+   ]
+  },
+  {
+   "name": "Onana",
+   "row": "back",
+   "face": [
+    2885,
+    309,
+    180
+   ],
+   "badge": "trabzonspor",
+   "mask": ".recordings/v66-ajax-where-now/masks/Onana.png",
+   "edit": {
+    "img": ".recordings/v66-ajax-where-now/hf/Onana.png",
+    "crop": [
+     2550,
+     148,
+     900,
+     1600
+    ],
+    "region_mask": [
+     ".recordings/v66-ajax-where-now/masks/Onana.png",
+     ".recordings/v66-ajax-where-now/masks/kit_Onana.png"
+    ],
+    "grow": 12
+   },
+   "flash_masks": [
+    ".recordings/v66-ajax-where-now/masks/kit_Onana.png"
+   ]
+  }
+ ]
+}
