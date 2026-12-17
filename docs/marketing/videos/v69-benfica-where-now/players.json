@@ -1,0 +1,178 @@
+{
+ "players": [
+  {
+   "name": "Gaitan",
+   "row": "front",
+   "face": [
+    227,
+    316,
+    114
+   ],
+   "badge": "aldosivi",
+   "mask": ".recordings/v69-benfica-where-now/pmask/1.png",
+   "edit": {
+    "img": ".recordings/v69-benfica-where-now/paint/Gaitan.png",
+    "crop": [
+     96,
+     202,
+     381,
+     953
+    ],
+    "region_mask": [
+     ".recordings/v69-benfica-where-now/pmask/1.png"
+    ],
+    "grow": 4,
+    "thr": 10,
+    "close": 2,
+    "feather": 1.5
+   },
+   "flash_masks": []
+  },
+  {
+   "name": "Mitroglou",
+   "row": "back",
+   "face": [
+    305,
+    90,
+    121
+   ],
+   "badge": "retired",
+   "mask": ".recordings/v69-benfica-where-now/pmask/2.png"
+  },
+  {
+   "name": "Renato",
+   "row": "front",
+   "face": [
+    498,
+    340,
+    114
+   ],
+   "badge": "free",
+   "mask": ".recordings/v69-benfica-where-now/pmask/3.png",
+   "flash_masks": []
+  },
+  {
+   "name": "Jardel_A",
+   "row": "back",
+   "face": [
+    546,
+    94,
+    119
+   ],
+   "badge": "retired",
+   "mask": ".recordings/v69-benfica-where-now/pmask/4.png"
+  },
+  {
+   "name": "Eliseu",
+   "row": "front",
+   "face": [
+    789,
+    348,
+    115
+   ],
+   "badge": "retired",
+   "mask": ".recordings/v69-benfica-where-now/pmask/5.png",
+   "flash_masks": []
+  },
+  {
+   "name": "Fejsa_B",
+   "row": "back",
+   "face": [
+    815,
+    72,
+    111
+   ],
+   "badge": "retired",
+   "mask": ".recordings/v69-benfica-where-now/pmask/6.png"
+  },
+  {
+   "name": "Jonas",
+   "row": "front",
+   "face": [
+    1067,
+    350,
+    122
+   ],
+   "badge": "retired",
+   "mask": ".recordings/v69-benfica-where-now/pmask/8.png",
+   "flash_masks": []
+  },
+  {
+   "name": "Almeida_C",
+   "row": "back",
+   "face": [
+    1097,
+    58,
+    102
+   ],
+   "badge": "retired",
+   "mask": ".recordings/v69-benfica-where-now/pmask/9.png"
+  },
+  {
+   "name": "Lindelof",
+   "row": "back",
+   "face": [
+    1300,
+    74,
+    114
+   ],
+   "badge": "astonvilla",
+   "mask": ".recordings/v69-benfica-where-now/pmask/10.png",
+   "edit": {
+    "img": ".recordings/v69-benfica-where-now/paint/Lindelof.png",
+    "crop": [
+     1162,
+     0,
+     366,
+     1164
+    ],
+    "region_mask": [
+     ".recordings/v69-benfica-where-now/pmask/10.png"
+    ],
+    "grow": 4,
+    "thr": 10,
+    "close": 2,
+    "feather": 1.5
+   }
+  },
+  {
+   "name": "Pizzi",
+   "row": "front",
+   "face": [
+    1334,
+    295,
+    114
+   ],
+   "badge": "retired",
+   "mask": ".recordings/v69-benfica-where-now/pmask/11.png",
+   "flash_masks": []
+  },
+  {
+   "name": "Ederson",
+   "row": "back",
+   "face": [
+    1525,
+    80,
+    112
+   ],
+   "badge": "fenerbahce",
+   "mask": ".recordings/v69-benfica-where-now/pmask/12.png",
+   "edit": {
+    "img": ".recordings/v69-benfica-where-now/paint/Ederson.png",
+    "crop": [
+     1489,
+     0,
+     288,
+     1182
+    ],
+    "region_mask": [
+     ".recordings/v69-benfica-where-now/pmask/12.png"
+    ],
+    "grow": 4,
+    "thr": 10,
+    "close": 2,
+    "feather": 1.5
+   }
+  }
+ ]
+}

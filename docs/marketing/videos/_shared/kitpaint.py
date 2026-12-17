@@ -37,7 +37,7 @@ def hsv(rgb):
 def colour_class(rgb, kind):
     """Boolean masks for the OLD kit's colours, and skin."""
     h, s, v = hsv(rgb)
-    red = ((h >= 335) | (h <= 10)) & (s > 0.45) & (v > 0.22)
+    red = ((h >= 335) | (h <= 10)) & (s > 0.55) & (v > 0.22)
     black = (v < 0.30) & (s < 0.55)
     white = (s < 0.22) & (v > 0.52)
     gold = (h > 36) & (h < 70) & (s > 0.35) & (v > 0.45)
@@ -64,9 +64,26 @@ def shade_map(L, part, main, sigma, power):
     num = ndimage.gaussian_filter(L * m, sigma)
     den = ndimage.gaussian_filter(m, sigma) + 1e-6
     Ls = num / den
+    # where the old colour is missing for a while (a sponsor, crest or number), take the light from further away
+    num2 = ndimage.gaussian_filter(L * m, sigma * 7); den2 = ndimage.gaussian_filter(m, sigma * 7) + 1e-6
+    wgt = np.clip((den - 0.15) / 0.5, 0, 1)
+    Ls = Ls * wgt + (num2 / den2) * (1 - wgt)
     med = np.median(Ls[part]) if part.any() else 1.0
     sh = (Ls / (med + 1e-6)) ** power
     return np.clip(sh, 0.38, 1.45)
+
+
+def fill_logos(part, skin, fw):
+    """Sponsors, crests and numbers sit INSIDE the kit: fill those holes, but never a hand or arm lying on it."""
+    filled = ndimage.binary_fill_holes(part)
+    holes, n = ndimage.label(filled & ~part)
+    if n:
+        sizes = ndimage.sum(np.ones_like(holes), holes, range(1, n + 1))
+        skinf = ndimage.mean(skin.astype(float), holes, range(1, n + 1))
+        bad = [i + 1 for i in range(n) if sizes[i] > 0.06 * fw * fw and skinf[i] > 0.5]
+        if bad:
+            filled &= ~np.isin(holes, bad)
+    return filled
 
 
 def rgb(hexs):
@@ -127,7 +144,12 @@ def main():
             lab, n = ndimage.label(ndimage.binary_opening(lower, iterations=1))
             shirt_bottom = np.percentile(yy[shirt], 98) if shirt.any() else fy + 3 * fw
             knee = p.get("knee_y", shirt_bottom + fw * p.get("shorts_len", 1.25))
-            shorts = lower & (yy < knee); socks = lower & (yy >= knee)
+            shirt = fill_logos(shirt, cls["skin"], fw) & own
+            lab, n = ndimage.label(shirt)                          # drop flecks on arms and tattoos
+            if n > 1:
+                sz = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
+                shirt = np.isin(lab, [i + 1 for i in range(n) if sz[i] > 0.12 * fw * fw])
+            shorts = fill_logos(lower & (yy < knee), cls["skin"], fw) & own; socks = lower & (yy >= knee)
             paint_part(out, shirt, shade_map(L, shirt, cls["main_shirt"], sig, 1.0), k["shirt"], cx, fw, xx)
             if "shorts" in k:
                 paint_part(out, shorts, shade_map(L, shorts, cls["main_lower"], sig * 1.5, 0.55), k["shorts"], cx, fw, xx)
@@ -137,6 +159,7 @@ def main():
             kit = own & cls["all"]
             kit = ndimage.binary_closing(kit, iterations=2) & own & ~cls["skin"]
             waist = p.get("waist_y", 1e9); hem = p.get("hem_y", 1e9)
+            kit = fill_logos(kit, cls["skin"], fw) & own
             parts = {"shirt": kit & (yy < waist), "shorts": kit & (yy >= waist) & (yy < hem), "socks": kit & (yy >= hem)}
             for nm, part in parts.items():
                 if nm in k and part.any():

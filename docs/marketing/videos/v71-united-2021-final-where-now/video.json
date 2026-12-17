@@ -52,5 +52,20 @@
    "name": "Bruno",
    "badge": "manutd"
   }
- ]
+ ],
+ "recordings": ".recordings/v71-united-2021-final-where-now",
+ "crop_y": [
+  200,
+  1900
+ ],
+ "hook_sizes": [
+  80,
+  74
+ ],
+ "hook_until": 1.25,
+ "pan_start": 0.9,
+ "bpm": 160,
+ "beats_per_swap": 2,
+ "first_swap": 1.425,
+ "hold": 2.4
 }

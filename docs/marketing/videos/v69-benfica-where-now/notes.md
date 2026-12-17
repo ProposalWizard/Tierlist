@@ -31,3 +31,13 @@ The player list is fixed once the photo is in.
 
 ## Status (17 Dec 2026)
 NOT RENDERED: no team photo yet (see v63 notes).
+
+## 17 Dec 2026 build (short code 072), no AI
+- Photo: Bayern v Benfica, Champions League QF first leg, 5 Apr 2016 (ESPN 446399), Irish Mirror gallery, 1840x1227.
+- Who is who: front row by shorts numbers (10 Gaitán, 85 Renato, 19 Eliseu, 17 Jonas, 21 Pizzi), back-left 11
+  Mitroglou, keeper Ederson; Harry named Lindelöf (D, second from right). The other three back-row men (Jardel, Fejsa,
+  André Almeida) are all retired, so their order does not change the video (labels in players.json: _A/_B/_C).
+- Clubs: Ederson Fenerbahçe, Lindelöf Aston Villa, Gaitán Aldosivi (ESPN squads). Renato Sanches free since 1 Sep 2026
+  (Transfermarkt via Google). Retired: Pizzi (May 2026), Jonas (2019), Eliseu, Jardel, André Almeida, Fejsa, Mitroglou.
+- 8 of 11 are grey: honest, but this XI is the veterans, not the "talent factory" (Semedo, Guedes, Grimaldo were not in it).
+- Kits by `_shared/kitpaint.py` (kit.json), builder v70 kitswap.py, music `wn_music.py --grey 2,3,4,5,6,7,8,10`.
