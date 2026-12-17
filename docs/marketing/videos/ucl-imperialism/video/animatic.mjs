@@ -350,7 +350,8 @@ const SHAKE = { steal: 0.05, result: 0.3 };
     if (WORKER) { if (++n % 10 === 0) console.log(n, s.id, `${((Date.now() - t0) / 1000).toFixed(0)} s`); continue; }
     if (s.kind === "wheel") cue.alive = snaps[s.game - 1].alive.length;
     // the cue clock follows the real encoded length (frame rounding lost 7.5 s over the whole cut, so sound drifted)
-    const real = fs.existsSync(out) ? +execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", out]).toString() : s.dur;
+    // a segment another worker is still writing has no length yet: use the planned one (the final assembly run re-reads it)
+    let real = s.dur; try { if (fs.existsSync(out)) real = +execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", out], { stdio: ["ignore", "pipe", "ignore"] }).toString() || s.dur; } catch { real = s.dur; }
     cue.dur = real; cues.push(cue); t += real;
     if (++n % 50 === 0) console.log(n, s.id, `${((Date.now() - t0) / 1000).toFixed(0)} s`);
   }
