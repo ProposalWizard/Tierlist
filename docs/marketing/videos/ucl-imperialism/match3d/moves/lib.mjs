@@ -202,6 +202,6 @@ export function lookFor(club, name, missing) {
   if (/beard/.test(beard) && !["h3", "h6"].includes(head) && /short|crop|fade/.test(style)) head = "h6";
   // the likeness hook: the four words go to the page as they are; lib/star/people/likeness.ts (the game's shared code)
   // turns them into his head, modelled hair, beard and skin there. skin/hair/head above stay for old tracks and the 2D.
-  const likeness = { skinTone: lk.skinTone ?? lk.skin ?? tone, hairColour: lk.hairColour ?? lk.hairColor ?? hc, hairStyle: lk.hairStyle ?? lk.hair ?? style, facialHair: lk.facialHair ?? lk.beard ?? beard };
-  return { skin, hair, head, hairCut: Object.keys(hairCut).length ? hairCut : null, foot: lk.foot ?? null, known: true, likeness };
+  const lookWords = { skinTone: lk.skinTone ?? lk.skin ?? tone, hairColour: lk.hairColour ?? lk.hairColor ?? hc, hairStyle: lk.hairStyle ?? lk.hair ?? style, facialHair: lk.facialHair ?? lk.beard ?? beard };
+  return { skin, hair, head, hairCut: Object.keys(hairCut).length ? hairCut : null, foot: lk.foot ?? null, known: true, likeness: lookWords };
 }
