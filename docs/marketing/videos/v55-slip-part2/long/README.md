@@ -48,7 +48,8 @@ Harry, 17 Dec: *"I want to say that this is also like a follow up from a viral v
 - Fetch: `yt-dlp --cookies <file from $YT_COOKIES_B64> --write-comments --skip-download clzG5u1xcMA` (free; Apify is out of credit).
   Raw file: `.recordings/v55-slip2/comments_2026-12-17.json`. `comments55.py` is generated from it: text and likes only, no usernames;
   an @name inside a comment becomes "@@", drawn as a grey blank bar.
-- 64 on YouTube = 5 ours + 1 blank + 58 with words. 57 shown; 1 left out (a racist line). Every shown comment is in the opening wall (P3)
+- 64 on YouTube = 5 ours + 1 blank + 58 with words. 53 shown; left out: 1 racist line, and 4 saying the video is AI/Claude-made (Harry, 17 Dec: "Cut AI comments", `CUT_AI` in comments55.py).
+  NOTE: the section cache does not hash comments55.py; after editing it, delete `.recordings/v55-slip2/sections/s0_*`, `s5_*`, `s7_*`. Every shown comment is in the opening wall (P3)
   and the closing wall (Z1); each one is also shown readable in its group (names, spotted it, shoot like it, explanations, doubters,
   notes on us, top comment, questions and jokes, the penalty question).
 - Part 1's real thumbnail: `.recordings/v55-slip2/part1/thumb.jpg` (i.ytimg.com maxresdefault, our own).

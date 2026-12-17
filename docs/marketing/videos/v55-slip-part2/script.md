@@ -1,6 +1,6 @@
 # v55 long: The Slip, Part 2 (YouTube, 16:9, about 6 min)
 
-Written 14 Dec 2026. Reworked 17 Dec 2026 as a comment follow-up (Harry: "I want to show all the comments ... and let that show it. It could also be longer if needed"): the comments are the spine, re-read fresh on 17 Dec (64 on YouTube; 57 shown). Follow-up to v31 long (225,784 views, 6.2% click rate). Built from the comments:
+Written 14 Dec 2026. Reworked 17 Dec 2026 as a comment follow-up (Harry: "I want to show all the comments ... and let that show it. It could also be longer if needed"): the comments are the spine, re-read fresh on 17 Dec (64 on YouTube; 53 shown). Follow-up to v31 long (225,784 views, 6.2% click rate). Built from the comments:
 `why-cunha-worked.md`. Formula: RUL-KIB-013. Look: knowitball-explainer §8 (Tifo print look, 3D marked
 ILLUSTRATION, chapter bar, Tifo captions with the spoken word in green).
 
@@ -38,7 +38,7 @@ Chapter bar: **THE SLIP · YOUR COMMENTS · THE RULE · THE TURN · BELLINGHAM �
 - Picture: [S] the thumbnail; counter rolls to 235,781 VIEWS; then 4,820 SUBSCRIBERS; "49x OUR SUBSCRIBERS" stamp. Source line: YouTube, 17 Dec 2026.
 
 > {P3} It got sixty four comments. We've read every single one.
-- Picture: [YOU] "64 COMMENTS", then a wall of every comment card (57 of them) scrolling up, fast. The volume is the point.
+- Picture: [YOU] "64 COMMENTS", then a wall of every comment card (53 of them) scrolling up, fast. The volume is the point.
 
 > {P4} So this whole video is built from what you said.
 - Picture: the wall keeps scrolling; stamp "BUILT FROM YOUR COMMENTS".
@@ -160,7 +160,7 @@ Chapter bar: **THE SLIP · YOUR COMMENTS · THE RULE · THE TURN · BELLINGHAM �
 - Picture: [YOU] two columns of cards: DON'T RATE HIM · DEFEND HIM.
 
 > {X6} Then you had notes on us. One of you said the arms and elbows on our 3D face the wrong way. We're working on it.
-- Picture: [YOU] the look comments ("what the f are those animations", "Probably AI generated", "its all claude btw" ...) and our real reply "working on it!".
+- Picture: [YOU] the look comments ("what the f are those animations", "Get a better cartoonist! ...") and our real reply "working on it!". No AI/Claude comments (Harry, 17 Dec: "Cut AI comments").
 
 > {X7} But the top comment on the whole video, with a hundred and three likes, was about the graphics. Thank you.
 - Picture: [YOU] the top comment, big, "103 LIKES".
@@ -228,7 +228,7 @@ Chapter bar: **THE SLIP · YOUR COMMENTS · THE RULE · THE TURN · BELLINGHAM �
 | Fact | Source |
 |---|---|
 | Alavés: Real Madrid 1-2 Alavés, 28 Nov 2026, Bernabéu; Bellingham booked for dissent 74', penalty given 87', overturned by the referee at the monitor, second yellow for diving 88' | BBC Sport live text and report, 28 Nov 2026: https://www.bbc.com/sport/football/live/cwdd12qdyrpmt ("Bellingham sent off for diving in Real loss as Mourinho criticises ref"); Wikipedia, 2026-27 Real Madrid CF season (as of 13 Dec 2026). Checked 17 Dec 2026. |
-| Part 1: 235,781 views, 1,337 likes, 64 comments, channel 4,820 subscribers (17 Dec 2026; was 225,784 / 62 on 14 Dec); every comment quoted word for word | yt-dlp --write-comments, 17 Dec 2026, saved to `.recordings/v55-slip2/comments_2026-12-17.json` (not in git). 64 = 5 of ours + 1 blank + 58 with words; 57 shown, 1 left out (a racist line). Thumbnail: our own, i.ytimg.com maxresdefault. Video: https://www.youtube.com/watch?v=clzG5u1xcMA |
+| Part 1: 235,781 views, 1,337 likes, 64 comments, channel 4,820 subscribers (17 Dec 2026; was 225,784 / 62 on 14 Dec); every comment quoted word for word | yt-dlp --write-comments, 17 Dec 2026, saved to `.recordings/v55-slip2/comments_2026-12-17.json` (not in git). 64 = 5 of ours + 1 blank + 58 with words; 53 shown; left out: 1 racist line and 4 saying the video is AI/Claude-made (Harry, 17 Dec: "Cut AI comments"). Thumbnail: our own, i.ytimg.com maxresdefault. Video: https://www.youtube.com/watch?v=clzG5u1xcMA |
 | Cunha: 15 PL goals from 8.6 non-penalty xG, Wolves 2024/25 | Opta Analyst, 28 May 2025: https://theanalyst.com/2025/05/matheus-cunha-man-utd-wolves-transfer ; Premier League (Opta, Matt Furniss), 1 Jun 2025: https://www.premierleague.com/en/news/4322028 |
 | Balance: the line down from the centre of mass has to stay within the base of support; outside it you must step or fall | Wikipedia, "Balance (ability)": https://en.wikipedia.org/wiki/Balance_(ability) ; Human Movement (eCampusOntario pressbook): https://ecampusontario.pressbooks.pub/humanmovement/?p=69 |
 | "Angle-velocity trade-off": faster approaches compromise the intended change of direction | Dos'Santos, Thomas, Comfort, Jones, Sports Medicine 48(10), 2018: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6132493/ |

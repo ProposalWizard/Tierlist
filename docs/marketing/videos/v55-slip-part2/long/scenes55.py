@@ -740,19 +740,16 @@ def s_rate(u, c):
         feed(im, u - tl, c.D - tl, ["hater", "dontcare", "versatile", "loveman"], (990, 250, 1810, 880), 30, indent=50)
     return im
 def s_notes(u, c):
-    """X6: the comments about our 3D, and our real reply (working on it!)."""
+    """X6: the comments about our 3D, and our real reply (working on it!). AI/Claude comments cut (Harry, 17 Dec)."""
     im = ground(u, 31); kicker(im, "YOUR NOTES ON US", u)
-    feed(im, u, c.D, ["animations", "aigen", "cartoonist", "us_working", "prat"], (110, 236, 1300, 880), 36)
+    feed(im, u, c.D, ["animations", "cartoonist", "us_working"], (110, 236, 1300, 880), 36)
     if u > c.w("arms") - 0.1: stamp(im, "ARMS + ELBOWS", u - c.w("arms") + 0.1, 1570, 360, size=46, bg=RED, name="ae")
     if u > c.w("working") - 0.1: stamp(im, "WORKING ON IT", u - c.w("working") + 0.1, 1570, 500, size=50, bg=GREEN, name="woi")
     return im
 def s_top(u, c):
-    """X7: the top comment (103 likes), its two replies, and the other one that liked the graphics."""
+    """X7: the top comment (103 likes) and the other one that liked the graphics (the two AI replies are cut: Harry, 17 Dec)."""
     im = ground(u, 32); kicker(im, "THE TOP COMMENT ON PART 1", u)
     tl = c.w("hundred") - 0.1; L = ccard("top", 1230, 40, glow=u > tl); put_ccard(im, L, u - 0.05, 110, 236, "top")
-    y = 236 + L.height + 18
-    for i, cid in enumerate(("claude1", "claude2")):
-        R = ccard(cid, 1150, 28); put_ccard(im, R, u - 0.5 - 0.2 * i, 190, y - 6, cid); y += R.height + 8
     y2 = 236
     for i, cid in enumerate(("fantastic", "us_love")):
         R = ccard(cid, 460 - (40 if i else 0), 30); put_ccard(im, R, u - 0.9 - 0.25 * i, 1370 + (40 if i else 0), y2, cid); y2 += R.height + 14
