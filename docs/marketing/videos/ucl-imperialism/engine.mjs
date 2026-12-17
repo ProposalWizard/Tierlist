@@ -315,7 +315,8 @@ export function runWar(clubs0, adj, seed, rules = RULES) {
       }
     }
     const ev = { turn, att: att.id, def: def.id, targetLand, homeLand, sA: +sA.toFixed(1), sD: +sD.toFixed(1),
-      score: [ga, gd], half: [h1A, h1D], adapts, reds, misses, pens, winner: W.id, loser: wild ? (attWon ? null : wild.id) : L.id, wildcard, upsetBy: +upsetBy.toFixed(1), steals, scorers,
+      score: [ga, gd], half: [h1A, h1D], adapts, reds, misses, pens,
+      xiAtt: xiA.map(p => ({ name: p.name, slot: p.slot, from: p.from })), xiDef: xiD.map(p => ({ name: p.name, slot: p.slot, from: p.from })), winner: W.id, loser: wild ? (attWon ? null : wild.id) : L.id, wildcard, upsetBy: +upsetBy.toFixed(1), steals, scorers,
       landsTaken: wild ? (attWon ? [wild.id] : []) : before.map((o, t) => o === L.id ? t : -1).filter(t => t >= 0), alive: clubs.filter(c => c.alive).length };
     // rebellion: one conquered home city of a big empire rises up with its leftover squad
     if (lands(W.id) >= 6 && clubs.filter(c => c.alive).length > 2 && r() < rules.rebellionChance) {
