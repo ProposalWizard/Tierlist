@@ -110,10 +110,12 @@ function stepCounting(w: World, secs: number, each?: () => void) {
     for (let i = 0; i < 120; i++) w.step(STEP);
     w.strike(you, { x: POST_L + 0.6 - w.ball.x, y: -w.ball.y }, 0.8, { cx: 0, cy: -0.5 });
     let divedAt = -1;
-    for (let i = 0; i < 120 * 4; i++) {
+    // (a restart now walks everyone back to his kick-off mark first, World.regroup: wait for it to finish)
+    for (let i = 0; i < 120 * 4 || (w.regrouping && i < 120 * 10); i++) {
       w.step(STEP);
       if (divedAt < 0 && k.mind.mode === "dive") divedAt = w.t;
     }
+    for (let i = 0; i < 30; i++) w.step(STEP);
     if (divedAt < 0) continue;
     n++;
     // put a ball back out in front, as a restart would, then give him 2.5 s from the dive

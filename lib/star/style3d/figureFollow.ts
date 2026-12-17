@@ -18,8 +18,11 @@ export const FOLLOW = {
   snapM: 4,
   /** Never more than this far behind the 2D spot (m). */
   maxLag: 3.5,
-  /** A man's top speed on the drawn pitch (m/s): faster 2D moves are caught up over a few frames. */
-  maxSpeed: 12,
+  /**
+   * A man's top speed on the drawn pitch (m/s): faster 2D moves are caught up over a few frames.
+   * A human sprint (Harry, 17 Dec 2026: no "fast glitch/travel"; was 12, faster than any footballer).
+   */
+  maxSpeed: 9.5,
 };
 export type FollowParams = typeof FOLLOW;
 

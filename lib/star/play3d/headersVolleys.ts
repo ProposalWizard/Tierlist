@@ -107,7 +107,8 @@ export function makeHeadersVolleys(o: HvOptions): { world: World; state: HvState
 
   const ringAt = (w: World, x: number, y: number, color = "#facc15") => { w.markers = [{ x, y, r: 0.9, color }]; };
 
-  const setup = (w: World) => {
+  /** `now`: the first cross (nothing drawn yet): everyone put on his mark. After that they run there (World.regroup). */
+  const setup = (w: World, now = false) => {
     if (state.crossesLeft <= 0) { state.over = true; state.phase = "over"; w.frozen = 1e9; w.markers = []; return; }
     ended = false; pending = null; state.strikeKind = null; meet = null;
     state.cross++;
@@ -119,23 +120,31 @@ export function makeHeadersVolleys(o: HvOptions): { world: World; state: HvState
     // from the byline (deep) or the wide area (level with the box's edge)
     const deep = r() < 0.55;
     const sx = from === "left" ? 1 : -1;
-    crosser.x = from === "left" ? (deep ? 9 : 5) : (deep ? 59 : 63);
-    crosser.y = deep ? 3 + r() * 3 : 14 + r() * 6;
-    crosser.vx = crosser.vy = 0;
+    // the next rep's marks: everyone runs there (World.regroup, 17 Dec 2026: never a teleport onto a mark)
+    const cx = from === "left" ? (deep ? 9 : 5) : (deep ? 59 : 63);
+    const cy = deep ? 3 + r() * 3 : 14 + r() * 6;
     // you back to the edge of the six-yard-box area; the defender goal-side
-    you.x = CX + (r() - 0.5) * 6; you.y = 13 + r() * 2; you.vx = you.vy = 0; you.facing = -Math.PI / 2; you.cooldown = 0;
-    if (def) { def.x = you.x - sx * 1.2; def.y = you.y - 2.2; def.vx = def.vy = 0; def.facing = Math.PI / 2; def.cooldown = 0; }
-    keeper.mind = {}; keeper.dive = undefined; keeper.x = CX + sx * -0.8; keeper.y = 1; keeper.facing = Math.PI / 2;
+    const yx = CX + (r() - 0.5) * 6, yy = 13 + r() * 2;
+    you.cooldown = 0;
+    const moves: { p: P3; x: number; y: number; facing?: number }[] = [{ p: crosser, x: cx, y: cy }, { p: you, x: yx, y: yy, facing: -Math.PI / 2 }];
+    if (def) { def.cooldown = 0; moves.push({ p: def, x: yx - sx * 1.2, y: yy - 2.2, facing: Math.PI / 2 }); }
+    moves.push({ p: keeper, x: CX + sx * -0.8, y: 1, facing: Math.PI / 2 });
     // where he means to put it
     const target = state.kind === "low"
       ? { x: CX + sx * -(r() * 4), y: 9 + r() * 4 }
       : { x: CX + (r() - 0.5) * 8, y: 6.5 + r() * 5 };
-    crosser.facing = Math.atan2(target.y - crosser.y, target.x - crosser.x);
-    w.placeBall(crosser.x + Math.cos(crosser.facing) * 0.45, crosser.y + Math.sin(crosser.facing) * 0.45, crosser.id);
+    const face = Math.atan2(target.y - cy, target.x - cx);
+    moves[0].facing = face;
     state.phase = "setup";
-    ringAt(w, target.x, target.y, "rgba(250,204,21,0.55)");
     state.last = `${from === "left" ? "Left" : "Right"} back: ${state.kind === "head" ? "one to head" : state.kind === "volley" ? "one to volley" : "driven low"}`;
-    w.after(TELEGRAPH, () => deliver(w, target));
+    const go = () => {
+      if (state.over) return;
+      w.placeBall(crosser.x + Math.cos(face) * 0.45, crosser.y + Math.sin(face) * 0.45, crosser.id);
+      ringAt(w, target.x, target.y, "rgba(250,204,21,0.55)");
+      w.after(TELEGRAPH, () => deliver(w, target));
+    };
+    if (now) { for (const m of moves) { m.p.x = m.x; m.p.y = m.y; m.p.vx = m.p.vy = 0; if (m.facing !== undefined) m.p.facing = m.facing; } keeper.mind = {}; keeper.dive = undefined; go(); }
+    else w.regroup(moves, go);
   };
 
   const deliver = (w: World, target: { x: number; y: number }) => {
@@ -274,7 +283,7 @@ export function makeHeadersVolleys(o: HvOptions): { world: World; state: HvState
     finished: () => state.over,
   };
   const world = new World({ seed: o.seed, players: [you, lb, rb, keeper, ...(def ? [def] : [])], rules });
-  setup(world);
+  setup(world, true);
   return { world, state };
 }
 

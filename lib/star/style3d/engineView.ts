@@ -89,6 +89,10 @@ export interface EngineView {
 
 /** How long a new 3D match waits for look H before it opens on the kit look instead (lag pass 4). */
 const H_WAIT_MS = 4000;
+/** The keeper's dive: the spring's few cm behind the 2D spot close at this rate (1/s), never in one frame. */
+const KEEPER_DIVE_CLOSE = 14;
+/** You after a strike: the gap to the 2D's spot closes at this rate (1/s): a 1.5 m gap starts at a 3.8 m/s jog. */
+const YOU_SETTLE = 2.5;
 /**
  * Motion: Mocap's numbers (Harry, 9 Oct 2026: the on-pitch motion "isn't 100%").
  * Motion: Old never reads them.
@@ -163,6 +167,8 @@ type Body = {
   x: number; y: number; vx: number; vy: number; yaw: number;
   state: string; onceLeft: number; lastAct: number; kicking: boolean;
   seen: number; init: boolean;
+  /** Where the 2D put him this frame (pitch m): measuring only (__ev3dDiag.trace). */
+  tx?: number; ty?: number;
   /** Keeper: the side of the dive being played, and whether it has reached full stretch. */
   dive?: { clip: string; full: boolean };
   // ── Motion: Mocap only (the Old motion never reads these) ──
@@ -1111,9 +1117,10 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     // this high camera (seen in the stills); at 60 px a plain head reads better.
     const b = bodyFor(fig.sid, fig.shirt, fig.shorts, faces ? fig.face : undefined);
     b.seen = frameNo;
+    b.tx = at.x; b.ty = at.y;
     // he follows the 2D spot at a man's pace (style3d/figureFollow.ts): a jump in the 2D spot is
     // caught up over a few frames, not drawn as a teleport; a cut (> FOLLOW.snapM) is taken at once
-    const fw = !b.init ? { x: at.x, y: at.y, snapped: true }
+    const fw = !b.init || chanceCut ? { x: at.x, y: at.y, snapped: true }
       : animFix ? followStep(b, at, dt)
       : { x: at.x, y: at.y, snapped: Math.hypot(at.x - b.x, at.y - b.y) > 4 };
     const fresh = fw.snapped;
@@ -1206,9 +1213,10 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const hu = (b.p.u as any).uHome?.value;
     if (hu) hu.z = 1.6;
     b.seen = frameNo;
+    b.tx = k.x; b.ty = k.y;
     const jump = Math.hypot(k.x - b.x, k.y - b.y);
-    const cut = !b.init || jump > 4;
-    if (!b.init || jump > 4) { b.x = k.x; b.y = k.y; b.vx = 0; b.vy = 0; b.init = true; b.dive = undefined; b.lastBallSp = undefined; b.splitT = undefined; }
+    const cut = !b.init || jump > 4 || chanceCut;
+    if (cut) { b.x = k.x; b.y = k.y; b.vx = 0; b.vy = 0; b.init = true; b.dive = undefined; b.lastBallSp = undefined; b.splitT = undefined; }
     else if (mo && dt > 0 && !(k.saveLunge > 0.04 || b.dive)) {
       // Motion: Mocap — a spring onto the 2D spot: he gets going and pulls up like a man,
       // never a fixed-pace slide that stops dead (and never more than a few cm behind).
@@ -1221,8 +1229,12 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       }
     } else if (dt > 0) {
       const kk = Math.min(1, dt * 8);
-      // in a dive he goes where the 2D dive puts him; otherwise at a man's pace (figureFollow.ts)
-      const fw = k.saveLunge > 0.04 || b.dive || !animFix ? { x: k.x, y: k.y } : followStep(b, k, dt);
+      // in a dive he goes where the 2D dive puts him; otherwise at a man's pace (figureFollow.ts).
+      // The spring above runs a few cm behind him: in the dive that gap closes over ~0.1 s, not in one
+      // frame (it was a 20 m/s pop as every dive began).
+      const diveGo = k.saveLunge > 0.04 || b.dive;
+      const gap = diveGo && animFix && mo ? Math.exp(-dt * KEEPER_DIVE_CLOSE) : 0;
+      const fw = diveGo || !animFix ? { x: k.x + (b.x - k.x) * gap, y: k.y + (b.y - k.y) * gap } : followStep(b, k, dt);
       b.vx += ((fw.x - b.x) / dt - b.vx) * kk; b.vy += ((fw.y - b.y) / dt - b.vy) * kk;
       b.x = fw.x; b.y = fw.y;
     }
@@ -1268,7 +1280,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     b.p.root.visible = true;
   };
 
-  type Ev3dDiag = { frames?: number; maxStep?: number; maxStepWho?: string; steps?: number[]; scales?: Record<string, number[]>; footBall?: number[]; last?: Record<string, [number, number]>; kick?: { clip: string; t: number } };
+  type Ev3dDiag = { trace?: { t: number; phase: string; kind: string; m: [string, number, number, number, number, string][] }[]; frames?: number; maxStep?: number; maxStepWho?: string; steps?: number[]; scales?: Record<string, number[]>; footBall?: number[]; last?: Record<string, [number, number]>; kick?: { clip: string; t: number } };
   const footV = new THREE.Vector3();
   const measureFrame = (dg: Ev3dDiag, f: EngineFrame) => {
     dg.frames = (dg.frames ?? 0) + 1;
@@ -1283,6 +1295,11 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       if (dg.scales[b.sid].length > 4000) dg.scales[b.sid].shift();
     }
     dg.steps.push(+worst.toFixed(4));
+    // the whole path (test tools set __ev3dDiag.trace = []): every man drawn (x, y) and where the 2D put him (tx, ty), pitch metres
+    if (dg.trace) {
+      dg.trace.push({ t: f.t, phase: f.phase, kind: f.kind, m: list.filter((b) => b.p.root.visible).map((b) => [b.sid, +b.x.toFixed(3), +b.y.toFixed(3), +(b.tx ?? b.x).toFixed(3), +(b.ty ?? b.y).toFixed(3), b.state] as [string, number, number, number, number, string]) });
+      if (dg.trace.length > 20000) dg.trace.shift();
+    }
     // your foot at the contact moment of the strike clip
     const you = bodies.get("you");
     if (you && f.ball && you.state.startsWith("once:")) {
@@ -2027,6 +2044,20 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
 
   let lastT: number | null = null;
   let frameNo = 0;
+  /**
+   * A NEW CHANCE IS A CUT (Harry, 17 Dec 2026: "players shouldn't teleport or 'fast glitch/travel' from one
+   * spot to the next just to meet where the generator says they should be"). The 2D re-places every man
+   * when it serves the next chance (the same "def1", "run0", "you" a few metres or a whole pitch away).
+   * Followed, a move under FOLLOW.snapM was drawn as a 12 m/s glide over the chance's first frames, and a
+   * keeper still in last chance's dive was put there in one frame. Now the first frame after a result
+   * (or the full-time screen) starts every man on his new mark, standing, as the camera cuts to it.
+   */
+  let prevPhase: string | null = null;
+  let chanceCut = false;
+  /** You before the kick: the ball you stand to (the strike screen's frames carry no ball). */
+  let takerBall: { x: number; y: number } | null = null;
+  /** You after the strike: where you were drawn against the 2D's spot for you, walked off once the kick is done. */
+  let youOff: { x: number; y: number } | null = null;
   let cheered = false;
   let size = { w: 0, h: 0 };
   // Look H usually arrives with the people (its pictures load side by side): open straight in it,
@@ -2051,9 +2082,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
    * A corner / open play: a stance behind the ball in the shot's direction, then the last steps
    * in once the strike screen opens. Null: the old placing (mid-kick and after, or no clip).
    */
-  const takerSpot = (g: EngineFrameFigure, f: EngineFrame): { x: number; y: number } | null => {
+  const takerSpot = (g: EngineFrameFigure, f: EngineFrame, bl: { x: number; y: number } | null = f.ball): { x: number; y: number } | null => {
     const b0 = bodies.get("you");
-    const bl = f.ball;
     if (!b0 || !bl) return null;
     if (g.kick || b0.kicking || b0.kickStyle || b0.state.startsWith("once:")) return null;
     const K = runClip(b0, g);
@@ -2087,6 +2117,10 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       nowT = f.t;
       const dt = lastT === null ? 0 : Math.max(0, Math.min(0.1, f.t - lastT));
       lastT = f.t;
+      chanceCut = animFix && prevPhase !== null && (prevPhase === "result" || prevPhase === "postmatch") && f.phase !== prevPhase;
+      prevPhase = f.phase;
+      if (f.ball && (f.phase === "aim" || f.phase === "runup")) takerBall = { x: f.ball.x, y: f.ball.y };
+      else if (f.phase !== "contact") takerBall = null;
       if (!visible) return;
       gov.frame(performance.now());
       topUpSpares();
@@ -2206,7 +2240,10 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       const you = f.figures.find((g) => g.sid === "you");
       for (const g of f.figures) {
         let at = { x: g.x, y: g.y };
-        const taker = g === you && f.ball && animFix && mo ? takerSpot(g, f) : null;
+        // the strike screen's frames carry no ball: you keep stepping in to where it was (takerBall), never
+        // put back on the 2D's own spot for those frames (a 1-2 m slide in the backswing pose, 17 Dec 2026)
+        const yb = g === you ? f.ball ?? (f.phase === "contact" && animFix ? takerBall : null) : null;
+        const taker = g === you && yb && animFix && mo ? takerSpot(g, f, yb) : null;
         if (taker) at = taker;
         // open play: the 2D picture lets the ball be you; here you stand over it, just off its left
         else if (g === you && !g.drawn && f.ball) {
@@ -2220,6 +2257,21 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
             const off = b0 ? footToBall(b0, clip, figNow()) : null;
             at = off ? { x: f.ball.x - off.x, y: f.ball.y - off.y } : { x: f.ball.x - 0.55, y: f.ball.y + 0.42 };
           } else at = { x: b0.x, y: b0.y }; // mid-kick and after: he stays where he struck it (never dragged after the ball)
+        }
+        // AFTER THE STRIKE (17 Dec 2026): you struck from the 3D's plant spot, which can be 1-2 m off the 2D's
+        // own spot for you. Held there through the kick, the difference is then walked off (YOU_SETTLE per
+        // second), never slid back at a sprint in the follow-through.
+        if (g === you && animFix && mo) {
+          const b0 = bodies.get("you");
+          const kickOn = !!b0 && (g.kick || b0.kicking || b0.state.startsWith("once:") || !!b0.kickStyle);
+          if (chanceCut || !b0 || !b0.init) youOff = null;
+          else if (!taker && !youOff && kickOn) youOff = { x: b0.x - at.x, y: b0.y - at.y };
+          else if (taker) youOff = null;
+          if (youOff) {
+            if (!kickOn) { const k = Math.exp(-dt * YOU_SETTLE); youOff.x *= k; youOff.y *= k; }
+            if (Math.hypot(youOff.x, youOff.y) < 0.02) youOff = null;
+            else at = { x: at.x + youOff.x, y: at.y + youOff.y };
+          }
         }
         placeFigure(g, f, dt, frameNo, at);
       }
