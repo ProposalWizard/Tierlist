@@ -23,7 +23,7 @@ Measured from the reference (30 fps, 17.0 s, 360x640):
 Usage:
   python3 build.py --photo PHOTO.jpg --players players.json --out OUT.mp4
 players.json: a list in pan order (left to right), each
-  {"name": "Messi", "badge": "badges/intermiami.png" or "retired",
+  {"name": "Messi", "badge": "badges/intermiami.png" or "retired" or "free" (no club),
    "chest": [x, y], "size": badge_width_px,
    "box": [x0, y0, x1, y1]}      # all in PHOTO pixels; box = whole body
 Optional top level: {"crop": [y0, y1], "travel_px": N, "sharpen": pct, "players": [...]}
@@ -60,7 +60,7 @@ BPM, BEAT0 = 120.0, 0.20  # our music grid; every badge lands on a note of it
 
 
 # ---------------------------------------------------------------- badges
-def retired_shield(size=600):
+def retired_shield(size=600, figure=True):
     """Grey shield, white rim, white standing man in a suit (drawn here)."""
     S = size * 4
     im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
@@ -86,6 +86,8 @@ def retired_shield(size=600):
     d.polygon(shield(S * 0.035), fill=(86, 101, 114, 255))
     d.polygon(shield(S * 0.06), fill=(236, 240, 243, 255))
     d.polygon(shield(S * 0.075), fill=(96, 112, 126, 255))
+    if not figure:
+        return im.resize((size, size), Image.LANCZOS)
     wh = (255, 255, 255, 255)
     cx = S / 2
     hr = S * 0.065                                    # head
@@ -101,6 +103,20 @@ def retired_shield(size=600):
                (cx - S * 0.02, S * 0.80), (cx - S * 0.075, S * 0.80)], fill=wh)
     d.polygon([(cx + S * 0.01, S * 0.55), (cx + S * 0.095, S * 0.55),
                (cx + S * 0.075, S * 0.80), (cx + S * 0.02, S * 0.80)], fill=wh)
+    return im.resize((size, size), Image.LANCZOS)
+
+
+def free_shield(size=600):
+    """v63 (Dec 2026, the Score 90 Monaco reel): a free agent gets the same grey
+    shield with a white no-entry sign instead of the standing man."""
+    S = size * 4
+    im = retired_shield(S, figure=False)
+    d = ImageDraw.Draw(im)
+    cx, cy, r = S / 2, S * 0.46, S * 0.20
+    d.ellipse([cx - r - S * 0.03, cy - r - S * 0.03, cx + r + S * 0.03, cy + r + S * 0.03], fill=(96, 112, 126, 255))
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(255, 255, 255, 255))
+    d.ellipse([cx - r * 0.78, cy - r * 0.78, cx + r * 0.78, cy + r * 0.78], fill=(206, 40, 40, 255))
+    d.rounded_rectangle([cx - r * 0.56, cy - r * 0.15, cx + r * 0.56, cy + r * 0.15], radius=r * 0.08, fill=(255, 255, 255, 255))
     return im.resize((size, size), Image.LANCZOS)
 
 
@@ -378,7 +394,8 @@ def main():
                 keep[hit > 0] = 0
             keep = cv2.GaussianBlur(keep, (0, 0), 6)      # no hard edges
             mask = mask * keep
-        src = shield if p["badge"] == "retired" else Image.open(p["badge"]).convert("RGBA")
+        src = (shield if p["badge"] == "retired" else free_shield() if p["badge"] == "free"
+               else Image.open(p["badge"]).convert("RGBA"))
         bw = int(p["size"] * k)
         bh = int(bw * src.height / src.width)
         b = with_shadow(src.resize((bw, bh), Image.LANCZOS))
