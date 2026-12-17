@@ -1,6 +1,6 @@
 {
  "photo": ".recordings/where-now-photos/ajax.jpg",
- "hook": "AJAX'S 2019|CHAMPIONS LEAGUE SEMI-FINALISTS",
+ "hook": "AJAX 2019|WHERE ARE THEY NOW?",
  "cover_line1": "AJAX 2019",
  "squad": [
   {
@@ -69,5 +69,20 @@
  "sub": "WHERE ARE THEY NOW?",
  "question": "WHO HAD THE BEST CAREER?",
  "_how": "1) save the photo at 'photo'. 2) python3 docs/marketing/videos/v67-united-where-now/prepare.py <this folder>. 3) look at .recordings/<video>/faces.jpg, fill 'order' (names left to right as numbered), run prepare again. 4) check players.draft.json, save as players.json. 5) python3 docs/marketing/videos/v67-united-where-now/render.py <this folder>. Badges marked CHECK must be settled first.",
- "photo_source": "gameofthepeople.com 17 Apr 2019 article (Ajax line-up at Juventus, UCL QF 2nd leg, 16 Apr 2019; pennant in photo). XI from ESPN event 538690."
+ "photo_source": "gameofthepeople.com 17 Apr 2019 article (Ajax line-up at Juventus, UCL QF 2nd leg, 16 Apr 2019; pennant in photo). XI from ESPN event 538690.",
+ "recordings": ".recordings/v66-ajax-where-now",
+ "crop_y": [
+  250,
+  2200
+ ],
+ "hook_sizes": [
+  80,
+  74
+ ],
+ "hook_until": 1.25,
+ "bpm": 160,
+ "beats_per_swap": 2,
+ "first_swap": 1.425,
+ "hold": 2.4,
+ "pan_start": 0.9
 }
