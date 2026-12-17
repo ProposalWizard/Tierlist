@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(HERE +
 OUT = sys.argv[1] if len(sys.argv) > 1 else REPO + "/.recordings/v55-slip2/voice"
 VOICE = "2mltbVQP21Fq8XgIfRQJ"     # Axell
 SPEED = 1.06
-SPOKEN = [("Alavés", "Alaves"), ("Cunha", "Kunya"), ("Dzeko", "Djeko"), ("Mané", "Mah-nay"), ("Pulisic", "Pulisich"), ("trade off", "trade-off")]
+SPOKEN = [("Alavés", "Alaves"), ("Højlund", "Hoyland"), ("Nuno Gomes", "Noono Gomesh"), ("Cunha", "Kunya"), ("Dzeko", "Djeko"), ("Mané", "Mah-nay"), ("Pulisic", "Pulisich"), ("trade off", "trade-off")]
 def lines():
     md = open(HERE + "/../script.md").read().split("## The script")[1].split("## Sources")[0]; out, chap, n = [], None, 0
     for ln in md.splitlines():
@@ -16,7 +16,7 @@ def lines():
         elif ln.startswith("> "):
             t = ln[2:].strip()
             if t.startswith("{"): k, t = t[1:t.index("}")], t[t.index("}") + 1:].strip()      # a line added later keeps its own key
-            else: n += 1; k = f"L{n:02d}"                                                  # so L01-L42 never renumber
+            else: n += 1; k = f"L{n:02d}"                                                  # every line carries its own key since 17 Dec, so nothing renumbers
             out.append((k, chap, t))
     return out
 if __name__ == "__main__":
