@@ -16,8 +16,11 @@ const NICE = {
   bar_down_not_in: "bar, down, not in", slide_clear: "sliding clearance off the line", header_clear: "headed off the line", overhead_hook: "hooked off the line",
   skied: "skies an open goal", wide_from_2_yards: "misses from 2 yards", fell_over: "falls over at the open goal", two_footed_slide: "two-footed slide",
   last_man_trip: "last-man trip", studs_up: "studs-up tackle", second_yellow: "second yellow", elbow: "elbow",
+  offside: "offside", handball: "handball", foul_in_build_up: "a foul in the build-up", penalty_review: "the penalty",
+  hamstring: "hamstring", ankle_knock: "ankle knock", head_clash: "clash of heads", cramp: "cramp", dead_leg: "dead leg",
+  late_slide: "late slide", cynical_trip: "cynical trip", shirt_pull: "shirt pull", studs_on_ankle: "studs on the ankle", clipped_heels: "clips the heels",
 };
-const TYPE3D = { goal: "goal", ownGoal: "own goal", save: "big save", woodwork: "woodwork", offTheLine: "off the line", openGoalMiss: "open-goal miss", red: "red card", shootout: "shootout" };
+const TYPE3D = { goal: "goal", ownGoal: "own goal", save: "big save", woodwork: "woodwork", offTheLine: "off the line", openGoalMiss: "open-goal miss", red: "red card", shootout: "shootout", var_check: "var", injury: "injury", yellow_bad_tackle: "yellow" };
 const sur = n => { const p = (n || "").split(" "); return p.length > 1 ? p.slice(1).join(" ") : n; };
 
 // pace by phase. Numbers are seconds per screen.
@@ -46,6 +49,8 @@ export const MUSIC = { pre: { track: "01-turning-point", bpm: 86 }, teach: { tra
 // which non-goal moments a big game keeps when only a few fit: red first, then funny, then the rest by time
 const rankExtra = m => (m.type === "red" ? 0 : m.funny ? 1 : m.type === "woodwork" || m.type === "offTheLine" ? 2 : 3);
 
+// 17 Dec: the kick-off and full-time cards are gone by default (three stadium screens in a row read as one shot)
+export const OPTS = { kickoffCards: false };
 export function buildPlan(seed = 5001) {
   const { run, clubs, adj, drama } = practiceWar(seed);
   const rankOf = []; run.initial.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).forEach(([, i], k) => rankOf[i] = k);
@@ -115,7 +120,7 @@ export function buildPlan(seed = 5001) {
     if (P.lineups) { add({ ...gs, kind: "lineup", side: "att", dur: P.lineups, label: `Line-up: ${A}` }); add({ ...gs, kind: "lineup", side: "def", dur: P.lineups, label: `Line-up: ${D}` }); }
     if (ph === "final") call("THE FINAL. Who wins it, and what's the score?", 30, "keep", gs);
     else if (preCall) call(ev.wildcard ? `Wildcard! Can ${A} take its home back from ${D}?` : ph === "last" ? `${sn.alive.length} left. ${A} or ${D}? Who goes through?` : `${A} v ${D}: who wins this?`, ph === "last" ? 12 : ph === "build" ? 7 : 5, ph === "last" ? "keep" : "trim to 4 s, or cut", gs);
-    add({ ...gs, kind: "kickoff", dur: ph === "quick" ? 0.6 : ph === "final" ? 3 : 1, label: "Kick-off: scoreboard 0-0" });
+    if (OPTS.kickoffCards) add({ ...gs, kind: "kickoff", dur: ph === "quick" ? 0.6 : ph === "final" ? 3 : 1, label: "Kick-off: scoreboard 0-0" });
     // match moments: every goal; big games add extras
     if (big) bigCount++;
     const goals = ev.moments.filter(m => m.type === "goal" || m.type === "ownGoal");
@@ -127,18 +132,20 @@ export function buildPlan(seed = 5001) {
       if (m.type === "goal") sc[m.side === "att" ? 0 : 1]++;
       if (m.type === "ownGoal") sc[m.side === "att" ? 0 : 1]++;
       const isGoal = m.type === "goal" || m.type === "ownGoal";
-      const dur = isGoal ? (!big && P.smallGoal ? P.smallGoal : P.goal) : m.type === "red" ? Math.max(4.5, P.other) : P.other;   // a red needs time for the card to show
+      const dur = isGoal ? (!big && P.smallGoal ? P.smallGoal : P.goal) : m.type === "red" || m.type === "var_check" ? Math.max(4.5, P.other) : P.other;   // a red needs time for the card to show
       const who = m.name ? sur(m.name) : "";
-      const desc = m.type === "red" ? `${who} sent off (${NICE[m.finish] || m.finish})` : m.type === "save" ? `${sur(m.by || "keeper")} denies ${who} (${NICE[m.finish] || m.finish})`
+      const desc = m.type === "var_check" ? `VAR checks ${who}'s goal for ${NICE[m.check] || m.check}: it stands` : m.type === "injury" ? `${who} down injured (${NICE[m.finish] || m.finish}), ${m.outcome === "limps_off" ? "limps off" : "plays on"}`
+        : m.type === "yellow_bad_tackle" ? `${who} booked (${NICE[m.finish] || m.finish}${m.on ? ` on ${sur(m.on)}` : ""})` : m.type === "red" ? `${who} sent off (${NICE[m.finish] || m.finish})` : m.type === "save" ? `${sur(m.by || "keeper")} denies ${who} (${NICE[m.finish] || m.finish})`
         : m.type === "offTheLine" ? `${sur(m.by || "defender")} clears ${who}'s shot (${NICE[m.finish] || m.finish})` : `${who}: ${NICE[m.finish] || m.finish}${m.foot && m.foot !== "head" && isGoal ? `, ${m.foot} foot` : ""}`;
-      add({ ...gs, kind: "slot3d", dur, label: `3D: ${desc}, ${m.min}'`, slot3d: { type: m.type, what: TYPE3D[m.type], name: m.name, finish: m.finish, foot: m.foot, buildUp: m.buildUp, passes: m.passes,
+      add({ ...gs, kind: "slot3d", dur, label: `3D: ${desc}, ${m.min}'`, slot3d: { type: m.type, what: TYPE3D[m.type], name: m.name, finish: m.finish, foot: m.foot, buildUp: m.buildUp, passes: m.passes, check: m.check, outcome: m.outcome, on: m.on,
         min: m.min, side: m.side, club: m.side === "att" ? ev.att : ev.def, score: sc.slice(), replay: ph === "last" || ph === "final", key: `${g}|${m.type}|${m.min}|${m.name}` } });
     }
-    add({ ...gs, kind: "fulltime", dur: ph === "quick" ? 0.8 : 1.2, label: `Full time ${ev.score.join("-")}` });
+    if (OPTS.kickoffCards) add({ ...gs, kind: "fulltime", dur: ph === "quick" ? 0.8 : 1.2, label: `Full time ${ev.score.join("-")}` });
     if (ev.pens) add({ ...gs, kind: "slot3d", dur: P.shootout, label: `3D: penalty shootout ${ev.pens.join("-")}`, slot3d: { type: "shootout", what: "shootout", score: ev.pens, club: ev.winner, key: `${g}|shootout` } });
     add({ ...gs, kind: "result", dur: P.result, label: `Result: ${short(ev.winner)} win${ev.pens ? " on penalties" : ""}${ev.loser != null ? `, ${short(ev.loser)} out` : ""}` });
-    const shock = ev.upsetBy >= 6 || ev.pens || ev.wildcard || (ph === "last" && ev.score[0] + ev.score[1] >= 4);
-    if (shock && ph !== "final") add({ ...gs, kind: "react", speak: true, dur: ph === "quick" ? 4 : ph === "last" ? 7 : 5, label: "React", prompt: ev.pens ? "Penalties! Your reaction." : ev.upsetBy >= 6 ? "A giant just fell. Your reaction." : ev.wildcard ? "The wildcard is done. Your reaction." : "What a game. Your reaction.", cut: "trim to what you said" });
+    // full-screen face moments (agreed list): the first knock-out, every giant that falls, penalties, a wildcard, big last games
+    const shock = g === 1 || ev.upsetBy >= 6 || ev.pens || ev.wildcard || (ph === "last" && ev.score[0] + ev.score[1] >= 4);
+    if (shock && ph !== "final") add({ ...gs, kind: "react", speak: true, dur: ph === "quick" ? 4 : ph === "last" ? 7 : 5, label: "React", prompt: g === 1 ? "The first club is gone. Your reaction." : ev.pens ? "Penalties! Your reaction." : ev.upsetBy >= 6 ? "A giant just fell. Your reaction." : ev.wildcard ? "The wildcard is done. Your reaction." : "What a game. Your reaction.", cut: "trim to what you said" });
     for (const [k, s] of ev.steals.entries()) add({ ...gs, kind: "steal", dur: k ? Math.max(1.4, P.steal * 0.6) : P.steal, label: `Steal: ${short(ev.winner)} take ${s.name} from ${short(ev.loser)}`, steal: s });
     if (ev.wildcard?.reclaimed?.length) add({ ...gs, kind: "reclaim", dur: 4, label: `${A} takes back ${ev.wildcard.reclaimed.length} stolen players` });
     if (ph !== "final") add({ ...gs, kind: "after", dur: P.after, label: `Board: ${ev.landsTaken.length} land${ev.landsTaken.length === 1 ? "" : "s"} to ${short(ev.winner)} · ${ev.alive} clubs left` });

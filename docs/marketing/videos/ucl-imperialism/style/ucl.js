@@ -37,7 +37,9 @@ function boardU(stage, v, o = {}) {
   const m = S.moment, Hh = 46, Rr = 40, step = 2, B2 = v === "B2", W4 = !!o.water;
   bgU(stage, v);
   const dark = B2 ? "#0a0a52" : "#030620";
-  const base = land => { const c = club(ownerOf(land)).col; return isActive(land) ? c : mix(desat(c, W4 ? 0.1 : 0.3), B2 ? "#1a1f9c" : "#0b1458", W4 ? 0.2 : B2 ? 0.34 : 0.4); };
+  const base = land => { const c = club(ownerOf(land)).col;
+    if (window.LOOK2) return isActive(land) ? desat(c, -0.15) : mix(desat(c, 0.65), "#0a1250", 0.2);   // 17 Dec: in play at full strength +15%, the rest 35% colour, 20% darker
+    return isActive(land) ? c : mix(desat(c, W4 ? 0.1 : 0.3), B2 ? "#1a1f9c" : "#0b1458", W4 ? 0.2 : B2 ? 0.34 : 0.4); };
   const shade = (c, f) => mix(c, dark, 1 - f);
   const persp = html(stage, `<div class="fill" style="perspective:2300px;perspective-origin:960px 250px"></div>`);
   const plane = html(persp, `<div class="abs" style="left:${960 - S.bbox.cx}px;top:132px;width:1600px;height:900px;transform-style:preserve-3d;transform-origin:${S.bbox.cx}px ${S.bbox.cy}px;transform:rotateX(${W4 ? o.tilt ?? 30 : 43}deg) scale(${W4 ? o.scale ?? 0.9 : 1.03})"></div>`);

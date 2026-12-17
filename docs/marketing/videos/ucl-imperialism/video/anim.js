@@ -18,11 +18,15 @@ function sceneFor(m) {
 function useScene(m) { S = sceneFor(m); prep(); }
 const dropBy = (stage, test) => [...stage.children].filter(el => test(el.getAttribute("style") || "")).forEach(el => el.remove());
 
+// a person-shaped stand-in for Harry, so the rough cut reads like the real thing
+const SIL = `<svg viewBox="0 0 576 350" width="100%" height="100%" style="position:absolute;left:0;top:0" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="silg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb2ec"/><stop offset="1" stop-color="#5f74bf"/></linearGradient></defs>
+  <ellipse cx="288" cy="150" rx="66" ry="80" fill="url(#silg)"/><path d="M262 220 L314 220 L320 250 C410 262 470 300 492 350 L84 350 C106 300 166 262 256 250Z" fill="url(#silg)"/></svg>`;
 // ---------------------------------------------------------------- overlays on every frame
 function marks(stage, o = {}) {
   if (A.clean) return;   // the locked video (assets.clean): no PRACTICE band, no facecam placeholder
   html(stage, `<div class="abs" style="left:0;top:1040px;width:1920px;height:40px;display:flex;align-items:center;justify-content:center;font-family:U;font-weight:700;font-size:22px;letter-spacing:6px;color:#fff;background:rgba(170,20,40,.82)">PRACTICE WAR — NOT THE REAL RESULT</div>`);
-  if (o.cam) html(stage, `<div class="abs" style="left:${o.camLeft ? 28 : 1652}px;top:800px;width:240px;height:200px;border:4px dashed rgba(255,255,255,.85);border-radius:16px;background:rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:U;color:#fff"><div style="font-size:44px;line-height:1">◉</div><div style="font-weight:700;font-size:22px;letter-spacing:4px;margin-top:6px">FACECAM</div><div style="font-weight:500;font-size:15px;letter-spacing:1px;opacity:.8">corner, always on</div></div>`);
+  if (o.cam) html(stage, `<div class="abs" style="left:${o.camLeft ? 0 : 1344}px;top:690px;width:576px;height:350px;border:5px solid #19e0ff;background:linear-gradient(180deg,#2a3a8a,#101a55);overflow:hidden">${SIL}
+    <div style="position:absolute;left:12px;top:8px;font-family:U;font-weight:800;font-size:20px;letter-spacing:4px;color:rgba(255,255,255,.75)">FACECAM</div></div>`);   // 17 Dec: Pazjor's corner box is ~30% x 33% of the frame
 }
 
 // ---------------------------------------------------------------- board / wheel / cards (the agreed looks)
@@ -47,14 +51,14 @@ function scrWheel(stage, d) {
   wheelU(stage, "B2"); wheelGeo = g0;
   dropBy(stage, s => s.includes("left:1300px;top:858px"));   // no team ratings on screen (Harry, 16 Dec)
   if (d.spin) dropBy(stage, s => s.includes("left:1200px") || s.includes("left:1210px"));
-  else html(stage, uPanel("left:1290px;top:858px;width:300px;height:140px", `<div style="text-align:center"><div style="font-weight:800;font-size:60px;line-height:1.05">${d.snap.landsAtt}</div><div style="${capS};font-size:17px">${d.snap.landsAtt === 1 ? "Land" : "Lands"}</div></div>`));
-  if (d.wild && !d.spin) html(stage, `<div class="abs" style="left:1230px;top:748px;width:620px;text-align:center;font-weight:900;font-size:44px;letter-spacing:8px;color:#ffd84a;text-shadow:0 0 20px #ff9a3c">WILDCARD</div>`);   // under the name, clear of NEXT UP
+  else if (!window.LOOK2) html(stage, uPanel("left:1290px;top:858px;width:300px;height:140px", `<div style="text-align:center"><div style="font-weight:800;font-size:60px;line-height:1.05">${d.snap.landsAtt}</div><div style="${capS};font-size:17px">${d.snap.landsAtt === 1 ? "Land" : "Lands"}</div></div>`));
+  if (d.wild && !d.spin) html(stage, `<div class="abs" style="left:${window.LOOK2 ? 40 : 1230}px;top:${window.LOOK2 ? 150 : 748}px;width:${window.LOOK2 ? 360 : 620}px;text-align:center;font-weight:900;font-size:44px;letter-spacing:8px;color:#ffd84a;text-shadow:0 0 20px #ff9a3c">WILDCARD</div>`);   // under the name, clear of NEXT UP
 }
-function scrCard(stage, d) { useScene(d.snap); window.STAD = 1; cardU(stage); }
+function scrCard(stage, d) { useScene(d.snap); window.STAD = 1; cardU(stage); if (window.LOOK2) { dropBy(stage, s => s.includes("top:846px")); [...stage.children].filter(el => (el.getAttribute("style") || "").includes("top:742px")).forEach(el => { el.style.width = "1160px"; }); } }   // 17 Dec: badges, names, lands; the steal list is its own beat
 function scrLineup(stage, d) { useScene(d.snap); window.STAD = 1; lineupU(stage, d.side); }
 
 // ---------------------------------------------------------------- match screens (new)
-function stad(stage, dim = 0.35) { window.STAD = 1; bgStad(stage); html(stage, `<div class="fill" style="background:rgba(2,4,28,${dim})"></div>`); }
+function stad(stage, dim = 0.35) { window.STAD = 1; bgStad(stage); html(stage, `<div class="fill" style="background:rgba(2,4,28,${window.LOOK2 ? dim * 0.34 : dim})"></div>`); }   // 17 Dec: overlay 35% -> 12%
 function scoreBug(stage, d, y = 34) {
   const a = d.snap.att, b = d.snap.def;
   html(stage, `<div class="abs" style="left:560px;top:${y}px;width:800px;height:84px;${glassU};display:flex;align-items:center;justify-content:center;gap:22px">
@@ -74,15 +78,22 @@ function scrSlot(stage, d) {
     <div style="${capS};font-size:24px">slot ${d.dur.toFixed(1)} s · filled in after recording</div></div>`);
 }
 function scrKick(stage, d) { stad(stage, 0.25); scoreBug(stage, d, 470); html(stage, `<div class="abs" style="left:0;top:380px;width:1920px;text-align:center;${capS};font-size:34px;color:#fff">${d.ft ? "Full time" : "Kick-off"}</div>`); }
+function scrMarks(stage) { stage.style.background = "transparent"; document.body.style.background = "transparent"; document.documentElement.style.background = "transparent"; }   // just the band (+ facecam box), laid over moving pictures
+function scrNbar(stage, d) {
+  stage.style.background = "transparent"; document.body.style.background = "transparent"; document.documentElement.style.background = "transparent";
+  html(stage, `<div class="abs" style="left:40px;top:860px;height:130px;display:flex;align-items:center;gap:22px;padding:0 34px 0 18px;${glassU};border-left:10px solid #19e0ff">${bdg(d.club, 100)}
+    <div><div style="font-weight:900;font-size:62px;line-height:1">${surn(d.name)}</div><div style="font-weight:700;font-size:26px;letter-spacing:4px;color:#ffd84a;margin-top:6px">${d.what}${d.goals ? ` · ${d.goals} WAR GOAL${d.goals === 1 ? "" : "S"}` : ""}</div></div></div>`);
+}
 function scrBug(stage, d) { stage.style.background = "transparent"; document.body.style.background = "transparent"; document.documentElement.style.background = "transparent"; scoreBug(stage, d); if (d.tag !== false) html(stage, `<div class="abs" style="left:40px;top:960px;padding:6px 16px;${glassU};font-weight:700;font-size:22px;letter-spacing:3px">REAL 3D RENDER · our engine, practice moment</div>`); }
 function scrResult(stage, d) {
-  stad(stage, 0.4); topLine(stage, `GAME ${d.snap.n} &nbsp;·&nbsp; RESULT`);
+  if (window.LOOK2) bgU(stage, "B2"); else stad(stage, 0.4); topLine(stage, `GAME ${d.snap.n} &nbsp;·&nbsp; RESULT`);
   const w = d.winner, a = d.snap.att, b = d.snap.def, sc = d.score;
   html(stage, `<div class="abs" style="left:210px;top:120px;width:1500px;height:520px;${glassU};display:flex;align-items:center;justify-content:space-around">
-    <div style="text-align:center;opacity:${w === a ? 1 : 0.45}">${bdg(a, 260)}<div style="font-weight:800;font-size:60px;margin-top:10px">${NM(a)}</div></div>
+    <div style="text-align:center;opacity:${w === a ? 1 : 0.45};${w === a ? "" : "filter:grayscale(1)"}">${bdg(a, 260)}<div style="font-weight:800;font-size:60px;margin-top:10px">${NM(a)}</div></div>
     <div style="text-align:center"><div style="font-weight:900;font-size:170px;line-height:1;${FRINGE}">${sc[0]}-${sc[1]}</div>${d.pens ? `<div style="${capS};font-size:32px;color:#fff">${d.pens[0]}-${d.pens[1]} on penalties</div>` : ""}</div>
-    <div style="text-align:center;opacity:${w === b ? 1 : 0.45}">${bdg(b, 260)}<div style="font-weight:800;font-size:60px;margin-top:10px">${NM(b)}</div></div>${prismLine(6)}</div>`);
+    <div style="text-align:center;opacity:${w === b ? 1 : 0.45};${w === b ? "" : "filter:grayscale(1)"}">${bdg(b, 260)}<div style="font-weight:800;font-size:60px;margin-top:10px">${NM(b)}</div></div>${prismLine(6)}</div>`);
   html(stage, `<div class="abs" style="left:210px;top:670px;width:1500px;min-height:120px;${glassU};padding:18px 40px;display:flex;flex-wrap:wrap;gap:10px 40px;font-weight:700;font-size:28px">${d.scorers.map(g => `<span>⚽ ${surn(g.name)}${g.og ? " (og)" : ""} ${g.min}'</span>`).join("") || `<span style="${capS};font-size:24px">no goals</span>`}</div>`);
+  if (window.LOOK2 && d.out != null) html(stage, `<div class="abs" style="left:${d.out === a ? 300 : 1380}px;top:300px;width:240px;text-align:center;transform:rotate(-6deg);font-weight:900;font-size:92px;letter-spacing:6px;color:#fff;background:#ff2b4a;border:6px solid #fff;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.5)">OUT</div>`);
   html(stage, `<div class="abs" style="left:210px;top:${d.scorers.length > 6 ? 900 : 830}px;width:1500px;text-align:center;font-weight:900;font-size:46px;letter-spacing:4px">${d.out != null ? `${NM(d.out)} ARE <span style="color:#ff5b74">OUT</span>` : `${NM(w)} HOLD ON`}</div>`);
 }
 function scrSteal(stage, d) {
@@ -95,6 +106,16 @@ function scrSteal(stage, d) {
     <div style="display:flex;gap:20px;align-items:center"><span style="font-weight:800;font-size:40px;color:${UC.deep};background:#fff;border-radius:6px;padding:0 16px">${s.ovr}</span><span style="${capS};font-size:28px;color:#fff">${s.pos}${from !== d.loser && from >= 0 ? ` · first from ${NM(from)}` : ""}</span></div>${prismLine(6)}</div>`);
 }
 function scrCall(stage, d) {
+  if (window.LOOK2) {   // 17 Dec: the face IS the screen (Pazjor: full-screen face about 15% of the runtime); the card is a lower third
+    html(stage, `<div class="fill" style="background:radial-gradient(ellipse 70% 80% at 50% 40%,#3a4fb8,#141d5c 70%,#0a1040)">${SIL.replace('viewBox="0 0 576 350"', 'viewBox="-260 -40 1096 560"')}</div>`);
+    html(stage, `<div class="abs" style="left:40px;top:40px;font-family:U;font-weight:800;font-size:26px;letter-spacing:5px;color:rgba(255,255,255,.8)">FACECAM · FULL SCREEN</div>`);
+    html(stage, `<div class="abs" style="left:40px;top:96px"><div style="display:inline-block;font-weight:900;font-size:64px;letter-spacing:10px;color:${UC.deep};background:#ffd84a;padding:6px 28px;border-radius:8px;transform:rotate(-2deg)">${d.react ? "REACT" : "YOUR CALL"}</div></div>`);
+    if (d.snap && !d.react) html(stage, `<div class="abs" style="right:40px;top:40px;display:flex;align-items:center;gap:24px">${bdg(d.snap.att, 150)}<span style="font-weight:900;font-size:56px">V</span>${bdg(d.snap.def, 150)}</div>`);
+    html(stage, `<div class="abs" style="left:40px;top:830px;width:1560px;padding:22px 34px;${glassU};font-weight:800;font-size:${d.prompt.length > 70 ? 42 : 50}px;line-height:1.2">${d.prompt}</div>`);
+    // the countdown number is drawn by ffmpeg in this ring: centre (1780, 930) in 1920 space
+    html(stage, `<div class="abs" style="left:1690px;top:840px;width:180px;height:180px;border-radius:50%;border:10px solid #ffd84a;background:rgba(2,4,28,.7)"></div>`);
+    return;
+  }
   bgU(stage, "B2");
   html(stage, `<div class="abs" style="left:60px;top:60px;width:1080px;height:950px;border:6px dashed #fff;border-radius:28px;background:rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:U"><div style="font-size:160px;line-height:1">◉</div><div style="font-weight:800;font-size:54px;letter-spacing:8px">FACECAM</div><div style="font-weight:500;font-size:28px;letter-spacing:3px;opacity:.85">full screen · you talk here</div></div>`);
   html(stage, `<div class="abs" style="left:1190px;top:80px;width:680px;text-align:center"><div style="display:inline-block;font-weight:900;font-size:64px;letter-spacing:10px;color:${UC.deep};background:#ffd84a;padding:6px 28px;border-radius:8px">${d.react ? "REACT" : "YOUR CALL"}</div></div>`);
@@ -105,7 +126,7 @@ function scrCall(stage, d) {
   html(stage, `<div class="abs" style="left:1430px;top:690px;width:200px;height:140px;border-radius:14px;border:3px solid rgba(255,255,255,.6);background:rgba(2,4,28,.6)"></div>`);
 }
 function scrText(stage, d) {
-  if (d.bg === "stad") stad(stage, 0.45); else bgU(stage, "B2");
+  if (d.bg === "stad" && !window.LOOK2) stad(stage, 0.45); else bgU(stage, "B2");
   if (d.head) html(stage, `<div class="abs" style="left:0;top:${d.body ? 300 : 420}px;width:1920px;text-align:center;font-weight:900;font-size:${d.headSize || 120}px;letter-spacing:6px;${FRINGE}">${d.head}</div>`);
   if (d.body) html(stage, `<div class="abs" style="left:260px;top:${d.head ? 480 : 380}px;width:1400px;text-align:center;font-weight:700;font-size:54px;line-height:1.3">${d.body}</div>`);
   if (d.badges) html(stage, `<div class="abs" style="left:0;top:110px;width:1920px;display:flex;justify-content:center;gap:40px">${d.badges.map(b => bdg(b, 150)).join("")}</div>`);
@@ -121,7 +142,7 @@ function scrBoot(stage, d) {
   html(stage, `<div class="abs" style="left:460px;top:130px;width:1000px;${glassU};padding:20px 40px">${d.boot.map((p, i) => `<div style="display:flex;align-items:center;gap:26px;height:140px;${i ? "border-top:1.5px solid rgba(200,215,255,.25)" : ""}"><span style="font-weight:900;font-size:50px;width:60px">${i + 1}</span>${bdg(p.club, 90)}<span style="flex:1;font-weight:800;font-size:46px">${surn(p.name)}</span><span style="font-weight:900;font-size:56px;${FRINGE}">${p.n}</span></div>`).join("")}${prismLine(6)}</div>`);
 }
 
-window.SCR = { board: scrBoard, wheel: scrWheel, card: scrCard, lineup: scrLineup, slot: scrSlot, kick: scrKick, bug: scrBug, result: scrResult, steal: scrSteal, call: scrCall, text: scrText, window: scrWindow, boot: scrBoot };
+window.SCR = { marks: scrMarks, nbar: scrNbar, board: scrBoard, wheel: scrWheel, card: scrCard, lineup: scrLineup, slot: scrSlot, kick: scrKick, bug: scrBug, result: scrResult, steal: scrSteal, call: scrCall, text: scrText, window: scrWindow, boot: scrBoot };
 window.drawOne = async (base, assets, d) => {
   if (!BASE) { BASE = base; A = assets;
     const st = document.createElement("style");
@@ -131,7 +152,11 @@ window.drawOne = async (base, assets, d) => {
     await Promise.all(["800 40px U", "500 40px U", "700 40px U", "800 40px P", "900 40px P", "600 40px P"].map(f => document.fonts.load(f))); }
   const stage = document.getElementById("stage"); stage.innerHTML = ""; stage.removeAttribute("style"); document.body.style.background = "#000"; document.documentElement.style.background = "#000";
   if (!S) { S = structuredClone(BASE); S.moment = { owner: BASE.cells.map((_, i) => i), alive: [], att: 0, def: 1, fromLand: 0, targetLand: 1 }; }
+  window.LOOK2 = !A.oldLook;
+  if (window.LOOK2) { stage.style.setProperty("--g1", "52,84,230"); stage.style.setProperty("--g2", "26,47,192"); stage.style.setProperty("--ga", ".72"); stage.style.setProperty("--gb", ".85"); }
   SCR[d.scr](stage, d);
-  if (d.scr !== "bug") marks(stage, { cam: d.cam, camLeft: d.scr === "lineup" });   // line-ups: the facecam sits bottom-left, off the ratings
+  if (d.scr !== "bug" && d.scr !== "nbar" && !d.noMarks) marks(stage, { cam: d.cam, camLeft: d.scr === "lineup" || d.camLeft });   // line-ups: the facecam sits bottom-left, off the ratings
   await Promise.all([...document.images].map(i => i.decode().catch(() => 0)));
+  if (d.scr === "board" && S?.moment) { const f = S.cells[S.moment.fromLand]?._scr, t = S.cells[S.moment.targetLand]?._scr; return { from: f ? [f.x, f.y] : null, to: t ? [t.x, t.y] : null }; }
+  return null;
 };

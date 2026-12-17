@@ -1,10 +1,10 @@
 // Round 3: the pre-game screens in the night broadcast look (Harry: "I do like the night broadcast for the pre games").
 // Same night, stars, split-light line and lettering as the island (ucl.js), so it reads as one video.
 // round 4: the cards sit over a night stadium from the game's own 3D match (stadium.mjs makes the frames)
-const bgStad = stage => { stage.style.setProperty("--ga", ".46"); stage.style.setProperty("--gb", ".66"); html(stage, `<img class="fill" src="${A.out}/stadium/${window.BGF || "f0075"}.png" style="width:1920px;height:1080px;object-fit:cover">`);
+const bgStad = stage => { stage.style.setProperty("--ga", window.LOOK2 ? ".62" : ".46"); stage.style.setProperty("--gb", window.LOOK2 ? ".72" : ".66"); html(stage, `<img class="fill" src="${A.out}/stadium/${window.BGF || "f0075"}.png" style="width:1920px;height:1080px;object-fit:cover${window.LOOK2 ? ";filter:brightness(1.6) saturate(1.3) contrast(1.05)" : ""}">`);
   html(stage, `<div class="fill" style="background:radial-gradient(ellipse 75% 70% at 50% 45%, rgba(6,10,58,.1), rgba(2,4,28,.5) 100%),linear-gradient(180deg,rgba(4,8,60,.4),rgba(4,8,60,.08) 40%,rgba(2,4,28,.4))"></div>`); };
 const pgBg = (stage, o) => (window.STAD ? bgStad(stage) : bgU(stage, "B1", o));
-const glassU = "font-family:U;backdrop-filter:blur(14px) saturate(1.25);background:linear-gradient(160deg,rgba(34,54,170,var(--ga,.62)),rgba(6,10,58,var(--gb,.8)));border:1.5px solid rgba(200,215,255,.42);box-shadow:0 16px 40px rgba(0,0,10,.55),inset 0 1px 0 rgba(255,255,255,.28);border-radius:10px;overflow:hidden";
+const glassU = "font-family:U;backdrop-filter:blur(14px) saturate(1.25);background:linear-gradient(160deg,rgba(var(--g1,34,54,170),var(--ga,.62)),rgba(var(--g2,6,10,58),var(--gb,.8)));border:1.5px solid rgba(200,215,255,.42);box-shadow:0 16px 40px rgba(0,0,10,.55),inset 0 1px 0 rgba(255,255,255,.28);border-radius:10px;overflow:hidden";
 const prismLine = (h = 5) => `<div class="abs" style="left:0;bottom:0;width:100%;height:${h}px;background:${PRISM}"></div>`;
 const brightU = c => luma(c) < 0.22 ? mix(c, "#7f8cff", 0.35) : c;
 const topLine = (stage, t) => html(stage, `<div class="abs" style="left:0;top:30px;width:1920px;display:flex;align-items:center;justify-content:center;gap:22px;font-family:U;font-weight:500;font-size:24px;letter-spacing:11px;color:#cfe0ff"><svg width="34" height="34">${prismStar(17, 17, 12, -90, 1, 1.6)}</svg>${t}<svg width="34" height="34">${prismStar(17, 17, 12, -90, 1, 1.6)}</svg></div>`);

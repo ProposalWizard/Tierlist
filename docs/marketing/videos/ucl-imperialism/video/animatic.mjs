@@ -13,9 +13,10 @@ const REC = "/home/user/Tierlist/.recordings";
 const CFG = process.env.IMP_CFG ? (await import(process.env.IMP_CFG)).default : {};
 const TAG = CFG.tag ?? "PRACTICE WAR — NOT THE REAL RESULT";
 const tagText = () => TAG ? `,drawtext=fontfile=${FONT}:text='${TAG}':fontsize=15:fontcolor=white:box=1:boxcolor=0xaa1428@0.85:boxborderw=6:x=(w-text_w)/2:y=h-26` : "";
-const OUT = CFG.out || path.join(REC, "ucl-imperialism/video"), ST = path.join(OUT, "stills"), SEGS = path.join(OUT, "segs");
+const OUT = CFG.out || path.join(REC, "ucl-imperialism/video"), SEGS = path.join(OUT, "segs");
 const FONT = path.join(REC, "fonts/Poppins-ExtraBold.ttf");
 const [mode = "stills", seedArg = "5001"] = process.argv.slice(2);
+const ST = path.join(OUT, mode.startsWith("final") ? "stills-v2" : "stills");   // the 17 Dec look draws into its own folder
 const plan = buildPlan(+seedArg); CFG.patchPlan?.(plan); const { segments, snaps, boots, run, clubs } = plan;
 const ev = g => run.events[g - 1], short = i => clubs[i].short;
 const specs = fs.existsSync(path.join(OUT, "3d/specs.json")) ? JSON.parse(fs.readFileSync(path.join(OUT, "3d/specs.json"))) : [];
@@ -23,7 +24,7 @@ const realBy = Object.fromEntries(specs.map(s => [s.slotKey, s]));
 
 // ---- each segment -> a list of [still, seconds]; each still has its draw data
 const jobs = new Map();
-const still = (name0, d) => { const name = name0.normalize("NFD").replace(/[^A-Za-z0-9-]+/g, "_"); if (!jobs.has(name)) jobs.set(name, d); return name; };
+const still = (name0, d) => { if (mode.startsWith("final") && !["bug", "nbar", "marks"].includes(d.scr)) d = { ...d, noMarks: true, camOver: d.cam };   /* band and facecam box are laid over in the cut, so they never move with the zoom */ const name = name0.normalize("NFD").replace(/[^A-Za-z0-9-]+/g, "_"); if (!jobs.has(name)) jobs.set(name, d); return name; };
 function shotsOf(s) {
   const g = s.game, e = g ? ev(g) : null, sn = g ? snaps[g - 1] : null, cam = !!g;
   const T = s.dur;
@@ -76,8 +77,13 @@ for (const f of film) if (f.real) f.bug = still(`bug-${f.s.id}`, { scr: "bug", s
 const CL = path.join(OUT, "3d/clips3d"), DONE = fs.existsSync(path.join(CL, "done.jsonl")) ? fs.readFileSync(path.join(CL, "done.jsonl"), "utf8").trim().split("\n").filter(Boolean).map(l => JSON.parse(l)) : [];
 const clipsBy = {}; for (const c of DONE) (clipsBy[c.key] ||= []).push(c);
 for (const k in clipsBy) clipsBy[k].sort((a, b) => a.part - b.part);
+if (mode.startsWith("final")) { still("marks-cam", { scr: "marks", cam: true }); still("marks-nocam", { scr: "marks", cam: false }); still("marks-camleft", { scr: "marks", cam: true, camLeft: true }); }
+const warGoals = {}, NICE3 = { tap_in: "TAP-IN", header: "HEADER", long_shot: "LONG SHOT", volley: "VOLLEY", penalty: "PENALTY", free_kick: "FREE KICK", bicycle: "BICYCLE KICK", chip: "CHIP", finesse: "FINESSE", placed: "PLACED FINISH", diving_header: "DIVING HEADER", rebound: "REBOUND", solo: "SOLO GOAL", half_volley: "HALF-VOLLEY" };
 if (mode === "final" || mode === "finalstills") for (const f of film) if (f.s.kind === "slot3d") {
-  const k = f.s.slot3d; f.fbug = still(`fbug-${f.s.id}`, { scr: "bug", tag: false, snap: snaps[f.s.game - 1], score: k.type === "shootout" ? ev(f.s.game).score : k.score, min: k.type === "shootout" ? null : k.min });
+  const k = f.s.slot3d;
+  if (["goal", "ownGoal"].includes(k.type) && k.name) { warGoals[k.name] = (warGoals[k.name] || 0) + (k.type === "goal" ? 1 : 0);
+    f.nbar = still(`nbar-${f.s.id}`, { scr: "nbar", club: k.type === "goal" ? k.club : (k.side === "att" ? ev(f.s.game).def : ev(f.s.game).att), name: k.name, what: k.type === "goal" ? (NICE3[k.finish] || "GOAL") : "OWN GOAL", goals: k.type === "goal" ? warGoals[k.name] : 0 }); }
+  f.fbug = still(`fbug-${f.s.id}`, { scr: "bug", tag: false, snap: snaps[f.s.game - 1], score: k.type === "shootout" ? ev(f.s.game).score : k.score, min: k.type === "shootout" ? null : k.min });
 }
 
 if (mode === "stills" || mode === "finalstills") {
@@ -90,15 +96,20 @@ if (mode === "stills" || mode === "finalstills") {
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 / 3 });
   page.on("pageerror", e => console.error("PAGE ERROR", e.message));
   await page.goto("file://" + path.join(here, "page.html"));
-  const isPng = n => n.startsWith("bug-") || n.startsWith("fbug-");
+  const big = mode === "finalstills" ? await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 4 / 3 }) : page;   // board pictures at 2560 wide: the final cut zooms into two lands
+  if (big !== page) { big.on("pageerror", e => console.error("PAGE ERROR", e.message)); await big.goto("file://" + path.join(here, "page.html")); }
+  const isBig = n => big !== page && /^(board|hook)-/.test(n);
+  const isPng = n => /^(bug|fbug|nbar|marks)-/.test(n);
   const todo = [...jobs].filter(([n]) => !fs.existsSync(path.join(ST, n + (isPng(n) ? ".png" : ".jpg"))));
   const only = process.argv[4] ? new RegExp(process.argv[4]) : null;
   console.log(`${jobs.size} stills, ${todo.length} to draw`); const t0 = Date.now(); let n = 0;
   for (const [name, d] of todo) {
     if (only && !only.test(name)) continue;
-    await page.evaluate(([b, a, dd]) => window.drawOne(b, a, dd), [base, assets, d]);
+    const pg = isBig(name) ? big : page;
+    const where = await pg.evaluate(([b, a, dd]) => window.drawOne(b, a, dd), [base, assets, d]);
+    if (where) fs.writeFileSync(path.join(ST, name + ".json"), JSON.stringify(where));
     const isBug = isPng(name);
-    await page.screenshot({ path: path.join(ST, name + (isBug ? ".png" : ".jpg")), type: isBug ? "png" : "jpeg", quality: isBug ? undefined : 88, omitBackground: isBug });
+    await pg.screenshot({ path: path.join(ST, name + (isBug ? ".png" : ".jpg")), type: isBug ? "png" : "jpeg", quality: isBug ? undefined : 88, omitBackground: isBug });
     if (++n % 25 === 0) console.log(n, name, `${((Date.now() - t0) / n / 1000).toFixed(2)} s/still`);
   }
   console.log(`drew ${n} in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
@@ -143,48 +154,73 @@ if (mode === "encode") {
 
 // ---- the full practice video: 1280x720 30 fps, every 3D slot a real clip, quick transitions, then the sound (mix.py)
 if (mode === "final") {
+  // The 17 Dec motion pass (motion-direction.md, top 5): every held picture moves (push), a new screen slams in (1.35 to
+  // 0.97 to 1, one white frame at 40%), a change of world whips in (5 frames, blurred, sideways), hits shake (6 px, 6 f),
+  // the arrow and the land take happen CLOSE on the two lands (the rest is greyed in the style code), then pull back.
   const FO = path.join(OUT, "final"), FS = path.join(FO, "segs"); fs.mkdirSync(FS, { recursive: true });
   const enc = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p", "-r", "30", "-threads", "2"];
-  const FLASH = new Set(["wild", "result", "steal", "winner", "windowIntro", "rebel", "reclaim", "boot", "title"]);
-  const punch = "scale=w='trunc(1280*(1+0.06*max(0\\,1-t/0.22))/2)*2':h=-2:eval=frame,crop=1280:720";
-  const lines = [], cues = []; let n = 0, t = 0, prev = null, missing = 0; const t0 = Date.now();
-  for (const { s, shots, fbug } of film) {
+  const WORLD = k => ({ cold: "map", arrow: "map", after: "map", recap: "map", wheel: "wheel", card: "stad", lineup: "stad", steal: "stad", window: "stad", boot: "stad",
+    call: "face", react: "face", slot3d: "3d", result: "prism" })[k] ?? "prism";
+  const SHAKE = { steal: 0.05, result: 0.3 };
+  const pos = st => { try { return JSON.parse(fs.readFileSync(path.join(ST, st + ".json"))); } catch { return null; } };
+  const lines = [], cues = []; let n = 0, t = 0, prev = null, prevW = null, missing = 0; const t0 = Date.now();
+  for (const { s, shots, fbug, nbar } of film) {
+    if (process.env.UPTO && s.id > process.env.UPTO) break;   // a test cut of the opening only
     const out = path.join(FS, s.id + ".mp4"); lines.push(`file '${out}'`);
-    const fresh = prev !== s.kind; prev = s.kind;
-    const fx = [fresh ? punch : null, fresh && (FLASH.has(s.kind) || (s.kind === "slot3d")) ? "fade=t=in:st=0:d=0.14:color=white" : null].filter(Boolean).join(",");
-    const cue = { seg: s.id, kind: s.kind, game: s.game, t, dur: s.dur, fresh, phase: s.phase, music: s.music, label: s.label };
+    const W = WORLD(s.kind), whip = prevW !== null && W !== prevW, slam = !whip && prev !== s.kind; prev = s.kind; prevW = W;
+    const cue = { seg: s.id, kind: s.kind, game: s.game, t, dur: s.dur, fresh: whip || slam, phase: s.phase, music: s.music, label: s.label };
     const list = path.join(FS, s.id + ".txt"), skip = fs.existsSync(out) && !process.argv.includes("--force");
     const clips = s.kind === "slot3d" ? clipsBy[s.slot3d.key] : null;
+    const N = Math.max(1, Math.round(s.dur * 30));
     if (clips && clips.length === clips[0].parts) {
-      cue.slot = { type: s.slot3d.type, what: s.slot3d.what, small: !!clips[0].small, parts: clips.map(c => ({ id: c.id, frames: c.frames, strike: (c.windows[0].strike - c.windows[0].from) / 30, saved: /k\d/.test(c.id) ? null : undefined })) };
+      cue.slot = { type: s.slot3d.type, what: s.slot3d.what, parts: clips.map(c => ({ id: c.id, frames: c.frames, strike: (c.windows[0].strike - c.windows[0].from) / 30 })) };
       fs.writeFileSync(list, clips.map(c => `file '${path.join(CL, c.id + ".mp4")}'`).join("\n") + "\n");
-      if (!skip) execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", list, "-loop", "1", "-i", path.join(ST, fbug + ".png"),
-        "-filter_complex", `[0:v]fps=30,scale=1280:720,setsar=1,tpad=stop_mode=clone:stop_duration=3[a];[a][1:v]overlay=0:0:shortest=1${tagText()}${fx ? "," + fx : ""}`, "-t", String(s.dur), "-an", ...enc, out]);
+      const T0 = Math.min(s.dur - 1, cue.slot.parts[0].strike + 0.45);   // the name bar slides in just after the strike
+      const ins = ["-f", "concat", "-safe", "0", "-i", list, "-loop", "1", "-i", path.join(ST, fbug + ".png")];
+      let fc = `[0:v]fps=30,scale=1280:720,setsar=1,tpad=stop_mode=clone:stop_duration=3[a];[a][1:v]overlay=0:0:shortest=1[b]`;
+      if (nbar && fs.existsSync(path.join(ST, nbar + ".png"))) { ins.push("-loop", "1", "-i", path.join(ST, nbar + ".png")); fc += `;[b][2:v]overlay=x='if(lt(t\,${T0.toFixed(2)})\,-1400\,-500*pow(max(0\,1-(t-${T0.toFixed(2)})/0.3)\,2))':y=0:shortest=1[c]`; } else fc += ";[b]null[c]";
+      ins.push("-loop", "1", "-i", path.join(ST, "marks-cam.png"));   // the facecam box and the band stay on through the 3D too (Pazjor: a corner box through every game)
+      fc += `;[c][${ins.filter(x => x === "-i").length - 1}:v]overlay=0:0:shortest=1${CFG.clean ? tagText() : ""}${whip || slam ? ",fade=t=in:st=0:d=0.12:color=white" : ""}`;
+      if (!skip) execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...ins, "-filter_complex", fc, "-t", String(s.dur), "-an", ...enc, out]);
     } else {
       if (s.kind === "slot3d") missing++;
-      // motion on every 2D screen (17 Dec, "the motion graphics are weak"): a pop-in on a new kind of screen, then a slow push
-      // the whole time; the island opening pushes further and drifts across. Colour a notch richer (saturation, contrast).
-      const N = Math.max(1, Math.round(s.dur * 30));
-      const drift = { cold: 0.16, call: 0.015, react: 0.015, wheel: 0.012, window: 0.02, recap: 0.05 }[s.kind] ?? 0.035;
-      const pop = fresh ? 0.07 : 0;
-      const z = `1+${drift}*on/${N}+${pop}*pow(max(0\\,1-on/8)\\,2)`;
-      const px = s.kind === "cold" ? `(iw-iw/zoom)*(0.2+0.6*on/${N})` : "iw/2-(iw/zoom/2)";
-      const motion = `scale=2560:1440:flags=bicubic,zoompan=z='${z}':d=1:x='${px}':y='ih/2-(ih/zoom/2)':s=1280x720:fps=30,eq=saturation=1.18:contrast=1.06`;
+      // zoom: z = base push x slam; focus: the middle, or the two lands for the arrow and the land take
+      const drift = { cold: 0.16, call: 0.02, react: 0.02, wheel: 0.0, window: 0.02, recap: 0.05 }[s.kind] ?? 0.04;
+      const slamE = slam ? `if(lt(on\,8)\,1.35-0.38*(1-pow(1-on/8\,2))\,if(lt(on\,12)\,0.97+0.03*(on-8)/4\,1))` : "1";
+      let zc = "1", cx = "iw/2", cy = "ih/2";
+      const ar = s.kind === "arrow" ? pos(shots.at(-1)[0]) : s.kind === "after" ? pos(shots[0][0]) : null;
+      if (ar?.from && ar?.to) {
+        const k = 2560 / 1920, mx = (ar.from[0] + ar.to[0]) / 2 * k, my = (ar.from[1] + ar.to[1]) / 2 * k, d = Math.hypot(ar.to[0] - ar.from[0], ar.to[1] - ar.from[1]);
+        const Z = Math.max(1.5, Math.min(2.6, 960 / (d + 260)));
+        if (s.kind === "arrow") { zc = `${Z.toFixed(3)}`; cx = `${mx.toFixed(0)}`; cy = `${my.toFixed(0)}`; }
+        else { const k1 = Math.round(N * 0.5), e = `pow(max(0\,min(1\,(on-${k1})/${N - k1}))\,2)*(3-2*max(0\,min(1\,(on-${k1})/${N - k1})))`;   // smoothstep pull back
+          zc = `(${Z.toFixed(3)}+(1-${Z.toFixed(3)})*${e})`; cx = `(${mx.toFixed(0)}+(1280-${mx.toFixed(0)})*${e})`; cy = `(${my.toFixed(0)}+(720-${my.toFixed(0)})*${e})`; }
+      }
+      if (s.kind === "wheel") { const k1 = Math.round(N * 0.6), e = `pow(max(0\,min(1\,(on-${k1})/8))\,2)`; zc = `(1+0.15*${e})`; cx = `(1280+700*${e})`; cy = `(720-120*${e})`; }   // the stop: push toward the pointer and the name   // the stop: push to the pointer
+      if (s.kind === "cold") cx = `(1280+500*(on/${N}-0.5))`;
+      const shakeAt = s.kind === "after" ? Math.round(N * 0.4) : SHAKE[s.kind] != null ? Math.round(SHAKE[s.kind] * 30) : -99;
+      const shake = shakeAt >= 0 ? `+12*sin(on*2.3)*between(on\,${shakeAt}\,${shakeAt + 5})` : "";
+      const whipX = whip ? `+160*max(0\,1-on/5)` : "";
+      const z = `1.03*(1+${drift}*on/${N})*${slamE}*${zc}`;
+      const motion = `scale=2560:1440:flags=bicubic,zoompan=z='${z}':d=1:x='max(0\,min(iw-iw/zoom\,${cx}-iw/zoom/2${shake}${whipX}))':y='max(0\,min(ih-ih/zoom\,${cy}-ih/zoom/2))':s=1280x720:fps=30,eq=saturation=1.12:contrast=1.05`
+        + (whip ? `,gblur=sigma=16:enable='lt(n\,5)'` : "") + (slam ? `,drawbox=x=0:y=0:w=iw:h=ih:color=white@0.4:t=fill:enable='eq(n\,1)'` : "");
       let pre = "";
-      if (s.kind === "call" || s.kind === "react") pre = `,drawtext=fontfile=${FONT}:text='%{eif\\:max(1\\,ceil(${s.dur}-t))\\:d}':fontsize=72:fontcolor=white:x=1020-text_w/2:y=505-text_h/2`;
-      const flash = fresh && FLASH.has(s.kind) ? ",fade=t=in:st=0:d=0.14:color=white" : "";
+      if (s.kind === "call" || s.kind === "react") pre = `,drawtext=fontfile=${FONT}:text='%{eif\\:max(1\\,ceil(${s.dur}-t))\\:d}':fontsize=64:fontcolor=white:x=1187-text_w/2:y=620-text_h/2`;
       if (s.kind === "wheel") cue.spin = shots.filter(([st]) => /-\d+$/.test(st)).map(([st, d]) => [+st.split("-").at(-1), d]);
       if (!skip) {
-        if ((s.kind === "after" || s.kind === "cold") && shots.length >= 2) {   // states blend into each other (the land changing hands, clubs lighting up)
-          const XF = 0.3, ins = [], parts = [];
-          shots.forEach(([st, d], i) => ins.push("-loop", "1", "-t", String(d + XF), "-i", path.join(ST, st + ".jpg")));
-          let lab = "[0:v]", off = 0;
-          for (let i = 1; i < shots.length; i++) { off += shots[i - 1][1]; parts.push(`${lab}[${i}:v]xfade=transition=fade:duration=${XF}:offset=${(off - XF / 2).toFixed(3)}[x${i}]`); lab = `[x${i}]`; }
-          const fc = shots.map((_, i) => `[${i}:v]fps=30,scale=1280:720,setsar=1[i${i}]`).join(";") + ";" + parts.join(";").replace(/\[(\d+):v\]/g, "[i$1]") + `;${lab}${pre},${motion}${flash}`;
-          execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...ins, "-filter_complex", fc, "-t", String(s.dur), "-an", ...enc, out]);
+        if ((s.kind === "after" || s.kind === "cold") && shots.length >= 2) {   // states blend: the land changes hands, clubs light up
+          const XF = s.kind === "after" ? 0.53 : 0.3, ins = [], parts = [];
+          shots.forEach(([st, d]) => ins.push("-loop", "1", "-t", String(d + XF), "-i", path.join(ST, st + ".jpg")));
+          let lab = "[i0]", off = 0;
+          for (let i = 1; i < shots.length; i++) { off += shots[i - 1][1]; parts.push(`${lab}[i${i}]xfade=transition=${s.kind === "after" ? "wipeleft" : "fade"}:duration=${XF}:offset=${(off - XF / 2).toFixed(3)}[x${i}]`); lab = `[x${i}]`; }
+          const fc = shots.map((_, i) => `[${i}:v]fps=30,scale=2560:1440,setsar=1[i${i}]`).join(";") + ";" + parts.join(";") + `;${lab}null${pre},${motion}`;
+          const mk = path.join(ST, `marks-${!shots.some(([st]) => jobs.get(st)?.camOver) ? "nocam" : jobs.get(shots[0][0])?.scr === "lineup" ? "camleft" : "cam"}.png`);
+          execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...ins, "-loop", "1", "-i", mk, "-filter_complex", fc + `[m0];[m0][${shots.length}:v]overlay=0:0:shortest=1`, "-t", String(s.dur), "-an", ...enc, out]);
         } else {
+          const mk = path.join(ST, `marks-${!shots.some(([st]) => jobs.get(st)?.camOver) ? "nocam" : jobs.get(shots[0][0])?.scr === "lineup" ? "camleft" : "cam"}.png`);
           fs.writeFileSync(list, shots.map(([st, d]) => `file '${path.join(ST, st + ".jpg")}'\nduration ${d.toFixed(4)}`).join("\n") + `\nfile '${path.join(ST, shots.at(-1)[0] + ".jpg")}'\n`);
-          execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", list, "-vf", `fps=30,scale=1280:720,setsar=1${pre},${motion}${flash}`, "-t", String(s.dur), "-an", ...enc, out]);
+          execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", list, "-loop", "1", "-i", mk, "-filter_complex", `[0:v]fps=30,setsar=1${pre},${motion}[m0];[m0][1:v]overlay=0:0:shortest=1`, "-t", String(s.dur), "-an", ...enc, out]);
+
         }
       }
     }

@@ -84,7 +84,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 
 <h2>How to record</h2>
 <div class="box"><b>Before (one short session)</b><ol>
-<li>The hook for the cold open: one line to camera, about 20 seconds. Example: "36 clubs. One island. One survives."</li>
+<li>The opening: your premise line, to camera, about 20 seconds. Example: "36 clubs. One island. One survives. Who do you think it is?" The video opens on a slow push across the island while you say it, then goes straight into the rules. There is no teaser.</li>
 <li>The rules: read the six rule cards as a voice-over, about 11 seconds each.</li></ol>
 These are safe to do first: they say nothing about who wins.</div>
 <h2>Filming plan (decided)</h2>
@@ -94,9 +94,10 @@ These are safe to do first: they say nothing about who wins.</div>
 <li>Two safe places to pause for a drink or a break: <b>the transfer window</b> (about ${fmt(pauseA)}) and <b>8 clubs left</b> (about ${fmt(pauseB)}). Pause there only. Never skip forward or watch ahead.</li>
 <li>Missed a card? Keep going; the edit fixes it. Camera stopped? Pause, fix it, go back 10 seconds, clap, carry on.</li>
 <li>Why one take: your first reaction is the video. Stopping and starting kills the surprise.</li></ol></div>
-<div class="box"><b>2. Green screen: no</b><ul>
-<li>You sit in a small box in the corner (bottom right; bottom left on the line-up screens, so the ratings stay clear). A corner box shows your real room. It needs no green screen.</li>
-<li>A cut-out of you over the board would cover the island and the wheel, and green screen needs flat, even light behind you. Not worth it here.</li>
+<div class="box"><b>2. Your face: a big corner box, full screen at the big moments, no green screen</b><ul>
+<li>We measured Pazjor's World Cup imperialism video (18:44, one picture every 10 s, 112 pictures). His face is on screen about 39% of the time: full screen 15%, a corner box 15%, a cut-out over the graphics 9%. His corner box is about 30% of the width and 33% of the height, bottom right.</li>
+<li>Ours: the same size box (30% x 32%), bottom right (bottom left on the line-up screens, so the ratings stay clear), in every game. Full screen on every YOUR CALL and REACT card: the first club knocked out, every giant that falls, every rebellion, the predictions before big games, and the crowning. The grey person in the practice video shows where you go.</li>
+<li>A corner box shows your real room, so it needs no green screen. If we want his cut-out look later, an AI background remover can cut you out of normal footage. Green screen is still not needed.</li>
 <li>Make the room behind you tidy and a bit darker than your face. One lamp behind you gives depth.</li></ul></div>
 <div class="box"><b>3. Camera: the DJI, not the webcam</b>
 <p>The DJI gives a sharper, cleaner picture, and the box can be bigger in the moments the edit puts you full screen (the hook, the outro). Settings:</p>
@@ -135,7 +136,7 @@ ${html}
 <div class="box"><table><tr><th>What</th><th>How it is made</th><th>Count / time</th></tr>
 <tr><td>Island board, wheel, arrow, match card, line-ups, result, steal, window, Golden Boot, YOUR CALL cards</td><td>Coded (our style code, drawn by the computer)</td><td>about 900 pictures, 10 to 15 min to draw</td></tr>
 <tr><td>3D moments</td><td>Our own 3D match (same engine as the game), filmed by the camera director</td><td>${S.slot3d} moments: ${Object.entries(S.slot3dByType).map(([k, v]) => `${v} ${k}`).join(", ")}</td></tr>
-<tr><td>Cold open teaser</td><td>Cut in the edit from the war's best 3D moments, after you record</td><td>20 s</td></tr>
+<tr><td>Opening</td><td>Your premise line over a slow push across the island (coded), then the rules</td><td>20 s</td></tr>
 <tr><td>Music and sound</td><td>Our own game music (public/star/music, 11 original tracks) and the game's own sound effects (wheel ticks, kicks, net, crowd, whistles). Already mixed into the practice video. Nothing paid.</td><td>whole video</td></tr>
 <tr><td>Your voice and face</td><td>You: before (hook + rules), during (cards), after (outro)</td><td>${Math.round((S.liveTalk + S.separateTalk) / 60)} min of talking in total</td></tr>
 <tr><td>Render time, final 1080p</td><td>3D: measured 0.5 to 0.6 s a picture at 960x540 (this machine, shared). 1080p has 4 times the pixels: about 2 s a picture (a guess, not measured). Footage: every slot plus 1 s either side, plus replays in the last games: about 960 s, at 30 a second = about 29,000 pictures.</td><td>about 16 hours on one worker, about 5 to 6 hours with 4 at once. Rendering at 960x540 and scaling up: about 1.5 hours. Coded screens: about 15 min.</td></tr>
