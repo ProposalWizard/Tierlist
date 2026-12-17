@@ -748,6 +748,9 @@ export function patchToonBody(T: Three, mat: THREE.MeshStandardMaterial, u: Reco
     // straight to the screen through three's ACES: skin gets its curve here (TN_ACES_SCREEN), not in a post pass
     const rt = (renderer as unknown as { getRenderTarget?: () => { isXRRenderTarget?: boolean } | null }).getRenderTarget?.() ?? null;
     if ((renderer as unknown as { toneMapping?: number }).toneMapping === T.ACESFilmicToneMapping && (!rt || rt.isXRRenderTarget)) sh.fragmentShader = "#define TN_ACES_SCREEN\n" + sh.fragmentShader;
+    // straight to the screen through look H's grade (Low: real/toneGrade.ts in CustomToneMapping): skin takes the
+    // grade's skin version (hue kept, spared the tint, S-curve and colour cube), as the High pass does by its mark
+    if ((renderer as unknown as { toneMapping?: number }).toneMapping === T.CustomToneMapping && (!rt || rt.isXRRenderTarget) && (T.ShaderChunk as Record<string, string>).tonemapping_pars_fragment.includes("HgSkinToneMapping")) sh.fragmentShader = "#define TN_GRADE_SCREEN\n" + sh.fragmentShader;
     sh.uniforms.uSkinFx = skinU;
     sh.uniforms.uDarkSkin = toonDarkSkinUniform(T);
     Object.assign(sh.uniforms, toonRimUniforms(T));
@@ -854,11 +857,18 @@ if (uHome.x > 0.5) gl_FragColor.a = 0.5;
 // TOON_SKIN: the probe paints bare skin one flat magenta (scripts/bench3d measure skin through it);
 // the mark tells a post pass which pixels are skin (alpha 0.75), so its tone curve and grade keep their tone
 #ifdef TN_ACES_SCREEN
-if (tnTone > 0.5 && uSkinFx.z > 0.0 && uHome.x < 0.5) gl_FragColor.rgb = tnSkinPreTone(gl_FragColor.rgb);
+if (tnTone > 0.5 && uSkinFx.z > 0.0) gl_FragColor.rgb = tnSkinPreTone(gl_FragColor.rgb);
 #endif
 if (uSkinFx.y > 1.5) gl_FragColor = tnSkin > 0.5 ? vec4(tnRegion == 1.0 ? vec3(0.7, 0.0, 0.7) : tnRegion == 2.0 ? vec3(0.0, 0.7, 0.7) : tnRegion == 3.0 ? vec3(0.7, 0.7, 0.0) : tnRegion == 4.0 ? vec3(0.0, 0.7, 0.0) : vec3(0.0, 0.0, 0.7), 1.0) : vec4(0.0, 0.0, 0.0, 1.0);
 else if (uSkinFx.y > 0.5 && tnSkin > 0.5) gl_FragColor = vec4(3.0, 0.0, 3.0, 1.0);
-else if (uSkinFx.x > 0.5 && uHome.x < 0.5 && tnTone > 0.5) gl_FragColor.a = ${TOON_SKIN_MARK.toFixed(2)};`);
+// 17 Dec 2026: the match men's skin too (it was left on the men's 0.5: the pass graded it like cloth, sat 1.35,
+// per-channel ACES, and brown skin came out orange 237,131,45 under the floodlights; real/post.ts isMan takes both)
+else if (uSkinFx.x > 0.5 && tnTone > 0.5) gl_FragColor.a = ${TOON_SKIN_MARK.toFixed(2)};`)
+      .replace("#include <tonemapping_fragment>", `#if defined( TONE_MAPPING ) && defined( TN_GRADE_SCREEN )
+if (tnTone > 0.5 && uSkinFx.z > 0.0) gl_FragColor.rgb = HgSkinToneMapping(gl_FragColor.rgb); else gl_FragColor.rgb = toneMapping(gl_FragColor.rgb);
+#else
+#include <tonemapping_fragment>
+#endif`);
   };
-  mat.customProgramCacheKey = () => "people3d-toon-v18";
+  mat.customProgramCacheKey = () => "people3d-toon-v19";
 }

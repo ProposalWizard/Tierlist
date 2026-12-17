@@ -20,6 +20,7 @@
 import type { TimeOfDay } from "./assets";
 import { TODS } from "./tod";
 import { lookParams } from "../../look/params";
+import { TOON_SKIN } from "../toon/shader";
 
 export interface ToneGrade {
   contrast: number; sat: number;
@@ -127,6 +128,32 @@ vec3 CustomToneMapping( vec3 color ) {
       + HG_LUT[ b + 4 ] * ( q.r * q.r ) + HG_LUT[ b + 5 ] * ( q.g * q.g ) + HG_LUT[ b + 6 ] * ( q.b * q.b )
       + HG_LUT[ b + 7 ] * ( q.r * q.g ) + HG_LUT[ b + 8 ] * ( q.r * q.b ) + HG_LUT[ b + 9 ] * ( q.g * q.b );
     s = mix( s, L, P.z );
+  }
+  return hgLinear( clamp( s, 0.0, 1.0 ) );
+}
+// Bare skin on Low (toon/shader.ts TN_GRADE_SCREEN), as the High pass treats its skin mark (post.ts): the curve by
+// brightness only (hue kept), most of the tint, split tone and colour cube spared, no S-curve, skin's own saturation.
+// 17 Dec 2026: through the full chain brown skin came out orange and dark skin lost its blue (89,19,0 for 74,43,24).
+vec3 HgSkinToneMapping( vec3 color ) {
+  float te = toneMappingExposure;
+  int k = int( floor( te / 16.0 + 1e-4 ) );
+  if ( k <= 0 || k >= ${GRADE_SLOTS} ) return CustomToneMapping( color );
+  vec3 x = color * ( te - float( k ) * 16.0 );
+  float m = max( max( x.r, x.g ), x.b );
+  float a = clamp( ( m * ( 2.51 * m + 0.03 ) ) / ( m * ( 2.43 * m + 0.59 ) + 0.14 ), 0.0, 1.0 );
+  vec3 s = hgSRGB( clamp( x * ( a / max( m, 1e-5 ) ), 0.0, 1.0 ) );
+  const float OFF = ${f(TOON_SKIN.gradeOff)};
+  s = s * mix( HG_TINT[ k ], vec3( 1.0 ), OFF ) + HG_LIFT[ k ] * ( 1.0 - OFF );
+  vec4 P = HG_P[ k ];
+  s *= mix( mix( vec3( 0.97, 1.0, 1.04 ), vec3( 1.03, 1.0, 0.97 ), smoothstep( 0.15, 0.75, dot( s, vec3( 0.299, 0.587, 0.114 ) ) ) ), vec3( 1.0 ), OFF );
+  s = mix( vec3( dot( s, vec3( 0.299, 0.587, 0.114 ) ) ), s, ${f(TOON_SKIN.sat)} );
+  if ( P.z > 0.0 ) {
+    int b = int( P.w + 0.5 ) * 10;
+    vec3 q = clamp( s, 0.0, 1.0 );
+    vec3 L = HG_LUT[ b ] + HG_LUT[ b + 1 ] * q.r + HG_LUT[ b + 2 ] * q.g + HG_LUT[ b + 3 ] * q.b
+      + HG_LUT[ b + 4 ] * ( q.r * q.r ) + HG_LUT[ b + 5 ] * ( q.g * q.g ) + HG_LUT[ b + 6 ] * ( q.b * q.b )
+      + HG_LUT[ b + 7 ] * ( q.r * q.g ) + HG_LUT[ b + 8 ] * ( q.r * q.b ) + HG_LUT[ b + 9 ] * ( q.g * q.b );
+    s = mix( s, L, P.z * ( 1.0 - OFF ) );
   }
   return hgLinear( clamp( s, 0.0, 1.0 ) );
 }`;
