@@ -49,3 +49,17 @@ shootout (scored, or `saved: true`). Left foot: `foot: "left"` (or likeness `foo
 beats: [{ t, kind, who, ... }], events: [{ t, type, who, ... }], frames: [{ t, ball: { x, y, z, vx, vy, vz, inNet },
 men: [{ id, team, role, x, y, z, facing, clip, clipT, blend?, rx, ry, rz, mirror?, card? }] }] }`.
 Pitch metres: x across (goal centre 34), y along (the attacked goal at y = 0), z up. Facing is a pitch angle.
+
+## Shared with the game
+
+- The new clips (`bicycle_kick`, `show_card`) live in `tools/mocap3d/keyed_moves.py` and are in the game's
+  `public/star/anims3d/mocap.glb` and `mocap-ual.glb`. `clips/build_clips.py` only checks them and writes a small
+  copy for the page.
+- The planning (`generate.mjs`, `lib.mjs`, `check.mjs`) has no browser or page code: maths over measured joints.
+  To use it in the game (`lib/star/...`) it would need three things, none done yet (on purpose):
+  1. the clip database (`clipdb.json`, measured by `film-moves.mjs --measure`) shipped as a data file or measured
+     at load, instead of read from the git-ignored cache with `fs`;
+  2. club data (`managers.json`, `squads.json`, `likeness.json`) passed in, instead of read with `fs`;
+  3. `.mjs` to `.ts` and the kits from `lib/star/data` instead of `../kits.mjs`.
+  The page side (`page/entry.ts`) is the glue a game scene would replace: it puts each man on his named clip at his
+  clip time every frame.
