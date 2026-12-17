@@ -81,6 +81,7 @@ function bakeable(cam, o = {}) {
   const persp = [...cam.children].find(el => /perspective:/.test(el.getAttribute("style") || "")); if (!persp) return;
   BAKE = { cam, persp, bg: cam.firstElementChild, flood: o.flood || [], onB: o.onB };
 }
+window.bakeSteps = () => BAKE?.steps || [];
 window.bakeCount = () => { const B = BAKE; if (!B) return 0; if (B.flat) return (B.steps = ["F"]).length;
   B.steps = ["A", "W", "C", "F0", "F1", "B0", ...B.flood.map((_, i) => "B" + (i + 1))]; return B.steps.length; };
 window.bakePrep = i => { const B = BAKE, step = B.steps[i]; bakeCss();
