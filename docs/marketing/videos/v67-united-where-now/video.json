@@ -37,7 +37,8 @@
   },
   {
    "name": "Mata",
-   "badge": "CHECK"
+   "badge": "melbournevictory",
+   "note": "ESPN athlete record: Melbourne Victory, active (17 Dec); not on ESPN squad list - flagged to Harry"
   },
   {
    "name": "Mkhitaryan",
@@ -49,7 +50,20 @@
   }
  ],
  "n": 11,
- "order": [],
+ "order": [
+  "Mata",
+  "Fellaini",
+  "Darmian",
+  "Smalling",
+  "Valencia",
+  "Rashford",
+  "Herrera",
+  "Blind",
+  "Mkhitaryan",
+  "Pogba",
+  "DROP",
+  "Romero"
+ ],
  "sub": "WHERE ARE THEY NOW?",
  "question": "WHO HAD THE BEST CAREER?",
  "_how": "1) save the photo at 'photo'. 2) python3 docs/marketing/videos/v67-united-where-now/prepare.py <this folder>. 3) look at .recordings/<video>/faces.jpg, fill 'order' (names left to right as numbered), run prepare again. 4) check players.draft.json, save as players.json. 5) python3 docs/marketing/videos/v67-united-where-now/render.py <this folder>. Badges marked CHECK must be settled first."

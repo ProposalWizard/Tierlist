@@ -1,0 +1,203 @@
+{
+ "players": [
+  {
+   "name": "Mata",
+   "badge": "melbournevictory",
+   "row": "front",
+   "chest": [
+    299,
+    679
+   ],
+   "size": 120,
+   "box": [
+    104,
+    414,
+    495,
+    1151
+   ]
+  },
+  {
+   "name": "Fellaini",
+   "badge": "retired",
+   "row": "back",
+   "chest": [
+    471,
+    249
+   ],
+   "size": 106,
+   "box": [
+    299,
+    37,
+    643,
+    628
+   ]
+  },
+  {
+   "name": "Darmian",
+   "badge": "bologna",
+   "row": "front",
+   "chest": [
+    635,
+    672
+   ],
+   "size": 117,
+   "box": [
+    444,
+    414,
+    825,
+    1151
+   ]
+  },
+  {
+   "name": "Smalling",
+   "badge": "porto",
+   "row": "back",
+   "chest": [
+    760,
+    273
+   ],
+   "size": 112,
+   "box": [
+    578,
+    48,
+    942,
+    674
+   ]
+  },
+  {
+   "name": "Valencia",
+   "badge": "retired",
+   "row": "front",
+   "chest": [
+    989,
+    615
+   ],
+   "size": 116,
+   "box": [
+    800,
+    360,
+    1178,
+    1151
+   ]
+  },
+  {
+   "name": "Rashford",
+   "badge": "manutd",
+   "row": "back",
+   "chest": [
+    977,
+    280
+   ],
+   "size": 90,
+   "box": [
+    830,
+    99,
+    1123,
+    603
+   ]
+  },
+  {
+   "name": "Herrera",
+   "badge": "zaragoza",
+   "row": "front",
+   "chest": [
+    1267,
+    715
+   ],
+   "size": 114,
+   "box": [
+    1082,
+    464,
+    1452,
+    1151
+   ]
+  },
+  {
+   "name": "Blind",
+   "badge": "ajax",
+   "row": "back",
+   "chest": [
+    1271,
+    303
+   ],
+   "size": 87,
+   "box": [
+    1130,
+    128,
+    1412,
+    614
+   ]
+  },
+  {
+   "name": "Mkhitaryan",
+   "badge": "inter",
+   "row": "front",
+   "chest": [
+    1539,
+    715
+   ],
+   "size": 120,
+   "box": [
+    1344,
+    450,
+    1735,
+    1151
+   ]
+  },
+  {
+   "name": "Pogba",
+   "badge": "free",
+   "row": "back",
+   "chest": [
+    1523,
+    252
+   ],
+   "size": 86,
+   "box": [
+    1383,
+    80,
+    1662,
+    560
+   ]
+  },
+  {
+   "name": "DROP",
+   "badge": "?",
+   "row": "back",
+   "chest": [
+    1720,
+    462
+   ],
+   "size": 137,
+   "box": [
+    1497,
+    187,
+    1943,
+    953
+   ]
+  },
+  {
+   "name": "Romero",
+   "badge": "retired",
+   "row": "back",
+   "chest": [
+    1770,
+    270
+   ],
+   "size": 102,
+   "box": [
+    1603,
+    64,
+    1936,
+    638
+   ]
+  }
+ ],
+ "front_order": [
+  "Mata",
+  "Darmian",
+  "Valencia",
+  "Herrera",
+  "Mkhitaryan"
+ ]
+}
