@@ -71,5 +71,41 @@ print(fetch.is_page_link('https://www.loom.com/share/x'), fetch.is_page_link('ht
       fetch.direct_url('https://drive.google.com/file/d/1AbCdefghijklmnopqrstuvwx/view').startswith('https://drive.usercontent.google.com/download?id=1AbC'))")"
 check "links: loom yes, lookalike no, drive rewritten" "$links" "True False True"
 
+# measure.py + compare.py: a 6 s video with 2 known cuts: 2 s dark and still,
+# 2 s bright with a moving square, 2 s red and still. A darker copy must be flagged.
+python3 - "$T" <<'PY'
+import sys, av, numpy as np
+out = sys.argv[1]
+for name, gain in (("m", 1.0), ("dark", 0.45)):
+    c = av.open(f"{out}/{name}.mp4", "w")
+    s = c.add_stream("mpeg4", rate=30); s.width, s.height, s.pix_fmt = 320, 180, "yuv420p"
+    for i in range(180):
+        t = i / 30
+        if t < 2:   img = np.full((180, 320, 3), 30, np.uint8)
+        elif t < 4:
+            img = np.full((180, 320, 3), 210, np.uint8); x = int((t - 2) * 120)
+            img[60:120, x:x + 60] = 20
+        else:       img = np.zeros((180, 320, 3), np.uint8); img[..., 0] = 200; img[..., 1] = 40; img[..., 2] = 40
+        img = (img * gain).astype(np.uint8)
+        for p in s.encode(av.VideoFrame.from_ndarray(img, format="rgb24")): c.mux(p)
+    for p in s.encode(): c.mux(p)
+    c.close()
+PY
+mkdir -p "$T/meas"
+python3 "$HERE/measure.py" "$T/m.mp4" --out "$T/meas" --quiet >/dev/null 2>&1
+mj="$T/meas/m.measures.json"
+check "measure writes json + md" "$([ -s "$mj" ] && [ -s "$T/meas/m.measures.md" ] && echo yes)" yes
+check "measure finds the 2 cuts" "$(python3 -c "import json;print(json.load(open('$mj'))['pace']['cuts'])")" 2
+check "measure: cuts at 2 s and 4 s" "$(python3 -c "import json;print([round(x) for x in json.load(open('$mj'))['cut_times']])")" "[2, 4]"
+check "measure: moving middle, still ends" "$(python3 -c "
+import json;m=json.load(open('$mj'));r=m['per_second']['rows']
+print(r[2][3]>0.01 and r[0][3]<0.004 and r[5][3]<0.004 and 0.5<m['motion']['near_static_share']<0.8)")" True
+python3 "$HERE/measure.py" "$T/dark.mp4" --out "$T/meas" --quiet >/dev/null 2>&1
+python3 "$HERE/compare.py" "$mj" "$T/meas/dark.measures.json" --out "$T/meas/cmp.md" --no-strip >/dev/null 2>&1
+check "compare flags the darker copy" "$(grep -c '| Brightness, median | .* | FLAG | DARKER' "$T/meas/cmp.md" | tr -d ' ')" 1
+check "compare: same cuts, no pace flag" "$(grep -c '| Cuts per minute | .* | ok |' "$T/meas/cmp.md" | tr -d ' ')" 1
+python3 "$HERE/compare.py" "$mj" "$T/meas/dark.measures.json" --out "$T/meas/cmp.md" --no-strip --strict >/dev/null 2>&1
+check "compare --strict fails on flags" "$?" 1
+
 echo "screen-video: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

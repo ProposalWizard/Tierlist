@@ -56,6 +56,7 @@ Harry, after the Ronaldo niche pull: *"THIS is why research is SO important - he
    - The thumbnail carries 2-4 words that do NOT repeat the title, on a full-bleed real photo.
    - Never copy the "same Cunha vibes" by reflex (Harry, 10 Dec).
 6. **The beats** come from the viral moments people already know (from steps 1-3), in the Cunha outline: hook, Harry's face straight after the hook, facecam check-ins through the video. Still no script.
+6b. **A format copied from a reference video (a remake, "do Pazjor's Imperialism for the UCL"): measure the reference now** (RUL-KIB-018): `python3 scripts/screen-video/measure.py .recordings/<ref>/video.mp4`. Put its pace, motion, brightness, colour and facecam numbers in `concept.md` as the targets the build must hit (e.g. "cuts 25/min, brightness 0.49+, a face on screen 1 second in 3, at 40% of the height"). The build is held to them with `compare.py` before Harry sees it (`screen-video` playbook D). A cut count alone is not the format: in the UCL animatic the count matched and the video still felt slow, dark and frozen.
 7. **Write the concept card** in the video's folder as `concept.md`: the four answers with numbers and links, the idea, the beats, the verdict, and SEEN / MEASURED / NOT CHECKED on each line.
 8. **Hand it to Harry in chat in full**, then the script phase starts.
 
