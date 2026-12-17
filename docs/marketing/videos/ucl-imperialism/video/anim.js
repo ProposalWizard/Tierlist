@@ -157,7 +157,12 @@ window.drawOne = async (base, assets, d) => {
   SCR[d.scr](stage, d);
   if (d.scr !== "bug" && d.scr !== "nbar" && !d.noMarks) marks(stage, { cam: d.cam, camLeft: d.scr === "lineup" || d.camLeft });   // line-ups: the facecam sits bottom-left, off the ratings
   await Promise.all([...document.images].map(i => i.decode().catch(() => 0)));
+  // a live screen (live.js) builds its names mid-animation (NEXT UP starts at scale .6, unseen): measure them where they
+  // come to rest, or a long name passes the check small and then grows under the facecam (PL wheel, 18 Dec 2026)
+  const anis = document.getAnimations ? document.getAnimations() : [], was = anis.map(a => a.currentTime);
+  anis.forEach(a => { const e = a.effect?.getComputedTiming?.().endTime; if (Number.isFinite(e)) a.currentTime = Math.max(0, e - 1); });
   fitNames(stage, BASE.cells.map(c => c.short));   // long side names shrink to fit (style/lib.js); names that fit are untouched
+  anis.forEach((a, i) => { a.currentTime = was[i]; });
   if (d.scr === "board" && S?.moment) { const f = S.cells[S.moment.fromLand]?._scr, t = S.cells[S.moment.targetLand]?._scr; return { from: f ? [f.x, f.y] : null, to: t ? [t.x, t.y] : null }; }
   return null;
 };
