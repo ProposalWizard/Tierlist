@@ -1613,7 +1613,7 @@
   "title": "Premier League Past & Present Imperialism (Claude/GPT on the thumbnail)",
   "stage": "idea",
   "owner": "Claude",
-  "updated": "2026-12-16T06:30:00Z",
+  "updated": "2026-12-17T06:00:00Z",
   "postOn": null,
   "line": "Research first: what worked, the gaps, how we change it. Not a Pazjor clone.",
   "script": null,
@@ -1622,7 +1622,8 @@
   "seconds": null,
   "links": [],
   "log": [
-   "2026-12-16 Harry: do UCL first; this one may go out before UCL is back on."
+   "2026-12-16 Harry: do UCL first; this one may go out before UCL is back on.",
+   "2026-12-17 Same video as idea-pl-past-present-imperialism-remake (now making). Track it there."
   ]
  },
  {
@@ -1679,12 +1680,12 @@
  {
   "id": "idea-pl-past-present-imperialism-remake",
   "title": "Premier League Past & Present Imperialism (beat Pazjor to it)",
-  "stage": "idea",
+  "stage": "making",
   "owner": "Claude",
-  "updated": "2026-12-17T05:55:00Z",
+  "updated": "2026-12-17T06:00:00Z",
   "postOn": "2026-12-19",
-  "line": "Remake of his PREMIER LEAGUE IMPERIALISM (1.19M in 2 mo) as past + present, our engine, Claude/GPT thumbnail.",
-  "script": null,
+  "line": "Every PL club twice: its all-time best PL side (Past) v its FC 27 squad (Present). 40 sides, one island, CIVIL WAR when a club meets itself. Same process as UCL Imperialism: 3D goals, YOUR CALL cards, one blind take.",
+  "script": "docs/marketing/videos/pl-past-present-imperialism/research.md",
   "cover": null,
   "video": null,
   "seconds": null,
@@ -1694,7 +1695,8 @@
   "log": [
    "2026-12-16 Harry: let's beat him to it.",
    "2026-12-16 Read without download: 1.18M views in 2 mo, 17:35. Thumbnail: 4 clubs (Man Utd, Chelsea, Man City, Arsenal) as coloured 3D blobs on a made-up island, arrows into the PL trophy in the middle, Pazjor's smiling face right. Transcript blocked (YouTube refuses the cloud; Apify out of credit until 00:00 UTC).",
-   "2026-12-17 Week plan: posts Sat 19 Dec."
+   "2026-12-17 Week plan: posts Sat 19 Dec.",
+   "2026-12-17 Making: 40 sides built (FC 27 + FIFA 07-FC 26 peaks + estimated pre-2006 legends), island, real war locked blind (seed in git, result never shown). Practice animatic + 3D rendering in .recordings/pl-past-present/."
   ]
  },
  {

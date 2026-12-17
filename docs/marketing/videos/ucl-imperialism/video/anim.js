@@ -20,6 +20,7 @@ const dropBy = (stage, test) => [...stage.children].filter(el => test(el.getAttr
 
 // ---------------------------------------------------------------- overlays on every frame
 function marks(stage, o = {}) {
+  if (A.clean) return;   // the locked video (assets.clean): no PRACTICE band, no facecam placeholder
   html(stage, `<div class="abs" style="left:0;top:1040px;width:1920px;height:40px;display:flex;align-items:center;justify-content:center;font-family:U;font-weight:700;font-size:22px;letter-spacing:6px;color:#fff;background:rgba(170,20,40,.82)">PRACTICE WAR — NOT THE REAL RESULT</div>`);
   if (o.cam) html(stage, `<div class="abs" style="left:1652px;top:800px;width:240px;height:200px;border:4px dashed rgba(255,255,255,.85);border-radius:16px;background:rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:U;color:#fff"><div style="font-size:44px;line-height:1">◉</div><div style="font-weight:700;font-size:22px;letter-spacing:4px;margin-top:6px">FACECAM</div><div style="font-weight:500;font-size:15px;letter-spacing:1px;opacity:.8">corner, always on</div></div>`);
 }

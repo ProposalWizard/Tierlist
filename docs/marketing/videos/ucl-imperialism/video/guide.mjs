@@ -2,9 +2,11 @@
 //   node guide.mjs [seed=5001]   -> .recordings/ucl-imperialism/video/guide.html + guide-files/ (never in git)
 import fs from "fs"; import path from "path"; import { execFileSync } from "child_process";
 import { buildPlan, fmt } from "./plan.mjs";
-const OUT = "/home/user/Tierlist/.recordings/ucl-imperialism/video", ST = path.join(OUT, "stills"), GF = path.join(OUT, "guide-files");
+// Another war (PL Past & Present): IMP_CFG as in animatic.mjs (out folder, plan patch, words to swap on the page)
+const CFG = process.env.IMP_CFG ? (await import(process.env.IMP_CFG)).default : {};
+const OUT = CFG.out || "/home/user/Tierlist/.recordings/ucl-imperialism/video", ST = path.join(OUT, "stills"), GF = path.join(OUT, "guide-files");
 fs.mkdirSync(GF, { recursive: true });
-const { segments, summary, run, clubs } = buildPlan(+(process.argv[2] || 5001));
+const PLAN = buildPlan(+(process.argv[2] || 5001)); CFG.patchPlan?.(PLAN); const { segments, summary, run, clubs } = PLAN;
 const real = fs.existsSync(path.join(OUT, "real3d.json")) ? JSON.parse(fs.readFileSync(path.join(OUT, "real3d.json"))) : [];
 const clean = n => n.normalize("NFD").replace(/[^A-Za-z0-9-]+/g, "_");
 const thumb = (still, name) => { const src = path.join(ST, clean(still) + ".jpg"), dst = path.join(GF, name + ".jpg");
@@ -106,5 +108,5 @@ ${html}
 <tr><td>AI or paid tools</td><td>None needed. AI could help with the thumbnail only (an image tool). Price not checked: we ask you first, we never spend.</td><td>0</td></tr></table></div>
 <p style="color:var(--dim);font-size:13px">Made ${new Date().toISOString().slice(0, 10)} from video/plan.mjs. Practice war only.</p>
 </main></body></html>`;
-fs.writeFileSync(path.join(OUT, "guide.html"), page);
+fs.writeFileSync(path.join(OUT, "guide.html"), (CFG.guideWords || []).reduce((pg, [x, y]) => pg.split(x).join(y), page));
 console.log("guide", path.join(OUT, "guide.html"), rows.length, "rows");

@@ -8,10 +8,15 @@ import { buildPlan } from "./plan.mjs";
 const require = createRequire("/home/user/Tierlist/package.json");
 const here = path.dirname(new URL(import.meta.url).pathname);
 const REC = "/home/user/Tierlist/.recordings";
-const OUT = path.join(REC, "ucl-imperialism/video"), ST = path.join(OUT, "stills"), SEGS = path.join(OUT, "segs");
+// Another war (PL Past & Present): IMP_CFG = a module whose default export says where things are and what the screens
+// say (pl-past-present-imperialism/video/config.mjs). Unset, everything is the UCL war as before.
+const CFG = process.env.IMP_CFG ? (await import(process.env.IMP_CFG)).default : {};
+const TAG = CFG.tag ?? "PRACTICE WAR — NOT THE REAL RESULT";
+const tagText = () => TAG ? `,drawtext=fontfile=${FONT}:text='${TAG}':fontsize=15:fontcolor=white:box=1:boxcolor=0xaa1428@0.85:boxborderw=6:x=(w-text_w)/2:y=h-26` : "";
+const OUT = CFG.out || path.join(REC, "ucl-imperialism/video"), ST = path.join(OUT, "stills"), SEGS = path.join(OUT, "segs");
 const FONT = path.join(REC, "fonts/Poppins-ExtraBold.ttf");
 const [mode = "stills", seedArg = "5001"] = process.argv.slice(2);
-const plan = buildPlan(+seedArg), { segments, snaps, boots, run, clubs } = plan;
+const plan = buildPlan(+seedArg); CFG.patchPlan?.(plan); const { segments, snaps, boots, run, clubs } = plan;
 const ev = g => run.events[g - 1], short = i => clubs[i].short;
 const specs = fs.existsSync(path.join(OUT, "3d/specs.json")) ? JSON.parse(fs.readFileSync(path.join(OUT, "3d/specs.json"))) : [];
 const realBy = Object.fromEntries(specs.map(s => [s.slotKey, s]));
@@ -24,7 +29,7 @@ function shotsOf(s) {
   const T = s.dur;
   switch (s.kind) {
     case "cold": return [[still("cold", { scr: "text", head: "COLD OPEN", body: "A 20-second teaser of the war's best 3D moments, cut in the edit after you record. It never shows who wins.", note: "you talk over it: your hook line (recorded before)" }), T]];
-    case "title": return [[still("title", { scr: "text", head: "CHAMPIONS LEAGUE IMPERIALISM", headSize: 92, body: "36 clubs · one island · one survives" }), T]];
+    case "title": return [[still("title", { scr: "text", head: CFG.title || "CHAMPIONS LEAGUE IMPERIALISM", headSize: CFG.titleSize || 92, body: CFG.titleBody || "36 clubs · one island · one survives" }), T]];
     case "rule": return [[still("rule-" + s.head, { scr: "text", head: s.head, headSize: 100, body: s.body, note: "voice-over: you, recorded before" }), T]];
     case "call": return [[still(`call-${s.id}`, { scr: "call", prompt: s.prompt, cut: s.cut, snap: g && s.tag !== "winner" ? sn : null }), T]];
     case "react": return [[still(`call-${s.id}`, { scr: "call", react: true, prompt: s.prompt, cut: s.cut }), T]];
@@ -49,7 +54,7 @@ function shotsOf(s) {
     case "window": return [[still(`window-${s.id}`, { scr: "window", picks: s.picks, cam }), T]];
     case "boot": return [[still(`boot-${s.id}`, { scr: "boot", boot: boots[g - 1], cam }), T]];
     case "winner": return [[still(`board-${g}-after`, { scr: "board", mode: "after", snap: sn, winner: e.winner, taken: e.landsTaken.length }), T * 0.5],
-      [still("winner", { scr: "text", bg: "stad", head: short(run.champion).toUpperCase(), headSize: 150, body: "LAST CLUB STANDING (practice war)", badges: [run.champion] }), T * 0.5]];
+      [still("winner", { scr: "text", bg: "stad", head: short(run.champion).toUpperCase(), headSize: 150, body: CFG.winnerBody || "LAST CLUB STANDING (practice war)", badges: [run.champion] }), T * 0.5]];
     case "recap": { const gs = [1, 4, 8, 12, 16, 20, 24, 27, 30, 33, 35, 37, 38, 39].filter(x => x <= run.events.length);
       return gs.map(x => [still(`board-${x}-after`, { scr: "board", mode: "after", snap: snaps[x - 1], winner: ev(x).winner, taken: ev(x).landsTaken.length }), T / gs.length]); }
     case "outro": return [[still("outro", { scr: "text", head: "OUTRO", body: "Your verdict: best moment, biggest shock, who you would have bet on, what we do next.", note: "recorded after (or straight after the winner, same take)" }), T]];
@@ -63,9 +68,9 @@ for (const f of film) if (f.real) f.bug = still(`bug-${f.s.id}`, { scr: "bug", s
 if (mode === "stills") {
   const { chromium } = require("playwright");
   fs.mkdirSync(ST, { recursive: true });
-  const base = JSON.parse(fs.readFileSync(path.join(REC, "ucl-imperialism/style-v5/work/scene.json")));
+  const base = JSON.parse(fs.readFileSync(CFG.scene || path.join(REC, "ucl-imperialism/style-v5/work/scene.json")));
   delete base.moment;
-  const assets = { fonts: "file://" + REC + "/fonts", badges: "file://" + REC + "/badges-ucl", brand: "file://" + REC + "/brand-kit", out: "file://" + path.join(REC, "ucl-imperialism/style-v5") };
+  const assets = { fonts: "file://" + REC + "/fonts", badges: "file://" + (CFG.badges || REC + "/badges-ucl"), brand: "file://" + REC + "/brand-kit", out: "file://" + path.join(REC, "ucl-imperialism/style-v5"), clean: !!CFG.clean };
   const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 / 3 });
   page.on("pageerror", e => console.error("PAGE ERROR", e.message));
@@ -105,7 +110,7 @@ if (mode === "encode") {
       const use = frames.slice(i0, i0 + Math.round(want * 15));
       fs.writeFileSync(list, use.map(f => `file '${path.join(dir, f)}'\nduration ${(1 / 15).toFixed(5)}`).join("\n") + `\nfile '${path.join(dir, use.at(-1))}'\n`);
       execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", list, "-i", path.join(ST, bug + ".png"),
-        "-filter_complex", `[0:v]fps=15,scale=1280:720,setsar=1[a];[a][1:v]overlay=0:0,drawtext=fontfile=${FONT}:text='PRACTICE WAR — NOT THE REAL RESULT':fontsize=15:fontcolor=white:box=1:boxcolor=0xaa1428@0.85:boxborderw=6:x=(w-text_w)/2:y=h-26`, ...enc, out]);
+        "-filter_complex", `[0:v]fps=15,scale=1280:720,setsar=1[a];[a][1:v]overlay=0:0${tagText()}`, ...enc, out]);
       s.realDur = use.length / 15;
     } else {
       fs.writeFileSync(list, shots.map(([st, d]) => `file '${path.join(ST, st + ".jpg")}'\nduration ${d.toFixed(3)}`).join("\n") + `\nfile '${path.join(ST, shots.at(-1)[0] + ".jpg")}'\n`);
