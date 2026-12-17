@@ -19,6 +19,7 @@ Format: date · PRAISE / CRITICISM / RESULT · his exact words · which output �
 
 | Date | Kind | Harry's exact words | Output | File / link |
 |---|---|---|---|---|
+| 17 Dec | CRITICISM | "show the view count on cunha, also show when you say smth like against alaves he got a yello for diving, making the same mistakes again where u are showing a cut out of bellingha instead of full body" | v55 long (v3 notes) | rule 20 in SKILL.md §8b; `v55-slip-part2/long/scenes55.py` |
 | 14 Dec 2026 | CRITICISM | "Do these with max efficiency please but quality." / "my notes aren't always frame accurate, look around 3 seconds either side." | v56 long v5 → v6 | Frame.io notes on v5 |
 | 14 Dec 2026 | CRITICISM | 4.6 s and 85 s: "weird audio echo"; "remove pauses and master audio perfectly" | v56 long v5 voice | Cause: two lines replayed the tail of the line before. Fixed in `timings.py` |
 | 14 Dec 2026 | CRITICISM | 16.4 s: the facecam reveal is "very low res"; "we lose the Mbappé transition here" | v56 long v5 title | Back to v4's full-frame pencil title over the hero Mbappé |
