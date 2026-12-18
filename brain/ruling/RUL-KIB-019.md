@@ -3,7 +3,8 @@ id: RUL-KIB-019
 type: ruling
 client: kib
 tags: [client-kib]
-status: live
+status: superseded
+superseded_by: RUL-KIB-020
 date: 2026-12-18
 source: "docs/marketing/voice-clone/README.md"
 summary: Every Knowitball explainer and long video is voiced by Harry's clone by default; Harry records only the facecam lines (his real voice, for lip sync).

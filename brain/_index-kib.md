@@ -45,4 +45,5 @@ RUL-KIB-015 | Never re-render a video from scratch. A new version re-renders onl
 RUL-KIB-016 | Save credits. Research runs on free tools first (YouTube search via yt_search_free.py); Apify only when free access is blocked, or to read signals, comments or thumbnails, always with a spend cap. | rule,client-kib
 RUL-KIB-017 | Every long YouTube video may use real club badges; the 3D players, kits, clubs and stadiums are made as close to the real ones and as good-looking as we can. Game ads still follow RUL-KIB-003. | three-d,ui,client-kib
 RUL-KIB-018 | Never judge a video by stills alone; before showing Harry a remake or reference-based video, compare motion, brightness, pace and facecam against the reference with compare.py. | process,rule,client-kib
-RUL-KIB-019 | Every Knowitball explainer and long video is voiced by Harry's clone by default; Harry records only the facecam lines (his real voice, for lip sync). | client-kib
+RUL-KIB-019 | [SUPERSEDED] Every Knowitball explainer and long video is voiced by Harry's clone by default; Harry records only the facecam lines (his real voice, for lip sync). | client-kib
+RUL-KIB-020 | The voice clone is NOT the default yet; Harry records his own voiceovers until a Professional Voice Clone wins a blind test against his real voice. | client-kib
