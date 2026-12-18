@@ -1414,5 +1414,17 @@
   "bytes": 360694,
   "sha256": "9ab94fa607f60423",
   "ok": true
+ },
+ "board/b-squad-arsenal-manutd.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-squad-arsenal-manutd-0c8c9b.mp4",
+  "bytes": 3247467,
+  "sha256": "70bddeb995d8562b",
+  "ok": true
+ },
+ "thumbnails/thumb_squad_arsenal_manutd.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/thumb_squad_arsenal_manutd-8a6c73.jpg",
+  "bytes": 358032,
+  "sha256": "1e32c5cb5e1571d0",
+  "ok": true
  }
 }

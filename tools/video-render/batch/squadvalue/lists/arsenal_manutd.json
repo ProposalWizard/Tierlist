@@ -1,0 +1,114 @@
+{
+ "title": "SQUAD VALUE",
+ "sub": "Starting XI",
+ "hook": [
+  "WHICH XI IS",
+  "WORTH MORE?"
+ ],
+ "bg": "#96d48c",
+ "headNorm": true,
+ "home": {
+  "name": "Arsenal",
+  "espn": 359,
+  "fill": "#f0707c",
+  "block": "#a3111f",
+  "ink": "#3a0710"
+ },
+ "away": {
+  "name": "Man United",
+  "espn": 360,
+  "fill": "#3d3d44",
+  "block": "#111114",
+  "ink": "#ffffff"
+ },
+ "rows": [
+  {
+   "home": "Gyökeres",
+   "homeM": 32,
+   "homeId": 241651,
+   "away": "Zirkzee",
+   "awayM": 37,
+   "awayId": 250961
+  },
+  {
+   "home": "Nonzo",
+   "homeM": 60,
+   "homeId": 254796,
+   "away": "Mbeumo",
+   "awayM": 68,
+   "awayId": 243014
+  },
+  {
+   "home": "Zubimendi",
+   "homeM": 50,
+   "homeId": 248148,
+   "away": "Mount",
+   "awayM": 22,
+   "awayId": 233064
+  },
+  {
+   "home": "Ødegaard",
+   "homeM": 88,
+   "homeId": 222665,
+   "away": "Bruno Fernandes",
+   "awayM": 35,
+   "awayId": 212198
+  },
+  {
+   "home": "Rice",
+   "homeM": 165,
+   "homeId": 234378,
+   "away": "Mainoo",
+   "awayM": 77,
+   "awayId": 269136
+  },
+  {
+   "home": "Lewis-Skelly",
+   "homeM": 95,
+   "homeId": 278773,
+   "away": "Santos",
+   "awayM": 40,
+   "awayId": 273018
+  },
+  {
+   "home": "Timber",
+   "homeM": 79,
+   "homeId": 251805,
+   "away": "Shaw",
+   "awayM": 8,
+   "awayId": 205988
+  },
+  {
+   "home": "Saliba",
+   "homeM": 135,
+   "homeId": 243715,
+   "away": "Heaven",
+   "awayM": 24,
+   "awayId": 75087
+  },
+  {
+   "home": "Gabriel",
+   "homeM": 98,
+   "homeId": 232580,
+   "away": "De Ligt",
+   "awayM": 28,
+   "awayId": 235243
+  },
+  {
+   "home": "Calafiori",
+   "homeM": 72,
+   "homeId": 257711,
+   "away": "Dalot",
+   "awayM": 0,
+   "awayId": 234574
+  },
+  {
+   "home": "Raya",
+   "homeM": 70,
+   "homeId": 220901,
+   "away": "Lammens",
+   "awayM": 46,
+   "awayId": 254803
+  }
+ ]
+}
