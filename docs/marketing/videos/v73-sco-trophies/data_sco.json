@@ -1,0 +1,97 @@
+{
+ "title": "MOST SCOTTISH CLUB TROPHIES",
+ "trophyDir": "/home/user/Tierlist/.recordings/sco-trophies/trophies",
+ "clubs": [
+  {
+   "code": "CEL",
+   "name": "Celtic",
+   "color": "#12a14b",
+   "badge": "/home/user/Tierlist/.recordings/sco-trophies/badges/celtic.png"
+  },
+  {
+   "code": "RAN",
+   "name": "Rangers",
+   "color": "#1b458f",
+   "badge": "/home/user/Tierlist/.recordings/sco-trophies/badges/rangers.png"
+  },
+  {
+   "code": "ABE",
+   "name": "Aberdeen",
+   "color": "#c8142f",
+   "badge": "/home/user/Tierlist/.recordings/sco-trophies/badges/aberdeen.png"
+  },
+  {
+   "code": "HEA",
+   "name": "Hearts",
+   "color": "#8e003b",
+   "badge": "/home/user/Tierlist/.recordings/sco-trophies/badges/hearts.png"
+  },
+  {
+   "code": "HIB",
+   "name": "Hibernian",
+   "color": "#0b6b34",
+   "badge": "/home/user/Tierlist/.recordings/sco-trophies/badges/hibernian.png"
+  }
+ ],
+ "steps": [
+  {
+   "name": "SCOTTISH\nCUP",
+   "img": "sco_cup",
+   "counts": {
+    "CEL": 43,
+    "RAN": 34,
+    "ABE": 8,
+    "HEA": 8,
+    "HIB": 3
+   }
+  },
+  {
+   "name": "LEAGUE\nCUP",
+   "img": "sco_lcup",
+   "counts": {
+    "CEL": 22,
+    "RAN": 29,
+    "ABE": 6,
+    "HEA": 4,
+    "HIB": 3
+   }
+  },
+  {
+   "name": "LEAGUE\nTITLES",
+   "img": "sco_league",
+   "counts": {
+    "CEL": 56,
+    "RAN": 55,
+    "ABE": 4,
+    "HEA": 4,
+    "HIB": 4
+   }
+  },
+  {
+   "name": "EUROPEAN\nCUP",
+   "img": "cl",
+   "counts": {
+    "CEL": 1
+   }
+  },
+  {
+   "name": "CUP WINNERS'\nCUP",
+   "img": "cwc2",
+   "counts": {
+    "RAN": 1,
+    "ABE": 1
+   }
+  },
+  {
+   "name": "UEFA\nSUPER CUP",
+   "img": "uefa_sc",
+   "counts": {
+    "ABE": 1
+   }
+  }
+ ],
+ "step": 3.4,
+ "intro": 1.0,
+ "outro": 6,
+ "source": "Trophy counts: Wikipedia club honours tables, read 18 Dec 2026 (major honours only)."
+}
