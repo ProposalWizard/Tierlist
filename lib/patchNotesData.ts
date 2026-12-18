@@ -26,6 +26,120 @@ import type { PatchNote } from "./patchNotes";
 
 /** Newest first — the order the archive shows them in. */
 export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
+  {
+    "version": "0.148",
+    "title": "Leo's patch notes: Weekly round-ups",
+    "author": "Leo",
+    "publishedAt": "2026-10-23T16:40:00Z",
+    "updatedAt": "2026-12-18T17:50:00Z",
+    "artifactUrl": null,
+    "updateNote": "Round 8 (4 to 18 Dec) added: one commit, admin pages refresh less often.",
+    "summary": "One note for the weekly round-ups, a new round each Friday, newest first. Weeks 8 and 9 (4 to 18 Dec): no PRs merged, and 1 commit on main (17 Dec). Nothing reached main from 4 to 11 Dec. The site was paused on Vercel's free plan after using 4 h 3 s of its 4 h of processor time, so admin pages now ask the server for updates less often.",
+    "stats": [
+      {
+        "value": "8",
+        "label": "rounds in this one note"
+      },
+      {
+        "value": "0",
+        "label": "PRs merged (4 to 18 Dec)"
+      },
+      {
+        "value": "1",
+        "label": "commit on main (17 Dec)"
+      },
+      {
+        "value": "60 s → 3 min",
+        "label": "how often admin pages refresh"
+      }
+    ],
+    "sections": [
+      {
+        "kind": "changed",
+        "title": "Check these",
+        "items": [
+          {
+            "title": "Admin pages refresh every 3 minutes",
+            "detail": "Team board, Admin home, Team room board, Publish and the media-sync card refresh every 3 minutes instead of every 60 seconds, only while the tab is open, and again when you come back to it. Numbers there can be up to 3 minutes old."
+          },
+          {
+            "title": "Publish",
+            "detail": "The 10-second check now runs only for a post that is posting, or is due within 4 minutes. Before, any scheduled post kept it running all day."
+          }
+        ]
+      },
+      {
+        "kind": "changed",
+        "title": "Behind the scenes (from the commit list)",
+        "items": [
+          {
+            "title": "Picture move backs off",
+            "detail": "After a failure, or a run that copied nothing, the patch-note picture move waits an hour before trying again."
+          },
+          {
+            "title": "Why",
+            "detail": "Vercel's free plan paused the site at 4 h 3 s of its 4 h of processor time. Use per page could not be measured, so these fixes are reasoned, not measured (FACT-DAT-018)."
+          }
+        ]
+      },
+      {
+        "kind": "known",
+        "title": "Still open (not rechecked today)",
+        "items": [
+          {
+            "title": "Lighter job timings SQL",
+            "detail": "supabase/migrations/frequent_jobs_cron_v2_lighter.sql (media sync hourly, Team room bots every 30 minutes) is marked NOT RUN."
+          },
+          {
+            "title": "From earlier rounds",
+            "detail": "Fans FC migration, the Chemistry board SQL, and Mikey's yes for Rankings."
+          }
+        ]
+      }
+    ],
+    "updates": [
+      {
+        "at": "2026-10-23T16:40:00Z",
+        "where": "Week 1, 16 to 23 Oct (was 0.127, never merged)",
+        "note": "One page for the week, for Harry"
+      },
+      {
+        "at": "2026-10-30T17:50:00Z",
+        "where": "Week 2, 23 to 30 Oct (was 0.128, never merged)",
+        "note": "One page for the week, for Harry"
+      },
+      {
+        "at": "2026-11-06T17:50:00Z",
+        "where": "Week 3, 30 Oct to 6 Nov (was 0.141, never merged)",
+        "note": "One page for the week, for Harry"
+      },
+      {
+        "at": "2026-11-13T17:50:00Z",
+        "where": "Week 4, 6 to 13 Nov (was 0.142, never merged)",
+        "note": "One page for the week, for Harry"
+      },
+      {
+        "at": "2026-11-20T17:50:00Z",
+        "where": "Week 5, 13 to 20 Nov (was 0.143, never merged)",
+        "note": "One page for the week, for Harry"
+      },
+      {
+        "at": "2026-11-27T17:50:00Z",
+        "where": "Week 6 round + page",
+        "note": "Week 6 (20 to 27 Nov) added. One note for the weekly round-ups from now on (RUL-TEAM-034); weeks 1 to 5 folded in."
+      },
+      {
+        "at": "2026-12-04T17:50:00Z",
+        "where": "Week 7 round + page",
+        "note": "Week 7 (27 Nov to 4 Dec) added."
+      },
+      {
+        "at": "2026-12-18T17:50:00Z",
+        "where": "Round 8 + page",
+        "note": "Round 8 (4 to 18 Dec) added: one commit, admin pages refresh less often."
+      }
+    ]
+  },
     {
       "version": "0.151",
       "title": "Harry's patch notes: the gym in your career, one set of saves, a lighter walk",
