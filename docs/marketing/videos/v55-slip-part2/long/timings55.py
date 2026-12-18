@@ -6,7 +6,12 @@ Word times: LNN.json (ElevenLabs alignment) if it is there, else faster_whisper.
   python3 timings55.py --clone            -> v4 (18 Dec 2026): Harry's ElevenLabs voice clone (vo55.py --clone). Each line trimmed
                                              (0.04 s lead, 0.12 s tail so no word is clipped), EQ-matched to his REAL recorded voice
                                              (v56 v6, 1/3 octave, +-6 dB, the same match as v56 v7), lines evened (+-3 dB), voice set
-                                             to -21.5 LUFS. Writes ONLY to .recordings/v55-slip2/v4/ (V55_RUN): v3.1's files are untouched."""
+                                             to -21.5 LUFS. Writes ONLY to .recordings/v55-slip2/v4/ (V55_RUN): v3.1's files are untouched.
+  python3 timings55.py --v5               -> v5 (18 Dec 2026): the new opening, GUIDE voice for every line (Harry: "the voice sucks", so
+                                             no clone; he records it himself). Voice folder .recordings/v55-slip2/vo_v5 (vo55.py <that folder>:
+                                             v3.1's guide lines linked in, only new keys made). A 0.25 s beat after each name in O2 so every
+                                             3D player beat is over 1.2 s. Writes ONLY to .recordings/v55-slip2/v5/.
+  V55_RUN=<dir> python3 timings55.py <voice folder>   -> timings.json + voice.wav into <dir> (drop_in.py uses this: never REC itself)"""
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE + "/../../v32-raphinha-explainer/long")
@@ -16,7 +21,7 @@ REC = os.path.abspath(HERE + "/../../../../../.recordings/v55-slip2")
 SR = T32.SR
 LEAD = 0.35            # the 3D is already moving under the first word
 GAP, GAP_Q, GAP_CHAPTER, GAP_LAST, TAIL = 0.36, 0.5, 1.45, 0.6, 6.0    # TAIL: the end-screen hold for YouTube's end cards
-AFTER = {"C2": 0.4, "L28": 0.5, "L34": 0.8, "L35": 0.4,          # a picture beat after these lines (names, the slip, the post)
+AFTER = {"H1": 0.15, "O1": 0.1, "C2": 0.4, "L28": 0.5, "L34": 0.8, "L35": 0.4,          # a picture beat after these lines (names, the slip, the post)
          # 17 Dec: reading time on the comment cards (the comments are the spine; they must be readable, not flashed)
          "P2": 0.5, "P3": 0.4, "P4": 0.6, "C1": 0.2, "C3": 0.9, "C4": 0.9, "C5": 0.6, "C6": 1.2, "C7": 1.2, "L08": 0.6, "E1": 0.4,
          "E2": 1.6, "X1": 0.6, "X2": 0.9, "X3": 1.4, "X4": 0.8, "L27": 0.6, "X5": 2.0, "X6": 1.4, "X7": 0.9, "J1": 2.2, "L30": 0.6, "Z1": 0.6}
@@ -98,6 +103,25 @@ def clone():
     json.dump(tj, open(RUN4 + "/timings.json", "w"), indent=1)
     print(f"voice {_lufs(v):.1f} LUFS (gain {gn:+.1f} dB), lines evened around {med:.1f} dB -> {RUN4}")
 
+# ================================================================== v5: the new opening, guide voice
+RUN5 = REC + "/v5"; VO5 = REC + "/vo_v5"
+BEAT5 = {"O2": 0.25}    # Mbappé, Pulisic, Dzeko, Welbeck: one 3D beat each, every beat over 1.2 s
+def v5():
+    lines = json.load(open(VO5 + "/lines.json")); os.makedirs(RUN5 + "/lines", exist_ok=True)
+    for k, _, _ in lines:
+        src = os.path.realpath(f"{VO5}/lines/{k}.mp3"); js = os.path.realpath(f"{VO5}/lines/{k}.json")
+        for e in (".wav", ".mp3", ".json"):
+            if os.path.lexists(f"{RUN5}/lines/{k}{e}"): os.remove(f"{RUN5}/lines/{k}{e}")
+        if k in BEAT5:
+            d = json.load(open(js)); y, d["alignment"] = _beats(T32.load_audio(src).astype(np.float32), d["alignment"], BEAT5[k])
+            sf.write(f"{RUN5}/lines/{k}.wav", y, SR, subtype="FLOAT"); json.dump(d, open(f"{RUN5}/lines/{k}.json", "w"))
+        else: os.symlink(src, f"{RUN5}/lines/{k}.mp3"); os.symlink(js, f"{RUN5}/lines/{k}.json")
+    json.dump(lines, open(RUN5 + "/lines.json", "w"), indent=0, ensure_ascii=False)
+    build(RUN5, RUN5)
+    tj = json.load(open(RUN5 + "/timings.json")); tj["source"] = "guide voice (vo55.py default, ElevenLabs Axell), v5 opening"
+    json.dump(tj, open(RUN5 + "/timings.json", "w"), indent=1)
+
 if __name__ == "__main__":
     if "--clone" in sys.argv: clone()
-    else: build(sys.argv[1] if len(sys.argv) > 1 else REC + "/voice")
+    elif "--v5" in sys.argv: v5()
+    else: build(sys.argv[1] if len(sys.argv) > 1 else REC + "/voice", os.environ.get("V55_RUN", REC))

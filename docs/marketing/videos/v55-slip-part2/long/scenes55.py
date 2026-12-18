@@ -38,8 +38,14 @@ KIT = {
     "drib": dict(shirt=(240, 160, 40), shorts=(20, 22, 28), socks=(240, 160, 40), skin=(170, 120, 90), hair=(30, 22, 16), boots=(250, 250, 250)),
     "grey": dict(shirt=(150, 158, 170), shorts=(110, 118, 130), socks=(150, 158, 170), skin=(170, 176, 186), hair=(110, 118, 130), boots=(90, 96, 106)),
     "keeper": _plain(KITS["keeper"]), "opp": dict(shirt=(40, 90, 200), shorts=(250, 250, 250), socks=(40, 90, 200), skin=(214, 172, 140), hair=(80, 56, 30), boots=(20, 20, 20)),
+    # v5 opening (18 Dec 2026). Kits: nation_kits_2026-10.json (France, USA, Bosnia home); Welbeck: Brighton blue (stripes not drawn).
+    # Skin: Mbappe measured (v56 build.py SKIN); Pulisic, Dzeko, Welbeck: no photo on disk, our reading.
+    "mbfra": dict(shirt=(23, 54, 127), shorts=(250, 250, 250), socks=(220, 30, 40), skin=(158, 106, 78), hair=(24, 18, 14), boots=(236, 186, 60)),
+    "pulusa": dict(shirt=(246, 246, 248), shorts=(33, 45, 69), socks=(246, 246, 248), skin=(222, 180, 150), hair=(70, 50, 30), boots=(30, 30, 34)),
+    "dzbih": dict(shirt=(0, 25, 112), shorts=(0, 25, 112), socks=(0, 25, 112), skin=(214, 172, 140), hair=(60, 44, 30), boots=(240, 240, 240)),
+    "welbha": dict(shirt=(0, 87, 184), shorts=(250, 250, 250), socks=(0, 87, 184), skin=(120, 82, 58), hair=(20, 16, 12), boots=(240, 240, 240)),
 }
-M.SHIRT_TXT.update({"bellrm": ((196, 160, 60), "5"), "cunha": ((255, 255, 255), "10"), "bell": ((26, 36, 86), "10"), "terry": ((255, 255, 255), "26"), "drib": ((20, 22, 28), "7")})
+M.SHIRT_TXT.update({"mbfra": ((255, 255, 255), "10"), "pulusa": ((33, 45, 69), "10"), "dzbih": ((212, 167, 44), "11"), "bellrm": ((196, 160, 60), "5"), "cunha": ((255, 255, 255), "10"), "bell": ((26, 36, 86), "10"), "terry": ((255, 255, 255), "26"), "drib": ((20, 22, 28), "7")})
 
 # ================================================================== shared pieces
 def comp(im, L, x, y):
@@ -359,6 +365,165 @@ def s_wall(u, c):
     tb = c.w("built", key="P4") - 0.1
     if u > tb: stamp(im, "THIS VIDEO IS BUILT FROM THEM", u - tb, W / 2, 800, size=48, bg=YEL, fg=INK, name="built")
     return im
+
+
+# ================================================================== v5 OPENING (18 Dec 2026)
+# Harry on v4: "the first 30 seconds of the video sucks"; then "back that up with showing the other players in 3d doing the same and
+# then asking a general open question". 3D at frame 0: Bellingham down three times (shot, pass, tackle) under the title question,
+# then Cunha + the four players the comments named, one 3D beat each with a name tag, then the hook, then part 2's proof in one beat.
+def head_tag(im, cam, J, t, bg=YEL, fg=INK, sub=None, lift=0.0, kit=None):
+    """A Pro Clubs name chip over the man's head (follows him), never off screen, never on his head (sits above the drawn head box)."""
+    top = max(J.values(), key=lambda v: v[1])                      # the highest point of him (head, or a raised arm/leg)
+    h = cam.p(np.array([J["head"][0], max(J["head"][1], top[1]) + 0.55 + lift, J["head"][2]]))
+    if h[2] < 0.3: return
+    d = ImageDraw.Draw(im); f = PX(32); w = d.textlength(t, font=f) + 40
+    x = min(max(h[0], SAFE[0] + w / 2), SAFE[2] - w / 2); y = h[1] - 56
+    hb = M.BOX.get("head:" + kit) if kit else None
+    if hb: y = min(y, hb[1] - 64)
+    if hb and y < 250 + (40 if sub else 0):                         # no room above him: the chip goes beside his head instead
+        y = max(250 + (40 if sub else 0), hb[1]); x = hb[0] - 16 - w / 2      # to his LEFT (the floor tally sits top right)
+        if x - w / 2 < SAFE[0]: x = hb[2] + 16 + w / 2
+    y = max(250, min(y, 760))
+    d.rectangle([x - w / 2 + 6, y + 6, x + w / 2 + 6, y + 56], fill=(14, 17, 22)); d.rectangle([x - w / 2, y, x + w / 2, y + 50], fill=bg)
+    d.text((x - w / 2 + 20, y + 6), t, font=f, fill=fg); reg("label:tag:" + t, (x - w / 2, y, x + w / 2, y + 56))
+    if sub:
+        fs = PX(22); ws = d.textlength(sub, font=fs) + 24
+        d.rectangle([x - ws / 2, y - 34, x + ws / 2, y - 2], fill=(14, 17, 22)); d.text((x - ws / 2 + 12, y - 32), sub, font=fs, fill=WHITE)
+        reg("label:tagsub:" + t, (x - ws / 2, y - 34, x + ws / 2, y - 2))
+def title_q(im, u):
+    """The title question, on screen from frame 0 (two Tifo blocks, top left)."""
+    tifo(im, "WHY IS BELLINGHAM", 440, 222, size=50, name="tq1", s=1.0)
+    tifo(im, "ALWAYS ON THE FLOOR?", 486, 300, size=50, bg=YEL, edge=RED, name="tq2", s=1.0)
+def floor_tally(im, n, u_n):
+    """ON THE FLOOR: n, top right; the number pops when he lands."""
+    panel(im, (1500, 200, 1810, 420)); label(im, "ON THE FLOOR", 1655, 250, size=30, bg=RED, fg=WHITE, name="ft")
+    big_text(im, str(n), 1655, 345, 110 * (1.0 + 0.25 * max(0, 1 - u_n / 0.2)) if u_n > 0 else 110, fg=YEL, name="ftn")
+def _land(J): return J["pelvis"][1] < 0.45                       # pelvis this low = he is on the grass
+def bell_shot(u):
+    """Beat 1: Bellingham shoots on the run (part 1's shot) and goes down; keeper, ball in the net."""
+    at = TC - 0.75 + u; J, K, b, tr = cunha_shot(at); return J, K, b, tr, at
+def s_open_shot(u, c):
+    J, K, b, tr, at = bell_shot(u); p = J["pelvis"]
+    cam = cam16([p[0] - 2.2, 1.2, p[2] + 4.4], [p[0] + 1.4, 0.7, p[2] + 0.4], foc=1300, cy=680)
+    im = scene3d(cam, [(K, KIT["keeper"], "keeper"), (J, KIT["bellrm"], "bellrm")], [(b, tr)])
+    title_q(im, u); head_tag(im, cam, J, "JUDE BELLINGHAM", bg=WHITE, kit="bellrm")
+    if at > TC - 0.05: stamp(im, "SHOT", at - TC + 0.05, 1130, 250, size=54, bg=GREEN, fg=INK, name="o_shot")
+    tl = TC + 0.55 - (TC - 0.75)
+    if u > tl: floor_tally(im, 1, u - tl)
+    illus16(im); return im
+def tackle_at(t):
+    """Beat 3: runs in, slides in on his back hip, leading leg along the grass, knocks the ball away, ends flat."""
+    v = 7.0
+    if t < 0.45: x = -14 + v * t; p = run_pose(t, 1.6)
+    elif t < 0.8: k = ease((t - 0.45) / 0.35); x = -14 + v * 0.45 + v * (t - 0.45) * (1 - 0.35 * k); p = mix7(run_pose(0.45, 1.6), P.SLIDE, k)
+    else:
+        s_ = min(1.0, (t - 0.8) / 0.6); x = -14 + v * 0.45 + v * 0.35 * 0.82 + 2.2 * (1 - (1 - s_) ** 2); p = mix7(P.SLIDE, P.SLIDE_END, ease(max(0, (t - 1.2) / 0.5)))
+    J = skeleton7(p, (x, 0.0), yaw=0)
+    bx0 = -14 + v * 0.45 + v * 0.35 * 0.82 + 1.0
+    b = np.array([bx0 + (0 if t < 0.95 else 6.0 * (t - 0.95)), 0.11, 0 if t < 0.95 else -3.0 * (t - 0.95)])
+    return J, b
+def s_open_pass(u, c):
+    J, b = bell_lunge(u + 0.25, t_down=1.3); p = J["pelvis"]
+    cam = cam16([p[0] + 4.6, 1.1, p[2] + 4.2], [p[0] + 0.2, 0.55, p[2]], foc=1300, cy=620)
+    im = scene3d(cam, [(J, KIT["bellrm"], "bellrm")], [(b, None)])
+    title_q(im, u); head_tag(im, cam, J, "JUDE BELLINGHAM", bg=WHITE, kit="bellrm")
+    stamp(im, "PASS", u - 0.35, 1130, 250, size=54, bg=YEL, fg=INK, name="o_pass")
+    floor_tally(im, 1 if u < 1.1 else 2, u - 1.1 if u >= 1.1 else 9)
+    illus16(im); return im
+def s_open_tackle(u, c):
+    J, b = tackle_at(u + 0.15); p = J["pelvis"]; px = min(p[0], -6.9)        # the camera tracks him from the far side, then settles
+    cam = cam16([px - 0.4, 1.1, -6.4], [px + 0.4, 0.45, 0.0], foc=1300, cy=760)
+    im = scene3d(cam, [(J, KIT["bellrm"], "bellrm")], [(b, None)])
+    title_q(im, u); head_tag(im, cam, J, "JUDE BELLINGHAM", bg=WHITE, kit="bellrm")
+    stamp(im, "TACKLE", u - 0.55, 1130, 250, size=54, bg=KT.CREAM, fg=INK, name="o_tackle")
+    floor_tally(im, 2 if u < 1.0 else 3, u - 1.0 if u >= 1.0 else 9)
+    illus16(im); return im
+def named(im, u, who, cam, J, sub, kit=None):
+    head_tag(im, cam, J, who, bg=YEL, sub=sub, kit=kit)
+    kicker(im, "PART 1" if sub == "PART 1" else "YOU NAMED HIM, IN THE COMMENTS", u, col=RED if sub == "PART 1" else GREEN)
+    illus16(im)
+def s_o_cunha(u, c):
+    at = TC - 0.55 + min(u, 1.4) * 0.85 + max(0, u - 1.4) * 0.3; J, K, b, tr = cunha_shot(at); p = J["pelvis"]; k = sstep(0, c.D, u)
+    cam = cam16([p[0] + 3.2 - 0.6 * k, 1.1, p[2] + 5.0 - 0.6 * k], [p[0] - 0.3, 0.4, p[2] - 0.2], foc=1300 + 150 * k, cy=560)
+    im = scene3d(cam, [(K, KIT["keeper"], "keeper"), (J, KIT["cunha"], "cunha")], [(b, tr)])
+    named(im, u, "MATHEUS CUNHA", cam, J, "PART 1", kit="cunha"); return im
+def s_o_mbappe(u, c):
+    at = TC - 0.42 + u * 0.95; J, K, b, tr = cunha_shot(at, x0=-21.0, z0=4.0, tgt=(0.3, 0.6, -2.8)); p = J["pelvis"]
+    cam = cam16([p[0] - 4.4, 1.5, p[2] - 3.0], [p[0] + 2.0, 0.6, p[2] - 0.2], foc=1250, cy=600)
+    im = scene3d(cam, [(K, KIT["keeper"], "keeper"), (J, KIT["mbfra"], "mbfra")], [(b, tr)])
+    named(im, u, "KYLIAN MBAPPÉ", cam, J, "13 LIKES", kit="mbfra"); return im
+def s_o_pulisic(u, c):
+    t = 1.3 + u * 0.95; J, b = drib_at(t, t_cut=1.6, slip=True); p = J["pelvis"]
+    cam = cam16([CONE[0] + 5.5, 1.6, CONE[1] - 3.2], [CONE[0] + 0.4, 0.5, CONE[1] + 0.8], foc=1200, cy=580)
+    im = scene3d(cam, [(J, KIT["pulusa"], "pulusa")], [(b, None)])
+    named(im, u, "CHRISTIAN PULISIC", cam, J, "25 LIKES", kit="pulusa"); return im
+def s_o_dzeko(u, c):
+    t = 0.15 + u * 0.95; J = oh_at(t); b, tr = oh_ball(t); K = keeper_at(TC - 0.5 if t < 0.8 else TC + (t - 0.8), -1.2, TC + 0.05)
+    cam = cam16([-5.2, 1.3, 4.0], [-8.6, 1.0, -0.6], foc=1150, cy=560)
+    im = scene3d(cam, [(K, KIT["keeper"], "keeper"), (J, KIT["dzbih"], "dzbih")], [(b, tr)])
+    named(im, u, "EDIN DZEKO", cam, J, "23 LIKES", kit="dzbih"); return im
+def welbeck_at(t):
+    """A stretch to poke it in from close: lunge, flat on his front, the ball rolls over the line."""
+    k = sstep(0.0, 0.55, t); k2 = sstep(0.55, 1.0, t)
+    p = mix7(run_pose(0.2, 1.6), P.LUNGE, k) if k2 <= 0 else mix7(P.LUNGE, P.LUNGE_FLAT, k2)
+    J = skeleton7(p, (-3.6 + 0.9 * sstep(0, 0.6, t), 0.6), yaw=0)
+    b = np.array([-2.2 + 2.9 * sstep(0.45, 1.2, t), 0.11, 0.6 - 0.2 * sstep(0.45, 1.2, t)]); return J, b
+def s_o_welbeck(u, c):
+    J, b = welbeck_at(0.1 + u * 0.95); K = keeper_at(TC - 0.5, 10.0, 99)     # the keeper beaten, on the far post
+    cam = cam16([-6.2, 1.0, 3.6], [-1.8, 0.6, 0.2], foc=1250, cy=600)
+    im = scene3d(cam, [(K, KIT["keeper"], "keeper"), (J, KIT["welbha"], "welbha")], [(b, None)])
+    named(im, u, "DANNY WELBECK", cam, J, "2 LIKES", kit="welbha"); return im
+def s_o_alaves(u, c):
+    """O3: the real moment (press still), Real Madrid 1-2 Alaves, 28 Nov 2026; the call as the referee gave it (BBC Sport)."""
+    im = real_still("fall", u, c.D, z=(1.02, 1.14), focus=(0.42, 0.55)); kicker(im, "REAL MADRID 1-2 ALAVÉS · 28 NOV 2026", u)
+    tw = c.w("sent") - 0.1
+    if u > tw: stamp(im, "SECOND YELLOW: DIVING", u - tw, 1440, 300, size=60, bg=RED, rot=-3, name="red")
+    if u > tw + 0.3: label(im, "88'", 1440, 400, size=44, bg=(14, 17, 22), fg=WHITE, name="min")
+    return im
+FLOOR6 = [("JUDE BELLINGHAM", "bellrm"), ("MATHEUS CUNHA", "cunha"), ("KYLIAN MBAPPÉ", "mbfra"), ("CHRISTIAN PULISIC", "pulusa"), ("EDIN DZEKO", "dzbih"), ("DANNY WELBECK", "welbha")]
+def floor6(i):
+    """The six men as they ended up, each lying where his beat left him (poses from the beats), side by side."""
+    x = -16.0 + 2.3 * i
+    if i == 0: J, _ = bell_lunge(3.0, t_down=1.3); r = J["pelvis"]
+    elif i in (1, 2): J = striker("cunha", TC + 1.5, 0, 0); r = J["pelvis"]
+    elif i == 3: J, _ = drib_at(3.0, t_cut=1.6, slip=True); r = J["pelvis"]
+    elif i == 4: J = oh_at(2.0); r = J["pelvis"]
+    else: J, _ = welbeck_at(2.0); r = J["pelvis"]
+    return {k: v - np.array([r[0] - x, 0, r[2] - (0.4 if i % 2 else -0.4)]) for k, v in J.items()}
+def s_hookq(u, c):
+    """Q1: the hook. All six on the grass in a row; CHEATING? or WHY HE'S ONE OF THE BEST?; your call in the comments."""
+    k = sstep(0, c.D, u); men = [(floor6(i), KIT[kit], kit) for i, (_, kit) in enumerate(FLOOR6)]
+    cam = cam16([-10.0, 3.6 - 0.4 * k, 11.8 - 1.0 * k], [-10.0, 0.1, 0.0], foc=1300 + 100 * k, cy=640)
+    im = scene3d(cam, men)
+    for i, (nm, _) in enumerate(FLOOR6):
+        J = men[i][0]; h = cam.p(J["pelvis"] + np.array([0, 0.9, 0])); d = ImageDraw.Draw(im); f = PX(28); t = nm.split()[-1]; w = d.textlength(t, font=f) + 28
+        y = h[1] - 70 + (0 if i % 2 == 0 else -56); d.rectangle([h[0] - w / 2 + 5, y + 5, h[0] + w / 2 + 5, y + 47], fill=(14, 17, 22))
+        d.rectangle([h[0] - w / 2, y, h[0] + w / 2, y + 42], fill=WHITE if i == 0 else YEL); d.text((h[0] - w / 2 + 14, y + 4), t, font=f, fill=INK)
+        reg("label:tag6:" + t, (h[0] - w / 2, y, h[0] + w / 2, y + 47))
+    tc = c.w("cheating") - 0.1; tr = c.w("reason") - 0.1
+    if u > tc: tifo(im, "CHEATING?", 470, 250, size=76, bg=WHITE, edge=RED, s=pop(u - tc), name="hq1")
+    if u > tr: tifo(im, "OR WHY HE'S ONE OF THE BEST?", 1260, 250, size=60, bg=YEL, edge=GREEN, s=pop(u - tr), name="hq2")
+    tw = c.w("best") - 0.1                                           # on "best": up for 1.7 s+, never a flash
+    if u > tw: stamp(im, "YOUR CALL: COMMENTS", u - tw, W / 2, 820, size=44, bg=RED, name="hq3")
+    illus16(im); return im
+def s_proof(u, c):
+    """PR: part 2's proof in ONE beat: part 1's thumbnail, its views, our subscribers, 64 comments read, every card behind."""
+    im = ground(u, 22); wall_bg(im, 0.05 + 0.5 * sstep(0, c.D, u), dim=150)
+    L = part1_card(780); put_ccard(im, L, u, 110, 215, "thumb"); reg("label:card:thumb", (110, 215, 110 + L.width, 215 + L.height))
+    if u > 0.2: label(im, "PART 1", 190, 258, size=34, bg=RED, fg=WHITE, name="p1")
+    t2 = c.w("two") - 0.05
+    if u > t2: stamp(im, "THIS IS PART 2", u - t2, 1400, 250, size=64, bg=YEL, fg=INK, name="p2")
+    tv = c.w("thirty") - 0.6
+    if u > tv:
+        k = eout(min(1, (u - tv) / 1.0)); n = int(round(VIEWS * k)); panel(im, (1000, 330, 1800, 560))
+        big_text(im, f"{n:,}", 1400, 425, 140, fg=YEL, name="views"); label(im, "VIEWS ON PART 1 · 17 DEC", 1400, 530, size=32, bg=GREEN, fg=WHITE, name="vl")
+    ts = c.w("views") + 0.05
+    if u > ts: label(im, f"OUR CHANNEL: {SUBS:,} SUBSCRIBERS", 1400, 615, size=32, bg=(14, 17, 22), fg=WHITE, name="subs")
+    t64 = c.w("sixty") - 0.1
+    if u > t64:
+        panel(im, (1000, 670, 1800, 850)); big_text(im, f"{min(YT_COUNT, int(YT_COUNT * eout(min(1, (u - t64) / 0.5))))} COMMENTS", 1400, 730, 80, fg=YEL, name="n64")
+        stamp(im, "WE READ EVERY ONE", u - t64 - 0.3, 1400, 810, size=40, bg=GREEN, name="read")
+    srcline(im, "Source: YouTube, 17 Dec 2026"); return im
 
 # ---- YOUR COMMENTS (chapter 2)
 NAMES2 = [("pulisic", "PULISIC", "pulisic"), ("dzeko", "DZEKO", "dzeko"), ("mbappe", "MBAPPÉ", "mbapp"), ("henry", "HENRY", "henry"),
@@ -930,7 +1095,12 @@ def build_list():
         elif isinstance(at, str): t = B.wt(key, at, nth) - pre
         else: t = at
         out.append(dict(start=round(max(0.0, t), 3), fn=fn, key=key, name=name or fn.__name__[2:] + "·" + key, **kw))
-    add("H1", s_hook, at=0.0); add("H2", s_alaves); add("H3", s_notdive); add("P1", s_part1); add("P3", s_wall)
+    # v5 opening: Bellingham x3, then one beat per player (each starts on his name; every beat over 1.2 s), the still, the hook, the proof
+    t_pass = max(1.9, B.wt("H1", "pass") - 0.9); t_tack = max(t_pass + 1.4, B.wt("H1", "tackle") - 0.6)
+    add("H1", s_open_shot, at=0.0); add("H1", s_open_pass, at=t_pass, name="open_pass"); add("H1", s_open_tackle, at=t_tack, name="open_tackle")
+    add("O1", s_o_cunha, at="matheus", pre=0.25)
+    for w_, fn in (("kylian", s_o_mbappe), ("christian", s_o_pulisic), ("edin", s_o_dzeko), ("danny", s_o_welbeck)): add("O2", fn, at=w_)
+    add("O3", s_o_alaves); add("Q1", s_hookq); add("PR", s_proof)
     add("C1", s_names2); add("C3", s_welbeck); add("C4", s_bell_comment2); add("C5", s_reply); add("C6", s_noticed); add("C7", s_metoo); add("L05", s_question)
     add("L06", s_numbers); add("L07", s_recap3d); add("L08", s_forward); add("E1", s_explain); add("L09", s_landing); add("L10", s_dot)
     add("L13", s_three); add("L14", s_safe); add("L15", s_allin)

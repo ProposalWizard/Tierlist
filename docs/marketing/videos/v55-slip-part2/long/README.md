@@ -14,6 +14,30 @@ chapter bar, Tifo captions with the spoken word in green. Media lives in `.recor
 | 4 picture | `python3 build55.py --picture --procs 4` | `picture.mp4`, rendered per chapter and cached |
 | 5 sound | `python3 mix55.py --mux --name knowitball-v55-slip2-long-v3.mp4` | voice + one music bed 14.5 dB under, no sound effects, -14 LUFS |
 
+## v5 (18 Dec 2026): a new opening, the guide voice again
+
+Harry on v4: *"the voice sucks and the first 30 seconds of the video sucks"*. Then, on the plan: *"what u said is the changes but i'd also
+then back that up with showing the other players in 3d doing the same and then asking a general open question like is this technique
+really that good? or smth more interesting"*.
+- **Voice:** NOT the clone. The guide voice (vo55.py default, ElevenLabs Axell, as v3.1) reads every line, so Harry can judge the picture
+  and then record the whole voiceover himself from `prompter/teleprompter.html` (64 lines, about 958 words).
+- **Opening (0:00-0:29), script keys H1, O1, O2, O3, Q1, PR:** Bellingham down three times in 3D (shot, pass, slide tackle) under the title
+  question; Cunha (part 1) and the four players the comments named (Mbappé, Pulisic, Dzeko, Welbeck), one 3D beat each with a name tag;
+  the real Alavés still; the hook question ("So is it cheating, or the reason he's one of the best players in the world?") over all six
+  men on the grass; then part 2's proof in ONE beat. H2, H3 and P1-P4 are cut. Everything after 0:29 is v3.1's lines and picture.
+- Files: v3.1 and v4 are not touched. Guide lines in `.recordings/v55-slip2/vo_v5/` (v3.1's lines linked in, only the 5 new ones made),
+  everything else in `.recordings/v55-slip2/v5/`.
+```
+python3 vo55.py /home/user/Tierlist/.recordings/v55-slip2/vo_v5      # only missing keys are made (delete Lnn.json to remake one)
+python3 timings55.py --v5                                             # 0.25 s beat after each name in O2 (every 3D beat over 1.2 s)
+export V55_RUN=/home/user/Tierlist/.recordings/v55-slip2/v5
+python3 build55.py --cuts && python3 mix55.py
+python3 build55.py --final $V55_RUN/mix.wav ../../../../../.recordings/v55-slip2/knowitball-v55-slip2-long-v5.mp4 --procs 4
+```
+`--final` renders in one pass with the sound, no sections or picture.mp4: about half the disk (the disk had 2.1 GB free on 18 Dec).
+`split_take.py` now reads its line list from `../script.md`, and turns numbers whisper writes as digits ("235,000", "64") back into words,
+so the PR line matches (0.95, was 0.65). `drop_in.py` writes to `.recordings/v55-slip2/harry_run/`, never over another cut.
+
 ## v4 (18 Dec 2026): Harry's ElevenLabs voice CLONE reads every line
 
 Harry: "no I meant use 2 for the full bellingham video" (2 = the clone on eleven_multilingual_v2; RUL-KIB-019, knowitball-explainer §8b rule 21).
@@ -38,7 +62,7 @@ Same gaps as v3.1 (0.36 s, 0.5 after a question, 1.45 at a chapter, the comment-
 **Harry does 3 things:**
 1. Open the teleprompter: https://htmlpreview.github.io/?https://github.com/ProposalWizard/Tierlist/blob/Harry/docs/marketing/videos/v55-slip-part2/long/prompter/teleprompter.html
    (or download `prompter/teleprompter.html` and open it in a browser). Space starts and stops it; arrow keys change speed.
-2. Record ALL 65 lines in ONE take, any mic or phone, a quiet room. About 973 words: 7-8 minutes of reading (17 Dec script: the comments version).
+2. Record ALL 64 lines in ONE take, any mic or phone, a quiet room. About 958 words: 7-8 minutes of reading (18 Dec script: the v5 opening).
    Leave a 1-second gap between lines. Fluffed one? Pause, say the WHOLE line again; the last good reading is kept.
    Say the eight names (line C2) clearly: "Pulisic. Dzeko. Mbappé. Henry. Nuno Gomes. Mané. Mount. Højlund." with a beat between each.
 3. Send the file to the chat (or Drive / Frame.io) and say "v55 take is in".
@@ -50,7 +74,7 @@ his reading, renders, mixes, and prints the new chapters for `../upload.md`. Out
 lines found, no two lines share audio. Lines whisper can't read are cut from the gap between their neighbours and
 flagged CHECK BY EAR.
 
-**Fallback:** if there is no take in time, post `knowitball-v55-slip2-long-v3.mp4` (the AI guide voice, the comments version, 17 Dec). v2 (3:53) is the older script.
+**Fallback:** if there is no take in time, post `knowitball-v55-slip2-long-v5.mp4` (the AI guide voice, the v5 opening, 18 Dec). v3.1 has the old opening.
 
 The old manual steps still work: `split_take.py <take>`, then `timings55.py .recordings/v55-slip2/harry`, then build steps 4-5.
 To go back to the guide voice: `python3 timings55.py` (no folder), then steps 4-5.

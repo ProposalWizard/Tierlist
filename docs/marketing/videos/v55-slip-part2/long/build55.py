@@ -12,6 +12,8 @@ no whooshes; nothing on screen under 1.2 s (--cuts checks it); captions on every
   python3 build55.py --check [--step 3]     # the overlap check (captions, faces, labels, bar)
   python3 build55.py --picture [--procs 4]  # render by chapter, cached: unchanged chapters are not re-rendered
   V55_RUN=.recordings/v55-slip2/v4 python3 build55.py ...   # v4: the clone voice's timings; sections + picture.mp4 go to v4/
+  python3 build55.py --final <mix.wav> <out.mp4> [--procs 4] # low disk (v5, 18 Dec: 2.1 GB free): ONE pass, frames + the mix straight
+                                                             # into the final mp4; no sections, no picture.mp4 (half the disk of the cached path)
 Frames never touch the disk (piped into ffmpeg). Media lives in .recordings/v55-slip2/, never in git."""
 import hashlib, inspect, json, math, os, subprocess, sys
 from multiprocessing import Pool
@@ -300,3 +302,14 @@ if __name__ == "__main__":
                 for b, ts in d_.items(): print(f"    {b}: {len(ts)} frames, {ts[0]}..{ts[-1]} s")
         print(f"CHECKED {sum(e[0] for e in per.values())} frames (every {step}th): {sum(e[1] for e in per.values())} with problems"); sys.exit()
     if "--picture" in ARGS: picture(int(_arg("--procs", "4")))
+    if "--final" in ARGS:
+        mixf, outf = ARGS[ARGS.index("--final") + 1], ARGS[ARGS.index("--final") + 2]; N = int(round(TOTAL * FPS)); procs = int(_arg("--procs", "4"))
+        cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", mixf,
+               "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-g", "60",
+               "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-shortest", "-movflags", "+faststart", outf + ".part.mp4"]
+        p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+        with Pool(procs) as pool:
+            for n, by in enumerate(pool.imap(render_frame, range(N), chunksize=3)):
+                p.stdin.write(by)
+                if n % 600 == 0: print(f"   frame {n}/{N}", flush=True)
+        p.stdin.close(); p.wait(); os.replace(outf + ".part.mp4", outf); print("final ->", outf)
