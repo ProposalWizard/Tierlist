@@ -1,0 +1,114 @@
+{
+ "title": "SQUAD VALUE",
+ "sub": "Starting XI",
+ "hook": [
+  "WHICH XI IS",
+  "WORTH MORE?"
+ ],
+ "bg": "#96d48c",
+ "headNorm": true,
+ "home": {
+  "name": "Chelsea",
+  "espn": 363,
+  "fill": "#6f9be0",
+  "block": "#0a2a6b",
+  "ink": "#08204f"
+ },
+ "away": {
+  "name": "Aston Villa",
+  "espn": 362,
+  "fill": "#9a2a52",
+  "block": "#5b0f2c",
+  "ink": "#ffffff"
+ },
+ "rows": [
+  {
+   "home": "Welbeck",
+   "homeM": 2,
+   "homeId": 186146,
+   "away": "Jackson",
+   "awayM": 60,
+   "awayId": 259197
+  },
+  {
+   "home": "Neto",
+   "homeM": 70,
+   "homeId": 238616,
+   "away": "Mbaye",
+   "awayM": 60,
+   "awayId": 74449
+  },
+  {
+   "home": "Rogers",
+   "homeM": 105,
+   "homeId": 260247,
+   "away": "Manzambi",
+   "awayM": 85,
+   "awayId": 276694
+  },
+  {
+   "home": "Palmer",
+   "homeM": 128,
+   "homeId": 257534,
+   "away": "McGinn",
+   "awayM": 16,
+   "awayId": 210881
+  },
+  {
+   "home": "Lavia",
+   "homeM": 55,
+   "homeId": 263620,
+   "away": "João Gomes",
+   "awayM": 40,
+   "awayId": 273463
+  },
+  {
+   "home": "Caicedo",
+   "homeM": 125,
+   "homeId": 256079,
+   "away": "Kamara",
+   "awayM": 72,
+   "awayId": 236987
+  },
+  {
+   "home": "Palestra",
+   "homeM": 47,
+   "homeId": 278339,
+   "away": "Cash",
+   "awayM": 22,
+   "awayId": 227174
+  },
+  {
+   "home": "Acheampong",
+   "homeM": 60,
+   "homeId": 71651,
+   "away": "Harwood-Bellis",
+   "awayM": 25,
+   "awayId": 252793
+  },
+  {
+   "home": "Fofana",
+   "homeM": 65,
+   "homeId": 248695,
+   "away": "Pau Torres",
+   "awayM": 30,
+   "awayId": 241464
+  },
+  {
+   "home": "Chavarría",
+   "homeM": 24,
+   "homeId": 258371,
+   "away": "Maatsen",
+   "awayM": 39,
+   "awayId": 248465
+  },
+  {
+   "home": "Martínez",
+   "homeM": 9,
+   "homeId": 202811,
+   "away": "Suzuki",
+   "awayM": 68,
+   "awayId": 255981
+  }
+ ]
+}

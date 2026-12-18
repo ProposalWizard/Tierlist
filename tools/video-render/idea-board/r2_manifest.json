@@ -1416,15 +1416,27 @@
   "ok": true
  },
  "board/b-squad-arsenal-manutd.mp4": {
-  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-squad-arsenal-manutd-d7444a.mp4",
-  "bytes": 3254534,
-  "sha256": "90859df0ff8dd15e",
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-squad-arsenal-manutd-45fe08.mp4",
+  "bytes": 3305670,
+  "sha256": "6e7d95481a776a81",
+  "ok": true
+ },
+ "board/b-squad-chelsea-astonvilla.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-squad-chelsea-astonvilla-0b2a27.mp4",
+  "bytes": 3314539,
+  "sha256": "476037d58411b2d5",
   "ok": true
  },
  "thumbnails/thumb_squad_arsenal_manutd.jpg": {
-  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/thumb_squad_arsenal_manutd-38e723.jpg",
-  "bytes": 304836,
-  "sha256": "d00025217e171840",
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/thumb_squad_arsenal_manutd-834712.jpg",
+  "bytes": 318408,
+  "sha256": "673eb024a1ca53bf",
+  "ok": true
+ },
+ "thumbnails/thumb_squad_chelsea_astonvilla.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/thumb_squad_chelsea_astonvilla-a8f844.jpg",
+  "bytes": 317821,
+  "sha256": "c22fd312e2347f9e",
   "ok": true
  }
 }

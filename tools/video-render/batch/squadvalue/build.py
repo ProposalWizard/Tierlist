@@ -68,7 +68,8 @@ def background():
     for i in range(11):   # the empty bar for every row (drawn once)
         y = yc(i); lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         ImageDraw.Draw(lay).rounded_rectangle([X0, y - BH, X1, y + BH], radius=14, fill=EMPTY); im.alpha_composite(lay)
-    d.text((W / 2, H - 80), "K N O W I T B A L L", font=INT(26, "Bold"), fill=INK, anchor="mm")
+    lg = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../ucl/brand.png")).convert("RGBA")   # the real Knowitball logo, same as the other videos
+    lg = lg.resize((int(lg.width * 96 / lg.height), 96), Image.LANCZOS); im.alpha_composite(lg, (int(W / 2 - lg.width / 2), H - 80 - 48))
     return im
 BASE = background(); BASE_FG = BASE
 def grid_layer():
