@@ -5,7 +5,9 @@ voice (Harry's recording) re-times the whole video.
   python3 timings.py <folder>             # Harry's voice: <folder>/L01.wav ... L35.wav (wav/mp3/m4a), faster_whisper word times
   python3 timings.py --harry              # v5: Harry's facecam recording, the takes in harry_takes.py (cut on silence,
                                           # long pauses closed, cleaned, room tone under the gaps, same loudness as v4's voice)
--> .recordings/v56-mbappe-chop/timings.json + voice.wav (48 kHz mono)"""
+  python3 timings.py --clone              # v7: Harry's ElevenLabs voice clone (vo.py --clone) for every line, his REAL L38 facecam
+                                          # line cut from v6's voice (lip sync); clone EQ/level matched to his v6 voice chain
+-> .recordings/v56-mbappe-chop/timings.json + voice.wav (48 kHz mono); --clone writes to .recordings/v56-mbappe-chop/v7/ (V56_RUN)"""
 import json, os, re, subprocess, sys
 import numpy as np, soundfile as sf
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -26,9 +28,9 @@ def trim(x, thr_db=-42):
     if not len(on): return x, 0.0
     a = max(0, on[0] * hop - int(0.04 * SR)); b = min(len(x), (on[-1] + 1) * hop + int(0.04 * SR)); return x[a:b], a / SR
 
-def words_eleven(key, text, off):
+def words_eleven(key, text, off, vo="vo"):
     """Word times from ElevenLabs' character alignment; the caption words are the script's words (same count)."""
-    d = json.load(open(f"{REC}/vo/{key}.json")); al = d["alignment"]; ch = al["characters"]; st = al["character_start_times_seconds"]; en = al["character_end_times_seconds"]
+    d = json.load(open(f"{REC}/{vo}/{key}.json")); al = d["alignment"]; ch = al["characters"]; st = al["character_start_times_seconds"]; en = al["character_end_times_seconds"]
     spans, cur = [], None
     for c, a, b in zip(ch, st, en):
         if c.isspace():
@@ -192,6 +194,67 @@ def harry():
     json.dump(dict(lines=out, total=round(len(v) / SR, 3), source="Harry, mb-facecam (harry_takes.py)", face=HT.FACE), open(REC + "/timings.json", "w"), indent=1)
     print(f"{len(out)} lines, total {len(v) / SR:.1f} s, voice {lu:.1f} -> {V4_LUFS} LUFS -> {REC}/timings.json")
 
+# ================================================================== v7: Harry's voice CLONE (ElevenLabs IVC, multilingual_v2)
+RUN7 = REC + "/v7"
+V6_TJ, V6_VOICE = REC + "/timings_v6.json", REC + "/voice.wav"     # v6 (his real voice): read only, never written here
+def _lufs(v):
+    p = RUN7 + "/_lufs.wav"; sf.write(p, v, SR, subtype="FLOAT")
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", p, "-af", "ebur128=framelog=quiet", "-f", "null", "-"], capture_output=True, text=True).stderr
+    os.remove(p); return float([l for l in r.splitlines() if l.strip().startswith("I:")][-1].split()[1])
+def _speech(v, rel=-30):
+    hop = int(0.02 * SR); n = len(v) // hop; fr = v[: n * hop].reshape(n, hop); e = 20 * np.log10(np.sqrt((fr ** 2).mean(1)) + 1e-9)
+    return fr[e > e.max() + rel].ravel()
+def _ltas(x):
+    from scipy.signal import welch
+    f, p = welch(x, SR, nperseg=4096); return f, 10 * np.log10(p + 1e-14)
+def eq_match(clone_sp, harry_sp):
+    """A smooth EQ (1/3 octave, clipped to +-6 dB, 70 Hz-12 kHz) that gives the clone his v6 voice's long-term tone."""
+    from scipy.signal import firwin2
+    f, a = _ltas(clone_sp); _, b = _ltas(harry_sp); d = b - a
+    cs = np.zeros_like(d)
+    for i, fc in enumerate(f):
+        m = (f >= fc / 2 ** (1 / 6)) & (f <= fc * 2 ** (1 / 6)) if fc > 0 else (f < 20); cs[i] = d[m].mean()
+    band = (f >= 70) & (f <= 12000); ref = np.average(cs[band], weights=1 / np.maximum(f[band], 70))   # level-neutral (loudness is set after)
+    g = np.clip(cs - ref, -6, 6); g[f < 70] = g[band][0]; g[f > 12000] = g[band][-1]
+    taps = firwin2(2047, f / (SR / 2), 10 ** (g / 20)); return taps, f, g
+def clone():
+    from scipy.signal import fftconvolve
+    os.makedirs(RUN7, exist_ok=True)
+    tj6 = json.load(open(V6_TJ)); v6, _ = sf.read(V6_VOICE, dtype="float32"); l38 = [l for l in tj6["lines"] if l["key"] == "L38"][0]
+    a38, b38 = int(l38["start"] * SR), int((l38["start"] + l38["dur"]) * SR)
+    real38 = v6[a38:b38].copy(); tail = v6[b38: b38 + int((END_SCREEN + 0.12) * SR)].copy()        # his line + his own room after it
+    room = tail[int(1.0 * SR):]                                                                     # his room tone (well after his last word)
+    harry_sp = _speech(v6[: a38])                                                                   # his v6 voice, the lines before L38
+    xs = {k: trim(load(f"{REC}/vo_clone/{k}.mp3"))  for k, _, _ in L if k != "L38"}
+    taps, f, g = eq_match(_speech(np.concatenate([x for x, _ in xs.values()])), harry_sp)
+    print("EQ to his v6 tone (dB):", " ".join(f"{int(fc)}Hz {g[np.argmin(abs(f - fc))]:+.1f}" for fc in (100, 200, 400, 800, 1600, 3200, 6400, 10000)))
+    out, voice, T = [], [np.zeros(int(LEAD * SR), np.float32)], LEAD
+    for i, (key, chap, text) in enumerate(L):
+        if i:
+            g_ = GAP_CHAPTER if chap != L[i - 1][1] else GAP
+            g_ += PAUSE.get(key, 0.0) + (0.15 if i == len(L) - 1 else 0.0)                          # same beats as v6
+            voice.append(np.zeros(int(g_ * SR), np.float32)); T += g_
+        if key == "L38":
+            x = real38; dt = T - l38["start"]
+            out.append(dict(l38, start=round(T, 3), src=[[pa, pb, round(t0 + dt, 3)] for pa, pb, t0 in l38["src"]], voice="Harry (real, facecam)"))
+        else:
+            x, off = xs[key]; x = fftconvolve(x, taps)[1023: 1023 + len(x)].astype(np.float32)
+            f_ = int(0.006 * SR); x[:f_] *= np.linspace(0, 1, f_); x[-f_:] *= np.linspace(1, 0, f_)
+            ws = words_eleven(key, text, off, vo="vo_clone")
+            out.append(dict(key=key, chapter=chap, text=text, start=round(T, 3), dur=round(len(x) / SR, 3), words=[[w, round(a, 3), round(b, 3)] for w, a, b in ws], voice="clone"))
+        voice.append(x.astype(np.float32)); T += len(x) / SR
+    voice.append(tail); T += len(tail) / SR
+    # level: the clone lines to his v6 voice's loudness (the lines before L38); L38 and his room tail stay exactly as in v6
+    v = np.concatenate(voice).astype(np.float32); s38 = int([l for l in out if l["key"] == "L38"][0]["start"] * SR)
+    gc = 10 ** ((_lufs(v6[: a38]) - _lufs(v[: s38])) / 20); v[: s38] *= gc
+    bed = np.resize(room, s38) * np.r_[np.ones(s38 - int(0.3 * SR)), np.linspace(1, 0, int(0.3 * SR))]   # his room tone under the clone,
+    v[: s38] += bed.astype(np.float32)                                                                        # so the floor doesn't jump at L38
+    v = v / max(1.0, np.abs(v).max() / 0.97); sf.write(RUN7 + "/voice.wav", v, SR)
+    json.dump(dict(lines=out, total=round(len(v) / SR, 3), source="Harry's ElevenLabs clone (vo_clone) + his real L38", face=tj6.get("face")),
+              open(RUN7 + "/timings.json", "w"), indent=1)
+    print(f"{len(out)} lines, total {len(v) / SR:.1f} s (v6 {tj6['total']:.1f}), clone gain {20 * np.log10(gc):+.1f} dB, voice {_lufs(v):.1f} LUFS -> {RUN7}/timings.json")
+
 if __name__ == "__main__":
-    if "--harry" in sys.argv: harry()
+    if "--clone" in sys.argv: clone()
+    elif "--harry" in sys.argv: harry()
     else: main()

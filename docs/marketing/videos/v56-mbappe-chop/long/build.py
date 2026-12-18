@@ -41,7 +41,8 @@ REC = "/home/user/Tierlist/.recordings/v56-mbappe-chop"
 SCR = "/tmp/claude-0/-home-user/85a6ee5b-2dbc-5959-9ee1-2336d970dacf/scratchpad/v56"
 ARGS = sys.argv[1:]
 def arg(n, d=None): return ARGS[ARGS.index(n) + 1] if n in ARGS and ARGS.index(n) + 1 < len(ARGS) else d
-TJ = json.load(open(REC + "/timings.json")); LINES = TJ["lines"]; LB = {r["key"]: r for r in LINES}; TOTAL = TJ["total"]
+RUN = os.environ.get("V56_RUN", REC)              # v7: V56_RUN=.recordings/v56-mbappe-chop/v7 (the clone voice) keeps v6's files untouched
+TJ = json.load(open(RUN + "/timings.json")); LINES = TJ["lines"]; LB = {r["key"]: r for r in LINES}; TOTAL = TJ["total"]
 def S(k): return LB[k]["start"]
 def E(k): return LB[k]["start"] + LB[k]["dur"]
 def _nw(x): return "".join(c for c in x.lower() if c.isalnum())
@@ -1554,15 +1555,15 @@ def scene_jobs():
         jobs.append((sc["name"], f0, f1, key))
     return jobs
 def picture(procs=4):
-    parts = scene_cache.render_scenes(scene_jobs(), frame, REC + "/scenes", fps=FPS, size=(W, H), procs=procs, from_scratch="--from-scratch" in ARGS, sec_per_frame=0.25)
-    lst = REC + "/scenes/list.txt"; open(lst, "w").write("".join(f"file '{p}'\n" for p in parts))
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", REC + "/picture.mp4"], check=True)
-    print(REC + "/picture.mp4")
+    parts = scene_cache.render_scenes(scene_jobs(), frame, RUN + "/scenes", fps=FPS, size=(W, H), procs=procs, from_scratch="--from-scratch" in ARGS, sec_per_frame=0.25)
+    lst = RUN + "/scenes/list.txt"; open(lst, "w").write("".join(f"file '{p}'\n" for p in parts))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", RUN + "/picture.mp4"], check=True)
+    print(RUN + "/picture.mp4")
 def seed_from(mp4):
     """One-off: cut an existing full render made from THIS code into the per-scene cache (no redraw)."""
-    os.makedirs(REC + "/scenes", exist_ok=True)
+    os.makedirs(RUN + "/scenes", exist_ok=True)
     for name, f0, f1, key in scene_jobs():
-        out = f"{REC}/scenes/{f0:06d}_{name}_{key}.mp4"
+        out = f"{RUN}/scenes/{f0:06d}_{name}_{key}.mp4"
         if f1 > f0 and not os.path.exists(out):
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", mp4, "-vf", f"trim=start_frame={f0}:end_frame={f1},setpts=PTS-STARTPTS", "-an",
                             "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", out], check=True); print("seeded", os.path.basename(out))
@@ -1596,8 +1597,8 @@ if __name__ == "__main__":
             fn = f"{SCR}/clip_{nm}_{pg // per + 1}.jpg"; S_.save(fn, quality=85); print(fn)
     if "--list" in ARGS: listing(); print("POV", round(POV_IN, 2), round(T9C, 2), round(T9G, 2), round(POV_OUT, 2), "wipes", {SC[k]["name"]: round(v[0], 2) for k, v in WIPE_AT.items()})
     if "--events" in ARGS:
-        json.dump(sorted(SFXEV), open(REC + "/sfx_events.json", "w"), indent=0); print(len(SFXEV), "sound cues ->", REC + "/sfx_events.json")
-        json.dump(AMB, open(REC + "/amb.json", "w")); print(len(AMB), "crowd spans ->", REC + "/amb.json")
+        json.dump(sorted(SFXEV), open(RUN + "/sfx_events.json", "w"), indent=0); print(len(SFXEV), "sound cues ->", RUN + "/sfx_events.json")
+        json.dump(AMB, open(RUN + "/amb.json", "w")); print(len(AMB), "crowd spans ->", RUN + "/amb.json")
     if "--still" in ARGS:
         for a in ARGS[ARGS.index("--still") + 1:]:
             try: t = float(a)

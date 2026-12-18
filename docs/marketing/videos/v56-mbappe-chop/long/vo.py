@@ -4,13 +4,19 @@ The key comes from ELEVENLABS_API_KEY and is never printed.
 
   python3 vo.py            -> .recordings/v56-mbappe-chop/vo/Lnn.mp3 + Lnn.json (alignment), then a faster_whisper check
   python3 vo.py --check    -> only the check. Delete Lnn.json to remake one line.
+  python3 vo.py --clone    -> v7: Harry's ElevenLabs voice CLONE (Instant Voice Clone, 18 Dec 2026) for every line but L38 (his real
+                              facecam line stays) -> .recordings/v56-mbappe-chop/vo_clone/. Harry heard the test: eleven_multilingual_v2
+                              "really close to my voice"; eleven_v3 "MILES off" (never v3). Same settings as the approved test.
 Rules (knowitball-explainer §6): eleven_multilingual_v2, speed 1.02 for the long guide, close to a human read (the last line 0.95), no atempo."""
 import base64, json, os, re, subprocess, sys, difflib, urllib.request
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 REC = "/home/user/Tierlist/.recordings/v56-mbappe-chop"
-OUT = REC + "/vo"; VOICE = "2mltbVQP21Fq8XgIfRQJ"; os.makedirs(OUT, exist_ok=True)
+CLONE = "--clone" in sys.argv
+OUT = REC + ("/vo_clone" if CLONE else "/vo"); VOICE = "ISo8kyWKQQ06muEuLa7A" if CLONE else "2mltbVQP21Fq8XgIfRQJ"; os.makedirs(OUT, exist_ok=True)
 L = json.load(open(HERE + "/lines.json"))
+if CLONE: L = [l for l in L if l[0] != "L38"]          # L38 = Harry on camera, his real voice (lip sync)
+CLONE_SET = {"stability": 0.45, "similarity_boost": 0.85, "style": 0.2, "use_speaker_boost": True, "speed": 1.05}
 # respellings for the voice only (one word for one word, so the caption words still line up)
 SAY = {"Joško": "Yoshko"}
 def spoken(t):
@@ -22,8 +28,8 @@ def make():
         f = f"{OUT}/{key}.json"
         if os.path.exists(f): continue
         sp = spoken(text); speed = 0.95 if i == len(L) - 1 else 1.02
-        body = json.dumps({"text": sp, "model_id": "eleven_multilingual_v2",
-            "voice_settings": {"stability": 0.45, "similarity_boost": 0.8, "style": 0.25, "use_speaker_boost": True, "speed": speed}}).encode()
+        vs = CLONE_SET if CLONE else {"stability": 0.45, "similarity_boost": 0.8, "style": 0.25, "use_speaker_boost": True, "speed": speed}
+        body = json.dumps({"text": sp, "model_id": "eleven_multilingual_v2", "voice_settings": vs}).encode()
         rq = urllib.request.Request(f"https://api.elevenlabs.io/v1/text-to-speech/{VOICE}/with-timestamps?output_format=mp3_44100_192", data=body,
                                     headers={"xi-api-key": os.environ["ELEVENLABS_API_KEY"], "Content-Type": "application/json"})
         d = json.loads(urllib.request.urlopen(rq, timeout=180).read())
