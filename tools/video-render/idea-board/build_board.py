@@ -1,12 +1,19 @@
 # Builds index.html (the Video Board artifact) from ideas.json. Statuses: "idea" | "confirmed"; finished videos go in "done".
 # Mikey confirms an idea -> change its status to "confirmed"; he confirms a video is done -> move it to "done" with its clip.
-import json,html
+import json,html,os
+MAN=json.load(open('r2_manifest.json')) if os.path.exists('r2_manifest.json') else {}
+def full(d):
+    m=MAN.get('board/'+os.path.basename(d['video']));return m['url'] if m else None
+def dlv(d):
+    u=full(d)
+    if u:return f'<a class="fq" href="{u}" target="_blank" rel="noopener">Download full quality</a>'
+    return f'<button class="dl" data-src="{d["video"]}" data-name="{html.escape(d["title"])}.mp4">Download video</button>'
 D=json.load(open('ideas.json'));I=D['ideas'];done=D['done'];made=D.get('made',[]);upl=D.get('uploaded',[]);photos=D.get('photos',[]);types=D.get('types',[])
 conf=[i for i in I if i['status']=='confirmed'];idea=[i for i in I if i['status']=='idea']
 e=html.escape
 def card(i,tag):return f'<li class="card"><span class="n">{i["n"]}</span><div><b>{e(i["title"])}</b><p>{e(i["line"])}</p></div></li>'
 def chip(d):return f'<em class="tg">{e(d["tag"])}</em>' if d.get('tag') else ''
-def tile(d):return f'''<article class="vid" data-k="{d["video"]}"><div class="vt"><b>{e(d["title"])}</b><span>{e(d["len"])}</span>{chip(d)}</div><div class="pl"><video controls playsinline preload="metadata" poster="{d["thumb"]}"><source src="{d["video"]}" type="video/mp4"></video></div><div class="th"><img src="{d["thumb"]}" alt="Thumbnail" data-zoom><span>Thumbnail<br><small>tap to zoom</small></span><button class="mv">Move to…</button><button class="dl" data-src="{d["video"]}" data-name="{e(d["title"])}.mp4">Download video</button><button class="dl" data-src="{d["thumb"]}" data-name="{e(d["title"])} thumbnail.jpg">Download thumbnail</button></div></article>'''
+def tile(d):return f'''<article class="vid" data-k="{d["video"]}"><div class="vt"><b>{e(d["title"])}</b><span>{e(d["len"])}</span>{chip(d)}</div><div class="pl"><video controls playsinline preload="metadata" poster="{d["thumb"]}"><source src="{d["video"]}" type="video/mp4"></video></div><div class="th"><img src="{d["thumb"]}" alt="Thumbnail" data-zoom><span>Thumbnail<br><small>tap to zoom</small></span><button class="mv">Move to…</button>{dlv(d)}<button class="dl" data-src="{d["thumb"]}" data-name="{e(d["title"])} thumbnail.jpg">Download thumbnail</button></div></article>'''
 def ptile(d):
     on=' checked' if d.get('ticked') else ''
     return f'<article class="vid ph{" tk" if d.get("ticked") else ""}" data-k="{d["img"]}"><div class="vt"><b>{e(d["title"])}</b><span>{e(d["len"])}</span></div><div class="pl"><img src="{d["img"]}" alt="Photo" data-zoom></div><div class="th"><label class="tick"><input type="checkbox"{on}><span>Uploaded or scheduled</span></label><button class="dl" data-src="{d["img"]}" data-name="{d["img"].split("/")[-1]}">Download</button></div></article>'
@@ -21,7 +28,7 @@ ii=f'<ol class="list">{"".join(card(i,"i") for i in idea)}</ol>' if idea else '<
 VID={x['video']:x for x in done+made+upl}
 STAR='<span class="star" title="Perfected: ready to make again with new data">&#9733;</span>'
 def vtile(v):
-    d=VID[v];return f'<article class="vid tv"><div class="vt"><b>{e(d["title"])}</b><span>{e(d["len"])}</span></div><div class="pl"><video controls playsinline preload="none" poster="{d["thumb"]}"><source src="{d["video"]}" type="video/mp4"></video></div><div class="th"><button class="dl" data-src="{d["video"]}" data-name="{e(d["title"])}.mp4">Download video</button></div></article>'
+    d=VID[v];return f'<article class="vid tv"><div class="vt"><b>{e(d["title"])}</b><span>{e(d["len"])}</span></div><div class="pl"><video controls playsinline preload="none" poster="{d["thumb"]}"><source src="{d["video"]}" type="video/mp4"></video></div><div class="th">{dlv(d)}</div></article>'
 def cat(u):
     b=''.join(f'<li class="ok">{e(x)}</li>' for x in u['built'])+''.join(f'<li class="no">{e(x)} <em>not built yet</em></li>' for x in u['todo'])
     vids=u.get('videos',[]);vh=f'<div class="grid tvg">{"".join(vtile(v) for v in vids)}</div>' if vids else ''
@@ -57,7 +64,7 @@ h1{{font-size:28px;margin:0;letter-spacing:-.5px}}h2{{font-size:13px;letter-spac
 .grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}}
 .vid{{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0;display:flex;flex-direction:column}}video{{display:block;width:100%;aspect-ratio:9/16;object-fit:contain;background:#000}}video:fullscreen{{object-fit:contain;width:100%;height:100%}}video:-webkit-full-screen{{object-fit:contain}}
 .pl{{position:relative}}.pb{{position:absolute;inset:0;margin:auto;width:56px;height:56px;border-radius:50%;border:0;background:rgba(29,18,80,.8);color:#fff;font-size:22px;cursor:pointer}}.pl.on .pb{{opacity:0}}.bar{{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.3)}}.bar i{{display:block;height:100%;width:0;background:#ffd65a}}.fs{{position:absolute;right:6px;top:6px;width:32px;height:32px;border-radius:8px;border:0;background:rgba(29,18,80,.7);color:#fff;font-size:18px;cursor:pointer}}
-.th{{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 8px;border-top:1px solid var(--line);color:var(--mut);font-size:11px}}.th img{{width:30px;height:53px;object-fit:cover;border-radius:4px;cursor:zoom-in}}.th span{{flex:1;line-height:1.2}}.th small{{font-size:10px}}.th .dl{{font-family:inherit;background:none;cursor:pointer;flex:1 1 100%;text-align:center;color:var(--ink);font-weight:700;font-size:11px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;text-decoration:none}}
+.th{{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 8px;border-top:1px solid var(--line);color:var(--mut);font-size:11px}}.th img{{width:30px;height:53px;object-fit:cover;border-radius:4px;cursor:zoom-in}}.th span{{flex:1;line-height:1.2}}.th small{{font-size:10px}}.th .fq{{display:block;font-family:inherit;flex:1 1 100%;text-align:center;color:var(--ink);font-weight:700;font-size:11px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;text-decoration:none}}.th .dl{{font-family:inherit;background:none;cursor:pointer;flex:1 1 100%;text-align:center;color:var(--ink);font-weight:700;font-size:11px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;text-decoration:none}}
 #lb{{position:fixed;inset:0;background:rgba(10,6,30,.92);display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out}}#lb.on{{display:flex}}#lb img{{max-width:96vw;max-height:94vh;border-radius:10px}}
 .vt{{padding:6px 8px;display:flex;flex-direction:column;gap:1px;min-height:46px}}.vt b{{font-size:11px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}.vt span{{font-size:10px;color:var(--mut)}}
 .list{{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:6px}}
