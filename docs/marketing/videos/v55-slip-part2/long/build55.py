@@ -127,6 +127,7 @@ SUBS = [(("two", "hundred", "and", "thirty", "five", "thousand"), "235,000"), ((
         (("may", "twenty", "first,", "two", "thousand", "and", "eight."), "21 May 2008."), (("six", "five,"), "6-5,"), (("four", "all."), "4-4."),
         (("angle", "velocity", "trade", "off."), "angle-velocity trade-off."), (("one", "all."), "1-1.")]
 CAP_SIZE, CAP_W, CAP_Y = 46, 1440, (904, 966)
+CAP_BREAK = {("O2", "Kylian")}     # v5: start a new caption block on his name, so the name never shows before his face (Cunha is on screen until "Kylian")
 def _cap_words(k):
     ws = L[k]["words"]; out = []; j = 0
     while j < len(ws):
@@ -142,6 +143,7 @@ def cap_blocks(k):
     if k in _CAPB: return _CAPB[k]
     m = ImageDraw.Draw(Image.new("L", (1, 1))); f = PX(CAP_SIZE); lines, cur = [], []
     for wd, t in _cap_words(k):
+        if cur and (k, wd) in CAP_BREAK: lines.append(cur); cur = []; lines[-1].append(("", -1))   # a forced block break
         trial = " ".join(x for x, _ in cur + [(wd, t)])
         if cur and m.textlength(trial, font=f) > CAP_W: lines.append(cur); cur = []
         cur.append((wd, t)); full = m.textlength(" ".join(x for x, _ in cur), font=f)
@@ -149,8 +151,10 @@ def cap_blocks(k):
     if cur: lines.append(cur)
     blocks, b = [], []
     for ln in lines:
+        brk = ln and ln[-1] == ("", -1)
+        if brk: ln = ln[:-1]
         b.append(ln)
-        if len(b) == 2 or ln[-1][0][-1] in ".?!": blocks.append(b); b = []
+        if brk or len(b) == 2 or ln[-1][0][-1] in ".?!": blocks.append(b); b = []
     if b: blocks.append(b)
     _CAPB[k] = blocks; return blocks
 def line_at(T):

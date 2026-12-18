@@ -34,6 +34,9 @@ export V55_RUN=/home/user/Tierlist/.recordings/v55-slip2/v5
 python3 build55.py --cuts && python3 mix55.py
 python3 build55.py --final $V55_RUN/mix.wav ../../../../../.recordings/v55-slip2/knowitball-v55-slip2-long-v5.mp4 --procs 4
 ```
+Sync pass (18 Dec): each player's beat starts ON his name (word times, 0.03 s before), the O2 caption breaks before "Kylian" (`CAP_BREAK` in
+build55.py) so a name never shows before his face, every player is already falling or skidding while his name is said, and the proof beat
+has a slow push-in with three real comments landing one by one.
 `--final` renders in one pass with the sound, no sections or picture.mp4: about half the disk (the disk had 2.1 GB free on 18 Dec).
 `split_take.py` now reads its line list from `../script.md`, and turns numbers whisper writes as digits ("235,000", "64") back into words,
 so the PR line matches (0.95, was 0.65). `drop_in.py` writes to `.recordings/v55-slip2/harry_run/`, never over another cut.

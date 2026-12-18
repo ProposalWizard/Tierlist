@@ -448,17 +448,17 @@ def s_o_cunha(u, c):
     im = scene3d(cam, [(K, KIT["keeper"], "keeper"), (J, KIT["cunha"], "cunha")], [(b, tr)])
     named(im, u, "MATHEUS CUNHA", cam, J, "PART 1", kit="cunha"); return im
 def s_o_mbappe(u, c):
-    at = TC - 0.42 + u * 0.95; J, K, b, tr = cunha_shot(at, x0=-21.0, z0=4.0, tgt=(0.3, 0.6, -2.8)); p = J["pelvis"]
+    at = TC - 0.25 + u * 0.95; J, K, b, tr = cunha_shot(at, x0=-21.0, z0=4.0, tgt=(0.3, 0.6, -2.8)); p = J["pelvis"]   # strikes on "Kylian", down by "Mbappé"
     cam = cam16([p[0] - 4.4, 1.5, p[2] - 3.0], [p[0] + 2.0, 0.6, p[2] - 0.2], foc=1250, cy=600)
     im = scene3d(cam, [(K, KIT["keeper"], "keeper"), (J, KIT["mbfra"], "mbfra")], [(b, tr)])
     named(im, u, "KYLIAN MBAPPÉ", cam, J, "13 LIKES", kit="mbfra"); return im
 def s_o_pulisic(u, c):
-    t = 1.3 + u * 0.95; J, b = drib_at(t, t_cut=1.6, slip=True); p = J["pelvis"]
+    t = 1.78 + u * 0.9; J, b = drib_at(t, t_cut=1.6, slip=True); p = J["pelvis"]          # already in the cut on "Christian", skidding down by "Pulisic"
     cam = cam16([CONE[0] + 5.5, 1.6, CONE[1] - 3.2], [CONE[0] + 0.4, 0.5, CONE[1] + 0.8], foc=1200, cy=580)
     im = scene3d(cam, [(J, KIT["pulusa"], "pulusa")], [(b, None)])
     named(im, u, "CHRISTIAN PULISIC", cam, J, "25 LIKES", kit="pulusa"); return im
 def s_o_dzeko(u, c):
-    t = 0.15 + u * 0.95; J = oh_at(t); b, tr = oh_ball(t); K = keeper_at(TC - 0.5 if t < 0.8 else TC + (t - 0.8), -1.2, TC + 0.05)
+    t = 0.3 + u * 0.95; J = oh_at(t); b, tr = oh_ball(t); K = keeper_at(TC - 0.5 if t < 0.8 else TC + (t - 0.8), -1.2, TC + 0.05)
     cam = cam16([-5.2, 1.3, 4.0], [-8.6, 1.0, -0.6], foc=1150, cy=560)
     im = scene3d(cam, [(K, KIT["keeper"], "keeper"), (J, KIT["dzbih"], "dzbih")], [(b, tr)])
     named(im, u, "EDIN DZEKO", cam, J, "23 LIKES", kit="dzbih"); return im
@@ -469,7 +469,7 @@ def welbeck_at(t):
     J = skeleton7(p, (-3.6 + 0.9 * sstep(0, 0.6, t), 0.6), yaw=0)
     b = np.array([-2.2 + 2.9 * sstep(0.45, 1.2, t), 0.11, 0.6 - 0.2 * sstep(0.45, 1.2, t)]); return J, b
 def s_o_welbeck(u, c):
-    J, b = welbeck_at(0.1 + u * 0.95); K = keeper_at(TC - 0.5, 10.0, 99)     # the keeper beaten, on the far post
+    J, b = welbeck_at(0.3 + u * 0.95); K = keeper_at(TC - 0.5, 10.0, 99)     # the keeper beaten, on the far post
     cam = cam16([-6.2, 1.0, 3.6], [-1.8, 0.6, 0.2], foc=1250, cy=600)
     im = scene3d(cam, [(K, KIT["keeper"], "keeper"), (J, KIT["welbha"], "welbha")], [(b, None)])
     named(im, u, "DANNY WELBECK", cam, J, "2 LIKES", kit="welbha"); return im
@@ -509,7 +509,12 @@ def s_hookq(u, c):
 def s_proof(u, c):
     """PR: part 2's proof in ONE beat: part 1's thumbnail, its views, our subscribers, 64 comments read, every card behind."""
     im = ground(u, 22); wall_bg(im, 0.05 + 0.5 * sstep(0, c.D, u), dim=150)
-    L = part1_card(780); put_ccard(im, L, u, 110, 215, "thumb"); reg("label:card:thumb", (110, 215, 110 + L.width, 215 + L.height))
+    L = part1_card(780); put_ccard(im, L, u, 110, 215 + 30 * (1 - eout(min(1, u / 0.5))), "thumb")
+    reg("label:card:thumb", (110, 215, 110 + L.width, 215 + L.height))
+    for i, cid in enumerate(("onlyone", "pulisic", "top")):         # three real comments land on the thumbnail, one by one
+        tl = c.w("read") - 0.1 + 0.35 * i if i else c.w("views") - 0.2
+        if u > tl:
+            Cc = ccard(cid, 540, 22); put_ccard(im, Cc, u - tl, 170 + 80 * i, 450 + 112 * i, "pc" + cid, rot=(-3, 2, -1)[i])
     if u > 0.2: label(im, "PART 1", 190, 258, size=34, bg=RED, fg=WHITE, name="p1")
     t2 = c.w("two") - 0.05
     if u > t2: stamp(im, "THIS IS PART 2", u - t2, 1400, 250, size=64, bg=YEL, fg=INK, name="p2")
@@ -523,6 +528,7 @@ def s_proof(u, c):
     if u > t64:
         panel(im, (1000, 670, 1800, 850)); big_text(im, f"{min(YT_COUNT, int(YT_COUNT * eout(min(1, (u - t64) / 0.5))))} COMMENTS", 1400, 730, 80, fg=YEL, name="n64")
         stamp(im, "WE READ EVERY ONE", u - t64 - 0.3, 1400, 810, size=40, bg=GREEN, name="read")
+    im = zoom(im.convert("RGB"), 1.0 + 0.07 * sstep(0, c.D, u), W * 0.55, H * 0.5).convert("RGBA")   # a slow push-in over the beat
     srcline(im, "Source: YouTube, 17 Dec 2026"); return im
 
 # ---- YOUR COMMENTS (chapter 2)
@@ -1099,7 +1105,7 @@ def build_list():
     t_pass = max(1.9, B.wt("H1", "pass") - 0.9); t_tack = max(t_pass + 1.4, B.wt("H1", "tackle") - 0.6)
     add("H1", s_open_shot, at=0.0); add("H1", s_open_pass, at=t_pass, name="open_pass"); add("H1", s_open_tackle, at=t_tack, name="open_tackle")
     add("O1", s_o_cunha, at="matheus", pre=0.25)
-    for w_, fn in (("kylian", s_o_mbappe), ("christian", s_o_pulisic), ("edin", s_o_dzeko), ("danny", s_o_welbeck)): add("O2", fn, at=w_)
+    for w_, fn in (("kylian", s_o_mbappe), ("christian", s_o_pulisic), ("edin", s_o_dzeko), ("danny", s_o_welbeck)): add("O2", fn, at=w_, pre=0.03)   # on the name, with its caption
     add("O3", s_o_alaves); add("Q1", s_hookq); add("PR", s_proof)
     add("C1", s_names2); add("C3", s_welbeck); add("C4", s_bell_comment2); add("C5", s_reply); add("C6", s_noticed); add("C7", s_metoo); add("L05", s_question)
     add("L06", s_numbers); add("L07", s_recap3d); add("L08", s_forward); add("E1", s_explain); add("L09", s_landing); add("L10", s_dot)
