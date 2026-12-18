@@ -1402,5 +1402,17 @@
   "bytes": 8110821,
   "sha256": "978b3dd52cd87330",
   "ok": true
+ },
+ "board/b-squad-liverpool-tottenham.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-squad-liverpool-tottenham-911a7d.mp4",
+  "bytes": 3294381,
+  "sha256": "54b3c78147967ccf",
+  "ok": true
+ },
+ "thumbnails/thumb_squad_liverpool_tottenham.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/thumb_squad_liverpool_tottenham-da754e.jpg",
+  "bytes": 357861,
+  "sha256": "e4f07f0473cef7f5",
+  "ok": true
  }
 }

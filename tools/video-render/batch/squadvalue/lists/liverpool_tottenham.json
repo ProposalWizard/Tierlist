@@ -1,0 +1,114 @@
+{
+ "title": "SQUAD VALUE",
+ "sub": "Starting XI",
+ "hook": [
+  "WHICH XI IS",
+  "WORTH MORE?"
+ ],
+ "bg": "#96d48c",
+ "headNorm": true,
+ "home": {
+  "name": "Liverpool",
+  "espn": 364,
+  "fill": "#f0707c",
+  "block": "#a3111f",
+  "ink": "#3a0710"
+ },
+ "away": {
+  "name": "Tottenham",
+  "espn": 367,
+  "fill": "#2b3a6e",
+  "block": "#0a1030",
+  "ink": "#ffffff"
+ },
+ "rows": [
+  {
+   "home": "Isak",
+   "homeM": 105,
+   "homeId": 233731,
+   "away": "Marmoush",
+   "awayM": 65,
+   "awayId": 256675
+  },
+  {
+   "home": "Ngumoha",
+   "homeM": 90,
+   "homeId": 80376,
+   "away": "Kudus",
+   "awayM": 58,
+   "awayId": 245155
+  },
+  {
+   "home": "Barcola",
+   "homeM": 99,
+   "homeId": 264652,
+   "away": "Williams-Barnett",
+   "awayM": 60,
+   "awayId": "williamsbarnett"
+  },
+  {
+   "home": "Wirtz",
+   "homeM": 123,
+   "homeId": 256630,
+   "away": "Maddison",
+   "awayM": 40,
+   "awayId": 220697
+  },
+  {
+   "home": "Szoboszlai",
+   "homeM": 112,
+   "homeId": 236772,
+   "away": "Bentancur",
+   "awayM": 19,
+   "awayId": 227535
+  },
+  {
+   "home": "Mac Allister",
+   "homeM": 80,
+   "homeId": 239837,
+   "away": "Tonali",
+   "awayM": 88,
+   "awayId": 241096
+  },
+  {
+   "home": "Frimpong",
+   "homeM": 65,
+   "homeId": 253149,
+   "away": "Porro",
+   "awayM": 53,
+   "awayId": 243576
+  },
+  {
+   "home": "Jacquet",
+   "homeM": 98,
+   "homeId": 278903,
+   "away": "Van Hecke",
+   "awayM": 62,
+   "awayId": 258908
+  },
+  {
+   "home": "Van Dijk",
+   "homeM": 23,
+   "homeId": 203376,
+   "away": "Van de Ven",
+   "awayM": 66,
+   "awayId": 264453
+  },
+  {
+   "home": "Kerkez",
+   "homeM": 45,
+   "homeId": 260908,
+   "away": "Robertson",
+   "awayM": 5,
+   "awayId": 216267
+  },
+  {
+   "home": "Alisson",
+   "homeM": 25,
+   "homeId": 212831,
+   "away": "Kinský",
+   "awayM": 55,
+   "awayId": 73580
+  }
+ ]
+}
