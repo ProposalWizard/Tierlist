@@ -13,6 +13,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import AdminShell from "@/components/admin/shell/AdminShell";
 import { GAMES, TEAM_HOME, gamesFor, groupsOf, visibleTo, type AdminGameKey } from "@/lib/adminRegistry";
 import type { TeamBoardData } from "@/lib/teamBoard";
+import { startSlowPoll } from "@/lib/slowPoll";
 import "./adminHub.css";
 
 type Tile = { key: string; name: string; line: string; href: string; icon: ReactNode; tint: string; count?: number; links?: { label: string; href: string }[] };
@@ -94,9 +95,9 @@ function WhatChanged() {
       .then((j) => { if (alive) { setD(j); setFailed(false); setNow(Date.now()); } })
       .catch(() => { if (alive) setFailed(true); });
     load();
-    // Once a minute, only while the tab is visible.
-    const id = setInterval(() => { if (document.visibilityState === "visible") load(); }, 60_000);
-    return () => { alive = false; clearInterval(id); };
+    // Every 3 minutes, only while the tab is visible, and again when you come back to it (lib/slowPoll.ts).
+    const stopPoll = startSlowPoll(load);
+    return () => { alive = false; stopPoll(); };
   }, []);
 
   const pushes = (d?.people ?? [])

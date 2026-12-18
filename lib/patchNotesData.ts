@@ -31,138 +31,68 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
     "title": "Leo's patch notes: Weekly round-ups",
     "author": "Leo",
     "publishedAt": "2026-10-23T16:40:00Z",
-    "updatedAt": "2026-12-04T17:50:00Z",
+    "updatedAt": "2026-12-18T17:50:00Z",
     "artifactUrl": null,
-    "updateNote": "Week 7 (27 Nov to 4 Dec) added.",
-    "summary": "One note for the weekly round-ups, a new round each Friday, newest first. Week 7 (27 Nov to 4 Dec): 4 PRs (#846 to #849) and 303 commits. Harry's notes 0.149 (the 60-day launch plan), 0.150 (3D that stays on, phone apps, loading screens) and 0.151 (the gym in your career, one set of saves). The closed beta is built: a launch switch, a queue, one-use codes and Discord links. The career gets the drive to training (off by default), the gym, 60 more stories and the Story Book. Fans FC v1 is in, but its migration has not been run. Mikey's Marketing Library, Post page and Results. Mini Soccer Star is on a test page only.",
+    "updateNote": "Round 8 (4 to 18 Dec) added: one commit, admin pages refresh less often.",
+    "summary": "One note for the weekly round-ups, a new round each Friday, newest first. Weeks 8 and 9 (4 to 18 Dec): no PRs merged, and 1 commit on main (17 Dec). Nothing reached main from 4 to 11 Dec. The site was paused on Vercel's free plan after using 4 h 3 s of its 4 h of processor time, so admin pages now ask the server for updates less often.",
     "stats": [
       {
-        "value": "7",
-        "label": "weeks in this one note"
+        "value": "8",
+        "label": "rounds in this one note"
       },
       {
-        "value": "4",
-        "label": "PRs merged this week (#846 to #849)"
+        "value": "0",
+        "label": "PRs merged (4 to 18 Dec)"
       },
       {
-        "value": "303",
-        "label": "commits on main this week"
+        "value": "1",
+        "label": "commit on main (17 Dec)"
       },
       {
-        "value": "60",
-        "label": "stories added (story batch 2)"
+        "value": "60 s → 3 min",
+        "label": "how often admin pages refresh"
       }
     ],
     "sections": [
       {
-        "kind": "added",
+        "kind": "changed",
         "title": "Check these",
         "items": [
           {
-            "title": "Harry's notes (v0.149, v0.150, v0.151)",
-            "detail": "The 60-day launch plan; 3D that stays on after the phone; apps inside the 3D phone; loading screens; the gym from Training; one set of saves on phone and computer."
+            "title": "Admin pages refresh every 3 minutes",
+            "detail": "Team board, Admin home, Team room board, Publish and the media-sync card refresh every 3 minutes instead of every 60 seconds, only while the tab is open, and again when you come back to it. Numbers there can be up to 3 minutes old."
           },
           {
-            "title": "The beta page",
-            "detail": "Open /beta: join the queue, join the Discord, and read how codes work."
-          },
-          {
-            "title": "Drive to training",
-            "detail": "The setting is off by default. Turn it on, then go from the garden gate to the drive, the compound and the gym. Events on the road: a fan, a speed camera, a race, a breakdown."
-          },
-          {
-            "title": "Caps and sunglasses",
-            "detail": "In the Style shop, worn on your player."
-          },
-          {
-            "title": "New app icon",
-            "detail": "The trophy, with new file names so phones can't keep the old icon."
-          }
-        ]
-      },
-      {
-        "kind": "added",
-        "title": "Launch and beta (from the commit list)",
-        "items": [
-          {
-            "title": "Closed beta, steps 1 to 5",
-            "detail": "Launch switch (live, coming soon, closed beta, open beta), a queue by account in waves, one-use invite codes, Discord /link and /code with roles, and automatic Discord posts."
-          },
-          {
-            "title": "Fans FC v1",
-            "detail": "The /fans-fc page, /admin/fans-fc, /join-squad and a home tile. Admins get a Play button while the game is closed."
-          }
-        ]
-      },
-      {
-        "kind": "added",
-        "title": "Career and 3D (Harry, from the commit list)",
-        "items": [
-          {
-            "title": "Gym",
-            "detail": "The gym room with three mini-games and a Strength/Cardio/Focus model, now in the real career from Training."
-          },
-          {
-            "title": "Stories",
-            "detail": "Story batch 2 (60 stories: kit men, academy, injuries, the armband, family, money, the press); 30 of the first 60 made deeper; story games D5 to D10 in full screen; the Story Book page with real screenshots."
-          },
-          {
-            "title": "Food hall and unlock pacing",
-            "detail": "A Lunch card on Training. Slower unlocks, facilities gates, one of each item, and training that takes years (Harry's answers)."
-          },
-          {
-            "title": "World",
-            "detail": "Real English streets from OpenStreetMap along the drive, the world map runtime, and the transition clips with the car's true paint."
-          },
-          {
-            "title": "Test career for admins",
-            "detail": "Everything unlocked, its own save slot, never online."
-          },
-          {
-            "title": "Speed and uploads",
-            "detail": "Android 3D capped on S20-class phones; a speed recorder sends samples from team phones; uploads up to 4.9 GB."
-          }
-        ]
-      },
-      {
-        "kind": "added",
-        "title": "Marketing (Mikey)",
-        "items": [
-          {
-            "title": "Marketing Library, guided Publish, Results, Post page (#848, #849)",
-            "detail": "Covers, tabs and a Results view in Admin → Marketing."
-          },
-          {
-            "title": "Videos",
-            "detail": "v17 Messi at Barça v the whole Premier League, and its v17b remake; v18 'what should we add' is in making. Every video now pushes to the Discord (RUL-KIB-009)."
+            "title": "Publish",
+            "detail": "The 10-second check now runs only for a post that is posting, or is due within 4 minutes. Before, any scheduled post kept it running all day."
           }
         ]
       },
       {
         "kind": "changed",
-        "title": "Test pages only (not in the game)",
+        "title": "Behind the scenes (from the commit list)",
         "items": [
           {
-            "title": "Mini Soccer Star (/star-mss-dev)",
-            "detail": "13 commits on its look: shot and goal cameras, kick feel, ball arc and bend, celebrations, coach hints, rain and snow. Concept images for its menus are mock-ups, not built."
+            "title": "Picture move backs off",
+            "detail": "After a failure, or a run that copied nothing, the patch-note picture move waits an hour before trying again."
+          },
+          {
+            "title": "Why",
+            "detail": "Vercel's free plan paused the site at 4 h 3 s of its 4 h of processor time. Use per page could not be measured, so these fixes are reasoned, not measured (FACT-DAT-018)."
           }
         ]
       },
       {
         "kind": "known",
-        "title": "Still open (from this week's commits, not rechecked today)",
+        "title": "Still open (not rechecked today)",
         "items": [
           {
-            "title": "Fans FC migration",
-            "detail": "Marked PENDING in its commit: it must be run before Fans FC works live."
+            "title": "Lighter job timings SQL",
+            "detail": "supabase/migrations/frequent_jobs_cron_v2_lighter.sql (media sync hourly, Team room bots every 30 minutes) is marked NOT RUN."
           },
           {
-            "title": "Drive to training",
-            "detail": "Off by default until someone switches it on for everyone."
-          },
-          {
-            "title": "From last week",
-            "detail": "The Chemistry board SQL and Mikey's yes for Rankings."
+            "title": "From earlier rounds",
+            "detail": "Fans FC migration, the Chemistry board SQL, and Mikey's yes for Rankings."
           }
         ]
       }
@@ -202,6 +132,11 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
         "at": "2026-12-04T17:50:00Z",
         "where": "Week 7 round + page",
         "note": "Week 7 (27 Nov to 4 Dec) added."
+      },
+      {
+        "at": "2026-12-18T17:50:00Z",
+        "where": "Round 8 + page",
+        "note": "Round 8 (4 to 18 Dec) added: one commit, admin pages refresh less often."
       }
     ]
   },
