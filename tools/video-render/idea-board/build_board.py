@@ -1,6 +1,6 @@
 # Builds index.html (the Video Board artifact) from ideas.json. Statuses: "idea" | "confirmed"; finished videos go in "done".
 # Mikey confirms an idea -> change its status to "confirmed"; he confirms a video is done -> move it to "done" with its clip.
-import json,html,os
+import re,json,html,os
 MAN=json.load(open('r2_manifest.json')) if os.path.exists('r2_manifest.json') else {}
 def full(d):
     m=MAN.get('board/'+os.path.basename(d['video']));return m['url'] if m else None
@@ -12,8 +12,18 @@ D=json.load(open('ideas.json'));I=D['ideas'];done=D['done'];made=D.get('made',[]
 conf=[i for i in I if i['status']=='confirmed'];idea=[i for i in I if i['status']=='idea']
 e=html.escape
 def card(i,tag):return f'<li class="card"><span class="n">{i["n"]}</span><div><b>{e(i["title"])}</b><p>{e(i["line"])}</p></div></li>'
-def chip(d):return f'<em class="tg">{e(d["tag"])}</em>' if d.get('tag') else ''
-def tile(d):return f'''<article class="vid" data-k="{d["video"]}"><div class="vt"><b>{e(d["title"])}</b><span>{e(d["len"])}</span>{chip(d)}</div><div class="pl"><video controls playsinline preload="metadata" poster="{d["thumb"]}"><source src="{d["video"]}" type="video/mp4"></video></div><div class="th"><img src="{d["thumb"]}" alt="Thumbnail" data-zoom><span>Thumbnail<br><small>tap to zoom</small></span><button class="mv">Move to…</button>{dlv(d)}<button class="dl" data-src="{d["thumb"]}" data-name="{e(d["title"])} thumbnail.jpg">Download thumbnail</button></div></article>'''
+RULES=[('eriksen','Christian Eriksen'),('squad value','Squad value'),('finish every year','Every finish \u00b7 League'),('premier league finish','Every finish \u00b7 League'),('league finish','Every finish \u00b7 League'),('every premier league finish','Every finish \u00b7 League'),('last to stay','Last to stay'),('transfer','Transfer rumours'),('points','Points race'),('top scorer','Awards and top scorers'),('top 5 scorers','Awards and top scorers'),('golden','Awards and top scorers'),('assists','Awards and top scorers'),('player of the','Awards and top scorers'),('young player','Awards and top scorers'),('ballon','Awards and top scorers'),('trophies','Trophies'),('trophy','Trophies'),('winner','Winners every year'),('champions','Winners every year')]
+def etag(d):
+    if d.get('tag'):return d['tag']
+    t=d['title'].lower()
+    for k,v in RULES:
+        if k in t:return v
+    return 'Other'
+def secs(d):
+    m=re.match(r'\s*(\d+)',d.get('len',''));return int(m.group(1)) if m else 0
+def chip(d):return f'<em class="tg">{e(etag(d))}</em>'
+
+def tile(d):return f'''<article class="vid" data-k="{d["video"]}" data-tag="{e(etag(d))}" data-s="{secs(d)}" data-t="{e(d["title"].lower())}"><div class="vt"><b>{e(d["title"])}</b><span>{e(d["len"])}</span>{chip(d)}</div><div class="pl"><video controls playsinline preload="metadata" poster="{d["thumb"]}"><source src="{d["video"]}" type="video/mp4"></video></div><div class="th"><img src="{d["thumb"]}" alt="Thumbnail" data-zoom><span>Thumbnail<br><small>tap to zoom</small></span><button class="mv">Move to…</button>{dlv(d)}<button class="dl" data-src="{d["thumb"]}" data-name="{e(d["title"])} thumbnail.jpg">Download thumbnail</button></div></article>'''
 def ptile(d):
     on=' checked' if d.get('ticked') else ''
     return f'<article class="vid ph{" tk" if d.get("ticked") else ""}" data-k="{d["img"]}"><div class="vt"><b>{e(d["title"])}</b><span>{e(d["len"])}</span></div><div class="pl"><img src="{d["img"]}" alt="Photo" data-zoom></div><div class="th"><label class="tick"><input type="checkbox"{on}><span>Uploaded or scheduled</span></label><button class="dl" data-src="{d["img"]}" data-name="{d["img"].split("/")[-1]}">Download</button></div></article>'
@@ -75,6 +85,7 @@ h1{{font-size:28px;margin:0;letter-spacing:-.5px}}h2{{font-size:13px;letter-spac
 .grid:empty::before{{content:attr(data-empty);display:block;grid-column:1/-1;color:var(--mut);padding:12px 14px;border:1px dashed var(--line);border-radius:12px}}.mv{{font-family:inherit;background:var(--idea);color:#fff;cursor:pointer;flex:1 1 100%;text-align:center;font-weight:700;font-size:11px;border:0;border-radius:8px;padding:7px 8px}}#mm{{position:fixed;inset:0;background:rgba(10,6,30,.7);display:none;align-items:center;justify-content:center;z-index:10}}#mm.on{{display:flex}}#mm div{{background:var(--card);color:var(--ink);border-radius:14px;padding:16px;width:min(300px,90vw);display:flex;flex-direction:column;gap:8px}}#mm b{{font-size:13px}}#mm button{{font:inherit;font-weight:700;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}}#mm button:disabled{{opacity:.4}}#mm small{{color:var(--mut);font-size:11px}}
 .ty{{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}}.ty.dragging,.cat.dragging{{opacity:.55;box-shadow:0 6px 18px rgba(0,0,0,.25)}}.th2{{display:flex;gap:10px;align-items:center}}.th2 b{{font-size:15px}}.th2 span:not(.hd):not(.star){{display:block;font-size:12px;color:var(--mut)}}.hd{{flex:none;width:28px;height:28px;display:grid;place-items:center;font-size:18px;color:var(--mut);cursor:grab;touch-action:none;user-select:none;border-radius:8px;background:var(--bg)}}.star{{color:#f2b01e;margin-left:6px;font-size:16px}}.ty>p{{font-size:12px;color:var(--mut);margin:4px 0 0 38px}}.cats{{margin:8px 0 0 38px;display:flex;flex-direction:column;gap:6px}}.cat{{border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--bg)}}.cat summary{{cursor:pointer;display:flex;align-items:center;gap:8px;list-style:none}}.cat summary::-webkit-details-marker{{display:none}}.cat summary b{{font-size:13px;letter-spacing:.3px}}.cat summary small{{margin-left:auto;font-size:11px;color:var(--mut)}}.cb{{margin-top:8px}}.tvg{{margin-bottom:8px}}.chk{{margin:0 0 6px;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px}}.chk li{{font-size:13px}}.chk li.ok::before{{content:'\\2713 ';color:var(--ready);font-weight:700}}.chk li.no{{color:var(--mut)}}.chk li.no::before{{content:'\\25CB ';color:var(--made)}}.chk em{{font-size:11px;color:var(--made);font-style:normal;font-weight:700}}
 .tg{{font-style:normal;font-size:9.5px;font-weight:700;background:var(--idea);color:#fff;border-radius:6px;padding:1px 6px;align-self:flex-start;margin-top:3px}}.ho{{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}}.ho summary{{cursor:pointer;font-size:13px}}.ho em{{font-style:normal;font-size:11px;color:var(--mut)}}.shots{{display:flex;gap:8px;overflow-x:auto;margin:8px 0}}.shots figure{{margin:0;flex:none;width:120px}}.shots img{{width:120px;border-radius:6px;cursor:zoom-in}}.shots figcaption{{font-size:10px;color:var(--mut)}}.cp{{font:inherit;font-size:12px;font-weight:700;background:var(--idea);color:#fff;border:0;border-radius:8px;padding:6px 10px;cursor:pointer}}.ho pre{{white-space:pre-wrap;font-size:11.5px;line-height:1.4;max-height:360px;overflow:auto;background:var(--bg);border-radius:8px;padding:10px;margin:8px 0 0}}
+.fb{{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}}.fb .chips{{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%}}.fb button.c{{font:inherit;font-size:12px;font-weight:700;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer}}.fb button.c.on{{background:var(--idea);color:#fff;border-color:var(--idea)}}.fb label{{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px}}.fb select{{font:inherit;font-size:12px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:4px 6px}}.fb .cnt{{font-size:12px;color:var(--mut);margin-left:auto}}.vid.hid{{display:none}}
 </style></head><body><main>
 <header><h1>Video Board</h1></header>
 <nav class="tabs" role="tablist">
@@ -103,9 +114,9 @@ function place(k,c){{var a=document.querySelector('.vid[data-k="'+k+'"]');if(a&&
 var mm=document.getElementById('mm');
 function openMove(a){{cur=a;var here=a.parentNode.dataset.col;mm.querySelector('b').textContent=a.querySelector('.vt b').textContent;mm.querySelectorAll('button[data-c]').forEach(function(b){{b.disabled=b.dataset.c===here}});mm.classList.add('on')}}
 document.querySelectorAll('.mv').forEach(function(b){{b.onclick=function(){{openMove(b.closest('.vid'))}}}});
-mm.querySelectorAll('button[data-c]').forEach(function(b){{b.onclick=async function(){{var k=cur.dataset.k;place(k,b.dataset.c);recount();mm.classList.remove('on');if(db){{try{{await db.doc('moves/'+encodeURIComponent(k)).set({{k:k,col:b.dataset.c,at:Date.now()}})}}catch(e){{}}}}}}}});
+mm.querySelectorAll('button[data-c]').forEach(function(b){{b.onclick=async function(){{var k=cur.dataset.k;place(k,b.dataset.c);recount();if(window.refilter)window.refilter();mm.classList.remove('on');if(db){{try{{await db.doc('moves/'+encodeURIComponent(k)).set({{k:k,col:b.dataset.c,at:Date.now()}})}}catch(e){{}}}}}}}});
 document.getElementById('mmx').onclick=function(){{mm.classList.remove('on')}};
-(async function(){{try{{db=await claude.use('db');if(!db)return;var snap=await db.collection('moves').get();snap.docs.forEach(function(d){{var m=d.data();place(m.k,m.col)}});recount()}}catch(e){{}}}})();
+(async function(){{try{{db=await claude.use('db');if(!db)return;var snap=await db.collection('moves').get();snap.docs.forEach(function(d){{var m=d.data();place(m.k,m.col)}});recount();if(window.refilter)window.refilter()}}catch(e){{}}}})();
 document.querySelectorAll('.ph .tick input').forEach(function(c){{c.onchange=async function(){{var a=c.closest('.ph'),g=a.parentNode;a.classList.toggle('tk',c.checked);if(c.checked)g.appendChild(a);else g.insertBefore(a,g.firstChild);if(db){{try{{await db.doc('ticks/'+encodeURIComponent(a.dataset.k)).set({{k:a.dataset.k,on:c.checked,at:Date.now()}})}}catch(e){{}}}}}}}});
 (async function(){{try{{var d2=await claude.use('db');if(!d2)return;var sn=await d2.collection('ticks').get();sn.docs.forEach(function(x){{var m=x.data(),a=document.querySelector('.ph[data-k="'+m.k+'"]');if(!a)return;var c=a.querySelector('input');c.checked=m.on;a.classList.toggle('tk',m.on);if(m.on)a.parentNode.appendChild(a)}})}}catch(e){{}}}})();
 
@@ -123,6 +134,30 @@ function mv(m){{var y=m.clientY;var sib=Array.prototype.filter.call(c.children,f
 function up(){{it.classList.remove('dragging');document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);save(c)}}
 document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)}}}});
 restore()}})();
+
+(function(){{
+var SORTS={{new:'Newest first',old:'Oldest first',az:'Title A to Z',long:'Longest first',short:'Shortest first'}};
+function bar(g){{
+ var cards=[].slice.call(g.children);cards.forEach(function(a,i){{if(!a.dataset.i)a.dataset.i=i}});
+ var fb=document.createElement('div');fb.className='fb';g.parentNode.insertBefore(fb,g);g._fb=fb;g._tag='';g._sort='new';
+ fb.innerHTML='<div class="chips"></div><label>Sort by <select>'+Object.keys(SORTS).map(function(k){{return '<option value="'+k+'">'+SORTS[k]+'</option>'}}).join('')+'</select></label><span class="cnt"></span>';
+ fb.querySelector('select').onchange=function(){{g._sort=this.value;run(g)}};
+ run(g)}}
+function run(g){{
+ var cards=[].slice.call(g.children),tags={{}};
+ cards.forEach(function(a){{tags[a.dataset.tag]=(tags[a.dataset.tag]||0)+1}});
+ if(g._tag&&!tags[g._tag])g._tag='';
+ var ch=g._fb.querySelector('.chips');ch.innerHTML='';
+ function mk(label,val,n){{var b=document.createElement('button');b.className='c'+(g._tag===val?' on':'');b.textContent=label+' ('+n+')';b.onclick=function(){{g._tag=val;run(g)}};ch.appendChild(b)}}
+ mk('All','',cards.length);Object.keys(tags).sort().forEach(function(t){{mk(t,t,tags[t])}});
+ var by={{new:function(a,b){{return a.dataset.i-b.dataset.i}},old:function(a,b){{return b.dataset.i-a.dataset.i}},az:function(a,b){{return a.dataset.t<b.dataset.t?-1:1}},long:function(a,b){{return b.dataset.s-a.dataset.s}},short:function(a,b){{return a.dataset.s-b.dataset.s}}}}[g._sort];
+ cards.sort(by).forEach(function(a){{g.appendChild(a)}});
+ var shown=0;cards.forEach(function(a){{var h=g._tag&&a.dataset.tag!==g._tag;a.classList.toggle('hid',!!h);if(!h)shown++}});
+ g._fb.querySelector('.cnt').textContent='Showing '+shown+' of '+cards.length}}
+var gs=['ready','made','upl'].map(function(c){{return document.querySelector('.grid[data-col="'+c+'"]')}});
+gs.forEach(bar);
+window.refilter=function(){{gs.forEach(run)}};
+}})();
 var lb=document.getElementById('lb');document.querySelectorAll('[data-zoom]').forEach(function(i){{i.onclick=function(){{lb.querySelector('img').src=i.src;lb.classList.add('on')}}}});
 document.querySelectorAll('.dl').forEach(function(b){{b.onclick=async function(){{try{{var d=await claude.use('downloads');if(!d){{b.textContent='Not available here';return}}var r=await fetch(b.dataset.src);var blob=await r.blob();await d.save({{filename:b.dataset.name,data:blob}});b.textContent='Saved'}}catch(x){{b.textContent='Could not save'}}}}}});
 lb.onclick=function(){{lb.classList.remove('on')}};
