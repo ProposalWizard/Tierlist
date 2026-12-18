@@ -11,6 +11,7 @@ no whooshes; nothing on screen under 1.2 s (--cuts checks it); captions on every
   python3 build55.py --sheet                # one still per scene + sheet.jpg
   python3 build55.py --check [--step 3]     # the overlap check (captions, faces, labels, bar)
   python3 build55.py --picture [--procs 4]  # render by chapter, cached: unchanged chapters are not re-rendered
+  V55_RUN=.recordings/v55-slip2/v4 python3 build55.py ...   # v4: the clone voice's timings; sections + picture.mp4 go to v4/
 Frames never touch the disk (piped into ffmpeg). Media lives in .recordings/v55-slip2/, never in git."""
 import hashlib, inspect, json, math, os, subprocess, sys
 from multiprocessing import Pool
@@ -25,11 +26,12 @@ from kit32 import *
 
 FPS = 30
 REC = os.path.abspath(HERE + "/../../../../../.recordings/v55-slip2")
+RUN = os.environ.get("V55_RUN", REC)        # v4: V55_RUN=.recordings/v55-slip2/v4 (the clone voice) keeps v3.1's timings, sections and picture untouched
 SCRATCH = os.environ.get("V55_SCRATCH", "/tmp/claude-0/-home-user/85a6ee5b-2dbc-5959-9ee1-2336d970dacf/scratchpad/v55")
 ARGS = sys.argv[1:]
 def _arg(name, default=None): return ARGS[ARGS.index(name) + 1] if name in ARGS else default
 
-TM = json.load(open(REC + "/timings.json"))
+TM = json.load(open(RUN + "/timings.json"))
 LINES = TM["lines"]; L = {r["key"]: r for r in LINES}; KEYS = [r["key"] for r in LINES]
 TOTAL = TM["total"]; BAR_TOTAL = TOTAL - TM.get("tail", 0)
 def S(k): return L[k]["start"]
@@ -241,18 +243,18 @@ def render_range(out, a, b, procs):
             if n % 300 == 0: print(f"   frame {n}/{b}", flush=True)
     p.stdin.close(); p.wait()
 def picture(procs):
-    os.makedirs(REC + "/sections", exist_ok=True); parts = []
+    os.makedirs(RUN + "/sections", exist_ok=True); parts = []
     for n, a, b, h in sections():
-        f = f"{REC}/sections/s{n}_{h}.mp4"
+        f = f"{RUN}/sections/s{n}_{h}.mp4"
         if os.path.exists(f): print(f"section {n} ({CHAPTERS[n][0]}): cached")
         else:
-            for old in os.listdir(REC + "/sections"):
-                if old.startswith(f"s{n}_"): os.remove(REC + "/sections/" + old)
+            for old in os.listdir(RUN + "/sections"):
+                if old.startswith(f"s{n}_"): os.remove(RUN + "/sections/" + old)
             print(f"section {n} ({CHAPTERS[n][0]}): frames {a}-{b}", flush=True); render_range(f + ".part.mp4", a, b, procs); os.replace(f + ".part.mp4", f)
         parts.append(f)
-    lst = REC + "/sections/list.txt"; open(lst, "w").write("".join(f"file '{p}'\n" for p in parts))
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", REC + "/picture.mp4"], check=True)
-    print("picture ->", REC + "/picture.mp4")
+    lst = RUN + "/sections/list.txt"; open(lst, "w").write("".join(f"file '{p}'\n" for p in parts))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", RUN + "/picture.mp4"], check=True)
+    print("picture ->", RUN + "/picture.mp4")
 
 if __name__ == "__main__":
     os.makedirs(SCRATCH, exist_ok=True)

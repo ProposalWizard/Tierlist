@@ -14,7 +14,26 @@ chapter bar, Tifo captions with the spoken word in green. Media lives in `.recor
 | 4 picture | `python3 build55.py --picture --procs 4` | `picture.mp4`, rendered per chapter and cached |
 | 5 sound | `python3 mix55.py --mux --name knowitball-v55-slip2-long-v3.mp4` | voice + one music bed 14.5 dB under, no sound effects, -14 LUFS |
 
-## Harry's own voice (Thu 17 Dec, 09:30-10:00 UK, about 15 minutes)
+## v4 (18 Dec 2026): Harry's ElevenLabs voice CLONE reads every line
+
+Harry: "no I meant use 2 for the full bellingham video" (2 = the clone on eleven_multilingual_v2; RUL-KIB-019, knowitball-explainer §8b rule 21).
+Every v3.1 picture decision is kept; only the voice and the timing change. v3.1's files are not touched: v4 lives in `.recordings/v55-slip2/v4/` (V55_RUN).
+No facecam in this video, so no line needs Harry on camera.
+```
+python3 vo55.py --clone            # .recordings/v55-slip2/vo_clone/lines/Lnn.mp3 + alignment (voice ISo8kyWKQQ06muEuLa7A, stability 0.45,
+                                   # similarity 0.85, style 0.2, speed 1.05), then EVERY line checked with ElevenLabs scribe_v1 against the script
+                                   # (numbers written as digits and centre/center count as the same). Delete Lnn.json to remake a line; old takes
+                                   # are kept in vo_clone/rejected/. Respellings only where scribe heard a name wrong: CLONE_SAY.
+python3 timings55.py --clone       # trim (0.04 s lead, 0.12 s tail), EQ-matched to Harry's real voice (v56 v6), lines evened +-3 dB, voice -21.5 LUFS,
+                                   # a 0.25 s beat after each name in C2 -> v4/timings.json + v4/voice.wav + v4/lines/
+export V55_RUN=/home/user/Tierlist/.recordings/v55-slip2/v4
+python3 build55.py --cuts && python3 build55.py --picture --procs 4
+python3 mix55.py --mux --name knowitball-v55-slip2-long-v4.mp4
+python3 chapters55.py              # chapters for ../upload.md (the v4 times)
+```
+Same gaps as v3.1 (0.36 s, 0.5 after a question, 1.45 at a chapter, the comment-card reading beats in `AFTER`). Lines are laid one after the other, so no two overlap (no echo).
+
+, 09:30-10:00 UK, about 15 minutes)
 
 **Harry does 3 things:**
 1. Open the teleprompter: https://htmlpreview.github.io/?https://github.com/ProposalWizard/Tierlist/blob/Harry/docs/marketing/videos/v55-slip-part2/long/prompter/teleprompter.html

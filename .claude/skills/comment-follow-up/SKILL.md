@@ -32,7 +32,7 @@ Our own v31 Cunha long: https://www.youtube.com/watch?v=clzG5u1xcMA (225,784 vie
 ## Hard rules
 1. **Never re-cut the first video.** Facebook and YouTube cut reach for duplicates (viral-follow-up research). New question, new pictures.
 2. **Every number checked again**, even ones from part 1.
-3. **Harry's voice** for the final cut (RUL-KIB-013). A guide voice is only a placeholder until he records.
+3. **Harry's voice clone** reads the final cut (RUL-KIB-019, 18 Dec 2026; replaces "a guide voice until he records"). Harry records only lines where he is on camera. Every clone line is checked with ElevenLabs `scribe_v1` against the script and remade if a word differs. Worked example: v55 v4 (`long/vo55.py --clone`, `long/timings55.py --clone`, `long/README.md` "v4").
 4. **No username, no face of a commenter**, ever.
 5. **Same edit rules as the explainer long** (knowitball-explainer §8b: his voice only, no wipes, captions on, nothing on screen under 1 s).
 
