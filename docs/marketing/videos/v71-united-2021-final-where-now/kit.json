@@ -1,0 +1,217 @@
+{
+ "photo": ".recordings/where-now-photos/united2021.jpg",
+ "out": ".recordings/v71-united-2021-final-where-now/paint",
+ "sigma": 3.0,
+ "players": [
+  {
+   "key": "#2",
+   "name": "De_Gea",
+   "badge": "fiorentina",
+   "row": "back",
+   "face": [
+    338,
+    254,
+    140
+   ],
+   "mask": ".recordings/v71-united-2021-final-where-now/pmask/2.png",
+   "old": "keeper_grey",
+   "waist_y": 990,
+   "hem_y": 1195,
+   "kit": {
+    "shirt": {
+     "colour": "#5B2A86"
+    },
+    "shorts": {
+     "colour": "#5B2A86"
+    },
+    "socks": {
+     "colour": "#5B2A86"
+    }
+   }
+  },
+  {
+   "key": "#4",
+   "name": "Cavani",
+   "badge": "free",
+   "row": "back",
+   "face": [
+    659,
+    281,
+    142
+   ],
+   "mask": ".recordings/v71-united-2021-final-where-now/pmask/4.png"
+  },
+  {
+   "key": "#5",
+   "name": "Bailly",
+   "badge": "columbus",
+   "row": "back",
+   "face": [
+    998,
+    269,
+    151
+   ],
+   "mask": ".recordings/v71-united-2021-final-where-now/pmask/5.png",
+   "old": "red_black",
+   "kit": {
+    "shirt": {
+     "colour": "#F2C500"
+    },
+    "socks": {
+     "colour": "#F2C500"
+    }
+   }
+  },
+  {
+   "key": "#7",
+   "name": "Wan-Bissaka",
+   "badge": "astonvilla",
+   "row": "back",
+   "face": [
+    1325,
+    322,
+    138
+   ],
+   "mask": ".recordings/v71-united-2021-final-where-now/pmask/7.png",
+   "old": "red_black",
+   "kit": {
+    "shirt": {
+     "colour": "#6B1035",
+     "sleeves": "#8FB8E3"
+    },
+    "shorts": {
+     "colour": "#EDEDED"
+    },
+    "socks": {
+     "colour": "#8FB8E3"
+    }
+   }
+  },
+  {
+   "key": "#9",
+   "name": "Pogba",
+   "badge": "free",
+   "row": "back",
+   "face": [
+    1697,
+    251,
+    127
+   ],
+   "mask": ".recordings/v71-united-2021-final-where-now/pmask/9.png"
+  },
+  {
+   "key": "#10",
+   "name": "Shaw",
+   "badge": "manutd",
+   "row": "back",
+   "face": [
+    1990,
+    318,
+    156
+   ],
+   "mask": ".recordings/v71-united-2021-final-where-now/pmask/10.png"
+  },
+  {
+   "key": "#3",
+   "name": "McTominay",
+   "badge": "napoli",
+   "row": "front",
+   "face": [
+    578,
+    881,
+    154
+   ],
+   "mask": ".recordings/v71-united-2021-final-where-now/pmask/3.png",
+   "old": "red_black",
+   "kit": {
+    "shirt": {
+     "colour": "#1C9AD6"
+    },
+    "shorts": {
+     "colour": "#EDEDED"
+    },
+    "socks": {
+     "colour": "#1C9AD6"
+    }
+   },
+   "knee_y": 1385
+  },
+  {
+   "key": "#6",
+   "name": "Rashford",
+   "badge": "manutd",
+   "row": "front",
+   "face": [
+    1062,
+    897,
+    152
+   ],
+   "mask": ".recordings/v71-united-2021-final-where-now/pmask/6.png"
+  },
+  {
+   "key": "#8",
+   "name": "Greenwood",
+   "badge": "fenerbahce",
+   "row": "front",
+   "face": [
+    1598,
+    877,
+    166
+   ],
+   "mask": ".recordings/v71-united-2021-final-where-now/pmask/8.png",
+   "old": "red_black",
+   "kit": {
+    "shirt": {
+     "colour": "#F5D800",
+     "stripes": "#13285A",
+     "stripe_w": 0.3
+    },
+    "shorts": {
+     "colour": "#13285A"
+    },
+    "socks": {
+     "colour": "#13285A"
+    }
+   },
+   "knee_y": 1440
+  },
+  {
+   "key": "#11",
+   "name": "Lindelof",
+   "badge": "astonvilla",
+   "row": "front",
+   "face": [
+    2078,
+    886,
+    166
+   ],
+   "mask": ".recordings/v71-united-2021-final-where-now/pmask/11.png",
+   "old": "red_black",
+   "kit": {
+    "shirt": {
+     "colour": "#6B1035",
+     "sleeves": "#8FB8E3"
+    },
+    "shorts": {
+     "colour": "#EDEDED"
+    },
+    "socks": {
+     "colour": "#8FB8E3"
+    }
+   },
+   "knee_y": 1430
+  },
+  {
+   "key": "#12",
+   "name": "Bruno",
+   "badge": "manutd",
+   "row": "front",
+   "face": [
+    2508,
+    869,
+    168
+   ],
+   "mask": ".recordings/v71-united-2021-final-where-now/pmask/12.png"
+  }
+ ]
+}

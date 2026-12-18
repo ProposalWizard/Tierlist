@@ -1,6 +1,6 @@
 {
  "photo": ".recordings/where-now-photos/benfica.jpg",
- "hook": "BENFICA'S 2016|TALENT FACTORY",
+ "hook": "BENFICA 2016|WHERE ARE THEY NOW?",
  "cover_line1": "BENFICA 2016",
  "squad": [
   {
@@ -88,5 +88,21 @@
  "order": [],
  "sub": "WHERE ARE THEY NOW?",
  "question": "WHO HAD THE BEST CAREER?",
- "_how": "1) save the photo at 'photo'. 2) python3 docs/marketing/videos/v67-united-where-now/prepare.py <this folder>. 3) look at .recordings/<video>/faces.jpg, fill 'order' (names left to right as numbered), run prepare again. 4) check players.draft.json, save as players.json. 5) python3 docs/marketing/videos/v67-united-where-now/render.py <this folder>. Badges marked CHECK must be settled first."
+ "_how": "1) save the photo at 'photo'. 2) python3 docs/marketing/videos/v67-united-where-now/prepare.py <this folder>. 3) look at .recordings/<video>/faces.jpg, fill 'order' (names left to right as numbered), run prepare again. 4) check players.draft.json, save as players.json. 5) python3 docs/marketing/videos/v67-united-where-now/render.py <this folder>. Badges marked CHECK must be settled first.",
+ "photo_source": "FC Bayern v SL Benfica, Champions League quarter-final first leg, Allianz Arena, 5 Apr 2016 (ESPN event 446399). Irish Mirror gallery (i2-prod.irishmirror.ie/incoming/article7697472.ece/ALTERNATES/s1227b/...), 1840x1227, no watermark.",
+ "recordings": ".recordings/v69-benfica-where-now",
+ "crop_y": [
+  50,
+  1185
+ ],
+ "hook_sizes": [
+  80,
+  74
+ ],
+ "hook_until": 1.25,
+ "pan_start": 0.9,
+ "bpm": 160,
+ "beats_per_swap": 2,
+ "first_swap": 1.425,
+ "hold": 2.4
 }

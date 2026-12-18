@@ -245,6 +245,8 @@ def main():
         if p["badge"] in ("retired", "free"):
             # grey: his own pixels (mask) made light grey, as the reference
             m = p["_mask"] if "_mask" in p else load_mask(p["mask"])
+            if p["row"] == "back":                                 # grey stays behind the men in front
+                m = m * (1 - front_union)
             ys, xs = np.where(m > 0.02)
             x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
             g = base[y0:y1, x0:x1] @ np.array([0.299, 0.587, 0.114], np.float32)

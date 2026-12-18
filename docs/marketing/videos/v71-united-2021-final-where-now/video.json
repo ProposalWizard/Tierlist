@@ -1,0 +1,71 @@
+{
+ "photo": ".recordings/where-now-photos/united2021.jpg",
+ "photo_source": "Villarreal v Man United, Europa League final, Gda\u0144sk, 26 May 2021 (ESPN event 602343). Getty image 1320208526 as published by The Busby Babe (SB Nation), 2940x1962, no watermark.",
+ "hook": "MAN UNITED 2021|WHERE ARE THEY NOW?",
+ "cover_line1": "MAN UNITED 2021",
+ "n": 11,
+ "order": [],
+ "sub": "WHERE ARE THEY NOW?",
+ "question": "WHO HAD THE BEST CAREER?",
+ "squad": [
+  {
+   "name": "De Gea",
+   "badge": "fiorentina"
+  },
+  {
+   "name": "Cavani",
+   "badge": "free"
+  },
+  {
+   "name": "Bailly",
+   "badge": "columbus"
+  },
+  {
+   "name": "Wan-Bissaka",
+   "badge": "astonvilla"
+  },
+  {
+   "name": "Pogba",
+   "badge": "free"
+  },
+  {
+   "name": "Shaw",
+   "badge": "manutd"
+  },
+  {
+   "name": "McTominay",
+   "badge": "napoli"
+  },
+  {
+   "name": "Rashford",
+   "badge": "manutd"
+  },
+  {
+   "name": "Greenwood",
+   "badge": "fenerbahce"
+  },
+  {
+   "name": "Lindelof",
+   "badge": "astonvilla"
+  },
+  {
+   "name": "Bruno",
+   "badge": "manutd"
+  }
+ ],
+ "recordings": ".recordings/v71-united-2021-final-where-now",
+ "crop_y": [
+  200,
+  1900
+ ],
+ "hook_sizes": [
+  80,
+  74
+ ],
+ "hook_until": 1.25,
+ "pan_start": 0.9,
+ "bpm": 160,
+ "beats_per_swap": 2,
+ "first_swap": 1.425,
+ "hold": 2.4
+}
