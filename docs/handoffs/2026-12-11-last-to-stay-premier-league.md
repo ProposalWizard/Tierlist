@@ -45,7 +45,7 @@ The video to copy is v35 "The last to stay wins the Champions League", in its LA
 
 ## Thumbnail (Mikey, 19 Dec 2026: thumbnails must match the earlier ones of the same kind)
 - Squad value: the cover from `mikey_v3.py --cover` with the 22 value boxes blurred by `tools/video-render/batch/squadvalue/blur_thumb.py <cover.png> <out.jpg>` (Mikey: "always do it like the previous one where the numbers are blurred"). Look at the older Squad value cards on the board first.
-- Last to stay / last to win: the `cover.py` in the newest video's folder (`docs/marketing/videos/v58-last-to-stay-relegated/`). Copy it, change only the text.
+- Last to stay / last to win: the thumbnail script in the newest video folder (`docs/marketing/videos/v58-last-to-stay-relegated/thumb.py`; older folders have `cover.py`). Copy it, change only the text.
 - Never design a new look. Race, transfer and trophy styles are in `docs/handoffs/2026-12-19-race-videos.md`.
 
 ## Watch out for
