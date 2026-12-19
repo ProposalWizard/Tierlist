@@ -38,7 +38,7 @@
    "toName": "Liverpool",
    "color": "#d6202a",
    "pct": 30,
-   "dx": 0,
+   "dx": 50,
    "sc": 1
   },
   {
@@ -129,7 +129,7 @@
    "toName": "West Ham",
    "color": "#7a263a",
    "pct": 19,
-   "dx": 0,
+   "dx": -35,
    "sc": 1
   },
   {
