@@ -18,9 +18,9 @@ def build(w):
     clubs=[dict(code=k,name=ALL[k][0],color=ALL[k][1],badge=f'{CR}/{ALL[k][2]}.png') for k in codes]
     D=dict(title=title,titleSize=60,fx=True,steps=steps,clubs=clubs,logos={},step=.5,hold=.1,holdAll=False,holdFrom='',barMax=max(tot.values()),outro=1.2,intro=1.2,cap=8,
       source='Source: Wikipedia season pages, 1955-56 to 2026-27.',plus=True,plusSize=50,
-      tx=905,tw=300,barW=300,plusDx=-10,badge=True,logo=os.path.abspath(H+'/ucl/brand.png'),logoH=78)
+      tx=905,tw=300,barW=300,plusDx=-10,badge=True,fastRun=30,slowPer=1.8,slowFrom=len(steps)-3,emptyW=.1,ballPts=1,ballSize=34,logo=os.path.abspath(H+'/ucl/brand.png'),logoH=78)
     base=json.load(open(T+'/data_pl_clubs.json'));base.update(D);print(w,len(steps),'seasons',tot);return base
 if __name__=='__main__':
     w=sys.argv[1];secs=sys.argv[2] if len(sys.argv)>2 else None
     os.makedirs(H+'/out',exist_ok=True)
-    P.run('clwins'+w.lower(),build(w),secs)
+    P.run('clwins'+w.lower(),build(w),secs,'flow.html','flow_sfx.py')
