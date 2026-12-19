@@ -13,6 +13,6 @@ for i,k in enumerate(['bundesliga','cl','laliga']):
     t=Image.open(f'{H}/tdir5/{k}.png').convert('RGBA');t.thumbnail((300,520),Image.LANCZOS);im.alpha_composite(t,(180+i*300-t.width//2+60,760+(520-t.height)//2))
 # six crests
 for i,c in enumerate(['manunited','realmadrid','bayern','milan','psg']):
-    b=Image.open(f'{H}/cb/{c}.png').convert('RGBA').resize((160,160),Image.LANCZOS);im.alpha_composite(b,((W-5*170+10)//2+i*170,1400))
+    b=Image.open(f'{H}/../transfers/v3/crests/{c}.png').convert('RGBA').resize((160,160),Image.LANCZOS);im.alpha_composite(b,((W-5*170+10)//2+i*170,1400))
 bl=Image.open(R+'/tools/video-render/batch/ucl/brand.png').convert('RGBA');bl=bl.resize((int(bl.width*100/bl.height),100),Image.LANCZOS);im.alpha_composite(bl,((W-bl.width)//2,1680))
 im.convert('RGB').resize((540,960),Image.LANCZOS).save(sys.argv[1],quality=90)

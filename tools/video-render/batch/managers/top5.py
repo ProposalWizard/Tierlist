@@ -18,9 +18,9 @@ steps=[dict(name='LEAGUE TITLE',img='pl',imgs=dict(manunited=['pl'],realmadrid=[
  dict(name='LEAGUE CUP',img='leaguecup',imgs=dict(manunited=['leaguecup'],realmadrid=['copaliga'],bayern=['ligapokal'],psg=['coupeligue']),counts=LCUP),
  dict(name='CHAMPIONS LEAGUE',img='cl',counts=CL_),dict(name='EUROPA LEAGUE',img='uel',counts=UEL),dict(name="CUP WINNERS' CUP",img='cupwinners',counts=CWC),
  dict(name='UEFA SUPER CUP',img='uefasuper',counts=SUP),dict(name='INTERCONTINENTAL CUP',img='intercontinental',counts=INT),dict(name='CLUB WORLD CUP',img='cwc',counts=CWCUP)]
-clubs=[dict(code=c,name=n,color=col,badge=H+'/cb/'+c+'.png') for c,n,col in CL]
+clubs=[dict(code=c,name=n,color=col,badge=H+'/../transfers/v3/crests/'+c+'.png') for c,n,col in CL]
 D=dict(brand=H+'/../ucl/brand.png',brandH=104,title='MOST TROPHIES',fx=False,noNames=True,trophyDir=H+'/tdir5',logos={},flags={},clubs=clubs,steps=steps,
-  step=2.6,intro=.15,outro=6,barMax=40,barW=230,barMin=170,tileW=260,tx=835,tw=235,tmax=115,rh=210,pitch=250,row0=390,
+  step=2.6,intro=.15,outro=6,barMax=89,barW=330,barMin=120,tileW=260,tx=835,tw=235,tmax=115,rh=210,pitch=250,row0=390,
   source='Source: Wikipedia, to 2025-26. Super cups not counted.')
 os.makedirs(H+'/out',exist_ok=True);dp=H+'/out/top5.json';json.dump(D,open(dp,'w'))
 env=dict(os.environ,HTML='players.html');a=sys.argv[1:]
