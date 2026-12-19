@@ -1,0 +1,23 @@
+{
+ "id": "arsenal-v-united-match",
+ "theme": "premier-league",
+ "title": [
+  "ARSENAL vs MAN UNITED",
+  "THE RING PLAYS THE MATCH"
+ ],
+ "teams": [
+  {
+   "name": "ARSENAL",
+   "short": "ARSENAL",
+   "img": "badges/359.png"
+  },
+  {
+   "name": "MAN UNITED",
+   "short": "MAN UTD",
+   "img": "badges/360.png"
+  }
+ ],
+ "gap": 40,
+ "play": 30.0,
+ "seed": 11
+}

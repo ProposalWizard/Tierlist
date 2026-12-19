@@ -29,3 +29,11 @@ Note from our research: Meta shows posts less that tell people exactly what to t
 | 13 | **Our Facebook followers cup** | 16 followers (from Harry's screenshots) | "comment to be in the next one", winner shout-out |
 | 14 | **Your club cup** | the 16 clubs most commented on #1 | "comment your club to get it in" |
 | 15 | If the Super League happened | 16 founding/giant clubs | the Super League row, every fan has a view |
+
+## Versus MATCH (Harry, 19 Dec 2026: "an arsenal vs united versus variant ... with a results version" -> "Ring plays the match")
+`versus_match.py --cfg versus/arsenal-v-united-match.json` (074). Two badges in the ring, 30 s of play = 90', every escape is
+a goal, then a kick-off; half-time card; full-time result card ("WHAT'S YOUR SCORE? COMMENT IT").
+- The gap must be wider than a badge: below about 33 deg (BR 110) nobody can ever score (measured: 0 goals in 60 games at 16-28).
+  Gap 40 gives 0-5 goals, mostly 1-3 (measured over 60 seeds), so it reads like a real score.
+- `--scan` lists seeds that make a good game (3-5 goals, both score, none before 6', one after 75'); `want` in the config
+  can force home / away / draw. 074 uses seed 11: United 8', 41', Arsenal 80', 84' = 2-2.

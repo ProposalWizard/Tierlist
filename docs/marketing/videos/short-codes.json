@@ -292,6 +292,10 @@
   "073": {
    "key": "sco-trophies",
    "title": "Most Scottish Club Trophies"
+  },
+  "074": {
+   "key": "versus:arsenal-v-united-match",
+   "title": "Arsenal v Man United Ring Match"
   }
  }
 }
