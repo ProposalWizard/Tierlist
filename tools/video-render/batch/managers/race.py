@@ -16,7 +16,7 @@ for i,(k,name) in enumerate(ORDER):
     if i==0:st['club']={m['key']:dict(logo=m['key'],name='') for m in DATA}
     steps.append(st)
 D=dict(title='MOST MANAGER TROPHIES',fx=True,noNames=True,trophyDir=H+'/tdir',logos=LOGO,flags={k:f'{H}/flags/{v}.png' for k,v in FLAG.items()},clubs=clubs,steps=steps,
-  step=2.4,intro=.15,outro=6,barMax=40,barW=230,barMin=170,tileW=260,tx=835,tw=235,tmax=115,rh=196,pitch=232,row0=360,
+  step=2.4,intro=.15,outro=1.2,barMax=40,barW=230,barMin=170,tileW=260,tx=835,tw=235,tmax=115,rh=196,pitch=232,row0=360,
   source='Trophies won as manager at the club shown. Pochettino: Audi Cup (pre-season tournament).')
 os.makedirs(H+'/out',exist_ok=True);dp=H+'/out/race.json';json.dump(D,open(dp,'w'))
 env=dict(os.environ,HTML='players.html')

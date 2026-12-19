@@ -63,7 +63,7 @@ for m in M:
     curves.append(arr)
 print({m['key']:c[-1] for m,c in zip(M,curves)},'end',ENDT)
 D=dict(title='MOST POINTS BY A MANAGER',titleSize=60,fx=True,noNames=True,trophyDir=H+'/tdir',logos=LOGO,flags={k:f'{H}/flags/{v}.png' for k,v in FLAG.items()},clubs=clubs,
-  steps=[dict(name='',img='ball',counts={})],curve=curves,cdt=DT,intro=1.0,outro=6,fastRun=ENDT,slowPer=2.3,slowName='zzz',ballPts=20,ballSize=56,
+  steps=[dict(name='',img='ball',counts={})],curve=curves,cdt=DT,intro=1.0,outro=1.2,fastRun=ENDT,slowPer=2.3,slowName='zzz',ballPts=20,ballSize=56,
   barMax=max(c[-1] for c in curves),barW=300,barMin=170,tileW=260,rh=196,pitch=232,row0=330,titleY=140,
   logo=os.path.abspath(H+'/../ucl/brand.png'),logoH=78,source='Top-flight league points at the club shown; partial seasons count only his own games.')
 os.makedirs(H+'/out',exist_ok=True);dp=H+'/out/flow.json';json.dump(D,open(dp,'w'))

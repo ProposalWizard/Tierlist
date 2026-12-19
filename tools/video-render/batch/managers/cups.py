@@ -18,7 +18,7 @@ ORDER=[('facup','FA CUP'),('leaguecup','LEAGUE CUP'),('cl','CHAMPIONS LEAGUE'),(
 clubs=[dict(code=c,name=n,color=col,badge=H+'/cb/'+c+'.png') for c,n,col in CL]
 steps=[dict(name=nm,img=k,counts=N[k]) for k,nm in ORDER]
 D=dict(brand=H+'/../ucl/brand.png',brandH=104,title='MOST ENGLISH CUP TROPHIES',fx=False,noNames=True,trophyDir=H+'/tdir',logos={},flags={},clubs=clubs,steps=steps,
-  step=2.4,intro=.15,outro=6,barMax=40,barW=230,barMin=170,tileW=260,tx=835,tw=235,tmax=115,rh=196,pitch=232,row0=360,
+  step=2.4,intro=.15,outro=1.2,barMax=40,barW=230,barMin=170,tileW=260,tx=835,tw=235,tmax=115,rh=196,pitch=232,row0=360,
   source='Wikipedia, to 2025-26. No league titles. Europa/Conference pics: illustrations.')
 os.makedirs(H+'/out',exist_ok=True);dp=H+'/out/cups.json';json.dump(D,open(dp,'w'))
 env=dict(os.environ,HTML='players.html');a=sys.argv[1:]

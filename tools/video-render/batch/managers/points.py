@@ -38,7 +38,7 @@ for y in allys:
     steps.append(st)
 print(tot)
 D=dict(title='MOST POINTS BY A MANAGER',titleSize=60,fx=True,noNames=True,trophyDir=H+'/tdir',logos=LOGO,flags={k:f'{H}/flags/{v}.png' for k,v in FLAG.items()},clubs=clubs,steps=steps,
-  step=1.3,hold=.3,holdAll=False,holdFrom='',intro=1.0,outro=6,barMax=max(tot.values()),barW=300,barMin=170,tileW=260,tx=905,tw=300,plus=True,plusDx=-10,plusSize=54,cap=16,rh=196,pitch=232,row0=360,
+  step=1.3,hold=.3,holdAll=False,holdFrom='',intro=1.0,outro=1.2,barMax=max(tot.values()),barW=300,barMin=170,tileW=260,tx=905,tw=300,plus=True,plusDx=-10,plusSize=54,cap=16,rh=196,pitch=232,row0=360,
   source='Top-flight league points at the club shown; partial seasons count only his own games.')
 os.makedirs(H+'/out',exist_ok=True);dp=H+'/out/points.json';json.dump(D,open(dp,'w'))
 env=dict(os.environ,HTML='players.html');a=sys.argv[1:]
