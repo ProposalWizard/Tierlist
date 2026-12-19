@@ -42,6 +42,11 @@ Rows: `ROWS` at the top of the script (name, €M, sofifa id, per side). Run: `p
 3. Pick the seed by a rule written first; then cast the badges. Render stills first (`--still`), look at them, then render.
 4. Upload with `docs/marketing/videos/_shared/frameio_kib.py sched <date> <file> "<name>" "<caption>"` (Harry's Frame.io account only).
 
+## Thumbnail (Mikey, 19 Dec 2026: thumbnails must match the earlier ones of the same kind)
+- Squad value: the cover from `mikey_v3.py --cover` with the 22 value boxes blurred by `tools/video-render/batch/squadvalue/blur_thumb.py <cover.png> <out.jpg>` (Mikey: "always do it like the previous one where the numbers are blurred"). Look at the older Squad value cards on the board first.
+- Last to stay / last to win: the `cover.py` in the newest video's folder (`docs/marketing/videos/v58-last-to-stay-relegated/`). Copy it, change only the text.
+- Never design a new look. Race, transfer and trophy styles are in `docs/handoffs/2026-12-19-race-videos.md`.
+
 ## Watch out for
 - `.recordings/` is per container: faces, fonts (`.recordings/fonts/`), samples (`.recordings/vsco/vsco`) must be fetched again in a new container; each script says how.
 - Cut-outs: rembg `birefnet-general`, one image per process (several at once ran out of memory).

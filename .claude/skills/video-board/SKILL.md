@@ -71,3 +71,6 @@ When Mikey asks to make or edit a video, tagging the board is not enough: also s
 - Never claim a feature in a video that is not live (RUL-KIB-004).
 - Never use AI-generated video while Higgsfield is off (RUL-3D-002).
 - Never put a raw recording or more than one cut in the repo.
+
+## Thumbnails: match the series (Mikey, 19 Dec 2026)
+Before making any card thumbnail, open the older cards of the SAME kind on the board and copy that look; never invent one. Styles and scripts: race videos, transfer rumours and trophies in `docs/handoffs/2026-12-19-race-videos.md` ("Thumbnail style", `tools/video-render/batch/thumbs_new.py`); Squad value in `batch/squadvalue/blur_thumb.py` (value boxes blurred); Last to stay = the `cover.py` in the newest `docs/marketing/videos/v*-last-to-stay-*` folder; Every finish and points = `batch/thumbs.py`. A frame cut from the video is NOT a thumbnail.

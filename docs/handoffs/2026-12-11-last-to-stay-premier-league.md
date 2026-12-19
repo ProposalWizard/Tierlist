@@ -43,6 +43,11 @@ The video to copy is v35 "The last to stay wins the Champions League", in its LA
 5. Render, check -15 to -14 LUFS, cover (`cover.py`), upload to Frame.io, send Harry the file + title, caption, pinned comment (copy v35's).
 6. Board card in `marketing/board.json` (skill `video-board`). Commit code only, never the mp4.
 
+## Thumbnail (Mikey, 19 Dec 2026: thumbnails must match the earlier ones of the same kind)
+- Squad value: the cover from `mikey_v3.py --cover` with the 22 value boxes blurred by `tools/video-render/batch/squadvalue/blur_thumb.py <cover.png> <out.jpg>` (Mikey: "always do it like the previous one where the numbers are blurred"). Look at the older Squad value cards on the board first.
+- Last to stay / last to win: the `cover.py` in the newest video's folder (`docs/marketing/videos/v58-last-to-stay-relegated/`). Copy it, change only the text.
+- Never design a new look. Race, transfer and trophy styles are in `docs/handoffs/2026-12-19-race-videos.md`.
+
 ## Watch out for
 - No patch notes or extra tests unless asked. Media and badges stay in `.recordings/`, never git.
 - Disk is tight (about 1.7 GB free): delete frames after render.
