@@ -41,6 +41,12 @@ Mikey: "we have got this video perfect and I'd like to recreate it with other st
 ## Board (Video Board artifact, slug 1869511e-142c-4ce1-af00-4e6d7b4f1ad9)
 - Add the card to `idea-board/ideas.json` (`made`, tag "Race"), make a 540 px clip + thumbnail, upload full files with `upload_r2.py` (remove old keys from `r2_manifest.json` first if replacing), `python3 build_board.py`, then `publish_files` with the latest `base_version`. Keep clips under 32 MiB.
 
+## Thumbnail style (Mikey, 19 Dec 2026: the first thumbnails "looked nothing like" the series)
+Never invent a new look. Copy the earlier ones on the board, then run `python3 batch/thumbs_new.py <outdir>`.
+- Race videos (points, CL wins): purple stripes, 2 title lines (white, then gold), 2x3 white rounded crest tiles, gold "EVERY SEASON / years", white KNOWITBALL pill. Code: `thumbs.py pts_thumb`, copied in `thumbs_new.py race()`.
+- Transfer rumours: dark grid, "TRANSFER / RUMOURS", 2x2 player cards with spotlight and names, "HOW LIKELY IS EACH MOVE?". Template: `transfers/v3/thumb_transfers12.html`.
+- Trophies: `managers/top5_thumb.py`. Before making any thumbnail, look at the older cards of the SAME kind on the board and match them.
+
 ## Watch out for
 - Media (videos, stills, badges) never goes in git. Only source files.
 - The engine `tally/flow.html` is shared with the points video. New settings default to the old behaviour, so that video is unchanged.

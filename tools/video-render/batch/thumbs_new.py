@@ -1,37 +1,27 @@
-# Thumbnails: transfer rumours (11) and the two Champions League wins videos. python3 thumbs_new.py outdir  -> t-transfers.jpg, t-clwinsA.jpg, t-clwinsB.jpg (1080x1920, git-ignored out/)
-import sys,os,json
-from PIL import Image,ImageDraw,ImageFont
-import numpy as np
-H=os.path.dirname(os.path.abspath(__file__));R=os.path.abspath(H+'/../../..');F=R+'/.recordings/fonts/Poppins-ExtraBold.ttf'
-CR=H+'/transfers/v3/crests/';OUT=H+'/transfers/v3/out/';W,Hh=1080,1920
-def base():
-    y=np.linspace(0,1,Hh)[:,None,None];top=np.array([38,26,120]);bot=np.array([86,70,170])
-    return Image.fromarray((top*(1-y)+bot*y).repeat(W,1).astype('uint8')).convert('RGBA')
-def T(d,t,yy,s,c,x=W//2,a='mm'):
-    f=ImageFont.truetype(F,s);d.text((x+4,yy+5),t,font=f,fill=(0,0,0,110),anchor=a);d.text((x,yy),t,font=f,fill=c,anchor=a)
-def logo(im):
-    bl=Image.open(H+'/ucl/brand.png').convert('RGBA');bl=bl.resize((int(bl.width*100/bl.height),100),Image.LANCZOS);im.alpha_composite(bl,((W-bl.width)//2,1710))
-def crest(c,s):return Image.open(CR+c+'.png').convert('RGBA').resize((s,s),Image.LANCZOS)
-def transfers(p):
-    im=base();d=ImageDraw.Draw(im);T(d,'TRANSFER',220,175,(255,255,255));T(d,'RUMOURS',400,175,(255,214,58))
-    pl=['simakan','nusa','quansah','richarlison'];w=470
-    for i,k in enumerate(pl):
-        c=Image.open(OUT+f'n_{k}_A.png').convert('RGBA');c.thumbnail((w,560),Image.LANCZOS)
-        im.alpha_composite(c,(40+i*(W-80-w)//3,1040-c.height+(0 if i%2==0 else 40)))
-    for i,c in enumerate(['manunited','arsenal','chelsea','everton']):
-        im.alpha_composite(crest(c,150),(40+i*(W-80-150)//3,1110))
-    d=ImageDraw.Draw(im);T(d,'WHO MOVES NEXT?',1380,92,(255,255,255));T(d,'11 PLAYERS  ·  PROBABILITY',1500,56,(255,214,58))
-    logo(im);im.convert('RGB').save(p,quality=92)
-def cl(p,title,sub,rows):
-    im=base();d=ImageDraw.Draw(im);fs=170 if len(title[0])<9 else 118;T(d,title[0],250,fs,(255,255,255));T(d,title[1],420 if fs==170 else 390,fs,(255,214,58));T(d,sub,560,54,(255,255,255))
-    n=len(rows);pitch=190 if n==5 else 165;y0=700
-    for i,(c,tot,col) in enumerate(rows):
-        y=y0+i*pitch;wd=int(250+(tot/rows[0][1])*430);rr=d.rounded_rectangle((90,y,90+wd,y+pitch-24),radius=36,fill=col)
-        T(d,str(tot),y+(pitch-24)//2,92,(255,255,255),x=130,a='lm');cs=pitch-24;d.ellipse((90+wd-cs+10,y,90+wd+10,y+cs),fill=(255,255,255));im.alpha_composite(crest(c,cs-16),(90+wd-cs+18,y+8))
-    # crown on the leader
-    d=ImageDraw.Draw(im);cx=90+int(250+430)-30;d.polygon([(cx-50,y0+8),(cx-50,y0-50),(cx-25,y0-20),(cx,y0-70),(cx+25,y0-20),(cx+50,y0-50),(cx+50,y0+8)],fill=(255,214,58),outline=(22,17,10))
-    logo(im);im.convert('RGB').save(p,quality=92)
+# Thumbnails in the SAME style as the earlier ones (see docs/handoffs/2026-12-19-race-videos.md "Thumbnail style").
+# Race videos = thumbs.py pts_thumb look: purple stripes, white title + gold second line, white rounded crest tiles, "EVERY SEASON / years" gold, KNOWITBALL pill.
+# Transfer rumours = the dark grid look of out/thumb_b.html (2x2 player cards with spotlight, names, "HOW LIKELY IS EACH MOVE?").
+# python3 thumbs_new.py outdir
+import sys,os,subprocess
+H=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,H)
+import thumbs
+CR=H+'/transfers/v3/crests'
+def race(out,t1,t2,sub,keys):
+    cr=''.join(f'<div style="position:absolute;left:{70+(i%3)*330}px;top:{650+(i//3)*330}px;width:290px;height:290px;border-radius:44px;background:#fff;box-shadow:0 14px 36px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center"><img src="file://{CR}/{k}.png" style="width:210px;height:210px;object-fit:contain"></div>' for i,k in enumerate(keys))
+    html=f'''<html><head><meta charset="utf-8"></head><body style="margin:0"><div style="position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Montserrat','Inter',Arial,sans-serif;color:#fff;background:linear-gradient(160deg,#3a2aa0,#5b45c8 55%,#3a2aa0)">
+<div style="position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 40px,transparent 40px 120px)"></div>
+<div style="position:absolute;top:150px;width:100%;text-align:center;font-weight:900;font-size:130px;line-height:140px;letter-spacing:-2px;text-shadow:0 8px 30px rgba(0,0,0,.45)"><div>{t1}</div><div style="color:#ffd65a">{t2}</div></div>
+{cr}
+<div style="position:absolute;top:1370px;width:100%;text-align:center;font-weight:900;font-size:68px;line-height:76px;text-shadow:0 4px 20px rgba(0,0,0,.5)">{sub}</div>
+<div style="position:absolute;bottom:60px;width:100%;text-align:center"><span style="background:#fff;color:#161200;font-weight:900;font-size:40px;padding:16px 50px;border-radius:50px;letter-spacing:4px">KNOWITBALL</span></div></div></body></html>'''
+    thumbs.shoot(html,out)
 if __name__=='__main__':
-    o=sys.argv[1];os.makedirs(o,exist_ok=True);transfers(o+'/t-transfers.jpg')
-    cl(o+'/t-clwinsA.jpg',('MOST CL','WINS'),'ALL-TIME  ·  1955 – 2026',[('realmadrid',321,(192,160,64)),('bayern',255,(211,17,44)),('barcelona',223,(165,0,68)),('manunited',165,(218,41,28)),('liverpool',161,(160,28,43))])
-    cl(o+'/t-clwinsB.jpg',('MOST CL WINS','ENGLISH CLUBS'),'ALL-TIME  ·  1955 – 2026',[('manunited',165,(218,41,28)),('liverpool',161,(160,28,43)),('arsenal',129,(239,1,7)),('chelsea',109,(3,70,148)),('manchestercity',85,(91,163,214)),('tottenham',34,(58,74,140))])
+    o=sys.argv[1];os.makedirs(o,exist_ok=True);os.makedirs(H+'/out',exist_ok=True)
+    sub='EVERY SEASON<br><span style="color:#ffd65a">1955 – 2026</span>'
+    race(o+'/t-clwinsA.jpg.png','MOST CHAMPIONS','LEAGUE WINS',sub,['realmadrid','bayern','barcelona','manunited','liverpool'])
+    race(o+'/t-clwinsB.jpg.png','MOST CL WINS','ENGLISH CLUBS',sub,['manunited','liverpool','arsenal','chelsea','tottenham','manchestercity'])
+    p=H+'/transfers/v3/thumb_transfers12.html'
+    js=f'const {{chromium}}=require("/opt/node-tools/node_modules/playwright");(async()=>{{const b=await chromium.launch({{args:["--allow-file-access-from-files"]}});const p=await b.newPage({{viewport:{{width:1080,height:1920}}}});await p.goto("file://{p}");await p.waitForTimeout(700);await p.screenshot({{path:"{o}/t-transfers.jpg.png"}});await b.close()}})()'
+    subprocess.run(['node','-e',js],check=True)
+    for n in ('t-clwinsA','t-clwinsB','t-transfers'):
+        subprocess.run(['ffmpeg','-v','error','-y','-i',f'{o}/{n}.jpg.png','-q:v','2',f'{o}/{n}.jpg'],check=True)
