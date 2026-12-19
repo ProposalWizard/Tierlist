@@ -11,3 +11,10 @@ Harry, 17 Dec 2026: "now you've seen how it comes out try and do the others as b
   (ESPN 19 Aug 2026 left Monaco), Cavani (left Boca 2026; Google results conflict on retirement, shown as free).
 - Kits: NO AI. `docs/marketing/videos/_shared/kitpaint.py` repaints each kit on the body (kit.json), then the v70
   builder (`edit`) with players.json. Music: `_shared/wn_music.py --grey 3,8`.
+
+## v2 with Higgsfield (Harry, 19 Dec 2026: "Make the United where are they now but with higgs")
+- Six Seedream 5.5 edits (model auto), one per changing player: De Gea, Bailly, Wan-Bissaka, McTominay, Greenwood,
+  Lindelöf. All six came back first time and pixel-aligned (1-4 grey levels off at the crop edges). About 9 credits.
+- Crops: `.recordings/.../hfcrops/` (+ crops.json); results `hf/`. players.json now uses them (`edit` with the pmask
+  region); the no-AI painted version is kept as `players_nohiggs.json`.
+- Shaw, Rashford, Bruno stay in United red (same club); Cavani and Pogba grey (free agents).

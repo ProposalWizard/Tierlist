@@ -11,21 +11,19 @@
    "badge": "fiorentina",
    "mask": ".recordings/v71-united-2021-final-where-now/pmask/2.png",
    "edit": {
-    "img": ".recordings/v71-united-2021-final-where-now/paint/De_Gea.png",
+    "img": ".recordings/v71-united-2021-final-where-now/hf/De_Gea.png",
     "crop": [
-     141,
-     114,
-     471,
-     1573
+     3,
+     128,
+     810,
+     1440
     ],
     "region_mask": [
      ".recordings/v71-united-2021-final-where-now/pmask/2.png"
     ],
-    "grow": 4,
-    "thr": 10,
-    "close": 2,
-    "feather": 1.5
-   }
+    "grow": 12
+   },
+   "flash_masks": []
   },
   {
    "name": "McTominay",
@@ -38,20 +36,17 @@
    "badge": "napoli",
    "mask": ".recordings/v71-united-2021-final-where-now/pmask/3.png",
    "edit": {
-    "img": ".recordings/v71-united-2021-final-where-now/paint/McTominay.png",
+    "img": ".recordings/v71-united-2021-final-where-now/hf/McTominay.png",
     "crop": [
-     330,
-     727,
-     578,
-     1045
+     205,
+     362,
+     900,
+     1600
     ],
     "region_mask": [
      ".recordings/v71-united-2021-final-where-now/pmask/3.png"
     ],
-    "grow": 4,
-    "thr": 10,
-    "close": 2,
-    "feather": 1.5
+    "grow": 12
    },
    "flash_masks": []
   },
@@ -77,21 +72,19 @@
    "badge": "columbus",
    "mask": ".recordings/v71-united-2021-final-where-now/pmask/5.png",
    "edit": {
-    "img": ".recordings/v71-united-2021-final-where-now/paint/Bailly.png",
+    "img": ".recordings/v71-united-2021-final-where-now/hf/Bailly.png",
     "crop": [
-     835,
-     118,
-     445,
-     1543
+     668,
+     133,
+     810,
+     1440
     ],
     "region_mask": [
      ".recordings/v71-united-2021-final-where-now/pmask/5.png"
     ],
-    "grow": 4,
-    "thr": 10,
-    "close": 2,
-    "feather": 1.5
-   }
+    "grow": 12
+   },
+   "flash_masks": []
   },
   {
    "name": "Rashford",
@@ -132,21 +125,19 @@
    "badge": "astonvilla",
    "mask": ".recordings/v71-united-2021-final-where-now/pmask/7.png",
    "edit": {
-    "img": ".recordings/v71-united-2021-final-where-now/paint/Wan-Bissaka.png",
+    "img": ".recordings/v71-united-2021-final-where-now/hf/Wan-Bissaka.png",
     "crop": [
-     1180,
-     184,
-     477,
-     1592
+     989,
+     197,
+     810,
+     1440
     ],
     "region_mask": [
      ".recordings/v71-united-2021-final-where-now/pmask/7.png"
     ],
-    "grow": 4,
-    "thr": 10,
-    "close": 2,
-    "feather": 1.5
-   }
+    "grow": 12
+   },
+   "flash_masks": []
   },
   {
    "name": "Greenwood",
@@ -159,20 +150,17 @@
    "badge": "fenerbahce",
    "mask": ".recordings/v71-united-2021-final-where-now/pmask/8.png",
    "edit": {
-    "img": ".recordings/v71-united-2021-final-where-now/paint/Greenwood.png",
+    "img": ".recordings/v71-united-2021-final-where-now/hf/Greenwood.png",
     "crop": [
-     1382,
-     711,
-     581,
-     1090
+     1231,
+     362,
+     900,
+     1600
     ],
     "region_mask": [
      ".recordings/v71-united-2021-final-where-now/pmask/8.png"
     ],
-    "grow": 4,
-    "thr": 10,
-    "close": 2,
-    "feather": 1.5
+    "grow": 12
    },
    "flash_masks": []
   },
@@ -225,20 +213,17 @@
    "badge": "astonvilla",
    "mask": ".recordings/v71-united-2021-final-where-now/pmask/11.png",
    "edit": {
-    "img": ".recordings/v71-united-2021-final-where-now/paint/Lindelof.png",
+    "img": ".recordings/v71-united-2021-final-where-now/hf/Lindelof.png",
     "crop": [
-     1925,
-     720,
-     498,
-     1058
+     1711,
+     362,
+     900,
+     1600
     ],
     "region_mask": [
      ".recordings/v71-united-2021-final-where-now/pmask/11.png"
     ],
-    "grow": 4,
-    "thr": 10,
-    "close": 2,
-    "feather": 1.5
+    "grow": 12
    },
    "flash_masks": []
   },

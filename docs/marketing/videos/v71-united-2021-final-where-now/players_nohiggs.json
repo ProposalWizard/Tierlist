@@ -1,0 +1,274 @@
+{
+ "players": [
+  {
+   "name": "De_Gea",
+   "row": "back",
+   "face": [
+    338,
+    254,
+    140
+   ],
+   "badge": "fiorentina",
+   "mask": ".recordings/v71-united-2021-final-where-now/pmask/2.png",
+   "edit": {
+    "img": ".recordings/v71-united-2021-final-where-now/paint/De_Gea.png",
+    "crop": [
+     141,
+     114,
+     471,
+     1573
+    ],
+    "region_mask": [
+     ".recordings/v71-united-2021-final-where-now/pmask/2.png"
+    ],
+    "grow": 4,
+    "thr": 10,
+    "close": 2,
+    "feather": 1.5
+   }
+  },
+  {
+   "name": "McTominay",
+   "row": "front",
+   "face": [
+    578,
+    881,
+    154
+   ],
+   "badge": "napoli",
+   "mask": ".recordings/v71-united-2021-final-where-now/pmask/3.png",
+   "edit": {
+    "img": ".recordings/v71-united-2021-final-where-now/paint/McTominay.png",
+    "crop": [
+     330,
+     727,
+     578,
+     1045
+    ],
+    "region_mask": [
+     ".recordings/v71-united-2021-final-where-now/pmask/3.png"
+    ],
+    "grow": 4,
+    "thr": 10,
+    "close": 2,
+    "feather": 1.5
+   },
+   "flash_masks": []
+  },
+  {
+   "name": "Cavani",
+   "row": "back",
+   "face": [
+    659,
+    281,
+    142
+   ],
+   "badge": "free",
+   "mask": ".recordings/v71-united-2021-final-where-now/pmask/4.png"
+  },
+  {
+   "name": "Bailly",
+   "row": "back",
+   "face": [
+    998,
+    269,
+    151
+   ],
+   "badge": "columbus",
+   "mask": ".recordings/v71-united-2021-final-where-now/pmask/5.png",
+   "edit": {
+    "img": ".recordings/v71-united-2021-final-where-now/paint/Bailly.png",
+    "crop": [
+     835,
+     118,
+     445,
+     1543
+    ],
+    "region_mask": [
+     ".recordings/v71-united-2021-final-where-now/pmask/5.png"
+    ],
+    "grow": 4,
+    "thr": 10,
+    "close": 2,
+    "feather": 1.5
+   }
+  },
+  {
+   "name": "Rashford",
+   "row": "front",
+   "face": [
+    1062,
+    897,
+    152
+   ],
+   "badge": "manutd",
+   "mask": ".recordings/v71-united-2021-final-where-now/pmask/6.png",
+   "edit": {
+    "img": ".recordings/v71-united-2021-final-where-now/paint/Rashford_same.png",
+    "crop": [
+     910,
+     745,
+     456,
+     912
+    ],
+    "region_mask": [
+     ".recordings/v71-united-2021-final-where-now/pmask/6.png"
+    ],
+    "grow": 4,
+    "thr": 10,
+    "close": 2,
+    "feather": 1.5
+   },
+   "flash_masks": []
+  },
+  {
+   "name": "Wan-Bissaka",
+   "row": "back",
+   "face": [
+    1325,
+    322,
+    138
+   ],
+   "badge": "astonvilla",
+   "mask": ".recordings/v71-united-2021-final-where-now/pmask/7.png",
+   "edit": {
+    "img": ".recordings/v71-united-2021-final-where-now/paint/Wan-Bissaka.png",
+    "crop": [
+     1180,
+     184,
+     477,
+     1592
+    ],
+    "region_mask": [
+     ".recordings/v71-united-2021-final-where-now/pmask/7.png"
+    ],
+    "grow": 4,
+    "thr": 10,
+    "close": 2,
+    "feather": 1.5
+   }
+  },
+  {
+   "name": "Greenwood",
+   "row": "front",
+   "face": [
+    1598,
+    877,
+    166
+   ],
+   "badge": "fenerbahce",
+   "mask": ".recordings/v71-united-2021-final-where-now/pmask/8.png",
+   "edit": {
+    "img": ".recordings/v71-united-2021-final-where-now/paint/Greenwood.png",
+    "crop": [
+     1382,
+     711,
+     581,
+     1090
+    ],
+    "region_mask": [
+     ".recordings/v71-united-2021-final-where-now/pmask/8.png"
+    ],
+    "grow": 4,
+    "thr": 10,
+    "close": 2,
+    "feather": 1.5
+   },
+   "flash_masks": []
+  },
+  {
+   "name": "Pogba",
+   "row": "back",
+   "face": [
+    1697,
+    251,
+    127
+   ],
+   "badge": "free",
+   "mask": ".recordings/v71-united-2021-final-where-now/pmask/9.png"
+  },
+  {
+   "name": "Shaw",
+   "row": "back",
+   "face": [
+    1990,
+    318,
+    156
+   ],
+   "badge": "manutd",
+   "mask": ".recordings/v71-united-2021-final-where-now/pmask/10.png",
+   "edit": {
+    "img": ".recordings/v71-united-2021-final-where-now/paint/Shaw_same.png",
+    "crop": [
+     1834,
+     162,
+     468,
+     936
+    ],
+    "region_mask": [
+     ".recordings/v71-united-2021-final-where-now/pmask/10.png"
+    ],
+    "grow": 4,
+    "thr": 10,
+    "close": 2,
+    "feather": 1.5
+   }
+  },
+  {
+   "name": "Lindelof",
+   "row": "front",
+   "face": [
+    2078,
+    886,
+    166
+   ],
+   "badge": "astonvilla",
+   "mask": ".recordings/v71-united-2021-final-where-now/pmask/11.png",
+   "edit": {
+    "img": ".recordings/v71-united-2021-final-where-now/paint/Lindelof.png",
+    "crop": [
+     1925,
+     720,
+     498,
+     1058
+    ],
+    "region_mask": [
+     ".recordings/v71-united-2021-final-where-now/pmask/11.png"
+    ],
+    "grow": 4,
+    "thr": 10,
+    "close": 2,
+    "feather": 1.5
+   },
+   "flash_masks": []
+  },
+  {
+   "name": "Bruno",
+   "row": "front",
+   "face": [
+    2508,
+    869,
+    168
+   ],
+   "badge": "manutd",
+   "mask": ".recordings/v71-united-2021-final-where-now/pmask/12.png",
+   "edit": {
+    "img": ".recordings/v71-united-2021-final-where-now/paint/Bruno_same.png",
+    "crop": [
+     2340,
+     701,
+     504,
+     1008
+    ],
+    "region_mask": [
+     ".recordings/v71-united-2021-final-where-now/pmask/12.png"
+    ],
+    "grow": 4,
+    "thr": 10,
+    "close": 2,
+    "feather": 1.5
+   },
+   "flash_masks": []
+  }
+ ]
+}
