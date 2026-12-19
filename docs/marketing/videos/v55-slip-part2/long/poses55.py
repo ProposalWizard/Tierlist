@@ -28,3 +28,7 @@ P_HEAD = pose(pitch=40, Lf=90, Lk=110, Rf=90, Rk=110, Lab=14, Rab=14, aLf=80, aL
 LIE_POINT = pose(pitch=-88, Lf=86, Lk=24, Rf=80, Rk=40, aLf=-10, aLab=70, aLe=-10, aRf=-150, aRab=10, aRe=0)
 # stretched out face-down on the grass after reaching for a ball (the v55 hook, 17 Dec)
 LUNGE_FLAT = pose(pitch=84, Lf=-72, Lk=10, Lab=8, Rf=-82, Rk=30, Rab=10, aLf=170, aLab=20, aLe=-8, aRf=150, aRab=35, aRe=-25)   # legs measured from upright, so they swing back with the body
+# v5 opening (18 Dec 2026): a slide tackle: sat on his hip, leading (left) leg straight out along the grass, the other bent with the
+# knee a little bent, body leaning back; then flat on his back. Legs are measured from upright (pitch turns only the body), as LUNGE_FLAT
+SLIDE = pose(pitch=-50, roll=8, Lf=86, Lk=2, Lab=6, Rf=80, Rk=26, Rab=14, aLf=-30, aLab=40, aLe=-6, aRf=30, aRab=36, aRe=-40)
+SLIDE_END = pose(pitch=-84, roll=10, Lf=88, Lk=4, Lab=8, Rf=84, Rk=22, Rab=12, aLf=-20, aLab=80, aLe=-10, aRf=-10, aRab=70, aRe=-20)

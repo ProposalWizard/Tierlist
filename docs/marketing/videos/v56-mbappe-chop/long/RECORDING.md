@@ -35,3 +35,16 @@ Captions are his wording: `lines.json` was changed to what he said. L25 is remov
 - Sound: `python3 build.py --events` writes `sfx_events.json` and `amb.json` (crowd under the 3D shots); new effects (whoosh, pop, thud, trapsnap, scream, ding, crowd) are ElevenLabs sound effects in `.recordings/v56-mbappe-chop/audio/`.
 - `python3 mix.py --mux --name "v56 The Mbappe Chop long v6.mp4"`.
 - Facecam only in the end screen (L38), in a window; the L03 facecam is gone (full-frame pencil title instead).
+
+## v7 (18 Dec 2026): Harry's ElevenLabs voice CLONE reads every line but L38
+Harry heard the clone test: eleven_multilingual_v2 "really close to my voice"; eleven_v3 "MILES off" (never v3). "Use 2 for the full mbappe video".
+Every v6 picture and sound decision is kept; only the voice and the timing change. v6's files are not touched: v7 lives in `.recordings/v56-mbappe-chop/v7/` (V56_RUN).
+```
+python3 vo.py --clone        # .recordings/v56-mbappe-chop/vo_clone/Lnn.mp3 + alignment (voice ISo8kyWKQQ06muEuLa7A, stability 0.45, similarity 0.85, style 0.2, speed 1.05)
+                             # then check every line with ElevenLabs scribe_v1 against lines.json (faster_whisper mishears the names on Harry too)
+python3 timings.py --clone   # reads v6 from timings_v6.json (a copy of v6 timings.json) + voice.wav; clone lines EQ-matched to his v6 voice (1/3 octave, +-6 dB) and set to its loudness; L38 = his REAL line + room cut from v6 voice.wav (lip sync)
+export V56_RUN=/home/user/Tierlist/.recordings/v56-mbappe-chop/v7
+python3 build.py --events && python3 build.py --picture
+python3 mix.py --mux --name "v56 The Mbappe Chop long v7.mp4"
+```
+Gaps: 0.24 s inside a chapter, 0.55 s at a chapter change, the v6 picture beats (PAUSE) kept. One line never starts before the last ends (no echo).

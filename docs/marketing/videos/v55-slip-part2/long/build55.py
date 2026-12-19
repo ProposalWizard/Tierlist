@@ -11,6 +11,9 @@ no whooshes; nothing on screen under 1.2 s (--cuts checks it); captions on every
   python3 build55.py --sheet                # one still per scene + sheet.jpg
   python3 build55.py --check [--step 3]     # the overlap check (captions, faces, labels, bar)
   python3 build55.py --picture [--procs 4]  # render by chapter, cached: unchanged chapters are not re-rendered
+  V55_RUN=.recordings/v55-slip2/v4 python3 build55.py ...   # v4: the clone voice's timings; sections + picture.mp4 go to v4/
+  python3 build55.py --final <mix.wav> <out.mp4> [--procs 4] # low disk (v5, 18 Dec: 2.1 GB free): ONE pass, frames + the mix straight
+                                                             # into the final mp4; no sections, no picture.mp4 (half the disk of the cached path)
 Frames never touch the disk (piped into ffmpeg). Media lives in .recordings/v55-slip2/, never in git."""
 import hashlib, inspect, json, math, os, subprocess, sys
 from multiprocessing import Pool
@@ -25,11 +28,12 @@ from kit32 import *
 
 FPS = 30
 REC = os.path.abspath(HERE + "/../../../../../.recordings/v55-slip2")
+RUN = os.environ.get("V55_RUN", REC)        # v4: V55_RUN=.recordings/v55-slip2/v4 (the clone voice) keeps v3.1's timings, sections and picture untouched
 SCRATCH = os.environ.get("V55_SCRATCH", "/tmp/claude-0/-home-user/85a6ee5b-2dbc-5959-9ee1-2336d970dacf/scratchpad/v55")
 ARGS = sys.argv[1:]
 def _arg(name, default=None): return ARGS[ARGS.index(name) + 1] if name in ARGS else default
 
-TM = json.load(open(REC + "/timings.json"))
+TM = json.load(open(RUN + "/timings.json"))
 LINES = TM["lines"]; L = {r["key"]: r for r in LINES}; KEYS = [r["key"] for r in LINES]
 TOTAL = TM["total"]; BAR_TOTAL = TOTAL - TM.get("tail", 0)
 def S(k): return L[k]["start"]
@@ -123,6 +127,7 @@ SUBS = [(("two", "hundred", "and", "thirty", "five", "thousand"), "235,000"), ((
         (("may", "twenty", "first,", "two", "thousand", "and", "eight."), "21 May 2008."), (("six", "five,"), "6-5,"), (("four", "all."), "4-4."),
         (("angle", "velocity", "trade", "off."), "angle-velocity trade-off."), (("one", "all."), "1-1.")]
 CAP_SIZE, CAP_W, CAP_Y = 46, 1440, (904, 966)
+CAP_BREAK = {("O2", "Kylian")}     # v5: start a new caption block on his name, so the name never shows before his face (Cunha is on screen until "Kylian")
 def _cap_words(k):
     ws = L[k]["words"]; out = []; j = 0
     while j < len(ws):
@@ -138,6 +143,7 @@ def cap_blocks(k):
     if k in _CAPB: return _CAPB[k]
     m = ImageDraw.Draw(Image.new("L", (1, 1))); f = PX(CAP_SIZE); lines, cur = [], []
     for wd, t in _cap_words(k):
+        if cur and (k, wd) in CAP_BREAK: lines.append(cur); cur = []; lines[-1].append(("", -1))   # a forced block break
         trial = " ".join(x for x, _ in cur + [(wd, t)])
         if cur and m.textlength(trial, font=f) > CAP_W: lines.append(cur); cur = []
         cur.append((wd, t)); full = m.textlength(" ".join(x for x, _ in cur), font=f)
@@ -145,8 +151,10 @@ def cap_blocks(k):
     if cur: lines.append(cur)
     blocks, b = [], []
     for ln in lines:
+        brk = ln and ln[-1] == ("", -1)
+        if brk: ln = ln[:-1]
         b.append(ln)
-        if len(b) == 2 or ln[-1][0][-1] in ".?!": blocks.append(b); b = []
+        if brk or len(b) == 2 or ln[-1][0][-1] in ".?!": blocks.append(b); b = []
     if b: blocks.append(b)
     _CAPB[k] = blocks; return blocks
 def line_at(T):
@@ -241,18 +249,18 @@ def render_range(out, a, b, procs):
             if n % 300 == 0: print(f"   frame {n}/{b}", flush=True)
     p.stdin.close(); p.wait()
 def picture(procs):
-    os.makedirs(REC + "/sections", exist_ok=True); parts = []
+    os.makedirs(RUN + "/sections", exist_ok=True); parts = []
     for n, a, b, h in sections():
-        f = f"{REC}/sections/s{n}_{h}.mp4"
+        f = f"{RUN}/sections/s{n}_{h}.mp4"
         if os.path.exists(f): print(f"section {n} ({CHAPTERS[n][0]}): cached")
         else:
-            for old in os.listdir(REC + "/sections"):
-                if old.startswith(f"s{n}_"): os.remove(REC + "/sections/" + old)
+            for old in os.listdir(RUN + "/sections"):
+                if old.startswith(f"s{n}_"): os.remove(RUN + "/sections/" + old)
             print(f"section {n} ({CHAPTERS[n][0]}): frames {a}-{b}", flush=True); render_range(f + ".part.mp4", a, b, procs); os.replace(f + ".part.mp4", f)
         parts.append(f)
-    lst = REC + "/sections/list.txt"; open(lst, "w").write("".join(f"file '{p}'\n" for p in parts))
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", REC + "/picture.mp4"], check=True)
-    print("picture ->", REC + "/picture.mp4")
+    lst = RUN + "/sections/list.txt"; open(lst, "w").write("".join(f"file '{p}'\n" for p in parts))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", RUN + "/picture.mp4"], check=True)
+    print("picture ->", RUN + "/picture.mp4")
 
 if __name__ == "__main__":
     os.makedirs(SCRATCH, exist_ok=True)
@@ -298,3 +306,14 @@ if __name__ == "__main__":
                 for b, ts in d_.items(): print(f"    {b}: {len(ts)} frames, {ts[0]}..{ts[-1]} s")
         print(f"CHECKED {sum(e[0] for e in per.values())} frames (every {step}th): {sum(e[1] for e in per.values())} with problems"); sys.exit()
     if "--picture" in ARGS: picture(int(_arg("--procs", "4")))
+    if "--final" in ARGS:
+        mixf, outf = ARGS[ARGS.index("--final") + 1], ARGS[ARGS.index("--final") + 2]; N = int(round(TOTAL * FPS)); procs = int(_arg("--procs", "4"))
+        cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", mixf,
+               "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-g", "60",
+               "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-shortest", "-movflags", "+faststart", outf + ".part.mp4"]
+        p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+        with Pool(procs) as pool:
+            for n, by in enumerate(pool.imap(render_frame, range(N), chunksize=3)):
+                p.stdin.write(by)
+                if n % 600 == 0: print(f"   frame {n}/{N}", flush=True)
+        p.stdin.close(); p.wait(); os.replace(outf + ".part.mp4", outf); print("final ->", outf)

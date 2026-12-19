@@ -8,7 +8,9 @@ import json, subprocess, os, sys
 import numpy as np, soundfile as sf
 from scipy.ndimage import uniform_filter1d, maximum_filter1d
 
-REC = "/home/user/Tierlist/.recordings/v55-slip2"; SR = 48000; TARGET = -14.0
+REC = "/home/user/Tierlist/.recordings/v55-slip2"; SR = 48000
+RUN = os.environ.get("V55_RUN", REC)        # v4: timings, voice, picture and mix in .recordings/v55-slip2/v4; the final mp4 still lands in REC
+TARGET = -14.0
 MUSIC = "/home/user/Tierlist/.recordings/v54-live/music/cunha_bed_long.mp3"
 UNDER_TALK, UNDER_GAP = 14.5, 10.0         # music sits this many dB under the voice: while talking / in the pauses
 
@@ -24,12 +26,12 @@ def integ(path):
 def main():
     global MUSIC
     if "--music" in sys.argv: MUSIC = sys.argv[sys.argv.index("--music") + 1]
-    T = json.load(open(REC + "/timings.json")); total = T["total"]; tail = T.get("tail", 6.0); N = int(total * SR)
-    v = load(REC + "/voice.wav"); v = np.pad(v, (0, max(0, N - len(v))))[:N]
+    T = json.load(open(RUN + "/timings.json")); total = T["total"]; tail = T.get("tail", 6.0); N = int(total * SR)
+    v = load(RUN + "/voice.wav"); v = np.pad(v, (0, max(0, N - len(v))))[:N]
     hop = int(0.05 * SR); fr = v[:len(v) // hop * hop].reshape(-1, hop); vdb = 20 * np.log10(np.sqrt((fr ** 2).mean(1)) + 1e-9)
     lv = np.median(vdb[vdb > -50]); talk = maximum_filter1d((vdb > lv - 12).astype(np.uint8), size=6, origin=-1).astype(bool)
     tk = np.repeat(talk, hop); tk = np.pad(tk, (0, max(0, N - len(tk))))[:N]; lvr = rms_db(v[tk])
-    tmp = REC + "/music_eq.wav"   # a small dip where the voice lives, so the words stay clear
+    tmp = RUN + "/music_eq.wav"   # a small dip where the voice lives, so the words stay clear
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", MUSIC, "-af", "equalizer=f=2500:t=q:w=1.2:g=-4,equalizer=f=60:t=q:w=1:g=-2", "-ac", "1", "-ar", str(SR), tmp], check=True)
     m = load(tmp); os.remove(tmp)
     if len(m) < N:                # loop with a crossfade if the bed is short (it is 340 s, so normally not)
@@ -42,8 +44,8 @@ def main():
     fo = int((tail - 0.3) * SR); env[N - fo:] *= np.linspace(1, 0, fo) ** 1.5      # fade to silence over the end-screen hold
     fi = int(0.1 * SR); env[:fi] *= np.linspace(0, 1, fi)                             # no click at 0:00; the bed is there from the first frame
     mix = v + m * env
-    pre = REC + "/mix_pre.wav"; sf.write(pre, mix / max(1.0, np.abs(mix).max() / 0.98), SR, subtype="FLOAT")
-    gain = TARGET - integ(pre)[0]; out = REC + "/mix.wav"
+    pre = RUN + "/mix_pre.wav"; sf.write(pre, mix / max(1.0, np.abs(mix).max() / 0.98), SR, subtype="FLOAT")
+    gain = TARGET - integ(pre)[0]; out = RUN + "/mix.wav"
     for _ in range(6):
         af = f"volume={gain:.2f}dB,aresample=192000,alimiter=limit=0.84:level=false:attack=1:release=50,aresample=48000"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", pre, "-af", af, "-c:a", "pcm_s16le", out], check=True)
@@ -53,7 +55,7 @@ def main():
     mt = rms_db((m * env)[tk]); print(f"voice {lvr:.1f} dB, music under talk {mt:.1f} dB ({lvr - mt:.1f} dB below); talking {100 * talk.mean():.0f}%; {I:.1f} LUFS, true peak {P:.1f} dBFS; no SFX")
     if "--mux" in sys.argv:
         fin = REC + "/" + (sys.argv[sys.argv.index("--name") + 1] if "--name" in sys.argv else "knowitball-v55-slip2-long-v2.mp4")
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", REC + "/picture.mp4", "-i", out, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", RUN + "/picture.mp4", "-i", out, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
                         "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-shortest", "-movflags", "+faststart", fin], check=True)
         print("->", fin, f"{integ(fin)[0]:.1f} LUFS after AAC")
 

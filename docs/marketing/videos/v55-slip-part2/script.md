@@ -20,28 +20,31 @@ Chapter bar: **THE SLIP · YOUR COMMENTS · THE RULE · THE TURN · BELLINGHAM �
 ## The script (every spoken line starts with ">", the picture note is under it)
 
 ### THE SLIP
+v5 opening (18 Dec 2026). Harry on v4: "the first 30 seconds of the video sucks"; then: "back that up with showing the other players
+in 3d doing the same and then asking a general open question". 3D at frame 0, five more players in 3D, ONE open question by about
+0:18, then the part-2 proof in one beat. Cut from v3.1: H2 (now O3), H3 ("most of the time he isn't diving" answered the question
+too early; D1-D2 answer it at the end), P1-P4 (14 s on a still thumbnail, now the one PR beat).
+
 > {H1} Jude Bellingham is always on the floor. After a shot, a pass, a tackle.
-- Picture: 0:00, 3D Bellingham (ILLUSTRATION, white kit, plain head) lunges for a ball and ends on the grass; SHOT · PASS · TACKLE stamp on.
-  (Added 17 Dec from the saturation gate, `saturation.md` §5: line 1 confirms the click, line 2 names what everyone thinks.)
+- Picture: 0:00, three 3D beats, full body (ILLUSTRATION, Real Madrid white, plain head), each a new camera: a SHOT and down, a stretch PASS and down, a slide TACKLE and down. Title on screen the whole time: "WHY IS BELLINGHAM ALWAYS ON THE FLOOR?". Tally top right: ON THE FLOOR 1, 2, 3.
 
-> {H2} Last month against Alavés, it got him sent off for diving.
-- Picture: [S] the REAL moment: a press still of Bellingham going down v Alavés (full body), slow push, "SECOND YELLOW: DIVING" + 88' stamp. Credit: "Photo: via BBC Sport, 28 Nov 2026" (still in .recordings only). Harry 17 Dec: "show when you say smth like against alaves he got a yello for diving".
+> {O1} He's not the only one. Matheus Cunha.
+- Picture: [S] 3D Cunha (part 1's man, Man United red, 10), the part 1 shot, down; name tag; "PART 1" tag.
 
-> {H3} But most of the time, he isn't diving at all.
-- Picture: [S] press still of him sat on the grass after it (full body, same match); "DIVING?" block, crossed out on "isn't".
+> {O2} And in the comments, you named Kylian Mbappé. Christian Pulisic. Edin Dzeko. Danny Welbeck.
+- Picture: [YOU] four quick 3D beats, about 1.3 s each, each with a name tag and "YOU NAMED HIM": Mbappé (France blue) shoots and goes down; Pulisic (USA white) cuts and skids down; Dzeko (Bosnia navy) overhead kick, lands flat; Welbeck (Brighton blue, no number) stretches to poke it in and ends face down. The claims are the commenters', shown as theirs.
 
-> {P1} And this is part two of a video you made blow up.
-- Picture: [S] our real part-1 thumbnail ("The Cunha Slip, Explained") in a YouTube frame, its real title under it; "PART 1" tag; "THIS IS PART 2" stamp.
-  (Added 17 Dec, Harry: "I want to say that this is also like a follow up from a viral video - have we made it clear in the vid". Lands at about 0:10.)
+> {O3} Last month, Bellingham got sent off for diving.
+- Picture: [S] the REAL moment: press still of Bellingham going down v Alavés (full body), "REAL MADRID 1-2 ALAVÉS · 28 NOV 2026" kicker, "SECOND YELLOW: DIVING" + 88'. Credit "Photo: via BBC Sport, 28 Nov 2026".
 
-> {P2} Our video on why Matheus Cunha falls over when he shoots has over two hundred and thirty five thousand views. On a channel with under five thousand subscribers.
-- Picture: [S] the thumbnail; counter rolls to 235,781 VIEWS; then 4,820 SUBSCRIBERS; "49x OUR SUBSCRIBERS" stamp. Source line: YouTube, 17 Dec 2026.
+> {Q1} So is it cheating, or the reason he's one of the best players in the world?
+- Picture: the hook. All six 3D men lying on the grass in a row, name tags; "CHEATING?" (red) then "OR WHY HE'S ONE OF THE BEST?" (green); "YOUR CALL: COMMENTS". Held open until D1-D2 (rule 12).
+  Other hooks for Harry to swap (de-ai checked):
+  2. "We reckon falling over makes them better. By the end of this, tell us if we're wrong."
+  3. "Would you coach a kid to shoot like this?"
 
-> {P3} It got sixty four comments. We've read every single one.
-- Picture: [YOU] "64 COMMENTS", then a wall of every comment card (53 of them) scrolling up, fast. The volume is the point.
-
-> {P4} So this whole video is built from what you said.
-- Picture: the wall keeps scrolling; stamp "BUILT FROM YOUR COMMENTS".
+> {PR} This is part two. Part one got two hundred and thirty five thousand views, and we read all sixty four comments.
+- Picture: [S] ONE beat: part 1's real thumbnail in a YouTube frame, "PART 1" tag, "THIS IS PART 2"; counter rolls to 235,781 VIEWS; "OUR CHANNEL: 4,820 SUBSCRIBERS"; "64 COMMENTS · WE READ EVERY ONE" over the wall of every comment card behind. Source line: YouTube, 17 Dec 2026.
 
 ### YOUR COMMENTS
 > {C1} First, you named ten more players who do it.
@@ -213,7 +216,7 @@ Chapter bar: **THE SLIP · YOUR COMMENTS · THE RULE · THE TURN · BELLINGHAM �
 - Picture: 3D Terry on the grass by the spot, slow push-in.
 
 > {D1} And that's the difference with a dive. A dive is falling to get something from the referee.
-- Picture: [OURS] two panels: A DIVE → FROM THE REFEREE (red) · THESE FALLS → FROM THE BALL (green). Pays off the hook (H2-H3).
+- Picture: [OURS] two panels: A DIVE → FROM THE REFEREE (red) · THESE FALLS → FROM THE BALL (green). Pays off the hook (O3-Q1).
 
 > {D2} When Bellingham hits the floor, he's going for the ball, not the referee.
 - Picture: the green panel lights; the 3D Bellingham from H1 on the grass, ball in front of him.
