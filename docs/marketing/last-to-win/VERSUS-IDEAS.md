@@ -42,3 +42,10 @@ a goal, then a kick-off; half-time card; full-time result card ("WHAT'S YOUR SCO
   that rotates with it; the ball flies into the net, the net bulges, play stops, GOAL! banner (moves below the ring when
   the goal is at the top), screen shake; TV score bug (team tabs, crests, 3-letter codes `code`, live clock, goal
   minutes); play at 1.3x (`SPD`), 35.7 s total. Seed 22: ARS 11', MUN 44' 52', ARS 62' 83' = 3-2.
+- v3 (Harry 20 Dec: "the ring needs to be bigger, the goal more 3d / less deep. The sounds are soooo AI, generate completely new
+  noises and make the scoreboard look like a real scoreboard"): ring radius 400 on screen (was 330); the goal is a frame standing
+  on the line (posts up the screen, crossbar, roof/back/side nets, back bar), depth `GOALD` 1.25 badge radii, the ball stops
+  `NETD` 0.45 radii past the line; broadcast score bug (dark clock box running mm:ss then HT/FT, team blocks with crest and code,
+  white score box, gloss, shadow). Sounds: Higgsfield `mirelo_text_to_audio` (8 credits, 20 Dec) -> `.recordings/last-to-win/sfx-match/`
+  crowd bed, goal roar, ball thud, net. Its whistles measured 230-750 Hz (not whistles), so the whistle is synthesised as a pea
+  whistle (3.1 kHz, 41/47 Hz warble, breath noise). No bells or notes.

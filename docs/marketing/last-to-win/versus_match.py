@@ -24,7 +24,8 @@ WHITE = (255, 255, 255); PX = E.PX
 TEAMS = [(t["name"], E._pic(t), t.get("kind", "badge"), t.get("short", t["name"])) for t in CFG["teams"]]
 PLAY = CFG.get("play", 30.0)            # seconds of ring play for 90 minutes
 HALF = PLAY / 2
-NETD = 0.95                              # how deep the ball goes into the net (badge radii past the ring)
+NETD = 0.45                              # how deep the ball goes into the net (badge radii past the ring)
+GOALD = 1.25                             # how deep the goal frame is drawn (badge radii)
 
 # ------------------------------------------------------------------ the match sim: an escape is a goal, then a kick-off
 def kickoff(rng):
@@ -148,7 +149,7 @@ def vt(st_):                                                     # video time of
     return None
 
 # ------------------------------------------------------------------ drawing
-RCX, RCY, RR = 540, 1060, 330
+RCX, RCY, RR = 540, 1100, 400
 SC = RR / E.R; BS = 2 * E.BR * SC
 def to_screen(x, y): return RCX + (x - E.CX) * SC, RCY + (y - E.CY) * SC
 COL = [tuple(t.get("color", c)) for t, c in zip(CFG["teams"], ([219, 0, 7], [20, 20, 24]))]
@@ -214,65 +215,94 @@ def ring(im, gap_ang, gw):
     im.alpha_composite(sh, (0, 6)); im.alpha_composite(lay)
 
 def net(im, gap_ang, gw, ball=None, bulge=0.0, front=True):
-    """the goal in the gap: two posts on the ring, a net bag behind them (top-down), its back pushed out by the ball"""
+    """Harry 20 Dec: "the goal more 3d / less deep". A goal frame standing on the line: two posts going UP the screen, a crossbar,
+    a short net bag behind (roof, back, two sides) with a back bar on the grass; the back of the net is pushed out by the ball."""
     a1, a2 = gap_ang - gw / 2, gap_ang + gw / 2
     P1 = np.array([RCX + RR * math.cos(a1), RCY + RR * math.sin(a1)]); P2 = np.array([RCX + RR * math.cos(a2), RCY + RR * math.sin(a2)])
-    depth = (NETD + 1.25) * E.BR * SC
-    B1 = np.array([RCX + (RR + depth) * math.cos(gap_ang - gw * 0.36), RCY + (RR + depth) * math.sin(gap_ang - gw * 0.36)])
-    B2 = np.array([RCX + (RR + depth) * math.cos(gap_ang + gw * 0.36), RCY + (RR + depth) * math.sin(gap_ang + gw * 0.36)])
-    out = np.array([math.cos(gap_ang), math.sin(gap_ang)])
-    def pt(u, v):
-        p = (P1 + (P2 - P1) * u) * (1 - v) + (B1 + (B2 - B1) * u) * v
-        if ball is not None and bulge > 0:                                     # the net stretches round the ball
-            d_ = np.linalg.norm(p - ball); k = math.exp(-(d_ / (BS * 0.9)) ** 2) * v
-            p = p + out * bulge * 34 * k
-        return p
+    o = np.array([math.cos(gap_ang), math.sin(gap_ang)]); D = GOALD * E.BR * SC
+    up = np.array([0.0, -1.0]) * np.linalg.norm(P2 - P1) * 0.36
+    T1, T2 = P1 + up, P2 + up; B1, B2 = P1 + o * D, P2 + o * D; BT1, BT2 = B1 + up * 0.55, B2 + up * 0.55
+    def push(p, w):
+        if ball is None or bulge <= 0: return p
+        k = math.exp(-(np.linalg.norm(p - ball) / (BS * 0.75)) ** 2) * w
+        return p + o * bulge * 26 * k
+    def quad(A, B, C, Dd, nu, nv, wback):
+        pts = lambda u, v: push((A + (B - A) * u) * (1 - v) + (Dd + (C - Dd) * u) * v, wback(v))
+        poly = [tuple(pts(u, 0)) for u in np.linspace(0, 1, 7)] + [tuple(pts(1, v)) for v in np.linspace(0, 1, 5)] + [tuple(pts(u, 1)) for u in np.linspace(1, 0, 7)] + [tuple(pts(0, v)) for v in np.linspace(1, 0, 5)]
+        lines = [[tuple(pts(u, v)) for v in np.linspace(0, 1, 7)] for u in np.linspace(0, 1, nu)] + [[tuple(pts(u, v)) for u in np.linspace(0, 1, 9)] for v in np.linspace(0, 1, nv)]
+        return poly, lines
     lay = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(lay)
-    poly = [tuple(pt(u, 0)) for u in np.linspace(0, 1, 9)] + [tuple(pt(1, v)) for v in np.linspace(0, 1, 7)] + [tuple(pt(u, 1)) for u in np.linspace(1, 0, 9)] + [tuple(pt(0, v)) for v in np.linspace(1, 0, 7)]
-    d.polygon(poly, fill=(240, 245, 255, 40))
-    for u in np.linspace(0, 1, 11): d.line([tuple(pt(u, v)) for v in np.linspace(0, 1, 9)], fill=(255, 255, 255, 170), width=2)
-    for v in np.linspace(0, 1, 8): d.line([tuple(pt(u, v)) for u in np.linspace(0, 1, 13)], fill=(255, 255, 255, 170), width=2)
-    for P in (P1, P2):                                                          # the posts
-        d.line([tuple(P), tuple(P + (B1 - P1 if P is P1 else B2 - P2) * 0.25)], fill=(255, 255, 255, 255), width=8)
-        d.ellipse([P[0] - 13, P[1] - 13, P[0] + 13, P[1] + 13], fill=(255, 255, 255, 255), outline=(30, 30, 30, 255), width=3)
-    sh = Image.new("RGBA", (W, H)); sh.putalpha(lay.getchannel("A").filter(ImageFilter.GaussianBlur(4)).point(lambda v: v * 80 // 255))
-    im.alpha_composite(sh, (0, 5)); im.alpha_composite(lay)
+    panels = [quad(T1, T2, BT2, BT1, 12, 4, lambda v: v),          # roof: crossbar -> back top
+              quad(BT1, BT2, B2, B1, 12, 4, lambda v: 1.0),         # back
+              quad(P1, T1, BT1, B1, 4, 4, lambda v: v),             # side 1
+              quad(P2, T2, BT2, B2, 4, 4, lambda v: v)]             # side 2
+    for poly, lines in panels:
+        d.polygon(poly, fill=(235, 240, 250, 34))
+        for ln_ in lines: d.line(ln_, fill=(255, 255, 255, 150), width=2)
+    sh = Image.new("RGBA", (W, H)); sh.putalpha(lay.getchannel("A").filter(ImageFilter.GaussianBlur(5)).point(lambda v: v * 70 // 255))
+    im.alpha_composite(sh, (0, 8)); im.alpha_composite(lay)
+    fr = Image.new("RGBA", (W, H)); fd = ImageDraw.Draw(fr)                  # the frame: round white tubes with a shaded edge
+    fd.line([tuple(B1), tuple(B2)], fill=(210, 214, 222, 255), width=6)
+    for A_, B_ in ((P1, T1), (P2, T2), (T1, T2)):
+        fd.line([tuple(A_ + (3, 3)), tuple(B_ + (3, 3))], fill=(120, 124, 135, 255), width=13)
+        fd.line([tuple(A_), tuple(B_)], fill=(255, 255, 255, 255), width=12)
+        fd.line([tuple(A_ - (2, 2)), tuple(B_ - (2, 2))], fill=(255, 255, 255, 255), width=4)
+    for Q in (P1, P2, T1, T2): fd.ellipse([Q[0] - 7, Q[1] - 7, Q[0] + 7, Q[1] + 7], fill=(255, 255, 255, 255))
+    sh2 = Image.new("RGBA", (W, H)); sh2.putalpha(fr.getchannel("A").filter(ImageFilter.GaussianBlur(5)).point(lambda v: v * 110 // 255))
+    im.alpha_composite(sh2, (4, 10)); im.alpha_composite(fr)
 
 def ballicon(d, x, y, r):
     d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255), outline=(20, 20, 20), width=2)
     d.regular_polygon((x, y, r * 0.42), 5, fill=(20, 20, 20))
 
-def scoreboard(im, T, clock, y0=300, scale=1.0, show_goals=True):
-    """a TV score bug: home tab | score | away tab, the clock under it, goal minutes under each team"""
-    s = score_at(T); lay = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(lay)
-    w_, h_ = 980 * scale, 118 * scale; x0 = 540 - w_ / 2; tab = 370 * scale; cw = w_ - 2 * tab
-    sh = Image.new("RGBA", (W, H)); ImageDraw.Draw(sh).rounded_rectangle([x0, y0 - h_ / 2 + 8, x0 + w_, y0 + h_ / 2 + 8], 22, fill=(0, 0, 0, 150))
-    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(10)))
-    d.rounded_rectangle([x0, y0 - h_ / 2, x0 + w_, y0 + h_ / 2], 22, fill=(16, 16, 22, 245))
-    d.rounded_rectangle([x0, y0 - h_ / 2, x0 + tab, y0 + h_ / 2], 22, fill=COL[0] + (255,)); d.rectangle([x0 + tab - 30, y0 - h_ / 2, x0 + tab, y0 + h_ / 2], fill=COL[0] + (255,))
-    d.rounded_rectangle([x0 + w_ - tab, y0 - h_ / 2, x0 + w_, y0 + h_ / 2], 22, fill=COL[1] + (255,)); d.rectangle([x0 + w_ - tab, y0 - h_ / 2, x0 + w_ - tab + 30, y0 + h_ / 2], fill=COL[1] + (255,))
-    d.rectangle([x0 + w_ - tab, y0 + h_ / 2 - 10 * scale, x0 + w_, y0 + h_ / 2], fill=(218, 41, 28, 255))   # a red trim under the away tab
+def _grad(lay, box, c1, c2, radius=0, corners=None):
+    x0, y0, x1, y1 = [int(round(v)) for v in box]; h_ = y1 - y0; w_ = x1 - x0
+    g = np.linspace(0, 1, h_)[:, None, None]; arr = (np.array(c1, np.float32) * (1 - g) + np.array(c2, np.float32) * g) * np.ones((1, w_, 1))
+    im_ = Image.fromarray(np.dstack([arr, np.full((h_, w_, 1), 255.0)]).astype(np.uint8), "RGBA")
+    m = Image.new("L", (w_, h_), 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, w_ - 1, h_ - 1], radius, fill=255, corners=corners)
+    lay.paste(im_, (x0, y0), m)
+
+def _clock(c):
+    if isinstance(c, str): return c
+    mm = int(c); ss = int((c - mm) * 60); return f"{mm:02d}:{ss:02d}"
+
+def scoreboard(im, T, clock, y0=305, scale=1.1, show_goals=True):
+    """Harry 20 Dec: "make the scoreboard look like a real scoreboard". A broadcast score bug: a dark clock box (mm:ss, then HT / FT),
+    the home team block in its colour with crest and code, a white score box, the away block; gloss on top, shadow under."""
+    s = score_at(T); sc = scale; h_ = 88 * sc
+    wc, wt, ws = 176 * sc, 300 * sc, 160 * sc; wtot = wc + 2 * wt + ws; x0 = 540 - wtot / 2; y1, y2 = y0 - h_ / 2, y0 + h_ / 2
+    sh = Image.new("RGBA", (W, H)); ImageDraw.Draw(sh).rounded_rectangle([x0, y1 + 10, x0 + wtot, y2 + 10], 16 * sc, fill=(0, 0, 0, 170)); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12)))
+    lay = Image.new("RGBA", (W, H))
+    xc, xh, xs, xa = x0, x0 + wc, x0 + wc + wt, x0 + wc + wt + ws
+    _grad(lay, [xc, y1, xh, y2], (46, 46, 54), (16, 16, 20), 16 * sc, corners=(True, False, False, True))
+    hc = COL[0]; ac = COL[1]
+    _grad(lay, [xh, y1, xs, y2], tuple(min(255, v + 40) for v in hc), tuple(int(v * 0.75) for v in hc))
+    _grad(lay, [xs, y1, xa, y2], (255, 255, 255), (222, 224, 230))
+    _grad(lay, [xa, y1, xa + wt, y2], tuple(min(255, v + 40) for v in ac), tuple(int(v * 0.75) for v in ac), 16 * sc, corners=(False, True, True, False))
+    d = ImageDraw.Draw(lay)
+    d.rectangle([xa, y2 - 7 * sc, xa + wt - 10 * sc, y2], fill=(218, 41, 28, 255))                      # United red trim
+    d.rectangle([xh, y2 - 7 * sc, xs, y2], fill=(255, 255, 255, 255))                                 # Arsenal white trim
+    for xx in (xh, xs, xa): d.line([(xx, y1), (xx, y2)], fill=(0, 0, 0, 120), width=2)
+    gl = Image.new("RGBA", (W, H)); ImageDraw.Draw(gl).rounded_rectangle([x0 + 2, y1 + 2, x0 + wtot - 2, y0 - 4], 14 * sc, fill=(255, 255, 255, 34)); lay.alpha_composite(gl)
     im.alpha_composite(lay)
-    bs = int(96 * scale)
-    put(im, badge(0, bs), x0 + 16 * scale + bs / 2, y0); put(im, badge(1, bs), x0 + w_ - 16 * scale - bs / 2, y0)
-    f = PX(int(58 * scale))
-    ImageDraw.Draw(im).text((x0 + 16 * scale + bs + (tab - bs - 16 * scale) / 2, y0 + 2), CODE[0], font=f, fill=WHITE, anchor="mm")
-    ImageDraw.Draw(im).text((x0 + w_ - 16 * scale - bs - (tab - bs - 16 * scale) / 2, y0 + 2), CODE[1], font=f, fill=WHITE, anchor="mm")
-    ImageDraw.Draw(im).text((540, y0 + 3), f"{s[0]}  -  {s[1]}", font=PX(int(74 * scale)), fill=WHITE, anchor="mm")
-    if clock:
-        cl = Image.new("RGBA", (W, H)); cd = ImageDraw.Draw(cl); cw2, ch2 = 190 * scale, 58 * scale; cy_ = y0 + h_ / 2 + ch2 / 2 - 2
-        cd.rounded_rectangle([540 - cw2 / 2, cy_ - ch2 / 2, 540 + cw2 / 2, cy_ + ch2 / 2], 14, fill=(245, 245, 248, 255))
-        im.alpha_composite(cl); live = clock[-1] == "'"
-        if live: ImageDraw.Draw(im).ellipse([540 - cw2 / 2 + 18, cy_ - 8, 540 - cw2 / 2 + 34, cy_ + 8], fill=(225, 30, 40))
-        ImageDraw.Draw(im).text((540 + (10 if live else 0), cy_ + 1), clock, font=PX(int(36 * scale)), fill=(16, 16, 22), anchor="mm")
+    live = not isinstance(clock, str)
+    if live: ImageDraw.Draw(im).ellipse([xc + 16 * sc, y0 - 6 * sc, xc + 28 * sc, y0 + 6 * sc], fill=(230, 40, 50))
+    ImageDraw.Draw(im).text((xc + wc / 2 + (8 * sc if live else 0), y0 + 1), _clock(clock), font=PX(int(38 * sc)), fill=WHITE, anchor="mm")
+    cb = int(62 * sc)
+    for k, xb in ((0, xh), (1, xa)):
+        put(im, badge(k, cb), xb + 14 * sc + cb / 2, y0)
+        ImageDraw.Draw(im).text((xb + 14 * sc + cb + (wt - cb - 14 * sc) / 2, y0 + 2), CODE[k], font=PX(int(52 * sc)), fill=WHITE, anchor="mm")
+    f = PX(int(62 * sc)); dd = ImageDraw.Draw(im)
+    dd.text((xs + ws * 0.27, y0 + 3), str(s[0]), font=f, fill=(18, 18, 24), anchor="mm"); dd.text((xs + ws * 0.73, y0 + 3), str(s[1]), font=f, fill=(18, 18, 24), anchor="mm")
+    dd.line([(xs + ws / 2, y1 + 20 * sc), (xs + ws / 2, y2 - 20 * sc)], fill=(170, 172, 180), width=3)
     if show_goals:
-        for k, cx in ((0, x0 + tab / 2), (1, x0 + w_ - tab / 2)):
+        for k, cx in ((0, xh + wt / 2), (1, xa + wt / 2)):
             ms = [m for v, i, m in GOAL_V if v <= T and i == k]
             if not ms: continue
-            line = "  ".join(f"{m}'" for m in ms); f2 = PX(int(30 * scale)); dd = ImageDraw.Draw(im)
-            tw = dd.textlength(line, font=f2) + 34; yy = y0 + h_ / 2 + 34 * scale
-            bx = Image.new("RGBA", (W, H)); ImageDraw.Draw(bx).rounded_rectangle([cx - tw / 2 - 10, yy - 22 * scale, cx + tw / 2 + 10, yy + 22 * scale], 12, fill=(10, 10, 16, 200)); im.alpha_composite(bx)
-            ballicon(ImageDraw.Draw(im), cx - tw / 2 + 12, yy, 11 * scale); ImageDraw.Draw(im).text((cx + 14, yy + 1), line, font=f2, fill=WHITE, anchor="mm")
+            line = "  ".join(f"{m}'" for m in ms); f2 = PX(int(28 * sc))
+            tw = dd.textlength(line, font=f2) + 36 * sc; yy = y2 + 26 * sc
+            bx = Image.new("RGBA", (W, H)); _grad(bx, [cx - tw / 2, yy - 20 * sc, cx + tw / 2, yy + 20 * sc], (36, 36, 44), (14, 14, 18), 0, None); im.alpha_composite(bx)
+            ballicon(ImageDraw.Draw(im), cx - tw / 2 + 17 * sc, yy, 10 * sc); ImageDraw.Draw(im).text((cx + 12 * sc, yy + 1), line, font=f2, fill=WHITE, anchor="mm")
 
 def title(im):
     text(im, (540, 150), CFG["title"][0], 50, WHITE); text(im, (540, 210), CFG["title"][1], 40, ACC2)
@@ -284,7 +314,7 @@ def frame(T):
         for i in range(2): x, y = to_screen(*f0[1][i]); put(im, badge(i, BS), x, y)
         n = 3 - int(T / (INTRO / 3)); text(im, (RCX, RCY + 190), str(max(1, n)), 170, WHITE, stroke=4)
         E.pill(im, RCY + RR + 95, "PREDICT THE SCORE", PX(44), ACC2, txt=(16, 16, 22))
-        scoreboard(im, T, "KICK-OFF"); title(im)
+        scoreboard(im, T, "00:00"); title(im)
     elif g and g["k"] == "play":
         st_ = g["s0"] + (T - g["T0"]) * SPD; ft, P, stt, ga, gw = F[fidx(st_)]
         ring(im, ga, gw)
@@ -293,7 +323,7 @@ def frame(T):
         for t0, kind, i, gg in EV:                                              # a small chalk puff on a wall hit
             if kind == "hoop" and 0 <= st_ - t0 < 0.16:
                 pass
-        scoreboard(im, T, f"{minute(st_)}'"); title(im)
+        scoreboard(im, T, st_ / PLAY * 90); title(im)
     elif g and g["k"] == "goal":
         a_ = T - g["T0"]; st_ = g["tg"] + min(NETT - 0.02, a_ * 0.85)
         if g["tg"] < HALF: st_ = min(st_, HALF - 1.5 / FPS)                      # a goal just before the break: stop before the half-time reset
@@ -312,7 +342,7 @@ def frame(T):
                 ang = k * math.pi / 9 + u * 0.5; L_ = 900
                 rd.polygon([(RCX, RCY), (RCX + L_ * math.cos(ang - 0.07), RCY + L_ * math.sin(ang - 0.07)), (RCX + L_ * math.cos(ang + 0.07), RCY + L_ * math.sin(ang + 0.07))], fill=COL[i] + (int(60 * min(1, u / 0.2)),))
             im.alpha_composite(rays.filter(ImageFilter.GaussianBlur(5)))
-            sc_ = 0.55 + 0.45 * E.backout(min(1, u / 0.25)); by0 = 640 if by > RCY - RR * 0.45 else 1530                # a clear banner between the score bug and the ring
+            sc_ = 0.55 + 0.45 * E.backout(min(1, u / 0.25)); by0 = RCY - 235 if by > RCY else RCY + 235            # the banner sits on the other side of the ring from the goal
             bn = Image.new("RGBA", (W, H)); bd_ = ImageDraw.Draw(bn); hb = 230 * min(1, u / 0.15)
             bd_.rectangle([0, by0 - hb / 2, W, by0 + hb / 2], fill=(10, 10, 16, 225)); bd_.rectangle([0, by0 - hb / 2, W, by0 - hb / 2 + 10], fill=COL[i] + (255,)); bd_.rectangle([0, by0 + hb / 2 - 10, W, by0 + hb / 2], fill=COL[i] + (255,))
             im.alpha_composite(bn)
@@ -320,7 +350,7 @@ def frame(T):
             put(im, badge(i, 170 * sc_), 175, by0, COL[i] + (200,))
             text(im, (RCX + 70, by0 + 70), f"{TEAMS[i][3]}  {g['m']}'", int(48 * sc_), WHITE, stroke=3)
             if u < 0.35: shake = (int(18 * math.sin(u * 90) * (1 - u / 0.35)), int(12 * math.cos(u * 70) * (1 - u / 0.35)))
-        scoreboard(im, T if a_ > 0.25 else g["T0"] - 0.01, f"{g['m']}'"); title(im)
+        scoreboard(im, T if a_ > 0.25 else g["T0"] - 0.01, g["tg"] / PLAY * 90); title(im)
     elif g and g["k"] == "ht":
         ft, P, stt, ga, gw = F[fidx(HALF - 0.02)]; ring(im, ga, gw); net(im, ga, gw)
         dm = Image.new("RGBA", (W, H)); ImageDraw.Draw(dm).rectangle([0, RCY - 170, W, RCY + 170], fill=(10, 10, 16, 210)); im.alpha_composite(dm)
@@ -332,7 +362,7 @@ def frame(T):
         ft, P, stt, ga, gw = F[-1]; ring(im, ga, gw); net(im, ga, gw)
         dm = Image.new("RGBA", (W, H)); ImageDraw.Draw(dm).rectangle([0, 0, W, H], fill=(8, 8, 14, int(170 * u))); im.alpha_composite(dm)
         text(im, (540, 760), "FULL-TIME", int(120 * (0.8 + 0.2 * u)), WHITE, stroke=4)
-        scoreboard(im, 1e9, "FT", y0=1000, scale=1.0)
+        scoreboard(im, 1e9, "FT", y0=1000, scale=1.15)
         s = score_at(1e9); res = "IT ENDS ALL SQUARE" if s[0] == s[1] else f"{TEAMS[0 if s[0] > s[1] else 1][3]} WIN IT"
         if a_ > 0.5: E.pill(im, 1250, res, E.fit(res, PX, 56, 800), ACC2, txt=(16, 16, 22), scale=0.8 + 0.2 * E.backout(min(1, (a_ - 0.5) / 0.3)))
         if a_ > 1.3: E.pill(im, 1370, "WHAT'S YOUR SCORE? COMMENT IT", E.fit("WHAT'S YOUR SCORE? COMMENT IT", PX, 40, 860), WHITE, txt=(16, 16, 22), scale=0.8 + 0.2 * E.backout(min(1, (a_ - 1.3) / 0.3)))
@@ -348,36 +378,59 @@ def frame(T):
         sh_ = Image.new("RGBA", (W, H), (0, 0, 0, 255)); sh_.alpha_composite(im, shake); im = sh_
     return im.convert("RGB")
 
-# ------------------------------------------------------------------ sound: a note on every wall hit, a net swish + pop + bells on a goal, the whistle
+# ------------------------------------------------------------------ sound v3 (Harry 20 Dec: "The sounds are soooo AI, generate completely new noises")
+# Recorded-style sounds made with Higgsfield's sound-effect model (mirelo_text_to_audio, 20 Dec): a stadium crowd bed, the goal roar,
+# a ball thud for every wall hit, the net. The referee's whistle is built from how a pea whistle works (about 3.1 kHz, the pea's fast
+# warble, breath noise), because the model's "whistles" measured 230-750 Hz (not a whistle). Nothing else: no bells, no notes.
 SR = 44100
+SFX = REPO + "/.recordings/last-to-win/sfx-match"
 def mix(path):
-    out = np.zeros(int((TOTAL + 2) * SR), np.float32); tt_ = lambda d: np.arange(int(d * SR)) / SR
-    PENT = [0, 2, 4, 7, 9]; note = lambda k: 261.63 * 2 ** ((12 * (k // 5) + PENT[k % 5]) / 12)
-    def marimba(f, d=0.35): x = tt_(d); return (np.sin(2 * np.pi * f * x) * np.exp(-x * 10) + 0.25 * np.sin(2 * np.pi * 4 * f * x) * np.exp(-x * 30)) * np.minimum(1, x / 0.002)
-    def bell(f, d=1.3): x = tt_(d); return (np.sin(2 * np.pi * f * x) * np.exp(-x * 3.2) + 0.5 * np.sin(2 * np.pi * 2.76 * f * x) * np.exp(-x * 5)) * np.minimum(1, x / 0.003)
-    def thump(d=0.5): x = tt_(d); ph = 2 * np.pi * np.cumsum(48 + 90 * np.exp(-x * 30)) / SR; return np.sin(ph) * np.exp(-x * 6)
-    def swish(d=0.45):                                                     # the ball hitting the net: a soft filtered noise burst
-        x = tt_(d); n = np.random.default_rng(1).standard_normal(len(x)); k = np.exp(-x * 9) * np.minimum(1, x / 0.01)
-        from scipy.signal import butter, sosfilt
-        return sosfilt(butter(2, [900, 5000], "bandpass", fs=SR, output="sos"), n) * k * 2.2
-    def whistle(d=0.5):
-        x = tt_(d); f = 2800 + 120 * np.sign(np.sin(2 * np.pi * 34 * x)); ph = 2 * np.pi * np.cumsum(f) / SR
-        return np.sin(ph) * np.minimum(1, x / 0.01) * np.minimum(1, (d - x) / 0.05)
+    from scipy.io import wavfile
+    from scipy.signal import butter, sosfilt, resample
+    def load(n):
+        sr_, x = wavfile.read(f"{SFX}/{n}.wav"); x = x.astype(np.float32); return x / (np.abs(x).max() + 1e-9)
+    crowd, roar, kick, netw = load("crowd"), load("roar"), load("kick"), load("net")
+    out = np.zeros(int((TOTAL + 3) * SR), np.float32); tt_ = lambda d: np.arange(int(d * SR)) / SR
     def add(a, t0, g):
+        if t0 is None: return
         s0 = int(t0 * SR)
-        if t0 is not None and 0 <= s0 < len(out): out[s0:s0 + len(a)] += (a * g).astype(np.float32)[: len(out) - s0]
+        if 0 <= s0 < len(out): out[s0:s0 + len(a)] += (a * g).astype(np.float32)[: len(out) - s0]
+    rng = np.random.default_rng(5)
+    def whistle(d):
+        x = tt_(d); n = len(x)
+        trill = 0.6 * np.sin(2 * np.pi * 41 * x) + 0.4 * np.sin(2 * np.pi * 47 * x + 1.3)
+        f = 3120 + 230 * trill + rng.normal(0, 25, n).cumsum() * 0.0
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        tone = np.sin(ph) * (0.75 + 0.25 * trill) + 0.12 * np.sin(2 * ph)
+        breath = sosfilt(butter(2, [2200, 6500], "bandpass", fs=SR, output="sos"), rng.standard_normal(n)) * 0.25
+        env = np.minimum(1, x / 0.012) * np.minimum(1, (d - x) / 0.06)
+        return (tone + breath) * env
+    # the crowd bed all the way through (looped with a cross-fade), a little louder in the second half
+    bed = np.zeros(len(out), np.float32); L = len(crowd); fade = int(0.5 * SR); pos = 0
+    while pos < len(bed):
+        seg = crowd.copy(); seg[:fade] *= np.linspace(0, 1, fade); seg[-fade:] *= np.linspace(1, 0, fade)
+        bed[pos:pos + L] += seg[: len(bed) - pos]; pos += L - fade
+    tt = np.arange(len(bed)) / SR
+    bed *= np.where(tt < INTRO, 0.6, np.where(tt > HT_V + HTP, 0.95, 0.8))
+    out += bed * 0.22
+    # a ball thud on every wall hit (not more than one every 0.1 s), a touch higher or lower each time
+    last = -1.0
     for t0, kind, i, g in EV:
-        if kind == "hoop":
-            v = vt(t0)
-            if v is not None: add(marimba(note(3 + (i * 2 + int(t0 * 3)) % 7)), v, 0.07 + 0.11 * g)
-    for g in SEGS:
+        if kind != "hoop": continue
+        v = vt(t0)
+        if v is None or v - last < 0.1: continue
+        last = v; r_ = 1 + rng.uniform(-0.12, 0.12)
+        k_ = resample(kick, int(len(kick) / r_)).astype(np.float32)
+        add(k_, v, 0.25 + 0.45 * g)
+    for g in SEGS:                                                   # a goal: the net, then the stadium goes up
         if g["k"] != "goal": continue
-        add(swish(), g["T0"] + 0.12, 0.5); add(thump(), g["T0"] + 0.25, 0.7)
-        for j, n_ in enumerate((8, 10, 12) if g["i"] == 0 else (7, 9, 11)): add(bell(note(n_)), g["T0"] + 0.27 + 0.09 * j, 0.24)
-    add(whistle(0.45), INTRO - 0.05, 0.18); add(whistle(0.3), HT_V, 0.18); add(whistle(0.3), HT_V + 0.4, 0.18)
-    for j in range(3): add(whistle(0.45 if j < 2 else 0.85), T_FT + 0.03 + j * 0.55, 0.2)
-    for j, k in enumerate((10, 12, 13, 15, 17)): add(bell(note(k), 2.0), T_FT + 1.9 + 0.09 * j, 0.2)
-    out = out[: int(TOTAL * SR)]; out /= np.abs(out).max() + 1e-9; out *= 0.9
+        add(netw, g["T0"] + 0.1, 0.9); add(roar, g["T0"] + 0.2, 0.75)
+    add(whistle(0.42), INTRO - 0.1, 0.35)                              # kick-off
+    add(whistle(0.28), HT_V, 0.35); add(whistle(0.6), HT_V + 0.38, 0.35)   # half time
+    for j, d_ in enumerate((0.3, 0.3, 1.0)): add(whistle(d_), T_FT + 0.02 + j * 0.45, 0.38)   # full time
+    add(roar[: int(3.5 * SR)] * np.linspace(1, 0, int(3.5 * SR)), T_FT + 1.4, 0.45)
+    out = out[: int(TOTAL * SR)]; out[-int(0.8 * SR):] *= np.linspace(1, 0, int(0.8 * SR))
+    out /= np.abs(out).max() + 1e-9; out *= 0.9
     out.astype(np.float32).tofile(path); return path
 
 def cover():
@@ -386,7 +439,7 @@ def cover():
     ring(im, math.radians(-60), math.radians(E.GAP)); net(im, math.radians(-60), math.radians(E.GAP))
     put(im, badge(0, 250), RCX - 135, RCY + 20, COL[0] + (110,)); put(im, badge(1, 250), RCX + 135, RCY + 20, (218, 41, 28, 110))
     text(im, (RCX, RCY + 210), "VS", 90, WHITE, stroke=3)
-    scoreboard(im, -1, "KICK-OFF", show_goals=False)
+    scoreboard(im, -1, "00:00", show_goals=False)
     E.mark(im, W // 2, 1872, 48); im.convert("RGB").save(WK + "/cover.jpg", quality=93); print(WK + "/cover.jpg")
 
 def save(k): frame(k / FPS).save(f"{FR}/f{k:05d}.jpg", quality=92)
