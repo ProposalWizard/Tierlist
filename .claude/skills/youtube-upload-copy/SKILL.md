@@ -36,6 +36,9 @@ Our own v31 Cunha title: a question fans already ask, the player's name in it, a
   "Which move went the worst?"). No stock phrases ("where are they all now?", "we let the ring", "went WILD", "did we get it
   right?", "drop your pick"), no emoji at the end of every line (none is fine), no "👀 / 👇 / 😳" set, never the same
   caption shape two videos running. 3 hashtags. Read it aloud: if a real fan wouldn't type it, rewrite it.
+  **Never spoil** (Harry 20 Dec: "maximise REACH and don't spoil the vid"): a result, prediction or reveal video never names the
+  score, scorers, winner or ending. Line 1 is then the hook/setup with the searchable names; line 2 asks both fanbases to call it
+  before the end.
 1. **Interesting, not a summary.** Harry, 12 Dec: *"Marseca fixed it at half time is not something people would click on"*.
 2. **Research the title.** Harry, 10 Dec: *"research and give me better title names I can't see this one banging"*; *"propose me 10 new titles using that research"*.
 3. **Short enough to read.** Harry, 8 Dec: *"is that a bit long for a title?"*.

@@ -36,5 +36,9 @@
  "last_after": 80,
  "min_goals": 2,
  "scan_max": 1500,
- "seed": 14
+ "seed": 14,
+ "cover_hook": [
+  "CAN YOU PREDICT",
+  "THE SCORE?"
+ ]
 }

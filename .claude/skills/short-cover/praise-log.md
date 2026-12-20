@@ -12,6 +12,7 @@ Format: date · PRAISE / CRITICISM / RESULT · his exact words · which output �
 
 | Date | Kind | Harry's exact words | Output | File / link |
 |---|---|---|---|---|
+| 20 Dec | CRITICISM | "cover also sucks just basically showing a random moment, customise it like a thumbnail it doesnt have to show the contents" | 074 ring match cover (a frame before the 90' goal) -> remade as a clash graphic | `docs/marketing/last-to-win/versus_match_cover.py` |
 | 14 Dec | RULE | "the covers being in not used doesn't make sense and also not used shouldn't even be a thing if we have a bnk - the cover for each video should be in that videos comments" | Frame.io filing | `docs/marketing/videos/NAMING.md` |
 | 12 Dec | ASK | "Make me a vertical ali thumbnail to use as a story to promote the youtube vid" | Dele story image | `v50-dele/build/short_cover_prime.py` |
 | 11 Dec | RULE | "Make the last one in wins the PL graphic exactly the same for the cover as the UCL one" | PL last to win cover | `docs/marketing/last-to-win/` |

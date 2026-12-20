@@ -10,6 +10,7 @@ Format: date · PRAISE / CRITICISM / RESULT · his exact words · which output �
 
 ## Entries (newest first)
 
+- 2026-12-20 · CRITICISM · "captions sucks, maximise REACH and don't spoil the vid in the caption" · 074 v5 caption ("Man United led from the 18th minute... Then the 90th.") gave the match away. New line in the caption rule: a result or prediction video never names the score, scorers or ending.
 - 2026-12-20 · CRITICISM · "also I feel like the captions are so poor and ai" · every short caption this week (070 Ajax, 071 United, 072 Benfica, 073 Scottish trophies, 074 Arsenal v United ring match): all one template ("...where are they all now? 👀 Who had the best career? 👇", "We let the ring...", an emoji closing every line). Rewritten 20 Dec as Frame.io comments "CAPTION (rewritten 20 Dec, use this one)". New rule in SKILL.md: "Short captions sound like a fan, not a template".
 
 | Date | Kind | Harry's exact words | Output | File / link |

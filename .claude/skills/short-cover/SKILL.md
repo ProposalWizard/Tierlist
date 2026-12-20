@@ -38,6 +38,8 @@ Other reference builds:
 7. **Full-screen when asked, with the right people.** Harry, 10 Dec (MSN short): *"Full screen"*, *"have messi meymar suarez"*.
 8. **The cover lives in the video's comments.** Harry, 14 Dec: *"the cover for each video should be in that videos comments"*.
 
+9. **A result video's cover never shows the result or a moment from it.** Harry, 20 Dec (074 ring match): *"basically showing a random moment, customise it like a thumbnail it doesnt have to show the contents"*. Make a thumbnail: the matchup, the format hinted, one hook line.
+
 ## Before sending
 - Looked at full size, at grid size and in a 4:5 crop. Every face whole.
 - Cover image stays in `.recordings/` when it carries a press photo; never in git.
