@@ -57,3 +57,11 @@ a goal, then a kick-off; half-time card; full-time result card ("WHAT'S YOUR SCO
   "OFF THE POST!" pop + crowd ooh on a real near miss (post hit not followed by a goal within 0.6 s); a match-progress line under
   the score bug, the clock box bigger (50 px) and red from 85'; score bug on a deep navy plate with a thin white frame, solid
   team colours, no gloss. Ooh = Higgsfield mirelo (1 credit).
+
+### Versus MATCH v5 (074, 20 Dec 2026)
+Harry on v4: "timer on the actual pitch, hits not satisfying, too easy to go in, balls just smaller than the gap, cover sucks".
+- Clock is now big mm:ss on the grass inside the ring (red after 85'); the scoreboard has no clock box.
+- Every wall hit: white flash, ripple and chalk sparks, shake on hard hits, louder thud.
+- Gap 26 deg, badge 82: the gap is only 9 px wider than a ball. 60 games: 0 goals 33, 1 goal 18, 2 goals 8, 3 goals 1.
+- Seed 14: MUN 18', ARS 90' (1-1), several posts. FT pill "LAST-MINUTE EQUALISER!".
+- Cover: the frame just before the 90' goal, scoring ball ringed in yellow, "90TH MINUTE... IN OR OUT?".
