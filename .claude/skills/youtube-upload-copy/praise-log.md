@@ -10,6 +10,8 @@ Format: date · PRAISE / CRITICISM / RESULT · his exact words · which output �
 
 ## Entries (newest first)
 
+- 2026-12-20 · CRITICISM · "also I feel like the captions are so poor and ai" · every short caption this week (070 Ajax, 071 United, 072 Benfica, 073 Scottish trophies, 074 Arsenal v United ring match): all one template ("...where are they all now? 👀 Who had the best career? 👇", "We let the ring...", an emoji closing every line). Rewritten 20 Dec as Frame.io comments "CAPTION (rewritten 20 Dec, use this one)". New rule in SKILL.md: "Short captions sound like a fan, not a template".
+
 | Date | Kind | Harry's exact words | Output | File / link |
 |---|---|---|---|---|
 | 13 Dec | RESULT | "Xabi video has 700 views but only 2.5% ctr again consistently this is happening (same ctr as dele and Haaland)" | v54 title + thumbnail | `v54-city-chelsea-live/RUNBOOK.md` |

@@ -30,6 +30,12 @@ Our own v31 Cunha title: a question fans already ask, the player's name in it, a
 9. **After 24-48 h:** read the click rate. Under ~3% after a few hundred impressions = new title and thumbnail pair, tell Harry.
 
 ## Hard rules (each from Harry)
+- **Short captions sound like a fan, not a template** (Harry 20 Dec: "the captions are so poor and ai"). Line 1 = the hard fact
+  or number from the video (the score, the count, where they ended up: "Celtic 122, Rangers 119", "Two at Villa, one at Napoli,
+  one in the MLS"). Line 2 = ONE pointed question aimed at a side or a fanbase ("Rangers fans, where have we got it wrong?",
+  "Which move went the worst?"). No stock phrases ("where are they all now?", "we let the ring", "went WILD", "did we get it
+  right?", "drop your pick"), no emoji at the end of every line (none is fine), no "👀 / 👇 / 😳" set, never the same
+  caption shape two videos running. 3 hashtags. Read it aloud: if a real fan wouldn't type it, rewrite it.
 1. **Interesting, not a summary.** Harry, 12 Dec: *"Marseca fixed it at half time is not something people would click on"*.
 2. **Research the title.** Harry, 10 Dec: *"research and give me better title names I can't see this one banging"*; *"propose me 10 new titles using that research"*.
 3. **Short enough to read.** Harry, 8 Dec: *"is that a bit long for a title?"*.
