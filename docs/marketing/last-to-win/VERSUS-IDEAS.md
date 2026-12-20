@@ -37,3 +37,8 @@ a goal, then a kick-off; half-time card; full-time result card ("WHAT'S YOUR SCO
   Gap 40 gives 0-5 goals, mostly 1-3 (measured over 60 seeds), so it reads like a real score.
 - `--scan` lists seeds that make a good game (3-5 goals, both score, none before 6', one after 75'); `want` in the config
   can force home / away / draw. 074 uses seed 11: United 8', 41', Arsenal 80', 84' = 2-2.
+- v2 (Harry 20 Dec: "make it more football looking, have a net for the goal, faster paced, have a better scoreboard"):
+  floodlit pitch (grass stripes, chalk lines, crowd), the ring is the centre circle, a goal (posts + net bag) in the gap
+  that rotates with it; the ball flies into the net, the net bulges, play stops, GOAL! banner (moves below the ring when
+  the goal is at the top), screen shake; TV score bug (team tabs, crests, 3-letter codes `code`, live clock, goal
+  minutes); play at 1.3x (`SPD`), 35.7 s total. Seed 22: ARS 11', MUN 44' 52', ARS 62' 83' = 3-2.

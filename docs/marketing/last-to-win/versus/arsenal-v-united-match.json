@@ -9,15 +9,27 @@
   {
    "name": "ARSENAL",
    "short": "ARSENAL",
-   "img": "badges/359.png"
+   "img": "badges/359.png",
+   "color": [
+    219,
+    0,
+    7
+   ],
+   "code": "ARS"
   },
   {
    "name": "MAN UNITED",
    "short": "MAN UTD",
-   "img": "badges/360.png"
+   "img": "badges/360.png",
+   "color": [
+    22,
+    22,
+    26
+   ],
+   "code": "MUN"
   }
  ],
  "gap": 40,
  "play": 30.0,
- "seed": 11
+ "seed": 22
 }
