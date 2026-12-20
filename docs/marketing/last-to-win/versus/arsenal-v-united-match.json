@@ -29,7 +29,10 @@
    "code": "MUN"
   }
  ],
- "gap": 40,
+ "gap": 33,
  "play": 30.0,
- "seed": 22
+ "br": 82,
+ "first_by": 20,
+ "last_after": 80,
+ "seed": 140
 }

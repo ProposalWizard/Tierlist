@@ -8,7 +8,7 @@
 import os, sys, json, math, random, subprocess, shutil
 _cfg = sys.argv[sys.argv.index("--cfg") + 1]
 CFG = json.load(open(_cfg))
-os.environ["LTW_N"] = "2"; os.environ["GAP"] = str(CFG.get("gap", 22)); os.environ["BR"] = "110"
+os.environ["LTW_N"] = "2"; os.environ["GAP"] = str(CFG.get("gap", 22)); os.environ["BR"] = str(CFG.get("br", 110))
 _argv = sys.argv; sys.argv = [sys.argv[0]]
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -25,7 +25,7 @@ TEAMS = [(t["name"], E._pic(t), t.get("kind", "badge"), t.get("short", t["name"]
 PLAY = CFG.get("play", 30.0)            # seconds of ring play for 90 minutes
 HALF = PLAY / 2
 NETD = 0.45                              # how deep the ball goes into the net (badge radii past the ring)
-GOALD = 1.25                             # how deep the goal frame is drawn (badge radii)
+GOALD = 1.05                             # how deep the goal frame is drawn (badge radii)
 
 # ------------------------------------------------------------------ the match sim: an escape is a goal, then a kick-off
 def kickoff(rng):
@@ -66,7 +66,7 @@ def simulate(seed):
             if vn < 0:
                 e = E.WALL_E if st[i] == 0 else 0.4
                 V[i, 0] -= (1 + e) * vn * ex; V[i, 1] -= (1 + e) * vn * ey
-                if st[i] == 0: events.append((t, "hoop", i, min(1.0, -vn / 1400)))
+                if st[i] == 0: events.append((t, "post" if abs(da) < gw / 2 and -vn > 150 else "hoop", i, min(1.0, -vn / 1400)))
         dx = P[:, 0] - E.CX; dy = P[:, 1] - E.CY; dist = np.hypot(dx, dy) + 1e-9
         if reset_at is None:
             for i in range(2):
@@ -96,7 +96,7 @@ def score_ok(goals):
     if not 3 <= len(goals) <= 5: return False
     if len({i for _, i in goals}) < 2: return False
     ms = [minute(t) for t, _ in goals]
-    if ms[0] < 6 or ms[-1] < 75: return False
+    if ms[0] < 6 or ms[0] > CFG.get("first_by", 90) or ms[-1] < CFG.get("last_after", 75): return False
     if any(b - a < 3 for a, b in zip(ms, ms[1:])): return False
     s = [sum(1 for _, i in goals if i == k) for k in (0, 1)]
     want = CFG.get("want")                                    # e.g. "home", "away", "draw" or omitted
@@ -108,7 +108,7 @@ def score_ok(goals):
 # ------------------------------------------------------------------ timeline v2 (Harry 20 Dec: "make it more football looking, have a net for the goal,
 # faster paced, have a better scoreboard"): play runs at SPD x real time; a goal = the ball flies into the net (real time),
 # the net bulges, GOAL!; then kick-off. Half time and full time are cards.
-SPD, INTRO, GOALP, NETT, HTP, FTC = 1.3, 1.6, 1.45, 0.75, 1.3, 5.2
+SPD, INTRO, GOALP, NETT, HTP, FTC = 1.45, 0.4, 1.25, 0.75, 1.0, 4.2   # v4 (retention): no countdown, faster play, shorter stops
 SEED = CFG.get("seed")
 if "--count" in sys.argv:
     import collections; print(E.GAP, sorted(collections.Counter(len(simulate(s)[2]) for s in range(1, 61)).items())); sys.exit()
@@ -122,6 +122,14 @@ if "--scan" in sys.argv or SEED is None:
     if "--scan" in sys.argv: sys.exit()
     SEED = found[0][0]
 F, EV, GOALS = simulate(SEED)
+# a post hit only counts as a near miss when no goal follows within 0.6 s, and not two within 1.5 s
+_keep, _last = [], -9.0
+for e in EV:
+    if e[1] == "post":
+        if any(0 <= tg - e[0] < 0.6 for tg, _ in GOALS) or e[0] - _last < 1.5: e = (e[0], "hoop", e[2], e[3])
+        else: _last = e[0]
+    _keep.append(e)
+EV = _keep
 SEGS = []; T = INTRO; cur = 0.0
 marks = sorted([(tg, "goal", i) for tg, i in GOALS] + [(HALF, "ht", -1)])
 for tb, kind, i in marks:
@@ -220,7 +228,7 @@ def net(im, gap_ang, gw, ball=None, bulge=0.0, front=True):
     a1, a2 = gap_ang - gw / 2, gap_ang + gw / 2
     P1 = np.array([RCX + RR * math.cos(a1), RCY + RR * math.sin(a1)]); P2 = np.array([RCX + RR * math.cos(a2), RCY + RR * math.sin(a2)])
     o = np.array([math.cos(gap_ang), math.sin(gap_ang)]); D = GOALD * E.BR * SC
-    up = np.array([0.0, -1.0]) * np.linalg.norm(P2 - P1) * 0.36
+    up = np.array([0.0, -1.0]) * np.linalg.norm(P2 - P1) * 0.3
     T1, T2 = P1 + up, P2 + up; B1, B2 = P1 + o * D, P2 + o * D; BT1, BT2 = B1 + up * 0.55, B2 + up * 0.55
     def push(p, w):
         if ball is None or bulge <= 0: return p
@@ -266,42 +274,48 @@ def _clock(c):
     if isinstance(c, str): return c
     mm = int(c); ss = int((c - mm) * 60); return f"{mm:02d}:{ss:02d}"
 
-def scoreboard(im, T, clock, y0=305, scale=1.1, show_goals=True):
-    """Harry 20 Dec: "make the scoreboard look like a real scoreboard". A broadcast score bug: a dark clock box (mm:ss, then HT / FT),
-    the home team block in its colour with crest and code, a white score box, the away block; gloss on top, shadow under."""
+def scoreboard(im, T, clock, y0=305, scale=1.0, show_goals=True):
+    """Harry 20 Dec: "make the scoreboard look like a real scoreboard" / "I don't like the background of the scoreboard, close though" /
+    "the timer should be more visible". A broadcast bug on a deep navy plate: a big clock box (white mm:ss, red after 85', then HT / FT),
+    solid team blocks with crest and code, a white score box; a match-progress line under it (0-90', a tick at half time)."""
     s = score_at(T); sc = scale; h_ = 88 * sc
-    wc, wt, ws = 176 * sc, 300 * sc, 160 * sc; wtot = wc + 2 * wt + ws; x0 = 540 - wtot / 2; y1, y2 = y0 - h_ / 2, y0 + h_ / 2
-    sh = Image.new("RGBA", (W, H)); ImageDraw.Draw(sh).rounded_rectangle([x0, y1 + 10, x0 + wtot, y2 + 10], 16 * sc, fill=(0, 0, 0, 170)); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12)))
-    lay = Image.new("RGBA", (W, H))
+    wc, wt, ws = 210 * sc, 270 * sc, 160 * sc; wtot = wc + 2 * wt + ws; x0 = 540 - wtot / 2; y1, y2 = y0 - h_ / 2, y0 + h_ / 2
+    sh = Image.new("RGBA", (W, H)); ImageDraw.Draw(sh).rounded_rectangle([x0, y1 + 8, x0 + wtot, y2 + 8], 14 * sc, fill=(0, 0, 0, 140)); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(10)))
+    lay = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(lay)
     xc, xh, xs, xa = x0, x0 + wc, x0 + wc + wt, x0 + wc + wt + ws
-    _grad(lay, [xc, y1, xh, y2], (46, 46, 54), (16, 16, 20), 16 * sc, corners=(True, False, False, True))
-    hc = COL[0]; ac = COL[1]
-    _grad(lay, [xh, y1, xs, y2], tuple(min(255, v + 40) for v in hc), tuple(int(v * 0.75) for v in hc))
-    _grad(lay, [xs, y1, xa, y2], (255, 255, 255), (222, 224, 230))
-    _grad(lay, [xa, y1, xa + wt, y2], tuple(min(255, v + 40) for v in ac), tuple(int(v * 0.75) for v in ac), 16 * sc, corners=(False, True, True, False))
-    d = ImageDraw.Draw(lay)
-    d.rectangle([xa, y2 - 7 * sc, xa + wt - 10 * sc, y2], fill=(218, 41, 28, 255))                      # United red trim
-    d.rectangle([xh, y2 - 7 * sc, xs, y2], fill=(255, 255, 255, 255))                                 # Arsenal white trim
-    for xx in (xh, xs, xa): d.line([(xx, y1), (xx, y2)], fill=(0, 0, 0, 120), width=2)
-    gl = Image.new("RGBA", (W, H)); ImageDraw.Draw(gl).rounded_rectangle([x0 + 2, y1 + 2, x0 + wtot - 2, y0 - 4], 14 * sc, fill=(255, 255, 255, 34)); lay.alpha_composite(gl)
+    d.rounded_rectangle([x0 - 4, y1 - 4, x0 + wtot + 4, y2 + 4], 16 * sc, fill=(255, 255, 255, 235))          # a thin white frame
+    d.rounded_rectangle([x0, y1, x0 + wtot, y2], 13 * sc, fill=(12, 18, 44, 255))                             # deep navy plate
+    late = (not isinstance(clock, str)) and clock >= 85
+    d.rounded_rectangle([xc, y1, xh, y2], 13 * sc, fill=(200, 16, 30, 255) if late else (12, 18, 44, 255), corners=(True, False, False, True))
+    d.rectangle([xh, y1, xs, y2], fill=COL[0] + (255,))
+    d.rectangle([xs, y1, xa, y2], fill=(255, 255, 255, 255))
+    d.rounded_rectangle([xa, y1, xa + wt, y2], 13 * sc, fill=COL[1] + (255,), corners=(False, True, True, False))
+    d.rectangle([xa, y2 - 7 * sc, xa + wt - 12 * sc, y2], fill=(218, 41, 28, 255))
+    d.line([(xh, y1), (xh, y2)], fill=(255, 255, 255, 90), width=2)
     im.alpha_composite(lay)
     live = not isinstance(clock, str)
-    if live: ImageDraw.Draw(im).ellipse([xc + 16 * sc, y0 - 6 * sc, xc + 28 * sc, y0 + 6 * sc], fill=(230, 40, 50))
-    ImageDraw.Draw(im).text((xc + wc / 2 + (8 * sc if live else 0), y0 + 1), _clock(clock), font=PX(int(38 * sc)), fill=WHITE, anchor="mm")
-    cb = int(62 * sc)
+    if live and not late: ImageDraw.Draw(im).ellipse([xc + 14 * sc, y0 - 7 * sc, xc + 28 * sc, y0 + 7 * sc], fill=(235, 40, 50))
+    ImageDraw.Draw(im).text((xc + wc / 2 + (9 * sc if live and not late else 0), y0 + 1), _clock(clock), font=PX(int(50 * sc)), fill=WHITE, anchor="mm")
+    cb = int(60 * sc)
     for k, xb in ((0, xh), (1, xa)):
-        put(im, badge(k, cb), xb + 14 * sc + cb / 2, y0)
-        ImageDraw.Draw(im).text((xb + 14 * sc + cb + (wt - cb - 14 * sc) / 2, y0 + 2), CODE[k], font=PX(int(52 * sc)), fill=WHITE, anchor="mm")
-    f = PX(int(62 * sc)); dd = ImageDraw.Draw(im)
-    dd.text((xs + ws * 0.27, y0 + 3), str(s[0]), font=f, fill=(18, 18, 24), anchor="mm"); dd.text((xs + ws * 0.73, y0 + 3), str(s[1]), font=f, fill=(18, 18, 24), anchor="mm")
+        put(im, badge(k, cb), xb + 12 * sc + cb / 2, y0)
+        ImageDraw.Draw(im).text((xb + 12 * sc + cb + (wt - cb - 12 * sc) / 2, y0 + 2), CODE[k], font=PX(int(50 * sc)), fill=WHITE, anchor="mm")
+    f = PX(int(64 * sc)); dd = ImageDraw.Draw(im)
+    dd.text((xs + ws * 0.27, y0 + 3), str(s[0]), font=f, fill=(12, 18, 44), anchor="mm"); dd.text((xs + ws * 0.73, y0 + 3), str(s[1]), font=f, fill=(12, 18, 44), anchor="mm")
     dd.line([(xs + ws / 2, y1 + 20 * sc), (xs + ws / 2, y2 - 20 * sc)], fill=(170, 172, 180), width=3)
+    frac = 1.0 if clock == "FT" else 0.5 if clock == "HT" else (0.0 if isinstance(clock, str) else min(1.0, clock / 90))
+    py_ = y2 + 14 * sc; pb = Image.new("RGBA", (W, H)); pd = ImageDraw.Draw(pb)                               # match progress
+    pd.rounded_rectangle([x0, py_ - 4 * sc, x0 + wtot, py_ + 4 * sc], 4 * sc, fill=(255, 255, 255, 70))
+    if frac > 0: pd.rounded_rectangle([x0, py_ - 4 * sc, x0 + wtot * frac, py_ + 4 * sc], 4 * sc, fill=(255, 214, 64, 255))
+    pd.line([(x0 + wtot / 2, py_ - 9 * sc), (x0 + wtot / 2, py_ + 9 * sc)], fill=(255, 255, 255, 200), width=3)
+    im.alpha_composite(pb)
     if show_goals:
         for k, cx in ((0, xh + wt / 2), (1, xa + wt / 2)):
             ms = [m for v, i, m in GOAL_V if v <= T and i == k]
             if not ms: continue
             line = "  ".join(f"{m}'" for m in ms); f2 = PX(int(28 * sc))
-            tw = dd.textlength(line, font=f2) + 36 * sc; yy = y2 + 26 * sc
-            bx = Image.new("RGBA", (W, H)); _grad(bx, [cx - tw / 2, yy - 20 * sc, cx + tw / 2, yy + 20 * sc], (36, 36, 44), (14, 14, 18), 0, None); im.alpha_composite(bx)
+            tw = dd.textlength(line, font=f2) + 36 * sc; yy = py_ + 30 * sc
+            bx = Image.new("RGBA", (W, H)); ImageDraw.Draw(bx).rounded_rectangle([cx - tw / 2, yy - 20 * sc, cx + tw / 2, yy + 20 * sc], 10 * sc, fill=(12, 18, 44, 230)); im.alpha_composite(bx)
             ballicon(ImageDraw.Draw(im), cx - tw / 2 + 17 * sc, yy, 10 * sc); ImageDraw.Draw(im).text((cx + 12 * sc, yy + 1), line, font=f2, fill=WHITE, anchor="mm")
 
 def title(im):
@@ -312,7 +326,6 @@ def frame(T):
     if T < INTRO:                                                               # kick-off: the badges on their spots, 3-2-1
         f0 = F[0]; ring(im, f0[3], f0[4]); net(im, f0[3], f0[4])
         for i in range(2): x, y = to_screen(*f0[1][i]); put(im, badge(i, BS), x, y)
-        n = 3 - int(T / (INTRO / 3)); text(im, (RCX, RCY + 190), str(max(1, n)), 170, WHITE, stroke=4)
         E.pill(im, RCY + RR + 95, "PREDICT THE SCORE", PX(44), ACC2, txt=(16, 16, 22))
         scoreboard(im, T, "00:00"); title(im)
     elif g and g["k"] == "play":
@@ -320,9 +333,13 @@ def frame(T):
         ring(im, ga, gw)
         for i in range(2): x, y = to_screen(*P[i]); put(im, badge(i, BS), x, y)
         net(im, ga, gw)
-        for t0, kind, i, gg in EV:                                              # a small chalk puff on a wall hit
-            if kind == "hoop" and 0 <= st_ - t0 < 0.16:
-                pass
+        if T < INTRO + 2.6:                                                     # the ask stays up while the game gets going
+            E.pill(im, RCY + RR + 95, "PREDICT THE SCORE", PX(44), ACC2, txt=(16, 16, 22), alpha=int(255 * min(1, (INTRO + 2.6 - T) / 0.3)))
+        for t0, kind, i, gg in EV:                                              # a near miss: OFF THE POST!
+            if kind == "post" and 0 <= st_ - t0 < 0.75:
+                u_ = (st_ - t0) / 0.75; px_, py_ = to_screen(*F[fidx(t0)][1][i])
+                yy_ = max(560, min(1580, py_ - 200 - 40 * u_)); xx_ = max(260, min(820, px_))
+                E.pill(im, yy_, "OFF THE POST!", PX(54), (255, 255, 255), txt=(16, 16, 22), scale=0.75 + 0.25 * E.backout(min(1, u_ / 0.25)), alpha=int(255 * min(1, (1 - u_) / 0.25)), cx=xx_)
         scoreboard(im, T, st_ / PLAY * 90); title(im)
     elif g and g["k"] == "goal":
         a_ = T - g["T0"]; st_ = g["tg"] + min(NETT - 0.02, a_ * 0.85)
@@ -362,7 +379,7 @@ def frame(T):
         ft, P, stt, ga, gw = F[-1]; ring(im, ga, gw); net(im, ga, gw)
         dm = Image.new("RGBA", (W, H)); ImageDraw.Draw(dm).rectangle([0, 0, W, H], fill=(8, 8, 14, int(170 * u))); im.alpha_composite(dm)
         text(im, (540, 760), "FULL-TIME", int(120 * (0.8 + 0.2 * u)), WHITE, stroke=4)
-        scoreboard(im, 1e9, "FT", y0=1000, scale=1.15)
+        scoreboard(im, 1e9, "FT", y0=1000, scale=1.0)
         s = score_at(1e9); res = "IT ENDS ALL SQUARE" if s[0] == s[1] else f"{TEAMS[0 if s[0] > s[1] else 1][3]} WIN IT"
         if a_ > 0.5: E.pill(im, 1250, res, E.fit(res, PX, 56, 800), ACC2, txt=(16, 16, 22), scale=0.8 + 0.2 * E.backout(min(1, (a_ - 0.5) / 0.3)))
         if a_ > 1.3: E.pill(im, 1370, "WHAT'S YOUR SCORE? COMMENT IT", E.fit("WHAT'S YOUR SCORE? COMMENT IT", PX, 40, 860), WHITE, txt=(16, 16, 22), scale=0.8 + 0.2 * E.backout(min(1, (a_ - 1.3) / 0.3)))
@@ -390,6 +407,7 @@ def mix(path):
     def load(n):
         sr_, x = wavfile.read(f"{SFX}/{n}.wav"); x = x.astype(np.float32); return x / (np.abs(x).max() + 1e-9)
     crowd, roar, kick, netw = load("crowd"), load("roar"), load("kick"), load("net")
+    ooh = load("ooh") if os.path.exists(f"{SFX}/ooh.wav") else None
     out = np.zeros(int((TOTAL + 3) * SR), np.float32); tt_ = lambda d: np.arange(int(d * SR)) / SR
     def add(a, t0, g):
         if t0 is None: return
@@ -416,8 +434,9 @@ def mix(path):
     # a ball thud on every wall hit (not more than one every 0.1 s), a touch higher or lower each time
     last = -1.0
     for t0, kind, i, g in EV:
-        if kind != "hoop": continue
+        if kind not in ("hoop", "post"): continue
         v = vt(t0)
+        if kind == "post" and v is not None and ooh is not None: add(ooh, v + 0.05, 0.55)
         if v is None or v - last < 0.1: continue
         last = v; r_ = 1 + rng.uniform(-0.12, 0.12)
         k_ = resample(kick, int(len(kick) / r_)).astype(np.float32)
@@ -436,7 +455,7 @@ def mix(path):
 def cover():
     im = BG.copy()
     text(im, (540, 640), CFG["title"][0], 74, WHITE, stroke=3); text(im, (540, 730), "PREDICT THE SCORE", 74, ACC2, stroke=3)
-    ring(im, math.radians(-60), math.radians(E.GAP)); net(im, math.radians(-60), math.radians(E.GAP))
+    ring(im, math.radians(90), math.radians(E.GAP)); net(im, math.radians(90), math.radians(E.GAP))
     put(im, badge(0, 250), RCX - 135, RCY + 20, COL[0] + (110,)); put(im, badge(1, 250), RCX + 135, RCY + 20, (218, 41, 28, 110))
     text(im, (RCX, RCY + 210), "VS", 90, WHITE, stroke=3)
     scoreboard(im, -1, "00:00", show_goals=False)
@@ -445,7 +464,7 @@ def cover():
 def save(k): frame(k / FPS).save(f"{FR}/f{k:05d}.jpg", quality=92)
 if __name__ == "__main__":
     a = sys.argv
-    res = dict(id=ID, seed=SEED, total=TOTAL, score=score_at(1e9), goals=[(m, TEAMS[i][3], round(v, 2)) for v, i, m in GOAL_V], ht=round(HT_V, 2), ft=round(T_FT, 2))
+    res = dict(id=ID, seed=SEED, total=TOTAL, score=score_at(1e9), goals=[(m, TEAMS[i][3], round(v, 2)) for v, i, m in GOAL_V], ht=round(HT_V, 2), ft=round(T_FT, 2), posts=[round(vt(t0), 2) for t0, k, i, g in EV if k == "post" and vt(t0) is not None])
     json.dump(res, open(WK + "/run.json", "w"), indent=1); print(res)
     if "--cover" in a: cover(); sys.exit()
     if "--still" in a:

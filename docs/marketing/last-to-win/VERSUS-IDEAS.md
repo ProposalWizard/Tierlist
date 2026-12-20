@@ -49,3 +49,11 @@ a goal, then a kick-off; half-time card; full-time result card ("WHAT'S YOUR SCO
   white score box, gloss, shadow). Sounds: Higgsfield `mirelo_text_to_audio` (8 credits, 20 Dec) -> `.recordings/last-to-win/sfx-match/`
   crowd bed, goal roar, ball thud, net. Its whistles measured 230-750 Hz (not whistles), so the whistle is synthesised as a pea
   whistle (3.1 kHz, 41/47 Hz warble, breath noise). No bells or notes.
+- v4 (Harry 20 Dec: "the goal should be smaller along with the circles, use everything you know about retention ... the timer
+  should be more visible, and I don't like the background of the scoreboard, close though"): badges BR 82 (was 110), gap 33 deg
+  (goal frame narrower, GOALD 1.05, posts 0.3 of the mouth); retention: no countdown (play from 0.4 s), "PREDICT THE SCORE"
+  held over the first 2.6 s of play, play 1.45x, goal stop 1.25 s, HT 1.0 s, FT 4.2 s -> 30 s total; seed chosen for an opener
+  before 20' and a winner after 80' (`first_by`, `last_after`): seed 140 = ARS 13', MUN 31', ARS 38', MUN 60', ARS 81' (3-2);
+  "OFF THE POST!" pop + crowd ooh on a real near miss (post hit not followed by a goal within 0.6 s); a match-progress line under
+  the score bug, the clock box bigger (50 px) and red from 85'; score bug on a deep navy plate with a thin white frame, solid
+  team colours, no gloss. Ooh = Higgsfield mirelo (1 credit).
