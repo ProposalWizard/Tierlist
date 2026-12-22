@@ -568,6 +568,510 @@
    "video": "clips/b-ptsall.mp4",
    "thumb": "img/b-ptsall.jpg",
    "poster": "img/b-ptsall.jpg"
+  },
+  {
+   "title": "Ajax every Eredivisie finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-ajax.mp4",
+   "thumb": "img/b-ef-ajax.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Anderlecht every Belgian Pro League finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-anderlecht.mp4",
+   "thumb": "img/b-ef-anderlecht.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Aston Villa every Premier League finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-astonvilla.mp4",
+   "thumb": "img/b-ef-astonvilla.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Atalanta every Serie A finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-atalanta.mp4",
+   "thumb": "img/b-ef-atalanta.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Athletic Club every La Liga finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-athletic.mp4",
+   "thumb": "img/b-ef-athletic.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Atletico Madrid every La Liga finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-atletico.mp4",
+   "thumb": "img/b-ef-atletico.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Barcelona every La Liga finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-barcelona.mp4",
+   "thumb": "img/b-ef-barcelona.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Bayern Munich every Bundesliga finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-bayern.mp4",
+   "thumb": "img/b-ef-bayern.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Benfica every Primeira Liga finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-benfica.mp4",
+   "thumb": "img/b-ef-benfica.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Besiktas every Super Lig finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-besiktas.mp4",
+   "thumb": "img/b-ef-besiktas.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Real Betis every La Liga finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-betis.mp4",
+   "thumb": "img/b-ef-betis.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Bordeaux every Ligue 1 finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-bordeaux.mp4",
+   "thumb": "img/b-ef-bordeaux.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Bournemouth every Premier League finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-bournemouth.mp4",
+   "thumb": "img/b-ef-bournemouth.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Brentford every Premier League finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-brentford.mp4",
+   "thumb": "img/b-ef-brentford.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Brighton every Premier League finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-brighton.mp4",
+   "thumb": "img/b-ef-brighton.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Club Brugge every Belgian Pro League finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-brugge.mp4",
+   "thumb": "img/b-ef-brugge.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Burnley every Premier League finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-burnley.mp4",
+   "thumb": "img/b-ef-burnley.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Celtic every Scottish Premiership finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-celtic.mp4",
+   "thumb": "img/b-ef-celtic.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Corinthians every Brasileirao finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-corinthians.mp4",
+   "thumb": "img/b-ef-corinthians.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Deportivo every La Liga finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-deportivo.mp4",
+   "thumb": "img/b-ef-deportivo.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Everton every Premier League finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-everton.mp4",
+   "thumb": "img/b-ef-everton.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Fenerbahce every Super Lig finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-fenerbahce.mp4",
+   "thumb": "img/b-ef-fenerbahce.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Feyenoord every Eredivisie finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-feyenoord.mp4",
+   "thumb": "img/b-ef-feyenoord.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Fiorentina every Serie A finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-fiorentina.mp4",
+   "thumb": "img/b-ef-fiorentina.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Flamengo every Brasileirao finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-flamengo.mp4",
+   "thumb": "img/b-ef-flamengo.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Nottingham Forest every Premier League finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-forest.mp4",
+   "thumb": "img/b-ef-forest.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Eintracht Frankfurt every Bundesliga finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-frankfurt.mp4",
+   "thumb": "img/b-ef-frankfurt.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Fulham every Premier League finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-fulham.mp4",
+   "thumb": "img/b-ef-fulham.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Galatasaray every Super Lig finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-galatasaray.mp4",
+   "thumb": "img/b-ef-galatasaray.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Borussia M'Gladbach every Bundesliga finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-gladbach.mp4",
+   "thumb": "img/b-ef-gladbach.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Hamburger Sv every Bundesliga finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-hamburg.mp4",
+   "thumb": "img/b-ef-hamburg.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Hertha Berlin every Bundesliga finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-hertha.mp4",
+   "thumb": "img/b-ef-hertha.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Inter Milan every Serie A finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-inter.mp4",
+   "thumb": "img/b-ef-inter.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Juventus every Serie A finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-juventus.mp4",
+   "thumb": "img/b-ef-juventus.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "1. Fc Koln every Bundesliga finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-koln.mp4",
+   "thumb": "img/b-ef-koln.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Lazio every Serie A finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-lazio.mp4",
+   "thumb": "img/b-ef-lazio.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Leeds United every Premier League finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-leeds.mp4",
+   "thumb": "img/b-ef-leeds.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Lens every Ligue 1 finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-lens.mp4",
+   "thumb": "img/b-ef-lens.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Bayer Leverkusen every Bundesliga finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-leverkusen.mp4",
+   "thumb": "img/b-ef-leverkusen.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Lille every Ligue 1 finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-lille.mp4",
+   "thumb": "img/b-ef-lille.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Lyon every Ligue 1 finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-lyon.mp4",
+   "thumb": "img/b-ef-lyon.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Malmo Ff every Allsvenskan finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-malmo.mp4",
+   "thumb": "img/b-ef-malmo.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Manchester City every Premier League finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-mancity.mp4",
+   "thumb": "img/b-ef-mancity.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Marseille every Ligue 1 finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-marseille.mp4",
+   "thumb": "img/b-ef-marseille.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Ac Milan every Serie A finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-milan.mp4",
+   "thumb": "img/b-ef-milan.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "As Monaco every Ligue 1 finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-monaco.mp4",
+   "thumb": "img/b-ef-monaco.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Napoli every Serie A finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-napoli.mp4",
+   "thumb": "img/b-ef-napoli.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Newcastle every Premier League finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-newcastle.mp4",
+   "thumb": "img/b-ef-newcastle.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Nice every Ligue 1 finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-nice.mp4",
+   "thumb": "img/b-ef-nice.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Crystal Palace every Premier League finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-palace.mp4",
+   "thumb": "img/b-ef-palace.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Palmeiras every Brasileirao finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-palmeiras.mp4",
+   "thumb": "img/b-ef-palmeiras.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Fc Porto every Primeira Liga finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-porto.mp4",
+   "thumb": "img/b-ef-porto.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Paris Saint-Germain every Ligue 1 finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-psg.mp4",
+   "thumb": "img/b-ef-psg.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Psv Eindhoven every Eredivisie finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-psv.mp4",
+   "thumb": "img/b-ef-psv.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Rangers every Scottish Premiership finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-rangers.mp4",
+   "thumb": "img/b-ef-rangers.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Real Madrid every La Liga finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-realmadrid.mp4",
+   "thumb": "img/b-ef-realmadrid.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Real Sociedad every La Liga finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-realsociedad.mp4",
+   "thumb": "img/b-ef-realsociedad.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "As Roma every Serie A finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-roma.mp4",
+   "thumb": "img/b-ef-roma.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Santos every Brasileirao finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-santos.mp4",
+   "thumb": "img/b-ef-santos.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Schalke 04 every Bundesliga finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-schalke.mp4",
+   "thumb": "img/b-ef-schalke.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Sevilla every La Liga finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-sevilla.mp4",
+   "thumb": "img/b-ef-sevilla.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Sporting Cp every Primeira Liga finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-sporting.mp4",
+   "thumb": "img/b-ef-sporting.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Vfb Stuttgart every Bundesliga finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-stuttgart.mp4",
+   "thumb": "img/b-ef-stuttgart.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Sunderland every Premier League finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-sunderland.mp4",
+   "thumb": "img/b-ef-sunderland.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Tottenham every Premier League finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-tottenham.mp4",
+   "thumb": "img/b-ef-tottenham.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Udinese every Serie A finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-udinese.mp4",
+   "thumb": "img/b-ef-udinese.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Valencia every La Liga finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-valencia.mp4",
+   "thumb": "img/b-ef-valencia.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Villarreal every La Liga finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-villarreal.mp4",
+   "thumb": "img/b-ef-villarreal.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Werder Bremen every Bundesliga finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-werder.mp4",
+   "thumb": "img/b-ef-werder.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "West Ham every Premier League finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-westham.mp4",
+   "thumb": "img/b-ef-westham.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Vfl Wolfsburg every Bundesliga finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-wolfsburg.mp4",
+   "thumb": "img/b-ef-wolfsburg.jpg",
+   "tag": "Every finish · League"
+  },
+  {
+   "title": "Wolves every Premier League finish, 2001-2026",
+   "len": "55 s",
+   "video": "clips/b-ef-wolves.mp4",
+   "thumb": "img/b-ef-wolves.jpg",
+   "tag": "Every finish · League"
   }
  ],
  "uploaded": [

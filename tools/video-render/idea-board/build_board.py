@@ -23,7 +23,7 @@ def secs(d):
     m=re.match(r'\s*(\d+)',d.get('len',''));return int(m.group(1)) if m else 0
 def chip(d):return f'<em class="tg">{e(etag(d))}</em>'
 
-def tile(d):return f'''<article class="vid" data-k="{d["video"]}" data-tag="{e(etag(d))}" data-s="{secs(d)}" data-t="{e(d["title"].lower())}"><div class="vt"><b>{e(d["title"])}</b><span>{e(d["len"])}</span>{chip(d)}</div><div class="pl"><video controls playsinline preload="metadata" poster="{d["thumb"]}"><source src="{d["video"]}" type="video/mp4"></video></div><div class="th"><img src="{d["thumb"]}" alt="Thumbnail" data-zoom><span>Thumbnail<br><small>tap to zoom</small></span><button class="mv">Move to…</button>{dlv(d)}<button class="dl" data-src="{d["thumb"]}" data-name="{e(d["title"])} thumbnail.jpg">Download thumbnail</button></div></article>'''
+def tile(d):return f'''<article class="vid" data-k="{d["video"]}" data-tag="{e(etag(d))}" data-s="{secs(d)}" data-t="{e(d["title"].lower())}"><div class="vt"><b>{e(d["title"])}</b><span>{e(d["len"])}</span>{chip(d)}</div><div class="pl"><video controls playsinline preload="metadata" poster="{d["thumb"]}"><source src="{d["video"]}" type="video/mp4"></video></div><div class="th"><img src="{d["thumb"]}" alt="Thumbnail" data-zoom><span>Thumbnail<br><small>tap to zoom</small></span><button class="mv">Move to…</button><button class="del" type="button">Delete</button>{dlv(d)}<button class="dl" data-src="{d["thumb"]}" data-name="{e(d["title"])} thumbnail.jpg">Download thumbnail</button></div></article>'''
 def ptile(d):
     on=' checked' if d.get('ticked') else ''
     return f'<article class="vid ph{" tk" if d.get("ticked") else ""}" data-k="{d["img"]}"><div class="vt"><b>{e(d["title"])}</b><span>{e(d["len"])}</span></div><div class="pl"><img src="{d["img"]}" alt="Photo" data-zoom></div><div class="th"><label class="tick"><input type="checkbox"{on}><span>Uploaded or scheduled</span></label><button class="dl" data-src="{d["img"]}" data-name="{d["img"].split("/")[-1]}">Download</button></div></article>'
@@ -55,11 +55,74 @@ def tp(t):
     pf=f', {np_} perfected' if np_ else ''
     return f'<section class="ty" data-n="{e(t["name"])}"><div class="th2"><span class="hd" title="Drag to move">&#10303;</span><div><b>{e(t["name"])}{star}</b><span>{len(subs)} categor{"y" if len(subs)==1 else "ies"}{pf}</span></div></div>{ln}<div class="cats">{"".join(cat(u) for u in subs)}</div></section>'
 tn='<div id="tl">'+''.join(tp(t) for t in types)+'</div>'
+EXTRA_CSS = r'''
+.vid.gone,.vid.tyh{display:none!important}
+.del{font-family:inherit;background:transparent;color:#c0392b;border:1px solid #c0392b;border-radius:8px;cursor:pointer;flex:1 1 100%;text-align:center;font-weight:700;font-size:11px;padding:6px 8px}
+#st{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);max-width:92vw;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:700;background:#1d1250;color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.35);display:none;z-index:30;text-align:center}
+#st.on{display:block}#st.ok{background:#1fa971}#st.bad{background:#c0392b}#st.wait{background:#6256d9}
+#dm,#tp{position:fixed;inset:0;background:rgba(10,6,30,.7);display:none;align-items:center;justify-content:center;z-index:20}
+#dm.on,#tp.on{display:flex}
+#dm>div,#tp>div{background:var(--card);color:var(--ink);border-radius:14px;padding:16px;width:min(380px,92vw);max-height:86vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+#dm b,#tp b{font-size:14px}#dm p{margin:0;font-size:13px;color:var(--mut)}
+#dm button,#tp .row button{font:inherit;font-weight:700;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+#dm #dmy{background:#c0392b;color:#fff;border-color:#c0392b}
+#tp h3{margin:6px 0 0;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mut)}
+#tp .chipbox{display:flex;flex-wrap:wrap;gap:6px;min-height:32px}
+#tp .chipbox button{font:inherit;font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+#tp #tpshow button:after{content:"  ✕";color:var(--mut)}#tp #tphide button:after{content:"  +";color:var(--mut)}#tp #tphide button{opacity:.75}
+#tp .row{display:flex;gap:8px;flex-wrap:wrap}
+.fb .tyb{margin-left:auto}
+'''
+EXTRA_HTML = r'''<div id="st"></div>
+<div id="dm"><div><b>Delete this video?</b><p id="dmt"></p><p>It is removed from the board. Ask Claude to also remove it from Cloudflare (the board cannot do that by itself). You can bring it back from the Deleted tab until then.</p><button id="dmy">Yes, delete it</button><button id="dmn">No, keep it</button></div></div>
+<div id="tp"><div><b>Video types</b><p style="margin:0;font-size:12px;color:var(--mut)">Tap a type to move it between Showing and Hidden. Hidden types disappear from every list.</p><h3>Showing</h3><div class="chipbox" id="tpshow"></div><h3>Hidden</h3><div class="chipbox" id="tphide"></div><div class="row"><button id="tpall">Show all</button><button id="tpnone">Hide all</button><button id="tpx">Done</button></div></div></div>'''
+EXTRA_JS = r'''
+var DBP=null;try{DBP=claude.use('db')}catch(e){}
+function did(k){return String(k).replace(/[^A-Za-z0-9_\-.~:@+]/g,'_')}
+var st=document.getElementById('st'),stT=0;
+function say(msg,kind){st.textContent=msg;st.className='on '+(kind||'');clearTimeout(stT);if(kind!=='bad'&&kind!=='wait')stT=setTimeout(function(){st.className=''},2600)}
+function lsGet(n){try{return JSON.parse(localStorage.getItem('vb-'+n))||{}}catch(e){return{}}}
+function lsPut(n,key,val){var o=lsGet(n);o[key]=val;try{localStorage.setItem('vb-'+n,JSON.stringify(o))}catch(e){}}
+async function persist(path,data){var p=path.split('/');lsPut(p[0],p[1],data);say('Saving…','wait');var to;try{var d=await Promise.race([DBP,new Promise(function(r){to=setTimeout(function(){r(null)},20000)})]);clearTimeout(to);if(!d){say("Couldn't save to the board (not connected). Kept on this device only.",'bad');return false}await d.doc(path).set(data);say('Saved ✓','ok');return true}catch(e){say("Couldn't save: "+(e&&e.message?e.message:'error')+". Kept on this device only.",'bad');return false}}
+function cardOf(k){return document.querySelector('.vid[data-k="'+k+'"]')}
+function newer(a,b){return !a||(b&&(b.at||0)>=(a.at||0))?b:a}
+/* ---- delete ---- */
+var dm=document.getElementById('dm'),delCard=null;
+function titleOf(a){return a.querySelector('.vt b').textContent}
+function refreshDel(){var l=document.getElementById('dellist');l.innerHTML='';var g=[].slice.call(document.querySelectorAll('.vid.gone'));g.forEach(function(a){var li=document.createElement('li');li.className='card';var d=document.createElement('div');var b=document.createElement('b');b.textContent=titleOf(a);var bt=document.createElement('button');bt.className='mv';bt.textContent='Restore';bt.onclick=function(){setGone(a.dataset.k,false);persist('deleted/'+did(a.dataset.k),{k:a.dataset.k,gone:false,at:Date.now()})};d.appendChild(b);d.appendChild(bt);li.appendChild(d);l.appendChild(li)});document.getElementById('delnote').style.display=g.length?'none':'block';document.querySelector('[data-t=del] b').textContent=g.length}
+function setGone(k,on){var a=cardOf(k);if(!a)return;a.classList.toggle('gone',!!on);refreshDel();recount();if(window.refilter)window.refilter()}
+document.querySelectorAll('.del').forEach(function(b){b.onclick=function(){delCard=b.closest('.vid');document.getElementById('dmt').textContent=titleOf(delCard);dm.classList.add('on')}});
+document.getElementById('dmn').onclick=function(){dm.classList.remove('on');delCard=null};
+document.getElementById('dmy').onclick=function(){var k=delCard.dataset.k;dm.classList.remove('on');setGone(k,true);persist('deleted/'+did(k),{k:k,gone:true,title:titleOf(delCard),at:Date.now()});delCard=null};
+/* ---- show / hide video types ---- */
+var tp=document.getElementById('tp'),HIDDEN=[];
+function allTypes(){var t={};document.querySelectorAll('.vid[data-tag]').forEach(function(a){t[a.dataset.tag]=(t[a.dataset.tag]||0)+1});return t}
+function applyTypes(){document.querySelectorAll('.vid[data-tag]').forEach(function(a){a.classList.toggle('tyh',HIDDEN.indexOf(a.dataset.tag)>=0)});recount();if(window.refilter)window.refilter();document.querySelectorAll('.tyb').forEach(function(b){b.textContent=HIDDEN.length?'Types ('+HIDDEN.length+' hidden)':'Show / hide types'})}
+function drawTypes(){var t=allTypes(),sh=document.getElementById('tpshow'),hi=document.getElementById('tphide');sh.innerHTML='';hi.innerHTML='';Object.keys(t).sort().forEach(function(n){var b=document.createElement('button');b.textContent=n+' ('+t[n]+')';var h=HIDDEN.indexOf(n)>=0;b.onclick=function(){setHidden(h?HIDDEN.filter(function(x){return x!==n}):HIDDEN.concat([n]));drawTypes()};(h?hi:sh).appendChild(b)})}
+function setHidden(l,quiet){HIDDEN=l||[];applyTypes();if(!quiet)persist('prefs/types',{hidden:HIDDEN,at:Date.now()})}
+function openTypes(){drawTypes();tp.classList.add('on')}
+document.getElementById('tpx').onclick=function(){tp.classList.remove('on')};
+document.getElementById('tpall').onclick=function(){setHidden([]);drawTypes()};
+document.getElementById('tpnone').onclick=function(){setHidden(Object.keys(allTypes()));drawTypes()};
+/* ---- put everything back on load: this device first, then the board's database, newest wins ---- */
+async function restoreAll(){
+ var lm=lsGet('moves'),ld=lsGet('deleted'),lp=lsGet('prefs');
+ try{var d=await DBP;if(d){
+  var s=await d.collection('moves').get();s.docs.forEach(function(x){var m=x.data();lm[did(m.k)]=newer(lm[did(m.k)],m)});
+  var s2=await d.collection('deleted').get();s2.docs.forEach(function(x){var m=x.data();ld[did(m.k)]=newer(ld[did(m.k)],m)});
+  var s3=await d.doc('prefs/types').get();if(s3.exists){lp.types=newer(lp.types,s3.data())}
+ }}catch(e){say("Couldn't read saved moves from the board.",'bad')}
+ Object.keys(lm).forEach(function(i){place(lm[i].k,lm[i].col)});
+ Object.keys(ld).forEach(function(i){var m=ld[i];var a=cardOf(m.k);if(a)a.classList.toggle('gone',!!m.gone)});
+ if(lp.types)HIDDEN=lp.types.hidden||[];
+ refreshDel();applyTypes();recount();if(window.refilter)window.refilter()}
+'''
+
 page=f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Video Board</title>
 <meta name="claude:search" content="A board of football video ideas. It shows finished videos ready to upload, ideas that are confirmed and being made, and a list of ideas still to pick from. Each finished video plays on the page. Also called a content tracker or video pipeline.">
-<style>
+<style>{EXTRA_CSS}
 /* layout idea: one stacked column; three status sections, each with a coloured dot */
 :root{{--bg:#f4f3fb;--card:#fff;--ink:#1d1250;--mut:#6b6891;--line:#dcd9ee;--ready:#1fa971;--made:#e0a21a;--idea:#6256d9}}
 @media (prefers-color-scheme:dark){{:root:not([data-theme="light"]){{--bg:#120d33;--card:#1d1650;--ink:#f3f1ff;--mut:#a9a4d6;--line:#33297a}}}}
@@ -70,7 +133,7 @@ h1{{font-size:28px;margin:0;letter-spacing:-.5px}}h2{{font-size:13px;letter-spac
 .dot{{width:12px;height:12px;border-radius:50%;display:inline-block}}
 .strip{{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}}.strip div{{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}}
 .strip b{{display:block;font-size:30px;font-variant-numeric:tabular-nums;line-height:1}}.strip span{{font-size:11px;letter-spacing:1px;color:var(--mut);text-transform:uppercase}}
-.tabs{{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}}.tabs button{{font:inherit;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:10px;min-width:0;cursor:pointer}}.tabs button.on{{border-color:var(--idea);box-shadow:0 0 0 2px var(--idea) inset}}.tabs b{{display:block;font-size:26px;font-variant-numeric:tabular-nums;line-height:1}}.tabs span{{font-size:10px;letter-spacing:.8px;color:var(--mut);text-transform:uppercase;display:block;margin-top:4px}}.tabs i{{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px}}.tab{{display:none}}.tab.on{{display:block}}@media (max-width:640px){{.tabs{{grid-template-columns:repeat(3,1fr)}}}}
+.tabs{{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:6px}}.tabs button{{font:inherit;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:10px;min-width:0;cursor:pointer}}.tabs button.on{{border-color:var(--idea);box-shadow:0 0 0 2px var(--idea) inset}}.tabs b{{display:block;font-size:26px;font-variant-numeric:tabular-nums;line-height:1}}.tabs span{{font-size:10px;letter-spacing:.8px;color:var(--mut);text-transform:uppercase;display:block;margin-top:4px}}.tabs i{{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px}}.tab{{display:none}}.tab.on{{display:block}}@media (max-width:640px){{.tabs{{grid-template-columns:repeat(3,1fr)}}}}
 .grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}}
 .vid{{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0;display:flex;flex-direction:column}}video{{display:block;width:100%;aspect-ratio:9/16;object-fit:contain;background:#000}}video:fullscreen{{object-fit:contain;width:100%;height:100%}}video:-webkit-full-screen{{object-fit:contain}}
 .pl{{position:relative}}.pb{{position:absolute;inset:0;margin:auto;width:56px;height:56px;border-radius:50%;border:0;background:rgba(29,18,80,.8);color:#fff;font-size:22px;cursor:pointer}}.pl.on .pb{{opacity:0}}.bar{{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.3)}}.bar i{{display:block;height:100%;width:0;background:#ffd65a}}.fs{{position:absolute;right:6px;top:6px;width:32px;height:32px;border-radius:8px;border:0;background:rgba(29,18,80,.7);color:#fff;font-size:18px;cursor:pointer}}
@@ -95,36 +158,39 @@ h1{{font-size:28px;margin:0;letter-spacing:-.5px}}h2{{font-size:13px;letter-spac
 <button data-t="idea"><b>{len(idea)}</b><span><i style="background:var(--idea)"></i>Ideas left</span></button>
 <button data-t="upl"><b>{len(upl)}</b><span><i style="background:#8a86b3"></i>Uploaded</span></button>
 <button data-t="photos"><b>{len(photos)}</b><span><i style="background:#e0559c"></i>Photos</span></button>
-<button data-t="types"><b>{len(types)}</b><span><i style="background:#2bb3b3"></i>Types</span></button></nav>
+<button data-t="types"><b>{len(types)}</b><span><i style="background:#2bb3b3"></i>Types</span></button>
+<button data-t="del"><b>0</b><span><i style="background:#c0392b"></i>Deleted</span></button></nav>
 <section class="tab" id="t-ready"><h2><i class="dot" style="background:var(--ready)"></i>Ready to upload</h2>{dn}</section>
 <section class="tab on" id="t-made"><h2><i class="dot" style="background:#3aa0ff"></i>Made, waiting for your OK</h2>{mdn}</section>
 <section class="tab" id="t-upl"><h2><i class="dot" style="background:#8a86b3"></i>Uploaded</h2>{udn}</section>
 <section class="tab" id="t-photos"><h2><i class="dot" style="background:#e0559c"></i>Photos</h2>{pn}</section>
 <section class="tab" id="t-conf"><h2><i class="dot" style="background:var(--made)"></i>Confirmed, being made</h2>{cf}</section>
 <section class="tab" id="t-idea"><h2><i class="dot" style="background:var(--idea)"></i>Ideas to pick from</h2>{ii}</section>
+<section class="tab" id="t-del"><h2><i class="dot" style="background:#c0392b"></i>Deleted (hidden from the board)</h2><p class="empty" id="delnote">Nothing deleted.</p><ol class="list" id="dellist"></ol></section>
 <section class="tab" id="t-types"><h2><i class="dot" style="background:#2bb3b3"></i>Video types and their categories</h2>{tn}</section>
-</main><div id="lb"><img alt="Thumbnail"></div><div id="mm"><div><b></b><small>Move to:</small><button data-c="ready">Ready to upload</button><button data-c="made">Waiting for OK</button><button data-c="upl">Uploaded</button><button id="mmx">Cancel</button></div></div>
+</main><div id="lb"><img alt="Thumbnail"></div>{EXTRA_HTML}<div id="mm"><div><b></b><small>Move to:</small><button data-c="ready">Ready to upload</button><button data-c="made">Waiting for OK</button><button data-c="upl">Uploaded</button><button id="mmx">Cancel</button></div></div>
 <script>
+{EXTRA_JS}
 document.querySelectorAll('.tabs button').forEach(function(b){{b.onclick=function(){{document.querySelectorAll('.tabs button,.tab').forEach(function(x){{x.classList.remove('on')}});b.classList.add('on');document.getElementById('t-'+b.dataset.t).classList.add('on');document.querySelectorAll('video').forEach(function(v){{v.pause()}})}}}});
 
 var COLS={{ready:'Ready to upload',made:'Waiting for OK',upl:'Uploaded'}},cur=null,db=null;
 function grid(c){{return document.querySelector('.grid[data-col="'+c+'"]')}}
-function recount(){{var n={{ready:0,made:0,upl:0}};Object.keys(n).forEach(function(c){{n[c]=grid(c).children.length}});document.querySelector('[data-t=ready] b').textContent=n.ready;document.querySelector('[data-t=made] b').textContent=n.made;document.querySelector('[data-t=upl] b').textContent=n.upl}}
+function recount(){{var n={{ready:0,made:0,upl:0}};Object.keys(n).forEach(function(c){{n[c]=grid(c).querySelectorAll('.vid:not(.gone):not(.tyh)').length}});document.querySelector('[data-t=ready] b').textContent=n.ready;document.querySelector('[data-t=made] b').textContent=n.made;document.querySelector('[data-t=upl] b').textContent=n.upl}}
 function place(k,c){{var a=document.querySelector('.vid[data-k="'+k+'"]');if(a&&grid(c)&&a.parentNode!==grid(c)){{grid(c).insertBefore(a,grid(c).firstChild)}}}}
 var mm=document.getElementById('mm');
 function openMove(a){{cur=a;var here=a.parentNode.dataset.col;mm.querySelector('b').textContent=a.querySelector('.vt b').textContent;mm.querySelectorAll('button[data-c]').forEach(function(b){{b.disabled=b.dataset.c===here}});mm.classList.add('on')}}
 document.querySelectorAll('.mv').forEach(function(b){{b.onclick=function(){{openMove(b.closest('.vid'))}}}});
-mm.querySelectorAll('button[data-c]').forEach(function(b){{b.onclick=async function(){{var k=cur.dataset.k;place(k,b.dataset.c);recount();if(window.refilter)window.refilter();mm.classList.remove('on');if(db){{try{{await db.doc('moves/'+encodeURIComponent(k)).set({{k:k,col:b.dataset.c,at:Date.now()}})}}catch(e){{}}}}}}}});
+mm.querySelectorAll('button[data-c]').forEach(function(b){{b.onclick=async function(){{var k=cur.dataset.k;place(k,b.dataset.c);recount();if(window.refilter)window.refilter();mm.classList.remove('on');persist('moves/'+did(k),{{k:k,col:b.dataset.c,at:Date.now()}})}}}});
 document.getElementById('mmx').onclick=function(){{mm.classList.remove('on')}};
-(async function(){{try{{db=await claude.use('db');if(!db)return;var snap=await db.collection('moves').get();snap.docs.forEach(function(d){{var m=d.data();place(m.k,m.col)}});recount();if(window.refilter)window.refilter()}}catch(e){{}}}})();
-document.querySelectorAll('.ph .tick input').forEach(function(c){{c.onchange=async function(){{var a=c.closest('.ph'),g=a.parentNode;a.classList.toggle('tk',c.checked);if(c.checked)g.appendChild(a);else g.insertBefore(a,g.firstChild);if(db){{try{{await db.doc('ticks/'+encodeURIComponent(a.dataset.k)).set({{k:a.dataset.k,on:c.checked,at:Date.now()}})}}catch(e){{}}}}}}}});
+restoreAll();
+document.querySelectorAll('.ph .tick input').forEach(function(c){{c.onchange=async function(){{var a=c.closest('.ph'),g=a.parentNode;a.classList.toggle('tk',c.checked);if(c.checked)g.appendChild(a);else g.insertBefore(a,g.firstChild);persist('ticks/'+did(a.dataset.k),{{k:a.dataset.k,on:c.checked,at:Date.now()}})}}}});
 (async function(){{try{{var d2=await claude.use('db');if(!d2)return;var sn=await d2.collection('ticks').get();sn.docs.forEach(function(x){{var m=x.data(),a=document.querySelector('.ph[data-k="'+m.k+'"]');if(!a)return;var c=a.querySelector('input');c.checked=m.on;a.classList.toggle('tk',m.on);if(m.on)a.parentNode.appendChild(a)}})}}catch(e){{}}}})();
 
 (function(){{
 var tl=document.getElementById('tl'),store=null;
 function load(){{return (async function(){{try{{store=await claude.use('db')}}catch(e){{}}}})()}}
 function key(c){{return c===tl?'types':'cats-'+encodeURIComponent(c.closest('.ty').dataset.n)}}
-function save(c){{var l=Array.prototype.map.call(c.children,function(x){{return x.dataset.n}});try{{localStorage.setItem(key(c),JSON.stringify(l))}}catch(e){{}};if(store){{try{{store.doc('order/'+key(c)).set({{k:key(c),list:l,at:Date.now()}})}}catch(e){{}}}}}}
+function save(c){{var l=Array.prototype.map.call(c.children,function(x){{return x.dataset.n}});try{{localStorage.setItem(key(c),JSON.stringify(l))}}catch(e){{}};persist('order/'+did(key(c)),{{k:key(c),list:l,at:Date.now()}})}}
 function apply(c,l){{if(!l)return;l.forEach(function(n){{var x=Array.prototype.find.call(c.children,function(y){{return y.dataset.n===n}});if(x)c.appendChild(x)}})}}
 async function restore(){{await load();var saved={{}};if(store){{try{{var sn=await store.collection('order').get();sn.docs.forEach(function(d){{var m=d.data();saved[m.k]=m.list}})}}catch(e){{}}}};var all=[tl].concat(Array.prototype.slice.call(document.querySelectorAll('.cats')));all.forEach(function(c){{var l=saved[key(c)];if(!l){{try{{l=JSON.parse(localStorage.getItem(key(c)))}}catch(e){{}}}};apply(c,l)}})}}
 document.querySelectorAll('.hd').forEach(function(h){{
@@ -140,20 +206,21 @@ var SORTS={{new:'Newest first',old:'Oldest first',az:'Title A to Z',long:'Longes
 function bar(g){{
  var cards=[].slice.call(g.children);cards.forEach(function(a,i){{if(!a.dataset.i)a.dataset.i=i}});
  var fb=document.createElement('div');fb.className='fb';g.parentNode.insertBefore(fb,g);g._fb=fb;g._tag='';g._sort='new';
- fb.innerHTML='<div class="chips"></div><label>Sort by <select>'+Object.keys(SORTS).map(function(k){{return '<option value="'+k+'">'+SORTS[k]+'</option>'}}).join('')+'</select></label><span class="cnt"></span>';
+ fb.innerHTML='<div class="chips"></div><label>Sort by <select>'+Object.keys(SORTS).map(function(k){{return '<option value="'+k+'">'+SORTS[k]+'</option>'}}).join('')+'</select></label><button class="c tyb" type="button">Show / hide types</button><span class="cnt"></span>';
+ fb.querySelector('.tyb').onclick=function(){{openTypes()}};
  fb.querySelector('select').onchange=function(){{g._sort=this.value;run(g)}};
  run(g)}}
 function run(g){{
  var cards=[].slice.call(g.children),tags={{}};
- cards.forEach(function(a){{tags[a.dataset.tag]=(tags[a.dataset.tag]||0)+1}});
+ var vis=cards.filter(function(a){{return !a.classList.contains('gone')&&!a.classList.contains('tyh')}});vis.forEach(function(a){{tags[a.dataset.tag]=(tags[a.dataset.tag]||0)+1}});
  if(g._tag&&!tags[g._tag])g._tag='';
  var ch=g._fb.querySelector('.chips');ch.innerHTML='';
  function mk(label,val,n){{var b=document.createElement('button');b.className='c'+(g._tag===val?' on':'');b.textContent=label+' ('+n+')';b.onclick=function(){{g._tag=val;run(g)}};ch.appendChild(b)}}
- mk('All','',cards.length);Object.keys(tags).sort().forEach(function(t){{mk(t,t,tags[t])}});
+ mk('All','',vis.length);Object.keys(tags).sort().forEach(function(t){{mk(t,t,tags[t])}});
  var by={{new:function(a,b){{return a.dataset.i-b.dataset.i}},old:function(a,b){{return b.dataset.i-a.dataset.i}},az:function(a,b){{return a.dataset.t<b.dataset.t?-1:1}},long:function(a,b){{return b.dataset.s-a.dataset.s}},short:function(a,b){{return a.dataset.s-b.dataset.s}}}}[g._sort];
  cards.sort(by).forEach(function(a){{g.appendChild(a)}});
- var shown=0;cards.forEach(function(a){{var h=g._tag&&a.dataset.tag!==g._tag;a.classList.toggle('hid',!!h);if(!h)shown++}});
- g._fb.querySelector('.cnt').textContent='Showing '+shown+' of '+cards.length}}
+ var shown=0;cards.forEach(function(a){{var h=g._tag&&a.dataset.tag!==g._tag;a.classList.toggle('hid',!!h);if(!h&&vis.indexOf(a)>=0)shown++}});
+ g._fb.querySelector('.cnt').textContent='Showing '+shown+' of '+vis.length}}
 var gs=['ready','made','upl'].map(function(c){{return document.querySelector('.grid[data-col="'+c+'"]')}});
 gs.forEach(bar);
 window.refilter=function(){{gs.forEach(run)}};
