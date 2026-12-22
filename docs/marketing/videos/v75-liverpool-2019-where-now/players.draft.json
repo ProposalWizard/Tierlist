@@ -1,0 +1,169 @@
+{
+ "players": [
+  {
+   "name": "Wijnaldum",
+   "row": "front",
+   "badge": "alittihad",
+   "face": [
+    328,
+    328,
+    82
+   ],
+   "chest": [
+    369.0,
+    585.07
+   ],
+   "size": 139.4
+  },
+  {
+   "name": "Alisson",
+   "row": "back",
+   "badge": "liverpool",
+   "face": [
+    438,
+    228,
+    73
+   ],
+   "chest": [
+    474.5,
+    456.855
+   ],
+   "size": 124.1
+  },
+  {
+   "name": "TAA",
+   "row": "front",
+   "badge": "realmadrid",
+   "face": [
+    511,
+    616,
+    83
+   ],
+   "chest": [
+    552.5,
+    876.2049999999999
+   ],
+   "size": 141.1
+  },
+  {
+   "name": "Firmino",
+   "row": "back",
+   "badge": "alsadd",
+   "face": [
+    646,
+    247,
+    77
+   ],
+   "chest": [
+    684.5,
+    488.395
+   ],
+   "size": 130.9
+  },
+  {
+   "name": "Henderson",
+   "row": "front",
+   "badge": "chelsea",
+   "face": [
+    779,
+    624,
+    83
+   ],
+   "chest": [
+    820.5,
+    884.2049999999999
+   ],
+   "size": 141.1
+  },
+  {
+   "name": "Matip",
+   "row": "back",
+   "badge": "retired",
+   "face": [
+    835,
+    182,
+    72
+   ],
+   "chest": [
+    871.0,
+    407.72
+   ],
+   "size": 122.39999999999999
+  },
+  {
+   "name": "Fabinho",
+   "row": "back",
+   "badge": "trabzonspor",
+   "face": [
+    1014,
+    229,
+    75
+   ],
+   "chest": [
+    1051.5,
+    464.125
+   ],
+   "size": 127.5
+  },
+  {
+   "name": "Robertson",
+   "row": "front",
+   "badge": "tottenham",
+   "face": [
+    1083,
+    636,
+    70
+   ],
+   "chest": [
+    1118.0,
+    855.45
+   ],
+   "size": 119.0
+  },
+  {
+   "name": "Van_Dijk",
+   "row": "back",
+   "badge": "liverpool",
+   "face": [
+    1194,
+    192,
+    81
+   ],
+   "chest": [
+    1234.5,
+    445.935
+   ],
+   "size": 137.7
+  },
+  {
+   "name": "Mane",
+   "row": "front",
+   "badge": "alnassr",
+   "face": [
+    1266,
+    462,
+    72
+   ],
+   "chest": [
+    1302.0,
+    687.72
+   ],
+   "size": 122.39999999999999
+  },
+  {
+   "name": "Salah",
+   "row": "back",
+   "badge": "trabzonspor",
+   "face": [
+    1351,
+    291,
+    74
+   ],
+   "chest": [
+    1388.0,
+    522.99
+   ],
+   "size": 125.8
+  }
+ ]
+}

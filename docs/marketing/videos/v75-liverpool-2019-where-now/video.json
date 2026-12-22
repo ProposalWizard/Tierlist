@@ -1,0 +1,72 @@
+{
+ "photo": ".recordings/where-now-photos/liverpool2019.jpg",
+ "photo_source": "Tottenham v Liverpool, Champions League final, Madrid, 1 June 2019. Line-up photo as published by the Liverpool Echo (i2-prod.liverpoolecho.co.uk, article16365868, 1840x1227), no watermark.",
+ "hook": "LIVERPOOL 2019|WHERE ARE THEY NOW?",
+ "cover_line1": "LIVERPOOL 2019",
+ "n": 11,
+ "order": [],
+ "sub": "WHERE ARE THEY NOW?",
+ "question": "WHO HAD THE BEST CAREER?",
+ "squad": [
+  {
+   "name": "Wijnaldum",
+   "badge": "alittihad"
+  },
+  {
+   "name": "Alisson",
+   "badge": "liverpool"
+  },
+  {
+   "name": "TAA",
+   "badge": "realmadrid"
+  },
+  {
+   "name": "Firmino",
+   "badge": "alsadd"
+  },
+  {
+   "name": "Henderson",
+   "badge": "chelsea"
+  },
+  {
+   "name": "Matip",
+   "badge": "retired"
+  },
+  {
+   "name": "Fabinho",
+   "badge": "trabzonspor"
+  },
+  {
+   "name": "Robertson",
+   "badge": "tottenham"
+  },
+  {
+   "name": "Van_Dijk",
+   "badge": "liverpool"
+  },
+  {
+   "name": "Mane",
+   "badge": "alnassr"
+  },
+  {
+   "name": "Salah",
+   "badge": "trabzonspor"
+  }
+ ],
+ "recordings": ".recordings/v75-liverpool-2019-where-now",
+ "crop_y": [
+  140,
+  1090
+ ],
+ "hook_sizes": [
+  80,
+  74
+ ],
+ "hook_until": 1.25,
+ "pan_start": 0.9,
+ "bpm": 160,
+ "beats_per_swap": 2,
+ "first_swap": 1.425,
+ "hold": 2.4,
+ "code": "075"
+}

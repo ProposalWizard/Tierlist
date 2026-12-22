@@ -1,0 +1,56 @@
+{
+ "model": "auto (seedream_5_5)",
+ "use_case": "people_lifestyle",
+ "aspect_ratio": "9:16",
+ "cost": "1 credit each (quoted 22 Dec 2026)",
+ "requests": [
+  {
+   "index": 0,
+   "name": "Wijnaldum",
+   "media_id": "93774e8f-fc6a-4086-8fc5-fe87864cac39",
+   "prompt": "Edit this photo. Change ONLY the kit of the man standing at the far left of the picture with very short black hair and long sleeves: give him a football shirt with yellow and black vertical stripes, black shorts and black socks, like an Al Ittihad home kit, with no sponsor, no badge, no logos, no writing and no numbers. Keep his face, hair, skin, hands, pose, boots and body shape exactly the same. Keep everyone else and the grass exactly the same."
+  },
+  {
+   "index": 1,
+   "name": "TAA",
+   "media_id": "34647fed-b302-43ca-9db6-c774228da4fb",
+   "prompt": "Edit this photo. Change ONLY the kit of the crouching young man in the front row on the left: give him a plain white football shirt, white shorts and white socks, like a Real Madrid home kit, with no sponsor, no badge, no logos, no writing and no numbers. Keep his face, hair, skin, hands, pose, boots and body shape exactly the same. Keep everyone else and the grass exactly the same."
+  },
+  {
+   "index": 2,
+   "name": "Firmino",
+   "media_id": "7ff7a7fe-6a3c-457c-858c-33b39cc49147",
+   "prompt": "Edit this photo. Change ONLY the kit of the smiling man with short dark hair standing in the back row in the centre, next to the goalkeeper in green: give him a plain white football shirt, white shorts and white socks, like an Al Sadd home kit, with no sponsor, no badge, no logos, no writing and no numbers. Keep his face, hair, skin, hands, pose, boots and body shape exactly the same. Keep everyone else and the grass exactly the same."
+  },
+  {
+   "index": 3,
+   "name": "Henderson",
+   "media_id": "a6110de2-73d2-4c17-8132-f1c3b36be0a0",
+   "prompt": "Edit this photo. Change ONLY the kit of the crouching man in the centre of the front row holding the pennant, with the captain's armband: give him a plain royal blue football shirt, royal blue shorts and white socks, like a Chelsea home kit, with no sponsor, no badge, no logos, no writing and no numbers. Keep his face, hair, skin, hands, pose, boots and body shape exactly the same. Keep everyone else and the grass exactly the same. Keep the pennant he holds and the yellow armband exactly the same."
+  },
+  {
+   "index": 4,
+   "name": "Fabinho",
+   "media_id": "53c5a570-74c4-44e5-9e27-d3453c3ac3d4",
+   "prompt": "Edit this photo. Change ONLY the kit of the smiling bald man standing in the back row in the centre: give him a football shirt with wide claret and sky blue vertical stripes, claret shorts and claret socks, like a Trabzonspor home kit, with no sponsor, no badge, no logos, no writing and no numbers. Keep his face, hair, skin, hands, pose, boots and body shape exactly the same. Keep everyone else and the grass exactly the same."
+  },
+  {
+   "index": 5,
+   "name": "Robertson",
+   "media_id": "d5762772-3a58-4f83-8562-b04947162b96",
+   "prompt": "Edit this photo. Change ONLY the kit of the crouching man in the front row in the centre with blue boots: give him a plain white football shirt, navy blue shorts and white socks, like a Tottenham home kit, with no sponsor, no badge, no logos, no writing and no numbers. Keep his face, hair, skin, hands, pose, boots and body shape exactly the same. Keep everyone else and the grass exactly the same."
+  },
+  {
+   "index": 6,
+   "name": "Mane",
+   "media_id": "1637dc6d-d9c5-4b21-ac3f-f9d65a3e1269",
+   "prompt": "Edit this photo. Change ONLY the kit of the man on the right of the front row leaning forward with his hands on his knees: give him a plain yellow football shirt, dark blue shorts and yellow socks, like an Al Nassr home kit, with no sponsor, no badge, no logos, no writing and no numbers. Keep his face, hair, skin, hands, pose, boots and body shape exactly the same. Keep everyone else and the grass exactly the same."
+  },
+  {
+   "index": 7,
+   "name": "Salah",
+   "media_id": "31d1e9cb-f227-46b9-b175-2bc075b5630c",
+   "prompt": "Edit this photo. Change ONLY the kit of the man with curly dark hair and a beard standing on the right of the back row: give him a football shirt with wide claret and sky blue vertical stripes, claret shorts and claret socks, like a Trabzonspor home kit, with no sponsor, no badge, no logos, no writing and no numbers. Keep his face, hair, skin, hands, pose, boots and body shape exactly the same. Keep everyone else and the grass exactly the same."
+  }
+ ]
+}
