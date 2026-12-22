@@ -32,7 +32,8 @@ B = 60 / 132                                             # our v53 house track (
 # Harry, 12 Dec 2026: "why always taking seconds to get into it": the music starts AT the drop (track beat 4), so the
 # first row fills from frame 1; rows on every second beat after that.
 AUDIO_OFF = 4 * B
-STARTS_BOTTOM_UP = [B * 2 * k for k in range(11)]
+GAP = CFG.get("rowBeats", 2)                           # beats between rows; 2 = the locked look, 2.5 = about 2 s longer (Mikey, 22 Dec 2026, Hull v Liverpool)
+STARTS_BOTTOM_UP = [B * GAP * k for k in range(11)]
 START = {10 - k: t for k, t in enumerate(STARTS_BOTTOM_UP)}
 TOTAL = STARTS_BOTTOM_UP[-1] + FILL + 1.4
 
