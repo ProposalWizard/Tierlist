@@ -54,3 +54,12 @@ New badges (ESPN 500 px logos): liverpool, alsadd, alittihad, realmadrid, totten
 - Frame.io: "075 - Liverpool 2019 Where Are They Now - v1", Bank/Where Are They Now, cover + caption comments.
 - Worse than the Higgsfield United (honest): flat painted look, white shirts show faint sponsor dots, stripes are
   straight (no folds), straight shirt/shorts lines on the crouching men, Wijnaldum's long red sleeves partly stay red.
+
+## v2 with Higgsfield + slower (Harry, 22 Dec 2026: "slow the vid to like 15-18 seconds ... higgs is back so quickly do it")
+- 8 Seedream 5.5 edits (model auto, 1 credit each) from hf_requests.json; 9 credits used (Firmino re-run once: the
+  first came back shrunk inside a white border, 11.7 grey levels off after trimming; the re-run was 1.7 off).
+  All kept results line up with the crop within 1.3-3.3 grey levels (median). Results `.recordings/.../hf/<name>_fit.png`.
+- players.json uses them (`edit`, pmask region, grow 12); the painted v1 setup is kept as players_nohiggs.json.
+- Slower: beats_per_swap 3 (a swap every 1.125 s), hold 2.6 -> 15.8 s. Music: swaps every 1.125 from 1.425,
+  --grey 6 (Matip), --question 13.23; -13.9 LUFS.
+- Frame.io: "075 - ... - v2" stacked on v1, cover + caption comments.

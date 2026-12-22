@@ -65,8 +65,8 @@
  "hook_until": 1.25,
  "pan_start": 0.9,
  "bpm": 160,
- "beats_per_swap": 2,
+ "beats_per_swap": 3,
  "first_swap": 1.425,
- "hold": 2.4,
+ "hold": 2.6,
  "code": "075"
 }

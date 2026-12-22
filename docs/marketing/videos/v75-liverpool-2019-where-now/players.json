@@ -11,20 +11,17 @@
    "badge": "alittihad",
    "mask": ".recordings/v75-liverpool-2019-where-now/pmask/Wijnaldum.png",
    "edit": {
-    "img": ".recordings/v75-liverpool-2019-where-now/paint/Wijnaldum.png",
+    "img": ".recordings/v75-liverpool-2019-where-now/hf/Wijnaldum_fit.png",
     "crop": [
-     233,
-     246,
-     268,
-     783
+     99,
+     120,
+     540,
+     960
     ],
     "region_mask": [
      ".recordings/v75-liverpool-2019-where-now/pmask/Wijnaldum.png"
     ],
-    "grow": 4,
-    "thr": 10,
-    "close": 2,
-    "feather": 1.5
+    "grow": 12
    },
    "flash_masks": []
   },
@@ -69,20 +66,17 @@
    "badge": "realmadrid",
    "mask": ".recordings/v75-liverpool-2019-where-now/pmask/TAA.png",
    "edit": {
-    "img": ".recordings/v75-liverpool-2019-where-now/paint/TAA.png",
+    "img": ".recordings/v75-liverpool-2019-where-now/hf/TAA_fit.png",
     "crop": [
-     398,
-     533,
-     348,
-     482
+     282,
+     120,
+     540,
+     960
     ],
     "region_mask": [
      ".recordings/v75-liverpool-2019-where-now/pmask/TAA.png"
     ],
-    "grow": 4,
-    "thr": 10,
-    "close": 2,
-    "feather": 1.5
+    "grow": 12
    },
    "flash_masks": []
   },
@@ -97,20 +91,17 @@
    "badge": "alsadd",
    "mask": ".recordings/v75-liverpool-2019-where-now/pmask/Firmino.png",
    "edit": {
-    "img": ".recordings/v75-liverpool-2019-where-now/paint/Firmino.png",
+    "img": ".recordings/v75-liverpool-2019-where-now/hf/Firmino_fit.png",
     "crop": [
-     558,
-     170,
-     270,
-     804
+     414,
+     120,
+     540,
+     960
     ],
     "region_mask": [
      ".recordings/v75-liverpool-2019-where-now/pmask/Firmino.png"
     ],
-    "grow": 4,
-    "thr": 10,
-    "close": 2,
-    "feather": 1.5
+    "grow": 12
    },
    "flash_masks": []
   },
@@ -125,20 +116,17 @@
    "badge": "chelsea",
    "mask": ".recordings/v75-liverpool-2019-where-now/pmask/Henderson.png",
    "edit": {
-    "img": ".recordings/v75-liverpool-2019-where-now/paint/Henderson.png",
+    "img": ".recordings/v75-liverpool-2019-where-now/hf/Henderson_fit.png",
     "crop": [
-     681,
-     541,
-     339,
-     516
+     550,
+     120,
+     540,
+     960
     ],
     "region_mask": [
      ".recordings/v75-liverpool-2019-where-now/pmask/Henderson.png"
     ],
-    "grow": 4,
-    "thr": 10,
-    "close": 2,
-    "feather": 1.5,
+    "grow": 12,
     "keep_boxes": [
      [
       740,
@@ -173,20 +161,17 @@
    "badge": "trabzonspor",
    "mask": ".recordings/v75-liverpool-2019-where-now/pmask/Fabinho.png",
    "edit": {
-    "img": ".recordings/v75-liverpool-2019-where-now/paint/Fabinho.png",
+    "img": ".recordings/v75-liverpool-2019-where-now/hf/Fabinho_fit.png",
     "crop": [
-     910,
-     154,
-     288,
-     842
+     781,
+     120,
+     540,
+     960
     ],
     "region_mask": [
      ".recordings/v75-liverpool-2019-where-now/pmask/Fabinho.png"
     ],
-    "grow": 4,
-    "thr": 10,
-    "close": 2,
-    "feather": 1.5
+    "grow": 12
    },
    "flash_masks": []
   },
@@ -201,20 +186,17 @@
    "badge": "tottenham",
    "mask": ".recordings/v75-liverpool-2019-where-now/pmask/Robertson.png",
    "edit": {
-    "img": ".recordings/v75-liverpool-2019-where-now/paint/Robertson.png",
+    "img": ".recordings/v75-liverpool-2019-where-now/hf/Robertson_fit.png",
     "crop": [
-     910,
-     566,
-     392,
-     446
+     848,
+     120,
+     540,
+     960
     ],
     "region_mask": [
      ".recordings/v75-liverpool-2019-where-now/pmask/Robertson.png"
     ],
-    "grow": 4,
-    "thr": 10,
-    "close": 2,
-    "feather": 1.5
+    "grow": 12
    },
    "flash_masks": []
   },
@@ -259,20 +241,17 @@
    "badge": "alnassr",
    "mask": ".recordings/v75-liverpool-2019-where-now/pmask/Mane.png",
    "edit": {
-    "img": ".recordings/v75-liverpool-2019-where-now/paint/Mane.png",
+    "img": ".recordings/v75-liverpool-2019-where-now/hf/Mane_fit.png",
     "crop": [
-     1213,
-     390,
-     271,
-     658
+     1032,
+     120,
+     540,
+     960
     ],
     "region_mask": [
      ".recordings/v75-liverpool-2019-where-now/pmask/Mane.png"
     ],
-    "grow": 4,
-    "thr": 10,
-    "close": 2,
-    "feather": 1.5
+    "grow": 12
    },
    "flash_masks": []
   },
@@ -287,20 +266,17 @@
    "badge": "trabzonspor",
    "mask": ".recordings/v75-liverpool-2019-where-now/pmask/Salah.png",
    "edit": {
-    "img": ".recordings/v75-liverpool-2019-where-now/paint/Salah.png",
+    "img": ".recordings/v75-liverpool-2019-where-now/hf/Salah_fit.png",
     "crop": [
-     1211,
-     217,
-     380,
-     832
+     1118,
+     120,
+     540,
+     960
     ],
     "region_mask": [
      ".recordings/v75-liverpool-2019-where-now/pmask/Salah.png"
     ],
-    "grow": 4,
-    "thr": 10,
-    "close": 2,
-    "feather": 1.5
+    "grow": 12
    },
    "flash_masks": []
   }
