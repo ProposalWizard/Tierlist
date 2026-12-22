@@ -23,7 +23,7 @@ def secs(d):
     m=re.match(r'\s*(\d+)',d.get('len',''));return int(m.group(1)) if m else 0
 def chip(d):return f'<em class="tg">{e(etag(d))}</em>'
 
-def tile(d):return f'''<article class="vid" data-k="{d["video"]}" data-tag="{e(etag(d))}" data-s="{secs(d)}" data-t="{e(d["title"].lower())}"><div class="vt"><b>{e(d["title"])}</b><span>{e(d["len"])}</span>{chip(d)}</div><div class="pl"><video controls playsinline preload="metadata" poster="{d["thumb"]}"><source src="{d["video"]}" type="video/mp4"></video></div><div class="th"><img src="{d["thumb"]}" alt="Thumbnail" data-zoom><span>Thumbnail<br><small>tap to zoom</small></span><button class="mv">Move to…</button><button class="del" type="button">Delete</button>{dlv(d)}<button class="dl" data-src="{d["thumb"]}" data-name="{e(d["title"])} thumbnail.jpg">Download thumbnail</button></div></article>'''
+def tile(d):return f'''<article class="vid" data-k="{d["video"]}" data-tag="{e(etag(d))}" data-s="{secs(d)}" data-t="{e(d["title"].lower())}"><div class="vt"><b>{e(d["title"])}</b><span>{e(d["len"])}</span>{chip(d)}</div><div class="pl"><video controls playsinline preload="metadata" poster="{d["thumb"]}"><source src="{d["video"]}" type="video/mp4"></video></div><div class="th"><img src="{d["thumb"]}" alt="Thumbnail" data-zoom><span>Thumbnail<br><small>tap to zoom</small></span><button class="mv">Move to…</button>{dlv(d)}<button class="dl" data-src="{d["thumb"]}" data-name="{e(d["title"])} thumbnail.jpg">Download thumbnail</button></div></article>'''
 def ptile(d):
     on=' checked' if d.get('ticked') else ''
     return f'<article class="vid ph{" tk" if d.get("ticked") else ""}" data-k="{d["img"]}"><div class="vt"><b>{e(d["title"])}</b><span>{e(d["len"])}</span></div><div class="pl"><img src="{d["img"]}" alt="Photo" data-zoom></div><div class="th"><label class="tick"><input type="checkbox"{on}><span>Uploaded or scheduled</span></label><button class="dl" data-src="{d["img"]}" data-name="{d["img"].split("/")[-1]}">Download</button></div></article>'
@@ -57,7 +57,7 @@ def tp(t):
 tn='<div id="tl">'+''.join(tp(t) for t in types)+'</div>'
 EXTRA_CSS = r'''
 .vid.gone,.vid.tyh{display:none!important}
-.del{font-family:inherit;background:transparent;color:#c0392b;border:1px solid #c0392b;border-radius:8px;cursor:pointer;flex:1 1 100%;text-align:center;font-weight:700;font-size:11px;padding:6px 8px}
+#mm #mmdel{color:#c0392b;border-color:#c0392b;background:transparent}
 #st{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);max-width:92vw;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:700;background:#1d1250;color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.35);display:none;z-index:30;text-align:center}
 #st.on{display:block}#st.ok{background:#1fa971}#st.bad{background:#c0392b}#st.wait{background:#6256d9}
 #dm,#tp{position:fixed;inset:0;background:rgba(10,6,30,.7);display:none;align-items:center;justify-content:center;z-index:20}
@@ -71,11 +71,11 @@ EXTRA_CSS = r'''
 #tp .chipbox button{font:inherit;font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 #tp #tpshow button:after{content:"  ✕";color:var(--mut)}#tp #tphide button:after{content:"  +";color:var(--mut)}#tp #tphide button{opacity:.75}
 #tp .row{display:flex;gap:8px;flex-wrap:wrap}
-.fb .tyb{margin-left:auto}
+.fb .sq{flex:1 1 100%;font:inherit;font-size:14px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.fb .dd{position:relative;flex:1 1 100%}.fb .ddb{font:inherit;font-size:13px;font-weight:700;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;width:100%;text-align:left}.fb .ddp{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:15;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-height:60vh;overflow:auto;padding:6px}.fb .ddp.on{display:block}.ddt{display:flex;gap:6px;padding:4px 2px 8px}.ddt button{font:inherit;font-size:12px;font-weight:700;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer}.ddi{display:flex;align-items:center;gap:10px;padding:8px 6px;font-size:13px;cursor:pointer;border-radius:8px}.ddi:hover{background:var(--bg)}.ddi input{width:20px;height:20px;accent-color:var(--ready)}
 '''
 EXTRA_HTML = r'''<div id="st"></div>
 <div id="dm"><div><b>Delete this video?</b><p id="dmt"></p><p>It is removed from the board. Ask Claude to also remove it from Cloudflare (the board cannot do that by itself). You can bring it back from the Deleted tab until then.</p><button id="dmy">Yes, delete it</button><button id="dmn">No, keep it</button></div></div>
-<div id="tp"><div><b>Video types</b><p style="margin:0;font-size:12px;color:var(--mut)">Tap a type to move it between Showing and Hidden. Hidden types disappear from every list.</p><h3>Showing</h3><div class="chipbox" id="tpshow"></div><h3>Hidden</h3><div class="chipbox" id="tphide"></div><div class="row"><button id="tpall">Show all</button><button id="tpnone">Hide all</button><button id="tpx">Done</button></div></div></div>'''
+'''
 EXTRA_JS = r'''
 var DBP=null;try{DBP=claude.use('db')}catch(e){}
 function did(k){return String(k).replace(/[^A-Za-z0-9_\-.~:@+]/g,'_')}
@@ -91,19 +91,20 @@ var dm=document.getElementById('dm'),delCard=null;
 function titleOf(a){return a.querySelector('.vt b').textContent}
 function refreshDel(){var l=document.getElementById('dellist');l.innerHTML='';var g=[].slice.call(document.querySelectorAll('.vid.gone'));g.forEach(function(a){var li=document.createElement('li');li.className='card';var d=document.createElement('div');var b=document.createElement('b');b.textContent=titleOf(a);var bt=document.createElement('button');bt.className='mv';bt.textContent='Restore';bt.onclick=function(){setGone(a.dataset.k,false);persist('deleted/'+did(a.dataset.k),{k:a.dataset.k,gone:false,at:Date.now()})};d.appendChild(b);d.appendChild(bt);li.appendChild(d);l.appendChild(li)});document.getElementById('delnote').style.display=g.length?'none':'block';document.querySelector('[data-t=del] b').textContent=g.length}
 function setGone(k,on){var a=cardOf(k);if(!a)return;a.classList.toggle('gone',!!on);refreshDel();recount();if(window.refilter)window.refilter()}
-document.querySelectorAll('.del').forEach(function(b){b.onclick=function(){delCard=b.closest('.vid');document.getElementById('dmt').textContent=titleOf(delCard);dm.classList.add('on')}});
+document.getElementById('mmdel').onclick=function(){delCard=cur;mm.classList.remove('on');document.getElementById('dmt').textContent=titleOf(delCard);dm.classList.add('on')};
 document.getElementById('dmn').onclick=function(){dm.classList.remove('on');delCard=null};
 document.getElementById('dmy').onclick=function(){var k=delCard.dataset.k;dm.classList.remove('on');setGone(k,true);persist('deleted/'+did(k),{k:k,gone:true,title:titleOf(delCard),at:Date.now()});delCard=null};
-/* ---- show / hide video types ---- */
-var tp=document.getElementById('tp'),HIDDEN=[];
-function allTypes(){var t={};document.querySelectorAll('.vid[data-tag]').forEach(function(a){t[a.dataset.tag]=(t[a.dataset.tag]||0)+1});return t}
-function applyTypes(){document.querySelectorAll('.vid[data-tag]').forEach(function(a){a.classList.toggle('tyh',HIDDEN.indexOf(a.dataset.tag)>=0)});recount();if(window.refilter)window.refilter();document.querySelectorAll('.tyb').forEach(function(b){b.textContent=HIDDEN.length?'Types ('+HIDDEN.length+' hidden)':'Show / hide types'})}
-function drawTypes(){var t=allTypes(),sh=document.getElementById('tpshow'),hi=document.getElementById('tphide');sh.innerHTML='';hi.innerHTML='';Object.keys(t).sort().forEach(function(n){var b=document.createElement('button');b.textContent=n+' ('+t[n]+')';var h=HIDDEN.indexOf(n)>=0;b.onclick=function(){setHidden(h?HIDDEN.filter(function(x){return x!==n}):HIDDEN.concat([n]));drawTypes()};(h?hi:sh).appendChild(b)})}
+/* ---- category drop-down (tick = show, untick = hide), the same choice in every list ---- */
+var HIDDEN=[];
+function allTypes(){var t={};document.querySelectorAll('.vid[data-tag]').forEach(function(a){if(a.classList.contains('gone'))return;t[a.dataset.tag]=(t[a.dataset.tag]||0)+1});return t}
+function ddLabel(){var n=Object.keys(allTypes()).length,sh=n-HIDDEN.filter(function(x){return allTypes()[x]}).length;return sh>=n?'Category: all ▾':sh<=0?'Category: none ▾':'Category: '+sh+' of '+n+' ▾'}
+function applyTypes(){document.querySelectorAll('.vid[data-tag]').forEach(function(a){a.classList.toggle('tyh',HIDDEN.indexOf(a.dataset.tag)>=0)});recount();if(window.refilter)window.refilter();document.querySelectorAll('.ddb').forEach(function(b){b.textContent=ddLabel()})}
 function setHidden(l,quiet){HIDDEN=l||[];applyTypes();if(!quiet)persist('prefs/types',{hidden:HIDDEN,at:Date.now()})}
-function openTypes(){drawTypes();tp.classList.add('on')}
-document.getElementById('tpx').onclick=function(){tp.classList.remove('on')};
-document.getElementById('tpall').onclick=function(){setHidden([]);drawTypes()};
-document.getElementById('tpnone').onclick=function(){setHidden(Object.keys(allTypes()));drawTypes()};
+function closeDD(){document.querySelectorAll('.ddp.on').forEach(function(x){x.classList.remove('on')})}
+function drawDD(box){var t=allTypes(),names=Object.keys(t).sort();box.innerHTML='';
+ var top=document.createElement('div');top.className='ddt';[['Select all',function(){setHidden([])}],['Clear all',function(){setHidden(names)}]].forEach(function(x){var b=document.createElement('button');b.type='button';b.textContent=x[0];b.onclick=function(){x[1]();drawDD(box)};top.appendChild(b)});box.appendChild(top);
+ names.forEach(function(n){var l=document.createElement('label');l.className='ddi';var c=document.createElement('input');c.type='checkbox';c.checked=HIDDEN.indexOf(n)<0;c.onchange=function(){setHidden(c.checked?HIDDEN.filter(function(x){return x!==n}):HIDDEN.concat([n]))};var sp=document.createElement('span');sp.textContent=n+' ('+t[n]+')';l.appendChild(c);l.appendChild(sp);box.appendChild(l)})}
+document.addEventListener('click',closeDD);
 /* ---- put everything back on load: this device first, then the board's database, newest wins ---- */
 async function restoreAll(){
  var lm=lsGet('moves'),ld=lsGet('deleted'),lp=lsGet('prefs');
@@ -168,7 +169,7 @@ h1{{font-size:28px;margin:0;letter-spacing:-.5px}}h2{{font-size:13px;letter-spac
 <section class="tab" id="t-idea"><h2><i class="dot" style="background:var(--idea)"></i>Ideas to pick from</h2>{ii}</section>
 <section class="tab" id="t-del"><h2><i class="dot" style="background:#c0392b"></i>Deleted (hidden from the board)</h2><p class="empty" id="delnote">Nothing deleted.</p><ol class="list" id="dellist"></ol></section>
 <section class="tab" id="t-types"><h2><i class="dot" style="background:#2bb3b3"></i>Video types and their categories</h2>{tn}</section>
-</main><div id="lb"><img alt="Thumbnail"></div>{EXTRA_HTML}<div id="mm"><div><b></b><small>Move to:</small><button data-c="ready">Ready to upload</button><button data-c="made">Waiting for OK</button><button data-c="upl">Uploaded</button><button id="mmx">Cancel</button></div></div>
+</main><div id="lb"><img alt="Thumbnail"></div>{EXTRA_HTML}<div id="mm"><div><b></b><small>Move to:</small><button data-c="ready">Ready to upload</button><button data-c="made">Waiting for OK</button><button data-c="upl">Uploaded</button><button id="mmdel" type="button">Delete this video</button><button id="mmx">Cancel</button></div></div>
 <script>
 {EXTRA_JS}
 document.querySelectorAll('.tabs button').forEach(function(b){{b.onclick=function(){{document.querySelectorAll('.tabs button,.tab').forEach(function(x){{x.classList.remove('on')}});b.classList.add('on');document.getElementById('t-'+b.dataset.t).classList.add('on');document.querySelectorAll('video').forEach(function(v){{v.pause()}})}}}});
@@ -203,23 +204,24 @@ restore()}})();
 
 (function(){{
 var SORTS={{new:'Newest first',old:'Oldest first',az:'Title A to Z',long:'Longest first',short:'Shortest first'}};
+var QUERY='';
+function matchQ(a){{var q=QUERY.toLowerCase().split(/\s+/).filter(Boolean);if(!q.length)return true;var w=((a.querySelector('.vt b')||a).textContent+' '+(a.dataset.tag||'')).toLowerCase().split(/[^a-z0-9\u00c0-\u024f]+/);return q.every(function(t){{return w.some(function(x){{return x.indexOf(t)===0}})}})}}
 function bar(g){{
  var cards=[].slice.call(g.children);cards.forEach(function(a,i){{if(!a.dataset.i)a.dataset.i=i}});
  var fb=document.createElement('div');fb.className='fb';g.parentNode.insertBefore(fb,g);g._fb=fb;g._tag='';g._sort='new';
- fb.innerHTML='<div class="chips"></div><label>Sort by <select>'+Object.keys(SORTS).map(function(k){{return '<option value="'+k+'">'+SORTS[k]+'</option>'}}).join('')+'</select></label><button class="c tyb" type="button">Show / hide types</button><span class="cnt"></span>';
- fb.querySelector('.tyb').onclick=function(){{openTypes()}};
+ fb.innerHTML='<input class="sq" type="search" placeholder="Search videos (e.g. che, chelsea every finish)" autocomplete="off"><div class="dd"><button class="ddb" type="button">Category ▾</button><div class="ddp"></div></div><label>Sort by <select>'+Object.keys(SORTS).map(function(k){{return '<option value="'+k+'">'+SORTS[k]+'</option>'}}).join('')+'</select></label><span class="cnt"></span>';
+ var sq=fb.querySelector('.sq');sq.value=QUERY;sq.oninput=function(){{QUERY=sq.value;document.querySelectorAll('.sq').forEach(function(x){{if(x!==sq)x.value=QUERY}});if(window.refilter)window.refilter()}};
+ var ddb=fb.querySelector('.ddb'),ddp=fb.querySelector('.ddp');ddb.onclick=function(e){{e.stopPropagation();var on=ddp.classList.contains('on');closeDD();if(!on){{drawDD(ddp);ddp.classList.add('on')}}}};ddp.onclick=function(e){{e.stopPropagation()}};
  fb.querySelector('select').onchange=function(){{g._sort=this.value;run(g)}};
  run(g)}}
 function run(g){{
  var cards=[].slice.call(g.children),tags={{}};
  var vis=cards.filter(function(a){{return !a.classList.contains('gone')&&!a.classList.contains('tyh')}});vis.forEach(function(a){{tags[a.dataset.tag]=(tags[a.dataset.tag]||0)+1}});
  if(g._tag&&!tags[g._tag])g._tag='';
- var ch=g._fb.querySelector('.chips');ch.innerHTML='';
- function mk(label,val,n){{var b=document.createElement('button');b.className='c'+(g._tag===val?' on':'');b.textContent=label+' ('+n+')';b.onclick=function(){{g._tag=val;run(g)}};ch.appendChild(b)}}
- mk('All','',vis.length);Object.keys(tags).sort().forEach(function(t){{mk(t,t,tags[t])}});
+ 
  var by={{new:function(a,b){{return a.dataset.i-b.dataset.i}},old:function(a,b){{return b.dataset.i-a.dataset.i}},az:function(a,b){{return a.dataset.t<b.dataset.t?-1:1}},long:function(a,b){{return b.dataset.s-a.dataset.s}},short:function(a,b){{return a.dataset.s-b.dataset.s}}}}[g._sort];
  cards.sort(by).forEach(function(a){{g.appendChild(a)}});
- var shown=0;cards.forEach(function(a){{var h=g._tag&&a.dataset.tag!==g._tag;a.classList.toggle('hid',!!h);if(!h&&vis.indexOf(a)>=0)shown++}});
+ var shown=0;cards.forEach(function(a){{var h=(g._tag&&a.dataset.tag!==g._tag)||!matchQ(a);a.classList.toggle('hid',!!h);if(!h&&vis.indexOf(a)>=0)shown++}});
  g._fb.querySelector('.cnt').textContent='Showing '+shown+' of '+vis.length}}
 var gs=['ready','made','upl'].map(function(c){{return document.querySelector('.grid[data-col="'+c+'"]')}});
 gs.forEach(bar);
