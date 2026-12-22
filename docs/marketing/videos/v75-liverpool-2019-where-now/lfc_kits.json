@@ -1,0 +1,129 @@
+{
+ "Wijnaldum": {
+  "shirt": {
+   "colour": "#F2C200",
+   "stripes": "#1A1A1A",
+   "stripe_w": 0.32
+  },
+  "shorts": {
+   "colour": "#1A1A1A"
+  },
+  "socks": {
+   "colour": "#1A1A1A"
+  },
+  "waist": 660,
+  "hem": 790
+ },
+ "TAA": {
+  "shirt": {
+   "colour": "#F4F4F4"
+  },
+  "shorts": {
+   "colour": "#F4F4F4"
+  },
+  "socks": {
+   "colour": "#F4F4F4"
+  },
+  "waist": 790,
+  "hem": 885,
+  "chin": 0.55
+ },
+ "Firmino": {
+  "shirt": {
+   "colour": "#F4F4F4"
+  },
+  "shorts": {
+   "colour": "#F4F4F4"
+  },
+  "socks": {
+   "colour": "#F4F4F4"
+  },
+  "waist": 560,
+  "hem": 665
+ },
+ "Henderson": {
+  "shirt": {
+   "colour": "#1E4DC2"
+  },
+  "shorts": {
+   "colour": "#1E4DC2"
+  },
+  "socks": {
+   "colour": "#F4F4F4"
+  },
+  "waist": 800,
+  "hem": 890,
+  "keep_boxes": [
+   [
+    740,
+    840,
+    890,
+    1110
+   ],
+   [
+    945,
+    600,
+    1020,
+    900
+   ]
+  ],
+  "chin": 0.55
+ },
+ "Fabinho": {
+  "shirt": {
+   "colour": "#6E1832",
+   "stripes": "#58B2E6",
+   "stripe_w": 0.45
+  },
+  "shorts": {
+   "colour": "#6E1832"
+  },
+  "socks": {
+   "colour": "#6E1832"
+  },
+  "waist": 555,
+  "hem": 680
+ },
+ "Robertson": {
+  "shirt": {
+   "colour": "#F4F4F4"
+  },
+  "shorts": {
+   "colour": "#16245E"
+  },
+  "socks": {
+   "colour": "#F4F4F4"
+  },
+  "waist": 800,
+  "hem": 890,
+  "chin": 0.55
+ },
+ "Mane": {
+  "shirt": {
+   "colour": "#FFD21F"
+  },
+  "shorts": {
+   "colour": "#1D3F94"
+  },
+  "socks": {
+   "colour": "#FFD21F"
+  },
+  "waist": 700,
+  "hem": 800
+ },
+ "Salah": {
+  "shirt": {
+   "colour": "#6E1832",
+   "stripes": "#58B2E6",
+   "stripe_w": 0.45
+  },
+  "shorts": {
+   "colour": "#6E1832"
+  },
+  "socks": {
+   "colour": "#6E1832"
+  },
+  "waist": 620,
+  "hem": 745
+ }
+}

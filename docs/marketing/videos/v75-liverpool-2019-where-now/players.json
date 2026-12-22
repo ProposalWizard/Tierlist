@@ -1,0 +1,308 @@
+{
+ "players": [
+  {
+   "name": "Wijnaldum",
+   "row": "front",
+   "face": [
+    328,
+    328,
+    82
+   ],
+   "badge": "alittihad",
+   "mask": ".recordings/v75-liverpool-2019-where-now/pmask/Wijnaldum.png",
+   "edit": {
+    "img": ".recordings/v75-liverpool-2019-where-now/paint/Wijnaldum.png",
+    "crop": [
+     233,
+     246,
+     268,
+     783
+    ],
+    "region_mask": [
+     ".recordings/v75-liverpool-2019-where-now/pmask/Wijnaldum.png"
+    ],
+    "grow": 4,
+    "thr": 10,
+    "close": 2,
+    "feather": 1.5
+   },
+   "flash_masks": []
+  },
+  {
+   "name": "Alisson",
+   "row": "back",
+   "face": [
+    438,
+    228,
+    73
+   ],
+   "badge": "liverpool",
+   "mask": ".recordings/v75-liverpool-2019-where-now/pmask/Alisson.png",
+   "edit": {
+    "img": ".recordings/v75-liverpool-2019-where-now/paint/Alisson_same.png",
+    "crop": [
+     292,
+     155,
+     365,
+     876
+    ],
+    "region_mask": [
+     ".recordings/v75-liverpool-2019-where-now/pmask/Alisson.png"
+    ],
+    "grow": 4,
+    "thr": 10,
+    "close": 2,
+    "feather": 1.5
+   },
+   "flash_masks": [],
+   "badge_dx": 0,
+   "badge_down": 1.75
+  },
+  {
+   "name": "TAA",
+   "row": "front",
+   "face": [
+    511,
+    616,
+    83
+   ],
+   "badge": "realmadrid",
+   "mask": ".recordings/v75-liverpool-2019-where-now/pmask/TAA.png",
+   "edit": {
+    "img": ".recordings/v75-liverpool-2019-where-now/paint/TAA.png",
+    "crop": [
+     398,
+     533,
+     348,
+     482
+    ],
+    "region_mask": [
+     ".recordings/v75-liverpool-2019-where-now/pmask/TAA.png"
+    ],
+    "grow": 4,
+    "thr": 10,
+    "close": 2,
+    "feather": 1.5
+   },
+   "flash_masks": []
+  },
+  {
+   "name": "Firmino",
+   "row": "back",
+   "face": [
+    646,
+    247,
+    77
+   ],
+   "badge": "alsadd",
+   "mask": ".recordings/v75-liverpool-2019-where-now/pmask/Firmino.png",
+   "edit": {
+    "img": ".recordings/v75-liverpool-2019-where-now/paint/Firmino.png",
+    "crop": [
+     558,
+     170,
+     270,
+     804
+    ],
+    "region_mask": [
+     ".recordings/v75-liverpool-2019-where-now/pmask/Firmino.png"
+    ],
+    "grow": 4,
+    "thr": 10,
+    "close": 2,
+    "feather": 1.5
+   },
+   "flash_masks": []
+  },
+  {
+   "name": "Henderson",
+   "row": "front",
+   "face": [
+    779,
+    624,
+    83
+   ],
+   "badge": "chelsea",
+   "mask": ".recordings/v75-liverpool-2019-where-now/pmask/Henderson.png",
+   "edit": {
+    "img": ".recordings/v75-liverpool-2019-where-now/paint/Henderson.png",
+    "crop": [
+     681,
+     541,
+     339,
+     516
+    ],
+    "region_mask": [
+     ".recordings/v75-liverpool-2019-where-now/pmask/Henderson.png"
+    ],
+    "grow": 4,
+    "thr": 10,
+    "close": 2,
+    "feather": 1.5,
+    "keep_boxes": [
+     [
+      740,
+      840,
+      890,
+      1110
+     ]
+    ]
+   },
+   "flash_masks": []
+  },
+  {
+   "name": "Matip",
+   "row": "back",
+   "face": [
+    835,
+    182,
+    72
+   ],
+   "badge": "retired",
+   "mask": ".recordings/v75-liverpool-2019-where-now/pmask/Matip.png",
+   "flash_masks": []
+  },
+  {
+   "name": "Fabinho",
+   "row": "back",
+   "face": [
+    1014,
+    229,
+    75
+   ],
+   "badge": "trabzonspor",
+   "mask": ".recordings/v75-liverpool-2019-where-now/pmask/Fabinho.png",
+   "edit": {
+    "img": ".recordings/v75-liverpool-2019-where-now/paint/Fabinho.png",
+    "crop": [
+     910,
+     154,
+     288,
+     842
+    ],
+    "region_mask": [
+     ".recordings/v75-liverpool-2019-where-now/pmask/Fabinho.png"
+    ],
+    "grow": 4,
+    "thr": 10,
+    "close": 2,
+    "feather": 1.5
+   },
+   "flash_masks": []
+  },
+  {
+   "name": "Robertson",
+   "row": "front",
+   "face": [
+    1083,
+    636,
+    70
+   ],
+   "badge": "tottenham",
+   "mask": ".recordings/v75-liverpool-2019-where-now/pmask/Robertson.png",
+   "edit": {
+    "img": ".recordings/v75-liverpool-2019-where-now/paint/Robertson.png",
+    "crop": [
+     910,
+     566,
+     392,
+     446
+    ],
+    "region_mask": [
+     ".recordings/v75-liverpool-2019-where-now/pmask/Robertson.png"
+    ],
+    "grow": 4,
+    "thr": 10,
+    "close": 2,
+    "feather": 1.5
+   },
+   "flash_masks": []
+  },
+  {
+   "name": "Van_Dijk",
+   "row": "back",
+   "face": [
+    1194,
+    192,
+    81
+   ],
+   "badge": "liverpool",
+   "mask": ".recordings/v75-liverpool-2019-where-now/pmask/Van_Dijk.png",
+   "edit": {
+    "img": ".recordings/v75-liverpool-2019-where-now/paint/Van_Dijk_same.png",
+    "crop": [
+     1032,
+     111,
+     405,
+     972
+    ],
+    "region_mask": [
+     ".recordings/v75-liverpool-2019-where-now/pmask/Van_Dijk.png"
+    ],
+    "grow": 4,
+    "thr": 10,
+    "close": 2,
+    "feather": 1.5
+   },
+   "flash_masks": [],
+   "badge_dx": 0,
+   "badge_down": 1.75
+  },
+  {
+   "name": "Mane",
+   "row": "front",
+   "face": [
+    1266,
+    462,
+    72
+   ],
+   "badge": "alnassr",
+   "mask": ".recordings/v75-liverpool-2019-where-now/pmask/Mane.png",
+   "edit": {
+    "img": ".recordings/v75-liverpool-2019-where-now/paint/Mane.png",
+    "crop": [
+     1213,
+     390,
+     271,
+     658
+    ],
+    "region_mask": [
+     ".recordings/v75-liverpool-2019-where-now/pmask/Mane.png"
+    ],
+    "grow": 4,
+    "thr": 10,
+    "close": 2,
+    "feather": 1.5
+   },
+   "flash_masks": []
+  },
+  {
+   "name": "Salah",
+   "row": "back",
+   "face": [
+    1351,
+    291,
+    74
+   ],
+   "badge": "trabzonspor",
+   "mask": ".recordings/v75-liverpool-2019-where-now/pmask/Salah.png",
+   "edit": {
+    "img": ".recordings/v75-liverpool-2019-where-now/paint/Salah.png",
+    "crop": [
+     1211,
+     217,
+     380,
+     832
+    ],
+    "region_mask": [
+     ".recordings/v75-liverpool-2019-where-now/pmask/Salah.png"
+    ],
+    "grow": 4,
+    "thr": 10,
+    "close": 2,
+    "feather": 1.5
+   },
+   "flash_masks": []
+  }
+ ]
+}

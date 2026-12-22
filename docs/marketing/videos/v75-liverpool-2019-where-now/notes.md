@@ -42,3 +42,15 @@ New badges (ESPN 500 px logos): liverpool, alsadd, alittihad, realmadrid, totten
   Mané, Robertson.
 - Next once credits are back: run the 8 edits, write players.json (`edit` with pmask regions, as v71), build with
   `v70.../kitswap.py`, music `_shared/wn_music.py`, upload to Frame.io.
+
+## v1, no AI (Harry, 22 Dec 2026: "try without higgsfeild for now")
+- `lfc_paint.py` + `lfc_kits.json`: own painter for this photo. Kit = saturated red (hue 340-9, sat > 0.6) inside each
+  SAM outline, closed and hole-filled, skin kept, a 3 px rim added; shirt/shorts/socks by hand-set waist and hem
+  lines; folds from the red's own brightness (white kits: folds as grey). Crouching men (TAA, Henderson, Robertson)
+  cut at 0.55 face widths under the face box so the shoulders change too. Henderson: pennant and Matip's leg kept.
+- players.json: Alisson and Van Dijk use an unchanged crop (same club) with the badge set by hand (badge_down 1.75).
+- Build: `python3 docs/marketing/videos/v70-united-2021-where-now/kitswap.py docs/marketing/videos/v75-liverpool-2019-where-now`,
+  music `_shared/wn_music.py --swaps 1.425..8.925 (every 0.75) --dur 11.88 --grey 6 --question 9.48`, loudnorm -14 (-13.8 LUFS).
+- Frame.io: "075 - Liverpool 2019 Where Are They Now - v1", Bank/Where Are They Now, cover + caption comments.
+- Worse than the Higgsfield United (honest): flat painted look, white shirts show faint sponsor dots, stripes are
+  straight (no folds), straight shirt/shorts lines on the crouching men, Wijnaldum's long red sleeves partly stay red.
