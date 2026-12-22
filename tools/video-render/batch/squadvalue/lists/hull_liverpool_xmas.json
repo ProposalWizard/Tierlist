@@ -1,0 +1,114 @@
+{
+ "xmas": true,
+ "title": "SQUAD VALUE",
+ "sub": "Starting XI",
+ "hook": [
+  "WHICH XI IS",
+  "WORTH MORE?"
+ ],
+ "headNorm": true,
+ "home": {
+  "name": "Hull City",
+  "espn": 306,
+  "fill": "#f6a23c",
+  "block": "#1c1510",
+  "ink": "#2a1600"
+ },
+ "away": {
+  "name": "Liverpool",
+  "espn": 364,
+  "fill": "#c4182c",
+  "block": "#6b0813",
+  "ink": "#ffffff"
+ },
+ "rows": [
+  {
+   "home": "McBurnie",
+   "homeM": 15,
+   "homeId": 220031,
+   "away": "Isak",
+   "awayM": 105,
+   "awayId": 233731
+  },
+  {
+   "home": "Belloumi",
+   "homeM": 35,
+   "homeId": 277663,
+   "away": "Barcola",
+   "awayM": 94,
+   "awayId": 264652
+  },
+  {
+   "home": "Crooks",
+   "homeM": 1,
+   "homeId": 202693,
+   "away": "Gakpo",
+   "awayM": 75,
+   "awayId": 242516
+  },
+  {
+   "home": "Slater",
+   "homeM": 15,
+   "homeId": 241953,
+   "away": "Wirtz",
+   "awayM": 122,
+   "awayId": 256630
+  },
+  {
+   "home": "Gourna-Douath",
+   "homeM": 13,
+   "homeId": 257271,
+   "away": "Mac Allister",
+   "awayM": 80,
+   "awayId": 239837
+  },
+  {
+   "home": "Norton-Cuffy",
+   "homeM": 17,
+   "homeId": 260653,
+   "away": "Nyoni",
+   "awayM": 60,
+   "awayId": 279128
+  },
+  {
+   "home": "Ajayi",
+   "homeM": 2,
+   "homeId": 207952,
+   "away": "Szoboszlai",
+   "awayM": 108,
+   "awayId": 236772
+  },
+  {
+   "home": "Egan",
+   "homeM": 2,
+   "homeId": 204936,
+   "away": "Araújo",
+   "awayM": 53,
+   "awayId": 253163
+  },
+  {
+   "home": "Mendy",
+   "homeM": 32,
+   "homeId": 276633,
+   "away": "Jacquet",
+   "awayM": 95,
+   "awayId": 278903
+  },
+  {
+   "home": "Coyle",
+   "homeM": 3,
+   "homeId": 224099,
+   "away": "Kerkez",
+   "awayM": 45,
+   "awayId": 260908
+  },
+  {
+   "home": "Tzolakis",
+   "homeM": 40,
+   "homeId": 252552,
+   "away": "Alisson",
+   "awayM": 20,
+   "awayId": 212831
+  }
+ ]
+}

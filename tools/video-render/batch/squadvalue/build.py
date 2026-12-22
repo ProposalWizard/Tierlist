@@ -21,6 +21,10 @@ W, H, FPS = 1080, 1920, 30
 BG = rgb(CFG.get("bg", "#96d48c")); GRID = (255, 255, 255, 40)        # light green (Harry: "the white still doesn't contrast the bars enough, maybe green is the way")
 CITY, CITY_D, CHE, CHE_D = rgb(TA["fill"]), rgb(TA["block"]), rgb(TB["fill"]), rgb(TB["block"])
 WHITE = (255, 255, 255); NAVY = rgb(TA["ink"]); INK_B = rgb(TB["ink"]); GREY = (70, 105, 70); EMPTY = (255, 255, 255, 120); INK = (14, 48, 24)
+XM = None
+if CFG.get("xmas"):   # Christmas version, see xmas.py; without it nothing below changes
+    import xmas as XM
+    BG = rgb(CFG.get("bg", "#14603f")); GRID = (255, 255, 255, 14); EMPTY = (232, 246, 240, 225); INK = (255, 250, 236); GREY = (62, 98, 80)
 
 ROWS = [(r["home"], r["homeM"], str(r["homeId"]), r["away"], r["awayM"], str(r["awayId"])) for r in CFG["rows"]]   # 11 rows, top to bottom
 assert len(ROWS) == 11
@@ -110,7 +114,9 @@ def text_img(t, font, fill):
 
 def frame(T):
     im = Image.new("RGBA", (W, H), BG + (255,)); o = int(T * 28) % 90
-    im.alpha_composite(GRIDL.crop((o, o, o + W, o + H))); im.alpha_composite(BASE_FG); d = ImageDraw.Draw(im); th = ta = 0
+    im.alpha_composite(GRIDL.crop((o, o, o + W, o + H)))
+    if XM: XM.behind(im, T, B)
+    im.alpha_composite(BASE_FG); d = ImageDraw.Draw(im); th = ta = 0
     bp = beat_pulse(T)
     for i, (hn, hv, _, an, av, _) in enumerate(ROWS):
         y = yc(i); u = (T - START[i]) / FILL; q = ease(u); h, a = hv * q, av * q; th += h; ta += a
@@ -172,27 +178,34 @@ def frame(T):
         s = (1 + 0.12 * math.exp(-max(0, T - STARTS_BOTTOM_UP[-1] - FILL) / 0.15) + 0.04 * bp) if win else 1 + 0.02 * bp
         t = text_img(money(val), ANT(int(88 * s)), ink); im.alpha_composite(t, (int((x0 + x1) / 2 - t.width / 2), int(ty + 60 - t.height / 2)))
         d = ImageDraw.Draw(im)
+    if XM: XM.front(im, T, START, FILL, yc, STARTS_BOTTOM_UP[-1] + FILL)
     return im.convert("RGB")
 
 def cover():
     """The cover (Harry, 12 Dec 2026: "give me a cover for the squad value one"): the board near the end, totals hidden
     behind ?, and a big hook title in place of the header. Title and board sit inside the 4:5 grid crop (y 285-1635)."""
     sp = importlib.util.spec_from_file_location("pp", REPO + "/docs/marketing/photo-posts/build.py"); pp = importlib.util.module_from_spec(sp); sp.loader.exec_module(pp)
-    global NO_GLOW; NO_GLOW = True                                       # the cover never shows who wins
+    global NO_GLOW; NO_GLOW = True
+    if XM: XM.NO_TOT = True
+    #                                       # the cover never shows who wins
     im = frame(STARTS_BOTTOM_UP[-1] + FILL * 0.9 + 0.35).convert("RGBA")   # every name has finished sliding
     d = ImageDraw.Draw(im); d.rectangle([0, 0, W, 440], fill=BG); d.rectangle([X0, 440, X1, 486], fill=BG)   # header and "Starting XI"          # clear the old header (the top row's heads start at 459)
     g = Image.new("RGBA", (W, 440), (0, 0, 0, 0)); dg = ImageDraw.Draw(g)
     for x in range(0, W, 90): dg.line([(x, 0), (x, 440)], fill=GRID, width=2)
     for y in range(0, 440, 90): dg.line([(0, y), (W, y)], fill=GRID, width=2)
-    im.alpha_composite(g); d = ImageDraw.Draw(im)
+    im.alpha_composite(g); SHD = INK
+    if XM: SHD = (8, 40, 26); XM.cover_top(im, B)
+    d = ImageDraw.Draw(im)
     for nm, cx in ((TA["espn"], W / 2 - 58), (TB["espn"], W / 2 + 58)):
         d.ellipse([cx - 46, 34 + CDY, cx + 46, 126 + CDY], fill=WHITE); b = badge(nm, 74); im.alpha_composite(b, (int(cx - b.width / 2), int(80 + CDY - b.height / 2)))
-    l1 = pp.fit_italic(CFG.get("hook", ["WHICH XI IS", "WORTH MORE?"])[0], 116, WHITE, W - 90, shadow=INK, sw=5); l2 = pp.fit_italic(CFG.get("hook", ["WHICH XI IS", "WORTH MORE?"])[1], 116, (255, 214, 0), W - 90, shadow=INK, sw=5)
+    l1 = pp.fit_italic(CFG.get("hook", ["WHICH XI IS", "WORTH MORE?"])[0], 116, WHITE, W - 90, shadow=SHD, sw=5); l2 = pp.fit_italic(CFG.get("hook", ["WHICH XI IS", "WORTH MORE?"])[1], 116, (255, 214, 0), W - 90, shadow=SHD, sw=5)
     im.alpha_composite(l1, (int(W / 2 - l1.width / 2), 138 + CDY)); im.alpha_composite(l2, (int(W / 2 - l2.width / 2), 138 + CDY + l1.height - 8))
     d = ImageDraw.Draw(im); ty = yc(11) + 4                                 # hide both totals
     for (x0, x1), col, ink in (((200, 520), CITY, NAVY), ((560, 880), CHE, INK_B)):
         d.rounded_rectangle([x0, ty, x1, ty + 120], radius=26, fill=col)
         d.text(((x0 + x1) / 2, ty + 62), "€???M", font=ANT(88), fill=ink, anchor="mm")
+    if XM:
+        for c, x in zip(XM.TOTCAPS, (206, 566)): XM.put_cap(im, c, x, ty, 13, 1)
     out = WK + f"/{NAME}_cover.png"; im.convert("RGB").save(out); print(out); return out
 
 def main():
@@ -228,6 +241,7 @@ def mix(path):
     for st in STARTS_BOTTOM_UP: put(tick, st, 0.22)
     raw_ = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", REPO + "/docs/marketing/videos/_template-every-game/sfx/stamp.mp3", "-f", "s16le", "-ac", "1", "-ar", str(SR), "-"], capture_output=True, check=True).stdout
     put(np.frombuffer(raw_, np.int16).astype(np.float32) / 32768, STARTS_BOTTOM_UP[-1] + FILL, 0.55)
+    if XM: b_ = XM.bells(SR, TOTAL, B); n_ = min(len(b_), len(out)); out[:n_] += b_[:n_, None]
     fade = int(0.8 * SR); out[-fade:] *= np.linspace(1, 0, fade)[:, None]; out /= np.abs(out).max() / 0.9
     tmp = WK + f"/{NAME}_raw.wav"
     with wave.open(tmp, "wb") as f:
