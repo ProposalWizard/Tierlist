@@ -3,7 +3,8 @@
 import json,os,glob,subprocess,sys
 H=os.path.dirname(os.path.abspath(__file__));R=os.path.abspath(H+'/../../..');EF=H+'/../batch/everyfinish'
 D=json.load(open(H+'/ideas.json'));have={x['video'] for k in('done','made','uploaded') for x in D.get(k,[])}
-skip={'liverpool','chelsea'}   # already on the board under older names
+import sys
+skip=set(a for a in ('liverpool','chelsea') if a not in sys.argv[1:])   # already on the board under older names; name a club to force it
 new=[]
 for f in sorted(glob.glob(EF+'/clubs/*.json')):
     s=os.path.basename(f)[:-5];c=json.load(open(f));src=f'{R}/.recordings/everyfinish/{s}.mp4'

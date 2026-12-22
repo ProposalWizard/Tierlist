@@ -443,12 +443,6 @@
   "sha256": "ca2bb11092be1e6c",
   "ok": true
  },
- "every-finish/chelsea.mp4": {
-  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/chelsea-de4e66.mp4",
-  "bytes": 9639231,
-  "sha256": "1b35e9e91238808d",
-  "ok": true
- },
  "every-finish/corinthians.mp4": {
   "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/corinthians-f3f603.mp4",
   "bytes": 8096171,
@@ -2349,6 +2343,24 @@
   "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-ef-wolves-97bf14.jpg",
   "bytes": 68282,
   "sha256": "6a2332e69281d3b3",
+  "ok": true
+ },
+ "every-finish/chelsea.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/chelsea-679769.mp4",
+  "bytes": 9639231,
+  "sha256": "1b35e9e91238808d",
+  "ok": true
+ },
+ "thumbnails/board/b-ef-chelsea.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-ef-chelsea-72ecf0.jpg",
+  "bytes": 89556,
+  "sha256": "53df6357844a2e9f",
+  "ok": true
+ },
+ "board/b-ef-chelsea.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/every-finish/chelsea-679769.mp4",
+  "bytes": 9639231,
+  "sha256": "1b35e9e91238808d",
   "ok": true
  }
 }
