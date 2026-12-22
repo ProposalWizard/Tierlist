@@ -7,7 +7,7 @@ plan={}
 for s in sys.argv[1:]:
     src=f'{R}/.recordings/everyfinish/{s}.mp4'
     if not os.path.exists(src):print('missing',s);continue
-    subprocess.run(['ffmpeg','-v','error','-y','-i',src,'-vf','scale=540:-2','-c:v','libx264','-crf','33','-preset','medium','-c:a','aac','-b:a','48k','-movflags','+faststart',f'{H}/clips/b-ef-{s}.mp4'],check=True)
+    subprocess.run(['ffmpeg','-nostdin','-v','error','-y','-i',src,'-vf','scale=540:-2','-c:v','libx264','-crf','33','-preset','medium','-c:a','aac','-b:a','48k','-movflags','+faststart',f'{H}/clips/b-ef-{s}.mp4'],check=True)
     for k in(f'every-finish/{s}.mp4',f'board/b-ef-{s}.mp4'):
         if k in M:old.append(M.pop(k)['url'])
     plan[f'every-finish/{s}.mp4']=src

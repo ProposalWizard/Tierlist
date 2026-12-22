@@ -21,7 +21,7 @@ if (a[...,3]>200).mean()>.55:
     lum=np.array(im.resize((1500,1500),Image.LANCZOS).convert('RGB')).astype(float).mean(2)/255;a[...,3]=(a[...,3]*(1-lum)**.7).astype('uint8')
 Image.fromarray(a).save(W+'/crest_big.png')
 # ---- timing (perfected on Liverpool, Mikey 15 Dec 2026): bar starts 0.1 s in, 2.0975 s per row, ends 2 s after the winner row
-rows=[dict(y=y,p=p) if isinstance(p,int) else dict(y=y,p=p[1],div=p[0]) for y,p in POS.items()]
+rows=[dict(y=y,p=p) if isinstance(p,int) else dict(y=y,p=p[1],div=p[0]) for y,p in sorted(POS.items())]
 D=dict(club=C['name'],league=C['league'],**{'from':2001,'to':2026},maxPos=C['maxPos'],euro=C['euro'],rows=rows,t0=.1,per=2.0975,grow=.95,endHold=.86,hue=C.get('hue',0),sat=C.get('sat'),
  crest=W+'/crest.png',crestBig=W+'/crest_big.png',own=True,brand=R+'/batch/ucl/brand.png',title=C['name'],title2=C['title2'])
 json.dump(D,open(W+'/data.json','w'))
