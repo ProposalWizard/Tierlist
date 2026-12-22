@@ -46,3 +46,13 @@ Liverpool through this generator was checked against the perfected video: every 
 - The colour change is a hue turn of the red design. Seen for Chelsea (blue): good. Not yet seen for green, purple, yellow or white clubs.
 - A club whose crest is round and filled (Chelsea's) gets a watermark made from the dark parts of the crest; Liverpool's is a plain silhouette. This is decided by the crest, not by hand.
 - The thumbnail (batch/liverpool/thumb.py) is still Liverpool-only and red. Not part of this generator yet.
+
+## Lower divisions, promotion and relegation (Mikey, 22 Dec 2026, checked on Burnley)
+Applies to every club. Already in `tally/rows_finish.html`; nothing to do per club except put `[division, position]` in the config for a season outside the top flight.
+- A season in a lower division: grey bar, label "2ND DIVISION . 5TH". The bar length follows the real finish in that division on the same axis (the axis is clamped at the league size), not a fixed place.
+- One badge per row. Before the row starts it sits in the year box (every row, even a 19th or 20th finish). When the row starts, that same badge travels out with the bar end. Never a second badge left behind.
+- Label goes inside the bar when it fits, otherwise to the right of the badge (bottom-of-table finishes and long division labels). Nothing may be hidden behind the badge or cut off.
+- A green up arrow after the label of a promotion year, a red down arrow after a relegation year. Read from the next season's division. Last season: bottom three of the top flight is relegated, top two of a second division is promoted.
+- A division win (1st) has no winner flash and no winner sound.
+- Open question to Mikey: should a lower-division 1st run to the gold line (it does now).
+- Thumbnails: `thumb.py` (no white circle, badge cropped and scaled to one box, long names on two lines, glow behind dark badges). Badge pictures must be the 500 px ESPN crest; check the native size (30 clubs had 60 px files).
