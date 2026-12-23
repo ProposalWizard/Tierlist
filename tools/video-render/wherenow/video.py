@@ -4,6 +4,7 @@ from PIL import Image,ImageDraw,ImageFont
 D=json.load(open(sys.argv[1]));ST=[float(x) for x in sys.argv[2].split(',')] if len(sys.argv)>2 else None
 R='/home/user/Tierlist/';W,H,FPS=1080,1920,30;T=D.get('len',13.57);ZH=D.get('cropH',630);sc=H/(ZH*4)   # cropH = how many source-photo pixels tall the picture is (smaller = zoomed in)
 rs=lambda a:cv2.resize(a,None,fx=sc,fy=sc,interpolation=cv2.INTER_AREA)
+E=D.get('left',0);OFF=int(round(E*4*sc))      # extra background on the left (ref/left.png, made by klein_extend.py), in source-photo pixels
 base=rs(cv2.imread('up.png')).astype(np.float32);PL=[];sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from badges import POS;last=base   # real pictures build on each other (dress.py), so each one is measured against the one before
 for i,k in enumerate(D['order']):
     r=k in D.get('real',[])   # real = players wearing a photo of the real shirt (it has its own badge)
@@ -11,7 +12,9 @@ for i,k in enumerate(D['order']):
     m=rs(cv2.imread(f'mask/{k}_all.png',0)).astype(np.float32)/255
     ys,xs=np.where((np.abs(b).max(2)>1)|(m>.01));bx=(ys.min(),ys.max()+1,xs.min(),xs.max()+1);s=np.s_[bx[0]:bx[1],bx[2]:bx[3]]
     q=(cv2.imread(f'ref/bdg_{k}.png',-1).astype(np.float32),POS[k])
-    PL.append(dict(bdg=q,M=m,t=D['t0']+i*D['gap'],s=s,kit=a[s],full=b[s],m=m[s][...,None]))
+    if E:bx=(bx[0],bx[1],bx[2]+OFF,bx[3]+OFF);s2=np.s_[bx[0]:bx[1],bx[2]:bx[3]]
+    else:s2=s
+    PL.append(dict(bdg=q,M=np.pad(m,((0,0),(OFF,0))),t=D['t0']+i*D['gap'],s=s2,kit=a[s],full=b[s],m=m[s][...,None]))
 F=lambda z:ImageFont.truetype(R+'.recordings/fonts/Poppins-ExtraBold.ttf',z)
 def fit(d,t,w,z=200):
     while d.textlength(t,font=F(z))>w:z-=1
@@ -29,17 +32,26 @@ def logo(d,im):
     sh=Image.new('RGBA',b.size,(0,0,0,150));sh.putalpha(b.getchannel('A').point(lambda v:int(v*.55)));p=((W-330)//2,1850-b.height//2);im.alpha_composite(sh,(p[0]+3,p[1]+4));im.alpha_composite(b,p)
 TI,PI,LO=layer(title),layer(pill),layer(logo);grad=np.clip(1-np.arange(H)/620,0,1)[:,None,None]*.62
 bg=np.array(base)
+if E:                                        # the picture that came back covers photo x -130..174, y cropY..cropY+cropH
+    a=cv2.imread('ref/left.png').astype(np.float32);k=ZH*4*sc/a.shape[0];a=cv2.resize(a,None,fx=k,fy=k,interpolation=cv2.INTER_CUBIC);y0=int(round(D['cropY']*4*sc));px=4*sc
+    big=np.pad(bg,((0,0),(OFF,0),(0,0)),mode='edge');h0=min(a.shape[0],big.shape[0]-y0);a=a[:h0,int(round((130-E)*px)):]
+    X=np.arange(a.shape[1])/px-E;Yp=np.arange(h0)/px+D['cropY'];w=np.clip((56-X)/44,0,1)[None].repeat(h0,0);w=w*w*(3-2*w)
+    q=(X>8)&(X<56);gr=Yp>318                  # match the light of the grass, row by row
+    lo=lambda m:cv2.GaussianBlur(m[:,q].mean(1)[gr][:,None],(1,0),sigmaX=.1,sigmaY=24)[:,0] if m.ndim==2 else np.stack([lo(m[...,c]) for c in range(3)],-1)
+    gn=np.clip(lo(big[y0:y0+h0,:a.shape[1]])/np.maximum(lo(a),1),.6,1.6);rp=np.clip((Yp[gr]-318)/40,0,1)[:,None];a[gr]=np.clip(a[gr]*(1+(gn-1)*rp)[:,None],0,255)
+    man=cv2.dilate(np.pad(rs(cv2.imread('mask/ret_all.png',0)),((0,0),(OFF,0)))[y0:y0+h0,:a.shape[1]],np.ones((9,9)))>0
+    board=((Yp>272)&(Yp<316))[:,None]&(X<82)[None]&~man;w=np.maximum(w,cv2.GaussianBlur(board.astype(np.float32),(0,0),1.5));w[man]=0
+    z=np.s_[y0:y0+h0,:a.shape[1]];big[z]=big[z]*(1-w[...,None])+a*w[...,None];bg=np.clip(big,0,255)
 def put(f,l,a=1):
     q=l[1]*a;return f*(1-q)+l[0]*q
-CV=np.array([13.2,13.9,14.7,15.3,15.9,16.2,16.8,17.5,17.7,18.1,18.4,18.7,19.1,19.3,19.4,19.4,19.7,19.7,19.7,19.7,19.4,19.4,19.3,19.1,18.7,18.4,18.2,17.7,17.3,17.0,16.5,16.2,15.6,15.0,14.3,13.5])/100
-CX=np.concatenate([[0],np.cumsum(CV)/3]);CT=np.arange(len(CX))/3
-# the camera moves from the very first frame (startRate of the normal speed under the title, then up to speed) and stops at panEnd
-_t=np.arange(0,T+1,1/300);_e=np.clip((_t-D.get('titleHold',.9))/.9,0,1);_e=_e*_e*(3-2*_e);_a=D.get('startRate',.75);_u=_t<=D['panEnd']
-RT=(CT[-1]-_a*(1-_e[_u]).sum()/300)/(_e[_u].sum()/300);TAU=np.concatenate([[0],np.cumsum((_a*(1-_e)+RT*_e)/300)[:-1]]);print('camera rate',round(float(RT),3))
+# camera: a smooth path that has each player at switchAt (0 left edge, 1 right edge) when he changes. Measured on the original: 0.65 on average
+_t=D['t0']+np.arange(len(D['order']))*D['gap'];_p=np.array([D['centres'][k] for k in D['order']],float);VW=ZH*9/16
+CAM=np.polyfit(np.r_[0,_t],np.r_[D['from'],_p-D['switchAt']*VW],3,w=np.r_[6,.3,np.ones(len(_p)-1)])
+print('changes at',((_p-np.polyval(CAM,_t))/VW).round(2))
 done=set()
 def stamp(c,p,g,al=1.):                      # the big badge, g = size (1 = settled), always behind whoever stands in front
     if not p['bdg'] or g<=0:return
-    b,(x,y,_)=p['bdg'];h,w=b.shape[:2];f=g*4*sc/4;cx,cy=x*4*sc,y*4*sc;n=int(max(h,w)*f/2)+3;X,Y=int(cx)-n,int(cy)-n
+    b,(x,y,_)=p['bdg'];h,w=b.shape[:2];f=g*4*sc/4;cx,cy=(x+E)*4*sc,y*4*sc;n=int(max(h,w)*f/2)+3;X,Y=int(cx)-n,int(cy)-n
     a=np.dstack([b[...,:3]*(b[...,3:]/255),b[...,3]/255]);q=cv2.warpAffine(cv2.GaussianBlur(a,(0,0),max(.01,.35/f)),np.float32([[f,0,cx-X-w*f/2],[0,f,cy-Y-h*f/2]]),(2*n,2*n),flags=cv2.INTER_LINEAR)
     k=np.s_[Y:Y+2*n,X:X+2*n];m=p['M'][k][...,None]*al;c[k]=c[k]*(1-q[...,3:]*m)+q[...,:3]*m
 def pop(u):                                  # shoots past full size, then settles
@@ -58,8 +70,7 @@ def frame(t):
             if u<.066:kit=p['kit']*0;w=1.
             else:k=np.clip((u-.066)/.16,0,1);w=(1-k)*.72;kit=p['kit']+(p['full']-p['kit'])*np.clip((u-.16)/.14,0,1)
             r=c[p['s']]+kit;c[p['s']]=r+(255-r)*p['m']*w;stamp(c,p,pop(u))
-    # camera: speeds measured off the original (screens per second, every 1/3 s), never still until the end
-    x=(D['pan'][0]+np.interp(np.interp(t,_t,TAU),CT,CX)*ZH*9/16)*4*sc
+    x=(np.polyval(CAM,min(t,D['panEnd']))+E)*4*sc
     f=cv2.warpAffine(c,np.float32([[1,0,-x],[0,1,-D.get('cropY',0)*4*sc]]),(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
     if t<D['titleEnd']:q=np.clip((D['titleEnd']-t)/(D['titleEnd']-D['titleHold']),0,1);f=put(f*(1-grad*q),TI,q)   # fades out over the moving picture
     if t>D['endAt']:f=put(f,PI,min(1,(t-D['endAt'])/.16))

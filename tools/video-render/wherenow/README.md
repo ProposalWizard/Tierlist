@@ -18,3 +18,4 @@ FLUX.2 klein 4B (Apache 2.0, free for business use) runs on this container's CPU
 - Whole team: `klein_prep.py` (crops, kit pictures, prompts), `klein.py enc`, `klein_batch.py 7 <players>` (3.5 min each), then `aikit.py` + `person.py` per player, `fen_clean.py`, `dress.py`, `video.py chelsea21.json`.
 - `dress.py` dresses players left to right; every `full/<k>_real.png` includes everyone before it, and `video.py` plays the difference.
 - Mendy wears Al-Ahli's 2026/27 HOME shirt: no photo of the goalkeeper one was found. Sock colours are not checked.
+- Camera rule (Mikey, 23 Dec 2026): players must change on the RIGHT side of the screen, about 65% across like the Liverpool 2019 original, so the new club stays in view for about 3 seconds. `video.py` does it from `switchAt` and `centres` in the config. When the photo has no room on the left, `klein_extend.py` adds background (`left`). The camera moves from the first frame; the title fades out.
