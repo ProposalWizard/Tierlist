@@ -2,11 +2,12 @@
 import cv2,json,sys,subprocess,wave,numpy as np
 from PIL import Image,ImageDraw,ImageFont
 D=json.load(open(sys.argv[1]));ST=[float(x) for x in sys.argv[2].split(',')] if len(sys.argv)>2 else None
-R='/home/user/Tierlist/';W,H,FPS=1080,1920,30;T=D.get('len',13.57);sc=H/2520
+R='/home/user/Tierlist/';W,H,FPS=1080,1920,30;T=D.get('len',13.57);ZH=D.get('cropH',630);sc=H/(ZH*4)   # cropH = how many source-photo pixels tall the picture is (smaller = zoomed in)
 rs=lambda a:cv2.resize(a,None,fx=sc,fy=sc,interpolation=cv2.INTER_AREA)
 base=rs(cv2.imread('up.png')).astype(np.float32);PL=[]
 for i,k in enumerate(D['order']):
-    a=rs(cv2.imread(f'full/{k}.png')).astype(np.float32)-base;b=rs(cv2.imread(f'full/{k}_b.png')).astype(np.float32)-base
+    r=k in D.get('real',[])   # real = players wearing a photo of the real shirt (it has its own badge)
+    a=rs(cv2.imread(f'full/{k}_real.png' if r else f'full/{k}.png')).astype(np.float32)-base;b=a if r else rs(cv2.imread(f'full/{k}_b.png')).astype(np.float32)-base
     m=rs(cv2.imread(f'mask/{k}_all.png',0)).astype(np.float32)/255
     ys,xs=np.where((np.abs(b).max(2)>1)|(m>.01));bx=(ys.min(),ys.max()+1,xs.min(),xs.max()+1);s=np.s_[bx[0]:bx[1],bx[2]:bx[3]]
     PL.append(dict(t=D['t0']+i*D['gap'],s=s,kit=a[s],full=b[s],m=m[s][...,None]))
@@ -29,6 +30,8 @@ TI,PI,LO=layer(title),layer(pill),layer(logo);grad=np.clip(1-np.arange(H)/620,0,
 bg=np.array(base)
 def put(f,l,a=1):
     q=l[1]*a;return f*(1-q)+l[0]*q
+CV=np.array([13.2,13.9,14.7,15.3,15.9,16.2,16.8,17.5,17.7,18.1,18.4,18.7,19.1,19.3,19.4,19.4,19.7,19.7,19.7,19.7,19.4,19.4,19.3,19.1,18.7,18.4,18.2,17.7,17.3,17.0,16.5,16.2,15.6,15.0,14.3,13.5])/100
+CX=np.concatenate([[0],np.cumsum(CV)/3]);CT=np.arange(len(CX))/3
 done=set()
 def frame(t):
     global bg
@@ -44,8 +47,9 @@ def frame(t):
             if u<.066:kit=p['kit']*0;w=1.
             else:k=np.clip((u-.066)/.16,0,1);w=(1-k)*.72;kit=p['kit']+(p['full']-p['kit'])*np.clip((u-.16)/.14,0,1)
             r=c[p['s']]+kit;c[p['s']]=r+(255-r)*p['m']*w
-    k=np.clip(t/D['panEnd'],0,1);x=(D['pan'][0]+(D['pan'][1]-D['pan'][0])*k)*4*sc
-    f=cv2.warpAffine(c,np.float32([[1,0,-x],[0,1,0]]),(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
+    # camera: speeds measured off the original (screens per second, every 1/3 s), holds still under the title
+    x=(D['pan'][0]+np.interp(t-D['panStart'],CT,CX)*ZH*9/16)*4*sc
+    f=cv2.warpAffine(c,np.float32([[1,0,-x],[0,1,-D.get('cropY',0)*4*sc]]),(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
     if t<D['titleEnd']:f=put(f*(1-grad),TI)
     if t>D['endAt']:f=put(f,PI,min(1,(t-D['endAt'])/.16))
     return np.clip(put(f,LO),0,255).astype(np.uint8)
@@ -65,6 +69,6 @@ if ST:
     for t in ST:cv2.imwrite(f'st_{t:05.2f}.jpg',frame(t))
 else:
     o=D['out'];sound(o+'.wav')
-    p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r','30','-i','-','-i',o+'.wav','-af','loudnorm=I=-14:TP=-1.5','-ar','44100','-c:v','libx264','-crf','17','-preset','veryfast','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',o],stdin=subprocess.PIPE)
+    p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r','30','-i','-','-i',o+'.wav','-af','loudnorm=I=-14:TP=-1.5,volume=-1.5dB','-ar','44100','-c:v','libx264','-crf','17','-preset','veryfast','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',o],stdin=subprocess.PIPE)
     for i in range(int(T*FPS)):p.stdin.write(frame(i/FPS).tobytes())
     p.stdin.close();p.wait();print('OK',o)
