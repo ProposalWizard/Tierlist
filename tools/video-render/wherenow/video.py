@@ -1,16 +1,17 @@
 """'Where are they now?' line-up video. python3 video.py config.json [t1,t2,...]  (times = stills only). Run in the work folder."""
-import cv2,json,sys,subprocess,wave,numpy as np
+import cv2,json,os,sys,subprocess,wave,numpy as np
 from PIL import Image,ImageDraw,ImageFont
 D=json.load(open(sys.argv[1]));ST=[float(x) for x in sys.argv[2].split(',')] if len(sys.argv)>2 else None
 R='/home/user/Tierlist/';W,H,FPS=1080,1920,30;T=D.get('len',13.57);ZH=D.get('cropH',630);sc=H/(ZH*4)   # cropH = how many source-photo pixels tall the picture is (smaller = zoomed in)
 rs=lambda a:cv2.resize(a,None,fx=sc,fy=sc,interpolation=cv2.INTER_AREA)
-base=rs(cv2.imread('up.png')).astype(np.float32);PL=[];last=base   # real pictures build on each other (dress.py), so each one is measured against the one before
+base=rs(cv2.imread('up.png')).astype(np.float32);PL=[];sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from badges import POS;last=base   # real pictures build on each other (dress.py), so each one is measured against the one before
 for i,k in enumerate(D['order']):
     r=k in D.get('real',[])   # real = players wearing a photo of the real shirt (it has its own badge)
-    now=rs(cv2.imread(f'full/{k}_real.png' if r else f'full/{k}.png')).astype(np.float32);a=now-(last if r else base);last=now if r else last;b=a if r else rs(cv2.imread(f'full/{k}_b.png')).astype(np.float32)-base
+    now=rs(cv2.imread(f'full/{k}_real.png' if r else f'full/{k}.png')).astype(np.float32);a=now-(last if r else base);last=now if r else last;b=a
     m=rs(cv2.imread(f'mask/{k}_all.png',0)).astype(np.float32)/255
     ys,xs=np.where((np.abs(b).max(2)>1)|(m>.01));bx=(ys.min(),ys.max()+1,xs.min(),xs.max()+1);s=np.s_[bx[0]:bx[1],bx[2]:bx[3]]
-    PL.append(dict(t=D['t0']+i*D['gap'],s=s,kit=a[s],full=b[s],m=m[s][...,None]))
+    q=(cv2.imread(f'ref/bdg_{k}.png',-1).astype(np.float32),POS[k])
+    PL.append(dict(bdg=q,M=m,t=D['t0']+i*D['gap'],s=s,kit=a[s],full=b[s],m=m[s][...,None]))
 F=lambda z:ImageFont.truetype(R+'.recordings/fonts/Poppins-ExtraBold.ttf',z)
 def fit(d,t,w,z=200):
     while d.textlength(t,font=F(z))>w:z-=1
@@ -33,20 +34,27 @@ def put(f,l,a=1):
 CV=np.array([13.2,13.9,14.7,15.3,15.9,16.2,16.8,17.5,17.7,18.1,18.4,18.7,19.1,19.3,19.4,19.4,19.7,19.7,19.7,19.7,19.4,19.4,19.3,19.1,18.7,18.4,18.2,17.7,17.3,17.0,16.5,16.2,15.6,15.0,14.3,13.5])/100
 CX=np.concatenate([[0],np.cumsum(CV)/3]);CT=np.arange(len(CX))/3
 done=set()
+def stamp(c,p,g,al=1.):                      # the big badge, g = size (1 = settled), always behind whoever stands in front
+    if not p['bdg'] or g<=0:return
+    b,(x,y,_)=p['bdg'];h,w=b.shape[:2];f=g*4*sc/4;cx,cy=x*4*sc,y*4*sc;n=int(max(h,w)*f/2)+3;X,Y=int(cx)-n,int(cy)-n
+    a=np.dstack([b[...,:3]*(b[...,3:]/255),b[...,3]/255]);q=cv2.warpAffine(cv2.GaussianBlur(a,(0,0),max(.01,.35/f)),np.float32([[f,0,cx-X-w*f/2],[0,f,cy-Y-h*f/2]]),(2*n,2*n),flags=cv2.INTER_LINEAR)
+    k=np.s_[Y:Y+2*n,X:X+2*n];m=p['M'][k][...,None]*al;c[k]=c[k]*(1-q[...,3:]*m)+q[...,:3]*m
+def pop(u):                                  # shoots past full size, then settles
+    z=np.clip((u-.2)/.3,0,1);return 0 if u<.2 else 1+2.4*(z-1)**3+1.4*(z-1)**2
 def frame(t):
     global bg
     c=bg
     act=[]
     for i,p in enumerate(PL):
         u=t-p['t']
-        if u>.45 and i not in done:bg[p['s']]+=p['full'];done.add(i)
-        elif 0<=u<=.45:act.append((p,u))
+        if u>.55 and i not in done:bg[p['s']]+=p['full'];stamp(bg,p,1.);done.add(i)
+        elif 0<=u<=.55:act.append((p,u))
     if act:
         c=bg.copy()
         for p,u in act:
             if u<.066:kit=p['kit']*0;w=1.
             else:k=np.clip((u-.066)/.16,0,1);w=(1-k)*.72;kit=p['kit']+(p['full']-p['kit'])*np.clip((u-.16)/.14,0,1)
-            r=c[p['s']]+kit;c[p['s']]=r+(255-r)*p['m']*w
+            r=c[p['s']]+kit;c[p['s']]=r+(255-r)*p['m']*w;stamp(c,p,pop(u))
     # camera: speeds measured off the original (screens per second, every 1/3 s), holds still under the title
     x=(D['pan'][0]+np.interp(t-D['panStart'],CT,CX)*ZH*9/16)*4*sc
     f=cv2.warpAffine(c,np.float32([[1,0,-x],[0,1,-D.get('cropY',0)*4*sc]]),(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)

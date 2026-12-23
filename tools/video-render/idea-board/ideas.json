@@ -186,6 +186,13 @@
  ],
  "made": [
   {
+   "title": "Chelsea 2021: where are they now? (Champions League winning line-up)",
+   "len": "15 s",
+   "video": "clips/b-now-chelsea21.mp4",
+   "thumb": "img/b-now-chelsea21.jpg",
+   "tag": "Where are they now?"
+  },
+  {
    "title": "Most Premier League club trophies: Man United, Arsenal, Liverpool, Chelsea, Tottenham, Man City (season by season, 1992 to 2026/27)",
    "len": "40 s",
    "video": "clips/b-race-en-trophies.mp4",
@@ -1253,6 +1260,22 @@
   }
  ],
  "types": [
+  {
+   "name": "Where are they now?",
+   "line": "An old line-up photo slides past and each player changes into the kit of the club he plays for now",
+   "subs": [
+    {
+     "name": "Champions League winners",
+     "built": [
+      "Chelsea 2021"
+     ],
+     "todo": [],
+     "videos": [
+      "clips/b-now-chelsea21.mp4"
+     ]
+    }
+   ]
+  },
   {
    "name": "Race, season by season",
    "line": "Clubs climb the rows as each season’s goals, points, cards or trophies fly in. Winner at the end",
