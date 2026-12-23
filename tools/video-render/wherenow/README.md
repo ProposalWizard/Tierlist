@@ -20,3 +20,10 @@ FLUX.2 klein 4B (Apache 2.0, free for business use) runs on this container's CPU
 - Mendy wears Al-Ahli's 2026/27 HOME shirt: no photo of the goalkeeper one was found. Sock colours are not checked.
 - Camera rule (Mikey, 23 Dec 2026): players must change on the RIGHT side of the screen, about 65% across like the Liverpool 2019 original, so the new club stays in view for about 3 seconds. `video.py` does it from `switchAt` and `centres` in the config. When the photo has no room on the left, `klein_extend.py` adds background (`left`). The camera moves from the first frame; the title fades out.
 - Sound rule (Mikey, 23 Dec 2026): sound works like the Liverpool 2019 video. `sound.py` makes it (our own synthesis): one soft bell per player on the flash, rising through a chord, left to right, over a quiet hum. No whoosh, no thud. `trim` in the config = seconds cut off the start and the end.
+
+## APPROVED TYPE (Mikey, 24 Dec 2026: "make this a type that we've perfected"). Every new team follows these
+Benchmark: Chelsea 2021 (13.9 s). Camera, sound, badges and title rules are above. His three fixes for every video after it:
+1. **Open on players, not on empty background.** Frame 1 shows the first player whole and a clear part of the next ones. Chelsea started too far left and "took basically a whole second to get interested". Set `from` further right; the first player may change a little left of 65% if that is the price.
+2. **Each edit touches one player only.** When player A changes, nothing on anyone else may move: Mount's shirt and shorts shifted when Rudiger changed, Jorginho's boot and leg when Havertz changed. Clip every change to that man's own mask, minus everyone standing in front of him.
+3. **Check it before sending:** for each player, difference picture before/after his change; every changed pixel must be inside his own outline. Look hardest at legs and boots, where men overlap.
+Before building: read any pennant or shirt number to confirm which match the photo is from, and check the eleven against the match report.
