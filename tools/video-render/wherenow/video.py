@@ -1,0 +1,70 @@
+"""'Where are they now?' line-up video. python3 video.py config.json [t1,t2,...]  (times = stills only). Run in the work folder."""
+import cv2,json,sys,subprocess,wave,numpy as np
+from PIL import Image,ImageDraw,ImageFont
+D=json.load(open(sys.argv[1]));ST=[float(x) for x in sys.argv[2].split(',')] if len(sys.argv)>2 else None
+R='/home/user/Tierlist/';W,H,FPS=1080,1920,30;T=D.get('len',13.57);sc=H/2520
+rs=lambda a:cv2.resize(a,None,fx=sc,fy=sc,interpolation=cv2.INTER_AREA)
+base=rs(cv2.imread('up.png')).astype(np.float32);PL=[]
+for i,k in enumerate(D['order']):
+    a=rs(cv2.imread(f'full/{k}.png')).astype(np.float32)-base;b=rs(cv2.imread(f'full/{k}_b.png')).astype(np.float32)-base
+    m=rs(cv2.imread(f'mask/{k}_all.png',0)).astype(np.float32)/255
+    ys,xs=np.where((np.abs(b).max(2)>1)|(m>.01));bx=(ys.min(),ys.max()+1,xs.min(),xs.max()+1);s=np.s_[bx[0]:bx[1],bx[2]:bx[3]]
+    PL.append(dict(t=D['t0']+i*D['gap'],s=s,kit=a[s],full=b[s],m=m[s][...,None]))
+F=lambda z:ImageFont.truetype(R+'.recordings/fonts/Poppins-ExtraBold.ttf',z)
+def fit(d,t,w,z=200):
+    while d.textlength(t,font=F(z))>w:z-=1
+    return F(z)
+def layer(fn):
+    im=Image.new('RGBA',(W,H));fn(ImageDraw.Draw(im),im);a=np.array(im).astype(np.float32);return a[...,2::-1],a[...,3:]/255
+def title(d,im):
+    f=fit(d,D['title'][1],900);g=F(int(f.size*.98))
+    for t,y,c,ff in((D['title'][0],D.get('titleY',150),'#ffffff',g),(D['title'][1],D.get('titleY',150)+f.size*1.12,'#ffd93b',f)):
+        d.text((W/2+4,y+6),t,font=ff,fill='#000000',anchor='mm',stroke_width=11,stroke_fill='#000000');d.text((W/2,y),t,font=ff,fill=c,anchor='mm',stroke_width=8,stroke_fill='#111111')
+def pill(d,im):
+    f=fit(d,D['end'],860);y=D.get('endY',1348);d.rounded_rectangle((64,y-50,W-64,y+50),50,fill='#ffd93b',outline='#111111',width=7);d.text((W/2,y+1),D['end'],font=f,fill='#111111',anchor='mm')
+def logo(d,im):
+    b=Image.open(R+'tools/video-render/batch/ucl/brand.png').convert('RGBA');b=b.crop(b.getbbox());b=b.resize((330,int(b.height*330/b.width)),Image.LANCZOS)
+    sh=Image.new('RGBA',b.size,(0,0,0,150));sh.putalpha(b.getchannel('A').point(lambda v:int(v*.55)));p=((W-330)//2,1850-b.height//2);im.alpha_composite(sh,(p[0]+3,p[1]+4));im.alpha_composite(b,p)
+TI,PI,LO=layer(title),layer(pill),layer(logo);grad=np.clip(1-np.arange(H)/620,0,1)[:,None,None]*.62
+bg=np.array(base)
+def put(f,l,a=1):
+    q=l[1]*a;return f*(1-q)+l[0]*q
+done=set()
+def frame(t):
+    global bg
+    c=bg
+    act=[]
+    for i,p in enumerate(PL):
+        u=t-p['t']
+        if u>.45 and i not in done:bg[p['s']]+=p['full'];done.add(i)
+        elif 0<=u<=.45:act.append((p,u))
+    if act:
+        c=bg.copy()
+        for p,u in act:
+            if u<.066:kit=p['kit']*0;w=1.
+            else:k=np.clip((u-.066)/.16,0,1);w=(1-k)*.72;kit=p['kit']+(p['full']-p['kit'])*np.clip((u-.16)/.14,0,1)
+            r=c[p['s']]+kit;c[p['s']]=r+(255-r)*p['m']*w
+    k=np.clip(t/D['panEnd'],0,1);x=(D['pan'][0]+(D['pan'][1]-D['pan'][0])*k)*4*sc
+    f=cv2.warpAffine(c,np.float32([[1,0,-x],[0,1,0]]),(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
+    if t<D['titleEnd']:f=put(f*(1-grad),TI)
+    if t>D['endAt']:f=put(f,PI,min(1,(t-D['endAt'])/.16))
+    return np.clip(put(f,LO),0,255).astype(np.uint8)
+def sound(o):
+    sr=44100;n=int(T*sr);x=np.zeros((n,2));r=np.random.RandomState(3);ts=np.arange(int(1.05*sr))/sr
+    for i,p in enumerate(PL):
+        nz=r.randn(len(ts));hi=nz-np.convolve(nz,np.ones(24)/24,'same')
+        kick=np.sin(2*np.pi*(52*ts+34*(1-np.exp(-ts*28))/28*3))*np.exp(-ts*7)*.95
+        snap=hi*np.exp(-ts*38)*.32;fz=392*2**([0,2,4,7,9,7,4,2,4,7,12][i%11]/12)
+        bell=sum(np.sin(2*np.pi*fz*m*ts)*np.exp(-ts*(4+m))*a for m,a in((1,.20),(2,.10),(3.01,.05)))
+        h=np.stack([kick+snap+bell,kick+snap*.8+np.roll(bell,300)],1);a=int(p['t']*sr);z=min(len(h),n-a);x[a:a+z]+=h[:z]
+        m=int(.16*sr);wsh=np.convolve(r.randn(m),np.ones(12)/12,'same')*np.linspace(0,1,m)**2*.35;x[a-m:a]+=wsh[:,None]
+    a=int(D['endAt']*sr);u=np.arange(int(.9*sr))/sr;c=sum(np.sin(2*np.pi*q*u)*np.exp(-u*5)*.16 for q in(784,988,1175));z=min(len(c),n-a);x[a:a+z]+=c[:z,None]
+    x[-6000:]*=np.linspace(1,0,6000)[:,None];x/=np.abs(x).max()/.9
+    w=wave.open(o,'wb');w.setnchannels(2);w.setsampwidth(2);w.setframerate(sr);w.writeframes((x*32767).astype(np.int16).tobytes());w.close()
+if ST:
+    for t in ST:cv2.imwrite(f'st_{t:05.2f}.jpg',frame(t))
+else:
+    o=D['out'];sound(o+'.wav')
+    p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r','30','-i','-','-i',o+'.wav','-af','loudnorm=I=-14:TP=-1.5','-ar','44100','-c:v','libx264','-crf','17','-preset','veryfast','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',o],stdin=subprocess.PIPE)
+    for i in range(int(T*FPS)):p.stdin.write(frame(i/FPS).tobytes())
+    p.stdin.close();p.wait();print('OK',o)
