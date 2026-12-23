@@ -2398,5 +2398,17 @@
   "bytes": 382897,
   "sha256": "e109be823add6c67",
   "ok": true
+ },
+ "board/b-red-cards.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-red-cards-245365.mp4",
+  "bytes": 27995955,
+  "sha256": "6b0bc9204ac75f1b",
+  "ok": true
+ },
+ "thumbnails/board/b-red-cards.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-red-cards-465e9d.jpg",
+  "bytes": 320824,
+  "sha256": "76347867c25e2b33",
+  "ok": true
  }
 }

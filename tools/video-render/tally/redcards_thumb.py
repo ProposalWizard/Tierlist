@@ -1,0 +1,13 @@
+"""Thumbnail for the red cards video: the same page as the c20 goals thumbnail (title, six crests, years), with red card pictures. python3 redcards_thumb.py OUT.png"""
+import os, subprocess, sys
+H = os.path.dirname(os.path.abspath(__file__)); R = os.path.abspath(H + "/../../.."); L = R + "/docs/marketing/videos/c20-pl-club-goals-assets/logos/"; K = R + "/.recordings/redcards/t/redcard.png"; P = R + "/.recordings/redcards/t/thumb.html"
+tiles = "".join(f'<div style="position:absolute;left:{90 + 311.5 * (i % 3):.0f}px;top:{790 + 304 * (i // 3)}px;width:277px;height:270px;border-radius:44px;background:rgba(255,255,255,.95);box-shadow:0 14px 34px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center"><img src="file://{L}{b}.png" style="width:200px;height:200px;object-fit:contain"></div>' for i, b in enumerate(("manchesterunited", "arsenal", "liverpool", "chelsea", "tottenhamhotspur", "manchestercity")))
+card = lambda x, y, r, h: f'<img src="file://{K}" style="position:absolute;left:{x}px;top:{y}px;height:{h}px;transform:rotate({r}deg);filter:drop-shadow(0 14px 22px rgba(0,0,0,.5))">'
+open(P, "w").write(f'''<html><head><meta charset="utf-8"></head><body style="margin:0"><div style="position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Inter',Arial,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% 40%,#5b3fd0 0%,#3a25a0 45%,#1d1250 100%)">
+<div style="position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.04) 0 40px,transparent 40px 120px)"></div>
+<div style="position:absolute;top:150px;width:100%;text-align:center;font-weight:900;font-size:150px;line-height:140px;letter-spacing:-5px;text-shadow:0 8px 30px rgba(0,0,0,.45)">MOST<br><span style="color:#ffd65a">PREMIER<br>LEAGUE</span><br>RED CARDS</div>
+{card(80, 118, -14, 165)}{card(882, 118, 14, 165)}{tiles}
+<div style="position:absolute;top:1450px;width:100%;text-align:center;font-weight:900;font-size:80px;line-height:84px;letter-spacing:-2px;text-shadow:0 4px 20px rgba(0,0,0,.5)">EVERY SEASON<br><span style="color:#5cf0c4">1992 – 2026</span></div>
+<div style="position:absolute;bottom:90px;width:100%;text-align:center;font-weight:900;font-style:italic;font-size:44px;letter-spacing:7px;opacity:.9">KNOWITBALL</div></div></body></html>''')
+js = f'const {{chromium}}=require("/opt/node-tools/node_modules/playwright");(async()=>{{const b=await chromium.launch({{args:["--allow-file-access-from-files"]}});const p=await b.newPage({{viewport:{{width:1080,height:1920}}}});await p.goto("file://{P}");await p.waitForTimeout(500);await p.screenshot({{path:"{sys.argv[1]}"}});await b.close()}})()'
+subprocess.run(["node", "-e", js], check=True)
