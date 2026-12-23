@@ -186,6 +186,97 @@
  ],
  "made": [
   {
+   "title": "Most Premier League club trophies: Man United, Arsenal, Liverpool, Chelsea, Tottenham, Man City (season by season, 1992 to 2026/27)",
+   "len": "40 s",
+   "video": "clips/b-race-en-trophies.mp4",
+   "thumb": "img/b-race-en-trophies.jpg",
+   "tag": "Race"
+  },
+  {
+   "title": "Most Serie A club trophies: Juventus, AC Milan, Inter, Napoli, Roma (season by season, 1992 to 2026/27)",
+   "len": "40 s",
+   "video": "clips/b-race-it-trophies.mp4",
+   "thumb": "img/b-race-it-trophies.jpg",
+   "tag": "Race"
+  },
+  {
+   "title": "Most La Liga club trophies: Real Madrid, Barcelona, Atlético Madrid, Valencia, Sevilla (season by season, 1992 to 2026/27)",
+   "len": "40 s",
+   "video": "clips/b-race-es-trophies.mp4",
+   "thumb": "img/b-race-es-trophies.jpg",
+   "tag": "Race"
+  },
+  {
+   "title": "Most Bundesliga club trophies: Bayern, Dortmund, Werder Bremen, Schalke, Hamburg (season by season, 1992 to 2026/27)",
+   "len": "40 s",
+   "video": "clips/b-race-de-trophies.mp4",
+   "thumb": "img/b-race-de-trophies.jpg",
+   "tag": "Race"
+  },
+  {
+   "title": "Most Serie A goals: Juventus, AC Milan, Inter, Napoli, Roma (season by season, 1992 to 2026/27)",
+   "len": "40 s",
+   "video": "clips/b-race-it-goals.mp4",
+   "thumb": "img/b-race-it-goals.jpg",
+   "tag": "Race"
+  },
+  {
+   "title": "Most La Liga goals: Real Madrid, Barcelona, Atlético Madrid, Valencia, Sevilla (season by season, 1992 to 2026/27)",
+   "len": "40 s",
+   "video": "clips/b-race-es-goals.mp4",
+   "thumb": "img/b-race-es-goals.jpg",
+   "tag": "Race"
+  },
+  {
+   "title": "Most Bundesliga goals: Bayern, Dortmund, Werder Bremen, Schalke, Hamburg (season by season, 1992 to 2026/27)",
+   "len": "40 s",
+   "video": "clips/b-race-de-goals.mp4",
+   "thumb": "img/b-race-de-goals.jpg",
+   "tag": "Race"
+  },
+  {
+   "title": "Most Serie A points: Juventus, AC Milan, Inter, Napoli, Roma (season by season, 1992 to 2026/27)",
+   "len": "40 s",
+   "video": "clips/b-race-it-points.mp4",
+   "thumb": "img/b-race-it-points.jpg",
+   "tag": "Race"
+  },
+  {
+   "title": "Most La Liga points: Real Madrid, Barcelona, Atlético Madrid, Valencia, Sevilla (season by season, 1992 to 2026/27)",
+   "len": "40 s",
+   "video": "clips/b-race-es-points.mp4",
+   "thumb": "img/b-race-es-points.jpg",
+   "tag": "Race"
+  },
+  {
+   "title": "Most Bundesliga points: Bayern, Dortmund, Werder Bremen, Schalke, Hamburg (season by season, 1992 to 2026/27)",
+   "len": "40 s",
+   "video": "clips/b-race-de-points.mp4",
+   "thumb": "img/b-race-de-points.jpg",
+   "tag": "Race"
+  },
+  {
+   "title": "Most Serie A red cards: Juventus, AC Milan, Inter, Napoli, Roma (season by season, 2005 to 2026/27)",
+   "len": "26 s",
+   "video": "clips/b-race-it-reds.mp4",
+   "thumb": "img/b-race-it-reds.jpg",
+   "tag": "Race"
+  },
+  {
+   "title": "Most La Liga red cards: Real Madrid, Barcelona, Atlético Madrid, Valencia, Sevilla (season by season, 2005 to 2026/27)",
+   "len": "26 s",
+   "video": "clips/b-race-es-reds.mp4",
+   "thumb": "img/b-race-es-reds.jpg",
+   "tag": "Race"
+  },
+  {
+   "title": "Most Bundesliga red cards: Bayern, Dortmund, Werder Bremen, Schalke, Hamburg (season by season, 2005 to 2026/27)",
+   "len": "26 s",
+   "video": "clips/b-race-de-reds.mp4",
+   "thumb": "img/b-race-de-reds.jpg",
+   "tag": "Race"
+  },
+  {
    "title": "Most Premier League red cards: the big six, 1992 to 2026/27",
    "len": "40 s",
    "video": "clips/b-red-cards.mp4",
@@ -1162,6 +1253,86 @@
   }
  ],
  "types": [
+  {
+   "name": "Race, season by season",
+   "line": "Clubs climb the rows as each season’s goals, points, cards or trophies fly in. Winner at the end",
+   "subs": [
+    {
+     "name": "Goals",
+     "built": [
+      "Serie A",
+      "La Liga",
+      "Bundesliga"
+     ],
+     "todo": [],
+     "videos": [
+      "clips/b-race-it-goals.mp4",
+      "clips/b-race-es-goals.mp4",
+      "clips/b-race-de-goals.mp4"
+     ]
+    },
+    {
+     "name": "Points",
+     "built": [
+      "Premier League (older, slower version)",
+      "Serie A",
+      "La Liga",
+      "Bundesliga"
+     ],
+     "todo": [],
+     "videos": [
+      "clips/b-ptspl.mp4",
+      "clips/b-race-it-points.mp4",
+      "clips/b-race-es-points.mp4",
+      "clips/b-race-de-points.mp4"
+     ]
+    },
+    {
+     "name": "Red cards",
+     "built": [
+      "Premier League",
+      "Serie A",
+      "La Liga",
+      "Bundesliga"
+     ],
+     "todo": [],
+     "videos": [
+      "clips/b-red-cards.mp4",
+      "clips/b-race-it-reds.mp4",
+      "clips/b-race-es-reds.mp4",
+      "clips/b-race-de-reds.mp4"
+     ]
+    },
+    {
+     "name": "Trophies",
+     "built": [
+      "Premier League",
+      "Serie A",
+      "La Liga",
+      "Bundesliga"
+     ],
+     "todo": [],
+     "videos": [
+      "clips/b-race-en-trophies.mp4",
+      "clips/b-race-it-trophies.mp4",
+      "clips/b-race-es-trophies.mp4",
+      "clips/b-race-de-trophies.mp4"
+     ]
+    },
+    {
+     "name": "Champions League wins",
+     "built": [
+      "Real Madrid, Bayern, Barcelona, Man United, Liverpool",
+      "English clubs"
+     ],
+     "todo": [],
+     "videos": [
+      "clips/b-clwins-A.mp4",
+      "clips/b-clwins-B.mp4"
+     ]
+    }
+   ]
+  },
   {
    "name": "Winners every year",
    "line": "A list of winners with trophy and badge",

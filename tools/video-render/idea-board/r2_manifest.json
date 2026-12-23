@@ -2410,5 +2410,161 @@
   "bytes": 331715,
   "sha256": "73d6ebcfea667ccd",
   "ok": true
+ },
+ "board/b-race-de-goals.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-race-de-goals-89f096.mp4",
+  "bytes": 18623652,
+  "sha256": "09b7dd8ea8e53fc7",
+  "ok": true
+ },
+ "board/b-race-de-points.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-race-de-points-02c3e8.mp4",
+  "bytes": 18812109,
+  "sha256": "09874566e0e71dbd",
+  "ok": true
+ },
+ "board/b-race-de-reds.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-race-de-reds-87f692.mp4",
+  "bytes": 10188638,
+  "sha256": "f04412f24de53320",
+  "ok": true
+ },
+ "board/b-race-es-goals.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-race-es-goals-19b5df.mp4",
+  "bytes": 19200567,
+  "sha256": "70ac64a2b7956759",
+  "ok": true
+ },
+ "board/b-race-es-points.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-race-es-points-24f3b5.mp4",
+  "bytes": 19277496,
+  "sha256": "d0985d31f57b0a86",
+  "ok": true
+ },
+ "board/b-race-es-reds.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-race-es-reds-47ab66.mp4",
+  "bytes": 12364087,
+  "sha256": "5c6f3ec2d6b8cc71",
+  "ok": true
+ },
+ "board/b-race-it-goals.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-race-it-goals-64b0cc.mp4",
+  "bytes": 18982995,
+  "sha256": "8aa6b6b6faff3f15",
+  "ok": true
+ },
+ "board/b-race-it-points.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-race-it-points-0650a9.mp4",
+  "bytes": 18193747,
+  "sha256": "d8ad772a3a7d799c",
+  "ok": true
+ },
+ "board/b-race-it-reds.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-race-it-reds-e49c61.mp4",
+  "bytes": 10752438,
+  "sha256": "1d63bafe909b3d7f",
+  "ok": true
+ },
+ "thumbnails/board/b-race-de-goals.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-race-de-goals-30ad88.jpg",
+  "bytes": 294658,
+  "sha256": "3e8c523635b92048",
+  "ok": true
+ },
+ "thumbnails/board/b-race-de-points.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-race-de-points-054665.jpg",
+  "bytes": 294194,
+  "sha256": "94bc1f22f751409c",
+  "ok": true
+ },
+ "thumbnails/board/b-race-de-reds.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-race-de-reds-b06bb9.jpg",
+  "bytes": 299494,
+  "sha256": "85a902fab74c1319",
+  "ok": true
+ },
+ "thumbnails/board/b-race-es-goals.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-race-es-goals-a110ae.jpg",
+  "bytes": 277457,
+  "sha256": "2eb537015df9a85a",
+  "ok": true
+ },
+ "thumbnails/board/b-race-es-points.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-race-es-points-6b9e1a.jpg",
+  "bytes": 276964,
+  "sha256": "4b0e33226907dbd5",
+  "ok": true
+ },
+ "thumbnails/board/b-race-es-reds.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-race-es-reds-c3234b.jpg",
+  "bytes": 282273,
+  "sha256": "e40d2bcbde6c98e0",
+  "ok": true
+ },
+ "thumbnails/board/b-race-it-goals.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-race-it-goals-80dc5d.jpg",
+  "bytes": 271682,
+  "sha256": "8e88edccbc5d905b",
+  "ok": true
+ },
+ "thumbnails/board/b-race-it-points.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-race-it-points-8a3044.jpg",
+  "bytes": 271223,
+  "sha256": "afdabc2e9363cb48",
+  "ok": true
+ },
+ "thumbnails/board/b-race-it-reds.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-race-it-reds-38c576.jpg",
+  "bytes": 276564,
+  "sha256": "082653e6a132c561",
+  "ok": true
+ },
+ "board/b-race-de-trophies.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-race-de-trophies-2d0261.mp4",
+  "bytes": 11996441,
+  "sha256": "6b05e40623a82434",
+  "ok": true
+ },
+ "board/b-race-en-trophies.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-race-en-trophies-4fbca3.mp4",
+  "bytes": 13377996,
+  "sha256": "18ab9132589fb444",
+  "ok": true
+ },
+ "board/b-race-es-trophies.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-race-es-trophies-7e8545.mp4",
+  "bytes": 13086778,
+  "sha256": "f2a10fb999417338",
+  "ok": true
+ },
+ "board/b-race-it-trophies.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-race-it-trophies-da4280.mp4",
+  "bytes": 10525171,
+  "sha256": "c4fb31aff4f2617f",
+  "ok": true
+ },
+ "thumbnails/board/b-race-de-trophies.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-race-de-trophies-8e41eb.jpg",
+  "bytes": 307749,
+  "sha256": "4a8a4b5a9334f021",
+  "ok": true
+ },
+ "thumbnails/board/b-race-en-trophies.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-race-en-trophies-59c4df.jpg",
+  "bytes": 334594,
+  "sha256": "55697d23bafdceb4",
+  "ok": true
+ },
+ "thumbnails/board/b-race-es-trophies.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-race-es-trophies-a04d85.jpg",
+  "bytes": 282833,
+  "sha256": "2e375e719c8d7206",
+  "ok": true
+ },
+ "thumbnails/board/b-race-it-trophies.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-race-it-trophies-124fe2.jpg",
+  "bytes": 279180,
+  "sha256": "abd6c5c98db4a38b",
+  "ok": true
  }
 }
