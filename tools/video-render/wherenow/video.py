@@ -33,6 +33,9 @@ def put(f,l,a=1):
     q=l[1]*a;return f*(1-q)+l[0]*q
 CV=np.array([13.2,13.9,14.7,15.3,15.9,16.2,16.8,17.5,17.7,18.1,18.4,18.7,19.1,19.3,19.4,19.4,19.7,19.7,19.7,19.7,19.4,19.4,19.3,19.1,18.7,18.4,18.2,17.7,17.3,17.0,16.5,16.2,15.6,15.0,14.3,13.5])/100
 CX=np.concatenate([[0],np.cumsum(CV)/3]);CT=np.arange(len(CX))/3
+# the camera moves from the very first frame (startRate of the normal speed under the title, then up to speed) and stops at panEnd
+_t=np.arange(0,T+1,1/300);_e=np.clip((_t-D.get('titleHold',.9))/.9,0,1);_e=_e*_e*(3-2*_e);_a=D.get('startRate',.75);_u=_t<=D['panEnd']
+RT=(CT[-1]-_a*(1-_e[_u]).sum()/300)/(_e[_u].sum()/300);TAU=np.concatenate([[0],np.cumsum((_a*(1-_e)+RT*_e)/300)[:-1]]);print('camera rate',round(float(RT),3))
 done=set()
 def stamp(c,p,g,al=1.):                      # the big badge, g = size (1 = settled), always behind whoever stands in front
     if not p['bdg'] or g<=0:return
@@ -55,10 +58,10 @@ def frame(t):
             if u<.066:kit=p['kit']*0;w=1.
             else:k=np.clip((u-.066)/.16,0,1);w=(1-k)*.72;kit=p['kit']+(p['full']-p['kit'])*np.clip((u-.16)/.14,0,1)
             r=c[p['s']]+kit;c[p['s']]=r+(255-r)*p['m']*w;stamp(c,p,pop(u))
-    # camera: speeds measured off the original (screens per second, every 1/3 s), holds still under the title
-    x=(D['pan'][0]+np.interp(t-D['panStart'],CT,CX)*ZH*9/16)*4*sc
+    # camera: speeds measured off the original (screens per second, every 1/3 s), never still until the end
+    x=(D['pan'][0]+np.interp(np.interp(t,_t,TAU),CT,CX)*ZH*9/16)*4*sc
     f=cv2.warpAffine(c,np.float32([[1,0,-x],[0,1,-D.get('cropY',0)*4*sc]]),(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
-    if t<D['titleEnd']:f=put(f*(1-grad),TI)
+    if t<D['titleEnd']:q=np.clip((D['titleEnd']-t)/(D['titleEnd']-D['titleHold']),0,1);f=put(f*(1-grad*q),TI,q)   # fades out over the moving picture
     if t>D['endAt']:f=put(f,PI,min(1,(t-D['endAt'])/.16))
     return np.clip(put(f,LO),0,255).astype(np.uint8)
 def sound(o):
