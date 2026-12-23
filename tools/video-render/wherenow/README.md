@@ -8,3 +8,10 @@ Work folder: `.recordings/wherenow/` (photo, models, badges, masks: never in git
 5. `video.py chelsea21.json`: timing copied from the Liverpool 2019 video (13.57 s, first change 0.8 s, one every 1.12 s, title on the first 8 frames only).
 6. `realshirt.py <k>`: fits a front-on photo of the real shirt onto a player (free, no AI). List him in `real` in the json. Matching points are set by hand per shirt.
 Camera speed in `video.py` (CV) is measured off the Liverpool original; `cropH` 540 gives the same distance travelled.
+
+## Real kits, free (replaces realshirt.py and Higgsfield)
+FLUX.2 klein 4B (Apache 2.0, free for business use) runs on this container's CPU: about 60 s a step, 4 steps, about 5 min a player. Work folder `.recordings/openedit/`.
+- Setup: venv with `torch` (cpu wheel), `diffusers`, `transformers`, `accelerate`; `klein_download.py` gets about 16 GB. The CPU must have amx_bf16 (the GGUF/stable-diffusion.cpp route took 14.5 min a step).
+- `in/<k>.png` = 768x1008 crop around the player (from up.png), `in/kit_<k>.png` = front-on photo of the real shirt. Prompt in `klein_prompts.json`. `klein.py enc`, then `klein.py gen <k> <k> kit_<k> 768 1008 7`.
+- It may change other people too, so only the kit is used: `aikit.py` lines it up and joins it in; `person.py` outlines the man in the edit. Faces stay from the photo.
+- `mun_clean.py`, `fen_clean.py`, `mun_logo.py`: small joins for this photo. full/fen_real.png already includes Mount's new kit behind him.
