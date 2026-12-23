@@ -75,22 +75,17 @@ def frame(t):
     if t<D['titleEnd']:q=np.clip((D['titleEnd']-t)/(D['titleEnd']-D['titleHold']),0,1);f=put(f*(1-grad*q),TI,q)   # fades out over the moving picture
     if t>D['endAt']:f=put(f,PI,min(1,(t-D['endAt'])/.16))
     return np.clip(put(f,LO),0,255).astype(np.uint8)
+TR=D.get('trim',[0,0]);F0,F1=round(TR[0]*FPS),int(T*FPS)-round(TR[1]*FPS)      # seconds cut off the start and the end
 def sound(o):
-    sr=44100;n=int(T*sr);x=np.zeros((n,2));r=np.random.RandomState(3);ts=np.arange(int(1.05*sr))/sr
-    for i,p in enumerate(PL):
-        nz=r.randn(len(ts));hi=nz-np.convolve(nz,np.ones(24)/24,'same')
-        kick=np.sin(2*np.pi*(52*ts+34*(1-np.exp(-ts*28))/28*3))*np.exp(-ts*7)*.95
-        snap=hi*np.exp(-ts*38)*.32;fz=392*2**([0,2,4,7,9,7,4,2,4,7,12][i%11]/12)
-        bell=sum(np.sin(2*np.pi*fz*m*ts)*np.exp(-ts*(4+m))*a for m,a in((1,.20),(2,.10),(3.01,.05)))
-        h=np.stack([kick+snap+bell,kick+snap*.8+np.roll(bell,300)],1);a=int(p['t']*sr);z=min(len(h),n-a);x[a:a+z]+=h[:z]
-        m=int(.16*sr);wsh=np.convolve(r.randn(m),np.ones(12)/12,'same')*np.linspace(0,1,m)**2*.35;x[a-m:a]+=wsh[:,None]
-    a=int(D['endAt']*sr);u=np.arange(int(.9*sr))/sr;c=sum(np.sin(2*np.pi*q*u)*np.exp(-u*5)*.16 for q in(784,988,1175));z=min(len(c),n-a);x[a:a+z]+=c[:z,None]
-    x[-6000:]*=np.linspace(1,0,6000)[:,None];x/=np.abs(x).max()/.9
+    import sound as SN
+    sr=SN.SR;x=SN.make([np.ceil(p['t']*FPS-1e-6)/FPS-F0/FPS for p in PL],D['endAt']-F0/FPS,int((F1-F0)/FPS*sr))
     w=wave.open(o,'wb');w.setnchannels(2);w.setsampwidth(2);w.setframerate(sr);w.writeframes((x*32767).astype(np.int16).tobytes());w.close()
 if ST:
     for t in ST:cv2.imwrite(f'st_{t:05.2f}.jpg',frame(t))
 else:
     o=D['out'];sound(o+'.wav')
-    p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r','30','-i','-','-i',o+'.wav','-af','loudnorm=I=-14:TP=-1.5,volume=-1.5dB','-ar','44100','-c:v','libx264','-crf','17','-preset','veryfast','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',o],stdin=subprocess.PIPE)
-    for i in range(int(T*FPS)):p.stdin.write(frame(i/FPS).tobytes())
+    p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r','30','-i','-','-i',o+'.wav','-ar','44100','-c:v','libx264','-crf','17','-preset','veryfast','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',o],stdin=subprocess.PIPE)
+    for i in range(F1):
+        f=frame(i/FPS)
+        if i>=F0:p.stdin.write(f.tobytes())
     p.stdin.close();p.wait();print('OK',o)
