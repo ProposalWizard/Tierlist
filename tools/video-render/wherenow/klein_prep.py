@@ -1,0 +1,19 @@
+import cv2,json,numpy as np
+u=cv2.imread('../wherenow/up.png');rd=lambda n:cv2.imread('kits/'+n)
+C=dict(rma=(240,85),flu=(355,90),cry=(425,160),ahl=(495,62),fla=(550,165),ars=(612,85),sje=(690,130))
+fit=lambda a,m=640:cv2.resize(a,(int(round(a.shape[1]*m/max(a.shape[:2])/16))*16,int(round(a.shape[0]*m/max(a.shape[:2])/16))*16),interpolation=cv2.INTER_AREA)
+a=rd('ahl_1.jpg');q=rd('sje_gngzpnnztv9lmz9wp2w8.png')
+K=dict(rma=rd('rma_04.jpg')[80:1950,250:1750],flu=rd('flu_1.jpg')[60:640,60:500],cry=rd('cry_2.jpg')[110:1010,280:860],ahl=a[:,500:1000],fla=rd('fla_4.jpg'),ars=rd('ars_4.jpg')[60:1960,250:1750],sje=q[560:1350,1000:1760])
+S=[]
+for k,(x,y) in C.items():
+    s=cv2.resize(u[y*4:(y+250)*4,x*4:(x+190)*4],(768,1008),interpolation=3);cv2.imwrite(f'in/{k}.png',s);z=fit(K[k]);cv2.imwrite(f'in/kit_{k}.png',z);S.append(np.vstack([cv2.resize(s,(340,446)),cv2.copyMakeBorder(cv2.resize(z,(min(340,int(z.shape[1]*340/z.shape[0])),340)),0,0,0,340-min(340,int(z.shape[1]*340/z.shape[0])),cv2.BORDER_CONSTANT)]))
+cv2.imwrite('in/sheet.jpg',np.hstack(S));json.dump({k:[x,y,x+190,y+250] for k,(x,y) in C.items()},open('crops.json','w'))
+r=" The kit fits his body naturally, with real folds and the same daylight as the photo. Everyone else keeps their own kit. Keep every face, hair, hand, pose, the framing and the background exactly the same. Realistic photo."
+json.dump({
+"rma":"Edit image 1: replace the blue shirt of the man wearing the black face mask in the back row with the white Real Madrid football shirt from image 2: dark green round collar and dark green sleeve cuffs, dark green adidas logo, Real Madrid crest, dark green text Emirates FLY BETTER, pink stripes on the shoulders."+r,
+"flu":"Edit image 1: replace the blue shirt of the short dark haired man standing in the middle of the back row with the maroon and green vertically striped Fluminense football shirt from image 2: white V collar, thin white lines between the stripes, white Puma logo, Fluminense crest, white SUPERBET text."+r,
+"cry":"Edit image 1: replace the blue kit of the man with swept back dark hair and a short beard in the middle of the front row with the white Crystal Palace football shirt from image 2: one diagonal red and blue striped sash, blue Temporal text and logo, round club crest, red and blue lines on the shoulders, short sleeves. Also replace his blue shorts with plain white shorts."+r,
+"ahl":"Edit image 1: replace the bright lime green goalkeeper shirt of the tall man in the back row holding a white towel with the dark green Al-Ahli football shirt from image 2: tonal pattern, white round collar, white adidas logo, club crest, white round sponsor logo. The white towel stays over his shoulder. Also replace his green shorts with dark green shorts."+r,
+"fla":"Edit image 1: replace the blue kit of the man with short dark hair and a beard in the middle of the front row with the red and black horizontally striped Flamengo football shirt from image 2: black polo collar with red trim, wide red and black horizontal bands, white adidas logo, white CRF crest, short black sleeves. Also replace his blue shorts with plain white shorts."+r,
+"ars":"Edit image 1: replace the blue shirt of the tall man with floppy dark hair in the back row with the red Arsenal football shirt from image 2: red body, white sleeves, white text Emirates FLY BETTER, white adidas logo, white Arsenal crest."+r,
+"sje":"Edit image 1: replace the blue kit of the blond man standing on the right with the blue and black San Jose Earthquakes football shirt from image 2: blue graphic print, black shoulders and short black sleeves, light blue stripes on the shoulders, white adidas logo, Quakes crest, white El Camino Health text and logo. Also replace his blue shorts with plain black shorts."+r},open('prompts.json','w'))

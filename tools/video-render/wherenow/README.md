@@ -15,3 +15,6 @@ FLUX.2 klein 4B (Apache 2.0, free for business use) runs on this container's CPU
 - `in/<k>.png` = 768x1008 crop around the player (from up.png), `in/kit_<k>.png` = front-on photo of the real shirt. Prompt in `klein_prompts.json`. `klein.py enc`, then `klein.py gen <k> <k> kit_<k> 768 1008 7`.
 - It may change other people too, so only the kit is used: `aikit.py` lines it up and joins it in; `person.py` outlines the man in the edit. Faces stay from the photo.
 - `mun_clean.py`, `fen_clean.py`, `mun_logo.py`: small joins for this photo. full/fen_real.png already includes Mount's new kit behind him.
+- Whole team: `klein_prep.py` (crops, kit pictures, prompts), `klein.py enc`, `klein_batch.py 7 <players>` (3.5 min each), then `aikit.py` + `person.py` per player, `fen_clean.py`, `dress.py`, `video.py chelsea21.json`.
+- `dress.py` dresses players left to right; every `full/<k>_real.png` includes everyone before it, and `video.py` plays the difference.
+- Mendy wears Al-Ahli's 2026/27 HOME shirt: no photo of the goalkeeper one was found. Sock colours are not checked.

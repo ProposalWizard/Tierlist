@@ -4,10 +4,10 @@ from PIL import Image,ImageDraw,ImageFont
 D=json.load(open(sys.argv[1]));ST=[float(x) for x in sys.argv[2].split(',')] if len(sys.argv)>2 else None
 R='/home/user/Tierlist/';W,H,FPS=1080,1920,30;T=D.get('len',13.57);ZH=D.get('cropH',630);sc=H/(ZH*4)   # cropH = how many source-photo pixels tall the picture is (smaller = zoomed in)
 rs=lambda a:cv2.resize(a,None,fx=sc,fy=sc,interpolation=cv2.INTER_AREA)
-base=rs(cv2.imread('up.png')).astype(np.float32);PL=[]
+base=rs(cv2.imread('up.png')).astype(np.float32);PL=[];last=base   # real pictures build on each other (dress.py), so each one is measured against the one before
 for i,k in enumerate(D['order']):
     r=k in D.get('real',[])   # real = players wearing a photo of the real shirt (it has its own badge)
-    a=rs(cv2.imread(f'full/{k}_real.png' if r else f'full/{k}.png')).astype(np.float32)-base;b=a if r else rs(cv2.imread(f'full/{k}_b.png')).astype(np.float32)-base
+    now=rs(cv2.imread(f'full/{k}_real.png' if r else f'full/{k}.png')).astype(np.float32);a=now-(last if r else base);last=now if r else last;b=a if r else rs(cv2.imread(f'full/{k}_b.png')).astype(np.float32)-base
     m=rs(cv2.imread(f'mask/{k}_all.png',0)).astype(np.float32)/255
     ys,xs=np.where((np.abs(b).max(2)>1)|(m>.01));bx=(ys.min(),ys.max()+1,xs.min(),xs.max()+1);s=np.s_[bx[0]:bx[1],bx[2]:bx[3]]
     PL.append(dict(t=D['t0']+i*D['gap'],s=s,kit=a[s],full=b[s],m=m[s][...,None]))
