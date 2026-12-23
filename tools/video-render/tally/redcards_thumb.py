@@ -8,6 +8,6 @@ open(P, "w").write(f'''<html><head><meta charset="utf-8"></head><body style="mar
 <div style="position:absolute;top:150px;width:100%;text-align:center;font-weight:900;font-size:150px;line-height:140px;letter-spacing:-5px;text-shadow:0 8px 30px rgba(0,0,0,.45)">MOST<br><span style="color:#ffd65a">PREMIER<br>LEAGUE</span><br>RED CARDS</div>
 {card(80, 118, -14, 165)}{card(882, 118, 14, 165)}{tiles}
 <div style="position:absolute;top:1450px;width:100%;text-align:center;font-weight:900;font-size:80px;line-height:84px;letter-spacing:-2px;text-shadow:0 4px 20px rgba(0,0,0,.5)">EVERY SEASON<br><span style="color:#5cf0c4">1992 – 2026</span></div>
-<div style="position:absolute;bottom:90px;width:100%;text-align:center;font-weight:900;font-style:italic;font-size:44px;letter-spacing:7px;opacity:.9">KNOWITBALL</div></div></body></html>''')
+<img src="file://{H}/../batch/ucl/brand.png" style="position:absolute;top:1700px;left:50%;height:100px;transform:translateX(-50%)"></div></body></html>''')
 js = f'const {{chromium}}=require("/opt/node-tools/node_modules/playwright");(async()=>{{const b=await chromium.launch({{args:["--allow-file-access-from-files"]}});const p=await b.newPage({{viewport:{{width:1080,height:1920}}}});await p.goto("file://{P}");await p.waitForTimeout(500);await p.screenshot({{path:"{sys.argv[1]}"}});await b.close()}})()'
 subprocess.run(["node", "-e", js], check=True)

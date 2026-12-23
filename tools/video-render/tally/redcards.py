@@ -24,7 +24,8 @@ def data():
     g = Image.new("RGBA", im.size, (0, 0, 0, 0)); ImageDraw.Draw(g).polygon([(0, 0), (w * S * .62, 0), (w * S * .22, h * S), (0, h * S)], fill=(255, 255, 255, 34)); g.putalpha(Image.fromarray(np.minimum(np.array(g)[..., 3], np.array(m)))); im.alpha_composite(g)
     ImageDraw.Draw(im).rounded_rectangle([9 * S, 9 * S, (w - 9) * S, (h - 9) * S], 27 * S, outline=(255, 240, 240, 255), width=11 * S); os.makedirs(W + "/t", exist_ok=True); im.resize((w, h), Image.LANCZOS).save(W + "/t/redcard.png")
     d = json.load(open(H + "/data_pl_clubs.json")); assert tuple(k["code"] for k in d["clubs"]) and {k["code"] for k in d["clubs"]} == set(C)
-    d.update(title="MOST PREMIER LEAGUE RED CARDS", trophyDir=W + "/t", barMax=112, barW=250, barMin=165, holdFrom="ARS", fan=132, nameSize=48, source="Red cards per season: Premier League official stats, 1992–93 to 21 December 2026.",
+    d.update(title="MOST PREMIER LEAGUE RED CARDS", trophyDir=W + "/t", barMax=112, barW=250, barMin=165, holdFrom="ARS", fan=132, nameSize=48, source="", brand=os.path.abspath(H + "/../batch/ucl/brand.png"), brandH=104, outro=1.2, winSpeed=2.2,   # the real logo; the winner screen lasts 1.2 s (Mikey, 23 Dec 2026)
+            
              steps=[dict(name=f"{y}–{(y + 1) % 100:02d}", img="redcard", counts=dict(zip(C, v)), club={}, sp=FAST if y < max(R) else 1) for y, v in R.items()])
     for k in d["clubs"]: k["name"] = k["name"].replace("Manchester United", "Man United")   # the long name touched the screen edge
     json.dump(d, open(H + "/data_redcards.json", "w"), ensure_ascii=False); print({c: sum(v[i] for v in R.values()) for i, c in enumerate(C)}, len(R), "seasons")
@@ -48,9 +49,9 @@ def sound(evp, out):
     for e in sorted(ev["events"], key=lambda e: e["t"]):
         if e["t"] - last >= .06: add(e["t"], slap(e["j"]), .5); last = e["t"]
     add(.15, whistle(.38), .16)
-    t0 = ev["start"]; add(t0, whistle(.16), .16); add(t0 + .24, whistle(.16), .16); add(t0 + .48, whistle(.7), .18)
-    n = int(2.6 * sr); t = np.arange(n) / sr; b, c = butter(2, [400 / (sr / 2), 3500 / (sr / 2)], "band"); add(t0 + .3, lfilter(b, c, rs.randn(n)) * np.minimum(1, t / .25) * np.exp(-np.maximum(0, t - 1) * 1.6), .14)
-    x = mus + s[:, None]; F = int(1.2 * sr); x[-F:] *= np.linspace(1, 0, F)[:, None]; x /= np.abs(x).max() / .9
+    t0 = ev["start"]; add(t0, whistle(.11), .16); add(t0 + .17, whistle(.11), .16); add(t0 + .34, whistle(.5), .18)
+    n = int(2.6 * sr); t = np.arange(n) / sr; b, c = butter(2, [400 / (sr / 2), 3500 / (sr / 2)], "band"); add(t0, lfilter(b, c, rs.randn(n)) * np.minimum(1, t / .25) * np.exp(-np.maximum(0, t - 1) * 1.6), .14)
+    x = mus + s[:, None]; F = int(.35 * sr); x[-F:] *= np.linspace(1, 0, F)[:, None]; x /= np.abs(x).max() / .9
     tmp = out + ".raw.wav"; w = wave.open(tmp, "wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(sr); w.writeframes((x * 32767).astype(np.int16).tobytes()); w.close()
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-af", "loudnorm=I=-14:TP=-1.5", "-ar", "44100", out], check=True); os.remove(tmp)
 data() if sys.argv[1] == "data" else sound(*sys.argv[2:4])
