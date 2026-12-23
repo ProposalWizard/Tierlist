@@ -2399,16 +2399,16 @@
   "sha256": "e109be823add6c67",
   "ok": true
  },
- "thumbnails/board/b-red-cards.jpg": {
-  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-red-cards-465e9d.jpg",
-  "bytes": 320824,
-  "sha256": "76347867c25e2b33",
+ "board/b-red-cards.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-red-cards-d4f6ad.mp4",
+  "bytes": 20202827,
+  "sha256": "f31d19f018f8a674",
   "ok": true
  },
- "board/b-red-cards.mp4": {
-  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-red-cards-07d6fd.mp4",
-  "bytes": 19558632,
-  "sha256": "a10cb0698386aaa0",
+ "thumbnails/board/b-red-cards.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-red-cards-f7fa43.jpg",
+  "bytes": 322494,
+  "sha256": "7fd4c4be7a8214fd",
   "ok": true
  }
 }

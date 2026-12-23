@@ -21,9 +21,9 @@ def data():
     for c, (p, q) in enumerate(((255, 196), (52, 8), (52, 22))): a[..., c] = (p + (q - p) * k).astype(np.uint8)
     m = Image.new("L", im.size, 0); ImageDraw.Draw(m).rounded_rectangle([6 * S, 6 * S, (w - 6) * S, (h - 6) * S], 30 * S, fill=255); a[..., 3] = np.array(m); im = Image.fromarray(a)
     g = Image.new("RGBA", im.size, (0, 0, 0, 0)); ImageDraw.Draw(g).polygon([(0, 0), (w * S * .62, 0), (w * S * .22, h * S), (0, h * S)], fill=(255, 255, 255, 34)); g.putalpha(Image.fromarray(np.minimum(np.array(g)[..., 3], np.array(m)))); im.alpha_composite(g)
-    ImageDraw.Draw(im).rounded_rectangle([9 * S, 9 * S, (w - 9) * S, (h - 9) * S], 27 * S, outline=(255, 235, 235, 235), width=6 * S); os.makedirs(W + "/t", exist_ok=True); im.resize((w, h), Image.LANCZOS).save(W + "/t/redcard.png")
+    ImageDraw.Draw(im).rounded_rectangle([9 * S, 9 * S, (w - 9) * S, (h - 9) * S], 27 * S, outline=(255, 240, 240, 255), width=11 * S); os.makedirs(W + "/t", exist_ok=True); im.resize((w, h), Image.LANCZOS).save(W + "/t/redcard.png")
     d = json.load(open(H + "/data_pl_clubs.json")); assert tuple(k["code"] for k in d["clubs"]) and {k["code"] for k in d["clubs"]} == set(C)
-    d.update(title="MOST PREMIER LEAGUE RED CARDS", trophyDir=W + "/t", barMax=112, holdFrom="ARS", tmax=100, source="Red cards per season: Premier League official stats, 1992–93 to 2025–26.",
+    d.update(title="MOST PREMIER LEAGUE RED CARDS", trophyDir=W + "/t", barMax=112, barW=250, barMin=165, holdFrom="ARS", fan=132, nameSize=48, source="Red cards per season: Premier League official stats, 1992–93 to 2025–26.",
              steps=[dict(name=f"{y}–{(y + 1) % 100:02d}", img="redcard", counts=dict(zip(C, v)), club={}, sp=FAST if y < 2021 else 1) for y, v in R.items()])
     for k in d["clubs"]: k["name"] = k["name"].replace("Manchester United", "Man United")   # the long name touched the screen edge
     json.dump(d, open(H + "/data_redcards.json", "w"), ensure_ascii=False); print({c: sum(v[i] for v in R.values()) for i, c in enumerate(C)}, len(R), "seasons")
