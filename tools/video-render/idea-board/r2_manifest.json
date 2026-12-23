@@ -2567,16 +2567,16 @@
   "sha256": "abd6c5c98db4a38b",
   "ok": true
  },
- "thumbnails/board/b-now-chelsea21.jpg": {
-  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-now-chelsea21-bc1ea2.jpg",
-  "bytes": 398712,
-  "sha256": "d212b3d11453fc4c",
-  "ok": true
- },
  "board/b-now-chelsea21.mp4": {
   "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-now-chelsea21-11b9b0.mp4",
   "bytes": 6144076,
   "sha256": "bf23480437aaa9ec",
+  "ok": true
+ },
+ "thumbnails/board/b-now-chelsea21.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-now-chelsea21-23329e.jpg",
+  "bytes": 430823,
+  "sha256": "4bacebd1aff02662",
   "ok": true
  }
 }
