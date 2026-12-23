@@ -11,8 +11,9 @@ R = {1992:(0,1,2,2,1,1),1993:(2,1,1,2,1,0),1994:(3,4,1,3,3,4),1995:(3,2,0,3,0,5)
      2009:(4,1,5,5,1,2),2010:(3,6,2,1,2,5),2011:(1,4,5,4,3,5),2012:(1,5,2,3,2,3),2013:(3,4,1,3,4,1),2014:(5,2,3,4,4,2),2015:(1,4,3,5,0,0),2016:(2,3,0,0,0,4),
      2017:(1,2,1,4,2,2),2018:(4,2,2,0,3,1),2019:(0,5,1,0,3,4),2020:(1,5,0,3,2,2),
      2021:(2,4,1,1,1,1),   # City 1 (Laporte v Palace); the team total says 2, the match events and players say 1
-     2022:(2,0,1,3,3,1),2023:(1,2,5,4,4,2),2024:(3,6,3,2,1,2),2025:(3,0,1,8,4,0)}
-FAST = 1.7   # seasons before the last five run this much quicker (Mikey, 23 Dec 2026); the last five keep the goals video's speed
+     2022:(2,0,1,3,3,1),2023:(1,2,5,4,4,2),2024:(3,6,3,2,1,2),2025:(3,0,1,8,4,0),
+     2026:(2,0,2,1,1,1)}   # 2026-27 SO FAR: 16 games each, to 21 Dec 2026, both sources agree. Yoro + Martinez, Barcola + Gravenberch, Palmer, Bentancur, Foden
+FAST = 1.7   # every season but the last runs this much quicker (Mikey, 23 Dec 2026); the last keeps the goals video's speed
 C = ("MUN", "ARS", "LIV", "CHE", "TOT", "MCI")
 def data():
     from PIL import Image, ImageDraw, ImageFilter
@@ -23,8 +24,8 @@ def data():
     g = Image.new("RGBA", im.size, (0, 0, 0, 0)); ImageDraw.Draw(g).polygon([(0, 0), (w * S * .62, 0), (w * S * .22, h * S), (0, h * S)], fill=(255, 255, 255, 34)); g.putalpha(Image.fromarray(np.minimum(np.array(g)[..., 3], np.array(m)))); im.alpha_composite(g)
     ImageDraw.Draw(im).rounded_rectangle([9 * S, 9 * S, (w - 9) * S, (h - 9) * S], 27 * S, outline=(255, 240, 240, 255), width=11 * S); os.makedirs(W + "/t", exist_ok=True); im.resize((w, h), Image.LANCZOS).save(W + "/t/redcard.png")
     d = json.load(open(H + "/data_pl_clubs.json")); assert tuple(k["code"] for k in d["clubs"]) and {k["code"] for k in d["clubs"]} == set(C)
-    d.update(title="MOST PREMIER LEAGUE RED CARDS", trophyDir=W + "/t", barMax=112, barW=250, barMin=165, holdFrom="ARS", fan=132, nameSize=48, source="Red cards per season: Premier League official stats, 1992–93 to 2025–26.",
-             steps=[dict(name=f"{y}–{(y + 1) % 100:02d}", img="redcard", counts=dict(zip(C, v)), club={}, sp=FAST if y < 2021 else 1) for y, v in R.items()])
+    d.update(title="MOST PREMIER LEAGUE RED CARDS", trophyDir=W + "/t", barMax=112, barW=250, barMin=165, holdFrom="ARS", fan=132, nameSize=48, source="Red cards per season: Premier League official stats, 1992–93 to 21 December 2026.",
+             steps=[dict(name=f"{y}–{(y + 1) % 100:02d}", img="redcard", counts=dict(zip(C, v)), club={}, sp=FAST if y < max(R) else 1) for y, v in R.items()])
     for k in d["clubs"]: k["name"] = k["name"].replace("Manchester United", "Man United")   # the long name touched the screen edge
     json.dump(d, open(H + "/data_redcards.json", "w"), ensure_ascii=False); print({c: sum(v[i] for v in R.values()) for i, c in enumerate(C)}, len(R), "seasons")
 def sound(evp, out):
