@@ -84,8 +84,8 @@ else:
                         l0,r0=[cv2.GaussianBlur(z[:,None],(1,kk),0)[:,0] for z in(l0,r0)];fw=np.percentile(r0-l0,80);cx=(l0+r0)/2;hw=np.maximum((r0-l0)/2,1);part=fw<16*u                                       # a sliver of a leg behind somebody stays plain
                         xx=(np.arange(ww)[None]-cx[:,None])/hw[:,None];sh=1.06-.42*np.clip(np.abs(xx+.12),0,1.15)**2.6
                         lo[Y:Y+hh,X:X+ww][m]=(.88 if part else sh)[m] if not part else .88
-                    hp=gg.astype(np.float32)-cv2.GaussianBlur(gg.astype(np.float32),(0,0),3.2*u);hp[np.abs(gs.astype(np.float32)-gg)>22]=0;hp=cv2.GaussianBlur(np.clip(hp,-14,14),(0,0),.7*u);rs=np.random.RandomState(4);kn=cv2.GaussianBlur(rs.randn(H,W).astype(np.float32),(0,0),.55*u);kn/=kn.std()
-                    v=v[sk];v[v<1]=np.median(v);c=np.array(p['socks'],np.float32);l=np.clip((np.clip(v/np.percentile(v,70),.5,1.15)**.3)*lo[sk]*(1+hp[sk]/85+kn[sk]*.022),.45,1.2)[:,None];V[sk]=np.clip(l*c+(0 if c.max()>60 else 22*np.clip(l-.62,0,1)),0,255);use|=sk
+                    hp=gg.astype(np.float32)-cv2.GaussianBlur(gg.astype(np.float32),(0,0),3.2*u);hp[np.abs(gs.astype(np.float32)-gg)>22]=0;hp=cv2.GaussianBlur(np.clip(hp,-14,14),(0,0),1.1*u);rs=np.random.RandomState(4);kn=cv2.GaussianBlur(rs.randn(H,W).astype(np.float32),(0,0),.55*u);kn/=kn.std()
+                    v=v[sk];v[v<1]=np.median(v);c=np.array(p['socks'],np.float32);l=np.clip((np.clip(v/np.percentile(v,70),.5,1.15)**.22)*lo[sk]*(1+hp[sk]/150+kn[sk]*.011),.45,1.2)[:,None];V[sk]=np.clip(l*c+(0 if c.max()>60 else 22*np.clip(l-.62,0,1)),0,255);use|=sk
                 else:
                     v=v[sk];v[v<1]=np.median(v);c=np.array(p['socks'],np.float32);l=np.clip((v/np.percentile(v,75))**.7,.55,1.12)[:,None];V[sk]=np.clip(l*c+(0 if c.max()>60 else 14*l),0,255);use|=sk
         for b in p.get('wipe',[]):                                                             # people.jpg pixels: paint out an old crest or number with the cloth round it
