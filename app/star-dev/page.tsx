@@ -2352,7 +2352,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     // The clubs interested in you (transferInterest.ts, 18 Oct 2026): your
     // season decides how high they come from. A loan that hit its number
     // brings the parent club in too.
-    const interest = withRecall(windowInterest(from, "summer", { step3Promoted: leoUpdateOn("bugFixes") }), loanRecallOffer(from), from);
+    const interest = withRecall(windowInterest(from, "summer", { step3Promoted: true }), loanRecallOffer(from), from);
     // A contract that ran out, not renewed, forces one too, once no club is left in the window.
     if (must === "relegated" || (must === "contract" && interest.leagues.length === 0)) {
       const forced = forcedMoveOffers(from);
@@ -4822,7 +4822,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   // The transfer window: every club interested in you, New Star Soccer's
   // way (TransferHub.tsx). The summer only, at the end of the season.
   if (phase === "season-transfer") {
-    const interest = withRecall(windowInterest(career, "summer", { step3Promoted: leoUpdateOn("bugFixes") }), loanRecallOffer(career), career);
+    const interest = withRecall(windowInterest(career, "summer", { step3Promoted: true }), loanRecallOffer(career), career);
     return (
       <TransferHub
         career={career}
