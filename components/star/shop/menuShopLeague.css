@@ -46,7 +46,8 @@
 .lgs-th b { position: absolute; bottom: 5px; left: 0; right: 0; text-align: center; font-size: 10px; font-weight: 900; color: #fde047; }
 
 .lgs-lr { display: flex; width: 100%; align-items: center; gap: 10px; padding: 7px 10px; text-align: left; color: #fff; border-top: 1px solid rgba(255, 255, 255, .08); }
-.lgs-lr img { width: 52px; height: 36px; object-fit: contain; flex: none; }
+/* svg: an item with no render yet (cap, sunglasses) is a drawing, and must be the same size. */
+.lgs-lr img, .lgs-lr > svg { width: 52px; height: 36px; object-fit: contain; flex: none; }
 .lgs-lr-t { min-width: 0; flex: 1; }
 .lgs-lr-t b { display: block; font-size: 14px; font-weight: 900; }
 .lgs-lr-t span { display: block; font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, .78); }
