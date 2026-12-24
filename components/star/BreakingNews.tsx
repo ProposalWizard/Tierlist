@@ -23,6 +23,7 @@ import { kitsOf } from "@/lib/star/kits";
 import { shortClub } from "@/lib/star/media/grammar";
 import type { BreakingNews as News } from "@/lib/star/breakingNews";
 import { sfx } from "@/lib/star/sfx";
+import FacePic from "./FacePic";
 
 const anton = Anton({ subsets: ["latin"], weight: "400", display: "swap" });
 
@@ -88,8 +89,7 @@ export default function BreakingNews({ news, onClose }: { news: News; onClose: (
           <div className="relative flex items-center justify-center" style={{ animation: "bn-pic-in .5s .25s cubic-bezier(.2,.9,.25,1) both" }}>
             {news.face && (
               <div className="h-[136px] w-[136px] overflow-hidden rounded-full" style={{ border: "4px solid #fff", boxShadow: `0 0 0 4px ${tint}, 0 14px 30px rgba(0,0,0,.7)`, background: "#111827" }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={news.face} alt="" className="h-full w-full object-cover" draggable={false} />
+                <FacePic id="you" src={news.face} kit={kit} skin={news.skin} className="h-full w-full" />
               </div>
             )}
             {news.club && (

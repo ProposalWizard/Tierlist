@@ -14,15 +14,14 @@ import { goldenBootRace, assistRace } from "@/lib/star/recognition";
 import { groupedGoalLines, shortClub } from "@/lib/star/media/grammar";
 import { playerMarketValue } from "@/lib/star/marketValue";
 import { formatMoney, MONEY_SIGN } from "@/lib/star/money";
-import { faceOrFake } from "@/lib/star/fakeFaces";
 import { kitsOf } from "@/lib/star/kits";
-import ImageWithFallback from "@/components/ImageWithFallback";
 import ClubBadge from "./ClubBadge";
 import { ClubCard, RiseIn, Shine, PressButton, prefersReducedMotion, rgba, useClubTheme } from "./ui";
 import { SegTabs, ChipTabs, CardTitle, seenScope, youRowStyle } from "./screenKit";
 import { dutyNow } from "@/lib/star/intl/career";
 import { NationalLeague } from "./IntlKit";
 import { yourTransferValue } from "@/lib/star/transferInterest";
+import FacePic from "./FacePic";
 
 /**
  * THE LEAGUE — table, results, fixtures, awards, squad, cups and Europe.
@@ -905,15 +904,8 @@ function ClubLeagueScreen({ career, compact = false, view: forcedView, hideTabs 
                         {career.squadNumber ?? "★"}
                       </div>
                     ) : (
-                      // A real team-mate has a face; one without a photo gets his
-                      // own fake face (the one the match draws), never a
-                      // silhouette — Harry, v0.15 item 37.
-                      <ImageWithFallback
-                        src={faceOrFake(p.imageUrl, p.id)}
-                        fallbackSrc={faceOrFake(null, p.id)}
-                        alt=""
-                        className="h-[24px] w-[24px] rounded-full bg-white/10 object-cover ring-1 ring-white/20"
-                      />
+                      // Always a face, never a silhouette (Harry, v0.15 item 37).
+                      <FacePic id={p.id} src={p.imageUrl} club={career.player.club} className="h-[24px] w-[24px] rounded-full bg-white/10 ring-1 ring-white/20" />
                     )}
                     <div className="truncate">
                       <div className="truncate font-black">{p.name}{p.isYou ? " ★" : ""}</div>

@@ -51,7 +51,7 @@ import { owns, priceNow, type StoreState, type Currency } from "@/lib/star/store
 import {
   COIN_PACKS, coinsToStars, coinValueLine, packBonusPercent, packCoinsNow, formatPounds, COINS_PER_WAGE_WEEK,
 } from "@/lib/star/store/coins";
-import { MONEY_SIGN } from "@/lib/star/money";
+import { MONEY_SIGN, formatMoney } from "@/lib/star/money";
 
 export type StoreTab = "daily" | "animations" | "accessories" | "boosts" | "coins";
 const TABS: { id: StoreTab; label: string }[] = [
@@ -323,7 +323,7 @@ function StoreViewNew(p: StoreViewProps) {
             </div>
             <div className="absolute right-4 top-1/2 mt-0.5 flex -translate-y-1/2 items-center gap-1.5">
               {/* In the career your money is in the top bar already; the test area has no top bar, so its wallet stays. */}
-              {!p.hud && <WalletPill value={state.stars} format={n} spent={starsDelta.n} spentText={`${starsDelta.text.slice(0, 1)}${MONEY_SIGN}${starsDelta.text.slice(1)}`} spentColor={starsDelta.up ? "#6ee7b7" : "#fca5a5"} />}
+              {!p.hud && <WalletPill value={state.stars} format={formatMoney} spent={starsDelta.n} spentText={`${starsDelta.text.slice(0, 1)}${MONEY_SIGN}${starsDelta.text.slice(1)}`} spentColor={starsDelta.up ? "#6ee7b7" : "#fca5a5"} />}
               <WalletPill
                 value={state.coins}
                 format={(v) => `${n(v)} +`}

@@ -308,8 +308,9 @@ export function hairFor(key: string): { style: HairStyle; colour: string } {
 export function drawStyledHead(
   ctx: CanvasRenderingContext2D, cx: number, chinY: number, faceH: number,
   skin: string, key: string, back = false,
+  /** Hair he chose himself (your own player); left out, it comes from `key` as always. */
+  picked: { style: HairStyle; colour: string } = hairFor(key),
 ): void {
-  const picked = hairFor(key);
   const style = picked.style;
   // Hair must read as hair at 12 px: a buzz cut, or a colour close to the
   // skin (blond on fair skin), is taken darker, or he reads as bald.

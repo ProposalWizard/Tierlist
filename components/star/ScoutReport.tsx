@@ -1,9 +1,8 @@
 "use client";
 import type { ScoutReport, ScoutPlayer } from "@/lib/star/scoutReport";
-import { faceOrFake } from "@/lib/star/fakeFaces";
-import ImageWithFallback from "@/components/ImageWithFallback";
 import ClubBadge from "@/components/star/ClubBadge";
 import { shortNameOf } from "@/lib/star/realSquad";
+import FacePic from "./FacePic";
 
 const RESULT_BG: Record<"W" | "D" | "L", string> = { W: "#16a34a", D: "#b98a1f", L: "#b91c1c" };
 
@@ -67,7 +66,7 @@ const CARD_GEOM = {
  * with the photo, label, name, stat line and recent-form boxes laid over it
  * at the measured positions in CARD_GEOM.
  */
-function PlayerCard({ role, player }: { role: "scorer" | "assist" | "rated"; player: ScoutPlayer }) {
+function PlayerCard({ role, player, club }: { role: "scorer" | "assist" | "rated"; player: ScoutPlayer; club: string }) {
   const theme = ROLE_THEME[role];
   const g = CARD_GEOM;
 
@@ -75,11 +74,11 @@ function PlayerCard({ role, player }: { role: "scorer" | "assist" | "rated"; pla
     <div className="relative flex-1 min-w-0 overflow-hidden rounded-xl" style={{ aspectRatio: g.aspect }}>
       {/* The photo sits BELOW the frame — the frame's circle is a real
           transparent cutout, so it shows through exactly there. */}
-      <ImageWithFallback
-        src={faceOrFake(player.image, player.name)}
-        fallbackSrc={faceOrFake(null, player.name)}
-        alt=""
-        className="absolute rounded-full object-cover"
+      <FacePic
+        id={player.name}
+        src={player.image}
+        club={club}
+        className="absolute rounded-full bg-slate-700"
         style={{
           left: `${g.circle.cx}%`, top: `${g.circle.cy}%`,
           width: `${g.circle.diameter}%`, aspectRatio: "1 / 1",
@@ -236,9 +235,9 @@ export default function ScoutReportCard({ report }: { report: ScoutReport }) {
         </div>
       ) : (
         <div className="mt-2.5 flex gap-1.5">
-          {report.topScorer ? <PlayerCard role="scorer" player={report.topScorer} /> : <EmptyPlayerCard role="scorer" />}
-          {report.topAssister ? <PlayerCard role="assist" player={report.topAssister} /> : <EmptyPlayerCard role="assist" />}
-          {report.bestPlayer && <PlayerCard role="rated" player={report.bestPlayer} />}
+          {report.topScorer ? <PlayerCard role="scorer" player={report.topScorer} club={report.club} /> : <EmptyPlayerCard role="scorer" />}
+          {report.topAssister ? <PlayerCard role="assist" player={report.topAssister} club={report.club} /> : <EmptyPlayerCard role="assist" />}
+          {report.bestPlayer && <PlayerCard role="rated" player={report.bestPlayer} club={report.club} />}
         </div>
       )}
 

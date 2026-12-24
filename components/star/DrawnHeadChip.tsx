@@ -10,10 +10,12 @@ import { DEFAULT_FAKE_FACE_STYLE } from "@/lib/star/fakeFaceStyle";
  * 2026), so the chip shows the same drawn head the match draws on him: his
  * own skin and hair from his id, no photo. Drawn once (no animation loop).
  */
-export default function DrawnHeadChip({ id, shirt, shorts, trim, size, skin }: {
+export default function DrawnHeadChip({ id, shirt, shorts, trim, size, skin, fill = false }: {
   id: string; shirt: string; shorts: string; trim: string; size: number;
   /** His own skin (your player's skinTone); absent = the game's default. */
   skin?: string;
+  /** Fill the box it sits in (`size` is then only how sharp it is drawn). */
+  fill?: boolean;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -33,5 +35,5 @@ export default function DrawnHeadChip({ id, shirt, shorts, trim, size, skin }: {
     const groundY = crown + r * FIGURE_HEIGHT_R;
     drawFigureAt(g, size / 2, groundY, r, { shirt, shorts, trim, id, skin }, DEFAULT_FACE_STYLE, DEFAULT_FAKE_FACE_STYLE, { shadowR: 0 });
   }, [id, shirt, shorts, trim, size, skin]);
-  return <canvas ref={ref} aria-hidden style={{ width: size, height: size, display: "block" }} />;
+  return <canvas ref={ref} aria-hidden style={{ width: fill ? "100%" : size, height: fill ? "100%" : size, display: "block" }} />;
 }
