@@ -56,12 +56,12 @@ export function openPack(s0: Save): { save: Save; pulls: Pull[] } {
 export interface Outcome { result: "win" | "loss" | "draw"; goals: number; against: number }
 /** Points and packs for a match. You never drop out of a division you have reached. */
 export function settle(s: Save, o: Outcome): { save: Save; change: number; packs: number; up: number | null } {
-  const div = divisionOf(s.best), floor = DIVISIONS[div].at, streak = o.result === "win" ? s.streak + 1 : 0; const raw = o.result === "win" ? 30 + Math.min(10, (streak - 1) * 2) + (o.against === 0 ? 5 : 0) : o.result === "draw" ? 5 : -(8 + div * 4);
+  const div = divisionOf(s.best), floor = DIVISIONS[div].at, streak = o.result === "win" ? s.streak + 1 : 0; const raw = o.result === "win" ? 30 + Math.min(10, (streak - 1) * 2) + (o.against === 0 ? 5 : 0) : o.result === "draw" ? 5 : -(10 + div * 5);
   const points = Math.max(floor, s.points + raw), change = points - s.points, packs = o.result === "win" ? 1 : o.goals > 0 || !s.taught ? 1 : 0; const best = Math.max(s.best, points), now = divisionOf(best);
   return { save: { ...s, points, best, packs: Math.min(99, s.packs + packs + (now > div ? 2 : 0)), wins: s.wins + (o.result === "win" ? 1 : 0), losses: s.losses + (o.result === "loss" ? 1 : 0), draws: s.draws + (o.result === "draw" ? 1 : 0), goals: s.goals + o.goals, streak, taught: true }, change, packs: packs + (now > div ? 2 : 0), up: now > div ? now : null };
 }
 /** Who you meet next: gets better as you do. Seeded by games played so it is the same until you play it. */
 export function rival(s: Save, count: number): { pick: number; skill: number; level: number } {
   const g = s.wins + s.losses + s.draws, div = divisionOf(s.points), lv = s.decks[s.deck].reduce((a, c) => a + levelOf(s, c), 0) / DECK_SIZE; const allowed = Math.min(count, 3 + div * 2);
-  return { pick: g < 3 ? g % 3 : (g * 7 + s.wins * 3) % allowed, skill: g === 0 ? 0.12 : Math.min(0.97, 0.22 + s.points / 1300 + Math.min(0.12, s.streak * 0.03) - (g < 4 ? 0.06 : 0)), level: Math.max(1, Math.round(lv + (s.streak > 2 ? 0.5 : 0))) };
+  return { pick: g < 3 ? g % 3 : (g * 7 + s.wins * 3) % allowed, skill: g === 0 ? 0.1 : Math.min(0.98, 0.24 + s.points / 620 + Math.min(0.15, s.streak * 0.04) - (g < 4 ? 0.08 : 0)), level: Math.min(MAX_LEVEL, Math.max(1, Math.round(lv + [0, 0.3, 0.8, 1.3, 1.8, 2.2][div] + (s.streak > 2 ? 0.4 : 0)))) };
 }

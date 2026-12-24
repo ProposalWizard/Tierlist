@@ -14,7 +14,7 @@ import { clipFor, loadLibrary, makeFigure, type Figure, type Library } from "./f
 
 type T3 = typeof THREE;
 /** Players are drawn bigger than life so a phone can read them. */
-export const FIG = 1.58;
+export const FIG = 1.76;
 const BALL_R = 0.3;
 const STATIC = new Set<CardId>(["dummies", "ballmachine"]);
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));

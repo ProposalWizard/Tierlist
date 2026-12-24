@@ -33,7 +33,7 @@ export class Sound {
       try { this.ctx = new A({ latencyHint: "interactive" }); } catch { return; }
       const c = this.ctx, mk = (to: AudioNode, v = 1) => { const n = c.createGain(); n.gain.value = v; n.connect(to); return n; };
       const lim = c.createDynamicsCompressor(); lim.threshold.value = -5; lim.knee.value = 3; lim.ratio.value = 14; lim.attack.value = 0.002; lim.release.value = 0.14; lim.connect(c.destination);
-      const master = mk(lim, 0.92), music = mk(master, 0.62); this.g = { master, music, duck: mk(music), fx: mk(master, 0.9), crowd: mk(master, 0.5), ui: mk(master, 0.8) };
+      const master = mk(lim, 1.45), music = mk(master, 0.62); this.g = { master, music, duck: mk(music), fx: mk(master, 0.9), crowd: mk(master, 0.5), ui: mk(master, 0.8) };
       this.apply(0); void this.load();
       document.addEventListener("visibilitychange", this.sleep);
     }
@@ -75,7 +75,7 @@ export class Sound {
     if (this.loops) { const o = this.loops, n = c.currentTime; for (const g of o.gains) { g.gain.cancelScheduledValues(n); g.gain.setTargetAtTime(0, n, 0.12); } for (const s of o.src) s.stop(n + 0.7); this.loops = null; }
     if (!name) return; const bufs = (name === "match" ? ["m-match-1", "m-match-2", "m-match-3"] : ["m-menu"]).map((k) => this.bufs.get(k)); if (bufs.some((b) => !b)) return;
     const len = name === "match" ? 16 * BAR : 16 * 2.4, at = c.currentTime + 0.08; this.started = at; const L = { src: [] as AudioBufferSourceNode[], gains: [] as GainNode[], name };
-    bufs.forEach((b, i) => { const s = c.createBufferSource(), g = c.createGain(); s.buffer = b!; s.loop = true; s.loopStart = PAD; s.loopEnd = PAD + len; g.gain.value = name === "menu" ? 1 : this.layers[i]; s.connect(g); g.connect(this.g.duck); s.start(at, PAD); L.src.push(s); L.gains.push(g); }); this.loops = L;
+    bufs.forEach((b, i) => { const s = c.createBufferSource(), g = c.createGain(); s.buffer = b!; s.loop = true; s.loopStart = PAD; s.loopEnd = PAD + len; g.gain.value = name === "menu" ? 1.5 : this.layers[i]; s.connect(g); g.connect(this.g.duck); s.start(at, PAD); L.src.push(s); L.gains.push(g); }); this.loops = L;
   }
   /** How busy the band is: 0 drums and bass, 1 the tune, 2 everything. Changes on the next bar line. */
   heat(level: 0 | 1 | 2) { const w = [1, level > 0 ? 1 : 0, level > 1 ? 1 : 0]; if (w.every((v, i) => v === this.layers[i])) return; this.layers = w; const c = this.ctx, L = this.loops; if (!c || !L || L.name !== "match") return; const n = c.currentTime, next = this.started + Math.ceil((n - this.started + 0.05) / BAR) * BAR; L.gains.forEach((g, i) => { g.gain.cancelScheduledValues(n); g.gain.setTargetAtTime(w[i], w[i] ? next : n, w[i] ? 0.03 : 0.3); }); }
