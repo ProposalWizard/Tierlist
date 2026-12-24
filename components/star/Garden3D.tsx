@@ -316,7 +316,7 @@ export default function Garden3D({ career, onBack, backLabel = "Home", onShop, o
       {status === "ready" && ctrlRef.current?.setView && <ViewToggle3D onChange={(m) => ctrlRef.current?.setView?.(m)} />}
       {status === "ready" && <Stick onMove={(x, y) => ctrlRef.current?.setStick(x, y)} />}
 
-      {status === "ready" && spot && spot !== "fountain" && (
+      {status === "ready" && spot && spot !== "fountain" && spot !== "teqball" && (
         <SpotCard spot={spot} career={career} info={info} visitors={visitors} onClose={tapped ? () => setTapped(null) : undefined} onShop={onShop} onCasino={onCasino} onTraining={onTraining} onHouse={onHouse} onStreet={onStreet} />
       )}
 
@@ -476,13 +476,6 @@ function SpotCard({ spot, career, info, visitors, onClose, onShop, onCasino, onT
     return (
       <div style={{ ...card, display: "flex", alignItems: "center", gap: 8, fontWeight: 900, fontSize: 18 }}>
         {close}<span aria-hidden style={{ fontSize: 22 }}>🚗</span>{n}
-      </div>
-    );
-  }
-  if (spot === "teqball") {
-    return (
-      <div style={{ ...card, display: "flex", alignItems: "center", gap: 8, fontWeight: 900 }}>
-        {close}<span aria-hidden style={{ fontSize: 22 }}>⚽</span>Teqball
       </div>
     );
   }

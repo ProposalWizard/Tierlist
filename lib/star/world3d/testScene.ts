@@ -1194,11 +1194,6 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
       show({ key: "gym:week", sub: `Week ${gymGap.week}`, title: "A match later", lines: [v.window >= 0 ? `Workout window: ${v.window === 0 ? "last week to train" : `${v.window + 1} weeks left`}.` : v.slipping ? `You missed the window: Strength and Cardio will slip ${GP.SLIP * v.slipping}.` : "No workout window open: your next visit opens one."], actions: [{ id: "close", label: "OK", primary: true }] });
       return;
     }
-    if (a === "use" && pending?.obj.id === "sauna") {
-      pending = null; marker.fade();
-      show({ key: "obj:sauna", sub: "Coming soon", title: "Sauna", lines: ["The sauna is being fitted. Coming soon."], actions: [{ id: "close", label: "OK", primary: true }] });
-      return;
-    }
     if (a === "use" && pending?.obj.game && gym) {
       marker.fade();
       const o = pending.obj;

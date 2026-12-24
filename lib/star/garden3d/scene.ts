@@ -2454,7 +2454,6 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
     { id: "training", inside: (x, z) => Math.abs(x - PITCH.gate) < 2.0 && z < PITCH.z1 + 2.6 },
     { id: "house", inside: (x, z) => x > HOUSE.x - 2.6 && Math.abs(z - HOUSE.z) < 1.6 },
     { id: "trophies", inside: (x, z) => Math.hypot(x - CABINET.x, z - CABINET.z) < 3.4 },
-    { id: "teqball", inside: (x, z) => Math.hypot(x - TEQ.x, z - TEQ.z) < 2.6 },
     { id: "mates", inside: (x, z) => x > gz.x - gz.w / 2 - 1.0 && x < gz.x + gz.w / 2 + 0.5 && Math.abs(z - gz.z) < gz.d / 2 + 0.4 },
     { id: "horse", inside: (x, z) => x > PADDOCK.x0 - 0.5 && x < PADDOCK.x1 + 1.4 && z > PADDOCK.z0 - 0.5 && z < PADDOCK.z1 + 0.5 },
     { id: "cars", inside: (x, z) => x > PARK.x0 - 0.5 && z > PARK.z0 - 0.8 },
@@ -2992,7 +2991,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   ray.layers.enableAll();
   const ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   const targets: { obj: any; spot: GardenSpot }[] = [
-    { obj: cab, spot: "trophies" }, { obj: shopG, spot: "shop" }, { obj: casG, spot: "casino" }, { obj: pitchG, spot: "training" }, { obj: houseG, spot: "house" }, { obj: teq, spot: "teqball" }, { obj: sg, spot: "horse" }, { obj: gzG, spot: "mates" },
+    { obj: cab, spot: "trophies" }, { obj: shopG, spot: "shop" }, { obj: casG, spot: "casino" }, { obj: pitchG, spot: "training" }, { obj: houseG, spot: "house" }, { obj: sg, spot: "horse" }, { obj: gzG, spot: "mates" },
   ];
   const aim = (px: number, py: number) => {
     const rct = renderer.domElement.getBoundingClientRect();
