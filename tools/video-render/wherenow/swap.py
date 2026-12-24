@@ -43,6 +43,9 @@ else:
         V=cur.astype(np.float32).copy();V[sl]=N
         head=rd(i,'head');hd=cv2.morphologyEx(head.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((15,15)))>0;f=A[i]['face'];yy=np.arange(H)[:,None]
         d=np.zeros((H,W),bool);d[sl]=np.abs(gb(N,2)-gb(u,2)).sum(2)>42                      # what the edit really changed
+        tk=np.zeros((H,W),np.uint8)
+        for b in p.get('take',[]):q=[int(v*W/1500) for v in b];tk[q[1]:q[3],q[0]:q[2]]=1          # people.jpg pixels: whatever the edit changed in here is his (missed hips, hems)
+        tk=(tk>0)&d;me=me|tk;oth&=~tk
         grow=D(me,p.get('grow',21))&~oth;use=np.zeros((H,W),bool);use[sl]=True;use&=me|(grow&D(d,5))
         fx=np.s_[int(f[1]+.25*f[3]):int(f[1]+.7*f[3]),int(f[0]+.25*f[2]):int(f[0]+.75*f[2])];lb=cv2.cvtColor(cv2.GaussianBlur(up,(0,0),2),cv2.COLOR_BGR2LAB).astype(np.float32)[...,1:];nsk=np.abs(lb-np.median(lb[fx].reshape(-1,2),0)).max(2)>9
         ov=np.zeros((H,W),np.uint8);cv2.ellipse(ov,(int(f[0]+f[2]/2),int(f[1]+f[3]*.5)),(int(.6*f[2]),int(.565*f[3])),0,0,360,1,-1);ov=ov>0                # never the face itself
@@ -56,8 +59,9 @@ else:
             if p.get('sockbox'):bb=np.zeros((H,W),bool);[bb.__setitem__(np.s_[b[1]:b[3],b[0]:b[2]],True) for b in p['sockbox']];sk=me&bb
             for b in p.get('sockadd',[]):q=[int(v*W/1500) for v in b];sk[q[1]:q[3],q[0]:q[2]]|=me[q[1]:q[3],q[0]:q[2]]     # people.jpg pixels: all sock here
             sk=cv2.morphologyEx(sk.astype(np.uint8),cv2.MORPH_OPEN,np.ones((9,9)))>0
+            _,L,ss,_=cv2.connectedComponentsWithStats(sk.astype(np.uint8));sk&=~np.isin(L,[t for t in range(1,len(ss)) if ss[t,4]<.04*ss[1:,4].max()])        # no loose specks on boots
             if sk.sum()>500:
-                v=gb(gg,1.2)[sk];c=np.array(p['socks'],np.float32);l=np.clip(v/np.percentile(v,75),.35,1.25)[:,None];V[sk]=np.clip(l*c+(0 if c.max()>60 else 14*l),0,255);use|=sk
+                kz=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(int(.14*f[2])|1,)*2);gs=cv2.morphologyEx(gg,cv2.MORPH_CLOSE if np.median(gg[sk])>105 else cv2.MORPH_OPEN,kz);v=gb(gs,5)[sk];c=np.array(p['socks'],np.float32);l=np.clip(v/np.percentile(v,75),.35,1.25)[:,None];V[sk]=np.clip(l*c+(0 if c.max()>60 else 14*l),0,255);use|=sk
         for b in p.get('wipe',[]):                                                             # people.jpg pixels: paint out an old crest or number with the cloth round it
             a0,b0,a1,b1=[int(v*W/1500) for v in b];z=np.clip(V[b0:b1,a0:a1],0,255).astype(np.uint8);md=np.median(z.reshape(-1,3),0);q=(np.abs(gb(z,1)-md).max(2)>p.get('wipeT',26)).astype(np.uint8);q=cv2.dilate(q,np.ones((9,9)));q[:2]=q[-2:]=0;q[:,:2]=q[:,-2:]=0
             V[b0:b1,a0:a1]=cv2.inpaint(z,q,7,cv2.INPAINT_TELEA);t=np.zeros((H,W),bool);t[b0:b1,a0:a1]=True;use|=t&me
