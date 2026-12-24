@@ -2,11 +2,13 @@
 # effects (public/sfx, the game's), placed from final/cues.json (written by `node animatic.mjs final`).
 # Nothing paid, nothing from outside. Harry's voice goes on top in the edit, so the music sits low and ducks
 # further under every YOUR CALL / REACT and under the 3D clips (the clips get a crowd bed instead).
-#   python3 mix.py        -> final/practice-full.mp4 (silent.mp4 + this mix)
+#   python3 mix.py        -> <final>/practice-full.mp4 (silent.mp4 + this mix). <final> = final-o5 (the short opening), or final with IMP_OPENING=old
+#   IMP_FILM=/path/x.mp4  another output file (a sample of the opening)
 import json, subprocess, os, numpy as np
 
 OUT = os.environ.get("IMP_OUT") or "/home/user/Tierlist/.recordings/ucl-imperialism/video"   # IMP_OUT: another war's video folder
-FO = f"{OUT}/final"
+FO = f"{OUT}/" + ("final" if os.environ.get("IMP_OPENING") == "old" else "final-o5")
+FILM = os.environ.get("IMP_FILM") or f"{FO}/practice-full.mp4"
 PUB = "/home/user/Tierlist/public"
 SR = 44100
 cues = json.load(open(f"{FO}/cues.json"))
@@ -40,13 +42,15 @@ XF = 1.5
 for p, a, b in spans:
     tr = load(f"{PUB}/star/music/{TRACK[p]}.mp3")
     n = int((b - a + XF) * SR); body = np.resize(tr, n).copy()
-    f = int(XF * SR); body[:f] *= np.linspace(0, 1, f); body[-f:] *= np.linspace(1, 0, f)
+    f = int(XF * SR); g = f if a > 0 or cues[0]["kind"] != "open" else int(0.05 * SR)   # the short opening starts with the music already in
+    body[:g] *= np.linspace(0, 1, g); body[-f:] *= np.linspace(1, 0, f)
     i = int(a * SR); j = min(len(music), i + n); music[i:j] += body[: j - i]
 level = np.full(len(mix), 0.16, np.float32)
-LV = {"call": 0.07, "react": 0.07, "slot3d": 0.05, "cold": 0.45, "title": 0.4, "outro": 0.4, "rule": 0.4, "end": 0.3}   # 17 Dec: the opening and the outro were too quiet (-42 / -47 dB); now about the middle's -32 dB
+LV = {"call": 0.07, "react": 0.07, "slot3d": 0.05, "cold": 0.45, "title": 0.4, "outro": 0.4, "rule": 0.4, "open": 0.4, "end": 0.3}   # 17 Dec: the opening and the outro were too quiet (-42 / -47 dB); now about the middle's -32 dB
 for c in cues:
     if c["kind"] in LV: level[int(c["t"] * SR): int((c["t"] + c["dur"]) * SR)] = LV[c["kind"]]
-k = int(0.25 * SR); level = np.convolve(level, np.ones(k) / k, mode="same").astype(np.float32)   # glide, no steps
+k = int(0.25 * SR); _c = np.concatenate([[0.0], np.cumsum(np.pad(level.astype(np.float64), (k // 2, k)))])   # glide, no steps: a running mean by running total (np.convolve took over 10 minutes for the same numbers)
+level = ((_c[k:k + len(level)] - _c[:len(level)]) / k).astype(np.float32)
 mix += music * level
 
 # ---- effects
@@ -60,6 +64,11 @@ for c in cues:
             if last is not None and sl != last: sfx("star-tick", acc, 0.32)
             last, acc = sl, acc + dd
         sfx("ui-confirm", acc, 0.35)
+    elif kd == "open":   # line 3: the wheel ticks along under the rules, one tap per rule; line 4: the title lands
+        if c.get("line") == 2:
+            for q in np.arange(0.1, d, 0.24): sfx("star-tick", t + q, 0.14)
+            for q in (0.05, d * 0.28, d * 0.76): sfx("ui-tap", t + q, 0.35)
+        elif c.get("line") == 3: sfx("crowd-cheer-small", t + 0.05, 0.3); sfx("ui-confirm", t + 0.28, 0.35)
     elif kd == "arrow": sfx("ui-tap", t + min(0.6, d * 0.3), 0.35)
     elif kd == "kickoff": sfx("whistle-start", t, 0.35)
     elif kd == "fulltime": sfx("whistle-full", t, 0.3)
@@ -91,13 +100,13 @@ for c in cues:
 peak = float(np.max(np.abs(mix))); mix /= max(1.0, peak / 0.89)   # no clipping
 print(f"{T:.1f} s, peak before limit {peak:.2f}, effects files {len(_cache)}")
 db = lambda a, b: 10 * np.log10(np.mean(mix[int(a * SR): int(b * SR)] ** 2) + 1e-12)
-print("loudness (dB): opening %.1f | middle %.1f | outro %.1f" % (db(0, 116), db(635, 845), db(T - 50, T)))
+print("loudness (dB): opening %.1f | middle %.1f | outro %.1f" % (db(0, next((c["t"] for c in cues if c["kind"] == "wheel"), T)), db(T * 0.4, T * 0.55), db(max(0, T - 50), T)))
 if os.environ.get("MIX_ONLY"): raise SystemExit   # measure the levels without writing the film
 # the picture: silent.mp4, or straight from the segment list (the live cut skips silent.mp4 to save ~0.4 GB of disk)
 VIDEO_IN = ["-i", f"{FO}/silent.mp4"] if os.path.exists(f"{FO}/silent.mp4") else ["-f", "concat", "-safe", "0", "-i", f"{FO}/segs/all.txt"]
 p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", *VIDEO_IN,
-                      "-map", "1:v", "-map", "0:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-ac", "2", "-shortest", "-movflags", "+faststart", f"{FO}/practice-full.mp4"], stdin=subprocess.PIPE)
+                      "-map", "1:v", "-map", "0:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-ac", "2", "-shortest", "-movflags", "+faststart", FILM], stdin=subprocess.PIPE)
 try: p.stdin.write(mix.tobytes()); p.stdin.close()
 except BrokenPipeError: pass   # -shortest: ffmpeg stops reading once the picture ends (the mix is a few ms longer)
 p.wait()
-print("wrote", f"{FO}/practice-full.mp4", os.path.getsize(f"{FO}/practice-full.mp4") // 2**20, "MB")
+print("wrote", FILM, os.path.getsize(FILM) // 2**20, "MB")
