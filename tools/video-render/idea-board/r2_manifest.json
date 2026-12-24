@@ -2782,5 +2782,17 @@
   "bytes": 62163906,
   "sha256": "51aca9574c4b5dd3",
   "ok": true
+ },
+ "board/b-now-ef22.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-now-ef22-f209b6.mp4",
+  "bytes": 8180487,
+  "sha256": "4c6049467ceb0310",
+  "ok": false
+ },
+ "thumbnails/board/b-now-ef22.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-now-ef22-2097d3.jpg",
+  "bytes": 472913,
+  "sha256": "ace37b3f3f02a5ae",
+  "ok": false
  }
 }
