@@ -64,9 +64,9 @@ else:
             _,L,ss,_=cv2.connectedComponentsWithStats(sk.astype(np.uint8));sk&=~np.isin(L,[t for t in range(1,len(ss)) if ss[t,4]<.04*ss[1:,4].max()])        # no loose specks on boots
             if p.get('sockpoly'):t=np.zeros((H,W),np.uint8);[cv2.fillPoly(t,[(np.array(g)*W/1500).astype(int)],1) for g in p['sockpoly']];sk=t>0
             if p.get('sockhue'):                                                               # [lo,hi]: old sock colour (OpenCV hue): the shape grows to the true edge of the sock wherever that colour shows
-                hv=cv2.cvtColor(gb(up,.8).astype(np.uint8),cv2.COLOR_BGR2HSV);hu=((hv[...,1]<75)&(hv[...,2]>90))|((hv[...,0]>97)&(hv[...,0]<126)&(hv[...,1]>40)&(hv[...,2]>90)) if p['sockhue']=='w' else (hv[...,0]>=p['sockhue'][0])&(hv[...,0]<=p['sockhue'][1])&(hv[...,1]>38);u=W/1500
+                hv=cv2.cvtColor(gb(up,.8).astype(np.uint8),cv2.COLOR_BGR2HSV);hu=((hv[...,1]<75)&(hv[...,2]>90))|((hv[...,0]>97)&(hv[...,0]<126)&(hv[...,1]>40)&(hv[...,2]>90)) if p['sockhue']=='w' else hv[...,2]<62 if p['sockhue']=='k' else (hv[...,0]>=p['sockhue'][0])&(hv[...,0]<=p['sockhue'][1])&(hv[...,1]>38);u=W/1500
                 for g in p['sockpoly']:
-                    t=np.zeros((H,W),np.uint8);cv2.fillPoly(t,[(np.array(g)*u).astype(int)],1);ys=np.array(g)[:,1];r=D(t,int((8 if p['sockhue']=='w' else 16)*u)|1)&(t==0)&(yy>(ys.min()+2)*u)&(yy<(ys.max()-3)*u)
+                    t=np.zeros((H,W),np.uint8);cv2.fillPoly(t,[(np.array(g)*u).astype(int)],1);ys=np.array(g)[:,1];r=D(t,int((8 if p['sockhue'] in('w','k') else 16)*u)|1)&(t==0)&(yy>(ys.min()+2)*u)&(yy<(ys.max()-3)*u)
                     wt=(hv[...,1]<60)&(hv[...,2]>110)&D(t,int(8*u)|1)&(yy<(ys.max()-14)*u);z=(((r&(hu|wt)&~D(oth,3))|(t>0))*np.uint8(1));z=cv2.morphologyEx(cv2.morphologyEx(z,cv2.MORPH_CLOSE,np.ones((7,7),np.uint8)),cv2.MORPH_OPEN,np.ones((5,5),np.uint8));sk|=(z>0)&~skin|(t>0)
             oth&=~D(sk,3);me=me|sk       # exact sock shapes, people.jpg px
             if sk.sum()>500:
@@ -75,7 +75,19 @@ else:
                 nr=me&(np.abs(lbf-mc).max(2)<30)&(yy>max(np.where(sk)[0].min()+4,p.get('sockTop',0)*W/1500))&~skin&(yy<p.get('sockBot',9e9)*W/1500)&D(sk,61)&(not p.get('sockpoly'));[nr.__setitem__(np.s_[b[1]:b[3],b[0]:b[2]],False) for b in p.get('keep',[])];sk=sk|(cv2.morphologyEx(nr.astype(np.uint8),cv2.MORPH_OPEN,np.ones((5,5)))>0)     # bits of the old sock the first pass missed
                 wq=sk.astype(np.float32);v=(cv2.GaussianBlur(gs.astype(np.float32)*wq,(0,0),sg)/np.maximum(cv2.GaussianBlur(wq,(0,0),sg),1e-3))
                 ed=D(sk,11)&(yy<p.get('sockBot',9e9)*W/1500)&~sk&~oth&(np.abs(lbf-mc).max(2)<34)&(yy>np.where(sk)[0].min()+4);sk=sk|(ed&(not p.get('sockpoly')))                       # the thin rim of the old sock goes with it
-                v=v[sk];v[v<1]=np.median(v);c=np.array(p['socks'],np.float32);l=np.clip((v/np.percentile(v,75))**(.18 if p.get('sockflat') else .7),.55,1.12)[:,None];V[sk]=np.clip(l*c+(0 if c.max()>60 else 14*l),0,255);use|=sk
+                if p.get('sockflat'):                                                       # round leg, clean edge, the photo's own small folds, a little knit
+                    u=W/1500;q=gb(sk.astype(np.float32),2.4*u)>.5;q&=~oth|sk;sk=q;lo=np.full((H,W),1.,np.float32);_,L,ss,_=cv2.connectedComponentsWithStats(sk.astype(np.uint8));vv=cv2.GaussianBlur(gs.astype(np.float32),(0,0),sg)
+                    for t in range(1,len(ss)):
+                        X,Y,ww,hh,ar=ss[t]
+                        if ar<60*u:continue
+                        m=L[Y:Y+hh,X:X+ww]==t;l0=np.array([np.where(r)[0].min() if r.any() else 0 for r in m],np.float32);r0=np.array([np.where(r)[0].max() if r.any() else ww for r in m],np.float32);kk=int(14*u)|1
+                        l0,r0=[cv2.GaussianBlur(z[:,None],(1,kk),0)[:,0] for z in(l0,r0)];fw=np.percentile(r0-l0,80);cx=(l0+r0)/2;hw=np.maximum((r0-l0)/2,1);part=fw<16*u                                       # a sliver of a leg behind somebody stays plain
+                        xx=(np.arange(ww)[None]-cx[:,None])/hw[:,None];sh=1.06-.42*np.clip(np.abs(xx+.12),0,1.15)**2.6
+                        lo[Y:Y+hh,X:X+ww][m]=(.88 if part else sh)[m] if not part else .88
+                    hp=gg.astype(np.float32)-cv2.GaussianBlur(gg.astype(np.float32),(0,0),3.2*u);hp[np.abs(gs.astype(np.float32)-gg)>22]=0;hp=cv2.GaussianBlur(np.clip(hp,-14,14),(0,0),.7*u);rs=np.random.RandomState(4);kn=cv2.GaussianBlur(rs.randn(H,W).astype(np.float32),(0,0),.55*u);kn/=kn.std()
+                    v=v[sk];v[v<1]=np.median(v);c=np.array(p['socks'],np.float32);l=np.clip((np.clip(v/np.percentile(v,70),.5,1.15)**.3)*lo[sk]*(1+hp[sk]/85+kn[sk]*.022),.45,1.2)[:,None];V[sk]=np.clip(l*c+(0 if c.max()>60 else 22*np.clip(l-.62,0,1)),0,255);use|=sk
+                else:
+                    v=v[sk];v[v<1]=np.median(v);c=np.array(p['socks'],np.float32);l=np.clip((v/np.percentile(v,75))**.7,.55,1.12)[:,None];V[sk]=np.clip(l*c+(0 if c.max()>60 else 14*l),0,255);use|=sk
         for b in p.get('wipe',[]):                                                             # people.jpg pixels: paint out an old crest or number with the cloth round it
             a0,b0,a1,b1=[int(v*W/1500) for v in b];z=np.clip(V[b0:b1,a0:a1],0,255).astype(np.uint8);md=np.median(z.reshape(-1,3),0);q=(np.abs(gb(z,1)-md).max(2)>p.get('wipeT',26)).astype(np.uint8);q=cv2.dilate(q,np.ones((9,9)));q[:2]=q[-2:]=0;q[:,:2]=q[:,-2:]=0
             V[b0:b1,a0:a1]=cv2.inpaint(z,q,7,cv2.INPAINT_TELEA);t=np.zeros((H,W),bool);t[b0:b1,a0:a1]=True;use|=t&me
