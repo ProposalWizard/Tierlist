@@ -252,7 +252,7 @@ export default function Garden3D({ career, onBack, backLabel = "Home", onShop, o
     setTapped(c.pick(x, y)); // the old garden: tap opens the card
   };
 
-  if (status === "error") return (<><GardenScreen career={career} onBack={onBack} /><Reload3dPill onReload={() => { healReset(heal.current); setRestarts(0); setStatus("loading"); setRetry((n) => n + 1); }} /></>);
+  if (status === "error") return (<><GardenScreen career={career} onBack={onBack} /><FlatDoors onShop={onShop} onCasino={onCasino} onTraining={onTraining} onHouse={onHouse} onStreet={onStreet} /><Reload3dPill onReload={() => { healReset(heal.current); setRestarts(0); setStatus("loading"); setRetry((n) => n + 1); }} /></>);
 
   return (
     <div style={{ position: embedded ? "absolute" : "fixed", inset: 0, zIndex: embedded ? 1 : 80, background: "#0d1420", color: INK, overflow: "hidden", touchAction: "none", userSelect: "none" }} data-garden3d>
@@ -322,6 +322,22 @@ export default function Garden3D({ career, onBack, backLabel = "Home", onShop, o
 
       {/* a quick fade as you step into the shop */}
       <div style={{ position: "absolute", inset: 0, background: "#120e0b", opacity: leaving ? 1 : 0, pointerEvents: "none" }} />
+    </div>
+  );
+}
+
+/** The drawn garden has no doors to walk to: the same places as plain buttons, open or locked as the 3D doors are (U27, Dec 2026). */
+function FlatDoors({ onShop, onCasino, onTraining, onHouse, onStreet }: Pick<Parameters<typeof SpotCard>[0], "onShop" | "onCasino" | "onTraining" | "onHouse" | "onStreet">) {
+  const b = (label: string, go: (() => void) | undefined, id: string) => (
+    <button key={id} type="button" data-flat-door={id} disabled={!go} onClick={go} style={{ height: 38, padding: "0 12px", borderRadius: 12, border: "1px solid rgba(250,204,21,0.35)", background: "rgba(14,12,10,0.86)", color: INK, fontWeight: 900, fontSize: 14, cursor: go ? "pointer" : "default", opacity: go ? 1 : 0.6 }}>{label}</button>
+  );
+  return (
+    <div data-flat-doors style={{ position: "fixed", left: 12, right: 12, bottom: "calc(max(18px, env(safe-area-inset-bottom)) + 52px)", zIndex: 119, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8, pointerEvents: "auto" }}>
+      {onHouse && b("🏠 Your house", onHouse, "house")}
+      {b("🛍️ Shop", onShop, "shop")}
+      {onStreet && b("🛍️ High Street", onStreet, "street")}
+      {onTraining && b("⚽ Training", onTraining, "training")}
+      {onCasino ? b("🎰 Casino", onCasino, "casino") : b("🔒 Casino · Locked", undefined, "casino")}
     </div>
   );
 }
