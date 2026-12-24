@@ -1,0 +1,54 @@
+<!doctype html><meta charset=utf-8>
+<style>
+@font-face{font-family:Mont;font-weight:800;src:url(../../video-factory/assets/montserrat-latin-800-normal.woff2)}
+@font-face{font-family:Mont;font-weight:800;src:url(../../video-factory/assets/montserrat-latin-ext-800-normal.woff2);unicode-range:U+100-24F}
+body{margin:0;background:#000}</style><canvas id=c width=1080 height=1920></canvas>
+<script>
+// One season, one match date at a time: a line sweeps right to left carrying a ball for every goal that day. (Mikey, 24 Dec 2026)
+// data: {title, sub, brand, players:[{name,badge,face}], dates:[{label, goals:[n per player]}], tail}
+const X=document.getElementById('c').getContext('2d'),SP=1046,L0=1110,L1=165,PER=(L0-L1)/SP,HZ=240;
+const TOP=579,PITCH=200,X0=200,H0=268,H1=780,R=62,BH=80;let D,F=[],DUR_=0,EV={hits:[],swaps:[],dates:[]},IM={};
+const load=s=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>j(s);i.src=s});
+window.setup=async d=>{D=d;await document.fonts.load('800 40px Mont');await document.fonts.load('800 40px Mont','É');
+ for(const p of d.players){IM[p.badge]=await load(p.badge);IM[p.face]=await load(p.face)}IM.brand=await load(d.brand);sim()};
+const headX=(v,mx)=>H0+(H1-H0)*v/Math.max(10,mx);
+function sim(){const n=D.players.length;let val=Array(n).fill(0),cnt=Array(n).fill(0),vv=Array(n).fill(0),order=[...Array(n).keys()],
+  y=order.slice(),vy=Array(n).fill(0),pop=Array(n).fill(-9),fx=[];const end=D.dates.length*PER,T=end+(D.tail||1.2);DUR_=T;
+  let day=-1,balls=[];
+  for(let s=0;s<=T*HZ;s++){const t=s/HZ,di=Math.min(D.dates.length-1,Math.floor(t/PER)),lx=t<end?L0-SP*(t-di*PER):-99;
+   if(di!=day){day=di;EV.dates.push(t);balls=[];D.dates[di].goals.forEach((g,p)=>{for(let k=0;k<g;k++)balls.push({p,off:50+(g-1-k)*52,hit:0})})}
+   const mx=Math.max(...val);
+   for(const b of balls)if(!b.hit&&lx-b.off<=headX(val[b.p],mx)+R-6){b.hit=1;cnt[b.p]++;pop[b.p]=t;fx.push({p:b.p,t});EV.hits.push({t,p:b.p,n:cnt[b.p]});
+     const o=order.slice().sort((a,c)=>cnt[c]-cnt[a]||order.indexOf(a)-order.indexOf(c));if(o.join()!=order.join()){order=o;EV.swaps.push(t+.05)}}
+   for(let p=0;p<n;p++){const a=170*(cnt[p]-val[p])-24*vv[p];vv[p]+=a/HZ;val[p]+=vv[p]/HZ;
+     const q=order.indexOf(p),c=190*(q-y[p])-26*vy[p];vy[p]+=c/HZ;y[p]+=vy[p]/HZ}
+   if(s%8==0)F.push({t,lx,di,val:val.slice(),cnt:cnt.slice(),y:y.slice(),pop:pop.slice(),balls:balls.filter(b=>!b.hit).map(b=>[b.p,lx-b.off]),fx:fx.filter(e=>t-e.t<.45).map(e=>[e.p,t-e.t]),mx:Math.max(...val)})}}
+window.DUR=()=>DUR_;window.EVENTS=()=>({...EV,dur:DUR_,per:PER});
+function rr(x,y,w,h,r){X.beginPath();X.roundRect(x,y,w,h,r)}
+function txt(s,x,y,z,al,col='#fff',sh=1){X.font=`800 ${z}px Mont`;X.textAlign=al;X.textBaseline='middle';X.fillStyle=col;if(sh){X.shadowColor='rgba(0,30,10,.45)';X.shadowBlur=8;X.shadowOffsetY=3}X.fillText(s,x,y);X.shadowColor='transparent';X.shadowBlur=X.shadowOffsetY=0}
+function fit(s,w,z){X.font=`800 ${z}px Mont`;const m=X.measureText(s).width;return m>w?z*w/m:z}
+function ball(x,y,r,a){X.save();X.translate(x,y);X.rotate(a);X.shadowColor='rgba(0,0,0,.45)';X.shadowBlur=8;X.fillStyle='#fff';X.beginPath();X.arc(0,0,r,0,7);X.fill();X.shadowBlur=0;X.beginPath();X.arc(0,0,r,0,7);X.clip();X.fillStyle='#111';
+ const pen=(cx,cy,q,o)=>{X.beginPath();for(let i=0;i<5;i++)X.lineTo(cx+q*Math.cos(o+i*1.2566),cy+q*Math.sin(o+i*1.2566));X.fill()};pen(0,0,r*.4,-1.571);X.strokeStyle='#111';X.lineWidth=r*.09;
+ for(let i=0;i<5;i++){const o=-1.571+i*1.2566,c=Math.cos(o),s=Math.sin(o);X.beginPath();X.moveTo(c*r*.4,s*r*.4);X.lineTo(c*r*.75,s*r*.75);X.stroke();pen(c*r*1.0,s*r*1.0,r*.36,o+3.1416)}X.restore()}
+window.draw=t=>{const f=F[Math.min(F.length-1,Math.round(t*30))];
+ let g=X.createLinearGradient(0,0,1080,1920);g.addColorStop(0,'#1c7644');g.addColorStop(.5,'#1f7d48');g.addColorStop(1,'#197040');X.fillStyle=g;X.fillRect(0,0,1080,1920);
+ for(const[bx,by,br,sp,c]of[[820,860,620,.31,'70,175,105'],[180,300,520,.23,'60,150,95'],[760,1560,700,.19,'62,155,96'],[120,1250,560,.27,'14,92,52'],[1000,120,420,.21,'70,160,100']]){const x=bx+90*Math.sin(t*sp*2+by),y=by+80*Math.cos(t*sp*1.7+bx);g=X.createRadialGradient(x,y,0,x,y,br);g.addColorStop(0,`rgba(${c},.62)`);g.addColorStop(1,`rgba(${c},0)`);X.fillStyle=g;X.fillRect(0,0,1080,1920)}
+ rr(45,124,990,262,38);X.fillStyle='rgba(24,122,68,.72)';X.fill();
+ txt(D.title,540,214,fit(D.title,900,76),'center');txt(D.sub,540,322,fit(D.sub,860,40),'center');
+ txt(D.dates[f.di].label,962,446,40,'right');
+ const N=D.players.length,ids=[...Array(N).keys()].sort((a,b)=>f.cnt[a]-f.cnt[b]||f.y[b]-f.y[a]);
+ for(let i=0;i<N;i++){const y=TOP+i*PITCH;rr(X0,y-BH/2,H1+R-X0,BH,BH/2);X.fillStyle='rgba(120,215,140,.11)';X.fill()}
+ const line=()=>{if(f.lx<-50)return;const a=Math.max(0,Math.min(1,(f.lx-165)/110));X.save();X.globalAlpha=a;X.shadowColor='#d9ffc9';X.shadowBlur=22;X.fillStyle='#e4ffd8';X.fillRect(f.lx-3,506,6,TOP+(N-1)*PITCH+100-506);X.restore()};
+ line();
+ for(const p of ids){const P=D.players[p],y=TOP+f.y[p]*PITCH,hx=headX(f.val[p],f.mx),k=Math.max(0,1-(t-f.pop[p])/.3)*(t>=f.pop[p]?1:0);
+  const b=IM[P.badge],q=150/Math.max(b.width,b.height);X.drawImage(b,112-b.width*q/2,y-b.height*q/2,b.width*q,b.height*q);
+  X.save();g=X.createLinearGradient(X0,0,hx,0);g.addColorStop(0,'#2f8c55');g.addColorStop(.35,'#6fbb7f');g.addColorStop(1,'#dcffc6');X.shadowColor='rgba(200,255,180,.75)';X.shadowBlur=18+26*k;rr(X0,y-BH/2,hx-X0+20,BH,BH/2);X.fillStyle=g;X.fill();X.restore();
+  const nn=Math.min(f.cnt[p],Math.round(f.val[p]+.05));if(nn)txt(nn,hx-R-Math.min(20,4+f.val[p]*9),y+3,54+12*k,'right','#0c2415',0);
+  txt(P.name,X0,y-92+0,36,'left');}
+ for(const[p,x]of f.balls)ball(x,TOP+f.y[p]*PITCH,24,-x/40);
+ for(const p of ids){const P=D.players[p],y=TOP+f.y[p]*PITCH,hx=headX(f.val[p],f.mx),k=Math.max(0,1-(t-f.pop[p])/.3)*(t>=f.pop[p]?1:0),r=R*(1+.1*k);
+  X.save();X.shadowColor='rgba(0,40,15,.5)';X.shadowBlur=12;X.beginPath();X.arc(hx,y,r,0,7);X.fillStyle='#2c8a52';X.fill();X.restore();
+  X.save();X.beginPath();X.arc(hx,y,r-3,0,7);X.clip();X.drawImage(IM[P.face],hx-r,y-r,2*r,2*r);X.restore();X.beginPath();X.arc(hx,y,r-2,0,7);X.lineWidth=5;X.strokeStyle='#dcffd0';X.stroke()}
+ for(const[p,a]of f.fx){const y=TOP+f.y[p]*PITCH,hx=headX(f.val[p],f.mx)+R,e=a/.45;for(let i=0;i<9;i++){const o=-1.35+i*.34,d=26+88*(1-(1-e)**2)*(.7+.3*Math.sin(i*7));X.globalAlpha=1-e;X.fillStyle=i%2?'#fff':'#d2ffb8';X.beginPath();X.arc(hx+Math.cos(o)*d-10,y+Math.sin(o)*d,6*(1-e*.6),0,7);X.fill()}X.globalAlpha=1}
+ const b=IM.brand,w=330,h=b.height*w/b.width;X.drawImage(b,540-w/2,1620-h/2,w,h)};
+</script>

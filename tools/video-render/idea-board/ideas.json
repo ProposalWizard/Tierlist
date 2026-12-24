@@ -186,6 +186,14 @@
  ],
  "made": [
   {
+   "title": "Premier League top scorers this season, goal by goal: Haaland, Jackson, Calvert-Lewin, Barnes, Alysson (2026/27, up to 21 December)",
+   "tag": "Race",
+   "len": "24 s",
+   "video": "clips/b-plgoals2627.mp4",
+   "thumb": "img/b-plgoals2627.jpg",
+   "poster": "img/b-plgoals2627.jpg"
+  },
+  {
    "title": "Where are they now? Wolves 2020",
    "len": "14 s",
    "video": "clips/b-now-ww20.mp4",
@@ -1630,6 +1638,20 @@
      "todo": [],
      "videos": [
       "clips/b-cltop5.mp4"
+     ]
+    },
+    {
+     "name": "One season, goal by goal",
+     "built": [
+      "Premier League 2026/27 so far"
+     ],
+     "todo": [
+      "Final version when the season ends",
+      "La Liga, Serie A and Bundesliga this season",
+      "Classic seasons, like 2013/14"
+     ],
+     "videos": [
+      "clips/b-plgoals2627.mp4"
      ]
     }
    ]

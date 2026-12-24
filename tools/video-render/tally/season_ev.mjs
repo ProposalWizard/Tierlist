@@ -1,0 +1,2 @@
+import {chromium} from "/opt/node-tools/node_modules/playwright/index.mjs";import fs from "node:fs";
+const D=JSON.parse(fs.readFileSync(process.argv[2]));const b=await chromium.launch({args:["--allow-file-access-from-files"]});const p=await b.newPage();await p.goto("file://"+process.cwd()+"/season.html");await p.evaluate(d=>window.setup(d),D);fs.writeFileSync(process.argv[3],JSON.stringify(await p.evaluate(()=>window.EVENTS())));await b.close()

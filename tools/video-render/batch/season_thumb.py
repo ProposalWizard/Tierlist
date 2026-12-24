@@ -1,0 +1,10 @@
+import json,sys,subprocess
+sys.path.insert(0,'/home/user/Tierlist/tools/video-render/batch');import thumbs
+W='/home/user/Tierlist/.recordings/plscorers/w/';P=json.load(open(W+'data.json'))['players']
+P=[P[i] for i in (3,1,4,2,0)]   # not in table order: no result given away
+pos=[(90,800),(400,800),(710,800),(245,1105),(555,1105)]
+f=''.join(f'<div style="position:absolute;left:{x}px;top:{y}px;width:280px;height:280px"><div style="width:264px;height:264px;border-radius:50%;overflow:hidden;border:8px solid #dcffd0;background:#2c8a52;box-shadow:0 14px 36px rgba(0,30,10,.5)"><img src="file://{p["face"]}" style="width:264px"></div><img src="file://{p["badge"]}" style="position:absolute;right:-14px;bottom:-14px;height:104px;width:104px;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))"></div>' for p,(x,y) in zip(P,pos))
+L=lambda t,y,z,c='#fff':f'<div style="position:absolute;top:{y}px;width:100%;text-align:center;font-weight:900;font-size:{z}px;line-height:1;letter-spacing:-3px;color:{c};text-shadow:0 8px 26px rgba(0,30,10,.5)">{t}</div>'
+h=f'''<html><body style="margin:0"><div style="position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Inter,Montserrat,Arial;background:radial-gradient(circle at 50% 38%,#37a062,#1c7644 60%,#14592f)"><div style="position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 40px,transparent 40px 120px)"></div>
+{L('PREMIER LEAGUE',215,112)}{L('TOP SCORERS',375,132,'#ffd65a')}{L('2026/27',545,128)}{f}{L('EVERY GOAL SO FAR',1490,78)}<img src="file:///home/user/Tierlist/tools/video-render/batch/ucl/brand.png" style="position:absolute;left:270px;width:540px;top:1690px"></div></body></html>'''
+thumbs.shoot(h,W+'t.png');subprocess.run(['ffmpeg','-v','error','-y','-i',W+'t.png','-q:v','2',W+'b-plgoals2627.jpg'],check=True)
