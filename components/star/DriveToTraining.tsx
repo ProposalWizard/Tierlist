@@ -72,6 +72,8 @@ export interface DriveToTrainingProps {
   onCareer: (c: CareerState) => void;
   /** The compound's gym door. */
   onGym: () => void;
+  /** The compound's "Drills" button: the 3D training pitch's drills. */
+  onDrills?: () => void;
   /** The end of the drive home: where the fork took you. */
   onFork: (f: ForkChoice) => void;
   /** Back out of the compound without driving (the corner pill's long way round is "Drive home"). */
@@ -118,7 +120,7 @@ export function storyWantsAt(career: CareerState): MapPlaceId | null {
   return null;
 }
 
-export default function DriveToTraining({ career, start, onCareer, onGym, onFork, onBack, clip, onHighStreet, storyBeat, openMap, startAt, noFog, quality, upkeep }: DriveToTrainingProps) {
+export default function DriveToTraining({ career, start, onCareer, onGym, onDrills, onFork, onBack, clip, onHighStreet, storyBeat, openMap, startAt, noFog, quality, upkeep }: DriveToTrainingProps) {
   // free driving (you steer, the mini-map) unless this device asked for the guided drive (careerFlag.ts)
   const [free] = useState(() => freeDriveOn());
   const dirty = useRef(false);
@@ -369,6 +371,7 @@ export default function DriveToTraining({ career, start, onCareer, onGym, onFork
       {out && <div style={{ position: "absolute", top: 12, left: 12, display: "flex", gap: 8, zIndex: 2 }}>
         <button data-drive-home onClick={() => setStage("back")} style={PILL}>‹ Drive home</button>
         <button data-drive-leave onClick={onBack} style={{ ...PILL, background: "rgba(8,10,16,.5)" }}>Training page</button>
+        {onDrills && <button data-drive-drills onClick={onDrills} style={{ ...PILL, background: "#facc15", color: "#111" }}>Drills ›</button>}
       </div>}
     </div>
   );

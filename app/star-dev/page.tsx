@@ -568,6 +568,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   // a transition clip on the way (Settings → "Transition clips", off by default: lib/star/transitions/flag.ts)
   const [walkClip, setWalkClip] = useState<"garden-car" | "front-door" | null>(null);
   const [gymFromDrive, setGymFromDrive] = useState(false);
+  /** The 3D drills opened from the compound: Back goes out to the compound, not the garden. */
+  const [drillsFromDrive, setDrillsFromDrive] = useState(false);
   /** Your 3D house was opened from the garden's door (its Back and front door lead back there). */
   const [homeFromGarden, setHomeFromGarden] = useState(false);
   // the gym opened from your house (its home gym of that level, gym/homeGym.ts); null = the club gym from Training
@@ -5161,6 +5163,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         clip={walkClip === "garden-car" && driveStart === "in" ? () => setWalkClip(null) : undefined}
         onCareer={(c) => setCareer(c)}
         onGym={() => { setGymFromDrive(true); setPhase("gym-3d"); }}
+        onDrills={() => { setDrillsFromDrive(true); setPhase("training-3d"); }}
         onBack={() => { setTrainingTab("training"); setActiveNav("skills"); setPhase("skills"); }}
         onHighStreet={() => { setGardenArrive("gate"); setStreetArrive("gate"); setPhase("street-3d"); }}
         onFork={(f) => {
@@ -5176,7 +5179,10 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   if (phase === "training-3d") {
     // The 3D training pitch: Crossbar Challenge (you vs one team-mate), on the
     // real engine. Same reward and cost as the Team game (Woodwork Challenge).
-    const backToGate = () => { setGardenArrive("training"); setPhase("garden"); };
+    const backToGate = () => {
+      if (drillsFromDrive) { setDrillsFromDrive(false); setDriveStart("compound"); setPhase("drive-3d"); return; }
+      setGardenArrive("training"); setPhase("garden");
+    };
     if (!career) return <TrainingPitchScreen onBack={backToGate} />;
     return (
       <Training3D
