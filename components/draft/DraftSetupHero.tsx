@@ -44,7 +44,7 @@ function TeamNameInput({ value, onChange }: { value: string; onChange: (name: st
 
 interface Props {
   onStart: (settings: DraftSettings) => void;
-  onCreateRoom?: (settings: DraftSettings) => void;
+  onCreateRoom?: (settings: DraftSettings) => void | Promise<void>;
   onJoinRoom?: (code: string, settings: DraftSettings) => void;
   teamName?: string;
   onTeamNameChange?: (name: string) => void;
@@ -61,6 +61,16 @@ export default function DraftSetupHero({ onStart, onCreateRoom, onJoinRoom, team
   const [isSignedIn, setIsSignedIn] = useState<boolean | null>(null);
   const [joinCode, setJoinCode] = useState("");
   const [joiningRoom, setJoiningRoom] = useState(false);
+  // One tap = one room. With nothing on screen while the room was made, players
+  // tapped again and each tap made another room (49 in one minute, 7 Dec 2026);
+  // the last one won, so the code a friend already had led to a dead lobby.
+  const [creatingRoom, setCreatingRoom] = useState(false);
+  const createRoomOnce = async () => {
+    if (creatingRoom || !onCreateRoom) return;
+    setCreatingRoom(true);
+    try { await onCreateRoom(currentSettings()); }
+    finally { setCreatingRoom(false); }
+  };
   const [joinError, setJoinError] = useState<string | null>(null);
   const [showHowToPlay, setShowHowToPlay] = useState(false);
 
@@ -419,13 +429,14 @@ export default function DraftSetupHero({ onStart, onCreateRoom, onJoinRoom, team
             </div>
             <div className="space-y-2">
               <button
-                onClick={() => onCreateRoom(currentSettings())}
-                className="w-full py-3 px-4 rounded-xl text-sm font-bold bg-gray-800/80 hover:bg-gray-700 border border-gray-700/50 text-white hover:text-white transition-all flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-[0.99]"
+                onClick={() => void createRoomOnce()}
+                disabled={creatingRoom}
+                className="disabled:opacity-60 disabled:cursor-wait w-full py-3 px-4 rounded-xl text-sm font-bold bg-gray-800/80 hover:bg-gray-700 border border-gray-700/50 text-white hover:text-white transition-all flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-[0.99]"
               >
                 <svg className="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                 </svg>
-                Create Room
+                {creatingRoom ? "Creating room…" : "Create Room"}
               </button>
               <div className="flex gap-2">
                 <input

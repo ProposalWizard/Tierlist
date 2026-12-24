@@ -39,7 +39,7 @@ const TIERS = ["starter", "flat", "penthouse", "house", "villa", "estate"] as co
 const NAME: Record<Place, string> = { shop: "3D Shop", garden: "3D Garden", house: "3D House" };
 const GAME_NOTE: Record<Place, string> = {
   shop: "In a career: Shop → Walk the 3D shop, and the shop's doors in the 3D garden.",
-  garden: "In a career: Home → Garden (the time of day follows your next match).",
+  garden: "In a career: Phone → Garden (the time of day follows your next match).",
   house: "In a career: Your house (the home you own), and the garden's house door.",
 };
 

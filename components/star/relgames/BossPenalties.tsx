@@ -20,12 +20,12 @@ import { mulberry32 } from "@/lib/star/season";
 import { CX, PEN_SPOT_Y, PITCH_W, POST_L, GOAL_W, GOAL_H } from "@/lib/star/pitch";
 import { FRAME_TOP_FOR_GOAL } from "@/lib/star/goalFrame";
 import { careerPenaltyRunup } from "@/lib/star/runupStyles";
-import { fakeFaceFor, DEFAULT_FAKE_FACE } from "@/lib/star/fakeFaces";
 import { BOSS_KICKS, SPOTS, askLine, bossGain, pickSpots, spotCentre, spotOf, SPOT_LABEL, type Spot } from "@/lib/star/bossPenalties";
 import { EngineFeature } from "../EnginePlay";
 import { buildStrike, DRILL_SCENE } from "../TrainingMinigame";
 import type { ChanceResolved } from "../CanvasMatch";
 import { GameShell, ResultPanel, type GameResult } from "./Shell";
+import FacePic, { SUIT } from "../FacePic";
 
 export default function BossPenalties({ career, onFinish, onCancel }: { career: CareerState; onFinish: (r: GameResult) => void; onCancel: () => void }) {
   const current = career.relationships.boss;
@@ -36,11 +36,6 @@ export default function BossPenalties({ career, onFinish, onCancel }: { career: 
     const s = pickSpots(rng);
     return { spots: s, lines: s.map((sp, i) => askLine(sp, i, rng)) };
   }, [seed]);
-  const face = useMemo(() => {
-    const yours = career.player.portrait ?? DEFAULT_FAKE_FACE;
-    const f = fakeFaceFor(`manager:${boss}`);
-    return f === yours ? fakeFaceFor(`gaffer:${boss}:2`) : f;
-  }, [boss, career.player.portrait]);
 
   const [kick, setKick] = useState(0);
   const [hits, setHits] = useState(0);
@@ -94,8 +89,7 @@ export default function BossPenalties({ career, onFinish, onCancel }: { career: 
     <GameShell title="The manager's penalties" who="Boss" current={current} tone="#60a5fa" onBack={kick === 0 && !result ? onCancel : undefined}>
       {/* The manager, beside you, with what he wants. */}
       <div className="mb-2 flex items-start gap-2">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={face} alt="" className="h-[48px] w-[48px] shrink-0 rounded-full object-cover object-top ring-2 ring-blue-300/70" />
+        <FacePic id={`manager:${boss}`} kit={SUIT} className="h-[48px] w-[48px] shrink-0 rounded-full bg-slate-600 ring-2 ring-blue-300/70" />
         <div className="relative min-w-0 flex-1 bg-slate-700 px-3 py-2" style={{ borderRadius: 6 }} data-boss-ask={target}>
           <span aria-hidden className="absolute -left-[6px] top-4 h-3 w-3 rotate-45 bg-slate-700" />
           <div className="text-[11px] font-black uppercase tracking-wider text-blue-200">{boss}</div>

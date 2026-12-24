@@ -13,13 +13,14 @@ import { divisionOf, leagueNameFor, type CareerDivision, relegationPlaces, isReg
 import { sortLeague } from "./season";
 import { shortClub } from "./media/grammar";
 import { faceOrFake } from "./fakeFaces";
+import { skinToneHex } from "./playerIdentity";
 
 /**
  * `club` and `face` are the picture on the full-screen page: the club's crest
  * and the player's face (his own photo, else his stable fake face). Both are
  * optional — a news item with neither still shows.
  */
-export interface BreakingNews { headline: string; line: string; club?: string; face?: string }
+export interface BreakingNews { headline: string; line: string; club?: string; face?: string; /** Your skin, for the drawn head. */ skin?: string }
 
 const faceOf = (career: CareerState) =>
   faceOrFake(career.player.portrait, `${career.player.firstName} ${career.player.lastName}`);
@@ -42,7 +43,7 @@ export function signingNews(career: CareerState, club: string, next?: { division
   return {
     headline: upper(`${who} signs for ${shortClub(club)}`),
     line: `${p.firstName} ${p.lastName}, ${p.age}, has joined ${shortClub(club)} and wants to take charge of the ${league}.`,
-    club, face: faceOf(career),
+    club, face: faceOf(career), skin: skinToneHex(career.player.skinTone),
   };
 }
 
@@ -51,7 +52,7 @@ export function firstGoalNews(career: CareerState): BreakingNews {
   return {
     headline: upper(`${career.player.lastName} opens his account`),
     line: `A first senior goal for ${shortClub(career.player.club)}.`,
-    club: career.player.club, face: faceOf(career),
+    club: career.player.club, face: faceOf(career), skin: skinToneHex(career.player.skinTone),
   };
 }
 
@@ -60,7 +61,7 @@ export function trophyNews(career: CareerState, competition: string): BreakingNe
   return {
     headline: upper(`${shortClub(career.player.club)} win the ${competition}`),
     line: `${career.player.firstName} ${career.player.lastName} lifts the trophy.`,
-    club: career.player.club, face: faceOf(career),
+    club: career.player.club, face: faceOf(career), skin: skinToneHex(career.player.skinTone),
   };
 }
 
@@ -94,6 +95,6 @@ export function relegationNews(after: CareerState, fixture: Fixture): BreakingNe
     line: isRegionalDivision(division)
       ? `${shortClub(club)} drop out of the league system. ${after.player.lastName} needs a new club.`
       : `Down to ${where}. ${after.player.lastName}'s wage and bonuses are cut by a quarter if he stays.`,
-    club, face: faceOf(after),
+    club, face: faceOf(after), skin: skinToneHex(after.player.skinTone),
   };
 }

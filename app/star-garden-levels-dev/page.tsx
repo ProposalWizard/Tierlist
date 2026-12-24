@@ -4,7 +4,7 @@
  * GARDEN LEVELS — the test page (28 Nov 2026). The real 3D garden (components/star/Garden3D.tsx) on a made-up
  * career, at any garden level: 1 (the garden as it is), 2 (gate, lane, stable, paddock, ride your horse),
  * 3 (the riding field and its jump course), 4 (the race track), 5 (fast-travel signposts). Your own horse or the
- * stable's. Nothing on the career is saved; "In my garden" switches the levels on in Home → Garden on this device
+ * stable's. Nothing on the career is saved; "In my garden" switches the levels on in Phone → Garden on this device
  * (lib/star/garden3d/levelsFlag.ts, off by default). ?level=1..5, ?bare=1 full screen.
  */
 import { Suspense, useMemo, useState } from "react";
@@ -67,7 +67,7 @@ function GardenLevelsTest() {
           {[1, 2, 3, 4, 5].map((n) => <Pill key={n} on={level === n} onClick={() => setLevel(n)}>Level {n}</Pill>)}
           <Btn onClick={() => setOwn((o) => !o)} title="Ride your own casino horse, or the stable's horse (no horse bought)">{own ? "Your horse" : "Stable horse"}</Btn>
           <Btn onClick={() => setKey((k) => k + 1)}>↻ Restart</Btn>
-          <Btn onClick={() => { setGardenLevelsOn(!inGame); setInGame(!inGame); }} title="Garden levels in Home → Garden on this device">In my garden: {inGame ? "On" : "Off"}</Btn>
+          <Btn onClick={() => { setGardenLevelsOn(!inGame); setInGame(!inGame); }} title="Garden levels in Phone → Garden on this device">In my garden: {inGame ? "On" : "Off"}</Btn>
           {last && <span style={{ fontSize: 12, fontWeight: 800, opacity: 0.85 }}>Last ride: energy {Math.round(last.energy)} · {last.laps.length ? last.laps.map((l) => `${l.kind} ${lapClock(l.ms / 1000)}`).join(", ") : "no laps"}</span>}
         </div>
         <div className="s3-stage">{garden}</div>

@@ -76,7 +76,7 @@ export function parseCode(text: string): Partial<VideoCode> & { group: string; n
   const rest = body.slice((key.index ?? 0) + key[0].length);
   const date = rest.match(/(?:^|[\s|_])(\d{6})(?=$|[\s|_.])/);
   if (date) out.date = date[1];
-  for (const m of rest.matchAll(/(?:^|[\s|_])([fathsvx])[:-]([A-Za-z0-9]+)/gi)) {
+  for (const m of Array.from(rest.matchAll(/(?:^|[\s|_])([fathsvx])[:-]([A-Za-z0-9]+)/gi))) {
     const tag = m[1].toLowerCase() as keyof VideoCode;
     if (out[tag] === undefined) (out as Record<string, unknown>)[tag] = m[2].toUpperCase();
   }

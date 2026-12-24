@@ -69,6 +69,8 @@
 .ls-line { word-break: break-word; font-size: 12.5px; }
 .ls-meta { margin: 0; color: var(--ash-ink2); font-size: 13px; font-variant-numeric: tabular-nums; }
 .ls-hearing { margin: 0; color: var(--ash-ink2); font-style: italic; font-size: 13.5px; }
+.ls-talk { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.ls-reply { margin: 0; font-size: 15px; }
 .ls-type { display: flex; gap: 8px; }
 .ls-type .vt-input { flex: 1; min-width: 0; }
 .ls-box .vt-stop { align-self: flex-start; }

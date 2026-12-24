@@ -5,6 +5,7 @@
 // big games get highlights (big goals, reds, very close misses, funny moments). Fast middle, slower as clubs drop out.
 import { practiceWar } from "./war.mjs";
 import { bestXI, RULES } from "../engine.mjs";
+import { OPENING, theOpening, checkOpening } from "./opening.mjs";
 
 const NICE = {
   placed: "placed finish", power: "powered finish", tap_in: "tap-in", header: "header", diving_header: "diving header", volley: "volley",
@@ -50,8 +51,11 @@ export const MUSIC = { pre: { track: "01-turning-point", bpm: 86 }, teach: { tra
 const rankExtra = m => (m.type === "red" ? 0 : m.funny ? 1 : m.type === "woodwork" || m.type === "offTheLine" ? 2 : 3);
 
 // 17 Dec: the kick-off and full-time cards are gone by default (three stadium screens in a row read as one shot)
-export const OPTS = { kickoffCards: false };
+// 24 Dec: opening "new" = four spoken lines, then the wheel; "old" = 20 s of island, title, six rule pages, a 25 s YOUR CALL
+// (IMP_OPENING=old, for anything filmed against a cut made before 24 Dec 2026)
+export const OPTS = { kickoffCards: false, opening: OPENING };
 export function buildPlan(seed = 5001) {
+  const opening = theOpening();
   const { run, clubs, adj, drama } = practiceWar(seed);
   const rankOf = []; run.initial.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).forEach(([, i], k) => rankOf[i] = k);
   const N = run.events.length, short = i => clubs[i].short;
@@ -88,19 +92,27 @@ export function buildPlan(seed = 5001) {
   const add = s => { s.t = +t.toFixed(2); s.dur = +s.dur.toFixed(2); t += s.dur; s.id = `s${String(segs.length).padStart(3, "0")}`; segs.push(s); return s; };
   const call = (prompt, dur, cut, extra = {}) => add({ kind: "call", speak: true, prompt, dur, cut, label: "YOUR CALL", ...extra });
 
-  // 17 Dec: no teaser (Pazjor has none, and a teaser risks a spoiler). Harry's premise line over a slow push across the island.
-  add({ kind: "cold", dur: 20, label: "Opening: your premise line over the island", speak: true, prompt: "(recorded BEFORE, see guide) The premise, about 20 s: 36 Champions League clubs, one island. Spin the wheel, attack a neighbour, winner takes the land, loser is out. Last club standing wins. Then the question: who do you think survives?", cut: "keep", separate: "before" });
-  add({ kind: "title", dur: 4, label: "Title: Champions League Imperialism" });
-  const RULE_PAGES = [
-    ["THE ISLAND", "36 Champions League clubs. Each one owns its home city.", "board"],
-    ["THE WHEEL", "The wheel picks who attacks. The arrow picks who they attack.", "wheel"],
-    ["ONE MATCH", "One game decides it. The winner takes every land the loser had.", "card"],
-    ["STEAL A PLAYER", "The winner steals the loser's best player. Beat a side far better than you: steal two.", "steal"],
-    ["THE TWISTS", "Home crowd +2. Big empires get stretched. Rebellions. Knocked-out clubs can come back once (wildcard). A transfer window at 18 clubs.", "board"],
-    ["LAST CLUB STANDING", "Keep going until one club owns the whole island.", "board"],
-  ];
-  for (const [h, b, bg] of RULE_PAGES) add({ kind: "rule", dur: 11, label: `Rules: ${h}`, head: h, body: b, bg, speak: true, prompt: "(voice-over recorded BEFORE) read this rule", separate: "before", cut: "keep" });
-  call("Before a ball is kicked: who wins the whole thing? Pick one club, and one dark horse.", 25, "trim to 15 s", { tag: "pre-war" });
+  const fresh = OPTS.opening !== "old", once = new Set();
+  // a detail rule, said on screen once: the first time it happens (true the first time it is asked for, then never again)
+  const first = (rule, happened) => fresh && happened && !once.has(rule) && !!once.add(rule);
+  if (fresh) {
+    checkOpening(opening, clubs, adj);
+    opening.lines.forEach((l, i) => add({ kind: "open", line: i, dur: l.dur, label: `Opening line ${i + 1}`, speak: true, prompt: l.say, cut: "keep", separate: "before" }));
+  } else {
+    // 17 Dec: no teaser (Pazjor has none, and a teaser risks a spoiler). Harry's premise line over a slow push across the island.
+    add({ kind: "cold", dur: 20, label: "Opening: your premise line over the island", speak: true, prompt: "(recorded BEFORE, see guide) The premise, about 20 s: 36 Champions League clubs, one island. Spin the wheel, attack a neighbour, winner takes the land, loser is out. Last club standing wins. Then the question: who do you think survives?", cut: "keep", separate: "before" });
+    add({ kind: "title", dur: 4, label: "Title: Champions League Imperialism" });
+    const RULE_PAGES = [
+      ["THE ISLAND", "36 Champions League clubs. Each one owns its home city.", "board"],
+      ["THE WHEEL", "The wheel picks who attacks. The arrow picks who they attack.", "wheel"],
+      ["ONE MATCH", "One game decides it. The winner takes every land the loser had.", "card"],
+      ["STEAL A PLAYER", "The winner steals the loser's best player. Beat a side far better than you: steal two.", "steal"],
+      ["THE TWISTS", "Home crowd +2. Big empires get stretched. Rebellions. Knocked-out clubs can come back once (wildcard). A transfer window at 18 clubs.", "board"],
+      ["LAST CLUB STANDING", "Keep going until one club owns the whole island.", "board"],
+    ];
+    for (const [h, b, bg] of RULE_PAGES) add({ kind: "rule", dur: 11, label: `Rules: ${h}`, head: h, body: b, bg, speak: true, prompt: "(voice-over recorded BEFORE) read this rule", separate: "before", cut: "keep" });
+    call("Before a ball is kicked: who wins the whole thing? Pick one club, and one dark horse.", 25, "trim to 15 s", { tag: "pre-war" });
+  }
 
   for (const ev of run.events) {
     const g = ev.turn, ph = phaseOf(g, N, windowGame), P = PACE[ph], sn = snaps[g - 1];
@@ -110,9 +122,13 @@ export function buildPlan(seed = 5001) {
     const smallSide = (id, l) => rankOf[id] >= 8 && l <= 3;
     const big = !(smallSide(ev.att, sn.landsAtt) && smallSide(ev.def, sn.landsDef)) || !!ev.wildcard || ph === "last" || ph === "final";
     const gs = { game: g, phase: ph };
-    if (ev.wildcard) add({ ...gs, kind: "wild", dur: ph === "quick" ? 4 : 5, label: `WILDCARD: ${A} comes back for its home city`, });
+    if (ev.wildcard) { const tell = first("wildcard", true);
+      add({ ...gs, kind: "wild", dur: tell ? 5.5 : ph === "quick" ? 4 : 5, label: `WILDCARD: ${A} comes back for its home city`, ...(tell && { explain: "A beaten club gets one shot at its home." }) }); }
     if (ph !== "final") add({ ...gs, kind: "wheel", dur: P.wheel, label: ev.wildcard ? `Wheel lands on WILDCARD` : `Wheel: ${A} attacks` });
-    add({ ...gs, kind: "arrow", dur: P.arrow, label: `Arrow: ${A} → ${D}${ev.homeLand ? " (home land)" : ""}` });
+    const stretched = Math.max(sn.landsAtt, sn.landsDef) >= RULES.overstretchFrom;
+    const tip = first("home", ev.homeLand) ? { head: "HOME CROWD", body: `${D} are at home: +${RULES.homeBonus} to their rating` }
+      : first("stretch", stretched) ? { head: "STRETCHED", body: `${RULES.overstretchFrom} lands or more makes you weaker` } : null;
+    add({ ...gs, kind: "arrow", dur: tip ? Math.max(P.arrow, 3) : P.arrow, ...(tip && { tip }), label: `Arrow: ${A} → ${D}${ev.homeLand ? " (home land)" : ""}` });
     // YOUR CALL before the result: which games get one
     const top8 = id => rankOf[id] < 8, bothBig = top8(ev.att) && top8(ev.def);
     const preCall = ph === "teach" ? g === 1 : ph === "quick" ? (bothBig || ev.wildcard) : ph === "middle" ? g % 3 === 0 || ev.wildcard : ph === "build" ? g % 2 === 0 || ev.wildcard : ph !== "final";
@@ -146,10 +162,12 @@ export function buildPlan(seed = 5001) {
     // full-screen face moments (agreed list): the first knock-out, every giant that falls, penalties, a wildcard, big last games
     const shock = g === 1 || ev.upsetBy >= 6 || ev.pens || ev.wildcard || (ph === "last" && ev.score[0] + ev.score[1] >= 4);
     if (shock && ph !== "final") add({ ...gs, kind: "react", speak: true, dur: ph === "quick" ? 4 : ph === "last" ? 7 : 5, label: "React", prompt: g === 1 ? "The first club is gone. Your reaction." : ev.pens ? "Penalties! Your reaction." : ev.upsetBy >= 6 ? "A giant just fell. Your reaction." : ev.wildcard ? "The wildcard is done. Your reaction." : "What a game. Your reaction.", cut: "trim to what you said" });
-    for (const [k, s] of ev.steals.entries()) add({ ...gs, kind: "steal", dur: k ? Math.max(1.4, P.steal * 0.6) : P.steal, label: `Steal: ${short(ev.winner)} take ${s.name} from ${short(ev.loser)}`, steal: s });
+    const giant = first("giant", ev.steals.length > 1);
+    for (const [k, s] of ev.steals.entries()) add({ ...gs, kind: "steal", ...(giant && !k && { tip: { head: "GIANT-KILLER", body: `Beat a far better side, steal two: ${s.name} first` } }), dur: giant && !k ? Math.max(3.4, P.steal) : k ? Math.max(1.4, P.steal * 0.6) : P.steal, label: `Steal: ${short(ev.winner)} take ${s.name} from ${short(ev.loser)}`, steal: s });
     if (ev.wildcard?.reclaimed?.length) add({ ...gs, kind: "reclaim", dur: 4, label: `${A} takes back ${ev.wildcard.reclaimed.length} stolen players` });
     if (ph !== "final") add({ ...gs, kind: "after", dur: P.after, label: `Board: ${ev.landsTaken.length} land${ev.landsTaken.length === 1 ? "" : "s"} to ${short(ev.winner)} · ${ev.alive} clubs left` });
-    if (ev.rebellion) { add({ ...gs, kind: "rebel", dur: 6, label: `REBELLION: ${short(ev.rebellion.club)} rises up against ${short(ev.rebellion.from)}` });
+    if (g === 1 && fresh) call("One down. Who wins the whole thing? Pick one club, and one dark horse.", 8, "trim to 6 s", { ...gs, tag: "pre-war" });
+    if (ev.rebellion) { add({ ...gs, kind: "rebel", dur: 6, ...(first("rebellion", true) && { explain: `${short(ev.rebellion.club)} rise up inside a big empire. They take back their land and their stolen players.` }), label: `REBELLION: ${short(ev.rebellion.club)} rises up against ${short(ev.rebellion.from)}` });
       call(`${short(ev.rebellion.club)} are back. Can they last?`, 8, "trim to 5 s", gs); }
     if (ev.window) {
       add({ ...gs, kind: "windowIntro", dur: 5, label: `HALFWAY: transfer window, ${ev.alive} clubs left, weakest picks first` });

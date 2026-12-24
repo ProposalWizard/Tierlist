@@ -122,7 +122,7 @@ export default function CareerDrive({ start: start0, flags = {} }: { start: "in"
   if (at) return <div data-career-went style={{ position: "fixed", inset: 0, display: "grid", placeItems: "center", background: "#0b0d12", color: "#fff", fontWeight: 900, fontSize: 20, textAlign: "center", padding: 24 }}>The career opens: {at}</div>;
   return (
     <DriveToTraining key={start} career={career} start={flags.at ? "back" : start} startAt={flags.at ?? undefined} openMap={flags.map} onCareer={setCareer} noFog={flags.fog === false} quality={flags.q} upkeep={flags.upkeep}
-      onGym={() => setAt("gym")} onBack={() => setAt("the training page")}
+      onGym={() => setAt("gym")} onDrills={() => setAt("the training pitch's drills")} onBack={() => setAt("the training page")}
       onFork={(f) => setAt(f === "home" ? "the garden" : f === "casino" ? "the casino" : "the shop")}
       onHighStreet={() => setAt("highstreet")}
       storyBeat={(p) => <MissionScene key={`${p.arc}|${p.beat}`} {...p} />} />

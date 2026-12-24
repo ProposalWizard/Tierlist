@@ -51,13 +51,14 @@ import { owns, priceNow, type StoreState, type Currency } from "@/lib/star/store
 import {
   COIN_PACKS, coinsToStars, coinValueLine, packBonusPercent, packCoinsNow, formatPounds, COINS_PER_WAGE_WEEK,
 } from "@/lib/star/store/coins";
-import { MONEY_SIGN } from "@/lib/star/money";
+import { MONEY_SIGN, formatMoney } from "@/lib/star/money";
 
 export type StoreTab = "daily" | "animations" | "accessories" | "boosts" | "coins";
 const TABS: { id: StoreTab; label: string }[] = [
   { id: "daily", label: "Daily" },
   { id: "animations", label: "Animations" },
   { id: "accessories", label: "Accessories" },
+  // Test area only: in the career boots are bought and levelled in Shop → Boots, so this tab only sent you there.
   { id: "boosts", label: "Boots" },
   { id: "coins", label: "Coins" },
 ];
@@ -274,12 +275,12 @@ function StoreViewNew(p: StoreViewProps) {
   const celebsOn = useLeoUpdate("celebrations");
   // The Star Pass celebrations and run-ups are never for sale: listed only once won, so you can use them.
   const passOnly = (id: string) => STAR_PASS_CELEBRATION_IDS.has(id) || REWARD_RUNUPS.has(id as RunupId);
-  const shown = (it: StoreItem) => !hide?.(it) && (celebsOn || !LEO_CELEBRATION_IDS.has(it.id))
+  const shown = (it: StoreItem) => !hide?.(it) && (celebsOn || !LEO_CELEBRATION_IDS.has(it.id) || owns(state, it.id))
     && (!passOnly(it.id) || owns(state, it.id));
   const specials = useMemo(
     () => dailySpecials(dateKey).filter((s) => { const it = findItem(s.itemId); return !!it && !hide?.(it); }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [dateKey],
+    [dateKey, celebsOn],
   );
   const equippedWear = useMemo(
     () => Object.values(state.equipped).map((id) => ACCESSORIES.find((a) => a.id === id)).filter((a): a is AccessoryItem => !!a),
@@ -322,7 +323,7 @@ function StoreViewNew(p: StoreViewProps) {
             </div>
             <div className="absolute right-4 top-1/2 mt-0.5 flex -translate-y-1/2 items-center gap-1.5">
               {/* In the career your money is in the top bar already; the test area has no top bar, so its wallet stays. */}
-              {!p.hud && <WalletPill value={state.stars} format={n} spent={starsDelta.n} spentText={`${starsDelta.text.slice(0, 1)}${MONEY_SIGN}${starsDelta.text.slice(1)}`} spentColor={starsDelta.up ? "#6ee7b7" : "#fca5a5"} />}
+              {!p.hud && <WalletPill value={state.stars} format={formatMoney} spent={starsDelta.n} spentText={`${starsDelta.text.slice(0, 1)}${MONEY_SIGN}${starsDelta.text.slice(1)}`} spentColor={starsDelta.up ? "#6ee7b7" : "#fca5a5"} />}
               <WalletPill
                 value={state.coins}
                 format={(v) => `${n(v)} +`}
@@ -339,14 +340,15 @@ function StoreViewNew(p: StoreViewProps) {
 
           {/* ── Tabs ── */}
           <div className="px-4 pb-2">
-            <SegTabs small tight value={tab} onChange={setTab} tabs={TABS.map((t) => [t.id, t.label] as const)} />
+            <SegTabs small tight value={tab} onChange={setTab} tabs={TABS.filter((t) => testArea || t.id !== "boosts").map((t) => [t.id, t.label] as const)} />
           </div>
         </div>
 
         <div className="px-4">
           {tab === "daily" && (
             <DailyTab specials={specials} state={state} ctx={ctx} dateKey={dateKey} now={now}
-              dayOffset={dayOffset} equippedWear={equippedWear} onOpen={setOpenId} glow={glow} />
+              dayOffset={dayOffset} equippedWear={equippedWear} onOpen={setOpenId} glow={glow}
+              elsewhere={testArea ? undefined : "Boots and energy cans are in the Shop."} />
           )}
 
           {tab === "animations" && (
@@ -366,8 +368,8 @@ function StoreViewNew(p: StoreViewProps) {
               ))}
               {/* Goal celebrations live with the other moves (Leo, 28 Oct 2026: "i cant find
                   celebration animations in shop/store"; they were filed under Accessories). */}
-              <div className="mb-5">
-                <SectionNote left="Goal celebrations" right="After every goal you score" />
+              {ACCESSORIES.some((a) => a.slot === "celebration" && shown(a)) && <div className="mb-5" data-store-celebrations>
+                <SectionNote left="Goal celebrations" right={celebsOn ? "After every goal you score" : "Not in matches yet"} />
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                   {ACCESSORIES.filter((a) => a.slot === "celebration" && shown(a)).map((a, i) => (
                     <RiseIn key={a.id} index={i} step={50}>
@@ -376,7 +378,7 @@ function StoreViewNew(p: StoreViewProps) {
                     </RiseIn>
                   ))}
                 </div>
-              </div>
+              </div>}
             </>
           )}
 
@@ -538,12 +540,14 @@ function BoostRow({ item, state, ctx, dateKey, onOpen }: { item: StoreItem; stat
   );
 }
 
-function DailyTab({ specials, state, ctx, dateKey, now, dayOffset, equippedWear, onOpen, glow }: {
+function DailyTab({ specials, state, ctx, dateKey, now, dayOffset, equippedWear, onOpen, glow, elsewhere }: {
+  /** One line under the specials: what is sold in the Shop, not here. */
+  elsewhere?: string;
   specials: ReturnType<typeof dailySpecials>; state: StoreState; ctx: PriceContext; dateKey: string; now: number;
   dayOffset: number; equippedWear: AccessoryItem[]; onOpen: (id: string) => void; glow: string;
 }) {
   const [head, ...rest] = specials;
-  const headItem = findItem(head.itemId);
+  const headItem = head ? findItem(head.itemId) : undefined; // every special can be hidden (celebrations switched off)
   const bought = state.specialsBought[dateKey] ?? [];
   return (
     <>
@@ -595,6 +599,7 @@ function DailyTab({ specials, state, ctx, dateKey, now, dayOffset, equippedWear,
           ) : null;
         })}
       </div>
+      {elsewhere && <div className="mt-4 text-center text-[12px] font-bold text-slate-300">{elsewhere}</div>}
     </>
   );
 }
@@ -700,7 +705,7 @@ function DetailSheet({ item, state, ctx, dateKey, equippedWear, accessoriesNote,
   const wearing = inUse(item, state);
   const setWord = item.kind === "animation" ? (item.set === "penalty" ? "penalty" : "free-kick") : "";
   const desc = item.kind === "animation" ? `${item.set === "penalty" ? "Penalty" : "Free-kick"} run-up · ${item.blurb}`
-    : item.kind === "accessory" ? (celebsOn && item.slot === "celebration" ? "Celebration · after every goal you score" : `${SLOT_LABEL[item.slot]} · worn over your kit`)
+    : item.kind === "accessory" ? (item.slot === "celebration" ? `Celebration · ${celebsOn ? "after every goal you score" : "not in matches yet"}` : `${SLOT_LABEL[item.slot]} · worn over your kit`)
       : item.kind === "boost" ? item.effect
         : `+${item.boot.power} power · +${item.boot.technique} technique · ${item.boot.matches} matches${item.boot.curve ? " · curves the ball" : ""}${item.boot.extraTouch ? " · extra touch" : ""}`;
 

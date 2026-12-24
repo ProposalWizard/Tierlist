@@ -53,7 +53,7 @@ export default function LiveViewer({ code, base }: { code: string; base: string 
           {state.hearing && <p className="ls-hearing">“{state.hearing}…”</p>}
           {lines.length > 0 && (
             <ol className="ls-lines">
-              {lines.slice(-12).map((l) => <li key={l.n}><span className="ash-mono">{clock(l.at)}</span> {l.text}{l.by === "typed" ? " (typed)" : ""}</li>)}
+              {lines.slice(-12).map((l) => <li key={l.n}><span className="ash-mono">{clock(l.at)}</span> {l.by === "claude" && <b>Claude: </b>}{l.text}{l.by === "typed" ? " (typed)" : ""}</li>)}
             </ol>
           )}
           <code className="ash-mono ls-line">{claudeLineFor(code)}</code>

@@ -3,9 +3,11 @@ import type { TransferOffer } from "./transfers";
 import { reputation } from "./transfers";
 import { offerClauses } from "./contracts";
 import { membershipOf, estimateClubStrength, type DivisionMembership } from "./promotion";
-import { sortLeague } from "./season";
-import { divisionOf, divisionAbove, type CareerDivision } from "./calendar";
+import { sortLeague, mulberry32 } from "./season";
+import { divisionOf, divisionAbove, isRegionalDivision, type CareerDivision } from "./calendar";
 import { offerWageFor, goalBonusFor, assistBonusFor, signingOnFee } from "./economy";
+import { contractRunOut } from "./careerFlow";
+import { walkedAway } from "./transferInterest";
 
 /**
  * A NEW CLUB, BECAUSE THE OLD ONE IS GONE.
@@ -145,4 +147,32 @@ export function generateRelegationOffers(career: CareerState, rng: () => number)
   }
 
   return offers;
+}
+
+/**
+ * Why you cannot stay at your club this summer, or null when you can.
+ *  - "relegated": bottom four of National League North/South go down to a
+ *    level the game does not play (Mikey, 2 Oct 2026).
+ *  - "contract": your deal is up and they will not offer a new one.
+ */
+export function mustMove(career: CareerState): "relegated" | "contract" | null {
+  if (isRegionalDivision(divisionOf(career))
+    && sortLeague(career.league).slice(-4).some(t => t.name === career.player.club)) return "relegated";
+  return contractRunOut(career) ? "contract" : null;
+}
+
+/**
+ * The clubs on the forced-move screen: the same list every time it is opened
+ * (seeded by season and fame), never empty. A club that walked away in this
+ * summer's talks is left out while any other is there.
+ */
+export function forcedMoveOffers(career: CareerState): TransferOffer[] {
+  const all = generateRelegationOffers(career, mulberry32(career.season * 8831 + career.fame));
+  const gone = new Set(walkedAway(career, "summer"));
+  const left = all.filter(o => !gone.has(o.club));
+  const offers = left.length > 0 ? left : all;
+  // Nobody went down: the clubs above should not talk about relegation.
+  return mustMove(career) === "contract"
+    ? offers.map(o => (o.division === divisionOf(career) ? o : { ...o, pitch: `${o.club} think you are ready for the step up.` }))
+    : offers;
 }

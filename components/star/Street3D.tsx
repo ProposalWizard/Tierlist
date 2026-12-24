@@ -29,6 +29,8 @@ import { Stick, pill } from "./Shop3D";
 import Reload3dPill from "./Reload3d";
 import LoadingCurtain from "./loading/LoadingCurtain";
 import ViewToggle3D from "./ViewToggle3D";
+import ClockPill, { useLiveClock } from "./ClockPill";
+import { leaveAt } from "@/lib/star/life/clock";
 
 const GOLD = "#facc15";
 const INK = "#f7f1e8";
@@ -52,6 +54,9 @@ export interface Street3DProps {
   onDoor: (id: StreetDoor) => void;
   /** Walked off the south end, down the lane to the garden. Absent: Back only. */
   onLeave?: () => void;
+  /** The career clock (components/star/ClockPill.tsx): its minutes to the career, and "Go to the match". */
+  onTime?: (mins: number) => void;
+  onMatch?: () => void;
   /** Test page: fill its box on the admin frame instead of the whole screen. */
   embedded?: boolean;
 }
@@ -71,7 +76,9 @@ export function streetSceneData(career: CareerState, arrive: StreetArrive): Stre
   };
 }
 
-export default function Street3D({ career, arrive = "gate", onBack, backLabel = "Garden", onDoor, onLeave, embedded = false }: Street3DProps) {
+export default function Street3D({ career, arrive = "gate", onBack, backLabel = "Garden", onDoor, onLeave, onTime, onMatch, embedded = false }: Street3DProps) {
+  // the career clock, top middle (components/star/ClockPill.tsx)
+  const live = useLiveClock(career, onTime);
   const host = useRef<HTMLDivElement>(null);
   const ctrl = useRef<StreetController | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
@@ -191,9 +198,8 @@ export default function Street3D({ career, arrive = "gate", onBack, backLabel = 
         <button onClick={onBack} aria-label="Back" data-street-back style={{ ...pill, pointerEvents: "auto", cursor: "pointer", gap: 4, paddingLeft: 10 }}>
           <span style={{ fontSize: 20, lineHeight: 1, marginTop: -2 }}>&#8249;</span>{backLabel}
         </button>
-        <div style={{ flex: 1 }} />
-        <div style={{ ...pill, gap: 6 }} aria-label="High Street"><span aria-hidden>🛍️</span><b>High Street</b></div>
       </div>
+      <ClockPill career={career} abs={live.abs} held={live.abs >= leaveAt(career)} onMatch={onMatch} title="High Street" />
 
       {state === "loading" && <div style={{ position: "absolute", inset: 0, background: BG }} />}
       <LoadingCurtain section="street" loading={state === "loading"} box={embedded} />

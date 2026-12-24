@@ -1,5 +1,7 @@
 # v66 upload copy: the series trailer (episode 0)
 
+> 24 Dec 2026: now episode 1. Title: **I'm Making My Own Football Game (I Can't Code)**. Thumbnail: our game from behind the player, words "I CAN'T CODE". The copy below is the old trailer's.
+
 Draft, 17 Dec 2026. Fill the [brackets] from the cut. A 90 s video has few chapters; they come from the final cut.
 
 ## Title research (MEASURED, 17 Dec 2026, free YouTube search, 8 searches, 225 videos)

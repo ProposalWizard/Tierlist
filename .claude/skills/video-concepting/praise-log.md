@@ -9,6 +9,7 @@ Whenever Harry praises or criticises concept research (signals, gap, title + thu
 
 | Date | Kind | Harry's exact words | Output | File / link |
 |---|---|---|---|---|
+| 24 Dec | REQUEST | "re-look at every single video I've been describing using opus 5.6 re-script redo the visuals and just analyze in general if the gaps are good or not good" | gap re-check of 7 videos | `docs/marketing/videos/GAP-REVIEW-2026-12-24.md` |
 | 14 Dec | CRITICISM + RULE | "too narrow on those - I want the same level always" (on the first Mbappé and Bellingham gate pulls) | v56 + v55 saturation gates, widened to 30+ searches each | `v56-mbappe-chop/saturation.md`, `v55-slip-part2/saturation.md` |
 | 14 Dec | PRAISE (method) + RULE | "THIS is why research is SO important - here you can see that I was about to spend time on a concept which is EXTREMELY saturated ... niches are getting eaten up and we need to find the gaps - u can also see what video thumbnails BANGED and if u can access transcripts that too - this is an important step of every video" | v42 Ronaldo niche pull (41 identical videos) | `v42-born-ronaldo/thumbnail-research.md` |
 | 14 Dec | CRITICISM | "there are ai faceless videos with this exact niche - u used the same two thumbnails for research every time and never changed ur paremeters" | v42 Ronaldo niche research | `v42-born-ronaldo/niche-queries.json` |

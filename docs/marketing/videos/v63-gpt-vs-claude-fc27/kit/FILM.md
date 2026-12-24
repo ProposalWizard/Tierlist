@@ -1,5 +1,12 @@
 # v63 filming kit: ChatGPT vs Claude build FC 27
 
+> **Changed 24 Dec 2026. The teleprompter is the live script; where a line code below differs, the teleprompter wins.** The dates below have passed.
+> - New opening G1-G2, recorded LAST, over the real finished games. Rules are 2 lines (R1, R2), not 6.
+> - Check-ins every 10 minutes in round 1. E2 is now "if they stopped here, I'd play...", and the end comes back to it.
+> - **New shot in F11:** after each judge has written the scores, ask on camera "which one do you think Claude made?" (J3). Do it for all three.
+> - Check both model pickers on the day: new models came out since this kit was written.
+> - Old lines are in `prompter-v1.json`.
+
 **Post: Fri 18 Dec, 18:00 UK.** Plan and reasons: `docs/marketing/plans/fri-gpt-vs-claude-fc27.md`.
 Research: `../saturation.md`. Teleprompter: `teleprompter.html` (this folder). Round timer: `timer.html`.
 Written Thu 17 Dec, 13:45 UK. Nothing is faked: every build, message and play happens once, on camera

@@ -733,6 +733,16 @@ export async function createSigningScene(container: HTMLElement, opts: SigningSc
     // side cut you off at the left edge).
     shake: { pos: v3(2.3, 1.5, -1.45), look: v3(0, 1.05, 0.0), fov: 58 },
   };
+  /** The signing on a phone held upright (Y18, Dec 2026): from further round and wider, so the near head keeps to the
+   *  edge instead of covering the man who talks. An editor's edited shot is left as edited. */
+  const TALL_SHOTS: Partial<Record<SigningCamShot, Shot>> = {
+    talk: { pos: v3(0.5, 1.72, 1.35), look: v3(-0.02, 1.17, -0.6), fov: 60 },
+    reply: { pos: v3(-0.55, 1.74, -1.35), look: v3(0.02, 1.17, 0.6), fov: 60 },
+  };
+  const forScreen = (s: Shot): Shot => {
+    if (opts.stage === "office" || camera.aspect >= 0.6) return s;
+    return s === BASE_SHOTS.talk ? TALL_SHOTS.talk! : s === BASE_SHOTS.reply ? TALL_SHOTS.reply! : s;
+  };
   const SHOTS: Record<SigningCamShot, Shot> = { ...BASE_SHOTS };
   let camFrom = SHOTS.talk, camTo = SHOTS.talk;
   let camA = 0, camB = 0;
@@ -747,8 +757,9 @@ export async function createSigningScene(container: HTMLElement, opts: SigningSc
     if (debugCam) { camera.position.copy(debugCam.pos); camera.fov = debugCam.fov; camera.lookAt(debugCam.look); camera.updateProjectionMatrix(); lastLook.copy(debugCam.look); return; }
     const k = camB > camA ? ease((t - camA) / (camB - camA)) : 1;
     held = FAST && k >= 1 && (mode === "talk" || mode === "reply");
-    const pos = camFrom.pos.clone().lerp(camTo.pos, k);
-    const look = camFrom.look.clone().lerp(camTo.look, k);
+    const from = forScreen(camFrom), to = forScreen(camTo);
+    const pos = from.pos.clone().lerp(to.pos, k);
+    const look = from.look.clone().lerp(to.look, k);
     // A slow drift, so a held shot is alive. (New look, held: the same push
     // in as a zoom from where the camera stands, so one picture of the room
     // serves the whole shot. A 3.5% move towards what it looks at grows that
@@ -756,7 +767,7 @@ export async function createSigningScene(container: HTMLElement, opts: SigningSc
     const drift = Math.min(1, (t - camB) / 8);
     if (drift > 0 && !held) pos.add(look.clone().sub(pos).multiplyScalar(0.035 * drift));
     camera.position.copy(pos);
-    camera.fov = camFrom.fov + (camTo.fov - camFrom.fov) * k;
+    camera.fov = from.fov + (to.fov - from.fov) * k;
     // Portrait screens see less sideways: widen a touch when narrow.
     const aspect = camera.aspect;
     if (opts.stage === "office" && aspect < 0.75) {

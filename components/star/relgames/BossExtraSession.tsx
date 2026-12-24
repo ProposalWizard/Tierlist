@@ -16,23 +16,18 @@ import { mulberry32 } from "@/lib/star/season";
 import { powerDrillForLevel } from "@/lib/star/trainingDrills";
 import { CX, PITCH_W } from "@/lib/star/pitch";
 import { FRAME_TOP_FOR_GOAL } from "@/lib/star/goalFrame";
-import { fakeFaceFor, DEFAULT_FAKE_FACE } from "@/lib/star/fakeFaces";
 import { SESSION_REPS, SESSION_FIRST_LEVEL, sessionGain, sessionHits } from "@/lib/star/bossSession";
 import { EngineFeature } from "../EnginePlay";
 import { buildStrike, DRILL_SCENE } from "../TrainingMinigame";
 import type { ChanceResolved } from "../CanvasMatch";
 import { GameShell, ResultPanel, type GameResult } from "./Shell";
+import FacePic, { SUIT } from "../FacePic";
 
 export default function BossExtraSession({ career, onFinish, onCancel }: { career: CareerState; onFinish: (r: GameResult) => void; onCancel: () => void }) {
   const current = career.relationships.boss;
   const boss = career.manager?.name ?? "The manager";
   const seed = career.season * 5113 + career.week * 173;
   const power = career.skills.power;
-  const face = useMemo(() => {
-    const yours = career.player.portrait ?? DEFAULT_FAKE_FACE;
-    const f = fakeFaceFor(`manager:${boss}`);
-    return f === yours ? fakeFaceFor(`gaffer:${boss}:2`) : f;
-  }, [boss, career.player.portrait]);
 
   const [rep, setRep] = useState(0);
   const [goals, setGoals] = useState(0);
@@ -75,8 +70,7 @@ export default function BossExtraSession({ career, onFinish, onCancel }: { caree
   return (
     <GameShell title="Extra session" who="Boss" current={current} tone="#60a5fa" onBack={rep === 0 && !result ? onCancel : undefined}>
       <div className="mb-2 flex items-center gap-2" data-boss-watching>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={face} alt="" className="h-[40px] w-[40px] shrink-0 rounded-full object-cover object-top ring-2 ring-blue-300/70" />
+        <FacePic id={`manager:${boss}`} kit={SUIT} className="h-[40px] w-[40px] shrink-0 rounded-full bg-slate-600 ring-2 ring-blue-300/70" />
         <div className="min-w-0 flex-1">
           <div className="text-[15px] font-black uppercase text-amber-300">The manager is watching</div>
           <div className="text-[12px] font-bold text-white">{boss} · score as many as you can</div>

@@ -61,7 +61,7 @@ export const liveLink = (code: string, origin = "https://knowitball.co.uk") => `
 
 /** The one line to paste into a Claude chat. */
 export const claudeLineFor = (code: string) =>
-  `Live share ${code}: run \`npx tsx scripts/live-watch.mts ${code}\` in the background and keep watching its output. Look at the newest picture when I say something or the screen changes, and answer me here, without waiting to be asked when you spot something.`;
+  `Live share ${code}: run \`npx tsx scripts/live-watch.mts ${code} --wait\` in the background (timeout 1 hour) and end your turn. Don't poll it or read its output while it runs. It finishes by itself when I say "plan" or stop the share, and prints everything I said with the pictures. Then read it, look at the pictures it lists, and give me the breakdown: numbered points, each with its time. After that I'll talk to you about it here.`;
 
 /** Frame 7 → "f000007.jpg" (sorts in order). */
 export function frameName(n: number): string {
@@ -89,7 +89,8 @@ export function framesToPrune(n: number, keep = KEEP_FRAMES, lastPruned = n - ke
 /** Folder paths inside the bucket. */
 export const livePath = (code: string, file: string) => `${LIVE_FOLDER}/${code}/${file}`;
 
-export type LineBy = "voice" | "typed";
+/** "claude" = what Talk back answered out loud (lib/liveTalk.ts). */
+export type LineBy = "voice" | "typed" | "claude";
 export interface LiveLine {
   /** 1, 2, 3 … never reused, so a watcher knows which lines are new. */
   n: number;
@@ -97,18 +98,20 @@ export interface LiveLine {
   at: number;
   text: string;
   by: LineBy;
+  /** The picture on screen when it was said (0 or missing = none yet). */
+  frame?: number;
 }
 
 /**
  * Adds one line. Empty text, or the same words said again within 4 s (speech
  * recognition sometimes repeats a phrase), is ignored. Keeps the last `max`.
  */
-export function addLine(lines: LiveLine[], text: string, at: number, by: LineBy, max = KEEP_LINES): LiveLine[] {
+export function addLine(lines: LiveLine[], text: string, at: number, by: LineBy, max = KEEP_LINES, frame = 0): LiveLine[] {
   const t = text.replace(/\s+/g, " ").trim().slice(0, 500);
   if (!t) return lines;
   const last = lines[lines.length - 1];
   if (last && last.text.toLowerCase() === t.toLowerCase() && at - last.at < 4000) return lines;
-  const next = [...lines, { n: (last?.n ?? 0) + 1, at: Math.max(0, Math.round(at)), text: t, by }];
+  const next = [...lines, { n: (last?.n ?? 0) + 1, at: Math.max(0, Math.round(at)), text: t, by, ...(frame ? { frame } : {}) }];
   return next.length > max ? next.slice(next.length - max) : next;
 }
 
@@ -181,6 +184,16 @@ export function describeBatch(notes: FrameNote[], startedAt: number): string {
   return `${count} ${when}: ${changeKind(big)} (${Math.round(big * 100)}% changed)`;
 }
 
+/**
+ * "plan" said as an order: the last word of a line ("okay plan", "so yeah
+ * plan"), not "finish this plan". Ends a --wait watch, share still running.
+ */
+export function saysPlan(text: string): boolean {
+  const m = text.toLowerCase().replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ").trim().match(/^(?:(.*) )?plan$/);
+  if (!m) return false;
+  return !/(?:^| )(?:the|this|that|a|my|our|your|new|one|full|whole|good|bad|no|of|to|what|which|same|old|next)$/.test(m[1] ?? "");
+}
+
 /** What state.json holds. Times are ms since 1970. */
 export interface LiveState {
   code: string;
@@ -245,7 +258,7 @@ export function cleanLines(raw: unknown): LiveLine[] {
     const o = l as Record<string, unknown>;
     const text = str(o.text, 500).trim();
     if (!text) continue;
-    out.push({ n: Math.max(1, Math.floor(num(o.n, 1))), at: Math.max(0, num(o.at)), text, by: o.by === "typed" ? "typed" : "voice" });
+    out.push({ n: Math.max(1, Math.floor(num(o.n, 1))), at: Math.max(0, num(o.at)), text, by: o.by === "typed" || o.by === "claude" ? o.by : "voice", ...(num(o.frame) >= 1 ? { frame: Math.floor(num(o.frame)) } : {}) });
   }
   return out;
 }

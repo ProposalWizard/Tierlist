@@ -18,7 +18,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAdmin } from "@/lib/patchNotePageServe";
 import { offlineDevPlayEnabled } from "@/lib/star/devMode";
-import { CRON_DEFAULTS, CRON_IDLE_MS, cronAllowed, planUploads, progressOf, runBatch } from "@/lib/patchNoteMedia";
+import { CRON_BACKOFF_MS, CRON_DEFAULTS, cronAllowed, cronPauseAfter, planUploads, progressOf, runBatch } from "@/lib/patchNoteMedia";
 import { listLocalMedia, listRemote, mediaMode, migrateDeps } from "@/lib/patchNoteMediaServer";
 
 export const dynamic = "force-dynamic";
@@ -32,20 +32,28 @@ function modeBody() {
   return { mode: m.mode, connected: m.mode !== "off", missing: m.missing };
 }
 
-/** When this server last saw the move finished (the timed job then idles; see CRON_IDLE_MS). */
-let finishedAt = 0;
+/** The timed job stays quiet on this server until this time (0 = not paused), and why: "finished" (all in R2,
+ *  CRON_IDLE_MS) or "backoff" (failures, or nothing copied, CRON_BACKOFF_MS). Lib: cronPauseAfter. */
+let pausedUntil = 0;
+let pausedWhy: "finished" | "backoff" = "finished";
 
-/** The timed job's call (Supabase pg_cron, every 5 minutes): one batch, or nothing once all is in R2. */
+/** The timed job's call (Supabase pg_cron): one batch, or nothing once all is in R2 or while backing off. */
 async function cronRun() {
   const mode = modeBody();
   if (!mode.connected) return NextResponse.json({ cron: true, mode: mode.mode, skipped: "storage not connected" });
-  if (finishedAt && Date.now() - finishedAt < CRON_IDLE_MS) return NextResponse.json({ cron: true, finished: true, skipped: "all files already in R2" });
+  if (pausedUntil > Date.now()) {
+    return pausedWhy === "finished"
+      ? NextResponse.json({ cron: true, finished: true, skipped: "all files already in R2" })
+      : NextResponse.json({ cron: true, finished: false, skipped: "paused: the last run had failures or copied nothing" });
+  }
   try {
     const r = await runBatch(migrateDeps(), CRON_DEFAULTS);
-    if (r.finished && r.failed.length === 0) finishedAt = Date.now();
+    const pause = cronPauseAfter(r);
+    if (pause > 0) { pausedUntil = Date.now() + pause; pausedWhy = r.finished && r.failed.length === 0 ? "finished" : "backoff"; }
     // Totals only: no file names, links or keys go back to a timed caller.
     return NextResponse.json({ cron: true, totalFiles: r.totalFiles, doneFiles: r.doneFiles, totalBytes: r.totalBytes, doneBytes: r.doneBytes, uploaded: r.uploaded, failed: r.failed.length, finished: r.finished });
   } catch (e) {
+    pausedUntil = Date.now() + CRON_BACKOFF_MS; pausedWhy = "backoff";
     return NextResponse.json({ cron: true, error: e instanceof Error ? e.message : "The batch failed." }, { status: 502 });
   }
 }

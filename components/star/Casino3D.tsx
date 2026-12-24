@@ -44,6 +44,8 @@ import { isInRoomGame } from "@/lib/star/casino3d/plan";
 import { CASINO_ON_SERVER } from "@/lib/star/casinoRules";
 import LoadingCurtain from "./loading/LoadingCurtain";
 import ViewToggle3D from "./ViewToggle3D";
+import ClockPill, { useLiveClock } from "./ClockPill";
+import { leaveAt } from "@/lib/star/life/clock";
 import { wornAt } from "@/lib/star/home3d/outfits";
 import { afterLoss, healReset, newHealState } from "@/lib/star/three3d/autoHeal";
 
@@ -76,9 +78,12 @@ export interface Casino3DProps {
    *  the same as leaving a flat game). Without it every station opens its
    *  flat game, as before. */
   onBank?: (bank: number) => void;
+  /** The career clock (components/star/ClockPill.tsx): its minutes to the career, and "Go to the match". */
+  onTime?: (mins: number) => void;
+  onMatch?: () => void;
 }
 
-export default function Casino3D({ career, onBack, backLabel = "Home", onDoor, renderGame, onBank }: Casino3DProps) {
+export default function Casino3D({ career, onBack, backLabel = "Home", onDoor, renderGame, onBank, onTime, onMatch }: Casino3DProps) {
   const holder = useRef<HTMLDivElement>(null);
   const ctrlRef = useRef<CasinoController | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
@@ -91,6 +96,8 @@ export default function Casino3D({ career, onBack, backLabel = "Home", onDoor, r
   /** The bank while a table game is on (the money pill shows it). */
   const [liveBank, setLiveBank] = useState<number | null>(null);
   const atTable = open !== null && !flat && isInRoomGame(open) && !!onBank && !CASINO_ON_SERVER && status === "ready";
+  // the career clock, top middle; it waits while a game is open
+  const live = useLiveClock(career, onTime, { paused: status !== "ready" || open !== null });
   const doorRef = useRef(onDoor);
   doorRef.current = onDoor;
 
@@ -243,6 +250,8 @@ export default function Casino3D({ career, onBack, backLabel = "Home", onDoor, r
           <span aria-hidden style={{ fontSize: 15 }}>{MONEY_SIGN}</span><b style={{ color: GOLD }}>{formatMoney(liveBank ?? career.money)}</b>
         </div>
       </div>
+
+      {!open && <ClockPill career={career} abs={live.abs} held={live.abs >= leaveAt(career)} onMatch={onMatch} title="Casino" />}
 
       {status === "loading" && (
         <div style={{ position: "absolute", inset: 0, background: "#14070b" /* opaque: the first frames (still building) are drawn under it, not seen (three3d/perf.ts awaitSmoothFrame) */ }} />

@@ -107,7 +107,10 @@ export function FinalSeasonNotice({ career, onContinue }: { career: CareerState;
         </RiseIn>
         <RiseIn index={2}>
           <p className="mx-auto mt-4 max-w-[310px] text-[15px] font-bold leading-snug text-white">
-            Season {cap} is your last before retirement.
+            Next season is your last.
+          </p>
+          <p className="mx-auto mt-1 max-w-[310px] text-[13.5px] font-bold leading-snug text-white/85" data-final-season-why>
+            Every career lasts {cap} seasons. When season {cap} ends, you retire.
           </p>
           <p className="mx-auto mt-1 max-w-[310px] text-[15px] font-bold leading-snug text-amber-200">
             End your career the right way.

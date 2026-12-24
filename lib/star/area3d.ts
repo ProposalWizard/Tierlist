@@ -11,7 +11,7 @@
  * taken out: it is built, as "Your house" above.
  */
 
-export type Scene3dStatus = "Prototype" | "Test page" | "Pictures" | "Planned" | "Proposal";
+export type Scene3dStatus = "In the game" | "Prototype" | "Test page" | "Pictures" | "Planned" | "Proposal";
 
 export interface Scene3d {
   id: string;
@@ -32,7 +32,7 @@ export const SCENES_3D: Scene3d[] = [
     id: "signing",
     title: "Signing with the manager",
     line: "Live 3D: a few lines across the desk, pick up the pen, sign, shake hands. Your own skin, face and accessories.",
-    status: "Prototype",
+    status: "In the game",
     href: "/star-3d-area-dev/signing",
     thumb: "/star/signing3d/thumb.webp",
     files: "app/star-3d-area-dev/signing · components/star/SigningScene3D.tsx · lib/star/signing3d{Scene,Rig,Textures}.ts · public/star/signing3d · tools/signing3d",
@@ -41,7 +41,7 @@ export const SCENES_3D: Scene3d[] = [
     id: "office",
     title: "Manager's office",
     line: "Live 3D: the signing's office rebuilt as the stage for Talk to your manager. He sits behind his desk, you across it; the camera goes to whoever talks.",
-    status: "Prototype",
+    status: "In the game",
     href: "/star-3d-area-dev/office",
     files: "app/star-3d-area-dev/office · components/star/Office3D.tsx · lib/star/signing3dScene.ts (stage: \"office\") · components/star/relgames/BossChat.tsx",
   },

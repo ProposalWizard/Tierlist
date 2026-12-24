@@ -1,258 +1,36 @@
 [
-{
-"k": "O1",
-"c": "F02 · OPEN (DJI, to camera)",
-"q": "Straight to lens. Flat, no smile. Hold 1 s after.",
-"t": "ChatGPT and Claude get the same prompt and two hours to build FC 27. And I'm not allowed to pick the winner."
-},
-{
-"k": "O2",
-"c": "F02 · OPEN (DJI, to camera)",
-"t": "I've built a football game with Claude nearly every day for five months."
-},
-{
-"k": "O3",
-"c": "F02 · OPEN (DJI, to camera)",
-"q": "Point at yourself on 'biased'.",
-"t": "So I'm biased. Which means I don't get a vote."
-},
-{
-"k": "O4",
-"c": "F02 · OPEN (DJI, to camera)",
-"q": "Say the mate's real first name.",
-"t": "Three people who don't know which game is which will judge it. Mikey, Leo, and [MATE], who plays FC every week."
-},
-{
-"k": "R1",
-"c": "F02 · THE RULES (DJI)",
-"q": "Rules card goes on screen here. Count on your fingers from R2.",
-"t": "Here's the test. Same prompt, word for word. We wrote it. Not ChatGPT, not Claude."
-},
-{
-"k": "R2",
-"c": "F02 · THE RULES (DJI)",
-"t": "Two hours each, in three rounds. Sixty minutes, then thirty, then thirty."
-},
-{
-"k": "R3",
-"c": "F02 · THE RULES (DJI)",
-"t": "Three messages each. The prompt. My three notes. And one last message: make it feel like FC."
-},
-{
-"k": "R4",
-"c": "F02 · THE RULES (DJI)",
-"t": "If either one asks me a question, all I'm allowed to say is: your call, keep going."
-},
-{
-"k": "R5",
-"c": "F02 · THE RULES (DJI)",
-"t": "Then the score. Forty points from eight challenges I play on camera. Sixty points from the blind judges."
-},
-{
-"k": "R6",
-"c": "F02 · THE RULES (DJI)",
-"q": "Lean in a little.",
-"t": "Highest score wins. Let's go."
-},
-{
-"k": "P1",
-"c": "F03 · THE PICKERS (OBS screen)",
-"q": "Open Claude Code's model picker, then Codex's. Point the mouse at each name as you say it.",
-"t": "Claude Code, on [CLAUDE MODEL]. Codex, on [GPT MODEL]. Both on the highest setting my plan gives me."
-},
-{
-"k": "P2",
-"c": "F03 · THE PICKERS (OBS screen)",
-"q": "Show each plan page for 2 s (the price shows on it).",
-"t": "I'm on [CLAUDE PLAN] for Claude. And ChatGPT Plus, which I bought today."
-},
-{
-"k": "S1",
-"c": "F04 · ROUND 1 (OBS)",
-"q": "Prompt pasted in BOTH boxes. Do not press Enter yet.",
-"t": "Same prompt in both. Every word on screen."
-},
-{
-"k": "S2",
-"c": "F04 · ROUND 1 (OBS)",
-"q": "On 'one': Enter in CLAUDE, then Enter in CODEX. Start the timer page. Round 1 = 60:00.",
-"t": "Sending in three. Two. One."
-},
-{
-"k": "S3",
-"c": "F04 · ROUND 1 (OBS)",
-"q": "Let it run. Check-ins whenever something happens (lines C1-C4).",
-"t": "Sixty minutes on the clock."
-},
-{
-"k": "C1",
-"c": "F05 · CHECK-INS (say only what you can see)",
-"q": "Use any of these, in your own words. Never guess what an AI is doing.",
-"t": "[AI] is still planning. [AI] has already started writing code."
-},
-{
-"k": "C2",
-"c": "F05 · CHECK-INS (say only what you can see)",
-"t": "[AI] says it's finished. With [X] minutes left."
-},
-{
-"k": "C3",
-"c": "F05 · CHECK-INS (say only what you can see)",
-"t": "[AI] just asked me a question. Rules say: your call, keep going."
-},
-{
-"k": "C4",
-"c": "F05 · CHECK-INS (say only what you can see)",
-"t": "That's an error. Let's see if it fixes itself."
-},
-{
-"k": "E1",
-"c": "F06 · ROUND 1 FIRST PLAY (OBS)",
-"q": "At 60:00 stop both (Stop button) if still running.",
-"t": "Time. Let's see what sixty minutes gets you."
-},
-{
-"k": "E2",
-"c": "F06 · ROUND 1 FIRST PLAY (OBS)",
-"q": "Open each game. React honestly. This play is NOT scored. Write 3 notes each on paper.",
-"t": "This one's just to see where they are. The scoring comes at the end."
-},
-{
-"k": "N1",
-"c": "F07 · ROUND 2 (OBS)",
-"q": "Fill the round 2 message with your 3 notes. Read them out, same tone for both.",
-"t": "Three notes each. Same shape for both. Here's Claude's. Here's ChatGPT's."
-},
-{
-"k": "N2",
-"c": "F07 · ROUND 2 (OBS)",
-"q": "Send. This round, CODEX first, then CLAUDE. Timer = 30:00.",
-"t": "Round two. Thirty minutes."
-},
-{
-"k": "N3",
-"c": "F08 · ROUND 3 (OBS)",
-"q": "At 30:00, quick play of each (5 min max), not scored.",
-"t": "Better, or worse?"
-},
-{
-"k": "N4",
-"c": "F08 · ROUND 3 (OBS)",
-"q": "Paste the round 3 message in both. Send CLAUDE first. Timer = 30:00.",
-"t": "Last round. Same message to both. Make it feel like FC 27."
-},
-{
-"k": "L0",
-"c": "F09 · THE LADDER (OBS + webcam)",
-"q": "Final games. Do all 8 on one game, then all 8 on the other. Coin flip for which goes first.",
-"t": "Final games. Eight challenges, five points each, and they get harder."
-},
-{
-"k": "L1",
-"c": "F09 · THE LADDER (OBS + webcam)",
-"t": "Challenge one. Does it even open?"
-},
-{
-"k": "L2",
-"c": "F09 · THE LADDER (OBS + webcam)",
-"t": "Two. Kick off, and find a team-mate."
-},
-{
-"k": "L3",
-"c": "F09 · THE LADDER (OBS + webcam)",
-"q": "Start a 60 s timer. Just dribble about.",
-"t": "Three. Do they actually want the ball? An opponent has to win it off me inside sixty seconds."
-},
-{
-"k": "L4",
-"c": "F09 · THE LADDER (OBS + webcam)",
-"q": "3-minute timer.",
-"t": "Four. Score a goal. Any goal. Three minutes."
-},
-{
-"k": "L5",
-"c": "F09 · THE LADDER (OBS + webcam)",
-"t": "Five. Make the keeper save one. A real dive, or a catch."
-},
-{
-"k": "L6",
-"c": "F09 · THE LADDER (OBS + webcam)",
-"q": "Check HOW-TO-PLAY.txt for the skill key first, on screen.",
-"t": "Six. The skill move. It has to do something I can see."
-},
-{
-"k": "L7",
-"c": "F09 · THE LADDER (OBS + webcam)",
-"t": "Seven. Play to full time. The clock has to run out and show a result."
-},
-{
-"k": "L8",
-"c": "F09 · THE LADDER (OBS + webcam)",
-"q": "Build it up. Count the tries out loud. 5 max.",
-"t": "And eight. The solo goal. Halfway line to the net. No passes. Five tries."
-},
-{
-"k": "L9",
-"c": "F09 · THE LADDER (OBS + webcam)",
-"q": "Fill both numbers from the ladder sheet.",
-"t": "Ladder done. Claude [X] out of forty. ChatGPT [Y] out of forty. Now it's out of my hands."
-},
-{
-"k": "J1",
-"c": "F11 · BLIND PANEL (voice-over, any time)",
-"q": "Record into the DJI or phone. Used over the judges' clips.",
-"t": "Now the blind test. Game A and Game B. Five minutes each. They don't know which AI made which."
-},
-{
-"k": "J2",
-"c": "F11 · BLIND PANEL (voice-over, any time)",
-"t": "They score each game out of ten for looks, controls, and does it feel like FC. Written down, before the reveal."
-},
-{
-"k": "V1",
-"c": "F12 · THE REVEAL (DJI, after all scores are in)",
-"q": "Scoreboard open on the laptop beside you. Read it, don't remember it.",
-"t": "The judges' scores are in. All written down before anyone knew."
-},
-{
-"k": "V2",
-"c": "F12 · THE REVEAL (DJI, after all scores are in)",
-"q": "Pause 2 s before the name.",
-"t": "Game A was. [CLAUDE / CHATGPT]."
-},
-{
-"k": "V3",
-"c": "F12 · THE REVEAL (DJI, after all scores are in)",
-"t": "Final score. [WINNER] [X]. [LOSER] [Y]. Out of a hundred."
-},
-{
-"k": "V4a",
-"c": "F12 · THE REVEAL (DJI, after all scores are in)",
-"q": "Say V4a ONLY if Claude won.",
-"t": "So the AI I use every day won. And I didn't even get a vote."
-},
-{
-"k": "V4b",
-"c": "F12 · THE REVEAL (DJI, after all scores are in)",
-"q": "Say V4b ONLY if ChatGPT won.",
-"t": "So the AI I use every day lost. To three people who didn't know which was which."
-},
-{
-"k": "V4c",
-"c": "F12 · THE REVEAL (DJI, after all scores are in)",
-"q": "Say V4c ONLY on a draw (tie-break decided it).",
-"t": "Dead level. So it came down to one question: which one would you play again?"
-},
-{
-"k": "X1",
-"c": "F12 · THE END (DJI)",
-"q": "Only say 'link in the description' if Harry has said yes to putting the games online. Otherwise skip to X2.",
-"t": "Both games are free to play. Link in the description. Tell me who won for you."
-},
-{
-"k": "X2",
-"c": "F12 · THE END (DJI)",
-"q": "Last words of the video (RUL-KIB-005).",
-"t": "Follow for more."
-}
+{"k": "G1", "c": "OPEN · OVER THE TWO GAMES (voice-over, film LAST)", "q": "Record after the builds. Claude cuts it over the best and the worst real moment of each game.", "t": "This is FC 27, built by ChatGPT. And this is FC 27, built by Claude. One prompt, two hours, no help from me."},
+{"k": "G2", "c": "OPEN · OVER THE TWO GAMES (voice-over, film LAST)", "q": "SAY ONLY IF a judge really guessed wrong when you asked them. Otherwise say: Three people played both without knowing which was which, and then they scored them.", "t": "Three people played both without knowing which was which. One of them got it badly wrong."},
+{"k": "O1", "c": "F02 · OPEN + RULES (DJI, to camera)", "q": "Straight to lens. Point at yourself on 'biased'.", "t": "I'm not allowed to be one of them. I've been building a football game with Claude nearly every day for five months, so I'm biased."},
+{"k": "O4", "c": "F02 · OPEN + RULES (DJI, to camera)", "q": "Say the mate's real first name.", "t": "So the judges are Mikey, Leo, and [MATE], who plays FC every week."},
+{"k": "R1", "c": "F02 · OPEN + RULES (DJI, to camera)", "q": "Rules card on screen. Count on your fingers.", "t": "Same prompt, word for word. Three rounds: an hour, then thirty minutes, then thirty more."},
+{"k": "R2", "c": "F02 · OPEN + RULES (DJI, to camera)", "q": "That is all the rules. The rest is explained when it happens.", "t": "I play eight challenges on each game, for forty points. The judges have the other sixty. Go."},
+{"k": "P1", "c": "F03 · THE PICKERS (OBS screen)", "q": "Open Claude Code's model picker, then Codex's. Point the mouse at each name as you say it.", "t": "Claude Code, on [CLAUDE MODEL]. Codex, on [GPT MODEL]. Both on the highest setting my plan gives me."},
+{"k": "S2", "c": "F04 · ROUND 1 (OBS)", "q": "On 'one': Enter in CLAUDE, then Enter in CODEX. Start the timer page. Round 1 = 60:00.", "t": "Sending in three. Two. One."},
+{"k": "C1", "c": "F05 · CHECK-INS (only what you can see)", "q": "Your own words, and only what is on screen. Aim for one check-in every 10 minutes: it is the only thing happening in this hour.", "t": "[AI] has a pitch. [AI] still hasn't got a ball."},
+{"k": "C3", "c": "F05 · CHECK-INS (only what you can see)", "q": "Only if it happens.", "t": "[AI] just asked me a question. All I'm allowed to say is: your call, keep going."},
+{"k": "E1", "c": "F06 · ROUND 1 FIRST PLAY (OBS)", "q": "At 60:00 stop both (Stop button) if still running.", "t": "That's an hour. Let's see what we've got."},
+{"k": "E2", "c": "F06 · ROUND 1 FIRST PLAY (OBS)", "q": "After playing both. Say it honestly. We come back to this line at the end.", "t": "If they stopped here, I'd play [CLAUDE'S / CHATGPT'S]."},
+{"k": "N1", "c": "F07 · ROUND 2 (OBS)", "q": "Fill the round 2 message with your 3 notes. Read them out, same tone for both.", "t": "They each get my three biggest complaints. Claude's are [ONE, TWO, THREE]. ChatGPT's are [ONE, TWO, THREE]."},
+{"k": "N3", "c": "F08 · ROUND 3 (OBS)", "q": "Quick play first. Say only if true, or say what did change.", "t": "Okay, [AI] actually got worse."},
+{"k": "N4", "c": "F08 · ROUND 3 (OBS)", "q": "Paste the round 3 message in both. Send CLAUDE first. Timer = 30:00.", "t": "Last round, and they both get the same message. Make it feel like FC 27."},
+{"k": "L0", "c": "F09 · THE LADDER (OBS + webcam)", "q": "Final games. Do all 8 on one game, then all 8 on the other. Coin flip for which goes first.", "t": "These are the final games. Eight challenges, five points each, and they get harder."},
+{"k": "L1", "c": "F09 · THE LADDER (OBS + webcam)", "t": "Challenge one. Does it even open?"},
+{"k": "L2", "c": "F09 · THE LADDER (OBS + webcam)", "t": "Two. Kick off, and find a team-mate."},
+{"k": "L3", "c": "F09 · THE LADDER (OBS + webcam)", "q": "Start a 60 s timer. Just dribble about.", "t": "Three. Do they actually want the ball? An opponent has to win it off me inside sixty seconds."},
+{"k": "L4", "c": "F09 · THE LADDER (OBS + webcam)", "q": "3-minute timer.", "t": "Four. Score a goal. Any goal. Three minutes."},
+{"k": "L5", "c": "F09 · THE LADDER (OBS + webcam)", "t": "Five. Make the keeper save one. A real dive, or a catch."},
+{"k": "L6", "c": "F09 · THE LADDER (OBS + webcam)", "q": "Check HOW-TO-PLAY.txt for the skill key first, on screen.", "t": "Six. The skill move. It has to do something I can see."},
+{"k": "L7", "c": "F09 · THE LADDER (OBS + webcam)", "t": "Seven. Play to full time. The clock has to run out and show a result."},
+{"k": "L8", "c": "F09 · THE LADDER (OBS + webcam)", "q": "Build it up. Count the tries out loud. 5 max.", "t": "And eight. The solo goal. Halfway line to the net. No passes. Five tries."},
+{"k": "L9", "c": "F09 · THE LADDER (OBS + webcam)", "q": "Fill both numbers from the ladder sheet.", "t": "Claude has [X] out of forty and ChatGPT has [Y]. But the judges have sixty, so this isn't over."},
+{"k": "J1", "c": "F11 · BLIND PANEL (voice-over, any time)", "q": "Record into the DJI or phone. Used over the judges' clips.", "t": "The judges get Game A and Game B. Five minutes on each, and they write their scores down before anyone tells them anything."},
+{"k": "J3", "c": "F11 · BLIND PANEL (ask each judge, on camera)", "q": "NEW. Ask all three AFTER the scores are written. This is the best clip of the video and it is what G2 needs.", "t": "Before I tell you: which one do you think Claude made?"},
+{"k": "V1", "c": "F12 · THE REVEAL (DJI, after all scores are in)", "q": "Pause 2 s before the name.", "t": "Game A was made by [CLAUDE / CHATGPT]."},
+{"k": "V3", "c": "F12 · THE REVEAL (DJI, after all scores are in)", "q": "Loser first, then the winner. Read it off the scoreboard.", "t": "Out of a hundred: [LOSER] got [Y]. [WINNER] got [X]."},
+{"k": "V4a", "c": "F12 · THE REVEAL (DJI, after all scores are in)", "q": "Say V4a ONLY if Claude won.", "t": "So the AI I use every day won. And I didn't even get a vote."},
+{"k": "V4b", "c": "F12 · THE REVEAL (DJI, after all scores are in)", "q": "Say V4b ONLY if ChatGPT won.", "t": "So the AI I use every day lost. To three people who didn't know which was which."},
+{"k": "V4c", "c": "F12 · THE REVEAL (DJI, after all scores are in)", "q": "Say V4c ONLY on a draw (tie-break decided it).", "t": "Dead level. So it came down to one question: which one would you play again?"},
+{"k": "X1", "c": "F12 · THE END (DJI)", "q": "Only say 'link in the description' if Harry has said yes to putting the games online. Otherwise skip to X2.", "t": "You can play both of them right now, the link's in the description. Tell me if the judges got it right."},
+{"k": "X2", "c": "F12 · THE END (DJI)", "q": "Last words of the video (RUL-KIB-005).", "t": "Follow for more."}
 ]

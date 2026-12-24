@@ -10,6 +10,7 @@ import { sizeLabel } from "@/lib/marketing/uploadClient";
 import type { MediaItem } from "@/lib/marketing/r2";
 import { fullCaption, titleFor, type VideoDetails } from "@/lib/publish/library";
 import { uploadForPublish } from "./uploadForPublish";
+import { startSlowPoll } from "@/lib/slowPoll";
 import { SPACES, SPACE_NAMES, spaceOf, type AccountView, type Platform, type PublishPost, type Space } from "@/lib/publish/types";
 import "./marketing.css";
 import "./suite.css";
@@ -66,10 +67,13 @@ export default function PublishPanel({ notice }: { notice: { ok: boolean; text: 
     } catch (e) { setErr((e as Error).name === "AbortError" ? "Checking took too long. Trying again in a moment." : (e as Error).message); }
     finally { clearTimeout(timer); }
   }, [space, urlRead]);
-  useEffect(() => { load(); const t = setInterval(load, 60_000); return () => clearInterval(t); }, [load]);
-  // While a post is on its way, look every 10 seconds instead of every minute.
-  const inFlight = !!data?.posts?.some((p) => p.status === "scheduled" || p.status === "posting");
-  useEffect(() => { if (!inFlight) return; const t = setInterval(load, 10_000); return () => clearInterval(t); }, [inFlight, load]);
+  // Every 3 minutes while the tab is visible (it used to ask every minute even from a hidden tab), and again when you come back to it.
+  useEffect(() => { load(); return startSlowPoll(load); }, [load]);
+  // While a post is on its way, look every 10 seconds, but only while the tab is visible. A post counts as on its way
+  // when it is posting, or due within 4 minutes (longer than the 3-minute look above, so it is caught before it is due).
+  // Before 17 Dec 2026 ANY scheduled post, even one for next week, kept this fast look running all day (FACT-DAT-018).
+  const inFlight = !!data?.posts?.some((p) => p.status === "posting" || (p.status === "scheduled" && Date.parse(p.scheduled_at) - Date.now() < 4 * 60_000));
+  useEffect(() => { if (!inFlight) return; return startSlowPoll(load, { ms: 10_000 }); }, [inFlight, load]);
   // The video's saved words (Marketing → Library) fill the title and captions the moment it is picked.
   useEffect(() => {
     if (!video || !data || filled === video) return;
