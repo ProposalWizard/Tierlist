@@ -2878,5 +2878,209 @@
   "bytes": 441534,
   "sha256": "5f0aca65e483b9cd",
   "ok": true
+ },
+ "board/b-plgoals0910.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-plgoals0910-9b494e.mp4",
+  "bytes": 12311614,
+  "sha256": "8275221e1af745e0",
+  "ok": true
+ },
+ "board/b-plgoals1011.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-plgoals1011-76bfaa.mp4",
+  "bytes": 9105772,
+  "sha256": "a4563327a5452318",
+  "ok": true
+ },
+ "board/b-plgoals1112.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-plgoals1112-4ce151.mp4",
+  "bytes": 12516870,
+  "sha256": "4f537cfde982c5c7",
+  "ok": true
+ },
+ "board/b-plgoals1213.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-plgoals1213-304873.mp4",
+  "bytes": 11410154,
+  "sha256": "9f5197800c8c73fb",
+  "ok": true
+ },
+ "board/b-plgoals1314.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-plgoals1314-dba0de.mp4",
+  "bytes": 11434931,
+  "sha256": "9d2dd0e2e1525ade",
+  "ok": true
+ },
+ "board/b-plgoals1415.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-plgoals1415-41c7d8.mp4",
+  "bytes": 10199993,
+  "sha256": "21e31a01b62cdeed",
+  "ok": true
+ },
+ "board/b-plgoals1516.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-plgoals1516-e97648.mp4",
+  "bytes": 11028956,
+  "sha256": "0db81403d3c3cb60",
+  "ok": true
+ },
+ "board/b-plgoals1617.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-plgoals1617-361de6.mp4",
+  "bytes": 11491410,
+  "sha256": "ba1357a6f068dd9c",
+  "ok": true
+ },
+ "board/b-plgoals1718.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-plgoals1718-4aa1b8.mp4",
+  "bytes": 11987332,
+  "sha256": "8e1971d334c998a9",
+  "ok": true
+ },
+ "board/b-plgoals1819.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-plgoals1819-1211f1.mp4",
+  "bytes": 11286195,
+  "sha256": "fcda476bce9a8dd3",
+  "ok": true
+ },
+ "board/b-plgoals1920.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-plgoals1920-c24b94.mp4",
+  "bytes": 11661223,
+  "sha256": "5947aee733bb2410",
+  "ok": true
+ },
+ "board/b-plgoals2021.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-plgoals2021-6832b7.mp4",
+  "bytes": 10915549,
+  "sha256": "62cf337405ef33bd",
+  "ok": true
+ },
+ "board/b-plgoals2122.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-plgoals2122-2f01b5.mp4",
+  "bytes": 10806842,
+  "sha256": "ca7aa09902529215",
+  "ok": true
+ },
+ "board/b-plgoals2223.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-plgoals2223-5ce36c.mp4",
+  "bytes": 10528335,
+  "sha256": "0c615d98ed836568",
+  "ok": true
+ },
+ "board/b-plgoals2324.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-plgoals2324-96e5b2.mp4",
+  "bytes": 11480585,
+  "sha256": "19db18c4bb061ff1",
+  "ok": true
+ },
+ "board/b-plgoals2425.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-plgoals2425-39d6b6.mp4",
+  "bytes": 11423075,
+  "sha256": "3796943b28988213",
+  "ok": true
+ },
+ "board/b-plgoals2526.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-plgoals2526-b54397.mp4",
+  "bytes": 11137708,
+  "sha256": "b933368e7fc911e0",
+  "ok": true
+ },
+ "thumbnails/board/b-plgoals0910.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-plgoals0910-1b920a.jpg",
+  "bytes": 357315,
+  "sha256": "6d173686f0d8ada7",
+  "ok": true
+ },
+ "thumbnails/board/b-plgoals1011.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-plgoals1011-442ece.jpg",
+  "bytes": 334557,
+  "sha256": "20437a1c240b1018",
+  "ok": true
+ },
+ "thumbnails/board/b-plgoals1112.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-plgoals1112-aae746.jpg",
+  "bytes": 355233,
+  "sha256": "4d90f05e8d93a8de",
+  "ok": true
+ },
+ "thumbnails/board/b-plgoals1213.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-plgoals1213-a9ef9c.jpg",
+  "bytes": 327839,
+  "sha256": "29ebdc52e10a6428",
+  "ok": true
+ },
+ "thumbnails/board/b-plgoals1314.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-plgoals1314-dfe1d5.jpg",
+  "bytes": 345436,
+  "sha256": "d49167242cd3d8a5",
+  "ok": true
+ },
+ "thumbnails/board/b-plgoals1415.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-plgoals1415-822a17.jpg",
+  "bytes": 332111,
+  "sha256": "1ebed24da266459d",
+  "ok": true
+ },
+ "thumbnails/board/b-plgoals1516.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-plgoals1516-a32b25.jpg",
+  "bytes": 336773,
+  "sha256": "b55fd12479c4207e",
+  "ok": true
+ },
+ "thumbnails/board/b-plgoals1617.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-plgoals1617-b06a00.jpg",
+  "bytes": 334068,
+  "sha256": "a992cf617ed96310",
+  "ok": true
+ },
+ "thumbnails/board/b-plgoals1718.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-plgoals1718-1aba14.jpg",
+  "bytes": 331596,
+  "sha256": "ab74c4e1a5c2f79b",
+  "ok": true
+ },
+ "thumbnails/board/b-plgoals1819.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-plgoals1819-0c6870.jpg",
+  "bytes": 329613,
+  "sha256": "ae65f69dbfff9703",
+  "ok": true
+ },
+ "thumbnails/board/b-plgoals1920.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-plgoals1920-0e0982.jpg",
+  "bytes": 345033,
+  "sha256": "f8ba3bdba0144fe6",
+  "ok": true
+ },
+ "thumbnails/board/b-plgoals2021.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-plgoals2021-186725.jpg",
+  "bytes": 328443,
+  "sha256": "50ce80a1260a3f69",
+  "ok": true
+ },
+ "thumbnails/board/b-plgoals2122.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-plgoals2122-8362e7.jpg",
+  "bytes": 320074,
+  "sha256": "946a3a9747592514",
+  "ok": true
+ },
+ "thumbnails/board/b-plgoals2223.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-plgoals2223-82d439.jpg",
+  "bytes": 329963,
+  "sha256": "a8895901eee31e63",
+  "ok": true
+ },
+ "thumbnails/board/b-plgoals2324.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-plgoals2324-3c4f94.jpg",
+  "bytes": 360863,
+  "sha256": "60de0b239b221dee",
+  "ok": true
+ },
+ "thumbnails/board/b-plgoals2425.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-plgoals2425-e9f829.jpg",
+  "bytes": 331950,
+  "sha256": "e6285455a082a250",
+  "ok": true
+ },
+ "thumbnails/board/b-plgoals2526.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-plgoals2526-363057.jpg",
+  "bytes": 358667,
+  "sha256": "e3f6caf81ed8542e",
+  "ok": true
  }
 }
