@@ -14,6 +14,7 @@ for p in PL:
     ys,xs=np.where(b[...,3]>20);b=b[ys.min():ys.max()+1,xs.min():xs.max()+1].astype(np.float32);g=size*4/max(b.shape[:2]);b[...,:3]*=b[...,3:]/255;b=cv2.resize(b,None,fx=g,fy=g,interpolation=cv2.INTER_AREA if g<1 else cv2.INTER_CUBIC);b=cv2.copyMakeBorder(np.clip(b,0,255),12,12,12,12,cv2.BORDER_CONSTANT)
     a=b[...,3:]/255;e=cv2.GaussianBlur(cv2.dilate(b[...,3],cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(13,13))),(0,0),.8)[...,None];cv2.imwrite(f'ref/bdg_{k}.png',np.dstack([b[...,:3]+255*(1-a),e]).astype(np.uint8))
 top,bot=min(tops)/4,max(bots)/4;th=bot-top;cropH=min(T.get('cropH') or th*1.15,Hh/4);cropY=float(np.clip(T.get('cropY') if T.get('cropY') is not None else top-(cropH-th)*.62,0,Hh/4-cropH));order=T.get('order') or sorted(cen,key=cen.get)
+real=[p['k'] for p in PL if p.get('real')];it=iter(real);order=[next(it) if k in real else k for k in order]      # changed men must appear in the order they were joined
 print('order',order,'cropH',round(cropH),'cropY',round(cropY),'team',round(top),round(bot),'photo',Ww//4,Hh//4)
 D=dict(title=[T['title'],'WHERE ARE THEY NOW?'],end='WHO HAD THE BEST CAREER?',order=order,t0=1.45,gap=1.1233,titleEnd=1.2,endAt=13.0,len=14.22,out=T['out']+'.mp4',cropH=cropH,cropY=cropY,titleY=880,real=[p['k'] for p in PL if p.get('real')],titleHold=.9,panEnd=12.92,switchAt=.65,centres=cen,trim=[.2,.1],auto=1,pos=O)
 json.dump(D,open('video.json','w'))
