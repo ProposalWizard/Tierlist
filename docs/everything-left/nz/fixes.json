@@ -1,1 +1,231 @@
-{"lead":"x","missed":[],"fixed":[],"nums":[]}
+{
+ "lead": "337 items checked on 24 December 2026, eight of them new. 105 need your yes or no, and each has a suggested answer.",
+ "missed": [
+  {
+   "c": "S",
+   "p": "Stops every release",
+   "t": "The Harry branch cannot go live today",
+   "s": "One old test page fails a safety check, and two small errors did too. The errors are fixed. The page needs your yes to delete (X40)."
+  },
+  {
+   "c": "S",
+   "p": "Live now",
+   "t": "Draft's first screen failed for players",
+   "s": "The club list timed out 12 times in three days, after a 30-second wait. Fixed on the branch, not live (X39)."
+  },
+  {
+   "c": "S",
+   "p": "Live now",
+   "t": "Friends got stuck in dead rooms",
+   "s": "Create Room showed nothing after a tap, so people tapped again. One host group made 49 rooms in one minute. Fixed on the branch, not live (X6)."
+  },
+  {
+   "c": "C",
+   "p": "Money",
+   "t": "Staying loyal leaves you broke",
+   "s": "Climb to the Premier League with your first club and you earn about £350 a week. Transfer in and you earn £14,000 or more (R10)."
+  },
+  {
+   "c": "C",
+   "p": "Late game",
+   "t": "The best happens too early",
+   "s": "A star player tops out in season 8 of 20, and by season 10 can buy almost everything. Seasons 10 to 20 need something new (V6, V11, R3)."
+  },
+  {
+   "c": "S",
+   "p": "Two settings",
+   "t": "You cannot see players or crashes",
+   "s": "The live site records no player numbers and no crash reports. Each needs one setting (X24, X25)."
+  },
+  {
+   "c": "C",
+   "p": "Release",
+   "t": "Three weeks of work is not live",
+   "s": "1,131 changes on the Harry branch, including most of the new 3D, have not reached a player (X41)."
+  }
+ ],
+ "fixed": [
+  {
+   "id": "Q11",
+   "t": "A career can no longer hit a dead end",
+   "s": "If your contract ran out and nobody renewed it, you were stuck. Now you pick a new club.",
+   "b": "Q11-before.jpg",
+   "a": "Q11-after.jpg",
+   "k": "Seen on screen.",
+   "pos": "12%"
+  },
+  {
+   "id": "Q9",
+   "t": "It says why you must leave",
+   "s": "Your club drops to a league the game does not play. One line now says so.",
+   "a": "Q9-after.jpg",
+   "k": "Seen on screen.",
+   "pos": "6%"
+  },
+  {
+   "id": "Y2",
+   "t": "The cup final has a score and a winner",
+   "s": "Finals were never saved, so the bracket ended blank.",
+   "b": "Y2-before.jpg",
+   "a": "Y2-after.jpg",
+   "k": "Seen on screen.",
+   "pos": "45%"
+  },
+  {
+   "id": "Y1",
+   "t": "One wage number in transfer talks",
+   "s": "The header and the card gave different offers. Now both read the same number, with your wage beside it.",
+   "a": "Y1-after.jpg",
+   "k": "Seen on screen.",
+   "pos": "45%"
+  },
+  {
+   "id": "Y3",
+   "t": "Promoted clubs say Promoted",
+   "s": "Three clubs all said Finished 24th.",
+   "a": "Y3-after.jpg",
+   "k": "Seen on screen.",
+   "pos": "20%"
+  },
+  {
+   "id": "Y18",
+   "t": "Your head no longer covers the manager",
+   "s": "The camera moved for upright phones. One tap now also shows the whole line (Y6).",
+   "b": "Y18-before.jpg",
+   "a": "Y18-after.jpg",
+   "k": "Seen on screen.",
+   "pos": "48%"
+  },
+  {
+   "id": "U27",
+   "t": "The drawn garden has all its doors",
+   "s": "If 3D fails, you can still reach your house, the shops, training and the casino.",
+   "b": "U27-before.jpg",
+   "a": "U27-after.jpg",
+   "k": "Seen on screen.",
+   "pos": "92%"
+  },
+  {
+   "id": "U24",
+   "t": "Drills open from the training ground",
+   "s": "With the drive on, the 3D drills could not be reached at all.",
+   "b": "U24-before.jpg",
+   "a": "U24-after.jpg",
+   "k": "Seen, and tapped.",
+   "pos": "0%"
+  },
+  {
+   "id": "U25",
+   "t": "A way out when the drive's 3D fails",
+   "s": "It was a black screen with no button.",
+   "b": "U25-compound-before.jpg",
+   "a": "U25-compound-after.jpg",
+   "k": "Seen at the training ground. The drive uses the same card but was not seen.",
+   "pos": "50%"
+  },
+  {
+   "id": "U11",
+   "t": "The clock is in every 3D place",
+   "s": "The casino, street and barber now have it. Tap it to go to the match.",
+   "b": "U11-casino-before.jpg",
+   "a": "U11-casino-after.jpg",
+   "k": "Clock seen. Going to the match from it was not tapped.",
+   "pos": "0%"
+  },
+  {
+   "id": "Y15",
+   "t": "The eye button works in the gyms",
+   "s": "It turned yellow but the view did not change until you walked.",
+   "b": "Y15-before.jpg",
+   "a": "Y15-after.jpg",
+   "k": "Seen on screen.",
+   "pos": "35%"
+  },
+  {
+   "id": "Y14",
+   "t": "Shop pictures are the right size",
+   "s": "The cap was huge and squeezed the words into a thin strip.",
+   "b": "Y14-before.jpg",
+   "a": "Y14-after.jpg",
+   "k": "Seen on screen.",
+   "pos": "62%"
+  },
+  {
+   "id": "Y20",
+   "t": "The League table stops at the bar",
+   "s": "Rows used to show through the buttons.",
+   "b": "Y20-before.jpg",
+   "a": "Y20-after.jpg",
+   "k": "Seen on screen.",
+   "pos": "100%"
+  },
+  {
+   "id": "Y5",
+   "t": "Drawn faces on the farewell",
+   "s": "Photo-style faces broke your rule. The Star Pass marker is fixed too (Y16).",
+   "b": "Y5-before.jpg",
+   "a": "Y5-after.jpg",
+   "k": "Seen on screen.",
+   "pos": "30%"
+  },
+  {
+   "id": "R5",
+   "t": "The last season says it is the last",
+   "s": "It now says careers last 20 seasons, and when you retire.",
+   "b": "R5-before.jpg",
+   "a": "R5-after.jpg",
+   "k": "Seen on screen.",
+   "pos": "45%"
+  },
+  {
+   "id": "X6",
+   "t": "One tap makes one room",
+   "s": "Eight fast taps now ask for one room. The button says it is working.",
+   "a": "X6-after.jpg",
+   "k": "Seen, with a pretend sign-in.",
+   "pos": "58%"
+  },
+  {
+   "id": "U7",
+   "t": "No free points when you are tired",
+   "s": "You can still play a drill for fun with no energy. It says you get no points.",
+   "a": "U7-after.jpg",
+   "k": "List seen. The result screen was not.",
+   "pos": "22%"
+  },
+  {
+   "id": "Y8",
+   "t": "Fame and Rep explain themselves",
+   "s": "Tap a number on Home to read what it means. The achievement pop-up now closes on a tap too (Y10).",
+   "a": "Y8-after.jpg",
+   "k": "Seen on a small test page, not in a full career.",
+   "pos": "14%"
+  }
+ ],
+ "nums": [
+  {
+   "t": "Nobody was ever sacked",
+   "s": "Twelve robot careers, none sacked. Only badly run clubs would do it."
+  },
+  {
+   "t": "One captain in twelve careers",
+   "s": "Team-mates must reach 78, and that almost never happens without playing the relationship games."
+  },
+  {
+   "t": "The best players keep getting better",
+   "s": "The top 20 average 89.5 at the start and 94 after ten seasons. Late seasons will feel the same."
+  },
+  {
+   "t": "A garden costs 116 weeks of wage",
+   "s": "That is in the National League, on about £43 a week. You already ruled it comes free with a story."
+  },
+  {
+   "t": "Training is slow, as you asked",
+   "s": "Two sessions a week maxes the first skill in season 11."
+  },
+  {
+   "t": "What the robots cannot tell us",
+   "s": "They do not aim, haggle, shop or play the relationship games. A good player will do better."
+  }
+ ]
+}
