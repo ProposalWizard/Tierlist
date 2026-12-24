@@ -1,5 +1,11 @@
 # v64 filming kit: Claude invents a new skill move, we make it real, Mikey judges
 
+> **Changed 24 Dec 2026. The teleprompter is the live script; where a line code below differs, the teleprompter wins.** The dates below have passed.
+> - Opening: the move has never existed, and Mikey thinks he is just defending. Claude puts the 3D move over the first 3 seconds.
+> - K1: new line A6 ("if you've seen it before, put the video in the comments").
+> - **K4, new:** straight after the first AI move on Mikey, ask "What do you think that was?" (M2). Say nothing else.
+> - Old lines are in `prompter-v1.json`.
+
 **Post: Sun 20 Dec, 18:00 UK.** Plan and reasons: `docs/marketing/plans/sun-ai-skill-move.md`.
 Research: `../saturation.md`. Teleprompter: `teleprompter.html` (this folder).
 Written Thu 17 Dec 2026. Nothing is faked: one chat, once, on camera; Harry's fails stay in (RUL-KIB-002).

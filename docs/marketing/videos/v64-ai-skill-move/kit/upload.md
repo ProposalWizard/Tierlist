@@ -1,5 +1,7 @@
 # v64 upload copy: Claude invents a new skill move
 
+> 24 Dec 2026: add a title to the test that matches the new opening: **An AI Invented This Skill Move. Can Mikey Stop It?**
+
 Draft, 17 Dec 2026, before filming. Fill the [brackets] from the real video (the move's name, Mikey's scores).
 Chapters come from the final cut. Research: `../saturation.md` (MEASURED 17 Dec).
 
