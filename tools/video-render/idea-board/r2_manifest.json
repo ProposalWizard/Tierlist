@@ -2830,5 +2830,17 @@
   "bytes": 323168,
   "sha256": "8ea1411f2ad60a31",
   "ok": true
+ },
+ "board/b-now-mi23.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-now-mi23-d6bf3e.mp4",
+  "bytes": 7627703,
+  "sha256": "8a16f40e2c3de4c8",
+  "ok": true
+ },
+ "thumbnails/board/b-now-mi23.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-now-mi23-3a92d1.jpg",
+  "bytes": 434961,
+  "sha256": "6a80675df2daa18a",
+  "ok": true
  }
 }
