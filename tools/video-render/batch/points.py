@@ -28,9 +28,21 @@ def run(key,D,secs,html='players.html',sfx='players_sfx.py',ev='events2.mjs'):
     subprocess.run(['node',f'{T}/render2.mjs',dp,f'{H}/out/{key}_v.mp4'],env=env,check=True)
     subprocess.run(['python3',f'{T}/{sfx}',f'{H}/out/{key}_ev.json',f'{H}/out/{key}.wav'],check=True)
     subprocess.run(['ffmpeg','-v','error','-y','-i',f'{H}/out/{key}_v.mp4','-i',f'{H}/out/{key}.wav','-c:v','copy','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',f'{V}/b-{key}.mp4'],check=True);print('OK',key)
+def build_it():
+    """Most ITALIAN top-flight points (Mikey, 24 Dec 2026): same rules and look as the English one, from Italy's first championship (1898).
+    points/italy_top_flight.json is made by points/italy/build.py from RSSSF's tables: every championship match 1898-1929 (knock-out rounds too), both stages of 1945-46,
+    3 points a win until 1993-94, the official points from 1994-95 (deductions kept). No seasons in the two wars."""
+    sys.path.insert(0,T);import clubrace as R
+    raw=json.load(open(H+'/points/italy_top_flight.json'));C=R.clubs('it');steps=[]
+    for y in [1897,1898]+sorted(map(int,raw)):steps.append(dict(name=str(y+1) if y<1909 else f'{y}–{(y+1)%100:02d}',img='ball',counts={c['code']:raw.get(str(y),{}).get(c['code'],0) for c in C},club={}))
+    tot={c['code']:sum(q['counts'][c['code']] for q in steps) for c in C};D=dict(c20);print('ptsit',len(steps),'seasons',tot)
+    D.update(title='MOST ITALIAN TOP-FLIGHT POINTS',titleSize=56,clubs=C,logos={},steps=steps,step=.45,hold=.1,holdAll=False,holdFrom='',barMax=max(tot.values()),intro=1.2,outro=6,source='',plus=True,plusSize=50,cap=8,
+        cur=True,fastRun=50,slowPer=1.4,ballPts=1,ballSize=34,logo=os.path.abspath(H+'/ucl/brand.png'),logoH=78,rh=212,pitch=268,row0=366)
+    return D
 if __name__=='__main__':
     w=sys.argv[1];secs=sys.argv[2] if len(sys.argv)>2 else None
-    if w=='flow':
+    if w=='it':run('ptsit',build_it(),secs,'flow.html','flow_sfx.py')
+    elif w=='flow':
         D=build('ptsall',1888,'MOST ENGLISH TOP-FLIGHT POINTS',.45,.1,8,dict(outro=6,cur=True,fastRun=50,slowPer=1.4,ballPts=1,ballSize=34,logo=os.path.abspath(H+'/ucl/brand.png'),logoH=78));run('ptsall',D,secs,'flow.html','flow_sfx.py')
     elif w=='race':
         D=build('ptsall',1888,'MOST ENGLISH TOP-FLIGHT POINTS',.45,.1,8,dict(outro=6,cur=True,fastRun=50,slowPer=1.4,ballPts=1,ballSize=34,logo=os.path.abspath(H+'/ucl/brand.png'),logoH=78));run('ptsrace',D,secs,'race.html','flow_sfx.py')

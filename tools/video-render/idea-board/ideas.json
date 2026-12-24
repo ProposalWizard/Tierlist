@@ -186,6 +186,13 @@
  ],
  "made": [
   {
+   "title": "Most points in Italian top-flight history: Juventus, Inter, AC Milan, Roma, Napoli (1898 to 2026/27, season by season from 2017/18)",
+   "len": "71 s",
+   "video": "clips/b-ptsit.mp4",
+   "thumb": "img/b-ptsit.jpg",
+   "poster": "img/b-ptsit.jpg"
+  },
+  {
    "title": "Where are they now? Manchester City 2019",
    "len": "14 s",
    "video": "clips/b-now-mc19.mp4",
@@ -1819,6 +1826,7 @@
      "name": "Most points",
      "built": [
       "English top-flight history, 1892 to 2026",
+      "Italian top-flight history, 1898 to 2026",
       "Most Premier League points, 1992 to 2026"
      ],
      "todo": [
@@ -1826,6 +1834,7 @@
      ],
      "videos": [
       "clips/b-ptsall.mp4",
+      "clips/b-ptsit.mp4",
       "clips/b-ptspl.mp4"
      ]
     }
