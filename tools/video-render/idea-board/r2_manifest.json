@@ -2578,5 +2578,17 @@
   "bytes": 7241865,
   "sha256": "4cedf6a52e8dbe07",
   "ok": true
+ },
+ "board/b-bootfaces.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-bootfaces-ba00ea.mp4",
+  "bytes": 16401694,
+  "sha256": "5fe8d559bee20a3e",
+  "ok": true
+ },
+ "thumbnails/board/b-bootfaces.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-bootfaces-da9750.jpg",
+  "bytes": 371676,
+  "sha256": "39fb85ca2d851ce2",
+  "ok": true
  }
 }

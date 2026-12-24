@@ -20,17 +20,17 @@ def thump(v):
 def pop(f,v):return tone(f,.12,v,.04,-.35)
 def ding(f,v):
     t=np.arange(int(.5*SR))/SR;return (np.sin(2*np.pi*f*t)+.4*np.sin(2*np.pi*2*f*t)+.2*np.sin(2*np.pi*3.01*f*t))*np.exp(-t/.16)*np.minimum(t/.003,1)*v
-EAT=.6
+EAT=E.get("eat",.6);FLYT=E.get("fly",.2)
 for s in E["s"]:
     t0=s["t"];k=s["kind"];n=s["n"];sc=s.get("sc",1.0)   # sc: how much faster this season plays (runs of wins play quicker)
     q=lambda x:x*sc
     add(t0+q(.02),pop(1200,.07*min(1,sc+.2)))
-    add(t0+q(.2),whoosh(max(.2,.4*sc),.30))
+    add(t0+q(FLYT),whoosh(max(.2,(EAT-FLYT)*sc),.30))
     if k=="newrow":add(t0,swish(.3*sc,.22))
     big=1.0+min(n,15)*.04
     add(t0+q(EAT),thump(.55*big));add(t0+q(EAT),noise(.05)*np.exp(-np.arange(int(.05*SR))/SR/.012)*.25)
     add(t0+q(EAT)+.02,ding(520+n*34,.30))
-    RT=.75 if k=="same" else .85
+    RT=EAT+(.15 if k=="same" else .25 if EAT==.6 else .2)
     if s["moved"]:
         add(t0+q(RT),swish(max(.25,.45*sc),.34))
         if s["ups"] or k=="enter":add(t0+q(RT+.12),tone(520,.14,.22,.07,.55));add(t0+q(RT+.26),tone(780,.18,.22,.09))
