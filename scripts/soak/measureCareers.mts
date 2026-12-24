@@ -11,5 +11,6 @@ const profile = PROFILES.find((p) => p.name === name)!;
 const r = await robot(profile, Number(seed), Number(seasons), nation);
 console.log(`${name} seed ${seed} ${nation}, ${realSquads ? "real" : "invented"} squads`);
 for (const x of r.rows) console.log(`s${x.season} ${x.division} ${x.club} ${x.position}th wage ${x.wage} sponsor/wk ${x.sponsorWeekly} earned ${x.money} stars ${x.stars.toFixed(2)} ovr ${x.overall} apps ${x.apps} goals ${x.goals}${x.captain ? " captain" : ""}${x.sacked ? " SACKING" : ""} rel ${x.teamRel}/${x.bossRel} skills ${Object.values(x.skills).join("/")}`);
-const { career: _c, ...rest } = r;
+const { career: c, ...out } = r;
+const rest = { ...out, achievements: c.achievements, items: c.ownedItems?.length ?? 0, fame: c.fame, internationalCaps: c.caps ?? 0 };
 console.log("JSON " + JSON.stringify({ name, seed: Number(seed), nation, ...rest }));
