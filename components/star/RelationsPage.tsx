@@ -60,7 +60,7 @@ const HELP: Record<RelationshipKind | "reputation" | "fame", string> = {
   sponsors: "Each brand has its own happiness, on the Sponsors screen. It decides whether they renew.",
   happiness: "Happier players get more energy back when they rest. A day off lifts it.",
   reputation: "How the people who run football see you.",
-  fame: "Goals, trophies and what you own make you famous.",
+  fame: "Trophies, awards and what you own make you famous.",
 };
 const NAME: Record<RelationshipKind, string> = { boss: "Boss", team: "Team", fans: "Fans", sponsors: "Sponsors", happiness: "You" };
 
