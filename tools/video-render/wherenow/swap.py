@@ -63,10 +63,10 @@ else:
             sk=cv2.morphologyEx(sk.astype(np.uint8),cv2.MORPH_OPEN,np.ones((9,9)))>0
             _,L,ss,_=cv2.connectedComponentsWithStats(sk.astype(np.uint8));sk&=~np.isin(L,[t for t in range(1,len(ss)) if ss[t,4]<.04*ss[1:,4].max()])        # no loose specks on boots
             if p.get('sockpoly'):t=np.zeros((H,W),np.uint8);[cv2.fillPoly(t,[(np.array(g)*W/1500).astype(int)],1) for g in p['sockpoly']];sk=t>0
-            if p.get('sockhue'):                                                               # [lo,hi]: old sock colour (OpenCV hue): the shape grows to the true edge of the sock wherever that colour shows
-                hv=cv2.cvtColor(gb(up,.8).astype(np.uint8),cv2.COLOR_BGR2HSV);hu=((hv[...,1]<75)&(hv[...,2]>90))|((hv[...,0]>97)&(hv[...,0]<126)&(hv[...,1]>40)&(hv[...,2]>90)) if p['sockhue']=='w' else hv[...,2]<62 if p['sockhue']=='k' else ((hv[...,0]>=p['sockhue'][0])&(hv[...,0]<=p['sockhue'][1]) if p['sockhue'][0]<=p['sockhue'][1] else (hv[...,0]>=p['sockhue'][0])|(hv[...,0]<=p['sockhue'][1]))&(hv[...,1]>38);u=W/1500
+            if p.get('sockhue'):                                                               # 'p' = pale yellow on grass; [lo,hi]: old sock colour (OpenCV hue): the shape grows to the true edge of the sock wherever that colour shows
+                hv=cv2.cvtColor(gb(up,.8).astype(np.uint8),cv2.COLOR_BGR2HSV);hu=((hv[...,1]<75)&(hv[...,2]>90))|((hv[...,0]>97)&(hv[...,0]<126)&(hv[...,1]>40)&(hv[...,2]>90)) if p['sockhue']=='w' else hv[...,2]<62 if p['sockhue']=='k' else (hv[...,0]>18)&(hv[...,0]<48)&(hv[...,1]<125)&(hv[...,2]>110) if p['sockhue']=='p' else ((hv[...,0]>=p['sockhue'][0])&(hv[...,0]<=p['sockhue'][1]) if p['sockhue'][0]<=p['sockhue'][1] else (hv[...,0]>=p['sockhue'][0])|(hv[...,0]<=p['sockhue'][1]))&(hv[...,1]>38);u=W/1500
                 for g in p['sockpoly']:
-                    t=np.zeros((H,W),np.uint8);cv2.fillPoly(t,[(np.array(g)*u).astype(int)],1);ys=np.array(g)[:,1];r=D(t,int((8 if p['sockhue'] in('w','k') else 16)*u)|1)&(t==0)&(yy>(ys.min()+2)*u)&(yy<(ys.max()-3)*u)
+                    t=np.zeros((H,W),np.uint8);cv2.fillPoly(t,[(np.array(g)*u).astype(int)],1);ys=np.array(g)[:,1];r=D(t,int((8 if p['sockhue'] in('w','k','p') else 16)*u)|1)&(t==0)&(yy>(ys.min()+2)*u)&(yy<(ys.max()-3)*u)
                     wt=(hv[...,1]<60)&(hv[...,2]>110)&D(t,int(8*u)|1)&(yy<(ys.max()-14)*u);z=(((r&(hu|wt)&~D(oth,3))|(t>0))*np.uint8(1));z=cv2.morphologyEx(cv2.morphologyEx(z,cv2.MORPH_CLOSE,np.ones((7,7),np.uint8)),cv2.MORPH_OPEN,np.ones((5,5),np.uint8));sk|=(z>0)&~skin|(t>0)
             oth&=~D(sk,3);me=me|sk       # exact sock shapes, people.jpg px
             if sk.sum()>500:
