@@ -57,7 +57,7 @@ Seen in real stills (`docs/plans/3d-audit/raw/`, `docs/plans/accessory-fit-v2/`)
 
 ## G. The talk screen
 **Measured** on `/star-talk3d-dev?play=0`, stretched to each size: phone 390x844, words and answers start 465 px down (bottom 45%). PC 1440x900, answers are 1,408 px wide. Phone sideways 844x390, only 1 of 4 answers is on screen, because `.dd-tt` has `min-height: 560px`. Their line and every answer appear together at 0.6 s (`Telltale.tsx`, `setAsking`).
-**Options shown to Harry** (mock-ups): A, a small subtitle with a 2x2 grid of answers (phone: bottom 26%). B, their words in a bubble near the head, small answers at the bottom, or to one side on a PC. B recommended. **Wait for his pick.**
+**Options shown to Harry** (mock-ups): A, a small subtitle with a 2x2 grid of answers (phone: bottom 26%). B, their words in a bubble near the head, small answers at the bottom, or to one side on a PC. B recommended. **Harry, 24 Dec: the bubble has potential on the phone, not as good on widescreen.** New PC drawing: subtitle at the bottom, answers at the side. See brief 4.
 1. Their line first, alone. Answers after a reading pause (by length) or on a tap.
 2. No more than 30% of the screen for answers. Never over a face. Long answers must still fit: test the longest line in the book.
 3. Pull the camera back so both people fit; tight close-ups only for the big line.
@@ -65,4 +65,4 @@ Seen in real stills (`docs/plans/3d-audit/raw/`, `docs/plans/accessory-fit-v2/`)
 5. Check EVERY story place, cut scene and animation at 390x844, 844x390, 1440x900 and 1920x1080: all answers visible, no face cut off, scene fills the screen. Write a script that fails when an answer is off screen.
 
 ## Decisions only Harry can make
-Talk screen A or B · who gets filmed and when · the voice spend · whether voices ship at all · the sunglasses arm fix (still waiting).
+PC talk layout · who gets filmed and when · the voice spend · whether voices ship at all · the sunglasses arm fix (still waiting).

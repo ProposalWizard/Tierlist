@@ -99,6 +99,7 @@ window.bakePrep = i => { const B = BAKE, step = B.steps[i]; bakeCss();
     B.still.forEach(el => el.classList.add("bk-c")); document.documentElement.dataset.bake = "C";
     return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(step)))); }
   if (i === 0) { const stage = B.cam.parentElement; stage.classList.add("bk-up");
+    B.held = B.cam.getAnimations().map(a => [a, a.effect]); B.held.forEach(([a]) => { a.effect = null; });   // the pictures are taken with the camera at rest (a screen that opens zoomed in was zoomed twice)
     for (let e = stage.parentElement; e && e !== document.body; e = e.parentElement) e.classList.add("bk-up");
     B.bg.classList.add("bk-bg");
     const plane = B.persp.firstElementChild; B.layers = [...plane.children].filter(el => el.tagName === "svg");
@@ -128,6 +129,7 @@ window.bakeApply = urls => { const B = BAKE; delete document.documentElement.dat
   const bs = uB.map(img); let at = B.persp; for (const b of bs) { at.after(b); at = b; }
   if (B.over) { B.still.forEach(el => el.remove()); B.over.prepend(c); }
   document.querySelectorAll(BK.map(k => "." + k).join(",")).forEach(el => el.classList.remove(...BK));
+  B.held?.forEach(([a, e]) => { a.effect = e; a.pause(); a.currentTime = 0; });
   B.onB?.(bs); BAKE = null;
   return Promise.all([a, w, c, f0, f1, ...bs].map(i => i.decode()));
 };
@@ -145,6 +147,88 @@ LIVE.cold = (stage, d) => {
     const ring = html(cam, `<div class="abs" style="left:${p.x - 90}px;top:${p.y - 90}px;width:180px;height:180px;border-radius:50%;border:8px solid ${j ? UC.cyan : "#ffd84a"};box-shadow:0 0 40px ${j ? UC.cyan : "#ffd84a"}"></div>`);
     ani(ring, [{ opacity: 0, transform: "scale(.3)" }, { opacity: 1, transform: "scale(1)", offset: 0.25 }, { opacity: 0.9, transform: "scale(1.08)", offset: 0.75 }, { opacity: 0, transform: "scale(1.5)" }], { duration: per * 1000, delay: (i * per + j * 0.12) * 1000 });
     const b0 = cam.querySelector(`div[data-l="${id}"]`); if (b0) ani(b0, [{ transform: "scale(1)" }, { transform: "scale(1.45) translateY(-14px)", offset: 0.3 }, { transform: "scale(1.45) translateY(-14px)", offset: 0.7 }, { transform: "scale(1)" }], { duration: per * 1000, delay: (i * per + j * 0.12) * 1000, easing: BACK }); }));
+};
+// ---- THE OPENING (24 Dec 2026): four spoken lines, then the wheel. Everything on frame 0 is a finished picture: nothing
+// in it fades up from empty. The players are 3D cut-outs (stars.mjs), 36 frames at 15 a second, played there and back.
+const GOLD = "#ffd84a";
+function man(el, m, x, y, h, z = 1) {   // x = his middle, y = the top of his picture, h = the picture's height
+  const w = h * 0.56, box = html(el, `<div class="abs" style="left:${x - w / 2}px;top:${y}px;width:${w}px;height:${h}px;z-index:${z}"></div>`);
+  const fr = Array.from({ length: 36 }, (_, i) => { const im = document.createElement("img"); im.src = `${A.stars}/${m.dir}/f${String(i).padStart(2, "0")}.webp`; im.style.cssText = `position:absolute;left:0;top:0;width:100%;height:100%;display:${i ? "none" : "block"}`; box.appendChild(im); return im; });
+  let on = 0; TICKS.push(t => { const k = Math.floor(t * 15) % 70, i = k < 36 ? k : 70 - k; if (i !== on) { fr[on].style.display = "none"; fr[i].style.display = "block"; on = i; } });
+  return box;
+}
+const eraOf = id => { const m = /(PAST|PRESENT)$/.exec(NM(id)); return m ? m[1] : null; };
+function plate(el, m, x, y, w, col) {   // crest, his name, his side
+  const n = m.label || surn(m.name);
+  return html(el, `<div class="abs" style="left:${x - w / 2}px;top:${y}px;width:${w}px;height:132px;${glassU};background:#16247c;z-index:5;border-radius:16px;border-bottom:8px solid ${col};display:flex;align-items:center;justify-content:center;gap:20px;padding:0 20px;white-space:nowrap">${bdg(m.id, 96)}<div><div style="font-weight:900;font-size:${n.length > 9 ? 44 : 54}px;line-height:1">${n}</div><div style="font-weight:800;font-size:29px;letter-spacing:2px;color:#fff;margin-top:8px">${asIs(NM(m.id))}</div></div></div>`);
+}
+// the camera, by hand: [share of the time, x, y, zoom], (x, y) in the middle of the frame as far as the sea picture goes
+function camPath(cam, dur, pts, easing = EIO) {
+  const cl = (v, m) => Math.max(-m, Math.min(m, v));
+  ani(cam, pts.map(([o, x, y, k]) => ({ offset: o, easing, transform: `translate(${cl(-(x - 960) * k, 960 * (k - 1)).toFixed(1)}px,${cl(-(y - 540) * k, 540 * (k - 1)).toFixed(1)}px) scale(${k})` })), { duration: dur * 1000, easing: "linear" });
+}
+const midOf = (pos, a, b) => { const p = pos(a), q = pos(b); return [(p.x + q.x) / 2, (p.y + q.y) / 2]; };
+function lightUp(cam, pos, id, col, at, len) {   // a ring and a jump on one club's land
+  const p = pos(id); if (!p) return;
+  const r = html(cam, `<div class="abs" style="left:${p.x - 80}px;top:${p.y - 80}px;width:160px;height:160px;border-radius:50%;border:8px solid ${col};box-shadow:0 0 36px ${col}"></div>`);
+  ani(r, [{ opacity: 0, transform: "scale(.3)" }, { opacity: 1, transform: "scale(1)", offset: 0.15 }, { opacity: 1, transform: "scale(1.12)", offset: 0.5 }, { opacity: 1, transform: "scale(1)", offset: 0.85 }, { opacity: 0, transform: "scale(1.4)" }], { duration: len * 1000, delay: at * 1000 });
+  const b = cam.querySelector(`div[data-l="${id}"]`); if (b) ani(b, [{ transform: "scale(1)" }, { transform: "scale(1.3) translateY(-8px)", offset: 0.15 }, { transform: "scale(1.2) translateY(-4px)", offset: 0.85 }, { transform: "scale(1)" }], { duration: len * 1000, delay: at * 1000 });
+}
+// one group comes in from its side of the frame, keeps creeping toward the middle, and leaves the same way
+function enter(el, side, at, out, total, on0) {
+  const s = side ? 1 : -1, len = out - at, T = x => `translateX(${x}px)`, a = 0.32 / len, b = 1 - 0.24 / len, stay = out >= total - 0.01;
+  const kf = on0 ? [{ transform: T(s * 34), offset: 0, easing: "linear" }] : [{ transform: T(s * 1100), offset: 0, easing: EOC }, { transform: T(s * 34), offset: a, easing: "linear" }];
+  kf.push(...(stay ? [{ transform: T(s * -14), offset: 1 }] : [{ transform: T(s * -14), offset: b, easing: "cubic-bezier(.55,0,1,.45)" }, { transform: T(s * 1100), offset: 1 }]));
+  ani(el, kf, { duration: len * 1000, delay: at * 1000, easing: "linear" });
+}
+const asIs = s => s[0] + "\u2060" + s.slice(1);   // these plates have room and slide out of frame: fitNames (lib.js) must not shrink them
+const layerOf = stage => html(stage, `<div class="fill"></div>`);
+LIVE.open = (stage, d) => {
+  const T = d.dur;
+  if (d.line === 2) {   // the wheel is already turning; what a win and a loss mean arrive on their words
+    const { cam } = mapCam(stage, d.snap, { hud: false }); drift(cam, T, -30, 1.05); LIVE.wheel(stage, { ...d, overMap: cam, noLand: true });
+    const row = (y, head, body, col, at) => slideIn(html(stage, `<div class="abs" style="left:1180px;top:${y}px;width:670px;height:158px;${glassU};border-radius:18px;border-left:14px solid ${col};display:flex;flex-direction:column;justify-content:center;padding:0 34px"><div style="font-weight:900;font-size:64px;line-height:1;color:${col}">${head}</div><div style="font-weight:800;font-size:36px;margin-top:10px">${body}</div></div>`), at, 300, 0);
+    row(110, "THE WHEEL", "picks who attacks", GOLD, 0.05); row(300, "WIN", "take their land, steal a player", "#4dff9a", T * 0.28); row(490, "LOSE", "and you're gone", "#ff6b7d", T * 0.76);
+    return; }
+  const snap = { ...d.snap }; if (d.line === 0 || (d.line === 1 && d.sides.length)) { const [a, b] = d.line ? [d.sides[0][0], d.sides[1][0]] : d.duels[0]; Object.assign(snap, { att: a.id, def: b.id, fromLand: a.id, targetLand: b.id }); }
+  const { cam, pos } = mapCam(stage, snap, { hud: false });
+  if (d.line === 3) {   // the title: the whole island, full colour
+    camPath(cam, T, [[0, 960, 500, 1.35], [0.55, 960, 540, 1.02], [1, 960, 540, 1]]);
+    html(stage, `<div class="fill" style="background:radial-gradient(ellipse 62% 46% at 50% 46%,rgba(3,10,58,.78),rgba(3,10,58,.35) 62%,rgba(3,10,58,0))"></div>`);
+    d.title.forEach((w, i) => ani(html(stage, `<div class="abs" style="left:0;top:${230 + i * 210}px;width:1920px;text-align:center;font-family:U;font-weight:900;font-size:210px;line-height:1;letter-spacing:4px;color:${i ? GOLD : "#fff"};text-shadow:0 10px 0 rgba(3,8,44,.9),0 0 50px rgba(3,8,44,.8)">${w}</div>`), [{ opacity: 0, transform: "scale(1.7)" }, { opacity: 1, transform: "scale(1)" }], { duration: 240, delay: 40 + i * 240, easing: "cubic-bezier(.3,0,.5,1)" }));
+    slideIn(html(stage, `<div class="abs" style="left:0;top:690px;width:1920px;text-align:center;font-family:U;font-weight:800;font-size:46px;letter-spacing:7px;color:#fff;text-shadow:0 4px 14px rgba(3,8,44,.95)">${d.sub}</div>`), 0.45, 0, 40, 260);
+    return; }
+  if (d.line === 0) {   // face to face, big, one pair after another
+    const n = d.duels.length, end = d.pairs.length && d.count ? T * 0.5 : T, per = end / n, path = [];
+    d.duels.forEach(([a, b], i) => { const [x, y] = midOf(pos, a.id, b.id), t0 = i * per, t1 = t0 + per; path.push([t0 / T + (i ? 0.06 : 0), x, y, 1.75], [t1 / T - 0.02, x, y, 1.95]);
+      [a, b].forEach((m, j) => { const L = layerOf(stage), x0 = j ? 1430 : 490, col = eraOf(m.id) ? (j ? UC.cyan : GOLD) : j ? UC.cyan : GOLD; man(L, m, x0, -40, 1440); plate(L, m, x0, 870, 640, col); enter(L, j, i ? t0 - 0.2 : 0, t1, T, i === 0); });
+      const v = html(stage, `<div class="abs" style="left:810px;top:400px;width:300px;text-align:center;font-family:U;font-weight:900;font-style:italic;font-size:230px;line-height:1;color:#fff;z-index:3;text-shadow:-6px 0 ${UC.cyan},6px 0 ${UC.pink},0 12px 30px rgba(3,8,44,.9)">V</div>`);
+      ani(v, [{ opacity: i ? 0 : 1, transform: `scale(${i ? 2.2 : 1})` }, { opacity: 1, transform: "scale(1)", offset: 0.16 }, { opacity: 1, transform: "scale(1.12)", offset: 0.92 }, { opacity: t1 >= T - 0.01 ? 1 : 0, transform: t1 >= T - 0.01 ? "scale(1.13)" : "scale(.3)" }], { duration: per * 1000, delay: t0 * 1000, fill: i ? "both" : "both" }); });
+    if (end < T) { path.push([Math.min(0.72, end / T + 0.2), 960, 540, 1], [1, 960, 540, 1]);   // then the whole island, and the count: everyone, down to one
+      const box = html(stage, uPanel("left:620px;top:850px;width:680px;height:160px", `<span class="cnt" style="font-weight:900;font-size:130px;line-height:1;min-width:190px;text-align:right">${d.count}</span><span class="cntw" style="font-weight:800;font-size:58px;letter-spacing:4px;width:300px">CLUBS</span>`, { gap: 26, line: 8 }));
+      slideIn(box, end + 0.1, 0, 220, 350); const c = box.querySelector(".cnt"), w = box.querySelector(".cntw"), a = T * 0.7, b = T * 0.93;
+      TICKS.push(t => { const u = Math.max(0, Math.min(1, (t - a) / (b - a))), v = Math.round(d.count - (d.count - 1) * (1 - (1 - u) ** 2)), s = String(v); if (c.textContent !== s) { c.textContent = s; w.textContent = v === 1 ? "LEFT" : "CLUBS"; c.style.color = v === 1 ? GOLD : "#fff"; } }); }
+    camPath(cam, T, path[path.length - 1][0] < 1 ? [...path, [1, ...path[path.length - 1].slice(1)]] : path); return; }
+  if (d.sides.length) {   // every club twice: all the Pasts jump, then all the Presents; then one club's two sides and their men
+    const t1 = T * 0.38, t2 = T * 0.7, ids = [d.sides[0][0].id, d.sides[1][0].id], [x, y] = midOf(pos, ...ids);
+    BASE.cells.forEach((c, id) => { if (ids.includes(id)) return; const e = eraOf(id), b = cam.querySelector(`div[data-l="${id}"]`), p = pos(id); if (!b || !e) return;
+      ani(b, [{ transform: "scale(1)" }, { transform: "scale(1.45) translateY(-12px)" }, { transform: "scale(1)" }], { duration: 620, delay: (e === "PAST" ? 0.15 : 1.3) * 1000 + (p.x / 1920) * 480, easing: "ease-in-out" }); });
+    const tag = (w, col, at) => { const el = html(stage, `<div class="abs" style="left:${w === "PAST" ? 600 : 980}px;top:880px;width:340px;height:112px;border-radius:18px;background:${col};color:${UC.deep};display:flex;align-items:center;justify-content:center;font-family:U;font-weight:900;font-size:62px;letter-spacing:5px;box-shadow:0 12px 26px rgba(0,0,20,.5)">${w}</div>`);
+      ani(el, [{ opacity: 0, transform: "translateY(160px)", offset: 0 }, { opacity: 1, transform: "translateY(0px)", offset: 0.12 }, { opacity: 1, transform: "translateY(0px)", offset: 0.9 }, { opacity: 0, transform: "translateY(200px)", offset: 1 }], { duration: (t1 - at + 0.15) * 1000, delay: at * 1000 }); };
+    tag("PAST", GOLD, 0.1); tag("PRESENT", UC.cyan, 1.25);
+    camPath(cam, T, [[0, 960, 540, 1.12], [t1 / T, 960, 540, 1], [t1 / T + 0.12, x, y + 40, 1.7], [1, x, y + 40, 1.85]]);
+    d.sides.forEach((ms, j) => { const at = j ? t2 : t1, L = layerOf(stage), col = j ? UC.cyan : GOLD, x0 = j ? 1560 : 360; lightUp(cam, pos, ms[0].id, col, at + 0.1, T - at + 0.3);
+      ms.forEach((m, i) => man(L, m, x0 + (i ? 1 : -1) * 150, 90 + (i ? 0 : 30), 960, i ? 1 : 2));
+      ms.forEach((m, i) => html(L, `<div class="abs" style="left:${x0 + (i ? 10 : -310)}px;top:830px;width:300px;height:76px;${glassU};background:#16247c;z-index:4;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:42px">${m.label || surn(m.name)}</div>`));
+      html(L, `<div class="abs" style="left:${x0 - 310}px;top:916px;width:620px;height:100px;z-index:4;border-radius:14px;background:${col};color:${UC.deep};display:flex;align-items:center;justify-content:center;gap:20px;font-family:U;font-weight:900;font-size:46px;letter-spacing:2px">${bdg(ms[0].id, 84)}<span>${asIs(NM(ms[0].id))}</span></div>`);
+      enter(L, j, at, T, T, false); });
+    return; }
+  // neighbours: the camera goes to each border in turn, the two clubs light up, their men stand either side
+  const n = d.pairs.length, per = T / n, path = [];
+  d.pairs.forEach(([a, b], i) => { const [x, y] = midOf(pos, a.id, b.id), t0 = i * per, t1 = t0 + per; path.push([t0 / T + (i ? 0.08 : 0), x, y - 30, 1.7], [Math.min(1, t1 / T - (i < n - 1 ? 0.02 : 0)), x, y - 30, 1.9]);
+    [a, b].forEach((m, j) => { const col = j ? UC.cyan : GOLD, L = layerOf(stage), x0 = j ? 1600 : 320; lightUp(cam, pos, m.id, col, t0 + 0.1 + j * 0.45, per - 0.2 - j * 0.45); man(L, m, x0, 30, 1060); plate(L, m, x0, 870, 560, col); enter(L, j, i ? t0 - 0.2 + j * 0.2 : 0, t1, T, i === 0); });
+  });
+  camPath(cam, T, path);
 };
 // the rules: on the map, a caption each; THE WHEEL spins the wheel over the map
 LIVE.rule = (stage, d) => {
@@ -165,6 +249,7 @@ LIVE.wheel = (stage, d) => {
   const turn = d.noLand ? [{ transform: "rotate(0deg)" }, { transform: `rotate(${-140 * d.dur}deg)` }] : [{ transform: "rotate(-1260deg)" }, { transform: "rotate(0deg)" }];
   W.querySelectorAll(".wrot,.wrot-b").forEach(el => ani(el, turn, { duration: T * land, easing: d.noLand ? "linear" : EOC }));
   const next = [...W.children].filter(el => /left:1200px|left:1210px/.test(el.getAttribute("style") || ""));
+  if (!d.noLand) next.forEach(el => { el.style.top = `${parseFloat(el.style.top) - 34}px`; });   // NEXT UP sits clear of the face box (its top edge is y 690)
   if (d.noLand) next.forEach(el => el.remove());
   else next.forEach((el, i) => ani(el, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1)" }], { duration: 420, delay: T * land + i * 60, easing: BACK }));
   if (!d.noLand) ani(W, [{ transform: "scale(1)" }, { transform: "scale(1.06)" }], { duration: T * (1 - land), delay: T * land, easing: "ease-out" });   // a slow push once it lands
@@ -179,6 +264,7 @@ LIVE.arrow = (stage, d) => {
     ani(svg, [{ clipPath: `circle(0px at ${f.x}px ${f.y}px)` }, { clipPath: `circle(${R}px at ${f.x}px ${f.y}px)` }], { duration: 650, delay: 250, easing: EOC });
     [d.snap.fromLand, d.snap.targetLand].forEach((id, j) => { const b = cam.querySelector(`div[data-l="${id}"]`); if (b) ani(b, [{ transform: "scale(1)" }, { transform: "scale(1.25)" }, { transform: "scale(1)" }], { duration: 500, delay: j ? 900 : 100 }); });
     push(cam, d.dur, (f.x + t.x) / 2, (f.y + t.y) / 2, 1.22, 0.45, 0.92); }
+  if (d.tip) { [...stage.children].filter(el => /left:36px;top:846px/.test(el.getAttribute("style") || "")).forEach(el => el.remove()); pill(stage, d.tip.head, d.tip.body, 0.5); }   // a rule, the first time it applies (the empires list makes room)
 };
 // the capture: the winner's colour floods the lands border by border, the badge slides into each new land
 LIVE.after = (stage, d) => {
@@ -226,7 +312,7 @@ LIVE.steal = (stage, d) => {
     { opacity: 1, transform: "translate(0px,0px) scale(1)", offset: 0.34, easing: EIO }, { opacity: 1, transform: `translate(${dx / 2}px,${dy / 2 - 160}px) scale(1.06)`, offset: 0.58, easing: EIO },
     { opacity: 1, transform: `translate(${dx}px,${dy}px) scale(.9)`, offset: 0.8 }, { opacity: 0, transform: `translate(${dx}px,${dy + 120}px) scale(.15)`, offset: 0.92 }, { opacity: 0, transform: `translate(${dx}px,${dy + 120}px) scale(.15)`, offset: 1 }], { duration: T, easing: "linear" });
   const tb = cam.querySelector(`div[data-l="${d.toLand}"]`); if (tb) ani(tb, [{ transform: "scale(1)" }, { transform: "scale(1.4)" }, { transform: "scale(1)" }], { duration: 500, delay: T * 0.86, easing: BACK });
-  pill(stage, "STEAL", `${NM(d.winner)} take ${surn(d.name)} from ${NM(d.loser)}`, 0.1);
+  if (d.tip) pill(stage, d.tip.head, d.tip.body, 0.1); else pill(stage, "STEAL", `${NM(d.winner)} take ${surn(d.name)} from ${NM(d.loser)}`, 0.1);
 };
 // ---------------------------------------------------------------- the rest of the film (17 Dec, the full live build)
 // an explainer beat ON the map: a push to the land it is about (or a slow drift), a caption pill, a badge that pulses

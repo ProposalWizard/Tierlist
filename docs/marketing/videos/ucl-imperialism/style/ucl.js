@@ -40,6 +40,7 @@ function boardU(stage, v, o = {}) {
   if (L3) html(stage, `<div class="fill" style="background:radial-gradient(ellipse 75% 70% at 50% 55%,#1f8ff5 0%,#1170e0 45%,#0a4fb8 80%,#073a92 100%)"></div>`); else bgU(stage, v);
   const dark = B2 ? "#0a0a52" : "#030620";
   const base = land => { const c = club(ownerOf(land)).col;
+    if (m.bright && !isActive(land)) return desat(c, 0.08);   // the opening: the whole island in full colour, nobody picked out
     if (window.LOOK2) return isActive(land) ? desat(c, -0.15) : mix(desat(c, 0.65), "#0a1250", 0.2);   // 17 Dec: in play at full strength +15%, the rest 35% colour, 20% darker
     return isActive(land) ? c : mix(desat(c, W4 ? 0.1 : 0.3), B2 ? "#1a1f9c" : "#0b1458", W4 ? 0.2 : B2 ? 0.34 : 0.4); };
   const shade = (c, f) => mix(c, dark, 1 - f);
@@ -106,7 +107,7 @@ function boardU(stage, v, o = {}) {
     const big = c.id === m.fromLand || c.id === m.targetLand, act = isActive(c.id), sz = (big ? 146 : ownerOf(c.id) === c.id ? 110 : 84) * k, lift = big ? 26 : 0;
     if (big) html(over, `<div class="abs" style="left:${x - 4}px;top:${y - lift - 6}px;width:8px;height:${lift + 6}px;background:linear-gradient(#fff,rgba(255,255,255,.2));border-radius:4px"></div>`);
     html(over, `<div class="abs" data-l="${c.id}" style="left:${x - sz / 2}px;top:${y - sz * 0.8 - lift}px;width:${sz}px;height:${sz}px;display:flex;align-items:flex-end;justify-content:center">
-      <img src="${badge(ownerOf(c.id))}" style="max-width:100%;max-height:100%;filter:${sticker(big ? 3 : 2)}${big ? fringe : ""} drop-shadow(0 ${big ? 12 : 6}px ${big ? 10 : 5}px rgba(0,0,20,.6))${act ? "" : " saturate(.55) brightness(.85)"}"></div>`);
+      <img src="${badge(ownerOf(c.id))}" style="max-width:100%;max-height:100%;filter:${sticker(big ? 3 : 2)}${big ? fringe : ""} drop-shadow(0 ${big ? 12 : 6}px ${big ? 10 : 5}px rgba(0,0,20,.6))${act || m.bright ? "" : " saturate(.55) brightness(.85)"}"></div>`);
     c._scr = { x, y: y - sz * 0.8 - lift + sz / 2, r: sz / 2 };
   }
   { // the attack arrow swoops round the side

@@ -1,25 +1,29 @@
 // Harry's recording guide: the whole video as one phone-first page (plain English), plus the generations list.
 //   node guide.mjs [seed=5001]   -> .recordings/ucl-imperialism/video/guide.html + guide-files/ (never in git)
 import fs from "fs"; import path from "path"; import { execFileSync } from "child_process";
-import { buildPlan, fmt } from "./plan.mjs";
+import { buildPlan, fmt } from "./plan.mjs"; import { OPENING } from "./opening.mjs";
 // Another war (PL Past & Present): IMP_CFG as in animatic.mjs (out folder, plan patch, words to swap on the page)
 const CFG = process.env.IMP_CFG ? (await import(process.env.IMP_CFG)).default : {};
-const OUT = CFG.out || "/home/user/Tierlist/.recordings/ucl-imperialism/video", ST = path.join(OUT, "stills"), GF = path.join(OUT, "guide-files");
+const OUT = CFG.out || "/home/user/Tierlist/.recordings/ucl-imperialism/video", OLD = OPENING === "old", ST = path.join(OUT, OLD ? "stills" : "stills-o5-board"), GF = path.join(OUT, OLD ? "guide-files" : "guide-files-o5");   // the short opening has its own page: guide-o5.html (guide.html stays the old one)
 fs.mkdirSync(GF, { recursive: true });
 const PLAN = buildPlan(+(process.argv[2] || 5001)); CFG.patchPlan?.(PLAN); const { segments, summary, run, clubs } = PLAN;
 const real = fs.existsSync(path.join(OUT, "real3d.json")) ? JSON.parse(fs.readFileSync(path.join(OUT, "real3d.json"))) : [];
 const clean = n => n.normalize("NFD").replace(/[^A-Za-z0-9-]+/g, "_");
 const thumb = (still, name) => { const src = path.join(ST, clean(still) + ".jpg"), dst = path.join(GF, name + ".jpg");
-  if (!fs.existsSync(src)) return null; if (!fs.existsSync(dst)) execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", src, "-vf", "scale=480:-1", "-q:v", "5", dst]); return `guide-files/${name}.jpg`; };
+  if (!fs.existsSync(src)) return null; if (!fs.existsSync(dst)) execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", src, "-vf", "scale=480:-1", "-q:v", "5", dst]); return `${path.basename(GF)}/${name}.jpg`; };
 const realThumb = (id, name) => { const dir = path.join(OUT, "3d/frames", id); if (!fs.existsSync(dir)) return null; const fr = fs.readdirSync(dir).filter(f => /^f\d+\.jpg$/.test(f)).sort();
-  const dst = path.join(GF, name + ".jpg"); if (!fs.existsSync(dst)) execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", path.join(dir, fr[Math.floor(fr.length * 0.45)]), "-vf", "scale=480:-1", "-q:v", "5", dst]); return `guide-files/${name}.jpg`; };
+  const dst = path.join(GF, name + ".jpg"); if (!fs.existsSync(dst)) execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", path.join(dir, fr[Math.floor(fr.length * 0.45)]), "-vf", "scale=480:-1", "-q:v", "5", dst]); return `${path.basename(GF)}/${name}.jpg`; };
 // every 3D slot is now a real clip (batch3d.mjs): a game's row shows its first clip's strike frame
 const DONE = fs.existsSync(path.join(OUT, "3d/clips3d/done.jsonl")) ? fs.readFileSync(path.join(OUT, "3d/clips3d/done.jsonl"), "utf8").trim().split("\n").filter(Boolean).map(l => JSON.parse(l)) : [];
 const clipOf = Object.fromEntries(DONE.filter(c => c.part === 0).map(c => [c.key, c.id]));
 const strikeThumb = (id, name) => { const src = path.join(OUT, "3d/strikes", id + ".jpg"), dst = path.join(GF, name + ".jpg"); if (!fs.existsSync(src)) return null;
-  fs.copyFileSync(src, dst); return `guide-files/${name}.jpg`; };
+  fs.copyFileSync(src, dst); return `${path.basename(GF)}/${name}.jpg`; };
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
+// the opening's rows show the drawn video itself (the live cut), a third of the way into the line
+const openThumb = s => { const src = path.join(OUT, "final-o5/segs", s.id + ".mp4"), dst = path.join(GF, `open-${s.line + 1}.jpg`); if (!fs.existsSync(src)) return null;
+  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-ss", (s.dur * 0.85).toFixed(2), "-i", src, "-frames:v", "1", "-vf", "scale=480:-1", "-q:v", "5", dst]); return `guide-files-o5/open-${s.line + 1}.jpg`; };
+const LINES = segments.filter(s => s.kind === "open"), firstWheel = segments.find(s => s.kind === "wheel")?.t || 0, preCall = segments.find(s => s.tag === "pre-war" && s.game === 1);
 // rows: every non-game segment on its own; each game is one row with its speaking slots inside
 const rows = []; let cur = null;
 for (const s of segments) {
@@ -33,7 +37,7 @@ let lastPhase = "", html = "";
 for (const r of rows) {
   if (r.one) {
     const s = r.one, sp = s.speak;
-    const img = s.kind === "call" ? thumb(`call-${s.id}`, s.id) : s.kind === "rule" ? thumb(`rule-${s.head}`, s.id) : s.kind === "winner" ? thumb("winner", s.id) : thumb(s.kind, s.id);
+    const img = s.kind === "open" ? openThumb(s) : s.kind === "call" ? thumb(`call-${s.id}`, s.id) : s.kind === "rule" ? thumb(`rule-${s.head}`, s.id) : s.kind === "winner" ? thumb("winner", s.id) : thumb(s.kind, s.id);
     html += `<div class="row ${sp ? (s.separate ? "sep" : "talk") : ""}"><div class="time">${fmt(s.t)}</div><div class="body">
       ${img ? `<img src="${img}" loading="lazy" alt="">` : ""}<div class="lbl">${esc(s.label)}</div>
       ${sp ? `<div class="say"><b>${s.separate ? (s.separate === "before" ? "Record BEFORE" : "Record AFTER") : "You talk"} · ${Math.round(s.dur)} s</b><br>${esc(s.prompt)}${s.cut ? `<br><span class="cut">Edit: ${esc(s.cut)}</span>` : ""}</div>` : ""}
@@ -84,8 +88,10 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 
 <h2>How to record</h2>
 <div class="box"><b>Before (one short session)</b><ol>
-<li>The opening: your premise line, to camera, about 20 seconds. Example: "36 clubs. One island. One survives. Who do you think it is?" The video opens on a slow push across the island while you say it, then goes straight into the rules. There is no teaser.</li>
-<li>The rules: read the six rule cards as a voice-over, about 11 seconds each.</li></ol>
+${OLD ? `<li>The opening: your premise line, to camera, about 20 seconds. Example: "36 clubs. One island. One survives. Who do you think it is?" The video opens on a slow push across the island while you say it, then goes straight into the rules. There is no teaser.</li>
+<li>The rules: read the six rule cards as a voice-over, about 11 seconds each.</li>` : `<li>The opening: ${LINES.length} lines, word for word, ${Math.round(firstWheel)} seconds in all. Read each one to the camera, or as a voice-over; the picture changes on each line. The first wheel spins at ${fmt(firstWheel)}.<ul>${LINES.map(s => `<li><b>${fmt(s.t)}</b> "${esc(s.prompt)}" <span class="cut">(${s.dur.toFixed(1)} s)</span></li>`).join("")}</ul></li>
+<li>No rule pages. The smaller rules come up as a short caption the first time each one happens. You do not read those out.</li>
+<li>The "who wins it all?" question comes straight after game 1 (${fmt(preCall?.t || 0)}, ${Math.round(preCall?.dur || 0)} seconds), during your live take.</li>`}</ol>
 These are safe to do first: they say nothing about who wins.</div>
 <h2>Filming plan (decided)</h2>
 <div class="box"><b>1. One take, with the YOUR CALL cards on screen</b><ol>
@@ -136,12 +142,12 @@ ${html}
 <div class="box"><table><tr><th>What</th><th>How it is made</th><th>Count / time</th></tr>
 <tr><td>Island, wheel, arrow, land captures, match card, line-ups, result, steal, window, Golden Boot, YOUR CALL / REACT</td><td>Coded and animated (17 Dec, live 2D): every screen is drawn frame by frame at 30 fps, not stills with zooms. The wheel spins and slows, the arrow draws, the winner's colour spreads border by border, the score counts up, the sea moves. Rules, wildcards, rebellions and the window intro are captions over the island, not full-screen text cards.</td><td>about 31,000 frames, measured 0.35 s a frame (2 at a time on a busy shared machine): about 2 hours</td></tr>
 <tr><td>3D moments</td><td>Our own 3D match (same engine as the game), filmed by the camera director</td><td>${S.slot3d} moments: ${Object.entries(S.slot3dByType).map(([k, v]) => `${v} ${k}`).join(", ")}</td></tr>
-<tr><td>Opening</td><td>Your premise line over the whole island in the sea, big clubs lighting up in pairs (coded), then the rules as captions over the island</td><td>20 s</td></tr>
+<tr><td>Opening</td>${OLD ? "<td>Your premise line over the whole island in the sea, big clubs lighting up in pairs (coded), then the rules as captions over the island</td><td>20 s</td>" : `<td>Four spoken lines over the moving island (coded), with the game's own 3D players cut out and standing on it (stars.mjs), then straight to the first wheel</td><td>${Math.round(firstWheel)} s</td>`}</tr>
 <tr><td>Music and sound</td><td>Our own game music (public/star/music, 11 original tracks) and the game's own sound effects (wheel ticks, kicks, net, crowd, whistles). Already mixed into the practice video. Nothing paid.</td><td>whole video</td></tr>
-<tr><td>Your voice and face</td><td>You: before (hook + rules), during (cards), after (outro)</td><td>${Math.round((S.liveTalk + S.separateTalk) / 60)} min of talking in total</td></tr>
+<tr><td>Your voice and face</td><td>You: before (the opening), during (cards), after (outro)</td><td>${Math.round((S.liveTalk + S.separateTalk) / 60)} min of talking in total</td></tr>
 <tr><td>Render time</td><td>Measured on the practice war (17 Dec): all 176 3D clips at 960x540, 2 at a time on a shared machine, in about 2 hours. The live 2D (17 Dec) in about 2 hours on 2 processes, the 3D segments and the cut in about 15 minutes, the sound mix in about 10 minutes. 1080p would be about 4 times the 3D time (a guess, not measured).</td><td>about 4 to 5 hours from war to finished video at 720p</td></tr>
 <tr><td>AI or paid tools</td><td>None needed. AI could help with the thumbnail only (an image tool). Price not checked: we ask you first, we never spend.</td><td>0</td></tr></table></div>
 <p style="color:var(--dim);font-size:13px">Made ${new Date().toISOString().slice(0, 10)} from video/plan.mjs. Practice war only.</p>
 </main></body></html>`;
-fs.writeFileSync(path.join(OUT, "guide.html"), (CFG.guideWords || []).reduce((pg, [x, y]) => pg.split(x).join(y), page));
-console.log("guide", path.join(OUT, "guide.html"), rows.length, "rows");
+fs.writeFileSync(path.join(OUT, OLD ? "guide.html" : "guide-o5.html"), (CFG.guideWords || []).reduce((pg, [x, y]) => pg.split(x).join(y), page));
+console.log("guide", path.join(OUT, OLD ? "guide.html" : "guide-o5.html"), rows.length, "rows");
