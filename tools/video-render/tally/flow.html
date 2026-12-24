@@ -77,7 +77,7 @@ const FLOW_SETUP=window.setup;let LOGO=null;window.setup=async d=>{await FLOW_SE
  SWAPS=[];let po=orderAt(T0).join();for(let tt=T0;tt<=END;tt+=.02){const o=orderAt(tt).join();if(o!==po){SWAPS.push(tt);po=o}}return true};
 window.DUR=()=>T0+RUN+OUT;
 const FLY=.45;
-window.draw=tt=>{NOW=tt;bg();const fin=tt>=END,fe=fin?tt-END:-1,ts=Math.min(tt,END),n=D.steps.length,tc=Math.max(T0,ts);
+window.draw=tt=>{NOW=tt;bg();const fin=tt>=END,fe=fin?(tt-END)*(D.winSpeed||1):-1,ts=Math.min(tt,END),n=D.steps.length,tc=Math.max(T0,ts);
  t(D.title,W/2,D.titleY??158,D.titleSize??66,"#fff",{a:"center",w:800,shadow:22,maxW:960});
  const sp=seasonIdx(tc);if(!fin)t(D.steps[sp].name,W/2,262,132,"#fff",{a:"center",w:900,shadow:26,ls:3,maxW:900});
  const tots=D.clubs.map((k,i)=>totAt(i,ts)),maxT=Math.max(...tots),winners=D.clubs.filter((k,i)=>fin&&tots[i]===maxT).map(k=>k);
@@ -103,6 +103,6 @@ window.draw=tt=>{NOW=tt;bg();const fin=tt>=END,fe=fin?tt-END:-1,ts=Math.min(tt,E
   if(e2>0){g.save();g.translate(W/2,262);g.scale(pp,pp);g.globalAlpha=e2;const word="WINNER";g.font="900 62px Mont";g.letterSpacing="4px";const bw2=g.measureText(word).width+90;rr(-bw2/2,-48,bw2,96,30);const bgx=g.createLinearGradient(0,-48,0,48);bgx.addColorStop(0,"#fff0a8");bgx.addColorStop(1,"#f0b32a");g.fillStyle=bgx;g.shadowColor="rgba(255,214,90,.9)";g.shadowBlur=36;g.fill();g.shadowBlur=0;g.strokeStyle="#16110a";g.lineWidth=5;g.stroke();t(word,0,4,62,"#16110a",{a:"center",w:900,ls:4});g.restore()}}
  if(LOGO){const lh=D.logoH||78,lw=LOGO.width*lh/LOGO.height;g.save();g.shadowColor="rgba(0,0,0,.45)";g.shadowBlur=14;g.drawImage(LOGO,W/2-lw/2,1800-lh/2,lw,lh);g.restore()}else{g.save();g.font="900 30px Mont";g.letterSpacing="3px";const w=g.measureText("KNOWITBALL").width+64;g.restore();rr(W/2-w/2,1772,w,56,28);g.fillStyle="#fff";g.fill();t("KNOWITBALL",W/2,1800,30,"#16110a",{a:"center",w:900,ls:3})}
  if(D.source&&fin)t(D.source,W/2,1856,20,"rgba(255,255,255,.6)",{a:"center"})};
-window.EVENTS=()=>{const maxT=Math.max(...D.clubs.map((k,i)=>totAt(i,END)));return{balls:BALLS.map(b=>({t:b.t+FLY,p:b.ci})),swaps:SWAPS,start:END,dur:T0+RUN+OUT,rate:Array.from({length:Math.ceil(RUN*10)},(_,i)=>{const a=T0+i/10;return D.clubs.reduce((s,k,ci)=>s+totAt(ci,a+.1)-totAt(ci,a),0)}),lead:totAt(0,END)>=0?maxT:0}};
+window.EVENTS=()=>{const maxT=Math.max(...D.clubs.map((k,i)=>totAt(i,END)));return{ws:D.winSpeed||1,balls:BALLS.map(b=>({t:b.t+FLY,p:b.ci})),swaps:SWAPS,start:END,dur:T0+RUN+OUT,rate:Array.from({length:Math.ceil(RUN*10)},(_,i)=>{const a=T0+i/10;return D.clubs.reduce((s,k,ci)=>s+totAt(ci,a+.1)-totAt(ci,a),0)}),lead:totAt(0,END)>=0?maxT:0}};
 window.ready=true;
 </script></body></html>

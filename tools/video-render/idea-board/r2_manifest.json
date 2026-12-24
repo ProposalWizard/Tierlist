@@ -2771,16 +2771,16 @@
   "sha256": "a32673a93d36b263",
   "ok": true
  },
- "board/b-ptsit.mp4": {
-  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-ptsit-600edd.mp4",
-  "bytes": 63088298,
-  "sha256": "b74939be45910038",
-  "ok": true
- },
  "thumbnails/board/b-ptsit.jpg": {
   "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-ptsit-c58a70.jpg",
   "bytes": 278289,
   "sha256": "baa596fc0d24b8f4",
+  "ok": true
+ },
+ "board/b-ptsit.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-ptsit-e78a09.mp4",
+  "bytes": 62163906,
+  "sha256": "51aca9574c4b5dd3",
   "ok": true
  }
 }

@@ -17,7 +17,7 @@ def build(key,y0,title,step,hold,cap,tune=None):
         c={'ARS':31,'MCI':27,'LIV':25,'CHE':22,'TOT':20,'MUN':11} if key=='ptspl' else {'ARS':34,'MCI':28,'LIV':26,'CHE':23,'TOT':20,'MUN':11}   # 2026-27 so far (ESPN table, 14 Dec 2026)
         for k in c:tot[k]+=c[k]
         steps.append(dict(name='2026–27',img='ball',counts=c,club={}))
-    D=dict(c20);D.update(title=title,titleSize=(56 if 'TOP-FLIGHT' in title else 66),steps=steps,step=step,hold=hold,holdAll=False,holdFrom='',barMax=max(tot.values()),outro=7,intro=1.2,
+    D=dict(c20);D.update(title=title,titleSize=(56 if 'TOP-FLIGHT' in title else 66),steps=steps,step=step,hold=hold,holdAll=False,holdFrom='',barMax=max(tot.values()),outro=1.2,winSpeed=2.2,intro=1.2,
         source='League points per season: Wikipedia club season tables (top flight only). 3 points for a win in every season; real points from 1981-82.')
     D['plus']=True;D.update(tune or {});D['plusSize']=50;D['cap']=cap;print(key,len(steps),'seasons',tot);return D
 def run(key,D,secs,html='players.html',sfx='players_sfx.py',ev='events2.mjs'):
@@ -36,18 +36,18 @@ def build_it():
     raw=json.load(open(H+'/points/italy_top_flight.json'));C=R.clubs('it');steps=[]
     for y in [1897,1898]+sorted(map(int,raw)):steps.append(dict(name=str(y+1) if y<1909 else f'{y}–{(y+1)%100:02d}',img='ball',counts={c['code']:raw.get(str(y),{}).get(c['code'],0) for c in C},club={}))
     tot={c['code']:sum(q['counts'][c['code']] for q in steps) for c in C};D=dict(c20);print('ptsit',len(steps),'seasons',tot)
-    D.update(title='MOST ITALIAN TOP-FLIGHT POINTS',titleSize=56,clubs=C,logos={},steps=steps,step=.45,hold=.1,holdAll=False,holdFrom='',barMax=max(tot.values()),intro=1.2,outro=6,source='',plus=True,plusSize=50,cap=8,
+    D.update(title='MOST ITALIAN TOP-FLIGHT POINTS',titleSize=56,clubs=C,logos={},steps=steps,step=.45,hold=.1,holdAll=False,holdFrom='',barMax=max(tot.values()),intro=1.2,outro=1.2,winSpeed=2.2,source='',plus=True,plusSize=50,cap=8,
         cur=True,fastRun=50,slowPer=1.4,ballPts=1,ballSize=34,logo=os.path.abspath(H+'/ucl/brand.png'),logoH=78,rh=212,pitch=268,row0=366)
     return D
 if __name__=='__main__':
     w=sys.argv[1];secs=sys.argv[2] if len(sys.argv)>2 else None
     if w=='it':run('ptsit',build_it(),secs,'flow.html','flow_sfx.py')
     elif w=='flow':
-        D=build('ptsall',1888,'MOST ENGLISH TOP-FLIGHT POINTS',.45,.1,8,dict(outro=6,cur=True,fastRun=50,slowPer=1.4,ballPts=1,ballSize=34,logo=os.path.abspath(H+'/ucl/brand.png'),logoH=78));run('ptsall',D,secs,'flow.html','flow_sfx.py')
+        D=build('ptsall',1888,'MOST ENGLISH TOP-FLIGHT POINTS',.45,.1,8,dict(outro=1.2,winSpeed=2.2,cur=True,fastRun=50,slowPer=1.4,ballPts=1,ballSize=34,logo=os.path.abspath(H+'/ucl/brand.png'),logoH=78));run('ptsall',D,secs,'flow.html','flow_sfx.py')
     elif w=='race':
-        D=build('ptsall',1888,'MOST ENGLISH TOP-FLIGHT POINTS',.45,.1,8,dict(outro=6,cur=True,fastRun=50,slowPer=1.4,ballPts=1,ballSize=34,logo=os.path.abspath(H+'/ucl/brand.png'),logoH=78));run('ptsrace',D,secs,'race.html','flow_sfx.py')
+        D=build('ptsall',1888,'MOST ENGLISH TOP-FLIGHT POINTS',.45,.1,8,dict(outro=1.2,winSpeed=2.2,cur=True,fastRun=50,slowPer=1.4,ballPts=1,ballSize=34,logo=os.path.abspath(H+'/ucl/brand.png'),logoH=78));run('ptsrace',D,secs,'race.html','flow_sfx.py')
     elif w in('race2','horse','runners'):
         key,html={'race2':('ptsrace2','race.html'),'horse':('ptshorse','race_horse.html'),'runners':('ptsrun','race_runners.html')}[w]
-        D=build('ptsall',1888,'MOST ENGLISH TOP-FLIGHT POINTS',.45,.1,8,dict(outro=6,cur=True,fastRun=50,slowPer=1.4,ballPts=1,ballSize=34,logo=os.path.abspath(H+'/ucl/brand.png'),logoH=78));run(key,D,secs,html,'flow_sfx.py')
-    elif w=='all':run('ptsall',build('ptsall',1888,'MOST ENGLISH TOP-FLIGHT POINTS',.45,.1,8,dict(outro=6)),secs)
+        D=build('ptsall',1888,'MOST ENGLISH TOP-FLIGHT POINTS',.45,.1,8,dict(outro=1.2,winSpeed=2.2,cur=True,fastRun=50,slowPer=1.4,ballPts=1,ballSize=34,logo=os.path.abspath(H+'/ucl/brand.png'),logoH=78));run(key,D,secs,html,'flow_sfx.py')
+    elif w=='all':run('ptsall',build('ptsall',1888,'MOST ENGLISH TOP-FLIGHT POINTS',.45,.1,8,dict(outro=1.2,winSpeed=2.2)),secs)
     else:run('ptspl',build('ptspl',1992,'MOST PREMIER LEAGUE POINTS',1.6,.4,16,dict(tx=905,tw=300,barW=300,plusDx=-10,plusSize=54)),secs)

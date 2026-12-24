@@ -43,7 +43,7 @@ for t in ev["swaps"]:
     n=int(.35*sr); tt=np.arange(n)/sr; nz=np.random.RandomState(int(t*100)).randn(n).astype(np.float32)
     add(t-.1,lfilter(b2,a2,nz)*np.sin(np.pi*np.minimum(1,tt/.35))*.5,.10)
 # winner: rising whoosh, fanfare chord, sparkles, crowd
-t0=ev["start"]
+t0=ev["start"];ws=ev.get("ws",1)   # winSpeed: the ending can be played faster (rule: about 1.2 s on the winner)
 n=int(1.0*sr); tt=np.arange(n)/sr; noise=np.random.RandomState(1).randn(n).astype(np.float32)
 from scipy.signal import butter,lfilter
 b,a=butter(2,[600/(sr/2),5000/(sr/2)],"band"); wh=lfilter(b,a,noise)*np.minimum(1,tt/.5)*np.exp(-np.maximum(0,tt-.5)*8)
@@ -53,13 +53,15 @@ def chord(fs,d,g):
     for f in fs:
         for h,a in ((1,1),(2,.5),(3,.33),(4,.2)): x+=a*np.sin(2*np.pi*f*h*t).astype(np.float32)/ (1+h*.3)
     env=np.minimum(1,t/.01)*np.exp(-t/(d*.45)); return x*env/len(fs)*g
-for i,f in enumerate([523.25,659.25,783.99,1046.5]): add(t0+i*.11,tone(f,f,.5,.5),.16)
-add(t0+.5,chord([261.63,329.63,392.0,523.25,659.25,698.46],2.2,1.0),.22)
+for i,f in enumerate([523.25,659.25,783.99,1046.5]): add(t0+i*.11/ws,tone(f,f,.5,.5),.16)
+add(t0+.5/ws,chord([261.63,329.63,392.0,523.25,659.25,698.46],2.2,1.0),.22)
 rs=np.random.RandomState(7)
-for i in range(18): f=1400*2**(rs.rand()*1.6); add(t0+.5+i*.09+rs.rand()*.05,tone(f,f*1.01,.35,.1),.05)
+for i in range(18): f=1400*2**(rs.rand()*1.6); add(t0+.5/ws+i*.09/ws+rs.rand()*.05,tone(f,f*1.01,.35,.1),.05)
 n=int(2.6*sr); tt=np.arange(n)/sr; nz=np.random.RandomState(3).randn(n).astype(np.float32)
 b,a=butter(2,[400/(sr/2),3500/(sr/2)],"band"); cr=lfilter(b,a,nz)*np.minimum(1,tt/.25)*np.exp(-np.maximum(0,tt-1.0)*1.6)
-add(t0+.3,cr,.10)
+add(t0+.3/ws,cr,.10)
+if ws>1:
+    F=int(.35*sr);e=int(dur*sr);sfx[e-F:e]*=np.linspace(1,0,F);sfx[e:]=0   # short ending: fade out, no hard cut
 pk=np.abs(sfx).max();print("sfx peak",pk)
 mix=np.tanh(np.stack([sfx,sfx],1)*2.4)*0.9
 wavfile.write(sys.argv[2],sr,(mix*32767).astype(np.int16))
