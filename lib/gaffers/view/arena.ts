@@ -94,7 +94,7 @@ export function buildArena(T: T3, quality: number): Arena {
   for (const s of [-1, 1]) wire(bx - GOAL_HALF, CH - BH, s * (GOAL_HALF + (bx - GOAL_HALF) / 2), (CH + BH) / 2, -bz - 0.25, 0, 0.3); wire(GOAL_HALF * 2, CH - 2.5, 0, (CH + 2.5) / 2, -bz - 0.25, 0, 0.3);
 
   // Goals.
-  const GH = 2.35, nets: THREE.Mesh[] = [], netU = [0, 1].map(() => ({ uHit: { value: new T.Vector3(0, 0, 0) } }));
+  const GH = 3, nets: THREE.Mesh[] = [], netU = [0, 1].map(() => ({ uHit: { value: new T.Vector3(0, 0, 0) } }));
   for (const k of [0, 1] as const) {
     const s = k === 0 ? 1 : -1, z = s * (HALF_L - 0.02), col = "#ffffff", back = 1.25; // k 0 = our goal, nearest
     for (const e of [-1, 1]) { tube(0.11, GH, e * GOAL_HALF, GH / 2, z, col, 0.11, 14); tube(0.06, GH * 0.8, e * GOAL_HALF, GH * 0.4, z + s * back, "#c9cede", 0.06); tube(0.05, back, e * GOAL_HALF, 0.05, z + (s * back) / 2, "#c9cede", 0.05, 8, [Math.PI / 2, 0, 0]); }
