@@ -31,6 +31,8 @@ import {
 import type { HairTexture } from "@/lib/star/style3d/toon/hairStyles";
 import { pill } from "./Shop3D";
 import LoadingCurtain from "./loading/LoadingCurtain";
+import ClockPill, { useLiveClock } from "./ClockPill";
+import { leaveAt } from "@/lib/star/life/clock";
 
 /** What you wear, without anything on your head: the barber needs to see your hair. */
 const noHeadwear = (w: Worn): Worn => (w.extras ? { ...w, extras: w.extras.filter((e) => e.slot !== "head") } : w);
@@ -46,21 +48,28 @@ export interface Barber3DProps {
   backLabel?: string;
   /** You paid for a cut: the career with the new hair, the money gone, the clock on. */
   onCareer: (c: CareerState) => void;
+  /** The career clock (components/star/ClockPill.tsx): its minutes to the career, and "Go to the match". */
+  onTime?: (mins: number) => void;
+  onMatch?: () => void;
   /** Test page: fill its box instead of the whole screen. */
   embedded?: boolean;
   /** Start in the chair (stills). */
   seated?: boolean;
 }
 
-export default function Barber3D({ career, onBack, backLabel = "Street", onCareer, embedded = false, seated = false }: Barber3DProps) {
+export default function Barber3D({ career, onBack, backLabel = "Street", onCareer, onTime, onMatch, embedded = false, seated = false }: Barber3DProps) {
   const host = useRef<HTMLDivElement>(null);
   const ctrl = useRef<BarberController | null>(null);
   const [load, setLoad] = useState<"loading" | "ready" | "failed">("loading");
   const [state, setState] = useState<BarberState>(seated ? "seated" : "walking");
   const ownHead = yourToonHead(career.player);
+  const [cutting, setCutting] = useState<string | null>(null);
   const [c, setC] = useState(career);
   const cRef = useRef(c);
   cRef.current = c;
+  // the career clock, top middle; its minutes land on the career, and a cut is paid from that career
+  const live = useLiveClock(career, onTime, { paused: cutting !== null });
+  useEffect(() => { setC(career); }, [career]);
   const saved = hairState(c, ownHead);
   const now = hairNow(c, ownHead);
   const [texture, setTexture] = useState<HairTexture>(saved.texture);
@@ -68,7 +77,6 @@ export default function Barber3D({ career, onBack, backLabel = "Street", onCaree
   const [beard, setBeard] = useState<number | "keep">("keep");
   const [turn, setTurn] = useState(true);
   const [done, setDone] = useState<{ text: string; line: string } | null>(null);
-  const [cutting, setCutting] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const backRef = useRef(onBack);
   backRef.current = onBack;
@@ -182,8 +190,8 @@ export default function Barber3D({ career, onBack, backLabel = "Street", onCaree
         </button>
         <div style={{ flex: 1 }} />
         <div style={{ ...pill, gap: 6 }} data-barber-money><span aria-hidden>💷</span><b>{MONEY_SIGN}{formatMoney(c.money ?? 0)}</b></div>
-        <div style={{ ...pill, gap: 6 }}><span aria-hidden>💈</span><b>Barber</b></div>
       </div>
+      <ClockPill career={c} abs={live.abs} held={live.abs >= leaveAt(c)} onMatch={onMatch} title="Barber" />
 
       {load === "loading" && <div style={{ position: "absolute", inset: 0, background: BG }} />}
       <LoadingCurtain section="street" loading={load === "loading"} box={embedded} />

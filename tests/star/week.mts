@@ -1,6 +1,6 @@
 import {
   WEEK_ACTIONS, REST_ENERGY, actionsLeft, canAct, spendAction, rest, projectedEnergy, startNewWeek,
-, drillPays,
+  drillPays,
 } from "../../lib/star/week";
 import { hookCheck } from "../../lib/star/selection";
 import { liveRating, finaliseMatch } from "../../lib/star/matchStats";
