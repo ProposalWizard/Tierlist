@@ -85,6 +85,7 @@ import { generateRelegationOffers } from "@/lib/star/relegationOffers";
 import { loadLineup, saveLineup, fetchSharedLineups, type SavedLineup } from "@/lib/star/lineupStore";
 import { refreshXpConfig } from "@/lib/star/xpStore";
 import { DEFAULT_FORMATION, formationOf, type Role } from "@/lib/star/formations";
+import { aisleFor, type StyleGroup } from "@/lib/star/lifestyleLevels";
 import { spendAction, rest, canAct, projectedEnergy, startNewWeek, trainingLeft, spendTrainingSession } from "@/lib/star/week";
 import { sleepNight } from "@/lib/star/home3d/sleep";
 import { passTime, sleepClock } from "@/lib/star/life/clock";
@@ -581,7 +582,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   // door opens that aisle of the shop (its Back returns to the street).
   const [streetArrive, setStreetArrive] = useState<StreetArrive>("gate");
   const [shopFromStreet, setShopFromStreet] = useState(false);
-  const [menuStart, setMenuStart] = useState<"cars" | "drip" | null>(null);
+  const [menuStart, setMenuStart] = useState<StyleGroup | null>(null);
   useEffect(() => { if (phase !== "shop-lifestyle" && phase !== "street-3d") setMenuStart(null); }, [phase]);
   useEffect(() => { if (shopFocus && phase !== shopFocus.phase) setShopFocus(null); }, [phase, shopFocus]);
   const [trainingSkill, setTrainingSkill] = useState<keyof Skills | null>(null);
@@ -5013,6 +5014,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onGoToItem={(display, id, level) => {
           const to: StarPhase = display === "boots" ? "shop-boots" : display === "cans" ? "shop-kib" : "shop-lifestyle";
           setShopFocus({ phase: to, id, level });
+          const aisle = aisleFor(display, id);
+          setMenuStart(aisle === "boots" || aisle === "cans" ? null : aisle);
           // its Back returns to the 3D shop, not Home (3D places audit P7)
           setShopAtDoor(false);
           pushFrom({ phase: "shop-3d", nav: activeNav }, to);
@@ -5036,6 +5039,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
           <MenuShop
             career={career}
             startCat={kind === "kib" ? "cans" : kind === "boots" ? "boots" : menuStart ?? "drip"}
+            startItem={shopFocus && shopFocus.phase === phase ? shopFocus : null}
             mainBar={mainBarRaw(null)}
             onBack={() => { if (goBackRemembered()) return; setHomePage(1); setActiveNav("home"); setPhase("dashboard"); }}
             onBuyKib={handleBuyKib}
