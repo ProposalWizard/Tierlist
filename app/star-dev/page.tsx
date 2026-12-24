@@ -254,7 +254,7 @@ import CallUpScreen from "@/components/star/CallUpScreen";
 import { tournamentDue, openTournament, applyTournament } from "@/lib/star/tournament";
 import TournamentScreen from "@/components/star/TournamentScreen";
 import { GAME_PATH } from "@/lib/star/gamePath";
-import { MONEY_SIGN } from "@/lib/star/money";
+import { formatMoneyPrecise, MONEY_SIGN } from "@/lib/star/money";
 
 // ── Screens that download only when first opened (speed job D, 9 Oct 2026;
 // lib/star/lazyScreen.ts). Home, the title screen and the match stay in the
@@ -4849,8 +4849,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         counterpartLabel={talkOffer.club}
         kicker="Contract talks"
         valueLabel="Their wage offer, per week"
-        valueIsTheirOffer={bugFixesOn}
-        note="Every number here is a weekly wage."
+        valueIsTheirOffer
+        note={`Every number here is a weekly wage. You earn ${MONEY_SIGN}${formatMoneyPrecise(career.contract.wage)} now.`}
         onDone={(finalWeekly) => {
           const weekly = finalWeekly === null ? null : Math.max(wageFloorFor(talkOffer.club, talkDivision), Math.round(finalWeekly));
           setTalkOffer(null);
