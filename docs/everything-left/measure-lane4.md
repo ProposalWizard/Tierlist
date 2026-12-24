@@ -10,6 +10,103 @@
 - Nothing is ever bought, so savings = total earned.
 - The robot CANNOT show: playing skill, relationship games, shop, cans, casino, horses, story moments, youth and loan spells, haggling, injuries (off).
 
+## R4/V11/V21: money (England, 3 seeds each; each cell lists seed 1 / 2 / 3)
+
+| Career | End of season | Division | Wage a week | Sponsors a week | Total earned |
+|---|---|---|---|---|---|
+| star | 1 | NL North / NL North / NL North | 38 / 38 / 38 | 12 / 7 / 7 | 2,857 / 2,483 / 2,815 |
+| star | 3 | Lg One / Lg Two / Lg Two | 381 / 144 / 141 | 120 / 33 / 46 | 39k / 17k / 18k |
+| star | 5 | Premier / Champ / Champ | 17k / 1,967 / 2,019 | 4,303 / 598 / 812 | 1.1m / 197k / 221k |
+| star | 10 | Premier / Premier / Champ | 37k / 37k / 30k | 25k / 35k / 21k | 12.5m / 12.0m / 10.5m |
+| star | 20 | Champ / Premier / Premier | 23k / 50k / 70k | 141k / 193k / 215k | 68.2m / 77.2m / 79.7m |
+| average | 1 | NL South / NL South / NL South | 38 / 38 / 38 | 7 / 4 / 7 | 2,773 / 2,091 / 2,791 |
+| average | 3 | Lg One / Lg Two / Lg Two | 376 / 139 / 134 | 179 / 29 / 44 | 40k / 17k / 17k |
+| average | 5 | Premier / Champ / Champ | 14k / 1,833 / 1,842 | 2,178 / 660 / 633 | 1.1m / 205k / 191k |
+| average | 10 | Champ / Premier / Champ | 13k / 31k / 24k | 10k / 20k / 19k | 6.9m / 9.3m / 8.7m |
+| average | 20 | Premier / Premier / Premier | 74k / 45k / 53k | 104k / 195k / 91k | 64.7m / 72.5m / 51.2m |
+| lower | 1 | NL North / NL North / NL North | 38 / 38 / 38 | 12 / 7 / 3 | 2,985 / 2,605 / 2,162 |
+| lower | 3 | Lg Two / Lg Two / Lg Two | 70 / 70 / 70 | 29 / 39 / 16 | 13k / 12k / 10k |
+| lower | 5 | Champ / Champ / Lg One | 139 / 129 / 103 | 75 / 78 / 60 | 33k / 32k / 28k |
+| lower | 10 | Champ / Champ / Champ | 192 / 162 / 150 | 185 / 136 / 180 | 119k / 103k / 108k |
+| lower | 20 | Champ / Premier / Champ | 312 / 379 / 326 | 977 / 598 / 1,550 | 582k / 396k / 696k |
+
+## V17 and U1/U2: prices in weeks of WAGE (middle of the 3 seeds; base catalogue prices, admin overrides not read; sponsors and bonuses not counted)
+
+| Career, season | Wage | Garden app 5,000 | Studio Flat 4,300 | City Apartment 9,300 | Penthouse 22k | Mansion 280k | Island 1.3m |
+|---|---|---|---|---|---|---|---|
+| star 1 | 38 | 132 | 113 | 245 | 566 | 7,368 | 35,000 |
+| star 2 | 45 | 111 | 96 | 207 | 478 | 6,222 | 29,556 |
+| star 3 | 144 | 35 | 30 | 65 | 149 | 1,944 | 9,236 |
+| star 5 | 2,019 | 2 | 2 | 5 | 11 | 139 | 659 |
+| star 10 | 37k | <1 | <1 | <1 | <1 | 8 | 36 |
+| star 20 | 50k | <1 | <1 | <1 | <1 | 6 | 26 |
+| average 1 | 38 | 132 | 113 | 245 | 566 | 7,368 | 35,000 |
+| average 2 | 41 | 122 | 105 | 227 | 524 | 6,829 | 32,439 |
+| average 3 | 139 | 36 | 31 | 67 | 155 | 2,014 | 9,568 |
+| average 5 | 1,842 | 3 | 2 | 5 | 12 | 152 | 722 |
+| average 10 | 24k | <1 | <1 | <1 | <1 | 12 | 56 |
+| average 20 | 53k | <1 | <1 | <1 | <1 | 5 | 25 |
+| lower 1 | 38 | 132 | 113 | 245 | 566 | 7,368 | 35,000 |
+| lower 2 | 52 | 96 | 83 | 179 | 413 | 5,385 | 25,577 |
+| lower 3 | 70 | 71 | 61 | 133 | 307 | 4,000 | 19,000 |
+| lower 5 | 129 | 39 | 33 | 72 | 167 | 2,171 | 10,310 |
+| lower 10 | 162 | 31 | 27 | 57 | 133 | 1,728 | 8,210 |
+| lower 20 | 326 | 15 | 13 | 29 | 66 | 859 | 4,080 |
+
+National League wages seen across all runs: 37 to 52 a week, middle 43. 5,000 = about 116 weeks of wage.
+
+## V6: star rating at the end of each season (middle of 3 seeds)
+
+| Career | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| star | 2.6 | 3.1 | 3.5 | 3.8 | 4.2 | 4.6 | 4.9 | 5.0 | 5.0 | 5.0 | 5.0 | 5.0 | 5.0 | 5.0 | 5.0 | 5.0 | 5.0 | 5.0 | 5.0 | 5.0 |
+| average | 2.5 | 2.9 | 3.2 | 3.4 | 3.7 | 4.0 | 4.4 | 4.5 | 4.7 | 4.9 | 4.9 | 4.9 | 4.9 | 4.9 | 4.9 | 4.9 | 4.9 | 4.9 | 4.9 | 4.9 |
+| lower | 2.4 | 2.6 | 2.9 | 3.0 | 3.1 | 3.3 | 3.4 | 3.6 | 3.7 | 3.8 | 3.8 | 3.9 | 3.9 | 3.9 | 3.9 | 3.9 | 3.9 | 3.9 | 3.9 | 3.9 |
+
+## N5 and N6/V28: sackings and captaincy, per 12 to 20 season run
+
+| Run | Sackings | First captain season | Matches failing each captain test (team-mates / boss / stars / appearances) |
+|---|---|---|---|
+| average-1 | 0 in 20 (-) | 17 | 890/19/167/131 |
+| average-2-England | 0 in 20 (-) | never | 1179/16/173/112 |
+| average-2-Luxembourg | 0 in 12 (-) | never | 651/44/158/154 |
+| average-3-England | 0 in 20 (-) | never | 1143/23/164/168 |
+| average-3-Scotland | 0 in 12 (-) | never | 659/7/162/104 |
+| average-4-Luxembourg | 0 in 12 (-) | never | 655/7/145/126 |
+| lower-1 | 0 in 20 (-) | never | 1171/7/275/14 |
+| lower-2-England | 0 in 20 (-) | never | 1076/13/277/14 |
+| lower-3-England | 0 in 20 (-) | never | 1164/9/255/14 |
+| star-1 | 0 in 20 (-) | never | 1133/57/136/149 |
+| star-2-England | 0 in 20 (-) | never | 1106/23/119/185 |
+| star-3-England | 0 in 20 (-) | never | 1139/29/121/185 |
+
+No sacking in any run (the robot's clubs do well, so N5 is only "rare when your club does well"; only your own manager can be sacked). One captain in 12 runs (average, season 17). Team-mates below 78 is what blocks it; the robot plays no relationship games, so a real player can do better.
+
+## P11: first call-up and first start (8 seasons, fixed recording)
+
+| Career | Nation | First call-up season | First start season | Caps after 8 | Division at first call-up |
+|---|---|---|---|---|---|
+| average seed 2 | England | 2 | 2 | 40 | national league |
+| average seed 2 | Luxembourg | 2 | 5 | 47 | national league |
+| average seed 3 | England | 1 | 2 | 43 | national league south |
+| average seed 3 | Luxembourg | 1 | 5 | 46 | national league south |
+| average seed 4 | England | 6 | 6 | 13 | premier |
+| average seed 4 | Luxembourg | 4 | 5 | 33 | league one |
+| lower seed 2 | England | 8 | 8 | 7 | championship |
+| lower seed 2 | Luxembourg | 5 | 7 | 32 | championship |
+| lower seed 3 | England | 5 | none | 2 | league one |
+| lower seed 3 | Luxembourg | 5 | 6 | 40 | championship |
+| lower seed 4 | England | none | 4 | 4 | championship |
+| lower seed 4 | Luxembourg | 6 | 8 | 28 | championship |
+
+England is NOT out of reach for a lower-league player: two of three average careers were called up in seasons 1 and 2 while in National League or National League South, at overall 66 to 70. Cause, reasoned from lib/star/intl/career.ts 260-267: every club match adds (rating - 6.6) x 1.2 to the national manager bar, so a long run of 8+ ratings beats the gap in quality. England and Luxembourg come out nearly the same.
+
+**What the money numbers say**
+- Wage only rises by renewals (+8% per correct guess), promotion (+25%) or a transfer. A player who stays at a promoted club never catches up: the "lower" career reaches the Premier League on 312 to 379 a week, against 14,000+ for a player who transferred in.
+- National League: about 43 a week. The Garden app (5,000) is about 116 weeks of wage there. Sponsors and goal bonuses make it sooner: total earned passes 5,000 during season 2.
+- Once in the Premier League everything except the Island costs under 12 weeks of wage, and sponsors end up paying MORE than the wage (star, season 20: sponsors 141k to 215k a week against a wage of 23k to 70k).
+- V6: the star career hits 5.0 stars in season 8 and stays there; average 4.9 from season 10; lower stops at 3.9 (1-star drills cap skills at 60).
+
 ## P1, P2, P3, R2: tables, clashes, world ratings
 - P3/P2: tests/star/fixtureClashes.mts passes (50 seasons, 3,654 games, no clash). Its one written limit: a Championship club in the Europa League (25 clashes in 5 seasons, none before 1 January).
 - The test wins every European tie so it never plays the knockout play-off round. scripts/soak/measureClashes.mts does (18 seasons each, Champions and Europa): EVERY time a Premier League club plays that round, both legs are the day before an FA Cup tie (Leg 1 then Fifth Round, Leg 2 then Quarter-Final). Two one-day gaps.

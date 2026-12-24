@@ -153,6 +153,7 @@ export async function robot(p: Profile, seed: number, seasons = 20, nation = "En
         continue;
       }
       if (tournamentDue(c)) { const t = openTournament(c); if (t) { c = applyTournament(c, t); continue; } }
+      if (Object.values(c.intl?.periods ?? {}).some((x) => x.called)) run.firstCallUp ??= s;
       const next = nextFixtureFor(c);
       if (!next) break;
       c = train(c, p, used);
@@ -198,7 +199,7 @@ export async function robot(p: Profile, seed: number, seasons = 20, nation = "En
       season: s, division: divisionOf(from), club: from.player.club, position: sortLeague(from.league).findIndex((t) => t.name === from.player.club) + 1,
       wage: from.contract.wage, sponsorWeekly: weeklySponsorTotal(from), sponsorPaid, money: from.money, stars: from.starRating, overall: displayOverall(from.starRating),
       skills: { ...from.skills }, apps: from.seasonStats?.appearances ?? 0, goals: from.seasonStats?.goals ?? 0, played, captain: !!from.captain, sacked: false,
-      teamRel: Math.round(from.relationships.team), bossRel: Math.round(from.relationships.boss), caps: from.international?.matches.length ?? 0, trophies: from.trophies.length,
+      teamRel: Math.round(from.relationships.team), bossRel: Math.round(from.relationships.boss), caps: from.caps ?? 0, trophies: from.trophies.length,
     };
     let moved = false;
     if (p.moves !== "stay" && s < seasons) {
