@@ -2842,5 +2842,17 @@
   "bytes": 6223268,
   "sha256": "6ac1d9f3c974a4c7",
   "ok": true
+ },
+ "board/b-now-rbl18.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-now-rbl18-6e8105.mp4",
+  "bytes": 10637865,
+  "sha256": "a9be995431344874",
+  "ok": true
+ },
+ "thumbnails/board/b-now-rbl18.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-now-rbl18-180b80.jpg",
+  "bytes": 552662,
+  "sha256": "a31e19a229c69aa7",
+  "ok": true
  }
 }

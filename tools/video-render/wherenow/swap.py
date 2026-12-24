@@ -99,6 +99,7 @@ else:
             if an and an[0]=='h':t0=np.zeros((H,W),np.uint8);cv2.fillPoly(t0,[(np.array(pg)*W/1500).astype(int)],1);t=(t0>0)&(hy[...,0]>=an[1])&(hy[...,0]<=an[2])&(hy[...,1]>60)&~D(oth,3)       # [poly,colour,'h',lo,hi]: every bit of the old kit colour in there
             if not np.any(t):print('tint: nothing found',k);continue
             t=cv2.morphologyEx(D(t,5).astype(np.uint8),cv2.MORPH_OPEN,np.ones((5,5)))>0
+            if t.sum()<20:print('tint: nothing found',k);continue
             if an and an[0]=='f':uf=gb(np.where(t[...,None],uf,uf[t].mean(0)),14)                       # smooth cloth, no old stripes
             L=uf.mean(2);L=np.clip(L/np.percentile(L[t],85),.4,1.1)[...,None];tw=gb(t,1.2)[...,None];R=np.clip(R*(1-tw)+L*np.array(c,np.float32)*tw,0,255).astype(np.uint8);oth&=~D(t,9);me|=D(t,9)
         for pg in p.get('heal',[]):                                                                # polygons in people.jpg px: paint a stray spot out with what is round it
