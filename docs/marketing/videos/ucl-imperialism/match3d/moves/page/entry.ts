@@ -345,7 +345,7 @@ async function build(track: any) {
   const missing = new Set<string>();
   for (const fr of track.frames) for (const s of fr.men) if (!built.bodies[0].p.actions[s.clip]) missing.add(s.clip);
   return {
-    built, ctrl, missing: [...missing],
+    built, ctrl, missing: Array.from(missing),
     /** Draw frame i of the track. */
     async frame(i: number) {
       const fr = track.frames[i];

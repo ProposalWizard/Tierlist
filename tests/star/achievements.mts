@@ -10,7 +10,8 @@
  *   winning goal, shootouts, runs), and a replayed match changes nothing.
  * - The money ones moved: ★100 / ★500 → ★10,000 / ★100,000.
  */
-import { ACHIEVEMENTS, ACHIEVEMENT_GROUPS, checkNewAchievements } from "../../lib/star/achievements";
+import { ACHIEVEMENTS, achievementsOn, ACHIEVEMENT_GROUPS, checkNewAchievements } from "../../lib/star/achievements";
+import { isSwitchedOff } from "../../lib/star/switchedOffKinds";
 import { DEFAULT_XP, achievementXp } from "../../lib/star/xpConfig";
 import { featsAfterMatch, winningGoal } from "../../lib/star/feats";
 import { makeInitialCareer, creditMatchResult, attachClub } from "../../lib/star/careerFlow";
@@ -33,6 +34,13 @@ const check = (ok: boolean, what: string) => { if (ok) passed++; else problems.p
     const pays = achievementXp(a.id, DEFAULT_XP);
     check(a.id === "first-contract" ? pays === 0 : pays > 0, `${a.id} pays XP (${pays})`);
   }
+  // O8: nothing on the wall that nobody can earn, and nothing already won taken away.
+  const shown = achievementsOn([]).map(a => a.id);
+  check(shown.includes("goal-header") === !isSwitchedOff("header"), "Head On shows only while headers are on");
+  check(shown.includes("goal-volley") === !isSwitchedOff("volley"), "Sweet Volley shows only while volleys are on");
+  check(achievementsOn(["goal-header"]).some(a => a.id === "goal-header"), "an achievement already won stays on the wall");
+  const full = ACHIEVEMENTS.find(a => a.id === "full-set")!;
+  check(/header/.test(full.description) === !isSwitchedOff("header"), "Complete Forward asks only for goals that can be scored");
   for (const r of RECORDS) check((DEFAULT_XP.records[r.id] ?? 0) > 0, `record ${r.id} pays XP`);
   console.log(`${ACHIEVEMENTS.length} achievements: ` + (["easy", "medium", "hard", "legendary"] as const)
     .map(t => `${ACHIEVEMENTS.filter(a => a.tier === t).length} ${t}`).join(", "));

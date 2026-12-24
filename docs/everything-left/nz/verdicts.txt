@@ -2,18 +2,18 @@ N1|T|Play one win and one loss. Cut any row on the full-time card you never read
 N2|C|Cap it at three screens between full time and Home. The rest wait as badges on the phone.
 N3|C|Shorten it to your club, your division and the three biggest deals. A "See all" row holds the rest.
 N4|C|Base the wage on your season. Keep the card game as a small bonus on top.
-N5|T|Measured in the robot careers below. Change it only if the number looks wrong to you.
-N6|C|Show the armband rule on Relations as a progress line, so you can see how close you are.
+N5|D|Measured: no sacking in 12 robot careers. Only bad clubs sack. Leave it.
+N6|C|Measured: 1 captain in 12 robot careers, because team-mates must reach 78. Pick: lower it to 70 and show the rule as a progress line.
 N7|P|Goes last in your 28 Nov switch-on order. Nothing to do until stories are on.
-N8|T|Measured below: what Star Man adds to each bar.
+N8|D|Measured: Star Man adds a little to each bar, capped at 6 a match. Fine as it is.
 O1|C|The Goals tab waits on Leo's switch. Decide it with W14.
 O2|D|Works.
-O3|T|Checked in the audit below.
+O3|F|One record was out of date. James Milner (658) has passed Gareth Barry (653). Fixed.
 O4|M|Same check as O3.
 O5|C|Keep the Stats version. Delete the test page copy.
 O6|D|Works. Q11 covers what happens when it ends.
 O7|D|67 is enough for launch. Add more with stories.
-O8|T|Audit below lists the ones nobody can earn today.
+O8|F|Two could never be earned, and a third needed them, because headers and volleys are off. Fixed.
 O10|D|Works. Y2 is the one fault found on it.
 O11|F|Same job as Y11.
 O12|D|Works. All apps open.
@@ -51,9 +51,9 @@ O44|C|Give it to players. They like watching their own goals and it is built.
 O45|P|Belongs with the training compound (T16).
 O46|P|Only matters once stories use the clock.
 O47|C|Add a best streak. Smallest thing that gives a reason to come back.
-P1|T|Robot check below: final tables over many seasons.
+P1|D|Measured: champions finish on 71 to 89 points and big clubs stay up. Looks right.
 P2|D|Built, tested on every round. The two extra midweek games are a known limit.
-P3|T|Clash check below.
+P3|M|Now its own item, P17.
 P4|C|Pick: add a little fame, so winning it feels like something.
 P5|D|Works.
 P6|T|Look at it once on a phone.
@@ -61,7 +61,7 @@ P7|C|Pick: remove the Conference League name. Building it is a big job for small
 P8|D|Works.
 P9|T|Watch for a pause after full time on a slow phone.
 P10|M|Same as V29. It works; the roadmap line is out of date.
-P11|T|Measured below.
+P11|M|Now its own item, P16.
 P12|C|Pick: switch it on for launch after one full test. It is built and players expect a World Cup.
 P13|D|Rules are built and tested.
 P14|C|One "what changed this summer" card. It answers P14 and Q10 together.
@@ -78,9 +78,9 @@ Q9|F|Add one plain sentence that says why you must leave.
 Q10|M|Built with P14, one card.
 Q11|F|The worst fault in this half: a career can reach a dead end.
 R1|D|Fair and simple. Leave it.
-R2|T|Robot check below.
+R2|C|Measured: top ratings climb. After 10 seasons the best 20 average 94, up from 89.5. Pick: hold the top level steady.
 R3|C|The real problem of the late game. Needs its own plan: one new thing each season from 5 to 19.
-R4|T|Robot money chart below.
+R4|M|Same chart as V11.
 R5|F|Make it say clearly that next season is the last, and why.
 R6|C|Pick: allow early retirement from age 33. Keep season 20 as the limit.
 R7|D|Works. Y17 fixes the card.
@@ -116,10 +116,10 @@ S27|P|Comes with stories.
 S28|D|Leave all four as they are.
 S29|M|Same as W8.
 S30|P|Marketing only.
-S31|T|Audit below: can the vote ceremony be reached.
+S31|D|Yes, it can be reached.
 S32|D|Settled. One edit is saved in the live database.
-T1|C|Call it final and drop the "Prototype" label.
-T2|C|Same: drop the label.
+T1|F|Final. The "Prototype" label is gone.
+T2|F|Final. The "Prototype" label is gone.
 T3|T|Watch all nine once.
 T4|D|Works. How you get in is U1.
 T5|C|First in your switch-on order. Test on a real phone, then turn on.
@@ -154,7 +154,7 @@ T34|P|Sizes are guarded by the build.
 T35|D|Settled by a test.
 T36|D|The database change has been run. The recorder is live.
 T37|P|Drop both idea cards.
-T38|T|Audit below lists every test page with keep or delete.
+T38|C|All 80 pages are now listed. Pick: delete five nobody uses.
 T39|M|Same list as T38.
 T40|F|Being checked in every walk-around place.
 U1|D|You ruled this: the garden comes free through a story near the end of season 1.
@@ -162,11 +162,11 @@ U2|D|Follows U1. The price goes when the story arrives.
 U3|D|Works.
 U4|C|Make Back say and go to where you came from.
 U5|D|Works.
-U6|C|Pick: every drill grows its skill a little.
+U6|C|Pick: every drill grows its skill a little, and a tired player earns no pace stars. Today Pace Sprint still pays them.
 U7|F|Allow it, but no rewards when you are out of energy or actions.
 U8|D|Works.
 U9|D|Works.
-U10|C|Pick: stay where you were. Today it drops you in the house.
+U10|C|Pick: putting the phone away returns you to the garden gate. Today it drops you in the house.
 U11|F|Add the "Go to the match" clock to the casino, street and barber.
 U12|F|Same job as U30: nothing should pretend to work.
 U13|M|Same as T5.
@@ -190,25 +190,25 @@ U31|F|Handbook lines corrected.
 V1|D|Built to your 28 Nov plan.
 V2|C|Pick the headers and volleys feel on the test page. That is still waiting on you.
 V3|T|Ten matches: which skills can you feel.
-V4|C|You said 99 should take years. Today's pace is measured below.
-V5|T|Measured below.
-V6|T|Measured below.
+V4|C|Measured: the first skill maxed in season 11 when training twice a week. Pick: keep that pace and slow the last ten points.
+V5|D|Measured: trophies add 5 to 8 points on the same skills. Good.
+V6|C|Measured: a star player tops out in season 8 of 20. Pick: stretch it to season 14.
 V7|D|The points table is live. Its idea list can wait.
 V8|M|Same as O37.
 V9|C|Put them at levels 40, 70 and 100.
 V10|D|Works.
-V11|C|Money chart below. This sets the new price list.
+V11|C|Measured: by season 10 a star has earned about £12m and everything but the island is cheap. Pick: dearer top items, slower sponsor money.
 V12|D|Works.
 V13|T|Five matches with the best boot, five without.
 V14|C|One of each item, as you ruled. Each group then needs one use besides fame.
 V15|P|Pictures are good enough for launch.
 V16|M|Follows T15.
-V17|C|Prices in weeks of wage are measured below.
+V17|C|Measured: in the National League a flat costs about 113 weeks of wage. In the Premier League it costs less than one. Pick: price homes to your league.
 V18|F|Stop selling a celebration that never plays.
 V19|C|Playing well should raise fame too. Today it does not.
 V20|P|Goes with the Owner app.
 V21|M|Same chart as V11.
-V22|T|Audit below: can anyone reach it.
+V22|D|Yes, it can be reached, very late in a career.
 V23|C|Pick: sell nothing at launch.
 V24|M|Same as O7.
 V25|C|Give each league its own records. A League Two player can chase something real.
@@ -245,7 +245,7 @@ W22|C|Pick: ON with W21.
 W23|C|Follows W19.
 W24|C|Pick: 3D for everyone and remove the picker.
 W25|C|Pick: ON with W13.
-W26|C|Pick: ON first. These are bug fixes players are missing.
+W26|C|Checked in the code: 22 fixes, all look safe. Pick: ON first, after one save-and-refresh test on a phone.
 W28|C|Delete the frozen copies at launch.
 W29|F|Leave a note each time the blank-screen guard fires.
 X1|C|Pick a, b or c on the test page. Waiting on you.
@@ -266,7 +266,7 @@ X18|S|Five Discord settings are missing in Vercel.
 X19|C|Three weeks of work has no patch notes.
 X20|D|Settled. Both keys are set.
 X21|D|Used every day.
-X22|T|Audit below.
+X22|D|All 38 admin pages are now listed. None is spare.
 X23|M|Same list as X22.
 X24|S|One key missing. You have no player numbers until it is set.
 X25|S|One project to create. You cannot see crashes until it exists.
@@ -298,7 +298,7 @@ Y13|D|Proven: the live page works.
 Y14|F|Same picture size as Boots.
 Y15|F|Make the eye button work in the gym.
 Y16|F|Drawn head on the marker.
-Y17|F|The share card fits the phone.
+Y17|F|The game already fitted the card to the phone. The test page did not. Fixed.
 Y18|F|Move the camera on upright phones.
 Y19|F|The second screen says Step 2 of 2.
 Y20|F|A solid bottom bar.
@@ -315,7 +315,7 @@ Z9|C|Remove. Stats has the cabinet.
 Z10|D|Works.
 Z11|D|Already gone.
 Z12|C|Remove.
-Z13|C|Remove.
+Z13|C|Remove four of them. The audit found the others are still used, so those stay.
 Z14|C|Remove.
 Z15|P|Old tierlist side. Not now.
 Z16|P|Not for launch.
@@ -327,3 +327,11 @@ Z21|P|Not for launch.
 Z22|P|Not for launch.
 Z23|P|Good quick mode for later. The data is ready.
 Z24|P|Old tierlist side. Not now.
+X39|F|Shows a saved copy after 4 seconds. Fixed.
+X40|C|Pick: delete the old page. Version 2 replaced it and passes.
+X41|C|Pick: play it for 20 minutes on your phone, then release it in one go.
+X42|S|One iPhone and one cheap Android, ten minutes each.
+X43|F|Next on my list. Nothing players see.
+R10|C|Pick: at each renewal the club offers the normal wage for its league.
+P16|C|Pick: a big nation needs a player from League One or higher.
+P17|C|Pick: move those two FA Cup ties.

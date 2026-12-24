@@ -21,7 +21,7 @@ import type { CareerState, FarewellRecord, SeasonHistoryRow, Trophy } from "./ty
 import { seasonStartYear, type CareerDivision } from "./calendar";
 import { careerVerdict, type CareerVerdict } from "./retirement";
 import { allSeasons } from "./careerRecords";
-import { ACHIEVEMENTS } from "./achievements";
+import { achievementsOn } from "./achievements";
 import { RECORDS } from "./records";
 import { fameOf } from "./fame";
 
@@ -432,7 +432,7 @@ export function careerOverview(career: CareerState, opts: { calendarYears?: bool
     return { label: r.label, holder: r.holder, record: r.value, you, unit: r.unit, beaten: you >= r.value };
   });
 
-  const achievements = ACHIEVEMENTS.map(a => ({
+  const achievements = achievementsOn(career.achievements).map(a => ({
     id: a.id, label: a.label, description: a.description, unlocked: career.achievements.includes(a.id),
   }));
 
