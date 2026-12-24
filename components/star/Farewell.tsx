@@ -36,6 +36,7 @@ import { ovationPlan, greetingCaption, type OvationPlan, type OvationPerson, typ
 import { GUARD } from "@/lib/star/guardOfHonour";
 import { playCrowdSwell } from "@/lib/star/matchSound";
 import ClubBadge from "./ClubBadge";
+import DrawnHeadChip from "./DrawnHeadChip";
 import { signing3dBlocker } from "./SigningScene3D";
 import { ScreenShell, FlatPanel, CountUp, RiseIn, BottomBar, BarButton, clubTheme, rgba } from "./ui";
 import { Rays } from "./ui/Screen";
@@ -48,12 +49,12 @@ function hostKit(career: CareerState, host: string): Kit {
   return kitsOf(host, career.clubKits?.[host]).home;
 }
 
-interface Chip { id: string; name: string; face?: string; badge?: string; you?: boolean }
+interface Chip { id: string; name: string; face?: string; badge?: string; you?: boolean; /** Your own skin (the drawn head). */ skin?: string }
 
 /** The eleven of a side, as faces. */
 function oursChips(career: CareerState, sides: FarewellSides): Chip[] {
   return sides.ours.lineup.xi.filter((id): id is string => !!id).map(id => {
-    if (id === YOU_ID) return { id, name: "You", face: career.player.portrait ?? DEFAULT_FAKE_FACE, you: true };
+    if (id === YOU_ID) return { id, name: "You", face: career.player.portrait ?? DEFAULT_FAKE_FACE, you: true, skin: skinToneHex(career.player.skinTone) };
     const p = sides.ours.players.find(x => x.id === id);
     return { id, name: p ? (p.shortName || shortNameOf(p.name)) : "—", face: p?.imageUrl };
   });
@@ -73,13 +74,18 @@ function FaceChip({ chip, kit, size = 42 }: { chip: Chip; kit: Kit; size?: numbe
         className="relative overflow-hidden rounded-full"
         style={{ width: size, height: size, background: kit.shirt, boxShadow: chip.you ? `0 0 0 2px ${GOLD}, 0 0 12px ${rgba(GOLD, 0.7)}` : `inset 0 0 0 2px ${kit.trim}` }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={chip.face || fallback}
-          alt=""
-          className="h-full w-full object-cover object-top"
-          onError={e => { if (e.currentTarget.src !== fallback) e.currentTarget.src = fallback; }}
-        />
+        {/* Photo faces are off (PHOTO_FACES): the drawn head, as on the team sheets. */}
+        {PHOTO_FACES ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={chip.face || fallback}
+            alt=""
+            className="h-full w-full object-cover object-top"
+            onError={e => { if (e.currentTarget.src !== fallback) e.currentTarget.src = fallback; }}
+          />
+        ) : (
+          <DrawnHeadChip id={chip.you ? "you" : chip.id} shirt={kit.shirt} shorts={kit.trim} trim={kit.trim} size={size} skin={chip.skin} />
+        )}
         {chip.badge && <span className="absolute bottom-0 right-0 text-[13px] leading-none" style={{ filter: "drop-shadow(0 1px 1px #000)" }} aria-hidden>{chip.badge}</span>}
       </div>
       <div className={`mt-0.5 w-full truncate text-center text-[9.5px] font-black uppercase leading-tight ${chip.you ? "text-amber-200" : "text-white/90"}`}>{chip.name}</div>
@@ -416,7 +422,7 @@ function Guard3D({ career, sides, kit, onDone, onFail }: { career: CareerState; 
 function GuardDrawn({ career, sides, kit, onDone }: { career: CareerState; sides: FarewellSides; kit: Kit; onDone: () => void }) {
   const ours = oursChips(career, sides).filter(c => !c.you).slice(0, 6);
   const rivals = rivalChips(sides).slice(0, 6);
-  const me: Chip = { id: YOU_ID, name: career.player.lastName, face: career.player.portrait ?? DEFAULT_FAKE_FACE, you: true };
+  const me: Chip = { id: YOU_ID, name: career.player.lastName, face: career.player.portrait ?? DEFAULT_FAKE_FACE, you: true, skin: skinToneHex(career.player.skinTone) };
   useEffect(() => {
     const t = window.setTimeout(onDone, 6500);
     return () => window.clearTimeout(t);
@@ -586,7 +592,7 @@ function OvationDrawn({ career, sides, kit, plan, onStop, onDone }: {
     timers.push(window.setTimeout(() => cb.current.onDone(), 900 + stops.length * 1500 + 1300));
     return () => timers.forEach(t => window.clearTimeout(t));
   }, [stops]);
-  const me: Chip = { id: YOU_ID, name: career.player.lastName, face: career.player.portrait ?? DEFAULT_FAKE_FACE, you: true };
+  const me: Chip = { id: YOU_ID, name: career.player.lastName, face: career.player.portrait ?? DEFAULT_FAKE_FACE, you: true, skin: skinToneHex(career.player.skinTone) };
   const s = i >= 0 ? stops[i] : null;
   const other: Chip | null = s ? {
     id: s.who.id, name: s.who.name,
