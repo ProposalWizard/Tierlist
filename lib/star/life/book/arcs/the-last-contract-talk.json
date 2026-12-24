@@ -1,0 +1,648 @@
+{
+ "id": "arc-the-last-contract-talk",
+ "title": "The last contract",
+ "owner": "manager",
+ "summary": "Your last seasons. The gaffer says it straight: one more year as a player, two afternoons with the under-18s, and after that it's the coaching or the door. Your dad gets the highlighter out. The lads should hear it from you. A season on, the last day of it.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "manager",
+   "dad",
+   "coach"
+  ],
+  "tone": [
+   "honest",
+   "warm"
+  ]
+ },
+ "start": {
+  "chance": 0.02,
+  "tier": "common",
+  "stage": "last-seasons",
+  "when": [
+   "age>=33",
+   "age<=35"
+  ]
+ },
+ "shape": {
+  "kind": "walk-up"
+ },
+ "cast": [
+  {
+   "slot": "manager",
+   "pick": "manager"
+  },
+  {
+   "slot": "dad",
+   "pick": "dad"
+  },
+  {
+   "slot": "coach",
+   "pick": "coach"
+  }
+ ],
+ "vars": {
+  "tell": 0,
+  "dad": 0,
+  "told": 0,
+  "angry": 0
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "the-other-side",
+   "title": "The other side of the cones",
+   "text": "Your last contract ran out and you went straight onto the staff, in a tracksuit with your initials on."
+  },
+  {
+   "id": "the-door",
+   "title": "The door",
+   "text": "You turned the coaching down to keep playing. The gaffer walked you to your car."
+  }
+ ],
+ "promises": {
+  "p-tell": {
+   "id": "p-tell",
+   "to": "manager",
+   "text": "Tell the lads about your last contract yourself",
+   "due": {
+    "weeks": [
+     0,
+     2
+    ]
+   },
+   "keptBy": {
+    "beat": "lc-2b-dressing-room",
+    "ends": [
+     "tell"
+    ]
+   },
+   "dueText": "Before the club puts it out",
+   "kept": {
+    "text": "You said you'd tell the lads yourself, and you stood up and did it.",
+    "npc": [
+     {
+      "slot": "manager",
+      "bond": 4,
+      "respect": 4
+     }
+    ],
+    "effects": {
+     "team": 2
+    }
+   },
+   "broken": {
+    "text": "You said you'd tell the lads before the club did.",
+    "npc": [
+     {
+      "slot": "manager",
+      "respect": -6
+     }
+    ],
+    "remember": [
+     {
+      "slot": "manager",
+      "tag": "let-the-club-tell-them",
+      "strength": 3
+     }
+    ],
+    "effects": {
+     "team": -2
+    }
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "lc-1-office",
+   "title": "The last one",
+   "n": 1,
+   "event": {
+    "id": "arc-lc-1-office",
+    "title": "The last one",
+    "category": "club",
+    "place": "compound:office",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "manager",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "The gaffer's office. The blind's half down. There's a contract on the desk, face down, and a second sheet on top of it with the academy badge.",
+     "{if ended(arc-the-last-contract)}You sat in this chair once before, when they gave you one more year. That was a few years ago now.{/if}"
+    ],
+    "talk": {
+     "start": "n1",
+     "nodes": {
+      "n1": {
+       "who": "manager",
+       "say": [
+        "\"I'll be straight with you, because you'd be straight with me. This is the last one I'll offer you as a player. One more year. And I want you with the under-18s two afternoons a week. After that it's the coaching, or it's the door.\""
+       ],
+       "replies": [
+        {
+         "id": "sign",
+         "label": "\"Where's the pen?\"",
+         "tone": "confident",
+         "goto": "n2"
+        },
+        {
+         "id": "week",
+         "label": "\"Give me a week. I'll tell the lads myself first.\"",
+         "tone": "honest",
+         "end": "week",
+         "promise": "p-tell"
+        },
+        {
+         "id": "more",
+         "label": "\"I've got more than one year in me.\"",
+         "tone": "fiery",
+         "end": "more"
+        }
+       ]
+      },
+      "n2": {
+       "who": "manager",
+       "say": [
+        "He doesn't turn it over yet. \"Take it home. Show it to whoever reads your contracts. And tell the lads before the club does, yeah? They should hear it from you.\""
+       ],
+       "replies": [
+        {
+         "id": "tell",
+         "label": "\"I'll tell them Monday.\"",
+         "tone": "honest",
+         "end": "week",
+         "promise": "p-tell"
+        },
+        {
+         "id": "club",
+         "label": "\"The club can put it out. Easier.\"",
+         "tone": "calm",
+         "end": "club"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "week": [
+       {
+        "text": "\"Good lad.\" He turns the contract over so you can see the number, and lets you look at it for a while.",
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 6,
+          "respect": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "tell": 1
+         }
+        }
+       }
+      ],
+      "club": [
+       {
+        "text": "\"Your call.\" He writes something on a yellow sticky note and puts it on his screen.",
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "tell": 0
+         }
+        }
+       }
+      ],
+      "more": [
+       {
+        "text": "\"Maybe you have. Not here.\" He slides it across anyway. \"Read it before you decide what you've got.\"",
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -4,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "said-he-had-more-in-him",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "tell": 0,
+          "angry": 1
+         }
+        }
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "dad",
+      "pick": "dad"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     }
+    ]
+   },
+   "hint": "The gaffer wants you in the office"
+  },
+  {
+   "id": "lc-2-highlighter",
+   "title": "Your dad's highlighter",
+   "after": {
+    "beat": "lc-1-office",
+    "weeks": [
+     0,
+     2
+    ]
+   },
+   "n": 2,
+   "event": {
+    "id": "arc-lc-2-highlighter",
+    "title": "Your dad's highlighter",
+    "category": "family",
+    "place": "home:dads",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "dad",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "Your dad's kitchen. He has the contract flat on the table and a yellow highlighter with the lid off.",
+     "{if book('both-contracts-highlighted')}He's done this twice before: your first contract and the one after. Both are in a folder in his loft.{/if}",
+     "He's highlighted three lines. One of them just says \"under-18s\"."
+    ],
+    "choices": [
+     {
+      "id": "listen",
+      "label": "Let him read it all out loud, every line.",
+      "tone": "humble",
+      "outcomes": [
+       {
+        "text": "It takes forty minutes. At the end he puts the lid on the highlighter and says, \"Coaching. You'd be good at that. You never shut up.\"",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "read-my-last-contract",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "dad": 1
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "quick",
+      "label": "\"It's fine, Dad. Just sign here as a witness.\"",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "He signs where you point. He keeps hold of the highlighter all the way to the door, like he's not finished.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "dad": 0
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "dad",
+      "pick": "dad"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     }
+    ]
+   },
+   "hint": "Your dad wants to read the contract"
+  },
+  {
+   "id": "lc-2b-dressing-room",
+   "title": "Monday",
+   "after": {
+    "beat": "lc-1-office",
+    "weeks": [
+     0,
+     2
+    ]
+   },
+   "event": {
+    "id": "arc-lc-2b-dressing-room",
+    "title": "Monday",
+    "category": "club",
+    "place": "compound:dressing-room",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "coach",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ],
+     "requires": [
+      "arc.tell==1"
+     ]
+    },
+    "setup": [
+     "Monday, before the warm-up. The whole squad is in, half of them with their boots still in their hands."
+    ],
+    "choices": [
+     {
+      "id": "tell",
+      "label": "Stand up and tell them.",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "text": "\"One more year, then I'm on the other side of the cones.\" Nobody says anything for a second. Then the youngest one starts clapping, and it catches.",
+        "effects": {
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "coach",
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "told": 1
+         }
+        },
+        "noteSquad": "told-us-himself"
+       }
+      ]
+     },
+     {
+      "id": "wait",
+      "label": "Not today. It's a big week.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "The club puts it out on Wednesday at six. You find out the lads found out from their phones, in the canteen.",
+        "effects": {
+         "team": -3
+        },
+        "arc": {
+         "set": {
+          "told": 0
+         }
+        },
+        "promiseBroken": [
+         "p-tell"
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "dad",
+      "pick": "dad"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     }
+    ]
+   },
+   "hint": "You said you'd tell the lads yourself"
+  },
+  {
+   "id": "lc-3-last-day",
+   "title": "The last day of it",
+   "after": {
+    "beat": "lc-1-office",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "n": 3,
+   "event": {
+    "id": "arc-lc-3-last-day",
+    "title": "The last day of it",
+    "category": "club",
+    "place": "compound:office",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "manager",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "A season on. The last week of the last contract. The gaffer's office again, blind all the way up this time.",
+     "{if arc.told==1}Somebody has stuck the team sheet from the week you told them on his door. Twenty-three signatures on it.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "coach",
+      "label": "\"The under-18s, then. Full time.\"",
+      "tone": "humble",
+      "outcomes": [
+       {
+        "if": "arc.dad==1 || arc.told==1",
+        "text": "He shakes your hand and gives you a tracksuit with your initials on, already printed. {coach.short} shows you where the cones live.",
+        "effects": {
+         "boss": 6,
+         "team": 4
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 8
+         },
+         {
+          "slot": "coach",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "joined-the-staff",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-other-side"
+        },
+        "book": "the-coaching-tracksuit",
+        "cutscene": "cs-handshake"
+       },
+       {
+        "text": "He gives you a tracksuit with your initials on. It's a size too big. {coach.short} says it'll fit when you've stopped running.",
+        "effects": {
+         "boss": 4,
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 4
+         },
+         {
+          "slot": "coach",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "joined-the-staff",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "the-other-side"
+        },
+        "book": {
+         "tag": "the-coaching-tracksuit",
+         "strength": 2
+        },
+        "cutscene": "cs-handshake"
+       }
+      ]
+     },
+     {
+      "id": "door",
+      "label": "\"I'll take the door. I want to play.\"",
+      "tone": "fiery",
+      "outcomes": [
+       {
+        "if": "arc.angry==1",
+        "text": "\"Thought you might.\" He's already written you a reference. It's three lines long and every one of them is true.",
+        "effects": {
+         "boss": -2,
+         "reputation": 4
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "took-the-door",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-door"
+        },
+        "cutscene": "cs-hand-over"
+       },
+       {
+        "text": "\"Your call.\" He means it. He walks you to your car, which he has never done.",
+        "effects": {
+         "reputation": 3
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 4,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "took-the-door",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "the-door"
+        },
+        "cutscene": "cs-car-park"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "dad",
+      "pick": "dad"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     }
+    ]
+   },
+   "hint": "A season on, the last day of your contract",
+   "look": {
+    "chip": "A season on"
+   }
+  }
+ ]
+}

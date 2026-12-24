@@ -1,0 +1,684 @@
+{
+ "id": "arc-the-farewell-lap",
+ "title": "The farewell lap",
+ "owner": "mum",
+ "summary": "Your last seasons. The club wants a lap of honour after the last home game, you and your family. Nobody's saying it's goodbye. Your mum and dad in their good coats, if you keep your word. A season on, you're still here, and somebody has a banner.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "mum",
+   "dad",
+   "chairman"
+  ],
+  "tone": [
+   "warm",
+   "funny"
+  ]
+ },
+ "start": {
+  "chance": 0.02,
+  "tier": "common",
+  "stage": "last-seasons",
+  "when": [
+   "age>=34",
+   "age<=37",
+   "week<=40"
+  ]
+ },
+ "shape": {
+  "kind": "walk-up"
+ },
+ "cast": [
+  {
+   "slot": "chairman",
+   "pick": "chairman"
+  },
+  {
+   "slot": "mum",
+   "pick": "mum"
+  },
+  {
+   "slot": "dad",
+   "pick": "dad"
+  }
+ ],
+ "vars": {
+  "lap": 0,
+  "walked": 0
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "the-lap",
+   "title": "The lap",
+   "text": "You walked a lap of honour with your mum and dad. Your dad waved like he was the one retiring."
+  },
+  {
+   "id": "the-quick-lap",
+   "title": "The quick lap",
+   "text": "Your farewell lap took four minutes. You played on, and they asked for another."
+  },
+  {
+   "id": "no-lap",
+   "title": "No lap",
+   "text": "You clapped from the centre circle and went in. You never did the lap."
+  }
+ ],
+ "promises": {
+  "p-lap": {
+   "id": "p-lap",
+   "to": "mum",
+   "text": "Walk the lap of honour with your mum and dad",
+   "due": {
+    "weeks": [
+     0,
+     46
+    ]
+   },
+   "keptBy": {
+    "beat": "fl-2-lap",
+    "ends": [
+     "family"
+    ]
+   },
+   "dueText": "The last home game",
+   "remind": "Last home game's coming. Your mum's bought a new coat.",
+   "kept": {
+    "text": "You said Mum and Dad on the pitch with you, and they were, in their good coats.",
+    "npc": [
+     {
+      "slot": "mum",
+      "bond": 6
+     },
+     {
+      "slot": "dad",
+      "bond": 4
+     }
+    ]
+   },
+   "broken": {
+    "text": "You told your mum she'd walk the lap with you.",
+    "npc": [
+     {
+      "slot": "mum",
+      "bond": -8
+     }
+    ],
+    "remember": [
+     {
+      "slot": "mum",
+      "tag": "promised-me-the-lap",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "fl-1-ask",
+   "title": "After the last home game",
+   "n": 1,
+   "event": {
+    "id": "arc-fl-1-ask",
+    "title": "After the last home game",
+    "category": "club",
+    "place": "training:corridor",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "chairman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "{chairman.name} stops you in the corridor with a folder under his arm. The club's planning the last home game of the season, and it has your name on the front of the folder in marker pen."
+    ],
+    "talk": {
+     "start": "n1",
+     "nodes": {
+      "n1": {
+       "who": "chairman",
+       "say": [
+        "\"A lap after the last home game. You and your family. The fans want it. Truth is, so do I. Nobody's saying it's goodbye. But nobody knows it isn't.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"I'll do it. Mum and Dad on the pitch with me.\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-lap"
+        },
+        {
+         "id": "think",
+         "label": "\"Let me think about it.\"",
+         "tone": "honest",
+         "end": "think"
+        },
+        {
+         "id": "no",
+         "label": "\"No fuss. I'll just clap and go in.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "yes": [
+       {
+        "text": "He writes MUM AND DAD on the folder, underlined, and adds \"seats in the directors' box first\" because he's a chairman.",
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 6
+         },
+         {
+          "slot": "mum",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "lap": 1
+         }
+        }
+       }
+      ],
+      "think": [
+       {
+        "text": "\"Course. Tell me by the last home game. Before is better than at.\"",
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "lap": 0
+         }
+        }
+       }
+      ],
+      "no": [
+       {
+        "text": "\"Your call.\" He crosses something out on the folder. Your mum finds out from the club website, and rings.",
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": -2
+         },
+         {
+          "slot": "mum",
+          "bond": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "said-no-fuss-to-the-lap",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "lap": -1
+         }
+        }
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     },
+     {
+      "slot": "mum",
+      "pick": "mum"
+     },
+     {
+      "slot": "dad",
+      "pick": "dad"
+     }
+    ]
+   },
+   "hint": "The club wants to plan something for the last home game"
+  },
+  {
+   "id": "fl-2-lap",
+   "title": "The lap",
+   "after": {
+    "beat": "fl-1-ask",
+    "weeks": [
+     0,
+     46
+    ]
+   },
+   "n": 2,
+   "event": {
+    "id": "arc-fl-2-lap",
+    "title": "The lap",
+    "category": "club",
+    "place": "stadium:pitch",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "mum",
+    "trigger": {
+     "when": [
+      "season-end"
+     ]
+    },
+    "setup": [
+     "The last home game of the season. Full time. Nobody's leaving.",
+     "{if arc.lap==1}Your mum and dad are at the side of the pitch in their good coats, holding hands like they're about to cross a road.{/if}",
+     "{if book('signed-from-the-stand')}In the family stand, the boy who signs your words back has learned a new one for today. He's doing it over and over: thank you.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "family",
+      "label": "Walk the lap with your mum and dad.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.lap==1",
+        "text": "It takes eleven minutes because your dad stops at every stand to wave like he's the one retiring. Your mum holds your arm the whole way round and doesn't look up once.",
+        "effects": {
+         "fans": 8,
+         "reputation": 4
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 10
+         },
+         {
+          "slot": "dad",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "walked-my-lap-with-me",
+          "strength": 3
+         },
+         {
+          "slot": "dad",
+          "tag": "walked-my-lap-with-me",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "walked": 2
+         }
+        },
+        "cutscene": "cs-guard-of-honour"
+       },
+       {
+        "text": "You wave them down from the stand. They come, in their good coats, slowly, and you go round together. Your dad waves like he's the one retiring.",
+        "effects": {
+         "fans": 6,
+         "reputation": 3
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 8
+         },
+         {
+          "slot": "dad",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "walked-my-lap-with-me",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "walked": 2
+         }
+        },
+        "cutscene": "cs-guard-of-honour"
+       }
+      ]
+     },
+     {
+      "id": "alone",
+      "label": "Do it on your own, quickly.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "arc.lap==1",
+        "text": "You go round at a jog, clapping. It's done in four minutes. Your mum and dad are still at the side of the pitch when you get back, in their good coats.",
+        "effects": {
+         "fans": 4
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": -6
+         },
+         {
+          "slot": "dad",
+          "bond": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "stood-at-the-side-in-my-coat",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "walked": 1
+         }
+        },
+        "promiseBroken": [
+         "p-lap"
+        ],
+        "cutscene": "cs-tunnel"
+       },
+       {
+        "text": "You go round at a jog, clapping. It's done in four minutes, and the ground stays for every second of it.",
+        "effects": {
+         "fans": 5
+        },
+        "arc": {
+         "set": {
+          "walked": 1
+         }
+        },
+        "cutscene": "cs-tunnel"
+       }
+      ]
+     },
+     {
+      "id": "tunnel",
+      "label": "Clap all four sides from the centre circle and go in.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "if": "arc.lap==1",
+        "text": "You clap from the centre circle. They clap back. It's not the same as walking past them, and you both know it.",
+        "effects": {
+         "fans": -2
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": -8
+         },
+         {
+          "slot": "dad",
+          "bond": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "stood-at-the-side-in-my-coat",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "walked": 0
+         }
+        },
+        "promiseBroken": [
+         "p-lap"
+        ],
+        "cutscene": "cs-quiet-moment"
+       },
+       {
+        "text": "You clap from the centre circle and go in. They keep singing for ten minutes after the tunnel door shuts.",
+        "effects": {
+         "fans": 2
+        },
+        "arc": {
+         "set": {
+          "walked": 0
+         }
+        },
+        "cutscene": "cs-quiet-moment"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     },
+     {
+      "slot": "mum",
+      "pick": "mum"
+     },
+     {
+      "slot": "dad",
+      "pick": "dad"
+     }
+    ]
+   },
+   "hint": "The last home game of the season"
+  },
+  {
+   "id": "fl-3-another",
+   "title": "Another one?",
+   "after": {
+    "beat": "fl-2-lap",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "n": 3,
+   "event": {
+    "id": "arc-fl-3-another",
+    "title": "Another one?",
+    "category": "club",
+    "place": "stadium:pitch",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "chairman",
+    "trigger": {
+     "when": [
+      "arrive:training",
+      "after-match"
+     ]
+    },
+    "setup": [
+     "A season on, and you're still here. Somebody in the stand has a banner: ANOTHER LAP? The lads have been calling you \"farewell tour\" since August."
+    ],
+    "choices": [
+     {
+      "id": "laugh",
+      "label": "Laugh, and wave at the banner.",
+      "tone": "confident",
+      "outcomes": [
+       {
+        "if": "arc.walked==2",
+        "text": "You wave. The banner man waves back with both arms. Your mum, at home, has last year's lap on her phone and shows it to the man who reads the meters.",
+        "effects": {
+         "fans": 6,
+         "reputation": 3
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 4
+         },
+         {
+          "slot": "chairman",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "the-lap"
+        },
+        "book": {
+         "tag": "farewell-lap",
+         "echo": {
+          "seasons": [
+           1,
+           2
+          ],
+          "who": "mum",
+          "line": "\"Watched your lap again tonight. Your dad waves too much. Love Mum x\""
+         }
+        }
+       },
+       {
+        "if": "arc.walked==1",
+        "text": "You wave. It's funny. The lap was quick, last year. This year you might take your time.",
+        "effects": {
+         "fans": 4
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "end": "the-quick-lap"
+        },
+        "book": {
+         "tag": "farewell-lap",
+         "strength": 2
+        }
+       },
+       {
+        "text": "You wave. You never did a lap. Nobody holds it against you, except your mum, a bit.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "never-did-the-lap",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "no-lap"
+        }
+       }
+      ]
+     },
+     {
+      "id": "again",
+      "label": "\"Book me another one. With my mum.\"",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.walked==2",
+        "text": "{chairman.short} is delighted. He loves a folder. This one has MUM on the front and nothing else.",
+        "effects": {
+         "fans": 5
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 6
+         },
+         {
+          "slot": "mum",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "walked-my-lap-with-me",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-lap"
+        },
+        "book": "farewell-lap"
+       },
+       {
+        "text": "\"Properly this time,\" says {chairman.short}. He writes MUM AND DAD on a new folder.",
+        "effects": {
+         "fans": 4
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 4
+         },
+         {
+          "slot": "mum",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "got-a-second-lap",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "the-quick-lap"
+        },
+        "book": {
+         "tag": "farewell-lap",
+         "strength": 2
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     },
+     {
+      "slot": "mum",
+      "pick": "mum"
+     },
+     {
+      "slot": "dad",
+      "pick": "dad"
+     }
+    ]
+   },
+   "hint": "A season on, and you're still here",
+   "look": {
+    "chip": "A season on"
+   }
+  }
+ ]
+}

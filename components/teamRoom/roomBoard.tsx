@@ -22,6 +22,7 @@
  */
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { TEAM_PEOPLE, TEAM_ROOM, type TeamPerson } from "@/lib/teamRoom/config";
+import { startSlowPoll } from "@/lib/slowPoll";
 import { stamp } from "@/lib/teamRoom/logic";
 import { liveStatus, statusLine } from "@/lib/teamRoom/status";
 import { activeNow, activeStrip, barState, foldDone, waitsOn, type ActiveState } from "@/lib/teamRoom/activeNow";
@@ -84,8 +85,10 @@ export function useBoard(): BoardView {
     };
     // The room decides who you are a moment after it mounts: wait for that, then ask.
     const first = setTimeout(load, 400);
-    const id = setInterval(() => { if (document.visibilityState === "visible") load(); }, REFRESH_MS);
-    return () => { live = false; clearTimeout(first); clearInterval(id); };
+    // Every 3 minutes while on screen, and again when you come back to the tab (lib/slowPoll.ts, 17 Dec 2026).
+    // REFRESH_MS above stays only as the shortest age the shared copy is reused for.
+    const stopPoll = startSlowPoll(load);
+    return () => { live = false; clearTimeout(first); stopPoll(); };
   }, []);
   return view;
 }

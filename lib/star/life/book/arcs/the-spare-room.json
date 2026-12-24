@@ -1,0 +1,1152 @@
+{
+ "id": "arc-the-spare-room",
+ "title": "The spare room",
+ "owner": "lad",
+ "summary": "The club asks if their new loan lad, {lad.short}, can have your spare room for the season. He arrives with a holdall and a bag of cereal. His cooking, his driving test, Christmas away from home, and a goodbye in May.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "lad",
+   "coach",
+   "mum"
+  ],
+  "tone": [
+   "warm",
+   "funny",
+   "home"
+  ]
+ },
+ "start": {
+  "chance": 0.05,
+  "careers": 0.5,
+  "tier": "uncommon",
+  "stage": "established",
+  "when": [
+   "phase:pre-season || phase:opening-day || phase:autumn",
+   "age>=22"
+  ]
+ },
+ "shape": {
+  "kind": "walk-up"
+ },
+ "cast": [
+  {
+   "slot": "lad",
+   "pick": "squad",
+   "where": [
+    "age<=20"
+   ],
+   "order": "youngest"
+  },
+  {
+   "slot": "coach",
+   "pick": "coach"
+  },
+  {
+   "slot": "mum",
+   "pick": "mum"
+  }
+ ],
+ "vars": {
+  "stay": "none",
+  "xmas": "none",
+  "test": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "he-stays-on",
+   "title": "He stays on",
+   "text": "The club signed {lad.short} for good. He's moved into his own flat, ten minutes away, and still comes round on Sundays."
+  },
+  {
+   "id": "back-home",
+   "title": "Back home",
+   "text": "{lad.short} went back to his club in May. There's a thank-you card on your fridge in handwriting that slopes uphill."
+  },
+  {
+   "id": "the-hotel",
+   "title": "The hotel",
+   "text": "{lad.short} spent the season in the club hotel. He played well. He never really knew anyone."
+  }
+ ],
+ "promises": {
+  "p-sr-lift": {
+   "id": "p-sr-lift",
+   "to": "lad",
+   "text": "Drive {lad.short} in until he passes his test",
+   "due": {
+    "beat": "sr-4-test"
+   },
+   "keptBy": {
+    "beat": "sr-4-test",
+    "ends": [
+     "drive"
+    ]
+   },
+   "dueText": "Till his test",
+   "kept": {
+    "text": "You said you'd drive him in till he passed, and you did, test day too.",
+    "npc": [
+     {
+      "slot": "lad",
+      "bond": 6,
+      "respect": 4
+     }
+    ]
+   },
+   "broken": {
+    "text": "You said you'd drive him in. On the morning of his test, you didn't.",
+    "npc": [
+     {
+      "slot": "lad",
+      "bond": -8,
+      "respect": -6,
+      "grudge": 4
+     }
+    ],
+    "remember": [
+     {
+      "slot": "lad",
+      "tag": "left-me-on-test-day",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "sr-1-door",
+   "title": "The holdall",
+   "stage": "3d",
+   "hint": "Someone at the door",
+   "n": 1,
+   "event": {
+    "id": "arc-sr-1-door",
+    "title": "The holdall",
+    "category": "story",
+    "place": "home:door",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "lad",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "Pre-season. {coach.name} rang this afternoon: the new loan lad needs a room. Now {lad.name} is on your doorstep with a holdall and a big bag of cereal."
+    ],
+    "talk": {
+     "start": "l1",
+     "nodes": {
+      "l1": {
+       "who": "lad",
+       "say": [
+        "\"Coach said you might have a room? I'm no bother. I don't really eat. Apart from that.\" He holds up the cereal."
+       ],
+       "replies": [
+        {
+         "id": "in",
+         "label": "\"Come in. Kettle's on.\"",
+         "tone": "kind",
+         "end": "in"
+        },
+        {
+         "id": "rules",
+         "label": "\"One season. House rules. Shoes off.\"",
+         "tone": "calm",
+         "end": "rules"
+        },
+        {
+         "id": "no",
+         "label": "\"Sorry, mate. The club can sort you a hotel.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "in": [
+       {
+        "text": "He takes his shoes off without being asked. He's asleep on the sofa by nine.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 6
+         },
+         {
+          "slot": "coach",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "stay": "yours"
+         }
+        },
+        "cutscene": "cs-doorstep"
+       }
+      ],
+      "rules": [
+       {
+        "text": "\"Shoes off,\" he repeats, like it's a drill. He shakes your hand on the doorstep.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 4,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "stay": "yours"
+         }
+        },
+        "cutscene": "cs-handshake"
+       }
+      ],
+      "no": [
+       {
+        "text": "He nods, says no worries, and walks back down the path with his cereal. The club puts him in the hotel on the bypass.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": -4
+         },
+         {
+          "slot": "coach",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "stay": "hotel"
+         }
+        },
+        "snub": "lad",
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "where": [
+       "age<=20"
+      ],
+      "order": "youngest"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     },
+     {
+      "slot": "mum",
+      "pick": "mum"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sr-2-lift",
+   "title": "No licence",
+   "stage": "3d",
+   "hint": "He can't drive",
+   "n": 2,
+   "after": {
+    "beat": "sr-1-door",
+    "weeks": [
+     2,
+     5
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:autumn"
+   ],
+   "event": {
+    "id": "arc-sr-2-lift",
+    "title": "No licence",
+    "category": "story",
+    "place": "home:kitchen",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "lad",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "Autumn. You're {season.position}.",
+     "{if arc.stay=='yours'}{lad.short} has made you a lasagne. It's mostly cheese. He mentions, carefully, that he can't drive and the bus takes an hour.{/if}",
+     "{if arc.stay=='hotel'}{lad.short} has been getting the bus from the hotel. He's late twice a week. {coach.short} asks you to have a word.{/if}"
+    ],
+    "talk": {
+     "start": "l1",
+     "nodes": {
+      "l1": {
+       "who": "lad",
+       "say": [
+        "\"Could you run me in? Only till I pass my test.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"I'll drive you in till you pass. Every day.\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-sr-lift"
+        },
+        {
+         "id": "bus",
+         "label": "\"Bus is good for you. Character.\"",
+         "tone": "cold",
+         "end": "bus"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "yes": [
+       {
+        "text": "He does a little fist pump and then pretends he didn't.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "test": "lifts"
+         }
+        },
+        "cutscene": "cs-drive-call"
+       }
+      ],
+      "bus": [
+       {
+        "text": "\"Character,\" he says. He leaves at six the next morning in the rain.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "test": "bus"
+         }
+        },
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "where": [
+       "age<=20"
+      ],
+      "order": "youngest"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     },
+     {
+      "slot": "mum",
+      "pick": "mum"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sr-3-xmas",
+   "title": "Christmas",
+   "stage": "3d",
+   "hint": "Christmas, away from home",
+   "n": 3,
+   "after": {
+    "beat": "sr-1-door",
+    "weeks": [
+     3,
+     7
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:christmas"
+   ],
+   "event": {
+    "id": "arc-sr-3-xmas",
+    "title": "Christmas",
+    "category": "story",
+    "place": "home:sofa",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "mum",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "Christmas. You've got a game on Boxing Day and so has {lad.short}, so he can't go home. Your mum rings: \"Is that boy on his own on Christmas Day?\""
+    ],
+    "choices": [
+     {
+      "id": "bring",
+      "label": "Take him to your mum's for dinner.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "She gives him a stocking. He cries into the gravy and says it's the pepper. {if mem(mum,'had-lee-for-sunday-dinner')}\"Another stray,\" says your mum, pleased.{/if}",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 10,
+          "respect": 4
+         },
+         {
+          "slot": "mum",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "lad",
+          "tag": "christmas-at-your-mums",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "xmas": "mums"
+         }
+        },
+        "cutscene": "cs-doorstep"
+       }
+      ]
+     },
+     {
+      "id": "home",
+      "label": "Cook for the two of you at yours.",
+      "tone": "humble",
+      "outcomes": [
+       {
+        "text": "You burn the potatoes. He says they're the best he's had. You watch the film with the boat in it.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "xmas": "ours"
+         }
+        },
+        "cutscene": "cs-sofa-text"
+       }
+      ]
+     },
+     {
+      "id": "alone",
+      "label": "He'll be fine. He's a big lad.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "He spends Christmas Day on a video call with his family, in the spare room, with the door shut.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": -4
+         },
+         {
+          "slot": "mum",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "xmas": "alone"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "where": [
+       "age<=20"
+      ],
+      "order": "youngest"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     },
+     {
+      "slot": "mum",
+      "pick": "mum"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sr-4-test",
+   "title": "The test",
+   "stage": "3d",
+   "hint": "His driving test",
+   "after": {
+    "beat": "sr-2-lift",
+    "weeks": [
+     2,
+     8
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:january || phase:run-in",
+    "arc.test=='lifts'"
+   ],
+   "event": {
+    "id": "arc-sr-4-test",
+    "title": "The test",
+    "category": "story",
+    "place": "driving",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "lad",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "His driving test is at eight this morning, across town. Training is at ten."
+    ],
+    "choices": [
+     {
+      "id": "drive",
+      "label": "Drive him there and wait in the car park.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "He passes. Two minors. He drives you to training in your car, at nine miles an hour.",
+        "effects": {
+         "energy": -5
+        },
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "lad",
+          "tag": "waited-at-my-test",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "test": "passed"
+         }
+        },
+        "cutscene": "cs-car-park"
+       }
+      ]
+     },
+     {
+      "id": "bus",
+      "label": "You've got a lie-in. He can get the bus.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "He gets the bus. He misses the test by four minutes. He doesn't say anything at training.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": -6
+         }
+        ],
+        "arc": {
+         "set": {
+          "test": "missed"
+         }
+        },
+        "promiseBroken": [
+         "p-sr-lift"
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "where": [
+       "age<=20"
+      ],
+      "order": "youngest"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     },
+     {
+      "slot": "mum",
+      "pick": "mum"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sr-cs-boots",
+   "title": "His boots on the step",
+   "stage": "3d",
+   "hint": "Boots on the step",
+   "after": {
+    "beat": "sr-1-door",
+    "weeks": [
+     6,
+     10
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:january || phase:run-in",
+    "arc.stay=='yours'"
+   ],
+   "cutscene": "cs-doorstep",
+   "event": {
+    "id": "arc-sr-cs-boots",
+    "title": "His boots on the step",
+    "category": "story",
+    "place": "home:door",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "lad",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "You come home and his boots are on your front step, cleaned, next to yours. He's done yours too."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "Inside, he's asleep on the sofa with the telly on. You turn it off.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "where": [
+       "age<=20"
+      ],
+      "order": "youngest"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     },
+     {
+      "slot": "mum",
+      "pick": "mum"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sr-5-runin",
+   "title": "The run-in",
+   "stage": "3d",
+   "hint": "Eight to go",
+   "n": 4,
+   "after": {
+    "beat": "sr-1-door",
+    "weeks": [
+     7,
+     11
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:run-in",
+    "!phase:last-day"
+   ],
+   "event": {
+    "id": "arc-sr-5-runin",
+    "title": "The run-in",
+    "category": "story",
+    "place": "home:kitchen",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "lad",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "{season.gamesLeft} to go. You're {season.position}.",
+     "{if topOfLeague}{lad.short} is in a title race and can't sleep. You hear him doing keep-ups in the spare room at midnight.{/if}",
+     "{if inDropZone}{lad.short} cried in the car after Saturday. He says he's let the club down. It isn't even his club.{/if}",
+     "{if !topOfLeague && !inDropZone}{lad.short} wants to know if his club will take him back. He's asking you.{/if}"
+    ],
+    "talk": {
+     "start": "l1",
+     "nodes": {
+      "l1": {
+       "who": "lad",
+       "say": [
+        "\"What do I do?\""
+       ],
+       "replies": [
+        {
+         "id": "steady",
+         "label": "\"Sleep. Eat. Turn up. That's all it is.\"",
+         "tone": "calm",
+         "end": "steady"
+        },
+        {
+         "id": "ask",
+         "label": "\"Ask the coach if they'll keep you here.\"",
+         "tone": "brave",
+         "end": "ask"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "steady": [
+       {
+        "text": "He writes SLEEP EAT TURN UP on a sticky note and puts it on the fridge.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 4,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "lad",
+          "tag": "told-me-sleep-eat-turn-up",
+          "strength": 2
+         }
+        ]
+       }
+      ],
+      "ask": [
+       {
+        "text": "He asks {coach.short} at training. {coach.short} says he'll speak to the gaffer.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 4
+         },
+         {
+          "slot": "coach",
+          "bond": 2,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "stay": "asked"
+         }
+        },
+        "cutscene": "cs-car-park"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "where": [
+       "age<=20"
+      ],
+      "order": "youngest"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     },
+     {
+      "slot": "mum",
+      "pick": "mum"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sr-6-may",
+   "title": "The holdall again",
+   "stage": "3d",
+   "hint": "He's packing",
+   "n": 5,
+   "after": {
+    "beat": "sr-1-door",
+    "weeks": [
+     4,
+     6
+    ]
+   },
+   "event": {
+    "id": "arc-sr-6-may",
+    "title": "The holdall again",
+    "category": "story",
+    "place": "home:door",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "lad",
+    "trigger": {
+     "when": [
+      "season-end"
+     ]
+    },
+    "setup": [
+     "The season's done. You finished {season.position}. {lad.short}'s holdall is in the hall."
+    ],
+    "choices": [
+     {
+      "id": "hug",
+      "label": "Give him a hug at the door.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.stay=='hotel'",
+        "text": "Hotel to the end. He comes round anyway, to say thanks for the word you put in once. It's a short visit.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "end": "the-hotel",
+         "next": "sr-7-text",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-doorstep"
+       },
+       {
+        "if": "arc.stay=='asked' && lad.bond>=40 || lad.bond>=70",
+        "text": "The club has signed him. He's taking a flat ten minutes away. He leaves the cereal.",
+        "effects": {
+         "team": 4
+        },
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 6,
+          "respect": 4
+         },
+         {
+          "slot": "coach",
+          "bond": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "lad",
+          "tag": "gave-me-the-spare-room",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "he-stays-on",
+         "next": "sr-7-text",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "book": "the-loan-lads-room",
+        "cutscene": "cs-handshake"
+       },
+       {
+        "text": "He goes back to his club. A card on the fridge in uphill handwriting: THANKS FOR THE ROOM. SLEEP EAT TURN UP.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "lad",
+          "tag": "gave-me-the-spare-room",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "back-home",
+         "next": "sr-7-text",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "book": "the-card-on-the-fridge",
+        "cutscene": "cs-park-walk"
+       }
+      ]
+     },
+     {
+      "id": "bag",
+      "label": "Carry his bag to the taxi and keep it short.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "arc.stay=='hotel'",
+        "text": "He was never in the spare room, but you carry his bag from the hotel anyway. He doesn't know what to say.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "end": "the-hotel",
+         "next": "sr-7-text",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-car-park"
+       },
+       {
+        "if": "arc.stay=='asked' && lad.bond>=40 || lad.bond>=70",
+        "text": "The taxi only takes him ten minutes down the road. The club signed him.",
+        "effects": {
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "he-stays-on",
+         "next": "sr-7-text",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-drive-past"
+       },
+       {
+        "text": "The taxi goes. The spare room is very tidy. Too tidy.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "end": "back-home",
+         "next": "sr-7-text",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "where": [
+       "age<=20"
+      ],
+      "order": "youngest"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     },
+     {
+      "slot": "mum",
+      "pick": "mum"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sr-7-text",
+   "title": "A season on",
+   "stage": "phone",
+   "hint": "A text from the lad",
+   "n": 6,
+   "after": {
+    "beat": "sr-6-may",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-sr-7-text",
+    "title": "A season on",
+    "category": "story",
+    "place": "home:sofa",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "text-thread",
+    "screen": "card",
+    "speaker": "lad",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "A new season. {lad.short}: {if ended(arc-the-spare-room:he-stays-on)}\"Sunday dinner at mine? I can do lasagne. Mostly cheese.\"{/if}{if !ended(arc-the-spare-room:he-stays-on)}\"Scored Saturday. Thought of the sticky note.\"{/if}"
+    ],
+    "choices": [
+     {
+      "id": "reply",
+      "label": "\"Proud of you, kid.\"",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "He sends back eleven exclamation marks.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 3
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "thumb",
+      "label": "Send a thumbs-up.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "He sends a thumbs-up back. Then a cereal box.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 1
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "where": [
+       "age<=20"
+      ],
+      "order": "youngest"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     },
+     {
+      "slot": "mum",
+      "pick": "mum"
+     }
+    ]
+   }
+  }
+ ]
+}

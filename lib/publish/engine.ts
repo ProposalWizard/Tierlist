@@ -28,6 +28,9 @@ export interface EngineApi {
   /** Where a Facebook Reel has got to after the publish request (optional: without it a Reel counts as posted at once). */
   facebookState?(id: string, space?: Space): Promise<{ phase: "published" | "processing" | "error"; why: string; link: string | null }>;
   stats(p: Platform, id: string, space?: Space): Promise<Record<string, number>>;
+  /** Harry, 28 Nov 2026 (closed beta step 5): told once when a YouTube upload is live and public, to post the
+   *  link in the Knowitball Discord's #youtube (lib/publish/discordVideo.ts). Optional; never stops a post. */
+  youtubeLive?(post: PublishPost, link: string, space?: Space): Promise<void>;
 }
 
 /** Instagram gives up on a container after about an hour; so do we. */
@@ -85,6 +88,8 @@ export async function tick(api: EngineApi, opts: { fresh?: boolean } = {}): Prom
           const out = await api.youtubeUpload(await getVideo(), post.title, caption(p), sp);
           Object.assign(r, { stage: "done", id: out.id, link: out.link, startedAt: now.toISOString(), doneAt: now.toISOString() });
           if (out.privacy === "private") r.error = "Uploaded, but YouTube made it private (the project's YouTube audit is not approved yet).";
+          // Harry, 28 Nov 2026: a public upload → its link in Discord's #youtube. No-op when unset; a failure is ignored.
+          else if (api.youtubeLive && out.link) { try { await api.youtubeLive(post, out.link, sp); } catch { /* Discord is a bonus */ } }
         }
       } catch (e) {
         Object.assign(r, { stage: "failed", error: (e as Error).message.slice(0, 400) });

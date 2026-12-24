@@ -9,12 +9,13 @@
  *  - A reason to fire: each event's trigger reads the career (cond.ts).
  *  - Picked by the caller's seeded roll, so a soak run is repeatable.
  */
+import { companionOf } from "./spine";
 import type { CareerState } from "../types";
 import type { CastSlot, LifeChoice, LifeEvent, LifeMoment, LifeState } from "./types";
 import { EVENTS, eventById } from "./book";
 import { allHold, hasMemory, holds, parsePersonCond, personHolds, type PersonView } from "./cond";
 import { ctxFor, factsOf, squadViews, weekOfMoney, type FactOverride } from "./facts";
-import { freshLife, lifeWeek, meet, noteSquad, peek, ROLE_ID, roleOf, tidy } from "./people";
+import { clubRoleId, clubRoleIdAt, freshLife, lifeWeek, meet, noteSquad, peek, ROLE_ID, roleOf, tidy } from "./people";
 import { fillLine } from "./text";
 import { actionsLeft } from "../week";
 
@@ -31,7 +32,7 @@ export const MOMENT_CHANCE: Record<LifeMoment, number> = {
 const RARITY_W: Record<string, number> = { common: 1, uncommon: 0.6, rare: 0.3, "social-action": 1, "follow-up": 1, callback: 1 };
 
 export interface LiveChoice { id: string; label: string; costText: string[]; locked: string | null; choice: LifeChoice }
-export interface LiveCallback { who: string; line: string }
+export interface LiveCallback { who: string; line: string; /** Job V: whose memory and which (the marks report). */ pid?: string; tag?: string }
 export interface LiveEvent {
   id: string;
   event: LifeEvent;
@@ -42,6 +43,8 @@ export interface LiveEvent {
   choices: LiveChoice[];
   followUp: boolean;
   social: boolean;
+  /** Job V: memories that changed what this screen says (a line, a reply, the beat itself), marks.ts. */
+  payoffs?: import("./marks").Payoff[];
 }
 
 export interface PickOpts {
@@ -98,7 +101,11 @@ function castSlot(c: CareerState, life: LifeState, s: CastSlot, taken: Set<strin
       break;
     }
     case "manager": id = c.manager ? ROLE_ID.manager : null; break;
-    default: id = ROLE_ID[s.pick];
+    // Job W (anchor flavours): whoever is closest to you (spine.ts companionOf); nobody = left empty.
+    case "companion": id = companionOf(c, life, s, taken) || null; break;
+    // A club's people (kit man, physio, legend ...) are the club you are at now's (people.ts).
+    // CastSlot.club (job C2): that club's person instead, e.g. the other side's legend in Europe.
+    default: id = s.club ? clubRoleIdAt(c, life, s.pick, s.club) : clubRoleId(c, life, s.pick);
   }
   if (id && s.pick !== "squad" && s.pick !== "stranger" && s.where?.length) {
     const v = { id, rec: peek(life, id), isNew: false, veteran: false } as PersonView;
@@ -163,14 +170,14 @@ function callbacksFor(c: CareerState, life: LifeState, e: LifeEvent, cast: Recor
         const slot = Object.keys(cast).find((k) => cast[k] === holder)!;
         who = fillLine(`{${slot}.short}`, c, cast, ctx);
         const mAt = life.people[holder].m.find(([t]) => t === tag)?.[1] ?? 0;
-        out.push({ who, line: fillLine(cb.line, c, cast, ctx), at: mAt }); seen.add(cb.line);
+        out.push({ who, line: fillLine(cb.line, c, cast, ctx), at: mAt, pid: holder, tag }); seen.add(cb.line);
         continue;
       }
-      out.push({ who, line: fillLine(cb.line, c, cast, ctx), at }); seen.add(cb.line);
+      out.push({ who, line: fillLine(cb.line, c, cast, ctx), at, pid: holderSlot, tag }); seen.add(cb.line);
     }
   }
   // One memory coming back at a time: the freshest one (two read as a list, not a moment).
-  return out.sort((a, b) => b.at - a.at).slice(0, 1).map(({ who, line }) => ({ who, line }));
+  return out.sort((a, b) => b.at - a.at).slice(0, 1).map(({ who, line, pid, tag }) => ({ who, line, pid, tag }));
 }
 
 export function costText(c: CareerState, cost: LifeChoice["cost"]): string[] {

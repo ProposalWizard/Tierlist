@@ -76,15 +76,11 @@
 .star-skin-glass .sk-flat,
 .star-skin-glass [style*="--sk-card"],
 .star-skin-glass [class*="--sk-card"] {
-  -webkit-backdrop-filter: blur(14px) saturate(1.3);
-  backdrop-filter: blur(14px) saturate(1.3);
 }
 .star-skin-glass [class*="bg-gray-9"],
 .star-skin-glass [class*="bg-gray-8"],
 .star-skin-glass [class*="bg-slate-9"],
 .star-skin-glass [class*="bg-slate-8"] {
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
 }
 
 /* 3. Type: a soft shadow on everything white, so small labels read over sky. */
@@ -102,8 +98,6 @@
   --sk-top-ink: #ffffff;
   --sk-top-soft: rgba(255, 255, 255, .78);
   background: rgba(14, 30, 52, .42) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(1.4);
-  backdrop-filter: blur(18px) saturate(1.4);
   border-bottom: 1px solid rgba(255, 255, 255, .26) !important;
   border-radius: 0 0 20px 20px;
 }
@@ -116,8 +110,6 @@
 /* 5. The bottom bar: frosted glass, rounded top; the active tab a light pane. */
 .star-skin-glass .sk-nav {
   background: rgba(14, 30, 52, .48) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(1.4);
-  backdrop-filter: blur(20px) saturate(1.4);
   border-top: 1px solid rgba(255, 255, 255, .28) !important;
   border-radius: 22px 22px 0 0;
 }
@@ -148,8 +140,6 @@
 .star-skin-glass :is(.bg-\[\#05070d\], .bg-\[\#05080f\]):not([data-sk-tone="calm"], [data-sk-tone="calm"] *) > [aria-hidden].fixed { display: none; }
 .star-skin-glass .kit-card {
   background: var(--sk-card) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(1.3);
-  backdrop-filter: blur(14px) saturate(1.3);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(255, 255, 255, .2), 0 8px 22px -10px rgba(0, 0, 0, .55) !important;
 }
 .star-skin-glass .kit-row { background: rgba(255, 255, 255, .07) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1) !important; }
@@ -157,7 +147,7 @@
 .star-skin-glass .kit-tab { color: rgba(255, 255, 255, .72); }
 .star-skin-glass .kit-tab-on { background: rgba(255, 255, 255, .2) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .34), inset 0 -2px 0 #22e36b !important; }
 .star-skin-glass .kit-input { background: rgba(6, 14, 28, .7) !important; }
-.star-skin-glass .kit-btn-glass { background: rgba(255, 255, 255, .16) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3), 0 6px 14px -10px rgba(0, 0, 0, .7) !important; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.star-skin-glass .kit-btn-glass { background: rgba(255, 255, 255, .16) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3), 0 6px 14px -10px rgba(0, 0, 0, .7) !important;}
 /* The screen title and its kicker on every Screen, not only stadium ones. */
 .star-skin-glass [data-sk-header] > .min-w-0 {
   justify-self: center; padding: 2px 12px 4px; border-radius: 10px;
@@ -169,8 +159,6 @@
    club-colour wash (Arsenal's red turned the Settings card dark red). */
 .star-skin-glass [data-club-card] {
   background: var(--sk-card) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(1.3);
-  backdrop-filter: blur(14px) saturate(1.3);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(255, 255, 255, .2), 0 8px 22px -10px rgba(0, 0, 0, .55) !important;
 }
 /* 10. The empty trophy shelves: light glass, not black holes. */
@@ -178,4 +166,18 @@
   background: rgba(255, 255, 255, .08) !important;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), inset 0 -3px 0 rgba(255, 255, 255, .14) !important;
   border-radius: 10px;
+}
+
+/* 9. NO LIVE BLUR, anywhere in the glass skin (Mikey, 1 Dec 2026: the blur made
+   his laptop lag; "same design but without that"). A blur behind a panel is
+   redone on every frame the game moves under it. The phone app has had this rule
+   since 13 Nov 2026 (app/globals.css, body[data-kib-app]); this is the website's
+   version, for the career game's glass look only. It is !important so it also
+   beats the few inline backdropFilter styles on buttons and bars. The stadium
+   behind the panels is already blurred in the picture itself (baked, 19 Nov
+   2026), so panels look the same: they keep their dark see-through tint. */
+.star-skin-glass,
+.star-skin-glass * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }

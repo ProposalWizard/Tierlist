@@ -11,11 +11,13 @@
 import type { CareerState } from "../types";
 import type { ArcOutcome, ArcPromiseDef, LifeEvent, PromiseRun } from "./types";
 import { arcById } from "./arcBook";
+import { runIn } from "./arcPack";
 import { cloneLife, lifeOf, type LiveEvent } from "./director";
 import { chooseOption, type LifeChange } from "./resolve";
 import { ctxFor, factsOf } from "./facts";
 import { lifeWeek } from "./people";
 import { fillLine } from "./text";
+import { withSnub } from "./snubs";
 
 export const MAX_OPEN_PROMISES = 6;
 const KEEP_CLOSED = 20;
@@ -44,9 +46,10 @@ export function makePromise(c: CareerState, arcId: string, id: string, cast: Rec
 }
 
 /** Play a kept or broken outcome on the promise's people. */
-function play(c: CareerState, arcId: string, o: ArcOutcome | undefined, rng: () => number): { career: CareerState; text: string; changes: LifeChange[] } {
+function play(c: CareerState, arcId: string, o0: ArcOutcome | undefined, rng: () => number): { career: CareerState; text: string; changes: LifeChange[] } {
+  const o = o0 && withSnub(o0, lifeOf(c), runIn(lifeOf(c), arcId)?.cast ?? {});
   if (!o || (!o.npc?.length && !o.remember?.length && !o.effects)) return { career: c, text: o?.text ?? "", changes: [] };
-  const cast = lifeOf(c).arcs?.[arcId]?.cast ?? {};
+  const cast = runIn(lifeOf(c), arcId)?.cast ?? {};
   const live: LiveEvent = {
     id: `${arcId}-promise`, event: { id: `${arcId}-promise`, title: "", category: "promise", place: "home", size: "small", rarity: "follow-up", template: "text-thread", trigger: { when: ["followUp"] }, cast: [], setup: [], choices: [], callbacks: [] } as LifeEvent,
     moment: "followUp", cast, lines: [], callbacks: [], followUp: true, social: false,
@@ -60,7 +63,9 @@ function close(c: CareerState, arcId: string, id: string, st: "kept" | "broken")
   const life = cloneLife(lifeOf(c));
   const now = lifeWeek(c);
   let done = false;
-  life.promises = (life.promises ?? []).map((p) => (!done && p.id === id && p.arc === arcId && p.st === "open" ? ((done = true), { ...p, st, end: now }) : p));
+  // `end` before `r` (the reminder flag), the order a save loads back in (migrate.ts), so a career saved
+  // again reads back exactly the same (tests/star/lifeSaveFixture.mts).
+  life.promises = (life.promises ?? []).map((p) => (!done && p.id === id && p.arc === arcId && p.st === "open" ? ((done = true), (({ r, ...o }) => ({ ...o, st, end: now, ...(r ? { r } : {}) }))(p)) : p));
   const open = life.promises.filter((p) => p.st === "open");
   const closed = life.promises.filter((p) => p.st !== "open").slice(-KEEP_CLOSED);
   life.promises = [...open, ...closed];

@@ -11,8 +11,9 @@
  * Chrome on Android and computers), else a WebM (VP9, then VP8). A browser
  * with no encoder at all gets null, and the post keeps its still picture.
  */
-import { ArrayBufferTarget as Mp4Target, Muxer as Mp4Muxer } from "mp4-muxer";
-import { ArrayBufferTarget as WebmTarget, Muxer as WebmMuxer } from "webm-muxer";
+// The two muxers (58 KB) load only when a video is actually made (lag plan K4, 28 Nov 2026).
+import type { ArrayBufferTarget as Mp4Target } from "mp4-muxer";
+import type { ArrayBufferTarget as WebmTarget } from "webm-muxer";
 import { editFrameCount, editDuration, type Edit } from "./edit";
 import { drawEditFrame, prepareClipSprites, type ClipCredit } from "./render";
 
@@ -135,18 +136,20 @@ export async function encodeEdit(
   const aChoice = audio ? await pickAudio(choice.container, audio.sampleRate, audio.numberOfChannels) : null;
   const aCfg = audio && aChoice ? { sampleRate: audio.sampleRate, numberOfChannels: audio.numberOfChannels } : null;
 
-  const mp4 = choice.container === "mp4"
-    ? new Mp4Muxer({
-      target: new Mp4Target(),
+  const M4 = choice.container === "mp4" ? await import("mp4-muxer") : null;
+  const MW = choice.container === "webm" ? await import("webm-muxer") : null;
+  const mp4 = M4
+    ? new M4.Muxer({
+      target: new M4.ArrayBufferTarget(),
       video: { codec: "avc", width: w, height: h, frameRate: fps },
       ...(aCfg ? { audio: { codec: aChoice!.mux as "aac" | "opus", ...aCfg } } : {}),
       fastStart: "in-memory",
       firstTimestampBehavior: "offset",
     })
     : null;
-  const webm = choice.container === "webm"
-    ? new WebmMuxer({
-      target: new WebmTarget(),
+  const webm = MW
+    ? new MW.Muxer({
+      target: new MW.ArrayBufferTarget(),
       video: { codec: choice.muxCodec, width: w, height: h, frameRate: fps },
       ...(aCfg ? { audio: { codec: "A_OPUS", ...aCfg } } : {}),
       firstTimestampBehavior: "offset",

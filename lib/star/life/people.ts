@@ -15,6 +15,7 @@ import type { LifeMemory, LifePerson, LifeState } from "./types";
 import { PEOPLE_CAP, PERSON_MEMORY_CAP } from "./types";
 import { scaledChange } from "../relationships";
 import { poolPerson, type PoolPerson } from "./pool";
+import { CLUB_NAME_BY_SLUG } from "./unlocks";
 
 // ── Who is who ──────────────────────────────────────────────────────────
 
@@ -31,7 +32,99 @@ export const ROLE_ID: Record<Exclude<LifeRole, "teammate">, string> = {
 const ID_ROLE = new Map(Object.entries(ROLE_ID).map(([r, id]) => [id, r as LifeRole]));
 
 export function roleOf(id: string): LifeRole {
-  return ID_ROLE.get(id) ?? "teammate";
+  return ID_ROLE.get(id) ?? (id.includes("@") ? ID_ROLE.get(id.slice(0, id.indexOf("@"))) : undefined) ?? "teammate";
+}
+
+// ── Club people (Harry, 28 Nov 2026: "yes make legends and kit men per club") ──
+//
+// The club's own people belong to a CLUB, not to the career. Your career's first club (`life.home`,
+// set at the first story moment of a book with tiers) keeps the plain ids ("staff:kitman"), so an old
+// save and its open stories read exactly as before. Any other club's person is "staff:kitman@ab12"
+// (the club's code), picked from the pool by the career and the club (pool.ts) and pinned in
+// `life.cpool` the first time a story casts him. A story already open keeps the person it cast, so
+// your old club's kit man can still ring you. Rejoin a club and its people are the ones you left.
+export const CLUB_ROLES: LifeRole[] = ["kitman", "groundsman", "physio", "canteen", "coach", "chairman", "legend"];
+
+/** A club's 4-letter code in a person's id. */
+export function clubCode(club: string): string {
+  let h = 2166136261;
+  for (let i = 0; i < club.length; i++) h = Math.imul(h ^ club.charCodeAt(i), 16777619) >>> 0;
+  return (h % 36 ** 4).toString(36).padStart(4, "0");
+}
+
+/** The club code in an id ("" for a plain id: the career's first club, or a role that is not a club's). */
+export const clubOfId = (id: string): string => (id.includes("@") ? id.slice(id.indexOf("@") + 1) : "");
+
+/** Who holds a club role at the club you are at now (a plain id for any other role). */
+export function clubRoleId(c: Pick<CareerState, "player">, life: Pick<LifeState, "home"> | undefined, role: Exclude<LifeRole, "teammate">): string {
+  const base = ROLE_ID[role];
+  if (!CLUB_ROLES.includes(role) || !life?.home || life.home === c.player.club) return base;
+  return `${base}@${clubCode(c.player.club)}`;
+}
+
+/** Who holds a club role at a NAMED club (a slug), not yours: the other side's legend on a European
+ *  night (CastSlot.club, job C2). Your own club (or an unknown slug, or a role that is not a club's)
+ *  reads as clubRoleId. */
+export function clubRoleIdAt(c: Pick<CareerState, "player">, life: Pick<LifeState, "home"> | undefined, role: Exclude<LifeRole, "teammate">, slug: string): string {
+  // "first": your first club's person (the plain id), wherever you are now: the kit man from your
+  // first club, years on.
+  if (slug === "first" && CLUB_ROLES.includes(role)) return ROLE_ID[role];
+  const name = CLUB_NAME_BY_SLUG.get(slug);
+  if (!CLUB_ROLES.includes(role) || !name || name === c.player.club) return clubRoleId(c, life, role);
+  if (name === (life?.home ?? c.player.club)) return ROLE_ID[role];
+  return `${ROLE_ID[role]}@${clubCode(name)}`;
+}
+
+/** Is this one of a club's people from a club you are not at now ("your old club's kit man")? */
+export function fromOldClub(c: CareerState, id: string): boolean {
+  if (!CLUB_ROLES.includes(roleOf(id))) return false;
+  const life = c.life;
+  if (!life?.home) return false;
+  const now = life.home === c.player.club ? "" : clubCode(c.player.club);
+  return clubOfId(id) !== now;
+}
+
+/** The club a club person works at, by name: your first club for a plain id, else the club whose code
+ *  is in the id, found among the clubs of your career (seasons played, stories started). Null = not one
+ *  of a club's people, or a club this career no longer knows. */
+export function clubNameOf(c: CareerState, id: string): string | null {
+  if (!CLUB_ROLES.includes(roleOf(id))) return null;
+  const code = clubOfId(id);
+  if (!code) return c.life?.home ?? c.player.club;
+  const known = [c.player.club, ...(c.seasonHistory ?? []).map((r) => r.club), ...Object.values(c.life?.arcs ?? {}).map((a) => a.club)];
+  return known.find((club) => !!club && clubCode(club) === code) ?? null;
+}
+
+/** Can this person still reach you (ring, text): a story he is in that has not ended, a promise to him
+ *  still open, or a text he still owes you (a scrapbook echo). */
+export function canStillRing(c: CareerState, id: string): boolean {
+  const life = c.life;
+  if (!life) return false;
+  if (Object.values(life.arcs ?? {}).some((a) => !a.done && Object.values(a.cast).includes(id))) return true;
+  if ((life.promises ?? []).some((p) => p.st === "open" && p.to === id)) return true;
+  return (life.ech ?? []).some((e) => e[1] === id);
+}
+
+/** The club people for the People page (Harry, 28 Nov 2026: after a transfer it still listed the first
+ *  club's staff). `now`: the club you are at now's staff (the manager, its physio and kit man, the rest
+ *  once met). `old`: people from clubs you have left who can still ring you, by club. */
+export function clubPeopleLists(c: CareerState): { now: string[]; legend: string | null; old: { club: string; ids: string[] }[] } {
+  const life = c.life;
+  const met = (id: string) => !!life?.people[id];
+  const at = (role: Exclude<LifeRole, "teammate">) => clubRoleId(c, life, role);
+  const now = [c.manager ? ROLE_ID.manager : null, at("physio"), at("kitman"), ...(["coach", "groundsman", "canteen", "chairman"] as const).map(at).filter(met)]
+    .filter((x): x is string => !!x);
+  const legend = met(at("legend")) ? at("legend") : null;
+  const byClub = new Map<string, string[]>();
+  // everyone you have met, and anyone a story still has a part for (a story can cast a man before you meet him)
+  const all = [...Object.keys(life?.people ?? {}), ...Object.values(life?.arcs ?? {}).filter((a) => !a.done).flatMap((a) => Object.values(a.cast))];
+  const ids = all.filter((id, i) => all.indexOf(id) === i);
+  for (const id of ids) {
+    if (!id || !fromOldClub(c, id) || !canStillRing(c, id)) continue;
+    const club = clubNameOf(c, id) ?? "An old club";
+    byClub.set(club, [...(byClub.get(club) ?? []), id]);
+  }
+  return { now, legend, old: Array.from(byClub.entries(), ([club, ids]) => ({ club, ids })) };
 }
 
 /** Where each person stands on the day you meet them. */
@@ -62,7 +155,7 @@ export const ROLE_TITLE: Record<LifeRole, string> = {
 };
 
 const FIRST_M = ["Gary", "Steve", "Danny", "Rob", "Kev", "Tony", "Mark", "Lee", "Paul", "Dean", "Craig", "Neil"];
-const FIRST_F = ["Sarah", "Jo", "Helen", "Amy", "Claire", "Nadia", "Priya", "Lucy"];
+export const FIRST_F = ["Sarah", "Jo", "Helen", "Amy", "Claire", "Nadia", "Priya", "Lucy"];
 /** Surnames a generated squad never uses (squadData.ts), so the agent is never "Moreno" next to a Moreno at left back. */
 const SURNAMES = ["Hartley", "Brennan", "Ashworth", "Pike", "Dunmore", "Lomax", "Collier", "Prentice", "Whitlock", "Fairbrother", "Sefton", "Kettering"];
 /** Invented papers (never a real outlet). */
@@ -72,7 +165,7 @@ export const SPONSOR_BRAND = "Halden";
 /** More names for the story people, so the canteen and the groundsman never share a surname. */
 const SURNAMES_2 = ["Rowntree", "Gilmour", "Okafor", "Varley", "Quigley", "Thwaite", "Mensah", "Doherty", "Pickering", "Sowerby", "Callaghan", "Ibbotson", "Marsh", "Kowalski", "Haworth", "Bairstow"];
 const FIRST_OLD = ["Ron", "Alan", "Brian", "Frank", "Terry", "Derek", "Keith", "Malcolm"];
-const FIRST_KID = ["Maisie", "Ellie", "Ruby", "Isla", "Poppy", "Freya"];
+export const FIRST_KID = ["Maisie", "Ellie", "Ruby", "Isla", "Poppy", "Freya"];
 
 function hash(s: string): number {
   let h = 5381;
@@ -97,12 +190,15 @@ export interface PersonInfo {
 export function personInfo(c: CareerState, id: string): PersonInfo | null {
   const role = roleOf(id);
   const sur = c.player.lastName || "Smith";
-  const seed = hash(`${c.player.firstName}|${c.player.lastName}|${c.player.startYear}`);
+  // Another club's person (club people): the same names, shuffled by the club too.
+  const code = clubOfId(id);
+  const seed = (hash(`${c.player.firstName}|${c.player.lastName}|${c.player.startYear}`) + (code ? hash(code) : 0)) >>> 0;
   const pick = <T,>(a: T[], k: string) => a[(seed + hash(k)) % a.length];
   // The story people take consecutive names from one shuffle, so two of them never share one.
   const nth = <T,>(a: T[], n: number) => a[(seed + n) % a.length];
-  // A role with a pool: the one person this career keeps for it (Den is one kit man of four).
-  const pp = role === "teammate" || role === "manager" ? null : poolPerson(c, role);
+  // A role with a pool: the one person this career keeps for it (Den is one kit man of four), or,
+  // for a club's people, the one this club has (pool.ts).
+  const pp = role === "teammate" || role === "manager" ? null : poolPerson(c, role, code);
   if (pp) return { id, role, name: `${pp.first} ${pp.last}`, short: pp.short ?? pp.first, pool: pp, outlet: role === "reporter" ? OUTLETS.reporter : undefined };
   switch (role) {
     case "teammate": {
@@ -235,15 +331,19 @@ export function tidy(life: LifeState, c: CareerState, now: number): void {
   const live = new Set<string>();
   for (const run of Object.values(life.arcs ?? {})) if (!run.done || Object.keys(run.s).length) for (const id of Object.values(run.cast)) if (id) live.add(id);
   for (const pr of life.promises ?? []) if (pr.st === "open") live.add(pr.to);
+  // Job W (rule 7): pinned people (a spine story's) are never forgotten and not counted in the cap.
+  const pinned = new Set(life.pin ?? []);
   for (const [id, p] of Object.entries(life.people)) {
     p.m = fade(p.m, now);
-    if (roleOf(id) !== "teammate" || inSquad.has(id) || live.has(id)) continue;
+    if (inSquad.has(id) || live.has(id) || pinned.has(id)) continue;
+    // A team-mate who has left, or one of an old club's people (club people), is forgotten unless the feeling was strong.
+    if (roleOf(id) !== "teammate" && !fromOldClub(c, id)) continue;
     const strong = (p.b >= 50 || p.g >= 40) && p.m.some(([, , s]) => s >= 2);
     if (!strong) delete life.people[id];
   }
   life.squad = fade(life.squad, now);
   life.self = fade(life.self, now);
-  const ids = Object.keys(life.people);
+  const ids = Object.keys(life.people).filter((id) => !pinned.has(id));
   if (ids.length > PEOPLE_CAP) {
     const score = (id: string) => {
       const p = life.people[id];

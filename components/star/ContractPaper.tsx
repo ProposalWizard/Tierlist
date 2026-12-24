@@ -1,10 +1,14 @@
 "use client";
 
 /**
- * YOUR CONTRACT, ON PAPER (Mikey, 22 Oct 2026: "the paper version, approved").
- * The Stats page's Contract tab: the same cream sheet you signed at the desk
- * (SigningScene.tsx), with the club's crest, every term, the clauses, and both
- * signatures. Same numbers and the same "Propose renewal" button as before.
+ * YOUR CONTRACT, IN THE LEAGUE PAGE'S LOOK (Mikey, 1 Dec 2026: "for contract,
+ * switch to the concept"). It was the cream paper sheet you signed at the desk
+ * (22 Oct 2026); the paper is frozen in legacy-ui-2026-12/ContractPaper.tsx
+ * (lib/star/screenLooks.ts brings the whole Stats page back to it).
+ *
+ * Now: glass panels like the League's tables. Every term is a row (Seasons
+ * left is the lit one), the clauses are a panel, both signatures stay at the
+ * bottom, and the same "Propose renewal" button is under it.
  */
 import type { CareerState } from "@/lib/star/types";
 import { clauseSummary } from "@/lib/star/contracts";
@@ -12,14 +16,12 @@ import { divisionOf, leagueNameFor } from "@/lib/star/calendar";
 import { kitsOf } from "@/lib/star/kits";
 import { formatMoney, MONEY_SIGN } from "@/lib/star/money";
 import ClubBadge from "./ClubBadge";
-import { PressButton } from "./ui";
+import { ClubCard, PressButton, useClubTheme } from "./ui";
+import { CardTitle, youRowStyle } from "./screenKit";
 import { SIGNATURE_D } from "./TrialReward";
 
-const INK = "#1b140a";
-const SOFT = "#6b5630";
-const RULE = "rgba(59,47,28,.2)";
-
 export default function ContractPaper({ career, onRenew }: { career: CareerState; onRenew: () => void }) {
+  const { glow } = useClubTheme(career);
   const c = career.contract;
   const kit = kitsOf(c.club).home;
   const clauses = clauseSummary(c);
@@ -34,57 +36,57 @@ export default function ContractPaper({ career, onRenew }: { career: CareerState
     ["Assist bonus", `${MONEY_SIGN}${formatMoney(c.assistBonus)}`],
   ];
   return (
-    <div data-contract-paper>
-      <div
-        className="relative mx-auto mt-1 px-4 pb-4 pt-3 font-serif"
-        style={{ color: INK, background: "linear-gradient(180deg,#fbf8f0,#efe9da)", borderRadius: 4, boxShadow: "0 14px 26px -12px rgba(0,0,0,.8), inset 0 0 0 1px rgba(160,120,40,.35)" }}
-      >
-        <div className="text-center text-[9px] font-bold uppercase tracking-[0.3em] text-[#8a6a23]">Professional contract</div>
-        <div className="mt-1.5 flex items-center justify-center gap-2">
-          <ClubBadge club={c.club} kit={kit} size={30} />
-          <span className="truncate text-[22px] font-black leading-none">{c.club}</span>
+    <div data-contract-paper className="space-y-2">
+      <ClubCard glow={glow} className="overflow-hidden">
+        <div className="flex items-center gap-2.5 border-b border-white/10 bg-black/20 px-3 py-2.5">
+          <ClubBadge club={c.club} kit={kit} size={34} />
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-[17px] font-black leading-tight text-white">{c.club}</div>
+            <div className="truncate text-[10.5px] font-bold text-white/65">Professional contract · {playerName}</div>
+          </div>
         </div>
-        <div className="mt-1 text-center text-[11px] italic" style={{ color: SOFT }}>between the club and {playerName}</div>
-
-        <div className="mt-3 space-y-1">
-          {terms.map(([label, value]) => (
-            <div key={label} className="flex items-baseline justify-between gap-2 pb-0.5" style={{ borderBottom: `1px solid ${RULE}` }}>
-              <span className="text-[10px] font-bold uppercase tracking-wide" style={{ color: SOFT }}>{label}</span>
-              <span className="truncate text-[14px] font-black tabular-nums">{value}</span>
+        {terms.map(([label, value], i) => {
+          const lit = label === "Seasons left";
+          return (
+            <div key={label} className={`flex items-center justify-between gap-2 px-3 py-2 ${lit ? "rounded-md" : i % 2 === 0 ? "bg-white/[0.035]" : ""}`} style={lit ? youRowStyle(glow) : undefined}>
+              <span className="text-[10px] font-black uppercase tracking-wider text-white/65">{label}</span>
+              <span className={`truncate text-[14px] font-black tabular-nums ${value.startsWith(MONEY_SIGN) ? "text-yellow-200" : "text-white"}`}>{value}</span>
             </div>
-          ))}
-        </div>
+          );
+        })}
+      </ClubCard>
 
-        <div className="mt-3 text-[9px] font-bold uppercase tracking-[0.2em] text-[#8a6a23]">Clauses</div>
+      <ClubCard glow={glow} className="p-2.5">
+        <CardTitle tone="text-amber-300" className="mb-1.5">Clauses</CardTitle>
         {clauses.length > 0 ? (
-          <ol className="mt-1 space-y-1">
+          <ol className="space-y-1.5">
             {clauses.map((cl, i) => (
-              <li key={cl.label} className="text-[12px] leading-snug">
-                <span className="font-black">{i + 1}. {cl.label}.</span> {cl.detail}
+              <li key={cl.label} className="text-[12px] leading-snug text-white/90">
+                <span className="font-black text-white">{i + 1}. {cl.label}.</span> {cl.detail}
               </li>
             ))}
           </ol>
         ) : (
-          <div className="mt-1 text-[12px] italic" style={{ color: SOFT }}>No clauses in this one. Ask for some at the next renewal.</div>
+          <div className="text-[12px] font-bold text-white/75">No clauses in this one. Ask for some at the next renewal.</div>
         )}
+      </ClubCard>
 
-        {/* Both signatures: the club's in blue ink, yours in black. */}
-        <div className="mt-4 grid grid-cols-2 gap-4">
-          <div>
-            <svg viewBox="0 0 300 60" className="h-[24px] w-full" aria-hidden>
-              <path d="M10 40 C 30 10, 50 50, 70 26 S 110 18, 130 36 S 170 44, 200 22 S 250 30, 290 26" fill="none" stroke="#1e3a8a" strokeWidth="5" strokeLinecap="round" />
-            </svg>
-            <div className="truncate border-t pt-0.5 text-[8.5px] font-bold uppercase tracking-wide" style={{ borderColor: "rgba(59,47,28,.7)", color: SOFT }}>For {c.club}</div>
-          </div>
-          <div>
-            <svg viewBox="0 0 300 60" className="h-[24px] w-full" aria-hidden>
-              <path d={SIGNATURE_D} fill="none" stroke="#0f172a" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            <div className="truncate border-t pt-0.5 text-[8.5px] font-bold uppercase tracking-wide" style={{ borderColor: "rgba(59,47,28,.7)", color: SOFT }}>{playerName}</div>
-          </div>
+      {/* Both signatures: the club's in blue ink, yours in white. */}
+      <ClubCard glow={glow} className="grid grid-cols-2 gap-4 p-2.5">
+        <div>
+          <svg viewBox="0 0 300 60" className="h-[26px] w-full" aria-hidden>
+            <path d="M10 40 C 30 10, 50 50, 70 26 S 110 18, 130 36 S 170 44, 200 22 S 250 30, 290 26" fill="none" stroke="#93c5fd" strokeWidth="5" strokeLinecap="round" />
+          </svg>
+          <div className="truncate border-t border-white/30 pt-0.5 text-[8.5px] font-black uppercase tracking-wide text-white/65">For {c.club}</div>
         </div>
-      </div>
-      <PressButton variant="primary" onClick={onRenew} className="mt-3 w-full">Propose renewal</PressButton>
+        <div>
+          <svg viewBox="0 0 300 60" className="h-[26px] w-full" aria-hidden>
+            <path d={SIGNATURE_D} fill="none" stroke="#f8fafc" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          <div className="truncate border-t border-white/30 pt-0.5 text-[8.5px] font-black uppercase tracking-wide text-white/65">{playerName}</div>
+        </div>
+      </ClubCard>
+      <PressButton variant="primary" onClick={onRenew} className="mt-1 w-full">Propose renewal</PressButton>
     </div>
   );
 }

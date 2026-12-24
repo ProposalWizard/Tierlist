@@ -1,0 +1,651 @@
+{
+ "id": "arc-the-clock",
+ "title": "The clock",
+ "owner": "host",
+ "summary": "A European night in Munich. Their old sweeper sets everyone's watch by the stadium clock, yours included, and tells you about the four minutes that cost him his last game. Then you have to be on time. Seasons on, the old clock comes down.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "the other club's legend",
+   "manager"
+  ],
+  "tone": [
+   "funny",
+   "warm"
+  ]
+ },
+ "start": {
+  "chance": 0.4,
+  "careers": 0.25,
+  "tier": "rare",
+  "stage": "peak",
+  "when": [
+   "europe",
+   "opponent:fc-bayern-munchen"
+  ]
+ },
+ "shape": {
+  "kind": "big-day"
+ },
+ "cast": [
+  {
+   "slot": "host",
+   "pick": "legend",
+   "club": "fc-bayern-munchen"
+  },
+  {
+   "slot": "manager",
+   "pick": "manager"
+  }
+ ],
+ "vars": {
+  "watch": "none",
+  "late": 0
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "on-time",
+   "title": "On time",
+   "text": "The minute hand from a stadium clock in Germany hangs over your front door. You've been early ever since."
+  },
+  {
+   "id": "four-minutes",
+   "title": "Four minutes",
+   "text": "You missed the coach after you'd sworn you wouldn't. The minute hand hangs over your door anyway."
+  },
+  {
+   "id": "your-own-time",
+   "title": "Your own time",
+   "text": "You kept your watch two minutes slow. The minute hand he sent is in your garage, behind the mower."
+  }
+ ],
+ "promises": {
+  "p-early": {
+   "id": "p-early",
+   "to": "host",
+   "text": "Be first on the coach, by {host.short}'s clock",
+   "due": {
+    "weeks": [
+     1,
+     4
+    ]
+   },
+   "keptBy": {
+    "beat": "ck-2-coach",
+    "ends": [
+     "early"
+    ]
+   },
+   "dueText": "The next away day",
+   "kept": {
+    "text": "You said you'd be first on the coach, and you were.",
+    "npc": [
+     {
+      "slot": "host",
+      "bond": 4,
+      "respect": 4
+     }
+    ],
+    "effects": {
+     "boss": 2
+    }
+   },
+   "broken": {
+    "text": "You told a man in Germany you'd be first on the coach.",
+    "npc": [
+     {
+      "slot": "host",
+      "bond": -6,
+      "respect": -6
+     }
+    ],
+    "remember": [
+     {
+      "slot": "host",
+      "tag": "broke-the-clock-promise",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "ck-1-pretzels",
+   "title": "Two minutes slow",
+   "n": 1,
+   "event": {
+    "id": "arc-ck-1-pretzels",
+    "title": "Two minutes slow",
+    "category": "club",
+    "place": "away:hotel",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "host",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Breakfast at the team hotel. Every table has a basket of pretzels on it with a card: from the home side, with their compliments. A tall man in a grey coat is standing by the coffee, looking at his watch, then at yours.",
+     "{if ended(arc-the-first-wage:the-watch)}It's the watch from your first wage. It lived in a drawer for years. You got it out for this trip.{/if}"
+    ],
+    "talk": {
+     "start": "n1",
+     "nodes": {
+      "n1": {
+       "who": "host",
+       "say": [
+        "\"{host.name}. I played sweeper here, eleven years. Forgive me. Your watch is two minutes slow. We set ours by the stadium clock. Everybody here does. The trams do.\""
+       ],
+       "replies": [
+        {
+         "id": "set",
+         "label": "\"Go on, then. Set it.\"",
+         "tone": "humble",
+         "goto": "n2"
+        },
+        {
+         "id": "fine",
+         "label": "\"Mine's fine, ta.\"",
+         "tone": "cold",
+         "end": "slow"
+        },
+        {
+         "id": "why",
+         "label": "\"Two minutes. Does it matter?\"",
+         "tone": "honest",
+         "goto": "n3"
+        }
+       ]
+      },
+      "n3": {
+       "who": "host",
+       "say": [
+        "\"My last game was against an English club. Their coach was four minutes late to the ground. We let them warm up. We conceded in the fourth minute.\" He shrugs. \"I am not a superstitious man.\""
+       ],
+       "replies": [
+        {
+         "id": "set3",
+         "label": "\"Set it. I'll be early from now on.\"",
+         "tone": "humble",
+         "end": "set",
+         "promise": "p-early"
+        },
+        {
+         "id": "laugh",
+         "label": "\"So it's our fault, then?\"",
+         "tone": "confident",
+         "end": "slow"
+        }
+       ]
+      },
+      "n2": {
+       "who": "host",
+       "say": [
+        "He takes your wrist like a doctor and winds it on. \"There. Now you are on time with us. The question is if you stay on time.\""
+       ],
+       "replies": [
+        {
+         "id": "promise",
+         "label": "\"I'll be first on the bus for a month. Watch.\"",
+         "tone": "confident",
+         "end": "set",
+         "promise": "p-early"
+        },
+        {
+         "id": "thanks",
+         "label": "\"Thanks. I'll try.\"",
+         "tone": "calm",
+         "end": "set"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "set": [
+       {
+        "text": "\"Good.\" He takes a pretzel for the road and is gone at exactly half past, by the clock on the wall.",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "set-my-watch",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "watch": "set"
+         }
+        },
+        "unlock": "europe-night-hotel"
+       }
+      ],
+      "slow": [
+       {
+        "text": "\"Of course. Two minutes.\" He says \"two minutes\" the way a doctor says \"a small lump\".",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": -3,
+          "respect": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "kept-his-watch-slow",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "watch": "slow"
+         }
+        },
+        "unlock": "europe-night-hotel"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "host",
+      "pick": "legend",
+      "club": "fc-bayern-munchen"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ]
+   },
+   "hint": "A man at breakfast wants to know the time"
+  },
+  {
+   "id": "ck-2-coach",
+   "title": "Four minutes",
+   "after": {
+    "beat": "ck-1-pretzels",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "n": 2,
+   "event": {
+    "id": "arc-ck-2-coach",
+    "title": "Four minutes",
+    "category": "club",
+    "place": "compound:car-park",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "manager",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Back home, an away day. The coach leaves the training ground at eight. Not two minutes past. The gaffer has said so twice.",
+     "{if arc.watch=='set'}Your watch, set by a stadium clock in Germany, says 7:41. You're in the car park. You're the first one there.{/if}",
+     "{if !arc.watch=='set'}Your watch says 7:58. Your watch is two minutes slow. You're at the lights by the garage.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "early",
+      "label": "Get on, sit at the front, and wait.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "arc.watch=='set'",
+        "text": "The gaffer gets on at 7:55 and finds you there with a coffee. He looks at you like you're someone else.",
+        "effects": {
+         "boss": 5
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "first-on-the-coach",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "late": 0
+         }
+        },
+        "cutscene": "cs-car-park"
+       },
+       {
+        "text": "You run the last bit with your wash bag. The doors are shutting. The gaffer holds them, and says nothing, which is worse.",
+        "effects": {
+         "boss": -2
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "late": 1
+         }
+        },
+        "cutscene": "cs-car-park"
+       }
+      ]
+     },
+     {
+      "id": "amber",
+      "label": "Put your foot down through the amber.",
+      "tone": "reckless",
+      "outcomes": [
+       {
+        "text": "You make it at 7:59 with your heart going. The lads clap you down the aisle. The gaffer doesn't.",
+        "effects": {
+         "boss": -1,
+         "team": 2
+        },
+        "arc": {
+         "set": {
+          "late": 1
+         }
+        },
+        "cutscene": "cs-car-park"
+       }
+      ]
+     },
+     {
+      "id": "ring",
+      "label": "Ring the kit man: tell them to go without you.",
+      "tone": "honest",
+      "outcomes": [
+       {
+        "text": "They go without you. You drive up on your own and sit on the bench in a tracksuit with your car keys in your pocket.",
+        "effects": {
+         "boss": -6
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -4,
+          "respect": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "missed-the-coach",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "late": 2
+         }
+        },
+        "promiseBroken": [
+         "p-early"
+        ],
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "host",
+      "pick": "legend",
+      "club": "fc-bayern-munchen"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ]
+   },
+   "hint": "The coach leaves at eight"
+  },
+  {
+   "id": "ck-3-clock",
+   "title": "The stadium clock",
+   "after": {
+    "beat": "ck-2-coach",
+    "seasons": [
+     1,
+     2
+    ]
+   },
+   "n": 3,
+   "event": {
+    "id": "arc-ck-3-clock",
+    "title": "The stadium clock",
+    "category": "club",
+    "place": "home",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "text-thread",
+    "screen": "card",
+    "speaker": "host",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "A parcel with German stamps. Inside, wrapped in a club scarf, is one of the old hands from the stadium clock, the minute hand, longer than your arm. They have put a new clock up.",
+     "The note says: \"{if arc.late==0}You were early. I heard. Keep this.{/if}{if arc.late==1}Nearly. Keep this, and do better.{/if}{if arc.late==2}They left without you. I heard. Keep this anyway.{/if} {host.signoff}\""
+    ],
+    "choices": [
+     {
+      "id": "hall",
+      "label": "Hang it in the hall, above the door.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.late==0",
+        "text": "It points at the door. Nobody in your house is late again. Your manager hears about it and tells the story in a team meeting.",
+        "effects": {
+         "boss": 6,
+         "reputation": 3
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 10,
+          "respect": 6
+         },
+         {
+          "slot": "manager",
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "kept-the-minute-hand",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "on-time"
+        },
+        "book": "set-by-the-stadium-clock"
+       },
+       {
+        "if": "arc.late==1",
+        "text": "It points at the door. You set your watch by it every Monday, two minutes fast, to be safe.",
+        "effects": {
+         "boss": 3
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 6,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "kept-the-minute-hand",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "on-time"
+        },
+        "book": {
+         "tag": "set-by-the-stadium-clock",
+         "strength": 2
+        }
+       },
+       {
+        "text": "It hangs over the door you once walked out of late. The kit man asks what it is. \"A reminder,\" you say.",
+        "effects": {
+         "boss": 2
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 4
+         },
+         {
+          "slot": "manager",
+          "bond": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "kept-the-minute-hand",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "four-minutes"
+        }
+       }
+      ]
+     },
+     {
+      "id": "drawer",
+      "label": "It's a bit big. Put it in the garage.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "if": "arc.watch=='slow'",
+        "text": "It goes behind the mower. When he writes again you can't say where it is.",
+        "effects": {
+         "reputation": -2
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "put-my-clock-in-the-garage",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "your-own-time"
+        },
+        "book": {
+         "tag": "clock-hand-in-garage",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "host",
+          "line": "\"I hear you were late to the ground on Saturday. Two minutes, I would guess. {host.signoff}\""
+         }
+        }
+       },
+       {
+        "text": "It goes in the garage, behind the mower. One day, you tell yourself.",
+        "effects": {
+         "reputation": -1
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "put-my-clock-in-the-garage",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "your-own-time"
+        },
+        "book": {
+         "tag": "clock-hand-in-garage",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "host",
+          "line": "\"I hear you were late to the ground on Saturday. Two minutes, I would guess. {host.signoff}\""
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "host",
+      "pick": "legend",
+      "club": "fc-bayern-munchen"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ]
+   },
+   "hint": "Seasons later, a parcel from Germany",
+   "look": {
+    "chip": "Seasons later"
+   }
+  }
+ ]
+}

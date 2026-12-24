@@ -105,6 +105,11 @@ export const DATA_CREDITS: readonly DataCredit[] = [
   },
   // ── 3D models, textures and motion ──
   {
+    id: "openstreetmap", source: "OpenStreetMap", licence: "ODbL 1.0", use: "art",
+    line: "Streets, buildings, fields and trees of the 3D neighbourhood (the drive and the clips) are made from map data © OpenStreetMap contributors, available under the Open Database Licence (openstreetmap.org/copyright).",
+    licenceFile: "public/star/neighbourhood/LICENSE.txt",
+  },
+  {
     id: "kenney", source: "Kenney", licence: "CC0 1.0", use: "art",
     line: "Garden and home props from Kenney's Nature, Furniture, Fantasy Town 2 and Survival kits (kenney.nl), CC0 1.0.",
     licenceFile: "public/star/garden3d/LICENSE.txt",

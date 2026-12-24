@@ -1,0 +1,738 @@
+{
+ "id": "arc-the-walk",
+ "title": "The walk",
+ "owner": "legend",
+ "summary": "Every match day the club legend walks up the hill from the river, forty minutes, the way he did as a player. Before the first home game the number nine walks it with the fans. This year the nine is crocked, and the old man wants it to be you. A season on, his knees have gone, and he asks again.",
+ "size": "big",
+ "about": {
+  "who": [
+   "club legend",
+   "fans"
+  ],
+  "tone": [
+   "proud",
+   "warm",
+   "sad"
+  ]
+ },
+ "start": {
+  "chance": 0.02,
+  "careers": 0.03,
+  "tier": "legendary",
+  "stage": "established",
+  "when": [
+   "club:newcastle-united",
+   "age>=20"
+  ]
+ },
+ "shape": {
+  "kind": "earned",
+  "gate": {
+   "beat": "walk-4-knees",
+   "needs": [
+    "legend.known>=2",
+    "legend.bond>=24"
+   ],
+   "waitSeasons": 2,
+   "else": {
+    "text": "{legend.short} never asked you to walk it. You saw him on the hill from the coach, on his own, slow.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "never-got-close",
+      "strength": 1
+     }
+    ],
+    "arc": {
+     "end": "the-car"
+    }
+   }
+  }
+ },
+ "cast": [
+  {
+   "slot": "legend",
+   "pick": "legend"
+  }
+ ],
+ "vars": {
+  "walked": 0,
+  "pub": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "his-arm",
+   "title": "His arm",
+   "text": "You walked the hill from the river with the old man on your arm, through the fans, and got him to the top before kick-off."
+  },
+  {
+   "id": "in-his-place",
+   "title": "In his place",
+   "text": "You walked the hill in the old man's place, in his scarf, and he waited at the top. The scarf is framed on your wall now."
+  },
+  {
+   "id": "the-car",
+   "title": "The car to the top",
+   "text": "You never walked the hill. The old man walked it alone, slower every year, and the fans who saw him remember who wasn't there."
+  }
+ ],
+ "promises": {
+  "p-walk": {
+   "id": "p-walk",
+   "to": "legend",
+   "text": "Walk up the hill from the river before the first home game",
+   "due": {
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "keptBy": {
+    "beat": "walk-2-hill",
+    "ends": [
+     "walk"
+    ]
+   },
+   "dueText": "the first home game, ten o'clock at the river",
+   "remind": "\"Ten at the river. Flat shoes. Wear the scarf. {legend.signoff}\"",
+   "kept": {
+    "text": "You said you'd walk the hill with the fans, and you did.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": 6,
+      "respect": 5
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "walked-the-hill-with-me",
+      "strength": 3
+     }
+    ]
+   },
+   "broken": {
+    "text": "You told {legend.short} you'd walk the hill from the river.",
+    "effects": {
+     "fans": -4
+    },
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": -8,
+      "respect": -6
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "wouldnt-walk-the-hill",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "walk-1-river",
+   "title": "The river",
+   "stage": "3d",
+   "n": 1,
+   "event": {
+    "id": "arc-walk-1-river",
+    "title": "The river",
+    "category": "legend",
+    "place": "town:river",
+    "size": "big",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Pre-season. {legend.name} is waiting by your car in a flat cap, seventy-odd and straight as a post. \"Every match day I walk up from the river. Forty minutes. Same way I did when I played.\""
+    ],
+    "talk": {
+     "start": "r1",
+     "nodes": {
+      "r1": {
+       "who": "legend",
+       "say": [
+        "\"Before the first home game, the number nine walks it with the fans. Always has. This year the nine's crocked.\"",
+        "\"So it's you.{if book('derby-winner')} They'll want to shake the hand that won the derby. Let them.{/if}\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"I'll walk it.\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-walk"
+        },
+        {
+         "id": "with",
+         "label": "\"I'll walk it if you walk it with me.\"",
+         "tone": "brave",
+         "end": "with",
+         "promise": "p-walk"
+        },
+        {
+         "id": "car",
+         "label": "\"I'll get a car to the top and wave.\"",
+         "tone": "cold",
+         "end": "car"
+        },
+        {
+         "id": "quiet",
+         "label": "Look at the hill.",
+         "silent": true,
+         "goto": "r2"
+        }
+       ]
+      },
+      "r2": {
+       "who": "legend",
+       "say": [
+        "\"It's not the hill, son. It's who's on it.\" He waits."
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Go on, then. I'll walk it.\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-walk"
+        },
+        {
+         "id": "car",
+         "label": "\"I'll think about it.\"",
+         "tone": "calm",
+         "end": "car"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "yes": [
+       {
+        "text": "\"Ten at the river. Flat shoes.\" He walks off without looking back, which means he's pleased.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6,
+          "respect": 3
+         }
+        ],
+        "unlock": "cs-legend-handshake"
+       }
+      ],
+      "with": [
+       {
+        "text": "He laughs for the first time. \"I walk it anyway. You'll be walking it with me.\"",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "unlock": "cs-legend-handshake",
+        "cutscene": "cs-park-walk"
+       }
+      ],
+      "car": [
+       {
+        "text": "\"Right you are.\" He puts his cap back on. The club ask the left-back instead, who walks it in trainers and gets mobbed.",
+        "effects": {
+         "fans": -3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -6,
+          "respect": -5
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "wouldnt-walk-the-hill",
+          "strength": 2
+         }
+        ],
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "The legend is waiting by the river"
+  },
+  {
+   "id": "walk-2-hill",
+   "title": "The hill",
+   "stage": "3d",
+   "after": {
+    "beat": "walk-1-river",
+    "weeks": [
+     1,
+     2
+    ]
+   },
+   "event": {
+    "id": "arc-walk-2-hill",
+    "title": "The hill",
+    "category": "legend",
+    "place": "town:river",
+    "size": "big",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "The morning of the first home game. Ten o'clock at the river and there are already thousands. Scarves, prams, a brass band that only knows four songs. {legend.short} is at the front, cap on."
+    ],
+    "choices": [
+     {
+      "id": "walk",
+      "label": "Walk it. All forty minutes.",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "text": "It takes an hour and ten. You shake about two thousand hands. Halfway up a woman gives you a cup of tea, and you drink it walking. At the top {legend.short} isn't even out of breath.",
+        "effects": {
+         "fans": 10,
+         "fame": 3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "walked": 1
+         }
+        },
+        "book": {
+         "tag": "walked-up-the-hill",
+         "strength": 3,
+         "echo": {
+          "seasons": [
+           1,
+           3
+          ],
+          "who": "legend",
+          "line": "\"Did the walk this morning. They were asking after you at the bridge. {legend.signoff}\""
+         }
+        },
+        "cutscene": "cs-park-walk"
+       }
+      ]
+     },
+     {
+      "id": "drive",
+      "label": "Drive to the top and wave from the steps.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "You wave from the steps. The crowd comes up the hill singing, sees you, and goes quiet for a second. {legend.short} walks past you into the ground.",
+        "effects": {
+         "fans": -5
+        },
+        "arc": {
+         "set": {
+          "walked": 0
+         }
+        },
+        "promiseBroken": [
+         "p-walk"
+        ],
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "Ten o'clock at the river"
+  },
+  {
+   "id": "walk-3-pub",
+   "title": "The wall in the pub",
+   "stage": "phone",
+   "n": 2,
+   "after": {
+    "beat": "walk-1-river",
+    "weeks": [
+     4,
+     10
+    ]
+   },
+   "event": {
+    "id": "arc-walk-3-pub",
+    "title": "The wall in the pub",
+    "category": "legend",
+    "place": "town:pub",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "A text from a pub on the hill. The landlord has a wall of signatures by the dartboard, every number nine since 1969. {legend.short}'s is the first, in fountain pen.",
+     "{if arc.walked==1}\"You walked past us with a cup of tea. You're on the wall if you want it.\"{/if}{if arc.walked==0}\"The nine always signs the wall. Even the ones who didn't walk.\"{/if}"
+    ],
+    "choices": [
+     {
+      "id": "go",
+      "label": "Go up and sign it.",
+      "tone": "kind",
+      "cost": {
+       "weekAction": 1
+      },
+      "outcomes": [
+       {
+        "text": "You sign it under the last nine, who signed it in biro and spelled his own name wrong. The landlord won't let you pay for anything, ever.",
+        "effects": {
+         "fans": 6
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "pub": "signed"
+         }
+        },
+        "cutscene": "cs-pub-corner"
+       }
+      ]
+     },
+     {
+      "id": "shirt",
+      "label": "Send a signed shirt instead.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "They frame it over the dartboard, which means nobody can play darts. The landlord says it's worth it.",
+        "effects": {
+         "fans": 3
+        },
+        "arc": {
+         "set": {
+          "pub": "shirt"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "no",
+      "label": "Leave it. You're not a pub wall.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "The landlord doesn't text again. Your space on the wall stays empty, and people notice an empty space.",
+        "effects": {
+         "fans": -2
+        },
+        "arc": {
+         "set": {
+          "pub": "no"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "A pub on the hill wants you"
+  },
+  {
+   "id": "walk-4-knees",
+   "title": "His knees",
+   "stage": "phone",
+   "n": 3,
+   "after": {
+    "beat": "walk-1-river",
+    "seasons": [
+     1,
+     2
+    ]
+   },
+   "event": {
+    "id": "arc-walk-4-knees",
+    "title": "His knees",
+    "category": "legend",
+    "place": "town:river",
+    "size": "big",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "A season on. {legend.short} rings the night before the first home game. \"Knees have gone. Doctor says no hill.\" A long pause. \"Fifty-one years I've walked it.\"",
+     "{if mem(legend,'wouldnt-walk-the-hill')}He doesn't ask. He doesn't have to.{/if}{if mem(legend,'walked-the-hill-with-me')}\"Ten at the river?\"{/if}"
+    ],
+    "choices": [
+     {
+      "id": "arm",
+      "label": "\"Ten at the river. You're walking it on my arm.\"",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.walked==1",
+        "text": "It takes two hours. He stops at every bench. The fans walk at his pace, thousands of them, and nobody overtakes. At the top he lets go of your arm and walks the last ten yards on his own.",
+        "effects": {
+         "fans": 12,
+         "reputation": 5
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 14,
+          "respect": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "walked-the-hill-with-me",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "his-arm"
+        },
+        "book": {
+         "tag": "walked-up-the-hill",
+         "strength": 3
+        },
+        "unlock": "legends-lounge",
+        "cutscene": "cs-park-walk"
+       },
+       {
+        "text": "You've never walked it. He tells you where to turn. At the bridge a man shouts your name and then his, louder. You get him to the top at ten to three.",
+        "effects": {
+         "fans": 10,
+         "reputation": 4
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 12,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "walked-the-hill-with-me",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "his-arm"
+        },
+        "book": {
+         "tag": "walked-up-the-hill",
+         "strength": 3
+        },
+        "unlock": "legends-lounge",
+        "cutscene": "cs-park-walk"
+       }
+      ]
+     },
+     {
+      "id": "place",
+      "label": "\"I'll walk it for you. Wait at the top.\"",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "text": "He gives you his scarf, the one from 1969, washed so often it's grey. You walk it in his place. He's at the top on a stool the stewards found, and he stands up when he sees you.",
+        "effects": {
+         "fans": 8,
+         "reputation": 3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 10,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "walked-the-hill-with-me",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "in-his-place"
+        },
+        "book": "walked-up-the-hill",
+        "give": "item-old-scarf",
+        "giveWords": [
+         "{legend.short}'s scarf",
+         "The scarf he walked the hill in for fifty years, framed on your wall."
+        ],
+        "cutscene": "cs-hand-over"
+       }
+      ]
+     },
+     {
+      "id": "car",
+      "label": "\"Get a taxi to the top this year, eh?\"",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "He doesn't get a taxi. He walks it alone, slow, with a stick, and gets to the top at kick-off. Somebody films it. You're not in the film.",
+        "effects": {
+         "fans": -6
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -10,
+          "respect": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "walked-it-alone",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-car"
+        },
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "A season on, the old man can't walk the hill"
+  },
+  {
+   "id": "the-walk-cs-seen",
+   "title": "The river path",
+   "stage": "3d",
+   "hint": "The river path",
+   "after": {
+    "beat": "walk-1-river",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-drive-past",
+   "event": {
+    "id": "arc-the-walk-cs-seen",
+    "title": "The river path",
+    "category": "story",
+    "place": "driving",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "On the way in you drive along the river. {legend.short} is on the path in his flat cap, walking the way he walks on match days, a step at a time."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "He doesn't see you. You slow down anyway.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   }
+  }
+ ]
+}

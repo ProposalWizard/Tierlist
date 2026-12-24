@@ -1,0 +1,594 @@
+{
+ "id": "arc-the-shift",
+ "title": "The shift",
+ "owner": "legend",
+ "summary": "The club legend worked a steel shift before early kick-offs, and keeps every Tees, Tyne and Wear derby score in a notebook. Before your first early game he wants you at the old works gate at five in the morning. A season on, the squad crosses the bridge on the first day of pre-season, and he has his notebook out.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "club legend"
+  ],
+  "tone": [
+   "proud",
+   "warm"
+  ]
+ },
+ "start": {
+  "chance": 0.02,
+  "careers": 0.3,
+  "tier": "rare",
+  "stage": "any",
+  "when": [
+   "club:middlesbrough",
+   "age>=18"
+  ]
+ },
+ "shape": {
+  "kind": "earned",
+  "gate": {
+   "beat": "sh-4-bridge",
+   "needs": [
+    "legend.known>=2",
+    "legend.bond>=24"
+   ],
+   "waitSeasons": 2,
+   "else": {
+    "text": "Pre-season came and {legend.short} wasn't at the bridge. Someone said he'd crossed it on his own, early.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "never-got-close",
+      "strength": 1
+     }
+    ],
+    "arc": {
+     "end": "clocked-off"
+    }
+   }
+  }
+ },
+ "cast": [
+  {
+   "slot": "legend",
+   "pick": "legend"
+  }
+ ],
+ "vars": {
+  "gate": 0,
+  "early": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "in-the-notebook",
+   "title": "In the notebook",
+   "text": "Your name is in the old striker's notebook now, under his, with the scores from the derbies. He writes it in capitals."
+  },
+  {
+   "id": "the-bridge",
+   "title": "The bridge",
+   "text": "You crossed the bridge on the first day of pre-season with the old striker beside you, the way he crossed it to work."
+  },
+  {
+   "id": "clocked-off",
+   "title": "Clocked off",
+   "text": "The old striker closed his notebook. Your name isn't in it."
+  }
+ ],
+ "promises": {
+  "p-gate": {
+   "id": "p-gate",
+   "to": "legend",
+   "text": "Meet him at the old works gate at five on Saturday",
+   "due": {
+    "weeks": [
+     0,
+     2
+    ]
+   },
+   "keptBy": {
+    "beat": "sh-2-gate",
+    "ends": [
+     "go"
+    ]
+   },
+   "dueText": "Saturday, five in the morning, the works gate",
+   "kept": {
+    "text": "You said you'd be at the works gate at five, and you were.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": 5,
+      "respect": 4
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "came-to-the-gate",
+      "strength": 3
+     }
+    ]
+   },
+   "broken": {
+    "text": "You told {legend.short} you'd be at the works gate at five.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": -6,
+      "respect": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "slept-through-the-shift",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "sh-1-notebook",
+   "title": "The notebook",
+   "stage": "3d",
+   "n": 1,
+   "event": {
+    "id": "arc-sh-1-notebook",
+    "title": "The notebook",
+    "category": "club",
+    "place": "compound:canteen",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "{legend.name} is in the canteen with a reporter's notebook, the spiral kind, gone soft with age. Every page is scores. Tees, Tyne, Wear. Dates, scorers, crowds, in pencil."
+    ],
+    "talk": {
+     "start": "n1",
+     "nodes": {
+      "n1": {
+       "who": "legend",
+       "say": [
+        "\"Scored in all three derbies. Worked a shift at the works before the early ones. Six till eleven, then a bus, then the match.\"{if book('wear-tyne-call')} \"You've rung the two old keepers up the road, I hear. Don't tell them about me.\"{/if}",
+        "\"Saturday's an early kick-off. Meet me at the old works gate at five. I'll show you where I clocked on.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Five. I'll be there.\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-gate"
+        },
+        {
+         "id": "five",
+         "label": "\"Five in the morning?\"",
+         "tone": "confident",
+         "goto": "n2"
+        },
+        {
+         "id": "no",
+         "label": "\"Before a game? I need my sleep.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      },
+      "n2": {
+       "who": "legend",
+       "say": [
+        "\"I did six hours with a shovel first. You can manage a walk.\" He taps the notebook. \"There's a page in here with nothing on it yet.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Go on then. Five.\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-gate"
+        },
+        {
+         "id": "no",
+         "label": "\"I'll pass. Sorry.\"",
+         "tone": "calm",
+         "end": "no"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "yes": [
+       {
+        "text": "\"Five. Wrap up. It's always colder by the river.\" He writes the date in the notebook and leaves the score blank.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6
+         }
+        ],
+        "cutscene": "cs-handshake"
+       }
+      ],
+      "no": [
+       {
+        "text": "\"Aye. Different game now.\" He closes the notebook.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "wanted-my-sleep",
+          "strength": 2
+         }
+        ],
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "The old striker has his notebook out"
+  },
+  {
+   "id": "sh-2-gate",
+   "title": "Five o'clock",
+   "stage": "3d",
+   "after": {
+    "beat": "sh-1-notebook",
+    "weeks": [
+     0,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-sh-2-gate",
+    "title": "Five o'clock",
+    "category": "club",
+    "place": "town:works-gate",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Five in the morning. A locked gate, a rusted clocking-in machine still on the wall of a hut, and the transporter bridge lit up down the river. {legend.short} is in a donkey jacket with a flask."
+    ],
+    "choices": [
+     {
+      "id": "go",
+      "label": "Stand at the gate with him.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "He shows you his number on the old board, still there, painted over. \"Clocked on at six. Clocked off at eleven. Scored at four.\" He pours you tea from the flask.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "gate": 1
+         }
+        },
+        "cutscene": "cs-car-park"
+       }
+      ]
+     },
+     {
+      "id": "skip",
+      "label": "Turn the alarm off.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "He waits till half five, then clocks on to nothing, out of habit, and walks home.",
+        "effects": {
+         "team": -1
+        },
+        "promiseBroken": [
+         "p-gate"
+        ],
+        "cutscene": "cs-sofa-text"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "Saturday, five in the morning, the works gate"
+  },
+  {
+   "id": "sh-3-early",
+   "title": "The early kick-off",
+   "stage": "3d",
+   "n": 2,
+   "after": {
+    "beat": "sh-1-notebook",
+    "weeks": [
+     0,
+     3
+    ]
+   },
+   "event": {
+    "id": "arc-sh-3-early",
+    "title": "The early kick-off",
+    "category": "club",
+    "place": "stadium:pitch",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "after-match"
+     ]
+    },
+    "setup": [
+     "An early kick-off. Your legs are heavy in the first ten minutes.{if arc.gate==1} You think of a man with a shovel, six hours already done, getting off a bus at the ground.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "graft",
+      "label": "Run yourself into the ground.",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "text": "You cover more ground than anybody on the pitch. In the notebook, that night, a line goes under the score: \"Ran like he'd done a shift.\"",
+        "effects": {
+         "team": 4,
+         "boss": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "early": "graft"
+         }
+        },
+        "book": {
+         "tag": "ran-like-a-shift",
+         "strength": 2
+        }
+       }
+      ]
+     },
+     {
+      "id": "steady",
+      "label": "Play it steady. Long season.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "A steady game. The notebook says the score and nothing else.",
+        "effects": {
+         "team": 1
+        },
+        "arc": {
+         "set": {
+          "early": "steady"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "An early kick-off"
+  },
+  {
+   "id": "sh-4-bridge",
+   "title": "The bridge",
+   "stage": "3d",
+   "n": 3,
+   "after": {
+    "beat": "sh-1-notebook",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-sh-4-bridge",
+    "title": "The bridge",
+    "category": "club",
+    "place": "town:bridge",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "A season on. Pre-season, day one. The squad crosses the transporter bridge on foot, as every squad has. {legend.short} is at the far side with the notebook open.",
+     "{if book('derby-winner')}\"You've scored a derby winner somewhere. In the notebook it goes, whichever derby.\"{/if}"
+    ],
+    "choices": [
+     {
+      "id": "walk",
+      "label": "Walk the last bit with him.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.gate==1 || arc.early=='graft'",
+        "text": "He crosses with you, talking about the works. At the far side he writes your name in the notebook, in capitals, under his, and shows you.",
+        "effects": {
+         "team": 4,
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 10,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "in-my-notebook",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "in-the-notebook"
+        },
+        "book": {
+         "tag": "in-his-notebook",
+         "strength": 3,
+         "echo": {
+          "seasons": [
+           1,
+           3
+          ],
+          "who": "legend",
+          "line": "\"New page in the notebook today. Your name's at the top. {legend.signoff}\""
+         }
+        },
+        "unlock": "old-boot-room",
+        "cutscene": "cs-park-walk"
+       },
+       {
+        "text": "He walks with you, quiet. At the far side he shakes your hand. The notebook stays shut, but it was a good walk.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 5
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "crossed-with-me",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-bridge"
+        },
+        "cutscene": "cs-park-walk"
+       }
+      ]
+     },
+     {
+      "id": "lads",
+      "label": "Cross with the lads. Wave to him.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "arc.gate==1",
+        "text": "You wave. He waves the notebook. He writes something in it. You don't find out what.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "crossed-with-me",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "the-bridge"
+        }
+       },
+       {
+        "text": "You wave. He nods and closes the notebook, and puts it in his donkey jacket.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "not-in-my-notebook",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "clocked-off"
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "A season on, pre-season, the bridge"
+  }
+ ]
+}

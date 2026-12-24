@@ -8,6 +8,10 @@
  * no drawings of its own is played off the team's cross drawings
  * (lib/star/airDrawings.ts).
  *
+ * OFF again (Mikey, 30 Nov 2026: "remove headers and volleys from the game ...
+ * still keep everything to do with it saved"). Emptying this list, and setting
+ * `paused` back to false on "aerial" in lib/star/mechanics.ts, brings them back.
+ *
  * One list, so switching a kind off again is adding its word here: the match,
  * the gallery and the highlights page never ask for it, and if the engine's
  * own pickers roll one anyway, the match swaps it for the nearest chance that
@@ -15,7 +19,7 @@
  */
 import type { ScenarioKind } from "./canvasEngine";
 
-export const SWITCHED_OFF_KINDS: ReadonlySet<ScenarioKind> = new Set<ScenarioKind>([]);
+export const SWITCHED_OFF_KINDS: ReadonlySet<ScenarioKind> = new Set<ScenarioKind>(["volley", "header"]);
 
 export const isSwitchedOff = (k: ScenarioKind): boolean => SWITCHED_OFF_KINDS.has(k);
 

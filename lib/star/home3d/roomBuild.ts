@@ -22,8 +22,9 @@ import { freezeStatic } from "../freezeStatic";
 import { blobCanvas } from "../shop3d/textures";
 import type { Quality3d } from "../three3d/quality";
 import { roomPreset, type HomeTier, type RoomId, type RoomPreset, type WindowView } from "./homes";
-import { isLiving, roomPlan, carsIn, garageCars, NO_STUFF, ROOM_LABEL, TERRACE_PROPS, JET_LOD, HORSE_MODEL, type DoorPlan, type HomeSpot, type HomeStuff, type RoomPlan, type Wall } from "./rooms";
-import type { CabinetSlot, TrophyShape } from "./trophies";
+import { lobbyOf, LOBBY_H, isLiving, roomPlan, carsIn, garageCars, NO_STUFF, ROOM_LABEL, TERRACE_PROPS, JET_LOD, HORSE_MODEL, type DoorPlan, type HomeSpot, type HomeStuff, type RoomPlan, type Wall } from "./rooms";
+import type { CabinetSlot } from "./trophies";
+import { trophyGeo } from "./trophyGeo";
 import type { BootChoice, CasualSet, Kit2 } from "./outfits";
 import type { XZ } from "../tapWalk";
 import type { SmartObject } from "../world3d/smartObject";
@@ -465,55 +466,8 @@ function cleanGeo(geo: any) {
   return g2;
 }
 
-/** A trophy's shape, made in code (no real trophy's shape). */
-export function trophyGeo(THREE: any, shape: TrophyShape): any[] {
-  const g: any[] = [];
-  const lathe = (pts: [number, number][], seg = 18) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
-  const base = () => lathe([[0, 0], [0.065, 0], [0.065, 0.03], [0.05, 0.035], [0.05, 0.05], [0, 0.05]], 16);
-  const at = (geo: any, x: number, y: number, z: number, rx = 0, ry = 0, rz = 0, s: [number, number, number] = [1, 1, 1]) => {
-    geo.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(...s)));
-    g.push(geo);
-  };
-  if (shape === "cup" || shape === "jug") {
-    const big = shape === "jug";
-    at(base(), 0, 0, 0);
-    at(lathe(big
-      ? [[0, 0.05], [0.025, 0.05], [0.018, 0.1], [0.03, 0.13], [0.07, 0.19], [0.085, 0.25], [0.08, 0.3], [0.072, 0.305], [0, 0.305]]
-      : [[0, 0.05], [0.022, 0.05], [0.014, 0.11], [0.026, 0.13], [0.065, 0.19], [0.075, 0.24], [0.07, 0.245], [0, 0.245]]), 0, 0, 0);
-    const hr = big ? 0.06 : 0.04;
-    for (const s of [-1, 1]) at(new THREE.TorusGeometry(hr, 0.008, 6, 12, Math.PI), s * (big ? 0.085 : 0.07), big ? 0.235 : 0.19, 0, 0, 0, s * Math.PI / 2);
-  } else if (shape === "ball") {
-    at(base(), 0, 0, 0);
-    at(lathe([[0, 0.05], [0.03, 0.05], [0.02, 0.09], [0.035, 0.1], [0, 0.1]]), 0, 0, 0);
-    at(new THREE.SphereGeometry(0.075, 20, 14), 0, 0.17, 0);
-  } else if (shape === "globe") {
-    at(base(), 0, 0, 0);
-    at(lathe([[0, 0.05], [0.03, 0.05], [0.016, 0.1], [0.04, 0.17], [0, 0.17]]), 0, 0, 0);
-    at(new THREE.SphereGeometry(0.06, 18, 12), 0, 0.225, 0);
-    at(new THREE.TorusGeometry(0.075, 0.006, 6, 24), 0, 0.225, 0, 0.5, 0, 0);
-    at(new THREE.TorusGeometry(0.075, 0.006, 6, 24), 0, 0.225, 0, -0.5, 0.9, 0);
-  } else if (shape === "boot") {
-    at(new THREE.BoxGeometry(0.17, 0.05, 0.1), 0, 0.025, 0);
-    at(new THREE.BoxGeometry(0.15, 0.06, 0.06), -0.01, 0.08, 0);
-    at(new THREE.BoxGeometry(0.06, 0.08, 0.06), -0.05, 0.14, 0);
-    at(new THREE.SphereGeometry(0.035, 12, 8), 0.06, 0.08, 0, 0, 0, 0, [1.3, 0.85, 0.9]);
-  } else if (shape === "plaque") {
-    at(new THREE.BoxGeometry(0.17, 0.03, 0.08), 0, 0.015, 0);
-    at(new THREE.BoxGeometry(0.15, 0.2, 0.02), 0, 0.13, 0, -0.12, 0, 0);
-    at(new THREE.CylinderGeometry(0.035, 0.035, 0.008, 18), 0, 0.15, 0.015, Math.PI / 2 - 0.12, 0, 0);
-  } else {
-    // a star on a column
-    at(base(), 0, 0, 0);
-    at(new THREE.CylinderGeometry(0.014, 0.02, 0.1, 10), 0, 0.1, 0);
-    const st = new THREE.Shape();
-    for (let i = 0; i < 10; i++) {
-      const a = (i / 10) * Math.PI * 2 + Math.PI / 2, rr = i % 2 ? 0.035 : 0.085;
-      if (i === 0) st.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); else st.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
-    }
-    at(new THREE.ExtrudeGeometry(st, { depth: 0.02, bevelEnabled: false }), 0, 0.23, -0.01);
-  }
-  return g;
-}
+/** A trophy's shape, made in code (no real trophy's shape): ./trophyGeo.ts, shared with the main menu. */
+export { trophyGeo };
 
 /** Fit a loaded model to a length, standing on the floor at (0, 0). */
 function fitLenWith(THREE: any) {
@@ -1026,26 +980,49 @@ export function shellOf(k: Kit, env: RoomEnv, R: RoomPreset, plan: RoomPlan, win
   const sctx = signAtlas.getContext("2d");
   signTexts.forEach((t, i) => sctx?.drawImage(signCanvas(t), 0, i * 128));
   const signM = new THREE.MeshBasicMaterial({ map: k.tex(signAtlas), transparent: true });
+  // the lobby beyond every doorway (rooms.ts lobbyOf): a floor, two side walls, a lid and an end, so a person
+  // walks through the doorway into a lit space and on out of sight (28 Nov 2026: the floor used to stop at the
+  // wall and a visitor vanished in the doorway). Only the room's own materials: freezeStatic joins them into its draws.
   plan.doors.forEach((d, di) => {
     const L = wallLine(d.wall, W2, D2);
     const c = L.along === "x" ? d.x : d.z;
     winFrame(L.along, L.at, L.sgn, { c, w: d.half * 2, y0: 0.0001, y1: DOOR_H }, false);
     const ry = d.wall === "n" ? 0 : d.wall === "s" ? Math.PI : d.wall === "w" ? Math.PI / 2 : -Math.PI / 2;
     const out = (dist: number): [number, number] => [d.x - d.nx * dist, d.z - d.nz * dist];
+    const lob = lobbyOf(plan, d), P = lob.depth, LW = lob.half;
+    const tx = -d.nz, tz = d.nx;
+    const [mx, mz] = out(P / 2);
+    const across = (a: number, b: number) => (L.along === "x" ? [a, b] : [b, a]) as [number, number];
+    /** The lobby's floor, side walls and lid in these materials (a side wall faces in). */
+    // (each piece flagged like the room's own pieces of that material, so freezeStatic joins it into their draw)
+    const lobby = (floor: any, side: any, lid: any) => {
+      const [fw, fd] = across(LW * 2, P);
+      const f = k.plane(fw, fd, floor, mx, 0.0, mz, -Math.PI / 2, 0);
+      f.receiveShadow = true; k.seen(f);
+      for (const s of [-1, 1]) {
+        const w = k.plane(P, LOBBY_H, side, mx + tx * s * LW, LOBBY_H / 2, mz + tz * s * LW, 0, Math.atan2(-tx * s, -tz * s));
+        if (side === wallM) { w.receiveShadow = true; k.seen(w); }
+      }
+      k.plane(fw, fd, lid, mx, LOBBY_H, mz, Math.PI / 2, 0).receiveShadow = true;
+    };
     if (d.to === "garden") {
       gardenM ??= new THREE.MeshBasicMaterial({ map: k.tex(viewCanvas("garden")), fog: false, userData: { daylight: "view" } });
-      const [gx, gz] = out(2.2);
-      k.plane(5, 4, gardenM, gx, 1.6, gz, 0, ry);
+      // the porch: the hall's floor carried on out, the house's walls each side, a canopy; the garden past its open end
+      lobby(floorM, wallM, trimM);
+      const [gx, gz] = out(P + 0.45);
+      k.plane(Math.max(5, LW * 2 + 2), 4.4, gardenM, gx, 1.8, gz, 0, ry);
       k.glow(k.patchT, "#fff0d6", 0.16, L.along === "x" ? d.half * 2 : 1.4, L.along === "x" ? 1.4 : d.half * 2, d.x + d.nx * 0.75, 0.007, d.z + d.nz * 0.75, -Math.PI / 2, 0);
+      // daylight on the porch floor
+      const [px, pz] = out(P * 0.6);
+      const [gw, gd] = across(LW * 1.8, P * 0.9);
+      k.glow(k.patchT, "#fff2dc", 0.2, gw, gd, px, 0.008, pz, -Math.PI / 2, 0);
     } else {
-      // the next room, beyond: a lit wall and a strip of its floor
-      const [bx, bz] = out(1.6);
-      // the next room's wall, lit (a dark room is shown half lit, so the doorway never reads as a hole)
+      // the next room, beyond: a bit of its hallway, lit (a dark room is shown half lit, so the doorway never reads as a hole)
       const nextWall = "#" + new THREE.Color(ROOM_LOOK[d.to]?.wall ?? R.wall).lerp(new THREE.Color("#f0e2c8"), ROOM_LOOK[d.to]?.dark ? 0.55 : 0.1).getHexString();
       if (!beyondM.has(nextWall)) beyondM.set(nextWall, new THREE.MeshBasicMaterial({ map: k.tex(wallCanvas(nextWall)), color: new THREE.Color("#e6d8c2"), fog: false }));
-      k.plane(2.4, DOOR_H + 0.4, beyondM.get(nextWall), bx, (DOOR_H + 0.4) / 2, bz, 0, ry);
-      const [fx, fz] = out(0.8);
-      k.plane(L.along === "x" ? d.half * 2 : 1.6, L.along === "x" ? 1.6 : d.half * 2, floorM, fx, 0.0, fz, -Math.PI / 2, 0);
+      const [bx, bz] = out(P);
+      k.plane(LW * 2 + 0.02, LOBBY_H, beyondM.get(nextWall), bx, LOBBY_H / 2, bz, 0, ry);
+      lobby(floorM, beyondM.get(nextWall), trimM);
       // light from the next room spilling in across the floor
       k.glow(k.patchT, "#ffe2b8", 0.22, L.along === "x" ? d.half * 2.2 : 1.5, L.along === "x" ? 1.5 : d.half * 2.2, d.x + d.nx * 0.7, 0.008, d.z + d.nz * 0.7, -Math.PI / 2, 0);
     }

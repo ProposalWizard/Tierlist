@@ -151,6 +151,12 @@ for (const f of fs.existsSync(path.join(PUB, "star/people3d/hair")) ? fs.readdir
 }
 // New head shapes (tools/hair3d/reshape_heads.mjs, 20 Nov 2026): Style A bodies like the others.
 for (const f of ["toon-p7", "toon-p8", "toon-p9", "toon-mgr3"]) POLICY[`star/people3d/${f}.glb`] = PEOPLE.old;
+// Women (job M, tools/women3d/, 28 Nov 2026): Style A bodies like the others, and their hair like the toon hair
+// (skinned on her own skeleton by hair.ts: positions float, weights as written).
+for (const f of ["toon-w1", "toon-w2", "toon-w3"]) POLICY[`star/women3d/${f}.glb`] = PEOPLE.old;
+for (const f of fs.existsSync(path.join(PUB, "star/women3d/hair")) ? fs.readdirSync(path.join(PUB, "star/women3d/hair")) : []) {
+  if (f.endsWith(".glb")) POLICY[`star/women3d/hair/${f}`] = { q: /^(NORMAL|TEXCOORD_\d+)$/, keepWeights: true };
+}
 for (const id of ["control", "curl", "elite", "maestro", "power", "speed", "starter"]) POLICY[`star/shop3d/items/boot-${id}.glb`] = { skip: "Draco (smaller than meshopt)" };
 for (const id of ["1", "2", "3", "4", "classic", "suv"]) POLICY[`star/shop3d/items/car-${id}.glb`] = { skip: "Draco (smaller than meshopt)" };
 // The generated family car (Higgsfield → Tripo, 9 Oct 2026; look H): textures cut to 1024 first
@@ -173,6 +179,9 @@ for (const f of ["bike-hf", "jet-hf", ...["flat1", "flat2", "penthouse", "stable
 // The 3D home (9 Oct 2026): light copies of the shop's cars (drive window, ~3.9k) and boots (shelf, ~2.4k),
 // made by tools/home3d/make_lods.mjs; fitted at load, nothing reads their vertices.
 for (const f of [...["family", "hatch", "suv", "sports", "classic", "super"].map((c) => `car-${c}-lod`), ...["starter", "speed", "control", "elite", "classic", "maestro", "power"].map((b) => `boot-${b}-lod`), "bike-lod", "jet-lod"]) POLICY[`star/home3d/${f}.glb`] = { q: /.*/, webp: true };
+// The drive (28 Nov 2026): the six cars with their wheels cut out (tools/cars/cut_wheels.py), full and light
+// copies. Each wheel's mesh sits under its own pivot node, so quantizing the mesh never moves the pivot.
+for (const c of ["family", "hatch", "suv", "sports", "classic", "super"]) for (const f of [`car-${c}`, `car-${c}-lod`]) POLICY[`star/drive3d/${f}.glb`] = { q: /.*/, webp: true };
 // the garden's props the estate's terrace uses (tools/home3d/make_terrace_props.mjs): the
 // terrace joins its pieces into one draw per material, reading their vertices, so floats stay.
 POLICY["star/home3d/terrace-props.glb"] = { q: null, webp: true };

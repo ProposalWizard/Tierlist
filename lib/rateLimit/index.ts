@@ -19,6 +19,9 @@ export type Limit = { name: string; max: number; windowSeconds: number };
 /** The limits, per person, in one place so they are easy to read and change. */
 export const LIMITS = {
   betaSignup: { name: "beta-signup", max: 5, windowSeconds: 600 },
+  // The closed beta (Harry, 28 Nov 2026): joining the queue and typing a beta code.
+  betaJoin: { name: "beta-join", max: 20, windowSeconds: 600 },
+  betaCode: { name: "beta-code", max: 10, windowSeconds: 600 },
   tierlistView: { name: "tierlist-view", max: 60, windowSeconds: 60 },
   challengeDraft: { name: "challenge-draft", max: 40, windowSeconds: 60 },
   roomCreate: { name: "room-create", max: 15, windowSeconds: 60 },

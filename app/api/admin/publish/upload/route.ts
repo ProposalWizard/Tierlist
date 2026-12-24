@@ -10,16 +10,29 @@ import { NextResponse } from "next/server";
 import { randomBytes } from "node:crypto";
 import { NOT_YOURS, mayUse, whoIs } from "@/lib/publish/auth";
 import { spaceOf } from "@/lib/publish/types";
-import { OWN, uploadTarget } from "@/lib/publish/storage";
-import { CAPS, checkUpload, uploadUrl, videoKey } from "@/lib/marketing/r2";
+import { COVER_SUFFIX } from "@/lib/publish/library";
+import { OWN, isPublishVideo, locate, storeOf, uploadTarget } from "@/lib/publish/storage";
+import { CAPS, checkUpload, isVideoKey, uploadUrl, videoKey } from "@/lib/marketing/r2";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
   const who = await whoIs(req, ["admin", "agent"]);
-  const b = (await req.json().catch(() => ({}))) as { name?: unknown; size?: unknown; space?: unknown };
+  const b = (await req.json().catch(() => ({}))) as { name?: unknown; size?: unknown; space?: unknown; cover_for?: unknown };
   const space = spaceOf(b.space);
   if (!mayUse(who, space)) return NextResponse.json({ error: NOT_YOURS }, { status: 403 });
+  // A cover picture for a video already in storage: saved beside it as <video key>.cover.jpg (a small picture, 2 MB at most).
+  if (b.cover_for !== undefined) {
+    if (!isPublishVideo(b.cover_for)) return NextResponse.json({ error: "That is not a video key." }, { status: 400 });
+    const size = typeof b.size === "number" && Number.isFinite(b.size) ? Math.floor(b.size) : -1;
+    if (size <= 0 || size > 2 * 1024 * 1024) return NextResponse.json({ error: "A cover picture must be under 2 MB." }, { status: 413 });
+    const { source, key: plain } = locate(b.cover_for);
+    const cfg = storeOf(source)?.config;
+    if (!cfg) return NextResponse.json({ error: "That storage is not connected here." }, { status: 503 });
+    const coverPlain = plain + COVER_SUFFIX;
+    if (!isVideoKey(coverPlain)) return NextResponse.json({ error: "That video key cannot have a cover." }, { status: 400 });
+    return NextResponse.json({ key: coverPlain, url: uploadUrl(cfg, coverPlain, size, new Date()) });
+  }
   const target = uploadTarget(space);
   if (!target || !target.store.config) return NextResponse.json({ error: "No video storage is connected here (PUBLISH_R2_ settings, or the Marketing R2 settings)." }, { status: 503 });
   const config = target.store.config;

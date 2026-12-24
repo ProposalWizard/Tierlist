@@ -1,0 +1,828 @@
+{
+ "id": "arc-the-testimonial",
+ "title": "The testimonial",
+ "owner": "chairman",
+ "summary": "Your last seasons. The club gives you a testimonial: a Sunday game, old team-mates, the money where you say. Your dad to kick it off, if you fetch him. The centre half who kicked you for ten years wants a game. A season on, a photo of where the money went.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "chairman",
+   "dad",
+   "rival"
+  ],
+  "tone": [
+   "warm",
+   "proud"
+  ]
+ },
+ "start": {
+  "chance": 0.03,
+  "careers": 0.6,
+  "tier": "uncommon",
+  "stage": "last-seasons",
+  "when": [
+   "age>=34",
+   "age<=37",
+   "clubApps>=120"
+  ]
+ },
+ "shape": {
+  "kind": "walk-up"
+ },
+ "cast": [
+  {
+   "slot": "chairman",
+   "pick": "chairman"
+  },
+  {
+   "slot": "dad",
+   "pick": "dad"
+  },
+  {
+   "slot": "rival",
+   "pick": "rival"
+  }
+ ],
+ "vars": {
+  "cause": "none",
+  "dad": 0,
+  "rival": 0,
+  "walk": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "the-food-bank-van",
+   "title": "The van",
+   "text": "Your testimonial bought the food bank a van with your name down both sides. You help unload it on Tuesdays."
+  },
+  {
+   "id": "nets-at-the-rec",
+   "title": "Nets",
+   "text": "Your testimonial put new goals and nets on the pitch where you started."
+  },
+  {
+   "id": "the-minibus",
+   "title": "The minibus",
+   "text": "Your testimonial bought the academy a minibus. You sat at the back of it once, with the old men."
+  },
+  {
+   "id": "the-old-enemy",
+   "title": "The old enemy",
+   "text": "The centre half who kicked you for ten years and your testimonial: he played, or he didn't, and he remembers which."
+  },
+  {
+   "id": "kept-it",
+   "title": "Kept it",
+   "text": "You kept the testimonial money. The club never said a word about it. The fans did."
+  }
+ ],
+ "promises": {
+  "p-pickup": {
+   "id": "p-pickup",
+   "to": "dad",
+   "text": "Pick your dad up for the testimonial yourself",
+   "due": {
+    "weeks": [
+     3,
+     12
+    ]
+   },
+   "keptBy": {
+    "beat": "ts-3-walkout",
+    "ends": [
+     "dad",
+     "kids"
+    ]
+   },
+   "dueText": "Testimonial morning, nine o'clock",
+   "remind": "Testimonial's coming. You said you'd fetch your dad.",
+   "kept": {
+    "text": "You said you'd pick your dad up, and you were outside at ten to nine.",
+    "npc": [
+     {
+      "slot": "dad",
+      "bond": 6,
+      "respect": 4
+     }
+    ]
+   },
+   "broken": {
+    "text": "You told your dad you'd pick him up for the testimonial.",
+    "npc": [
+     {
+      "slot": "dad",
+      "bond": -8
+     }
+    ],
+    "remember": [
+     {
+      "slot": "dad",
+      "tag": "forgot-to-pick-me-up",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "ts-1-office",
+   "title": "Ten years",
+   "n": 1,
+   "event": {
+    "id": "arc-ts-1-office",
+    "title": "Ten years",
+    "category": "club",
+    "place": "compound:office",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "chairman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "{chairman.name}'s office, with the good biscuits out. There's a calendar on the desk with a Sunday in spring circled in red pen.",
+     "{if book('first-ball-at-the-rec')}On the wall behind him there's a photo from the rec: you, kicking the first ball on the new grass.{/if}"
+    ],
+    "talk": {
+     "start": "n1",
+     "nodes": {
+      "n1": {
+       "who": "chairman",
+       "say": [
+        "\"Nobody's done what you've done here in my time. The club wants to give you a testimonial. A game, your old team-mates, a full ground if we're lucky. And the money goes where you say.\""
+       ],
+       "replies": [
+        {
+         "id": "food",
+         "label": "\"The food bank. All of it.\"",
+         "tone": "kind",
+         "goto": "n2",
+         "var": {
+          "cause": "food"
+         }
+        },
+        {
+         "id": "rec",
+         "label": "\"The pitch where I started. It needs goals and nets.\"",
+         "tone": "kind",
+         "goto": "n2",
+         "var": {
+          "cause": "rec"
+         }
+        },
+        {
+         "id": "academy",
+         "label": "\"The academy. A minibus for the away games.\"",
+         "tone": "calm",
+         "goto": "n2",
+         "var": {
+          "cause": "academy"
+         }
+        },
+        {
+         "id": "keep",
+         "label": "\"I'll keep it, if it's all the same.\"",
+         "tone": "cold",
+         "goto": "n2",
+         "var": {
+          "cause": "self"
+         }
+        }
+       ]
+      },
+      "n2": {
+       "who": "chairman",
+       "say": [
+        "{if arc.cause=='self'}He writes it down without looking up. \"It's yours to keep. Nobody'll say anything.\" Somebody will.{/if}{if !arc.cause=='self'}\"Good. I'll get the lad in marketing on it.\"{/if}",
+        "{if arc.cause=='food' && book('tuesday-mornings-with-mum')}\"Your mum'll want to run the gate, I imagine.\" {/if}\"One thing. Your dad. Will he kick it off?\""
+       ],
+       "replies": [
+        {
+         "id": "dad",
+         "label": "\"He will. I'll pick him up myself that morning.\"",
+         "tone": "kind",
+         "end": "dad",
+         "promise": "p-pickup"
+        },
+        {
+         "id": "ask",
+         "label": "\"I'll ask him. He hates a fuss.\"",
+         "tone": "honest",
+         "end": "ask"
+        },
+        {
+         "id": "noone",
+         "label": "\"No kick-offs. Just the game.\"",
+         "tone": "cold",
+         "end": "ask"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "dad": [
+       {
+        "text": "\"Lovely.\" He circles the Sunday again, harder. \"Nine o'clock at the ground, then. Both of you.\"",
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 6
+         },
+         {
+          "slot": "dad",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "dad": 1
+         }
+        }
+       }
+      ],
+      "ask": [
+       {
+        "text": "\"Fair enough.\" He puts the lid back on his pen. \"Let me know by Easter.\"",
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "dad": 0
+         }
+        }
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     },
+     {
+      "slot": "dad",
+      "pick": "dad"
+     },
+     {
+      "slot": "rival",
+      "pick": "rival"
+     }
+    ]
+   },
+   "hint": "The chairman wants a word about May"
+  },
+  {
+   "id": "ts-2-list",
+   "title": "The list",
+   "after": {
+    "beat": "ts-1-office",
+    "weeks": [
+     2,
+     5
+    ]
+   },
+   "n": 2,
+   "event": {
+    "id": "arc-ts-2-list",
+    "title": "The list",
+    "category": "club",
+    "place": "home:kitchen",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "rival",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "The kitchen table, a pad of paper, a list of every team-mate you've had who'd still pick up the phone. It's longer than you thought.",
+     "Your phone goes. It's {rival.name}, the centre half who kicked you for ten years. {if mem(rival,'shook-on-derby-day')}You shook on it after a derby once. You've shaken on it ever since.{/if}",
+     "\"Heard about your game. I want to play. Against you. One more go.\""
+    ],
+    "choices": [
+     {
+      "id": "yes",
+      "label": "\"You're in. Bring your shin pads.\"",
+      "tone": "confident",
+      "outcomes": [
+       {
+        "text": "He laughs so loud you have to hold the phone away. \"I'll bring my good ones.\"",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 8,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "asked-me-to-his-testimonial",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "rival": 1
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "no",
+      "label": "\"It's for my old team-mates, mate. Sorry.\"",
+      "tone": "honest",
+      "outcomes": [
+       {
+        "text": "\"Course.\" A pause. \"Course it is.\" He rings off first, which he has never done.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": -8,
+          "grudge": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "kept-me-out-of-his-testimonial",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "rival": 0
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "ignore",
+      "label": "Let it ring out. You'll text him.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "You don't text him. He finds out he's not on the team sheet from the programme, like everyone else.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": -10,
+          "respect": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "kept-me-out-of-his-testimonial",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "rival": 0
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     },
+     {
+      "slot": "dad",
+      "pick": "dad"
+     },
+     {
+      "slot": "rival",
+      "pick": "rival"
+     }
+    ]
+   },
+   "hint": "Write the list for your testimonial"
+  },
+  {
+   "id": "ts-3-walkout",
+   "title": "The walk-out",
+   "after": {
+    "beat": "ts-2-list",
+    "weeks": [
+     2,
+     6
+    ]
+   },
+   "n": 3,
+   "event": {
+    "id": "arc-ts-3-walkout",
+    "title": "The walk-out",
+    "category": "club",
+    "place": "stadium:tunnel",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "dad",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "The tunnel, Sunday, half past two. Old team-mates in shirts that don't fit any more. {if arc.rival==1}{rival.short} in the away shirt, with his good shin pads, grinning.{/if}",
+     "{if arc.dad==1}Nine o'clock this morning you were meant to be at your dad's door.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "dad",
+      "label": "Walk out holding your dad's arm.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.dad==1",
+        "text": "You picked him up at ten to nine. He's in his suit. He kicks it off and it goes eight yards and the ground roars like it's a goal.",
+        "effects": {
+         "fans": 6,
+         "reputation": 4
+        },
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 10
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "kicked-off-my-testimonial",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "walk": "dad"
+         }
+        },
+        "unlock": "cs-testimonial-walkout",
+        "cutscene": "cs-testimonial-walkout"
+       },
+       {
+        "text": "You'd asked him. He said no fuss. He's in the tunnel anyway, in his suit, and he takes your arm without being asked.",
+        "effects": {
+         "fans": 5,
+         "reputation": 3
+        },
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "walked-out-at-my-testimonial",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "walk": "dad"
+         }
+        },
+        "unlock": "cs-testimonial-walkout",
+        "cutscene": "cs-testimonial-walkout"
+       }
+      ]
+     },
+     {
+      "id": "kids",
+      "label": "Walk out with the kids from the cause.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "Twenty kids in mascot kits two sizes too big, and you in the middle. The photo's on the front of the local paper on Monday.",
+        "effects": {
+         "fans": 6
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "walk": "kids"
+         }
+        },
+        "unlock": "cs-testimonial-walkout",
+        "cutscene": "cs-tunnel"
+       }
+      ]
+     },
+     {
+      "id": "alone",
+      "label": "Walk out on your own.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "arc.dad==1",
+        "text": "You slept in. Your dad got a taxi. He's in the stand, not the tunnel. The ground stands up anyway.",
+        "effects": {
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": -8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "got-a-taxi-to-your-testimonial",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "walk": "alone"
+         }
+        },
+        "unlock": "cs-testimonial-walkout",
+        "promiseBroken": [
+         "p-pickup"
+        ],
+        "cutscene": "cs-quiet-moment"
+       },
+       {
+        "text": "On your own, the way you came in at sixteen. The ground stands up anyway.",
+        "effects": {
+         "fans": 4
+        },
+        "arc": {
+         "set": {
+          "walk": "alone"
+         }
+        },
+        "unlock": "cs-testimonial-walkout",
+        "cutscene": "cs-quiet-moment"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     },
+     {
+      "slot": "dad",
+      "pick": "dad"
+     },
+     {
+      "slot": "rival",
+      "pick": "rival"
+     }
+    ]
+   },
+   "hint": "Your testimonial: the walk-out"
+  },
+  {
+   "id": "ts-4-cheque",
+   "title": "Where the money went",
+   "after": {
+    "beat": "ts-3-walkout",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "n": 4,
+   "event": {
+    "id": "arc-ts-4-cheque",
+    "title": "Where the money went",
+    "category": "club",
+    "place": "home",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "text-thread",
+    "screen": "card",
+    "speaker": "chairman",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "A season on. {chairman.short} sends a photo with no message, because the photo is the message.",
+     "{if arc.cause=='food'}The food bank's new van, white, with your name and your number down both sides.{/if}",
+     "{if arc.cause=='rec'}New goals at the rec, nets and all. Two kids are already hanging off the crossbar.{/if}",
+     "{if arc.cause=='academy'}The academy minibus, with your name on the back doors, parked outside a ground you've never heard of.{/if}",
+     "{if arc.cause=='self'}A photo of the empty pitch after the game, with all the litter. Nothing else.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "visit",
+      "label": "Go and see it.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.cause=='food'",
+        "text": "You help unload a Tuesday delivery from the van with your name on. Somebody's mum cries. You pretend you've got tins to stack.",
+        "effects": {
+         "fans": 6,
+         "reputation": 4
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "the-food-bank-van"
+        },
+        "book": "testimonial-played",
+        "give": "item-framed-shirt"
+       },
+       {
+        "if": "arc.cause=='rec'",
+        "text": "You take a ball down. You're in goal for two hours. Your knees will tell you about it all week.",
+        "effects": {
+         "fans": 5,
+         "reputation": 4
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "nets-at-the-rec"
+        },
+        "book": "testimonial-played",
+        "give": "item-framed-shirt"
+       },
+       {
+        "if": "arc.cause=='academy'",
+        "text": "You ride on it to an under-15s away game. The kids make you sit at the back, where the old men sit.",
+        "effects": {
+         "team": 4,
+         "reputation": 4
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "the-minibus"
+        },
+        "book": "testimonial-played",
+        "give": "item-framed-shirt"
+       },
+       {
+        "text": "There's nothing to go and see. You check your bank and feel worse.",
+        "effects": {
+         "fans": -4,
+         "reputation": -3
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": -4,
+          "respect": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "chairman",
+          "tag": "kept-the-testimonial-money",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "kept-it"
+        },
+        "book": {
+         "tag": "testimonial-played",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "chairman",
+          "line": "\"Your old shirt's still up in the boardroom, money or no money. Come and have a biscuit, {you.short}.\""
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "rival",
+      "label": "Ring {rival.short}.",
+      "tone": "honest",
+      "outcomes": [
+       {
+        "if": "arc.rival==1",
+        "text": "\"Heard about the van,\" he says. \"I'll give you that.\" You talk for forty minutes about one tackle neither of you remembers the same way.",
+        "effects": {
+         "reputation": 3
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "played-in-my-testimonial",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-old-enemy"
+        },
+        "book": "testimonial-played",
+        "give": "item-framed-shirt"
+       },
+       {
+        "text": "It rings out. He's not forgotten the team sheet. You leave a message you don't like the sound of.",
+        "effects": {
+         "reputation": -2
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": -4,
+          "grudge": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "left-out-of-the-testimonial",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-old-enemy"
+        },
+        "book": {
+         "tag": "testimonial-played",
+         "strength": 2
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     },
+     {
+      "slot": "dad",
+      "pick": "dad"
+     },
+     {
+      "slot": "rival",
+      "pick": "rival"
+     }
+    ]
+   },
+   "hint": "A season on, where the testimonial money went",
+   "look": {
+    "chip": "A season on"
+   }
+  }
+ ]
+}

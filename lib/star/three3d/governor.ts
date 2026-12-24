@@ -42,6 +42,9 @@
  * — more often than 20 times a second.
  */
 import type { Quality3d } from "./quality";
+import { currentDeviceCaps, gpuClass, savedGpuName } from "./quality";
+import { shippedStartRung } from "./startRungs";
+import { resScale, resScaleState } from "./resScale";
 
 export type GovShadows = "full" | "lite" | "off";
 export type GovPost = "full" | "lite" | "off";
@@ -91,6 +94,8 @@ export interface GovernorOptions {
   fastSeconds?: number;
   /** Open at the rung this session settled on (default: in a browser, yes). */
   remember?: boolean;
+  /** How deep the ordinary slow rule may step (default: the device's, three3d/quality.ts deviceCaps: 2 on Apple and desktop, 4 on Android). */
+  slowFloor?: number;
   /** A clock for tests. */
   now?: () => number;
 }
@@ -119,14 +124,58 @@ export function noteSettledRung(i: number | null) {
   settled = i;
   try { if (typeof sessionStorage !== "undefined") { if (i === null) sessionStorage.removeItem(RUNG_KEY); else sessionStorage.setItem(RUNG_KEY, String(i)); } } catch { /* fine */ }
 }
+// ── the rung each PLACE last ended on, on this phone, across sessions (lag plan item G, 28 Nov 2026) ──
+// Before: the settled rung lived for the tab session only, so every new day each place opened on its
+// top rung again and spent its first seconds stepping down. Now each place (the governor's name) keeps
+// the rung it last ended on in localStorage, and the next visit OPENS there. It can only start lower,
+// it still climbs back after FAST_SECONDS of full-rate frames, and it is forgotten after PLACE_RUNG_DAYS
+// or when the phone reports a different graphics chip. A phone with no memory of a place uses the
+// shipped table for its GPU family (startRungs.ts, made from the speed recorder's real samples).
+export const PLACE_RUNG_KEY = "kib-gov-place-v1";
+export const PLACE_RUNG_DAYS = 21;
+interface PlaceMemo { r: number; at: number; gpu: string }
+function readPlaceMemos(): Record<string, PlaceMemo> {
+  try {
+    const raw = typeof localStorage !== "undefined" ? localStorage.getItem(PLACE_RUNG_KEY) : null;
+    const o = raw ? JSON.parse(raw) : null;
+    return o && typeof o === "object" ? o : {};
+  } catch { return {}; }
+}
+/** The rung this place last ended on, on this phone (null: none, stale, or another chip). */
+export function placeRung(place: string | undefined, now = Date.now()): number | null {
+  if (!place) return null;
+  const m = readPlaceMemos()[place];
+  if (!m || !Number.isInteger(m.r) || m.r < 0 || m.r >= GOV_LADDER.length) return null;
+  if (!(now - m.at <= PLACE_RUNG_DAYS * 86_400_000)) return null;
+  if ((m.gpu || "") !== (savedGpuName() ?? "")) return null;
+  return m.r;
+}
+/** Remember the rung a place is on now (null forgets the place; no place: nothing). */
+export function notePlaceRung(place: string | undefined, i: number | null, now = Date.now()) {
+  if (!place) return;
+  try {
+    if (typeof localStorage === "undefined") return;
+    const all = readPlaceMemos();
+    if (i === null) delete all[place];
+    else all[place] = { r: i, at: now, gpu: savedGpuName() ?? "" };
+    localStorage.setItem(PLACE_RUNG_KEY, JSON.stringify(all));
+  } catch { /* no storage: this session only */ }
+}
+/** The rung a place should open at from what is remembered: this session, this place on this phone, real phones of this GPU family. */
+export function rememberedStartRung(place?: string): number | null {
+  const all = [settledRung(), placeRung(place), place ? shippedStartRung(gpuClass(savedGpuName() ?? ""), place) : null].filter((v): v is number => v !== null);
+  return all.length ? Math.max(...all) : null;
+}
+
 /**
  * The tier a scene should BUILD at: its own (Settings / Auto), or lower if
- * this session already settled on a lower rung. Scenes that pick their
- * textures, shadows and pixel caps from the tier call this before building.
+ * this session already settled on a lower rung, or (with `place`) this place
+ * last ended lower on this phone. Scenes that pick their textures, shadows
+ * and pixel caps from the tier call this before building.
  */
-export function sessionStartTier(t: Quality3d): Quality3d {
+export function sessionStartTier(t: Quality3d, place?: string): Quality3d {
   if (governorFrozenByUrl()) return t;
-  const r = settledRung();
+  const r = rememberedStartRung(place);
   return r !== null && r > rungForTier(t) ? GOV_LADDER[r].tier : t;
 }
 
@@ -161,6 +210,7 @@ export class Governor {
   private paused = new Set<string>();
   private frozen: boolean;
   private remember: boolean;
+  private slowFloor: number;
   /** Steps taken, for the meter and tests. */
   downs = 0;
   ups = 0;
@@ -172,11 +222,12 @@ export class Governor {
   constructor(private o: GovernorOptions) {
     this.name = o.name ?? "3d";
     this.frozen = !!o.frozen || governorFrozenByUrl();
+    this.slowFloor = o.slowFloor ?? (typeof window === "undefined" ? SLOW_FLOOR : currentDeviceCaps().slowFloor);
     this.remember = !this.frozen && (o.remember ?? typeof window !== "undefined");
     // the ceiling: the scene's own tier (it may climb back up to it, never past)
     this.startIndex = rungForTier(o.ceiling ?? o.start);
     const own = Math.max(this.startIndex, rungForTier(o.start));
-    const was = this.remember ? settledRung() : null;
+    const was = this.remember ? rememberedStartRung(o.name) : null;
     this.index = was !== null && was > own ? was : own;
     register(this);
   }
@@ -221,6 +272,13 @@ export class Governor {
     if (ms <= 0) return false;
     if (ms > 250) { this.samples.length = 0; return false; } // a pause, a hidden tab, a load, a stall: never judged; the window starts again
     if (now < this.hushUntil) return false; // a chance start / a camera cut
+    // Android: the page's automatic resolution moves first, on the same frames (three3d/resScale.ts);
+    // while it still has pixels to give, the rungs below (shadows, post) wait.
+    let scaling = false;
+    if (resScaleState.active && !this.frozen) {
+      resScale.frame(now, ms, cap);
+      scaling = resScale.scale > resScale.floor + 1e-3;
+    }
     // a single frame far over the running median is a one-off stall
     if (this.samples.length >= 8) {
       const m = median(this.samples.slice(-30).map((s) => s.ms));
@@ -236,10 +294,11 @@ export class Governor {
     if (recent.length >= 4 && now - recent[0].t >= slowWin * 0.9) {
       const m = median(recent.map((s) => s.slow));
       this.lastMedian = m;
-      if (m > 1 && this.index < SLOW_FLOOR) return this.step(+1, now);
+      // pixels first: on a scaled device the ordinary rule waits until the resolution is at its floor
+      if (m > 1 && this.index < this.slowFloor && !(scaling && this.index >= SLOW_FLOOR)) return this.step(+1, now);
     }
     // the emergency rungs: only a sustained median under DEEP_FPS for DEEP_SECONDS
-    if (this.index >= SLOW_FLOOR && this.index < GOV_LADDER.length - 1) {
+    if (this.index >= Math.max(SLOW_FLOOR, this.slowFloor) && this.index < GOV_LADDER.length - 1) {
       const win = DEEP_SECONDS * 1000;
       const deep = this.samples.filter((s) => now - s.t <= win);
       if (deep.length >= 8 && now - deep[0].t >= win * 0.9 && median(deep.map((s) => s.ms)) > 1000 / DEEP_FPS) return this.step(+1, now);
@@ -271,7 +330,7 @@ export class Governor {
       this.lastUpAt = now;
     }
     this.index += dir;
-    if (this.remember) noteSettledRung(this.index);
+    if (this.remember) { noteSettledRung(this.index); notePlaceRung(this.o.name, this.index); }
     this.samples.length = 0;
     this.cooldownUntil = now + 3000; // judge the new rung on its own frames
     this.o.onChange?.(this.rung, this.index, dir > 0 ? "down" : "up");

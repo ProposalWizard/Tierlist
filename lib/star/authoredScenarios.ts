@@ -1,6 +1,6 @@
 import { normaliseScenarioCamera } from "./scenarios";
 import type { MatchScenario } from "./scenarios";
-import raw from "./authoredScenarios.json";
+import { lateRecord, lateValue } from "./lateData";
 
 /**
  * SCENARIOS THAT LIVE IN THE CODE.
@@ -62,11 +62,14 @@ export function isMatchScenario(s: unknown): s is MatchScenario {
   });
 }
 
-/** Every valid authored scenario, keyed by id. Built once at module load —
- *  the file is a build-time constant, so there is nothing to re-read. */
-export const AUTHORED_SCENARIOS: Record<string, MatchScenario> = (() => {
+/** Every valid authored scenario, keyed by id. Built once, the first time
+ *  anything reads it — the file is a build-time constant, so there is
+ *  nothing to re-read. The file (149 KB) loads after the first screen
+ *  (lib/star/lateData.ts, lag plan K5: the match's data later, Option B of
+ *  docs/plans/load-match-later-proposal-2026-11-28.md). */
+export const AUTHORED_SCENARIOS: Record<string, MatchScenario> = lateRecord(() => {
   const out: Record<string, MatchScenario> = {};
-  const src = (raw as RawFile).scenarios;
+  const src = lateValue<RawFile>("authored-scenarios").scenarios;
   if (!src || typeof src !== "object") return out;
   for (const [id, value] of Object.entries(src)) {
     if (isMatchScenario(value)) out[id] = normaliseScenarioCamera(value);
@@ -75,7 +78,7 @@ export const AUTHORED_SCENARIOS: Record<string, MatchScenario> = (() => {
     }
   }
   return out;
-})();
+});
 
 /** Newest first, matching `listScenarios()` so either pool reads the same way. */
 export function authoredScenarioList(): MatchScenario[] {

@@ -64,9 +64,10 @@ import { freezeStatic } from "../freezeStatic";
 import { TIER_PROFILES, quality3dTier, stepDownTier, type Quality3d } from "../three3d/quality";
 import { Governor, sessionStartTier } from "../three3d/governor";
 import { sceneSavings } from "../three3d/sceneSavings";
-import { DynamicResolution, rememberGpu, loadGltfCached, freezeStaticShadows, compileForBake, noteSceneFiles, acquireRenderer, awaitSmoothFrame } from "../three3d/perf";
+import { DynamicResolution, rememberGpu, loadGltfCached, freezeStaticShadows, compileForBake, noteSceneFiles, acquireRenderer, awaitSmoothFrame, abandonedSceneError, abandonedContainer } from "../three3d/perf";
 import { OrbitCam } from "../three3d/orbitCam";
 import { FOLLOW_CAM_D, FollowCarry, boxRoom, FollowZoom, attachFollowZoom, loadFollowZoom, zoomedFollowCam, type FollowCam } from "../three3d/followCam";
+import { ViewCam, findHeadBone, headWorld, loadViewMode, showBody, type ViewMode } from "../three3d/viewCam";
 import { casinoRoomLook } from "./roomLook";
 import { dressCasinoH, type CasinoH } from "./hRoom";
 import { clampBoom, type V3 } from "./camera";
@@ -96,9 +97,16 @@ export interface CasinoCallbacks {
   onContextLost?: () => void;
 }
 
-export interface CasinoPlayer { look: "new" | "old"; skin?: string; hair?: string; hairStyle?: "short" | "long" | "buzz" | "none" }
+export interface CasinoPlayer {
+  look: "new" | "old"; skin?: string; hair?: string; hairStyle?: "short" | "long" | "buzz" | "none";
+  /** What you wear (lib/star/home3d/outfits.ts wornAt, as the garden and the shop): a casual set from your
+   *  home's wardrobe; absent or a kit: the club kit as before. New player only (3D places audit P5). */
+  worn?: import("../home3d/outfits").Worn;
+}
 
 export interface CasinoOptions {
+  /** The screen was closed while this was still building (3D places audit P1): stop at the next step, never take the canvas. */
+  isDead?: () => boolean;
   quality?: Quality3d;
   fixedStep?: number;
   player?: CasinoPlayer;
@@ -110,6 +118,9 @@ export interface CasinoController {
   setStick: (x: number, y: number) => void;
   /** A drag of dx, dy pixels (New: eased and tilting, the shared look-around camera; Old: a yaw turn only). */
   orbit: (dxPixels: number, dyPixels?: number) => void;
+  /** First person | third person (the eye button; lib/star/three3d/viewCam.ts), remembered per device. New look only. */
+  setView?: (m: ViewMode) => void;
+  viewMode?: () => ViewMode;
   /** What station is under a tap, if any. */
   pick: (clientX: number, clientY: number) => CasinoStation | null;
   /** Tap to move: a station walks you up to it (cb.onArrive as you get
@@ -174,11 +185,13 @@ export async function startCasino(container: HTMLElement, cb: CasinoCallbacks, o
 }
 
 async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: CasinoOptions, own: { release?: (root?: any) => void; root?: any }): Promise<CasinoController> {
+  /** The screen closed while this was still building (3D places audit P1): stop at the next step. */
+  const gone = () => !!opts.isDead?.() || abandonedContainer(container);
   // the scene's own tier (Settings, else Auto); built lower if this session's
   // governor already settled lower (three3d/governor.ts sessionStartTier), so a
   // door never opens a place too heavy for the phone and then steps it down
   const ownTier: Quality3d = opts.quality ?? quality3dTier();
-  let tier: Quality3d = sessionStartTier(ownTier);
+  let tier: Quality3d = sessionStartTier(ownTier, "casino");
   let prof = TIER_PROFILES[tier];
   const THREE: any = await import("three");
   await installAssetVersions(); // every file this place asks for by its versioned address (three3d/assetUrl.ts)
@@ -190,7 +203,9 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
   const H = casinoRoomLook() === "new";
   // ── Renderer (the shop's settings; Old: no shadow maps here) ──
   // ONE renderer for every 3D place (three3d/perf.ts): no new WebGL context, shaders kept, at each door
-  const { renderer, release } = acquireRenderer(THREE, container, prof);
+  // closed while its files loaded (3D places audit P1, 28 Nov 2026): never take the canvas from the place on screen
+  if (gone()) throw abandonedSceneError();
+  const { renderer, release, isOwner } = acquireRenderer(THREE, container, prof);
   own.release = release;
   rememberGpu(renderer);
   const dpr = window.devicePixelRatio || 1;
@@ -601,14 +616,26 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
       if (!pl.play(base, { from: own.phase * 3 })) pl.play("idle");
       npcs.push({ p: d, pl, role: sp.role, base, next: 3 + Math.random() * 6, until: 0, x: sp.x, z: sp.z, own, seed: lifeSeed(id), face: addToonFace(THREE, d), clock: own.phase * 7 });
     }
-    person = makePerson3d(THREE, SkeletonUtils as any, g, a, { outline: prof.outlines ? 0.006 : 0, castShadow: false, you: true });
+    // the casual set from your home's wardrobe, exactly as the shop dresses it (shop3d/scene.ts): not repainted in a kit
+    const casual = opts.player?.worn?.kind === "casual" ? opts.player.worn : null;
+    person = casual
+      ? await (await import("../home3d/wear")).buildWearer(THREE, SkeletonUtils, loader, {
+        worn: casual, kits: { home: opts.kit, away: opts.kit }, number: null,
+        skin: opts.player?.skin ?? "#c68642", hair: opts.player?.hair ?? "#2b1b12", hairStyle: opts.player?.hairStyle,
+        outline: 0, castShadow: false,
+      })
+      : makePerson3d(THREE, SkeletonUtils as any, g, a, { outline: prof.outlines ? 0.006 : 0, castShadow: false, you: true });
+    if (disposed || gone()) throw new Error("disposed");
     player = person.root;
     mixer = person.mixer;
     idleA = person.actions.idle;
     walkA = mixer.clipAction(makeWalkClip(THREE, person.actions.jog.getClip(), person.actions.idle.getClip()));
     walkA.play(); walkA.setEffectiveWeight(0);
     jogA = person.actions.jog;
-    dressPerson3d(THREE, person, { skin: opts.player?.skin ?? "#c68642", hair: opts.player?.hair ?? "#2b1b12", kit: opts.kit, number: numT });
+    if (!casual) dressPerson3d(THREE, person, { skin: opts.player?.skin ?? "#c68642", hair: opts.player?.hair ?? "#2b1b12", kit: opts.kit, number: numT });
+    // your watch, chain and the rest from the wardrobe (lib/star/wearables.ts; the casual set wears them in buildWearer)
+    const ex = opts.player?.worn?.extras;
+    if (!casual && ex?.length && person.toon) (await import("../style3d/toon/accessories")).wearAccessories(THREE, person, ex);
     relaxHands(THREE, person);
     if (cas) {
       addClips(THREE, person, cas);
@@ -647,7 +674,7 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
     sitA = take("slot_sit");
     pullA = take("slot_pull");
   }
-  if (disposed) throw new Error("disposed");
+  if (disposed || gone()) throw new Error("disposed");
   // your legs walk / jog on the shared stride clock, as in the garden and the shop (Motion: Mocap; Old keeps the blend below)
   let gaitBlend: GaitBlend | null = null;
   strideFor(THREE, person, mixer, { idle: idleA, walk: walkA, jog: jogA })
@@ -695,6 +722,10 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
   const CS: FollowCam = zoomedFollowCam(zoom?.now ?? 0, FOLLOW_CAM_D);
   const detachZoom = zoom ? attachFollowZoom(container, zoom) : () => {};
   const carry = new FollowCarry(); // New: his steps go straight into the camera (only turning is eased)
+  /** New: first person | third person (the eye button), eased; a game or the slot seat steps back out to third (../three3d/viewCam.ts). */
+  const view = new ViewCam(opts.fixedStep || !H ? "third" : loadViewMode());
+  const viewHead = new THREE.Vector3();
+  let headBone: any = null;
   const resize = () => {
     const w = container.clientWidth || 1, h = container.clientHeight || 1;
     renderer.setSize(w, h, false);
@@ -777,7 +808,7 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
       room: ROOM, floorM, paperM, panelMs, tier, chandeliers: chandelierAt,
       plants: [[-2.3, ROOM.z - 0.55, 0.645], [2.3, ROOM.z - 0.55, 0.645]], stools, blobTex: blobT,
     }).catch((e) => { console.error("casino new look failed", e); return null; });
-    if (disposed) throw new Error("disposed");
+    if (disposed || gone()) throw new Error("disposed");
     if (renderer.shadowMap.enabled) {
       // everything solid casts and takes the key light's shadow; flat paint, glow and lamps don't
       scene.traverse((o: any) => {
@@ -800,14 +831,14 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
   // mapping), where it used to build them all again on the page thread, and
   // the first frame a third time. Same picture.
   try { await (hEnh ? hEnh.compile(scene, camera) : safeCompileAsync(renderer, scene, camera)); } catch { /* compiled on first use */ }
-  if (disposed) throw new Error("disposed");
+  if (disposed || gone()) throw new Error("disposed");
   if (hRoom) {
     if (!hEnh) await compileForBake(THREE, renderer, scene, camera);
-    if (disposed) throw new Error("disposed");
+    if (disposed || gone()) throw new Error("disposed");
     hRoom.bakeReflections();
     // the reflections are a new light on every shiny material: anything it changed is built now, not on the first frame
     try { await (hEnh ? hEnh.compile(scene, camera) : safeCompileAsync(renderer, scene, camera)); } catch { /* first use */ }
-    if (disposed) throw new Error("disposed");
+    if (disposed || gone()) throw new Error("disposed");
   }
   /** New: the shared look-around camera (eased drag, a tilt) with the boom kept out of lamps and walls. */
   const orb = new OrbitCam();
@@ -993,10 +1024,11 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
       const p = clampBoom([player.position.x, 1.55, player.position.z], [camPos.x, camPos.y, camPos.z], ROOM, lampsAt);
       camPos.set(p[0], p[1], p[2]);
     }
-    camera.position.copy(camPos);
+    view.step(dt, !!focused || glideOut > 0 || seatWant > 0 || seat > 0.05);
+    headBone ??= findHeadBone(player);
+    showBody(player, view.place(camera, camPos, camLook, headWorld(headBone, player, viewHead), -Math.sin(camYaw), -Math.cos(camYaw), 99, dt)); // in his eyes: not drawn (root.visible left alone)
     hRoom?.update(camera);
     if (H) for (const s of tableSigns) { const o = Math.max(0, Math.min(1, (camera.position.distanceTo(s.position) - 1.3) / 1.5)); s.material.opacity = o; s.visible = o > 0.01; }
-    camera.lookAt(camLook);
 
     const now: CasinoStation | null = stationAt(player.position.x, player.position.z);
     if (now !== near) {
@@ -1009,7 +1041,7 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
 
     if (hEnh) hEnh.render(scene, camera); else renderer.render(scene, camera);
     drawn++;
-    busy = !!zoom?.moving || speed > 0.05 || mag > 0.05 || walker.active || orbitHold > 0 || !!faceTo || camPos.distanceToSquared(want) > 1e-4
+    busy = view.moving || !!zoom?.moving || speed > 0.05 || mag > 0.05 || walker.active || orbitHold > 0 || !!faceTo || camPos.distanceToSquared(want) > 1e-4
       || games.busy() || pullT >= 0 || Math.abs(seat - seatWant) > 0.01;
     if (busy) { busyT += dt; stillT = 0; } else { stillT += dt; busyT = 0; }
     if (!opts.fixedStep) {
@@ -1041,7 +1073,8 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
   };
   const ctrl: CasinoController = {
     setStick: (x, y) => { stick = { x, y }; if (Math.hypot(x, y) > 0.05) stopWalk(); },
-    orbit: (dx, dy = 0) => { if (focused) return; if (H) orb.drag(dx, dy); else camYaw -= dx * 0.008; orbitHold = 1.5; },
+    orbit: (dx, dy = 0) => { if (focused) return; if (H) { orb.drag(dx, view.first ? 0 : dy); view.drag(dy); } else camYaw -= dx * 0.008; orbitHold = 1.5; },
+    ...(H ? { setView: (m: ViewMode) => { view.set(m); }, viewMode: () => view.mode } : {}),
     pick: (px, py) => { aim(px, py); return pickStation(); },
     tap: (px, py) => {
       if (focused) return null;
@@ -1125,7 +1158,7 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
       savings.dispose();
       hEnh?.dispose();
       hRoom?.dispose();
-      renderer.setAnimationLoop(null);
+      if (isOwner()) renderer.setAnimationLoop(null); // a late dispose must not stop the next place's loop
       ro.disconnect();
       window.removeEventListener("keydown", kd);
       window.removeEventListener("keyup", ku);
@@ -1141,6 +1174,6 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
   // the loading cover stays up until the real first frames are drawn and the
   // page runs at ~30 a second again (perf.ts awaitSmoothFrame): the first
   // draws' leftover building (shadow shaders, uploads) happens behind it
-  await awaitSmoothFrame(renderer, { isDead: () => disposed });
+  await awaitSmoothFrame(renderer, { isDead: () => disposed || gone(), isOwner });
   return ctrl;
 }

@@ -16,9 +16,10 @@ function mulberry32(a: number) {
 }
 
 check(EVEN_KIND_MIX, "the even mix is on");
-// B10 (20 Oct 2026): headers and volleys are back on, so they are in the bag.
-check(EVEN_KINDS.includes("volley") && EVEN_KINDS.includes("header"), "headers and volleys are in the even mix");
-check(EVEN_KINDS.length === 10, "a round of the even mix is 10 kinds");
+// B10 (20 Oct 2026) put headers and volleys back in the bag; Mikey, 30 Nov
+// 2026, took them out again (lib/star/switchedOffKinds.ts).
+check(!EVEN_KINDS.includes("volley") && !EVEN_KINDS.includes("header"), "headers and volleys are out of the even mix");
+check(EVEN_KINDS.length === 8, "a round of the even mix is 8 kinds (10 less header and volley)");
 
 // The bag: each kind once per round, never twice in a row.
 const bag = newKindBag(), rng = mulberry32(7);

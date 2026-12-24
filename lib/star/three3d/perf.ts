@@ -100,7 +100,9 @@ import type * as THREE from "three";
 import { installFrameMeter } from "./frameMeter";
 import { installAssetVersions, versionedUrl } from "./assetUrl";
 import { safeCompileAsync } from "./safeCompile";
-import { quality3dTier, noteGpu3d, QUALITY3D_AUTO_KEY, type Quality3d, type TierProfile } from "./quality";
+import { quality3dTier, noteGpu3d, currentDeviceCaps, QUALITY3D_AUTO_KEY, type DeviceCaps, type Quality3d, type TierProfile } from "./quality";
+import { resScale, resScaleState, cappedPixelRatio } from "./resScale";
+import { sharedParse } from "./modelCache";
 
 export type { Quality3d, TierProfile } from "./quality";
 export { TIER_PROFILES, tierHintFromGpu, stepDownTier, shadowSizeFor, autoTierFromDevice } from "./quality";
@@ -265,11 +267,18 @@ let ownerSeq = 0;
  * compiled when the next scene asks for them.
  */
 export function acquireRenderer(T: Three, container: HTMLElement, prof: Pick<TierProfile, "antialias" | "maxPixelRatio">): { renderer: THREE.WebGLRenderer; release: (root?: THREE.Object3D | null, keep?: Set<unknown>) => void; isOwner: () => boolean } {
+  // A place that was left while it was still loading (its screen is gone, so its box is no longer
+  // on the page) must not take the one renderer: it would pull the canvas out of the place on
+  // screen and stop its drawing (Harry, 27 Nov 2026: the 3D match went blank after the phone's
+  // house finished loading behind it). It fails here instead; its screen is gone, so nobody sees it.
+  if (abandonedContainer(container)) throw abandonedSceneError();
   installFrameMeter();
   if (shared && (shared.antialias !== prof.antialias || shared.renderer.getContext().isContextLost())) dropSharedRenderer();
   if (!shared) {
     const renderer = new T.WebGLRenderer({ antialias: prof.antialias, powerPreference: "high-performance" });
     skipSameSize(renderer);
+    rememberGpu(renderer);
+    applyPixelCap(renderer);
     shared = { renderer, antialias: prof.antialias, owner: 0, pending: [], flushTimer: null };
   }
   const s = shared;
@@ -313,6 +322,49 @@ export function acquireRenderer(T: Three, container: HTMLElement, prof: Pick<Tie
       }
     },
   };
+}
+
+/** The error a place gets when it asks for the renderer after its screen was closed (see acquireRenderer). */
+export const ABANDONED_SCENE = "AbandonedScene3d";
+export function abandonedSceneError(): Error {
+  const e = new Error("This 3D place was closed before it finished loading");
+  e.name = ABANDONED_SCENE;
+  return e;
+}
+/** True for the error above: a screen that was closed mid-load, nothing to show or log. */
+export function isAbandonedScene(e: unknown): boolean {
+  return !!e && typeof e === "object" && (e as { name?: string }).name === ABANDONED_SCENE;
+}
+/** A container that is not on the page any more (its React screen unmounted). Server / tests without a DOM: never. */
+export function abandonedContainer(container: { isConnected?: boolean } | null | undefined): boolean {
+  return !!container && container.isConnected === false;
+}
+
+/** Does this place still hold the one renderer, with its canvas in `container`? (a place checks it to heal itself) */
+export function holdsRenderer(renderer: THREE.WebGLRenderer, container: HTMLElement, isOwner: () => boolean): boolean {
+  return isOwner() && renderer.domElement.parentElement === container && !renderer.getContext().isContextLost();
+}
+
+/**
+ * The device's pixel cap and the automatic resolution, on the one renderer (27 Nov 2026, Mikey's
+ * Galaxy S20). Every place sets its own pixel ratio (still, moving, the governor's rung); on an
+ * Android phone this caps it (three3d/quality.ts deviceCaps: 1.5 pixels per point on a mid GPU, not
+ * the 2 to 2.5 a place asks for on its own) and scales it by the page's resolution scaler
+ * (three3d/resScale.ts). Apple and desktop: untouched, the number goes straight through.
+ */
+function applyPixelCap(renderer: THREE.WebGLRenderer) {
+  const caps = currentDeviceCaps();
+  if (!caps.scaled) { resScaleState.active = false; return; }
+  const own = renderer.setPixelRatio.bind(renderer);
+  let want = renderer.getPixelRatio();
+  const cap = () => caps.maxPixelRatio;
+  const top = Math.min(cap(), typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1);
+  resScale.floor = Math.min(1, Math.max(0.4, caps.minPixelRatio / Math.max(1, top)));
+  const apply = () => own(cappedPixelRatio(want, cap(), caps.minPixelRatio, resScale.scale));
+  renderer.setPixelRatio = (v: number) => { want = v; apply(); };
+  resScale.onChange(() => { if (shared?.renderer === renderer) apply(); });
+  resScaleState.active = true;
+  (renderer as unknown as { __pixelCap?: DeviceCaps }).__pixelCap = caps;
 }
 
 /**
@@ -406,7 +458,10 @@ export function disposeObject3D(root: THREE.Object3D, keep?: Set<unknown>) {
  * Set the scene's lights and shadow settings BEFORE calling (the shaders
  * depend on them).
  */
-export async function warmUp(T: Three, renderer: THREE.WebGLRenderer, scene: THREE.Object3D, camera: THREE.Camera, opts: { includeHidden?: boolean; timeoutMs?: number; prime?: boolean } = {}) {
+export async function warmUp(T: Three, renderer: THREE.WebGLRenderer, scene: THREE.Object3D, camera: THREE.Camera, opts: { includeHidden?: boolean; timeoutMs?: number; prime?: boolean; isOwner?: () => boolean } = {}) {
+  // a place that no longer holds the one renderer (left mid-load; 3D places audit P1) must not
+  // compile or draw on it: the place on screen owns it now
+  if (opts.isOwner && !opts.isOwner()) return;
   const hidden: THREE.Object3D[] = [];
   if (opts.includeHidden) scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } });
   try {
@@ -427,7 +482,8 @@ export async function warmUp(T: Three, renderer: THREE.WebGLRenderer, scene: THR
     // One real draw of a single pixel: links the programs, builds the
     // shadow-map shaders (compile() skips those), uploads the skinning
     // data — the rest of the first frame's cost — while the cover is up.
-    if (opts.prime !== false) {
+    // (Not when another place took the renderer during the compile.)
+    if (opts.prime !== false && (!opts.isOwner || opts.isOwner())) {
       const sc = renderer.getScissor(new T.Vector4());
       const test = renderer.getScissorTest();
       renderer.setScissorTest(true);
@@ -450,7 +506,7 @@ export async function warmUp(T: Three, renderer: THREE.WebGLRenderer, scene: THR
  * last page tick took under `gapMs` (about 30 a second), or after
  * `timeoutMs` whatever happens (a slow phone still gets in).
  */
-export function awaitSmoothFrame(renderer: Pick<THREE.WebGLRenderer, "info">, opts: { minDraws?: number; gapMs?: number; timeoutMs?: number; isDead?: () => boolean } = {}): Promise<{ draws: number; ms: number; smooth: boolean }> {
+export function awaitSmoothFrame(renderer: Pick<THREE.WebGLRenderer, "info">, opts: { minDraws?: number; gapMs?: number; timeoutMs?: number; isDead?: () => boolean; isOwner?: () => boolean } = {}): Promise<{ draws: number; ms: number; smooth: boolean }> {
   const minDraws = opts.minDraws ?? 2, gapMs = opts.gapMs ?? 40, timeoutMs = opts.timeoutMs ?? 2500;
   if (typeof requestAnimationFrame === "undefined") return Promise.resolve({ draws: 0, ms: 0, smooth: false });
   const t0 = performance.now();
@@ -461,7 +517,8 @@ export function awaitSmoothFrame(renderer: Pick<THREE.WebGLRenderer, "info">, op
       const gap = now - last; last = now;
       const draws = renderer.info.render.frame - f0;
       const ms = now - t0;
-      if (opts.isDead?.()) { finish({ draws, ms, smooth: false }); return; }
+      // closed, or another place took the one renderer (its frames are not ours to count; audit P1)
+      if (opts.isDead?.() || (opts.isOwner && !opts.isOwner())) { finish({ draws, ms, smooth: false }); return; }
       if (draws >= minDraws && gap <= gapMs) { finish({ draws, ms, smooth: true }); return; }
       if (ms >= timeoutMs) { finish({ draws, ms, smooth: false }); return; }
       requestAnimationFrame(tick);
@@ -529,6 +586,8 @@ export function noteSceneFiles(name: Scene3dName, since: number) {
     if (seen.size) localStorage.setItem(filesKey(name), JSON.stringify(Array.from(seen).slice(0, 48)));
   } catch { /* no storage: the fixed list next time */ }
 }
+/** The files a place asks for: what it really asked for on this device's last visit, else its fixed list (prewarm reads it). */
+export function placeFiles(name: Scene3dName): string[] { return sceneFiles(name); }
 function sceneFiles(name: Scene3dName): string[] {
   try {
     const v = JSON.parse(localStorage.getItem(filesKey(name)) ?? "null");
@@ -632,18 +691,24 @@ export function preloadScene(name: Scene3dName): Promise<void> {
   });
 }
 
-/** loader.loadAsync, but from the prefetch cache when preloadScene got there first. */
+/**
+ * loader.loadAsync, but from the prefetch cache when preloadScene got there first. With the shared
+ * model cache on (?modelcache=1, three3d/modelCache.ts, lag plan item D; off by default, see its
+ * measure) each file is parsed once per session and every caller gets its own copy.
+ */
 export async function loadGltfCached<G = unknown>(loader: { loadAsync(url: string): Promise<unknown>; parseAsync?(data: ArrayBuffer, path: string): Promise<unknown> }, url: string): Promise<G> {
-  const p = bufCache.get(url);
-  if (p && loader.parseAsync) {
-    promote(url);
-    try {
-      const buf = await p;
-      bufCache.delete(url); // parsed once; the browser cache has it for the next visit
-      return (await loader.parseAsync(buf, url.slice(0, url.lastIndexOf("/") + 1))) as G;
-    } catch { /* fall through to a normal load */ }
-  }
-  return (await loader.loadAsync(url)) as G;
+  return sharedParse<G>(url, async () => {
+    const p = bufCache.get(url);
+    if (p && loader.parseAsync) {
+      promote(url);
+      try {
+        const buf = await p;
+        bufCache.delete(url); // parsed once; the browser cache has it for the next visit
+        return (await loader.parseAsync(buf, url.slice(0, url.lastIndexOf("/") + 1))) as G;
+      } catch { /* fall through to a normal load */ }
+    }
+    return (await loader.loadAsync(url)) as G;
+  });
 }
 
 // ─────────────────────── render on demand / fps cap ───────────────────────

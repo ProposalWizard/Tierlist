@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import PublicHome from "@/components/home/PublicHome";
 import { HOME_METADATA } from "@/components/home/meta";
+import { getLaunchMode } from "@/lib/beta/launchModeServer";
 
 /**
  * The public home (Harry, 12 Nov 2026): look D, "Cream phone", tiles three a
@@ -9,6 +10,10 @@ import { HOME_METADATA } from "@/components/home/meta";
  */
 export const metadata: Metadata = HOME_METADATA;
 
-export default function HomePage() {
-  return <PublicHome look="d" v="2" />;
+// The launch switch (Admin → Launch) is read at most once a minute: the home
+// stays a static page, rebuilt in the background, never one per visit.
+export const revalidate = 60;
+
+export default async function HomePage() {
+  return <PublicHome look="d" v="2" mode={await getLaunchMode()} />;
 }

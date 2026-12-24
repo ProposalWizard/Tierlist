@@ -1,0 +1,363 @@
+{
+ "id": "arc-row-f-again",
+ "title": "Row F, again",
+ "owner": "fan",
+ "summary": "The man in row F who used to shout at you, and then started shouting for you, has a new target: the young lad who's taken your old place on the wing. He asks you how to stop himself.",
+ "size": "small",
+ "about": {
+  "who": [
+   "the fan in row F"
+  ],
+  "tone": [
+   "funny",
+   "warm"
+  ]
+ },
+ "start": {
+  "chance": 0.02,
+  "careers": 0.45,
+  "tier": "uncommon",
+  "stage": "any",
+  "when": [
+   "ended(arc-the-heckler:row-f)"
+  ]
+ },
+ "shape": {
+  "kind": "sequel"
+ },
+ "cast": [
+  {
+   "slot": "fan",
+   "pick": "fan"
+  }
+ ],
+ "vars": {
+  "path": "none",
+  "mid": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "row-f-quiet",
+   "title": "Row F, quiet",
+   "text": "The man in row F learned to shout for the young lad too. He says you taught him."
+  },
+  {
+   "id": "row-f-loud",
+   "title": "Row F, loud",
+   "text": "The man in row F still shouts at the young lad. Some people don't change."
+  }
+ ],
+ "promises": {},
+ "beats": [
+  {
+   "id": "rfa-1-ask",
+   "title": "A word in the car park",
+   "stage": "3d",
+   "n": 1,
+   "event": {
+    "id": "arc-rfa-1-ask",
+    "title": "A word in the car park",
+    "category": "life",
+    "place": "club:car-park",
+    "size": "small",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "fan",
+    "trigger": {
+     "when": [
+      "after-match"
+     ]
+    },
+    "setup": [
+     "{fan.name}, row F, catches you by the car. \"That new lad on the wing. I've been at him all season. I can hear myself and I can't stop. How did you put up with me?\""
+    ],
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "fan",
+       "say": [
+        "He means it. He's holding his season ticket like it might bite him.",
+        "{if told(arc-the-heckler:not-wrong)}\"You told me I wasn't wrong, that first time. Nobody ever said that to me.\"{/if}{if told(arc-the-heckler:come-take-one)}\"You told me to come and take one. I nearly climbed over.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "tell",
+         "label": "\"Shout his name when he gets it right. Just once.\"",
+         "tone": "kind",
+         "end": "tell",
+         "told": "name-once"
+        },
+        {
+         "id": "honest",
+         "label": "\"I didn't. I hated it.\"",
+         "tone": "honest",
+         "end": "honest",
+         "told": "hated-it"
+        },
+        {
+         "id": "laugh",
+         "label": "\"Shout at the ref instead.\"",
+         "tone": "confident",
+         "end": "laugh",
+         "told": "shout-ref"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "tell": [
+       {
+        "text": "He writes it on the back of his ticket. YOU NAME. ONCE.",
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 5
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "tell"
+         }
+        },
+        "cutscene": "cs-car-park"
+       }
+      ],
+      "honest": [
+       {
+        "text": "He goes quiet and nods for a long time.",
+        "npc": [
+         {
+          "slot": "fan",
+          "respect": 5
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "honest"
+         }
+        },
+        "cutscene": "cs-handshake"
+       }
+      ],
+      "laugh": [
+       {
+        "text": "He laughs. The next home game, the referee gets the lot.",
+        "arc": {
+         "set": {
+          "path": "laugh"
+         }
+        },
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "fan",
+      "pick": "fan"
+     }
+    ]
+   },
+   "hint": "The man from row F wants a word"
+  },
+  {
+   "id": "rfa-2-later",
+   "title": "Row F",
+   "stage": "3d",
+   "after": {
+    "beat": "rfa-1-ask",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "n": 2,
+   "event": {
+    "id": "arc-rfa-2-later",
+    "title": "Row F",
+    "category": "life",
+    "place": "ground:pitch",
+    "size": "small",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "fan",
+    "trigger": {
+     "when": [
+      "after-match"
+     ]
+    },
+    "setup": [
+     "A season on. You can hear row F from the pitch, same as ever.",
+     "{if told(name-once)}In the warm-up he leans over. \"His name, once. Like you said.\"{/if}",
+     "{if told(hated-it)}In the warm-up he leans over. \"You said you hated it. I've not forgotten.\"{/if}",
+     "{if told(shout-ref)}In the warm-up he leans over. \"I tried the ref, like you said. Didn't last.\"{/if}"
+    ],
+    "choices": [
+     {
+      "id": "listen",
+      "label": "Listen for what he's shouting.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "arc.path=='tell' || arc.path=='honest'",
+        "text": "The young lad's name, once, when he beats his man. Then quiet.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 4,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "fan",
+          "tag": "taught-me-to-shout-for-the-lad",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "row-f-quiet"
+        }
+       },
+       {
+        "text": "The same old stuff, at the young lad.",
+        "effects": {
+         "fans": -1
+        },
+        "npc": [
+         {
+          "slot": "fan",
+          "respect": -2
+         }
+        ],
+        "arc": {
+         "end": "row-f-loud"
+        }
+       }
+      ]
+     },
+     {
+      "id": "wave",
+      "label": "Wave at row F.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "!arc.path=='laugh'",
+        "text": "He waves back and points at the young lad, thumbs up.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "fan",
+          "tag": "taught-me-to-shout-for-the-lad",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "row-f-quiet"
+        }
+       },
+       {
+        "text": "He waves back and goes straight back to the lad.",
+        "effects": {
+         "fans": -1
+        },
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 1
+         }
+        ],
+        "arc": {
+         "end": "row-f-loud"
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "fan",
+      "pick": "fan"
+     }
+    ]
+   },
+   "hint": "A season on, row F"
+  },
+  {
+   "id": "row-f-again-cs-seen",
+   "title": "Row F, for the lad",
+   "hint": "Row F, for the lad",
+   "after": {
+    "beat": "rfa-1-ask",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-bench",
+   "event": {
+    "id": "arc-row-f-again-cs-seen",
+    "title": "Row F, for the lad",
+    "category": "story",
+    "place": "club:car-park",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "fan",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "The young lad warms up on the touchline in front of row F, and the man in row F is shouting his name. For him."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "The lad looks round to see who it is. You point.",
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "fan",
+      "pick": "fan"
+     }
+    ]
+   }
+  }
+ ]
+}

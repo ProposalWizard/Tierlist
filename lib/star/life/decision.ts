@@ -236,7 +236,9 @@ export function noteVoice(life: LifeState, season: number, ch: LifeChoice): void
 
 // ── "X will remember that." ──────────────────────────────────────────────
 
-export interface Remembered { slot: string; who: string; tag: string }
+export interface Remembered { slot: string; who: string; tag: string;
+  /** Job V: the person (cast id, or "squad" / "you"), the strength and whether it shows the mark (marks.ts isMarked). */
+  pid?: string; strength?: 1 | 2 | 3; marked?: boolean }
 
 /** The notice, only when a memory was really written (the promise Telltale broke). */
 export function rememberNotice(list: Remembered[] | undefined): { who: string; line: string; why: string } | null {

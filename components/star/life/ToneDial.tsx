@@ -182,7 +182,7 @@ export default function ToneDial({ career, live, onChoose, picked, onContinue, s
             <div className="dd-note">A guess, not a promise.{twist ? ` ${twist}` : ""}</div>
           </div>
           {others.map((c) => (
-            <button key={c.id} type="button" className="dd-line" style={{ "--tone": TONE_LOOK[c.choice.tone ?? "calm"].color, minHeight: 46, fontSize: 14 } as React.CSSProperties} disabled={!!c.locked} onClick={() => onChoose(c.id)} data-choice={c.id}>
+            <button key={c.id} type="button" className="dd-line" style={{ "--tone": TONE_LOOK[c.choice.tone ?? "calm"].color } as React.CSSProperties} disabled={!!c.locked} onClick={() => onChoose(c.id)} data-choice={c.id}>
               <span>{c.label}</span><span className="t">{TONE_LOOK[c.choice.tone ?? "calm"].word}</span>
             </button>
           ))}
@@ -229,7 +229,7 @@ function Landed({ career, live, picked, onContinue, story, afterExtra }: { caree
   return (
     <div className="dd dd-cq"><div className="dd-out" data-landed={live.id}>
       {story && <div className="dd-story" style={{ position: "relative", margin: "-4px -4px 6px", borderRadius: 10 }}><span className="t">◆ {story.title}</span><span className="b">{story.beat} · Done</span></div>}
-      <RememberToast remembered={picked.result.remembered} />
+      <RememberToast remembered={picked.result.remembered} payoffs={picked.result.payoffs} />
       <div className="dd-out-grid">
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <div style={{ marginLeft: 54 }}>

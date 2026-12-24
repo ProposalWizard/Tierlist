@@ -43,7 +43,7 @@ import { freezeStatic } from "../freezeStatic";
 import { TIER_PROFILES, quality3dTier, stepDownTier, shadowSizeFor, type Quality3d } from "../three3d/quality";
 import { Governor, sessionStartTier } from "../three3d/governor";
 import { sceneSavings } from "../three3d/sceneSavings";
-import { DynamicResolution, rememberGpu, compileForBake, noteSceneFiles, acquireRenderer, awaitSmoothFrame } from "../three3d/perf";
+import { DynamicResolution, rememberGpu, compileForBake, noteSceneFiles, acquireRenderer, awaitSmoothFrame, abandonedSceneError, abandonedContainer } from "../three3d/perf";
 import { ktx2LoaderForModels } from "../three3d/ktx2";
 import { withMeshopt } from "../three3d/meshopt";
 import { withMocapOwn } from "../three3d/footballAnims";
@@ -53,6 +53,7 @@ import { look3dStyle } from "../look3dStyle";
 import { dressShopH } from "./hRoom";
 import { OrbitCam, CAM_MIN_Y } from "../three3d/orbitCam";
 import { FOLLOW_CAM_D, FollowBoom, FollowCarry, FollowZoom, attachFollowZoom, boxRoom, capOnLine, loadFollowZoom, riseForMin, zoomedFollowCam, type FollowCam } from "../three3d/followCam";
+import { ViewCam, findHeadBone, headWorld, loadViewMode, showBody, type ViewMode } from "../three3d/viewCam";
 import { safeCompileAsync } from "../three3d/safeCompile";
 import { editCamera, editFov, makeLightEditor, type WalkSceneEdit } from "../sceneEdits/walkEdit";
 
@@ -89,6 +90,9 @@ export interface ShopController {
   setOwned: (owned: Record<string, string>) => void;
   /** Drag on the view: left/right swings the camera round, up/down tilts it (lib/star/three3d/orbitCam.ts). */
   orbit: (dxPixels: number, dyPixels?: number) => void;
+  /** First person | third person (the eye button; lib/star/three3d/viewCam.ts), remembered per device. */
+  setView?: (m: ViewMode) => void;
+  viewMode?: () => ViewMode;
   /** What is under a tap at (x, y) in page pixels, if anything. */
   pick: (clientX: number, clientY: number) => Picked | null;
   /** Tap to move: a tap on a display walks you up to it (its card opens as
@@ -169,6 +173,8 @@ const JOG = 3.3;
 export type ShopQuality = Quality3d;
 
 export interface ShopOptions {
+  /** The screen was closed while this was still building (3D places audit P1): stop at the next step, never take the canvas. */
+  isDead?: () => boolean;
   quality?: ShopQuality;
   /** Filming only: every drawn frame moves the game on by exactly this many
    *  seconds, however long it took to draw. Off in normal use. */
@@ -226,13 +232,15 @@ async function buildShop(
   container: HTMLElement, cb: ShopCallbacks, kit0: KitColours,
   displays: Record<DisplayId, Display>, opts: ShopOptions, own: { release?: (root?: any) => void; root?: any },
 ): Promise<ShopController> {
+  /** The screen closed while this was still building (3D places audit P1): stop at the next step. */
+  const gone = () => !!opts.isDead?.() || abandonedContainer(container);
   // 3D quality: one tier, chosen before the renderer (Settings, else Auto).
   // High is the New look exactly as it was on 5 Oct 2026.
   // the scene's own tier (Settings, else Auto); built lower if this session's
   // governor already settled lower (three3d/governor.ts sessionStartTier), so a
   // door never opens a place too heavy for the phone and then steps it down
   const ownTier: Quality3d = opts.quality ?? quality3dTier();
-  let tier: Quality3d = sessionStartTier(ownTier);
+  let tier: Quality3d = sessionStartTier(ownTier, "shop");
   let prof = TIER_PROFILES[tier];
   const THREE: any = await import("three");
   await installAssetVersions(); // every file this place asks for by its versioned address (three3d/assetUrl.ts)
@@ -245,6 +253,8 @@ async function buildShop(
   // ONE renderer for every 3D place (three3d/perf.ts): garden → shop → garden
   // keeps the same WebGL context and its compiled shaders, instead of a new
   // context (and every shader built again) at each door.
+  // closed while its files loaded (3D places audit P1, 28 Nov 2026): never take the canvas from the place on screen
+  if (gone()) throw abandonedSceneError();
   const { renderer, release, isOwner } = acquireRenderer(THREE, container, prof);
   own.release = release;
   rememberGpu(renderer);
@@ -1118,6 +1128,9 @@ async function buildShop(
     jogA = person.actions.jog;
     buyA = person.actions.celebrate;
     dressNew(kit0);
+    // your watch, chain and the rest from the wardrobe (lib/star/wearables.ts; the casual set wears them in buildWearer)
+    const ex = opts.player?.worn?.extras;
+    if (!casual && ex?.length && person.toon) (await import("../style3d/toon/accessories")).wearAccessories(THREE, person, ex);
     relaxHands(THREE, person);
   } else {
     const [charGltf, animGltf] = await Promise.all([
@@ -1161,7 +1174,7 @@ async function buildShop(
   buyA.clampWhenFinished = false;
   let buying = 0; // seconds left of the buy gesture
 
-  if (hRoom) { await compileForBake(THREE, renderer, scene, camera); if (disposed) throw new Error("disposed"); hRoom.bakeReflections(); }
+  if (hRoom) { await compileForBake(THREE, renderer, scene, camera); if (disposed || gone()) throw new Error("disposed"); hRoom.bakeReflections(); }
 
   // ── State ──
   let stick = { x: 0, y: 0 };
@@ -1180,6 +1193,10 @@ async function buildShop(
   const detachZoom = attachFollowZoom(container, zoom);
   const boom = new FollowBoom();
   const carry = new FollowCarry(); // his steps go straight into the camera (only turning is eased)
+  /** First person | third person (the eye button), eased; a card's close-up steps back out to third (../three3d/viewCam.ts). */
+  const view = new ViewCam(opts.fixedStep ? "third" : loadViewMode());
+  const viewHead = new THREE.Vector3();
+  let headBone: any = null;
   let near: DisplayId | null = null;
   /** The card's dwell (./dwell.ts): the display area he is in, its timer, a tap-walk that just arrived. */
   let dwellZone: DisplayId | null = null;
@@ -1359,7 +1376,7 @@ async function buildShop(
   const savings = sceneSavings(THREE, renderer, scene);
   // look H draws into its pass's picture: build the shaders for THAT (enhance.ts compile), not the screen
   try { await (hEnh ? hEnh.compile(scene, camera) : safeCompileAsync(renderer, scene, camera)); } catch { /* compiled on first use instead */ }
-  if (disposed) throw new Error("disposed");
+  if (disposed || gone()) throw new Error("disposed");
 
   const scratchCf = new THREE.Vector3(), scratchCr = new THREE.Vector3(), scratchShot = new THREE.Vector3(); // the loop makes no garbage
   // the shared renderer's loop is set and stopped only by its owner: a build thrown away while a
@@ -1509,8 +1526,9 @@ async function buildShop(
     camPos.x = Math.max(-ROOM.x + 0.3, Math.min(ROOM.x - 0.3, camPos.x));
     camPos.z = Math.max(-ROOM.z + 0.3, Math.min(ROOM.z - 0.35, camPos.z));
     camPos.y = Math.max(CAM_MIN_Y, Math.min(ROOM.h - 0.25, camPos.y));
-    camera.position.copy(camPos);
-    camera.lookAt(camLook);
+    view.step(dt, frame > 0.02);
+    headBone ??= findHeadBone(player);
+    showBody(player, view.place(camera, camPos, camLook, headWorld(headBone, player, viewHead), -Math.sin(camYaw), -Math.cos(camYaw), ROOM.h - 0.25, dt)); // in his eyes: not drawn (root.visible left alone)
     // with a card open, slide the picture up so the item sits above the card
     const vw = container.clientWidth || 1, vh = container.clientHeight || 1;
     const offY = Math.round(frame * 0.17 * vh);
@@ -1581,7 +1599,7 @@ async function buildShop(
     if (hEnh) hEnh.render(scene, camera); else renderer.render(scene, camera);
     drawn++;
     // busy (walking, turning, the camera moving): every frame, fewer pixels
-    busy = zoom.moving || speed > 0.05 || mag > 0.05 || walker.active || orbitHold > 0 || orb.moving || !!faceTo || Math.abs(frame - (shot && orbitHold <= 0 ? 1 : 0)) > 0.01 || camPos.distanceToSquared(want) > 1e-4;
+    busy = view.moving || zoom.moving || speed > 0.05 || mag > 0.05 || walker.active || orbitHold > 0 || orb.moving || !!faceTo || Math.abs(frame - (shot && orbitHold <= 0 ? 1 : 0)) > 0.01 || camPos.distanceToSquared(want) > 1e-4;
     if (busy) { busyT += dt; stillT = 0; } else { stillT += dt; busyT = 0; }
     if (!opts.fixedStep) {
       // dynamic resolution: judged only while moving at the full cap
@@ -1641,7 +1659,9 @@ async function buildShop(
       buyA.play();
       buying = buyA.getClip().duration;
     },
-    orbit: (dx, dy = 0) => { orb.drag(dx, dy); orbitHold = 1.5; },
+    orbit: (dx, dy = 0) => { orb.drag(dx, view.first ? 0 : dy); view.drag(dy); orbitHold = 1.5; },
+    setView: (m) => { view.set(m); },
+    viewMode: () => view.mode,
     pick: (px, py) => {
       const r = renderer.domElement.getBoundingClientRect();
       ray.setFromCamera(new THREE.Vector2(((px - r.left) / r.width) * 2 - 1, -((py - r.top) / r.height) * 2 + 1), camera);
@@ -1717,7 +1737,7 @@ async function buildShop(
   // the loading cover stays up until the real first frames are drawn and the
   // page runs at ~30 a second again (perf.ts awaitSmoothFrame): the first
   // draws' leftover building (shadow shaders, uploads) happens behind it
-  await awaitSmoothFrame(renderer, { isDead: () => disposed });
+  await awaitSmoothFrame(renderer, { isDead: () => disposed || gone(), isOwner });
   return ctrl;
 }
 

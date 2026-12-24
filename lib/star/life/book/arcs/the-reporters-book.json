@@ -1,0 +1,296 @@
+{
+ "id": "arc-the-reporters-book",
+ "title": "Her book",
+ "owner": "reporter",
+ "summary": "The reporter is writing a book about the club, a hundred years of it, and she wants a chapter about you. She wants the true version of one night you've never talked about.",
+ "size": "small",
+ "about": {
+  "who": [
+   "local reporter"
+  ],
+  "tone": [
+   "press",
+   "warm"
+  ]
+ },
+ "start": {
+  "chance": 0.02,
+  "careers": 0.22,
+  "tier": "rare",
+  "stage": "any",
+  "when": [
+   "ended(arc-the-reporters-patch)"
+  ]
+ },
+ "shape": {
+  "kind": "sequel"
+ },
+ "cast": [
+  {
+   "slot": "reporter",
+   "pick": "reporter"
+  }
+ ],
+ "vars": {
+  "path": "none",
+  "mid": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "the-chapter",
+   "title": "The chapter",
+   "text": "There's a chapter about you in her book. It's the one people read first, and it's true."
+  },
+  {
+   "id": "the-footnote",
+   "title": "The footnote",
+   "text": "You're a footnote in her book. She was kind about it."
+  }
+ ],
+ "promises": {},
+ "beats": [
+  {
+   "id": "rbk-1-ask",
+   "title": "A chapter",
+   "stage": "3d",
+   "n": 1,
+   "event": {
+    "id": "arc-rbk-1-ask",
+    "title": "A chapter",
+    "category": "media",
+    "place": "town:cafe",
+    "size": "small",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "reporter",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "{reporter.short} has a dictaphone, a real one this time, and a list of questions in very small writing. A hundred years of the club, and a chapter about you."
+    ],
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "reporter",
+       "say": [
+        "\"I want the night you nearly left. The real one. Not the press-office one.\"",
+        "{if told(arc-the-reporters-patch:my-name)}\"You put your name on the academy story. Put it on this.\"{/if}",
+        "{if told(arc-the-reporters-patch:not-my-name)}\"Not your name, you said, last time. This one needs it.\"{/if}",
+        "{if told(arc-the-reporters-patch:cant-sorry)}\"You said you couldn't, last time. I hope you can now.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "tell",
+         "label": "Tell her all of it.",
+         "tone": "honest",
+         "end": "tell",
+         "told": "told-her-all"
+        },
+        {
+         "id": "some",
+         "label": "Tell her some, and ask her to leave the rest.",
+         "tone": "calm",
+         "end": "some",
+         "told": "told-some"
+        },
+        {
+         "id": "other",
+         "label": "\"Write about the lads instead.\"",
+         "tone": "humble",
+         "end": "other",
+         "told": "write-the-lads"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "tell": [
+       {
+        "text": "Two hours. She stops the tape once, to let you get a drink of water.",
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "tell"
+         }
+        },
+        "cutscene": "cs-pub-corner"
+       }
+      ],
+      "some": [
+       {
+        "text": "She crosses things out while you watch, so you know.",
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "some"
+         }
+        },
+        "cutscene": "cs-hand-over"
+       }
+      ],
+      "other": [
+       {
+        "text": "She writes about the lads, and puts you in the corner of one photo.",
+        "arc": {
+         "set": {
+          "path": "other"
+         }
+        },
+        "cutscene": "cs-dressing-room"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "reporter",
+      "pick": "reporter"
+     }
+    ]
+   },
+   "hint": "The reporter wants a chapter about you in her book"
+  },
+  {
+   "id": "rbk-2-launch",
+   "title": "The launch",
+   "stage": "3d",
+   "after": {
+    "beat": "rbk-1-ask",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "n": 2,
+   "event": {
+    "id": "arc-rbk-2-launch",
+    "title": "The launch",
+    "category": "life",
+    "place": "town:bookshop",
+    "size": "small",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "reporter",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "A season on. The launch is in the bookshop by the station. There's a queue out of the door, and a lot of them are holding the book open at your chapter.",
+     "{if told(told-her-all)}{reporter.short} texts: \"All of it, you told me. It's all in.\"{/if}",
+     "{if told(told-some)}{reporter.short} texts: \"I left out what you asked. Every word.\"{/if}",
+     "{if told(write-the-lads)}{reporter.short} texts: \"You said write about the lads. I did.\"{/if}"
+    ],
+    "choices": [
+     {
+      "id": "go",
+      "label": "Go and sign them with her.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "!arc.path=='other'",
+        "text": "You sign three hundred books next to her. Somebody asks you to sign the photo of the night you nearly left.",
+        "effects": {
+         "fans": 2
+        },
+        "arc": {
+         "end": "the-chapter"
+        }
+       },
+       {
+        "text": "You sign the corner of a photo. She was kind about it.",
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": 2
+         }
+        ],
+        "effects": {
+         "fans": 1
+        },
+        "arc": {
+         "end": "the-footnote"
+        }
+       }
+      ]
+     },
+     {
+      "id": "skip",
+      "label": "Send flowers.",
+      "tone": "humble",
+      "outcomes": [
+       {
+        "if": "arc.path=='tell'",
+        "text": "She puts the flowers by the till and tells the queue you're shy.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "reporter",
+          "tag": "gave-me-the-chapter",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "the-chapter"
+        },
+        "snub": "reporter"
+       },
+       {
+        "text": "She puts the flowers by the till.",
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": 2
+         }
+        ],
+        "effects": {
+         "fans": 1
+        },
+        "arc": {
+         "end": "the-footnote"
+        },
+        "snub": "reporter"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "reporter",
+      "pick": "reporter"
+     }
+    ]
+   },
+   "hint": "A season on, her book comes out"
+  }
+ ]
+}

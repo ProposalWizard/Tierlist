@@ -13,7 +13,7 @@ export const MAIN_GAME = {
   line: "A football career game. Start as a kid at a trial, play your matches and work your way to the top.",
 } as const;
 
-export type TileId = "draft" | "ttt" | "tenable" | "rankings" | "blind";
+export type TileId = "draft" | "ttt" | "tenable" | "rankings" | "blind" | "fansfc";
 
 export interface HomeGame {
   id: TileId;
@@ -29,6 +29,9 @@ const ALL_MORE_GAMES: HomeGame[] = [
   { id: "tenable", name: "Ten-A-Ball", line: "Ten answers to find", href: "/tenable" },
   { id: "rankings", name: "Rankings", line: "Sort players into tiers", href: "/tierlists" },
   { id: "blind", name: "Blind Rankings", line: "Rank them one by one", href: "/blind-rankings" },
+  // Fans FC (Harry, 1 Dec 2026): the club our followers run. Its own game, not
+  // part of Road to the Golden Ball; open in every launch mode.
+  { id: "fansfc", name: "Fans FC", line: "Followers run the club", href: "/fans-fc" },
 ];
 
 /** The tiles shown. Rankings and Blind Rankings drop out while paused (lib/rankingsPaused.ts). */

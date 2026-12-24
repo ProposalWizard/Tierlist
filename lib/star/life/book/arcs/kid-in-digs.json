@@ -15,7 +15,44 @@
   ]
  },
  "start": {
-  "chance": 0.2
+  "chance": 0.0061,
+  "careers": 0.45,
+  "tier": "uncommon",
+  "stage": "established",
+  "when": [
+   "age>=22",
+   "age<=29"
+  ]
+ },
+ "shape": {
+  "kind": "earned",
+  "gate": {
+   "beat": "dig-6-legacy",
+   "needs": [
+    "kid.known>=3",
+    "kid.bond>=50 || kept(p-thursday-too)"
+   ],
+   "waitSeasons": 2,
+   "else": {
+    "text": "{kid.short} doesn't ring any more. When the papers ask, he says he did it on his own.",
+    "npc": [
+     {
+      "slot": "kid",
+      "bond": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "kid",
+      "tag": "never-got-close",
+      "strength": 1
+     }
+    ],
+    "arc": {
+     "end": "never-looked-back"
+    }
+   }
+  }
  },
  "cast": [
   {
@@ -34,7 +71,8 @@
  "vars": {
   "trained": 0,
   "kept": 0,
-  "made": "none"
+  "made": "none",
+  "deep": "none"
  },
  "clocks": [],
  "ends": [
@@ -98,12 +136,67 @@
     ]
    },
    "remind": "\"Tuesday? I've borrowed the good balls off the kit man.\""
+  },
+  "p-thursday-too": {
+   "id": "p-thursday-too",
+   "to": "kid",
+   "text": "Feed {kid.short} again on Thursday",
+   "due": {
+    "weeks": [
+     0,
+     2
+    ]
+   },
+   "keptBy": {
+    "beat": "dig-2b-thursday",
+    "ends": [
+     "feed"
+    ]
+   },
+   "dueText": "Thursday, after training",
+   "kept": {
+    "text": "He's started writing the days on his hand. Tuesday and Thursday.",
+    "npc": [
+     {
+      "slot": "kid",
+      "bond": 4
+     }
+    ],
+    "remember": [
+     {
+      "slot": "kid",
+      "tag": "two-days-a-week",
+      "strength": 2
+     }
+    ]
+   },
+   "broken": {
+    "text": "\"Thought you said Thursday.\"",
+    "npc": [
+     {
+      "slot": "kid",
+      "bond": -6,
+      "respect": -4
+     }
+    ],
+    "remember": [
+     {
+      "slot": "kid",
+      "tag": "thursday-never-came",
+      "strength": 2
+     }
+    ],
+    "snub": "kid"
+   },
+   "remind": "\"Thursday still on? I've got the bag. {kid.short}\""
   }
  },
  "beats": [
   {
    "id": "dig-1-week",
    "title": "One week",
+   "stage": "screen",
+   "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-dig-1-week",
@@ -378,7 +471,8 @@
           "tag": "said-another-day",
           "strength": 1
          }
-        ]
+        ],
+        "snub": "kid"
        }
       ],
       "refused": [
@@ -397,7 +491,8 @@
           "tag": "wouldnt-feed-him",
           "strength": 2
          }
-        ]
+        ],
+        "snub": "kid"
        }
       ]
      }
@@ -422,8 +517,145 @@
    "hint": "The youngest lad has a week to show something"
   },
   {
+   "id": "dig-1d-deep",
+   "title": "His landlady",
+   "stage": "3d",
+   "after": {
+    "beat": "dig-3-coach",
+    "weeks": [
+     2,
+     6
+    ]
+   },
+   "event": {
+    "id": "arc-dig-1d-deep",
+    "title": "His landlady",
+    "category": "teammates",
+    "place": "club:gate",
+    "size": "small",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "kid",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "A woman in a raincoat at the training ground gate with a carrier bag. She's {kid.short}'s landlady. \"He doesn't eat. He sends his money home. Will you tell him to eat? He'll listen to you.\""
+    ],
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "kid",
+       "say": [
+        "She hands you the bag. Four foil-wrapped sandwiches with his name on in marker."
+       ],
+       "replies": [
+        {
+         "id": "give",
+         "label": "Give him the bag and sit with him while he eats one.",
+         "tone": "kind",
+         "end": "give"
+        },
+        {
+         "id": "tell",
+         "label": "Tell the coach the lad isn't eating.",
+         "tone": "honest",
+         "end": "tell"
+        },
+        {
+         "id": "not",
+         "label": "\"He's a grown man.\"",
+         "tone": "cold",
+         "end": "not"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "give": [
+       {
+        "text": "He eats two, red in the face. The landlady sends a cake on Friday with your name on it too.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "made-me-eat",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "give"
+         }
+        }
+       }
+      ],
+      "tell": [
+       {
+        "text": "The coach puts him on the club's meal plan. The lad knows who told, and he's grateful and embarrassed in equal parts.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 3,
+          "grudge": 2
+         },
+         {
+          "slot": "coach",
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "tell"
+         }
+        }
+       }
+      ],
+      "not": [
+       {
+        "text": "She takes the bag back to her car.",
+        "arc": {
+         "set": {
+          "deep": "not"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kid",
+      "pick": "squad",
+      "where": [
+       "age<=19"
+      ],
+      "order": "youngest"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     }
+    ]
+   },
+   "hint": "The lad's landlady wants a word"
+  },
+  {
    "id": "dig-2-tuesday",
    "title": "Tuesday",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "dig-1-week",
     "weeks": [
@@ -546,7 +778,7 @@
          "id": "work",
          "label": "\"Then we'll do it Thursday as well.\"",
          "tone": "brave",
-         "end": "good"
+         "end": "good-thursday"
         }
        ]
       },
@@ -639,6 +871,39 @@
          "p-tuesday"
         ]
        }
+      ],
+      "good-thursday": [
+       {
+        "text": "He scores in the under-23s on Saturday, low into the corner, and looks up at the stand to see if you saw.",
+        "effects": {
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 8,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "came-back-on-tuesday",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "trained": 2
+         },
+         "next": "dig-2b-thursday",
+         "afterWeeks": [
+          0,
+          1
+         ]
+        },
+        "promise": "p-thursday-too"
+       }
       ]
      }
     },
@@ -660,6 +925,8 @@
   {
    "id": "dig-3-coach",
    "title": "What do you reckon?",
+   "stage": "screen",
+   "gameScreen": "contract",
    "after": {
     "beat": "dig-1-week",
     "weeks": [
@@ -736,7 +1003,8 @@
          "set": {
           "kept": 1
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "keep-wing": [
@@ -762,7 +1030,8 @@
          "set": {
           "kept": 1
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ],
       "loan": [
@@ -782,7 +1051,8 @@
          "set": {
           "kept": 0
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "not-my-job": [
@@ -825,6 +1095,7 @@
   {
    "id": "dig-4-debut",
    "title": "Next season",
+   "stage": "3d",
    "after": {
     "beat": "dig-1-week",
     "seasons": [
@@ -851,7 +1122,9 @@
     },
     "setup": [
      "{if arc.kept==1}{kid.name} made his debut today. He came on with eight minutes left and scored with his first touch, low into the corner.{/if}",
-     "{if arc.kept==0}A call from {kid.name}, from his loan club. It's late, and there's a television on somewhere behind him.{/if}"
+     "{if arc.kept==0}A call from {kid.name}, from his loan club. It's late, and there's a television on somewhere behind him.{/if}",
+     "{if arc.deep=='give'}He still eats a sandwich in the car park before every game, because you made him.{/if}",
+     "{if arc.deep=='tell'}He's on the meal plan now. He knows you told.{/if}"
     ],
     "talk": {
      "start": "d1",
@@ -997,6 +1270,8 @@
   {
    "id": "dig-5-shirt",
    "title": "The team sheet",
+   "stage": "screen",
+   "gameScreen": "team-sheet",
    "after": {
     "beat": "dig-4-debut",
     "seasons": [
@@ -1187,6 +1462,7 @@
   {
    "id": "dig-6-legacy",
    "title": "A photo from pitch two",
+   "stage": "phone",
    "after": {
     "beat": "dig-5-shirt",
     "seasons": [
@@ -1306,6 +1582,99 @@
    "look": {
     "chip": "Years later"
    }
+  },
+  {
+   "id": "dig-2b-thursday",
+   "title": "Thursday as well",
+   "stage": "3d",
+   "event": {
+    "id": "arc-dig-2b-thursday",
+    "title": "Thursday as well",
+    "category": "life",
+    "place": "training:corridor",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kid",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Thursday. It's sleeting sideways. {kid.short} is on pitch two with the ball bag and his hood up, looking at the dressing-room door."
+    ],
+    "choices": [
+     {
+      "id": "feed",
+      "label": "Get your boots back on and feed him.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "Forty minutes in the sleet. He hits the last six clean and doesn't say a word about it, which is how you know.",
+        "effects": {
+         "energy": -6
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "came-on-the-thursday-too",
+          "strength": 2
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "car",
+      "label": "Wave from the car. He'll understand.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "He waves back. He's still out there when you get to the gate.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": -6,
+          "respect": -3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "waved-from-the-car",
+          "strength": 2
+         }
+        ],
+        "promiseBroken": [
+         "p-thursday-too"
+        ],
+        "snub": "kid"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kid",
+      "pick": "squad",
+      "where": [
+       "age<=19"
+      ],
+      "order": "youngest"
+     }
+    ]
+   },
+   "hint": "You said Thursday as well"
   }
  ]
 }

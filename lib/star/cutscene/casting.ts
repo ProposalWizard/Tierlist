@@ -8,6 +8,7 @@
 import type { ActorLook, CareerContext, CastMember } from "./types";
 import { hashStr, rng } from "./math";
 import { playerModelFor } from "../people3d";
+import { womanLookFor, type WomanLookResult } from "../people/women";
 import { ALL_PRESETS, lookKey, presetById, presetLook, presetsFor, type PeoplePreset, type PersonLookResult, type PersonRole } from "../people/presets";
 
 const SKINS = ["#c68642", "#8d5524", "#e0ac69", "#5c3a1e", "#f1c27d", "#a36a3e", "#d9a066", "#6b4226"];
@@ -105,8 +106,21 @@ export function castAll(cast: readonly CastMember[], career?: CareerContext): Ma
   const out = new Map<string, ReturnType<typeof castLook>>();
   const presets = new Set<string>(), keys = new Set<string>();
   const club = career?.club ?? DEFAULT_CLUB, opp = career?.opponent ?? DEFAULT_RIVAL;
+  const women = new Set<string>();
   for (const m of cast) {
     const look = castLook(m, career);
+    // a woman (job U): her look from the women (lib/star/people/women.ts) by her story id, never a man's preset;
+    // two women in one scene never share a body, hairstyle, top and hair colour
+    if (m.id !== "you" && m.look?.female) {
+      const id = m.look.personId ?? m.id;
+      const key = (x: WomanLookResult) => `${x.woman}|${x.womanHair}|${x.clothColours.top ?? ""}|${x.hairId}`;
+      let W = womanLookFor(id, m.look.womanRole ?? "fan", { age: m.look.age, club: career?.club?.name });
+      for (let salt = 1; salt < 40 && women.has(key(W)); salt++) W = womanLookFor(id, m.look.womanRole ?? "fan", { age: m.look.age, club: career?.club?.name, salt });
+      women.add(key(W));
+      look.people = W; look.skin = W.skin; look.hair = W.hairColour; look.grey = W.grey;
+      out.set(m.id, look);
+      continue;
+    }
     let P = m.look?.people === null || m.id === "you" ? null : presetPoolFor(m.role);
     // the one who asks (seen up close, his face full size): a real press preset, never a stand-in from the
     // agents and fans the back rows borrow (20 Nov 2026: the Super-agent's curls head read flat and orange)

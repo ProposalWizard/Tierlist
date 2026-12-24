@@ -16,9 +16,18 @@
   ]
  },
  "start": {
-  "chance": 0.2
+  "chance": 0.008,
+  "careers": 0.45,
+  "tier": "uncommon",
+  "stage": "breaking-through",
+  "when": [
+   "age>=19",
+   "age<=23"
+  ]
  },
- "needsActivity": "duel-1v1",
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "legend",
@@ -103,6 +112,8 @@
   {
    "id": "lgb-1-ring",
    "title": "First to three",
+   "stage": "screen",
+   "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-lgb-1-ring",
@@ -316,7 +327,7 @@
           "won": 1
          }
         },
-        "give": "item:legends-boots",
+        "give": "item-legends-boots",
         "giveWords": [
          "The legend's boots",
          "The boots from his cup final, in a box with his name on."
@@ -456,7 +467,8 @@
           "won": 0,
           "stake": "none"
          }
-        }
+        },
+        "snub": "legend"
        }
       ]
      }
@@ -479,6 +491,7 @@
   {
    "id": "lgb-2-radio",
    "title": "On the radio",
+   "stage": "phone",
    "after": {
     "beat": "lgb-1-ring",
     "weeks": [
@@ -564,6 +577,7 @@
   {
    "id": "lgb-3-favour",
    "title": "The cage",
+   "stage": "3d",
    "after": {
     "beat": "lgb-1-ring",
     "seasons": [
@@ -638,7 +652,8 @@
          "set": {
           "favour": 1
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ],
       "yes-rematch": [
@@ -655,7 +670,8 @@
          "set": {
           "favour": 1
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "no": [
@@ -674,7 +690,10 @@
           "tag": "wouldnt-open-the-cage",
           "strength": 2
          }
-        ]
+        ],
+        "snub": "legend",
+        "snubTwice": "\"That's twice, son. I'll not ask a third time.\"",
+        "cutscene": "cs-tunnel"
        }
       ]
      }
@@ -693,6 +712,7 @@
   {
    "id": "lgb-4-opening",
    "title": "Saturday at nine",
+   "stage": "3d",
    "after": {
     "beat": "lgb-3-favour",
     "weeks": [
@@ -797,6 +817,7 @@
   {
    "id": "lgb-5-parcel",
    "title": "His boots",
+   "stage": "phone",
    "after": {
     "beat": "lgb-3-favour",
     "seasons": [
@@ -854,7 +875,8 @@
         ],
         "arc": {
          "end": "his-boots"
-        }
+        },
+        "cutscene": "cs-legend-handshake"
        },
        {
         "text": "Your note says \"Rematch?\". His reply is under your wiper the next week: \"Bring your keys.\"",

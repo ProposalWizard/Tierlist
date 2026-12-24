@@ -20,7 +20,14 @@
  *   Skill moves           Technique 65
  *   One-twos              Vision 60
  *
- * Every save from before the story order keeps everything open, as it was.
+ * Taken out for now (`paused: true`, Mikey, 30 Nov 2026: "remove headers and
+ * volleys from the game ... still keep everything to do with it saved"): the
+ * rules, guide and drills stay written, but no career of any age gets them,
+ * the guide never shows, and game 4 brings no header or volley. Set `paused`
+ * back to false (and empty lib/star/switchedOffKinds.ts) to bring it back.
+ *
+ * Every save from before the story order keeps everything open, as it was
+ * (except a paused move).
  * Skills start at 40 (Mikey: "we start every stat at 40 out of 100"). Pure.
  */
 import type { CareerState } from "./types";
@@ -33,6 +40,8 @@ export interface MechanicDef {
   id: Mechanic;
   /** In the game now. false = a future update: built and guided, switched off. */
   released: boolean;
+  /** Taken out of the game for every career, old saves too. Kept written. */
+  paused?: boolean;
   /** When it opens, in words (for a lock line or a list). */
   when: string;
   opens: (c: C) => boolean;
@@ -52,7 +61,7 @@ export const DRIBBLE_AFTER_GAMES = 4;
 
 export const MECHANICS: MechanicDef[] = [
   {
-    id: "aerial", released: true, when: "After your third game",
+    id: "aerial", released: true, paused: true, when: "After your third game",
     opens: (c) => games(c) >= AERIAL_AFTER_GAMES,
     guide: { icon: "🤸", title: "Headers and volleys", line: "Crosses can come to you in the air now. When one does, tap the ball before the ring runs out. Its left side sends it right. Your Aerial drill is open in Training." },
     firstUse: null, // the header and the volley each have their own line (CanvasMatch)
@@ -108,8 +117,9 @@ const isStory = (c: Pick<CareerState, "unlocks">) => !!c.unlocks?.story;
 
 /** Can you use it now? A career from before the story order: always. */
 export function mechanicOpen(c: C | null | undefined, id: Mechanic): boolean {
-  if (!c || !isStory(c)) return true;
   const m = BY_ID[id];
+  if (m.paused) return false;
+  if (!c || !isStory(c)) return true;
   return m.released && m.opens(c);
 }
 
@@ -123,13 +133,13 @@ export function mechanicsFor(c: C | null | undefined): MechanicSet {
 
 /** Game 4 of a story career: one header and one volley, guaranteed. */
 export function aerialIntroGame(c: C | null | undefined): boolean {
-  return !!c && isStory(c) && games(c) === AERIAL_AFTER_GAMES;
+  return !BY_ID.aerial.paused && !!c && isStory(c) && games(c) === AERIAL_AFTER_GAMES;
 }
 
 /** The guide to show now on Home: a released mechanic that has opened and was
  *  never shown. null when there is none. */
 export function mechanicGuideDue(c: C): Mechanic | null {
   if (!isStory(c)) return null;
-  for (const m of MECHANICS) if (m.released && m.opens(c) && !c.unlocks!.seen.includes(`mech-${m.id}`)) return m.id;
+  for (const m of MECHANICS) if (m.released && !m.paused && m.opens(c) && !c.unlocks!.seen.includes(`mech-${m.id}`)) return m.id;
   return null;
 }

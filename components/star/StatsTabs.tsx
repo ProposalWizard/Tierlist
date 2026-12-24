@@ -1,6 +1,14 @@
 "use client";
 
 /**
+ * THE STATS PAGE, IN THE LEAGUE PAGE'S LOOK (Mikey, 1 Dec 2026: "go with
+ * concept B"). Your card on the left, shown whole, with this season and your
+ * career in a glass panel beside it; the tabs are the League's tab bar under
+ * them; every block below is a glass panel with an amber heading, like the
+ * League's tables. No live blur anywhere (it made the laptop lag).
+ * The page as it was before is frozen in legacy-ui-2026-12/StatsTabs.tsx;
+ * lib/star/screenLooks.ts flips it back with one word.
+ *
  * THE STATS PAGE (master plan step 2, Mikey 22 Oct 2026). Your card on the
  * left, shown whole; the four tabs stacked in the gap to its right:
  *
@@ -27,11 +35,13 @@ import ClubBadge from "./ClubBadge";
 import NationFlag from "./NationFlag";
 import { nationOf } from "@/lib/star/competitions";
 import { ClubCard, StatBar, RiseIn, useClubTheme, clubTheme, rgba } from "./ui";
-import { CardTitle } from "./screenKit";
+import { CardTitle, SegTabs } from "./screenKit";
+import { wearsOld } from "@/lib/star/screenLooks";
+import StatsTabsOld from "./legacy-ui-2026-12/StatsTabs";
 import PlayerCard from "./PlayerCard";
 import ContractPaper from "./ContractPaper";
 import { AchievementList } from "./SecondaryScreens";
-import { ArcChart, CabinetGrid, Heading, SeasonList } from "./CareerOverview";
+import { ArcChart, CabinetGrid, SeasonList } from "./CareerOverview";
 import CareerGoalsGallery from "./CareerGoalsGallery";
 import { useLeoUpdate } from "@/lib/star/leoUpdate";
 import { seasonStartYear } from "@/lib/star/calendar";
@@ -54,7 +64,7 @@ const VIEWS = [
 type View = (typeof VIEWS)[number]["id"];
 let lastView: View = "stats";
 
-export default function StatsTabs({ career, onRenew, hallRecords, startView, achievementsTop }: {
+interface StatsTabsProps {
   career: CareerState; onRenew: () => void;
   /** Open on this tab. Otherwise the last one. */
   startView?: View;
@@ -62,7 +72,14 @@ export default function StatsTabs({ career, onRenew, hallRecords, startView, ach
   hallRecords?: HallRecord[];
   /** Above the achievements: your first steps, until they are all done (UnlockChain.tsx). */
   achievementsTop?: ReactNode;
-}) {
+}
+
+/** The page: the League look, or its frozen original when lib/star/screenLooks.ts says "old". */
+export default function StatsTabs(props: StatsTabsProps) {
+  return wearsOld("stats") ? <StatsTabsOld {...props} /> : <StatsTabsNew {...props} />;
+}
+
+function StatsTabsNew({ career, onRenew, hallRecords, startView, achievementsTop }: StatsTabsProps) {
   const [view, setViewState] = useState<View>(startView ?? lastView);
   const setView = (v: View) => { lastView = v; setViewState(v); };
   const { glow } = useClubTheme(career);
@@ -70,34 +87,14 @@ export default function StatsTabs({ career, onRenew, hallRecords, startView, ach
   const views = VIEWS.filter((v) => v.id !== "goals" || goalsOn);
   // The update switched off while on Goals: back to Stats.
   const shown: View = view === "goals" && !goalsOn ? "stats" : view;
-  const tabs = (
-    <div data-stats-row role="tablist" aria-label="Stats" className="flex flex-1 flex-col gap-1.5">
-      {views.map((v) => {
-        const on = v.id === shown;
-        return (
-          <button
-            key={v.id}
-            role="tab"
-            aria-selected={on}
-            data-stats-chip={v.id}
-            onClick={() => setView(v.id)}
-            className={`kib-press flex min-h-[44px] flex-1 flex-col items-center justify-center gap-1 px-1 text-center text-[12px] font-black uppercase leading-none tracking-wide ${on ? "text-gray-950" : "text-white"}`}
-            style={on
-              ? { background: "linear-gradient(180deg, #fde047, #f59e0b)", borderRadius: 4, boxShadow: "inset 0 1px 0 rgba(255,255,255,.5)" }
-              : { background: "rgba(var(--sk-flat-rgb),.7)", borderRadius: 4, boxShadow: "inset 0 0 0 1px var(--sk-edge)" }}
-          >
-            <span className="text-[18px] leading-none">{v.icon}</span>
-            <span className="max-w-full truncate">{v.label}</span>
-          </button>
-        );
-      })}
-    </div>
-  );
   return (
     <div className="pb-2">
-      <PlayerCard career={career} aside={tabs} saveButton={false} scale={0.93} />
+      <PlayerCard career={career} aside={<SeasonPanel career={career} glow={glow} />} saveButton={false} scale={0.93} />
+      <div data-stats-row className="mt-2">
+        <SegTabs tight itemAttr="data-stats-chip" value={shown} onChange={setView} tabs={views.map((v) => [v.id, v.label] as const)} />
+      </div>
       <RiseIn key={shown} className="mt-2">
-        {shown === "stats" && <StatsTab career={career} />}
+        {shown === "stats" && <StatsTab career={career} glow={glow} />}
         {shown === "records" && <Records career={career} glow={glow} hallRecords={hallRecords} />}
         {shown === "achievements" && <AchievementList career={career} top={achievementsTop} />}
         {shown === "contract" && <ContractPaper career={career} onRenew={onRenew} />}
@@ -107,12 +104,51 @@ export default function StatsTabs({ career, onRenew, hallRecords, startView, ach
   );
 }
 
-function Card({ title, children, note, glow }: { title: string; children: ReactNode; note?: string; glow: string }) {
+/**
+ * THIS SEASON AND YOUR CAREER, beside your card (concept B): one glass panel,
+ * a row each. The numbers are the old four tiles' (Apps, Goals, Assists,
+ * Trophies) plus your average match rating.
+ */
+function SeasonPanel({ career, glow }: { career: CareerState; glow: string }) {
+  const sS = career.seasonStats, cS = career.careerStats;
+  const seasonTrophies = career.trophies.filter((t) => t.season === career.season).length;
+  const avg = (total: number, n: number) => (n > 0 ? (total / n).toFixed(1) : "\u2014");
+  const rows: { label: string; season: string | number; career: string | number; gold?: boolean }[] = [
+    { label: "Apps", season: sS.appearances, career: cS.appearances },
+    { label: "Goals", season: sS.goals, career: cS.goals },
+    { label: "Assists", season: sS.assists, career: cS.assists },
+    { label: "Rating", season: avg(sS.totalRating, sS.ratingCount), career: avg(cS.totalRating, cS.ratingCount) },
+    { label: "Trophies", season: seasonTrophies, career: career.trophies.length, gold: true },
+  ];
+  return (
+    <ClubCard glow={glow} className="flex flex-1 flex-col overflow-hidden" data-season-panel>
+      <div className="grid grid-cols-[1fr_38px_40px] items-end gap-1 border-b border-white/10 bg-black/20 px-2.5 py-1.5 text-[8.5px] font-black uppercase tracking-wider">
+        <span className="text-amber-300">Season</span>
+        <span className="text-center text-white/60">Now</span>
+        <span className="text-center text-white/85">Career</span>
+      </div>
+      <div className="flex flex-1 flex-col justify-evenly">
+        {rows.map((r, i) => (
+          <div key={r.label} className={`grid grid-cols-[1fr_38px_40px] items-center gap-1 px-2.5 py-1.5 ${i % 2 === 0 ? "bg-white/[0.035]" : ""}`}>
+            <span className="truncate text-[11.5px] font-black text-white/85">{r.label}</span>
+            <span className={`sk-num text-center text-[19px] leading-none tabular-nums ${r.gold && Number(r.season) > 0 ? "text-amber-300" : "text-white"}`}>{r.season}</span>
+            <span className="text-center text-[12.5px] font-black tabular-nums text-amber-200">{r.career}</span>
+          </div>
+        ))}
+      </div>
+    </ClubCard>
+  );
+}
+
+/** A glass panel with an amber heading, the League's way (the League's tables sit in the same card). */
+function Panel({ title, right, glow, children }: { title: ReactNode; right?: ReactNode; glow: string; children: ReactNode }) {
   return (
     <ClubCard glow={glow} className="mt-2 p-2.5">
-      <CardTitle className="mb-1.5">{title}</CardTitle>
+      <div className="mb-1.5 flex items-center justify-between gap-2">
+        <CardTitle tone="text-amber-300">{title}</CardTitle>
+        {right}
+      </div>
       {children}
-      {note && <div className="mt-1.5 text-[10px] font-bold text-white/55">{note}</div>}
     </ClubCard>
   );
 }
@@ -132,67 +168,48 @@ function Fold({ title, right, children, glow, id, startOpen = false }: { title: 
   );
 }
 
-/** This season big, your career under it (Mikey's drawing: "APPS 9 · 54"). */
-function SeasonCareer({ label, season, career, gold = false }: { label: string; season: number; career: number; gold?: boolean }) {
-  return (
-    <div className="rounded-lg bg-black/30 px-1 py-2 text-center" style={{ boxShadow: "inset 0 0 0 1px rgba(255,255,255,.08)" }}>
-      <div className={`text-[26px] font-black leading-none tabular-nums ${gold && season > 0 ? "text-amber-300" : "text-white"}`}>{season}</div>
-      <div className="mt-1 text-[9.5px] font-black uppercase tracking-wider text-white/75">{label}</div>
-      <div className="mt-1 text-[11px] font-black tabular-nums text-amber-200">{career} <span className="text-[9px] text-amber-200/70">career</span></div>
-    </div>
-  );
-}
-
-/** The Stats tab: numbers, seasons, cabinet, goals by season, per club, your country. */
-function StatsTab({ career }: { career: CareerState }) {
+/** The Stats tab: seasons, cabinet, goals by season, per club, your country (this season's numbers are beside the card). */
+function StatsTab({ career, glow }: { career: CareerState; glow: string }) {
   const calYears = useLeoUpdate("bugFixes"); // Leo's 24 Oct update: calendar season years
   const o = useMemo(() => careerOverview(career, { calendarYears: calYears }), [career, calYears]);
   const team = o.honours.filter((h) => h.competition !== "Golden Ball");
   const awards = [...o.honours.filter((h) => h.competition === "Golden Ball"), ...o.individual];
-  const seasonTrophies = career.trophies.filter((t) => t.season === career.season).length;
   return (
-    <div data-stats-tab>
-      <div className="mb-1 flex items-baseline justify-between px-0.5">
-        <span className="text-[10px] font-black uppercase tracking-[0.18em] text-white/70">This season</span>
-        <span className="text-[10px] font-black uppercase tracking-[0.18em] text-amber-200/90">Career below</span>
-      </div>
-      <div className="grid grid-cols-4 gap-1.5">
-        <SeasonCareer label="Apps" season={career.seasonStats.appearances} career={career.careerStats.appearances} />
-        <SeasonCareer label="Goals" season={career.seasonStats.goals} career={career.careerStats.goals} />
-        <SeasonCareer label="Assists" season={career.seasonStats.assists} career={career.careerStats.assists} />
-        <SeasonCareer label="Trophies" season={seasonTrophies} career={career.trophies.length} gold />
-      </div>
+    <div data-stats-tab className="-mt-2">
+      <Panel title="Season by season" glow={glow}>
+        <div className="-mt-2"><SeasonList o={o} newestFirst awardsFor={(n) => awardsInSeason(career, n)} /></div>
+      </Panel>
 
-      <Heading>Season by season</Heading>
-      <SeasonList o={o} newestFirst awardsFor={(n) => awardsInSeason(career, n)} />
+      <Panel title="The cabinet" glow={glow} right={<span className="text-[11px] font-black text-amber-200">{o.totals.trophies}</span>}>
+        {team.length > 0 ? <CabinetGrid items={team} /> : <EmptyShelf />}
+        {awards.length > 0 && (
+          <>
+            <div className="mb-1.5 mt-3 text-[9.5px] font-black uppercase tracking-[0.18em] text-white/60">Your awards</div>
+            <CabinetGrid items={awards} />
+          </>
+        )}
+      </Panel>
 
-      <Heading right={<span className="text-[11px] font-black text-amber-200">{o.totals.trophies}</span>}>The cabinet</Heading>
-      {team.length > 0 ? <CabinetGrid items={team} /> : <EmptyShelf />}
-      {awards.length > 0 && (
-        <>
-          <div className="mb-1.5 mt-3 text-[9.5px] font-black uppercase tracking-[0.18em] text-white/60">Your awards</div>
-          <CabinetGrid items={awards} />
-        </>
-      )}
+      <Panel title={<>Goals &amp; assists by season</>} glow={glow}>
+        <div className="px-1 py-1"><ArcChart o={o} /></div>
+      </Panel>
 
-      <Heading>Goals &amp; assists by season</Heading>
-      <div className="px-1 py-1"><ArcChart o={o} /></div>
-
-      <Heading>Per club</Heading>
-      <div className="space-y-1">
-        {o.clubs.map((cl) => (
-          <div key={cl.club} className="flex items-center gap-2 px-2 py-1.5" style={{ background: `linear-gradient(90deg, ${rgba(clubTheme(cl.club).glow, 0.2)}, rgba(255,255,255,.03) 60%)`, boxShadow: "inset 0 0 0 1px rgba(255,255,255,.06)" }}>
-            <ClubBadge club={cl.club} kit={kitsOf(cl.club).home} size={22} />
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-[12.5px] font-black text-white">{short(cl.club)}</div>
-              <div className="text-[10px] font-bold text-white/60">{cl.years} · {cl.seasons} season{cl.seasons === 1 ? "" : "s"}</div>
+      <Panel title="Per club" glow={glow}>
+        <div className="space-y-1">
+          {o.clubs.map((cl) => (
+            <div key={cl.club} className="flex items-center gap-2 rounded-lg px-2 py-1.5" style={{ background: `linear-gradient(90deg, ${rgba(clubTheme(cl.club).glow, 0.2)}, rgba(255,255,255,.03) 60%)`, boxShadow: "inset 0 0 0 1px rgba(255,255,255,.06)" }}>
+              <ClubBadge club={cl.club} kit={kitsOf(cl.club).home} size={22} />
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-[12.5px] font-black text-white">{short(cl.club)}</div>
+                <div className="text-[10px] font-bold text-white/60">{cl.years} · {cl.seasons} season{cl.seasons === 1 ? "" : "s"}</div>
+              </div>
+              <Nums cells={[["Apps", cl.apps], ["G", cl.goals], ["A", cl.assists]]} />
             </div>
-            <Nums cells={[["Apps", cl.apps], ["G", cl.goals], ["A", cl.assists]]} />
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      </Panel>
 
-      <International career={career} />
+      <International career={career} glow={glow} />
       <div className="h-2" />
     </div>
   );
@@ -213,20 +230,19 @@ function Nums({ cells }: { cells: [string, number][] }) {
 
 /** One row for your country (Mikey 22:31): the flag, caps, goals, assists, trophies. The
  *  England tables, rankings and qualifiers live in League → International. */
-function International({ career }: { career: CareerState }) {
+function International({ career, glow }: { career: CareerState; glow: string }) {
   const nation = nationOf(career);
   const rec = career.international;
   const assists = (rec?.matches ?? []).reduce((s, m) => s + m.assists, 0);
   const trophies = career.trophies.filter((t) => t.club === nation).length;
   return (
-    <>
-      <Heading>International</Heading>
-      <div data-intl-record className="flex items-center gap-2 px-2 py-1.5" style={{ background: "rgba(255,255,255,.04)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.06)" }}>
+    <Panel title="International" glow={glow}>
+      <div data-intl-record className="flex items-center gap-2 rounded-lg px-2 py-1.5" style={{ background: "rgba(255,255,255,.04)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.06)" }}>
         <div className="shrink-0 rounded-[3px] ring-1 ring-white/20"><NationFlag nation={nation} width={30} rounded={3} /></div>
         <div className="min-w-0 flex-1 truncate text-[12.5px] font-black text-white">{nation}</div>
         <Nums cells={[["Caps", career.caps ?? 0], ["G", career.internationalGoals ?? 0], ["A", assists], ["🏆", trophies]]} />
       </div>
-    </>
+    </Panel>
   );
 }
 

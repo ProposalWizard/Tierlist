@@ -38,7 +38,10 @@ export function keeperFingerprint(): { hash: string; n: number } {
  *  Re-recorded 26 Oct 2026 (was d2725947): byline crosses got a short option
  *  (lib/star/bylineShort.ts), one more man on the pitch. With it switched off
  *  the hash is d2725947 again, so the keeper code did not change. */
-export const KEEPER_FINGERPRINT_BEFORE = "cb516c52";
+/*  Re-recorded 30 Nov 2026 (was cb516c52): headers and volleys switched off
+ *  (lib/star/switchedOffKinds.ts, Mikey). With the list emptied the hash is
+ *  cb516c52 again, so the keeper code did not change. */
+export const KEEPER_FINGERPRINT_BEFORE = "21f4561a";
 
 if (process.argv[1]?.endsWith("fingerprint.mts")) {
   const store = new Map<string, string>();

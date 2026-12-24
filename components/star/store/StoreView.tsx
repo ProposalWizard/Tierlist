@@ -1,6 +1,14 @@
 "use client";
 
 /**
+ * THE STORE, IN THE LEAGUE PAGE'S LOOK (Mikey, 1 Dec 2026: "for the store,
+ * concept B"). Picture cards, two across, each a glass panel; the League's tab
+ * bar instead of white pills; the title in the middle, Back on the left, your
+ * coins on the right (your money is in the top bar and the Fame + Money bars,
+ * which stay as they were: "that should still be the same"); amber small-caps
+ * headings. No live blur. The store as it was is frozen in
+ * legacy-ui-2026-12/StoreView.tsx; lib/star/screenLooks.ts ("store") flips it back.
+ *
  * THE STORE — one screen, two homes.
  *
  * Harry, 27 Sep 2026: the store as a test area (/star-store-dev). 28 Sep:
@@ -26,6 +34,9 @@ import BootPicture from "@/components/star/BootPicture";
 import { useRenderFailed } from "@/components/star/StylePicture";
 import { baseIdOf } from "@/lib/star/shopData";
 import { KitStyles, WalletPill, PressButton, RiseIn, Shine, Glow, Burst, useTrigger, rgba } from "@/components/star/ui";
+import { SegTabs } from "@/components/star/screenKit";
+import { wearsOld } from "@/lib/star/screenLooks";
+import StoreViewOld from "../legacy-ui-2026-12/StoreView";
 import {
   ANIMATIONS, ACCESSORIES, BOOSTS, bootsAtLevel, findItem, itemName, isPayToWin, isConsumable,
   RARITY_LABEL, SLOT_LABEL, ANIMATION_SET_LABEL,
@@ -240,7 +251,12 @@ function ItemArt({ item, size, equippedWear, tryOn = true }: { item: StoreItem; 
   );
 }
 
+/** The store: the League look, or its frozen original when lib/star/screenLooks.ts says "old". */
 export default function StoreView(p: StoreViewProps) {
+  return wearsOld("store") ? <StoreViewOld {...p} /> : <StoreViewNew {...p} />;
+}
+
+function StoreViewNew(p: StoreViewProps) {
   const { state, ctx, dateKey, now, dayOffset = 0, testArea = false, hide, glow = "#8b5cf6" } = p;
   const starsDelta = useDelta(state.stars);
   const coinsDelta = useDelta(state.coins);
@@ -291,17 +307,22 @@ export default function StoreView(p: StoreViewProps) {
       <KitStyles />
       <div aria-hidden className="pointer-events-none fixed inset-0" style={{ background: `radial-gradient(90% 40% at 50% -6%, ${rgba(glow, 0.45)} 0%, transparent 70%), radial-gradient(70% 35% at 50% 106%, ${rgba("#f59e0b", 0.18)} 0%, transparent 70%), var(--sk-page, linear-gradient(180deg, #0a1120 0%, #05080f 60%))` }} />
       <div className="relative mx-auto max-w-[900px] pb-24">
-        {/* ── Header: title + wallet ── */}
-        <div className="sticky top-0 z-20" style={{ background: "linear-gradient(180deg, rgba(5,8,15,.95) 70%, rgba(5,8,15,.8))", backdropFilter: "blur(6px)" }}>
+        {/* ── Header: Back, STORE, your coins; then the League's tab bar ── */}
+        <div className="sticky top-0 z-20" style={{ background: "rgba(5,8,15,.94)" }}>
           {p.hud}
-          <div className="flex items-center gap-2 px-4 pt-3 pb-2">
-            {"href" in p.back
-              ? <Link href={p.back.href} aria-label="Back" className="kib-press flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-b from-white/[0.16] to-white/[0.05] text-lg font-black ring-1 ring-white/10">‹</Link>
-              : <BackButton onClick={p.back.onClick} />}
-            <h1 className="text-[20px] font-black uppercase tracking-wide" style={{ textShadow: `0 2px 10px rgba(0,0,0,.7), 0 0 18px ${rgba(glow, 0.5)}` }}>Store</h1>
-            {testArea && <span className="rounded-md bg-rose-500/20 px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-rose-200">Test</span>}
-            <div className="ml-auto flex items-center gap-1.5">
-              <WalletPill value={state.stars} format={n} spent={starsDelta.n} spentText={`${starsDelta.text.slice(0, 1)}${MONEY_SIGN}${starsDelta.text.slice(1)}`} spentColor={starsDelta.up ? "#6ee7b7" : "#fca5a5"} />
+          <div className="relative flex items-center justify-center px-4 pb-2 pt-3">
+            <div className="absolute left-4 top-1/2 mt-0.5 -translate-y-1/2">
+              {"href" in p.back
+                ? <Link href={p.back.href} aria-label="Back" className="kib-press flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-b from-white/[0.16] to-white/[0.05] text-lg font-black ring-1 ring-white/10">‹</Link>
+                : <BackButton onClick={p.back.onClick} />}
+            </div>
+            <div className="flex items-center gap-2">
+              <h1 className="text-[15px] font-black uppercase tracking-wide text-white">Store</h1>
+              {testArea && <span className="rounded-md bg-rose-500/20 px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-rose-200">Test</span>}
+            </div>
+            <div className="absolute right-4 top-1/2 mt-0.5 flex -translate-y-1/2 items-center gap-1.5">
+              {/* In the career your money is in the top bar already; the test area has no top bar, so its wallet stays. */}
+              {!p.hud && <WalletPill value={state.stars} format={n} spent={starsDelta.n} spentText={`${starsDelta.text.slice(0, 1)}${MONEY_SIGN}${starsDelta.text.slice(1)}`} spentColor={starsDelta.up ? "#6ee7b7" : "#fca5a5"} />}
               <WalletPill
                 value={state.coins}
                 format={(v) => `${n(v)} +`}
@@ -317,13 +338,8 @@ export default function StoreView(p: StoreViewProps) {
           {p.controls}
 
           {/* ── Tabs ── */}
-          <div className="flex gap-1 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
-            {TABS.map((t) => (
-              <button key={t.id} onClick={() => setTab(t.id)}
-                className={`kib-press shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-black transition ${tab === t.id ? "bg-gradient-to-b from-white to-slate-200 text-slate-900" : "bg-white/[0.07] text-slate-300 ring-1 ring-white/10"}`}
-                style={tab === t.id ? { boxShadow: `inset 0 1px 0 #fff, 0 4px 14px -4px ${rgba(glow, 0.9)}` } : undefined}
-              >{t.label}</button>
-            ))}
+          <div className="px-4 pb-2">
+            <SegTabs small tight value={tab} onChange={setTab} tabs={TABS.map((t) => [t.id, t.label] as const)} />
           </div>
         </div>
 
@@ -442,9 +458,9 @@ export default function StoreView(p: StoreViewProps) {
 
 function SectionNote({ left, right, warn = false }: { left: string; right: string; warn?: boolean }) {
   return (
-    <div className="mb-3 mt-1 flex items-baseline justify-between gap-2">
-      <div className="text-[15px] font-black">{left}</div>
-      <div className={`text-[11px] font-bold ${warn ? "text-amber-300" : "text-slate-400"}`}>{right}</div>
+    <div className="mb-2 mt-1 flex items-baseline justify-between gap-2">
+      <div className="text-[10.5px] font-black uppercase tracking-[0.2em] text-amber-300">{left}</div>
+      <div className={`text-[10.5px] font-bold ${warn ? "text-amber-300" : "text-white/60"}`}>{right}</div>
     </div>
   );
 }

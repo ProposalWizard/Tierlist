@@ -1,0 +1,92 @@
+/**
+ * The admins' test career (lib/star/testCareer.ts, Harry 28 Nov 2026: "a test account … that always has
+ * everything unlocked"). Checks: everything is open, it stays open after a save/load, it lives in its own
+ * slot and never touches a real save, the OFF-for-players switches read ON only while it is on screen,
+ * and an old save loads unchanged.
+ */
+const problems: string[] = [];
+const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
+
+const store = new Map<string, string>();
+(globalThis as { localStorage?: unknown }).localStorage = {
+  getItem: (k: string) => store.get(k) ?? null,
+  setItem: (k: string, v: string) => { store.set(k, String(v)); },
+  removeItem: (k: string) => { store.delete(k); },
+  clear: () => store.clear(),
+};
+// the flags read the address bar; a bare window with no query
+(globalThis as { window?: unknown }).window = { location: { search: "" } };
+let fetched = 0;
+(globalThis as { fetch?: unknown }).fetch = async () => { fetched++; return { ok: false, json: async () => null }; };
+
+const T = await import("../../lib/star/testCareer");
+const S = await import("../../lib/star/storage");
+const { makeInitialCareer } = await import("../../lib/star/careerFlow");
+const { isOpen, appInstalled, APP_STORE } = await import("../../lib/star/unlocks");
+const { placesOpen, PLACES } = await import("../../lib/star/places/placeList");
+const { homeTierOf } = await import("../../lib/star/home3d/homes");
+const { gardenLevelOf, gardenProgress, GARDEN_MAX_LEVEL } = await import("../../lib/star/gardenLevels");
+const { driveToTrainingOn } = await import("../../lib/star/drive3d/careerFlag");
+const { gardenLevelsOn } = await import("../../lib/star/garden3d/levelsFlag");
+const { transitionsOn } = await import("../../lib/star/transitions/flag");
+const { lifeInCareer } = await import("../../lib/star/life/flag");
+const { PREMIER_LEAGUE_CLUBS } = await import("../../lib/star/clubs");
+import type { StarPlayer } from "../../lib/star/types";
+
+// ── a new test career: everything open ──
+const t = T.newTestCareer();
+check(t.testCareer === true, "marked as the test career");
+check(t.unlocks === undefined, "no unlock chain: every feature open");
+for (const f of ["league", "stats", "play", "shop", "achievements", "relations", "phone", "sponsors", "training"] as const) check(isOpen(t, f), `feature open: ${f}`);
+for (const a of APP_STORE) check(appInstalled(t, a.id), `app installed: ${a.id}`);
+const exists = PLACES.filter((p) => p.exists).map((p) => p.id);
+check(placesOpen(t).length === exists.length, `every 3D place enterable (${placesOpen(t).join(",")})`);
+check(homeTierOf(t.ownedItems) === "estate", `top house level (${homeTierOf(t.ownedItems)})`);
+check(t.ownedItems.some((i) => i.category === "vehicle"), "owns a car");
+check(gardenLevelOf(gardenProgress(t).xp).level === GARDEN_MAX_LEVEL, "top garden level");
+check(!!t.horse, "owns a horse");
+check(t.money >= T.TEST_MONEY && (t.coins ?? 0) >= T.TEST_COINS, "money and coins");
+check((t.starPassClaimed ?? []).length > 0 && (t.ownedRewards ?? []).length > 0, "Star Pass cards claimed");
+check((t.ownedAccessories ?? []).length > 0 && (t.ownedAnimations ?? []).length > 0, "every accessory and run-up");
+check(JSON.stringify(T.everythingUnlocked(t)) === JSON.stringify(t), "running it twice changes nothing");
+
+// ── its own slot: save, reload, never in the cloud ──
+const ACC = "admin-1";
+const p = (n: string) => ({ firstName: n, lastName: "Real", age: 18, position: "ST", club: "Arsenal", nationality: "England", startYear: 2027, skinTone: "light", clubBadge: null } as StarPlayer);
+const real = makeInitialCareer(p("Real"), [...PREMIER_LEAGUE_CLUBS], "premier");
+S.saveCareer(real, S.slotScope(ACC, 1));
+const realBefore = store.get(`star-career-v2::${ACC}`);
+S.saveCareer(t, S.slotScope(ACC, T.TEST_SLOT));
+check(store.get(`star-career-v2::${ACC}`) === realBefore, "the test career never touches slot 1");
+check(S.listSaveSlots(ACC).every((s) => s.slot <= S.MAX_SAVE_SLOTS), "the test slot is not one of the three saves");
+check(S.listSaveSlots(ACC)[0].playerName === "Real Real", "slot 1 still the real career");
+S.saveActiveSlot(ACC, T.TEST_SLOT);
+check(S.loadActiveSlot(ACC) === T.TEST_SLOT, "the test slot is remembered across a reload");
+S.saveActiveSlot(ACC, 7);
+check(S.loadActiveSlot(ACC) === 1, "any other out-of-range slot still falls back to 1");
+const back = S.loadCareer(S.slotScope(ACC, T.TEST_SLOT));
+check(!!back && back.testCareer === true, "the test career loads back");
+// something closed again (as a later feature might) is re-opened on load
+const reopened = T.everythingUnlocked({ ...back!, unlocks: { open: ["league"], seen: [], drills: 0, pointsAtStart: 0, apps: [] }, money: 5 });
+check(reopened.unlocks === undefined && reopened.money >= T.TEST_MONEY, "re-applied on load: locks and money put back");
+fetched = 0;
+await S.saveCareerToCloud(t, T.TEST_SLOT, { scope: S.slotScope(ACC, T.TEST_SLOT) });
+check((await S.loadCareerFromCloud(T.TEST_SLOT)) === null, "never read from the cloud");
+await S.clearCareerFromCloud(T.TEST_SLOT);
+check(fetched === 0, `never sent to the cloud (${fetched} calls)`);
+
+// ── the switches: OFF for real players, ON only while the test career is on screen ──
+T.setTestCareerOn(false);
+check(!driveToTrainingOn() && !gardenLevelsOn() && !transitionsOn() && !lifeInCareer(), "real career: drive, garden levels, transitions, stories all OFF");
+T.setTestCareerOn(true);
+check(driveToTrainingOn() && gardenLevelsOn() && transitionsOn() && lifeInCareer(), "test career: all ON");
+T.setTestCareerOn(false);
+check(!driveToTrainingOn() && !lifeInCareer(), "back to a real career: OFF again");
+check(!T.isTestCareer(real), "a real career is never the test career");
+
+// ── an old save loads unchanged ──
+const oldStore = S.loadCareer(S.slotScope(ACC, 1))!;
+check(oldStore.testCareer === undefined && oldStore.unlocks !== undefined, "a real save keeps its unlock chain and has no test mark");
+
+if (problems.length) { console.error(`testCareer: ${problems.length} problem(s)`); for (const x of problems) console.error("  ✗ " + x); process.exit(1); }
+console.log("testCareer: all held");

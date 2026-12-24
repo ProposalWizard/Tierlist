@@ -6,19 +6,22 @@
  * both read this, so they can never drift apart again:
  *   - the hand-made scenes (fixtures.ts FIXTURE_LIST), each with a real still
  *     (public/admin/3d-area/cut-<id>.webp, made by scripts/admin3d/stills.mjs);
+ *   - the story cut scenes (storySceneIds.ts, job I 28 Nov 2026: what a story's choice can lead to),
+ *     each with a still (public/admin/3d-area/cut-<id>.webp, from docs/plans/story-world-shots/I-<id>.png);
  *   - every scene kept from the Scene generator (sceneEdits/kept.ts: this
  *     device and the shared table), newest first.
  * A new hand-made scene = one line in FIXTURE_LIST, one CUT_STILL_AT entry,
  * then re-run the stills script.
  */
 import { FIXTURE_LIST } from "./fixtures";
+import { STORY_SCENES_INFO } from "./storySceneIds";
 import { keptScenes, loadKeptLocal, type KeptScene } from "../sceneEdits/kept";
 
 export interface CutsceneEntry {
   id: string;
   name: string;
-  /** "hand": written by hand (fixtures.ts). "kept": kept from the Scene generator. */
-  kind: "hand" | "kept";
+  /** "hand": written by hand (fixtures.ts). "story": a story cut scene (storyScenes.ts). "kept": kept from the Scene generator. */
+  kind: "hand" | "story" | "kept";
   /** A real still of the scene (hand-made scenes only). */
   still?: string;
   /** Opens this scene in the 3D Scene Editor. */
@@ -32,10 +35,11 @@ export const CUT_STILL_AT: Record<string, number> = {
 
 export const editorHref = (id: string) => `/star-scene-editor-dev?place=director&scene=${encodeURIComponent(id)}`;
 
-/** Every cut scene, hand-made first (in their written order), then the kept ones as given. */
+/** Every cut scene, hand-made first (in their written order), then the story scenes, then the kept ones as given. */
 export function cutsceneList(kept: KeptScene[] = []): CutsceneEntry[] {
   return [
     ...FIXTURE_LIST.map((f) => ({ id: f.id, name: f.name, kind: "hand" as const, still: `/admin/3d-area/cut-${f.id}.webp`, href: editorHref(f.id) })),
+    ...STORY_SCENES_INFO.map((s) => ({ id: s.id, name: `Story: ${s.name}`, kind: "story" as const, still: `/admin/3d-area/cut-${s.id}.webp`, href: editorHref(s.id) })),
     ...kept.map((k) => ({ id: k.id, name: k.name, kind: "kept" as const, href: editorHref(k.id) })),
   ];
 }

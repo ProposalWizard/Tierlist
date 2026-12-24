@@ -1,0 +1,74 @@
+{
+ "ponytail": {
+  "tris": 1015,
+  "verts": 549,
+  "crossing": 0,
+  "leastMm": 0.89
+ },
+ "manBun": {
+  "tris": 1124,
+  "verts": 592,
+  "crossing": 0,
+  "leastMm": 0.89
+ },
+ "locsLong": {
+  "tris": 3528,
+  "verts": 1907,
+  "crossing": 0,
+  "leastMm": 0.81
+ },
+ "locsBun": {
+  "tris": 3758,
+  "verts": 2038,
+  "crossing": 0,
+  "leastMm": 1.02
+ },
+ "afro": {
+  "tris": 1740,
+  "verts": 901,
+  "crossing": 0,
+  "leastMm": 0.84
+ },
+ "braids": {
+  "tris": 3005,
+  "verts": 1534,
+  "crossing": 0,
+  "leastMm": 1.23
+ },
+ "twists": {
+  "tris": 2024,
+  "verts": 1215,
+  "crossing": 0,
+  "leastMm": 1.07
+ },
+ "curlyTop": {
+  "tris": 2688,
+  "verts": 1421,
+  "crossing": 0,
+  "leastMm": 0.82
+ },
+ "bob": {
+  "tris": 2414,
+  "verts": 1297,
+  "crossing": 0,
+  "leastMm": 0.8
+ },
+ "shoulder": {
+  "tris": 2638,
+  "verts": 1409,
+  "crossing": 0,
+  "leastMm": 0.88
+ },
+ "highPony": {
+  "tris": 1166,
+  "verts": 625,
+  "crossing": 0,
+  "leastMm": 0.89
+ },
+ "setCurls": {
+  "tris": 5080,
+  "verts": 2677,
+  "crossing": 0,
+  "leastMm": 0.92
+ }
+}

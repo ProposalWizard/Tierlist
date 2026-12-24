@@ -1,0 +1,111 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Osw;src:url(Oswald-Bold.woff2) format('woff2');font-weight:700}
+html,body{margin:0;background:#0a0e1a;overflow:hidden}canvas{display:block}
+</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// v17 engine: every frame drawn from t alone. Safe area x 64-950, y 150-1536 (FACT-KIB-004).
+const c=document.getElementById('c'),x=c.getContext('2d');
+let TL,SC,META;const L=64,R=950,CX=(L+R)/2,TOP=150,BOT=1536;
+const GOLD='#f6c445',INK='#f4f1e8',DIM='#8b93a8',RED='#e23b3b',GREEN='#22c55e';
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=p=>1-Math.pow(1-cl(p),3),back=p=>{p=cl(p);const s=1.7;return 1+(s+1)*Math.pow(p-1,3)+s*Math.pow(p-1,2)};
+const N=w=>w.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Z0-9]/g,'');
+function seg(t){for(const s of TL.segs)if(t<s.end)return s;return TL.segs[TL.segs.length-1]}
+function wt(s,pre,k=0){let n=0;for(const w of s.words)if(N(w.w).startsWith(N(pre))){if(n++===k)return w.t}return s.start}
+function font(sz){return `700 ${sz}px Osw, Impact, sans-serif`}
+function txt(s,X,Y,sz,col,al='center',a=1){x.save();x.globalAlpha*=a;x.font=font(sz);x.fillStyle=col;x.textAlign=al;x.textBaseline='middle';x.fillText(s,X,Y);x.restore()}
+function fit(s,X,Y,sz,col,maxW,al='center',a=1){x.font=font(sz);let w=x.measureText(s).width;if(w>maxW)sz*=maxW/w;txt(s,X,Y,sz,col,al,a)}
+function rr(X,Y,W,H,r,fill,stroke,lw=4){x.beginPath();x.roundRect(X,Y,W,H,r);if(fill){x.fillStyle=fill;x.fill()}if(stroke){x.lineWidth=lw;x.strokeStyle=stroke;x.stroke()}}
+function bg(t,tint){const g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#111831');g.addColorStop(1,'#05070e');x.fillStyle=g;x.fillRect(0,0,1080,1920);
+  x.save();x.globalAlpha=0.05;x.fillStyle=tint||'#ffffff';const off=(t*40)%120;for(let i=-20;i<30;i++){x.beginPath();const X0=i*120+off;x.moveTo(X0,0);x.lineTo(X0+60,0);x.lineTo(X0+60-700,1920);x.lineTo(X0-700,1920);x.fill()}x.restore();
+  // light specks
+  x.save();for(let i=0;i<40;i++){const sx=(i*277.13)%1080,sy=((i*191.7)+t*(20+i%5*8))%1920;x.globalAlpha=0.08+0.06*Math.sin(t*2+i);x.fillStyle='#fff';x.beginPath();x.arc(sx,1920-sy,2+i%3,0,7);x.fill()}x.restore()}
+// a drawn golden ball (not the trophy): gold sphere with panel lines
+function ball(X,Y,r,a=1,glow=0){if(a<=0||r<=0)return;x.save();x.globalAlpha*=a;
+  if(glow>0){const gg=x.createRadialGradient(X,Y,r*0.6,X,Y,r*2.2);gg.addColorStop(0,`rgba(246,196,69,${0.45*glow})`);gg.addColorStop(1,'rgba(246,196,69,0)');x.fillStyle=gg;x.beginPath();x.arc(X,Y,r*2.2,0,7);x.fill()}
+  const g=x.createRadialGradient(X-r*.35,Y-r*.4,r*.1,X,Y,r);g.addColorStop(0,'#fff6c8');g.addColorStop(.35,'#f6c445');g.addColorStop(1,'#9a6a12');x.fillStyle=g;x.beginPath();x.arc(X,Y,r,0,7);x.fill();
+  x.strokeStyle='rgba(110,70,10,.55)';x.lineWidth=Math.max(1.5,r*.06);
+  const p=[];for(let i=0;i<5;i++){const an=-Math.PI/2+i*2*Math.PI/5;p.push([X+Math.cos(an)*r*.38,Y+Math.sin(an)*r*.38])}
+  x.beginPath();p.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();x.fillStyle='rgba(120,80,10,.35)';x.fill();x.stroke();
+  p.forEach(q=>{const dx=q[0]-X,dy=q[1]-Y;x.beginPath();x.moveTo(q[0],q[1]);x.lineTo(X+dx*2.55,Y+dy*2.55);x.stroke()});
+  x.restore()}
+function pop(t0,t,dur=.35){return back((t-t0)/dur)}
+function header(s,t,a=1){fit(s,CX,TOP+70,64,GOLD,R-L-40,'center',a)}
+// ---------- scenes ----------
+const S={};
+S.hook=(s,t)=>{const a=ease((t-s.start)/.3);header("BALLON D'ORS WON",t,a);
+  const tB=wt(s,'BARCELONA'),tP=wt(s,'PREMIER');
+  // left: Messi at Barca
+  const lx=L+210,rx=R-210;
+  const la=ease((t-s.start)/.4);rr(L+10,TOP+150,420,760,36,'rgba(165,0,68,.22)','rgba(255,255,255,.12)');
+  fit('MESSI',lx,TOP+220,72,INK,380,'center',la);fit('AT BARÇA',lx,TOP+290,46,DIM,380,'center',la);
+  for(let i=0;i<6;i++){const k=pop(s.start+0.15+i*0.11,t);ball(lx-75+(i%2)*150,TOP+410+Math.floor(i/2)*150,58*k,1,0)}
+  // right: PL clubs
+  const ra=ease((t-tP+.2)/.4);rr(R-430,TOP+150,420,760,36,'rgba(61,25,91,.35)','rgba(255,255,255,.12)',4);
+  fit('PREMIER',rx,TOP+220,72,INK,380,'center',ra);fit('LEAGUE CLUBS',rx,TOP+290,46,DIM,380,'center',ra);
+  for(let i=0;i<3;i++){const k=pop(tP+0.1+i*0.15,t);ball(rx,TOP+410+i*150,58*k,1,0)}
+  const na=ease((t-(s.start+s.vo-0.6))/.3);
+  txt('6',lx,TOP+1000,150,GOLD,'center',Math.max(na,0));txt('3',rx,TOP+1000,150,RED,'center',Math.max(na,0));
+  txt('v',CX,TOP+1000,70,DIM,'center',na)};
+S.six=(s,t)=>{header('MESSI AT BARÇA',t);fit('6 BALLON D\'ORS',CX,TOP+150,90,INK,R-L-60);
+  const ys=['2009','2010','2011','2012','2015','2019.'];
+  ys.forEach((y,i)=>{const t0=wt(s,y);const k=pop(t0-0.05,t);const col=i%3,row=Math.floor(i/3);const X=L+150+col*295,Y=TOP+420+row*360;
+    ball(X,Y,95*k,1,k>0?0.6:0);txt(y.replace('.',''),X,Y+150,62,INK,'center',cl((t-t0)/.25))})};
+S.three=(s,t)=>{header('PREMIER LEAGUE CLUBS',t);const t3=wt(s,'THREE');const k=pop(t3-0.05,t,.45);if(t<t3-0.05)txt('?',CX,TOP+520,420+20*Math.sin(t*10),'rgba(255,255,255,.25)');
+  x.save();x.translate(CX,TOP+520);x.scale(k,k);txt('3',0,0,520,RED);x.restore();
+  fit('BALLON D\'ORS',CX,TOP+880,80,INK,R-L-60,'center',cl((t-t3)/.3));
+  const t9=wt(s,'SINCE');fit('SINCE 1992',CX,TOP+990,70,GOLD,R-L-60,'center',cl((t-t9)/.3))};
+S.who=(s,t)=>{header('THE PREMIER LEAGUE\'S THREE',t);
+  const rows=[['OWEN','2001','MICHAEL OWEN','LIVERPOOL','#c8102e'],['RONALDO','2008','CRISTIANO RONALDO','MAN UNITED','#da291c'],['RODRI','2024','RODRI','MAN CITY','#6cabdd']];
+  rows.forEach((r,i)=>{const t0=wt(s,r[0]);const p=ease((t-t0+0.05)/.35);if(p<=0)return;const Y=TOP+170+i*250,X=L+(1-p)*-300;
+    x.save();x.globalAlpha=p;rr(L+10,Y,R-L-20,210,30,'rgba(255,255,255,.06)',null);rr(L+10,Y,22,210,8,r[4],null);
+    ball(L+130,Y+105,62,1,0.3);txt(r[1],L+130,Y+105,40,'#3b2a05');
+    fit(r[2],L+230,Y+75,62,INK,R-L-260,'left');fit(r[3],L+230,Y+150,46,r[4]==='#6cabdd'?'#8cc8f0':'#ff6b6b',R-L-260,'left');x.restore()});
+  const tI=wt(s,"THAT'S");const k=pop(tI-0.05,t,.3);if(k>0){x.save();x.translate(CX,TOP+1010);x.rotate(-0.06);x.scale(k,k);rr(-260,-70,520,140,20,null,RED,8);txt("THAT'S IT.",0,4,90,RED);x.restore()}};
+S.clubs=(s,t)=>{header('BALLON D\'ORS BY CLUB',t);
+  const rows=[['BARCELONA',11,'#a50044','11'],['REAL MADRID',9,'#d9d9d9','9'],['JUVENTUS',8,'#9a9a9a','8'],['PREMIER LEAGUE (ALL CLUBS)',3,RED,'3']];
+  const cues=[s.start+0.1,wt(s,'REAL'),wt(s,'JUVENTUS'),s.start+0.1];const maxW=R-L-140;
+  rows.forEach((r,i)=>{const Y=TOP+200+i*210;const p=ease((t-cues[i])/.5);
+    fit(r[0],L+10,Y,46,i===3?'#ff8a8a':INK,R-L-20,'left',cl((t-cues[i]+.1)/.2));
+    if(p>0.01)rr(L+10,Y+40,Math.max(8,maxW*(r[1]/11)*p),90,14,r[2],null);
+    txt(r[3],L+10+Math.max(8,maxW*(r[1]/11)*p)+60,Y+86,70,i===3?RED:GOLD,'center',cl((t-cues[i]-.3)/.2))});
+  fit('Winners listed at one club. Source: ballondor.com, 1956–2025.',CX,TOP+1060,30,DIM,R-L-20)};
+S.kane=(s,t)=>{const tH=wt(s,'HARRY'),t25=wt(s,'25');header('2026',t);
+  const pre=cl((tH-t)/1.2);if(t<tH){fit('THIS YEAR\'S WINNER?',CX,TOP+420,96,INK,R-L-40);ball(CX,TOP+700,140+10*Math.sin(t*9),1,0.4+0.4*(1-pre));return}
+  const k=pop(tH-0.05,t,.45);ball(CX,TOP+390,170*k,1,1);
+  x.save();x.translate(CX,TOP+700);x.scale(k,k);fit('HARRY KANE',0,0,150,INK,R-L-40);x.restore();
+  fit('BAYERN MUNICH',CX,TOP+810,52,'#ff6b6b',R-L-40,'center',cl((t-tH-.3)/.3));
+  const a=cl((t-wt(s,'FIRST'))/.3);fit('FIRST ENGLISH WINNER SINCE',CX,TOP+930,48,DIM,R-L-40,'center',a);fit('MICHAEL OWEN, 2001',CX,TOP+995,56,GOLD,R-L-40,'center',a);
+  const k2=pop(t25-0.05,t,.35);if(k2>0){x.save();x.translate(R-120,TOP+250);x.rotate(0.12);x.scale(k2,k2);x.beginPath();x.arc(0,0,105,0,7);x.fillStyle=RED;x.fill();txt('25',0,-14,82,'#fff');txt('YEARS',0,48,32,'#fff');x.restore()}};
+S.leave=(s,t)=>{header('HOW KANE WON IT',t);const tl=wt(s,'LEAVE');const p=ease((t-tl)/0.8);
+  const Y1=TOP+330,Y2=TOP+820;
+  rr(L+60,Y1-90,R-L-120,180,30,'rgba(61,25,91,.55)','rgba(255,255,255,.15)');fit('PREMIER LEAGUE',CX,Y1,84,INK,R-L-180);
+  rr(L+60,Y2-90,R-L-120,180,30,'rgba(220,5,45,.35)','rgba(255,255,255,.15)',4);fit('BAYERN MUNICH',CX,Y2,84,INK,R-L-180,'center',cl((t-tl)/.3)*0.7+0.3);
+  // arrow
+  x.save();x.strokeStyle=GOLD;x.lineWidth=14;x.lineCap='round';const ay=Y1+110,by=Y2-110;x.beginPath();x.moveTo(CX,ay);x.lineTo(CX,ay+(by-ay)*p);x.stroke();
+  if(p>0.95){x.beginPath();x.moveTo(CX-40,by-40);x.lineTo(CX,by);x.lineTo(CX+40,by-40);x.stroke()}x.restore();
+  ball(CX+90,ay+(by-60-ay)*p,46,1,0.5);
+  const td=wt(s,'DO');const k=pop(td-0.05,t,.35);if(k>0){x.save();x.translate(CX,TOP+1030);x.rotate(-0.05);x.scale(k,k);fit('2026 BALLON D\'OR: WON IN GERMANY',0,0,58,GOLD,R-L-40);x.restore()}};
+S.end=(s,t)=>{const a=ease((t-s.start)/.4);
+  ball(CX,TOP+260,110,a,0.8);
+  x.save();x.translate(CX,TOP+520);const k=back((t-s.start)/.45);x.scale(k,k);txt('KNOWITBALL',0,0,140,INK);x.restore();
+  const pa=cl((t-s.start-.45)/.3);x.save();x.globalAlpha=pa;rr(CX-330,TOP+880,660,110,55,GREEN,null);txt('knowitball.co.uk/beta',CX,TOP+937,60,'#04210f');x.restore();
+  const da=cl((t-s.start-.25)/.3);x.save();x.globalAlpha=da;rr(CX-380,TOP+650,760,200,40,'#5865f2',null);txt('JOIN THE DISCORD',CX,TOP+712,76,'#fff');txt('discord.gg/4kvXDZRBnh',CX,TOP+795,56,'#ffffff');x.restore();
+  txt('FOLLOW FOR MORE',CX,TOP+1090,80,GOLD,'center',cl((t-s.start-.6)/.3))};
+// ---------- captions: groups of up to 3 words, the word being said in gold ----------
+function groups(s){if(s.__g)return s.__g;const g=[];let cur=[];s.words.forEach((w,i)=>{cur.push(w);if(cur.length>=3||/[.,?!:]$/.test(w.w)||i===s.words.length-1){g.push(cur);cur=[]}});return s.__g=g}
+function captions(t,s){if(s.id==='end')return;const G=groups(s);let gi=-1;for(let i=0;i<G.length;i++)if(t>=G[i][0].t-0.02)gi=i;if(gi<0)return;const g=G[gi];
+  const last=g[g.length-1];const nxt=G[gi+1];if(!nxt&&t>s.start+s.vo+0.25)return;
+  let sz=96;x.font=font(sz);const str=g.map(w=>w.w).join(' ');let W=x.measureText(str).width;if(W>R-L-40){sz*=(R-L-40)/W;x.font=font(sz)}W=x.measureText(str).width;
+  const Y=1370;let X=CX-W/2;const pk=pop(g[0].t-0.02,t,.18);
+  x.save();x.translate(CX,Y);x.scale(0.85+0.15*pk,0.85+0.15*pk);x.translate(-CX,-Y);
+  g.forEach(w=>{const ww=x.measureText(w.w+' ').width;const on=t>=w.t-0.02;x.lineWidth=14;x.lineJoin='round';x.strokeStyle='#000';x.textAlign='left';x.textBaseline='middle';x.strokeText(w.w,X,Y);x.fillStyle=on?GOLD:'#ffffff';x.fillText(w.w,X,Y);X+=ww});x.restore()}
+function bait(t,s){if(s.id==='end'||t<0.25)return;const a=cl((t-0.25)/.25);const alt=Math.floor((t-0.25)/3.5)%2;
+  const msg=alt?'LIKE IF YOU DIDN\'T KNOW THIS':'OWEN, RONALDO OR RODRI? COMMENT YOUR PICK';x.save();x.globalAlpha=a;rr(L+20,1462,R-L-40,70,35,'#ffffff',null);
+  x.font=font(40);x.fillStyle='#0a0e1a';x.textAlign='center';x.textBaseline='middle';x.fillText(msg,CX,1499);x.restore()}
+function render(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;const s=seg(t);bg(t);(S[s.id]||S.end)(s,t);captions(t,s);bait(t,s);
+  // whole-video fade in from black for 0.15 s
+  if(t<0.12){x.fillStyle=`rgba(0,0,0,${1-t/0.12})`;x.fillRect(0,0,1080,1920)}}
+function boot(tl,scenes){TL=tl;SC=scenes.scenes||{};META=scenes.meta||{};return document.fonts.load(font(40)).then(()=>0)}
+window.render=render;window.boot=boot;
+</script></body></html>

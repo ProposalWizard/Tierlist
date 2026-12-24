@@ -1,0 +1,40 @@
+import { parseMode, resolveMode, canPlayGame, modeLocksGame, heroButton, LAUNCH_MODES, MODE_WORDS } from "../../lib/beta/launchMode";
+
+/** The launch switch (Harry, 28 Nov 2026): parsing, where the mode comes from, who may play, the home button. */
+const problems: string[] = [];
+const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
+
+check(parseMode("closed_beta") === "closed_beta", "plain value");
+check(parseMode(" Closed-Beta ") === "closed_beta", "case, spaces, hyphens forgiven");
+check(parseMode("coming soon") === "coming_soon", "space → underscore");
+check(parseMode("nope") === null && parseMode(3) === null && parseMode(null) === null, "junk → null");
+
+check(resolveMode(null, undefined) === "live", "nothing set → live (today's site)");
+check(resolveMode(undefined, "closed_beta") === "closed_beta", "env var when no row");
+check(resolveMode("open_beta", "closed_beta") === "open_beta", "the row beats the env var");
+check(resolveMode("garbage", "coming_soon") === "coming_soon", "a bad row falls back to the env var");
+
+const anon = { signedIn: false, role: "player" as const, invited: false };
+const queued = { signedIn: true, role: "player" as const, invited: false };
+const invited = { signedIn: true, role: "player" as const, invited: true };
+const tester = { signedIn: true, role: "tester" as const, invited: false };
+const admin = { signedIn: true, role: "admin" as const, invited: false };
+for (const p of [anon, queued, invited, tester, admin]) {
+  check(canPlayGame("live", p), "live: everyone");
+  check(canPlayGame("open_beta", p), "open beta: everyone");
+}
+check(!canPlayGame("coming_soon", anon) && !canPlayGame("coming_soon", invited), "coming soon: players locked, even invited");
+check(canPlayGame("coming_soon", tester) && canPlayGame("coming_soon", admin), "coming soon: team passes");
+check(!canPlayGame("closed_beta", anon) && !canPlayGame("closed_beta", queued), "closed beta: not invited → locked");
+check(canPlayGame("closed_beta", invited) && canPlayGame("closed_beta", tester) && canPlayGame("closed_beta", admin), "closed beta: invited + team pass");
+check(!canPlayGame("closed_beta", { signedIn: false, role: "player", invited: true }), "closed beta: invited but signed out → locked");
+
+check(modeLocksGame("coming_soon") && modeLocksGame("closed_beta") && !modeLocksGame("live") && !modeLocksGame("open_beta"), "which modes lock");
+check(heroButton("live", "/g").href === "/g" && heroButton("live", "/g").label === "Play now", "live hero");
+check(heroButton("open_beta", "/g").label === "Play now", "open beta hero");
+check(heroButton("coming_soon", "/g").label === "Coming soon" && heroButton("coming_soon", "/g").href === "/beta", "coming soon hero");
+check(heroButton("closed_beta", "/g").label === "Get your beta code" && heroButton("closed_beta", "/g").href === "/beta", "closed beta hero");
+for (const m of LAUNCH_MODES) check(!!MODE_WORDS[m]?.name && MODE_WORDS[m].detail.length > 0, `words for ${m}`);
+
+if (problems.length) { console.error(`launchMode: ${problems.length} problem(s)\n - ${problems.join("\n - ")}`); process.exit(1); }
+console.log("launchMode: all checks passed");

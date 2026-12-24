@@ -1,0 +1,189 @@
+/**
+ * THE LOADING SCREENS: which one shows (Harry, 27 Nov 2026).
+ *
+ * "Loading screens must MATCH THE SECTION YOU'RE GOING INTO, with several
+ * options per section so it doesn't get old." Each section has its own list;
+ * the one shown is picked at random from the list, never the same one twice
+ * in a row (remembered per device, per section). Pure: the screen reads and
+ * writes the memory (components/star/loading/LoadingCurtain.tsx).
+ *
+ *   match       the matchday programme (three covers), or the walk-out
+ *               cut scene's look (no input)
+ *   garden / house / shop / casino
+ *               keepie-uppies over a real still of the place (several lights).
+ *   street      keepie-uppies over a still of the shopping street (28 Nov 2026)
+ *   gym         keepie-uppies over a still of the 3D gym (opened from the
+ *               Training page while it is tested, 28 Nov 2026)
+ *   compound    keepie-uppies over a still of the training compound (the
+ *               car park, the gate, the crest board, the building; day,
+ *               sunset, night): lib/star/world3d/compoundPlace.ts, 28 Nov
+ *   training    the coach's drill board (three boards)
+ *   ballon-dor / awards
+ *               the gala: the golden ball, the invitation
+ *   first-load  the whole game's opening (built on the server, no JS needed:
+ *               components/star/loading/BootScreen.tsx)
+ *
+ * Random quiz questions were dropped ("not sure that's gonna work").
+ */
+
+export type LoadSection =
+  | "first-load" | "match"
+  | "garden" | "house" | "shop" | "casino" | "gym" | "street"
+  | "training" | "ballon-dor" | "awards"
+  // the drive to training (driving phase 1, 28 Nov 2026: /star-drive3d-dev)
+  | "drive"
+  | "compound";
+
+/** What a variant is drawn as. */
+export type LoadKind = "keepie" | "programme" | "tunnel" | "board" | "gala" | "boot";
+
+export interface LoadVariant {
+  id: string;
+  kind: LoadKind;
+  /** keepie: the backdrop still (public/star/loading/<still>.webp) and its weather. */
+  still?: string;
+  weather?: "clear" | "rain" | "night" | "lamp" | "neon";
+  /** programme: the cover. board: the board. gala: the set. boot: the opening. */
+  look?: string;
+}
+
+const K = (id: string, still: string, weather: LoadVariant["weather"] = "clear"): LoadVariant => ({ id, kind: "keepie", still, weather });
+
+export const LOAD_VARIANTS: Record<LoadSection, LoadVariant[]> = {
+  // the trophy lift (28 Nov 2026, Harry: "match the vibe of the app icon"): the cup going up first, or the roar first
+  // + the app icon as a motion graphic (28 Nov 2026, 13:25, Harry: "another option that's like a motion graphic of
+  // the app logo, rather than a whole 3D rebuild"). Only FIRST_LOAD_LOOK's ones are ever played in the game.
+  "first-load": [
+    { id: "boot-trophy-lift", kind: "boot", look: "trophy", still: "intro-trophy-1" },
+    { id: "boot-trophy-roar", kind: "boot", look: "trophy", still: "intro-trophy-2" },
+    { id: "boot-icon-motion", kind: "boot", look: "icon" },
+  ],
+  match: [
+    { id: "programme-classic", kind: "programme", look: "classic" },
+    { id: "programme-photo", kind: "programme", look: "photo" },
+    { id: "programme-retro", kind: "programme", look: "retro" },
+    { id: "tunnel", kind: "tunnel" },
+  ],
+  garden: [
+    K("keepie-garden-day", "garden-day"),
+    K("keepie-garden-sunset", "garden-sunset"),
+    K("keepie-garden-night", "garden-night", "night"),
+    K("keepie-garden-rain", "garden-day", "rain"),
+  ],
+  house: [
+    K("keepie-house", "house"),
+    K("keepie-house-lamp", "house", "lamp"),
+  ],
+  shop: [
+    K("keepie-shop", "shop"),
+    K("keepie-shop-neon", "shop", "neon"),
+  ],
+  casino: [
+    K("keepie-casino", "casino"),
+    K("keepie-casino-neon", "casino", "neon"),
+  ],
+  gym: [
+    K("keepie-gym", "gym"),
+    K("keepie-gym-lamp", "gym", "lamp"),
+  ],
+  // the shopping street (phase 1, 28 Nov 2026): a still of the high street at golden hour
+  street: [
+    K("keepie-street", "street"),
+    K("keepie-street-lamp", "street", "lamp"),
+  ],
+  compound: [
+    K("keepie-compound-day", "compound-day"),
+    K("keepie-compound-sunset", "compound-sunset"),
+    K("keepie-compound-night", "compound-night", "night"),
+    K("keepie-compound-rain", "compound-day", "rain"),
+  ],
+  training: [
+    { id: "board-white", kind: "board", look: "white" },
+    { id: "board-chalk", kind: "board", look: "chalk" },
+    { id: "board-pitch", kind: "board", look: "pitch" },
+  ],
+  "ballon-dor": [
+    { id: "gala-ball", kind: "gala", look: "ball" },
+    { id: "gala-invite", kind: "gala", look: "invite" },
+  ],
+  // the drive starts at your garden gate: the garden's stills, until the drive has its own
+  drive: [
+    K("keepie-drive-day", "garden-day"),
+    K("keepie-drive-sunset", "garden-sunset"),
+  ],
+  // the red carpet (Gala.tsx look "carpet") is out of the rotation: too flat next to the others (27 Nov stills)
+  awards: [
+    { id: "gala-invite", kind: "gala", look: "invite" },
+    { id: "gala-ball", kind: "gala", look: "ball" },
+  ],
+};
+
+/**
+ * WHICH OPENING THE GAME PLAYS on the first load (Harry picks; the one line to change):
+ *   "trophy"  the 3D trophy lift (two ways in, never the same twice running)
+ *   "icon"    the app icon as a 2D motion graphic (boot-icon-motion)
+ * Both can be seen on /star-loading-dev → First load. Harry picked the icon (28 Nov 2026, 14:05: "Yes that
+ * intro is great"): it is the default opening, and the main menu follows it (components/star/menu/MainMenu.tsx).
+ */
+export const FIRST_LOAD_LOOK: "trophy" | "icon" = "icon";
+
+/** The openings the game picks from (FIRST_LOAD_LOOK's), never empty. */
+export function firstLoadPool(look: string = FIRST_LOAD_LOOK): LoadVariant[] {
+  const all = LOAD_VARIANTS["first-load"];
+  const pool = all.filter((v) => v.look === look);
+  return pool.length ? pool : all.slice(0, 1);
+}
+
+/** The picture an opening draws (public/star/loading/<file>.webp), for preloading. */
+export function firstLoadImages(v: LoadVariant): string[] {
+  if (v.look === "icon") return ["/star/loading/intro-icon.webp", "/star/loading/intro-icon-cup.webp"];
+  if (v.look === "trophy") return ["/star/loading/intro-trophy-1.webp", "/star/loading/intro-trophy-2.webp"];
+  return [];
+}
+
+/**
+ * One of the section's screens: random (`rnd` in 0..1), never `last` when
+ * there is another to show. `only` narrows the list (a reduced choice, e.g.
+ * no tunnel stills on a device that can't show them); an empty result falls
+ * back to the whole list.
+ */
+export function pickVariant(section: LoadSection, last: string | null | undefined, rnd: number, only?: (v: LoadVariant) => boolean): LoadVariant {
+  const all = LOAD_VARIANTS[section];
+  const allowed = only ? all.filter(only) : all;
+  const pool0 = allowed.length ? allowed : all;
+  const pool = pool0.length > 1 ? pool0.filter((v) => v.id !== last) : pool0;
+  const r = Math.min(0.999999, Math.max(0, Number.isFinite(rnd) ? rnd : 0));
+  return pool[Math.floor(r * pool.length)];
+}
+
+/** The per-device memory of the last screen per section (localStorage, JSON). */
+export const LOAD_MEMORY_KEY = "kib-loading-last";
+
+export function readLast(raw: string | null, section: LoadSection): string | null {
+  try {
+    const m = raw ? JSON.parse(raw) : null;
+    const v = m && typeof m === "object" ? (m as Record<string, unknown>)[section] : null;
+    return typeof v === "string" ? v : null;
+  } catch { return null; }
+}
+
+export function writeLast(raw: string | null, section: LoadSection, id: string): string {
+  let m: Record<string, string> = {};
+  try { const p = raw ? JSON.parse(raw) : null; if (p && typeof p === "object" && !Array.isArray(p)) m = p as Record<string, string>; } catch { /* start again */ }
+  m[section] = id;
+  return JSON.stringify(m);
+}
+
+/**
+ * Real progress, shown quietly (a small ring), from the files three.js was
+ * asked for since the screen opened: `done` of `asked`, against what this
+ * place asked for last time (`expected`, remembered per device) so the ring
+ * does not jump back as new files are found. Never 1 until the place says it
+ * is ready; never goes backwards (`prev`). null = nothing to show yet.
+ */
+export function progressOf(done: number, asked: number, expected: number, prev: number | null): number | null {
+  const total = Math.max(asked, expected);
+  if (total <= 0) return prev;
+  const p = Math.min(0.95, done / total);
+  return Math.max(prev ?? 0, p);
+}

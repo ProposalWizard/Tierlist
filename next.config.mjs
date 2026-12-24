@@ -1,5 +1,13 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { writeAssetVersions } from "./scripts/perf3d/asset-versions.mjs";
+import { writeLateData } from "./scripts/late-data.mjs";
+
+// The data the career reads after its first screen (lib/star/lateData.ts, lag plan K1/K3/K5,
+// 28 Nov 2026): copied to public/star/late/ at every build and dev start, each with its content
+// hash for the page (NEXT_PUBLIC_KIB_LATE_V). If this fails, the page still works: the files are
+// then read in the background from the same address without a hash.
+let lateVersions = {};
+try { lateVersions = writeLateData(); } catch (e) { console.warn("late data not copied:", e?.message ?? e); }
 
 // The 3D files' content hashes (lib/star/three3d/assetVersions.ts), refreshed
 // at every build and dev start so the deployed list always matches the
@@ -9,6 +17,7 @@ try { writeAssetVersions(); } catch (e) { console.warn("asset versions not refre
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  env: { NEXT_PUBLIC_KIB_LATE_V: JSON.stringify(lateVersions) },
   // The type check runs as its own step in `npm run build`, just before
   // `next build` (package.json), so a type error still stops every deploy.
   // Next's built-in copy of the same check ran inside the build while the
@@ -26,6 +35,11 @@ const nextConfig = {
     ],
   },
   experimental: {
+    // Build each webpack compiler (server, edge, client) in its own worker, one after another, so they are
+    // never all in memory at once. Next turns this off by itself whenever there is a custom webpack config
+    // (ours, and Sentry's), and the build then ran out of memory on Vercel (8 GB) on 28 Nov 2026 once the
+    // story book and the 3D world grew (job Q measured it: docs/plans/story-play-report.md).
+    webpackBuildWorker: true,
     optimizePackageImports: ["@dnd-kit/core", "@dnd-kit/sortable", "@dnd-kit/utilities", "@supabase/supabase-js"],
     // instrumentation.ts (Sentry's server/edge init) is still opt-in on
     // Next.js 14 — stable without this flag from 15 on.
@@ -47,6 +61,11 @@ const nextConfig = {
       "/api/star/real-moments": ["./data/realmoments/*.json"],
       // Marketing → Client reads the client record and its Brain notes at request time.
       "/admin/marketing/client": ["./marketing/clients/**/*", "./brain/*/*.md"],
+      // The career's late data (lib/star/lateData.ts): on the server it is read from its source by a
+      // computed path, so the routes that can reach it carry the files (the browser fetches public/star/late/).
+      "/api/star/**": ["./data/names/nation-names.json", "./lib/star/data/sources/nation_kits_2026-10.json", "./lib/star/authoredScenarios.json"],
+      "/legend/**": ["./data/names/nation-names.json", "./lib/star/data/sources/nation_kits_2026-10.json", "./lib/star/authoredScenarios.json"],
+      "/campaign/**": ["./data/names/nation-names.json", "./lib/star/data/sources/nation_kits_2026-10.json", "./lib/star/authoredScenarios.json"],
     },
     // Kept OUT of every serverless function (Vercel caps one at 250 MB).
     // lib/marketing/storage.ts reads docs/marketing/videos by a computed path,
@@ -194,6 +213,7 @@ const nextConfig = {
 // nothing else, so every website page, API route and middleware is left out,
 // and the website's own build (below) never sees this branch.
 const appConfig = {
+  env: nextConfig.env,
   output: "export",
   distDir: ".next-app",
   // Two, not one: Next 14 passes this list through a query string, and a

@@ -3,7 +3,8 @@ id: RUL-UI-010
 type: ruling
 client: ui
 tags: [three-d, economy, ui]
-status: live
+status: superseded
+superseded_by: RUL-UI-015
 date: 2026-11-19
 source: "docs/brain-sources/harry-chat-2026-11-19.md:27-31"
 summary: The menu shop is B (big picture + thumbnails) on G1 (the 3D store blurred behind frosted glass), no pitch background, SHOP at top middle, money up where fitness is, age and stars not needed on this page.

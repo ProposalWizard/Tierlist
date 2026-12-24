@@ -10,7 +10,7 @@ import PageGuide from "@/components/admin/PageGuide";
 import MarketingTabs from "@/components/admin/marketing/MarketingTabs";
 import PublishPanel from "@/components/admin/marketing/PublishPanel";
 
-export const metadata: Metadata = { title: "Marketing · Publish", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Marketing · Accounts", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 export default function MarketingPublishPage({ searchParams }: { searchParams: { connected?: string; problem?: string } }) {
@@ -18,7 +18,7 @@ export default function MarketingPublishPage({ searchParams }: { searchParams: {
   return (
     <>
       <AdminShell tab="home" role="admin" game="marketing" group="marketing">
-        <BroadcastPage title="Publish" sub="Post to Instagram, Facebook and YouTube, now or later, and see the numbers" back={null} width={1100}>
+        <BroadcastPage title="Accounts" sub="Connect Instagram, Facebook and YouTube, and see the post queue. To post a video, use the Post tab" back={null} width={1100}>
           <MarketingTabs view="publish" />
           <PublishPanel notice={notice} />
         </BroadcastPage>

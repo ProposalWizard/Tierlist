@@ -6,6 +6,7 @@
  */
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { rememberNotice, type Remembered } from "@/lib/star/life/decision";
+import type { Payoff } from "@/lib/star/life/marks";
 
 /** A picture behind the moment: the 3D scene goes here later. `focus` is the
  *  speaker's head as fractions of the picture (he keeps his colour there). */
@@ -63,13 +64,22 @@ export function placeStill(W: number, H: number, b: DecisionBackdrop, headAt = 0
 }
 export const pointOn = (p: Placed, fx: number, fy: number) => ({ x: p.left + fx * p.width, y: p.top + fy * p.height });
 
-export function RememberToast({ remembered, top }: { remembered: Remembered[] | undefined; top?: number }) {
-  const n = rememberNotice(remembered);
-  if (!n) return null;
+/** Job V: "Den will remember that." / "Den remembered: you came to the rec fundraiser." A small line
+ *  that fades in, holds and fades out (never a box you have to close). Only memories that matter
+ *  show (marks.ts isMarked); `payoffs` are memories that changed this moment. */
+export function RememberToast({ remembered, payoffs, top, inline }: { remembered?: Remembered[] | undefined; payoffs?: Payoff[]; top?: number; /** In the flow of a card, not over a picture. */ inline?: boolean }) {
+  const n = rememberNotice((remembered ?? []).filter((r) => r.marked));
+  const lines: { k: string; who: string; rest: string }[] = [];
+  if (n) lines.push({ k: "mark", who: n.who, rest: " will remember that." });
+  for (const p of (payoffs ?? []).slice(0, n ? 1 : 2)) lines.push({ k: "pay", who: p.who, rest: ` remembered: ${p.words}.` });
+  if (!lines.length) return null;
   return (
-    <div className="dd-toast" style={top !== undefined ? { top } : undefined} data-remember role="status">
-      <div className="l1">↻ <em>{n.who}</em> {n.line}</div>
-      <div className="l2">{n.why}</div>
+    <div className="dd-mark-wrap" style={inline ? { position: "static", padding: "2px 0" } : top !== undefined ? { top } : undefined} role="status">
+      {lines.map((l, i) => (
+        <div key={`${l.k}${i}${l.who}${l.rest}`} className={`dd-mark ${l.k}`} style={{ animationDelay: `${i * 0.9}s` }} data-remember={l.k === "mark" ? "" : undefined} data-payoff={l.k === "pay" ? "" : undefined}>
+          <span className="g" aria-hidden>{l.k === "pay" ? "\u21BA" : "\u25C6"}</span><em>{l.who}</em>{l.rest}
+        </div>
+      ))}
     </div>
   );
 }

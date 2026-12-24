@@ -14,9 +14,15 @@
   ]
  },
  "start": {
-  "chance": 0.25
+  "chance": 0.0021,
+  "careers": 0.45,
+  "tier": "uncommon",
+  "stage": "any"
  },
- "needsActivity": "testimonial-match",
+ "shape": {
+  "kind": "phone",
+  "ignored": "gone"
+ },
  "cast": [
   {
    "slot": "reporter",
@@ -50,6 +56,7 @@
   {
    "id": "chm-1-ask",
    "title": "Captain for the day",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-chm-1-ask",
@@ -82,25 +89,29 @@
          "id": "yes",
          "label": "\"I'm in. Put me down as captain.\"",
          "tone": "kind",
-         "goto": "c2"
+         "goto": "c2",
+         "told": "captain"
         },
         {
          "id": "mate",
          "label": "\"I'll do it if {mate.short} plays as well.\"",
          "tone": "confident",
-         "goto": "c2"
+         "goto": "c2",
+         "told": "mate-too"
         },
         {
          "id": "no",
          "label": "\"I can't risk an injury, sorry.\"",
          "tone": "honest",
-         "end": "no"
+         "end": "no",
+         "told": "injury"
         },
         {
          "id": "quiet",
          "label": "Say nothing.",
          "silent": true,
-         "end": "no"
+         "end": "no",
+         "told": "silent"
         }
        ]
       },
@@ -248,7 +259,8 @@
          "set": {
           "played": 0
          }
-        }
+        },
+        "snub": "reporter"
        }
       ]
      }
@@ -267,11 +279,13 @@
      }
     ]
    },
-   "hint": "The local paper has a favour"
+   "hint": "The local paper has a favour",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "chm-2-count",
    "title": "The count",
+   "stage": "phone",
    "after": {
     "beat": "chm-1-ask",
     "weeks": [
@@ -295,7 +309,8 @@
      ]
     },
     "setup": [
-     "{reporter.short} texts. \"Final total from the match and the online page.\""
+     "{reporter.short} texts. \"Final total from the match and the online page.\"",
+     "{if told(captain)}\"Captain, like you said. Front page.\"{/if}{if told(mate-too)}\"You wanted {mate.short} in. He's still on about it.\"{/if}{if told(injury)}\"No injury risk on a page.\"{/if}{if told(silent)}\"You never got back to me.\"{/if}"
     ],
     "choices": [
      {
@@ -366,6 +381,7 @@
   {
    "id": "chm-3-walk",
    "title": "The walk out",
+   "stage": "3d",
    "after": {
     "beat": "chm-1-ask",
     "seasons": [
@@ -413,7 +429,9 @@
         ],
         "arc": {
          "end": "the-walk-out"
-        }
+        },
+        "cutscene": "cs-testimonial-walkout",
+        "unlock": "cs-testimonial-walkout"
        },
        {
         "text": "He holds your hand. He had the operation a year later than he should have, his mum says.",
@@ -424,7 +442,8 @@
         ],
         "arc": {
          "end": "short-of-the-target"
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      },
@@ -436,15 +455,49 @@
        {
         "if": "arc.played==1",
         "text": "He high-fives you so hard it stings.",
+        "effects": {
+         "fans": 4
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 6
+         },
+         {
+          "slot": "reporter",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "walked-out-with-me",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-walk-out"
-        }
+        },
+        "cutscene": "cs-tunnel",
+        "unlock": "cs-testimonial-walkout"
        },
        {
         "text": "He high-fives the next player as well.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 2
+         },
+         {
+          "slot": "reporter",
+          "respect": 2
+         }
+        ],
         "arc": {
          "end": "short-of-the-target"
-        }
+        },
+        "cutscene": "cs-tunnel"
        }
       ]
      }

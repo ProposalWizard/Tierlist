@@ -1,0 +1,1230 @@
+{
+ "id": "arc-the-banner",
+ "title": "The banner",
+ "owner": "fan",
+ "summary": "{fan.name} and the lads behind the goal have made a banner, and every month it says something new about how the season is going. A season told in bedsheets and paint, from the opening day to the last.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "fan",
+   "kidfan",
+   "chairman"
+  ],
+  "tone": [
+   "funny",
+   "warm",
+   "fans"
+  ]
+ },
+ "start": {
+  "chance": 0.08,
+  "tier": "common",
+  "stage": "any",
+  "when": [
+   "phase:opening-day || phase:autumn"
+  ]
+ },
+ "shape": {
+  "kind": "big-day"
+ },
+ "cast": [
+  {
+   "slot": "fan",
+   "pick": "fan"
+  },
+  {
+   "slot": "kidfan",
+   "pick": "kidfan"
+  },
+  {
+   "slot": "chairman",
+   "pick": "chairman"
+  }
+ ],
+ "vars": {
+  "helped": "none",
+  "xmas": "none",
+  "last": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "your-face",
+   "title": "Your face",
+   "text": "The last banner of the season was your face, eight feet high, in slightly the wrong colour. It's on the café wall now."
+  },
+  {
+   "id": "thank-you",
+   "title": "Thank you",
+   "text": "The last banner said THANK YOU in letters a yard high. You kept a corner of it."
+  },
+  {
+   "id": "we-go-again",
+   "title": "We go again",
+   "text": "The last banner said WE GO AGAIN. It was a bad season. They still made it."
+  },
+  {
+   "id": "banned-banner",
+   "title": "The banned banner",
+   "text": "The chairman had the banner taken down. The fans made a smaller one that said WHY."
+  }
+ ],
+ "promises": {
+  "p-ban-thursday": {
+   "id": "p-ban-thursday",
+   "to": "fan",
+   "text": "Help paint the banner at the café on Thursday",
+   "due": {
+    "weeks": [
+     0,
+     1
+    ]
+   },
+   "keptBy": {
+    "beat": "ban-3-social",
+    "ends": [
+     "letters",
+     "kid"
+    ]
+   },
+   "dueText": "Thursday",
+   "remind": "\"Thursday, 7. The café. Bring old clothes.\"",
+   "kept": {
+    "text": "You said Thursday, and you came.",
+    "npc": [
+     {
+      "slot": "fan",
+      "bond": 6,
+      "respect": 4
+     }
+    ]
+   },
+   "broken": {
+    "text": "You said you'd come Thursday. They waited for you with a brush.",
+    "effects": {
+     "fans": -3
+    },
+    "npc": [
+     {
+      "slot": "fan",
+      "bond": -8,
+      "respect": -4,
+      "grudge": 4
+     },
+     {
+      "slot": "kidfan",
+      "bond": -6
+     }
+    ],
+    "remember": [
+     {
+      "slot": "fan",
+      "tag": "never-came-to-paint",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "ban-1-unfurl",
+   "title": "Opening day",
+   "stage": "3d",
+   "hint": "Something behind the goal",
+   "n": 1,
+   "cutscene": "cs-tunnel",
+   "event": {
+    "id": "arc-ban-1-unfurl",
+    "title": "Opening day",
+    "category": "story",
+    "place": "stadium:tunnel",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "fan",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "The opening day. You walk out and there it is behind the goal: two bedsheets sewn together, painted in the club colours. THIS IS OUR YEAR. Underneath, smaller: {you.short} {you.number}."
+    ],
+    "choices": [
+     {
+      "id": "clap",
+      "label": "Go over at the end and clap them.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "{fan.name} is holding one corner. He shouts something about the paint taking three nights. {kidfan.short} is holding the other.",
+        "effects": {
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 4
+         },
+         {
+          "slot": "kidfan",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "helped": "clapped"
+         }
+        },
+        "cutscene": "cs-handshake"
+       }
+      ]
+     },
+     {
+      "id": "point",
+      "label": "Point at your name and laugh.",
+      "tone": "confident",
+      "outcomes": [
+       {
+        "text": "The whole end laughs with you. Somebody starts a song about the bedsheets.",
+        "effects": {
+         "fans": 2,
+         "fame": 1
+        },
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "helped": "pointed"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "ignore",
+      "label": "Keep your head down. It's a game.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "You don't look. After the game {fan.short} says on the forum that you didn't look.",
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "helped": "ignored"
+         }
+        },
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "fan",
+      "pick": "fan"
+     },
+     {
+      "slot": "kidfan",
+      "pick": "kidfan"
+     },
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     }
+    ]
+   }
+  },
+  {
+   "id": "ban-2-paint",
+   "title": "The paint",
+   "stage": "3d",
+   "hint": "The fans need a hand",
+   "n": 2,
+   "after": {
+    "beat": "ban-1-unfurl",
+    "weeks": [
+     3,
+     6
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:autumn"
+   ],
+   "event": {
+    "id": "arc-ban-2-paint",
+    "title": "The paint",
+    "category": "story",
+    "place": "home:door",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "fan",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "Autumn. You're {season.position}. {fan.name} turns up at your door with {kidfan.short} and three tins of paint. \"New banner. We need someone who can spell. Come and help us at the café Thursday night?\""
+    ],
+    "talk": {
+     "start": "f1",
+     "nodes": {
+      "f1": {
+       "who": "fan",
+       "say": [
+        "\"{if position<=6}We're thinking BELIEVE. In capitals.{/if}{if inDropZone}We're thinking KEEP THE FAITH. Small letters. Don't want to jinx it.{/if}{if !inDropZone && position>6}We're thinking something. We haven't decided what.{/if}\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"I'll be there Thursday. Bring brushes.\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-ban-thursday",
+         "told": "brushes"
+        },
+        {
+         "id": "money",
+         "label": "\"Can't make it. Here, buy the good paint.\"",
+         "tone": "humble",
+         "end": "money",
+         "told": "paint-money"
+        },
+        {
+         "id": "no",
+         "label": "\"No. I can't be seen doing that.\"",
+         "tone": "cold",
+         "end": "no",
+         "told": "cant-be-seen"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "yes": [
+       {
+        "text": "{kidfan.short} does a little run round your front garden.",
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 4
+         },
+         {
+          "slot": "kidfan",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "helped": "promised"
+         }
+        },
+        "cutscene": "cs-doorstep"
+       }
+      ],
+      "money": [
+       {
+        "text": "You give him two twenties. He says it's too much and takes it.",
+        "effects": {
+         "moneyWeeks": -1,
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "helped": "paid"
+         }
+        },
+        "snub": "fan"
+       }
+      ],
+      "no": [
+       {
+        "text": "\"Right you are.\" He picks up the tins and walks off. {kidfan.short} looks back twice.",
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": -4,
+          "grudge": 2
+         },
+         {
+          "slot": "kidfan",
+          "bond": -4
+         }
+        ],
+        "arc": {
+         "set": {
+          "helped": "refused"
+         }
+        },
+        "snub": "fan",
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "fan",
+      "pick": "fan"
+     },
+     {
+      "slot": "kidfan",
+      "pick": "kidfan"
+     },
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     }
+    ]
+   }
+  },
+  {
+   "id": "ban-3-social",
+   "title": "The café",
+   "stage": "3d",
+   "hint": "Thursday at the café",
+   "after": {
+    "beat": "ban-2-paint",
+    "weeks": [
+     0,
+     1
+    ]
+   },
+   "requires": [
+    "arc.helped=='promised'"
+   ],
+   "event": {
+    "id": "arc-ban-3-social",
+    "title": "The café",
+    "category": "story",
+    "place": "town:cafe",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "fan",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "Thursday. The café on the corner, after closing, tables pushed back, the banner on the floor. {fan.short} hands you a brush."
+    ],
+    "choices": [
+     {
+      "id": "letters",
+      "label": "Do the big letters.",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "text": "You get paint on your good trainers. It's the best night you've had all month.",
+        "effects": {
+         "fans": 4
+        },
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 6,
+          "respect": 4
+         },
+         {
+          "slot": "kidfan",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "fan",
+          "tag": "painted-the-banner-with-us",
+          "strength": 3
+         }
+        ],
+        "cutscene": "cs-canteen"
+       }
+      ]
+     },
+     {
+      "id": "kid",
+      "label": "Let {kidfan.short} do the letters. You hold the sheet.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "The letters go up and down like a heartbeat. {kidfan.short} says it's the best thing she's ever done.",
+        "effects": {
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 10,
+          "respect": 4
+         },
+         {
+          "slot": "fan",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kidfan",
+          "tag": "painted-the-banner-with-me",
+          "strength": 3
+         }
+        ],
+        "cutscene": "cs-hand-over"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "fan",
+      "pick": "fan"
+     },
+     {
+      "slot": "kidfan",
+      "pick": "kidfan"
+     },
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     }
+    ]
+   }
+  },
+  {
+   "id": "ban-cs-repaint",
+   "title": "The banner, repainted",
+   "stage": "3d",
+   "hint": "The banner's been repainted",
+   "after": {
+    "beat": "ban-1-unfurl",
+    "weeks": [
+     2,
+     5
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:autumn"
+   ],
+   "cutscene": "cs-tunnel",
+   "event": {
+    "id": "arc-ban-cs-repaint",
+    "title": "The banner, repainted",
+    "category": "story",
+    "place": "stadium:tunnel",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "fan",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "Autumn. You walk out, and the banner behind the goal has been painted over since last week."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "{if position<=4}It says BELIEVE now, and you're {season.position}.{/if}{if inDropZone}It says KEEP THE FAITH, very small.{/if}{if !inDropZone && position>4}Same words, a new coat of paint, and a dog in the corner.{/if}",
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 1
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "fan",
+      "pick": "fan"
+     },
+     {
+      "slot": "kidfan",
+      "pick": "kidfan"
+     },
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     }
+    ]
+   }
+  },
+  {
+   "id": "ban-4-xmas",
+   "title": "The Christmas banner",
+   "stage": "3d",
+   "hint": "A Christmas banner",
+   "n": 3,
+   "after": {
+    "beat": "ban-1-unfurl",
+    "weeks": [
+     4,
+     8
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:christmas"
+   ],
+   "cutscene": "cs-tunnel",
+   "event": {
+    "id": "arc-ban-4-xmas",
+    "title": "The Christmas banner",
+    "category": "story",
+    "place": "stadium:tunnel",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "fan",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "Christmas. The banner has tinsel on it.",
+     "{if topOfLeague}TOP AT CHRISTMAS. It's in gold.{/if}{if inDropZone}SANTA PLEASE: {season.gapSafety} POINTS.{/if}{if !topOfLeague && !inDropZone}MERRY CHRISTMAS {you.short}. Your name is spelt wrong.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "hat",
+      "label": "Go and put a Santa hat on at the end.",
+      "tone": "confident",
+      "outcomes": [
+       {
+        "text": "They lose their minds. It's on the local news, the hat and all.",
+        "effects": {
+         "fans": 4,
+         "fame": 2
+        },
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "xmas": "hat"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "wave",
+      "label": "A wave, then down the tunnel.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "{kidfan.short} waves back with both arms.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "xmas": "wave"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "fan",
+      "pick": "fan"
+     },
+     {
+      "slot": "kidfan",
+      "pick": "kidfan"
+     },
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     }
+    ]
+   }
+  },
+  {
+   "id": "ban-5-board",
+   "title": "The chairman",
+   "stage": "3d",
+   "hint": "The chairman isn't happy",
+   "n": 4,
+   "after": {
+    "beat": "ban-1-unfurl",
+    "weeks": [
+     6,
+     10
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:january || phase:run-in",
+    "!phase:last-day"
+   ],
+   "event": {
+    "id": "arc-ban-5-board",
+    "title": "The chairman",
+    "category": "story",
+    "place": "club:office",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "chairman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "You're {season.position}.",
+     "{if inDropZone}The new banner says CHAIRMAN OUT. He has it in a bin bag in his office.{/if}{if !inDropZone}The new banner has the chairman's name on it with a heart round it. He's had it photographed.{/if}"
+    ],
+    "talk": {
+     "start": "c1",
+     "nodes": {
+      "c1": {
+       "who": "chairman",
+       "say": [
+        "{if told(brushes)}\"They tell me you were up a ladder on Thursday with a brush.\"{/if}{if told(paint-money)}\"I hear you paid for the good paint. Generous.\"{/if}{if told(cant-be-seen)}\"At least you had the sense to stay away from it.\"{/if}",
+        "{if inDropZone}\"I'm banning it. Back me up in the paper and I'll leave the rest of their stuff alone.\"{/if}{if !inDropZone}\"Lovely lads. Tell them I'll pay for the paint next year.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "fans",
+         "label": "\"It's their banner. Leave it.\"",
+         "tone": "brave",
+         "end": "fans"
+        },
+        {
+         "id": "him",
+         "label": "\"Fine. I'll say something.\"",
+         "tone": "calm",
+         "end": "him"
+        },
+        {
+         "id": "quiet",
+         "label": "Say nothing.",
+         "silent": true,
+         "end": "quiet"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "fans": [
+       {
+        "if": "inDropZone",
+        "text": "He stares at you. The banner goes back up on Saturday, bin-bag creases and all.",
+        "effects": {
+         "fans": 4,
+         "boss": -2
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": -6,
+          "grudge": 4
+         },
+         {
+          "slot": "fan",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "last": "kept"
+         }
+        },
+        "cutscene": "cs-drive-past"
+       },
+       {
+        "text": "\"Of course,\" he says, slightly hurt you thought he'd touch it.",
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "last": "kept"
+         }
+        },
+        "cutscene": "cs-handshake"
+       }
+      ],
+      "him": [
+       {
+        "if": "inDropZone",
+        "text": "You say \"the club is bigger than any banner\" to the paper. {fan.short} cuts it out and pins it to the café door with a question mark.",
+        "effects": {
+         "fans": -4
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 4
+         },
+         {
+          "slot": "fan",
+          "bond": -6,
+          "respect": -4,
+          "grudge": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "fan",
+          "tag": "sided-with-the-chairman",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "last": "banned"
+         }
+        },
+        "cutscene": "cs-sofa-text"
+       },
+       {
+        "text": "You pass it on. {fan.short} is thrilled and asks for it in writing.",
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 2
+         },
+         {
+          "slot": "chairman",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "last": "kept"
+         }
+        }
+       }
+      ],
+      "quiet": [
+       {
+        "if": "inDropZone",
+        "text": "He takes the silence as a yes.",
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "last": "banned"
+         }
+        }
+       },
+       {
+        "text": "He takes the silence as a yes, and buys the paint.",
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 1
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "fan",
+      "pick": "fan"
+     },
+     {
+      "slot": "kidfan",
+      "pick": "kidfan"
+     },
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     }
+    ]
+   }
+  },
+  {
+   "id": "ban-6-last",
+   "title": "The last banner",
+   "stage": "3d",
+   "hint": "The last day",
+   "n": 5,
+   "after": {
+    "beat": "ban-1-unfurl",
+    "weeks": [
+     8,
+     12
+    ]
+   },
+   "requires": [
+    "phase:last-day || phase:over"
+   ],
+   "cutscene": "cs-tunnel",
+   "event": {
+    "id": "arc-ban-6-last",
+    "title": "The last banner",
+    "category": "story",
+    "place": "stadium:tunnel",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "fan",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "The last day. You're {season.position}. You walk out and look behind the goal before you look at anything else."
+    ],
+    "choices": [
+     {
+      "id": "look",
+      "label": "Look.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "arc.last=='banned'",
+        "text": "Nothing there. Just a smaller sheet, folded, on the seat where {fan.short} sits. It says WHY.",
+        "effects": {
+         "fans": -2
+        },
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": -2
+         },
+         {
+          "slot": "chairman",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "end": "banned-banner",
+         "next": "ban-7-attic",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-quiet-moment"
+       },
+       {
+        "if": "arc.helped=='promised' && !inDropZone || arc.helped=='clapped' && !inDropZone",
+        "text": "Your face. Eight feet high, slightly the wrong colour. {if mem(fan,'painted-the-banner-with-us')}In the corner, in your own letters from that Thursday: OURS.{/if}",
+        "effects": {
+         "fans": 6,
+         "fame": 2
+        },
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 6,
+          "respect": 4
+         },
+         {
+          "slot": "kidfan",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "fan",
+          "tag": "put-my-face-on-the-banner",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "your-face",
+         "next": "ban-7-attic",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "book": "your-face-on-the-banner",
+        "cutscene": "cs-guard-of-honour"
+       },
+       {
+        "if": "!inDropZone",
+        "text": "THANK YOU. A yard high. After the game {kidfan.short} cuts you off a corner of it with her mum's scissors.",
+        "effects": {
+         "fans": 5
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 6
+         },
+         {
+          "slot": "fan",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "thank-you",
+         "next": "ban-7-attic",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "give": "item-old-scarf",
+        "giveWords": [
+         "A corner of the banner",
+         "Cut off for you by {kidfan.short}. Paint still on it."
+        ],
+        "cutscene": "cs-hand-over"
+       },
+       {
+        "text": "WE GO AGAIN. In the drop, and they still painted it. {fan.short} is crying behind it, and pretending he's not.",
+        "effects": {
+         "fans": 4
+        },
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "fan",
+          "tag": "stood-with-us-going-down",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "we-go-again",
+         "next": "ban-7-attic",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-quiet-moment"
+       }
+      ]
+     },
+     {
+      "id": "wave",
+      "label": "Wave at them before you look.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.last=='banned'",
+        "text": "You wave first. Then you look, and it's a small sheet on {fan.short}'s seat: WHY. He waves back anyway.",
+        "effects": {
+         "fans": -1
+        },
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 1
+         },
+         {
+          "slot": "chairman",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "end": "banned-banner",
+         "next": "ban-7-attic",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-drive-past"
+       },
+       {
+        "text": "You wave, then look. THANK YOU, a yard high. {kidfan.short} is waving the corner of it at you.",
+        "effects": {
+         "fans": 4
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 4
+         },
+         {
+          "slot": "fan",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "thank-you",
+         "next": "ban-7-attic",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-hand-over"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "fan",
+      "pick": "fan"
+     },
+     {
+      "slot": "kidfan",
+      "pick": "kidfan"
+     },
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     }
+    ]
+   }
+  },
+  {
+   "id": "ban-7-attic",
+   "title": "A season on",
+   "stage": "3d",
+   "hint": "A new banner",
+   "n": 6,
+   "after": {
+    "beat": "ban-6-last",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-ban-7-attic",
+    "title": "A season on",
+    "category": "story",
+    "place": "home:door",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "fan",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "A new season. {fan.short} is at your door with a roll of bedsheets under his arm.",
+     "{if ended(arc-the-banner:banned-banner)}\"New season. New banner. Chairman's been told where he can put his bin bags.\"{/if}{if !ended(arc-the-banner:banned-banner)}\"Opening day. Got a new idea. Need your spelling.\"{/if}"
+    ],
+    "choices": [
+     {
+      "id": "look",
+      "label": "Have a look at what he's got.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "It says ONE MORE YEAR. You correct the spelling of YEAR.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 3
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "later",
+      "label": "\"Not tonight, mate.\"",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "\"Opening day, then,\" he says, and goes.",
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": -1
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "fan",
+      "pick": "fan"
+     },
+     {
+      "slot": "kidfan",
+      "pick": "kidfan"
+     },
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     }
+    ]
+   }
+  }
+ ]
+}

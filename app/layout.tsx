@@ -20,6 +20,8 @@ import { BOOT_SCRIPT } from "@/lib/siteLook/look";
 // The admin screen recorder sits above every page, so moving page never stops
 // a recording (Harry, 12 Nov 2026). Shows nothing until a recording starts.
 import RecorderProvider from "@/components/admin/recorder/RecorderProvider";
+// The closed beta's "You're in!" notice (Harry, 28 Nov 2026). Shows nothing for almost everyone.
+import BetaWelcome from "@/components/BetaWelcome";
 
 
 /**
@@ -108,6 +110,7 @@ export default function RootLayout({
             <SiteFooter />
             <CookieConsent />
             <SiteLook />
+            <BetaWelcome />
           </RecorderProvider>
         </PostHogProvider>
       </body>

@@ -46,7 +46,8 @@ check(def.pct("midfield_pass") + def.pct("buildup") > att.pct("midfield_pass") +
 const early = serve("balanced", { air: false, dribble: false });
 check(early.n("header") === 0 && early.n("volley") === 0, `games 1-3: no header or volley served (${early.total} chances)`);
 const open = serve("balanced", { air: true, dribble: true });
-check(open.n("header") > 0 && open.n("volley") > 0, `once open, headers ${open.n("header")} and volleys ${open.n("volley")} are served`);
+// Headers and volleys are switched off for now (Mikey, 30 Nov 2026): none even with the gate open.
+check(open.n("header") === 0 && open.n("volley") === 0, `headers and volleys switched off: headers ${open.n("header")} and volleys ${open.n("volley")} served`);
 
 if (fails) { console.log(`FAIL (${fails})`); process.exit(1); }
 console.log("PASS — the deck follows your play style and what is open");

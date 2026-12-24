@@ -14,7 +14,43 @@
   ]
  },
  "start": {
-  "chance": 0.3
+  "chance": 0.0093,
+  "careers": 0.45,
+  "tier": "uncommon",
+  "stage": "veteran",
+  "when": [
+   "age>=29"
+  ]
+ },
+ "shape": {
+  "kind": "earned",
+  "gate": {
+   "beat": "rel-2-years",
+   "needs": [
+    "lad.known>=2",
+    "lad.bond>=44"
+   ],
+   "waitSeasons": 2,
+   "else": {
+    "text": "You never heard from {lad.short} again.",
+    "npc": [
+     {
+      "slot": "lad",
+      "bond": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "lad",
+      "tag": "never-got-close",
+      "strength": 1
+     }
+    ],
+    "arc": {
+     "end": "one-more-kid"
+    }
+   }
+  }
  },
  "cast": [
   {
@@ -27,7 +63,8 @@
   }
  ],
  "vars": {
-  "path": "none"
+  "path": "none",
+  "deep": "none"
  },
  "clocks": [],
  "ends": [
@@ -47,6 +84,7 @@
   {
    "id": "rel-1-bootroom",
    "title": "The boot room",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-rel-1-bootroom",
@@ -245,8 +283,144 @@
    "hint": "Someone's in the boot room"
   },
   {
+   "id": "rel-1d-deep",
+   "title": "The clearout",
+   "stage": "3d",
+   "after": {
+    "beat": "rel-1-bootroom",
+    "weeks": [
+     1,
+     2
+    ]
+   },
+   "event": {
+    "id": "arc-rel-1d-deep",
+    "title": "The clearout",
+    "category": "teammates",
+    "place": "club:boot-room",
+    "size": "small",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "lad",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "A week later. {lad.name} is back for his boots and the rest of his things, with his mum waiting in the car. He's very calm and it doesn't look right on him."
+    ],
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "lad",
+       "say": [
+        "\"Coach says there's a trial at a club in the sixth tier. Don't know if I can be bothered.\""
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "\"Go. I'll ring their manager for you.\"",
+         "tone": "brave",
+         "end": "go"
+        },
+        {
+         "id": "think",
+         "label": "\"Have a month off. Then decide.\"",
+         "tone": "kind",
+         "end": "think"
+        },
+        {
+         "id": "hard",
+         "label": "\"If you can't be bothered, don't.\"",
+         "tone": "cold",
+         "end": "hard"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "go": [
+       {
+        "text": "You ring a man you played against once. The lad gets his trial.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "lad",
+          "tag": "rang-a-club-for-me",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "go"
+         }
+        },
+        "cutscene": "cs-kit-room"
+       }
+      ],
+      "think": [
+       {
+        "text": "He nods. His mum waves from the car.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "think"
+         }
+        },
+        "cutscene": "cs-handshake"
+       }
+      ],
+      "hard": [
+       {
+        "text": "He takes the bag and doesn't look back.",
+        "npc": [
+         {
+          "slot": "lad",
+          "grudge": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "hard"
+         }
+        },
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "where": [
+       "age<=19"
+      ],
+      "order": "youngest"
+     }
+    ]
+   },
+   "hint": "The released lad has come back for his things"
+  },
+  {
    "id": "rel-2-years",
    "title": "A message",
+   "stage": "phone",
    "after": {
     "beat": "rel-1-bootroom",
     "seasons": [
@@ -273,7 +447,9 @@
     "setup": [
      "A long message from a name you half remember.",
      "{if !arc.path=='walked'}\"It's me from the boot room. I'm a physio now, at a club two leagues down. I tell every lad who gets released what you told me. Thought you should know.\"{/if}",
-     "{if arc.path=='walked'}\"You won't remember me. Boot room, the day I got released. I'm a coach now. I make a point of sitting down with the ones who get let go.\"{/if}"
+     "{if arc.path=='walked'}\"You won't remember me. Boot room, the day I got released. I'm a coach now. I make a point of sitting down with the ones who get let go.\"{/if}",
+     "{if arc.deep=='go'}The call you made for him is the first thing he says.{/if}",
+     "{if arc.deep=='hard'}He brings up the day he collected his boots.{/if}"
     ],
     "choices": [
      {
@@ -337,6 +513,12 @@
        },
        {
         "text": "A like. He doesn't write again.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 2
+         }
+        ],
         "arc": {
          "end": "one-more-kid"
         }
@@ -359,6 +541,66 @@
    "hint": "Years later, you'll hear from him",
    "look": {
     "chip": "Years later"
+   }
+  },
+  {
+   "id": "released-cs-seen",
+   "title": "The bus stop",
+   "hint": "The bus stop",
+   "after": {
+    "beat": "rel-1-bootroom",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-drive-past",
+   "event": {
+    "id": "arc-released-cs-seen",
+    "title": "The bus stop",
+    "category": "story",
+    "place": "compound:boot-room",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "lad",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "You drive out of the training ground and the released lad is at the bus stop with his bag, in his club tracksuit for the last time."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "In the mirror he's still standing there when you turn the corner.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "where": [
+       "age<=19"
+      ],
+      "order": "youngest"
+     }
+    ]
    }
   }
  ]

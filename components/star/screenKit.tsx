@@ -29,12 +29,16 @@ import { StatBar, SquareBar, FloatText, Burst, prefersReducedMotion, rgba, tint 
 
 // ── Tabs ────────────────────────────────────────────────────────────────────
 
-export function SegTabs<T extends string>({ tabs, value, onChange, small = false, className = "" }: {
+export function SegTabs<T extends string>({ tabs, value, onChange, small = false, tight = false, itemAttr, className = "" }: {
   tabs: readonly (readonly [T, string])[];
   value: T;
   onChange: (t: T) => void;
   /** Tighter type for five tabs on a narrow screen (the phone's League app). */
   small?: boolean;
+  /** Tighter letters at 10px: four tabs with one long word (Stats' "Achievements"). With `small`: auto-width tabs at 10px, not 8.5px (the Store's five). */
+  tight?: boolean;
+  /** A data attribute to put on each tab button, set to the tab's id (Stats' `data-stats-chip`). */
+  itemAttr?: string;
   className?: string;
 }) {
   const i = Math.max(0, tabs.findIndex(([t]) => t === value));
@@ -48,7 +52,7 @@ export function SegTabs<T extends string>({ tabs, value, onChange, small = false
           <button
             key={t}
             onClick={() => onChange(t)}
-            className={`kib-press relative flex-auto rounded-lg px-1 py-1.5 text-[8.5px] font-black uppercase tracking-tight transition-colors ${t === value ? "bg-white/15 text-white" : "text-white/55"}`}
+            className={`kib-press relative flex-auto rounded-lg px-1 py-1.5 ${tight ? "text-[10px]" : "text-[8.5px]"} font-black uppercase tracking-tight transition-colors ${t === value ? "bg-white/15 text-white" : "text-white/55"}`}
             style={t === value ? { boxShadow: "inset 0 1px 0 rgba(255,255,255,.16), 0 2px 6px rgba(0,0,0,.35)" } : undefined}
           >
             {label}
@@ -77,7 +81,8 @@ export function SegTabs<T extends string>({ tabs, value, onChange, small = false
         <button
           key={t}
           onClick={() => onChange(t)}
-          className={`kib-press relative z-10 min-w-0 truncate py-1.5 font-black uppercase transition-colors ${small ? "px-0.5 text-[8.5px] tracking-normal" : "text-[10px] tracking-wider min-[380px]:text-[11px]"} ${t === value ? "text-white" : "text-white/55"}`}
+          {...(itemAttr ? { [itemAttr]: t } : {})}
+          className={`kib-press relative z-10 min-w-0 truncate py-1.5 font-black uppercase transition-colors ${small ? "px-0.5 text-[8.5px] tracking-normal" : tight ? "px-0.5 text-[10px] tracking-tight" : "text-[10px] tracking-wider min-[380px]:text-[11px]"} ${t === value ? "text-white" : "text-white/55"}`}
         >
           {label}
         </button>

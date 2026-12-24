@@ -15,7 +15,17 @@
   ]
  },
  "start": {
-  "chance": 0.25
+  "chance": 0.0121,
+  "careers": 0.45,
+  "tier": "uncommon",
+  "stage": "established",
+  "when": [
+   "age>=22",
+   "age<=29"
+  ]
+ },
+ "shape": {
+  "kind": "walk-up"
  },
  "cast": [
   {
@@ -28,7 +38,8 @@
   }
  ],
  "vars": {
-  "went": "none"
+  "went": "none",
+  "deep": "none"
  },
  "clocks": [],
  "ends": [
@@ -89,12 +100,63 @@
     ]
    },
    "remind": "\"Suit's back from the cleaners. Just saying.\""
+  },
+  "p-evening-do": {
+   "id": "p-evening-do",
+   "to": "partner",
+   "text": "Get to the evening do at {partner.short}'s sister's wedding",
+   "due": {
+    "beat": "wed-2-saturday"
+   },
+   "keptBy": {
+    "beat": "wed-2-saturday",
+    "ends": [
+     "both",
+     "wedding"
+    ]
+   },
+   "dueText": "The Saturday in March, after the game",
+   "kept": {
+    "text": "You said the evening do, and you got there.",
+    "npc": [
+     {
+      "slot": "partner",
+      "bond": 4
+     }
+    ],
+    "remember": [
+     {
+      "slot": "partner",
+      "tag": "made-the-evening-do",
+      "strength": 2
+     }
+    ]
+   },
+   "broken": {
+    "text": "\"Not even the evening.\" She takes her shoes off in the taxi and doesn't say anything else.",
+    "npc": [
+     {
+      "slot": "partner",
+      "bond": -8,
+      "respect": -4
+     }
+    ],
+    "remember": [
+     {
+      "slot": "partner",
+      "tag": "missed-the-evening-do-too",
+      "strength": 3
+     }
+    ],
+    "snub": "partner"
+   }
   }
  },
  "beats": [
   {
    "id": "wed-1-date",
    "title": "The date",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-wed-1-date",
@@ -234,7 +296,8 @@
          "set": {
           "went": "evening"
          }
-        }
+        },
+        "promise": "p-evening-do"
        }
       ],
       "no": [
@@ -276,8 +339,142 @@
    "hint": "Your partner has news"
   },
   {
+   "id": "wed-1d-deep",
+   "title": "The table plan",
+   "stage": "3d",
+   "after": {
+    "beat": "wed-1-date",
+    "weeks": [
+     1,
+     2
+    ]
+   },
+   "event": {
+    "id": "arc-wed-1d-deep",
+    "title": "The table plan",
+    "category": "family",
+    "place": "home:kitchen",
+    "size": "small",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "partner",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "{partner.short} has the wedding table plan spread over the kitchen table with coloured pens. Her sister has put you on the top table, next to the groom's dad, who supports the other lot."
+    ],
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "partner",
+       "say": [
+        "\"She did it on purpose. She thinks it's funny. Is it funny?\""
+       ],
+       "replies": [
+        {
+         "id": "fine",
+         "label": "\"It's funny. I'll bring him a scarf.\"",
+         "tone": "confident",
+         "end": "fine"
+        },
+        {
+         "id": "move",
+         "label": "\"Can I sit at the back?\"",
+         "tone": "humble",
+         "end": "move"
+        },
+        {
+         "id": "game",
+         "label": "\"I might not make the meal. The fixtures.\"",
+         "tone": "honest",
+         "end": "game"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "fine": [
+       {
+        "text": "She laughs, the proper one. Her sister sends a crying-laughing face to the family group.",
+        "npc": [
+         {
+          "slot": "partner",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "partner",
+          "tag": "laughed-about-the-table-plan",
+          "strength": 1
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "fine"
+         }
+        }
+       }
+      ],
+      "move": [
+       {
+        "text": "\"No,\" she says, and draws a heart next to your name.",
+        "npc": [
+         {
+          "slot": "partner",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "move"
+         }
+        }
+       }
+      ],
+      "game": [
+       {
+        "text": "She puts the pen down very carefully.",
+        "npc": [
+         {
+          "slot": "partner",
+          "grudge": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "game"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "partner",
+      "pick": "partner"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ]
+   },
+   "hint": "Your partner has the wedding table plan"
+  },
+  {
    "id": "wed-2-saturday",
    "title": "The Saturday in March",
+   "stage": "screen",
+   "gameScreen": "team-sheet",
    "after": {
     "beat": "wed-1-date",
     "weeks": [
@@ -336,7 +533,8 @@
          "set": {
           "went": "yes"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ]
      },
@@ -371,8 +569,10 @@
          }
         },
         "promiseBroken": [
-         "p-wedding"
-        ]
+         "p-wedding",
+         "p-evening-do"
+        ],
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -399,7 +599,8 @@
         },
         "promiseBroken": [
          "p-wedding"
-        ]
+        ],
+        "cutscene": "cs-car-park"
        }
       ]
      }
@@ -424,6 +625,7 @@
   {
    "id": "wed-3-photos",
    "title": "The photos",
+   "stage": "3d",
    "after": {
     "beat": "wed-1-date",
     "seasons": [
@@ -451,7 +653,9 @@
      ]
     },
     "setup": [
-     "A year on. Her sister has had the wedding album printed, and {partner.short} has it open on the coffee table."
+     "A year on. Her sister has had the wedding album printed, and {partner.short} has it open on the coffee table.",
+     "{if arc.deep=='fine'}Her sister still tells everyone about the scarf.{/if}",
+     "{if arc.deep=='game'}She still has the table plan, and the pen mark where she stopped.{/if}"
     ],
     "choices": [
      {

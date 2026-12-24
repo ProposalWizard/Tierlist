@@ -1,4 +1,6 @@
 "use client";
+import { wearsOld } from "@/lib/star/screenLooks";
+import AchievementWallOld from "./legacy-ui-2026-12/AchievementWall";
 import TrophyImage from "./TrophyImage";
 import TrophyCabinet from "./TrophyCabinet";
 import { fameOf, fameLevel, nextFameLevel, FAME_LEVELS } from "@/lib/star/fame";
@@ -138,7 +140,8 @@ export function SponsorsScreen({ career, onBack, onSign }: {
  * the Stats page's Achievements tab and on the Achievements screen.
  */
 export function AchievementList({ career, top }: { career: CareerState; top?: React.ReactNode }) {
-  return <AchievementWall career={career} top={top} />;
+  // The League look, or the frozen wall when lib/star/screenLooks.ts says "old" (1 Dec 2026).
+  return wearsOld("stats") ? <AchievementWallOld career={career} top={top} /> : <AchievementWall career={career} top={top} />;
 }
 
 export function AchievementsScreen({ career, onBack, top }: { career: CareerState; onBack: () => void; /** Shown above the list — the unlock chain's first steps (UnlockChain.tsx). */ top?: React.ReactNode }) {

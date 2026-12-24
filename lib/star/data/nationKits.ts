@@ -19,7 +19,7 @@
  *
  * Pure: no React.
  */
-import DATA from "./sources/nation_kits_2026-10.json";
+import { lateRecord, lateValue } from "../lateData";
 import type { KitInfo } from "./clubProfiles";
 import { nationalityKey } from "../../nationalities";
 import { clashes, type ClubKits } from "../kits";
@@ -44,17 +44,26 @@ export interface NationKitProfile {
   checked?: string;
 }
 
-const RAW = (DATA as { nations: Record<string, Omit<NationKitProfile, "nation">> }).nations;
+// The 211 nations' kits (114 KB) load after the first screen (lib/star/lateData.ts, lag plan K3):
+// read the first time anything looks at a nation's kit.
+export const NATION_KIT_PROFILES: Record<string, NationKitProfile> = lateRecord(() => {
+  const raw = lateValue<{ nations?: Record<string, Omit<NationKitProfile, "nation">> }>("nation-kits").nations ?? {};
+  return Object.fromEntries(Object.entries(raw).map(([nation, p]) => [nation, { nation, ...p }]));
+});
 
-export const NATION_KIT_PROFILES: Record<string, NationKitProfile> = Object.fromEntries(
-  Object.entries(RAW).map(([nation, p]) => [nation, { nation, ...p }]),
-);
-
-const BY_KEY = new Map<string, NationKitProfile>();
-for (const p of Object.values(NATION_KIT_PROFILES)) {
-  const k = nationalityKey(p.nation);
-  if (k) BY_KEY.set(k, p);
-}
+let byKey: Map<string, NationKitProfile> | null = null;
+const BY_KEY = {
+  get(k: string): NationKitProfile | undefined {
+    if (!byKey) {
+      byKey = new Map();
+      for (const p of Object.values(NATION_KIT_PROFILES)) {
+        const key = nationalityKey(p.nation);
+        if (key) byKey.set(key, p);
+      }
+    }
+    return byKey.get(k);
+  },
+};
 
 /** A nation's kits, under any spelling the game uses ("Türkiye", "Turkey", "TR"). */
 export function nationKitProfile(nation: string | null | undefined): NationKitProfile | null {

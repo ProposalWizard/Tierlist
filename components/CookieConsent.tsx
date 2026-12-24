@@ -39,6 +39,7 @@ export default function CookieConsent() {
           role="dialog"
           aria-label="Cookies"
           data-cookie-banner
+          data-cookie-box
           className="fixed inset-x-0 bottom-0 z-[200] p-3 sm:p-4"
           style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}
         >

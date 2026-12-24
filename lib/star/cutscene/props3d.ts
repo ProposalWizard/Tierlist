@@ -16,6 +16,13 @@ import type { Signature } from "./signature";
 import { signatureAt } from "./signature";
 import { rng, hashStr } from "./math";
 import { realBallCanvas } from "../three3d/realBall";
+import * as transitionPlan from "../transitions/plan";
+import { trophyGeo, trophyGrip, TROPHY_HEIGHT } from "../home3d/trophyGeo";
+
+/** How tall each of our trophies is held (metres): a cup about half a metre, the Golden Ball and the globe a little less. */
+const HELD_HEIGHT: Record<string, number> = { cup: 0.5, jug: 0.55, ball: 0.4, globe: 0.4, boot: 0.3, plaque: 0.36, star: 0.45 };
+
+const require_plan = () => transitionPlan;
 
 export interface PropObj {
   spec: PropSpec;
@@ -31,14 +38,19 @@ export interface PropObj {
   setInk?: (u: number, stamped?: boolean) => void;
   /** Animate (a flag waving, a bottle's spray) from t. */
   update?: (t: number) => void;
+  /** A prop built from a file (your car): resolves once its pieces are in its group. The director waits for it. */
+  ready?: Promise<void>;
   dispose(): void;
 }
+
+/** What a prop built from a file needs (your car: the scene's loader, a key its parts are shared under, Low's light copy). */
+export interface PropEnv { loader: unknown; key: string; low: boolean }
 
 const canvas = (w: number, h: number) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
 
 export interface PropText { club: string; player: string; surname: string; manager: string; number: number; rows: [string, string][]; shirt: string; trim: string }
 
-export function buildProp(T: any, kit: StyleKit, spec: PropSpec, txt: PropText, sig?: Signature): PropObj {
+export function buildProp(T: any, kit: StyleKit, spec: PropSpec, txt: PropText, sig?: Signature, env?: PropEnv): PropObj {
   const g = new T.Group();
   g.name = `prop:${spec.id}`;
   const disp: any[] = [];
@@ -115,6 +127,22 @@ export function buildProp(T: any, kit: StyleKit, spec: PropSpec, txt: PropText, 
     return { ...base, grip: "pinch", handles: { L: [W * 0.29, H * 0.42, 0], R: [-W * 0.29, H * 0.42, 0], grip: [0, H * 0.42, 0] } };
   }
 
+  if ((k === "trophy-cup" || k === "trophy-league" || k === "award-statue") && spec.design) {
+    // One of Knowitball's own trophies (home3d/trophyGeo.ts, the trophy cabinet's shapes), held at a real
+    // trophy's size: the origin between the hands (its handles, or its foot), standing on +y.
+    const d = spec.design;
+    const S = (HELD_HEIGHT[d] ?? 0.5) / TROPHY_HEIGHT[d] * (spec.scale ?? 1);
+    const grip = trophyGrip(d);
+    // (silver a shade deeper than the older cup's: in the menu's warm key the old one read as white plaster)
+    const m = spec.metal === "gold" ? gold() : mat("#aab2bd", { metal: 0.6, rough: 0.24, emissive: "#262b31", emissiveIntensity: 0.25 });
+    for (const geo of trophyGeo(T, d)) {
+      geo.applyMatrix4(new T.Matrix4().makeScale(S, S, S));
+      geo.translate(0, -grip.y * S, 0);
+      mesh(geo, m, 0, 0, 0);
+    }
+    return { ...base, grip: "grip", handles: { L: [grip.x * S, 0, 0], R: [-grip.x * S, 0, 0], grip: [0, 0, 0] } };
+  }
+
   if (k === "trophy-cup" || k === "trophy-league" || k === "award-statue") {
     // origin between the hands; the cup stands on +y
     if (k === "award-statue") {
@@ -122,9 +150,12 @@ export function buildProp(T: any, kit: StyleKit, spec: PropSpec, txt: PropText, 
       mesh(new T.CylinderGeometry(0.05, 0.06, 0.08, 24), mat("#1b1b1f", { rough: 0.3 }), 0, -0.02, 0);
       mesh(new T.CylinderGeometry(0.018, 0.03, 0.12, 16), m, 0, 0.08, 0);
       mesh(new T.SphereGeometry(0.075, 24, 16), m, 0, 0.21, 0);
+      // (spec.scale: the main menu's Golden Ball, held at the real one's size; the hold reads the scale)
+      if (spec.scale) g.scale.setScalar(spec.scale);
       return { ...base, grip: "grip", handles: { L: [0.05, -0.02, 0], R: [-0.05, -0.02, 0], grip: [0, 0, 0] } };
     }
-    const m = k === "trophy-league" ? silver() : silver();
+    // (color "gold": the game's opening, the app icon's gold cup)
+    const m = spec.color === "gold" ? gold() : silver();
     const accent = gold();
     const prof = k === "trophy-cup"
       ? [[0.001, -0.17], [0.075, -0.17], [0.075, -0.14], [0.05, -0.12], [0.03, -0.06], [0.03, 0.0], [0.06, 0.04], [0.12, 0.12], [0.15, 0.24], [0.155, 0.31], [0.14, 0.33], [0.001, 0.33]]
@@ -236,6 +267,38 @@ export function buildProp(T: any, kit: StyleKit, spec: PropSpec, txt: PropText, 
     };
   }
 
+  // ── the transition clips (lib/star/transitions/plan.ts) ──
+  if (k === "car" || k === "car-door") {
+    // your real car, and its driver's door on its hinge (carProp.ts): one load shared by the two; its true paint baked in (paintLight)
+    const id = (spec.label ?? "hatch") as import("../drive3d/cars").DriveCarId;
+    const { CAR_FIT, doorHandle } = require_plan();
+    const f = CAR_FIT[id] ?? CAR_FIT.hatch;
+    const L = f.door.z0 - f.door.z1;
+    const handles: Record<string, [number, number, number]> = k === "car-door"
+      ? { grip: [0, 0, 0], handle: doorHandle(f) as [number, number, number], inner: [0.12, f.height * 0.55, -L + 0.3], edge: [0.2, f.height * 0.6, -L + 0.06] }
+      : { grip: [0, 0, 0] };
+    const ready = env
+      ? import("./carProp").then(({ carParts, paintLight }) => carParts(T, env.loader, id, env.low, env.key).then((parts) => { paintLight(T, parts); g.add(k === "car" ? parts.body : parts.door); }))
+      : Promise.resolve();
+    return { ...base, handles, ready, dispose() { base.dispose(); g.traverse((o: any) => { if (o.isMesh && o.geometry && o.name !== "keep") o.geometry.dispose?.(); }); } };
+  }
+  if (k === "house-door") {
+    // your house's front door (plan.ts FRONT_DOORS by tier): origin the hinge on the wall's inside face, the door along +x
+    const { FRONT_DOORS, frontHandle, DOOR_T } = require_plan();
+    const d = FRONT_DOORS[(spec.label ?? "starter") as keyof typeof FRONT_DOORS] ?? FRONT_DOORS.starter;
+    const paint = mat(d.door, { rough: 0.55 }), frame = mat(d.frame, { rough: 0.5 }), metal = mat("#c9a14a", { metal: 0.7, rough: 0.3 });
+    const w = d.width - 0.02, h = d.height - 0.02;
+    mesh(new T.BoxGeometry(w, h, DOOR_T), paint, w / 2 + 0.01, h / 2 + 0.005, -DOOR_T / 2);
+    // four raised panels on the outside, and a glass light at the top on the bigger houses
+    for (const [px, py] of [[0.27, 0.27], [0.73, 0.27], [0.27, 0.7], [0.73, 0.7]]) mesh(new T.BoxGeometry(w * 0.36, h * 0.3, 0.012), frame, w * px + 0.01, h * py, -DOOR_T - 0.006);
+    const hd = frontHandle(d);
+    mesh(new T.BoxGeometry(0.13, 0.025, 0.03), metal, hd[0] - 0.03, hd[1], hd[2] + 0.035);
+    mesh(new T.CylinderGeometry(0.012, 0.012, 0.05, 10), metal, hd[0] + 0.03, hd[1], hd[2] + 0.06).rotation.x = Math.PI / 2;
+    // a letterbox
+    mesh(new T.BoxGeometry(0.26, 0.05, 0.01), metal, w / 2, 0.95 * h * 0.55, -DOOR_T - 0.008);
+    return { ...base, handles: { grip: [0, 0, 0], handle: hd as [number, number, number] } };
+  }
+
   if (k === "chair") {
     // the office chair (the live signing's): its origin under the seat's back edge, facing +z
     const leather = mat("#231a16", { rough: 0.45 }), steel = mat("#222222", { metal: 0.6, rough: 0.4 });
@@ -261,11 +324,77 @@ export function buildProp(T: any, kit: StyleKit, spec: PropSpec, txt: PropText, 
     return { ...base, handles: { grip: [0, 0.08, 0] } };
   }
   if (k === "bag") {
-    mesh(new T.BoxGeometry(0.5, 0.26, 0.24), mat(spec.color ?? "#1f2433", { rough: 0.6 }), 0, -0.2, 0);
+    // carried at the side: its length along the grip's own z, so it hangs along the leg, not across it
+    mesh(new T.BoxGeometry(0.24, 0.26, 0.5), mat(spec.color ?? "#1f2433", { rough: 0.6 }), 0, -0.2, 0);
     return { ...base, grip: "grip", handles: { grip: [0, 0, 0] } };
   }
   if (k === "armband") {
     const r = new T.Mesh(new T.TorusGeometry(0.055, 0.02, 8, 18), mat("#fbbf24")); g.add(r); disp.push(r.geometry);
+    return { ...base, handles: { grip: [0, 0, 0] } };
+  }
+  // ── story props (job I, 28 Nov 2026) ──
+  // (the parked car is your real car now: the "car" prop above, from the transition clips)
+  if (k === "bus") {
+    // the open-top bus: its origin on the ground at its middle, the front to +z, the top deck's floor at 2.25 m
+    // (presets/locations.ts BUS), a rail round it and the club's name down both sides
+    const L = 10.4, W = 2.5, D = 2.25, paint = mat(spec.color ?? txt.shirt, { rough: 0.4 }), dark = mat("#1c1e22", { rough: 0.6 }), glass = mat("#9fb8c8", { rough: 0.15 });
+    mesh(new T.BoxGeometry(W, D - 0.35, L), paint, 0, 0.35 + (D - 0.35) / 2 - 0.05, 0);
+    mesh(new T.BoxGeometry(W + 0.02, 0.7, L - 1.2), glass, 0, 1.45, -0.2);
+    mesh(new T.BoxGeometry(W - 0.1, 0.06, L - 0.2), mat("#3a3d42"), 0, D - 0.03, 0);
+    const rail = mat("#f2f2ee", { metal: 0.4, rough: 0.3 });
+    for (const sd of [-1, 1]) { mesh(new T.BoxGeometry(0.05, 0.05, L - 0.3), rail, sd * (W / 2 - 0.08), D + 0.95, 0); mesh(new T.BoxGeometry(0.06, 0.95, L - 0.3), paint, sd * (W / 2 - 0.05), D + 0.47, 0).scale.y = 0.6; }
+    mesh(new T.BoxGeometry(W - 0.16, 0.05, 0.05), rail, 0, D + 0.95, L / 2 - 0.15);
+    mesh(new T.BoxGeometry(W - 0.16, 0.05, 0.05), rail, 0, D + 0.95, -L / 2 + 0.15);
+    for (const [x, z] of [[-1.15, 3.4], [1.15, 3.4], [-1.15, -3.2], [1.15, -3.2]] as const) { const w = mesh(new T.CylinderGeometry(0.5, 0.5, 0.3, 18), dark, x, 0.5, z); w.rotation.z = Math.PI / 2; }
+    const nc = canvas(1024, 96); { const c2 = nc.getContext("2d")!; c2.fillStyle = txt.trim; c2.fillRect(0, 0, 1024, 96); c2.fillStyle = txt.shirt; c2.font = "900 64px system-ui"; c2.textAlign = "center"; c2.fillText(`${txt.club.toUpperCase().slice(0, 18)} · CHAMPIONS`, 512, 70); }
+    for (const sd of [-1, 1]) { const pl = new T.Mesh(new T.PlaneGeometry(L - 1.4, 0.55), mat("#ffffff", { map: tex(nc) })); pl.position.set(sd * (W / 2 + 0.012), 0.8, 0); pl.rotation.y = sd * Math.PI / 2; g.add(pl); disp.push(pl.geometry); }
+    return { ...base, handles: { grip: [0, D, 0] } };
+  }
+  if (k === "statue") {
+    // the plinth and your statue in bronze: a still figure, an arm raised (a statue, so no face or fingers drawn),
+    // its origin on the ground at the plinth's middle, facing +z
+    const stone = mat("#b9b3a6", { rough: 0.95 }), bronze = mat("#8a6a3a", { metal: 0.55, rough: 0.35, emissive: "#2a1a08", emissiveIntensity: 0.25 });
+    mesh(new T.BoxGeometry(1.3, 1.3, 1.3), stone, 0, 0.65, 0);
+    mesh(new T.BoxGeometry(1.45, 0.08, 1.45), stone, 0, 1.3, 0);
+    const pc = canvas(512, 128); { const c2 = pc.getContext("2d")!; c2.fillStyle = "#8a6a3a"; c2.fillRect(0, 0, 512, 128); c2.fillStyle = "#f2e2b8"; c2.font = "900 54px Georgia"; c2.textAlign = "center"; c2.fillText(txt.player.toUpperCase().slice(0, 16), 256, 64); c2.font = "28px Georgia"; c2.fillText(`No. ${txt.number}`, 256, 106); }
+    const plaque = new T.Mesh(new T.PlaneGeometry(0.8, 0.2), mat("#ffffff", { map: tex(pc) })); plaque.position.set(0, 0.85, 0.652); g.add(plaque); disp.push(plaque.geometry);
+    const Y0 = 1.34;
+    for (const sd of [-1, 1]) { const leg = mesh(new T.CapsuleGeometry(0.1, 0.72, 4, 8), bronze, sd * 0.13, Y0 + 0.46, sd * 0.04); leg.rotation.x = sd * 0.08; }
+    mesh(new T.CapsuleGeometry(0.2, 0.5, 4, 10), bronze, 0, Y0 + 1.15, 0);
+    mesh(new T.SphereGeometry(0.15, 14, 10), bronze, 0, Y0 + 1.66, 0.02);
+    const up = mesh(new T.CapsuleGeometry(0.065, 0.6, 4, 8), bronze, 0.3, Y0 + 1.72, 0.02); up.rotation.z = -0.35;
+    const down = mesh(new T.CapsuleGeometry(0.065, 0.56, 4, 8), bronze, -0.3, Y0 + 1.1, 0.04); down.rotation.z = -0.18;
+    mesh(new T.SphereGeometry(0.11, 12, 10), bronze, 0.18, Y0 + 0.11, 0.25);
+    return { ...base, handles: { grip: [0, 2.2, 0], top: [0, Y0 + 1.9, 0] } };
+  }
+  if (k === "sheet") {
+    // a cloth over the statue (a tall cone with a sag), its origin on the plinth's top
+    const cloth = mat(spec.color ?? txt.shirt, { rough: 0.9, side: T.DoubleSide });
+    mesh(new T.ConeGeometry(0.62, 2.1, 18, 1, true), cloth, 0, 1.05, 0);
+    mesh(new T.SphereGeometry(0.2, 12, 8), cloth, 0, 2.05, 0);
+    return { ...base, handles: { grip: [0.5, 1.2, 0.3] } };
+  }
+  if (k === "frame") {
+    // a framed shirt, the shirt's back (name and number) to +z; two hands hold it at the sides
+    const W = 0.62, H = 0.78;
+    const c = canvas(512, 640);
+    const c2 = c.getContext("2d")!; c2.fillStyle = "#f3efe6"; c2.fillRect(0, 0, 512, 640);
+    const sc = canvas(512, 640); drawShirt(sc, shirt, trim, spec.number ?? txt.number, (spec.label ?? txt.surname).toUpperCase());
+    c2.save(); c2.beginPath(); c2.moveTo(150, 60); c2.lineTo(362, 60); c2.lineTo(470, 160); c2.lineTo(410, 220); c2.lineTo(392, 200); c2.lineTo(392, 590); c2.lineTo(120, 590); c2.lineTo(120, 200); c2.lineTo(102, 220); c2.lineTo(42, 160); c2.closePath(); c2.clip(); c2.drawImage(sc, 0, 0); c2.restore();
+    mesh(new T.BoxGeometry(W + 0.06, H + 0.06, 0.04), mat("#2b2016", { rough: 0.4 }), 0, 0, -0.02);
+    const pic = new T.Mesh(new T.PlaneGeometry(W, H), mat("#ffffff", { map: tex(c), rough: 0.6 })); pic.position.z = 0.002; g.add(pic); disp.push(pic.geometry);
+    return { ...base, grip: "grip", handles: { L: [W / 2 + 0.02, 0, 0], R: [-W / 2 - 0.02, 0, 0], grip: [0, 0, 0] } };
+  }
+  if (k === "mug") {
+    mesh(new T.CylinderGeometry(0.042, 0.036, 0.1, 16), mat(spec.color ?? "#f2efe8"), 0, 0.05, 0);
+    const h = new T.Mesh(new T.TorusGeometry(0.026, 0.008, 6, 12), mat(spec.color ?? "#f2efe8")); h.position.set(0.045, 0.05, 0); g.add(h); disp.push(h.geometry);
+    return { ...base, grip: "grip", handles: { grip: [0, 0.05, 0] } };
+  }
+  if (k === "watch") {
+    // a pocket watch: a gold case on a short chain, its face to +z
+    const cs = mesh(new T.CylinderGeometry(0.026, 0.026, 0.01, 24), gold(), 0, 0, 0); cs.rotation.x = Math.PI / 2;
+    const fc = new T.Mesh(new T.CircleGeometry(0.021, 24), mat("#f6f1e2")); fc.position.z = 0.0055; g.add(fc); disp.push(fc.geometry);
+    mesh(new T.BoxGeometry(0.003, 0.07, 0.003), gold(), 0, 0.06, 0);
     return { ...base, handles: { grip: [0, 0, 0] } };
   }
   // anything else: a small box so a missing prop is visible, not invisible

@@ -20,7 +20,7 @@
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { CareerState } from "@/lib/star/types";
-import { CARD_STATS, cardData, cardGains, type CardStatKey, type CardTier } from "@/lib/star/playerCard";
+import { CARD_STATS, CARD_STATS_SHOWN, cardData, cardGains, type CardStatKey, type CardTier } from "@/lib/star/playerCard";
 import { kitsOf } from "@/lib/star/kits";
 import { skinToneHex, shortDisplayName } from "@/lib/star/playerIdentity";
 import ClubBadge from "./ClubBadge";
@@ -215,11 +215,11 @@ export default function PlayerCard({ career, saveButton = true, aside, scale = 1
           <div data-pc-text className="mx-auto truncate px-6 text-[19px] leading-none tracking-wide" style={{ fontFamily: "var(--sk-display)", color: look.ink }}>{name}</div>
         </div>
 
-        {/* The six. */}
+        {/* The six (five while Aerial is hidden: CARD_STATS_SHOWN). */}
         <div className="absolute flex justify-center gap-5" style={{ left: 0, right: 0, top: 190 }}>
-          {half(CARD_STATS.slice(0, 3))}
+          {half(CARD_STATS_SHOWN.slice(0, 3))}
           <span data-pc-rect className="block w-px self-stretch" style={{ background: look.line }} />
-          {half(CARD_STATS.slice(3))}
+          {half(CARD_STATS_SHOWN.slice(3))}
         </div>
       </div>
       </div>

@@ -5,8 +5,17 @@ import type { CareerState } from "@/lib/star/types";
 import { ACHIEVEMENTS, ACHIEVEMENT_GROUPS, type Achievement, type AchievementTier } from "@/lib/star/achievements";
 import { formatMoney, MONEY_SIGN } from "@/lib/star/money";
 import { achievementXp } from "@/lib/star/xpConfig";
+import { ClubCard, useClubTheme } from "./ui";
+import { CardTitle, SegTabs } from "./screenKit";
 
 /**
+ * IN THE LEAGUE PAGE'S LOOK (Mikey, 1 Dec 2026: "for the achievements tab,
+ * switch to the concept"): the ring, "Nearly there" and each group of medals
+ * sit in glass panels like the League's tables, and the filters are the
+ * League's tab bar. The medals, the numbers and the detail sheet are the same.
+ * The wall as it was is frozen in legacy-ui-2026-12/AchievementWall.tsx
+ * (lib/star/screenLooks.ts, "stats").
+ *
  * THE TROPHY WALL (Mikey, 3 Nov 2026: design A with "Nearly there"). Every
  * completed achievement is a gold medal, whatever its tier; the tier is the
  * medal's rim and its label. Not completed: a dark medal with a padlock and,
@@ -101,6 +110,7 @@ function Ring({ got, total }: { got: number; total: number }) {
 }
 
 export default function AchievementWall({ career, top }: { career: CareerState; top?: React.ReactNode }) {
+  const { glow } = useClubTheme(career);
   const [filter, setFilter] = useState<Filter>("all");
   const [open, setOpen] = useState<Achievement | null>(null);
   const done = useMemo(() => new Set(career.achievements ?? []), [career.achievements]);
@@ -119,7 +129,7 @@ export default function AchievementWall({ career, top }: { career: CareerState; 
     <div data-achievement-list className="pb-12">
       {top}
       {/* The ring and the four tiers. */}
-      <div className="flex items-center gap-4 rounded-[18px] p-4" style={{ background: "linear-gradient(135deg,rgba(253,224,71,.22),rgba(245,158,11,.08) 60%,rgba(0,0,0,.2))", boxShadow: "inset 0 0 0 1.5px rgba(253,224,71,.55)" }}>
+      <ClubCard glow={glow} className="flex items-center gap-4 p-3">
         <Ring got={got} total={ACHIEVEMENTS.length} />
         <div className="grid min-w-0 flex-1 gap-[7px]">
           {TIERS.map(t => {
@@ -137,14 +147,20 @@ export default function AchievementWall({ career, top }: { career: CareerState; 
             );
           })}
         </div>
+      </ClubCard>
+
+      {/* The League's tab bar: All · Done · To do · Nearly. */}
+      <div className="mt-2" data-ach-filters>
+        <SegTabs itemAttr="data-ach-filter" value={filter} onChange={setFilter}
+          tabs={[["all", "All"], ["done", "Done"], ["todo", "To do"], ["near", "Nearly"]] as const} />
       </div>
 
       {/* Nearly there: the three you are closest to. */}
       {near.length > 0 && (
-        <div className="mt-3" data-ach-near>
-          <div className="mb-2 px-1 text-[11px] font-black tracking-[0.2em] text-amber-300">NEARLY THERE</div>
+        <ClubCard glow={glow} className="mt-2 p-2.5" data-ach-near>
+          <CardTitle tone="text-amber-300" className="mb-2">Nearly there</CardTitle>
           {near.slice(0, 3).map(({ a, p }) => (
-            <button key={a.id} type="button" onClick={() => setOpen(a)} className="kib-press mb-1.5 flex w-full items-center gap-2.5 rounded-xl bg-white/[0.06] p-2.5 text-left">
+            <button key={a.id} type="button" onClick={() => setOpen(a)} className="kib-press mb-1.5 flex w-full items-center gap-2.5 rounded-xl bg-white/[0.06] p-2.5 text-left last:mb-0">
               <Medal a={a} size={40} done={false} />
               <div className="min-w-0 flex-1">
                 <div className="flex justify-between gap-2 text-[13px] font-black text-white">
@@ -155,29 +171,20 @@ export default function AchievementWall({ career, top }: { career: CareerState; 
               </div>
             </button>
           ))}
-        </div>
+        </ClubCard>
       )}
 
-      {/* Filters. */}
-      <div className="mt-3 flex flex-wrap gap-1.5" data-ach-filters>
-        {([["all", "All"], ["done", "Completed"], ["todo", "Not completed"], ["near", "Nearly there"]] as const).map(([k, l]) => (
-          <button key={k} type="button" onClick={() => setFilter(k)} data-ach-filter={k}
-            className="kib-press rounded-full px-3 py-1.5 text-[11px] font-black"
-            style={filter === k ? { background: "linear-gradient(180deg,#fde047,#f59e0b)", color: "#2a1700" } : { background: "rgba(255,255,255,.08)", color: "rgba(255,255,255,.88)" }}>{l}</button>
-        ))}
-      </div>
-
-      {/* The wall, group by group. */}
+      {/* The wall, group by group: a glass panel each, its count on the heading line. */}
       {ACHIEVEMENT_GROUPS.map(g => {
         const all = ACHIEVEMENTS.filter(a => a.group === g);
         const list = all.filter(shown);
         if (!list.length) return null;
         const n = all.filter(a => done.has(a.id)).length;
         return (
-          <div key={g} data-ach-group={g}>
-            <div className="flex items-baseline justify-between px-1 pb-2 pt-4">
-              <span className="text-[11px] font-black uppercase tracking-[0.2em] text-white">{g}</span>
-              <span className="text-[11px] font-black tabular-nums text-amber-300">{n} / {all.length}{n === all.length ? "  ✓ COMPLETE" : ""}</span>
+          <ClubCard key={g} glow={glow} className="mt-2 p-2.5" data-ach-group={g}>
+            <div className="mb-2.5 flex items-baseline justify-between gap-2">
+              <CardTitle tone="text-amber-300">{g}</CardTitle>
+              <span className="text-[11px] font-black tabular-nums text-amber-200">{n} / {all.length}{n === all.length ? "  \u2713 COMPLETE" : ""}</span>
             </div>
             <div className="grid grid-cols-3 gap-x-2 gap-y-3.5">
               {list.map(a => {
@@ -200,7 +207,7 @@ export default function AchievementWall({ career, top }: { career: CareerState; 
                 );
               })}
             </div>
-          </div>
+          </ClubCard>
         );
       })}
 
@@ -224,7 +231,7 @@ function DetailSheet({ a, career, done, onClose }: { a: Achievement; career: Car
   const ofTier = ACHIEVEMENTS.filter(x => x.tier === a.tier).length;
   return (
     <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/60" onClick={onClose} role="dialog" aria-modal="true" aria-label={a.label} data-ach-detail={a.id}>
-      <div className="w-full max-w-md rounded-t-[22px] px-5 pb-10 pt-5 text-center" style={{ background: "linear-gradient(180deg,#1b2a21,#0b1510)", boxShadow: "0 -10px 40px rgba(0,0,0,.6)" }} onClick={e => e.stopPropagation()}>
+      <div className="w-full max-w-md rounded-t-[22px] px-5 pb-10 pt-5 text-center" style={{ background: "linear-gradient(180deg,#15294a,#0a1424)", boxShadow: "0 -10px 40px rgba(0,0,0,.6)" }} onClick={e => e.stopPropagation()}>
         <div className="mx-auto mb-4 h-[5px] w-11 rounded-full bg-white/25" />
         <div className="flex justify-center"><Medal a={a} size={104} done={done} /></div>
         <div className="mt-3 text-[10px] font-black tracking-[0.2em]" style={{ color: t.rim }}>{t.label.toUpperCase()} · {a.group.toUpperCase()}</div>

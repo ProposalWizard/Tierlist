@@ -1,0 +1,190 @@
+[
+ {
+  "id": "hook",
+  "say": "One player at this stadium won more Ballon d'Ors than the entire Premier League.",
+  "cap": "ONE PLAYER AT THIS STADIUM WON MORE BALLON D'ORS THAN THE ENTIRE PREMIER LEAGUE.",
+  "sfx": [
+   [
+    "hit",
+    "STADIUM",
+    0.7
+   ],
+   [
+    "whoosh",
+    "WON",
+    0.35
+   ],
+   [
+    "hit",
+    "ENTIRE",
+    0.8
+   ]
+  ],
+  "hold": 0.05
+ },
+ {
+  "id": "messi",
+  "say": "Lionel Messi. Six of them, all at Barca.",
+  "cap": "LIONEL MESSI. SIX OF THEM, ALL AT BARÇA.|barca",
+  "sfx": [
+   [
+    "hit",
+    "LIONEL",
+    0.6
+   ],
+   [
+    "pop",
+    "SIX",
+    0.6
+   ],
+   [
+    "pop",
+    "OF",
+    0.5
+   ],
+   [
+    "pop",
+    "THEM",
+    0.5
+   ],
+   [
+    "pop",
+    "ALL",
+    0.5
+   ],
+   [
+    "pop",
+    "AT",
+    0.5
+   ],
+   [
+    "pop",
+    "BARÇA",
+    0.6
+   ]
+  ]
+ },
+ {
+  "id": "three",
+  "say": "The Premier League? Three, since nineteen ninety two. Can you name all three?",
+  "cap": "THE PREMIER LEAGUE? THREE, SINCE 1992.|nineteen-ninety-two CAN YOU NAME ALL THREE?",
+  "sfx": [
+   [
+    "hit",
+    "THREE,",
+    0.9
+   ],
+   [
+    "riser",
+    "CAN",
+    0.45
+   ]
+  ],
+  "hold": 0.45
+ },
+ {
+  "id": "who",
+  "say": "Michael Owen at Liverpool. Ronaldo at United. Rodri at City.",
+  "cap": "MICHAEL OWEN AT LIVERPOOL. RONALDO AT UNITED. RODRI AT CITY.",
+  "sfx": [
+   [
+    "hit",
+    "MICHAEL",
+    0.6
+   ],
+   [
+    "hit",
+    "RONALDO",
+    0.6
+   ],
+   [
+    "hit",
+    "RODRI",
+    0.6
+   ]
+  ]
+ },
+ {
+  "id": "barca",
+  "say": "Barcelona alone? Eleven.",
+  "cap": "BARCELONA ALONE? ELEVEN.",
+  "sfx": [
+   [
+    "roll",
+    "BARCELONA",
+    0.4
+   ],
+   [
+    "hit",
+    "ELEVEN",
+    1.0
+   ]
+  ],
+  "hold": 0.15
+ },
+ {
+  "id": "kane",
+  "say": "And this year's winner? Harry Kane. The first Englishman in twenty five years.",
+  "cap": "AND THIS YEAR'S WINNER? HARRY KANE. THE FIRST ENGLISHMAN IN 25|twenty-five YEARS.",
+  "sfx": [
+   [
+    "riser",
+    0.0,
+    0.4
+   ],
+   [
+    "hit",
+    "HARRY",
+    1.0
+   ],
+   [
+    "pop",
+    "25",
+    0.6
+   ]
+  ]
+ },
+ {
+  "id": "leave",
+  "say": "And he only won it after leaving the Premier League.",
+  "cap": "AND HE ONLY WON IT AFTER LEAVING THE PREMIER LEAGUE.",
+  "sfx": [
+   [
+    "whoosh",
+    "LEAVING",
+    0.6
+   ],
+   [
+    "hit",
+    "PREMIER",
+    0.6
+   ]
+  ]
+ },
+ {
+  "id": "like",
+  "say": "Like this if you named all three.",
+  "cap": "LIKE THIS IF YOU NAMED ALL THREE.",
+  "sfx": [
+   [
+    "pop",
+    "LIKE",
+    0.6
+   ]
+  ],
+  "hold": 0.35
+ },
+ {
+  "id": "end",
+  "say": "Follow for more.",
+  "cap": "FOLLOW FOR MORE.",
+  "sfx": [
+   [
+    "hit",
+    0.0,
+    0.6
+   ]
+  ],
+  "hold": 0.9
+ }
+]

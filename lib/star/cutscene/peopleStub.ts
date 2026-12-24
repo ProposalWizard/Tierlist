@@ -13,6 +13,7 @@
  * wander a little, the expression of the beat, lips that move as he speaks.
  */
 import { dressCloth, type ClothKind } from "../style3d/toon/clothes";
+import { groundSpeedOf } from "../three3d/stride";
 import type * as THREE from "three";
 import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { ActorSpec, BodyPart, CutsceneActor, CutscenePeople, CutscenePeopleInit, Expression, HandPose, ReachLag, Vec3 } from "./types";
@@ -85,7 +86,37 @@ export function createStubPeople(init: CutscenePeopleInit): CutscenePeople {
       const out = spec.look.outfit ?? (body === "manager" ? "suit" : "kit");
       // a people preset (casting.ts castAll: everyone but you): his own head, build, clothes, drawn face and modelled hair
       const L = spec.look.people ?? null;
+      // a woman (job U; casting.ts castAll gave her a women.ts look): her own body file, hair, face and clothes on
+      // the same skeleton and clips as the men (lib/star/people/women3d.ts)
+      if (L && "woman" in L) {
+        const W3 = await import("../people/women3d");
+        const w = await W3.makeWoman3d(T, init.SkeletonUtils, loader, a, L as import("../people/women").WomanLookResult, { outline: spec.outline, castShadow: spec.castShadow, outlineNear: 2.5, detail: spec.look.detail ?? 1 });
+        if (fb) addClips(T, w.person, fb);
+        if (cs) addClips(T, w.person, cs);
+        for (const act of Object.values(w.person.actions)) { act.enabled = true; act.play(); act.setEffectiveWeight(0); }
+        // her own key, so the arm clearance measured on her body is never a man's of the same head (StubActor)
+        w.person.toonKey = `${String(w.person.meta.file)}|woman`;
+        const actor = new StubActor(T, spec.id, w.person);
+        actor.face = w.face;
+        actor.hair = w.hair;
+        actor.extra = w.wear;
+        made.push(actor);
+        return actor;
+      }
       // only this person's head (Style A; lag pass 4): the files are cached, so the cast shares them
+      // you, dressed by the places' own wearer (the transition clips: the same you as the garden, the house, the compound)
+      if (spec.look.wear) {
+        const { buildWearer } = await import("../home3d/wear");
+        const w = spec.look.wear as import("../home3d/wear").WearInput;
+        const p = await buildWearer(T, init.SkeletonUtils, loader, { ...w, outline: spec.outline, castShadow: spec.castShadow });
+        if (fb) addClips(T, p, fb);
+        if (cs) addClips(T, p, cs);
+        for (const act of Object.values(p.actions)) { act.enabled = true; act.play(); act.setEffectiveWeight(0); }
+        const actor = new StubActor(T, spec.id, p);
+        actor.face = addToonFace(T, p);
+        made.push(actor);
+        return actor;
+      }
       const model = await loadPeople3d(loader, L ? "player" : body, init.body, L ? [L.head] : toonHeadsFor([{ who: spec.id, you: (spec.role === "you" || spec.id === "you"), suit: out === "suit" }]));
       const preset = !!L && !!(model as { toonBodies?: unknown }).toonBodies;
       const p = makePerson3d(T, init.SkeletonUtils, model, a, {
@@ -199,6 +230,8 @@ class StubActor implements CutsceneActor {
   face: ToonFaceRig | null = null;
   /** A modelled hairstyle worn on top (a people preset's): kept at rest, the director poses from t alone. */
   hair: ToonHairOn | null = null;
+  /** A woman's own parts (women3d.ts: her overlays), disposed with her. */
+  extra: { dispose(): void } | null = null;
   private exprW: Record<string, number> = {};
   private blink = 0;
   private talk = 0;
@@ -238,6 +271,7 @@ class StubActor implements CutsceneActor {
 
   clips() { return Object.keys(this.person.actions); }
   clipDuration(n: string) { return this.person.actions[n]?.getClip().duration ?? 1; }
+  groundSpeed(n: string) { return groundSpeedOf(this.person.actions[n]?.getClip()); }
 
   beginFrame() {
     this.fingers = { L: handShape("relax"), R: handShape("relax") };
@@ -509,5 +543,5 @@ class StubActor implements CutsceneActor {
     this.root.updateMatrixWorld(true);
   }
 
-  dispose() { this.face?.dispose(); this.hair?.dispose(); this.root.parent?.remove(this.root); }
+  dispose() { this.face?.dispose(); this.hair?.dispose(); this.extra?.dispose(); this.root.parent?.remove(this.root); }
 }

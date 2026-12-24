@@ -116,7 +116,13 @@ function Blind() {
   );
 }
 
-const ART: Record<TileId, () => JSX.Element> = { draft: Draft, ttt: TicTacToe, tenable: Tenable, rankings: Rankings, blind: Blind };
+/** Fans FC (Harry, 1 Dec 2026): a drawn crest with a ball, on a grass stripe, with vote ticks around it. */
+function FansFc() {
+  // Fans FC's logo (Harry, 1 Dec 2026: round 2, option 4 — the crest in the centre circle).
+  return <image href="/home/site/fansfc-icon.webp" x="0" y="0" width="200" height="200" preserveAspectRatio="xMidYMid slice" />;
+}
+
+const ART: Record<TileId, () => JSX.Element> = { draft: Draft, ttt: TicTacToe, tenable: Tenable, rankings: Rankings, blind: Blind, fansfc: FansFc };
 
 export default function TileArt({ id, className }: { id: TileId; className?: string }) {
   const Art = ART[id];

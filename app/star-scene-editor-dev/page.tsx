@@ -27,6 +27,7 @@ import PageGuide from "@/components/admin/PageGuide";
 import { BroadcastPage, Panel, Pill } from "@/components/admin/broadcast/BroadcastPage";
 import "./editor.css";
 import { FIXTURES } from "@/lib/star/cutscene/fixtures";
+import { STORY_SCENES } from "@/lib/star/cutscene/storyScenes";
 import { cutsceneList } from "@/lib/star/cutscene/sceneList";
 import { MOODS } from "@/lib/star/cutscene/presets/moods";
 import { SHOT_PRESETS } from "@/lib/star/cutscene/presets/camera";
@@ -80,7 +81,7 @@ function DirectorEditor({ tabs }: { tabs: React.ReactNode }) {
   const [kept, setKept] = useState<KeptScene[]>([]);
   const keptHit = kept.find((k) => k.id === fixture);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const script: CutsceneScript = useMemo(() => keptHit?.script ?? (FIXTURES[fixture] ?? FIXTURES.signing)(), [fixture, keptHit?.at]);
+  const script: CutsceneScript = useMemo(() => keptHit?.script ?? (FIXTURES[fixture] ?? STORY_SCENES[fixture] ?? FIXTURES.signing)(), [fixture, keptHit?.at]);
   const [approval, setApproval] = useState<SceneApproval | undefined>();
   const holder = useRef<HTMLDivElement>(null);
   const dir = useRef<Director | null>(null);
@@ -153,7 +154,7 @@ function DirectorEditor({ tabs }: { tabs: React.ReactNode }) {
     // ?scene=<id> (the 3D Area's cut-scene cards) or the older ?kept=<id>
     const q = new URLSearchParams(window.location.search);
     const k0 = q.get("scene") ?? q.get("kept");
-    if (k0 && FIXTURES[k0]) setFixture(k0);
+    if (k0 && (FIXTURES[k0] || STORY_SCENES[k0])) setFixture(k0);
     const local = loadKeptLocal();
     setKept(local);
     if (k0 && local.some((k) => k.id === k0)) setFixture(k0);
