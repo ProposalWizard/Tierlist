@@ -461,7 +461,7 @@ Then:
 2. Run the 3D tests for what you will touch:
 
 ```bash
-node scripts/run-star-tests.mjs perf3d play3d orbitCam practiceCam runPosture shop3d cutscene assets3d
+node scripts/run-star-tests.mjs perf3d play3d orbitCam practiceCam runPosture shop3d cutscene gameVersions assets3d
 npx tsc --noEmit
 ```
 
