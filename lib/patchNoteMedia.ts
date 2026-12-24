@@ -205,3 +205,16 @@ export const CRON_DEFAULTS: MigrateOptions = { budgetMs: 40_000, maxFiles: 400, 
 /** Once a run finds nothing left to copy, later calls on that server skip the work for
  *  this long, then look once more (which picks up a new patch note's pictures). */
 export const CRON_IDLE_MS = 6 * 60 * 60 * 1000;
+
+/** After a timed run that had failures, or copied nothing while files were still left, later calls
+ *  on that server wait this long. Before 17 Dec 2026 a stuck move (a file the bundle does not hold,
+ *  a refused key) ran a 40-second batch every 5 minutes for ever, on the free plan's 4 hours of
+ *  processor time (FACT-DAT-018). */
+export const CRON_BACKOFF_MS = 60 * 60 * 1000;
+
+/** How long the timed job stays quiet after this run: 0 = carry on at the next call. */
+export function cronPauseAfter(r: Pick<BatchResult, "finished" | "uploaded"> & { failed: unknown[] }): number {
+  if (r.finished && r.failed.length === 0) return CRON_IDLE_MS;
+  if (r.failed.length > 0 || r.uploaded === 0) return CRON_BACKOFF_MS;
+  return 0;
+}

@@ -9,6 +9,7 @@
  * already there at the same size are skipped, so a stop is always safe.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { startSlowPoll } from "@/lib/slowPoll";
 
 type Status = {
   mode?: "r2" | "dev" | "off";
@@ -55,11 +56,11 @@ export default function MediaSyncPanel() {
     }
   }, []);
   useEffect(() => { void load(); }, [load]);
-  // The timed job moves files with no tab open: refresh the bar once a minute until done.
+  // The timed job moves files with no tab open: refresh the bar every 3 minutes (only while the tab is visible,
+  // and again when you come back to it) until done. Each look lists the whole bucket and every bundled file, so it is not cheap.
   useEffect(() => {
     if (running || s?.finished || !s?.connected) return;
-    const t = setInterval(() => { void load(); }, 60_000);
-    return () => clearInterval(t);
+    return startSlowPoll(() => { void load(); });
   }, [load, running, s?.finished, s?.connected]);
 
   const run = async () => {
