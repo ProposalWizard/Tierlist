@@ -42,7 +42,9 @@ import { KICK_DELAY_S, type TrainingController } from "@/lib/star/training3d/sce
 import { EngineFeature, useRealMatchWidth } from "./EnginePlay";
 import { buildStrike, DRILL_SCENE } from "./TrainingMinigame";
 import type { ChanceResolved } from "./CanvasMatch";
-import { ResultPanel, type GameResult } from "./relgames/Shell";
+import { ResultPanel, unpaid, NO_PAY_LINE, type GameResult } from "./relgames/Shell";
+import { drillPays } from "@/lib/star/week";
+import { getTuning } from "@/lib/star/tuningStore";
 import { PLACE_BACKDROP } from "./life/ModeFrame";
 import BackPill3D from "./BackPill3D";
 import DrillViewButton, { useDrillView } from "./DrillViewButton";
@@ -101,16 +103,18 @@ export default function Training3D({ career, onExit, onFinish, startDrill, start
   /** The pre-screen's answers; null until it's been through (drills with no options skip it). */
   const [opts, setOpts] = useState<Record<string, string> | null>(null);
   const seed = career.season * 7919 + career.week * 131;
+  // no energy or no weekly actions left: you can still play, for no points
+  const pays = drillPays(career, getTuning("energy.trainingCost"));
   const back = startDrill ? onExit : () => { setPick(null); setOpts(null); };
-  if (pick === "crossbar") return <CrossbarChallenge career={career} onExit={back} onFinish={onFinish} />;
+  if (pick === "crossbar") return <CrossbarChallenge career={career} pays={pays} onExit={back} onFinish={onFinish} />;
   const d = pick ? drillById(pick) : null;
   if (d?.start) {
     const m = mode ?? d.modes?.[0]?.id;
     const asks = d.options?.(m) ?? [];
     if (asks.length && !opts) return <DrillSetup team={career.relationships.team} drill={d} mode={m} onStart={setOpts} onBack={back} />;
-    return <Play3D key={`${pick}-${m}`} career={career} drill={d} seed={seed} mode={m} options={opts ?? undefined} onExit={back} onFinish={onFinish} />;
+    return <Play3D key={`${pick}-${m}`} career={career} pays={pays} drill={d} seed={seed} mode={m} options={opts ?? undefined} onExit={back} onFinish={onFinish} />;
   }
-  return <DrillPicker team={career.relationships.team} seed={seed} onPick={(id, md) => { setPick(id); setMode(md); }} onExit={onExit} />;
+  return <DrillPicker pays={pays} team={career.relationships.team} seed={seed} onPick={(id, md) => { setPick(id); setMode(md); }} onExit={onExit} />;
 }
 
 /** The pre-screen: a drill's choices (Wembley: how many players), then Start. */
@@ -145,10 +149,11 @@ function DrillSetup({ team, drill, mode, onStart, onBack }: { team: number; dril
   );
 }
 
-function DrillPicker({ team, seed, onPick, onExit }: { team: number; seed: number; onPick: (id: DrillId, mode?: string) => void; onExit: () => void }) {
+function DrillPicker({ team, pays, seed, onPick, onExit }: { team: number; pays: boolean; seed: number; onPick: (id: DrillId, mode?: string) => void; onExit: () => void }) {
   return (
     <TrainingFrame title="Training pitch" team={team} onBack={onExit}>
       <div className="mb-2 text-[14px] font-bold" style={{ textShadow: "0 1px 4px #000" }}>Pick a drill, or let the coach pick one.</div>
+      {!pays && <div data-drill-no-pay className="mb-2 text-[13px] font-bold text-amber-200" style={{ textShadow: "0 1px 4px #000" }}>{NO_PAY_LINE}</div>}
       <button
         data-drill-random
         onClick={() => onPick(pickRandomDrill(makeRng(seed + 7)).id)}
@@ -213,8 +218,10 @@ function TrainingFrame({ title, team, onBack, children }: { title: string; team:
   );
 }
 
-export function CrossbarChallenge({ career, onExit, onFinish }: {
+export function CrossbarChallenge({ career, pays = true, onExit, onFinish }: {
   career: CareerState;
+  /** false: nothing left this week, it moves no points (lib/star/week.ts drillPays). */
+  pays?: boolean;
   onExit: () => void;
   onFinish: (result: Training3DResult) => void;
 }) {
@@ -338,9 +345,10 @@ export function CrossbarChallenge({ career, onExit, onFinish }: {
     const r = crossbarReward(you, him, team, Math.random());
     const w = crossbarWinner(you, him);
     const line = w === "level" ? `Level at ${you}-${him} with ${mate.name}. Honours even.` : w === "you" ? `You beat ${mate.name} ${you}-${him}.` : `${mate.name} beat you ${him}-${you}.`;
-    setResult({ ...r, line, you, him, mate: mate.name });
+    const res = { ...r, line, you, him, mate: mate.name };
+    setResult(pays ? res : unpaid(res));
     setStep("done");
-  }, [team, mate.name]);
+  }, [team, mate.name, pays]);
 
   // ── His turn (the cut-scene) ──
   const hisTurn = useCallback((r: number, you: number, him: number) => {

@@ -7,7 +7,7 @@
  *   house           a garage gym                                  + back squat (rack), pull-ups         (7)
  *   villa           a full gym room with a mirror wall            + heavy bag, box jumps                (9)
  *   estate          a private gym with everything                 + Nordics, Copenhagen, ladder, landing (13)
- *                   a wood-slat wall, a TV, a towel rail, warm cove light, a sauna door ("coming soon")
+ *                   a wood-slat wall, a TV, a towel rail, warm cove light, a sauna door (a model only)
  *
  * The corner has the mobility flow (Resilience) beside two Strength exercises (coordinator, 28 Nov 2026): the
  * week's ring needs three exercises of two kinds, so every level can close it.
@@ -48,7 +48,7 @@ export interface HomeGymPlan {
   doorX: number;
   /** A live mirror wall (north). */
   mirror: boolean;
-  /** A sauna door (estate): its card says "coming soon". */
+  /** A sauna door (estate): a model only, nothing to tap. */
   sauna: boolean;
   /** A dumbbell rack along the west wall: from z0 to z1 (null: a pair on the floor by the mat). */
   rack: [number, number] | null;

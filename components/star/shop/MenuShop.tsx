@@ -176,6 +176,8 @@ export interface MenuShopProps {
   mainBar?: React.ReactNode;
   /** Start on this category (test pages, a shop link). */
   startCat?: MenuCat;
+  /** Start on this item of that category, at this level (the 3D shop's "See it in the shop ›"). */
+  startItem?: { id: string; level: number } | null;
 }
 
 /** The shop: the League look, or its frozen original when lib/star/screenLooks.ts says "old". */
@@ -183,9 +185,10 @@ export default function MenuShop(props: MenuShopProps) {
   return wearsOld("shop") ? <MenuShopOld {...props} /> : <MenuShopNew {...props} />;
 }
 
-function MenuShopNew({ career, onBack, onBuyKib, onBuyBoot, onBuyItem, onBuyFromBlackMarket, onUseCan, onHelp, onSettings, mainBar, startCat = "boots" }: MenuShopProps) {
+function MenuShopNew({ career, onBack, onBuyKib, onBuyBoot, onBuyItem, onBuyFromBlackMarket, onUseCan, onHelp, onSettings, mainBar, startCat = "boots", startItem }: MenuShopProps) {
   const [soldOut, setSoldOut] = useState<Set<string>>(() => new Set());
-  const [pick, setPick] = useState<Record<string, number>>({});
+  const startAt = startItem ? KEYS[startCat].indexOf(startItem.id) : -1;
+  const [pick, setPick] = useState<Record<string, number>>(() => (startAt >= 0 && startItem && startCat !== "cans" ? { [startItem.id]: startItem.level } : {}));
   const [lawyers, setLawyers] = useState(false);
   const [note, setNote] = useState<{ text: string; done: boolean } | null>(null);
   const [tip, setTip] = useState(false);
@@ -292,7 +295,7 @@ function MenuShopNew({ career, onBack, onBuyKib, onBuyBoot, onBuyItem, onBuyFrom
     return nextUpIndex(keys.map((k) => { const v = viewOf(cat, k); return { owned: v.owned, locked: v.lockAt !== null, price: v.priceOf(1) }; }), 0);
   };
   const [cat, setCat] = useState<MenuCat>(startCat);
-  const [idx, setIdx] = useState<Record<string, number>>(() => ({ [startCat]: landing(startCat) }));
+  const [idx, setIdx] = useState<Record<string, number>>(() => ({ [startCat]: startAt >= 0 ? startAt : landing(startCat) }));
   const i = Math.max(0, Math.min(KEYS[cat].length - 1, idx[cat] ?? 0));
   const key = KEYS[cat][i];
   const v = viewOf(cat, key);

@@ -64,6 +64,14 @@ export function spendAction(career: CareerState): CareerState {
   return passTime({ ...career, weekActions: left - 1 }, WEEK_THING_MINS);
 }
 
+/**
+ * Does a 3D drill still pay (the team relationship, garden points)? Only while the week has a thing left to do and
+ * you have the energy it costs. Without them you can still play it, for nothing (U7, Dec 2026).
+ */
+export function drillPays(career: CareerState, energyCost: number): boolean {
+  return canAct(career) && career.energy >= energyCost;
+}
+
 /** Put your feet up. Costs a day, buys back energy (more when you're happy).
  *  It no longer lifts happiness: that comes from boss, team and fans
  *  (relationships.ts's happinessOf). */

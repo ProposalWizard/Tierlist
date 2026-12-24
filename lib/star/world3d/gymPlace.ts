@@ -602,7 +602,7 @@ export function buildGymRoom(env: GymEnv): GymRoomOut {
       P.box(w, 0.09, 0.03, home.trim, x, H - 0.16, z + (ry ? 0 : (z < CZ ? 0.05 : -0.05)), 0, ry);
     }
   }
-  // the estate's sauna: a cedar door in the east wall with a little window and its sign (coming soon)
+  // the estate's sauna: a cedar door in the east wall with a little window and its sign (a model only: nothing to tap)
   const SAUNA = { x: X1, z: 1.6 };
   if (home?.plan.sauna) {
     P.box(0.06, 2.1, 0.9, "#a8723f", SAUNA.x - 0.03, 1.05, SAUNA.z);
@@ -668,9 +668,6 @@ export function buildGymRoom(env: GymEnv): GymRoomOut {
     id: "cooler", kind: "fridge", label: "Water cooler", front: [CO.x - 0.62, CO.z], face: [CO.x, CO.z], verb: "Protein shake",
     lines: ["A shake after training: this week's gym points ×1.2."], enter: { clip: "pickup", speed: 1.6 }, loop: [{ clip: "idle", secs: 1.2 }],
     effect: { text: "Protein in. This week's gym points ×1.2." }, stay: [1.2, 1.2], pickR: 0.45, pickH: 1.5,
-  }));
-  if (home?.plan.sauna) objects.push(standObject({
-    id: "sauna", kind: "spot", label: "Sauna", front: [SAUNA.x - 0.75, SAUNA.z], face: [SAUNA.x, SAUNA.z], verb: "Look in", lines: ["Cedar benches and hot stones."], pickR: 0.5, pickH: 2.1,
   }));
   if (!home) objects.push(standObject({
     id: "mat", kind: "gym", label: "Stretching mat", front: [-2.35, 2.35], face: [-2.35, -D2], verb: "Stretch", lines: ["Loosen up between sets."],

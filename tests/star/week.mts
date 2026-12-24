@@ -1,5 +1,6 @@
 import {
   WEEK_ACTIONS, REST_ENERGY, actionsLeft, canAct, spendAction, rest, projectedEnergy, startNewWeek,
+  drillPays,
 } from "../../lib/star/week";
 import { hookCheck } from "../../lib/star/selection";
 import { liveRating, finaliseMatch } from "../../lib/star/matchStats";
@@ -227,6 +228,14 @@ const matchResult = (minutes = 90): MatchStats => ({
   const live = liveRating(6, 2, 1, 20, 3, 1);
   check(Math.abs(full.rating - Math.round(live * 10) / 10) < 0.05,
     `the manager reads mid-match exactly what the scoresheet reads at the end (${live} vs ${full.rating})`);
+}
+
+// ── A 3D drill pays only while the week has something left (U7) ──
+{
+  const c = base();
+  check(drillPays({ ...c, energy: 30, weekActions: 1 }, 30), "a drill pays with just enough energy and one action left");
+  check(!drillPays({ ...c, energy: 29, weekActions: 3 }, 30), "a drill pays nothing without the energy");
+  check(!drillPays({ ...c, energy: 100, weekActions: 0 }, 30), "a drill pays nothing with no weekly actions left");
 }
 
 if (problems.length) {

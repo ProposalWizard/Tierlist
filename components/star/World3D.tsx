@@ -16,9 +16,10 @@ import LunchCard from "./LunchCard";
 import ViewToggle3D, { GYM_EYE } from "./ViewToggle3D";
 import { Stick } from "./Shop3D";
 import LoadingCurtain from "./loading/LoadingCurtain";
-import { afterLoss, newHealState, HEAL_DELAY_MS } from "@/lib/star/three3d/autoHeal";
+import { afterLoss, healReset, newHealState, HEAL_DELAY_MS } from "@/lib/star/three3d/autoHeal";
+import { No3dCard } from "./Reload3d";
 
-export default function World3D({ options, clean, onGo, onBack, backLabel = "Back", noStatus, onArrival, career, onCareer }: { options: WorldOptions; clean?: boolean; onGo?: (place: WorldOptions["place"]) => void; /** A "‹ back" pill (the gym reached through the compound's door: back out of it). */ onBack?: () => void; backLabel?: string; /** the career: no clock-and-people strip at the top */ noStatus?: boolean; /** the drive's arrival, as it goes */ onArrival?: (a: WorldArrival) => void;
+export default function World3D({ options, clean, onGo, onBack, backLabel = "Back", onFailBack, failBackLabel = "Back", noStatus, onArrival, career, onCareer }: { options: WorldOptions; clean?: boolean; onGo?: (place: WorldOptions["place"]) => void; /** A "‹ back" pill (the gym reached through the compound's door: back out of it). */ onBack?: () => void; backLabel?: string; /** The way out when the 3D cannot open, for a place with no back pill of its own (the compound). */ onFailBack?: () => void; failBackLabel?: string; /** the career: no clock-and-people strip at the top */ noStatus?: boolean; /** the drive's arrival, as it goes */ onArrival?: (a: WorldArrival) => void;
   /** The canteen: the career the lunch card reads and changes (components/star/LunchCard.tsx, its rules in life/lunch.ts). Absent: no lunch card. */
   career?: CareerState; onCareer?: (c: CareerState) => void }) {
   const host = useRef<HTMLDivElement>(null);
@@ -105,11 +106,12 @@ export default function World3D({ options, clean, onGo, onBack, backLabel = "Bac
       <div ref={host} style={{ position: "absolute", inset: 0 }} />
       {/* the compound opens behind its own loading screen (keepie-uppies over a still of the compound) */}
       {(options.place === "compound" || room) && !options.demo && <LoadingCurtain section="compound" loading={state === "loading"} box />}
-      {state !== "ready" && ((options.place !== "compound" && !room) || options.demo || state === "failed") && (
+      {state !== "ready" && ((options.place !== "compound" && !room) || options.demo) && state !== "failed" && (
         <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: "#cbd5e1", fontWeight: 800, fontSize: 14, background: "#0b0d12" }}>
-          {state === "loading" ? "Opening…" : "3D could not open on this device."}
+          Opening…
         </div>
       )}
+      {state === "failed" && <No3dCard onBack={onFailBack ?? onBack} backLabel={onFailBack ? failBackLabel : backLabel} onReload={() => { healReset(heal.current); host.current?.replaceChildren(); setBuild((n) => n + 1); }} />}
       {state === "ready" && onBack && !gymOn && !arriving && (
         <button onClick={onBack} aria-label={`Back to ${backLabel}`} data-world3d-back
           style={{ position: "absolute", top: options.place === "gym" && !clean ? 146 : 10, left: 10, zIndex: 2, display: "inline-flex", alignItems: "center", gap: 4, height: 36, padding: "0 12px 0 10px", borderRadius: 999, background: "rgba(8,10,16,.78)", color: "#f8fafc", fontWeight: 800, fontSize: 14, border: "1px solid rgba(255,255,255,.14)", cursor: "pointer" }}>

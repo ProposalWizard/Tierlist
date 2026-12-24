@@ -85,6 +85,7 @@ import { generateRelegationOffers } from "@/lib/star/relegationOffers";
 import { loadLineup, saveLineup, fetchSharedLineups, type SavedLineup } from "@/lib/star/lineupStore";
 import { refreshXpConfig } from "@/lib/star/xpStore";
 import { DEFAULT_FORMATION, formationOf, type Role } from "@/lib/star/formations";
+import { aisleFor, type StyleGroup } from "@/lib/star/lifestyleLevels";
 import { spendAction, rest, canAct, projectedEnergy, startNewWeek, trainingLeft, spendTrainingSession } from "@/lib/star/week";
 import { sleepNight } from "@/lib/star/home3d/sleep";
 import { passTime, sleepClock } from "@/lib/star/life/clock";
@@ -567,6 +568,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   // a transition clip on the way (Settings → "Transition clips", off by default: lib/star/transitions/flag.ts)
   const [walkClip, setWalkClip] = useState<"garden-car" | "front-door" | null>(null);
   const [gymFromDrive, setGymFromDrive] = useState(false);
+  /** The 3D drills opened from the compound: Back goes out to the compound, not the garden. */
+  const [drillsFromDrive, setDrillsFromDrive] = useState(false);
   /** Your 3D house was opened from the garden's door (its Back and front door lead back there). */
   const [homeFromGarden, setHomeFromGarden] = useState(false);
   // the gym opened from your house (its home gym of that level, gym/homeGym.ts); null = the club gym from Training
@@ -581,7 +584,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   // door opens that aisle of the shop (its Back returns to the street).
   const [streetArrive, setStreetArrive] = useState<StreetArrive>("gate");
   const [shopFromStreet, setShopFromStreet] = useState(false);
-  const [menuStart, setMenuStart] = useState<"cars" | "drip" | null>(null);
+  const [menuStart, setMenuStart] = useState<StyleGroup | null>(null);
   useEffect(() => { if (phase !== "shop-lifestyle" && phase !== "street-3d") setMenuStart(null); }, [phase]);
   useEffect(() => { if (shopFocus && phase !== shopFocus.phase) setShopFocus(null); }, [phase, shopFocus]);
   const [trainingSkill, setTrainingSkill] = useState<keyof Skills | null>(null);
@@ -5013,6 +5016,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onGoToItem={(display, id, level) => {
           const to: StarPhase = display === "boots" ? "shop-boots" : display === "cans" ? "shop-kib" : "shop-lifestyle";
           setShopFocus({ phase: to, id, level });
+          const aisle = aisleFor(display, id);
+          setMenuStart(aisle === "boots" || aisle === "cans" ? null : aisle);
           // its Back returns to the 3D shop, not Home (3D places audit P7)
           setShopAtDoor(false);
           pushFrom({ phase: "shop-3d", nav: activeNav }, to);
@@ -5036,6 +5041,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
           <MenuShop
             career={career}
             startCat={kind === "kib" ? "cans" : kind === "boots" ? "boots" : menuStart ?? "drip"}
+            startItem={shopFocus && shopFocus.phase === phase ? shopFocus : null}
             mainBar={mainBarRaw(null)}
             onBack={() => { if (goBackRemembered()) return; setHomePage(1); setActiveNav("home"); setPhase("dashboard"); }}
             onBuyKib={handleBuyKib}
@@ -5097,6 +5103,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     );
   }
 
+  // The career clock (lib/star/life/clock.ts) in the 3D places: their minutes, and "Go to the match".
+  const clockLink = { onTime: (mins: number) => setCareer((c) => (c ? passTime(c, mins) : c)), onMatch: () => handleNavigate("play") };
   if (phase === "casino-3d" || (phase === "casino-menu" && casinoLook === "3d" && casino3dPossible())) {
     // The 3D casino room. Each station opens that one existing game over the
     // room; its doors lead out into the garden at the casino's doors.
@@ -5106,6 +5114,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onBack={() => { if (career) setCareer(endCasinoVisit(career)); if (goBackRemembered()) return; setActiveNav("home"); setPhase("dashboard"); }}
         onDoor={() => { if (career) setCareer(endCasinoVisit(career)); setGardenArrive("casino"); setPhase("garden"); }}
         onBank={handleCasinoBank}
+        onTime={clockLink.onTime}
+        onMatch={() => { setCareer((c) => (c ? endCasinoVisit(c) : c)); clockLink.onMatch(); }}
         renderGame={(game, done) => game
           ? <Casino hud={screenHud("casino")} bankStart={career.money} career={career} startGame={game} onExit={(bank) => { handleCasinoBank(bank); done(); }} onHorseRace={handleHorseRace} onBuyHorse={handleBuyHorse} onRenameHorse={handleRenameHorse} onPlaceBet={handlePlaceBet} />
           : <Casino hud={screenHud("casino")} bankStart={career.money} career={career} onExit={handleCasinoExit} onHorseRace={handleHorseRace} onBuyHorse={handleBuyHorse} onRenameHorse={handleRenameHorse} onPlaceBet={handlePlaceBet} />}
@@ -5122,6 +5132,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         arrive={streetArrive}
         onBack={toGardenGate}
         onLeave={toGardenGate}
+        {...clockLink}
         onDoor={(id) => {
           const r = streetDoorRoute(id);
           if (r.kind === "phase" && r.phase === "barber-3d") { setStreetArrive(id); setPhase("barber-3d"); return; }
@@ -5134,7 +5145,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
 
   if (phase === "barber-3d" && career) {
     // The barber's (lib/star/barber.ts): try styles on, pay, a cut; back out onto the street at its door.
-    return <Barber3D career={career} onCareer={(c) => setCareer(c)} onBack={() => { setStreetArrive("barber"); setPhase("street-3d"); }} />;
+    return <Barber3D career={career} onCareer={(c) => setCareer(c)} {...clockLink} onBack={() => { setStreetArrive("barber"); setPhase("street-3d"); }} />;
   }
 
   if (phase === "gym-3d") {
@@ -5157,6 +5168,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         clip={walkClip === "garden-car" && driveStart === "in" ? () => setWalkClip(null) : undefined}
         onCareer={(c) => setCareer(c)}
         onGym={() => { setGymFromDrive(true); setPhase("gym-3d"); }}
+        onDrills={() => { setDrillsFromDrive(true); setPhase("training-3d"); }}
         onBack={() => { setTrainingTab("training"); setActiveNav("skills"); setPhase("skills"); }}
         onHighStreet={() => { setGardenArrive("gate"); setStreetArrive("gate"); setPhase("street-3d"); }}
         onFork={(f) => {
@@ -5172,7 +5184,10 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   if (phase === "training-3d") {
     // The 3D training pitch: Crossbar Challenge (you vs one team-mate), on the
     // real engine. Same reward and cost as the Team game (Woodwork Challenge).
-    const backToGate = () => { setGardenArrive("training"); setPhase("garden"); };
+    const backToGate = () => {
+      if (drillsFromDrive) { setDrillsFromDrive(false); setDriveStart("compound"); setPhase("drive-3d"); return; }
+      setGardenArrive("training"); setPhase("garden");
+    };
     if (!career) return <TrainingPitchScreen onBack={backToGate} />;
     return (
       <Training3D
@@ -5184,15 +5199,17 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
             ...applyLevelResult(career, res.train.skill, res.train.level, res.train.stars).career,
             lastTrainedWeek: { ...career.lastTrainedWeek, [res.train.skill]: career.week },
           } : career;
-          const updated: CareerState = markGamePlayed({
+          const next: CareerState = {
             ...trained,
             energy: Math.max(0, career.energy - TRAINING_ENERGY_COST),
             relationships: { ...career.relationships, team: applyGameGain(career.relationships.team as number, res.gain) },
-          }, "team");
+          };
+          // nothing left this week (lib/star/week.ts drillPays): no team points, no garden points
+          const updated = res.noPay ? next : markGamePlayed(next, "team");
           checkAndSetAchievements(updated);
           if (res.train) updated.starRating = computeStarRating(updated);
           // garden XP (lib/star/gardenLevels.ts): a drill on the garden's own pitch
-          setCareer(spendAction(addGardenXp(updated, { kind: "drill", stars: res.train?.stars })));
+          setCareer(spendAction(res.noPay ? updated : addGardenXp(updated, { kind: "drill", stars: res.train?.stars })));
           backToGate();
         }}
       />
@@ -5350,8 +5367,6 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   // 27 Nov 2026: "I should be able to pull up the phone again after putting it down"). Not unlocked
   // yet, or broken: the one line why.
   const phoneFrom3d = () => (!isOpen(career, "phone") ? showLock(lockHint(career, "phone")) : phoneBroken ? showLock("Your phone broke — repair it in Style") : handleNavigate("media"));
-  // The career clock (lib/star/life/clock.ts) in the 3D places: their minutes, and "Go to the match".
-  const clockLink = { onTime: (mins: number) => setCareer((c) => (c ? passTime(c, mins) : c)), onMatch: () => handleNavigate("play") };
   if (phase === "garden") {
     return (
       <Garden3D

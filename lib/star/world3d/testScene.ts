@@ -1194,11 +1194,6 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
       show({ key: "gym:week", sub: `Week ${gymGap.week}`, title: "A match later", lines: [v.window >= 0 ? `Workout window: ${v.window === 0 ? "last week to train" : `${v.window + 1} weeks left`}.` : v.slipping ? `You missed the window: Strength and Cardio will slip ${GP.SLIP * v.slipping}.` : "No workout window open: your next visit opens one."], actions: [{ id: "close", label: "OK", primary: true }] });
       return;
     }
-    if (a === "use" && pending?.obj.id === "sauna") {
-      pending = null; marker.fade();
-      show({ key: "obj:sauna", sub: "Coming soon", title: "Sauna", lines: ["The sauna is being fitted. Coming soon."], actions: [{ id: "close", label: "OK", primary: true }] });
-      return;
-    }
     if (a === "use" && pending?.obj.game && gym) {
       marker.fade();
       const o = pending.obj;
@@ -1335,7 +1330,7 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
     if (camPin) { camera.position.set(camPin.cam[0], camPin.cam[1], camPin.cam[2]); camera.lookAt(camPin.look[0], camPin.look[1], camPin.look[2]); return; }
     if (arriveCam()) return;
     // a home gym's arrival shot: held until you move (then camera D eases from here, no cut)
-    if (introShot && (you.speed > 0.05 || gym?.shot())) introShot = null;
+    if (introShot && (view.first || you.speed > 0.05 || gym?.shot())) introShot = null; // (first person: straight to his eyes, or the eye button did nothing until he walked)
     if (introShot) {
       camPos.set(introShot.cam[0], introShot.cam[1], introShot.cam[2]); camLook.set(introShot.look[0], introShot.look[1], introShot.look[2]);
       first = false; camYaw = you.yaw + Math.PI;
