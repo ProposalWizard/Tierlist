@@ -5,7 +5,7 @@ python3 season_scorers.py data  <dir> <out>  write the data for tally/season.htm
 python3 season_scorers.py sound <events.json> <out.wav>     our own sounds only"""
 import json,sys,os,subprocess
 HERE=os.path.dirname(os.path.abspath(__file__));API='https://fantasy.premierleague.com/api/';IMG='https://resources.premierleague.com/premierleague25/photos/players/110x140/'
-TITLE='PREMIER LEAGUE TOP SCORERS 26/27'   # one step per matchweek; weeks where none of the five scored are skipped
+TITLE='PREMIER LEAGUE 26/27';BIG='TOP SCORERS'   # one step per matchweek; weeks where none of the five scored are skipped
 BADGE={'Man City':'mancity','Aston Villa':'astonvilla','Leeds':'leeds','Newcastle':'newcastle'}   # add a club here when it gets a scorer
 SHORT={'Alysson Edward Franco da Rocha dos Santos':'ALYSSON'}
 def get(u,f):subprocess.run(['curl','-fsS','-m','40','-A','KitLookup/1.0','-o',f,u],check=True)
@@ -26,7 +26,7 @@ def data(d,out):
         im=Image.open(f"{d}/{p['code']}.png").convert('RGBA');a=im.getchannel('A').point(lambda v:255 if v>128 else 0);top_=a.getbbox()[1]
         row=a.crop((0,top_+38,im.width,top_+40)).getbbox();cx=(row[0]+row[2])/2;s=98;im=im.crop((int(cx-s/2),top_-6,int(cx+s/2),top_-6+s)).resize((456,456),Image.LANCZOS);f=f"{out}/face{p['code']}.png";im.save(f)
         full=p['first_name']+' '+p['second_name'];players.append(dict(name=SHORT.get(full,full).upper(),color=COL[BADGE[T[p['team']]]],badge=f"{HERE}/badges/{BADGE[T[p['team']]]}.png",face=f))
-    D=dict(title=TITLE,brand=f'{HERE}/ucl/brand.png',tail=1.2,players=players,dates=[dict(label=f'MATCHWEEK {k}',goals=days[k]) for k in sorted(days)])
+    D=dict(title=TITLE,big=BIG,brand=f'{HERE}/ucl/brand.png',tail=1.2,players=players,dates=[dict(label=f'MW{k}',goals=days[k]) for k in sorted(days)])
     json.dump(D,open(f'{out}/data.json','w'),indent=1,ensure_ascii=False)
 def sound(ev,out):
     import numpy as np;from scipy.io import wavfile;from scipy.signal import butter,lfilter
