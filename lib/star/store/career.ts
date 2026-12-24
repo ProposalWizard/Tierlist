@@ -62,8 +62,10 @@ function isBannedBoot(c: CareerState, boot: Boot): boolean {
   }
 }
 
-/** Whether the career's store sells this. */
-export function shownInCareer(item: StoreItem, c?: CareerState): boolean {
+/** Whether the career's store sells this. `celebrations` = Leo's "celebrations" part is on: while it is off a
+ *  celebration never plays after a goal, so one you do not own is not for sale (read the switch at the screen). */
+export function shownInCareer(item: StoreItem, c?: CareerState, celebrations = true): boolean {
+  if (!celebrations && item.kind === "accessory" && item.slot === "celebration" && !(c?.ownedAccessories ?? []).includes(item.id)) return false;
   if (item.kind === "boost" && NOT_IN_CAREER_YET.has(item.id)) return false;
   if (item.kind === "boot" && c && isBannedBoot(c, item.boot)) return false;
   return true;

@@ -52,6 +52,7 @@ import { CLUB_SHORT_NAMES } from "@/lib/star/clubs";
 import type { SponsorActions } from "./SponsorsScreen";
 import type { HubPhase } from "./HomeHub";
 import { QuickSwitches } from "./DeviceSettings";
+import { useLeoUpdate } from "@/lib/star/leoUpdate";
 import ClubBadge from "./ClubBadge";
 import { kitsOf } from "@/lib/star/kits";
 
@@ -295,10 +296,11 @@ function StoreApp({ career, onCareer, onFull }: { career: CareerState; onCareer:
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(t); }, []);
   const [note, setNote] = useState<string | null>(null);
+  const celebsOn = useLeoUpdate("celebrations"); // a celebration is sold only while it plays
   const dateKey = dateKeyFor(now);
   const state = careerStoreState(career);
   const ctx = careerPriceContext(career);
-  const specials = dailySpecials(dateKey).map((s) => ({ s, item: findItem(s.itemId) })).filter((x) => x.item && shownInCareer(x.item, career));
+  const specials = dailySpecials(dateKey).map((s) => ({ s, item: findItem(s.itemId) })).filter((x) => x.item && shownInCareer(x.item, career, celebsOn));
   return (
     <Scroll data-phone-app="store">
       <Card tone="rgba(124,58,237,.2)">
