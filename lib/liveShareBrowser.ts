@@ -9,6 +9,12 @@ import {
   FRAME_EVERY_MS, FRAME_WIDTH, HEARTBEAT_MS, KEEP_FRAMES, MAX_LIVE_MS,
   KEEP_NOTES, THUMB_CHANNELS, THUMB_H, THUMB_W, addLine, changeShare, newLiveCode, pictureChanged, type FrameNote, type LiveLine, type LiveState,
 } from "@/lib/liveShare";
+import { makeTalker, type RingPicture, type TalkStatus, type Talker } from "@/lib/liveTalkBrowser";
+
+/** Pictures kept in this browser for Talk back: about the last 5 minutes. */
+const RING_MS = 5 * 60_000;
+/** The picture of right now goes sharper than the once-a-second ones, so small text can be read. */
+const NOW_WIDTH = 1280;
 
 export type Voice = LiveState["voice"];
 
@@ -35,6 +41,8 @@ export interface LiveShareHandle {
   stop: () => Promise<void>;
   /** Adds a typed line (for browsers with no voice, or a quick note). */
   type: (text: string) => void;
+  /** Talk back on or off while sharing (null = this browser can't speak). */
+  talk: Pick<Talker, "setOn"> | null;
 }
 
 export function canLiveShare(): boolean {
@@ -74,6 +82,9 @@ export async function startLiveShare(opts: {
   who: string;
   voice: boolean;
   onStatus: (s: LiveStatus) => void;
+  /** Talk back (lib/liveTalk.ts): say "Claude, …" and it answers out loud. */
+  talkOn?: boolean;
+  onTalk?: (s: TalkStatus) => void;
   endpoint?: string;
 }): Promise<LiveShareHandle> {
   const endpoint = opts.endpoint ?? "/api/admin/live-share";
@@ -105,6 +116,32 @@ export async function startLiveShare(opts: {
   let recent: FrameNote[] = [];
   let linesDirty = false, hearingSent = "", busy = false;
   const emit = () => opts.onStatus({ ...s, lines: [...s.lines] });
+  let ring: RingPicture[] = [];
+
+  /** Writes a line down. True when it was new (not a repeat). */
+  const write = (text: string, by: LiveLine["by"]): boolean => {
+    const next = addLine(s.lines, text, Date.now() - startedAt, by, undefined, lastFrame);
+    if (next === s.lines) return false;
+    s.lines = next; linesDirty = true;
+    return true;
+  };
+
+  const talker: Talker | null = opts.onTalk && "speechSynthesis" in window ? makeTalker({
+    code, name: opts.who, startedAt, on: !!opts.talkOn,
+    ring: () => ring,
+    now: async () => {
+      const img = await grab();
+      if (!img || !img.width) return null;
+      const c = document.createElement("canvas");
+      c.width = Math.min(NOW_WIDTH, img.width); c.height = Math.round((c.width * img.height) / img.width);
+      c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+      if ("close" in img && typeof img.close === "function") img.close();
+      return new Promise((res) => c.toBlob(res, "image/jpeg", 0.75));
+    },
+    lines: () => s.lines,
+    answered: (text) => { if (write(text, "claude")) emit(); },
+    onStatus: opts.onTalk,
+  }) : null;
 
   // ── Voice ──
   const Ctor = opts.voice ? speechCtor() : null;
@@ -121,7 +158,11 @@ export async function startLiveShare(opts: {
         let interim = "";
         for (let i = e.resultIndex; i < e.results.length; i++) {
           const res = e.results[i];
-          if (res.isFinal) { s.lines = addLine(s.lines, res[0].transcript, Date.now() - startedAt, "voice"); linesDirty = true; }
+          if (res.isFinal) {
+            const said = res[0].transcript;
+            if (talker && !talker.hear(said)) continue; // Claude's own voice through the speakers
+            if (write(said, "voice")) talker?.line(s.lines[s.lines.length - 1]);
+          }
           else interim += res[0].transcript;
         }
         s.hearing = interim.trim();
@@ -137,7 +178,15 @@ export async function startLiveShare(opts: {
     listen();
   }
 
-  async function grab(): Promise<CanvasImageSource & { width: number; height: number } | null> {
+  type Shot = CanvasImageSource & { width: number; height: number };
+  // One read of the screen at a time: two at once make the browser refuse one.
+  let last: Promise<unknown> = Promise.resolve();
+  function grab(): Promise<Shot | null> {
+    const next = last.then(grabOne, grabOne);
+    last = next.catch(() => null);
+    return next;
+  }
+  async function grabOne(): Promise<Shot | null> {
     if (capture) {
       try { return await capture.grabFrame(); } catch { capture = null; }
     }
@@ -208,7 +257,7 @@ export async function startLiveShare(opts: {
       lastPost = Date.now();
       if (ok) {
         hearingSent = s.hearing;
-        if (jpeg) { lastFrame = n; lastFrameAt = at; s.frames = n; s.lastSentAt = Date.now(); prevThumb = thumbNow; }
+        if (jpeg) { lastFrame = n; lastFrameAt = at; s.frames = n; s.lastSentAt = Date.now(); prevThumb = thumbNow; ring = [...ring.filter((f) => f.at > at - RING_MS), { n, at, change, blob: jpeg }]; }
       } else {
         recent = before;
         if (sendingLines) linesDirty = true;
@@ -225,6 +274,8 @@ export async function startLiveShare(opts: {
     if (s.over) return;
     s.over = true;
     stopTicker();
+    talker?.close();
+    ring = [];
     try { rec?.stop(); } catch { /* already stopped */ }
     stream.getTracks().forEach((t) => t.stop());
     video.srcObject = null;
@@ -242,14 +293,15 @@ export async function startLiveShare(opts: {
   track.addEventListener("ended", () => { void stop(); });
 
   emit();
+  if (opts.talkOn) talker?.unlock();
   void tick();
   return {
     code,
     stop,
     type: (text: string) => {
       if (s.over) return;
-      const next = addLine(s.lines, text, Date.now() - startedAt, "typed");
-      if (next !== s.lines) { s.lines = next; linesDirty = true; emit(); void tick(); }
+      if (write(text, "typed")) { emit(); talker?.line(s.lines[s.lines.length - 1]); void tick(); }
     },
+    talk: talker,
   };
 }
