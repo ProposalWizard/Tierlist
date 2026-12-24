@@ -1,5 +1,5 @@
 {
- "lead": "337 items checked on 24 December 2026, eight of them new. 105 need your yes or no, and each has a suggested answer.",
+ "lead": "338 items checked on 24 December 2026, nine of them new. 106 need your yes or no, and each has a suggested answer.",
  "missed": [
   {
    "c": "S",
@@ -161,11 +161,11 @@
   },
   {
    "id": "Y5",
-   "t": "Drawn faces on the farewell",
-   "s": "Photo-style faces broke your rule. The Star Pass marker is fixed too (Y16).",
+   "t": "Drawn faces everywhere",
+   "s": "Photo-style faces were still on the farewell, Star Pass, Relations, the squad list, the news and several small games. A new test stops them coming back.",
    "b": "Y5-before.jpg",
    "a": "Y5-after.jpg",
-   "k": "Seen on screen.",
+   "k": "Seen on 8 screens. Another 8 were changed but not looked at.",
    "pos": "30%"
   },
   {

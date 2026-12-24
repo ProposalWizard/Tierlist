@@ -2782,6 +2782,17 @@
      "bad": "No score and no reward, so there is no reason to come back. Likely: played once and forgotten.",
      "first": "Play Kickabout for five minutes. Say what would make you open it again: a score, a streak or a small reward.",
      "image": "shots/Z11.jpg"
+    },
+    {
+     "id": "O48",
+     "name": "Store run-ups named real players",
+     "what": "Seven free-kick run-ups you pay for used names such as Messi and Ronaldo.",
+     "state": "unknown",
+     "check": "Names taken out. The run-ups are the same.",
+     "said": "Found 24 Dec 2026 while checking N to Z.",
+     "good": "",
+     "bad": "Seven free-kick run-ups you pay for used names such as Messi and Ronaldo.",
+     "first": "Names taken out. The run-ups are the same."
     }
    ],
    "key": "O"
