@@ -8,6 +8,10 @@ A=[(cv2.imread(f'mask/raw/{i}.png',0)>127).astype(np.uint8) for i in range(n)];k
 for a,b,q in T.get('give',[]):
     if isinstance(q[0],list):z=np.zeros((H,W),np.uint8);cv2.fillPoly(z,[(np.array(q)*k).astype(int)],1);s=z>0      # a polygon
     else:x0,y0,x1,y1=[int(v*k) for v in q];s=np.s_[y0:y1,x0:x1]
+    if a==-1 and b>=0:                                                                   # nobody's pixels in here are his
+        t=np.zeros((H,W),np.uint8);t[s]=1
+        for j in range(n):t[A[j]>0]=0
+        A[b]|=t;continue
     for j in (range(n) if a=='any' else [a]):
         if j<0 or j==b:continue
         t=A[j][s].copy();A[j][s]=0
