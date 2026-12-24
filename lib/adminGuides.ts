@@ -2739,7 +2739,7 @@ export const ADMIN_GUIDES = {
       ] },
     ],
     saving: ["Nothing is saved. The career here is made up each time, and so is its money."],
-    inGame: ["Home → Garden in a career opens this 3D garden. The shop where the house used to be is the 3D shop; the casino and the training pitch are at the back.", "Home → Casino opens the 3D casino when Settings → Look → Casino is 3D (the default), else the classic casino menu.", "A 3D Scene Editor edit APPROVED for the garden plays here when ticked for \"the test page\", and in a career when ticked for \"in a career\" (and its time of day matches). None: the garden as built."],
+    inGame: ["Phone → Garden in a career opens this 3D garden. The shop where the house used to be is the 3D shop; the casino and the training pitch are at the back.", "Home → Casino opens the 3D casino when Settings → Look → Casino is 3D (the default), else the classic casino menu.", "A 3D Scene Editor edit APPROVED for the garden plays here when ticked for \"the test page\", and in a career when ticked for \"in a career\" (and its time of day matches). None: the garden as built."],
     dev: "components/star/Garden3D.tsx, lib/star/garden3d/scene.ts (Old look: sceneOld.ts); the casino components/star/Casino3D.tsx + lib/star/casino3d/scene.ts; the pitch's placeholder components/star/TrainingPitchScreen.tsx; tap to move lib/star/tapWalk.ts; the walk lib/star/walkClip.ts; draw-call merging lib/star/freezeStatic.ts; models packed by tools/garden3d/export_models.py and build_anims.py.",
   },
   "/star-garden-levels-dev": {
@@ -2750,7 +2750,7 @@ export const ADMIN_GUIDES = {
         ["Level 1 … Level 5 (above the scene)", "Opens the garden at that level. 1: the garden as it is today. 2: a gate at the end of the side path (back left), a lane, a stable and a paddock with the horse. 3: the riding field with five jumps, four bending poles and a start / finish arch. 4: a dirt race track round the field. 5: signposts for fast travel."],
         ["Your horse / Stable horse", "Ride your own casino horse (Thunder Bolt here), or the stable's horse a career rides when it owns none (Bramble)."],
         ["↻ Restart", "Builds the garden again."],
-        ["In my garden: On / Off", "Switches garden levels on in Home → Garden in a career, on this device only. Off (the default): the career garden is exactly as before."],
+        ["In my garden: On / Off", "Switches garden levels on in Phone → Garden in a career, on this device only. Off (the default): the career garden is exactly as before."],
         ["The chip (top left in the scene)", "Garden level and the XP into it, e.g. \"Garden level 2 · 240/600 XP\". XP comes from drills on the garden's training pitch and from casino play."],
         ["Walk up to the horse → Ride ›", "A short fade and you are in the saddle. His energy bar shows on the card; at 0 he rests."],
         ["Riding: the stick", "A small push walks, more trots, all the way canters. On a computer, the arrow keys or WASD; Shift gallops."],
@@ -2763,7 +2763,7 @@ export const ADMIN_GUIDES = {
       ] },
     ],
     saving: ["Nothing on the career here is saved. \"In my garden\" is kept on this device only.", "In a career (with the setting on): garden XP, best lap times, laps and the stable horse's energy are saved with the career; your own horse's energy is its normal energy."],
-    inGame: ["Home → Garden, only while \"In my garden\" is On on that device (off for everyone until Harry tries it).", "Riding training (match fitness, and the horse's speed and stamina) stays off behind its own switch, like the gym's."],
+    inGame: ["Phone → Garden, only while \"In my garden\" is On on that device (off for everyone until Harry tries it).", "Riding training (match fitness, and the horse's speed and stamina) stays off behind its own switch, like the gym's."],
     dev: "lib/star/gardenLevels.ts (XP, levels, applyRide), lib/star/garden3d/levelLayout.ts (the plan), levelZones.ts (the 3D, riding, HUD), rideHorse.ts (horse, tack, rider pose), riding.ts (gaits, energy, laps, RIDE_CAREER_EFFECT), levelsFlag.ts; scene.ts opts.levels; tests/star/gardenLevels.mts.",
   },
   "/star-training3d-dev": {
@@ -2792,7 +2792,7 @@ export const ADMIN_GUIDES = {
       ] },
     ],
     saving: ["Nothing is saved. The career is made up, and the result (and the Team bar change it shows) goes nowhere."],
-    inGame: ["Home → Garden → the training-pitch gate opens the same picker. Winning a drill (or a level crossbar finish) moves the Team bar the way the Woodwork challenge does, and costs the usual training energy. Pace Sprint leaves the Team bar alone and adds its stars to your pace instead."],
+    inGame: ["Phone → Garden → the training-pitch gate opens the same picker. Winning a drill (or a level crossbar finish) moves the Team bar the way the Woodwork challenge does, and costs the usual training energy. Pace Sprint leaves the Team bar alone and adds its stars to your pace instead."],
     dev: "app/star-training3d-dev/page.tsx; the gate and picker components/star/Training3D.tsx (the crossbar is CrossbarChallenge there, on EngineFeature); the 3D drills components/star/Play3D.tsx on the shared 3D engine lib/star/play3d (drill list drills.ts, rules twoTouch.ts / freeRoam.ts / wembley.ts / headersVolleys.ts / paceDrill.ts, speeds and stamina by stat lib/star/three3d/gait.ts (tests/star/play3dGait.mts), World world.ts, picture scene.ts; tests tests/star/play3d.mts, wembley3d.mts, headersVolleys3d.mts, practiceCam.mts); the practice camera lib/star/three3d/practiceCam.ts; the device controls lib/star/play3d/controlScheme.ts; crossbar rules lib/star/training3d/crossbar.ts (tests/star/crossbar3d.mts). Loaders through withMeshopt.",
   },
   "/star-shop3d-dev": {
