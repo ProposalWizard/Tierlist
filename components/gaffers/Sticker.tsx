@@ -14,7 +14,7 @@ export default function Sticker({ card, level, cost = true, name = true, missing
   return (
     <span className={`gf-stk gf-${c.rarity} ${c.stats.kind === "tactic" ? "gf-tac" : ""} ${missing ? "gf-miss" : ""} ${className}`}>
       <span className="gf-stk-in">
-        <span className="gf-stk-bg" />{c.no > 0 && !missing && <i className="gf-no">{c.no}</i>}
+        <span className="gf-stk-bg" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={artOf(card)} alt="" draggable={false} />
         {name && <span className="gf-name">{missing ? "?" : SHORT[card] ?? c.name}</span>}

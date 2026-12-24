@@ -15,7 +15,7 @@ const Up = ({ s, c }: { s: Save; c: CardId }) => { const k = s.cards[c]!, max = 
 export type Tab = "album" | "home" | "packs";
 export function Tabs({ tab, s, go }: { tab: Tab; s: Save; go: (t: Tab) => void }) {
   const ups = CARD_IDS.filter((c) => canLevel(s, c)).length + s.fresh.length;
-  return <nav className="gf-tabs">
+  return <nav className="gf-tabs" data-bubble-clear>
     <button className={tab === "album" ? "on" : ""} onClick={() => go("album")}><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="2.600" strokeLinejoin="round"><path d="M5 4h14l4 4v16H5z" fill="#ffc52e33" /><path d="M9 10h5v6H9zM16 18h3M9 20h5" /></svg>Team{ups > 0 && <i className="gf-dot" style={{ fontStyle: "normal" }}>{ups}</i>}</button>
     <button className={tab === "home" ? "on" : ""} onClick={() => go("home")}><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="2.600" strokeLinejoin="round"><circle cx="14" cy="14" r="10.500" /><path d="m14 9 4.700 3.400-1.800 5.600h-5.800l-1.800-5.600z" fill="currentColor" /></svg>Play</button>
     <button className={tab === "packs" ? "on" : ""} onClick={() => go("packs")}><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="2.600" strokeLinejoin="round"><path d="M6 3h16v22H6zM6 8h16M6 20h16" fill="#ff6d1f44" /></svg>Packs{s.packs > 0 && <i className="gf-dot" style={{ fontStyle: "normal" }}>{s.packs}</i>}</button>
@@ -29,7 +29,7 @@ export function Home({ s, foe, ready, onPlay, onExit, onSets }: { s: Save; foe: 
     <h1 className="gf-word">Gaff<b>ers</b></h1>
     {/* eslint-disable-next-line @next/next/no-img-element */}
     <div className={"gf-hero" + (trio.length === 3 ? " trio" : "")}>{trio.map((c) => <img key={c} src={artOf(c)} alt={CARDS[c].name} draggable={false} />)}</div>
-    <div className="gf-foot"><p>Next up: {foe.name}<small>{foe.line}</small></p><button className="gf-btn big" disabled={ready < 1} onClick={onPlay}>{ready < 1 ? "Warming up" : "Play"}</button></div>
+    <div className="gf-foot" data-bubble-clear><p>Next up: {foe.name}<small>{foe.line}</small></p><button className="gf-btn big" disabled={ready < 1} onClick={onPlay}>{ready < 1 ? "Warming up" : "Play"}</button></div>
   </div>;
 }
 

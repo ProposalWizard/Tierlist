@@ -3492,6 +3492,43 @@ export const ADMIN_GUIDES = {
     dev: "app/star-dribble-stick-dev/page.tsx · lib/star/firstPersonDribble.ts (THE STICK) · components/star/CanvasMatch.tsx (dribbleControl, dribbleOnly) · tests/star/dribbleStick.mts",
   },
 
+  "/gaffers": {
+    title: "Gaffers",
+    what: "Knowitball's football card battler. You collect footballers as stickers, pick eight, and play three-minute matches on a rooftop pitch against a computer rival. Only the team can open it for now.",
+    buttons: [
+      {
+        group: "Play",
+        items: [
+          ["Play", "Starts a match against the rival named above it. It says Warming up while the 3D loads."],
+          ["Sliders button (top right)", "Settings: sound, music, and Show me how again (replays the first-match lesson)."],
+          ["Arrow (top left)", "Back to Knowitball."],
+          ["The bar under your division", "How close you are to the next division. Wins add points, losses take some off."],
+        ],
+      },
+      {
+        group: "In a match",
+        items: [
+          ["Drag a sticker onto the pitch", "Sends that player on, in your own half. You can also tap a sticker, then tap the pitch. Keys 1 to 4 work on a computer."],
+          ["Green bar", "Tempo, what stickers cost. It fills by itself, twice as fast in the last minute."],
+          ["Bars over the goals", "Each keeper's nerve. Every save uses some up; at zero, shots go in."],
+          ["Speech bubble", "Shout something at the other gaffer."],
+          ["Pause", "Play on, sound, music, or Give up (counts as a defeat)."],
+        ],
+      },
+      {
+        group: "Team",
+        items: [
+          ["1 / 2 / 3", "Three saved teams of eight."],
+          ["Any sticker", "Opens its page: what it does, Level up when you have enough copies, and Bring on to swap it into your team."],
+          ["Grey stickers", "Not found yet, with the division whose packs they turn up in."],
+        ],
+      },
+      { group: "Packs", items: [["The packet", "Tap to open: four stickers, tap each to turn it over. You get packs by winning."]] },
+    ],
+    saving: ["Everything (stickers, teams, points, packs) is saved in this browser only, straight away. Another phone starts from scratch."],
+    inGame: ["Nowhere yet. It is not linked from the site; players who type the address are turned away."],
+    dev: "app/gaffers, components/gaffers, lib/gaffers (rules in sim.ts, stickers in cards.ts). Art and sound are made by tools/gaffers.",
+  },
   "/draft-dev": {
     title: "Draft (dev)",
     what: "A copy of the PL Draft game with the V2 setup screen, for trying a new look.",
