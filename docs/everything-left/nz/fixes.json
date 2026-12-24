@@ -1,5 +1,5 @@
 {
- "lead": "338 items checked on 24 December 2026, nine of them new. 106 need your yes or no, and each has a suggested answer.",
+ "lead": "341 items checked on 24 December 2026, twelve of them new. 107 need your yes or no, and each has a suggested answer.",
  "missed": [
   {
    "c": "S",
@@ -60,7 +60,8 @@
    "s": "Your club drops to a league the game does not play. One line now says so.",
    "a": "Q9-after.jpg",
    "k": "Seen on screen.",
-   "pos": "6%"
+   "pos": "6%",
+   "b": "Q9-before.jpg"
   },
   {
    "id": "Y2",
@@ -77,7 +78,8 @@
    "s": "The header and the card gave different offers. Now both read the same number, with your wage beside it.",
    "a": "Y1-after.jpg",
    "k": "Seen on screen.",
-   "pos": "45%"
+   "pos": "45%",
+   "b": "Y1-before.jpg"
   },
   {
    "id": "Y3",
@@ -85,7 +87,8 @@
    "s": "Three clubs all said Finished 24th.",
    "a": "Y3-after.jpg",
    "k": "Seen on screen.",
-   "pos": "20%"
+   "pos": "20%",
+   "b": "Y3-before.jpg"
   },
   {
    "id": "Y18",

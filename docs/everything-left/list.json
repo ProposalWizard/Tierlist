@@ -3013,6 +3013,17 @@
      "good": "",
      "bad": "Measured: a Premier League club in the European knockout play-off always plays an FA Cup tie the next day, twice.",
      "first": "Pick: move those two FA Cup ties."
+    },
+    {
+     "id": "P18",
+     "name": "National League play-offs take the wrong clubs",
+     "what": "The game takes 2nd to 5th. In real life it is 2nd to 7th.",
+     "state": "unknown",
+     "check": "Next: use the real rule, as the North and South leagues already do.",
+     "said": "Found 24 Dec 2026 while checking N to Z.",
+     "good": "",
+     "bad": "The game takes 2nd to 5th. In real life it is 2nd to 7th.",
+     "first": "Next: use the real rule, as the North and South leagues already do."
     }
    ],
    "key": "P"
@@ -3160,6 +3171,17 @@
      "bad": "The checklist reports a possible dead end: if the club does not want you, nothing follows. No release and no free agency was found. No test covers it.",
      "first": "Ask for a test career with a bad player on his last contract season. Play to the end and see where the game sends you.",
      "image": "shots/P10.jpg"
+    },
+    {
+     "id": "Q12",
+     "name": "A new contract loses a year at once",
+     "what": "Sign for three years and the season starts with two left.",
+     "state": "unknown",
+     "check": "Next: start the count at the end of the season.",
+     "said": "Found 24 Dec 2026 while checking N to Z.",
+     "good": "",
+     "bad": "Sign for three years and the season starts with two left.",
+     "first": "Next: start the count at the end of the season."
     }
    ],
    "key": "Q"
@@ -5847,6 +5869,17 @@
      "good": "",
      "bad": "They failed on the live version too, on 28 Nov.",
      "first": "Next on my list. Nothing players see."
+    },
+    {
+     "id": "X44",
+     "name": "Glasses clip into three heads",
+     "what": "Glasses touch 3 of the 17 heads, and headphones touch 1. Small, and there since 3 December.",
+     "state": "unknown",
+     "check": "Next: move them a few millimetres.",
+     "said": "Found 24 Dec 2026 while checking N to Z.",
+     "good": "",
+     "bad": "Glasses touch 3 of the 17 heads, and headphones touch 1. Small, and there since 3 December.",
+     "first": "Next: move them a few millimetres."
     }
    ],
    "key": "X"

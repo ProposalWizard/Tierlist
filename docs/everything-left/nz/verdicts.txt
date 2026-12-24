@@ -15,12 +15,12 @@ O6|D|Works. Q11 covers what happens when it ends.
 O7|D|67 is enough for launch. Add more with stories.
 O8|R|Two could never be earned, and a third needed them, because headers and volleys are off. Fixed.
 O10|D|Works. Y2 is the one fault found on it.
-O11|M|Same job as Y11.
+O11|M|Same as Y11.
 O12|D|Works. All apps open.
 O13|C|Decide the parts one by one in W8 to W25.
 O14|P|Only worth a full read once football Twitter (W20) is decided.
 O15|C|Write 4 new versions of each fixed weekly line, so nothing repeats inside a month.
-O16|F|Check that every cup tie is listed.
+O16|D|Works. 253 cup ties over 18 test seasons, none missing.
 O17|P|The fixtures app does the job. A calendar can come with stories.
 O18|C|You asked for training to take years. It belongs in the pacing pass with V4.
 O19|C|Same pacing pass as V4.
@@ -57,14 +57,14 @@ P3|M|Now its own item, P17.
 P4|C|Pick: add a little fame, so winning it feels like something.
 P5|D|Works.
 P6|T|Look at it once on a phone.
-P7|C|Pick: remove the Conference League name. Building it is a big job for small gain.
+P7|C|Nobody can ever enter it. Pick: remove the name from the Rule Book and the lists.
 P8|D|Works.
 P9|T|Watch for a pause after full time on a slow phone.
 P10|M|Same as V29. It works; the roadmap line is out of date.
 P11|M|Now its own item, P16.
 P12|C|Pick: switch it on for launch after one full test. It is built and players expect a World Cup.
 P13|D|Rules are built and tested.
-P14|C|One "what changed this summer" card. It answers P14 and Q10 together.
+P14|C|A short card on Season Awards: who went up and down, then only the numbers that changed for you. Pick: build it. It covers Q10 too.
 P15|T|Play one derby.
 Q1|C|Make the button pulse when the season is over. New players miss it.
 Q2|M|Same as W13.
@@ -285,15 +285,15 @@ X38|D|Nothing to do.
 Y1|R|One wage number everywhere in the talks.
 Y2|R|Show the final's score and the winner.
 Y3|R|Promoted clubs say so.
-Y4|F|Prove it with a real season.
+Y4|D|Not a bug. 110 test seasons, and every club that earned a play-off got one.
 Y5|R|Drawn heads on the invite.
 Y6|R|Every tap moves the talk on.
 Y7|R|Half-time shows the right minute.
 Y8|R|Tap Fame or Rep to see what it means.
 Y9|P|Only on a test page. Fix it when cut scenes start.
 Y10|R|A tap closes the pop-up.
-Y11|F|Find out why no score pop-up shows.
-Y12|F|Bring man of the match back.
+Y11|C|Goals only pop up for clubs you tick with the bell, and none are ticked. Pick: tick your nearest rivals for you.
+Y12|D|It is there: a Star Man badge beside your rating, for 8.5 or higher or two goals.
 Y13|D|Proven: the live page works.
 Y14|R|Same picture size as Boots.
 Y15|R|Make the eye button work in the gym.
@@ -336,3 +336,6 @@ R10|C|Pick: at each renewal the club offers the normal wage for its league.
 P16|C|Pick: a big nation needs a player from League One or higher.
 P17|C|Pick: move those two FA Cup ties.
 O48|C|I took the names out, as selling them is a legal risk. Pick: keep them out.
+Q12|F|Next: start the count at the end of the season.
+P18|F|Next: use the real rule, as the North and South leagues already do.
+X44|F|Next: move them a few millimetres.
