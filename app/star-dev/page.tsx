@@ -5871,7 +5871,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         </button>
       )}
       {offMatchAch && offMatchAch.items.length > 0 && (
-        <AchievementToasts items={offMatchAch.items} star={offMatchAch.star} hold={3200} onDone={() => setOffMatchAch(null)} />
+        <AchievementToasts items={offMatchAch.items} star={offMatchAch.star} hold={3200} tapCloses onDone={() => setOffMatchAch(null)} />
       )}
       {ratingChange && (
         <div className="mb-2 bg-emerald-500 border border-emerald-300 rounded-lg p-2 text-center text-black font-black text-xs animate-pulse">

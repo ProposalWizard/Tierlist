@@ -257,7 +257,7 @@ function AchievementStarBar({ from, to }: { from: StarStep; to: StarStep }) {
   );
 }
 
-export function AchievementToasts({ items, onDone, hold = 2400, delay = 0, star }: { items: { label: string; description: string }[]; onDone: () => void; hold?: number; /** Wait this long first (the post-match screen's own beats come first). */ delay?: number;
+export function AchievementToasts({ items, onDone, hold = 2400, delay = 0, star, tapCloses = false }: { /** One tap closes the lot (away from a match, where they sit over a page you are using); after a match a tap brings the next. */ tapCloses?: boolean; items: { label: string; description: string }[]; onDone: () => void; hold?: number; /** Wait this long first (the post-match screen's own beats come first). */ delay?: number;
   /** The star rating before and after these achievements: a bar fills on the first card. */ star?: { from: StarStep; to: StarStep } }) {
   const [k, setK] = useState(delay > 0 ? -1 : 0);
   const a = items[k];
@@ -273,9 +273,11 @@ export function AchievementToasts({ items, onDone, hold = 2400, delay = 0, star 
   if (k < 0 || !a) return null;
   return (
     // Low on the screen: at the top it covered the post-match score (playtest, 3 Nov 2026).
-    <div className="fixed inset-x-0 bottom-[104px] z-[95] flex justify-center px-6" onClick={() => setK((n) => n + 1)} role="status" aria-live="polite">
+    // Only the card takes a tap: the strip around it used to be a full-width sheet over the page,
+    // so a tab beside or under it could not be pressed (Everything Left Y10).
+    <div className="pointer-events-none fixed inset-x-0 bottom-[104px] z-[95] flex justify-center px-6" role="status" aria-live="polite">
       <AchStyles />
-      <div key={k} className="kit-slam relative w-full max-w-[320px] overflow-hidden rounded-2xl px-4 pb-3 pt-2.5 text-center text-white" style={{ background: "linear-gradient(180deg, #3b2a06, #0b1220)", boxShadow: "inset 0 0 0 2px rgba(251,191,36,.85), 0 0 30px rgba(251,191,36,.35), 0 18px 40px -10px rgba(0,0,0,.9)" }}>
+      <div key={k} data-ach-card onClick={() => setK((n) => (tapCloses ? items.length : n + 1))} className="kit-slam pointer-events-auto relative w-full max-w-[320px] overflow-hidden rounded-2xl px-4 pb-3 pt-2.5 text-center text-white" style={{ background: "linear-gradient(180deg, #3b2a06, #0b1220)", boxShadow: "inset 0 0 0 2px rgba(251,191,36,.85), 0 0 30px rgba(251,191,36,.35), 0 18px 40px -10px rgba(0,0,0,.9)" }}>
         <Burst trigger={k + 1} colors={GOLD} count={20} round />
         <div className="text-[10px] font-black uppercase tracking-[0.24em] text-amber-300">Achievement{items.length > 1 ? ` ${k + 1} of ${items.length}` : ""}</div>
         {ACH_LABELS.has(a.label)
