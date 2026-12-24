@@ -68,7 +68,7 @@ function useCardPicture(career: CareerState): { o: CareerOverviewData; made: Mad
 export function CareerCardPicture({ career, width = CARD_W }: { career: CareerState; width?: number }) {
   const { o, made } = useCardPicture(career);
   return (
-    <div style={{ width, aspectRatio: `${CARD_W} / ${CARD_H}`, background: "#05080f", boxShadow: "0 0 0 1px rgba(255,255,255,.15)" }} data-card-picture={made.kind}>
+    <div style={{ width, maxWidth: "100%", aspectRatio: `${CARD_W} / ${CARD_H}`, background: "#05080f", boxShadow: "0 0 0 1px rgba(255,255,255,.15)" }} data-card-picture={made.kind}>
       {made.kind === "ready"
         // eslint-disable-next-line @next/next/no-img-element
         ? <img src={made.url} alt={`${o.name}: the career card`} style={{ display: "block", width: "100%", height: "100%" }} />

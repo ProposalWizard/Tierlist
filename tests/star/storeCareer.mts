@@ -157,5 +157,17 @@ check(applyStoreState(bare, st).money === bare.money, "round trip keeps money");
   check(loadCareer("store-test")?.coins === 250, "Coins survive save → load");
 }
 
+// ── Celebrations are sold only while they play (Everything Left V18) ──────
+{
+  const celeb = findItem("celeb-knee-slide")!;
+  const band = findItem("headband-white")!;
+  const none = { ...base, ownedAccessories: [] } as CareerState;
+  const has = { ...base, ownedAccessories: ["celeb-knee-slide"] } as CareerState;
+  check(!shownInCareer(celeb, none, false), "part off: a celebration you do not own is not for sale");
+  check(shownInCareer(celeb, has, false), "part off: one you own still shows");
+  check(shownInCareer(celeb, none, true), "part on: for sale again");
+  check(shownInCareer(band, none, false), "part off: other accessories are still sold");
+}
+
 if (problems.length) { console.error("storeCareer FAILED:\n  " + problems.join("\n  ")); process.exit(1); }
 console.log("storeCareer: all passed");

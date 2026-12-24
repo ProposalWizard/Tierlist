@@ -20,6 +20,7 @@
  * value to the new one with a floating "+4" (or a red "−2") — see useSeen.
  */
 import type React from "react";
+import { lifeInCareer } from "@/lib/star/life/flag";
 import type { CareerState } from "@/lib/star/types";
 import type { RelationshipKind } from "./RelationshipMinigame";
 import { actionsLeft } from "@/lib/star/week";
@@ -130,8 +131,9 @@ export default function RelationsPage({ career, onPlayRelationshipGame, onOpen }
         <PlainRow icon="🤝" name={activeDeals.length ? `Sponsors · ${activeDeals.length} deal${activeDeals.length === 1 ? "" : "s"}` : "Sponsors"} tone={CARD_TONE.sponsors} help={HELP.sponsors} onClick={() => onOpen("sponsors")} dot={offers > 0} />
         {/* Your own happiness has no row and no game (Mikey, 5 Oct 2026): it
             is the average of boss, team and fans, shown in the top bar. */}
-        {/* A partner slot (blacked out when single) */}
-        <PartnerRow gf={gf} />
+        {/* A partner slot (blacked out when single). Only a story can bring a partner,
+            so with the life stories off an empty slot could never fill: no row. */}
+        {(gf || lifeInCareer()) && <PartnerRow gf={gf} />}
         {/* Standing: reputation + fame, the same row */}
         <PlainRow icon="🌐" name="Reputation" value={career.reputation} tone="#38bdf8" help={HELP.reputation} onClick={() => onOpen("reputation")} />
         <PlainRow icon="✨" name="Fame" value={Math.min(100, fameOf(career))} shown={fameOf(career)} tone="#d946ef" help={HELP.fame} />

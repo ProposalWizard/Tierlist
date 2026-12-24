@@ -152,6 +152,7 @@ import DashboardShell, { type NavTab } from "@/components/star/DashboardShell";
 import DashboardStats from "@/components/star/DashboardStats";
 // Swipe home screens — Stats · Home · Training (v0.15 item 34).
 import MainBar from "@/components/star/MainBar";
+import { reportBlankScreen } from "@/lib/star/blankScreen";
 import SwipeBack from "@/components/star/SwipeBack";
 import SwipePages from "@/components/star/SwipePages";
 import HomeHub, { daysToNext } from "@/components/star/HomeHub";
@@ -3814,6 +3815,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       || (phase === "retirement" && !retirementCheck(career).mustRetire)
       || (phase === "final-season" && !retirementCheck(career).finalSeasonNext);
     if (missing) {
+      reportBlankScreen(phase, career);
       setActiveNav(null);
       setPhase("dashboard");
     }
@@ -5889,7 +5891,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         </button>
       )}
       {offMatchAch && offMatchAch.items.length > 0 && (
-        <AchievementToasts items={offMatchAch.items} star={offMatchAch.star} hold={3200} onDone={() => setOffMatchAch(null)} />
+        <AchievementToasts items={offMatchAch.items} star={offMatchAch.star} hold={3200} tapCloses onDone={() => setOffMatchAch(null)} />
       )}
       {ratingChange && (
         <div className="mb-2 bg-emerald-500 border border-emerald-300 rounded-lg p-2 text-center text-black font-black text-xs animate-pulse">
