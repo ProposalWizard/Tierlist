@@ -1,0 +1,143 @@
+[
+ {
+  "t": "Turn on what is already built",
+  "why": "17 finished features sit behind one switch that no player has on. This is the biggest win for the least work.",
+  "ids": [
+   "W26",
+   "W8",
+   "W9",
+   "W10",
+   "W11",
+   "W12",
+   "W13",
+   "W25",
+   "W14",
+   "O1",
+   "W15",
+   "W16",
+   "W20",
+   "W21",
+   "W22",
+   "W24",
+   "W19",
+   "W23",
+   "O13",
+   "W7",
+   "O44"
+  ]
+ },
+ {
+  "t": "Make the match feel better",
+  "why": "Nine newer versions of match feel are built and set to Old. Each needs one feel test from you.",
+  "ids": [
+   "Z7",
+   "V2",
+   "W17",
+   "W18"
+  ]
+ },
+ {
+  "t": "Money, training and pace",
+  "why": "You ruled that training takes years and there is one of each item. This step sets the numbers.",
+  "ids": [
+   "V31",
+   "V4",
+   "V11",
+   "V17",
+   "V14",
+   "O31",
+   "O18",
+   "O19",
+   "O25",
+   "U6",
+   "T13",
+   "V19",
+   "O37",
+   "V9",
+   "R3"
+  ]
+ },
+ {
+  "t": "Open up the 3D world",
+  "why": "In your order: garden levels, stories, then the drive. The faults that blocked it are in this round.",
+  "ids": [
+   "T5",
+   "T15",
+   "T25",
+   "T29",
+   "T31",
+   "T1",
+   "T2",
+   "U4",
+   "U10",
+   "U18",
+   "T19"
+  ]
+ },
+ {
+  "t": "After a match and the end of a season",
+  "why": "Small changes that give a player a reason to press Next.",
+  "ids": [
+   "N2",
+   "N3",
+   "N4",
+   "N6",
+   "O15",
+   "O47",
+   "P4",
+   "P7",
+   "P12",
+   "P14",
+   "Q1",
+   "Q6",
+   "R6",
+   "R9",
+   "V25"
+  ]
+ },
+ {
+  "t": "Clear out what nobody uses",
+  "why": "Nothing here reaches a player. Fewer old files means fewer strange bugs. Nothing is deleted until you say yes.",
+  "ids": [
+   "Z1",
+   "W28",
+   "Z3",
+   "Z4",
+   "Z5",
+   "Z8",
+   "O43",
+   "Z9",
+   "Z12",
+   "Z13",
+   "Z14",
+   "O5",
+   "O26",
+   "O29",
+   "X7",
+   "X10"
+  ]
+ },
+ {
+  "t": "Get ready for players",
+  "why": "The website, the words and the last look sweep before launch.",
+  "ids": [
+   "X37",
+   "X19",
+   "X26",
+   "X1",
+   "X12",
+   "X30",
+   "X32",
+   "O32",
+   "V23",
+   "X29",
+   "X34",
+   "X35",
+   "W1",
+   "W2",
+   "X5",
+   "X8",
+   "X15"
+  ]
+ }
+]

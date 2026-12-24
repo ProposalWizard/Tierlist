@@ -1,0 +1,329 @@
+N1|T|Play one win and one loss. Cut any row on the full-time card you never read.
+N2|C|Cap it at three screens between full time and Home. The rest wait as badges on the phone.
+N3|C|Shorten it to your club, your division and the three biggest deals. A "See all" row holds the rest.
+N4|C|Base the wage on your season. Keep the card game as a small bonus on top.
+N5|T|Measured in the robot careers below. Change it only if the number looks wrong to you.
+N6|C|Show the armband rule on Relations as a progress line, so you can see how close you are.
+N7|P|Goes last in your 28 Nov switch-on order. Nothing to do until stories are on.
+N8|T|Measured below: what Star Man adds to each bar.
+O1|C|The Goals tab waits on Leo's switch. Decide it with W14.
+O2|D|Works.
+O3|T|Checked in the audit below.
+O4|M|Same check as O3.
+O5|C|Keep the Stats version. Delete the test page copy.
+O6|D|Works. Q11 covers what happens when it ends.
+O7|D|67 is enough for launch. Add more with stories.
+O8|T|Audit below lists the ones nobody can earn today.
+O10|D|Works. Y2 is the one fault found on it.
+O11|F|Same job as Y11.
+O12|D|Works. All apps open.
+O13|C|Decide the parts one by one in W8 to W25.
+O14|P|Only worth a full read once football Twitter (W20) is decided.
+O15|C|Write 4 new versions of each fixed weekly line, so nothing repeats inside a month.
+O16|F|Check that every cup tie is listed.
+O17|P|The fixtures app does the job. A calendar can come with stories.
+O18|C|You asked for training to take years. It belongs in the pacing pass with V4.
+O19|C|Same pacing pass as V4.
+O20|T|Play each of the five at levels 1, 15 and 30.
+O21|T|Mikey's three small games. One play each.
+O22|F|Hide the row while stories are off. It comes back with them.
+O23|T|Play all six once. Mark fun, fine or cut.
+O25|C|Rest rarely matters today. Decide it in the pacing pass.
+O26|C|Drop the 22 old dilemmas. The life stories replace them.
+O27|P|Stories stay off until you say they are perfect.
+O28|M|Decided by O26.
+O29|C|Pick: drop. The story press room does this better.
+O30|P|No haggling stands. New sponsor types come after launch.
+O31|C|One of each item, as you ruled. Needs the new price list first (V11).
+O32|C|Pick: keep it, but call it "banned boots", not "black market". Safer for app stores.
+O33|D|Settled. The menu shop is the shop; the 3D shop is for looking.
+O34|T|Open each of the seven aisles once.
+O35|D|Works. O36 fixes its one bad tab.
+O36|F|Hide the Boots tab that only sends you somewhere else.
+O37|C|Fill the ten big rewards first: levels 10, 20, 30 up to 100. I can draft them.
+O38|D|You ruled this: 18 and over, computer only.
+O39|T|Play each game once with plenty of money.
+O40|P|Too big for launch. Hide it until rebuilt, or leave it as a late-career extra.
+O41|M|Part of O40.
+O42|D|Works.
+O43|C|Three rows can go. See Z8.
+O44|C|Give it to players. They like watching their own goals and it is built.
+O45|P|Belongs with the training compound (T16).
+O46|P|Only matters once stories use the clock.
+O47|C|Add a best streak. Smallest thing that gives a reason to come back.
+P1|T|Robot check below: final tables over many seasons.
+P2|D|Built, tested on every round. The two extra midweek games are a known limit.
+P3|T|Clash check below.
+P4|C|Pick: add a little fame, so winning it feels like something.
+P5|D|Works.
+P6|T|Look at it once on a phone.
+P7|C|Pick: remove the Conference League name. Building it is a big job for small gain.
+P8|D|Works.
+P9|T|Watch for a pause after full time on a slow phone.
+P10|M|Same as V29. It works; the roadmap line is out of date.
+P11|T|Measured below.
+P12|C|Pick: switch it on for launch after one full test. It is built and players expect a World Cup.
+P13|D|Rules are built and tested.
+P14|C|One "what changed this summer" card. It answers P14 and Q10 together.
+P15|T|Play one derby.
+Q1|C|Make the button pulse when the season is over. New players miss it.
+Q2|M|Same as W13.
+Q3|D|Works in 3D and drawn.
+Q4|M|Same as W15.
+Q5|D|Works.
+Q6|C|Pick one missing piece: a transfer request. It is what players ask for first.
+Q7|D|Works. Y1 fixes the numbers.
+Q8|P|Fine as it is.
+Q9|F|Add one plain sentence that says why you must leave.
+Q10|M|Built with P14, one card.
+Q11|F|The worst fault in this half: a career can reach a dead end.
+R1|D|Fair and simple. Leave it.
+R2|T|Robot check below.
+R3|C|The real problem of the late game. Needs its own plan: one new thing each season from 5 to 19.
+R4|T|Robot money chart below.
+R5|F|Make it say clearly that next season is the last, and why.
+R6|C|Pick: allow early retirement from age 33. Keep season 20 as the limit.
+R7|D|Works. Y17 fixes the card.
+R8|M|Same card as Y17.
+R9|C|Add "beat your last career" targets to the new career screen.
+S1|P|Your rule: cut scenes come last.
+S2|P|Last. First three to wire: debut, promoted, trophy.
+S3|P|Last.
+S4|P|Last. The current signing is good.
+S5|P|Last.
+S6|P|Last.
+S7|P|Last.
+S8|P|Last, but the best first one: nothing marks your debut today.
+S9|P|Last.
+S10|P|Last.
+S11|P|Follows O29.
+S12|P|Drop when we get there.
+S13|P|Last.
+S14|P|Waits on injuries.
+S15|P|Drop. The office scene does this.
+S16|P|Last.
+S17|P|Waits on Q6.
+S18|P|Last.
+S19|P|Drop. The current farewell is good.
+S20|P|Drop. There are no mentors.
+S21|P|Last. Needs its own short story.
+S22|P|Comes with stories.
+S23|P|Comes with stories.
+S24|P|Last.
+S25|P|Last.
+S26|P|Comes with the drive.
+S27|P|Comes with stories.
+S28|D|Leave all four as they are.
+S29|M|Same as W8.
+S30|P|Marketing only.
+S31|T|Audit below: can the vote ceremony be reached.
+S32|D|Settled. One edit is saved in the live database.
+T1|C|Call it final and drop the "Prototype" label.
+T2|C|Same: drop the label.
+T3|T|Watch all nine once.
+T4|D|Works. How you get in is U1.
+T5|C|First in your switch-on order. Test on a real phone, then turn on.
+T6|T|Walk each home once. New rooms landed in December.
+T7|D|Works.
+T8|D|Settled: look in 3D, buy in the menu.
+T9|P|Good enough for launch.
+T10|T|Check a few cuts.
+T11|M|Same as O38.
+T12|T|Mark each drill keep or cut.
+T13|C|Pick: small slow gains you keep. You said training should take years.
+T14|M|Same as T13.
+T15|C|Third in your switch-on order. Faults U24 and U25 are being fixed first.
+T16|M|Goes with T15.
+T17|P|Finish after launch.
+T18|P|Comes with stories.
+T19|C|Pick: keep it off for launch, call it Beta in Settings.
+T21|P|Marketing only.
+T22|T|Tap five rewards.
+T23|D|Works.
+T24|D|Works. Big upgrade landed in December, not yet live.
+T25|C|Say yes to putting the new hair and heads in the pool.
+T26|P|Not needed for launch.
+T27|D|Stays off. Y5 and Y16 remove the last two photo faces.
+T28|P|Comes with stories.
+T29|C|Draw the 20 flags players will meet most. Leave the rest as bands.
+T30|T|One scan of the clips page.
+T31|C|December put one look everywhere. Look at it once and say final.
+T32|S|Needs two cheap phones, five minutes each.
+T33|F|Garden buttons (U27) and drive Back (U25) fill the two gaps.
+T34|P|Sizes are guarded by the build.
+T35|D|Settled by a test.
+T36|D|The database change has been run. The recorder is live.
+T37|P|Drop both idea cards.
+T38|T|Audit below lists every test page with keep or delete.
+T39|M|Same list as T38.
+T40|F|Being checked in every walk-around place.
+U1|D|You ruled this: the garden comes free through a story near the end of season 1.
+U2|D|Follows U1. The price goes when the story arrives.
+U3|D|Works.
+U4|C|Make Back say and go to where you came from.
+U5|D|Works.
+U6|C|Pick: every drill grows its skill a little.
+U7|F|Allow it, but no rewards when you are out of energy or actions.
+U8|D|Works.
+U9|D|Works.
+U10|C|Pick: stay where you were. Today it drops you in the house.
+U11|F|Add the "Go to the match" clock to the casino, street and barber.
+U12|F|Same job as U30: nothing should pretend to work.
+U13|M|Same as T5.
+U14|M|Same as T6.
+U15|T|Use each thing once.
+U16|D|Works.
+U17|D|Works.
+U18|C|Make the two doors say they open the menu shop.
+U19|D|Works.
+U20|F|Being checked: the right shelf opens.
+U22|M|Same as T13.
+U23|M|Same as T15.
+U24|F|Drills get a way in from the compound.
+U25|F|A Back button when the drive's 3D fails.
+U26|D|Works.
+U27|F|Plain buttons for every door when 3D fails.
+U28|S|Needs an old phone.
+U29|T|Watch each of the six once.
+U30|F|Doors that do nothing lose their prompt.
+U31|F|Handbook lines corrected.
+V1|D|Built to your 28 Nov plan.
+V2|C|Pick the headers and volleys feel on the test page. That is still waiting on you.
+V3|T|Ten matches: which skills can you feel.
+V4|C|You said 99 should take years. Today's pace is measured below.
+V5|T|Measured below.
+V6|T|Measured below.
+V7|D|The points table is live. Its idea list can wait.
+V8|M|Same as O37.
+V9|C|Put them at levels 40, 70 and 100.
+V10|D|Works.
+V11|C|Money chart below. This sets the new price list.
+V12|D|Works.
+V13|T|Five matches with the best boot, five without.
+V14|C|One of each item, as you ruled. Each group then needs one use besides fame.
+V15|P|Pictures are good enough for launch.
+V16|M|Follows T15.
+V17|C|Prices in weeks of wage are measured below.
+V18|F|Stop selling a celebration that never plays.
+V19|C|Playing well should raise fame too. Today it does not.
+V20|P|Goes with the Owner app.
+V21|M|Same chart as V11.
+V22|T|Audit below: can anyone reach it.
+V23|C|Pick: sell nothing at launch.
+V24|M|Same as O7.
+V25|C|Give each league its own records. A League Two player can chase something real.
+V26|D|Works.
+V27|D|Works. The choice cards are in.
+V28|M|Same as N6.
+V29|D|Works.
+V30|M|Same as T13 and N7.
+V31|C|The pacing pass. The biggest single job left in this half.
+V32|F|Choose your run-up from the Locker as well.
+V33|D|Works.
+W1|C|December did most of it. Set-up and the trial are the last two.
+W2|C|Every Back goes where you came from. One sweep, about 60 screens.
+W3|D|Built. Needs a real slow phone to prove.
+W4|T|Try it once.
+W5|T|One look at the loading page.
+W6|T|Read them once in a new career.
+W7|C|Decide the parts below, not the whole switch.
+W8|C|Pick: ON. You sell celebrations, so they must play.
+W9|C|Pick: ON. Late-goal drama, no new screen.
+W10|C|Pick: ON. It is only a speed fix.
+W11|C|Pick: ON. It is only a speed fix.
+W12|C|Pick: ON. One poll a month.
+W13|C|Pick: ON, with a clear Skip.
+W14|C|Pick: ON. Players want their goals kept.
+W15|C|Pick: ON when 3D works, the plain page when not.
+W16|C|Pick: ON. Goals move properly.
+W17|C|Pick: LATER. It changes how the ball moves, so test it alone.
+W18|C|Pick: LATER. It touches the keeper, so test it alone.
+W19|C|Pick by ear. Listen to one goal in each voice.
+W20|C|Pick: ON after a language check. Real-feeling accounts post rough words.
+W21|C|Pick: ON if it is smooth on a slow phone.
+W22|C|Pick: ON with W21.
+W23|C|Follows W19.
+W24|C|Pick: 3D for everyone and remove the picker.
+W25|C|Pick: ON with W13.
+W26|C|Pick: ON first. These are bug fixes players are missing.
+W28|C|Delete the frozen copies at launch.
+W29|F|Leave a note each time the blank-screen guard fires.
+X1|C|Pick a, b or c on the test page. Waiting on you.
+X2|P|Paused by Mikey.
+X3|D|Proven: the live page shows "paused".
+X5|C|Turn the New look on once you have played one Daily Draft.
+X6|F|Real fault found and fixed: one tap makes one room.
+X7|C|Pick: delete it.
+X8|C|Follows X5.
+X9|D|Works.
+X10|C|Pick: remove from the menu until someone wants it.
+X12|C|Needs a name and a start date. Zero matches played so far.
+X14|T|Sign up once with a new account.
+X15|C|Only needed for paid adverts. Leave off.
+X16|D|Settled. Tables exist, the mode is "live".
+X17|D|Works.
+X18|S|Five Discord settings are missing in Vercel.
+X19|C|Three weeks of work has no patch notes.
+X20|D|Settled. Both keys are set.
+X21|D|Used every day.
+X22|T|Audit below.
+X23|M|Same list as X22.
+X24|S|One key missing. You have no player numbers until it is set.
+X25|S|One project to create. You cannot see crashes until it exists.
+X26|C|Checked against the live database. Two small tables are missing: playtest recordings and advert campaigns. Say yes and I add both.
+X27|D|Proven. One backup every night, last night's included.
+X28|P|Follows the phone app decision (X29).
+X29|C|Pick: website first, app after launch.
+X30|C|One share picture for a career link. It is free advertising.
+X31|D|Settled. Limits are live.
+X32|C|One paragraph about the casino. A draft is coming.
+X33|F|Add missing credits.
+X34|C|Ask once on the first run.
+X35|C|One pass: text size, contrast, one-hand reach.
+X37|C|Pick: build it. A report with the save attached saves days of guessing.
+X38|D|Nothing to do.
+Y1|F|One wage number everywhere in the talks.
+Y2|F|Show the final's score and the winner.
+Y3|F|Promoted clubs say so.
+Y4|F|Prove it with a real season.
+Y5|F|Drawn heads on the invite.
+Y6|F|Every tap moves the talk on.
+Y7|F|Half-time shows the right minute.
+Y8|F|Tap Fame or Rep to see what it means.
+Y9|P|Only on a test page. Fix it when cut scenes start.
+Y10|F|A tap closes the pop-up.
+Y11|F|Find out why no score pop-up shows.
+Y12|F|Bring man of the match back.
+Y13|D|Proven: the live page works.
+Y14|F|Same picture size as Boots.
+Y15|F|Make the eye button work in the gym.
+Y16|F|Drawn head on the marker.
+Y17|F|The share card fits the phone.
+Y18|F|Move the camera on upright phones.
+Y19|F|The second screen says Step 2 of 2.
+Y20|F|A solid bottom bar.
+Y21|F|The notice says what is true.
+Z1|C|Remove at launch. It is a safety copy nobody uses.
+Z2|D|Keep. Old saves need it.
+Z3|C|Remove. No new career can reach it.
+Z4|C|Remove.
+Z5|C|Remove. The audit lists the files.
+Z6|M|Same clean-up as Z3 and Z4.
+Z7|C|The big one: nine ways the match could feel better, all set to Old. Try them one at a time.
+Z8|C|Remove the three rows. New has won.
+Z9|C|Remove. Stats has the cabinet.
+Z10|D|Works.
+Z11|D|Already gone.
+Z12|C|Remove.
+Z13|C|Remove.
+Z14|C|Remove.
+Z15|P|Old tierlist side. Not now.
+Z16|P|Not for launch.
+Z17|P|Not for launch.
+Z18|P|Not for launch.
+Z19|P|Not for launch.
+Z20|P|Not for launch.
+Z21|P|Not for launch.
+Z22|P|Not for launch.
+Z23|P|Good quick mode for later. The data is ready.
+Z24|P|Old tierlist side. Not now.
