@@ -2662,5 +2662,29 @@
   "bytes": 553508,
   "sha256": "11e076faf3f561eb",
   "ok": true
+ },
+ "board/b-now-av26.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-now-av26-2bc3e7.mp4",
+  "bytes": 7521268,
+  "sha256": "25c2890d7fc2bf4f",
+  "ok": true
+ },
+ "board/b-now-rm17.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-now-rm17-6b7ce9.mp4",
+  "bytes": 8564986,
+  "sha256": "61a34d7824a30bbe",
+  "ok": true
+ },
+ "thumbnails/board/b-now-av26.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-now-av26-11cc04.jpg",
+  "bytes": 533561,
+  "sha256": "a3d0b622f210299c",
+  "ok": true
+ },
+ "thumbnails/board/b-now-rm17.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-now-rm17-cc407a.jpg",
+  "bytes": 445510,
+  "sha256": "083bc2df63519622",
+  "ok": true
  }
 }

@@ -62,7 +62,13 @@ else:
             if p.get('sockBot'):sk&=yy<p['sockBot']*W/1500                                          # boots start here
             sk=cv2.morphologyEx(sk.astype(np.uint8),cv2.MORPH_OPEN,np.ones((9,9)))>0
             _,L,ss,_=cv2.connectedComponentsWithStats(sk.astype(np.uint8));sk&=~np.isin(L,[t for t in range(1,len(ss)) if ss[t,4]<.04*ss[1:,4].max()])        # no loose specks on boots
-            if p.get('sockpoly'):t=np.zeros((H,W),np.uint8);[cv2.fillPoly(t,[(np.array(g)*W/1500).astype(int)],1) for g in p['sockpoly']];sk=t>0;oth&=~D(sk,3);me=me|sk       # exact sock shapes, people.jpg px
+            if p.get('sockpoly'):t=np.zeros((H,W),np.uint8);[cv2.fillPoly(t,[(np.array(g)*W/1500).astype(int)],1) for g in p['sockpoly']];sk=t>0
+            if p.get('sockhue'):                                                               # [lo,hi]: old sock colour (OpenCV hue): the shape grows to the true edge of the sock wherever that colour shows
+                hv=cv2.cvtColor(gb(up,.8).astype(np.uint8),cv2.COLOR_BGR2HSV);hu=(hv[...,0]>=p['sockhue'][0])&(hv[...,0]<=p['sockhue'][1])&(hv[...,1]>38);u=W/1500
+                for g in p['sockpoly']:
+                    t=np.zeros((H,W),np.uint8);cv2.fillPoly(t,[(np.array(g)*u).astype(int)],1);ys=np.array(g)[:,1];r=D(t,int(16*u)|1)&(t==0)&(yy>(ys.min()+2)*u)&(yy<(ys.max()-3)*u)
+                    wt=(hv[...,1]<60)&(hv[...,2]>110)&D(t,int(8*u)|1)&(yy<(ys.max()-14)*u);z=(((r&(hu|wt)&~D(oth,3))|(t>0))*np.uint8(1));z=cv2.morphologyEx(cv2.morphologyEx(z,cv2.MORPH_CLOSE,np.ones((7,7),np.uint8)),cv2.MORPH_OPEN,np.ones((5,5),np.uint8));sk|=(z>0)&~skin|(t>0)
+            oth&=~D(sk,3);me=me|sk       # exact sock shapes, people.jpg px
             if sk.sum()>500:
                 kz=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(int(.2*f[2])|1,)*2);gs=cv2.morphologyEx(gg,cv2.MORPH_CLOSE if np.median(gg[sk])>105 else cv2.MORPH_OPEN,kz)
                 lbf=cv2.cvtColor(cv2.GaussianBlur(up,(0,0),1.2),cv2.COLOR_BGR2LAB).astype(np.float32);mc=np.median(lbf[sk],0);sg=.055*f[2]
@@ -77,7 +83,10 @@ else:
         use&=~oth;al=gb(use,1.1);al[oth]=0;al*=(D(use,3));R=np.clip(cur*(1-al[...,None])+V*al[...,None],0,255).astype(np.uint8)
         for pg,c,*an in p.get('tint',[]):                                                          # [[polygon in people.jpg px],[b,g,r]]: his old light shorts seen past somebody: same folds, new colour
             t=np.zeros((H,W),np.uint8);cv2.fillPoly(t,[(np.array(pg)*W/1500).astype(int)],1);li=lambda z:(z.min(2)>95)&(z.max(2)-z.min(2)<60)
-            uf=gb(up,1.2).astype(np.float32);u2=gb(R,1.2).astype(np.float32);q=li(uf);uf=np.where(q[...,None],uf,u2);hy=cv2.cvtColor(gb(R,1.5).astype(np.uint8),cv2.COLOR_BGR2HSV);t=(t>0)&(q|li(u2)|bool(an and an[0]!='y')) if not (an and an[0]=='y') else (t>0)&(hy[...,0]>20)&(hy[...,0]<46)&(hy[...,1]>90)&(hy[...,2]>70);t=cv2.morphologyEx(D(t,5).astype(np.uint8),cv2.MORPH_OPEN,np.ones((5,5)))>0
+            uf=gb(up,1.2).astype(np.float32);u2=gb(R,1.2).astype(np.float32);q=li(uf);uf=np.where(q[...,None],uf,u2);hy=cv2.cvtColor(gb(R,1.5).astype(np.uint8),cv2.COLOR_BGR2HSV);t=(t>0)&(q|li(u2)|bool(an and an[0]!='y')) if not (an and an[0]=='y') else (t>0)&(hy[...,0]>20)&(hy[...,0]<46)&(hy[...,1]>90)&(hy[...,2]>70);
+            if an and an[0]=='h':t0=np.zeros((H,W),np.uint8);cv2.fillPoly(t0,[(np.array(pg)*W/1500).astype(int)],1);t=(t0>0)&(hy[...,0]>=an[1])&(hy[...,0]<=an[2])&(hy[...,1]>60)&~D(oth,3)       # [poly,colour,'h',lo,hi]: every bit of the old kit colour in there
+            if not np.any(t):print('tint: nothing found',k);continue
+            t=cv2.morphologyEx(D(t,5).astype(np.uint8),cv2.MORPH_OPEN,np.ones((5,5)))>0
             if an and an[0]=='f':uf=gb(np.where(t[...,None],uf,uf[t].mean(0)),14)                       # smooth cloth, no old stripes
             L=uf.mean(2);L=np.clip(L/np.percentile(L[t],85),.4,1.1)[...,None];tw=gb(t,1.2)[...,None];R=np.clip(R*(1-tw)+L*np.array(c,np.float32)*tw,0,255).astype(np.uint8);oth&=~D(t,9);me|=D(t,9)
         df=np.abs(R.astype(int)-cur).max(2)>2;out=(df&~grow&~me).sum();on=(df&oth).sum();print(f'{k}: changed {df.sum()} px, outside his outline {out}, on other players {on}')
