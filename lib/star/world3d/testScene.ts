@@ -1335,7 +1335,7 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
     if (camPin) { camera.position.set(camPin.cam[0], camPin.cam[1], camPin.cam[2]); camera.lookAt(camPin.look[0], camPin.look[1], camPin.look[2]); return; }
     if (arriveCam()) return;
     // a home gym's arrival shot: held until you move (then camera D eases from here, no cut)
-    if (introShot && (you.speed > 0.05 || gym?.shot())) introShot = null;
+    if (introShot && (view.first || you.speed > 0.05 || gym?.shot())) introShot = null; // (first person: straight to his eyes, or the eye button did nothing until he walked)
     if (introShot) {
       camPos.set(introShot.cam[0], introShot.cam[1], introShot.cam[2]); camLook.set(introShot.look[0], introShot.look[1], introShot.look[2]);
       first = false; camYaw = you.yaw + Math.PI;
