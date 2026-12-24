@@ -12,6 +12,13 @@ for a,b,q in T.get('give',[]):
         if j<0 or j==b:continue
         t=A[j][s].copy();A[j][s]=0
         if b>=0:A[b][s]|=t
+for i in range(n):                                                                       # hair the dots missed: his head piece, where nobody else is
+    h=cv2.imread(f'mask/{i}_head.png',0)
+    if h is not None:
+        z=h>127
+        for j in range(n):
+            if j!=i:z&=A[j]==0
+        A[i][z]=1
 g=up.astype(np.float32)/255;r=(17,17);B=lambda z:cv2.boxFilter(z,-1,r);mg=B(g);va=B(g*g)-mg*mg+.0008
 best=np.full((H,W),.5,np.float32);lab=np.full((H,W),-1,np.int16)
 for i in range(n):
