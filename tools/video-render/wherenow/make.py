@@ -25,6 +25,7 @@ R='/home/user/Tierlist/';F=lambda s:ImageFont.truetype(R+'.recordings/fonts/Popp
 y,x=np.mgrid[0:H,0:W].astype(float);u=y/H;st=(((x+y*.62)//120)%2==0)[...,None];im=Image.fromarray(np.clip(np.stack([6+0*u,34*(1-u)+10,130*(1-u)+38],-1)+st*np.stack([4*(1-u),16*(1-u),46*(1-u)],-1),0,255).astype('uint8')).convert('RGBA')
 idx={p['k']:p['i'] for p in PL};fin=cv2.imread('final.png');img=up.copy();M=np.zeros((Hh,Ww),np.uint8)
 for k in men:M|=rd(f'{idx[k]}_all').astype(np.uint8)
+for q in Q.get('add',[]):cv2.fillPoly(M,[(np.array(q)*Ww/1500).astype(np.int32)],1)            # a pennant they hold, people.jpg pixels
 M=cv2.morphologyEx(M,cv2.MORPH_CLOSE,np.ones((13,13)))
 if hk:
     cx=int(A[idx[hk]]['joints'][0][0]) if not Q.get('split') else int(Q['split']*Ww/1500);me=rd(f'{hk}_all');h=me.copy();h[:,:cx]=False;img[h]=fin[h];M|=h.astype(np.uint8)

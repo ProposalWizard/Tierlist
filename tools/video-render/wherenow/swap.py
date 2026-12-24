@@ -44,16 +44,23 @@ else:
         head=rd(i,'head');hd=cv2.morphologyEx(head.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((15,15)))>0;f=A[i]['face'];yy=np.arange(H)[:,None]
         d=np.zeros((H,W),bool);d[sl]=np.abs(gb(N,2)-gb(u,2)).sum(2)>42                      # what the edit really changed
         grow=D(me,p.get('grow',21))&~oth;use=np.zeros((H,W),bool);use[sl]=True;use&=me|(grow&D(d,5))
-        use&=~D(hd,5);use[int(f[1]-.6*f[3]):int(f[1]+.75*f[3]),int(max(f[0]-.35*f[2],0)):int(f[0]+1.35*f[2])]&=False
+        fx=np.s_[int(f[1]+.25*f[3]):int(f[1]+.7*f[3]),int(f[0]+.25*f[2]):int(f[0]+.75*f[2])];lb=cv2.cvtColor(cv2.GaussianBlur(up,(0,0),2),cv2.COLOR_BGR2LAB).astype(np.float32)[...,1:];nsk=np.abs(lb-np.median(lb[fx].reshape(-1,2),0)).max(2)>9
+        ov=np.zeros((H,W),np.uint8);cv2.ellipse(ov,(int(f[0]+f[2]/2),int(f[1]+f[3]*.5)),(int(.6*f[2]),int(.565*f[3])),0,0,360,1,-1);ov=ov>0                # never the face itself
+        hd&=~((yy>f[1]+.45*f[3])&D(d,3)&(D(nsk&d,5))&~ov&~(D(~nsk&hd,3)&(yy<f[1]+.95*f[3])))                                                    # the old collar under the chin goes too
+        use&=~D(hd,3);bx=np.zeros((H,W),bool);bx[int(max(f[1]-.6*f[3],0)):int(f[1]+.75*f[3]),int(max(f[0]-.35*f[2],0)):int(f[0]+1.35*f[2])]=True;bx&=~(D(d,5)&(yy>f[1]+.3*f[3])&~D(head,1));use&=~bx   # hair stays, old shoulder stripes beside it do not
         for b in p.get('keep',[]):use[b[1]:b[3],b[0]:b[2]]=False                              # leave the photo here (hands, pennant)
         # below the crop: shorts/socks recoloured with the photo's own folds
         if p.get('socks') is not None:
-            j=np.array(A[i]['joints']);sk=me&~rd(i,'shoe')&(yy>min(j[13,1],j[14,1])+.1*f[3])
-            hs=cv2.cvtColor(up,cv2.COLOR_BGR2HSV);skin=((hs[...,0]<20)|(hs[...,0]>172))&(hs[...,1]>60)&(hs[...,2]>40);sk&=~(cv2.morphologyEx(skin.astype(np.uint8),cv2.MORPH_OPEN,np.ones((13,13)))>0)
+            j=np.array(A[i]['joints']);sk=me&~(rd(i,'shoe')&(yy>min(j[15,1],j[16,1])-.1*f[3]))&(yy>(p['sockTop']*W/1500 if p.get('sockTop') else min(j[13,1],j[14,1])+.1*f[3]))
+            hs=cv2.cvtColor(up,cv2.COLOR_BGR2HSV);skin=((hs[...,0]<20)|(hs[...,0]>172))&(hs[...,1]>60)&(hs[...,2]>40);so=cv2.morphologyEx((skin&me).astype(np.uint8),cv2.MORPH_OPEN,np.ones((13,13)));_,L,ss,_=cv2.connectedComponentsWithStats(so);sk&=~np.isin(L,[t for t in range(1,len(ss)) if ss[t,4]>4500])   # knees and hands, not the little logos
             if p.get('sockbox'):bb=np.zeros((H,W),bool);[bb.__setitem__(np.s_[b[1]:b[3],b[0]:b[2]],True) for b in p['sockbox']];sk=me&bb
+            for b in p.get('sockadd',[]):q=[int(v*W/1500) for v in b];sk[q[1]:q[3],q[0]:q[2]]|=me[q[1]:q[3],q[0]:q[2]]     # people.jpg pixels: all sock here
             sk=cv2.morphologyEx(sk.astype(np.uint8),cv2.MORPH_OPEN,np.ones((9,9)))>0
             if sk.sum()>500:
                 v=gb(gg,1.2)[sk];c=np.array(p['socks'],np.float32);l=np.clip(v/np.percentile(v,75),.35,1.25)[:,None];V[sk]=np.clip(l*c+(0 if c.max()>60 else 14*l),0,255);use|=sk
+        for b in p.get('wipe',[]):                                                             # people.jpg pixels: paint out an old crest or number with the cloth round it
+            a0,b0,a1,b1=[int(v*W/1500) for v in b];z=np.clip(V[b0:b1,a0:a1],0,255).astype(np.uint8);md=np.median(z.reshape(-1,3),0);q=(np.abs(gb(z,1)-md).max(2)>p.get('wipeT',26)).astype(np.uint8);q=cv2.dilate(q,np.ones((9,9)));q[:2]=q[-2:]=0;q[:,:2]=q[:,-2:]=0
+            V[b0:b1,a0:a1]=cv2.inpaint(z,q,7,cv2.INPAINT_TELEA);t=np.zeros((H,W),bool);t[b0:b1,a0:a1]=True;use|=t&me
         use&=~oth;al=gb(use,1.1);al[oth]=0;al*=(D(use,3));R=np.clip(cur*(1-al[...,None])+V*al[...,None],0,255).astype(np.uint8)
         df=np.abs(R.astype(int)-cur).max(2)>2;out=(df&~grow&~me).sum();on=(df&oth).sum();print(f'{k}: changed {df.sum()} px, outside his outline {out}, on other players {on}')
         cv2.imwrite(f'full/{k}_real.png',R);cv2.imwrite(f'mask/{k}_all.png',((me|(df))*np.uint8(255)));cur=R
