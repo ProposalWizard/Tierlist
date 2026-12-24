@@ -10,6 +10,23 @@ export function reload3d(rebuild: () => void) {
   void import("@/lib/star/three3d/perf").then((m) => { m.dropSharedRenderer(); rebuild(); }).catch(() => rebuild());
 }
 
+/**
+ * "3D could not open on this device", with the way out: Back (where the place has one) and "Tap to reload 3D".
+ * The drive and the training compound show it once their own repairs have given up (U25, Dec 2026: it was a
+ * line of text with no way out).
+ */
+export function No3dCard({ onReload, onBack, backLabel = "Back" }: { onReload: () => void; onBack?: () => void; backLabel?: string }) {
+  return (
+    <div data-no3d style={{ position: "absolute", inset: 0, zIndex: 3, display: "grid", placeContent: "center", justifyItems: "center", gap: 2, padding: 24, textAlign: "center", color: "#cbd5e1", fontWeight: 800, fontSize: 14, background: "#0b0d12" }}>
+      3D could not open on this device.
+      <Reload3dPill onReload={onReload} floating={false} />
+      {onBack && (
+        <button type="button" data-no3d-back onClick={onBack} style={{ marginTop: 10, height: 40, padding: "0 18px", borderRadius: 999, background: "rgba(8,10,16,.78)", color: "#f8fafc", fontWeight: 800, fontSize: 14, border: "1px solid rgba(255,255,255,.2)", cursor: "pointer" }}>&#8249; {backLabel}</button>
+      )}
+    </div>
+  );
+}
+
 export default function Reload3dPill({ onReload, floating = true }: { onReload: () => void; floating?: boolean }) {
   return (
     <button

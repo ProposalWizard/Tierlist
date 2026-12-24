@@ -282,7 +282,7 @@ export default function DriveToTraining({ career, start, onCareer, onGym, onFork
   if (stage === "in") {
     return (
       <div style={{ position: "fixed", inset: 0, zIndex: 40, background: "#0b0d12" }} data-drive-career="in">
-        <Drive3D options={inOpts} onPlacesShown={shown} openMap={openMap} {...(free ? townProps(here) : {})} moving={movingProp} onDone={(r) => { takeEffects(r.effects); if (r.arrive && !(r.skipped && r.arrive === "compound")) { arrived(r.arrive); return; } setArrival({ skipped: r.skipped }); setStage("compound"); }} />
+        <Drive3D options={inOpts} onBack={onBack} backLabel="Training page" onPlacesShown={shown} openMap={openMap} {...(free ? townProps(here) : {})} moving={movingProp} onDone={(r) => { takeEffects(r.effects); if (r.arrive && !(r.skipped && r.arrive === "compound")) { arrived(r.arrive); return; } setArrival({ skipped: r.skipped }); setStage("compound"); }} />
         {clip && <TransitionClip career={career} kind="garden-car" onDone={() => clip()} />}
       </div>
     );
@@ -290,7 +290,7 @@ export default function DriveToTraining({ career, start, onCareer, onGym, onFork
   if (stage === "back") {
     return (
       <div style={{ position: "fixed", inset: 0, zIndex: 40, background: "#0b0d12" }} data-drive-career="back">
-        <Drive3D key={from ?? "compound"} options={backOpts} onPlacesShown={shown} openMap={openMap && from === (startAt ?? null)} {...(free ? townProps(here) : {})} onDone={(r) => { takeEffects(r.effects); if (r.arrive) { arrived(r.arrive); return; } onFork(r.fork ?? "home"); }} />
+        <Drive3D key={from ?? "compound"} options={backOpts} onBack={() => onFork("home")} backLabel="Garden" onPlacesShown={shown} openMap={openMap && from === (startAt ?? null)} {...(free ? townProps(here) : {})} onDone={(r) => { takeEffects(r.effects); if (r.arrive) { arrived(r.arrive); return; } onFork(r.fork ?? "home"); }} />
       </div>
     );
   }
@@ -298,7 +298,7 @@ export default function DriveToTraining({ career, start, onCareer, onGym, onFork
   if (stage === "visit" && visit && visitOpts && visitTown) {
     return (
       <div style={{ position: "fixed", inset: 0, zIndex: 40, background: "#0b0d12" }} data-drive-career="visit" data-drive-town={visit}>
-        <Drive3D key={`v-${visit}-${from ?? "home"}`} options={visitOpts} onPlacesShown={shown} {...townProps(visit)}
+        <Drive3D key={`v-${visit}-${from ?? "home"}`} options={visitOpts} onBack={() => onFork("home")} backLabel="Garden" onPlacesShown={shown} {...townProps(visit)}
           visiting={{ back: homeTown().name, onBack: () => goTown(here) }}
           onDone={(r) => { takeEffects(r.effects); if (r.arrive) { arrived(r.arrive); return; } goTown(here); }} />
       </div>
@@ -361,7 +361,7 @@ export default function DriveToTraining({ career, start, onCareer, onGym, onFork
   }
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 40, background: "#0b0d12" }} data-drive-career="compound">
-      <World3D key={outOf ?? "car"} options={worldOpts} noStatus onGo={(p) => { if (p === "gym") onGym(); else if (p === "reception" || p === "canteen") { setOut(false); setRoom(p); } }} onArrival={(a) => {
+      <World3D key={outOf ?? "car"} options={worldOpts} noStatus onFailBack={onBack} failBackLabel="Training page" onGo={(p) => { if (p === "gym") onGym(); else if (p === "reception" || p === "canteen") { setOut(false); setRoom(p); } }} onArrival={(a) => {
         if (a.phase === "done" || a.phase === "out") setOut(true);
         if (a.phase === "door" && bayClip === "waiting" && arrival && !arrival.skipped) setBayClip("playing");
       }} />
