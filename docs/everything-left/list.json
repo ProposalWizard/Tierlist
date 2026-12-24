@@ -5861,13 +5861,13 @@
     },
     {
      "id": "X43",
-     "name": "Twelve old tests fail",
-     "what": "They failed on the live version too, on 28 Nov.",
+     "name": "Fourteen old tests fail",
+     "what": "All failed before this round too. None broke today.",
      "state": "unknown",
      "check": "Next on my list. Nothing players see.",
      "said": "Found 24 Dec 2026 while checking N to Z.",
      "good": "",
-     "bad": "They failed on the live version too, on 28 Nov.",
+     "bad": "All failed before this round too. None broke today.",
      "first": "Next on my list. Nothing players see."
     },
     {
