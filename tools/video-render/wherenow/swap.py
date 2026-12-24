@@ -78,6 +78,7 @@ else:
         for pg,c,*an in p.get('tint',[]):                                                          # [[polygon in people.jpg px],[b,g,r]]: his old light shorts seen past somebody: same folds, new colour
             t=np.zeros((H,W),np.uint8);cv2.fillPoly(t,[(np.array(pg)*W/1500).astype(int)],1);li=lambda z:(z.min(2)>95)&(z.max(2)-z.min(2)<60)
             uf=gb(up,1.2).astype(np.float32);u2=gb(R,1.2).astype(np.float32);q=li(uf);uf=np.where(q[...,None],uf,u2);hy=cv2.cvtColor(gb(R,1.5).astype(np.uint8),cv2.COLOR_BGR2HSV);t=(t>0)&(q|li(u2)|bool(an and an[0]!='y')) if not (an and an[0]=='y') else (t>0)&(hy[...,0]>20)&(hy[...,0]<46)&(hy[...,1]>90)&(hy[...,2]>70);t=cv2.morphologyEx(D(t,5).astype(np.uint8),cv2.MORPH_OPEN,np.ones((5,5)))>0
+            if an and an[0]=='f':uf=gb(np.where(t[...,None],uf,uf[t].mean(0)),14)                       # smooth cloth, no old stripes
             L=uf.mean(2);L=np.clip(L/np.percentile(L[t],85),.4,1.1)[...,None];tw=gb(t,1.2)[...,None];R=np.clip(R*(1-tw)+L*np.array(c,np.float32)*tw,0,255).astype(np.uint8);oth&=~D(t,9);me|=D(t,9)
         df=np.abs(R.astype(int)-cur).max(2)>2;out=(df&~grow&~me).sum();on=(df&oth).sum();print(f'{k}: changed {df.sum()} px, outside his outline {out}, on other players {on}')
         cv2.imwrite(f'full/{k}_real.png',R);cv2.imwrite(f'mask/{k}_all.png',((me|(df))*np.uint8(255)));cur=R
