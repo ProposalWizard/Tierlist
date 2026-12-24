@@ -66,7 +66,7 @@ else:
             if p.get('sockhue'):                                                               # 'p' = pale yellow on grass; [lo,hi]: old sock colour (OpenCV hue): the shape grows to the true edge of the sock wherever that colour shows
                 hv=cv2.cvtColor(gb(up,.8).astype(np.uint8),cv2.COLOR_BGR2HSV);hu=((hv[...,1]<75)&(hv[...,2]>90))|((hv[...,0]>97)&(hv[...,0]<126)&(hv[...,1]>40)&(hv[...,2]>90)) if p['sockhue']=='w' else hv[...,2]<62 if p['sockhue']=='k' else (hv[...,0]>18)&(hv[...,0]<48)&(hv[...,1]<125)&(hv[...,2]>110) if p['sockhue']=='p' else ((hv[...,0]>=p['sockhue'][0])&(hv[...,0]<=p['sockhue'][1]) if p['sockhue'][0]<=p['sockhue'][1] else (hv[...,0]>=p['sockhue'][0])|(hv[...,0]<=p['sockhue'][1]))&(hv[...,1]>38);u=W/1500
                 for g in p['sockpoly']:
-                    t=np.zeros((H,W),np.uint8);cv2.fillPoly(t,[(np.array(g)*u).astype(int)],1);ys=np.array(g)[:,1];r=D(t,int((8 if p['sockhue'] in('w','k','p') else 16)*u)|1)&(t==0)&(yy>(ys.min()+2)*u)&(yy<(ys.max()-3)*u)
+                    t=np.zeros((H,W),np.uint8);cv2.fillPoly(t,[(np.array(g)*u).astype(int)],1);t=t if not p.get('sockgrow') else (D(t,int(2*p['sockgrow']*u)|1)&~D(oth,3)).astype(np.uint8);ys=np.array(g)[:,1];r=D(t,int((8 if p['sockhue'] in('w','k','p') else 16)*u)|1)&(t==0)&(yy>(ys.min()+2)*u)&(yy<(ys.max()-3)*u)
                     wt=(hv[...,1]<60)&(hv[...,2]>110)&D(t,int(8*u)|1)&(yy<(ys.max()-14)*u);z=(((r&(hu|wt)&~D(oth,3))|(t>0))*np.uint8(1));z=cv2.morphologyEx(cv2.morphologyEx(z,cv2.MORPH_CLOSE,np.ones((7,7),np.uint8)),cv2.MORPH_OPEN,np.ones((5,5),np.uint8));sk|=(z>0)&~skin|(t>0)
             oth&=~D(sk,3);me=me|sk       # exact sock shapes, people.jpg px
             if sk.sum()>500:
@@ -85,7 +85,7 @@ else:
                         xx=(np.arange(ww)[None]-cx[:,None])/hw[:,None];sh=1.06-.42*np.clip(np.abs(xx+.12),0,1.15)**2.6
                         lo[Y:Y+hh,X:X+ww][m]=(.88 if part else sh)[m] if not part else .88
                     hp=gg.astype(np.float32)-cv2.GaussianBlur(gg.astype(np.float32),(0,0),3.2*u);hp[np.abs(gs.astype(np.float32)-gg)>22]=0;hp=cv2.GaussianBlur(np.clip(hp,-14,14),(0,0),1.1*u);rs=np.random.RandomState(4);kn=cv2.GaussianBlur(rs.randn(H,W).astype(np.float32),(0,0),.55*u);kn/=kn.std()
-                    v=v[sk];v[v<1]=np.median(v);c=np.array(p['socks'],np.float32);l=np.clip((np.clip(v/np.percentile(v,70),.5,1.15)**.22)*lo[sk]*(1+hp[sk]/150+kn[sk]*.011),.45,1.2)[:,None];V[sk]=np.clip(l*c+(0 if c.max()>60 else 22*np.clip(l-.62,0,1)),0,255);use|=sk
+                    v=v if not p.get('sockshade') else cv2.GaussianBlur(np.where(sk,v,0).astype(np.float32),(0,0),7*u)/np.maximum(cv2.GaussianBlur(sk.astype(np.float32),(0,0),7*u),.01);v=v[sk];v[v<1]=np.median(v);c=np.array(p['socks'],np.float32);l=np.clip((np.clip(v/np.percentile(v,70),.5 if p.get('sockshade',.22)<.3 else .1,1.15)**p.get('sockshade',.22))*lo[sk]*(1+hp[sk]/150+kn[sk]*.011),.45,1.2)[:,None];V[sk]=np.clip(l*c+(0 if c.max()>60 else 22*np.clip(l-.62,0,1)),0,255);use|=sk
                 else:
                     v=v[sk];v[v<1]=np.median(v);c=np.array(p['socks'],np.float32);l=np.clip((v/np.percentile(v,75))**.7,.55,1.12)[:,None];V[sk]=np.clip(l*c+(0 if c.max()>60 else 14*l),0,255);use|=sk
         for b in p.get('wipe',[]):                                                             # people.jpg pixels: paint out an old crest or number with the cloth round it
@@ -101,6 +101,8 @@ else:
             t=cv2.morphologyEx(D(t,5).astype(np.uint8),cv2.MORPH_OPEN,np.ones((5,5)))>0
             if an and an[0]=='f':uf=gb(np.where(t[...,None],uf,uf[t].mean(0)),14)                       # smooth cloth, no old stripes
             L=uf.mean(2);L=np.clip(L/np.percentile(L[t],85),.4,1.1)[...,None];tw=gb(t,1.2)[...,None];R=np.clip(R*(1-tw)+L*np.array(c,np.float32)*tw,0,255).astype(np.uint8);oth&=~D(t,9);me|=D(t,9)
+        for pg in p.get('heal',[]):                                                                # polygons in people.jpg px: paint a stray spot out with what is round it
+            t=np.zeros((H,W),np.uint8);cv2.fillPoly(t,[(np.array(pg)*W/1500).astype(int)],255);R=cv2.inpaint(R,t,5,cv2.INPAINT_TELEA);me|=t>0
         df=np.abs(R.astype(int)-cur).max(2)>2;out=(df&~grow&~me).sum();on=(df&oth).sum();print(f'{k}: changed {df.sum()} px, outside his outline {out}, on other players {on}')
         cv2.imwrite(f'full/{k}_real.png',R);cv2.imwrite(f'mask/{k}_all.png',((me|(df))*np.uint8(255)));cur=R
         v=np.hstack([cv2.resize(E,(w,h)),R[sl]]);cv2.imwrite(f'ref/j_{k}.jpg',cv2.resize(v,(int(v.shape[1]*700/h),700),interpolation=3))
