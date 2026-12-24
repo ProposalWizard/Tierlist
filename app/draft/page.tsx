@@ -540,8 +540,8 @@ export default function DraftPage() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ settings: roomSettings }),
-    });
-    if (!res.ok) { alert("Failed to create room"); return; }
+    }).catch(() => null);
+    if (!res?.ok) { alert("The room could not be made. Check your connection and try again."); return; }
     const { code } = await res.json();
     setRoomCode(code);
     setIsHost(true);
