@@ -590,6 +590,17 @@ export function willingToRenegotiate(career: CareerState): boolean {
   return false;
 }
 
+/**
+ * Your deal ends this summer and your club will not offer a new one (the same
+ * bar as asking for a renewal, `willingToRenegotiate`). You leave in the
+ * summer window: there is no "Stay" (Everything Left Q11). Read at the end of
+ * the season, before advanceSeason. Never on a youth or loan spell, which has
+ * its own ending (youth.ts).
+ */
+export function contractRunOut(career: CareerState): boolean {
+  return career.contract.seasonsRemaining <= 1 && !career.placement && !willingToRenegotiate(career);
+}
+
 // Mark the triggering milestone/season so the same offer doesn't fire again.
 export function markContractOfferUsed(career: CareerState, reason: "form" | "star"): CareerState {
   if (reason === "star") {

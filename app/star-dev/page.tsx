@@ -80,8 +80,8 @@ import { currentRound, lastSixteenIndex } from "@/lib/star/cups";
 import { currentTie } from "@/lib/star/euro";
 import { type RoundupStage } from "@/components/star/KnockoutRoundup";
 import { knockoutRoundupFor } from "@/lib/star/knockoutView";
-import { fixtureDateLabel, divisionOf, isRegionalDivision, leagueNameFor, seasonStartYear, type CareerDivision } from "@/lib/star/calendar";
-import { generateRelegationOffers } from "@/lib/star/relegationOffers";
+import { fixtureDateLabel, divisionOf, leagueNameFor, seasonStartYear, type CareerDivision } from "@/lib/star/calendar";
+import { forcedMoveOffers, mustMove } from "@/lib/star/relegationOffers";
 import { loadLineup, saveLineup, fetchSharedLineups, type SavedLineup } from "@/lib/star/lineupStore";
 import { refreshXpConfig } from "@/lib/star/xpStore";
 import { DEFAULT_FORMATION, formationOf, type Role } from "@/lib/star/formations";
@@ -2348,9 +2348,14 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   const openTransferWindowOrRoll = useCallback((from: CareerState, userWon: boolean) => {
     // Bottom four of National League North/South go down to Step 3, which
     // has no fixtures (Mikey, 2 Oct 2026), so finishing there forces a move.
-    if (isRegionalDivision(divisionOf(from))
-      && sortLeague(from.league).slice(-4).some(t => t.name === from.player.club)) {
-      const forced = generateRelegationOffers(from, mulberry32(from.season * 8831 + from.fame));
+    const must = mustMove(from);
+    // The clubs interested in you (transferInterest.ts, 18 Oct 2026): your
+    // season decides how high they come from. A loan that hit its number
+    // brings the parent club in too.
+    const interest = withRecall(windowInterest(from, "summer", { step3Promoted: leoUpdateOn("bugFixes") }), loanRecallOffer(from), from);
+    // A contract that ran out, not renewed, forces one too, once no club is left in the window.
+    if (must === "relegated" || (must === "contract" && interest.leagues.length === 0)) {
+      const forced = forcedMoveOffers(from);
       if (forced.length > 0) {
         // A move you asked for and agreed still stands (transferRequest.ts).
         const agreed = requestOf(from).agreed;
@@ -2366,10 +2371,6 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     // window and `acceptOffer` handle it with no change at all, and you can
     // still turn it down and stay where you are playing every week. Miss
     // the number and nothing arrives — see `loanRecallOffer` (youth.ts).
-    // The clubs interested in you (transferInterest.ts, 18 Oct 2026): your
-    // season decides how high they come from. A loan that hit its number
-    // brings the parent club in too.
-    const interest = withRecall(windowInterest(from, "summer", { step3Promoted: leoUpdateOn("bugFixes") }), loanRecallOffer(from), from);
     if (interest.leagues.length > 0) {
       setPhase("season-transfer");
       return;
@@ -2930,7 +2931,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       // storage.ts. Regenerated on the same terms as the window below it:
       // the seed is the season and your fame, neither of which has moved, so
       // these are the same clubs that were on screen when the page reloaded.
-      const offers = generateRelegationOffers(saved, mulberry32(saved.season * 8831 + saved.fame));
+      const offers = forcedMoveOffers(saved);
       if (offers.length > 0) {
         setWonBallonDor(!!pending.wonBallonDor);
         setTransferOffers(offers);
@@ -4828,6 +4829,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         interest={interest}
         onNegotiate={(c) => handleTransferNegotiate(c.offer)}
         onStay={handleStayPut}
+        released={interest.leagues.length > 0 && mustMove(career) === "contract"}
       />
     );
   }
@@ -4853,8 +4855,11 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
           const weekly = finalWeekly === null ? null : Math.max(wageFloorFor(talkOffer.club, talkDivision), Math.round(finalWeekly));
           setTalkOffer(null);
           if (weekly === null) {
-            setCareer(markWalkedAway(career, "summer", talkOffer.club));
-            setPhase("season-transfer");
+            const after = markWalkedAway(career, "summer", talkOffer.club);
+            setCareer(after);
+            // Must leave and that was the last club: on to the clubs that will always sign you.
+            if (mustMove(after)) openTransferWindowOrRoll(after, wonBallonDor);
+            else setPhase("season-transfer");
             return;
           }
           setPendingSignOffer({ offer: withAgreedWage(talkOffer, weekly), wasRelegationMove: false });
