@@ -96,11 +96,12 @@ else:
         for pg,c,*an in p.get('tint',[]):                                                          # [[polygon in people.jpg px],[b,g,r]]: his old light shorts seen past somebody: same folds, new colour
             t=np.zeros((H,W),np.uint8);cv2.fillPoly(t,[(np.array(pg)*W/1500).astype(int)],1);li=lambda z:(z.min(2)>95)&(z.max(2)-z.min(2)<60)
             uf=gb(up,1.2).astype(np.float32);u2=gb(R,1.2).astype(np.float32);q=li(uf);uf=np.where(q[...,None],uf,u2);hy=cv2.cvtColor(gb(R,1.5).astype(np.uint8),cv2.COLOR_BGR2HSV);t=(t>0)&(q|li(u2)|bool(an and an[0]!='y')) if not (an and an[0]=='y') else (t>0)&(hy[...,0]>20)&(hy[...,0]<46)&(hy[...,1]>90)&(hy[...,2]>70);
-            if an and an[0]=='h':t0=np.zeros((H,W),np.uint8);cv2.fillPoly(t0,[(np.array(pg)*W/1500).astype(int)],1);t=(t0>0)&(hy[...,0]>=an[1])&(hy[...,0]<=an[2])&(hy[...,1]>60)&~D(oth,3)       # [poly,colour,'h',lo,hi]: every bit of the old kit colour in there
+            if an and an[0]=='h':t0=np.zeros((H,W),np.uint8);cv2.fillPoly(t0,[(np.array(pg)*W/1500).astype(int)],1);t=(t0>0)&(hy[...,0]>=an[1])&(hy[...,0]<=an[2])&(hy[...,1]>(an[3] if len(an)>3 else 60))&(hy[...,2]>(an[4] if len(an)>4 else 0))&(~D(oth,3) if len(an)<4 else True)       # [poly,colour,'h',lo,hi(,least saturation,least brightness: then also right beside another man)]: every bit of the old kit colour in there
             if not np.any(t):print('tint: nothing found',k);continue
             t=cv2.morphologyEx(D(t,5).astype(np.uint8),cv2.MORPH_OPEN,np.ones((5,5)))>0
             if t.sum()<20:print('tint: nothing found',k);continue
             if an and an[0]=='f':uf=gb(np.where(t[...,None],uf,uf[t].mean(0)),14)                       # smooth cloth, no old stripes
+            if an and an[0]=='c':uf=np.full_like(uf,200)                                                  # one plain colour (white over old black)
             L=uf.mean(2);L=np.clip(L/np.percentile(L[t],85),.4,1.1)[...,None];tw=gb(t,1.2)[...,None];R=np.clip(R*(1-tw)+L*np.array(c,np.float32)*tw,0,255).astype(np.uint8);oth&=~D(t,9);me|=D(t,9)
         for pg in p.get('heal',[]):                                                                # polygons in people.jpg px: paint a stray spot out with what is round it
             t=np.zeros((H,W),np.uint8);cv2.fillPoly(t,[(np.array(pg)*W/1500).astype(int)],255);R=cv2.inpaint(R,t,5,cv2.INPAINT_TELEA);me|=t>0
