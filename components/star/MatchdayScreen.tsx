@@ -49,11 +49,9 @@ import { liveWeekFor } from "@/lib/star/liveScores";
 import { followedClubs, isFixtureFollowed, toggleFollowedFixture, setLiveScoreWeek } from "@/lib/star/matchDayPrefs";
 import { loadLineup } from "@/lib/star/lineupStore";
 import { scoutReportFor, type ScoutReport } from "@/lib/star/scoutReport";
-import { faceOrFake } from "@/lib/star/fakeFaces";
 import { shortNameOf } from "@/lib/star/realSquad";
 import { rgba } from "@/lib/star/heroFigure";
 import ClubBadge from "./ClubBadge";
-import ImageWithFallback from "@/components/ImageWithFallback";
 import SwipePages from "./SwipePages";
 import ScoutReportCard from "./ScoutReport";
 import VersusScreen from "./VersusScreen";
@@ -61,6 +59,7 @@ import { CanTile, cardStyle, glowOf, short } from "./HomeHub";
 import { HomeFxStyles, useCountUp } from "./HomeFx";
 import { useLeoUpdate } from "@/lib/star/leoUpdate";
 import { warmMatchSprites } from "@/lib/star/matchSpriteWarm";
+import FacePic from "./FacePic";
 
 interface Props {
   career: CareerState;
@@ -658,12 +657,7 @@ function Opposition({ career, fixture }: { career: CareerState; fixture: Fixture
 
       {key && (
         <div className="mt-2.5 flex items-center gap-2.5 rounded-xl bg-black/30 px-2.5 py-2 ring-1 ring-white/[.08]">
-          <ImageWithFallback
-            src={faceOrFake(key.p.image, key.p.name)}
-            fallbackSrc={faceOrFake(null, key.p.name)}
-            alt=""
-            className="h-10 w-10 shrink-0 rounded-full bg-white/10 object-cover ring-2 ring-amber-300/60"
-          />
+          <FacePic id={key.p.name} src={key.p.image} club={report.club} className="h-10 w-10 shrink-0 rounded-full bg-white/10 ring-2 ring-amber-300/60" />
           <div className="min-w-0 flex-1">
             <div className="text-[9px] font-black uppercase tracking-[0.18em] text-amber-200">Key man · {key.role}</div>
             <div className="truncate text-[14px] font-black text-white">{shortNameOf(key.p.name)}</div>

@@ -23,8 +23,8 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CareerState } from "@/lib/star/types";
-import { fakeFaceFor } from "@/lib/star/fakeFaces";
 import { GameShell, ResultPanel, type GameResult } from "./Shell";
+import FacePic from "../FacePic";
 
 const ITEMS = [
   { id: "shirt", icon: "👕", label: "Shirt" },
@@ -151,8 +151,7 @@ export default function SigningSession({ career, onFinish, onCancel }: { career:
         )}
         {fan && (
           <div className="text-center" data-fan={fan.press ? "press" : fan.want.join("+")}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={fakeFaceFor(`fan:${career.season}:${fan.n}`)} alt="" className="mx-auto h-[90px] w-[90px] rounded-full object-cover object-top ring-2 ring-white/40" />
+            <FacePic id={`fan:${career.season}:${fan.n}`} club={career.player.club} className="mx-auto h-[90px] w-[90px] rounded-full bg-slate-600 ring-2 ring-white/40" />
             {fan.press ? (
               <>
                 <div className="mt-2 text-[44px] leading-none">🎤</div>

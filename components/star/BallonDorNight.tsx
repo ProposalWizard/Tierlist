@@ -26,9 +26,7 @@ import { useBallonDorNightLook } from "@/lib/star/ballonDorNightLook";
 import type { NightSceneHandle } from "@/lib/star/ballonDor3d";
 import { kitsOf, type Kit } from "@/lib/star/kits";
 import { shortClub } from "@/lib/star/media/grammar";
-import { faceOrFake, DEFAULT_FAKE_FACE } from "@/lib/star/fakeFaces";
 import { playCrowdSwell } from "@/lib/star/matchSound";
-import ImageWithFallback from "@/components/ImageWithFallback";
 import BallonDor from "./BallonDor";
 import ClubBadge, { drawnBadgeUrl } from "./ClubBadge";
 import { getClubLogoMap, lookupClubLogo } from "@/lib/star/clubLogos";
@@ -39,6 +37,8 @@ import { signing3dBlocker } from "./SigningScene3D";
 import { useYouLook } from "./Farewell";
 import { Burst, KitStyles } from "./ui";
 import LoadingCurtain from "./loading/LoadingCurtain";
+import FacePic from "./FacePic";
+import { skinToneHex } from "@/lib/star/playerIdentity";
 
 const GOLD = "#fbbf24";
 /** The longest the 3D may take to load before the drawn stage takes over. */
@@ -353,7 +353,6 @@ function DrawnFinalist({ career, plan, f, t }: { career: CareerState; plan: Nigh
   const k = Math.max(0, Math.min(1, (t - (f.walkTo - 0.45)) / 0.45));
   const standPx = at.on ? podiumPx : podiumPx * k * k;
   const kit = kitsOf(f.entry.club, career.clubKits?.[f.entry.club]).home;
-  const face = f.entry.isPlayer ? (career.player.portrait ?? DEFAULT_FAKE_FACE) : faceOrFake(f.entry.image, f.entry.name);
   const win = revealed && f.rank === 1;
   const beam = at.on ? (revealed ? (win ? 0.34 : 0.08) : 0.16) : 0;
   return (
@@ -365,7 +364,7 @@ function DrawnFinalist({ career, plan, f, t }: { career: CareerState; plan: Nigh
       {at.seen && (
         <div className="absolute w-[76px] -translate-x-1/2 text-center" style={{ left: `${xPct(at.x)}%`, bottom: `calc(34% + ${standPx}px)`, zIndex: at.walking ? 5 : 3 }} data-bdor-finalist={f.rank}>
           <div className={win ? "kib-bd-name" : ""}>
-            <ImageWithFallback src={face} fallbackSrc={faceOrFake(null, f.entry.name)} alt="" className="mx-auto rounded-full object-cover" style={{ width: 54, height: 54, border: `3px solid ${win ? GOLD : kit.trim}`, background: kit.shirt, boxShadow: win ? "0 0 22px rgba(251,191,36,.8)" : "0 2px 6px rgba(0,0,0,.6)" }} />
+            <FacePic id={f.entry.isPlayer ? "you" : f.entry.name} src={f.entry.isPlayer ? career.player.portrait : f.entry.image} kit={kit} skin={f.entry.isPlayer ? skinToneHex(career.player.skinTone) : undefined} className="mx-auto rounded-full" style={{ width: 54, height: 54, border: `3px solid ${win ? GOLD : kit.trim}`, background: kit.shirt, boxShadow: win ? "0 0 22px rgba(251,191,36,.8)" : "0 2px 6px rgba(0,0,0,.6)" }} />
             <div className="relative mx-auto -mt-1 h-[34px] w-[46px]" style={{ background: kit.shirt, borderTop: `4px solid ${kit.trim}`, borderRadius: "10px 10px 2px 2px" }}>
               {/* The club crest on the left chest. */}
               <div className="absolute right-[7px] top-[3px]"><ClubBadge club={f.entry.isPlayer ? career.player.club : f.entry.club} size={12} /></div>

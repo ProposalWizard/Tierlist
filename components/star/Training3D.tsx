@@ -51,6 +51,8 @@ import Play3D from "./Play3D";
 import { DRILLS, drillById, pickRandomDrill, type DrillDef, type DrillId, type DrillTrain } from "@/lib/star/play3d/drills";
 import { makeRng } from "@/lib/star/play3d/rng";
 import { afterLoss, healReset, newHealState } from "@/lib/star/three3d/autoHeal";
+import DrawnFace from "./FacePic";
+import { PHOTO_FACES } from "@/lib/star/faceStyle";
 
 export interface Training3DResult extends GameResult {
   you: number;
@@ -65,6 +67,7 @@ const HAIRS = ["#1b120c", "#2b1b10", "#4a2e1c", "#0f0b08"];
 
 /** A photo, fitted for the 3D head (null if it can't be read). Gives up after 3 s. */
 async function faceFrom(url: string | undefined): Promise<{ face: FacePic; skin: string } | null> {
+  if (!PHOTO_FACES) return null; // photo faces are off: the drawn head (faceStyle.ts)
   if (!url || typeof createImageBitmap !== "function") return null;
   const job = fetch(url, { mode: "cors" })
     .then((r) => (r.ok ? r.blob() : null))
@@ -229,6 +232,7 @@ export function CrossbarChallenge({ career, onExit, onFinish }: {
     const id = p?.id ?? "mate";
     return {
       name: p ? p.name.split(" ").slice(-1)[0] : "Team-mate",
+      id,
       face: p?.imageUrl ?? fakeFaceFor(id),
       overall: p?.overall ?? 65,
       shots: rollMateShots(p?.overall, rng),
@@ -462,7 +466,7 @@ export function CrossbarChallenge({ career, onExit, onFinish }: {
         <div className="mb-1 text-[13px] font-bold" style={{ textShadow: "0 1px 4px #000" }}>Hit the crossbar. Five shots each. A post doesn&apos;t count.</div>
         <div className="mb-1 grid grid-cols-2 gap-1 text-center" data-crossbar-score>
           <Strip name="You" score={yourScore} marks={marks.you} active={engineOn && !result} />
-          <Strip name={mate.name} face={mate.face} score={hisScore} marks={marks.him} active={(step === "mate" || step === "mate-after") && !result} />
+          <Strip name={mate.name} face={<DrawnFace id={mate.id} src={mate.face} club={career.player.club} className="h-[28px] w-[28px] shrink-0 rounded-full" />} score={hisScore} marks={marks.him} active={(step === "mate" || step === "mate-after") && !result} />
         </div>
         <div className="text-center text-[12px] font-black uppercase tracking-wide text-sky-200" style={{ textShadow: "0 1px 4px #000" }}>
           {result ? "Full time" : `Round ${Math.min(round + 1, CROSSBAR_SHOTS)} of ${CROSSBAR_SHOTS} · ${engineOn ? "your shot" : `${mate.name}'s shot`}`}
@@ -483,12 +487,11 @@ export function CrossbarChallenge({ career, onExit, onFinish }: {
   );
 }
 
-function Strip({ name, score, marks, face, active }: { name: string; score: number; marks: (boolean | null)[]; face?: string; active: boolean }) {
+function Strip({ name, score, marks, face, active }: { name: string; score: number; marks: (boolean | null)[]; face?: React.ReactNode; active: boolean }) {
   return (
     <div className={`px-2 py-1.5 ${active ? "bg-sky-500/25 ring-1 ring-sky-300" : "bg-white/10"}`} style={{ borderRadius: 4 }}>
       <div className="flex items-center gap-2">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {face ? <img src={face} alt="" className="h-[28px] w-[28px] rounded-full object-cover object-top" /> : <div className="grid h-[28px] w-[28px] place-items-center text-[18px]">⭐</div>}
+        {face ??  <div className="grid h-[28px] w-[28px] place-items-center text-[18px]">⭐</div>}
         <div className="min-w-0 flex-1 truncate text-left text-[12px] font-black uppercase">{name}</div>
         <div className="text-[22px] font-black leading-none">{score}</div>
       </div>

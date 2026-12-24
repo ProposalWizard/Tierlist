@@ -17,11 +17,11 @@ import { mulberry32 } from "@/lib/star/season";
 import { gameReward, touchingFrame } from "@/lib/star/relationships";
 import { CX, PITCH_W } from "@/lib/star/pitch";
 import { FRAME_TOP_FOR_GOAL } from "@/lib/star/goalFrame";
-import { fakeFaceFor } from "@/lib/star/fakeFaces";
 import { EngineFeature } from "../EnginePlay";
 import { buildStrike, DRILL_SCENE } from "../TrainingMinigame";
 import type { ChanceResolved } from "../CanvasMatch";
 import { GameShell, ResultPanel, type GameResult } from "./Shell";
+import FacePic from "../FacePic";
 
 const SHOTS = 5;
 
@@ -37,7 +37,7 @@ export default function WoodworkChallenge({ career, onFinish, onCancel }: { care
       const chance = 0.16 + Math.min(99, p.overall ?? 60) / 600;
       let hits = 0;
       for (let s = 0; s < SHOTS; s++) if (rng() < chance) hits++;
-      return { id: p.id ?? String(i), name: p.name.split(" ").slice(-1)[0], face: p.imageUrl ?? fakeFaceFor(p.id ?? String(i)), hits };
+      return { id: p.id ?? String(i), name: p.name.split(" ").slice(-1)[0], image: p.imageUrl, hits };
     });
   }, [career.season, career.week, career.squad]);
   const best = Math.max(1, ...mates.map((m) => m.hits));
@@ -83,7 +83,7 @@ export default function WoodworkChallenge({ career, onFinish, onCancel }: { care
       <div className="mb-2 text-[14px] font-bold">Hit the post or the bar. Five shots each. Beat the lads.</div>
       <div className="mb-2 grid grid-cols-3 gap-1 text-center">
         <Score name="You" score={`${hits}`} sub={`shot ${Math.min(shot + 1, SHOTS)}/${SHOTS}`} />
-        {mates.map((m) => <Score key={m.id} name={m.name} face={m.face} score={`${m.hits}`} sub="5 shots" />)}
+        {mates.map((m) => <Score key={m.id} name={m.name} face={<FacePic id={m.id} src={m.image} club={career.player.club} className="mx-auto h-[28px] w-[28px] rounded-full" />} score={`${m.hits}`} sub="5 shots" />)}
       </div>
       <div className="relative">
         {!result && <EngineFeature
@@ -103,11 +103,10 @@ export default function WoodworkChallenge({ career, onFinish, onCancel }: { care
   );
 }
 
-function Score({ name, score, sub, face }: { name: string; score: string; sub: string; face?: string }) {
+function Score({ name, score, sub, face }: { name: string; score: string; sub: string; face?: React.ReactNode }) {
   return (
     <div className="bg-white/10 px-1 py-1.5" style={{ borderRadius: 4 }}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {face ? <img src={face} alt="" className="mx-auto h-[28px] w-[28px] rounded-full object-cover object-top" /> : <div className="mx-auto grid h-[28px] w-[28px] place-items-center text-[18px]">⭐</div>}
+      {face ??  <div className="mx-auto grid h-[28px] w-[28px] place-items-center text-[18px]">⭐</div>}
       <div className="truncate text-[11px] font-black uppercase">{name}</div>
       <div className="text-[20px] font-black leading-none">{score}</div>
       <div className="text-[10px] font-bold">{sub}</div>
