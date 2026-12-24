@@ -6,16 +6,17 @@
 body{margin:0;background:#000}</style><canvas id=c width=1080 height=1920></canvas>
 <script>
 // One season, one matchweek at a time: a line sweeps right to left carrying a ball for every goal that day. (Mikey, 24 Dec 2026; house purple look, by matchweek)
+// per = seconds a matchweek, gap = pixels between lines; six players (a tie for fifth) get slimmer rows; player.move = {i, badge, color, face}: new club from line i on
 // data: {title, sub, brand, players:[{name,badge,face}], dates:[{label, goals:[n per player]}], tail}
-const X=document.getElementById('c').getContext('2d'),L0=985,GAP=760,PER=1.1,SP=GAP/PER,HZ=240,W=1080,H=1920;
-const TOP=520,PITCH=258,X0=252,TW=188,BH=150,TX1=672,BX=158,PY=352;let D,F=[],DUR_=0,EV={hits:[],swaps:[],dates:[]},IM={};
+const X=document.getElementById('c').getContext('2d'),L0=985,HZ=240,W=1080,H=1920;
+const X0=252,TX1=672,BX=158;let PY=352,GAP=760,PER=1.1,SP=GAP/PER,TOP=520,PITCH=258,TW=188,BH=150;let D,F=[],DUR_=0,EV={hits:[],swaps:[],dates:[]},IM={};
 const load=s=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>j(s);i.src=s});
-window.setup=async d=>{D=d;for(const w of[800,900]){await document.fonts.load(w+' 40px Mont');await document.fonts.load(w+' 40px Mont','É')}
- for(const p of d.players){IM[p.badge]=await load(p.badge);IM[p.face]=await load(p.face)}IM.brand=await load(d.brand);sim()};
+window.setup=async d=>{D=d;GAP=d.gap||760;PER=d.per||1.1;SP=GAP/PER;if(d.players.length>5){TOP=510;PITCH=218;PY=338;BH=132;TW=166}for(const w of[800,900]){await document.fonts.load(w+' 40px Mont');await document.fonts.load(w+' 40px Mont','É')}
+ for(const p of d.players)for(const q of[p,p.move])if(q){IM[q.badge]=await load(q.badge);IM[q.face]=await load(q.face)}IM.brand=await load(d.brand);sim()};
 const tileX=(v,mx)=>X0+60*Math.min(1,Math.max(0,v))+(TX1-X0-60)*Math.max(0,v)/Math.max(10,mx);
 function sim(){const n=D.players.length;let val=Array(n).fill(0),cnt=Array(n).fill(0),vv=Array(n).fill(0),order=[...Array(n).keys()],
   y=order.slice(),vy=Array(n).fill(0),pop=Array(n).fill(-9),gain=Array(n).fill(0),fx=[];// one steady stream: line i sits GAP behind line i-1 and nothing ever resets, so there is no cut between weeks
-  const lineX=(i,t)=>L0+i*GAP-SP*t,balls=[];D.dates.forEach((d,i)=>{EV.dates.push(i*PER);d.goals.forEach((g,p)=>{for(let k=0;k<g;k++)balls.push({i,p,off:56+(g-1-k)*68,hit:0})})});
+  const lineX=(i,t)=>L0+i*GAP-SP*t,balls=[];D.dates.forEach((d,i)=>{EV.dates.push(i*PER);d.goals.forEach((g,p)=>{for(let k=0;k<g;k++)balls.push({i,p,off:56+(g-1-k)*Math.min(68,(GAP-150)/Math.max(1,g)),hit:0})})});
   const gw=Array(n).fill(-1);let last=0,T=1e9;
   for(let s=0;s/HZ<=T;s++){const t=s/HZ,mx=Math.max(...val);
    for(const b of balls)if(!b.hit&&lineX(b.i,t)-b.off<=tileX(val[b.p],mx)+TW-4){b.hit=1;cnt[b.p]++;if(gw[b.p]!=b.i){gw[b.p]=b.i;gain[b.p]=0}gain[b.p]++;pop[b.p]=t;last=t;fx.push({p:b.p,t});EV.hits.push({t,p:b.p,n:cnt[b.p]});
@@ -42,14 +43,14 @@ window.draw=t=>{const f=F[Math.min(F.length-1,Math.round(t*30))],N=D.players.len
   const s=D.dates[i].label;X.save();X.font='900 46px Mont';const w=X.measureText(s).width+48;rr(x-w/2,PY-35,w,70,22);const g=X.createLinearGradient(0,PY-35,0,PY+35);g.addColorStop(0,'#fff0a8');g.addColorStop(1,'#f0b32a');X.shadowColor='rgba(0,0,0,.45)';X.shadowBlur=16;X.fillStyle=g;X.fill();X.restore();txt(s,x,PY+3,46,'center',{w:900,col:'#1d1259'})}
  const ids=[...Array(N).keys()].sort((a,b)=>f.cnt[a]-f.cnt[b]||f.y[b]-f.y[a]);
  for(const[p,x]of f.balls)ball(x,TOP+f.y[p]*PITCH,31,-x/50);
- for(const p of ids){const P=D.players[p],cy=TOP+f.y[p]*PITCH,y=cy-BH/2,tx=tileX(f.val[p],f.mx),k=t>=f.pop[p]?Math.max(0,1-(t-f.pop[p])/.3):0;
-  const b=IM[P.badge],q=Math.min(142/b.width,138/b.height);X.save();X.shadowColor='rgba(0,0,0,.4)';X.shadowBlur=12;X.drawImage(b,BX-b.width*q/2,cy-b.height*q/2,b.width*q,b.height*q);X.restore();
+ for(const p of ids){const Q=D.players[p],mt=Q.move?Q.move.i*PER-.38:1e9,P=t>=mt?{...Q,...Q.move}:Q,mk=Math.max(0,1-Math.abs(t-mt)/.22),cy=TOP+f.y[p]*PITCH,y=cy-BH/2,tx=tileX(f.val[p],f.mx),k=t>=f.pop[p]?Math.max(0,1-(t-f.pop[p])/.3):0;
+  const b=IM[P.badge],q=Math.min(142/b.width,(BH-12)/b.height)*(1-.85*mk);X.save();X.shadowColor='rgba(0,0,0,.4)';X.shadowBlur=12;X.drawImage(b,BX-b.width*q/2,cy-b.height*q/2,b.width*q,b.height*q);X.restore();
   X.fillStyle=P.color;if(tx>X0+2){rr(X0,y,tx-X0+60,BH,34);X.fill()}
-  const nn=Math.min(f.cnt[p],Math.round(f.val[p]+.05));if(nn&&tx>X0+40)txt(nn,tx-20,cy+5,104*(1+.14*k),'right',{w:800});
+  const nn=Math.min(f.cnt[p],Math.round(f.val[p]+.05));if(nn&&tx>X0+40)txt(nn,tx-20,cy+5,BH*.69*(1+.14*k),'right',{w:800});
   X.save();X.translate(tx+TW/2,cy);X.scale(1+.06*k,1+.06*k);X.translate(-tx-TW/2,-cy);rr(tx,y,TW,BH,34);X.fillStyle=P.color;X.fill();X.save();X.clip();const g=X.createRadialGradient(tx+TW/2,cy,10,tx+TW/2,cy,120);g.addColorStop(0,'rgba(255,255,255,.42)');g.addColorStop(1,'rgba(255,255,255,.08)');X.fillStyle=g;X.fillRect(tx,y,TW,BH);
-  X.drawImage(IM[P.face],tx+TW/2-80,cy+BH/2-158,160,160);if(k){X.globalAlpha=.55*k;X.fillStyle='#fff';X.fillRect(tx,y,TW,BH)}X.restore();rr(tx,y,TW,BH,34);X.strokeStyle='#fff';X.lineWidth=5;X.stroke();X.restore();
+  const fz=BH+10;X.drawImage(IM[P.face],tx+TW/2-fz/2,cy+BH/2-fz+2,fz,fz);if(mk){X.globalAlpha=mk;X.fillStyle='#fff';X.fillRect(tx,y,TW,BH);X.globalAlpha=1}if(k){X.globalAlpha=.55*k;X.fillStyle='#fff';X.fillRect(tx,y,TW,BH)}X.restore();rr(tx,y,TW,BH,34);X.strokeStyle='#fff';X.lineWidth=5;X.stroke();X.restore();
   txt(P.name,X0+4,y-27,36,'left',{sh:12});
-  const ga=Math.min(1,(t-f.pop[p])/.12)*Math.max(0,Math.min(1,1-(t-f.pop[p]-.55)/.25));if(f.gain[p]&&ga>0)txt('+'+f.gain[p],tx+TW+28,cy+4,80,'left',{w:900,sh:22,col:'#ffe14d',al:ga})}
+  const ga=Math.min(1,(t-f.pop[p])/.12)*Math.max(0,Math.min(1,1-(t-f.pop[p]-.5*PER)/(.23*PER)));if(f.gain[p]&&ga>0)txt('+'+f.gain[p],tx+TW+28,cy+4,80,'left',{w:900,sh:22,col:'#ffe14d',al:ga})}
  for(const[p,a]of f.fx){const y=TOP+f.y[p]*PITCH,hx=tileX(f.val[p],f.mx)+TW,e=a/.45;for(let i=0;i<9;i++){const o=-1.35+i*.34,d=22+95*(1-(1-e)**2)*(.7+.3*Math.sin(i*7));X.globalAlpha=1-e;X.fillStyle=i%2?'#fff':'#ffe14d';X.beginPath();X.arc(hx+Math.cos(o)*d-10,y+Math.sin(o)*d,8*(1-e*.6),0,7);X.fill()}X.globalAlpha=1}
  const b=IM.brand,h=78,w=b.width*h/b.height;X.save();X.shadowColor='rgba(0,0,0,.45)';X.shadowBlur=14;X.drawImage(b,W/2-w/2,1800-h/2,w,h);X.restore()};
 </script>
