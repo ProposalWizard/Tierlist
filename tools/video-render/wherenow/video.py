@@ -5,7 +5,7 @@ D=json.load(open(sys.argv[1]));ST=[float(x) for x in sys.argv[2].split(',')] if 
 R='/home/user/Tierlist/';W,H,FPS=1080,1920,30;T=D.get('len',13.57);ZH=D.get('cropH',630);sc=H/(ZH*4)   # cropH = how many source-photo pixels tall the picture is (smaller = zoomed in)
 rs=lambda a:cv2.resize(a,None,fx=sc,fy=sc,interpolation=cv2.INTER_AREA)
 E=D.get('left',0);OFF=int(round(E*4*sc))      # extra background on the left (ref/left.png, made by klein_extend.py), in source-photo pixels
-base=rs(cv2.imread('up.png')).astype(np.float32);PL=[];sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from badges import POS;last=base   # real pictures build on each other (dress.py), so each one is measured against the one before
+base=rs(cv2.imread('up.png')).astype(np.float32);PL=[];sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));POS=D.get('pos') or __import__('badges').POS;last=base   # real pictures build on each other (dress.py), so each one is measured against the one before
 for i,k in enumerate(D['order']):
     r=k in D.get('real',[])   # real = players wearing a photo of the real shirt (it has its own badge)
     now=rs(cv2.imread(f'full/{k}_real.png' if r else f'full/{k}.png')).astype(np.float32);a=now-(last if r else base);last=now if r else last;b=a
@@ -46,8 +46,13 @@ def put(f,l,a=1):
     q=l[1]*a;return f*(1-q)+l[0]*q
 # camera: a smooth path that has each player at switchAt (0 left edge, 1 right edge) when he changes. Measured on the original: 0.65 on average
 _t=D['t0']+np.arange(len(D['order']))*D['gap'];_p=np.array([D['centres'][k] for k in D['order']],float);VW=ZH*9/16
-CAM=np.polyfit(np.r_[0,_t],np.r_[D['from'],_p-D['switchAt']*VW],3,w=np.r_[6,.3,np.ones(len(_p)-1)])
-print('changes at',((_p-np.polyval(CAM,_t))/VW).round(2))
+if D.get('auto'):                            # any photo: the camera never leaves the picture, and slows down smoothly at the ends
+    top=base.shape[1]/4/sc-VW;tg=np.clip(_p-D['switchAt']*VW,0,top);tt=np.arange(0,T+1,1/60.);end=max(D['panEnd'],_t[-1]+.6)
+    y=np.interp(tt,np.r_[0,_t,end],np.r_[max(0,tg[0]-(tg[2]-tg[0])*.18),tg,min(top,max(tg[-1]+(tg[-1]-tg[-3])*.35,tg[-1]))]);g=np.exp(-.5*(np.arange(-240,241)/60/.95)**2);y=np.convolve(np.pad(y,240,mode='edge'),g/g.sum(),'valid')
+    cam=lambda t:np.interp(t,tt,y);CAM=None
+else:CAM=np.polyfit(np.r_[0,_t],np.r_[D['from'],_p-D['switchAt']*VW],3,w=np.r_[6,.3,np.ones(len(_p)-1)])
+if CAM is not None:cam=lambda t:np.polyval(CAM,t)
+print('changes at',((_p-cam(_t))/VW).round(2))
 done=set()
 def stamp(c,p,g,al=1.):                      # the big badge, g = size (1 = settled), always behind whoever stands in front
     if not p['bdg'] or g<=0:return
@@ -70,7 +75,7 @@ def frame(t):
             if u<.066:kit=p['kit']*0;w=1.
             else:k=np.clip((u-.066)/.16,0,1);w=(1-k)*.72;kit=p['kit']+(p['full']-p['kit'])*np.clip((u-.16)/.14,0,1)
             r=c[p['s']]+kit;c[p['s']]=r+(255-r)*p['m']*w;stamp(c,p,pop(u))
-    x=(np.polyval(CAM,min(t,D['panEnd']))+E)*4*sc
+    x=(cam(min(t,D['panEnd']) if CAM is not None else t)+E)*4*sc
     f=cv2.warpAffine(c,np.float32([[1,0,-x],[0,1,-D.get('cropY',0)*4*sc]]),(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
     if t<D['titleEnd']:q=np.clip((D['titleEnd']-t)/(D['titleEnd']-D['titleHold']),0,1);f=put(f*(1-grad*q),TI,q)   # fades out over the moving picture
     if t>D['endAt']:f=put(f,PI,min(1,(t-D['endAt'])/.16))

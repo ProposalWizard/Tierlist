@@ -1,0 +1,61 @@
+"""Kit swaps for any line-up photo. Run in the work folder, after upscale.py and people.py.
+team.json: {"players":[{"k":"key","i":<number in people.jpg>,"real":true|false,"who":"how to point him out","kit":"file.jpg","shirt":"words","shorts":"words","socks":[b,g,r]|null,"seed":7}]}   real = gets a new kit; not real = keeps his shirt, badge only
+swap.py prep          crops + prompts for klein (in/, prompts.json, crops.json)
+swap.py join          every edit into the photo, one man at a time -> full/<k>_real.png ; prints the outside-his-outline check"""
+import cv2,json,sys,os,numpy as np
+T=json.load(open('team.json'));A=json.load(open('auto.json'));up=cv2.imread('up.png');H,W=up.shape[:2];PL=T['players']
+rd=lambda i,q:cv2.imread(f'mask/{i}_{q}.png',0)>127
+def crop(p):
+    a=rd(p['i'],'all');j=np.array(A[p['i']]['joints']);f=A[p['i']]['face'];top=np.where(a.any(1))[0].min();kn=max(j[13,1],j[14,1]);top=min(top,f[1]);kn=min(max(kn,top+4*f[3]),top+6.6*f[3])
+    y0=top-.10*(kn-top);h=kn+.03*(kn-top)-y0;xs=np.where(a[int(top):int(kn)].any(0))[0];cx=(xs.min()+xs.max())/2;h=max(h,(xs.max()-xs.min())*1.06*4/3);h=min(h,H);w=h*3/4
+    x0=int(np.clip(cx-w/2,0,W-w));y0=int(np.clip(y0,0,H-h));return [x0,y0,x0+int(w),y0+int(h)]
+if sys.argv[1]=='prep':
+    os.makedirs('in',exist_ok=True);C={};R={};S=[]
+    for p in PL:
+        if not p.get('real'):continue
+        k=p['k'];b=p.get('crop') or crop(p);C[k]=b;s=cv2.resize(up[b[1]:b[3],b[0]:b[2]],(768,1008),interpolation=cv2.INTER_AREA if b[2]-b[0]>768 else cv2.INTER_CUBIC);cv2.imwrite(f'in/{k}.png',s)
+        z=cv2.imread(p['kit']) if p.get('kit') else np.full((640,640,3),128,np.uint8)
+        if p.get('kitbox'):q=p['kitbox'];z=z[int(q[1]*z.shape[0]):int(q[3]*z.shape[0]),int(q[0]*z.shape[1]):int(q[2]*z.shape[1])]
+        g=min(768/z.shape[1],768/z.shape[0]);z=cv2.resize(z,(int(z.shape[1]*g)//16*16,int(z.shape[0]*g)//16*16),interpolation=cv2.INTER_AREA if g<1 else cv2.INTER_CUBIC);cv2.imwrite(f'in/kit_{k}.png',z)
+        R[k]=f"Edit image 1: replace the {p.get('old',T.get('old','football kit'))} of {p['who']} with the {p['shirt']} from image 2.".replace(' from image 2' if not p.get('kit') else '~','')+(f" Also replace his shorts with plain {p['shorts']} with no badge, no number and no logo on them." if p.get('shorts') else '')+" The kit fits his body naturally, with real folds and the same light as the photo. Everyone else keeps their own kit. Keep every face, hair, hand, pose, the framing and the background exactly the same. Realistic photo."
+        v=cv2.resize(s,(300,394));n=np.zeros((230,300,3),np.uint8);zz=cv2.resize(z,None,fx=min(300/z.shape[1],230/z.shape[0]),fy=min(300/z.shape[1],230/z.shape[0]));n[:zz.shape[0],:zz.shape[1]]=zz;v=np.vstack([v,n]);cv2.putText(v,k,(6,34),0,1.1,(0,255,255),3);S.append(v)
+    json.dump(C,open('crops.json','w'));json.dump(R,open('prompts.json','w'),indent=1);cv2.imwrite('in/sheet.jpg',np.hstack(S))
+else:
+    C=json.load(open('crops.json'));cur=up.copy();M={p['k']:rd(p['i'],'all') for p in PL};D=lambda m,n:cv2.dilate(m.astype(np.uint8),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(n,n)))>0;Z=[]
+    for i in range(len(A)):
+        if not any(p['i']==i for p in PL):print('WARNING nobody listed for',i)
+    gb=lambda a,s:cv2.GaussianBlur(a.astype(np.float32),(0,0),s)
+    gg=cv2.cvtColor(up,cv2.COLOR_BGR2GRAY)
+    for p in PL:
+        k,i=p['k'],p['i']
+        if not p.get('real'):cv2.imwrite(f'full/{k}.png',up);cv2.imwrite(f'mask/{k}_all.png',M[k]*np.uint8(255));continue
+        me=M[k];oth=np.zeros((H,W),bool)
+        for q in PL:
+            if q['k']!=k:oth|=M[q['k']]
+        x0,y0,x1,y1=C[k];w,h=x1-x0,y1-y0;sl=np.s_[y0:y1,x0:x1];E=cv2.imread(f"edit/{k}.png");N=cv2.resize(E,(w,h),interpolation=cv2.INTER_CUBIC if w>768 else cv2.INTER_AREA);u=up[sl]
+        free=(~D(me,25)[sl]*np.uint8(255));g=lambda a:gb(cv2.cvtColor(a,cv2.COLOR_BGR2GRAY),2)
+        try:
+            _,t=cv2.findTransformECC(g(u),g(N),np.eye(2,3,dtype=np.float32),cv2.MOTION_AFFINE,(3,80,1e-5),free,5)
+            if abs(t-np.eye(2,3)).max()<14 and abs(t[:,:2]-np.eye(2)).max()<.03:N=cv2.warpAffine(N,t,(w,h),flags=cv2.INTER_CUBIC|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REPLICATE);print(k,'align',t[:,2].round(1))
+            else:print(k,'align refused',t.round(3).tolist())
+        except cv2.error:print(k,'no align')
+        q=free>0;N=np.clip(N.astype(np.float32)+(u[q].mean(0)-N[q].mean(0)),0,255)          # same overall light
+        V=cur.astype(np.float32).copy();V[sl]=N
+        head=rd(i,'head');hd=cv2.morphologyEx(head.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((15,15)))>0;f=A[i]['face'];yy=np.arange(H)[:,None]
+        d=np.zeros((H,W),bool);d[sl]=np.abs(gb(N,2)-gb(u,2)).sum(2)>42                      # what the edit really changed
+        grow=D(me,p.get('grow',21))&~oth;use=np.zeros((H,W),bool);use[sl]=True;use&=me|(grow&D(d,5))
+        use&=~D(hd,5);use[int(f[1]-.6*f[3]):int(f[1]+.75*f[3]),int(max(f[0]-.35*f[2],0)):int(f[0]+1.35*f[2])]&=False
+        for b in p.get('keep',[]):use[b[1]:b[3],b[0]:b[2]]=False                              # leave the photo here (hands, pennant)
+        # below the crop: shorts/socks recoloured with the photo's own folds
+        if p.get('socks') is not None:
+            j=np.array(A[i]['joints']);sk=me&~rd(i,'shoe')&(yy>min(j[13,1],j[14,1])+.1*f[3])
+            hs=cv2.cvtColor(up,cv2.COLOR_BGR2HSV);skin=((hs[...,0]<20)|(hs[...,0]>172))&(hs[...,1]>60)&(hs[...,2]>40);sk&=~(cv2.morphologyEx(skin.astype(np.uint8),cv2.MORPH_OPEN,np.ones((13,13)))>0)
+            if p.get('sockbox'):bb=np.zeros((H,W),bool);[bb.__setitem__(np.s_[b[1]:b[3],b[0]:b[2]],True) for b in p['sockbox']];sk=me&bb
+            sk=cv2.morphologyEx(sk.astype(np.uint8),cv2.MORPH_OPEN,np.ones((9,9)))>0
+            if sk.sum()>500:
+                v=gb(gg,1.2)[sk];c=np.array(p['socks'],np.float32);l=np.clip(v/np.percentile(v,75),.35,1.25)[:,None];V[sk]=np.clip(l*c+(0 if c.max()>60 else 14*l),0,255);use|=sk
+        use&=~oth;al=gb(use,1.1);al[oth]=0;al*=(D(use,3));R=np.clip(cur*(1-al[...,None])+V*al[...,None],0,255).astype(np.uint8)
+        df=np.abs(R.astype(int)-cur).max(2)>2;out=(df&~grow&~me).sum();on=(df&oth).sum();print(f'{k}: changed {df.sum()} px, outside his outline {out}, on other players {on}')
+        cv2.imwrite(f'full/{k}_real.png',R);cv2.imwrite(f'mask/{k}_all.png',((me|(df))*np.uint8(255)));cur=R
+        v=np.hstack([cv2.resize(E,(w,h)),R[sl]]);cv2.imwrite(f'ref/j_{k}.jpg',cv2.resize(v,(int(v.shape[1]*700/h),700),interpolation=3))
+    cv2.imwrite('final.png',cur);cv2.imwrite('final.jpg',cv2.resize(cur,(1600,int(H*1600/W)),interpolation=3))
