@@ -29,6 +29,7 @@ const MUTED = "#8a97aa";
 const LINE = "rgba(255,255,255,0.09)";
 
 const STATUS_COLOUR: Record<Scene3dStatus, string> = {
+  "In the game": "#34d399",
   Prototype: "#fbbf24",
   "Test page": "#34d399",
   Pictures: "#60a5fa",
