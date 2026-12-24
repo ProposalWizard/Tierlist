@@ -18,7 +18,14 @@ export interface GameResult {
   cost?: number;
   /** One line about how it went. */
   line?: string;
+  /** Played with no energy or weekly actions left: it moves nothing. */
+  noPay?: boolean;
 }
+
+/** The one line a drill shows when it pays nothing (lib/star/week.ts drillPays). */
+export const NO_PAY_LINE = "No energy or weekly actions left: no team or garden points.";
+/** The result with nothing to pay out. */
+export const unpaid = <R extends GameResult>(r: R): R => ({ ...r, gain: 0, noPay: true });
 
 export const toneOf = (v: number): [string, string] => (v >= 70 ? ["#10b981", "#6ee7b7"] : v >= 40 ? ["#eab308", "#fde047"] : ["#ef4444", "#fda4af"]);
 
@@ -56,7 +63,7 @@ export function ResultPanel({ result, who, current, onContinue }: { result: Game
       <div className="text-[20px] font-black uppercase">{result.won ? "Nice one" : "Not this time"}</div>
       {result.line && <div className="mt-1 text-[14px] font-bold text-white">{result.line}</div>}
       <div className="mt-2 text-[15px] font-black text-white">
-        {result.gain === 0 ? `${who} stays at ${Math.round(current)}.${result.won ? " The higher it is, the harder it moves." : ""}` : `${who} ${sign}: ${Math.round(current)} → ${Math.round(after)}`}
+        {result.noPay ? NO_PAY_LINE : result.gain === 0 ? `${who} stays at ${Math.round(current)}.${result.won ? " The higher it is, the harder it moves." : ""}` : `${who} ${sign}: ${Math.round(current)} → ${Math.round(after)}`}
       </div>
       {!!result.cost && <div className="mt-1 text-[13px] font-bold text-amber-200">Cost {MONEY_SIGN}{result.cost.toLocaleString("en-GB")}</div>}
       <PressButton variant="primary" size="none" onClick={onContinue} className="mt-3 w-full rounded py-3 text-[14px] font-black uppercase">Continue →</PressButton>

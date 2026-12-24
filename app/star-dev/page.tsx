@@ -5194,15 +5194,17 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
             ...applyLevelResult(career, res.train.skill, res.train.level, res.train.stars).career,
             lastTrainedWeek: { ...career.lastTrainedWeek, [res.train.skill]: career.week },
           } : career;
-          const updated: CareerState = markGamePlayed({
+          const next: CareerState = {
             ...trained,
             energy: Math.max(0, career.energy - TRAINING_ENERGY_COST),
             relationships: { ...career.relationships, team: applyGameGain(career.relationships.team as number, res.gain) },
-          }, "team");
+          };
+          // nothing left this week (lib/star/week.ts drillPays): no team points, no garden points
+          const updated = res.noPay ? next : markGamePlayed(next, "team");
           checkAndSetAchievements(updated);
           if (res.train) updated.starRating = computeStarRating(updated);
           // garden XP (lib/star/gardenLevels.ts): a drill on the garden's own pitch
-          setCareer(spendAction(addGardenXp(updated, { kind: "drill", stars: res.train?.stars })));
+          setCareer(spendAction(res.noPay ? updated : addGardenXp(updated, { kind: "drill", stars: res.train?.stars })));
           backToGate();
         }}
       />

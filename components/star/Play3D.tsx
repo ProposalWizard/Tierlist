@@ -44,7 +44,7 @@ import type { DrillDef, DrillSession, DrillTrain } from "@/lib/star/play3d/drill
 import { applyLevelResult, highestUnlocked, starsOf } from "@/lib/star/trainingLevels";
 import type { Person3 } from "@/lib/star/play3d/freeRoam";
 import type { Play3DController, Play3DPerson } from "@/lib/star/play3d/scene";
-import { ResultPanel, type GameResult } from "./relgames/Shell";
+import { ResultPanel, unpaid, type GameResult } from "./relgames/Shell";
 import BackPill3D from "./BackPill3D";
 import DrillViewButton, { useDrillView } from "./DrillViewButton";
 import { ALL_DRILL_VIEWS } from "@/lib/star/three3d/drillView";
@@ -116,8 +116,10 @@ function castFrom(career: CareerState, seed: number): { you: Person3; mates: Per
   return { you, mates, squad };
 }
 
-export default function Play3D({ career, drill, seed, onExit, onFinish, mode, options, place }: {
+export default function Play3D({ career, drill, seed, onExit, onFinish, mode, options, place, pays = true }: {
   career: CareerState;
+  /** false: nothing left this week, it moves no points (lib/star/week.ts drillPays). */
+  pays?: boolean;
   drill: DrillDef;
   seed: number;
   /** "training": the training ground (grass, the hedge and the trees), never the full stadium the
@@ -268,7 +270,7 @@ export default function Play3D({ career, drill, seed, onExit, onFinish, mode, op
               const sw = session.world;
               setStam(sw.newFeel && sw.rules.stamina && (sw.stamina.v < 0.995 || sw.stamina.tired) ? { v: sw.stamina.v, tired: sw.stamina.tired } : null);
             }
-            if (session.done()) setResult((r) => r ?? { ...session.result(team, Math.random()), drill: drill.id });
+            if (session.done()) setResult((r) => { if (r) return r; const res = { ...session.result(team, Math.random()), drill: drill.id }; return pays ? res : unpaid(res); });
           },
         });
         if (dead) { c.dispose(); return; }
