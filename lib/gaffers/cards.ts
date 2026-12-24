@@ -5,7 +5,7 @@
  * one live ball, a rooftop cage. Names, looks and rules are ours; nothing is
  * taken from another game. All numbers live here (the engine is sim.ts).
  *
- * Units: metres and seconds. The cage is 18 wide, 30 long. Health is
+ * Units: metres and seconds. The cage is 16 wide, 30 long. Health is
  * "stamina": at nought a player is spent and jogs off.
  */
 export type Rarity = "common" | "rare" | "epic" | "icon";

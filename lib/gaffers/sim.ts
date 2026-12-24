@@ -21,7 +21,7 @@ import { CARDS, DECK_SIZE, levelMult, type CardId, type PlayerStats, type Tactic
 
 export const HZ = 20;
 export const DT = 1 / HZ;
-export const HALF_W = 9;
+export const HALF_W = 8;
 export const HALF_L = 15;
 export const GOAL_HALF = 2.7;
 export const NERVE = 1500;
@@ -775,7 +775,7 @@ function keepers(m: Match) {
     // Comes and claims a ball that has stopped in his box with nobody near.
     if (b.keeper < 0 && !b.owner && b.kind === "loose" && b.z < 1 && b.rebound < 0.7) {
       const dy = Math.abs(b.y - gy);
-      if (dy < 2.6 && Math.abs(b.x) < 4.2 && len(b.vx, b.vy) < 4.5) {
+      if (dy < 2.6 && Math.abs(b.x) < 4 && len(b.vx, b.vy) < 4.5) {
         let near = 9; for (const u of m.units) if (u.side !== k && isMan(u) && ready(u) && u.s.role !== "decoy") near = Math.min(near, len(u.x - b.x, u.y - b.y));
         if (near > 1.5) { t.kx = clamp(b.x, -GOAL_HALF, GOAL_HALF); grab(m, k); m.ev.push({ e: "claim", side: k }); }
       }
