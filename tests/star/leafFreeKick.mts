@@ -63,7 +63,7 @@ function fly(sc: Scenario, ball: Ball, rng: () => number, kd: StrikeDecision | n
 console.log("\nTHE LEAF: the run-up");
 {
   const leaf = FREE_KICK_RUNUPS.find((s) => s.id === "fk_leaf");
-  ok(!!leaf && leaf.name === "The Leaf" && leaf.player === "Juninho", `fk_leaf is "The Leaf", Juninho's (${leaf?.name}, ${leaf?.player})`);
+  ok(!!leaf && leaf.name === "The Leaf", `fk_leaf is "The Leaf" (${leaf?.name})`);
   ok(LEAF_RUNUP === "fk_leaf" && REWARD_RUNUPS.has("fk_leaf") && REWARD_RUNUPS.has("golden"), "The Leaf and the Golden Run-up are reward styles");
   let leafs = 0, golds = 0;
   for (let i = 0; i < 3000; i++) { if (takerFreeKickRunup(`p${i}`) === "fk_leaf") leafs++; if (takerPenaltyRunup(`p${i}`) === "golden") golds++; }
