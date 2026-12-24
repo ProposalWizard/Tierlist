@@ -186,19 +186,19 @@
  ],
  "made": [
   {
+   "title": "Premier League top scorers this season, week by week: Haaland, Jackson, Calvert-Lewin, Barnes, Alysson (2026/27, up to matchweek 16)",
+   "tag": "Race",
+   "len": "18 s",
+   "video": "clips/b-plgoals2627.mp4",
+   "thumb": "img/b-plgoals2627.jpg",
+   "poster": "img/b-plgoals2627.jpg"
+  },
+  {
    "title": "Where are they now? Ac Milan 2023",
    "len": "14 s",
    "video": "clips/b-now-mi23.mp4",
    "thumb": "img/b-now-mi23.jpg",
    "tag": "Where are they now?"
-  },
-  {
-   "title": "Premier League top scorers this season, goal by goal: Haaland, Jackson, Calvert-Lewin, Barnes, Alysson (2026/27, up to 21 December)",
-   "tag": "Race",
-   "len": "24 s",
-   "video": "clips/b-plgoals2627.mp4",
-   "thumb": "img/b-plgoals2627.jpg",
-   "poster": "img/b-plgoals2627.jpg"
   },
   {
    "title": "Where are they now? Wolves 2020",
@@ -1648,7 +1648,7 @@
      ]
     },
     {
-     "name": "One season, goal by goal",
+     "name": "One season, week by week",
      "built": [
       "Premier League 2026/27 so far"
      ],

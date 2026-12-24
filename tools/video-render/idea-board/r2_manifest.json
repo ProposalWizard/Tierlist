@@ -2819,18 +2819,6 @@
   "sha256": "5422eb3563ae0d68",
   "ok": true
  },
- "board/b-plgoals2627.mp4": {
-  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-plgoals2627-50977f.mp4",
-  "bytes": 6266965,
-  "sha256": "25d5a5955812c110",
-  "ok": true
- },
- "thumbnails/board/b-plgoals2627.jpg": {
-  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-plgoals2627-235a2a.jpg",
-  "bytes": 323168,
-  "sha256": "8ea1411f2ad60a31",
-  "ok": true
- },
  "board/b-now-mi23.mp4": {
   "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-now-mi23-d6bf3e.mp4",
   "bytes": 7627703,
@@ -2841,6 +2829,18 @@
   "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-now-mi23-3a92d1.jpg",
   "bytes": 434961,
   "sha256": "6a80675df2daa18a",
+  "ok": true
+ },
+ "board/b-plgoals2627.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-plgoals2627-c6a153.mp4",
+  "bytes": 5859144,
+  "sha256": "6079c7b96d730125",
+  "ok": true
+ },
+ "thumbnails/board/b-plgoals2627.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-plgoals2627-59ae23.jpg",
+  "bytes": 322682,
+  "sha256": "4edade08e8cc87a1",
   "ok": true
  }
 }
