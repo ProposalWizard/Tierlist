@@ -23,7 +23,7 @@ export interface GameResult {
 }
 
 /** The one line a drill shows when it pays nothing (lib/star/week.ts drillPays). */
-export const NO_PAY_LINE = "No energy or weekly actions left: no team or garden points.";
+export const NO_PAY_LINE = "No energy or actions: no team or garden points.";
 /** The result with nothing to pay out. */
 export const unpaid = <R extends GameResult>(r: R): R => ({ ...r, gain: 0, noPay: true });
 
