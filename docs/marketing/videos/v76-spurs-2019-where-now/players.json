@@ -1,0 +1,209 @@
+{
+ "players": [
+  {
+   "name": "Alderweireld",
+   "row": "back",
+   "face": [
+    607,
+    135,
+    120
+   ],
+   "badge": "retired",
+   "mask": ".recordings/v76-spurs-2019-where-now/pmask/Alderweireld.png",
+   "flash_masks": []
+  },
+  {
+   "name": "Rose",
+   "row": "front",
+   "face": [
+    648,
+    575,
+    130
+   ],
+   "badge": "free",
+   "mask": ".recordings/v76-spurs-2019-where-now/pmask/Rose.png",
+   "flash_masks": []
+  },
+  {
+   "name": "Winks",
+   "row": "front",
+   "face": [
+    860,
+    700,
+    130
+   ],
+   "badge": "cagliari",
+   "mask": ".recordings/v76-spurs-2019-where-now/pmask/Winks.png",
+   "flash_masks": [],
+   "edit": {
+    "img": ".recordings/v76-spurs-2019-where-now/hf/Winks_fit.png",
+    "crop": [
+     546,
+     0,
+     758,
+     1348
+    ],
+    "region_mask": [
+     ".recordings/v76-spurs-2019-where-now/pmask/Winks.png"
+    ],
+    "grow": 12
+   }
+  },
+  {
+   "name": "Sissoko",
+   "row": "back",
+   "face": [
+    892,
+    140,
+    130
+   ],
+   "badge": "panathinaikos",
+   "mask": ".recordings/v76-spurs-2019-where-now/pmask/Sissoko.png",
+   "flash_masks": [],
+   "edit": {
+    "img": ".recordings/v76-spurs-2019-where-now/hf/Sissoko_fit.png",
+    "crop": [
+     578,
+     0,
+     758,
+     1348
+    ],
+    "region_mask": [
+     ".recordings/v76-spurs-2019-where-now/pmask/Sissoko.png"
+    ],
+    "grow": 12
+   }
+  },
+  {
+   "name": "Lloris",
+   "row": "back",
+   "face": [
+    1171,
+    136,
+    127
+   ],
+   "badge": "retired",
+   "mask": ".recordings/v76-spurs-2019-where-now/pmask/Lloris.png",
+   "flash_masks": []
+  },
+  {
+   "name": "Kane",
+   "row": "front",
+   "face": [
+    1250,
+    600,
+    150
+   ],
+   "badge": "bayern",
+   "mask": ".recordings/v76-spurs-2019-where-now/pmask/Kane.png",
+   "flash_masks": [],
+   "edit": {
+    "img": ".recordings/v76-spurs-2019-where-now/hf/Kane_fit.png",
+    "crop": [
+     946,
+     0,
+     758,
+     1348
+    ],
+    "region_mask": [
+     ".recordings/v76-spurs-2019-where-now/pmask/Kane.png"
+    ],
+    "grow": 12,
+    "keep_boxes": [
+     [
+      1370,
+      1095,
+      1565,
+      1348
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Vertonghen",
+   "row": "back",
+   "face": [
+    1378,
+    120,
+    121
+   ],
+   "badge": "retired",
+   "mask": ".recordings/v76-spurs-2019-where-now/pmask/Vertonghen.png",
+   "flash_masks": []
+  },
+  {
+   "name": "Trippier",
+   "row": "front",
+   "face": [
+    1583,
+    662,
+    113
+   ],
+   "badge": "wolves",
+   "mask": ".recordings/v76-spurs-2019-where-now/pmask/Trippier.png",
+   "flash_masks": [],
+   "edit": {
+    "img": ".recordings/v76-spurs-2019-where-now/hf/Trippier_fit.png",
+    "crop": [
+     1260,
+     0,
+     758,
+     1348
+    ],
+    "region_mask": [
+     ".recordings/v76-spurs-2019-where-now/pmask/Trippier.png"
+    ],
+    "grow": 12
+   }
+  },
+  {
+   "name": "Alli",
+   "row": "back",
+   "face": [
+    1605,
+    149,
+    118
+   ],
+   "badge": "free",
+   "mask": ".recordings/v76-spurs-2019-where-now/pmask/Alli.png",
+   "flash_masks": []
+  },
+  {
+   "name": "Eriksen",
+   "row": "front",
+   "face": [
+    1806,
+    561,
+    133
+   ],
+   "badge": "retired",
+   "mask": ".recordings/v76-spurs-2019-where-now/pmask/Eriksen.png",
+   "flash_masks": []
+  },
+  {
+   "name": "Son",
+   "row": "front",
+   "face": [
+    2065,
+    415,
+    123
+   ],
+   "badge": "lafc",
+   "mask": ".recordings/v76-spurs-2019-where-now/pmask/Son.png",
+   "flash_masks": [],
+   "edit": {
+    "img": ".recordings/v76-spurs-2019-where-now/hf/Son_fit.png",
+    "crop": [
+     1747,
+     0,
+     758,
+     1348
+    ],
+    "region_mask": [
+     ".recordings/v76-spurs-2019-where-now/pmask/Son.png"
+    ],
+    "grow": 12
+   }
+  }
+ ]
+}

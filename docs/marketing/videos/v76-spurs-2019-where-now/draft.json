@@ -1,0 +1,148 @@
+{
+ "code": "076",
+ "slug": "v76-spurs-2019-where-now",
+ "title": "Spurs 2019",
+ "photo": ".recordings/where-now-photos/spurs2019.jpg",
+ "photo_source": "Tottenham v Liverpool, Champions League final, Wanda Metropolitano, Madrid, 1 June 2019. Line-up photo as published by Cartilage Free Captain (SB Nation), 5184x2696, no watermark; scaled to 2592x1348.",
+ "hook": "SPURS 2019|WHERE ARE THEY NOW?",
+ "cover_line1": "SPURS 2019",
+ "players": [
+  {
+   "name": "Alderweireld",
+   "face": [
+    607,
+    135,
+    120
+   ],
+   "row": "back",
+   "badge": "retired"
+  },
+  {
+   "name": "Sissoko",
+   "face": [
+    892,
+    140,
+    130
+   ],
+   "row": "back",
+   "badge": "panathinaikos",
+   "who": "the man with very short black hair and a beard standing in the back row in the centre of the picture",
+   "kit": "a plain green football shirt, green shorts and green socks, like a Panathinaikos home kit"
+  },
+  {
+   "name": "Lloris",
+   "face": [
+    1171,
+    136,
+    127
+   ],
+   "row": "back",
+   "badge": "retired"
+  },
+  {
+   "name": "Vertonghen",
+   "face": [
+    1378,
+    120,
+    121
+   ],
+   "row": "back",
+   "badge": "retired"
+  },
+  {
+   "name": "Alli",
+   "face": [
+    1605,
+    149,
+    118
+   ],
+   "row": "back",
+   "badge": "free"
+  },
+  {
+   "name": "Rose",
+   "face": [
+    648,
+    575,
+    130
+   ],
+   "row": "front",
+   "badge": "free"
+  },
+  {
+   "name": "Winks",
+   "face": [
+    860,
+    700,
+    130
+   ],
+   "row": "front",
+   "badge": "cagliari",
+   "who": "the crouching young man with dark side-parted hair in the front row in the centre of the picture",
+   "kit": "a football shirt split vertically into a red half and a navy blue half, navy blue shorts and navy blue socks, like a Cagliari home kit"
+  },
+  {
+   "name": "Kane",
+   "face": [
+    1250,
+    600,
+    150
+   ],
+   "row": "front",
+   "badge": "bayern",
+   "who": "the crouching man in the centre of the front row holding the pennant",
+   "kit": "a plain red football shirt, red shorts and red socks, like a Bayern Munich home kit",
+   "extra": "Keep the pennant he holds exactly the same.",
+   "keep_boxes": [
+    [
+     1370,
+     1095,
+     1565,
+     1348
+    ]
+   ]
+  },
+  {
+   "name": "Trippier",
+   "face": [
+    1583,
+    662,
+    113
+   ],
+   "row": "front",
+   "badge": "wolves",
+   "who": "the crouching man with short dark hair and a tattooed forearm in the front row in the centre of the picture",
+   "kit": "a plain gold (orange-yellow) football shirt, black shorts and gold socks, like a Wolves home kit"
+  },
+  {
+   "name": "Eriksen",
+   "face": [
+    1806,
+    561,
+    133
+   ],
+   "row": "front",
+   "badge": "retired"
+  },
+  {
+   "name": "Son",
+   "face": [
+    2065,
+    415,
+    123
+   ],
+   "row": "front",
+   "badge": "lafc",
+   "who": "the man with black hair on the right of the picture, leaning forward with his hands on his knees",
+   "kit": "a plain black football shirt with thin gold trim, black shorts and black socks, like an LAFC home kit"
+  }
+ ],
+ "caption": "Spurs' 2019 Champions League final XI. Four retired, two without a club, one in Greece, one in the MLS.\n\nWho did best out of this lot?\n\n#thfc #championsleague #football",
+ "cover_crop": [
+  1000,
+  40,
+  2300,
+  1348
+ ],
+ "cover_fx": 0.6
+}
