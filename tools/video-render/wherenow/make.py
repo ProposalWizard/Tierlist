@@ -30,7 +30,7 @@ for q in Q.get('add',[]):cv2.fillPoly(M,[(np.array(q)*Ww/1500).astype(np.int32)]
 M=cv2.morphologyEx(M,cv2.MORPH_CLOSE,np.ones((13,13)))
 if hk:
     cx=int(A[idx[hk]]['joints'][0][0]) if not Q.get('split') else int(Q['split']*Ww/1500);me=rd(f'{hk}_all');h=me.copy();h[:,:cx]=False;img[h]=fin[h];M|=h.astype(np.uint8)
-_,L,s4,_=cv2.connectedComponentsWithStats(M);M=np.isin(L,[t for t in range(1,len(s4)) if s4[t,4]>3000]).astype(np.uint8)*255;M=cv2.GaussianBlur(cv2.erode(M,np.ones((3,3))),(0,0),1.2)
+_,L,s4,_=cv2.connectedComponentsWithStats(M);M=np.isin(L,[t for t in range(1,len(s4)) if s4[t,4]>max(3000,.012*s4[1:,4].max())]).astype(np.uint8)*255;M=cv2.GaussianBlur(cv2.erode(M,np.ones((3,3))),(0,0),1.2)
 ys,xs=np.where(M>99);b=Q.get('box');x0,x1,y0,y1=(xs.min()-8,xs.max()+8,ys.min()-8,ys.max()+8) if not b else [int(v*Ww/1500) for v in (b[0],b[2],b[1],b[3])];x0,y0=max(x0,0),max(y0,0);c=np.dstack([img[...,::-1],M])[y0:y1,x0:x1]
 s=min(1090/(x1-x0),1150/(y1-y0));P=Image.fromarray(c).resize((int(c.shape[1]*s),int(c.shape[0]*s)),Image.LANCZOS);X0=(W-P.width)//2;Y0=1745-P.height;Z=lambda a,b:(int((a-x0)*s)+X0,int((b-y0)*s)+Y0)
 g=Image.new('RGBA',(W,H));ImageDraw.Draw(g).ellipse((60,Y0+60,1020,Y0+1060),fill=(70,130,255,120));im.alpha_composite(g.filter(ImageFilter.GaussianBlur(130)))
