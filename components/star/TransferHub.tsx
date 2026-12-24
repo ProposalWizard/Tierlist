@@ -38,6 +38,8 @@ interface Props {
   onNegotiate: (club: InterestedClub) => void;
   /** Stay at your club; the season rolls on. */
   onStay: () => void;
+  /** Your contract is up and your club will not renew it: no Stay (relegationOffers.ts mustMove). */
+  released?: boolean;
 }
 
 type Page = "hub" | "league" | "club";
@@ -137,7 +139,7 @@ function WindowFrame({ glow, kicker, title, sub, right, ticker, bottom, children
   );
 }
 
-export default function TransferHub({ career, interest, onNegotiate, onStay }: Props) {
+export default function TransferHub({ career, interest, onNegotiate, onStay, released = false }: Props) {
   const fixesOn = useLeoUpdate("bugFixes"); // Leo's 24 Oct update; off = the old look
   const theme = useClubTheme(career);
   // Your league next season (the list shows next season's leagues).
@@ -236,8 +238,8 @@ export default function TransferHub({ career, interest, onNegotiate, onStay }: P
   return (
     <WindowFrame page="hub" glow={theme.glow} kicker={kicker} title="Transfer window" sub={wantText} ticker={ticker}
       bottom={
-        <div className="grid gap-px" style={{ gridTemplateColumns: "1fr 1.6fr" }}>
-          <BarButton icon={<span className="text-red-400">✕</span>} label="Stay" onClick={onStay} />
+        <div className="grid gap-px" style={{ gridTemplateColumns: released ? "1fr" : "1fr 1.6fr" }}>
+          {!released && <BarButton icon={<span className="text-red-400">✕</span>} label="Stay" onClick={onStay} />}
           <div className="relative grid overflow-hidden">
             <BarButton primary icon="✓" label={club ? `Negotiate · ${shortClub(club.club)}` : "Negotiate"} onClick={() => club && onNegotiate(club)} disabled={!club} />
             {club && <Shine loop every={4} />}
@@ -246,6 +248,11 @@ export default function TransferHub({ career, interest, onNegotiate, onStay }: P
       }
     >
       <div data-transfer-hub="summer">
+        {released && (
+          <p data-released className="mb-3 rounded-xl px-3 py-2.5 text-[14px] font-black leading-snug text-white" style={tile("#ef4444", 0.5)}>
+            Your contract is up and {shortClub(career.player.club)} did not offer a new one. Pick your next club.
+          </p>
+        )}
         {/* Your season, as a letter. */}
         <div data-season-grade={r.grade} className="flex items-center gap-3 rounded-xl px-3 py-3" style={tile(grade, 0.5)}>
           <span className="flex h-[64px] w-[64px] shrink-0 items-center justify-center rounded-xl text-[44px] font-black italic leading-none text-white"
