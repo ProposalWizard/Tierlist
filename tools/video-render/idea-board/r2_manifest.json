@@ -3094,5 +3094,17 @@
   "bytes": 454087,
   "sha256": "3e7e3e0534d57b8f",
   "ok": true
+ },
+ "board/b-now-cro18.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-now-cro18-426df4.mp4",
+  "bytes": 8240144,
+  "sha256": "7073053928b2b0e6",
+  "ok": true
+ },
+ "thumbnails/board/b-now-cro18.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-now-cro18-844078.jpg",
+  "bytes": 500778,
+  "sha256": "ae0f571733921594",
+  "ok": true
  }
 }
