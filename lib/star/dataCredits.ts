@@ -145,6 +145,16 @@ export const DATA_CREDITS: readonly DataCredit[] = [
     line: "Goal commentary voices made offline with Kokoro (github.com/hexgrad/kokoro, Apache 2.0) and kokoro-onnx (MIT).",
     licenceFile: "public/sfx/COMMENTARY-LICENSE.txt",
   },
+  {
+    id: "chatterbox", source: "Resemble AI (Chatterbox)", licence: "MIT", use: "sound",
+    line: "Newer goal commentary voices made offline with Chatterbox by Resemble AI (github.com/resemble-ai/chatterbox), MIT licence.",
+    licenceFile: "public/sfx/v2/LICENSE.txt",
+  },
+  {
+    id: "vsco2ce", source: "Versilian Studios", licence: "CC0 1.0", use: "sound",
+    line: "Game music written by us, played with VS Chamber Orchestra: Community Edition samples (Versilian Studios, github.com/sgossner/VSCO-2-CE), CC0 1.0.",
+    licenceFile: "public/star/music/LICENSE.txt",
+  },
   // ── Fonts ──
   {
     id: "font-oswald", source: "The Oswald Project Authors", licence: "SIL OFL 1.1", use: "fonts",
@@ -170,7 +180,7 @@ export const CREDIT_GROUPS: readonly { use: CreditUse; title: string; note: stri
   { use: "moments", title: "Real moments", note: "Single real shots and corners, with where everyone stood." },
   { use: "facts", title: "Facts", note: "Kit colours, award records and famous goals." },
   { use: "art", title: "3D models, textures and motion", note: "Free packs; most ask for no credit, credited anyway." },
-  { use: "sound", title: "Sound", note: "Commentary voices made on our own machine." },
+  { use: "sound", title: "Sound", note: "Commentary voices and game music, made on our own machine." },
   { use: "fonts", title: "Fonts", note: "" },
 ];
 
