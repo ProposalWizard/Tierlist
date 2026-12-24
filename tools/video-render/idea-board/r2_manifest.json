@@ -2614,5 +2614,29 @@
   "bytes": 505993,
   "sha256": "f279228edc5be64d",
   "ok": true
+ },
+ "board/b-now-cp26.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-now-cp26-1bd019.mp4",
+  "bytes": 15073417,
+  "sha256": "38f745c211ea7425",
+  "ok": true
+ },
+ "board/b-now-nap23.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-now-nap23-17dc56.mp4",
+  "bytes": 7996748,
+  "sha256": "850b695d17d415e5",
+  "ok": true
+ },
+ "thumbnails/board/b-now-cp26.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-now-cp26-c34615.jpg",
+  "bytes": 569443,
+  "sha256": "aa9c42966fe06d6f",
+  "ok": true
+ },
+ "thumbnails/board/b-now-nap23.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-now-nap23-08d7aa.jpg",
+  "bytes": 443912,
+  "sha256": "a365da29b22f41e2",
+  "ok": true
  }
 }

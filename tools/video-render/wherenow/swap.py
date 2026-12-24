@@ -39,13 +39,13 @@ else:
             if abs(t-np.eye(2,3)).max()<14 and abs(t[:,:2]-np.eye(2)).max()<.03:N=cv2.warpAffine(N,t,(w,h),flags=cv2.INTER_CUBIC|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REPLICATE);print(k,'align',t[:,2].round(1))
             else:print(k,'align refused',t.round(3).tolist())
         except cv2.error:print(k,'no align')
-        q=free>0;N=np.clip(N.astype(np.float32)+(u[q].mean(0)-N[q].mean(0)),0,255)          # same overall light
+        q=free>0;df0=u.astype(np.float32)-gb(N,1);q&=np.abs(gb(u,2)-gb(N,2)).max(2)<22;N=np.clip(N.astype(np.float32)+(np.median(df0[q],0) if q.sum()>4000 else 0),0,255)          # same overall light
         V=cur.astype(np.float32).copy();V[sl]=N
         head=rd(i,'head');hd=cv2.morphologyEx(head.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((15,15)))>0;f=A[i]['face'];yy=np.arange(H)[:,None]
         d=np.zeros((H,W),bool);d[sl]=np.abs(gb(N,2)-gb(u,2)).sum(2)>42                      # what the edit really changed
         tk=np.zeros((H,W),np.uint8)
         for b in p.get('take',[]):q=[int(v*W/1500) for v in b];tk[q[1]:q[3],q[0]:q[2]]=1          # people.jpg pixels: whatever the edit changed in here is his (missed hips, hems)
-        tk=(tk>0)&d;me=me|tk;oth&=~tk
+        tk=(tk>0)&d&~(cv2.erode(oth.astype(np.uint8),np.ones((25,25)))>0);me=me|tk;oth&=~tk
         grow=D(me,p.get('grow',21))&~oth;use=np.zeros((H,W),bool);use[sl]=True;use&=me|(grow&D(d,5))
         fx=np.s_[int(f[1]+.25*f[3]):int(f[1]+.7*f[3]),int(f[0]+.25*f[2]):int(f[0]+.75*f[2])];lb=cv2.cvtColor(cv2.GaussianBlur(up,(0,0),2),cv2.COLOR_BGR2LAB).astype(np.float32)[...,1:];nsk=np.abs(lb-np.median(lb[fx].reshape(-1,2),0)).max(2)>9
         ov=np.zeros((H,W),np.uint8);cv2.ellipse(ov,(int(f[0]+f[2]/2),int(f[1]+f[3]*.5)),(int(.6*f[2]),int(.565*f[3])),0,0,360,1,-1);ov=ov>0                # never the face itself
@@ -57,15 +57,27 @@ else:
             j=np.array(A[i]['joints']);sk=me&~(rd(i,'shoe')&(yy>min(j[15,1],j[16,1])-.1*f[3]))&(yy>(p['sockTop']*W/1500 if p.get('sockTop') else min(j[13,1],j[14,1])+.1*f[3]))
             hs=cv2.cvtColor(up,cv2.COLOR_BGR2HSV);skin=((hs[...,0]<20)|(hs[...,0]>172))&(hs[...,1]>60)&(hs[...,2]>40);so=cv2.morphologyEx((skin&me).astype(np.uint8),cv2.MORPH_OPEN,np.ones((13,13)));_,L,ss,_=cv2.connectedComponentsWithStats(so);sk&=~np.isin(L,[t for t in range(1,len(ss)) if ss[t,4]>4500])   # knees and hands, not the little logos
             if p.get('sockbox'):bb=np.zeros((H,W),bool);[bb.__setitem__(np.s_[b[1]:b[3],b[0]:b[2]],True) for b in p['sockbox']];sk=me&bb
-            for b in p.get('sockadd',[]):q=[int(v*W/1500) for v in b];sk[q[1]:q[3],q[0]:q[2]]|=me[q[1]:q[3],q[0]:q[2]]     # people.jpg pixels: all sock here
+            for b in p.get('sockadd',[]):q=[int(v*W/1500) for v in b];sk[q[1]:q[3],q[0]:q[2]]|=(D(me,17)&~oth&((np.abs(gb(up,1).astype(int)[...,1]-gb(up,1).astype(int)[...,0])>14)|me)&(hs[...,0]//10!=4))[q[1]:q[3],q[0]:q[2]]     # people.jpg pixels: all sock here
+            for b in p.get('keep',[]):sk[b[1]:b[3],b[0]:b[2]]=False
             sk=cv2.morphologyEx(sk.astype(np.uint8),cv2.MORPH_OPEN,np.ones((9,9)))>0
             _,L,ss,_=cv2.connectedComponentsWithStats(sk.astype(np.uint8));sk&=~np.isin(L,[t for t in range(1,len(ss)) if ss[t,4]<.04*ss[1:,4].max()])        # no loose specks on boots
+            if p.get('sockpoly'):t=np.zeros((H,W),np.uint8);[cv2.fillPoly(t,[(np.array(g)*W/1500).astype(int)],1) for g in p['sockpoly']];sk=t>0;oth&=~D(sk,3);me=me|sk       # exact sock shapes, people.jpg px
             if sk.sum()>500:
-                kz=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(int(.14*f[2])|1,)*2);gs=cv2.morphologyEx(gg,cv2.MORPH_CLOSE if np.median(gg[sk])>105 else cv2.MORPH_OPEN,kz);v=gb(gs,5)[sk];c=np.array(p['socks'],np.float32);l=np.clip(v/np.percentile(v,75),.35,1.25)[:,None];V[sk]=np.clip(l*c+(0 if c.max()>60 else 14*l),0,255);use|=sk
+                kz=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(int(.2*f[2])|1,)*2);gs=cv2.morphologyEx(gg,cv2.MORPH_CLOSE if np.median(gg[sk])>105 else cv2.MORPH_OPEN,kz)
+                lbf=cv2.cvtColor(cv2.GaussianBlur(up,(0,0),1.2),cv2.COLOR_BGR2LAB).astype(np.float32);mc=np.median(lbf[sk],0);sg=.055*f[2]
+                nr=me&(np.abs(lbf-mc).max(2)<30)&(yy>max(np.where(sk)[0].min()+4,p.get('sockTop',0)*W/1500))&~skin&D(sk,61)&(not p.get('sockpoly'));[nr.__setitem__(np.s_[b[1]:b[3],b[0]:b[2]],False) for b in p.get('keep',[])];sk=sk|(cv2.morphologyEx(nr.astype(np.uint8),cv2.MORPH_OPEN,np.ones((5,5)))>0)     # bits of the old sock the first pass missed
+                wq=sk.astype(np.float32);v=(cv2.GaussianBlur(gs.astype(np.float32)*wq,(0,0),sg)/np.maximum(cv2.GaussianBlur(wq,(0,0),sg),1e-3))
+                ed=D(sk,11)&~sk&~oth&(np.abs(lbf-mc).max(2)<34)&(yy>np.where(sk)[0].min()+4);sk=sk|(ed&(not p.get('sockpoly')))                       # the thin rim of the old sock goes with it
+                v=v[sk];v[v<1]=np.median(v);c=np.array(p['socks'],np.float32);l=np.clip((v/np.percentile(v,75))**(.18 if p.get('sockflat') else .7),.55,1.12)[:,None];V[sk]=np.clip(l*c+(0 if c.max()>60 else 14*l),0,255);use|=sk
         for b in p.get('wipe',[]):                                                             # people.jpg pixels: paint out an old crest or number with the cloth round it
             a0,b0,a1,b1=[int(v*W/1500) for v in b];z=np.clip(V[b0:b1,a0:a1],0,255).astype(np.uint8);md=np.median(z.reshape(-1,3),0);q=(np.abs(gb(z,1)-md).max(2)>p.get('wipeT',26)).astype(np.uint8);q=cv2.dilate(q,np.ones((9,9)));q[:2]=q[-2:]=0;q[:,:2]=q[:,-2:]=0
             V[b0:b1,a0:a1]=cv2.inpaint(z,q,7,cv2.INPAINT_TELEA);t=np.zeros((H,W),bool);t[b0:b1,a0:a1]=True;use|=t&me
+        for pg in p.get('keepp',[]):t=np.zeros((H,W),np.uint8);cv2.fillPoly(t,[(np.array(pg)*W/1500).astype(int)],1);use&=t==0      # polygon in people.jpg px: the pennant he holds stays
         use&=~oth;al=gb(use,1.1);al[oth]=0;al*=(D(use,3));R=np.clip(cur*(1-al[...,None])+V*al[...,None],0,255).astype(np.uint8)
+        for pg,c in p.get('tint',[]):                                                          # [[polygon in people.jpg px],[b,g,r]]: his old light shorts seen past somebody: same folds, new colour
+            t=np.zeros((H,W),np.uint8);cv2.fillPoly(t,[(np.array(pg)*W/1500).astype(int)],1);li=lambda z:(z.min(2)>95)&(z.max(2)-z.min(2)<60)
+            uf=gb(up,1.2).astype(np.float32);u2=gb(R,1.2).astype(np.float32);q=li(uf);uf=np.where(q[...,None],uf,u2);t=(t>0)&(q|li(u2));t=cv2.morphologyEx(D(t,5).astype(np.uint8),cv2.MORPH_OPEN,np.ones((5,5)))>0
+            L=uf.mean(2);L=np.clip(L/np.percentile(L[t],85),.4,1.1)[...,None];tw=gb(t,1.2)[...,None];R=np.clip(R*(1-tw)+L*np.array(c,np.float32)*tw,0,255).astype(np.uint8);oth&=~D(t,9);me|=D(t,9)
         df=np.abs(R.astype(int)-cur).max(2)>2;out=(df&~grow&~me).sum();on=(df&oth).sum();print(f'{k}: changed {df.sum()} px, outside his outline {out}, on other players {on}')
         cv2.imwrite(f'full/{k}_real.png',R);cv2.imwrite(f'mask/{k}_all.png',((me|(df))*np.uint8(255)));cur=R
         v=np.hstack([cv2.resize(E,(w,h)),R[sl]]);cv2.imwrite(f'ref/j_{k}.jpg',cv2.resize(v,(int(v.shape[1]*700/h),700),interpolation=3))
