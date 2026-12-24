@@ -1,5 +1,12 @@
 # v66 filming kit: the series trailer (episode 0), "How we made the game"
 
+> **Changed 24 Dec 2026: this is now EPISODE 1, not a 90-second trailer.** Why: GAFFER (6,150 subscribers) got 93k and 127k on full episodes. The teleprompter is the live script; the shot list and T-lines below are the old trailer.
+> - Title: **I'm Making My Own Football Game (I Can't Code)**. About 6 to 8 minutes.
+> - Film: E02, E03, E10, E16-E19 to camera (DJI). E01, E04-E09, E11-E13 voice-over. **E14-E15: start a new career and play one full match live** (OBS + webcam, about 15 min of filming, 2 to 3 min used).
+> - Sources: E04-E07 SESSION_LOG (March, June, 25 Jul, 7 Aug) · E09 SESSION_LOG 7 Aug (300 matches, 1.75 goals) · E11 patch note 0.3 (34%) · E12 0.2 · E13 0.37.
+> - Harry decides before filming: is he happy to send strangers to the live site (E17), and will he really fix what they pick (E18)? If not, skip those lines.
+> - Old lines are in `prompter-v1.json`.
+
 **Post: Mon 21 Dec, 18:00 UK** (UCL imperialism is held to Mon 18 Jan: no Champions League this week, week plan).
 Plan and the 13 episodes: `docs/marketing/plans/series-how-we-made-the-game.md`. Board: `idea-build-football-game-series`.
 Teleprompter: `teleprompter.html` (this folder). Written Thu 17 Dec 2026.

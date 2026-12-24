@@ -1,5 +1,7 @@
 # v63 upload copy: ChatGPT vs Claude build FC 27
 
+> 24 Dec 2026: title 1 stays the pick ("Blind Tested" is still the part nobody else has).
+
 Draft, 17 Dec 2026, before filming. Fill the [brackets] from the real result. Chapters come from the final cut.
 Every number in the description must be in the video. Research: `../saturation.md` (MEASURED 17 Dec).
 

@@ -1595,7 +1595,7 @@
   "title": "014 · Champions League 2026/27 Imperialism",
   "stage": "idea",
   "owner": "Claude",
-  "updated": "2026-12-17T05:55:00Z",
+  "updated": "2026-12-24T19:40:00Z",
   "postOn": null,
   "line": "Long, story-led, facecam heavy. Simulated board (near clubs side by side), real badges, every game played in our 3D engine. Harry records blind.",
   "script": null,
@@ -1605,7 +1605,8 @@
   "links": [],
   "log": [
    "2026-12-16 Style test v1 rejected (\"knowhere NEAR as clean\"). Restart: decode the reference, then structure and style tests with Harry.",
-   "2026-12-17 Week plan: Mon 21 Dec is not a CL week (MD7 is 19/20 Jan). Suggest post Mon 18 Jan."
+   "2026-12-17 Week plan: Mon 21 Dec is not a CL week (MD7 is 19/20 Jan). Suggest post Mon 18 Jan.",
+   "2026-12-24 Gap good in English (Russian copy 224k in 6 days). Post 18 Jan. Opening being rebuilt: first attack 1:56 to about 0:20."
   ]
  },
  {
@@ -1682,7 +1683,7 @@
   "title": "Premier League Past & Present Imperialism (beat Pazjor to it)",
   "stage": "making",
   "owner": "Claude",
-  "updated": "2026-12-17T06:00:00Z",
+  "updated": "2026-12-24T19:40:00Z",
   "postOn": "2026-12-19",
   "line": "Every PL club twice: its all-time best PL side (Past) v its FC 27 squad (Present). 40 sides, one island, CIVIL WAR when a club meets itself. Same process as UCL Imperialism: 3D goals, YOUR CALL cards, one blind take.",
   "script": "docs/marketing/videos/pl-past-present-imperialism/research.md",
@@ -1696,7 +1697,8 @@
    "2026-12-16 Harry: let's beat him to it.",
    "2026-12-16 Read without download: 1.18M views in 2 mo, 17:35. Thumbnail: 4 clubs (Man Utd, Chelsea, Man City, Arsenal) as coloured 3D blobs on a made-up island, arrows into the PL trophy in the middle, Pazjor's smiling face right. Transcript blocked (YouTube refuses the cloud; Apify out of credit until 00:00 UTC).",
    "2026-12-17 Week plan: posts Sat 19 Dec.",
-   "2026-12-17 Making: 40 sides built (FC 27 + FIFA 07-FC 26 peaks + estimated pre-2006 legends), island, real war locked blind (seed in git, result never shown). Practice animatic + 3D rendering in .recordings/pl-past-present/."
+   "2026-12-17 Making: 40 sides built (FC 27 + FIFA 07-FC 26 peaks + estimated pre-2006 legends), island, real war locked blind (seed in git, result never shown). Practice animatic + 3D rendering in .recordings/pl-past-present/.",
+   "2026-12-24 Still nobody has made it. Opening being rebuilt: first attack 1:56 to about 0:20."
   ]
  },
  {
@@ -1721,7 +1723,7 @@
   "title": "v63 · ChatGPT vs Claude build FC 27 (blind tested)",
   "stage": "script",
   "owner": "Claude",
-  "updated": "2026-12-17T05:55:00Z",
+  "updated": "2026-12-24T19:40:00Z",
   "postOn": "2026-12-18",
   "line": "Claude Code vs Codex: same prompt, 3 rounds (60+30+30 min), 8 filmed challenges + a blind panel (Mikey, Leo, a mate). Harry buys ChatGPT Plus Thu 09:00, films Thu 13:30-20:30.",
   "script": "docs/marketing/plans/fri-gpt-vs-claude-fc27.md",
@@ -1731,7 +1733,8 @@
   "links": [],
   "log": [
    "2026-12-16 Harry's idea.",
-   "2026-12-17 Full plan + gate (CROWDED, edge = blind panel + play both; exact Astra vs Fable copy got 1.7k). Posts Fri 18 Dec."
+   "2026-12-17 Full plan + gate (CROWDED, edge = blind panel + play both; exact Astra vs Fable copy got 1.7k). Posts Fri 18 Dec.",
+   "2026-12-24 Gap closing (404k in 1 day for a rival). Re-scripted: opens on the finished games, judges guess which is Claude."
   ]
  },
  {
@@ -1739,7 +1742,7 @@
   "title": "Building a football game: the series, from day 1",
   "stage": "idea",
   "owner": "Claude",
-  "updated": "2026-12-17T05:55:00Z",
+  "updated": "2026-12-24T19:40:00Z",
   "postOn": null,
   "line": "Retold from patch notes zero (v0.1) up to the beta, so viewers feel they built it with us. Long-form series + 50-100 shorts. Harry to send indie dev references.",
   "script": "docs/marketing/plans/series-how-we-made-the-game.md",
@@ -1750,7 +1753,8 @@
   "log": [
    "2026-12-16 Harry: good time to drop it.",
    "2026-12-16 Harry: starts at patch notes zero, not today; viewers should feel they built with us up to the beta. Indie dev references to come.",
-   "2026-12-17 Outline: 13 episodes (0-12), 72 shorts in 7 groups, ep 1 beat sheet. Waiting on Harry's indie-dev refs."
+   "2026-12-17 Outline: 13 episodes (0-12), 72 shorts in 7 groups, ep 1 beat sheet. Waiting on Harry's indie-dev refs.",
+   "2026-12-24 Trailer dropped for a full episode 1 (GAFFER, 6,150 subs, 93k and 127k). New teleprompter in the v66 kit."
   ]
  },
  {
@@ -1758,7 +1762,7 @@
   "title": "v64 · Claude invents a new skill move, we make it real, Mikey judges",
   "stage": "script",
   "owner": "Claude",
-  "updated": "2026-12-17T05:55:00Z",
+  "updated": "2026-12-24T19:40:00Z",
   "postOn": "2026-12-20",
   "line": "Repeatable formula: first ~10 min creating it, then the reveal to Mikey in his garden. Reference: uuest 'I TROLLED Pros with an IMPOSSIBLE Training Pack'.",
   "script": "docs/marketing/plans/sun-ai-skill-move.md",
@@ -1770,7 +1774,8 @@
   ],
   "log": [
    "2026-12-16 Harry: THESE are the viral ideas.",
-   "2026-12-17 Plan + gate (GAP: nobody built an AI move into a game; Kieran Brown real-life version 1.19M). Film Sat, post Sun 20 Dec."
+   "2026-12-17 Plan + gate (GAP: nobody built an AI move into a game; Kieran Brown real-life version 1.19M). Film Sat, post Sun 20 Dec.",
+   "2026-12-24 Gap still good. Re-scripted: opens on the secret, Mikey thinks he is just defending."
   ]
  },
  {
@@ -1795,7 +1800,7 @@
   "title": "008 · Why Is Bellingham Always On The Floor? (The Slip, Part 2)",
   "stage": "edit",
   "owner": "Claude",
-  "updated": "2026-12-17T05:55:00Z",
+  "updated": "2026-12-24T19:40:00Z",
   "postOn": "2026-12-17",
   "line": "Long (3:53, 16:9) follow-up to the Cunha slip (226K): why the best players go to ground, Bellingham, Terry's Moscow slip. Opens on the Alavés red card.",
   "script": "docs/marketing/videos/v55-slip-part2/script.md",
@@ -1805,7 +1810,8 @@
   "links": [],
   "log": [
    "2026-12-14 Script, 16:9 build, v1 render with the AI guide voice (3:35); saturation gate: go, change the hook; thumbnail lab top 3 to Frame.io.",
-   "2026-12-17 v2 rendered (3:53, -14 LUFS): hook opens on Bellingham + the Alavés red card (checked: BBC Sport), dive-v-fall payoff, 3 empty beats and 2 label overlaps fixed. Guide-voice cut is the finished fallback; upload copy in upload.md. Harry records the voice 09:30-10:00 UK (teleprompter, ~15 min); drop_in.py swaps it in (~30 min)."
+   "2026-12-17 v2 rendered (3:53, -14 LUFS): hook opens on Bellingham + the Alavés red card (checked: BBC Sport), dive-v-fall payoff, 3 empty beats and 2 label overlaps fixed. Guide-voice cut is the finished fallback; upload copy in upload.md. Harry records the voice 09:30-10:00 UK (teleprompter, ~15 min); drop_in.py swaps it in (~30 min).",
+   "2026-12-24 Hook 1 locked. Re-scripted as a case (script-v6.md, about 4 min), picture v6 being rebuilt."
   ]
  }
 ]
