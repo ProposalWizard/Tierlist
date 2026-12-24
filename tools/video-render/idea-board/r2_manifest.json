@@ -2806,5 +2806,17 @@
   "bytes": 471197,
   "sha256": "1445cadfaf15c223",
   "ok": true
+ },
+ "board/b-now-ww20.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-now-ww20-220919.mp4",
+  "bytes": 8196681,
+  "sha256": "cdd7e174c5899ac7",
+  "ok": true
+ },
+ "thumbnails/board/b-now-ww20.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-now-ww20-bf9e64.jpg",
+  "bytes": 517314,
+  "sha256": "5422eb3563ae0d68",
+  "ok": true
  }
 }
