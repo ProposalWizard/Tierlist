@@ -1,7 +1,8 @@
 "use client";
 /** Gaffers, whole: loads the 3D once, keeps your album, moves between screens. */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { CardId } from "@/lib/gaffers/cards";
+import { CARD_IDS, type CardId } from "@/lib/gaffers/cards";
+import { artOf } from "./Sticker";
 import { BOT_DECKS } from "@/lib/gaffers/bot";
 import { keep, levelOf, loadSave, newSave, rival, settle, type Save } from "@/lib/gaffers/save";
 import type { GameSetup } from "@/lib/gaffers/game";
@@ -22,6 +23,7 @@ export default function GaffersGame() {
     void import("@/lib/gaffers/view/scene").then(({ MatchView }) => MatchView.create(el, 0, { quality: low ? 0.6 : 1, reduceMotion: calm }, (p: number) => !off && setReady(Math.min(0.99, p)))).then((v) => { if (off) return v.dispose(); view.current = v; setReady(1); }).catch((e) => { console.error(e); if (!off) setBad(true); });
     return () => { off = true; view.current?.dispose(); view.current = null; el.remove(); sound.music(null); sound.crowdOn(false); };
   }, [sound]);
+  useEffect(() => { const l = CARD_IDS.map((c) => { const i = new Image(); i.src = artOf(c); return i; }); return () => { l.length = 0; }; }, []); // every sticker is ready before it is dealt
   const foe = useMemo(() => (s ? rival(s, BOT_DECKS.length) : null), [s]);
   const play = useCallback((from: Save) => { if (!view.current) return; const r = rival(from, BOT_DECKS.length), B = BOT_DECKS[r.pick], d = from.decks[from.deck]; setCard(null); setSwap(null); sound.unlock(); setScr({ at: "match", names: [from.name, B.name], setup: { seed: (Math.random() * 4294967296) >>> 0, decks: [d, B.deck], levels: [d.map((c) => levelOf(from, c)), B.deck.map(() => r.level)], skill: r.skill } }); }, [sound]);
   const back = useCallback((t: Tab) => { setScr({ at: "menu" }); setTab(t); setCard(null); sound.crowdOn(false); sound.duck(1, 0.1); sound.music("menu"); }, [sound]);

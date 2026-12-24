@@ -27,6 +27,123 @@ import type { PatchNote } from "./patchNotes";
 /** Newest first — the order the archive shows them in. */
 export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
     {
+      "version": "0.152",
+      "title": "Leo's patch notes: Gaffers, a new football card game",
+      "author": "Leo",
+      "publishedAt": "2026-12-24T23:52:45Z",
+      "updatedAt": "2026-12-24T23:52:45Z",
+      "artifactUrl": null,
+      "updateNote": "Round 1: the whole game, playable by the team at /gaffers.",
+      "summary": "A new game, open to the team only at /gaffers. Collect footballers as stickers, pick eight, and play three-minute matches on a rooftop pitch against the computer. Our own characters, art, music and sound. Playing a friend online is not built yet, and it has not been tried on a real phone.",
+      "stats": [
+        {
+          "value": "21",
+          "label": "stickers to collect"
+        },
+        {
+          "value": "3 min",
+          "label": "a match"
+        },
+        {
+          "value": "6",
+          "label": "divisions"
+        },
+        {
+          "value": "Team only",
+          "label": "who can open it"
+        }
+      ],
+      "sections": [
+        {
+          "kind": "added",
+          "title": "Check these",
+          "items": [
+            {
+              "title": "Play a match",
+              "detail": "/gaffers, signed in as admin, then Play."
+            },
+            {
+              "title": "Open a pack",
+              "detail": "Win, then Packs."
+            },
+            {
+              "title": "Change your team",
+              "detail": "Team, tap an Album sticker, Bring on."
+            },
+            {
+              "title": "Listen",
+              "detail": "Sound on."
+            },
+            {
+              "title": "Try it on your phone",
+              "detail": "Not tried on a real phone yet."
+            }
+          ]
+        },
+        {
+          "kind": "added",
+          "title": "The game",
+          "items": [
+            {
+              "title": "Stickers cost tempo",
+              "detail": "Drag one onto your half and the player runs on. The bar fills twice as fast in the last minute."
+            },
+            {
+              "title": "They play on their own",
+              "detail": "One real ball: they tackle, pass and shoot. You pick who, where and when."
+            },
+            {
+              "title": "Break the keeper's nerve",
+              "detail": "Every save uses some up. At zero, shots go in."
+            },
+            {
+              "title": "Album, packs and six divisions",
+              "detail": "Packs come from winning; spare copies level a sticker up. Nothing is sold."
+            }
+          ]
+        },
+        {
+          "kind": "known",
+          "title": "Not done or not checked",
+          "items": [
+            {
+              "title": "Computer opponents only",
+              "detail": "Playing a real person online is not built."
+            },
+            {
+              "title": "Not tried on a real phone",
+              "detail": "How smooth it runs there is not known."
+            },
+            {
+              "title": "Nobody has listened to the sound yet",
+              "detail": "It was only measured."
+            },
+            {
+              "title": "Saved on one device",
+              "detail": "Another phone starts from scratch."
+            }
+          ]
+        },
+        {
+          "kind": "next",
+          "title": "Next",
+          "items": [
+            {
+              "title": "Your feedback, then online matches",
+              "detail": "After that: saving to your account and more stickers."
+            }
+          ]
+        }
+      ],
+      "updates": [
+        {
+          "at": "2026-12-24T23:52:45Z",
+          "where": "0.152",
+          "note": "Round 1: the whole game, playable by the team at /gaffers."
+        }
+      ]
+    },
+    {
       "version": "0.151",
       "title": "Harry's patch notes: the gym in your career, one set of saves, a lighter walk",
       "author": "Harry",
