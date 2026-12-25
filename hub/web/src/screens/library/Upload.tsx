@@ -1,7 +1,6 @@
 /** The upload window: which file goes on which video. Opened from the library, the plan and a video's Review part. */
 import { ArrowLeft, ArrowRight, FileWarning, Film, FolderOpen, Plus, TriangleAlert, Upload as UploadIcon, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as Point } from "react";
-import { KIND_NAMES } from "../../../../shared/lists";
 import { isPicture, three } from "../../../../shared/names";
 import { clip } from "../../../../shared/time";
 import type { VideoCard } from "../../../../shared/types";
@@ -24,7 +23,7 @@ export function Upload({ onClose, files, video }: { onClose: () => void; /** Fil
   const over = useDrop(there ? add : null), pick = async () => add(await pickFiles()), set = (id: number, p: Partial<Row>) => setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...p } : r)));
   const coming = useUploads(), n = numbers(rows, videos, (id) => coming.filter((u) => u.videoId === id).length), get = (id: string | null) => videos.find((v) => v.id === id) ?? null;
   const already = (r: Row) => (f: File) => lib.data?.find((x) => x.videoId === r.to && x.urls[0]?.name === f.name && x.urls[0].bytes === f.size)?.n ?? null, about = (r: Row) => tell(r, get(r.to), already(r));
-  const open = rows.filter((r) => !settled(r) && !about(r).stop), stuck = rows.filter((r) => about(r).stop), named = open.filter((r) => r.read.title), pictures = rows.length === 1 && rows[0]!.pics ? rows[0]!.files.length : 0;
+  const open = rows.filter((r) => !settled(r) && !about(r).stop), stuck = rows.filter((r) => about(r).stop), total = rows.reduce((a, r) => a + r.files.length, 0);
   /** Two sets of pictures for one static are one set. */
   const join = (id: number, p: Partial<Row>) => setRows((rs) => { const next = rs.map((r) => (r.id === id ? { ...r, ...p, error: null } : r)), me = next.find((r) => r.id === id), other = me?.pics && me.to ? next.find((r) => r.id !== id && r.pics && r.to === me.to) : null; return other && me ? next.filter((r) => r.id !== id).map((r) => (r.id === other.id ? { ...r, files: [...r.files, ...me.files] } : r)) : next; });
   async function go() {
@@ -36,13 +35,13 @@ export function Upload({ onClose, files, video }: { onClose: () => void; /** Fil
     }
     setBusy(false); if (!left.size) onClose(); else setRows((rs) => rs.filter((r) => left.has(r.id)));
   }
-  const what = pictures ? many(pictures, "picture") : rows.length > 1 ? many(rows.length, "file") : "";
+  const what = total > 1 ? many(total, rows.every((r) => r.pics) ? "picture" : "file") : "";
   return (
     <Dialog wide={rows.length > 0 || reading > 0} title={video ? `Upload to ${video.code}` : "Upload"} onClose={onClose} onSubmit={() => void (rows.length ? go() : pick())} className={css.upload}
-      foot={rows.length > 0 && <>{<Button text icon={Plus} className={css.more} onClick={() => void pick()}>Add more</Button>}<Button onClick={onClose}>Cancel</Button><Button go submit icon={UploadIcon} busy={busy || reading > 0}>Upload{what && ` ${what}`}</Button></>}>
+      foot={rows.length > 0 && <>{<Button text icon={Plus} className={css.more} onClick={() => void pick()}>Add more</Button>}<Button className={css.cancel} onClick={onClose}>Cancel</Button><Button go submit icon={UploadIcon} busy={busy || reading > 0}>Upload{what && ` ${what}`}</Button></>}>
       <div ref={body} className={css.rows}>
         {!rows.length && !reading && there && <div className={cx(css.dropbox, over && css.over)}><UploadIcon aria-hidden /><p>Drop files here</p><Button go icon={FolderOpen} onClick={() => void pick()}>Choose files</Button><p className="dim s">Videos, or pictures for a static. The hub reads the names and works out which video each one is.</p></div>}
-        {named.length > 1 && <div className={css.all}><span>{open.length} files need an answer from you.</span><Button small icon={Plus} onClick={() => setRows((rs) => rs.map((r) => (named.some((x) => x.id === r.id) ? { ...r, fresh: freshOf(r, videos) } : r)))}>Make a new video for each of them</Button></div>}
+        {open.length > 1 && <div className={css.all}><span>{open.length} files need an answer from you.</span><Button small icon={Plus} onClick={() => setRows((rs) => rs.map((r) => (open.some((x) => x.id === r.id) ? { ...r, fresh: freshOf(r, videos) } : r)))}>Make a new video for each of them</Button></div>}
         {rows.map((r) => <One key={r.id} r={r} v={get(r.to)} n={n.get(r.id) ?? 1} videos={videos} about={about(r)} nag={nag} fixed={!!known && r.to === known} set={(p) => join(r.id, p)} type={(p) => set(r.id, p)} remove={() => setRows((rs) => rs.filter((x) => x.id !== r.id))}
           split={() => setRows((rs) => rs.flatMap((x) => (x.id === r.id ? x.files.map((f) => rowOf([f], { ...x.look, name: f.name, type: typeOf(f), bytes: f.size }, videos, null)) : [x])))} />)}
         {(reading > 0 || !there) && <Wait lines={2} />}
@@ -59,38 +58,38 @@ function One({ r, v, n, videos, about, nag, fixed, set, type, remove, split }: {
     <section className={cx(css.one, r.files.length > 1 && css.set)} data-open={ask || about.stop || (fresh && !fresh.title.trim()) ? "" : undefined} aria-label={f.name}>
       {r.files.length > 1 ? <Pictures files={r.files} onFiles={(files) => type({ files })} /> : <Peek file={f} look={r.look} />}
       <div className={css.about}>
-        {about.stop ? <><b className="cut">{f.name}</b><Err>{about.stop}{v ? ` It can't go on ${v.code} "${v.title}".` : ""}</Err>{v && <Button small className={css.fit} onClick={() => setChoosing(true)}>Choose another video</Button>}</> : ask ? (
+        {about.stop ? <><h3 className="cut">{f.name}</h3><div className={css.bad}><Err>{about.stop}{v ? ` It can't go on ${v.code} "${v.title}".` : ""}</Err></div>{v && <div className={css.ways}><Button small onClick={() => setChoosing(true)}>Choose another video</Button></div>}</> : ask ? (
           <div role="group" aria-label={`Which video is ${f.name}?`} className={css.ask}>
-            <h3>Which video is it?</h3><p>{r.read.why}</p>
+            <h3>Which video is it?</h3><p className="dim s">{facts}</p><p>{r.read.why}</p>
             <div className={css.ways}>
               {maybe.slice(0, r.read.id ? 1 : 0).map((x) => <Way key={x.id} v={x} onPick={() => set({ to: x.id })} />)}
-              {r.read.title && <Button icon={Plus} onClick={() => set({ fresh: freshOf(r, videos) })}><span className="cut">New video: {r.read.title}</span></Button>}
+              {r.read.title && <Button icon={Plus} onClick={() => set({ fresh: freshOf(r, videos) })}>New video: {r.read.title}</Button>}
               {maybe.slice(r.read.id ? 1 : 0).map((x) => <Way key={x.id} v={x} onPick={() => set({ to: x.id })} />)}
               {!r.read.title && <Button icon={Plus} onClick={() => set({ fresh: freshOf(r, videos) })}>New video</Button>}<Button onClick={() => setChoosing(true)}>{maybe.length ? "Another video" : "Choose a video"}</Button>
             </div>
-            {nag && <Err>Say which video this is first.</Err>}
+            {nag && <div className={css.bad}><Err>Say which video this is first.</Err></div>}
           </div>
         ) : (
           <>
-            <div className={css.goes}>
-              <span className="dim s">{fresh ? "This makes a new video" : "This goes on"}</span>
+            <div className={cx(css.goes, fresh && css.makes)}>
+              <span className="dim">{fresh ? `This makes a new ${fresh.kind === "static" ? "static" : "video"}` : "This goes on"}</span>
               {fresh ? <div className={css.fresh}>{fresh.num && <b className="nums">{three(fresh.num)}</b>}<Input data-first={!fresh.title || undefined} aria-label="Title of the new video" placeholder="Title" value={fresh.title} maxLength={200} bad={nag && !fresh.title.trim()} onValue={(title) => type({ fresh: { ...fresh, title } })} />{!r.pics && <KindPick aria-label="Format" value={fresh.kind} onValue={(k) => k && k !== "static" && type({ fresh: { ...freshOf(r, videos, k), title: fresh.title } })} />}</div> : <b className={css.video}>{v!.code} {v!.title}</b>}
               <Button small onClick={() => setChoosing(true)}>Change</Button>
             </div>
-            <p className="dim s">{fresh ? `A new ${KIND_NAMES[fresh.kind].toLowerCase()}, version ${n}.` : `It will be version ${n}.`} <span className={css.name}>{facts}</span></p>
+            {!fresh && <p className={css.vers}>It will be version {n}.</p>}<p className="dim s">{facts}</p>
             {about.lines.map((x) => <p key={x} className={css.worry}><TriangleAlert aria-hidden />{x}</p>)}
-            {(n > 1 || r.note) && <Input data-first={fixed || undefined} aria-label="What changed" placeholder="What changed? (if you like)" value={r.note} maxLength={1000} onValue={(note) => type({ note })} />}
+            {(n > 1 || r.note) && <Input className={css.note} data-first={fixed || undefined} aria-label="What changed" placeholder="What changed? (if you like)" value={r.note} maxLength={1000} onValue={(note) => type({ note })} />}
           </>
         )}
-        {r.error && <Err>{r.error}</Err>}
-        {r.files.length > 1 && !v && <Button text small className={css.fit} onClick={split}>These are {r.files.length} different statics</Button>}
+        {r.error && <div className={css.bad}><Err>{r.error}</Err></div>}
+        {r.files.length > 1 && !v && <Button text small className={css.apart} onClick={split}>These are {r.files.length} different statics</Button>}
       </div>
       <IconButton icon={X} label={`Leave ${r.files.length > 1 ? "these pictures" : f.name} out`} onClick={remove} className={css.out} />
       {choosing && <PickVideo videos={fits} onClose={() => setChoosing(false)} onPick={(id) => { setChoosing(false); if (id !== mine) set({ to: id, fresh: null }); }} onNew={() => { setChoosing(false); set({ to: null, fresh: freshOf(r, videos) }); }} />}
     </section>
   );
 }
-const Way = ({ v, onPick }: { v: VideoCard; onPick: () => void }) => <Button onClick={onPick}><span className="cut">{v.code} {v.title}</span></Button>;
+const Way = ({ v, onPick }: { v: VideoCard; onPick: () => void }) => <Button onClick={onPick}>{v.code} {v.title}</Button>;
 
 /** The file's own picture, straight from this device. */
 function Peek({ file, look }: { file: File; look: { width?: number | null; height?: number | null; seconds?: number | null } }) {
