@@ -2,7 +2,7 @@
  "id": "arc-brothers-trial",
  "title": "One session",
  "owner": "brother",
- "summary": "Your older brother is twenty-three and still plays on Sundays. He asks you to get him one session at your club. Ask the gaffer and you feed him in the trial yourself. What happens next decides whether he's his own man or in your shadow, and a few seasons on you find out which.",
+ "summary": "Your brother rings at ten at night about a lad at work. The lad at work plays on Sundays, he's decent, and he was wondering who you'd ask about a trial. He's the same height as your brother.",
  "size": "big",
  "about": {
   "who": [
@@ -58,18 +58,18 @@
  "ends": [
   {
    "id": "his-own-man",
-   "title": "His own man",
-   "text": "You got him one session. He did the rest himself, and he'll tell you so."
+   "title": "That's me, that",
+   "text": "He's stopped saying the lad at work. He says me now. He says it quite a lot."
   },
   {
    "id": "in-your-shadow",
-   "title": "In your shadow",
-   "text": "Whatever he does, people ask him about you first. He's stopped answering."
+   "title": "No relation",
+   "text": "People at work asked him if he was your brother. He said no."
   },
   {
    "id": "brothers",
-   "title": "Brothers",
-   "text": "You fell out over money and football and made it up over a trophy at a non-league do."
+   "title": "The lad at work",
+   "text": "There is a lad at work. He's forty-three. He was just wondering who you'd ask about a trial."
   }
  ],
  "promises": {
@@ -91,7 +91,7 @@
    },
    "dueText": "This week",
    "kept": {
-    "text": "You said you'd ask, and you did.",
+    "text": "You asked the gaffer. The lad at work's been told.",
     "npc": [
      {
       "slot": "brother",
@@ -101,7 +101,7 @@
     ]
    },
    "broken": {
-    "text": "You said you'd ask the gaffer.",
+    "text": "You said you'd ask the gaffer. The lad at work's stopped mentioning it.",
     "npc": [
      {
       "slot": "brother",
@@ -117,18 +117,18 @@
      }
     ]
    },
-   "remind": "\"Did you ask him yet? No pressure. Bit of pressure.\""
+   "remind": "\"that lad at work's asking if you asked\""
   }
  },
  "beats": [
   {
    "id": "bro-1-ask",
-   "title": "One session",
+   "title": "A lad at work",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-bro-1-ask",
-    "title": "One session",
+    "title": "A lad at work",
     "category": "family",
     "place": "home",
     "size": "medium",
@@ -142,7 +142,7 @@
      ]
     },
     "setup": [
-     "{brother.short} rings at ten at night, which he never does. He's twenty-three, plays on Sundays, and works in a warehouse."
+     "Your brother rings at ten at night. He never rings. You can hear the telly on behind him."
     ],
     "talk": {
      "start": "b1",
@@ -150,21 +150,20 @@
       "b1": {
        "who": "brother",
        "say": [
-        "\"Don't laugh. Can you get me a trial at yours? One session. I scored four on Sunday. I know it's Sunday league. I just want to know.\""
+        "\"All right. It's nothing.\" The telly goes down. \"There's this lad at work. He's decent. He got four on Sunday. He was just wondering who you'd ask, up there, about a trial.\""
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "\"I'll ask the gaffer this week.\"",
-         "tone": "kind",
-         "goto": "b2",
-         "promise": "p-ask"
+         "id": "pos",
+         "label": "\"What position is he?\"",
+         "tone": "calm",
+         "goto": "b2"
         },
         {
          "id": "honest",
-         "label": "\"It's a big jump, {brother.short}. Are you sure?\"",
+         "label": "\"Is it you?\"",
          "tone": "honest",
-         "goto": "b-sure"
+         "goto": "b3"
         },
         {
          "id": "laugh",
@@ -176,46 +175,73 @@
          "id": "quiet",
          "label": "Say nothing.",
          "silent": true,
-         "goto": "b-sure"
-        }
-       ]
-      },
-      "b-sure": {
-       "who": "brother",
-       "say": [
-        "\"I've been sure since I was nine. You got the letter from the academy and I didn't. I want to know if it was luck.\""
-       ],
-       "replies": [
-        {
-         "id": "ask",
-         "label": "\"Right. I'll ask him.\"",
-         "tone": "brave",
-         "goto": "b2",
-         "promise": "p-ask"
-        },
-        {
-         "id": "no",
-         "label": "\"It wasn't luck. And I'm not asking.\"",
-         "tone": "cold",
-         "end": "refused"
+         "goto": "b2"
         }
        ]
       },
       "b2": {
        "who": "brother",
        "say": [
-        "\"Don't tell Mum. If it goes wrong I don't want her knowing.\""
+        "\"Same as me. He's about my height.\""
+       ],
+       "replies": [
+        {
+         "id": "honest",
+         "label": "\"Is it you?\"",
+         "tone": "honest",
+         "goto": "b3"
+        },
+        {
+         "id": "ask",
+         "label": "\"Tell him I'll ask the gaffer.\"",
+         "tone": "kind",
+         "goto": "b4",
+         "promise": "p-ask"
+        },
+        {
+         "id": "no",
+         "label": "\"Isn't he a bit old?\"",
+         "tone": "cold",
+         "end": "refused"
+        }
+       ]
+      },
+      "b3": {
+       "who": "brother",
+       "say": [
+        "\"…It's one session. I just want to see, that's all.\""
+       ],
+       "replies": [
+        {
+         "id": "ask",
+         "label": "\"Right. I'll ask the gaffer.\"",
+         "tone": "kind",
+         "goto": "b4",
+         "promise": "p-ask"
+        },
+        {
+         "id": "no",
+         "label": "\"You're a bit old, aren't you?\"",
+         "tone": "cold",
+         "end": "refused"
+        }
+       ]
+      },
+      "b4": {
+       "who": "brother",
+       "say": [
+        "\"Right. Nice one. He'll be made up.\" You can hear him walking about. \"Don't tell Mum.\""
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"I won't tell Mum.\"",
+         "label": "\"Tell her what?\"",
          "tone": "calm",
          "end": "asked-for"
         },
         {
          "id": "mum",
-         "label": "\"She'd want to know.\"",
+         "label": "\"She'll find out. She always does.\"",
          "tone": "honest",
          "end": "asked-for"
         }
@@ -225,7 +251,7 @@
      "ends": {
       "asked-for": [
        {
-        "text": "He says thanks twice and hangs up before you can change your mind.",
+        "text": "He hangs up before you can change your mind. A minute later you get a text. \"he says thanks\"",
         "npc": [
          {
           "slot": "brother",
@@ -244,7 +270,7 @@
       ],
       "laughed": [
        {
-        "text": "\"Yeah. Forget it.\" He hangs up. Mum rings ten minutes later to ask what you said to him.",
+        "text": "\"Yeah. I told him you'd laugh.\" He rings off. Ten minutes later it's your mum. \"What have you said to your brother?\"",
         "npc": [
          {
           "slot": "brother",
@@ -273,7 +299,7 @@
       ],
       "refused": [
        {
-        "text": "He's quiet for a long time. \"Fair enough.\" He doesn't ring again for a month.",
+        "text": "\"Yeah. No. I'll tell him,\" he says, and the telly goes back up. You don't hear from him for a month.",
         "npc": [
          {
           "slot": "brother",
@@ -306,12 +332,11 @@
      }
     ]
    },
-   "hint": "Your brother has a favour to ask",
-   "cutscene": "cs-drive-call"
+   "hint": "Your brother's ringing. He never rings"
   },
   {
    "id": "bro-1d-deep",
-   "title": "Mum's kitchen",
+   "title": "Six eggs",
    "stage": "3d",
    "after": {
     "beat": "bro-3-trial",
@@ -322,7 +347,7 @@
    },
    "event": {
     "id": "arc-bro-1d-deep",
-    "title": "Mum's kitchen",
+    "title": "Six eggs",
     "category": "family",
     "place": "home:mums",
     "size": "small",
@@ -336,34 +361,65 @@
      ]
     },
     "setup": [
-     "Sunday dinner at your mum's. Your brother's gone out to the car to take a call, and your mum is drying the same plate for the third time."
+     "Sunday dinner at your mum's. Your brother's out for a run, in the rain, in the dark."
     ],
     "talk": {
-     "start": "a",
+     "start": {
+      "if": "arc.result=='signed'",
+      "then": "a",
+      "else": "n"
+     },
      "nodes": {
       "a": {
        "who": "mum",
        "say": [
-        "\"He's been different since the trial. Up at six, running. He won't say it, but it's you he's doing it for. Or against. I can't tell.\""
+        "\"Six eggs, he had this morning. Six.\" She's got her back to you, doing your plate. \"Is he any good?\""
        ],
        "replies": [
         {
          "id": "for",
-         "label": "\"For, Mum. I'll make sure of it.\"",
+         "label": "\"He's good, Mum.\"",
          "tone": "kind",
          "end": "for"
         },
         {
          "id": "against",
-         "label": "\"Against's fine. It'll keep him going.\"",
+         "label": "\"He's all right.\"",
          "tone": "honest",
          "end": "against"
         },
         {
          "id": "leave",
-         "label": "\"Leave him be, Mum.\"",
+         "label": "\"Ask him.\"",
          "tone": "calm",
          "end": "leave"
+        }
+       ]
+      },
+      "n": {
+       "who": "mum",
+       "say": [
+        "\"He's up at six. He's running. He's had all my eggs.\" She shuts the kitchen door. \"Is it a girl?\""
+       ],
+       "replies": [
+        {
+         "id": "for",
+         "label": "\"It's football, Mum.\"",
+         "tone": "honest",
+         "end": "for"
+        },
+        {
+         "id": "against",
+         "label": "\"He's wasting your eggs.\"",
+         "tone": "cold",
+         "end": "against"
+        },
+        {
+         "id": "girl",
+         "label": "\"Yeah. It's a girl.\"",
+         "tone": "lie",
+         "end": "leave",
+         "told": "its-a-girl"
         }
        ]
       }
@@ -371,7 +427,7 @@
      "ends": {
       "for": [
        {
-        "text": "She puts the plate down and squeezes your arm. When he comes back in you ask about his Sunday side, and he talks for twenty minutes.",
+        "text": "\"Oh, for God's sake,\" she says, and puts six more on. When he comes in, wet through, you ask how he's getting on. He's still telling you when the eggs have gone cold.",
         "npc": [
          {
           "slot": "mum",
@@ -398,7 +454,26 @@
       ],
       "against": [
        {
-        "text": "She looks at you like you're your dad. \"You two.\"",
+        "if": "arc.result=='signed'",
+        "text": "\"All right,\" she says. \"He's all right, is he.\" She puts six more on. None of them are for you.",
+        "npc": [
+         {
+          "slot": "mum",
+          "grudge": 2
+         },
+         {
+          "slot": "brother",
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "against"
+         }
+        }
+       },
+       {
+        "text": "\"They're my eggs,\" she says, and puts six more on. None of them are for you.",
         "npc": [
          {
           "slot": "mum",
@@ -418,7 +493,22 @@
       ],
       "leave": [
        {
-        "text": "She dries the plate a fourth time.",
+        "if": "told(its-a-girl)",
+        "text": "She sits down. She's delighted. \"What's she called?\" Your brother walks in, soaking. \"What's who called?\" he says.",
+        "arc": {
+         "set": {
+          "deep": "leave"
+         }
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 2
+         }
+        ]
+       },
+       {
+        "text": "\"I'm asking you,\" she says. You get your dinner. You don't get any gravy.",
         "arc": {
          "set": {
           "deep": "leave"
@@ -449,11 +539,11 @@
      }
     ]
    },
-   "hint": "Your mum wants to talk about your brother"
+   "hint": "Your mum wants a word about your brother"
   },
   {
    "id": "bro-2-gaffer",
-   "title": "The gaffer's door",
+   "title": "In or out",
    "stage": "3d",
    "after": {
     "beat": "bro-1-ask",
@@ -465,7 +555,7 @@
    "n": 2,
    "event": {
     "id": "arc-bro-2-gaffer",
-    "title": "The gaffer's door",
+    "title": "In or out",
     "category": "manager",
     "place": "compound:office",
     "size": "medium",
@@ -482,7 +572,7 @@
      ]
     },
     "setup": [
-     "You've been outside {manager.name}'s door twice this week and walked off both times."
+     "It's the third time this week you've walked past the gaffer's door. This time you've stopped."
     ],
     "talk": {
      "start": "g1",
@@ -490,30 +580,30 @@
       "g1": {
        "who": "manager",
        "say": [
-        "\"Are you coming in or are you guarding the door?\""
+        "He's got the phone under his chin. \"In or out. I'm on hold.\""
        ],
        "replies": [
         {
          "id": "humble",
-         "label": "\"My brother wants one session, gaffer. He's decent.\"",
+         "label": "\"My brother wants one session, gaffer.\"",
          "tone": "humble",
          "goto": "g2"
         },
         {
          "id": "confident",
-         "label": "\"My brother's better than half the under-23s.\"",
+         "label": "\"My brother's better than half this lot.\"",
          "tone": "confident",
          "goto": "g2"
         },
         {
          "id": "calm",
-         "label": "\"Nothing. Wrong door.\"",
+         "label": "\"Sorry, gaffer. Wrong door.\"",
          "tone": "calm",
          "end": "didnt-ask"
         },
         {
          "id": "quiet",
-         "label": "… Walk away",
+         "label": "… Walk off",
          "silent": true,
          "end": "didnt-ask"
         }
@@ -522,20 +612,21 @@
       "g2": {
        "who": "manager",
        "say": [
-        "\"One session, Thursday, with {coach.short}. You feed him in the finishing drill. If he's no good, I'm not being polite about it.\""
+        "\"Is he quick? You're not quick. Thursday. One session, and you're feeding him. If he can't play you can tell him, I'm not… Hello? No. Still on hold.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"That's all he wants.\"",
+         "label": "\"He'll be fine.\"",
          "tone": "calm",
          "end": "asked"
         },
         {
          "id": "fair",
-         "label": "\"Fair.\"",
+         "label": "\"Can't {coach.short} tell him?\"",
          "tone": "humble",
-         "end": "asked"
+         "end": "asked",
+         "told": "who-tells-him"
         }
        ]
       }
@@ -543,7 +634,7 @@
      "ends": {
       "asked": [
        {
-        "text": "You text {brother.short} straight away. He replies with nine exclamation marks.",
+        "text": "{if told(who-tells-him)}\"No,\" he says, to you or the phone. {/if}You text your brother. Thursday, half seven, bring a towel. You get nine exclamation marks back, then a photo of a towel.",
         "npc": [
          {
           "slot": "brother",
@@ -564,7 +655,7 @@
       ],
       "didnt-ask": [
        {
-        "text": "You tell {brother.short} the gaffer's too busy at the minute. He says no worries, and you can hear that he knows.",
+        "text": "You tell your brother the gaffer's dead busy at the minute. \"No worries,\" he says. \"No, honestly. No worries.\" He says it four times.",
         "npc": [
          {
           "slot": "brother",
@@ -639,7 +730,7 @@
      ]
     },
     "setup": [
-     "{brother.short} is in the car park at half seven in new boots that are still too stiff. {coach.name} is watching from the side with a clipboard."
+     "Half seven. Your brother's come in your dad's car. He's walked all the way over from it in his boots, on the tarmac. {coach.name} is stood by the cones, looking at his watch."
     ],
     "talk": {
      "start": "t1",
@@ -647,26 +738,25 @@
       "t1": {
        "who": "brother",
        "say": [
-        "\"I've been sick twice. Is that normal?\""
+        "\"I've been sick.\" He looks back at the car. \"In the glovebox.\""
        ],
        "replies": [
         {
-         "id": "normal",
-         "label": "\"I was sick on my debut. Roll your socks down.\"",
-         "tone": "kind",
-         "goto": "t2",
-         "mood": 1
-        },
-        {
-         "id": "focus",
-         "label": "\"Don't look at the coach. Look at me.\"",
-         "tone": "brave",
+         "id": "dad",
+         "label": "\"In Dad's car?\"",
+         "tone": "honest",
          "goto": "t2"
         },
         {
-         "id": "joke",
-         "label": "\"You'll be sick a third time when you see the drill.\"",
-         "tone": "confident",
+         "id": "normal",
+         "label": "\"Everybody's sick.\"",
+         "tone": "kind",
+         "goto": "t2"
+        },
+        {
+         "id": "focus",
+         "label": "\"Right. Forget the car.\"",
+         "tone": "brave",
          "goto": "t2"
         }
        ]
@@ -674,12 +764,12 @@
       "t2": {
        "who": "brother",
        "say": [
-        "\"Through the cones, onto my right. Like the garden.\""
+        "\"It's fine. I've shut it. I put the map back on top.\" He's bouncing on his toes. \"Onto my right, yeah? Like in the garden.\""
        ],
        "replies": [
         {
          "id": "go",
-         "label": "Roll the first one.",
+         "label": "Roll him the first one.",
          "tone": "calm",
          "goto": "play"
         }
@@ -689,7 +779,7 @@
        "activity": {
         "mode": "feed-drill",
         "name": "One session",
-        "intro": "Ten passes through the cones to your brother. {coach.short} is writing things down.",
+        "intro": "Ten passes through the cones, onto his right. {coach.short}'s got his arms folded.",
         "dials": {
          "balls": 10,
          "shooter": {
@@ -725,18 +815,18 @@
       "f-good": {
        "who": "coach",
        "say": [
-        "{coach.short} comes over with the clipboard. \"{activity.score} from ten. He's not one of ours, but the club down the road would take him. I'll ring them.\""
+        "{coach.short} unfolds his arms. \"{activity.score} out of ten. He's not one of ours. The club down the road want somebody, mind. It's only petrol money. Has he got a car?\""
        ],
        "replies": [
         {
          "id": "thanks",
-         "label": "\"Thanks, coach.\"",
+         "label": "\"He'll get one.\"",
          "tone": "humble",
          "end": "signed"
         },
         {
          "id": "ours",
-         "label": "\"Why not ours?\"",
+         "label": "\"What's wrong with here?\"",
          "tone": "fiery",
          "end": "signed-pushed"
         }
@@ -745,12 +835,32 @@
       "f-poor": {
        "who": "coach",
        "say": [
-        "{coach.short} writes one line and closes the clipboard. \"He's a Sunday player. Nothing wrong with that.\""
+        "{coach.short} has a look at the sky. \"What does he do, in the week?\""
+       ],
+       "replies": [
+        {
+         "id": "job",
+         "label": "\"He's in a warehouse.\"",
+         "tone": "calm",
+         "goto": "f-job"
+        },
+        {
+         "id": "again",
+         "label": "\"He was nervous. Give him another go.\"",
+         "tone": "brave",
+         "end": "not-pushed"
+        }
+       ]
+      },
+      "f-job": {
+       "who": "coach",
+       "say": [
+        "\"Good. Tell him to hang on to it.\""
        ],
        "replies": [
         {
          "id": "again",
-         "label": "\"Give him another go. He was nervous.\"",
+         "label": "\"Come on. Give him another go.\"",
          "tone": "brave",
          "end": "not-pushed"
         },
@@ -765,12 +875,12 @@
       "f-stop": {
        "who": "brother",
        "say": [
-        "{brother.short} stops after the sixth. \"I can't. My legs have gone. I'm sorry.\""
+        "\"It's my legs. No, it's… sorry. I've got to stop.\""
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"It's all right. You did six.\"",
+         "label": "\"Come on. Sit down.\"",
          "tone": "kind",
          "end": "not"
         }
@@ -780,7 +890,7 @@
      "ends": {
       "signed": [
        {
-        "text": "He signs for the club down the road on Monday for petrol money. Mum finds out and cries in the kitchen.",
+        "text": "He signs on the Monday, for petrol money, and goes on two buses. Nobody tells your mum. There's a roast on the Tuesday, with both sorts of potatoes.",
         "effects": {
          "fans": 2
         },
@@ -811,7 +921,7 @@
       ],
       "signed-pushed": [
        {
-        "text": "\"Because I said.\" He rings the club down the road anyway. {brother.short} signs on Monday.",
+        "text": "\"Nothing wrong with here,\" says {coach.short}, and rings the club down the road himself. Your brother signs on the Monday, for petrol money. He goes on two buses.",
         "effects": {
          "boss": -2
         },
@@ -842,7 +952,7 @@
       ],
       "not-pushed": [
        {
-        "text": "\"He had his go.\" {brother.short} heard. He drives home without you.",
+        "text": "\"He's had his go,\" says {coach.short}, quite loud. When you turn round your dad's car's already at the gate.",
         "effects": {
          "boss": -1
         },
@@ -873,7 +983,7 @@
       ],
       "not": [
        {
-        "text": "He shakes {coach.short}'s hand. In the car he says, \"At least I know.\" He doesn't say anything else all the way home.",
+        "text": "He's got his trainers back on before you can say anything. \"At least he knows now,\" he says. \"The lad at work.\" He goes home with all the windows down.",
         "npc": [
          {
           "slot": "brother",
@@ -914,7 +1024,7 @@
   },
   {
    "id": "bro-4-money",
-   "title": "The car",
+   "title": "Nothing flash",
    "stage": "3d",
    "after": {
     "beat": "bro-1-ask",
@@ -926,7 +1036,7 @@
    "n": 4,
    "event": {
     "id": "arc-bro-4-money",
-    "title": "The car",
+    "title": "Nothing flash",
     "category": "family",
     "place": "home",
     "size": "medium",
@@ -940,10 +1050,9 @@
      ]
     },
     "setup": [
-     "{if arc.result=='signed'}{brother.short} has been playing for the club down the road all season. He comes round and sits in your kitchen looking at your car through the window.{/if}",
-     "{if !arc.result=='signed'}{brother.short} comes round for the first time in months. He looks at your car through the kitchen window for a long time.{/if}",
-     "{if arc.deep=='for'}He still talks about the Sunday you asked about his side.{/if}",
-     "{if arc.deep=='against'}Your mum still says \"you two\" whenever it comes up.{/if}"
+     "{if arc.result=='signed'}Your brother's come round straight from training at the club down the road. That's two buses. He's still got his shin pads on.{/if}",
+     "{if !arc.result=='signed'}You've not seen your brother for months. He's round now, and he's not taken his coat off.{/if}",
+     "{if told(its-a-girl)}Your mum's still got a birthday card in her bag for the girl.{/if}{if arc.deep=='against'}You've still not had an egg at your mum's.{/if}"
     ],
     "talk": {
      "start": "m1",
@@ -951,8 +1060,45 @@
       "m1": {
        "who": "brother",
        "say": [
-        "{if arc.result=='signed'}\"The gaffer there wants me at every session, and the bus takes two hours. Could you lend me for a car? Two weeks of yours is a year of mine.\"{/if}",
-        "{if !arc.result=='signed'}\"I need a car for the new job. I hate asking. Two weeks of yours. I'll pay it back.\"{/if}"
+        "\"You know that lad at work.\" He's looking out of your window at the road. \"He's after a car. Nothing flash. He'd pay it back.\""
+       ],
+       "replies": [
+        {
+         "id": "dad",
+         "label": "\"Can't he use Dad's?\"",
+         "tone": "calm",
+         "goto": "m2"
+        },
+        {
+         "id": "lend",
+         "label": "Lend him it.",
+         "tone": "kind",
+         "goto": "m-lend",
+         "cost": {
+          "moneyWeeks": 2
+         }
+        },
+        {
+         "id": "give",
+         "label": "\"Have it. Don't pay me back.\"",
+         "tone": "kind",
+         "end": "gave",
+         "cost": {
+          "moneyWeeks": 2
+         }
+        },
+        {
+         "id": "no",
+         "label": "\"I'm not a bank.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      },
+      "m2": {
+       "who": "brother",
+       "say": [
+        "{if arc.trial==1}\"Dad won't have him in it. He's never got rid of that smell.\"{/if}{if arc.trial==0}\"Dad's using Dad's.\"{/if}"
        ],
        "replies": [
         {
@@ -966,7 +1112,7 @@
         },
         {
          "id": "give",
-         "label": "\"Have it. Don't pay it back.\"",
+         "label": "\"Have it. Don't pay me back.\"",
          "tone": "kind",
          "end": "gave",
          "cost": {
@@ -975,14 +1121,8 @@
         },
         {
          "id": "no",
-         "label": "\"I'm not a bank, {brother.short}.\"",
+         "label": "\"I'm not a bank.\"",
          "tone": "cold",
-         "end": "no"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
          "end": "no"
         }
        ]
@@ -990,12 +1130,12 @@
       "m-lend": {
        "who": "brother",
        "say": [
-        "\"I'll pay it back. Every month. I'll set it up tonight.\""
+        "\"Every month, he'll pay it. On the day. He's dead good like that.\""
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"I know you will.\"",
+         "label": "\"Tell him there's no rush.\"",
          "tone": "calm",
          "end": "lent"
         }
@@ -1005,7 +1145,7 @@
      "ends": {
       "lent": [
        {
-        "text": "He pays back the first month on the day. And the second. The third is late.",
+        "text": "The first one turns up on the day. So does the second. The third's nine days late, and there's a text with it. \"he says sorry\"",
         "npc": [
          {
           "slot": "brother",
@@ -1029,7 +1169,7 @@
       ],
       "gave": [
        {
-        "text": "He goes red and says he'll pay you back anyway. He never does, and you never ask.",
+        "text": "\"I'll tell him,\" he says. He's gone red. On the Saturday there's a little hatchback outside your mum's, very clean. Nobody says a word about the money. Nobody ever does.",
         "npc": [
          {
           "slot": "brother",
@@ -1053,7 +1193,7 @@
       ],
       "no": [
        {
-        "text": "\"Course you're not.\" Mum rings you about it the next morning, which you'd expected.",
+        "text": "\"No, yeah. I'll tell him.\" He goes for his bus. Your mum rings in the morning. \"I hear you're not a bank,\" she says.",
         "npc": [
          {
           "slot": "brother",
@@ -1095,11 +1235,11 @@
      }
     ]
    },
-   "hint": "Next season, your brother needs something"
+   "hint": "Your brother's round. He's not said what for"
   },
   {
    "id": "bro-5-trophy",
-   "title": "The end-of-season do",
+   "title": "A do on the Friday",
    "stage": "phone",
    "after": {
     "beat": "bro-4-money",
@@ -1111,7 +1251,7 @@
    "n": 5,
    "event": {
     "id": "arc-bro-5-trophy",
-    "title": "The end-of-season do",
+    "title": "A do on the Friday",
     "category": "family",
     "place": "home",
     "size": "big",
@@ -1126,8 +1266,9 @@
      ]
     },
     "setup": [
-     "{if arc.result=='signed'}{brother.short}'s club won their league. They've asked if you'll hand out the trophy at the end-of-season do in the clubhouse.{/if}",
-     "{if !arc.result=='signed'}Mum rings. {brother.short} has been made captain of his Sunday side, and they've won the cup. He wants you to present it, but he won't ask you himself.{/if}"
+     "Your brother rings at ten at night, with the telly on behind him. \"You know that lad at work.\"",
+     "{if arc.result=='signed'}\"That lot down the road he plays for. They've only gone and won the league.\"{/if}{if !arc.result=='signed'}\"That Sunday lot he plays for. They've only gone and won the cup.\"{/if}",
+     "\"There's a do on the Friday. They want somebody to hand it over. He says you're probably busy.\""
     ],
     "choices": [
      {
@@ -1140,7 +1281,7 @@
       "outcomes": [
        {
         "if": "arc.owed>=1 || arc.result=='signed'",
-        "text": "You hand him the trophy and he lifts it straight over your head so you're in none of the photos. You laugh about that for years.",
+        "text": "You hand him it and he lifts it right over your head, so you're not in one single photo. There's a man waiting for you by the raffle. \"I work with your brother,\" he says.",
         "effects": {
          "fans": 3,
          "reputation": 3
@@ -1162,11 +1303,10 @@
         ],
         "arc": {
          "end": "brothers"
-        },
-        "cutscene": "cs-sofa-text"
+        }
        },
        {
-        "text": "Everyone wants a photo with you. {brother.short} ends up holding the coats. He says it's fine.",
+        "text": "Everybody wants a photo with you. Your brother takes them. He takes every one of them. He's got four people's coats over his arm.",
         "effects": {
          "fame": 2
         },
@@ -1179,19 +1319,18 @@
         ],
         "arc": {
          "end": "in-your-shadow"
-        },
-        "cutscene": "cs-sofa-text"
+        }
        }
       ]
      },
      {
       "id": "send",
-      "label": "Send a signed shirt for the raffle instead.",
+      "label": "Send him a signed shirt for the raffle.",
       "tone": "calm",
       "outcomes": [
        {
         "if": "arc.result=='signed'",
-        "text": "The shirt raises more than the cup cost. {brother.short} sends a photo of himself with the trophy, on his own.",
+        "text": "The shirt makes more than the cup cost. At midnight you get a photo of him and the cup, and the cup's got chips in it.",
         "npc": [
          {
           "slot": "brother",
@@ -1201,11 +1340,10 @@
         ],
         "arc": {
          "end": "his-own-man"
-        },
-        "cutscene": "cs-kit-room"
+        }
        },
        {
-        "text": "The raffle is all anyone talks about, and the cup is on the end of the bar.",
+        "text": "A man from the brewery wins it and puts it on. In all the photos he's in the middle, in your shirt, and your brother's on the end.",
         "npc": [
          {
           "slot": "brother",
@@ -1215,19 +1353,18 @@
         ],
         "arc": {
          "end": "in-your-shadow"
-        },
-        "cutscene": "cs-kit-room"
+        }
        }
       ]
      },
      {
       "id": "him",
-      "label": "Ring {brother.short}. \"Do you want me there?\"",
+      "label": "\"Does he want me there?\"",
       "tone": "honest",
       "outcomes": [
        {
         "if": "!arc.owed==0",
-        "text": "Long pause. \"No. I want to do this one on my own.\" He sends you a photo of it at midnight.",
+        "text": "The telly goes down. \"…No. He says no. Is that all right?\" At midnight you get a photo of him with the cup, and then a text. \"thats me that\"",
         "npc": [
          {
           "slot": "brother",
@@ -1244,11 +1381,10 @@
         ],
         "arc": {
          "end": "his-own-man"
-        },
-        "cutscene": "cs-handshake"
+        }
        },
        {
-        "text": "\"You can come if you want.\" He means don't.",
+        "text": "\"He says you can if you want.\" The telly goes back up.",
         "npc": [
          {
           "slot": "brother",
@@ -1258,8 +1394,7 @@
         ],
         "arc": {
          "end": "in-your-shadow"
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ]
      }
@@ -1276,7 +1411,7 @@
      }
     ]
    },
-   "hint": "A few seasons on, your brother's night",
+   "hint": "Your brother's ringing. It's ten at night",
    "look": {
     "chip": "Seasons later"
    }
