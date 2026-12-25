@@ -7,6 +7,7 @@ import { KEY_JOB_IDS, keyJob, onlyFor, type KeyJobId } from "../../shared/jobs";
 import { COLOURS, PERSON_COLOURS, type Role } from "../../shared/lists";
 import { one, type Db } from "./db";
 import { newId, oops, z, zId, zText, type Actor } from "./kit";
+import { turn, type Meter, type Tally } from "./meter";
 
 export const BOOK_MIGRATIONS: string[] = [
   /* 1 */ `
@@ -110,6 +111,12 @@ export class Book {
   private person(id: string) { return one<{ id: string; name: string; colour: string; login: string | null; admin: number; hash: string | null }>(this.db, "SELECT * FROM people WHERE id=? AND goneAt IS NULL", id); }
   spacesOf(personId: string): MySpace[] { return this.db.all<Omit<MySpace, "canApprove"> & { canApprove: number }>("SELECT s.id,s.handle,s.name,s.colour,s.tz,m.role,m.canApprove FROM members m JOIN spaces s ON s.id=m.spaceId WHERE m.personId=? AND s.archivedAt IS NULL ORDER BY s.sort", personId).map((s) => ({ ...s, canApprove: !!s.canApprove })); }
   me(t: string): Me | null { const s = this.session(t), p = s && this.person(s.personId); return p ? { person: { id: p.id, name: p.name, colour: p.colour, admin: !!p.admin, login: p.login }, spaces: this.spacesOf(p.id), session: s!.id } : null; }
+
+  /** Adds what was counted since last time, and gives back what the whole hub used today and on the days before. Cloudflare counts a whole account together, so the count is kept here, once. */
+  tally(t: Tally): Meter {
+    const m: Meter = { day: "", read: 0, wrote: 0, days: [], ...(JSON.parse(one<{ value: string }>(this.db, "SELECT value FROM meta WHERE key='meter'")?.value ?? "{}") as Partial<Meter>) }; turn(m, this.now()); m.read += t.read; m.wrote += t.wrote;
+    this.db.run("INSERT INTO meta (key,value) VALUES ('meter',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", JSON.stringify(m)); return m;
+  }
 
   /** Who is this, in this profile? The one gate between a sign-in and a profile's data. */
   enter(t: string, space: string): Entry | null {
