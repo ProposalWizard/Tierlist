@@ -8,7 +8,7 @@ import { biggestDrop, ENOUGH, pct, rate, readLeft, readParts, rising, timesShort
 import { clip } from "../../../../shared/time";
 import type { Numbers } from "../../../../shared/types";
 import { Answer, Button, ButtonLink, cx, Dialog, Notice, Seg } from "../../kit";
-import { useQ, type ResultOf } from "../../lib/hub";
+import { HubError, useQ, type ResultOf } from "../../lib/hub";
 import { useSpace, useWhen } from "../../lib/me";
 import { full, many, short } from "../../lib/words";
 import { AccountName, Dash, Key, Pic, Then, Times, useNarrow } from "./bits";
@@ -28,7 +28,7 @@ export function PostNumbers({ id, onClose }: { /** The id of the published post.
   const d = q.data, link = web(d?.post.link), hand = d?.account.how === "hand" && !d.post.goneAt && may.edit;
   return (
     <Dialog title="How it did" wide onClose={onClose} foot={d && !q.error && (link || d.video) ? <>{d.video && <Link href={`/video/${d.video.id}`} className={css.flink} onClick={onClose}>Open the video</Link>}{link && <ButtonLink href={link}>See it on {onSite(d.account.platform)}</ButtonLink>}</> : undefined}>
-      <Answer of={q.error ? { ...q, data: undefined } : q} lines={7}>{(x) => <Body key={x.post.id} d={x} onSwitch={setAt} bar={(hand || (may.edit && !x.post.videoId && !x.post.alone)) && <div className="row">{hand && job !== "type" && <Button small go={x.post.views == null} onClick={() => setJob("type")}>{x.post.views == null ? "Type in its numbers" : "Type in new numbers"}</Button>}{may.edit && !x.post.videoId && !x.post.alone && <Button small onClick={() => setJob("match")}>Which video is this?</Button>}</div>}>{job === "type" && <TypeOne post={x.post} onDone={() => setJob("")} />}</Body>}</Answer>
+      {q.error instanceof HubError && q.error.code === "gone" ? <Notice tone="warn">{q.error.message}</Notice> : <Answer of={q.error ? { ...q, data: undefined } : q} lines={7}>{(x) => <Body key={x.post.id} d={x} onSwitch={setAt} bar={(hand || (may.edit && !x.post.videoId && !x.post.alone)) && <div className="row">{hand && job !== "type" && <Button small go={x.post.views == null} onClick={() => setJob("type")}>{x.post.views == null ? "Type in its numbers" : "Type in new numbers"}</Button>}{may.edit && !x.post.videoId && !x.post.alone && <Button small onClick={() => setJob("match")}>Which video is this?</Button>}</div>}>{job === "type" && <TypeOne post={x.post} onDone={() => setJob("")} />}</Body>}</Answer>}
       {job === "match" && d && <MatchOne post={d.post} onClose={() => setJob("")} />}
     </Dialog>
   );
