@@ -77,9 +77,9 @@ export interface CrowdOptions {
   nearMenOnly?: boolean;
   /** Fans in plain club tops, some with a scarf (people.ts CrowdLookIn.plain): a stand the camera comes close to. */
   plainTops?: boolean;
-  /** Real people further from the lens than this (m) wear their coarse body, which has no face left (default by
-   *  tier: cast.ts coarseM). A long lens at the crowd asks for more. */
-  coarseAt?: number;
+  /** The far real people's coarse body keeps a proper head (farBodies headCells): a stand the camera looks at
+   *  from 6 to 15 m. About 1,000 triangles more a man. */
+  faces?: boolean;
   /** The moments (s, on update's clock) this crowd erupts: everyone leaps for a couple of seconds, most with both
    *  arms up (cast.ts erupt). Two more pictures per look. */
   beats?: readonly number[];
@@ -252,7 +252,7 @@ export async function buildCrowd(T: Three, renderer: THREE.WebGLRenderer, o: Cro
   // draw, since the scene's own people can share a body's geometry with a crowd man
   const fullOf = new Map<any, number>();
   for (const n of near) n.cp.p.root.traverse((m: any) => { if (m.isMesh && m.geometry?.attributes?.position) { const g = m.geometry; fullOf.set(m, Number.isFinite(g.drawRange.count) ? g.drawRange.count : g.index ? g.index.count : g.attributes.position.count); } });
-  const coarse = farBodies(T, near.map((n) => ({ root: n.cp.p.root, where: () => [n.spot.x, n.spot.z] as [number, number] })), { far: o.coarseAt ?? B.coarseM, cellOfHeight: 26 });
+  const coarse = farBodies(T, near.map((n) => ({ root: n.cp.p.root, where: () => [n.spot.x, n.spot.z] as [number, number] })), { far: B.coarseM, cellOfHeight: 26, ...(o.faces ? { headCells: 110 } : {}) });
   fullOf.forEach((full, m) => {
     const back = () => m.geometry.setDrawRange(0, full);
     const pa = m.onAfterRender, ps = m.onAfterShadow;

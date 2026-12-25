@@ -11,6 +11,7 @@ import numpy as np
 
 from body import FPS, RAD, Take, keys, qm, qr, qx, ramp, spring, turn, unit
 from capture import along, line, run_to
+from clash import tidy
 
 STOP = np.array([-3.1, 2.75])         # where the knees come to rest
 AIM = unit(np.array([0.972, -0.235]))  # the way he slides: at the corner, a touch towards the goal line
@@ -138,7 +139,10 @@ def scorer(body, caps, n):
     for bone, f in (("neck", 0.4), ("head", 0.6)):
         r.r[bone] = qm(r.r[bone], turn(-13 * f * up_, 0, 0))
     arms(r, ramp(t, 0.35, 0.95))
-    return r.then(i, k, settle=0.26, slow={"thighR": 0.20, "shinR": 0.20})
+    o = r.then(i, k, settle=0.26, slow={"thighR": 0.20, "shinR": 0.20})
+    # the boot he falls off flicks up behind him: it does not drag through the grass
+    o.clear(floor=.012, only=ramp(t, OFF + .02, OFF + .07) * (1 - ramp(t, H - .05, H + .02)))
+    return o
 
 
 # ── the team-mates ──
@@ -209,7 +213,9 @@ def mate1(body, caps, n):
         a.arm("L", keys([(O - .3, 20), (H, 8), (H + .15, 16), (S, 30), (END, 30)], t), spring(keys([(O - .3, -30), (H, -6), (H + .12, -26), (S - .1, -22), (END, -20)], t), 4, .6), swivel=0, bend=keys([(O - .3, 50), (H, 26), (S, 30), (END, 40)], t), palm=pf, wrist=0, w=w)
     arms(k, 1.0)
     arms(r, ramp(t, O - .75, O - .3))
-    return r.then(i, k, settle=0.24)
+    o = r.then(i, k, settle=0.24)
+    o.clear(floor=.012, only=ramp(t, O + .02, O + .07) * (1 - ramp(t, H - .04, H + .03)))
+    return o
 
 
 def mate2(body, caps, n):
@@ -282,7 +288,7 @@ def together(body, you, a, b, c):
     for sd, sg in (("L", 1), ("R", -1)):
         cw = ramp(t, 4.32 + .03 * sg, 4.66 + .03 * sg)
         c.arm(sd, 12, 52 - 26 * pulse(t, 5.12, .2, .3) + 9 * hop + 4 * np.sin(2 * np.pi * 1.3 * t + sg), swivel=-30, bend=34 - 16 * hop, palm=unit(np.array([np.sin(96 * RAD), .3, np.cos(96 * RAD)])), wrist=10, w=cw)
-    return you, a, b, c
+    return tidy([you, a, b, c], STOP1 - .1)
 
 
 def make(body, caps):

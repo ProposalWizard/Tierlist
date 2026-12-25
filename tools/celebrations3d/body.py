@@ -327,33 +327,42 @@ class Take:
         hinge = np.cross(fr, t)
         self.put("shin" + s, limb(O["foot" + s], [0, 0, 1], h, np.cross(h, unit(hinge))), w)
 
-    def plant(self, fade=6, only=None, slow=0.5, near=0.05, heel=True):
-        """Boots that meet the grass stay where they landed. While the ball of a foot is down and nearly still it is
-        fixed to its spot, the toes flat, the heel free to rise; the leg reaches for it. -> [(side, first, last frame)]"""
-        D, P = self.fk()
-        n, b = self.n, self.b
-        flat = b.restP["toeL"][1]
-        way = soften(speed(self.h[:, [0, 2]]), 8)
-        v = np.maximum(np.linalg.norm(way, axis=-1), 0.8)
+    def steps(self, only=None, slow=0.5, near=0.05, P=None):
+        """When each boot is on the grass: the ball of the foot down and nearly still -> [(side, first, last frame)]"""
+        P = P or self.fk()[1]
+        n = self.n
+        v = np.maximum(np.linalg.norm(soften(speed(self.h[:, [0, 2]]), 8), axis=-1), 0.8)
         done = []
         for s in "LR":
             ball = P["toe" + s]
             still = np.linalg.norm(speed(ball[:, [0, 2]]), axis=-1) < slow * v + 0.25
-            down = still & (ball[:, 1] < flat + near)
+            down = still & (ball[:, 1] < self.b.restP["toeL"][1] + near)
             if only is not None:
                 down &= only
             # short gaps close, short touches go
-            runs, i = [], 0
+            i = 0
             while i < n:
                 if down[i]:
                     j = i
                     while j + 1 < n and (down[j + 1] or (j + 3 < n and down[j + 2:j + 4].any())):
                         j += 1
                     if j - i >= 3:
-                        runs.append((i, j))
+                        done.append((s, i, j))
                     i = j + 1
                 else:
                     i += 1
+        return done
+
+    def plant(self, fade=6, only=None, slow=0.5, near=0.05, heel=True):
+        """Boots that meet the grass stay where they landed. While the ball of a foot is down and nearly still it is
+        fixed to its spot, the toes flat, the heel free to rise; the leg reaches for it. -> [(side, first, last frame)]"""
+        D, P = self.fk()
+        n, b = self.n, self.b
+        flat = b.restP["toeL"][1]
+        done = self.steps(only, slow, near, P)
+        for s in "LR":
+            ball = P["toe" + s]
+            runs = [(i, j) for q, i, j in done if q == s]
             if not runs:
                 continue
             fD = D["foot" + s]
@@ -373,7 +382,6 @@ class Take:
                 want_f[m] = q
                 want_a[m] = np.array([spot[0], flat, spot[2]]) - qr(q, b.O["toe" + s])
                 w[m] = 1
-                done.append((s, i, j))
             # what the plant changed fades out either side, so nothing jumps
             da, df = want_a - ank, qlog(qm(want_f, qi(foot)))
             oa, of, tot = np.zeros((n, 3)), np.zeros((n, 3)), np.zeros(n)
@@ -419,6 +427,96 @@ class Take:
             up = np.minimum(soften(up, 3), up + .01) * np.where(need > 0, 1, 0)
             D, P = self.fk()
             self.leg(s, P["foot" + s] + np.stack([0 * up, up, 0 * up], -1), D["foot" + s])
+        return self
+
+    def crossed(self, which="toon-p1", gap=0.006, cell=0.02):
+        """How far the two legs must still move apart, across him, for nothing below the knees to be inside the other
+        leg (m, (n,)), on the real skin. -> that, and his own left on the grass (n, 3)."""
+        S = self.b.surface(which)
+        low = S["x"][:, 1] < S["rest"]["shinL"][1] - 0.09
+        on = self.on(which)
+        fw = qr(on[0]["hips"], np.array([0, 0, 1.0]))
+        yaw = soften(np.unwrap(np.arctan2(fw[:, 0], fw[:, 2])), 30)
+        left, front = np.stack([np.cos(yaw), 0 * yaw, -np.sin(yaw)], -1), np.stack([np.sin(yaw), 0 * yaw, np.cos(yaw)], -1)
+        pts = {}
+        for s in "LR":
+            parts = [k + s for k in ("shin", "foot", "toe")]
+            keep = low[np.isin(S["main"], [CANON.index(k) for k in parts])]
+            pts[s] = self.skin(which, parts, on=on)[:, keep] - self.h[:, None]
+        need = np.zeros(self.n)
+        for f in range(self.n):
+            g = {}
+            for s in "LR":
+                q = pts[s][f]
+                g[s] = (q @ left[f], np.floor(q @ front[f] / cell).astype(int) + 200, np.floor(q[:, 1] / cell).astype(int) + 200)
+            inner = np.full((400, 400), np.inf)
+            np.minimum.at(inner, (g["L"][1], g["L"][2]), g["L"][0])
+            a, x, y = g["R"]
+            d = max((a - inner[x + i, y + j]).max() for i in (-1, 0, 1) for j in (-1, 0, 1))
+            need[f] = max(0.0, d + gap)
+        return np.where(np.isfinite(need), need, 0), left
+
+    def apart(self, track=0.66, stand=1.18, which="toon-p1", passes=5):
+        """No boot or shin goes into the other leg (RUL-3D-005), and no run lands on one line. The captured men are
+        slimmer than ours, so (as lib/star/three3d/stride.ts does for the walking and running loops) every step
+        lands at least `track` of the hips' width apart, and the leg swinging past goes round the standing one.
+        On both feet (a landing, standing) they are `stand` of it apart: nobody comes down with his heels together.
+        A boot on the grass is moved for the whole of its step: it still never slides."""
+        n, sg = self.n, {"L": 1.0, "R": -1.0}
+        t = np.arange(n)
+        steps = self.steps()
+        _, left = self.crossed(which)
+        P0 = self.fk()[1]
+        on_grass = {s: np.zeros(n, bool) for s in "LR"}
+        for s, i, j in steps:
+            on_grass[s][i:j + 1] = True
+        wide = []                                       # how far out each step is moved
+        for s, i, j in steps:
+            d = sg[s] * ((P0["foot" + s] - self.h) * left)[i:j + 1].sum(-1).mean()
+            two = on_grass["R" if s == "L" else "L"][i:j + 1].mean() > 0.55 and j - i > 14
+            wide.append(max(0.0, (stand if two else track) * self.b.O["thighL"][0] - d))
+        down = {s: np.zeros(n) for s in "LR"}
+        for s, i, j in steps:
+            down[s] = np.maximum(down[s], np.where(t < i, ramp(t, i - 4, i), np.where(t > j, 1 - ramp(t, j, j + 4), 1.0)))
+        air = {s: np.zeros(n) for s in "LR"}
+        start = self.copy()
+        for turn_ in range(passes):
+            self.r = {k: v.copy() for k, v in start.r.items()}
+            D, P = self.fk()
+            for s in "LR":
+                mine = [(i, j, left[(i + j) // 2] * sg[s] * w) for (q, i, j), w in zip(steps, wide) if q == s]
+                move = np.zeros((n, 3))
+                for k, (i, j, v) in enumerate(mine):
+                    if k == 0:
+                        move[:i] = v
+                    move[i:j + 1] = v
+                    e, nxt = (mine[k + 1][0], mine[k + 1][2]) if k + 1 < len(mine) else (n, v)
+                    move[j + 1:e] = v + (nxt - v) * ramp(t[j + 1:e], j, e)[:, None]
+                # a leg in the air is moved only as far as under its own hip: never swung out wide
+                far = np.linalg.norm(move, axis=-1)
+                room = np.clip(1.05 * self.b.O["thighL"][0] - sg[s] * ((P["foot" + s] - self.h) * left).sum(-1), 0, None)
+                less = soften(np.minimum(1, room / np.maximum(far, 1e-4)), 4)
+                move = move * np.maximum(less, down[s])[:, None]
+                move = move + left * (sg[s] * air[s])[:, None]
+                if np.abs(move).max() > 1e-4:
+                    self.leg(s, P["foot" + s] + move, D["foot" + s])
+            if turn_ == passes - 1:
+                break
+            need, _ = self.crossed(which)
+            if need.max() < 0.002:
+                break
+            free = {s: 1 - down[s] for s in "LR"}
+            both = free["L"] + free["R"]
+            for s in "LR":
+                o = "R" if s == "L" else "L"
+                e = need * np.where(both > 0.15, free[s] / np.maximum(both, 0.15), 0)
+                k = np.max([np.roll(e, q) for q in range(-3, 4)], 0)
+                air[s] = air[s] + np.minimum(soften(k, 5), k) * free[s]
+                # both boots on the grass: the two steps themselves are too close
+                for q, (z, i, j) in enumerate(steps):
+                    if z == s:
+                        m = need[i:j + 1] * (down[o][i:j + 1] > 0.9)
+                        wide[q] += 0.5 * float(m.max(initial=0))
         return self
 
     def weight(self, dh=0.0, tilt=None, only=None):

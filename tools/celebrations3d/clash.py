@@ -6,7 +6,7 @@
 """
 import numpy as np
 
-from body import CANON, Take, qr, unit
+from body import CANON, FPS, Take, qm, qr, qx, ramp, soften, unit
 
 LIMBS = {}
 for _s in "LR":
@@ -104,6 +104,48 @@ def way_round(A, s, B, spots, poles, along, which=("toon-p1", "toon-p1"), others
             cost += 1.5 * float(np.max(np.maximum(np.linalg.norm(palm - p, axis=-1) - 0.05, 0)))
             res.append((round(cost, 4), i, j, {k: (round(v[0] * 1000), v[1], v[2]) for k, v in hits.items()}))
     return sorted(res, key=lambda r: r[0])
+
+
+def arms_clear(take, which="toon-p1", gap=0.016, only=None):
+    """A swinging arm that brushes his own hip or thigh passes a little wider: the whole arm turns out from the
+    shoulder by what the forearm and hand are inside him, eased in and out. only: a share per frame (n,)."""
+    S = take.b.surface(which)
+    D, P = take.fk()
+    n = take.n
+    fw = qr(D["spine3"], np.array([0, 0, 1.0]))
+    body_ = np.flatnonzero(np.isin(S["main"], [CANON.index(k) for k in ("hips", "spine1", "spine2", "spine3", "thighL", "thighR")]))[::3]
+    for _ in range(3):
+        on = take.on(which)
+        x = take.skin(which, on=on)[:, body_]
+        worst = 0.0
+        for s, sg in (("L", 1.0), ("R", -1.0)):
+            dep = np.zeros(n)
+            for k in ("fore" + s, "hand" + s):
+                c, r = beads(take.b, which)[k]
+                c, r = (c[2:], r[2:]) if k[:-1] == "fore" else (c, r)      # the elbow end may lie on the ribs
+                at = on[1][k][:, None] + qr(on[0][k][:, None], np.broadcast_to(c, (n,) + c.shape))
+                near = np.linalg.norm(x[:, :, None] - at[:, None], axis=-1)
+                dep = np.maximum(dep, (r + gap - near).max((1, 2)))
+            dep = np.maximum(dep, 0) * (1 if only is None else only)
+            worst = max(worst, float(dep.max()))
+            if dep.max() < 0.002:
+                continue
+            k = np.max([np.roll(dep, q) for q in range(-5, 6)], 0)
+            D, P = take.fk()
+            ang = soften(k, 14) / np.maximum(np.linalg.norm(P["hand" + s] - P["arm" + s], axis=-1), 0.3) * 1.15
+            take.put("arm" + s, qm(qx(fw, sg * ang), D["arm" + s]))
+        if worst < 0.002:
+            break
+    return take
+
+
+def tidy(men, until):
+    """The last step for every man, once he does what he does: his arms clear of his own hips up to `until` (seconds;
+    after that they hold somebody), and his legs clear of each other (body.apart)."""
+    for m in men:
+        arms_clear(m, only=1 - ramp(np.arange(m.n) / FPS, until - 0.12, until))
+        m.apart()
+    return men
 
 
 ALL = tuple(LIMBS)

@@ -121,5 +121,9 @@ def hops(k, jumps, start=.22, back=0.0, twist=0.0, roll=0.0, look=0.0, turnh=0.0
         q = qm(qx([0, 1, 0], fy), qx([1, 0, 0], tip * RAD))
         ank = ball - qr(q, b.O["toe" + s])
         out.leg(s, ank, q, np.stack([np.sin(fy), 0 * fy + .1, np.cos(fy)], -1), w=ramp(t, t0, t0 + .08))
-        out.r["toe" + s] = mix(out.r["toe" + s], turn(-np.clip(tip, 0, 40) * (rise <= 0) * .8, 0, 0), ramp(t, t0, t0 + .06))
+        # the toes stay flat on the grass while the heel goes up over them, and spring straight once they are off it
+        up = np.zeros(n)
+        for j in jumps:
+            up = np.maximum(up, ramp(t, j["off"], j["off"] + .09) * (t < j["on"]) * 1.0)
+        out.r["toe" + s] = mix(out.r["toe" + s], turn(-tip * (1 - up) * (1 - (rise > 0) * (tip < UPT - 8)), 0, 0), ramp(t, t0, t0 + .06))
     return out

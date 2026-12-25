@@ -14,6 +14,7 @@ import numpy as np
 from body import CANON, FPS, RAD, SOLE, Take, keys, mix, qm, qr, qx, ramp, spring, turn, unit
 from bounce import hops
 from capture import run_to
+from clash import tidy
 from slide import pulse
 
 G = 9.81
@@ -313,7 +314,7 @@ def together(body, you, a, b, c):
     hop = pulse(t, [x + .10 for x, _ in BOUNCE[2:]], .12, .16)
     for sd, sg in (("L", 1), ("R", -1)):
         c.arm(sd, 12, 54 - 22 * pulse(t, 4.86, .16, .3) + 9 * hop + 4 * np.sin(2 * np.pi * 1.3 * t + sg), swivel=-30, bend=32 - 16 * hop, palm=pf, wrist=10, w=ramp(t, 4.02 + .03 * sg, 4.36 + .03 * sg))
-    return you, a, b, c
+    return tidy([you, a, b, c], HUG - .1)
 
 
 def make(body, caps):
