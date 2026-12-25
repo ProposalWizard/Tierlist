@@ -255,17 +255,15 @@ const SURE: Record<string, string> = { ours: "our rule", official: "platform rul
 const DIMS = ["hook", "series", "audience", "kind", "platform", "account", "who", "day", "time", "length"] as const;
 export const results = tool({
   name: "results", title: "Results", uses: [],
-  about: "What works and what doesn't against each account's own normal: what to keep, rethink or try, most viewed videos, best and weakest posts, followers, the newest posts. For \"what's working?\", \"how did last week go?\", \"what should we make next?\".",
+  about: "The posts of a period, most views first, and what works against each account's own normal: what to keep, rethink or try, best and weakest posts, followers. For \"what's working?\", \"how did last week go?\", \"what should we make next?\".",
   args: z.strictObject({
     days: z.number().int().min(1).max(730).optional().describe("Default 28. 730: all time"), from: z.string().optional().describe("Or a first day, or \"last week\""), to: z.string().optional().describe("and a last day"), accounts: z.array(z.string()).optional().describe("Names, platforms or groups"), kind: zKind, who: z.string().optional(),
-    hook: z.string().optional(), series: z.string().optional(), audience: z.string().optional(), search: z.string().optional(), compare: z.array(z.enum(DIMS)).max(2).optional().describe("Only a table of one or two of these"), short: z.boolean().optional().describe("Just the five lines that matter"),
+    hook: z.string().optional(), series: z.string().optional(), audience: z.string().optional(), search: z.string().optional(), compare: z.array(z.enum(DIMS)).max(2).optional().describe("Only a table of one or two of these"), short: z.boolean().optional().describe("Just what matters"),
   }),
   run: (d, a) => {
-    const [rows, cols] = a.compare ?? [], say = a.short ? "short" as const : rows ? "table" as const : "all" as const, plain = say === "all" && !a.from && !a.to && !a.hook && !a.series && !a.audience && !a.who && !a.search && !a.kind && !a.accounts?.length;
+    const [rows, cols] = a.compare ?? [], say = a.short ? "short" as const : rows ? "table" as const : "all" as const;
     const first = a.from ? readSpan(d, a.from) : null, to = a.to ? readSpan(d, a.to).to : first && first.to !== first.from ? first.to : null, r = d.ask("results.read", { ...(first ? { from: first.from } : {}), ...(to ? { to } : {}), ...(a.days && !a.from && !a.to ? { days: a.days === 730 ? "all" as const : a.days } : {}), ...(a.accounts?.length ? { accounts: pickAccounts(d, a.accounts).accounts.map((x) => x.id) } : {}), ...(a.kind ? { kind: a.kind } : {}), ...(a.who ? { who: whoIs(d, a.who) } : {}), ...(a.hook ? { hook: a.hook } : {}), ...(a.series ? { series: a.series } : {}), ...(a.audience ? { audience: a.audience } : {}), ...(a.search ? { q: a.search } : {}), ...(rows ? { rows } : {}), ...(cols ? { cols } : {}), say });
-    const c = plain ? d.ask("calendar.range", { from: addDays(d.today, -6), to: d.today }) : null, fresh = c && [...c.out.map((o) => ({ at: o.at, s: dots(o.id, o.code ? called({ kind: o.kind, code: o.code, title: o.title }, 60) : quote(o.title, 60), nameOf(d, o.accountId), d.when(o.at), views(o.views) ?? "no numbers yet") })), ...c.posts.flatMap((p) => p.targets.filter((t) => t.state === "done").map((t) => ({ at: t.doneAt ?? 0, s: dots(c.numbers[t.id]?.id, called(p.video, 60), place(t.account), d.when(t.doneAt ?? p.at ?? 0), views(c.numbers[t.id]?.views) ?? "no numbers yet") })))].sort((x, y) => y.at - x.at);
-    return parts(r.text, fresh && part("Newest posts:", fresh.map((f) => f.s), 10), say === "all" && `The page: ${d.url("results")}`);
+    return parts(r.text, say === "all" && `The page: ${d.url("results")}`);
   },
 });
-const nameOf = (d: Desk, id: string) => { const a = d.accounts.find((x) => x.id === id); return a ? place(a) : "an old account"; };
 export const LOOKING = [today, calendar, find, open, results];

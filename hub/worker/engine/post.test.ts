@@ -69,6 +69,11 @@ describe("a post that goes out", () => {
   it("after the hub stopped in the middle, within a minute", async () => {
     const s = stage(); s.w.db.run("UPDATE jobs SET busyUntil=? WHERE kind='post.step'", AT - 2 * HOUR); s.w.clock.now = AT - 3 * HOUR + MIN; s.restart(); await s.to(AT - 3 * HOUR + 2 * MIN); expect(s.place.boxes.length).toBe(1); await s.to(AT + MIN); expect(s.place.went.length).toBe(1);
   });
+  it("with the file of the version the yes was for, whether a newer one came in before the yes or after it", async () => {
+    const sent = new Set<string>(), s = stage({ middle: (g) => { sent.add(`${g.version.n} ${g.files.map((x) => x.id).join()}`); } }), one = s.w.as(harry, "video.get", { id: s.v.id }).versions[0]!; s.w.as(harry, "post.cancel", { id: s.p.id }); const p = s.w.as(harry, "post.prepare", { videoId: s.v.id, ...SIX, accounts: [{ accountId: s.accounts[0]!.id }] }); s.w.upload(helper, s.v.id);
+    expect(s.w.as(harry, "post.get", { id: p.id })).toMatchObject({ state: "draft", version: { n: 1 }, newer: { n: 2, takes: true } }); s.w.as(harry, "post.approve", { id: p.id }); s.w.upload(helper, s.v.id); s.w.as(harry, "version.approve", { id: s.w.as(harry, "video.get", { id: s.v.id }).versions[0]!.id }); expect(s.w.as(harry, "post.get", { id: p.id })).toMatchObject({ state: "approved", version: { id: one.id, n: 1 }, newer: { n: 3 } });
+    await s.to(AT + MIN); expect(s.place.went.map((x) => x.at)).toEqual([AT]); expect([...sent]).toEqual([`1 ${one.files.join()}`]); expect(s.w.as(harry, "post.get", { id: p.id })).toMatchObject({ state: "done", version: { n: 1 } });
+  });
   it("one that breaks the hub every time stops, and a person hears about it", async () => {
     const s = stage(); s.w.clock.now = AT - 2 * HOUR; for (let i = 0; i < 6; i++) { s.w.db.run("UPDATE jobs SET busyUntil=? WHERE kind='post.step'", s.w.clock.now + HOUR); s.restart(); s.w.clock.now += MIN; } await s.to(AT - HOUR); expect(s.t()).toMatchObject({ state: "failed", error: "Something went wrong in the hub, so it was not sent. Try again." }); expect(s.place.boxes).toEqual([]);
   });

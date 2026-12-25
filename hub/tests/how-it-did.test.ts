@@ -43,7 +43,7 @@ describe("numbers somebody reads out", () => {
 
 describe("the report", () => {
   it("answers \"what's our best short ever\" in one line", async () => {
-    for (const [i, views] of [[0, 900], [1, 5000], [2, 40]] as const) for (const [k, a] of [f.acc.tt.id, f.acc.ig.id].entries()) typed(out(a, 300 + i * 3 + k, `Old ${i}`, f.videos[i]!), views, 20); f.r.answers.forget(); const t = await say(me, "results", { kind: "short", days: 730, short: true }); expect(first(t)).toMatch(/^Knowitball, all time: /); expect(t).toMatch(/\nMost viewed: short 002 "The Cunha slip nobody saw 2", 10,000 views on 2 accounts\./);
+    for (const [i, views] of [[0, 900], [1, 5000], [2, 40]] as const) for (const [k, a] of [f.acc.tt.id, f.acc.ig.id].entries()) typed(out(a, 300 + i * 3 + k, `Old ${i}`, f.videos[i]!), views, 20); f.r.answers.forget(); const t = await say(me, "results", { kind: "short", days: 730, short: true }); expect(first(t)).toMatch(/^Knowitball, all time: /); expect(t).toMatch(/\nMost viewed over all accounts: short 002 "The Cunha slip nobody saw 2", 10,000 views on 2 accounts\./);
     const all = await say(me, "results", { kind: "short", days: 730 }); expect(all).toMatch(/\nMost viewed videos, all accounts added up:\n- short 002 [^\n]* 10,000 views on 2 accounts, first out [^\n]*\n- short 001 [^\n]* 1,800 views on 2 accounts/); expect(all).toContain(`The page: ${SITE}/knowitball/results`);
   });
 });

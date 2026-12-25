@@ -26,12 +26,15 @@ const goes = (p: T.PostView): string => { const ts = live(p), hand = ts.filter((
 /** One post as one line: s… · short 047 "…" v3 · Thu 31 Dec 18:00 · TikTok, YouTube · needs a yes */
 export function postLine(d: Desk, p: T.PostView, o: { state?: boolean } = {}): string {
   const bad = live(p).filter((t) => t.state === "failed"), stop = p.state === "draft" ? inTheWay(d, p) : [];
-  return dots(p.id, `${called(p.video, 60)} v${p.version.n}`, p.at ? d.when(p.at) : p.state === "draft" ? "no time yet" : null, goes(p), o.state !== false && stateOf(d, p), p.newer && `version ${p.newer.n} is newer and not in it`, ...bad.slice(0, 3).map((t) => `${place(t.account)}: ${line(t.error, 140)}`), stop.length > 0 && `to fix: ${line(stop[0]!, 140)}${stop.length > 1 ? ` (and ${stop.length - 1} more)` : ""}`);
+  return dots(p.id, `${called(p.video, 60)} v${p.version.n}`, p.at ? d.when(p.at) : p.state === "draft" ? "no time yet" : null, goes(p), o.state !== false && stateOf(d, p), p.newer && (p.state === "draft" ? `a yes sends version ${p.version.n}, version ${p.newer.n} is newer` : `version ${p.newer.n} is newer and not in it`), ...bad.slice(0, 3).map((t) => `${place(t.account)}: ${line(t.error, 140)}`), stop.length > 0 && `to fix: ${line(stop[0]!, 140)}${stop.length > 1 ? ` (and ${stop.length - 1} more)` : ""}`);
 }
-/** A newer version than this post sends: whose it is, what it changed, and what to do when that one was meant. */
+/**
+ * A newer version than this post sends: which one a yes is for, whose the newer one is, what it changed, and what to do when that one was meant.
+ * One version is named for the yes, the one in the post. That a post moves along once somebody approves the newer VERSION was read as "a yes to this post sends the new one", so it isn't said.
+ */
 export function newerLine(d: Desk, p: T.PostView): string | null {
-  const x = p.newer; if (!x) return null; const on = !d.may("post.version") ? `${d.hands} can put it in on the site: ${d.url(`video/${p.video.id}?tab=post`)}` : x.takes ? `This post takes it by itself once somebody approves it, or now: change_post with version ${x.n}.` : `To send that one: change_post with version ${x.n}${p.state === "approved" ? ", and then it needs a new yes" : ""}.`;
-  return `Version ${x.n} is newer and not in this post: by ${d.by(x)}, ${d.ago(x.at)}${x.note ? `, ${quote(x.note, 200)}` : ""}${x.approved ? ", approved already" : ""}. ${on}`;
+  const x = p.newer; if (!x) return null; const n = p.version.n, on = !d.may("post.version") ? `${d.hands} can put that one in on the site${p.state === "approved" ? ", and then it needs a new yes" : " first"}: ${d.url(`video/${p.video.id}?tab=post`)}` : `To send that one: change_post with version ${x.n}${p.state === "approved" ? ", and then it needs a new yes" : " first, and show them that post"}.`;
+  return `${p.state === "draft" ? `A yes sends version ${n}, the one in this post.` : p.state === "approved" ? `Version ${n} goes out, the one that has its yes.` : `This post sends version ${n}.`} Version ${x.n} is newer: by ${d.by(x)}, ${d.ago(x.at)}${x.note ? `, ${quote(x.note, 200)}` : ""}${x.approved ? ", approved already" : ""}. ${on}`;
 }
 /** What is still open on one version, so nobody says yes past a note that asks for a change. */
 export function openOn(d: Desk, v: { id: string; kind: Kind }, versionId: string, most = 3): string[] {
