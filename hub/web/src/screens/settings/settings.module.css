@@ -130,7 +130,8 @@
 .from { display: grid; gap: 8px; }
 @media (max-width: 860px) {
   .facts > div { grid-template-columns: minmax(0, 1fr) auto; }
-  .facts > div > span { grid-column: 1 / -1; }
+  .facts > div > .acts { grid-area: 1 / 2; margin: -5px 0; }
+  .facts > div > :not(span, .acts) { grid-column: 1 / -1; }
   .points > li { grid-template-columns: minmax(0, 1fr); }
   .points > li > button { justify-self: start; margin: 0 0 0 -11px; }
 }

@@ -2,24 +2,23 @@
 import { ArrowUpRight, Plus } from "lucide-react";
 import { useState } from "react";
 import { Button, ButtonLink, Empty, PlatformMark, useAccounts } from "../../kit";
-import { usePeople, useSpace, useWhen } from "../../lib/me";
+import { useSpace, useWhen } from "../../lib/me";
 import { PostNumbers } from "../results/PostNumbers";
 import type { VideoPart } from "../video/part";
 import { Composer } from "./Composer";
 import css from "./post.module.css";
 import { PostCard, Views } from "./PostCard";
-import { canSayYes } from "./say";
 import { LogWindow } from "./Windows";
 
 export default function PostTab({ data }: VideoPart) {
-  const { may } = useSpace(), when = useWhen(), { get } = useAccounts(), people = usePeople(), [fresh, setFresh] = useState(false), [log, setLog] = useState(false), [id, setId] = useState<string | null>(null), [numbers, setNumbers] = useState<string | null>(null);
+  const { may } = useSpace(), when = useWhen(), { get } = useAccounts(), [fresh, setFresh] = useState(false), [log, setLog] = useState(false), [id, setId] = useState<string | null>(null), [numbers, setNumbers] = useState<string | null>(null);
   const posts = data.posts.filter((p) => p.state !== "cancelled"), going = posts.filter((p) => p.state !== "draft" && p.state !== "done").sort((a, b) => (a.at ?? 0) - (b.at ?? 0)), drafts = posts.filter((p) => p.state === "draft").sort((a, b) => (a.at ?? 9e15) - (b.at ?? 9e15)), done = posts.filter((p) => p.state === "done");
   const known = new Set(posts.flatMap((p) => p.targets.map((t) => t.id))), also = data.published.filter((p) => !p.targetId || !known.has(p.targetId)), out = done.length + also.length > 0, draft = drafts.find((d) => d.id === id) ?? drafts[0] ?? null, writing = may.edit && (!!draft || fresh || (!going.length && !out));
   return (
     <div className={css.all}>
       {going.map((p) => <PostCard key={p.id} post={p} data={data} />)}
       {writing && <Composer key={fresh && !draft ? "fresh" : draft?.id ?? "first"} data={data} draft={fresh ? null : draft} onSent={() => { setFresh(false); setId(null); }} onClose={fresh ? () => setFresh(false) : undefined} />}
-      {drafts.filter((d) => fresh || !may.edit || d.id !== draft?.id).map((d) => <p key={d.id} className={css.from}><span><b>{d.at ? when.at(d.at) : "No time yet"}</b> <span className={css.warn}>{d.missed ? "Missed its time" : "Needs a yes"}</span> <span className="dim">{d.targets.filter((t) => t.state !== "cancelled").map((t) => t.account.name).join(", ")}</span></span>{may.edit ? <Button small onClick={() => { setFresh(false); setId(d.id); }}>Open it</Button> : <span className="dim s">Waiting for {canSayYes(people.list)}</span>}</p>)}
+      {drafts.filter((d) => fresh || !may.edit || d.id !== draft?.id).map((d) => (may.edit ? <p key={d.id} className={css.from}><span><b>{d.at ? when.at(d.at) : "No time yet"}</b> <span className={css.warn}>{d.missed ? "Missed its time" : "Needs a yes"}</span> <span className="dim">{d.targets.filter((t) => t.state !== "cancelled").map((t) => t.account.name).join(", ")}</span></span><Button small onClick={() => { setFresh(false); setId(d.id); }}>Open it</Button></p> : <PostCard key={d.id} post={d} data={data} />))}
       {done.map((p) => <PostCard key={p.id} post={p} data={data} />)}
       {also.length > 0 && (
         <section className={css.post}><h2>{posts.length ? "Also out" : "Out"}</h2><ul>{also.map((p) => { const a = get(p.accountId); return (

@@ -1,5 +1,5 @@
 /** The swipe file: videos from anywhere that are worth learning from, with Claude's write-up of why they work. */
-import { cleanLink, idFromLink, linkIn, linkKey, nameFor, siteOf } from "../../shared/link";
+import { cleanLink, idFromLink, linkIn, linkKey, nameFor, ourOwn, siteOf } from "../../shared/link";
 import { KINDS } from "../../shared/lists";
 import type * as T from "../../shared/types";
 import { tidyTags } from "../../shared/words";
@@ -9,9 +9,11 @@ import { each, urlOf } from "./views";
 
 /** One example. A joined one leads to the example it became, so an old link or a card on a whiteboard still works. */
 const swipe = (c: Ctx, id: string): T.Swipe => { let s = c.t.swipes.get(id); for (let i = 0; s?.joinedTo && i < 6; i++) s = c.t.swipes.get(s.joinedTo); if (!s) throw oops("gone", "That example is gone."); return s; };
+/** An address that came along with it. Anything that isn't a proper web address is dropped: it would end up in a link on the page. */
+const zAddress = (max: number) => z.string().trim().max(max).nullable().transform((l) => (l && /^https:\/\/\S+$/i.test(l) ? l : null));
 const zTags = z.array(z.string().trim().min(1).max(40)).max(20);
-/** A link out of whatever was sent, in its one clean spelling. */
-const readLink = (text: string) => { const l = linkIn(text); if (!l) throw oops("bad", "That is not a web link. It should start with https://"); try { return cleanLink(l); } catch { throw oops("bad", "That link can't be read."); } };
+/** A link out of whatever was sent, in its one clean spelling. A page of the hub itself is not an example. */
+const readLink = (c: Ctx, text: string) => { const l = linkIn(text); if (!l) throw oops("bad", "That is not a web link. It should start with https://"); if (ourOwn(l, c.out.site)) throw oops("bad", "That is a page of this hub. Save the video's own link."); try { return cleanLink(l); } catch { throw oops("bad", "That link can't be read."); } };
 
 /* ---- one post, one card: links are remembered, so any spelling of a link finds the card it belongs to ---- */
 export function knownSwipe(c: Ctx, url: string): T.Swipe | null {
@@ -41,8 +43,8 @@ const one = (c: Ctx, id: string) => swipeViews(c, [swipe(c, id)])[0]!;
 
 export const swipeRules = {
   /** Saves a link, or a name for a file that follows. The same post twice gives the same card back, however its link was written. */
-  "swipe.save": action(z.object({ url: z.string().trim().max(4000).optional(), title: z.string().trim().max(500).optional(), /** The title came from the page, not from a person: a better one may replace it. */ guess: z.boolean().optional(), note: zMaybe(2000).optional(), tags: zTags.optional(), kind: z.enum(KINDS).nullable().optional(), hook: zMaybe(60).optional(), author: zMaybe(200).optional(), authorUrl: zMaybe(500).optional(), thumbUrl: zMaybe(2000).optional(), seconds: z.number().min(0).max(1e6).nullable().optional(), views: z.number().int().min(0).nullable().optional() }).strict(), {}, (c, a) => {
-    const url = a.url ? readLink(a.url) : null; if (!url && !a.title) throw oops("bad", "Give a link, or a name for it.");
+  "swipe.save": action(z.object({ url: z.string().trim().max(4000).optional(), title: z.string().trim().max(500).optional(), /** The title came from the page, not from a person: a better one may replace it. */ guess: z.boolean().optional(), note: zMaybe(2000).optional(), tags: zTags.optional(), kind: z.enum(KINDS).nullable().optional(), hook: zMaybe(60).optional(), author: zMaybe(200).optional(), authorUrl: zAddress(500).optional(), thumbUrl: zAddress(2000).optional(), seconds: z.number().min(0).max(1e6).nullable().optional(), views: z.number().int().min(0).nullable().optional() }).strict(), {}, (c, a) => {
+    const url = a.url ? readLink(c, a.url) : null; if (!url && !a.title) throw oops("bad", "Give a link, or a name for it.");
     const was = url ? knownSwipe(c, url) : null, typed = !!a.title && !a.guess;
     if (was) {
       const gap = Object.fromEntries((["kind", "author", "authorUrl", "thumbUrl", "seconds", "views"] as const).filter((k) => was[k] == null && a[k] != null).map((k) => [k, a[k]])) as Partial<T.Swipe>;
@@ -58,7 +60,7 @@ export const swipeRules = {
     const s = swipe(c, a.id), p: Partial<T.Swipe> = {}; let id = s.id;
     if (a.title !== undefined) { p.title = a.title; p.titleGuess = null; } if (a.note !== undefined) p.note = a.note; if (a.tags !== undefined) p.tags = a.tags.length ? tidyTags(a.tags) : null; if (a.kind !== undefined) p.kind = a.kind; if (a.hook !== undefined) p.hook = useChoice(c, "hook", a.hook); if (a.author !== undefined) p.author = a.author; c.t.swipes.patch(s.id, p);
     if (a.url !== undefined) {
-      const url = readLink(a.url), was = knownSwipe(c, url); if (s.url && linkKey(s.url) !== linkKey(url)) throw oops("no", "This example already has a link. Save the other one as a new example.");
+      const url = readLink(c, a.url), was = knownSwipe(c, url); if (s.url && linkKey(s.url) !== linkKey(url)) throw oops("no", "This example already has a link. Save the other one as a new example.");
       if (was && was.id !== s.id) { join(c, swipe(c, s.id), was); id = was.id; } else if (!s.url) { c.t.swipes.patch(s.id, { url, platform: siteOf(url), externalId: idFromLink(url) }); remember(c, url, s.id); lookSoon(c, s.id); }
     }
     c.touch("swipes"); return one(c, id);
@@ -87,7 +89,7 @@ export const swipeRules = {
   }),
   "swipes.list": query(["swipes", "files"], z.object({ q: zMaybe(200).optional(), platform: z.string().max(30).optional(), tag: z.string().max(40).optional(), kind: z.enum(KINDS).optional(), unread: z.boolean().optional(), archived: z.boolean().optional(), limit: z.number().int().min(1).max(1000).optional() }).strict(), (c, a) => {
     // A pasted link asks "do we have this one?"
-    const l = a.q ? linkIn(a.q) : null; if (l) { const s = knownSwipe(c, readLink(l)); return s && !!s.archivedAt === !!a.archived ? swipeViews(c, [s]) : []; }
+    const l = a.q ? linkIn(a.q) : null; if (l) { const s = knownSwipe(c, cleanLink(l)); return s && !!s.archivedAt === !!a.archived ? swipeViews(c, [s]) : []; }
     const w = [a.archived ? "archivedAt IS NOT NULL AND joinedTo IS NULL" : "archivedAt IS NULL"], v: (string | number)[] = [];
     if (a.platform) { w.push("platform=?"); v.push(a.platform); } if (a.kind) { w.push("kind=?"); v.push(a.kind); } if (a.unread) w.push("state<>'read'"); if (a.tag) { w.push(has("tags")); v.push(`"${needle(a.tag).replace(/"/g, "")}"`); }
     if (a.q) { const q = needle(a.q); w.push(has("title", "author", "note", "tags", "hook", "read")); v.push(q, q, q, q, q, q); }
