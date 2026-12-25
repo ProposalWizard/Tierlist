@@ -313,6 +313,9 @@ export function saveCareer(state: CareerState, scope: string): boolean {
   // The New UI's page sets it too; the Old UI only ever reaches it here.
   setActiveFoot(state.player?.preferredFoot);
   try {
+    // A save in this slot that would not open is never written over: it goes
+    // to Backups first (card D7). Not possible = not saved, and said so.
+    if (!keepUnopenedFirst(scope)) throw new Error("the save here will not open and could not be kept first");
     // The star rating is banked on every save, so it can never drop and a
     // save from before Star Points picks its ledger up here (starPoints.ts).
     // The other clubs' squads go in thin — see lib/star/squadSaveCodec.ts.
@@ -373,15 +376,106 @@ export function loadCareerSavedAt(scope: string): number {
  * for no other (claimOldSaves).
  */
 function loadCareerRaw(scope: string): CareerState | null {
+  const c = openRaw(readRaw(scope));
+  if (!c) safeToWrite.delete(scope);
+  return c;
+}
+
+function readRaw(scope: string): string | null {
+  try { return localStorage.getItem(scoped(KEY, scope)); } catch { return null; }
+}
+
+function openRaw(raw: string | null): CareerState | null {
+  if (!raw) return null;
   try {
-    const raw = localStorage.getItem(scoped(KEY, scope));
-    if (!raw) return null;
     const parsed = JSON.parse(raw) as CareerState;
     if (parsed.version !== 2) return null;
     return backfill(fromSavedForm(parsed));
   } catch {
     return null;
   }
+}
+
+// ── A save that is there but will not open (card D7, 24 Dec 2026) ───────────
+//
+// Too old, damaged, or from a newer version of the game. It used to read as
+// "Empty" with a Start career button, so a player could wipe a real career
+// without knowing. It is never empty and never written over: the Saves list
+// says it will not open, and anything about to write in its slot moves it to
+// Backups first.
+
+/** The `why` written on a save that would not open, when it is moved to Backups. */
+export const WHY_WONT_OPEN = "would not open";
+
+export interface UnopenedSave {
+  slot: number;
+  /** Read out of the damaged save where it can be, "" where it cannot. */
+  playerName: string;
+  season: number;
+  version: number | null;
+  /** How much is stored, in characters. */
+  size: number;
+  raw: string;
+}
+
+/** The save in this slot, if there is one and it will not open. Null: the slot is empty or fine. */
+export function unopenedSave(accountScope: string, slot: number): UnopenedSave | null {
+  const raw = readRaw(slotScope(accountScope, slot));
+  if (!raw || raw.length < 3 || raw === "null" || openRaw(raw)) return null;
+  const out: UnopenedSave = { slot, playerName: "", season: 0, version: null, size: raw.length, raw };
+  try {
+    const c = JSON.parse(raw) as { version?: unknown; season?: unknown; player?: { firstName?: unknown; lastName?: unknown } };
+    if (typeof c?.version === "number") out.version = c.version;
+    if (typeof c?.season === "number") out.season = c.season;
+    out.playerName = [c?.player?.firstName, c?.player?.lastName].filter((x) => typeof x === "string" && x).join(" ");
+  } catch {
+    // Not even whole JSON (a write cut short): the name is still near the front.
+    const pick = (k: string) => new RegExp(`"${k}":"([^"\\\\]{1,40})"`).exec(raw)?.[1] ?? "";
+    out.playerName = `${pick("firstName")} ${pick("lastName")}`.trim();
+  }
+  return out;
+}
+
+/** Slots already known to be empty or to hold a save that opens, so the check above runs once per slot, not once per save. */
+const safeToWrite = new Set<string>();
+
+function keepUnopenedFirst(scope: string): boolean {
+  if (safeToWrite.has(scope)) return true;
+  const account = accountOfScope(scope);
+  const at = scope.indexOf("#slot");
+  const slot = at < 0 ? 1 : Number(scope.slice(at + 5)) || 1;
+  const broken = unopenedSave(account, slot);
+  if (broken && !moveUnopenedToBackups(account, slot)) return false;
+  safeToWrite.add(scope);
+  return true;
+}
+
+/**
+ * Move a save that will not open out of its slot and into that slot's
+ * Backups (where it can still be downloaded, and restored by a version of the
+ * game that can read it). True when the slot is free now. False: this device
+ * would not store it, and the save is exactly where it was.
+ */
+export function moveUnopenedToBackups(accountScope: string, slot: number, now = Date.now()): boolean {
+  const b = unopenedSave(accountScope, slot);
+  if (!b) return true;
+  const key = scoped(KEY, slotScope(accountScope, slot));
+  let form: unknown = b.raw;
+  try { form = JSON.parse(b.raw); } catch { /* cut short: kept as the text it is */ }
+  const entry: CareerBackup = {
+    id: `b-${now.toString(36)}-${randomId()}`, at: now, slot, why: WHY_WONT_OPEN,
+    playerName: b.playerName, season: b.season, career: form,
+  };
+  const put = () => writeBackups(accountScope, [...listCareerBackups(accountScope), entry], now);
+  try {
+    if (put()) { localStorage.removeItem(key); return true; }
+    // No room for two copies at once: take it out of the slot first, and put
+    // it straight back if Backups still will not have it.
+    localStorage.removeItem(key);
+    if (put()) return true;
+    localStorage.setItem(key, b.raw);
+  } catch { /* storage blocked: nothing moved */ }
+  return false;
 }
 
 export function loadCareer(scope: string): CareerState | null {
@@ -558,6 +652,8 @@ function backfill(c: CareerState): CareerState {
 }
 
 export function clearCareer(scope: string) {
+  // A save that will not open is moved to Backups, never deleted outright.
+  if (!keepUnopenedFirst(scope)) return;
   try {
     localStorage.removeItem(scoped(KEY, scope));
     localStorage.removeItem(scoped(SAVED_AT_KEY, scope));
@@ -598,6 +694,9 @@ export function clearCareer(scope: string) {
 export interface SaveSlotSummary {
   slot: number;
   empty: boolean;
+  /** Something is saved here, but this version of the game cannot open it:
+   *  never "empty", never offered as a place to start (see unopenedSave). */
+  wontOpen?: boolean;
   club?: string;
   playerName?: string;
   season?: number;
@@ -623,7 +722,11 @@ export function listSaveSlots(accountScope: string): SaveSlotSummary[] {
     // Slot 1 still gets the legacy/anon claim exactly as loadCareer always
     // has; slots 2+ never had anything to claim — see loadCareerRaw's note.
     const career = slot === 1 ? loadCareer(scope) : loadCareerRaw(scope);
-    out.push(career ? summariseSave(slot, career) : { slot, empty: true });
+    if (career) { out.push(summariseSave(slot, career)); continue; }
+    const broken = unopenedSave(accountScope, slot);
+    out.push(broken
+      ? { slot, empty: false, wontOpen: true, playerName: broken.playerName || undefined, season: broken.season || undefined }
+      : { slot, empty: true });
   }
   return out;
 }
@@ -1133,15 +1236,19 @@ export function keepCareerBackup(accountScope: string, slot: number, career: Car
     season: career.season,
     career: form,
   };
-  const all = [...have, entry];
+  return writeBackups(accountScope, [...have, entry], now) ? entry : null;
+}
+
+/** Store the list; when it will not fit, once more without the ones older than 30 days. */
+function writeBackups(accountScope: string, all: CareerBackup[], now: number): boolean {
   const young = all.filter((b) => now - b.at < BACKUP_KEEP_MS);
   for (const list of [all, young]) {
     try {
       localStorage.setItem(scoped(BACKUP_KEY, accountScope), JSON.stringify(list));
-      return entry;
+      return true;
     } catch { /* full: try again without the old ones */ }
   }
-  return null;
+  return false;
 }
 
 /**

@@ -3943,6 +3943,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onLoadSlot={handleTitleLoad}
         onDeleteSlot={handleDeleteSave}
         onRestored={handleRestoredSave}
+        onSavesChanged={() => bumpSaves(v => v + 1)}
         accountScope={scopeRef.current}
         onSettings={() => setGlobalSettings(true)}
         onStory={storyModeHere() ? () => setStoryOpen(true) : undefined}
@@ -5522,6 +5523,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onDeleteSave={handleDeleteSave}
         moveSaves={{ scope: scopeRef.current, onImported: handleImportedSaves }}
         onRestoredSave={handleRestoredSave}
+        onSavesChanged={() => bumpSaves(v => v + 1)}
         immersiveActive={immersive.active}
         onToggleImmersive={immersive.toggle}
         fullscreenSupport={immersive.support}

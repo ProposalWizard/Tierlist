@@ -59,6 +59,7 @@ export function whyWords(why: string): string {
     case "kept the online copy": return "Kept when you chose the online copy";
     case "replaced online from Saves": return "Kept when you replaced the online copy";
     case "before restoring a backup": return "Your save just before you restored a backup";
+    case "would not open": return "Kept because this save would not open";
     case "deleted": return "Kept when you deleted this save";
     default: return why ? why.charAt(0).toUpperCase() + why.slice(1) : "Kept by the game";
   }
