@@ -2,7 +2,7 @@
 id: FACT-KIB-026
 type: fact
 client: kib
-tags: [engine, three-d, team, rule, client-kib]
+tags: [engine, team, rule, client-kib]
 status: live
 date: 2026-12-25
 source: "tools/mb/README.md:1-8"
