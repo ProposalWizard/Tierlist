@@ -357,6 +357,24 @@ def blob(M, c, radii, sub=1, bump=0.0, freq=40.0, shade=(0.8, 1.0), rot=None, sw
     M.add(V, F, SH, AL, w)
 
 
+def even_roots(H, n, lo, rnd, hi=RAD(88), jitter=0.5):
+    """n roots spread evenly (25 Dec 2026). fib_roots takes every k-th of a finer spiral, which for some k falls back on
+    a few spokes: the curls stood in a crescent at the front and the crown behind was bare. Here the spiral itself is as
+    fine as it needs to be."""
+    best = []
+    for N in range(n, n * 4):
+        keep, H_rnd = [], random.Random(N)
+        for k in range(N):
+            el = math.asin(max(-0.3, min(1.0, 1 - (k + 0.5) / N * 1.3)))
+            az = ((k * math.pi * (3 - math.sqrt(5)) + H_rnd.uniform(-jitter, jitter) * 0.15) + math.pi) % (2 * math.pi) - math.pi
+            if lo(az) <= el <= hi:
+                keep.append((az, el))
+        best = keep
+        if len(keep) >= n:
+            break
+    return best
+
+
 def fib_roots(H, n, lo, rnd, hi=RAD(88), jitter=0.5, front_bias=0.0):
     """Roots spread evenly over the hair above lo(az) (a golden-angle spiral on the scalp)."""
     out = []
@@ -559,7 +577,7 @@ def s_twists(H, M, rnd):
     S = H.S
     fade = lambda az: max(H.hl(az) - RAD(1), RAD(12)) if abs(az) > RAD(42) else H.hl(az) - RAD(2)
     cap(M, fade, lambda az, el, f, loc: (0.006 + 0.003 * cell(loc, 60)) * S, naz=32, rings=(0, 0.08, 0.3, 0.55, 0.8), shade=lambda az, el, f, p: 0.68 + 0.1 * cell(p, 60))
-    for az, el in fib_roots(H, 62, lambda a: fade(a) + RAD(6), rnd):
+    for az, el in even_roots(H, 62, lambda a: fade(a) + RAD(6), rnd):
         loc, nor, fi = H.ray(az, el)
         r0 = rnd.uniform(0.0064, 0.0074) * S
         radial = Vector((loc.x - H.C.x, 0, loc.z - H.C.z))
@@ -631,13 +649,15 @@ def s_curly_top(H, M, rnd):
     S = H.S
     fade = lambda az: max(H.hl(az) - RAD(1), RAD(27)) if abs(az) > RAD(38) else H.hl(az) - RAD(2)
     cap(M, fade, lambda az, el, f, loc: (0.011 + 0.004 * cell(loc, 44)) * S, naz=32, rings=(0, 0.08, 0.3, 0.55, 0.8), shade=lambda az, el, f, p: 0.7 + 0.12 * cell(p, 44))
-    for az, el in fib_roots(H, 30, lambda a: fade(a) + RAD(3), rnd, jitter=1.0):
+    for az, el in even_roots(H, 58, lambda a: fade(a) + RAD(2), rnd, jitter=1.0):
         loc, nor, fi = H.ray(az, el)
         front = smooth(RAD(80), RAD(20), abs(az))
-        r = rnd.uniform(0.019, 0.026) * S * lerp(0.9, 1.15, front)
-        c = loc + nor * (0.011 * S + r * 0.45) + Vector((0, 0, 0.008 * S * front))
+        # (smaller and flatter towards the edge, so the curls thin out into the fade instead of ending in a step)
+        low = smooth(RAD(24), RAD(2), el - fade(az))
+        r = rnd.uniform(0.016, 0.026) * S * lerp(0.92, 1.12, front) * lerp(1.0, 0.72, low)
+        c = loc + nor * (0.009 * S + r * 0.22) + Vector((0, 0, 0.008 * S * front))
         rot = Matrix.Rotation(rnd.uniform(0, 6.28), 3, nor) @ Matrix.Rotation(rnd.uniform(-0.4, 0.4), 3, "X")
-        blob(M, c, (r, r * rnd.uniform(0.78, 0.95), r * rnd.uniform(0.9, 1.1)), sub=1, bump=0.16, freq=70, shade=(0.74, 1.0), rot=rot, swirl=0.08, w=H.weights(loc))
+        blob(M, c, (r * rnd.uniform(0.95, 1.25), r * rnd.uniform(0.7, 0.9), r * rnd.uniform(0.9, 1.1)), sub=1, bump=0.3, freq=60, shade=(0.7, 1.0), rot=rot, swirl=0.13, w=H.weights(loc))
 
 
 def comb(p, n=20.0):
@@ -767,7 +787,7 @@ def s_mullet(H, M, rnd):
 
 def s_thinning(H, M, rnd):
     S = H.S
-    a0, a1 = RAD(60), RAD(300)
+    a0, a1 = RAD(80), RAD(280)
 
     def az_n(az):   # 50..310 → the same angle in -180..180
         return ((az + math.pi) % (2 * math.pi)) - math.pi
@@ -777,9 +797,9 @@ def s_thinning(H, M, rnd):
 
     def hi(az):
         a = abs(az_n(az))
-        top = lerp(RAD(34), RAD(47), smooth(RAD(60), RAD(150), a))
-        return max(lo(az) + RAD(5), lerp(lo(az) + RAD(5), top, smooth(RAD(62), RAD(95), a)))
-    cap(M, lo, lambda az, el, f, loc: (0.0058 + 0.0012 * noise.noise(loc * 80)) * S, naz=34, rings=(0, 0.08, 0.3, 0.55, 0.8, 0.93, 1.0), hi=hi, az0=a0, az1=a1,
+        top = lerp(RAD(26), RAD(44), smooth(RAD(80), RAD(165), a))
+        return max(lo(az) + RAD(5), lerp(lo(az) + RAD(5), top, smooth(RAD(62), RAD(125), a)))
+    cap(M, lo, lambda az, el, f, loc: (0.0046 + 0.001 * noise.noise(loc * 80)) * S, naz=60, rings=(0, 0.08, 0.3, 0.55, 0.8, 0.93, 1.0), hi=hi, az0=a0, az1=a1,
         blend=0.6, shade=lambda az, el, f, p: 0.86 + 0.12 * comb(p, 26), wall=0.75)
 
 

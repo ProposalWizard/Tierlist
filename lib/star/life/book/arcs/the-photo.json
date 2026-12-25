@@ -1,8 +1,8 @@
 {
  "id": "arc-the-photo",
- "title": "The photo",
+ "title": "The question mark",
  "owner": "tabloid",
- "summary": "A photo of you holding a rival club's shirt at a party turns up. It was a joke at a kid's birthday. The paper wants your side by six. You promise the gaffer you'll keep your head down. A season on, you play the rival club.",
+ "summary": "There's a photo of you holding the other lot's shirt up. You're at a party, and you look very happy. The paper's running it tomorrow, and they'd like your side by six. It was a seven-year-old's birthday. They'd also like to know who bought him the shirt.",
  "size": "medium",
  "about": {
   "who": [
@@ -45,26 +45,27 @@
  ],
  "vars": {
   "path": "none",
-  "quiet": 0
+  "quiet": 0,
+  "head": "traitor"
  },
  "clocks": [],
  "ends": [
   {
    "id": "the-birthday",
-   "title": "The birthday",
-   "text": "A photo of you with a rival shirt nearly finished you. It was a kid's birthday, and in the end everyone knew."
+   "title": "Underneath",
+   "text": "It's his birthday again soon. He'd like their new away one. You've ordered it in your mum's name."
   },
   {
    "id": "the-shirt",
-   "title": "The shirt",
-   "text": "A photo of you with a rival shirt is still the first thing fans of both clubs send you."
+   "title": "After the lad",
+   "text": "{tabloid.short} rings the night before every game now. He always asks after the lad. Then he asks what the team is."
   }
  ],
  "promises": {
   "p-head-down": {
    "id": "p-head-down",
    "to": "manager",
-   "text": "Keep your head down and say nothing about the photo",
+   "text": "Say nothing about the photo till after the game",
    "due": {
     "weeks": [
      1,
@@ -75,12 +76,12 @@
     "beat": "pht-2",
     "ends": [
      "nothing",
-     "kid"
+     "sign"
     ]
    },
-   "dueText": "Until Saturday",
+   "dueText": "Till after the game",
    "kept": {
-    "text": "You said you'd keep your head down, and you did.",
+    "text": "\"You can put your phone back on now,\" he says.",
     "npc": [
      {
       "slot": "manager",
@@ -89,7 +90,7 @@
     ]
    },
    "broken": {
-    "text": "You said you'd keep your head down.",
+    "text": "\"I said till after the game,\" he says. \"It was a short sentence.\"",
     "npc": [
      {
       "slot": "manager",
@@ -109,12 +110,12 @@
  "beats": [
   {
    "id": "pht-1",
-   "title": "Five o'clock",
+   "title": "By six",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-pht-1",
-    "title": "Five o'clock",
+    "title": "By six",
     "category": "media",
     "place": "home:sofa",
     "size": "medium",
@@ -128,7 +129,7 @@
      ]
     },
     "setup": [
-     "Five o'clock. {tabloid.name} rings. They have a photo of you holding up a rival club's shirt at a party, smiling. It was your cousin's lad's seventh birthday, and he supports them. It goes in tomorrow."
+     "Five o'clock. {tabloid.short} rings, from the paper. You can hear him eating something."
     ],
     "talk": {
      "start": "p1",
@@ -136,14 +137,20 @@
       "p1": {
        "who": "tabloid",
        "say": [
-        "\"I need your side by six or it runs as it is. 'TRAITOR?' with a question mark. The question mark's me being nice.\""
+        "\"Look, it's only a photo,\" he says. \"You're at a party. You're holding their shirt up, and you're having a lovely time. It says TRAITOR, with a question mark.\" He swallows. \"I fought for the question mark.\""
        ],
        "replies": [
         {
          "id": "truth",
-         "label": "\"It was a seven-year-old's birthday.\"",
+         "label": "\"It was a kid's birthday. He's seven.\"",
          "tone": "honest",
-         "goto": "p2"
+         "goto": "p1b"
+        },
+        {
+         "id": "cake",
+         "label": "\"You've cropped the cake out.\"",
+         "tone": "fiery",
+         "goto": "p1c"
         },
         {
          "id": "nothing",
@@ -152,15 +159,64 @@
          "goto": "p2"
         },
         {
-         "id": "angry",
-         "label": "\"Print it and I'll sue.\"",
-         "tone": "fiery",
+         "id": "quiet",
+         "label": "Hang up.",
+         "silent": true,
          "goto": "p2"
+        }
+       ]
+      },
+      "p1b": {
+       "who": "tabloid",
+       "say": [
+        "\"Ah, see, that's nice,\" he says. \"That's a nice story, that.\" You can hear him typing. \"And who bought him the shirt?\""
+       ],
+       "replies": [
+        {
+         "id": "me",
+         "label": "\"...I did.\"",
+         "tone": "honest",
+         "goto": "p2",
+         "var": {
+          "head": "bought"
+         }
         },
         {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
+         "id": "mum",
+         "label": "\"His mum did.\"",
+         "tone": "lie",
+         "goto": "p2",
+         "var": {
+          "head": "mum"
+         }
+        },
+        {
+         "id": "cake2",
+         "label": "\"Where's the cake gone?\"",
+         "tone": "calm",
+         "goto": "p1c"
+        }
+       ]
+      },
+      "p1c": {
+       "who": "tabloid",
+       "say": [
+        "\"What cake?\" he says. There's a bit of candle by your elbow. \"Oh, yeah. Well, we can put the cake back in. It'll still say TRAITOR.\""
+       ],
+       "replies": [
+        {
+         "id": "in",
+         "label": "\"Put the cake back in.\"",
+         "tone": "confident",
+         "goto": "p2",
+         "var": {
+          "head": "cake"
+         }
+        },
+        {
+         "id": "out",
+         "label": "\"Leave the cake.\"",
+         "tone": "calm",
          "goto": "p2"
         }
        ]
@@ -168,21 +224,21 @@
       "p2": {
        "who": "manager",
        "say": [
-        "The gaffer rings two minutes later. He's seen it too. \"Stay off your phone and keep your head down until Saturday. Promise me.\""
+        "The gaffer rings two minutes after. \"Have you had your tea?\" he says. He waits. \"Right. Nothing on your phone. Nothing to anybody. Not till after the game. Say it back to me.\""
        ],
        "replies": [
         {
-         "id": "post",
-         "label": "\"I'm posting the truth tonight.\"",
-         "tone": "brave",
-         "end": "post"
-        },
-        {
          "id": "promise",
-         "label": "\"Head down. Promise.\"",
+         "label": "\"Not till after the game.\"",
          "tone": "humble",
          "end": "promised",
          "promise": "p-head-down"
+        },
+        {
+         "id": "post",
+         "label": "\"I'm putting the whole photo up.\"",
+         "tone": "brave",
+         "end": "post"
         }
        ]
       }
@@ -190,7 +246,51 @@
      "ends": {
       "promised": [
        {
-        "text": "It runs. \"TRAITOR?\" The question mark is very small. Your phone is unusable.",
+        "if": "arc.head=='bought'",
+        "text": "It runs. HE BOUGHT IT HIMSELF, it says. They've taken the question mark off.",
+        "effects": {
+         "fans": -3
+        },
+        "npc": [
+         {
+          "slot": "tabloid",
+          "bond": 2
+         },
+         {
+          "slot": "manager",
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "quiet"
+         }
+        }
+       },
+       {
+        "if": "arc.head=='cake'",
+        "text": "It runs. It says TRAITOR? over a picture of a birthday cake. People ring in to ask about the cake.",
+        "effects": {
+         "fans": -1
+        },
+        "npc": [
+         {
+          "slot": "tabloid",
+          "bond": 2
+         },
+         {
+          "slot": "manager",
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "quiet"
+         }
+        }
+       },
+       {
+        "text": "It runs. TRAITOR? it says. The question mark's tiny.",
         "effects": {
          "fans": -2
         },
@@ -213,7 +313,7 @@
       ],
       "post": [
        {
-        "text": "You post the whole photo, uncropped, with the birthday cake and the seven-year-old in it. The paper's story is dead by nine. The gaffer is not pleased you did it anyway.",
+        "text": "You put it all up. The cake, the balloons, and a seven-year-old with icing up his nose. People love it. Then the lad's mum rings. His whole class support your lot. He'd never told them.",
         "effects": {
          "fans": 2,
          "boss": -2
@@ -254,12 +354,11 @@
      }
     ]
    },
-   "hint": "A photo of you is going in the paper",
-   "cutscene": "cs-drive-call"
+   "hint": "The man from the paper's ringing"
   },
   {
    "id": "pht-2",
-   "title": "Saturday",
+   "title": "Over the rail",
    "stage": "screen",
    "gameScreen": "match",
    "after": {
@@ -272,7 +371,7 @@
    "n": 2,
    "event": {
     "id": "arc-pht-2",
-    "title": "Saturday",
+    "title": "Over the rail",
     "category": "media",
     "place": "stadium:tunnel",
     "size": "medium",
@@ -286,23 +385,89 @@
      ]
     },
     "setup": [
-     "Saturday. The walk-out. {fan.short} and half the stand behind the dugout are holding up the newspaper. Somebody has drawn a moustache on you."
+     "The walk-out. {fan.short}'s hanging right over the tunnel rail. {if arc.path=='posted'}He's got you up on his phone, with the cake.{/if}{if !arc.path=='posted'}He's got the paper with him, folded to you.{/if}"
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "nothing",
-      "label": "Keep your head down. Play.",
-      "tone": "calm",
-      "outcomes": [
+      "slot": "tabloid",
+      "pick": "tabloid"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "fan",
+      "pick": "fan"
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.path=='posted'",
+      "then": "f2",
+      "else": "f1"
+     },
+     "nodes": {
+      "f1": {
+       "who": "fan",
+       "say": [
+        "\"You're smiling,\" he says. He holds it out so you can see yourself. \"That's what I can't get past. I'm not smiling like that in my wedding photos.\""
+       ],
+       "replies": [
+        {
+         "id": "nothing",
+         "label": "\"I can't talk about it.\"",
+         "tone": "calm",
+         "end": "nothing"
+        },
+        {
+         "id": "sign",
+         "label": "Sign it for him.",
+         "tone": "confident",
+         "end": "sign"
+        },
+        {
+         "id": "told",
+         "label": "\"It was a kid's party. He's seven.\"",
+         "tone": "honest",
+         "end": "told"
+        }
+       ]
+      },
+      "f2": {
+       "who": "fan",
+       "say": [
+        "\"Seven, is he?\" he says. He has another look at the lad. \"Well, there's still time. I got my nephew back at nine.\""
+       ],
+       "replies": [
+        {
+         "id": "how",
+         "label": "\"How?\"",
+         "tone": "calm",
+         "end": "how"
+        },
+        {
+         "id": "happy",
+         "label": "\"He's happy where he is.\"",
+         "tone": "honest",
+         "end": "happy"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "nothing": [
        {
-        "text": "You play. You score. You don't celebrate. On Monday the seven-year-old's mum posts the full photo herself, and the stand behind the dugout sings your name a week later.",
+        "text": "\"No,\" he says. \"That's what my wife said you'd say.\" The gaffer's right behind you. \"Good,\" he says. He says it to the back of your head.",
         "effects": {
-         "fans": 3
+         "fans": -2
         },
         "npc": [
          {
           "slot": "fan",
-          "bond": 4
+          "bond": -2
          },
          {
           "slot": "manager",
@@ -313,51 +478,40 @@
          "set": {
           "quiet": 1
          }
-        },
-        "cutscene": "cs-tunnel"
+        }
        }
-      ]
-     },
-     {
-      "id": "kid",
-      "label": "Point at the badge on your shirt.",
-      "tone": "confident",
-      "outcomes": [
+      ],
+      "sign": [
        {
-        "text": "You point at the badge. Half the stand cheers and half boos. The papers call it defiant.",
-        "effects": {
-         "fans": 1
-        },
+        "text": "You sign it, right across your own teeth. He has a look at it. \"I didn't want it signed,\" he says.",
         "npc": [
          {
           "slot": "fan",
-          "bond": 2
+          "bond": 1
+         },
+         {
+          "slot": "manager",
+          "respect": 2
          }
         ],
         "arc": {
          "set": {
           "quiet": 1
          }
-        },
-        "cutscene": "cs-kit-room"
+        }
        }
-      ]
-     },
-     {
-      "id": "react",
-      "label": "Go over to the stand.",
-      "tone": "fiery",
-      "outcomes": [
+      ],
+      "told": [
        {
-        "text": "You go over to the stand to explain and a steward has to pull you back. It's on every channel.",
+        "text": "\"Seven,\" he says. He turns round and tells the row behind. They tell the next one. You're still lining up when they start singing Happy Birthday at you. \"What did I say?\" says the gaffer.",
         "effects": {
-         "fans": -3,
-         "boss": -3
+         "fans": 4,
+         "boss": -4
         },
         "npc": [
          {
           "slot": "fan",
-          "grudge": 8
+          "bond": 4
          },
          {
           "slot": "manager",
@@ -372,135 +526,89 @@
         "promiseBroken": [
          "p-head-down"
         ],
-        "cutscene": "cs-handshake"
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "tabloid",
-      "pick": "tabloid"
-     },
-     {
-      "slot": "manager",
-      "pick": "manager"
-     },
-     {
-      "slot": "fan",
-      "pick": "fan"
-     }
-    ]
-   },
-   "hint": "Saturday, after the photo"
-  },
-  {
-   "id": "pht-3",
-   "title": "Their club",
-   "stage": "3d",
-   "after": {
-    "beat": "pht-1",
-    "seasons": [
-     1,
-     1
-    ]
-   },
-   "n": 3,
-   "event": {
-    "id": "arc-pht-3",
-    "title": "Their club",
-    "category": "media",
-    "place": "away:stadium",
-    "size": "medium",
-    "rarity": "callback",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "tabloid",
-    "trigger": {
-     "when": [
-      "walkout"
-     ]
-    },
-    "setup": [
-     "A season on. You're away at the rival club. Their fans have a banner with the photo on it, blown up, and the words WELCOME HOME.",
-     "{if arc.path=='posted' || arc.quiet==1}Underneath somebody has written, smaller: HAPPY BIRTHDAY JAYDEN.{/if}"
-    ],
-    "choices": [
-     {
-      "id": "wave",
-      "label": "Wave at the banner.",
-      "tone": "confident",
-      "outcomes": [
-       {
-        "if": "arc.path=='posted' || arc.quiet==1",
-        "text": "Their fans laugh. Your fans laugh. Jayden, now eight, is in the away end in your shirt, which his mum says is the end of it.",
-        "effects": {
-         "fans": 3
-        },
-        "npc": [
+        "remember": [
          {
-          "slot": "tabloid",
-          "bond": 2
+          "slot": "manager",
+          "tag": "didnt-keep-my-head-down",
+          "strength": 2
          }
-        ],
-        "arc": {
-         "end": "the-birthday"
-        }
-       },
-       {
-        "text": "You wave. It goes viral the wrong way, again.",
-        "effects": {
-         "fans": -1
-        },
-        "npc": [
-         {
-          "slot": "tabloid",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "end": "the-shirt"
-        }
+        ]
        }
-      ]
-     },
-     {
-      "id": "ignore",
-      "label": "Ignore it.",
-      "tone": "calm",
-      "outcomes": [
+      ],
+      "how": [
        {
-        "if": "arc.path=='posted' || arc.quiet==1",
-        "text": "You ignore it and win. The banner goes back in somebody's loft.",
+        "text": "\"Every Saturday for two years,\" he says. \"And I bought him a bike.\"",
         "effects": {
          "fans": 2
         },
         "npc": [
          {
-          "slot": "tabloid",
-          "bond": 1
+          "slot": "fan",
+          "bond": 4
          }
         ],
         "arc": {
-         "end": "the-birthday"
+         "set": {
+          "quiet": 1
+         }
         }
-       },
+       }
+      ],
+      "happy": [
        {
-        "text": "You ignore it. The banner is in the paper on Monday anyway.",
+        "text": "\"He looks it,\" says {fan.short}. He looks at the photo a bit longer. \"So do you,\" he says.",
+        "effects": {
+         "fans": -2
+        },
         "npc": [
          {
-          "slot": "tabloid",
-          "bond": 2
+          "slot": "fan",
+          "bond": -2
          }
         ],
         "arc": {
-         "end": "the-shirt"
+         "set": {
+          "quiet": 1
+         }
         }
        }
       ]
      }
+    }
+   },
+   "hint": "There's a man with your photo"
+  },
+  {
+   "id": "pht-3",
+   "title": "Another one",
+   "stage": "phone",
+   "after": {
+    "beat": "pht-1",
+    "weeks": [
+     3,
+     7
+    ]
+   },
+   "n": 3,
+   "event": {
+    "id": "arc-pht-3",
+    "title": "Another one",
+    "category": "media",
+    "place": "home:sofa",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "phone-call",
+    "screen": "card",
+    "speaker": "tabloid",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "{tabloid.short} rings. He's eating again."
     ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -515,9 +623,126 @@
       "slot": "fan",
       "pick": "fan"
      }
-    ]
+    ],
+    "talk": {
+     "start": "q1",
+     "nodes": {
+      "q1": {
+       "who": "tabloid",
+       "say": [
+        "\"I've got another one,\" he says. \"You're all right, you're not in it. It's that lad. He's at a bus stop, and he's got YOUR shirt on. It's down to his knees.\" He's stopped eating.",
+        "\"I can't run it. He's seven, there's rules. I just had to ring somebody.\""
+       ],
+       "replies": [
+        {
+         "id": "why",
+         "label": "\"What's he got that on for?\"",
+         "tone": "calm",
+         "goto": "q2"
+        },
+        {
+         "id": "send",
+         "label": "\"Send me it.\"",
+         "tone": "kind",
+         "goto": "q3"
+        },
+        {
+         "id": "bin",
+         "label": "\"Delete it.\"",
+         "tone": "cold",
+         "end": "bin"
+        }
+       ]
+      },
+      "q2": {
+       "who": "tabloid",
+       "say": [
+        "{if arc.path=='posted'}\"Oh, I rang his mum. He gets it off his whole class. Every morning, she said.\"{/if}{if !arc.path=='posted'}\"Oh, I rang his mum. He thinks he got you told off.\"{/if}",
+        "{if arc.head=='mum'}\"She never bought that shirt, by the way.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "ring",
+         "label": "\"Have you got his number?\"",
+         "tone": "kind",
+         "end": "ring"
+        },
+        {
+         "id": "send2",
+         "label": "\"Can you send me it?\"",
+         "tone": "calm",
+         "goto": "q3"
+        }
+       ]
+      },
+      "q3": {
+       "who": "tabloid",
+       "say": [
+        "\"I could,\" he says. The packet rustles. \"What do I get?\""
+       ],
+       "replies": [
+        {
+         "id": "owe",
+         "label": "\"I'll owe you one.\"",
+         "tone": "reckless",
+         "end": "owe"
+        },
+        {
+         "id": "none",
+         "label": "\"Nothing. He's seven.\"",
+         "tone": "honest",
+         "end": "bin"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "ring": [
+       {
+        "text": "You ring the lad. \"It's all right,\" he says. He's whispering. \"I've got the other one on underneath.\"",
+        "npc": [
+         {
+          "slot": "tabloid",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "end": "the-birthday"
+        }
+       }
+      ],
+      "owe": [
+       {
+        "text": "He sends you it. It's a very good photo. He's got a bag of chips, and he's not smiling at all. \"One,\" it says underneath. \"You owe me ONE.\"",
+        "npc": [
+         {
+          "slot": "tabloid",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "the-shirt"
+        }
+       }
+      ],
+      "bin": [
+       {
+        "text": "\"Course,\" he says. \"It's gone.\" You can hear him chewing. \"I'll keep the one,\" he says. \"In case.\"",
+        "npc": [
+         {
+          "slot": "tabloid",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "end": "the-shirt"
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "A season on, you play the rival club"
+   "hint": "The man from the paper's got another photo"
   }
  ]
 }

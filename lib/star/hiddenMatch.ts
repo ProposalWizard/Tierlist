@@ -684,9 +684,9 @@ const FERGIE_EXPOSED = 1.8;
 
 /** Commentary when a late charge is caught out. */
 const COUNTER_OPP = [
-  "They break — too many men caught up the pitch!",
-  "A counter! Three on two, and nobody back.",
-  "Caught with everyone forward — they're away.",
+  "They've broken! There's nobody back. Nobody!",
+  "Three on two, this. It's three on two...",
+  "Everybody's up the other end. Oh no. Oh no.",
 ];
 
 /** Chance per minute that the ball changes hands. */
@@ -822,24 +822,24 @@ const convertRate = (base: number, rng: () => number) => (rng() < QUALITY_CHANCE
 // in the same order so each line has a real opposite number, chosen by who
 // actually has the ball rather than left unattributed.
 const QUIET_USER = [
-  "{club} work it patiently across the back.",
-  "A good spell of possession for {club}.",
-  "Play is switched to {club}'s far side, still looking for the gap.",
-  "The tempo drops, but {club} keep the ball moving.",
-  "A long ball forward for {club} is headed clear.",
-  "{club} have the better of this spell.",
-  "A promising move for {club} breaks down in the middle.",
-  "{club}'s fans try to lift the team.",
+  "{club} go across the back. And back again.",
+  "It's all {club} at the moment.",
+  "{club} go out to the far side. Nothing there either.",
+  "It's gone a bit flat, this. {club} have got it.",
+  "Big ball forward from {club}. Headed away.",
+  "{club} on top here. You can feel it.",
+  "That was nearly something from {club}. Nearly.",
+  "{club} fans have started a song. It's not catching on.",
 ];
 const QUIET_OPP = [
-  "They work it patiently across the back.",
-  "A good spell of possession for them.",
-  "Play is switched to their far side, still looking for the gap.",
-  "The tempo drops, but they keep the ball moving.",
-  "A long ball forward for them is headed clear.",
-  "They have the better of this spell.",
-  "A promising move for them breaks down in the middle.",
-  "Their fans try to lift the team.",
+  "They go across the back. And back again.",
+  "It's all them at the moment.",
+  "They go out to the far side. Nothing there either.",
+  "It's gone a bit flat, this. They've got it.",
+  "Big ball forward from them. Headed away.",
+  "They're on top here. You can feel it.",
+  "That was nearly something from them. Nearly.",
+  "Their fans have got a song going. It's not a good one.",
 ];
 
 // A chance that fell to a team-mate and did not go in — two lines each was
@@ -847,24 +847,24 @@ const QUIET_OPP = [
 // banks above: kept in the same order so each line has a real opposite
 // number, one bank per side rather than one shared neutral set.
 const MISS_USER = [
-  "A chance at the far post for {club} — headed over.",
-  "A shot from the edge for {club} is blocked.",
-  "{club} force a smart save from the keeper.",
-  "An effort from {club} flies wide of the far post.",
-  "{club} crash a shot back off the crossbar.",
-  "A goal-bound effort from {club} is cleared off the line.",
-  "{club} can't quite direct a header on target.",
-  "The keeper gets down well to smother {club}'s effort.",
+  "Far post, {club}... over! He's headed that over!",
+  "{club} from the edge of the box... blocked.",
+  "Saved! {club} thought that was in.",
+  "{club}, right across goal... wide. Nobody gambled.",
+  "OFF THE BAR! {club} have hit the bar!",
+  "Off the line! {club} had that in!",
+  "{club} head it... no. Wide.",
+  "Down goes the keeper. {club} had a sniff there.",
 ];
 const MISS_OPP = [
-  "They work a chance — the keeper holds it.",
-  "A shot from distance flies wide.",
-  "They force a good save from your keeper.",
-  "An effort from the edge of the box drifts just wide.",
-  "They crash a shot back off the crossbar.",
-  "A goal-bound effort is cleared off the line.",
-  "They can't quite direct a header on target.",
-  "Your keeper gets down well to smother their effort.",
+  "They've got a chance here... the keeper's got it.",
+  "They shoot from miles out... wide. Well wide.",
+  "Saved! They thought that was in.",
+  "They shoot from the edge... just wide.",
+  "OFF THE BAR! They've hit the bar!",
+  "Off the line! They had that in!",
+  "They head it... no. Wide.",
+  "Down goes the keeper. They had a sniff there.",
 ];
 
 // Lines added 27 Sep 2026 and picked without repeats — see commentaryExtra.ts.
@@ -940,32 +940,32 @@ export const FLOW_CORNER_OPEN = 0.16;
 export const FLOW_CONVERT_SCALE = 0.92;
 
 const SPEC_USER = [
-  "{club} try their luck from 25 yards — over the bar.",
-  "A low drive from {club} is blocked.",
-  "{club} shoot from distance — straight at the keeper.",
-  "A snap-shot from {club} skews wide.",
-  "{club} get a shot away, but it's charged down.",
-  "A curler from {club} drifts past the post.",
+  "{club} from 25 yards... over. Well over.",
+  "{club} hit it low... blocked.",
+  "{club} from distance... straight at the keeper.",
+  "{club} snatch at one. Wide.",
+  "{club} get one away... charged down.",
+  "{club} try to bend one... past the post.",
 ];
 const SPEC_OPP = [
-  "They try their luck from 25 yards — over the bar.",
-  "A low drive from them is blocked.",
-  "They shoot from distance — straight at your keeper.",
-  "A snap-shot from them skews wide.",
-  "They get a shot away, but it's charged down.",
-  "A curler from them drifts past the post.",
+  "They go from 25 yards... over. Well over.",
+  "They hit it low... blocked.",
+  "They go from distance... straight at the keeper.",
+  "They snatch at one. Wide.",
+  "They get one away... charged down.",
+  "They try to bend one... past the post.",
 ];
-const CORNER_USER = ["Corner to {club}.", "{club} win a corner.", "Turned behind — {club} have a corner."];
-const CORNER_OPP = ["Corner to them.", "They win a corner.", "Turned behind — a corner to them."];
+const CORNER_USER = ["Corner, {club}.", "{club} have got a corner.", "Behind it goes. {club} corner."];
+const CORNER_OPP = ["Corner to them.", "They've got a corner.", "Behind it goes. Their corner."];
 const CORNER_SHOT_USER = [
-  "{club}'s corner is met — headed over.",
-  "A flick-on from {club}'s corner drifts wide.",
-  "{club} get a head to the corner — the keeper gathers.",
+  "{club} corner... he's up... over the bar.",
+  "Flicked on from {club}'s corner... wide.",
+  "{club} get a head on the corner. The keeper's got it.",
 ];
 const CORNER_SHOT_OPP = [
-  "Their corner is met — headed over.",
-  "A flick-on from their corner drifts wide.",
-  "They get a head to the corner — your keeper gathers.",
+  "Their corner... he's up... over the bar.",
+  "Flicked on from their corner... wide.",
+  "They get a head on the corner. The keeper's got it.",
 ];
 
 /**
@@ -1167,7 +1167,7 @@ function tickMinute(
   const edge = clamp1(quality + home + chase + (lateCharge ? FERGIE_EDGE : 0));
   if (lateCharge && !state.chargeAnnounced) {
     state.chargeAnnounced = true;
-    events.push({ minute: state.minute, text: "{club} throw everyone forward — even the keeper wants to go up.", isOpponent: false });
+    events.push({ minute: state.minute, text: "{club} have sent everybody up. Even the keeper's asking.", isOpponent: false });
   }
 
   // ── Possession ──
@@ -1252,7 +1252,7 @@ function tickMinute(
           events,
           request: {
             zone: "box", kinds: ["penalty"], lane: "centre", pattern: "set_piece",
-            reason: "Penalty! Brought down in the box", penaltyWon: true,
+            reason: "He's down in the box! Penalty!", penaltyWon: true,
           },
         };
       }
@@ -1376,7 +1376,7 @@ function tickMinute(
         kinds: weightKinds(kindsForZone(state.zone, lane), state, inputs),
         lane,
         pattern: "settled",
-        reason: state.zone === "middle" ? "You drop off into midfield and get on the ball" : "You find a pocket and the ball comes to you",
+        reason: state.zone === "middle" ? "You drop off for it, and here it is" : "You've found a bit of room, and here's the ball",
       },
     };
   }
@@ -1409,7 +1409,7 @@ function tickMinute(
         kinds: weightKinds(kindsForZone(state.zone, lane), state, inputs),
         lane,
         pattern: "settled",
-        reason: "You drop deep and get on the ball",
+        reason: "You go deep and fetch it yourself",
       },
     };
   }
@@ -1421,7 +1421,7 @@ function tickMinute(
       request: {
         zone: state.zone,
         kinds: weightKinds(kindsForZone(state.zone), state, inputs),
-        reason: "You drop in and demand the ball",
+        reason: "You've not had a kick for ages. You go and get it",
       },
     };
   }
@@ -1481,7 +1481,7 @@ function buildRequest(state: HiddenMatchState, rng: () => number, inputs: Hidden
         zone: state.zone,
         kinds: ["one_on_one"],
         dribble: true,
-        reason: "You pick it up with space to run into",
+        reason: "You've got it, and there's grass in front of you",
       };
     }
   }
@@ -1564,17 +1564,17 @@ function buildRequest(state: HiddenMatchState, rng: () => number, inputs: Hidden
   // this roll is not made at all (so they are never counted twice).
   if (!inputs.livePenalties && state.zone === "box" && rng() < 0.085) {
     return takesIt("penalty")
-      ? { zone: state.zone, kinds: ["penalty"], lane: "centre", pattern: "set_piece", reason: "You are brought down in the box — penalty" }
+      ? { zone: state.zone, kinds: ["penalty"], lane: "centre", pattern: "set_piece", reason: "You're down in the box. Penalty!" }
       : null;
   }
   if (state.zone === "attacking" && rng() < 0.215) {
     return takesIt("free_kick")
-      ? { zone: state.zone, kinds: ["free_kick"], lane, pattern: "set_piece", reason: "Fouled on the edge of the area" }
+      ? { zone: state.zone, kinds: ["free_kick"], lane, pattern: "set_piece", reason: "Fouled, right on the edge of the box" }
       : null;
   }
   if ((state.zone === "attacking" || state.zone === "box") && rng() < 0.16) {
     return takesIt("corner")
-      ? { zone: state.zone, kinds: ["corner"], lane, pattern: "set_piece", reason: "The cross is turned behind — corner" }
+      ? { zone: state.zone, kinds: ["corner"], lane, pattern: "set_piece", reason: "Cross... turned behind. Corner" }
       : null;
   }
 
@@ -1614,14 +1614,14 @@ function buildRequest(state: HiddenMatchState, rng: () => number, inputs: Hidden
     regain: { zone: state.turnoverZone ?? state.zone, ago: state.sinceTurnover ?? 99, moved: !!state.turnoverMoved },
     ...(lateCharge ? { lateCharge: true } : {}),
     reason: lateCharge
-      ? "Everyone forward — it's launched into the box"
+      ? "Everybody's up. It's just been launched in there"
       : pattern === "transition"
-      ? "They lose it — you break on them"
+      ? "They've given it away! You're off"
       : state.momentum > 0.35
-      ? "Sustained pressure — you find space"
+      ? "They can't get out. And you've got a yard"
       : state.zone === "box"
-        ? "The ball breaks to you in the area"
-        : "The move works its way to you",
+        ? "It's broken to you in the box!"
+        : "And here it comes to you",
   };
 }
 
@@ -1684,7 +1684,7 @@ export function advanceTo(
         const scored = rng() < OFF_PITCH_PEN_CONVERT;
         events.push(scored
           ? { minute: state.minute, text: "⚽ Your side score the penalty!", isGoal: true, teammateGoal: true }
-          : { minute: state.minute, text: "A penalty for your side — saved!", isOpponent: false });
+          : { minute: state.minute, text: "Your side's penalty... saved!", isOpponent: false });
         resolveScenario(state, scored ? "goal" : "saved");
         continue;
       }
@@ -1846,7 +1846,7 @@ function halfGuaranteeChance(state: HiddenMatchState, rng: () => number): Scenar
   const lane = state.lane ?? "centre";
   return {
     zone, kinds: kindsForZone(zone, lane), lane, pattern: "transition",
-    reason: "The ball finally breaks your way",
+    reason: "At last. It's broken your way",
   };
 }
 
@@ -1863,6 +1863,6 @@ function lateSubChance(state: HiddenMatchState, rng: () => number): ScenarioRequ
   const lane = state.lane ?? "centre";
   return {
     zone, kinds: kindsForZone(zone, lane), lane, pattern: "transition",
-    reason: "Fresh legs — the sub finds space late on",
+    reason: "Everybody's blowing except the sub",
   };
 }

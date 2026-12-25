@@ -25,7 +25,8 @@
 import fs from "node:fs";
 import { SIZE3D, MAN_HEIGHT_M } from "../../lib/star/style3d/size3d";
 import { SCENARIO_KINDS } from "../../lib/star/canvasEngine";
-import { solveMatch2D, matchScale, MATCH2D, usesSetPieceCam, solveSetPieceCam, setPieceKeep, MATCH_SCALE_PICK } from "../../lib/star/style3d/match2dCam";
+import { solveMatch2D, matchScale, MATCH2D, MATCH_SCALE_PICK } from "../../lib/star/style3d/match2dCam";
+import { solveGameCam, camFromSpec } from "../../lib/star/style3d/gameCam";
 import { solveBroadcast, actionPoints } from "../../lib/star/style3d/broadcastCam";
 import { chanceFor } from "./match2dCam.mts";
 
@@ -60,12 +61,13 @@ for (const kind of SCENARIO_KINDS) for (let seed = 1; seed <= 4; seed++) {
     const before = JSON.stringify(matchScale());
     const m = solveMatch2D(f, MATCH2D);
     const b = solveBroadcast({ anchor: c.sc.ball, points: actionPoints({ x: c.sc.ball.x, y: c.sc.ball.y }, c.figs, c.keeper, c.gv), facing: f.facing, W, H });
-    if (usesSetPieceCam(kind)) solveSetPieceCam(f, setPieceKeep(c.sc.ball, c.figs, { x: c.keeper.x, y: c.keeper.y }, matchScale()), c.sc.ball, matchScale());
-    solves += 2;
-    if (JSON.stringify(matchScale()) !== before || !(m.D > 0) || !(b.D > 0)) moved++;
+    const men = c.figs.filter((q) => Math.abs(q.x) < 200).map((q) => ({ sid: q.sid, x: q.x, y: q.y, team: q.team as string }));
+    const gm = camFromSpec(solveGameCam({ kind, ball: { x: c.sc.ball.x, y: c.sc.ball.y }, men, keeper: { x: c.keeper.x, y: c.keeper.y }, foot: 1, W, H }), W, H);
+    solves += 3;
+    if (JSON.stringify(matchScale()) !== before || !(m.D > 0) || !(b.D > 0) || !(gm.D > 0)) moved++;
   }
 }
-ok(solves > 100 && moved === 0, `${solves} camera solves (every kind × 4 seeds × 2 phones, 2D-frame + broadcast + set-piece): the size never moved (${moved})`);
+ok(solves > 100 && moved === 0, `${solves} camera solves (every kind × 4 seeds × 2 phones, the 2D frame, the broadcast and the game camera): the size never moved (${moved})`);
 
 // 4. the source: the view's size path reads SIZE3D and nothing else
 const ev = src("lib/star/style3d/engineView.ts");

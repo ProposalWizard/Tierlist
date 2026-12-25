@@ -35,7 +35,7 @@ export interface DriveEvent {
 export const DRIVE_EVENTS: Record<DriveEventId, DriveEvent> = {
   "fan-crossing": {
     id: "fan-crossing", kind: "choice", icon: "🧣", title: "A fan at the crossing",
-    lines: ["A lad in a club scarf stops on the crossing.", "He knows the car. He's waving like mad."],
+    lines: ["A lad in a club scarf stops on the crossing.", "He's seen the car. He's waving both arms."],
     yes: "Honk and wave", no: "Eyes on the road", where: { kind: "street", m: 30 },
   },
   "speed-camera": {
@@ -50,7 +50,7 @@ export const DRIVE_EVENTS: Record<DriveEventId, DriveEvent> = {
   },
   breakdown: {
     id: "breakdown", kind: "choice", icon: "⚠️", title: "A car broken down",
-    lines: ["Hazards on, a warning triangle out. An old couple by the verge.", "Stop and give them a hand?"],
+    lines: ["Hazards on, a warning triangle out. An old couple by the verge.", "They've each got a different idea what's wrong. Stop?"],
     yes: "Pull over and help", no: "Drive on", where: { kind: "lane", m: 40 },
   },
   rain: {
@@ -127,7 +127,7 @@ export function eventOutcome(ev: DriveEvent, a: { answer: "yes" | "no"; fast?: b
   switch (ev.id) {
     case "fan-crossing":
       return a.answer === "yes"
-        ? { line: "Two beeps and a thumbs up. He'll tell everyone.", effect: "Fans +2 · Mood +1", apply: { fans: 2, happiness: 1 } }
+        ? { line: "Two beeps and a thumbs up. He's dropped his chips.", effect: "Fans +2 · Mood +1", apply: { fans: 2, happiness: 1 } }
         : { line: "You keep your eyes front. He waves anyway.", effect: "Nothing changes.", apply: {} };
     case "speed-camera": {
       if (!a.fast) return { line: "36 on the dial as you pass it. Clean.", effect: "Nothing changes.", apply: {} };
@@ -138,10 +138,10 @@ export function eventOutcome(ev: DriveEvent, a: { answer: "yes" | "no"; fast?: b
       if (a.answer === "no") return { line: m("\"Boring!\" {mate} roars off ahead."), effect: "Nothing changes.", apply: {} };
       return a.won
         ? { line: m("You get the jump on {mate}. He's buying the coffees."), effect: "Dressing room +2 · Mood +2", apply: { team: 2, happiness: 2 } }
-        : { line: m("{mate} edges it. He won't let you forget it."), effect: "Dressing room +1 (a laugh) · Mood −1", apply: { team: 1, happiness: -1 } };
+        : { line: m("{mate} edges it. He wants a flat white. He wants a cake as well."), effect: "Dressing room +1 (a laugh) · Mood −1", apply: { team: 1, happiness: -1 } };
     case "breakdown":
       return a.answer === "yes"
-        ? { line: "Ten minutes, a jump start, two very happy pensioners. Someone took a photo.", effect: "Reputation +1 · Fans +1 · Mood +1", apply: { reputation: 1, fans: 1, happiness: 1 } }
+        ? { line: "Ten minutes and it starts. They're still arguing. Somebody took a photo.", effect: "Reputation +1 · Fans +1 · Mood +1", apply: { reputation: 1, fans: 1, happiness: 1 } }
         : { line: "Someone else will stop. Probably.", effect: "Nothing changes.", apply: {} };
     case "rain":
       return { line: "Wipers on full. The lane is a river.", effect: "Mood −1", apply: { happiness: -1 } };

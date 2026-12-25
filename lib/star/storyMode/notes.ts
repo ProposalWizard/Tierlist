@@ -1,0 +1,255 @@
+/**
+ * THE DIRECTOR'S NOTES: what a scene does beyond the script's own [directions]. A scene with no note plays by itself
+ * (stage.ts: it opens on the place, films whoever speaks, cuts to the one a silence lands on). A note adds a walk in, a
+ * shot worth waiting for, something going on behind.
+ *
+ *   on: { "That wasn't you": (s) => … }     when a line that starts like that is said (change the words in the script
+ *                                            and the scene goes back to playing itself: nothing breaks)
+ *   do: { "cam over marv pitch": (s) => … } instead of that [direction]
+ *
+ * tests/star/storyStage.mts lists the notes whose words are no longer in the script.
+ */
+import type { MoodId, PoseHold, Vec3 } from "../cutscene/types";
+import type { ActName, FaceName } from "../life/talkFeel";
+import type { Start } from "./blocking";
+import type { Wear } from "./cast";
+import type { Seat, StorySet } from "./marks";
+import type { Ask, CamSpot } from "./shots";
+
+/** What a note can ask for (stage.ts StoryPlace). Metres, degrees, seconds. */
+export interface Show {
+  readonly t: number; readonly tall: boolean;
+  here(): string[]; is(id: string): boolean; rootOf(id: string): { pos: Vec3; yaw: number };
+  /** He walks there (a mark or a point) and ends turned `yaw`; over 2.4 m/s he jogs. How long it takes. */
+  go(id: string, to: string | Vec3, o?: { yaw?: number; speed?: number; gone?: boolean; then?: () => void }): number;
+  /** He is there at once: behind a cut. */
+  put(id: string, to: string | Vec3, yaw?: number, seat?: Seat | null): void;
+  off(id: string): void;
+  /** Other clothes (SceneNotes.change), from this frame on: 0 what he came in, 1 the first of them. Behind a cut. */
+  change(id: string, n: number): void;
+  face(id: string, yaw: number, secs?: number): void;
+  stance(id: string, how: "sit" | "stand" | "lean-back" | "lean-in" | "head-down"): void;
+  pose(id: string, pose: PoseHold, secs: number, o?: { amount?: number; in?: number; out?: number }): void;
+  clip(id: string, name: string, o?: { dur?: number; loop?: boolean; from?: number; speed?: number; in?: number; out?: number }): number;
+  look(id: string, at: string | Vec3 | null): void;
+  act(id: string, name: ActName, seconds?: number): void;
+  feel(id: string, face: FaceName, amount?: number, seconds?: number): void;
+  hold(id: string, thing: string, hand?: "L" | "R"): void;
+  give(from: string, to: string, thing: string): void;
+  /** They shake hands. */
+  shake(a: string, b: string, seconds?: number): void;
+  thing(word: string, at: Vec3 | null, yaw?: number): void;
+  after(seconds: number, f: () => void): void;
+  /** Every frame until it says false. */
+  always(f: (t: number, dt: number) => boolean | void): void;
+  switch(name: string, to: number, seconds?: number): void;
+  call(name: string, o?: unknown): void;
+  cut(ask: Ask, o?: { push?: number; secs?: number }): void;
+  stay(): void;
+  wide(o?: { push?: number; secs?: number }): void;
+}
+
+export interface SceneNotes {
+  /** Where somebody starts, if not on his mark. */
+  start?: Record<string, Start>;
+  wear?: Record<string, Partial<Wear>>;
+  /** What somebody changes into while the scene is on (a second body stands ready, unseen). */
+  change?: Record<string, Partial<Wear>[]>;
+  /** Things the script does not name. */
+  things?: string[];
+  mood?: MoodId;
+  options?: Record<string, string | number | boolean>;
+  /** The way the camera looks (degrees), if not the way of the place's own wide shot. */
+  side?: number;
+  /** The place with people in it, on an upright phone and on a wide screen. */
+  wide?: { tall: CamSpot; wide?: CamSpot };
+  /** Before the picture comes: the first shot. */
+  open?(s: Show): void;
+  /** It is up. */
+  begin?(s: Show): void;
+  /** The picture comes back after a match in the middle of the scene (else: the place with people in it). */
+  back?(s: Show): void;
+  on?: Record<string, (s: Show) => void>;
+  do?: Record<string, (s: Show) => void>;
+}
+
+const spot = (pos: Vec3, look: Vec3, lens = 30): Ask => ({ on: "spot", from: { pos, look, lens } });
+const drift = (pos: Vec3, look: Vec3, lens: number, to: Vec3, look2: Vec3, seconds: number): Ask => ({ on: "spot", from: { pos, look, lens }, to: { pos: to, look: look2, lens }, seconds });
+
+/** The ball stays by his feet as he runs (a touch every other step). */
+function dribble(s: Show, id: string, until: () => boolean) {
+  s.always((t) => {
+    if (until()) return false;
+    const r = s.rootOf(id), y = (r.yaw * Math.PI) / 180, k = 0.42 + 0.16 * Math.abs(Math.sin(t * 4.6)), side = Math.sin(t * 4.6) * 0.09;
+    s.thing("ball", [r.pos[0] + Math.sin(y) * k + Math.cos(y) * side, 0.11, r.pos[2] + Math.cos(y) * k - Math.sin(y) * side]);
+    return true;
+  });
+}
+/** The ball goes from here to there, up to `high` in the middle, and stays where it lands. */
+function fly(s: Show, from: Vec3, to: Vec3, secs: number, high: number, then?: () => void) {
+  const t0 = s.t;
+  s.always((t) => {
+    const k = Math.min(1, (t - t0) / secs);
+    s.thing("ball", [from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k + Math.sin(k * Math.PI) * high, from[2] + (to[2] - from[2]) * k]);
+    if (k < 1) return true;
+    then?.();
+    return false;
+  });
+}
+
+const up = (p: Vec3, y: number): Vec3 => [p[0], p[1] + y, p[2]];
+/** At the Rec: where you stand on the touchline, and the one who talks to you: the car, the road and the terraces are behind the two of you. */
+const YOU: Vec3 = [-5.2, 0, -0.35], BY_YOU: Vec3 = [-5.75, 0, -1.6];
+/** The two on the touchline from the side, from this far, this high: the whole of both of them. */
+const side = (s: Show, away: number, high: number, look: number, lens: number): Ask => {
+  const a = s.rootOf("you").pos, x = a[0] - 0.28, z = a[2] - 0.62;
+  return spot([x + away, high, z - 0.25], [x, look, z], lens);
+};
+
+// ── CHAPTER 1 ─────────────────────────────────────────────────────────────
+
+const NOTES: Record<string, SceneNotes> = {
+  /** The Rec, Sunday, 10:50. The first picture of the game: a lad with a bag walks into it. Nobody says it is you. */
+  "rec-late": {
+    things: ["ball", "clipboard", "bag"],
+    start: { you: { at: [-0.8, 0, 3.5], yaw: 236 }, dad: { yaw: 192 }, marv: { at: [-8.2, 0, -8.6], yaw: 228 }, len: { off: true } },
+    open(s) {
+      s.wide({ push: 1.05, secs: 14 });
+      s.hold("dad", "clipboard", "L"); s.hold("you", "bag", "R");
+      s.look("dad", [-11, 1, -13]);
+      s.look("you", [-10, 1.2, -8]);
+    },
+    begin(s) {
+      s.go("you", "path", { yaw: 232, speed: 1.1 });
+      s.go("marv", [-12.2, 0, -12.4], { speed: 2.9, yaw: 236 });
+    },
+    // straight back to where the ball went, not to the whole field: the kick and this are one film
+    back(s) {
+      s.hold("dad", "clipboard", "L"); s.hold("you", "bag", "R");
+      s.put("marv", [-13.6, 0, -13.9], 262);
+      s.act("marv", "hands-on-hips", 8);
+      fly(s, [-22.4, 1.5, -15.6], [-25.6, 0.11, -14.6], 0.7, 0.5, () => fly(s, [-25.6, 0.11, -14.6], [-26.4, 0.11, -13.4], 1.4, 0));
+      s.after(0.2, () => s.switch("van", 1, 2.2));
+      s.cut(spot([-10.9, 1.62, -12.4], [-26, 0.95, -15.2], 31));
+    },
+    do: {
+      // you think it is you: his back, his number, the ball, the goal, the terraces
+      "cam over marv pitch": (s) => {
+        s.put("marv", [-6.1, 0, -12.2], 246);
+        s.go("marv", [-10.7, 0, -14.3], { speed: 2.7, yaw: 250 });
+        const t0 = s.t;
+        dribble(s, "marv", () => s.t > t0 + 9);
+        s.cut({ on: "walk", who: "marv", from: "behind", far: 3.1, high: 1.6, lens: 30 });
+      },
+      // off the bus: along the path, towards us
+      "move you touchline": (s) => { s.put("you", [-0.4, 0, 3.5], 236); s.go("you", [-4.3, 0, -0.16], { yaw: 232, speed: 1.2 }); s.look("dad", [-11, 1, -13]); },
+      "cam you": (s) => s.cut({ on: "walk", who: "you", from: "front", far: 2.7, high: 1.62, lens: 29 }),
+      "look dad pitch": (s) => { s.look("dad", [-10, 1.2, -8]); s.act("dad", "point", 2.2); },
+      "cam wide pitch": (s) => {
+        s.put("marv", [-3.6, 0, -4.6], 262);
+        dribble(s, "marv", () => !s.is("marv"));
+        s.go("marv", [-8.6, 0, -5.6], { speed: 3, yaw: 262, then: () => s.go("marv", [-6.9, 0, -7.4], { speed: 2.6, yaw: 250, then: () => { s.go("marv", [-12.4, 0, -9.6], { speed: 3.1, yaw: 240 }); } }) });
+        s.cut(spot([-2.4, 1.66, 0.9], [-12.6, 0.7, -8.6], 30));
+      },
+    },
+    on: {
+      "It's in the road": (s) => s.stay(),
+      "Dad looks at the team sheet": (s) => { s.look("dad", [-5.2, 0.9, -0.9]); s.after(1.3, () => { s.look("dad", "marv"); s.act("dad", "point", 2); }); s.after(2.2, () => s.look("you", "marv")); s.cut({ on: "one", who: "dad", size: "over", other: "you" }); },
+    },
+  },
+  /**
+   * Half-time. Two lads, one kit. Marv jogs over, takes the shirt off, sits down in the mud and hands you the boots.
+   * Behind you, by the old car, the man with the flask is writing a name down off your dad's team sheet.
+   */
+  "rec-half": {
+    things: ["clipboard", "notebook", "ball", "pen", "slider"],
+    options: { players: 7, driver: 0 },
+    start: { you: { at: YOU, yaw: 200 }, marv: { at: [-8.7, 0, -3.8], yaw: 52 }, dad: { at: [-17.0, 0, -0.55], yaw: 262 }, len: { at: [-18.15, 0, -0.75], yaw: 82 } },
+    change: {
+      marv: [
+        // the shirt's off: a white T-shirt you could wring out, and the boots still on
+        { cloth: "kit", colours: { top: "#e2dfd6", trim: "#e2dfd6" }, kit: { club: "feathers" } },
+        // and the boots are off: socks, sliders
+        { cloth: "kit", colours: { top: "#e2dfd6", trim: "#e2dfd6" }, kit: { club: "feathers" }, on: [{ kind: "sliders", color: "#1d2b47" }] },
+      ],
+      you: [{ cloth: "kit", kit: { club: "feathers", number: 9 } }],
+    },
+    open(s) {
+      s.hold("dad", "clipboard", "L"); s.hold("dad", "pen", "R"); s.hold("len", "notebook", "L");
+      s.look("len", "dad"); s.look("dad", "len"); s.look("you", "marv"); s.look("marv", "you");
+      // past your shoulder along the touchline: the two of them by the old car, the road, the terraces; and Marv comes in
+      s.cut(drift([-1.8, 1.7, -1.25], [-17, 1.0, -0.95], 30, [-2.15, 1.7, -1.25], [-17, 1.0, -0.95], 9));
+    },
+    do: {
+      "move marv touchline": (s) => { s.go("marv", BY_YOU, { speed: 2.5, yaw: 22 }); },
+      // (all of this in the line's own time, below)
+      "clip marv shirt-off": () => {}, "give marv you shirt": () => {}, "pose marv sit": () => {},
+      // what you see: him sat in the mud, holding your boots up at you
+      "give marv you boots": (s) => { s.give("marv", "you", "boots"); s.cut({ on: "eyes", who: "you", at: () => up(s.rootOf("marv").pos, 0.86), lens: 40 }); },
+      "cam wide": (s) => {
+        // the two of you, and past you the two of them. Then what you do not see, and we do.
+        s.cut(spot([-2.75, 1.22, -1.15], [-17, 1.02, -0.7], 31));
+        s.after(1.5, () => { s.cut(drift([-17.35, 1.55, 2.75], [-17.6, 1.05, -1.2], 36, [-17.4, 1.52, 2.45], [-17.6, 1.05, -1.2], 5)); s.give("dad", "len", "pen"); });
+        // (meanwhile he has got up)
+        s.after(1.7, () => { s.stance("marv", "stand"); s.put("marv", BY_YOU, 22); });
+        s.after(3.3, () => { s.pose("len", "lean-in", 3, { amount: 0.4 }); s.look("len", up(s.rootOf("len").pos, 0.9)); });
+      },
+      "exit marv": () => {},
+      "cam you boots": () => {},
+      "move dad touchline": (s) => {
+        s.stance("you", "stand"); s.put("you", YOU, 200); s.put("dad", [-9.4, 0, -1.9], 85);
+        s.go("dad", BY_YOU, { yaw: 24 }); s.look("you", "dad"); s.look("dad", "you");
+      },
+      // your turn: your back, your number, the goal
+      title(s) {
+        s.put("you", [-6.3, 0, -3.4], 226); s.off("dad"); s.thing("shirt", null);
+        s.go("you", [-10.2, 0, -8.2], { speed: 1.25, yaw: 226 });
+        s.cut({ on: "walk", who: "you", from: "behind", far: 3.1, high: 1.6, lens: 30 });
+      },
+    },
+    on: {
+      // arms up, over his head on a cut to your face, and there it is in his hand
+      "He pulls the shirt over his head": (s) => {
+        s.pose("marv", "arms-up", 1, { in: 0.35, out: 0.2 });
+        s.cut({ on: "one", who: "marv", size: "single", other: "you" });
+        s.after(0.95, () => { s.change("marv", 1); s.hold("marv", "shirt"); s.look("you", up(BY_YOU, 1.1)); s.feel("you", "smirk", 0.7, 2); s.cut({ on: "one", who: "you", size: "single", other: "marv" }); });
+        s.after(2.15, () => { s.give("marv", "you", "shirt"); s.cut(side(s, 3.1, 1.3, 1.0, 38)); });
+        s.after(3.7, () => { s.look("you", up(YOU, 0.95)); s.after(0.9, () => s.look("you", "marv")); });
+      },
+      "He sits down in the mud": (s) => {
+        s.stance("marv", "sit"); s.clip("marv", "boots-off"); s.look("marv", up(BY_YOU, 0.1)); s.look("you", "marv");
+        s.cut(side(s, 3.3, 1.02, 0.82, 38), { push: 1.05 });
+        s.after(2.5, () => { s.change("marv", 2); s.hold("marv", "boots"); s.look("marv", "you"); });
+      },
+      "His hand's all mud": (s) => { s.shake("marv", "you", 2.4); s.cut({ on: "hands", who: "marv" }); },
+      // off he goes: past the two of them, one slider stays behind, back he comes for it
+      "He runs for the bus": (s) => {
+        s.put("marv", [-7.4, 0, -1.5], 268); s.look("marv", null); s.look("you", "marv");
+        s.cut(drift([-4.4, 1.12, -0.75], [-14.5, 0.86, -0.9], 33, [-5.0, 1.12, -0.8], [-14.5, 0.86, -0.9], 5));
+        s.go("marv", [-12.7, 0, -1.15], { speed: 3, yaw: 95 });
+        s.after(1.15, () => s.thing("slider", [-10.55, 0.03, -1.45], 40));
+        s.after(2.0, () => s.go("marv", [-11.0, 0, -1.35], { speed: 2, yaw: 100 }));
+        s.after(2.95, () => s.clip("marv", "pickup", { dur: 1.5 }));
+        s.after(3.7, () => s.thing("slider", null));
+        s.after(4.4, () => s.go("marv", [-23.6, 0, -0.6], { speed: 3, gone: true }));
+      },
+      "You sit in the mud and do the laces": (s) => {
+        s.off("marv"); s.change("you", 1); s.stance("you", "sit"); s.pose("you", "lean-in", 2.6); s.look("you", up(s.rootOf("you").pos, 0.05));
+        s.cut({ on: "feet", who: "you" }, { push: 1.06 });
+        s.after(2.4, () => {
+          s.switch("car", 0); s.off("len"); s.put("dad", [-14.6, 0, -1.1], 88); s.go("dad", [-10.4, 0, -1.6], { speed: 1.1, yaw: 85 });
+          s.look("you", [-19.5, 1, -3]); s.look("dad", "you"); s.cut({ on: "one", who: "you", size: "single", other: null });
+        });
+        // where it stood there are two wet tyre marks, and your dad on his way back
+        s.after(3.8, () => s.cut(spot([-4.7, 0.98, -0.75], [-17.5, 0.95, -2.1], 34)));
+      },
+    },
+  },
+};
+
+const NONE: SceneNotes = {};
+/** The notes of a scene, if the place it was written for is there. */
+export function notesFor(id: string, set?: StorySet): SceneNotes { return set?.instead ? NONE : NOTES[id] ?? NONE; }
+export const NOTED = Object.keys(NOTES);
+export const notesOf = (id: string): SceneNotes | undefined => NOTES[id];
+export { drift, spot };

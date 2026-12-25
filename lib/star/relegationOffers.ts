@@ -72,8 +72,8 @@ function buildOffer(
     clauses: offerClauses(career, wage, rng),
     division: tier,
     pitch: sameTier
-      ? `${club} want someone who has already proven himself at this level.`
-      : `${club} think relegation says nothing about what you can actually do.`,
+      ? `${club} want somebody who's done it at this level. You have.`
+      : `${club} don't think it was your fault you went down.`,
   };
 }
 
@@ -173,6 +173,6 @@ export function forcedMoveOffers(career: CareerState): TransferOffer[] {
   const offers = left.length > 0 ? left : all;
   // Nobody went down: the clubs above should not talk about relegation.
   return mustMove(career) === "contract"
-    ? offers.map(o => (o.division === divisionOf(career) ? o : { ...o, pitch: `${o.club} think you are ready for the step up.` }))
+    ? offers.map(o => (o.division === divisionOf(career) ? o : { ...o, pitch: `${o.club} think you're ready to go up a level.` }))
     : offers;
 }

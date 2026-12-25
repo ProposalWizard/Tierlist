@@ -1,8 +1,8 @@
 {
  "id": "arc-the-tunnel",
- "title": "What he said in the tunnel",
+ "title": "Your boot's undone",
  "owner": "rival",
- "summary": "A defender from the other side says something in the tunnel before kick-off. How you take it decides what he is to you. Next season you're in the same tunnel again, and he hasn't forgotten.",
+ "summary": "Their centre half's ever so nice to the mascot. He's holding her hand. He's asking her what her name is. Then he tells you that you fall over, and he doesn't stop smiling. After that you meet him in the queue at the DIY shop. He's got a toilet seat, and he's got a lad on his shoulders, and the lad's got your shirt on.",
  "size": "small",
  "about": {
   "who": [
@@ -35,25 +35,25 @@
  "ends": [
   {
    "id": "the-nemesis",
-   "title": "Him again",
-   "text": "Every time you play his lot, you know where he is on the pitch."
+   "title": "At the first corner",
+   "text": "He's there at the first corner, every time it's his lot. He has a look at your boots first."
   },
   {
    "id": "the-nod",
-   "title": "A nod in the tunnel",
-   "text": "You started off badly and ended up nodding to each other. These days you nod to each other in the tunnel."
+   "title": "Twice, for him",
+   "text": "When it's his lot, you do your laces twice. He checks them."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "tun-1-tunnel",
-   "title": "In the tunnel",
+   "title": "Ever so nice to the mascot",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-tun-1-tunnel",
-    "title": "In the tunnel",
+    "title": "Ever so nice to the mascot",
     "category": "rivals",
     "place": "stadium:tunnel",
     "size": "small",
@@ -70,7 +70,7 @@
      ]
     },
     "setup": [
-     "You're in the tunnel, waiting to go out. {rival.name}, their centre half, is a head taller than you and standing too close."
+     "You're in the tunnel, waiting to go out. {rival.name}'s their centre half. He's holding a mascot's hand."
     ],
     "talk": {
      "start": "t1",
@@ -78,24 +78,24 @@
       "t1": {
        "who": "rival",
        "say": [
-        "\"You're the one who fell over in the box last time. You going to do that again today, or are you going to stand up?\""
+        "\"And what's YOUR name, sweetheart?\" he's saying. \"Oh, that's a lovely name.\" He's still smiling at her. \"You fall over, mate,\" he says. That one's for you."
        ],
        "replies": [
         {
          "id": "bite",
-         "label": "\"Get your hands off me when I'm in the box, and I'll stay up.\"",
+         "label": "\"You talking to me, or her?\"",
          "tone": "fiery",
          "goto": "t2"
         },
         {
          "id": "laugh",
-         "label": "Laugh at him.",
+         "label": "\"Did you practise that?\"",
          "tone": "confident",
          "goto": "t-laugh"
         },
         {
          "id": "hand",
-         "label": "Hold your hand out to shake.",
+         "label": "Shake his hand.",
          "tone": "calm",
          "end": "shook"
         },
@@ -110,18 +110,18 @@
       "t2": {
        "who": "rival",
        "say": [
-        "He grins. \"See you at the first corner, then.\""
+        "\"Your boot's undone,\" he says. He's waving at the cameras."
        ],
        "replies": [
         {
          "id": "see",
-         "label": "\"I'll be there.\"",
+         "label": "Don't look.",
          "tone": "brave",
          "end": "bit"
         },
         {
          "id": "ref",
-         "label": "Look at the referee and say nothing.",
+         "label": "Look.",
          "tone": "calm",
          "end": "bit-soft"
         }
@@ -130,20 +130,20 @@
       "t-laugh": {
        "who": "rival",
        "say": [
-        "That throws him. \"What's funny?\""
+        "\"What? No.\" The mascot's looking up at him. \"What did you practise?\" she says."
        ],
        "replies": [
         {
          "id": "you",
-         "label": "\"You've been practising that line all week.\"",
+         "label": "\"Go on. Do her the other one.\"",
          "tone": "confident",
          "end": "laughed"
         },
         {
          "id": "nothing",
-         "label": "\"Nothing. Good luck today.\"",
+         "label": "\"Nothing. He's nice, him.\"",
          "tone": "kind",
-         "end": "shook"
+         "end": "nice"
         }
        ]
       }
@@ -151,7 +151,7 @@
      "ends": {
       "bit": [
        {
-        "text": "He's on you at the first corner, and every corner after.",
+        "text": "It isn't undone. You don't know that. You go out there not knowing it, and you find out at the first corner, when he stands on it.",
         "effects": {
          "fans": 1
         },
@@ -179,7 +179,7 @@
       ],
       "bit-soft": [
        {
-        "text": "He laughs and goes back to his place in the line.",
+        "text": "It isn't undone. \"He LOOKED!\" he tells the mascot. He's that happy about it he forgets to wave.",
         "npc": [
          {
           "slot": "rival",
@@ -202,7 +202,7 @@
       ],
       "laughed": [
        {
-        "text": "Two of his own team-mates laugh as well. He doesn't like that.",
+        "text": "\"Well, I don't DO jokes,\" he tells her. His ears have gone. Two of his own lads have got their shirts up over their mouths.",
         "effects": {
          "team": 1
         },
@@ -230,7 +230,7 @@
       ],
       "shook": [
        {
-        "text": "He looks at your hand for a second, then shakes it.",
+        "text": "He shakes it. He doesn't let go. You're both smiling at the mascot. \"Are you two friends?\" she says.",
         "npc": [
          {
           "slot": "rival",
@@ -253,9 +253,34 @@
         }
        }
       ],
+      "nice": [
+       {
+        "text": "\"I AM nice,\" he tells her. He looks round at you. He's lost his place now.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 3,
+          "respect": 2,
+          "grudge": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "shook-hands-in-the-tunnel",
+          "strength": 1
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "shook"
+         }
+        }
+       }
+      ],
       "ignored": [
        {
-        "text": "He tries twice more and then gives up.",
+        "text": "\"Can he hear me?\" he asks the mascot. \"I don't think he likes you,\" she says.",
         "npc": [
          {
           "slot": "rival",
@@ -280,11 +305,11 @@
      }
     ]
    },
-   "hint": "Their centre half has something to say"
+   "hint": "Their centre half's got something to say"
   },
   {
    "id": "tun-1d-deep",
-   "title": "The car park",
+   "title": "It was his birthday",
    "stage": "3d",
    "after": {
     "beat": "tun-1-tunnel",
@@ -295,9 +320,9 @@
    },
    "event": {
     "id": "arc-tun-1d-deep",
-    "title": "The car park",
+    "title": "It was his birthday",
     "category": "rivals",
-    "place": "ground:car-park",
+    "place": "town:shop",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -305,11 +330,11 @@
     "speaker": "rival",
     "trigger": {
      "when": [
-      "after-match"
+      "home:evening"
      ]
     },
     "setup": [
-     "After the game. {rival.name} is in the away car park with his kid on his shoulders, waiting for their coach. He sees you."
+     "The big DIY shop, on your day off. {rival.name}'s in front of you in the queue. He's got a toilet seat under one arm and a little lad up on his shoulders. The little lad's got your shirt on."
     ],
     "talk": {
      "start": "a",
@@ -317,24 +342,24 @@
       "a": {
        "who": "rival",
        "say": [
-        "The kid is in your club's shirt. {rival.short} looks like he'd like the ground to swallow him."
+        "\"It was his birthday,\" says {rival.short}. \"He picked it.\" He can't turn round. There's a toilet seat in the way."
        ],
        "replies": [
         {
          "id": "sign",
-         "label": "Go over and sign the kid's shirt.",
+         "label": "\"Hang on. Has anybody got a pen?\"",
          "tone": "kind",
          "end": "sign"
         },
         {
          "id": "wind",
-         "label": "\"Nice shirt, son. Tell your dad.\"",
+         "label": "\"Nice shirt, that. Suits you.\"",
          "tone": "reckless",
          "end": "wind"
         },
         {
          "id": "ignore",
-         "label": "Get in your car.",
+         "label": "Go to the other till.",
          "tone": "calm",
          "end": "ignore"
         }
@@ -344,7 +369,11 @@
      "ends": {
       "sign": [
        {
-        "text": "The kid can't speak. {rival.short} says thanks through his teeth, and means it.",
+        "text": "The lad won't get down for it, so you have to do it up there. {rival.short} has to stand still. \"Come on, hurry UP,\" he says. There's nine people behind you, and they've all got their phones out.",
+        "effects": {
+         "fans": 1,
+         "energy": -2
+        },
         "npc": [
          {
           "slot": "rival",
@@ -368,7 +397,10 @@
       ],
       "wind": [
        {
-        "text": "The kid beams. {rival.short} does not.",
+        "text": "\"My dad says you fall over,\" says the lad. \"He says it when he's asleep.\" \"I said it ONCE,\" says {rival.short}.",
+        "effects": {
+         "team": 1
+        },
         "npc": [
          {
           "slot": "rival",
@@ -385,7 +417,17 @@
       ],
       "ignore": [
        {
-        "text": "You get in your car. In the mirror the kid is still waving at you.",
+        "text": "The lad waves at you over the top of the paint. You're in the car, and he's still doing it.",
+        "effects": {
+         "energy": 2,
+         "fans": -1
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "respect": 1
+         }
+        ],
         "arc": {
          "set": {
           "deep": "ignore"
@@ -405,11 +447,11 @@
      }
     ]
    },
-   "hint": "Their centre half is in the car park"
+   "hint": "There's somebody you know in the queue"
   },
   {
    "id": "tun-2-again",
-   "title": "Him again",
+   "title": "He's got another mascot",
    "stage": "3d",
    "after": {
     "beat": "tun-1-tunnel",
@@ -421,7 +463,7 @@
    "n": 2,
    "event": {
     "id": "arc-tun-2-again",
-    "title": "Him again",
+    "title": "He's got another mascot",
     "category": "rivals",
     "place": "stadium:tunnel",
     "size": "small",
@@ -435,9 +477,9 @@
      ]
     },
     "setup": [
-     "Same tunnel, a season on. {rival.name} is in the line again, two places down.",
-     "{if arc.deep=='sign'}His lad's shirt with your name on it is the first thing he mentions.{/if}",
-     "{if arc.deep=='wind'}He still brings up what you said to his lad.{/if}"
+     "The tunnel. {rival.name}'s in the other line. He's got another mascot. He's asking her what her name is.",
+     "{if arc.deep=='sign'}\"He's grown out of it,\" he tells you. \"He won't take it off. You can see his belly.\"{/if}{if arc.deep=='wind'}\"Look, I said it ONCE,\" he tells you.{/if}",
+     "{if arc.deep=='ignore'}\"He wanted to know where you'd gone,\" he tells you. He's not smiling at anybody.{/if}"
     ],
     "talk": {
      "start": "a1",
@@ -445,20 +487,18 @@
       "a1": {
        "who": "rival",
        "say": [
-        "{if arc.path=='bit'}\"First corner,\" he says, without looking at you.{/if}",
-        "{if arc.path=='shook'}He gives you a nod. \"Still standing up, then?\"{/if}",
-        "{if arc.path=='ignored'}\"You're the quiet one,\" he says. \"I'd forgotten.\"{/if}"
+        "He looks down. \"Your boot's undone,\" he says."
        ],
        "replies": [
         {
          "id": "nod",
-         "label": "Nod back.",
+         "label": "\"Is it?\"",
          "tone": "calm",
          "end": "nod"
         },
         {
          "id": "go",
-         "label": "\"First corner.\"",
+         "label": "\"Nah. You've done that one.\"",
          "tone": "fiery",
          "end": "feud"
         },
@@ -474,7 +514,7 @@
      "ends": {
       "nod": [
        {
-        "text": "He nods back and goes to his place in the line.",
+        "text": "It is, this time. He puts his arm out and holds the whole line up while you do it.",
         "npc": [
          {
           "slot": "rival",
@@ -497,7 +537,7 @@
       ],
       "feud": [
        {
-        "text": "He takes you out at the first corner, and gets booked for it. You both enjoy it more than you should.",
+        "text": "It is, this time. You find out at the first corner. He's stood on the lace.",
         "effects": {
          "fans": 2
         },
@@ -528,7 +568,7 @@
            4
           ],
           "who": "rival",
-          "line": "\"Hung my boots up. Watched you Saturday: first corner, nobody near you. Felt wrong. Best of luck, {you.short}.\""
+          "line": "\"I've packed it in. The lad's still got your shirt on. Tie your boots.\""
          }
         }
        }
@@ -536,7 +576,7 @@
       "quiet-again": [
        {
         "if": "arc.path=='bit'",
-        "text": "{if arc.path=='bit'}He takes it as you being scared, which you aren't, and he's on you all game.{/if}{if !arc.path=='bit'}He leaves you to it.{/if}",
+        "text": "\"I'm only SAYING,\" he says. It is, this time. You find out at the first corner. He's stood on the lace.",
         "npc": [
          {
           "slot": "rival",
@@ -556,17 +596,24 @@
            4
           ],
           "who": "rival",
-          "line": "\"Hung my boots up. Watched you Saturday: first corner, nobody near you. Felt wrong. Best of luck, {you.short}.\""
+          "line": "\"I've packed it in. The lad's still got your shirt on. Tie your boots.\""
          }
         }
        },
        {
-        "text": "He leaves you to it. You never really fall out.",
+        "text": "\"It IS, though,\" says the mascot. It is. He's got his foot out in front of it, so nobody treads on the lace.",
         "npc": [
          {
           "slot": "rival",
           "bond": 2,
           "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "nodded-in-the-tunnel",
+          "strength": 2
          }
         ],
         "arc": {
@@ -585,7 +632,7 @@
      }
     ]
    },
-   "hint": "You'll see him again next season"
+   "hint": "Him again, in the other line"
   }
  ]
 }

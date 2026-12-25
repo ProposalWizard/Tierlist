@@ -226,7 +226,7 @@ export function selectionFor(career: CareerState): SelectionVerdict {
       const nation = career.intl?.nation ?? career.player.nationality ?? "your country";
       return {
         status: "Squad", onAt: 90, standing: selectionStanding(career), watch: true,
-        reason: `Not in the ${nation} squad this time. Watch them on TV; the break is yours to train and rest.`,
+        reason: `Not in the ${nation} squad this time. It's on the telly. The break's yours, to train or have a lie-in.`,
       };
     }
     if (f?.kind === "international" && f.intlId) {
@@ -243,8 +243,8 @@ export function selectionFor(career: CareerState): SelectionVerdict {
       return {
         status: "1st Team", onAt: 0, standing: selectionStanding(career),
         reason: f.round
-          ? `In the ${career.player.nationality || "national"} squad for the ${f.competition} — you start.`
-          : `Called up by ${career.player.nationality || "your country"} — you start.`,
+          ? `In the ${career.player.nationality || "national"} squad for the ${f.competition}. You start.`
+          : `Called up by ${career.player.nationality || "your country"}. You start.`,
       };
     }
   }
@@ -276,7 +276,7 @@ export function selectionFor(career: CareerState): SelectionVerdict {
   if (status === "1st Team" && !shirtWon(career)) {
     const rival = shirtRival(career)!;
     status = "Substitute";
-    why = `${rival.name} (${rival.overall}) starts ahead of you — his last 3 average ${rival.form.toFixed(1)}, yours ${form.toFixed(1)}. Play well when you come on to take his place.`;
+    why = `${rival.name} (${rival.overall}) starts ahead of you. His last 3 average ${rival.form.toFixed(1)}, yours ${form.toFixed(1)}. Play well when you come on and it's your place.`;
   }
 
   // An early cup round: the manager rests his regulars, and a player who
@@ -285,7 +285,7 @@ export function selectionFor(career: CareerState): SelectionVerdict {
     const roll = mulberry32((career.season * 131 + career.week * 977) >>> 0)();
     if (roll < CUP_ROTATION_CHANCE) {
       status = "1st Team";
-      why = "Cup game — the manager rests some regulars and you start.";
+      why = "Cup game. The gaffer's resting a few, so you start.";
     }
   }
 
@@ -315,12 +315,12 @@ export function selectionFor(career: CareerState): SelectionVerdict {
       onAt,
       standing,
       reason: career.energy < MIN_ENERGY_TO_START
-        ? "Too fatigued to start — fit enough for the bench, not for ninety minutes."
+        ? "Too tired to start. You've got enough for the bench, not for ninety minutes."
         : why
         ? why
         : career.relationships.boss < 40
-        ? "The manager has left you out. You are on the bench."
-        : `Form has dipped (${form.toFixed(1)} avg). You start on the bench.`,
+        ? "The gaffer's left you out. You're on the bench."
+        : `Your form's dropped (${form.toFixed(1)} avg). You start on the bench.`,
     };
   }
 
@@ -329,10 +329,10 @@ export function selectionFor(career: CareerState): SelectionVerdict {
     onAt: 90,
     standing,
     reason: career.energy < MIN_ENERGY_TO_SUB
-      ? "Running on empty — not fit enough to risk, even off the bench."
+      ? "You've got nothing left. He won't risk you, even off the bench."
       : career.relationships.boss < 30
-      ? "You are not in the squad. The manager has made his feelings clear."
-      : "You are not in the squad this week.",
+      ? "You're not in the squad. The gaffer read the names out, and that was the names."
+      : "You're not in the squad this week.",
   };
 }
 
@@ -421,7 +421,7 @@ export function hookCheck(args: {
   // 0% he is off.
   if (args.cameo) {
     const energy = args.liveEnergy ?? 100;
-    const off = { hooked: true, reason: "legs" as HookReason, message: `Out on your feet at ${Math.round(energy)}% energy — you are taken off.` };
+    const off = { hooked: true, reason: "legs" as HookReason, message: `Out on your feet at ${Math.round(energy)}% energy. Off you come.` };
     if (energy <= SUB_OFF_ENERGY) return off;
     if (energy < SUB_TIRED_FROM && args.rng() < 0.5 * (1 - energy / SUB_TIRED_FROM)) return off;
     return none;
@@ -440,7 +440,7 @@ export function hookCheck(args: {
   if (liveEnergy < HOOK_LEGS_FLOOR) {
     const p = (0.16 + late * 0.3) * (1 - liveEnergy / HOOK_LEGS_FLOOR);
     if (args.rng() < p) {
-      return { hooked: true, reason: "legs", message: "Legs gone — you are withdrawn before you get injured." };
+      return { hooked: true, reason: "legs", message: "Your legs have gone. He gets you off before you do yourself an injury." };
     }
   }
 
@@ -455,14 +455,14 @@ export function hookCheck(args: {
   if (args.liveRating < 6.05) {
     const p = (0.1 + late * 0.22) * Math.min(1, (6.05 - args.liveRating) / 0.4);
     if (args.rng() < p) {
-      return { hooked: true, reason: "form", message: "Your number is up. You are replaced." };
+      return { hooked: true, reason: "form", message: "Your number's up on the board. Off you come." };
     }
   }
 
   // Game won, legs saved for the next one. A compliment, not a hook.
   if (args.scoreDiff >= 3 && args.minute >= 72) {
     if (args.rng() < 0.14 + late * 0.2) {
-      return { hooked: true, reason: "rested", message: "Job done — you get a standing ovation as you come off." };
+      return { hooked: true, reason: "rested", message: "Job done. They're all on their feet as you come off." };
     }
   }
 

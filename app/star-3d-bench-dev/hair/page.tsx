@@ -40,7 +40,7 @@ export default function HairBench() {
       const caps = (q.get("cap") ?? "0,1").split(",").map((x) => x === "1");
       const W = Number(q.get("w") ?? 240), H = Number(q.get("h") ?? 300);
       // the rows: a style and a beard step each
-      type Row = { label: string; style: import("@/lib/star/barber").HairStyleId; beard: number };
+      type Row = { label: string; style: import("@/lib/star/barber").HairStyleId; beard: number; grown?: Parameters<typeof BB.hairLook3d>[3] };
       let rowsIn: Row[] = [];
       const grow = q.get("grow");
       if (grow) {
@@ -48,7 +48,7 @@ export default function HairBench() {
         const hairS = BB.packHair({ style: style as never, texture: (tex ?? "coily") as never, beard0: Number(b0 ?? 0), cutWeek: 1, shaveWeek: 1 });
         for (const wk of (q.get("weeks") ?? "0,6,12").split(",").map(Number)) {
           const n = BB.hairNow({ hair: hairS, player: { skinTone: "deep" } as never, season: 1, week: 1 + wk }, head);
-          rowsIn.push({ label: `week ${wk} · ${BB.STYLES[n.style].label} · ${BB.BEARD_LABEL[n.beard]}`, style: n.style, beard: n.beard });
+          rowsIn.push({ label: `week ${wk} · ${BB.STYLES[n.style].label} · ${BB.BEARD_LABEL[n.beard]}`, style: n.cut, beard: n.beard, grown: { hairWeeks: n.hairWeeks, beardWeeks: n.beardWeeks, texture: n.texture } });
         }
       } else {
         rowsIn = (q.get("cuts") ?? "afro:0,crew:2,locsLong:3,slickBack:1").split(",").map((x) => {
@@ -81,7 +81,7 @@ export default function HairBench() {
         if (people.has(key)) continue;
         const r = rowsIn[c.row];
         setStatus(`dressing ${r.label}${c.cap ? " with the cap" : ""}…`);
-        const look = BB.hairLook3d(r.style, r.beard, head);
+        const look = BB.hairLook3d(r.style, r.beard, head, r.grown);
         setToonYou({ head, body: "c1", skin, hair: hairHex, name: "Player", hairLook: look });
         const worn = { kind: "kit" as const, kit: "home" as const, boots: "#141416", bootLook: bootLookOf({ id: "maestro-l4" } as never), extras: c.cap && capLook ? [capLook] : [] };
         const p = await buildWearer(T, SkU, loader, { worn, kits, number: null, skin, hair: hairHex, outline: 0.006, castShadow: false });

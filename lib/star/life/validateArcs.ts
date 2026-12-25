@@ -38,7 +38,7 @@ export const STORY_TIERS: Record<StoryTier, [number, number]> = {
   legendary: [0.015, 0.06],
 };
 export const STORY_STAGES = ["first-seasons", "breaking-through", "established", "peak", "veteran", "last-seasons", "any"];
-import { BAND, MAX_LINE, MAX_TELLTALE_LINE, PICKS, REAL_NAMES } from "./validate";
+import { BAND, MAX_LINE, MAX_TELLTALE_LINE, PICKS, REAL_NAMES, ifProblemsIn } from "./validate";
 import { PLACEHOLDER_KEYS, YOU_KEYS } from "./text";
 import { SEASON_KEYS } from "./seasonShape";
 import { ROUND_LIBRARY, type RoundKind } from "./drill";
@@ -73,6 +73,8 @@ export function validateArc(arc: LifeArc): string[] {
   const edges = new Map<string, Set<string>>(arc.beats.map((b) => [b.id, new Set<string>()]));
   const link = (from: string, to: string, where: string) => { if (!beats.has(to)) bad(where, `names a beat "${to}" that is not in the arc`); else edges.get(from)?.add(to); };
 
+  // Every word of the story, wherever it is: one {if} at a time, each one closed.
+  for (const p of ifProblemsIn(arc)) bad(`${arc.id}/${p.where}`, p.problem);
   for (const b of arc.beats) {
     const w = `${arc.id}/${b.id}`;
     const e = b.event;
@@ -468,8 +470,6 @@ export function validateArcBook(arcs: LifeArc[], events: LifeEvent[] = []): ArcP
           if (word) { if (!slots.has(word[1])) bad(w, `{if ${k}} names "${word[1]}", who is not in the cast`); }
           else checkCond(w, k);
         }
-        const opens = (l.match(/\{if /g) ?? []).length, closes = (l.match(/\{\/if\}/g) ?? []).length;
-        if (opens !== closes) bad(w, `an {if} without its {/if}: "${l.slice(0, 50)}…"`);
         for (const m of Array.from(l.matchAll(/\{([a-z]+)\.([a-zA-Z]+)\}/g))) {
           const [, slot, key] = m;
           if (slot === "arc") { if (!(key in arc.vars)) bad(w, `{arc.${key}} is not one of the story's values`); }
