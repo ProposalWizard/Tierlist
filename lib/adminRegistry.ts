@@ -140,6 +140,7 @@ export const ADMIN_PAGES: AdminPage[] = [
   P("/star-awards-night-dev", "Season awards night", "The awards read out in a small 3D hall, made-up results", "rbd", "career", "Leo", "live", "none", "team"),
   P("/star-relgames-dev", "Relationship games", "Play the boss, team-mate and fan mini-games", "rbd", "career", "Mikey", "live", "none", "team"),
   P("/star-talk3d-dev", "Story talks in 3D", "Story beats face to face in 3D, on the phone, and on the gaffer's tactics board (off in the game)", "rbd", "career", "Harry", "live", "none", "team"),
+  P("/star-story-mode-dev", "Story mode", "Half Each: play the whole story, any chapter or any one scene (its own mode, its own save)", "rbd", "career", "Harry", "live", "browser", "team"),
   P("/star-stories-dev", "Stories", "Play any story start to finish: every element, every answer, its map (off in the game)", "rbd", "career", "Harry", "live", "browser", "team"),
   P("/star-life-dev", "Living world", "People who remember, events with weight, time with team-mates (phase 1, off in the game)", "rbd", "career", "Harry", "live", "none", "team"),
   P("/star-goals-gallery-dev", "Career goals", "Stats → Goals with a made-up career; Hall of Fame best goals", "rbd", "career", "Leo", "live", "browser", "team"),
@@ -337,7 +338,7 @@ export const TEST_PAGES = new Set<string>([
   "/star-store-dev", "/star-wallet-dev", "/star-sim90-dev", "/star-radar-dev", "/star-relgames-dev", "/star-retirement-dev",
   "/star-animations-dev", "/star-fiveaside-dev", "/star-pc-match-dev", "/star-shootout-dev", "/star-weather-dev", "/star-live-chances-dev", "/star-mss-dev",
   "/star-store-dev", "/star-wallet-dev", "/star-sim90-dev", "/star-radar-dev", "/star-relgames-dev", "/star-retirement-dev", "/star-awards-night-dev",
-  "/star-animations-dev", "/star-fiveaside-dev", "/star-pc-match-dev", "/star-life-dev", "/star-talk3d-dev", "/star-stories-dev",
+  "/star-animations-dev", "/star-fiveaside-dev", "/star-pc-match-dev", "/star-life-dev", "/star-talk3d-dev", "/star-stories-dev", "/star-story-mode-dev",
 ]);
 export const isTestPage = (url: string) => TEST_PAGES.has(url);
 

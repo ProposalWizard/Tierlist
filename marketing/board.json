@@ -1935,5 +1935,47 @@
    "2026-12-25 Research: 94 searches, 1,552 videos. Rebuilding Skydive is crowded (35 in 10 days, middle one 7k). Secretly changing a football game by talking: nobody yet.",
    "2026-12-25 Waiting on Harry's yes to the angle. Instant changes have to be built before filming."
   ]
+ },
+ {
+  "id": "v84-gaffers-arms",
+  "title": "v84 · Our weekly football cartoon (no name yet)",
+  "stage": "script",
+  "owner": "Claude",
+  "updated": "2026-12-25T08:13:56Z",
+  "postOn": null,
+  "line": "442oons style: short sketches about the match week, any place, with people and jokes carried over from the last episode. Harry said no to the pub as the whole show. First one after the Boxing Day round.",
+  "script": null,
+  "cover": null,
+  "video": null,
+  "seconds": null,
+  "links": [],
+  "log": [
+   "2026-12-25 Harry: \"I want that to air after Boxing Day for the first time. We can kind of plan out modules and plan out how they're going to talk, how they're going to look, get voices ready.\"",
+   "2026-12-25 Harry on the pub idea: \"I donmt think thats a good long running idea\"."
+  ]
+ },
+ {
+  "id": "v83-3d-shorts",
+  "title": "v83 · 3D Shorts (240 ideas)",
+  "stage": "making",
+  "owner": "Claude",
+  "updated": "2026-12-25T08:13:56Z",
+  "postOn": null,
+  "line": "Animated football shorts in the Zack D style: true stories, why and how, what ifs, block world. 21 finished on Christmas Day (18 in the first 50 minutes, on 17 cloud computers), more landing. On Frame.io in Bank / 3D Shorts.",
+  "script": "tools/shorts3d/list/ideas.txt",
+  "cover": null,
+  "video": null,
+  "seconds": null,
+  "links": [
+   {
+    "label": "Keep or cut the 240",
+    "url": "https://claude.ai/artifact/X84xep8unpWhPGpxzmPo5U"
+   }
+  ],
+  "log": [
+   "2026-12-25 Harry: \"I just want like 100 to 200 to 300 videos ... a ton of 3D videos, please\".",
+   "2026-12-25 List of 240 ideas is up to keep or cut. Pilots being drawn: the fog goalkeeper, the ball boy, football on the Moon, born a twelve.",
+   "2026-12-25 Farm: 17 cloud computers at once (platform limit). 18 finished in 50 minutes."
+  ]
  }
 ]

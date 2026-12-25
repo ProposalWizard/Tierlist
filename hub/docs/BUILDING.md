@@ -30,6 +30,8 @@ node scripts/dev.mjs --port 5190 --data mine --pretend  # also starts pretend Yo
 | `shared/lists.ts, types.ts` | Every list (stages, formats, platforms, states, events) and every row type. Start here. |
 | `shared/time.ts` | Days and clock times in the profile's time zone. Never use `new Date().getDate()` for "today". |
 | `shared/words.ts, checks.ts` | How long words may be per platform, fitting them, and what stops a post. |
+| `shared/page.ts` | How an example, a video, a whiteboard or a picture sits inside a page (`[name](hub:swipe/…)`), and how long words take to say. |
+| `shared/board.ts` | What each thing on a whiteboard keeps in `data`, and a whiteboard as plain text for a Claude. |
 | `shared/results.ts` | The maths for results: each post against the normal for its account at the same age. |
 | `shared/rulebooks.json` | What works on each platform, written up with sources. Keys like `youtube/short`. |
 | `worker/core/<area>.ts` | The rules: every action and question, one file per area. |

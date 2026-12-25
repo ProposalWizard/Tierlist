@@ -102,18 +102,18 @@ def s_shape(d):
         k.at(.62,50.1,0).pose('ready_shuffle',t,look=(6,-4));y=mix(37.2,42.0,t/d);c.at(-.35,y,180).pose('walk_formal',t);drift(C,t);cam((mix(.18,.1,t/d),52.9,1.7),(-.02,44,1.15),30,shake=.015,t=t,focus=(-.3,y,1.5),f=3.5)
     return fr
 def s_cop(d,cut=1.45):
-    dusk(.1,2.2);pitch('pitch_old');c=Man('toon-mgr',**COP);h=helmet();edge(0,46.5,230,'#eaf2ff');C=fogcards(10,(-6,6,50.4,52.6),(.3,2.2),(6,9),12,c='#c9d1d7',a=.4);G=fogcards(3,(-1.2,1.2,44.9,45.5),(.8,1.8),(3,4),13,c='#c9d1d7',a=.45)
+    dusk(.1,2.2);pitch('pitch_old');c=Man('toon-mgr',**COP);h=helmet();h.scale=(1.07,)*3;edge(0,46.5,230,'#eaf2ff');C=fogcards(10,(-6,6,50.4,52.6),(.3,2.2),(6,9),12,c='#c9d1d7',a=.4);G=fogcards(3,(-1.2,1.2,44.9,45.5),(.8,1.8),(3,4),13,c='#c9d1d7',a=.45)
     def fr(t):
-        near=t>=cut;y=46.4 if near else mix(49.3,47.3,t/cut);c.at(0,y,0);c.pose('idle' if near else 'walk_formal',t,look=(0,6 if near else 0));c.head(h,(0,.012,.155));c.feel('one' if False else ('think' if near else None));drift(C,t)
+        near=t>=cut;y=46.4 if near else mix(49.3,47.3,t/cut);c.at(0,y,0);c.pose('idle' if near else 'walk_formal',t,look=(0,6 if near else 0));c.head(h,(0,-.004,.178));c.feel('one' if False else ('think' if near else None));drift(C,t)
         for o,_,_ in G: o.hide_render=not(near and t<cut+.5)
         for i,(o,x,v) in enumerate(G): o.location.x=x*(1+4*rng(t,cut,cut+.5))
         if near: x=out(rng(t,cut,cut+.35));cam(mix((-.5,41.8,.55),(-.38,44.0,.95),x),mix((0,46.4,1.2),(0,46.4,1.45),x),34,shake=.012,t=t,f=3)
         else: cam((.55,45.55,.16),(-.05,mix(49.3,47.3,t/cut),.36),62,shake=.012,t=t,f=2.8)
     return fr
 def s_what(d):
-    foggy(.2,1.8,1.6);pitch('pitch_old');c=Man('toon-mgr',**COP);h=helmet();k=keeper();edge(0,46.5,200,'#eaf2ff');C=fogcards(8,(-6,6,47.6,50),(.4,2.4),(5,8),14,a=.42)
+    foggy(.2,1.8,1.6);pitch('pitch_old');c=Man('toon-mgr',**COP);h=helmet();h.scale=(1.07,)*3;k=keeper();edge(0,46.5,200,'#eaf2ff');C=fogcards(8,(-6,6,47.6,50),(.4,2.4),(5,8),14,a=.42)
     def fr(t):
-        c.at(-.05,46.5,-12).pose('talk',t+.4,look=(0,10),lean=6);c.head(h,(0,.012,.155));talk(c,t,t<1.62,'up');k.at(.78,45.15,178).pose('idle',t);drift(C,t);x=ease(t/d);cam(mix((.30,43.7,1.62),(.24,43.95,1.62),x),(.02,46.5,1.52),34,shake=.012,t=t,focus=(-.05,46.4,1.6),f=2.8)
+        c.at(-.05,46.5,-12).pose('talk',t+.4,look=(0,10),lean=6);c.head(h,(0,-.004,.178));talk(c,t,t<1.62,'up');k.at(.78,45.15,178).pose('idle',t);drift(C,t);x=ease(t/d);cam(mix((.30,43.7,1.62),(.24,43.95,1.62),x),(.02,46.5,1.52),34,shake=.012,t=t,focus=(-.05,46.4,1.6),f=2.8)
     return fr
 def s_watch(d):
     kib.FOG[0]=None;sky('#6fd0ee','#1590c8',1.);cyc('#1ba3d6').location=(0,2.2,-2.6);c=mat('#c7a24a',.28,1,key='gold');w=mat('#f7f3e6',.6,key='dial');bk=mat('#15171c',.5,key='ink');r=D.objects.new('w',None);kib.S.collection.objects.link(r);cyl(1.,.16,c,(0,.04,0),(90,0,0),parent=r,seg=64);cyl(.9,.02,w,(0,-.05,0),(90,0,0),parent=r,seg=64);tube([(math.cos(a/40*6.2832)*.95,-.06,math.sin(a/40*6.2832)*.95) for a in range(40)],.055,c,True).parent=r;cyl(.09,.22,c,(0,.04,1.1),parent=r);tube([(math.cos(a/30*6.2832)*.17,.04,1.32+math.sin(a/30*6.2832)*.17) for a in range(30)],.035,c,True).parent=r

@@ -1,0 +1,136 @@
+{
+ "code": "050",
+ "slug": "bigball",
+ "title": "The Ball That Grows",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "IT KEEPS",
+  "GROWING"
+ ],
+ "caption": "who's heading that #football #whatif #footballtiktok",
+ "lines": [
+  [
+   "l1",
+   "What if the ball got five centimetres bigger, every minute?"
+  ],
+  [
+   "l2",
+   "Kick-off. It's normal."
+  ],
+  [
+   "l3",
+   "Ten minutes. It's up to your knees."
+  ],
+  [
+   "l4",
+   "Twenty minutes. Nobody's heading it any more."
+  ],
+  [
+   "l5",
+   "Thirty minutes. It's as tall as the striker."
+  ],
+  [
+   "l6",
+   "You can't kick it now. You can only push."
+  ],
+  [
+   "l7",
+   "Forty-five minutes. It's taller than the goal."
+  ],
+  [
+   "l8",
+   "So nobody can ever score again. And it's only half-time."
+  ]
+ ],
+ "sounds": [
+  {
+   "f": "02-working-it-out",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -28,
+   "duck": 4,
+   "in": 0.1,
+   "out": 0.6
+  },
+  {
+   "f": "crowd_hum",
+   "at": 0,
+   "to": "giant",
+   "lufs": -31,
+   "duck": 4,
+   "in": 0.05,
+   "out": 0.1
+  },
+  {
+   "f": "crowd_hum",
+   "at": "zero",
+   "to": "end",
+   "loop": true,
+   "lufs": -33,
+   "duck": 4,
+   "in": 0.1,
+   "out": 0.5
+  },
+  {
+   "f": "run_grass",
+   "at": "giant",
+   "to": "giant",
+   "lufs": -23,
+   "duck": 2,
+   "out": 0.1
+  },
+  {
+   "f": "kick_ball",
+   "at": "header",
+   "off": 0.32,
+   "lufs": -17,
+   "duck": 0
+  },
+  {
+   "f": "gasp_crowd",
+   "at": "header",
+   "off": 0.4,
+   "lufs": -27,
+   "duck": 3
+  },
+  {
+   "f": "kick_ball",
+   "at": "kick",
+   "off": 0.42,
+   "lufs": -16,
+   "duck": 0
+  },
+  {
+   "f": "steps_grass",
+   "at": "push",
+   "to": "push",
+   "lufs": -25,
+   "duck": 2,
+   "out": 0.1
+  },
+  {
+   "f": "gasp_crowd",
+   "at": "goal",
+   "off": 0.3,
+   "lufs": -27,
+   "duck": 3
+  },
+  {
+   "f": "post_clang",
+   "at": "stuck",
+   "off": 0.05,
+   "peak": -12,
+   "duck": 0
+  }
+ ],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

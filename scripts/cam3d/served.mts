@@ -12,6 +12,9 @@ import { tiltFor } from "../../lib/star/cameraTilt";
 import { EVEN_KINDS } from "../../lib/star/kindMix";
 import type { Frame2D } from "../../lib/star/style3d/match2dCam";
 import type { BcFigure } from "../../lib/star/style3d/broadcastCam";
+import type { CamChance } from "../../lib/star/style3d/gameCam";
+import { standBackFor, DEFAULT_PENALTY_RUNUP, DEFAULT_FREE_KICK_RUNUP } from "../../lib/star/runupStyles";
+import { drawnTakerAt } from "../../lib/star/kickFoot";
 
 /** Every kind a match serves: the open-play mix (volley and header are off) and the set pieces. */
 export const SERVED_KINDS: string[] = [...EVEN_KINDS, "corner", "free_kick", "penalty"];
@@ -54,6 +57,17 @@ export function cleanServed(kind: string, n: number, W = 372, H = 704): (Served 
     if (c.faults.length === 0 && c.sc.kind === kind) out.push({ ...c, seed });
   }
   return out;
+}
+
+/** A served chance as the 3D match's game camera sees it (gameCam.ts), in a `W` x `H` picture; you stood back for a penalty or free kick as the match stands you. */
+export function camChanceOf(c: Served, W = c.f.W, H = c.f.H): CamChance {
+  const men = c.figs.filter((g) => Math.abs(g.x) < 200).map((g) => ({ sid: g.sid, x: g.x, y: g.y, team: g.team as string }));
+  if (hasRunup(c.sc.kind)) {
+    const p = standBackFor(c.sc.kind === "penalty" ? DEFAULT_PENALTY_RUNUP : DEFAULT_FREE_KICK_RUNUP, c.sc.ball, c.sc.player, c.f.viewport);
+    const at = drawnTakerAt(c.sc.ball, p, 1).at, you = men.find((g) => g.sid === "you");
+    if (you) { you.x = at.x; you.y = at.y; }
+  }
+  return { kind: c.sc.kind, ball: { x: c.sc.ball.x, y: c.sc.ball.y }, men, keeper: { x: c.keeper.x, y: c.keeper.y }, foot: 1, W, H, dragPx: 0.198 * c.f.W };
 }
 
 if (process.argv[1]?.includes("served")) {

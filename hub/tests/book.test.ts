@@ -1,6 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
 import { beforeEach, describe, expect, it } from "vitest";
-import { BOOK, Book, type BookArgs, type BookName, type BookResult } from "../worker/core/book";
+import { BOOK, Book, placeOf, type BookArgs, type BookName, type BookResult } from "../worker/core/book";
 import type { Db } from "../worker/core/db";
 import { readArgs } from "../worker/core/kit";
 import { seal, ticket, readTicket, unseal, passwordHash, passwordRight } from "../worker/lib/secret";
@@ -20,6 +20,20 @@ describe("signing in", () => {
   it("slows down guessing, then lets the right person in later", () => {
     for (let i = 0; i < 8; i++) expect(() => b.signIn({ login: "harry", password: `guess number ${i}`, from: "6.6.6.6", device: "?" })).toThrow("don't match");
     expect(() => b.signIn({ login: "harry", password: PW, from: "6.6.6.6", device: "?" })).toThrow("Too many"); expect(b.signIn({ login: "harry", password: PW, from: "1.1.1.1", device: "Mac" })).toBeTruthy(); now += 16 * 60_000; expect(b.signIn({ login: "harry", password: PW, from: "6.6.6.6", device: "?" })).toBeTruthy();
+  });
+  it("a stranger guessing from many places can't shut a person out of their own home, nor wear the hub out", () => {
+    const wrong = (login: string, from: string) => { try { b.signIn({ login, password: "wrong wrong wrong", from, device: "?" }); } catch (e) { return (e as Error).message; } }, right = (from: string) => b.signIn({ login: "mikey", password: PW, from, device: "Mac" });
+    /** Every guess costs real work, so the count starts just under its limit. */ const almost = (key: string, n: number) => b.db.run("INSERT OR REPLACE INTO tries (key,n,first) VALUES (?,?,?)", key, n, now);
+    right("9.9.9.9"); almost("in:mikey", 39); wrong("mikey", "10.0.0.1"); expect(() => right("8.8.8.8")).toThrow("Too many"); expect(right("9.9.9.9")).toBeTruthy();
+    // Made-up names from ever more places: after 300 a stranger's guess isn't even worked out any more, and nothing more is written down. The home still opens.
+    almost("in", 299); expect(wrong("name1", "10.1.0.1")).toMatch("don't match"); const rows = () => b.db.all("SELECT 1 FROM tries").length, was = rows(); expect(wrong("name2", "10.1.0.2")).toMatch("Too many"); expect(() => right("8.8.8.8")).toThrow("Too many"); expect(rows()).toBe(was); expect(right("9.9.9.9")).toBeTruthy();
+    now += 76 * 60_000; expect(right("8.8.8.8")).toBeTruthy(); expect(b.db.all<{ key: string }>("SELECT key FROM tries ORDER BY key").map((r) => r.key)).toEqual(["known:mikey:8.8.8.8", "known:mikey:9.9.9.9"]);
+  });
+  it("the first sign-in, through a private link, is a place it knows from then on", () => { const { token } = as(H, "people.invite", { space: kib, name: "Sam" }); b.acceptInvite(token, { login: "sam", password: PW, device: "x", from: "7.7.7.7" }); b.db.run("INSERT INTO tries (key,n,first,until) VALUES ('in:sam',40,?,?)", now, now + 900_000); expect(() => b.signIn({ login: "sam", password: PW, from: "8.8.8.8", device: "Mac" })).toThrow("Too many"); expect(b.signIn({ login: "sam", password: PW, from: "7.7.7.7", device: "Mac" })).toBeTruthy(); });
+  it("counts one IPv6 home as one place, and never keeps an endless name", () => {
+    expect(["2001:db8::1", "2001:0DB8:0:0:1:2:3:4", "2001:db8:0:0:ffff::9"].map(placeOf)).toEqual(Array(3).fill("2001:db8:0:0")); expect(placeOf("2001:db8:0:1::1")).not.toBe(placeOf("2001:db8::1")); expect(["1.2.3.4", "::ffff:1.2.3.4", "here"].map(placeOf)).toEqual(["1.2.3.4", "::ffff:1.2.3.4", "here"]);
+    const go = (n: number, login = "harry") => () => b.signIn({ login, password: "wrong wrong wrong", from: `2001:db8::${n.toString(16)}`, device: "?" }); for (let i = 1; i <= 8; i++) expect(go(i)).toThrow("don't match"); expect(go(9)).toThrow("Too many");
+    expect(go(10, "x".repeat(1_000_000))).toThrow("don't match"); expect(Math.max(...b.db.all<{ n: number }>("SELECT length(key) n FROM tries").map((r) => r.n))).toBeLessThan(80);
   });
   it("ends after half a year without a visit, and at once when signed out", () => { b.signOut(M); expect(b.me(M)).toBeNull(); now += 170 * 86_400_000; expect(b.me(H)).toBeTruthy(); now += 170 * 86_400_000; expect(b.me(H)).toBeTruthy(); now += 181 * 86_400_000; expect(b.me(H)).toBeNull(); });
   it("a new password signs out every other device", () => {
@@ -48,6 +62,10 @@ describe("keys", () => {
   it("never do more than the person, and can't say yes unless told so", () => {
     const { key } = as(H, "keys.create", { space: kib, label: "Harry's Claude", kind: "claude" }); expect(b.enterKey(key)?.actor).toMatchObject({ role: "member", canApprove: false, via: "claude", label: "Harry's Claude" }); expect(b.enterKey(key)?.space.id).toBe(kib);
     const yes = as(H, "keys.create", { space: kib, label: "Trusted", kind: "bot", mayApprove: true }); expect(b.enterKey(yes.key)?.actor.canApprove).toBe(true); as(H, "people.set", { space: kib, personId: mikey, role: "member", canApprove: false }); expect(() => as(M, "keys.create", { space: kib, label: "x", kind: "bot", mayApprove: true })).toThrow("can't approve");
+  });
+  it("have a job, and only a job with posts can pass on a yes", () => {
+    const mk = (job: "maker" | "social" | "button", mayApprove = false) => as(H, "keys.create", { space: kib, label: job, kind: "bot", job, mayApprove }); expect(b.enterKey(mk("maker").key)?.actor.only).toContain("doc.save"); expect(b.enterKey(mk("maker").key)?.actor.only).not.toContain("post.prepare"); expect(() => mk("maker", true)).toThrow("no posts to say yes to");
+    expect(b.enterKey(mk("social", true).key)?.actor).toMatchObject({ canApprove: true }); expect(b.enterKey(mk("button").key)?.actor.only).toContain("look"); expect(as(H, "keys.list", { space: kib }).map((k) => k.job).sort()).toEqual(["maker", "maker", "scout", "social"]);
   });
   it("a browser button can only save to the swipe file", () => { const { key } = as(H, "keys.create", { space: kib, label: "Chrome", kind: "browser", mayApprove: true }); const a = b.enterKey(key)!.actor; expect(a.only).toContain("swipe.save"); expect(a.only).not.toContain("post.prepare"); expect(a.canApprove).toBe(false); });
   it("stop at once when switched off, and are not kept in readable form", () => { const { key } = as(M, "keys.create", { space: kib, label: "x", kind: "claude" }); expect(JSON.stringify(b.db.all("SELECT * FROM keys"))).not.toContain(key.slice(4)); const id = as(M, "keys.list", { space: kib })[0]!.id; expect(as(H, "keys.list", { space: kib })).toHaveLength(1); as(H, "keys.revoke", { id }); expect(b.enterKey(key)).toBeNull(); });

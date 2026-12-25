@@ -139,6 +139,7 @@ function migrateV2(o: Record<string, unknown>): Partial<LifeState> {
     const msw = Object.fromEntries(Object.entries(obj(o.msw)).filter(([k, x]) => /^[a-z]{2}$/.test(k) && typeof x === "number" && Number.isFinite(x))) as Record<string, number>;
     if (Object.keys(msw).length) out.msw = msw;
   }
+  if (typeof o.off === "number" && Number.isFinite(o.off)) out.off = o.off;
   if (Array.isArray(o.ech)) {
     const ech = o.ech.filter((e): e is [number, string, string, string] => Array.isArray(e) && e.length === 4 && typeof e[0] === "number" && str(e[1]) && str(e[2]) && str(e[3])).slice(0, MAX_ECHOES);
     if (ech.length) out.ech = ech.map((e) => [e[0], e[1], e[2], e[3]]);

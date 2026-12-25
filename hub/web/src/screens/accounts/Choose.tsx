@@ -1,0 +1,46 @@
+/** The platform let us in and there was more than one account there: which ones belong in this profile? */
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { PLATFORM, type Platform } from "../../../../shared/lists";
+import { Answer, Button, Check, Dialog, Pick, toast, useAccounts } from "../../kit";
+import { call, HubError, saying } from "../../lib/api";
+import { refresh } from "../../lib/hub";
+import { useSpace } from "../../lib/me";
+import { many, short } from "../../lib/words";
+import css from "./accounts.module.css";
+import { Face, GroupPick } from "./parts";
+
+interface Found { platform: Platform; externalId: string; name: string; handle?: string | null; url?: string | null; pictureUrl?: string | null; followers?: number | null; /** Why it can't be connected. */ stop?: string | null; already: string | null }
+interface Listed { account: string | null; group: string | null; found: Found[] }
+const NEW = "\u0000new", plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+export function Choose({ id, onClose, onJoined }: { id: string; onClose: () => void; onJoined: (ids: string[]) => void }) {
+  const { id: space, name } = useSpace(), q = useQuery<Listed, HubError>({ queryKey: ["found", id], queryFn: async () => (await call<Listed>(`/connect/found?${new URLSearchParams({ space, id })}`)).value, staleTime: Infinity, retry: 1 });
+  if (!q.data) return <Dialog wide title="Which ones?" onClose={onClose}><Answer of={q}>{() => null}</Answer></Dialog>;
+  return <List key={id} id={id} listed={q.data} space={space} spaceName={name} onClose={onClose} onJoined={onJoined} />;
+}
+
+function List({ id, listed, space, spaceName, onClose, onJoined }: { id: string; listed: Listed; space: string; spaceName: string; onClose: () => void; onJoined: (ids: string[]) => void }) {
+  const { accounts, q } = useAccounts(), card = listed.account ? accounts.find((a) => a.id === listed.account) ?? null : null, one = !!listed.account;
+  /** Cards of this platform that nothing is connected to yet. */
+  const cards = (f: Found) => accounts.filter((a) => a.platform === f.platform && !a.externalId && a.how !== "hand"), key = (f: Found) => `${f.platform}/${f.externalId}`, alike = (f: Found) => cards(f).find((a) => [a.name, a.handle].some((x) => x && [f.name, f.handle].some((y) => y && plain(x) === plain(y))))?.id ?? null;
+  const [on, setOn] = useState<Set<string>>(() => new Set()), [to, setTo] = useState<Record<string, string>>({}), [group, setGroup] = useState<string | null>(listed.group), [busy, setBusy] = useState(false), [why, setWhy] = useState<string | null>(null);
+  const inGroup = group ?? q.data?.groups[0]?.id ?? null, found = [...listed.found].sort((a, b) => Number(!!a.stop) - Number(!!b.stop) || a.name.localeCompare(b.name)), picks = found.filter((f) => on.has(key(f)) && !f.stop), places = (f: Found) => to[key(f)] ?? alike(f) ?? NEW, fresh = !one && picks.some((f) => !f.already && places(f) === NEW);
+  const tick = (f: Found, v: boolean) => { setWhy(null); setOn((s) => { const n = new Set(one ? [] : s); if (v) n.add(key(f)); else n.delete(key(f)); return n; }); };
+  const twice = picks.map(places).filter((v, i, all) => v !== NEW && !picks[i]!.already && all.indexOf(v) !== i)[0];
+  const send = async () => {
+    if (!picks.length) { setWhy(one ? "Pick one." : "Tick at least one."); return; } if (!one && twice) { setWhy(`Two of these are going to ${accounts.find((a) => a.id === twice)?.name}. Give each its own place.`); return; }
+    setBusy(true); try { const { value } = await call<{ joined: string[] }>("/connect/pick", { space, id, picks: picks.map((f) => ({ platform: f.platform, externalId: f.externalId, ...(one ? { accountId: listed.account } : f.already ? {} : places(f) === NEW ? { groupId: inGroup } : { accountId: places(f) }) })) }); refresh(space, ["accounts", "posts"]); toast(value.joined.length === 1 ? "Connected" : `${value.joined.length} accounts connected`); onJoined(value.joined); } catch (e) { setWhy(saying(e)); setBusy(false); }
+  };
+  return (
+    <Dialog wide title={one ? `Which one is ${card?.name ?? "it"}?` : `Which ones belong in ${spaceName}?`} onClose={onClose} foot={<>{why && <span role="alert" className={css.why}>{why}</span>}<Button onClick={onClose}>Cancel</Button><Button go busy={busy} onClick={() => void send()}>{picks.length > 1 ? `Connect ${picks.length} accounts` : "Connect it"}</Button></>}>
+      <ul className={css.found}>{found.map((f) => { const k = key(f), mine = cards(f); return (
+        <li key={k}>
+          <Check checked={on.has(k)} disabled={!!f.stop} onChecked={(v) => tick(f, v)} label={f.name} /><Face platform={f.platform} picture={f.pictureUrl} />
+          <div onClick={() => { if (!f.stop) tick(f, !on.has(k)); }}><b>{f.name}</b><small>{[PLATFORM[f.platform].name, f.handle !== f.name && f.handle, f.followers != null && many(f.followers, "follower").replace(/^[\d,]+/, short(f.followers))].filter(Boolean).join(" · ")}</small>{f.stop ? <small className={css.bad}>{f.stop}</small> : f.already ? <small>Already here. Tick it to connect it again.</small> : null}</div>
+          {on.has(k) && !one && !f.already && mine.length > 0 && <Pick aria-label={`Where ${f.name} goes`} value={places(f)} onValue={(v) => setTo({ ...to, [k]: v ?? NEW })} options={[...mine.map((a) => ({ value: a.id, label: `It is ${a.name}` })).sort((a, b) => a.label.localeCompare(b.label)), { value: NEW, label: "Add it as a new account" }]} />}
+        </li>); })}</ul>
+      {fresh && <label className={css.into}><span>New ones go in</span><GroupPick value={inGroup} onValue={setGroup} /></label>}
+    </Dialog>
+  );
+}
