@@ -58,6 +58,30 @@ describe("a post that goes out", () => {
     const a = await begin(), p = s.post({ accounts: [a], options: { visibility: "unlisted" } }); await s.to(AT - 1); expect(mine()[0]!.status).toMatchObject({ privacyStatus: "private", publishAt: null }); expect(s.went).toEqual([]); await s.to(AT + MIN); expect(publicly()).toEqual([[AT, "unlisted", "change"]]); expect(p.t()).toMatchObject({ state: "done", doneAt: AT });
     const q = s.post({ accounts: [a], title: "Another one", options: { visibility: "private" }, when: { day: "2026-12-28", time: "20:00" } }); await s.to(AT + 2 * HOUR + MIN); expect(s.went.length).toBe(1); expect(q.t()).toMatchObject({ state: "done", doneAt: AT + 2 * HOUR });
   });
+  describe("the yes is gone, and YouTube says something odd", () => {
+    const sam = (p: ReturnType<Stage["post"]>) => s.w.as(helper, "post.words", { targetId: p.t().id, words: { caption: "Sam's words." } });
+    it("changed a second after it went out, while YouTube still says that it is private, broken or not there: it stays out, and the hub knows in the end", async () => {
+      for (const wrong of ["private", "gone", "failed"]) for (const denies of [2 * MIN, 14 * MIN]) {
+        const what = `${wrong} for ${denies / MIN} minutes`, a = await begin(), p = s.post({ accounts: [a] }); await s.to(AT - MIN); s.how.google = { denies, wrong }; await s.to(AT + SEC); sam(p); expect(p.get().state, what).toBe("draft"); await s.to(AT + denies + 2 * MIN);
+        expect(publicly(), what).toEqual([[AT, "public", "timer"]]); expect(mine()[0]!.status.privacyStatus, what).toBe("public"); expect(p.t(), what).toMatchObject({ state: "done", doneAt: AT, step: null }); expect(s.told(), what).toEqual([]); expect(s.told("post_out").at(-1)!.text, what).toMatch(/ on KnowItBall\. It was out already, the way it was before the last change here\.$/);
+      }
+    });
+    it("from the first look after its time nobody can change it, also when YouTube says that there is no such video", async () => { for (const wrong of ["private", "gone"]) { const a = await begin(), p = s.post({ accounts: [a] }); await s.to(AT - MIN); s.how.google = { denies: 5 * MIN, wrong }; await s.to(AT + 25 * SEC); expect(() => sam(p), wrong).toThrow("going out right now"); await s.to(AT + 10 * MIN); once(AT)(p, wrong); } });
+    it("YouTube is late, and its time is still on it when the yes goes: it comes off at once", async () => { const a = await begin(), p = s.post({ accounts: [a] }); await s.to(AT - MIN); s.how.google = { laggy: 3 * MIN }; await s.to(AT + SEC); sam(p); await s.to(AT + HOUR); expect(publicly()).toEqual([]); expect(mine()[0]!.status).toMatchObject({ privacyStatus: "private", publishAt: null }); expect(p.get().state).toBe("draft"); expect(s.told()).toEqual([]); });
+    it("for five minutes there is no such video, whatever the hub asks: it isn't forgotten, and the time comes off as soon as it is there again", async () => {
+      for (const act of ["words", "cancel"]) for (const before of [HOUR, 12 * MIN]) {
+        const what = `${act} ${before / MIN} minutes before`, a = await begin(), p = s.post({ accounts: [a] }); await s.to(AT - before); s.how.google = { blank: true }; if (act === "words") sam(p); else s.w.as(helper, "post.cancel", { id: p.id }); await s.to(AT - before + 5 * MIN); s.how.google = {}; await s.to(AT + HOUR);
+        expect(publicly(), what).toEqual([]); if (act === "words") expect(mine()[0]!.status, what).toMatchObject({ privacyStatus: "private", publishAt: null }); else expect(mine(), what).toEqual([]);
+        // Far from its time nobody is bothered with it. Close to it they hear it, and also that it is all right.
+        if (before === HOUR) expect(s.told(), what).toEqual([]); else expect(s.told().map((e) => e.text), what).toEqual([expect.stringMatching(/still has it set for 18:00 and the hub can't change that \(YouTube doesn't show it\)/), expect.stringMatching(/YouTube answered\. .*nothing went out\.$/)]);
+      }
+    });
+    it("somebody did delete it there: after a quarter of an hour the hub lets go of it, without a word, and a new yes puts it up again", async () => {
+      const a = await begin(), p = s.post({ accounts: [a] }); await s.to(AT - 2 * HOUR); delete s.google.videos[mine()[0]!.id]; sam(p); await s.to(AT - 2 * HOUR + 14 * MIN); expect(p.t().step).toHaveProperty("id"); await s.to(AT - 2 * HOUR + 17 * MIN); expect(p.t().step?.id).toBeUndefined(); expect(s.told()).toEqual([]);
+      s.w.as(harry, "post.approve", { id: p.id }); await s.to(AT + 10 * MIN); expect(publicly()).toEqual([[AT, "public", "timer"]]); expect(p.t().state).toBe("done");
+      const b = await begin(), q = s.post({ accounts: [b] }); await s.to(AT - 2 * HOUR); delete s.google.videos[mine()[0]!.id]; s.w.as(helper, "post.cancel", { id: q.id }); await s.to(AT + HOUR); expect(s.told()).toEqual([]); expect(q.t().step).toBe(null); expect(s.w.jobs().filter((j) => j.kind === "post.tidy")).toEqual([]);
+    });
+  });
   it("into a playlist, once", async () => { const a = await begin(), p = s.post({ accounts: [a], options: { playlist: "PLpretendShorts00000001" } }); await s.to(AT + MIN); expect(s.google.playlists.PLpretendShorts00000001.items.map((i: { videoId: string }) => i.videoId)).toEqual([p.t().externalId]); });
 });
 
@@ -106,9 +130,27 @@ describe("when it isn't that easy", () => {
     const a = await begin(), p = s.post({ accounts: [a] }); s.how.google = { revoked: true }; await s.to(AT - 2 * HOUR); expect(account()).toMatchObject({ state: "lost", stateNote: "Google signed the hub out of KnowItBall. Connect it again." }); expect(p.t()).toMatchObject({ state: "waiting", error: "Google signed the hub out of KnowItBall. Connect it again." }); expect(s.told("account_lost").length).toBe(1);
     s.how.google = {}; await s.join(google); await s.to(AT + MIN); once(AT)(p, "connected again"); expect(account().state).toBe("ok");
   });
-  it("the sign-in dies when YouTube has the video already: it goes out by itself, and the hub finds it later", async () => {
-    const a = await begin(), p = s.post({ accounts: [a] }); await s.to(AT - HOUR); s.how.google = { revoked: true }; await s.to(AT + HOUR); expect(publicly()).toEqual([[AT, "public", "timer"]]); expect(p.t()).toMatchObject({ state: "ready", error: "Google signed the hub out of KnowItBall. Connect it again. YouTube has it already, so it may still go out by itself." });
+  it("the sign-in dies when YouTube has the video already, and its public list doesn't answer either: it goes out by itself, and the hub finds it later", async () => {
+    const a = await begin(), p = s.post({ accounts: [a] }); await s.to(AT - HOUR); s.how.google = { revoked: true }; s.how.links = { fail: "youtube" }; await s.to(AT + HOUR); expect(publicly()).toEqual([[AT, "public", "timer"]]); expect(p.t()).toMatchObject({ state: "ready", error: "Google signed the hub out of KnowItBall. Connect it again. YouTube has it already, so it may still go out by itself." });
     s.how.google = {}; await s.join(google); await s.to(AT + 2 * HOUR); once(AT)(p, "found later"); expect(p.t().doneAt).toBe(AT);
+  });
+  it("the sign-in dies when YouTube has the video already, and nobody connects it again: the hub sees on YouTube's public list that it is out", async () => {
+    const a = await begin(), p = s.post({ accounts: [a] }); await s.to(AT - HOUR); const id = mine()[0]!.id; s.how.google = { revoked: true }; await s.to(AT + 15 * MIN); once(AT)(p, "on the public list"); expect(p.t().doneAt).toBe(AT);
+    const rows = () => s.w.in((c) => c.t.published.where("externalId=?", id)); expect(rows()).toMatchObject([{ targetId: p.t().id, source: "hub", videoId: p.v.id, at: AT }]); expect(s.told("post_out").length).toBe(1);
+    // Its views come from there too. Connected again a day later, the same row goes on.
+    s.w.as(harry, "account.sync", { id: a.id }); await s.to(AT + 6 * HOUR, true); expect(account().state).toBe("lost"); expect(rows().length).toBe(1); expect(rows()[0]!.views).toBeGreaterThan(0); s.how.google = {}; await s.join(google); await s.to(AT + DAY, true); expect(rows().length).toBe(1); expect(s.went.length).toBe(1);
+  });
+  it("the sign-in dies at the moment the hub puts it out itself, and the answer is lost: the public list says that it is out, also when it only says so after a while", async () => {
+    for (const wait of [0, 40 * MIN]) {
+      const a = await begin(), p = s.post({ accounts: [a] }); await s.to(AT - 3 * HOUR + MIN); expect(mine()[0]!.status.publishAt).toBe(AT); s.w.db.run("UPDATE targets SET step=json_set(step,'$.own',json('true')) WHERE id=?", p.t().id); s.w.in((c) => c.job("post.step", p.t().id)); await s.to(AT - 1); s.how.next = [{ match: "^PUT www.googleapis.com/youtube/v3/videos", do: "cut-after" }]; if (wait) s.how.links = { fail: "youtube" };
+      await s.to(AT + SEC); expect(s.how.next).toEqual([]); expect(publicly()).toEqual([[AT, "public", "change"]]); s.how.google = { revoked: true }; await s.to(AT + 5 * MIN); if (wait) expect(p.t()).toMatchObject({ state: "sending", error: expect.stringMatching(/Connect it again/) }); s.how.links = {}; await s.to(AT + 5 * MIN + wait); once(AT)(p, `${wait}`); expect(p.t().doneAt).toBe(AT);
+    }
+  });
+  it("moved after the sign-in died: it goes out at its old time and people hear it. The public list never takes that one for a post that is done, or for one that somebody made by hand", async () => {
+    const a = await begin(), p = s.post({ accounts: [a] }); await s.to(AT - HOUR); const id = mine()[0]!.id; s.how.google = { revoked: true }; await s.to(AT - 30 * MIN); s.w.as(harry, "post.move", { id: p.id, day: "2026-12-31", time: "12:00" }); await s.to(AT + HOUR); s.w.as(harry, "account.sync", { id: a.id }); await s.to(AT + 5 * HOUR, true);
+    expect(publicly()).toEqual([[AT, "public", "timer"]]); expect(s.told("post_failed").map((e) => e.text).join("\n")).toMatch(/take the time off on YouTube yourself|should not have gone out/); expect(p.t()).toMatchObject({ doneAt: null, step: { id } }); expect(p.t().state).not.toBe("failed"); expect(s.w.in((c) => c.t.published.where("externalId=?", id))).toEqual([]);
+    // The rest of the channel is read all the same.
+    expect(s.w.in((c) => c.t.published.where("accountId=? AND source='found'", a.id)).length).toBeGreaterThan(3);
   });
   it("the hub was away: an hour late it still goes out, four hours late it asks, and what YouTube had already is on time", async () => {
     const a = await begin(), p = s.post({ accounts: [a] }); s.w.clock.now = AT + HOUR; await s.to(AT + HOUR + 5 * MIN); once(AT + HOUR, 3 * MIN)(p, "an hour late");
@@ -189,6 +231,7 @@ describe("anything at any moment: never without a yes, never early, never twice"
     const denies = seed % 3 === 0, of = <V>(l: V[], n: number) => l[Math.floor(seed / n) % l.length]!; if (denies) Object.assign(s.how.google, { denies: of([2, 5, 9, 14], 3) * MIN, wrong: of([undefined, "gone", "failed"], 12), again: of([undefined, "no", "gone"], 36) });
     const p = s.post({ accounts: [a], file: { size: one(90_000, 700_000, 1_300_000) }, options: one<T.PostOptions>({}, {}, { ai: true }, { notify: false }, { playlist: "PLpretendShorts00000001" }) }); what.push(JSON.stringify(s.how.google));
     /** Which time had a yes, from when on. */ const yes: { from: number; at: number | null }[] = [], keep = () => { const q = p.get(); yes.push({ from: s.w.clock.now, at: q.state === "approved" || q.state === "sending" ? q.at : null }); what.push(`${new Date(s.w.clock.now).toISOString()} ${q.state} ${q.at && new Date(q.at).toISOString()}`); }; keep();
+    /** When another version was picked last. */ let other = -Infinity;
     const clock = (ms: number) => { const d = new Date(Math.ceil(ms / MIN) * MIN).toISOString(); return { day: d.slice(0, 10), time: d.slice(11, 16) }; };
     for (let i = 0, n = 2 + upTo(6); i < n; i++) {
       const q = p.get(); if (q.state === "done" || q.state === "cancelled") break; const now = s.w.clock.now; if (rnd() < 0.6) { const t = { at: 1 + upTo(9), how: one(...HOWS) }; s.trouble(t); what.push(`trouble ${t.how} ${t.at}`); }
@@ -196,22 +239,27 @@ describe("anything at any moment: never without a yes, never early, never twice"
       const act = one("move", "move", "words", "sam", "version", "cover", "cancel", "yes", "yes", "soon"), at = s.w.clock.now, may = (f: () => unknown) => { try { f(); return true; } catch (e) { if (!(e instanceof Oops)) throw e; what.push(`no: ${e.message}`); return false; } }; what.push(act);
       if (act === "move") may(() => s.w.as(harry, "post.move", { id: p.id, ...clock(at + 4 * MIN + upTo(30 * HOUR)) })); else if (act === "soon") may(() => s.w.as(harry, "post.move", { id: p.id, ...clock(at + upTo(4 * MIN)) }));
       else if (act === "words") may(() => s.w.as(harry, "post.words", { targetId: t.id, words: { caption: `Words ${i}.` } })); else if (act === "sam") may(() => s.w.as(helper, "post.words", { targetId: t.id, words: { caption: `Sam ${i}.` } }));
-      else if (act === "version") may(() => { const ver = s.version(p.v.id, { size: 80_000 + i }); s.w.as(harry, "post.version", { id: p.id, versionId: ver.id }); p.ver = ver; }); else if (act === "cover") may(() => { p.cover = s.picture(p.v.id, `cover${i}.jpg`); });
+      else if (act === "version") may(() => { const ver = s.version(p.v.id, { size: 80_000 + i }); s.w.as(harry, "post.version", { id: p.id, versionId: ver.id }); p.ver = ver; other = at; }); else if (act === "cover") may(() => { p.cover = s.picture(p.v.id, `cover${i}.jpg`); });
       else if (act === "cancel") may(() => s.w.as(helper, "post.cancel", { id: p.id })); else if (r.state === "draft") may(() => s.w.as(harry, "post.approve", { id: p.id, ...(r.at == null || r.at < at ? clock(at + 5 * MIN + upTo(5 * HOUR)) : {}) })); else if (t.state === "failed") may(() => s.w.as(harry, "post.retry", { targetId: t.id, seen: r.print, ...clock(at + 5 * MIN) }));
       keep();
     }
     await s.to(Math.max(s.w.clock.now, p.get().at ?? 0) + DAY); const q = p.get(), t = p.t(), out = s.went; what.push(`end: ${q.state} ${t.state} ${t.error}`, JSON.stringify(out), ...s.told().map((e) => e.text));
     expect(out.length, note()).toBeLessThanOrEqual(1); for (const w of out) { const had = [...yes].reverse().find((y) => y.from <= w.at)!; expect(had.at, note()).not.toBe(null); expect(w.at, note()).toBeGreaterThanOrEqual(had.at!); }
+    // A time had to come off just before it, and YouTube didn't answer: people hear that at once, and also that it worked out.
+    const heard = s.told().map((e) => e.text), alarm = heard.filter((x) => / still has it set for /.test(x)), told = heard.filter((x) => !alarm.includes(x) && !/YouTube answered\. .*nothing went out\.$/.test(x)); expect(heard.length - told.length, note()).toBe(2 * alarm.length); if (alarm.length) expect(what.some((x) => x.startsWith("trouble")), note()).toBe(true);
     // Whatever it denied, and whatever people pressed meanwhile: what is out stays, and the hub knows it in the end. Only what was cancelled is made private again. People hear that, and otherwise only that they should look.
     if (denies) {
-      const back = q.state === "cancelled"; for (const w of out) { expect(s.google.deleted.map((d: { id: string }) => d.id), note()).not.toContain(w.videoId); if (back) expect(s.google.videos[w.videoId].status.privacyStatus, note()).toBe("private"); } for (const e of s.told()) expect(e.text, note()).toMatch(back ? / so look on |The hub made it private again\.$/ : / so look on /);
+      const back = q.state === "cancelled"; for (const w of out) { expect(s.google.deleted.map((d: { id: string }) => d.id), note()).not.toContain(w.videoId); if (back) expect(s.google.videos[w.videoId].status.privacyStatus, note()).toBe("private"); } for (const x of told) expect(x, note()).toMatch(back ? / so look on |The hub made it private again\.$/ : / so look on /);
       // Nobody has to press anything: it also finds it when it reads the channel.
-      s.w.as(harry, "account.sync", { id: a.id }); await s.to(s.w.clock.now + 5 * MIN, true); if (out.length && !back) { expect(p.t(), note()).toMatchObject({ state: "done", externalId: out[0]!.videoId, error: null, step: null }); expect(s.w.in((c) => c.t.published.first("externalId=?", out[0]!.videoId)), note()).toMatchObject({ goneAt: null }); } if (q.state !== "draft" && !back) expect(out.length, note()).toBe(1);
+      s.trouble(null); s.w.as(harry, "account.sync", { id: a.id }); await s.to(s.w.clock.now + 5 * MIN, true); if (out.length && !back) { expect(p.t(), note()).toMatchObject({ state: "done", externalId: out[0]!.videoId, error: null, step: null }); expect(s.w.in((c) => c.t.published.first("externalId=?", out[0]!.videoId)), note()).toMatchObject({ goneAt: null }); } if (q.state !== "draft" && !back) expect(out.length, note()).toBe(1);
       expect(s.leaks(), note()).toEqual([]); expect(s.google.oops, note()).toEqual([]); return;
     }
     if (q.state === "cancelled") { expect(out, note()).toEqual([]); expect(mine(), note()).toEqual([]); } else if (q.state === "draft") { expect(out, note()).toEqual([]); for (const v of mine()) expect(v.status, note()).toMatchObject({ privacyStatus: "private", publishAt: null }); }
-    else { expect(q.state, note()).toBe("done"); expect(out.length, note()).toBe(1); expect(mine().length, note()).toBe(1); const v = mine()[0]!; expect(q.versionId, note()).toBe(p.ver.id); expect(v.sha, note()).toBe(shaOf(s.bucket.kept.get(s.w.in((c) => c.t.files.get(p.ver.files[0]!)!.key))!.bytes)); expect(v.snippet.description, note()).toBe(sentText("youtube", "short", t.words).text); expect(t, note()).toMatchObject({ externalId: v.id, step: null }); if (!s.how.google.noCovers) expect(v.cover?.sha, note()).toBe(p.cover!.sha); }
-    expect(s.told(), note()).toEqual([]); expect(s.leaks(), note()).toEqual([]); expect(s.google.oops, note()).toEqual([]);
+    else { expect(q.state, note()).toBe("done"); expect(out.length, note()).toBe(1); expect(mine().length, note()).toBe(1); const v = mine()[0]!; expect(q.versionId, note()).toBe(p.ver.id);
+      // The hub died with another version in its hands, and YouTube was quicker: it is out the way it was before, and people hear that.
+      if (out[0]!.at >= other && out[0]!.at - other < 3 * MIN && /It was out already, the way it was before/.test(s.told("post_out").at(-1)!.text) && what.some((x) => x.startsWith("trouble dies"))) return;
+      expect(v.sha, note()).toBe(shaOf(s.bucket.kept.get(s.w.in((c) => c.t.files.get(p.ver.files[0]!)!.key))!.bytes)); expect(v.snippet.description, note()).toBe(sentText("youtube", "short", t.words).text); expect(t, note()).toMatchObject({ externalId: v.id, step: null }); if (!s.how.google.noCovers) expect(v.cover?.sha, note()).toBe(p.cover!.sha); }
+    expect(told, note()).toEqual([]); expect(s.leaks(), note()).toEqual([]); expect(s.google.oops, note()).toEqual([]);
   }
 });
 

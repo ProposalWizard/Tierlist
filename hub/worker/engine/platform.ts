@@ -47,9 +47,10 @@ export type Next =
 export interface Syncing { e: Engine; account: T.Account; login: Record<string, unknown>; /** Live posts we know on this account, newest first. */ posts: T.Published[]; /** Someone pressed "read the numbers now". */ asked: boolean; /** What the last part of this reading wrote down, when it takes more than one. */ place: Step | null }
 /** What was found while taking something back. Nothing said: it is gone from the platform, or it never was there. */
 export interface Undone {
-  /** It is live, and it stays live: it was still wanted when it went out, or it can't be taken back. */ live?: { externalId: string | null; link: string | null; at?: number };
+  /** It is live, and it stays live: it was still wanted when it went out, or it can't be taken back. */ live?: { externalId: string | null; link: string | null; at?: number; note?: string };
   /** It had gone live without anyone wanting it, and it is private again. */ hidden?: boolean;
-  /** Only from `hold`: what there is now, without a timer. */ step?: Step;
+  /** From `hold`: what there is now, without a timer. */ step?: Step;
+  /** The platform doesn't show it, and one such answer proves nothing. Look again then. `step`: what there is to remember until that. */ again?: number;
 }
 export interface Adapter {
   advance(g: Going): Promise<Next>;
