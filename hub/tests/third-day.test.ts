@@ -49,7 +49,7 @@ describe("what the results always say: the posts themselves", () => {
     for (let i = 0; i < 14; i++) out(i, 1_000 + i * 100, { days: (i % 6) + 1 }); f.r.answers.forget(); const t = list(await say(me, "results", { days: 7 })), s = await say(me, "results", { days: 7, short: true }); expect(t.slice(0, 11).map((l) => /^- ([\d,]+) views/.exec(l)?.[1] ?? l)).toEqual(["2,300", "2,200", "2,100", "2,000", "1,900", "1,800", "1,700", "1,600", "1,500", "1,400", "- and 4 more"]); expect(list(s).at(-1)).toBe("- and 9 more"); expect(list(s)).toHaveLength(6); expect(s.length).toBeLessThan(1_000);
   });
   it("says how many posts nobody has sorted, instead of a job that reads like a finding", async () => {
-    for (let i = 0; i < 9; i++) out(i, 1_000 + i * 10, { account: i % 2 ? f.acc.yt.id : f.acc.tt.id, days: 8 + i }); for (let i = 0; i < 9; i++) out(i, 2_000 + i * 10, { days: 9 + i }); f.r.answers.forget(); for (const o of [{}, { short: true }]) { const t = await say(me, "results", o); expect(t).not.toContain("Say what each post is"); expect(t).toMatch(/None of the 18 posts has a hook, series or audience yet, so kinds of videos can't be compared\./); }
+    for (let i = 0; i < 9; i++) out(i, 1_000 + i * 10, { account: i % 2 ? f.acc.yt.id : f.acc.tt.id, days: 8 + i }); for (let i = 0; i < 9; i++) out(40 + i, 2_000 + i * 10, { days: 9 + i }); f.r.answers.forget(); for (const o of [{}, { short: true }]) { const t = await say(me, "results", o); expect(t).not.toContain("Say what each post is"); expect(t).toMatch(/None of the 18 posts has a hook, series or audience yet, so kinds of videos can't be compared\./); }
     const x = f.r.as(H(), "video.create", { title: "Last To Win: 2006", series: "Last To Win" }); for (let i = 0; i < 4; i++) f.r.as(H(), "published.match", { id: out(20 + i, 9_000, { days: 10 + i }).id, videoId: x.id }); f.r.answers.forget(); const s = await say(me, "results", { short: true }); expect(s).toContain("18 of 22 posts have no hook, series or audience yet, so kinds of videos can't be compared."); expect(s).toMatch(/\nBy series, against normal: Last To Win [\d.]+x \(4\)\./); expect(s).not.toContain("could be luck");
   });
   it("a comparison that can't be made says why, and shows the posts all the same", async () => {
@@ -57,5 +57,22 @@ describe("what the results always say: the posts themselves", () => {
   });
   it("says since when followers were counted, when that is later than the first day asked for", async () => {
     f.r.hub("sync.save", { accountId: f.acc.tt.id, posts: [], days: [{ day: "2026-12-10", followers: 1_140 }, { day: "2026-12-28", followers: 1_200 }] } as never); out(1, 900, { account: f.acc.tt.id }); f.r.answers.forget(); expect(await say(me, "results", {})).toContain("Followers +60, counted since 10 Dec"); expect(await say(me, "results", { short: true })).toContain("Followers +60, counted since 10 Dec."); expect(await say(me, "results", { from: "2026-12-11" })).not.toContain("counted since");
+  });
+});
+
+describe("the number a video gets", () => {
+  it("is the one that was promised elsewhere, when it is still free", async () => {
+    const t = await say(me, "save_video", { title: "Real Madrid 2019 Where Are They Now", code: "218", series: "Where Are They Now" }); expect(t).toMatch(/^Made: short 218 "Real Madrid 2019 Where Are They Now" · /); expect(f.r.as(H(), "video.find", { q: "short 218" }).video).toMatchObject({ num: 218, code: "218", kind: "short" });
+    // The next one without a wish goes on from there, and each format counts for itself.
+    expect(await say(me, "save_video", { title: "No wish" })).toContain('short 219 "No wish"'); expect(await say(grok, "save_video", { title: "Ronaldo, the film", code: "long 25" })).toContain('long 025 "Ronaldo, the film"'); expect(await say(maker, "save_video", { title: "Table", kind: "static", code: 40 })).toContain('static 040 "Table"');
+  });
+  it("is refused when it is taken, with whose it is and the next free one", async () => {
+    await say(me, "save_video", { title: "The first one", code: "218" }); const n = f.r.as(H(), "videos.list", {}).length, t = await no(me, "save_video", { title: "Another idea", code: "#218" }); expect(t).toBe('218 is already "The first one". The next free number is 219.'); expect(f.r.as(H(), "videos.list", {})).toHaveLength(n);
+    // In another format the same number is free.
+    expect(await say(me, "save_video", { title: "Another idea", code: "218", kind: "long" })).toContain('long 218 "Another idea"'); expect(await no(me, "save_video", { title: "X", code: "v18b" })).toBe('A number looks like 218 or "long 25", not "v18b".'); expect(await no(me, "save_video", { title: "X", code: "long 25", kind: "short" })).toBe("code says long and kind says short. Which one is it?");
+  });
+  it("stays when the video changes, also when the chat repeats it", async () => {
+    expect(await say(me, "save_video", { video: "short 1", code: "001", title: "A better title" })).toMatch(/^Changed: .*short 001 "A better title"/); expect(await no(me, "save_video", { video: "short 1", code: "300" })).toContain("A video keeps its number."); await say(me, "save_video", { title: "Long and early", code: "2", kind: "long" });
+    const t = await say(me, "save_video", { video: "short 2", kind: "long", code: "2" }); expect(t).toContain("\nThe number 2 was taken."); expect(t).toMatch(/^Changed: .*long 0\d\d "/);
   });
 });
