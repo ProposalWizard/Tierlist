@@ -28,6 +28,8 @@ export function afterRestore(c: Ctx, day: string) {
       c.event("post_back", { videoId: v.id, postId: p.id, text: `${label(v)}: the hub was brought back from its copy of ${day}, so it needs a new yes` });
     } else { for (const t of left) c.t.targets.patch(t.id, { state: "failed", error: ASK, changedAt: c.now }); settle(c, p.id); }
   }
+  // "Try again" on one that failed or was half way out may be a second time: it takes a new yes.
+  c.db.run("UPDATE posts SET approvedPrint=NULL WHERE state IN ('sending','failed','part')");
   // Logins are never in a copy. An account whose login is still here keeps working.
   for (const a of c.t.accounts.where("archivedAt IS NULL AND state='ok' AND how IN ('own','service') AND NOT EXISTS (SELECT 1 FROM secrets s WHERE s.name='account:'||accounts.id)")) {
     c.t.accounts.patch(a.id, { state: "lost", stateNote: "The hub was brought back from a copy. Join this account again." }); did.accounts++;
