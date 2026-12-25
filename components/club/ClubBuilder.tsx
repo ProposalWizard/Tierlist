@@ -152,7 +152,7 @@ function Goals({ g, s }: { g: Game; s: Shot }) {
 function WhileAway({ g, s }: { g: Game; s: Shot }) {
   const a = s.away!, built = a.done.filter((h): h is Extract<Happening, { what: "built" }> => h.what === "built"), men = a.done.filter((h) => h.what === "trained").length, cleared = a.done.filter((h) => h.what === "cleared").length;
   return <div className="cb-away" role="dialog" aria-label="While you were away"><h2>While you were away</h2><p>{span(a.ms)}</p>
-    {a.visit && <div className="cb-visit"><Kit of={FOES[a.visit.foe].kit} /><div><b>{FOES[a.visit.foe].name} {a.visit.stars ? "got in" : "were seen off"}</b><small>{took(a.visit)}</small></div><button onClick={() => g.watch(a.visit!)}>Watch</button></div>}
+    {a.visit && <div className="cb-visit"><Kit of={FOES[a.visit.foe].kit} /><div><b>{FOES[a.visit.foe].name} {a.visit.stars ? "got in" : "were seen off"}</b><small>{a.visit.stars ? took(a.visit) : <><Coins.tickets s={18} />+1</>}</small></div><button onClick={() => g.watch(a.visit!)}>Watch</button></div>}
     {built.length > 0 && <ul>{built.slice(0, 6).map((h) => <li key={`${h.id}-${h.level}`}><Picture g={g} type={h.type} level={h.level} /><b>{BUILDINGS[h.type].name}</b><small>{h.level === 1 ? "Open" : `Level ${h.level}`}</small></li>)}</ul>}
     {men > 0 && <p>{men} {men === 1 ? "player" : "players"} ready</p>}{cleared > 0 && <p>{cleared} cleared</p>}
     <div className="cb-haul">{a.cash > 0 && <span><Coins.cash s={34} />{num(a.cash)}</span>}{a.talent > 0 && <span><Coins.talent s={34} />{num(a.talent)}</span>}</div>
