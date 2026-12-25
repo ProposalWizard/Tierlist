@@ -4,7 +4,8 @@
  *
  * Each pose is degrees per joint, root joint first ([knuckle, middle, tip]),
  * plus `thumbSwing` (the thumb across the palm towards the fingers).
- * Worked out from close-up stills on /star-people-dev, not guessed.
+ * Worked out from close-up stills on /star-people-dev, not guessed. The thumbs again on 25 Dec 2026, when they
+ * first carried weight (scripts/people3d/toon-hands.mjs): on Style A's one hand, each checked against the fingers.
  *
  * `grip` says where a held thing sits in the hand:
  *   "palm"  the middle of the palm (a cup, a ball, a shirt's shoulder, his hand)
@@ -25,29 +26,29 @@ const DEFS = {
   /** A wave: open and spread, thumb out. */
   wave: { thumb: [-6, -4, 0], index: [0, 2, 2], middle: [0, 2, 2], ring: [2, 4, 3], little: [4, 6, 4], thumbSwing: -24, grip: "palm" },
   /** A closed fist, thumb over the middle fingers. */
-  fist: { thumb: [28, 38, 30], index: [82, 98, 62], middle: [86, 100, 62], ring: [88, 100, 60], little: [90, 98, 58], thumbSwing: 48, grip: "palm" },
+  fist: { thumb: [16, 64, 8], index: [82, 98, 62], middle: [86, 100, 62], ring: [88, 100, 60], little: [90, 98, 58], thumbSwing: 36, grip: "palm" },
   /** Pointing with the index finger. */
-  point: { thumb: [22, 32, 26], index: [2, 3, 2], middle: [84, 100, 62], ring: [88, 100, 60], little: [90, 98, 58], thumbSwing: 40, grip: "palm" },
+  point: { thumb: [16, 60, 12], index: [2, 3, 2], middle: [86, 100, 62], ring: [88, 100, 60], little: [90, 98, 58], thumbSwing: 30, grip: "palm" },
   /** Thumbs up: a fist, thumb straight. */
-  thumbsUp: { thumb: [-8, -6, -2], index: [84, 98, 62], middle: [88, 100, 62], ring: [90, 100, 60], little: [92, 98, 58], thumbSwing: -10, grip: "palm" },
+  thumbsUp: { thumb: [-34, -6, -10], index: [84, 98, 62], middle: [88, 100, 62], ring: [90, 100, 60], little: [92, 98, 58], thumbSwing: -6, grip: "palm" },
   /** Holding a pen to write (tripod): index and thumb pinch, the others tuck under. */
-  pen: { thumb: [10, 5, 5], index: [35, 45, 20], middle: [45, 58, 30], ring: [65, 80, 45], little: [72, 85, 50], thumbSwing: 20, grip: "pinch" },
-  /** Round a cup handle, a trophy's stem, a bottle (≈ 4–5 cm across). */
-  cup: { thumb: [16, 26, 20], index: [46, 52, 32], middle: [50, 56, 34], ring: [52, 58, 34], little: [55, 60, 36], thumbSwing: 42, grip: "palm" },
+  pen: { thumb: [28, 8, 2], index: [35, 45, 20], middle: [45, 58, 30], ring: [65, 80, 45], little: [72, 85, 50], thumbSwing: 32, grip: "pinch" },
+  /** Round a mug, a can, a bottle (6 to 8 cm across). A thing whose size is known is closed on by touch: people/grip.ts. */
+  cup: { thumb: [20, 5, 32], index: [30, 10, 30], middle: [37, 16, 31], ring: [36, 15, 28], little: [30, 9, 25], thumbSwing: 72, grip: "palm" },
   /** A microphone or a rail (tighter than a cup). */
-  mic: { thumb: [22, 34, 26], index: [62, 70, 42], middle: [66, 74, 44], ring: [68, 76, 44], little: [70, 78, 46], thumbSwing: 46, grip: "palm" },
+  mic: { thumb: [37, -6, 17], index: [20, 32, 62], middle: [26, 63, 43], ring: [24, 60, 40], little: [18, 30, 54], thumbSwing: 23, grip: "palm" },
   /** A phone held to look at (fingers behind it, thumb on the front). */
-  phone: { thumb: [6, 14, 10], index: [30, 30, 18], middle: [34, 34, 20], ring: [38, 38, 22], little: [42, 42, 24], thumbSwing: 10, grip: "palm" },
+  phone: { thumb: [3, 34, 6], index: [16, 8, 4], middle: [17, 9, 4], ring: [17, 9, 4], little: [18, 10, 5], thumbSwing: 8, grip: "palm" },
   /** The handshake: fingers round the other man's hand, thumb over his. */
   shake: { thumb: [0, 12, 15], index: [25, 55, 35], middle: [28, 58, 38], ring: [30, 60, 40], little: [32, 62, 42], thumbSwing: 15, grip: "palm" },
   /** Pinching cloth (a shirt's shoulder seam, a scarf): thumb on the front, fingers behind. */
-  pinch: { thumb: [6, 16, 18], index: [34, 40, 26], middle: [44, 56, 34], ring: [54, 66, 40], little: [60, 72, 44], thumbSwing: 30, grip: "pinch" },
+  pinch: { thumb: [18, 18, 4], index: [42, 46, 20], middle: [54, 62, 34], ring: [64, 74, 40], little: [68, 80, 44], thumbSwing: 30, grip: "pinch" },
   /** Clapping: flat, a little cupped. */
   applause: { thumb: [0, 6, 6], index: [8, 12, 8], middle: [9, 13, 9], ring: [10, 14, 10], little: [12, 16, 10], thumbSwing: 6, grip: "palm" },
   /** Both hands on a ball: spread and curved. */
   ball: { thumb: [0, 8, 8], index: [18, 22, 14], middle: [20, 24, 15], ring: [22, 26, 16], little: [24, 28, 16], thumbSwing: -8, grip: "palm" },
   /** A fist pumped (tighter, thumb in front). */
-  pump: { thumb: [30, 44, 34], index: [88, 104, 66], middle: [92, 104, 66], ring: [94, 104, 64], little: [96, 102, 62], thumbSwing: 52, grip: "palm" },
+  pump: { thumb: [20, 66, 14], index: [88, 104, 66], middle: [92, 104, 66], ring: [94, 104, 64], little: [96, 102, 62], thumbSwing: 38, grip: "palm" },
 } satisfies Record<string, HandDef>;
 
 export type HandPoseName = keyof typeof DEFS;
