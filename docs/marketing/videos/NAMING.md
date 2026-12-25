@@ -69,6 +69,7 @@ e.g. `001 - The Haaland Paradox - Short - Clock hook - v3 - 9x16.mp4`
 | 021 | I'm Making My Own Football Game (I Can't Code) | v66-series-ep0-trailer | not yet | yes |
 | 022 | How We Made The Game series (devlog shorts, one bug each) | v81-devlog-shorts | yes | no |
 | 023 | 3D Shorts series: every short in the 240 list (true stories, why and how, what if, block world, could they, no words), all with this code and their own title | tools/shorts3d | yes | no |
+| 024 | The Gaffers' Arms (cartoon show, name not final): every episode, each with its own title | v84-gaffers-arms, tools/shorts3d/episodes/t0* | yes | no |
 
 
 Codes 005-010 written down 14 Dec 2026 from the names already on Frame.io. 004 is not in this register: check before reusing it (a short-form file uses 004).
