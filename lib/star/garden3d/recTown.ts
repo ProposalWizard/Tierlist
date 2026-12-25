@@ -13,7 +13,7 @@ import type { RecLook } from "./recLook";
 const BRICK: [number, number] = [1 / 1.8, 1 / 1.2], SLATE: [number, number] = [1 / 1.6, 1 / 1.6];
 const REDS = ["#a5644e", "#9a5a47", "#ad7058", "#94604f", "#a86a4c", "#9f6a58"], SLATES = ["#6d747a", "#646b72", "#767a7c", "#5f676e"];
 /** Light groups of the bank: 1 lamps and lit windows, 2 the shed's own bulb, 3 the crane's red lamps. */
-export const LIT = { window: 1, shed: 2, red: 3 };
+export const LIT = { window: 1, shed: 2, red: 3, balloon: 4, flame: 5, bulb: 6 };
 
 const WHITE: [number, number] = [(cell("plain")[0] + cell("plain")[2]) / 2, (cell("plain")[1] + cell("plain")[3]) / 2];
 /** A bag whose pieces are plain paint unless they ask for a cell of the picture (recPaint.ts townPicture). */
@@ -118,19 +118,20 @@ function floodlight(b: TownBags, x: number, z: number, h: number, yaw: number, c
 }
 
 /** All of it. North is behind the shop, the gate is south. */
-export function recTown(b: TownBags, L: RecLook) {
-  const haze = L.fog.color;
+/** `level`: from 2 up the west is open country (./recPlaces.ts), so nothing of the town stands there. */
+export function recTown(b: TownBags, L: RecLook, level = 1) {
+  const west = level > 1, haze = L.fog.color;
   yourHouse(b);
   // over the back fence, behind the shop and the training pitch, their own yards between; then the hill, a row and a row above it
-  backs(b, { at: [-45, 0.25, -28] }, 19, 11, { yards: true, lit: 0.3 });
-  const slope = mixHex(L.grass.base, haze, 0.3); b.paint.quad([-120, 0.2, -36], [120, 0.2, -36], [120, 9.5, -72], [-120, 9.5, -72], slope); b.paint.quad([-120, 9.5, -72], [120, 9.5, -72], [120, 10.5, -112], [-120, 10.5, -112], mixHex(slope, haze, 0.4));
+  backs(b, { at: [west ? -21.5 : -45, 0.25, -28] }, west ? 14 : 19, 11, { yards: true, lit: 0.3 });
+  const slope = mixHex(L.grass.base, haze, 0.3); const wx = west ? -24 : -120; b.paint.quad([wx, 0.2, -36], [120, 0.2, -36], [120, 9.5, -72], [wx, 9.5, -72], slope); b.paint.quad([wx, 9.5, -72], [120, 9.5, -72], [120, 10.5, -112], [wx, 10.5, -112], mixHex(slope, haze, 0.4));
   // to the west beyond the stable, and to the east past your own house
-  backs(b, { at: [-40, 0, 26], rot: [0, Math.PI / 2, 0] }, 12, 23, { yards: true, lit: 0.24 });
+  if (!west) backs(b, { at: [-40, 0, 26], rot: [0, Math.PI / 2, 0] }, 12, 23, { yards: true, lit: 0.24 });
   backs(b, { at: [41, 0, -36], rot: [0, -Math.PI / 2, 0] }, 7, 31, { yards: true });
   // across the street from the gate
-  backs(b, { at: [38, 0, 35], rot: [0, Math.PI, 0] }, 16, 47, { lit: 0.26 });
+  backs(b, { at: [38, 0, 35], rot: [0, Math.PI, 0] }, west ? 12 : 16, 47, { lit: 0.26 });
   // more roofs behind, softer and softer
   const far = (put: Put, n: number, seed: number) => backs(b, put, n, seed, { far: true, lit: 0.12 });
-  far({ at: [-60, 3.6, -48] }, 24, 61); far({ at: [-66, 8.2, -66] }, 27, 67); far({ at: [-66, 1.4, 20], rot: [0, Math.PI / 2, 0] }, 13, 71);
-  church(b, -47, -100, 9, haze, 0.12); crane(b, 34, -84, 34, 2.5, mixHex("#b08a3c", haze, 0.2)); floodlight(b, -78, -96, 33, 0.5, mixHex("#59636a", haze, 0.15)); floodlight(b, 9, -110, 35, -0.1, mixHex("#59636a", haze, 0.2));
+  far({ at: [west ? -20 : -60, 3.6, -48] }, west ? 15 : 24, 61); far({ at: [west ? -20 : -66, 8.2, -66] }, west ? 17 : 27, 67); if (!west) far({ at: [-66, 1.4, 20], rot: [0, Math.PI / 2, 0] }, 13, 71);
+  church(b, -47, -100, 9, haze, 0.12); crane(b, 34, -84, 34, 2.5, mixHex("#b08a3c", haze, 0.2)); if (!west) floodlight(b, -78, -96, 33, 0.5, mixHex("#59636a", haze, 0.15)); floodlight(b, 9, -110, 35, -0.1, mixHex("#59636a", haze, 0.2));
 }

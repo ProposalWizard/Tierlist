@@ -7,6 +7,8 @@ import { cv, grassTile, mixHex, mudTile, noiseCanvas, panorama, patch, rand, ton
 import type { RecLook } from "./recLook";
 
 /** A picture as its bytes: red, green, blue and a fourth number (never multiplied into the colour, as a canvas would). */
+import { BARN, COURSE, LANE, TRACK, trackPoint, YARD, type Rect } from "./levelLayout";
+
 export interface Bytes { data: Uint8Array; w: number; h: number }
 
 /** Draw something that must tile: again at the far side where it hangs over an edge. */
@@ -141,6 +143,32 @@ export function groundMap(S = 1024): Bytes {
   });
   layer(3, (g) => { soft(g, 5.6, 9.3, 16.5, 17.2, 1, 0.22); soft(g, -13.4, 5.0, -8.2, 8.1, 0.82, 0.3); soft(g, 16.2, 5.6, 19, 7.6, 1, 0.2); });
   return { data: out, w: S, h: S };
+}
+
+/** The new areas west of the garden (levelLayout.ts), painted the same way. Red: mud. Green: water. Blue: the yard's setts. Fourth: sand (the lane, the track). */
+export const ZONE_RECT = (level: number): [number, number, number, number] => (level >= 3 ? [-114.5, -23.9, 95.5, 47.75] : [-50, -15.5, 31, 15.5 * 2]);
+export function zoneMap(level: number, S = 1024): Bytes {
+  const [x0, z0, wd, dp] = ZONE_RECT(level), W = level >= 3 ? S : S / 2, H = S / 2, M = W / wd, X = (x: number) => (x - x0) * M, Z = (z: number) => (z - z0) * M, out = new Uint8Array(W * H * 4); void dp;
+  const layer = (n: number, draw: (g: CanvasRenderingContext2D) => void) => { const [, g] = cv(W, H); g.fillStyle = "#000"; g.fillRect(0, 0, W, H); draw(g); const d = g.getImageData(0, 0, W, H).data; for (let i = 0; i < W * H; i++) out[i * 4 + n] = d[i * 4]; };
+  const soft = (g: CanvasRenderingContext2D, a: Rect, v = 1, blur = 0.2) => { g.save(); g.filter = `blur(${blur * M}px)`; g.fillStyle = `rgba(255,255,255,${v})`; g.fillRect(X(a[0]), Z(a[2]), (a[1] - a[0]) * M, (a[3] - a[2]) * M); g.restore(); };
+  const worn = (g: CanvasRenderingContext2D, pts: [number, number][], wide: number, v: number) => { g.save(); g.filter = `blur(${0.3 * M}px)`; g.strokeStyle = `rgba(255,255,255,${v})`; g.lineWidth = wide * M; g.lineCap = g.lineJoin = "round"; g.beginPath(); pts.forEach(([a, b], i) => (i ? g.lineTo(X(a), Z(b)) : g.moveTo(X(a), Z(b)))); g.stroke(); g.restore(); };
+  layer(0, (g) => {
+    const p = (x: number, z: number, rx: number, rz: number, v: number, core = 0.3) => patch(g, X(x), Z(z), rx * M, rz * M, v, core, 0);
+    p(-37.4, -1.8, 1.8, 1.6, 0.95, 0.4); p(-45.8, -1.8, 1.8, 1.7, 0.9, 0.4); worn(g, [[-37, -1.8], [-41, -1.5], [-46, -1.8]], 1.3, 0.75); p(-41.5, 2.8, 2.4, 1.8, 0.75); p(-39, 6.5, 1.8, 1.3, 0.6); p(-43, -7, 2, 1.5, 0.6);
+    for (const q of [[-25, 5], [-30, 5.4], [-34, 4.6]]) p(q[0], q[1], 1.6, 0.9, 0.5);
+    if (level >= 3) { worn(g, [[-46, -1.8], [-52, -1], [-58, 3], [-62, 5.6]], 1.1, 0.72); worn(g, [[-49, -3.2], [-51.2, -9], [-52, -14]], 0.8, 0.66); for (const j of COURSE) if (j.kind === "jump") { p(j.x0 + 1.5, (j.z0 + j.z1) / 2, 1.4, 1.5, 0.8); p(j.x0 - 1.6, (j.z0 + j.z1) / 2, 1.4, 1.5, 0.8); } }
+  });
+  layer(1, (g) => {
+    for (const [x, z, rx, rz, k] of [[-31.4, -1.1, 1.75, 0.95, 0.9], [-28.6, -4.7, 1.1, 0.6, 0.86], [-34.0, -4.4, 0.9, 0.55, 0.85], [-26.2, 0.9, 1.3, 0.8, 0.86], [-32.9, 1.6, 0.9, 0.5, 0.82], [-37.3, -1.3, 0.8, 0.5, 0.8], [-22, -1.4, 1.0, 0.5, 0.8]] as number[][]) { patch(g, X(x), Z(z), rx * M, rz * M, k, 0.34, 0); patch(g, X(x + rx * 0.6), Z(z + rz * 0.4), rx * 0.6 * M, rz * 0.6 * M, 0.62, 0.3); }
+    if (level >= 4) for (const [t, r] of [[0.105, 14.6], [0.13, 15.8], [0.16, 14.2], [0.185, 15.4], [0.215, 16], [0.25, 14.5], [0.07, 15.6]]) { const q = trackPoint(1 - t, r); patch(g, X(q[0]), Z(q[1]), 1.5 * M, 0.55 * M, 0.84, 0.3, 0.5); }
+    if (level >= 5) for (const [x, z, rx, rz] of [[-51.6, -5.2, 1.5, 0.95], [-52.6, -9.3, 1.5, 0.8], [-50.2, -11.6, 0.9, 0.5]]) { patch(g, X(x), Z(z), rx * M, rz * M, 0.9, 0.34, 0); patch(g, X(x + rx * 0.6), Z(z - rz * 0.4), rx * 0.6 * M, rz * 0.6 * M, 0.66, 0.3); }
+  });
+  layer(2, (g) => { soft(g, [YARD[0] - 0.4, YARD[1] + 0.2, BARN.z1 - 0.4, YARD[3] + 0.5]); });
+  layer(3, (g) => {
+    soft(g, [LANE[0] - 0.2, LANE[1] + 0.2, LANE[2] + 0.1, LANE[3] - 0.1], 1, 0.15);
+    if (level >= 4) { g.save(); g.filter = `blur(${0.12 * M}px)`; g.strokeStyle = "#fff"; g.lineWidth = (TRACK.outer - TRACK.inner) * M; const r = ((TRACK.outer + TRACK.inner) / 2) * M; g.beginPath(); g.arc(X(TRACK.cE), Z(0), r, -Math.PI / 2, Math.PI / 2); g.lineTo(X(TRACK.cW), Z(0) + r); g.arc(X(TRACK.cW), Z(0), r, Math.PI / 2, Math.PI * 1.5); g.closePath(); g.stroke(); g.restore(); }
+  });
+  return { data: out, w: W, h: H };
 }
 
 /** What the puddles hold: the grey sky, and roofs and trees all round. */

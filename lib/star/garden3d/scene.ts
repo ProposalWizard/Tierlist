@@ -267,8 +267,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   // "make the light golden-hour quality"). The day sky's sun was high and near white
   // and the H pass graded it as plain day; now the sun sits lower and warmer (longer
   // shadows, warm fronts) and the H pass uses its golden grade. Old look: as before.
-  const rec: RecGarden | null = gardenLevelOf(opts.levels?.xp ?? 0).level === 1
-    ? (await import("./rec")).makeRec(THREE, { month: opts.rec?.month ?? 8, weather: opts.rec?.weather, time: data.sky, tier, kit: data.kit, number: data.number }) : null;
+  const rec: RecGarden = (await import("./rec")).makeRec(THREE, { level: gardenLevelOf(opts.levels?.xp ?? 0).level, month: opts.rec?.month ?? 8, weather: opts.rec?.weather, time: data.sky, tier, kit: data.kit, number: data.number });
   const goldenDay = !rec && data.sky === "day" && look3dStyle() === "h";
   const look = rec ? rec.sky : goldenDay
     ? { ...SKY.day, sun: "#ffc98c", sunI: 3.3, dir: [0.75, 0.26, 0.6] as [number, number, number] /* the golden bake's own sun (tools/bake3d), so baked and live shadows agree */, low: "#f7d39c", fog: "#e8cfa8", hemi: ["#d6e2f0", "#5a4a2a", 0.5] as [string, string, number] }
@@ -892,7 +891,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   // ── Garden levels: the new areas west of the garden (./levelZones.ts; level 1 builds nothing) ──
   const ext: LevelZones | null = gLevel >= 2 && opts.levels
     ? await (await import("./levelZones")).buildLevelZones({
-      THREE, scene, container, tier, load, SkeletonUtils, mergeGeometries, plantStyle: treeStyle, cardMaterial: cardMat, blobTex: blobT, night, dbg,
+      THREE, scene, container, tier, load, SkeletonUtils, mergeGeometries, plantStyle: treeStyle, cardMaterial: cardMat, blobTex: blobT, night, dbg, ground: !rec,
       wallTop: data.tier >= 3 ? 1.85 : data.tier >= 1 ? 1.9 : 1.6,
     }, opts.levels, { onRide: (r) => cb.onRide?.(r), onHouse: cb.onHouseDoor ? () => { if (!doorFired) { doorFired = true; cb.onHouseDoor!(); } } : undefined })
     : null;
@@ -1823,7 +1822,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   /** Motion: Mocap: walk → jog → run → sprint (three3d/gait.ts). Null: Motion: Old, the walk/jog blend. */
   let gaitBlend: GaitBlend | null = null;
   let personRef: Person3D | null = null;
-  const st0 = data.arrive === "shop" ? START_SHOP : data.arrive === "casino" ? START_CASINO : data.arrive === "training" ? START_TRAINING : data.arrive === "house" ? START_HOUSE : START_GATE;
+  const st0 = data.arrive === "shop" ? START_SHOP : data.arrive === "casino" ? START_CASINO : data.arrive === "training" ? START_TRAINING : data.arrive === "house" ? START_HOUSE : rec?.start ?? START_GATE;
   // three team-mates, sitting and chatting; one has a can and drinks from it
   const HAIR = ["#1b120c", "#4a2e1c", "#2b1b10"];
   /** The people's outlines (hidden if the scene steps down to Low). */
@@ -3030,7 +3029,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   if (edit) { lightEdit(edit); shadowDirty = true; }
   /** Where the editor stands him to look at the walking camera. */
   const EDIT_STANDS: Record<string, { x: number; z: number; yaw: number }> = {
-    gate: START_GATE, fountain: { x: 0, z: 1.6, yaw: Math.PI }, shop: START_SHOP, casino: START_CASINO, training: START_TRAINING, house: START_HOUSE,
+    gate: rec?.start ?? START_GATE, fountain: { x: 0, z: 1.6, yaw: Math.PI }, shop: START_SHOP, casino: START_CASINO, training: START_TRAINING, house: START_HOUSE,
   };
   const ctrl: GardenController = {
     setEdit: (e) => {

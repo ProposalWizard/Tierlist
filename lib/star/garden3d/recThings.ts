@@ -67,7 +67,7 @@ export function footballGeo(T: any, w: number, h: number): any {
 }
 
 /** A wall of boards from one floor point to another, `h` high, seen from its right-hand side as you walk along it. */
-function boardWall(P: PaintBag, x0: number, z0: number, x1: number, z1: number, y0: number, h: number, paint: string) {
+export function boardWall(P: PaintBag, x0: number, z0: number, x1: number, z1: number, y0: number, h: number, paint: string) {
   const len = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(len / 1.2)), [u0, v0, u1, v1] = cell("boards");
   for (let i = 0; i < n; i++) { const a = i / n, c = (i + 1) / n, p = (k: number, y: number): P3 => [x0 + (x1 - x0) * k, y, z0 + (z1 - z0) * k]; P.quad(p(a, y0), p(c, y0), p(c, y0 + h), p(a, y0 + h), paint, { cell: [i % 2 ? u1 : u0, v0, i % 2 ? u0 : u1, v0 + (v1 - v0) * Math.min(1, h / 1.95)] }); }
 }
@@ -136,12 +136,12 @@ function brolly(P: PaintBag, kit: { shirt: string; trim: string }, blob: (x: num
     P.rod([0, 0.78, 0], [0, 0.86, 0], 0.01, "#9da2a2", 5); P.rod([0, 0.85, 0], [0, 1.0, 0], 0.017, "#2a241f", 7);
   }));
 }
-function pot(P: PaintBag, x: number, z: number, s: number) { P.add(new P.T.CylinderGeometry(0.19 * s, 0.13 * s, 0.3 * s, 11, 1, true), "#a85f42", { at: [x, 0.15 * s, z] }, { shade: [0.62, 1] }); P.add(new P.T.CylinderGeometry(0.215 * s, 0.205 * s, 0.06 * s, 11, 1, true), "#b56a4b", { at: [x, 0.29 * s, z] }); P.add(new P.T.CircleGeometry(0.21 * s, 9), "#2f2419", { at: [x, 0.3 * s + 0.012, z], rot: [-Math.PI / 2, 0, 0] }); }
-function sleepers(P: PaintBag, x: number, z: number, w: number, d: number, h: number) {
+export function pot(P: PaintBag, x: number, z: number, s: number) { P.add(new P.T.CylinderGeometry(0.19 * s, 0.13 * s, 0.3 * s, 11, 1, true), "#a85f42", { at: [x, 0.15 * s, z] }, { shade: [0.62, 1] }); P.add(new P.T.CylinderGeometry(0.215 * s, 0.205 * s, 0.06 * s, 11, 1, true), "#b56a4b", { at: [x, 0.29 * s, z] }); P.add(new P.T.CircleGeometry(0.21 * s, 9), "#2f2419", { at: [x, 0.3 * s + 0.012, z], rot: [-Math.PI / 2, 0, 0] }); }
+export function sleepers(P: PaintBag, x: number, z: number, w: number, d: number, h: number) {
   for (const s of [-1, 1]) { for (const y of [h * 0.25, h * 0.75]) { P.box(0.13, h * 0.47, d, x + s * (w / 2 - 0.06), y, z, y < h / 2 ? "#5c4a37" : "#6d5842"); P.box(w - 0.26, h * 0.47, 0.13, x, y, z + s * (d / 2 - 0.065), y < h / 2 ? "#57462f" : "#6a553d"); } }
   P.quad([x - w / 2 + 0.1, h - 0.05, z + d / 2 - 0.1], [x + w / 2 - 0.1, h - 0.05, z + d / 2 - 0.1], [x + w / 2 - 0.1, h - 0.05, z - d / 2 + 0.1], [x - w / 2 + 0.1, h - 0.05, z - d / 2 + 0.1], "#33261a");
 }
-function barrow(P: PaintBag, x: number, z: number, yaw: number) {
+export function barrow(P: PaintBag, x: number, z: number, yaw: number) {
   P.in({ at: [x, 0, z], rot: [0, yaw, 0] }, () => {
     const tray = (y: number, k: number, c: string) => { const w0 = 0.2 + k * 0.1, f = 0.42 + k * 0.14, q = -0.3 - k * 0.06; P.quad([-w0, y, q], [-w0, y, f], [w0, y, f], [w0, y, q], c); };
     const lo: P3[] = [[-0.2, 0.3, -0.28], [0.2, 0.3, -0.28], [0.2, 0.3, 0.36], [-0.2, 0.3, 0.36]], hi: P3[] = [[-0.33, 0.58, -0.4], [0.33, 0.58, -0.4], [0.3, 0.6, 0.6], [-0.3, 0.6, 0.6]];
@@ -151,7 +151,7 @@ function barrow(P: PaintBag, x: number, z: number, yaw: number) {
   });
 }
 /** A lad's bike, leaning on whatever is at its left. */
-function bike(P: PaintBag, x: number, z: number, yaw: number, color: string) {
+export function bike(P: PaintBag, x: number, z: number, yaw: number, color: string) {
   P.in({ at: [x, 0, z], rot: [0, yaw, 0.16] }, () => {
     const R = 0.29, A = 0.5, m = "#a9adad";
     for (const s of [-1, 1]) { P.add(new P.T.TorusGeometry(R, 0.024, 5, 18), "#1b1c1e", { at: [0, R + 0.024, s * A], rot: [0, Math.PI / 2, 0] }); P.add(new P.T.TorusGeometry(R - 0.03, 0.01, 3, 16), m, { at: [0, R + 0.024, s * A], rot: [0, Math.PI / 2, 0] }); for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI; P.rod([0, R + 0.024 + Math.sin(a) * (R - 0.03), s * A + Math.cos(a) * (R - 0.03)], [0, R + 0.024 - Math.sin(a) * (R - 0.03), s * A - Math.cos(a) * (R - 0.03)], 0.0028, "#8d9292", 3); } P.cyl(0.022, 0.022, 0.09, 0, R + 0.024, s * A, m, 7, { rot: [0, 0, Math.PI / 2] }); }
@@ -170,7 +170,7 @@ function pole(P: PaintBag, haze: string) {
 }
 
 /** An upright card of the grow picture, its foot at y, `w` wide and `h` high. */
-function shrub(g: Bag, n: GrowName, x: number, y: number, z: number, w: number, h: number, yaw: number, tint: string, crossed = true) {
+export function shrub(g: Bag, n: GrowName, x: number, y: number, z: number, w: number, h: number, yaw: number, tint: string, crossed = true) {
   for (let i = 0; i < (crossed ? 2 : 1); i++) { const a = yaw + i * 1.45, c = (Math.cos(a) * w) / 2, s = (Math.sin(a) * w) / 2; g.quad([x - c, y, z + s], [x + c, y, z - s], [x + c, y + h, z - s], [x - c, y + h, z + s], tint, { cell: grow(n), shade: [0.55, 1.05] }); }
 }
 function greens(b: ThingBags, L: RecLook, low: boolean) {

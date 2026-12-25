@@ -40,6 +40,8 @@ export interface RecLook {
   shrubs: string[];
   /** Loose leaves lying about: how many, and their colours. */
   leaves: number; leafColours: string[];
+  /** How brightly a balloon's cloth is lit from inside (level 5). */
+  balloon: number;
   /** Drops from the trees as it blows: how far the leaves sway. */
   sway: number;
 }
@@ -69,7 +71,7 @@ const SEASONS: Record<RecSeason, Season> = {
   },
 };
 
-type Weather = Omit<RecLook, keyof Season>;
+type Weather = Omit<RecLook, keyof Season | "balloon"> & { balloon?: number };
 /** Just after the rain, the sun out: low, warm, from one side; the shade is blue from the sky, so nothing in it is grey. */
 const SUN: Weather = {
   weather: "sun", time: "day", rain: 0, wind: [1.1, 0.6], wet: 0.28, stone: [1.66, 1.6, 1.5], warm: [0.24, 0.13, 0.02], deep: 0.74, rich: 1.35,
@@ -110,9 +112,33 @@ LOOKS.rain.day = RAIN;
 LOOKS.rain.sunset = { ...LOOKS.sun.sunset, weather: "rain", rain: 0.5, wind: [1.5, 0.9], wet: 0.92, sky: { ...LOOKS.sun.sunset.sky, cover: 0.86 }, lit: { window: 0.95, shed: 1.2, lamp: 1 } };
 LOOKS.rain.night = { ...LOOKS.sun.night, weather: "rain", rain: 0.5, wind: [1.5, 0.9], wet: 0.95, sky: { ...LOOKS.sun.night.sky, cover: 0.86, stars: 0 } };
 
+/** Levels 2 to 5: the day each of them has, when the sun is out. Its own hour, its own sky (RUL-3D-014: strong colour, never a grey one). */
+const PLACES: Record<number, Weather> = {
+  // first light: gold from low in the east, long blue shadows, the lamps still on
+  2: { ...SUN, wet: 0.5, stone: [1.5, 1.42, 1.34], warm: [0.3, 0.15, 0.02], deep: 0.66,
+    sky: { top: "#4f7cc4", mid: "#e8b08c", low: "#ffdb9a", dark: "#b28aa0", light: "#fff0d4", cover: 0.68, solid: 0.9, drift: 0.003, glow: "#ffd080", glowK: 0.6 },
+    fog: { color: "#f0cda0", near: 26, far: 230 }, sun: { color: "#ffc070", intensity: 3.9, dir: [0.74, 0.34, 0.62] }, hemi: ["#a8b4f0", "#6a5838", 0.75],
+    lit: { window: 0.85, shed: 0.9, lamp: 0.75 }, env: 0.24, exposure: 0.95 },
+  // a breezy noon: the deepest blue of the four, white clouds going over, short shadows
+  3: { ...SUN, wet: 0.06, wind: [2.6, 1.0], stone: [1.5, 1.46, 1.38], warm: [0.14, 0.09, 0.02], deep: 0.7,
+    sky: { top: "#1668cc", mid: "#3f95e6", low: "#a9d6f4", dark: "#9fbcd8", light: "#ffffff", cover: 0.7, solid: 1, drift: 0.012, glow: "#fff2cc", glowK: 0.15 },
+    fog: { color: "#a8d2ee", near: 45, far: 340 }, sun: { color: "#fff0cc", intensity: 3.9, dir: [0.5, 0.78, 0.4] }, hemi: ["#a4d0ff", "#6f8a3c", 0.7],
+    lit: { window: 0.05, shed: 0.2, lamp: 0 }, env: 0.24, exposure: 0.95 },
+  // the last gold of the day, from the far end of the track
+  4: { ...SUN, wet: 0.35, stone: [1.55, 1.44, 1.3], warm: [0.3, 0.14, 0.01], deep: 0.62,
+    sky: { top: "#32509e", mid: "#e08a5c", low: "#ffd078", dark: "#8f5f7a", light: "#ffca86", cover: 0.62, solid: 0.94, drift: 0.004, glow: "#ffa040", glowK: 0.8 },
+    fog: { color: "#f2b478", near: 34, far: 300 }, sun: { color: "#ffac48", intensity: 4.1, dir: [-0.66, 0.3, 0.56] }, hemi: ["#a2a8f0", "#6a5430", 0.85],
+    lit: { window: 0.7, shed: 0.8, lamp: 0.6 }, env: 0.26, exposure: 0.95 },
+  // dusk: the sky does the lighting, and everything with a flame or a bulb in it is the brightest thing there
+  5: { ...SUN, wet: 0.6, stone: [1.35, 1.25, 1.3], warm: [0.12, 0.04, 0.02], deep: 0.4,
+    sky: { top: "#141d5a", mid: "#6a4696", low: "#ff9460", dark: "#3f2f6e", light: "#f58c78", cover: 0.62, solid: 0.9, drift: 0.004, glow: "#ff7a3a", glowK: 0.5 },
+    fog: { color: "#8a5f92", near: 26, far: 260 }, sun: { color: "#ff9a78", intensity: 1.7, dir: [-0.8, 0.26, 0.36] }, hemi: ["#8a8cf4", "#4a3a44", 1.15], shadow: 0.8,
+    lit: { window: 1.1, shed: 1.3, lamp: 1.2 }, env: 0.22, exposure: 1.02, balloon: 0.6 },
+};
+
 /** The time of year for a month (1..12). */
 export const recSeasonOf = (month: number): RecSeason => (month >= 6 && month <= 8 ? "summer" : month >= 9 && month <= 11 ? "autumn" : month >= 3 && month <= 5 ? "spring" : "winter");
-export const recLook = (month: number, weather: RecWeather = "sun", time: RecTime = "day"): RecLook => ({ ...LOOKS[weather][time], ...SEASONS[recSeasonOf(month)] });
+export const recLook = (month: number, weather: RecWeather = "sun", time: RecTime = "day", level = 1): RecLook => ({ balloon: time === "night" ? 0.75 : 0.35, ...(weather === "sun" && time === "day" && PLACES[level] ? PLACES[level] : LOOKS[weather][time]), ...SEASONS[recSeasonOf(month)] });
 
 /** The garden's weather on a day of the career: its month, and rain on some days (about one in nine in summer, one in four in
  *  winter), the same all day long however often you go out. Every other day: the sun out after rain. */

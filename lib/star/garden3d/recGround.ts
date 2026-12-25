@@ -10,7 +10,8 @@ import { cv, noiseCanvas, tex, type P3 } from "../cutscene/storyOutKit";
 import type { RecLook } from "./recLook";
 import type { Person3D } from "../people3d";
 import { thinSkin } from "./recThin";
-import { FLAG_METRES, flagTile, grassTile, gravelTile, groundMap, MAP_RECT, mudTile, puddleSky, shopMirror, type Bytes } from "./recPaint";
+import { FIELD } from "./levelLayout";
+import { FLAG_METRES, flagTile, grassTile, gravelTile, groundMap, MAP_RECT, ZONE_RECT, zoneMap, mudTile, puddleSky, shopMirror, type Bytes } from "./recPaint";
 
 /** The shop's front as the puddles see it: its middle, how far north it stands, half as wide as the picture, how high the picture goes. */
 const MIRROR = { x: 0, z: -9, half: 7, high: 9.2 };
@@ -19,7 +20,7 @@ const HEAD = `
 uniform sampler2D tA, tB, tC, tD, tM, tE, tN;
 uniform vec4 uRect, uSc, uShop;
 uniform vec3 uStone, uWarm;
-uniform float uDeep, uPool, uNight;
+uniform float uDeep, uPool, uNight, uMow;
 uniform float uT, uRain, uWet;
 varying vec3 vGW;
 float gKc = 0.0, gPud = 0.0, gHard = 0.0;
@@ -53,6 +54,8 @@ const COLOUR = `
     vec3 cb = mix(texture2D(tB, w * uSc.y).rgb, texture2D(tB, w.yx * uSc.y * 0.31 + 0.17).rgb, 0.35);
 #endif
     ca *= 1.0 + big * 0.5; ca = mix(ca, ca * vec3(1.2, 1.08, 0.72), smoothstep(0.06, 0.32, mid + big * 0.6) * 0.55);
+    // the riding field is mown in stripes (uMow: where it starts, 0 none)
+    if (uMow < 0.0) ca *= mix(1.0, 0.9 + 0.2 * smoothstep(-0.12, 0.12, sin(w.x * 1.257)), step(w.x, uMow) * 0.75);
     cb *= 1.0 + mid * 0.5;
     vec4 c4 = texture2D(tC, w * uSc.z);
     float h = c4.a;
@@ -136,7 +139,7 @@ const MIRROR_FRAG = `
 
 export interface RecGround { mesh: any; update(t: number): void; /** Lamp i: where it is, half its width, its colour and strength. */ lamp(i: number, at: P3, half: number, color: string, k: number): void; /** Him, upside down in the water: his own body and clothes with their feet on his, seen only where water lies. */ mirror(you: Person3D): any[]; dispose(): void }
 
-export function recGround(T: any, L: RecLook, low: boolean, lamps: number): RecGround {
+export function recGround(T: any, L: RecLook, low: boolean, lamps: number, level = 1): RecGround {
   const own: any[] = [], pic = (c: HTMLCanvasElement, o: any = {}) => { const x = tex(T, c, { repeat: true, aniso: low ? 2 : 8, ...o }); own.push(x); return x; };
   const bytes = (b: Bytes, o: { srgb?: boolean; repeat?: boolean }) => {
     const x = new T.DataTexture(b.data, b.w, b.h, T.RGBAFormat); own.push(x);
@@ -153,18 +156,27 @@ export function recGround(T: any, L: RecLook, low: boolean, lamps: number): RecG
     tM: { value: bytes(groundMap(low ? 512 : 1024), {}) }, tE: { value: pic(mc, { mips: false, aniso: 1, repeat: false }) }, tN: { value: pic(noiseCanvas(), { srgb: false }) },
     uRect: { value: new T.Vector4(MAP_RECT[0], MAP_RECT[1], 1 / MAP_RECT[2], 1 / MAP_RECT[3]) }, uSc: { value: new T.Vector4(0.46, 0.34, 1 / FLAG_METRES, 0.7) },
     uShop: { value: new T.Vector4(MIRROR.x, MIRROR.z, MIRROR.half, MIRROR.high) },
-    uStone: { value: new T.Vector3(...L.stone) }, uWarm: { value: new T.Vector3(...L.warm) }, uDeep: { value: L.deep }, uNight: { value: L.time === "night" ? 1 : 0 }, uPool: { value: L.time === "night" ? 2.6 : 0.6 }, uT: { value: 0 }, uRain: { value: Math.min(1, L.rain * 2.6) }, uWet: { value: L.wet },
+    uStone: { value: new T.Vector3(...L.stone) }, uWarm: { value: new T.Vector3(...L.warm) }, uMow: { value: 0 }, uDeep: { value: L.deep }, uNight: { value: L.time === "night" ? 1 : 0 }, uPool: { value: L.time === "night" ? 2.6 : 0.6 }, uT: { value: 0 }, uRain: { value: Math.min(1, L.rain * 2.6) }, uWet: { value: L.wet },
     uLp: { value: Array.from({ length: lamps }, () => new T.Vector4(0, 1, 0, 0.1)) }, uLc: { value: Array.from({ length: lamps }, () => new T.Vector3()) },
   };
-  const m = new T.MeshStandardMaterial({ color: "#ffffff", roughness: 0.95, metalness: 0 });
-  m.onBeforeCompile = (sh: any) => {
-    Object.assign(sh.uniforms, u);
-    sh.vertexShader = `varying vec3 vGW;\n${sh.vertexShader}`.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vGW = (modelMatrix * vec4(transformed, 1.0)).xyz;");
-    sh.fragmentShader = `#define LAMP_N ${lamps}\n${low ? "#define REC_LOW\n" : ""}${HEAD}\n${sh.fragmentShader}`.replace("#include <map_fragment>", COLOUR).replace("#include <opaque_fragment>", SHINE);
+  const make = (vals: typeof u) => {
+    const m = new T.MeshStandardMaterial({ color: "#ffffff", roughness: 0.95, metalness: 0 });
+    m.onBeforeCompile = (sh: any) => {
+      Object.assign(sh.uniforms, vals);
+      sh.vertexShader = `varying vec3 vGW;\n${sh.vertexShader}`.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vGW = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+      sh.fragmentShader = `#define LAMP_N ${lamps}\n${low ? "#define REC_LOW\n" : ""}${HEAD}\n${sh.fragmentShader}`.replace("#include <map_fragment>", COLOUR).replace("#include <opaque_fragment>", SHINE);
+    };
+    m.customProgramCacheKey = () => `garden-rec-ground-${lamps}-${low ? 1 : 0}`; own.push(m); return m;
   };
-  m.customProgramCacheKey = () => `garden-rec-ground-${lamps}-${low ? 1 : 0}`;
-  const g = new T.PlaneGeometry(230, 230); g.rotateX(-Math.PI / 2);
-  const mesh = new T.Mesh(g, m); mesh.receiveShadow = true; mesh.name = "rec-ground"; own.push(g, m);
+  /** Flat pieces [x0, x1, z0, z1] as one. */
+  const flat = (rects: number[][]) => { const g = new T.BufferGeometry(), p: number[] = [], ix: number[] = []; rects.forEach(([a, b, c, d], i) => { p.push(a, 0, d, b, 0, d, b, 0, c, a, 0, c); ix.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3); }); g.setAttribute("position", new T.Float32BufferAttribute(p, 3)); g.setAttribute("normal", new T.Float32BufferAttribute(p.map((_v, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setAttribute("uv", new T.Float32BufferAttribute(new Float32Array((p.length / 3) * 2), 2)); g.setIndex(ix); own.push(g); return g; };
+  const Z = ZONE_RECT(level), zx1 = Z[0] + Z[2], zz1 = Z[1] + Z[3], W0 = level >= 3 ? -195 : -115;
+  const mesh = new T.Mesh(flat(level < 2 ? [[-115, 115, -115, 115]] : [[W0, 115, -115, Z[1]], [W0, 115, zz1, 115], [W0, Z[0], Z[1], zz1], [zx1, 115, Z[1], zz1]]), make(u)); mesh.receiveShadow = true; mesh.name = "rec-ground";
+  if (level >= 2) {
+    // the new areas: a map of their own; its setts are the flagstones at under half the size, its fourth ground is sand
+    const v = { ...u, tM: { value: bytes(zoneMap(level, low ? 512 : 1024), {}) }, uRect: { value: new T.Vector4(Z[0], Z[1], 1 / Z[2], 1 / Z[3]) }, uSc: { value: new T.Vector4(0.46, 0.34, 1 / 1.75, 0.5) }, tD: { value: pic(mudTile(21, level >= 4 ? "#b5854e" : "#a98a5e")) }, uMow: { value: level >= 3 ? FIELD[1] : 0 } };
+    const zone = new T.Mesh(flat([[Z[0], zx1, Z[1], zz1]]), make(v)); zone.receiveShadow = true; zone.name = "rec-ground-west"; mesh.add(zone);
+  }
   return {
     mesh,
     update(t) { u.uT.value = t; },

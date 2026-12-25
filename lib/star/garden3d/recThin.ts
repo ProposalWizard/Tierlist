@@ -40,6 +40,17 @@ export function thinSkin(T: any, mesh: any, cube: number, keep?: (i: number) => 
   o.setIndex(out); o.boundingBox = g.boundingBox; o.boundingSphere = g.boundingSphere; return o;
 }
 
+/**
+ * His shadow from the lighter man: YOU are drawn whole, every triangle, always; only the second drawing of you, the one
+ * the sun's shadow is made from (nobody sees more of it than its outline), uses the short list. Same points, same bones.
+ */
+export function thinShadow(T: any, mesh: any, cube: number): boolean {
+  const far = thinSkin(T, mesh, cube); if (!far) return false; const thin = far.index; let full: any = null;
+  mesh.onBeforeShadow = (_r: any, _o: any, _c: any, _s: any, g: any) => { full = g.index; g.setIndex(thin); };
+  mesh.onAfterShadow = (_r: any, _o: any, _c: any, _s: any, g: any) => { if (full) g.setIndex(full); full = null; };
+  return true;
+}
+
 /** What of a man's clothes must stay as fine as it is, for thinSkin's `keep`: where one garment lies over another (joined up,
  *  one came through the other). In a hoodie that is its hem and the trouser ends, and the top of his trousers, which nobody
  *  can see, is left out (`hidden`). In anything else, a kit or a tee: every hem from the socks to the belt, nothing left out. */
