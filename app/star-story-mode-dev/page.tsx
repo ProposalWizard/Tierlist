@@ -11,6 +11,8 @@
  *   &pick=chips:tell,pen2:no                  which answers auto gives (the first one for the rest)
  *   ?page=chapters|endings|found|end          a page with a made-up save
  *   &bare=1                                   no eye (pictures)
+ *   &film=1                                   nothing moves by itself: scripts/story-mode/film.mjs takes a picture of every beat
+ *   &flat=1                                   plain pictures, no 3D
  */
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -51,6 +53,7 @@ function Inner() {
   const picks = useMemo(() => pairs(q.get("pick"), /:/), [q]);
   const goals = q.get("goals") !== "0";
   const auto = useMemo(() => (q.get("auto") === "1" ? { pick: (id: string, o: { id: string }[]) => (o.find((x) => x.id === picks[id]) ?? o[0]).id, match: (m: { moments: { id: string }[] }) => Object.fromEntries(m.moments.map((x) => [x.id, goals])) } : null), [q, picks, goals]);
+  const fast = useMemo(() => (q.get("film") === "1" ? { lines: false, silence: (seconds: number) => new Promise<void>((ok) => { (window as unknown as { __shutter?: unknown }).__shutter = { seconds, done: () => { (window as unknown as { __shutter?: unknown }).__shutter = null; ok(); } }; }) } : null), [q]);
   const store = useMemo(() => (play ? undefined : memory(page === "chapters" ? madeUp(4, []) : page ? madeUp(8, q.get("ends")?.split(",").filter(Boolean) ?? ["each"]) : undefined)), [play, page, q]);
   const [out, setOut] = useState(false);
   const [, tick] = useState(0);
@@ -64,7 +67,7 @@ function Inner() {
   if (!out && (from || play || page)) {
     return (
       <>
-        <StoryMode key={q.toString()} from={from} store={store} auto={auto} onPlayer={hook} onExit={() => { setOut(true); tick((x) => x + 1); }} openAt={page as "chapters" | "endings" | "found" | "end" | undefined} />
+        <StoryMode key={q.toString()} from={from} store={store} auto={auto} fast={fast} flat={q.get("flat") === "1"} onPlayer={hook} onExit={() => { setOut(true); tick((x) => x + 1); }} openAt={page as "chapters" | "endings" | "found" | "end" | undefined} />
         {!bare && <PageGuide page="/star-story-mode-dev" corner="bottom-left" />}
       </>
     );
