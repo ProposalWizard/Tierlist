@@ -96,6 +96,7 @@ def clarinet(notes, secs, when=lambda b: b * BEAT, seed=1, late=.0):
         add(out, y, t0)
     k = r.standard_normal(len(out)); breath = bp(k, 1500, 6500, 1) / rms(bp(k[:SR], 1500, 6500, 1))
     e = smooth(np.abs(out), .03)
+    out = out + .8 * hp(out, 650, 1)                                                                         # a phone has nothing down where he lives: more of what it can play
     return lp(out, 5200, 1) + breath * e * .012                                                              # a little of his breath
 
 

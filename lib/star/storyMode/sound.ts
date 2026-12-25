@@ -376,8 +376,8 @@ export const PIECES = {
   /** Jamie's half, his piano. It asks, and stops. */
   asks: { files: [{ file: "story-asks-piano" }], db: -9 },
   /** Marv's half, his clarinet. It is the answer, half a beat late. */
-  answers: { files: [{ file: "story-answers-clarinet" }], db: -9 },
-  "asks-his": { files: [{ file: "story-asks-clarinet" }], db: -9 },
+  answers: { files: [{ file: "story-answers-clarinet" }], db: -6 },
+  "asks-his": { files: [{ file: "story-asks-clarinet" }], db: -6 },
   "answers-mine": { files: [{ file: "story-answers-piano" }], db: -9 },
   /** After "Say it.": he does not wait for you to finish, you do not wait for him, and neither of you gets to the end. */
   clash: { files: [{ file: "story-asks-piano", to: 5.6 }, { file: "story-answers-clarinet", at: 3.5, to: 6.9 }], db: -8 },
