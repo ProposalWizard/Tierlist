@@ -30,4 +30,7 @@ Read by eye on 25 Dec: all 36 line-ups are in sensible positions and nobody is w
    Nélson Cabral Semedo = Nélson Semedo, Rômulo José Cardoso = Rômulo, all the "R. Calafiori" style names, and every double space.
    Rename in squads.json, likeness.json, managers.json and positions-patch.json together.
 4. No joke, fact or thumbnail about a man with a conviction or an open criminal case. He can be in his squad; he is not the story.
-
+5. **Pace, from the 224k Russian one** (`docs/marketing/research/ref-breakdowns/D1.md`). The Premier League film gets these first, so copy them from it:
+   a few long games picked by rule and the rest about 8 s · result and steal on one card · the rules shown as the first real spin, football by 0:20 ·
+   a row of badges for a man who keeps being stolen · the final as the longest game. Then `usePlan({ late: true, facts })` and two facts for each club.
+6. **All 36 are really in.** Sabah and Slovan are not in FC 27, so he swapped them for two other clubs. We didn't: say it in the first minute.

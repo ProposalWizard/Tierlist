@@ -170,9 +170,9 @@
      "https://htmlpreview.github.io/?https://github.com/ProposalWizard/Tierlist/blob/Harry/docs/marketing/videos/v77-gpt-vs-claude-fm27/kit/teleprompter.html"
     ]
    ],
-   "took": "Tikoco's FIFA 27 shows both finished games by second 5, puts a padlock on the last challenge, and lets one chase fail for minutes. We do all three. His version ends on a four-second opinion. Ours ends on blind scores. In the Turkish FM27 one, Claude's new signing could not be put in the team, so our third challenge is now: sign a man and start him in the next game.",
+   "took": "Tikoco's FIFA 27 shows both finished games by second 5, puts a padlock on the last challenge, and lets one chase fail for minutes. We do all three. His version ends on a four-second opinion. Ours ends on blind scores. In the Turkish FM27 one, Claude's new signing could not be put in the team, so our third challenge is now: sign a man and start him in the next game. And from \"I Recreated FIFA 27\": the same ten seconds of a match after every round, so people see each game grow.",
    "sheet": "all-fm",
-   "sheetNote": "21 tries. The one above works today. The best one, f21, needs a real picture from each finished game.",
+   "sheetNote": "21 tries. The one above works today. The new best one, \"2 HOURS EACH\", needs a real picture from each finished game. It leaves Man United out, because Sunday's video already has that picture.",
    "short": "\"£1 for the best player in the league\": you try the same cheeky bid in both games. It cuts just before the second answer.",
    "prompts": [
     [
@@ -622,6 +622,10 @@
   [
    "Every legend you'd look for is in the Premier League sides",
    "Ten lesser-known men came out over a conviction or an open case, and the big names stayed. On camera, please leave anybody's court case alone: two of them are still going."
+  ],
+  [
+   "One score runs across all the Claude v ChatGPT videos",
+   "Each one ends on the series score and what they do next, so there's a reason to watch the next one."
   ]
  ],
  "missingNote": "Seventeen videos are in the folder and working. Fourteen never arrived, or stopped halfway. The one I need most is AI Warehouse, AI Learns to Play Soccer.",
