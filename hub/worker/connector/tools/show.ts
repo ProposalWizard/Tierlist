@@ -1,0 +1,115 @@
+/** How things look in words: a post with its exact words, notes, versions, an example, a page. Used by the tools that look and by the ones that change something. */
+import type { ResultOf } from "../../core/areas";
+import { KINDS, PLATFORM, POST_STATE_NAMES, TARGET_STATE_NAMES, type Kind } from "../../../shared/lists";
+import { SITE_NAMES } from "../../../shared/link";
+import { markWords, momentWords } from "../../../shared/notes";
+import { refsIn, saySeconds } from "../../../shared/page";
+import { goalsOf, settingsFor } from "../../../shared/post";
+import { addDays, bytes, clip, short, weekday, weekStart } from "../../../shared/time";
+import type * as T from "../../../shared/types";
+import { cleanTags } from "../../../shared/words";
+import { block, called, dots, kindWord, line, list, n, part, parts, piece, place, places, quote, views, type Desk } from "./kit";
+
+/* ---------------------------------------------------------------- posts */
+export const live = (p: T.PostView) => p.targets.filter((t) => t.state !== "cancelled");
+export const stopsOf = (p: T.PostView) => [...p.problems, ...live(p).flatMap((t) => t.problems)].filter((x) => x.level === "stop");
+const stateOf = (p: T.PostView) => (p.missed ? "missed its time" : POST_STATE_NAMES[p.state].toLowerCase());
+/** One post as one line: s… · short 047 "…" v3 · Thu 31 Dec 18:00 · TikTok, YouTube · needs a yes */
+export function postLine(d: Desk, p: T.PostView, o: { state?: boolean } = {}): string {
+  const bad = live(p).filter((t) => t.state === "failed"), stop = p.state === "draft" ? stopsOf(p) : [];
+  return dots(p.id, `${called(p.video, 60)} v${p.version.n}`, p.at ? d.when(p.at) : p.state === "draft" ? "no time yet" : null, places(live(p).map((t) => t.account)), o.state !== false && stateOf(p), ...bad.slice(0, 3).map((t) => `${place(t.account)}: ${line(t.error, 140)}`), stop.length > 0 && `to fix: ${line(stop[0]!.text, 140)}${stop.length > 1 ? ` (and ${stop.length - 1} more)` : ""}`);
+}
+/** The settings of one account that are not the usual ones. */
+function settings(t: T.TargetView, k: Kind): string | null {
+  const o = (t.options ?? {}) as Record<string, unknown>, odd = settingsFor(t.account.platform, k).filter((s) => o[s.key] != null && o[s.key] !== s.usual).map((s) => (s.choices ? `${s.label}: ${s.choices.find((c) => c.value === o[s.key])?.label ?? String(o[s.key])}` : typeof o[s.key] === "boolean" ? `${s.label}: ${o[s.key] ? "on" : "off"}` : `${s.label}: ${String(o[s.key])}`));
+  return odd.length ? `settings: ${odd.join(", ")}` : null;
+}
+/** What goes out, word for word. Accounts that get the same are said together. */
+function exact(p: T.PostView): string[] {
+  const same = new Map<string, T.TargetView[]>(); for (const t of live(p)) { const k = JSON.stringify([t.text, t.words.firstComment, t.account.platform === "youtube" ? t.words.tags : null, settings(t, p.kind), t.state === "done" ? t.id : null]); same.set(k, [...(same.get(k) ?? []), t]); }
+  return [...same.values()].map((ts) => {
+    const t = ts[0]!, tags = t.account.platform === "youtube" ? (t.words.tags ?? []) : [], state = t.state !== "waiting" ? TARGET_STATE_NAMES[t.state].toLowerCase() : null;
+    const head = `${ts.map((x) => place(x.account) + (x.account.how === "hand" && x.state !== "done" ? " (by hand)" : "")).join(", ")}:${dots(state && ` ${state}`, t.state === "done" && t.link, t.error && line(t.error, 200))}`;
+    return [head, t.text.title && `  title: ${quote(t.text.title, 600)}`, t.text.text ? block(t.text.text, 5000) : "  no words", t.words.firstComment && `  first comment: ${quote(t.words.firstComment, 600)}`, tags.length > 0 && `  search tags: ${line(tags.join(", "), 500)}`, settings(t, p.kind) && `  ${settings(t, p.kind)}`].filter(Boolean).join("\n");
+  });
+}
+/** A whole post: what, when, where, the exact words, what is in the way, and who says yes. */
+export function postFull(d: Desk, p: T.PostView): string {
+  const all = [...p.problems, ...live(p).flatMap((t) => t.problems)].filter((x, i, l) => l.findIndex((y) => y.text === x.text) === i && x.where !== "yes"), stop = all.filter((x) => x.level === "stop"), warn = all.filter((x) => x.level === "warn"), hand = live(p).some((t) => t.account.how === "hand" && t.state !== "done"), draft = p.state === "draft";
+  return parts(
+    [`Post ${p.id}: ${called(p.video)}, version ${p.version.n}${p.version.approved ? "" : " (not approved yet: a yes to this post approves it too)"}`, `When: ${p.at ? `${d.when(p.at)}, London time` : draft ? "no time given, so it goes out the moment somebody says yes" : "now"}`, `State: ${stateOf(p)}${p.approvedBy && !draft ? `, yes from ${d.name(p.approvedBy)} ${p.approvedAt ? d.when(p.approvedAt) : ""} ${line(p.approvedHow, 200)}` : ""}${draft ? `, made by ${d.by(p)}` : ""}`, p.note && `Note: ${quote(p.note, 500)}`, p.files[0] && `Watch it: ${p.files[0].url}${p.files.length > 1 ? ` (and ${p.files.length - 1} more pictures)` : ""}`, hand && p.files[0] && `File for posting by hand: ${p.files[0].download}`].filter(Boolean).join("\n"),
+    part("Goes to, with these exact words:", exact(p)) ?? "It goes to no account yet.",
+    part("In the way (fix before a yes counts):", stop.map((x) => x.text)), part("Good to know:", warn.map((x) => x.text), 6),
+    d.may("post.approve") && p.state !== "done" && p.state !== "approved" && p.state !== "sending" && `Yes code: ${p.print} (stands for exactly this; approve asks for it)`,
+  );
+}
+/** The line at the end of every draft: who has to press yes, and where. */
+export const askYes = (d: Desk, p: { video: { id: string } }) => `Nothing goes out until a person says yes. ${d.yes} can do that here: ${d.url(`video/${p.video.id}?tab=post`)}`;
+/** One live post with its numbers. */
+export function outLine(d: Desk, p: T.Published, o: { title?: boolean } = {}): string {
+  const a = d.accounts.find((x) => x.id === p.accountId), num = ([["likes", p.likes], ["comments", p.comments], ["shares", p.shares], ["saves", p.saves]] as const).filter(([, v]) => v != null).map(([k, v]) => `${short(v)} ${k}`);
+  return dots(p.id, a ? place(a) : "an old account", o.title && quote(p.title, 60), `out ${d.when(p.at)}`, p.views == null ? "no numbers yet" : [views(p.views), ...num].join(", "), p.numbersAt && `read ${d.ago(p.numbersAt)}`, p.link && line(p.link, 200));
+}
+
+/* ---------------------------------------------------------------- the week */
+export type Week = { day: string; to: string; lines: string[]; behind: string[] };
+/** Every account that has a weekly target: what is out, what is booked, what is only planned. `behind`: fewer than the days that are over ask for. */
+export function week(d: Desk): Week {
+  const from = weekStart(d.today), to = addDays(from, 6), r = d.ask("calendar.range", { from, to }), have: { accountId: string; kind: Kind }[] = r.out.map((o) => o), soon: { accountId: string; kind: Kind }[] = [];
+  for (const p of r.posts) for (const t of live(p)) (p.state === "draft" ? soon : t.state === "failed" ? [] : have).push({ accountId: t.accountId, kind: p.kind });
+  for (const v of r.plans) for (const id of v.planAccounts ?? []) soon.push({ accountId: id, kind: v.kind });
+  const goals = goalsOf(d.accounts, have, soon), say = (g: (typeof goals)[number]) => `${g.have} of ${g.want} ${kindWord(g.kind)}${g.want === 1 ? "" : "s"}${g.soon ? ` (${g.soon} more planned)` : ""}`, by = d.accounts.map((a) => ({ a, gs: goals.filter((g) => g.accountId === a.id) })).filter((x) => x.gs.length);
+  return { day: from, to, lines: by.map(({ a, gs }) => `${place(a)}: ${gs.map(say).join(", ")}`), behind: by.map(({ a, gs }) => ({ a, gs: gs.filter((g) => g.have < Math.floor((g.want * weekday(d.today)) / 7)) })).filter((x) => x.gs.length).map(({ a, gs }) => `${place(a)}: ${gs.map(say).join(", ")}`) };
+}
+
+/* ---------------------------------------------------------------- notes, versions */
+type Notes = ResultOf<"notes.list">;
+export function noteLines(d: Desk, notes: Notes, still: boolean, newest: number | null): string[] {
+  return notes.map((x) => { const mark = markWords(x); return [dots(x.id, x.version !== newest && `version ${x.version}`, momentWords(x, still), mark, x.doneAt && "ticked off") + `: ${quote(x.text, 1500)} (${d.by(x)}, ${d.ago(x.at)})`, ...x.answers.map((a) => `  answer ${quote(a.text, 800)} (${d.by(a)}, ${d.ago(a.at)})`)].join("\n"); });
+}
+export function notesPart(d: Desk, v: T.VideoCard, o: { all?: boolean; versionId?: string } = {}): string {
+  const all = d.ask("notes.list", { videoId: v.id, ...(o.versionId ? { versionId: o.versionId } : {}) }), show = o.all ? all : all.filter((x) => !x.doneAt), done = all.length - all.filter((x) => !x.doneAt).length;
+  return part(`${o.all ? "All notes" : "Open notes"} (${show.length}):`, noteLines(d, show, v.kind === "static", v.latest?.n ?? null), 80) ?? (all.length ? `No open notes. ${n(done, "note")} ticked off.` : "No notes yet.");
+}
+const size = (r: { width: number | null; height: number | null }) => (r.width && r.height ? `${r.width}x${r.height}` : null);
+export function versionLines(d: Desk, v: T.VideoCard, rs: readonly T.VersionView[]): string[] {
+  return rs.map((r, i) => {
+    const still = v.kind === "static", files = r.urls, main = i === 0 || r.id === v.approvedVersionId, room = files.reduce((a, f) => a + (f.bytes ?? 0), 0);
+    return [dots(`version ${r.n}`, r.id, still ? n(r.files.length, "picture") : r.seconds != null && clip(r.seconds), size(r), room > 0 && bytes(room), `${d.by(r)}, ${d.when(r.at)}`, r.approved ? `approved by ${d.name(r.approvedBy)} ${line(r.approvedVia, 200)}` : i === 0 ? "needs a yes" : null, r.openNotes > 0 && n(r.openNotes, "open note"), r.note && quote(r.note, 300)),
+      r.sheetId && `  to see it: open ${r.sheetId} (${still ? "the pictures, small" : "frames all through it"})`, still && !r.sheetId && files.length > 0 && `  to see them: ${files.slice(0, 10).map((f) => `open ${f.id}`).join(", ")}`, main && files[0] && `  ${still ? "first picture" : "watch"}: ${files[0].url}`].filter(Boolean).join("\n");
+  });
+}
+
+/* ---------------------------------------------------------------- examples, pages */
+const siteName = (p: string | null) => (p ? (SITE_NAMES[p] ?? PLATFORM[p as keyof typeof PLATFORM]?.name ?? line(p, 20)) : null);
+export const exampleLine = (s: Pick<T.SwipeView, "id" | "title" | "platform" | "author" | "hook" | "kind" | "state">): string => dots(s.id, `${quote(s.title, 70)}${s.author ? ` by ${line(s.author, 40)}` : ""}`, siteName(s.platform), kindWord(s.kind), s.hook && `${line(s.hook, 30)} hook`, s.state === "read" ? "written up" : s.state === "failed" ? "its link could not be read" : "not written up yet");
+export function exampleRead(r: T.SwipeRead): string {
+  return [`Hook: ${quote(r.hook, 1000)}`, r.beats.length > 0 && `Beats:\n${r.beats.map((b) => `- ${line(b, 500)}`).join("\n")}`, `Why it works: ${line(r.why, 3000)}`, `What to copy: ${line(r.copy, 3000)}`, r.sound && `Sound: ${line(r.sound, 1000)}`, r.words && `Words said or shown:\n${block(r.words, 6000)}`].filter(Boolean).join("\n");
+}
+export function exampleFull(d: Desk, s: T.SwipeView): string {
+  return parts(
+    [`Example ${s.id}: ${quote(s.title, 400)}`, dots(siteName(s.platform), s.author && `by ${line(s.author, 80)}`, kindWord(s.kind), s.seconds != null && clip(s.seconds), views(s.views), s.hook && `${line(s.hook, 40)} hook`, (s.tags?.length ?? 0) > 0 && `tags: ${line(s.tags!.join(", "), 200)}`), s.url && `Link: ${s.url}`, `Saved by ${d.by(s)}, ${d.when(s.at)}${s.looking ? ". The hub is looking up its title and picture now." : ""}`, s.note && `Note: ${quote(s.note, 1000)}`, s.usedIn.length > 0 && `Used for: ${s.usedIn.map((v) => `${v.code} ${quote(v.title, 60)}`).join(", ")}`,
+      s.sheetId ? `To see it: open ${s.sheetId} (frames all through it)` : s.thumbId ? `To see its picture: open ${s.thumbId}` : null, s.file && `The saved file: ${s.file.url}`, `In the hub: ${d.url(`swipe?open=${s.id}`)}`].filter(Boolean).join("\n"),
+    s.read ? `Written up by ${line(s.readBy, 60)}${s.readAt ? `, ${d.when(s.readAt)}` : ""}:\n${exampleRead(s.read)}` : "Nobody has written up why it works yet. Do that with save_example and read.",
+  );
+}
+/** What is placed inside a script or a page: examples, our videos, pictures, whiteboards. */
+function placed(d: Desk, body: string): string[] {
+  const refs = refsIn(body).filter((r, i, l) => l.findIndex((x) => x.id === r.id) === i).slice(0, 40), ex = new Map(refs.some((r) => r.what === "swipe") ? d.ask("swipe.many", { ids: refs.filter((r) => r.what === "swipe").map((r) => r.id) }).map((s) => [s.id, s]) : []);
+  return refs.map((r) => { const s = ex.get(r.id); return r.what === "swipe" ? `an example: ${s ? exampleLine(s) : `${r.id}, which is gone`}` : r.what === "file" ? `${r.picture ? "a picture" : "a file"} ${quote(r.name, 60)}: open ${r.id} to see it` : `${r.what === "video" ? "one of our videos" : r.what === "board" ? "a whiteboard" : "a page"} ${quote(r.name, 60)}: open ${r.id}`; });
+}
+/** A script or a page. The text comes last and as it is, so it can be changed and saved again. */
+export function docText(d: Desk, x: T.Doc, name: string, from = 0): string {
+  const p = piece(x.body, from), said = x.kind === "script" ? saySeconds(x.body) : 0;
+  return parts([`${name}: ${dots(x.id, `rev ${x.rev}`, n(x.body.length, "letter"), said > 0 && `about ${n(said, "second")} to say`, `last changed by ${d.by({ by: x.changedBy, via: x.changedVia, label: x.changedLabel })}, ${d.when(x.changedAt)}`)}`, `Send rev ${x.rev} back when you save new text, so nobody's change is lost.`].join("\n"), part("Placed in it (keep these lines as they are):", placed(d, x.body), 40), x.body.trim() ? `The text${from ? `, from letter ${from.toLocaleString("en-GB")}` : ""}${p.next != null ? ` (it goes on: ask again with from ${p.next})` : ""}:\n\n${p.text}` : "It is empty.");
+}
+export function boardWords(d: Desk, b: ResultOf<"board.read">): string {
+  if (!b.boardId) return "There is no whiteboard yet. Writing on it makes one."; const where = b.videoId ? d.url(`video/${b.videoId}?tab=board`) : d.url(`board/${b.boardId}`);
+  return parts(`Whiteboard ${b.boardId} ${quote(b.title, 80)}, changed ${b.changedAt ? d.when(b.changedAt) : "never"}: ${where}`, part("Pictures on it:", b.pictures.map((p) => `${p.n}. ${quote(p.name, 60)}: ${p.url}`), 12), `What is on it, in reading order:\n\n${b.text}`);
+}
+
+/* ---------------------------------------------------------------- words for a video */
+export function wordsLines(w: T.Video["words"]): string[] {
+  const x = w ?? {}; return [x.title && `title: ${quote(x.title, 600)}`, x.caption && `caption:\n${block(x.caption, 6000)}`, (x.hashtags?.length ?? 0) > 0 && `hashtags: ${cleanTags(x.hashtags).map((t) => `#${t}`).join(" ")}`, x.firstComment && `first comment: ${quote(x.firstComment, 1000)}`, x.link && `link: ${line(x.link, 300)}`, (x.tags?.length ?? 0) > 0 && `search tags (YouTube): ${line(x.tags!.join(", "), 600)}`].filter((s): s is string => !!s);
+}
+export const kindsSaid = (t: Partial<Record<Kind, number>> | null): string | null => { const l = KINDS.filter((k) => t?.[k]).map((k) => `${t![k]} ${kindWord(k)}${t![k] === 1 ? "" : "s"}`); return l.length ? list(l) : null; };
