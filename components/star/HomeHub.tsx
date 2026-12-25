@@ -41,6 +41,7 @@ import { nationFor } from "@/lib/star/intl/nations";
 import KibCanIcon from "./KibCanIcon";
 import { brandsOf } from "@/lib/star/sponsorDeals";
 import { isOpen } from "@/lib/star/unlocks";
+import { homeHides } from "@/lib/star/story";
 import { HOME3D_IN_CAREER } from "@/lib/star/home3d/flag";
 import { fameOf, fameLevel } from "@/lib/star/fame";
 import { reputationLabel } from "@/lib/star/reputation";
@@ -201,7 +202,7 @@ export default function HomeHub(p: Props) {
         <HomeScene sky={homeSkyFor(career, p.nextFixture)} />
         <RiseIn onPageActive index={0} className="relative z-10"><NextMatch {...p} glow={glow} /></RiseIn>
         {/* The four numbers in a row at the top (Mikey, 23 Oct 2026: no switch, top only). */}
-        <RiseIn onPageActive index={1} className="relative z-30 mt-1 px-3"><StatTiles career={career} /></RiseIn>
+        <RiseIn onPageActive index={1} className="relative z-30 mt-1 px-3">{homeHides(career).stats ? <FirstGameCard /> : <StatTiles career={career} />}</RiseIn>
         <div data-home-league className="relative z-20 mt-1">{duty ? <NationDropdown career={career} duty={duty} onOpen={p.onLeague} /> : <LeagueDropdown career={career} glow={glow} onOpen={p.onLeague} />}</div>
         <NeedsRow needs={urgentOnly(p.needs)} windowLine={p.windowLine} />
         <HeroNew {...p} hallChase={null} glow={glow} kitShirt={shirt} kitTrim={trim} figW={size.w} figH={size.h} />
@@ -607,6 +608,16 @@ export function StatTiles({ career }: { career: CareerState }) {
   );
 }
 
+/** Before your first game (I2): the four boxes would all read 0, so the row says the one thing to do. */
+function FirstGameCard() {
+  return (
+    <div data-first-game className="flex flex-col items-center justify-center rounded-xl text-center" style={{ height: STATS_H, background: "rgba(5,8,15,.72)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.14), inset 0 0 0 1.5px rgba(251,191,36,.45)" }}>
+      <div className="text-[11px] font-black uppercase leading-none tracking-[0.18em] text-amber-300">First game</div>
+      <div className="mt-1.5 text-[16px] font-black leading-none text-white">Tap Play when you are ready</div>
+    </div>
+  );
+}
+
 function StatTile({ t, open, onTap }: { t: Tile; open: boolean; onTap: () => void }) {
   const shown = useCountUp(t.value, 600);
   return (
@@ -689,8 +700,9 @@ function HeroNew({ career, kitShirt, kitTrim, glow, figW, figH, onUseCan, onBuyC
         )}
       </div>
       <BootsLine career={career} />
+      {/* Until you get your first can the row is just grass (I2): the space stays, so he never moves. */}
       <div data-home-cans className="relative z-10 mt-1 grid shrink-0 grid-cols-3 gap-1.5" style={{ height: CANS_H }}>
-        {KIB_CANS.map((c) => <CanTile key={c.id} can={c} career={career} e={career.energy ?? 100} onUse={onUseCan} onBuy={onBuyCan} mini bold />)}
+        {!homeHides(career).cans && KIB_CANS.map((c) => <CanTile key={c.id} can={c} career={career} e={career.energy ?? 100} onUse={onUseCan} onBuy={onBuyCan} mini bold />)}
       </div>
     </div>
   );

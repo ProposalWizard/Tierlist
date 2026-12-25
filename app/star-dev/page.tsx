@@ -5971,6 +5971,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
           arrows={{
             icons: ["📊", "🏠", "🛍️"],
             bleed: [1],
+            hidden: [...(isOpen(career, "stats") ? [] : [0]), ...(isOpen(career, "shop") ? [] : [2])],
           }}
         >
           {[
