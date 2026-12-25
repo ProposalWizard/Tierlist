@@ -94,8 +94,8 @@ export default function YouthTeam({
           </div>
           <p className="mt-2 text-[12px] font-bold leading-relaxed text-white/80">
             {p.reason === "form"
-              ? `The manager has stopped picking you altogether. You are training with ${p.club}'s kids until you give him a reason not to.`
-              : `Nobody put a professional contract in front of you. ${p.club} took you into their youth team instead — which is a club, a coach and a way in.`}
+              ? `The manager's stopped picking you. You're with ${p.club}'s kids till he changes his mind. One of them has asked for a selfie.`
+              : `Nobody offered you terms. ${p.club} took you in their youth team instead. It's a club, it's a coach, it's a way in.`}
           </p>
         </div>
       )}
@@ -119,8 +119,8 @@ export default function YouthTeam({
         {ready ? (
           <>
             <p className="mt-3 text-[12px] font-bold leading-relaxed text-emerald-200">
-              The manager has seen enough. He wants you training with the
-              first team from Monday.
+              The manager came down to watch. He didn&apos;t say much. You&apos;re
+              with the first team from Monday.
             </p>
             <button
               onClick={onPromote}
@@ -131,8 +131,8 @@ export default function YouthTeam({
           </>
         ) : (
           <p className="mt-3 text-[12px] font-bold leading-relaxed text-white/70">
-            Play well and it moves. Play badly and it goes back. There is no
-            other way out of here.
+            Play well and it goes up. Play badly and it goes down. That&apos;s
+            the only way out of here.
           </p>
         )}
       </div>
@@ -146,10 +146,10 @@ export default function YouthTeam({
         <Gauge label={`${p.club} youth football`} value={level} tone="bg-white/40" />
         <p className="mt-2 text-[11px] font-bold leading-relaxed text-white/60">
           {ability >= level + 8
-            ? "You are too good for this. Go and prove it every week and they cannot keep you here."
+            ? "You're too good for this lot. They've noticed. Keep doing it and you go up."
             : ability >= level
-              ? "You can hold your own here. Small margins now."
-              : "You are behind this standard. Training is not optional."}
+              ? "You're about level with this lot. A bit better and it'll show."
+              : "They're better than you at the minute. Get out there and train."}
         </p>
       </div>
 
@@ -205,8 +205,8 @@ export default function YouthTeam({
         </button>
         <p className="mt-2 text-[11px] font-bold leading-relaxed text-white/50">
           {seasonOver
-            ? "Nothing left to play. The season ends for you the same week it ends for the first team."
-            : "The first team play their fixture on Saturday whether you are in it or not. You play yours."}
+            ? "Nothing left to play. Your season ends the same week as the first team's."
+            : "The first team play their game whether you're in it or not. You play yours."}
         </p>
       </div>
 
