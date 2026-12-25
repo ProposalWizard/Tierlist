@@ -54,6 +54,7 @@ export class LiveTalk {
     // the first frame puts everybody in place, so the camera knows where the heads are
     if (!this.begun) { this.begun = true; this.camera.setBounds(d.layout().bounds); this.rig.tick(t, d); d.frameSeek(t); }
     this.t = t;
+    this.rig.seenFrom(this.camera.track.shot.fixed?.pos ?? null);
     this.rig.tick(t, d);
     if (!this.o.ownCamera) this.camera.tick(t, d, w, h);
     d.frameSeek(t, now);

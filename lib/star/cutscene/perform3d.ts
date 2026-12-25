@@ -278,6 +278,8 @@ function talkPose(a: CutsceneActor, pose: PoseHold, w: number, c: PoseCtx): bool
   // + nods down, + turns to his left, + tips to his right
   const nod = (r: number) => turn("neck", 1, 0, 0, r), shake = (r: number) => turn("neck", 0, 1, 0, r), tip = (r: number) => turn("neck", 0, 0, 1, r);
   const shoulders = (r: number) => { turn("LeftShoulder", 0, 0, 1, r); turn("RightShoulder", 0, 0, 1, -r); };
+  /** Shoulders back (+) or rolled forward (−). */
+  const round = (r: number) => { turn("LeftShoulder", 0, 1, 0, r); turn("RightShoulder", 0, 1, 0, -r); };
   /** 0 → 1 → 0 over `d` seconds from `at`. */
   const bump = (at: number, d: number) => { const u = (t - at) / d; return u > 0 && u < 1 ? Math.sin(Math.PI * u) : 0; };
   /** One hand: x out to its own side, fingers along, palm towards (its own side positive too). */
@@ -325,6 +327,13 @@ function talkPose(a: CutsceneActor, pose: PoseHold, w: number, c: PoseCtx): bool
     case "one-finger":
       one("R", 0.2, up("shoulder.R") - 0.02 + 0.025 * beat(1.3), 0.33, [-0.05, 1, 0.18], [-0.35, 0, 1], [0.6, -1, -0.1]); a.hand("R", "point", w);
       return true;
+    case "fold-arms": {
+      // the right forearm over the left one, high on the chest, a hand round each upper arm
+      const y = up("chest");
+      one("L", -0.115, y - 0.065, 0.2, [-0.9, 0.2, -0.38], [0.15, 0.1, -1], [0.75, -1, -0.05]); a.hand("L", "grip", w * 0.55);
+      one("R", -0.125, y + 0.045, 0.245, [-0.86, 0.26, -0.5], [0.2, 0, -1], [0.75, -1, -0.05]); a.hand("R", "grip", w * 0.7);
+      return true;
+    }
     case "hand-on-heart":
       nod(0.05 * w);
       one("R", 0.0, up("chest") + 0.09, 0.155, [-1, 0.3, 0.02], [0, 0, -1], [0.8, -0.75, 0.15]); a.hand("R", "flat", w);
@@ -339,6 +348,12 @@ function talkPose(a: CutsceneActor, pose: PoseHold, w: number, c: PoseCtx): bool
       shoulders((0.11 * inn - 0.07 * out) * w); a.lean((-0.05 * inn + 0.07 * out) * w); nod((-0.05 * inn + 0.2 * out) * w);
       return true;
     }
+    // how he stands with a feeling: chest and shoulders only (his look aims the head afterwards, a tip of it stays)
+    case "bear-open": a.lean(-0.085 * w); round(0.2 * w); shoulders(-0.05 * w); return true;
+    case "bear-low": a.lean(0.13 * w); round(-0.2 * w); shoulders(-0.12 * w); return true;
+    case "bear-hard": a.lean(0.1 * w); round(-0.06 * w); shoulders(0.07 * w); return true;
+    case "bear-shy": a.lean(-0.09 * w); round(-0.1 * w); shoulders(0.17 * w); return true;
+    case "tip-left": case "tip-right": { const r = pose === "tip-left" ? -w : w; tip(r * 0.6); turn("Head", 0, 0, 1, r * 0.4); return true; }
     case "head-shake": nod(0.05 * w); shake(0.24 * Math.sin(t * Math.PI * 2 * 1.35) * Math.max(0, 1 - t / 2.1) * w); return true;
     // while he speaks: the head is never still, and comes down on the word that matters
     case "talk-head": nod((0.05 * wander(t * 1.6, sd + 3) + 0.06 * beat(1.05)) * w); shake(0.09 * wander(t * 0.9, sd + 9) * w); tip(0.06 * wander(t * 0.7, sd + 15) * w); return true;
