@@ -27,7 +27,7 @@ const out = path.resolve(outArg);
 fs.mkdirSync(out, { recursive: true });
 const entry = path.join(out, "entry.tsx");
 fs.writeFileSync(entry, `(globalThis as any).__KIB_ASSETS = ".";\nimport { createRoot } from "react-dom/client";\nimport Game from "${path.resolve(ROOT, entryArg ?? game.file)}";\ncreateRoot(document.getElementById("app")!).render(<Game />);\n`);
-const run = spawnSync("npx", ["--yes", "esbuild@0.24", entry, "--bundle", "--minify", "--jsx=automatic", "--target=es2020", "--format=iife", `--outfile=${path.join(out, "game.js")}`, `--alias:@=${ROOT}`, "--loader:.json=json", ...["woff2", "webp", "png", "svg", "mp3"].map((e) => `--external:/*.${e}`), '--define:process.env.NODE_ENV="production"', "--define:process.env={}", "--log-level=warning"], { cwd: ROOT, stdio: "inherit", env: { ...process.env, NODE_PATH: path.join(ROOT, "node_modules") } });
+const extra = process.env.DEV ? [] : ["--minify"]; const run = spawnSync("npx", ["--yes", "esbuild@0.24", entry, "--bundle", ...extra, "--jsx=automatic", "--target=es2020", "--format=iife", `--outfile=${path.join(out, "game.js")}`, `--alias:@=${ROOT}`, "--loader:.json=json", ...["woff2", "webp", "png", "svg", "mp3"].map((e) => `--external:/*.${e}`), '--define:process.env.NODE_ENV="production"', "--define:process.env={}", "--log-level=warning"], { cwd: ROOT, stdio: "inherit", env: { ...process.env, NODE_PATH: path.join(ROOT, "node_modules") } });
 if (run.status) process.exit(run.status ?? 1);
 fs.rmSync(entry);
 const css = path.join(out, "game.css");
