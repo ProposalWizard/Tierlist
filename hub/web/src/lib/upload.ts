@@ -2,14 +2,14 @@
  * Uploads. They carry on while you move around the site, in small parts, so a bad connection only repeats a small piece.
  *   await uploadFiles(space.id, files, { to: "version", videoId }, { note })
  * The tray at the bottom of the screen shows them: how fast, how long still, stop, try again. If the page was closed half way,
- * picking the same file again goes on from where it was. When a video lands, its poster and contact sheet are made from the
- * file on this device and sent too.
+ * picking the same file again goes on from where it was. While a video goes up, its poster and contact sheet are made from the
+ * file on this device, and sent as soon as it is in. For one that has none, `useMissing` makes them from the hub's own copy.
  */
-import { useSyncExternalStore } from "react";
-import type { FileUse, Version } from "../../../shared/types";
+import { useEffect, useSyncExternalStore } from "react";
+import type { FileUse, Version, VersionView } from "../../../shared/types";
 import { toast } from "../kit/toast";
 import { call, HubError } from "./api";
-import { factsOf, shotsOf, stillsSheet, type Facts } from "./frames";
+import { factsOf, NotNow, shotsOf, stillsSheet, type Facts, type Shots } from "./frames";
 import { change, refresh } from "./hub";
 
 export interface Uploading {
@@ -20,7 +20,7 @@ export interface Uploading {
   why: string | null; again: () => void; /** Stops it and takes it off the list. */ stop: () => void;
   /** Cut off when the page was closed. "Again" then asks for the same file. */ cut: string | null;
 }
-export interface Uploaded { fileId: string; version: Version | null; says: string; name: string }
+export interface Uploaded { says: string; name: string; fileId: string; version: Pick<Version, "id" | "n" | "videoId" | "note"> | null }
 type Piece = Blob & { name?: string; lastModified?: number };
 
 /* ------------------------------------------------ what the tray sees */
@@ -122,7 +122,7 @@ export const pickFiles = (o: { accept?: string; many?: boolean } = {}) => new Pr
 
 /* ------------------------------------------------ the queue: two at a time, and versions of one video in the order you gave them */
 interface Item { blob: Piece; name: string; type: string; what: FileUse }
-interface Job { u: Uploading; space: string; items: Item[]; stop: AbortController; tidy: (() => void) | null; at: [number, number][]; ok: (r: Uploaded[]) => void; out: Uploaded[]; sent: number[] }
+interface Job { u: Uploading; space: string; items: Item[]; stop: AbortController; tidy: (() => void) | null; at: [number, number][]; ok: (r: Uploaded[]) => void; out: Uploaded[]; sent: number[]; /** Its poster and contact sheet, made on the way. */ shots?: Promise<Made> }
 const jobs: Job[] = [], MOST = 2;
 const set = (j: Job, p: Partial<Uploading>, soon = false) => { Object.assign(j.u, p); list = list.map((x) => (x.id === j.u.id ? { ...j.u } : x)); if (soon) tellSoon(); else tellNow(); };
 const next = () => { for (const [i, j] of jobs.entries()) { if (jobs.filter((x) => /^(reading|sending|finishing)$/.test(x.u.state)).length >= MOST) return; if (j.u.state === "waiting" && !jobs.slice(0, i).some((x) => x.u.videoId && x.u.videoId === j.u.videoId && x.u.state !== "failed")) void go(j); } void stayAwake(); };
@@ -139,11 +139,15 @@ async function go(j: Job) {
   try {
     for (let i = j.out.length; i < items.length; i++) {
       const it = items[i]!, facts = await factsOf(it.blob, it.type); if (j.stop.signal.aborted) return; set(j, { state: "sending" });
+      if (it.what.to === "version" && !j.shots) { j.shots = inTurn(() => { if (j.stop.signal.aborted) throw new Error("stopped"); return it.type.startsWith("video/") ? shotsOf(it.blob) : sheetOnly(items.map((x) => x.blob)); }); j.shots.catch(() => {}); }
       j.out.push(await send(space, it.blob, it.name, it.type, it.what, facts, { title: j.u.name, signal: j.stop.signal, onSent: (x) => { j.sent[i] = Math.min(x, it.blob.size); moved(j, j.sent.reduce((a, b) => a + b, 0)); }, onEnd: () => { if (i === items.length - 1) set(j, { state: "finishing" }); }, onTrouble: () => { j.at = []; set(j, { offline: true, speed: null, left: null }); }, onPlan: (t) => { j.tidy = t; } })); j.sent[i] = it.blob.size;
     }
-    const last = j.out[j.out.length - 1]!, w = items[0]!.what, note = w.to === "version" ? w.note?.trim() : undefined; gone(j); if (last.version) say(last.says); refresh(space, ["files", "videos"]); j.ok(j.out);
+    const last = j.out[j.out.length - 1]!, w = items[0]!.what, note = w.to === "version" ? w.note?.trim() : undefined; refresh(space, ["files", "videos"]);
+    // Its pictures belong to it. Whoever leaves as soon as it says "uploaded" would otherwise take them along.
+    if (last.version && j.shots) { set(j, { state: "finishing" }); await Promise.race([pictures(space, last.version.id, () => j.shots!, true), pause(5000)]); }
+    gone(j); if (last.version) say(last.says); j.ok(j.out);
     // Picked up again with other words about what changed: the new words win.
-    if (last.version && note && note !== last.version.note) void change(space, "version.note", { id: last.version.id, note }); if (last.version) void pictures(space, last.version.id, items[0]!.type.startsWith("video/") ? items[0]!.blob : items.map((x) => x.blob));
+    if (last.version && note && note !== last.version.note) void change(space, "version.note", { id: last.version.id, note });
   } catch (e) { if (j.stop.signal.aborted) return; set(j, { state: "failed", offline: false, speed: null, left: null, why: e instanceof Error ? e.message : "The upload stopped." }); next(); }
 }
 function start(space: string, items: Item[], name: string, had: Uploaded[] = []): Promise<Uploaded[]> {
@@ -170,11 +174,52 @@ export async function uploadFiles(space: string, files: Piece[], what: FileUse, 
 }
 
 /* ------------------------------------------------ posters and contact sheets */
-const made = new Set<string>(); let making: Promise<unknown> = Promise.resolve();
-/** Makes and sends the poster and contact sheet of a version, once per visit. Safe to call for one that has them already. Several: the pictures of a static, which only need the sheet. */
-export function pictures(space: string, versionId: string, src: Blob | string | (Blob | string)[]): Promise<void> {
-  if (made.has(versionId)) return Promise.resolve(); made.add(versionId);
-  const one = async () => { try { if (Array.isArray(src)) return void (await uploadFile(space, await stillsSheet(src), { to: "sheet", versionId }, { name: "sheet.jpg", quiet: true })); const s = await shotsOf(src); await uploadFile(space, s.poster, { to: "poster", versionId }, { name: "poster.jpg", quiet: true }); await uploadFile(space, s.sheet, { to: "sheet", versionId }, { name: "sheet.jpg", quiet: true }); } catch (e) { console.warn("pictures", versionId, e); } };
-  // One video at a time: each needs the device's whole attention for a few seconds.
-  const mine = making.then(one); making = mine; return mine;
+/** One film at a time: each needs the device's whole attention for a few seconds. */
+let line: Promise<unknown> = Promise.resolve();
+const inTurn = <V>(fn: () => Promise<V>): Promise<V> => { const p = line.then(fn); line = p.catch(() => {}); return p; };
+/** A static is its own poster. */
+type Made = Partial<Shots> & Pick<Shots, "sheet">;
+const sheetOnly = async (pics: (Blob | string)[]): Promise<Made> => ({ sheet: await stillsSheet(pics) });
+/** Tried in this visit, with or without luck. */
+const tried = new Set<string>(), quiet = { failed: () => {} };
+/** Sends the poster and contact sheet of a version. When it isn't up to us (they are there, or another device is making them): how long to leave it. */
+async function pictures(space: string, id: string, make: (urls: string[], film: boolean) => Promise<Made>, soon = false): Promise<number> {
+  const ours = await change(space, "version.shoot", { id, soon }, quiet); if (!ours) return 60_000; if (ours.wait !== undefined) return ours.wait; tried.add(id);
+  try {
+    const s = await make(ours.urls, ours.film), put = async (to: "poster" | "sheet") => { if (ours[to] && s[to] && !(await uploadFile(space, s[to], { to, versionId: id }, { name: `${to}.jpg`, quiet: true }))) throw new Error("it could not be sent"); };
+    await put("poster"); await put("sheet"); const { seconds, width, height } = s.facts ?? {}; if (ours.facts && seconds && width && height) await change(space, "version.facts", { id, seconds, width, height }, quiet); return 0;
+  } catch (e) { void change(space, "version.shoot", { id, failed: true }, quiet); if (e instanceof NotNow) { tried.delete(id); return 5 * 60_000; } console.info("No pictures for", id, String(e)); return 0; }
+}
+
+/* Versions without pictures: sent in by a chat, or the page was closed too soon. A screen that shows them makes them, when nothing else goes on. */
+type Bare = Pick<VersionView, "id" | "at" | "via" | "poster" | "sheet">;
+let bare: { space: string; ids: string[]; most: boolean } | null = null, looking = false, few = 5;
+/** Not before this moment. */
+const from = new Map<string, number>();
+const pause = (ms: number) => new Promise<void>((ok) => { setTimeout(ok, ms); });
+/** A pause that ends early when there is something new to look at. */
+let nudge = () => {}; const doze = (ms: number) => new Promise<void>((ok) => { const t = setTimeout(ok, ms); nudge = () => { clearTimeout(t); ok(); }; });
+const calm = () => document.visibilityState === "visible" && navigator.onLine && !live() && ![...document.querySelectorAll("video")].some((v) => !v.paused && !v.ended);
+/** Stands aside while something plays or goes up. Gives up when that takes long, and before the hub lets another device try. */
+function polite() { const t0 = performance.now(); return async () => { for (let i = 0; !calm(); i++) { if (i > 30) throw new NotNow(); await pause(1500); } if (performance.now() - t0 > 210_000) throw new NotNow(); }; }
+async function fillIn() {
+  if (looking) return nudge(); looking = true;
+  try {
+    // The screen itself first.
+    for (await pause(2500); bare && (few > 0 || !bare.most); ) {
+      const { space, ids, most } = bare, now = Date.now(), left = ids.filter((id) => !tried.has(id)), id = left.find((x) => (from.get(x) ?? 0) <= now); if (!left.length) return;
+      if (!id) await doze(Math.min(...left.map((x) => from.get(x) ?? 0)) - now + 50); else if (!calm()) await doze(1500);
+      else { from.set(id, Date.now() + (await inTurn(() => pictures(space, id, (urls, film) => (film ? shotsOf(urls[0]!, polite()) : sheetOnly(urls)))))); if (most && tried.has(id)) few--; }
+    }
+  } finally { looking = false; }
+}
+/**
+ * Give it the versions on the screen, newest first. Those without a poster or contact sheet get them quietly: one at a time, never while something
+ * plays or uploads, and not for someone who asked their browser to save data. `most`: five in one visit are enough.
+ */
+export function useMissing(space: string, versions: readonly Bare[], o: { on?: boolean; most?: boolean } = {}) {
+  const on = o.on !== false && !(navigator as { connection?: { saveData?: boolean } }).connection?.saveData, ids = on ? versions.filter((v) => !v.poster || !v.sheet).map((v) => v.id).join() : "", most = !!o.most;
+  // Someone's own browser makes them from the file it has, so a version that just came in from a person waits a little.
+  for (const v of versions) if (!from.has(v.id)) from.set(v.id, v.via === "site" && Date.now() - v.at < 25_000 ? Date.now() + 25_000 : 0);
+  useEffect(() => { if (!ids) return; const mine = { space, ids: ids.split(","), most }; bare = mine; void fillIn(); return () => { if (bare === mine) { bare = null; nudge(); } }; }, [space, ids, most]);
 }

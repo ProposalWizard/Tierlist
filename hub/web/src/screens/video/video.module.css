@@ -3,31 +3,32 @@
 .bar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-height: 44px; margin: -8px 0 2px; }
 .bar > :first-child { margin: 8px auto -4px 0; }
 .bar > p { color: var(--dim); font-weight: 500; line-height: 1.25; text-align: right; text-wrap: balance; }
+/* On two lines it reads "Goes out tomorrow, 17:00" and "to 2 accounts". */
+.bar > p > span { display: inline-block; }
 
 /* A title changed where it stands: the words behind it give the box its height, so a long one wraps and is never cut. */
 .title { display: grid; margin-inline: -8px; border-radius: 8px; overflow-wrap: anywhere; text-wrap: wrap; }
-.title::after { content: attr(data-words) " "; visibility: hidden; white-space: pre-wrap; }
-.title > .said::after { content: none; }
+.title[data-words]::after { content: attr(data-words) " "; visibility: hidden; white-space: pre-wrap; }
 .title > *, .title[data-words]::after { grid-area: 1 / 1; padding: 2px 8px; font: inherit; letter-spacing: inherit; }
 .title > textarea { width: 100%; resize: none; overflow: hidden; border: 0; border-radius: 8px; background: none; color: inherit; }
 @media (hover: hover) { .title > textarea:hover:not(:focus) { background: var(--soft); } }
 .title > textarea:focus-visible { outline-offset: 0; }
 .title[data-long] { font-size: clamp(22px, 3vw, 28px); line-height: 1.18; }
 /* The number stands where the first line begins. */
-.title > .code { z-index: 1; justify-self: start; color: var(--dim); font-variant-numeric: tabular-nums; pointer-events: none; }
-.title[data-code]::after, .title[data-code] > textarea, .title[data-code] > .said { text-indent: calc(var(--n) * .63em + .3em); }
+.title > .code { z-index: 1; justify-self: start; padding-right: 0; color: var(--dim); pointer-events: none; }
+.title[data-code]::after, .title[data-code] > textarea, .title[data-code] > .said { text-indent: calc(var(--w, 0px) - 8px + .3em); }
 
 /* Seven fields in one row, each as wide as its words need: stage, person, format, hook, series, audience, date. */
-.facts { display: grid; grid-template-columns: 1.22fr 1.24fr .98fr 1.18fr 1.46fr 1.48fr 1.7fr; gap: 10px; margin: 10px 0 8px; }
+.facts { display: grid; grid-template-columns: 1.28fr 1.35fr .92fr 1.17fr 1.19fr 1.54fr 1.71fr; gap: 10px 8px; margin: 10px 0 8px; }
 .facts > * { min-width: 0; }
-@media (max-width: 1160px) { .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 1240px) { .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .facts.read { display: flex; flex-wrap: wrap; gap: 6px 34px; }
 .away { margin: 4px 0 8px; }
 .part { margin-top: 20px; }
 
-/* On a phone: "● Making · Short · Mikey · Mon 28 Dec". */
+/* On a phone: "● Making · Mikey · Mon 28 Dec". */
 .line { display: flex; align-items: center; gap: 6px; max-width: 100%; min-height: 44px; margin: 0 0 2px; font-size: 15px; font-weight: 500; color: var(--dim); }
-.line > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.line > span { display: flex; min-width: 0; white-space: nowrap; } .line > span > * { flex: none; } .line > span > :last-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .line i { font-style: normal; } .line i::before { content: "·"; margin: 0 6px; color: var(--dim); } .line .late { color: var(--warn); }
 .line > svg { width: 17px; height: 17px; flex: none; }
 .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }

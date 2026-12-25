@@ -6,14 +6,15 @@ import { BACK, CLAUDE, door, fill, SITE, type Door } from "./door";
 
 let d: Door; beforeEach(() => { d = door(); });
 const body = async (r: Response) => (await r.json()) as { id: unknown; result?: Record<string, never>; error?: { code: number; message: string; data?: Record<string, unknown> } };
-const PV = "io.modelcontextprotocol/protocolVersion", CAPS = "io.modelcontextprotocol/clientCapabilities";
+/** What a chat sees that may not pass on a yes: everything but the tool for it. */
+const NO_YES = TOOL_NAMES.filter((n) => n !== "approve"), PV = "io.modelcontextprotocol/protocolVersion", CAPS = "io.modelcontextprotocol/clientCapabilities";
 
 describe("speaking the newest protocol", () => {
   it("introduces itself, lists its tools and uses one", async () => {
     const k = d.key(), a = await d.modern(k, "server/discover"); expect(a.status).toBe(200); expect(a.headers.get("content-type")).toMatch(/^application\/json/);
     const me = (await body(a)).result as unknown as { resultType: string; supportedVersions: string[]; capabilities: object; instructions: string; ttlMs: number; cacheScope: string; _meta: Record<string, { name: string }> };
     expect(me).toMatchObject({ resultType: "complete", supportedVersions: ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"], capabilities: { tools: {} }, cacheScope: "private" }); expect(me.ttlMs).toBeGreaterThan(0); expect(me.instructions).toContain("Mikey's Claude, in Knowitball"); expect(me._meta["io.modelcontextprotocol/serverInfo"]!.name).toBe("knowitball-hub");
-    const l = (await body(await d.modern(k, "tools/list"))).result as unknown as { resultType: string; ttlMs: number; cacheScope: string; tools: { name: string; inputSchema: { type: string } }[] }; expect(l).toMatchObject({ resultType: "complete", cacheScope: "private" }); expect(l.tools.map((t) => t.name)).toEqual(TOOL_NAMES); expect(l.tools.every((t) => t.inputSchema.type === "object")).toBe(true);
+    const l = (await body(await d.modern(k, "tools/list"))).result as unknown as { resultType: string; ttlMs: number; cacheScope: string; tools: { name: string; inputSchema: { type: string } }[] }; expect(l).toMatchObject({ resultType: "complete", cacheScope: "private" }); expect(l.tools.map((t) => t.name)).toEqual(NO_YES); expect(l.tools.every((t) => t.inputSchema.type === "object")).toBe(true);
     const u = (await body(await d.modern(k, "tools/call", { name: "today", arguments: {} }))).result as unknown as { resultType: string; content: { type: string; text: string }[] }; expect(u.resultType).toBe("complete"); expect(u.content).toHaveLength(1); expect(u.content[0]!.text).toMatch(/^Knowitball, Mon 28 Dec 10:00/); expect(u).not.toHaveProperty("structuredContent"); expect(u).not.toHaveProperty("isError");
   });
   it("says exactly what is wrong with a request", async () => {
@@ -32,7 +33,7 @@ describe("speaking the older protocol", () => {
   it("shakes hands, lists its tools, uses one and answers a ping", async () => {
     const k = d.key(); for (const [want, get] of [["2025-06-18", "2025-06-18"], ["2025-03-26", "2025-03-26"], ["2025-11-25", "2025-11-25"], ["2024-11-05", "2025-11-25"], ["2030-01-01", "2025-11-25"]]) { const r = await d.older(k, "initialize", { protocolVersion: want, capabilities: {}, clientInfo: { name: "x", version: "1" } }, {}); expect(r.status).toBe(200); expect(r.headers.get("mcp-session-id")).toBeNull(); const j = await body(r); expect(j.result).toMatchObject({ protocolVersion: get, capabilities: { tools: {} }, serverInfo: { name: "knowitball-hub" } }); expect(JSON.stringify(j.result)).toContain("Start with today"); }
     expect((await d.post(k, { jsonrpc: "2.0", method: "notifications/initialized" }, { "mcp-protocol-version": "2025-06-18" })).status).toBe(202); expect((await body(await d.older(k, "ping"))).result).toEqual({});
-    const l = (await body(await d.older(k, "tools/list", {}))).result as unknown as { tools: { name: string }[] }; expect(l.tools.map((t) => t.name)).toEqual(TOOL_NAMES); expect(l).not.toHaveProperty("resultType");
+    const l = (await body(await d.older(k, "tools/list", {}))).result as unknown as { tools: { name: string }[] }; expect(l.tools.map((t) => t.name)).toEqual(NO_YES); expect(l).not.toHaveProperty("resultType");
     expect(JSON.stringify((await body(await d.older(k, "tools/call", { name: "find", arguments: {} }))).result)).toContain("There are no videos in Knowitball yet."); expect((await d.older(k, "tools/list", undefined, {})).status).toBe(200); // some apps leave the version header out
   });
   it("gives its errors the way older apps expect them", async () => {
@@ -65,8 +66,8 @@ describe("the door itself", () => {
     d.clock.now += 61_000; expect((await d.use(k, "today")).error).toBe(false);
   });
   it("ends at once when the key is ended, the person leaves, or their rights change", async () => {
-    const s = d.session(d.ids.mikey, "mikey"), k = d.key(), id = d.ask(s, "keys.list", { space: d.ids.kib })[0]!.id; expect((await d.tools(k)).length).toBe(TOOL_NAMES.length); d.ask(s, "keys.revoke", { id }); expect((await d.modern(k, "tools/list")).status).toBe(401);
-    const k2 = d.key({ mayApprove: true }), yes = async () => (await d.tools(k2)).find((t) => t.name === "approve")!._meta; expect(await yes()).toEqual({ "anthropic/requiresUserInteraction": true }); d.book.setMember(d.ids.kib, d.ids.mikey, "owner", false); expect(await yes()).toBeUndefined();
+    const s = d.session(d.ids.mikey, "mikey"), k = d.key(), id = d.ask(s, "keys.list", { space: d.ids.kib })[0]!.id; expect((await d.tools(k)).length).toBe(NO_YES.length); d.ask(s, "keys.revoke", { id }); expect((await d.modern(k, "tools/list")).status).toBe(401);
+    const k2 = d.key({ mayApprove: true }), yes = async () => (await d.tools(k2)).find((t) => t.name === "approve")?._meta; expect(await yes()).toEqual({ "anthropic/requiresUserInteraction": true }); d.book.setMember(d.ids.kib, d.ids.mikey, "owner", false); expect(await yes()).toBeUndefined();
     d.book.setMember(d.ids.kib, d.ids.mikey, "viewer", false); expect((await d.tools(k2)).some((t) => ["prepare_post", "approve", "write", "upload"].includes(t.name))).toBe(false); d.ask(d.session(d.ids.harry, "harry"), "people.remove", { space: d.ids.kib, personId: d.ids.mikey }); expect((await d.modern(k2, "tools/list")).status).toBe(401);
   });
 });
@@ -93,7 +94,7 @@ describe("signing in", () => {
   });
   it("only offers to pass on a yes to someone who may say it", async () => {
     const page = async (who: [string, string]) => (await d.visit(d.start().path, { session: d.session(...who) })).text(); expect(await page([d.ids.mikey, "mikey"])).toMatch(/name="yes"/); expect(await page([d.ids.sam, "sam"])).not.toMatch(/name="yes"/); expect(await page([d.ids.vee, "vee"])).not.toMatch(/name="yes"/);
-    const s = await d.join({ who: [d.ids.sam, "sam"], yes: true }), a = (await d.tools(s.tokens.access_token)).find((t) => t.name === "approve")!; expect(a._meta).toBeUndefined(); const m = await d.join({ yes: true }); expect((await d.tools(m.tokens.access_token)).find((t) => t.name === "approve")!._meta).toBeDefined(); const l = await d.join({ yes: true, job: "look" }); expect((await d.tools(l.tokens.access_token)).map((t) => t.name)).toEqual(["today", "calendar", "find", "open", "results"]);
+    const s = await d.join({ who: [d.ids.sam, "sam"], yes: true }), a = (await d.tools(s.tokens.access_token)).map((t) => t.name); expect(a).toEqual(NO_YES); expect((await d.use(s.tokens.access_token, "approve", { what: "short 1", said: "yes" })).error).toBe(true); const m = await d.join({ yes: true }); expect((await d.tools(m.tokens.access_token)).find((t) => t.name === "approve")!._meta).toBeDefined(); const l = await d.join({ yes: true, job: "look" }); expect((await d.tools(l.tokens.access_token)).map((t) => t.name)).toEqual(["today", "calendar", "find", "open", "results"]);
   });
   it("asks someone who is signed out to sign in first, and shows nothing about the profiles", async () => { const r = await d.visit(d.start().path), t = await r.text(); expect(r.status).toBe(200); expect(t).not.toContain("Knowitball Harry"); expect(t).not.toMatch(/name="space"/); expect(t).toMatch(/password/i); });
   it("sends the app a plain no", async () => { const s = d.session(d.ids.mikey, "mikey"), a = d.start(), page = await (await d.visit(a.path, { session: s })).text(), r = await d.form(a.path, { ticket: d.ticketIn(page), do: "no" }, { session: s, ours: true }), to = new URL(r.headers.get("location")!); expect([to.searchParams.get("error"), to.searchParams.get("state"), to.searchParams.get("code")]).toEqual(["access_denied", "st-1", null]); });
@@ -146,8 +147,8 @@ describe("people who try things at the sign-in", () => {
 describe("what each kind of key sees", () => {
   const LOOK = ["today", "calendar", "find", "open", "results"], seen = async (job: KeyJobId, more: object = {}) => (await d.tools(d.key({ kind: "bot", label: "Grok", job, ...more }))).map((t) => t.name);
   it("shows every chat the tools its job can use", async () => {
-    expect(await seen("helper")).toEqual(TOOL_NAMES); expect(await seen("look")).toEqual(LOOK); expect(await seen("maker")).toEqual([...LOOK, "save_video", "write", "upload", "notes", "save_example", "jobs"]);
-    expect(await seen("social")).toEqual([...LOOK, "save_video", "write", "notes", "save_example", "save_partner", "jobs", "prepare_post", "change_post", "approve", "mark_posted"]); expect(await seen("game")).toEqual([...LOOK, "save_video", "write", "notes", "save_example", "jobs"]); expect(await seen("scout")).toEqual([...LOOK, "save_video", "write", "notes", "save_example", "save_partner", "jobs"]);
+    expect(await seen("helper")).toEqual(NO_YES); expect(await seen("helper", { mayApprove: true })).toEqual(TOOL_NAMES); expect(await seen("look")).toEqual(LOOK); expect(await seen("maker")).toEqual([...LOOK, "save_video", "write", "upload", "notes", "save_example", "jobs"]);
+    expect(await seen("social")).toEqual([...LOOK, "save_video", "write", "notes", "save_example", "save_partner", "jobs", "prepare_post", "change_post", "mark_posted"]); expect(await seen("game")).toEqual([...LOOK, "save_video", "write", "notes", "save_example", "jobs"]); expect(await seen("scout")).toEqual([...LOOK, "save_video", "write", "notes", "save_example", "save_partner", "jobs"]);
   });
   it("marks what only reads, and what can't be undone", async () => { for (const t of await d.tools(d.key())) expect([t.name, t.annotations]).toEqual([t.name, LOOK.includes(t.name) ? { readOnlyHint: true } : { destructiveHint: t.name === "approve" || t.name === "change_post" }]); });
   it("tells each its job in the first words", () => { for (const job of ["social", "maker", "game", "scout", "look"] as const) expect(instructions(d.book.knock(d.key({ kind: "bot", label: "Grok", job }))!)).toContain(`You are Grok, in Knowitball. Your job: ${KEY_JOBS[job].says}`); });
