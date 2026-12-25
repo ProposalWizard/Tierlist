@@ -2,7 +2,7 @@
  "id": "arc-the-fiver",
  "title": "The fiver",
  "owner": "legend",
- "summary": "The club legend has owed a fiver since 1974: a bet on the London derby with the other lot's left-back, who hosts their lounge now. Fifty years of interest, he says, and he's not paying it himself. He wants you to hand it over in the tunnel on derby day.",
+ "summary": "The club legend's owed their old left-back a fiver since 1974. The left-back does their lounge now, and he asks about it every derby. He's been told {legend.short} lives in Spain. {legend.short}'d like you to hand it over.",
  "size": "medium",
  "about": {
   "who": [
@@ -33,31 +33,33 @@
   }
  ],
  "vars": {
-  "fiver": "none"
+  "fiver": "none",
+  "owes": 0,
+  "met": 0
  },
  "clocks": [],
  "ends": [
   {
    "id": "paid",
-   "title": "Paid in full",
-   "text": "A fiver from 1974 changed hands in a tunnel fifty years late. Both old men have the photo."
+   "title": "Seven pounds fifty",
+   "text": "He went over there about it, in the end. It took them four hours. They've settled on seven pounds fifty.{if arc.owes==1} He still owes you a fiver. He says he's in Spain.{/if}"
   },
   {
    "id": "double-or-quits",
-   "title": "Double or quits",
-   "text": "The 1974 fiver is still owed, now as a tenner, on your next derby. The old men are delighted."
+   "title": "Eighty quid",
+   "text": "They've both got it written down now. {legend.short}'s got a fiver. The old fella's got eighty quid.{if arc.owes==1} Nobody's got yours written down.{/if}"
   },
   {
    "id": "spent",
-   "title": "Spent",
-   "text": "You spent the old man's 1974 fiver. He's never let you forget it, and he tells the story better than the bet."
+   "title": "Not bad",
+   "text": "He sent the old fella a postcard, to make it look right. It had a donkey on it. He posted it in the box outside your ground.{if arc.owes==1} You asked him about your fiver. He said he was in Spain.{/if}"
   }
  ],
  "promises": {
   "p-fiver": {
    "id": "p-fiver",
    "to": "legend",
-   "text": "Hand the old fiver over in the tunnel on derby day",
+   "text": "Give their old left-back his fiver, after the derby",
    "due": {
     "weeks": [
      1,
@@ -71,9 +73,9 @@
      "double"
     ]
    },
-   "dueText": "derby day, in the tunnel",
+   "dueText": "After the derby, in the tunnel",
    "kept": {
-    "text": "You said you'd hand his fiver over in the tunnel, and you did.",
+    "text": "You said you'd sort it out with their left-back. You sorted it out, more or less.",
     "npc": [
      {
       "slot": "legend",
@@ -90,7 +92,7 @@
     ]
    },
    "broken": {
-    "text": "You told {legend.short} you'd hand his fiver over on derby day.",
+    "text": "You said you'd give him it. It's still in your boot bag.",
     "npc": [
      {
       "slot": "legend",
@@ -110,12 +112,12 @@
  "beats": [
   {
    "id": "fv-1-note",
-   "title": "The fiver",
+   "title": "In Spain",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-fv-1-note",
-    "title": "The fiver",
+    "title": "In Spain",
     "category": "club",
     "place": "compound:corridor",
     "size": "medium",
@@ -129,7 +131,7 @@
      ]
     },
     "setup": [
-     "{legend.name} catches you in the corridor with a flower in his lapel and an old paper fiver folded into four. It's brown at the folds and soft as a hanky."
+     "{legend.name}'s got hold of you in the corridor. He's got a flower in his buttonhole, and an old paper fiver, folded up in four."
     ],
     "talk": {
      "start": "f1",
@@ -137,20 +139,23 @@
       "f1": {
        "who": "legend",
        "say": [
-        "\"1974. Derby. I bet their left-back a fiver I'd score. I didn't. He's run their lounge for thirty years and he still asks me for it.\"",
-        "\"I'm not giving it him. You are. In the tunnel, derby day, in front of everybody.\""
+        "\"Look, that's their left-back's,\" he says. \"1974. I bet him I'd score.\" \"And did you?\" \"He does their lounge now,\" he says. \"He asks about it every derby. Anyway, he thinks I'm in Spain.\"",
+        "He puts it in your top pocket. \"Give him it for us, would you? After the game, yeah?\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"I'll get it to him.\"",
+         "label": "\"Go on, then.\"",
          "tone": "kind",
          "end": "yes",
-         "promise": "p-fiver"
+         "promise": "p-fiver",
+         "var": {
+          "fiver": "mine"
+         }
         },
         {
          "id": "double",
-         "label": "\"Double or quits. I'll score.\"",
+         "label": "\"Double or quits. If I score.\"",
          "tone": "confident",
          "end": "double",
          "promise": "p-fiver",
@@ -160,13 +165,13 @@
         },
         {
          "id": "you",
-         "label": "\"Give him it yourself!\"",
-         "tone": "confident",
+         "label": "\"Give him it yourself.\"",
+         "tone": "honest",
          "end": "you"
         },
         {
          "id": "quiet",
-         "label": "Take the fiver and look at it.",
+         "label": "Have a look at it.",
          "silent": true,
          "goto": "f2"
         }
@@ -175,15 +180,24 @@
       "f2": {
        "who": "legend",
        "say": [
-        "\"Don't spend it. It's not legal tender. It's worse: it's a debt of honour.\""
+        "\"Oh, you can't spend it,\" he says. \"I've tried.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"In the tunnel. Promise.\"",
+         "label": "\"Right. After the derby.\"",
          "tone": "kind",
          "end": "yes",
-         "promise": "p-fiver"
+         "promise": "p-fiver",
+         "var": {
+          "fiver": "mine"
+         }
+        },
+        {
+         "id": "you-then",
+         "label": "\"I'm not carrying that about.\"",
+         "tone": "cold",
+         "end": "you"
         }
        ]
       }
@@ -191,32 +205,30 @@
      "ends": {
       "yes": [
        {
-        "text": "He tucks it into your top pocket and pats it twice. \"Interest is his problem.\"",
+        "text": "\"Right. If he says it was a tenner,\" he says, \"it was a fiver.\"",
         "npc": [
          {
           "slot": "legend",
           "bond": 5
          }
-        ],
-        "cutscene": "cs-hand-over"
+        ]
        }
       ],
       "double": [
        {
-        "text": "\"Double or quits!\" He has to hold the wall. \"He'll love that. He'll absolutely love that.\"",
+        "text": "He has to hold on to the wall. \"He'll love that,\" he says. \"Tell him it's off me. From Spain. And if he says it was a tenner, it was a fiver.\"",
         "npc": [
          {
           "slot": "legend",
           "bond": 6,
           "respect": 2
          }
-        ],
-        "cutscene": "cs-handshake"
+        ]
        }
       ],
       "you": [
        {
-        "text": "\"Fifty years I've not given it him. I'm not starting now.\" He puts the fiver back in his wallet, behind a photo of a horse.",
+        "text": "\"Well, how can I?\" he says. \"I'm in Spain.\" It goes back in his wallet, behind a photo of a horse.",
         "npc": [
          {
           "slot": "legend",
@@ -248,24 +260,24 @@
      }
     ]
    },
-   "hint": "The legend wants you to carry something for him"
+   "hint": "He's got something for you to carry"
   },
   {
    "id": "fv-2-check",
-   "title": "Still got it?",
+   "title": "The drinks machine",
    "stage": "3d",
    "after": {
     "beat": "fv-1-note",
     "weeks": [
-     2,
-     5
+     1,
+     2
     ]
    },
    "event": {
     "id": "arc-fv-2-check",
-    "title": "Still got it?",
+    "title": "The drinks machine",
     "category": "club",
-    "place": "compound:car-park",
+    "place": "training:corridor",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -277,32 +289,38 @@
      ]
     },
     "setup": [
-     "{legend.short} is leaning on your car. \"Show us the fiver.\"{if arc.fiver=='his'} He holds his own wallet up. \"Still in here. Waiting.\"{/if}"
+     "{legend.short}'s at the drinks machine, going through his pockets. \"You've not got a fiver on you, have you?\" he says.",
+     "{if arc.fiver=='his'}\"You've got one,\" you say. \"That's not mine,\" he says. \"That's his.\"{/if}{if !arc.fiver=='his'}\"I've got yours,\" you say. \"That's not mine,\" he says. \"That's his.\"{/if}"
     ],
     "choices": [
      {
       "id": "show",
-      "label": "Show him. Top pocket, folded in four.",
+      "label": "Lend him a fiver.",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "He checks it's the same one by the tear. \"Good lad.\"",
+        "text": "\"I'll sort you out,\" he says. \"After the derby.\" He has a hot chocolate, two lots of crisps, and the change.",
         "npc": [
          {
           "slot": "legend",
           "bond": 2
          }
-        ]
+        ],
+        "arc": {
+         "set": {
+          "owes": 1
+         }
+        }
        }
       ]
      },
      {
       "id": "joke",
-      "label": "\"Spent it on a sandwich.\"",
+      "label": "Try the old one.",
       "tone": "confident",
       "outcomes": [
        {
-        "text": "His face goes white, then he sees you grinning. \"Never, ever do that to an old man.\"",
+        "text": "It goes in. It comes out. It goes in. It comes out. \"It knows,\" he says.",
         "npc": [
          {
           "slot": "legend",
@@ -322,23 +340,26 @@
      }
     ]
    },
-   "hint": "The legend wants to see the fiver"
+   "hint": "{legend.short}'s having a row with the drinks machine",
+   "requires": [
+    "!arc.met==1"
+   ]
   },
   {
    "id": "fv-3-tunnel",
-   "title": "The tunnel",
+   "title": "How's Spain?",
    "stage": "3d",
    "n": 2,
    "after": {
     "beat": "fv-1-note",
     "weeks": [
-     1,
+     2,
      40
     ]
    },
    "event": {
     "id": "arc-fv-3-tunnel",
-    "title": "The tunnel",
+    "title": "How's Spain?",
     "category": "club",
     "place": "stadium:tunnel",
     "size": "medium",
@@ -351,23 +372,49 @@
       "after-match"
      ],
      "requires": [
-      "derby"
+      "lastDerby",
+      "sameClub"
      ]
     },
     "setup": [
-     "Derby day. In the tunnel there's a man of seventy-odd in the other club's blazer, with a lanyard and a cup of tea. He sees you looking. \"Has he sent it?\""
+     "The derby's done. There's an old fella in the tunnel in the other lot's blazer, with a cup of tea. \"How's Spain?\" he says. {legend.short}'s behind the ice machine. You can see his flower."
     ],
     "choices": [
      {
       "id": "give",
-      "label": "Hand it over. Make a show of it.",
-      "tone": "confident",
+      "label": "{if arc.fiver=='his'}\"He's behind the ice machine.\"{/if}{if !arc.fiver=='his'}Give him the fiver.{/if}",
+      "tone": "honest",
       "outcomes": [
        {
-        "text": "You unfold it in front of both teams. He holds it up to the light. Somebody films it. By half-time it's everywhere: \"Fifty years late. No interest.\"",
+        "if": "arc.fiver=='his'",
+        "text": "\"Yeah, I know he is,\" says the old fella. \"He was behind the skip, last time.\" He goes round there with his tea. \"It was a TENNER,\" you hear. \"It was a FIVER.\"",
         "effects": {
-         "fans": 6,
-         "fame": 2
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -2,
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "fiver": "paid",
+          "met": 1
+         },
+         "next": "fv-4-reply",
+         "afterWeeks": [
+          2,
+          5
+         ]
+        }
+       },
+       {
+        "text": "He unfolds it, and he holds it up to the light. \"It was a tenner,\" he says. \"It was a FIVER,\" says the ice machine.",
+        "effects": {
+         "fans": 3,
+         "fame": 1
         },
         "npc": [
          {
@@ -377,8 +424,14 @@
         ],
         "arc": {
          "set": {
-          "fiver": "paid"
-         }
+          "fiver": "paid",
+          "met": 1
+         },
+         "next": "fv-4-reply",
+         "afterWeeks": [
+          2,
+          5
+         ]
         },
         "book": {
          "tag": "paid-the-fiver",
@@ -389,20 +442,20 @@
            3
           ],
           "who": "legend",
-          "line": "\"He's framed it. In their lounge. Cheeky so-and-so. {legend.signoff}\""
+          "line": "\"He's rung again. He says it was a tenner. {legend.signoff}\""
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ]
      },
      {
       "id": "double",
-      "label": "\"Double or quits. I score today, he owes you a tenner.\"",
+      "label": "{if arc.fiver=='double'}\"He says double or quits. On me.\"{/if}{if !arc.fiver=='double'}\"Double or quits. On me, next time.\"{/if}",
       "tone": "confident",
       "outcomes": [
        {
-        "text": "He shakes your hand on it. \"Done.\" Two old men now have a bet on you, and the tunnel is in bits.",
+        "if": "arc.fiver=='double' && lastGoals>=1",
+        "text": "\"Well, you scored,\" says the old fella. \"So that's quits.\" He has some of his tea. He's been looking forward to that fiver. \"Go again?\" he says, to the ice machine.",
         "effects": {
          "fans": 4
         },
@@ -414,32 +467,92 @@
         ],
         "arc": {
          "set": {
-          "fiver": "double"
-         }
+          "fiver": "double",
+          "met": 1
+         },
+         "next": "fv-4-reply",
+         "afterWeeks": [
+          2,
+          5
+         ]
+        }
+       },
+       {
+        "if": "arc.fiver=='double'",
+        "text": "\"Right, you didn't score,\" says the old fella. \"So that's a tenner.\" He looks at the ice machine. \"I SAID it was a tenner,\" he says.",
+        "effects": {
+         "fans": 2
         },
-        "cutscene": "cs-handshake"
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "fiver": "double",
+          "met": 1
+         },
+         "next": "fv-4-reply",
+         "afterWeeks": [
+          2,
+          5
+         ]
+        }
+       },
+       {
+        "text": "\"Go on, then,\" says the old fella. Somebody has to shake on it. He goes round the ice machine with his hand out.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "fiver": "double",
+          "met": 1
+         },
+         "next": "fv-4-reply",
+         "afterWeeks": [
+          2,
+          5
+         ]
+        }
        }
       ]
      },
      {
       "id": "keep",
-      "label": "Walk past him. You're in the zone.",
-      "tone": "cold",
+      "label": "\"He's still in Spain.\"",
+      "tone": "lie",
       "outcomes": [
        {
-        "text": "He shouts after you: \"I'll see him in hell for that!\" The fiver goes back in your bag, and later, by mistake, into a car park machine.",
-        "effects": {
-         "team": 1
-        },
+        "text": "\"Oh, is he?\" says the old fella. He's looking at the flower. \"Weather all right, is it?\" It goes quiet. \"Not bad,\" says the ice machine.",
         "arc": {
          "set": {
-          "fiver": "spent"
-         }
+          "fiver": "spent",
+          "met": 1
+         },
+         "next": "fv-4-reply",
+         "afterWeeks": [
+          2,
+          5
+         ]
         },
         "promiseBroken": [
          "p-fiver"
         ],
-        "cutscene": "cs-tunnel"
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 3
+         }
+        ]
        }
       ]
      }
@@ -452,25 +565,25 @@
      }
     ]
    },
-   "hint": "Derby day. The old left-back is in the tunnel"
+   "hint": "There's a man in the wrong blazer"
   },
   {
    "id": "fv-4-reply",
-   "title": "The reply",
+   "title": "A card",
    "stage": "phone",
    "n": 3,
    "after": {
     "beat": "fv-1-note",
     "seasons": [
      1,
-     2
+     1
     ]
    },
    "event": {
     "id": "arc-fv-4-reply",
-    "title": "The reply",
+    "title": "A card",
     "category": "club",
-    "place": "home:sofa",
+    "place": "home:door",
     "size": "medium",
     "rarity": "callback",
     "template": "text-thread",
@@ -482,17 +595,20 @@
      ]
     },
     "setup": [
-     "A season on. A card arrives at the training ground with the other club's crest on it, addressed to you and {legend.short}."
+     "{if arc.fiver=='paid'}There's a card on the mat, from the other lot's lounge. RECEIVED, FIVE POUNDS, it says. FIVE POUNDS STILL OWING.{/if}",
+     "{if arc.fiver=='double' && arc.met==1}There's a card on the mat, from the other lot's lounge. SEE YOU NEXT TIME, it says. TELL HIM TO BRING EIGHTY QUID.{/if}",
+     "{if arc.fiver=='spent'}There's a card on the mat, from the other lot's lounge. HOPE IT'S STAYED NICE FOR HIM, it says. TELL HIM TO SEND US A POSTCARD.{/if}",
+     "{if !arc.met==1}There's a card on the mat, from the other lot's lounge. IS HE DEAD, it says, OR IS HE STILL IN SPAIN?{/if}"
     ],
     "choices": [
      {
       "id": "open",
-      "label": "Open it with him.",
+      "label": "Ring {legend.short} and read it out.",
       "tone": "kind",
       "outcomes": [
        {
         "if": "arc.fiver=='paid'",
-        "text": "A photo of the fiver in a frame, on their lounge wall, and a line in capitals: \"RECEIVED WITH THANKS. FIFTY YEARS. NO INTEREST.\" {legend.short} pins it up in the boot room.",
+        "text": "\"FIVE POUNDS?\" he says. You've got to hold the phone away from your ear. \"It was a FIVER. Did you tell him it was a fiver? Right. Give us his number.\" You give him the number.",
         "effects": {
          "fans": 4
         },
@@ -512,12 +628,11 @@
         ],
         "arc": {
          "end": "paid"
-        },
-        "book": "paid-the-fiver"
+        }
        },
        {
-        "if": "arc.fiver=='double'",
-        "text": "\"A tenner. You scored. Or you didn't. Either way, next derby, double or quits again.\" {legend.short} says it's the best debt he's ever had.",
+        "if": "arc.fiver=='double' && arc.met==1",
+        "text": "\"EIGHTY?\" he says. \"What's he been doubling?\" You can hear him looking for a pen.",
         "effects": {
          "fans": 3
         },
@@ -539,22 +654,21 @@
         }
        },
        {
-        "text": "\"Still waiting.\" That's all it says. {legend.short} reads it twice and tells the whole canteen what you did with his fiver.",
+        "text": "\"Oh, say it's lovely,\" he says. \"Say I've got a pool.\"",
         "effects": {
-         "team": -1
+         "fans": 1
         },
         "npc": [
          {
           "slot": "legend",
-          "bond": -2,
-          "respect": -2
+          "bond": 2
          }
         ],
         "remember": [
          {
           "slot": "legend",
-          "tag": "you-spent-my-fiver",
-          "strength": 3
+          "tag": "kept-me-in-spain",
+          "strength": 2
          }
         ],
         "arc": {
@@ -565,11 +679,11 @@
      },
      {
       "id": "pay",
-      "label": "Send a fiver back. A new one, in a card.",
-      "tone": "kind",
+      "label": "Send a tenner. Get it over with.",
+      "tone": "confident",
       "outcomes": [
        {
-        "text": "A new fiver goes off in a card. {legend.short} says it's not the same fiver, so it doesn't count. The other old man says it does. They argue about it on the radio.",
+        "text": "A fiver comes back. CHANGE, it says on the envelope. TELL HIM TO COME AND ARGUE ABOUT IT HIMSELF.",
         "effects": {
          "fans": 3,
          "moneyWeeks": -0.1
@@ -583,14 +697,13 @@
         "remember": [
          {
           "slot": "legend",
-          "tag": "you-spent-my-fiver",
+          "tag": "sent-him-a-tenner",
           "strength": 2
          }
         ],
         "arc": {
-         "end": "spent"
-        },
-        "book": "paid-the-fiver"
+         "end": "paid"
+        }
        }
       ]
      }
@@ -603,8 +716,7 @@
      }
     ]
    },
-   "hint": "A season on, a letter from the other ground",
-   "cutscene": "cs-sofa-text"
+   "hint": "There's a card from the other ground"
   }
  ]
 }

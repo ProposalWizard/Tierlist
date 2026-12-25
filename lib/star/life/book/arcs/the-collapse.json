@@ -376,7 +376,7 @@
         },
         {
          "id": "joke",
-         "label": "\"I'll get you a top.\"",
+         "label": "\"You can have one of mine.\"",
          "tone": "confident",
          "end": "joke",
          "told": "a-new-top"
@@ -435,7 +435,7 @@
       ],
       "joke": [
        {
-        "text": "\"Not a cheap one.\" \"It was a training top.\" \"Yeah, but it was new,\" he says. He laughs, and he has to stop and hold his side.",
+        "text": "\"What, a used one?\" he says. \"Mine was new.\" He laughs, and he has to stop and hold his side.",
         "npc": [
          {
           "slot": "mate",

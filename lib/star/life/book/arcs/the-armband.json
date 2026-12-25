@@ -1,8 +1,8 @@
 {
  "id": "arc-the-armband",
- "title": "The armband",
+ "title": "Tails",
  "owner": "manager",
- "summary": "The captain is suspended for the cup game and the gaffer gives you the armband. The captain asks you to do one thing for him while you've got it. A season on, it's yours.",
+ "summary": "It's the County Cup on Tuesday, and {capt.short}'s having the night off, so the gaffer's given you the armband. One end of it's been chewed. {capt.short}'s got one thing to say about it. Then he says it again.",
  "size": "medium",
  "about": {
   "who": [
@@ -28,7 +28,7 @@
   ]
  },
  "shape": {
-  "kind": "slow-burn"
+  "kind": "walk-up"
  },
  "cast": [
   {
@@ -46,26 +46,27 @@
  ],
  "vars": {
   "path": "none",
-  "kept": 0
+  "kept": 0,
+  "ask": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "the-armband",
-   "title": "Captain",
-   "text": "You had the armband for one game and did it his way. A season on, it was yours."
+   "title": "You do the Tuesdays",
+   "text": "You do the Tuesdays now, and he does the Saturdays. He rings you at six, every time. \"Tails,\" he says."
   },
   {
    "id": "one-game",
-   "title": "One game",
-   "text": "You were captain for one cup game. The armband went back to him after."
+   "title": "Not my teeth",
+   "text": "There's a new one. He's written his name on it in biro, at both ends."
   }
  ],
  "promises": {
   "p-the-toss": {
    "id": "p-the-toss",
    "to": "capt",
-   "text": "Call tails at the toss, for {capt.short}",
+   "text": "Call tails on Tuesday, for {capt.short}",
    "due": {
     "weeks": [
      1,
@@ -78,9 +79,9 @@
      "tails"
     ]
    },
-   "dueText": "At the cup game",
+   "dueText": "The toss, County Cup, Tuesday",
    "kept": {
-    "text": "You called tails for him.",
+    "text": "You said tails, and you called tails.",
     "npc": [
      {
       "slot": "capt",
@@ -90,7 +91,7 @@
     ]
    },
    "broken": {
-    "text": "You said you'd call tails.",
+    "text": "You said tails. You called heads.",
     "npc": [
      {
       "slot": "capt",
@@ -110,13 +111,13 @@
  "beats": [
   {
    "id": "arm-1",
-   "title": "The armband",
+   "title": "It's Tuesday's",
    "stage": "screen",
    "gameScreen": "tactics",
    "n": 1,
    "event": {
     "id": "arc-arm-1",
-    "title": "The armband",
+    "title": "It's Tuesday's",
     "category": "club",
     "place": "compound:pitch-1",
     "size": "medium",
@@ -134,7 +135,7 @@
      ]
     },
     "setup": [
-     "{capt.name} is suspended for the cup game. The gaffer calls you over at the end of training and holds out the armband. It's frayed at one end where the captain chews it."
+     "It's the end of training. The gaffer's got the captain's armband in his hand. One end of it's been chewed."
     ],
     "talk": {
      "start": "a1",
@@ -142,30 +143,39 @@
       "a1": {
        "who": "manager",
        "say": [
-        "\"One game. Don't make a speech, don't change anything, toss the coin and lead them out. Can you do that?\""
+        "\"Tuesday. County Cup,\" he says. \"You sleeping all right?\" He holds it out."
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"I can do that.\"",
+         "label": "\"Is that mine?\"",
          "tone": "confident",
-         "goto": "a2"
+         "goto": "a3",
+         "var": {
+          "ask": "mine"
+         }
         },
         {
          "id": "him",
-         "label": "\"Shouldn't one of the older lads have it?\"",
+         "label": "\"What's up with {capt.short}?\"",
          "tone": "humble",
-         "goto": "a3"
+         "goto": "a3",
+         "var": {
+          "ask": "him"
+         }
         },
         {
          "id": "proud",
-         "label": "\"I've wanted this since I was six.\"",
+         "label": "\"I'm not doing a speech.\"",
          "tone": "honest",
-         "goto": "a2"
+         "goto": "a3",
+         "var": {
+          "ask": "speech"
+         }
         },
         {
          "id": "quiet",
-         "label": "Say nothing.",
+         "label": "Take it off him.",
          "silent": true,
          "goto": "a2"
         }
@@ -174,13 +184,20 @@
       "a3": {
        "who": "manager",
        "say": [
-        "\"I've asked you.\""
+        "{if arc.ask=='mine'}\"It's Tuesday's,\" he says.{/if}{if arc.ask=='him'}\"Nothing's up with him. He's {capt.age},\" he says.{/if}{if arc.ask=='speech'}\"Good,\" he says. \"Nobody wants one.\"{/if}",
+        "He's off across the grass. He's shouting at somebody about a cone."
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Then I'll do it.\"",
-         "tone": "calm",
+         "label": "Put it on, to see.",
+         "tone": "confident",
+         "goto": "a2"
+        },
+        {
+         "id": "bag",
+         "label": "Put it in your bag.",
+         "tone": "humble",
          "goto": "a2"
         }
        ]
@@ -188,12 +205,12 @@
       "a2": {
        "who": "capt",
        "say": [
-        "In the car park {capt.short} stops you. \"Call tails. I always call tails. We haven't lost a cup game on tails in four years.\""
+        "{capt.short}'s got hold of your car door, so you can't shut it. \"Always call tails,\" he says. \"Does that work?\" \"About half the time,\" he says."
        ],
        "replies": [
         {
          "id": "promise",
-         "label": "\"Tails. I promise.\"",
+         "label": "\"Tails. Right.\"",
          "tone": "kind",
          "end": "promised",
          "promise": "p-the-toss"
@@ -203,6 +220,33 @@
          "label": "\"I'll call what I like.\"",
          "tone": "fiery",
          "end": "mine"
+        },
+        {
+         "id": "want",
+         "label": "\"D'you want to do it?\"",
+         "tone": "honest",
+         "goto": "a4"
+        }
+       ]
+      },
+      "a4": {
+       "who": "capt",
+       "say": [
+        "\"Me? No. I'm having the night off,\" he says. He's still got hold of the door. \"Only, it's tails.\""
+       ],
+       "replies": [
+        {
+         "id": "promise-then",
+         "label": "\"It's tails. I've got it.\"",
+         "tone": "kind",
+         "end": "promised",
+         "promise": "p-the-toss"
+        },
+        {
+         "id": "mine-then",
+         "label": "\"I'll see how I feel.\"",
+         "tone": "cold",
+         "end": "mine"
         }
        ]
       }
@@ -210,7 +254,7 @@
      "ends": {
       "promised": [
        {
-        "text": "He taps the armband on your arm twice. \"Don't chew it. That's mine.\"",
+        "text": "\"And don't chew it,\" he says. \"That's mine, that end.\"",
         "npc": [
          {
           "slot": "manager",
@@ -231,7 +275,7 @@
       ],
       "mine": [
        {
-        "text": "\"Course you will.\" He gets in his car and slams the door harder than it needs.",
+        "text": "\"Course you will,\" he says. He shuts your door for you. He shuts it that hard, the wing mirror folds in.",
         "npc": [
          {
           "slot": "manager",
@@ -268,13 +312,12 @@
      }
     ]
    },
-   "hint": "The gaffer wants a word about the cup"
+   "hint": "The gaffer's got the armband out"
   },
   {
    "id": "arm-2",
-   "title": "The toss",
-   "stage": "screen",
-   "gameScreen": "match",
+   "title": "Captain?",
+   "stage": "3d",
    "after": {
     "beat": "arm-1",
     "weeks": [
@@ -285,7 +328,7 @@
    "n": 2,
    "event": {
     "id": "arc-arm-2",
-    "title": "The toss",
+    "title": "Captain?",
     "category": "club",
     "place": "stadium:pitch",
     "size": "medium",
@@ -295,11 +338,11 @@
     "speaker": "capt",
     "trigger": {
      "when": [
-      "walkout"
+      "home:evening"
      ]
     },
     "setup": [
-     "Cup night. You're at the front of the tunnel with the armband on. The referee holds the coin up and looks at you."
+     "Tuesday night. There's about two hundred in. {capt.short}'s up in the stand in a big coat. The ref's got his coin out. \"Captain?\" he says. You look round for {capt.short}."
     ],
     "choices": [
      {
@@ -308,10 +351,35 @@
       "tone": "calm",
       "outcomes": [
        {
-        "text": "Tails. You win it. You win the game too, two-one, and {capt.short} is on his feet in the stand for the whole second half.",
+        "chance": 0.5,
+        "text": "It's tails. {capt.short}'s up out of his seat, in his big coat, with both arms in the air. It's only the toss.",
         "effects": {
-         "team": 2,
-         "boss": 1
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "capt",
+          "respect": 4,
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "capt",
+          "tag": "called-tails-for-me",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "kept": 1
+         }
+        }
+       },
+       {
+        "text": "It's heads. You look up at the stand. {capt.short}'s got his coat over his head.",
+        "effects": {
+         "team": 1
         },
         "npc": [
          {
@@ -341,9 +409,10 @@
       "tone": "confident",
       "outcomes": [
        {
-        "text": "Heads. You lose the toss and the game. Nobody blames the coin except one man in the stand. After, {capt.short} texts you one word: \"Heads?\"",
+        "if": "promise(p-the-toss)",
+        "text": "It's tails. There's a text on your phone when you get in. \"it was tails\", it says. Then there's another one. \"i SAID tails\"",
         "effects": {
-         "boss": -1
+         "team": -1
         },
         "npc": [
          {
@@ -360,7 +429,6 @@
         "promiseBroken": [
          "p-the-toss"
         ],
-        "if": "promise(p-the-toss)",
         "remember": [
          {
           "slot": "capt",
@@ -370,24 +438,37 @@
         ]
        },
        {
-        "text": "Heads. You lose the toss and the game. Nobody blames the coin except one man in the stand.",
+        "if": "!promise(p-the-toss)",
+        "chance": 0.5,
+        "text": "It's heads. You've won it. There's a text on your phone when you get in. \"lucky\", it says.",
         "effects": {
-         "boss": -1
+         "team": 1
         },
         "npc": [
          {
           "slot": "capt",
-          "grudge": 4
+          "grudge": 2
          }
         ],
         "arc": {
          "set": {
           "kept": 0
          }
-        },
-        "promiseBroken": [
-         "p-the-toss"
-        ]
+        }
+       },
+       {
+        "text": "It's tails. There's a text on your phone when you get in. \"tails\", it says.",
+        "npc": [
+         {
+          "slot": "capt",
+          "grudge": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "kept": 0
+         }
+        }
        }
       ]
      }
@@ -408,24 +489,23 @@
      }
     ]
    },
-   "hint": "The cup game: the coin toss"
+   "hint": "Tuesday night, County Cup"
   },
   {
    "id": "arm-3",
-   "title": "Yours",
-   "stage": "screen",
-   "gameScreen": "team-sheet",
+   "title": "Both ends",
+   "stage": "3d",
    "after": {
-    "beat": "arm-1",
-    "seasons": [
+    "beat": "arm-2",
+    "weeks": [
      1,
-     1
+     2
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-arm-3",
-    "title": "Yours",
+    "title": "Both ends",
     "category": "club",
     "place": "compound:dressing-room",
     "size": "medium",
@@ -439,74 +519,68 @@
      ]
     },
     "setup": [
-     "A season on. {capt.short} has gone to another club. The gaffer throws the armband at you across the dressing room without a word.",
-     "{if arc.kept==1}There's a text from {capt.short} the same afternoon: \"Tails.\"{/if}",
-     "{if mem(capt,'didnt-call-tails')}{capt.short} hasn't texted you since the cup night.{/if}"
+     "{capt.short}'s got his armband back. He's turning it round and round. \"This is chewed at both ends,\" he says.",
+     "{if mem(capt,'didnt-call-tails')}\"You called heads,\" he says. \"And you've chewed it.\"{/if}"
     ],
     "choices": [
      {
       "id": "wear",
-      "label": "Put it on.",
-      "tone": "confident",
+      "label": "\"It was a long first half.\"",
+      "tone": "honest",
       "outcomes": [
        {
         "if": "arc.kept==1",
-        "text": "It's a new one, not frayed. You wear it in the first game and call tails.",
+        "text": "\"Tell me about it,\" he says. He holds it out to you by the dry bit. \"You'd better do the next one as well. I'm not putting that in my mouth.\"",
         "effects": {
-         "team": 2,
-         "boss": 2
+         "team": 3
         },
         "npc": [
-         {
-          "slot": "manager",
-          "respect": 4
-         },
          {
           "slot": "capt",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "end": "the-armband"
-        },
-        "cutscene": "cs-dressing-room"
-       },
-       {
-        "text": "It's a new one. You wear it for the first game and forget to call anything at the toss.",
-        "effects": {
-         "team": 1,
-         "boss": 1
-        },
-        "npc": [
-         {
-          "slot": "manager",
+          "bond": 5,
           "respect": 2
          }
         ],
         "arc": {
-         "end": "one-game"
+         "end": "the-armband"
+        }
+       },
+       {
+        "text": "\"It was forty-five minutes,\" he says. \"They all are.\" He puts it on, with your end round the back.",
+        "effects": {
+         "team": 1
         },
-        "cutscene": "cs-dressing-room"
+        "npc": [
+         {
+          "slot": "capt",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "end": "one-game"
+        }
        }
       ]
      },
      {
       "id": "give",
-      "label": "Throw it to the next oldest.",
-      "tone": "humble",
+      "label": "\"That's all you, that.\"",
+      "tone": "lie",
       "outcomes": [
        {
-        "text": "The next oldest catches it and puts it on without looking at you. The gaffer looks at you for a long time.",
+        "text": "He has a look at it. He has a go at it, to see. \"That's not my teeth,\" he says.",
         "npc": [
          {
-          "slot": "manager",
-          "respect": -2
+          "slot": "capt",
+          "bond": -2
          }
         ],
         "arc": {
          "end": "one-game"
         },
-        "cutscene": "cs-handshake"
+        "effects": {
+         "team": -1
+        }
        }
       ]
      }
@@ -527,7 +601,7 @@
      }
     ]
    },
-   "hint": "A season on, the armband"
+   "hint": "{capt.short}'s got his armband back"
   }
  ]
 }

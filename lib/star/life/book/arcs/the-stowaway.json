@@ -110,7 +110,7 @@
         },
         {
          "id": "mum",
-         "label": "\"I'll ring her mum.\"",
+         "label": "Ring her mum.",
          "tone": "brave",
          "goto": "c"
         },
