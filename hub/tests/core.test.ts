@@ -45,7 +45,9 @@ describe("the recorded yes", () => {
   it("a trusted chat has to pass on the person's words", () => {
     const { w, v, yt } = ready(); w.upload(claude, v.id); const p = w.as(claude, "post.prepare", { videoId: v.id, day: "2026-12-28", time: "18:00", accounts: [{ accountId: yt.id }] });
     expect(() => w.as(trusted, "post.approve", { id: p.id })).toThrow(/own words/);
-    expect(w.as(trusted, "post.approve", { id: p.id, said: "yes post it at 6" }).approvedHow).toBe('passed on by Mikey\'s Claude: "yes post it at 6"');
+    // And to say what the person saw: another chat may have changed it since.
+    for (const seen of [{}, { seen: "" }]) expect(() => w.as(trusted, "post.approve", { id: p.id, said: "yes post it at 6", ...seen })).toThrow(/what the person saw/); expect(w.as(harry, "post.get", { id: p.id }).state).toBe("draft");
+    expect(w.as(trusted, "post.approve", { id: p.id, said: "yes post it at 6", seen: p.print }).approvedHow).toBe('passed on by Mikey\'s Claude: "yes post it at 6"');
   });
   it("any change by a chat takes the yes away; a change by an approver on the site keeps it", () => {
     const { w, v, yt, fb } = ready(); w.upload(claude, v.id); const p = w.as(claude, "post.prepare", { videoId: v.id, day: "2026-12-28", time: "18:00", accounts: [{ accountId: yt.id }] });

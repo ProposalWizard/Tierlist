@@ -14,7 +14,7 @@
 //   hides: <ms>             a new video doesn't show up in lists for this long
 //   denies: <ms>            it is public, and for this long YouTube says that it is private; with wrong: "gone" that there is no such
 //                           video, with "failed" that it is broken. again: "no" or "gone": what a second request to make it public gets
-//   blank: true             there is no such video, whatever is asked about one that somebody uploaded with the hub
+//   blank: true or an id    there is no such video, whatever is asked about it. True: about any that was uploaded with the hub
 import { createHash, randomBytes } from "node:crypto";
 
 const HOUR = 3_600_000, DAY = 24 * HOUR, KB256 = 262_144, SCOPE = "https://www.googleapis.com/auth/";
@@ -143,7 +143,7 @@ function details(b, want, now, old) {
 const upload = (v, now) => (v.doneAt > now ? "uploaded" : v.broken ? "failed" : v.rejected ? "rejected" : "processed"), pic = (ctx, v, name = "mqdefault") => `${ctx.base}/i.ytimg.com/vi/${v.id}/${name}.jpg`;
 const seen = (v, now) => { if (!v.publicAt || v.publicAt > now) return { views: 0, likes: 0, comments: 0 }; const h = num(v.id), top = 1500 + (h % 60_000), age = (now - v.publicAt) / DAY, views = Math.round(top * (1 - Math.exp(-age / 3)) + age * (h % 40)); return { views, likes: Math.round(views * 0.045), comments: Math.round(views * 0.003) }; };
 const length = (v) => { const s = Math.round(v.seconds), m = Math.floor(s / 60), h = Math.floor(m / 60); return `PT${h ? `${h}H` : ""}${m % 60 ? `${m % 60}M` : ""}${s % 60 ? `${s % 60}S` : ""}`; };
-const blank = (c, v) => !!c.how.blank && !/^old/.test(v.id);
+const blank = (c, v) => (c.how.blank === true ? !/^old/.test(v.id) : c.how.blank === v.id);
 /** It is public, and YouTube doesn't say so yet. */
 const denied = (ctx, v, now) => v.publicAt != null && now - v.publicAt < (ctx.how.google?.denies ?? 0);
 function shape(ctx, g, v, list, mine, now, q) {

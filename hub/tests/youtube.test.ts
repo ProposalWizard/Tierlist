@@ -79,8 +79,36 @@ describe("a post that goes out", () => {
     it("somebody did delete it there: after a quarter of an hour the hub lets go of it, without a word, and a new yes puts it up again", async () => {
       const a = await begin(), p = s.post({ accounts: [a] }); await s.to(AT - 2 * HOUR); delete s.google.videos[mine()[0]!.id]; sam(p); await s.to(AT - 2 * HOUR + 14 * MIN); expect(p.t().step).toHaveProperty("id"); await s.to(AT - 2 * HOUR + 17 * MIN); expect(p.t().step?.id).toBeUndefined(); expect(s.told()).toEqual([]);
       s.w.as(harry, "post.approve", { id: p.id }); await s.to(AT + 10 * MIN); expect(publicly()).toEqual([[AT, "public", "timer"]]); expect(p.t().state).toBe("done");
-      const b = await begin(), q = s.post({ accounts: [b] }); await s.to(AT - 2 * HOUR); delete s.google.videos[mine()[0]!.id]; s.w.as(helper, "post.cancel", { id: q.id }); await s.to(AT + HOUR); expect(s.told()).toEqual([]); expect(q.t().step).toBe(null); expect(s.w.jobs().filter((j) => j.kind === "post.tidy")).toEqual([]);
+      const b = await begin(), q = s.post({ accounts: [b] }); await s.to(AT - 2 * HOUR); delete s.google.videos[mine()[0]!.id]; s.w.as(helper, "post.cancel", { id: q.id }); await s.to(AT + HOUR); expect(s.told()).toEqual([]); expect(q.t().step).toBe(null);
+      // It keeps an eye on it for one more day, quietly. That doesn't stop anybody from taking the account away.
+      expect(s.w.jobs().filter((j) => j.kind === "post.tidy").length).toBe(1); s.w.as(harry, "account.archive", { id: b.id }); await s.to(AT + 26 * HOUR); expect(s.w.jobs().filter((j) => j.kind === "post.tidy")).toEqual([]); expect(s.told()).toEqual([]);
     });
+  });
+  const nextDay = (p: ReturnType<Stage["post"]>) => { s.w.as(helper, "post.words", { targetId: p.t().id, words: { caption: "Sam's words." } }); s.w.as(harry, "post.move", { id: p.id, day: "2026-12-29", time: "18:00" }); s.w.as(harry, "post.approve", { id: p.id }); };
+  it("for sixteen minutes or three hours there is no such video, and then it is there after all: the hub had an eye on it, so it never stays out without a yes", async () => {
+    const acts: Record<string, (p: ReturnType<Stage["post"]>) => void> = { "Sam's words": (p) => { s.w.as(helper, "post.words", { targetId: p.t().id, words: { caption: "Sam's words." } }); }, "cancelled": (p) => { s.w.as(helper, "post.cancel", { id: p.id }); }, "a new yes for the next day": nextDay };
+    for (const [name, act] of Object.entries(acts)) for (const before of [100 * MIN, 17 * MIN]) for (const lasts of [16 * MIN, 3 * HOUR]) {
+      const what = `${name}, ${before / MIN} minutes before, for ${lasts / MIN} minutes`, a = await begin(), p = s.post({ accounts: [a] }); await s.to(AT - before); const old = mine()[0]!.id, had = s.google.used.units as number; s.how.google = { blank: old }; act(p);
+      await s.to(AT - before + lasts); s.how.google = {}; await s.to(AT + 23 * HOUR); const told = s.told().map((e) => e.text), through = lasts > before; expect(s.google.used.units - had, what).toBeLessThan(1200);
+      // Only when YouTube denied it right through its time did it go out. Then it is private again within the hour, and people hear that.
+      expect(publicly(), what).toEqual(through ? [[AT, "public", "timer"]] : []); if (through) { expect(s.google.videos[old].status.privacyStatus, what).toBe("private"); expect(told.at(-1), what).toMatch(/had gone public on YouTube before it could be taken back\. The hub made it private again\.$/); } else expect(s.google.videos[old], what).toBeUndefined();
+      // Far from its time nobody is bothered with it. Close to it they hear that YouTube doesn't show it, and in the end that they had better look.
+      const loud = through ? told.slice(0, -1) : told; expect(loud, what).toEqual(before > HOUR ? [] : [expect.stringMatching(/still has it set for 18:00 and the hub can't change that \(YouTube doesn't show it\)/), expect.stringMatching(/YouTube still doesn't show it\. Most likely somebody deleted it there\. Have a look, to be sure\.$/)]);
+      await s.to(AT + 3 * DAY); if (name === "a new yes for the next day") { expect(publicly().slice(through ? 1 : 0), what).toEqual([[AT + DAY, "public", "timer"]]); expect(mine().filter((v) => v.status.privacyStatus === "public").map((v) => v.id), what).toEqual([p.t().externalId]); } else expect(publicly().length, what).toBe(through ? 1 : 0); expect(s.w.jobs().filter((j) => /^post\./.test(j.kind)), what).toEqual([]);
+    }
+  });
+  it("changed a second after it went out, and YouTube knows nothing of it for longer than the hub waits: people hear where to look, and the hub finds it itself later", async () => {
+    for (const [name, act] of Object.entries({ "Sam's words": (p: ReturnType<Stage["post"]>) => s.w.as(helper, "post.words", { targetId: p.t().id, words: { caption: "Sam's words." } }), "a new yes for the next day": nextDay })) {
+      const a = await begin(), p = s.post({ accounts: [a] }); await s.to(AT - MIN); s.how.google = { denies: 20 * MIN, wrong: "gone" }; await s.to(AT + SEC); act(p); await s.to(AT + 19 * MIN); const id = mine()[0]!.id;
+      expect(s.told().map((e) => e.text), name).toEqual([expect.stringMatching(/YouTube doesn't show this video any more\. .* look on KnowItBall /)]); expect(p.t(), name).toMatchObject({ state: "failed", step: { id } });
+      await s.to(AT + 25 * MIN); s.w.as(harry, "account.sync", { id: a.id }); await s.to(AT + 35 * MIN, true); expect(p.t(), name).toMatchObject({ state: "done", externalId: id, doneAt: AT, step: null }); await s.to(AT + 2 * DAY); expect(publicly(), name).toEqual([[AT, "public", "timer"]]); expect(mine()[0]!.status.privacyStatus, name).toBe("public");
+    }
+  });
+  it("other words and a new yes for the next day a second after it went out, while YouTube still denies that: it stays out, once", async () => {
+    for (const wrong of ["private", "gone", "failed"]) for (const denies of [MIN, 14 * MIN]) {
+      const what = `${wrong} for ${denies / MIN} minutes`, a = await begin(), p = s.post({ accounts: [a] }); await s.to(AT - MIN); s.how.google = { denies, wrong }; await s.to(AT + SEC); nextDay(p); await s.to(AT + 2 * DAY);
+      expect(publicly(), what).toEqual([[AT, "public", "timer"]]); expect(mine().map((v) => v.status.privacyStatus), what).toEqual(["public"]); expect(p.t(), what).toMatchObject({ state: "done", doneAt: AT, step: null }); expect(s.told(), what).toEqual([]); expect(s.google.deleted, what).toEqual([]);
+    }
   });
   it("something changes a second before its time, and one request takes so long that YouTube puts it out in between: people hear that, or it stays out and the hub knows", async () => {
     const acts: Record<string, (p: ReturnType<Stage["post"]>) => void> = {
@@ -260,9 +288,11 @@ describe("anything at any moment: never without a yes, never early, never twice"
     }
     await s.to(Math.max(s.w.clock.now, p.get().at ?? 0) + DAY); const q = p.get(), t = p.t(), out = s.went; what.push(`end: ${q.state} ${t.state} ${t.error}`, JSON.stringify(out), ...s.told().map((e) => e.text));
     // Its time came while the hub was taking it off: it is private again, and people hear that. A time had to come off just before it, and YouTube didn't answer: people hear that at once, and also how it ended.
-    const heard = s.told().map((e) => e.text), undone = heard.filter((x) => /The hub made it private again\.$/.test(x)), alarm = heard.filter((x) => / still has it set for /.test(x)), told = heard.filter((x) => !alarm.includes(x) && !undone.includes(x) && !/YouTube answered\. .*nothing went out\.$/.test(x)), fine = heard.length - told.length - alarm.length - undone.length;
+    const heard = s.told().map((e) => e.text), undone = heard.filter((x) => /The hub made it private again\.$/.test(x)), alarm = heard.filter((x) => / still has it set for | this should not have gone out at /.test(x)), told = heard.filter((x) => !alarm.includes(x) && !undone.includes(x) && !/YouTube answered\. .*nothing went out\.$/.test(x)), fine = heard.length - told.length - alarm.length - undone.length;
     expect(fine, note()).toBeLessThanOrEqual(alarm.length); expect(fine + undone.length, note()).toBeGreaterThanOrEqual(alarm.length); if (heard.length > told.length && !denies) expect(what.some((x) => /^trouble|is slow$/.test(x)), note()).toBe(true);
-    expect(undone.length, note()).toBeLessThanOrEqual(out.length); expect(out.length - undone.length, note()).toBeLessThanOrEqual(1); let quick = 0; for (const w of out) { const had = [...yes].reverse().find((y) => y.from <= w.at)!; if (had.at != null && w.at >= had.at) continue; quick++; expect(w.by, note()).toBe("timer"); expect(w.at - had.from, note()).toBeLessThan(MIN); } expect(quick, note()).toBeLessThanOrEqual(undone.length); const left = out.length > undone.length ? out.at(-1)! : null;
+    expect(undone.length, note()).toBeLessThanOrEqual(out.length); expect(out.length - undone.length, note()).toBeLessThanOrEqual(1); let quick = 0; for (const w of out) { const had = [...yes].reverse().find((y) => y.from <= w.at)!; if (had.at != null && w.at >= had.at) continue; quick++; expect(w.by, note()).toBe("timer"); expect(w.at - had.from, note()).toBeLessThan(MIN); }
+    // Or the hub died in the minute before it, with the change in its hands: then it stays out, and people hear that it is the way it was before.
+    expect(quick, note()).toBeLessThanOrEqual(undone.length + (/It was out already, the way it was before/.test(s.told("post_out").at(-1)?.text ?? "") && what.some((x) => /^trouble dies|is slow$/.test(x)) ? 1 : 0)); const left = out.length > undone.length ? out.at(-1)! : null;
     // Whatever it denied, and whatever people pressed meanwhile: what is out stays, and the hub knows it in the end. Only what was cancelled is made private again. People hear that, and otherwise only that they should look.
     if (denies) {
       const back = q.state === "cancelled", gone = new Set(s.google.deleted.map((d: { id: string }) => d.id)); expect(out.filter((w) => gone.has(w.videoId)).length, note()).toBeLessThanOrEqual(back ? 0 : undone.length); for (const w of out) { if (back) expect(s.google.videos[w.videoId].status.privacyStatus, note()).toBe("private"); } for (const x of told) expect(x, note()).toMatch(/ so look on /);

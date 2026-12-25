@@ -47,7 +47,7 @@ function givenOf(c: Ctx): Given {
     days: c.db.all<{ id: string }>("SELECT id FROM accounts").flatMap((a) => c.db.all<T.DayStat>("SELECT accountId, day, followers FROM days WHERE accountId=? AND day>=? AND followers IS NOT NULL", a.id, c.day(c.now - 400 * DAY))).sort((x, y) => (x.day < y.day ? -1 : x.day > y.day ? 1 : 0)),
     accounts: c.t.accounts.where("platform<>'practice' ORDER BY sort").map((a): Acc => ({ id: a.id, name: a.name, platform: a.platform, how: a.how, at: a.at, target: a.target, syncedAt: a.syncedAt, syncNote: a.syncNote, state: a.state, groupId: a.groupId, archivedAt: a.archivedAt, url: a.url })),
     groups: c.t.groups.where("1=1 ORDER BY sort").map((g) => ({ id: g.id, name: g.name })), people: c.t.people.where("1=1 ORDER BY name COLLATE NOCASE").map((p) => ({ id: p.id, name: p.name })), choices: choicesOf(c),
-    practice: c.db.all<{ at: number }>("SELECT p.at FROM published p JOIN accounts a ON a.id=p.accountId WHERE a.platform='practice' AND p.goneAt IS NULL ORDER BY p.at DESC LIMIT 500").map((x) => x.at),
+    practice: c.db.all<{ at: number }>("SELECT p.at FROM accounts a CROSS JOIN published p ON p.accountId=a.id WHERE a.platform='practice' AND p.goneAt IS NULL ORDER BY p.at DESC LIMIT 500").map((x) => x.at),
   };
 }
 const zAny = z.string().trim().max(80).optional();
