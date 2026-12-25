@@ -1,8 +1,8 @@
 {
  "id": "arc-the-quiet-lad",
- "title": "Room with the quiet lad",
+ "title": "The goat",
  "owner": "vet",
- "summary": "The oldest player in the squad asks you to room with the lad nobody talks to. Weeks later the lad texts you at midnight: he wants to go home. A season on he isn't quiet any more, and after that he's the one asking the new lads which side of the room they want.",
+ "summary": "The oldest lad in the squad's got a joke about a goat. It takes ten minutes. Halfway through it the quiet lad got up and walked out. He'd like to know what he's done to him. He'd like you to find out.",
  "size": "small",
  "about": {
   "who": [
@@ -32,7 +32,7 @@
    ],
    "waitSeasons": 2,
    "else": {
-    "text": "{lad.short} left in the summer. You meant to ask him round, and you never did.",
+    "text": "{lad.short} still gets up and goes out, every time. {vet.short}'s stopped doing the goat.",
     "npc": [
      {
       "slot": "lad",
@@ -73,36 +73,36 @@
  "vars": {
   "path": "none",
   "mid": "none",
-  "ended": "none"
+  "seat": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "the-lad-came-good",
-   "title": "The lad came good",
-   "text": "You roomed with the quiet lad when nobody else would. Now he's the one telling the jokes on the bus."
+   "title": "The extractor fan",
+   "text": "The club's had a man in to look at the extractor fan in the canteen. There was nothing wrong with it. It was {lad.short}."
   },
   {
    "id": "still-a-stranger",
-   "title": "Still a stranger",
-   "text": "You never did get to know him. He left in the summer without saying goodbye."
+   "title": "He got up",
+   "text": "{lad.short} has his dinner in his car, with something on the radio. You can see the car shaking."
   },
   {
    "id": "passed-it-on",
-   "title": "Which side of the room",
-   "text": "You had the quiet lad round for Sunday tea when he wanted to go home. Now he rooms with the new signings, and asks them which side of the room they want."
+   "title": "He'll go",
+   "text": "{vet.short} does the goat most Fridays. There's two of them he can't do it to with a drink in their hand. He's had to make it longer."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "qlad-1-ask",
-   "title": "On the bus",
+   "title": "He got up",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-qlad-1-ask",
-    "title": "On the bus",
+    "title": "He got up",
     "category": "teammates",
     "place": "away:coach",
     "size": "small",
@@ -120,7 +120,7 @@
      ]
     },
     "setup": [
-     "Away trip. {vet.name} sits down next to you on the coach, which he never does. Three rows back, {lad.name} is on his own with his headphones in."
+     "The coach to the hotel. {vet.name}'s sat down next to you. He never sits next to anybody. {lad.name}'s three rows back, looking out of the window."
     ],
     "talk": {
      "start": "v1",
@@ -128,66 +128,82 @@
       "v1": {
        "who": "vet",
        "say": [
-        "\"Nobody's spoken to that lad since he signed. He eats on his own. Room with him tonight, will you? I'd do it, but I snore and he's frightened of me.\""
+        "\"What've I done to him?\" says {vet.short}. \"I was halfway through the goat. He got UP.\""
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "\"Course. I'll swap with whoever.\"",
-         "tone": "kind",
-         "goto": "v2"
-        },
-        {
-         "id": "why",
-         "label": "\"Why's it my job?\"",
-         "tone": "honest",
-         "goto": "v-why"
-        },
-        {
-         "id": "no",
-         "label": "\"I like my own room.\"",
-         "tone": "cold",
-         "end": "no"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "goto": "v-why"
-        }
-       ]
-      },
-      "v-why": {
-       "who": "vet",
-       "say": [
-        "\"It isn't. That's why I'm asking. When I signed here nobody spoke to me for a month, and I nearly went home.\""
-       ],
-       "replies": [
-        {
-         "id": "ok",
-         "label": "\"All right. Tonight.\"",
-         "tone": "humble",
-         "goto": "v2"
-        },
-        {
-         "id": "no",
-         "label": "\"Get one of the young lads to do it.\"",
+         "id": "goat",
+         "label": "\"What goat?\"",
          "tone": "calm",
-         "end": "no"
+         "goto": "v2",
+         "set": [
+          "goat"
+         ]
+        },
+        {
+         "id": "heard",
+         "label": "\"Maybe he's heard it.\"",
+         "tone": "confident",
+         "goto": "v2",
+         "set": [
+          "heard"
+         ]
+        },
+        {
+         "id": "long",
+         "label": "\"How long had you been going?\"",
+         "tone": "honest",
+         "goto": "v2",
+         "set": [
+          "long"
+         ]
         }
        ]
       },
       "v2": {
        "who": "vet",
        "say": [
-        "\"Don't make a thing of it. Just ask him which side of the room he wants.\""
+        "{if said:goat}\"THE goat. The goat at the wedding. You know the goat.\"{/if}{if said:heard}\"Nobody's heard it. Nobody's ever heard the END.\"{/if}{if said:long}\"It's ten minutes,\" he says. \"There's voices in it.\"{/if}",
+        "He has a look round. \"Anyway, you're in with him tonight. I've swapped you. Find out.\""
        ],
        "replies": [
         {
-         "id": "ok",
-         "label": "\"Which side of the room. Got it.\"",
-         "tone": "calm",
+         "id": "go",
+         "label": "\"Go on, then.\"",
+         "tone": "kind",
          "end": "roomed"
+        },
+        {
+         "id": "why",
+         "label": "\"Why me?\"",
+         "tone": "calm",
+         "goto": "v3"
+        },
+        {
+         "id": "no",
+         "label": "\"I like my own room.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      },
+      "v3": {
+       "who": "vet",
+       "say": [
+        "\"Well, he's not gonna tell ME, is he?\" he says. \"He got up.\""
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "\"Go on, then.\"",
+         "tone": "humble",
+         "end": "roomed"
+        },
+        {
+         "id": "no",
+         "label": "\"He's just tired, mate.\"",
+         "tone": "calm",
+         "end": "no"
         }
        ]
       }
@@ -195,7 +211,7 @@
      "ends": {
       "roomed": [
        {
-        "text": "{lad.short} wants the side by the window. You watch a quiz show together and he gets every football question right.",
+        "text": "There's a film on. A man falls off a boat. {lad.short} gets up, goes in the bathroom and shuts the door. Then there's a noise, like a goose in a bin. \"You all right?\" you shout. \"Yeah,\" he says. \"Fine.\"",
         "npc": [
          {
           "slot": "lad",
@@ -204,8 +220,7 @@
          },
          {
           "slot": "vet",
-          "bond": 4,
-          "respect": 4
+          "bond": 4
          }
         ],
         "remember": [
@@ -229,7 +244,7 @@
       ],
       "no": [
        {
-        "text": "{vet.short} rooms with him himself, and snores. {lad.short} looks wrecked at breakfast.",
+        "text": "{vet.short} goes in with him instead. He does him the goat, from the start, at bedtime. You're three rooms down, and you can hear the bathroom door go.",
         "npc": [
          {
           "slot": "vet",
@@ -272,12 +287,12 @@
      }
     ]
    },
-   "hint": "The veteran wants a word on the bus"
+   "hint": "The oldest lad in the squad's sat down next to you"
   },
   {
    "id": "qlad-1b-home",
-   "title": "Midnight",
-   "stage": "phone",
+   "title": "A mouthful of rice",
+   "stage": "3d",
    "after": {
     "beat": "qlad-1-ask",
     "weeks": [
@@ -287,45 +302,57 @@
    },
    "event": {
     "id": "arc-qlad-1b-home",
-    "title": "Midnight",
+    "title": "A mouthful of rice",
     "category": "teammates",
-    "place": "home:sofa",
+    "place": "compound:canteen",
     "size": "small",
     "rarity": "follow-up",
-    "template": "text-thread",
+    "template": "talk-scene",
     "screen": "telltale",
     "speaker": "lad",
     "trigger": {
      "when": [
-      "home:evening"
+      "arrive:training"
+     ],
+     "requires": [
+      "sameClub"
      ]
     },
-    "setup": [],
+    "setup": [
+     "Lunch. {vet.short}'s doing the goat again, from the start. He's got a potato for the goat. {lad.short}'s sat across from him with a mouthful of rice, and his eyes are watering.",
+     "You're on the end. He can't get out unless you move."
+    ],
     "talk": {
      "start": "l1",
      "nodes": {
       "l1": {
        "who": "lad",
        "say": [
-        "A text from {lad.short}, at ten to midnight. \"Sorry it's late. I think I want to go home. My mum says come home. I don't know anyone here except you and you're not really my mate.\""
+        "\"Mm,\" says {lad.short}. He's looking at you."
        ],
        "replies": [
         {
-         "id": "tea",
-         "label": "\"Come round for your tea Sunday. Mine's rubbish, but.\"",
+         "id": "move",
+         "label": "Move your chair.",
          "tone": "kind",
          "end": "tea"
         },
         {
-         "id": "vet",
-         "label": "\"Talk to {vet.short}. He nearly went home once too.\"",
+         "id": "what",
+         "label": "\"What's up with you?\"",
          "tone": "honest",
          "end": "vet"
         },
         {
-         "id": "sleep",
-         "label": "\"Get some sleep, mate. See you in the morning.\"",
-         "tone": "calm",
+         "id": "drop",
+         "label": "Drop your tray.",
+         "tone": "brave",
+         "end": "drop"
+        },
+        {
+         "id": "eat",
+         "label": "Eat your lunch.",
+         "silent": true,
          "end": "sleep"
         }
        ]
@@ -334,19 +361,16 @@
      "ends": {
       "tea": [
        {
-        "text": "He comes on Sunday with a bag of oranges, because his mum said not to come empty-handed. You burn the roast. He stays till nine and talks more than he has since he signed.",
+        "text": "He's gone past you before you've stood up. A bit later you can hear it, from right out in the car park. \"Is that a goose?\" says {vet.short}.",
         "npc": [
          {
           "slot": "lad",
-          "bond": 10,
+          "bond": 8,
           "respect": 4
-         }
-        ],
-        "remember": [
+         },
          {
-          "slot": "lad",
-          "tag": "had-sunday-tea-at-mine",
-          "strength": 3
+          "slot": "vet",
+          "bond": -2
          }
         ],
         "arc": {
@@ -354,29 +378,23 @@
           "mid": "tea"
          }
         },
-        "cutscene": "cs-canteen"
+        "cutscene": "cs-car-park"
        }
       ],
       "vet": [
        {
-        "text": "{vet.short} takes him to the café before training on Monday. They sit there an hour. The lad stays.",
+        "text": "He opens his mouth to tell you. {vet.short}'s got rice in his eyebrows. Nobody says anything. Then it goes off again, and that's the whole table gone. \"I've not got to the END yet,\" says {vet.short}.",
+        "effects": {
+         "team": 3
+        },
         "npc": [
          {
           "slot": "lad",
-          "bond": 4,
-          "respect": 2
+          "bond": -3
          },
          {
           "slot": "vet",
-          "bond": 2,
-          "respect": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "vet",
-          "tag": "sent-the-lad-to-me",
-          "strength": 2
+          "bond": 5
          }
         ],
         "arc": {
@@ -384,18 +402,52 @@
           "mid": "vet"
          }
         },
-        "cutscene": "cs-car-park"
+        "cutscene": "cs-canteen"
+       }
+      ],
+      "drop": [
+       {
+        "text": "Everybody cheers. He gets out under the noise. You've got gravy down you till four o'clock.",
+        "effects": {
+         "energy": -1
+        },
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 10,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "lad",
+          "tag": "dropped-his-tray-for-me",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "mid": "drop"
+         }
+        },
+        "cutscene": "cs-canteen"
        }
       ],
       "sleep": [
        {
-        "text": "\"Ok.\" He's in on time in the morning, eyes red. He doesn't text again.",
+        "text": "He swallows it. He's got hiccups till three. Everybody can hear him, out on pitch two.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": -4
+         }
+        ],
         "arc": {
          "set": {
           "mid": "sleep"
          }
         },
-        "cutscene": "cs-sofa-text"
+        "cutscene": "cs-canteen"
        }
       ]
      }
@@ -421,36 +473,36 @@
      }
     ]
    },
-   "hint": "Your phone, late"
+   "hint": "{vet.short}'s doing the goat again"
   },
   {
    "id": "qlad-2-bus",
-   "title": "Back of the bus",
+   "title": "What if it's funny?",
    "stage": "3d",
    "after": {
     "beat": "qlad-1-ask",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     8,
+     16
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-qlad-2-bus",
-    "title": "Back of the bus",
+    "title": "What if it's funny?",
     "category": "teammates",
     "place": "away:coach",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "lad",
     "variants": [
      {
       "if": "!sameClub",
       "template": "text-thread",
       "place": "home",
-      "setupSwap": "A video from {lad.short}, from your old club's bus. He's doing an impression of the gaffer."
+      "setupSwap": "A text from {lad.short}, on your old club's coach. They've saved him a seat at the back."
      }
     ],
     "trigger": {
@@ -460,96 +512,9 @@
      ]
     },
     "setup": [
-     "A season on. {lad.name} is at the back of the bus doing an impression of the gaffer, and the whole back row is crying laughing."
+     "The coach. They're shouting for {lad.short} from the back row. They've saved him the seat next to {vet.short}. He's stood by yours, and he's not going."
     ],
-    "choices": [
-     {
-      "id": "sit",
-      "label": "Go and sit at the back.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.path=='roomed'",
-        "text": "{if arc.path=='roomed'}He shoves up. \"This one,\" he tells the back row, pointing at you, \"watched quiz shows with me.\"{/if}{if !arc.path=='roomed'}He shoves up, politely. You laugh at the right moments.{/if}",
-        "effects": {
-         "team": 3
-        },
-        "npc": [
-         {
-          "slot": "lad",
-          "bond": 6,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "lad",
-          "tag": "saved-me-a-seat",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "the-lad-came-good",
-         "set": {
-          "ended": "the-lad-came-good"
-         },
-         "next": "qlad-3-nextlad",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        }
-       },
-       {
-        "text": "He shoves up, politely. You laugh at the right moments, and he goes back to his mates.",
-        "npc": [
-         {
-          "slot": "lad",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "end": "still-a-stranger",
-         "set": {
-          "ended": "still-a-stranger"
-         },
-         "next": "qlad-3-nextlad",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        }
-       }
-      ]
-     },
-     {
-      "id": "stay",
-      "label": "Stay where you are.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "text": "{if arc.path=='roomed'}He waves you back anyway. You stay put.{/if}{if !arc.path=='roomed'}You put your headphones in.{/if}",
-        "npc": [
-         {
-          "slot": "lad",
-          "bond": -1
-         }
-        ],
-        "arc": {
-         "end": "still-a-stranger",
-         "set": {
-          "ended": "still-a-stranger"
-         },
-         "next": "qlad-3-nextlad",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        }
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -568,13 +533,149 @@
       ],
       "order": "best"
      }
-    ]
+    ],
+    "talk": {
+     "start": "b1",
+     "nodes": {
+      "b1": {
+       "who": "lad",
+       "say": [
+        "\"They want me to sit at the back,\" he says. \"He's doing the goat.\""
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "\"Go on, then.\"",
+         "tone": "calm",
+         "goto": "b2"
+        },
+        {
+         "id": "so",
+         "label": "\"So?\"",
+         "tone": "confident",
+         "goto": "b2"
+        }
+       ]
+      },
+      "b2": {
+       "who": "lad",
+       "say": [
+        "\"What if it's funny?\" he says."
+       ],
+       "replies": [
+        {
+         "id": "laugh",
+         "label": "\"Then laugh.\"",
+         "tone": "honest",
+         "end": "sit"
+        },
+        {
+         "id": "never",
+         "label": "\"It's the goat. It's not funny.\"",
+         "tone": "confident",
+         "end": "sit"
+        },
+        {
+         "id": "front",
+         "label": "\"Stay at the front, then.\"",
+         "tone": "kind",
+         "end": "stay"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "sit": [
+       {
+        "if": "!sameClub",
+        "text": "He sends you a film. It's all black. It's got a noise on it like a goose in a bin, and then you can hear the driver. \"Is that us?\" he's saying.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 10,
+          "respect": 4
+         },
+         {
+          "slot": "vet",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "seat": "back"
+         }
+        }
+       },
+       {
+        "text": "It's ten minutes to the horse. Then it goes off. You can hear it over the engine. The driver pulls in at the next services, and he has a look underneath.",
+        "effects": {
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 10,
+          "respect": 4
+         },
+         {
+          "slot": "vet",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "seat": "back"
+         }
+        }
+       }
+      ],
+      "stay": [
+       {
+        "if": "!sameClub",
+        "text": "\"yeah\" \"thats what i thought\" he puts. He sends you a photo out of the window. It's a hedge.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 5
+         },
+         {
+          "slot": "vet",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "seat": "front"
+         }
+        }
+       },
+       {
+        "text": "He sits down next to you. He puts his hood up. {vet.short} does it for the rest of them. He stops twice, to look down the aisle.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 5
+         },
+         {
+          "slot": "vet",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "seat": "front"
+         }
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "The quiet lad, a season on"
+   "hint": "They're shouting for the quiet lad"
   },
   {
    "id": "qlad-3-nextlad",
-   "title": "The next quiet lad",
+   "title": "And then what?",
    "stage": "3d",
    "after": {
     "beat": "qlad-2-bus",
@@ -586,9 +687,9 @@
    "n": 3,
    "event": {
     "id": "arc-qlad-3-nextlad",
-    "title": "The next quiet lad",
+    "title": "And then what?",
     "category": "teammates",
-    "place": "training:corridor",
+    "place": "compound:canteen",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -601,17 +702,17 @@
      ]
     },
     "setup": [
-     "A new signing this summer, nineteen, from abroad, eats on his own. {vet.short} has retired. It's {lad.short} who comes and finds you. \"I'm going to room with him. What did you say to me, the first night?\""
+     "The canteen. There's a new lad on your table. {vet.short}'s just done him the goat. \"And that,\" says {vet.short}, \"was the VICAR.\" The new lad's not laughed.",
+     "\"And then what?\" he says. Nobody says anything. {lad.short}'s looking at you."
     ],
     "choices": [
      {
       "id": "side",
-      "label": "\"Ask him which side of the room he wants.\"",
-      "tone": "kind",
+      "label": "\"Go on. Let it go.\"",
       "outcomes": [
        {
-        "if": "arc.mid=='tea'",
-        "text": "He laughs. \"Is that all you said?\" It was. He asks, and the new lad picks the window. On Sunday there's a bag of oranges on your doorstep with two names on it.",
+        "if": "arc.seat=='back'",
+        "text": "It goes off like a goose in a bin. Then there's a chair, and a door, and there's something else going off, out in the corridor. It sounds like a kettle. \"That's the new lad,\" says {lad.short}. \"I'll go.\"",
         "effects": {
          "team": 3
         },
@@ -620,6 +721,10 @@
           "slot": "lad",
           "bond": 6,
           "respect": 4
+         },
+         {
+          "slot": "vet",
+          "bond": 8
          }
         ],
         "remember": [
@@ -631,40 +736,32 @@
         ],
         "arc": {
          "end": "passed-it-on"
-        }
-       },
-       {
-        "if": "arc.path=='roomed'",
-        "text": "\"Is that all you said?\" It was. He asks. They watch a quiz show. He comes good, the new lad, in time.",
-        "effects": {
-         "team": 2
         },
-        "arc": {
-         "end": "the-lad-came-good"
-        }
+        "cutscene": "cs-canteen"
        },
        {
-        "text": "He nods and goes. You hear later the new lad went home in October.",
+        "text": "He shakes his head. He's up, and he's out of the door. You can hear it going round and round the car park. \"What've I DONE to him?\" says {vet.short}.",
         "npc": [
          {
           "slot": "vet",
-          "respect": -2
+          "bond": -3
          }
         ],
         "arc": {
          "end": "still-a-stranger"
-        }
+        },
+        "cutscene": "cs-car-park"
        }
-      ]
+      ],
+      "tone": "kind"
      },
      {
       "id": "quiz",
-      "label": "\"Buy him a quiz book.\"",
-      "tone": "calm",
+      "label": "\"He's not done the horse.\"",
       "outcomes": [
        {
-        "if": "arc.path=='roomed'",
-        "text": "He buys two. The back of the bus becomes a quiz team.",
+        "if": "arc.seat=='back'",
+        "text": "{vet.short} does it again, from the start, with the horse. It takes ten minutes. {lad.short} goes at the horse. The whole table's moving. The new lad's not looking at {vet.short} any more. \"Is he all right?\" he says.",
         "effects": {
          "team": 3
         },
@@ -673,6 +770,10 @@
           "slot": "lad",
           "bond": 4,
           "respect": 2
+         },
+         {
+          "slot": "vet",
+          "bond": 8
          }
         ],
         "remember": [
@@ -684,22 +785,64 @@
         ],
         "arc": {
          "end": "the-lad-came-good"
-        }
+        },
+        "cutscene": "cs-canteen"
        },
        {
-        "text": "He buys one. You don't hear how it went.",
+        "text": "{vet.short} does it again, from the start, with the horse. \"And then what?\" says the new lad. {lad.short}'s chair's empty.",
         "npc": [
          {
           "slot": "vet",
-          "respect": -1
+          "bond": 2
          }
         ],
+        "arc": {
+         "end": "still-a-stranger"
+        },
+        "cutscene": "cs-canteen"
+       }
+      ],
+      "tone": "confident"
+     },
+     {
+      "id": "leave",
+      "label": "\"Some people don't like goats.\"",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "if": "arc.seat=='back'",
+        "text": "\"Everybody likes goats,\" says {vet.short}. You can hear him take his tray back. Then you can hear {lad.short} going after him. \"Do us the horse,\" he's saying.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 4,
+          "respect": 6
+         },
+         {
+          "slot": "vet",
+          "bond": -4
+         }
+        ],
+        "arc": {
+         "end": "the-lad-came-good"
+        },
+        "cutscene": "cs-canteen"
+       },
+       {
+        "text": "\"Everybody likes goats,\" says {vet.short}. You can hear him take his tray back. He's left his pudding.",
         "effects": {
          "team": -1
         },
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": -4
+         }
+        ],
         "arc": {
          "end": "still-a-stranger"
-        }
+        },
+        "cutscene": "cs-canteen"
        }
       ]
      }
@@ -722,9 +865,17 @@
       ],
       "order": "bond-asc"
      }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "template": "phone-call",
+      "place": "home",
+      "setupSwap": "It's {lad.short}, from your old club's canteen. He's whispering. There's a new lad. {vet.short}'s just done him the whole goat, and he's not laughed. \"And then what?\" he said."
+     }
     ]
    },
-   "hint": "A new signing nobody talks to"
+   "hint": "There's a new lad, and he's not laughing"
   }
  ]
 }
