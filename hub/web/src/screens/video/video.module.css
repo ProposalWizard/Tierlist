@@ -19,7 +19,7 @@
 .title[data-code]::after, .title[data-code] > textarea, .title[data-code] > .said { text-indent: calc(var(--w, 0px) - 8px + .3em); }
 
 /* Seven fields in one row, each as wide as its words need: stage, person, format, hook, series, audience, date. */
-.facts { display: grid; grid-template-columns: 1.28fr 1.35fr .92fr 1.17fr 1.19fr 1.54fr 1.71fr; gap: 10px 8px; margin: 10px 0 8px; }
+.facts { display: grid; grid-template-columns: 1.16fr 1.2fr .95fr 1.12fr 1.86fr 1.4fr 1.5fr; gap: 10px 8px; margin: 10px 0 8px; }
 .facts > * { min-width: 0; }
 @media (max-width: 1240px) { .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .facts.read { display: flex; flex-wrap: wrap; gap: 6px 34px; }

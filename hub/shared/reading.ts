@@ -167,6 +167,14 @@ export function whyNone(field: Num, r: Pick<ResultRow, "platform" | "at" | "kind
   return now - r.at < 3 * 86_400_000 && field !== "views" && field !== "likes" && field !== "comments" ? `${p} says this after 2 or 3 days` : `${p} hasn't said`;
 }
 
+/** What stands down the side of the table until somebody chooses: the hook once half of the posts say theirs, else what most of them do say. */
+export function sideFor(rows: readonly ResultRow[]): Dim {
+  const say = (["hook", "series", "audience"] as const).map((d) => ({ d, n: rows.filter((r) => r[d]).length })), most = say.reduce((a, b) => (b.n > a.n ? b : a));
+  return !rows.length || say[0]!.n * 2 >= rows.length ? "hook" : most.n > 2 ? most.d : "time";
+}
+/** Both sides, the chosen ones first. */
+export const sidesOf = (rows: readonly ResultRow[], a?: Dim | null, b?: Dim | null): [Dim, Dim] => { const x = a ?? (b && b === sideFor(rows) ? "kind" : sideFor(rows)), y = b ?? "kind"; return [x, y === x ? (x === "kind" ? sideFor(rows) : "kind") : y]; };
+
 /* ------------------------------------------------ the short text for a Claude */
 /** Titles and names come from outside, so they are kept to one line and can't pretend to be part of the report. */
 const clean = (s: string, max: number) => { const t = s.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, " ").replace(/"/g, "'").replace(/\s+/g, " ").trim(); return t.length > max ? `${t.slice(0, max - 1).trimEnd()}…` : t; };

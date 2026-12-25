@@ -5,7 +5,7 @@ import { idFromLink, tubeStill } from "../../shared/link";
 import { sureVideo } from "../../shared/match";
 import { tidyEnd } from "../../shared/page";
 import { AGES, closeUp, DIMS, LENGTHS, scores, spanOf, type Acc, type Look, type ResultRow, type Step } from "../../shared/results";
-import { read, summary, type Given } from "../../shared/reading";
+import { read, sidesOf, summary, type Given } from "../../shared/reading";
 import type * as T from "../../shared/types";
 import { action, newId, oops, query, z, zDay, zId, zText, zWords, type Ctx } from "./kit";
 import { NO_AGES, NO_NUMBERS, sameAsLogged, wentWithout } from "./posts";
@@ -133,7 +133,7 @@ export const resultRules = {
    */
   "results.read": query(["results", "numbers", "accounts", "videos", "settings"], zLook, (c, a) => {
     if (a.from && a.to && a.to < a.from) throw oops("bad", "The last day is before the first day."); if (a.from && a.from > c.today) throw oops("bad", "That day hasn't happened yet.");
-    const g = givenOf(c), sc = scores(g.rows, c.now), r = read(g, sc, lookOf(c, g, a), spanOf(a.from || a.to ? { from: a.from, to: a.to } : (a.days ?? 28), c.now, c.tz)); return { text: summary(g, sc, r, [a.rows ?? "hook", a.cols ?? (a.rows === "kind" ? "hook" : "kind")], a.say) };
+    const g = givenOf(c), sc = scores(g.rows, c.now), r = read(g, sc, lookOf(c, g, a), spanOf(a.from || a.to ? { from: a.from, to: a.to } : (a.days ?? 28), c.now, c.tz)); return { text: summary(g, sc, r, sidesOf(g.rows, a.rows, a.cols), a.say) };
   }),
   "published.get": query(["results", "numbers", "comments"], z.object({ id: zId }).strict(), (c, a) => {
     const p = c.t.published.get(a.id); if (!p) throw oops("gone", "That post is gone."); const account = c.t.accounts.get(p.accountId)!, same = p.videoId ? c.t.published.where("videoId=? AND id<>? AND goneAt IS NULL ORDER BY at", p.videoId, p.id) : [];

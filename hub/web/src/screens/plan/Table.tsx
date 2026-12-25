@@ -9,6 +9,7 @@ import { usePeople, useSpace } from "../../lib/me";
 import { many } from "../../lib/words";
 import { CodeLine, DayWords, Dot, Month, Pop, useNew, usePress, WhenOf, type Edits } from "./bits";
 import type { Start } from "./NewVideo";
+import { videoHref } from "../../lib/video";
 import { GROUPS, type Part, type Row, type SortBy } from "./order";
 import css from "./plan.module.css";
 
@@ -116,7 +117,7 @@ export function menuFor(v: VideoCard, handle: string, edits: Edits, details: (v:
 }
 interface RowProps { r: Row; edit: boolean; edits: Edits; details: (v: VideoCard) => void; moved: boolean }
 const TableRow = memo(function TableRow({ r, on, edit, room, edits, onTick, details, onHold, moved }: RowProps & { on: boolean; room: number; onTick: (id: string, on: boolean) => void; onHold: (on: boolean) => void }) {
-  const { v } = r, { handle } = useSpace(), href = `/video/${v.id}`;
+  const { v } = r, { handle } = useSpace(), href = videoHref(v);
   return (
     <tr className={cx(css.line, on && css.on, moved && css.moved)} data-id={v.id}>
       {edit && <td><Check checked={on} onChecked={(x) => onTick(v.id, x)} label={`Tick ${v.code} ${v.title}`} className={css.tick} /></td>}
@@ -148,7 +149,7 @@ const CardRow = memo(function CardRow({ r, edit, details, moved }: RowProps) {
   return (
     <li className={cx(css.card, moved && css.moved)} data-id={v.id} {...press}>
       <Thumb src={v.poster} title={v.title} kind={v.kind} words={false} className={css.pic} />
-      <CodeLine v={v} stage /><Link href={`/video/${v.id}`} className={css.title}>{v.title}</Link>
+      <CodeLine v={v} stage /><Link href={videoHref(v)} className={css.title}>{v.title}</Link>
       <span className={css.facts}>{v.who && <Who id={v.who} />}<DayWords r={r} line />{v.openNotes > 0 && v.stage !== "posted" && <span>{many(v.openNotes, "note")}</span>}</span>
       {edit && <IconButton icon={Ellipsis} label={`Change ${v.code}`} onClick={() => details(v)} />}
     </li>

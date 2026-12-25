@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { sureVideo } from "../shared/match";
 import { readCount, readTable } from "../shared/typed";
-import { accountName, ageSays, beat, during, earlier, fromTo, goalSays, ideaSays, lookSays, place, posts, question, read, says, scoreSays, spanSays, summary, unsetSays, whyNone, type Given } from "../shared/reading";
+import { accountName, ageSays, beat, during, earlier, fromTo, goalSays, ideaSays, lookSays, place, posts, question, read, says, scoreSays, sidesOf, spanSays, summary, unsetSays, whyNone, type Given } from "../shared/reading";
 import { biggestDrop, byAccount, closeUp, coin, findings, gained, gaps, grid, growth, median, mostViewed, only, pile, readLeft, readParts, rising, scores, spanOf, sure, timesWord, totals, typicalViews, untried, verdictOf, viewsAt, viewsAtAge, wanted, within, type Acc, type ResultRow } from "../shared/results";
 import type { DayStat } from "../shared/types";
 import { idsOf, shortNames } from "../web/src/screens/results/names";
@@ -122,6 +122,12 @@ describe("what stands out", () => {
   });
   it("knows a video by its exact title, and asks when two could be it", () => { const vs = [{ id: "a", title: "Who is this keeper?" }, { id: "b", title: "The Football Iceberg, part 1" }, { id: "c", title: "The Football Iceberg, part 2" }, { id: "d", title: "Quiz time" }, { id: "e", title: "Quiz time" }]; expect(["who is this keeper", "The Football Iceberg, part 2", "The Football Iceberg is out", "Quiz time", "Day 1"].map((t) => sureVideo(t, vs))).toEqual(["a", "c", null, null, null]); });
   it("says dates the way a person does", () => { const at = (w: Parameters<typeof spanOf>[0]) => during(spanOf(w, NOW, TZ), "2026-12-28"); expect([at(28), at(1), at("all"), at({ from: "2026-12-01", to: "2026-12-07" }), at({ from: "2026-12-03", to: "2026-12-03" }), at({ to: "2026-12-03" })]).toEqual(["in the last 28 days", "today", "so far", "from 1 to 7 Dec", "on Thu 3 Dec", "up to Thu 3 Dec"]); expect(unsetSays(3, "hook", "kind")).toBe("3 posts left out: nobody has said their hook"); expect(unsetSays(1, "who", "series")).toBe("1 post left out: nobody has said who made them or their series"); });
+  it("starts the table with what the posts do say", () => {
+    const say = (n: number, more: Partial<ResultRow> = {}) => many(Array.from({ length: n }, () => 100), more);
+    expect(sidesOf([])).toEqual(["hook", "kind"]); expect(sidesOf([...say(5, { hook: "Number" }), ...say(5, { series: "Last To Win" })])).toEqual(["hook", "kind"]);
+    expect(sidesOf([...say(4, { series: "Last To Win" }), ...say(6)])).toEqual(["series", "kind"]); expect(sidesOf([...say(2, { series: "Last To Win" }), ...say(6)])).toEqual(["time", "kind"]);
+    const mostly = say(6, { series: "Last To Win" }); expect([sidesOf(mostly, "kind"), sidesOf(mostly, null, "series"), sidesOf(mostly, "hook", "account"), sidesOf(mostly, "day", "day"), sidesOf(mostly, "kind", "kind")]).toEqual([["kind", "series"], ["kind", "series"], ["hook", "account"], ["day", "kind"], ["kind", "series"]]);
+  });
   it("sets two things against each other and says when a pair was last tried", () => { const rs = [...many([100, 100, 100, 100, 100, 100], { hook: "Number" }), ...many([200, 200, 200], { hook: "Question" }), row({ hook: "Question", kind: "long", at: NOW - 60 * DAY, v7: 9 }), row({ v7: 5 })], sc = scores(rs, NOW), inView = within(rs, spanOf(28, NOW, TZ)), g = grid(inView, sc, "hook", "kind", TZ, ["Number", "Question", "Versus"], ["short", "long"], rs); expect(g.rows).toEqual(["Question", "Number", "Versus"]); expect(g.cols).toEqual(["short", "long"]); expect(g.cell["Question|short"]).toMatchObject({ n: 3, times: 2, verdict: "keep" }); expect(g.cell["Versus|short"]!.verdict).toBe("none"); expect(Object.keys(g.last)).toContain("Question|long"); expect(g.last["Versus|long"]).toBeUndefined(); expect(g.unset).toBe(1); });
 });
 
