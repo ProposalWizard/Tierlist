@@ -44,6 +44,15 @@ def find(films):
         # everybody round the ball
         k = np.convolve(near >= 5, np.ones(9) / 9, 'same') > .5
         for a, b in runs(k, 2 * FPS): add('mob', a - 20, b + 15, 'ball', (b - a) * near[a:b].mean(), n=int(near[a:b].max()), secs=round((b - a) / FPS, 1))
+        # all three of one team chase the ball: what many a coach is afraid of
+        for t in (0, 1):
+            k = np.convolve((d[:, 3 * t:3 * t + 3] < 4.2).all(1), np.ones(15) / 15, 'same') > .6
+            for a, b in runs(k, 3 * FPS): add('all3', a - 15, min(b + 15, a + 8 * FPS), 3 * t + int(d[(a + b) // 2, 3 * t:3 * t + 3].argmax()), b - a, team=t, secs=round((b - a) / FPS, 1))
+            # they keep the ball for a long time and nothing comes of it
+            has = (own // 3 == t) & (own >= 0); ot = (own // 3 == 1 - t) & (own >= 0)
+            for a, b in runs(~ot, 12 * FPS):
+                sh = [e for e in f['events'] if a <= e[0] < b and e[1] in ('shot', 'goal')]; jumped = [g for g in G if a < g < b]
+                if has[a:b].mean() > .55 and not sh and not jumped: add('keep', a, min(b, a + 14 * FPS), int(np.bincount(own[a:b][has[a:b]]).argmax()), b - a, team=t, n=round((b - a) / FPS))
         # one man stays out of it while four or five others fight for the ball
         for p in range(6):
             q = np.convolve((d[:, p] > 9) & ((d < 5).sum(1) >= 4), np.ones(45) / 45, 'same') > .6
