@@ -47,7 +47,7 @@ export class Space extends DurableObject<Env> {
    */
   async tool(who: Actor, name: string, args: unknown, many: boolean): Promise<string> {
     const said = await useTool({
-      who, site: this.env.SITE, now: Date.now(), run: (rule, a) => this.answers.run(who, rule, a), together: (fn) => this.db.tx(fn), undone: () => this.answers.forget(), settled: async (all) => { for (const r of all) this.told(r); await this.arm(); }, upload: (f) => openUpload(this.env, this.engine.space.id, f),
+      who, site: this.env.SITE, now: Date.now(), run: (rule, a) => this.answers.run(who, rule, a), together: (fn) => this.db.tx(fn), undone: () => this.answers.forget(), settled: async (all) => { for (const r of all) this.told(r); await this.arm(); }, /* A chat may only guess how big a file is, so its links take any size. Pictures are never that big. */ upload: (f) => openUpload(this.env, this.engine.space.id, f.kind === "image" ? f : { ...f, bytes: null }, f.kind === "image"),
       picture: async (id, most) => { const f = one<{ key: string; type: string; bytes: number | null }>(this.db, "SELECT key,type,bytes FROM files WHERE id=? AND state='ready'", id); if (!f || (f.bytes ?? 0) > most) return null; const o = await this.env.MEDIA.get(f.key); return o && o.size <= most ? { bytes: new Uint8Array(await o.arrayBuffer()), type: f.type } : null; },
     }, name, args, many); this.count(); return said;
   }

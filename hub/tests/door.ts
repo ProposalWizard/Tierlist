@@ -8,25 +8,30 @@ import type { Hub } from "../worker/connector/hub";
 import { mcp, NEW } from "../worker/connector/protocol";
 import { signIn } from "../worker/connector/signin";
 import { toolList, useTool } from "../worker/connector/tools";
+import type { Plan } from "../worker/connector/tools/kit";
 import { attempt } from "../worker/lib/reply";
+import type * as T from "../shared/types";
 import { memoryDb, START } from "./world";
 
-export const SITE = "https://hub.test", PASS = "purple lemon train", BACK = "https://claude.ai/api/mcp/auth_callback", CLAUDE = "https://claude.ai/oauth/mcp-oauth-client-metadata";
+const HOME = "https://hub.test";
+export const SITE = HOME, PASS = "purple lemon train", BACK = "https://claude.ai/api/mcp/auth_callback", CLAUDE = "https://claude.ai/oauth/mcp-oauth-client-metadata";
 export interface Room { db: Db; out: Outside; answers: Answers; told: Ran[]; as<N extends RuleName>(who: Actor, name: N, args: ArgsOf<N>): ResultOf<N>; hub<N extends RuleName>(name: N, args: ArgsOf<N>): ResultOf<N>; upload(who: Actor, videoId: string, o?: { type?: string; name?: string; seconds?: number }): NonNullable<ResultOf<"file.ready">["version"]> }
 
-export function door() {
+/** `site` and `upload`: for the hub on a real port (server.ts). */
+export function door(o: { site?: string; upload?: (space: string, f: T.FileRow) => Promise<Plan>; link?: (key: string, download: boolean) => string } = {}) {
+  const SITE = o.site ?? HOME;
   const clock = { now: START }, book = new Book(memoryDb(), () => clock.now); book.migrate(); const harry = book.addPerson("Harry", true), mikey = book.addPerson("Mikey"), sam = book.addPerson("Sam"), vee = book.addPerson("Vee");
   const kib = book.addSpace({ name: "Knowitball", by: harry }), own = book.addSpace({ name: "Harry", by: harry }); book.setMember(kib, mikey, "owner", true); book.setMember(kib, sam, "member", false); book.setMember(kib, vee, "viewer", false);
   const rooms = new Map<string, Room>(), pictures = new Map<string, { bytes: Uint8Array; type: string }>();
   for (const [id, name, handle, who] of [[kib, "Knowitball", "knowitball", [["Harry", harry, "owner", true], ["Mikey", mikey, "owner", true], ["Sam", sam, "member", false], ["Vee", vee, "viewer", false]]], [own, "Harry", "harry", [["Harry", harry, "owner", true]]]] as const) {
-    const db = memoryDb(), out: Outside = { now: () => clock.now, site: SITE, link: (f, o) => `${SITE}/m/${f.key}${o?.download ? "?d=1" : ""}` }; migrate(db); const answers = new Answers(db, out);
+    const db = memoryDb(), out: Outside = { now: () => clock.now, site: SITE, link: (f, x) => o.link?.(f.key, !!x?.download) ?? `${SITE}/m/${f.key}${x?.download ? "?d=1" : ""}` }; migrate(db); const answers = new Answers(db, out);
     const r: Room = { db, out, answers, told: [], as: (w, n, a) => answers.run(w, n, a).result as never, hub: (n, a) => answers.run(HUB, n, a).result as never, upload: (w, videoId, o = {}) => { const still = o.type?.startsWith("image/"), f = r.as(w, "file.start", { name: o.name ?? (still ? "a.png" : "cut.mp4"), type: o.type ?? "video/mp4", bytes: 5_000_000, what: { to: "version", videoId } }); return r.hub("file.ready", { id: f.id, bytes: 5_000_000, ...(still ? {} : { seconds: o.seconds ?? 40 }), width: 1080, height: still ? 1350 : 1920 }).version!; } };
     r.hub("people.set", { space: { id, handle, name, colour: "#14432a", tz: "Europe/London" }, people: who.map(([n, pid, role, canApprove]) => ({ id: pid, name: n, colour: "#1f7a4a", role, canApprove })) }); rooms.set(id, r);
   }
   const calls: { space: string; name: string }[] = [], hub: Hub = {
     site: SITE, secret: "a secret only for these tests, long enough", now: () => clock.now,
     me: async (t) => book.me(t), knock: async (b) => book.knock(b), client: async (id) => book.client(id), addClient: async (o, from) => attempt(() => book.addClient(o, from)), allowChat: async (t, a) => attempt(() => book.allowChat(t, a)), swap: async (a, from) => book.swap(a, from),
-    tool: async (space, who, name, args, many) => { const r = rooms.get(space)!; calls.push({ space, name }); return useTool({ who, site: SITE, now: clock.now, run: (n, a) => r.answers.run(who, n, a), together: (fn) => r.db.tx(fn), undone: () => r.answers.forget(), settled: async (all) => { r.told.push(...all); }, upload: async (f) => ({ fileId: f.id, url: `${SITE}/u/t-${f.id}`, partSize: 32 * 1024 ** 2, parts: 1, ends: clock.now + 2 * 86_400_000 }), picture: async (id, most) => { const p = pictures.get(id); return p && p.bytes.length <= most ? p : null; } }, name, args, many); },
+    tool: async (space, who, name, args, many) => { const r = rooms.get(space)!; calls.push({ space, name }); return useTool({ who, site: SITE, now: clock.now, run: (n, a) => r.answers.run(who, n, a), together: (fn) => r.db.tx(fn), undone: () => r.answers.forget(), settled: async (all) => { r.told.push(...all); }, upload: async (f) => o.upload?.(space, f) ?? ({ fileId: f.id, url: `${SITE}/u/t-${f.id}`, partSize: 32 * 1024 ** 2, parts: 1, ends: clock.now + 2 * 86_400_000 }), picture: async (id, most) => { const p = pictures.get(id); return p && p.bytes.length <= most ? p : null; } }, name, args, many); },
     tools: async (entries) => JSON.stringify({ tools: toolList(entries) }),
   };
   /** Signs somebody in to the site, and gives back their cookie. */
