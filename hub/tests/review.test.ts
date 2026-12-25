@@ -1,7 +1,7 @@
 /** Review and library: notes on a moment, versions, reading a video file's own frames, reading file names. */
 import { describe, expect, it } from "vitest";
 import { frameOf, middleOf, readFilm } from "../shared/film";
-import { aboutName, fit, inOrder, noteFrom, readName, whichVideo, worries, wrongFile, type Candidate } from "../shared/names";
+import { aboutName, fit, inOrder, inTurn, noteFrom, readName, versionsOf, whichVideo, worries, wrongFile, type Candidate } from "../shared/names";
 import { fixList, markWords, readDrawing, thin } from "../shared/notes";
 import { claude, harry, helper, mikey, START, viewer, world } from "./world";
 
@@ -125,6 +125,13 @@ describe("which video a file is", () => {
       expect(whichVideo("023 - Red Card Rules - Short - v2.mp4", two, "short")).toMatchObject({ id: "a", sure: true }); expect(whichVideo("008 - The Slip.mp4", two)).toMatchObject({ id: "c", sure: true }); expect(whichVideo("008 - The Slip, Part 2.mp4", two)).toMatchObject({ id: "d", sure: true });
       expect(whichVideo("001 - The Haaland Paradox.mp4", real)).toMatchObject({ sure: false, maybe: ["s1", "l1"], why: "There is a short 001 and a long video 001." });
     });
+    it("asks when number and title fit a video of another format, and says what is odd", () => {
+      const one = [V("s", 1, "short", "Where are they now: Real Madrid 2018"), V("l", 1, "long", "What if you were born as Ronaldo?")], name = "001 Where are they now Real Madrid 2018 v1.mp4";
+      expect(whichVideo(name, one, "short")).toMatchObject({ id: "s", sure: true }); expect(whichVideo(name, one)).toMatchObject({ id: "s", sure: true });
+      expect(whichVideo(name, one, "long")).toMatchObject({ id: "s", sure: false, maybe: ["s", "l"], why: 'The name fits 001 "Where are they now: Real Madrid 2018", but that is a short and this file is wide.' });
+      expect(whichVideo("001 - Where are they now Real Madrid 2018 - Long - v1.mp4", one, "short").why).toBe('The name fits 001 "Where are they now: Real Madrid 2018", but that is a short and the name says long video.');
+    });
+    it("offers nothing that only shares words every title has", () => { expect(whichVideo("003 - The Footballer Who Never Played - v1.mp4", [V("a", 3, "short", "The slip that cost the title"), V("b", 7, "short", "Penalty kings: who never misses")], "short").maybe).toEqual(["a"]); expect(fit("What if you were born as Cristiano", "What if you were born as Messi").how).toBe("near"); });
     it("goes by the title when it belongs to another video, and still asks", () => {
       expect(go("011 - Premier League Relegation (Arsenal) - v1.mp4")).toMatchObject({ id: "s12", sure: false, maybe: ["s12", "s11"], why: "The name says 011, but this title is 012." });
       expect(go("999 - Championship Promoted.mp4")).toMatchObject({ id: "s23", sure: false, why: "The name says 999, but this title is 023." });
@@ -148,6 +155,11 @@ describe("which video a file is", () => {
     });
     it("lets a picture match a video of any format when nobody says it is a static (a cover)", () => { expect(whichVideo("023 - Championship Promoted.png", real)).toMatchObject({ id: "s23", sure: true }); expect(whichVideo("023 - Championship Promoted.png", real, "static")).toMatchObject({ id: null, sure: false }); });
     it("keeps every word of a title in a well-formed name", () => { expect(readName("053 - A Brand New One - v1.mp4").title).toBe("A Brand New One"); expect(readName("Champions League Final.mp4").title).toBe("Champions League Final"); expect(readName("047_RealMadrid_v2_FB.mp4")).toMatchObject({ title: "Real Madrid", only: "Facebook", version: 2 }); });
+    it("puts several files for one video in the order of their names, whatever lies between them", () => {
+      const row = (id: number, to: string | null, version: number | null) => ({ id, to, read: { version } }), rows = [row(1, "a", 8), row(2, "b", null), row(3, "a", 7), row(4, null, 3), row(5, "a", null)];
+      expect(inTurn(rows).map((r) => r.id)).toEqual([3, 2, 1, 4, 5]); expect([...versionsOf(rows, (id) => (id === "a" ? 6 : 2))]).toEqual([[3, 7], [2, 3], [1, 8], [4, 3], [5, 9]]);
+      expect(versionsOf([row(1, "a", 2)], () => 5).get(1)).toBe(6); expect(versionsOf([row(1, null, null)], () => 0).get(1)).toBe(1);
+    });
     it("says when a file looks old, or is for one platform only", () => {
       expect(aboutName(readName("a title - v2.mp4"), 3)).toEqual(["Its name says version 2, but version 3 is already here."]); expect(aboutName(readName("a title - v4.mp4"), 3)).toEqual([]); expect(aboutName(readName("a title.mp4"), 3)).toEqual([]);
       expect(aboutName(readName("a title - v1 - FB.mp4"), 3)).toEqual(["It is for Facebook only, its name says. Once approved, new posts everywhere would use it."]);
@@ -184,5 +196,21 @@ describe("versions and the library", () => {
     const two = w.upload(claude, v.id); w.as(harry, "version.approve", { id: two.id }); const g = w.as(harry, "video.get", { id: v.id }); expect(g.video.approved?.n).toBe(2); expect(g.posts[0]).toMatchObject({ state: "approved", version: { n: 1 } });
     expect(() => w.as(harry, "version.unapprove", { id: one.id })).toThrow(/on its way/); expect(() => w.as(harry, "version.remove", { id: one.id })).toThrow(/used in a post/);
     expect(w.as(harry, "post.version", { id: p.id, versionId: two.id })).toMatchObject({ state: "approved", version: { n: 2 } }); w.as(harry, "version.remove", { id: one.id }); expect(w.as(harry, "video.get", { id: v.id }).versions.map((r) => r.n)).toEqual([2]);
+  });
+  describe("saying yes to many at once", () => {
+    const many = (n: number) => { const w = world(), vs = Array.from({ length: n }, (_, i) => { const v = w.as(harry, "video.create", { title: `Copied ${i + 1}` }); return { v, r: w.upload(mikey, v.id) }; }); return { w, vs, ids: vs.map((x) => x.r.id) }; };
+    const lines = (w: ReturnType<typeof world>) => w.as(harry, "events.list", { kinds: ["version_approved"] }).map((e) => e.text);
+    it("records who said yes and when for each one, and makes one line of news", () => {
+      const { w, vs, ids } = many(60); w.clock.now += H; const at = w.clock.now; expect(w.as(harry, "version.approveMany", { ids })).toEqual({ changed: ids, kept: [] });
+      for (const x of vs) expect(w.as(harry, "video.get", { id: x.v.id }).versions[0]).toMatchObject({ approvedBy: "u_harry", approvedAt: at, approvedVia: "on the site, with others" });
+      expect(w.as(harry, "library.list", { waiting: true })).toEqual([]); expect(w.as(harry, "videos.list", {}).every((v) => v.approved?.n === 1)).toBe(true); expect(lines(w)).toEqual(["60 videos: 001 Copied 1, 002 Copied 2, 003 Copied 3, 004 Copied 4, 005 Copied 5 and 55 more"]);
+    });
+    it("only says yes to what was on the screen: not to a newer version, and not to the old one it replaced", () => {
+      const { w, vs, ids } = many(3), newer = w.upload(claude, vs[1]!.v.id); w.as(harry, "version.remove", { id: ids[2]! });
+      expect(w.as(harry, "version.approveMany", { ids: [...ids, ids[0]!] })).toEqual({ changed: [ids[0]], kept: [{ id: ids[1], name: "002 Copied 2", why: "just got a newer version" }, { id: ids[2], name: "One of them", why: "is gone" }] });
+      const v = w.as(harry, "video.get", { id: vs[1]!.v.id }); expect(v.video.approved).toBeNull(); expect(v.versions.find((r) => r.id === newer.id)?.approvedAt).toBeNull(); expect(lines(w)).toEqual(["001 Copied 1, version 1"]);
+    });
+    it("leaves an earlier yes with the person who said it", () => { const { w, vs, ids } = many(2); w.as(harry, "version.approve", { id: ids[0]! }); w.clock.now += H; expect(w.as(harry, "version.approveMany", { ids }).changed).toEqual([ids[1]]); expect(w.as(harry, "video.get", { id: vs[0]!.v.id }).versions[0]!.approvedVia).toBe("on the site"); });
+    it("is only for a person on the site who may approve", () => { const { w, ids } = many(1); expect(() => w.as(claude, "version.approveMany", { ids })).toThrow(/Only a person/); expect(() => w.as(viewer, "version.approveMany", { ids })).toThrow(); expect(() => w.as(harry, "version.approveMany", { ids: [] })).toThrow(); });
   });
 });

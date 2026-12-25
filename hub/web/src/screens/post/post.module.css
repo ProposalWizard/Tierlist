@@ -21,6 +21,7 @@
 .warn { color: var(--warn); }
 .go { color: var(--act); }
 .warnline { font-size: 14px; color: var(--dim); }
+.changed { color: var(--warn); font-weight: 500; }
 .stopline { font-size: 14px; }
 .start { justify-self: start; }
 /* a small button that is only words lines up with the words around it */
@@ -47,7 +48,7 @@
 .shown > span { white-space: pre-line; }
 .shown i { font-style: normal; color: var(--dim); }
 .whole { -webkit-line-clamp: none; display: block; }
-.acc > .stopline, .acc > .warnline { margin-left: 45px; padding-bottom: 6px; }
+.acc > .stopline, .acc > .warnline, .acc > .changed { margin-left: 45px; padding-bottom: 6px; }
 .editor { margin-left: 33px; padding: 4px 0 6px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 22px; }
 dialog .editor { margin-left: 0; }
 .done { justify-self: start; margin: 0 0 10px 33px; }
@@ -100,7 +101,8 @@ dialog .editor { margin-left: 0; }
 .post > h2 { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
 .post .acc > .shown { margin: 0 0 8px 27px; -webkit-line-clamp: 2; color: var(--dim); }
 .post .acc > .shown > b { color: var(--ink); font-weight: 500; }
-.post .acc > .stopline, .post .acc > .warnline, .post .acc > .start { margin-left: 27px; margin-bottom: 8px; }
+.post .acc > .whole { -webkit-line-clamp: none; display: block; color: var(--ink); }
+.post .acc > .stopline, .post .acc > .warnline, .post .acc > .changed, .post .acc > .start { margin-left: 27px; margin-bottom: 8px; }
 .picks > h3 { margin-top: 6px; }
 
 /* the cover window */
@@ -123,7 +125,7 @@ dialog .editor { margin-left: 0; }
   .do:has(> :nth-child(2)) { grid-template-columns: 1fr auto; align-items: center; }
   .editor { margin-left: 0; grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .peek { margin-left: 0; }
-  .acc > .stopline, .acc > .warnline { margin-left: 0; }
+  .acc > .stopline, .acc > .warnline, .acc > .changed { margin-left: 0; }
   .done { margin-left: 0; }
   .fold > div { padding-left: 0; }
   .cover { grid-template-columns: minmax(0, 1fr); gap: 18px; }

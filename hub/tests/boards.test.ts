@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { around, boardText, holds, inOrder, layOut, mergeWords, near, noteHeight, numbered, placeIn, type Rect } from "../shared/board";
+import { around, boardText, dropTo, holds, inOrder, layOut, mergeWords, near, noteHeight, numbered, placeIn, type Rect } from "../shared/board";
 import type { BoardItem } from "../shared/types";
 import { boxed, curve, freeSpot, snap, thin } from "../web/src/screens/boards/geo";
 import { Store, wordsOf, type Wire } from "../web/src/screens/boards/store";
-import { linkFound } from "../worker/core/boards";
 import type { Actor } from "../worker/core/kit";
 import { claude, harry, mikey, viewer, world } from "./world";
+import { linkFound } from "../worker/core/boards";
 
 const it_ = (o: Partial<BoardItem>): BoardItem => ({ id: "x", boardId: "b", kind: "note", x: 0, y: 0, w: 200, h: 100, z: 0, data: {}, by: "p", changedAt: 0, goneAt: null, ...o });
 const note = (id: string, x: number, y: number, text = id, o: Partial<BoardItem> = {}) => it_({ id, x, y, data: { text }, ...o });
@@ -58,6 +58,12 @@ describe("words from a chat find a free place", () => {
     expect(g.grow).toHaveLength(1); expect(holds({ ...b, h: g.grow[0]!.h }, g.add[0]!)).toBe(true); clear(full, g.add);
     const shut = [...full, note("below", 0, 215)], s = layOut(shut, [{ text: "one more", under: "Beats" }], ids()); expect(s.grow).toEqual([]); clear(shut, s.add); expect(s.add.find((x) => x.kind === "arrow")!.data).toMatchObject({ fromId: "Beats", toId: "new0" }); expect(near(s.add.find((x) => x.kind === "note")!, b)).toBe(false);
   });
+  it("one line never keeps the hub busy, however big the box and whatever is in it", () => {
+    const wide = [box("Huge", 0, 0, 200_000, 900_000), ...Array.from({ length: 1000 }, (_, i) => note(`n${i}`, 10, 50 + i * 40, "x", { w: 199_980, h: 20 }))], t = performance.now(), r = layOut(wide, [{ text: "one line", under: "Huge" }], ids()); expect(performance.now() - t).toBeLessThan(2000); clear(wide, r.add); expect(holds(wide[0]!, r.add[0]!)).toBe(true);
+    // The quick way down finds the same place as trying again after every single thing in the way.
+    const slow = (a: Rect, walls: Rect[], gap: number) => { let y = a.y; for (;;) { const hit = walls.find((b) => near({ ...a, y }, b, gap - 0.5)); if (!hit) return y; y = hit.y + hit.h + gap; } }; let s = 11; const n = (m: number) => { s = (s * 16807) % 2147483647; return s % m; };
+    for (let k = 0; k < 300; k++) { const walls = Array.from({ length: n(40) }, () => ({ x: n(600), y: n(900), w: n(300), h: n(200) })), a = { x: n(600), y: n(400), w: 1 + n(220), h: 1 + n(150) }; expect(dropTo(a, walls, 16)).toBe(slow(a, walls, 16)); }
+  });
   it("guesses a taller note for more words", () => { expect(noteHeight("Hi")).toBe(72); expect(noteHeight(big)).toBeGreaterThan(300); expect(noteHeight("a\nb\nc\nd\ne")).toBeGreaterThan(noteHeight("a\nb")); expect(noteHeight("w".repeat(400))).toBeGreaterThan(300); });
 });
 
@@ -107,6 +113,7 @@ describe("the rules", () => {
   it("refuses what does not fit, in plain words", () => {
     const { w, b } = ready(), other = w.as(harry, "board.create", { title: "Other" }), [i] = w.as(harry, "board.put", { boardId: b.id, items: [{ kind: "note" }] });
     expect(() => w.as(harry, "board.put", { boardId: other.id, items: [{ id: i!.id, x: 1 }] })).toThrow("That thing is on another whiteboard."); expect(() => w.as(harry, "board.put", { boardId: b.id, items: [{ kind: "note", data: { text: "x".repeat(70_000) } }] })).toThrow("too big"); expect(() => w.as(harry, "board.put", { boardId: b.id, items: [{ x: 1 }] })).toThrow("what kind");
+    const more = (k: string) => w.as(claude, "board.put", { boardId: b.id, items: [{ id: i!.id, data: { [k]: "x".repeat(40_000) } }] }); more("one"); expect(() => more("two")).toThrow("too big"); // Bit by bit it gets just as big.
     for (let k = 0; k < 9; k++) w.as(harry, "board.put", { boardId: b.id, items: Array.from({ length: 300 }, () => ({ kind: "note" as const })) }); expect(() => w.as(harry, "board.put", { boardId: b.id, items: Array.from({ length: 300 }, () => ({ kind: "note" as const })) })).toThrow("This whiteboard is full");
     expect(() => w.as(harry, "board.get", { id: "nope" })).toThrow("That whiteboard is gone.");
   });
