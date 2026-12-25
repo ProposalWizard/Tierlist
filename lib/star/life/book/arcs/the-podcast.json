@@ -1,8 +1,8 @@
 {
  "id": "arc-the-podcast",
- "title": "Two lads and a microphone",
+ "title": "Is it oak?",
  "owner": "pal",
- "summary": "Your old school friend has started a podcast in his spare room and wants you on it. Eleven listeners, and one of them is a journalist. A season on, it has rather more.",
+ "summary": "Your old mate from school's started a podcast, in his spare room. He's got nine listeners. He wants you on it. It's not about football. He'd rather you didn't bring the football up, if that's all right. It puts people off.",
  "size": "small",
  "about": {
   "who": [
@@ -41,25 +41,25 @@
  "ends": [
   {
    "id": "on-the-pod",
-   "title": "On the pod",
-   "text": "You went back on your friend's podcast and nobody got fined."
+   "title": "Do you do anything else?",
+   "text": "You get stopped in the street now. It's about the door. One woman asked if you did anything else."
   },
   {
    "id": "a-listener",
-   "title": "A listener",
-   "text": "You listen to your friend's podcast in the car, which is more than most of his friends do."
+   "title": "Cat flaps",
+   "text": "You've got it on in the car now. He did a full hour on cat flaps. You sat outside your own house till it finished."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "pod-1",
-   "title": "The spare room",
+   "title": "It puts people off",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-pod-1",
-    "title": "The spare room",
+    "title": "It puts people off",
     "category": "fame",
     "place": "town:pals-house",
     "size": "small",
@@ -73,7 +73,7 @@
      ]
     },
     "setup": [
-     "{pal.name} has a microphone on a stand in his spare room, two sofa cushions gaffer-taped to the wall and eleven listeners. He wants you on episode twelve."
+     "It's {pal.name}, from school. He wants to know if you're busy Thursday."
     ],
     "talk": {
      "start": "p1",
@@ -81,51 +81,98 @@
       "p1": {
        "who": "pal",
        "say": [
-        "\"Forty minutes. School stuff, a bit of football, the PE teacher. Nothing you'd get fined for. Probably.\""
+        "\"Right, I've started a podcast,\" he says. \"I want you on it.\""
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "\"Go on. Episode twelve.\"",
-         "tone": "kind",
-         "goto": "p2"
+         "id": "ball",
+         "label": "\"What, about football?\"",
+         "tone": "confident",
+         "goto": "p2",
+         "set": [
+          "ball"
+         ]
         },
         {
-         "id": "club",
-         "label": "\"I'll have to ask the club.\"",
-         "tone": "honest",
-         "end": "club"
-        },
-        {
-         "id": "no",
-         "label": "\"Mate, I can't.\"",
+         "id": "who",
+         "label": "\"Who listens to it?\"",
          "tone": "calm",
-         "end": "no"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "goto": "p2"
+         "goto": "p2",
+         "set": [
+          "who"
+         ]
         }
        ]
       },
       "p2": {
        "who": "pal",
        "say": [
-        "He's already recording. \"So. Is the gaffer actually as angry as he looks?\""
+        "{if said:ball}\"Football?\" he says. \"God, no. It's doors.\"{/if}{if said:who}\"Nine people,\" he says. \"Ten, if my nan's in. It's about doors.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "just",
+         "label": "\"What, just doors?\"",
+         "tone": "honest",
+         "goto": "p3",
+         "set": [
+          "just"
+         ]
+        },
+        {
+         "id": "me",
+         "label": "\"What d'you want ME for?\"",
+         "tone": "calm",
+         "goto": "p3",
+         "set": [
+          "me"
+         ]
+        }
+       ]
+      },
+      "p3": {
+       "who": "pal",
+       "say": [
+        "{if said:just}\"Oh, all sorts,\" he says. \"Sliding.\"{/if}{if said:me}\"You've got a lovely one,\" he says. \"I've always said. Is it oak?\"{/if}",
+        "He's eating a biscuit. \"Only, can you not say what you do? It puts people off.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Go on, then. What do I say?\"",
+         "tone": "kind",
+         "goto": "p4"
+        },
+        {
+         "id": "club",
+         "label": "\"I'd have to check with the club.\"",
+         "tone": "calm",
+         "end": "club"
+        },
+        {
+         "id": "no",
+         "label": "\"I'm not talking about my DOOR.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      },
+      "p4": {
+       "who": "pal",
+       "say": [
+        "Thursday, his spare room. There's a mattress up against the window. He leans right into the microphone. \"So,\" he says. \"Talk me through it.\""
        ],
        "replies": [
         {
          "id": "honest",
-         "label": "\"Worse. He threw a melon once.\"",
-         "tone": "reckless",
+         "label": "\"Well, it sticks a bit.\"",
+         "tone": "honest",
          "end": "melon"
         },
         {
          "id": "safe",
-         "label": "\"He's fine. Great man.\"",
-         "tone": "calm",
+         "label": "\"It's a lovely door.\"",
+         "tone": "kind",
          "end": "safe"
         }
        ]
@@ -134,15 +181,16 @@
      "ends": {
       "melon": [
        {
-        "text": "Episode twelve gets four hundred listens. One of them works for a paper, and on Thursday there's a small piece about a melon.",
+        "text": "He turns the microphone off. He's gone white. \"You can't SAY that,\" he says. He puts it out anyway. He gets a letter about it. It's all in capitals.",
         "effects": {
-         "fame": 2,
-         "boss": -2
+         "energy": -3,
+         "fame": 1
         },
         "npc": [
          {
           "slot": "pal",
-          "bond": 8
+          "bond": 8,
+          "respect": 2
          }
         ],
         "remember": [
@@ -161,7 +209,10 @@
       ],
       "safe": [
        {
-        "text": "It's the dullest forty minutes he's ever recorded. He puts it out anyway, and his nan says it's the best one.",
+        "text": "You do forty minutes. It's mostly hinges. His nan rings up at the end. She's got a question about the letter box.",
+        "effects": {
+         "energy": -3
+        },
         "npc": [
          {
           "slot": "pal",
@@ -184,7 +235,7 @@
       ],
       "club": [
        {
-        "text": "The club says no in four words. {pal.short} says fair enough and does an episode about you without you.",
+        "text": "\"What, about your DOOR?\" he says. It takes the club nine days. They say yes, so long as it's only the front one. He's had to do a gate by then.",
         "npc": [
          {
           "slot": "pal",
@@ -193,14 +244,14 @@
         ],
         "arc": {
          "set": {
-          "path": "no"
+          "path": "club"
          }
         }
        }
       ],
       "no": [
        {
-        "text": "\"No worries.\" Episode twelve is about his car.",
+        "text": "\"No. No, fair enough,\" he says. \"Could I do it without you? I'll not come in.\" He does the full forty minutes through your letter box.",
         "npc": [
          {
           "slot": "pal",
@@ -226,29 +277,29 @@
      }
     ]
    },
-   "hint": "Your old friend wants you on his podcast",
+   "hint": "Your old mate from school's on the phone",
    "cutscene": "cs-drive-call"
   },
   {
    "id": "pod-2",
-   "title": "Episode sixty",
-   "stage": "phone",
+   "title": "We're doing a live one",
+   "stage": "3d",
    "after": {
     "beat": "pod-1",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     3,
+     9
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-pod-2",
-    "title": "Episode sixty",
+    "title": "We're doing a live one",
     "category": "fame",
-    "place": "home:sofa",
+    "place": "home:door",
     "size": "small",
     "rarity": "callback",
-    "template": "text-thread",
+    "template": "talk-scene",
     "screen": "card",
     "speaker": "pal",
     "trigger": {
@@ -257,49 +308,74 @@
      ]
     },
     "setup": [
-     "A season on. {pal.short}'s podcast has a sponsor now, a van hire firm, and it's on episode sixty.",
-     "{if arc.path=='melon'}The melon one is still the most listened to. People shout \"melon\" at you in the street.{/if}",
-     "{if arc.path=='safe'}He plays your episode when he can't get to sleep.{/if}",
-     "{if arc.path=='no'}He's had three players from other clubs on it since.{/if}"
+     "There's about thirty people at your gate. They're very quiet. They're not looking at you. They're looking past you.",
+     "{pal.short}'s at the front, with the microphone. \"We're doing a live one,\" he says. \"Can you shut it?\"",
+     "{if arc.path=='melon'}\"Is it sticking today?\" says a man at the back. \"Only I've come from Wales.\"{/if}{if arc.path=='no'}\"We've only heard it from the outside,\" says a man at the back.{/if}"
     ],
     "choices": [
      {
-      "id": "back",
-      "label": "Text him: \"Have me back on.\"",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "text": "Episode sixty-one. You talk about school for an hour and nobody gets fined. He sends you the listening figures every week for a month.",
-        "npc": [
-         {
-          "slot": "pal",
-          "bond": 6
-         }
-        ],
-        "arc": {
-         "end": "on-the-pod"
-        },
-        "cutscene": "cs-sofa-text"
-       }
-      ]
-     },
-     {
       "id": "listen",
-      "label": "Just listen to it.",
+      "label": "Shut it.",
       "tone": "calm",
       "outcomes": [
        {
-        "text": "You listen to episode sixty in the car. He mentions you twice, kindly.",
+        "if": "arc.path=='safe'",
+        "text": "It sticks. You've got to put your shoulder to it. \"You never SAID it stuck,\" says {pal.short}. There's a round of applause, on the other side.",
         "npc": [
          {
           "slot": "pal",
-          "bond": 1
+          "bond": 3
          }
         ],
         "arc": {
          "end": "a-listener"
         },
         "cutscene": "cs-physio-room"
+       },
+       {
+        "text": "It sticks. You've got to put your shoulder to it. \"Ohh,\" says somebody. There's a round of applause, on the other side.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "end": "a-listener"
+        },
+        "cutscene": "cs-physio-room"
+       }
+      ]
+     },
+     {
+      "id": "back",
+      "label": "\"D'you all want a go?\"",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "There's a queue down the road till it's dark. An old man has three goes. He has to have a sit down. \"It's OAK,\" he tells the next one.",
+        "effects": {
+         "energy": -7,
+         "fame": 1
+        },
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 8,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "let-them-all-have-a-go",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "on-the-pod"
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      }
@@ -312,7 +388,7 @@
      }
     ]
    },
-   "hint": "A season on, the podcast"
+   "hint": "There's about thirty people at your gate"
   }
  ]
 }
