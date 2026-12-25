@@ -315,7 +315,8 @@ function talkPose(a: CutsceneActor, pose: PoseHold, w: number, c: PoseCtx): bool
     case "chin-rub": {
       nod(0.07 * w); tip(-0.05 * w);
       const r = 0.006 * Math.sin(t * Math.PI * 2 * 0.9);
-      one("L", -0.12, up("chest") - 0.06, 0.2, [-1, 0.05, 0.1], [0, 0.6, -1], [0.5, -1, 0.1]);
+      // (the other hand holds the elbow: it hung in the air in front of him, palm up)
+      one("L", -0.07, up("chest") - 0.01, 0.235, [-0.9, 0.22, -0.4], [0.15, 0.1, -1], [0.7, -1, -0.05]); a.hand("L", "grip", w * 0.6);
       one("R", 0.045, up("shoulder.R") + 0.055 + r, 0.18, [-0.15, 1, -0.12], [-0.25, 0.1, -1], [0.35, -1, 0.35]); a.hand("R", "fist", w);
       return true;
     }

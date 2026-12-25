@@ -28,7 +28,7 @@ for (const job of jobs) {
   const [what, size, ans, steps = "line,answers,you,next"] = job.split(" ");
   const [w, h] = size.split("x").map(Number), want = steps.split(",");
   const name = `${what.replace(/[^a-z0-9-]+/gi, "_")}-${size}`;
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: w < 900 ? 2 : 1, isMobile: w < 900, hasTouch: w < 900 });
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: w < 900 ? 2 : 1, isMobile: w < 900, hasTouch: w < 900, reducedMotion: process.env.CALM ? "reduce" : "no-preference" });
   await ctx.addInitScript((q) => { try { localStorage.setItem("star-3d-quality", q); localStorage.setItem("cookie-consent", "declined"); } catch {} window.__talkHold = true; window.__talkWait = 120; }, Q);
   const page = await ctx.newPage();
   const errs = [];

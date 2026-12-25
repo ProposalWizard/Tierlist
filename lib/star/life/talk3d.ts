@@ -14,6 +14,7 @@
 import type { CareerState } from "../types";
 import type { CastMember, CareerContext, CutsceneScript, LocationId, MoodId, Role, Track, Vec3 } from "../cutscene/types";
 import { kitsOf } from "../kits";
+import { familyLook } from "./family";
 import { outfitOf, wornAt } from "../home3d/outfits";
 import { skinToneHex, resolveHairStyle, hairColourHex } from "../playerIdentity";
 import { personInfo, roleOf } from "./people";
@@ -218,7 +219,7 @@ export function talk3dFor(c: CareerState, personId: string, place: string, mode:
   if (mode !== "talk") {
     const set = setFor(place);
     if (!set) return null;
-    return soloScript(c, set, mode, personId, castRoleFor(lifeRole), personInfo(c, personId)?.short ?? "", mode === "solo" ? herCast(c, personId) : null, mode === "solo" ? herHeight(c, personId) : 1);
+    return soloScript(c, set, mode, personId, castRoleFor(lifeRole), personInfo(c, personId)?.short ?? "", mode === "solo" ? herCast(c, personId) ?? familyLook(lifeRole, skinToneHex(c.player.skinTone), hairColourHex(c.player.hairColour)) : null, mode === "solo" ? herHeight(c, personId) : 1);
   }
   const set = setFor(place);
   return set && talk3dIn(c, personId, set);
@@ -229,7 +230,7 @@ export function talk3dIn(c: CareerState, personId: string, { location, mood }: {
   const lifeRole = roleOf(personId);
   const info = personInfo(c, personId);
   const role = castRoleFor(lifeRole);
-  const her = herCast(c, personId);
+  const her = herCast(c, personId) ?? familyLook(lifeRole, skinToneHex(c.player.skinTone), hairColourHex(c.player.hairColour));
   const spot = spotOf(location), at = stand(spot);
   const O = personId;
   // He walks up to you (Harry: "he should just be on the training ground and walk up to you"); in his own office he is
