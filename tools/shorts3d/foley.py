@@ -14,7 +14,18 @@ S={ # name: (what a microphone would hear, seconds, how literally)
 'crowd_hum':('steady murmur of a big football stadium crowd before kick off, recorded from the stands',10,.6),
 'kick_ball':('a leather football kicked hard once, close microphone, outdoors',1,.8),
 'net_ripple':('a football hitting a goal net, the net rustling, close microphone',1.6,.8),
-'gasp_crowd':('a stadium crowd gasping together in surprise, recorded from the stands',3,.7)}
+'gasp_crowd':('a stadium crowd gasping together in surprise, recorded from the stands',3,.7),
+'post_clang':('a football hitting a hollow metal goalpost once, a short dull ring, close microphone, outdoors',1.5,.8),
+'run_one':('one footballer running up on grass, studs thudding faster and faster, close microphone',2.5,.7),
+'helmet_breath':('a person breathing calmly inside a space helmet, close, dry',6,.7),
+'crowd_night':('a big football stadium at night, crowd chanting far away and murmuring, recorded from pitch side',10,.6),
+'sing_one':('one man alone in a quiet football stadium singing a slow wordless terrace chant, oh oh oh, untrained natural voice, close microphone',5,.7),
+'sing_few':('about ten football fans singing a slow wordless terrace chant together, oh oh oh, untrained voices, recorded in the stand',6,.7),
+'sing_all':('a whole football stadium singing a slow wordless terrace chant together, thousands of voices, oh oh oh, recorded from pitch side',12,.7),
+'babies':('a quiet nursery room with a few babies cooing softly, natural recording',4,.7),
+'street_day':('a calm small town street in the daytime, a few footsteps and birds, field recording',10,.6),
+'class_room':('a quiet classroom of children murmuring and pencils, natural recording',4,.6),
+'dust_steps':('soft slow footsteps in deep dry sand, close microphone',5,.7)}
 def one(n):
     f=O+n+'.mp3'
     if os.path.exists(f): return n,'kept'

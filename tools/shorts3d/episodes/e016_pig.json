@@ -1,0 +1,55 @@
+{
+ "code": "016",
+ "slug": "pig",
+ "title": "The Corner Nobody Wanted To Take",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "THEY THREW",
+  "A PIG'S HEAD"
+ ],
+ "caption": "you would not catch me taking that corner #football #elclasico #figo",
+ "lines": [
+  [
+   "l1",
+   "He went to take a corner, and somebody threw a pig's head at him."
+  ],
+  [
+   "l2",
+   "Two years before, he was their hero."
+  ],
+  [
+   "l3",
+   "Then he signed for their biggest rivals."
+  ],
+  [
+   "l4",
+   "So every time he went near the corner flag, they threw things."
+  ],
+  [
+   "l5",
+   "Coins. Lighters. A whisky bottle."
+  ],
+  [
+   "l6",
+   "And then, that."
+  ],
+  [
+   "l7",
+   "The referee had to stop the match, and take everybody off."
+  ],
+  [
+   "l8",
+   "Years later, he joked that he was having it for dinner."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

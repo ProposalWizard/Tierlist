@@ -1,0 +1,55 @@
+{
+ "code": "025",
+ "slug": "goalposts",
+ "title": "He Made The Goal Smaller",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "HE MOVED",
+  "THE GOAL"
+ ],
+ "caption": "you have to respect it a bit #football #goalkeeper #footballstories",
+ "lines": [
+  [
+   "l1",
+   "This goalkeeper found a way to make the goal smaller."
+  ],
+  [
+   "l2",
+   "The posts weren't fixed to the ground."
+  ],
+  [
+   "l3",
+   "So before the match, he kicked them in, a few centimetres on each side."
+  ],
+  [
+   "l4",
+   "And nobody noticed. For twenty minutes."
+  ],
+  [
+   "l5",
+   "Then the referee looked at the goal, and something was wrong."
+  ],
+  [
+   "l6",
+   "He had to stop the match, and push the posts back."
+  ],
+  [
+   "l7",
+   "Afterwards, they asked him if he'd ever done it before."
+  ],
+  [
+   "l8",
+   "And he said yes."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

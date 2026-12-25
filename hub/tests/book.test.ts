@@ -49,6 +49,10 @@ describe("keys", () => {
     const { key } = as(H, "keys.create", { space: kib, label: "Harry's Claude", kind: "claude" }); expect(b.enterKey(key)?.actor).toMatchObject({ role: "member", canApprove: false, via: "claude", label: "Harry's Claude" }); expect(b.enterKey(key)?.space.id).toBe(kib);
     const yes = as(H, "keys.create", { space: kib, label: "Trusted", kind: "bot", mayApprove: true }); expect(b.enterKey(yes.key)?.actor.canApprove).toBe(true); as(H, "people.set", { space: kib, personId: mikey, role: "member", canApprove: false }); expect(() => as(M, "keys.create", { space: kib, label: "x", kind: "bot", mayApprove: true })).toThrow("can't approve");
   });
+  it("have a job, and only a job with posts can pass on a yes", () => {
+    const mk = (job: "maker" | "social" | "button", mayApprove = false) => as(H, "keys.create", { space: kib, label: job, kind: "bot", job, mayApprove }); expect(b.enterKey(mk("maker").key)?.actor.only).toContain("doc.save"); expect(b.enterKey(mk("maker").key)?.actor.only).not.toContain("post.prepare"); expect(() => mk("maker", true)).toThrow("no posts to say yes to");
+    expect(b.enterKey(mk("social", true).key)?.actor).toMatchObject({ canApprove: true }); expect(b.enterKey(mk("button").key)?.actor.only).toContain("look"); expect(as(H, "keys.list", { space: kib }).map((k) => k.job).sort()).toEqual(["maker", "maker", "scout", "social"]);
+  });
   it("a browser button can only save to the swipe file", () => { const { key } = as(H, "keys.create", { space: kib, label: "Chrome", kind: "browser", mayApprove: true }); const a = b.enterKey(key)!.actor; expect(a.only).toContain("swipe.save"); expect(a.only).not.toContain("post.prepare"); expect(a.canApprove).toBe(false); });
   it("stop at once when switched off, and are not kept in readable form", () => { const { key } = as(M, "keys.create", { space: kib, label: "x", kind: "claude" }); expect(JSON.stringify(b.db.all("SELECT * FROM keys"))).not.toContain(key.slice(4)); const id = as(M, "keys.list", { space: kib })[0]!.id; expect(as(H, "keys.list", { space: kib })).toHaveLength(1); as(H, "keys.revoke", { id }); expect(b.enterKey(key)).toBeNull(); });
 });

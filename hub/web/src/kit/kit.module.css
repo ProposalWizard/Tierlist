@@ -76,6 +76,23 @@ input[type="date"].input, input[type="time"].input { min-width: 0; }
 .tabs i { font-style: normal; font-size: 14px; color: var(--dim); font-weight: 500; }
 .tabs svg { width: 17px; height: 17px; }
 
+/* ---- filters: a row on a computer, a search box and one button on a phone ---- */
+.filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 18px; }
+.filters > .search { flex: 1 1 210px; max-width: 320px; }
+.fitem { flex: 0 1 auto; min-width: 0; max-width: 210px; }
+.fitem select { color: var(--ink); }
+.fon select, .fon input { background: var(--wash); border-color: var(--act); }
+.fend { margin-left: auto; }
+.fclear { padding-inline: 4px; }
+.fviews { padding-inline: 4px; }
+.fphone { display: none; }
+@media (max-width: 860px) {
+  .filters > .search { flex: 1 1 150px; max-width: none; }
+  .fitem, .filters > .fmore { display: none; }
+  .fphone { display: inline-flex; }
+  .fend { margin-left: 0; }
+}
+
 /* ---- windows, menus, messages ---- */
 .dialog { border: 1px solid var(--line); border-radius: 14px; background: var(--raise); color: var(--ink); width: min(94vw, 520px); max-height: min(92dvh, 900px); padding: 0; overflow: hidden; box-shadow: 0 18px 60px var(--shade); }
 .dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }

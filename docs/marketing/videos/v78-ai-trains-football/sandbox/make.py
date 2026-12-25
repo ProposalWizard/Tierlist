@@ -45,6 +45,13 @@ def numbers(films):
 
 
 def step_train(w, a):
+    real = [Path(c) for c in a[:2] if Path(c).resolve().parent.name == 'real']
+    if real:                                                # the two real coaches: nobody plays a game until both files are checked, sealed and unchanged
+        s = real[0].parent / 'sealed.json'; D = json.loads(s.read_text()) if s.exists() else {}; bad = [c.name for c in real if not c.exists() or D.get(c.name, {}).get('sha256') != hashlib.sha256(c.read_bytes()).hexdigest()]
+        if len(real) < 2 or bad: sys.exit(f'Not started. Both files must be in real/ and pass check_coach.py first. Not sealed, or changed since: {bad or "the other file is missing"}')
+        import time
+        f = w.d / 'sealed.json'
+        if not f.exists(): f.write_text(json.dumps(dict(coaches={c.name: D[c.name] for c in real}, first_game=time.strftime('%Y-%m-%d %H:%M:%S UTC', time.gmtime())), indent=1))
     env = dict(os.environ, OMP_NUM_THREADS='1', MKL_NUM_THREADS='1'); g = a[a.index('--games') + 1] if '--games' in a else '50000'
     ps = [subprocess.Popen(['nice', '-n', '10', 'python3', str(H / 'train.py'), c, str(w.t / s), '--games', g], env=env) for s, c in (('a', a[0]), ('b', a[1]))]; sys.exit(max(p.wait() for p in ps))
 
@@ -80,17 +87,18 @@ def step_clips(w, a):
         kinds = {k: v[:12] for k, v in kinds.items()}; tal = tally(fl); keep = sorted({x['match'] for v in kinds.values() for x in v} | set(range(6))); ren = {o: i for i, o in enumerate(keep)}   # keep only the matches we may show
         for v in kinds.values():
             for x in v: x['match'] = ren[x['match']]
+        w.save(f'row_{t}', play(*w.pair(t), 16, 21, film=True)[2])                # the same 16 kick-offs at every stage, for the side by side shot
         w.save(t, [fl[i] for i in keep]); M[t] = dict(teams=st, tally=tal, numbers=numbers(fl), counts={k: sum(x['kind'] == k for x in m) for k in kinds}, moments=kinds); p.write_text(json.dumps(M, indent=1, default=float)); print(t, M[t]['tally'], M[t]['counts'], flush=True)
 
 
 def step_final(w, a):
     from play import play
-    b = w.best(); wins = [0, 0]; films = []; res = []
+    b = w.best(); wins = [0, 0]; films = []; res = []; toss = int(np.random.default_rng(SEED).integers(0, 2))   # one toss, for match 1. After that they take turns to kick off
     for k in range(16):                                     # 0 is the practice match
         if max(wins) == 3 or (k > 5 and wins[0] != wins[1]): break
-        seed = SEED + k; r, s, f = play(*w.pair(b), 1, seed, film=True, decide=True, swap=k % 2 == 0); films += f; s = s[0].tolist()
+        seed = SEED + k; r, s, f = play(*w.pair(b), 1, seed, film=True, decide=True, swap=k % 2 == 0, first=(toss + k + 1) % 2); films += f; s = s[0].tolist()
         if k and s[0] != s[1]: wins[int(s[1] > s[0])] += 1
-        res.append(dict(match=k, seed=seed, score=s, swap=k % 2 == 0, secs=round(len(f[0]['frames']) / FPS, 1), wins=list(wins))); print(res[-1])
+        res.append(dict(match=k, seed=seed, score=s, swap=k % 2 == 0, first=(toss + k + 1) % 2, secs=round(len(f[0]['frames']) / FPS, 1), wins=list(wins))); print(res[-1])
     w.save('final', films); (w.d / 'final.json').write_text(json.dumps(dict(teams=b, matches=res, wins=wins, practice=numbers(films[:1]), numbers=numbers(films[1:])), indent=1)); print(numbers(films[1:]))
 
 
@@ -105,7 +113,7 @@ def step_after(w, a):
 # ---------------------------------------------------------------- the cut
 class Cut:
     def __init__(s, w, S):
-        s.w, s.S, s.seg, s.music, s.now, s.films, s.wins = w, S, [], [], 0., {}, [0, 0]; s.M = json.loads((w.d / 'moments.json').read_text()) if (w.d / 'moments.json').exists() else {}
+        s.w, s.S, s.seg, s.music, s.now, s.films, s.wins = w, S, [], [], 0., {}, [0, 0]; s.voice = []; s.said = 0; s.M = json.loads((w.d / 'moments.json').read_text()) if (w.d / 'moments.json').exists() else {}
         s.size = S.get('size', [1280, 720]); s.mine = 119; w.c = w.d / S.get('dir', 'cut'); w.c.mkdir(exist_ok=True)
         s.hud = dict(names=S['names'], test=S.get('test', '')); s.keep = set(); s.stamp = {}; s.plate = ''; s.stage = 0; s.last = None
 
@@ -129,7 +137,7 @@ class Cut:
 
     def add(s, **k): k['secs'] = round(k['secs'] * FPS) / FPS; k['hud'] = {**s.hud, 'plate': s.plate, **k.get('hud', {})}; k['id'] = len(s.seg); k['stage'] = k.get('stage', s.stage); s.seg.append(k); s.now += k['secs']; return k
 
-    def window(s, name, k, a, b, says=(), cam='low', hold=1.7, speed=1, zoom=None, sfx=(), hud=None, focus=None, last_man=False, replay=False, tail=0, card='', cardT=None, lite=False, names=True, score=True, goal_zoom=True, label=None):
+    def window(s, name, k, a, b, says=(), cam='low', hold=1.7, speed=1, zoom=None, sfx=(), hud=None, focus=None, last_man=False, replay=False, tail=0, card='', cardT=None, lite=False, names=True, score=True, goal_zoom=True, label=None, mark=None):
         """plays frames a to b of one match; stops for every goal that falls inside. says: [from, to, words, who, extra]"""
         f = s.film(name)[k]; q = s.put(name, k); G = [(e[0] + SUB, e[2], e[3]) for e in f['events'] if e[1] == 'goal' and a <= e[0] + SUB <= b]; t0 = s.now; first = len(s.seg); b = min(b, len(f['frames']) - 1)
         parts, p = [], a
@@ -139,6 +147,7 @@ class Cut:
             sc = f['frames'][x][27:29].astype(int).tolist(); secs = (y - x) / FPS / speed + (hold if g else 0) + (tail if n == len(parts) - 1 else 0); o = dict(cam=cam, names=names); z = None; extra = {}
             if focus is not None: o['focus'] = focus
             if label is not None: o['label'] = label
+            if mark is not None: o['mark'] = mark; o['label'] = mark if label is None else label
             if n == 0 and zoom: z = zoom
             if g:
                 extra = dict(goal=g[0], team=g[1], own=bool(g[2]['own'])); by = g[2]['by']; tg = (y - x) / FPS / speed
@@ -195,7 +204,7 @@ class Cut:
     def lineup(s, z):
         """who 0 or 1: the three robots of one team, looking at us. who 2: both teams face to face, behind team A (dir -1: behind team B)"""
         t = z['lineup']; f = s.film('g0')[0]; q = f'lineup_{t}'; s.keep.add(q + '.json'); far = [[-60, -20], [-60, 0], [-60, 20]]; row = [[0, -1.75], [0, 0], [0, 1.75]]
-        pos = row + far if t == 0 else far + row if t == 1 else [[-3, -2.5], [-1.9, -.7], [-3, 1.9], [3, 2.5], [1.9, .7], [3, -1.9]]; face = [[-1, 0]] * 6 if t < 2 else [[1, 0]] * 3 + [[-1, 0]] * 3; b = [-1.2, 1.0] if t < 2 else [0, 0]
+        pos = row + far if t == 0 else far + row if t == 1 else [[-3, -2.5], [-1.9, -.7], [-3, 1.9], [3, 2.5], [1.9, .7], [3, -1.9]]; face = [[-1, 0]] * 6 if t < 2 else [[1, 0]] * 3 + [[-1, 0]] * 3; b = [-.9, 3.1] if t < 2 else [0, 0]
         fr = [v for p in pos for v in p] + [v for p in face for v in p] + b + [-1, 0, 0]; (s.w.c / f'{q}.json').write_text(json.dumps(dict(teams=f['teams'], fps=30, swap=False, score=[0, 0], events=[], frames=[fr] * 3)))
         o = dict(cam='line', pose='line', label=[] if 'mood' in z else [3 * t, 3 * t + 1, 3 * t + 2], mood=z.get('mood')) if t < 2 else dict(cam='face', dir=z.get('dir', 1), names=False)
         t0 = s.now; s.add(kind='play', match=q, **{'from': 1, 'to': 1}, speed=1, secs=z.get('secs', 3.6), o=o, score=None, big=s.words(z.get('big', '')), bigFrom=z.get('big_from', 0), says=[], hud=dict(clock='none'), sfx=[]); s.caps(len(s.seg) - 1, t0, [[*c[:4], {**(c[4] if len(c) > 4 else {}), **(dict(y=905) if s.size[0] < s.size[1] else {})}] for c in z.get('says', [])], f)
@@ -207,7 +216,7 @@ class Cut:
         if 'plate' in z: s.plate = z['plate']
         if 'names' in z: s.hud['names'] = z['names']
         n0 = len(s.seg)
-        o = {k: z[k] for k in ('cam', 'hold', 'speed', 'zoom', 'sfx', 'hud', 'focus', 'replay', 'tail', 'card', 'cardT', 'lite', 'last_man', 'names_on', 'score', 'goal_zoom', 'label') if k in z}
+        o = {k: z[k] for k in ('cam', 'hold', 'speed', 'zoom', 'sfx', 'hud', 'focus', 'replay', 'tail', 'card', 'cardT', 'lite', 'last_man', 'names_on', 'score', 'goal_zoom', 'label', 'mark') if k in z}
         if 'names_on' in o: o['names'] = o.pop('names_on')
         if 'm' in z:                                          # a moment that was found, by its name: g1000/mob/0
             t, kd, i = z['m'].split('/'); x = s.M[t]['moments'][kd][int(i)]; a = x['a'] + int(z.get('trim', [0, 0])[0] * FPS); b = x['b'] + int(z.get('trim', [0, 0])[1] * FPS)
@@ -221,17 +230,46 @@ class Cut:
         elif 'jump' in z: s.jump(z['jump'][0], z['jump'][1], z['tag'], z.get('secs', 3.2), says=z.get('says', []))
         elif 'final' in z: s.final(z)
         elif 'lineup' in z: s.lineup(z)
+        elif 'row' in z: s.row(z)
+        elif 'series' in z: s.series(z)
         else: raise SystemExit(f'do not know this scene: {z}')
         c = 0.
         for g in s.seg[n0:]:                                  # a rolling counter and big words can lie over any scene: times count from the start of the scene
             if 'count' in z: g['count'] = [[round(a - c, 3), v] for a, v in z['count']]
             if 'big' in z and 'lineup' not in z: g['big'] = s.words(z['big']); g['bigFrom'] = z.get('big_from', 0) - c
+            if 'title' in z: g['title'] = s.words(z['title']); g['titleT'] = [round(v - c, 3) for v in z.get('title_t', [0, 99])]
             c += g['secs']
+
+    CALLS = ['cl-g3', 'cl-g8', 'cl-g7', 'cl-g2', 'cl-g10', 'cl-g4', 'cl-g9', 'cl-g5']                 # goal calls that are true of any goal here (words: lib/star/goalClip/commentary.ts)
+
+    def talk(s, first, t0, last):
+        """the commentator, on the goals of the final only. Our own recorded lines, picked by the score, so he never says a thing that did not happen"""
+        t = t0
+        for g in s.seg[first:]:
+            if g.get('goal') is not None and not g['replay'] and not g['own'] and g.get('score'):
+                a, b = g['score'][g['team']], g['score'][1 - g['team']]; at = t + (g['goal'] - g['from']) / FPS / g['speed'] + .3; end = last and not any(q.get('goal') is not None and q is not g for q in s.seg[s.seg.index(g):])
+                call = 'cl-late-3' if end and a == b else s.CALLS[s.said % len(s.CALLS)]; s.voice.append([call, round(at, 2)]); s.said += 1; n = s.said % 2
+                say = None if end else ['cl-s-op1', 'cl-s-op2'][n] if a == b == 0 else ['cl-s-lv1', 'cl-s-lv2'][n] if a + 1 == b else ['cl-s-ah1', 'cl-s-ah2'][n] if a == b else 'cl-s-ro1' if a - b == 2 else 'cl-s-co1' if a + 2 < b + 1 and g['goal'] > 1350 else None
+                if say and not (len(s.voice) > 2 and say in [v[0] for v in s.voice[-4:]]): s.voice.append([say, round(at + 1.9, 2)])
+            t += g['secs']
+
+    def row(s, z):
+        """four stages of the practice side by side: the same kick-off, the same camera"""
+        t0 = s.now; k = z.get('k', 0); q = [s.put(f'row_{t}', k) for t in z['row']]; n = min(len(s.film(f'row_{t}')[k]['frames']) for t in z['row']) - 2; a = z.get('from', 0); secs = min(z.get('secs', 8), (n - a) / FPS)
+        s.add(kind='row', matches=q, labels=[f'{max(1, int(t[1:])):,}' for t in z['row']], stages=z['stages'], secs=secs, o=dict(cam='low'), says=[], sfx=[['whistle-start', .1, .4]], **{'from': a}); s.caps(len(s.seg) - 1, t0, z.get('says', []), None)
+
+    def series(s, z):
+        """the running score of the Claude v ChatGPT videos, from docs/marketing/videos/_shared/series.json. now 1: with this video's result (after the verdict). now 0: the score before it"""
+        J = json.loads((H.parents[1] / '_shared/series.json').read_text())['videos']; me = next(i for i, v in enumerate(J) if v['v'] == 'v78'); done = [v['winner'] for v in J[:me]]; pts = [done.count('claude'), done.count('chatgpt')]
+        if z['series'] and s.wins[0] != s.wins[1]: pts[int(s.wins[1] > s.wins[0])] += 1
+        missing = [v['v'] for v in J[:me] if not v['winner']]; note = f'<p style="font-size:18px;opacity:.7">TEST: no result yet for {", ".join(missing)}</p>' if missing else ''; col = ['#D97757', '#10A37F']
+        side = lambda i: f'<div style="border-color:{col[i]};min-height:0;text-align:center"><h3>{["CLAUDE", "CHATGPT"][i]}</h3><h1>{pts[i]}</h1></div>'
+        s.window('g0', 4, 0, 2, cam='wide', tail=z.get('secs', 2.5), score=False, names=False, hud=dict(clock='none', plate=''), cardT=[0, 99], card=f'<h2 style="text-align:center;margin-bottom:22px">{"THE SERIES" if z["series"] else "SERIES SO FAR"}</h2><div class="two">{side(0)}{side(1)}</div>' + (f'<h2 style="text-align:center;margin-top:26px;font-size:40px">NEXT: <b>{J[me]["next"]}</b></h2>' if z['series'] and J[me]['next'] else '') + note, sfx=[['ui-tap', .05, .5]])
 
     def final(s, z):
         """one match of the final. mode live: every second of it. mode short: kick-off, then the lead-up to every goal"""
-        k = z['final']; f = s.film('final')[k]; F = len(f['frames']) - 1; tag = 'PRACTICE MATCH, does not count' if k == 0 else f'MATCH {k} OF 5' if k < 6 else f'MATCH {k}, NEXT WIN TAKES IT'; s.plate = z.get('plate', tag + (f' &nbsp; {s.wins[0]} - {s.wins[1]}' if k else ''))
-        G = [e[0] + SUB for e in f['events'] if e[1] == 'goal']; hud = dict(clock='down'); lead = int(z.get('lead', 5) * FPS); caps = z.get('says', {}); start = [['whistle-start', .15, .5]]
+        k = z['final']; first, t0 = len(s.seg), s.now; f = s.film('final')[k]; F = len(f['frames']) - 1; tag = 'PRACTICE MATCH, does not count' if k == 0 else f'MATCH {k} OF 5' if k < 6 else f'MATCH {k}, NEXT WIN TAKES IT'; s.plate = z.get('plate', tag + (f' &nbsp; {s.wins[0]} - {s.wins[1]}' if k else ''))
+        G = [e[0] + SUB for e in f['events'] if e[1] == 'goal']; hud = dict(clock='down', strip=True); lead = int(z.get('lead', 5) * FPS); caps = z.get('says', {}); start = [['whistle-start', .15, .5]]
         if z.get('mode') == 'live':
             s.window('final', k, 0, F, z.get('says', []), hud=hud, sfx=start, last_man=z.get('last_man', False), hold=z.get('hold', 1.6), tail=.4)
         else:                                               # show: which goals (default all). A goal that is left out is still on the score board
@@ -244,6 +282,7 @@ class Cut:
             if F - prev > 45: s.window('final', k, F - 45, F, hud=hud)
         s.at(len(s.seg) - 1, s.now - s.seg[-1]['secs'], ['whistle-full', max(0, s.seg[-1]['secs'] - .5), .5]); sc = f['score']
         if k and sc[0] != sc[1]: s.wins[int(sc[1] > sc[0])] += 1
+        s.talk(first, t0, z.get('last_man', False))
         body = f'<h1>{{A}} {sc[0]} - {sc[1]} {{B}}</h1>' + (f'<p>Matches won: <b>{{WA}} - {{WB}}</b></p>' if k else '<p>That one <b>did not count</b>.</p>')
         s.window('final', k, F - 2, F - 1, cam='wide', tail=z.get('card_secs', 2.4), card=z.get('card', body), cardT=[0, 99], hud=dict(clock='none'), score=False, names=False, sfx=[['ui-tap', .05, .5]])
 
@@ -251,7 +290,7 @@ class Cut:
         for i, x in enumerate(s.music): x[2] = s.music[i + 1][1] if i + 1 < len(s.music) else s.now
         for p in s.w.c.glob('*.json'):
             if p.name not in s.keep and p.name != 'edit.json': p.unlink()
-        (s.w.c / 'edit.json').write_text(json.dumps(dict(fps=FPS, size=s.size, kits=KITS, segments=s.seg, music=s.music))); subprocess.run(['python3', str(H / 'build_viewer.py'), str(s.w.c / 'film.html')], check=True)
+        (s.w.c / 'edit.json').write_text(json.dumps(dict(fps=FPS, size=s.size, kits=KITS, segments=s.seg, music=s.music, voice=s.voice))); subprocess.run(['python3', str(H / 'build_viewer.py'), str(s.w.c / 'film.html')], check=True)
         t = 0
         for g in s.seg: print(f"{int(t // 60)}:{t % 60:04.1f}  {g['kind']:5}{g.get('match', g.get('wall', ''))[:14]:15}{g['secs']:5.1f}s  " + ' | '.join(c['text'] for c in g.get('says', [])) + ('  [card]' if g.get('card') else '') + ('  GOAL' if g.get('goal') is not None else '')); t += g['secs']
         print(f'length {int(s.now // 60)}:{s.now % 60:04.1f}, {len(s.seg)} shots')
