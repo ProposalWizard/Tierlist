@@ -76,5 +76,13 @@ CREATE TABLE rules (id TEXT PRIMARY KEY, data TEXT NOT NULL, by TEXT NOT NULL, a
 CREATE TABLE hooks (id TEXT PRIMARY KEY, name TEXT NOT NULL, url TEXT NOT NULL, kinds TEXT NOT NULL, format TEXT NOT NULL, sealed TEXT, isOn INTEGER NOT NULL DEFAULT 1, by TEXT NOT NULL, at INTEGER NOT NULL, lastAt INTEGER, lastState TEXT);
 CREATE TABLE jobs (id TEXT PRIMARY KEY, kind TEXT NOT NULL, key TEXT NOT NULL, runAt INTEGER NOT NULL, tries INTEGER NOT NULL DEFAULT 0, data TEXT, busyUntil INTEGER);
 CREATE INDEX jobs_run ON jobs (runAt);
+
+/* swipe file: every link that leads to one example (short ones too), where a joined example went, when its link was last looked up,
+   and whether its title is only the hub's guess (1) or a person's own words */
+CREATE TABLE swipeLinks (link TEXT PRIMARY KEY, swipeId TEXT NOT NULL) WITHOUT ROWID;
+CREATE INDEX swipes_post ON swipes (platform, externalId);
+ALTER TABLE swipes ADD COLUMN joinedTo TEXT;
+ALTER TABLE swipes ADD COLUMN lookedAt INTEGER;
+ALTER TABLE swipes ADD COLUMN titleGuess INTEGER;
 `,
 ];
