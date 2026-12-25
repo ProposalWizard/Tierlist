@@ -13,7 +13,11 @@
 import type { Level, Foe, Lift } from "./levels";
 
 export const STEP = 1 / 120, HW = 0.33, TALL = 1.12, REACH_W = 0.5;
-export type Power = "" | "kite" | "sling";
+/** kite: float down · sling: throw leaves · hopper: a second jump in the air · pebble: thorns and burrs cannot hurt you */
+export type Power = "" | "kite" | "sling" | "hopper" | "pebble";
+export const POWERS: Power[] = ["kite", "sling", "hopper", "pebble"];
+export type Item = "kite" | "sling" | "hopper" | "pebble" | "heart" | "clover";
+export const POT: Record<string, Item> = { K: "kite", L: "sling", H: "heart", J: "hopper", P: "pebble", C: "clover" };
 export interface Input { x: number; jump: boolean; run: boolean; down: boolean; /** throw, where that is its own button (phones); otherwise pressing run throws */ act?: boolean; /** wrap yourself in a dandelion puff */ puff?: boolean }
 export const REST: Input = { x: 0, jump: false, run: false, down: false };
 export interface Player {
@@ -21,14 +25,14 @@ export interface Player {
   inv: number; /** seconds until he drifts back in; 0 = in play */ out: number; drift: boolean; away: boolean; throws: number; hops: number;
   coyote: number; buf: number; held: boolean; ranHeld: boolean; lock: number; lift: number; cool: number;
   lives: number; /** how many times he has run out of lives */ conts: number; /** no lives left: sits out until a lantern, a restart or the next place */ gone: boolean; /** drops he picked up himself */ got: number;
-  duck: boolean; /** holding the friend up */ carry: boolean; /** being held up */ up: boolean; upT: number; chain: number; landT: number; twirl: number; dizzy: number; slamT: number;
+  duck: boolean; /** holding the friend up */ carry: boolean; /** being held up */ up: boolean; upT: number; chain: number; landT: number; twirl: number; dizzy: number; slamT: number; /** the second jump is spent */ hopped: boolean; /** how well he rang the bell: 0 not yet, 1 to 3 */ rang: number;
 }
 /** how near the friend must be to be picked up: the button shows at the same distance */
 export const GRAB = 1.5;
 export const LIVES = 5, DROPS_A_LIFE = 50, START_HEARTS = 2;
 const down = (p: Player) => p.out > 0 || p.drift || p.gone || p.away;
 export interface Leaf { x: number; y: number; vx: number; t: number; mine: boolean }
-export type Fx = { e: "jump" | "wall" | "land" | "slam" | "bounce" | "hurt" | "out" | "back" | "throw" | "drop" | "seed" | "pot" | "stomp" | "power" | "heart" | "lamp" | "goal" | "boss" | "bossdead" | "spring" | "friend" | "thud" | "grab" | "toss" | "bump" | "pop" | "life" | "gone" | "quake" | "twirl" | "puff"; x: number; y: number; id?: number; v?: number };
+export type Fx = { e: "jump" | "wall" | "land" | "slam" | "bounce" | "hurt" | "out" | "back" | "throw" | "drop" | "seed" | "pot" | "stomp" | "power" | "heart" | "lamp" | "goal" | "boss" | "bossdead" | "spring" | "friend" | "thud" | "grab" | "toss" | "bump" | "pop" | "life" | "gone" | "quake" | "twirl" | "puff" | "hop" | "chime" | "allin" | "both"; x: number; y: number; id?: number; v?: number };
 export const MAX_HEARTS = 3;
 
 /* ── things that are only a function of time ── */
@@ -42,7 +46,7 @@ export function foeAt(f: Foe, t: number): { x: number; y: number; dir: 1 | -1; u
 export const MUD_EVERY = 2.6;
 /** The mud ball a toad has in the air now. */
 export function mudAt(f: Foe, t: number): { x: number; y: number } | null { const u = (((t / MUD_EVERY + f.phase) % 1) + 1) % 1 * MUD_EVERY; if (u > 1.9) return null; return { x: f.a + f.face * (0.5 + 4.6 * u), y: f.y + 0.7 + 7.5 * u - 6.2 * u * u }; }
-export function liftAt(l: Lift, t: number) { const s = (1 - Math.cos((t / l.every + l.phase) * 6.283185)) / 2; return { x: l.x + l.dx * s, y: l.y + l.dy * s }; }
+export function liftAt(l: Lift, t: number) { if (l.r) { const a = (t / l.every + l.phase) * 6.283185; return { x: l.x + Math.cos(a) * l.r - l.n / 2, y: l.y + Math.sin(a) * l.r }; } const s = (1 - Math.cos((t / l.every + l.phase) * 6.283185)) / 2; return { x: l.x + l.dx * s, y: l.y + l.dy * s }; }
 
 export interface BossState { hp: number; t0: number; side: 1 | -1 }
 export const BOSS_HP = 4, BOSS_W = 1.5, BOSS_H = 2.1;
@@ -55,16 +59,19 @@ export function bossAt(lv: Level, b: BossState, t: number) {
   return { x: X(-from), y: A.y, mode: "dazed" as const, dir: from };
 }
 
-const SOLID = new Set(["#", "o", "K", "L", "H", "x", "G", "%"]);
-export const isPot = (c: string) => c === "o" || c === "K" || c === "L" || c === "H";
+/** How long the friend has to ring too, and how many stomps without landing earn a life. */
+export const RING_WAIT = 5, HOPS_A_LIFE = 5;
+const SOLID = new Set(["#", "o", "K", "L", "H", "J", "P", "C", "x", "G", "%"]);
+export const isPot = (c: string) => c === "o" || c in POT;
+export interface Rush { n: number; t0: number; got: Set<number>; done: boolean }
 
 export class World {
   t = 0; p: Player[] = []; marks = new Set<string>(); fx: Fx[] = []; /** marks made here since last asked, for the other phone */ news: string[] = [];
-  leaves: Leaf[] = []; items = new Map<string, "kite" | "sling" | "heart">(); popped = new Map<string, number>(); deadAt = new Map<number, number>();
+  leaves: Leaf[] = []; items = new Map<string, Item>(); /** the chimes: which try, when it began, what has been caught */ rush: Rush[] = []; /** when the bell was first rung; the level ends when both have, or a little later */ ring = 0; /** both rang it */ both = false; popped = new Map<string, number>(); deadAt = new Map<number, number>();
   lamp = -1; boss: BossState | null = null; won = 0; drops = 0; seeds = 0; falls = 0; private clock = 0; resets = 0; /** drops carried over towards the next extra life */ bank = 0; /** true while old marks are being handed over */ replay = false; private seq = 0; private popT = 0;
   /** `mine`: which players this phone moves. The rest are puppets. */
   constructor(readonly lv: Level, readonly mine: (0 | 1)[], count: 1 | 2) {
-    for (let i = 0; i < count; i++) this.p.push({ id: i as 0 | 1, x: lv.start.x - i * 1.1, y: lv.start.y, vx: 0, vy: 0, face: 1, ground: true, wall: 0, slam: 0, glide: false, hearts: START_HEARTS, power: "", inv: 0, out: 0, drift: false, away: false, throws: 0, hops: 0, coyote: 0, buf: 0, held: true, ranHeld: true, lock: 0, lift: -1, cool: 0, lives: LIVES, conts: 0, gone: false, got: 0, duck: false, carry: false, up: false, upT: 0, chain: 0, landT: -9, twirl: 0, dizzy: 0, slamT: -9 });
+    this.rush = lv.rushes.map(() => ({ n: 0, t0: -99, got: new Set<number>(), done: false })); for (let i = 0; i < count; i++) this.p.push({ id: i as 0 | 1, x: lv.start.x - i * 1.1, y: lv.start.y, vx: 0, vy: 0, face: 1, ground: true, wall: 0, slam: 0, glide: false, hearts: START_HEARTS, power: "", inv: 0, out: 0, drift: false, away: false, throws: 0, hops: 0, coyote: 0, buf: 0, held: true, ranHeld: true, lock: 0, lift: -1, cool: 0, lives: LIVES, conts: 0, gone: false, got: 0, duck: false, carry: false, up: false, upT: 0, chain: 0, landT: -9, twirl: 0, dizzy: 0, slamT: -9, hopped: false, rang: 0 });
   }
   tile(tx: number, ty: number): string { if (tx < 0 || tx >= this.lv.w) return "#"; if (ty < 0 || ty >= this.lv.h) return " "; const c = this.lv.g[ty][tx]; if (c === " " || c === "#") return c; if ((isPot(c) || c === "x") && this.marks.has(`p${tx},${ty}`)) return " "; if (c === "G" && this.boss?.hp === 0) return " "; return c; }
   solid(tx: number, ty: number) { return SOLID.has(this.tile(tx, ty)); }
@@ -75,19 +82,26 @@ export class World {
     const k = m[0];
     if (k === "b") { const [hp, t0, side] = m.slice(1).split("@").map(Number); if (!(hp >= 0) || !Number.isFinite(t0) || (this.boss && hp >= this.boss.hp)) return false; const was = this.boss; this.boss = { hp, t0, side: side < 0 ? -1 : 1 }; if (was) { const q = bossAt(this.lv, was, this.t); this.say(hp ? "boss" : "bossdead", q.x, q.y + 1); } else this.say("thud", this.lv.boss!.b - 2, this.lv.boss!.y); this.news.push(m); return true; }
     if (k === "x") { this.meet(m); this.news.push(m); return true; }
-    if (this.marks.has(m)) return false; const [a, c] = m.slice(1).split(",").map(Number); if (!Number.isFinite(a)) return false;
+    if (this.marks.has(m)) return false; const [a, c, e] = m.slice(1).split(",").map(Number); if (!Number.isFinite(a)) return false;
     if (k === "r") { if (a <= this.resets) return false; this.resets = a; this.restart(); }
     else if (k === "d") { this.bankDrops(1); if (by !== undefined && this.mine.includes(by as 0 | 1)) this.p[by].got++; this.say("drop", a + 0.5, c + 0.5); }
     else if (k === "s") { const s = this.lv.seeds[a]; if (!s) return false; this.seeds |= 1 << a; this.say("seed", s.x + 0.5, s.y + 0.5); }
-    else if (k === "p") { const t = this.lv.g[c]?.[a]; if (!t || !(isPot(t) || t === "x")) return false; this.say("pot", a + 0.5, c + 0.5); if (t === "o") { this.bankDrops(3); this.popped.set(m, this.t); } else if (t !== "x") this.items.set(`i${a},${c}`, t === "K" ? "kite" : t === "L" ? "sling" : "heart"); }
-    else if (k === "i") { this.items.delete(m); }
+    else if (k === "p") { const t = this.lv.g[c]?.[a]; if (!t || !(isPot(t) || t === "x")) return false; this.say("pot", a + 0.5, c + 0.5); if (t === "o") { this.bankDrops(3); this.popped.set(m, this.t); } else if (t !== "x") this.items.set(`i${a},${c}`, POT[t]); }
+    else if (k === "i") { const id = `i${a},${c}`; if (this.p.every((q) => `${id},${q.id}` === m || this.marks.has(`${id},${q.id}`))) this.items.delete(id); }
     else if (k === "f") { const f = this.lv.foes[a]; if (!f) return false; this.deadAt.set(a, this.t); const q = foeAt(f, this.t); this.say("stomp", q.x, q.y + 0.4); }
     else if (k === "l") { const l = this.lv.lamps[a]; if (!l) return false; if (a > this.lamp) this.lamp = a; if (!this.replay) for (const i of this.mine) if (this.p[i]?.gone) this.back(this.p[i]); this.say("lamp", l.x, l.y + 1.5); }
-    else if (k === "g") { this.won = this.t || 0.001; this.say("goal", this.lv.goal.x, this.lv.goal.y + 2.5, by); }
+    else if (k === "g") { const p = this.p[a], h = Math.max(1, Math.min(3, c || 1)); if (!p || p.rang) return false; p.rang = h; if (!this.ring) this.ring = this.t || 0.001; this.bankDrops(h * 5); this.say("goal", this.lv.goal.x, this.lv.goal.y + 2.5, a, h); if (h === 3 && !this.replay && this.mine.includes(p.id)) this.life(p); if (this.p.length > 1 && this.p.every((q) => q.rang)) { this.both = true; this.bankDrops(10); this.say("both", this.lv.goal.x, this.lv.goal.y + 3); } }
+    else if (k === "c") { const r = this.rush[a]; if (!r || r.done || !(c > r.n) || !Number.isFinite(e)) return false; r.n = c; r.t0 = e / 100; r.got = new Set(); const o = this.lv.rushes[a]; this.say("chime", o.x + 0.5, o.y + 1); }
+    else if (k === "e") { const r = this.rush[a], o = this.lv.rushes[a]; if (!r || !o?.drops[c] || r.n !== e) return false; r.got.add(c); this.bankDrops(1); if (by !== undefined && this.mine.includes(by as 0 | 1)) this.p[by].got++; this.say("drop", o.drops[c].x + 0.5, o.drops[c].y + 0.5); if (r.got.size === o.drops.length) { r.done = true; this.say("allin", o.drops[c].x, o.drops[c].y + 1); if (!this.replay) for (const i of this.mine) this.life(this.p[i]); } }
     else return false;
     this.marks.add(m); this.news.push(m); return true;
   }
-  private bankDrops(n: number) { const was = Math.floor((this.bank + this.drops) / DROPS_A_LIFE); this.drops += n; if (!this.replay && Math.floor((this.bank + this.drops) / DROPS_A_LIFE) > was) for (const i of this.mine) { const p = this.p[i]; if (p && !p.gone) { p.lives = Math.min(99, p.lives + 1); this.say("life", p.x, p.y + 1, p.id); } } }
+  private life(p?: Player) { if (!p || p.gone) return; p.lives = Math.min(99, p.lives + 1); this.say("life", p.x, p.y + 1, p.id); }
+  /** Can this chime's drops be caught now? */
+  live(i: number) { const r = this.rush[i]; return !!r && r.n > 0 && !r.done && this.t - r.t0 < this.lv.rushes[i].secs && this.t - r.t0 > -1; }
+  /** The strength of the warm wind here: 0 or 1. */
+  wind(x: number, y: number) { return this.lv.winds.some((v) => x > v.x && x < v.x + v.w && y >= v.y - 0.1 && y < v.y + v.h) ? 1 : 0; }
+  private bankDrops(n: number) { const was = Math.floor((this.bank + this.drops) / DROPS_A_LIFE); this.drops += n; if (!this.replay && Math.floor((this.bank + this.drops) / DROPS_A_LIFE) > was) for (const i of this.mine) { const p = this.p[i]; this.life(p); } }
   /* ── the two of them ── What one does to the other is a word too: x<number>,<who>,<what>,<x>,<y>,<way>. The one it happens to decides what it does to him, so both phones agree. */
   private tell(from: number, what: "slam" | "pop" | "grab" | "toss" | "drop" | "head", x = 0, y = 0, way = 0) { this.mark(`x${++this.seq},${from},${["slam", "pop", "grab", "toss", "drop", "head"].indexOf(what)},${Math.round(x * 100)},${Math.round(y * 100)},${Math.round(way * 100)}`); }
   private meet(m: string) {
@@ -116,9 +130,10 @@ export class World {
   run(dt: number, input: (i: number) => Input, rate = 1) { this.clock += Math.min(dt, 0.1); while (this.clock >= STEP) { this.clock -= STEP; this.step(input, STEP * rate); } }
   step(input: (i: number) => Input, adv = STEP) {
     const t0 = this.t; this.t += adv;
-    for (const i of this.mine) if (this.p[i]) this.move(this.p[i], this.won ? { ...REST, x: 0 } : input(i), t0);
+    for (const i of this.mine) if (this.p[i]) this.move(this.p[i], this.won || this.p[i].rang ? REST : input(i), t0);
+    if (this.ring && !this.won) { const slow = this.p.some((q) => !q.rang && !q.gone && !q.away && !q.out); if (this.t - this.ring > (slow ? RING_WAIT : 0.6)) this.won = this.t; }
     for (const l of this.leaves) { l.t += STEP; l.x += l.vx * STEP; l.vx *= 1 - 0.5 * STEP; const hit = this.solid(Math.floor(l.x), Math.floor(l.y)); if (hit) l.t = 9; if (l.mine) this.leafHits(l); } this.leaves = this.leaves.filter((l) => l.t < 1.3);
-    if (this.mine.length && !this.won && this.p.every(down) && this.mine.every((i) => !this.p[i] || this.p[i].out <= 0)) this.mark("r" + (this.resets + 1));
+    if (this.mine.length && !this.ring && this.p.every(down) && this.mine.every((i) => !this.p[i] || this.p[i].out <= 0)) this.mark("r" + (this.resets + 1));
     const A = this.lv.boss; if (A && !this.boss && this.mine.some((i) => this.p[i] && this.p[i].x > A.a + 3 && !this.p[i].out)) this.mark(`b${BOSS_HP}@${this.t.toFixed(2)}@1`);
   }
   leaf(x: number, y: number, face: number, mine: boolean) { this.leaves.push({ x: x + face * 0.4, y: y + 0.6, vx: face * 15, t: 0, mine }); }
@@ -128,7 +143,7 @@ export class World {
 
   private lampSpot() { const l = this.lamp >= 0 ? this.lv.lamps[this.lamp] : null; return l ? { x: l.x, y: l.y } : { x: this.lv.start.x, y: this.lv.start.y }; }
   private knock(p: Player) { if (p.out) return; p.out = 1.6; p.hearts = START_HEARTS; if (p.carry) this.letGo(p, false); p.up = false; p.duck = false; p.dizzy = 0; p.lives = Math.max(0, p.lives - 1); if (!p.lives) p.conts++; p.power = ""; p.vx = p.vy = 0; p.slam = 0; p.glide = false; p.lift = -1; this.falls++; this.say("out", p.x, p.y + 0.5, p.id); }
-  hurt(p: Player, from: number) { if (p.inv > 0 || p.out || p.drift || p.gone || p.up || this.won) return; if (p.power) p.power = ""; else if (--p.hearts <= 0) return this.knock(p); p.inv = 1.8; p.vx = p.x < from ? -7 : 7; p.vy = 9; p.lock = 0.22; p.slam = 0; p.ground = false; if (p.carry) this.letGo(p, false); this.say("hurt", p.x, p.y + 0.6, p.id); }
+  hurt(p: Player, from: number) { if (p.inv > 0 || p.out || p.drift || p.gone || p.up || p.rang || this.won) return; if (p.power) p.power = ""; else if (--p.hearts <= 0) return this.knock(p); p.inv = 1.8; p.vx = p.x < from ? -7 : 7; p.vy = 9; p.lock = 0.22; p.slam = 0; p.ground = false; if (p.carry) this.letGo(p, false); this.say("hurt", p.x, p.y + 0.6, p.id); }
   private comeBack(p: Player) {
     if (!p.lives) { p.gone = true; this.say("gone", p.x, Math.max(1, p.y), p.id); return; }
     const pal = this.p.find((q) => q !== p && !down(q)); p.inv = 2; p.vx = p.vy = 0; p.held = true; p.buf = 0; p.drift = true; if (pal) { p.x = Math.max(1, pal.x - 5); p.y = Math.min(this.lv.h + 1, pal.y + 6); this.say("back", p.x, p.y, p.id); } // nobody up: step() restarts them both
@@ -161,17 +176,18 @@ export class World {
     // Along the ground.
     if (p.slam === 0) { const want = dir * top, turning = dir && p.vx * dir < 0, a = p.ground ? (dir ? (turning ? 52 : Math.abs(p.vx) > 6 ? 13 : 32) : 30) * (ice ? 0.28 : 1) : dir ? (turning ? 38 : 26) : 7; if (p.lock <= 0 || p.ground) p.vx += Math.max(-a * dt, Math.min(a * dt, want - p.vx)); }
     // Jumps.
-    if (!p.ground) p.landT = this.t; p.coyote = p.ground ? 0.09 : Math.max(0, p.coyote - dt); if (p.ground) p.hops = 0;
+    if (!p.ground) p.landT = this.t; p.coyote = p.ground ? 0.09 : Math.max(0, p.coyote - dt); if (p.ground) { p.hops = 0; p.hopped = false; } if (p.wall) p.hopped = false;
     if (p.buf > 0 && p.slam === 0) {
       if (p.coyote > 0) { p.chain = this.t - p.landT < 0.2 && Math.abs(p.vx) > 5 && p.chain < 2 ? p.chain + 1 : 0; p.vy = 17.2 + Math.min(1, Math.abs(p.vx) / 9.4) * 1.5 + p.chain * 1.3 - (p.carry ? 1.5 : 0); if (p.chain === 2) p.twirl = 0.5; p.buf = p.coyote = 0; p.ground = false; p.lift = -1; this.say("jump", p.x, p.y, p.id); }
       else if (p.wall) { p.vy = 16.2; p.vx = -p.wall * 8.4; p.face = -p.wall as 1 | -1; p.lock = 0.16; p.buf = 0; p.wall = 0; this.say("wall", p.x + HW * -p.face, p.y + 0.5, p.id); }
+      else if (press && p.power === "hopper" && !p.hopped && !p.carry) { p.hopped = true; p.vy = 16.4; p.buf = 0; this.say("hop", p.x, p.y, p.id); }
       else if (press && p.twirl <= 0 && p.vy < 9 && p.power !== "kite") { p.twirl = 0.42; p.vy = Math.max(p.vy, p.vy < -4 ? -1 : 2.5); this.say("twirl", p.x, p.y + 0.5, p.id); }
     }
     // Slam.
     if (k.down && !p.ground && p.slam === 0 && p.coyote <= 0 && p.vy < 13 && !p.wall) { p.slam = 0.17; p.vx = 0; p.vy = 0; p.glide = false; }
     if (p.slam > 0) { p.slam -= dt; p.vy = 0; if (p.slam <= 0) { p.slam = -1; p.vy = -27; } }
     else if (p.slam < 0) p.vy = -27;
-    else { const g = p.vy > 0 ? (k.jump ? 36 : 84) : 54; p.vy -= g * dt; p.glide = p.power === "kite" && k.jump && p.vy < 0; if (p.glide && p.vy < -2.6) p.vy = -2.6; if (p.wall && p.vy < -4.5) p.vy = -4.5; if (p.vy < -21) p.vy = -21; }
+    else { const g = p.vy > 0 ? (k.jump ? 36 : 84) : 54; p.vy -= g * dt; p.glide = p.power === "kite" && k.jump && p.vy < 0; if (p.glide && p.vy < -2.6) p.vy = -2.6; if (p.wall && p.vy < -4.5) p.vy = -4.5; if (p.vy < -21) p.vy = -21; if (this.wind(p.x, p.y + 0.4)) { const up = p.glide || k.jump ? 9 : 6.5; if (p.vy < up) p.vy = Math.min(up, p.vy + (g + 46) * dt); } }
     if (act && !used && !p.carry && p.power === "sling" && p.cool <= 0) { p.cool = 0.32; p.throws++; this.leaf(p.x, p.y, p.face, true); this.say("throw", p.x, p.y + 0.6, p.id); }
     // Riding a lift.
     if (p.lift >= 0) { const l = this.lv.lifts[p.lift], a = liftAt(l, t0), b = liftAt(l, this.t); p.x += b.x - a.x; p.y = b.y; }
@@ -198,13 +214,14 @@ export class World {
     const x0 = Math.floor(p.x - REACH_W), x1 = Math.floor(p.x + REACH_W), y0 = Math.floor(p.y), y1 = Math.floor(p.y + TALL);
     for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
       const c = this.tile(tx, ty); if (c === "d") this.mark(`d${tx},${ty}`, p.id);
-      else if (c === "^" && Math.abs(tx + 0.5 - p.x) < 0.62 && p.y < ty + 0.55) this.hurt(p, tx + 0.5 + (p.vx > 0 ? 0.2 : -0.2));
+      else if (c === "^" && p.power !== "pebble" && Math.abs(tx + 0.5 - p.x) < 0.62 && p.y < ty + 0.55) this.hurt(p, tx + 0.5 + (p.vx > 0 ? 0.2 : -0.2));
       else if (c === "S" && p.vy <= 0 && p.y < ty + 0.6 && Math.abs(tx + 0.5 - p.x) < 0.75) { p.vy = 27; p.slam = 0; p.ground = false; p.coyote = 0; p.held = true; this.say("spring", tx + 0.5, ty, p.id); }
-      const it = this.items.get(`i${tx},${ty}`); if (it && this.t > 0) { this.mark(`i${tx},${ty}`); if (it === "heart") { p.hearts = Math.min(MAX_HEARTS, p.hearts + 1); this.say("heart", p.x, p.y + 1, p.id); } else { p.power = it; this.say("power", p.x, p.y + 1, p.id); } }
+      const it = this.items.get(`i${tx},${ty}`); if (it && this.t > 0 && !this.marks.has(`i${tx},${ty},${p.id}`)) { this.mark(`i${tx},${ty},${p.id}`); if (it === "clover") this.life(p); else if (it === "heart") { p.hearts = Math.min(MAX_HEARTS, p.hearts + 1); this.say("heart", p.x, p.y + 1, p.id); } else { p.power = it; this.say("power", p.x, p.y + 1, p.id); } }
     }
     this.lv.seeds.forEach((s, i) => { if (!(this.seeds & (1 << i)) && Math.abs(s.x + 0.5 - p.x) < 0.85 && s.y + 0.5 > p.y - 0.3 && s.y + 0.5 < p.y + TALL + 0.4) this.mark("s" + i); });
     this.lv.lamps.forEach((l, i) => { if (Math.abs(l.x - p.x) < 0.9 && p.y >= l.y - 0.5 && p.y < l.y + 4 && !this.marks.has("l" + i)) { if (this.mark("l" + i)) p.hearts = Math.max(p.hearts, START_HEARTS); } });
-    const g = this.lv.goal; if (!this.won && Math.abs(g.x - p.x) < 1.1 && p.y < g.y + 6 && p.y > g.y - 1) this.mark("g0", p.id);
+    this.lv.rushes.forEach((r, i) => { const s = this.rush[i]; if (s.done) return; if (this.live(i)) r.drops.forEach((d, j) => { if (!s.got.has(j) && Math.abs(d.x + 0.5 - p.x) < 0.8 && d.y + 0.5 > p.y - 0.3 && d.y + 0.5 < p.y + TALL + 0.3) this.mark(`e${i},${j},${s.n}`, p.id); }); else if (Math.abs(r.x + 0.5 - p.x) < 0.8 && p.y < r.y + 1.6 && p.y > r.y - 1) this.mark(`c${i},${s.n + 1},${Math.round(this.t * 100)}`); });
+    const g = this.lv.goal; if (!this.won && !p.rang && Math.abs(g.x - p.x) < 1.1 && p.y < g.y + 6 && p.y > g.y - 1) this.mark(`g${p.id},${p.y - g.y > 3 ? 3 : p.y - g.y > 1.4 ? 2 : 1}`, p.id);
     // Your friend's head is a springboard.
     for (const q of this.p) if (q !== p && !down(q) && !q.up && !p.up && !p.carry && Math.abs(q.x - p.x) < 0.7 && p.vy < 0 && p.y > q.y + 0.65 && p.y < q.y + TALL + 0.15 && p.slam === 0) { p.vy = p.held ? 21 : 13; p.y = q.y + TALL + 0.16; this.say("friend", p.x, p.y, p.id); this.tell(p.id, "head"); }
     if (!down(p)) for (const q of this.p) if (q !== p && q.drift && !q.away && Math.abs(q.x - p.x) < 1 && Math.abs(q.y + 0.5 - p.y - 0.5) < 1.2 && this.t - this.popT > 0.4) { this.popT = this.t; this.tell(p.id, "pop"); }
@@ -212,8 +229,8 @@ export class World {
       const f = this.lv.foes[i]; if (p.x < f.a - 14 || p.x > f.b + 14 || this.deadAt.has(i)) continue;
       if (f.kind === "toad") { const m = mudAt(f, this.t); if (m && Math.abs(m.x - p.x) < 0.5 && m.y > p.y - 0.15 && m.y < p.y + TALL + 0.1) this.hurt(p, m.x); }
       const q = foeAt(f, this.t); if (Math.abs(q.x - p.x) > 0.72 || p.y > q.y + 0.85 || p.y + (p.duck ? 0.62 : TALL) < q.y + 0.1) continue;
-      if (p.slam < 0 && f.kind !== "burr") { this.mark("f" + i); continue; }
-      if (f.kind !== "burr" && p.vy < 1 && !p.ground && p.y > q.y + 0.22) { this.mark("f" + i); p.vy = p.held ? 17.5 : 11; p.hops++; } else this.hurt(p, q.x);
+      if (p.slam < 0 && (f.kind !== "burr" || p.power === "pebble")) { this.mark("f" + i); continue; }
+      if (f.kind !== "burr" && p.vy < 1 && !p.ground && p.y > q.y + 0.22) { this.mark("f" + i); p.vy = p.held ? 17.5 : 11; p.hopped = false; if (++p.hops === HOPS_A_LIFE) this.life(p); } else if (f.kind === "burr" && p.power === "pebble") continue; else this.hurt(p, q.x);
     }
     if (this.boss && this.boss.hp > 0) {
       const q = bossAt(this.lv, this.boss, this.t); if (Math.abs(q.x - p.x) < BOSS_W * 0.8 && p.y < q.y + BOSS_H && p.y + TALL > q.y) {
