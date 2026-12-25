@@ -1,6 +1,7 @@
 /** The clock. Runs whatever is due, a few at a time, and says when to wake up next. */
 import { one, type Db } from "../core/db";
 import { boardLook } from "./board";
+import { accountBye } from "./bye";
 import { CALLS, STEP_CALLS, type Engine, type Handler, type Job } from "./engine";
 import { daily, fileRemove } from "./daily";
 import { hookSend } from "./hooks";
@@ -13,7 +14,7 @@ import { usedOf } from "../core/meter";
 
 /** Work that can wait does wait, once most of the day's free allowance is gone, so there is enough left for the posts. It goes on after midnight UTC. */
 const canWait = (h: Handler): Handler => async (e, j) => (!e.out.paid && e.out.meter && usedOf(e.out.meter()) >= SAVE ? { again: (Math.floor(e.now / 86_400_000) + 1) * 86_400_000 + 10 * 60_000 } : h(e, j));
-export const HANDLERS: Record<string, Handler> = { "post.step": postStep, "post.missed": postMissedJob, "post.hold": postHold, "post.tidy": postTidy, "account.sync": canWait(accountSync), "swipe.look": canWait(swipeLook), "board.look": canWait(boardLook), "hook.send": hookSend, "push.send": pushSend, "file.remove": fileRemove, daily };
+export const HANDLERS: Record<string, Handler> = { "post.step": postStep, "post.missed": postMissedJob, "post.hold": postHold, "post.tidy": postTidy, "account.sync": canWait(accountSync), "account.bye": accountBye, "swipe.look": canWait(swipeLook), "board.look": canWait(boardLook), "hook.send": hookSend, "push.send": pushSend, "file.remove": fileRemove, daily };
 const HOLD = 12 * 60_000, AT_ONCE = 5, TRIES = 6, BACK = [20_000, 90_000, 5 * 60_000, 20 * 60_000, 3_600_000];
 /** Taking something back that is about to go out comes first, then posts: a slow reading of numbers must never make one late. */
 const ORDER = "CASE kind WHEN 'post.hold' THEN 0 WHEN 'post.tidy' THEN 0 WHEN 'post.step' THEN 0 WHEN 'push.send' THEN 1 WHEN 'post.missed' THEN 1 WHEN 'hook.send' THEN 2 WHEN 'account.sync' THEN 4 ELSE 3 END, runAt";

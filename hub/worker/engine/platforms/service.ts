@@ -402,6 +402,8 @@ export const service: Adapter = {
     return s.over ? again(g, l, s) : s.id ? look(g, l, s) : s.asked && !s.gone ? find(g, l, s) : start(g, l, s);
   },
   maybeLive: (step) => mayBeLive(step as Way), tidy,
+  /** The real sign-in is kept over there, and every account there counts on its bill. The service waits an hour before it really forgets it. */
+  async bye(e, a, login) { const l = await line(e), id = typeof login.accountId === "string" ? login.accountId : ""; if (!l) throw new Plain(NO_KEY); if (!id) return; const r = await ask(l, "DELETE", `/accounts/${encodeURIComponent(id)}`); if (!r.ok && r.status !== 404) throw speak(r, a); },
   /** 8 calls at the most. All of them are free. */
   numbers: read,
 };
