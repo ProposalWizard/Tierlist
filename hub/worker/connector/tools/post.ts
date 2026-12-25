@@ -7,7 +7,7 @@ import type * as T from "../../../shared/types";
 import type { Words } from "../../../shared/words";
 import { BRIEF, called, either, line, list, oops, part, parts, place, places, quote, tool, VIDEO, type Desk } from "./kit";
 import { readWords, zSaid } from "./make";
-import { pickAccounts, readLink, readPast, readWhen, theVersion, theVideo, type Picked } from "./pick";
+import { ownTime, pickAccounts, readLink, readPast, readWhen, theVersion, theVideo, type Picked } from "./pick";
 import { askYes, live, outLine, postFull, postLine } from "./show";
 
 const big = (s: string) => s[0]!.toUpperCase() + s.slice(1);
@@ -46,12 +46,12 @@ export const preparePost = tool({
     video: z.string().describe(VIDEO), day: zDay, time: zTime, accounts: zAccounts.describe("Names, platforms (\"tiktok\"), groups (\"main\") or \"all\""), words: zWords, version: z.string().optional().describe("Its number"), note: z.string().optional().describe("For whoever says yes"), again: z.boolean().optional().describe("Only if they want it on an account twice"),
   }),
   run: (d, a) => {
-    const v = theVideo(d, a.video), r = a.version ? theVersion(v, d.ask("video.get", { id: v.id }).versions, a.version) : null, when = readWhen(d, a), picked = a.accounts?.length ? pickAccounts(d, a.accounts, v.kind) : null; if (picked && !picked.accounts.length) throw oops("bad", `None of those accounts can take a ${v.kind}. ${leftOut(picked).join(" ")}`.trim());
+    const v = theVideo(d, a.video), r = a.version ? theVersion(v, d.ask("video.get", { id: v.id }).versions, a.version) : null, when = readWhen(d, a, ownTime(d, v)), picked = a.accounts?.length ? pickAccounts(d, a.accounts, v.kind) : null; if (picked && !picked.accounts.length) throw oops("bad", `None of those accounts can take a ${v.kind}. ${leftOut(picked).join(" ")}`.trim());
     const drafts = a.again ? [] : d.ask("posts.list", { videoId: v.id, states: ["draft"], limit: 20 }).filter((p) => !picked || live(p).some((t) => picked.accounts.some((x) => x.id === t.accountId)));
     if (drafts.length) throw oops("clash", `${called(v)} has a post waiting for a yes already, so this one was not made. Change that one with change_post:\n${drafts.map((p) => `- ${postLine(d, p)}`).join("\n")}`);
     const w = sort(d, v, a.words ?? []); keep(d, v, w.all, w.own);
     const p = d.ask("post.prepare", { videoId: v.id, ...(r ? { versionId: r.id } : {}), ...(when?.when ?? {}), ...(picked ? { accounts: picked.accounts.map((x) => ({ accountId: x.id })) } : {}), ...(a.note?.trim() ? { note: a.note.trim() } : {}), ...(a.again ? { repeatOk: true } : {}) }), off = w.own.filter((o) => !live(p).some((t) => t.accountId === o.a.id));
-    return parts("Ready, and waiting for a yes.", postFull(d, p), [...leftOut(picked), off.length ? `The words for ${places(off.map((o) => o.a))} are kept with the video, but ${off.length === 1 ? "it is" : "they are"} not in this post.` : ""].filter(Boolean).join(" "), askYes(d, p) + passOn(d));
+    return parts("Ready, and waiting for a yes.", postFull(d, p), [!when || when.now ? "" : !a.day?.trim() && when.when.day !== d.today ? `No day was given, so it is on the day the video is planned for: ${d.day(when.when.day!)}.` : !a.time?.trim() ? `No time was given, so it is at the time the video is planned for: ${when.when.time}.` : "", ...leftOut(picked), off.length ? `The words for ${places(off.map((o) => o.a))} are kept with the video, but ${off.length === 1 ? "it is" : "they are"} not in this post.` : ""].filter(Boolean).join(" "), askYes(d, p) + passOn(d));
   },
 });
 /** For a chat that may pass on its person's yes. */
@@ -74,7 +74,7 @@ export const changePost = tool({
     }
     if (a.words?.length) { const w = sort(d, v, a.words), gone = w.own.filter((o) => !live(p).some((t) => t.accountId === o.a.id)); if (gone.length) throw oops("bad", `${places(gone.map((o) => o.a))} ${gone.length === 1 ? "is" : "are"} not in this post. Add ${gone.length === 1 ? "it" : "them"} with add first.`); p = reword(d, v, p, w, notes); did.push("its words changed"); }
     if (a.note !== undefined) { d.ask("post.note", { id: p.id, note: a.note.trim() || null }); did.push("its note changed"); }
-    const when = readWhen(d, a), bad = live(p).filter((t) => t.state === "failed");
+    const when = readWhen(d, a, ownTime(d, v, p)), bad = live(p).filter((t) => t.state === "failed");
     if (a.retry && !when) { if (!bad.length) throw oops("bad", "Nothing in this post has failed."); try { p = d.ask("post.retry", { targetId: bad[0]!.id, all: true }); } catch (e) { throw e instanceof Error && e.message ? oops("no", `${e.message} ${d.yes} can do it here: ${d.url(`video/${v.id}?tab=post`)}`) : e; } did.push(`it is trying ${places(bad.map((t) => t.account))} again`); }
     else if (when) { p = d.ask("post.move", { id: p.id, ...when.when }); did.push(p.at ? `it goes out ${d.when(p.at)}` : "it goes out as soon as somebody says yes"); }
     if (!did.length) throw oops("bad", "Say what to change."); p = d.ask("post.get", { id: p.id }); const again = was === "approved" && p.state === "draft";
@@ -103,7 +103,7 @@ export const approve = tool({
     if (!p && !d.may("version.approve")) throw oops("no", `Nothing was approved. This chat can only pass on a yes to a post. ${d.yes} can say yes to the version here: ${page}`); if (!a.said.trim()) throw oops("bad", "Pass on the person's own words, so the yes is on record.");
     const how = `with ${line(d.who.name, 40)}'s words ${quote(a.said, 200)}`; if (!p) { d.ask("version.approve", { id: r!.id, said: a.said.trim() }); return `Version ${r!.n} of ${called(v)} is approved, ${how}. It is now the one that gets posted. Next: prepare_post.`; }
     if (a.seen?.trim() !== p.print) throw oops("clash", `Nothing was approved. ${a.seen?.trim() ? "This post changed after it was shown." : "A yes only counts for what the person saw."} Show them this, and when they say yes to it, use approve with its yes code as seen:\n\n${postFull(d, p)}`);
-    const when = readWhen(d, a), done = d.ask("post.approve", { id: p.id, said: a.said.trim(), seen: p.print, ...(a.again ? { repeatOk: true } : {}), ...(when?.now ? { now: true as const } : (when?.when ?? {})) }), hand = live(done).filter((t) => t.account.how === "hand" && t.state !== "done");
+    const when = readWhen(d, a, ownTime(d, p.at == null ? d.ask("video.find", { q: v.id }).video! : { planDate: null, planTime: null }, p)), done = d.ask("post.approve", { id: p.id, said: a.said.trim(), seen: p.print, ...(a.again ? { repeatOk: true } : {}), ...(when?.now ? { now: true as const } : (when?.when ?? {})) }), hand = live(done).filter((t) => t.account.how === "hand" && t.state !== "done");
     return parts(`Yes recorded, ${how}. ${done.at && done.at > d.now + 60_000 ? `It goes out ${d.when(done.at)}, London time` : "It is going out now"}:\n${postLine(d, done)}`, hand.length > 0 && `${places(hand.map((t) => t.account))} can't post by ${hand.length === 1 ? "itself" : "themselves"}: a person posts it there at that time, then use mark_posted.${done.files[0] ? ` The file: ${done.files[0].download}` : ""}`, `In the hub: ${page}`);
   },
 });

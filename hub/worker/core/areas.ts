@@ -9,6 +9,7 @@ import { fileRules } from "./files";
 import { Ctx, guard, oops, readArgs, type Actor, type Area, type Def, type Outside } from "./kit";
 import { noteRules } from "./notes";
 import { postRules } from "./posts";
+import { pushRules } from "./push";
 import { resultRules } from "./results";
 import { MIGRATIONS } from "./schema";
 import { askRules, partnerRules, settingRules } from "./settings";
@@ -19,7 +20,7 @@ import { firstLists, videoRules } from "./videos";
 import { wordRules } from "./words";
 import type { EventRow } from "../../shared/types";
 
-export const RULES = { ...videoRules, ...fileRules, ...postRules, ...wordRules, ...docRules, ...findRules, ...boardRules, ...swipeRules, ...noteRules, ...accountRules, ...settingRules, ...partnerRules, ...askRules, ...resultRules, ...usageRules, ...chatRules };
+export const RULES = { ...videoRules, ...fileRules, ...postRules, ...wordRules, ...docRules, ...findRules, ...boardRules, ...swipeRules, ...noteRules, ...accountRules, ...settingRules, ...partnerRules, ...askRules, ...resultRules, ...usageRules, ...chatRules, ...pushRules };
 export type Rules = typeof RULES;
 export type RuleName = keyof Rules;
 export type QueryName = { [K in RuleName]: Rules[K]["type"] extends "query" ? K : never }[RuleName];
@@ -61,7 +62,7 @@ export function within<R>(db: Db, who: Actor, out: Outside, fn: (c: Ctx) => R): 
   const c = new Ctx(db, who, out), result = db.tx(() => { const r = fn(c); sendOn(c); return r; }); return { result, type: "action", changed: [...c.changed], events: c.events, personal: c.personal };
 }
 /** Things people hear about on their phone. */
-export const PHONE = new Set(["hand_due", "post_failed", "post_missed", "post_back", "account_lost", "hit", "nothing_today", "allowance"]);
+export const PHONE = new Set(["hand_due", "post_failed", "post_unsure", "post_missed", "post_back", "account_lost", "hit", "nothing_today", "allowance"]);
 /** Passes what happened on to Slack, other services and phones, as jobs, so a slow service never holds anyone up. */
 function sendOn(c: Ctx) {
   if (!c.events.length) return;
