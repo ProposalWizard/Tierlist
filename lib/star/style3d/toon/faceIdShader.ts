@@ -36,6 +36,8 @@ uniform vec4 uFiBrowA; // height, thickness, arch, tilt
 uniform vec4 uFiBrowB; // length, gap, taper, peak
 uniform vec4 uFiMouth; // half width, upper lip, lower lip, lip tone
 uniform float uFiGrey;
+uniform float uFiFringe; // how far out his bare forehead is under a modelled fringe (0: no fringe): what stands off it is hair
+uniform float uFiSoft; // 1 a woman: no shade round her mouth, softer hollows
 uniform vec4 uFiMarks; // freckles, age, blush, mole (0/1)
 uniform vec4 uFiMole;  // mole x, mole y, mouth dy, brow density
 uniform vec4 uFiBeard; // cheeks, chin, moustache, density
@@ -84,6 +86,10 @@ export const FI_CANVAS = /* glsl */ `
   // sideburn, a dark square with skin all round it. It goes; a beard of his own is joined up again below)
   float fiBurn = step(1.5, uFiLm3.z) * step(fiEarF - 0.012, r.z) * (1.0 - smoothstep(fiEyeY - 0.012, fiEyeY + 0.012, r.y));
   float fiKill = head * max(max(fiBrowBand * step(fiZc - 0.02, r.z), fiBurn), fiLowFace * step(fiZb - 0.075, r.z));
+  // (a fringe's strands stand 6 mm or more off the forehead: hair to their tips. They were painted skin below the brow
+  // band's top, a row of skin-coloured shards hanging over his eyes)
+  float fiProud = step(0.001, uFiFringe) * head * smoothstep(0.006, 0.0085, r.z - uFiFringe + 4.0 * fiX * fiX) * smoothstep(fiBrowY - 0.012, fiBrowY - 0.006, r.y) * step(fiAx, 0.06);
+  fiKill *= 1.0 - fiProud;
   float fiWasHair = hairM * fiKill;
   hairM *= 1.0 - fiKill;
   // a bald or shaved head (people presets): the whole scalp is skin like his face. Taken out of the mask here, before
@@ -145,10 +151,10 @@ export const FI_CANVAS = /* glsl */ `
     float cover = 1.0 - smoothstep(0.1, 0.65, uHairCut.x) * side_ * (1.0 - smoothstep(fiBrowY + 0.02, fiBrowY + 0.085, r.y));
     // (down the front of the ear a trace stays, so the fade runs into the beard instead of stopping short of it)
     float burn_ = smoothstep(1.0, 1.1, ta_) * (1.0 - smoothstep(fiBrowY + 0.004, fiBrowY + 0.03, r.y));
-    cover *= 1.0 - fadeS * (1.0 - smoothstep(fiEyeY + 0.004, fiBrowY + 0.088, r.y + 0.006 * hb)) * mix(0.97, 0.45, burn_);
+    cover *= 1.0 - fadeS * (1.0 - smoothstep(fiEyeY + 0.004, fiBrowY + 0.088, r.y + 0.006 * hb)) * mix(0.7, 0.42, burn_);
     // the temple itself: the painted block's corner cut back to one curve, from the corner of the forehead down to the
     // sideburn, its edge soft and broken
-    { float tA_ = mix(1.02, 0.6, smoothstep(fiBrowY + 0.004, fiBrowY + 0.076, r.y)) + 0.05 * hb;
+    { float tA_ = mix(0.96, 0.52, smoothstep(fiBrowY + 0.004, fiBrowY + 0.076, r.y)) + 0.05 * hb;
       cover *= mix(1.0, smoothstep(tA_ - 0.07, tA_ + 0.13, ta_), step(1.5, uFiLm3.z) * (1.0 - smoothstep(fiBrowY + 0.062, fiBrowY + 0.074, r.y)) * (1.0 - smoothstep(0.1, 0.5, g))); }
     cover *= 1.0 - fadeT * (1.0 - smoothstep(fiEyeY + 0.0, fiBrowY + 0.05, r.y + 0.008 * hb)) * 0.6;
     float full_ = smoothstep(mix(0.3, 0.05, g), mix(0.72, 0.32, g), e_) * cover;
@@ -158,6 +164,7 @@ export const FI_CANVAS = /* glsl */ `
     // a fringe's loose strands, painted on the forehead under it, are hair, not lines on the skin
     hairM = max(hairM, 0.92 * smoothstep(0.3, 0.6, clamp((lS - dot(c, fiYh)) / (lS - lH), 0.0, 1.0)) * smoothstep(0.02, 0.12, dP) * (1.0 - smoothstep(0.35, 0.65, ta_)) * smoothstep(fiBrowY + 0.016, fiBrowY + 0.026, r.y));
     hairM *= 1.0 - fiKill * step(uFiLm3.z, 1.5) * step(r.y, fiEyeY + 0.006);
+    hairM = max(hairM, 0.97 * fiProud);
     kit *= 1.0 - hairM * head;
     // the shade the hair throws on the skin just under it
     fiShadeH = smoothstep(0.03, 0.5, clamp((lS - dot(texture2D(map, vMapUv, 3.2).rgb, fiYh)) / (lS - lH), 0.0, 1.0)) * where * (1.0 - hairM);
@@ -202,7 +209,7 @@ export const FI_DRAW = /* glsl */ `
     float warm_ = max(0.85 * ear_ * step(0.06, ax_), fiFront * max(0.95 * fiBell(fiX, 0.017) * fiBell(r.y - (fiNoseY + 0.002), 0.016), 0.6 * fiBell(ax_ - 0.052, 0.024) * fiBell(r.y - (fiEyeY - 0.044), 0.021)));
     col = mix(col, col * vec3(1.1, 0.86, 0.82), sk_ * warm_);
     float jaw_ = fiFront * smoothstep(fiMouthY - 0.004, fiMouthY - 0.03, r.y) + 0.5 * fiFront * smoothstep(0.055, 0.085, ax_) * smoothstep(fiEyeY, fiEyeY - 0.03, r.y);
-    col = mix(col, col * vec3(0.93, 0.955, 0.985), sk_ * min(jaw_, 1.0) * 0.8);
+    col = mix(col, col * vec3(0.93, 0.955, 0.985), sk_ * min(jaw_, 1.0) * 0.8 * (1.0 - uFiSoft));
     col *= 1.0 - 0.34 * fiShadeH * sk_;
     float neck_ = smoothstep(uFiBeard3.y + 0.004, uFiBeard3.y - 0.022, r.y - max(0.0, 0.03 - max(r.z - uFiBeard3.x, 0.0)) * 0.6) * step(uKit2.x - 0.05, r.y) * step(ax_, 0.1);
     float coll_ = 1.0 - smoothstep(0.0, 0.03, abs(r.y - uKit2.x - 0.004));
@@ -210,7 +217,7 @@ export const FI_DRAW = /* glsl */ `
     // the neck's two muscles, from behind the ear down to the pit of the throat: shade in front of each, light along it
     float nt_ = clamp((r.y - uKit2.x) / max(uFiBeard3.y + 0.02 - uKit2.x, 0.01), 0.0, 1.0), na_ = atan(ax_, max(r.z - uFiBeard3.x + 0.03, 1e-4));
     float nm_ = na_ - mix(0.16, 1.45, nt_);
-    col *= 1.0 + tnSkin * step(uKit2.x - 0.02, r.y) * (1.0 - smoothstep(uFiBeard3.y - 0.02, uFiBeard3.y + 0.01, r.y)) * (0.09 * fiBell(nm_ - 0.1, 0.12) - 0.2 * fiBell(nm_ + 0.12, 0.13)) * smoothstep(0.0, 0.12, nt_);
+    col *= 1.0 + tnSkin * step(uKit2.x - 0.02, r.y) * (1.0 - smoothstep(uFiBeard3.y - 0.02, uFiBeard3.y + 0.01, r.y)) * (0.09 * fiBell(nm_ - 0.1, 0.12) - 0.2 * fiBell(nm_ + 0.12, 0.13)) * smoothstep(0.0, 0.12, nt_) * (1.0 - 0.8 * uFiSoft);
   }
   // grey comes at the temples first, in single hairs
   if (uFiGrey > 0.01 && r.y > fiEyeY - 0.03) {
@@ -225,7 +232,9 @@ export const FI_DRAW = /* glsl */ `
     // ── the skin's own marks and shade ──
     col = mix(col, col * vec3(1.1, 0.87, 0.85), uFiMarks.z * fiBell(fiAx - 0.05, 0.024) * fiBell(r.y - (fiEyeY - 0.045), 0.02) * fiSk);
     // the face's own form, so the even skin is not flat: darker under the jaw and brow, a touch darker round to the sides
-    col *= fiWarm(1.0 - fiSk * (0.48 * smoothstep(0.1, 0.7, -vRestN.y) + 0.12 * (1.0 - smoothstep(0.1, 0.7, vRestN.z))));
+    // (not on the lip and round the mouth: a shade there read as a moustache)
+    float round_ = fiBell(fiX, fiMw0 * 1.5) * smoothstep(uFiBeard3.y + 0.004, uFiBeard3.y + 0.014, r.y) * (1.0 - smoothstep(fiNoseY - 0.006, fiNoseY - 0.001, r.y));
+    col *= fiWarm(1.0 - fiSk * (mix(0.48, 0.26, uFiSoft) * (1.0 - min(1.0, round_ * 1.5) * mix(0.75, 1.0, uFiSoft)) * smoothstep(0.1, 0.7, -vRestN.y) + 0.12 * (1.0 - smoothstep(0.1, 0.7, vRestN.z))));
     {
       // the toon light kept working across the face (the head's own painted shading did this before it was
       // evened out): a soft-edged shade on the side of the nose, the cheek and the jaw away from the light,
@@ -234,7 +243,7 @@ export const FI_DRAW = /* glsl */ `
       float side = 1.0 - smoothstep(0.02, 0.2, dot(fn, normalize(vec3(0.5, 0.42, 0.76))));
       float hollow = fiBell(fiAx - 0.058, 0.02) * fiBell(r.y - (fiMouthY + 0.024), 0.02);
       float temple = fiBell(fiAx - 0.07, 0.018) * fiBell(r.y - (fiEyeY + 0.004), 0.022);
-      col *= fiWarm(1.0 - fiSk * (1.0 - 0.62 * clamp(-uFiMarks.y, 0.0, 1.0)) * (0.24 * side + 0.18 * hollow + 0.12 * temple));
+      col *= fiWarm(1.0 - fiSk * (1.0 - 0.62 * clamp(-uFiMarks.y, 0.0, 1.0)) * (mix(0.24, 0.12, uFiSoft) * side * (1.0 - round_) * (1.0 - 0.6 * fiBell(fiAx, 0.05) * fiBell(r.y - fiMouthY, 0.03)) + 0.13 * hollow * (1.0 - uFiSoft) + 0.12 * temple));
       // and a little light on the cheekbones, the nose's ridge and the chin
       float hi = fiBell(fiAx - 0.047, 0.016) * fiBell(r.y - (fiEyeY - 0.03), 0.011) + 0.8 * fiBell(fiX, 0.006) * smoothstep(fiNoseY - 0.004, fiNoseY + 0.006, r.y) * (1.0 - smoothstep(fiEyeY - 0.02, fiEyeY - 0.004, r.y));
       col *= 1.0 + 0.09 * fiSk * hi;
@@ -275,12 +284,12 @@ export const FI_DRAW = /* glsl */ `
       // the cheek below its bone and the skin under the eye lose their fill: two soft shades that read from across a room
       float hol = fiBell(fiAx - 0.041, 0.018) * fiBell(r.y - mix(fiNoseY, fiMouthY, 0.4), 0.02);
       float bag = fiBell(fiAx - uFiLm1.y, uFiEye.x * 0.75) * fiBell(r.y - (uFiLm1.z - uFiEye.z - 0.0065), 0.0026);
-      col *= fiWarm(1.0 - (0.15 * hol + 0.44 * bag) * uFiMarks.y * fiSk);
+      col *= fiWarm(1.0 - (0.15 * hol * (1.0 - uFiSoft) + 0.44 * bag) * uFiMarks.y * fiSk);
       // crow's feet: three short lines fanning out from the eye's outer corner
       vec2 cf = vec2(abs(fiX) - uFiLm1.y - uFiEye.x * 0.98, r.y - uFiLm1.z);
       float cl_ = length(cf), ca = atan(cf.y, max(cf.x, 1e-4)), cw = abs(fract(ca / 0.42 + 0.5) - 0.5) * 0.42 * cl_;
       float crow = (1.0 - smoothstep(0.0003, 0.0011, cw)) * step(abs(ca), 0.72) * step(0.0, cf.x) * smoothstep(0.003, 0.006, cl_) * (1.0 - smoothstep(0.009, 0.014, cl_));
-      col *= fiWarm(1.0 - 0.55 * crow * smoothstep(0.2, 0.7, uFiMarks.y) * fiSk * fiDet);
+      col *= fiWarm(1.0 - 0.72 * crow * smoothstep(0.05, 0.4, uFiMarks.y) * fiSk * max(fiDet, 0.45));
       float fh = 0.0;
       for (int k = 0; k < 2; k++) {
         float fy = fiBrowY + 0.026 + float(k) * 0.013 - 0.004 * (fiX / 0.05) * (fiX / 0.05);
@@ -301,7 +310,7 @@ export const FI_DRAW = /* glsl */ `
       // its edge wanders in soft tufts (more on a longer beard); stubble has no edge to wander
       float ed = (fiNoise(hp / 0.0055) - 0.5) * mix(0.0015, 0.0045, full);
       float mwb = fiMw0 + 0.0085;                              // a moustache and a goatee reach a little past the mouth's corners
-      float eG = mix(0.009, 0.003, full);                      // how soft an edge is: stubble fades, a beard has an edge
+      float eG = mix(0.014, 0.003, full);                      // how soft an edge is: stubble fades, a beard has an edge
       float offNeck = smoothstep(fiNoseZ - 0.1, fiNoseZ - 0.075, r.z + (fiAx * fiAx) * 9.0);    // the neck's front is well behind the chin
       // the cheeks and jaw: under a cheek line that runs from the sideburn, dips, and meets the moustache's end (beardShell.ts cheekLine)
       float yCheek = mix(fiMouthY + 0.002, fiMouthY + 0.026, uFiBeard2.x) - 0.016 * uFiBeard2.y;    // (a chin strap: a low line, hugging the jaw)
@@ -327,6 +336,8 @@ export const FI_DRAW = /* glsl */ `
       float chin = inG * (1.0 - smoothstep(chinTop - eG, chinTop + eG * 0.4, r.y + ed * 0.4)) * under;
       float join = inG * smoothstep(fiMw0 - 0.003, fiMw0 + 0.003, fiAx) * (1.0 - smoothstep(botM - 0.001, botM + 0.003, r.y)) * under;
       float D = max(max(cheek * uFiBeard.x, chin * uFiBeard.y), max(mo * uFiBeard.z, join * min(uFiBeard.y, uFiBeard.z)));
+      // stubble has no gap at the mouth's corners and no straight top on the chin: it runs round into the moustache
+      D = max(D, (1.0 - full) * 0.62 * min(uFiBeard.y, uFiBeard.z) * fiBell(fiAx - fiMw0 - 0.004, 0.012) * fiBell(r.y - fiMouthY - 0.002, 0.013));
       if (D > 0.003) {
         // stubble is a shadow in the skin, strongest on the chin and jaw, fading up the cheek; fine hairs close up,
         // one even soft tint from far. (A painted beard: shaded as the toon hair is.)
@@ -334,8 +345,10 @@ export const FI_DRAW = /* glsl */ `
         float hairy = strokes * fiDet;
         float Dh = clamp(D + hairy * 0.9 * D * (1.0 - D) * 2.0, 0.0, 1.0);
         float halo = smoothstep(0.03, 0.5, D), core = smoothstep(0.42, 0.9, Dh);
-        float aStub = dens * (0.6 * halo + 0.28 * smoothstep(0.5, 1.0, D)) * (1.0 + 0.2 * hairy);
+        float aStub = dens * (0.45 * D + 0.3 * halo * D + 0.13 * smoothstep(0.5, 1.0, D)) * (1.0 + 0.45 * hairy);     // (as soft as its own edge: a halo round it made a box over the lip)
         float aFull = dens * (0.26 * halo + 0.72 * core);
+        // (a boy's first few: single hairs, never a shadow)
+        aStub *= mix(1.0, 1.6 * smoothstep(0.22, 0.42, strokes) * fiDet, 1.0 - smoothstep(0.3, 0.46, dens));
         float alpha = mix(aStub, aFull, full);
         vec3 fn = normalize(vRestN);
         float lit = smoothstep(0.3, 0.52, dot(fn, normalize(vec3(0.3, 0.72, 0.62))));
@@ -372,13 +385,16 @@ export const FI_DRAW = /* glsl */ `
       float across = hp.x + (r.y - fiMouthY) * mix(0.3 * smoothstep(0.1, 0.5, bw), 1.1 * smoothstep(0.0, 0.012, fiAx), onLip);
       float strand = fiNoise(vec2(across / mix(0.0011, 0.0016, lon), hp.y / 0.0075)) - 0.5;
       float tuft = fiNoise(vec2(across / 0.0052, hp.y / 0.012)) - 0.5;
-      float e = bd + tuft * 0.0034 + strand * 0.0046 * fiDet;
+      float short_ = 1.0 - smoothstep(0.5, 0.95, uFiBeard3.z);     // a month or so on: still short, the skin shows through it
+      float e = bd + tuft * mix(0.0052, 0.0024, short_) + strand * 0.0085 * max(fiDet, 0.4) - 0.0015 * short_;
       // up the cheek it thins out over a centimetre: single hairs, stubble, skin; round the jaw and lip it stays thick
       float ck_ = smoothstep(0.17, 0.32, bw) * smoothstep(fiMouthY - 0.014, fiMouthY + 0.004, r.y) * mix(1.0, 0.45, smoothstep(0.72, 0.9, bw));
       float thin_ = ck_ * (1.0 - smoothstep(0.001, 0.012, bd));
       e += thin_ * (strand * 0.016 * max(fiDet, 0.35) + tuft * 0.01 - 0.0035);
+      thin_ = max(thin_, short_ * (0.35 + 0.65 * ck_) * (1.0 - smoothstep(0.004, 0.02, bd)));
       float hairA = smoothstep(-0.0010 - fiAA - 0.0022 * thin_, 0.0011 + fiAA + 0.0022 * thin_, e) * vBeard.y;
-      col = mix(col, col * 0.45 + uHairK * 0.3, 0.7 * ck_ * (1.0 - hairA) * smoothstep(-0.002, 0.005, bd));
+      hairA *= 1.0 - short_ * clamp(0.16 + 0.5 * ck_ + 0.25 * (1.0 - smoothstep(0.0, 0.012, bd)) - 0.7 * strand * fiDet, 0.0, 0.75);
+      col = mix(col, col * 0.45 + uHairK * 0.3, 0.7 * max(ck_, short_) * (1.0 - hairA) * smoothstep(-0.002, 0.005, bd));
       col *= 1.0 - 0.24 * (1.0 - hairA) * smoothstep(-0.0032, 0.0, bd);
       vec3 fn = normalize(vRestN);
       float lit = smoothstep(0.24, 0.5, dot(fn, normalize(vec3(0.3, 0.72, 0.62))));
@@ -416,7 +432,7 @@ export const FI_DRAW = /* glsl */ `
       col *= 1.0 - (0.05 + 0.36 * uFiEye3.y) * sock * fiSk;
       // THE EYE SITS IN SHADE (the lead, 25 Dec 2026): under the brow, deepest by the nose, thinning out over the lower lid
       float brow_ = uFiBrowA.x;
-      float deep = fiBell(q.x + w * 0.35, w * 1.15) * smoothstep(-uFiEye.z - 0.007, 0.001, q.y) * (1.0 - smoothstep(brow_ - 0.006, brow_ + 0.001, q.y));
+      float deep = fiBell(q.x + w * 0.35, w * 1.15) * smoothstep(-uFiEye.z - 0.007, 0.001, q.y) * (1.0 - smoothstep(brow_ - 0.011, brow_ + 0.001, q.y)) * smoothstep(0.006, 0.026, fiAx);     // (not across the nose: there it was a band from eye to eye)
       col = mix(col, col * vec3(0.56, 0.47, 0.46), min(deep * 1.1, 1.0) * fiSk);
       float inEye = 0.0;
       if (abs(t) < 1.35) {
@@ -507,7 +523,7 @@ export const FI_DRAW = /* glsl */ `
         float bh = clamp(0.5 + 0.5 * (bb - ba) / 0.2, 0.0, 1.0);
         float bend = mix(bb, ba, bh) - 0.2 * bh * (1.0 - bh);        // 0 by the nose, 1 at the bend, 0 at the tail's tip
         float yb = uFiBrowA.x + uFiBrowA.w * (bt - 0.5) + uFiBrowA.z * (1.25 * bend - 0.35) - (0.0012 + 0.3 * uFiBrowA.z) * smoothstep(pk, 1.0, bt)
-          + up * 0.0075 + sad * (0.008 * inner - 0.0025 * bt) - ang * (0.0085 * inner - 0.002 * bt) - ang * 0.0015;
+          + up * 0.0092 + sad * (0.0105 * inner - 0.0035 * bt) - ang * (0.0105 * inner - 0.0035 * bt) - ang * 0.0018;
         // half its thickness: nearly even up to the bend, then away to the point
         float bth = 1.08 * uFiBrowA.y * mix(0.88, 1.0, smoothstep(0.0, 0.3, bt)) * mix(1.0, 0.34 * (1.0 - uFiBrowB.z) + 0.04, smoothstep(pk - 0.14, 1.0, bt));
         float dy = qb.y - yb;
@@ -526,7 +542,7 @@ export const FI_DRAW = /* glsl */ `
         // a few lighter hairs inside it, and a thinner brow lets a little skin through
         vec3 bc = uFiBrowC * (1.0 + 0.55 * fiDet * step(0.7, sh_) * sf + 0.25 * smoothstep(0.0, bth, dy));
         brow *= mix(1.0, clamp(uFiMole.w, 0.0, 1.0), 0.5) * mix(0.86, 1.0, smoothstep(0.0, 0.25, bt));
-        col = mix(col, bc, brow * (1.0 - inEye) * fiFront);
+        col = mix(col, bc, brow * (1.0 - inEye) * fiFront * (1.0 - fiProud));
       }
     }
     tfEyesK = max(tfEyesK, fiEyeK);
@@ -537,14 +553,14 @@ export const FI_DRAW = /* glsl */ `
 
     // ── the mouth ──
     // (never wider than from the middle of one eye to the middle of the other)
-    float mw = min(fiMw0, uFiLm1.y * 0.9) * (1.0 + 0.16 * uFiExC.z + 0.1 * max(uFiExC.x, 0.0) - 0.12 * uFiExD.y);
+    float mw = min(fiMw0, uFiLm1.y * 0.9) * (1.0 + 0.16 * uFiExC.z + 0.1 * max(uFiExC.x, 0.0) - 0.12 * uFiExD.y - 0.26 * min(uFiExC.y, 1.0) * clamp(1.0 - uFiExC.z - 1.4 * max(uFiExC.x, 0.0), 0.0, 1.0));     // (an open mouth that neither smiles nor strains is round)
     float mu = fiX / mw;
     if (abs(mu) < 1.4 && abs(r.y - fiMouthY) < 0.035) {
       // a smile on one side: a smirk; the mouth's own set at rest, gone as an expression comes on
-      float sm_ = uFiExC.x + uFiExC.w * mu + uFiEye4.w * (1.0 - min(1.0, 1.6 * abs(uFiExC.x))) * (1.0 - uFiExD.y);
+      float sm_ = uFiExC.x + uFiExC.w * mu + uFiEye4.w * (1.0 - min(1.0, 1.6 * abs(uFiExC.x))) * (1.0 - uFiExD.y) * (1.0 - min(1.0, 1.5 * uFiExC.y + uFiExB.z + uFiExB.y));
       float ku = sqrt(max(0.0, 1.0 - mu * mu));
       float y0 = fiMouthY + sm_ * mw * 0.34 * mu * mu - sm_ * 0.0015;
-      float gap = uFiExC.y * 0.0155 * pow(ku, 0.6);
+      float gap = uFiExC.y * 0.0185 * pow(ku, 0.6);
       float bow = 1.0 - 0.22 * exp(-(mu * mu) / 0.03);
       // how strongly his lips are coloured says how soft they are drawn too: a man's faint lips have no edge at all
       float soft = 1.0 - smoothstep(0.55, 0.9, uFiMouth.w);
@@ -573,7 +589,7 @@ export const FI_DRAW = /* glsl */ `
       col = mix(col, lipL, lower);
       vec3 mc = vec3(0.07, 0.016, 0.02);
       float th_ = min(0.003 + uFiExD.x * 0.004, gap * 0.45 + uFiExD.x * 0.004);
-      float teeth = smoothstep(0.15, 0.3, uFiExC.y + uFiExD.x) * (1.0 - smoothstep(th_ - fiAA, th_ + fiAA, -v)) * (1.0 - smoothstep(0.7, 0.9, abs(mu)));
+      float teeth = mix(0.25, 1.0, clamp(1.5 * max(uFiExC.x, 0.0) + uFiExC.z + 2.0 * uFiExD.x, 0.0, 1.0)) * smoothstep(0.15, 0.3, uFiExC.y + uFiExD.x) * (1.0 - smoothstep(th_ - fiAA, th_ + fiAA, -v)) * (1.0 - smoothstep(0.7, 0.9, abs(mu)));
       mc = mix(mc, vec3(0.86, 0.83, 0.78), teeth);
       col = mix(col, mc, inside);
       // the line between the lips: the skin's own deep shade, not a red one, soft and running out past the corners
@@ -597,12 +613,15 @@ export const FI_HAIR = /* glsl */ `
     float fine = fiNoise(st) - 0.5, lock = fiNoise(lk) - 0.5;
     float curl = fiNoise(vec2(r.x + r.z, r.y - r.x) / 0.0028) + 0.6 * fiNoise(vec2(r.x - r.z, r.y + r.z) / 0.005) - 0.8;
     float fl = clamp(dot(c, vec3(0.2126, 0.7152, 0.0722)) / uHairL, 0.45, 1.75);     // the file's own strands
-    float str = mix(1.0 + (0.34 * fine + 0.3 * lock) * mix(0.4, 1.0, fiDet), 1.0 + 0.5 * curl * mix(0.35, 1.0, fiDet), cl) * mix(1.0, fl, 0.5 * smoothstep(0.75, 1.0, hairM));
+    float str = mix(1.0 + (0.34 * fine + 0.3 * lock) * mix(0.4, 1.0, fiDet), 1.0 + 0.8 * curl * mix(0.35, 1.0, fiDet), cl) * mix(1.0, fl, 0.5 * smoothstep(0.75, 1.0, hairM));
     float ny = vRestN.y;
     float band = smoothstep(0.22, 0.44, ny + 0.16 * lock) * (1.0 - smoothstep(0.56, 0.82, ny + 0.16 * lock)) * mix(1.0, 0.35, cl) * uShade.z;
     vec3 hb_ = uHairK * mix(0.6, 1.02, smoothstep(-0.1, 0.65, ny)) * str;
     hb_ = hb_ * (1.0 + 0.75 * band * (0.75 + fine)) + (uHairK * 0.4 + vec3(0.026, 0.024, 0.024)) * band * (0.5 + 0.7 * fine + 0.3);
-    col = mix(col, min(hb_, vec3(1.0)), hairM);
+    // clipped sides are short hair with skin showing through, more of it the lower they go, not a painted swimming cap
+    float thin_ = step(1.5, uFiLm3.z) * (1.0 - smoothstep(0.05, 0.45, uFiHair.x)) * (1.0 - smoothstep(uFiLm1.z - 0.01, uFiLm1.w + 0.085, r.y)) * (1.0 - smoothstep(0.35, 0.7, uHairCut.x));
+    float grain_ = mix(0.5, clamp(0.5 + 1.5 * mix(fine + 0.5 * lock, curl, cl), 0.0, 1.0), fiDet);
+    col = mix(col, min(hb_, vec3(1.0)), hairM * (1.0 - 0.62 * thin_ * (1.15 - grain_)));
   } else {
     float sheen = smoothstep(0.25, 0.4, vRestN.y) * (1.0 - smoothstep(0.62, 0.78, vRestN.y));
     vec3 flat_ = uHairK * mix(0.85, 1.0, smoothstep(0.0, 0.6, vRestN.y));

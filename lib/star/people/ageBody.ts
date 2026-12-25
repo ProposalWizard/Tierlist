@@ -12,7 +12,7 @@ import type { AgeBody } from "./age";
 
 /** `fixedHeight`: a man of the match, whose height never changes (RUL-3D-006). */
 type Aged = Person3D & { ageBody?: AgeBody; fixedHeight?: boolean; slimU?: { value: THREE.Vector4[] } };
-const NONE: AgeBody = { w: 1, h: 1, d: 1, belly: 0, neck: 0, slim: 0, shoulder: 0 };
+const NONE: AgeBody = { w: 1, h: 1, d: 1, belly: 0, neck: 0, slim: 0, shoulder: 0, stoop: 0 };
 
 /** The arms and thighs of this mesh (his body, his clothes, their ink) follow his age. */
 export function slimLimbs(p: Person3D, mat: THREE.Material): void {
@@ -45,6 +45,7 @@ export function setAgeBody(p: Person3D, body: AgeBody | null): void {
   if (Head) {
     Head.scale.set((Head.scale.x * was.w) / q.w, (Head.scale.y * was.h) / q.h, (Head.scale.z * was.d) / q.d);
     Head.position.multiplyScalar((1 + q.neck) / (1 + was.neck));
+    Head.position.z += (0.024 * (q.stoop - was.stoop)) / p.unit;
     p.rest.get(Head)?.[0].copy(Head.position);
   }
   if (low && high) {

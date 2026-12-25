@@ -54,7 +54,7 @@ export const PEOPLE: Record<string, Who> = {
   },
   marv: {
     role: "teammate", man: { heritage: "white", texture: "curly", head: "h8", build: "c3", skin: 1, hair: "ginger", cut: "clean", hairMesh: "curlyTop", age: 19 },
-    face: { freckles: 1, mouthW: 1.12, eyeShape: "round", iris: "#4c84bc", blush: 0.6, beardStyle: "none", beardCheek: 0, beardChin: 0, beardMous: 0, beardDensity: 0 },
+    face: { freckles: 1, mouthW: 1.02, mouthDy: 0, eyeShape: "round", iris: "#4c84bc", blush: 0.6, shape: { chinLen: 0.003, faceLen: -0.001, chinW: 0.06, chinZ: 0.004, full: 0.001, lips: 0 }, beardStyle: "none", beardCheek: 0, beardChin: 0, beardMous: 0, beardDensity: 0 },
     wear: (s) => {
       if (redLion(s)) return kit("redlion", 9);
       if (s.place === "rec") return kit("feathers", 9);
@@ -79,7 +79,7 @@ export const PEOPLE: Record<string, Who> = {
     wear: () => ({ cloth: "tee", colours: { top: "#1b1c20", trousers: "#1b1c20", shoes: "#e9e7e1" } }),
   },
   cass: {
-    role: "family", woman: "sister", opts: { age: 26, heritage: "white", outfit: "hoodie" }, hair: "highPony", colour: "#9c4a22", face: { freckles: 0.9, iris: "#4c84bc" },
+    role: "family", woman: "sister", opts: { age: 26, heritage: "white", outfit: "hoodie" }, hair: "highPony", colour: "#865036", face: { freckles: 0.9, iris: "#4c84bc" },
     wear: () => ({ cloth: "hoodie", colours: { top: "#4f5c3c", trousers: "#22314f", shoes: "#2a2c31" }, on: [{ kind: "coat", color: "#4f5c3c", hood: true, zipped: true, trim: "#c2a57a", long: 0.2 }, { kind: "lanyard", color: "#3f7fb0" }] }),
   },
   len: {

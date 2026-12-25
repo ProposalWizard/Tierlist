@@ -113,12 +113,13 @@ export function addToonFace(T: Three, p: Person3D): ToonFaceRig | null {
       // mouth opens further, and the brows and the corners stay out of a scowl. Every other look is untouched
       const g = f.gape;
       const smile = Math.min(Math.max(1, f.smile), f.smile + g * 0.45);
-      inf[0] = Math.min(1, pos(f.smile) * 0.3 + f.cheek * 0.35);
-      inf[1] = pos(-smile) * 0.25;
-      inf[2] = open * 0.7 + g * 0.7;
-      inf[3] = f.browUp * 0.25;
-      inf[4] = Math.max(f.browAngry, f.browSad * 0.25) * 0.3;
-      inf[5] = 0;
+      // (25 Dec 2026: the skin moved at a third of its shapes, so a drawn smile sat on a still face)
+      inf[0] = Math.min(1, pos(f.smile) * 0.6 + f.cheek * 0.5);
+      inf[1] = Math.min(1, pos(-smile) * 0.65);
+      inf[2] = open * 0.95 + g * 0.7;
+      inf[3] = f.browUp * 0.6;
+      inf[4] = Math.max(f.browAngry, f.browSad * 0.25) * 0.7;
+      inf[5] = 0.5 * f.press * (1 - Math.min(1, state.talk));
       u.uTfOn.value.set(1, Math.min(1, Math.max(0, state.blink)), open, f.wide);
       u.uFiExA.value.set(f.lid, Math.min(1, f.lidLow + f.cheek * 0.2), state.gaze[0], state.gaze[1]);
       u.uFiExB.value.set(Math.max(f.browUp, Math.min(f.browUp + g * 0.9, 0)), f.browSad, g ? Math.min(f.browAngry, 1 - 0.5 * g) : f.browAngry, f.browAsym ?? 0);
