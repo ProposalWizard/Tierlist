@@ -119,7 +119,9 @@ export interface Level extends Leg {
   then?: NextLeg[];
   mood?: Mood;
   /** After the last kick the ball flies on along these points and the next world opens. */
-  leaves?: { path: P3[]; secs: number };
+  /** The first time you come here the camera starts from this view, to show you where you are, and flies in. */
+  opens?: { cam: Cam; via?: P3[]; secs: number };
+  leaves?: { path: P3[]; secs: number; /** the ball stays in this toy, and the toy goes along the path */ on?: string };
 }
 
 /** One kick, as the thumb gave it. */

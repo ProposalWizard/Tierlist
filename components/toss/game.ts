@@ -113,6 +113,7 @@ export class Toss {
   private toLevel(i: number) {
     const l = LEVELS[i]; this.lay(l); this.lastKick = null; this.guide.last(null); this.fade = 0; this.sound.evening(true); const first = !this.snap.save.met.includes(l.id), save = { ...this.snap.save, at: l.id, met: first ? [...this.snap.save.met, l.id] : this.snap.save.met }; keep(save);
     this.set({ at: "play", i, flying: false, words: first, counts: this.count(), best: starsOf(save, l.id), got: NONE, fresh: NONE, shown: 0, sx: 0, sy: 0, teach: i === 0 && !save.pulled, save, leg: 0 });
+    if (l.opens && first && !this.calm) { const o = l.opens, b = baseShot(l), s = this.spot(); this.trip = { t: 0, secs: o.secs, shot: { at: new T.Vector3(...o.cam.at), look: new T.Vector3(...o.cam.look), fov: o.cam.fov, sharp: b.sharp }, way: new T.CatmullRomCurve3([new T.Vector3(...o.cam.at), ...(o.via ?? []).map((p) => new T.Vector3(...p)), b.at.clone()], false, "centripetal"), ball: { ...s }, q: SPOT_Q.clone() }; this.since = -o.secs; }
   }
   /** The way through all the worlds, standing in this one. */
   map(set: SetId = this.snap.world) { this.there(set, () => this.toMap()); }
@@ -181,14 +182,20 @@ export class Toss {
     this.raf = requestAnimationFrame(this.tick); if (this.snap.at === "load" || (this.snap.at === "map" && this.away)) { /* between worlds: the new toys are out, but the ball is still in the old one */ this.was = now; return; } if (!this.gov.shouldDraw(now)) return; const dt = Math.min(0.05, Math.max(0, (now - this.was) / 1000)); this.was = now; this.gov.frame(now); this.wall += dt; this.fade = Math.min(1, this.fade + dt / 0.22); this.step(dt);
   };
   /** A world's last kick does not stop at its target: it flies on towards the next world, and you go with it. */
-  private out: { t: number; secs: number; from: number; way: T.CatmullRomCurve3; shot: Shot; now: Shot; ball: T.Vector3 } | null = null;
+  private out: { t: number; secs: number; from: number; way: T.CatmullRomCurve3; shot: Shot; now: Shot; ball: T.Vector3; /** what it rides away on: which toy, and where on it the ball sits */ on?: { i: number; at: V } } | null = null;
   private leave(f: Flight, shot: Shot) {
-    const L = this.whole.leaves!, p = f.at(this.play); this.out = { t: 0, secs: this.calm ? 1.2 : L.secs, from: this.play, way: new T.CatmullRomCurve3([new T.Vector3(p.x, p.y, p.z), ...L.path.map((q) => new T.Vector3(...q))], false, "centripetal"), shot: { ...shot, at: shot.at.clone(), look: shot.look.clone() }, now: shot, ball: new T.Vector3(p.x, p.y, p.z) }; this.set({ gone: true }); this.sound.play("whoosh", 0.7, 0.62); this.sound.play("cheer", 0.3, 1.02, 0, 0.5);
+    const L = this.whole.leaves!, p = f.at(this.play), i = L.on ? this.stage.views.findIndex((v) => v.id === L.on) : -1, on = i < 0 ? undefined : { i, at: this.stage.views[i].local(this.mix[i], p) }, a = on ? { x: this.mix[i][0], y: this.mix[i][1], z: this.mix[i][2] } : p; this.out = { on, t: 0, secs: this.calm ? 1.2 : L.secs, from: this.play, way: new T.CatmullRomCurve3([new T.Vector3(a.x, a.y, a.z), ...L.path.map((q) => new T.Vector3(...q))], false, "centripetal"), shot: { ...shot, at: shot.at.clone(), look: shot.look.clone() }, now: shot, ball: new T.Vector3(p.x, p.y, p.z) }; this.set({ gone: true }); this.sound.play("whoosh", 0.7, 0.62); this.sound.play("cheer", 0.3, 1.02, 0, 0.5);
   }
   /** Behind the ball and a little above, falling back as it goes: it ends as a speck over the next world. */
   private leaving(dt: number): Shot {
-    const o = this.out!; o.t += dt; const u = Math.min(1, o.t / o.secs), go = u * (0.45 + 0.55 * u), len = o.way.getLength(); o.way.getPointAt(Math.min(1, go), o.ball); const c = Math.min(0.88, go), e = smooth(Math.min(1, o.t / (o.secs * 0.55))), drift = Math.max(0, o.t - o.secs) * 0.08, tail = o.way.getPointAt(Math.max(0, c - (2.6 + 1.6 * u) / len)), at = tail.clone(); at.y += 0.7 + 0.9 * u + drift; at.x += 0.35;
+    const o = this.out!; o.t += dt; const u = Math.min(1, o.t / o.secs), go = u * (0.45 + 0.55 * u), len = o.way.getLength(); o.way.getPointAt(Math.min(1, go), o.ball); if (o.on) return this.riding(u); const c = Math.min(0.88, go), e = smooth(Math.min(1, o.t / (o.secs * 0.55))), drift = Math.max(0, o.t - o.secs) * 0.08, tail = o.way.getPointAt(Math.max(0, c - (2.6 + 1.6 * u) / len)), at = tail.clone(); at.y += 0.7 + 0.9 * u + drift; at.x += 0.35;
     const end = o.way.getPointAt(1), look = o.ball.clone().lerp(end.setY(at.y - 2.5), smooth(Math.max(0, u - 0.3) / 0.7) * 0.8); return (o.now = { at: o.shot.at.clone().lerp(at, e), look: o.shot.look.clone().lerp(look, smooth(Math.min(1, o.t / (o.secs * 0.2)))), fov: o.shot.fov + (62 - o.shot.fov) * e, sharp: [1, 60, 90] });
+  }
+  /** Out of town on the train: down beside it first, then the camera lets it go and rises until you can see where it is heading. */
+  private riding(u: number): Shot {
+    const o = this.out!, { i, at: d } = o.on!, v = this.stage.views[i], pose = this.mix[i]; pose[0] = o.ball.x; pose[1] = o.ball.y; pose[2] = o.ball.z; const b = v.place(pose, d); o.ball.set(b.x, b.y, b.z);
+    const e = smooth(Math.min(1, o.t / (o.secs * 0.42))), up = smooth(Math.max(0, u - 0.45) / 0.55) + Math.max(0, o.t - o.secs) * 0.03, at = new T.Vector3(b.x + 5.5 + 17 * up, b.y + 2.3 + 15 * up, b.z + 5.2 + 5 * up), look = new T.Vector3(b.x - 3 - 14 * up, b.y + 0.3 + 2 * up, b.z - 1.5 - 9 * up);
+    return (o.now = { at: o.shot.at.clone().lerp(at, e), look: o.shot.look.clone().lerp(look, smooth(Math.min(1, o.t / (o.secs * 0.22)))), fov: o.shot.fov + (62 - o.shot.fov) * e, sharp: [1, 90, 160] });
   }
   private step(dt: number) {
     const at = this.snap.at, f = this.flight; let shot: Shot, bt = dt;
