@@ -15,7 +15,7 @@ export default function WetTuesday() {
   useEffect(() => { if (!ready || at === "raid") return; let raf = 0, t0 = performance.now(); view.current!.shot = "menu"; view.current!.stand({ shirt: MINE[0], trim: MINE[1] }); view.current!.snap = true; const f = (t: number) => { raf = requestAnimationFrame(f); view.current?.frame(Math.min(0.1, (t - t0) / 1000), null); t0 = t; }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, [ready, at]);
   const go = () => { snd.current.wake(); setN(n + 1); setAt("raid"); };
   return <div className="wt"><div className="wt-in"><canvas ref={cv} />
-    {ready && at === "title" && <><div className="wt-shade" /><div className="wt-title"><h1>Wet Tuesday</h1><p>Away at {c.name}</p><button className="wt-b" onClick={go}><span>Kick off</span></button></div></>}
+    {ready && at === "title" && <><div className="wt-shade" /><div className="wt-title"><small>Knowitball</small><h1>Stadium <i>Royale</i></h1><p>Away at {c.name}</p><button className="wt-b" onClick={go}><span>Kick off</span></button></div></>}
     {at === "raid" && <Raid key={n} view={view.current!} sound={snd.current} club={c.name} setup={{ seed: (Math.random() * 1e9) | 0, ground: c.ground, five: FIVE, lv: [1, c.lv] }} onEnd={(r) => { setRes(r); setAt("end"); }} onQuit={() => setAt("title")} />}
     {at === "end" && res && (() => { const w = endWords(res.goals, res.story); return <><div className="wt-shade" /><div className="wt-title wt-end"><h1 style={{ fontSize: 56 }}>{w.head}</h1><p>{w.line}</p>{w.tip && <p>{w.tip}</p>}<button className="wt-b" onClick={go}><span>Again</span></button></div></>; })()}
   </div></div>;
