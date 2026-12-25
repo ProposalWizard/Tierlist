@@ -1,17 +1,20 @@
 /** Beyond the fence: the nine worlds still to come, as evening turns to night. Drawn, so it costs no download. */
 import type { ReactNode } from "react";
+import type { SetId } from "../../lib/toss/types";
+import { WORLDS } from "../../lib/toss/worlds";
+import { ART } from "./worlds";
 
-const W = 390, STEP = 172, TOP = 210, N = 9, H = TOP + STEP * N + 190;
+const W = 390, STEP = 172, TOP = 210;
 /** Each is drawn standing on y = 0, going up to about -120; `lit` are the lamps and windows. */
 interface Far { d: string; line?: string; lit?: [number, number, number, number][]; more?: ReactNode }
 const terrace = (x: number, n: number, w: number, h: number) => { let d = ""; for (let i = 0; i < n; i++) { const a = x + i * w; d += `M${a} 0V${-h}L${a + w / 2} ${-h - 24}L${a + w} ${-h}V0ZM${a + w * 0.72} ${-h}V${-h - 32}h9V${-h}Z`; } return d; };
 /** One of the row of dummies you bend free kicks round. */
 const dummy = (x: number) => `M${x - 9}-6 ${x - 11}-44Q${x - 11}-56 ${x - 4}-58Q${x - 8}-72 ${x}-73Q${x + 8}-72 ${x + 4}-58Q${x + 11}-56 ${x + 11}-44L${x + 9}-6Z`;
 const FAR: Far[] = [
-  // The Street: a terrace, a lamp post
-  { d: `${terrace(150, 4, 62, 58)}M112 0V-104q0-10 12-10h12v4h-12q-7 0-7 7V0Z`, lit: [[164, -46, 13, 17], [226, -46, 13, 17], [312, -22, 12, 15], [350, -46, 13, 17], [128, -110, 12, 4]] },
   // Playground: swings, a slide, a climbing dome
   { d: "M0 0V-10H390V0Z", line: "M196-10 212-92M228-10 212-92M212-92H296M280-10 296-92M312-10 296-92M234-92V-38M250-92V-38M232-37h20M330-10V-78h16M346-78c4 30 18 60 40 68M330-60h16M330-44h16M330-28h16M268-92V-44M282-92V-50M267-43h17M128-10a34 34 0 0 1 68 0M162-44V-10M137-32c14 10 36 10 50 0M145-40 179-10M179-40 145-10" },
+  // The Street: a terrace, a lamp post
+  { d: `${terrace(150, 4, 62, 58)}M112 0V-104q0-10 12-10h12v4h-12q-7 0-7 7V0Z`, lit: [[164, -46, 13, 17], [226, -46, 13, 17], [312, -22, 12, 15], [350, -46, 13, 17], [128, -110, 12, 4]] },
   // Rooftops: chimneys, aerials, a water tank
   { d: "M118 0V-52H170V-74H176V-52H214V-88H262V-104H270V-88H282V-104H290V-88H306V-44H338V-66L364-84 390-66V0ZM222-88V-110H252V-88Z", line: "M140-52V-96M130-90H152M133-82H149M350-76V-112M338-106H362M342-98H358", lit: [[228, -68, 9, 12], [246, -68, 9, 12], [264, -44, 9, 12], [350, -52, 9, 11], [134, -36, 9, 12]] },
   // The Pier: a big wheel, a hall on legs
@@ -32,10 +35,11 @@ const mix = (a: number[], b: number[], k: number) => `rgb(${a.map((x, i) => Math
 const tone = (i: number) => (i < 4 ? mix([62, 40, 26], [38, 30, 44], i / 4) : mix([38, 30, 44], [15, 18, 33], (i - 4) / 4));
 const DOTS = Array.from({ length: 46 }, (_, i) => [(i * 137.5) % W, ((i * i * 53.3) % 760) + 6, 0.5 + ((i * 7) % 5) * 0.16]);
 
-export function Beyond({ names }: { names: string[] }) {
-  const base = (i: number) => TOP + STEP * (N - i) - 20;
-  return <div className="mw-far" aria-hidden>
-    <svg viewBox={`0 0 ${W} ${H}`}>
+/** `skip`: how many worlds after the garden are real already and need no shape. */
+export function Beyond({ skip, go }: { skip: number; go: (w: SetId) => void }) {
+  const N = FAR.length - skip, H = TOP + STEP * N + 190, base = (i: number) => TOP + STEP * (N - (i - skip)) - 20, far = FAR.map((f, i) => ({ f, i })).slice(skip);
+  return <div className="mw-far">
+    <svg viewBox={`0 0 ${W} ${H}`} aria-hidden>
       <defs>
         <linearGradient id="mwsky" x2="0" y2="1"><stop offset="0" stopColor="#0b1024" /><stop offset=".3" stopColor="#1d2140" /><stop offset=".52" stopColor="#54395a" /><stop offset=".7" stopColor="#a65f4b" /><stop offset=".84" stopColor="#d99a5b" /><stop offset=".925" stopColor="#c99a62" /><stop offset="1" stopColor="#b98f5c" stopOpacity="0" /></linearGradient>
         <radialGradient id="mwlamp"><stop offset="0" stopColor="#fff2cc" stopOpacity=".75" /><stop offset=".3" stopColor="#ffdf9e" stopOpacity=".22" /><stop offset="1" stopColor="#ffd890" stopOpacity="0" /></radialGradient>
@@ -43,12 +47,12 @@ export function Beyond({ names }: { names: string[] }) {
       </defs>
       <rect width={W} height={H} fill="url(#mwsky)" />
       {DOTS.map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} fill="#fff" opacity={0.7 * (1 - y / 800)} />)}
-      {FAR.map((f, i) => ({ f, i })).reverse().map(({ f, i }) => <g key={i} transform={`translate(0 ${base(i)})`} fill={tone(i)}>
-        {i === 8 && [70, 131, 259, 321].map((x) => <circle key={x} cx={x} cy="-124" r="86" fill="url(#mwlamp)" />)}{i === 6 && <circle cx="349" cy="-114" r="60" fill="url(#mwlamp)" />}{i === 0 && <circle cx="134" cy="-108" r="44" fill="url(#mwlamp)" />}
+      {[...far].reverse().map(({ f, i }) => <g key={i} transform={`translate(0 ${base(i)})`} fill={tone(i)}>
+        {i === 8 && [70, 131, 259, 321].map((x) => <circle key={x} cx={x} cy="-124" r="86" fill="url(#mwlamp)" />)}{i === 6 && <circle cx="349" cy="-114" r="60" fill="url(#mwlamp)" />}{i === 1 && <circle cx="134" cy="-108" r="44" fill="url(#mwlamp)" />}
         <path d={f.d} fillRule={i === 4 ? "evenodd" : "nonzero"} />{f.line && <path d={f.line} fill="none" stroke={tone(i)} strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />}<rect y="-1" width={W} height="96" fill={`url(#mwf${i})`} />
         {f.lit?.map(([x, y, w, h], k) => <rect key={k} x={x} y={y} width={w} height={h} fill={i > 5 ? "#fff6dc" : "#ffcf7d"} opacity=".92" />)}{f.more}
       </g>)}
     </svg>
-    {names.map((n, i) => <b key={n} style={{ top: `${((base(i) + 12) / H) * 100}%` }}>{n}</b>)}
+    {far.map(({ i }) => { const w = WORLDS[i + 1], style = { top: `${((base(i) + 12) / H) * 100}%` }; return w.levels.length && ART[w.id] ? <button key={w.id} style={style} onClick={() => go(w.id)}>{w.name}</button> : <b key={w.id} style={style}>{w.name}</b>; })}
   </div>;
 }

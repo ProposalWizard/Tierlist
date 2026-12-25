@@ -1,0 +1,59 @@
+/* Live share: the pill on every page and the panel (components/admin/live/).
+ * The pill is the recorder's own (recorder.css). The panel uses the admin
+ * tokens (--ash-*), so every Look paints it. */
+.lv-dock {
+  position: fixed; left: 16px; right: 16px; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 2147483000;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 420px; margin: 0 auto; pointer-events: none;
+}
+.lv-dock[data-up] { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 54px); }
+.lv-dock > * { pointer-events: auto; }
+.lv-pill { position: static; transform: none; }
+.lv-see { display: block; max-width: min(52vw, 240px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lv-tap { min-height: 44px; padding: 10px 20px; border: 0; border-radius: 999px; background: #ffc24a; color: #1a1300; font: 800 15px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; box-shadow: 0 8px 28px rgba(0, 0, 0, .45); cursor: pointer; }
+.lv .lv-tap { align-self: flex-start; box-shadow: none; }
+.lv-say {
+  position: relative; display: flex; flex-direction: column; gap: 8px; width: 100%; padding: 12px 14px; border-radius: 14px;
+  background: #121614; color: #f4f7f5; border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 8px 28px rgba(0, 0, 0, .45);
+  font: 500 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.lv-say p { margin: 0; padding-right: 26px; }
+.lv-say img { display: block; width: 100%; max-height: 240px; object-fit: contain; border-radius: 8px; background: #000; }
+.lv-say button { position: absolute; right: 6px; bottom: 6px; width: 32px; height: 32px; border: 0; border-radius: 8px; background: none; color: #c9d2cd; font-size: 14px; cursor: pointer; }
+
+.lv { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+.lv-top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.lv-ic { width: 40px; height: 40px; flex: 0 0 auto; border-radius: 12px; display: grid; place-items: center; background: var(--ash-panel2); color: var(--ash-ink); }
+.lv-what { flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lv-what b { font-size: 17px; font-weight: 800; color: var(--ash-ink); }
+.lv-what span { font-size: 14px; line-height: 1.4; color: var(--ash-ink2); }
+.lv-what .lv-on { color: var(--ash-red); font-weight: 700; font-variant-numeric: tabular-nums; }
+.lv-start { font-size: 15px; padding: 11px 18px; }
+.lv-stop { background: var(--ash-ink); color: var(--ash-bg); font-size: 15px; padding: 11px 18px; }
+.lv-set { display: flex; align-items: center; gap: 6px 18px; flex-wrap: wrap; }
+.lv-set .ash-toggle { padding: 0; font-size: 14px; }
+.lv-set select { font: inherit; font-size: 14px; padding: 7px 10px; border-radius: 9px; border: 1px solid var(--ash-line2); background: var(--ash-panel2); color: var(--ash-ink); min-width: 0; max-width: 240px; }
+.lv-set label { display: inline-flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; min-width: 0; font-size: 14px; font-weight: 600; color: var(--ash-ink2); }
+.lv-chat { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; padding: 12px; border-radius: 12px; border: 1px solid var(--ash-line2); background: var(--ash-panel2); }
+.lv-chat p { margin: 0; flex: 1 1 220px; min-width: 0; font-size: 14.5px; color: var(--ash-ink); }
+.lv-chat small { display: block; font-size: 13px; color: var(--ash-ink2); }
+.lv-say2 { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ash-ink); }
+.lv-say2 span { color: var(--ash-ink2); font-size: 13px; }
+.lv-err { margin: 0; color: var(--ash-red); font-size: 14px; font-weight: 700; }
+.lv-hint { margin: 0; color: var(--ash-ink2); font-size: 13.5px; }
+.lv-hear { margin: 0; color: var(--ash-ink2); font-style: italic; font-size: 14px; }
+.lv-jobs { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.lv-jobs li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; font-size: 14.5px; color: var(--ash-ink); }
+.lv-jobs li > span { font-size: 13px; font-weight: 700; color: var(--ash-ink2); white-space: nowrap; }
+.lv-jobs li[data-s="done"] > span, .lv-jobs li[data-s="live"] > span { color: var(--ash-accent); }
+.lv-jobs li[data-s="problem"] > span { color: var(--ash-red); }
+.lv-jobs li p { margin: 0; grid-column: 1 / -1; font-size: 13.5px; color: var(--ash-ink2); }
+.lv-jobs li a { grid-column: 1 / -1; }
+.lv-jobs li img { display: block; max-width: 100%; max-height: 260px; border-radius: 10px; border: 1px solid var(--ash-line); }
+.lv-type { display: flex; gap: 8px; }
+.lv-type input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--ash-line2); background: var(--ash-panel2); color: var(--ash-ink); font-size: 15px; }
+.lv-lines { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--ash-ink); }
+.lv-lines span { color: var(--ash-ink2); margin-right: 6px; font-variant-numeric: tabular-nums; }
+.lv-more { font-size: 14px; color: var(--ash-ink2); }
+.lv-more summary { cursor: pointer; font-weight: 700; }
+.lv-more ul { margin: 8px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; }
+@media (max-width: 560px) { .lv-jobs li { grid-template-columns: minmax(0, 1fr); } }

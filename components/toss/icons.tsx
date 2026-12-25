@@ -1,9 +1,10 @@
 /** The dares, drawn: one line, one weight, readable at the size of a thumbnail. */
 import type { ReactNode } from "react";
 import type { StarIcon } from "../../lib/toss/types";
+import { ART } from "./worlds";
 
 const ball = (x: number, y: number, r = 2.6) => <circle cx={x} cy={y} r={r} fill="currentColor" stroke="none" />;
-const D: Record<StarIcon, ReactNode> = {
+export const D: Record<StarIcon, ReactNode> = Object.assign({}, ...Object.values(ART).map((a) => a?.icons ?? {}), {
   in: <><path d="M5.5 12.5 7 21h10l1.5-8.5" />{ball(12, 12.6)}<path d="M12 3v4.6M9.8 5.6 12 7.8l2.2-2.2" /></>,
   straight: <><path d="M3.5 19C6 7.5 14 3.5 19.5 15" />{ball(19.5, 17.5)}</>,
   clean: <><path d="M4 17.5a8 2.9 0 0 0 16 0M4 17.5a8 2.9 0 0 1 4.2-2.55M20 17.5a8 2.9 0 0 0-4.2-2.55" />{ball(12, 13.6)}<path d="M12 3.2v6" /></>,
@@ -25,7 +26,7 @@ const D: Record<StarIcon, ReactNode> = {
   bowl: <><path d="M3.500 12.500h17C20 18 16.500 20.500 12 20.500S4 18 3.500 12.500Z" /><circle cx="9" cy="8.500" r="1.700" /><circle cx="13.500" cy="6" r="2.200" /></>,
   house: <path d="M3 11 12 3.500 21 11M5.500 9v11.500h13V9M10 20.500v-6h4v6" />,
   untouched: <><path d="M8.600 5.600 5 8.200l1.800 2.700 1.600-1V20h7.200V9.900l1.600 1L19 8.200l-3.600-2.600c-1.600 2-5.200 2-6.800 0Z" /><path d="M3 21 21 3" /></>,
-};
+});
 export const Dare = ({ icon, size = 30 }: { icon: StarIcon; size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{D[icon]}</svg>;
 
 const STAR = "M12 1.900l3.100 6.500 7.100.9-5.200 4.900 1.300 7.100L12 17.800l-6.300 3.500L7 14.200 1.800 9.300l7.100-.9z";

@@ -13,7 +13,7 @@ import { AIR_DRAG, BALL_R, CURL_K, G, MIN_BOUNCE_VZ, STEP } from "../star/play3d
 import { SURF } from "./surfaces";
 import { type Collider, hit, pointVel, touch } from "./shapes";
 import { buildToys, type ToyBody } from "./toys";
-import { gardenGround, gardenParts } from "./sets/garden";
+import { SETS, type SetRules } from "./sets";
 import type { Ev, Kick, Level } from "./types";
 import { type V3, clamp, copy, cross, DEG, dot, lerp, v3 } from "./vec";
 
@@ -77,6 +77,10 @@ export class Sim {
   events: Ev[] = [];
   toys: ToyBody[];
   parts: Collider[];
+  private ground: SetRules["ground"];
+  /** The ball sits on something that moves, until it is kicked. */
+  readonly ride: ToyBody | null;
+  private seat = v3();
   /** The still set, found by a coarse grid. */
   private still: Collider[];
   private grid = new Map<number, Collider[]>();
@@ -94,11 +98,14 @@ export class Sim {
     const b = level.ball;
     this.ball = { p: v3(b[0], b[1] + BALL_R, b[2]), v: v3(), w: v3() };
     this.prev = { ...this.ball.p };
-    this.still = gardenParts();
+    const set = SETS[level.set]; if (!set) throw new Error(`level ${level.id}: no world called ${level.set}`); this.still = set.parts(); this.ground = set.ground;
     this.toys = buildToys(level);
     this.parts = this.toys.flatMap((t) => t.parts);
     this.target = this.toys.find((t) => t.id === level.target) ?? null;
     if (!this.target) throw new Error(`level ${level.id}: no target called ${level.target}`);
+    this.ride = level.on ? this.toys.find((t) => t.id === level.on) ?? null : null;
+    if (level.on && !this.ride?.deck) throw new Error(`level ${level.id}: nothing to ride called ${level.on}`);
+    if (this.ride) { const d = this.ride.deck!.p, p = this.ball.p; this.seat = v3(p.x - d.x, p.y - d.y, p.z - d.z); }
     for (const c of this.still) {
       const m = c.f.m, cx = c.f.p.x + m[0] * c.bc.x + m[1] * c.bc.y + m[2] * c.bc.z, cz = c.f.p.z + m[6] * c.bc.x + m[7] * c.bc.y + m[8] * c.bc.z;
       let hx = c.br, hz = c.br;
@@ -108,12 +115,15 @@ export class Sim {
     }
   }
 
-  tell(e: Ev) { this.events.push(e); }
+  tell(e: Ev) { this.events.push(e); for (const t of this.toys) t.hear?.(e, this); }
+  /** How far the ball's spot has ridden since the clock started, and how fast it is going. */
+  ridden(): { d: V3; v: V3 } { const p = this.ride?.deck; if (!p) return { d: v3(), v: v3() }; const b = this.level.ball; return { d: v3(p.p.x + this.seat.x - b[0], p.p.y + this.seat.y - b[1] - BALL_R, p.p.z + this.seat.z - b[2]), v: { ...p.v } }; }
   toy(id: string) { return this.toys.find((t) => t.id === id); }
 
   kick(k: Kick) {
     if (this.phase !== "ready") return;
     const s = strike(this.level, k);
+    if (this.ride) { const v = this.ride.deck!.v; s.v.x += v.x; s.v.y += v.y; s.v.z += v.z; }
     this.ball.v = s.v; this.ball.w = s.w; this.phase = "fly"; this.air = 0;
   }
 
@@ -127,7 +137,7 @@ export class Sim {
     if (this.phase === "fly") {
       const T = this.target!;
       if (T.holds(b)) { this.phase = "in"; this.inAt = this.air; this.tell({ e: "in", t: this.air, toy: T.id }); }
-      const f = gardenGround;
+      const f = this.ground;
       if (b.p.x < f.x0 || b.p.x > f.x1 || b.p.z < f.z0 || b.p.z > f.z1 || b.p.y < -1) { this.phase = "over"; this.tell({ e: "gone", t: this.air }); return; }
       this.rest = sp < 0.12 ? this.rest + STEP : 0;
       if (this.rest > 0.3 || this.air > MAX_T) this.phase = "over";
@@ -136,18 +146,18 @@ export class Sim {
 
   private sub() {
     for (const t of this.toys) t.step(H, this);
-    if (this.phase === "ready") return;
+    if (this.phase === "ready") { if (this.ride) { const d = this.ride.deck!.p, p = this.ball.p; p.x = d.x + this.seat.x; p.y = d.y + this.seat.y; p.z = d.z + this.seat.z; } return; }
     const b = this.ball;
     copy(this.prev, b.p);
     fly(b, H);
     for (const t of this.toys) t.ball?.(H, this);
     // the ground
-    if (b.p.y < BALL_R && b.p.y > -0.5) { const s = gardenGround.at(b.p.x, b.p.z); this.meet(BALL_R - b.p.y, 0, 1, 0, b.p.x, 0, b.p.z, s === "slab" ? "patio" : s === "soil" ? "bed" : "grass", "ground", s, null); }
+    if (b.p.y < BALL_R && b.p.y > -0.5) { const s = this.ground.at(b.p.x, b.p.z); this.meet(BALL_R - b.p.y, 0, 1, 0, b.p.x, 0, b.p.z, s === "slab" ? "patio" : s === "soil" ? "bed" : s, "ground", s, null); }
     const near = this.grid.get(Math.floor(b.p.x) * 512 + Math.floor(b.p.z));
     if (near) for (const c of near) if (touch(c, b.p, BALL_R)) this.meet(hit.d, hit.nx, hit.ny, hit.nz, hit.cx, hit.cy, hit.cz, c.toy, c.part, c.surf, c);
     for (const t of this.toys) { if (t.asleep) continue; for (const c of t.parts) if (touch(c, b.p, BALL_R)) this.meet(hit.d, hit.nx, hit.ny, hit.nz, hit.cx, hit.cy, hit.cz, c.toy, t.partOf ? t.partOf(c.part, b.p) : c.part, c.surf, c); }
     for (const t of this.toys) t.cross?.(this.prev, b.p, this);
-    if (this.phase === "in") this.stay();
+    if (this.phase === "in" && this.target!.keeps) this.stay();
   }
 
   /** In is in: what is inside takes the bounce out of the ball, so it never hops back out past the stars it has won. */
@@ -203,8 +213,8 @@ export class Sim {
 }
 
 /** The first part of the flight, for the aim dots: straight from the boot, never a bounce. */
-export function aimPath(l: Level, k: Kick, share: number, every = 0.045): V3[] {
-  const s = strike(l, k), b: Ball = { p: v3(l.ball[0], l.ball[1] + BALL_R, l.ball[2]), v: s.v, w: s.w }, out: V3[] = [];
+export function aimPath(l: Level, k: Kick, share: number, every = 0.045, ride?: { d: V3; v: V3 }): V3[] {
+  const s = strike(l, k), r = ride ?? { d: v3(), v: v3() }, b: Ball = { p: v3(l.ball[0] + r.d.x, l.ball[1] + BALL_R + r.d.y, l.ball[2] + r.d.z), v: v3(s.v.x + r.v.x, s.v.y + r.v.y, s.v.z + r.v.z), w: s.w }, out: V3[] = [];
   // how long until it is back at the height it started from
   const probe: Ball = { p: { ...b.p }, v: { ...b.v }, w: { ...b.w } };
   let T = 0;

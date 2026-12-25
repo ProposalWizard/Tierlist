@@ -146,7 +146,7 @@ def tube(bag, path, r, segs=8, M=I4, tex=(1.0, 1.0), tint=WHITE, caps=False, wob
             for j in range(segs): F.append((k, k + 1 + j, k + 2 + j) if sg > 0 else (k, k + 2 + j, k + 1 + j))
     bag.add(P, N, U, F, tint, M)
 
-def sheet(bag, o, du, dv, nu=1, nv=1, tex=(1.0, 1.0), at=(0, 0), tint=WHITE, holes=(), flip=False, uv=None):
+def sheet(bag, o, du, dv, nu=1, nv=1, tex=(1.0, 1.0), at=(0, 0), tint=WHITE, holes=(), flip=False, uv=None, M=None):
     """A flat sheet of quads from corner `o` along `du` and `dv`. `holes`: (u0, u1, v0, v1) in metres, left open."""
     o, du, dv = (np.asarray(x, float) for x in (o, du, dv)); lu, lv = np.linalg.norm(du), np.linalg.norm(dv); eu, ev = du / lu, dv / lv
     us = sorted(set([lu * i / nu for i in range(nu + 1)] + [h[k] for h in holes for k in (0, 1)])); vs = sorted(set([lv * i / nv for i in range(nv + 1)] + [h[k] for h in holes for k in (2, 3)]))
@@ -159,7 +159,7 @@ def sheet(bag, o, du, dv, nu=1, nv=1, tex=(1.0, 1.0), at=(0, 0), tint=WHITE, hol
             if any(h[0] < cu < h[1] and h[2] < cv < h[3] for h in holes): continue
             a = i * W + j; q = [(a, a + W, a + W + 1), (a, a + W + 1, a + 1)]; F += [t[::-1] for t in q] if flip else q
     used = np.unique(np.asarray(F)); rm = -np.ones(len(P), int); rm[used] = np.arange(len(used))
-    bag.add(np.asarray(P)[used], np.tile(n, (len(used), 1)), np.asarray(U)[used], rm[np.asarray(F)], tint)
+    bag.add(np.asarray(P)[used], np.tile(n, (len(used), 1)), np.asarray(U)[used], rm[np.asarray(F)], tint, M)
 
 def curve(pts, n=24):
     """A smooth line through points (Catmull-Rom)."""
@@ -220,12 +220,13 @@ class Glb:
     def mat(self, name):
         if name not in self.mats: self.mats[name] = len(self.j["materials"]); self.j["materials"].append({"name": name})
         return self.mats[name]
-    def mesh(self, name, mat, P, N, U, F, tint=None, light=None, at=None, extras=None):
+    def mesh(self, name, mat, P, N, U, F, tint=None, light=None, at=None, extras=None, lamp=None):
         A = {"POSITION": self.acc(P.astype(np.float32), "VEC3", 34962), "NORMAL": self.acc(N.astype(np.float32), "VEC3", 34962), "TEXCOORD_0": self.acc(np.round(np.clip(U / UVS, 0, 1) * 65535).astype(np.uint16), "VEC2", 34962, True)}
         if U.max() > UVS or U.min() < -1e-4: print("  texture places out of range in", name, U.min(), U.max())
         q = lambda c: np.round(np.clip(c, 0, 1) * 255).astype(np.uint8)
         if light is not None: A["COLOR_0"] = self.acc(q(light), "VEC4", 34962, True)
         if tint is not None: A["COLOR_1"] = self.acc(q(tint), "VEC4", 34962, True)
+        if lamp is not None: A["COLOR_2"] = self.acc(q(lamp), "VEC4", 34962, True)
         F = F.astype(np.uint32 if len(P) > 65535 else np.uint16).ravel()
         self.j["meshes"].append({"name": name, "primitives": [{"attributes": A, "indices": self.acc(F, "SCALAR", 34963), "material": self.mat(mat)}]})
         nd = {"name": name, "mesh": len(self.j["meshes"]) - 1}

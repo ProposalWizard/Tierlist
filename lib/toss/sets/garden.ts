@@ -6,11 +6,12 @@ import type { Ball, Sim } from "../sim";
 import { ToyBody } from "../toybody";
 import { axisMat, DEG, v3, yawMat, type V3 } from "../vec";
 import g from "./garden.json";
+import type { SetRules } from "./rules";
 
 export const GARDEN = g;
 const [LX0, LX1] = g.lawn.x, HZ = g.house.z, K = g.kitchen, OPEN = g.house.opening;
 
-export const gardenGround = {
+const ground = {
   x0: LX0 - 0.35, x1: LX1 + 0.35, z0: g.fence.back - 0.35, z1: HZ + g.house.wall + K.depth + 0.2,
   at(x: number, z: number): SurfaceId {
     if (z > g.patio.z[0]) return "slab";
@@ -24,7 +25,7 @@ const slab = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: nu
   collider(f, { k: "box", c: v3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), h: v3((x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2) }, toy, part, surf);
 
 let made: Collider[] | null = null;
-export function gardenParts(): Collider[] {
+function parts(): Collider[] {
   if (made) return made;
   const out: Collider[] = [], F = g.fence, H = g.house, W = H.window, D = H.door, S = g.shed, T = g.tree;
   // fences (a thick back so a full-power ball can never slip through)
@@ -94,4 +95,16 @@ export class KitchenWindow extends ToyBody {
     if (Math.hypot(p.x - this.at.x, p.z - this.at.z) < b.r && p.y < this.at.y + b.h + BALL_R * 0.6 && (v.x * v.x + v.y * v.y + v.z * v.z) / 2 < G * 0.2) { this.landed = true; s.tell({ e: "land", t: s.air, toy: "bowl" }); }
   }
 }
-export const windowToy = () => new KitchenWindow();
+
+const inside = (x: number, z: number, a: readonly number[], b: readonly number[], m: number) => x > a[0] - m && x < a[1] + m && z > b[0] - m && z < b[1] + m;
+export const GARDEN_RULES: SetRules = {
+  ground, parts, always: () => [new KitchenWindow()], posts: { tree: [g.tree.at[0], g.tree.at[1]] },
+  room(p) {
+    if (p.x < g.fence.left + 0.3 || p.x > g.fence.right - 0.3 || p.z < g.fence.back + 0.35 || p.z > HZ - 0.35 || p.y < 0.12) return false;
+    if (inside(p.x, p.z, g.shed.x, g.shed.z, 0.3) && p.y < 2.6) return false; if (Math.hypot(p.x - g.tree.at[0], p.z - g.tree.at[1]) < 0.55) return false;
+    for (const b of g.beds) if (inside(p.x, p.z, b.x, b.z, 0.12) && p.y < 1.1) return false;
+    for (const q of g.props) if (Math.hypot(p.x - q.at[0], p.z - q.at[2]) < 0.6 && p.y < 1.3) return false;
+    return true;
+  },
+  blocks: (x, y, z) => (inside(x, z, g.shed.x, g.shed.z, 0.04) && y < 2.05) || Math.hypot(x - g.tree.at[0], z - g.tree.at[1]) < 0.24,
+};

@@ -1,8 +1,9 @@
 /**
  * REAL GOALS (Leo, 18 Oct 2026) — the test page /star-real-goals-dev.
  *
- *   1. No StatsBomb data or code is left anywhere (its licence forbids a paid
- *      game; rebuilt on Wyscout's CC BY data, 19 Oct 2026).
+ *   1. No StatsBomb data or code is left anywhere: tests/star/noStatsbomb.mts,
+ *      a file of its own since 25 Dec 2026 (it reads every file and takes
+ *      seconds; the goals below take minutes and use only their own files).
  *   2. The level map: 5 stages of 10, easiest first, every featured goal in, stars unlock.
  *   3. Accuracy: the real spot is 100%, far off is near 0; the stars.
  *   4. Always scoreable as the real goal: every featured goal struck along its real
@@ -24,8 +25,7 @@
  *
  * Run: npx tsx tests/star/realGoals.mts
  */
-import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync } from "node:fs";
 import { loadGoals, aimAtReal, playStrike } from "./realGoals/harness.mts";
 import { measureBuildup } from "./realGoals/buildup.mts";
 import {
@@ -41,41 +41,6 @@ import {
 
 let failed = 0;
 const ok = (c: boolean, what: string) => { if (!c) { failed++; console.error(`  FAIL ${what}`); } else console.log(`  ✓ ${what}`); };
-
-// ── 1. No StatsBomb anywhere ──────────────────────────────────────────────
-console.log("\n1. NO STATSBOMB DATA OR CODE");
-{
-  const bad: string[] = [];
-  const walk = (d: string) => {
-    for (const f of readdirSync(d)) {
-      const p = join(d, f);
-      if (/statsbomb|kane-moments/i.test(f)) bad.push(p);
-      if (statSync(p).isDirectory()) { if (f !== "node_modules" && !f.startsWith(".")) walk(p); continue; }
-      if (!/\.(ts|tsx|mts|js|mjs|py|json)$/.test(f)) continue;
-      const src = readFileSync(p, "utf8");
-      if (/statsbombShots|data\/statsbomb|statsbomb\/open-data|statsbomb-shots|kane-moments\.json/.test(src) && !p.endsWith("realGoals.mts")) bad.push(p);
-    }
-  };
-  for (const d of ["app", "components", "lib", "public", "data", "scripts", "tools"]) walk(d);
-  ok(bad.length === 0, `no StatsBomb file, import or data path left${bad.length ? ` (found: ${bad.join(", ")})` : ""}`);
-
-  // Sim rebuild piece 1 (21 Oct 2026): no number may be sourced to it either.
-  // No source line in the game, its tests, its scripts or its patch notes may
-  // name it (the old 360 tables too). History lives in SESSION_LOG.md,
-  // data/opendata/LICENCES.md, the brain and the dated plans under docs/.
-  const named: string[] = [];
-  const word = /stats\s*bomb|\bsb[- ]?360\b/i;
-  const scan = (d: string) => {
-    for (const f of readdirSync(d)) {
-      const p = join(d, f);
-      if (statSync(p).isDirectory()) { if (f !== "node_modules" && !f.startsWith(".") && p !== join("scripts", "brain")) scan(p); continue; }
-      if (!/\.(ts|tsx|mts|js|mjs|py|json|html|md)$/.test(f) || p.endsWith("realGoals.mts")) continue;
-      readFileSync(p, "utf8").split("\n").forEach((line, i) => { if (word.test(line)) named.push(`${p}:${i + 1}`); });
-    }
-  };
-  for (const d of ["app", "components", "lib", "tests", "scripts", "tools", "patch-notes", "data/realmoments"]) scan(d);
-  ok(named.length === 0, `no line in the game, tests, scripts or patch notes is sourced to it${named.length ? ` (found: ${named.slice(0, 8).join(", ")}${named.length > 8 ? ", …" : ""})` : ""}`);
-}
 
 const goals = loadGoals();
 ok(goals.length === 232, `232 real goals (World Cup 2018 + Euro 2016, not penalties) joined with their facts (${goals.length})`);

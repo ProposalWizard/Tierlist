@@ -3,19 +3,22 @@
  * pictures and lines here (lib/liveShare.ts explains the whole idea).
  *
  *   POST (form): code, state (JSON), frame (a JPEG, when the screen changed),
- *                lines (JSON, when someone spoke). Writes live/<code>/…
- *                and deletes the picture that fell out of the last 200.
+ *                lines (JSON, when someone spoke), drop (JSON, old picture
+ *                numbers that can go). Writes live/<code>/… Answers with
+ *                where the files are read from and the share's own key.
  *   DELETE ?code=K7Q2XM — deletes every file of that share.
  *
- * Admins only (a local dev copy with offline play lets anyone, like the rest
+ * Admins only, or a fresh pass (lib/livePass.ts) so a picture a second isn't
+ * two database trips a second (a local dev copy with offline play lets anyone, like the rest
  * of the admin). Writes with the service key into public storage; no table.
  */
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isAdmin } from "@/lib/admin";
 import { offlineDevPlayEnabled } from "@/lib/star/devMode";
-import { LIVE_CODE, LIVE_FOLDER, cleanLines, cleanState, frameName, framesToPrune, livePath } from "@/lib/liveShare";
+import { LIVE_CODE, LIVE_FOLDER, cleanDrop, cleanLines, cleanState, frameName, livePath } from "@/lib/liveShare";
 import { liveStore } from "@/lib/liveShareStore";
+import { PASS_HEADER, readPass, shareKey } from "@/lib/livePass";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +37,7 @@ async function denied(): Promise<NextResponse | null> {
 const noStore = () => NextResponse.json({ error: "Live share can't save here: the site has no storage key." }, { status: 503 });
 
 export async function POST(req: NextRequest) {
-  const no = await denied();
+  const no = readPass(req.headers.get(PASS_HEADER)) ? null : await denied();
   if (no) return no;
   const store = liveStore();
   if (!store) return noStore();
@@ -48,32 +51,23 @@ export async function POST(req: NextRequest) {
   try { raw = JSON.parse(String(form.get("state") ?? "{}")); } catch { raw = {}; }
   const state = cleanState(raw, code, Date.now());
 
-  // The picture first, so state.json never points at a picture that isn't there.
+  // The picture and the words side by side, then state.json, so it never points at something that isn't there.
   const frame = form.get("frame");
-  const hasFrame = frame instanceof Blob && frame.size > 0;
-  if (hasFrame) {
+  const saves: Promise<string | null>[] = [];
+  if (frame instanceof Blob && frame.size > 0) {
     if (frame.size > MAX_FRAME_BYTES) return NextResponse.json({ error: "Picture too big." }, { status: 400 });
     if (state.lastFrame < 1) return NextResponse.json({ error: "No picture number." }, { status: 400 });
-    const err = await store.put(livePath(code, frameName(state.lastFrame)), await frame.arrayBuffer(), "image/jpeg", false);
-    if (err) return NextResponse.json({ error: err }, { status: 500 });
+    saves.push(frame.arrayBuffer().then((b) => store.put(livePath(code, frameName(state.lastFrame)), b, "image/jpeg", false)));
   }
-
-  const linesRaw = form.get("lines");
-  if (typeof linesRaw === "string") {
-    let parsed: unknown = [];
-    try { parsed = JSON.parse(linesRaw); } catch { parsed = []; }
-    const err = await store.put(livePath(code, "transcript.json"), JSON.stringify(cleanLines(parsed)), "application/json", true);
-    if (err) return NextResponse.json({ error: err }, { status: 500 });
-  }
-
-  const err = await store.put(livePath(code, "state.json"), JSON.stringify(state), "application/json", true);
+  const json = (k: string): unknown => { const v = form.get(k); if (typeof v !== "string") return null; try { return JSON.parse(v); } catch { return []; } };
+  const lines = json("lines");
+  if (lines) saves.push(store.put(livePath(code, "transcript.json"), JSON.stringify(cleanLines(lines)), "application/json", true));
+  const err = (await Promise.all(saves)).find(Boolean) ?? await store.put(livePath(code, "state.json"), JSON.stringify(state), "application/json", true);
   if (err) return NextResponse.json({ error: err }, { status: 500 });
 
-  if (hasFrame) {
-    const old = framesToPrune(state.lastFrame).map((f) => livePath(code, f));
-    if (old.length) await store.remove(old).catch(() => {});
-  }
-  return NextResponse.json({ ok: true, base: store.readBase(req.nextUrl.origin) });
+  const drop = cleanDrop(json("drop"), state.lastFrame).map((f) => livePath(code, f));
+  if (drop.length) await store.remove(drop).catch(() => {});
+  return NextResponse.json({ ok: true, base: store.readBase(req.nextUrl.origin), key: shareKey(code) });
 }
 
 export async function DELETE(req: NextRequest) {
@@ -83,10 +77,9 @@ export async function DELETE(req: NextRequest) {
   if (!store) return noStore();
   const code = req.nextUrl.searchParams.get("code") ?? "";
   if (!LIVE_CODE.test(code)) return NextResponse.json({ error: "Bad code." }, { status: 400 });
-  // Up to 1,000 files a pass; a share keeps at most ~200 pictures, so one pass
-  // normally does it. Three passes catch any that leaked from failed sends.
+  // Up to 1,000 files a pass. An hour's share keeps a few hundred pictures, a very busy one more.
   let removed = 0;
-  for (let pass = 0; pass < 3; pass++) {
+  for (let pass = 0; pass < 6; pass++) {
     const files = await store.list(`${LIVE_FOLDER}/${code}`);
     if (!files.length) break;
     await store.remove(files);
