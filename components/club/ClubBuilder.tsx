@@ -147,6 +147,7 @@ function Goals({ g, s }: { g: Game; s: Shot }) {
   const { club: c } = s, left = GOALS.filter((k) => !c.claimed.includes(k.id)), won = left.filter((k) => k.have(c) >= k.want), next = left.filter((k) => !won.includes(k)).slice(0, 5), [sure, setSure] = useState(false);
   return <Sheet g={g} name="Goals" side={<button onClick={() => g.quiet()} aria-label={s.muted ? "Sound on" : "Sound off"}><Loud off={s.muted} /></button>}>
     <ul className="cb-goals">{[...won, ...next].map((k) => { const have = Math.min(k.want, k.have(c)), done = have >= k.want; return <li key={k.id} data-done={done || undefined}><div><b>{k.name}</b><span className="cb-line"><i style={{ transform: `scaleX(${have / k.want})` }} /></span></div>{done ? <button onClick={() => g.claim(k.id)}><Coins.tickets s={20} />{k.tickets}</button> : <span><Coins.tickets s={20} />{k.tickets}</span>}</li>; })}{!left.length && <li><b>Every goal done</b></li>}</ul>
+    {!asset("") && <a className="cb-out" href="/games">All games</a>}
     <div className="cb-test"><span>For testing</span><button onClick={() => g.skip(1)}>Skip 1 hour</button><button onClick={() => g.skip(8)}>Skip 8 hours</button><button onClick={() => (sure ? g.again() : setSure(true))}>{sure ? "Sure? Lose it all" : "Start again"}</button></div>
   </Sheet>;
 }
