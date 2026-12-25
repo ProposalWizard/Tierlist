@@ -18,7 +18,8 @@ NOTE = {"Q1": "Lens up. A small beat after 'cheating'.", "O2": "A small beat bet
 part(1, "BELLINGHAM, FULL VIDEO", [(x["k"], x["c"], x["t"], NOTE.get(x["k"], "")) for x in L])
 md = open(os.path.join(V, "v55-slip-part2/short-v2.md")).read()
 S = re.findall(r"^> \{(B\d+)\}(?: \([^)]*\))? (.+)$", md, re.M); assert len(S) == 9, len(S)
-part(2, "BELLINGHAM, SHORT", [(k, "", t, "") for k, t in S])
+B0 = "Is Jude Bellingham cheating? The case for and against, in forty seconds."      # version B's opening line, for the Facebook A/B test
+part(2, "BELLINGHAM, SHORT", [(k, "", t, "") for k, t in S] + [("B0", "", B0, "A second opening for the Facebook test. Read it as if it's the very first line.")])
 D = json.load(open(os.path.join(V, "v81-devlog-shorts/kit/prompter.json")))
 for n in (1, 2, 3):
     rows = [x for x in D if x["k"].startswith(f"{n}.")]; name = rows[0]["c"].split(" · ")[-1]
