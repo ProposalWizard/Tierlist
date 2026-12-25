@@ -1,12 +1,13 @@
 /** The tools around posting. A post is made ready here; it goes out only after a person's yes, and the hub's own rules hold that, not this file. */
 import type { ArgsOf } from "../../core/areas";
 import { z } from "../../core/kit";
+import { rightSite } from "../../core/posts";
 import { canRead } from "../../../shared/account";
-import { KINDS } from "../../../shared/lists";
+import { KINDS, STAGE_NAMES } from "../../../shared/lists";
 import { linkIn, siteOf } from "../../../shared/link";
 import type * as T from "../../../shared/types";
 import type { Words } from "../../../shared/words";
-import { BRIEF, called, either, line, list, oops, part, parts, place, places, quote, tool, VIDEO, type Desk } from "./kit";
+import { BRIEF, called, either, line, list, oops, part, parts, place, places, quote, tool, VIDEO, views, type Desk } from "./kit";
 import { readWords, zSaid } from "./make";
 import { ownTime, pickAccounts, readLink, readPast, readWhen, theVersion, theVideo, type Picked } from "./pick";
 import { askYes, handFiles, inTheWay, live, newerLine, openOn, outLine, postFull, postLine, versionLines } from "./show";
@@ -32,7 +33,7 @@ function sort(d: Desk, v: T.VideoCard, given: Given): { all: Words | null; own: 
 const keep = (d: Desk, v: T.VideoCard, all: Words | null, own: Own[]) => { if (all || own.length) d.ask("words.save", { videoId: v.id, ...(all ? { words: all } : {}), ...(own.length ? { accounts: own.map((o) => ({ accountId: o.a.id, ...(o.words ? { words: o.words } : {}), ...(o.options ? { options: o.options } : {}) })) } : {}) }); };
 
 /* ---------------------------------------------------------------- finding a post */
-const OPEN: T.Post["state"][] = ["draft", "approved", "sending", "part", "failed"], isPost = (s: string) => /^[st][a-hj-km-np-z2-9]{9}$/.test(s);
+const OPEN: T.Post["state"][] = ["draft", "approved", "sending", "part", "failed"], isPost = (s: string) => /^[st][a-hj-km-np-z2-9]{9}$/.test(s), /** The record of something that is out. */ isOut = (s: string) => /^p[a-hj-km-np-z2-9]{9}$/.test(s);
 /** The post somebody means: its id, or the video when it has just one that is still open. */
 function thePost(d: Desk, said: string, sure = false): T.PostView {
   const id = said.trim(); if (isPost(id)) return d.ask("post.get", { id }); const v = theVideo(d, said, sure), ps = d.ask("posts.list", { videoId: v.id, states: OPEN, limit: 30 }).filter((p) => p.state !== "part" || live(p).some((t) => t.state !== "done"));
@@ -165,15 +166,17 @@ function waiting(d: Desk, id: string): { p: T.PostView | null; v: Named; r: T.Ve
 /* ---------------------------------------------------------------- posted by hand */
 const A_DAY = 30 * 3_600_000, zCount = z.number().int().min(0).optional(), COUNTS = ["views", "likes", "comments", "shares", "saves"] as const;
 export const markPosted = tool({
-  name: "mark_posted", title: "Posted by hand", uses: ["post.handDone", "post.log", "published.numbers", "published.match", "published.link"],
+  name: "mark_posted", title: "Posted by hand", uses: ["post.handDone", "post.log", "published.numbers", "published.match", "published.link", "published.remove"],
   about: (d) => `Records a post a person made by hand, with its link, and numbers somebody reads out.${d.may("published.match") ? " Also ties a post the hub found to its video." : ""} Not for posts the hub sends itself.`,
   args: z.strictObject({
     video: z.string().optional(), post: z.string().optional().describe("s... or p..."), title: z.string().optional().describe("If the hub has no video of it"), kind: z.enum(KINDS).optional(), accounts: zAccounts.describe("Where"), link: z.string().optional(), day: zDay.describe("When it went out, also \"today\". Left out: numbers go to the post that is there"), time: z.string().optional(),
+    again: z.boolean().optional().describe("It really went up there a second time"), undo: z.boolean().optional().describe("Takes a wrong record out again: post p..., or video and account"),
     views: zCount, likes: zCount, comments: zCount, shares: zCount, saves: zCount,
   }),
   run: (d, a) => {
     const numbers = Object.fromEntries(COUNTS.filter((k) => a[k] !== undefined).map((k) => [k, a[k]])) as Pick<ArgsOf<"published.numbers">, (typeof COUNTS)[number]>, some = Object.keys(numbers).length > 0, link = a.link?.trim() ? linkIn(a.link) : null, at = readPast(d, a), v0 = a.video ? theVideo(d, a.video) : null; if (a.link?.trim() && !link) throw oops("bad", "That is not a web link. It should start with https://");
-    const id = a.post?.trim() ?? "", known = /^p[a-hj-km-np-z2-9]{9}$/.test(id) ? id : !a.accounts?.length && link && !isPost(id) ? (d.ask("link.find", { url: link }).post?.id ?? null) : null;
+    const id = a.post?.trim() ?? ""; if (a.undo) { if (some) throw oops("bad", "undo only takes a record out. Send the numbers on their own."); return takeOut(d, a, id, v0, link); }
+    const known = isOut(id) ? id : !a.accounts?.length && link && !isPost(id) ? (d.ask("link.find", { url: link }).post?.id ?? null) : null;
     // The hub reads most accounts itself, and then a number somebody reads out only stands until the next time it looks.
     const add = (known: string): string => { let r = d.ask("published.get", { id: known }).post; const said: string[] = [], acc = d.accounts.find((x) => x.id === r.accountId); if (v0 && r.videoId !== v0.id) { d.ask("published.match", { id: known, videoId: v0.id }); said.push(`It is now tied to ${called(v0)}.`); } if (link && r.link !== link) { r = d.ask("published.link", { id: known, link }); said.push("Its link is saved."); } if (some) { d.ask("published.numbers", { id: known, ...numbers }); said.push(`Its numbers are saved.${acc && canRead(acc) ? " The hub reads this account itself, so its own next reading takes their place." : ""}`); } if (!said.length) throw oops("bad", "Say what to record: its video, its link or its numbers."); r = d.ask("published.get", { id: known }).post; return parts(said.join(" "), outLine(d, r, { title: true })); }; if (known) return add(known);
     const p = isPost(id) ? d.ask("post.get", { id }) : null, v = p ? d.ask("video.find", { q: p.video.id }).video! : v0; if (!v && !a.title?.trim()) throw oops("bad", "Say which video it was, or give it a title.");
@@ -182,14 +185,16 @@ export const markPosted = tool({
     // "It's on 4,200 views already": about the one place where it is out.
     if (!mine.length && some && v && !link && !a.day?.trim() && !a.time?.trim()) { const up = d.ask("video.get", { id: v.id }).published.flatMap((y) => { const x = d.accounts.find((z) => z.id === y.accountId); return x && x.platform !== "practice" ? [{ y, x }] : []; }); if (up.length === 1) return add(up[0]!.y.id); if (up.length) throw oops("bad", `Which account are those numbers from: ${either([...new Set(up.map((o) => place(o.x)))])}? Say one at a time.`); }
     if (!mine.length) throw oops("bad", "Say which account it was posted on."); if (mine.length > 1 && (link || some || !a.accounts?.length)) throw oops("bad", `Which account: ${either(mine.map(place))}? Say one at a time.`);
-    // A day or a time was said, also "today": then it is about the post of that day, and a video can go up on one account twice. Nothing said: about the one that is there.
-    const said = !!(a.day?.trim() || a.time?.trim()), when = at ?? d.now, near = (y: T.Published) => Math.abs(y.at - when), kept: { acc: Desk["accounts"][number]; row: T.Published }[] = [], logged = new Set<string>(); let bare = false;
-    const rows: string[] = []; for (const acc of mine) {
+    // Nothing said about the day: it is about the one that is there. A day or a time was said, also "today": then about the post of that day. When the account has the video from
+    // another day, or under another link, nothing is written down until somebody says that it really went up a second time.
+    type Row = { acc: Desk["accounts"][number]; row: T.Published }; const said = !!(a.day?.trim() || a.time?.trim()), when = at ?? d.now, near = (y: T.Published) => Math.abs(y.at - when), fresh: Row[] = [], kept: Row[] = [], held: Row[] = [], logged = new Set<string>();
+    if (link) for (const acc of mine) rightSite(acc, link); const same = (y: T.Published) => y.title.trim().toLowerCase() === a.title?.trim().toLowerCase() && near(y) <= A_DAY; for (const acc of mine) {
       const o = turn.find((y) => y.t.accountId === acc.id) ?? open.find((y) => y.t.accountId === acc.id); let row: T.Published | undefined;
       if (o) { try { d.ask("post.handDone", { targetId: o.t.id, ...(link ? { link } : {}), ...(at !== undefined ? { at } : {}) }); } catch (e) { throw o.x.state === "draft" ? oops("no", `${called(v!)} on ${place(acc)} still waits for its yes, so it can't be ticked off from here. ${d.yes} can mark it as posted: ${d.url(`video/${v!.id}?tab=post`)}`) : e; } }
-      const there = !o && v ? d.ask("video.get", { id: v.id }).published.filter((y) => y.accountId === acc.id && (!link || !y.link || y.link === link)).sort((x, y) => Number(!!link && y.link === link) - Number(!!link && x.link === link) || (said ? near(x) - near(y) : y.at - x.at)) : [], had = there[0] && (!said || there[0].link === link && !!link || near(there[0]) <= A_DAY) ? (link && !there[0].link ? d.ask("published.link", { id: there[0].id, link }) : there[0]) : undefined;
-      if (had) kept.push({ acc, row: had }); else if (!o) logged.add(acc.id); row = o ? d.ask("video.get", { id: v!.id }).published.find((y) => y.targetId === o.t.id) : had ?? d.ask("post.log", { accountId: acc.id, ...(link ? { link } : {}), ...(v ? { videoId: v.id } : {}), ...(a.title?.trim() ? { title: a.title.trim() } : {}), ...(a.kind ? { kind: a.kind } : {}), ...(at !== undefined ? { at } : {}) });
-      if (row && some) row = d.ask("published.numbers", { id: row.id, ...numbers }); if (row) { rows.push(outLine(d, row, { title: !v })); if (!row.link) bare = true; }
+      const up = (o ? [] : v ? d.ask("video.get", { id: v.id }).published : d.ask("out.find", { q: a.title!.trim() }).filter(same)).filter((y) => y.accountId === acc.id).sort((x, y) => (said ? near(x) - near(y) : y.at - x.at)), byLink = link ? up.find((y) => y.link === link) : undefined, first = up.find((y) => !link || !y.link);
+      const had = byLink ?? (!a.again && first && (!said || near(first) <= A_DAY) ? (link ? d.ask("published.link", { id: first.id, link }) : first) : undefined); if (!had && up[0] && !a.again) { held.push({ acc, row: up[0] }); continue; }
+      row = o ? d.ask("video.get", { id: v!.id }).published.find((y) => y.targetId === o.t.id) : had ?? d.ask("post.log", { accountId: acc.id, ...(link ? { link } : {}), ...(v ? { videoId: v.id } : {}), ...(a.title?.trim() ? { title: a.title.trim() } : {}), ...(a.kind ? { kind: a.kind } : {}), ...(at !== undefined ? { at } : {}), ...(a.again ? { again: true } : {}) });
+      if (row && some) row = d.ask("published.numbers", { id: row.id, ...numbers }); if (!row) continue; (had ? kept : fresh).push({ acc, row }); if (!had && !o) logged.add(acc.id);
     }
     const now = v ? d.ask("posts.list", { videoId: v.id, states: ["draft", "approved", "sending", "part"], limit: 30 }) : [], rest = now.filter((x) => x.state !== "draft").flatMap((x) => live(x).filter((t) => t.state === "hand")).map((t) => place(t.account));
     // Posted by a person while a post of ours still has that account. The hub never sends a video to one account twice by accident, but the person should hear what is still planned.
@@ -198,8 +203,21 @@ export const markPosted = tool({
       if (x.state === "draft" && ts.length === live(x).filter((t) => t.state !== "done").length) return `${name} still waits for a yes, but it has nothing left to do. ${d.may("post.cancel") ? "Cancel it with change_post and cancel, or" : `${d.hands} can cancel it`} here: ${d.url(`video/${v!.id}?tab=post`)}`;
       return x.state === "draft" ? `${name} still waits for a yes and has ${at} in it too. It can't get its yes like that. ${out}` : x.repeatOk ? `${name} was booked to go there as well, on purpose, so it still goes out on ${at}. ${out}` : `${name} still has ${at} in it. The hub won't send it there a second time: it stops there and says so. ${out}`;
     });
-    const old = kept.filter((k) => k.row.at < d.now - A_DAY), first = kept.length < mine.length ? null : `${some || link ? "Added to the post" : "It is on record already, as the post"} from ${list([...new Set(kept.map((k) => d.when(k.row.at)))])}.${old.length && !said ? " If it was posted again, say the day." : ""}`;
-    return parts(first, part(first ? (v ? called(v) : "The post:") : `Marked as posted${v ? `: ${called(v)}` : ""}`, rows)!, bare && "Send its link too when you have it, so its numbers can be matched.", rest.length > 0 && `Still to post by hand: ${list(rest)}.`, ...twice, v && d.url(`video/${v.id}?tab=post`));
+    const name = v ? called(v) : quote(a.title!.trim(), 60), lines = (ks: Row[]) => ks.map((k) => outLine(d, k.row)), changed = some || !!link, twiceSays = "If it really went up there a second time: the same call with again: true", bare = [...fresh, ...kept].some((k) => !k.row.link);
+    return parts(
+      part(`Marked as posted: ${name}`, lines(fresh)),
+      kept.length > 0 && parts(`${changed ? "Added to the post" : "Nothing was recorded, it is out there already: the post"} from ${list([...new Set(kept.map((k) => d.when(k.row.at)))])}.${!changed || (!said && kept.some((k) => k.row.at < d.now - A_DAY)) ? ` ${twiceSays}${changed ? " and the day" : ""}.` : ""}`, part(name, lines(kept))),
+      held.length > 0 && parts(part(`Nothing was recorded${fresh.length + kept.length ? ` for ${places(held.map((k) => k.acc))}` : ""}${some ? ", no numbers either" : ""}. ${name} is out there already:`, lines(held)), `${twiceSays}.${changed ? ` If ${some ? "the numbers are" : "the link is"} for the post that is there: post ${either(held.map((k) => k.row.id))}, and no day.` : ""}`),
+      bare && "Send its link too when you have it, so its numbers can be matched.", rest.length > 0 && `Still to post by hand: ${list(rest)}.`, ...twice, v && d.url(`video/${v.id}?tab=post`));
   },
 });
+/** A record of a post that never was one. The rule says no to everything a platform showed us and everything the hub sent, so here is only asked which one is meant. */
+function takeOut(d: Desk, a: { accounts?: string[]; title?: string }, id: string, v: T.VideoCard | null, link: string | null): string {
+  if (isPost(id)) throw oops("bad", "That is a post made in the hub, not a record typed in by hand. To stop one: change_post with cancel."); const ids = a.accounts?.length ? new Set(pickAccounts(d, a.accounts).accounts.map((x) => x.id)) : null, byLink = link && !v && !id ? d.ask("link.find", { url: link }).post?.id : undefined;
+  const all = (isOut(id) || byLink ? [d.ask("published.get", { id: byLink ?? id }).post] : v ? d.ask("video.get", { id: v.id }).published : a.title?.trim() ? d.ask("out.find", { q: a.title.trim() }) : []).filter((y) => (!ids || ids.has(y.accountId)) && (!link || !!byLink || y.link === link)), typed = all.filter((y) => y.source === "hand" && !y.targetId);
+  const at = (y: T.Published) => { const x = d.accounts.find((z) => z.id === y.accountId); return x ? place(x) : "an old account"; };
+  if (!all.length) throw oops("gone", v ? `The hub has no post of ${called(v)}${ids ? " there" : ""}, so there is nothing to take out.` : "Say which record to take out: post p..., or its video and account."); if (typed.length > 1) throw oops("bad", `Which one: ${either(typed.map((y) => `${y.id} (${at(y)}, ${d.mid(y.at)})`))}? Send it as post.`);
+  const r = typed[0] ?? all[0]!, was = r.videoId ? d.ask("video.get", { id: r.videoId }).video : null; d.ask("published.remove", { id: r.id }); const now = was ? d.ask("video.get", { id: was.id }) : null;
+  return parts(`Taken out: ${was ? called(was) : quote(r.title, 60)} on ${at(r)}, ${d.mid(r.at)}. It counts nowhere any more${r.views == null ? "" : `, and the ${views(r.views)} typed in for it went with it`}.`, now && (now.published.length ? part("Still out:", now.published.map((y) => outLine(d, y))) : `It is out nowhere now${now.video.stage !== was!.stage ? `, so it is back to ${STAGE_NAMES[now.video.stage]}` : ""}.`), was && d.url(`video/${was.id}?tab=post`));
+}
 export const POSTING = [preparePost, changePost, approve, markPosted];
