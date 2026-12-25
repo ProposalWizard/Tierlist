@@ -46,9 +46,11 @@ const ALONE: Record<"tall" | "flat" | "wide", Record<Size, { x: number; y: numbe
   wide: { over: { x: 0.37, y: 0.35, size: 0.22, fov: 38 }, single: { x: 0.38, y: 0.37, size: 0.29, fov: 34 }, close: { x: 0.42, y: 0.4, size: 0.4, fov: 30 } },
 };
 /** Two who face each other, from the side: their middle on the picture, and the biggest and smallest a head may be (shares of its height). */
-const PAIR = { tall: { x: 0.5, y: 0.38, edge: 0.05, most: 0.118, least: 0.05, fov: 46 }, flat: { x: 0.45, y: 0.36, edge: 0.12, most: 0.23, least: 0.1, fov: 36 }, wide: { x: 0.45, y: 0.36, edge: 0.14, most: 0.18, least: 0.08, fov: 36 } };
+const PAIR = { tall: { x: 0.5, y: 0.38, edge: 0.03, most: 0.118, least: 0.05, fov: 46 }, flat: { x: 0.45, y: 0.36, edge: 0.12, most: 0.23, least: 0.1, fov: 36 }, wide: { x: 0.45, y: 0.36, edge: 0.14, most: 0.18, least: 0.08, fov: 36 } };
 const SEVERAL = { tall: { l: 0.2, r: 0.8, y: 0.37, most: 0.15, fov: 48 }, flat: { l: 0.28, r: 0.68, y: 0.36, most: 0.26, fov: 38 }, wide: { l: 0.28, r: 0.68, y: 0.35, most: 0.21, fov: 38 } };
 const ELBOW = 0.46;
+/** A tall phone: how far down the eyes are, and the skyline of a place outside (roofs and trees stand above it). */
+const EYES = 0.31, SKY = 0.35;
 
 type Draw = (t: number, k: number) => CamPose | null;
 
@@ -73,10 +75,15 @@ export class StoryCamera {
   private box = { w: 0, h: 0 };
   private t = 0;
   private started = false;
+  /** Cuts so far: the first is the place itself, and may keep its sky. */
+  private made = 0;
+  /** What tidy() turns the lens by (radians: across, down), and whom it is for. */
+  private turn = { yaw: 0, down: 0 };
+  private main: string | null = null;
   private bounds: { min: Vec3; max: Vec3 } | null = null;
   private place: TalkPlace | null = null;
 
-  constructor(private readonly ids: string[], private readonly o: { side: number; still?: boolean; bounds?: { min: Vec3; max: Vec3 } | null }) {
+  constructor(private readonly ids: string[], private readonly o: { side: number; still?: boolean; outside?: boolean; bounds?: { min: Vec3; max: Vec3 } | null }) {
     this.side = o.side * RAD;
     this.talk = new TalkCamera(ids, { side: o.side, you: "you", still: o.still, bounds: o.bounds });
     this.bounds = o.bounds ?? null;
@@ -127,11 +134,12 @@ export class StoryCamera {
     if (this.next || (turned && this.ask)) {
       const n = this.next ?? { ask: this.ask!, push: this.push.to, secs: this.push.dur };
       if (this.next) { this.since = t; this.push = { at: t, dur: n.secs, to: this.o.still ? 1 : n.push }; }
+      if (this.next) this.made++;
       this.ask = n.ask; this.next = null;
       this.own = this.solve(n.ask);
     }
     this.talk.tick(t, this.soon, w, h);
-    if (!this.own) return;
+    if (!this.own) { this.tidy(dt, fresh); return; }
     const k = 1 + (this.push.to - 1) * smooth((t - this.push.at) / Math.max(0.1, this.push.dur));
     const p = this.own(t, k);
     if (!p) return;
@@ -142,6 +150,39 @@ export class StoryCamera {
     // (the director lights a face for its shot: a close-up gets its own light)
     this.track.shot.preset = size === "close" ? "close" : size ? "medium" : this.ask?.on === "two" ? "two-shot" : this.ask?.on === "thing" ? "insert" : "wide";
     this.track.shot.subject = who && size ? { actor: who, part: "head" } : { point: p.look };
+    this.tidy(dt, fresh);
+  }
+
+  /**
+   * THE LAST WORD ON A TALL PHONE, whatever shot it is: the eyes of the one it is about in the top third, all of him in the
+   * picture (or cut by the size of the shot, never by its edge), and outside no more than about a third of it sky. The
+   * lens only turns a little; it never moves. The first shot of a scene is the place itself and is left alone.
+   */
+  private tidy(dt: number, fresh: boolean) {
+    const F = this.track.shot.fixed, a = this.ask;
+    if (!this.tall || !F?.pos || !F.look || !a || this.made < 2 && a.on === "spot" || a.on === "eyes" || a.on === "thing" || a.on === "hands" || a.on === "feet") { this.turn = { yaw: 0, down: 0 }; return; }
+    const A = this.aspect(), pos = F.pos as Vec3, look = F.look as Vec3, fov = fovOf(F.lens ?? 30, A), half = Math.tan((fov * RAD) / 2), pose: CamPose = { pos, look, fov };
+    const on = this.on(), seen = (id: string) => { const h = this.heads.get(id), q = h && on.includes(id) ? project(pose, A, 1, h) : null; return q && { x: q.x / A, y: q.y, m: q.k / A }; }; // (m: a metre at his distance, as a share of the width)
+    if (fresh) {
+      this.main = a.on === "spot" ? null : typeof a.who === "string" ? a.who : null;
+      if (a.on === "spot") { let near = 0; for (const id of on) { const q = seen(id); if (q && q.x > -0.12 && q.x < 1.12 && q.y > -0.1 && q.y < 0.9 && q.m > 0.24 && q.m > near) { near = q.m; this.main = id; } } }
+    }
+    const want = { yaw: 0, down: 0 }, him = this.main ? seen(this.main) : null, pair = a.on === "two" ? a.who.map(seen).filter((q) => !!q) : [];
+    const y = him && a.on !== "spot" ? him.y : pair.length ? Math.min(...pair.map((q) => q!.y)) : null;
+    if (y !== null) want.down = Math.max(0, Math.min(0.14, y - EYES)) * 2 * half;
+    else if (this.o.outside) {
+      const dip = Math.atan2(look[1] - pos[1], Math.hypot(look[0] - pos[0], look[2] - pos[2])), sky = 0.5 + Math.tan(dip) / (2 * half);
+      want.down = Math.max(0, Math.min(0.16, sky - SKY)) * 2 * half;
+      if (him) want.down = Math.min(want.down, Math.max(0, him.y - 0.16) * 2 * half);
+    }
+    if (him) {
+      const r = Math.min(0.42, him.m * 0.33), out = him.x < r ? him.x - r : him.x > 1 - r ? him.x - (1 - r) : 0;
+      want.yaw = Math.max(-0.4, Math.min(0.4, out)) * 2 * half * A;
+    }
+    const e = fresh ? 1 : ease(dt, 0.8);
+    this.turn.yaw += (want.yaw - this.turn.yaw) * e; this.turn.down += (want.down - this.turn.down) * e;
+    const dx = look[0] - pos[0], dy = look[1] - pos[1], dz = look[2] - pos[2], flat = Math.hypot(dx, dz), w = Math.atan2(dx, dz) - this.turn.yaw, p = Math.max(-1.2, Math.atan2(dy, flat) - this.turn.down), L = Math.hypot(flat, dy);
+    F.look = [pos[0] + Math.sin(w) * Math.cos(p) * L, pos[1] + Math.sin(p) * L, pos[2] + Math.cos(w) * Math.cos(p) * L];
   }
 
   /** The place as the talk's camera sees it: whoever walks into this shot is already there. */
@@ -286,7 +327,8 @@ export class StoryCamera {
       for (let size = S.most; size > S.least; size *= 0.94) {
         const c = aimAt(M, { x: S.x, y: S.y, size, yaw, fov, aspect: A }), P = project(c, A, 1, p), Q = project(c, A, 1, q);
         if (!P || !Q) continue;
-        const xs = [P, Q].map((h) => [h.x / A - (0.2 * h.k) / A, h.x / A + (0.2 * h.k) / A]);
+        // (upright: his shoulders and what he carries, not his head alone, stay in)
+        const wide2 = this.tall ? 0.3 : 0.2, xs = [P, Q].map((h) => [h.x / A - (wide2 * h.k) / A, h.x / A + (wide2 * h.k) / A]);
         if (Math.min(xs[0][0], xs[1][0]) < S.edge || Math.max(xs[0][1], xs[1][1]) > 1 - S.edge || Math.min(P.y, Q.y) < 0.16 || Math.max(P.y, Q.y) > 0.66) continue;
         // how much of each face there is: they look at each other
         const face = (h: Vec3, o: Vec3) => { const u = Math.hypot(o[0] - h[0], o[2] - h[2]) || 1, v = Math.hypot(c.pos[0] - h[0], c.pos[2] - h[2]) || 1; return ((o[0] - h[0]) * (c.pos[0] - h[0]) + (o[2] - h[2]) * (c.pos[2] - h[2])) / (u * v); };

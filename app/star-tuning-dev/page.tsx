@@ -8,7 +8,7 @@ import {
   getTuning, getTuningOverrides, setTuningOverride, resetTuning, resetAllTuning,
   getPriceOverride, setPriceOverride, resetPriceOverride,
 } from "@/lib/star/tuningStore";
-import { KIB_CANS_DEFAULT, BOOTS_CATALOGUE_DEFAULT, LIFESTYLE_ITEMS_DEFAULT } from "@/lib/star/shopDefaults";
+import { KIB_CANS_DEFAULT, BOOTS_CATALOGUE_DEFAULT, SHOP_ITEMS_DEFAULT } from "@/lib/star/shopDefaults";
 import "./balance.css";
 import { MONEY_SIGN } from "@/lib/star/money";
 
@@ -94,8 +94,8 @@ function ShopPanels({ onChange }: { onChange: () => void }) {
         ))}
       </Panel>
       <Panel title="Shop — Lifestyle" note="Price only">
-        {LIFESTYLE_ITEMS_DEFAULT.map((it) => (
-          <PriceRow key={it.id} catalogue="lifestyle" itemId={it.id} name={it.name} onChange={onChange}
+        {SHOP_ITEMS_DEFAULT.map((it) => (
+          <PriceRow key={it.id} catalogue="items" itemId={it.id} name={it.name} onChange={onChange}
             fields={[{ field: "price", label: MONEY_SIGN, base: it.price }]} />
         ))}
       </Panel>

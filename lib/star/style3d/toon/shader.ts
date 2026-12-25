@@ -88,7 +88,7 @@ uniform vec3 uRimDirV;    // TOON_RIM: where it comes from, in the camera's own 
 uniform vec4 uTfOn;       // the moving face (TOON_FACE): on (0/1), blink (0 open .. 1 shut), mouth open (0..1), mouth wide (0..1)
 uniform vec4 uTfEyeR, uTfEyeL; // each eye opening: centre x, y, half width, half height (rest metres)
 uniform vec4 uTfGaze;     // gaze x, y (-1..1), upper lid open (1 = as painted, under 1 heavier), lower lid up (0..1)
-uniform vec4 uTfMouth;    // the mouth: centre x, the line between the lips (y), half width, -
+uniform vec4 uTfMouth;    // the mouth: centre x, the line between the lips (y), half width, thrown wide open (a roar, 0..1)
 uniform vec4 uTfIrisA;    // each iris's centre: his right x, y, his left x, y (rest metres)
 uniform vec2 uTfIrisB;    // each iris's radius (0 = not measured)
 uniform vec3 uTfWhite, uTfLidC, uTfLash; // the eye white, the lid (the picture's own skin, linear), the lash line
@@ -159,7 +159,8 @@ vec3 toonStep(float d) {
  *     own screen derivatives); what it uncovers is the eye's white;
  *   - the eyelids: the upper lid comes down (a blink, a heavy look) with a
  *     lash line on its edge; the lower lid comes up in a smile or a squint;
- *   - the mouth opens: a dark opening with the upper teeth, as wide as the lips.
+ *   - the mouth opens: a dark opening with the upper teeth, as wide as the lips. A roar (uTfMouth.w) opens it
+ *     twice as deep, with the tongue in it and the lower lip drawn again under it.
  * Off (uTfOn.x 0) on every other person: the head exactly as painted.
  */
 const TOON_FACE = `
@@ -212,20 +213,35 @@ const TOON_FACE = `
       col = mix(col, uTfLash, lash * 0.9);
     }
     // the mouth: a dark opening between the lips, the upper teeth in it
-    float op = uTfOn.z;
-    if (op > 0.01 && vRestN.z > 0.25) {
+    float op = uTfOn.z, ga = uTfMouth.w;
+    if (op > 0.01 && vRestN.z > 0.25 - 0.4 * ga) {
       float mw = uTfMouth.z * (0.78 + 0.22 * uTfOn.w);
+      mw = mix(mw, clamp(mw, 0.025, 0.03), ga);
       float u = (r.x - uTfMouth.x) / mw;
       if (abs(u) < 1.0) {
         float ku = sqrt(1.0 - u * u);
-        float v = r.y - uTfMouth.y;
+        float v = r.y - uTfMouth.y - ga * (0.004 * u * u - 0.0012);
         float top = (0.0004 + op * 0.0022) * pow(ku, 0.6);
-        float bot = -op * 0.0068 * pow(ku, 0.75);
+        // thrown open it goes as deep as this chin has room for
+        float deep = clamp((uTfMouth.y - uFaceF.x) * 0.42 - 0.0068, 0.006, 0.0125);
+        float bot = -(op * 0.0068 + ga * deep) * pow(ku, mix(0.75, 0.66, ga));
         float m = smoothstep(bot - tfAA, bot + tfAA, v) * (1.0 - smoothstep(top - tfAA, top + tfAA, v));
         vec3 mc = mix(vec3(0.07, 0.016, 0.02), vec3(0.2, 0.05, 0.055), smoothstep(bot, top, v) * 0.5);
+        // a mouth thrown open is dark inside, on every skin (on dark skin a light one read as a tongue put out),
+        // with the tongue low in it
+        mc *= 1.0 - 0.78 * ga;
+        float tg = ga * (1.0 - smoothstep(0.7, 1.0, length(vec2(u / 0.58, (v - bot) / max(-bot * 0.46, 1e-4)))));
+        mc = mix(mc, vec3(0.2, 0.036, 0.04), tg);
         // the upper teeth: a band just under the top lip, once the mouth is open enough to show them
-        float teeth = step(0.22, op) * (1.0 - smoothstep(0.0013 - tfAA, 0.0013 + tfAA, top - v)) * (1.0 - smoothstep(0.62, 0.86, abs(u)));
+        float th = 0.0013 + ga * 0.0012;
+        float teeth = step(0.22, op) * (1.0 - smoothstep(th - tfAA, th + tfAA, top - v)) * (1.0 - smoothstep(0.62, 0.86, abs(u)));
         mc = mix(mc, vec3(0.8, 0.77, 0.72), teeth);
+        if (ga > 0.01) {
+          // the lower lip, under the opening (his own painted one is in it now)
+          float lt = 0.0056 * pow(ku, 0.7);
+          float lip = (1.0 - smoothstep(bot - tfAA, bot + tfAA, v)) * smoothstep(bot - lt - 0.0009 - tfAA, bot - lt + 0.0004, v);
+          col = mix(col, uSkinTone * vec3(0.8, 0.5, 0.5), lip * min(1.0, ga * 1.6) * 0.85);
+        }
         col = mix(col, mc, m);
       }
     }

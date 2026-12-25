@@ -126,7 +126,7 @@ const NOTES: Record<string, SceneNotes> = {
     // straight back to where the ball went, not to the whole field: the kick and this are one film
     back(s) {
       s.hold("dad", "clipboard", "L"); s.hold("you", "bag", "R");
-      s.put("marv", [-13.6, 0, -13.9], 262);
+      s.put("marv", [-13.6, 0, -13.5], 262);
       s.act("marv", "hands-on-hips", 8);
       fly(s, [-22.4, 1.5, -15.6], [-25.6, 0.11, -14.6], 0.7, 0.5, () => fly(s, [-25.6, 0.11, -14.6], [-26.4, 0.11, -13.4], 1.4, 0));
       s.after(0.2, () => s.switch("van", 1, 2.2));
@@ -243,6 +243,23 @@ const NOTES: Record<string, SceneNotes> = {
         // where it stood there are two wet tyre marks, and your dad on his way back
         s.after(3.8, () => s.cut(spot([-4.7, 0.98, -0.75], [-17.5, 0.95, -2.1], 34)));
       },
+    },
+  },
+  /**
+   * Monday, the kitchen. Mum's sweeping up somebody's hair, the house phone goes, and it is the call every lad wants,
+   * about the other lad. Dad looks for his keys. They are in his hand.
+   */
+  call: {
+    things: ["handset"],
+    on: {
+      "Hello?": (s) => { s.hold("you", "handset"); s.look("you", null); s.look("mum", "you"); s.cut({ on: "one", who: "you", size: "over", other: null }); },
+      "Len Purvis. Kingsmoor": (s) => { s.look("mum", "you"); s.cut({ on: "one", who: "you", size: "single", other: null }); },
+      "I've been sat behind": (s) => s.act("you", "look-away", 1.6),
+      "That left foot": (s) => { s.feel("you", "worried", 0.7, 5); s.look("you", up(s.rootOf("you").pos, 0.3)); },
+      "He's still going under": (s) => { s.look("you", "mum"); s.feel("you", "worried", 0.6, 3); },
+      "Who was that?": (s) => { s.thing("handset", null); s.look("you", "mum"); s.look("mum", "you"); },
+      "He's looking for his keys": (s) => { s.look("dad", up(s.rootOf("dad").pos, 0.8)); s.cut({ on: "one", who: "dad", size: "over", other: null }); s.after(1.8, () => s.look("dad", null)); },
+      "He goes out to start": (s) => { s.look("you", "mum"); s.look("mum", "you"); s.cut({ on: "two", who: ["you", "mum"] }); },
     },
   },
 };

@@ -14,7 +14,7 @@ import { ASHCOMBE, FEATHERS, KINGSMOOR, numberOf, RED_LION, STANMERE, TARNWICK }
 const MUDDY = "#3a322b", CLEAN = "#141416";
 
 /** The old navy: the same on the screen as in the scenes, about rgb(34, 48, 82). Measured, not guessed. */
-const PAINT: Record<string, { shirt: string; shorts: string } | undefined> = { feathers: { shirt: "#4c5d80", shorts: "#38435c" } };
+const PAINT: Record<string, { shirt: string; shorts: string } | undefined> = { feathers: { shirt: "#566689", shorts: "#424e69" } };
 
 const SIDES = { city: KINGSMOOR, stanmere: STANMERE, dunmere: TARNWICK, ashcombe: ASHCOMBE, feathers: FEATHERS, redlion: RED_LION };
 

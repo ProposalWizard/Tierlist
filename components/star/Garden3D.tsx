@@ -52,7 +52,8 @@ const INK = "#f7f1e8";
 const q0 = (k: string) => (typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get(k));
 const GOLD = "#facc15";
 /** The car families the shop has a 3D model of (lib/star/shop3d/catalogue.ts). */
-const CAR_MODELS = ["car-1", "car-2", "suv", "car-3", "classic", "car-4"];
+/** Best first: there are three parking spaces, so your best three stand there. */
+const CAR_MODELS = ["car-4", "car-3", "classic", "suv", "car-1", "car-2"];
 
 export interface Garden3DProps {
   career: CareerState;

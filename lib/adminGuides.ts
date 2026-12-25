@@ -3066,6 +3066,42 @@ export const ADMIN_GUIDES = {
     dev: "components/star/Home3D.tsx (the screen, shared with the game's phase \"home-3d\") · app/star-home3d-dev/page.tsx · lib/star/home3d/{homes,rooms,roomBuild,look,trophies,outfits,wear,textures,scene}.ts · the cars and boots: public/star/home3d/*-lod.glb (light copies of the shop's generated models, tools/home3d/make_lods.mjs) · the body: lib/star/home3d/wear.ts (the Style A hook: setWearerBody)",
   },
 
+  "/star-celebrations-dev": {
+    title: "Goal celebrations",
+    what: "After your goal the picture cuts to the corner of the ground: your own player celebrates in front of the fans, and your team-mates run over to him. Two celebrations to judge (Harry, 25 Dec 2026). They are not in the game yet.",
+    buttons: [
+      {
+        group: "The celebration",
+        items: [
+          ["The Long Slide", "He runs to the corner and slides on his knees in front of the fans; a team-mate slides in beside him."],
+          ["The Big Landing", "He runs, leaps, turns in the air and lands facing you, legs wide, arms down and out."],
+          ["Play", "Plays it over the whole screen, with sound. It says Getting ready while it is being made; the line under it says how long that took on this phone or computer. In a match that happens while you play."],
+          ["Tap to skip (anywhere, while it plays)", "Ends it at once, from its first moment."],
+          ["Whole screen / Phone shape (on a computer)", "Phone shape shows it as a phone would."],
+        ],
+      },
+      {
+        group: "The match",
+        items: [
+          ["Player: a name and a club", "Four made-up players. Each has his own skin, hair, build and club, and plays at that club's real ground: a big one at night, an away end by day, a middling one at golden hour, a small one by day."],
+          ["Player: My career", "Your own player from a career saved in this browser, in his club's kit, at his club's ground. It is only read. No career saved here: the button is not shown."],
+          ["Light: Day / Golden hour / Night", "When the match is played."],
+          ["Fans in the corner: Home end / Away end", "Home end: the whole ground is yours and goes wild. Away end: only your own fans in this corner do; everyone else stands there."],
+        ],
+      },
+      {
+        group: "For stills and films",
+        items: [
+          ["?move=…&match=1&light=night&fans=away&play=1 (in the address)", "Plays one at once. &t=2.2 holds that second, &clean=1 hides the words."],
+        ],
+      },
+    ],
+    saving: ["Nothing is saved."],
+    inGame: ["Nowhere yet. The game still has the celebrations seen from above (off for every player). The plan and the list of the next ones: docs/celebrations/PLAN.md."],
+    needs: ["A phone or browser that can show 3D. Without it, a match would play the view from above instead."],
+    dev: "components/star/CelebrationScene.tsx (the piece a match would mount) · lib/star/cutscene/celebrations/index.ts (the scenes: cameras, faces, hands, sounds) with <id>.json (paths) and public/star/anims3d/celeb-<id>.glb (moves), all made by tools/celebrations3d/build.py · lib/star/cutscene/cornerSet.ts (the corner of the ground) · app/star-celebrations-dev/page.tsx",
+  },
+
   "/star-transitions-dev": {
     title: "Transition clips",
     what: "Tiny cut scenes for the walk between 3D places, played while the next place loads (Harry, 28 Nov 2026). Garden → your car: you walk to your car on the drive, open the door, get in, it shuts. Your bay → out of the car: at the training compound the door opens, you get out and push it shut. Garden → your front door: up the path, the door opens, you step into your hallway. Each is your own player in what you wear there, with your barber's cut, cap and shades, in your own car (the one the drive loads) or at your own house's front door. Here they run on two made-up careers that differ in all of that.",
@@ -3654,6 +3690,48 @@ export const ADMIN_GUIDES = {
     dev: "app/star-dribble-stick-dev/page.tsx · lib/star/firstPersonDribble.ts (THE STICK) · components/star/CanvasMatch.tsx (dribbleControl, dribbleOnly) · tests/star/dribbleStick.mts",
   },
 
+  "/mb": {
+    title: "Moss & Bramble",
+    what: "A two-player run-and-jump game to play online with a friend. Our own characters, places and music. Only the team and testers can open it.",
+    buttons: [
+      { group: "Start", items: [
+        ["Play with a friend", "Opens your own room with a five-letter code. One of you is Moss, the other Bramble."],
+        ["Send the link", "Shares the room's link (on a computer it copies it). Your friend must be on the team or a tester."],
+        ["Got their code? / Join", "Type a friend's code to go into their room instead."],
+        ["Pick a place", "Shows the map once your friend is in. Either of you can choose; you both go."],
+        ["Two on this screen", "Computers only: two people on one keyboard, or with controllers."],
+        ["Play alone", "Just you, as Moss."],
+        ["Sound and music buttons", "Turn each on or off."],
+        ["Arrow (top left)", "Back one step; from the first screen, back to Knowitball."],
+      ] },
+      { group: "Playing on a phone", items: [
+        ["The two arrows", "Slide your thumb: near the middle walks, further out runs."],
+        ["Green up arrow", "Jump. Hold it to go higher. Against a wall it kicks you off it. With the kite, hold it to glide."],
+        ["Down arrow", "On the ground: duck, and slide if you were running. In the air: slam. Breaks crates and pots below you, and knocks your friend away if they are close."],
+        ["Pink hand", "Shows when your friend is next to you. Hold it to carry them, let go to throw them. Let go while holding down to put them down gently."],
+        ["Small puff button", "Wraps you in a dandelion puff. You float to your friend, who pops you by touching you. It costs no life."],
+        ["Pink leaf", "Throws a leaf. Only there while you have the leaf sling."],
+        ["Pause (top right)", "Stops the game. Online it can't stop your friend, who keeps playing."],
+      ] },
+      { group: "Playing on a computer", items: [
+        ["A D or arrows", "Move. Shift runs. Hold it next to your friend to carry them, let go to throw. With the sling it throws a leaf."],
+        ["W, Space or up", "Jump. Again in the air: a twirl that slows your fall. S or down ducks, and slams in the air."],
+        ["Q", "Puff up. On a shared keyboard, Bramble uses Backspace or right Ctrl."],
+        ["Esc or P", "Pause."],
+        ["Two on this screen", "Moss: A D W S and left Shift. Bramble: arrows and right Shift. Controllers work too."],
+      ] },
+      { group: "Lives and continues", items: [
+        ["The number after ×", "Lives left. You start with 5. Every 50 dewdrops gives you both one more."],
+        ["The purple flag", "Continues used. Run out of lives and it goes up by one, and you come back with 5 at the next lantern."],
+        ["The two cards on the map", "Each player's continues. Fewest is leading."],
+        ["New count", "Sets both players back to 5 lives and 0 continues. It asks once more first."],
+      ] },
+      { group: "After the bell", items: [["Next place", "Goes on to the next one."], ["Map", "Back to all eight places."]] },
+    ],
+    saving: ["The places you have opened, your seeds, best times, lives and continues are kept in this browser only. Another phone starts from the first place, but playing with a friend lets you into any place either of you has opened. Rooms are not stored anywhere."],
+    inGame: ["Only at /mb. Nothing links to it from the public site."],
+    dev: "app/mb, components/mb, lib/mb. Tests: tests/mb/levels.mts (every bell and seed can be reached), tests/mb/duo.mts (two phones on a bad line), tests/mb/together.mts (carry, throw, slam, lives, continues). The room line is lib/gaffers/net/wire.ts.",
+  },
   "/gaffers": {
     title: "Gaffers",
     what: "Knowitball's football card battler. You collect footballers as stickers, pick eight, and play three-minute matches on a rooftop pitch, against a computer rival or a friend online. Only the team can open it for now.",
@@ -3699,8 +3777,112 @@ export const ADMIN_GUIDES = {
       { group: "Packs", items: [["The packet", "Tap to open: four stickers, tap each to turn it over. You get packs by winning."]] },
     ],
     saving: ["Everything (stickers, teams, points, packs) is saved in this browser only, straight away. Another phone starts from scratch."],
-    inGame: ["Nowhere yet. It is not linked from the site; players who type the address are turned away."],
+    inGame: ["Nowhere yet. The home page shows it to the team and testers only, in the Team only row; players who type the address are turned away."],
     dev: "app/gaffers, components/gaffers, lib/gaffers (rules in sim.ts, stickers in cards.ts). Art and sound are made by tools/gaffers.",
+  },
+  "/unsaveable": {
+    title: "Unsaveable",
+    what: "Knowitball's daily rare-answer game. The goal is a three-by-three grid: name a footballer who fits both labels of a square and you score there. The keeper knows the obvious names and saves them, and the rarer the name, the better the goal. Only the team can open it for now.",
+    buttons: [
+      {
+        group: "Front page",
+        items: [
+          ["Kick off", "Starts today's match. Everybody gets the same nine squares and the same keeper, and it changes at midnight in the UK. It says Carry on if you left half way. Once you have played today it says Play an extra match."],
+          ["The strip above it", "Today's match number, who is in goal and how many obvious names he saves. The more gloves lit, the better he is: easiest on a Monday, hardest on a Sunday."],
+          ["Extra match", "Another grid, any time. It does not count for your streak. Once you have played today, this spot says Today's answers."],
+          ["Your players", "Every player you have scored with, in the colour of the best goal he got you."],
+          ["How to play", "The four rules, drawn."],
+          ["Speaker (top right)", "Sound on or off."],
+          ["Arrow (top left)", "Back to the games page."],
+        ],
+      },
+      {
+        group: "In a match",
+        items: [
+          ["Any square", "Aims there. The two labels it needs turn white."],
+          ["Type a player", "Use the keys on screen or a real keyboard. Up to three names come up; tap one to shoot, or press Enter for the one with the yellow edge."],
+          ["Yellow bar under the clock", "The 90 minutes last three real minutes. If you are half way through a name at 90, you get a few seconds to finish it."],
+          ["×2 (top corners)", "Goals there count double. Three in a row is worth 50 more."],
+          ["Cross (top left)", "Leaves. Today's match is kept, with the time you had left."],
+        ],
+      },
+      {
+        group: "After the whistle",
+        items: [
+          ["Any square", "Opens the names you could have had, sorted from Worldies to Tap-ins, and who the keeper knew."],
+          ["Dare a mate", "Makes a link with your nine answers in it. Your mate plays the same grid, then the two are laid side by side: the rarer name takes each square."],
+          ["Share", "Your score and a grid of coloured squares, with no names in it."],
+          ["Extra match", "Straight into another grid."],
+        ],
+      },
+    ],
+    saving: ["Your scores, streak and players are saved in this browser only, after every goal. Another phone starts from scratch.", "A dare is carried by the link itself. Nothing is sent to our server."],
+    inGame: ["Nowhere yet. The home page shows it to the team and testers only, in the Team only row; players who type the address are turned away."],
+    dev: "app/unsaveable, components/unsaveable, lib/unsaveable (rules in rules.ts and game.ts). Players and grids: public/unsaveable, made by tools/unsaveable (README there). The goal, net, keeper and home picture are our own Blender renders: tools/unsaveable/look. Test: npx tsx tests/unsaveable.mts. A version that runs on its own: node tools/play-page/build.mjs unsaveable <folder>.",
+  },
+  "/read-the-game": {
+    title: "Read the Game",
+    what: "Knowitball's daily football IQ test. Five moments from real professional matches, one question each, about two minutes. Every answer is marked out of 100 and the five together make your football IQ, where 100 is an ordinary fan's day. Only the team can open it for now.",
+    buttons: [
+      {
+        group: "Front page",
+        items: [
+          ["Kick off", "Starts today's test. Everybody gets the same five moments, and they change at midnight in the UK. It says Carry on if you left half way. Once you have played today it says Play an extra test."],
+          ["Extra test", "Another five moments, any time. It does not count for your streak. Once you have played today, this spot says Today's marks."],
+          ["Your brain", "Your average football IQ, your five skills, how many tests you have played, your best day and your days in a row."],
+          ["How to play", "The five questions, each with a picture from the game, and where the data comes from."],
+          ["Speaker (top right)", "Sound on or off."],
+          ["Arrow (top left)", "Back to the games page."],
+        ],
+      },
+      {
+        group: "The five questions",
+        items: [
+          ["The ball: It's there", "The ball has been taken out of the picture. Tap where you think it is; drag to move your mark."],
+          ["The pass: Pass", "You have the ball. Tap the white shirt who should get it. The professional's own choice is worth 100; a better-looking one he did not pick can still score up to 85."],
+          ["The defender: Go there", "Drag the marked defender inside the ring to where he should be when the pass is played. Then the real move carries on, and if you are in the way you cut it out."],
+          ["The keeper: Set", "Tap where the keeper should stand for the shot, then drag him. You then see whether he saves the real shot from there."],
+          ["Lights out: Lights on", "You get three seconds to look. Then the lights go out: tap where the red shirts were. Any red counts."],
+          ["Yellow bar at the top", "The time left: 10 to 15 seconds a question."],
+          ["Next", "The next moment. After the last one it says See your football IQ."],
+          ["Cross (top left)", "Leaves. Today's marks so far are kept, and you carry on at the next question."],
+        ],
+      },
+      {
+        group: "After an answer, and at the end",
+        items: [
+          ["You, The pro, Best, Free", "Small words on the pitch: where you put him, where the real man stood, the best spot, and the man you left alone."],
+          ["Dare a mate", "Asks your name once, then makes a link with your five marks in it. Your mate takes the same test and the two are laid side by side."],
+          ["Share", "Your football IQ and five coloured squares. No answers in it."],
+          ["Extra test", "Straight into another five moments."],
+        ],
+      },
+    ],
+    saving: ["Your marks, streak and skills are saved in this browser only, after every question. Another phone starts from scratch.", "A dare is carried by the link itself. Nothing is sent to our server."],
+    inGame: ["Nowhere yet. The home page shows it to the team and testers only, in the Team only row; players who type the address are turned away."],
+    dev: "app/read-the-game, components/readTheGame, lib/readTheGame (marks and the IQ scale in marks.ts, the rounds in director.ts). The 700 questions: public/read-the-game, made by tools/read-the-game (README there). The players, the stand and the goal are our own Blender renders: tools/read-the-game/look. Test: npx tsx tests/readTheGame.mts. A version that runs on its own: node tools/play-page/build.mjs read-the-game <folder>.",
+  },
+  "/mind-the-window": {
+    title: "Mind the Window",
+    what: "A football version of paper toss. Kick a real-looking ball into things round a back garden on a golden evening: a barrel, the wheelie bin, the kitchen window. Then over the wall into the Street at dusk: a skip, a drainpipe, a moving bus you ride and kick from. 12 garden levels and the first 6 of the Street, three stars each. Eight more worlds are drawn on the map but not built yet. Only the team can open it for now.",
+    buttons: [
+      { group: "First screen", items: [["Play", "Straight into the next level you have not done."], ["Levels", "The map. Tap The Street at the top, or scroll up, to go to the next world. Every built world is open while we build."]] },
+      {
+        group: "In a level",
+        items: [
+          ["Pull back and let go", "Touch the lower part of the screen and drag down for power, sideways to aim. Slide back up to cancel. The dots show the first part of the flight."],
+          ["The three pictures on the left", "The three stars. Tap them to read what each one asks for. A star you have won is gold."],
+          ["Ball in the bottom corner", "From level 8. Drag the red dot to bend, dip or backspin the ball. Tap twice to centre it."],
+          ["Speaker", "Sound on or off."],
+          ["Round arrow", "Start the level again."],
+          ["Arrow by the name", "Back to the map."],
+        ],
+      },
+      { group: "After a level", items: [["Next", "The next level."], ["Again", "The same level, to go for the stars you missed."], ["Watch it back", "Your winning kick again, filmed from three places. Tap to stop it."]] },
+    ],
+    saving: ["Stars, the level you were on and the sound setting are saved in this browser only, straight away. Another phone starts from scratch."],
+    inGame: ["Nowhere yet. The home page shows it to the team and testers only, in the Team only row; players who type the address are turned away."],
+    dev: "app/mind-the-window, components/toss, lib/toss (ball and rules in sim.ts and stars.ts, levels in levels/garden.ts). The garden is built and lit by tools/toss (README there). Add ?flick to the address to swipe instead of pull, ?level=5 to open a level. Tests: npx tsx tests/toss/physics.mts, npx tsx tests/toss/stars.mts.",
   },
   "/draft-dev": {
     title: "Draft (dev)",

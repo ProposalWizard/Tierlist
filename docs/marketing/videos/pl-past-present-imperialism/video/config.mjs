@@ -13,16 +13,22 @@ const here = path.dirname(new URL(import.meta.url).pathname);
 const REC = "/home/user/Tierlist/.recordings";
 export const LOCKED = process.env.PL_LOCKED === "1";
 const lockedSeed = () => +fs.readFileSync(path.join(here, "../locked-seed.txt"), "utf8").split("\n")[0];
+// how a goal LOOKS (finish, foot, number of passes, a VAR check) also hangs on which foot its scorer has in ../data/likeness.json
+// (ucl-imperialism/moments.mjs), and that file is still being filled in. So the locked war reads the copy made on the day it was
+// locked (cp ../data/likeness.json ../SPOILER-locked/likeness-at-lock.json): no plan and no finished clip can shift. Hair and skin
+// still come from the live file, when a clip is filmed
+const FROZEN = path.join(here, "../SPOILER-locked/likeness-at-lock.json");
 // the shared plan only builds wars from practice seeds (5000+); in locked mode the seed on the command line is ignored
-useWar(seed => runPL(LOCKED ? lockedSeed() : seed));
+useWar(seed => runPL(LOCKED ? lockedSeed() : seed, LOCKED ? JSON.parse(fs.readFileSync(FROZEN, "utf8")) : null));
 // 25 Dec 2026: two facts a side for the match card (../data/facts.json; IMP_FACTS = another file, to try the card), and the time goes to the end of the war
-usePlan({ late: true, unit: "side", facts: process.env.IMP_FACTS || path.join(here, "../data/facts.json") });
+// ... and the war is uneven: a few long games picked by a rule, the rest in 8 seconds, two or three on a card (ucl-imperialism/video/uneven.mjs; IMP_EVEN=1 = the plan before that)
+usePlan({ late: true, uneven: process.env.IMP_EVEN !== "1", unit: "side", facts: process.env.IMP_FACTS || path.join(here, "../data/facts.json") });
 export const OUT = LOCKED ? path.join(REC, "pl-past-present/SPOILER-locked/video") : path.join(REC, "pl-past-present/video");
 
 // the opening Harry speaks (shape and checks: ucl-imperialism/video/opening.mjs). Names from ../data/squads.json.
 const opening = {
   lines: [
-    { say: "What's better: your club's greatest ever side, or the one you've got now?", dur: 4.9 },
+    { say: "What's better: your club's best ever Premier League side, or the one you've got now?", dur: 5.8 },
     { say: "Every Premier League club is on this island twice. Arsenal have Henry and Bergkamp over here, and Saka and Rice over there.", dur: 8.72 },
     { say: RULE_LINE, dur: 6.3 },
     { say: "Forty sides, one island. Spin it.", dur: 3 },
@@ -37,7 +43,7 @@ useOpening(opening);
 
 // the old opening's six rule pages (IMP_OPENING=old)
 const RULES = [
-  ["THE ISLAND", "Every Premier League club, twice. PAST: its best ever Premier League side. PRESENT: its squad today. Not one mixed team: then and now fight each other. 40 sides, each owns its home ground."],
+  ["THE ISLAND", "Every Premier League club, twice. PAST: its best side since 1992. PRESENT: its squad today. Not one mixed team: then and now fight each other. 40 sides, each owns its home ground."],
   ["THE WHEEL", "The wheel picks who attacks. The arrow picks who they attack."],
   ["ONE MATCH", "One game decides it. The winner takes every land the loser had."],
   ["STEAL A PLAYER", "The winner steals the loser's best player. Beat a side far better than you: steal two."],
@@ -52,7 +58,7 @@ function patchPlan(plan) {
   const sh = i => clubs[i].short;
   let r = 0;
   for (const s of segs) {
-    if (s.kind === "cold") { s.label = "Opening: your premise line over the island"; s.prompt = "(recorded BEFORE, see guide) The premise, about 20 s: every Premier League club, twice. Its best ever Premier League side against its team today. 40 sides, one island. Spin the wheel, attack a neighbour, winner takes the land, loser is out. Then the question: then or now, who survives?"; }
+    if (s.kind === "cold") { s.label = "Opening: your premise line over the island"; s.prompt = "(recorded BEFORE, see guide) The premise, about 20 s: every Premier League club, twice. Its best side since 1992 against its team today. 40 sides, one island. Spin the wheel, attack a neighbour, winner takes the land, loser is out. Then the question: then or now, who survives?"; }
     if (s.kind === "title") s.label = "Title: Premier League Past & Present Imperialism";
     if (s.kind === "rule" && !s.game) { const [h, b] = RULES[r++] || [s.head, s.body]; s.head = h; s.body = b; s.label = `Rules: ${h}`; }
     if (s.kind === "call" && s.tag === "pre-war") s.prompt = s.game ? "One down. Who wins it all? Pick one side, Past or Present, and one dark horse." : "Before a ball is kicked: who wins it all? Pick one side, Past or Present, and one dark horse.";
@@ -72,7 +78,7 @@ function patchPlan(plan) {
       const coaches = past.coach && now.coach ? (past.coach === now.coach ? ` ${surname(now.coach)} against himself.` : ` ${surname(past.coach)} v ${surname(now.coach)}.`) : "";
       out.push(s);
       out.push({ game: s.game, phase: s.phase, music: s.music, kind: "rule", dur: onBeat({ ...s, kind: "rule", dur: 4.5 }), head: `${a.clubShort.toUpperCase()} CIVIL WAR`, body: `${past.short} v ${now.short}.${coaches} Then or now?`, label: `CIVIL WAR: ${past.short} v ${now.short}` });
-      if (!segs.some(x => x.game === s.game && x.kind === "call")) out.push({ game: s.game, phase: s.phase, music: s.music, kind: "call", speak: true, dur: onBeat({ ...s, kind: "call", dur: 6 }), label: "YOUR CALL", cut: "trim to 4 s, or cut", prompt: `CIVIL WAR. ${a.clubShort}: then or now? Who wins this?` });
+      if (!s.quiet && !segs.some(x => x.game === s.game && x.kind === "call")) out.push({ game: s.game, phase: s.phase, music: s.music, kind: "call", speak: true, dur: onBeat({ ...s, kind: "call", dur: 6 }), label: "YOUR CALL", cut: "trim to 4 s, or cut", prompt: `CIVIL WAR. ${a.clubShort}: then or now? Who wins this?` });
       continue;
     }
     out.push(s);
@@ -102,6 +108,10 @@ export default {
   kits, dataDir: path.join(here, "../data"), movesWww: path.join(REC, "pl-past-present/moves-www"),
   stars: path.join(REC, "pl-past-present/video"),   // the opening's players: the same for every war, so never in the locked folder
   score: true,   // PAST n · PRESENT n stays up over the winner too
+  // five first names are misspelt in ../data/squads.json; put right where a name is drawn, never there (a changed list could change the war)
+  names: { "Josvo Gvardiol": "Joško Gvardiol", "Maxcence Lacroix": "Maxence Lacroix", "Lamar Bogarde": "Lamare Bogarde", "Jack McConnell": "James McConnell", "Emanuel Emegha": "Emmanuel Emegha" },
+  // the football's own light (look3d.ts): afternoons as they are, the evenings of the last three games opened up a little
+  ...(process.env.IMP_EVEN !== "1" && { grade3d: { day: "null", night: "eq=gamma=1.42:saturation=0.93" } }),
   home: "home ground",   // the wildcard card: "One match to win their home ground back"
   // the opening lights up these pairs in turn: a club's Past and Present side by side
   hookPairs: [["Man United Past", "Man United Present"], ["Arsenal Past", "Arsenal Present"], ["Liverpool Past", "Liverpool Present"], ["Chelsea Past", "Chelsea Present"], ["Man City Past", "Man City Present"]],

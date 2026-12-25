@@ -89,9 +89,9 @@ export function setPlaceLive(p: Partial<PlaceLive>): void { if (now) Object.assi
 function lightOf(g: PlaceSpec, base: TodLook): TodLook {
   if (g.night) return {
     ...base, floods: false, // one lamp, not four banks of them: a cold one in the cage, a street lamp at the garages
-    ...(g.id === "cage" ? { sunDir: [0.42, 0.8, 0.42] as const, sunColor: "#dbe7ff" } : { sunDir: [0.5, 0.8, 0.36] as const, sunColor: "#ffc894" }), sunIntensity: 0.9, sunDisc: 0,
-    env: 0.3, hemi: { sky: "#8ea4d6", ground: "#2a2d38", intensity: 1.15 }, fog: { color: "#141f38", near: 26, far: 150 },
-    exposure: 1.15, contrast: 1, sat: 1, tint: [1, 0.99, 1.03], lift: [0.004, 0.004, 0.012], bloom: 0.25, vignette: 0.28,
+    ...(g.id === "cage" ? { sunDir: [0.42, 0.8, 0.42] as const, sunColor: "#dbe7ff" } : { sunDir: [0.5, 0.8, 0.36] as const, sunColor: "#ffc894" }), sunIntensity: g.id === "cage" ? 1.1 : 1.7, sunDisc: 0,
+    env: 0.4, hemi: { sky: "#8ea4d6", ground: "#343848", intensity: g.id === "cage" ? 1.5 : 2.3 }, fog: { color: "#141f38", near: 26, far: 150 },
+    exposure: g.id === "cage" ? 1.22 : 1.35, contrast: 1, sat: 1.08, tint: [1, 0.99, 1.03], lift: [0.01, 0.011, 0.02], bloom: 0.25, vignette: 0.28,
   };
   if (g.gold) return { ...base, fog: { color: "#d2a07e", near: 60, far: 330 }, sunDisc: 0 };
   if (!g.grey) return { ...base, sunDir: [-0.5, 0.7, 0.42], sunIntensity: 2.6, sunDisc: 0, hemi: { sky: "#dbe9ff", ground: "#6c7a52", intensity: 1.7 }, fog: { color: "#cfdde0", near: 40, far: 260 }, vignette: 0.16 };

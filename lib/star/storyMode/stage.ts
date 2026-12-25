@@ -143,7 +143,7 @@ export class StoryPlace implements Show {
       this.props.set(word, one);
       tracks.push(one.lay, one.hold, one.put);
     });
-    this.cam = new StoryCamera(ids, { side, still: o.still, bounds: this.loc.bounds ?? null });
+    this.cam = new StoryCamera(ids, { side, still: o.still, outside: !this.loc.indoor, bounds: this.loc.bounds ?? null });
     this.cam.on = () => this.here();
     this.cam.goal = (id) => { const w = this.bodies.get(id)?.walk; return w && !w.gone ? { pos: w.way[w.way.length - 1], yaw: w.yaw ?? wayTo(w.way[w.way.length - 2] ?? w.from, w.way[w.way.length - 1]) } : null; };
     this.cam.gaze = (id) => this.eyes.get(id) ?? null;

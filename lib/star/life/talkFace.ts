@@ -15,7 +15,7 @@ import type { FaceName } from "./talkFeel";
  *  of it: the flush, the lump in his throat, wet eyes (cutscene/presets/talkSkin.ts). */
 export interface FaceNumbers extends FaceEmotion { blush: number; swallow: number; wet: number }
 
-const CALM: FaceNumbers = { smile: 0.04, open: 0, wide: 0, teeth: 0, press: 0, cheek: 0, browUp: 0, browSad: 0, browAngry: 0, lid: 1, lidLow: 0, tear: 0, smirk: 0, browAsym: 0, blush: 0, swallow: 0, wet: 0 };
+const CALM: FaceNumbers = { smile: 0.04, open: 0, wide: 0, teeth: 0, press: 0, cheek: 0, browUp: 0, browSad: 0, browAngry: 0, lid: 1, lidLow: 0, tear: 0, smirk: 0, browAsym: 0, blush: 0, swallow: 0, wet: 0, gape: 0 };
 const KEYS = Object.keys(CALM) as (keyof FaceNumbers)[];
 
 /** The small ones are small; the big ones go twice as far as a real face (Harry's lead, 25 Dec 2026). */
@@ -58,7 +58,7 @@ export const FACE_NUMBERS: Record<FaceName, FaceNumbers> = {
 
 /** How long each part of a face takes to follow (seconds): the eyes first, then the brows, the mouth, and the cheeks and the
  *  colour last. A face that arrives all at once is a mask being put on. */
-export const FACE_PACE: FaceNumbers = { lid: 0.035, lidLow: 0.09, browUp: 0.05, browSad: 0.09, browAngry: 0.07, browAsym: 0.12, open: 0.06, press: 0.1, smile: 0.13, wide: 0.13, smirk: 0.16, cheek: 0.17, teeth: 0.08, tear: 0.6, blush: 0.8, wet: 0.5, swallow: 0.01 };
+export const FACE_PACE: FaceNumbers = { gape: 0.06, lid: 0.035, lidLow: 0.09, browUp: 0.05, browSad: 0.09, browAngry: 0.07, browAsym: 0.12, open: 0.06, press: 0.1, smile: 0.13, wide: 0.13, smirk: 0.16, cheek: 0.17, teeth: 0.08, tear: 0.6, blush: 0.8, wet: 0.5, swallow: 0.01 };
 
 /** The faces that are on him now, blended, into `out` (0..1 each; what is left over is calm). */
 export function blendFace(out: FaceNumbers, on: Iterable<[FaceName, number]>): FaceNumbers {
