@@ -96,9 +96,10 @@
 .sm-row b { flex: 1; font-weight: 400; font-size: var(--n); white-space: nowrap; }
 .sm-row em { font-style: normal; font-size: calc(var(--n) * 1.44); text-align: right; perspective: 400px; }
 .sm-row em > span { display: inline-block; transform-origin: 50% 100%; }
-.sm-row em > span[data-turn] { animation: sm-over 0.46s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.sm-turn { position: relative; overflow: hidden; vertical-align: bottom; height: 1.02em; line-height: 1.02; }
+.sm-turn u { display: block; text-decoration: none; height: 1.02em; animation: sm-over 0.5s cubic-bezier(0.3, 0, 0.2, 1) 0.22s both; will-change: transform; }
 .sm-row[data-half="0"] em { color: var(--amber); }
-@keyframes sm-over { from { transform: translateY(-0.5em) rotateX(84deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sm-over { from { transform: translateY(0); } to { transform: translateY(-1.02em); } }
 .sm-here { font-size: calc(var(--n) * 1.5); line-height: 0.98; color: var(--amber); }
 .sm-own { font-size: calc(var(--n) * 0.78); line-height: 1; }
 .sm-clock { font-size: clamp(64px, calc(var(--u) * 24), 150px); line-height: 1; }
@@ -129,7 +130,7 @@
   .sm .sm-go, .sm .sm-second { height: 46px; }
   .sm-boots[data-pick] button { height: 46px; min-width: 104px; }
 }
-@media (prefers-reduced-motion: reduce) { .sm-roll, .sm-still, .sm-row em > span[data-turn] { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .sm-roll, .sm-still { animation: none; } .sm-turn u { animation: none; transform: translateY(-1.02em); } }
 
 /* ---- the number to hit (the cage) ---- */
 .sm-number { font-family: var(--disp); font-weight: 400; font-size: 34px; line-height: 1; min-width: 50px; padding: 7px 10px; text-align: center; border-radius: 8px; background: var(--amber); color: #241600; }

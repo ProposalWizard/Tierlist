@@ -57,13 +57,20 @@ print(out.split("/")[-1], im.size, round(os.path.getsize(out) / 1024), "KB")
 const tmp = arg.raw ? path.resolve(arg.raw) : fs.mkdtempSync(path.join(os.tmpdir(), "places-")); // --raw=<folder>: the big pictures are kept there, and used again if they are there
 fs.mkdirSync(tmp, { recursive: true });
 fs.mkdirSync(to, { recursive: true });
-for (const [name, p] of Object.entries(LIST)) {
-  if (arg.only && !arg.only.split(",").some((x) => (x.endsWith("*") ? name.startsWith(x.slice(0, -1)) : x === name))) continue;
-  for (const [end, size, dpr, w] of [["", "390x844", 2, 720], ["-w", "1440x900", 1, 1280]]) {
-    const shoot = [path.join(here, "setbench/shoot.mjs"), `--set=${p.set}`, `--size=${size}`, `--dpr=${dpr}`, `--out=${path.join(tmp, name)}`, !end && p.tall ? `--cam=${p.tall}` : p.shot ? `--shot=${p.shot}` : p.cam ? `--cam=${p.cam}` : "--bare=1"];
-    if (!fs.existsSync(path.join(tmp, `${name}-${size}-1.png`))) for (let go = 0; ; go++) try { execFileSync("flock", ["-w", "7200", path.resolve(root, "../gl.lock"), "timeout", "240", "nice", "-n", "10", process.execPath, ...shoot], { cwd: root, stdio: ["ignore", "ignore", "inherit"] }); break; } catch (e) { if (go) throw e; } // (a full machine: once more)
-    process.stdout.write(execFileSync("python3", ["-I", "-c", SAVE, path.join(tmp, `${name}-${size}-1.png`), path.join(to, `${name.startsWith("wide-") ? "" : "place-"}${name}${end}.webp`), String(w), String(p.light ?? 1), String(p.grass ?? 1), String(p.rich ?? 1)], { encoding: "utf8" }));
-  }
+const ENDS = [["", "390x844", 2, 720], ["-w", "1440x900", 1, 1280]];
+const mine = Object.entries(LIST).filter(([name]) => !arg.only || arg.only.split(",").some((x) => (x.endsWith("*") ? name.startsWith(x.slice(0, -1)) : x === name)));
+const missing = () => mine.flatMap(([name, p]) => ENDS.filter(([, size]) => !fs.existsSync(path.join(tmp, `${name}-${size}-1.png`))).map(([end, size, dpr]) => [path.join(here, "setbench/shoot.mjs"), `--set=${p.set}`, `--size=${size}`, `--dpr=${dpr}`, `--out=${path.join(tmp, name)}`, !end && p.tall ? `--cam=${p.tall}` : p.shot ? `--shot=${p.shot}` : p.cam ? `--cam=${p.cam}` : "--bare=1"]));
+// one turn of the graphics lock takes as many as fit in it
+for (let was = Infinity, dry = 0; missing().length && dry < 3; ) {
+  const left = missing(); dry = left.length < was ? 0 : dry + 1; was = left.length;
+  const run = left.slice(0, 14).map((c) => `timeout 60 ${process.execPath} ${c.map((x) => `'${x}'`).join(" ")} >/dev/null 2>&1`).join("; ");
+  try { execFileSync("flock", ["-w", "7200", path.resolve(root, "../gl.lock"), "timeout", "230", "nice", "-n", "10", "bash", "-c", run], { cwd: root, stdio: "ignore" }); } catch { /* the turn was over: the rest in the next one */ }
+  console.log(`${left.length} to take, ${missing().length} left`);
+}
+for (const [name, p] of mine) for (const [end, size, , w] of ENDS) {
+  const src = path.join(tmp, `${name}-${size}-1.png`);
+  if (!fs.existsSync(src)) { console.log("NOT TAKEN", name, size); continue; }
+  process.stdout.write(execFileSync("python3", ["-I", "-c", SAVE, src, path.join(to, `${name.startsWith("wide-") ? "" : "place-"}${name}${end}.webp`), String(w), String(p.light ?? 1), String(p.grass ?? 1), String(p.rich ?? 1)], { encoding: "utf8" }));
 }
 if (!arg.raw) fs.rmSync(tmp, { recursive: true, force: true });
 // what there is, for the screens (components/star/storyMode/pictures.tsx)
