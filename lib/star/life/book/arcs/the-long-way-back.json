@@ -220,7 +220,7 @@
         },
         {
          "id": "try",
-         "label": "\"I'll try.\"",
+         "label": "\"Six in the morning?\"",
          "tone": "calm",
          "end": "try"
         }
@@ -294,7 +294,7 @@
       ],
       "try": [
        {
-        "text": "\"'Try,'\" she tells the whiteboard. She puts you down for six. Everybody else on it is ten. In the morning there's a float waiting for you, and it's a blow-up hippo.",
+        "text": "\"Six,\" she tells the whiteboard. She writes you down for it. Everybody else on it is ten. In the morning there's a float waiting for you, and it's a blow-up hippo.",
         "effects": {
          "matchFitness": -12,
          "energy": -8

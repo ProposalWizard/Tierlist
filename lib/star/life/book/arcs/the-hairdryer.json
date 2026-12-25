@@ -2,7 +2,7 @@
  "id": "arc-the-hairdryer",
  "title": "Half time",
  "owner": "manager",
- "summary": "Three-nil down at half time. The gaffer throws a cup of tea at the wall and starts on the youngest lad in the room. It's not his fault, and you know whose fault it is. A season on, half time again.",
+ "summary": "Half time, and the tea's up the wall. The gaffer wants to know who had their number five at that corner. He's asking the youngest lad in the room. You had him.",
  "size": "small",
  "about": {
   "who": [
@@ -41,19 +41,20 @@
   }
  ],
  "vars": {
-  "path": "none"
+  "path": "none",
+  "mid": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "spoke-up",
-   "title": "Spoke up",
-   "text": "At half time, three down, you told the gaffer it was your fault and not the kid's. He went quiet. So did the kid, and he's never forgotten it."
+   "title": "Laps",
+   "text": "{if arc.mid=='laps'}You and {kid.short} still do a lap together on a Monday. Nobody's told you to.{/if}{if !arc.mid=='laps'}When the gaffer asks who had him, two hands go up now. One of them's usually lying.{/if}"
   },
   {
    "id": "the-tea-stain",
-   "title": "The tea stain",
-   "text": "There's still a tea stain on the dressing room wall from the day the gaffer lost it. You sat there and said nothing. So did everyone."
+   "title": "The wall",
+   "text": "They've painted that wall twice. It still comes through. {kid.short} gets changed at the other end now."
   }
  ],
  "promises": {},
@@ -68,57 +69,88 @@
     "id": "arc-hdr-1-tea",
     "title": "Half time",
     "category": "club",
-    "place": "training:corridor",
+    "place": "stadium:dressing-room",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
-    "screen": "dial",
+    "screen": "telltale",
     "speaker": "manager",
     "trigger": {
      "when": [
       "after-match"
      ],
      "requires": [
-      "lastLost"
+      "lastLost",
+      "lastRating<6.5||lastRating>6.5"
      ]
     },
     "setup": [
-     "Three-nil down at half time. {manager.name} throws his tea at the wall. Then he goes for {kid.name}, nineteen, who lost his man for the second. It was your man. You switched off."
+     "Half time. You're last in. The tea's already up the wall."
     ],
     "talk": {
      "start": "g1",
      "nodes": {
       "g1": {
        "who": "manager",
-       "screen": "dial",
        "say": [
-        "\"You. Where were you? Where were you?\" {kid.short} is staring at his boots."
+        "\"Who had their five? At that corner. Big lad. Who had him?\" He's asking {kid.short}. You had him."
        ],
        "replies": [
         {
-         "id": "humble",
-         "label": "\"It was my man, gaffer. My fault.\"",
+         "id": "me",
+         "label": "\"Me.\"",
          "tone": "humble",
          "end": "spoke",
          "told": "mine"
         },
         {
-         "id": "calm",
-         "label": "\"We're all off it. Not just him.\"",
+         "id": "all",
+         "label": "\"We were all asleep, gaffer.\"",
          "tone": "calm",
          "end": "calm",
          "told": "all-of-us"
         },
         {
-         "id": "confident",
-         "label": "\"Shout at me. I'll fix it.\"",
+         "id": "which",
+         "label": "\"Which corner?\"",
          "tone": "confident",
-         "end": "spoke",
-         "told": "shout-me"
+         "goto": "g2"
         },
         {
          "id": "silent",
-         "label": "… Say nothing",
+         "label": "Do your laces up.",
+         "silent": true,
+         "goto": "g2"
+        }
+       ],
+       "screen": "dial"
+      },
+      "g2": {
+       "who": "kid",
+       "say": [
+        "\"Me, gaffer. Sorry.\" {kid.short}'s looking at your boots. It wasn't him."
+       ],
+       "replies": [
+        {
+         "id": "own",
+         "label": "\"He's covering for me.\"",
+         "tone": "honest",
+         "end": "two",
+         "told": "mine"
+        },
+        {
+         "id": "unlucky",
+         "label": "\"Unlucky, mate.\"",
+         "tone": "lie",
+         "end": "silent",
+         "told": "silent",
+         "set": [
+          "unlucky"
+         ]
+        },
+        {
+         "id": "quiet",
+         "label": "Do the other lace.",
          "silent": true,
          "end": "silent",
          "told": "silent"
@@ -129,10 +161,11 @@
      "ends": {
       "spoke": [
        {
-        "text": "Silence. The gaffer looks at you for a long time. \"Then fix it.\" You lose four-two. On the coach {kid.short} sits next to you and doesn't say anything, and gives you half his sandwich.",
+        "text": "\"Right,\" he says. He talks about throw-ins for ten minutes. On Monday you're doing laps. {kid.short}'s in the canteen window with your breakfast.",
         "effects": {
          "team": 3,
-         "boss": -1
+         "boss": -3,
+         "energy": -6
         },
         "npc": [
          {
@@ -159,17 +192,26 @@
         }
        }
       ],
-      "calm": [
+      "two": [
        {
-        "text": "\"Not just him. Right.\" He calms down, a bit. The kid breathes again.",
+        "text": "\"So two of you had him,\" he says. \"And nobody had him.\" On Monday you're both doing laps. {kid.short} does his backwards, so he can talk to you.",
         "effects": {
-         "team": 2
+         "team": 2,
+         "boss": -1,
+         "energy": -4
         },
         "npc": [
          {
           "slot": "kid",
-          "bond": 4,
-          "respect": 2
+          "bond": 8,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "took-the-blame-at-half-time",
+          "strength": 3
          }
         ],
         "arc": {
@@ -179,9 +221,49 @@
         }
        }
       ],
+      "calm": [
+       {
+        "text": "\"All of you,\" he says. \"Right.\" On Monday it's all of you. It's raining. Everybody knows who said it.",
+        "effects": {
+         "team": -3,
+         "energy": -4
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "all"
+         }
+        }
+       }
+      ],
       "silent": [
        {
-        "text": "You say nothing. Nobody does. The kid gets hooked. The tea runs down the wall and nobody wipes it.",
+        "if": "said:unlucky",
+        "text": "\"Cheers,\" he says. On Monday he's doing laps on his own. You can see him from the canteen.",
+        "effects": {
+         "team": -2
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": -6,
+          "respect": -6,
+          "grudge": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "silent"
+         }
+        }
+       },
+       {
+        "text": "On Monday he's doing laps on his own. You can see him from the canteen. He waves.",
         "effects": {
          "team": -2
         },
@@ -218,7 +300,7 @@
      }
     ]
    },
-   "hint": "Half time goes badly",
+   "hint": "You're last in at half time",
    "cutscene": "cs-dressing-room"
   },
   {
@@ -228,9 +310,9 @@
    "gameScreen": "tactics",
    "after": {
     "beat": "hdr-1-tea",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     4,
+     9
     ]
    },
    "n": 2,
@@ -238,99 +320,25 @@
     "id": "arc-hdr-2-again",
     "title": "Half time again",
     "category": "club",
-    "place": "training:corridor",
+    "place": "stadium:dressing-room",
     "size": "small",
-    "rarity": "callback",
+    "rarity": "follow-up",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "manager",
     "trigger": {
      "when": [
       "after-match"
+     ],
+     "requires": [
+      "!lastWon",
+      "lastRating<6.5||lastRating>6.5"
      ]
     },
     "setup": [
-     "A season on. Half time, two down. The gaffer picks up his tea. Everyone's looking at the stain on the wall. {kid.short} is a regular now.",
-     "{if told(mine)}The gaffer: \"My fault, you said.\"{/if}{if told(all-of-us)}The gaffer: \"All of us, you said.\"{/if}{if told(shout-me)}The gaffer: \"Shout at you, you said.\"{/if}{if told(silent)}The gaffer: \"Nothing to say again?\"{/if}"
+     "Half time. The gaffer's got a tea in his hand. Everybody's sat well away from that wall. \"Their nine,\" he says. \"Who had him?\" {kid.short} had him."
     ],
-    "choices": [
-     {
-      "id": "first",
-      "label": "Speak before he does.",
-      "tone": "brave",
-      "outcomes": [
-       {
-        "if": "arc.path=='spoke'",
-        "text": "You say it's on all of you. {kid.short} says, \"Me as well,\" out loud. The gaffer puts the tea down, and drinks it.",
-        "effects": {
-         "team": 3
-        },
-        "arc": {
-         "end": "spoke-up"
-        },
-        "cutscene": "cs-canteen"
-       },
-       {
-        "text": "You speak up. The gaffer looks surprised. \"Where was this last year?\"",
-        "effects": {
-         "team": 1
-        },
-        "arc": {
-         "end": "the-tea-stain"
-        },
-        "cutscene": "cs-canteen"
-       }
-      ]
-     },
-     {
-      "id": "wait",
-      "label": "Wait and see.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='spoke'",
-        "text": "{kid.short} speaks first. He takes the blame for someone else's man. He looks at you while he does it.",
-        "effects": {
-         "team": 3
-        },
-        "npc": [
-         {
-          "slot": "kid",
-          "bond": 4,
-          "respect": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "kid",
-          "tag": "took-the-blame-for-me",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "spoke-up"
-        },
-        "cutscene": "cs-handshake"
-       },
-       {
-        "text": "The tea hits the wall. Right next to the old stain.",
-        "effects": {
-         "team": -1
-        },
-        "npc": [
-         {
-          "slot": "kid",
-          "bond": -2
-         }
-        ],
-        "arc": {
-         "end": "the-tea-stain"
-        },
-        "cutscene": "cs-handshake"
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -344,9 +352,263 @@
        "age<=21"
       ]
      }
-    ]
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.path=='silent'",
+      "then": "w1",
+      "else": "k1"
+     },
+     "nodes": {
+      "w1": {
+       "who": "kid",
+       "say": [
+        "\"Him,\" says {kid.short}. He's pointing at you."
+       ],
+       "replies": [
+        {
+         "id": "yeah",
+         "label": "\"Yeah. Me.\"",
+         "tone": "humble",
+         "end": "took"
+        },
+        {
+         "id": "what",
+         "label": "\"You what? He was yours!\"",
+         "tone": "fiery",
+         "end": "row"
+        },
+        {
+         "id": "quiet",
+         "label": "Look at the wall.",
+         "silent": true,
+         "end": "wall"
+        }
+       ]
+      },
+      "k1": {
+       "who": "kid",
+       "say": [
+        "{if arc.path=='spoke'}\"Me, gaffer,\" says {kid.short}. He's said it before anybody's sat down.{/if}",
+        "{if arc.path=='all'}\"All of us, gaffer,\" says {kid.short}. It's a very good impression of you.{/if}"
+       ],
+       "replies": [
+        {
+         "id": "with",
+         "label": "\"I should've gone with him.\"",
+         "tone": "humble",
+         "end": "took"
+        },
+        {
+         "id": "tea",
+         "label": "\"Are you drinking that, gaffer?\"",
+         "tone": "reckless",
+         "end": "tea"
+        },
+        {
+         "id": "yours",
+         "label": "\"He was yours, {kid.short}.\"",
+         "tone": "cold",
+         "end": "row"
+        },
+        {
+         "id": "quiet",
+         "label": "Look at the wall.",
+         "silent": true,
+         "end": "left"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "took": [
+       {
+        "if": "arc.path=='silent'",
+        "text": "The gaffer looks at {kid.short}. He looks at you. He drinks the tea. On Monday you're doing laps, and after one and a half there's somebody next to you.",
+        "effects": {
+         "boss": -2,
+         "team": 3,
+         "energy": -6
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 8,
+          "respect": 6,
+          "grudge": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "took-the-blame-for-me",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "mid": "laps"
+         },
+         "end": "spoke-up"
+        },
+        "cutscene": "cs-dressing-room"
+       },
+       {
+        "text": "\"Another two,\" says the gaffer. He drinks the tea. On Monday it's the pair of you, in the rain, and {kid.short} never stops talking.",
+        "effects": {
+         "boss": -1,
+         "team": 2,
+         "energy": -6
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "took-the-blame-for-me",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "mid": "laps"
+         },
+         "end": "spoke-up"
+        },
+        "cutscene": "cs-dressing-room"
+       }
+      ],
+      "tea": [
+       {
+        "text": "He looks at it. He looks at you. It's got four sugars in it. You find that out with your hair.",
+        "effects": {
+         "boss": -3,
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "mid": "tea"
+         },
+         "end": "spoke-up"
+        },
+        "cutscene": "cs-dressing-room"
+       }
+      ],
+      "row": [
+       {
+        "if": "arc.path=='silent'",
+        "text": "\"Oh, now he talks,\" says the gaffer. The tea goes past your ear. It's very nearly the same place.",
+        "effects": {
+         "boss": -2,
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": -6,
+          "respect": -4,
+          "grudge": 4
+         }
+        ],
+        "arc": {
+         "end": "the-tea-stain"
+        },
+        "cutscene": "cs-dressing-room"
+       },
+       {
+        "text": "\"Thank you,\" says the gaffer. The tea goes past {kid.short}'s ear. On Monday nobody's saved you a seat at breakfast.",
+        "effects": {
+         "boss": 2,
+         "team": -3
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": -8,
+          "respect": -6,
+          "grudge": 6
+         }
+        ],
+        "arc": {
+         "end": "the-tea-stain"
+        },
+        "cutscene": "cs-dressing-room"
+       }
+      ],
+      "wall": [
+       {
+        "text": "Nobody says anything. The tea goes up the wall. It's very nearly the same place.",
+        "effects": {
+         "team": -2
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": -4,
+          "respect": -4,
+          "grudge": 2
+         }
+        ],
+        "arc": {
+         "end": "the-tea-stain"
+        },
+        "cutscene": "cs-dressing-room"
+       }
+      ],
+      "left": [
+       {
+        "if": "arc.path=='spoke'",
+        "text": "\"Good,\" says the gaffer. He drinks the tea. On Monday {kid.short} does his laps. He's looking at the canteen window.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "mid": "left"
+         },
+         "end": "spoke-up"
+        },
+        "cutscene": "cs-dressing-room"
+       },
+       {
+        "text": "Nobody laughs. The tea goes up the wall. On Monday it's all of you again.",
+        "effects": {
+         "team": -2,
+         "energy": -4
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "end": "the-tea-stain"
+        },
+        "cutscene": "cs-dressing-room"
+       }
+      ]
+     }
+    }
    },
-   "hint": "A season on, half time again"
+   "hint": "The gaffer's got a tea in his hand"
   }
  ]
 }
