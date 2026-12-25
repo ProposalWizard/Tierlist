@@ -9,7 +9,7 @@ K={
 "chelsea19":{0:"César Azpilicueta",2:"Pedro",4:"Jorginho",5:"David Luiz",7:"N'Golo Kanté",9:"Eden Hazard",10:"Kepa Arrizabalaga"},
 "barca18":{1:"Aleix Vidal",10:"Jasper Cillessen"},
 "villarreal22":{0:"Boulaye Dia",1:"Sergio Asenjo",4:"Yéremy Pino",7:"Alberto Moreno",9:"Manu Trigueros",10:"Raúl Albiol"},
-"atletico20":{1:"Jan Oblak",4:"Sime Vrsaljko",6:"Thomas Lemar",8:"Koke"},
+"atletico20":{1:"Jan Oblak",3:"Felipe",9:"Saúl Ñíguez",10:"Álvaro Morata",4:"Sime Vrsaljko",6:"Thomas Lemar",8:"Koke"},
 "barca20":{0:"Marc-André ter Stegen",1:"Lionel Messi",3:"Antoine Griezmann",5:"Arturo Vidal"},
 "bayern20":{1:"Thomas Müller",2:"Manuel Neuer",4:"Joshua Kimmich",6:"Serge Gnabry",8:"Thiago Alcantara",10:"Kingsley Coman"},
 "dortmund16":{1:"Julian Weigl",5:"Raphaël Guerreiro",7:"Pierre-Emerick Aubameyang",8:"Mario Götze",9:"Roman Bürki",10:"Marcel Schmelzer"},

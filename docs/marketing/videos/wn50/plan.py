@@ -16,9 +16,9 @@ try: HARRY=json.load(open(B+'harry.json'))
 except Exception: HARRY={}
 def men(k):
     if k in N: return {i:n for i,n in enumerate(N[k][1].split(',')) if n!='-'}
-    d={i:n for i,n in K[k].items() if n!='-'};d.update({int(i):n for i,n in HARRY.get(k,{}).items()});return d
-FX={f(a):b for a,b in FIXCLUB.items()}
-MAN={"federico chiesa":("Liverpool",True),"sergio ramos":("Monterrey",True),"iker casillas":("FC Porto",False),"david villa":("Vissel Kobe",False),"joan capdevila":("Lierse SK",False),"carles puyol":("Barcelona",False),"xabi alonso":("Bayern München",False)} # not in any fetched match record
+    d={int(i):n for i,n in HARRY.get(k,{}).items()};d.update({i:n for i,n in K[k].items() if n!="-"});return d
+FX={f(FIX.get(a,a)):b for a,b in FIXCLUB.items()}
+MAN={"julio cesar":("Flamengo",False),"oscar":("São Paulo",False),"paul pogba":("AS Monaco",False),"nemanja vidic":("Internazionale",False),"samuel eto'o":("Qatar SC",False),"ricardo carvalho":("Shanghai Port",False),"federico chiesa":("Liverpool",True),"sergio ramos":("Monterrey",False),"iker casillas":("FC Porto",False),"david villa":("Vissel Kobe",False),"joan capdevila":("FC Santa Coloma",False),"carles puyol":("Barcelona",False),"xabi alonso":("Bayern München",False)} # not in any fetched match record
 def club(n):
     a=f(n)
     if a in MAN: return MAN[a]
@@ -31,19 +31,32 @@ def plan(k):
         s='same' if c==own and (a or fmt=='ended') else ('grey' if fmt=='now' and not a else 'kit')
         o.append((i,n,c,s,a))
     return fmt,o
-GKN=set(map(f,"Manuel Neuer,Marc-Andre ter Stegen,Thibaut Courtois,Jordan Pickford,Gianluigi Donnarumma,Iker Casillas,Julio Cesar,Alisson Becker,Andre Onana,Rui Patricio,Petr Cech".split(',')))
-def prompt(k):
-    fmt,p=plan(k);L=[]
-    for i,n,c,s,a in p:
-        if s!='kit': L.append(f"Man {i}: leave him exactly as he is.");continue
-        if f(n) in GKN: L.append(f"Man {i}: he is the goalkeeper, {GK[c]} long-sleeved goalkeeper shirt, shorts and socks, all the same colour.")
-        else: L.append(f"Man {i}: {KIT[c][1]}.")
-    return ("Edit image 1. Image 2 is the same photo with a number drawn on each man, only to show who is who: never draw those numbers. "
-     "Change only the football kits (shirt, shorts and socks) of the men listed, each in his own new kit:\n"+"\n".join(L)+
-     "\nEvery new kit is clean: no sponsor, no badge, no logo, no writing and no shirt number, with natural folds, shadows and light. Everything else stays exactly as in image 1: the same framing and size, every face, hair, skin, tattoo, arm, hand, pose, glove, boot, anything held, the pitch and the crowd. Keep who stands in front of whom.")
+GKN=set(map(f,"Simon Mignolet,Danny Ward,Alphonse Areola,Kepa Arrizabalaga,Jasper Cillessen,Sergio Asenjo,Jan Oblak,Roman Bürki,Matej Kovár,Samir Handanovic,Danijel Subasic,Keylor Navas,Léo Jardim,Anthony Lopes,Munir El Kajoui,Wojciech Szczesny,Edwin van der Sar,Ben Amos,Kasper Schmeichel,Peter Schmeichel,Jens Lehmann,Jerzy Dudek,Víctor Valdés,Gianluigi Buffon,Dida,Vítor Baía,Bernd Leno,Manuel Neuer,Marc-Andre ter Stegen,Thibaut Courtois,Jordan Pickford,Gianluigi Donnarumma,Iker Casillas,Julio Cesar,Alisson Becker,Andre Onana,Rui Patricio,Petr Cech".split(',')))
+def rows(k):
+    F=(json.load(open(B+'master/faces.json')).get(k) or json.load(open(B+'photos.json'))[k])['faces'];M=men(k);P=[(F[i][1]+F[i][3]/2,F[i][0]+F[i][2]/2,i) for i in M if F[i]];ys=sorted(p[0] for p in P)
+    g=max(range(3,len(ys)-3),key=lambda i:ys[i]-ys[i-1]);cut=(ys[g]+ys[g-1])/2;W={}
+    for nm,R in (('back',[p for p in P if p[0]<cut]),('front',[p for p in P if p[0]>=cut])):
+        R.sort(key=lambda p:p[1])
+        for j,(_,_,i) in enumerate(R): W[i]=f"{nm} row, {j+1} of {len(R)} from the left"
+    return W
+def prompt(k,only=None):
+    fmt,p=plan(k);D={i:(n,c,s) for i,n,c,s,_ in p};W=rows(k);T=[]
+    for r in ('back','front'):
+        o=sorted((i for i in W if W[i].startswith(r)),key=lambda i:int(W[i].split(', ')[1].split()[0]));L=[]
+        for j,i in enumerate(o):
+            n,c,s=D[i]
+            if s!='kit' or (only and i not in only): t="no change, he keeps the kit he is wearing"
+            elif f(n) in GKN: t=f"goalkeeper, all in {GK.get(c,'plain bright orange')}: long-sleeved shirt, shorts and socks"
+            else: t=KIT[c][1]
+            L.append(f"{j+1}) {t}")
+        T.append(f"{r.upper()} ROW, {len(o)} men, from left to right:\n"+"\n".join(L))
+    return ("Change the football kits (shirt, shorts and socks) in this team photo. Every man gets his own new kit, in this exact order.\n"+"\n".join(T)+
+     "\nEach changed kit is completely plain apart from its colours: no crest, no sponsor, no maker's logo, no number and no writing on the shirt, shorts or socks. Natural folds, shadows and light. "
+     "Everything else stays exactly the same: the framing, every face, hair, skin, tattoo, arm, hand, pose, glove, boot, anything held, the pitch and the crowd. Keep who stands in front of whom.")
 if __name__=='__main__':
     J=json.load(open(B+'master/jobs.json'));G=json.load(open(B+'media.json'));R=[]
     for n,k in enumerate(sys.argv[2:]):
+        k,_,o=k.partition(':');o=[int(x) for x in o.split(',')] if o else None
         for x in plan(k)[1]: print(k,x) if sys.argv[1]=='show' else 0
-        R.append(dict(index=n,params=dict(model='auto',use_case='edit',aspect_ratio='3:2',resolution='4k',prompt=prompt(k),medias=[dict(role='image_references',value=J[k]['job']),dict(role='image_references',value=G[f'g_{k}.jpg'])])))
+        R.append(dict(index=n,params=dict(model='auto',use_case='edit',aspect_ratio='3:2',resolution='4k',prompt=prompt(k,o),medias=[dict(role='image_references',value=J[k]['job'] if J[k].get('url') or k in('brazil14','barca09') else G[k])])))
     if sys.argv[1]!='show': json.dump(dict(requests=R),open(sys.argv[1],'w'),ensure_ascii=True,separators=(',',':'))

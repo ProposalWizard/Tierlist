@@ -1,0 +1,93 @@
+{
+ "arsenal18": {
+  "0": "Mohamed Elneny",
+  "1": "Héctor Bellerín",
+  "2": "Jack Wilshere",
+  "3": "Shkodran Mustafi",
+  "4": "Aaron Ramsey",
+  "6": "Alexandre Lacazette",
+  "7": "Laurent Koscielny",
+  "8": "Nacho Monreal",
+  "9": "Danny Welbeck"
+ },
+ "arsenal21": {
+  "0": "Héctor Bellerín",
+  "2": "Gabriel Magalhães",
+  "5": "Cédric",
+  "6": "Thomas Partey",
+  "7": "Bukayo Saka",
+  "9": "Rob Holding"
+ },
+ "atletico20": {
+  "0": "Renan Lodi",
+  "2": "Ángel Correa",
+  "3": "Saúl Ñíguez",
+  "5": "Thomas Partey",
+  "7": "Stefan Savic"
+ },
+ "barca18": {
+  "0": "Denis Suárez",
+  "2": "Nélson Semedo",
+  "3": "Paco Alcácer",
+  "4": "André Gomes",
+  "5": "Luis Suárez",
+  "6": "Ivan Rakitić",
+  "7": "Lucas Digne",
+  "8": "Gerard Piqué",
+  "9": "Thomas Vermaelen"
+ },
+ "chelsea19": {
+  "1": "Emerson",
+  "3": "Mateo Kovacic",
+  "6": "Andreas Christensen",
+  "8": "Olivier Giroud"
+ },
+ "leicester21": {
+  "0": "Dennis Praet",
+  "1": "Cengiz Ünder",
+  "10": "Harvey Barnes",
+  "2": "Kelechi Iheanacho",
+  "3": "Ricardo Pereira",
+  "4": "Çaglar Söyüncü",
+  "5": "Hamza Choudhury",
+  "6": "Wilfred Ndidi",
+  "8": "James Justin",
+  "9": "Wes Morgan"
+ },
+ "liverpool14": {
+  "0": "Raheem Sterling",
+  "1": "Lucas Leiva",
+  "2": "Dejan Lovren",
+  "4": "Martin Skrtel",
+  "6": "Glen Johnson",
+  "7": "Rickie Lambert",
+  "8": "José Enrique",
+  "9": "Joe Allen"
+ },
+ "liverpool22": {
+  "2": "Thiago Alcantara",
+  "3": "Fabinho",
+  "5": "Virgil van Dijk",
+  "6": "Ibrahima Konaté",
+  "7": "Andy Robertson",
+  "8": "Luis Díaz",
+  "9": "Mohamed Salah"
+ },
+ "villarreal22": {
+  "2": "Alfonso Pedraza",
+  "3": "Gerard Moreno",
+  "5": "Étienne Capoue",
+  "6": "Pau Torres",
+  "8": "Juan Foyth"
+ },
+ "westham23": {
+  "0": "Saïd Benrahma",
+  "1": "Michail Antonio",
+  "10": "Jarrod Bowen",
+  "2": "Kurt Zouma",
+  "3": "Lucas Paquetá",
+  "4": "Nayef Aguerd",
+  "5": "Aaron Cresswell",
+  "7": "Tomás Soucek"
+ }
+}
