@@ -62,7 +62,7 @@
  "ends": [
   {
    "id": "the-empty-seat-by-the-tunnel",
-   "title": "The label",
+   "title": "You did look",
    "text": "You did look at the label, in the end. It's the other lot's. It's still in your bag. You've not said anything to anybody."
   },
   {
@@ -498,11 +498,11 @@
      }
     ]
    },
-   "hint": "The old man by the tunnel wants a word"
+   "hint": "The old man by the tunnel's been waiting for you"
   },
   {
    "id": "scf-2-seat",
-   "title": "A carrier bag",
+   "title": "Our scarf",
    "stage": "3d",
    "after": {
     "beat": "scf-1-scarf",
@@ -514,7 +514,7 @@
    "n": 2,
    "event": {
     "id": "arc-scf-2-seat",
-    "title": "A carrier bag",
+    "title": "Our scarf",
     "category": "fans",
     "place": "stadium:tunnel",
     "size": "small",

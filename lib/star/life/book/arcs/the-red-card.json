@@ -66,12 +66,12 @@
  "beats": [
   {
    "id": "red-1-office",
-   "title": "Shut the door",
+   "title": "Which bike's he on?",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-red-1-office",
-    "title": "Shut the door",
+    "title": "Which bike's he on?",
     "category": "manager",
     "place": "compound:office",
     "size": "small",
@@ -323,7 +323,7 @@
      }
     ]
    },
-   "hint": "The gaffer wants a word with you"
+   "hint": "The gaffer's sent for you. It's about the young lad"
   },
   {
    "id": "red-1b-messages",

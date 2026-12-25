@@ -46,12 +46,12 @@
  "ends": [
   {
    "id": "his-first-signing",
-   "title": "One more",
+   "title": "Sixteen",
    "text": "He's dropped sixteen now, on a Sunday. He rings you after. He says sorry to you instead."
   },
   {
    "id": "he-went-without-you",
-   "title": "The other one",
+   "title": "FOOTBALL",
    "text": "There's two of you in his phone now. You're the one with FOOTBALL after it."
   }
  ],
@@ -562,7 +562,7 @@
   },
   {
    "id": "cch-3-call",
-   "title": "Friday",
+   "title": "It's a nice suit",
    "stage": "phone",
    "after": {
     "beat": "cch-1-news",
@@ -574,7 +574,7 @@
    "n": 2,
    "event": {
     "id": "arc-cch-3-call",
-    "title": "Friday",
+    "title": "It's a nice suit",
     "category": "staff",
     "place": "home",
     "size": "medium",

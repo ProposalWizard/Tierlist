@@ -882,7 +882,7 @@
   },
   {
    "id": "ban-6-last",
-   "title": "The last day",
+   "title": "A yard high",
    "stage": "3d",
    "hint": "It's the last day",
    "n": 5,
@@ -899,7 +899,7 @@
    "cutscene": "cs-tunnel",
    "event": {
     "id": "arc-ban-6-last",
-    "title": "The last day",
+    "title": "A yard high",
     "category": "story",
     "place": "stadium:tunnel",
     "size": "medium",

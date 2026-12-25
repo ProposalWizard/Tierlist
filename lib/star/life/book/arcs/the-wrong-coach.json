@@ -53,12 +53,12 @@
  "beats": [
   {
    "id": "wcc-1-bus",
-   "title": "Forty-one",
+   "title": "I do it twice",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-wcc-1-bus",
-    "title": "Forty-one",
+    "title": "I do it twice",
     "category": "fans",
     "place": "training:corridor",
     "size": "small",

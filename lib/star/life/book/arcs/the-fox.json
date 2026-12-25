@@ -271,7 +271,7 @@
   },
   {
    "id": "fx-2-pens",
-   "title": "Nine",
+   "title": "Gloves from the nineties",
    "stage": "screen",
    "gameScreen": "game",
    "n": 2,
@@ -284,7 +284,7 @@
    },
    "event": {
     "id": "arc-fx-2-pens",
-    "title": "Nine",
+    "title": "Gloves from the nineties",
     "category": "club",
     "place": "compound:pitch-1",
     "size": "medium",

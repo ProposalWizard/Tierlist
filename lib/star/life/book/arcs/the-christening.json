@@ -335,7 +335,7 @@
   },
   {
    "id": "xtn-2",
-   "title": "Sit",
+   "title": "Arms folded",
    "stage": "3d",
    "after": {
     "beat": "xtn-1",
@@ -347,7 +347,7 @@
    "n": 2,
    "event": {
     "id": "arc-xtn-2",
-    "title": "Sit",
+    "title": "Arms folded",
     "category": "squad",
     "place": "compound:pitch-2",
     "size": "small",

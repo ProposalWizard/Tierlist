@@ -52,7 +52,7 @@
   },
   {
    "id": "row-g",
-   "title": "The other side",
+   "title": "Nineteen people",
    "text": "She's got nineteen people, a group chat and a drum. The man with the flag's asked if he can do the other side."
   },
   {
@@ -831,7 +831,7 @@
    "id": "mst-6-last",
    "title": "Eyes front",
    "stage": "3d",
-   "hint": "It's the last day",
+   "hint": "Nobody's to wave, the gaffer says",
    "n": 6,
    "after": {
     "beat": "mst-1-text",

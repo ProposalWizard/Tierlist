@@ -248,7 +248,7 @@
    "id": "glt-2-office",
    "title": "Green dots",
    "stage": "3d",
-   "hint": "The gaffer wants a word",
+   "hint": "The gaffer's got something on his phone for you",
    "n": 2,
    "after": {
     "beat": "glt-1-meeting",
@@ -961,7 +961,7 @@
    "id": "glt-5-last",
    "title": "Six o'clock boat",
    "stage": "3d",
-   "hint": "It's the last day",
+   "hint": "The gaffer's got his passport on him",
    "n": 5,
    "after": {
     "beat": "glt-1-meeting",

@@ -227,7 +227,7 @@
   },
   {
    "id": "gch-2",
-   "title": "Ten to one",
+   "title": "You up?",
    "stage": "phone",
    "after": {
     "beat": "gch-1",
@@ -239,7 +239,7 @@
    "n": 2,
    "event": {
     "id": "arc-gch-2",
-    "title": "Ten to one",
+    "title": "You up?",
     "category": "squad",
     "place": "home:bed",
     "size": "small",

@@ -39,7 +39,7 @@
  "ends": [
   {
    "id": "her-godfather",
-   "title": "Two of them",
+   "title": "The both of you",
    "text": "She's got two. She can say no now, and she says it to the both of you."
   },
   {
@@ -108,12 +108,12 @@
  "beats": [
   {
    "id": "gdf-1-ask",
-   "title": "Shut the door",
+   "title": "He's whispering",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-gdf-1-ask",
-    "title": "Shut the door",
+    "title": "He's whispering",
     "category": "life",
     "place": "home",
     "size": "small",

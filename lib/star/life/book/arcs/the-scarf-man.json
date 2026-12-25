@@ -362,7 +362,7 @@
   },
   {
    "id": "scm-2-later",
-   "title": "The queue",
+   "title": "Right down the road",
    "stage": "3d",
    "after": {
     "beat": "scm-1-pram",
@@ -374,7 +374,7 @@
    "n": 2,
    "event": {
     "id": "arc-scm-2-later",
-    "title": "The queue",
+    "title": "Right down the road",
     "category": "club",
     "place": "ground:turnstiles",
     "size": "small",
