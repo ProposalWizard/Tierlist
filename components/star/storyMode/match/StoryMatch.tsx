@@ -240,6 +240,11 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     if (ran) window.setTimeout(() => { if (finished.current || at.current !== moments.indexOf(m)) return; settled.current = false; const more = at.current + 1 < moments.length; moveOn(); if (more) setMount((k) => k + 1); }, good ? 1500 : 1900);
   }, [moments, match.id, small, setup.ground, only, onNumber, moveOn]);
 
+  /** His celebration is over: on to the cut there and then, before the camera turns back to an empty pitch. */
+  const inJoy = useRef(false);
+  const leave = useRef(() => {});
+  leave.current = () => { settled.current = false; const more = at.current + 1 < moments.length; moveOn(); if (more) setMount((k) => k + 1); };
+
   /** The same kick, on a fresh match. */
   const startOver = useCallback(() => {
     settled.current = false; skipping.current = false; choice.current = null; redealt.current = false;
@@ -283,6 +288,9 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     const was = lastFrame.current?.phase;
     lastFrame.current = f;
     finger.current?.tick();
+    const joy = !!f.celebrating;
+    if (inJoy.current && !joy && settled.current && !choice.current && f.phase === "result") { inJoy.current = false; leave.current(); }
+    else inJoy.current = joy;
     if (f.phase === was) return;
     setPhase(f.phase);
     if (f.phase === "flight") {

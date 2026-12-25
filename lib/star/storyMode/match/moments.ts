@@ -41,6 +41,8 @@ export interface MomentPlan {
   /** Nobody in goal, or where he stands. */
   keeper?: "off" | XY;
   /** What he has on, when it is not his team's (Dad's coat). */
+  /** It is in before he moves: the keeper stands and watches it. For the kick that cannot miss. */
+  rooted?: boolean;
   keeperKit?: { shirt: string; shorts: string };
   /** A pass: is he the man to finish it (how good he is, 0..100), or is the pass the end of it (0)? */
   finish?: number;
@@ -216,7 +218,7 @@ export const MOMENTS: Record<string, MomentPlan> = {
     from: [780, 1], flip: true, def: [1, 2, 0], mates: [{ at: "fol", who: "garrity", put: [40.8, 21.4] }],
     good: "With your left.", bad: "So close you can hear it.",
   },
-  "firsthalf.third": { from: [371, 1], flip: true, def: [0, 1], keeper: [30.95, 1.1] },
+  "firsthalf.third": { from: [371, 1], flip: true, def: [0, 1], keeper: [31.3, 1.2], rooted: true },
   "roof.g0": { from: [212, 2], def: [], keeper: "off" },
   "garages1.g1": { from: [504, 1], def: [], keeper: "off" },
   "garages1.g2": { from: [212, 2], def: [], keeper: "off" },

@@ -103,8 +103,8 @@ export function meetAt(f: Foot, tap: { cx: number; cy: number }, r: number): { c
 }
 /** Where a good foot sends it (pitch metres along the goal line), from where you pointed. Straight back is straight at what the picture shows: an aim already inside the goal and clear of the keeper is left alone, and one that is not moves only as far as it must. */
 export type Spots = (at: number) => number;
-/** How far from the keeper is clear of him, metres: his dive is about this. */
-const CLEAR = 3.4, SURE = 4.4;
+/** How far from the keeper is clear of him, metres: his dive is about this. The kick that cannot miss only has to go past a man who stands still. */
+const CLEAR = 3.4, SURE = 1.4;
 export function goodSpots(posts: [number, number], o: { number?: number; away?: number; sure?: boolean } = {}): Spots {
   const far = o.sure ? SURE : CLEAR, room = 1.6;
   if (o.number) { const x = numberAt(o.number, posts).x; return () => x; }
@@ -141,7 +141,7 @@ export function helpTurn(f: Foot, ball: { x: number; y: number }, dir: { x: numb
  * The power the match gets for your pull (0..1). The kick that cannot miss is struck however softly you pull; a knock
  * past a man always lands in the space behind him (soft: near him; hard: further on), never at the keeper.
  */
-export const powerFor = (f: Foot, pull: number): number => (f.knock ? 0.27 + 0.1 * pull : f.help >= 1 ? Math.max(0.94, pull) : pull);
+export const powerFor = (f: Foot, pull: number): number => (f.knock ? 0.27 + 0.1 * pull : f.help >= 1 ? Math.max(0.85, pull) : pull);
 
 /** How often this kick should go in, for the test: about nine in ten at nothing, one in five in October. */
 export const targetRate = (hard: number): number => 0.92 - 0.92 * hard;

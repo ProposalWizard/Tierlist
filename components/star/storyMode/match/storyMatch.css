@@ -139,3 +139,5 @@
 /* the strike screen writes its own line at the very top */
 .sm[data-phase="contact"][data-stage="live"] .sm-top { visibility: hidden; }
 .sm [data-celebration], .sm [data-call-msg], .sm .z-20.inset-x-0[class*="top-[64%]"] { display: none !important; }
+/* its words are clear glass with a shadow behind, which reads as a grey blur over a bright sky */
+.sm [data-contact-screen] > .z-40.text-center > div:nth-child(2) { text-shadow: none !important; background: none !important; color: #fff !important; -webkit-text-stroke: 0; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.75)); }
