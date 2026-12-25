@@ -1,0 +1,86 @@
+/** Choices, saved views, rulebook changes, people's names, partners, the list for Claude, the activity log and outgoing messages. */
+import { EVENTS, FIRST_CHOICES, type ChoiceList } from "../../shared/lists";
+import type * as T from "../../shared/types";
+import { action, newId, oops, query, z, zId, zMaybe, zText, zUrl, type Ctx } from "./kit";
+import { findVideo, label } from "./videos";
+
+const zList = z.enum(Object.keys(FIRST_CHOICES) as [ChoiceList, ...ChoiceList[]]);
+export const choicesOf = (c: Ctx) => { const o: Record<ChoiceList, string[]> = { hook: [], audience: [], series: [] }; for (const r of c.db.all<{ kind: ChoiceList; value: string }>("SELECT kind,value FROM lists ORDER BY value COLLATE NOCASE")) o[r.kind]?.push(r.value); return o; };
+
+export const settingRules = {
+  "choice.add": action(z.object({ list: zList, value: zText(60) }).strict(), {}, (c, a) => { c.db.run("INSERT OR IGNORE INTO lists (kind,value,sort) VALUES (?,?,0)", a.list, a.value); c.touch("settings"); return choicesOf(c); }),
+  /** A new spelling changes it everywhere. Renaming to one that exists joins the two. */
+  "choice.rename": action(z.object({ list: zList, from: zText(60), to: zText(60) }).strict(), { site: true }, (c, a) => {
+    c.db.run("INSERT OR IGNORE INTO lists (kind,value,sort) VALUES (?,?,0)", a.list, a.to); if (a.from !== a.to) c.db.run("DELETE FROM lists WHERE kind=? AND value=?", a.list, a.from);
+    c.db.run(`UPDATE videos SET ${a.list}=? WHERE ${a.list}=?`, a.to, a.from); if (a.list === "hook") c.db.run("UPDATE swipes SET hook=? WHERE hook=?", a.to, a.from); c.touch("settings", "videos", "swipes", "results"); return choicesOf(c);
+  }),
+  "choice.remove": action(z.object({ list: zList, value: zText(60) }).strict(), { site: true }, (c, a) => { const n = c.count(`SELECT count(*) n FROM videos WHERE ${a.list}=? AND archivedAt IS NULL`, a.value); if (n) throw oops("no", `${n} video${n === 1 ? " uses" : "s use"} "${a.value}". Rename it instead, or change those first.`); c.db.run("DELETE FROM lists WHERE kind=? AND value=?", a.list, a.value); c.touch("settings"); return choicesOf(c); }),
+
+  "view.save": action(z.object({ id: zId.optional(), name: zText(60), screen: z.string().max(20), data: z.record(z.string(), z.unknown()) }).strict(), { site: true, may: "note" }, (c, a) => { c.touch("settings"); if (a.id && c.t.savedViews.get(a.id)) return c.t.savedViews.patch(a.id, { name: a.name, data: a.data }); return c.t.savedViews.insert({ id: newId("q"), name: a.name, screen: a.screen, data: a.data, by: c.who.personId, at: c.now }); }),
+  "view.remove": action(z.object({ id: zId }).strict(), { site: true, may: "note" }, (c, a) => { c.t.savedViews.remove(a.id); c.touch("settings"); return { ok: true }; }),
+
+  /** Our own changes to a platform's rulebook. null puts the original back. */
+  "rule.save": action(z.object({ id: z.string().regex(/^[a-z_]+\/[a-z]+$/), data: z.object({ notes: z.array(z.string().trim().min(1).max(500)).max(40).optional(), off: z.array(z.string().max(500)).max(60).optional(), times: z.array(z.string().max(40)).max(12).optional(), cadence: z.string().max(200).optional() }).strict().nullable() }).strict(), {}, (c, a) => { if (a.data) c.db.run("INSERT INTO rules (id,data,by,at) VALUES (?,?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data, by=excluded.by, at=excluded.at", a.id, JSON.stringify(a.data), c.who.personId, c.now); else c.db.run("DELETE FROM rules WHERE id=?", a.id); c.touch("settings"); return { ok: true }; }),
+
+  /** People come from the hub's own list of who is in which profile. */
+  "people.set": action(z.object({ space: z.object({ id: z.string(), handle: z.string(), name: z.string(), colour: z.string(), tz: z.string() }), people: z.array(z.object({ id: z.string(), name: z.string(), colour: z.string(), role: z.enum(["owner", "member", "viewer"]), canApprove: z.boolean() })).max(200) }).strict(), { hub: true }, (c, a) => {
+    c.setMeta("space", a.space);
+    for (const p of a.people) c.db.run("INSERT INTO people (id,name,colour,role,canApprove,goneAt) VALUES (?,?,?,?,?,NULL) ON CONFLICT(id) DO UPDATE SET name=excluded.name, colour=excluded.colour, role=excluded.role, canApprove=excluded.canApprove, goneAt=NULL", p.id, p.name, p.colour, p.role, p.canApprove ? 1 : 0);
+    const ids = new Set(a.people.map((p) => p.id)); for (const p of c.t.people.where("goneAt IS NULL")) if (!ids.has(p.id)) c.db.run("UPDATE people SET goneAt=? WHERE id=?", c.now, p.id);
+    c.touch("people", "settings"); return { ok: true };
+  }),
+
+  /** Everything the screens need to know about the profile itself. */
+  basics: query(["people", "settings"], z.object({}).strict(), (c) => ({ space: c.space, people: c.t.people.where("1=1 ORDER BY name COLLATE NOCASE"), choices: choicesOf(c), views: c.t.savedViews.where("1=1 ORDER BY name COLLATE NOCASE"), rules: Object.fromEntries(c.db.all<{ id: string; data: string }>("SELECT id,data FROM rules").map((r) => [r.id, JSON.parse(r.data) as { notes?: string[]; off?: string[]; times?: string[]; cadence?: string }])), today: c.today, now: c.now })),
+
+  "events.list": query(["events"], z.object({ videoId: zId.optional(), before: z.number().int().optional(), kinds: z.array(z.string().max(40)).max(40).optional(), limit: z.number().int().min(1).max(200).optional() }).strict(), (c, a) => {
+    const w = ["1=1"], v: (string | number)[] = []; if (a.videoId) { w.push("videoId=?"); v.push(a.videoId); } if (a.before) { w.push("id<?"); v.push(a.before); } if (a.kinds?.length) { w.push(`kind IN (${a.kinds.map(() => "?").join(",")})`); v.push(...a.kinds); }
+    return c.t.events.where(`${w.join(" AND ")} ORDER BY id DESC LIMIT ${a.limit ?? 60}`, ...v);
+  }),
+
+  /* ---- messages out: Slack and anything else that takes a web address ---- */
+  "hook.save": action(z.object({ id: zId.optional(), name: zText(60), url: zUrl.optional(), kinds: z.array(z.enum(Object.keys(EVENTS) as [string, ...string[]])).min(1).max(40), format: z.enum(["slack", "plain"]).default("plain"), isOn: z.boolean().default(true) }).strict(), { site: true, may: "own" }, (c, a) => {
+    if (a.url && !/^https:/.test(a.url)) throw oops("bad", "The address has to start with https://"); c.touch("settings");
+    if (a.id) { c.db.run("UPDATE hooks SET name=?, kinds=?, format=?, isOn=?, url=coalesce(?,url) WHERE id=?", a.name, JSON.stringify(a.kinds), a.format, a.isOn ? 1 : 0, a.url ?? null, a.id); return { id: a.id }; }
+    if (!a.url) throw oops("bad", "Paste the address to send to."); const id = newId("k");
+    c.db.run("INSERT INTO hooks (id,name,url,kinds,format,isOn,by,at) VALUES (?,?,?,?,?,?,?,?)", id, a.name, a.url, JSON.stringify(a.kinds), a.format, a.isOn ? 1 : 0, c.who.personId, c.now); return { id };
+  }),
+  "hook.remove": action(z.object({ id: zId }).strict(), { site: true, may: "own" }, (c, a) => { c.db.run("DELETE FROM hooks WHERE id=?", a.id); c.touch("settings"); return { ok: true }; }),
+  "hook.test": action(z.object({ id: zId }).strict(), { site: true, may: "own" }, (c, a) => { c.job("hook.send", `${a.id}:0`); return { ok: true }; }),
+  "hook.sent": action(z.object({ id: zId, state: z.string().max(200) }).strict(), { hub: true }, (c, a) => { c.db.run("UPDATE hooks SET lastAt=?, lastState=? WHERE id=?", c.now, a.state, a.id); c.touch("settings"); return { ok: true }; }),
+  /** The address itself is a secret for some services, so only its site is shown. */
+  "hooks.list": query(["settings"], z.object({}).strict(), (c) => c.db.all<{ id: string; name: string; url: string; kinds: string; format: "slack" | "plain"; isOn: number; lastAt: number | null; lastState: string | null }>("SELECT id,name,url,kinds,format,isOn,lastAt,lastState FROM hooks ORDER BY name COLLATE NOCASE").map((h) => ({ ...h, url: new URL(h.url).hostname, kinds: JSON.parse(h.kinds) as string[], isOn: !!h.isOn })), { site: true, may: "own" }),
+};
+
+const PARTNER = z.enum(["idea", "asked", "talking", "yes", "no"]);
+export const partnerRules = {
+  "partner.save": action(z.object({ id: zId.optional(), name: zText(120).optional(), platform: zMaybe(30).optional(), link: zUrl.nullable().optional(), followers: z.number().int().min(0).nullable().optional(), idea: zMaybe(3000).optional(), state: PARTNER.optional(), who: z.string().max(60).nullable().optional() }).strict(), {}, (c, a) => {
+    const who = a.who === undefined ? undefined : a.who ? c.person(a.who) : null; c.touch("partners");
+    if (a.id) { const p = c.t.partners.get(a.id); if (!p) throw oops("gone", "That partner is gone."); const { id, ...rest } = a; for (const [k, v] of Object.entries({ ...rest, who, changedAt: c.now })) if (v !== undefined) c.db.run(`UPDATE partners SET ${k}=? WHERE id=?`, v as string | number | null, id); return c.t.partners.get(id)!; }
+    if (!a.name) throw oops("bad", "Give the partner a name.");
+    const was = c.t.partners.first("lower(name)=lower(?) AND archivedAt IS NULL", a.name); if (was) throw oops("clash", `${was.name} is already on the list.`);
+    const p = c.t.partners.insert({ id: newId("m"), name: a.name, platform: a.platform ?? null, link: a.link ?? null, followers: a.followers ?? null, idea: a.idea ?? null, state: a.state ?? "idea", who: who ?? null, by: c.who.personId, via: c.who.via, at: c.now, changedAt: c.now, archivedAt: null }); c.event("partner_added", { text: p.name }); return p;
+  }),
+  "partner.archive": action(z.object({ id: zId, on: z.boolean().default(true) }).strict(), { site: true }, (c, a) => { c.db.run("UPDATE partners SET archivedAt=? WHERE id=?", a.on ? c.now : null, a.id); c.touch("partners"); return { ok: true }; }),
+  "partners.list": query(["partners"], z.object({ archived: z.boolean().optional() }).strict(), (c, a) => c.t.partners.where(`archivedAt IS ${a.archived ? "NOT " : ""}NULL ORDER BY name COLLATE NOCASE LIMIT 500`)),
+};
+
+export const askRules = {
+  /** Leaves a job for whichever Claude looks next. */
+  "ask.create": action(z.object({ kind: z.enum(["script", "words", "swipe", "notes", "read", "other"]), videoId: zId.optional(), swipeId: zId.optional(), text: z.string().trim().max(3000).default("") }).strict(), {}, (c, a) => {
+    const v = a.videoId ? findVideo(c, a.videoId) : null, s = a.swipeId ? c.t.swipes.get(a.swipeId) : null; if (a.swipeId && !s) throw oops("gone", "That example is gone.");
+    if (a.kind === "other" && !a.text) throw oops("bad", "Say what you want done.");
+    const was = c.t.asks.first("kind=? AND coalesce(videoId,'')=? AND coalesce(swipeId,'')=? AND text=? AND state IN ('waiting','taken')", a.kind, v?.id ?? "", s?.id ?? "", a.text); if (was) return was;
+    const q = c.t.asks.insert({ id: newId("j"), kind: a.kind, videoId: v?.id ?? null, swipeId: s?.id ?? null, text: a.text, state: "waiting", by: c.who.personId, at: c.now, takenBy: null, takenAt: null, doneAt: null, answer: null });
+    c.event("ask", { videoId: v?.id, text: a.text || `${ASK_NAMES[a.kind]}${v ? `: ${label(v)}` : s ? `: ${s.title}` : ""}` }); c.touch("asks"); return q;
+  }),
+  "ask.take": action(z.object({ id: zId }).strict(), {}, (c, a) => { const q = c.t.asks.get(a.id); if (!q || q.state === "done" || q.state === "dropped") throw oops("gone", "That job is already finished."); if (q.state === "taken" && q.takenBy !== (c.who.label ?? c.who.name) && c.now - q.takenAt! < 30 * 60_000) throw oops("clash", `${q.takenBy} is already on that.`); c.touch("asks"); return c.t.asks.patch(q.id, { state: "taken", takenBy: c.who.label ?? c.who.name, takenAt: c.now }); }),
+  "ask.done": action(z.object({ id: zId, answer: z.string().trim().max(4000).default("") }).strict(), {}, (c, a) => { const q = c.t.asks.get(a.id); if (!q) throw oops("gone", "That job is gone."); const r = c.t.asks.patch(q.id, { state: "done", doneAt: c.now, answer: a.answer, takenBy: c.who.label ?? c.who.name }); c.event("ask_done", { videoId: q.videoId, text: a.answer || ASK_NAMES[q.kind] }); c.touch("asks"); return r; }),
+  "ask.drop": action(z.object({ id: zId }).strict(), {}, (c, a) => { if (!c.t.asks.get(a.id)) throw oops("gone", "That job is gone."); c.touch("asks"); return c.t.asks.patch(a.id, { state: "dropped", doneAt: c.now }); }),
+  "asks.list": query(["asks", "videos", "swipes"], z.object({ open: z.boolean().optional(), videoId: zId.optional(), limit: z.number().int().min(1).max(200).optional() }).strict(), (c, a) => {
+    const w = ["1=1"], v: string[] = []; if (a.open) w.push("state IN ('waiting','taken')"); if (a.videoId) { w.push("videoId=?"); v.push(a.videoId); }
+    const qs = c.t.asks.where(`${w.join(" AND ")} ORDER BY state IN ('waiting','taken') DESC, at DESC LIMIT ${a.limit ?? 60}`, ...v), vs = c.t.videos.many(qs.map((q) => q.videoId)), ss = c.t.swipes.many(qs.map((q) => q.swipeId));
+    return qs.map((q) => ({ ...q, video: q.videoId && vs.get(q.videoId) ? { id: q.videoId, code: vs.get(q.videoId)!.code, title: vs.get(q.videoId)!.title } : null, swipe: q.swipeId && ss.get(q.swipeId) ? { id: q.swipeId, title: ss.get(q.swipeId)!.title } : null }));
+  }),
+};
+export const ASK_NAMES: Record<T.Ask["kind"], string> = { script: "Write the script", words: "Write the words for each account", swipe: "Write up this example", notes: "Work through the notes", read: "Read the results", other: "Something else" };

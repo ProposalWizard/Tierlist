@@ -61,7 +61,7 @@ Start from exactly this table (position, club, played, won, drawn, lost, goals f
 19 Ipswich 16 3 3 10 18 35 12
 20 Man United 16 2 5 9 21 35 11
 
-Man United's 22 games, in this order (H = home, A = away):
+Man United's 22 games, in this order (H = home, A = away). The first one is on Sunday 27 December 2026:
 Nottingham Forest H, Sunderland H, Brighton A, Newcastle H, Aston Villa A, Liverpool H, Brentford A, Chelsea H, Brighton H, Nottingham Forest A, Arsenal H, Sunderland A, Everton H, Man City A, Hull H, Ipswich A, Crystal Palace H, Coventry A, Bournemouth A, Leeds H, Spurs A, Fulham H.
 
 It must have:

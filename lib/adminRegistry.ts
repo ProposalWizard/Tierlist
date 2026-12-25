@@ -213,6 +213,7 @@ export const ADMIN_PAGES: AdminPage[] = [
   P("/admin/marketing/post", "Post", "The guided way to post a video: video, words, where, when, send, then watch every account go live", "marketing", "marketing", "Mikey", "live", "shared", "admin"),
   P("/admin/marketing/publish", "Accounts", "Connect Instagram, Facebook and YouTube, and see the post queue (to post a video use Post)", "marketing", "marketing", "Mikey", "live", "shared", "admin"),
   P("/admin/marketing/results", "Results", "Every post and app side by side, what worked, and live numbers", "marketing", "marketing", "Mikey", "live", "shared", "admin"),
+  P("/admin/marketing/youtube", "YouTube numbers", "How each YouTube video is doing, where people stop watching, and a report to paste into a chat", "marketing", "marketing", "Harry", "live", "none", "admin"),
   P("/admin/sound-board", "Sound board", "Swap any game sound", "rbd", "sound", "Harry", "live", "shared", "admin"),
 ];
 

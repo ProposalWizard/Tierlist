@@ -1,0 +1,13 @@
+/* Takes our own home-made shop boot (Blender, tools/shop3d/export_items.py) apart into named pieces for the starter: node boot.mjs */
+import { chromium } from "playwright"; import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
+const here = path.dirname(fileURLToPath(import.meta.url)), repo = path.resolve(here, "../../.."), names = ["upper", "inside", "sole", "collar", "studs"];
+const html = `<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script><script type="module">
+import * as T from "three"; import { GLTFLoader } from "/node_modules/three/examples/jsm/loaders/GLTFLoader.js"; import { DRACOLoader } from "/node_modules/three/examples/jsm/loaders/DRACOLoader.js"; import { GLTFExporter } from "/node_modules/three/examples/jsm/exporters/GLTFExporter.js";
+const d = new DRACOLoader(); d.setDecoderPath("/node_modules/three/examples/jsm/libs/draco/"); d.setDecoderConfig({ type: "js" }); const l = new GLTFLoader(); l.setDRACOLoader(d);
+const g = await l.loadAsync("/public/star/shop3d/items/boot-starter.glb"), out = new T.Group(), names = ${JSON.stringify(names)}; let i = 0; g.scene.updateMatrixWorld(true);
+g.scene.traverse((o) => { if (!o.isMesh) return; const n = names[i++]; if (!n) return; const q = o.geometry.clone().applyMatrix4(o.matrixWorld), k = new T.BufferGeometry(); k.setAttribute("position", q.attributes.position); k.setAttribute("normal", q.attributes.normal); k.setIndex(q.index); const m = new T.Mesh(k, new T.MeshStandardMaterial()); m.name = n; out.add(m); });
+const b = new Uint8Array(await new GLTFExporter().parseAsync(out, { binary: true })); let s = ""; for (let j = 0; j < b.length; j += 32768) s += String.fromCharCode(...b.subarray(j, j + 32768)); window.OUT = btoa(s);
+</script>`;
+const br = await chromium.launch(), page = await br.newPage(); page.on("pageerror", (e) => console.log(e.message));
+await page.route("http://local/**", (r) => { const p = new URL(r.request().url()).pathname; if (p === "/") return r.fulfill({ contentType: "text/html", body: html }); const f = path.join(repo, p); return fs.existsSync(f) ? r.fulfill({ contentType: f.endsWith(".js") ? "text/javascript" : "application/octet-stream", body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: "" }); });
+await page.goto("http://local/"); await page.waitForFunction(() => window.OUT, null, { timeout: 60000 }); fs.writeFileSync(path.join(here, "boot.glb"), Buffer.from(await page.evaluate(() => window.OUT), "base64")); await br.close(); console.log("boot.glb", fs.statSync(path.join(here, "boot.glb")).size);

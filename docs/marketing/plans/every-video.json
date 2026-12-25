@@ -52,7 +52,8 @@
    ],
    "nextDo": "It only needs your voice: 38 lines, about 20 minutes.",
    "sheet": "all-bell",
-   "sheetNote": "The three for YouTube to test against each other. The top one goes first."
+   "sheetNote": "The three for YouTube to test against each other. The top one goes first.",
+   "short": "Already cut: 40 seconds, the same argument, and it ends by asking if he is cheating."
   },
   {
    "id": "v79-ai-saves-man-united",
@@ -61,9 +62,9 @@
    "title": "I Gave Claude and ChatGPT the Man United Job",
    "len": "About 9 minutes, no voice",
    "state": "paste",
-   "stateText": "Being built. Your paste comes next.",
+   "stateText": "Rules locked. Ready for your paste.",
    "you": "12 min",
-   "youDo": "Paste one message into ChatGPT and send me its answer. After the season, paste one more.",
+   "youDo": "New ChatGPT chat, GPT-6.3 Astra on High. Paste the message below, then send me its whole reply. Screenshot it with the model name showing. After the season, paste one more.",
    "open": "The real table at Christmas. The camera drops to the bottom row. \"Man United are bottom. Their mission? Keep them up.\" Then the number to beat: do nothing, and they stay up 59 times in 100.",
    "beats": [
     [
@@ -91,7 +92,7 @@
      70
     ],
     [
-     "The same plans, 1,000 seasons",
+     "The same plans, 10,000 seasons",
      60
     ],
     [
@@ -101,7 +102,16 @@
    ],
    "build": "A full season from Christmas, United's real run of games, 3D goals, one live table chart with three lines: Claude, ChatGPT and Nobody.",
    "why": "United play Forest that day at 4.30pm, so \"bottom at Christmas\" is still the story.",
-   "took": "Pazjor already did \"save Tottenham from relegation\" with five AIs and got 449,000 views, so the idea is not brand new. In his, all five stayed up and nobody was ever in danger. Ours has a real crisis, a team with no manager to beat, 22 games instead of 5, and 1,000 seasons to prove who was better. From him we take the short mission line, each AI guessing the score before every match, and hiding the last number at the end."
+   "took": "Pazjor already did \"save Tottenham from relegation\" with five AIs and got 449,000 views, so the idea is not brand new. In his, all five stayed up and nobody was ever in danger. Ours has a real crisis, a team with no manager to beat, 22 games instead of 5, and 10,000 seasons to prove who was better. From him we take the short mission line, each AI guessing the score before every match, and hiding the last number at the end.",
+   "short": "\"The first signing\": each AI gets £60 million and picks one man, in its own words. Ends one game from the end with \"Who's your first signing?\"",
+   "prompts": [
+    [
+     "The message for ChatGPT",
+     "docs/marketing/videos/v79-ai-saves-man-united/season/message.txt"
+    ]
+   ],
+   "sheet": "all-v79",
+   "sheetNote": "15 tries. My pick is the one above, b15. If United climb off the bottom after the Forest game, swap to b08, the same one without the table row."
   },
   {
    "id": "v77-gpt-vs-claude-fm27",
@@ -111,7 +121,7 @@
    "len": "About 13 minutes",
    "state": "film",
    "stateText": "Script and guide ready. You film.",
-   "you": "4.5 hours, mostly waiting",
+   "you": "4.5 hours",
    "youDo": "One day at the laptop with both AIs building, then half an hour of lines. Three judges play for 30 minutes each.",
    "open": "Both games' match screens, side by side. \"This is Football Manager 27, made by ChatGPT. And this one's made by Claude. Same prompt, two hours each, and I didn't write a line of code.\"",
    "beats": [
@@ -162,7 +172,19 @@
    ],
    "took": "Tikoco's FIFA 27 shows both finished games by second 5, puts a padlock on the last challenge, and lets one chase fail for minutes. We do all three. His version ends on a four-second opinion. Ours ends on blind scores.",
    "sheet": "all-fm",
-   "sheetNote": "21 tries. The one above works today. The best one, f21, needs a real picture from each finished game."
+   "sheetNote": "21 tries. The one above works today. The best one, f21, needs a real picture from each finished game.",
+   "short": "\"£1 for the best player in the league\": you try the same cheeky bid in both games. It cuts just before the second answer.",
+   "prompts": [
+    [
+     "The prompt that starts the video",
+     "docs/marketing/videos/v77-gpt-vs-claude-fm27/kit/START-PROMPT.md#PROMPT A"
+    ],
+    [
+     "The fairness check for ChatGPT",
+     "docs/marketing/videos/v77-gpt-vs-claude-fm27/kit/START-PROMPT.md#THE FAIRNESS CHECK"
+    ]
+   ],
+   "youNote": "mostly waiting"
   },
   {
    "id": "v78-ai-trains-football",
@@ -171,7 +193,7 @@
    "title": "I Made ChatGPT Play Football Against Claude",
    "len": "About 10 minutes, no voice",
    "state": "paste",
-   "stateText": "Pitch built. Test teams are training now.",
+   "stateText": "Pitch built. Rules get locked next.",
    "you": "7 min",
    "youDo": "Paste one message into ChatGPT, send me the file it writes. After the final, paste one more.",
    "open": "Game 1: six little robots fall over the ball. The counter runs to game 50,000 and the same robots pass it round and score. Orange is coached by Claude, green by ChatGPT.",
@@ -199,7 +221,10 @@
    ],
    "build": "The pitch, the training, every match, the robots, the sound and the full cut. Each AI's own words are the captions.",
    "why": "The best gap we found. The big AI-learns-football video has 9 million views and nobody has made two AIs coach against each other.",
-   "took": "From the hide and seek style AI videos: name the robots early, put the captions right beside them, and split the training into four stages with a clock. From the Mortal Kombat one you love: you can read what each AI is thinking."
+   "took": "From the hide and seek style AI videos: name the robots early, put the captions right beside them, and split the training into four stages with a clock. From the Mortal Kombat one you love: you can read what each AI is thinking.",
+   "short": "\"50,000 games in 30 seconds\": game 1, game 1,000, game 10,000 and game 50,000 from the same camera, then kick-off. I think this is the strongest short of the lot.",
+   "sheet": "all-v78",
+   "sheetNote": "My pick is the one above. The number on it has to match the number of games they really train."
   },
   {
    "id": "pl-past-present-imperialism",
@@ -238,7 +263,8 @@
    "why": "Pazjor's Premier League one has 1.25 million views, and his Past & Present world one 4.5 million. Nobody keeps a past against present score.",
    "took": "From Pazjor's Premier League one: he always has something true to say about a club, and the middle never sits still. So ours now has a fact on every match card, a score between past and present, and shorter early games.",
    "sheet": "all-pl",
-   "sheetNote": "20 tries. The pick is p10. Next best are p03 and p05."
+   "sheetNote": "20 tries. The pick is p10. Next best are p03 and p05.",
+   "short": "\"One civil war\": one club's past against its present, every goal, cut before the whistle."
   },
   {
    "id": "v80-ai-football-ad",
@@ -247,7 +273,7 @@
    "title": "ChatGPT vs Claude: Who Makes the Better Football Advert?",
    "len": "About 6 minutes, no voice",
    "state": "paste",
-   "stateText": "The film kit is built. One last check, then your paste.",
+   "stateText": "Rules locked. Claude is making its advert now. Ready for your paste.",
    "you": "15 min",
    "youDo": "Open our folder in the Codex app, paste two messages, zip the folder and send it back.",
    "open": "Both adverts play in full, as Film A and Film B. \"One of these was made by ChatGPT. Which one?\"",
@@ -279,7 +305,20 @@
    ],
    "build": "3D footballers, 88 moves, a stadium, music and sounds, the same for both AIs. A made-up boot called HALFTURN, so no brand trouble.",
    "why": "Nike's own AI advert is the reference. A gap, but a wildcard: nobody has proved people search for it.",
-   "took": "From Nike's AI advert: people keep looking for the moment the AI gives itself away. So both films play blind, with half a second of near silence before each one."
+   "took": "From Nike's AI advert: people keep looking for the moment the AI gives itself away. So both films play blind, with half a second of near silence before each one.",
+   "short": "\"A or B?\": sixteen seconds of each advert and one question. No other words.",
+   "prompts": [
+    [
+     "Message 1, for the Codex app",
+     "docs/marketing/videos/v80-ai-football-ad/kit/PROMPT.md#Message 1"
+    ],
+    [
+     "Message 2, when it has finished",
+     "docs/marketing/videos/v80-ai-football-ad/kit/PROMPT.md#Message 2"
+    ]
+   ],
+   "sheet": "all-v80",
+   "sheetNote": "My pick is the one above. The two overhead kicks are ours for now, and get swapped for a real frame from each advert."
   },
   {
    "id": "v64-ai-skill-move",
@@ -338,7 +377,10 @@
      "https://htmlpreview.github.io/?https://github.com/ProposalWizard/Tierlist/blob/Harry/docs/marketing/videos/v64-ai-skill-move/kit/teleprompter.html"
     ]
    ],
-   "took": "From Kieran Brown: he stands on the grass and the question types itself out beside him, one fixed spot shows every try so you trust the count, and he draws the trick before he does it. From the skateboarder: prove it's new in the first minute, and give one reason for every fail. A tag stays on screen the whole time, GO 3 / 10 and HE DOESN'T KNOW, so it works with the sound off."
+   "took": "From Kieran Brown: he stands on the grass and the question types itself out beside him, one fixed spot shows every try so you trust the count, and he draws the trick before he does it. From the skateboarder: prove it's new in the first minute, and give one reason for every fail. A tag stays on screen the whole time, GO 3 / 10 and HE DOESN'T KNOW, so it works with the sound off.",
+   "short": "\"He doesn't know\": two fails, the first time it beats Mikey, then five seconds of his face.",
+   "sheet": "all-v64",
+   "sheetNote": "The one above works today. The best one has Mikey's face on it, so it waits until you've filmed."
   },
   {
    "id": "v66-series-ep0-trailer",
@@ -385,7 +427,10 @@
      "https://htmlpreview.github.io/?https://github.com/ProposalWizard/Tierlist/blob/Harry/docs/marketing/videos/v66-series-ep0-trailer/kit/teleprompter.html"
     ]
    ],
-   "took": "From the GAFFER devlogs: open on the game, not the story, and show then and now side by side inside 30 seconds. His long play-throughs got 1,000 to 8,000 views, so our live match is cut to about a minute."
+   "took": "From the GAFFER devlogs: open on the game, not the story, and show then and now side by side inside 30 seconds. His long play-throughs got 1,000 to 8,000 views, so our live match is cut to about a minute.",
+   "short": "\"July against today\": six short lines over before and after shots.",
+   "sheet": "all-v66",
+   "sheetNote": "My pick is the one above. \"I can't code\" is also there, but it repeats the title."
   },
   {
    "id": "014-ucl-imperialism",
@@ -424,7 +469,8 @@
    "why": "It goes out the day before matchday 7. The Russian version has 224,000 views.",
    "took": "The same changes as the Premier League one, plus the map of 36 badges from the Russian version.",
    "sheet": "all-ucl",
-   "sheetNote": "20 tries. The pick is u05. Next best are u03 and u16."
+   "sheetNote": "20 tries. The pick is u05. Next best are u03 and u16.",
+   "short": "\"How far do they get?\": the smallest club that goes on a run, cut before they meet a giant."
   }
  ],
  "shorts": {
@@ -450,7 +496,7 @@
     "\"It looks like an ice rink\""
    ]
   ],
-  "shape": "The broken thing, frozen with a red ring. Why it broke. The same shot, fixed. One number. One question. Ten more are being listed after these."
+  "shape": "The broken thing, frozen with a red ring. Why it broke. The same shot, fixed. One number. One question. Ten more scripts are written after these."
  },
  "fix": {
   "img": "mb",
@@ -471,7 +517,7 @@
    "id": "united-paste",
    "do": "Paste the Man United message into ChatGPT",
    "time": "12 min",
-   "for": "I'll send the message as soon as its rules are locked. For Sunday 27 December."
+   "for": "The message is ready: open the video below and tap Copy. For Sunday 27 December."
   },
   {
    "id": "robots-paste",
@@ -558,6 +604,10 @@
   [
    "Both AIs run on High",
    "Opus 5.6 against GPT-6.3 Astra, and it says so on screen."
+  ],
+  [
+   "Claude answers from inside our session",
+   "A fresh helper on High gets the same message as ChatGPT and nothing else from me, but it does run inside our project. If you'd rather film that side too, paste the same message into your own Claude app and we use that answer instead."
   ]
  ],
  "missingNote": "Seventeen videos are in the folder and working. Fourteen never arrived, or stopped halfway. The one I need most is AI Warehouse, AI Learns to Play Soccer.",

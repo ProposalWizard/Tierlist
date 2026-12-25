@@ -1,0 +1,132 @@
+/** Results: the numbers for every live post, read from the platforms or typed in, and what they say. */
+import { KINDS, PLATFORM } from "../../shared/lists";
+import { idFromLink } from "../../shared/link";
+import { sureVideo } from "../../shared/match";
+import { AGES, scores, viewsAtAge, type ResultRow } from "../../shared/results";
+import type * as T from "../../shared/types";
+import { action, newId, oops, query, z, zDay, zId, zText, type Ctx } from "./kit";
+import { NO_AGES, NO_NUMBERS } from "./posts";
+import { postViews } from "./views";
+import { choicesOf } from "./settings";
+import { label, pushStage } from "./videos";
+
+const DAY = 86_400_000;
+const num = z.number().min(0).max(1e13).nullable().optional();
+const zNumbers = z.object({ views: num, likes: num, comments: num, shares: num, saves: num, reach: num, follows: z.number().min(-1e9).max(1e9).nullable().optional(), avgPct: num, avgSeconds: num, minutes: num, impressions: num, clickRate: num, skipRate: num }).strict();
+const zPost = z.object({ externalId: z.string().min(1).max(200), link: z.string().max(1000).nullable().optional(), otherIds: z.array(z.string().max(200)).max(6).optional(), kind: z.enum(KINDS).optional(), title: z.string().max(500).optional(), caption: z.string().max(10_000).nullable().optional(), thumb: z.string().max(2000).nullable().optional(), seconds: z.number().min(0).max(1e6).nullable().optional(), at: z.number().int().optional(), numbers: zNumbers.optional() }).strict();
+const zDayRow = z.object({ day: zDay, followers: num, views: num, reach: num, minutes: num }).strict();
+const zComment = z.object({ externalId: z.string().max(200), author: z.string().max(200), text: z.string().max(5000), likes: z.number().int().min(0).default(0), at: z.number().int(), replies: z.number().int().min(0).default(0), replied: z.boolean().default(false) }).strict();
+
+/** Rows for the maths: every live post joined to what we know about its video. */
+export function resultRows(c: Ctx, where = "1=1", ...args: (string | number)[]): ResultRow[] {
+  return c.db.all(`SELECT p.*, a.platform platform, v.code code, v.title videoTitle, v.hook hook, v.series series, v.audience audience, v.who who FROM published p JOIN accounts a ON a.id=p.accountId LEFT JOIN videos v ON v.id=p.videoId WHERE p.goneAt IS NULL AND a.platform<>'practice' AND ${where} ORDER BY p.at DESC LIMIT 4000`, ...args).map((r) => {
+    const { caption: _c, versionId: _v, targetId: _t, hitAt: _h, goneAt: _g, by: _b, externalId: _e, videoTitle, ...rest } = r; return { ...rest, title: (videoTitle as string) || (r.title as string) } as unknown as ResultRow;
+  });
+}
+
+function saveNumbers(c: Ctx, p: T.Published, n: Partial<T.Numbers>) {
+  const set = Object.fromEntries(Object.entries(n).filter(([, v]) => v != null).map(([k, v]) => [k, ["avgPct", "avgSeconds", "minutes", "clickRate", "skipRate"].includes(k) ? v : Math.round(v as number)])) as Partial<T.Numbers>;
+  if (!Object.keys(set).length) return p;
+  const last = c.db.all<{ at: number; views: number | null }>("SELECT at, views FROM snaps WHERE publishedId=? ORDER BY at DESC LIMIT 1", p.id)[0], age = c.now - p.at, gap = last ? c.now - last.at : Infinity;
+  const q = c.t.published.patch(p.id, { ...set, numbersAt: c.now });
+  // Close together while a post is young, once a day later, once a week when it is old. That is all the maths needs.
+  if (gap > (age < 4 * DAY ? 50 * 60_000 : age < 35 * DAY ? 20 * 3_600_000 : 6.5 * DAY)) c.db.run("INSERT OR REPLACE INTO snaps (publishedId,at,views,likes,comments,shares,saves,reach,avgPct) VALUES (?,?,?,?,?,?,?,?,?)", p.id, c.now, q.views, q.likes, q.comments, q.shares, q.saves, q.reach, q.avgPct);
+  const need = AGES.filter((a) => q[`v${a}`] == null && age >= a * DAY && age < a * DAY * 1.5 + 2 * DAY);
+  if (need.length) { const snaps = c.db.all<{ at: number; views: number | null }>("SELECT at, views FROM snaps WHERE publishedId=? ORDER BY at", p.id); for (const a of need) { const v = viewsAtAge(snaps, p.at, a); if (v != null) c.t.published.patch(p.id, { [`v${a}`]: v }); } }
+  return c.t.published.get(p.id)!;
+}
+/** Tells people once when a post is far above normal. */
+function hits(c: Ctx, accountId: string) {
+  const rows = resultRows(c, "p.accountId=?", accountId), sc = scores(rows, c.now);
+  for (const r of rows) {
+    const s = sc.get(r.id); if (!s?.times || s.times < 3 || c.now - r.at > 14 * DAY || (s.views ?? 0) < 500) continue; const p = c.t.published.get(r.id)!; if (p.hitAt) continue;
+    c.t.published.patch(p.id, { hitAt: c.now }); c.event("hit", { videoId: p.videoId, accountId, text: `${p.title}: ${s.times.toFixed(1)} times normal on ${c.t.accounts.get(accountId)!.name}`, data: { publishedId: p.id, times: s.times } });
+  }
+}
+
+export const resultRules = {
+  /** Everything a platform told us, saved in one go. Posts the hub did not make are added too. */
+  "sync.save": action(z.object({ accountId: zId, posts: z.array(zPost).max(500).default([]), days: z.array(zDayRow).max(800).optional(), details: z.array(z.object({ externalId: z.string(), kind: z.enum(["retention", "traffic", "audience", "countries"]), data: z.unknown() })).max(300).optional(), comments: z.array(z.object({ externalId: z.string(), list: z.array(zComment).max(200) })).max(60).optional(), gone: z.array(z.string()).max(200).optional(), note: z.string().max(500).nullable().optional(), profile: z.object({ handle: z.string().max(200).optional(), url: z.string().max(500).optional(), pictureUrl: z.string().max(2000).optional() }).optional(), done: z.boolean().default(true) }).strict(), { hub: true }, (c, a) => {
+    const acc = c.t.accounts.get(a.accountId); if (!acc) return { found: 0 }; let found = 0;
+    const by = (ids: string[]) => { for (const id of ids) { const p = c.t.published.first("accountId=? AND externalId=?", acc.id, id); if (p) return p; } return null; };
+    const videos = a.posts.length ? c.db.all<{ id: string; title: string; kind: string }>("SELECT id,title,kind FROM videos WHERE archivedAt IS NULL") : [];
+    for (const x of a.posts) {
+      const ids = [x.externalId, ...(x.otherIds ?? []), ...(x.link ? [idFromLink(x.link)] : [])].filter((i): i is string => !!i); let p = by(ids);
+      if (!p) {
+        const kind = x.kind ?? "short", text = x.title || (x.caption ?? "").split("\n")[0]!.slice(0, 200) || "Untitled", mine = videos.filter((v) => v.kind === kind), vid = sureVideo(text, mine) ?? (x.caption ? sureVideo(x.caption.slice(0, 200), mine) : null);
+        p = c.t.published.insert({ id: newId("p"), accountId: acc.id, videoId: vid, versionId: null, targetId: null, source: "found", externalId: x.externalId, link: x.link ?? null, kind, title: text, caption: x.caption ?? null, thumb: x.thumb ?? null, seconds: x.seconds ?? null, at: x.at ?? c.now, ...NO_NUMBERS, ...NO_AGES, numbersAt: null, hitAt: null, goneAt: null, by: null }); found++;
+        if (vid) { const v = c.t.videos.get(vid)!; pushStage(c, v, "posted"); }
+      } else c.t.published.patch(p.id, { ...(x.link && !p.link ? { link: x.link } : {}), ...(x.thumb ? { thumb: x.thumb } : {}), ...(x.seconds && !p.seconds ? { seconds: x.seconds } : {}), ...(p.externalId !== x.externalId && !c.t.published.first("accountId=? AND externalId=?", acc.id, x.externalId) ? { externalId: x.externalId } : {}), ...(p.source === "found" && x.title ? { title: x.title } : {}), ...(x.at && p.source !== "hub" ? { at: x.at } : {}) });
+      if (x.numbers) saveNumbers(c, p, x.numbers);
+    }
+    for (const id of a.gone ?? []) { const p = by([id]); if (p && !p.goneAt) c.t.published.patch(p.id, { goneAt: c.now }); }
+    for (const d of a.days ?? []) c.db.run("INSERT INTO days (accountId,day,followers,views,reach,minutes) VALUES (?,?,?,?,?,?) ON CONFLICT(accountId,day) DO UPDATE SET followers=coalesce(excluded.followers,followers), views=coalesce(excluded.views,views), reach=coalesce(excluded.reach,reach), minutes=coalesce(excluded.minutes,minutes)", acc.id, d.day, d.followers ?? null, d.views ?? null, d.reach ?? null, d.minutes ?? null);
+    for (const d of a.details ?? []) { const p = by([d.externalId]); if (p) c.db.run("INSERT INTO details (publishedId,kind,at,data) VALUES (?,?,?,?) ON CONFLICT(publishedId,kind) DO UPDATE SET at=excluded.at, data=excluded.data", p.id, d.kind, c.now, JSON.stringify(d.data)); }
+    for (const g of a.comments ?? []) { const p = by([g.externalId]); if (p) for (const m of g.list) c.db.run("INSERT INTO comments (id,publishedId,externalId,author,text,likes,at,replies,replied) VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(publishedId,externalId) DO UPDATE SET text=excluded.text, likes=excluded.likes, replies=excluded.replies, replied=max(replied,excluded.replied)", newId("o"), p.id, m.externalId, m.author, m.text, m.likes, m.at, m.replies, m.replied ? 1 : 0); }
+    if (a.profile) { for (const [k, v] of Object.entries(a.profile)) if (v) c.db.run(`UPDATE accounts SET ${k}=? WHERE id=?`, v, acc.id); }
+    if (a.done) c.db.run("UPDATE accounts SET syncedAt=?, syncNote=? WHERE id=?", c.now, a.note ?? null, acc.id);
+    if (acc.platform !== "practice" && a.posts.length) hits(c, acc.id);
+    c.touch("results", "accounts", ...(a.comments?.length ? (["comments"] as const) : []), ...(found ? (["videos"] as const) : [])); return { found };
+  }),
+  "sync.failed": action(z.object({ accountId: zId, note: z.string().max(500) }).strict(), { hub: true }, (c, a) => { c.db.run("UPDATE accounts SET syncNote=? WHERE id=?", a.note, a.accountId); c.touch("accounts"); return { ok: true }; }),
+
+  /** Everything the Results screen needs in one go. All filters then work at once, without asking the server again. */
+  "results.data": query(["results", "accounts", "videos", "settings"], z.object({}).strict(), (c) => {
+    const rows = resultRows(c), from = c.day(c.now - 400 * DAY);
+    return { rows, days: c.db.all<T.DayStat>("SELECT * FROM days WHERE day>=? ORDER BY day", from), choices: choicesOf(c), reads: c.t.reads.where("1=1 ORDER BY at DESC LIMIT 12"), unmatched: rows.filter((r) => !r.videoId).length, now: c.now };
+  }),
+  "published.get": query(["results", "comments"], z.object({ id: zId }).strict(), (c, a) => {
+    const p = c.t.published.get(a.id); if (!p) throw oops("gone", "That post is gone.");
+    return { post: p, account: c.t.accounts.get(p.accountId)!, video: p.videoId ? c.t.videos.get(p.videoId) : null, snaps: c.db.all<T.Snap>("SELECT * FROM snaps WHERE publishedId=? ORDER BY at", p.id), details: Object.fromEntries(c.db.all<{ kind: string; data: string }>("SELECT kind,data FROM details WHERE publishedId=?", p.id).map((d) => [d.kind, JSON.parse(d.data)])) as Record<string, unknown>, comments: c.t.comments.where("publishedId=? AND hiddenAt IS NULL ORDER BY likes DESC, at DESC LIMIT 100", p.id), sameVideo: p.videoId ? c.t.published.where("videoId=? AND id<>? AND goneAt IS NULL ORDER BY at", p.videoId, p.id) : [] };
+  }),
+  "comments.list": query(["comments"], z.object({ accountId: zId.optional(), limit: z.number().int().min(1).max(300).optional() }).strict(), (c, a) => c.db.all<Record<string, string | number | null>>(`SELECT m.*, p.title postTitle, p.link postLink, p.accountId accountId, p.videoId videoId FROM comments m JOIN published p ON p.id=m.publishedId WHERE m.hiddenAt IS NULL ${a.accountId ? "AND p.accountId=?" : ""} ORDER BY m.at DESC LIMIT ${a.limit ?? 100}`, ...(a.accountId ? [a.accountId] : [])).map((r) => ({ ...r, replied: !!r.replied })) as unknown as (T.Comment & { postTitle: string; postLink: string | null; accountId: string; videoId: string | null })[]),
+
+  /** Claude's reading of the numbers, in words, kept for everyone. */
+  "read.save": action(z.object({ kind: z.enum(["week", "note"]).default("note"), title: zText(200), body: zText(20_000), from: zDay.optional(), to: zDay.optional() }).strict(), {}, (c, a) => { const r = c.t.reads.insert({ id: newId("e"), kind: a.kind, title: a.title, body: a.body, data: null, fromDay: a.from ?? null, toDay: a.to ?? null, by: c.who.personId, via: c.who.via, label: c.who.label, at: c.now }); c.event("read_written", { text: a.title }); c.touch("results"); return r; }),
+  "read.remove": action(z.object({ id: zId }).strict(), { site: true }, (c, a) => { c.t.reads.remove(a.id); c.touch("results"); return { ok: true }; }),
+
+  /** The calendar: posts on their way, posts that went out, and plans that have a day but no post yet. */
+  "calendar.range": query(["posts", "results", "videos", "accounts"], z.object({ from: zDay, to: zDay }).strict(), (c, a) => {
+    const lo = c.moment(a.from, "00:00"), hi = c.moment(a.to, "23:59") + 60_000; if (hi - lo > 100 * DAY) throw oops("bad", "Ask for three months at most.");
+    const posts = postViews(c, c.t.posts.where("state<>'cancelled' AND at>=? AND at<? ORDER BY at LIMIT 500", lo, hi)), busy = new Set(posts.map((p) => p.videoId));
+    const pub = c.db.all<{ id: string; accountId: string; videoId: string | null; targetId: string | null; kind: (typeof KINDS)[number]; title: string; at: number; link: string | null; source: string; code: string | null; views: number | null; thumb: string | null }>("SELECT p.id,p.accountId,p.videoId,p.targetId,p.kind,coalesce(v.title,p.title) title,p.at,p.link,p.source,v.code code,p.views,p.thumb FROM published p LEFT JOIN videos v ON v.id=p.videoId WHERE p.goneAt IS NULL AND p.at>=? AND p.at<? ORDER BY p.at LIMIT 2000", lo, hi);
+    const plans = c.db.all<{ id: string; code: string; title: string; kind: (typeof KINDS)[number]; stage: T.Video["stage"]; who: string | null; planDate: string; planTime: string | null }>("SELECT id,code,title,kind,stage,who,planDate,planTime FROM videos WHERE archivedAt IS NULL AND planDate>=? AND planDate<=? AND stage<>'posted' ORDER BY planDate, coalesce(planTime,'99')", a.from, a.to).filter((v) => !busy.has(v.id));
+    return { posts, out: pub.filter((p) => !p.targetId), plans, today: c.today };
+  }),
+
+  /** Real content from before the hub, loaded once. Safe to run again: nothing is added twice. */
+  load: action(z.object({
+    videos: z.array(z.object({ kind: z.enum(KINDS), num: z.number().int().min(1), title: zText(200), stage: z.enum(["idea", "script", "making", "review", "scheduled", "posted"]), who: z.string().nullable().optional(), hook: z.string().nullable().optional(), series: z.string().nullable().optional(), note: z.string().max(2000).nullable().optional(), planDate: zDay.nullable().optional(), planTime: z.string().nullable().optional(), at: z.number().int().optional(), script: z.string().optional() }).strict()).max(500).default([]),
+    swipes: z.array(z.object({ url: z.string(), title: z.string(), note: z.string().nullable().optional(), tags: z.array(z.string()).optional(), hook: z.string().nullable().optional() }).strict()).max(300).default([]),
+    published: z.array(z.object({ account: z.string(), link: z.string(), title: z.string(), kind: z.enum(KINDS), at: z.number().int(), video: z.string().optional() }).strict()).max(500).default([]),
+    pages: z.array(z.object({ title: z.string(), body: z.string() }).strict()).max(50).default([]),
+    accounts: z.array(z.object({ group: z.string(), platform: z.enum(Object.keys(PLATFORM) as [T.Account["platform"], ...T.Account["platform"][]]), name: z.string(), handle: z.string().nullable().optional(), url: z.string().nullable().optional(), byHand: z.boolean().optional(), target: z.partialRecord(z.enum(KINDS), z.number()).optional() }).strict()).max(60).default([]),
+    by: z.string(),
+  }).strict(), { hub: true }, (c, a) => {
+    const by = c.person(a.by), added = { videos: 0, swipes: 0, published: 0, pages: 0, accounts: 0 };
+    for (const x of a.accounts) {
+      let g = c.t.groups.first("lower(name)=lower(?)", x.group); if (!g) g = c.t.groups.insert({ id: newId("g"), name: x.group, sort: c.count("SELECT coalesce(max(sort),0)+1 n FROM groups"), at: c.now });
+      if (c.t.accounts.first("platform=? AND lower(name)=lower(?) AND groupId=?", x.platform, x.name, g.id)) continue; const how = x.byHand ? "hand" : PLATFORM[x.platform].how;
+      c.t.accounts.insert({ id: newId("a"), groupId: g.id, platform: x.platform, name: x.name, handle: x.handle ?? null, url: x.url ?? null, pictureId: null, pictureUrl: null, how, externalId: null, state: how === "hand" || how === "practice" ? "ok" : "off", stateNote: null, can: null, target: x.target ?? null, times: null, words: null, sort: c.count("SELECT coalesce(max(sort),0)+1 n FROM accounts"), by, at: c.now, connectedBy: null, connectedAt: null, syncedAt: null, syncNote: null, archivedAt: null }); added.accounts++;
+    }
+    for (const v of a.videos) {
+      if (c.t.videos.first("kind=? AND num=?", v.kind, v.num)) continue; const id = newId("v"), when = v.at ?? c.now;
+      for (const [k, val] of [["hook", v.hook], ["series", v.series]] as const) if (val) c.db.run("INSERT OR IGNORE INTO lists (kind,value,sort) VALUES (?,?,0)", k, val);
+      c.t.videos.insert({ id, kind: v.kind, num: v.num, code: String(v.num).padStart(3, "0"), title: v.title, stage: v.stage, who: v.who ? c.person(v.who) : null, hook: v.hook ?? null, series: v.series ?? null, audience: null, note: v.note ?? null, planDate: v.planDate ?? null, planTime: v.planTime ?? null, planAccounts: null, words: null, approvedVersionId: null, latestVersionId: null, coverId: null, swipeId: null, by, via: "system", at: when, changedAt: when, stageAt: when, archivedAt: null });
+      if (v.script?.trim()) c.t.docs.insert({ id: newId("d"), videoId: id, kind: "script", title: "Script", body: v.script, rev: 1, by, via: "system", at: when, changedBy: by, changedVia: "system", changedAt: when, archivedAt: null }); added.videos++;
+    }
+    for (const p of a.pages) { if (c.t.docs.first("videoId IS NULL AND title=?", p.title)) continue; c.t.docs.insert({ id: newId("d"), videoId: null, kind: "page", title: p.title, body: p.body, rev: 1, by, via: "system", at: c.now, changedBy: by, changedVia: "system", changedAt: c.now, archivedAt: null }); added.pages++; }
+    for (const s of a.swipes) {
+      if (c.t.swipes.first("url=?", s.url)) continue; const id = newId("w"), u = new URL(s.url);
+      c.t.swipes.insert({ id, url: s.url, platform: /tiktok/.test(u.hostname) ? "tiktok" : /youtu/.test(u.hostname) ? "youtube" : /instagram/.test(u.hostname) ? "instagram" : /facebook|fb\./.test(u.hostname) ? "facebook_page" : /(^|\.)x\.com|twitter/.test(u.hostname) ? "x" : "web", title: s.title, author: null, authorUrl: null, externalId: idFromLink(s.url), thumbId: null, thumbUrl: null, fileId: null, sheetId: null, note: s.note ?? null, tags: s.tags ?? null, kind: null, hook: s.hook ?? null, seconds: null, views: null, state: "new", stateNote: null, read: null, readBy: null, readAt: null, by, via: "system", at: c.now, archivedAt: null });
+      c.job("swipe.look", id, c.now + added.swipes * 1500, { keepTitle: true }); added.swipes++;
+    }
+    for (const p of a.published) {
+      const acc = c.t.accounts.first("lower(name)=lower(?)", p.account); if (!acc) continue; const ext = idFromLink(p.link); if (c.t.published.first("accountId=? AND (link=? OR externalId=?)", acc.id, p.link, ext)) continue;
+      const m = p.video ? /^(short|long|static) (\d+)$/.exec(p.video) : null, v = m ? c.t.videos.first("kind=? AND num=?", m[1]!, Number(m[2])) : null;
+      c.t.published.insert({ id: newId("p"), accountId: acc.id, videoId: v?.id ?? null, versionId: null, targetId: null, source: "hand", externalId: ext, link: p.link, kind: p.kind, title: p.title, caption: null, thumb: null, seconds: null, at: p.at, ...NO_NUMBERS, ...NO_AGES, numbersAt: null, hitAt: null, goneAt: null, by }); added.published++;
+    }
+    c.touch("videos", "swipes", "results", "docs", "accounts", "settings"); return added;
+  }),
+};
+export { label };

@@ -1,0 +1,180 @@
+/**
+ * The address book of the whole hub: people, sign-ins, invites, profiles, who is in which, keys for chats and bots,
+ * app keys, phones. Synchronous like the other rules. Nothing about videos is here.
+ */
+import { hashed, passwordHash, passwordRight, token } from "../lib/secret";
+import { COLOURS, PERSON_COLOURS, type Role } from "../../shared/lists";
+import { one, type Db } from "./db";
+import { newId, oops, z, zId, zText, type Actor } from "./kit";
+
+export const BOOK_MIGRATIONS: string[] = [
+  /* 1 */ `
+CREATE TABLE people (id TEXT PRIMARY KEY, name TEXT NOT NULL, colour TEXT NOT NULL, login TEXT, hash TEXT, admin INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL, seenAt INTEGER, goneAt INTEGER);
+CREATE UNIQUE INDEX people_login ON people (login);
+CREATE TABLE sessions (id TEXT PRIMARY KEY, personId TEXT NOT NULL, at INTEGER NOT NULL, seenAt INTEGER NOT NULL, endsAt INTEGER NOT NULL, device TEXT);
+CREATE INDEX sessions_person ON sessions (personId);
+CREATE TABLE invites (id TEXT PRIMARY KEY, hash TEXT NOT NULL, personId TEXT, name TEXT, spaceId TEXT, role TEXT NOT NULL, canApprove INTEGER NOT NULL, by TEXT NOT NULL, at INTEGER NOT NULL, endsAt INTEGER NOT NULL, usedAt INTEGER);
+CREATE UNIQUE INDEX invites_hash ON invites (hash);
+CREATE TABLE spaces (id TEXT PRIMARY KEY, handle TEXT NOT NULL, name TEXT NOT NULL, colour TEXT NOT NULL, tz TEXT NOT NULL, sort INTEGER NOT NULL, by TEXT NOT NULL, at INTEGER NOT NULL, archivedAt INTEGER);
+CREATE UNIQUE INDEX spaces_handle ON spaces (handle);
+CREATE TABLE members (spaceId TEXT NOT NULL, personId TEXT NOT NULL, role TEXT NOT NULL, canApprove INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (spaceId, personId)) WITHOUT ROWID;
+CREATE TABLE keys (id TEXT PRIMARY KEY, hash TEXT NOT NULL, spaceId TEXT NOT NULL, personId TEXT NOT NULL, label TEXT NOT NULL, kind TEXT NOT NULL, mayApprove INTEGER NOT NULL DEFAULT 0, only TEXT, tail TEXT NOT NULL, at INTEGER NOT NULL, usedAt INTEGER, revokedAt INTEGER);
+CREATE UNIQUE INDEX keys_hash ON keys (hash);
+CREATE TABLE apps (name TEXT PRIMARY KEY, sealed TEXT NOT NULL, hint TEXT, by TEXT NOT NULL, at INTEGER NOT NULL) WITHOUT ROWID;
+CREATE TABLE phones (id TEXT PRIMARY KEY, personId TEXT NOT NULL, endpoint TEXT NOT NULL, name TEXT, at INTEGER NOT NULL, okAt INTEGER);
+CREATE UNIQUE INDEX phones_endpoint ON phones (endpoint);
+CREATE TABLE tries (key TEXT PRIMARY KEY, n INTEGER NOT NULL, first INTEGER NOT NULL, until INTEGER) WITHOUT ROWID;
+`,
+];
+
+const DAY = 86_400_000, MIN = 60_000;
+export interface BookPerson { id: string; name: string; colour: string; admin: boolean }
+export interface MySpace { id: string; handle: string; name: string; colour: string; tz: string; role: Role; canApprove: boolean }
+export interface Me { person: BookPerson & { login: string | null }; spaces: MySpace[]; session: string }
+export interface Entry { actor: Actor; space: { id: string; handle: string; name: string } }
+const LABELS = { claude: "Claude", bot: "Bot", browser: "Browser button" } as const;
+export type KeyKind = keyof typeof LABELS;
+
+export class Book {
+  constructor(readonly db: Db, readonly now: () => number) {}
+  migrate() {
+    this.db.run("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID");
+    const at = Number(one<{ value: string }>(this.db, "SELECT value FROM meta WHERE key='schema'")?.value ?? 0);
+    for (let i = at; i < BOOK_MIGRATIONS.length; i++) this.db.tx(() => { for (const s of BOOK_MIGRATIONS[i]!.split(/;\s*\n/)) if (s.trim()) this.db.run(s); this.db.run("INSERT INTO meta (key,value) VALUES ('schema',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", String(i + 1)); });
+  }
+
+  /* ------------------------------------------------ slowing down guesses */
+  private blocked(key: string) { const t = one<{ until: number | null }>(this.db, "SELECT until FROM tries WHERE key=?", key); return !!t?.until && t.until > this.now(); }
+  private miss(key: string, most: number, wait: number) {
+    const now = this.now(), t = one<{ n: number; first: number }>(this.db, "SELECT n,first FROM tries WHERE key=?", key), fresh = !t || now - t.first > 60 * MIN, n = fresh ? 1 : t.n + 1;
+    this.db.run("INSERT INTO tries (key,n,first,until) VALUES (?,?,?,?) ON CONFLICT(key) DO UPDATE SET n=excluded.n, first=excluded.first, until=excluded.until", key, n, fresh ? now : t!.first, n >= most ? now + wait : null);
+  }
+  private hit(...keys: string[]) { for (const k of keys) this.db.run("DELETE FROM tries WHERE key=?", k); }
+
+  /* ------------------------------------------------ signing in */
+  private login(s: string) { return s.trim().toLowerCase(); }
+  private startSession(personId: string, device: string): string {
+    const t = token(), now = this.now(); this.db.run("DELETE FROM sessions WHERE endsAt<?", now);
+    this.db.run("INSERT INTO sessions (id,personId,at,seenAt,endsAt,device) VALUES (?,?,?,?,?,?)", hashed(t), personId, now, now, now + 180 * DAY, device.slice(0, 200)); this.db.run("UPDATE people SET seenAt=? WHERE id=?", now, personId); return t;
+  }
+  signIn(a: { login: string; password: string; from: string; device: string }): string {
+    const login = this.login(a.login), k1 = `in:${login}:${a.from}`, k2 = `in:${login}`, k3 = `from:${a.from}`;
+    if (this.blocked(k1) || this.blocked(k2) || this.blocked(k3)) throw oops("slow", "Too many wrong tries. Wait 15 minutes, then try again.");
+    const p = one<{ id: string; hash: string | null }>(this.db, "SELECT id,hash FROM people WHERE login=? AND goneAt IS NULL", login);
+    // The same work is done for a name that does not exist, so nobody can tell from the time it takes.
+    const right = passwordRight(a.password.slice(0, 500), p?.hash ?? DUMMY); if (!p?.hash || !right) { this.miss(k1, 8, 15 * MIN); this.miss(k2, 40, 15 * MIN); this.miss(k3, 40, 15 * MIN); throw oops("login", "That name and password don't match."); }
+    this.hit(k1, k2); return this.startSession(p.id, a.device);
+  }
+  signOut(t: string) { this.db.run("DELETE FROM sessions WHERE id=?", hashed(t)); }
+  private session(t: string): { personId: string; id: string } | null {
+    const id = hashed(t), now = this.now(), s = one<{ personId: string; seenAt: number; endsAt: number }>(this.db, "SELECT personId,seenAt,endsAt FROM sessions WHERE id=?", id); if (!s || s.endsAt < now) return null;
+    if (now - s.seenAt > 60 * MIN) { this.db.run("UPDATE sessions SET seenAt=?, endsAt=? WHERE id=?", now, now + 180 * DAY, id); this.db.run("UPDATE people SET seenAt=? WHERE id=?", now, s.personId); } return { personId: s.personId, id };
+  }
+  private person(id: string) { return one<{ id: string; name: string; colour: string; login: string | null; admin: number; hash: string | null }>(this.db, "SELECT * FROM people WHERE id=? AND goneAt IS NULL", id); }
+  spacesOf(personId: string): MySpace[] { return this.db.all<Omit<MySpace, "canApprove"> & { canApprove: number }>("SELECT s.id,s.handle,s.name,s.colour,s.tz,m.role,m.canApprove FROM members m JOIN spaces s ON s.id=m.spaceId WHERE m.personId=? AND s.archivedAt IS NULL ORDER BY s.sort", personId).map((s) => ({ ...s, canApprove: !!s.canApprove })); }
+  me(t: string): Me | null { const s = this.session(t), p = s && this.person(s.personId); return p ? { person: { id: p.id, name: p.name, colour: p.colour, admin: !!p.admin, login: p.login }, spaces: this.spacesOf(p.id), session: s!.id } : null; }
+
+  /** Who is this, in this profile? The one gate between a sign-in and a profile's data. */
+  enter(t: string, space: string): Entry | null {
+    const m = this.me(t); if (!m) return null; const s = m.spaces.find((x) => x.id === space || x.handle === space); if (!s) throw oops("no", "You're not in that profile.");
+    return { actor: { personId: m.person.id, name: m.person.name, via: "site", role: s.role, canApprove: s.canApprove && s.role !== "viewer", label: null, only: null }, space: { id: s.id, handle: s.handle, name: s.name } };
+  }
+  /** What a chat or bot acting for a person may do in a profile. Never more than the person. */
+  actFor(personId: string, spaceId: string, o: { via: "claude" | "bot" | "browser"; label: string; mayApprove: boolean; only: string[] | null }): Entry | null {
+    const p = this.person(personId), s = p && this.spacesOf(personId).find((x) => x.id === spaceId || x.handle === spaceId); if (!p || !s) return null;
+    return { actor: { personId: p.id, name: p.name, via: o.via, role: s.role === "owner" ? "member" : s.role, canApprove: o.mayApprove && s.canApprove && s.role !== "viewer", label: o.label, only: o.only }, space: { id: s.id, handle: s.handle, name: s.name } };
+  }
+  enterKey(key: string): Entry | null {
+    if (!/^hub_[A-Za-z0-9_-]{20,}$/.test(key)) return null; const k = one<{ id: string; spaceId: string; personId: string; label: string; kind: KeyKind; mayApprove: number; only: string | null; usedAt: number | null }>(this.db, "SELECT * FROM keys WHERE hash=? AND revokedAt IS NULL", hashed(key)); if (!k) return null;
+    if (this.now() - (k.usedAt ?? 0) > 5 * MIN) this.db.run("UPDATE keys SET usedAt=? WHERE id=?", this.now(), k.id);
+    return this.actFor(k.personId, k.spaceId, { via: k.kind, label: k.label, mayApprove: !!k.mayApprove, only: k.only ? (JSON.parse(k.only) as string[]) : null });
+  }
+
+  /* ------------------------------------------------ invites */
+  freshInvite(o: { personId: string | null; name: string | null; spaceId: string | null; role: Role; canApprove: boolean; by: string; days?: number }): { id: string; token: string } {
+    const t = token(24), id = newId("n"), now = this.now(); this.db.run("INSERT INTO invites (id,hash,personId,name,spaceId,role,canApprove,by,at,endsAt) VALUES (?,?,?,?,?,?,?,?,?,?)", id, hashed(t), o.personId, o.name, o.spaceId, o.role, o.canApprove ? 1 : 0, o.by, now, now + (o.days ?? 14) * DAY); return { id, token: t };
+  }
+  private invite(t: string) { const i = one<{ id: string; personId: string | null; name: string | null; spaceId: string | null; role: Role; canApprove: number; by: string; endsAt: number; usedAt: number | null }>(this.db, "SELECT * FROM invites WHERE hash=?", hashed(t)); if (!i || i.usedAt || i.endsAt < this.now()) throw oops("gone", "This invite link has been used or has run out. Ask for a new one."); return i; }
+  lookInvite(t: string, session: string | null) {
+    const i = this.invite(t), p = i.personId ? this.person(i.personId) : null, s = i.spaceId ? one<{ name: string }>(this.db, "SELECT name FROM spaces WHERE id=?", i.spaceId) : null, by = this.person(i.by), me = session ? this.me(session) : null;
+    return { name: p?.name ?? i.name ?? "", login: p?.login ?? null, space: s?.name ?? null, by: by?.name ?? "Harry", reset: !!p?.hash, signedInAs: me && !i.personId ? me.person.name : null };
+  }
+  acceptInvite(t: string, a: { name?: string; login?: string; password?: string; asMe?: string | null; device: string }): string | null {
+    return this.db.tx(() => {
+      const i = this.invite(t), now = this.now(), me = a.asMe ? this.me(a.asMe) : null; let id = i.personId, out: string | null = null;
+      if (!id && me) id = me.person.id;
+      else {
+        const login = this.login(a.login ?? ""), pw = a.password ?? ""; if (!/^[a-z0-9][a-z0-9._-]{1,30}$/.test(login)) throw oops("bad", "Pick a sign-in name with 2 to 31 letters or numbers, no spaces.");
+        if (pw.length < 10) throw oops("bad", "The password needs at least 10 letters. Three random words work well."); if (pw.length > 200) throw oops("bad", "That password is too long."); if (COMMON.test(pw) || pw.toLowerCase().includes(login) && pw.length < login.length + 6) throw oops("bad", "That password is easy to guess. Three random words work well.");
+        const taken = one<{ id: string }>(this.db, "SELECT id FROM people WHERE login=?", login); if (taken && taken.id !== id) throw oops("clash", "Someone already uses that sign-in name.");
+        if (id) { this.db.run("UPDATE people SET login=?, hash=? WHERE id=?", login, passwordHash(pw), id); this.db.run("DELETE FROM sessions WHERE personId=?", id); }
+        else { id = newId("u"); const name = (a.name ?? i.name ?? "").trim(); if (!name) throw oops("bad", "What should we call you?"); this.db.run("INSERT INTO people (id,name,colour,login,hash,admin,at) VALUES (?,?,?,?,?,0,?)", id, name.slice(0, 60), this.nextColour(), login, passwordHash(pw), now); }
+        out = this.startSession(id, a.device); this.hit(`in:${login}`);
+      }
+      if (i.spaceId) this.db.run("INSERT INTO members (spaceId,personId,role,canApprove,at) VALUES (?,?,?,?,?) ON CONFLICT(spaceId,personId) DO UPDATE SET role=excluded.role, canApprove=excluded.canApprove", i.spaceId, id, i.role, i.canApprove, now);
+      this.db.run("UPDATE invites SET usedAt=? WHERE id=?", now, i.id); return out;
+    });
+  }
+  private nextColour() { return PERSON_COLOURS[Number(one<{ n: number }>(this.db, "SELECT count(*) n FROM people")!.n) % PERSON_COLOURS.length]!; }
+
+  /* ------------------------------------------------ first set-up, run once from the deploy script */
+  addPerson(name: string, admin = false): string { const was = one<{ id: string }>(this.db, "SELECT id FROM people WHERE lower(name)=lower(?) AND goneAt IS NULL", name); if (was) return was.id; const id = newId("u"); this.db.run("INSERT INTO people (id,name,colour,admin,at) VALUES (?,?,?,?,?)", id, name, this.nextColour(), admin ? 1 : 0, this.now()); return id; }
+  addSpace(o: { name: string; handle?: string; colour?: string; by: string }): string {
+    let handle = (o.handle ?? o.name).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30) || "profile"; const taken = (h: string) => RESERVED.has(h) || !!one(this.db, "SELECT 1 FROM spaces WHERE handle=?", h); const base = handle; for (let n = 2; taken(handle); n++) handle = `${base}-${n}`;
+    const id = newId("sp"), count = Number(one<{ n: number }>(this.db, "SELECT count(*) n FROM spaces")!.n), now = this.now(); this.db.run("INSERT INTO spaces (id,handle,name,colour,tz,sort,by,at) VALUES (?,?,?,?,?,?,?,?)", id, handle, o.name, o.colour ?? COLOURS[count % COLOURS.length]!, "Europe/London", count + 1, o.by, now); this.setMember(id, o.by, "owner", true); return id;
+  }
+  setMember(spaceId: string, personId: string, role: Role, canApprove: boolean) { this.db.run("INSERT INTO members (spaceId,personId,role,canApprove,at) VALUES (?,?,?,?,?) ON CONFLICT(spaceId,personId) DO UPDATE SET role=excluded.role, canApprove=excluded.canApprove", spaceId, personId, role, canApprove && role !== "viewer" ? 1 : 0, this.now()); }
+  inviteFor(personId: string, by: string, days = 30): string { this.db.run("UPDATE invites SET usedAt=? WHERE personId=? AND usedAt IS NULL", this.now(), personId); return this.freshInvite({ personId, name: null, spaceId: null, role: "member", canApprove: false, by, days }).token; }
+  /** What a profile's own database needs to know about its people. */
+  sheet(spaceId: string) {
+    const s = one<{ id: string; handle: string; name: string; colour: string; tz: string }>(this.db, "SELECT id,handle,name,colour,tz FROM spaces WHERE id=?", spaceId); if (!s) return null;
+    return { space: { ...s }, people: this.db.all<{ id: string; name: string; colour: string; role: Role; canApprove: number }>("SELECT p.id,p.name,p.colour,m.role,m.canApprove FROM members m JOIN people p ON p.id=m.personId WHERE m.spaceId=? AND p.goneAt IS NULL ORDER BY p.name", spaceId).map((p) => ({ ...p, canApprove: !!p.canApprove })) };
+  }
+  allSpaces(): string[] { return this.db.all<{ id: string }>("SELECT id FROM spaces WHERE archivedAt IS NULL ORDER BY sort").map((s) => s.id); }
+}
+const DUMMY = "s1.AAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+const COMMON = /^(password|qwerty|letmein|welcome|football|knowitball|iloveyou|abc123|admin|123)/i;
+const RESERVED = new Set(["api", "in", "m", "u", "mcp", "token", "authorize", "register", "connect", "hook", "save", "login", "signin", "settings", "new", "assets", "help", "me", "profile", "profiles", "sw", "manifest"]);
+
+/* ------------------------------------------------ what a signed-in person can ask the address book */
+type BookDef<S extends z.ZodType, R> = { args: S; run: (b: Book, me: Me, a: z.output<S>) => R; changes?: (r: R, a: z.output<S>) => string[] };
+const ask = <S extends z.ZodType, R>(args: S, run: (b: Book, me: Me, a: z.output<S>) => R, changes?: (r: R, a: z.output<S>) => string[]): BookDef<S, R> => ({ args, run, changes });
+const inSpace = (me: Me, id: string) => { const s = me.spaces.find((x) => x.id === id); if (!s) throw oops("no", "You're not in that profile."); return s; };
+const runs = (me: Me, id: string) => { const s = inSpace(me, id); if (s.role !== "owner") throw oops("no", "Only someone who runs this profile can do that."); return s; };
+const zRole = z.enum(["owner", "member", "viewer"]), zColour = z.string().regex(/^#[0-9a-f]{6}$/i), none = z.object({}).strict();
+const owners = (b: Book, spaceId: string) => b.db.all<{ personId: string }>("SELECT personId FROM members WHERE spaceId=? AND role='owner'", spaceId).map((x) => x.personId);
+
+export const BOOK = {
+  "me.update": ask(z.object({ name: zText(60).optional(), colour: zColour.optional() }).strict(), (b, me, a) => { if (a.name) b.db.run("UPDATE people SET name=? WHERE id=?", a.name, me.person.id); if (a.colour) b.db.run("UPDATE people SET colour=? WHERE id=?", a.colour, me.person.id); return me.spaces.map((s) => s.id); }, (r) => r),
+  "me.password": ask(z.object({ old: z.string().max(500), next: z.string().max(200) }).strict(), (b, me, a) => { const h = one<{ hash: string }>(b.db, "SELECT hash FROM people WHERE id=?", me.person.id)!.hash; if (!passwordRight(a.old, h)) throw oops("no", "The old password isn't right."); if (a.next.length < 10) throw oops("bad", "The password needs at least 10 letters. Three random words work well."); if (COMMON.test(a.next)) throw oops("bad", "That password is easy to guess. Three random words work well."); b.db.run("UPDATE people SET hash=? WHERE id=?", passwordHash(a.next), me.person.id); b.db.run("DELETE FROM sessions WHERE personId=? AND id<>?", me.person.id, me.session); return { ok: true }; }),
+  "me.devices": ask(none, (b, me) => b.db.all<{ id: string; at: number; seenAt: number; device: string | null }>("SELECT id,at,seenAt,device FROM sessions WHERE personId=? ORDER BY seenAt DESC LIMIT 50", me.person.id).map((s) => ({ ...s, here: s.id === me.session }))),
+  "me.signOutDevice": ask(z.object({ id: z.string().max(100) }).strict(), (b, me, a) => { b.db.run("DELETE FROM sessions WHERE id=? AND personId=?", a.id, me.person.id); return { ok: true }; }),
+
+  "space.create": ask(z.object({ name: zText(40), colour: zColour.optional() }).strict(), (b, me, a) => { if (!me.person.admin) throw oops("no", "Only the person who runs the hub can add a profile."); const id = b.addSpace({ name: a.name, colour: a.colour, by: me.person.id }); return b.sheet(id)!.space; }, (r) => [r.id]),
+  "space.update": ask(z.object({ id: zId, name: zText(40).optional(), colour: zColour.optional(), tz: z.string().max(60).refine((t) => { try { new Intl.DateTimeFormat("en", { timeZone: t }); return true; } catch { return false; } }, "That time zone isn't known.").optional() }).strict(), (b, me, a) => { runs(me, a.id); for (const k of ["name", "colour", "tz"] as const) if (a[k]) b.db.run(`UPDATE spaces SET ${k}=? WHERE id=?`, a[k]!, a.id); return b.sheet(a.id)!.space; }, (r) => [r.id]),
+  "space.archive": ask(z.object({ id: zId, name: z.string() }).strict(), (b, me, a) => { const s = runs(me, a.id); if (!me.person.admin) throw oops("no", "Only the person who runs the hub can close a profile."); if (a.name.trim().toLowerCase() !== s.name.toLowerCase()) throw oops("bad", `Type "${s.name}" to be sure.`); b.db.run("UPDATE spaces SET archivedAt=? WHERE id=?", b.now(), a.id); return { ok: true }; }),
+
+  "people.list": ask(z.object({ space: zId }).strict(), (b, me, a) => { inSpace(me, a.space); return { people: b.db.all<{ id: string; name: string; colour: string; role: Role; canApprove: number; seenAt: number | null; joined: number; login: string | null }>("SELECT p.id,p.name,p.colour,p.login,m.role,m.canApprove,p.seenAt,(p.hash IS NOT NULL) joined FROM members m JOIN people p ON p.id=m.personId WHERE m.spaceId=? AND p.goneAt IS NULL ORDER BY p.name COLLATE NOCASE", a.space).map((p) => ({ ...p, canApprove: !!p.canApprove, joined: !!p.joined })), invites: b.db.all<{ id: string; name: string | null; role: Role; at: number; endsAt: number }>("SELECT id,name,role,at,endsAt FROM invites WHERE spaceId=? AND usedAt IS NULL AND endsAt>? ORDER BY at DESC", a.space, b.now()) }; }),
+  "people.known": ask(none, (b, me) => b.db.all<{ id: string; name: string; colour: string }>("SELECT DISTINCT p.id,p.name,p.colour FROM people p JOIN members m ON m.personId=p.id WHERE p.goneAt IS NULL AND m.spaceId IN (SELECT spaceId FROM members WHERE personId=?) ORDER BY p.name COLLATE NOCASE", me.person.id)),
+  /** Gives back a private link once. Whoever opens it first gets in, so send it to that person only. */
+  "people.invite": ask(z.object({ space: zId, name: zText(60), role: zRole.default("member"), canApprove: z.boolean().default(false) }).strict(), (b, me, a) => { runs(me, a.space); const known = one<{ id: string }>(b.db, "SELECT p.id FROM people p JOIN members m ON m.personId=p.id WHERE lower(p.name)=lower(?) AND m.spaceId=?", a.name, a.space); if (known) throw oops("clash", `${a.name} is already here.`); const t = b.freshInvite({ personId: null, name: a.name, spaceId: a.space, role: a.role, canApprove: a.canApprove, by: me.person.id }); return { token: t.token }; }),
+  "people.uninvite": ask(z.object({ space: zId, id: zId }).strict(), (b, me, a) => { runs(me, a.space); b.db.run("DELETE FROM invites WHERE id=? AND spaceId=?", a.id, a.space); return { ok: true }; }),
+  /** Someone lost their password: a new private link for them. */
+  "people.newLink": ask(z.object({ space: zId, personId: zId }).strict(), (b, me, a) => { runs(me, a.space); const p = one<{ admin: number }>(b.db, "SELECT p.admin FROM people p JOIN members m ON m.personId=p.id WHERE p.id=? AND m.spaceId=?", a.personId, a.space); if (!p) throw oops("gone", "That person isn't here."); if (p.admin && !me.person.admin) throw oops("no", "Only the person who runs the hub can do that."); if (!me.person.admin && b.spacesOf(a.personId).some((s) => !me.spaces.find((m) => m.id === s.id && m.role === "owner"))) throw oops("no", "That person is in a profile you don't run. Ask the person who runs the hub."); return { token: b.inviteFor(a.personId, me.person.id, 7) }; }),
+  "people.add": ask(z.object({ space: zId, personId: zId, role: zRole.default("member"), canApprove: z.boolean().default(false) }).strict(), (b, me, a) => { runs(me, a.space); if (!b.db.all("SELECT 1 FROM members WHERE personId=? AND spaceId IN (SELECT spaceId FROM members WHERE personId=?)", a.personId, me.person.id).length) throw oops("gone", "That person isn't in the hub."); b.setMember(a.space, a.personId, a.role, a.canApprove); return { ok: true }; }, (_r, a) => [a.space]),
+  "people.set": ask(z.object({ space: zId, personId: zId, role: zRole, canApprove: z.boolean() }).strict(), (b, me, a) => { runs(me, a.space); const os = owners(b, a.space); if (os.length === 1 && os[0] === a.personId && a.role !== "owner") throw oops("no", "Someone has to run the profile. Make another person run it first."); if (!one(b.db, "SELECT 1 FROM members WHERE spaceId=? AND personId=?", a.space, a.personId)) throw oops("gone", "That person isn't here."); b.setMember(a.space, a.personId, a.role, a.canApprove); return { ok: true }; }, (_r, a) => [a.space]),
+  "people.remove": ask(z.object({ space: zId, personId: zId }).strict(), (b, me, a) => { if (a.personId !== me.person.id) runs(me, a.space); const os = owners(b, a.space); if (os.length === 1 && os[0] === a.personId) throw oops("no", "Someone has to run the profile. Make another person run it first."); b.db.run("DELETE FROM members WHERE spaceId=? AND personId=?", a.space, a.personId); b.db.run("UPDATE keys SET revokedAt=? WHERE spaceId=? AND personId=? AND revokedAt IS NULL", b.now(), a.space, a.personId); return { ok: true }; }, (_r, a) => [a.space]),
+
+  "keys.list": ask(z.object({ space: zId }).strict(), (b, me, a) => { const s = inSpace(me, a.space); return b.db.all<{ id: string; label: string; kind: KeyKind; personId: string; person: string; mayApprove: number; only: string | null; tail: string; at: number; usedAt: number | null }>(`SELECT k.id,k.label,k.kind,k.personId,p.name person,k.mayApprove,k.only,k.tail,k.at,k.usedAt FROM keys k JOIN people p ON p.id=k.personId WHERE k.spaceId=? AND k.revokedAt IS NULL ${s.role === "owner" ? "" : "AND k.personId=?"} ORDER BY k.at DESC`, a.space, ...(s.role === "owner" ? [] : [me.person.id])).map((k) => ({ ...k, mayApprove: !!k.mayApprove, only: k.only ? (JSON.parse(k.only) as string[]) : null })); }),
+  /** The key is shown once and never again. It only works in this one profile. */
+  "keys.create": ask(z.object({ space: zId, label: zText(60), kind: z.enum(["claude", "bot", "browser"]), mayApprove: z.boolean().default(false), only: z.array(z.string().max(60)).max(60).nullable().default(null) }).strict(), (b, me, a) => { const s = inSpace(me, a.space); if (s.role === "viewer") throw oops("no", "You can look here, but not make keys."); if (a.mayApprove && !s.canApprove) throw oops("no", "You can't approve posts here, so a key of yours can't either."); if (a.kind === "browser") { a.mayApprove = false; a.only = ["swipe.save", "swipe.get", "file.start", "basics"]; } const key = `hub_${token(27)}`, id = newId("y"); b.db.run("INSERT INTO keys (id,hash,spaceId,personId,label,kind,mayApprove,only,tail,at) VALUES (?,?,?,?,?,?,?,?,?,?)", id, hashed(key), a.space, me.person.id, a.label, a.kind, a.mayApprove ? 1 : 0, a.only ? JSON.stringify(a.only) : null, key.slice(-4), b.now()); return { id, key }; }),
+  "keys.revoke": ask(z.object({ id: zId }).strict(), (b, me, a) => { const k = one<{ spaceId: string; personId: string }>(b.db, "SELECT spaceId,personId FROM keys WHERE id=?", a.id); if (!k) throw oops("gone", "That key is gone."); if (k.personId !== me.person.id) runs(me, k.spaceId); b.db.run("UPDATE keys SET revokedAt=? WHERE id=?", b.now(), a.id); return { ok: true }; }),
+
+  "phones.list": ask(none, (b, me) => b.db.all<{ id: string; name: string | null; at: number; okAt: number | null }>("SELECT id,name,at,okAt FROM phones WHERE personId=? ORDER BY at DESC", me.person.id)),
+  "phones.add": ask(z.object({ endpoint: z.string().url().max(1000).refine((u) => /^https:\/\/([a-z0-9-]+\.)*(googleapis\.com|push\.apple\.com|mozilla\.com|windows\.com)\//.test(u), "That phone's message service isn't one we know."), name: z.string().max(120).optional() }).strict(), (b, me, a) => { b.db.run("INSERT INTO phones (id,personId,endpoint,name,at) VALUES (?,?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET personId=excluded.personId, name=excluded.name", newId("o"), me.person.id, a.endpoint, a.name ?? null, b.now()); return { ok: true }; }),
+  "phones.remove": ask(z.object({ id: zId.optional(), endpoint: z.string().max(1000).optional() }).strict(), (b, me, a) => { b.db.run("DELETE FROM phones WHERE personId=? AND (id=? OR endpoint=?)", me.person.id, a.id ?? "", a.endpoint ?? ""); return { ok: true }; }),
+};
+export type BookRules = typeof BOOK;
+export type BookName = keyof BookRules;
+export type BookArgs<N extends BookName> = z.input<BookRules[N]["args"]>;
+export type BookResult<N extends BookName> = ReturnType<BookRules[N]["run"]>;
