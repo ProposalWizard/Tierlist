@@ -65,8 +65,8 @@ export const PEOPLE: Record<string, Who> = {
       if (s.id === "end-other") return kit("stanmere", 9);
       if (["quiz", "nine", "five", "secondhalf"].includes(s.id)) return s.id === "quiz" || s.id === "nine" ? CITY_TOP : kit("city", 27);
       if (["tunnel3", "steps", "book"].includes(s.id)) return kit("stanmere", 21);
-      if (s.chapter >= 6) return hoodie("#3e5c46");
-      return hoodie("#6b4a33", "#31343c");
+      if (s.chapter >= 6) return hoodie("#3e5c46", JOGGERS, "#9c3b2e");
+      return hoodie("#6b4a33", "#31343c", "#3d5f8c");
     },
   },
   dad: {

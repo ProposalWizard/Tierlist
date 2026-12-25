@@ -114,7 +114,11 @@ const C = (T: { r: number; g: number; b: number } | undefined, fb: [number, numb
 type RGB = ReturnType<typeof C>;
 function col(three: typeof THREE.Color, c: RGB, k = 1) { return new three(c.r * k, c.g * k, c.b * k); }
 const same = (a: RGB, b: RGB) => Math.abs(a.r - b.r) + Math.abs(a.g - b.g) + Math.abs(a.b - b.b) < 0.05;
-const shoeSlot = (u: U, Color: typeof THREE.Color, fb: [number, number, number] = [0.02, 0.02, 0.02]): ClothSlot => ({ color: col(Color, C(u.uShoes?.value, fb)), trim: new Color(0.05, 0.045, 0.04), fabric: "cotton", bands: [SOCK, 0, 0, 0.016] });
+/** The shoe, its sole (gum under a white trainer, white under a coloured one, dark under a black or leather shoe) and the sock over it. */
+const shoeSlot = (u: U, Color: typeof THREE.Color, fb: [number, number, number] = [0.02, 0.02, 0.02]): ClothSlot => {
+  const c = C(u.uShoes?.value, fb), l = 0.3 * c.r + 0.59 * c.g + 0.11 * c.b, white = l > 0.45, dark = l < 0.05;
+  return { color: col(Color, c), trim: white ? new Color(0.3, 0.17, 0.08) : dark ? new Color(0.012, 0.011, 0.01) : new Color(0.72, 0.7, 0.65), trim2: white ? new Color(0.42, 0.42, 0.43) : new Color(0.035, 0.036, 0.042), fabric: "cotton", bands: [-SOCK, 0, 0, white || !dark ? 0.02 : 0.012] };
+};
 
 export interface OutfitDef {
   garments(meta: PersonMeta, variant: string): GarmentSpec[];
@@ -229,7 +233,7 @@ export const OUTFITS: Record<ClothKind, OutfitDef> = {
     },
     slots(u, variant, Color, meta) {
       // a trainer: a thick light rubber sole (3.3 cm showing) whatever the upper (the football boot's is a thin dark edge)
-      return [...OUTFITS.kit.slots(u, variant === "gym-sleeves" ? "kit-sleeves" : "kit", Color, meta), { ...shoeSlot(u, Color, [0.85, 0.84, 0.8]), trim: new Color(0.8, 0.79, 0.76), bands: [0, 0, 0, 0.038] }];
+      return [...OUTFITS.kit.slots(u, variant === "gym-sleeves" ? "kit-sleeves" : "kit", Color, meta), { ...shoeSlot(u, Color, [0.85, 0.84, 0.8]), trim: new Color(0.8, 0.79, 0.76), trim2: new Color(0.7, 0.7, 0.7), bands: [-SOCK, 0, 0, 0.038] }];
     },
     // the bare calf: the long sock's modelled top smoothed away (from the ankle sock up to over the old sock top)
     body(geo, meta) { const { LM } = landmarks(meta); smoothSkin(geo, LM.shoeTop + 0.04, LM.sockTop + 0.07, 0.3, 30); },

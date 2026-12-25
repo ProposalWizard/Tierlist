@@ -492,7 +492,7 @@ export function presetLook(preset: PeoplePreset, id: string, role: PersonRole, o
     }
     if (preset.outfit === "casual" && preset.tie === "club") tie = clubShirt;
     const trousers = COATS[preset.trousers ?? (preset.coat === "club" || !preset.coat ? "navy" : preset.coat)];
-    const shoes = preset.outfit === "tracksuit" || preset.outfit === "casual" ? (unit(id, "shoes") < 0.5 ? "#f2f2ef" : "#141416") : unit(id, "shoes") < 0.8 ? "#141416" : "#4a2e1c";
+    const shoes = preset.outfit === "tracksuit" || preset.outfit === "casual" ? ["#f2f2ef", "#141416", "#34527e", "#7c828a", "#8e3530"][Math.floor(unit(id, "shoes") * 5)] : unit(id, "shoes") < 0.8 ? "#141416" : "#4a2e1c";
     suit = { coat, trousers, shirt, tie, shoes };
   } else {
     accessories.push({ slot: "boots", color: BOOTS[hashId(`${id}#boots`) % BOOTS.length] });

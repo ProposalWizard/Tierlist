@@ -222,6 +222,7 @@ export function womanLook(id: string, role: WomanRole, opts: WomanLookOptions = 
   const fc = faceFor(id, heritage);
   const skin = toonSkinHex(skinIdx);
   const faceId = womanFace(faceIdFor(id, heritage, { skin, hair: hairColour, hairBase: MANAGER_HAIR_COLOURS[hairId], hairId, age: age < 16 ? undefined : age, woman: true, beard: "none", faceType: fc.face, faceK: fc.k, role: "staff" }), age);
+  const trainers = ["#f2f2ef", "#c98f97", "#7c828a", "#34527e", "#1c1c1e"][Math.floor(unit(key, "wtrainers") * 5)];
   const shoesDark = unit(key, "wshoes") < 0.6 ? "#17181b" : "#4a2e1c";
   const trousers = pick(TROUSER_COLOURS, unit(key, "wtrousers"));
   const top = pick(TOP_COLOURS, unit(key, "wtop"));
@@ -238,7 +239,7 @@ export function womanLook(id: string, role: WomanRole, opts: WomanLookOptions = 
       tabard = { color: mixHex(club, "#000000", 0.15), trim: clubTrim };
       break;
     case "physio": // the club polo and training trousers
-      cloth = "polo"; clothColours = { top: club, trim: clubTrim, trousers: "#161a24", shoes: "#f2f2ef" };
+      cloth = "polo"; clothColours = { top: club, trim: clubTrim, trousers: "#161a24", shoes: trainers };
       break;
     case "coat": // a coat over a shirt, trousers, and a scarf
       cloth = "suit"; suit = { coat, trousers, shirt: pick(["#efe6d2", "#e8cfd3", "#c9d9ec", "#eef0f2"], unit(key, "wshirt")), tie: "#eef0f2", shoes: shoesDark };
@@ -253,17 +254,17 @@ export function womanLook(id: string, role: WomanRole, opts: WomanLookOptions = 
       clothColours = { top: suit.coat, inner: suit.shirt, trousers, shoes: shoesDark };
       break;
     case "hoodie":
-      cloth = "hoodie"; clothColours = { top: pick(["#6b6f76", "#2b4170", "#9a3b4a", "#3e6b58", "#d8cdb6", "#1b1c1f"], unit(key, "whood")), trousers: "#1b1d22", shoes: "#f2f2ef" };
+      cloth = "hoodie"; clothColours = { top: pick(["#6b6f76", "#2b4170", "#9a3b4a", "#3e6b58", "#d8cdb6", "#1b1c1f"], unit(key, "whood")), trousers: "#1b1d22", shoes: trainers };
       break;
     case "fan": // the club's shirt, jeans and a scarf in its colours
-      cloth = "fan"; clothColours = { top: club, trim: clubTrim, trousers: "#22314f", shoes: "#f2f2ef" };
+      cloth = "fan"; clothColours = { top: club, trim: clubTrim, trousers: "#22314f", shoes: trainers };
       scarf = { color: club, color2: clubTrim };
       break;
     case "scrubs":
-      cloth = "tee"; clothColours = { top: "#3f7f8c", trousers: "#3f7f8c", shoes: "#f2f2ef" };
+      cloth = "tee"; clothColours = { top: "#3f7f8c", trousers: "#3f7f8c", shoes: trainers };
       break;
     default: // casual: a top and jeans or trousers
-      cloth = unit(key, "wcas") < 0.5 ? "tee" : "shirt"; clothColours = { top, trousers: unit(key, "wjeans") < 0.6 ? "#22314f" : trousers, shoes: unit(key, "wtrain") < 0.5 ? "#f2f2ef" : shoesDark };
+      cloth = unit(key, "wcas") < 0.5 ? "tee" : "shirt"; clothColours = { top, trousers: unit(key, "wjeans") < 0.6 ? "#22314f" : trousers, shoes: unit(key, "wtrain") < 0.5 ? trainers : shoesDark };
   }
   const cut = { ...CUTS.clean };
   const dress: PersonLookResult["dress"] = { skin, hair: hairColour, grey: 0, hairCut: cut, browDark: toonBrowDark(hairId, grey), suit, kit: cloth === "fan" || cloth === "polo" ? { shirt: club, trim: clubTrim } : undefined, accessories: [] };

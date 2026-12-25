@@ -399,7 +399,7 @@ function headphones(T: Three, c: Cloud, W: (n: string) => V, look: AccessoryLook
     let need = f.s;
     for (let i = 0; i < c.n; i++) {
       const x = c.p[i * 3] - o.x, z = c.p[i * 3 + 2] - o.z;
-      if (x * x + z * z > 0.0144) continue;
+      if (x * x + z * z > 0.022) continue;
       let q = Math.atan2(x, z); if (q < 0) q += Math.PI * 2;
       if (q < q0a || q > q1a) continue;
       if (Math.abs(c.p[i * 3 + 1] - (o.y + rise(q))) > tubeR + 0.005) continue;

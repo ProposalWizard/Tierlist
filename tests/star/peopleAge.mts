@@ -18,6 +18,8 @@ ok(d > 5 && d < 7, `16 is ${d.toFixed(1)} cm shorter than 30 on average (about 6
 const full16 = ids.filter((id) => ["full", "boxed"].includes(at(id, 16).beardStyle)).length, any16 = ids.filter((id) => at(id, 16).beardStyle !== "none").length;
 ok(full16 / ids.length < 0.03, `at 16 a real beard on ${full16} of 600; a few hairs or stubble on ${any16}`);
 ok(ids.filter((id) => at(id, 28).beardStyle === "full").length > 590, "at 28 a beard is as given");
+// (every grown man once had one ageless face: the beard step gave the whole face back)
+ok(mean((id) => at(id, 26).age) < 0.1 && mean((id) => at(id, 33).age) > 0.2 && mean((id) => at(id, 45).age) > 0.6 && mean((id) => at(id, 65).age) > 0.95, "lines: none at 26, some at 33, plain at 45, all of them at 65");
 ok(ids.every((id) => ageLook(id, 40, { woman: true }).beard === 0), "a woman grows none");
 ok(mean((id) => greyAt(id, ageLook(id, 25))) === 0 && mean((id) => greyAt(id, ageLook(id, 65))) > 0.5 && mean((id) => greyAt(id, ageLook(id, 46))) > 0.2, "no grey at 25, some at 46, plainly grey at 65");
 ok(ids.every((id) => [16, 20, 26, 33, 45, 65].every((y) => { const s = at(id, y).shape as Record<string, number>; return Object.entries(FACE_LIMITS.shape).every(([k, [a, b]]) => s[k] === undefined || (s[k] >= a - 1e-9 && s[k] <= b + 1e-9)); })), "every face inside the limits at every age");

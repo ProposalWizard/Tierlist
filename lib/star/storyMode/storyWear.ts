@@ -313,10 +313,10 @@ function collar(r: Rack, e: { color: string; trim?: string; shirt?: string; zipp
     return;
   }
   const a0 = 0.62, shirt = e.shirt ?? "#7d8794";
-  yoke(-0.8, 0.8, 0.003, () => low - 0.006, shirt, 0);
+  yoke(-0.6, 0.6, 0.0075, () => low - 0.014, shirt, 0);
   yoke(a0 + 0.12, TAU - a0 - 0.12, 0.011, () => low, e.color, 0.4);
   // his shirt's collar: two points at the front
-  r.add(paramSurface(T, 40, 5, (u, v) => { const h = 0.1 + (TAU - 0.2) * u, tip = Math.exp(-Math.pow(Math.min(h, TAU - h) / 0.5, 2)), fall = 0.02 + 0.022 * tip; return v < 0.3 ? stand(h, 0.022 * (v / 0.3), 0.001) : stand(h, 0.022 - fall * ((v - 0.3) / 0.7) * 1.05, 0.002 + 0.012 * ((v - 0.3) / 0.7)); }, { out: away }), shade(T, shirt, 1.12), neckSkin, { ink: 0.35 });
+  r.add(paramSurface(T, 40, 5, (u, v) => { const h = 0.025 + (TAU - 0.05) * u, tip = Math.exp(-Math.pow(Math.min(h, TAU - h) / 0.5, 2)), fall = 0.02 + 0.022 * tip; return v < 0.3 ? stand(h, 0.022 * (v / 0.3), 0.001) : stand(h, 0.022 - fall * ((v - 0.3) / 0.7) * 1.05, 0.002 + 0.012 * ((v - 0.3) / 0.7)); }, { out: away }), shade(T, shirt, 1.12), neckSkin, { ink: 0.35 });
   if (e.tie) {
     const y0 = base(0) + 0.004, y1 = low - 0.03, front = (x: number, y: number) => { const h = Math.asin(Math.max(-0.9, Math.min(0.9, x / 0.09))); return point(h, smoothLook(h, y), 0.007); };
     r.add(paramSurface(T, 2, 8, (u, v) => front((u - 0.5) * (0.026 + 0.01 * v), y0 + (y1 - y0) * v), { out: away }), e.tie, body, { ink: 0.3 });

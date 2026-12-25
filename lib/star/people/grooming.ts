@@ -14,7 +14,7 @@ import type { FaceId } from "../style3d/toon/faceId";
 export type BeardFields = Pick<FaceId, "beardStyle" | "beardCheek" | "beardChin" | "beardMous" | "beardDensity" | "beardLen" | "beardLine" | "beardStrap" | "beardSoul">;
 const mix = (a: number, b: number, t: number) => a + (b - a) * Math.min(1, Math.max(0, t));
 /** [weeks since a clean shave, length, how solid, how high up the cheek]. Under 0.3 long it is painted; from there it stands off the face. */
-const BEARD_BY_WEEK = [[0, 0, 0, 0.45], [1, 0, 0.5, 0.52], [2, 0.1, 0.78, 0.52], [3, 0.24, 0.9, 0.5], [3.5, 0.3, 0.88, 0.46], [5, 0.38, 0.92, 0.46], [8, 0.64, 0.96, 0.54], [12, 0.98, 1, 0.64], [20, 1.55, 1, 0.75], [30, 1.8, 1, 0.8]] as const;
+const BEARD_BY_WEEK = [[0, 0, 0, 0.45], [1, 0, 0.5, 0.52], [2, 0.1, 0.78, 0.52], [3, 0.2, 0.88, 0.5], [4, 0.27, 0.96, 0.48], [4.8, 0.3, 0.8, 0.46], [6, 0.4, 0.88, 0.47], [8, 0.62, 0.95, 0.54], [12, 0.98, 1, 0.64], [20, 1.55, 1, 0.75], [30, 1.8, 1, 0.8]] as const;
 
 export function beardAt(weeks: number): BeardFields {
   const w = Math.max(0, weeks), T = BEARD_BY_WEEK;

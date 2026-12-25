@@ -590,7 +590,7 @@ export function buildCrown(T: Three, h: HeadFit, sp: CrownSpec, col: CrownColour
 // ═══════════════════════════════════════════════════════════════════════
 
 /** The glasses as modelled at scale 1 (metres, a 13.4 cm wide front). */
-export const GLASSES = { lensW: 0.05, lensH: 0.03, bridge: 0.014, frame: 0.0034, rimD: 0.0045, half: 0.0674, armH: 0.0045, armT: 0.0024, clear: 0.01 } as const;
+export const GLASSES = { lensW: 0.05, lensH: 0.03, bridge: 0.014, frame: 0.0034, rimD: 0.0045, half: 0.0674, armH: 0.0045, armT: 0.0024, clear: 0.0145 } as const;
 
 export interface GlassesColours { frame: string; lens: string; arm: string; shine: number }
 
@@ -612,7 +612,7 @@ export function buildGlasses(T: Three, h: HeadFit, eyeY: number, col: GlassesCol
   const zBox = faceFrontMax(h, eyeY, cx + lensX - lw / 2 - G.frame * s - 0.004, cx + lensX + lw / 2 + G.frame * s + 0.004, ly - lh / 2 - G.frame * s - 0.008, ly + lh / 2 + G.frame * s + 0.01);
   const zNose = faceFrontMax(h, eyeY, cx, cx + 0.008, ly - 0.004, ly + 0.012);
   if (zBox === null) return null;
-  const zl = Math.max(zBox + G.clear, (zNose ?? zBox) + 0.005);
+  const zl = Math.max(zBox + G.clear, (zNose ?? zBox) + 0.0085);
   const o = new T.Vector3(cx, ly, zl);
   const parts: { g: THREE.BufferGeometry; rigid: boolean }[] = [];
   // ── the front, modelled at scale 1 round (0,0,0), then scaled and moved ──
@@ -637,18 +637,18 @@ export function buildGlasses(T: Three, h: HeadFit, eyeY: number, col: GlassesCol
   //    the ear meets the head, and down behind it. They used to swing out round the whole ear and stop in the air ──
   const armY = ly + 0.006 * s;
   const tip = Math.min(h.earL[2], h.earR[2]) / 1000, k = Math.min(1, (h.earL[0] - h.earR[0]) / 246);     // (a smaller head has smaller ears)
-  const ef = earFront ?? tip + 0.049 * k, yTop = eyeY + 0.03 * k;
+  const ef = earFront ?? tip + 0.049 * k, yTop = eyeY + 0.034 * k;
   for (const sd of [-1, 1]) {
     const hx = G.half * s + G.armT / 2, hz = zl - 0.0035, z1 = ef + 0.005;
-    // the swing on the hinge: the arm's inner face 7 mm off the temple (it swells that much as the head turns) all the way to the ear
+    // the swing on the hinge: the arm's inner face 12.5 mm off the temple (it swells that much as the head turns) all the way to the ear
     let ang = 0;
     for (let q = 1; q <= 12; q++) {
       const z = hz + ((z1 - hz) * q) / 12;
-      ang = Math.max(ang, Math.atan2(headSide(h, eyeY, armY + ((yTop - armY) * q) / 12, z) + 0.007 + G.armT / 2 - hx, hz - z));
+      ang = Math.max(ang, Math.atan2(headSide(h, eyeY, armY + ((yTop - armY) * q) / 12, z) + 0.0125 + G.armT / 2 - hx, hz - z));
     }
     const x1 = hx + Math.tan(ang) * (hz - z1), P = (x: number, y: number, z: number) => new T.Vector3(cx + sd * x, y, z);
     // (what goes on down behind the ear cannot be seen, and there it was inside the ear: the arm ends resting on its top)
-    const xOut = (z: number) => Math.max(x1, headSide(h, eyeY, yTop + 0.005, z) + 0.004 + G.armT / 2);
+    const xOut = (z: number) => Math.max(x1, headSide(h, eyeY, yTop + 0.005, z) + 0.006 + G.armT / 2);
     const path = [P(hx, armY, hz), P((hx + x1) / 2, (armY + yTop) / 2 - 0.001, (hz + z1) / 2), P(x1, yTop, z1), P(xOut(ef - 0.004 * k), yTop + 0.007, ef - 0.001 * k), P(xOut(ef - 0.006 * k), yTop + 0.01, ef - 0.006 * k)];
     parts.push({ g: paint(T, flatBar(T, path, G.armH, G.armT), col.arm, col.shine, 0.2), rigid: false });
   }

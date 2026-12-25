@@ -370,6 +370,8 @@ float tnFab = uFab[g];
   }
   c = mix(c, uTrim[g], max(max(max(bn, bs), max(bh, bl)), collar));
   c = mix(c, uTrim2[g], step(0.25, vBand.w));
+  // (a shoe: the sock over it, in the second trim)
+  if (bands.x < 0.0) c = mix(c, uTrim2[g], smoothstep(bands.x - aaw, bands.x + aaw, vBand.x) * (1.0 - collar));
   if (tnFab > 0.5 && tnFab < 1.5) {
     float rows = vRest.y * 260.0, cols = (vRest.x + vRest.z) * 220.0;
     float k = abs(fract(cols + abs(fract(rows) - 0.5)) - 0.5);
@@ -392,6 +394,6 @@ float tnFab = uFab[g];
   };
   // (what is worn over it, storyMode/storyWear.ts, takes the same light: a coat's skirt was another colour than its top)
   m.userData.cloth = { whiteBalance, poly: slots[0]?.fabric === "poly" };
-  m.customProgramCacheKey = () => "toon-cloth-v4";
+  m.customProgramCacheKey = () => "toon-cloth-v5";
   return m;
 }
