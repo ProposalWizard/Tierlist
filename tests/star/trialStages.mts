@@ -153,12 +153,12 @@ const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
   const answers = new Set(Array.from({ length: 6 }, (_, r) => visionSetup(t, r).correct));
   check(answers.size > 1, "the right pass is not always the same option");
 
-  // …and re-opening the app, which makes the trial harder, really does change
-  // what is asked — it would be a strange anti-cheat that changed nothing.
-  const reloaded = noteReload(noteReload(noteReload(noteReload(noteReload(noteReload(t))))));
+  // Re-opening the game leaves the free kick exactly as it was (card G11).
+  let reloaded = t;
+  for (let i = 0; i < 6; i++) reloaded = noteReload(reloaded);
   check(
-    freeKickSetup(reloaded, 0).keeperStrength > freeKickSetup(t, 0).keeperStrength,
-    "farming the app for an easy trial really does make it harder",
+    JSON.stringify(freeKickSetup(reloaded, 0)) === JSON.stringify(freeKickSetup(t, 0)),
+    "six re-openings, the same free kick",
   );
 }
 

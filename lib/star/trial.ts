@@ -29,21 +29,14 @@ import { mulberry32 } from "./season";
  * easy. So: one seed on the career, every roll derived from it, nothing
  * regenerated.
  *
- * ── Closing the app is not cheating, but farming it costs ──
+ * ── Closing the app costs nothing ──
  *
- * Decided directly, and it is worth quoting because it shaped the design:
- *
- *   "The more important thing from a refresh is that they don't lose
- *    progress. If people want to cheat we shouldn't necessarily stop them,
- *    but it should be difficult — maybe if someone refreshes more than once
- *    in a trial the difficulty gets bumped. If people are trying to cheat to
- *    get a better start, that means the game is pretty cool."
- *
- * So there is no lockout and no "you have already had your go". You come back
- * to exactly where you were. Two resumes are genuinely free. From the third
- * on, the football gets sharply harder and the SCORE IS LEFT ALONE — "don't
- * give their score a penalty, just kind of troll them" — see `RELOAD_GRACE`
- * for the full account of that reversal and what it replaced.
+ * You come back to the drill you left, exactly as hard as it was, with every
+ * finished drill still finished. Reloads used to make the football harder from
+ * the third one on, to stop people farming a better start; every start is
+ * equal now (Mikey, 25 Oct 2026), so that is gone (card G11). What a reload
+ * still does is draw new questions: `attemptSeed` (trialStages.ts) mixes
+ * `reloads` in, so Find the Pass cannot be learned by heart.
  *
  * ── A resume is only a resume if it interrupted something ──
  *
@@ -396,7 +389,7 @@ export interface TrialStageResult {
   quality: number;
   /**
    * 0-1, what was asked of you — the full figure the drills were actually
-   * built from, reload bump included, so the result card's "they made that
+   * built from, so the result card's "they made that
    * hard" line is telling the truth about the afternoon you played.
    *
    * Deliberately NOT what the score was computed from: see `stageScore` and
@@ -423,9 +416,8 @@ export interface TrialProgress {
   /**
    * How many resumes were CHARGED for. See the note above and
    * `resumeInterrupted` — a load that interrupted nothing is not one of
-   * these. `difficultyFor` reads it — via `reloadDifficultyBump` — and it is
-   * the only one that costs the player anything. It no longer touches the
-   * score at all; see `RELOAD_GRACE`.
+   * these. It costs the player nothing (card G11); `attemptSeed`
+   * (trialStages.ts) reads it so Find the Pass draws new pictures.
    */
   reloads: number;
   /**
@@ -499,66 +491,6 @@ export interface TrialProgress {
  * true statement about a stage that did not work.
  */
 const clamp01 = (v: number) => (Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0);
-
-/**
- * ── THE RELOAD PENALTY, INVERTED: TROLL THEM, DO NOT DOCK THEM ──
- *
- * This reverses the shape that shipped a day earlier, and the reversal was a
- * direct decision:
- *
- *   "Obviously, if someone's cheating and reloading more than 2 times on a
- *    trial, then instantly start giving them that penalty. Don't give their
- *    score a penalty. Just kind of troll them. Just make it hard, way harder
- *    than it should be, and keep that score the same."
- *
- * What was there before: a gentle +0.03-a-go difficulty bump (capped at
- * +0.15, so a farmer hit the ceiling almost immediately and every resume
- * after that was free) PLUS a quiet 2 %-per-resume haircut on the recorded
- * quality. The haircut is gone entirely — `reloadQualityHaircut` and its two
- * constants are deleted, not left disabled, because a hidden multiplier
- * eating a number the player can see is exactly the thing being overruled.
- * A score now means what it says, whatever the player did to get to it.
- *
- * What replaces it is the same idea pointed at the football instead:
- *
- *  - **Two charged resumes are genuinely free** (`RELOAD_GRACE`). Somebody
- *    whose train went into a tunnel, or whose phone evicted the tab twice,
- *    pays nothing at all — not "almost nothing", nothing. That is a real
- *    improvement on the old shape, where the very first resume already cost.
- *  - **The third and every one after it is steep** — +0.18 each, six times
- *    the old step, running all the way to +0.90. A trial rolled at the
- *    median (0.34) is asking near the top of every drill's ladder by the
- *    fifth resume and is pinned at the ceiling by the seventh.
- *
- * So the cheat stops paying because the football gets hard, not because a
- * multiplier quietly ate the number. And reloading still cannot be
- * PROFITABLE — the score for a given performance is now exactly unchanged by
- * how many times the app was re-opened (`scoringDifficultyFor` has never read
- * the bump), while the performance itself is much harder to produce.
- *
- * Worth keeping in view: the bump is not the only thing a resume does.
- * `attemptSeed` (trialStages.ts) mixes `reloads` into every "what does this
- * rep ask" roll, so a resumed stage draws genuinely new problems rather than
- * a second showing of the ones whose answers were just memorised. That is a
- * separate defence against a different cheat, and it fires on resume one —
- * the grace period below is about PUNISHMENT, not about re-rolling.
- */
-export const RELOAD_GRACE = 2;
-export const RELOAD_DIFFICULTY_STEP = 0.18;
-export const RELOAD_DIFFICULTY_CAP = 0.9;
-
-/**
- * What the charged resumes add to what every drill ASKS.
- *
- * Zero through the grace period, then steep. Never negative, whatever
- * nonsense is in the field — a hand-edited save claiming −99 resumes must
- * not buy an easier trial.
- */
-export function reloadDifficultyBump(reloads: number): number {
-  const charged = Number.isFinite(reloads) ? Math.max(0, Math.floor(reloads)) : 0;
-  const past = Math.max(0, charged - RELOAD_GRACE);
-  return Math.min(RELOAD_DIFFICULTY_CAP, past * RELOAD_DIFFICULTY_STEP);
-}
 
 /**
  * What a stage is worth, at the easiest possible afternoon and at the hardest.
@@ -635,32 +567,23 @@ export function startTrial(seed: number = Math.floor(Math.random() * 0xffffffff)
 }
 
 /**
- * How hard a given stage is, all in: the trial's own character, this stage's
- * own roll, and whatever the player has added by re-opening the app.
+ * How hard a given stage is: the trial's own character and this stage's own
+ * roll. Re-opening the game adds nothing (card G11, 25 Dec 2026: every start
+ * is equal now, so there is nothing to farm).
  *
  * **This is what the stage ASKS.** Every drill ladder reads it — keeper
- * strength, wall distance, how many options the vision stage shows, how long
- * you get — so a farmed trial genuinely plays harder. It is not what the
- * stage is scored against; `scoringDifficultyFor` is.
+ * strength, how many options the vision stage shows, how long you get. It is
+ * not what the stage is scored against; `scoringDifficultyFor` is.
  */
 export function difficultyFor(trial: TrialProgress, stage: TrialStage): number {
-  return clamp01(
-    trial.baseDifficulty + (trial.stageRolls[stage] ?? 0) + reloadDifficultyBump(trial.reloads),
-  );
+  return clamp01(trial.baseDifficulty + (trial.stageRolls[stage] ?? 0));
 }
 
 /**
  * What the stage was WORTH — the figure the score is computed from.
  *
- * Two things are deliberately different about it from `difficultyFor`:
+ * One thing is deliberately different about it from `difficultyFor`:
  *
- *  - **The reload bump is not in it.** The bug that killed: difficulty was
- *    both what the stage asked AND the score's multiplier, so re-opening the
- *    app raised the multiplier on every stage still to come. Ten resumes
- *    turned a perfect trial on seed 0 from 73 into 81 — the anti-cheat paid.
- *    Splitting the two is what lets a resume make the afternoon much harder
- *    (it now does, steeply — see `reloadDifficultyBump`) without making a
- *    single point of it worth more.
  *  - **The adversity weight IS in it**, and was not before. "If you performed
  *    better in a harder trial… they're worth more" could not be true of an
  *    adversity event that never reached a difficulty figure at all: a sharp
@@ -730,33 +653,26 @@ export function stageScore(quality: number, difficulty: number): number {
  * cannot quietly replace a bad score with a better one, and a double-fired
  * callback cannot either.
  *
- * Note which difficulty goes where: the stage STORES the one it was actually
- * played at (reload bump and all, so the result card is honest about the
- * afternoon) and is SCORED on the one without it, so no amount of re-opening
- * the app can raise this number. What re-opening does do is take a slice off
- * the quality before it is written down.
+ * Re-opening the game changes neither the difficulty nor the score.
  */
 export function recordStage(
   trial: TrialProgress, stage: TrialStage, quality: number,
 ): TrialProgress {
   if (trial.results[stage]) return trial;
-  // No haircut any more. The score is what you did — see the note above
-  // RELOAD_GRACE for why re-opening the app now costs difficulty rather than
-  // a quiet slice off a number the player can see.
+  // The score is what you did, whatever else happened.
   const played = clamp01(quality);
   return {
     ...trial,
     // Only clear an in-progress marker that somebody is actually keeping. If
     // this wrote `inProgress: null` onto a trial nobody sets it on, every
-    // later resume would read as "between stages" and the anti-cheat would
-    // silently stop charging from stage two onward.
+    // later resume would read as "between stages" and Find the Pass would
+    // stop drawing new pictures.
     ...(trial.inProgress !== undefined ? { inProgress: null } : null),
     results: {
       ...trial.results,
       [stage]: {
         quality: played,
-        // The FELT difficulty: what the drills were built from (reload bump
-        // and all, so the result card is honest about the afternoon) PLUS
+        // The FELT difficulty: what the drills were built from PLUS
         // whatever the adversity event added on top, which the drill dial
         // deliberately does not carry. This is the label's number, not the
         // score's — see `scoringDifficultyFor` for that one.
@@ -833,7 +749,7 @@ export function resumeInterrupted(trial: TrialProgress): boolean {
  *
  * Every resume is SEEN (`resumes`) — that is what lets the next one know it
  * is not the first. Only one that interrupted something is CHARGED
- * (`reloads`), and only the charged ones cost anything.
+ * (`reloads`), and all a charge does is draw new questions.
  */
 export function noteReload(trial: TrialProgress): TrialProgress {
   const charge = resumeInterrupted(trial);
