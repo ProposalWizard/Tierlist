@@ -13,7 +13,7 @@ import { readTags } from "../../../shared/words";
 import { BRIEF, called, dots, either, line, n, oops, otherDay, part, parts, places, quote, quoteLines, sameName, tidy, tool, VIDEO, videoLine, type Desk, type Plan } from "./kit";
 import { partnerLine, rowLine, whoIs } from "./look";
 import { pickAccounts, readDay, readLink, readTime, theVersion, theVideo, theWord } from "./pick";
-import { exampleFull, jobFor, jobFull, jobLine, jobsInOrder, notesPart, wordsLines } from "./show";
+import { exampleFull, jobFor, jobFull, jobLine, jobsInOrder, notesPart, toSay, wordsLines } from "./show";
 
 const zKind = z.enum(KINDS).optional();
 /** The words that go with a post, the way a chat gives them. */
@@ -105,7 +105,7 @@ export const write = tool({
     if (a.to === "page" && !was && !a.new) { const same = onlyOne(d, "page", a.title!, v, body); if (same) return same; }
     if (a.text !== undefined && was?.body.trim() && a.rev === undefined && was.body.trim() !== a.text.trim()) throw oops("clash", `There is a text there already (rev ${was.rev}, last changed by ${d.by({ by: was.changedBy, via: was.changedVia, label: was.changedLabel })} ${d.ago(was.changedAt)}). Open it first, then send the new text with its rev, or change a part with swap.`);
     let x = d.ask("doc.save", { ...(was ? { id: was.id } : {}), ...(!was && v ? { videoId: v.id, kind: a.to } : !was ? { kind: "page" } : {}), ...(a.title?.trim() && (was?.kind ?? a.to) === "page" ? { title: a.title } : {}), ...(body !== undefined ? { body } : {}), ...(was && body !== undefined ? { rev: a.text !== undefined ? a.rev! : was.rev } : {}) }); if (was && v && x.kind === "page" && x.videoId !== v.id) x = d.ask("doc.belong", { id: x.id, videoId: v.id });
-    const of = x.videoId ? (v?.id === x.videoId ? v : d.ask("video.find", { q: x.videoId }).video) : null, where = x.kind === "script" && of ? d.url(`video/${of.id}?tab=script`) : d.url(`page/${x.id}`); return `${was ? "Saved" : "Made"} ${x.kind === "script" ? `the script of ${of ? called(of) : "the video"}` : `page ${x.id} ${quote(x.title, 100)}${of ? ` for ${called(of)}` : ""}`}: ${n(x.body.length, "letter")}, rev ${x.rev}. ${where}${x.archivedAt ? "\nIt is put away, so nobody sees it. away false brings it back." : ""}`;
+    const of = x.videoId ? (v?.id === x.videoId ? v : d.ask("video.find", { q: x.videoId }).video) : null, where = x.kind === "script" && of ? d.url(`video/${of.id}?tab=script`) : d.url(`page/${x.id}`); return `${was ? "Saved" : "Made"} ${x.kind === "script" ? `the script of ${of ? called(of) : "the video"}` : `page ${x.id} ${quote(x.title, 100)}${of ? ` for ${called(of)}` : ""}`}: ${[n(x.body.length, "letter"), toSay(x, of)].filter(Boolean).join(", ")}, rev ${x.rev}. ${where}${x.archivedAt ? "\nIt is put away, so nobody sees it. away false brings it back." : ""}`;
   },
 });
 /**

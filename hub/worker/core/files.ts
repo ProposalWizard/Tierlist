@@ -1,5 +1,6 @@
 /** Files and versions: who uploaded what, and which cut is approved. */
-import { addDays, midWhen, niceDay } from "../../shared/time";
+import { saySeconds, sayTime } from "../../shared/page";
+import { addDays, clip, midWhen, niceDay } from "../../shared/time";
 import type * as T from "../../shared/types";
 import { action, has, needle, newId, oops, query, z, zDay, zId, zMaybe, type Ctx } from "./kit";
 import { allCards } from "./cards";
@@ -86,15 +87,16 @@ export function approveVersion(c: Ctx, r: T.Version, how: string, by = c.who.per
  * version it was made with, so a new version alone changes nothing about tonight. One that waits for a yes moves to a new version once that VERSION is approved;
  * a yes to the post itself is always a yes to the version in it.
  */
-function landed(c: Ctx, f: T.FileRow, r: T.Version | null): { file: T.FileRow; version: T.Version | null; says: string; name: string } {
+function landed(c: Ctx, f: T.FileRow, r: T.Version | null): { file: T.FileRow; version: T.Version | null; says: string; /** How long it is, and how long its script takes to say. For a chat, which would look that up next. */ long: string | null; name: string } {
   const w = f.what, v = r && c.t.videos.get(r.videoId);
   if (r && v) {
     const old = c.t.posts.where("videoId=? AND versionId<>? AND state IN ('draft','approved') ORDER BY coalesce(at,0)", v.id, r.id).flatMap((p) => { const n = c.t.versions.get(p.versionId)?.n ?? r.n; return n < r.n ? [{ p, n }] : []; }), when = (p: T.Post) => (p.at == null ? "" : ` ${midWhen(p.at, c.tz, c.now)}`), one = old[0], free = (p: T.Post) => p.state === "draft" && !p.pinned;
     const still = !one ? "" : old.length > 1 ? ` ${old.length} posts still send an older one: ${old.slice(0, 3).map((x) => `version ${x.n}${when(x.p)}`).join(", ")}${old.length > 3 ? " and more" : ""}.${old.some((x) => free(x.p)) ? " To send this one in the ones that wait for a yes, approve this version first." : ""}` : one.p.state === "approved" ? ` Version ${one.n} is booked for${when(one.p)}, with ${one.p.approvedBy ? `${c.name(one.p.approvedBy)}'s` : "a"} yes; this one is not in it.` : ` The post${when(one.p) && ` for${when(one.p)}`} still waits, and a yes to it sends version ${one.n}. To send this one, put it in that post first${free(one.p) ? ", or approve this version" : ""}.`;
-    return { file: f, version: r, name: fileName(v, r.n, extOf(f.name, f.type)), says: `Uploaded as version ${r.n} of ${v.code} "${v.title}". It is waiting for review.${still}` };
+    const body = v.kind === "static" ? "" : (c.t.docs.first("videoId=? AND kind='script' AND archivedAt IS NULL", v.id)?.body ?? ""), say = body.trim() ? saySeconds(body) : 0, is = [f.seconds && `it is ${clip(f.seconds)} long`, say > 0 && `its script takes about ${sayTime(say)} to say`].filter(Boolean).join(", and ");
+    return { file: f, version: r, name: fileName(v, r.n, extOf(f.name, f.type)), long: is ? `I${is.slice(1)}.` : null, says: `Uploaded as version ${r.n} of ${v.code} "${v.title}". It is waiting for review.${still}` };
   }
   const says = !w ? "It is in." : w.to === "version" ? `Picture ${(w.index ?? 0) + 1} of ${w.of ?? 1} is in.` : w.to === "cover" ? "It is the cover now." : w.to === "swipe" ? "It is the file of that example now." : w.to === "board" ? "It is in, and on the whiteboard in a moment." : w.to === "clip" ? `It is in, and on the whiteboard of ${c.t.videos.get(w.videoId)?.code ?? "its video"} in a moment.` : "It is in.";
-  return { file: f, version: null, says, name: f.name };
+  return { file: f, version: null, says, long: null, name: f.name };
 }
 
 export const fileRules = {

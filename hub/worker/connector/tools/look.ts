@@ -14,7 +14,7 @@ import type * as T from "../../../shared/types";
 import { countrySays, fromSays, shares, whoSays } from "../../../shared/viewers";
 import { block, called, dots, either, fit, kindWord, lacks, line, list, MOST, n, oops, otherDay, part, parts, PIECE, piece, place, places, planOf, quote, quoteLines, tool, VIDEO, videoLine, views, type Desk, type Said } from "./kit";
 import { pickAccounts, readDay, readDays, readLink, readSpan, theVideo } from "./pick";
-import { askYes, boardWords, docText, exampleFull, exampleLine, exampleRead, jobFull, jobLine, isOff, jobsInOrder, kindsSaid, live, notesPart, outLine, postFull, postLine, saysLine, scoresOf, versionLines, week, wordsLines } from "./show";
+import { askYes, boardWords, docText, exampleFull, exampleLine, exampleRead, jobFull, jobLine, isOff, jobsInOrder, kindsSaid, live, notesPart, outLine, postFull, postLine, saysLine, scoresOf, toSay, versionLines, week, wordsLines } from "./show";
 
 const zKind = z.enum(KINDS).optional();
 
@@ -144,7 +144,7 @@ function openId(d: Desk, id: string, ps: Part[], from: number): Said {
   switch (id[0]) {
     case "s": case "t": { const p = d.ask("post.get", { id }); return parts(postFull(d, p), p.state === "draft" ? askYes(d, p) : `In the hub: ${d.url(`video/${p.video.id}?tab=post`)}`); }
     case "p": return openOut(d, id);
-    case "d": { const x = d.ask("doc.get", { id }); if (!x) break; const v = x.videoId ? d.ask("video.find", { q: x.videoId }).video : null; return parts(ps.includes("history") && history(d, x.id), docText(d, x, x.kind === "script" ? `Script of ${v ? called(v) : "a video"}` : `Page ${quote(x.title, 120)}${v ? `, for ${called(v)}` : ""}, ${d.url(`page/${x.id}`)}`, from)); }
+    case "d": { const x = d.ask("doc.get", { id }); if (!x) break; const v = x.videoId ? d.ask("video.find", { q: x.videoId }).video : null; return parts(ps.includes("history") && history(d, x.id), docText(d, x, x.kind === "script" ? `Script of ${v ? called(v) : "a video"}` : `Page ${quote(x.title, 120)}${v ? `, for ${called(v)}` : ""}, ${d.url(`page/${x.id}`)}`, from, v)); }
     case "h": { const f = d.ask("id.find", { id }); if (!f?.in) break; const r = d.ask("doc.version", { id: f.in, revId: id }); return parts(`An older version of page ${f.in}: rev ${r.rev}, ${d.by(r)}, ${d.when(r.at)}.${d.may("doc.save") && !notYours(d.who, d.ask("doc.get", { id: f.in })!) ? " To bring it back, save this text again with write." : ""}`, r.body.slice(from, from + 16_000)); }
     case "b": return boardWords(d, d.ask("board.read", { boardId: id }));
     case "w": return exampleFull(d, d.ask("swipe.get", { id }));
@@ -192,7 +192,7 @@ function openVideo(d: Desk, v: T.VideoCard, ps: Part[], from: number): string {
     const w = v.words ?? {}, doc = script ? d.ask("doc.get", { videoId: v.id }) : null, mine = own(), had = [w.title && "title", w.caption && `caption of ${n(w.caption.length, "letter")}`, w.hashtags?.length && n(w.hashtags.length, "hashtag"), w.firstComment && "first comment", w.link && "link", w.tags?.length && "search tags"].filter(Boolean) as string[];
     return parts(head, [
       `Words for posting (part words): ${had.length ? list(had) : "none yet"}${mine.length ? `. Their own for ${list(mine.map((m) => place(m.x)))}` : ""}`,
-      `Script (part script): ${doc?.body.trim() ? `${doc.id}, ${n(doc.body.length, "letter")}, rev ${doc.rev}, last changed by ${d.by({ by: doc.changedBy, via: doc.changedVia, label: doc.changedLabel })} ${d.ago(doc.changedAt)}` : "none yet"}`,
+      `Script (part script): ${doc?.body.trim() ? `${doc.id}, ${[n(doc.body.length, "letter"), toSay(doc, v)].filter(Boolean).join(", ")}, rev ${doc.rev}, last changed by ${d.by({ by: doc.changedBy, via: doc.changedVia, label: doc.changedLabel })} ${d.ago(doc.changedAt)}` : "none yet"}`,
       `Whiteboard (part whiteboard): ${g.boards[0] ? `${g.boards[0].id}, changed ${d.ago(g.boards[0].changedAt)}` : "none yet"}`, pages.length > 0 && `Pages: ${pages.map((p) => `${p.id} ${quote(p.title, 60)}`).join(", ")}`,
       `Open notes (part notes): ${v.openNotes}`,
     ].filter(Boolean).join("\n"), part("Versions (part versions):", versionLines(d, v, g.versions.slice(0, 1)).concat(g.versions.length > 1 ? [`and ${n(g.versions.length - 1, "older one")}${v.approved && v.approved.id !== g.versions[0]!.id ? `. Version ${v.approved.n} is the approved one` : ""}`] : [])) ?? "No version uploaded yet.",
@@ -200,7 +200,7 @@ function openVideo(d: Desk, v: T.VideoCard, ps: Part[], from: number): string {
   }
   const want = PARTS.filter((p): p is Exclude<Part, "script"> => ps.includes(p) && p !== "script"), made: [string, string][] = want.map((p) => [p, one(p)]);
   // The script goes last: its text is given as it is, so nothing of ours should come after it.
-  if (ps.includes("script")) { const x = d.ask("doc.get", { videoId: v.id }); made.push(["script", x ? docText(d, x, "The script", from) : `There is no script${v.stage === "posted" ? " in the hub." : ` yet.${d.may("doc.save") && d.can("script") ? " Write one with write." : ""}`}`]); }
+  if (ps.includes("script")) { const x = d.ask("doc.get", { videoId: v.id }); made.push(["script", x ? docText(d, x, "The script", from, v) : `There is no script${v.stage === "posted" ? " in the hub." : ` yet.${d.may("doc.save") && d.can("script") ? " Write one with write." : ""}`}`]); }
   const kept: string[] = [], left: string[] = []; let room = MOST - head.length; for (const [name, s] of made) { if (s.length + 2 > room && kept.length) { left.push(name); continue; } kept.push(s.length > room ? `${s.slice(0, room).replace(/\n[^\n]*$/, "")}\n(cut here, it is too long for one answer)` : s); room -= s.length + 2; }
   return parts(left.length > 0 && `Left out because it would be too long: ${list(left)}. Ask for ${left.length === 1 ? "it" : "them"} alone.`, head, ...kept);
 

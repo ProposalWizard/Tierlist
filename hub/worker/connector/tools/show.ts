@@ -5,7 +5,7 @@ import { ASK_NAMES } from "../../core/settings";
 import { KINDS, PLATFORM, POST_STATE_NAMES, TARGET_STATE_NAMES, type Kind } from "../../../shared/lists";
 import { SITE_NAMES } from "../../../shared/link";
 import { markWords, momentWords } from "../../../shared/notes";
-import { refsIn, saySeconds } from "../../../shared/page";
+import { refsIn, saySeconds, sayTime } from "../../../shared/page";
 import { goalsOf, settingsFor, TOO_LATE } from "../../../shared/post";
 import { earlier } from "../../../shared/reading";
 import { timesShort, type Score } from "../../../shared/results";
@@ -172,10 +172,12 @@ function placed(d: Desk, body: string): string[] {
   const refs = refsIn(body).filter((r, i, l) => l.findIndex((x) => x.id === r.id) === i).slice(0, 40), ex = new Map(refs.some((r) => r.what === "swipe") ? d.ask("swipe.many", { ids: refs.filter((r) => r.what === "swipe").map((r) => r.id) }).map((s) => [s.id, s]) : []);
   return refs.map((r) => { const s = ex.get(r.id); return r.what === "swipe" ? `an example: ${s ? exampleLine(s) : `${r.id}, which is gone`}` : r.what === "file" ? `${r.picture ? "a picture" : "a file"} ${quote(r.name, 60)}: open ${r.id} to see it` : `${r.what === "video" ? "one of our videos" : r.what === "board" ? "a whiteboard" : "a page"} ${quote(r.name, 60)}: open ${r.id}`; });
 }
+/** "about 29 seconds to say": whoever writes a script for a short of 40 has to know. Nobody says what stands on a picture. */
+export const toSay = (x: Pick<T.Doc, "kind" | "body">, of?: { kind: Kind } | null): string | null => { const s = x.kind === "script" && of?.kind !== "static" ? saySeconds(x.body) : 0; return s > 0 ? `about ${sayTime(s)} to say` : null; };
 /** A script or a page. The text comes last and as it is, so it can be changed and saved again. */
-export function docText(d: Desk, x: T.Doc, name: string, from = 0): string {
-  const p = piece(x.body, from), said = x.kind === "script" ? saySeconds(x.body) : 0, may = d.may("doc.save") && !notYours(d.who, x);
-  return parts([`${name}: ${dots(x.id, `rev ${x.rev}`, n(x.body.length, "letter"), said > 0 && `about ${n(said, "second")} to say`, `last changed by ${d.by({ by: x.changedBy, via: x.changedVia, label: x.changedLabel })}, ${d.when(x.changedAt)}`)}`, x.archivedAt && "It is put away.", may && `Send rev ${x.rev} back when you save new text, so nobody's change is lost.`].filter(Boolean).join("\n"), part(may ? "Placed in it (keep these lines as they are):" : "Placed in it:", placed(d, x.body), 40), x.body.trim() ? `The text${from ? `, from letter ${from.toLocaleString("en-GB")}` : ""}${p.next != null ? ` (it goes on: ask again with from ${p.next})` : ""}:\n\n${p.text}` : "It is empty.");
+export function docText(d: Desk, x: T.Doc, name: string, from = 0, of?: { kind: Kind } | null): string {
+  const p = piece(x.body, from), may = d.may("doc.save") && !notYours(d.who, x);
+  return parts([`${name}: ${dots(x.id, `rev ${x.rev}`, n(x.body.length, "letter"), toSay(x, of), `last changed by ${d.by({ by: x.changedBy, via: x.changedVia, label: x.changedLabel })}, ${d.when(x.changedAt)}`)}`, x.archivedAt && "It is put away.", may && `Send rev ${x.rev} back when you save new text, so nobody's change is lost.`].filter(Boolean).join("\n"), part(may ? "Placed in it (keep these lines as they are):" : "Placed in it:", placed(d, x.body), 40), x.body.trim() ? `The text${from ? `, from letter ${from.toLocaleString("en-GB")}` : ""}${p.next != null ? ` (it goes on: ask again with from ${p.next})` : ""}:\n\n${p.text}` : "It is empty.");
 }
 export function boardWords(d: Desk, b: ResultOf<"board.read">): string {
   if (!b.boardId) return `There is no whiteboard yet.${d.may("board.write") ? " Writing on it makes one." : ""}`; const where = b.videoId ? d.url(`video/${b.videoId}?tab=board`) : d.url(`board/${b.boardId}`);

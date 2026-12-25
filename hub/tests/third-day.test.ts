@@ -182,3 +182,18 @@ describe("the days ahead", () => {
     expect(t).toContain("\nNothing on: Thu 31 Dec to Sun 3 Jan\n");
   });
 });
+
+describe("how long a script takes to say", () => {
+  const words = (n: number) => Array.from({ length: n }, () => "goal").join(" ");
+  it("stands in the answer that saved it, with the video, and with the script itself", async () => {
+    const t = await say(me, "write", { to: "script", video: "short 7", text: words(80) }); expect(t).toMatch(/^Made the script of short 007 "[^"]+": 399 letters, about 29 seconds to say, rev 1\. https/); expect(await say(me, "write", { to: "script", video: "short 7", add: words(200) })).toMatch(/^Saved the script of .*: 1,400 letters, about 1 min 40 s to say, rev 2\./);
+    expect(await say(me, "open", { what: "short 7" })).toMatch(/\nScript \(part script\): d\w+, 1,400 letters, about 1 min 40 s to say, rev 2, last changed by Mikey's Claude just now\n/); expect(await say(me, "open", { what: "short 7", parts: ["script"] })).toMatch(/\nThe script: d\w+ · rev 2 · 1,400 letters · about 1 min 40 s to say · last changed by/);
+    // A page is read, not said. And nobody says what stands on a picture.
+    expect(await say(me, "write", { to: "page", title: "Facts", text: words(80) })).toMatch(/: 399 letters, rev 1\./); expect(await say(me, "write", { to: "script", video: "static 1", text: words(80) })).toMatch(/: 399 letters, rev 1\./); expect(await say(me, "write", { to: "script", video: "short 8", text: words(1375) })).toContain(", about 8 minutes to say, ");
+  });
+  it("and an upload says how long the video is next to it", () => {
+    const sent = (video: string, o: object = {}) => { const x = f.r.as(M(), "file.start", { name: "cut.mp4", type: "video/mp4", what: { to: "version", videoId: video } }); return f.r.hub("file.ready", { id: x.id, bytes: 1000, ...o } as never) as unknown as { says: string; long: string | null }; };
+    f.r.as(H(), "doc.save", { videoId: f.videos[6]!, kind: "script", body: words(80) }); expect(sent(f.videos[6]!, { seconds: 28 })).toMatchObject({ says: expect.stringMatching(/^Uploaded as version 1 of 007 .* It is waiting for review\.$/), long: "It is 0:28 long, and its script takes about 29 seconds to say." });
+    expect(sent(f.videos[6]!).long).toBe("Its script takes about 29 seconds to say."); expect(sent(f.videos[7]!, { seconds: 61 }).long).toBe("It is 1:01 long."); expect(sent(f.videos[7]!).long).toBeNull();
+  });
+});
