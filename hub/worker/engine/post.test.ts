@@ -169,7 +169,10 @@ describe("what a platform file is told, and what it may leave behind", () => {
 });
 
 describe("when it doesn't work", () => {
-  it("tries again for an hour after its time, then says so, and it was never sent", async () => { const s = stage({ timed: false }); s.place.down = true; await s.to(AT + 30 * MIN); expect(s.t()).toMatchObject({ error: "YouTube didn't answer. The hub will try again." }); expect(s.t().state).not.toBe("failed"); await s.to(AT + 2 * HOUR); expect(s.t()).toMatchObject({ state: "failed" }); expect(s.t().error).toBe("YouTube didn't answer."); expect(s.place.boxes).toEqual([]); });
+  it("tries again for an hour after its time, then says so, and it was never sent", async () => { const s = stage({ timed: false }); s.place.down = true; await s.to(AT + 30 * MIN); expect(s.t()).toMatchObject({ error: "YouTube didn't answer. The hub will try again." }); expect(s.t().state).not.toBe("failed");
+    // Everybody can see when its next go is, and that there is none once it has failed. Then it stays as it is.
+    const next = s.jobs("post.step")[0]!.runAt, today = () => s.w.as(harry, "today", {}); expect(next).toBeGreaterThan(AT + 30 * MIN); expect(s.post().targets[0]).toMatchObject({ again: next }); expect(today().sending.map((p) => p.id)).toEqual([s.p.id]); expect(today().failed).toEqual([]);
+    await s.to(AT + 2 * HOUR); expect(s.t()).toMatchObject({ state: "failed" }); expect(s.post().targets[0]).toMatchObject({ again: null }); expect(s.jobs("post.step")).toEqual([]); expect(today().sending).toEqual([]); expect(today().failed.map((p) => p.id)).toEqual([s.p.id]); expect(s.t().error).toBe("YouTube didn't answer."); expect(s.place.boxes).toEqual([]); });
   it("comes back within the hour: it still goes out, once", async () => { const s = stage({ timed: false }); s.place.down = true; await s.to(AT + 20 * MIN); s.place.down = false; await s.to(AT + 2 * HOUR); expect(s.place.went.length).toBe(1); expect(s.t().state).toBe("done"); });
   it("more than three hours late: not sent, unless it may be out already, then it looks", async () => {
     const s = stage({ timed: false }); await s.to(AT - MIN); s.w.clock.now = AT + 4 * HOUR; await s.to(AT + 4 * HOUR); expect(s.t()).toMatchObject({ state: "failed", error: "It was more than 3 hours late, so it was not sent. Pick a new time." }); expect(s.place.went).toEqual([]);

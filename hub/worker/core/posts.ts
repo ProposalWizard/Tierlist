@@ -415,7 +415,9 @@ export const postRules = {
     const pract = new Set(c.t.accounts.where("platform='practice'").map((a) => a.id)), nothingToday = !out.some((p) => !pract.has(p.accountId)) && !live.some((p) => inDay(p.at) && p.targets.some((t) => t.account.platform !== "practice"));
     const timed = new Set(wait.flatMap((p) => (p.at != null ? [p.videoId] : [])));
     return {
-      needYes: drafts, failed: [...bad, ...live].filter((p) => p.targets.some((t) => t.state === "failed")), byHand: live.filter((p) => p.targets.some((t) => t.state === "hand")), next: live.filter((p) => p.at != null && p.at > c.now).slice(0, 20),
+      needYes: drafts, failed: [...bad, ...live].filter((p) => p.targets.some((t) => t.state === "failed")), byHand: live.filter((p) => p.targets.some((t) => t.state === "hand")),
+      /** Its time has come, and it isn't out everywhere: it is being sent, or the hub is trying again. */ sending: live.filter((p) => p.at != null && p.at <= c.now && p.targets.some((t) => !["done", "failed", "hand", "cancelled"].includes(t.state))),
+      next: live.filter((p) => p.at != null && p.at > c.now).slice(0, 20),
       // Also one that is booked or out already and then got another version: nobody would look at that one otherwise, and the old one goes out.
       toReview: pick((v) => !v.archivedAt && ["review", "scheduled", "posted"].includes(v.stage) && !!v.latest && v.approvedVersionId !== v.latestVersionId && (v.stage !== "posted" || v.latest.at > v.stageAt), 40).sort(dueFirst),
       outToday: out.filter((p) => !pract.has(p.accountId)).length, nothingToday, /** What was meant for today while nothing is booked: nobody would hear otherwise that it is not going out. */

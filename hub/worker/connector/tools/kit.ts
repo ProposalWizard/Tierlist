@@ -58,6 +58,8 @@ export class Desk {
   when(ms: number): string { const day = dayOf(ms, this.space.tz); return `${niceDay(day, this.today)} ${clockOf(ms, this.space.tz)}${this.near(day)}`; }
   /** The same in the middle of a sentence: "today, 18:00". */
   mid(ms: number): string { return midWhen(ms, this.space.tz, this.now); }
+  /** Something that comes soon: "in a moment", "at 18:10", "tomorrow, 00:05". */
+  soon(ms: number): string { return ms <= this.now + 45_000 ? "in a moment" : dayOf(ms, this.space.tz) === this.today ? `at ${clockOf(ms, this.space.tz)}` : this.mid(ms); }
   day(day: string): string { return niceDay(day, this.today) + this.near(day); }
   private near(day: string) { const n = daysBetween(this.today, day); return n === 0 ? " (today)" : n === 1 ? " (tomorrow)" : n === -1 ? " (yesterday)" : ""; }
   ago(ms: number): string { return ago(ms, this.now); }

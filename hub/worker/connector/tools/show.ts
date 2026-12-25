@@ -6,7 +6,7 @@ import { KINDS, PLATFORM, POST_STATE_NAMES, TARGET_STATE_NAMES, type Kind } from
 import { SITE_NAMES } from "../../../shared/link";
 import { markWords, momentWords } from "../../../shared/notes";
 import { refsIn, saySeconds } from "../../../shared/page";
-import { goalsOf, settingsFor } from "../../../shared/post";
+import { goalsOf, settingsFor, TOO_LATE } from "../../../shared/post";
 import { earlier } from "../../../shared/reading";
 import { timesShort, type Score } from "../../../shared/results";
 import { addDays, bytes, clip, short, weekday, weekStart } from "../../../shared/time";
@@ -23,10 +23,24 @@ const stuck = (p: T.PostView) => stopsOf(p).some((x) => x.where !== "yes" && x.w
 const stateOf = (d: Desk, p: T.PostView) => (p.missed ? "missed its time" : p.state === "approved" && (p.at ?? 0) <= d.now ? "going out now" : POST_STATE_NAMES[p.state].toLowerCase());
 /** Where a post goes, and which of those a person has to post by hand: whoever plans the evening must see that. */
 const goes = (p: T.PostView): string => { const ts = live(p), hand = ts.filter((t) => t.account.how === "hand" && t.state !== "done"), rest = ts.filter((t) => !hand.includes(t)); return [places(rest.map((t) => t.account)), hand.length > 0 && `${places(hand.map((t) => t.account))} by hand`].filter(Boolean).join(", "); };
+/** The hub is still at this one by itself, although something went wrong. */
+const TRY = /\s*The hub will try again\.$/, trying = (t: T.TargetView) => t.again != null && (t.tries > 0 || TRY.test(t.error ?? "")), isLate = (d: Desk, p: T.PostView) => p.at != null && d.now > p.at + TOO_LATE;
+/** What went wrong on one account, in the platform's words, and when the hub goes on with it by itself. */
+const wrong = (d: Desk, t: T.TargetView, most: number): string => (!trying(t) ? line(t.error, most) : `${line(t.error!.replace(TRY, ""), most)} The hub ${t.state === "sending" || t.state === "checking" ? "looks" : "tries"} again by itself ${d.soon(t.again!)}.`);
+/**
+ * What happens next with a post that isn't out everywhere. One that failed stays as it is until somebody does something, one the hub is still at has a next go.
+ * Without this, people waited for a second try that wasn't coming, or posted it by hand next to one that was.
+ */
+function goesOn(d: Desk, p: T.PostView, o: { away: boolean; there: boolean }): string | null {
+  if (p.state === "draft") return null; const ts = live(p), bad = ts.filter((t) => t.state === "failed"), held = ts.filter(trying), it = bad.length > 1 ? "them" : "it", late = isLate(d, p), on = d.url(`video/${p.video.id}?tab=post`);
+  const how = () => o.away ? "Its video was put away, so that has to come back first." : late || p.yesGone ? `The post ${late ? "is more than 3 hours late, so it needs a new time and a new yes" : "was changed after its yes, so it needs a new one"}. ${d.here ? `When ${d.here} says so: approve${late ? ", with the new day and time" : ""}.` : `${d.yes} can do that here: ${on}`}`
+    : d.may("post.retry") ? `change_post with retry sends ${it} again, on the yes this post has${p.at == null ? "" : ` (until ${d.soon(p.at + TOO_LATE).replace(/^at /, "")})`}.` : `${d.hands} can send ${it} again here: ${on}`;
+  return [bad.length > 0 && `The hub will not try ${bad.length === ts.length ? it : places(bad.map((t) => t.account))} again by itself.${o.there ? "" : ` ${how()}`}`, held.length > 0 && `The hub is still trying ${places(held.map((t) => t.account))}, so nobody posts it there by hand meanwhile.`].filter(Boolean).join(" ") || null;
+}
 /** One post as one line: s… · short 047 "…" v3 · Thu 31 Dec 18:00 · TikTok, YouTube · needs a yes */
 export function postLine(d: Desk, p: T.PostView, o: { state?: boolean } = {}): string {
-  const bad = live(p).filter((t) => t.state === "failed"), stop = p.state === "draft" ? inTheWay(d, p) : [];
-  return dots(p.id, `${called(p.video, 60)} v${p.version.n}`, p.at ? d.when(p.at) : p.state === "draft" ? "no time yet" : null, goes(p), o.state !== false && stateOf(d, p), p.newer && (p.state === "draft" ? `a yes sends version ${p.version.n}, version ${p.newer.n} is newer` : `version ${p.newer.n} is newer and not in it`), ...bad.slice(0, 3).map((t) => `${place(t.account)}: ${line(t.error, 140)}`), stop.length > 0 && `to fix: ${line(stop[0]!, 140)}${stop.length > 1 ? ` (and ${stop.length - 1} more)` : ""}`);
+  const bad = live(p).filter((t) => t.state === "failed"), held = live(p).filter(trying), stop = p.state === "draft" ? inTheWay(d, p) : [];
+  return dots(p.id, `${called(p.video, 60)} v${p.version.n}`, p.at ? d.when(p.at) : p.state === "draft" ? "no time yet" : null, goes(p), o.state !== false && stateOf(d, p), p.newer && (p.state === "draft" ? `a yes sends version ${p.version.n}, version ${p.newer.n} is newer` : `version ${p.newer.n} is newer and not in it`), ...bad.slice(0, 3).map((t) => `${place(t.account)}: ${line(t.error, 140)}`), bad.length > 0 && p.state !== "draft" && (isLate(d, p) ? "more than 3 hours late, so it needs a new time and a new yes" : p.yesGone ? "changed after its yes, so it needs a new one" : "the hub won't try again by itself"), ...held.slice(0, 3).map((t) => `${place(t.account)}: ${wrong(d, t, 140)}`), stop.length > 0 && `to fix: ${line(stop[0]!, 140)}${stop.length > 1 ? ` (and ${stop.length - 1} more)` : ""}`);
 }
 /**
  * A newer version than this post sends: which one a yes is for, whose the newer one is, what it changed, and what to do when that one was meant.
@@ -72,12 +86,12 @@ function settings(t: T.TargetView, k: Kind): string | null {
   const o = (t.options ?? {}) as Record<string, unknown>, odd = settingsFor(t.account.platform, k).filter((s) => o[s.key] != null && o[s.key] !== s.usual).map((s) => (s.choices ? `${s.label}: ${s.choices.find((c) => c.value === o[s.key])?.label ?? String(o[s.key])}` : typeof o[s.key] === "boolean" ? `${s.label}: ${o[s.key] ? "on" : "off"}` : `${s.label}: ${String(o[s.key])}`));
   return odd.length ? `settings: ${odd.join(", ")}` : null;
 }
-/** What goes out, word for word. Accounts that get the same are said together. */
-function exact(p: T.PostView): string[] {
-  const same = new Map<string, T.TargetView[]>(); for (const t of live(p)) { const k = JSON.stringify([t.text, t.words.firstComment, t.account.platform === "youtube" ? t.words.tags : null, settings(t, p.kind), t.state === "done" ? t.id : null]); same.set(k, [...(same.get(k) ?? []), t]); }
-  return [...same.values()].map((ts) => {
+/** What goes out, word for word. Accounts that get the same and stand the same are said together, and the same words are written out once. */
+function exact(d: Desk, p: T.PostView): string[] {
+  const same = new Map<string, { words: string; ts: T.TargetView[] }>(), shown = new Map<string, string>(); for (const t of live(p)) { const words = JSON.stringify([t.text, t.words.firstComment, t.account.platform === "youtube" ? t.words.tags : null, settings(t, p.kind)]), k = JSON.stringify([words, t.state === "done" ? t.id : t.state, t.error, t.again]); (same.get(k) ?? same.set(k, { words, ts: [] }).get(k)!).ts.push(t); }
+  return [...same.values()].map(({ words, ts }) => {
     const t = ts[0]!, tags = t.account.platform === "youtube" ? (t.words.tags ?? []) : [], state = t.state !== "waiting" ? TARGET_STATE_NAMES[t.state].toLowerCase() : null;
-    const head = `${ts.map((x) => place(x.account) + (x.account.how === "hand" && x.state !== "done" ? " (by hand)" : "")).join(", ")}:${dots(state && ` ${state}`, t.state === "done" && t.link, t.error && line(t.error, 200))}`;
+    const head = `${ts.map((x) => place(x.account) + (x.account.how === "hand" && x.state !== "done" ? " (by hand)" : "")).join(", ")}:${dots(state && ` ${state}`, t.state === "done" && t.link, t.error && wrong(d, t, 200))}`, as = shown.get(words); if (as) return `${head}\n  the same words as on ${as}`; shown.set(words, place(t.account));
     return [head, t.text.title && `  title: ${quote(t.text.title, 600)}`, t.text.text ? block(t.text.text, 5000) : "  no words", t.words.firstComment && `  first comment: ${quote(t.words.firstComment, 600)}`, tags.length > 0 && `  search tags: ${line(tags.join(", "), 500)}`, settings(t, p.kind) && `  ${settings(t, p.kind)}`].filter(Boolean).join("\n");
   });
 }
@@ -90,8 +104,8 @@ export function postFull(d: Desk, p: T.PostView, o: { said?: boolean; /** The tw
   // Somebody who asks why it failed has to hear these two as well: they explain it, or make a second try pointless.
   const lost = live(p).filter((t) => t.state === "failed"), whole = lost.length ? d.ask("video.get", { id: p.video.id }) : null, there = whole?.published.filter((y) => !y.goneAt && lost.some((t) => t.accountId === y.accountId)) ?? [];
   return parts(
-    [`Post ${p.id}: ${called(p.video)}, version ${p.version.n}${p.version.approved ? "" : " (not approved yet: a yes to this post approves it too)"}`, newer, `When: ${p.at ? `${d.when(p.at)}, London time` : draft ? "no time given, so it goes out the moment somebody says yes" : "now"}`, `State: ${stateOf(d, p)}${p.approvedBy && !draft ? `, yes from ${d.name(p.approvedBy)} ${p.approvedAt ? d.when(p.approvedAt) : ""} ${line(p.approvedHow, 200)}` : ""}${draft ? `, made by ${d.by(p)}` : ""}`, p.note && `Note: ${quote(p.note, 500)}`, p.state !== "done" && `Watch it: ${d.url(`video/${p.video.id}?tab=review`)}`, whole?.video.archivedAt && "The video was put away.", there.length > 0 && `The video is out already on ${list(there.map((y) => `${place(lost.find((t) => t.accountId === y.accountId)!.account)}, since ${d.when(y.at)}`))}.`, hand && handFiles(p)].filter(Boolean).join("\n"),
-    part("Goes to, with these exact words:", exact(p)) ?? "It goes to no account yet.",
+    [`Post ${p.id}: ${called(p.video)}, version ${p.version.n}${p.version.approved ? "" : " (not approved yet: a yes to this post approves it too)"}`, newer, `When: ${p.at ? `${d.when(p.at)}, London time` : draft ? "no time given, so it goes out the moment somebody says yes" : "now"}`, `State: ${stateOf(d, p)}${p.approvedBy && !draft ? `, yes from ${d.name(p.approvedBy)} ${p.approvedAt ? d.when(p.approvedAt) : ""} ${line(p.approvedHow, 200)}` : ""}${draft ? `, made by ${d.by(p)}` : ""}`, goesOn(d, p, { away: !!whole?.video.archivedAt, there: there.length > 0 && lost.every((t) => there.some((y) => y.accountId === t.accountId)) }), p.note && `Note: ${quote(p.note, 500)}`, p.state !== "done" && `Watch it: ${d.url(`video/${p.video.id}?tab=review`)}`, whole?.video.archivedAt && "The video was put away.", there.length > 0 && `The video is out already on ${list(there.map((y) => `${place(lost.find((t) => t.accountId === y.accountId)!.account)}, since ${d.when(y.at)}`))}.`, hand && handFiles(p)].filter(Boolean).join("\n"),
+    part("Goes to, with these exact words:", exact(d, p)) ?? "It goes to no account yet.",
     part("In the way (fix before a yes counts):", stop), part(`Open notes on version ${p.version.n}:`, notes), part("Good to know:", warn.map((x) => x.text), 6),
     d.may("post.approve") && p.state !== "done" && p.state !== "approved" && p.state !== "sending" && !stuck(p) && `Yes code: ${p.print} (stands for exactly this; approve asks for it)`,
   );
