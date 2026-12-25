@@ -1,7 +1,7 @@
 N1|T|Play one win and one loss. Cut any row on the full-time card you never read.
-N2|C|Cap it at three screens between full time and Home. The rest wait as badges on the phone.
-N3|C|Shorten it to your club, your division and the three biggest deals. A "See all" row holds the rest.
-N4|C|Base the wage on your season. Keep the card game as a small bonus on top.
+N2|C|No cap needed: 8 in 10 matches go straight from the feed to Home. Two faults fixed: the results gave away the cup draw before you drew it, and the draw now has a bowl of balls.
+N3|C|Built: it opens on the news. Your club first, then the three dearest deals. Every club is one tap away.
+N4|C|Built: the club now offers what a player as good as you is worth there. The cards are a small extra, and a wrong one never cuts your pay.
 N5|D|Measured: no sacking in 12 robot careers. Only bad clubs sack. Leave it.
 N6|C|Measured: 1 captain in 12 robot careers, because team-mates must reach 78. Pick: lower it to 70 and show the rule as a progress line.
 N7|P|Goes last in your 28 Nov switch-on order. Nothing to do until stories are on.
