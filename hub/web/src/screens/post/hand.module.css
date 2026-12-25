@@ -4,6 +4,8 @@
 .top b { font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .pic { flex: none; width: 48px; }
 .pic > span { display: block; aspect-ratio: 9 / 16; border-radius: 7px; }
+.pic[data-kind="static"] { width: 56px; } .pic[data-kind="static"] > span { aspect-ratio: 4 / 5; }
+.pic[data-kind="long"] { width: 92px; } .pic[data-kind="long"] > span { aspect-ratio: 16 / 9; }
 .acc { display: flex; align-items: center; gap: 8px; overflow-wrap: anywhere; }
 .acc svg { flex: none; }
 .late { color: var(--bad); }
