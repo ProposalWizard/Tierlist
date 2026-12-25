@@ -3,10 +3,10 @@ import { DurableObject } from "cloudflare:workers";
 import { Answers, migrate, type Ran } from "./core/areas";
 import { one, type Db } from "./core/db";
 import { oops, type Actor, type Outside } from "./core/kit";
-import { afterRestore, unpack } from "./core/copies";
+import { afterRestore, beforeRestore, unpack } from "./core/copies";
 import { dailyJobs } from "./engine/daily";
 import { Engine } from "./engine/engine";
-import { nextJobAt, tick } from "./engine/index";
+import { afterStop, nextJobAt, tick } from "./engine/index";
 import type { Env } from "./env";
 import { WARN } from "./core/usage";
 import { turn, usedOf, type Meter } from "./core/meter";
@@ -21,7 +21,7 @@ export class Space extends DurableObject<Env> {
     this.out = { now: () => Date.now(), site: env.SITE, link: (f, o) => linkTo(env, f.key, Date.now(), o), meter: () => { turn(this.m, Date.now()); return this.m; }, paid: env.PLAN === "paid" };
     this.answers = new Answers(this.db, this.out); this.engine = new Engine(env, this.db, this.out, (r) => this.told(r), env.MEDIA);
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
-    void ctx.blockConcurrencyWhile(async () => { migrate(this.db); const m = one<{ value: string }>(this.db, "SELECT value FROM meta WHERE key='meter'"); if (m) Object.assign(this.m, JSON.parse(m.value)); this.closed = !!one(this.db, "SELECT 1 FROM meta WHERE key='closed'"); this.wakeAt = await ctx.storage.getAlarm(); });
+    void ctx.blockConcurrencyWhile(async () => { migrate(this.db); afterStop(this.db, Date.now()); const m = one<{ value: string }>(this.db, "SELECT value FROM meta WHERE key='meter'"); if (m) Object.assign(this.m, JSON.parse(m.value)); this.closed = !!one(this.db, "SELECT 1 FROM meta WHERE key='closed'"); this.wakeAt = await ctx.storage.getAlarm(); });
   }
   /** Tells every open screen which areas changed. They fetch what they need again. */
   private told(r: Ran) { if (r.type === "action") this.answers.forget(); if (!r.changed.length) return; const m = JSON.stringify({ changed: r.changed }); for (const ws of this.ctx.getWebSockets()) { try { ws.send(m); } catch { /* it closed */ } } }
@@ -44,7 +44,7 @@ export class Space extends DurableObject<Env> {
   async restore(day: string): Promise<Reply<unknown>> {
     return attemptLater(async () => {
       const space = this.engine.space, o = await this.env.MEDIA.get(`backups/${space.id}/${day}.json.gz`); if (!o) throw oops("gone", `There is no copy of ${space.name} from ${day}.`); const gz = new Uint8Array(await o.arrayBuffer());
-      const did = this.db.tx(() => { unpack(this.db, gz); return this.engine.within((c) => afterRestore(c, day)); }); await this.wake(); return did;
+      const did = this.db.tx(() => { const was = beforeRestore(this.db); unpack(this.db, gz); return this.engine.within((c) => afterRestore(c, day, was)); }); await this.wake(); return did;
     });
   }
 
@@ -59,8 +59,8 @@ export class Space extends DurableObject<Env> {
   async keep(name: string, sealed: string, endsAt: number) { this.db.run("INSERT INTO secrets (name,sealed,hint,by,at,endsAt) VALUES (?,?,NULL,'hub',?,?) ON CONFLICT(name) DO UPDATE SET sealed=excluded.sealed, at=excluded.at, endsAt=excluded.endsAt", name, sealed, Date.now(), endsAt); }
   async kept(name: string): Promise<string | null> { return one<{ sealed: string }>(this.db, "SELECT sealed FROM secrets WHERE name=? AND substr(name,1,8)<>'account:' AND endsAt>?", name, Date.now())?.sealed ?? null; }
   async forget(name: string) { this.db.run("DELETE FROM secrets WHERE name=? AND substr(name,1,8)<>'account:'", name); }
-  /** How many posts have a yes and have not gone out yet. */
-  async onTheWay(): Promise<number> { return Number(one<{ n: number }>(this.db, "SELECT count(*) n FROM posts WHERE state IN ('approved','sending')")?.n ?? 0); }
+  /** How many posts have a yes and have not gone out yet, or are still being taken back from a platform. */
+  async onTheWay(): Promise<number> { return Number(one<{ n: number }>(this.db, "SELECT (SELECT count(*) FROM posts WHERE state IN ('approved','sending')) + (SELECT count(*) FROM jobs WHERE kind IN ('post.hold','post.tidy')) n")?.n ?? 0); }
   /** The profile was put away: nothing runs any more and every open screen is told. Nothing is thrown out. */
   async close() { this.db.run("INSERT OR REPLACE INTO meta (key,value) VALUES ('closed','true')"); this.closed = true; this.wakeAt = null; await this.ctx.storage.deleteAlarm(); for (const ws of this.ctx.getWebSockets()) { try { ws.close(4001, "put away"); } catch { /* closed */ } } }
   async open() { this.db.run("DELETE FROM meta WHERE key='closed'"); this.closed = false; await this.wake(); }
