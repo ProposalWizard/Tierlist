@@ -15,9 +15,9 @@ import { menuFor, Older } from "./Table";
 
 /** How many cards a column starts with, and how many more it draws each time you get near its end. */
 const FIRST = 6, STEP = 12;
-export function Board({ rows, edits, details, open, unfolded, onFold, moved, first, side, onSide }: {
+export function Board({ rows, edits, details, open, unfolded, onFold, moved, first, side, exact, look, onSide }: {
   rows: readonly Row[]; edits: Edits; details: (v: VideoCard) => void; /** Older posted ones show too. */ open: boolean; unfolded: number; onFold: (open: boolean) => void; moved: string | null;
-  /** At least this many cards in a column at the start, for Back. */ first: number; /** How far it was scrolled sideways, for Back. */ side: number; onSide: (x: number) => void;
+  /** At least this many cards in a column at the start, for Back. */ first: number; /** How far it was scrolled sideways last time. */ side: number; /** Back from a video: exactly that place again. */ exact: boolean; /** The filters, as text. */ look: string; onSide: (x: number) => void;
 }) {
   const { may } = useSpace(), box = useRef<HTMLDivElement>(null), heads = useRef<HTMLDivElement>(null), at = useRef(rows); at.current = rows;
   const cols = useMemo(() => { const m = new Map<Stage, Row[]>(STAGES.map((s) => [s, []])); for (const r of rows) m.get(r.v.stage)!.push(r); for (const l of m.values()) l.sort((a, b) => usual(a, b, "stageAt")); return m; }, [rows]);
@@ -42,7 +42,17 @@ export function Board({ rows, edits, details, open, unfolded, onFold, moved, fir
     else if (mine && e.key === "Enter") { e.preventDefault(); setHeld(null); move(v, mine.to, true); }
   };
 
-  useLayoutEffect(() => { const b = box.current!; b.scrollLeft = side; heads.current!.scrollLeft = side; }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  /* On a phone one column fills the screen, and an empty one looks like an empty plan. So the board opens at the first column that has cards.
+   * A search that leaves the column in view empty goes there too. Moving a card never moves the board. */
+  const looked = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    const b = box.current!, opens = looked.current === null; if (looked.current === look) return; looked.current = look; if (opens) b.scrollLeft = side;
+    if (!(opens && exact) && b.scrollWidth > b.clientWidth + 1) {
+      const r = b.getBoundingClientRect(), l = [...b.children].map((e) => { const c = e.getBoundingClientRect(); return { x: c.left, cards: cols.get((e as HTMLElement).dataset.stage as Stage)!.length > 0, seen: Math.min(c.right, r.right) - Math.max(c.left, r.left) >= c.width / 2 }; }), to = l.find((c) => c.cards);
+      if (to && !l.some((c) => c.cards && c.seen)) b.scrollLeft = to.x - l[0]!.x;
+    }
+    heads.current!.scrollLeft = b.scrollLeft;
+  }, [look]); // eslint-disable-line react-hooks/exhaustive-deps
   const slide = () => { const x = box.current!.scrollLeft; heads.current!.scrollLeft = x; onSide(x); };
   return (
     <div className={css.board}>

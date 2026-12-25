@@ -42,6 +42,8 @@ export function readName(file: string): Named {
 /** The title without "final", "export" and the like, for comparing. */
 const bare = (s: string) => { const w = s.split(/\s+/), k = w.filter((x, i) => !idle(x.replace(/[^\p{L}\p{N}]+/gu, ""), w[i - 1])); return k.length ? k.join(" ") : s; };
 const LITTLE = new Set(["the", "a", "an", "and", "or", "of", "in", "on", "to", "is", "are", "was", "were", "for", "with", "at", "by", "this", "that", "it"]);
+/** Words that half of all titles have. Sharing only these says nothing. */
+const COMMON = new Set(["who", "what", "why", "how", "when", "where", "which", "if", "you", "your", "they", "he", "his", "never", "ever", "every", "all", "now", "not", "no", "has", "have", "had", "do", "does", "did", "can", "could", "as", "than", "then", "one", "new", "part"]);
 const bag = (s: string) => { const w = [...new Set(s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f'’]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").filter(Boolean))], big = w.filter((x) => !LITTLE.has(x)); return big.length ? big : w; };
 /** The same word, but for one slip of the finger or a plural. Numbers have to be exactly the same. */
 function word(a: string, b: string): boolean {
@@ -52,8 +54,8 @@ export type Fit = "same" | "inside" | "near" | "no";
 /** How two titles compare. "inside": one holds every word of the other. "near": both have words the other lacks, so "La Liga Winner" is never "La Liga Relegation". */
 export function fit(a: string, b: string): { how: Fit; score: number; /** How many words they share. */ words: number } {
   const x = bag(a), y = bag(b); if (!x.length || !y.length) return { how: "no", score: 0, words: 0 };
-  const both = x.filter((p) => y.some((q) => word(p, q))).length, score = both / Math.max(x.length, y.length); if (!both) return { how: "no", score: 0, words: 0 };
-  return { how: both === x.length && both === y.length ? "same" : both === x.length || both === y.length ? "inside" : "near", score, words: both };
+  const shared = x.filter((p) => y.some((q) => word(p, q))), both = shared.length, how = both === x.length && both === y.length ? "same" : both === x.length || both === y.length ? "inside" : "near";
+  return !both || (how === "near" && shared.every((p) => COMMON.has(p))) ? { how: "no", score: 0, words: 0 } : { how, score: both / Math.max(x.length, y.length), words: both };
 }
 
 export interface Candidate { id: string; num: number; kind: Kind; title: string; /** When it last changed, to settle a draw. */ changedAt?: number }
@@ -81,8 +83,10 @@ export function whichVideo(file: string, videos: readonly Candidate[], kind: Kin
     const code = three(said.num);
     if (!said.title) return hit ? yes(hit.id) : !same.length ? ask(`There is no ${want ? `${NAMES[want]} ` : ""}${code} yet.`) : same.length > 1 ? ask(`There is a ${same.map((v) => `${NAMES[v.kind]} ${code}`).join(" and a ")}.`, ids(...same)) : ask(`The only ${code} here is a ${NAMES[same[0]!.kind]}.`, ids(same[0]));
     // The number and the title agree on one video. Several can share a number (a short and a long one): then the title picks.
-    const own = hits.map((v) => ({ v, how: fit(says, v.title).how })).filter((x) => x.how === "same" || x.how === "inside"), best = own.filter((x) => x.how === "same"), one = best.length === 1 ? best[0]! : !best.length && own.length === 1 ? own[0]! : null;
+    const named = same.map((v) => ({ v, how: fit(says, v.title).how })).filter((x) => x.how === "same" || x.how === "inside"), own = named.filter((x) => right(x.v)), best = own.filter((x) => x.how === "same"), one = best.length === 1 ? best[0]! : !best.length && own.length === 1 ? own[0]! : null;
     if (one && (one.how === "same" || !exact.length)) return yes(one.v.id); if (best.length > 1 || own.length > 1) return ask(`There is a ${own.map((x) => `${NAMES[x.v.kind]} ${code}`).join(" and a ")}.`, ids(...own.map((x) => x.v)));
+    // An upright cut with the name of a long video: a new short made from it, or the wrong export. Only a person knows.
+    if (named[0]) return ask(`The name fits ${code} "${named[0].v.title}", but that is a ${NAMES[named[0].v.kind]} and ${said.kind ? `the name says ${NAMES[said.kind]}` : `this file is ${want === "long" ? "wide" : "upright"}`}.`, ids(...named.map((x) => x.v), hit));
     if (title) return ask(`The name says ${code}, but this title is ${three(title.num)}.`, ids(title, hit));
     if (hit) return ask(`The name says ${code}, but ${code} is "${hit.title}".`, ids(...by.filter((x) => x.how === "same").map((x) => x.v), hit, ...by.map((x) => x.v)));
     if (!by.length) return ask(`There is no ${want ? `${NAMES[want]} ` : ""}${code} yet.`);

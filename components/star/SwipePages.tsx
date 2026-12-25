@@ -37,7 +37,7 @@ export default function SwipePages({ index, onIndex, labels, children, inset = f
    *  page. One icon per page. `leftEnd` fills the left arrow on the FIRST page
    *  (Stats → League). Pages in `bleed` draw under the arrows (Home's pitch);
    *  the rest get room at the bottom so nothing scrolls behind them. */
-  arrows?: { icons: [string, string, string]; leftEnd?: EdgeArrow; bleed?: number[] };
+  arrows?: { icons: [string, string, string]; leftEnd?: EdgeArrow; bleed?: number[]; /** Pages not open yet: no words point at them (I2). A swipe still gets there, and the page says how it opens. */ hidden?: number[] };
   /** A page's colours in the Pitch look (pitchLook.css): "calm" paints that
    *  page in the neutral shop tone instead of the grass (v0.25, P44). */
   tones?: [PageTone?, PageTone?, PageTone?];
@@ -159,13 +159,13 @@ export default function SwipePages({ index, onIndex, labels, children, inset = f
         <div data-edge-arrows className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-end justify-between px-2 pb-1 ${arrows.bleed?.includes(index) ? "" : "pt-6"}`}
           style={arrows.bleed?.includes(index) ? undefined : { background: "linear-gradient(to top, rgba(8,22,28,.94) 0%, rgba(8,22,28,.82) 45%, rgba(8,22,28,0) 100%)" }}>
           <div>
-            {index > 0 ? <SwipeHint onGo={() => { setFromDrag(false); onIndex(index - 1); }} side="left" tour={`tab-${index - 1}`} icon={arrows.icons[index - 1]} label={labels[index - 1]} /> : null}
+            {index > 0 && !arrows.hidden?.includes(index - 1) ? <SwipeHint onGo={() => { setFromDrag(false); onIndex(index - 1); }} side="left" tour={`tab-${index - 1}`} icon={arrows.icons[index - 1]} label={labels[index - 1]} /> : null}
           </div>
           {/* Clear of the round Play button, which sits over the bottom-right
               corner (Mikey's phone test, 17 Nov 2026: "the shop is partly
               covered by the play button"). */}
           <div className="mr-[84px]">
-            {index < 2 ? <SwipeHint onGo={() => { setFromDrag(false); onIndex(index + 1); }} side="right" tour={`tab-${index + 1}`} icon={arrows.icons[index + 1]} label={labels[index + 1]} /> : null}
+            {index < 2 && !arrows.hidden?.includes(index + 1) ? <SwipeHint onGo={() => { setFromDrag(false); onIndex(index + 1); }} side="right" tour={`tab-${index + 1}`} icon={arrows.icons[index + 1]} label={labels[index + 1]} /> : null}
           </div>
         </div>
       )}

@@ -1938,19 +1938,20 @@
  },
  {
   "id": "v84-gaffers-arms",
-  "title": "v84 · The Gaffers' Arms (cartoon show, name not final)",
+  "title": "v84 · Our weekly football cartoon (no name yet)",
   "stage": "script",
   "owner": "Claude",
   "updated": "2026-12-25T08:13:56Z",
   "postOn": null,
-  "line": "Our own weekly football cartoon: every manager drinks in one pub, and whoever lost worst does the glasses. Harry wants episode 1 out after the Boxing Day round. Look, voices and set being tested.",
-  "script": "docs/marketing/videos/v84-gaffers-arms/plan.md",
+  "line": "442oons style: short sketches about the match week, any place, with people and jokes carried over from the last episode. Harry said no to the pub as the whole show. First one after the Boxing Day round.",
+  "script": null,
   "cover": null,
   "video": null,
   "seconds": null,
   "links": [],
   "log": [
-   "2026-12-25 Harry: \"I want that to air after Boxing Day for the first time. We can kind of plan out modules and plan out how they're going to talk, how they're going to look, get voices ready.\""
+   "2026-12-25 Harry: \"I want that to air after Boxing Day for the first time. We can kind of plan out modules and plan out how they're going to talk, how they're going to look, get voices ready.\"",
+   "2026-12-25 Harry on the pub idea: \"I donmt think thats a good long running idea\"."
   ]
  },
  {
