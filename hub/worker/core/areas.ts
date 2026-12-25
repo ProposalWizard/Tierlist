@@ -9,6 +9,7 @@ import { fileRules } from "./files";
 import { Ctx, guard, oops, readArgs, type Actor, type Area, type Def, type Outside } from "./kit";
 import { noteRules } from "./notes";
 import { postRules } from "./posts";
+import { pushRules } from "./push";
 import { resultRules } from "./results";
 import { MIGRATIONS } from "./schema";
 import { askRules, partnerRules, settingRules } from "./settings";
@@ -19,7 +20,7 @@ import { firstLists, videoRules } from "./videos";
 import { wordRules } from "./words";
 import type { EventRow } from "../../shared/types";
 
-export const RULES = { ...videoRules, ...fileRules, ...postRules, ...wordRules, ...docRules, ...findRules, ...boardRules, ...swipeRules, ...noteRules, ...accountRules, ...settingRules, ...partnerRules, ...askRules, ...resultRules, ...usageRules, ...chatRules };
+export const RULES = { ...videoRules, ...fileRules, ...postRules, ...wordRules, ...docRules, ...findRules, ...boardRules, ...swipeRules, ...noteRules, ...accountRules, ...settingRules, ...partnerRules, ...askRules, ...resultRules, ...usageRules, ...chatRules, ...pushRules };
 export type Rules = typeof RULES;
 export type RuleName = keyof Rules;
 export type QueryName = { [K in RuleName]: Rules[K]["type"] extends "query" ? K : never }[RuleName];

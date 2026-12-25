@@ -72,7 +72,7 @@
 
 @media (max-width: 860px) {
   .writer { border: 0; border-radius: 0; background: none; }
-  .head { position: static; padding: 0 0 8px; border: 0; background: none; } .side { margin: 0; flex: 1; gap: 14px; } .side > :first-child { margin-right: auto; }
+  .head { position: static; padding: 0 0 8px; border: 0; background: none; } .side { margin: 0; flex: 1; gap: 14px; } .side > :first-child { margin-right: auto; } .side > button:first-child { margin-left: -11px; }
   .bar { position: sticky; top: calc(58px + env(safe-area-inset-top)); z-index: 4; margin-bottom: 10px; }
   .text { min-height: 46vh; padding: 4px 0 64px; } .text:focus { padding-bottom: calc(300px + var(--kb, 0px)); } .reading { padding: 4px 0 24px; }
   .slash { position: fixed; inset: auto 8px calc(max(var(--foot), var(--kb, 0px)) + 58px); width: auto; max-height: 190px; z-index: 26; } .slash button { min-height: 44px; }
@@ -84,7 +84,7 @@
 @media (hover: hover) { .go:hover { background: var(--soft); } }
 
 /* ---- a page of its own ---- */
-.top { display: flex; align-items: flex-start; gap: 10px; } .top > h1 { flex: 1; }
+.top { display: flex; align-items: flex-start; gap: 10px; } .top > h1 { flex: 1; } .top > h1:not([data-words])::after { content: none; }
 .about { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-height: 44px; margin-bottom: 12px; color: var(--dim); } .about button { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 4px 8px; margin-left: -4px; border-radius: 7px; max-width: 100%; } .about button svg { width: 16px; height: 16px; flex: none; } .about b { color: var(--ink); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (hover: hover) { .about button:hover { background: var(--soft); } }
 .lastly { display: inline-flex; gap: 8px; margin-left: auto; font-size: 14px; } .gone { margin-bottom: 14px; }

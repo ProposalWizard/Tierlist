@@ -42,7 +42,7 @@ function State({ of: a, doors }: { of: View; doors: Doors }) {
   if (a.how === "hand") return <News>You post here by hand. The hub reminds you, with everything ready to copy.</News>;
   if (a.state !== "ok" && doors.open(a.platform) === false) return <KeysFirst platforms={[a.platform]} doors={doors} />;
   if (a.state === "lost") return <News tone="bad" action={<Connect of={a} doors={doors} go small>Connect again</Connect>}><b>Needs reconnecting.</b> {a.stateNote}</News>;
-  if (a.state === "off") return <News action={doors.open(a.platform) && <Connect of={a} doors={doors} go small />}>Not connected yet. You sign in on {doors.door(a.platform)?.to ?? p.name}'s own page; the hub never sees your password.</News>;
+  if (a.state === "off") return <News action={doors.open(a.platform) && <Connect of={a} doors={doors} go small />}>Not connected yet. You sign in on {doors.door(a.platform)?.to ?? p.name}'s own page. {doors.door(a.platform)?.warn ?? "The hub never sees your password."}</News>;
   return <News tone={a.syncNote ? "warn" : "good"} action={again}>Connected. {a.syncNote ?? (a.syncedAt ? `Numbers read ${when.ago(a.syncedAt)}.` : "No numbers read yet.")}</News>;
 }
 

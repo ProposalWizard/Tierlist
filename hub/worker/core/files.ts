@@ -1,10 +1,11 @@
 /** Files and versions: who uploaded what, and which cut is approved. */
-import { addDays } from "../../shared/time";
+import { addDays, niceDay } from "../../shared/time";
 import type * as T from "../../shared/types";
 import { action, has, needle, newId, oops, query, z, zDay, zId, zMaybe, type Ctx } from "./kit";
 import { findVideo, label, pushStage } from "./videos";
-import { extOf, urlOf, versionViews } from "./views";
-import { coverChanged } from "./posts";
+import { extOf, fileName, urlOf, versionViews } from "./views";
+import { coverChanged, followVersion, holdsVersion } from "./posts";
+import { hang } from "./boards";
 
 export const MAX_BYTES = 20 * 1024 ** 3;
 const kindOf = (type: string): T.FileRow["kind"] => (/^video\//.test(type) ? "video" : /^image\//.test(type) ? "image" : /^audio\//.test(type) ? "audio" : /pdf|text|document|sheet|json/.test(type) ? "doc" : "other");
@@ -33,6 +34,10 @@ export function addVersion(c: Ctx, v: T.Video, files: T.FileRow[], o: { note?: s
   c.touch("videos", "files"); return row;
 }
 
+/** A link to upload with lasts two days. It ends when its person leaves: a new cover alone would take the yes away from a waiting post. */
+function stillHere(c: Ctx, f: T.FileRow) { const by = c.t.people.get(f.by); if (by?.goneAt) throw oops("gone", `${by.name} isn't in this profile any more, so that file was not kept.`); }
+/** A person puts a picture on a whiteboard with their own hand; for a chat the hub does it. */
+const fromChat = (f: T.FileRow) => f.via === "claude" || f.via === "bot";
 /** An upload has landed: put the file where it was meant to go. */
 function place(c: Ctx, f: T.FileRow) {
   const w = f.what; if (!w) return null;
@@ -51,20 +56,39 @@ function place(c: Ctx, f: T.FileRow) {
   if (w.to === "sheet") { if (c.t.versions.get(w.versionId)) c.t.versions.patch(w.versionId, { sheetId: f.id }); c.touch("videos"); }
   if (w.to === "swipe-sheet") { if (c.t.swipes.get(w.swipeId)) c.t.swipes.patch(w.swipeId, { sheetId: f.id }); c.touch("swipes"); }
   if (w.to === "cover") { if (c.t.videos.get(w.videoId)) { c.t.videos.patch(w.videoId, { coverId: f.id, changedAt: c.now }); coverChanged(c, w.videoId, { personId: f.by, via: f.via, label: f.label }); } c.touch("videos"); }
-  if (w.to === "swipe") { if (c.t.swipes.get(w.swipeId)) c.t.swipes.patch(w.swipeId, { fileId: f.id }); c.touch("swipes"); }
+  if (w.to === "swipe") {
+    // Another file for the same example: the old one's frames go, and without a link its picture and length too. The new ones follow the file.
+    const s = c.t.swipes.get(w.swipeId), other = !!s?.fileId && s.fileId !== f.id;
+    if (s) c.t.swipes.patch(s.id, { fileId: f.id, ...(other ? { sheetId: null, ...(s.url ? {} : { thumbId: null, seconds: f.seconds }) } : {}) }); c.touch("swipes");
+  }
   if (w.to === "swipe-thumb") { if (c.t.swipes.get(w.swipeId)) c.t.swipes.patch(w.swipeId, { thumbId: f.id }); c.touch("swipes"); }
   if (w.to === "account") { if (c.t.accounts.get(w.accountId)) c.t.accounts.patch(w.accountId, { pictureId: f.id }); c.touch("accounts"); }
-  if (w.to === "board") c.touch("boards");
+  if (w.to === "board") { c.touch("boards"); if (fromChat(f) && f.width) hang(c, w.boardId, f); }
   return null;
 }
 export function syncApproved(c: Ctx, videoId: string) {
   const a = c.t.versions.first("videoId=? AND approvedAt IS NOT NULL ORDER BY n DESC", videoId), l = c.t.versions.first("videoId=? ORDER BY n DESC", videoId);
-  c.db.run("UPDATE videos SET approvedVersionId=?, latestVersionId=?, changedAt=? WHERE id=?", a?.id ?? null, l?.id ?? null, c.now, videoId);
+  c.db.run("UPDATE videos SET approvedVersionId=?, latestVersionId=?, changedAt=? WHERE id=?", a?.id ?? null, l?.id ?? null, c.now, videoId); followVersion(c, videoId);
 }
 export function approveVersion(c: Ctx, r: T.Version, how: string, quiet = false) {
   if (r.approvedAt) return;
   c.t.versions.patch(r.id, { approvedBy: c.who.personId, approvedAt: c.now, approvedVia: how }); syncApproved(c, r.videoId);
   const v = c.t.videos.get(r.videoId)!; if (!quiet) c.event("version_approved", { videoId: v.id, text: `${label(v)}, version ${r.n}`, data: { versionId: r.id, n: r.n } }); c.touch("videos", "posts");
+}
+
+/**
+ * What whoever sent a file hears back: one plain sentence, and the one thing that is easy to miss. A post that is booked goes on sending the
+ * version it was made with, so a new version alone changes nothing about tonight. One that waits for a yes takes a new version once that is approved.
+ */
+function landed(c: Ctx, f: T.FileRow, r: T.Version | null): { file: T.FileRow; version: T.Version | null; says: string; name: string } {
+  const w = f.what, v = r && c.t.videos.get(r.videoId);
+  if (r && v) {
+    const old = c.t.posts.where("videoId=? AND versionId<>? AND state IN ('draft','approved') ORDER BY coalesce(at,0)", v.id, r.id).flatMap((p) => { const n = c.t.versions.get(p.versionId)?.n ?? r.n; return n < r.n ? [{ p, n }] : []; }), when = (p: T.Post) => (p.at == null ? "" : ` ${niceDay(c.day(p.at), c.today)} ${c.clock(p.at)}`), one = old[0], free = (p: T.Post) => p.state === "draft" && !p.pinned;
+    const still = !one ? "" : old.length > 1 ? ` ${old.length} posts still send an older one: ${old.slice(0, 3).map((x) => `version ${x.n}${when(x.p)}`).join(", ")}${old.length > 3 ? " and more" : ""}.${old.some((x) => free(x.p)) ? " The ones that wait for a yes take this one once it is approved." : ""}` : ` The post ${one.p.state === "draft" ? "waiting for a yes" : "booked"}${when(one.p) && ` for${when(one.p)}`} still sends version ${one.n}${free(one.p) ? ", until somebody approves this one" : ""}.`;
+    return { file: f, version: r, name: fileName(v, r.n, extOf(f.name, f.type)), says: `Uploaded as version ${r.n} of ${v.code} "${v.title}". It is waiting for review.${still}` };
+  }
+  const says = !w ? "It is in." : w.to === "version" ? `Picture ${(w.index ?? 0) + 1} of ${w.of ?? 1} is in.` : w.to === "cover" ? "It is the cover now." : w.to === "swipe" ? "It is the file of that example now." : w.to === "board" ? "It is in, and on the whiteboard in a moment." : "It is in.";
+  return { file: f, version: null, says, name: f.name };
 }
 
 export const fileRules = {
@@ -79,17 +103,49 @@ export const fileRules = {
     return c.t.files.insert({ id, key: `${c.space.id}/${id}/${stem}.${ext}`, name: a.name, type, bytes: a.bytes ?? null, kind: kindOf(type), width: a.width ?? null, height: a.height ?? null, seconds: a.seconds ?? null, state: "uploading", what: w, by: c.who.personId, via: c.who.via, label: c.who.label, at: c.now, readyAt: null });
   }),
   "file.ready": action(z.object({ id: zId, bytes: z.number().int().min(0), ...facts }).strict(), { hub: true }, (c, a) => {
-    const f = c.t.files.get(a.id); if (!f) throw oops("gone", "That upload is gone.");
+    const f = c.t.files.get(a.id); if (!f) throw oops("gone", "That upload is gone."); stillHere(c, f);
     // Asked twice, because the first answer got lost on the way: say the same again.
-    if (f.state === "ready") return { file: f, version: f.what?.to === "version" ? (c.t.versions.first("videoId=? AND instr(files, ?)>0", f.what.videoId, f.id) ?? null) : null as T.Version | null };
+    if (f.state === "ready") return landed(c, f, f.what?.to === "version" ? c.t.versions.first("videoId=? AND instr(files, ?)>0", f.what.videoId, f.id) : null);
     const g = c.t.files.patch(f.id, { state: "ready", bytes: a.bytes, readyAt: c.now, ...(a.seconds ? { seconds: a.seconds } : {}), ...(a.width ? { width: a.width } : {}), ...(a.height ? { height: a.height } : {}) });
-    c.touch("files"); return { file: g, version: place(c, g) };
+    // Sent with nothing but a link: the hub reads the length and the size from the file itself, in a moment.
+    if ((g.kind === "video" && !(g.seconds && g.width)) || (g.kind === "image" && !g.width)) if (g.what?.to === "version" || g.what?.to === "swipe" || (g.what?.to === "board" && fromChat(g))) c.job("file.facts", g.id);
+    c.touch("files"); return landed(c, g, place(c, g));
+  }),
+  /** What a short upload link stands for. Only the file door asks, after it has checked the link's own mark. */
+  "file.way": query([], z.object({ id: zId }).strict(), (c, a) => { const f = c.t.files.get(a.id); if (!f || f.state === "gone") throw oops("gone", "That upload is gone. Start it again."); return { key: f.key, name: f.name, type: f.type, up: f.up ?? null }; }, { hub: true, fresh: true }),
+  /** The length and size the hub read from a file that came without them. Nothing found: a picture for a whiteboard is put there all the same. */
+  "file.facts": action(z.object({ id: zId, ...facts }).strict(), { hub: true }, (c, a) => {
+    const was = c.t.files.get(a.id), w = was?.what; if (!was || was.state !== "ready") return { ok: true };
+    const got = { ...(a.seconds && !was.seconds ? { seconds: a.seconds } : {}), ...(a.width && a.height && !was.width ? { width: a.width, height: a.height } : {}) }, some = Object.keys(got).length > 0, f = some ? c.t.files.patch(was.id, got) : was; if (some) c.touch("files");
+    if (w?.to === "board" && fromChat(was)) hang(c, w.boardId, f); if (!some) return { ok: true };
+    if (w?.to === "version") { const r = c.t.versions.first("videoId=? AND instr(files, ?)>0", w.videoId, f.id); if (r && r.files[0] === f.id && !(r.seconds && r.width)) { c.t.versions.patch(r.id, { seconds: f.seconds, width: f.width, height: f.height }); c.touch("videos", "posts"); } }
+    if (w?.to === "swipe" && f.seconds) { const s = c.t.swipes.get(w.swipeId); if (s && s.seconds == null) { c.t.swipes.patch(s.id, { seconds: f.seconds }); c.touch("swipes"); } }
+    return { ok: true };
+  }),
+  /** A still or a sheet of frames that comes after a file on the same link. Only the first of each counts, so nobody can swap one later. */
+  "file.side": action(z.object({ id: zId, side: z.enum(["poster", "sheet"]), bytes: z.number().int().min(1), type: z.enum(["image/jpeg", "image/png", "image/webp"]) }).strict(), { hub: true }, (c, a) => {
+    const f = c.t.files.get(a.id), w = f?.what; if (!f || f.state === "gone") throw oops("gone", "That upload is gone."); stillHere(c, f); if (f.state !== "ready") throw oops("clash", "Send the file itself first."); let what: T.FileUse | null = null;
+    if (w?.to === "version") { const r = c.t.versions.first("videoId=? AND instr(files, ?)>0", w.videoId, f.id); if (!r) throw oops("clash", "Send all the pictures first."); if (a.side === "poster" ? r.posterId : r.sheetId) return null; what = { to: a.side, versionId: r.id }; }
+    else if (w?.to === "swipe") { const s = c.t.swipes.get(w.swipeId); if (!s) throw oops("gone", "That example is gone."); if (a.side === "poster" ? s.thumbId : s.sheetId) return null; what = { to: a.side === "poster" ? "swipe-thumb" : "swipe-sheet", swipeId: s.id }; }
+    else throw oops("bad", "Only a video, a static or an example has those.");
+    const id = newId("f"), ext = a.type.split("/")[1]!.replace("jpeg", "jpg"); return c.t.files.insert({ id, key: `${c.space.id}/${id}/${a.side}.${ext}`, name: `${a.side}.${ext}`, type: a.type, bytes: a.bytes, kind: "image", width: null, height: null, seconds: null, state: "uploading", what, by: f.by, via: f.via, label: f.label, at: c.now, readyAt: null });
   }),
   /** Length and size, read by a browser that has the video open. */
   "version.facts": action(z.object({ id: zId, seconds: z.number().min(0).max(1e6), width: z.number().int().min(1).max(20000), height: z.number().int().min(1).max(20000) }).strict(), { may: "look" }, (c, a) => {
     const r = c.t.versions.get(a.id); if (!r || (r.seconds && r.width)) return { ok: true };
     c.t.versions.patch(a.id, { seconds: a.seconds, width: a.width, height: a.height }); if (r.files[0]) c.t.files.patch(r.files[0], { seconds: a.seconds, width: a.width, height: a.height });
     c.touch("videos"); return { ok: true };
+  }),
+  /**
+   * Asked by a browser that is about to make the poster and contact sheet. One device gets the link, so two people with the library open don't both
+   * do the same one; the other hears how long to `wait`. Its turn ends after four minutes, or one when it has the film itself (`soon`), or when it `failed`.
+   */
+  "version.shoot": action(z.object({ id: zId, soon: z.boolean().optional(), failed: z.boolean().optional() }).strict(), { site: true }, (c, a) => {
+    const held = Object.fromEntries(Object.entries(c.meta<Record<string, number>>("shoot") ?? {}).filter(([id, until]) => until > c.now && !(a.failed && id === a.id)));
+    if (a.failed) { c.setMeta("shoot", held); return null; }
+    const r = c.t.versions.get(a.id), fs = r ? r.files.flatMap((id) => c.t.files.get(id) ?? []).filter((f) => f.state === "ready") : [], film = fs[0]?.kind === "video", poster = film && !r!.posterId;
+    if (!r || !fs.length || (!film && fs[0]!.kind !== "image") || (!poster && r.sheetId)) return null; if (held[r.id]) return { wait: held[r.id]! - c.now };
+    c.setMeta("shoot", { ...held, [r.id]: c.now + (a.soon ? 60_000 : 4 * 60_000) }); return { urls: fs.map((f) => c.out.link(f)), film, poster, sheet: !r.sheetId, facts: film && (!r.seconds || !r.width) };
   }),
   "version.approve": action(z.object({ id: zId, said: z.string().max(500).optional() }).strict(), { may: "approve" }, (c, a) => {
     const r = c.t.versions.get(a.id); if (!r) throw oops("gone", "That version is gone.");
@@ -120,7 +176,7 @@ export const fileRules = {
   "version.note": action(z.object({ id: zId, note: zMaybe(1000) }).strict(), {}, (c, a) => { if (!c.t.versions.get(a.id)) throw oops("gone", "That version is gone."); c.t.versions.patch(a.id, { note: a.note ?? "" }); c.touch("videos"); return { ok: true }; }),
   "version.remove": action(z.object({ id: zId }).strict(), { site: true }, (c, a) => {
     const r = c.t.versions.get(a.id); if (!r) throw oops("gone", "That version is already gone.");
-    if (c.count("SELECT count(*) n FROM posts WHERE versionId=? AND state<>'cancelled'", r.id)) throw oops("no", "This version is used in a post, so it stays.");
+    if (holdsVersion(c, r)) throw oops("no", "This version is used in a post, so it stays.");
     for (const id of [...r.files, r.posterId, r.sheetId]) if (id) { c.t.files.patch(id, { state: "gone" }); c.job("file.remove", id); }
     c.db.run("DELETE FROM notes WHERE versionId=?", r.id); c.t.versions.remove(r.id); syncApproved(c, r.videoId); c.touch("videos", "files", "notes"); return { ok: true };
   }),

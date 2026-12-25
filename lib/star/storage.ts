@@ -25,6 +25,7 @@ import {
 } from "./saveClash";
 import { SLOT_CHECK_HEADER, type OnlineSlot } from "./onlineSlots";
 import { TEST_SLOT } from "./testCareerFlag";
+import { cleanText } from "./cleanText";
 
 const KEY = "star-career-v2";
 const OLD_KEY = "star-career-v1";
@@ -1707,7 +1708,9 @@ export async function syncSlotsFromCloud(
 /** Not the same player: a different career, not another copy of this one. */
 export function differentCareers(a: CareerState, b: CareerState): boolean {
   const pa = a.player ?? ({} as CareerState["player"]), pb = b.player ?? ({} as CareerState["player"]);
-  return pa.firstName !== pb.firstName || pa.lastName !== pb.lastName
+  // Cleaned first: the cloud copy of a name is stored without half characters.
+  const name = (s?: string) => cleanText(s ?? "");
+  return name(pa.firstName) !== name(pb.firstName) || name(pa.lastName) !== name(pb.lastName)
     || (pa as { startYear?: unknown }).startYear !== (pb as { startYear?: unknown }).startYear;
 }
 

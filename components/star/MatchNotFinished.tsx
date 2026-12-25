@@ -12,17 +12,21 @@ import { PressButton } from "./ui";
  * same match the Play button does; Go to Home shuts it. The note it reads is
  * lib/star/matchMark.ts, which is never part of the save.
  */
-export default function MatchNotFinished({ scope, career, next, onKickOff }: {
+export default function MatchNotFinished({ scope, career, next, onKickOff, show = true, onWaiting }: {
   scope: string;
   career: CareerState;
   next: Fixture | null;
   onKickOff: () => void;
+  /** Its turn in Home's one queue (lib/star/homeQueue.ts, where it comes first). */
+  show?: boolean;
+  /** Tells the queue whether there is one to show. */
+  onWaiting?: (waiting: boolean) => void;
 }) {
   const [left, setLeft] = useState<MatchMark | null>(null);
   // Read when Home comes up for this save; not again while it is open.
-  useEffect(() => { setLeft(leftMatchOf(scope, career, next)); }, [scope]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!left) return null;
-  const shut = () => { clearLeftMatch(scope); setLeft(null); };
+  useEffect(() => { const m = leftMatchOf(scope, career, next); setLeft(m); onWaiting?.(!!m); }, [scope]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!left || !show) return null;
+  const shut = () => { clearLeftMatch(scope); setLeft(null); onWaiting?.(false); };
   const us = shortClub(left.us), them = shortClub(left.opponent);
   return (
     <div role="dialog" aria-modal="true" aria-label="Match not finished" data-match-not-finished className="fixed inset-0 z-[90] grid place-items-center bg-black/60 px-5">

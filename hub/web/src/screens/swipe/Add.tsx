@@ -7,7 +7,7 @@ import { useQ } from "../../lib/hub";
 import { useSpace } from "../../lib/me";
 import { bytes, cutText } from "../../lib/words";
 import { canTake, choose, Picture, readFile, saveSwipe, sendFile, Tags } from "./bits";
-import { choicesIn, linkOf } from "./find";
+import { choicesIn, formatFrom, linkOf } from "./find";
 import css from "./swipe.module.css";
 
 export interface Begin { link?: string; files?: File[] }
@@ -20,8 +20,9 @@ export function AddExample({ start, onClose, onOpen }: { start: Begin; onClose: 
     setBusy(true); let n = 0, first: Awaited<ReturnType<typeof saveSwipe>> = null, failed = false;
     // Two files and no link are two examples. A link and a file are one.
     for (const f of files.length ? files : [null]) {
-      const x = f ? await readFile(f) : null, r = await saveSwipe(space.id, { ...(url && !n ? { url } : { title: x!.name }), note: note.trim() || null, tags, ...(x?.kind ? { kind: x.kind } : {}), ...(x?.seconds ? { seconds: x.seconds } : {}) }, setWhy);
-      if (!r) { failed = true; break; } first ??= r; n++; if (f) void sendFile(space.id, r.id, f);
+      const x = f ? await readFile(f) : null, at = n ? null : url, kind = formatFrom(x?.kind ?? null, { url: at, kind: null }), r = await saveSwipe(space.id, { ...(at ? { url: at } : { title: x!.name }), note: note.trim() || null, tags, ...(kind ? { kind } : {}), ...(x?.seconds ? { seconds: x.seconds } : {}) }, setWhy);
+      // The ones that worked leave the window, so pressing Save again only sends the rest.
+      if (!r) { if (n) { setFiles(files.slice(n)); setLink(""); } failed = true; break; } first ??= r; n++; if (f) void sendFile(space.id, r.id, f, !!r.file);
     }
     setBusy(false); if (failed || !first) return; const id = first.id; onClose();
     toast(n > 1 ? `Saved ${n} examples.` : first.wasAway ? "This one was put away. Now it's back." : first.already ? "You already had this one." : "Saved.", { label: "Open it", go: () => onOpen(id) });

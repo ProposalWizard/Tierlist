@@ -3,6 +3,10 @@
   color-scheme: light dark;
   --tint: #14432a;
   --bar: var(--tint);
+}
+/* A part that is dark in both looks (the player) carries data-dark. The colours are worked out again there: once at the top is not enough in the built site. */
+[data-dark] { color-scheme: dark; }
+:root, [data-dark] {
   --bg: light-dark(#ffffff, #111412);
   --soft: light-dark(#f3f5f1, #1b201c);
   --soft2: light-dark(#e8ece6, #262d28);
@@ -22,6 +26,8 @@
   --warnwash: light-dark(#fdf1dc, #35280f);
   --badwash: light-dark(#fdeceb, #3a1a17);
   --shade: light-dark(#14171426, #00000080);
+}
+:root {
   --r: 9px;
   --r2: 12px;
   --side: 216px;

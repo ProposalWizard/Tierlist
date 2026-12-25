@@ -28,7 +28,8 @@
 .whole .acct span { max-width: none; }
 .dates { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; }
 .dates > :last-child { flex: 1 1 auto; }
-.dates .slim { display: block; width: 132px; }
+/* In the bar only: in the window with all filters they are as wide as the rest. */
+.dates > * > div > .slim { display: block; width: 132px; }
 .own { display: inline-flex; gap: 8px; align-items: center; }
 .own input { width: auto; }
 .when { width: auto; flex: 0 1 auto; }
@@ -99,6 +100,7 @@
 .d3 { background: color-mix(in oklab, var(--warn) 62%, var(--soft2)); color: light-dark(var(--ink), var(--bg)); }
 .none { color: var(--dim); }
 .times { display: inline-block; min-width: 48px; padding: 2px 8px; border-radius: 6px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; line-height: 1.5; }
+.then { display: block; margin-top: 2px; color: var(--dim); font-size: 14px; line-height: 1.25; }
 .big.times { font: 700 24px/1.2 var(--head); padding: 9px 13px; border-radius: var(--r); }
 .big.none { border: 1px solid var(--line); }
 .dash { color: var(--dim); }
@@ -266,6 +268,7 @@ button.sq:hover { outline: 2px solid var(--ink); outline-offset: -2px; }
 .ages, .same { border-collapse: collapse; width: 100%; margin-top: 14px; font-variant-numeric: tabular-nums; }
 .ages th, .ages td, .same th, .same td { padding: 8px 10px 8px 0; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .ages thead th, .same thead th { font-weight: 500; font-size: 14px; color: var(--dim); }
+.ages .used { font-weight: 700; }
 .ages th[scope="row"], .same th:first-child, .same td:first-child { text-align: left; font-weight: 500; }
 .same { margin-top: 0; }
 .same .acc { display: flex; }
@@ -282,6 +285,8 @@ button.sq:hover { outline: 2px solid var(--ink); outline-offset: -2px; }
 .talk { display: grid; gap: 12px; margin: 0 0 6px; }
 .talk p { overflow-wrap: anywhere; white-space: pre-line; }
 .talk small { color: var(--dim); display: flex; gap: 10px; align-items: center; }
+.pasted { display: grid; }
+.pasted li { display: grid; gap: 6px; padding: 12px 0; border-top: 1px solid var(--line); }
 .typeone { display: grid; gap: 10px; padding: 14px 16px; background: var(--soft); border-radius: var(--r2); }
 .typeone > div:first-child { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
 .warnt { color: var(--warn); }
@@ -349,6 +354,8 @@ button.sq:hover { outline: 2px solid var(--ink); outline-offset: -2px; }
   .trow > .post { grid-column: 1 / -1; }
   .trow label > span { display: block; font-size: 14px; color: var(--dim); }
   .rowsay { text-align: left; padding: 0; }
-  .tell li { grid-template-columns: 1fr 1fr; }
+  .tell li { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 6px; padding: 12px 0; }
+  .tell select { padding: 0 24px 0 10px; }
+  .tell li > :not(.post) svg { right: 7px; }
   .tell li > .post { grid-column: 1 / -1; }
 }

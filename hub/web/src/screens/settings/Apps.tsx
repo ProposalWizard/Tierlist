@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CircleCheck } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation, useSearchParams } from "wouter";
+import { META_ASKS } from "../../../../shared/asks";
 import type { Platform } from "../../../../shared/lists";
 import { Answer, Button, Field, Input, PlatformMark, sure, toast } from "../../kit";
 import { call, saying } from "../../lib/api";
@@ -14,32 +15,35 @@ import css from "./settings.module.css";
 type AppId = "google" | "meta" | "service";
 interface Set { name: AppId; hint: string | null; at: number }
 interface Want { key: string; label: string; secret?: boolean; /** Wrong before it is sent? Say why. */ check: (v: string) => string | null; eg?: string }
-interface AppInfo { id: AppId; name: string; marks: Platform[]; does: string; wants: Want[]; steps: (back: string) => ReactNode[]; then?: ReactNode }
+interface AppInfo { id: AppId; name: string; marks: Platform[]; does: string; wants: Want[]; /** What they call the thing you make there: you may have one already. */ thing?: string; steps: (back: string) => ReactNode[]; then?: ReactNode }
 const A = ({ to, children }: { to: string; children: ReactNode }) => <a href={to} target="_blank" rel="noreferrer">{children}</a>;
+const Asks = ({ of, children }: { of: readonly string[]; children: ReactNode }) => <div><p>{children}</p><ul>{of.map((x) => <li key={x}>{x}</li>)}</ul></div>;
 const between = (what: string, min: number, max: number) => (v: string) => (/\s/.test(v) ? `The ${what} has no spaces in it. Copy it again.` : v.length < min ? `That is too short for the ${what}. Copy it again.` : v.length > max ? `That is too long for the ${what}. Copy it again.` : null);
 
 const APPS: AppInfo[] = [
-  { id: "google", name: "Google", marks: ["youtube"], does: "For YouTube.",
+  { id: "google", name: "Google", marks: ["youtube"], does: "For YouTube.", thing: "a project",
     wants: [{ key: "clientId", label: "Client ID", check: (v) => between("Client ID", 10, 200)(v) ?? (/\.apps\.googleusercontent\.com$/.test(v) ? null : "A Client ID ends in .apps.googleusercontent.com"), eg: "…apps.googleusercontent.com" }, { key: "clientSecret", label: "Client secret", secret: true, check: between("Client secret", 10, 200) }],
     steps: (back) => [
       <>Open <A to="https://console.cloud.google.com/projectcreate">Google Cloud</A>, name the project <b>Content hub</b> and press <b>Create</b>.</>,
       <>Open these three and press <b>Enable</b> on each: <A to="https://console.cloud.google.com/apis/library/youtube.googleapis.com">YouTube Data API v3</A>, <A to="https://console.cloud.google.com/apis/library/youtubeanalytics.googleapis.com">YouTube Analytics API</A>, <A to="https://console.cloud.google.com/apis/library/youtubereporting.googleapis.com">YouTube Reporting API</A>.</>,
-      <>Open <A to="https://console.cloud.google.com/auth/overview">Google Auth Platform</A> and press <b>Get started</b>. Fill in the name and your email, and pick <b>External</b>.</>,
+      <>Open <A to="https://console.cloud.google.com/auth/overview">Google Auth Platform</A> and press <b>Get started</b>. Name it <b>Content hub</b>, fill in your email and pick <b>External</b>.</>,
       <>Under <b>Audience</b>, press <b>Publish app</b>. Without this, YouTube signs you out every 7 days.</>,
       <>Under <b>Clients</b>, press <b>Create client</b> and pick <b>Web application</b>. Under <b>Authorized redirect URIs</b>, add this address:<CopyLine text={back} says="Address copied" /></>,
       <>Press <b>Create</b>, and paste the two things it shows you in here.</>,
     ],
-    then: <>When you connect YouTube, Google says it hasn't checked this app. That's right, it is your own: press <b>Advanced</b>, then <b>Go to Content hub</b>.</> },
-  { id: "meta", name: "Meta", marks: ["instagram", "facebook_page"], does: "For Instagram and Facebook Pages.",
+    then: <>When you connect YouTube, Google says it hasn't checked this app. That's right, it is your own: press <b>Advanced</b>, then <b>Go to Content hub</b>, and allow everything.</> },
+  { id: "meta", name: "Meta", marks: ["instagram", "facebook_page"], does: "For Instagram and Facebook Pages.", thing: "an app",
     wants: [{ key: "appId", label: "App ID", check: (v) => (/^\d{8,20}$/.test(v) ? null : "An App ID is only numbers.") }, { key: "appSecret", label: "App secret", secret: true, check: between("App secret", 20, 100) }],
     steps: (back) => [
-      <>Your Instagram has to be a professional account that is linked to your Facebook Page. You do that in the Instagram app.</>,
-      <>Open <A to="https://developers.facebook.com/apps/">Meta for Developers</A>, press <b>Create app</b>, and make one of the type <b>Business</b>.</>,
-      <>Add <b>Facebook Login</b>. In its <b>Settings</b>, under <b>Valid OAuth Redirect URIs</b>, add this address:<CopyLine text={back} says="Address copied" /></>,
-      <>Switch the app from <b>Development</b> to <b>Live</b>. Until then nobody else sees what it posts.</>,
-      <>Under <b>App settings</b>, <b>Basic</b>, you find the App ID and the App secret. Paste them in here.</>,
+      <>Make your Instagram a professional account: in its app, under <b>Account type and tools</b>. Link it to your Facebook Page: on the Page, under <b>Settings</b>, <b>Linked accounts</b>.</>,
+      <>Open <A to="https://developers.facebook.com/apps/">Meta for Developers</A>, signed in as the person who runs the Page, and press <b>Create app</b>. Under <b>Content management</b>, tick <b>Manage everything on your Page</b> and <b>Manage messaging & content on Instagram</b>.</>,
+      <>Under <b>Use cases</b>, press <b>Customize</b> on each of the two, and <b>Add</b> next to these:<div className={css.asks}><Asks of={META_ASKS.page}>The Page</Asks><Asks of={META_ASKS.instagram}>Instagram: <b>API setup with Facebook login</b></Asks></div></>,
+      <>Under <b>Facebook Login for Business</b>, <b>Settings</b>, <b>Valid OAuth Redirect URIs</b>, add this address:<CopyLine text={back} says="Address copied" /></>,
+      <>Under <b>App settings</b>, <b>Basic</b>, fill in an icon, a category and the privacy policy, and save. The policy is this one:<CopyLine text="https://knowitball.co.uk/legal" says="Address copied" /></>,
+      <>Press <b>Publish</b> in the menu. Until you do, nobody else sees what it posts.</>,
+      <>Back under <b>App settings</b>, <b>Basic</b>, copy the App ID and the App secret, and paste them in here.</>,
     ],
-    then: <>Everyone who connects an account needs a role on this app: add them under <b>App roles</b>.</> },
+    then: <>Everyone who connects an account needs a role on this app: add them under <b>App roles</b>. Never press <b>Become a Tech Provider</b>: that can't be undone.</> },
   { id: "service", name: "Posting service", marks: ["tiktok", "x"], does: "For TikTok and X, through a company called Zernio.",
     wants: [{ key: "key", label: "API key", secret: true, check: (v) => between("API key", 16, 300)(v) ?? (/^(sk|zrk)_/.test(v) ? null : "Its key starts with sk_ or zrk_"), eg: "sk_…" }],
     steps: () => [
@@ -72,7 +76,7 @@ function One({ app, has, open, onOpen }: { app: AppInfo; has: Set | null; open: 
     <section ref={box} className={css.app}>
       <header><span>{app.marks.map((m) => <PlatformMark key={m} platform={m} size={22} />)}</span><div><h3>{app.name}</h3>{has ? <p className={css.good}><CircleCheck aria-hidden />In place since {when.date(when.dayOf(has.at))}{has.hint && `, ${has.hint}`}</p> : <p className="dim">{app.does}</p>}</div>
         <Button aria-expanded={open} aria-label={`${open ? "Close" : has ? "Change" : "Set up"} ${app.name}`} onClick={() => onOpen(!open)}>{open ? "Close" : has ? "Change" : "Set up"}</Button></header>
-      {open && <div className={css.setup}><ol className={css.steps}>{app.steps(`${at}/connect/${app.id}/back`).map((s, i) => <li key={i}>{s}</li>)}</ol><Form app={app} replaces={!!has} onDone={() => onOpen(false)} />{app.then && <p className="dim s">{app.then}</p>}{has && <div><Button text danger onClick={() => void away()}>Take this key out</Button></div>}</div>}
+      {open && <div className={css.setup}>{app.thing && !has && <p>Already have {app.thing} there? Use it again and skip what is done.</p>}<ol className={css.steps}>{app.steps(`${at}/connect/${app.id}/back`).map((s, i) => <li key={i}>{s}</li>)}</ol><Form app={app} replaces={!!has} onDone={() => onOpen(false)} />{app.then && <p className="dim s">{app.then}</p>}{has && <div><Button text danger onClick={() => void away()}>Take this key out</Button></div>}</div>}
     </section>
   );
 }

@@ -2,13 +2,14 @@
 import { Archive, ArchiveRestore, CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointer, type ReactNode } from "react";
 import { useLocation } from "wouter";
-import type { Kind, Stage } from "../../../../shared/lists";
+import { KIND_NAMES, type Kind, type Stage } from "../../../../shared/lists";
 import { addDays, monthStart, weekStart } from "../../../../shared/time";
 import type { VideoCard } from "../../../../shared/types";
-import { Button, ChoicePick, ClockInput, cx, Dialog, Field, IconButton, Input, KindPick, PersonPick, StageMark, StagePick, STAGE_COLOUR, toast } from "../../kit";
-import { cache, useAct, useQ, type Act, type See } from "../../lib/hub";
+import { Button, ChoicePick, ClockInput, cx, Dialog, Field, IconButton, Input, KindMark, KindPick, PersonPick, StageMark, StagePick, STAGE_COLOUR, sure, toast, Who } from "../../kit";
+import { cache, read, useAct, useQ, type Act, type See } from "../../lib/hub";
 import { useSpace, useWhen } from "../../lib/me";
 import { cutText, many } from "../../lib/words";
+import { low, toAccounts } from "../post/say";
 import { rowOf, signOf, type Row } from "./order";
 import css from "./plan.module.css";
 
@@ -24,10 +25,13 @@ export interface Edits {
   set: (v: VideoCard, p: Change) => void;
   /** Changes many the same way, with Undo. */
   all: (vs: readonly VideoCard[], p: Omit<Change, "title" | "kind">) => void;
-  /** Puts videos away, or brings them back, with Undo. */
-  away: (vs: readonly Named[], on: boolean) => void;
+  /** Puts videos away, or brings them back, with Undo. A single one whose post is on its way is a question first. True when something changed. */
+  away: (vs: readonly Named[], on: boolean) => Promise<boolean>;
 }
-const put = (ids: ReadonlySet<string>, p: Change) => (see: See) => see("videos.list", (l) => l.map((v) => (ids.has(v.id) ? { ...v, ...p, ...(p.stage && p.stage !== v.stage ? { stageAt: Date.now() } : {}) } : v)));
+const put = (ids: ReadonlySet<string>, p: Change) => (see: See) => {
+  const now = <V extends VideoCard>(v: V): V => (ids.has(v.id) ? { ...v, ...p, ...(p.stage && p.stage !== v.stage ? { stageAt: Date.now() } : {}) } : v);
+  see("videos.list", (l) => l.map(now)); see("video.get", (d) => (ids.has(d.video.id) ? { ...d, video: now(d.video) } : d));
+};
 /** The hub takes 200 at a time. */
 const by200 = <T,>(l: readonly T[]) => Array.from({ length: Math.ceil(l.length / 200) }, (_, i) => l.slice(i * 200, i * 200 + 200));
 /** Numbers run per format, so there can be three videos called 001: messages say the title too. */
@@ -40,19 +44,31 @@ export function useEdits(on?: (v: VideoCard, p: Change) => void): Edits {
   const { run: one } = useAct("video.update", { first: (see, { id, ...p }) => put(new Set([id]), p as Change)(see) });
   const { run: lot } = useAct("video.many", { first: (see, { ids, set }) => put(new Set(ids), set as Change)(see) });
   const { run: shelf } = useAct("video.archiveMany", { first: (see, { ids, on: gone }) => { const s = new Set(ids); see("videos.list", (l, q) => (!!q.archived === (gone ?? true) ? l : l.filter((v) => !s.has(v.id)))); } });
+  const { run: cancel } = useAct("post.cancel"), { id: space } = useSpace(), clock = useWhen(), at = useRef(clock.at); at.current = clock.at;
   const goto = useRef(go); goto.current = go;
   return useMemo(() => {
     const shelve = async (ids: readonly string[], gone: boolean) => { const all = { changed: [] as string[], kept: [] as Named[] }; for (const part of by200(ids)) { const r = await shelf({ ids: part, on: gone }); if (!r) return all.changed.length ? all : null; all.changed.push(...r.changed); all.kept.push(...r.kept); } return all; };
     const change = async (ids: readonly string[], set: Omit<Change, "title" | "kind">) => { const all = { changed: 0, kept: [] as Named[] }; for (const part of by200(ids)) { const r = await lot({ ids: part, set }); if (!r) return all.changed ? all : null; all.changed += r.changed; all.kept.push(...r.kept); } return all; };
-    const away: Edits["away"] = (vs, gone) => void shelve(vs.map((v) => v.id), gone).then((r) => {
-      if (!r) return; const n = r.changed.length, stay = r.kept.length ? ` ${names(r.kept)} stayed: ${r.kept.length > 1 ? "their posts are" : "its post is"} on the way.` : "";
-      if (!n) { toast.bad(stay.trim() || "Nothing changed."); return; }
+    /** Its post is on the way. Without the video that post can't go out, so somebody says so first. */
+    const letGo = async (v: Named) => {
+      const d = await read(space, "video.get", { id: v.id }).catch(() => null), going = d?.posts.filter((p) => p.state === "approved" || p.state === "sending").sort((a, b) => (a.at ?? 0) - (b.at ?? 0)) ?? [], p = going[0]; if (!d || !p) return !!d;
+      const to = p.targets.filter((t) => t.state !== "cancelled").map((t) => t.account);
+      if (!(await sure({ title: "Its post is on the way", text: `${nameOf(v)} goes out ${p.at && p.at > Date.now() ? low(at.current(p.at)) : "now"} to ${toAccounts(to)}. If you put the video away, ${going.length > 1 ? `its ${going.length} posts are` : "that post is"} cancelled.`, yes: "Cancel it and put away", no: "Keep it", danger: true }))) return false;
+      for (const x of going) if (!(await cancel({ id: x.id }))) return false; return true;
+    };
+    const away: Edits["away"] = (vs, gone) => shelve(vs.map((v) => v.id), gone).then(async (r) => {
+      if (!r) return false; const one = gone && vs.length === 1 && !r.changed.length ? r.kept[0] : undefined;
+      if (one) { if (!(await letGo(one)) || !(await shelve([one.id], true))?.changed.length) return false; toast(`${nameOf(one)} is put away. Its post is cancelled.`, { label: "Bring it back", go: () => void shelve([one.id], false) }); return true; }
+      const n = r.changed.length, stay = r.kept.length ? ` ${names(r.kept)} stayed: ${r.kept.length > 1 ? "their posts are" : "its post is"} on the way.` : "";
+      if (!n) { toast.bad(stay.trim() || "Nothing changed."); return false; }
       const only = vs.find((v) => v.id === r.changed[0]), did = n === 1 ? `${only ? nameOf(only) : "It"} is ${gone ? "put away" : "back in the plan"}.` : `${n} are ${gone ? "put away" : "back in the plan"}.`;
-      toast(did + stay, { label: "Undo", go: () => void shelve(r.changed, !gone) });
+      toast(did + stay, { label: "Undo", go: () => void shelve(r.changed, !gone) }); return true;
     });
     return {
       set: (v, p) => {
         heard.current?.(v, p); void one({ id: v.id, ...p }).then((r) => {
+          // The same number was taken in the new format, so the video has another one now. Nobody asked for that, so it is said.
+          if (r && p.kind && r.code !== v.code) toast(`It is ${KIND_NAMES[r.kind]} ${r.code} now. There already is a ${KIND_NAMES[r.kind]} ${v.code}.`, { label: "Undo", go: () => void one({ id: v.id, kind: v.kind, num: v.num }) });
           if (r && p.stage === "scheduled" && r.postState !== "approved" && r.postState !== "sending") toast(`${nameOf(r)} says Scheduled, but no post is booked.`, { label: "Book it", go: () => goto.current(`/video/${r.id}?tab=post`) });
         });
       },
@@ -67,7 +83,7 @@ export function useEdits(on?: (v: VideoCard, p: Change) => void): Edits {
       },
       away,
     };
-  }, [one, lot, shelf]);
+  }, [one, lot, shelf, cancel, space]);
 }
 
 /** Makes a video. It is in the list the moment the hub has given it a number. */
@@ -98,7 +114,7 @@ export function Pop({ button, label, children, onOpen }: { button: (p: PopButton
   const close = useCallback(() => setOpen(false), []);
   useLayoutEffect(() => {
     const b = box.current, a = at.current; if (!open || !b || !a) return; b.showPopover(); told.current?.(true);
-    const place = () => { const r = a.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight, below = r.bottom + 6 + h < innerHeight - 8 || r.top < h + 14; b.style.left = `${Math.max(8, Math.min(document.documentElement.clientWidth - w - 8, r.left))}px`; b.style.top = `${below ? Math.max(8, Math.min(r.bottom + 6, innerHeight - h - 8)) : r.top - h - 6}px`; };
+    const place = () => { const r = a.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight, below = r.bottom + 6 + h < innerHeight - 8 || r.top < h + 14; b.style.left = `${Math.max(8, Math.min(document.body.getBoundingClientRect().right - w - 8, r.left))}px`; b.style.top = `${below ? Math.max(8, Math.min(r.bottom + 6, innerHeight - h - 8)) : r.top - h - 6}px`; };
     place(); b.querySelector<HTMLElement>("[data-first]")?.focus({ preventScroll: true });
     addEventListener("resize", place); document.addEventListener("scroll", place, { capture: true, passive: true });
     return () => { removeEventListener("resize", place); document.removeEventListener("scroll", place, { capture: true }); if (b.contains(document.activeElement) || document.activeElement === document.body) a.focus({ preventScroll: true }); told.current?.(false); };
@@ -161,13 +177,13 @@ export function WhenField({ value, onValue, empty = "No date yet", label = "Date
   return <Pop label={label} button={(p) => <button type="button" id={id} className={cx(css.wfield, !value.day && css.unset)} aria-label={`${label}: ${value.day ? when.date(value.day) : empty}${value.time ? `, ${value.time}` : ""}`} {...p}><CalendarDays aria-hidden /><span>{value.day ? `${when.date(value.day)}${value.time ? `, ${value.time}` : ""}` : empty}</span></button>}>{(close) => <WhenBox value={value} onValue={onValue} close={close} />}</Pop>;
 }
 /** The day of one video, ready to change. A day that belongs to a booked post moves that post, after one more tap. */
-export function WhenOf({ r, edits, onOpen, className }: { r: Row; edits: Edits; onOpen?: (on: boolean) => void; className?: string }) {
+export function WhenOf({ r, edits, onOpen, field }: { r: Row; edits: Edits; onOpen?: (on: boolean) => void; /** Drawn as a field, not as a cell of the table. */ field?: boolean }) {
   const { may } = useSpace(), when = useWhen(), { v } = r, move = useAct("post.move", { says: (_, a) => (a.day && a.time ? `Moved to ${when.at(when.moment(a.day, a.time))}.` : null) });
-  const words = <DayWords r={r} />;
-  if (!may.edit || r.from === "out" || v.postState === "sending" || (r.from === "post" && v.postState !== "draft" && v.postState !== "approved")) return <span className={cx(css.when, className)}>{words}</span>;
+  const words = <DayWords r={r} line={field && !!r.day} />;
+  if (!may.edit || r.from === "out" || v.postState === "sending" || (r.from === "post" && v.postState !== "draft" && v.postState !== "approved")) return <span className={field ? cx(css.fixed, may.edit && css.level) : css.when}>{words}</span>;
   const says = `Date of ${v.code}: ${r.day ? when.date(r.day) : "none"}${r.time ? `, ${r.time}` : ""}. Change it`;
   return (
-    <Pop label={`Date of ${v.code}`} onOpen={onOpen} button={(p) => <button type="button" className={cx(css.when, css.can, className)} aria-label={says} {...p}>{words}</button>}>
+    <Pop label={`Date of ${v.code}`} onOpen={onOpen} button={(p) => <button type="button" className={cx(field ? css.wfield : css.when, !field && css.can)} aria-label={says} {...p}>{words}</button>}>
       {(close) => (r.from === "post"
         ? <WhenBox value={{ day: r.day, time: r.time }} close={close} yes={v.postState === "draft" ? "Move the post" : "Move the booked post"} note={v.postState === "draft" ? "A post is waiting for a yes. Its time moves too." : may.approve ? "This is booked. The post moves with it, and your yes still counts." : "This is booked. If it moves, it needs a new yes."} onValue={({ day, time }) => { if (day && time && v.postId) void move.run({ id: v.postId, day, time }); }} />
         : <WhenBox value={{ day: v.planDate, time: v.planTime }} close={close} onValue={({ day, time }) => edits.set(v, { planDate: day, planTime: day ? time : null })} />)}
@@ -189,22 +205,32 @@ export function CodeLine({ v, stage }: { v: VideoCard; stage?: boolean }) {
 }
 
 /* ------------------------------------------------ everything about one video, to change in one place */
+/** Every fact of a video, each in a field of its own. Somebody who may only look reads the words, and nothing about what isn't set. */
+export function Fields({ v, edits, row }: { v: VideoCard; edits: Edits; /** Beside each other, with the date last. */ row?: boolean }) {
+  const when = useWhen(), { may } = useSpace(), one = (label: string, field: ReactNode, words: ReactNode, fixed = !may.edit) => (!fixed ? <Field key={label} label={label}>{field}</Field> : words ? <div key={label}><span className={css.lab}>{label}</span><span className={cx(css.fixed, may.edit && css.level)}>{words}</span></div> : null);
+  const date = <div key="Date"><span className={css.lab}>Date</span><WhenOf r={rowOf(v, when.tz, when.today)} edits={edits} field /></div>;
+  return (
+    <>
+      {one("Stage", <StagePick value={v.stage} onValue={(x) => x && edits.set(v, { stage: x })} />, <StageMark stage={v.stage} />)}
+      {one("Responsible", <PersonPick value={v.who} onValue={(who) => edits.set(v, { who })} />, <Who id={v.who} />)}
+      {!row && date}
+      {/* Once it is out, its format is what it is. */}
+      {one("Format", <KindPick value={v.kind} onValue={(x: Kind | null) => x && edits.set(v, { kind: x })} />, <KindMark kind={v.kind} />, !may.edit || v.out > 0)}
+      {one("Hook", <ChoicePick list="hook" value={v.hook} onValue={(hook) => edits.set(v, { hook })} />, v.hook)}
+      {one("Series", <ChoicePick list="series" value={v.series} onValue={(series) => edits.set(v, { series })} />, v.series)}
+      {one("Audience", <ChoicePick list="audience" value={v.audience} onValue={(audience) => edits.set(v, { audience })} />, v.audience)}
+      {row && date}
+    </>
+  );
+}
 export function Details({ v, edits, onClose }: { v: VideoCard; edits: Edits; onClose: () => void }) {
-  const when = useWhen(), [, go] = useLocation(), [title, setTitle] = useState(v.title), r = rowOf(v, when.tz, when.today), name = useRef(title); name.current = title;
+  const [, go] = useLocation(), [title, setTitle] = useState(v.title), name = useRef(title); name.current = title;
   const keep = () => { const t = name.current.trim(); if (!t) setTitle(v.title); else if (t !== v.title) edits.set(v, { title: t }); };
   const done = () => { keep(); onClose(); };
   return (
-    <Dialog title={v.code} onClose={done} onSubmit={done} foot={<><Button icon={v.archivedAt ? ArchiveRestore : Archive} onClick={() => { done(); edits.away([v], !v.archivedAt); }}>{v.archivedAt ? "Bring back" : "Put away"}</Button><Button onClick={() => { done(); go(`/video/${v.id}`); }}>Open</Button><Button go submit>Done</Button></>}>
+    <Dialog title={v.code} onClose={done} onSubmit={done} foot={<><Button icon={v.archivedAt ? ArchiveRestore : Archive} onClick={() => { done(); void edits.away([v], !v.archivedAt); }}>{v.archivedAt ? "Bring back" : "Put away"}</Button><Button onClick={() => { done(); go(`/video/${v.id}`); }}>Open</Button><Button go submit>Done</Button></>}>
       <Field label="Title"><Input value={title} onValue={setTitle} onBlur={keep} maxLength={200} /></Field>
-      <div className={css.two}>
-        <Field label="Stage"><StagePick value={v.stage} onValue={(x) => x && edits.set(v, { stage: x })} /></Field>
-        <Field label="Responsible"><PersonPick value={v.who} onValue={(who) => edits.set(v, { who })} /></Field>
-        <div><span className={css.lab}>Date</span><WhenOf r={r} edits={edits} className={css.wfield} /></div>
-        <Field label="Format"><KindPick value={v.kind} onValue={(x: Kind | null) => x && edits.set(v, { kind: x })} /></Field>
-        <Field label="Hook"><ChoicePick list="hook" value={v.hook} onValue={(hook) => edits.set(v, { hook })} /></Field>
-        <Field label="Series"><ChoicePick list="series" value={v.series} onValue={(series) => edits.set(v, { series })} /></Field>
-        <Field label="Audience"><ChoicePick list="audience" value={v.audience} onValue={(audience) => edits.set(v, { audience })} /></Field>
-      </div>
+      <div className={css.two}><Fields v={v} edits={edits} /></div>
     </Dialog>
   );
 }
