@@ -313,6 +313,8 @@ export interface TalkReply {
   end?: string;
   /** The talk's running mood: how he is taking you. */
   mood?: number;
+  /** How you say it, if the story wants to choose (talkFeel.ts); else it is worked out from the tone and the words. */
+  feel?: import("./talkFeel").FeelNote;
   /** A note for later in this same talk ("snapped"). */
   set?: string[];
   /** Values the arc keeps. */
@@ -384,6 +386,8 @@ export interface TalkNode {
   /** This node on a different screen (the speech at Den's night: the dial). */
   screen?: LifeScreen;
   say?: string[];
+  /** How he says it, if the story wants to choose (talkFeel.ts); else it is worked out from the words. */
+  feel?: import("./talkFeel").FeelNote;
   replies?: TalkReply[];
   activity?: LifeActivity;
   /** [condition, node]: the first that holds; "" is the fallback. */

@@ -45,6 +45,12 @@ export interface TalkUIProps {
   /** Hidden while the scene loads or a cut scene plays. */
   hidden?: boolean;
   strip?: ReactNode;
+  /** Optional: the end of the talk, in the answers' place once the last line has been read (what changed, Continue).
+   *  Give it with that last line, in place of `answers`. A long one scrolls inside; mark the button that must always
+   *  show with the class `tk-foot`. */
+  panel?: ReactNode;
+  /** Optional: told once a line when the answers (or the panel) come up. */
+  onWaiting?: () => void;
 }
 
 /** The words' and answers' sizes for a stage this big (CSS px). */
@@ -110,7 +116,7 @@ function measurer(font: string): (s: string) => number {
 
 const typing = (t: EventTarget | null) => t instanceof HTMLInputElement || t instanceof HTMLSelectElement || t instanceof HTMLTextAreaElement;
 
-export default function TalkUI({ line, head, answers, clock = null, onAdvance, onAnswer, hidden, strip }: TalkUIProps) {
+export default function TalkUI({ line, head, answers, clock = null, onAdvance, onAnswer, hidden, strip, panel, onWaiting }: TalkUIProps) {
   const root = useRef<HTMLDivElement>(null);
   const stage = useStage(root);
   const still = useStill();
@@ -137,9 +143,11 @@ export default function TalkUI({ line, head, answers, clock = null, onAdvance, o
   const text = pages[page] ?? "";
   const ready = !!stage && !hidden;
   const answering = ready && !!answers?.length && (cur.read || !line);
+  const hasEnd = !answers?.length && !!panel;
+  const ending = ready && hasEnd && (cur.read || !line);
 
   // ── going on ──
-  const calls = useRef({ onAdvance, onAnswer }); calls.current = { onAdvance, onAnswer };
+  const calls = useRef({ onAdvance, onAnswer, onWaiting }); calls.current = { onAdvance, onAnswer, onWaiting };
   const told = useRef("");
   const shownAt = useRef(0);
   const next = useCallback(() => {
@@ -149,18 +157,21 @@ export default function TalkUI({ line, head, answers, clock = null, onAdvance, o
   }, [line, ready, cur.read, page, pages.length, key]);
   // the line has been read and there is nothing to answer: the parent goes on (once a line)
   useEffect(() => {
-    if (!line || !cur.read || hidden || answers?.length || told.current === key) return;
+    if (!line || !cur.read || hidden || answers?.length || hasEnd || told.current === key) return;
     told.current = key;
     calls.current.onAdvance();
-  }, [line, cur.read, hidden, answers?.length, key]);
+  }, [line, cur.read, hidden, answers?.length, hasEnd, key]);
+  useEffect(() => { if (answering || ending) calls.current.onWaiting?.(); }, [answering, ending, key]);
   useEffect(() => { shownAt.current = performance.now(); }, [key, page, ready]);
   // the reading time of this piece
   useEffect(() => {
     if (!line || !ready || cur.read || !pages.length) return;
     // (a test page may hold the words still: window.__talkHold)
     let id = 0;
-    const go = () => { if ((window as unknown as { __talkHold?: boolean }).__talkHold) id = window.setTimeout(go, 200); else next(); };
-    id = window.setTimeout(go, readSeconds(text) * 1000);
+    // (and window.__talkFast runs through them, for a test that only wants the end)
+    const w = window as unknown as { __talkHold?: boolean; __talkFast?: boolean };
+    const go = () => { if (w.__talkHold) id = window.setTimeout(go, 200); else next(); };
+    id = window.setTimeout(go, w.__talkFast ? 40 : readSeconds(text) * 1000);
     return () => window.clearTimeout(id);
   }, [line, ready, cur.read, pages.length, text, next]);
   /** A tap or a key: not in the first moment, so the tap that chose the last answer cannot also skip this line. */
@@ -192,11 +203,11 @@ export default function TalkUI({ line, head, answers, clock = null, onAdvance, o
         else if (e.key === " " && !(e.target instanceof HTMLButtonElement)) e.preventDefault();
         return;
       }
-      if (line && (e.key === " " || e.key === "Enter")) { e.preventDefault(); skip(); }
+      if (line && !ending && (e.key === " " || e.key === "Enter")) { e.preventDefault(); skip(); }
     };
     window.addEventListener("keydown", on);
     return () => window.removeEventListener("keydown", on);
-  }, [ready, answering, spoken, silent, pick, skip, line]);
+  }, [ready, answering, ending, spoken, silent, pick, skip, line]);
 
   // the clock
   const bar = useRef<HTMLElement>(null);
@@ -219,6 +230,24 @@ export default function TalkUI({ line, head, answers, clock = null, onAdvance, o
   const top = useRef<HTMLDivElement>(null);
   const under = useRef<HTMLDivElement>(null);
   const answersText = (answers ?? []).map((a) => `${a.text}${a.note ?? ""}${a.locked ?? ""}`).join("|");
+  // the panel at the end: how high it is (the words sit on top of it on an upright phone)
+  const end = useRef<HTMLDivElement>(null);
+  const [endH, setEndH] = useState(0);
+  useLayoutEffect(() => {
+    const el = end.current;
+    if (!el || !stage || !ending) { setEndH(0); return; }
+    const fit = () => {
+      const over = top.current?.offsetHeight ?? 0, foot = upright ? 0 : (under.current?.offsetHeight ?? 0) + 10;
+      el.style.bottom = upright ? "0px" : `${foot}px`;
+      el.style.maxHeight = `${Math.round(upright ? stage.h * 0.44 : stage.h - over - foot - 12)}px`;
+      setEndH(el.offsetHeight);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    if (under.current) ro.observe(under.current);
+    return () => ro.disconnect();
+  }, [ending, stage, upright]);
   useLayoutEffect(() => {
     const el = box.current;
     if (!el || !stage || !answering) return;
@@ -253,7 +282,7 @@ export default function TalkUI({ line, head, answers, clock = null, onAdvance, o
       if (!el) return;
       const w = el.offsetWidth, hh = el.offsetHeight;
       if (!w || !hh) return;
-      const roof = Math.max(stage.top, top.current?.offsetHeight ?? 0) + 12, floor = stage.h * (1 - ANSWERS_SHARE) - 8;
+      const roof = Math.max(stage.top, top.current?.offsetHeight ?? 0) + 12, floor = stage.h - Math.max(stage.h * ANSWERS_SHARE, end.current?.offsetHeight ?? 0) - 8;
       const p = placeBubble({ w, h: hh, head: h!, area: { x: 10, y: roof, w: stage.w - 20, h: Math.max(hh, floor - roof) }, prev: side });
       // a cut to another shot (his head jumps): the bubble is there at once, it does not slide across the screen
       const cut = !pos || !was || Math.hypot(h!.x - was.x, h!.y - was.y) > stage.w * 0.14 || p.side !== side;
@@ -279,8 +308,8 @@ export default function TalkUI({ line, head, answers, clock = null, onAdvance, o
   const shown = line && ready && text ? text : "";
   const list = shown ? shown.split(/\s+/) : [];
   const step = still ? 0 : Math.min(28, 300 / Math.max(1, list.length));
-  const again = answering && pages.length > 1 ? () => setAt({ key, page: 0, read: false }) : undefined;
-  const more = !answering && !!line;
+  const again = (answering || ending) && pages.length > 1 ? () => setAt({ key, page: 0, read: false }) : undefined;
+  const more = !answering && !ending && !!line;
   const wordsOf = (
     <p className="tk-words" key={`${key}/${page}`} aria-live="polite" style={{ "--tk-step": `${step}ms` } as CSSProperties}>
       {list.map((w, i) => <Fragment key={i}><span style={still ? undefined : ({ "--i": i } as CSSProperties)}>{w}</span>{i < list.length - 1 ? " " : ""}</Fragment>)}
@@ -291,8 +320,8 @@ export default function TalkUI({ line, head, answers, clock = null, onAdvance, o
 
   return (
     <div ref={root} className="tk" data-talkui={line?.id ?? ""} data-layout={upright ? "upright" : "wide"} data-words={shown ? (inBubble ? "bubble" : narr ? "caption" : "subtitle") : "none"}
-      data-phase={!ready ? "hidden" : answering ? "answers" : line ? "line" : "wait"} data-page={`${page + 1}/${Math.max(1, pages.length)}`} data-still={still ? 1 : 0} style={{ "--tk-line": `${size.line}px` } as CSSProperties}>
-      {ready && line && !answering && <button type="button" className="tk-go" aria-label="Go on" tabIndex={-1} onClick={skip} data-talk-go />}
+      data-phase={!ready ? "hidden" : answering ? "answers" : ending ? "end" : line ? "line" : "wait"} data-page={`${page + 1}/${Math.max(1, pages.length)}`} data-still={still ? 1 : 0} style={{ "--tk-line": `${size.line}px` } as CSSProperties}>
+      {ready && line && !answering && !ending && <button type="button" className="tk-go" aria-label="Go on" tabIndex={-1} onClick={skip} data-talk-go />}
       <div ref={top} className="tk-strip" data-talk-strip>{strip}</div>
 
       {shown && inBubble && line && (
@@ -305,7 +334,7 @@ export default function TalkUI({ line, head, answers, clock = null, onAdvance, o
         </div>
       )}
       {!inBubble && (
-        <div ref={under} className={`tk-under ${line?.how ?? "say"}`} style={{ bottom: upright && stage ? stage.h * ANSWERS_SHARE + 6 : 0 }} data-show={shown ? 1 : 0}>
+        <div ref={under} className={`tk-under ${line?.how ?? "say"}`} style={{ bottom: upright && stage ? Math.max(stage.h * ANSWERS_SHARE, endH) + 6 : 0 }} data-show={shown ? 1 : 0}>
           {shown && line && (
             <div className="tk-sub" data-talk-words data-talk-subtitle onClick={again} style={{ maxWidth: upright ? undefined : size.bubble + 24, fontSize: fs, fontWeight: weight, "--who": colour } as CSSProperties}>
               {!narr && <b className="tk-name">{line.how === "phone" && <span aria-hidden>📱 </span>}{line.name}</b>}
@@ -333,6 +362,7 @@ export default function TalkUI({ line, head, answers, clock = null, onAdvance, o
           )}
         </div>
       )}
+      {ending && <div ref={end} className="tk-panel" data-talk-panel style={{ width: upright ? undefined : size.column }}>{panel}</div>}
     </div>
   );
 }

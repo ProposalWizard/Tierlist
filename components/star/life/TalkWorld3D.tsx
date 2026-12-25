@@ -11,9 +11,13 @@
 import { useEffect, useRef, useState } from "react";
 import type { Director } from "@/lib/star/cutscene/director";
 import type { Talk3D } from "@/lib/star/life/talk3d";
+import type { TalkStage } from "../talk/talkStage";
+import { headsOnScreen, headsSeen } from "../talk/talkHeads";
 
-export default function TalkWorld3D({ talk, speaker, onFail, onReady, cutScene, onCutDone }: {
+export default function TalkWorld3D({ talk, speaker, onFail, onReady, cutScene, onCutDone, stage }: {
   talk: Talk3D; speaker: "them" | "you"; onFail?: () => void; onReady?: () => void;
+  /** The words over it (talkStage.ts): they wait for this place, sit by its heads, and cue its people. */
+  stage?: TalkStage;
   /** Hand over to the cut scene appended to the talk (talk3d.ts withCutScene): same scene, the camera blends in. */
   cutScene?: boolean; onCutDone?: () => void;
 }) {
@@ -33,6 +37,7 @@ export default function TalkWorld3D({ talk, speaker, onFail, onReady, cutScene, 
     if (!el) return;
     let dead = false;
     let raf = 0;
+    stage?.setReady(false);
     (async () => {
       try {
         const { createDirector } = await import("@/lib/star/cutscene/director");
@@ -67,6 +72,9 @@ export default function TalkWorld3D({ talk, speaker, onFail, onReady, cutScene, 
           raf = requestAnimationFrame(tick);
         };
         raf = requestAnimationFrame(tick);
+        const ids = () => talk.script.cast.map((m) => m.id);
+        (window as unknown as { __talkHeads?: unknown }).__talkHeads = () => headsSeen(d, el, ids());
+        if (stage) { stage.headOf = headsOnScreen(d, el, ids); stage.setReady(true); }
         setReady(true);
         (window as unknown as { __talk3dReady?: boolean; __talk3d?: Director }).__talk3dReady = true;
         (window as unknown as { __talk3d?: Director }).__talk3d = d;
@@ -79,6 +87,7 @@ export default function TalkWorld3D({ talk, speaker, onFail, onReady, cutScene, 
     return () => {
       dead = true;
       cancelAnimationFrame(raf);
+      if (stage) { stage.headOf = null; stage.setReady(null); }
       dir.current?.dispose();
       dir.current = null;
       (window as unknown as { __talk3dReady?: boolean }).__talk3dReady = false;
