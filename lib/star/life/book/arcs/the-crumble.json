@@ -249,7 +249,7 @@
         "npc": [
          {
           "slot": "canteen",
-          "bond": 1
+          "bond": 3
          }
         ],
         "arc": {

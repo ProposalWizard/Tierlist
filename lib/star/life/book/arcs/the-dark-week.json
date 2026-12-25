@@ -368,6 +368,10 @@
           "slot": "physio",
           "bond": 3,
           "respect": 6
+         },
+         {
+          "slot": "mate",
+          "bond": 6
          }
         ],
         "arc": {
@@ -709,7 +713,7 @@
         "npc": [
          {
           "slot": "mate",
-          "bond": 2
+          "bond": 6
          }
         ],
         "arc": {
