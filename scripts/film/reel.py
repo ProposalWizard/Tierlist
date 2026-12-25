@@ -19,7 +19,7 @@ def opt(name, d):
     return d
 fps = int(opt("--fps", 30)); width = int(opt("--width", 780)); face = opt("--font", None)
 out, plan = args[0], json.load(open(args[1]))
-BAND = round(width * 0.15)
+BAND = round(width * 0.17)
 
 def font(px, heavy=True):
     for p in ([face] if face and heavy else []) + ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"]:
@@ -27,10 +27,11 @@ def font(px, heavy=True):
     return ImageFont.load_default()
 
 def band(title, sub):
-    im = Image.new("RGB", (width, BAND), (10, 14, 18)); d = ImageDraw.Draw(im)
-    f, g = font(round(BAND * 0.50)), font(round(BAND * 0.27), heavy=False)
-    d.text((round(width * 0.035), BAND / 2), title, font=f, fill=(255, 255, 255), anchor="lm")
-    d.text((width - round(width * 0.035), BAND / 2), sub, font=g, fill=(74, 222, 128), anchor="rm")
+    """Title on top, the small line under it, so a long title never runs into it."""
+    im = Image.new("RGB", (width, BAND), (10, 14, 18)); d = ImageDraw.Draw(im); x = round(width * 0.04)
+    f, g = font(round(BAND * 0.42)), font(round(BAND * 0.26))
+    d.text((x, BAND * 0.34), title, font=f, fill=(255, 255, 255), anchor="lm")
+    d.text((x, BAND * 0.74), sub, font=g, fill=(74, 222, 128), anchor="lm")
     d.rectangle((0, BAND - 4, width, BAND), fill=(74, 222, 128))
     return im
 
