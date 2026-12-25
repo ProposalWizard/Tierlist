@@ -46,8 +46,8 @@ import { updatePersonalBests, plCareer } from "./records";
 import { computeStarRating, growthMultiplier } from "./rating";
 import { NEW_CAREER_REPUTATION, changeReputation, cheekyMissReputation } from "./reputation";
 import { freshUnlocks } from "./unlocks";
-import { addFame, FAME_EVENTS, wearItems, isWornOut } from "./fame";
-import { restDaysBetween, dailyRecovery, energyFactorFor, clampEnergy, ENERGY_FULL_MATCH_MEDIUM } from "./energy";
+import { addFame, FAME_EVENTS, wearItems } from "./fame";
+import { restDaysBetween, dailyRecovery, homeRest, energyFactorFor, clampEnergy, ENERGY_FULL_MATCH_MEDIUM } from "./energy";
 import { seasonStanding } from "./seasonStanding";
 import { considerRecommendations, payPresidentWages } from "./clubPowers";
 import { creditStadiumRevenue, facilitiesFor, progressStadiumBuilds } from "./facilities";
@@ -698,7 +698,6 @@ export function restRecoveryAfter(career: CareerState, settled: Fixture, fixture
   const from = fixtureTimestamp(career.player.startYear, career.season, settled.week, settled.kind, division);
   const to = fixtureTimestamp(career.player.startYear, career.season, next.week, next.kind, division);
   const days = restDaysBetween(from, to);
-  const ownsProperty = (career.ownedItems ?? []).some(i => i.category === "property" && !isWornOut(i));
   const tier = career.player.club ? facilitiesFor(career, career.player.club).trainingGroundTier : 1;
   // The story's first week (Mikey, 24 Oct 2026): before game 2 the rest days
   // fill you right up, so no "low energy, use a can" comes before the physio
@@ -706,7 +705,7 @@ export function restRecoveryAfter(career: CareerState, settled: Fixture, fixture
   if (career.unlocks?.story && !career.unlocks.seen.includes("beat-can") && (career.careerStats?.appearances ?? 0) < 1) return 100;
   // Happiness decides how well you recover (relationships.ts, Mikey 4 Oct 2026).
   // The gym's Resilience (gym/effect.ts, behind its flag: x1 while it is off).
-  return days * (dailyRecovery(ownsProperty, tier) + paidRecoveryPerDay()) * happinessEnergyFactor(happinessOf(career)) * recoveryScale(career);
+  return days * (dailyRecovery(homeRest(career.ownedItems), tier) + paidRecoveryPerDay()) * happinessEnergyFactor(happinessOf(career)) * recoveryScale(career);
 }
 
 export function creditMatchResult(
