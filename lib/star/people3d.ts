@@ -29,6 +29,7 @@
 import { setAgeBody } from "./people/ageBody";
 import { fitHipJoints } from "./three3d/hipFit";
 import { fitStride, strideKey } from "./three3d/stride";
+import { standClip, stanceFor, standingOn, type StanceId } from "./three3d/standing";
 import type * as THREE from "three";
 import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { loadGltfCached } from "./three3d/perf";
@@ -180,6 +181,8 @@ export interface Person3D {
   you?: boolean;
   /** Style A: the proportions he was built to (style3d/toon/proportions.ts; "a" = as the file is). */
   prop?: ToonPropId;
+  /** How he stands (three3d/standing.ts): even, or his weight on one leg. */
+  stance?: StanceId;
 }
 
 /** A face picture fitted by faceFit.ts (or anything shaped like it). */
@@ -611,6 +614,8 @@ export interface MakePersonOptions {
   /** Style A: who this is (a stable id seeds his body), or `you` for your player (your chosen body). */
   who?: string;
   you?: boolean;
+  /** He sits smartly in the everyday seated clip too, knees over his feet (at a desk; three3d/standing.ts). */
+  smartSeat?: boolean;
   /** Style A: this build exactly (spare bodies built before anyone is known). */
   toonBody?: ToonBody;
   /** Style A: this head exactly. */
@@ -804,11 +809,15 @@ export function makePerson3d(
   // a seated clip keeps the hips' height as the file had it (the chair does not move).
   const k = hipsRest.y / ((anims.scene.userData as { hipsY?: number }).hipsY || hipsRest.y);
   const kSit = warp ? warp.hipsRestBefore.y / ((anims.scene.userData as { hipsY?: number }).hipsY || warp.hipsRestBefore.y) : k;
+  // how he stands: his own stance in every standing clip (three3d/standing.ts)
+  const stance = stanceFor(opts.who, !!opts.you);
   const mixer = new T.AnimationMixer(inner);
   const actions: Record<string, THREE.AnimationAction> = {};
   for (const clip of anims.animations) {
     // Style A: the standing idles with relaxed arms (his own copy, baked once per body)
-    const c = toonHead && IDLE_POSTURE_CLIPS.has(clip.name) ? toonIdleClip(T, prop && prop.id !== "a" ? `${toonHead}:${prop.id}` : toonHead, inner, bones, clip, hand) : clip.clone();
+    const stand = toonHead ? (cl: THREE.AnimationClip) => { standClip(T, inner, bones, rest, cl, SEATED_CLIPS.has(cl.name) ? kSit : k, strideKey(meta, toonHead, prop?.id), stance, opts.smartSeat); } : undefined;
+    const c = toonHead && IDLE_POSTURE_CLIPS.has(clip.name) ? toonIdleClip(T, `${prop && prop.id !== "a" ? `${toonHead}:${prop.id}` : toonHead}|${stance}${standingOn() ? "" : "-0"}`, inner, bones, clip, hand, stand) : clip.clone();
+    if (stand && !IDLE_POSTURE_CLIPS.has(clip.name)) stand(c);
     const kc = SEATED_CLIPS.has(clip.name) ? kSit : k;
     for (const tr of c.tracks) {
       if (tr.name.endsWith(".position")) { const v = tr.values.slice(); for (let i = 0; i < v.length; i++) v[i] *= kc; tr.values = v; }
@@ -848,7 +857,7 @@ export function makePerson3d(
       fingers[side] = out;
     }
   }
-  const person: Person3D = { root, body, outline, bones, mixer, actions, meta, u, hand, base, rest, hipsRest, unit, fingers, toon, toonHead, toonKey: toon && toonHead ? toonKey(toonHead, toon) : undefined, you: !!opts.you, prop: prop?.id };
+  const person: Person3D = { root, body, outline, bones, mixer, actions, meta, u, hand, base, rest, hipsRest, unit, fingers, toon, toonHead, toonKey: toon && toonHead ? toonKey(toonHead, toon) : undefined, you: !!opts.you, prop: prop?.id, stance };
   if (toonHead && fingers) {
     // Style A: relaxed hands from the start (the clips never move a finger); poseClips keeps them
     const relaxed = fingersDeg(RELAXED_FINGERS_DEG);
@@ -879,11 +888,12 @@ export function setToonBuild(p: Person3D, body: ToonBody) {
 
 const toonIdleCache = new Map<string, THREE.AnimationClip>();
 /** A Style A body's copy of a standing idle, its arms baked relaxed (three3d/runPosture.ts). */
-function toonIdleClip(T: Three, toon: string, inner: THREE.Object3D, bones: Record<string, THREE.Bone>, clip: THREE.AnimationClip, hand: Record<"L" | "R", HandFrame>): THREE.AnimationClip {
+function toonIdleClip(T: Three, toon: string, inner: THREE.Object3D, bones: Record<string, THREE.Bone>, clip: THREE.AnimationClip, hand: Record<"L" | "R", HandFrame>, stand?: (c: THREE.AnimationClip) => void): THREE.AnimationClip {
   const key = `${toon}|${clip.uuid}`;
   let fixed = toonIdleCache.get(key);
   if (!fixed) {
     fixed = clip.clone();
+    stand?.(fixed);
     relaxIdleArms(T, inner, bones, fixed, { L: hand.L.palm, R: hand.R.palm });
     toonIdleCache.set(key, fixed);
   }

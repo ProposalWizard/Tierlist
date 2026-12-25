@@ -23,7 +23,7 @@
 import {
   addCounters, addEvent, addGap, eventChunks, goalsReached, newSession, newSpeedId, rowSummary, screenAcc, screenWords, safeMessage,
   sessionMs, summarise, summaryText,
-  HITCH_MS, JUMP_MAX_MS, JUMP_SMOOTH_FRAMES, JUMP_SMOOTH_MS, SPEED_GOALS, SPEED_MAX_MS, TAP_LEAD_MS,
+  HITCH_MS, JUMP_MAX_MS, JUMP_SMOOTH_FRAMES, JUMP_SMOOTH_MS, SPEED_GOALS, SPEED_MAX_MS, SPEED_TOUR, TAP_LEAD_MS, tourOver, tourPage,
   type ScreenAcc, type SpeedDevice, type SpeedEvent, type SpeedMode, type SpeedSession, type SpeedSummary,
 } from "./speedTest";
 import { gpuNow, perfHook, perfIsTeam, perfPost, perfSpeedTest, perfWhere, startPerfRecorder } from "./perfRecorder";
@@ -48,6 +48,8 @@ export interface SpeedView {
   summary: SpeedSummary | null;
   send: SendState;
   dock: "top" | "bottom";
+  /** The tour's stop, from 1; absent: not a tour. */
+  tour?: number;
 }
 
 const STORE = SPEED_TEST_STORE;
@@ -184,10 +186,10 @@ function heapMB(): number | null {
   return m && typeof m.usedJSHeapSize === "number" ? Math.round(m.usedJSHeapSize / 1048576) : null;
 }
 
-function toast(words: string) {
+function toast(words: string, ms = 2500) {
   setView({ toast: words });
   if (toastTimer) clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => setView({ toast: null }), 2500);
+  toastTimer = setTimeout(() => setView({ toast: null }), ms);
 }
 
 function second() {
@@ -218,12 +220,25 @@ function second() {
         if (gl) toast(`✓ ${gl.label}`);
       }
     }
+    if (cur && cur.tour !== undefined && document.visibilityState !== "hidden") tourStep(cur, !!where.place && !curtainShowing());
     if (ticks % 30 === 0) void flush(false);
     else if (ticks % 10 === 0) persist();
   });
   const el = Math.floor(sessionMs(s, now()) / 1000);
   setView({ elapsed: el, goals: { ...s.goals } });
   if (sessionMs(s, now()) >= SPEED_MAX_MS) stopSpeedTest("time");
+}
+
+/** The tour (speedTest.ts SPEED_TOUR): counts this stop, then opens the next one by itself, or ends the test. */
+let tourUp = 0, tourHere = 0, leaving = false;
+function tourStep(cur: SpeedSession, up: boolean) {
+  if (leaving) return;
+  tourHere++; if (up) tourUp++;
+  if (!tourOver(cur.tour!, tourUp, tourHere)) return;
+  leaving = true;
+  for (const id of SPEED_TOUR[cur.tour!]?.ids ?? []) skipGoal(id); // (one already ticked stays ticked)
+  const next = tourPage(++cur.tour!);
+  setTimeout(() => { leaving = false; if (!running || s !== cur) return; if (next) window.location.href = next; else stopSpeedTest(); }, 0);
 }
 
 // ── sending and keeping ────────────────────────────────────────────────────────
@@ -259,8 +274,9 @@ async function flush(withSummary: boolean, final = false): Promise<boolean> {
   return post(rows);
 }
 
-function persist() {
-  try { sessionStorage.setItem(STORE, JSON.stringify({ stage: view.stage, session: s, dock: view.dock, summary: view.summary, send: view.send })); } catch { /* full, or private mode */ }
+/** unsent: what no answer has confirmed yet, sent again by the next page (a send made while a page closes often never leaves). */
+function persist(unsent: SpeedEvent[] = outbox) {
+  try { sessionStorage.setItem(STORE, JSON.stringify({ unsent, stage: view.stage, session: s, dock: view.dock, summary: view.summary, send: view.send })); } catch { /* full, or private mode */ }
 }
 
 // ── start, stop, carry on ──────────────────────────────────────────────────────
@@ -283,7 +299,7 @@ function arm() {
   };
   const onSwing = () => { shots++; };
   const onVis = () => { lastFrame = -1; if (document.visibilityState === "hidden") persist(); };
-  const onHide = () => { persist(); void flush(false); };
+  const onHide = () => { const unsent = [...retry.flatMap((r) => (r as { events?: SpeedEvent[] }).events ?? []), ...outbox]; void flush(false); persist(unsent); };
   window.addEventListener("error", onErr);
   window.addEventListener("unhandledrejection", onRej);
   window.addEventListener("kib-perf-load", onLoad);
@@ -317,13 +333,16 @@ function disarm() {
 }
 
 /** Start a test (Settings → 🛠 Dev, the admin tab, or ?speedtest=free|guided). One tap, nothing to fill in. */
-export function startSpeedTest(mode: SpeedMode = "free"): void {
+export function startSpeedTest(mode: SpeedMode = "free", tour = false): void {
   if (running) return;
   s = newSession(newSpeedId(now(), Math.random()), mode, now());
+  if (tour) { s.tour = 0; for (const g of SPEED_GOALS) if (g.more) s.goals[g.id] = "skipped"; }
+  tourUp = tourHere = 0;
   s.device = deviceNow();
   shots = 0; matchMs = 0; storyMs = 0; storyMatchMs = 0; talkMs = 0; ticks = 0; errCount = 0; outbox = []; retry = []; extras = "ready"; lastRung = undefined; jump = null; lastAct = null; lastTap = null;
   arm();
-  setView({ ...OFF, stage: "running", mode, id: s.id, dock: view.dock });
+  setView({ ...OFF, stage: "running", mode, id: s.id, dock: view.dock, goals: { ...s.goals }, tour: tour ? 1 : undefined });
+  if (tour) toast("Just play what you see. It moves on by itself.", 7000);
   persist();
 }
 
@@ -379,18 +398,19 @@ export function speedText(): string { return view.summary ? summaryText(view.sum
 /** After a reload: carry on a running test (counted as a reload), or show the card again. */
 export function resumeSpeedTest(): boolean {
   if (running || view.stage !== "off") return view.stage !== "off";
-  let k: { stage?: string; session?: SpeedSession; dock?: "top" | "bottom"; summary?: SpeedSummary | null; send?: SendState } | null = null;
+  let k: { unsent?: SpeedEvent[]; stage?: string; session?: SpeedSession; dock?: "top" | "bottom"; summary?: SpeedSummary | null; send?: SendState } | null = null;
   try { k = JSON.parse(sessionStorage.getItem(STORE) ?? "null"); } catch { k = null; }
   if (!k || !k.session || k.session.v !== 1) return false;
   s = k.session;
   if (k.stage === "running" && !s.endedAt && now() - s.startedAt < SPEED_MAX_MS) {
     s.reloads++;
-    shots = 0; matchMs = 0; storyMs = 0; storyMatchMs = 0; talkMs = 0; ticks = 0; errCount = 0; outbox = []; retry = []; extras = "ready"; lastRung = undefined; jump = null;
+    shots = 0; matchMs = 0; storyMs = 0; storyMatchMs = 0; talkMs = 0; ticks = 0; errCount = 0; outbox = Array.isArray(k.unsent) ? k.unsent.slice(-300) : []; retry = []; extras = "ready"; lastRung = undefined; jump = null;
     arm();
     note({ k: "reload", t: round1(t()) });
     // the reload itself: from the page starting again to the test running
     note({ k: "load", t: round1(t()), section: "page reload", ms: Math.round(performance.now()), shown: true, screen: where.screen });
-    setView({ ...OFF, stage: "running", mode: s.mode, id: s.id, dock: k.dock ?? "top", goals: { ...s.goals } });
+    setView({ ...OFF, stage: "running", mode: s.mode, id: s.id, dock: k.dock ?? "top", goals: { ...s.goals }, tour: s.tour === undefined ? undefined : s.tour + 1 });
+    if (s.tour !== undefined) toast(`${s.tour + 1} of ${SPEED_TOUR.length}: ${SPEED_GOALS.find((g) => g.id === SPEED_TOUR[s!.tour!]?.ids[0])?.label ?? ""}`, 5000);
     return true;
   }
   if (k.stage === "done" && k.summary) {

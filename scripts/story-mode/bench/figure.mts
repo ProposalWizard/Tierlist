@@ -85,13 +85,15 @@ for (const id of who) {
   const actor: any = await people.create({ id, role: m.role, look: m.look, outline: true, castShadow: false } as any), p = actor.person ?? actor.p, L = layers(actor), extra = L.find((l) => l.mesh.name === "StoryWear");
   console.log(`${id}: made in ${Math.round(performance.now() - t0)} ms · ${L.map((l) => l.mesh.name || "?").join(" ")}${extra ? ` · extras ${Math.round(extra.mesh.geometry.getAttribute("position").count / 3)} triangles` : ""}`);
   const sheet = new Img(W * views.length * clips.length, H);
-  clips.forEach(([clip, t], ci) => {
+  for (const [ci, [clip, t]] of clips.entries()) {
     const him = { p, meshes: L.map((l) => l.mesh).filter((o: any) => o.isSkinnedMesh), parts: [], k: 1 } as any;
     const did = [clip, ...((CLIP_ALIASES as any)[clip] ?? []).map((c: any) => c.clip)].some((c) => { try { pose(him, c, Number(t ?? 0.3)); return true; } catch { return false; } });
-    if (!did) { console.log(`  no clip ${clip}`); return; }
+    if (!did) { console.log(`  no clip ${clip}`); continue; }
+    // --about=folded:1.2  what he does with his arms while he waits (three3d/stoodAbout.ts)
+    if (args.about) { const { standAbout } = await import("../../../lib/star/three3d/stoodAbout"), [how, at] = args.about.split(":"); standAbout(THREE as any, actor, how as any, Number(at ?? 1), 0.3); }
     const head = p.bones.Head.getWorldPosition(new THREE.Vector3());
     views.forEach((yaw, vi) => { const pic = args.head ? draw(L, yaw, head.y + 0.08, 0.5) : args.chest ? draw(L, yaw, head.y - 0.22, 0.8) : draw(L, yaw, 0.98, 2.2); pic.text(`${id} ${clip}`, 6, H - 14, [60, 60, 66], 1); sheet.blit(pic, W * (ci * views.length + vi), 0); });
-  });
+  }
   sheet.save(path.join(out, `${id}${args.head ? "-head" : args.chest ? "-chest" : ""}.png`));
 }
 people.dispose();

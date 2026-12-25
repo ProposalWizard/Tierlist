@@ -57,9 +57,11 @@ function cuts(a: Vec3, b: Vec3, r: Box): boolean {
 }
 
 /** The points of the way there after `from`, the last one `to`: round whatever solid stands between. */
-export function wayRound(location: string, from: Vec3, to: Vec3, room = 0.34): Vec3[] {
+export function wayRound(location: string, from: Vec3, to: Vec3, room = 0.34, people: Vec3[] = []): Vec3[] {
   const boxes: Box[] = (loc(location)?.solids ?? []).filter((s) => s.max[1] > 0.12 && s.min[1] < 1.5)
     .map((s) => ({ x0: s.min[0] - room, x1: s.max[0] + room, z0: s.min[2] - room, z1: s.max[2] + room }))
+    // (nobody walks through somebody)
+    .concat(people.map((p) => ({ x0: p[0] - 0.46, x1: p[0] + 0.46, z0: p[2] - 0.46, z1: p[2] + 0.46 })))
     // (a man at a desk or on a sofa is inside its box's edge: that one does not stop him)
     .filter((b) => !inside(from, b) && !inside(to, b));
   const clear = (a: Vec3, b: Vec3) => !boxes.some((r) => cuts(a, b, r));
@@ -75,7 +77,7 @@ export function wayRound(location: string, from: Vec3, to: Vec3, room = 0.34): V
     done[i] = true;
     for (let k = 0; k < pts.length; k++) if (!done[k] && clear(pts[i], pts[k])) { const c = cost[i] + far(pts[i], pts[k]); if (c < cost[k]) { cost[k] = c; via[k] = i; } }
   }
-  if (cost[1] === Infinity) return [to];
+  if (cost[1] === Infinity) return people.length ? wayRound(location, from, to, room) : [to];
   const way: Vec3[] = [];
   for (let i = 1; i > 0; i = via[i]) way.unshift(pts[i]);
   return way;

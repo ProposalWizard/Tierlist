@@ -17,8 +17,8 @@
  * drive here (docs/plans/DRIVING_PLAN.md) are later phases.
  */
 import type { CareerState } from "../types";
-import { LIFESTYLE_ALL_LEVELS, baseIdOf } from "../shopData";
-import { formatMoney, MONEY_SIGN } from "../money";
+import { SHOP_ITEMS, baseIdOf } from "../shopData";
+import { formatMoneyPrecise, MONEY_SIGN } from "../money";
 
 /** Half the road's width (kerb to kerb). */
 export const ROAD = 3.3;
@@ -177,28 +177,28 @@ export const crossesRoad = (ax: number, bx: number) => Math.sign(ax) !== Math.si
 
 // ── The windows: what the showroom and the boutique show, from the shop's own items and prices ──
 /** The car families, cheapest first (the shop's own order of price). */
-const CAR_ORDER = ["car-1", "car-2", "suv", "car-3", "classic", "car-4"];
-const DRIP_ORDER = ["cap", "shades", "suit", "silver", "gold", "rolex", "diamond"];
+const CAR_ORDER = ["car-2", "car-1", "suv", "classic", "car-3", "car-4"];
+const DRIP_ORDER = ["cap", "shades", "silver", "suit", "gold", "diamond", "rolex"];
 
 export interface WindowItem { id: string; name: string; price: number; priceText: string }
 
-/** The level-1 item of a family, as the shop sells it (shopData LIFESTYLE_ALL_LEVELS). */
-function firstLevel(id: string): WindowItem | null {
-  const it = LIFESTYLE_ALL_LEVELS.find((x) => baseIdOf(x) === id && (x.level ?? 1) === 1) ?? LIFESTYLE_ALL_LEVELS.find((x) => baseIdOf(x) === id);
+/** A thing as the shop sells it (shopData SHOP_ITEMS: one of each). */
+function shopItem(id: string): WindowItem | null {
+  const it = SHOP_ITEMS.find((x) => baseIdOf(x) === id);
   if (!it) return null;
-  return { id, name: it.name, price: it.price, priceText: `${MONEY_SIGN}${formatMoney(it.price)}` };
+  return { id, name: it.name, price: it.price, priceText: `${MONEY_SIGN}${formatMoneyPrecise(it.price)}` };
 }
 
 /** The showroom's car: the cheapest family you do not own yet (all owned: the dearest). */
 export function showroomCar(career: Pick<CareerState, "ownedItems">): WindowItem {
   const owned = new Set((career.ownedItems ?? []).map((x) => baseIdOf(x)));
   const id = CAR_ORDER.find((c) => !owned.has(c)) ?? CAR_ORDER[CAR_ORDER.length - 1];
-  return firstLevel(id)!;
+  return shopItem(id)!;
 }
 
 /** The boutique's window: the next two drip families you do not own yet. */
 export function boutiqueWindow(career: Pick<CareerState, "ownedItems">): WindowItem[] {
   const owned = new Set((career.ownedItems ?? []).map((x) => baseIdOf(x)));
   const want = DRIP_ORDER.filter((d) => !owned.has(d));
-  return (want.length ? want : DRIP_ORDER.slice(-2)).slice(0, 2).map(firstLevel).filter((x): x is WindowItem => !!x);
+  return (want.length ? want : DRIP_ORDER.slice(-2)).slice(0, 2).map(shopItem).filter((x): x is WindowItem => !!x);
 }

@@ -8,8 +8,10 @@ import type { Director } from "@/lib/star/cutscene/director";
 import type { CareerContext, Vec3 } from "@/lib/star/cutscene/types";
 import type { ChoiceOption, StoryScene, StoryState } from "@/lib/star/storyMode/types";
 import { StoryPlace, type Ahead, type Dir, type PlaceOptions, type Spoken } from "@/lib/star/storyMode/stage";
+import type { Stand } from "@/lib/star/storyMode/blocking";
+import type { CamSpot } from "@/lib/star/storyMode/shots";
 import { CLUB } from "@/lib/star/storyMode/cast";
-import { headsOnScreen } from "../talk/talkHeads";
+import { headsOnScreen, project } from "../talk/talkHeads";
 import type { HeadOnStage } from "../talk/talkText";
 import type { StageLike } from "./player";
 
@@ -110,13 +112,20 @@ export class StoryStage implements LiveStage {
 
   async open(scene: StoryScene, st: StoryState, set: Dir[]): Promise<void> {
     if (this.dead || this.failed) return;
-    this.flags = st.flags; this.away = null;
+    this.flags = st.flags; this.away = null; this.forget();
     const ready = this.ahead?.key === keyOf(scene) ? this.ahead.made : null;
     if (!ready) { this.drop(); }
     this.ahead = null;
     const b = await (ready ?? this.build(scene, st.flags));
     if (!b || this.dead) { this.o.onReady?.(false); return; }
     this.show(b, set, false);
+  }
+  /** People stood where they are put, from one spot (CastPage.tsx). */
+  async gallery(scene: StoryScene, stands: Map<string, Stand>, from: CamSpot) {
+    const b = await this.build(scene, {}, { stands });
+    if (!b || this.dead) return;
+    this.show(b, [], false);
+    b.place.cut({ on: "spot", from }, { push: 1 }); this.run(b, 0.5); this.draw(b, performance.now());
   }
   begin(live: Dir[]) { this.on?.place.begin(live); }
   dir(d: Dir) { this.on?.place.do(d); }
@@ -128,14 +137,24 @@ export class StoryStage implements LiveStage {
     this.scrap();
     this.ahead = { key: keyOf(scene), made: this.build(scene, st.flags) };
   }
-  /** A match takes the screen: the place goes, everybody's spot is remembered. */
+  /** Set aside while a match has the screen (director.ts rest and wake): one, never more. */
+  private asleep: Built | null = null;
+  /** A match takes the screen: the place is set aside, and everybody's spot is remembered in case it cannot come back. */
   leave() {
-    if (this.on) this.away = { scene: this.on.place.scene, flags: this.flags, was: this.on.place.snapshot() };
-    this.scrap(); this.drop();
+    const b = this.on;
+    if (b) this.away = { scene: b.place.scene, flags: this.flags, was: b.place.snapshot() };
+    this.scrap();
+    // (through.mjs --rebuild: as it was before, to compare)
+    if (b && !(window as { __storyRebuild?: boolean }).__storyRebuild) { b.dir.rest(); this.asleep = b; this.on = null; this.o.onReady?.(false); } else this.drop();
   }
+  private forget() { this.asleep?.dir.dispose(); this.asleep = null; }
   async back(): Promise<void> {
     const a = this.away;
     if (!a || this.dead || this.failed) return;
+    const old = this.asleep, up = old ? await old.dir.wake().catch(() => false) : false;
+    if (this.asleep !== old || this.dead) return;
+    if (old && up) { this.asleep = null; this.away = null; old.place.open([], true); this.run(old, 0.9); this.on = old; this.draw(old, performance.now()); this.o.onReady?.(true); return; }
+    this.forget();
     const b = await this.build(a.scene, a.flags, a.was);
     this.away = null;
     if (b && !this.dead) this.show(b, [], true);
@@ -144,14 +163,21 @@ export class StoryStage implements LiveStage {
   skip(seconds: number) { if (this.on) this.run(this.on, seconds); }
   /** The picture tool: nothing moves by itself; draw this moment. */
   still() { this.held = true; if (this.on) this.draw(this.on, performance.now()); }
-  headOf(who: string): HeadOnStage | null { return this.on?.place.is(who) ? this.on.heads(who) : null; }
+  headOf(who: string): HeadOnStage | null { 
+    const b = this.on, w = this.el.clientWidth, h = this.el.clientHeight;
+    if (!b) return null;
+    if (b.place.is(who)) return b.heads(who);
+    // (a voice from outside: its words sit by the window they come from, or at that edge of the picture)
+    const at = b.place.voiceAt(who), p = at && project(b.dir.cameraPose(), w, h, at);
+    return p ? { x: Math.max(w * 0.08, Math.min(w * 0.92, p.x)), y: Math.max(h * 0.22, Math.min(h * 0.6, p.y)), r: 10 } : null;
+  }
   dispose() {
     this.dead = true;
     cancelAnimationFrame(this.raf);
     this.scrap(); this.drop();
   }
 
-  private drop() { this.on?.dir.dispose(); this.on = null; this.o.onReady?.(false); }
+  private drop() { this.forget(); this.on?.dir.dispose(); this.on = null; this.o.onReady?.(false); }
   private scrap() { const a = this.ahead; this.ahead = null; void a?.made.then((b) => { if (b && b !== this.on) b.dir.dispose(); }); }
 
   private readonly loop = (now: number) => {

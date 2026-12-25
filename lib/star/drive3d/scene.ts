@@ -19,6 +19,7 @@ import { installAssetVersions } from "../three3d/assetUrl";
 import { TIER_PROFILES, quality3dTier, type Quality3d } from "../three3d/quality";
 import { acquireRenderer, rememberGpu, loadGltfCached } from "../three3d/perf";
 import { withMeshopt } from "../three3d/meshopt";
+import { repaint } from "../three3d/repaint";
 import { publishFrameStep } from "../frameStep";
 import { transitionShowing } from "../loading/state";
 import { blobCanvas } from "../shop3d/textures";
@@ -32,7 +33,7 @@ import { MAP_PAD_M } from "./mapPaint";
 import { buildWalkGround, layoutSolids, boxSolid, type Solid } from "./walkGround";
 import { buildFoot, type Foot, type FootUi, type FootMark, type FootMode } from "./footScene";
 import { newDrive, stepDrive, stepCallOnly, answerCall, answerEvent, chooseFork, skipDrive, cycleCam, liveCam, INTRO_S, STEP, type DriveSession, type DriveScript, type ForkChoice, type DriveCam } from "./drive";
-import { DRIVE_CARS, carFile, toLinear, type DriveCarId } from "./cars";
+import { DRIVE_CARS, carFile, type DriveCarId } from "./cars";
 import { rigCar } from "./rig";
 import { UPKEEP, upkeepStep, upkeepRand, dressStreets, lampPost, type PropBox, type ShopFront } from "./upkeep";
 import type { SteerMode } from "./car";
@@ -1197,31 +1198,6 @@ function fitCar(T: any, root: any, length: number) {
   const b2 = new T.Box3().setFromObject(root); const c = b2.getCenter(new T.Vector3());
   // `root` is not yet in a parent: its own position moves it in its holder's space
   root.position.x -= c.x; root.position.z -= c.z; root.position.y -= b2.min.y;
-}
-
-/** Repaint a car: where the picture is the car's own paint colour, use `to` instead (keeping light and shade). */
-function repaint(T: any, root: any, from: [number, number, number], to: string) {
-  const f = new T.Vector3(toLinear(from[0]), toLinear(from[1]), toLinear(from[2]));
-  const tc = new T.Color(to);
-  const fl = Math.max(1e-3, 0.2126 * f.x + 0.7152 * f.y + 0.0722 * f.z);
-  root.traverse((o: any) => {
-    if (!o.isMesh || !o.material?.map || o.material.name === "plate") return; // the plates keep their colours
-    const m = o.material.clone();
-    m.onBeforeCompile = (sh: any) => {
-      sh.uniforms.uFrom = { value: f }; sh.uniforms.uTo = { value: new T.Vector3(tc.r, tc.g, tc.b) }; sh.uniforms.uFromL = { value: fl };
-      sh.fragmentShader = "uniform vec3 uFrom; uniform vec3 uTo; uniform float uFromL;\n" + sh.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
-  {
-    vec3 cc = diffuseColor.rgb;
-    float l = dot(cc, vec3(0.2126, 0.7152, 0.0722));
-    vec3 hueA = cc / max(l, 1e-3), hueB = uFrom / uFromL;
-    float near = 1.0 - smoothstep(0.18, 0.55, distance(hueA, hueB));
-    near *= smoothstep(0.004, 0.02, l);
-    diffuseColor.rgb = mix(cc, uTo * (l / uFromL), near);
-  }`);
-    };
-    m.customProgramCacheKey = () => `drive-repaint-${to}`;
-    o.material = m;
-  });
 }
 
 /** The fork at the end of the drive back: a signpost (Home / Casino / Shop) and the three roads. */

@@ -12,7 +12,8 @@
  * Everybody ages at his own rate, from his id; one in ten can grow a beard early.
  */
 import { hashId } from "../style3d/toon/bodies";
-import { FACE_LIMITS, type FaceId } from "../style3d/toon/faceId";
+import { FACE_LIMITS } from "../style3d/toon/faceLimits"; // not from faceId.ts: that brings the 3D people into the first download
+import type { FaceId } from "../style3d/toon/faceId";
 
 /** The body's scale at an age: across, up, front to back; the middle's own extra (0 none), front to back twice as much. */
 export interface AgeBody { w: number; h: number; d: number; belly: number; /** the neck's extra length (a share of it) */ neck: number; /** arms, thighs and trunk taken in, metres */ slim: number; /** the shoulder joints moved in (a share) */ shoulder: number; /** 0 … 1 the head carried forward */ stoop: number }

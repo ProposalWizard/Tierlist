@@ -133,10 +133,28 @@ export function restDaysBetween(fromMs: number, toMs: number): number {
   return Math.max(0, Math.min(MAX_REST_DAYS, days));
 }
 
-/** Energy per rest day, with everything that adds to it. */
-export function dailyRecovery(ownsWorkingProperty: boolean, trainingGroundTier: number): number {
+/**
+ * A home of your own helps you rest, and a better one helps more (V14: every kind of thing in the shop does something
+ * besides fame). Steps of `energy.propertyDayEnergy` (0.5 a rest day): a Studio Flat is one step, the Private Island
+ * eight. The best working home counts, never the sum. A normal week still costs more than it gives back (a match and
+ * two sessions take up to 120; six rest days give 60, or 84 on the island), so cans are still worth buying.
+ */
+export const HOME_REST_STEPS: Record<string, number> = {
+  "flat-1": 1, stable: 1, "flat-2": 2, penthouse: 3, "house-1": 4, villa: 5, "house-2": 6, estate: 7, island: 8,
+};
+/** Extra energy a rest day from this home (0 for a thing that is not a home). */
+export function homeRestOf(item: { id: string; baseId?: string; category: string }): number {
+  return item.category === "property" ? (HOME_REST_STEPS[item.baseId ?? item.id] ?? 1) * PROPERTY_DAY_ENERGY : 0;
+}
+/** Extra energy a rest day from the best working home you own. */
+export function homeRest(owned: readonly { id: string; baseId?: string; category: string; seasonsLeft?: number }[] | undefined): number {
+  return Math.max(0, ...(owned ?? []).filter((i) => i.seasonsLeft !== 0).map(homeRestOf));
+}
+
+/** Energy per rest day, with everything that adds to it. `home`: what your home gives (homeRest), or just "has one". */
+export function dailyRecovery(home: boolean | number, trainingGroundTier: number): number {
   const tier = (Math.max(1, Math.min(3, Math.round(trainingGroundTier || 1))) as 1 | 2 | 3);
-  return REST_DAY_ENERGY + (ownsWorkingProperty ? PROPERTY_DAY_ENERGY : 0) + TRAINING_GROUND_DAY_ENERGY[tier];
+  return REST_DAY_ENERGY + (home === true ? PROPERTY_DAY_ENERGY : Number(home)) + TRAINING_GROUND_DAY_ENERGY[tier];
 }
 
 export function clampEnergy(n: number): number {

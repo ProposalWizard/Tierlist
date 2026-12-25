@@ -35,7 +35,7 @@ function tailwind() {
   const out = path.join(os.tmpdir(), `storybench-tw-${Buffer.from(root).toString("hex").slice(-12)}.css`);
   const made = fs.statSync(out, { throwIfNoEntry: false })?.mtimeMs ?? 0;
   if (made < Math.max(...CSS_FROM.map(newest))) {
-    execFileSync(process.execPath, [path.join(root, "node_modules/tailwindcss/lib/cli.js"), "-c", "tailwind.config.ts", "-i", "app/globals.css", "-o", out, "--content", "./components/star/storyMode/**/*.tsx,./components/star/talk/**/*.tsx,./components/admin/**/*.tsx,./app/star-story-mode-dev/**/*.tsx"], { cwd: root, stdio: "ignore" });
+    execFileSync(process.execPath, [path.join(root, "node_modules/tailwindcss/lib/cli.js"), "-c", "tailwind.config.ts", "-i", "app/globals.css", "-o", out, "--content", "./components/star/*.tsx,./components/star/storyMode/**/*.tsx,./components/star/talk/**/*.tsx,./components/admin/**/*.tsx,./app/star-story-mode-dev/**/*.tsx"], { cwd: root, stdio: "ignore" });
   }
   return out;
 }

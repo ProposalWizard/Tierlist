@@ -48,6 +48,7 @@ import { ManagerSays } from "./ManagerMoments";
 import { useLeoUpdate } from "@/lib/star/leoUpdate";
 import { matchDials, weatherLine } from "@/lib/star/matchWeather";
 import { MONEY_SIGN } from "@/lib/star/money";
+import { isBan } from "@/lib/star/injurySwitch";
 
 // Left out of the squad: told in the manager's office when Settings → Look →
 // "Talk to your manager" is "3D office" (MANAGER_PLAN.md §2). The card's own
@@ -78,6 +79,8 @@ export default function LineupIntro({ career, nextFixture, preMatchEnergy, preMa
 }) {
   const status = preMatchSelection?.status;
   const watching = status === "Squad" || status === "Injured";
+  /** Out hurt, or out because he was caught breaking the rules (the same slot in the save): say which. */
+  const hurt = !isBan(career.injury);
   const e = Math.max(0, Math.min(100, Math.round(preMatchEnergy)));
   const tired = !watching && e < MIN_ENERGY_TO_START;
   // The prompt shows once per press of Play; answering it moves on.
@@ -339,9 +342,9 @@ export default function LineupIntro({ career, nextFixture, preMatchEnergy, preMa
         <div data-prematch-prompt={watching ? "squad" : "energy"} data-office-full={officeUp ? "" : undefined} className={officeUp ? "bg-black/75 p-4" : "bg-black/55 p-4"} style={{ boxShadow: "inset 0 0 0 1px rgba(255,255,255,.2)" }}>
           {watching ? (
             <>
-              <div className="text-center text-[34px] leading-none">{status === "Injured" ? "🩹" : preMatchSelection?.away ? "✈️" : "📋"}</div>
-              <div className="mt-2 text-center text-[20px] font-black uppercase tracking-wide">{status === "Injured" ? "You're injured" : preMatchSelection?.away ? "Away with your country" : "Not in the squad"}</div>
-              {preMatchSelection?.away && <div className="mt-1 text-center text-[13px] font-bold text-white">{preMatchSelection.reason}</div>}
+              <div className="text-center text-[34px] leading-none">{status === "Injured" ? (hurt ? "🩹" : "🟥") : preMatchSelection?.away ? "✈️" : "📋"}</div>
+              <div className="mt-2 text-center text-[20px] font-black uppercase tracking-wide">{status === "Injured" ? (hurt ? "You're injured" : "You're banned") : preMatchSelection?.away ? "Away with your country" : "Not in the squad"}</div>
+              {(preMatchSelection?.away || status === "Injured") && <div className="mt-1 text-center text-[13px] font-bold text-white">{preMatchSelection?.reason}</div>}
               <PressButton variant="secondary" size="none" onClick={onWatchFromStands} className="mt-4 w-full py-3 text-[15px] font-black uppercase tracking-wide">🏟️ Watch from the stands</PressButton>
               {/* Left out for energy alone (Mikey's playtest, 21 Oct 2026): the
                   door stays, and under it a can gets you back in. Each can is

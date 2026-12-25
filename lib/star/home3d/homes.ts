@@ -207,8 +207,13 @@ export function livingOn(tier: HomeTier, force?: boolean): boolean {
   return force ?? LIVING_TIERS.has(tier);
 }
 
-/** The rooms you walk through: the tier's rooms on the New look (its living house once on), the one room on Old. */
-export function roomsFor(tier: HomeTier, look: "new" | "old" = "new", living = false): RoomId[] {
+/**
+ * The rooms you walk through: the tier's rooms on the New look (its living house once on), the one room on Old.
+ * Own a jet and a house or a villa gets the terrace onto the lawn too, where it stands (the estate always has it).
+ */
+export function roomsFor(tier: HomeTier, look: "new" | "old" = "new", living = false, own: { jet?: boolean } = {}): RoomId[] {
   if (look === "old") return ["main"];
-  return [...((living ? LIVING_ROOMS[tier] : TIER_ROOMS[tier]) ?? TIER_ROOMS.starter)];
+  const rooms = [...((living ? LIVING_ROOMS[tier] : TIER_ROOMS[tier]) ?? TIER_ROOMS.starter)];
+  if (living && own.jet && (tier === "house" || tier === "villa")) rooms.push("gardenTerrace");
+  return rooms;
 }

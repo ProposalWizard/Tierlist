@@ -20,12 +20,15 @@
  *   - top: Back · SHOP · ? · settings, then the game's TopHud on screen="shop"
  *     (Fame + Money, RUL-UI-009) with the picked item's price and fame gain;
  *   - category chips (Cans, Boots, Drip, Gadgets, Cars, Homes, Holiday);
- *   - one big product card (picture, name, LEVEL x OF y, the gold price);
- *     swipe it left / right, or tap a thumbnail, to change item; dots under it;
- *   - one line of what it gives;
- *   - tap the card or the price → the item sheet: every level, what each
- *     gives, one Buy button, the money you will have left. Swipe down or
- *     Close to shut it;
+ *   - one big product card (picture, name, the price); swipe it left / right,
+ *     or tap a thumbnail, to change item; dots under it;
+ *   - ONE OF EACH (Harry, 28 Nov 2026: "instead of 5 tiers of every item, 1 for
+ *     a lot of them, just DIFFERENT items that cost more or less"): every aisle
+ *     but Boots and Cans sells one of each thing, cheapest first
+ *     (lib/star/shopDefaults.ts ONE_OF_EACH), with "What you get" under it: its
+ *     fame, how long it lasts, a home's rest and what it does
+ *     (lib/star/shopUses.ts). Boots keep their five levels;
+ *   - one Buy button and the money you will have left;
  *   - the game's bottom bar (`mainBar`), as on every other screen.
  * No entrance animations (14 Oct 2026: "it should just go straight in").
  *
@@ -33,8 +36,9 @@
  * app/star-dev/page.tsx (handleBuyKib / handleBuyBoot / handleBuyItem /
  * handleBuyFromBlackMarket), called with the same items, the same prices
  * (bootPrice: the boot sponsor's 25%; kibCanPrice: a slice of your wage) and
- * the same checks first (enough money, a level you don't own yet, banned boots
- * only on the black market, a pair bought this visit is sold out).
+ * the same checks first (enough money, nothing as good already yours
+ * (ownsAsGood), banned boots at a dearer price and at the risk of being caught, a pair bought this visit
+ * is sold out).
  *
  * Test page: /star-shop-dev. Not in the career yet (Harry approves it there first).
  */
@@ -42,16 +46,18 @@ import "./menuShopLeague.css";
 import { useMemo, useRef, useState } from "react";
 import type React from "react";
 import type { CareerState, Boot, OwnedItem } from "@/lib/star/types";
-import { KIB_CANS, kibCanPrice, kibCanEffectLabel, BOOTS_ALL_LEVELS, LIFESTYLE_ALL_LEVELS, baseIdOf, type KibCan } from "@/lib/star/shopData";
+import { KIB_CANS, kibCanPrice, BOOTS_ALL_LEVELS, SHOP_ITEMS, ownsAsGood, mineOf, baseIdOf, type KibCan } from "@/lib/star/shopData";
 import { bootPrice } from "@/lib/star/sponsorDeals";
 import { ruleBookFor } from "@/lib/star/ruleBook";
 import { blackMarketPrice, LAWYER_FEE } from "@/lib/star/corruption";
 import { fameGainFromBuying, isWornOut, itemLifeSeasons } from "@/lib/star/fame";
-import { styleGroupOf, levelName, familyName, fameText, type StyleGroup } from "@/lib/star/lifestyleLevels";
+import { styleGroupOf, levelName, fameText, fameFromOwned, type StyleGroup } from "@/lib/star/lifestyleLevels";
+import { whatItDoes, giveCells, type GiveCell } from "@/lib/star/shopUses";
+import { bootPic } from "@/lib/star/shopPicsLook";
 import { styleUnlockStar } from "@/lib/star/unlocks";
 import { starsNow } from "@/lib/star/starPoints";
 import { nextUpIndex } from "@/lib/star/shopNextItem";
-import { formatMoney, MONEY_SIGN } from "@/lib/star/money";
+import { formatMoneyPrecise, MONEY_SIGN } from "@/lib/star/money";
 import TopHud from "../ui/TopHud";
 import GameBar from "../ui/GameBar";
 import ScreenShell from "../ui/ScreenShell";
@@ -59,13 +65,15 @@ import ClubCard from "../ui/ClubCard";
 import { useClubTheme } from "../ui/theme";
 import BackButton from "../ui/BackButton";
 import PressButton from "../ui/PressButton";
+import LiquidBar from "../ui/LiquidBar";
 import { CardTitle, youRowStyle } from "../screenKit";
 import { wearsOld } from "@/lib/star/screenLooks";
 import MenuShopOld from "../legacy-ui-2026-12/MenuShop";
 import BootPicture from "../BootPicture";
-import StylePicture, { DRAWN_ONLY } from "../StylePicture";
+import ThingPicture from "../ThingPicture";
 
-interface ActionResult { ok: boolean; reason?: string }
+/** `caught`: it went through, and you were found out (the line says what it cost you). */
+interface ActionResult { ok: boolean; reason?: string; caught?: string }
 
 export type MenuCat = "cans" | "boots" | StyleGroup;
 export const MENU_CATS: { id: MenuCat; label: string }[] = [
@@ -81,41 +89,38 @@ export const MENU_CATS: { id: MenuCat; label: string }[] = [
 /** Boots in the shop's order (the same order as the Showroom). */
 const BOOT_ORDER = ["starter", "speed", "power", "control", "elite", "curl", "maestro"];
 
-/** Each style family with its levels, in shop order. */
-const STYLE_BASES: Map<string, OwnedItem[]> = (() => {
-  const seen = new Map<string, OwnedItem[]>();
-  for (const i of LIFESTYLE_ALL_LEVELS) {
-    const b = baseIdOf(i);
-    if (!seen.has(b)) seen.set(b, []);
-    seen.get(b)!.push(i);
-  }
-  seen.forEach((v) => { v.sort((a, b) => (a.level ?? 0) - (b.level ?? 0)); });
-  return seen;
-})();
+/** What each can does besides its energy. */
+const CAN_DOES: Record<KibCan["id"], string> = {
+  basic: "Drink one when you are too tired to train or play.",
+  premium: "Next match: swipe while your shot is in the air to bend it.",
+  elite: "Next match: run on after you hit it and touch it again.",
+};
 
-/** The keys (can id / boot base / style base) in each category. */
+/** Everything else on sale: one of each thing, cheapest first. */
+const THINGS: Map<string, OwnedItem> = new Map([...SHOP_ITEMS].sort((a, b) => a.price - b.price).map((i) => [baseIdOf(i), i]));
+
+/** The keys (can id / boot base / the thing's base) in each category. */
 const KEYS: Record<MenuCat, string[]> = (() => {
   const out = {
     cans: KIB_CANS.map((c) => c.id),
     boots: BOOT_ORDER.filter((b) => BOOTS_ALL_LEVELS.some((x) => baseIdOf(x) === b)),
   } as Record<MenuCat, string[]>;
   for (const g of ["drip", "gadgets", "cars", "homes", "holiday"] as StyleGroup[]) {
-    out[g] = Array.from(STYLE_BASES.keys()).filter((b) => styleGroupOf(STYLE_BASES.get(b)![0]) === g);
+    out[g] = Array.from(THINGS.keys()).filter((b) => styleGroupOf(THINGS.get(b)!) === g);
   }
   return out;
 })();
 
-const money = (n: number) => `${MONEY_SIGN}${formatMoney(n)}`;
+/** A price on a small tag: "£2.7k" (rounding it down said £2k for a £2,700 motorbike). */
+const money = (n: number) => `${MONEY_SIGN}${formatMoneyPrecise(n)}`;
 const moneyFull = (n: number) => `${MONEY_SIGN}${Math.max(0, Math.round(n)).toLocaleString("en-GB")}`;
 
-/** The item's picture: the shop render (public/shop/*.webp), a drawing if it is missing. */
-function ItemPic({ kind, base, level }: { kind: "boot" | "style"; base: string; level: number }) {
-  const lv = base === "phone" ? 1 : Math.max(1, Math.min(5, level));
-  const src = kind === "boot" ? `/shop/boot-${base}-L${lv}.webp` : `/shop/${base}-L${lv}.webp`;
-  const [bad, setBad] = useState<string | null>(null);
-  if (bad === src || (kind === "style" && DRAWN_ONLY.has(base))) return kind === "boot" ? <BootPicture base={base} level={lv} className="h-full w-full" /> : <StylePicture base={base} level={lv} className="h-full w-full" />;
+/** A pair of boots: one picture for every level (as in the 3D shop), a drawing if it is missing. */
+function BootPic({ base, level }: { base: string; level: number }) {
+  const [bad, setBad] = useState(false);
+  if (bad) return <BootPicture base={base} level={Math.max(1, Math.min(5, level))} className="h-full w-full" />;
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt="" draggable={false} decoding="async" onError={() => setBad(src)} />;
+  return <img src={bootPic(base)} alt="" draggable={false} decoding="async" onError={() => setBad(true)} />;
 }
 
 function CanPic({ can }: { can: KibCan }) {
@@ -123,21 +128,25 @@ function CanPic({ can }: { can: KibCan }) {
   return <img src={can.image} alt="" draggable={false} className="ms-can" />;
 }
 
-/** One level of one item, as the sheet lists it. */
-interface Rung { level: number; price: number; gives: string; pic: React.ReactNode }
+/** One level of a pair of boots, as the table lists it: its numbers under the table's columns. */
+interface Rung { level: number; price: number; cells: string[] }
 
 /** One item, as the screen shows it. */
 interface ItemView {
   key: string;
   name: string;
-  /** "LEVEL 3 OF 5", or "KIB CAN · ×2 OWNED". */
+  /** Under the name: "KIB CAN · ×2 OWNED" (boots say their level instead; a single thing says nothing). */
   levelText: string;
-  line: string;
-  /** The family's one line under the name in the sheet. */
+  /** The small line on the right of the panel's heading. */
   sheetLine: string;
   pic: (level: number) => React.ReactNode;
+  /** The levels (boots only), their columns, and what this pair can do that others can't. */
   rungs: Rung[];
-  /** Levels you own (all ≤ this). 0 = none. */
+  cols?: string[];
+  extra?: string;
+  /** One of each: what this thing gives (its heading, the big facts, one line of what it does). */
+  one?: { title: string; cells: GiveCell[]; does: string };
+  /** Boot levels you own (all ≤ this). 0 = none. */
   ownedLv: number;
   /** The level the shop offers by default. */
   nextLv: number;
@@ -145,16 +154,16 @@ interface ItemView {
   owned: boolean;
   /** Not open yet: the star level it opens at. */
   lockAt: number | null;
-  /** Banned by the FA: only on the black market. */
+  /** Banned by the FA: dearer, and you can get caught. */
   banned: boolean;
   /** A pair bought this visit (boots only). */
   sold: (level: number) => boolean;
-  /** Can this level be bought at all (not owned, not blocked)? */
+  /** Can it be bought at all (nothing as good already yours)? */
   buyable: (level: number) => boolean;
   priceOf: (level: number) => number;
   fameGain: (level: number) => number;
-  /** Buy that level: the game's own handler. Returns an error line or null. */
-  buy: (level: number, lawyers: boolean) => string | null;
+  /** Buy that level: the game's own handler. Returns an error line, null when it went through, or how you were caught. */
+  buy: (level: number, lawyers: boolean) => string | null | { caught: string };
   thumbPrice: number;
 }
 
@@ -212,8 +221,9 @@ function MenuShopNew({ career, onBack, onBuyKib, onBuyBoot, onBuyItem, onBuyFrom
       const price = kibCanPrice(c, career.contract.wage);
       const have = career.kibCans[c.id] ?? 0;
       return {
-        key, name: c.name.replace(" KIB Can", " Can"), levelText: `KIB can · ×${have} owned`,
-        line: kibCanEffectLabel(c), sheetLine: kibCanEffectLabel(c),
+        key, name: c.name.replace(" KIB Can", " Can"), levelText: "",
+        sheetLine: "",
+        one: { title: "What you get", cells: [{ big: `+${c.restore}`, small: "energy" }, { big: String(have), small: "in your bag" }], does: CAN_DOES[c.id] },
         pic: () => <CanPic can={c} />, rungs: [], ownedLv: 0, nextLv: 1, owned: false, lockAt: null, banned: false,
         sold: () => false, buyable: () => true, priceOf: () => price, fameGain: () => 0, thumbPrice: price,
         buy: () => {
@@ -234,54 +244,56 @@ function MenuShopNew({ career, onBack, onBuyKib, onBuyBoot, onBuyItem, onBuyFrom
       const at = (lv: number) => levels.find((x) => x.level === lv) ?? levels[0];
       const legal = (lv: number) => at(lv).price;
       const priceOf = (lv: number) => (isBanned ? blackMarketPrice(legal(lv)) : legal(lv));
-      const gives = (b: Boot) => [`+${b.power} power`, `+${b.technique} technique`, `${b.matches} matches`, ...(b.curve ? ["curve"] : []), ...(b.extraTouch ? ["extra touch"] : [])].join(" · ");
+      const shown = at(pick[key] ?? nextLv);
       return {
-        key, name: levels[0].name, levelText: "", line: gives(at(pick[key] ?? nextLv)),
-        sheetLine: wearing ? (live ? `You wear level ${mineLv} · ${cur.matches} matches left` : `Your level ${mineLv} pair is worn out`) : "Boots last a set number of matches",
-        pic: (lv) => <ItemPic kind="boot" base={key} level={lv} />,
-        rungs: levels.map((b) => ({ level: b.level ?? 1, price: priceOf(b.level ?? 1), gives: gives(b), pic: <ItemPic kind="boot" base={key} level={b.level ?? 1} /> })),
+        key, name: levels[0].name,
+        levelText: wearing ? (live ? `Level ${mineLv} on · ${cur.matches} ${cur.matches === 1 ? "match" : "matches"} left` : `Your level ${mineLv} pair is worn out`) : `Level ${shown.level ?? 1} of ${levels.length}`,
+        sheetLine: "",
+        cols: ["Power", "Technique", "Matches"],
+        extra: levels[0].curve ? "Swipe while your shot is in the air to bend, lift or dip it." : levels[0].extraTouch ? "After you hit it, run on and touch the ball again." : undefined,
+        pic: (lv) => <BootPic key={key} base={key} level={lv} />,
+        rungs: levels.map((b) => ({ level: b.level ?? 1, price: priceOf(b.level ?? 1), cells: [`+${b.power}`, `+${b.technique}`, String(b.matches)] })),
         ownedLv: live ? mineLv : 0, nextLv, owned: live, lockAt: null, banned: isBanned,
         sold: (lv) => soldOut.has(at(lv).id),
-        buyable: () => true, priceOf, fameGain: () => 0, thumbPrice: priceOf(nextLv),
+        // (the pair you just bought is on your feet: yours, not "sold out")
+        buyable: (lv) => !(live && lv === mineLv && soldOut.has(at(lv).id)), priceOf, fameGain: () => 0, thumbPrice: priceOf(nextLv),
         buy: (lv, law) => {
           const b = at(lv);
+          let caught: string | undefined;
           if (soldOut.has(b.id)) return "Sold out — back next visit";
           if (isBanned) {
             const r = onBuyFromBlackMarket(b, law);
             if (!r.ok) return r.reason ?? "Failed";
+            caught = r.caught;
           } else {
             if (career.money < b.price) return "Not enough money";
             onBuyBoot(b);
           }
           setSoldOut((s) => new Set(s).add(b.id));
-          return null;
+          return caught ? { caught } : null;
         },
       };
     }
-    const levels = STYLE_BASES.get(key)!;
-    const mine = owned.find((o) => baseIdOf(o) === key);
+    // One of each: this thing, and whatever of its family you have (an old career's may be a level of the old list).
+    const it = THINGS.get(key)!;
+    const mine = mineOf(owned, key);
     const worn = !!mine && isWornOut(mine);
-    const ownLv = mine ? mine.level ?? LIFESTYLE_ALL_LEVELS.find((l) => l.id === mine.id)?.level ?? 1 : 0;
-    const yours = !!mine && !worn;
-    const single = levels.length === 1;
-    const nextLv = yours ? Math.min(levels.length, ownLv + (ownLv < levels.length ? 1 : 0)) : 1;
-    const at = (lv: number) => levels.find((l) => (l.level ?? 1) === lv) ?? levels[0];
-    const life = (it: OwnedItem) => { const s = itemLifeSeasons(it); return s === null ? "lasts forever" : `lasts ${s} season${s === 1 ? "" : "s"}`; };
-    const gives = (it: OwnedItem) => `${fameText(fameGainFromBuying(owned, it))} fame · ${life(it)}`;
+    const asGood = ownsAsGood(mine, it);
+    const gain = fameText(asGood ? fameFromOwned(owned, mine!) : fameGainFromBuying(owned, it));
+    const cells = giveCells(asGood ? mine! : it, gain, { mine: asGood ? mine : undefined, owned });
     return {
-      key, name: levelName(at(pick[key] ?? nextLv)), levelText: "", line: gives(at(pick[key] ?? nextLv)),
-      sheetLine: worn ? `Your ${levelName(mine!)} is worn out` : yours ? `You own ${single ? "it" : `level ${ownLv}`}` : familyName(levels[0]),
-      pic: (lv) => <ItemPic kind="style" base={key} level={lv} />,
-      rungs: levels.map((it) => ({ level: it.level ?? 1, price: it.price, gives: `${levelName(it)} · ${gives(it)}`, pic: <ItemPic kind="style" base={key} level={it.level ?? 1} /> })),
-      ownedLv: yours ? ownLv : 0, nextLv, owned: yours, lockAt: lockAtOf(key), banned: false,
+      key, name: it.name, levelText: "",
+      sheetLine: worn ? `Your ${levelName(mine!)} is worn out` : asGood ? (mine!.id === it.id ? "You own it" : `You have your ${levelName(mine!)}`) : mine ? `Replaces your ${levelName(mine)}` : "",
+      pic: () => <ThingPicture key={key} item={it} />,
+      rungs: [], one: { title: asGood ? "What it gives you" : "What you get", cells, does: whatItDoes(it, owned) },
+      ownedLv: 0, nextLv: 1, owned: asGood, lockAt: lockAtOf(key), banned: false,
       sold: () => false,
-      buyable: (lv) => !(yours && lv <= ownLv),
-      priceOf: (lv) => at(lv).price,
-      fameGain: (lv) => fameGainFromBuying(owned, at(lv)),
-      thumbPrice: at(nextLv).price,
-      buy: (lv) => {
-        const it = at(lv);
-        if (yours && lv <= ownLv) return ownLv === lv ? "You own this one" : `You own level ${ownLv}`;
+      buyable: () => !asGood,
+      priceOf: () => it.price,
+      fameGain: () => fameGainFromBuying(owned, it),
+      thumbPrice: it.price,
+      buy: () => {
+        if (asGood) return "You own this one";
         if (career.money < it.price) return "Not enough money";
         onBuyItem(it);
         return null;
@@ -301,7 +313,7 @@ function MenuShopNew({ career, onBack, onBuyKib, onBuyBoot, onBuyItem, onBuyFrom
   const key = KEYS[cat][i];
   const v = viewOf(cat, key);
   const lv = pick[key] ?? v.nextLv;
-  const maxed = v.rungs.length > 0 && !v.buyable(lv);
+  const maxed = !v.buyable(lv);
 
   const goCat = (c: MenuCat) => {
     setCat(c);
@@ -345,21 +357,19 @@ function MenuShopNew({ career, onBack, onBuyKib, onBuyBoot, onBuyItem, onBuyFrom
   const sold = v.sold(lv);
   const doBuy = () => {
     const err = v.buy(lv, lawyers);
-    if (err) { setNote({ text: err, done: false }); return; }
-    setNote({ text: cat === "cans" ? "+1 can — it's in your bag" : cat === "boots" ? "Bought — you're wearing them" : "Bought — it's yours", done: true });
+    if (typeof err === "string") { setNote({ text: err, done: false }); return; }
+    if (err) setNote({ text: `Caught! ${err.caught.replace(/^.*?\. /, "")}`, done: false });
+    else setNote({ text: cat === "cans" ? "+1 can — it's in your bag" : cat === "boots" ? "Bought — you're wearing them" : "Bought — it's yours", done: true });
     setPick((p) => { const n = { ...p }; delete n[key]; return n; });
   };
 
   // The TopHud's two bars: Fame shows what this item adds, Money what it costs (RUL-UI-009).
   const hudPick = v.lockAt !== null || maxed ? { price: 0, fameGain: 0 } : { price: v.priceOf(lv), fameGain: v.fameGain(lv) };
 
-  // What the price corner of the big card says.
-  const heroPrice = (() => {
-    if (v.lockAt !== null) return <span className="lgs-price lgs-price-off">🔒 ★{v.lockAt}</span>;
-    if (maxed) return <span className="lgs-price lgs-price-own">Owned</span>;
-    if (sold) return <span className="lgs-price lgs-price-off">Sold out</span>;
-    return <span data-price-button className={`lgs-price ${v.banned ? "lgs-price-black" : ""} ${canAfford ? "" : "lgs-price-off"}`}>{money(v.priceOf(lv))}</span>;
-  })();
+  // The price on the picture. Plain words: the one thing to press is the Buy button (a green tag here looked like a second one).
+  const heroPrice = maxed ? <span className="lgs-cost" data-state="own">Yours</span>
+    : sold ? <span className="lgs-cost" data-state="off">Sold out</span>
+      : <span className="lgs-cost" data-price data-state={v.banned ? "black" : v.lockAt !== null || !canAfford ? "off" : undefined}>{moneyFull(v.priceOf(lv))}</span>;
 
   const hud = (
     <>
@@ -383,7 +393,7 @@ function MenuShopNew({ career, onBack, onBuyKib, onBuyBoot, onBuyItem, onBuyFrom
           <div className="absolute left-0 top-1/2 -translate-y-1/2"><BackButton onClick={onBack} /></div>
           <div className="text-[15px] font-black uppercase tracking-wide text-white">Shop</div>
         </div>
-        {tip && <div className="mb-2 rounded-lg bg-black/30 px-3 py-2 text-[11px] font-bold text-white">Swipe the picture for the next item. Pick a level, then tap Buy.</div>}
+        {tip && <div className="mb-2 rounded-lg bg-black/30 px-3 py-2 text-[11px] font-bold text-white">Swipe the picture for the next item, then tap Buy.</div>}
 
         {/* ── Categories: the League's tab bar ── */}
         <div className="flex gap-0.5 rounded-xl bg-black/30 p-1" role="tablist" style={{ boxShadow: "inset 0 1px 3px rgba(0,0,0,.5)" }}>
@@ -404,21 +414,18 @@ function MenuShopNew({ career, onBack, onBuyKib, onBuyBoot, onBuyItem, onBuyFrom
         </div>
 
         {/* ── The big product card (swipe it for the next item) ── */}
-        <ClubCard glow={glow} className="lgs-hero mt-2" data-hero={key} data-own-swipe role="group" tabIndex={0} aria-label={v.name}
+        <ClubCard glow={glow} className={`lgs-hero mt-2 ${cat === "cans" ? "" : v.one ? "lgs-hero-one" : v.banned ? "lgs-hero-boots lgs-hero-banned" : v.extra ? "lgs-hero-boots lgs-hero-extra" : "lgs-hero-boots"}`} data-hero={key} data-own-swipe role="group" tabIndex={0} aria-label={v.name}
           onPointerDown={onHeroDown} onPointerUp={onHeroUp} onPointerCancel={() => { swipe.current = null; }}
           onKeyDown={(e) => { if (e.key === "ArrowRight") goItem(i + 1); if (e.key === "ArrowLeft") goItem(i - 1); }}>
           <div className={`lgs-hero-pic ${v.lockAt !== null ? "lgs-locked" : ""}`}>{v.pic(lv)}</div>
           {v.lockAt !== null && <span className="lgs-lock">🔒</span>}
+          {v.banned && <span className="lgs-banned">Banned</span>}
           <div className="lgs-cap">
             <div className="lgs-name">{v.name}</div>
-            <div className="lgs-lv">{v.lockAt !== null ? `Opens at star level ${v.lockAt}` : v.rungs.length > 0 ? `Level ${lv} of ${v.rungs.length}` : v.levelText}</div>
+            {v.levelText && <div className="lgs-lv">{v.levelText}</div>}
           </div>
           {heroPrice}
         </ClubCard>
-
-        <div className="lgs-dots" aria-hidden>
-          {KEYS[cat].map((k, n) => <i key={k} data-on={n === i ? "" : undefined} />)}
-        </div>
 
         {/* ── Thumbnails ── */}
         <div className="lgs-rail" ref={railRef}>
@@ -427,14 +434,23 @@ function MenuShopNew({ career, onBack, onBuyKib, onBuyBoot, onBuyItem, onBuyFrom
             return (
               <button key={k} type="button" className="lgs-th kib-press" aria-current={n === i} aria-label={t.name} data-thumb={k} onClick={() => goItem(n)}>
                 {t.pic(t.nextLv)}
-                <b>{t.lockAt !== null ? `🔒 ★${t.lockAt}` : t.owned ? "OWNED" : money(t.thumbPrice)}</b>
+                <b>{t.lockAt !== null ? "🔒" : t.owned ? "YOURS" : money(t.thumbPrice)}</b>
               </button>
             );
           })}
         </div>
 
         {v.lockAt !== null ? (
-          <ClubCard glow={glow} className="mt-2 p-2.5 text-[13px] font-bold text-white" data-gives>Opens at star level {v.lockAt} · {v.line}</ClubCard>
+          <>
+            {v.one && <OnePanel one={v.one} right={v.sheetLine} glow={glow} />}
+            <ClubCard glow={glow} className="mt-2 px-3 py-2.5" data-lock-bar>
+              <div className="mb-1.5 flex items-baseline justify-between gap-2">
+                <CardTitle tone="text-amber-300">Opens at star level {v.lockAt}</CardTitle>
+                <span className="text-[12px] font-bold text-white/80">You are level {stars}</span>
+              </div>
+              <LiquidBar value={(stars / v.lockAt) * 100} colors={["#f59e0b", "#fde047"]} className="h-[14px]" />
+            </ClubCard>
+          </>
         ) : (
           <ItemPanel v={v} cat={cat} lv={lv} price={price} canAfford={canAfford} sold={sold} career={career} glow={glow}
             lawyers={lawyers} onLawyers={setLawyers} note={note}
@@ -447,68 +463,78 @@ function MenuShopNew({ career, onBack, onBuyKib, onBuyBoot, onBuyItem, onBuyFrom
   );
 }
 
-/** Under the item: every level (a glass panel of rows), one Buy button, the money left after. Was a pop-up sheet. */
+/** One of each: the big facts (fame, how long it lasts, a home's rest) and one line of what it does. */
+function OnePanel({ one, right, glow }: { one: NonNullable<ItemView["one"]>; right: string; glow: string }) {
+  return (
+    <ClubCard glow={glow} className="mt-2 overflow-hidden" data-gives>
+      <div className="flex items-baseline justify-between gap-2 border-b border-white/10 bg-black/20 px-2.5 py-1.5">
+        <CardTitle tone="text-amber-300">{one.title}</CardTitle>
+        {right && <span className="truncate text-[11px] font-bold text-white/75" data-mine>{right}</span>}
+      </div>
+      <div className="lgs-gets">
+        {one.cells.map((c) => <div key={c.small}><b>{c.big}</b><span>{c.small}</span></div>)}
+      </div>
+      {one.does && <p className="lgs-does">{one.does}</p>}
+    </ClubCard>
+  );
+}
+
+/** Under the item: what it gives (boots: every level, a glass panel of rows), one Buy button, the money left after. Was a pop-up sheet. */
 function ItemPanel({ v, cat, lv, price, canAfford, sold, career, glow, lawyers, onLawyers, note, onPick, onBuy, onUseCan }: {
   v: ItemView; cat: MenuCat; lv: number; price: number; canAfford: boolean; sold: boolean; career: CareerState; glow: string;
   lawyers: boolean; onLawyers: (b: boolean) => void; note: { text: string; done: boolean } | null;
   onPick: (lv: number) => void; onBuy: () => void; onUseCan?: (id: KibCan["id"]) => void;
 }) {
   const can = cat === "cans" ? KIB_CANS.find((c) => c.id === v.key) : undefined;
-  const maxed = v.rungs.length > 0 && !v.buyable(lv);
+  const maxed = !v.buyable(lv);
   const label = (() => {
-    if (maxed) return v.ownedLv === lv ? "You own this one" : `You own level ${v.ownedLv}`;
+    if (maxed) return cat === "boots" ? "You own this pair" : "You own this one";
     if (sold) return "Sold out — back next visit";
     if (cat === "cans") return `Buy 1 · ${moneyFull(price)}`;
-    const word = v.banned ? "Black market" : v.ownedLv > 0 && lv > v.ownedLv ? "Upgrade" : "Buy";
-    return v.rungs.length > 1 ? `${word} level ${lv} · ${moneyFull(price)}` : `${word} · ${moneyFull(price)}`;
+    const word = v.ownedLv > 0 && lv > v.ownedLv ? "Upgrade" : "Buy";
+    return v.rungs.length > 1 ? `${v.banned ? "Buy" : word} level ${lv}${v.banned ? " anyway" : ""} · ${moneyFull(price)}` : `${word} · ${moneyFull(price)}`;
   })();
   const waiting = !!can?.effect && !!career.kibAbility?.[can.effect];
   const have = can ? career.kibCans[can.id] ?? 0 : 0;
+  const after = note ? note.text : maxed || sold ? "" : canAfford ? `You'll have ${moneyFull(career.money - price)} left` : `You have ${moneyFull(career.money)}`;
   const useBlocked = !can || have === 0 || waiting || (!can.effect && (career.energy ?? 0) >= 100);
   return (
     <div data-item-sheet>
-      {v.rungs.length > 1 ? (
+      {v.one ? <OnePanel one={v.one} right={v.sheetLine} glow={glow} /> : (
         <ClubCard glow={glow} className="mt-2 overflow-hidden" data-ladder>
-          <div className="flex items-baseline justify-between gap-2 border-b border-white/10 bg-black/20 px-2.5 py-1.5">
-            <CardTitle tone="text-amber-300">{v.name} · levels</CardTitle>
-            <span className="truncate text-[10px] font-bold text-white/65">{v.sheetLine}</span>
-          </div>
+          <div className="lgs-lr lgs-lr-head"><b>Level</b>{v.cols?.map((c) => <i key={c}>{c}</i>)}<em>Price</em></div>
           {v.rungs.map((r) => {
             const isOwned = r.level <= v.ownedLv && r.level !== lv;
             const state = r.level === lv ? "pick" : isOwned ? "owned" : "locked";
             return (
-              <button key={r.level} type="button" className="lgs-lr" data-state={state} data-level={r.level}
+              <button key={r.level} type="button" className="lgs-lr" data-state={state} data-level={r.level} aria-label={`Level ${r.level}`}
                 style={state === "pick" ? youRowStyle(glow) : undefined}
                 onClick={() => { if (!isOwned) onPick(r.level); }}>
-                {r.pic}
-                <span className="lgs-lr-t"><b>Level {r.level}</b><span>{r.gives}</span></span>
-                <em>{isOwned ? "Owned" : r.level === lv ? (maxed ? "Owned" : r.level === v.nextLv ? "Next" : money(r.price)) : money(r.price)}</em>
+                <b>{r.level}</b>{r.cells.map((c, n) => <i key={n}>{c}</i>)}
+                <em>{isOwned || (r.level === lv && maxed) ? "Yours" : money(r.price)}</em>
               </button>
             );
           })}
+          {/* A banned pair says so here, above Buy (it used to sit under the button, where nobody could read it). */}
+          {v.banned ? (
+            <div className="lgs-ban" data-ban>
+              <p>Get caught and you pay a fine and miss matches.</p>
+              <label><input type="checkbox" className="lgs-check" checked={lawyers} onChange={(e) => onLawyers(e.target.checked)} />Pay a lawyer {money(LAWYER_FEE)}: less chance of that</label>
+            </div>
+          ) : v.extra && <p className="lgs-does">{v.extra}</p>}
         </ClubCard>
-      ) : (
-        <ClubCard glow={glow} className="mt-2 p-2.5 text-[13px] font-bold text-white" data-gives>{cat === "cans" ? `${v.line} · you have ×${have}` : v.line}</ClubCard>
       )}
-      {v.banned && (
-        <ClubCard glow="#ef4444" className="mt-2 p-2.5">
-          <div className="text-[12.5px] font-bold text-red-100">Banned by the FA. Only on the black market, at its price, and you can get caught.</div>
-          <label className="mt-2 flex items-center gap-2 text-[12.5px] font-bold text-white"><input type="checkbox" className="lgs-check" checked={lawyers} onChange={(e) => onLawyers(e.target.checked)} />Use lawyers (+{money(LAWYER_FEE)}) — less chance of getting caught</label>
-        </ClubCard>
-      )}
-      <div className="mt-2 text-center">
+      <div className="lgs-buybar">
         <PressButton variant={v.banned ? "danger" : "primary"} size="none" data-buy-button
-          className={`lgs-bigbuy ${!canAfford || maxed || sold ? "lgs-price-off" : ""}`}
+          className={`lgs-bigbuy ${!canAfford || maxed || sold ? "lgs-buy-off" : ""}`}
           disabled={maxed || sold || !canAfford} onClick={onBuy}>
-          {!maxed && !sold && !canAfford ? `Not enough money · ${moneyFull(price)}` : label}
+          <span>{!maxed && !sold && !canAfford ? `Not enough money · ${moneyFull(price)}` : label}</span>
+          {after && <small data-done={note?.done ? "" : undefined} data-after>{after}</small>}
         </PressButton>
-        {can && onUseCan && (
-          <button type="button" className="lgs-use kib-press" disabled={useBlocked} onClick={() => onUseCan(can.id)}>{waiting ? "Ready for your next match" : `Use one (×${have})`}</button>
-        )}
-        <div className="lgs-after" data-done={note?.done ? "" : undefined} data-after>
-          {note ? note.text : maxed || sold ? `You have ${moneyFull(career.money)}` : canAfford ? `You'll have ${moneyFull(career.money - price)} left` : `You have ${moneyFull(career.money)}`}
-        </div>
       </div>
+      {can && onUseCan && (
+        <button type="button" className="lgs-use kib-press" disabled={useBlocked} onClick={() => onUseCan(can.id)}>{waiting ? "Ready for your next match" : `Drink one (${have} in your bag)`}</button>
+      )}
     </div>
   );
 }

@@ -14,7 +14,7 @@
  */
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { SPEED_GOALS, momentWords, screenWords, type SpeedSummary } from "@/lib/star/speedTest";
+import { SPEED_GOALS, SPEED_TOUR, momentWords, screenWords, type SpeedSummary } from "@/lib/star/speedTest";
 import {
   closeSpeedTest, resumeSpeedTest, skipGoal, speedCost, speedSubscribe, speedWhere, speedText, speedView, startSpeedTest, stopSpeedTest,
 } from "@/lib/star/speedTestRun";
@@ -87,7 +87,7 @@ function spotCost(i: number, bw: number, bh: number, inMatch: boolean): number {
 
 function RecPill() {
   const v = useSyncExternalStore(speedSubscribe, speedView, serverView);
-  const [open, setOpen] = useState(v.mode === "guided" && v.elapsed < 3);
+  const [open, setOpen] = useState(v.mode === "guided" && !v.tour && v.elapsed < 3);
   const [spot, setSpot] = useState(0);
   const manual = useRef(false);
   const btn = useRef<HTMLButtonElement>(null);
@@ -112,6 +112,7 @@ function RecPill() {
   const sp = SPOTS[spot];
   return (
     <div data-speedtest-pill data-spot={spot} style={{ position: "fixed", zIndex: Z, display: "flex", flexDirection: "column", alignItems: sp.centre ? "center" : sp.right ? "flex-end" : "flex-start", gap: 4, maxWidth: "calc(100vw - 12px)", ...sp.css }}>
+      {v.tour ? <style>{"[data-frame-meter]{display:none!important}"}</style> : null}
       <button
         ref={btn} type="button" data-perf="speed test dot" aria-label={`Speed test recording, ${mmss(v.elapsed)}. Tap for stop.`} aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
@@ -120,7 +121,7 @@ function RecPill() {
       >
         {/* blinks with the once-a-second timer, no animation of its own (a CSS animation made a slow phone draw every frame) */}
         <span aria-hidden className="inline-block h-[7px] w-[7px] rounded-full" style={{ background: "#ef4444", opacity: v.elapsed % 2 ? 0.45 : 1 }} />
-        {mmss(v.elapsed)}{guided && <span className="font-bold text-white/80">· {done}/{SPEED_GOALS.length}</span>}
+        {mmss(v.elapsed)}{guided && <span className="font-bold text-white/80">· {v.tour ? `${v.tour}/${SPEED_TOUR.length}` : `${done}/${SPEED_GOALS.length}`}</span>}
       </button>
       {v.toast && !open && (
         <div role="status" className="rounded-full px-2.5 py-1 text-[11px] font-black text-white" style={{ background: "rgba(22,163,74,.92)" }}>{v.toast}</div>
@@ -128,7 +129,7 @@ function RecPill() {
       {open && (
         <div data-speedtest-menu className="w-[240px] rounded-xl p-2 text-white shadow-2xl" style={{ background: panel, boxShadow: "0 0 0 1px rgba(255,255,255,.14), 0 10px 30px rgba(0,0,0,.5)" }}>
           <div className="px-1 text-[11px] font-black">Speed test{guided ? " · guided" : ""}</div>
-          <div className="px-1 text-[10px] font-semibold text-white/75">Just play. It stops by itself at 15:00.</div>
+          <div className="px-1 text-[10px] font-semibold text-white/75">{v.tour ? "Just play what you see. It moves on and ends by itself, about 3 minutes." : "Just play. It stops by itself at 15:00."}</div>
           {guided && (
             <ul className="mt-1.5 grid gap-0.5">
               {SPEED_GOALS.map((g, i) => {
@@ -182,6 +183,8 @@ function SummaryCard({ x }: { x: SpeedSummary }) {
   const top5 = x.moments.slice(0, 5);
   return (
     <div role="dialog" aria-modal="true" aria-label="Speed test results" data-speedtest-card className="fixed inset-0 flex items-end justify-center bg-black/70 p-2 sm:items-center" style={{ zIndex: Z }}>
+      {/* the speed numbers box (?fps=1) sat on this card's own buttons */}
+      <style>{"[data-frame-meter]{display:none!important}"}</style>
       <div className="max-h-[92vh] w-full max-w-sm overflow-y-auto overscroll-contain rounded-2xl p-4 text-white shadow-2xl" style={{ background: panel, boxShadow: "0 0 0 1px rgba(255,255,255,.14)", paddingBottom: "max(16px, env(safe-area-inset-bottom))" }}>
         <div className="flex items-center gap-3">
           <div data-speedtest-grade className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-[30px] font-black" style={{ background: GRADE_COLOUR[g.letter], color: "#0b1220" }}>{g.letter}</div>
@@ -227,7 +230,7 @@ function SummaryCard({ x }: { x: SpeedSummary }) {
         </>)}
 
         {x.goals && (
-          <p className="mt-3 text-[11px] font-semibold text-white/80">Checklist: {x.goals.filter((q) => q.state === "done").length} of {x.goals.length} reached{x.goals.some((q) => q.state === "open") ? ` · not reached: ${x.goals.filter((q) => q.state === "open").map((q) => q.label.toLowerCase()).join(", ")}` : ""}.</p>
+          <p className="mt-3 text-[11px] font-semibold text-white/80">Checklist: {x.goals.filter((q) => q.state === "done").length} of {x.goals.filter((q) => q.state !== "skipped" || !SPEED_GOALS.find((g) => g.id === q.id)?.more).length} reached{x.goals.some((q) => q.state === "open") ? ` · not reached: ${x.goals.filter((q) => q.state === "open").map((q) => q.label.toLowerCase()).join(", ")}` : ""}.</p>
         )}
         <p className="mt-2 text-[11px] font-semibold text-white/70">
           {x.counts.errors} errors · {x.counts.rungChanges} quality changes{x.heap ? ` · memory ${x.heap.start}→${x.heap.end} MB` : ""}{x.reloads ? ` · ${x.reloads} reloads` : ""} · the test used {x.overhead.pct}% of the time

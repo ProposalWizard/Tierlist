@@ -83,7 +83,7 @@ const DOOR_LIVING: Record<RoomId, Partial<Record<RoomId | "garden", [Wall, numbe
   studio: { garden: ["s", 0.22] },
   nook: { garden: ["s", 0], lounge: ["n", 0] },
   hallway: { garden: ["s", 0], lounge: ["w", 0.26], kitchen: ["w", -0.26], bedroom: ["e", 0.28], gym: ["e", 0], garage: ["e", -0.28], trophy: ["n", 0] },
-  lounge: { hallway: ["e", 0.3], nook: ["s", 0], garden: ["s", 0.3], bedroom: ["e", 0.3], terrace: ["n", 0.36], games: ["n", -0.22], cinema: ["n", 0.22], poolTerrace: ["s", 0.25], gardenTerrace: ["s", -0.25] },
+  lounge: { hallway: ["e", 0.3], nook: ["s", 0], garden: ["s", 0.3], bedroom: ["e", 0.3], terrace: ["n", 0.36], games: ["n", -0.22], cinema: ["n", 0.22], poolTerrace: ["s", 0.25], gardenTerrace: ["s", -0.2] },
   kitchen: { hallway: ["e", 0] },
   // the wardrobe has the west wall and the bed the north: in from the south, on through the east
   bedroom: { hallway: ["s", -0.1], lounge: ["s", -0.1], bathroom: ["e", -0.25], dressing: ["e", 0.25] },
@@ -268,27 +268,41 @@ export interface HomeStuff {
   horse: boolean;
   tv: boolean;
   console: boolean;
+  pc: boolean;
+  speakers: boolean;
+  tablet: boolean;
   art: boolean;
   suit: boolean;
+  /** Won on the Star Pass (lib/star/passThings.ts): the gold and glass cabinet, the plaque over it, the Golden Set. */
+  trophyWall: boolean;
+  plaque: boolean;
+  goldenSet: boolean;
 }
 
-export const NO_STUFF: HomeStuff = { watches: [], jewellery: [], cans: 0, bike: false, jet: false, horse: false, tv: false, console: false, art: false, suit: false };
+export const NO_STUFF: HomeStuff = { watches: [], jewellery: [], cans: 0, bike: false, jet: false, horse: false, tv: false, console: false, pc: false, speakers: false, tablet: false, art: false, suit: false, trophyWall: false, plaque: false, goldenSet: false };
 
 /** Your things, from the shop items you own and your cans. */
 export function homeStuffOf(career: Pick<CareerState, "ownedItems"> & { kibCans?: CareerState["kibCans"]; horse?: CareerState["horse"] }): HomeStuff {
-  const ids = new Set((career.ownedItems ?? []).map((it) => baseIdOf(it)));
+  // (a worn-out thing is gone from the house, as it is from your fame and your outfit)
+  const ids = new Set((career.ownedItems ?? []).filter((it) => it.seasonsLeft !== 0).map((it) => baseIdOf(it)));
   const k = career.kibCans;
   return {
     watches: ([["smartwatch", "smart"], ["gold", "gold"], ["rolex", "luxury"]] as const).filter(([id]) => ids.has(id)).map(([, w]) => w),
-    jewellery: ([["silver", "silver"], ["diamond", "diamond"]] as const).filter(([id]) => ids.has(id)).map(([, j]) => j),
+    jewellery: ([["silver", "silver"], ["diamond", "diamond"], ["iced-chain", "diamond"]] as const).filter(([id]) => ids.has(id)).map(([, j]) => j),
     cans: k ? Math.max(0, (k.basic ?? 0) + (k.premium ?? 0) + (k.elite ?? 0)) : 0,
     bike: ids.has("bike"),
     jet: ids.has("jet"),
     horse: !!career.horse,
     tv: ids.has("tv"),
-    console: ids.has("console") || ids.has("gaming-pc"),
+    console: ids.has("console"),
+    pc: ids.has("gaming-pc"),
+    speakers: ids.has("music"),
+    tablet: ids.has("tablet"),
     art: ids.has("art"),
-    suit: ids.has("suit"),
+    suit: ids.has("suit") || ids.has("night-suit"),
+    trophyWall: ids.has("trophy-wall"),
+    plaque: ids.has("hof-plaque"),
+    goldenSet: ids.has("golden-set"),
   };
 }
 
@@ -334,6 +348,8 @@ export const BIKE_LOD = "/star/home3d/bike-lod.glb";
 export const JET_LOD = "/star/home3d/jet-lod.glb";
 export const TERRACE_PROPS = "/star/home3d/terrace-props.glb";
 export const HORSE_MODEL = "/star/garden3d/horse.glb";
+/** The Star Pass's last reward, for the trophy room (tools/home3d/make_golden_set.mjs). */
+export const GOLDEN_SET = "/star/home3d/golden-set.glb";
 /** The house furniture: Kenney Furniture Kit pieces (CC0), one file (tools/home3d/make_furniture.py). */
 export const FURNITURE = "/star/home3d/furniture.glb";
 
@@ -348,5 +364,6 @@ export function roomFiles(id: RoomId, tier: HomeTier, cars: { model: string }[],
     if (stuff.jet) out.push(JET_LOD);
     if (stuff.horse) out.push(HORSE_MODEL);
   }
+  if (stuff.goldenSet && id === "trophy") out.push(GOLDEN_SET);
   return out.filter((f, i) => out.indexOf(f) === i);
 }

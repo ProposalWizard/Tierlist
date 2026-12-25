@@ -41,6 +41,12 @@ export interface MomentPlan {
   /** Nobody in goal, or where he stands. */
   keeper?: "off" | XY;
   /** What he has on, when it is not his team's (Dad's coat). */
+  /** How many run to him when it goes in (3). */
+  /** It gets to him and he heads it on the bar: shown (joy.ts dressBar). */
+  nod?: true;
+  crowd?: number;
+  /** It is in before he moves: the keeper stands and watches it. For the kick that cannot miss. */
+  rooted?: boolean;
   keeperKit?: { shirt: string; shorts: string };
   /** A pass: is he the man to finish it (how good he is, 0..100), or is the pass the end of it (0)? */
   finish?: number;
@@ -71,10 +77,11 @@ export const MOMENTS: Record<string, MomentPlan> = {
     good: "Past him. It doesn't count.", bad: "It doesn't count.", saved: "He's saved it. He's pleased with that.",
   },
   "sunday.pass": {
-    from: [434, 1], def: [0, 1], mates: [{ at: "sec0" }], finish: 0,
+    from: [434, 1], def: [0, 1], mates: [{ at: "sec0" }], finish: 0, nod: true,
     good: "He heads it on the bar. Still 3-3.", bad: "It doesn't get there. Still 3-3.",
   },
   "sunday.winner": {
+    crowd: 4,
     from: [780, 1], def: [1, 2], put: { 1: [42.4, 14.6] }, keeper: [34.4, 2.9],
     good: "In the goal. Then in the hedge.", bad: "The dog goes and gets it.", saved: "He gets a hand to it.",
   },
@@ -196,7 +203,7 @@ export const MOMENTS: Record<string, MomentPlan> = {
     good: "He's through. The keeper gets a foot to it.", bad: "Too much on it.",
   },
   "secondpair.p2": {
-    from: [478, 2], def: [1, 2, 4], mates: [{ at: "sec0", who: "jamie" }],
+    ease: 0.2, from: [478, 2], def: [1, 2, 4], mates: [{ at: "sec0", who: "jamie" }],
     good: "It's in before anybody moves.", bad: "He's hit that. It just didn't go in.", saved: "The keeper looks at his gloves.", over: "Row Z has a new ball.",
   },
   "lastpair.p3": {
@@ -216,7 +223,7 @@ export const MOMENTS: Record<string, MomentPlan> = {
     from: [780, 1], flip: true, def: [1, 2, 0], mates: [{ at: "fol", who: "garrity", put: [40.8, 21.4] }],
     good: "With your left.", bad: "So close you can hear it.",
   },
-  "firsthalf.third": { from: [371, 1], flip: true, def: [0, 1], keeper: [31.3, 1.2] },
+  "firsthalf.third": { from: [371, 1], flip: true, def: [0, 1], keeper: [31.3, 1.2], rooted: true },
   "roof.g0": { from: [212, 2], def: [], keeper: "off" },
   "garages1.g1": { from: [504, 1], def: [], keeper: "off" },
   "garages1.g2": { from: [212, 2], def: [], keeper: "off" },

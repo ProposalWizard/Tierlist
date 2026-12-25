@@ -7,6 +7,7 @@
 import type { ActorLook, CastMember, Role } from "../cutscene/types";
 import { presetLook, type PeoplePreset, type PersonLookResult } from "../people/presets";
 import { WOMAN_HAIR_INFO, womanLook, type WomanHair, type WomanLookOptions, type WomanRole } from "../people/women";
+import type { FaceName } from "../life/talkFeel";
 import type { FaceId } from "../style3d/toon/faceId";
 import type { ClothColours, ClothKind } from "../style3d/toon/clothes";
 import { wearExtras, type Extra } from "./storyWear";
@@ -141,6 +142,16 @@ export const PEOPLE: Record<string, Who> = {
     wear: () => ({ cloth: "fan", colours: { top: "#f26a1b", trim: "#f4f3ee", trousers: "#22252c", shoes: BLACK } }),
   },
 };
+/**
+ * HOW HIS FACE RESTS. Marv is the one with the easy grin: a question or a joke of his is never said with a frown, until
+ * the scenes where he knows, or has just been told. A face the script has written always wins.
+ */
+const HURT = /^(reveal-|stool|hut|monday|wall-(list|denied|named|end)|cage-empty|bonnet|garages|goalmouth|asked|other-half|end-other)/;
+const DRY: Partial<Record<FaceName, [FaceName, number]>> = { neutral: ["smile", 0.34], focused: ["smile", 0.42], determined: ["smirk", 0.55], angry: ["grin", 0.5], tense: ["smirk", 0.5], disappointed: ["smirk", 0.45] };
+export function easy(id: string, scene: string, face: FaceName, amount: number): { face: FaceName; amount: number } {
+  const to = id === "marv" && !HURT.test(scene) ? DRY[face] : undefined;
+  return to ? { face: to[0], amount: to[1] } : { face, amount };
+}
 export const CAST_IDS = Object.keys(PEOPLE);
 
 const mended = (f: FaceId, o: Man["face"]): FaceId => (o ? { ...f, ...o, shape: { ...f.shape, ...o.shape } } as FaceId : f);

@@ -73,7 +73,7 @@ export interface StoryDraw {
 }
 const DRAW: StoryDraw = { outlinePx: 1.1, ink: "#3a3a3c", mapBias: 0.3, tilt: 0, light: null };
 /** A grey day: nearly all of it from the sky, no hard side. */
-const GREY = { sky: [0.95, 1.0, 1.04], ground: [0.3, 0.32, 0.26], sun: [0.62, 0.62, 0.58], sunInShade: 0.9, side: 0.72 } as const;
+const GREY = { sky: [1.1, 1.14, 1.18], ground: [0.34, 0.36, 0.3], sun: [0.74, 0.73, 0.68], sunInShade: 0.9, side: 0.72 } as const;
 let draw: StoryDraw = DRAW;
 export function setStoryDraw(o: Partial<StoryDraw> & { grey?: boolean }): void { const { grey, ...d } = o; draw = { ...DRAW, light: grey ? GREY : null, ...d }; }
 export const storyDraw = (): StoryDraw | null => (kits ? draw : null);
