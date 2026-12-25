@@ -1,5 +1,5 @@
 /** What needs you, at the top of the plan: one line and one button each. Nothing shows when nothing needs you. */
-import { CalendarX, CircleAlert, CircleCheck, Copy, Hand, PlugZap, ScanEye, Sparkles, Trash2, type LucideIcon } from "lucide-react";
+import { CalendarX, CircleAlert, CircleCheck, Copy, Gauge, Hand, PlugZap, ScanEye, Sparkles, Trash2, type LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "wouter";
 import type { Ask, PostView } from "../../../../shared/types";
@@ -38,7 +38,7 @@ export function Needs({ room, small }: { room: number; /** On a phone. */ small:
 
 /** The first thing that stops this from going out, in one short sentence. */
 const stopOf = (p: PostView) => [...p.problems, ...p.targets.flatMap((t) => t.problems)].find((x) => x.level === "stop")?.text.split(/(?<=[.!?])\s/)[0];
-function linesOf(d: ResultOf<"today">, may: { edit: boolean; approve: boolean }, when: ReturnType<typeof useWhen>, small: boolean, open: { yes: (id: string) => void; jobs: () => void }): Line[] {
+function linesOf(d: ResultOf<"today">, may: { edit: boolean; approve: boolean; own: boolean }, when: ReturnType<typeof useWhen>, small: boolean, open: { yes: (id: string) => void; jobs: () => void }): Line[] {
   const postTab = (id: string) => `/video/${id}?tab=post`, soon = Date.now() + DAY;
   const review: Line[] = d.toReview.map((v) => ({ key: `r${v.id}`, icon: ScanEye, what: <Name v={v} />, more: `v${v.latest?.n ?? ""} is ready to review.`, act: <ButtonLink small href={`/video/${v.id}?tab=review`}>Review</ButtonLink> })); if (!may.edit) return review;
   const yes = d.needYes.map((p): Line & { soon: boolean } => {
@@ -53,6 +53,7 @@ function linesOf(d: ResultOf<"today">, may: { edit: boolean; approve: boolean },
     ...d.lost.map((a): Line => ({ key: `a${a.id}`, icon: PlugZap, tone: "bad", what: <b>{a.name}</b>, more: "has to be connected again.", act: <ButtonLink small href="/accounts">Connect</ButtonLink> })),
     ...yes.filter((l) => !l.soon), ...review,
     ...(d.waitingForClaude ? [{ key: "jobs", icon: Sparkles, what: <b>{many(d.waitingForClaude, "job")} for Claude</b>, more: "on the list.", act: <Button small onClick={open.jobs}>See {d.waitingForClaude === 1 ? "it" : "them"}</Button> }] : []),
+    ...(d.allowance != null && may.own ? [{ key: "allowance", icon: Gauge, tone: "warn" as const, what: <b>{Math.round(d.allowance * 100)}% of today's free allowance is used.</b>, more: "If it runs out, posts stop until midnight.", act: <ButtonLink small href="/settings?tab=space">Settings</ButtonLink> }] : []),
   ];
 }
 
