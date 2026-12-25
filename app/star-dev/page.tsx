@@ -4954,12 +4954,18 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   const withBar = (screen: React.ReactNode, active: NavTab | null = null) => (
     <>{screen}<div aria-hidden className="h-[84px]" />{mainBar(active)}</>
   );
+  // "Needs you" (navigation round 1, lib/star/needsYou.ts): badges on the bar
+  // and one chip on Home, most urgent first, all from sources that exist.
+  // A new app on the phone counts as something to look at (navigation round 1).
+  // The bar shows the same numbers on every screen that has it (J4).
+  const needsIn = needsInput(career, { seasonOver, phoneUnread: phoneUnread + newAppCount(career), nextFixture: nextFixture ?? null, daysToNext });
+  const barNumbers = barBadges(needsIn);
   const mainBarRaw = (active: NavTab | null) => (
-    <MainBar activeNav={active} onNavigate={navTo} onHome={() => handleNavigate("home")} locked={navLocked} mediaUnread={phoneUnread > 0} />
+    <MainBar activeNav={active} onNavigate={navTo} onHome={() => handleNavigate("home")} locked={navLocked} mediaUnread={phoneUnread > 0} badges={barNumbers} />
   );
   /** The same bar inside the Star Pass (Mikey, 28 Oct 2026): any button shuts the pass, then goes. */
   const passBar = (close: () => void) => (
-    <MainBar activeNav={null} onNavigate={(t) => { close(); navTo(t); }} onHome={() => { close(); handleNavigate("home"); }} locked={navLocked} mediaUnread={phoneUnread > 0} />
+    <MainBar activeNav={null} onNavigate={(t) => { close(); navTo(t); }} onHome={() => { close(); handleNavigate("home"); }} locked={navLocked} mediaUnread={phoneUnread > 0} badges={barNumbers} />
   );
   const mainBar = (active: NavTab | null) => (
     <div className="fixed inset-x-0 bottom-0 z-40" data-main-bar-fixed>
@@ -5651,10 +5657,6 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     && nextFixture?.kind !== "international"
     ? setPieceTalkDue(career) : null;
   const step = nextStep(career);
-  // "Needs you" (navigation round 1, lib/star/needsYou.ts): badges on the bar
-  // and one chip on Home, most urgent first, all from sources that exist.
-  // A new app on the phone counts as something to look at (navigation round 1).
-  const needsIn = needsInput(career, { seasonOver, phoneUnread: phoneUnread + newAppCount(career), nextFixture: nextFixture ?? null, daysToNext });
   const needList = needsYou(needsIn);
   const needGo: Record<NeedId, () => void> = {
     "season-end": handleSeasonEnd,
@@ -5789,7 +5791,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       // A red dot while something on the phone is unread; it clears once you
       // have opened it (lib/star/phoneUnread.ts; Harry, P89).
       mediaUnread={phoneUnread > 0}
-      badges={barBadges(needsIn)}
+      badges={barNumbers}
       nextMatchLabel={nextMatchLabel}
       nextMatchDate={nextMatchDate ?? undefined}
       fullBleed={phase === "media" && activeNav === "media"}
