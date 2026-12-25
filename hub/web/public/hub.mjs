@@ -364,7 +364,7 @@ async function text(o, what, page) {
   if (o.from === undefined) {
     if (!d) throw new Sorry(`${v.code} "${v.title}" has no script yet. To write one: ${me} --from script.md`); saw(d); if (o.json) return asJson(d);
     if (!o.save) { say(d.body.replace(/\n$/, "")); return tell(`(${name}, rev ${d.rev})`); }
-    writeFileSync(o.save, d.body); return say(`Saved in ${o.save}: ${name}, ${count(d.body.length, "letter")}, rev ${d.rev}. To send it back: ${me} --from ${o.save}`);
+    writeFileSync(o.save, d.body && `${d.body.replace(/\n$/, "")}\n`); return say(`Saved in ${o.save}: ${name}, ${count(d.body.length, "letter")}, rev ${d.rev}. To send it back: ${me} --from ${o.save}`);
   }
   if (o.from !== "-") onDisk(o.from); const body = (o.from === "-" ? await piped() : readFileSync(o.from, "utf8")).replace(/^\ufeff/, "").replace(/\r\n?/g, "\n"), rev = o.rev === undefined ? seen[d?.id] : Number(o.rev); if (o.rev !== undefined && !Number.isInteger(rev)) throw new Sorry("--rev is a number, like --rev 12", 2);
   if (d?.body.trim() && rev === undefined && d.body.trim() !== body.trim()) throw new Sorry(`There is a text there already (rev ${d.rev}), and nothing was saved. Get it first, so nothing of it is lost: ${me} --save theirs.md. Or say which one yours was made from: --rev ${d.rev}`);
@@ -391,7 +391,8 @@ async function placeFor(k, o, all) {
   let v;
   if (o.new) {
     const m = films[0] ? await measure(films[0].path).catch(() => null) : null, kind = o.kind ?? (pics.length ? "static" : m && (m.width > m.height || m.seconds > 180) ? "long" : "short"); if (kind === "static") only(pics, `a static needs ${PICS}`); else { one(); only(films, `it isn't ${FILMS}`); }
-    v = await rule(k, "video.create", { title: String(o.new), kind }, false); tell(`Made ${v.code} "${v.title}" (${v.kind}).`);
+    if (o.code && !/^\d{1,5}$/.test(o.code)) throw new Sorry("--code is the number the video should get, like 218.", 2);
+    v = await rule(k, "video.create", { title: String(o.new), kind, ...(o.code ? { num: Number(o.code) } : {}) }, false); tell(`Made ${v.code} "${v.title}" (${v.kind}).`);
   } else v = await video(k, o.video);
   if (o.cover) { one(); only(pics, `a cover is ${PICS}`); return { video: v, what: () => ({ to: "cover", videoId: v.id }) }; }
   if (v.kind === "static") only(pics, `${v.code} "${v.title}" is a static, so it needs ${PICS}`); else { one(); only(films, `${v.code} "${v.title}" is a ${v.kind}, so it needs ${FILMS}`); }
@@ -455,8 +456,8 @@ Notes     notes 047                          the open ones
 Files     upload cut.mp4 --video 047 --note "New ending"
           upload 1.png 2.png 3.png --video 012              one static, in this order
           upload cover.jpg --video 047 --cover              also --example ID, --board ID, --page ID
-          upload cut.mp4 --new "Title"                      makes the video first
-A job     ask "Write the script" --video 047                for whichever Claude looks next
+          upload cut.mp4 --new "Title" [--code 218]         makes the video first
+A job     ask "Write the script" --video 047 [--for Mikey]   for whichever Claude looks next, or for Mikey's
 The rest  tools                              everything a Claude can do in the hub. Each works as a command:
           prepare_post 047 --time 21:00 --accounts "main accounts"
           use TOOL '{"video":"047"}'         the same with JSON (- reads what is piped in, @file reads a file)
@@ -490,8 +491,8 @@ async function main(argv) {
     case "video": { const [o, rest] = take("parts", "from"); return tool(myKey(o), o, "open", { what: need(rest, "Say which video, for example: hub video 047"), ...(o.parts ? { parts: comma(o.parts) } : {}), ...(o.from ? { from: Number(o.from) } : {}) }); }
     case "script": case "page": { const [o, rest] = take("save", "from", "rev"); return text(o, need(rest, cmd === "page" ? "Say which page, by its id. This lists them: hub find --what pages" : "Say which video, for example: hub script 047"), cmd === "page"); }
     case "notes": return notes(...take("version", "add", "at", "picture", "answer", "done", "reopen", "all"));
-    case "upload": return upload(...take("video", "new", "kind", "note", "cover", "example", "board", "page"));
-    case "ask": { const [o, rest] = take("video", "example", "kind"); return tool(myKey(o), o, "jobs", { do: "leave", text: need(rest, 'Say what you want done: hub ask "Write the script" --video 047'), ...Object.fromEntries(["video", "example", "kind"].filter((x) => o[x]).map((x) => [x, String(o[x])])) }); }
+    case "upload": return upload(...take("video", "new", "code", "kind", "note", "cover", "example", "board", "page"));
+    case "ask": { const [o, rest] = take("video", "example", "kind", "for"); return tool(myKey(o), o, "jobs", { do: "add", text: need(rest, 'Say what you want done: hub ask "Write the script" --video 047'), ...Object.fromEntries(["video", "example", "kind", "for"].filter((x) => o[x]).map((x) => [x, String(o[x])])) }); }
     case "tools": { const [o] = take(), l = await toolsOf(myKey(o)); return o.json ? asJson(l) : say(l.map((t) => `${t.name}\n  ${t.description}\n  ${Object.keys(t.inputSchema.properties ?? {}).map((x) => `--${x}`).join(" ") || "takes nothing"}`).join("\n\n")); }
     case "use": { const [o, [name, s]] = take(); if (!name) throw new Sorry("Say which tool. This lists them: hub tools", 2); return tool(myKey(o), o, name, await json(s)); }
     case "run": { const [o, [name, s]] = take(); if (!name) throw new Sorry(`Say which rule, for example: hub run videos.list '{"stage":"review"}'`, 2); return asJson(await rule(myKey(o), name, await json(s), false)); }

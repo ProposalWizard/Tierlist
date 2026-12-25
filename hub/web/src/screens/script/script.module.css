@@ -90,3 +90,5 @@
 .lastly { display: inline-flex; gap: 8px; margin-left: auto; font-size: 14px; } .gone { margin-bottom: 14px; }
 .lone { max-width: 820px; } .top > :last-child:not(h1) { margin-right: -6px; }
 @media (max-width: 860px) { .lastly { margin-left: 0; } }
+/* The smallest phones, or a phone set to big: the words matter more than the little picture before them. */
+@media (max-width: 345px) { .side { gap: 4px; } .side > button:not([aria-label]) > svg { display: none; } .text :global(p.hint)::before { font-size: 15px; } }

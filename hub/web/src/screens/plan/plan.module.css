@@ -7,9 +7,9 @@
 .needs p { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.35; overflow-wrap: anywhere; }
 .needs p b { font-weight: 600; }
 .needs p span { color: var(--dim); }
-/* On a phone the reason has its own line, and a long title is cut. */
+/* On a phone the reason has its own line, and a long title takes two: videos of one series start with the same words. */
 @media (max-width: 860px) {
-  .needs p { display: grid; } .needs .name:not(:last-child) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .needs p { display: grid; } .needs .name:not(:last-child) { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .needs p span { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 }
 .needs li > svg.bad { color: var(--bad); } .needs li > svg.warn { color: var(--warn); }
@@ -54,8 +54,6 @@
 .dotted svg { width: 17px; height: 20px; }
 /* The arrows of the three lists show on the row you point at, and on the one you are in. Their place is kept, so nothing moves. */
 @media (hover: hover) { .line:not(:hover) select:not(:focus-visible) + svg { opacity: 0; } }
-/* The words of a list box start under its heading. */
-.hook > span { margin-left: -7px; }
 .dot { width: 9px; height: 9px; border-radius: 3px; background: var(--c); flex: none; }
 /* In a menu a dot takes the width of an icon, so all the words start at the same place. */
 .mdot { flex: none; width: 18px; display: grid; place-items: center; }

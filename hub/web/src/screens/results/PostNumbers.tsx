@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import { KIND_NAMES } from "../../../../shared/lists";
 import { ageSays, cap, earlier, listOf, NUMBER_NAMES, ONE, scoreSays, whyNone } from "../../../../shared/reading";
-import { biggestDrop, ENOUGH, pct, rate, readLeft, readParts, rising, timesShort, timesWord } from "../../../../shared/results";
+import { biggestDrop, ENOUGH, pct, rate, readLeft, rising, timesShort, timesWord } from "../../../../shared/results";
 import { clip } from "../../../../shared/time";
 import type { Numbers } from "../../../../shared/types";
 import { Answer, Button, ButtonLink, cx, Dialog, Notice, Seg } from "../../kit";
@@ -13,7 +13,8 @@ import { useSpace, useWhen } from "../../lib/me";
 import { full, many, short } from "../../lib/words";
 import { AccountName, Dash, Key, Pic, Then, Times, useNarrow } from "./bits";
 import { Bars, Climb, Watching } from "./charts";
-import { countrySays, fromSays, onSite, whoSays } from "./names";
+import { countrySays, fromSays, shares, whoSays } from "../../../../shared/viewers";
+import { onSite } from "./names";
 import { usePictures } from "./look";
 import css from "./results.module.css";
 import { MatchOne } from "./Tidy";
@@ -36,7 +37,7 @@ export function PostNumbers({ id, onClose }: { /** The id of the published post.
 
 function Body({ d, onSwitch, bar, children }: { d: One; onSwitch: (id: string) => void; bar?: ReactNode; children?: ReactNode }) {
   const { post: p, account: a, score, usual } = d, when = useWhen(), pictures = usePictures([p.videoId]), age = (Date.now() - p.at) / DAY, title = d.video?.title ?? p.title;
-  const mine = useMemo(() => { const r = rising(d.snaps).map((s) => ({ day: Math.max(0, (s.at - p.at) / DAY), views: s.views! })), last = r.at(-1); if (p.views != null && p.numbersAt != null) { const day = (p.numbersAt - p.at) / DAY; if (!last || (day > last.day + 0.02 && p.views >= last.views)) r.push({ day, views: p.views }); } return r; }, [d]);
+  const mine = useMemo(() => { const r = rising(d.snaps).map((s) => ({ day: Math.max(0, (s.at - p.at) / DAY), views: s.views! })), last = r.at(-1); if (p.views != null && p.numbersAt != null) { const day = (p.numbersAt - p.at) / DAY; /* Read again within half an hour: the newest takes the place of the one before, so the picture says the same as the number over it. */ if (!last || p.views >= last.views) { if (last && day <= last.day + 0.02) r.pop(); r.push({ day, views: p.views }); } } return r; }, [d]);
   const early = mine.some((m) => m.day <= 28.5), long = mine.some((m) => m.day > 28.5), [whole, setWhole] = useState(!early), to = whole && long ? Math.ceil(Math.max(...mine.map((m) => m.day))) : ([3, 7, 14, 28].find((x) => age <= x) ?? 28);
   const kind = <>{KIND_NAMES[p.kind]}{p.seconds ? `, ${clip(p.seconds)}` : ""}</>;
   return (
@@ -77,8 +78,7 @@ function Left({ d: { post: p, details } }: { d: One }) {
 }
 /** Where viewers came from, who they are and where they live: only what the platform told us. */
 function From({ d: { details } }: { d: One }) {
-  const some = (x: unknown, name: (s: string) => string) => { const m = new Map<string, number>(); for (const p of readParts(x)) m.set(name(p.name), (m.get(name(p.name)) ?? 0) + p.share); const all = [...m].map(([n, share]) => ({ name: n, share })).sort((a, b) => b.share - a.share); return all.length > 6 ? [...all.slice(0, 5), { name: "Everything else", share: all.slice(5).reduce((s, p) => s + p.share, 0) }] : all; };
-  const three = [["Where they came from", some(details.traffic, fromSays)], ["Who watched", some(details.audience, whoSays)], ["Where they live", some(details.countries, countrySays)]] as const, has = three.filter(([, p]) => p.length); if (!has.length) return null;
+  const three = [["Where they came from", shares(details.traffic, fromSays)], ["Who watched", shares(details.audience, whoSays)], ["Where they live", shares(details.countries, countrySays)]] as const, has = three.filter(([, p]) => p.length); if (!has.length) return null;
   return <div className={cx(css.part, css.from)}>{has.map(([t, p]) => <section key={t}><h3>{t}</h3><Bars parts={p} /></section>)}</div>;
 }
 /** The same video on the other accounts, side by side. */

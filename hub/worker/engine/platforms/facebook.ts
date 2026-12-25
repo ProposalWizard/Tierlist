@@ -7,7 +7,8 @@
  * Why nothing goes out twice: whatever goes out has a number before it goes out, and only that one is ever asked for.
  *   A Reel or a video   an upload that is started once. The last request finishes it, and Facebook finishes one upload once.
  *   Pictures            a hidden post, made ten minutes before. At its time it is shown. Showing it twice is showing it once.
- * When an answer is missing, the hub looks at that very number first.
+ * When an answer is missing, the hub looks at that very number first. And a "yes" isn't believed either until the post can be seen: until then, and as long
+ * as Facebook shows something else, nothing is thrown away and nothing new is made (./once.ts).
  *
  * Facebook works on a video only after the last request, so a Reel is there a minute or two after its time.
  */
@@ -17,6 +18,7 @@ import type { Engine } from "../engine";
 import { Lost, Plain, type Adapter, type Going, type Next, type Undone } from "../platform";
 import { GRAPH, isId, Meta, NotAllowed, rest, says, Trouble, UPLOADS, VIDEOS, type Login } from "./graph";
 import { pageNumbers } from "./meta-numbers";
+import { BEFORE, denied, notDenied, sinceTold, SURE, tell, type Told } from "./once";
 
 const SEC = 1000, MIN = 60 * SEC, HOUR = 60 * MIN, MB = 1024 ** 2;
 /** When the hub starts, and when it makes the hidden post. */
@@ -27,20 +29,24 @@ const KEEPS = 20 * HOUR;
 export const PIECES = 2; const AT_ONCE = 5;
 
 /** What the hub writes down about one post. */
-interface S {
+interface S extends Told {
   /** Which files are up there. */ file?: string; since?: number; /** How often it had to start over. */ n?: number;
   /** The video, and whether Facebook has all of it. `got`: when Facebook was asked to fetch it. */ id?: string; up?: boolean; got?: number;
   /** A long video goes in pieces: which upload, how big, and where the next piece starts and ends. */ session?: string; bytes?: number; from?: number; to?: number;
   /** The pictures, and the hidden post they are in. `making`: it was asked for, and there was no answer yet. */ photos?: string[]; making?: number; post?: string; /** A print of the words it has. */ words?: string;
-  /** Facebook doesn't show a hidden post later, so this one is posted at its time. */ direct?: boolean;
+  /** Facebook doesn't show a hidden post later, so this one is posted at its time. `tried`: when that was first asked for. */ direct?: boolean; tried?: number;
   /** The cover it has. The one Facebook didn't take before it was out, the one it didn't take at all, and why. */ cover?: string; early?: string; no?: string; why?: string; tries?: number;
-  /** When the hub asked for it to go out: the first time, and the last. How often, and how many of those never got an answer. */ first?: number; asked?: number; asks?: number; open?: number;
+  /** When the hub asked for it to go out: the first time, and the last, and how often. */ first?: number; asked?: number; asks?: number;
+  /** How many of those Facebook didn't refuse. A "yes" stays counted, just like no answer at all: from the first one on it may be out. */ open?: number;
+  /** The last one never got an answer. */ mute?: boolean; /** Why Facebook refused one, after another that may have got through. */ said?: string;
 }
+/** Nobody asked for it to go out, or Facebook refused every time. */
+const NEVER = { first: undefined, asked: undefined, asks: undefined, open: undefined, mute: undefined, said: undefined, more: undefined, denies: undefined } as const;
 type Phase = { status?: string; publish_status?: string; publish_time?: string | number; error?: { code?: number }; errors?: { code?: number }[] };
 interface Video { id?: string; status?: { video_status?: string; uploading_phase?: Phase; processing_phase?: Phase; publishing_phase?: Phase }; permalink_url?: string; published?: boolean }
 interface Post { id?: string; is_published?: boolean; permalink_url?: string; created_time?: string; attachments?: { data?: Attached[] } }
 interface Attached { target?: { id?: string }; subattachments?: { data?: Attached[] } }
-const MISSING = "A file is missing. Upload it again as a new version.", DELETED = "This post isn't on Facebook any more. Somebody may have deleted it there. Try again to make it once more.", LOSES = "Facebook keeps losing this video. Upload it again as a new version, or post it by hand.", NO_VIDEO = "Facebook can't use this video file. Export it again as an MP4 (H.264, with AAC sound) and upload it as a new version.";
+const MISSING = "A file is missing. Upload it again as a new version.", DELETED = "This post isn't on Facebook any more, and it never went out. Somebody may have deleted it there. Try again to make it once more.", CHANGED = "Something was changed after the yes, so the hub didn't ask Facebook again.", LOSES = "Facebook keeps losing this video. Upload it again as a new version, or post it by hand.", NO_VIDEO = "Facebook can't use this video file. Export it again as an MP4 (H.264, with AAC sound) and upload it as a new version.";
 export const timeOf = (s: string | number | undefined) => { const t = typeof s === "number" ? s * 1000 : Date.parse((s ?? "").replace(/([+-]\d\d)(\d\d)$/, "$1:$2")); return Number.isNaN(t) ? null : t; };
 export const facebookLink = (s: string | undefined | null) => { const u = !s ? null : s.startsWith("/") ? `https://www.facebook.com${s}` : s; return u && /^https:\/\/([a-z0-9-]+\.)*facebook\.com\//.test(u) ? u : null; };
 export const videoLink = (id: string, reel: boolean) => (reel ? `https://www.facebook.com/reel/${encodeURIComponent(id)}` : `https://www.facebook.com/watch/?v=${encodeURIComponent(id)}`);
@@ -51,18 +57,32 @@ const wanted = (g: Going) => ({ reel: g.post.kind === "short", file: g.version.f
 type Wanted = ReturnType<typeof wanted>;
 
 async function advance(g: Going): Promise<Next> {
-  const fb = new Meta(g.e, g.account, g.login as unknown as Login), w = wanted(g), { now, at } = g; let s = g.step as S, stills = g.post.kind === "static"; if (s.asked) return stills ? afterPost(g, fb, s, w) : afterVideo(g, fb, s, w); if (!g.yes) return { wait: now + 20 * SEC };
+  const fb = new Meta(g.e, g.account, g.login as unknown as Login), w = wanted(g), { now, at } = g; let s = g.step as S, stills = g.post.kind === "static"; if (s.asked) { s = sinceTold(g) as S; return stills ? afterPost(g, fb, s, w) : afterVideo(g, fb, s, w); } if (!g.yes) return { wait: now + 20 * SEC };
   // Other files, or too old by the time it is needed: that one is cleared away, and it starts again. Nobody has seen it.
-  if (s.file && (s.file !== w.file || Math.max(now, at) - (s.since ?? 0) > KEEPS)) { if (s.id || s.post) g.leave(g.step); else g.save({}, "preparing"); return { wait: now }; }
+  if (s.file && (s.file !== w.file || Math.max(now, at) - (s.since ?? 0) > KEEPS)) { if (s.id || s.post || s.making) g.leave(g.step); else g.save({}, "preparing"); return { wait: now }; }
   if (!s.file) {
     if (at - now > EARLY + 5 * MIN) return { wait: at - EARLY }; if (!g.files.length || g.files.length !== g.version.files.length) throw new Plain(MISSING);
     g.save({ ...(s.n ? { n: s.n } : {}), ...(s.direct ? { direct: true } : {}), file: w.file, since: now } satisfies S, "preparing"); s = g.step as S;
   }
   return stills ? pictures(g, fb, s, w) : video(g, fb, s, w);
 }
-/** It starts over, but not for ever. What was made is cleared away; nobody has seen it. */
+/** It starts over, but not for ever. What was made is cleared away, also a hidden post that may have been made without an answer; nobody has seen it. */
 function over(g: Going, s: S, why: string, more: Partial<S> = {}): Next {
-  const n = (s.n ?? 0) + 1; if (s.id || s.post) g.leave(g.step); if (n > 4) { g.save({}, "preparing"); throw new Plain(why); } g.save({ n, ...more } satisfies S, "preparing"); return { wait: g.now + rest(n, g.now >= g.at) };
+  const n = (s.n ?? 0) + 1; if (s.id || s.post || s.making) g.leave(g.step); if (n > 4) { g.save({}, "preparing"); throw new Plain(why); } g.save({ n, ...more } satisfies S, "preparing"); return { wait: g.now + rest(n, g.now >= g.at) };
+}
+
+/* ------------------------------------------------------------ asking for it to go out */
+/** Written down before the one request that makes it public. The engine looks at the yes and the time once more in here. */
+const asking = (g: Going, s: S): S => { const now = g.e.now; g.save({ ...s, asked: now, first: s.first ?? now, asks: (s.asks ?? 0) + 1, open: (s.open ?? 0) + 1, mute: true }, "sending"); return g.step as S; };
+/** A clear no to this one. With everything else it may have been done. */
+const isNo = (x: unknown): x is Error => x instanceof Lost || (x instanceof Trouble && x.sure), ended = (x: Error) => x instanceof Lost && !(x instanceof NotAllowed);
+/** Facebook refused this one, and that says nothing: another one may have got through, and "no" is also what something gets that is out already. So the hub looks. The reason is kept for when it isn't out. */
+function doubt(g: Going, s: S, x: Error): Next {
+  const good = ended(x) || (x instanceof Trouble && x.retry); g.save({ ...s, mute: undefined, ...(good ? {} : { said: /\(number \d|can't find this/.test(x.message) ? "" : x.message }) }); if (ended(x)) throw x; return { wait: g.e.now + 20 * SEC, state: "checking" };
+}
+/** Somebody looked and said "once more", and a quarter of an hour after it was last asked for it still isn't out. What Facebook has goes again. When that is no use any more, it starts from the beginning. */
+function onceMore(g: Going, s: S, w: Wanted, usable: boolean): Next {
+  if (usable && s.file === w.file) { g.save({ ...s, ...NEVER }, "preparing"); return { wait: g.now }; } g.leave(g.step); if (s.direct) g.save({ direct: true } satisfies S, "preparing"); return { wait: g.now };
 }
 
 /* ------------------------------------------------------------ Reels and videos */
@@ -135,6 +155,8 @@ async function look(fb: Meta, id: string): Promise<Video> {
   // Only the status is written down in Meta's documents, so the hub can do without the other two.
   catch (x) { if (x instanceof Trouble && x.code === 100 && x.sub !== 33) return fb.call<Video>("GET", id, { q: { fields: "status" } }); throw x; }
 }
+/** Other words or files than the ones in the hub by now. A cover can still be put right. */
+const noteOf = (s: S, w: Wanted) => (s.file !== w.file || (s.words && s.words !== w.words) ? BEFORE : undefined);
 const done = (p: Phase | undefined) => p?.status === "complete" || p?.status === "completed";
 function stateOf(v: Video): { is: "out"; at: number | null } | { is: "bad"; why: number; gone: boolean } | { is: "busy" | "still" } {
   const s = v.status ?? {}, u = s.uploading_phase, p = s.processing_phase, o = s.publishing_phase, hidden = o?.publish_status === "draft" || o?.publish_status === "scheduled";
@@ -143,32 +165,37 @@ function stateOf(v: Video): { is: "out"; at: number | null } | { is: "bad"; why:
   return { is: s.video_status === "processing" || [p, o].some((x) => x?.status === "in_progress") ? "busy" : "still" };
 }
 async function publish(g: Going, fb: Meta, s: S, w: Wanted): Promise<Next> {
-  const now = g.e.now; g.save({ ...s, asked: now, first: s.first ?? now, asks: (s.asks ?? 0) + 1, open: (s.open ?? 0) + 1 }, "sending"); s = g.step as S;
+  s = asking(g, { ...s, words: w.words });
   try {
     if (w.reel) await fb.call("POST", `${fb.me}/video_reels`, { form: { upload_phase: "finish", video_id: s.id, video_state: "PUBLISHED", description: w.text, ...(w.ai ? { is_ai_generated: true } : {}) }, seconds: 90 });
     else await fb.call("POST", `${VIDEOS}/${fb.me}/videos`, { form: { upload_phase: "finish", upload_session_id: s.session, description: w.text, ...(w.title ? { title: w.title } : {}) }, seconds: 90 });
   } catch (x) {
-    if (!(x instanceof Lost || (x instanceof Trouble && x.sure))) throw x; const open = (s.open ?? 1) - 1;
-    // A clear no to this one. But one before it never got an answer, and "no" is also what a video gets that is out already.
-    if (open) { g.save({ ...s, open }); if (x instanceof Lost) throw x; return { wait: g.e.now + 20 * SEC, state: "checking" }; } g.save({ ...s, asked: undefined, open });
-    // Is it still there at all? Facebook throws away what lies around for too long.
-    if (x instanceof Trouble && x.code === 100 && !(await gone(look(fb, s.id!)))) return over(g, g.step as S, LOSES); throw x;
+    if (!isNo(x)) throw x; const open = (s.open ?? 1) - 1, v = !open && x instanceof Trouble && x.code === 100 ? await gone(look(fb, s.id!)) : undefined, is = v ? stateOf(v).is : null;
+    if (open || is === "out" || is === "busy") return doubt(g, { ...s, open: open || 1 }, x); g.save({ ...s, ...NEVER });
+    // It isn't there at all: Facebook throws away what lies around for too long.
+    if (v === null) return over(g, g.step as S, LOSES); throw x;
   }
-  g.save({ ...s, open: (s.open ?? 1) - 1 }); return { wait: g.e.now + 5 * SEC, state: "checking" };
+  g.save({ ...s, mute: undefined }); return { wait: g.e.now + 5 * SEC, state: "checking" };
 }
 async function afterVideo(g: Going, fb: Meta, s: S, w: Wanted): Promise<Next> {
-  const { now } = g, age = now - s.asked!; let v: Video; try { v = await look(fb, s.id!); } catch (x) { if (x instanceof Trouble && x.sub === 33 && age < 10 * MIN) return { wait: now + 20 * SEC, state: "checking" }; throw x; } const x = stateOf(v);
-  if (x.is === "out") {
+  const { now } = g, age = now - s.asked!, v = await gone(look(fb, s.id!)), x = v && stateOf(v);
+  if (v && x?.is === "out") {
     if (g.yes && w.cover && s.cover !== w.cover && s.no !== w.cover) { await setCover(g, fb, s, w.cover, true); return { wait: g.e.now, state: "checking" }; }
-    const from = s.first ?? s.asked!; return { done: { externalId: s.id!, link: facebookLink(v.permalink_url) ?? videoLink(s.id!, w.reel), at: x.at != null && x.at >= from - MIN && x.at <= now ? x.at : now, note: s.no && s.no === w.cover ? s.why : undefined } };
+    const from = s.first ?? s.asked!; return { done: { externalId: s.id!, link: facebookLink(v.permalink_url) ?? videoLink(s.id!, w.reel), at: x.at != null && x.at >= from - MIN && x.at <= now ? x.at : now, note: noteOf(s, w) ?? (s.no && s.no === w.cover ? s.why : undefined) } };
   }
-  // It is not out, and it never will be: Facebook couldn't use the file.
-  if (x.is === "bad") { g.leave(g.step); const why = says({ status: 400, code: 100, sub: x.why, on: "Facebook", name: g.account.name, now, tz: g.e.space.tz }); throw x.gone ? new Plain("Facebook lost this video before it was out. Try again to send it once more.") : /number 100/.test(why.message) ? new Plain(NO_VIDEO) : why; }
-  const wait: Next = { wait: now + (age < MIN ? 5 : age < 5 * MIN ? 15 : age < HOUR ? 60 : 300) * SEC, state: "checking", note: age > 5 * MIN ? "Facebook is still working on this video. It goes out as soon as that is done." : undefined };
-  // Facebook is at it, or it said yes to it a moment ago.
-  if (x.is === "busy" || age < (s.open && (s.asks ?? 0) < 4 ? 90 * SEC : 15 * MIN)) return wait; const step = { ...s, asked: undefined };
-  if (g.late || !g.yes) { if (age < 15 * MIN) return wait; g.save(step); return { wait: now }; } if (s.open || (s.asks ?? 0) < 4) { g.save(step, "ready"); return publish(g, fb, g.step as S, w); }
-  g.save({ ...step, asks: undefined }); throw new Plain("Facebook doesn't put this video out, and doesn't say why. Look on the Page before you try again.");
+  const wait = (note: string): Next => ({ wait: now + (age < MIN ? 5 : age < 5 * MIN ? 15 : age < HOUR ? 60 : 300) * SEC, state: "checking", note: age > 5 * MIN ? note : undefined }), once = "The hub makes sure that the first one isn't out. Then it sends it once more.";
+  if (x?.is === "busy") { notDenied(g); return wait("Facebook is still working on this video. It goes out as soon as that is done."); }
+  const no = denied(g, s.asked!), sure = no >= SURE; s = g.step as S;
+  if (x?.is === "bad") {
+    // It is not out, and it never will be: Facebook couldn't use the file. People can do something about that, so they hear it soon.
+    if (s.more) return sure ? onceMore(g, s, w, false) : wait(once); if (no < 90 * SEC) return wait(""); const why = says({ status: 400, code: 100, sub: x.why, on: "Facebook", name: g.account.name, now, tz: g.e.space.tz }).message;
+    return tell(g, x.gone ? "Facebook lost this video before it was out." : /number 100/.test(why) ? NO_VIDEO : why);
+  }
+  // It lies there and isn't out, although Facebook was asked. One upload goes out once, so the hub may ask for the very same one again: soon when there was no answer, and later when Facebook said yes.
+  const next = s.mute ? Math.min(SURE, 90 * SEC * 2 ** ((s.asks ?? 1) - 1)) : SURE;
+  if (x && s.said === undefined && g.yes && !g.late && !(s.more && sure) && (s.asks ?? 0) < (s.mute ? 5 : 3) && no >= next) return publish(g, fb, s, w);
+  if (!sure) return wait(s.more ? once : x ? "Facebook hasn't put this out yet, although the hub asked it to. The hub keeps looking." : "Facebook doesn't show this video at the moment. The hub keeps looking."); if (s.more) return onceMore(g, s, w, !!x);
+  return tell(g, s.said || (!x ? "Facebook doesn't show this video any more." : g.yes ? "Facebook doesn't put this video out, and doesn't say why." : CHANGED));
 }
 /** A cover Facebook doesn't take never stops the post. Before it is out, Facebook may not want one yet, so it gets a second chance. */
 async function setCover(g: Going, fb: Meta, s: S, id: string, out: boolean) {
@@ -197,7 +224,8 @@ async function pictures(g: Going, fb: Meta, s: S, w: Wanted): Promise<Next> {
   if (s.direct) return now < at ? { wait: at, state: "ready" } : postNow(g, fb, s, w, inside);
   if (!s.post) {
     if (at - now > HIDDEN + 2 * MIN) return { wait: at - HIDDEN, state: "ready" };
-    const before = s.making; if (before) { const p = await inFeed(fb, have, before); if (p) { g.save({ ...s, making: undefined, post: p.id, words: undefined }); return { wait: now }; } if (now - before < 40 * SEC) return { wait: now + 15 * SEC }; }
+    // Asked for, and no answer. Facebook's list can be a minute behind, so the hub looks for as long as there is time, before it makes another one.
+    const before = s.making; if (before) { const p = await inFeed(fb, have, before); if (p) { g.save({ ...s, making: undefined, post: p.id, words: undefined }); return { wait: now }; } if (now - before < (at - now > 3 * MIN ? 3 * MIN : 40 * SEC)) return { wait: now + 15 * SEC }; }
     g.save({ ...s, making: e.now }); s = g.step as S; let r: { id?: string };
     try { r = await fb.call("POST", `${fb.me}/feed`, { form: { message: w.text, published: false, ...inside } }); }
     // The pictures are in a hidden post already, one the hub never heard about. Nobody can see that one, so it starts again with new ones.
@@ -213,53 +241,60 @@ async function inFeed(fb: Meta, photos: string[], from: number): Promise<Post | 
 }
 /** The hidden post is shown. It is one post, whatever happens to the answer. */
 async function show(g: Going, fb: Meta, s: S): Promise<Next> {
-  const now = g.e.now; g.save({ ...s, asked: now, first: s.first ?? now, asks: (s.asks ?? 0) + 1, open: (s.open ?? 0) + 1 }, "sending"); s = g.step as S;
+  s = asking(g, s);
   try { await fb.call("POST", s.post!, { form: { is_published: true } }); }
   catch (x) {
-    const no = x instanceof Lost || (x instanceof Trouble && x.sure), open = (s.open ?? 1) - 1; if (!no) throw x;
-    // One before this never got an answer, so it may be shown already. Then this "no" means nothing, and the hub looks once more.
-    if (open) { g.save({ ...s, open }); if (x instanceof Lost && !(x instanceof NotAllowed)) throw x; return { wait: g.e.now + 20 * SEC, state: "checking" }; }
-    g.save({ ...s, asked: undefined, open }); if (x instanceof Lost && !(x instanceof NotAllowed)) throw x;
-    if (x instanceof Trouble && x.sub === 33) { g.save({}, "preparing"); throw new Plain(DELETED); }
-    // Facebook doesn't do this for this post. Then it goes the other way: the hidden one is cleared away, and it is posted right now.
-    if (x instanceof NotAllowed || (x instanceof Trouble && x.code === 100)) { g.leave(g.step); g.save({ direct: true } satisfies S, "preparing"); return { wait: g.e.now }; } throw x;
+    // Facebook may not do this for this post, and then it goes another way. But that throws this one away, so the hub looks first whether it is out.
+    if (!isNo(x)) throw x; const open = (s.open ?? 1) - 1, other = x instanceof NotAllowed || (x instanceof Trouble && x.code === 100), p = !open && other ? await gone(fb.call<Post>("GET", s.post!, { q: { fields: "is_published" } })) : null;
+    if (open || p?.is_published) return doubt(g, { ...s, open: open || 1 }, x); g.save({ ...s, ...NEVER }); if (!other) throw x;
+    if (!p) { g.save({}, "preparing"); throw new Plain(DELETED); } g.leave(g.step); g.save({ direct: true } satisfies S, "preparing"); return { wait: g.e.now };
   }
-  g.save({ ...s, open: (s.open ?? 1) - 1 }); return { wait: g.e.now + 2 * SEC, state: "checking" };
+  g.save({ ...s, mute: undefined }); return { wait: g.e.now + 2 * SEC, state: "checking" };
 }
-/** The other way: one request that makes the post and shows it. When its answer is lost, the hub only looks. It never sends it again. */
+/** The other way: one request that makes the post and shows it. When its answer is lost, the hub only looks. It never sends it again by itself. */
 async function postNow(g: Going, fb: Meta, s: S, w: Wanted, inside: Record<string, string>): Promise<Next> {
-  const now = g.e.now; g.save({ ...s, asked: now, first: now }, "sending"); s = g.step as S; let r: { id?: string };
-  try { r = await fb.call("POST", `${fb.me}/feed`, { form: { message: w.text, ...inside }, seconds: 90 }); } catch (x) { if (x instanceof Lost || (x instanceof Trouble && x.sure)) g.save({ ...s, asked: undefined, first: undefined }); throw x; }
-  if (isId(r.id)) g.save({ ...s, post: r.id }); return { wait: g.e.now + 2 * SEC, state: "checking" };
+  // Facebook refused it a moment ago. Another one is only made after a look, whatever it said.
+  const before = s.tried ? await inFeed(fb, s.photos ?? [], s.tried) : null; s = asking(g, { ...s, words: w.words, tried: s.tried ?? g.e.now, ...(before ? { post: before.id } : {}) }); if (before) return { wait: g.e.now, state: "checking" }; let r: { id?: string };
+  try { r = await fb.call("POST", `${fb.me}/feed`, { form: { message: w.text, ...inside }, seconds: 90 }); } catch (x) { if (isNo(x)) g.save({ ...s, ...NEVER }); throw x; }
+  g.save({ ...s, mute: undefined, ...(isId(r.id) ? { post: r.id } : {}) }); return { wait: g.e.now + 2 * SEC, state: "checking" };
 }
-async function afterPost(g: Going, fb: Meta, s: S, _w: Wanted): Promise<Next> {
-  const { now } = g, age = now - s.asked!; let p: Post | null = null;
-  if (s.post) p = await fb.call<Post>("GET", s.post, { q: { fields: "is_published,permalink_url,created_time" } });
-  else { p = await inFeed(fb, s.photos ?? [], s.asked!); if (!p) return { wait: now + Math.min(10 * MIN, 10 * SEC + age / 4), state: "checking" }; g.save({ ...s, post: p.id }); s = g.step as S; }
+async function afterPost(g: Going, fb: Meta, s: S, w: Wanted): Promise<Next> {
+  const { now } = g, age = now - s.asked!; let p: Post | null;
+  if (s.post) p = await gone(fb.call<Post>("GET", s.post, { q: { fields: "is_published,permalink_url,created_time" } })); else { p = await inFeed(fb, s.photos ?? [], s.first ?? s.asked!); if (p) { g.save({ ...s, post: p.id }); s = g.step as S; } }
   // Facebook says it is out. That it is also in the list of what the Page has posted is the proof that people can see it.
-  const there = ((await fb.call<{ data?: Post[] }>("GET", `${fb.me}/published_posts`, { q: { fields: "id", limit: 25 } })).data ?? []).some((x) => x.id === s.post);
-  if (there || p.is_published) {
+  const there = !!s.post && ((await fb.call<{ data?: Post[] }>("GET", `${fb.me}/published_posts`, { q: { fields: "id", limit: 25 } })).data ?? []).some((x) => x.id === s.post);
+  if (there || p?.is_published) {
     if (!there && age < 4 * MIN) return { wait: now + 20 * SEC, state: "checking" };
-    return { done: { externalId: s.post!, link: facebookLink(p.permalink_url) ?? `https://www.facebook.com/${s.post}`, at: s.first ?? s.asked!, note: there ? undefined : "Facebook says it is out, but it isn't in the list of the Page's posts yet. Have a look at it." } };
+    return { done: { externalId: s.post!, link: facebookLink(p?.permalink_url) ?? `https://www.facebook.com/${s.post}`, at: s.first ?? s.asked!, note: noteOf(s, w) ?? (there ? undefined : "Facebook says it is out, but it isn't in the list of the Page's posts yet. Have a look at it.") } };
   }
-  // The hub looked at the very post, and it is hidden. After a minute that also counts for a request that never got an answer.
-  if (age < (s.open ? MIN : 20 * SEC)) return { wait: now + 10 * SEC, state: "checking" }; if (s.direct) return { wait: now + MIN, state: "checking" }; g.save({ ...s, asked: undefined, open: 0 }, g.yes && !g.late ? "ready" : undefined); if (g.late || !g.yes) return { wait: now };
-  if ((s.asks ?? 0) < 5) return show(g, fb, g.step as S); g.save({ ...(g.step as S), asks: undefined }); throw new Plain("Facebook keeps this post hidden, although the hub asked it to show it. Look on the Page, under its posts that aren't published.");
+  const sure = denied(g, s.asked!) >= SURE; s = g.step as S;
+  // It is one post, so the hub may ask to show it again. Not the one that should have been out at once: nobody knows what Facebook did with that.
+  const same = !!p && !s.direct, next = [MIN, 2 * MIN, 5 * MIN, 10 * MIN][(s.asks ?? 1) - 1];
+  if (same && s.said === undefined && g.yes && !g.late && !(s.more && sure) && next != null && age >= next) return show(g, fb, s);
+  if (!sure) return { wait: now + (age < 2 * MIN ? 10 : 30) * SEC, state: "checking", note: age < 2 * MIN ? undefined : s.more ? "The hub makes sure that the first one isn't out. Then it posts it once more." : p ? "Facebook keeps this post hidden, although the hub asked it to show it. The hub keeps looking." : "Facebook doesn't show this post at the moment. The hub keeps looking." };
+  if (s.more) return onceMore(g, s, w, same); return tell(g, s.said || (!p ? (s.post ? "Facebook doesn't show this post any more." : "Facebook never said whether it took this post, and the hub doesn't see it on the Page.") : g.yes ? "Facebook keeps this post hidden, although the hub asked it to show it." : CHANGED));
 }
 
 /* ------------------------------------------------------------ taking back */
-/** What nobody can see is thrown away as far as Facebook lets us; what it doesn't let us stays hidden. What is out stays out: the hub doesn't take things off the Page, people do. */
+/**
+ * What nobody can see is thrown away as far as Facebook lets us; what it doesn't let us stays hidden. What is out stays out: the hub doesn't take things off
+ * the Page, people do. So it looks first, also when it never asked for it to go out: somebody may have put a hidden post out there themselves.
+ */
 async function tidy(e: Engine, a: T.Account, login: Record<string, unknown>, step: Record<string, unknown>): Promise<Undone | void> {
-  const s = step as S, fb = new Meta(e, a, login as unknown as Login), id = s.id ?? s.post, age = s.asked ? e.now - s.asked : Infinity; if (!id && !s.asked) return;
-  if (s.asked) {
-    if (!id) { const p = await inFeed(fb, s.photos ?? [], s.asked); if (p && p.is_published !== false) return { live: { externalId: p.id!, link: facebookLink(p.permalink_url), at: s.first } }; if (age < 30 * MIN) throw new Plain("Facebook doesn't say whether it is out.", true); return; }
-    if (s.post) { const p = await gone(fb.call<Post>("GET", s.post, { q: { fields: "is_published,permalink_url" } })); if (p && p.is_published !== false) return { live: { externalId: s.post, link: facebookLink(p.permalink_url) ?? `https://www.facebook.com/${s.post}`, at: s.first } }; }
-    else { const v = await gone(look(fb, s.id!)), x = v && stateOf(v); if (x?.is === "out") return { live: { externalId: s.id!, link: facebookLink(v!.permalink_url) ?? videoLink(s.id!, !s.session), at: x.at ?? s.first } }; }
+  const s = step as S, fb = new Meta(e, a, login as unknown as Login), id = s.id ?? s.post; let from = s.asked ? Math.max(s.asked, s.denies ?? 0) : -Infinity; if (!id && !s.asked && !s.making) return;
+  if (s.post || !id) {
+    const p = s.post ? await gone(fb.call<Post>("GET", s.post, { q: { fields: "is_published,permalink_url" } })) : await inFeed(fb, s.photos ?? [], s.first ?? s.asked ?? s.making!); if (p && (p.is_published || (s.asked && p.is_published === undefined))) return { live: { externalId: s.post ?? p.id!, link: facebookLink(p.permalink_url) ?? `https://www.facebook.com/${s.post ?? p.id}`, at: s.first } };
+    // The hidden post that was asked for without an answer. Only a list knows it, and that can be behind.
+    if (!id && !s.asked) { if (!p) throw new Plain("Facebook doesn't show it.", true); try { await fb.call("DELETE", p.id!); } catch (x) { small(x); } return; }
   }
+  // Still at work on it: then it can't be out yet, and it is stopped in time.
+  else if (s.asked || s.up) { const v = await gone(look(fb, id)), x = v && stateOf(v); if (x?.is === "busy") from = s.asked ?? -Infinity; if (x?.is === "out") return { live: { externalId: id, link: facebookLink(v!.permalink_url) ?? videoLink(id, !s.session), at: x.at ?? s.first } }; }
+  // It may be out all the same, and Facebook only doesn't show it yet.
+  if (e.now - from < SURE) throw new Plain("Facebook doesn't say whether it is out.", true); if (!id) return;
   // Its answer to a cancel that got through already: that upload can't be used any more.
   if (s.session && !s.asked) { await fb.call("POST", `${VIDEOS}/${fb.me}/videos`, { form: { upload_phase: "cancel", upload_session_id: s.session } }).catch((x: unknown) => { if (!(x instanceof Trouble && x.code === 6000)) small(x); }); return; }
-  // Asked for, and still being worked on: then it will go out by itself, unless Facebook throws it away now.
-  try { await fb.call("DELETE", id!); } catch (x) { if (s.asked && !(x instanceof Trouble && x.sub === 33)) { if (s.id) throw x instanceof Lost && !(x instanceof NotAllowed) ? x : new Plain("Facebook is still putting it out, and doesn't let the hub stop it.", true); if (age < 5 * MIN) throw x; return; } small(x); }
+  // Asked for, and not out: then it can still go out by itself, unless Facebook throws it away now.
+  try { await fb.call("DELETE", id); } catch (x) { if (!s.asked) small(x); else if (!(x instanceof Trouble && x.sub === 33)) throw x instanceof Error && ended(x) ? x : new Plain("Facebook may still put it out, and doesn't let the hub stop it.", true); }
 }
 const gone = async <V>(p: Promise<V>): Promise<V | null> => { try { return await p; } catch (x) { if (x instanceof Trouble && x.sub === 33) return null; throw x; } };
 /** Hidden leftovers harm nobody. Only a login that has ended, or a Facebook that doesn't answer, is worth another try. */

@@ -4,6 +4,7 @@
  * The login goes in a header, never in an address. What Meta answered never gets into a sentence or the log, only its numbers for what was
  * wrong: Meta changes its words often, and it says itself not to rely on them.
  */
+import { META_ASKS } from "../../../shared/asks";
 import { clockOf, dayOf, niceDay } from "../../../shared/time";
 import type * as T from "../../../shared/types";
 import type { Env } from "../../env";
@@ -15,11 +16,12 @@ const MIN = 60_000, HOUR = 60 * MIN;
 /** The one place for it. v27.0 came out on 14 October 2026, and Meta keeps a version going for about two years. Read its changes before you raise it. */
 export const VERSION = "v27.0";
 export const DIALOG = `https://www.facebook.com/${VERSION}/dialog/oauth`, GRAPH = `https://graph.facebook.com/${VERSION}`, VIDEOS = `https://graph-video.facebook.com/${VERSION}`, UPLOADS = `https://rupload.facebook.com/video-upload/${VERSION}`;
-/** What the hub asks for, with the words Facebook's own page uses. Everything is needed, except the last: that one only shows Pages that belong to a business. */
-export const FOR_BOTH = { pages_show_list: "show a list of the Pages you manage", pages_read_engagement: "read content posted on the Page" } as const;
-export const FOR_PAGE = { pages_manage_posts: "create and manage content on your Page", pages_read_user_content: "read user content on your Page", pages_manage_engagement: "create and manage comments on your Page", read_insights: "access your Page's insights" } as const;
-export const FOR_INSTAGRAM = { instagram_basic: "access the profile and posts of the Instagram account", instagram_content_publish: "upload media and create posts for the Instagram account", instagram_manage_comments: "manage comments for the Instagram account", instagram_manage_insights: "access insights for the Instagram account" } as const;
-export const SCOPES = [...Object.keys(FOR_BOTH), ...Object.keys(FOR_PAGE), ...Object.keys(FOR_INSTAGRAM), "business_management"];
+/** What the hub asks for is in shared/asks.ts, once, because whoever makes the app has to switch exactly that on. Here are the words Facebook's own page uses for it. Everything is needed, except business_management: that one only shows Pages that belong to a business. */
+type Asked = (typeof META_ASKS)[keyof typeof META_ASKS][number]; type Words = Partial<Record<Asked, string>>;
+export const FOR_BOTH = { pages_show_list: "show a list of the Pages you manage", pages_read_engagement: "read content posted on the Page" } as const satisfies Words;
+export const FOR_PAGE = { pages_manage_posts: "create and manage content on your Page", pages_read_user_content: "read user content on your Page", pages_manage_engagement: "create and manage comments on your Page", read_insights: "access your Page's insights" } as const satisfies Words;
+export const FOR_INSTAGRAM = { instagram_basic: "access the profile and posts of the Instagram account", instagram_content_publish: "upload media and create posts for the Instagram account", instagram_manage_comments: "manage comments for the Instagram account", instagram_manage_insights: "access insights for the Instagram account" } as const satisfies Words;
+export const SCOPES: readonly Asked[] = [...META_ASKS.page, ...META_ASKS.instagram];
 
 /** The login of one Page. Its Instagram account is used with the same one. It has no end, unless Facebook takes it back. */
 export interface Login { token: string; page: string; /** When a person signed in. */ since: number }

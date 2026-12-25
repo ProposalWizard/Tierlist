@@ -43,19 +43,22 @@ export const groundSpeed = (b: Ball3) => Math.hypot(b.vx, b.vy);
 
 const SUB = 1 / 240;
 
+/** A ball that flies differently (World.setTricks, one test page only). Unset everywhere else. */
+export interface BallAir { /** × gravity */ gravity: number; /** × bounce */ bounce: number; /** × the grass's grip */ grip: number; /** m/s² across the pitch while in the air */ wind: number }
+
 /** Advance the ball `dt` seconds. Returns what it hit. */
-export function stepBall3d(b: Ball3, dt: number, goal: GoalShape | null = GOAL): BallEvent[] {
+export function stepBall3d(b: Ball3, dt: number, goal: GoalShape | null = GOAL, air: BallAir | null = null): BallEvent[] {
   const out: BallEvent[] = [];
   let left = dt;
   while (left > 1e-9) {
     const h = Math.min(SUB, left);
     left -= h;
-    sub(b, h, goal, out);
+    sub(b, h, goal, out, air);
   }
   return out;
 }
 
-function sub(b: Ball3, dt: number, goal: GoalShape | null, out: BallEvent[]) {
+function sub(b: Ball3, dt: number, goal: GoalShape | null, out: BallEvent[], air: BallAir | null) {
   const prevY = b.y;
   const airborne = b.z > BALL_R + 0.02;
   // curl
@@ -64,7 +67,8 @@ function sub(b: Ball3, dt: number, goal: GoalShape | null, out: BallEvent[]) {
     b.vx += ax * dt; b.vy += ay * dt;
   }
   if (airborne) { const k = Math.max(0, 1 - AIR_DRAG * dt); b.vx *= k; b.vy *= k; }
-  b.vz -= G * dt;
+  if (air && airborne) b.vx += air.wind * dt;
+  b.vz -= (air ? G * air.gravity : G) * dt;
   b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
 
   let bounced = false;
@@ -72,7 +76,7 @@ function sub(b: Ball3, dt: number, goal: GoalShape | null, out: BallEvent[]) {
     b.z = BALL_R;
     if (b.vz < -MIN_BOUNCE_VZ) {
       const top = Math.max(-1, Math.min(1, b.topspin));
-      b.vz = -b.vz * BOUNCE_VZ * (1 - top * BOUNCE_TOPSPIN_VZ);
+      b.vz = -b.vz * (air ? Math.min(0.97, BOUNCE_VZ * air.bounce) : BOUNCE_VZ) * (1 - top * BOUNCE_TOPSPIN_VZ);
       const keep = BOUNCE_H * (1 + top * BOUNCE_TOPSPIN_H);
       b.vx *= keep; b.vy *= keep;
       b.spin *= BOUNCE_SPIN_KEEP;
@@ -81,7 +85,7 @@ function sub(b: Ball3, dt: number, goal: GoalShape | null, out: BallEvent[]) {
     } else b.vz = 0;
   }
   if (!bounced && b.z <= BALL_R + 0.03 && b.vz <= 0.01) {
-    const s = Math.hypot(b.vx, b.vy), drop = GROUND_FRICTION * dt;
+    const s = Math.hypot(b.vx, b.vy), drop = (air ? GROUND_FRICTION * air.grip : GROUND_FRICTION) * dt;
     if (s <= drop) { b.vx = 0; b.vy = 0; b.spin = 0; }
     else { const f = (s - drop) / s; b.vx *= f; b.vy *= f; }
   }

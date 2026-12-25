@@ -58,6 +58,10 @@ input[type="date"].input, input[type="time"].input { min-width: 0; }
 .check input::after { content: ""; width: 12px; height: 7px; margin-top: -3px; border: solid var(--onact); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg); opacity: 0; }
 .check input:checked::after { opacity: 1; }
 .check input:indeterminate::after { opacity: 1; height: 0; border-width: 0 0 2.5px; transform: none; margin: 0; }
+.check input[type="radio"] { border-radius: 50%; }
+.check input[type="radio"]:indeterminate { background: var(--raise); border-color: var(--edge); }
+.check input[type="radio"]::after { width: 9px; height: 9px; margin: 0; border: 0; border-radius: 50%; background: var(--onact); transform: none; }
+.check input[type="radio"]:not(:checked)::after { opacity: 0; }
 .check:has(:disabled) { cursor: default; color: var(--dim); }
 .switch input { width: 42px; height: 26px; border-radius: 99px; place-items: center start; padding: 0 3px; background: var(--soft2); border-color: var(--edge); }
 .switch input::after, .switch input:checked::after { opacity: 1; width: 17px; height: 17px; margin: 0; border: 0; border-radius: 50%; background: var(--dim); transform: none; transition: transform 70ms; }
@@ -125,6 +129,7 @@ input[type="date"].input, input[type="time"].input { min-width: 0; }
 /* A page that keeps its own buttons at the bottom of the window (the player, a whiteboard) marks them with data-low: the message then sits at the top. */
 :global(body):has(:global([data-low])) .toasts { inset: calc(env(safe-area-inset-top) + 64px) 0 auto; }
 .toast.badly { background: light-dark(#8f1d17, #ffb4ac); color: light-dark(#fff, #2a0b08); }
+.toast > span { min-width: 0; overflow-wrap: anywhere; }
 .toast button { flex: none; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; min-height: 28px; white-space: nowrap; }
 
 /* ---- showing things ---- */
@@ -151,7 +156,9 @@ input[type="date"].input, input[type="time"].input { min-width: 0; }
 .thumb img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
 .thumb b { align-self: end; margin: 8% 0 calc(8% - .08em); padding: 0 7% .08em; overflow-wrap: anywhere; font: 700 clamp(13px, 11cqw, 26px)/1.08 var(--head); text-wrap: balance; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; text-shadow: 0 1px 6px #0007; z-index: 1; }
 .thumb u { position: absolute; right: 5px; top: 5px; padding: 1px 6px; border-radius: 5px; background: #000c; font: 600 13px/1.45 var(--body); text-decoration: none; font-variant-numeric: tabular-nums; z-index: 2; }
+.thumb img ~ u { top: auto; bottom: 5px; }
 .thumb > svg { position: absolute; right: -8%; top: -10%; width: 62%; height: 62%; opacity: .16; }
+.thumb[data-small] > svg { inset: 0; margin: auto; width: clamp(14px, 26cqw, 40px); height: clamp(14px, 26cqw, 40px); opacity: .72; }
 .who { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; min-width: 0; max-width: 100%; }
 .who svg { width: 17px; height: 20px; flex: none; }
 .plat { display: inline-block; width: 18px; height: 18px; flex: none; }

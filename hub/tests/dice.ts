@@ -27,3 +27,10 @@ export function dice(seed: number) {
   const blocks = (deep: number, most: number): Block[] => Array.from({ length: 1 + n(most) }, () => block(deep));
   return { doc: () => doc(...blocks(0, 7)), text: () => { let o = ""; for (let i = 1 + n(25); i--;) o += one([...WORDS, ...WORDS, "\n", "\n", "\n\n", "\n\n\n\n", "\n- ", "\n  - ", "\n    ", "\n1. ", "\n> ", "\n# ", "\n| a | b |\n|---|---|\n| c | d |\n", "\n```\n", "[n](hub:swipe/abcd)", "\n[n](hub:swipe/abcd)\n", "[l](https://x.com)", "**b**", "*i*", "\n* ", "\n- [ ] ", "\n- [x] a", "\r\n"]) + (r() < 0.6 ? " " : ""); return o; } };
 }
+
+/** Texts of a trial day, as chats and people really wrote them. Only opened and left again, seven of them were saved, as if somebody had changed them. */
+export const SEEN: [string, string][] = Object.entries({
+  "a line break at the end": "Hello there.\n", "two line breaks at the end": "Hello there.\n\n", "nothing at the end": "Hello there.", "a list with stars": "* one\n* two", "bold with underscores": "__bold__ and _it_", "a list with 1)": "1) a\n2) b",
+  "line breaks from Windows": "One\r\n\r\nTwo\r\n", "three empty lines": "One\n\n\n\nTwo", "a table": "| a | b |\n|---|---|\n| 1 | 2 |", "a line with two spaces after it": "One  \nTwo", "web code": "<b>x</b> text", "spaces at the start and the end": "   One\n\nTwo   ",
+  "a bold line": "**0:33** Say \"x\"\n", "code": "```\nx = 1\n```\n", "a heading right above a list": "# A\n- x\n- y\n\n## B\ntext\n",
+});

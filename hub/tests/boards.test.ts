@@ -94,6 +94,18 @@ describe("the rules", () => {
     // An arrow drawn by hand has points as well: it stays, loose at that end.
     w.as(harry, "board.put", { boardId: b.id, items: [{ kind: "arrow", data: { from: [0, 0], to: [90, 0], fromId: a!.id, toId: "nowhere99" } }] }); expect(w.as(harry, "board.get", { id: b.id }).items).toHaveLength(5);
   });
+  it("the site's search finds a whiteboard by its name, or by words on it and where they are", () => {
+    const { w, v, b } = ready(), own = w.as(harry, "board.create", { title: "Summer ideas" }), look = (q: string) => w.as(viewer, "find", { q }).boards; w.clock.now += 1000;
+    const [low, high, , link] = w.as(harry, "board.put", { boardId: own.id, items: [{ kind: "note", y: 400, data: { text: "The keeper, again" } }, { kind: "note", y: 0, data: { text: `${"Long before that ".repeat(9)}the KEEPER\ncomes out ${"and so on ".repeat(30)}` } }, { kind: "note", y: 0, x: 900, data: { text: "Another one" } }, { kind: "link", y: 700, data: { url: "https://example.com/a", title: "Zlatan’s own words", text: "Read this first" } }] }); w.clock.now += 1000;
+    w.as(harry, "board.put", { boardId: b.id, items: [{ kind: "note", data: { text: "Ask the keeper" } }] });
+    // Last changed first; the highest note that says it; the words round it on one line.
+    const both = look("Keeper"); expect(both.map((x) => [x.id, x.title, x.videoId, x.code])).toEqual([[b.id, v.title, v.id, v.code], [own.id, "Summer ideas", null, null]]); expect(both[0]!.words).toBe("Ask the keeper"); expect(both[1]!.thing).toBe(high!.id); expect(both[1]!.words).toMatch(/^… .*that the KEEPER comes out and so on .* …$/); expect(both[1]!.words!.length).toBeLessThan(150);
+    expect(look("zlatan")).toMatchObject([{ id: own.id, thing: link!.id, words: "Zlatan’s own words" }]);
+    // By its name there is no note to go to. A video is found by its own name, so its whiteboard isn't said twice. Two letters look at names only.
+    expect(look("summer")).toMatchObject([{ id: own.id, thing: null, words: null }]); expect(look("where are they")).toEqual([]); expect(look("su")).toHaveLength(1); expect(look("ke")).toEqual([]); expect(look("100%")).toEqual([]);
+    // What was taken off, and what was put away, isn't found.
+    w.as(harry, "board.take", { boardId: own.id, ids: [high!.id] }); w.clock.now += 61_000; expect(look("keeper").find((x) => x.id === own.id)!.thing).toBe(low!.id); w.as(harry, "board.archive", { id: own.id, on: true }); expect(look("keeper").map((x) => x.id)).toEqual([b.id]);
+  });
   it("answers with only what changed, and what went, since a moment", () => {
     const { w, b } = ready(), [a, c] = w.as(harry, "board.put", { boardId: b.id, items: [{ kind: "note", data: { text: "a" } }, { kind: "note", x: 300, data: { text: "c" } }] }), first = w.as(mikey, "board.get", { id: b.id }); expect(first.items).toHaveLength(2);
     w.clock.now += 1000; w.as(harry, "board.put", { boardId: b.id, items: [{ id: a!.id, x: 9 }] }); w.as(harry, "board.take", { boardId: b.id, ids: [c!.id] });

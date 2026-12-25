@@ -42,12 +42,12 @@ export function usual(a: Row, b: Row, since: "at" | "stageAt" = "at"): number {
   if (p === 1) return b.v[since] - a.v[since] || b.v.num - a.v.num || less(a.v.id, b.v.id);
   const n = less(a.day!, b.day!) || less(a.time ?? "99", b.time ?? "99") || b.v.num - a.v.num || less(a.v.id, b.v.id); return p === 2 ? -n : n;
 }
-export type SortBy = "title" | "stage" | "who" | "kind" | "hook" | "date";
+export type SortBy = "title" | "stage" | "who" | "kind" | "series" | "date";
 const abc = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 /** `sort` is a heading ("title"), or "-title" for the other way round. Empty is the usual order. What is not filled in always comes last. */
 export function sorted(rows: readonly Row[], sort: string, name: (id: string) => string): Row[] {
   const base = [...rows].sort((a, b) => usual(a, b)), down = sort.startsWith("-");
-  const by: Record<SortBy, (r: Row) => string | number | null> = { title: (r) => r.v.title, stage: (r) => stageIndex(r.v.stage), who: (r) => (r.v.who ? name(r.v.who) : null), kind: (r) => KIND_NAMES[r.v.kind], hook: (r) => r.v.hook, date: (r) => (r.day ? `${r.day} ${r.time ?? "99"}` : null) };
+  const by: Record<SortBy, (r: Row) => string | number | null> = { title: (r) => r.v.title, stage: (r) => stageIndex(r.v.stage), who: (r) => (r.v.who ? name(r.v.who) : null), kind: (r) => KIND_NAMES[r.v.kind], series: (r) => r.v.series, date: (r) => (r.day ? `${r.day} ${r.time ?? "99"}` : null) };
   const get = by[(down ? sort.slice(1) : sort) as SortBy]; if (!get) return base;
   const val = new Map(base.map((r) => [r, get(r)]));
   return base.sort((a, b) => {

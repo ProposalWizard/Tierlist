@@ -61,7 +61,8 @@ export function Writer({ has, of, label, shape, side, onVideoFile }: WriterProps
   }), [label, phone]);
   const editor = useEditor({
     extensions: useMemo(() => [...blocks(), PlacedLive, extras(desk)], [desk]), content: useMemo(() => ({ type: "doc", content: first.body ? read(first.body).content : start ? headings(start.text) : [{ type: "paragraph" }] }), [first, start]), editorProps: props, enableCoreExtensions: { clipboardTextSerializer: false },
-    onUpdate: ({ transaction: t }) => { if (!t.getMeta("outside")) saver.current?.typed(); }, onTransaction: ({ editor: e }) => { last.current = e.state.doc; }, onFocus: () => { touched.current = true; }, onBlur: () => void saver.current?.save(),
+    onUpdate: ({ transaction: t }) => { if (t.docChanged && !t.getMeta("outside")) saver.current?.typed(); }, // a click can make the editor add an empty line after a list by itself: that is nobody typing
+    onTransaction: ({ editor: e }) => { last.current = e.state.doc; }, onFocus: () => { touched.current = true; }, onBlur: () => void saver.current?.save(),
   }, []);
   const keeper = useMemo(() => { const k = new Keeper(editor.schema); if (first.body) k.remember(editor.state.doc, first.body); last.current = editor.state.doc; return k; }, [editor, first]);
   /** The starting headings with nothing under them are not writing. */

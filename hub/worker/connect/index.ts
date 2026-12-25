@@ -14,6 +14,7 @@ import { directory, spaceOf, type Env } from "../env";
 import { Plain } from "../engine/platform";
 import { answer, attemptLater, got, json, refuse, type Reply } from "../lib/reply";
 import { hashed, readTicket, same, seal, ticket, token, unseal } from "../lib/secret";
+import { cardFor, isCard } from "../../shared/account";
 import { PLATFORMS, type Platform } from "../../shared/lists";
 import type * as T from "../../shared/types";
 import type { Entry } from "../core/book";
@@ -28,7 +29,7 @@ const DOORS: Record<string, Door> = { google, meta, service }, MIN = 60_000;
 /** What goes to the platform and must come back untouched. Signed, so nobody can change it. */
 interface Note { app: string; person: string; space: string; account: string | null; group: string | null; platform: Platform | null; nonce: string }
 /** Found accounts waiting for someone to pick, sealed. */
-interface Kept { person: string; app: string; account: string | null; group: string | null; found: Found[] }
+interface Kept { person: string; app: string; platform?: Platform | null; account: string | null; group: string | null; found: Found[] }
 
 const cookie = (env: Env) => (env.SITE.startsWith("https:") ? "__Host-hub-join" : "hub-join");
 const read = (req: Request, name: string) => (req.headers.get("cookie") ?? "").split(/;\s*/).find((c) => c.startsWith(`${name}=`))?.slice(name.length + 1) ?? null;
@@ -39,6 +40,11 @@ const lostPage = (env: Env, why: string) => new Response(`<!doctype html><meta c
 async function keysOf(env: Env, app: string): Promise<Record<string, string> | null> { const s = await directory(env).appSealed(app); return s ? unseal<Record<string, string>>(env.HUB_SECRET, `app/${app}`, s) : null; }
 async function enter(env: Env, session: string | null, space: string): Promise<Entry | null> { if (!session || !space) return null; const r = (await directory(env).enter(session, space)) as Reply<Entry | null>; return r.ok ? r.value : null; }
 const accountsOf = async (env: Env, space: string, who: Actor): Promise<T.Account[]> => (got((await spaceOf(env, space).run(who, "accounts.list", {})) as Reply<ResultOf<"accounts.list">>)).accounts;
+/** Profiles never mix. Which of this person's other profiles have that account already? Only profiles they can see are asked, so the answer gives nothing away. */
+async function elsewhere(env: Env, session: string | null, space: string): Promise<(f: Found) => string[]> {
+  const others = ((session && (await directory(env).everywhere(session))) || []).filter((o) => o.space.id !== space), has = await Promise.all(others.slice(0, 20).map(async (o) => ({ name: o.space.name, accounts: await accountsOf(env, o.space.id, o.actor) })));
+  return (f) => has.filter((o) => o.accounts.some((a) => a.platform === f.platform && a.externalId === f.externalId)).map((o) => o.name);
+}
 const sentence = (e: unknown) => { if (e instanceof Plain || (e instanceof Error && e.name === "Oops")) return e.message; console.warn("connect", e instanceof Error ? `${e.name}: ${e.message}` : String(e)); return "The sign-in page didn't answer properly. Try again in a moment."; };
 
 export async function connect(req: Request, env: Env, url: URL, o: { session: string | null; ours: boolean }): Promise<Response> {
@@ -68,16 +74,22 @@ async function back(req: Request, env: Env, url: URL, door: Door, session: strin
   const code = q.get("error"); if (code) return done({ why: door.sorry?.(code, q) ?? (/denied|cancel/i.test(code) ? "You closed the sign-in page, so nothing was connected." : `${door.name} said no (${code.slice(0, 60)}). Nothing was connected.`) });
   try {
     const app = await keysOf(env, door.app); if (!app) return done({ why: "The app key was removed while you were signing in." });
-    const account = note.account ? ((await accountsOf(env, e.space.id, e.actor)).find((a) => a.id === note.account) ?? null) : null;
+    const have = await accountsOf(env, e.space.id, e.actor), account = note.account ? (have.find((a) => a.id === note.account) ?? null) : null; if (note.account && !account) return done({ why: "Somebody put that card away while you were signing in. Nothing was connected." });
     const all = await door.back({ env, app, back: `${env.SITE}/connect/${door.app}/back`, state, space: e.space, person: { id: e.actor.personId, name: e.actor.name }, platform: note.platform, account }, q);
-    const list = all.filter((f) => !note.platform || f.platform === note.platform), can = list.filter((f) => !f.stop);
-    if (!can.length) return done({ why: list[0]?.stop ?? all.find((f) => f.stop)?.stop ?? `${door.name} let you in, but there was no account to connect there.` });
+    const asked = all.filter((f) => !note.platform || f.platform === note.platform), can = asked.filter((f) => !f.stop);
+    if (!can.length) return done({ why: asked[0]?.stop ?? all.find((f) => f.stop)?.stop ?? `${door.name} let you in, but there was no account to connect there.` });
     if (account?.externalId) {
       const mine = can.find((f) => f.externalId === account.externalId); if (!mine) return done({ why: `You signed in to ${can.map((f) => f.name).slice(0, 4).join(", ")}, but this card is for ${account.name}. Sign in to ${account.name}, or add the other one as a new account.` });
       return done({ joined: await join(env, e, door, mine, { id: account.id }) });
     }
-    if (can.length === 1) return done({ joined: await join(env, e, door, can[0]!, { id: account?.id, groupId: note.group ?? undefined }) });
-    const id = token(12), kept: Kept = { person: note.person, app: door.app, account: note.account, group: note.group, found: list };
+    // Which card is it? Only when there is no doubt does the hub decide: a video on the wrong account can't be called back.
+    const here = (f: Found) => have.some((a) => a.id !== account?.id && a.platform === f.platform && a.externalId === f.externalId), only = can.length === 1 ? can[0]! : null, fits = account ? can.filter((f) => isCard(account, f)) : [];
+    // One sign-in at Facebook shows the Pages and the Instagram accounts. Somebody who is adding can take them all at once.
+    const more = account ? [] : all.filter((f) => !f.stop && !asked.includes(f) && !here(f));
+    const one = !account ? (more.length ? null : only) : fits.length === 1 ? fits[0]! : only && (here(only) || (isCard(account, only) !== false && !cardFor(have.filter((a) => a.id !== account.id), only))) ? only : null;
+    // In another profile already: with several logins in one browser that is easily the wrong one, so a person says so first.
+    if (one && (here(one) || !(await elsewhere(env, session, e.space.id))(one).length)) return done({ joined: await join(env, e, door, one, { id: (account ?? cardFor(have, one))?.id, groupId: note.group ?? undefined }) });
+    const id = token(12), kept: Kept = { person: note.person, app: door.app, platform: note.platform, account: note.account, group: note.group, found: [...asked, ...more] };
     await spaceOf(env, e.space.id).keep(`join:${id}`, seal(env.HUB_SECRET, `${e.space.id}/join/${id}`, kept), Date.now() + 20 * MIN); return done({ choose: id });
   } catch (x) { return done({ why: sentence(x) }); }
 }
@@ -94,8 +106,8 @@ async function keptFor(env: Env, session: string | null, space: string, id: stri
 const GONE = "That list has run out. Connect again from Accounts.";
 async function found(env: Env, url: URL, session: string | null): Promise<Response> {
   const k = await keptFor(env, session, url.searchParams.get("space") ?? "", url.searchParams.get("id") ?? ""); if (!k) return refuse("gone", GONE);
-  const have = await accountsOf(env, k.e.space.id, k.e.actor);
-  return json({ value: { account: k.kept.account, group: k.kept.group, found: k.kept.found.map(({ login: _never, endsAt: _e, ...f }) => ({ ...f, already: have.find((a) => a.platform === f.platform && a.externalId === f.externalId)?.id ?? null })) } });
+  const have = await accountsOf(env, k.e.space.id, k.e.actor), there = await elsewhere(env, session, k.e.space.id);
+  return json({ value: { platform: k.kept.platform ?? null, account: k.kept.account, group: k.kept.group, found: k.kept.found.map((f) => { const { login: _never, endsAt: _e, ...shown } = f; return { ...shown, already: have.find((a) => a.platform === f.platform && a.externalId === f.externalId)?.id ?? null, elsewhere: there(f) }; }) } });
 }
 async function pick(req: Request, env: Env, session: string | null): Promise<Response> {
   // Read with a limit: this comes in before the hub knows who is asking.

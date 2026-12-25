@@ -7,7 +7,7 @@
  *
  * Why nothing goes out twice: one container goes out once. Its number is written down first, and when an answer is missing the hub asks
  * Instagram what became of that very container. It is asked for again only when Instagram says it is still waiting, and then it is the same one.
- * Another one is only made when Instagram said itself that this one is not out and can't go out any more.
+ * Another one is only made when Instagram refused every single time, or when a person has looked and says "once more" (./once.ts).
  *
  * What one post costs: about 6 to 12 questions, more while a long video is being worked on. Instagram lets other apps put out 50 posts in 24 hours.
  */
@@ -17,6 +17,7 @@ import type { Engine } from "../engine";
 import { Lost, Plain, type Adapter, type Going, type Next, type Undone } from "../platform";
 import { isId, Meta, rest, says, Trouble, type Login } from "./graph";
 import { instagramNumbers } from "./meta-numbers";
+import { BEFORE, denied, notDenied, sinceTold, SURE, tell, type Told } from "./once";
 
 const SEC = 1000, MIN = 60 * SEC, HOUR = 60 * MIN, MB = 1024 ** 2;
 /** When the hub starts. */
@@ -27,12 +28,12 @@ const KEEPS = 20 * HOUR;
 const AT_ONCE = 5;
 
 /** What the hub writes down about one post. */
-interface S {
+interface S extends Told {
   /** A print of what the container was made of: files, words, cover and options. Nothing of it can change afterwards. */ made?: string; since?: number;
   /** The pictures of a carousel: each has a container of its own, and the post is made of those. */ kids?: string[];
   box?: string; /** Instagram is done with it. */ ready?: boolean; /** How often Instagram couldn't work with one. */ n?: number;
   /** The cover it didn't take, and what to tell people. */ no?: string; why?: string;
-  /** When the hub asked for it to go out: the first time, and the last. How often, and how many of those never got an answer. */ first?: number; asked?: number; asks?: number; open?: number;
+  /** When the hub asked for it to go out: the first time, and the last. How often, and how many of those Instagram didn't refuse: from the first of them on it may be out. */ first?: number; asked?: number; asks?: number; open?: number;
   /** It is out, and this is its number. */ media?: string;
 }
 interface Media { id?: string; caption?: string; permalink?: string; timestamp?: string; media_product_type?: string }
@@ -65,7 +66,7 @@ const make = async (ig: Meta, form: Record<string, string | number | boolean | u
 
 /* ------------------------------------------------------------ the next step */
 async function advance(g: Going): Promise<Next> {
-  const ig = new Meta(g.e, g.account, g.login as unknown as Login), { now, at } = g; let s = g.step as S; if (s.asked) return after(g, ig, s); if (!g.yes) return { wait: now + 20 * SEC };
+  const ig = new Meta(g.e, g.account, g.login as unknown as Login), { now, at } = g; let s = g.step as S; if (s.asked) return after(g, ig, sinceTold(g) as S); if (!g.yes) return { wait: now + 20 * SEC };
   const w = wanted(g, s);
   // Made of something else, or too old by the time it is needed. Nobody can see it, and it goes away by itself.
   if (s.made && (s.made !== w.print || Math.max(now, at) - (s.since ?? 0) > KEEPS)) { g.save(s.no === g.video.coverId && s.no ? { no: s.no, why: s.why } : {}, "preparing"); s = g.step as S; }
@@ -121,14 +122,16 @@ function again(g: Going, x: Error): Next {
 }
 
 /* ------------------------------------------------------------ putting it out */
+/** Nobody asked for it to go out, or Instagram refused every time. */
+const NEVER = { first: undefined, asked: undefined, asks: undefined, open: undefined, more: undefined, denies: undefined } as const;
 async function publish(g: Going, ig: Meta, s: S): Promise<Next> {
   const now = g.e.now; g.save({ ...s, asked: now, first: s.first ?? now, asks: (s.asks ?? 0) + 1, open: (s.open ?? 0) + 1 }, "sending"); s = g.step as S; let r: { id?: string; config_issue?: string };
   try { r = await ig.call("POST", `${ig.me}/media_publish`, { form: { creation_id: s.box }, seconds: 90 }); }
   catch (x) {
     // A clear no: then nothing went out, and nobody has to wonder. "No such container" is not one: that is also what a container that is out already gets.
     const no = x instanceof Lost || (x instanceof Trouble && x.sure); if (!no) throw x; const refused = { ...s, open: (s.open ?? 1) - 1 };
-    // Neither is any other "no" when one before it never got an answer.
-    if (refused.open || (x instanceof Trouble && (x.sub === 2207008 || x.sub === 2207006))) { g.save(refused); if (x instanceof Lost) throw x; return { wait: g.e.now + 20 * SEC, state: "checking" }; } g.save({ ...refused, asked: undefined, ...(x instanceof Trouble && x.sub === 2207027 ? { ready: undefined } : {}) }); throw x;
+    // Neither is any other "no" when one before it may have got through.
+    if (refused.open || (x instanceof Trouble && (x.sub === 2207008 || x.sub === 2207006))) { g.save(refused); if (x instanceof Lost) throw x; return { wait: g.e.now + 20 * SEC, state: "checking" }; } g.save({ ...refused, ...NEVER, ...(x instanceof Trouble && x.sub === 2207027 ? { ready: undefined } : {}) }); throw x;
   }
   const lost = r.config_issue === "CAPTION_NOT_ATTACHED" ? "It went out without its words, because Instagram dropped them. Add them in the Instagram app." : r.config_issue === "USER_TAGGING_FAILURE" ? "Instagram didn't tag the people in it." : undefined;
   g.save({ ...s, ...(isId(r.id) ? { media: r.id } : {}), ...(lost ? { why: [s.why, lost].filter(Boolean).join(" ") } : {}) }); return isId(r.id) ? out(g, ig, g.step as S) : { wait: g.e.now + 5 * SEC, state: "checking" };
@@ -136,30 +139,40 @@ async function publish(g: Going, ig: Meta, s: S): Promise<Next> {
 /** It was asked for, and nobody knows yet what came of it. */
 async function after(g: Going, ig: Meta, s: S): Promise<Next> {
   if (s.media || !s.box) return out(g, ig, s); const { now } = g, asked = s.asked ?? now, from = s.first ?? asked, age = now - asked, reel = g.post.kind !== "static", box = await look(ig, s.box);
+  // The hub never asked for this one, and only the look before this one said that it is out.
+  if (box.is !== "out" && !(g.step as S).asked) return { wait: now + 10 * SEC };
   const m = box.is === "out" || age >= 45 * SEC ? await find(ig, g.target.id, reel, g.text.text, from, box.is === "out") : null; if (m) { g.save({ ...s, media: m.id }); return out(g, ig, g.step as S, m); }
-  if (box.is === "out") return now - from < 30 * MIN ? { wait: now + (age < 2 * MIN ? 10 : 60) * SEC, state: "checking", note: age > 2 * MIN ? "It is out. Instagram hasn't said yet where." : undefined } : { done: { externalId: null, link: null, at: from, note: "Instagram didn't say where it is. Look at the account." } };
-  // It takes a moment before Instagram says that something is out. Nothing is asked again before that, and the more often it was asked, the longer that is.
-  const often = (s.asks ?? 0) >= 3; if (age < (often ? 15 * MIN : 90 * SEC) || box.is === "working") return { wait: now + (age < 5 * MIN ? 15 : 60) * SEC, state: "checking" }; if (box.is === "unknown") return { wait: now + Math.min(10 * MIN, 30 * SEC + age / 4), state: "checking" };
-  const step = { ...s, asked: undefined }; if (box.is === "bad" || box.is === "gone") { g.save({ ...carried(s), n: (s.n ?? 0) + 1 }); return { wait: now }; }
-  if (g.late || !g.yes) { if (age < 10 * MIN) return { wait: now + 30 * SEC, state: "checking" }; g.save(step); return { wait: now }; }
-  // One of them never got an answer, so it may be out after all. Nobody should be able to send it again with one press, so the hub goes on asking for this very one, until it is too late.
-  if (!often || s.open) { g.save(step, "ready"); return publish(g, ig, g.step as S); }
-  // Said no every time, and never left us without an answer: then a new container is safe, and it is what Instagram says to do.
-  if ((s.n ?? 0) < 2) { g.save({ ...carried(s), n: (s.n ?? 0) + 1 }, "ready"); return { wait: now }; }
-  g.save({ ...step, asks: undefined }); throw new Plain("Instagram doesn't put this out, and doesn't say why. Look in the Instagram app before you try again.");
+  if (box.is === "out") return now - Math.max(from, g.at) < 30 * MIN ? { wait: now + (age < 2 * MIN ? 10 : 60) * SEC, state: "checking", note: age > 2 * MIN ? "It is out. Instagram hasn't said yet where." : undefined } : { done: { externalId: null, link: null, at: from, note: "Instagram didn't say where it is. Look at the account." } };
+  const wait = (note?: string): Next => ({ wait: now + (age < 5 * MIN ? 15 : 60) * SEC, state: "checking", note: age > 2 * MIN ? (s.more ? "The hub makes sure that the first one isn't out. Then it sends it once more." : note) : undefined }), anew = (): Next => { g.save({ ...carried(s), n: (s.n ?? 0) + 1 }, "preparing"); return { wait: now }; };
+  if (box.is === "working") { notDenied(g); return wait("Instagram is still working on this. It goes out as soon as that is done."); }
+  const no = denied(g, asked), sure = no >= SURE; s = g.step as S;
+  // One of them got a yes or no answer at all, so it may be out, whatever Instagram says about the container. The hub never makes another one by itself then.
+  const may = !!s.open, asks = s.asks ?? 0;
+  if (box.is === "ready") {
+    if (s.more && sure) { g.save({ ...s, ...NEVER }, "preparing"); return { wait: now }; }
+    // It takes a moment before Instagram says that something is out. Nothing is asked again before that, and the more often it was asked, the longer that is.
+    if (g.yes && !g.late && asks < 5 && age >= (asks < 3 ? 90 * SEC : SURE) && (may || asks < 3)) return publish(g, ig, s);
+    if (!sure) return wait("Instagram hasn't put this out yet, although the hub asked it to. The hub keeps looking.");
+    if (may) return tell(g, g.yes ? "Instagram doesn't put this out, and doesn't say why." : "Something was changed after the yes, so the hub didn't ask Instagram again.");
+    if (g.late || !g.yes) { g.save({ ...s, ...NEVER }, "preparing"); return { wait: now }; }
+    // It said no every time. Then a new container is safe, and it is what Instagram says to do.
+    if ((s.n ?? 0) < 2) return anew(); g.save({ ...s, ...NEVER }, "preparing"); throw new Plain("Instagram doesn't put this out, and doesn't say why. Look in the Instagram app before you try again.");
+  }
+  // This one can't go out any more, says Instagram, or it doesn't know it. The hub goes through the newest posts for a while all the same.
+  if (no < (may ? SURE : 90 * SEC)) return wait("Instagram says that something went wrong with this. The hub looks whether it is out all the same."); if (!may || s.more) return (s.n ?? 0) < 5 || s.more ? anew() : again(g, new Plain("Instagram can't put this out"));
+  return tell(g, box.is === "bad" ? "Instagram says that something went wrong while it was putting this out." : "Instagram doesn't know this post any more.");
 }
 /** It is out. Where? */
 async function out(g: Going, ig: Meta, s: S, m?: Media): Promise<Next> {
   if (!m?.permalink && isId(s.media)) try { m = await ig.call<Media>("GET", s.media, { q: { fields: "permalink,timestamp" } }); } catch { if (g.e.now - (s.asked ?? 0) < 3 * MIN) return { wait: g.e.now + 15 * SEC, state: "checking" }; }
-  const link = m?.permalink && /^https:\/\/(www\.)?instagram\.com\//.test(m.permalink) ? m.permalink : null, said = timeOf(m?.timestamp) ?? 0, from = s.first ?? s.asked ?? g.now; return { done: { externalId: s.media ?? null, link, at: said >= from - MIN && said <= g.e.now ? said : from, note: s.why } };
+  const link = m?.permalink && /^https:\/\/(www\.)?instagram\.com\//.test(m.permalink) ? m.permalink : null, said = timeOf(m?.timestamp) ?? 0, from = s.first ?? s.asked ?? g.now; return { done: { externalId: s.media ?? null, link, at: said >= from - MIN && said <= g.e.now ? said : from, note: s.made && s.made !== wanted(g, s).print ? BEFORE : s.why } };
 }
 
 /* ------------------------------------------------------------ taking back */
 /** A container that was never asked for needs nothing: nobody can see it, and Instagram throws it away. What is out stays out: the hub doesn't take things off Instagram, people do. */
 async function tidy(e: Engine, a: T.Account, login: Record<string, unknown>, step: Record<string, unknown>): Promise<Undone | void> {
-  const s = step as S; if (!s.asked && !s.media) return; const ig = new Meta(e, a, login as unknown as Login), age = e.now - (s.asked ?? 0);
-  // When Instagram never says, people should hear that it may be up, and look.
-  if (!s.media) { const box = s.box ? await look(ig, s.box) : ({ is: "gone" } as Box); if (box.is !== "out" && (age < 5 * MIN || (box.is === "unknown" && age < 30 * MIN))) throw new Plain("Instagram doesn't say whether it is out.", true); if (box.is !== "out" && box.is !== "unknown") return; }
+  const s = step as S; if (!s.asked && !s.media) return; const ig = new Meta(e, a, login as unknown as Login);
+  if (!s.media) { const box = s.box ? await look(ig, s.box) : ({ is: "gone" } as Box); if (box.is !== "out") { if (box.is === "unknown" || e.now - Math.max(s.asked ?? 0, s.denies ?? 0) < SURE) throw new Plain("Instagram doesn't say whether it is out.", true); return; } }
   let m: Media | null = null; if (s.media) try { m = await ig.call<Media>("GET", s.media, { q: { fields: "permalink,timestamp" } }); } catch (x) { if (x instanceof Trouble && x.code === 100 && x.sub === 33) return; throw x; }
   return { live: { externalId: s.media ?? null, link: m?.permalink ?? null, at: timeOf(m?.timestamp) ?? s.first } };
 }

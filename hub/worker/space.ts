@@ -10,7 +10,7 @@ import { Engine } from "./engine/engine";
 import { afterStop, nextJobAt, tick } from "./engine/index";
 import { directory, type Env } from "./env";
 import { WARN } from "./core/usage";
-import { take, turn, usedOf, type Meter, type Tally } from "./core/meter";
+import { ALLOWED, take, turn, usedOf, type Meter, type Tally } from "./core/meter";
 import { durableDb } from "./lib/durable";
 import { attempt, attemptLater, type Reply } from "./lib/reply";
 import { linkTo, openUpload } from "./media";
@@ -49,7 +49,7 @@ export class Space extends DurableObject<Env> {
     if (warn) { this.m.warned = this.m.day; this.engine.within((c) => { c.touch("posts", "settings"); c.event("allowance", { text: `The hub has used ${Math.round(usedOf(this.m) * 100)}% of today's free allowance at Cloudflare. If it runs out, everything stops until midnight, posts too. The $5 a month plan has no such limit.` }); }); }
     if (note) { this.noted = used; this.db.run("INSERT OR REPLACE INTO meta (key,value) VALUES ('meter',?)", JSON.stringify(this.m)); } if (warn) await this.arm();
   }
-  private async arm() { if (this.working || this.closed) return; const at = nextJobAt(this.db); if (at == null) return; const want = Math.max(at, Date.now() + 50); if (this.wakeAt == null || Math.abs(this.wakeAt - want) > 20) { this.wakeAt = want; await this.ctx.storage.setAlarm(want); } }
+  private async arm() { if (this.working) this.engine.poke(); if (this.working || this.closed) return; const at = nextJobAt(this.db); if (at == null) return; const want = Math.max(at, Date.now() + 50); if (this.wakeAt == null || Math.abs(this.wakeAt - want) > 20) { this.wakeAt = want; await this.ctx.storage.setAlarm(want); } }
 
   async run(who: Actor, name: string, args: unknown): Promise<Reply<unknown>> {
     if (name === "usage") await this.tally();
@@ -78,7 +78,7 @@ export class Space extends DurableObject<Env> {
   async restore(day: string): Promise<Reply<unknown>> {
     return attemptLater(async () => {
       const space = this.engine.space, o = await this.env.MEDIA.get(`backups/${space.id}/${day}.json.gz`); if (!o) throw oops("gone", `There is no copy of ${space.name} from ${day}.`); const gz = new Uint8Array(await o.arrayBuffer());
-      const did = this.db.tx(() => { const was = beforeRestore(this.db); unpack(this.db, gz); return this.engine.within((c) => afterRestore(c, day, was)); }); await this.wake(); return did;
+      const did = this.db.tx(() => { const was = beforeRestore(this.db); unpack(this.db, gz, this.out.paid ? Infinity : ALLOWED.wrote - this.out.meter!().wrote); return this.engine.within((c) => afterRestore(c, day, was)); }); await this.wake(); return did;
     });
   }
 

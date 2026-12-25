@@ -7,14 +7,18 @@ file store). Nothing here touches the game, its database or its site.
 ## What it must always do
 
 1. **A post goes out only after a person's recorded yes.** Checked on the server when the yes is given and again at the
-   second it is sent. A Claude or a bot can prepare, never approve (unless a person ticked "may pass on my yes" for that
-   one connection, and then the person's words are stored with it).
+   second it is sent. A Claude or a bot can prepare, never approve. It can pass on a yes when a person ticked that for this
+   one connection: somebody's own Claude passes on that person's yes, the bot that runs the posting passes on the yes of
+   anybody who may approve and has to say whose it is. The hub checks that this person may, and stores their name and words.
+   When a newer version came in since, a yes through a chat only counts if it names the version.
 2. **One set of actions.** The buttons, the connector, the browser button and the command line all call the same named
    actions in `worker/core/*`. No screen and no tool has its own rules.
 3. **Profiles never mix.** Each profile (Knowitball, Harry) is its own database object. A key belongs to one profile.
-4. **Never offered to a chat or a bot:** deleting, connecting accounts, seeing logins, people, keys.
+4. **Never offered to a chat or a bot:** deleting for good, connecting accounts, seeing logins, people, keys. Putting something away is
+   not deleting: everything is kept and it can be brought back, so a chat may do that with what it may change.
    **One connector, one key each, and every key has a job** (`shared/jobs.ts`): Runs the posting (Grok), Makes videos (a creator bot), Brings game
-   news (a game dev bot), Finds ideas and people, Only looks. A person's own Claude does everything a helper does. A bot is shown only the tools of its job.
+   news (a game dev bot), Finds ideas and people, Only looks. A person's own Claude does everything a helper does. A bot is shown only the tools of its job. The game's bot and the one that
+   looks around can change only what they brought themselves, and an idea only until somebody else has worked on it.
    **Cheap to talk to** (Harry, 25 Dec 2026: "is that bad for usage"): all tools together under 16,000 characters, "what's on today" under 6,000, a list
    is one line a video, a long answer is cut with a way to get the rest, and files never pass through a chat. `tests/connector.test.ts` holds these numbers.
 5. **Tokens and app keys go in, never out.** Sealed before they are stored. No query returns them.
@@ -85,7 +89,7 @@ keeps it. A change by anyone or anything else sends the post back to "Needs a ye
 | Runs it (owner) | yes | yes | yes | yes, if ticked | yes |
 | Works on it (member) | yes | yes | yes | if ticked | no |
 | Can look (viewer) | yes | yes | no | no | no |
-| A Claude, bot or browser button | as its person, never more than "works on it" | | | only if its key says "may pass on my yes", with the person's words | never |
+| A Claude, bot or browser button | as its person, never more than "works on it" | | | only passed on, if its key says so: whose yes it is, in their own words | never |
 
 ## Secrets
 

@@ -36,6 +36,19 @@ describe("the next step", () => {
     expect([harry, helper, viewer].map(say)).toEqual(["[Say yes to the post]", "Waiting for Harry or Mikey", "Waiting for Harry or Mikey"]);
     w.as(harry, "post.approve", { id: p.id }); for (const who of [harry, helper, viewer]) expect(say(who)).toBe("Goes out tomorrow, 18:00 to Knowit Ball");
   });
+  it("says which version goes out when a newer one came in, and offers what helps", () => {
+    const { w, v, yt, next, say, card } = start(), newest = () => w.as(harry, "video.get", { id: v.id }).versions[0]!.id; w.upload(mikey, v.id);
+    const p = w.as(harry, "post.prepare", { videoId: v.id, day: "2026-12-29", time: "18:00", accounts: [{ accountId: yt.id }] });
+    // Without a yes the post takes the newer version by itself once that is approved, so watching it comes first.
+    w.upload(mikey, v.id); expect([harry, helper, viewer].map(say)).toEqual(["[Review version 2]", "[Review version 2]", "Waiting for Harry or Mikey"]); const two = newest();
+    w.as(harry, "version.approve", { id: two }); expect(say()).toBe("[Say yes to the post]"); w.as(harry, "post.approve", { id: p.id }); expect(say()).toBe("Goes out tomorrow, 18:00 to Knowit Ball");
+    // With its yes it sends what got the yes, whatever comes in.
+    w.upload(mikey, v.id); const news = "Version 2 goes out tomorrow, 18:00", three = newest(); expect(next()).toEqual({ say: "Review version 3", part: "review", todo: true, news }); expect(next(helper)).toEqual(next()); expect(next(viewer)).toEqual({ say: news, part: "post", todo: false });
+    expect(card()!.say).toBe("Goes out tomorrow, 18:00"); // the card alone doesn't know which version, so it doesn't say
+    w.as(harry, "version.approve", { id: three }); expect(next()).toEqual({ say: "Use version 3", part: "post", todo: true, news }); w.as(harry, "post.version", { id: p.id, versionId: three }); expect(say()).toBe("Goes out tomorrow, 18:00 to Knowit Ball");
+    // Somebody took the older one on purpose: it says so, and nags nobody.
+    w.as(harry, "post.version", { id: p.id, versionId: two }); expect(next()).toEqual({ say: news, part: "post", todo: false }); w.clock.now = Date.parse("2026-12-29T18:00:00Z"); expect(say()).toBe("Version 2 goes out now");
+  });
   it("counts the accounts, and names a single one", () => {
     const { w, acc, v, yt, say } = start(), tt = acc("tiktok", "Knowit Daily"); w.upload(mikey, v.id);
     const p = w.as(harry, "post.prepare", { videoId: v.id, day: "2027-01-04", time: "18:00", accounts: [{ accountId: yt.id }, { accountId: tt.id }] }); w.as(harry, "post.approve", { id: p.id }); expect(say()).toBe("Goes out Mon 4 Jan, 18:00 to 2 accounts");
@@ -109,7 +122,7 @@ describe("the history", () => {
   it("follows a post, with dates that stay true", () => {
     const { w, v, yt, acc, news, read } = told(), tt = acc("tiktok", "Knowit: Daily"), tick = () => { w.clock.now += 60_000; }; w.upload(mikey, v.id); news();
     tick(); const p = w.as(claude, "post.prepare", { videoId: v.id, day: "2026-12-29", time: "18:00", accounts: [{ accountId: yt.id }, { accountId: tt.id }] }); expect(news()).toEqual(["Mikey's Claude: Got a post ready for Tue 29 Dec, 18:00"]);
-    tick(); w.as(trusted, "post.approve", { id: p.id, said: "yes, post it" }); expect(news()).toEqual(['Mikey\'s Claude: Said yes to the post for Tue 29 Dec, 18:00 (Passed on by Mikey\'s Claude: "yes, post it")', "Mikey's Claude: Approved version 1"]);
+    tick(); w.as(trusted, "post.approve", { id: p.id, said: "yes, post it" }); expect(news()).toEqual(['Mikey: Said yes to the post for Tue 29 Dec, 18:00 (Passed on by Mikey\'s Claude: "yes, post it")', "Mikey: Approved version 1"]);
     tick(); w.as(harry, "post.move", { id: p.id, day: "2027-01-04", time: "19:00" }); tick(); w.as(helper, "post.move", { id: p.id, day: "2026-12-28", time: "19:30" });
     expect(news()).toEqual(["Sam: The post needs a new yes (The time changed.)", "Sam: Moved the post to Mon 28 Dec, 19:30", "Harry: Moved the post to Mon 4 Jan, 19:00"]);
     w.clock.now = Date.parse("2026-12-28T20:00:00Z"); w.in((c) => postMissed(c, p.id)); expect(news()).toEqual(["The hub: Nobody said yes in time"]);

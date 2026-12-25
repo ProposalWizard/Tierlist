@@ -1,7 +1,7 @@
 /* The page of one video. */
 /* Back on the left, what to do next on the right. It stays one line, so nothing under it moves when the words change. */
 .bar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-height: 44px; margin: -8px 0 2px; }
-.bar > :first-child { margin: 8px auto -4px 0; }
+.bar > :first-child { flex: none; margin: 8px auto -4px 0; }
 .bar > p { color: var(--dim); font-weight: 500; line-height: 1.25; text-align: right; text-wrap: balance; }
 /* On two lines it reads "Goes out tomorrow, 17:00" and "to 2 accounts". */
 .bar > p > span { display: inline-block; }
@@ -19,7 +19,7 @@
 .title[data-code]::after, .title[data-code] > textarea, .title[data-code] > .said { text-indent: calc(var(--w, 0px) - 8px + .3em); }
 
 /* Seven fields in one row, each as wide as its words need: stage, person, format, hook, series, audience, date. */
-.facts { display: grid; grid-template-columns: 1.28fr 1.35fr .92fr 1.17fr 1.19fr 1.54fr 1.71fr; gap: 10px 8px; margin: 10px 0 8px; }
+.facts { display: grid; grid-template-columns: 1.16fr 1.2fr .95fr 1.12fr 1.86fr 1.4fr 1.5fr; gap: 10px 8px; margin: 10px 0 8px; }
 .facts > * { min-width: 0; }
 @media (max-width: 1240px) { .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .facts.read { display: flex; flex-wrap: wrap; gap: 6px 34px; }
@@ -43,4 +43,8 @@
   /* All four parts can be read at once on the smallest phone: the words alone, a little closer together. */
   .tabs { gap: 20px; } .tabs svg { display: none; }
   .bar > p { font-size: 14px; max-width: 190px; }
+  /* The filled button needs air above the title. */
+  .bar:has(> button ~ button) { margin-bottom: 8px; }
+  /* Beside a button there is no room for it: it goes under both, on a line of its own. */
+  .bar:has(> [data-beside]) { flex-wrap: wrap; row-gap: 0; } .bar > [data-beside] { order: 1; flex: 0 0 100%; max-width: none; margin: 6px 0 8px; }
 }

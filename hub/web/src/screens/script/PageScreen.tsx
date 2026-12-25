@@ -4,7 +4,7 @@ import { lazy, Suspense, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Redirect, useParams } from "wouter";
 import type { Doc } from "../../../../shared/types";
-import { Answer, Back, Button, copy, Empty, IconButton, Menu, Notice, toast, Wait, Who } from "../../kit";
+import { Answer, Back, Button, copy, Empty, IconButton, Menu, Notice, Wait, Who } from "../../kit";
 import { backTo } from "../../lib/back";
 import { cache, useAct, useQ } from "../../lib/hub";
 import { usePeople, useSpace, useWhen } from "../../lib/me";
@@ -27,7 +27,8 @@ function One({ d }: { d: Doc }) {
   const space = useSpace(), { may } = space, when = useWhen(), people = usePeople(), pen = useRef<Pen | null>(null), [old, setOld] = useState(false), [slot, setSlot] = useState<HTMLElement | null>(null), phone = usePhone(), [picking, setPicking] = useState(false); useTitle(d.title);
   const video = useQ("videos.list", {}, { on: !!d.videoId }).data?.find((v) => v.id === d.videoId), put = (x: Doc) => cache.setQueryData([space.id, "doc.get", { id: d.id }], x);
   const name = useAct("doc.save", { first: (see, a) => see("doc.get", (o) => (o && o.id === a.id && a.title ? { ...o, title: a.title } : o)) }), belong = useAct("doc.belong", { done: put }), shelf = useAct("doc.archive", { first: (see, a) => see("doc.get", (o) => (o && o.id === a.id ? { ...o, archivedAt: a.on === false ? null : Date.now() } : o)) });
-  const away = async (on: boolean) => { await pen.current?.save(); if (await shelf.run({ id: d.id, on })) toast(on ? "The page is put away." : "The page is back.", { label: "Undo", go: () => void shelf.run({ id: d.id, on: !on }) }); };
+  // The strip above the words says it and brings it back, so there is no message as well.
+  const away = async (on: boolean) => { await pen.current?.save(); await shelf.run({ id: d.id, on }); };
   return (
     <div className={css.lone}>
       <Back {...(d.videoId ? { href: `/video/${d.videoId}?tab=script`, label: video?.code ?? "Video" } : { href: notebook(), label: "Notebook" })} />

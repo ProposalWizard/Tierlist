@@ -27,7 +27,7 @@ export class Oops extends Error { readonly code: Trouble; constructor(code: Trou
 export const oops = (code: Trouble, message: string) => new Oops(code, message);
 
 /* ---------------------------------------------------------------- areas a screen can watch */
-export type Area = "videos" | "files" | "docs" | "boards" | /* what lies on a whiteboard; changes often */ "things" | "swipes" | "notes" | "posts" | "accounts" | "results" | "partners" | "asks" | "people" | "settings" | "events" | "comments";
+export type Area = "videos" | "files" | "docs" | "boards" | /* what lies on a whiteboard; changes often */ "things" | "swipes" | "notes" | "posts" | "accounts" | "results" | /* views and the like as the clock reads them, every hour for every account; a question that shows them lists "results" too */ "numbers" | "partners" | "asks" | "people" | "settings" | "events" | "comments";
 
 /** What the outside world gives the rules. */
 export interface Outside {
@@ -135,12 +135,13 @@ export function guard(name: string, d: Pick<Def, "type" | "opts">, who: Actor) {
   if (may === "approve" && !who.canApprove) throw oops("no", who.via === "site" ? "You can't approve posts here. Ask someone who can." : "A person has to say yes to that on the site.");
 }
 
+const KINDLY: Record<string, string> = { string: "text", array: "a list", tuple: "a pair, like [1, 2]", number: "a number", int: "a whole number", boolean: "true or false", object: "a set of named things", record: "a set of named things", date: "a date", null: "empty" };
 /** Turns a failed check into one plain sentence. */
 export function readArgs<S extends z.ZodType>(schema: S, raw: unknown): z.output<S> {
   const r = schema.safeParse(raw ?? {});
   if (r.success) return r.data;
   const i = r.error.issues[0]!, where = i.path.length ? `"${i.path.join(".")}"` : "What was sent";
-  if (i.code === "invalid_type") throw oops("bad", /undefined/.test(i.message) ? `${where} is missing.` : `${where} should be ${i.expected === "string" ? "text" : i.expected === "array" ? "a list" : `a ${i.expected}`}.`);
+  if (i.code === "invalid_type") throw oops("bad", /undefined/.test(i.message) ? `${where} is missing.` : `${where} should be ${KINDLY[i.expected] ?? "something else"}.`);
   if (i.code === "invalid_value") throw oops("bad", `${where} should be one of: ${(i.values as unknown[]).join(", ")}.`);
   if (i.code === "unrecognized_keys") throw oops("bad", `This does not take ${i.keys.map((k) => `"${k}"`).join(", ")}.`);
   if (i.code === "too_small") throw oops("bad", i.origin === "string" ? (Number(i.minimum) > 1 ? `${where} is too short. It needs at least ${i.minimum} letters.` : `${where} is empty.`) : i.origin === "array" ? `${where} is an empty list.` : `${where} is too small.`);

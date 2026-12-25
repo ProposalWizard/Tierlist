@@ -1,33 +1,71 @@
 /** How things look in words: a post with its exact words, notes, versions, an example, a page. Used by the tools that look and by the ones that change something. */
 import type { ResultOf } from "../../core/areas";
+import { notYours } from "../../core/docs";
+import { ASK_NAMES } from "../../core/settings";
 import { KINDS, PLATFORM, POST_STATE_NAMES, TARGET_STATE_NAMES, type Kind } from "../../../shared/lists";
 import { SITE_NAMES } from "../../../shared/link";
 import { markWords, momentWords } from "../../../shared/notes";
 import { refsIn, saySeconds } from "../../../shared/page";
 import { goalsOf, settingsFor } from "../../../shared/post";
+import { earlier } from "../../../shared/reading";
+import { timesShort, type Score } from "../../../shared/results";
 import { addDays, bytes, clip, short, weekday, weekStart } from "../../../shared/time";
 import type * as T from "../../../shared/types";
 import { cleanTags } from "../../../shared/words";
-import { block, called, dots, kindWord, line, list, n, part, parts, piece, place, places, quote, views, type Desk } from "./kit";
+import { block, called, dots, kindWord, line, list, n, part, parts, piece, place, places, quote, quoteLines, views, type Desk } from "./kit";
 
 /* ---------------------------------------------------------------- posts */
 export const live = (p: T.PostView) => p.targets.filter((t) => t.state !== "cancelled");
 export const stopsOf = (p: T.PostView) => [...p.problems, ...live(p).flatMap((t) => t.problems)].filter((x) => x.level === "stop");
 /** Something is in the way that a yes can't settle. A time that has gone by and "post it again" can be said together with the yes. */
 const stuck = (p: T.PostView) => stopsOf(p).some((x) => x.where !== "yes" && x.where !== "time" && !/post it again/.test(x.text));
-const stateOf = (p: T.PostView) => (p.missed ? "missed its time" : POST_STATE_NAMES[p.state].toLowerCase());
+/** Its state in words. One whose time has come, with its yes, is being sent: "scheduled" beside a time that has gone by reads like a mistake. */
+const stateOf = (d: Desk, p: T.PostView) => (p.missed ? "missed its time" : p.state === "approved" && (p.at ?? 0) <= d.now ? "going out now" : POST_STATE_NAMES[p.state].toLowerCase());
 /** Where a post goes, and which of those a person has to post by hand: whoever plans the evening must see that. */
 const goes = (p: T.PostView): string => { const ts = live(p), hand = ts.filter((t) => t.account.how === "hand" && t.state !== "done"), rest = ts.filter((t) => !hand.includes(t)); return [places(rest.map((t) => t.account)), hand.length > 0 && `${places(hand.map((t) => t.account))} by hand`].filter(Boolean).join(", "); };
 /** One post as one line: s… · short 047 "…" v3 · Thu 31 Dec 18:00 · TikTok, YouTube · needs a yes */
 export function postLine(d: Desk, p: T.PostView, o: { state?: boolean } = {}): string {
   const bad = live(p).filter((t) => t.state === "failed"), stop = p.state === "draft" ? inTheWay(d, p) : [];
-  return dots(p.id, `${called(p.video, 60)} v${p.version.n}`, p.at ? d.when(p.at) : p.state === "draft" ? "no time yet" : null, goes(p), o.state !== false && stateOf(p), ...bad.slice(0, 3).map((t) => `${place(t.account)}: ${line(t.error, 140)}`), stop.length > 0 && `to fix: ${line(stop[0]!, 140)}${stop.length > 1 ? ` (and ${stop.length - 1} more)` : ""}`);
+  return dots(p.id, `${called(p.video, 60)} v${p.version.n}`, p.at ? d.when(p.at) : p.state === "draft" ? "no time yet" : null, goes(p), o.state !== false && stateOf(d, p), p.newer && (p.state === "draft" ? `a yes sends version ${p.version.n}, version ${p.newer.n} is newer` : `version ${p.newer.n} is newer and not in it`), ...bad.slice(0, 3).map((t) => `${place(t.account)}: ${line(t.error, 140)}`), stop.length > 0 && `to fix: ${line(stop[0]!, 140)}${stop.length > 1 ? ` (and ${stop.length - 1} more)` : ""}`);
+}
+/**
+ * A newer version than this post sends: which one a yes is for, whose the newer one is, what it changed, and what to do when that one was meant.
+ * One version is named for the yes, the one in the post. That a post moves along once somebody approves the newer VERSION was read as "a yes to this post sends the new one", so it isn't said.
+ */
+export function newerLine(d: Desk, p: T.PostView): string | null {
+  const x = p.newer; if (!x) return null; const n = p.version.n, on = !d.may("post.version") ? `${d.hands} can put that one in on the site${p.state === "approved" ? ", and then it needs a new yes" : " first"}: ${d.url(`video/${p.video.id}?tab=post`)}` : `To send that one: change_post with version ${x.n}${p.state === "approved" ? ", and then it needs a new yes" : " first, and show them that post"}.`;
+  return `${p.state === "draft" ? `A yes sends version ${n}, the one in this post.` : p.state === "approved" ? `Version ${n} goes out, the one that has its yes.` : `This post sends version ${n}.`} Version ${x.n} is newer: by ${d.by(x)}, ${d.ago(x.at)}${x.note ? `, ${quote(x.note, 200)}` : ""}${x.approved ? ", approved already" : ""}. ${on}`;
+}
+/** What is still open on one version, so nobody says yes past a note that asks for a change. */
+export function openOn(d: Desk, v: { id: string; kind: Kind }, versionId: string, most = 3): string[] {
+  const all = d.ask("notes.list", { videoId: v.id, versionId }).filter((x) => !x.doneAt); return [...all.slice(0, most).map((x) => `${[x.id, momentWords(x, v.kind === "static")].filter(Boolean).join(", ")}: ${quote(x.text, 160)} (${d.by(x)})`), ...(all.length > most ? [`and ${all.length - most} more`] : [])];
+}
+export type Job = ResultOf<"asks.list">[number];
+/** Whom a job was left for, seen from this chat. Null: for any Claude. */
+export const jobFor = (d: Desk, q: Pick<T.Ask, "forId" | "forLabel">): string | null => (q.forLabel ? (q.forLabel.toLowerCase() === d.who.label?.toLowerCase() ? "you" : line(q.forLabel, 40)) : q.forId ? (q.forId === d.who.personId && d.own ? "you" : d.name(q.forId)) : null);
+/** What was left for this chat first, then what anybody may take, then what others are meant to do. */
+export const jobsInOrder = (d: Desk, qs: Job[]): Job[] => { const rank = (q: Job) => { const f = jobFor(d, q); return f === "you" ? 0 : f ? 2 : 1; }; return [...qs].sort((a, b) => rank(a) - rank(b)); };
+export function jobLine(d: Desk, q: Job, most = 400): string {
+  const f = jobFor(d, q); return dots(q.id, f && `for ${f}`, q.kind !== "other" && q.text !== ASK_NAMES[q.kind] && ASK_NAMES[q.kind], q.text && quote(q.text, most), q.video && `${called(q.video)} (${q.video.id})`, q.swipe && `example ${q.swipe.id} ${quote(q.swipe.title, 60)}`, `left by ${d.by(q)}, ${d.ago(q.at)}`, q.state === "taken" && `${line(q.takenBy, 40)} is on it`);
+}
+export const jobFull = (d: Desk, q: Job): string => { const f = jobFor(d, q); return [`Job ${q.id}: ${quote(q.text || ASK_NAMES[q.kind], 3000)}`, dots(q.kind !== "other" && ASK_NAMES[q.kind], q.state === "taken" ? `${line(q.takenBy, 40)} is on it` : q.state === "done" ? `done by ${line(q.takenBy, 40)}` : q.state === "dropped" ? "taken off the list" : "nobody is on it yet", f && `for ${f}`, q.video && `${called(q.video)} (${q.video.id})`, q.swipe && `example ${q.swipe.id} ${quote(q.swipe.title, 60)}`, `left by ${d.by(q)}, ${d.ago(q.at)}`), q.answer && `Answer: ${quote(q.answer, 2000)}`].filter(Boolean).join("\n"); };
+/** How a post begins, so a message about it needs no second look: the title where there is one, else the first line. */
+export function saysLine(p: T.PostView): string {
+  const by = new Map<string, T.TargetView[]>(); for (const t of live(p).filter((x) => x.state !== "done")) { const s = t.text.title || (t.text.text ?? "").split("\n")[0]!.trim(); by.set(s, [...(by.get(s) ?? []), t]); }
+  const all = [...by]; return !all.length || (all.length === 1 && !all[0]![0]) ? "no words yet" : `says ${all.slice(0, 2).map(([s, ts]) => `${s ? quote(s, 80) : "nothing"}${all.length > 1 ? ` on ${places(ts.map((t) => t.account), 3)}` : ""}`).join(", ")}${all.length > 2 ? " and something else on others" : ""}`;
 }
 const OFF = /isn't connected/;
+/** The hub can't send it there: nobody has connected that account, or its sign-in ended. */
+export const isOff = (t: T.TargetView) => t.problems.some((x) => x.level === "stop" && OFF.test(x.text));
+/** The hub can't send it to a single one of its accounts. Taking them out leaves nothing, so the way that is left is a person who posts it. */
+const onlyByHand = (p: T.PostView): boolean => { const ts = live(p).filter((t) => t.state !== "done"); return ts.length > 0 && ts.every(isOff); };
+/** What a person needs to post it themselves. A set of pictures is all of them, in their order. */
+export const handFiles = (p: T.PostView): string | null => (!p.files.length ? null : p.files.length === 1 ? `The file for posting by hand: ${p.files[0]!.download}` : part("The pictures for posting by hand, in this order:", p.files.map((f) => f.download), 20));
 /** What stops a post, one sentence each. Accounts that aren't connected are said together: with eight of them that is one thing to do, not eight. */
 export function inTheWay(d: Desk, p: T.PostView, how = false): string[] {
-  const stop = stopsOf(p).filter((x) => x.where !== "yes"), off = live(p).filter((t) => t.problems.some((x) => x.level === "stop" && OFF.test(x.text))).map((t) => place(t.account));
-  return [off.length > 0 && `${list(off)} ${off.length === 1 ? "isn't" : "aren't"} connected${how ? `. A person connects ${off.length === 1 ? "it" : "them"} on ${d.url("accounts")}, or take ${off.length === 1 ? "it" : "them"} out with change_post` : ""}.`, ...stop.filter((x) => !OFF.test(x.text)).map((x) => x.text)].filter((x, i, l): x is string => !!x && l.indexOf(x) === i);
+  const stop = stopsOf(p).filter((x) => x.where !== "yes"), off = live(p).filter(isOff).map((t) => place(t.account)), it = off.length === 1 ? "it" : "them";
+  const way = () => `. ${d.hands} connects ${it} on ${d.url("accounts")}${onlyByHand(p) ? `, or posts it there by hand: the file and the words are below${d.has("mark_posted") ? ", and mark_posted takes its link after" : ""}` : d.may("post.accounts") ? `, or take ${it} out with change_post` : ""}`;
+  return [off.length > 0 && `${list(off)} ${off.length === 1 ? "isn't" : "aren't"} connected${how ? way() : ""}.`, ...stop.filter((x) => !OFF.test(x.text)).map((x) => x.text)].filter((x, i, l): x is string => !!x && l.indexOf(x) === i);
 }
 /** The settings of one account that are not the usual ones. */
 function settings(t: T.TargetView, k: Kind): string | null {
@@ -47,30 +85,30 @@ function exact(p: T.PostView): string[] {
  * A whole post: what, when, where, the exact words, what is in the way, and who says yes. `said`: what is in the way was the first thing the answer said.
  * The link to the file itself is long and runs out, so it is only here for somebody who has to post it by hand; everybody else watches it on its page.
  */
-export function postFull(d: Desk, p: T.PostView, o: { said?: boolean } = {}): string {
-  const warn = [...p.problems, ...live(p).flatMap((t) => t.problems)].filter((x, i, l) => l.findIndex((y) => y.text === x.text) === i && x.where !== "yes" && x.level === "warn"), stop = o.said ? [] : inTheWay(d, p, true), draft = p.state === "draft", hand = !draft && live(p).some((t) => t.account.how === "hand" && t.state !== "done"), newer = draft || p.state === "approved" ? newest(d, p) : null;
+export function postFull(d: Desk, p: T.PostView, o: { said?: boolean; /** The two versions were just named, so that isn't said again. */ named?: boolean } = {}): string {
+  const warn = [...p.problems, ...live(p).flatMap((t) => t.problems)].filter((x, i, l) => l.findIndex((y) => y.text === x.text) === i && x.where !== "yes" && x.level === "warn"), stop = o.said ? [] : inTheWay(d, p, true), draft = p.state === "draft", hand = (!draft && live(p).some((t) => t.account.how === "hand" && t.state !== "done")) || (p.state !== "done" && onlyByHand(p)), newer = o.named ? null : newerLine(d, p), notes = draft && !o.named ? openOn(d, p.video, p.version.id) : [];
+  // Somebody who asks why it failed has to hear these two as well: they explain it, or make a second try pointless.
+  const lost = live(p).filter((t) => t.state === "failed"), whole = lost.length ? d.ask("video.get", { id: p.video.id }) : null, there = whole?.published.filter((y) => !y.goneAt && lost.some((t) => t.accountId === y.accountId)) ?? [];
   return parts(
-    [`Post ${p.id}: ${called(p.video)}, version ${p.version.n}${p.version.approved ? "" : " (not approved yet: a yes to this post approves it too)"}${!newer ? "" : draft && !p.pinned ? `. Version ${newer} is newer: this post takes it once somebody approves that one, or now with change_post version ${newer}` : `. Version ${newer} is newer: to send that one, change_post with version ${newer}`}`, `When: ${p.at ? `${d.when(p.at)}, London time` : draft ? "no time given, so it goes out the moment somebody says yes" : "now"}`, `State: ${stateOf(p)}${p.approvedBy && !draft ? `, yes from ${d.name(p.approvedBy)} ${p.approvedAt ? d.when(p.approvedAt) : ""} ${line(p.approvedHow, 200)}` : ""}${draft ? `, made by ${d.by(p)}` : ""}`, p.note && `Note: ${quote(p.note, 500)}`, p.state !== "done" && `Watch it: ${d.url(`video/${p.video.id}?tab=review`)}`, hand && p.files[0] && `File for posting by hand: ${p.files[0].download}`].filter(Boolean).join("\n"),
+    [`Post ${p.id}: ${called(p.video)}, version ${p.version.n}${p.version.approved ? "" : " (not approved yet: a yes to this post approves it too)"}`, newer, `When: ${p.at ? `${d.when(p.at)}, London time` : draft ? "no time given, so it goes out the moment somebody says yes" : "now"}`, `State: ${stateOf(d, p)}${p.approvedBy && !draft ? `, yes from ${d.name(p.approvedBy)} ${p.approvedAt ? d.when(p.approvedAt) : ""} ${line(p.approvedHow, 200)}` : ""}${draft ? `, made by ${d.by(p)}` : ""}`, p.note && `Note: ${quote(p.note, 500)}`, p.state !== "done" && `Watch it: ${d.url(`video/${p.video.id}?tab=review`)}`, whole?.video.archivedAt && "The video was put away.", there.length > 0 && `The video is out already on ${list(there.map((y) => `${place(lost.find((t) => t.accountId === y.accountId)!.account)}, since ${d.when(y.at)}`))}.`, hand && handFiles(p)].filter(Boolean).join("\n"),
     part("Goes to, with these exact words:", exact(p)) ?? "It goes to no account yet.",
-    part("In the way (fix before a yes counts):", stop), part("Good to know:", warn.map((x) => x.text), 6),
+    part("In the way (fix before a yes counts):", stop), part(`Open notes on version ${p.version.n}:`, notes), part("Good to know:", warn.map((x) => x.text), 6),
     d.may("post.approve") && p.state !== "done" && p.state !== "approved" && p.state !== "sending" && !stuck(p) && `Yes code: ${p.print} (stands for exactly this; approve asks for it)`,
   );
 }
-/** The number of a newer version than the one this post sends, or null. */
-const newest = (d: Desk, p: T.PostView): number | null => { const k = d.ask("video.find", { q: p.video.id }).video?.latest?.n ?? 0; return k > p.version.n ? k : null; };
 /** The line at the end of every draft: who has to say yes, and where. A chat that may not pass one on hears that here, before anybody says yes to it in vain. */
 export const askYes = (d: Desk, p: T.PostView | { video: { id: string } }) => {
-  const at = d.url(`video/${p.video.id}?tab=post`); if ("targets" in p && stuck(p)) return `A yes can't go through before that is fixed. After that ${d.yes} can say it ${d.may("post.approve") ? "here in the chat, or " : ""}on the site: ${at}`; if (!d.may("post.approve")) return `Nothing goes out until a person says yes on the site. A yes in this chat doesn't count. ${d.yes} can say it here: ${at}`;
-  return `Nothing goes out until a person says yes. ${d.yes} can do that here: ${at}\nOr, when ${line(d.who.name, 40)} says yes here in the chat to exactly this, use approve with their own words.`;
+  const at = d.url(`video/${p.video.id}?tab=post`), { here, there } = d; if ("targets" in p && stuck(p)) return `A yes can't go through before that is fixed. After that ${!here ? `${d.yes} can say it on the site` : there ? `${here} can say it here in the chat, or ${there} on the site` : `${here} can say it here in the chat or on the site`}: ${at}`; if (!here) return `Nothing goes out until a person says yes on the site. A yes in this chat doesn't count. ${d.yes} can say it here: ${at}`;
+  return `Nothing goes out until a person says yes. When ${here} says it here in the chat to exactly this, use approve with ${d.team ? "their own words, and from for who it was" : `${here}'s own words`}. ${there ? `${there} can say it on the site` : "It can be said on the site too"}: ${at}`;
 };
-/** One live post with its numbers. */
-export function outLine(d: Desk, p: T.Published, o: { title?: boolean; /** Times normal, from `scoresOf`. */ times?: number | null } = {}): string {
+/** One live post with its numbers. A post can grow a lot after the last age it could be compared at. Then the x is about an older, smaller number, and that one is named, or "0.2x" beside "12K views" reads like a mistake. */
+export function outLine(d: Desk, p: T.Published, o: { title?: boolean; /** From `scoresOf`. */ score?: Score | null } = {}): string {
   const a = d.accounts.find((x) => x.id === p.accountId), num = ([["likes", p.likes], ["comments", p.comments], ["shares", p.shares], ["saves", p.saves]] as const).filter(([, v]) => v != null).map(([k, v]) => `${short(v)} ${k}`);
-  return dots(p.id, a ? place(a) : "an old account", o.title && quote(p.title, 60), `out ${d.when(p.at)}`, p.views == null ? "no numbers yet" : [views(p.views), ...num].join(", "), o.times != null && `${o.times.toFixed(1)}x normal for its age`, p.numbersAt && `read ${d.ago(p.numbersAt)}`, p.link && line(p.link, 200));
+  const s = o.score, then = earlier(s, p.views); return dots(p.id, a ? place(a) : "an old account", o.title && quote(p.title, 60), `out ${d.when(p.at)}`, p.views == null ? "no numbers yet" : [`${views(p.views)}${then ? " now" : ""}`, ...num].join(", "), s?.times != null && `${timesShort(s.times)} normal ${then ? `(${then})` : "for its age"}`, p.numbersAt && `read ${d.ago(p.numbersAt)}`, p.link && line(p.link, 200));
 }
 
 /** How the live posts of one video did against each account's own normal. One question for all of them. */
-export function scoresOf(d: Desk, ps: readonly T.Published[]): Map<string, number | null> { if (!ps[0]) return new Map(); const r = d.ask("published.get", { id: ps[0].id }); return new Map([[ps[0].id, r.score?.times ?? null], ...r.sameVideo.map((x) => [x.id, x.score?.times ?? null] as const)]); }
+export function scoresOf(d: Desk, ps: readonly T.Published[]): Map<string, Score | null> { if (!ps[0]) return new Map(); const r = d.ask("published.get", { id: ps[0].id }); return new Map([[ps[0].id, r.score], ...r.sameVideo.map((x) => [x.id, x.score] as const)]); }
 
 /* ---------------------------------------------------------------- the week */
 export type Week = { day: string; to: string; lines: string[]; behind: string[] };
@@ -110,9 +148,9 @@ export function exampleRead(r: T.SwipeRead): string {
 }
 export function exampleFull(d: Desk, s: T.SwipeView): string {
   return parts(
-    [`Example ${s.id}: ${quote(s.title, 400)}`, dots(siteName(s.platform), s.author && `by ${quote(s.author, 80)}`, kindWord(s.kind), s.seconds != null && clip(s.seconds), views(s.views), s.hook && `${line(s.hook, 40)} hook`, (s.tags?.length ?? 0) > 0 && `tags: ${line(s.tags!.join(", "), 200)}`), s.url && `Link: ${s.url}`, `Saved by ${d.by(s)}, ${d.when(s.at)}${s.looking ? ". The hub is looking up its title and picture now." : ""}`, s.note && `Note: ${quote(s.note, 1000)}`, s.usedIn.length > 0 && `Used for: ${s.usedIn.map((v) => `${v.code} ${quote(v.title, 60)}`).join(", ")}`,
+    [`Example ${s.id}: ${quote(s.title, 400)}`, s.archivedAt && "It is put away.", dots(siteName(s.platform), s.author && `by ${quote(s.author, 80)}`, kindWord(s.kind), s.seconds != null && clip(s.seconds), views(s.views), s.hook && `${line(s.hook, 40)} hook`, (s.tags?.length ?? 0) > 0 && `tags: ${line(s.tags!.join(", "), 200)}`), s.url && `Link: ${s.url}`, `Saved by ${d.by(s)}, ${d.when(s.at)}${s.looking ? ". The hub is looking up its title and picture now." : ""}`, s.note && `Note: ${quoteLines(s.note, 1000)}`, s.usedIn.length > 0 && `Used for: ${s.usedIn.map((v) => `${v.code} ${quote(v.title, 60)}`).join(", ")}`,
       s.sheetId ? (s.file?.type.startsWith("image/") ? `To see its picture: open ${s.sheetId}` : `To see it: open ${s.sheetId} (frames all through it)`) : s.thumbId ? `To see its picture: open ${s.thumbId}` : null, s.file && `The saved file: ${s.file.url}`, `In the hub: ${d.url(`swipe?open=${s.id}`)}`].filter(Boolean).join("\n"),
-    s.read ? `Written up by ${line(s.readBy, 60)}${s.readAt ? `, ${d.when(s.readAt)}` : ""}:\n${exampleRead(s.read)}` : "Nobody has written up why it works yet. Do that with save_example and read.",
+    s.read ? `Written up by ${line(s.readBy, 60)}${s.readAt ? `, ${d.when(s.readAt)}` : ""}:\n${exampleRead(s.read)}` : `Nobody has written up why it works yet.${d.may("swipe.write") ? " Do that with save_example and read." : ""}`,
   );
 }
 /** What is placed inside a script or a page: examples, our videos, pictures, whiteboards. */
@@ -122,12 +160,12 @@ function placed(d: Desk, body: string): string[] {
 }
 /** A script or a page. The text comes last and as it is, so it can be changed and saved again. */
 export function docText(d: Desk, x: T.Doc, name: string, from = 0): string {
-  const p = piece(x.body, from), said = x.kind === "script" ? saySeconds(x.body) : 0;
-  return parts([`${name}: ${dots(x.id, `rev ${x.rev}`, n(x.body.length, "letter"), said > 0 && `about ${n(said, "second")} to say`, `last changed by ${d.by({ by: x.changedBy, via: x.changedVia, label: x.changedLabel })}, ${d.when(x.changedAt)}`)}`, `Send rev ${x.rev} back when you save new text, so nobody's change is lost.`].join("\n"), part("Placed in it (keep these lines as they are):", placed(d, x.body), 40), x.body.trim() ? `The text${from ? `, from letter ${from.toLocaleString("en-GB")}` : ""}${p.next != null ? ` (it goes on: ask again with from ${p.next})` : ""}:\n\n${p.text}` : "It is empty.");
+  const p = piece(x.body, from), said = x.kind === "script" ? saySeconds(x.body) : 0, may = d.may("doc.save") && !notYours(d.who, x);
+  return parts([`${name}: ${dots(x.id, `rev ${x.rev}`, n(x.body.length, "letter"), said > 0 && `about ${n(said, "second")} to say`, `last changed by ${d.by({ by: x.changedBy, via: x.changedVia, label: x.changedLabel })}, ${d.when(x.changedAt)}`)}`, x.archivedAt && "It is put away.", may && `Send rev ${x.rev} back when you save new text, so nobody's change is lost.`].filter(Boolean).join("\n"), part(may ? "Placed in it (keep these lines as they are):" : "Placed in it:", placed(d, x.body), 40), x.body.trim() ? `The text${from ? `, from letter ${from.toLocaleString("en-GB")}` : ""}${p.next != null ? ` (it goes on: ask again with from ${p.next})` : ""}:\n\n${p.text}` : "It is empty.");
 }
 export function boardWords(d: Desk, b: ResultOf<"board.read">): string {
-  if (!b.boardId) return "There is no whiteboard yet. Writing on it makes one."; const where = b.videoId ? d.url(`video/${b.videoId}?tab=board`) : d.url(`board/${b.boardId}`);
-  return parts(`Whiteboard ${b.boardId} ${quote(b.title, 80)}, changed ${b.changedAt ? d.when(b.changedAt) : "never"}: ${where}`, part("Pictures on it:", b.pictures.map((p) => `${p.n}. ${quote(p.name, 60)}: open ${p.id} to see it`), 12), `What is on it, in reading order:\n\n${b.text}`);
+  if (!b.boardId) return `There is no whiteboard yet.${d.may("board.write") ? " Writing on it makes one." : ""}`; const where = b.videoId ? d.url(`video/${b.videoId}?tab=board`) : d.url(`board/${b.boardId}`);
+  return parts(`Whiteboard ${b.boardId} ${quote(b.title, 80)}, changed ${b.changedAt ? d.when(b.changedAt) : "never"}: ${where}${b.away ? "\nIt is put away." : ""}`, part("Pictures on it:", b.pictures.map((p) => `${p.n}. ${quote(p.name, 60)}: open ${p.id} to see it`), 12), `What is on it, in reading order:\n\n${b.text}`);
 }
 
 /* ---------------------------------------------------------------- words for a video */

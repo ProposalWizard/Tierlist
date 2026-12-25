@@ -5,7 +5,7 @@ import { useLocation } from "wouter";
 import type { Ask, PostView } from "../../../../shared/types";
 import { Answer, Button, ButtonLink, copy, Dialog, IconButton, jobText, Notice, PlatformMark, toast, Who } from "../../kit";
 import { useAct, useQ, type ResultOf } from "../../lib/hub";
-import { useSpace, useWhen } from "../../lib/me";
+import { usePeople, useSpace, useWhen } from "../../lib/me";
 import { many } from "../../lib/words";
 import css from "./plan.module.css";
 
@@ -52,7 +52,7 @@ function linesOf(d: ResultOf<"today">, may: { edit: boolean; approve: boolean; o
     ...d.byHand.flatMap((p) => p.targets.filter((t) => t.state === "hand").map((t): Line => ({ key: `h${t.id}`, icon: Hand, tone: "bad", what: <Name v={p.video} />, more: `${small ? "by hand" : "goes up by hand"} on ${t.account.name}${p.at ? `, due ${inside(when.at(p.at))}` : ""}.`, act: <ButtonLink small href={`/calendar?hand=${t.id}`}>Post it</ButtonLink> }))),
     ...d.failed.map((p): Line => { const bad = p.targets.filter((t) => t.state === "failed"); return { key: `f${p.id}`, icon: CircleAlert, tone: "bad", what: <Name v={p.video} />, more: `did not post on ${bad.map((t) => t.account.name).join(" and ")}. ${bad[0]?.error ?? ""}`, act: <ButtonLink small href={postTab(p.video.id)}>Fix it</ButtonLink> }; }),
     ...yes.filter((l) => l.soon), ...review.filter((l) => l.soon),
-    ...(d.nothingToday ? [{ key: "none", icon: CalendarX, tone: "warn" as const, what: <b>Nothing is going out today.</b>, act: <ButtonLink small href="/calendar">Calendar</ButtonLink> }] : []),
+    ...(d.nothingToday ? [{ key: "none", icon: CalendarX, tone: "warn" as const, what: <b>{d.planned.length ? "Nothing is booked for today yet." : "Nothing is going out today."}</b>, more: d.planned.length === 1 ? `${d.planned[0]!.code} ${d.planned[0]!.title} is planned.` : d.planned.length ? `${d.planned.length} videos are planned.` : undefined, act: d.planned.length === 1 ? <ButtonLink small href={`/video/${d.planned[0]!.id}`}>Open</ButtonLink> : <ButtonLink small href="/calendar">Calendar</ButtonLink> }] : []),
     ...d.lost.map((a): Line => ({ key: `a${a.id}`, icon: PlugZap, tone: "bad", what: <b>{a.name}</b>, more: "has to be connected again.", act: <ButtonLink small href="/accounts">Connect</ButtonLink> })),
     ...yes.filter((l) => !l.soon), ...review.filter((l) => !l.soon),
     ...(d.waitingForClaude ? [{ key: "jobs", icon: Sparkles, what: <b>{many(d.waitingForClaude, "job")} for Claude</b>, more: "on the list.", act: <Button small onClick={open.jobs}>See {d.waitingForClaude === 1 ? "it" : "them"}</Button> }] : []),
@@ -82,15 +82,15 @@ function Approve({ p, onYes, onClose }: { p: PostView; onYes: () => void; onClos
 }
 
 /* ------------------------------------------------ what waits for a Claude */
-const JOBS: Record<Ask["kind"], string> = { script: "Write the script", words: "Write the words for each account", swipe: "Write up this example", notes: "Work through the notes", read: "Read the results", other: "Something else" };
+const JOBS: Record<Ask["kind"], string> = { script: "Write the script", words: "Write the words for each account", cover: "Make the cover", swipe: "Write up this example", notes: "Work through the notes", read: "Read the results", other: "Something else" };
 function Jobs({ onClose }: { onClose: () => void }) {
-  const space = useSpace(), when = useWhen(), q = useQ("asks.list", { open: true }), drop = useAct("ask.drop", { says: "Taken off the list." }), [, go] = useLocation();
+  const space = useSpace(), when = useWhen(), { name } = usePeople(), q = useQ("asks.list", { open: true }), drop = useAct("ask.drop", { says: "Taken off the list." }), [, go] = useLocation();
   const text = (a: ResultOf<"asks.list">[number]) => jobText(space, { kind: a.kind, job: a.text || `${JOBS[a.kind]}.`, video: a.video, swipe: a.swipe });
   return (
     <Dialog title="Jobs for Claude" onClose={onClose} foot={<><Button onClick={onClose}>Close</Button>{!!q.data?.length && <Button go icon={Copy} onClick={() => void copy(`In our content hub (${location.origin}), profile ${space.name}, these jobs wait for Claude. Take them one by one, do the work with the hub's own tools, save it there and mark each one done.\n\n${q.data.map((a, i) => `${i + 1}. ${a.text || JOBS[a.kind]}${a.video ? ` Video ${a.video.code} "${a.video.title}" (${a.video.id}).` : a.swipe ? ` Saved example "${a.swipe.title}" (${a.swipe.id}).` : ""} [job ${a.id}]`).join("\n")}`, "Copied. Paste it into your Claude.")}>Copy all for your Claude</Button>}</>}>
       <Answer of={q} lines={3}>{(l) => (l.length ? <ul className={css.jobs}>{l.map((a) => (
         <li key={a.id}>
-          <div><b>{a.text || JOBS[a.kind]}</b><p className="dim">{a.video && <button type="button" onClick={() => { onClose(); go(`/video/${a.video!.id}`); }}>{a.video.code} {a.video.title}</button>}{a.swipe && <span>{a.swipe.title}</span>}<Who id={a.by} /><span>{when.ago(a.at)}</span>{a.state === "taken" && <span className={css.good}>{a.takenBy} is on it</span>}</p></div>
+          <div><b>{a.text || JOBS[a.kind]}</b><p className="dim">{a.video && <button type="button" onClick={() => { onClose(); go(`/video/${a.video!.id}`); }}>{a.video.code} {a.video.title}</button>}{a.swipe && <span>{a.swipe.title}</span>}{(a.forId || a.forLabel) && <span>For {a.forLabel ?? `${name(a.forId)}'s Claude`}</span>}<Who id={a.by} label={a.label} /><span>{when.ago(a.at)}</span>{a.state === "taken" && <span className={css.good}>{a.takenBy} is on it</span>}</p></div>
           <IconButton icon={Copy} label="Copy it for your Claude" onClick={() => void copy(text(a), "Copied. Paste it into your Claude.")} />{space.may.edit && <IconButton icon={Trash2} label="Take it off the list" onClick={() => void drop.run({ id: a.id })} />}
         </li>))}</ul> : <p>The list is empty.</p>)}</Answer>
     </Dialog>

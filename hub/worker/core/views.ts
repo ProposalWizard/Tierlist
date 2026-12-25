@@ -1,7 +1,7 @@
 /** Joined-up rows for the screens and the chats: a video with its picture, versions with links, posts with their accounts. */
 import { checkTarget, type Problem } from "../../shared/checks";
 import type * as T from "../../shared/types";
-import { niceDay, niceWhen } from "../../shared/time";
+import { midWhen, niceDay } from "../../shared/time";
 import { sentText } from "../../shared/words";
 import type { Ctx } from "./kit";
 import { markOf, printOf } from "./print";
@@ -15,53 +15,17 @@ export function each<R>(c: Ctx, ids: string[], sql: (list: string) => string): R
 }
 export const urlOf = (c: Ctx, f: T.FileRow | null | undefined, download = false): string | null => (f && f.state === "ready" ? c.out.link(f, { download }) : null);
 
-/**
- * What people and chats say they are doing right now ("making the images, posting tonight"), the newest line for each video. A line like that goes stale fast:
- * it ends when a post of the video is made, gets its yes or goes out, when a new version comes in, and after a day in any case.
- */
-export function doingNow(c: Ctx): Map<string, T.Doing> {
-  const m = new Map<string, T.Doing>();
-  for (const e of c.t.events.where("at>? AND kind IN ('working','version_added','post_draft','post_approved','post_out','hand_done') AND videoId IS NOT NULL ORDER BY id", c.now - 86_400_000)) {
-    const text = e.kind === "working" ? e.data?.text : null; if (typeof text === "string" && text) m.set(e.videoId!, { text, by: e.by, via: e.via, label: e.label, at: e.at }); else m.delete(e.videoId!);
-  }
-  return m;
+/** The picture of a version: its own still, or the file itself when that is a picture. */
+export function picOf(v: T.Version | null | undefined, pics: Map<string, T.FileRow>): T.FileRow | null {
+  if (!v) return null; const p = pics.get(v.posterId ?? ""); if (p) return p;
+  const f = pics.get(v.files[0] ?? ""); return f?.kind === "image" ? f : null;
 }
-export function videoCards(c: Ctx, vs: T.Video[]): T.VideoCard[] {
-  if (!vs.length) return [];
-  const ids = vs.map((v) => v.id);
-  const vers = new Map(each<T.Version & { files: unknown }>(c, vs.flatMap((v) => [v.latestVersionId, v.approvedVersionId]).filter((x): x is string => !!x).filter((x, i, a) => a.indexOf(x) === i), (l) => `SELECT * FROM versions WHERE id IN (${l})`).map((r) => [r.id, c.t.versions.read(r as never)]));
-  const count = (sql: (l: string) => string) => new Map(each<{ k: string; n: number }>(c, ids, sql).map((r) => [r.k, r.n]));
-  const nVer = count((l) => `SELECT videoId k, count(*) n FROM versions WHERE videoId IN (${l}) GROUP BY videoId`);
-  const open = count((l) => `SELECT videoId k, count(*) n FROM notes WHERE videoId IN (${l}) AND doneAt IS NULL AND parentId IS NULL GROUP BY videoId`);
-  const script = count((l) => `SELECT videoId k, count(*) n FROM docs WHERE videoId IN (${l}) AND kind='script' AND archivedAt IS NULL AND length(trim(body))>0 GROUP BY videoId`);
-  const ex = count((l) => `SELECT videoId k, count(*) n FROM videoSwipes WHERE videoId IN (${l}) GROUP BY videoId`);
-  const pub = new Map(each<{ k: string; n: number; v: number | null; last: number }>(c, ids, (l) => `SELECT videoId k, count(*) n, sum(views) v, max(at) last FROM published WHERE videoId IN (${l}) AND goneAt IS NULL GROUP BY videoId`).map((r) => [r.k, r]));
-  const posts = new Map<string, { id: string; state: T.Post["state"]; at: number | null }>();
-  for (const p of each<{ id: string; videoId: string; state: T.Post["state"]; at: number | null }>(c, ids, (l) => `SELECT id, videoId, state, at FROM posts WHERE videoId IN (${l}) AND state<>'cancelled' ORDER BY coalesce(at, 0)`)) {
-    const was = posts.get(p.videoId), live = (s: string) => s === "draft" || s === "approved" || s === "sending" || s === "failed" || s === "part";
-    if (!was || !live(was.state) || (live(p.state) && (p.at ?? 0) < (was.at ?? Infinity))) posts.set(p.videoId, p);
-  }
-  const doing = doingNow(c), pics = c.t.files.many([...vs.map((v) => v.coverId), ...[...vers.values()].flatMap((v) => [v.posterId, v.files[0]])]);
-  return vs.map((v) => {
-    const l = v.latestVersionId ? vers.get(v.latestVersionId) : null, a = v.approvedVersionId ? vers.get(v.approvedVersionId) : null, p = posts.get(v.id), out = pub.get(v.id);
-    return {
-      ...v, poster: urlOf(c, pics.get(v.coverId ?? "")) ?? posterOf(c, l ?? null, pics),
-      latest: l ? { id: l.id, n: l.n, at: l.at, by: l.by, approved: !!l.approvedAt, seconds: l.seconds } : null, approved: a ? { id: a.id, n: a.n } : null,
-      versions: nVer.get(v.id) ?? 0, openNotes: open.get(v.id) ?? 0, hasScript: (script.get(v.id) ?? 0) > 0, examples: ex.get(v.id) ?? 0,
-      nextPostAt: p?.at ?? null, postState: p?.state ?? null, postId: p?.id ?? null, views: out?.v ?? null, out: out?.n ?? 0, outAt: out?.last ?? null, working: doing.get(v.id) ?? null,
-    };
-  });
-}
-export function posterOf(c: Ctx, v: T.Version | null | undefined, pics: Map<string, T.FileRow>): string | null {
-  if (!v) return null;
-  const p = pics.get(v.posterId ?? ""); if (p) return urlOf(c, p);
-  const f = pics.get(v.files[0] ?? ""); return f?.kind === "image" ? urlOf(c, f) : null;
-}
+export const posterOf = (c: Ctx, v: T.Version | null | undefined, pics: Map<string, T.FileRow>): string | null => urlOf(c, picOf(v, pics));
 
-export function versionViews(c: Ctx, versions: T.Version[]): T.VersionView[] {
-  const files = c.t.files.many(versions.flatMap((v) => [v.posterId, v.sheetId, ...v.files])), videos = c.t.videos.many(versions.map((v) => v.videoId));
+export function versionViews(c: Ctx, versions: T.Version[], videos: ReadonlyMap<string, Pick<T.Video, "code" | "title">> = c.t.videos.many(versions.map((v) => v.videoId))): T.VersionView[] {
+  const files = c.t.files.many(versions.flatMap((v) => [v.posterId, v.sheetId, ...v.files]));
   const as = (v: T.Version, f: T.FileRow) => { const x = videos.get(v.videoId); return x ? fileName(x, v.n, extOf(f.name, f.type), v.files.length > 1 ? v.files.indexOf(f.id) + 1 : undefined) : undefined; };
-  const open = new Map(each<{ k: string; n: number }>(c, versions.map((v) => v.id), (l) => `SELECT versionId k, count(*) n FROM notes WHERE versionId IN (${l}) AND doneAt IS NULL AND parentId IS NULL GROUP BY versionId`).map((r) => [r.k, r.n]));
+  const open = new Map<string, number>(); for (const r of each<{ k: string }>(c, [...new Set(versions.map((v) => v.videoId))], (l) => `SELECT versionId k FROM notes WHERE videoId IN (${l}) AND versionId IS NOT NULL AND doneAt IS NULL AND parentId IS NULL`)) open.set(r.k, (open.get(r.k) ?? 0) + 1);
   return versions.map((v) => ({
     ...v, approved: !!v.approvedAt, openNotes: open.get(v.id) ?? 0, poster: posterOf(c, v, files), sheet: urlOf(c, files.get(v.sheetId ?? "")),
     urls: v.files.map((id) => files.get(id)).filter((f): f is T.FileRow => !!f && f.state === "ready").map((f) => ({ id: f.id, url: c.out.link(f), type: f.type, name: f.name, bytes: f.bytes, download: c.out.link(f, { download: true, as: as(v, f) }) })),
@@ -77,12 +41,15 @@ export const extOf = (name: string, type: string) => (/\.([a-z0-9]{2,5})$/i.exec
 
 /** A cancelled post can outlive its version. Then it is still a post that people can look at. */
 const REMOVED = { n: 0, files: [] as string[], posterId: null, sheetId: null, seconds: null, width: null, height: null, approvedAt: null } as unknown as T.Version;
+/** For lists of what is waiting: a post whose video was put away waits for nobody, until the video is brought back. */
+export const SHOWN = "NOT EXISTS (SELECT 1 FROM videos WHERE videos.id=posts.videoId AND videos.archivedAt IS NOT NULL)";
 /** Not out, and it could still send another version. */
 const waits = (p: Pick<T.Post, "state">) => p.state === "draft" || p.state === "approved" || p.state === "failed";
 export function postViews(c: Ctx, posts: T.Post[]): T.PostView[] {
   if (!posts.length) return [];
   const ids = posts.map((p) => p.id);
-  const targets = each<T.Target>(c, ids, (l) => `SELECT * FROM targets WHERE postId IN (${l}) ORDER BY rowid`).map((r) => c.t.targets.read(r as never));
+  // In the order they were picked. Put in order here, because the database would count every row once more for it.
+  const targets = each<{ row: number }>(c, ids, (l) => `SELECT rowid row,* FROM targets WHERE postId IN (${l})`).sort((x, y) => x.row - y.row).map(({ row: _, ...r }) => c.t.targets.read(r));
   const videos = c.t.videos.many(posts.map((p) => p.videoId)), used = new Set(posts.map((p) => p.versionId)), versions = c.t.versions.many([...used, ...posts.map((p) => (waits(p) ? videos.get(p.videoId)!.latestVersionId : null))]), accounts = c.t.accounts.many(targets.map((t) => t.accountId));
   const files = c.t.files.many([...[...versions.values()].filter((v) => used.has(v.id)).flatMap((v) => [v.posterId, ...v.files]), ...[...videos.values()].map((v) => v.coverId)]);
   return posts.map((p) => {
@@ -96,35 +63,38 @@ export function postViews(c: Ctx, posts: T.Post[]): T.PostView[] {
     });
     const missed = p.state === "draft" && p.at != null && p.at < c.now, last = waits(p) && !tv.some((t) => t.state === "done") ? versions.get(v.latestVersionId ?? "") : undefined, newer: T.NewerVersion | null = last && last.n > ver.n ? { id: last.id, n: last.n, approved: !!last.approvedAt, takes: p.state === "draft" && !p.pinned, by: last.by, via: last.via, label: last.label, at: last.at, note: last.note } : null;
     const print = printOf(p, targets.filter((t) => t.postId === p.id), v.coverId);
-    return { ...p, approvedPrint: null, print: markOf(print), yesGone: !!p.approvedPrint && p.approvedPrint !== print, targets: tv, missed, problems: postProblems(c, p, ver, vf, tv, missed),
+    return { ...p, approvedPrint: null, print: markOf(print), yesGone: !!p.approvedPrint && p.approvedPrint !== print, targets: tv, missed, problems: postProblems(c, p, v, ver, vf, tv, missed),
       video: { id: v.id, code: v.code, title: v.title, kind: v.kind, poster: urlOf(c, files.get(v.coverId ?? "")) ?? posterOf(c, ver, files), coverId: v.coverId, who: v.who }, version: { id: ver.id, n: ver.n, approved: !!ver.approvedAt }, newer,
       files: vf.map((f, i) => { const name = fileName(v, ver.n, extOf(f.name, f.type), vf.length > 1 ? i + 1 : undefined); return { name, type: f.type, url: c.out.link(f), download: c.out.link(f, { download: true, as: name }) }; }) };
   });
 }
+/** Where a post's video is out. A handful of rows, so it is asked once for the post and not once for each of its accounts: left to choose, SQLite goes through everything the account ever posted. */
+const outOf = (c: Ctx, p: T.Post) => c.t.published.where("videoId=? AND goneAt IS NULL ORDER BY at DESC", p.videoId);
+/** The same, with what the video's other posts are doing on every account. */
+export const elsewhere = (c: Ctx, p: T.Post) => ({ out: outOf(c, p), others: c.db.all<Pick<T.Target, "accountId" | "state" | "error"> & { post: T.Post["state"]; at: number }>("SELECT t.accountId, t.state, t.error, p.state post, p.at FROM posts p CROSS JOIN targets t ON t.postId=p.id WHERE p.videoId=? AND p.id<>?", p.videoId, p.id) });
 /** Is this video on that account already, without this post? As a sentence. */
-export function outThere(c: Ctx, p: T.Post, t: Pick<T.Target, "id" | "accountId">, name: string): string | null {
-  const was = c.t.published.first("videoId=? AND accountId=? AND goneAt IS NULL AND (targetId IS NULL OR targetId<>?) ORDER BY at DESC", p.videoId, t.accountId, t.id); return was ? `This video already went to ${name} on ${niceDay(c.day(was.at), c.today)}.` : null;
+export function outThere(c: Ctx, p: T.Post, t: Pick<T.Target, "id" | "accountId">, name: string, out = outOf(c, p)): string | null {
+  const was = out.find((x) => x.accountId === t.accountId && x.targetId !== t.id); return was ? `This video already went to ${name} on ${niceDay(c.day(was.at), c.today)}.` : null;
 }
 /** The same, or on its way there with another post, or nobody knows because the last try never got an answer (every sentence about that, from the engine, a platform file or ./copies.ts, says to look on the account). */
-export function there(c: Ctx, p: T.Post, t: Pick<T.Target, "id" | "accountId">, name: string): string | null {
-  const was = outThere(c, p, t, name); if (was) return was;
-  if (c.t.targets.first("accountId=? AND id<>? AND state='failed' AND error LIKE '%ook on %' AND postId IN (SELECT id FROM posts WHERE videoId=?)", t.accountId, t.id, p.videoId)) return `The last try to put this on ${name} may have gone out anyway, so look there first.`;
-  // CROSS JOIN: the video's own few posts first. Left to choose, SQLite goes through everything the account ever posted, and this is asked for every post on every list.
-  const next = c.db.all<{ at: number }>("SELECT p.at FROM posts p CROSS JOIN targets t ON t.postId=p.id WHERE p.videoId=? AND p.id<>? AND p.state IN ('approved','sending') AND t.accountId=? AND t.state NOT IN ('done','failed','cancelled') LIMIT 1", p.videoId, p.id, t.accountId)[0];
-  return next ? `This video is already set to go to ${name}, ${niceWhen(next.at, c.tz, c.now)}.` : null;
+export function there(c: Ctx, p: T.Post, t: Pick<T.Target, "id" | "accountId">, name: string, e: ReturnType<typeof elsewhere>): string | null {
+  const was = outThere(c, p, t, name, e.out); if (was) return was; const there = e.others.filter((x) => x.accountId === t.accountId);
+  if (there.some((x) => x.state === "failed" && /ook on /i.test(x.error ?? ""))) return `The last try to put this on ${name} may have gone out anyway, so look there first.`;
+  const next = there.find((x) => (x.post === "approved" || x.post === "sending") && !["done", "failed", "cancelled"].includes(x.state));
+  return next ? `This video is already set to go to ${name}, ${midWhen(next.at, c.tz, c.now)}.` : null;
 }
-function postProblems(c: Ctx, p: T.Post, ver: T.Version, files: T.FileRow[], ts: T.TargetView[], missed: boolean): Problem[] {
+function postProblems(c: Ctx, p: T.Post, v: T.Video, ver: T.Version, files: T.FileRow[], ts: T.TargetView[], missed: boolean): Problem[] {
   if (p.state !== "draft" && p.state !== "approved") return [];
   const out: Problem[] = [];
+  if (v.archivedAt) out.push({ level: "stop", where: "video", text: "This video was put away. Bring it back first." });
   if (!files.length) out.push({ level: "stop", where: "video", text: "The file for this version is missing. Upload it again." });
   if (!ver.approvedAt) out.push({ level: "warn", where: "yes", text: `Version ${ver.n} hasn't been approved yet. Saying yes to this post approves it too.` });
   if (missed) out.push({ level: "stop", where: "time", text: "The time has gone by. Pick a new one." });
   if (!ts.some((t) => t.state !== "cancelled")) out.push({ level: "stop", where: "account", text: "Pick at least one account." });
   // A chat can ask for "post it again" too, so whoever says yes still sees that it is a second time.
   const level = p.repeatOk ? "warn" as const : "stop" as const, end = p.repeatOk ? "This puts it there once more." : 'Tick "post it again" if you mean to.';
-  if (!p.repeatOk || p.state === "draft") for (const t of ts) {
-    if (t.state === "done" || t.state === "cancelled") continue;
-    const why = there(c, p, t, t.account.name); if (why) out.push({ level, where: "account", accountId: t.accountId, text: `${why} ${end}` });
+  const left = !p.repeatOk || p.state === "draft" ? ts.filter((t) => t.state !== "done" && t.state !== "cancelled") : [], e = left.length ? elsewhere(c, p) : null; if (e) for (const t of left) {
+    const why = there(c, p, t, t.account.name, e); if (why) out.push({ level, where: "account", accountId: t.accountId, text: `${why} ${end}` });
   }
   return out;
 }
