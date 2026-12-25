@@ -104,8 +104,8 @@ export const buildersOf = (c: Club) => { const total = c.buildings.filter((b) =>
 export const holds = (c: Club, coin: Coin) => c.buildings.reduce((n, b) => { const s = BUILDINGS[b.type].store; return s && s.coin === coin && b.level > 0 ? n + s.adds[b.level - 1] : n; }, BASE_HOLDS[stadiumLevel(c) - 1]);
 export const squadRoom = (c: Club) => c.buildings.reduce((n, b) => n + (b.level > 0 ? BUILDINGS[b.type].room?.[b.level - 1] ?? 0 : 0), 0);
 export const squadSize = (c: Club) => PLAYER_IDS.reduce((n, p) => n + c.players[p] * PLAYERS[p].size, 0) + c.resting.reduce((n, r) => n + r.n * PLAYERS[r.player].size, 0) + c.buildings.reduce((n, b) => n + (b.queue ?? []).reduce((m, q) => m + PLAYERS[q.player].size, 0), 0);
-/** Everything but the stadium that is standing. */
-export const standing = (c: Club) => c.buildings.filter((b) => b.type !== "stadium" && b.level > 0).length;
+/** Everything but the stadium and the walls that is standing. */
+export const standing = (c: Club) => c.buildings.filter((b) => b.type !== "stadium" && b.type !== "wall" && b.level > 0).length;
 
 type Rect = { x: number; y: number; w: number; h: number };
 const rect = (type: BuildingId | ClearId, x: number, y: number): Rect => ({ x, y, w: FOOT[type][0], h: FOOT[type][1] });
@@ -151,7 +151,9 @@ export function spotFor(c: Club, type: BuildingId, x: number, y: number): { x: n
   return best;
 }
 
-export const priceOf = (c: Club, type: BuildingId, level: number): Price => { const d = BUILDINGS[type]; return type === "hut" ? { tickets: HUT_TICKETS[countOf(c, "hut")] ?? 0 } : { [d.coin]: d.cost[level - 1] }; };
+/** Every piece of wall is at the same level: they go up together, and a new piece costs what the others have cost by now. */
+export const wallLevel = (c: Club) => c.buildings.find((b) => b.type === "wall")?.level ?? 1;
+export const priceOf = (c: Club, type: BuildingId, level: number): Price => { const d = BUILDINGS[type]; if (type === "wall") return { cash: level > 1 ? d.cost[level - 1] * countOf(c, "wall") : d.cost.slice(0, wallLevel(c)).reduce((n, k) => n + k, 0) }; return type === "hut" ? { tickets: HUT_TICKETS[countOf(c, "hut")] ?? 0 } : { [d.coin]: d.cost[level - 1] }; };
 export const canPay = (c: Club, p: Price) => c.cash >= (p.cash ?? 0) && c.talent >= (p.talent ?? 0) && c.tickets >= (p.tickets ?? 0);
 const pay = (c: Club, p: Price) => { c.cash -= p.cash ?? 0; c.talent -= p.talent ?? 0; c.tickets -= p.tickets ?? 0; };
 export const ticketsFor = (job: Job, t: number) => Math.max(1, Math.ceil((job.end - t) / 1000 / TICKET_SECS));
@@ -161,14 +163,14 @@ export function whyNotPlace(c: Club, type: BuildingId): No | null {
   if (type === "stadium" || !BUILDINGS[type]) return "what";
   if (countOf(c, type) >= limitOf(c, type)) return countOf(c, type) < Math.max(...BUILDINGS[type].limit) ? "stadium" : "limit";
   const p = priceOf(c, type, 1); if (!canPay(c, p)) return p.tickets ? "tickets" : "money";
-  return type !== "hut" && !buildersOf(c).free ? "builders" : null;
+  return type !== "hut" && type !== "wall" && !buildersOf(c).free ? "builders" : null;
 }
 export function whyNotUpgrade(c: Club, b: Building): No | null {
   const d = BUILDINGS[b.type]; if (b.job || b.level < 1) return "busy"; if (b.level >= d.cost.length) return "top";
   if (d.needs[b.level] > stadiumLevel(c)) return "stadium";
   if (b.type === "stadium" && standing(c) < STADIUM_WANTS[b.level]) return "wants";
   if (!canPay(c, priceOf(c, b.type, b.level + 1))) return "money";
-  return buildersOf(c).free ? null : "builders";
+  return b.type === "wall" || buildersOf(c).free ? null : "builders";
 }
 export function whyNotTrain(c: Club, b: Building, player: PlayerId): No | null {
   const p = PLAYERS[player]; if (!p || b.type !== "training" || b.level < 1) return "what"; if (b.level < p.level) return "locked";
@@ -234,7 +236,7 @@ export function act(club: Club, a: Action, time: number): Result {
   const no = (why: No): Result => ({ ok: false, why, club: run.club, happened }), yes = (more: { id?: number; got?: number; coin?: Coin; trip?: Trip; visit?: Visit } = {}): Result => ({ ok: true, club: c, happened, ...more });
   if (a.do === "place") {
     const why = whyNotPlace(c, a.type); if (why) return no(why); if (!whole(a.x, a.y) || clashes(c, a.type, a.x, a.y).length) return no("space");
-    pay(c, priceOf(c, a.type, 1)); const id = c.nextId++; c.buildings.push({ id, type: a.type, x: a.x, y: a.y, level: 0, job: { start: t, end: t + BUILDINGS[a.type].secs[0] * 1000 } }); return yes({ id });
+    const level = wallLevel(c); pay(c, priceOf(c, a.type, 1)); const id = c.nextId++; if (a.type === "wall") { c.buildings.push({ id, type: "wall", x: a.x, y: a.y, level }); return yes({ id }); } c.buildings.push({ id, type: a.type, x: a.x, y: a.y, level: 0, job: { start: t, end: t + BUILDINGS[a.type].secs[0] * 1000 } }); return yes({ id });
   }
   if (a.do === "claim") {
     const g = GOALS.find((k) => k.id === a.goal); if (!g) return no("what"); if (c.claimed.includes(g.id)) return no("done"); if (g.have(c) < g.want) return no("wants");
@@ -263,7 +265,7 @@ export function act(club: Club, a: Action, time: number): Result {
   }
   const b = byId(c, a.id); if (!b) return no("what"); const d = BUILDINGS[b.type];
   if (a.do === "move") { if (!whole(a.x, a.y) || clashes(c, b.type, a.x, a.y, b.id).length) return no("space"); settle(c, t); b.x = a.x; b.y = a.y; c.tally.moved++; return yes({ id: b.id }); }
-  if (a.do === "upgrade") { const why = whyNotUpgrade(c, b); if (why) return no(why); pay(c, priceOf(c, b.type, b.level + 1)); b.job = { start: t, end: t + d.secs[b.level] * 1000 }; return yes({ id: b.id }); }
+  if (a.do === "upgrade") { const why = whyNotUpgrade(c, b); if (why) return no(why); pay(c, priceOf(c, b.type, b.level + 1)); if (b.type === "wall") { for (const k of c.buildings) if (k.type === "wall") k.level++; return yes({ id: b.id }); } b.job = { start: t, end: t + d.secs[b.level] * 1000 }; return yes({ id: b.id }); }
   if (a.do === "batch") { if (!d.batch || b.level < 1 || (a.size !== "short" && a.size !== "long")) return no("what"); if (b.batch && t >= b.batch.end) return no("busy"); startBatch(c, b, a.size, t); return yes({ id: b.id }); }
   if (a.do === "train") { const why = whyNotTrain(c, b, a.player); if (why) return no(why); const p = PLAYERS[a.player], q = (b.queue ??= []); c.talent -= p.cost; q.push({ player: a.player, end: (q.length ? q[q.length - 1].end : t) + p.secs * 1000 }); return yes({ id: b.id }); }
   if (a.do === "collect") {

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { BUILDINGS, BUILDING_IDS, FOOT, OPEN, PLAYER_IDS } from "../../lib/club/data";
 import { gameTime, pack, unpack } from "../../lib/club/clock";
-import { act, advance, buildersOf, byId, clashes, holds, newClub, nextTime, openLand, spotFor, stadiumLevel, waiting, type Action, type Club , SAVE_VERSION} from "../../lib/club/rules";
+import { act, advance, buildersOf, byId, clashes, holds, newClub, nextTime, openLand, priceOf, spotFor, stadiumLevel, standing, waiting, type Action, type Club , SAVE_VERSION} from "../../lib/club/rules";
 import { lesson, LESSONS } from "../../lib/club/lessons";
 
 const MIN = 60e3, HOUR = 60 * MIN; let n = 0;
@@ -66,6 +66,9 @@ ok("40 players who press anything at all are never stuck, and no number goes bel
     // However badly they spent it, it must still be possible to earn both.
     const makes = (coin: string) => c.buildings.some((b) => { const d = BUILDINGS[b.type]; return (d.flow?.coin ?? d.batch?.coin) === coin; }); assert(makes("cash") || c.talent >= 60 || makes("talent"), `seed ${s}: no way to earn cash`); assert(makes("talent") || c.cash >= 100 || makes("cash"), `seed ${s}: no way to earn talent`); assert(makes("cash") || makes("talent"), `seed ${s} stuck`); least = Math.min(least, stadiumLevel(c)); assert(nextTime(c) > c.t);
   } console.log(`    (the unluckiest of them has stadium ${least})`);
+});
+ok("walls: up at once with no builder, one level for them all, and never a building for the stadium to count", () => {
+  let c = newClub(0, 1); c.buildings[0].level = 4; c.cash = 90000; const was = standing(c); for (let i = 0; i < 10; i++) { const at = spotFor(c, "wall", 30, 30)!, r = act(c, { do: "place", type: "wall", ...at }, i + 1); assert(r.ok); c = r.club; } assert.equal(c.cash, 90000 - 10 * BUILDINGS.wall.cost[0]); assert.equal(standing(c), was); const w = c.buildings.find((b) => b.type === "wall")!, r = act(c, { do: "upgrade", id: w.id }, 20); assert(r.ok); assert(r.club.buildings.every((b) => b.type !== "wall" || b.level === 2)); assert.equal(c.cash - r.club.cash, 10 * BUILDINGS.wall.cost[1]); assert.equal(priceOf(r.club, "wall", 1).cash, BUILDINGS.wall.cost[0] + BUILDINGS.wall.cost[1]);
 });
 ok("the first lessons can all be done, in order, with what you start with", () => {
   let c = newClub(0, 1), t = 0; const seen: string[] = []; for (let i = 0; i < 400 && lesson(c); i++) { const l = lesson(c)!; if (seen[seen.length - 1] !== l.id) seen.push(l.id); t += 3000; c = advance(c, t).club; const a = l.robot(c, t); if (a) { const r = act(c, a, t); if (r.ok) c = r.club; } } assert.equal(lesson(c), null, `stuck on ${lesson(c)?.id}`); assert.deepEqual(seen, LESSONS.map((l) => l.id)); console.log(`    (a quick hand is through them in ${(t / MIN).toFixed(1)} min)`);

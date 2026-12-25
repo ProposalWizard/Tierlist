@@ -8,7 +8,7 @@ import { FOOT, LAND, type Building as AnyBuilding, type Clutter, type Player } f
 export { FOOT, LAND };
 export type Coin = "cash" | "talent";
 export type Price = { cash?: number; talent?: number; tickets?: number };
-export type BuildingId = Extract<AnyBuilding, "stadium" | "turnstiles" | "pies" | "shop" | "tickets" | "scout" | "academy" | "vault" | "training" | "changing" | "cannon" | "sprinkler" | "hut" | "statue">;
+export type BuildingId = Extract<AnyBuilding, "stadium" | "turnstiles" | "pies" | "shop" | "tickets" | "scout" | "academy" | "vault" | "training" | "changing" | "cannon" | "sprinkler" | "floodlight" | "keeper" | "wall" | "hut" | "statue">;
 export type ClearId = Clutter;
 export type PlayerId = Extract<Player, "sunday" | "winger" | "centrehalf">;
 export type Group = "cash" | "talent" | "team" | "defend" | "looks";
@@ -107,6 +107,18 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = {
     name: "Sprinkler", group: "defend", about: "Soaks the grass and slows visitors down.",
     coin: "cash", cost: [1000, 3000, 8000, 20000, 40000, 85000, 170000, 320000], secs: [2 * M, 40 * M, 1 * H, 6 * H, 7 * H, 9 * H, 20 * H, 32 * H], needs: LATE, limit: [0, 2, 3, 4, 4, 4, 5, 5, 6, 6],
   },
+  floodlight: {
+    name: "Floodlight", group: "defend", about: "Cannons and keepers near it see further and fire faster.",
+    coin: "cash", cost: [9000, 18000, 34000, 60000, 100000, 170000, 260000, 400000], secs: [20 * M, 2 * H, 6 * H, 7 * H, 9 * H, 14 * H, 22 * H, 32 * H], needs: [3, 3, 4, 5, 6, 7, 8, 9], limit: [0, 0, 1, 1, 2, 2, 3, 3, 4, 4],
+  },
+  keeper: {
+    name: "Keeper's goal", group: "defend", about: "Slow, but throws a long way, and always at their biggest man.",
+    coin: "cash", cost: [25000, 45000, 75000, 120000, 180000, 260000, 360000, 480000], secs: [1 * H, 6 * H, 8 * H, 10 * H, 14 * H, 20 * H, 28 * H, 36 * H], needs: [4, 4, 5, 6, 7, 8, 9, 10], limit: [0, 0, 0, 1, 1, 1, 2, 2, 3, 3],
+  },
+  wall: {
+    name: "Wall", group: "defend", about: "They go round it, or lose time kicking it down. Drag to lay a line.",
+    coin: "cash", cost: [50, 100, 220, 450, 800, 1300, 2000, 3000], secs: [0, 0, 0, 0, 0, 0, 0, 0], needs: [3, 3, 4, 5, 6, 7, 8, 9], limit: [0, 0, 30, 50, 70, 90, 110, 130, 150, 170],
+  },
   hut: {
     name: "Builder's hut", group: "looks", about: "One more builder, for good.",
     coin: "tickets", cost: [0], secs: [5 * S], needs: [1], limit: [2, 3, 4, 5, 5, 5, 5, 5, 5, 5],
@@ -164,14 +176,18 @@ export const KICKS: Record<PlayerId, KickDef> = {
   /** Sprints past everything to the money and flicks it in low from further out. */
   winger: { hp: 42, speed: 5.6, range: 3.6, every: 6, hurt: 4.5, pace: 1.5, high: 0.5, wants: ["turnstiles", "pies", "shop", "tickets"], more: 2, how: "Cash first" },
   /** Trudges at the defences, stands right up against them and leathers it. */
-  centrehalf: { hp: 420, speed: 1.9, range: 1.2, every: 16, hurt: 26, pace: 1.3, high: 0.2, wants: ["cannon", "sprinkler"], more: 1.6, how: "Cannons first" },
+  centrehalf: { hp: 420, speed: 1.9, range: 1.2, every: 16, hurt: 26, pace: 1.3, high: 0.2, wants: ["cannon", "sprinkler", "keeper"], more: 1.6, how: "Cannons first" },
 };
 /** How many come along when you sign one. They count as one in the rules and in the changing rooms. */
 export const MATES: Record<PlayerId, number> = { sunday: 5, winger: 3, centrehalf: 1 };
 /** What it takes to shut each building at level 1. */
-export const SHUTS: Record<BuildingId, number> = { stadium: 420, turnstiles: 110, pies: 110, shop: 170, tickets: 120, scout: 110, academy: 190, vault: 180, training: 150, changing: 130, cannon: 150, sprinkler: 120, hut: 80, statue: 90 };
+export const SHUTS: Record<BuildingId, number> = { stadium: 420, turnstiles: 110, pies: 110, shop: 170, tickets: 120, scout: 110, academy: 190, vault: 180, training: 150, changing: 130, cannon: 150, sprinkler: 120, floodlight: 120, keeper: 170, wall: 90, hut: 80, statue: 90 };
 /** What hits back. Range in squares from the middle, `every` in tenths of a second. */
-export const GUARDS: Partial<Record<BuildingId, { range: number; every: number; hurt: number; slows?: number }>> = { cannon: { range: 8, every: 11, hurt: 20 }, sprinkler: { range: 5.5, every: 0, hurt: 3, slows: 0.5 } };
+export const GUARDS: Partial<Record<BuildingId, { range: number; every: number; hurt: number; slows?: number; /** goes for whoever has most left in him, not whoever is nearest */ big?: boolean }>> = { cannon: { range: 8, every: 11, hurt: 20 }, sprinkler: { range: 5.5, every: 0, hurt: 3, slows: 0.5 }, keeper: { range: 11, every: 30, hurt: 70, big: true } };
+/** What a floodlight does for cannons and keepers whose middle is this near its own: how much further they reach, and how much of the wait is left. */
+export const LIT = { range: 6, further: (level: number) => 1.18 + level * 0.02, wait: (level: number) => 0.82 - level * 0.03 };
+/** Kicking through a wall is worth it if the way round is this many squares longer. */
+export const ROUND = 9;
 /** Seconds a man puts his feet up: after a good day, and after being beaten. */
 export const REST = { fine: 60, beaten: 180 };
 /** Going back to a club you have beaten on all three counts brings home this much of the usual. */

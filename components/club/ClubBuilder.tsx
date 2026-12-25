@@ -90,7 +90,7 @@ function Busy({ hold, job, t, kind }: { hold: (el: HTMLElement | null) => void; 
 function Placing({ g, s }: { g: Game; s: Shot }) {
   const p = s.placing!, d = BUILDINGS[p.type]; return <>
     <div className="cb-sign cb-put" ref={(el) => { if (el) g.tags.set("place", el); else g.tags.delete("place"); }}><div><button className="cb-x" onClick={() => g.drop()} aria-label="Cancel"><Cross /></button><button className="cb-ok" data-aim="tick" data-no={!p.ok || undefined} key={s.wobble} onClick={() => g.put()} aria-label="Put it here"><Tick s={32} /></button></div></div>
-    <footer className="cb-hint"><b>{d.name}</b>{p.of === null && <Cost p={priceOf(s.club, p.type, 1)} c={s.club} />}{p.more > 0 ? <em>Earns {Math.round(p.more * 100)}% more here</em> : d.likes ? <span>Best near {d.likes.near === "stadium" ? "the stadium" : d.likes.near === "turnstiles" ? "the turnstiles" : "the training pitch"}</span> : <span>Drag to move</span>}</footer>
+    <footer className="cb-hint"><b>{d.name}</b>{p.of === null && <Cost p={priceOf(s.club, p.type, 1)} c={s.club} />}{p.more > 0 ? <em>Earns {Math.round(p.more * 100)}% more here</em> : d.likes ? <span>Best near {d.likes.near === "stadium" ? "the stadium" : d.likes.near === "turnstiles" ? "the turnstiles" : "the training pitch"}</span> : <span>{p.type === "wall" && p.of === null ? `Drag to lay a line. ${limitOf(s.club, "wall") - countOf(s.club, "wall")} left` : "Drag to move"}</span>}</footer>
   </>;
 }
 
@@ -107,6 +107,7 @@ function facts(c: Club, b: Building): { now: ReactNode; next?: string } {
   if (d.room) return { now: `${squadSize(c)} of ${squadRoom(c)} pegs taken`, next: can ? `${d.room[j]} pegs` : undefined };
   if (b.type === "stadium") return { now: STADIUM_NAMES[i], next: can ? STADIUM_NAMES[j] : undefined };
   if (b.type === "training") return { now: `${squadSize(c)} of ${squadRoom(c)} in the squad`, next: PLAYER_IDS.filter((p) => PLAYERS[p].level === j + 1).map((p) => `Brings the ${PLAYERS[p].name}`)[0] };
+  if (b.type === "wall") return { now: `${countOf(c, "wall")} pieces, all the same level`, next: can ? "Every piece at once" : undefined };
   if (d.cheer) return { now: `Cash buildings near it earn ${Math.round(d.cheer[i] * 100)}% more`, next: can ? `${Math.round(d.cheer[j] * 100)}% more` : undefined };
   return { now: d.about };
 }
@@ -124,7 +125,7 @@ function Panel({ g, s, b }: { g: Game; s: Shot; b: Building }) {
       <Act icon={<Arrows />} name="Move" onClick={() => g.move(b.id)} />
     </div>
     {b.type === "training" && b.level > 0 && <div className="cb-men">{PLAYER_IDS.map((p) => { const q = PLAYERS[p], no = whyNotTrain(c, b, p), n = (b.queue ?? []).filter((k) => k.player === p).length; return <button key={p} data-off={no ? "" : undefined} data-aim={p === "sunday" ? "train" : undefined} onClick={() => g.train(b.id, p)}><b>{q.name}</b><small>{no === "locked" ? `Pitch level ${q.level}` : <><Cost p={{ talent: q.cost }} c={c} /> {span(q.secs * 1000)}</>}</small><u>{c.players[p]}{n > 0 && <em> +{n}</em>}</u></button>; })}</div>}
-    {!top && !b.job && f.next && <p className="cb-next"><Up s={14} />{f.next}<span><Clock /> {span(d.secs[b.level] * 1000)}</span></p>}
+    {!top && !b.job && f.next && <p className="cb-next"><Up s={14} />{f.next}{d.secs[b.level] > 0 && <span><Clock /> {span(d.secs[b.level] * 1000)}</span>}</p>}
   </section>;
 }
 function Rubbish({ g, s, id }: { g: Game; s: Shot; id: number }) {

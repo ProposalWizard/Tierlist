@@ -8,7 +8,7 @@ import { lesson, type Lesson } from "../../lib/club/lessons";
 import { FOES, openOf, type Ground } from "../../lib/club/foes";
 import { footpaths, greenery } from "../../lib/club/dress";
 import { carries, score, type Score } from "../../lib/club/raid";
-import { act, advance, boostAt, buildersOf, byId, clashes, nextTime, openLand, spotFor, stadiumLevel, waiting, whyNotPlace, type Action, type Building, type Club, type Happening, type No, type Trip, type Visit } from "../../lib/club/rules";
+import { act, advance, boostAt, buildersOf, byId, clashes, nextTime, openLand, spotFor, stadiumLevel, waiting, wallLevel, whyNotPlace, type Action, type Building, type Club, type Happening, type No, type Trip, type Visit } from "../../lib/club/rules";
 import { asset } from "./asset";
 import { Away as AwayDay } from "./trip";
 import { lookOf } from "./view/set";
@@ -118,6 +118,7 @@ export class Game {
     this.day = new AwayDay(foe, ground, squad, seen ? FOES[foe].kit : KIT, MOST, (n) => {
       if (n.what === "kick") this.sound.play("thump", 0.2, 1 + Math.random() * 0.25); else if (n.what === "shot") this.sound.play("thump", 0.34, 0.55);
       else if (n.what === "thump") { this.view?.hit(String(n.id)); this.sound.play("thump", 0.42, 0.7 + Math.random() * 0.15); this.spill(n.id, take.get(n.id) ?? null, 420); }
+      else if (n.what === "shut" && this.day!.ground.buildings.find((b) => b.id === n.id)?.type === "wall") { this.sound.play("thump", 0.6, 0.55); buzz(8); }
       else if (n.what === "shut") this.shutDown(n.id, take.get(n.id) ?? null);
     }, (s, had) => { this.sound.play("up", 0.55); this.sound.play("cheer", 0.4); buzz(35); this.tell({ lit: { which: ([s.half, s.stadium, s.all] as const).findIndex((w, i) => w && !this.wonBefore[i]), n: ++this.n } }); this.wonBefore = [s.half, s.stadium, s.all]; void had; }, seen && [...seen.log], seen?.end);
     this.wonBefore = [false, false, false]; this.mine = 0; this.thick = null; this.show(); const [x0, y0, x1, y1] = this.day.f.edge, v = this.view!; v.raid(this.day.picture()); v.camera.set({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, zoom: 0.06 }); v.camera.set({ x: x1 - (x1 - x0) * 0.3, y: y1 - (y1 - y0) * 0.3, zoom: 0.3 }, 1500); if (seen) { const [, , sx, sy] = seen.log[0], x = sx / 10, y = sy / 10, all = seen.ground.buildings.map((b) => { const [w, h] = FOOT[b.type]; return { x: b.x + w / 2, y: b.y + h / 2 }; }), near = all.reduce((a, b) => (Math.hypot(b.x - x, b.y - y) < Math.hypot(a.x - x, a.y - y) ? b : a)), mid = { x: all.reduce((n, b) => n + b.x, 0) / all.length, y: all.reduce((n, b) => n + b.y, 0) / all.length }; this.thick = mid; v.camera.set({ x: near.x + (mid.x - near.x) * 0.45, y: near.y + (mid.y - near.y) * 0.45, zoom: 0.32 }, 1500); this.mine = performance.now(); } if (!seen) this.trip("look");
@@ -176,7 +177,7 @@ export class Game {
   collect(id: number) { return this.do({ do: "collect", id }); }
   /** A sign was tapped: its building first, then the rest of its kind close behind. */
   gather(id: number) { const kin = (signs(this.club, this.now(), this.shot.sel).get(id) ?? [id]).filter((k) => k !== id), ok = this.collect(id); if (ok) kin.forEach((k, i) => setTimeout(() => { const b = byId(this.club, k); if (!this.gone && !this.day && b && bubble(this.club, b, this.now())) this.collect(k); }, 70 * (i + 1))); return ok; }
-  upgrade(id: number) { if (this.do({ do: "upgrade", id })) { this.sound.play("tap", 0.5); buzz(10); } }
+  upgrade(id: number) { if (!this.do({ do: "upgrade", id })) return; const b = byId(this.club, id)!; if (b.type !== "wall") { this.sound.play("tap", 0.5); buzz(10); return; } this.sound.play("done", 0.4); buzz(15); for (const k of this.club.buildings.filter((k) => k.type === "wall").sort((p, q) => Math.hypot(p.x - b.x, p.y - b.y) - Math.hypot(q.x - b.x, q.y - b.y)).slice(0, 12)) this.view?.celebrate(String(k.id)); }
   finish(id: number) { if (this.do({ do: "finish", id })) this.sound.play("pop", 0.4); }
   batch(id: number, size: "short" | "long") { if (this.do({ do: "batch", id, size })) this.sound.play("tap", 0.5); }
   train(id: number, player: PlayerId) { if (this.do({ do: "train", id, player })) this.sound.play("tap", 0.5); }
@@ -209,12 +210,22 @@ export class Game {
   move(id: number) { const b = byId(this.club, id); if (!b) return; this.pick(null); this.hold(b.type, b.x, b.y, id); }
   private hold(type: BuildingId, x: number, y: number, of: number | null) {
     const bad = clashes(this.club, type, x, y, of ?? undefined), was = this.shot.placing; if (was && (was.x !== x || was.y !== y)) buzz(4);
-    this.view!.ghost({ kind: type, level: Math.max(1, (of !== null && byId(this.club, of)?.level) || 1), x, y, ok: !bad.length, bad, of: of === null ? undefined : String(of) }); this.tell({ placing: { type, x, y, of, ok: !bad.length, more: boostAt(this.club, type, x, y, of ?? undefined) } });
+    this.view!.ghost({ kind: type, level: type === "wall" ? wallLevel(this.club) : Math.max(1, (of !== null && byId(this.club, of)?.level) || 1), x, y, ok: !bad.length, bad, of: of === null ? undefined : String(of) }); this.tell({ placing: { type, x, y, of, ok: !bad.length, more: boostAt(this.club, type, x, y, of ?? undefined) } });
   }
+  /** Walls are laid by running a finger along: every square it crosses gets a piece, never two only corner to corner. */
+  private laid: XY | null = null;
+  private lay(x: number, y: number) {
+    let { x: i, y: j } = this.shot.placing!; const one = () => { if (clashes(this.club, "wall", i, j).length) return true; const ok = this.do({ do: "place", type: "wall", x: i, y: j }); if (ok) buzz(4); return ok; };
+    let ok = this.laid ? true : one(); if (!this.laid) this.laid = { x: 1, y: 0 }; this.view!.ghost(null);
+    while (ok && (i !== x || j !== y)) { const dx = x - i, dy = y - j; this.laid = Math.abs(dx) >= Math.abs(dy) ? { x: Math.sign(dx), y: 0 } : { x: 0, y: Math.sign(dy) }; i += this.laid.x; j += this.laid.y; ok = one(); }
+    this.tell({ placing: { type: "wall", x: i, y: j, of: null, ok: true, more: 0 } }); if (!ok) this.grab = null;
+  }
+  /** The next piece waits beside the last one. */
+  private onward(way: XY) { const p = this.shot.placing; this.laid = null; if (!p) return; if (whyNotPlace(this.club, "wall")) { this.drop(); return; } const x = p.x + way.x, y = p.y + way.y, at = clashes(this.club, "wall", x, y).length ? spotFor(this.club, "wall", p.x + 0.5, p.y + 0.5) : { x, y }; if (at) this.hold("wall", at.x, at.y, null); else this.drop(); }
   /** The tick. */
   put() {
     const p = this.shot.placing; if (!p) return; if (!p.ok) { this.no(SAY.space); return; }
-    if (this.do(p.of === null ? { do: "place", type: p.type, x: p.x, y: p.y } : { do: "move", id: p.of, x: p.x, y: p.y })) { this.drop(); this.sound.play("thump", 0.6); buzz(15); }
+    if (this.do(p.of === null ? { do: "place", type: p.type, x: p.x, y: p.y } : { do: "move", id: p.of, x: p.x, y: p.y })) { this.sound.play("thump", 0.6); buzz(15); if (p.type === "wall" && p.of === null) this.onward({ x: 1, y: 0 }); else this.drop(); }
   }
   /** The cross. */
   drop() { this.view?.ghost(null); if (this.shot.placing) this.tell({ placing: null }); }
@@ -283,11 +294,11 @@ export class Game {
     if (this.grab) { this.drag = p; this.carry(p); return; }
     const now = performance.now(), dt = Math.max(4, now - this.speed.at) / 1000, k = Math.min(1, dt * 18); this.speed = { x: this.speed.x + ((p.x - was.x) / dt - this.speed.x) * k, y: this.speed.y + ((p.y - was.y) / dt - this.speed.y) * k, at: now }; cam.pan(p.x - was.x, p.y - was.y);
   }
-  private carry(p: XY) { const g = this.shot.placing; if (!g || !this.grab) return; const h = this.view!.pick(p.x, p.y), [w, d] = FOOT[g.type], x = onLand(h.fx - this.grab.dx, w), y = onLand(h.fy - this.grab.dy, d); if (x !== g.x || y !== g.y) this.hold(g.type, x, y, g.of); }
+  private carry(p: XY) { const g = this.shot.placing; if (!g || !this.grab) return; const h = this.view!.pick(p.x, p.y), [w, d] = FOOT[g.type], x = onLand(h.fx - this.grab.dx, w), y = onLand(h.fy - this.grab.dy, d); if (x === g.x && y === g.y) return; if (g.type === "wall" && g.of === null) this.lay(x, y); else this.hold(g.type, x, y, g.of); }
   /** Carrying something to the edge of the screen moves the land along. */
   private edge(dt: number) { const p = this.drag; if (!p || !this.grab) return; const push = (v: number, n: number, a: number, b: number) => Math.max(-1, Math.min(1, v < a ? (a - v) / a : v > n - b ? -(v - n + b) / b : 0)), x = push(p.x, this.canvas.clientWidth, 44, 44), y = push(p.y, this.canvas.clientHeight, 96, 70); if (x || y) { this.view!.camera.pan(x * 420 * dt, y * 420 * dt); this.carry(p); } }
   up(e: PointerEvent, lost = false) {
-    clearTimeout(this.longer); if (!this.touches.delete(e.pointerId) || !this.view || this.touches.size) return; const f = this.from, held = this.grab, poured = this.pour; this.pour = null; this.drag = null; this.from = null; this.grab = null; if (!f || this.pinched || lost) return;
+    clearTimeout(this.longer); if (!this.touches.delete(e.pointerId) || !this.view || this.touches.size) return; const f = this.from, held = this.grab, poured = this.pour; this.pour = null; this.drag = null; this.from = null; this.grab = null; if (this.laid) { this.onward(this.laid); return; } if (!f || this.pinched || lost) return;
     if (this.moved) { if (!held && performance.now() - this.speed.at < 60) this.view.camera.fling(this.speed.x, this.speed.y); return; }
     if (this.day) { if (!poured && this.shot.trip?.phase !== "end") this.sendOn(f); return; }
     if (held) return; const g = this.shot.placing; if (g) { const h = this.view.pick(f.x, f.y), [w, d] = FOOT[g.type], x = onLand(h.fx - w / 2, w), y = onLand(h.fy - d / 2, d), near = clashes(this.club, g.type, x, y, g.of ?? undefined).length ? spotFor(this.club, g.type, h.fx, h.fy) : null, use = near && Math.hypot(near.x - x, near.y - y) < 6 ? near : { x, y }; this.hold(g.type, use.x, use.y, g.of); return; }
