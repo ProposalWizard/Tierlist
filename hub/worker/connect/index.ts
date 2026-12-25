@@ -40,6 +40,11 @@ const lostPage = (env: Env, why: string) => new Response(`<!doctype html><meta c
 async function keysOf(env: Env, app: string): Promise<Record<string, string> | null> { const s = await directory(env).appSealed(app); return s ? unseal<Record<string, string>>(env.HUB_SECRET, `app/${app}`, s) : null; }
 async function enter(env: Env, session: string | null, space: string): Promise<Entry | null> { if (!session || !space) return null; const r = (await directory(env).enter(session, space)) as Reply<Entry | null>; return r.ok ? r.value : null; }
 const accountsOf = async (env: Env, space: string, who: Actor): Promise<T.Account[]> => (got((await spaceOf(env, space).run(who, "accounts.list", {})) as Reply<ResultOf<"accounts.list">>)).accounts;
+/** Profiles never mix. Which of this person's other profiles have that account already? Only profiles they can see are asked, so the answer gives nothing away. */
+async function elsewhere(env: Env, session: string | null, space: string): Promise<(f: Found) => string[]> {
+  const others = ((session && (await directory(env).everywhere(session))) || []).filter((o) => o.space.id !== space), has = await Promise.all(others.slice(0, 20).map(async (o) => ({ name: o.space.name, accounts: await accountsOf(env, o.space.id, o.actor) })));
+  return (f) => has.filter((o) => o.accounts.some((a) => a.platform === f.platform && a.externalId === f.externalId)).map((o) => o.name);
+}
 const sentence = (e: unknown) => { if (e instanceof Plain || (e instanceof Error && e.name === "Oops")) return e.message; console.warn("connect", e instanceof Error ? `${e.name}: ${e.message}` : String(e)); return "The sign-in page didn't answer properly. Try again in a moment."; };
 
 export async function connect(req: Request, env: Env, url: URL, o: { session: string | null; ours: boolean }): Promise<Response> {
@@ -82,7 +87,8 @@ async function back(req: Request, env: Env, url: URL, door: Door, session: strin
     // One sign-in at Facebook shows the Pages and the Instagram accounts. Somebody who is adding can take them all at once.
     const more = account ? [] : all.filter((f) => !f.stop && !asked.includes(f) && !here(f));
     const one = !account ? (more.length ? null : only) : fits.length === 1 ? fits[0]! : only && (here(only) || (isCard(account, only) !== false && !cardFor(have.filter((a) => a.id !== account.id), only))) ? only : null;
-    if (one) return done({ joined: await join(env, e, door, one, { id: (account ?? cardFor(have, one))?.id, groupId: note.group ?? undefined }) });
+    // In another profile already: with several logins in one browser that is easily the wrong one, so a person says so first.
+    if (one && (here(one) || !(await elsewhere(env, session, e.space.id))(one).length)) return done({ joined: await join(env, e, door, one, { id: (account ?? cardFor(have, one))?.id, groupId: note.group ?? undefined }) });
     const id = token(12), kept: Kept = { person: note.person, app: door.app, account: note.account, group: note.group, found: [...asked, ...more] };
     await spaceOf(env, e.space.id).keep(`join:${id}`, seal(env.HUB_SECRET, `${e.space.id}/join/${id}`, kept), Date.now() + 20 * MIN); return done({ choose: id });
   } catch (x) { return done({ why: sentence(x) }); }
@@ -100,8 +106,8 @@ async function keptFor(env: Env, session: string | null, space: string, id: stri
 const GONE = "That list has run out. Connect again from Accounts.";
 async function found(env: Env, url: URL, session: string | null): Promise<Response> {
   const k = await keptFor(env, session, url.searchParams.get("space") ?? "", url.searchParams.get("id") ?? ""); if (!k) return refuse("gone", GONE);
-  const have = await accountsOf(env, k.e.space.id, k.e.actor);
-  return json({ value: { account: k.kept.account, group: k.kept.group, found: k.kept.found.map(({ login: _never, endsAt: _e, ...f }) => ({ ...f, already: have.find((a) => a.platform === f.platform && a.externalId === f.externalId)?.id ?? null })) } });
+  const have = await accountsOf(env, k.e.space.id, k.e.actor), there = await elsewhere(env, session, k.e.space.id);
+  return json({ value: { account: k.kept.account, group: k.kept.group, found: k.kept.found.map((f) => { const { login: _never, endsAt: _e, ...shown } = f; return { ...shown, already: have.find((a) => a.platform === f.platform && a.externalId === f.externalId)?.id ?? null, elsewhere: there(f) }; }) } });
 }
 async function pick(req: Request, env: Env, session: string | null): Promise<Response> {
   // Read with a limit: this comes in before the hub knows who is asking.
