@@ -1,7 +1,7 @@
 /** The upload window: which file goes on which video. Opened from the library, the plan and a video's Review part. */
 import { ArrowLeft, ArrowRight, FileWarning, Film, FolderOpen, Plus, TriangleAlert, Upload as UploadIcon, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as Point } from "react";
-import { isPicture, three } from "../../../../shared/names";
+import { inTurn, isPicture, three, versionsOf } from "../../../../shared/names";
 import { clip } from "../../../../shared/time";
 import type { VideoCard } from "../../../../shared/types";
 import { Button, cx, Dialog, Err, IconButton, Input, KindPick, Wait } from "../../kit";
@@ -12,7 +12,7 @@ import { bytes, many } from "../../lib/words";
 import { pickFiles, useDrop } from "./files";
 import css from "./library.module.css";
 import { PickVideo } from "./PickVideo";
-import { freshOf, inTurn, numbers, rowOf, settled, sortIn, tell, type Row } from "./rows";
+import { freshOf, rowOf, settled, sortIn, tell, type Row } from "./rows";
 
 export function Upload({ onClose, files, video }: { onClose: () => void; /** Files already dropped or picked. */ files?: File[]; /** The video they belong to, when that is known. */ video?: { id: string; code: string; title: string } }) {
   const { id: space } = useSpace(), q = useQ("videos.list", {}), lib = useQ("library.list", {}), videos = useMemo(() => q.data ?? [], [q.data]), known = video?.id ?? null, there = !!q.data, all = useRef(videos); all.current = videos;
@@ -21,7 +21,7 @@ export function Upload({ onClose, files, video }: { onClose: () => void; /** Fil
   // The names are compared with every video there is, so that list comes first.
   const first = useRef(files); useEffect(() => { if (there && first.current) { const f = first.current; first.current = undefined; add(f); } }, [there, add]);
   const over = useDrop(there ? add : null), pick = async () => add(await pickFiles()), set = (id: number, p: Partial<Row>) => setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...p } : r)));
-  const coming = useUploads(), n = numbers(rows, videos, (id) => coming.filter((u) => u.videoId === id).length), get = (id: string | null) => videos.find((v) => v.id === id) ?? null;
+  const coming = useUploads(), get = (id: string | null) => videos.find((v) => v.id === id) ?? null, n = versionsOf(rows, (id) => (get(id)?.latest?.n ?? 0) + coming.filter((u) => u.videoId === id && !u.cut).length);
   const already = (r: Row) => (f: File) => lib.data?.find((x) => x.videoId === r.to && x.urls[0]?.name === f.name && x.urls[0].bytes === f.size)?.n ?? null, about = (r: Row) => tell(r, get(r.to), already(r));
   const open = rows.filter((r) => !settled(r) && !about(r).stop), stuck = rows.filter((r) => about(r).stop), total = rows.reduce((a, r) => a + r.files.length, 0);
   /** Two sets of pictures for one static are one set. */
