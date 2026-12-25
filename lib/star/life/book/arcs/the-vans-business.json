@@ -258,7 +258,7 @@
       "outcomes": [
        {
         "if": "!arc.path=='no'",
-        "text": "Your shirt's still up by the door. It's green, and it's been ironed. There's an envelope pinned to it. It's a written warning, for your attendance.",
+        "text": "There's your shirt, up by the door. It's green, and it's been ironed. There's an envelope pinned to it. It's a written warning, for your attendance.",
         "npc": [
          {
           "slot": "pal",

@@ -51,8 +51,8 @@
   },
   {
    "id": "deleted-it",
-   "title": "Is it though",
-   "text": "You deleted it. You still have a look, when your phone goes at teatime."
+   "title": "It's only your mum",
+   "text": "You deleted it. You still have a look, when your phone goes at teatime. It's only your mum."
   },
   {
    "id": "the-witness",
@@ -316,7 +316,7 @@
        "who": "number",
        "say": [
         "{if told(dont-text)}\"you said dont text you off that one. so ive got a new one\"{/if}",
-        "\"its 10 now. my boss is being good about it\"",
+        "\"its 10 grand now. my boss is being good about it\"",
         "\"saw your mum in the shop. shes looking well. nice fence\""
        ],
        "replies": [

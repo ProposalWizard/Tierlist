@@ -292,7 +292,8 @@
          "id": "up",
          "label": "\"What are you doing up at three?\"",
          "tone": "calm",
-         "goto": "m2"
+         "goto": "m2",
+         "told": "up-at-three"
         },
         {
          "id": "yes",
@@ -895,7 +896,19 @@
          "id": "knee",
          "label": "\"thought it was your knee\"",
          "tone": "confident",
-         "end": "yes"
+         "end": "yes",
+         "requires": [
+          "told(up-at-three)"
+         ]
+        },
+        {
+         "id": "done",
+         "label": "\"what have you done to it\"",
+         "tone": "calm",
+         "end": "yes",
+         "requires": [
+          "!told(up-at-three)"
+         ]
         },
         {
          "id": "bed",

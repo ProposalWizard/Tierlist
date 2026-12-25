@@ -47,7 +47,7 @@
   {
    "id": "the-card",
    "title": "Too much",
-   "text": "They got her something with the money you sent. It's a whistle."
+   "text": "They got her something with the money in your card. It's a whistle."
   }
  ],
  "promises": {},
@@ -177,7 +177,7 @@
       ],
       "no": [
        {
-        "text": "\"No, no. Course,\" he says. He asks the left back. The left back has to go out. You send a card, and you put too much in it.",
+        "text": "\"No, no. Course,\" he says. He asks the left back. The left back has to go out. You get her a card, and you put too much in it.",
         "effects": {
          "moneyWeeks": -1
         },

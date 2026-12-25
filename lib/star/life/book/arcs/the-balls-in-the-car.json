@@ -353,7 +353,7 @@
      ]
     },
     "setup": [
-     "{ring.short}'s been out there since nine with the cling film. He's been round {lad.short}'s car forty times. He's very pleased with the wing mirrors."
+     "{ring.short}'s been out there since nine with the cling film. He's been round {lad.short}'s car that many times, you can't tell what colour it is. He's very pleased with the wing mirrors."
     ],
     "talk": {
      "start": "p1",

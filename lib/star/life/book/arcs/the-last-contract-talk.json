@@ -115,11 +115,11 @@
  "beats": [
   {
    "id": "lc-1-office",
-   "title": "How's your knees?",
+   "title": "Are you warm enough?",
    "n": 1,
    "event": {
     "id": "arc-lc-1-office",
-    "title": "How's your knees?",
+    "title": "Are you warm enough?",
     "category": "club",
     "place": "compound:office",
     "size": "medium",
@@ -141,7 +141,7 @@
       "n1": {
        "who": "manager",
        "say": [
-        "\"How's your knees? Good.\" He's not looked at them. \"The under-18s. Two afternoons. They don't listen to {coach.short}. They might listen to you.\""
+        "\"Are you warm enough? Good.\" He's not looked up. \"The under-18s. Two afternoons. They don't listen to {coach.short}. They might listen to you.\""
        ],
        "replies": [
         {
@@ -228,7 +228,7 @@
       ],
       "more": [
        {
-        "text": "\"No,\" he says. \"No, I know you're not.\" He gives you a bit of paper anyway. It's got your name on it. \"How's your knees, though?\"",
+        "text": "\"No,\" he says. \"No, I know you're not.\" He gives you a bit of paper anyway. It's got your name on it. \"Are you warm enough, though?\"",
         "npc": [
          {
           "slot": "manager",
@@ -270,7 +270,7 @@
      }
     ]
    },
-   "hint": "The gaffer wants you, and he's asking about your knees"
+   "hint": "The gaffer wants you, and he's being nice"
   },
   {
    "id": "lc-2-highlighter",
@@ -509,7 +509,7 @@
       "outcomes": [
        {
         "if": "!sameClub",
-        "text": "It goes a bit quiet, over on the other one. Then a sachet comes over and hits you on the ear. The gaffer eats his dinner. \"How's your knees?\" he says.",
+        "text": "It goes a bit quiet, over on the other one. Then a sachet comes over and hits you on the ear. The gaffer eats his dinner. \"Are you warm enough?\" he says.",
         "effects": {
          "boss": 4,
          "team": 2
@@ -526,7 +526,7 @@
        },
        {
         "if": "arc.dad==1 || arc.told==1",
-        "text": "It goes a bit quiet, over on the other one. {coach.short} shows you how the lid comes off. The gaffer eats his dinner. \"How's your knees?\" he says.",
+        "text": "It goes a bit quiet, over on the other one. {coach.short} shows you how the lid comes off. The gaffer eats his dinner. \"Are you warm enough?\" he says.",
         "effects": {
          "boss": 6,
          "team": 4
@@ -654,7 +654,7 @@
     "variants": [
      {
       "if": "!sameClub",
-      "setupSwap": "New club. Same two tables. Your old gaffer's been on the phone about your knees. There's one seat left on the lads' table, and one on the staff's. {manager.short}'s not looking up. He moves the butter about an inch, towards the empty chair."
+      "setupSwap": "New club. Same two tables. Your old gaffer's rung up, to say you feel the cold. There's one seat left on the lads' table, and one on the staff's. {manager.short}'s not looking up. He moves the butter about an inch, towards the empty chair."
      }
     ]
    },

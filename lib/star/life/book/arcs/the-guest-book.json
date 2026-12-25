@@ -51,7 +51,7 @@
   },
   {
    "id": "the-card",
-   "title": "Thirty-three",
+   "title": "Miles off",
    "text": "{if told(said-offside)}There's been no card since. The old fella in the tie's been out to reception twice, to ask.{/if}{if !told(said-offside)}There's one every year. The old fella in the tie puts it in a drawer. He locks the drawer.{/if}"
   },
   {
@@ -470,7 +470,7 @@
       },
       "outcomes": [
        {
-        "text": "An old fella in a club tie comes out to reception and reads it, stood up. \"Thirty-two,\" he says. He checks behind him. \"It was, you know. Yeah, honestly. It was miles off. Don't tell him.\"",
+        "text": "An old fella in a club tie comes out to reception and reads it, stood up. \"Thirty-two, that is. 'And, it was offside.'\" He checks behind him. \"It was, you know. It was miles off. Don't tell him.\"",
         "npc": [
          {
           "slot": "host",

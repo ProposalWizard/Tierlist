@@ -76,8 +76,8 @@
   },
   {
    "id": "kept-it",
-   "title": "The wrong leg",
-   "text": "He worked it all out for himself, from behind the ice machine. He's got most of it right."
+   "title": "Sideways",
+   "text": "{if arc.path=='yes'}He still comes down the stairs like you. If people ask him, he says it's his hip.{/if}{if !arc.path=='yes'}He worked it all out for himself, from behind the ice machine. He's got most of it right.{/if}"
   }
  ],
  "promises": {},
@@ -388,7 +388,7 @@
   },
   {
    "id": "ylb-2",
-   "title": "Under-nines",
+   "title": "Fourteen of them",
    "stage": "3d",
    "after": {
     "beat": "ylb-1",
@@ -400,7 +400,7 @@
    "n": 2,
    "event": {
     "id": "arc-ylb-2",
-    "title": "Under-nines",
+    "title": "Fourteen of them",
     "category": "squad",
     "place": "compound:gate",
     "size": "small",

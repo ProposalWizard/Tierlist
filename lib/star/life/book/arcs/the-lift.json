@@ -53,8 +53,8 @@
   },
   {
    "id": "the-bus",
-   "title": "The bus",
-   "text": "He's got four of the young lads in that car now, knees up by their ears. You pull up next to them at the lights. They've all seen you."
+   "title": "They've all seen you",
+   "text": "He's got four of the young lads in that car now, knees up by their ears. You pull up next to them at the lights. All four of them look at the radio."
   }
  ],
  "promises": {},
@@ -537,7 +537,7 @@
      {
       "if": "!sameClub",
       "place": "town:street",
-      "setupSwap": "You're only back in town for the day. Your car makes a noise like a duck and stops outside the retail park. There's a small red thing behind you with half an L plate on it. It beeps."
+      "setupSwap": "You've got a new club, but it's the same way home. Your car makes a noise like a duck and stops outside the retail park. There's a small red thing behind you with half an L plate on it. It beeps."
      }
     ],
     "talk": {

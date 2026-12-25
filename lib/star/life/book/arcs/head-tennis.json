@@ -101,7 +101,8 @@
          "id": "no",
          "label": "\"I've got a sore neck.\"",
          "tone": "calm",
-         "end": "no"
+         "end": "no",
+         "told": "sore-neck"
         },
         {
          "id": "quiet",
@@ -127,7 +128,8 @@
          "id": "no",
          "label": "\"I've got a sore neck.\"",
          "tone": "calm",
-         "end": "no"
+         "end": "no",
+         "told": "sore-neck"
         }
        ]
       },
@@ -263,7 +265,23 @@
       ],
       "no": [
        {
+        "if": "told(sore-neck)",
         "text": "He gets the left back instead. Everybody asks how your neck is, all week. You've got to remember which side it was.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -1
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "no"
+         }
+        },
+        "snub": "mate"
+       },
+       {
+        "text": "He gets the left back instead. It's four each when it comes off the goalie's foot, and it goes in your tea. \"That's IN,\" says the goalie.",
         "npc": [
          {
           "slot": "mate",
@@ -322,7 +340,7 @@
     },
     "setup": [
      "The bed's in the middle of the dressing room, and the goalie's on it. The physio's had a look at him. There's nothing wrong with him. He's strapped it up himself, and it's the other leg.",
-     "{if arc.path=='won'}It's still got your name on it, out of last year's pen. He's gone over it so it wouldn't rub off.{/if}{if !arc.path=='won'}It's got {mate.short}'s name on it, all the way up. He's onto the back of the knee.{/if}"
+     "It's last year's strapping. {if arc.path=='won'}It's still got your name on it. He's gone over it so it wouldn't rub off.{/if}{if !arc.path=='won'}It's got {mate.short}'s name on it, all the way up. He's onto the back of the knee.{/if}"
     ],
     "choices": [
      {

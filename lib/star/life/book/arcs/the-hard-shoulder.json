@@ -45,7 +45,7 @@
   {
    "id": "the-minibus",
    "title": "Mother of the bride",
-   "text": "The gaffer's got the thing up in his office. He's hung the sash on it."
+   "text": "It's glass, what they gave him, and it's up in his office. He's hung the sash on it."
   },
   {
    "id": "the-hard-shoulder",
@@ -143,7 +143,7 @@
      "ends": {
       "taxis": [
        {
-        "text": "It's six taxis. You get there at ten to ten, and they're putting the chairs up. His mum's got the thing on her knee. She'd gone up for it. She'd said a few words.",
+        "text": "It's six taxis. You get there at ten to ten, and they're putting the chairs up. There's an old lady sat with a big glass thing on her knee, and it's got his name on. It's his mum. She'd said a few words.",
         "effects": {
          "boss": 2,
          "team": 1,
@@ -164,7 +164,7 @@
       ],
       "minibus": [
        {
-        "text": "It's got a hen party's banner down the side, and there's a sash on every seat. He gets there with a minute to go, and he runs up the steps. He's still got his on. It says MOTHER OF THE BRIDE.",
+        "text": "It's got a hen party's banner down the side, and there's a sash on every seat. You get there and they're reading his name out. He runs up the steps. He's still got his on. It says MOTHER OF THE BRIDE.",
         "effects": {
          "team": 3,
          "boss": 1,
@@ -196,7 +196,7 @@
       ],
       "wait": [
        {
-        "text": "It starts again at ten o'clock, first time. \"I said,\" says the driver. \"It was resting.\" It's very quiet, going home. The gaffer's at the front with the light on, reading his cards.",
+        "text": "It starts again at ten o'clock, first time. \"I said,\" says the driver. \"It was resting.\" It's very quiet, going home. The gaffer's at the front with the light on, reading his cards. His lips are moving.",
         "effects": {
          "boss": -1
         },

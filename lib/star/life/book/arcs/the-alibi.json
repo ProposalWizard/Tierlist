@@ -45,8 +45,8 @@
  "ends": [
   {
    "id": "kept-out-of-it",
-   "title": "At the goalie's",
-   "text": "He's still at the goalie's every Thursday, if anybody asks. The goalie's never met his dad. He's gone off pizza."
+   "title": "Ham and pineapple",
+   "text": "{if arc.mid=='kept'}He's at yours every Thursday, if anybody asks. You can't go out on a Thursday now. She might see you.{/if}{if !arc.mid=='kept'}He's at the goalie's every Thursday, if anybody asks. The goalie's never met his dad. He's gone off pizza.{/if}"
   },
   {
    "id": "the-lie",
@@ -226,7 +226,7 @@
       ],
       "refused": [
        {
-        "text": "\"Brilliant. Cheers. Thanks a lot,\" he says. He's on the phone before you're at the door. He was at the goalie's, it turns out. The goalie hates pineapple as well.",
+        "text": "\"Brilliant. Cheers. Thanks a lot,\" he says. He's on the phone before you're at the door. He was at the goalie's now, it turns out. Till two. They had a pizza. \"What d'you mean, what was ON it?\" he says.",
         "npc": [
          {
           "slot": "mate",

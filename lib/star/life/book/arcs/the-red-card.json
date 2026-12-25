@@ -53,7 +53,7 @@
   },
   {
    "id": "he-went-again",
-   "title": "Twice",
+   "title": "Seconds and tenths",
    "text": "Somebody's put his times up on the gym wall, by the bikes. He's asked if they can do them in seconds and tenths."
   },
   {
@@ -828,7 +828,7 @@
         }
        },
        {
-        "text": "There's only two bikes. You stand there with the towels. {kid.short} gets his phone out, and shows him the song.",
+        "text": "There's only two bikes. You stand there with the towels. {kid.short} gets his phone out. Somebody did a song about his, and he's playing it him.",
         "npc": [
          {
           "slot": "kid",

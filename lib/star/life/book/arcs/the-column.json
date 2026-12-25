@@ -176,7 +176,7 @@
      "ends": {
       "change": [
        {
-        "text": "This week's is two words long. It says, \"Yeah. Good.\" The rest of the page is a photo of you. The gaffer's put it up on his door. He hasn't put a ring round anything.",
+        "text": "\"How was it, then?\" he says. \"Yeah,\" you say. \"Good.\" So that's what goes in. It's two words, and a very big photo of you. The gaffer's put it up on his door. He hasn't put a ring round anything.",
         "effects": {
          "boss": 1
         },
@@ -293,7 +293,7 @@
     },
     "setup": [
      "It's a Monday, and it's {broadsheet.name}. He's ringing about another year.",
-     "{if arc.path=='mine'}\"They LOVE it,\" he says. \"There's a woman got it on a mug. Yeah. Good. It's on a MUG.\"{/if}",
+     "{if arc.path=='mine'}\"They LOVE it,\" he says. \"There's a woman's done it in cross-stitch. Yeah. Good. It took her a MONTH.\"{/if}",
      "{if arc.path=='his'}\"I've done this week's,\" he says. \"I did it yesterday. I didn't want to bother you.\"{/if}",
      "{if arc.path=='out'}\"I've got a golfer doing it now,\" he says. \"He just tells me the weather. I've put overcast four weeks running.\"{/if}"
     ],

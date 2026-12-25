@@ -342,7 +342,7 @@
       "tone": "humble",
       "outcomes": [
        {
-        "text": "Your dad goes over there on the Sunday, with a tape measure. \"It's a kiddie's bed,\" he says. \"I couldn't get my leg in it.\" He rings Roland every day, at his tea time. You get most of it back.",
+        "text": "Your dad goes over there on the Sunday, with a tape measure. There's one flat, for show. \"It's a kiddie's bed,\" he says. \"I couldn't get my leg in it.\" He rings Roland every day, at his tea time. You get most of it back.",
         "effects": {
          "moneyWeeks": 3
         },
