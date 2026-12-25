@@ -1,7 +1,7 @@
 /** Results: the numbers for every live post, read from the platforms or typed in, and what they say. */
 import { canRead } from "../../shared/account";
 import { KINDS, PLATFORM } from "../../shared/lists";
-import { idFromLink } from "../../shared/link";
+import { idFromLink, tubeStill } from "../../shared/link";
 import { sureVideo } from "../../shared/match";
 import { tidyEnd } from "../../shared/page";
 import { AGES, closeUp, DIMS, LENGTHS, scores, spanOf, type Acc, type Look, type ResultRow, type Step } from "../../shared/results";
@@ -196,7 +196,7 @@ export const resultRules = {
     for (const p of a.published) {
       const acc = c.t.accounts.first("lower(name)=lower(?)", p.account); if (!acc) continue; const ext = idFromLink(p.link); if (c.t.published.first("accountId=? AND (link=? OR externalId=?)", acc.id, p.link, ext)) continue;
       const m = p.video ? /^(short|long|static) (\d+)$/.exec(p.video) : null, came = p.video?.startsWith("key ") ? c.db.all<{ value: string }>("SELECT value FROM meta WHERE key=?", `loaded:${p.video.slice(4)}`)[0] : null, v = m ? c.t.videos.first("kind=? AND num=?", m[1]!, Number(m[2])) : came ? c.t.videos.get(JSON.parse(came.value) as string) : null;
-      const row = c.t.published.insert({ id: newId("p"), accountId: acc.id, videoId: v?.id ?? null, versionId: null, targetId: null, source: "hand", externalId: ext, link: p.link, kind: p.kind, title: p.title, caption: null, thumb: null, seconds: null, at: p.at, ...NO_NUMBERS, ...NO_AGES, numbersAt: null, hitAt: null, goneAt: null, by }); added.published++; if (p.views != null) saveNumbers(c, row, { views: p.views });
+      const row = c.t.published.insert({ id: newId("p"), accountId: acc.id, videoId: v?.id ?? null, versionId: null, targetId: null, source: "hand", externalId: ext, link: p.link, kind: p.kind, title: p.title, caption: null, thumb: ext && acc.platform === "youtube" ? tubeStill(ext, p.kind === "short") : null, seconds: null, at: p.at, ...NO_NUMBERS, ...NO_AGES, numbersAt: null, hitAt: null, goneAt: null, by }); added.published++; if (p.views != null) saveNumbers(c, row, { views: p.views });
     }
     c.touch("videos", "swipes", "results", "docs", "accounts", "settings"); return added;
   }),

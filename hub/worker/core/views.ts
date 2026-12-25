@@ -35,7 +35,8 @@ export function videoCards(c: Ctx, vs: T.Video[]): T.VideoCard[] {
   const open = count((l) => `SELECT videoId k, count(*) n FROM notes WHERE videoId IN (${l}) AND doneAt IS NULL AND parentId IS NULL GROUP BY videoId`);
   const script = count((l) => `SELECT videoId k, count(*) n FROM docs WHERE videoId IN (${l}) AND kind='script' AND archivedAt IS NULL AND length(trim(body))>0 GROUP BY videoId`);
   const ex = count((l) => `SELECT videoId k, count(*) n FROM videoSwipes WHERE videoId IN (${l}) GROUP BY videoId`);
-  const pub = new Map(each<{ k: string; n: number; v: number | null; last: number }>(c, ids, (l) => `SELECT videoId k, count(*) n, sum(views) v, max(at) last FROM published WHERE videoId IN (${l}) AND goneAt IS NULL GROUP BY videoId`).map((r) => [r.k, r]));
+  // With no picture of its own, a video that is out shows the one its newest post has: the day in front puts the newest first.
+  const pub = new Map(each<{ k: string; n: number; v: number | null; last: number; pic: string | null }>(c, ids, (l) => `SELECT videoId k, count(*) n, sum(views) v, max(at) last, substr(max(printf('%015d', at) || thumb), 16) pic FROM published WHERE videoId IN (${l}) AND goneAt IS NULL GROUP BY videoId`).map((r) => [r.k, r]));
   const posts = new Map<string, { id: string; state: T.Post["state"]; at: number | null }>();
   for (const p of each<{ id: string; videoId: string; state: T.Post["state"]; at: number | null }>(c, ids, (l) => `SELECT id, videoId, state, at FROM posts WHERE videoId IN (${l}) AND state<>'cancelled' ORDER BY coalesce(at, 0)`)) {
     const was = posts.get(p.videoId), live = (s: string) => s === "draft" || s === "approved" || s === "sending" || s === "failed" || s === "part";
@@ -45,7 +46,7 @@ export function videoCards(c: Ctx, vs: T.Video[]): T.VideoCard[] {
   return vs.map((v) => {
     const l = v.latestVersionId ? vers.get(v.latestVersionId) : null, a = v.approvedVersionId ? vers.get(v.approvedVersionId) : null, p = posts.get(v.id), out = pub.get(v.id);
     return {
-      ...v, poster: urlOf(c, pics.get(v.coverId ?? "")) ?? posterOf(c, l ?? null, pics),
+      ...v, poster: urlOf(c, pics.get(v.coverId ?? "")) ?? posterOf(c, l ?? null, pics) ?? out?.pic ?? null,
       latest: l ? { id: l.id, n: l.n, at: l.at, by: l.by, approved: !!l.approvedAt, seconds: l.seconds } : null, approved: a ? { id: a.id, n: a.n } : null,
       versions: nVer.get(v.id) ?? 0, openNotes: open.get(v.id) ?? 0, hasScript: (script.get(v.id) ?? 0) > 0, examples: ex.get(v.id) ?? 0,
       nextPostAt: p?.at ?? null, postState: p?.state ?? null, postId: p?.id ?? null, views: out?.v ?? null, out: out?.n ?? 0, outAt: out?.last ?? null, working: doing.get(v.id) ?? null,

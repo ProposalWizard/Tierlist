@@ -6,6 +6,7 @@
  * YouTube has lists of the most watched ones too. They are left alone: next to hits only, every ordinary post would look weak.
  */
 import type * as T from "../../../shared/types";
+import { tubeStill } from "../../../shared/link";
 import type { After, Engine } from "../engine";
 import { AGENT, alone } from "../look";
 import { plain } from "../lookup";
@@ -20,7 +21,7 @@ type Post = { externalId: string; link: string; kind: "short" | "long"; title: s
 export function entries(xml: string, kind: Post["kind"]): Post[] {
   return xml.split("<entry>").slice(1, 60).flatMap((x): Post[] => {
     const one = (re: RegExp) => re.exec(x)?.[1] ?? "", id = one(/<yt:videoId>([\w-]{6,20})</), at = Date.parse(one(/<published>([^<]{10,40})</)), title = plain(one(/<title>([^<]*)</), 200), text = one(/<media:description>([^<]*)</).split(/\r?\n/, 200).map((l) => plain(l, 1500)).join("\n").trim().slice(0, 9000), n = (s: string) => (/^\d{1,13}$/.test(s) ? Number(s) : null);
-    return id && title && !Number.isNaN(at) ? [{ externalId: id, link: linkTo(id, kind === "short"), kind, title, caption: text, thumb: `https://i.ytimg.com/vi/${id}/mqdefault.jpg`, at, numbers: { views: n(one(/<media:statistics views="(\d+)"/)), likes: n(one(/<media:starRating count="(\d+)"/)) } }] : [];
+    return id && title && !Number.isNaN(at) ? [{ externalId: id, link: linkTo(id, kind === "short"), kind, title, caption: text, thumb: tubeStill(id, kind === "short"), at, numbers: { views: n(one(/<media:statistics views="(\d+)"/)), likes: n(one(/<media:starRating count="(\d+)"/)) } }] : [];
   });
 }
 export async function openNumbers(e: Engine, a: T.Account, asked = false): Promise<After> {
