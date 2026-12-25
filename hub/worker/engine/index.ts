@@ -1,6 +1,6 @@
 /** The clock. Runs whatever is due, a few at a time, and says when to wake up next. */
 import { one, type Db } from "../core/db";
-import type { Engine, Handler, Job } from "./engine";
+import { CALLS, STEP_CALLS, type Engine, type Handler, type Job } from "./engine";
 import { daily, fileRemove } from "./daily";
 import { hookSend } from "./hooks";
 import { swipeLook } from "./look";
@@ -27,11 +27,14 @@ async function runJob(e: Engine, j: Job) {
     else e.db.run(`UPDATE jobs SET runAt=?, tries=tries+1 WHERE ${mine}`, e.now + BACK[Math.min(j.tries, BACK.length - 1)]!, j.id, j.runAt);
   } finally { e.db.run("UPDATE jobs SET busyUntil=NULL WHERE id=?", j.id); }
 }
-/** Works through what is due for up to `ms`, then hands back, so the clock can never be stuck for long. */
+/**
+ * Works through what is due for up to `ms`, then hands back, so the clock can never be stuck for long. It also hands back when there may not
+ * be room for one more job's calls to other services: the clock is then set for right away, and the next run starts with a clean count.
+ */
 export async function tick(e: Engine, ms = 8 * 60_000): Promise<number> {
-  const stop = Date.now() + ms; let done = 0; const busy = new Set<Promise<void>>();
+  const stop = Date.now() + ms; let done = 0; const busy = new Set<Promise<void>>(); e.calls = 0;
   for (;;) {
-    while (busy.size < AT_ONCE && Date.now() < stop) {
+    while (busy.size < AT_ONCE && Date.now() < stop && e.calls + (busy.size + 1) * STEP_CALLS <= CALLS) {
       const r = one<{ id: string; kind: string; key: string; runAt: number; tries: number; data: string | null }>(e.db, `SELECT id,kind,key,runAt,tries,data FROM jobs WHERE runAt<=? AND (busyUntil IS NULL OR busyUntil<=?) ORDER BY ${ORDER} LIMIT 1`, e.now, e.now); if (!r) break;
       e.db.run("UPDATE jobs SET busyUntil=? WHERE id=?", e.now + HOLD, r.id); done++;
       const p: Promise<void> = runJob(e, { ...r, data: r.data ? (JSON.parse(r.data) as Record<string, unknown>) : null }).finally(() => busy.delete(p)); busy.add(p);
