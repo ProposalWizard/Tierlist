@@ -61,10 +61,10 @@ export function syncApproved(c: Ctx, videoId: string) {
   const a = c.t.versions.first("videoId=? AND approvedAt IS NOT NULL ORDER BY n DESC", videoId), l = c.t.versions.first("videoId=? ORDER BY n DESC", videoId);
   c.db.run("UPDATE videos SET approvedVersionId=?, latestVersionId=?, changedAt=? WHERE id=?", a?.id ?? null, l?.id ?? null, c.now, videoId);
 }
-export function approveVersion(c: Ctx, r: T.Version, how: string) {
+export function approveVersion(c: Ctx, r: T.Version, how: string, quiet = false) {
   if (r.approvedAt) return;
   c.t.versions.patch(r.id, { approvedBy: c.who.personId, approvedAt: c.now, approvedVia: how }); syncApproved(c, r.videoId);
-  const v = c.t.videos.get(r.videoId)!; c.event("version_approved", { videoId: v.id, text: `${label(v)}, version ${r.n}`, data: { versionId: r.id, n: r.n } }); c.touch("videos", "posts");
+  const v = c.t.videos.get(r.videoId)!; if (!quiet) c.event("version_approved", { videoId: v.id, text: `${label(v)}, version ${r.n}`, data: { versionId: r.id, n: r.n } }); c.touch("videos", "posts");
 }
 
 export const fileRules = {
@@ -95,6 +95,20 @@ export const fileRules = {
     const r = c.t.versions.get(a.id); if (!r) throw oops("gone", "That version is gone.");
     approveVersion(c, r, c.who.via === "site" ? "on the site" : `passed on by ${c.who.label}: "${a.said ?? ""}"`);
     return versionViews(c, [c.t.versions.get(a.id)!])[0]!;
+  }),
+  /**
+   * Says yes to many in one go: to exactly the versions a person had in front of them. One that got a newer version since, or is gone,
+   * stays as it is and is named in `kept`. More than three make one line in the activity list, or a chat app would get sixty messages.
+   */
+  "version.approveMany": action(z.object({ ids: z.array(zId).min(1).max(500) }).strict(), { may: "approve", site: true }, (c, a) => {
+    const changed: string[] = [], names: string[] = [], kept: { id: string; name: string; why: string }[] = [], ids = [...new Set(a.ids)];
+    for (const id of ids) {
+      const r = c.t.versions.get(id), v = r && c.t.videos.get(r.videoId); if (!r || !v || v.archivedAt) { kept.push({ id, name: v ? label(v) : "One of them", why: "is gone" }); continue; }
+      if (r.approvedAt) continue; if (v.latestVersionId !== r.id) { kept.push({ id, name: label(v), why: "just got a newer version" }); continue; }
+      approveVersion(c, r, "on the site, with others", ids.length > 3); changed.push(id); names.push(label(v));
+    }
+    if (ids.length > 3 && changed.length) c.event("version_approved", { text: `${changed.length} videos: ${names.slice(0, 5).join(", ")}${names.length > 5 ? ` and ${names.length - 5} more` : ""}`, data: { versionIds: changed } });
+    return { changed, kept };
   }),
   "version.unapprove": action(z.object({ id: zId }).strict(), { may: "approve", site: true }, (c, a) => {
     const r = c.t.versions.get(a.id); if (!r) throw oops("gone", "That version is gone.");
