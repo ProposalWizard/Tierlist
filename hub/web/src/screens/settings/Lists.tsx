@@ -2,7 +2,7 @@
 import { X } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 import type { ChoiceList } from "../../../../shared/lists";
-import { Answer, Button, Dialog, Field, IconButton, Input, Pick, Seg, sure, toast } from "../../kit";
+import { Answer, Button, Dialog, Err, Field, IconButton, Input, Pick, Seg, sure, toast } from "../../kit";
 import { change, useQ, type ResultOf } from "../../lib/hub";
 import { useSpace } from "../../lib/me";
 import { many } from "../../lib/words";
@@ -15,7 +15,7 @@ const uses = (r: Row) => [r.videos && many(r.videos, "video"), r.examples && man
 
 export default function Lists() {
   const [list, setList] = useState<ChoiceList>("hook");
-  return <Part title="Lists" sub="The words you pick from on videos and examples. A new name changes everywhere."><Seg label="Which list" value={list} onValue={setList} options={(["audience", "hook", "series"] as const).map((v) => ({ value: v, label: WORDS[v].all }))} /><One key={list} list={list} /></Part>;
+  return <Part title="Lists" sub="The words you pick from. Tap one to rename it, and it changes everywhere."><div><Seg label="Which list" value={list} onValue={setList} options={(["audience", "hook", "series"] as const).map((v) => ({ value: v, label: WORDS[v].all }))} /></div><One key={list} list={list} /></Part>;
 }
 
 function One({ list }: { list: ChoiceList }) {
@@ -50,7 +50,7 @@ function Word({ of: r, list, rows, grip, onOut }: { of: Row; list: ChoiceList; r
     <>
       {grip}
       {draft === null ? <button ref={btn} type="button" className={css.word} title="Rename it" onClick={() => setDraft(r.value)}><b>{r.value}</b><small>{used || "Not used yet"}</small></button>
-        : <Field label={<span className="sr">New name for {r.value}</span>} error={why} className={css.edit}><Input ref={(el) => { if (el && !el.dataset.on) { el.dataset.on = "1"; el.focus(); el.select(); } }} value={draft} onValue={(v) => { setDraft(v); setWhy(null); }} maxLength={60} bad={!!why} enterKeyHint="done" onBlur={() => void save(true)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void save(); } if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); stop(); } }} /></Field>}
+        : <div className={css.edit}><Input aria-label={`New name for ${r.value}`} ref={(el) => { if (el && !el.dataset.on) { el.dataset.on = "1"; el.focus(); el.select(); } }} value={draft} onValue={(v) => { setDraft(v); setWhy(null); }} maxLength={60} bad={!!why} enterKeyHint="done" onBlur={() => void save(true)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void save(); } if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); stop(); } }} />{why && <Err>{why}</Err>}</div>}
       <IconButton icon={X} label={`Take "${r.value}" off the list`} onClick={onOut} />
     </>
   );

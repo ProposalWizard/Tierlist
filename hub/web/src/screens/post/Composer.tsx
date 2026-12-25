@@ -2,8 +2,8 @@
 import { ChevronDown, Pencil, Trash2, TriangleAlert } from "lucide-react";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "wouter";
-import { checkTarget, stops, type Problem } from "../../../../shared/checks";
-import { KIND_NAMES, PLATFORM, type Kind } from "../../../../shared/lists";
+import { A_KIND, checkTarget, stops, type Problem } from "../../../../shared/checks";
+import { PLATFORM, type Kind } from "../../../../shared/lists";
 import { fullOptions, takes, usualOf } from "../../../../shared/post";
 import type { PostOptions, PostView } from "../../../../shared/types";
 import { clean, fitWords, type Words } from "../../../../shared/words";
@@ -18,7 +18,7 @@ import { putPost, saveWords, usePostAct } from "./acts";
 import { Cover } from "./Cover";
 import css from "./post.module.css";
 import { Preview } from "./Preview";
-import { andList, canSayYes, howSaid, ready, toAccounts } from "./say";
+import { andList, canSayYes, howSaid, low, ready, toAccounts } from "./say";
 import { useSlots } from "./times";
 import { rawOf, useChosen, useNow, useTyping, wordsOf, type Raw } from "./typing";
 import { When, type Time } from "./When";
@@ -48,7 +48,7 @@ function Ready({ data, draft, onSent, onClose, saved, accounts, groups }: { data
   const start = draft ? draft.targets.filter((t) => t.state !== "cancelled").map((t) => t.accountId) : planned.filter((a) => !was.has(a.id) || twice.includes(a.id)).map((a) => a.id);
   const plan = useAct("video.update", { first: (see, a) => see("video.get", (old) => (old.video.id !== a.id ? old : { ...old, video: { ...old.video, ...("planAccounts" in a ? { planAccounts: a.planAccounts ?? null } : {}), ...("planDate" in a ? { planDate: a.planDate ?? null, planTime: a.planTime ?? null } : {}) } })) }), swap = usePostAct(space.id, "post.accounts");
   const [on, setOn, onSettled] = useChosen(start, (ids) => (draft ? swap.run({ id: draft.id, accountIds: ids }) : plan.run({ id: v.id, planAccounts: ids })));
-  const again = (a: Acc) => { const w = was.get(a.id)!; return sure({ title: `Post it to ${a.name} again?`, text: w.soon ? `This video is already set to go there, ${when.at(w.at)}.` : `This video went there on ${when.date(when.dayOf(w.at))}.`, yes: "Post it again" }); };
+  const again = (a: Acc) => { const w = was.get(a.id)!; return sure({ title: `Post it to ${a.name} again?`, text: w.soon ? `This video is already set to go there, ${low(when.at(w.at))}.` : `This video went there on ${when.date(when.dayOf(w.at))}.`, yes: "Post it again" }); };
   const tick = async (a: Acc, to: boolean) => { if (to && was.has(a.id) && !twice.includes(a.id)) { if (!(await again(a))) return; setTwice((t) => [...t, a.id]); } setOn(to ? [...on, a.id] : on.filter((x) => x !== a.id)); if (!to && open === a.id) setOpen(null); };
   const takeOut = (ids: string[]) => setOn(on.filter((x) => !ids.includes(x)));
 
@@ -66,10 +66,11 @@ function Ready({ data, draft, onSent, onClose, saved, accounts, groups }: { data
   const setOption = (r: Row, k: string, value: unknown) => void (r.targetId ? theirs.run({ targetId: r.targetId, options: { [k]: value } }) : own.run({ videoId: v.id, accounts: [{ accountId: r.a.id, options: { [k]: value } }] }));
   const usualBack = (r: Row) => { typing.forget(r.a.id); void (r.targetId ? theirs.run({ targetId: r.targetId, reset: true }) : own.run({ videoId: v.id, accounts: [{ accountId: r.a.id, words: null }] })); };
 
-  /* ---- when */
+  /* ---- when. While another post of this video has a time, the plan's day belongs to that one: this one keeps its own here. */
   const pickedAccs = useMemo(() => accounts.filter((a) => on.includes(a.id)), [accounts, on.join()]), slots = useSlots(pickedAccs, v.kind, { n: 3, skip: draft?.id }), day = !draft && v.planDate && v.planDate >= when.today && !v.planTime ? v.planDate : undefined, thatDay = useSlots(pickedAccs, v.kind, { n: 1, from: day, skip: draft?.id })[0];
-  const kept: Time | null = draft ? (draft.at != null ? { day: when.dayOf(draft.at), clock: when.clock(draft.at) } : null) : v.planDate && v.planTime ? { day: v.planDate, clock: v.planTime } : null, usable = kept && (touched || when.moment(kept.day!, kept.clock!) > clock) ? kept : null;
-  const move = usePostAct(space.id, "post.move"), [chosen, choose, timeSettled] = useChosen<Time | null>(usable, (t) => (!t?.day || !t.clock ? Promise.resolve() : draft ? move.run({ id: draft.id, day: t.day, time: t.clock }) : plan.run({ id: v.id, planDate: t.day, planTime: t.clock })));
+  const kept: Time | null = draft ? (draft.at != null ? { day: when.dayOf(draft.at), clock: when.clock(draft.at) } : null) : v.planDate && v.planTime ? { day: v.planDate, clock: v.planTime } : null, usable = kept && (touched || (draft && !space.may.approve) || when.moment(kept.day!, kept.clock!) > clock) ? kept : null, missed = draft?.at != null && draft.at <= clock && !touched;
+  const booked = !draft && data.posts.some((p) => p.at != null && (p.state === "draft" || p.state === "approved" || p.state === "sending")), [mine, setMine] = useState<Time | null>(null);
+  const move = usePostAct(space.id, "post.move"), [chosen, choose, timeSettled] = useChosen<Time | null>(booked ? mine : usable, (t) => { if (booked) setMine(t); return !t?.day || !t.clock || booked ? Promise.resolve() : draft ? move.run({ id: draft.id, day: t.day, time: t.clock }) : plan.run({ id: v.id, planDate: t.day, planTime: t.clock }); });
   const hint: Time = day ? { day, clock: thatDay?.day === day ? thatDay.clock : "18:00" } : slots[0] ? { day: slots[0].day, clock: slots[0].clock } : { day: null, clock: null }, time: Time = { ...(chosen ?? hint), now };
   const setTime = (t: Time) => { setNow(!!t.now); if (t.now) return; setTouched(true); if (t.day !== chosen?.day || t.clock !== chosen?.clock) choose({ day: t.day, clock: t.clock }); };
   const at = !now && time.day && time.clock ? when.moment(time.day, time.clock) : null, gone = at != null && at < clock - 60_000;
@@ -79,31 +80,35 @@ function Ready({ data, draft, onSent, onClose, saved, accounts, groups }: { data
   const show = (id: string, field: string) => { setOpen(id); setTimeout(() => { const el = document.querySelector<HTMLElement>(`[data-acc="${id}"] [data-field="${field}"]`); el?.scrollIntoView({ block: "center" }); el?.focus({ preventScroll: true }); }, 30); };
   if (!version) fixes.push({ key: "video", text: "There is no finished video yet.", ways: [{ label: "Upload it", go: () => setWin("upload") }] });
   else if (!version.urls.length) fixes.push({ key: "file", text: `The file of version ${version.n} is missing.`, ways: [{ label: "Upload it again", go: () => setWin("upload") }] });
-  if (!picked.length) fixes.push({ key: "none", text: "Pick at least one account.", ways: [] });
   const off = picked.filter((r) => !ready(r.a)); if (off.length) fixes.push({ key: "off", text: <><b>{andList(off.map((r) => r.a.name))}</b> {off.length > 1 ? "aren't" : "isn't"} connected.</>, ways: [{ label: "Connect", href: "/accounts" }, out(off.map((r) => r.a.id))] });
   const dup = picked.filter((r) => r.was && !twice.includes(r.a.id) && !draft?.repeatOk); if (dup.length) fixes.push({ key: "dup", text: <><b>{andList(dup.map((r) => r.a.name))}</b> {dup.length > 1 ? "already have" : "already has"} this video{dup.some((r) => r.was!.soon) ? " or a time for it" : ""}.</>, ways: [out(dup.map((r) => r.a.id)), { label: "Post it again", go: () => setTwice((t) => [...t, ...dup.map((r) => r.a.id)]) }] });
   for (const r of picked) for (const p of stops(r.problems)) if (p.where !== "account" || ready(r.a)) fixes.push({ key: r.a.id + p.text, text: p.text, ways: [p.where === "account" || p.where === "video" ? out([r.a.id]) : { label: "Fix it", go: () => show(r.a.id, p.where) }] });
-  if (gone) fixes.push({ key: "time", text: "That time has gone by.", ways: slots[0] ? [{ label: `Use ${when.day(slots[0].day)} ${slots[0].clock}`, go: () => setTime({ day: slots[0]!.day, clock: slots[0]!.clock }) }] : [] }); else if (!now && at == null) fixes.push({ key: "when", text: "Pick a day and a time.", ways: [] });
+  // With no account there is no good time to offer yet either: one thing at a time.
+  const none = !!version && !picked.length;
+  if (none) { /* the button says it */ } else if (gone) fixes.push({ key: "time", text: "That time has gone by.", ways: slots[0] ? [{ label: `Use ${when.day(slots[0].day)} ${slots[0].clock}`, go: () => setTime({ day: slots[0]!.day, clock: slots[0]!.clock }) }] : [] }); else if (!now && at == null) fixes.push({ key: "when", text: "Pick a day and a time.", ways: [] });
 
   /* ---- the button */
   const make = usePostAct(space.id, "post.send"), prep = usePostAct(space.id, "post.prepare"), yes = usePostAct(space.id, "post.approve"), busy = make.busy || prep.busy || yes.busy, [wait, setWait] = useState(false);
   const says = now ? "now" : at != null ? `${when.day(time.day!)}, ${time.clock}` : "", names = picked.map((r) => r.a), hands = names.filter((a) => a.how === "hand");
   const go = async () => {
+    if (none) { document.querySelector<HTMLElement>("[data-acc] input")?.focus(); return; }
     if (fixes.length) { wrongAt.current?.scrollIntoView({ block: "center" }); wrongAt.current?.querySelector<HTMLElement>("button, a")?.focus({ preventScroll: true }); return; }
     setWait(true); const ok = await typing.flush(); await onSettled(); await timeSettled(); setWait(false); if (!ok) return;
     const t = now ? { now: true as const } : { day: time.day!, time: time.clock! }, rep = twice.some((id) => on.includes(id)) || undefined, whole = { videoId: v.id, versionId: version!.id, ...t, accounts: on.map((accountId) => ({ accountId })), repeatOk: rep };
     const r = !space.may.approve ? await prep.run(whole) : draft ? await yes.run({ id: draft.id, repeatOk: rep, ...t }) : await make.run(whole);
-    if (r) { toast(!space.may.approve ? `Sent. ${waits} can say yes.` : now ? "Going out now" : `Scheduled for ${says}`); setTwice([]); setNow(false); onSent(); scrollTo({ top: 0 }); }
+    if (r) { toast(!space.may.approve ? `Sent. ${waits} can say yes.` : now ? "Going out now" : `Scheduled for ${low(says)}`); setTwice([]); setNow(false); onSent(); scrollTo({ top: 0 }); }
   };
   const drop = useAct("post.cancel", { says: "Thrown away. The words are kept.", done: onSent });
 
   const wordsJob = `Write the words for this video: a title, a caption and hashtags to use everywhere, then a version for each of these accounts that fits its own platform: ${names.map((a) => `${a.name} (${PLATFORM[a.platform].name})`).join(", ") || "the usual ones"}. Read the script and our rulebook for each platform first.`;
+  // It had its yes, and then somebody changed it: say who and what, not who made it first.
+  const back = draft && data.events.find((e) => e.kind === "post_back" && e.postId === draft.id);
   const others = data.versions.filter((x) => x.id !== version?.id), pickVersion = usePostAct(space.id, "post.version");
   const helper = !space.may.approve, cant = accounts.filter((a) => !fits(a)), momentRow = typeof win === "object" ? rows.find((r) => r.a.id === win.moment) : undefined;
   return (
     <div className={css.tab}>
       <div className={css.left}>
-        {draft && <p className={css.from}><span><b>{draft.label ?? people.name(draft.by)}</b> got this ready {when.ago(draft.madeAt)}.{draft.note && <> “{draft.note}”</>}</span><Button bare small danger icon={Trash2} busy={drop.busy} onClick={() => void sure({ title: "Throw this post away?", text: "Nothing goes out. The words are kept with the video.", yes: "Throw it away", danger: true }).then((y) => { if (y) void drop.run({ id: draft.id }); })}>Throw it away</Button></p>}
+        {draft && <p className={css.from}><span>{back ? <><b>{back.label ?? people.name(back.by)}</b>, {when.ago(back.at)}: {back.text?.split(": ").at(-1)}.</> : <><b>{draft.label ?? people.name(draft.by)}</b> got this ready {when.ago(draft.madeAt)}.{draft.note && <> “{draft.note}”</>}</>}</span><Button bare small danger icon={Trash2} busy={drop.busy} onClick={() => void sure({ title: "Throw this post away?", text: "Nothing goes out. The words are kept with the video.", yes: "Throw it away", danger: true }).then((y) => { if (y) void drop.run({ id: draft.id }); })}>Throw it away</Button></p>}
         <section className={css.words1}>
           <div className={css.sec}><h2>Words</h2><span className="dim s" role="status">{{ "": "", saving: "Saving", saved: "Saved", waiting: "Waiting for a connection" }[typing.state]}</span><ForClaude small kind="words" video={v} job={wordsJob}>Write the words</ForClaude></div>
           <Box label="Title" problems={[]}>{(id) => <Input id={id} value={baseRaw.title} maxLength={600} placeholder={v.title} onValue={(x) => typing.type("", "title", x)} onBlur={() => typing.leave("")} />}</Box>
@@ -127,26 +132,27 @@ function Ready({ data, draft, onSent, onClose, saved, accounts, groups }: { data
               </div>
             );
           })}
-          {cant.length > 0 && <p className="dim s">Can't take a {KIND_NAMES[v.kind].toLowerCase()} from the hub: {andList(cant.map((a) => a.name))}.</p>}
+          {cant.length > 0 && <p className="dim s">Can't take {A_KIND[v.kind]} from the hub: {andList(cant.map((a) => a.name))}.</p>}
         </section>
       </div>
       <aside className={css.side} aria-label="When and send">
         <div className={css.file}>
-          {v.kind === "static" ? <span className={css.pic}><Thumb src={v.poster} title={v.title} kind={v.kind} words={false} /></span> : <button type="button" className={css.pic} aria-label="Change the cover" onClick={() => setWin("cover")}><Thumb src={v.poster} title={v.title} kind={v.kind} words={false} /></button>}
+          {v.kind === "static" ? <span className={css.pic} data-kind={v.kind}><Thumb src={v.poster} title={v.title} kind={v.kind} words={false} /></span> : <button type="button" className={css.pic} data-kind={v.kind} aria-label="Change the cover" onClick={() => setWin("cover")}><Thumb src={v.poster} title={v.title} kind={v.kind} words={false} /></button>}
           <div>
             {version ? (others.length ? <Menu items={data.versions.map((x) => ({ label: `Version ${x.n}`, note: [x.approved ? "Approved" : "Not approved yet", x.note].filter(Boolean).join(". "), on: x.id === version.id, onPick: () => (draft ? void pickVersion.run({ id: draft.id, versionId: x.id }) : setVerId(x.id)) }))} button={(p) => <button type="button" className={css.ver} {...p}>Version {version.n}<ChevronDown aria-hidden /></button>} /> : <b>Version {version.n}</b>) : <b>No video yet</b>}
             <span className="dim s">{!version ? "Upload it to post it" : version.approved ? "Approved" : helper ? "Not approved yet" : "Not approved yet. Scheduling it approves it too."}</span>
             {v.kind !== "static" && <Button text small className={css.link} onClick={() => setWin("cover")}>Change the cover</Button>}
           </div>
         </div>
+        {missed && !gone && !now && <p className={css.warn}>It missed its time, {low(when.at(draft.at!))}. This is the next good one.</p>}
         <When value={time} onValue={setTime} slots={slots} bad={gone} />
         {fixes.length > 0 && <ul className={css.fixes} ref={wrongAt}>{fixes.map((f) => <li key={f.key}><TriangleAlert aria-hidden /><div><p>{f.text}</p>{f.ways.length > 0 && <div className="row">{f.ways.map((w) => (w.href ? <ButtonLink key={w.label} small href={w.href}>{w.label}</ButtonLink> : <Button key={w.label} small onClick={w.go}>{w.label}</Button>))}</div>}</div></li>)}</ul>}
         <div className={css.do}>
           {draft && helper ? <p className="dim">Waiting for a yes from {waits}.</p>
-            : <Button go={!fixes.length} busy={busy || wait} onClick={() => void go()} className={css.send}>{fixes.length ? `${many(fixes.length, "thing")} to fix first` : <span className={css.two}><b>{helper ? "Send for a yes" : now ? `Post to ${toAccounts(names)} now` : `Schedule to ${toAccounts(names)}`}</b>{!now && says && <small>{says}</small>}</span>}</Button>}
+            : <Button go={!fixes.length && !none} busy={busy || wait} onClick={() => void go()} className={css.send}>{none ? "Pick an account first" : fixes.length ? `${many(fixes.length, "thing")} to fix first` : <span className={css.two}><b>{helper ? "Send for a yes" : now ? `Post to ${toAccounts(names)} now` : `Schedule to ${toAccounts(names)}`}</b>{!now && says && <small>{says}</small>}</span>}</Button>}
           {onClose && <Button bare small onClick={onClose}>Not now</Button>}
         </div>
-        {!fixes.length && (helper && !draft ? <p className="dim s">{waits} says yes, then it goes out.</p> : hands.length > 0 && <p className="dim s">{andList(hands.map((a) => a.name))} {hands.length > 1 ? "are" : "is"} by hand. The hub tells you {now ? "right away" : `at ${time.clock}`}.</p>)}
+        {!fixes.length && !none && (helper && !draft ? <p className="dim s">{waits} says yes, then it goes out.</p> : hands.length > 0 && <p className="dim s">{andList(hands.map((a) => a.name))} {hands.length > 1 ? "are" : "is"} by hand. The hub tells you {now ? "right away" : `at ${time.clock}`}.</p>)}
       </aside>
       {win === "cover" && <Cover video={v} src={v.kind !== "static" ? version?.urls[0]?.url ?? null : null} platforms={names.map((a) => a.platform)} onClose={() => setWin("")} />}
       {momentRow && <Cover video={v} src={version?.urls[0]?.url ?? null} platforms={[momentRow.a.platform]} at={momentRow.options?.coverAt} onMoment={(s) => setOption(momentRow, "coverAt", s)} onClose={() => setWin("")} />}
@@ -161,7 +167,7 @@ function AccountRow({ row: r, kind, open, onOpen, onTick, editor }: { row: Row; 
     <li className={css.acc} data-acc={r.a.id}>
       <div className={css.head}>
         <Check checked={r.on} onChecked={onTick} className={css.tick}><span className={css.name}><PlatformMark platform={r.a.platform} /><b>{r.a.name}</b></span></Check>
-        {r.was ? <span className="dim s">{r.was.soon ? `Set for ${when.at(r.was.at)}` : `Has it since ${when.date(when.dayOf(r.was.at))}`}</span> : !ready(r.a) ? <Link href="/accounts" className={cx("s", css[how.tone])}>{how.word}</Link> : <span className={cx("s", css[how.tone] ?? "dim")}>{how.word}</span>}
+        {r.was ? <span className="dim s">{r.was.soon ? `Set for ${low(when.at(r.was.at))}` : `Has it since ${when.date(when.dayOf(r.was.at))}`}</span> : !ready(r.a) ? <Link href="/accounts" className={cx("s", css[how.tone])}>{how.word}</Link> : <span className={cx("s", css[how.tone] ?? "dim")}>{how.word}</span>}
       </div>
       {r.on && (open ? <>{editor}<Button small className={css.done} onClick={() => onOpen(false)}>Done</Button></> : <button type="button" className={css.peek} onClick={() => onOpen(true)} aria-label={`Change the words for ${r.a.name}`}><Shown platform={r.a.platform} kind={kind} words={r.words} /><Pencil aria-hidden /></button>)}
       {r.on && !open && loud.map((p) => <p key={p.text} className={p.level === "stop" ? css.stopline : css.warnline}>{p.text}</p>)}

@@ -1,0 +1,22 @@
+.group { margin-bottom: 26px; }
+.group h2 { display: flex; gap: 8px; align-items: baseline; font-size: 17px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.group h2 i { font: 500 15px/1 var(--body); color: var(--dim); }
+.row { display: grid; grid-template-columns: minmax(170px, 1.1fr) 62px minmax(120px, 1.5fr) 116px 132px 44px; gap: 14px; align-items: center; min-height: 62px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.who { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: center; }
+.who > div { min-width: 0; display: grid; justify-items: start; }
+.name { font-weight: 600; text-align: left; overflow-wrap: anywhere; line-height: 1.3; min-height: 26px; }
+@media (hover: hover) { .name:hover { text-decoration: underline; text-underline-offset: 3px; } }
+.under { display: flex; gap: 10px; max-width: 100%; font-size: 14px; color: var(--dim); }
+.under > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.few { display: none; white-space: nowrap; }
+.dot { width: 22px; height: 22px; border-radius: 50%; background: var(--soft2); }
+.many { font-variant-numeric: tabular-nums; }
+.idea { font-size: 15px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.bad { color: var(--bad); }
+
+@media (max-width: 860px) {
+  .row { grid-template: "who who more" auto "idea idea idea" auto "state person person" auto / 1fr 1fr 44px; gap: 8px 10px; padding: 14px 0; }
+  .who { grid-area: who; } .idea { grid-area: idea; -webkit-line-clamp: 4; font-size: 16px; } .idea:empty { display: none; } .state { grid-area: state; } .person { grid-area: person; } .more { grid-area: more; align-self: start; }
+  .many { display: none; }
+  .few { display: inline; }
+}
