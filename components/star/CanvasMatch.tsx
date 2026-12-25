@@ -90,6 +90,7 @@ import { hookCheck, subComesOnNow, SUB_OFF_ENERGY, SUB_TIRED_FROM, HOOK_LEGS_FLO
 import { replacementFor, subWords, tiredWarning, type SubBoardInfo } from "@/lib/star/subBoard";
 import SubBoard from "./SubBoard";
 import SecondLegLine from "./SecondLegLine";
+import { drawPullHint } from "@/lib/star/pullHint";
 import { firstLegOf, aggregateWords, firstLegScore } from "@/lib/star/secondLeg";
 import { firstHalfStats, managerHalfTimeLine } from "@/lib/star/halfTime";
 import type { ChanceEntry, ChanceOutcome } from "@/lib/star/chanceLog";
@@ -114,7 +115,7 @@ const RECEIVE_LEAD_M = 0.45;
 
 /** A new career's first three chances: one thing to learn in each, while aiming and on the strike screen. */
 const COACH_LINES: { aim: string; strike: string }[] = [
-  { aim: "Drag back from the ball to aim and control your power, then let go", strike: "Tap the part of the ball you want to kick" },
+  { aim: "Pull back from the ball, then let go", strike: "Tap the part of the ball you want to kick" },
   { aim: "Pull further back to hit it harder", strike: "Tap low on the ball to lift it, high to keep it down" },
   { aim: "You can pass too: aim at a team-mate", strike: "Tap one side of the ball to bend it" },
 ];
@@ -2175,6 +2176,9 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   const [headerCoachDone, setHeaderCoachDone] = useState(() => {
     try { return localStorage.getItem("star-first-header-coached") === "1"; } catch { return true; }
   });
+  /** M2: the arrow showing the pull, on that one chance only (lib/star/pullHint.ts). */
+  const pullHintRef = useRef(false);
+  pullHintRef.current = coachFirstChance;
   const coachFirstHeader = !!career?.unlocks?.story && isHeaderNow && !headerCoachDone && !coachFirstChance;
   useEffect(() => {
     if (coachFirstHeader && phase === "flight") {
@@ -6127,6 +6131,10 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         // Your aim, locked while you wait to tap (the strike screen).
         if (lv.armed) drawAimArrow(lv.armed.dir.x, lv.armed.dir.y, lv.armed.power);
       }
+    }
+    if (pullHintRef.current && phaseRef.current === "aim" && !draggingRef.current && !leadRef.current && !isAirKind(sc.kind) && !autoKickOf(sc)) {
+      const b = toPx(sc.ball.x, sc.ball.y), g = toPx(CX, 0);
+      drawPullHint(ctx, { x: b.px, y: b.py }, { x: g.px, y: g.py }, W, H);
     }
     if (phaseRef.current === "aim" && draggingRef.current && dragRef.current) {
       const d = dragRef.current;
@@ -11650,8 +11658,9 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
             {phase === "aim" ? "A header! Watch him go up for the cross" : "A header! Tap the ball before the ring runs out. Its left side sends it right"}
           </div>
         )}
-        {coachLines && (phase === "aim" || phase === "contact") && !(isAirKind(scenarioRef.current.kind) && airControlMode() !== "screen") && (
-          <div data-first-chance-coach className={`pointer-events-none absolute z-40 ${phase === "aim" ? "inset-x-3 bottom-[64px]" : "left-3 right-14 top-[40%]"} rounded-xl px-3 py-2 text-center text-[13px] font-black leading-snug text-white`}
+        {/* M2: not while the build-up plays, when you cannot aim yet (a header has no aiming, so its line stays). */}
+        {coachLines && ((phase === "aim" && (!leadInOn || isAirKind(scenarioRef.current.kind))) || phase === "contact") && !(isAirKind(scenarioRef.current.kind) && airControlMode() !== "screen") && (
+          <div data-first-chance-coach className={`pointer-events-none absolute z-40 ${phase === "aim" ? "inset-x-3 bottom-3 text-[16px]" : "left-3 right-14 top-[40%] text-[13px]"} rounded-xl px-3 py-2.5 text-center font-black leading-snug text-white`}
             style={{ background: "rgba(5,8,15,.82)", boxShadow: "inset 0 0 0 2px #fde047, 0 8px 20px -8px rgba(0,0,0,.9)" }}>
             {/* A header or volley has no arrow to drag (airTap.ts): say what happens instead. */}
             {isAirKind(scenarioRef.current.kind) && airTapOn()
