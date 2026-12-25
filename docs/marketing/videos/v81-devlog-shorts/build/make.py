@@ -98,7 +98,8 @@ def main():
         for j, t in enumerate(sec): im.paste(Image.fromarray(frame(sc, T, cfg, min(t, T.total - .04))).resize((190, 338), Image.LANCZOS), (j % 10 * 192, j // 10 * 342)); ImageDraw.Draw(im).text((j % 10 * 192 + 5, j // 10 * 342 + 4), str(t), fill=(255, 255, 0))
         os.makedirs(REC + "/check", exist_ok=True); im.save(f"{REC}/check/{s}-sheet.jpg", quality=88); print(f"{REC}/check/{s}-sheet.jpg"); return
     keep_times(s, T, sc); kit.write()   # teleprompter, upload words and script.md follow the day and the new timing
-    wav = f"{TMP}/{s}.wav"; mix_sound(sc, T, wav); dst = f"{REC}/v81-{s} - {cfg['title']} - {VERSION}.mp4"
+    wav = f"{TMP}/{s}.wav"; mix_sound(sc, T, wav); ver = VERSION if all(r["voice"] == "guide" for r in rows) else next(f"v{n}" for n in range(2, 99) if not os.path.exists(f"{REC}/v81-{s} - {cfg['title']} - v{n}.mp4"))   # his voice never writes over the guide version
+    dst = f"{REC}/v81-{s} - {cfg['title']} - {ver}.mp4"
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", wav, "-c:v", "libx264", "-profile:v", "high", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
                           "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-threads", "3", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-t", f"{N / FPS:.4f}", "-movflags", "+faststart", dst], stdin=subprocess.PIPE)
     for i in range(N):
