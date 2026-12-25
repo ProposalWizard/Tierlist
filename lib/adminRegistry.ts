@@ -126,6 +126,10 @@ export const ADMIN_PAGES: AdminPage[] = [
   P("/admin/football", "Tic Tac Toe data", "Wikidata data behind Tic Tac Toe", "site", "site", "Harry", "live", "shared", "admin"),
   P("/squad-builder", "Dream XI builder", "Pick a formation and drag players into a dream XI", "old", "old", "Harry", "old", "none", "team"),
   P("/gaffers", "Gaffers", "The football card battler: collect stickers, pick eight, three-minute matches", "site", "site", "Leo", "live", "browser", "team"),
+  // Harry, 25 Dec 2026: on the site for the team only (home page, Team only row) until he opens them.
+  P("/unsaveable", "Unsaveable", "The daily rare-answer game: name a player who fits both labels, the rarer the better goal", "site", "site", "Harry", "live", "browser", "team"),
+  P("/read-the-game", "Read the Game", "The daily football IQ test: five real match moments, one question each", "site", "site", "Harry", "live", "browser", "team"),
+  P("/mind-the-window", "Mind the Window", "Kick a ball into things: a back garden and a rainy street, 18 levels, three stars each", "site", "site", "Harry", "live", "browser", "team"),
   P("/mb", "Moss & Bramble", "Two-player run-and-jump game, online with a friend: eight places, three hidden seeds in each", "site", "site", "Leo", "live", "browser", "team"),
   P("/admin/new-look", "New look", "Try the new site look on your own device (Light or Dark); nobody else sees it", "site", "site", "Leo", "live", "browser", "admin"),
   P("/admin/site-content", "Site content", "Tierlists, votes, blind rankings, daily games, objectives, cards, feedback", "tierlists", "tierlists", "Harry", "live", "shared", "admin"),
@@ -335,7 +339,7 @@ export function relatedFor(path: string): { label: string; pages: AdminPage[] } 
  * other page is a TOOL. First sort by Claude, for Harry to correct.
  */
 export const TEST_PAGES = new Set<string>([
-  "/gaffers", "/mb",
+  "/gaffers", "/mb", "/unsaveable", "/read-the-game", "/mind-the-window",
   "/star-aerials-dev", "/star-goal-clips-dev", "/star-goals-gallery-dev", "/star-update-dev", "/star-dribble-stick-dev", "/star-vfx-lab-dev", "/star-sound-lab-dev",
   "/star-real-moments-dev", "/star-real-shots-dev", "/star-real-goals-dev", "/star-intl-dev", "/star-tournament-dev",
   "/star-3d-area-dev", "/star-3d-area-dev/signing", "/star-3d-area-dev/office", "/star-shop3d-dev", "/star-garden3d-dev", "/star-garden-levels-dev",
