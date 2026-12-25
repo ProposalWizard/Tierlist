@@ -35,4 +35,4 @@ football game devlog, making a football game, devlog 1, indie football game, i c
 ```
 
 ## The short
-E01, E02, then the ice rink bug (E12) with the red ring, then "Follow for more." Title: **I Can't Code. This Is My Football Game.** Related video: this episode.
+"July against today": shots, title and caption are in `../short.md`. Related video: this episode.

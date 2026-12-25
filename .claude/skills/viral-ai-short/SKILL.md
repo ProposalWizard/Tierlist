@@ -11,11 +11,13 @@ description: Knowitball's viral AI-made shorts (9:16, mostly silent or flat-narr
 - Kind A: `docs/marketing/videos/v22-poch-training-cones/script.md` and `build/`, `v45-haaland-asteroid/script.md` (copies v22's settings), first one `matchday-2026-12-02/troll3d/`. Brain: FACT-KIB-020.
 - Kind B: `v46-keeper-town/script.md`, `v47-match-never-ends/script.md` (+ `build/`, `quiz.json`).
 - Kind C: `docs/marketing/videos/_ideas/2026-12-14-formats-and-viral-ai.md` (ranked ideas, Higgsfield costs). `docs/marketing/rulings/2026-12-14-viral.md`.
+- Kind D (25 Dec 2026): the 3D SHORTS studio, Zack D style true stories, why-shorts, what-ifs and block world, 240 ideas: `tools/shorts3d/README.md` first. Our own cast, no credits.
 - Remaking someone's TikTok: also load `tiktok-remix`. Watching the reference: `screen-video`.
 
 ## The original videos
 - A: the "Man United vs NOBODY" TikTok, https://www.tiktok.com/@jogaboquizo/video/7713309649629383958 (`.recordings/troll-ref/index.md`); the de Gea / Newton "could prime X stop Y" TikTok, https://vm.tiktok.com/ZN8Ceobr3/ (`.recordings/ref-haaland-stop/`).
 - B: the "In this town" fable (1.9M views, `.recordings/town-ref/index.md`) and the "We never stop running" fable (8.6M); Harry's links of 10 Dec (https://vm.tiktok.com/ZN8CMG9T4/, https://vm.tiktok.com/ZN8CMak1y/).
+- D: Zack D. Films (YouTube, 1,152 Shorts, 48.2 billion views, median 35M, measured 25 Dec): first word at 0.0 s, "he" and never a name, a new picture every 1.5 to 3 s, a blue "explain it" room, small white captions of 1 to 3 words, ends on the consequence, no call to action. And @replaylab3 on TikTok ("Could 11 Dalots put up one Christmas tree?"): 12 of his videos between 96K and 592K views since November.
 - C: Harry's abandoned-nostalgia idea (14 Dec, the Po statue walk-through), the Özil-goal AI trend (in the ideas file).
 
 ## The method, step by step

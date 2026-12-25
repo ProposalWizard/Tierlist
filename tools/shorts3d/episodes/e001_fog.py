@@ -61,14 +61,14 @@ def s_attack(d):
         bl.at((.35+.12*math.sin(t*9),22.5-t*6.1+.25*math.sin(t*8.5),.115),(1,0,0,t*22));cam((mix(.2,.0,t/d),27.2-t*2.0,.38),(.25,18-t*4,1.05),30,shake=.03,t=t,f=5)
     return fr
 def s_smug(d):
-    foggy(.1,3.2,1.6);pitch('pitch_old');goal(52.5,1,True,'#e9e6dc');k=keeper();edge(0,51.3,150);C=fogcards(8,(-9,9,43,49.6),(.6,2.4),(6,10),7,a=.32);br=breath(k)
+    foggy(.1,3.2,1.6);pitch('pitch_old');goal(52.5,1,True,'#e9e6dc');k=keeper();edge(0,51.3,150);C=fogcards(8,(-7,7,52.2,54.2),(.6,2.4),(6,10),7,a=.32);br=breath(k)
     w=flat('#ffffff',1.05);cl=[sph(r,w,(x,y,z),(1,.25,1)) for x,y,z,r in ((.86,51.7,2.42,.52),(.46,51.7,2.3,.38),(1.28,51.7,2.34,.4),(.68,51.7,2.72,.4),(1.1,51.7,2.7,.38),(.34,51.62,1.93,.09),(.24,51.6,1.82,.055))]
     a=Man('toon-p4',scale=.42,skin='#eebf97',hair='#2b1d14',**RED);e=Man('toon-p6',scale=.42,skin='#efc19a',hair='#33241a',**BLUE);bub=cl+[a.me,e.me]
     def fr(t):
-        k.at(0,51.4,0).pose('jog_easy',t,speed=.62,inplace=True,look=(-8,-4),mixin=[('applause',t*1.3,1.,('Arm','Hand','Shoulder'),True)],curl=.55,plant=True);k.feel('smug' if t>.35 else 'think');br(t);drift(C,t);on=t>1.05
+        k.at(-.14,51.4,0,.022*abs(math.sin(t*6.2))).pose('idle',t,look=(-9,-3),mixin=[('applause',t*1.3,1.,('Arm','Hand','Shoulder'),True)],curl=.5);k.feel('smug' if t>.35 else 'think');br(t);drift(C,t);on=t>1.05
         for o in bub: o.hide_render=not on
         s=out(rng(t,1.05,1.3));[setattr(o,'scale',(r*s,r*.25*s,r*s)) for o,r in zip(cl,(.52,.38,.4,.4,.38,.09,.055))]
-        a.at(.66,51.35,0,2.03).pose('celebrate_fist',t-1.0);a.feel('laugh');e.at(1.13,51.35,0,2.03).pose('dejected',t);e.feel('sad');x=ease(rng(t,.7,1.4));cam(mix((-.55,48.9,1.25),(.35,47.6,1.55),x),mix((0,51.4,1.25),(.56,51.4,1.62),x),mix(36,32,x),shake=.012,t=t,f=4)
+        a.at(.66,51.35,0,2.03).pose('celebrate_fist',t-1.0);a.feel('laugh');e.at(1.13,51.35,0,2.03).pose('dejected',t);e.feel('sad');x=ease(rng(t,.7,1.4));cam(mix((-.60,48.7,1.3),(.50,46.75,1.5),x),mix((-.12,51.4,1.32),(.44,51.4,1.60),x),mix(36,32,x),shake=.012,t=t,f=4)
     return fr
 def s_line(d):
     foggy(.12,1.2,1.3);pitch('pitch_old');goal(52.5,1,True,'#e9e6dc');k=keeper();C=fogcards(10,(-12,12,36,48),(.4,2.4),(8,13),8,a=.38);blades(0,52.6,2.2,9000)
@@ -102,7 +102,7 @@ def s_shape(d):
         k.at(.62,50.1,0).pose('ready_shuffle',t,look=(6,-4));y=mix(37.2,42.0,t/d);c.at(-.35,y,180).pose('walk_formal',t);drift(C,t);cam((mix(.18,.1,t/d),52.9,1.7),(-.02,44,1.15),30,shake=.015,t=t,focus=(-.3,y,1.5),f=3.5)
     return fr
 def s_cop(d,cut=1.45):
-    dusk(.1,2.2);pitch('pitch_old');c=Man('toon-mgr',**COP);h=helmet();edge(0,46.5,230,'#eaf2ff');C=fogcards(10,(-6,6,47.6,50.5),(.3,2.2),(5,8),12,c='#c9d1d7',a=.4);G=fogcards(3,(-1.2,1.2,44.9,45.5),(.8,1.8),(3,4),13,c='#c9d1d7',a=.45)
+    dusk(.1,2.2);pitch('pitch_old');c=Man('toon-mgr',**COP);h=helmet();edge(0,46.5,230,'#eaf2ff');C=fogcards(10,(-6,6,50.4,52.6),(.3,2.2),(6,9),12,c='#c9d1d7',a=.4);G=fogcards(3,(-1.2,1.2,44.9,45.5),(.8,1.8),(3,4),13,c='#c9d1d7',a=.45)
     def fr(t):
         near=t>=cut;y=46.4 if near else mix(49.3,47.3,t/cut);c.at(0,y,0);c.pose('idle' if near else 'walk_formal',t,look=(0,6 if near else 0));c.head(h,(0,.012,.155));c.feel('one' if False else ('think' if near else None));drift(C,t)
         for o,_,_ in G: o.hide_render=not(near and t<cut+.5)
@@ -123,7 +123,7 @@ def s_watch(d):
     def fr(t):
         x=ease(rng(t,.25,1.25));a=x*1.5708;hm.location=(math.sin(a)*.31,-.085,math.cos(a)*.31);hm.rotation_euler=(0,a,0);b=2.55+x*.13;hh.location=(math.sin(b)*.19,-.08,math.cos(b)*.19);hh.rotation_euler=(0,b,0)
         for q,o in enumerate(seg): o.hide_render=q>=x*24-.01
-        r.rotation_euler=(math.radians(-6),0,math.radians(mix(-20,8,t/d)));show(n,t>.85);s=.8+.2*out(rng(t,.85,1.05));n.scale=(s,)*3;cam((mix(-.5,.3,t/d),mix(-7.4,-6.5,t/d),.35),(0,0,.34),32,f=5)
+        r.rotation_euler=(math.radians(-6),0,math.radians(mix(-20,8,t/d)));show(n,t>.85);s=.8+.2*out(rng(t,.85,1.05));n.scale=(s,)*3;cam((mix(-.5,.3,t/d),mix(-8.3,-7.3,t/d),.30),(0,0,.12),32,f=5)
     return fr
 def s_gulp(d):
     foggy(.22,1.4,1.6);pitch('pitch_old');goal(52.5,1,True,'#e9e6dc');k=keeper();edge(0,51.3,130);br=breath(k)
@@ -166,6 +166,11 @@ def s_end(d):
         for i,m in enumerate(A): m.at((-.47,.5)[i],1.35,(12,-14)[i]);guffaw(m,t,(2,0)[i])
         x=out(rng(t,0,.35));cam((.05,mix(-1.9,-1.28,x)+.0*t,1.6),(0,0,mix(1.45,1.58,x)),40,shake=.008,t=t,f=2.8)
     return fr
+def lantern():
+    r=D.objects.new('lan',None);kib.S.collection.objects.link(r);m=mat('#3a3f46',.35,1,key='lan');cyl(.052,.022,m,(0,0,-.075),parent=r);cyl(.045,.12,mat('#ffcf7a',.3,glow=2.2,key='lgl'),(0,0,-.005),parent=r);cyl(.058,.02,m,(0,0,.065),r2=.03,parent=r);tube([(math.cos(a/16*3.1416)*.055,0,.07+math.sin(a/16*3.1416)*.075) for a in range(17)],.006,m).parent=r;[cyl(.005,.14,m,(math.cos(a)*.05,math.sin(a)*.05,-.005),parent=r,seg=6) for a in(.8,2.4,3.9,5.5)];light('POINT',(0,0,0),e=14,c='#ffb050',size=.2,shadow=False).parent=r;return r
+def cover():
+    sky('#4c7f97','#17384a',.85);kib.FOG[0]=None;cyc('#2f6179');light('AREA',(-2.4,-3.4,3.2),(0,0,1.4),270,'#fff1dc',1.8);light('AREA',(2.6,1.4,2.8),(0,0,1.4),240,'#bfe6ff',1.4,shadow=False);k=keeper();c=Man('toon-mgr',**COP);h=helmet()
+    k.at(-.20,-.25,4).pose('ready_shuffle',.3,look=(10,6),plant=True);k.feel('shock');c.at(.34,.42,-12).pose('idle',.2,look=(-14,-6));c.reach('R',k.near('LeftShoulder',(.12,.10,.10)),(-.4,.6,-1));c.head(h,(0,-.004,.178));h.scale=(1.07,)*3;c.feel('think');L=lantern();c.reach('L',c.near('Spine01',(.02,-.34,.02)),(1,.2,-.5));L.location=c.joint('LeftHand')+Vector((-.05,-.09,-.17));fogcards(5,(-1.6,1.6,-1.25,-.8),(.25,.7),(1.6,2.4),5,a=.30);fogcards(6,(-2.2,2.2,1.0,1.6),(.6,1.5),(2.2,3.2),6,a=.45);cam((.05,-3.15,1.50),(.06,0,1.66),36,f=5,focus=(-.2,-.3,1.5))
 def shots(T,word):
     s=lambda i:T[i]['s'];e=lambda i:T[i]['e'];end=e('bath')+1.25
     a=word('hook','before');b=s('xmas')-.12;c=word('xmas','and')-.05;q=s('quiet')-.08;m=word('quiet','so')-.05;w=s('wait')-.1;y=word('wait','waiting')-.05;o=s('off')-.1;p=word('off','and')-.05;g=s('shape')-.12;h=s('police')-.1;u=s('what')-.12;v=s('stopped')-.08;z=s('bath')-.62;r=s('bath')-.02;l=word('bath','crying')-.05
