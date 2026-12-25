@@ -158,8 +158,11 @@ How one is made, so the other fifteen go faster:
 1. Every man's movement is made together, in one place, on one clock (`tools/celebrations3d/`). Real motion capture for
    runs, jumps and landings; hand-made for what nobody has captured.
 2. Feet and knees that touch the grass are pinned to it. A check measures any slip.
-3. A second check measures that no body part goes into another.
+3. A second check measures that no body part goes into another, on all six bodies your player can have.
 4. The scene itself (cameras, faces, crowd, grass, sound) is a script on the one cut-scene system. No new player.
+
+**Measured on the test page:** closing the scene gives its memory back (opened and closed 16 times in a row, the page's
+memory did not grow). It has not been tried on a real phone.
 
 **Not built yet (stage 2):** the match does not play it, goal videos do not use it, the Store does not sell it.
 
