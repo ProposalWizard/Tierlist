@@ -26,6 +26,10 @@ describe("a day that belongs to a post", () => {
     w.as(harry, "post.move", { id: post.id, day: "2026-12-30", time: "19:30" }); expect(w.as(harry, "video.get", { id: v.id }).video).toMatchObject({ planDate: "2026-12-30", planTime: "19:30", postState: "approved" });
     w.as(harry, "post.cancel", { id: post.id }); expect(w.as(harry, "video.update", { id: v.id, planDate: "2027-01-04", planTime: null })).toMatchObject({ planDate: "2027-01-04", planTime: null });
   });
+  it("is not sent at once when somebody takes the time off a booked post: it waits for a new yes", () => {
+    const { w, post } = booked(); expect(w.jobs().some((j) => j.kind === "post.step")).toBe(true);
+    const r = w.as(harry, "post.move", { id: post.id, at: null }); expect([r.state, r.at, r.approvedBy]).toEqual(["draft", null, null]); expect(w.jobs().filter((j) => j.kind === "post.step" || j.kind === "post.missed")).toEqual([]);
+  });
   it("counts from the moment the post is waiting for a yes, but not without a time", () => {
     const { w, v } = booked({ yes: false }); expect(() => w.as(claude, "video.update", { id: v.id, planDate: "2027-01-01" })).toThrow(/a post waiting for a yes for tomorrow, 18:00/);
     const { w: x, make } = plan(), b = make("B"); x.upload(harry, b.id); x.as(harry, "post.prepare", { videoId: b.id }); expect(x.as(harry, "video.update", { id: b.id, planDate: "2027-01-01" }).planDate).toBe("2027-01-01");
