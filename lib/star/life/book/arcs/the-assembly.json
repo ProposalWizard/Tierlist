@@ -1,8 +1,8 @@
 {
  "id": "arc-the-assembly",
- "title": "Her grandson's school",
+ "title": "The bottom bunk",
  "owner": "canteen",
- "summary": "The woman who runs the canteen asks if you'd come to her grandson's school assembly. He's been telling everyone he knows you. Say yes and it's a promise. A season later the grandson turns up at the club.",
+ "summary": "The canteen lady's given you two potatoes. Her grandson's nine. He's told his whole school he knows you, and that you come round for your tea. Could you just show your face at assembly? She doesn't know where he gets it from.",
  "size": "medium",
  "about": {
   "who": [
@@ -30,19 +30,20 @@
  ],
  "vars": {
   "went": 0,
+  "hall": "none",
   "deep": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "the-grandson",
-   "title": "Her grandson",
-   "text": "You turned up at a school assembly, and the boy who said he knew you is in the academy now."
+   "title": "Half five",
+   "text": "Her grandson's told his whole school you come round for your tea. Nobody can remember who started it. She can."
   },
   {
    "id": "he-was-lying",
-   "title": "He was lying",
-   "text": "You didn't turn up. The grandson told the school you were stuck in traffic."
+   "title": "Dead busy",
+   "text": "There's a lad of nine who knows you. He rings you up at playtime, on his hand. You can't talk, he says. You're dead busy."
   }
  ],
  "promises": {
@@ -62,9 +63,9 @@
      "go"
     ]
    },
-   "dueText": "Thursday after next, at nine",
+   "dueText": "Thursday, nine o'clock",
    "kept": {
-    "text": "You said you'd go to the school, and you went.",
+    "text": "She's told the whole queue. She's told the pie man.",
     "npc": [
      {
       "slot": "canteen",
@@ -74,7 +75,7 @@
     ]
    },
    "broken": {
-    "text": "You said you'd be at the school.",
+    "text": "He was at the gate till ten past nine. She's told him you were poorly.",
     "npc": [
      {
       "slot": "canteen",
@@ -90,18 +91,18 @@
      }
     ]
    },
-   "remind": "\"Nine o'clock Thursday. He doesn't know. Don't be late.\""
+   "remind": "\"It's Thursday, love. Nine o'clock. He doesn't know you're coming. Wear something nice.\""
   }
  },
  "beats": [
   {
    "id": "sch-1-ask",
-   "title": "He says he knows you",
+   "title": "Two potatoes",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-sch-1-ask",
-    "title": "He says he knows you",
+    "title": "Two potatoes",
     "category": "staff",
     "place": "compound:canteen",
     "size": "medium",
@@ -115,8 +116,7 @@
      ]
     },
     "setup": [
-     "{canteen.name} gives you an extra potato, then leans on the hatch.",
-     "{if mem(canteen,'saved-the-crumble')}\"After the crumble business I feel I can ask you anything.\"{/if}"
+     "{canteen.name}'s given you two potatoes. She's never given anybody two potatoes. She's leaning on the hatch."
     ],
     "talk": {
      "start": "a1",
@@ -124,68 +124,60 @@
       "a1": {
        "who": "canteen",
        "say": [
-        "\"My grandson is nine. He's told his whole school he knows you, which he doesn't. Would you come to his assembly? Before half the class calls him a liar.\""
+        "\"My grandson's nine. He's told his whole school he knows you. He's told them you come round for your tea.\" She's wiping a bit of hatch that's clean. \"I don't know where he gets it from, I'm sure.\""
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "\"Tell me when and I'll be there.\"",
-         "tone": "kind",
+         "id": "round",
+         "label": "\"Do I?\"",
+         "tone": "confident",
          "goto": "a2",
-         "promise": "p-assembly"
+         "set": [
+          "round"
+         ]
         },
         {
-         "id": "ask",
-         "label": "\"What do they want me to do?\"",
+         "id": "who",
+         "label": "\"Who told him that?\"",
          "tone": "honest",
-         "goto": "a-what"
-        },
-        {
-         "id": "no",
-         "label": "\"I don't really do schools.\"",
-         "tone": "cold",
-         "end": "no"
+         "goto": "a2",
+         "set": [
+          "who"
+         ]
         },
         {
          "id": "quiet",
-         "label": "Say nothing.",
+         "label": "Have a bit of potato.",
          "silent": true,
-         "goto": "a-what"
-        }
-       ]
-      },
-      "a-what": {
-       "who": "canteen",
-       "say": [
-        "\"Stand at the front, say work hard and eat your vegetables. Ten minutes, Thursday after next.\""
-       ],
-       "replies": [
-        {
-         "id": "yes",
-         "label": "\"Thursday after next.\"",
-         "tone": "kind",
-         "goto": "a2",
-         "promise": "p-assembly"
-        },
-        {
-         "id": "maybe",
-         "label": "\"I'll see what training's doing.\"",
-         "tone": "calm",
-         "end": "maybe"
+         "goto": "a2"
         }
        ]
       },
       "a2": {
        "who": "canteen",
        "say": [
-        "\"Don't say anything to him. I want to see his face.\""
+        "{if said:round}\"Fridays,\" she says.{/if}{if said:who}\"Well, I couldn't tell you,\" she says. She's gone a bit pink.{/if}",
+        "\"Look, there's an assembly. Thursday, nine o'clock. If you could just show your face, love. Before they start calling him a liar.\""
        ],
        "replies": [
         {
-         "id": "ok",
-         "label": "\"I won't.\"",
+         "id": "yes",
+         "label": "\"Thursday. I'll show my face.\"",
+         "tone": "kind",
+         "end": "promised",
+         "promise": "p-assembly"
+        },
+        {
+         "id": "maybe",
+         "label": "\"I've got training.\"",
          "tone": "calm",
-         "end": "promised"
+         "end": "maybe"
+        },
+        {
+         "id": "no",
+         "label": "\"He could just tell them.\"",
+         "tone": "cold",
+         "end": "no"
         }
        ]
       }
@@ -193,7 +185,7 @@
      "ends": {
       "promised": [
        {
-        "text": "She puts a second potato on your plate without asking.",
+        "text": "\"Oh. Well, don't say anything to him,\" she says. \"I want to see his face.\" You get a third potato. You don't like to leave it.",
         "npc": [
          {
           "slot": "canteen",
@@ -212,11 +204,11 @@
       ],
       "maybe": [
        {
-        "text": "\"That means no,\" she says. She's not wrong, usually.",
+        "text": "\"Not till ten, you haven't,\" she says. \"I do the breakfasts.\" She takes one of the potatoes back.",
         "npc": [
          {
           "slot": "canteen",
-          "bond": -2
+          "bond": -3
          }
         ],
         "snub": "canteen"
@@ -224,11 +216,11 @@
       ],
       "no": [
        {
-        "text": "\"Fair enough.\" The potatoes are smaller for a week.",
+        "text": "\"He could, yeah,\" she says. She does the next four people without looking at any of them. You get peas on the Friday. It's just peas.",
         "npc": [
          {
           "slot": "canteen",
-          "bond": -4,
+          "bond": -5,
           "respect": -2
          }
         ],
@@ -253,137 +245,12 @@
      }
     ]
    },
-   "hint": "The canteen has a favour",
+   "hint": "You've got an extra potato",
    "cutscene": "cs-canteen"
   },
   {
-   "id": "sch-1d-deep",
-   "title": "The drawing",
-   "stage": "3d",
-   "after": {
-    "beat": "sch-2-thursday",
-    "weeks": [
-     2,
-     6
-    ]
-   },
-   "event": {
-    "id": "arc-sch-1d-deep",
-    "title": "The drawing",
-    "category": "staff",
-    "place": "club:canteen",
-    "size": "small",
-    "rarity": "common",
-    "template": "talk-scene",
-    "screen": "telltale",
-    "speaker": "canteen",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "{canteen.short} hands you a drawing over the hatch. It's you, in felt tip, with very long legs, scoring past a goalkeeper with a dog's face. \"From him. He's been doing one a week.\""
-    ],
-    "talk": {
-     "start": "a",
-     "nodes": {
-      "a": {
-       "who": "canteen",
-       "say": [
-        "\"He says the keeper's the other lot.\""
-       ],
-       "replies": [
-        {
-         "id": "sign",
-         "label": "Sign it and send it back with a note.",
-         "tone": "kind",
-         "end": "sign"
-        },
-        {
-         "id": "wall",
-         "label": "Pin it up in the dressing room.",
-         "tone": "confident",
-         "end": "wall"
-        },
-        {
-         "id": "keep",
-         "label": "\"Lovely. Thanks.\"",
-         "tone": "calm",
-         "end": "keep"
-        }
-       ]
-      }
-     },
-     "ends": {
-      "sign": [
-       {
-        "text": "The next one comes back with a drawing of you and him on the same team.",
-        "npc": [
-         {
-          "slot": "canteen",
-          "bond": 5
-         }
-        ],
-        "remember": [
-         {
-          "slot": "canteen",
-          "tag": "signed-his-drawing",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "deep": "sign"
-         }
-        },
-        "cutscene": "cs-sofa-text"
-       }
-      ],
-      "wall": [
-       {
-        "text": "The lads love it. The keeper with the dog's face becomes a joke for the whole season.",
-        "npc": [
-         {
-          "slot": "canteen",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "set": {
-          "deep": "wall"
-         }
-        },
-        "cutscene": "cs-dressing-room"
-       }
-      ],
-      "keep": [
-       {
-        "text": "She puts the next one in a drawer, in case.",
-        "arc": {
-         "set": {
-          "deep": "keep"
-         }
-        },
-        "cutscene": "cs-handshake"
-       }
-      ]
-     }
-    },
-    "choices": [],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "canteen",
-      "pick": "canteen"
-     }
-    ]
-   },
-   "hint": "The canteen woman has something for you"
-  },
-  {
    "id": "sch-2-thursday",
-   "title": "Thursday after next",
+   "title": "Twenty to nine",
    "stage": "3d",
    "after": {
     "beat": "sch-1-ask",
@@ -394,7 +261,7 @@
    },
    "event": {
     "id": "arc-sch-2-thursday",
-    "title": "Thursday after next",
+    "title": "Twenty to nine",
     "category": "staff",
     "place": "town:school",
     "size": "medium",
@@ -412,35 +279,26 @@
      ]
     },
     "setup": [
-     "Thursday after next. The assembly is at nine. Training starts at ten."
+     "Thursday, twenty to nine. You're due in at ten. The school's right over the other side of town."
     ],
     "choices": [
      {
       "id": "go",
-      "label": "Go to the school first.",
+      "label": "Go to the school.",
       "tone": "kind",
       "cost": {
        "weekAction": 1
       },
       "outcomes": [
        {
-        "text": "Her grandson sees you walk in and goes white, then red, then stands up on his chair. You tell three hundred children to eat their vegetables. You're late for training and you don't care.",
+        "text": "The head teacher's on the gate in her good shoes. \"Oh, lovely,\" says the head teacher. \"You must be the uncle.\"",
         "effects": {
-         "boss": -1,
-         "fans": 3
+         "boss": -1
         },
         "npc": [
          {
           "slot": "canteen",
-          "bond": 14,
-          "respect": 6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "canteen",
-          "tag": "came-to-her-grandsons-school",
-          "strength": 3
+          "bond": 4
          }
         ],
         "arc": {
@@ -453,11 +311,14 @@
      },
      {
       "id": "skip",
-      "label": "Go straight to training.",
-      "tone": "calm",
+      "label": "Go in and have your breakfast.",
+      "tone": "cold",
       "outcomes": [
        {
-        "text": "{canteen.short} serves you at lunch without looking up. Her grandson's drawing of you is taped to the hatch, with the date crossed out.",
+        "text": "You're early, for once. She gives you a plate, and she doesn't look up. \"He was at the gate till ten past,\" she says. \"It's all right, love. I've told him you were poorly.\"",
+        "effects": {
+         "boss": 1
+        },
         "npc": [
          {
           "slot": "canteen",
@@ -472,6 +333,11 @@
           "strength": 3
          }
         ],
+        "arc": {
+         "set": {
+          "went": 2
+         }
+        },
         "promiseBroken": [
          "p-assembly"
         ]
@@ -487,62 +353,341 @@
      }
     ]
    },
-   "hint": "The school assembly",
-   "look": {
-    "chip": "Thursday"
-   }
+   "hint": "It's Thursday"
   },
   {
-   "id": "sch-3-academy",
-   "title": "The academy trial",
+   "id": "sch-2b-hall",
+   "title": "Any questions?",
    "stage": "3d",
    "after": {
-    "beat": "sch-1-ask",
-    "seasons": [
-     1,
-     1
+    "beat": "sch-2-thursday",
+    "weeks": [
+     0,
+     0
     ]
    },
-   "n": 2,
    "event": {
-    "id": "arc-sch-3-academy",
-    "title": "The academy trial",
+    "id": "sch-2b-hall",
+    "title": "Any questions?",
     "category": "staff",
-    "place": "compound:pitch-2",
+    "place": "town:school",
     "size": "medium",
-    "rarity": "callback",
+    "rarity": "follow-up",
     "template": "talk-scene",
     "screen": "card",
     "speaker": "canteen",
-    "variants": [
+    "trigger": {
+     "when": [
+      "arrive:training",
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "There's three hundred of them, sat on the floor. Her grandson's on the end of a row. He's not looking at you. He's looking at the fire exit. \"Any questions?\" says the head teacher.",
+     "\"D'you really sleep in his bottom bunk?\" says a girl. \"And you snore?\" says a boy."
+    ],
+    "choices": [
      {
-      "if": "!sameClub",
-      "template": "text-thread",
-      "place": "home",
-      "setupSwap": "A text from {canteen.short} at your old club. A photo of a boy in a training top."
+      "id": "snore",
+      "label": "Do them a snore.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "You do it into the microphone. It goes right through the floor. Three hundred kids go mad. \"He's louder than that at ours,\" says her grandson, to the row behind.",
+        "effects": {
+         "fans": 3,
+         "energy": -2
+        },
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": 12,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "canteen",
+          "tag": "came-to-her-grandsons-school",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "hall": "snore"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "ask",
+      "label": "\"You'd have to ask him.\"",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "Three hundred heads go round. You can see his ears from the stage. \"Only when he's tired,\" says her grandson. Nobody says a word. Then a teacher starts clapping, on her own.",
+        "effects": {
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": 9,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "canteen",
+          "tag": "came-to-her-grandsons-school",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "hall": "him"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "truth",
+      "label": "\"I've never been to his house.\"",
+      "tone": "honest",
+      "outcomes": [
+       {
+        "text": "It goes \"ooh\". It goes all the way round. You tell them to eat their vegetables. Nobody's listening. There's three hundred of them, and they're all looking at his shoes. So is he.",
+        "effects": {
+         "fans": -1
+        },
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": -6,
+          "respect": 1
+         }
+        ],
+        "remember": [
+         {
+          "slot": "canteen",
+          "tag": "told-the-whole-school",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "hall": "truth"
+         }
+        }
+       }
+      ]
      }
     ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "canteen",
+      "pick": "canteen"
+     }
+    ]
+   },
+   "hint": "They're all sat on the floor",
+   "requires": [
+    "arc.went==1"
+   ]
+  },
+  {
+   "id": "sch-1d-deep",
+   "title": "Seconds",
+   "stage": "3d",
+   "after": {
+    "beat": "sch-2b-hall",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "event": {
+    "id": "arc-sch-1d-deep",
+    "title": "Seconds",
+    "category": "staff",
+    "place": "compound:canteen",
+    "size": "small",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "canteen",
     "trigger": {
      "when": [
       "arrive:training"
      ]
     },
     "setup": [
-     "A season on. There's a trial for the under-10s on pitch two, and one of the boys keeps looking at the first-team building. It's her grandson, in his big brother's boots.",
-     "{if arc.deep=='sign'}Her grandson's drawings are on the wall of the canteen now.{/if}",
-     "{if arc.deep=='wall'}The dog-faced keeper drawing is still in the dressing room.{/if}"
+     "{if !arc.hall=='truth'}There's an envelope under your plate. It's from the school. It's got your name on it, and then it says uncle, in brackets. It's about parents' evening.{/if}",
+     "{if arc.hall=='truth'}There's one potato on your plate. \"He's told them the two of you have had a row,\" she says. \"He's told them that's why you said it.\"{/if}"
+    ],
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "canteen",
+       "say": [
+        "\"Look, I might have said you'd been round.\" She's doing you your peas, about one at a time. \"Once. It was only the once.\""
+       ],
+       "replies": [
+        {
+         "id": "ask",
+         "label": "\"What did I have?\"",
+         "tone": "kind",
+         "goto": "b"
+        },
+        {
+         "id": "when",
+         "label": "\"So it was you.\"",
+         "tone": "honest",
+         "goto": "b",
+         "set": [
+          "you"
+         ]
+        },
+        {
+         "id": "uncle",
+         "label": "\"I'm not his uncle, though, am I?\"",
+         "tone": "cold",
+         "end": "keep"
+        }
+       ]
+      },
+      "b": {
+       "who": "canteen",
+       "say": [
+        "{if said:you}\"He'd had a bad week,\" she says.{/if} \"Toad in the hole. You had seconds. You said it was the best you'd ever had.\""
+       ],
+       "replies": [
+        {
+         "id": "tea",
+         "label": "\"What time's tea?\"",
+         "tone": "kind",
+         "end": "tea"
+        },
+        {
+         "id": "me",
+         "label": "\"Sounds like me.\"",
+         "tone": "confident",
+         "end": "card"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "tea": [
+       {
+        "text": "\"Half five,\" she says, before you've finished asking. \"Friday. It's only what we're having anyway.\"",
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "tea"
+         }
+        }
+       }
+      ],
+      "card": [
+       {
+        "text": "\"Oh, it does, doesn't it?\" she says. There's a card for you on the Friday, in felt tip. It's you, in the bottom bunk. Your legs are out the end of it.",
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "card"
+         }
+        }
+       }
+      ],
+      "keep": [
+       {
+        "text": "\"No,\" she says. \"No, I know.\" She puts the lid back on the peas. There's a man behind you who's not had any.",
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": -4
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "no"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "canteen",
+      "pick": "canteen"
+     }
+    ]
+   },
+   "hint": "There's something under your plate",
+   "requires": [
+    "arc.went==1",
+    "sameClub"
+   ]
+  },
+  {
+   "id": "sch-3-academy",
+   "title": "Four places",
+   "stage": "3d",
+   "after": {
+    "beat": "sch-1d-deep",
+    "weeks": [
+     0,
+     1
+    ]
+   },
+   "n": 2,
+   "event": {
+    "id": "arc-sch-3-academy",
+    "title": "Four places",
+    "category": "staff",
+    "place": "town:bungalow",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "canteen",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "Friday, half past five. It's toad in the hole. There's four places laid. There's you, and her, and her grandson, and a lad out of his class who's not said a word. He's just watching your fork."
     ],
     "choices": [
      {
       "id": "wave",
-      "label": "Go over and say hello.",
+      "label": "\"Is there any more of that?\"",
       "tone": "kind",
       "outcomes": [
        {
-        "if": "arc.went==1",
-        "text": "\"He knows you,\" you tell the coach running the trial. He doesn't stop talking about it for a year.",
+        "text": "\"Told you,\" says her grandson. The lad's got his mouth open, and there's some toad in the hole in it. After, you get shown the bottom bunk. There's a clean towel on it.",
         "effects": {
-         "fans": 2
+         "fans": 2,
+         "energy": -3
         },
         "npc": [
          {
@@ -561,34 +706,107 @@
         "arc": {
          "end": "the-grandson"
         }
-       },
-       {
-        "text": "The boy looks at you and then away. \"You were stuck in traffic,\" he says. He says it like a question.",
-        "npc": [
-         {
-          "slot": "canteen",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "end": "he-was-lying"
-        }
        }
       ]
      },
      {
       "id": "leave",
-      "label": "Let him get on with it.",
+      "label": "\"That was lovely. I'd better get off.\"",
       "tone": "calm",
       "outcomes": [
        {
-        "if": "arc.went==1",
-        "text": "He scores twice. {canteen.short} tells you at lunch, and she doesn't stop smiling all day.",
+        "text": "\"He's always like this,\" says her grandson, to the lad. \"He's dead busy.\" She gives you something in foil at the door. It's still warm. It's seconds.",
+        "effects": {
+         "fans": 1
+        },
         "npc": [
          {
           "slot": "canteen",
-          "bond": 4,
+          "bond": 6,
           "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "canteen",
+          "tag": "looked-after-her-grandson",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-grandson"
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "canteen",
+      "pick": "canteen"
+     }
+    ]
+   },
+   "hint": "It's Friday, half past five",
+   "requires": [
+    "arc.deep=='tea'"
+   ]
+  },
+  {
+   "id": "sch-3b-fence",
+   "title": "Dead busy",
+   "stage": "3d",
+   "after": {
+    "beat": "sch-1-ask",
+    "weeks": [
+     8,
+     14
+    ]
+   },
+   "n": 2,
+   "event": {
+    "id": "sch-3b-fence",
+    "title": "Dead busy",
+    "category": "staff",
+    "place": "compound:car-park",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "canteen",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "There's four lads at the fence in their school coats. One of them's her grandson. \"He can't stop,\" he's telling them. \"He's dead busy.\" Then he sees you, and he stops talking."
+    ],
+    "choices": [
+     {
+      "id": "wave",
+      "label": "\"What time's tea?\"",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.went==1",
+        "text": "His mouth goes, but there's nothing coming out of it. \"Half five!\" shouts one of the other lads. The three of them walk home behind him, in a line.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "canteen",
+          "tag": "looked-after-her-grandson",
+          "strength": 3
          }
         ],
         "arc": {
@@ -596,11 +814,68 @@
         }
        },
        {
-        "text": "He doesn't get picked. {canteen.short} says it's for the best.",
+        "if": "arc.went==2",
+        "text": "\"Are you better?\" says her grandson. It takes you a second. You tell him you're loads better. The other three are all looking at him like he's been to the moon.",
+        "effects": {
+         "fans": 1
+        },
         "npc": [
          {
           "slot": "canteen",
-          "bond": -2
+          "bond": 8,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "canteen",
+          "tag": "looked-after-her-grandson",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "the-grandson"
+        }
+       },
+       {
+        "text": "He drops his bag. He picks it up. \"Half five,\" says her grandson, dead calm, and then he walks into a bin.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": 9,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "canteen",
+          "tag": "looked-after-her-grandson",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "the-grandson"
+        }
+       }
+      ]
+     },
+     {
+      "id": "leave",
+      "label": "Get in the car.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "You go out past them. In the mirror he's got his hand up to his ear, with his thumb out. He's talking. He's on the phone to you.",
+        "effects": {
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": -4
          }
         ],
         "arc": {
@@ -618,7 +893,10 @@
      }
     ]
    },
-   "hint": "A season on, a small boy at the club"
+   "hint": "There's some kids at the fence",
+   "requires": [
+    "!arc.went==1 || arc.deep=='card' || arc.deep=='no' || !sameClub"
+   ]
   }
  ]
 }

@@ -1,8 +1,8 @@
 {
  "id": "arc-her-job",
- "title": "Her job offer",
+ "title": "She never cleans the oven",
  "owner": "partner",
- "summary": "Your partner has been offered the job she's wanted for years, in a city four hours away. She asks what you think. You promise to make the weekends work. A season on, you find out if they did.",
+ "summary": "{partner.short}'s cleaning the oven. She never cleans the oven. She's got that job. It's four hours away, and she only went for it to see if she'd get it. So.",
  "size": "medium",
  "about": {
   "who": [
@@ -35,31 +35,32 @@
  ],
  "vars": {
   "path": "none",
-  "weekends": 0
+  "weekends": 0,
+  "last": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "four-hours",
-   "title": "Four hours",
-   "text": "Your partner took the job four hours away, and you drove up every Sunday you could."
+   "title": "{if arc.last=='send'}Two more years{/if}{if arc.last=='home'}One clean side{/if}",
+   "text": "{if arc.last=='send'}It's four hours. You know every services there is. At one of them, you don't pay for your coffee.{/if}{if arc.last=='home'}She came home. She's never finished that oven. She says she's leaving it, in case.{/if}"
   },
   {
    "id": "she-stayed",
-   "title": "She stayed",
-   "text": "Your partner turned down the job of her life. She says she doesn't think about it."
+   "title": "Only to see",
+   "text": "{partner.short} went for a job, to see if she'd get it. She got it. The oven's never been so clean."
   },
   {
    "id": "the-motorway",
-   "title": "The motorway",
-   "text": "Your partner took the job four hours away. The weekends didn't work."
+   "title": "{if arc.last=='up'}The good services{/if}{if arc.last=='station'}Don't wait{/if}",
+   "text": "{if arc.last=='up'}It took you a year to drive up there. It's not a bad road. You'd thought it'd be worse.{/if}{if arc.last=='station'}She's four hours up the road. You've put the mugs back where they were. She's not been home to see it.{/if}"
   }
  ],
  "promises": {
   "p-weekends": {
    "id": "p-weekends",
    "to": "partner",
-   "text": "Make the weekends work while she's away",
+   "text": "Do the weekends, while she's away",
    "due": {
     "weeks": [
      2,
@@ -72,10 +73,10 @@
      "drive"
     ]
    },
-   "dueText": "Her first month in the new job",
-   "remind": "\"Sunday? Say Sunday. I've found a pub that does a roast and shows the game.\"",
+   "dueText": "Her first month up there",
+   "remind": "\"are you coming sunday\" \"theres a pub\" \"it does a roast\"",
    "kept": {
-    "text": "You said you'd make the weekends work, and you drove up.",
+    "text": "She's told the pub you're coming again. She's told them you'll be late.",
     "npc": [
      {
       "slot": "partner",
@@ -84,7 +85,7 @@
     ]
    },
    "broken": {
-    "text": "You said you'd make the weekends work.",
+    "text": "She's stopped sending you pictures of dinners.",
     "npc": [
      {
       "slot": "partner",
@@ -104,12 +105,12 @@
  "beats": [
   {
    "id": "job-1",
-   "title": "The offer",
+   "title": "The shelves are in the bath",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-job-1",
-    "title": "The offer",
+    "title": "The shelves are in the bath",
     "category": "family",
     "place": "home:kitchen",
     "size": "medium",
@@ -126,7 +127,7 @@
      ]
     },
     "setup": [
-     "{partner.short} is sitting at the kitchen table with her laptop shut and her hands on top of it. She's been offered the job she's been after for six years. It's four hours away."
+     "{partner.short}'s cleaning the oven. She never cleans the oven. She's got the gloves on, and the shelves are in the bath."
     ],
     "talk": {
      "start": "j1",
@@ -134,28 +135,31 @@
       "j1": {
        "who": "partner",
        "say": [
-        "\"I haven't said yes. I wanted to ask you first. Be honest. Not what you think I want to hear.\""
+        "\"I got that job,\" she says. She's scrubbing. \"It's four hours away. So.\" She does a bit more. \"I only went for it to see if I'd get it.\""
        ],
        "replies": [
         {
          "id": "go",
-         "label": "\"Take it. We'll make the weekends work.\"",
+         "label": "\"Well, take it. We'll do weekends.\"",
          "tone": "kind",
          "end": "go",
          "promise": "p-weekends",
          "told": "make-weekends"
         },
         {
-         "id": "stay",
-         "label": "\"I don't want you to go.\"",
+         "id": "four",
+         "label": "\"Four hours?\"",
          "tone": "honest",
          "goto": "j2"
         },
         {
-         "id": "football",
-         "label": "\"I can't move. You know I can't.\"",
-         "tone": "honest",
-         "goto": "j2"
+         "id": "said",
+         "label": "\"What have you told them?\"",
+         "tone": "calm",
+         "goto": "j2",
+         "set": [
+          "told"
+         ]
         },
         {
          "id": "quiet",
@@ -168,12 +172,18 @@
       "j2": {
        "who": "partner",
        "say": [
-        "She opens the laptop and looks at the email, and closes it again. \"So that's a no.\""
+        "{if said:told}\"I said I'd have to ask you,\" she says.{/if}{if !said:told}\"Depends on the traffic,\" she says.{/if} She's doing a bit she's already done. \"You don't have to say anything. It's only a job.\""
        ],
        "replies": [
         {
-         "id": "go",
-         "label": "\"No. It's a yes. Take it. I'll drive up.\"",
+         "id": "want",
+         "label": "\"What do you want to do?\"",
+         "tone": "calm",
+         "goto": "j3"
+        },
+        {
+         "id": "drive",
+         "label": "\"Take it. I'll drive up.\"",
          "tone": "brave",
          "end": "go",
          "promise": "p-weekends",
@@ -181,7 +191,29 @@
         },
         {
          "id": "stay",
-         "label": "\"It's a please stay.\"",
+         "label": "\"I'd rather you stopped here.\"",
+         "tone": "honest",
+         "end": "stay"
+        }
+       ]
+      },
+      "j3": {
+       "who": "partner",
+       "say": [
+        "\"I want to finish this oven,\" she says."
+       ],
+       "replies": [
+        {
+         "id": "drive",
+         "label": "\"Take it. I'll drive up.\"",
+         "tone": "brave",
+         "end": "go",
+         "promise": "p-weekends",
+         "told": "ill-drive-up"
+        },
+        {
+         "id": "stay",
+         "label": "\"I'd rather you stopped here.\"",
          "tone": "honest",
          "end": "stay"
         }
@@ -191,7 +223,7 @@
      "ends": {
       "go": [
        {
-        "text": "She cries, then laughs, then sends the email. She's gone in a month with a car full of boxes and your old club scarf on the back seat.",
+        "text": "She takes the gloves off, and she gets her phone out. It's already typed. It's been typed since Tuesday. She's only got to press it. She gives you a kiss, and you taste of oven till about nine o'clock.",
         "npc": [
          {
           "slot": "partner",
@@ -215,7 +247,7 @@
       ],
       "stay": [
        {
-        "text": "She writes the email saying no. It takes her an hour. She doesn't say anything about it after, and it's there anyway.",
+        "text": "\"No, yeah,\" she says. \"It was only to see.\" She puts the shelves back in. On the Sunday she gets them out, and she does it all again.",
         "npc": [
          {
           "slot": "partner",
@@ -248,11 +280,11 @@
      }
     ]
    },
-   "hint": "Your partner has news"
+   "hint": "{partner.short}'s cleaning the oven"
   },
   {
    "id": "job-2",
-   "title": "Sunday",
+   "title": "They do seconds",
    "stage": "3d",
    "after": {
     "beat": "job-1",
@@ -264,7 +296,7 @@
    "n": 2,
    "event": {
     "id": "arc-job-2",
-    "title": "Sunday",
+    "title": "They do seconds",
     "category": "family",
     "place": "home:bed",
     "size": "medium",
@@ -281,7 +313,7 @@
      ]
     },
     "setup": [
-     "Sunday morning after a Saturday away game. You're stiff, you got in at one, and it's four hours up the motorway to her new flat. She's texted a photo of the pub that does a roast."
+     "It's Sunday, and everything hurts. She's four hours up the road. She's sent you a picture of a roast, in a pub. It's somebody else's. \"they do seconds\" she's put."
     ],
     "choices": [
      {
@@ -290,9 +322,10 @@
       "tone": "kind",
       "outcomes": [
        {
-        "text": "Four hours. She's on the pavement outside the pub before you've parked. You eat the roast, watch the highlights, and drive back at nine. You do it again the week after.",
+        "text": "There's roadworks. They've stopped doing food by the time you get there. It's four bags of crisps, sat on a wall, with the two of you in her coat. You're still finding bits of it at training.",
         "effects": {
-         "energy": -10
+         "energy": -10,
+         "matchFitness": -2
         },
         "npc": [
          {
@@ -303,7 +336,7 @@
         "remember": [
          {
           "slot": "partner",
-          "tag": "drove-up-every-sunday",
+          "tag": "drove-up-for-the-roast",
           "strength": 3
          }
         ],
@@ -317,15 +350,22 @@
      },
      {
       "id": "next",
-      "label": "\"Next week. I'm wrecked.\"",
+      "label": "\"Next week. I can't move.\"",
       "tone": "honest",
       "outcomes": [
        {
-        "text": "\"Next week,\" she says. Next week there's a cup game. The week after that, she says she's busy.",
+        "text": "\"next week\" she puts. Then it's a picture of the same plate, and there's nothing on it. The week after, you've got a thing on. The week after that, she has.",
         "npc": [
          {
           "slot": "partner",
           "bond": -8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "partner",
+          "tag": "next-week-never-came",
+          "strength": 2
          }
         ],
         "arc": {
@@ -335,13 +375,6 @@
         },
         "promiseBroken": [
          "p-weekends"
-        ],
-        "remember": [
-         {
-          "slot": "partner",
-          "tag": "next-week-never-came",
-          "strength": 2
-         }
         ],
         "snub": "partner"
        }
@@ -356,12 +389,12 @@
      }
     ]
    },
-   "hint": "The first Sunday she is away"
+   "hint": "She's sent you a picture of a roast"
   },
   {
    "id": "job-3",
-   "title": "A season on",
-   "stage": "phone",
+   "title": "One of each",
+   "stage": "3d",
    "after": {
     "beat": "job-1",
     "seasons": [
@@ -372,7 +405,7 @@
    "n": 3,
    "event": {
     "id": "arc-job-3",
-    "title": "A season on",
+    "title": "One of each",
     "category": "family",
     "place": "home:kitchen",
     "size": "medium",
@@ -386,86 +419,227 @@
      ]
     },
     "setup": [
-     "A season on.",
-     "{if arc.weekends==1}You know every service station on that motorway. She's got a promotion. She's asked you about the summer.{/if}",
-     "{if arc.path=='stay'}She's still here. Her old firm gave the job to someone else, who's on the website now.{/if}",
-     "{if arc.path=='go' && arc.weekends==0}She rings less. When she does, it's about the flat, and the boxes she left.{/if}"
+     "She's home for the weekend. The shelves are in the bath. You know what that means by now."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "summer",
-      "label": "Talk about the summer.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "partner",
+      "pick": "partner"
+     }
+    ],
+    "talk": {
+     "start": "w1",
+     "nodes": {
+      "w1": {
+       "who": "partner",
+       "say": [
+        "\"They want me to stop on,\" she says. She's scrubbing. \"It'd be another two years. I said I'd have to ask you.\""
+       ],
+       "replies": [
+        {
+         "id": "typed",
+         "label": "\"Have you got it typed?\"",
+         "tone": "confident",
+         "goto": "w2"
+        },
+        {
+         "id": "send",
+         "label": "\"Well, go on. Send it.\"",
+         "tone": "kind",
+         "end": "send"
+        },
+        {
+         "id": "home",
+         "label": "\"Come home.\"",
+         "tone": "honest",
+         "end": "home"
+        }
+       ]
+      },
+      "w2": {
+       "who": "partner",
+       "say": [
+        "\"There's two in there,\" she says. \"I did one of each.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Send the yes.\"",
+         "tone": "kind",
+         "end": "send"
+        },
+        {
+         "id": "no",
+         "label": "\"Send the other one.\"",
+         "tone": "honest",
+         "end": "home"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "send": [
        {
-        "if": "arc.weekends==1",
-        "text": "You spend the summer up there, in her flat, with the window open. She shows you round her city like it's hers, because it is.",
+        "text": "You hold the phone, because of the gloves. She does it with her nose. That's another two years of it, then. The lad on the till at the services has a baby. He tells you before he tells his mum.",
+        "effects": {
+         "energy": -5
+        },
         "npc": [
          {
           "slot": "partner",
-          "bond": 8
+          "bond": 8,
+          "respect": 4
          }
         ],
         "arc": {
+         "set": {
+          "last": "send"
+         },
          "end": "four-hours"
-        },
-        "cutscene": "cs-sofa-text"
-       },
+        }
+       }
+      ],
+      "home": [
        {
-        "if": "arc.path=='stay'",
-        "text": "You talk about the summer. She says somewhere hot. She doesn't mention the website.",
+        "text": "\"Right,\" she says. She takes the gloves off, and she sends it, and she goes and has a bath with the shelves in. The oven's got one clean side. It stops like that.",
         "npc": [
          {
           "slot": "partner",
-          "bond": 4
+          "bond": 6,
+          "grudge": 3
          }
         ],
         "arc": {
-         "end": "she-stayed"
-        },
-        "cutscene": "cs-sofa-text"
-       },
-       {
-        "text": "You talk about the summer, and it becomes a talk about the boxes, and then about everything.",
-        "npc": [
-         {
-          "slot": "partner",
-          "bond": -4
-         }
-        ],
-        "arc": {
-         "end": "the-motorway"
+         "set": {
+          "last": "home"
+         },
+         "end": "four-hours"
         },
         "cutscene": "cs-sofa-text"
        }
       ]
-     },
+     }
+    }
+   },
+   "hint": "She's cleaning the oven again",
+   "requires": [
+    "arc.weekends==1"
+   ]
+  },
+  {
+   "id": "job-3b-views",
+   "title": "Fourteen views",
+   "stage": "3d",
+   "after": {
+    "beat": "job-1",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "n": 3,
+   "event": {
+    "id": "job-3b-views",
+    "title": "Fourteen views",
+    "category": "family",
+    "place": "home:kitchen",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "partner",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "She's got the laptop on her knee. There's a woman on it, at a desk, next to a great big window. \"That's her,\" says {partner.short}. \"That's who got it.\" It's had fourteen views."
+    ],
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "later",
-      "label": "Leave it for now.",
-      "tone": "calm",
-      "outcomes": [
+      "slot": "partner",
+      "pick": "partner"
+     }
+    ],
+    "talk": {
+     "start": "s1",
+     "nodes": {
+      "s1": {
+       "who": "partner",
+       "say": [
+        "\"She's all right,\" she says. She plays it again. It's had fifteen."
+       ],
+       "replies": [
+        {
+         "id": "views",
+         "label": "\"How many of them are you?\"",
+         "tone": "honest",
+         "goto": "s2"
+        },
+        {
+         "id": "better",
+         "label": "\"You'd have been better.\"",
+         "tone": "kind",
+         "end": "better"
+        },
+        {
+         "id": "tea",
+         "label": "\"D'you want a tea?\"",
+         "tone": "calm",
+         "end": "tea"
+        }
+       ]
+      },
+      "s2": {
+       "who": "partner",
+       "say": [
+        "\"Two,\" she says. She's got her finger over the button. \"Three.\""
+       ],
+       "replies": [
+        {
+         "id": "better",
+         "label": "\"You'd have been better.\"",
+         "tone": "kind",
+         "end": "better"
+        },
+        {
+         "id": "tea",
+         "label": "\"D'you want a tea?\"",
+         "tone": "calm",
+         "end": "tea"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "better": [
        {
-        "if": "arc.weekends==1",
-        "text": "You leave it. She books the summer herself, for both of you.",
+        "text": "\"I know,\" she says. She shuts it. About ten o'clock at night you can hear the shelves going in the bath.",
         "npc": [
          {
           "slot": "partner",
-          "bond": 4
+          "bond": 4,
+          "grudge": -2
          }
         ],
         "arc": {
-         "end": "four-hours"
-        },
-        "cutscene": "cs-drive-past"
-       },
+         "end": "she-stayed"
+        }
+       }
+      ],
+      "tea": [
        {
-        "if": "arc.path=='stay'",
-        "text": "You leave it. She leaves it too.",
+        "text": "\"Go on, then,\" she says. When you come back in with it, it's had seventeen.",
         "npc": [
          {
           "slot": "partner",
-          "bond": 4
+          "bond": 1,
+          "grudge": 2
          }
         ],
         "remember": [
@@ -477,34 +651,155 @@
         ],
         "arc": {
          "end": "she-stayed"
-        },
-        "cutscene": "cs-drive-past"
-       },
-       {
-        "text": "You leave it, and so does she, for good.",
-        "npc": [
-         {
-          "slot": "partner",
-          "bond": -6
-         }
-        ],
-        "arc": {
-         "end": "the-motorway"
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ]
      }
+    }
+   },
+   "hint": "She's got the laptop on her knee",
+   "requires": [
+    "arc.path=='stay'"
+   ]
+  },
+  {
+   "id": "job-3c-mugs",
+   "title": "Where've the mugs gone?",
+   "stage": "3d",
+   "after": {
+    "beat": "job-1",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "n": 3,
+   "event": {
+    "id": "job-3c-mugs",
+    "title": "Where've the mugs gone?",
+    "category": "family",
+    "place": "home:kitchen",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "partner",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "She's home for the one night. She's still got her shoes on. She's opened three cupboards."
     ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
       "slot": "partner",
       "pick": "partner"
      }
-    ]
+    ],
+    "talk": {
+     "start": "m1",
+     "nodes": {
+      "m1": {
+       "who": "partner",
+       "say": [
+        "\"Where've the mugs gone?\" she says."
+       ],
+       "replies": [
+        {
+         "id": "moved",
+         "label": "\"I moved them.\"",
+         "tone": "honest",
+         "goto": "m2",
+         "set": [
+          "moved"
+         ]
+        },
+        {
+         "id": "same",
+         "label": "\"Where they always are.\"",
+         "tone": "cold",
+         "goto": "m2"
+        },
+        {
+         "id": "get",
+         "label": "Get her one down.",
+         "tone": "kind",
+         "goto": "m2"
+        }
+       ]
+      },
+      "m2": {
+       "who": "partner",
+       "say": [
+        "{if said:moved}\"Oh,\" she says. \"That's better, that. Yeah.\"{/if} She's holding a mug. She's not put anything in it. \"My train's at six,\" she says."
+       ],
+       "replies": [
+        {
+         "id": "drive",
+         "label": "\"I'll run you up.\"",
+         "tone": "kind",
+         "end": "up"
+        },
+        {
+         "id": "station",
+         "label": "\"I'll drop you at the station.\"",
+         "tone": "calm",
+         "end": "station"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "up": [
+       {
+        "text": "\"What, all the way?\" she says. You've not done it before. There's roadworks. She shows you all of it, out of the window. That's the good services. That's the bad one. That's where she cried, but it was only a wasp.",
+        "effects": {
+         "energy": -10
+        },
+        "npc": [
+         {
+          "slot": "partner",
+          "bond": 7,
+          "grudge": -4
+         }
+        ],
+        "arc": {
+         "set": {
+          "last": "up"
+         },
+         "end": "the-motorway"
+        }
+       }
+      ],
+      "station": [
+       {
+        "text": "\"Don't wait,\" she says. \"It's four pounds.\" You wait. The train's late. You can see her on the platform with a magazine. She doesn't look up, and she doesn't turn the page.",
+        "npc": [
+         {
+          "slot": "partner",
+          "bond": -4
+         }
+        ],
+        "arc": {
+         "set": {
+          "last": "station"
+         },
+         "end": "the-motorway"
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "A season on, the two of you"
+   "hint": "She's home for the one night",
+   "requires": [
+    "arc.path=='go'",
+    "arc.weekends==0"
+   ]
   }
  ]
 }

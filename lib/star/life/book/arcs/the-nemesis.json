@@ -1,8 +1,8 @@
 {
  "id": "arc-the-nemesis",
- "title": "Him",
+ "title": "Have you got a dishwasher?",
  "owner": "rival",
- "summary": "There's one centre half who wins every header against you, wherever either of you plays. A shove, a war of words in the papers, a charity day with him in goal, his move to the club you hate, and a last game where one of you gets the final word.",
+ "summary": "There's one centre half who's always got you. He doesn't kick you. He talks, all through the game, right in your ear. Today it's been dishwashers. It's full time now, and he's waiting for you in the tunnel, because you never said.",
  "size": "big",
  "about": {
   "who": [
@@ -45,40 +45,40 @@
  ],
  "vars": {
   "path": "none",
-  "score": 0,
-  "best": 0,
   "press": "none",
-  "bring": 0
+  "bring": 0,
+  "quiet": 0,
+  "pick": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "even",
-   "title": "Even",
-   "text": "One centre half followed you round the country for five seasons. By the end you were even, and you shook on it."
+   "title": "Two plates",
+   "text": "{if arc.bring==1}On a Thursday he sends you a picture of his bin. You send him one of yours.{/if}{if !arc.bring==1}He still marks you. He's on to tumble dryers now.{/if} You've had to get a dishwasher."
   },
   {
    "id": "his",
-   "title": "His",
-   "text": "One centre half followed you round the country for five seasons, and he had the last word."
+   "title": "Dead quiet",
+   "text": "He's at the end of your road. The kitchen light's on till about one. You can see it from your landing."
   },
   {
    "id": "yours",
-   "title": "Yours",
-   "text": "One centre half followed you round the country for five seasons, and you had the last word."
+   "title": "Not a word",
+   "text": "He still marks you. He doesn't say a word now, not all game. You keep having to look round, to see if he's there."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "nem-1",
-   "title": "The header",
+   "title": "You never said",
    "stage": "screen",
    "gameScreen": "match",
    "n": 1,
    "event": {
     "id": "arc-nem-1",
-    "title": "The header",
+    "title": "You never said",
     "category": "rivals",
     "place": "stadium:pitch",
     "size": "big",
@@ -92,9 +92,9 @@
      ]
     },
     "setup": [
-     "{rival.name} won every header against you today, eleven of them. On the last one he patted you on the head on the way down.",
-     "{if mem(rival,'squared-up-in-the-tunnel')}It's the same man from the tunnel.{/if}",
-     "{if mem(rival,'never-said-sorry-for-the-tackle')}It's the man you never said sorry to.{/if}"
+     "It's full time. {rival.name}'s been marking you. He doesn't kick you. He talks, the whole game, right in your ear. Today it's been dishwashers.",
+     "{if mem(rival,'squared-up-in-the-tunnel')}You squared up to him once. He asked you if you'd got a garage.{/if}",
+     "{if mem(rival,'never-said-sorry-for-the-tackle')}You put him on a stretcher once, and you never said sorry. He was still talking when they carried him off.{/if}"
     ],
     "talk": {
      "start": "h1",
@@ -102,7 +102,7 @@
       "h1": {
        "who": "rival",
        "say": [
-        "In the tunnel he's waiting, still grinning. \"Eleven. I counted. Do you want me to write them down for you?\""
+        "\"You never said, in the end,\" he says. \"Have you got one? Dishwasher?\""
        ],
        "replies": [
         {
@@ -113,23 +113,23 @@
         },
         {
          "id": "next",
-         "label": "\"Next time.\"",
+         "label": "\"Ask me next time.\"",
          "tone": "calm",
          "end": "next",
          "told": "next-time"
         },
         {
          "id": "laugh",
-         "label": "\"Write them down. I'll frame it.\"",
+         "label": "\"Put it in writing.\"",
          "tone": "confident",
          "end": "laugh",
          "told": "frame-it"
         },
         {
          "id": "quiet",
-         "label": "Say nothing.",
+         "label": "Keep walking.",
          "silent": true,
-         "end": "next"
+         "end": "walk"
         }
        ]
       }
@@ -137,7 +137,7 @@
      "ends": {
       "shove": [
        {
-        "text": "You shove him, he shoves back, six players get involved and a steward loses his hat. Both clubs get a letter.",
+        "text": "He goes backwards into a photographer. Then there's about nine of you, and somebody's hat. \"Is that a no?\" says {rival.short}, from underneath.",
         "effects": {
          "boss": -2,
          "fans": 2
@@ -165,12 +165,12 @@
       ],
       "next": [
        {
-        "text": "\"There's always a next time.\" He goes up the stairs two at a time.",
+        "text": "\"I will,\" he says. \"I'll ask you about glasses.\" You can hear him going up the stairs with the referee. The referee's got one.",
         "npc": [
          {
           "slot": "rival",
-          "respect": 2,
-          "grudge": 4
+          "bond": 2,
+          "grudge": 2
          }
         ],
         "arc": {
@@ -182,24 +182,41 @@
       ],
       "laugh": [
        {
-        "text": "He does write them down, on the back of a team sheet, and puts it through your club's letterbox on Monday. Eleven ticks.",
+        "text": "It comes on the Tuesday, to the training ground, second class. It's two sides. He's drawn you where his pipes are.",
         "npc": [
          {
           "slot": "rival",
-          "respect": 4,
-          "bond": 4
+          "respect": 2,
+          "bond": 6
          }
         ],
         "remember": [
          {
           "slot": "rival",
-          "tag": "sent-me-the-eleven-ticks",
+          "tag": "wrote-to-me-about-his-pipes",
           "strength": 2
          }
         ],
         "arc": {
          "set": {
           "path": "banter"
+         }
+        }
+       }
+      ],
+      "walk": [
+       {
+        "text": "He comes with you. You can hear him behind you, all the way to the showers. He's telling you what he's got under his sink.",
+        "npc": [
+         {
+          "slot": "rival",
+          "respect": 1,
+          "grudge": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "cold"
          }
         }
        }
@@ -223,23 +240,23 @@
      }
     ]
    },
-   "hint": "One centre half has your number"
+   "hint": "Their centre half's waiting for you"
   },
   {
    "id": "nem-2",
-   "title": "In the paper",
+   "title": "About an hour",
    "stage": "phone",
    "after": {
     "beat": "nem-1",
     "weeks": [
-     2,
-     4
+     1,
+     3
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-nem-2",
-    "title": "In the paper",
+    "title": "About an hour",
     "category": "rivals",
     "place": "home:sofa",
     "size": "big",
@@ -254,7 +271,7 @@
      ]
     },
     "setup": [
-     "{reporter.name} rings. {rival.short} has done an interview. Asked about you, he said: \"Good lad. Can't head it.\" She wants your answer for tomorrow's paper."
+     "It's {reporter.name}, from the paper. She sounds tired."
     ],
     "talk": {
      "start": "p1",
@@ -262,24 +279,24 @@
       "p1": {
        "who": "reporter",
        "say": [
-        "\"I'll print whatever you say. I'd rather it was good.\""
+        "\"I've had {rival.name} on. I asked him about you. He went on for an hour.\" You can hear her turning pages. \"It's all tablets. Dishwasher ones. I can't print that. So, is there anything you'd like to say about him?\""
        ],
        "replies": [
         {
          "id": "humble",
-         "label": "\"He's right. I'm working on it.\"",
+         "label": "\"He's the best I've played against.\"",
          "tone": "humble",
          "end": "humble"
         },
         {
          "id": "calm",
-         "label": "\"He's a good player. See you next time.\"",
+         "label": "\"He's all right.\"",
          "tone": "calm",
          "end": "calm"
         },
         {
          "id": "fire",
-         "label": "\"He can't run. He's never needed to.\"",
+         "label": "\"He never shuts up.\"",
          "tone": "fiery",
          "end": "fire"
         },
@@ -287,7 +304,7 @@
          "id": "quiet",
          "label": "Say nothing.",
          "silent": true,
-         "end": "calm"
+         "end": "hush"
         }
        ]
       }
@@ -295,7 +312,10 @@
      "ends": {
       "humble": [
        {
-        "text": "\"He's right. I'm working on it.\" It runs small on page sixty. He texts you a picture of it: \"Respect.\"",
+        "text": "\"Right,\" she says. \"Oh. Right.\" It's two lines, underneath the horse racing. He sends you a picture of it. It's got a magnet on it.",
+        "effects": {
+         "fans": -2
+        },
         "npc": [
          {
           "slot": "rival",
@@ -304,7 +324,8 @@
          },
          {
           "slot": "reporter",
-          "respect": 4
+          "bond": -1,
+          "respect": 3
          }
         ],
         "arc": {
@@ -316,11 +337,11 @@
       ],
       "calm": [
        {
-        "text": "Page sixty, three lines. Nobody reads it except him.",
+        "text": "\"All right how?\" she says. \"All right good, or all right all right?\" It's three words, on page sixty. They've used a picture of somebody else.",
         "npc": [
          {
           "slot": "reporter",
-          "respect": 2
+          "respect": 1
          }
         ],
         "arc": {
@@ -332,7 +353,7 @@
       ],
       "fire": [
        {
-        "text": "\"He can't run.\" It's the back page. His club's fans print it on a banner.",
+        "text": "\"Oh, lovely,\" she says. \"Thank you.\" It's all across the back. By the Monday somebody's had it put on a T-shirt. It's one of his own lads who's got it on.",
         "effects": {
          "fame": 3,
          "reputation": -2
@@ -340,6 +361,7 @@
         "npc": [
          {
           "slot": "rival",
+          "bond": -4,
           "grudge": 10
          },
          {
@@ -356,7 +378,31 @@
         ],
         "arc": {
          "set": {
-          "press": "fire"
+          "press": "fire",
+          "quiet": 1
+         }
+        }
+       }
+      ],
+      "hush": [
+       {
+        "text": "\"Oh, it's like that, is it?\" she says. It's on page sixty. NO LOVE LOST. He sends you a picture of it, and a question mark.",
+        "effects": {
+         "fame": 1
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "grudge": 2
+         },
+         {
+          "slot": "reporter",
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "press": "calm"
          }
         }
        }
@@ -380,24 +426,24 @@
      }
     ]
    },
-   "hint": "The reporter wants your answer to what he said"
+   "hint": "The local paper's ringing"
   },
   {
    "id": "nem-3",
-   "title": "The charity day",
+   "title": "A pound a goal",
    "stage": "screen",
    "gameScreen": "game",
    "after": {
-    "beat": "nem-1",
-    "seasons": [
-     1,
-     1
+    "beat": "nem-2",
+    "weeks": [
+     6,
+     14
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-nem-3",
-    "title": "The charity day",
+    "title": "A pound a goal",
     "category": "rivals",
     "place": "compound:pitch-1",
     "size": "big",
@@ -411,36 +457,41 @@
      ]
     },
     "setup": [
-     "A season on. A charity day on a training pitch, both clubs' players, a bucket for the hospice. Somebody has had a joke idea. {rival.short} is in goal, in gloves two sizes too big, and you have ten balls.",
-     "{if arc.press=='fire'}He's had \"CAN'T RUN\" printed on the back of his goalkeeper shirt.{/if}"
+     "There's a charity day on, at yours. There's a bucket, and a bouncy castle, and half his lot have come. It's a pound a goal, ten balls each. They wanted somebody to go in goal. {rival.short} put his hand up.",
+     "{if arc.quiet==1}He's not said a word all day. People keep asking him if he's poorly.{/if}"
     ],
     "talk": {
-     "start": "c1",
+     "start": {
+      "if": "arc.quiet==1",
+      "then": "c0",
+      "else": "c1"
+     },
      "nodes": {
       "c1": {
        "who": "rival",
        "say": [
-        "\"A pound a goal for the hospice off me. A pound a save off you. Go on, then. Head it in, if you like.\"",
-        "{if told(next-time)}\"Next time, you said. Here it is.\"{/if}",
-        "{if told(frame-it)}\"I wrote the eleven down, like you said. Where's my frame?\"{/if}"
+        "{if told(next-time)}\"You said to ask you next time,\" he says.{/if}{if told(frame-it)}\"Did you get my letter?\" he says.{/if} \"Right. What do you do with your pans?\""
        ],
        "replies": [
         {
-         "id": "go",
-         "label": "\"A pound a goal. Get in goal.\"",
+         "id": "pans",
+         "label": "\"Bottom. Always the bottom.\"",
+         "tone": "kind",
+         "goto": "play"
+        },
+        {
+         "id": "hand",
+         "label": "\"I do mine by hand.\"",
          "tone": "confident",
-         "goto": "play"
+         "goto": "play",
+         "set": [
+          "hand"
+         ]
         },
         {
-         "id": "double",
-         "label": "\"Make it a tenner.\"",
-         "tone": "reckless",
-         "goto": "play"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
+         "id": "line",
+         "label": "\"Just get on your line.\"",
+         "tone": "cold",
          "goto": "play"
         }
        ]
@@ -448,46 +499,43 @@
       "play": {
        "activity": {
         "mode": "challenge",
-        "name": "Him in goal",
-        "intro": "A charity day. Ten balls, {rival.short} in goal for some of them, the reporter counting.",
+        "name": "A pound a goal",
+        "intro": "Ten balls, {rival.short} in goal, a pound a goal for the bucket. {reporter.short}'s counting. He's still talking.",
         "dials": {
          "rounds": [
           {
            "kind": "corners",
            "balls": 2,
-           "line": "\"Warm-up. He's not in yet.\""
+           "line": "\"Do you rinse first? Some people don't rinse.\""
           },
           {
            "kind": "keeper",
            "balls": 3,
-           "line": "\"Right. He's in. A pound a goal.\""
+           "line": "\"Where are you on the eco one?\""
           },
           {
            "kind": "crossbar",
-           "balls": 1
-          },
-          {
-           "kind": "lights-out",
-           "balls": 2,
-           "line": "\"Somebody has turned the floodlights off. For the hospice.\""
+           "balls": 1,
+           "line": "\"My mum puts her trainers in.\""
           },
           {
            "kind": "far",
-           "balls": 1
+           "balls": 2,
+           "line": "\"Sorry, can you hear me from there?\""
           },
           {
            "kind": "double",
-           "line": "\"Last one. Him in goal. Twenty or ten off.\""
+           "line": "\"Last one. Knives up, or knives down?\""
           }
          ],
+         "keeperSlot": "rival",
          "lines": {
-          "keeper:saved": "\"He's pointing at his gloves.\"",
-          "keeper:hit": "\"He's pointing at the defender. There isn't one.\"",
-          "hit": "\"That's a pound.\"",
-          "streak3": "\"The hospice are doing well out of this.\"",
-          "double:miss": "\"He's doing a lap of honour.\""
-         },
-         "keeperSlot": "rival"
+          "keeper:saved": "\"Oh, I was still talking.\"",
+          "keeper:hit": "\"Yeah, but what about glasses?\"",
+          "hit": "\"That's a pound. Salt's about two.\"",
+          "streak3": "\"You're not listening, are you?\"",
+          "double:miss": "\"Up, was it?\""
+         }
         },
         "score": "balls that count (0-10)",
         "canAbandon": true,
@@ -498,16 +546,16 @@
         "caller": {
          "slot": "reporter",
          "lines": [
-          "\"Ten.\"",
-          "\"Twenty.\"",
-          "\"Thirty.\"",
-          "\"Forty.\"",
-          "\"Fifty.\"",
-          "\"Sixty.\"",
-          "\"Seventy.\"",
-          "\"Eighty.\"",
-          "\"Ninety.\"",
-          "\"And a hundred. He owes the hospice a fortune.\""
+          "\"One pound.\"",
+          "\"Two.\"",
+          "\"Three.\"",
+          "\"Four.\"",
+          "\"Five. He's not stopped.\"",
+          "\"Six pounds.\"",
+          "\"Seven.\"",
+          "\"Eight.\"",
+          "\"Nine. He's on to pans.\"",
+          "\"Ten. Can somebody stop him?\""
          ]
         }
        },
@@ -529,95 +577,319 @@
       "c-good": {
        "who": "rival",
        "say": [
-        "\"{activity.tens}.\" He throws the gloves at you. \"I'm a centre half. I'm a very good centre half.\""
+        "\"{activity.score} quid,\" he says. He's got it in change. It goes in the bucket one at a time. {if said:hand}\"By hand,\" he's saying. \"What, all of it?\"{/if}"
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"You owe the hospice.\"",
-         "tone": "confident",
-         "end": "good"
+         "label": "\"Is that everything?\"",
+         "tone": "calm",
+         "goto": "k"
         }
        ]
       },
       "c-poor": {
        "who": "rival",
        "say": [
-        "\"{activity.tens}. Can't head it, can't shoot it.\" He's having the time of his life."
+        "\"{activity.score} quid,\" he says. He's ever so nice about it. \"It's the pans, isn't it? They get in your head.\""
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"Next season.\"",
-         "tone": "humble",
-         "end": "poor"
+         "label": "\"It's not the pans.\"",
+         "tone": "honest",
+         "goto": "k"
         }
        ]
       },
       "c-stop": {
        "who": "rival",
        "say": [
-        "\"Walking off? That's a save, that.\""
+        "\"Where are you off? I've not done the drawers.\""
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"Fine.\"",
-         "tone": "humble",
-         "end": "poor"
+         "label": "\"I've got a stitch.\"",
+         "tone": "honest",
+         "goto": "k"
+        }
+       ]
+      },
+      "k": {
+       "who": "rival",
+       "say": [
+        "\"No, hang on. It's only quick.\" He gets a bit of paper out of his sock. It's out of a catalogue. \"The quiet one, or the big one?\""
+       ],
+       "replies": [
+        {
+         "id": "quiet",
+         "label": "\"The quiet one.\"",
+         "tone": "kind",
+         "end": "quiet"
+        },
+        {
+         "id": "many",
+         "label": "\"How many of you is there?\"",
+         "tone": "honest",
+         "end": "many"
+        },
+        {
+         "id": "no",
+         "label": "\"I'm not looking at that.\"",
+         "tone": "cold",
+         "end": "nolook"
+        }
+       ]
+      },
+      "c0": {
+       "who": "rival",
+       "say": [
+        "He gets on his line. He does his gloves up. He has a look at you, and then he has a look at the bouncy castle."
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "Put the ball down.",
+         "tone": "calm",
+         "goto": "playq"
+        },
+        {
+         "id": "ask",
+         "label": "\"What d'you do with your pans?\"",
+         "tone": "kind",
+         "goto": "c0b"
+        }
+       ]
+      },
+      "c0b": {
+       "who": "rival",
+       "say": [
+        "\"No, you're all right,\" he says. \"I don't want to go on.\""
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "\"You don't go on.\"",
+         "tone": "kind",
+         "goto": "playq"
+        },
+        {
+         "id": "good",
+         "label": "\"No. Good.\"",
+         "tone": "cold",
+         "goto": "playq"
+        }
+       ]
+      },
+      "playq": {
+       "activity": {
+        "mode": "challenge",
+        "name": "A pound a goal",
+        "intro": "Ten balls, {rival.short} in goal, a pound a goal for the bucket. {reporter.short}'s counting. You can hear the bouncy castle.",
+        "dials": {
+         "rounds": [
+          {
+           "kind": "corners",
+           "balls": 2,
+           "line": "He's on his line."
+          },
+          {
+           "kind": "keeper",
+           "balls": 3,
+           "line": "He's not saying anything."
+          },
+          {
+           "kind": "crossbar",
+           "balls": 1,
+           "line": "He looks at the bar. He looks at you."
+          },
+          {
+           "kind": "far",
+           "balls": 2,
+           "line": "He opens his mouth. He shuts it."
+          },
+          {
+           "kind": "double",
+           "line": "Last one. You can hear his gloves."
+          }
+         ],
+         "keeperSlot": "rival",
+         "lines": {
+          "keeper:saved": "He gives it you back.",
+          "keeper:hit": "He goes and gets it.",
+          "hit": "He nods.",
+          "streak3": "He puffs his cheeks out.",
+          "double:miss": "He gives you the ball."
+         }
+        },
+        "score": "balls that count (0-10)",
+        "canAbandon": true,
+        "fallback": null,
+        "cost": {
+         "energy": -4
+        },
+        "caller": {
+         "slot": "reporter",
+         "lines": [
+          "\"One pound.\"",
+          "\"Two.\"",
+          "\"Three.\"",
+          "\"Four.\"",
+          "\"Five. Is he all right?\"",
+          "\"Six pounds.\"",
+          "\"Seven.\"",
+          "\"Eight.\"",
+          "\"Nine. It's very quiet.\"",
+          "\"Ten.\""
+         ]
+        }
+       },
+       "result": [
+        [
+         "activity.abandoned",
+         "q-stop"
+        ],
+        [
+         "activity.score>=6",
+         "q-done"
+        ],
+        [
+         "",
+         "q-done"
+        ]
+       ]
+      },
+      "q-done": {
+       "who": "rival",
+       "say": [
+        "\"{activity.score} quid,\" he says. That's all he says. It goes in the bucket one at a time."
+       ],
+       "replies": [
+        {
+         "id": "sorry",
+         "label": "\"I didn't mean it, in the paper.\"",
+         "tone": "kind",
+         "end": "thaw"
+        },
+        {
+         "id": "ok",
+         "label": "\"Cheers.\"",
+         "tone": "cold",
+         "end": "shoes"
+        }
+       ]
+      },
+      "q-stop": {
+       "who": "rival",
+       "say": [
+        "He watches you go. He gets the ball out of the way for the next one."
+       ],
+       "replies": [
+        {
+         "id": "sorry",
+         "label": "\"I didn't mean it, in the paper.\"",
+         "tone": "kind",
+         "end": "thaw"
+        },
+        {
+         "id": "ok",
+         "label": "Keep going.",
+         "tone": "cold",
+         "end": "shoes"
         }
        ]
       }
      },
      "ends": {
-      "good": [
+      "quiet": [
        {
-        "text": "He pays the hospice in cash out of his own wallet, in front of the cameras. Somebody puts the clip up with sad music.",
-        "effects": {
-         "fans": 3,
-         "reputation": 2
-        },
-        "npc": [
-         {
-          "slot": "rival",
-          "respect": 6,
-          "bond": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "rival",
-          "tag": "beat-me-in-goal",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "best": "activity.tens",
-          "score": 1
-         }
-        }
-       }
-      ],
-      "poor": [
-       {
-        "text": "You pay the hospice for every save. He tells every interviewer for a month.",
+        "text": "\"That's what I said,\" he says. \"The quiet one.\" There's a little girl having the next go. It rolls right past him. He's still reading.",
         "effects": {
          "reputation": 1
         },
         "npc": [
          {
           "slot": "rival",
-          "bond": 2,
-          "grudge": -2
+          "bond": 6
          }
         ],
         "arc": {
          "set": {
-          "best": "activity.tens",
-          "score": -1
+          "pick": "quiet"
          }
         }
+       }
+      ],
+      "many": [
+       {
+        "text": "\"What, all together?\" he says. He folds it up, really small. \"It's only for in the week.\"",
+        "effects": {
+         "reputation": 1
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 3,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "pick": "many"
+         }
+        }
+       }
+      ],
+      "nolook": [
+       {
+        "text": "\"No, yeah,\" he says. \"It's only a dishwasher.\" There's a photo of everybody in the paper. He's at the back. He's still got the bit of paper in his glove.",
+        "effects": {
+         "reputation": 1
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "pick": "no"
+         }
+        }
+       }
+      ],
+      "thaw": [
+       {
+        "text": "\"No, it was funny,\" he says. \"The lads liked it. They've done a T-shirt.\" He goes off. Then he comes back. \"Which tablets do you use?\" he says.",
+        "effects": {
+         "reputation": 1
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 6,
+          "grudge": -6
+         }
+        ],
+        "arc": {
+         "set": {
+          "quiet": 0
+         }
+        }
+       }
+      ],
+      "shoes": [
+       {
+        "text": "He goes and stands by the bouncy castle, on his own. Somebody gives him all the shoes to hold.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": -2,
+          "grudge": 2
+         }
+        ]
        }
       ]
      }
@@ -639,23 +911,23 @@
      }
     ]
    },
-   "hint": "A season on: a charity day, him in goal"
+   "hint": "There's a bouncy castle on pitch one"
   },
   {
    "id": "nem-4",
-   "title": "His move",
+   "title": "The lot down the road",
    "stage": "phone",
    "after": {
-    "beat": "nem-1",
-    "seasons": [
-     1,
-     2
+    "beat": "nem-3",
+    "weeks": [
+     6,
+     16
     ]
    },
    "n": 4,
    "event": {
     "id": "arc-nem-4",
-    "title": "His move",
+    "title": "The lot down the road",
     "category": "rivals",
     "place": "home:sofa",
     "size": "big",
@@ -670,33 +942,36 @@
      ]
     },
     "setup": [
-     "{rival.short} has signed for your club's rivals, the ones down the road. He did a photo in their scarf. Your fans are sending you the photo.",
-     "{if arc.score==1}He kept the charity day gloves. They're in the background of the photo.{/if}"
+     "{rival.short}'s signed for the lot down the road. Everybody's sending you the picture. He's holding their scarf up. He's got his mouth open. He's telling the photographer something."
     ],
     "talk": {
-     "start": "m1",
+     "start": {
+      "if": "arc.quiet==1",
+      "then": "m0",
+      "else": "m1"
+     },
      "nodes": {
       "m1": {
        "who": "rival",
        "say": [
-        "A message from him, the night it's announced: \"Derby day. You and me. Bring your head.\""
+        "\"what day is it for bins\" \"round your way\""
        ],
        "replies": [
         {
          "id": "bring",
-         "label": "\"I'll bring it.\"",
-         "tone": "confident",
+         "label": "\"Thursday. Black one.\"",
+         "tone": "kind",
          "end": "bring"
         },
         {
          "id": "nice",
-         "label": "\"Good move for you, mate.\"",
-         "tone": "kind",
+         "label": "\"Who gave you this number?\"",
+         "tone": "calm",
          "end": "nice"
         },
         {
          "id": "post",
-         "label": "Post the photo with a clown emoji.",
+         "label": "Post his picture with a clown on it.",
          "tone": "reckless",
          "end": "post"
         },
@@ -704,7 +979,33 @@
          "id": "quiet",
          "label": "Say nothing.",
          "silent": true,
-         "end": "nice"
+         "end": "read"
+        }
+       ]
+      },
+      "m0": {
+       "who": "rival",
+       "say": [
+        "There's nothing from him."
+       ],
+       "replies": [
+        {
+         "id": "bins",
+         "label": "\"Black bin's Thursday, round here.\"",
+         "tone": "kind",
+         "end": "bins"
+        },
+        {
+         "id": "post",
+         "label": "Post his picture with a clown on it.",
+         "tone": "reckless",
+         "end": "post"
+        },
+        {
+         "id": "quiet",
+         "label": "Leave it.",
+         "silent": true,
+         "end": "green"
         }
        ]
       }
@@ -712,37 +1013,34 @@
      "ends": {
       "bring": [
        {
-        "text": "He sends back a picture of a header machine in his garden.",
+        "text": "\"and the green\" he puts. \"sorry\". \"and glass\". He's rented the big house at the end of your road. On the Thursday you get a picture of a bin.",
         "npc": [
          {
           "slot": "rival",
-          "respect": 4,
-          "grudge": 2
+          "bond": 6
          }
         ],
         "arc": {
          "set": {
           "bring": 1
          }
-        },
-        "cutscene": "cs-sofa-text"
+        }
        }
       ],
       "nice": [
        {
-        "text": "\"Cheers. I'm still winning every header.\"",
+        "text": "\"the paper\" he puts. \"what day is it though\". He's rented the big house at the end of your road. You can see him on the Thursday, going up and down, having a look at everybody's bins.",
         "npc": [
          {
           "slot": "rival",
-          "bond": 4
+          "bond": 1
          }
-        ],
-        "cutscene": "cs-handshake"
+        ]
        }
       ],
       "post": [
        {
-        "text": "Your fans love it. His new fans find your address. The club asks you to take it down and you do, an hour too late.",
+        "text": "It gets forty thousand likes. The club want it down, so you take it down. He's rented the big house at the end of your road. He goes past yours every morning, on the other side.",
         "effects": {
          "fans": 3,
          "boss": -2,
@@ -751,6 +1049,7 @@
         "npc": [
          {
           "slot": "rival",
+          "bond": -4,
           "grudge": 10
          }
         ],
@@ -763,10 +1062,55 @@
         ],
         "arc": {
          "set": {
-          "path": "war"
+          "path": "war",
+          "quiet": 1
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
+       }
+      ],
+      "read": [
+       {
+        "text": "You get a picture of a green bin, and a question mark. Then you get a picture of your own house. \"is this you\" he puts.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": -1
+         }
+        ],
+        "arc": {
+         "set": {
+          "bring": 1
+         }
+        }
+       }
+      ],
+      "bins": [
+       {
+        "text": "\"ta\" he puts. Then it's got the dots going, for about ten minutes. Then it stops. He's rented the big house at the end of your road. He puts the black one out.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 5,
+          "grudge": -6
+         }
+        ],
+        "arc": {
+         "set": {
+          "bring": 1,
+          "quiet": 0
+         }
+        }
+       }
+      ],
+      "green": [
+       {
+        "text": "He's rented the big house at the end of your road. On the Thursday he's out there in the rain with his hood up. He's putting the green one out. It's not green till next week.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": -1
+         }
+        ]
        }
       ]
      }
@@ -788,26 +1132,25 @@
      }
     ]
    },
-   "hint": "He's signed for the club you hate"
+   "hint": "Everybody's sending you the same picture"
   },
   {
    "id": "nem-5",
-   "title": "Derby day",
-   "stage": "screen",
-   "gameScreen": "match",
+   "title": "Quarter to nine",
+   "stage": "3d",
    "after": {
     "beat": "nem-4",
     "weeks": [
-     6,
-     12
+     2,
+     5
     ]
    },
    "n": 5,
    "event": {
     "id": "arc-nem-5",
-    "title": "Derby day",
+    "title": "Quarter to nine",
     "category": "rivals",
-    "place": "stadium:pitch",
+    "place": "home:door",
     "size": "big",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -815,98 +1158,13 @@
     "speaker": "rival",
     "trigger": {
      "when": [
-      "after-match"
+      "home:evening"
      ]
     },
     "setup": [
-     "Derby day, the late kick-off. Eighty-ninth minute, a cross from the right, you and {rival.short} going up for it together like you have for five seasons.",
-     "{if arc.path=='war'}Both sets of fans have been singing about the two of you since the warm-up.{/if}",
-     "{if arc.bring==1}You told him you'd bring your head. He taps his own on the way out of the tunnel.{/if}"
+     "It's quarter to nine at night, and it's chucking it down. {rival.short}'s on your step with his hood up. He's got a bag of salt."
     ],
-    "choices": [
-     {
-      "id": "head",
-      "label": "Go up for it.",
-      "tone": "brave",
-      "outcomes": [
-       {
-        "chance": 0.5,
-        "text": "You win it. First header you've won off him in five seasons. It goes in off the post. He lies on the grass and laughs until he's booked for time-wasting.",
-        "effects": {
-         "fans": 6,
-         "fame": 4
-        },
-        "npc": [
-         {
-          "slot": "rival",
-          "respect": 8
-         }
-        ],
-        "remember": [
-         {
-          "slot": "rival",
-          "tag": "lost-the-last-header",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "yours"
-        }
-       },
-       {
-        "chance": 0.5,
-        "text": "He wins it. Of course he wins it. He heads it out to the halfway line and points at his own head.",
-        "effects": {
-         "fans": -2
-        },
-        "npc": [
-         {
-          "slot": "rival",
-          "respect": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "rival",
-          "tag": "won-the-last-header",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "his"
-        }
-       }
-      ]
-     },
-     {
-      "id": "foot",
-      "label": "Let it drop and go for the volley.",
-      "tone": "confident",
-      "outcomes": [
-       {
-        "text": "You let it drop, and it drops perfectly, and you volley it over the bar. He shakes your hand at full time. \"Couldn't head it, could you.\"",
-        "npc": [
-         {
-          "slot": "rival",
-          "respect": 4,
-          "bond": 8,
-          "grudge": -6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "rival",
-          "tag": "shook-hands-on-derby-day",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "even"
-        }
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -921,9 +1179,385 @@
       "slot": "manager",
       "pick": "manager"
      }
+    ],
+    "talk": {
+     "start": "d1",
+     "nodes": {
+      "d1": {
+       "who": "rival",
+       "say": [
+        "\"It's come,\" he says. \"It's in. It's on.\" {if arc.pick=='quiet'}\"I got the one you said.\"{/if} He's dripping on your mat. \"D'you want to see it?\""
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "Get your coat.",
+         "tone": "kind",
+         "end": "go"
+        },
+        {
+         "id": "now",
+         "label": "\"What, now?\"",
+         "tone": "calm",
+         "goto": "d2"
+        },
+        {
+         "id": "no",
+         "label": "\"It's quarter to nine.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      },
+      "d2": {
+       "who": "rival",
+       "say": [
+        "\"It's got an hour and ten left on it,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "Get your coat.",
+         "tone": "kind",
+         "end": "go"
+        },
+        {
+         "id": "no",
+         "label": "\"I'm in my slippers.\"",
+         "tone": "honest",
+         "end": "no"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "go": [
+       {
+        "text": "He talks all the way down the road. It's a massive house. There's one light on in it.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "next": "nem-5c-house",
+         "afterWeeks": [
+          0,
+          0
+         ]
+        }
+       }
+      ],
+      "no": [
+       {
+        "text": "\"No, yeah,\" he says. \"It'll still be in tomorrow.\" He's left you the salt. You can see him from the landing, all the way down. He's telling next door's cat.",
+        "effects": {
+         "energy": 3
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": -4
+         }
+        ],
+        "arc": {
+         "end": "his"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "hint": "There's somebody at the door",
+   "requires": [
+    "arc.quiet==0"
+   ]
+  },
+  {
+   "id": "nem-5c-house",
+   "title": "The quiet one",
+   "stage": "3d",
+   "after": {
+    "objective": "scheduled"
+   },
+   "n": 5,
+   "event": {
+    "id": "nem-5c-house",
+    "title": "The quiet one",
+    "category": "rivals",
+    "place": "town:bungalow",
+    "size": "big",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "rival",
+    "trigger": {
+     "when": [
+      "home:evening",
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "There's nothing in it. There's one chair, and a telly on a box. He takes you right through to the kitchen, and he opens it to show you. It's all steam. There's one plate in there, and one fork."
+    ],
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "rival",
+      "pick": "rival"
+     },
+     {
+      "slot": "reporter",
+      "pick": "reporter"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ],
+    "talk": {
+     "start": "k1",
+     "nodes": {
+      "k1": {
+       "who": "rival",
+       "say": [
+        "\"The others are still up there,\" he says. \"It's school.\" He shuts it, and it starts up again. The two of you stand and look at it. \"It's dead quiet, isn't it?\" he says."
+       ],
+       "replies": [
+        {
+         "id": "tea",
+         "label": "\"What are you having for your tea?\"",
+         "tone": "kind",
+         "goto": "k2"
+        },
+        {
+         "id": "yeah",
+         "label": "\"It is, yeah.\"",
+         "tone": "honest",
+         "goto": "k2"
+        },
+        {
+         "id": "go",
+         "label": "\"I'd better get off.\"",
+         "tone": "calm",
+         "end": "off"
+        }
+       ]
+      },
+      "k2": {
+       "who": "rival",
+       "say": [
+        "\"Oh, I've had it,\" he says. He gets the box from under the telly. He puts it next to the chair. \"I've not shown you the drawers yet.\""
+       ],
+       "replies": [
+        {
+         "id": "stay",
+         "label": "Sit on the box.",
+         "tone": "kind",
+         "end": "stay"
+        },
+        {
+         "id": "go",
+         "label": "\"I've got training.\"",
+         "tone": "calm",
+         "end": "off"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "stay": [
+       {
+        "text": "You don't get in till gone midnight. Somebody's got a picture of you coming out of his, and he's one of theirs now. There were two plates in it when you left.",
+        "effects": {
+         "fans": -3,
+         "energy": -5
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 12,
+          "grudge": -10
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "came-round-to-see-it",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "even"
+        }
+       }
+      ],
+      "off": [
+       {
+        "text": "He sees you to the door. He sees you to the gate. He's on to tumble dryers by the time you're back at yours, and he hasn't got a coat on.",
+        "effects": {
+         "energy": -2
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "his"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "hint": "It's down the end of your road"
+  },
+  {
+   "id": "nem-5b-aisle",
+   "title": "One chop",
+   "stage": "3d",
+   "after": {
+    "beat": "nem-4",
+    "weeks": [
+     2,
+     5
     ]
    },
-   "hint": "Derby day: the last word"
+   "n": 5,
+   "event": {
+    "id": "nem-5b-aisle",
+    "title": "One chop",
+    "category": "rivals",
+    "place": "town:high-street",
+    "size": "big",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "rival",
+    "trigger": {
+     "when": [
+      "home:evening",
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "The big supermarket, about nine at night. {rival.short}'s in front of you with a basket. There's one chop in it, and one potato. He sees you, and he has a good look at the bleach."
+    ],
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "rival",
+      "pick": "rival"
+     },
+     {
+      "slot": "reporter",
+      "pick": "reporter"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ],
+    "talk": {
+     "start": "s1",
+     "nodes": {
+      "s1": {
+       "who": "rival",
+       "say": [
+        "He doesn't say anything. He's reading the back of it."
+       ],
+       "replies": [
+        {
+         "id": "ask",
+         "label": "\"Did you get one, in the end?\"",
+         "tone": "kind",
+         "goto": "s2"
+        },
+        {
+         "id": "go",
+         "label": "Go down a different aisle.",
+         "tone": "cold",
+         "end": "yours"
+        }
+       ]
+      },
+      "s2": {
+       "who": "rival",
+       "say": [
+        "He looks round to see who's behind him. \"Get what?\" he says."
+       ],
+       "replies": [
+        {
+         "id": "dish",
+         "label": "\"A dishwasher.\"",
+         "tone": "kind",
+         "end": "talk"
+        },
+        {
+         "id": "no",
+         "label": "\"Doesn't matter.\"",
+         "tone": "calm",
+         "end": "yours"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "talk": [
+       {
+        "text": "It takes him a bit to get going. They turn the lights off at the back of the shop. They turn them off in the middle. He's on to filters.",
+        "effects": {
+         "energy": -5
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 10,
+          "grudge": -12
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "came-round-to-see-it",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "even"
+        }
+       }
+      ],
+      "yours": [
+       {
+        "text": "You get your milk. You can see him from the till. He's stood by the dishwasher salt, and he's reading that. There's nobody else in the shop.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": -3,
+          "grudge": 4
+         }
+        ],
+        "arc": {
+         "end": "yours"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "hint": "He's in the big supermarket",
+   "requires": [
+    "arc.quiet==1"
+   ]
   }
  ]
 }

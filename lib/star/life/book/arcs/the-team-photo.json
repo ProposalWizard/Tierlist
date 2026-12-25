@@ -1,8 +1,8 @@
 {
  "id": "arc-the-team-photo",
- "title": "The team photo",
+ "title": "Definitely Thursday",
  "owner": "mate",
- "summary": "Official team photo day. A team-mate who's about to be sold asks to stand next to you, because it's his last one. A season on, the photo is on a wall somewhere you don't expect.",
+ "summary": "It's team photo day, and {mate.name}'s combed his hair. He wants to stand next to you, because it's his last one. He's off on Thursday. Nobody's told him that. He got it from his barber.",
  "size": "small",
  "about": {
   "who": [
@@ -36,27 +36,27 @@
  "ends": [
   {
    "id": "next-to-him",
-   "title": "Next to him",
-   "text": "On team photo day you stood next to a team-mate who knew he was leaving. He has that photo in his hall, wherever he plays."
+   "title": "Definitely the summer",
+   "text": "{mate.short}'s got one team photo up. It's got two people in it. He's definitely off in the summer. He's told his barber."
   },
   {
    "id": "the-back-row",
-   "title": "The back row",
-   "text": "You stood where you were put on team photo day. He's at the end of the row, looking at the camera like he already knows."
+   "title": "Twice as big",
+   "text": "There's a team photo in {mate.short}'s hall. You're next to him in it. You're the one with the giant head."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "tph-1-photo",
-   "title": "Photo day",
+   "title": "He's combed his hair",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-tph-1-photo",
-    "title": "Photo day",
+    "title": "He's combed his hair",
     "category": "teammates",
-    "place": "training:corridor",
+    "place": "training:pitch",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -68,7 +68,7 @@
      ]
     },
     "setup": [
-     "Team photo day. Benches on the pitch, the photographer on a ladder. {mate.name} catches your arm before you get on the bench. He's being sold on Thursday. Nobody knows yet."
+     "It's team photo day. There's three benches out, and a man up a ladder. {mate.name}'s got hold of your sleeve. He's combed his hair. He never combs his hair."
     ],
     "talk": {
      "start": "p1",
@@ -76,24 +76,50 @@
       "p1": {
        "who": "mate",
        "say": [
-        "\"Can I stand next to you? It's my last one. I'd like to be next to someone who'll look like they mean it.\""
+        "\"Stand next to me,\" he says. \"It's my last one. I'm off Thursday. Don't say anything, it's not out.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Course. Middle of the back row.\"",
+         "label": "\"Go on, then. Budge up.\"",
          "tone": "kind",
          "end": "next"
         },
         {
-         "id": "swap",
-         "label": "Swap places so he's in the middle.",
-         "tone": "kind",
-         "end": "middle"
+         "id": "who",
+         "label": "\"Who told you that?\"",
+         "tone": "honest",
+         "goto": "p2"
         },
         {
          "id": "where",
-         "label": "\"Stand where the photographer says.\"",
+         "label": "\"I'm stood over there.\"",
+         "tone": "cold",
+         "end": "where"
+        }
+       ]
+      },
+      "p2": {
+       "who": "mate",
+       "say": [
+        "\"My barber,\" he says. \"He does the chairman's gardener.\""
+       ],
+       "replies": [
+        {
+         "id": "year",
+         "label": "\"Didn't he say that last year?\"",
+         "tone": "honest",
+         "end": "year"
+        },
+        {
+         "id": "yes",
+         "label": "\"Right. Budge up.\"",
+         "tone": "kind",
+         "end": "next"
+        },
+        {
+         "id": "where",
+         "label": "\"Well, I'm stood over there.\"",
          "tone": "cold",
          "end": "where"
         }
@@ -103,7 +129,10 @@
      "ends": {
       "next": [
        {
-        "text": "You stand together. In the one they use, he's laughing at something you said, and so are you.",
+        "text": "You're meant to be down at the front, next to the gaffer. There's a gap there now, in the one they use. {mate.short}'s got his arm round you. The man up the ladder told him three times.",
+        "effects": {
+         "boss": -2
+        },
         "npc": [
          {
           "slot": "mate",
@@ -125,14 +154,13 @@
         }
        }
       ],
-      "middle": [
+      "year": [
        {
-        "text": "He ends up dead centre. The photographer says he's never seen a man look so pleased about a bench.",
+        "text": "\"That was a different barber,\" he says. He's stood next to you by now, anyway. He tells you to breathe in. In the one they use, you're telling him you are breathing in.",
         "npc": [
          {
           "slot": "mate",
-          "bond": 8,
-          "respect": 4
+          "bond": 5
          }
         ],
         "remember": [
@@ -151,7 +179,16 @@
       ],
       "where": [
        {
-        "text": "He goes to the end of the row. He's not smiling in any of them.",
+        "text": "He goes on the end. The man up the ladder wants everybody to budge up. He's got nobody to budge up to. There's a space next to him, in the one they use, about as big as you.",
+        "effects": {
+         "boss": 1
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -3
+         }
+        ],
         "arc": {
          "set": {
           "path": "end"
@@ -170,22 +207,22 @@
      }
     ]
    },
-   "hint": "Team photo day"
+   "hint": "There's a man up a ladder on the pitch"
   },
   {
    "id": "tph-1d-deep",
-   "title": "His last day",
+   "title": "It's the banks",
    "stage": "3d",
    "after": {
     "beat": "tph-1-photo",
     "weeks": [
      1,
-     3
+     1
     ]
    },
    "event": {
     "id": "arc-tph-1d-deep",
-    "title": "His last day",
+    "title": "It's the banks",
     "category": "teammates",
     "place": "club:dressing-room",
     "size": "small",
@@ -199,7 +236,8 @@
      ]
     },
     "setup": [
-     "{mate.name}'s transfer went through this morning. He's clearing his peg in a bin bag. The team photo is pinned up by the door, and he's in the middle, next to you."
+     "It was yesterday he was off. He did a speech on the Wednesday. He gave the kit man a plant. {if arc.path=='end'}He shook hands with everybody. He did yours quite quick.{/if}",
+     "He's stood at his peg now with everything he's got in a bin bag, and he's looking at his phone."
     ],
     "talk": {
      "start": "a",
@@ -207,24 +245,24 @@
       "a": {
        "who": "mate",
        "say": [
-        "\"Can you get me a copy? A big one. Not the website one.\""
+        "\"It'll be Monday,\" he says. \"They don't do them on a Friday. It's the banks.\" He's moved the bin bag behind him. \"Listen, can you get me that photo? A big one. For the new place.\""
        ],
        "replies": [
         {
-         "id": "frame",
-         "label": "Get one framed and drive it round.",
+         "id": "bag",
+         "label": "\"Give us that bag here.\"",
+         "tone": "kind",
+         "end": "bag"
+        },
+        {
+         "id": "big",
+         "label": "\"How big?\"",
          "tone": "kind",
          "end": "frame"
         },
         {
-         "id": "ask",
-         "label": "Ask the media lad for a copy.",
-         "tone": "calm",
-         "end": "ask"
-        },
-        {
-         "id": "forget",
-         "label": "\"Sure.\" Then forget.",
+         "id": "sure",
+         "label": "\"Yeah, sure.\"",
          "tone": "cold",
          "end": "forget"
         }
@@ -232,13 +270,35 @@
       }
      },
      "ends": {
-      "frame": [
+      "bag": [
        {
-        "text": "His wife opens the door and cries a bit. He hangs it while you're there.",
+        "text": "You hang it all back up for him. Boots. Shampoo. A picture of his dog. Neither of you says anything. \"Only till Monday,\" he says. The kit man comes in. He wants to know if he should give the plant back.",
+        "effects": {
+         "energy": -1
+        },
         "npc": [
          {
           "slot": "mate",
           "bond": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "bag"
+         }
+        }
+       }
+      ],
+      "frame": [
+       {
+        "text": "It's three foot by five. It won't go in a car, so you carry it round to his, on your head. It rains. He's got the nail in already. It's right over the telly.",
+        "effects": {
+         "energy": -4
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 8
          }
         ],
         "remember": [
@@ -252,41 +312,19 @@
          "set": {
           "deep": "frame"
          }
-        },
-        "cutscene": "cs-car-park"
-       }
-      ],
-      "ask": [
-       {
-        "text": "It comes in a cardboard tube a week later.",
-        "npc": [
-         {
-          "slot": "mate",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "deep": "ask"
-         }
-        },
-        "cutscene": "cs-dressing-room"
+        }
        }
       ],
       "forget": [
        {
-        "text": "He asks once more by text, and then doesn't.",
+        "text": "You remember it on the Tuesday, in the bath. You've forgotten it again by the time you're dry. He asks the photographer for the number of the shop.",
         "npc": [
          {
           "slot": "mate",
-          "grudge": 2
+          "bond": -2,
+          "grudge": 3
          }
         ],
-        "arc": {
-         "set": {
-          "deep": "forget"
-         }
-        },
         "remember": [
          {
           "slot": "mate",
@@ -294,7 +332,11 @@
           "strength": 2
          }
         ],
-        "cutscene": "cs-drive-past"
+        "arc": {
+         "set": {
+          "deep": "forget"
+         }
+        }
        }
       ]
      }
@@ -308,23 +350,23 @@
      }
     ]
    },
-   "hint": "Your team-mate's transfer has gone through"
+   "hint": "He's still here"
   },
   {
    "id": "tph-2-wall",
-   "title": "The photo",
+   "title": "By the toilet",
    "stage": "phone",
    "after": {
-    "beat": "tph-1-photo",
-    "seasons": [
-     1,
-     1
+    "beat": "tph-1d-deep",
+    "weeks": [
+     10,
+     20
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-tph-2-wall",
-    "title": "The photo",
+    "title": "By the toilet",
     "category": "teammates",
     "place": "home:sofa",
     "size": "small",
@@ -338,103 +380,164 @@
      ]
     },
     "setup": [
-     "A season on. {mate.short} sends a photo from his new house: his hall, a frame on the wall. It's last season's team photo.",
-     "{if arc.deep=='frame'}He still says you drove the frame round yourself.{/if}",
-     "{if mem(mate,'said-sure-about-the-photo-and-forgot')}He got it from the club shop in the end. He paid for it.{/if}"
+     "{if sameClub && mate.overall>=1}{mate.short}'s still here. It's definitely the summer now.{/if}{if sameClub && !mate.overall>=1}{mate.short}'s gone. It wasn't a Thursday.{/if}",
+     "{if !sameClub}You've gone, and {mate.short}'s still there. It's definitely the summer now.{/if}",
+     "He's sent you a picture of his hall. It's the team photo, in a frame. {if arc.deep=='frame'}He's had to move it. You couldn't see the telly.{/if}",
+     "{if arc.path=='next'}It's the two of you. He's cut everybody else off with the frame.{/if}",
+     "{if arc.path=='end'}You know that space, next to him? There's somebody in it. It's you. He's cut you out of a programme and stuck you on. You're about twice as big as everybody else.{/if}",
+     "{if mem(mate,'said-sure-about-the-photo-and-forgot')}It's still got the price on. He got it himself, from the club shop.{/if}"
     ],
-    "choices": [
-     {
-      "id": "zoom",
-      "label": "Zoom in.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.path=='next'",
-        "text": "The two of you in the back row, laughing at something. He's written under it: \"Best day there.\"",
-        "npc": [
-         {
-          "slot": "mate",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "end": "next-to-him"
-        },
-        "book": {
-         "tag": "the-last-team-photo",
-         "strength": 2
-        }
-       },
-       {
-        "text": "He's at the end of the row, not smiling. You wonder why he framed that one.",
-        "npc": [
-         {
-          "slot": "mate",
-          "bond": -2
-         }
-        ],
-        "arc": {
-         "end": "the-back-row"
-        }
-       }
-      ]
-     },
-     {
-      "id": "reply",
-      "label": "\"Looks good, mate.\"",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='next'",
-        "text": "\"It's the only one I framed.\"",
-        "npc": [
-         {
-          "slot": "mate",
-          "bond": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "mate",
-          "tag": "stood-next-to-me-in-my-last-photo",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "next-to-him"
-        },
-        "book": {
-         "tag": "the-last-team-photo",
-         "strength": 2
-        }
-       },
-       {
-        "text": "\"Cheers.\" That's all.",
-        "npc": [
-         {
-          "slot": "mate",
-          "bond": -1
-         }
-        ],
-        "effects": {
-         "team": -1
-        },
-        "arc": {
-         "end": "the-back-row"
-        }
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
       "slot": "mate",
       "pick": "squad"
      }
-    ]
+    ],
+    "talk": {
+     "start": "t1",
+     "nodes": {
+      "t1": {
+       "who": "mate",
+       "say": [
+        "\"its by the toilet\" \"so everybody sees it\" \"been to the barbers\" \"he says its YOU now\" \"youre off thursday\""
+       ],
+       "replies": [
+        {
+         "id": "comb",
+         "label": "Ring your agent.",
+         "tone": "reckless",
+         "end": "agent"
+        },
+        {
+         "id": "barber",
+         "label": "\"Get a different barber.\"",
+         "tone": "calm",
+         "end": "barber"
+        },
+        {
+         "id": "stand",
+         "label": "\"Better stand next to me, then.\"",
+         "tone": "kind",
+         "end": "stand"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "agent": [
+       {
+        "if": "arc.path=='next'",
+        "text": "Your agent's not heard anything. He's heard now. He's told four clubs by dinner time, and it's in the paper on the Friday. \"told you\" he puts. \"banks\"",
+        "effects": {
+         "boss": -3,
+         "fame": 2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "end": "next-to-him"
+        },
+        "book": {
+         "tag": "the-last-team-photo",
+         "strength": 2
+        }
+       },
+       {
+        "text": "Your agent's not heard anything. He's heard now. He's told four clubs by dinner time, and it's in the paper on the Friday. \"told you\" he puts. \"banks\"",
+        "effects": {
+         "boss": -3,
+         "fame": 2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "end": "the-back-row"
+        }
+       }
+      ],
+      "barber": [
+       {
+        "if": "arc.path=='next'",
+        "text": "\"he IS a different barber\" he puts. You're not off, on the Thursday. \"monday then\" he puts.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "end": "next-to-him"
+        },
+        "book": {
+         "tag": "the-last-team-photo",
+         "strength": 2
+        }
+       },
+       {
+        "text": "\"he IS a different barber\" he puts. You're not off, on the Thursday. \"monday then\" he puts.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "end": "the-back-row"
+        }
+       }
+      ],
+      "stand": [
+       {
+        "if": "arc.path=='next'",
+        "text": "He's round at yours in twenty minutes. He's combed his hair. He makes you do it on the step, with your arms round each other, and next door has to come out and take it.",
+        "effects": {
+         "energy": -2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 7
+         }
+        ],
+        "arc": {
+         "end": "next-to-him"
+        },
+        "book": {
+         "tag": "the-last-team-photo",
+         "strength": 2
+        }
+       },
+       {
+        "text": "He's round at yours in twenty minutes. He's combed his hair. He makes you do it on the step, with your arms round each other, and next door has to come out and take it.",
+        "effects": {
+         "energy": -2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 8,
+          "grudge": -3
+         }
+        ],
+        "arc": {
+         "end": "the-back-row"
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "A season on, a photo on a wall"
+   "hint": "He's sent you a picture of his hall"
   }
  ]
 }

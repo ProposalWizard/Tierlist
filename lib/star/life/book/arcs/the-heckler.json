@@ -1,8 +1,8 @@
 {
  "id": "arc-the-heckler",
- "title": "Row F",
+ "title": "You're not Maurice",
  "owner": "fan",
- "summary": "A man in row F shouts the same thing at you every home game. One Saturday you can hear it on the pitch, and you turn round. A season on, he's still in row F.",
+ "summary": "There's a man in row F. Every time you get the ball, he shouts the same thing. YOU'RE NOT MAURICE. It's full time now, and he's come down to the front, in case you missed it.",
  "size": "small",
  "about": {
   "who": [
@@ -35,25 +35,25 @@
  "ends": [
   {
    "id": "row-f",
-   "title": "Row F",
-   "text": "The man in row F shouted at you for a season, until he started shouting for you."
+   "title": "Not {you.short}",
+   "text": "There's a man in row F who shouts the same thing at all of them. They're not you. You never did find out what was so good about Maurice."
   },
   {
    "id": "the-steward",
-   "title": "The steward",
-   "text": "You had a man thrown out of row F. His seat's been empty since."
+   "title": "The other side",
+   "text": "{if arc.deep=='over'}He's back in his old seat. YOU'RE NOT MAURICE, you get, every time. It's got a FAIR PLAY on the end of it now.{/if}{if !arc.deep=='over'}He's in row F, on the other side. It's eight pounds dearer. You still get it. You just get it a second late.{/if}"
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "hck-1",
-   "title": "Row F",
+   "title": "Who's Maurice?",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-hck-1",
-    "title": "Row F",
+    "title": "Who's Maurice?",
     "category": "fans",
     "place": "stadium:pitch",
     "size": "small",
@@ -71,7 +71,7 @@
      ]
     },
     "setup": [
-     "{fan.name} sits in row F by the corner flag. Every time you take a corner he shouts \"Hit the first man, you donkey.\" Today you didn't hit the first man."
+     "{fan.name}'s always in row F. Home and away, he rings up for it. Every time you get the ball he shouts the same thing. \"YOU'RE NOT MAURICE.\" It's full time now, and he's come down to the front."
     ],
     "talk": {
      "start": "h1",
@@ -79,7 +79,7 @@
       "h1": {
        "who": "fan",
        "say": [
-        "At full time he's at the front of the stand, leaning over. \"You heard me. Hit the first man.\""
+        "\"You're not Maurice,\" he says. He says it quite quietly, close up."
        ],
        "replies": [
         {
@@ -90,23 +90,51 @@
          "told": "not-wrong"
         },
         {
+         "id": "who",
+         "label": "\"Who's Maurice?\"",
+         "tone": "honest",
+         "goto": "h2"
+        },
+        {
          "id": "back",
-         "label": "\"Come and take one, then.\"",
+         "label": "\"You come and have a go, then.\"",
          "tone": "fiery",
          "end": "back",
          "told": "come-take-one"
         },
         {
          "id": "steward",
-         "label": "Point him out to a steward.",
+         "label": "\"Can somebody move him?\"",
          "tone": "cold",
          "end": "steward"
+        }
+       ]
+      },
+      "h2": {
+       "who": "fan",
+       "say": [
+        "\"Who's MAURICE?\" he says. He says it to all of row F. He says it to a steward, and a woman with a pie. \"WHO'S MAURICE?\""
+       ],
+       "replies": [
+        {
+         "id": "fair",
+         "label": "\"Well, I'm not him, anyway.\"",
+         "tone": "humble",
+         "end": "fair",
+         "told": "not-wrong"
         },
         {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "end": "fair"
+         "id": "back",
+         "label": "\"You come and have a go, then.\"",
+         "tone": "fiery",
+         "end": "back",
+         "told": "come-take-one"
+        },
+        {
+         "id": "steward",
+         "label": "\"Can somebody move him?\"",
+         "tone": "cold",
+         "end": "steward"
         }
        ]
       }
@@ -114,7 +142,10 @@
      "ends": {
       "fair": [
        {
-        "text": "He wasn't ready for that. He sits down and folds his arms. The next game he shouts it once, quieter.",
+        "text": "\"No,\" he says. \"Well. No.\" He'd got something else ready. Next game you get it every time, same as ever. \"YOU'RE NOT MAURICE.\" Then there's a gap. \"FAIR PLAY TO HIM, THOUGH.\"",
+        "effects": {
+         "fans": 1
+        },
         "npc": [
          {
           "slot": "fan",
@@ -131,10 +162,10 @@
       ],
       "back": [
        {
-        "text": "Half the stand cheers you and half cheers him. Somebody films it. On Monday it's a picture with a caption.",
+        "text": "He's got one leg over the wall before anybody can stop him. He's sixty-eight. It takes three stewards to get it back. It's on everybody's phone by the time you're in the car. It's you they're laughing at.",
         "effects": {
          "fame": 1,
-         "fans": -1
+         "fans": -2
         },
         "npc": [
          {
@@ -146,7 +177,7 @@
         "remember": [
          {
           "slot": "fan",
-          "tag": "told-me-to-take-a-corner",
+          "tag": "told-me-to-have-a-go",
           "strength": 1
          }
         ],
@@ -159,9 +190,9 @@
       ],
       "steward": [
        {
-        "text": "Two stewards walk him out down the steps while the stand boos you. His seat is empty for the rest of the season.",
+        "text": "They walk him out past the pies. By the time he's at the gate the whole stand's singing it. YOU'RE NOT MAURICE. It's got quite a good tune.",
         "effects": {
-         "fans": -2
+         "fans": -3
         },
         "npc": [
          {
@@ -194,11 +225,11 @@
      }
     ]
    },
-   "hint": "The man in row F"
+   "hint": "The man from row F's come down to the front"
   },
   {
    "id": "hck-1d-deep",
-   "title": "Row F's lad",
+   "title": "This is Maurice",
    "stage": "3d",
    "after": {
     "beat": "hck-1",
@@ -209,9 +240,9 @@
    },
    "event": {
     "id": "arc-hck-1d-deep",
-    "title": "Row F's lad",
+    "title": "This is Maurice",
     "category": "fans",
-    "place": "ground:corner",
+    "place": "stadium:pitch",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -223,7 +254,7 @@
      ]
     },
     "setup": [
-     "Row F. The man who shouts at you has a lad with him today, about ten, in your shirt. The lad shouts your name every time you get the ball. His dad shouts the other thing."
+     "Row F. He's got his grandson with him today. The lad's about seven. He's got your shirt on, right down to his knees."
     ],
     "talk": {
      "start": "a",
@@ -231,24 +262,24 @@
       "a": {
        "who": "fan",
        "say": [
-        "At a corner the lad waves at you."
+        "\"This is Maurice,\" he says. He's looking up at the floodlights. \"He picked you. I've told him. I've shown him all the videos.\""
        ],
        "replies": [
         {
-         "id": "wave",
-         "label": "Wave back at the lad.",
+         "id": "hello",
+         "label": "\"So you're Maurice.\"",
          "tone": "kind",
-         "end": "wave"
+         "end": "hello"
         },
         {
-         "id": "score",
-         "label": "Score from the corner and point at the lad.",
+         "id": "taste",
+         "label": "\"He knows what he's looking at.\"",
          "tone": "confident",
-         "end": "score"
+         "end": "taste"
         },
         {
          "id": "ignore",
-         "label": "Take the corner.",
+         "label": "Go down the tunnel.",
          "tone": "calm",
          "end": "ignore"
         }
@@ -256,56 +287,67 @@
       }
      },
      "ends": {
-      "wave": [
+      "hello": [
        {
-        "text": "His dad stops mid-shout and looks at his son. He doesn't shout again till the eighty-third minute.",
+        "text": "\"I AM,\" says the lad. He pulls his grandad's sleeve. \"I'm Maurice,\" says the lad. \"He's NOT.\" \"That's what I've been TELLING people,\" says {fan.short}. You're there twenty minutes. Your bath's gone cold.",
+        "effects": {
+         "energy": -3,
+         "fans": 2
+        },
         "npc": [
          {
           "slot": "fan",
-          "bond": 4
+          "bond": 8
          }
         ],
         "remember": [
          {
           "slot": "fan",
-          "tag": "waved-at-my-lad",
+          "tag": "said-hello-to-our-maurice",
           "strength": 2
          }
         ],
         "arc": {
          "set": {
-          "deep": "wave"
+          "deep": "hello"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
-      "score": [
+      "taste": [
        {
-        "text": "You don't score. The lad cheers anyway, and his dad laughs.",
+        "text": "\"He's seven,\" he says. \"He eats crayons.\" The lad's got a blue tongue. He shows you.",
+        "effects": {
+         "fans": 1
+        },
         "npc": [
          {
           "slot": "fan",
-          "bond": 2
+          "bond": 3,
+          "respect": 2
          }
         ],
         "arc": {
          "set": {
-          "deep": "score"
+          "deep": "taste"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ],
       "ignore": [
        {
-        "text": "You let it go, and get on with your day.",
+        "text": "You can hear the lad behind you, all the way down the tunnel. \"YOU'RE NOT MAURICE,\" shouts the lad. He's waving. He thinks it's what you say.",
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": -3
+         }
+        ],
         "arc": {
          "set": {
           "deep": "ignore"
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ]
      }
@@ -319,29 +361,32 @@
      }
     ]
    },
-   "hint": "The man in row F has brought his lad"
+   "hint": "The man from row F's got somebody with him",
+   "requires": [
+    "!arc.path=='out'"
+   ]
   },
   {
    "id": "hck-2",
-   "title": "Next season",
+   "title": "Not {you.short}",
    "stage": "3d",
    "after": {
-    "beat": "hck-1",
-    "seasons": [
-     1,
-     1
+    "beat": "hck-1d-deep",
+    "weeks": [
+     10,
+     24
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-hck-2",
-    "title": "Next season",
+    "title": "Not {you.short}",
     "category": "fans",
     "place": "stadium:pitch",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "fan",
     "trigger": {
      "when": [
@@ -349,93 +394,268 @@
      ]
     },
     "setup": [
-     "A season on. A home game, your first corner.",
-     "{if arc.path=='out'}Row F by the corner flag has an empty seat in it.{/if}",
-     "{if !arc.path=='out'}{fan.short} is in row F with a flask, waiting.{/if}",
-     "{if arc.deep=='wave'}His lad still sits next to him in row F, waving.{/if}"
+     "There's a young lad doing his stretches at full time, down by the corner flag. He's about eighteen. He's in front of row F, and he's getting it. \"You're not {you.short}!\" shouts {fan.short}. \"You're not {you.short}!\"",
+     "{if arc.deep=='hello'}\"He's NOT,\" says a little voice next to him.{/if}"
     ],
-    "choices": [
-     {
-      "id": "first",
-      "label": "Hit the first man on purpose.",
-      "tone": "confident",
-      "outcomes": [
-       {
-        "if": "!arc.path=='out'",
-        "text": "You hit the first man. {fan.short} stands up and claps, and shouts \"Again.\" It goes in off the second man.",
-        "effects": {
-         "fans": 2
-        },
-        "npc": [
-         {
-          "slot": "fan",
-          "respect": 4,
-          "bond": 6
-         }
-        ],
-        "arc": {
-         "end": "row-f"
-        }
-       },
-       {
-        "text": "You hit the first man. Nobody in row F says anything, because nobody is there.",
-        "npc": [
-         {
-          "slot": "fan",
-          "grudge": 4
-         }
-        ],
-        "effects": {
-         "fans": -1
-        },
-        "arc": {
-         "end": "the-steward"
-        }
-       }
-      ]
-     },
-     {
-      "id": "look",
-      "label": "Look up at row F.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "!arc.path=='out'",
-        "text": "He waves his flask. You wave back without thinking about it.",
-        "npc": [
-         {
-          "slot": "fan",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "end": "row-f"
-        }
-       },
-       {
-        "text": "The seat's still empty. A steward told you he moved to the away end to watch you from there.",
-        "npc": [
-         {
-          "slot": "fan",
-          "grudge": 2
-         }
-        ],
-        "arc": {
-         "end": "the-steward"
-        }
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
       "slot": "fan",
       "pick": "fan"
      }
+    ],
+    "talk": {
+     "start": "e1",
+     "nodes": {
+      "e1": {
+       "who": "fan",
+       "say": [
+        "\"Well, he's NOT,\" he says, when he sees you."
+       ],
+       "replies": [
+        {
+         "id": "leave",
+         "label": "\"He's eighteen. Leave him alone.\"",
+         "tone": "kind",
+         "end": "leave"
+        },
+        {
+         "id": "right",
+         "label": "\"He's not wrong, son.\"",
+         "tone": "confident",
+         "end": "right"
+        },
+        {
+         "id": "maurice",
+         "label": "\"What happened to Maurice?\"",
+         "tone": "honest",
+         "goto": "e2"
+        }
+       ]
+      },
+      "e2": {
+       "who": "fan",
+       "say": [
+        "\"He went to Norway,\" he says. He's looking at the corner flag. \"In the March. He never said.\""
+       ],
+       "replies": [
+        {
+         "id": "leave",
+         "label": "\"Leave the lad alone, eh?\"",
+         "tone": "kind",
+         "end": "leave"
+        },
+        {
+         "id": "right",
+         "label": "\"I'm not going anywhere.\"",
+         "tone": "calm",
+         "end": "stopping"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "leave": [
+       {
+        "text": "\"You were eighteen,\" he says. \"It never did you any harm.\" He folds his arms. He gives it about a minute. \"WELL, HE'S NOT, THOUGH.\" You take the lad in with you. He wants to know who you are, then, if he's not you.",
+        "effects": {
+         "team": 3,
+         "fans": -1
+        },
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 3,
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "end": "row-f"
+        }
+       }
+      ],
+      "right": [
+       {
+        "text": "The whole of row F gets up and claps you. The lad goes in on his own. He's got his boots in his hand. He's not finished his stretches.",
+        "effects": {
+         "fans": 3,
+         "team": -3
+        },
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 8
+         }
+        ],
+        "arc": {
+         "end": "row-f"
+        }
+       }
+      ],
+      "stopping": [
+       {
+        "text": "\"That's what he said,\" he says. He gets his flask lid back on. It takes him three goes. \"See you Saturday, then,\" he says.",
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 10,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "end": "row-f"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "hint": "There's somebody getting it from row F",
+   "requires": [
+    "!arc.path=='out'"
+   ]
+  },
+  {
+   "id": "hck-2b-otherside",
+   "title": "He's moved",
+   "stage": "3d",
+   "after": {
+    "beat": "hck-1",
+    "weeks": [
+     6,
+     16
     ]
    },
-   "hint": "A season on, row F"
+   "n": 2,
+   "event": {
+    "id": "hck-2b-otherside",
+    "title": "He's moved",
+    "category": "fans",
+    "place": "stadium:pitch",
+    "size": "small",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "fan",
+    "trigger": {
+     "when": [
+      "after-match"
+     ]
+    },
+    "setup": [
+     "There's nobody in his seat in row F. Somebody's put a pie on it. Then you hear it. It's coming from the other side, right across the pitch. It takes a second to get to you. \"YOU'RE NOT MAURICE.\" He's got himself a new seat. It's row F."
+    ],
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "fan",
+      "pick": "fan"
+     }
+    ],
+    "talk": {
+     "start": "o1",
+     "nodes": {
+      "o1": {
+       "who": "fan",
+       "say": [
+        "\"IT'S EIGHT POUND DEARER OVER HERE,\" he shouts."
+       ],
+       "replies": [
+        {
+         "id": "over",
+         "label": "Walk over there.",
+         "tone": "humble",
+         "end": "over"
+        },
+        {
+         "id": "wave",
+         "label": "\"YOU'RE NOT WRONG.\"",
+         "tone": "confident",
+         "end": "shout"
+        },
+        {
+         "id": "go",
+         "label": "Go in.",
+         "tone": "cold",
+         "end": "go"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "over": [
+       {
+        "text": "It's a long way, with everybody watching. \"I shouldn't have done that,\" you tell him. \"No,\" he says. \"You shouldn't.\" He gives you half a pie. It's cold. \"Maurice wouldn't have,\" he says.",
+        "effects": {
+         "fans": 2,
+         "energy": -1
+        },
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 8,
+          "grudge": -10
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "over"
+         },
+         "end": "the-steward"
+        }
+       }
+      ],
+      "shout": [
+       {
+        "text": "\"WHAT?\" he shouts. \"I SAID YOU'RE NOT WRONG.\" \"WHAT?\" There's a man with a mower, in the middle. He turns it off for you.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 4,
+          "grudge": -5
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "shout"
+         },
+         "end": "the-steward"
+        }
+       }
+      ],
+      "go": [
+       {
+        "text": "You can hear it all the way down the tunnel. You can hear it with the door shut. The kit man's humming it.",
+        "effects": {
+         "team": 1,
+         "fans": -1
+        },
+        "npc": [
+         {
+          "slot": "fan",
+          "grudge": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "go"
+         },
+         "end": "the-steward"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "hint": "You can hear something",
+   "requires": [
+    "arc.path=='out'"
+   ]
   }
  ]
 }
