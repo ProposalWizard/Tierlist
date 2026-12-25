@@ -119,7 +119,7 @@ class Model:
                 for t in (-1, 1):
                     with self.at(x + s * (w / 2 + over), y + h, z, ry=0 if t > 0 else 180):
                         with self.at(rx=a): self.box(0, -.1, L / 2, .08, .2, L, "paint", "#f2ead9", .02, 9)
-    def flatroof(self, x, y, z, w, d, col="#5b6068", lip=KIT1, up=.35):
+    def flatroof(self, x, y, z, w, d, col="#7b7d7c", lip="#e6dcc8", up=.35):
         self.box(x, y - .05, z, w, .1, d, "felt", col, .01, 1.5)
         for s in (-1, 1): self.box(x, y - .1, z + s * (d / 2), w + .2, up, .2, "paint", lip, .04, 2); self.box(x + s * (w / 2), y - .1, z, .2, up, d + .2, "paint", lip, .04, 2)
     def window(self, x, y, w, h, z=0, frame="#f6f1e6", bars=1, glow=.8, sill=True):

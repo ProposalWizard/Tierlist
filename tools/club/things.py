@@ -28,7 +28,7 @@ def pies(s):
     m = Model(3); yard(m, 5.7, 5.7)
     if s == 1:  # a tea caravan with a pie on the roof
         with m.at(-.2, 0, -.9):
-            m.box(0, .55, 0, 4, 1.9, 2, "paint", CREAM, .22, 1.2); m.box(0, .5, 0, 4.06, .55, 2.06, "paint", KIT1, .12, 1.4, vary=0); m.box(0, 2.42, 0, 4.1, .12, 2.1, "paint", WHITE, .05, 1.4)
+            m.box(0, .55, 0, 4, 1.9, 2, "paint", CREAM, .22, 1.2); m.box(0, .5, 0, 4.06, .55, 2.06, "paint", "#5fa39a", .12, 1.4); m.box(0, 2.42, 0, 4.1, .12, 2.1, "paint", WHITE, .05, 1.4)
             for x in (-1.1, 1.1): m.box(x, .1, 1.0, .72, .72, .16, "paint", "#23282e", .2, 9, rz=0); m.box(x, .28, 1.07, .34, .34, .1, "paint", STEEL, .1, 9)
             m.box(-.2, 1.3, 1.0, 2.5, .95, .1, "paint", "#3a2a20", .02, 9, glow=.8); m.box(-.2, 1.2, 1.2, 2.7, .1, .5, "plank", TIMBER, .03, 9); m.awning(-.2, 2.45, 1.0, 2.8, 1.0, .4)
             for i in range(4): m.pie(-1.1 + i * .5, 1.3, 1.22, .15)
@@ -37,8 +37,8 @@ def pies(s):
     else:
         w, d, h = (4.6, 2.9, 2.7) if s == 2 else (5.2, 3.3, 3.4)
         with m.at(0, 0, -1.1):
-            house(m, w, h, d, ("plank", CREAM) if s == 2 else ("brick", BRICK)); m.box(0, .02, 0, w + .05, 1.0, d + .05, "plank", KIT1, .04, 1.4, vary=0)
-            m.roof(0, h, 0, w, d, 1.15, "tile" if s == 3 else "tin", TILE if s == 3 else KIT1, ends=("plank", CREAM)); z = d / 2
+            house(m, w, h, d, ("plank", CREAM) if s == 2 else ("brick", BRICK)); m.box(0, .02, 0, w + .05, 1.0, d + .05, "plank", "#3d7a6c", .04, 1.4)
+            m.roof(0, h, 0, w, d, 1.15, "tile" if s == 3 else "tin", TILE if s == 3 else "#e0a63c", ends=("plank", CREAM)); z = d / 2
             m.box(-.6, 1.05, z, 2.8, 1.15, .1, "paint", "#3a2a20", .02, 9, glow=.9); m.box(-.6, .95, z + .25, 3.1, .12, .6, "plank", TIMBER, .03, 9); m.awning(-.6, 2.45, z, 3.2, 1.05); m.door(1.6, z=z, col=GREEN); [m.pie(-1.7 + i * .55, 1.07, z + .28, .17) for i in range(5)]
             m.sign("PIES", -.6, 2.55, 2.3, .62, z + .02, back=DARK, frame=GOLD); chimney(m, -w * .32, h + .5, -.5, 1.3); m.pie(w * .2, h + 1.1, 0, 1.1 if s == 2 else 1.4)
             with m.at(w / 2, 0, 0, 90): m.window(0, 1.1, 1, 1.0)
@@ -49,7 +49,7 @@ def pies(s):
 def turnstiles(s):
     m = Model(5); yard(m, 5.7, 5.8)
     def gate(x, z, h=2.2):
-        m.box(x, 0, z, .5, 1.05, .9, "paint", KIT1, .06, 9, vary=0); m.box(x, 1.05, z, .56, .08, .96, "paint", STEEL, .03, 9, gloss=.7)
+        m.box(x, 0, z, .5, 1.05, .9, "paint", "#3b6f8f", .06, 9); m.box(x, 1.05, z, .56, .08, .96, "paint", STEEL, .03, 9, gloss=.7)
         for a in (0, 120, 240): m.stick((x + .25, .95, z), (x + .95, .95 + .35 * math.sin(math.radians(a)), z + .35 * math.cos(math.radians(a))), .04, col=STEEL, gloss=.8)
     if s == 1:
         with m.at(-1.7, 0, -.6): m.box(0, 0, 0, 1.6, 2.2, 1.7, "plank", CREAM, .05, 1.1); m.box(0, 2.2, 0, 2.0, .14, 2.1, "tin", "#a9b4b6", .04, 1.2, rx=6); m.box(.0, 1.05, .86, 1.0, .8, .08, "paint", "#33261e", .02, 9, glow=.9); m.box(0, .95, 1.0, 1.2, .1, .4, "plank", TIMBER, .03, 9)
@@ -60,7 +60,7 @@ def turnstiles(s):
         n = 2 if s == 2 else 3; h = 2.9 if s == 2 else 3.6; d = 2.6
         with m.at(0, 0, -1.0):
             house(m, 5.4, h, d); quoins(m, 5.4, h + .05, d); m.box(0, h - .1, 0, 5.75, .22, d + .35, "stone", STONE, .06, 1.5); m.box(0, h + .1, 0, 5.4, .5, d, "brick", BRICK, .05, 1.5); m.box(0, h + .58, 0, 5.6, .14, d + .2, "stone", STONE, .05, 1.5)
-            for i in range(n): x = (i - (n - 1) / 2) * (5.2 / n); m.box(x, 0, d / 2 + .02, 5.2 / n - .55, 2.15, .14, "stone", STONE, .05, 9); m.box(x, 0, d / 2 + .07, 5.2 / n - .9, 1.95, .1, "paint", "#1d2126", .02, 9, glow=.35); m.box(x, 2.0, d / 2 + .12, .5, .3, .1, "paint", KIT1, .03, 9, vary=0); gate(x - .35, d / 2 + .65)
+            for i in range(n): x = (i - (n - 1) / 2) * (5.2 / n); m.box(x, 0, d / 2 + .02, 5.2 / n - .55, 2.15, .14, "stone", STONE, .05, 9); m.box(x, 0, d / 2 + .07, 5.2 / n - .9, 1.95, .1, "paint", "#1d2126", .02, 9, glow=.35); m.box(x, 2.0, d / 2 + .12, .5, .3, .1, "paint", GOLD, .03, 9); gate(x - .35, d / 2 + .65)
             m.box(0, h + .7, d / 2 - .3, 3.6, .3, .3, "stone", STONE, .04, 9); m.sign("HOME END", 0, h + .3, 4.4, .95, d / 2 + .06, frame=GOLD)
             if s == 3: m.roof(0, h + .7, -.1, 5.2, d - .2, 1.2, "slate", "#66727f", ends=("brick", BRICK))
         for i in range(n + 1): x = -2.6 + i * 5.2 / n; m.rail([(x, 1.1), (x, 2.7)], .95, KIT2)
@@ -84,7 +84,7 @@ def shop(s):
         w, d, h = 6.8, 4.6, 3.3 if s == 2 else 5.8
         with m.at(0, 0, -1.1):
             house(m, w, h, d, ("brick", BRICK) if s == 2 else ("stone", WHITE)); z = d / 2; quoins(m, w, h, d, WHITE if s == 2 else STONE)
-            m.box(0, .1, z + .1, w - .4, 2.5, .3, "paint", KIT1, .05, 1.4, vary=0)
+            m.box(0, .1, z + .1, w - .4, 2.5, .3, "paint", "#24493d", .05, 1.4)
             for x in (-2.05, 2.05): m.box(x, .55, z + .22, 2.1, 1.8, .12, "paint", "#f2d9a0", .02, 9, glow=1); [m.shirt(x - .6 + i * .6, .95, z + .34, k=.95, a=[KIT1, KIT2, KIT1][i], b=[KIT2, KIT1, "#fff8ea"][i]) for i in range(3)]
             m.door(0, z=z + .18, w=1.2, h=2.1, col=DARK); m.sign("CLUB SHOP", 0, 2.65, 5.2, .8, z + .14, back=DARK, frame=WHITE)
             for x in (-2.05, 2.05): m.awning(x, 2.65, z + .2, 2.2, .85, .35)
@@ -101,13 +101,13 @@ def shop(s):
 def tickets(s):
     m = Model(8); yard(m, 5.6, 5.6); n, r, h = (8, 1.5, 2.3) if s == 1 else (10, 1.9, 2.8) if s == 2 else (12, 2.1, 4.4)
     with m.at(0, 0, -.5):
-        m.tube(0, 0, 0, r + .2, .25, r + .15, n, "stone", "#a39a8a"); m.tube(0, .2, 0, r, h, r, n, "plank" if s == 1 else "paint", CREAM, rows=2); m.tube(0, .2, 0, r + .04, .95, r + .04, n, "plank", KIT1, top=False, vary=0)
+        m.tube(0, 0, 0, r + .2, .25, r + .15, n, "stone", "#a39a8a"); m.tube(0, .2, 0, r, h, r, n, "plank" if s == 1 else "paint", CREAM, rows=2); m.tube(0, .2, 0, r + .04, .95, r + .04, n, "plank", "#2f6f6a", top=False)
         for a in range(0, 360, 60 if s < 3 else 45):
             if a in (0, 60, 300, 45, 315):
                 with m.at(ry=a): m.box(0, 1.2, r * .97, .95, .8, .12, "paint", "#33261e", .02, 9, glow=1); m.box(0, 1.1, r + .1, 1.1, .08, .35, "plank", TIMBER, .02, 9)
             elif s > 1:
                 with m.at(0, 0, 0, a), m.at(0, 0, r * .97): m.window(0, 1.2, .7, .9)
-        m.tube(0, .2 + h, 0, r + .5, 1.15, .12, n, "tile" if s > 1 else "tin", KIT1, vary=0); m.tube(0, .1 + h, 0, r + .52, .14, r + .52, n, col=WHITE); m.ball(0, 1.4 + h, 0, .18, col=GOLD, gloss=.8)
+        m.tube(0, .2 + h, 0, r + .5, 1.15, .12, n, "tile" if s > 1 else "tin", "#4f9a8c"); m.tube(0, .1 + h, 0, r + .52, .14, r + .52, n, col=WHITE); m.ball(0, 1.4 + h, 0, .18, col=GOLD, gloss=.8)
         with m.at(0, h + 1.25 if s > 1 else h + 1.1, .4, 20, 0, 12): m.box(0, 0, 0, 2.3, 1.15, .14, "paint", GOLD, .04, 9); m.sign("TICKETS", 0, .22, 1.9, .7, .05, back=None, ink="#7a2f1b"); [m.box(x * 1.15, .12 + i * .3, 0, .1, .12, .18, "paint", CREAM, .02, 9) for x in (-1, 1) for i in range(4)]
     m.rail([(-2.4, 2.4), (-.4, 2.4), (-.4, 1.6)], .9, GOLD); m.rail([(.9, 2.4), (2.4, 2.4), (2.4, .4)], .9, GOLD); m.planter(-2.2, .7, 1.2, .5, 90)
     if s > 1: m.lamp(2.5, 2.5); m.bench(-2.4, -1.6, 90)
@@ -153,7 +153,7 @@ def training(s):
     for i in range(4): cone(m, -2.6 + i * .9, 1.2 - .25 * (i % 2))
     for i in range(3): dummy(m, 1.5 + i * .62, -.4, 0)
     for x, z in ((-1.6, -1.5), (-.9, -2.1), (2.4, 1.4), (.2, 1.9), (3.4, 3.4), (3.7, 3.2), (3.5, 3.1)): m.football(x, z, .2, .1)
-    m.bench(-1.8, 3.9, 180); m.box(3.55, 0, 3.6, 1.1, .5, .8, "paint", KIT1, .05, 9, vary=0)
+    m.bench(-1.8, 3.9, 180); m.box(3.55, 0, 3.6, 1.1, .5, .8, "paint", "#3b6f8f", .05, 9)
     if s > 1:
         for x, z in ((-4.7, -4.6), (4.7, -4.6), (-4.7, 4.6), (4.7, 4.6)): m.stick((x, 0, z), (x, 5.2, z), .09, col="#46535c", n=6); m.box(x, 5.1, z, .9, .5, .25, "paint", DARK, .04, 9, ry=45 if x * z > 0 else -45); m.box(x * .985, 5.16, z * .985, .7, .36, .28, "paint", "#fff3cf", .03, 9, ry=45 if x * z > 0 else -45, glow=1); m.lamps.append([x, 5.1, z, 6])
         for a, b in (((-4.7, -4.6), (4.7, -4.6)), ((-4.7, -4.6), (-4.7, 3.2))): m.rail([a, b], 2.3, "#3f6f57", 1.6, 5, .025)
@@ -165,8 +165,8 @@ def training(s):
 def changing(s):
     m = Model(12); yard(m, 7.6, 7.6); w, d, h = (5.4, 3.4, 2.4) if s == 1 else (6.4, 4.0, 2.8) if s == 2 else (6.8, 4.4, 5.2); wall = ("plank", CREAM) if s == 1 else ("brick", BRICK)
     with m.at(0, 0, -1.4):
-        house(m, w, h, d, wall); z = d / 2; m.box(0, .02, 0, w + .05, .9, d + .05, "plank" if s == 1 else "stone", KIT1 if s == 1 else STONE, .04, 1.4, vary=0)
-        if s < 3: m.roof(0, h, 0, w, d, 1.35, "felt" if s == 1 else "tile", "#5d6a5c" if s == 1 else TILE, ends=wall)
+        house(m, w, h, d, wall); z = d / 2; m.box(0, .02, 0, w + .05, .9, d + .05, "plank" if s == 1 else "stone", "#4b7f9b" if s == 1 else STONE, .04, 1.4)
+        if s < 3: m.roof(0, h, 0, w, d, 1.35, "felt" if s == 1 else "tile", "#5d6a5c" if s == 1 else "#66788a", ends=wall)
         else: m.flatroof(0, h, 0, w, d); [m.window(x, 3.4, 1.4, 1.1, z) for x in (-2.2, 0, 2.2)]
         m.door(0, z=z, w=1.1, col=KIT1); [m.window(x, 1.2, 1.1, .9, z) for x in (-1.8, 1.8)]; m.sign("THE LADS", 0, 2.25, 2.4, .55, z + .05, back=DARK, frame=GOLD)
         with m.at(w / 2, 0, 0, 90): m.window(-.8, 1.3, .8, .7); m.window(.8, 1.3, .8, .7)
@@ -198,6 +198,56 @@ def cannon(s):
         barrel(0) if s < 3 else (barrel(-.5, .85), barrel(.5, .85))
     for x, z in ((1.0, .9), (1.25, .55), (.75, 1.2)): m.football(x, z, .2, .62)
     m.football(1.02, .88, .2, .96); return m, (2, 2)
+
+def sprinkler(s):
+    m = Model(50); m.tube(0, 0, 0, 1.6, .1, 1.55, 14, "lawn", "#5d8a31"); m.tube(0, .08, 0, 1.0, .1, .95, 14, "soil", "#7a5c3e"); m.tube(0, .1, 0, .42, .5 + .15 * s, .34, 10, "stone", STONE); h = .6 + .15 * s
+    m.tube(0, h, 0, .16, .5, .13, 10, col=GOLD, gloss=.8); m.ball(0, h + .55, 0, .2, col=GOLD, n=10, gloss=.8)
+    for k in range(1 + s): 
+        a = k / (1 + s) * 6.2832 + .6; m.stick((0, h + .5, 0), (math.cos(a) * .85, h + .75, math.sin(a) * .85), .055, col=GOLD, n=6, gloss=.8); m.stick((math.cos(a) * .85, h + .75, math.sin(a) * .85), (math.cos(a) * 1.02, h + 1.0, math.sin(a) * 1.02), .08, col=DARK, n=6)
+    for i in range(9): a = i / 9 * 5 + .9; m.stick((math.cos(a) * 1.25, .16 + (i % 2) * .02, math.sin(a) * 1.25), (math.cos(a + .56) * 1.25, .16 + (i % 2) * .02, math.sin(a + .56) * 1.25), .06, col="#2f8f5a", n=5)
+    m.ball(1.05, .12, 1.1, .26, "wild", "#4f7d34", 6, .8, .3); return m, (2, 2)
+def drum(s):
+    m = Model(51); m.box(0, 0, 0, 3.5, .5, 3.5, "plank", TIMBER, .05, 1.3); m.box(0, .02, 1.72, 3.3, .45, .1, "cloth", KIT1, .02, 2, vary=0); R = (.75, .9, 1.05)[s - 1]
+    with m.at(-.25, .5 + R, -.1, 25, 90): m.tube(0, -.45, 0, R, .9, R, 18, "paint", KIT2, top=False, vary=0); m.tube(0, .45, 0, R * .97, .02, R * .97, 18, col=WHITE); m.tube(0, .36, 0, R + .05, .14, R + .05, 18, col=GOLD, top=False, gloss=.6); m.tube(0, -.46, 0, R + .05, .14, R + .05, 18, col=GOLD, top=False, gloss=.6); m.tube(0, .47, 0, R * .5, .01, R * .5, 14, col=KIT1, vary=0)
+    for x, z in ((1.15, .95), (1.2, -.9))[:s]: m.tube(x, .5, z, .42, .55, .42, 12, col="#2f6f8a", top=False); m.tube(x, 1.0, z, .44, .08, .44, 12, col=WHITE)
+    m.flagpole(-1.5, -1.5, 3.2 + s * .5, KIT1, .5, 1.6); m.flagpole(1.5, -1.5, 3.2 + s * .5, KIT2, .5, 1.6); return m, (2, 2)
+def keeper(s):
+    m = Model(52); m.flat(0, .06, 0, 5.6, 3.6, "lawn", "#6f9a3a", 1.2); m.flat(0, .075, .6, 5.0, .13, "paint", WHITE, 3)
+    with m.at(0, 0, .6): goal(m, 0, 0, 0, 4.4, 2.0 + .2 * s, 1.5, r=.09)
+    m.poly([(math.cos(i / 12 * 6.2832) * 1.7, .9 + math.sin(i / 12 * 6.2832) * .7) for i in range(12)], .06, .02, "soil", "#a3875a")
+    with m.at(0, .08, 1.0, k=1.25):
+        c = "#f2c230"; [m.stick((q * .16, .85, 0), (q * .3, .45, .12), .1, col=DARK, n=6) or m.stick((q * .3, .45, .12), (q * .3, .08, 0), .075, col=c, n=6) for q in (-1, 1)]; m.stick((0, .8, 0), (0, 1.3, .08), .22, "cloth", c, 8); m.ball(0, 1.55, .12, .17, col="#c68a5c", n=8, sy=1.15); m.ball(0, 1.62, .08, .18, col="#2a1c14", n=8, half=True)
+        for q in (-1, 1): m.stick((q * .2, 1.25, .08), (q * .62, 1.2, .25), .085, "cloth", c, 6); m.ball(q * .72, 1.22, .3, .14, col=WHITE, n=7)
+    if s > 1: [m.box(q * 2.55, 0, -.2, .3, 1.0 + s * .3, 1.9, "brick", BRICK, .05, 1.2) for q in (-1, 1)]
+    return m, (3, 2)
+def stopper(s):
+    m = Model(53); m.tube(0, 0, 0, 1.6, .35, 1.5, 12, "stone", STONE); m.tube(0, .33, 0, 1.35, .05, 1.35, 12, "lawn", "#6f9a3a")
+    with m.at(0, .38, 0, 20, k=1.45): m.box(0, 0, 0, .9, .08, .7, "paint", DARK, .03, 9); m.box(0, .06, 0, .62, .8, .16, "paint", KIT2, .06, 9, vary=0); m.box(0, .78, 0, .86, .62, .2, "paint", KIT1, .08, 9, vary=0); m.ball(0, 1.56, 0, .2, col="#c68a5c", n=9, sy=1.1); m.ball(0, 1.64, -.03, .21, col="#2a1c14", n=9, half=True); [m.stick((q * .42, 1.3, 0), (q * .3, .98, .22), .09, "cloth", KIT1, 6) for q in (-1, 1)]
+    for i in range(3 + s * 2): a = i / (3 + s * 2) * 6.2832; m.stick((math.cos(a) * 1.42, .3, math.sin(a) * 1.42), (math.cos(a) * 1.42, .95, math.sin(a) * 1.42), .07, "plank", TIMBER)
+    if s > 1: m.box(0, .5, 1.38, 1.3, .5, .12, "paint", GOLD, .04, 9, gloss=.5)
+    return m, (2, 2)
+def tactics(s):
+    m = Model(54); yard(m, 5.6, 5.6); w, d, h = (4.2, 3.0, 2.4) if s == 1 else (4.6, 3.3, 2.8) if s == 2 else (4.8, 3.4, 4.6)
+    with m.at(0, 0, -.9):
+        house(m, w, h, d, ("plank", "#7f9aa3") if s == 1 else ("brick", "#a8573e")); z = d / 2; m.door(-1.3, z=z, col=GOLD); m.box(.6, .85, z, 2.2, 1.35, .14, "paint", "#1f5a3c", .03, 9); m.box(.6, .78, z + .06, 2.4, .08, .3, "plank", TIMBER, .02, 9)
+        for x, y in ((0, 1.2), (.4, 1.7), (.9, 1.35), (1.3, 1.8)): m.ball(x, y, z + .16, .09, col=GOLD, n=6)
+        for a, b in (((0, 1.2), (.4, 1.7)), ((.4, 1.7), (.9, 1.35)), ((.9, 1.35), (1.3, 1.8))): m.stick((*a, z + .15), (*b, z + .15), .025, col=WHITE, n=4)
+        if s == 3: [m.window(x, 3.0, 1.2, 1.0, z) for x in (-1.4, 0, 1.4)]
+        m.roof(0, h, 0, w, d, 1.1, "slate", "#4d6f86", ends=("plank", "#7f9aa3") if s == 1 else ("brick", "#a8573e")); m.sign("TACTICS", .4, h - .15, 2.2, .5, z + .1, back=DARK, frame=GOLD)
+        m.stick((-1.6, h + .6, 0), (-1.6, h + 2.0, 0), .04, col=DARK); m.stick((-2.1, h + 1.8, 0), (-1.1, h + 1.8, 0), .03, col=DARK)
+    m.bench(1.6, 2.0, 180); m.planter(-1.8, 2.1, 1.2); return m, (3, 3)
+def gate(s):
+    m = Model(55); yard(m, 7.7, 5.7); h = (2.8, 3.6, 4.4)[s - 1]
+    for q in (-1, 1): m.box(q * 2.2, 0, 0, .9, h, .9, "brick" if s < 3 else "stone", BRICK if s < 3 else WHITE, .05, 1.2); m.box(q * 2.2, h, 0, 1.15, .25, 1.15, "stone", STONE, .05, 9); m.ball(q * 2.2, h + .5, 0, .3, col=GOLD if s > 1 else STONE, n=10, gloss=.6); m.box(q * 3.2, 0, 0, 1.2, 1.4, .4, "brick", BRICK, .04, 1.2); m.box(q * 3.2, 1.38, 0, 1.3, .12, .5, "stone", STONE, .03, 9)
+    for q in (-1, 1):
+        with m.at(q * 1.75, 0, 0, -q * 55): [m.stick((-q * i * .24, .15, 0), (-q * i * .24, 1.9 + .1 * i, 0), .032, col=DARK, n=4) for i in range(7)]; [m.stick((0, y, 0), (-q * 1.45, y, 0), .035, col=DARK, n=4) for y in (.3, 1.6)]
+    m.box(0, h - .75, 0, 3.6, .14, .3, "paint", DARK, .03, 2); m.sign("UP THE CLUB", 0, h - .65, 3.4, .85, .05, back=KIT1, frame=GOLD); m.lamp(-3.3, 2.2); m.lamp(3.3, 2.2)
+    if s > 1: m.flagpole(-2.2, -.9, h + 1.8); m.flagpole(2.2, -.9, h + 1.8, KIT2)
+    return m, (4, 3)
+def mural(s):
+    m = Model(56); m.box(0, 0, 0, 5.6, 2.6, .5, "brick", BRICK, .05, 1.2); m.box(0, 2.58, 0, 5.8, .16, .7, "stone", STONE, .04, 2)
+    with m.at(0, 0, .26): m.box(0, .2, 0, 5.2, 2.2, .04, "paint", KIT2, .01, 9, vary=0); [m.box(-2.2 + i * 1.1, .2, .02, .5, 2.2, .04, "paint", KIT1, .01, 9, vary=0) for i in range(5)]; m.box(0, .7, .05, 4.0, 1.0, .04, "paint", DARK, .01, 9); m.sign("UP THE CLUB", 0, .75, 3.9, .9, .02, back=None)
+    m.planter(-1.6, .7, 1.8, .4); m.planter(1.6, .7, 1.8, .4); return m, (3, 1)
 
 def academy(s):
     m = Model(15); yard(m, 9.6, 9.6); w, d, h = (6.6, 3.0, 2.5) if s == 1 else (8.4, 4.0, 4.6) if s == 2 else (8.6, 4.4, 6.4)
@@ -289,7 +339,7 @@ def terrace(s):
     m = Model(40)
     for i in range(4):
         with m.at(-8.4 + i * 5.6, 0, 0):
-            c = [BRICK, "#a8573e", "#c27350", "#b0644a"][i]; house(m, 5.6, 4.6, 5, ("brick", c)); [m.window(x, y, 1.1, 1.3, 2.5) for x in (-1.6, 1.3) for y in (.9, 2.9)]; m.door(-.1, z=2.5, w=.9, h=2.0, col=["#2f6b52", "#8c2f35", "#2f5f8a", "#d6a32c"][i]); m.roof(0, 4.6, 0, 5.6, 5, 2.1, "slate", "#6d7682", .25 if i in (0, 3) else 0, ends=("brick", c) if i in (0, 3) else None); chimney(m, 2.5, 6.0, 0, 1.4, c); m.box(0, 0, 4.2, 5.6, .7, .2, "brick", c, .04, 2)
+            c = [BRICK, "#a8573e", "#c27350", "#b0644a"][i]; house(m, 5.6, 4.6, 5, ("brick", c)); [m.window(x, y, 1.1, .88, 2.5, sill=False) for x in (-1.6, 1.3) for y in (1.1, 3.1)]; m.door(-.1, z=2.5, w=.9, h=2.0, col=["#2f6b52", "#8c2f35", "#2f5f8a", "#d6a32c"][i]); m.roof(0, 4.6, 0, 5.6, 5, 2.1, "slate", "#6d7682", .25 if i in (0, 3) else 0, ends=("brick", c) if i in (0, 3) else None); chimney(m, 2.5, 6.0, 0, 1.4, c); m.box(0, 0, 4.2, 5.6, .7, .2, "brick", c, .04, 2)
     return m, (12, 5)
 def fence(s):
     """One square of the edge of your land, running along x."""
@@ -298,5 +348,5 @@ def fence(s):
         m.stick((-1, 0, 0), (-1, 1.05, 0), .09, "plank", "#9a7048", 5); [m.stick((-1, y, 0), (1, y + .03, 0), .055, "plank", "#b98a5c", 4) for y in (.42, .85)]
     else: m.box(0, 0, 0, 2.02, .75, .3, "brick", BRICK, .04, 9); m.box(0, .74, 0, 2.02, .1, .4, "stone", STONE, .03, 9); m.box(-1, 0, 0, .42, 1.35, .42, "brick", BRICK, .04, 9); m.box(-1, 1.34, 0, .54, .12, .54, "stone", STONE, .03, 9); [m.stick((-.7 + i * .35, .8, 0), (-.7 + i * .35, 1.4, 0), .022, col=DARK, n=3) for i in range(5)]; m.stick((-1, 1.36, 0), (1, 1.36, 0), .03, col=DARK, n=4)
     return m, (1, 1)
-ALL = dict(fence=fence, pies=pies, turnstiles=turnstiles, shop=shop, tickets=tickets, scout=scout, training=training, changing=changing, hut=hut, cannon=cannon, academy=academy, physio=physio, floodlight=floodlight, vault=vault, statue=statue, wall=wall, flag=flag, skip=skip, scrap=scrap, allotment=allotment, rocks=rocks, terrace=terrace)
-STAGES = dict(fence=2, wall=3, skip=1, scrap=1, allotment=1, rocks=1, terrace=1, flag=1, hut=2)
+ALL = dict(sprinkler=sprinkler, drum=drum, keeper=keeper, stopper=stopper, tactics=tactics, gate=gate, mural=mural, fence=fence, pies=pies, turnstiles=turnstiles, shop=shop, tickets=tickets, scout=scout, training=training, changing=changing, hut=hut, cannon=cannon, academy=academy, physio=physio, floodlight=floodlight, vault=vault, statue=statue, wall=wall, flag=flag, skip=skip, scrap=scrap, allotment=allotment, rocks=rocks, terrace=terrace)
+STAGES = dict(mural=1, fence=2, wall=3, skip=1, scrap=1, allotment=1, rocks=1, terrace=1, flag=1, hut=2)

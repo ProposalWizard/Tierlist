@@ -11,9 +11,9 @@ const N = 420;
 
 export class People {
   readonly group = new THREE.Group(); readonly men: Man[] = [];
-  private mesh: THREE.InstancedMesh; private dark: THREE.InstancedMesh; private col: THREE.InstancedBufferAttribute[]; private move: THREE.InstancedBufferAttribute; private R = rng(11); private thin: THREE.BufferGeometry; private o = new THREE.Object3D();
+  private mesh: THREE.InstancedMesh; private dark: THREE.InstancedMesh; private col: THREE.InstancedBufferAttribute[]; private move: THREE.InstancedBufferAttribute; private R = rng(11); private thin: THREE.BufferGeometry; private full: THREE.BufferGeometry; private o = new THREE.Object3D();
   constructor(geo: THREE.BufferGeometry, thin: THREE.BufferGeometry, private u: Shared) {
-    const g = geo.clone(); this.col = ["iShirt", "iLegs", "iSkin", "iHair", "iSock"].map((n) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3); g.setAttribute(n, a); return a; }); this.move = new THREE.InstancedBufferAttribute(new Float32Array(N * 2), 2).setUsage(THREE.DynamicDrawUsage); g.setAttribute("iMove", this.move); this.thin = thin.clone(); this.thin.setAttribute("iMove", this.move);
+    const g = geo.clone(); this.col = ["iShirt", "iLegs", "iSkin", "iHair", "iSock"].map((n) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3); g.setAttribute(n, a); return a; }); this.move = new THREE.InstancedBufferAttribute(new Float32Array(N * 2), 2).setUsage(THREE.DynamicDrawUsage); g.setAttribute("iMove", this.move); this.thin = thin.clone(); this.thin.setAttribute("iMove", this.move); ["iShirt", "iLegs", "iSkin", "iHair", "iSock"].forEach((n, i) => this.thin.setAttribute(n, this.col[i])); this.full = g;
     const swing = `
       float part = aExt.z, act = iMove.y, ph = iMove.x, sn = sin(ph), a = 0., pv = 0.; float amp = act < .5 ? .55 : act < 1.5 ? .95 : 0.;
       if (part > .5 && part < 1.5) { a = sn * amp; pv = .88; } else if (part > 1.5 && part < 2.5) { a = -sn * amp; pv = .88; } else if (part > 2.5 && part < 3.5) { a = -sn * amp * .85; pv = 1.37; } else if (part > 3.5) { a = sn * amp * .85; pv = 1.37; }
@@ -34,10 +34,12 @@ export class People {
       fragmentShader: "uniform float uNight; void main(){ gl_FragColor = vec4(mix(vec3(.50,.53,.62), vec3(.8), uNight), 1.); }" });
     this.dark = new THREE.InstancedMesh(this.thin, d, N); this.mesh = new THREE.InstancedMesh(g, m, N); this.dark.renderOrder = 1; for (const q of [this.dark, this.mesh]) { q.frustumCulled = false; q.count = 0; this.group.add(q); } this.mesh.receiveShadow = true;
   }
+  /** from far off nobody sees fingers */
+  far(v: boolean) { this.mesh.geometry = v ? this.thin : this.full; }
   clear() { this.men.length = 0; }
   add(m: Partial<Man> & { x: number; z: number }, who: "fan" | "player" | "builder" | "staff"): Man | null {
     const i = this.men.length; if (i >= N) return null; const R = this.R, pick = (a: string[]) => a[(R() * a.length) | 0], put = (k: number, c: THREE.Color) => c.toArray(this.col[k].array as Float32Array, i * 3), hex = (h: string) => new THREE.Color(h), k1 = this.u.uKit1.value, k2 = this.u.uKit2.value;
-    const loyal = R() < 0.62; put(0, who === "player" ? k1 : who === "builder" ? hex("#f07818") : who === "staff" ? k2 : loyal ? (R() < 0.75 ? k1 : k2) : hex(pick(COAT))); put(1, who === "player" ? k2 : hex(pick(LEGS))); put(2, hex(pick(SKIN))); put(3, who === "builder" ? hex("#ffd021") : R() < 0.25 && who === "fan" ? k1 : hex(pick(HAIR))); put(4, who === "player" ? k1 : hex(pick(LEGS)));
+    const loyal = R() < 0.45; put(0, who === "player" ? k1 : who === "builder" ? hex("#f07818") : who === "staff" ? k2 : loyal ? (R() < 0.75 ? k1 : k2) : hex(pick(COAT))); put(1, who === "player" ? k2 : hex(pick(LEGS))); put(2, hex(pick(SKIN))); put(3, who === "builder" ? hex("#ffd021") : R() < 0.25 && who === "fan" ? k1 : hex(pick(HAIR))); put(4, who === "player" ? k1 : hex(pick(LEGS)));
     this.col.forEach((a) => (a.needsUpdate = true)); const q: Man = { y: 0, ry: R() * 6.28, act: Act.Stand, ph: R() * 6.28, sp: 1, k: 0.96 + R() * 0.14, ...m }; this.men.push(q); return q;
   }
   /** Fill the paths, the training pitch and the queues from what stands on the land. */
@@ -60,6 +62,7 @@ export class People {
       if (t.kind === "stadium" && t.level) for (let i = 0; i < 22; i++) { const side = i < 11 ? 1 : -1, r = i % 11, X = r === 0 ? side * 7.1 : side * (1 + Math.ceil(r / 4) * 1.75 + R()), Z = r === 0 ? 0 : (((r - 1) % 4) - 1.5) * 2.3 + R(); const x0 = cx + X, z0 = cz + Z, p = R() * 9; let t2 = p; const go = (m: Man, dt: number) => { t2 += dt; const nx = x0 + Math.sin(t2 * 0.5 + p) * (r ? 1.5 : 0.1), nz = z0 + Math.cos(t2 * 0.43 + p * 2) * (r ? 1.1 : 0.7), dx = nx - m.x, dz = nz - m.z; if (dt) m.ry = Math.atan2(dx, dz); m.x = nx; m.z = nz; m.ph += dt * 8; }; const m = this.add({ x: x0, z: z0, y: 0.11, act: Act.Jog, kick: go }, i < 11 ? "player" : "staff"); if (m) { go(m, 0); m.ry = -side * 1.57 + R() - 0.5; } }
       if (t.kind === "hut") for (let i = 0; i < Math.min(3, s.builders ?? 1); i++) this.add({ x: cx + 1.2 - i * 0.7, z: cz + 1.7, act: Act.Stand, ry: 0.4 }, "builder");
     }
+    for (const t of s.things) if (t.busy !== undefined || t.clearing || (t.level === 0 && t.kind !== "road")) { const cx = wx(t.x + t.w / 2), cz = wx(t.y + t.h / 2), n = t.w >= 9 ? 4 : 2; for (let i = 0; i < n; i++) this.add({ x: cx + ((i + 0.5) / n - 0.5) * t.w * 1.5, z: cz + t.h + 0.35, ry: Math.PI + (R() - 0.5) * 0.5, act: Act.Hammer, kick: (m, dt) => (m.ph += dt * 8) }, "builder"); }
     this.mesh.count = this.dark.count = this.men.length; this.step(0);
   }
   step(dt: number) {
@@ -67,5 +70,5 @@ export class People {
     this.men.forEach((m, i) => { if (m.kick) m.kick(m, dt); else m.ph += dt * 2; o.position.set(m.x, m.y, m.z); o.rotation.set(0, m.ry, 0); o.scale.setScalar(m.k * 1.12); o.updateMatrix(); o.matrix.toArray(this.mesh.instanceMatrix.array, i * 16); mv[i * 2] = m.ph; mv[i * 2 + 1] = m.act; });
     (this.dark.instanceMatrix.array as Float32Array).set(this.mesh.instanceMatrix.array.subarray(0, this.men.length * 16) as Float32Array); this.mesh.instanceMatrix.needsUpdate = this.dark.instanceMatrix.needsUpdate = true; this.move.needsUpdate = true;
   }
-  dispose() { this.mesh.geometry.dispose(); this.thin.dispose(); (this.mesh.material as THREE.Material).dispose(); (this.dark.material as THREE.Material).dispose(); this.mesh.dispose(); this.dark.dispose(); }
+  dispose() { this.full.dispose(); this.thin.dispose(); (this.mesh.material as THREE.Material).dispose(); (this.dark.material as THREE.Material).dispose(); this.mesh.dispose(); this.dark.dispose(); }
 }

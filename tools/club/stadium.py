@@ -58,9 +58,9 @@ def lights(m, x, z, h=9., face=0, n=3):
         for j in range(n):
             for i in range(4): m.box(-.78 + i * .52, j * .52, .24, .42, .42, .16, "paint", "#fff3cf", .05, 9, glow=1)
     m.lamps.append([x, h + .6, z, 9])
-def stand(m, w, rows, seats=KIT1, alt=KIT2, roof="tin", wall=("brick", BRICK), y0=.7, sit=.2, over=.75, rcol=KIT1, word=None, posts=True, glass=False, aisles=None, rise=.42, gable=True, clear=1.7, boxes=False):
+def stand(m, w, rows, seats=KIT1, alt=KIT2, roof="tin", wall=("brick", BRICK), y0=.7, sit=.2, over=.75, rcol=KIT1, word=None, posts=True, glass=False, aisles=None, rise=.42, gable=True, clear=1.7, tread=.62, masts=False, stripe=None):
     """A whole stand, its front rail at z=0, looking at +z."""
-    al = aisles or max(2, round(w / 4)); ty, tz = deck(m, w - .3, rows, -.25, y0, .62, rise, seats, alt, aisles=al, sit=sit); D = -tz + .55; H = ty + clear
+    al = aisles or max(2, round(w / 4)); ty, tz = deck(m, w - .3, rows, -.25, y0, tread, rise, seats, alt, aisles=al, sit=sit); D = -tz + .55; H = ty + clear
     m.box(0, 0, -.1, w, y0 + .12, .2, "paint", KIT2, .03, 2, vary=0); m.rail([(-w / 2, -.1), (w / 2, -.1)], y0 + .7, WHITE, 1.6, 1, .025)
     m.box(0, 0, -D + .1, w, H if roof else ty + 1.0, .24, *wall, b=.04, cut=1.5)
     for s in (-1, 1):  # sides follow the rake
@@ -75,11 +75,16 @@ def stand(m, w, rows, seats=KIT1, alt=KIT2, roof="tin", wall=("brick", BRICK), y
             H > 3.9 and [m.box(-w / 2 + (i + .5) * w / round(w / 1.6), 2.7, 0, .7, .7, .1, "paint", "#2a4252", .02, 9, glow=.7, gloss=1) for i in range(round(w / 1.6))]
     if roof:
         rd = D * over + .55; t = 7; fy = H + math.sin(math.radians(t)) * rd
-        with m.at(0, H, -D - .15, rx=-t): m.box(0, 0, rd / 2, w + .5, .14, rd, roof, rcol, .04, 1.5, vary=0)
+        with m.at(0, H, -D - .15, rx=-t):
+            m.box(0, 0, rd / 2, w + .5, .14, rd, roof, rcol, .04, 1.5, vary=0)
+            n = max(3, round(w / 2.4)); stripe and [m.box(-w / 2 + (i + .5) * w / n, .1, rd / 2, .16, .14, rd, "paint", "#d8d2c4", .02, 2) for i in range(n)]; stripe and [m.box(-w / 2 + (i + .5) * w / n, .09, rd / 2, w / n - .3, .06, rd * .96, roof, stripe, .01, 2, vary=0) for i in range(1, n, 2)]; stripe and m.box(0, .06, rd - .3, w + .5, .14, .55, "paint", KIT1, .03, 2, vary=0)
         zf = -D - .15 + rd * math.cos(math.radians(t)); m.box(0, fy - .32, zf, w + .55, .5, .14, "paint", WHITE, .03, 2); lattice(m, -w / 2, w / 2, fy - .75, zf - .2, .5)
         if word: m.sign(word, 0, fy - .35, 5.4, 1.15, zf + .06, back=DARK, frame=GOLD)
+        if masts:
+            for i in range(masts): X = -w / 2 + (i + .5) * w / masts; top = fy + 2.6 + ty * .16; m.stick((X, H, -D + .2), (X, top, zf - rd * .45), .1, col=WHITE, n=6); [m.stick((X, top - .1, zf - rd * .45), (X + q, fy, zf), .03, "paint", WHITE, 4) for q in (-w / masts * .42, 0, w / masts * .42)]; m.stick((X, top - .1, zf - rd * .45), (X, H - .4, -D - .1), .03, col=WHITE, n=4); m.flagpole(X, zf - rd * .45, 1.3, KIT1, top, .9)
+            for i in range(round(w / 1.1)): m.box(-w / 2 + (i + .5) * w / round(w / 1.1), fy - .62, zf + .12, .5, .22, .14, "paint", "#fff3cf", .02, 9, glow=1)
         if posts:
-            n = max(2, round(w / 4)); zp = zf - .5; yf = y0 + max(0, -zp - .25) / .62 * rise
+            n = max(2, round(w / 4)); zp = zf - .5; yf = y0 + max(0, -zp - .25) / tread * rise
             for i in range(n + 1): X = -w / 2 + .15 + i * (w - .3) / n; m.stick((X, max(0, yf - .5), zp), (X, fy - .3, zp), .065, col=WHITE, n=6)
         if gable: [m.stick((s * w / 2, H + .05, -D), (s * w / 2, fy - .3, zf), .06, col=WHITE) for s in (-1, 1)]
         for i in range(max(1, round(w / 6))): X = -w / 2 + (i + .5) * w / max(1, round(w / 6)); m.flagpole(X, -D + .1, 1.7, [KIT1, KIT2][i % 2] if rcol != KIT1 else [KIT2, "#fff8ea"][i % 2], H, 1.0)
@@ -131,17 +136,17 @@ def l3():
         for i in range(4): m.flagpole(-7.5 + i * 5, -D, 2.0, [KIT2, "#fff8ea"][i % 2], 4.8, 1.1)
     with m.at(-9.7, 0, .6, 90): deck(m, 11.6, 3, -.1, .3, .6, .3, None, None, "#b7ad9b", 3, .3, bars=True); m.box(0, 0, -2.1, 11.8, 1.9, .16, "brick", BRICK, .03, 1.6)  # an open bank behind the goal
     dugout(m, 3.2, 7.7, 180); dugout(m, -3.2, 7.7, 180); boards(m, 0, -6.6, 15); boards(m, 9.2, 0, 11, -90); score(m, 10.9, -8.6, -35, 3.0)
-    lights(m, -10.9, -10.9, 8.4, 45, 2); lights(m, 10.9, 10.4, 6.4, 225, 2); m.lamp(-10.8, 9.6); m.lamp(5, 10.6); m.lamp(-5, 10.6)
+    lights(m, -10.9, -10.9, 8.4, 45, 2); lights(m, 11.0, 2.6, 6.4, -90, 2); m.lamp(-10.8, 9.6); m.lamp(5, 10.6); m.lamp(-5, 10.6)
     for i in range(3): m.planter(-7.5 + i * 7.5, 11.2, 2.4, .6)
     for x in (-6.5, -5.8, -1, .2, .9, 5.4, 6.2): m.fans.append([x, .07, 9.0 + (x % 1) * .5, 180, 0])
     for z in (-4, -1.2, -.5, 3, 3.8): m.fans.append([10.6, .07, z, -90, 0])
     return m
 def l4():
     m = Model(4); slab(m); pitch(m, "#6aa838", "#57932d", 0); fence(m)
-    with m.at(0, 0, -6.6): stand(m, 19.6, 7, word="HOME END", sit=.3)
-    with m.at(-9.3, 0, .9, 90): stand(m, 12.4, 3, KIT2, KIT1, sit=.3, rise=.5, rcol=KIT2, clear=1.9, over=.95)
+    with m.at(0, 0, -6.6): stand(m, 19.6, 8, word="HOME END", sit=.3, rise=.55, tread=.55, clear=2.0)
+    with m.at(-9.3, 0, .9, 90): stand(m, 12.4, 5, KIT2, KIT1, sit=.3, rise=.62, tread=.42, rcol="#7f9aa3", clear=1.9, over=.95)
     dugout(m, 3.2, 7.7, 180); dugout(m, -3.2, 7.7, 180); boards(m, 9.2, 0, 11, -90); boards(m, 0, 6.5, 15, 180); score(m, 11, -9.4, -35, 3.4)
-    lights(m, -10.8, 10.4, 8, 135, 2); lights(m, 10.9, 10.7, 6.4, 225, 2); lights(m, -11, -11, 9.4, 45, 2); [m.lamp(x, 10.9) for x in (-5, 0, 5)]; [m.planter(-7.5 + i * 5, 11.2, 2.0, .6) for i in range(4)]
+    lights(m, -10.8, 10.4, 8, 135, 2); lights(m, 11.2, 5.6, 6.4, -90, 2); lights(m, -11, -11, 10.5, 45, 2); [m.lamp(x, 10.9) for x in (-5, 0, 5)]; [m.planter(-7.5 + i * 5, 11.2, 2.0, .6) for i in range(4)]
     with m.at(0, 0, 9.0, 180): deck(m, 12, 2, 0, .3, .6, .3, None, None, "#b7ad9b", 3, .35, bars=True)
     with m.at(10.2, 0, 0, -90): deck(m, 9, 2, 0, .3, .5, .3, None, None, "#b7ad9b", 3, .35)
     return m
@@ -149,19 +154,19 @@ def gates(m, x, z, ry):
     with m.at(x, 0, z, ry): [m.box(s * 1.0, 0, 0, .5, 3.0, .5, "brick", BRICK, .05, 1.2) or m.box(s * 1.0, 3.0, 0, .66, .2, .66, "stone", STONE, .04, 9) for s in (-1, 1)]; [m.stick((-.7 + i * .23, .1, 0), (-.7 + i * .23, 2.2, 0), .03, col=DARK, n=4) for i in range(7)]; m.sign("PLAYERS", 0, 2.5, 1.9, .5, 0, frame=GOLD)
 def l5():
     m = Model(5); slab(m); pitch(m, "#66aa36", "#53952b", 0)
-    with m.at(0, 0, -6.2): stand(m, 18.4, 8, word="HOME END", sit=.35)
-    with m.at(-8.9, 0, 0, 90): stand(m, 12.2, 4, KIT2, KIT1, sit=.35, rise=.5, rcol=KIT2, clear=1.9, over=.9)
+    with m.at(0, 0, -6.2): stand(m, 18.4, 11, word="HOME END", sit=.35, rise=.58, tread=.44, clear=2.1)
+    with m.at(-8.9, 0, 0, 90): stand(m, 12.2, 7, KIT2, KIT1, sit=.35, rise=.66, tread=.38, rcol="#7f9aa3", clear=2.0, over=.9)
     with m.at(0, 0, 6.4, 180): stand(m, 16.6, 5, sit=.35, roof=None, rise=.34, y0=.5)
     with m.at(8.9, 0, 0, -90): stand(m, 11.6, 3, KIT2, KIT1, sit=.35, roof=None, rise=.36, y0=.5)
-    lights(m, -10.7, -10.7, 11, 45); lights(m, 10.7, -10.7, 11, -45); lights(m, -10.7, 10.7, 11, 135); lights(m, 10.7, 10.7, 9, 225); gates(m, 10.6, 8.0, 90); gates(m, 8.2, 11.4, 0); return m
+    lights(m, -10.9, -10.9, 13.5, 45); lights(m, 10.9, -10.9, 13.5, -45); lights(m, -10.9, 10.9, 12, 135); lights(m, 11.2, 11.2, 7, 225); gates(m, 10.6, 8.0, 90); gates(m, 8.2, 11.4, 0); return m
 def l6():
-    m = Model(6); slab(m, "#d0c6b2"); pitch(m, "#62ad34", "#4f9829", 0, stripes=14); R = dict(rcol="#eef0ea", wall=("brick", BRICK), sit=.4)
-    with m.at(0, 0, -6.1): stand(m, 18.2, 8, word="HOME END", glass=True, clear=2.1, **R)
-    with m.at(-8.7, 0, 0, 90): stand(m, 12.4, 4, KIT1, KIT2, rise=.62, clear=2.4, over=.9, **R)
+    m = Model(6); slab(m, "#d0c6b2"); pitch(m, "#62ad34", "#4f9829", 0, stripes=14); R = dict(rcol="#e9ece8", stripe="#7d95a3", wall=("brick", BRICK), sit=.4)
+    with m.at(0, 0, -6.1): stand(m, 18.2, 14, word="HOME END", glass=True, clear=2.4, rise=.64, tread=.36, masts=3, **R)
+    with m.at(-8.7, 0, 0, 90): stand(m, 12.4, 9, KIT1, KIT2, rise=.78, tread=.3, clear=2.6, over=.95, masts=2, **R)
     with m.at(0, 0, 6.3, 180): stand(m, 18.2, 6, rise=.34, y0=.5, clear=1.55, over=.55, glass=True, **R)
     with m.at(8.7, 0, 0, -90): stand(m, 12.4, 4, KIT1, KIT2, rise=.36, y0=.5, clear=1.55, over=.62, glass=True, **R)
-    for x, z, h, f in ((-10.5, -10.3, 12, 45), (10.5, -10.3, 12, -45), (-10.5, 10.3, 12, 135), (10.5, 10.3, 9.6, 225)): lights(m, x, z, h, f, 4)
+    for x, z, h, f in ((-11.2, -11.2, 17, 45), (11.2, -11.2, 17, -45), (-11.2, 11.2, 14, 135), (11.2, 11.2, 7.2, 225)): lights(m, x, z, h, f, 4)
     for x, z in ((9.9, 7.6), (-9.9, 7.6), (9.9, -7.6)):
-        m.tube(x, 0, z, 1.15, 5.2, 1.15, 14, "brick", BRICK, rows=3); m.tube(x, 5.2, z, 1.4, 1.5, .08, 14, "slate", KIT1, vary=0); m.tube(x, 5.1, z, 1.42, .16, 1.42, 14, "stone", STONE); m.tube(x, 1.6, z, 1.18, 2.6, 1.18, 14, "paint", "#2a4a5e", top=False, glow=.6, gloss=1); m.tube(x, 2.7, z, 1.22, .2, 1.22, 14, col=WHITE, top=False)
+        q = 5.2 if x > 0 and z > 0 else 9.4; m.tube(x, 0, z, 1.15, q, 1.15, 14, "brick", BRICK, rows=3); m.tube(x, q, z, 1.4, 1.9, .08, 14, "slate", "#5f7482"); m.flagpole(x, z, 1.6, KIT1, q + 1.8, 1.1); m.tube(x, q - .1, z, 1.42, .16, 1.42, 14, "stone", STONE); m.tube(x, 1.6, z, 1.18, 2.6, 1.18, 14, "paint", "#2a4a5e", top=False, glow=.6, gloss=1); m.tube(x, 2.7, z, 1.22, .2, 1.22, 14, col=WHITE, top=False)
     [m.planter(-7 + i * 3.5, 11.6, 1.6, .5) for i in range(5)]; return m
 LEVELS = {1: l1, 2: l2, 3: l3, 4: l4, 5: l5, 6: l6}

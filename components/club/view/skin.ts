@@ -40,7 +40,7 @@ if (aExt.x > 200.) { float ph = instanceMatrix[3].x * .7 + instanceMatrix[3].z *
       .replace("#include <map_fragment>", `
         leafy = step(200., vLay); vec3 own = pow(vCol.rgb, vec3(2.2)); vec4 t = texture(uSkin, vec3(vU, min(vLay, 15.))); bmp = texture(uBump, vec3(vU, min(vLay, 15.)));
         if (vExt.y > 1.5) own = uKit2; else if (vExt.y > .5) own = uKit1;
-        if (leafy > .5) { vec4 lf = texture2D(uLeaf, vU); if (lf.a < .42) discard; diffuseColor.rgb = own * (.35 + 1.1 * lf.r * lf.r); bmp = vec4(.5, .5, .75, 1.); }
+        if (leafy > .5) { vec4 lf = texture2D(uLeaf, vU); if (lf.a < .42) discard; diffuseColor.rgb = own * (.45 + .75 * lf.r); bmp = vec4(.5, .5, .75, 1.); }
         else if (vLay > 14.5) { if (t.r < .3) discard; diffuseColor.rgb = own; bmp = vec4(.5, .5, .5, 1.); }
         else diffuseColor.rgb = own * t.rgb / .4;`)
       .replace("#include <roughnessmap_fragment>", "float roughnessFactor = clamp(mix(bmp.z * 1.05, .16, vExt.z * (1. - leafy)), .08, 1.);")

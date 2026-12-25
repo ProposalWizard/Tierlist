@@ -15,7 +15,7 @@ def pack(name, models):
     raw = b"".join(blob); z = gzip.compress(raw, 9); open(f"{OUT}/{name}.bin", "wb").write(z); return dict(file=f"{name}.bin", kb=len(z) // 1024, models=info)
 jobs = {f"stadium{k}": lambda k=k, f=f: {f"stadium.{k}": (f(), (12, 12))} for k, f in stadium.LEVELS.items()}
 for s in (1, 2, 3): jobs[f"stage{s}"] = lambda s=s: {f"{k}.{s}": f(s) for k, f in things.ALL.items() if s <= things.STAGES.get(k, 3)} | {f"wall{a}.{s}": things.wall(s, a) for a in "xz"}
-jobs["life"] = lambda: {"oak.1": life.tree("oak", 1), "birch.1": life.tree("birch", 2), "bush.1": life.tree("bush", 3), "person.1": life.person(), "fan.1": life.fan(), "tuft.1": life.tuft()}
+jobs["life"] = lambda: {"oak.1": life.tree("oak", 1), "birch.1": life.tree("birch", 2), "bush.1": life.tree("bush", 3), "person.1": life.person(), "fan.1": life.fan(), "sitter.1": life.sitter(), "tuft.1": life.tuft()}
 if __name__ == "__main__":
     p = OUT + "/set.json"; S = json.load(open(p)) if os.path.exists(p) else {}
     for name in (sys.argv[1:] or jobs):
