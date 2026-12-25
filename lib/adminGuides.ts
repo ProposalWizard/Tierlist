@@ -1303,7 +1303,7 @@ export const ADMIN_GUIDES = {
   },
   "/admin/videos": {
     title: "Videos",
-    what: "Record your screen and voice here. When you stop, the recording saves itself for the team (kept 30 days, no Google needed) with a line to paste to Claude, and a copy goes to your Drive if Drive is connected. Admins also get Live share (test): Claude sees your screen a picture a second and hears you, and answers in its chat, even unasked.",
+    what: "Record your screen and voice here. When you stop, the recording saves itself for the team (kept 30 days, no Google needed) with a line to paste to Claude, and a copy goes to your Drive if Drive is connected. Admins also get Live share (test): Claude sees your screen a picture a second and hears you. Say \"Claude, …\" and it answers out loud; at the end your Claude chat breaks the whole session down.",
     buttons: [
       { group: "Record", items: [
         ["🔔 Inbox (top right)", "The patch notes you haven't read yet, from 20 Oct 2026 on (older ones never show), newest first, plus notes under a patch note that @ you (Mentions). The red number is how many. Tap a patch note: it opens and counts as Read and understood. Tap a mention: that version opens with its notes showing. ✓ marks one read without opening it; Mark all read clears the list. Only Harry, Mikey and Leo see it."],
@@ -1336,9 +1336,10 @@ export const ADMIN_GUIDES = {
       { group: "Live share (test) — admins only", items: [
         ["Start live share", "The browser asks which screen, window or tab to share, then (with Voice on) asks for the microphone. It makes a 6-letter code. Use Chrome or Edge on a computer."],
         ["Voice", "On = what you say is written down as you talk (Chrome, Edge, Safari). Off, or a browser with no voice (Firefox) = type notes instead."],
-        ["Copy for Claude", "Copies one line to paste into a Claude chat. Claude then runs the watcher and answers you in its chat."],
+        ["Talk back", "On = say \"Claude, …\" (or \"… Claude?\", \"Jarvis\", or \"respond\") and it answers out loud in a few seconds. It looks at your screen now and the last 30 seconds; say \"last 2 minutes\" for more. Say \"stop\" to cut it off. It only watches and talks: it can't click or change anything. Off = nothing speaks; everything is still written down."],
+        ["Copy for Claude", "Copies one line to paste into a Claude chat. The chat stays quiet while you play (so it costs almost nothing), then when you say \"plan\" or press Stop it reads the whole session once and breaks it down. Then you talk to it there."],
         ["Copy link / Watch it ↗", "The page that shows the newest picture and what was said, for anyone on the team to watch."],
-        ["Type a note for Claude / Send", "Adds a typed line, as if you had said it."],
+        ["Type a note for Claude / Send", "Adds a typed line, as if you had said it. With Talk back on, a typed line is always answered out loud."],
         ["Stop", "Ends the share. The browser's own Stop sharing bar does the same. It also ends by itself after 30 minutes."],
         ["Delete", "Shown after Stop. Deletes every picture and line of that share."],
       ] },
@@ -1353,15 +1354,17 @@ export const ADMIN_GUIDES = {
       "Drive's one-hour key and a note that Drive was allowed are kept in this browser only (nothing on the server).",
       "Send to Marketing: the file goes from your browser straight into the Marketing video storage (Cloudflare R2, private). It needs the R2 settings in Vercel; without them it says \"Storage not connected here\".",
       "Live share: once a second, when the screen changed, a small picture (720 px wide) goes to public storage (tierlist-images → live/<code>/), with what was said (transcript.json) and how it is going (state.json, including how much each picture changed). Only the newest 300 pictures (about 5 minutes) are kept. No table. Anyone with the code can open the pictures while they exist; Delete removes them all.",
-      "Claude's side: npx tsx scripts/live-watch.mts <code> prints each line said with the picture on screen at that moment, a SCREEN line when the screen changes (new screen / part changed / small change), and keeps the newest picture in a file it can look at. Claude answers in its chat (about 5–20 s behind), and may comment without being asked. Nothing is said back on this page.",
+      "Claude's side: npx tsx scripts/live-watch.mts <code> --wait prints nothing until \"plan\" is said or the share ends, then the whole session once: every line with the picture on screen at that moment, what Talk back answered, and the 12 pictures where the screen changed most. Without --wait it prints as things happen, and each line wakes the chat (dearer).",
+      "Talk back: your question, up to 4 pictures and the last lines said go to the AI service with the Team room's key. Nothing of it is kept except the month's spend, one row in team_bot_posts (live-tally). Its own limit is £5 a month (TALK.capGbp in lib/liveTalk.ts).",
     ],
     inGame: ["Nowhere."],
     needs: [
       "Team storage needs the four R2 settings in Vercel (the same ones Marketing uploads use). Without them the page falls back to Drive or Download and Recent recordings says storage is not connected.",
       "The 30-day clean-up needs CRON_SECRET in Vercel (the nightly backup needs it too). Without it nothing is ever deleted.",
       "Live share needs SUPABASE_SERVICE_ROLE_KEY on the site (it is there for the other admin uploads). Without it, Start shows \"the site has no storage key\".",
+      "Talk back needs ANTHROPIC_API_KEY in Vercel (the same one the Team room bots use). Without it the switch is greyed out and says so.",
     ],
-    dev: "app/admin/videos/* (RecordingsList.tsx = Recent recordings) · components/admin/recorder/RecorderProvider.tsx (the recording itself, mounted once in app/layout.tsx, and the pill) · lib/recording.ts (recorder, Drive upload and kept key, names; tests/star/recording.mts) · lib/recordings/{store,server,client}.ts (R2 keys, the link token, 30-day rule; tests/star/recordingStore.mts) · /api/dev-recordings (GET list, POST Drive-only note) + /upload, /upload/done, /keep, /watch (the link for Claude: redirect to a one-hour signed R2 link), /claim + scripts/hooks/recordings-hook.mjs (auto-read) · /api/cron/recordings (clean-up, vercel.json) · docs/r2-layout.md · the breakdown: scripts/screen-video/, .claude/skills/screen-video/SKILL.md · Live share: app/admin/videos/LiveShareCard.tsx, lib/liveShare.ts (pure; tests/star/liveShare.mts), lib/liveShareBrowser.ts, lib/liveShareStore.ts, /api/admin/live-share, scripts/live-watch.mts",
+    dev: "app/admin/videos/* (RecordingsList.tsx = Recent recordings) · components/admin/recorder/RecorderProvider.tsx (the recording itself, mounted once in app/layout.tsx, and the pill) · lib/recording.ts (recorder, Drive upload and kept key, names; tests/star/recording.mts) · lib/recordings/{store,server,client}.ts (R2 keys, the link token, 30-day rule; tests/star/recordingStore.mts) · /api/dev-recordings (GET list, POST Drive-only note) + /upload, /upload/done, /keep, /watch (the link for Claude: redirect to a one-hour signed R2 link), /claim + scripts/hooks/recordings-hook.mjs (auto-read) · /api/cron/recordings (clean-up, vercel.json) · docs/r2-layout.md · the breakdown: scripts/screen-video/, .claude/skills/screen-video/SKILL.md · Live share: app/admin/videos/LiveShareCard.tsx, lib/liveShare.ts (pure; tests/star/liveShare.mts), lib/liveShareBrowser.ts, lib/liveShareStore.ts, /api/admin/live-share, scripts/live-watch.mts · Talk back: lib/liveTalk.ts (pure; tests/star/liveTalk.mts), lib/liveTalkBrowser.ts, /api/admin/live-share/talk",
   },
   "/admin/videos/live": {
     title: "Live share",
@@ -3494,7 +3497,7 @@ export const ADMIN_GUIDES = {
 
   "/gaffers": {
     title: "Gaffers",
-    what: "Knowitball's football card battler. You collect footballers as stickers, pick eight, and play three-minute matches on a rooftop pitch against a computer rival. Only the team can open it for now.",
+    what: "Knowitball's football card battler. You collect footballers as stickers, pick eight, and play three-minute matches on a rooftop pitch, against a computer rival or a friend online. Only the team can open it for now.",
     buttons: [
       {
         group: "Play",
@@ -3506,13 +3509,24 @@ export const ADMIN_GUIDES = {
         ],
       },
       {
+        group: "Play a friend",
+        items: [
+          ["Play a friend", "Opens your own room with a five-letter code."],
+          ["Send the link", "Shares the room's link (on a computer it copies it). Your friend opens it and lands in the room. They must be on the team or a tester: the page is still locked."],
+          ["Got their code? / Join", "Type a friend's code to go into their room instead."],
+          ["1 / 2 / 3", "Which of your three teams you bring."],
+          ["Ready", "The match starts when you both press it. Tap again to take it back."],
+          ["Rematch / Change team", "After the match: go again, or pick another team first. The score between you is kept until you leave the room."],
+        ],
+      },
+      {
         group: "In a match",
         items: [
           ["Drag a sticker onto the pitch", "Sends that player on, in your own half. You can also tap a sticker, then tap the pitch. Keys 1 to 4 work on a computer."],
           ["Green bar", "Tempo, what stickers cost. It fills by itself, twice as fast in the last minute."],
           ["Bars over the goals", "Each keeper's nerve. Every save uses some up; at zero, shots go in."],
-          ["Speech bubble", "Shout something at the other gaffer."],
-          ["Pause", "Play on, sound, music, or Give up (counts as a defeat)."],
+          ["Speech bubble", "Shout something at the other gaffer. A friend sees it on their screen."],
+          ["Pause", "Play on, sound, music, or Give up (counts as a defeat). Against a friend the match carries on while this is open."],
         ],
       },
       {
