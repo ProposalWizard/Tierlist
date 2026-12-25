@@ -1,8 +1,8 @@
 {
  "id": "arc-unknown-number",
- "title": "Unknown number",
+ "title": "Hiya, it's only me",
  "owner": "manager",
- "summary": "A text from a number you don't know offers you money for a yellow card. Weeks later a second text comes, or the league asks you to keep the number live. A season on a story breaks, and after that there's a hearing.",
+ "summary": "You get a text off a number you don't know. He's very friendly. He's sorry to bother you on your tea. He's after a small favour, and it's yellow.",
  "size": "small",
  "about": {
   "who": [
@@ -46,30 +46,30 @@
  "ends": [
   {
    "id": "reported-it",
-   "title": "You reported it",
-   "text": "You took a fixer's text to the gaffer. When the story broke, your name was on the right side of it."
+   "title": "It's only me",
+   "text": "You showed the gaffer. He says it down the phone to you now, \"it's only me\", and then he laughs for about a minute."
   },
   {
    "id": "deleted-it",
-   "title": "You deleted it",
-   "text": "You deleted the text. When the story broke, you wished you hadn't."
+   "title": "Is it though",
+   "text": "You deleted it. You still have a look, when your phone goes at teatime."
   },
   {
    "id": "the-witness",
-   "title": "The witness",
-   "text": "You sat at a long table and read a fixer's texts out loud. The league uses your screenshots in its talks to academy lads now."
+   "title": "A little wave",
+   "text": "You read his texts out with him sat there. He waved. You nearly waved back."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "txt-1-text",
-   "title": "A text",
+   "title": "A small favour",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-txt-1-text",
-    "title": "A text",
+    "title": "A small favour",
     "category": "agent",
     "place": "home",
     "size": "small",
@@ -83,7 +83,7 @@
      ]
     },
     "setup": [
-     "A text from a number you don't know. \"Yellow in the first 20 on Saturday. Five grand. Nobody gets hurt. Reply Y.\""
+     "It's a number you don't know. \"hiya its only me\""
     ],
     "talk": {
      "start": "x1",
@@ -91,27 +91,29 @@
       "x1": {
        "who": "number",
        "say": [
-        "The phone sits on the kitchen table. The message says \"Read\"."
+        "\"sorry to bother you on your tea\"",
+        "\"im after a small favour\"",
+        "\"its yellow\""
        ],
        "replies": [
         {
+         "id": "reply",
+         "label": "\"who is this\"",
+         "tone": "reckless",
+         "goto": "x2"
+        },
+        {
          "id": "gaffer",
-         "label": "Screenshot it and send it to the gaffer.",
+         "label": "Send it to the gaffer.",
          "tone": "brave",
          "end": "reported",
          "told": "sent-gaffer"
         },
         {
          "id": "delete",
-         "label": "Delete it and block the number.",
+         "label": "Delete it and block him.",
          "tone": "calm",
          "end": "deleted"
-        },
-        {
-         "id": "reply",
-         "label": "Reply: \"Who is this?\"",
-         "tone": "reckless",
-         "goto": "x2"
         },
         {
          "id": "quiet",
@@ -124,19 +126,27 @@
       "x2": {
        "who": "number",
        "say": [
-        "A reply comes back in ten seconds. \"A friend. Y or N?\""
+        "\"a mate. you dont know me yet\"",
+        "\"just a little yellow card. saturday, first 20 mins. nobody gets hurt\"",
+        "\"5 grand. y or n\""
        ],
        "replies": [
         {
          "id": "n",
-         "label": "\"N. Don't text me again.\"",
+         "label": "\"n. dont text me again\"",
          "tone": "brave",
          "end": "replied-no",
          "told": "dont-text"
         },
         {
+         "id": "wrong",
+         "label": "\"wrong number mate\"",
+         "tone": "lie",
+         "end": "wrong"
+        },
+        {
          "id": "gaffer",
-         "label": "Screenshot the lot and send it to the gaffer.",
+         "label": "Send it all to the gaffer.",
          "tone": "brave",
          "end": "reported",
          "told": "sent-gaffer"
@@ -147,7 +157,7 @@
      "ends": {
       "reported": [
        {
-        "text": "The gaffer rings in five minutes. By the morning the league has the number.",
+        "text": "The gaffer rings straight back. \"Who's 'only me'?\" he says. You can hear his telly. Then you can't hear it. \"Right. Don't touch your phone. Have you had your tea?\" By the morning the league's got the number.",
         "effects": {
          "boss": 3
         },
@@ -178,7 +188,7 @@
       ],
       "deleted": [
        {
-        "text": "You delete it. You still see the words when you close your eyes for a day or two.",
+        "text": "You delete it, and you have your tea. You look at your phone, and there's nothing on it. You look at it again.",
         "remember": [
          {
           "slot": "you",
@@ -195,7 +205,24 @@
       ],
       "replied-no": [
        {
-        "text": "They don't text again. The conversation sits in your phone.",
+        "text": "\"ok no worries,\" he puts. Then, about a minute after, \"if you change your mind its only me\".",
+        "remember": [
+         {
+          "slot": "you",
+          "tag": "replied-to-the-fixer",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "deleted"
+         }
+        }
+       }
+      ],
+      "wrong": [
+       {
+        "text": "\"oh sorry mate,\" he puts. Then, about a minute after, \"is it though\".",
         "remember": [
          {
           "slot": "you",
@@ -225,11 +252,11 @@
      }
     ]
    },
-   "hint": "A text from a number you don't know"
+   "hint": "Your phone's gone, in the middle of your tea"
   },
   {
    "id": "txt-1b-second",
-   "title": "Another text",
+   "title": "New phone",
    "stage": "phone",
    "after": {
     "beat": "txt-1-text",
@@ -240,7 +267,7 @@
    },
    "event": {
     "id": "arc-txt-1b-second",
-    "title": "Another text",
+    "title": "New phone",
     "category": "agent",
     "place": "home:sofa",
     "size": "small",
@@ -253,7 +280,10 @@
       "home:evening"
      ]
     },
-    "setup": [],
+    "setup": [
+     "It's gone eleven at night, and you don't know the number.",
+     "{if arc.path=='reported'}\"Good evening. This is Mrs Pell, from the league. I am sorry it is so late.\"{/if}{if !arc.path=='reported'}\"hiya its only me. new phone\"{/if}"
+    ],
     "talk": {
      "start": {
       "if": "arc.path=='reported'",
@@ -264,18 +294,19 @@
       "r1": {
        "who": "number",
        "say": [
-        "A woman from the league's integrity unit rings. \"That number's texted you again, hasn't it? Could you reply to it? We'd like to keep it talking while we trace it.\""
+        "\"He has texted you again. We can see it. Please do not delete him.\"",
+        "\"We would like you to write back. We will tell you what to put. Please try to sound normal.\""
        ],
        "replies": [
         {
          "id": "help",
-         "label": "\"Tell me what to say.\"",
+         "label": "\"whats normal\"",
          "tone": "brave",
          "end": "help"
         },
         {
          "id": "out",
-         "label": "\"I'd rather not be involved.\"",
+         "label": "\"id rather not. sorry\"",
          "tone": "calm",
          "end": "out"
         }
@@ -284,20 +315,27 @@
       "d1": {
        "who": "number",
        "say": [
-        "A new number. \"We know you got the first one. Ten grand this time. Your mum's still at number 22?\"",
-        "{if told(dont-text)}\"You said don't text you again. New number, so it doesn't count.\"{/if}"
+        "{if told(dont-text)}\"you said dont text you off that one. so ive got a new one\"{/if}",
+        "\"its 10 now. my boss is being good about it\"",
+        "\"saw your mum in the shop. shes looking well. nice fence\""
        ],
        "replies": [
         {
+         "id": "fence",
+         "label": "\"how do you know about her fence\"",
+         "tone": "fiery",
+         "goto": "d2"
+        },
+        {
          "id": "gaffer",
-         "label": "Take the lot to the gaffer, now.",
+         "label": "Take it all to the gaffer.",
          "tone": "brave",
          "end": "late",
          "told": "to-gaffer-late"
         },
         {
          "id": "delete",
-         "label": "Delete it. Again.",
+         "label": "Delete it.",
          "tone": "cold",
          "end": "deleted"
         },
@@ -308,14 +346,37 @@
          "end": "deleted"
         }
        ]
+      },
+      "d2": {
+       "who": "number",
+       "say": [
+        "\"im just being friendly\"",
+        "\"the gate wants looking at though\""
+       ],
+       "replies": [
+        {
+         "id": "gaffer",
+         "label": "Take it all to the gaffer.",
+         "tone": "brave",
+         "end": "late",
+         "told": "to-gaffer-late"
+        },
+        {
+         "id": "delete",
+         "label": "Delete it.",
+         "tone": "cold",
+         "end": "deleted"
+        }
+       ]
       }
      },
      "ends": {
       "help": [
        {
-        "text": "For a week you text a fixer the words a woman from the league sends you. On the Friday she rings: \"Got him. Thank you.\"",
+        "text": "You do it for a week, and you put what she tells you. \"Good evening. I am interested in your offer.\" \"you ok mate,\" he puts. \"you sound funny\". On the Friday he puts, \"hang on someones at the door\". That's the last one.",
         "effects": {
-         "reputation": 2
+         "reputation": 2,
+         "energy": -3
         },
         "remember": [
          {
@@ -333,7 +394,7 @@
       ],
       "out": [
        {
-        "text": "\"Understood.\" She thanks you anyway and you never hear how it ends.",
+        "text": "\"I quite understand,\" she puts. \"Kind regards.\" You get one more off him, on the Sunday. \"hope i didnt say something wrong,\" it says.",
         "arc": {
          "set": {
           "mid": "out"
@@ -343,7 +404,7 @@
       ],
       "late": [
        {
-        "text": "{manager.short} reads it twice and puts his coat on. You're at the league's offices by nine at night. Your mum gets a police car outside for a week and quite likes it.",
+        "text": "The gaffer reads it stood up. He gets as far as the fence, and he goes and gets his keys. Your mum has a police car outside for a week. She does them their tea on a tray, and she's sorry when they go.",
         "effects": {
          "boss": 2
         },
@@ -375,7 +436,7 @@
       ],
       "deleted": [
        {
-        "text": "You delete it. You check your mum's street on the map at two in the morning.",
+        "text": "You delete it, and you ring your mum. It's ten to midnight. \"What's HAPPENED?\" she says. \"Nothing,\" you say. \"How's the fence?\"",
         "effects": {
          "energy": -6
         },
@@ -412,11 +473,11 @@
      }
     ]
    },
-   "hint": "Your phone, late at night"
+   "hint": "It's gone eleven, and it's your phone"
   },
   {
    "id": "txt-2-story",
-   "title": "The story breaks",
+   "title": "Did you get one?",
    "stage": "phone",
    "after": {
     "beat": "txt-1-text",
@@ -428,7 +489,7 @@
    "n": 2,
    "event": {
     "id": "arc-txt-2-story",
-    "title": "The story breaks",
+    "title": "Did you get one?",
     "category": "press",
     "place": "home",
     "size": "small",
@@ -443,17 +504,17 @@
      ]
     },
     "setup": [
-     "A season on. A player at another club has been charged for taking money for yellow cards. {tabloid.name} rings. \"The same number texted half the league. Did it text you?\""
+     "{tabloid.name} rings. \"There's a lad at another club been done. Yellow cards. They've put the texts out, and they all start the same. 'Hiya, it's only me.' Did you get one?\""
     ],
     "choices": [
      {
       "id": "yes",
-      "label": "\"Yes. I gave it to my gaffer the same night.\"",
+      "label": "\"Yeah. I got one.\"",
       "tone": "honest",
       "outcomes": [
        {
-        "if": "arc.path=='reported'",
-        "text": "It's in the paper as one line, and the gaffer backs it up. Your name is on the right side of the story.",
+        "if": "arc.path=='reported' || arc.mid=='late'",
+        "text": "\"And what did you do with it?\" he says. \"Showed the gaffer.\" You can hear him stop typing. It's one line, on page thirty-one.",
         "effects": {
          "reputation": 3
         },
@@ -477,7 +538,7 @@
         }
        },
        {
-        "text": "\"The same night? The league says they never heard from your club.\" He prints the gap.",
+        "text": "\"And what did you do with it?\" he says. \"I deleted it.\" You can hear him typing. He's typing for a lot longer than that.",
         "effects": {
          "reputation": -3
         },
@@ -507,8 +568,8 @@
       "tone": "calm",
       "outcomes": [
        {
-        "if": "arc.path=='reported'",
-        "text": "He has the league's list. Your club reported it. He prints that instead.",
+        "if": "arc.path=='reported' || arc.mid=='late'",
+        "text": "\"That's not a no,\" he says. He rings the gaffer. The gaffer tells him what you did with it, and then he tells him what to do with his paper.",
         "effects": {
          "reputation": 2
         },
@@ -525,7 +586,7 @@
         }
        },
        {
-        "text": "\"That's not a no.\" He prints \"STAR REFUSES TO SAY\".",
+        "text": "\"That's not a no,\" he says. You're on the front in the morning, getting out of a car. NOT A NO, it says.",
         "effects": {
          "reputation": -2
         },
@@ -556,11 +617,11 @@
      }
     ]
    },
-   "hint": "A season on, a story breaks"
+   "hint": "It's all over the news, and it's yellow cards"
   },
   {
    "id": "txt-3-hearing",
-   "title": "The hearing",
+   "title": "Read it out",
    "stage": "phone",
    "after": {
     "beat": "txt-2-story",
@@ -572,7 +633,7 @@
    "n": 3,
    "event": {
     "id": "arc-txt-3-hearing",
-    "title": "The hearing",
+    "title": "Read it out",
     "category": "agent",
     "place": "home:sofa",
     "size": "small",
@@ -587,17 +648,17 @@
      ]
     },
     "setup": [
-     "A season on, the fixer case goes to a hearing. The league has asked players who got the texts to come and say so, in a room in a hotel with a long table and jugs of water."
+     "The gaffer rings. \"Have you had this letter? A week on Tuesday, some hotel. Everybody who got one's got to go and read theirs OUT. Into a microphone. With him sat there.\""
     ],
     "choices": [
      {
       "id": "go",
-      "label": "Go and give evidence.",
+      "label": "Go and read yours out.",
       "tone": "brave",
       "outcomes": [
        {
         "if": "arc.mid=='helped' || arc.mid=='late'",
-        "text": "You read out your texts in order. The man at the end of the table doesn't look up once. He gets four years.",
+        "text": "There's a microphone, and a jug of water. \"Hiya,\" you say. \"It's only me.\" There's a man at the far end, in a suit that's too big for him. He looks up. He does a little wave.",
         "effects": {
          "reputation": 3
         },
@@ -617,40 +678,37 @@
         ],
         "arc": {
          "end": "the-witness"
-        },
-        "cutscene": "cs-sofa-text"
+        }
        },
        {
         "if": "arc.path=='reported'",
-        "text": "You say what you sent the gaffer that night. It's in the report as one line, with your name.",
+        "text": "There's nineteen of you, in a queue, and you've all got the same one. \"Hiya,\" you say, into the microphone. \"It's only me.\" The whole queue's joining in by then.",
         "effects": {
          "reputation": 2
         },
         "arc": {
          "end": "reported-it"
-        },
-        "cutscene": "cs-sofa-text"
+        }
        },
        {
-        "text": "They ask why you didn't report it at the time. You haven't got a good answer, and it's in the report.",
+        "text": "There's a microphone, and a jug of water. \"And what did you do with it?\" says a woman at the front. \"I deleted it.\" She writes that down. \"And the second one?\" she says.",
         "effects": {
          "reputation": -2
         },
         "arc": {
          "end": "deleted-it"
-        },
-        "cutscene": "cs-sofa-text"
+        }
        }
       ]
      },
      {
       "id": "statement",
-      "label": "Let the league's statement do it.",
+      "label": "Leave it to the league.",
       "tone": "calm",
       "outcomes": [
        {
-        "if": "arc.path=='reported'",
-        "text": "The statement lists the clubs who reported it. Yours is first.",
+        "if": "arc.path=='reported' || arc.mid=='late'",
+        "text": "They put a list out, of everybody who'd shown somebody. You're fourth. It's in order of who was quickest. The gaffer wants to know who was first.",
         "effects": {
          "reputation": 3
         },
@@ -666,7 +724,7 @@
         "cutscene": "cs-handshake"
        },
        {
-        "text": "The statement lists the clubs who reported it. Yours isn't on it.",
+        "text": "They put a list out, of everybody who'd shown somebody. You go down it twice. Then you turn it over, and there's another list.",
         "effects": {
          "reputation": -3
         },
@@ -678,8 +736,7 @@
         ],
         "arc": {
          "end": "deleted-it"
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ]
      }
@@ -700,7 +757,7 @@
      }
     ]
    },
-   "hint": "The league wants to hear from players"
+   "hint": "There's a letter from the league"
   }
  ]
 }

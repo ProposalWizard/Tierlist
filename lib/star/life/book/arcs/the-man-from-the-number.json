@@ -1,8 +1,8 @@
 {
  "id": "arc-the-man-from-the-number",
- "title": "The man from the number",
+ "title": "He's allowed on that side",
  "owner": "manager",
- "summary": "Years on, a thin man in a borrowed coat is waiting by the training ground gate. It's the fixer who texted you. He's out, he's on a course, and he wants five minutes to say sorry.",
+ "summary": "There's a man over the road from the training ground. It's the one from the texts. He's not to go near a football ground, so he's stood on the other side. He only wants five minutes.",
  "size": "small",
  "about": {
   "who": [
@@ -34,6 +34,10 @@
   {
    "slot": "tabloid",
    "pick": "tabloid"
+  },
+  {
+   "slot": "number",
+   "pick": "stranger"
   }
  ],
  "vars": {
@@ -44,25 +48,25 @@
  "ends": [
   {
    "id": "five-minutes",
-   "title": "Five minutes",
-   "text": "The fixer who texted you came to the gate years later to say sorry. You gave him five minutes. He talks to young players about it now."
+   "title": "Found it",
+   "text": "It was in his other coat. You've still got the text. You've not put a name to the number."
   },
   {
    "id": "the-gate-shut",
-   "title": "The gate shut",
-   "text": "The fixer came to the gate to say sorry and you drove past. The security man moved him on."
+   "title": "That side of the road",
+   "text": "He still does the talks. He does them from the bus stop. You've not had one off him since."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "mfn-1-gate",
-   "title": "By the gate",
+   "title": "Five minutes",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-mfn-1-gate",
-    "title": "By the gate",
+    "title": "Five minutes",
     "category": "life",
     "place": "club:gate",
     "size": "small",
@@ -76,7 +80,7 @@
      ]
     },
     "setup": [
-     "A thin man in a borrowed coat by the gate, holding a carrier bag. It takes you a second. It's him, the man from the number, older by more than the years."
+     "There's a man over the road from the gate, by the bus stop, in a coat that's too big for him. He's got his toes right on the edge of the kerb. He does a little wave."
     ],
     "talk": {
      "start": "a",
@@ -84,33 +88,71 @@
       "a": {
        "who": "manager",
        "say": [
-        "The gaffer sees him too, from his car. He winds the window down. \"Your call, son. I'll stay right here.\"",
-        "{if told(arc-the-hearing:slow-dates)}\"You took it slow in that room, every date. Take it slow now.\"{/if}",
-        "{if told(arc-the-hearing:league-asked)}\"You shouted at his lawyer, mind. Don't shout at him.\"{/if}",
-        "{if told(arc-the-hearing:rushed)}\"You rushed it in that room. No rush here.\"{/if}"
+        "The gaffer's pulled up next to you with his window down. \"That's him. That's 'only me'. He's been there since seven. I'll just stop here a minute. I've got a call to make.\" He's not got his phone. \"Go on, if you're going.\"",
+        "{if told(arc-the-hearing:slow-dates)}\"Go slow. You're good at slow.\"{/if}{if told(arc-the-hearing:rushed)}\"There's no rush. It's only Tuesday.\"{/if}",
+        "{if told(arc-the-hearing:league-asked)}\"And don't shout. They heard you in the café last time.\"{/if}"
        ],
        "replies": [
         {
          "id": "talk",
-         "label": "Stop and give him five minutes.",
+         "label": "Go over the road.",
          "tone": "kind",
-         "end": "talk",
+         "goto": "b",
          "told": "five-minutes"
         },
         {
          "id": "past",
-         "label": "Drive past.",
-         "tone": "cold",
-         "silent": true,
+         "label": "Go in.",
+         "tone": "calm",
          "end": "past",
          "told": "drove-past"
         },
         {
          "id": "security",
-         "label": "Ask security to move him on.",
+         "label": "\"Can somebody move him?\"",
          "tone": "cold",
-         "end": "past",
+         "end": "moved",
          "told": "moved-on"
+        }
+       ]
+      },
+      "b": {
+       "who": "number",
+       "say": [
+        "\"Hiya. It's only me.\" He's putting five minutes on his phone, so you can see it. \"They said five minutes, on this course. How's your mum's fence?\""
+       ],
+       "replies": [
+        {
+         "id": "fence",
+         "label": "\"Don't talk about my mum's fence.\"",
+         "tone": "fiery",
+         "goto": "c"
+        },
+        {
+         "id": "what",
+         "label": "\"What do you want?\"",
+         "tone": "cold",
+         "goto": "c"
+        }
+       ]
+      },
+      "c": {
+       "who": "number",
+       "say": [
+        "\"No. No, right. Sorry. No, I've got it written down.\" He's going through his pockets. It's a big coat, and there's a lot of pockets. \"It was good, as well. Hang on.\""
+       ],
+       "replies": [
+        {
+         "id": "wait",
+         "label": "Wait.",
+         "tone": "kind",
+         "end": "talk"
+        },
+        {
+         "id": "go",
+         "label": "\"Your bus is here.\"",
+         "tone": "cold",
+         "end": "talk"
         }
        ]
       }
@@ -118,7 +160,7 @@
      "ends": {
       "talk": [
        {
-        "text": "He says sorry twice and means it once, then means it the second time too. He's on a course. He talks to lads in academies about texts like his.",
+        "text": "His five minutes goes off. He's still looking for it when he gets on the bus. At teatime you get a text off a number you don't know. \"found it,\" it says. \"sorry\".",
         "npc": [
          {
           "slot": "manager",
@@ -129,15 +171,30 @@
          "set": {
           "path": "talk"
          }
+        },
+        "effects": {
+         "energy": -2
         }
        }
       ],
       "past": [
        {
-        "text": "In the mirror he's watching your car all the way to the barrier.",
+        "text": "He's still there when you come out. That's six buses. He does a little wave.",
         "arc": {
          "set": {
-          "path": "past"
+          "path": "past",
+          "mid": "past"
+         }
+        }
+       }
+      ],
+      "moved": [
+       {
+        "text": "The man on the gate goes over, and he comes back. \"He says he's allowed on that side,\" he says. \"He's got a letter.\"",
+        "arc": {
+         "set": {
+          "path": "past",
+          "mid": "moved"
          }
         }
        }
@@ -157,11 +214,11 @@
      }
     ]
    },
-   "hint": "A man is waiting by the training ground gate"
+   "hint": "There's a man over the road"
   },
   {
    "id": "mfn-2-talk",
-   "title": "The academy talk",
+   "title": "Thirty phones",
    "stage": "3d",
    "after": {
     "beat": "mfn-1-gate",
@@ -173,7 +230,7 @@
    "n": 2,
    "event": {
     "id": "arc-mfn-2-talk",
-    "title": "The academy talk",
+    "title": "Thirty phones",
     "category": "life",
     "place": "club:academy",
     "size": "small",
@@ -187,20 +244,18 @@
      ]
     },
     "setup": [
-     "A season on. The academy has booked a talk for the under-eighteens about gambling and fixers. The name on the poster is his.",
-     "{if told(five-minutes)}{manager.short} sees the poster too: \"You gave him five minutes at the gate.\"{/if}",
-     "{if told(drove-past)}{manager.short} sees the poster too: \"You drove past him at the gate. Your call then, your call now.\"{/if}",
-     "{if told(moved-on)}{manager.short} sees the poster too: \"You had him moved on from the gate. He's back.\"{/if}"
+     "The under-eighteens have got a talk on, about texts. It's him. He's not allowed in the building, so he's doing it from over the road. They've all got their phones on the table.",
+     "{if told(five-minutes)}The gaffer's in the doorway. \"Did he ever find it?\"{/if}{if told(drove-past)}The gaffer's in the doorway. \"He's still got that coat.\"{/if}{if told(moved-on)}The gaffer's in the doorway. \"He's got a new letter.\"{/if}"
     ],
     "choices": [
      {
       "id": "sit",
-      "label": "Sit at the back for it.",
+      "label": "Sit at the back.",
       "tone": "calm",
       "outcomes": [
        {
         "if": "arc.path=='talk'",
-        "text": "He sees you at the back and loses his place for a second. Then he tells them about the text he sent you.",
+        "text": "Thirty phones go, all at once. \"hiya its only me\". Nobody laughs. Then yours goes, on its own. \"you can go home if you want,\" it says. \"youve heard it\".",
         "effects": {
          "reputation": 2
         },
@@ -219,11 +274,10 @@
         ],
         "arc": {
          "end": "five-minutes"
-        },
-        "cutscene": "cs-handshake"
+        }
        },
        {
-        "text": "He sees you at the back and does the whole talk without looking your way.",
+        "text": "Thirty phones go, all at once. \"hiya its only me\". Nobody laughs. Yours doesn't go.",
         "npc": [
          {
           "slot": "manager",
@@ -239,19 +293,18 @@
         ],
         "arc": {
          "end": "the-gate-shut"
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ]
      },
      {
       "id": "skip",
-      "label": "Go to the gym instead.",
+      "label": "Go to the gym.",
       "tone": "cold",
       "outcomes": [
        {
         "if": "arc.path=='talk'",
-        "text": "The academy manager says it was the best talk they've had.",
+        "text": "You can hear it through the wall, thirty phones, all at once. Then they go again. It's about an hour. Then yours goes, on its own. \"was that ok,\" it says.",
         "effects": {
          "reputation": 2
         },
@@ -263,11 +316,10 @@
         ],
         "arc": {
          "end": "five-minutes"
-        },
-        "cutscene": "cs-drive-past"
+        }
        },
        {
-        "text": "You hear it was good. You stay in the gym.",
+        "text": "You can hear it through the wall, thirty phones, all at once. Then they go again. You put the music up.",
         "npc": [
          {
           "slot": "manager",
@@ -283,8 +335,7 @@
         ],
         "arc": {
          "end": "the-gate-shut"
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ]
      }
@@ -301,7 +352,7 @@
      }
     ]
    },
-   "hint": "A season on, the man from the number"
+   "hint": "The young lads have got a talk on"
   }
  ]
 }

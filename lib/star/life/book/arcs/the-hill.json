@@ -1,8 +1,8 @@
 {
  "id": "arc-the-hill",
- "title": "The hill",
+ "title": "Who's Brenda?",
  "owner": "coach",
- "summary": "Pre-season, the hill behind the training ground, six times up. You come in last and the coach writes your time on a board. A season on, it's the hill again.",
+ "summary": "It's the hill, six times up, and your name's at the bottom of the board. The name above it is BRENDA. She goes up every morning, for her bread. She had her trolley with her.",
  "size": "small",
  "about": {
   "who": [
@@ -30,32 +30,32 @@
  ],
  "vars": {
   "path": "none",
-  "deep": "none"
+  "deep": "none",
+  "wrote": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "off-the-bottom",
-   "title": "Off the bottom",
-   "text": "You were last up the hill one summer. The next summer you weren't."
+   "title": "Brenda + 1",
+   "text": "You're not bottom any more. She's told everybody at the bread shop. She says it was her."
   },
   {
    "id": "the-bottom",
-   "title": "The bottom",
-   "text": "You were last up the hill two summers running. The coach has stopped writing your time down."
+   "title": "By a wheel",
+   "text": "She's still above you, on the board. She waves the bread at you on her way back down."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "hll-1",
-   "title": "Six times",
-   "stage": "screen",
-   "gameScreen": "tactics",
+   "title": "Six times up",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-hll-1",
-    "title": "Six times",
+    "title": "Six times up",
     "category": "career",
     "place": "compound:hill",
     "size": "small",
@@ -72,7 +72,7 @@
      ]
     },
     "setup": [
-     "First day of pre-season. The hill behind the training ground, six times up. You're last on the fourth and last on the sixth. {coach.name} writes your time at the bottom of the whiteboard."
+     "It's the hill, six times up. You're on your hands and knees at the top. {coach.name}'s got a whiteboard, and he's putting everybody up on it. He came up in the van."
     ],
     "talk": {
      "start": "h1",
@@ -80,30 +80,30 @@
       "h1": {
        "who": "coach",
        "say": [
-        "\"Bottom. In a summer you had off, I'd guess. What were you doing in June?\""
+        "He's putting you in at the bottom. The one above you says BRENDA. \"Don't sit down. You'll stay there.\""
        ],
        "replies": [
         {
          "id": "honest",
-         "label": "\"Not running.\"",
+         "label": "\"Who's Brenda?\"",
          "tone": "honest",
          "goto": "h2"
         },
         {
          "id": "ill",
-         "label": "\"I had a bug.\"",
+         "label": "\"I've had a bug.\"",
          "tone": "lie",
          "end": "lie"
         },
         {
          "id": "again",
-         "label": "\"Let me do it again.\"",
+         "label": "\"Hang on. Let me do it again.\"",
          "tone": "brave",
          "end": "again"
         },
         {
          "id": "quiet",
-         "label": "Say nothing.",
+         "label": "Sit down.",
          "silent": true,
          "goto": "h2"
         }
@@ -112,12 +112,12 @@
       "h2": {
        "who": "coach",
        "say": [
-        "\"Honest, at least. Hill at seven every morning this week, with me. Or don't, and stay on the bottom.\""
+        "\"She goes up for her bread. Every morning. She had her trolley with her.\" He's looking at the view. \"Right. Seven o'clock, all this week. You can go up with her.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Seven. I'll be there.\"",
+         "label": "\"Seven. Right.\"",
          "tone": "humble",
          "end": "again"
         },
@@ -133,7 +133,7 @@
      "ends": {
       "again": [
        {
-        "text": "Seven every morning, with the coach, who goes up it with you and is fifty-two and beats you on Monday. By Friday you're not last.",
+        "text": "So it's seven o'clock every morning, with Brenda and her trolley. She does it in eleven minutes, and she talks the whole way. On the Friday you're at the top before her. She'd stopped to talk to somebody else.",
         "effects": {
          "matchFitness": 6,
          "energy": -8
@@ -161,7 +161,7 @@
       ],
       "lie": [
        {
-        "text": "\"A bug.\" He writes BUG next to your time.",
+        "text": "\"Oh, aye. There's one going round,\" he says. He writes BUG next to your name. \"Brenda's had it. She only lost eight seconds.\"",
         "npc": [
          {
           "slot": "coach",
@@ -170,14 +170,15 @@
         ],
         "arc": {
          "set": {
-          "path": "bottom"
+          "path": "bottom",
+          "wrote": "bug"
          }
         }
        }
       ],
       "wont": [
        {
-        "text": "\"A bug.\" He writes BUG next to your time.",
+        "text": "He writes it next to your name. IN THE GAMES. He takes his time over it. \"I'll tell her you're busy,\" he says.",
         "npc": [
          {
           "slot": "coach",
@@ -186,7 +187,8 @@
         ],
         "arc": {
          "set": {
-          "path": "bottom"
+          "path": "bottom",
+          "wrote": "games"
          }
         },
         "snub": "coach"
@@ -203,11 +205,11 @@
      }
     ]
    },
-   "hint": "Pre-season: the hill"
+   "hint": "It's the hill this morning"
   },
   {
    "id": "hll-1d-deep",
-   "title": "The board",
+   "title": "Ten pounds",
    "stage": "screen",
    "gameScreen": "tactics",
    "after": {
@@ -219,7 +221,7 @@
    },
    "event": {
     "id": "arc-hll-1d-deep",
-    "title": "The board",
+    "title": "Ten pounds",
     "category": "career",
     "place": "club:coaches-room",
     "size": "small",
@@ -233,7 +235,7 @@
      ]
     },
     "setup": [
-     "The hill times are still on the coaches' board in marker. Yours is at the bottom, circled. {coach.short} catches you looking."
+     "The board's on the wall in the coaches' room now. BRENDA, 10.50. She's got faster. You're still under her."
     ],
     "talk": {
      "start": "a",
@@ -241,24 +243,24 @@
       "a": {
        "who": "coach",
        "say": [
-        "\"Leave it there. It's good for you.\""
+        "\"She's had the wheels done, look.\" He sticks his head out into the corridor, and he shuts the door. \"I've got ten pounds on you. The goalie coach has got her. So, how are your legs?\""
        ],
        "replies": [
         {
          "id": "run",
-         "label": "\"I'll run it on Sundays.\"",
+         "label": "\"I could go up on Sundays.\"",
          "tone": "brave",
          "end": "run"
         },
         {
          "id": "rub",
-         "label": "Rub it out when he's gone.",
+         "label": "Rub her out when he's gone.",
          "tone": "reckless",
          "end": "rub"
         },
         {
          "id": "laugh",
-         "label": "\"It's a hill, coach.\"",
+         "label": "\"She can't have WHEELS, coach.\"",
          "tone": "confident",
          "end": "laugh"
         }
@@ -268,7 +270,7 @@
      "ends": {
       "run": [
        {
-        "text": "You run it on Sundays on your own. He finds out from the farmer.",
+        "text": "You go up on the Sunday. She doesn't do Sundays, the shop's shut. You do it in ten forty, and there's nobody up there to tell.",
         "npc": [
          {
           "slot": "coach",
@@ -287,12 +289,15 @@
           "deep": "run"
          }
         },
-        "cutscene": "cs-handshake"
+        "effects": {
+         "energy": -3,
+         "matchFitness": 2
+        }
        }
       ],
       "rub": [
        {
-        "text": "He writes it back in, bigger.",
+        "text": "She's back up there in the morning, twice the size. He's done her in the pen that doesn't come off.",
         "npc": [
          {
           "slot": "coach",
@@ -303,19 +308,17 @@
          "set": {
           "deep": "rub"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ],
       "laugh": [
        {
-        "text": "\"It's THE hill,\" he says.",
+        "text": "He has a think about that. He goes off to find the goalie coach, and they're an hour in there with the door shut. She can keep the wheels, it turns out. You're allowed a trolley.",
         "arc": {
          "set": {
           "deep": "laugh"
          }
-        },
-        "cutscene": "cs-park-walk"
+        }
        }
       ]
      }
@@ -329,13 +332,12 @@
      }
     ]
    },
-   "hint": "The coach has kept your time on the board"
+   "hint": "Brenda's gone up a place"
   },
   {
    "id": "hll-2",
-   "title": "The hill again",
-   "stage": "screen",
-   "gameScreen": "tactics",
+   "title": "Morning, love",
+   "stage": "3d",
    "after": {
     "beat": "hll-1",
     "seasons": [
@@ -346,7 +348,7 @@
    "n": 2,
    "event": {
     "id": "arc-hll-2",
-    "title": "The hill again",
+    "title": "Morning, love",
     "category": "career",
     "place": "compound:hill",
     "size": "small",
@@ -360,10 +362,9 @@
      ]
     },
     "setup": [
-     "A season on, the first day of pre-season. The hill.",
-     "{if arc.path=='hill'}You did June on the hill near your mum's, at seven.{/if}",
-     "{if arc.path=='bottom'}The board still says BUG.{/if}",
-     "{if arc.deep=='run'}The farmer told him you ran the hill on Sundays.{/if}"
+     "It's the hill, six times up. {coach.short}'s at the top with the whiteboard. BRENDA's on it already.",
+     "{if arc.path=='hill'}You've done it all summer, the pair of you. You know all about her sister.{/if}{if arc.deep=='run' && !arc.path=='hill'}You've done your Sundays. You've mentioned it to him, once or twice.{/if}",
+     "{if arc.deep=='laugh'}There's a trolley by the gate, for you.{/if} {if arc.wrote=='bug'}It still says BUG next to your name.{/if}{if arc.wrote=='games'}It still says IN THE GAMES next to your name.{/if}"
     ],
     "choices": [
      {
@@ -372,23 +373,24 @@
       "tone": "brave",
       "outcomes": [
        {
-        "if": "arc.path=='hill'",
-        "text": "Third. The coach writes your time in the middle of the board, then rubs out BUG with his sleeve.",
-        "effects": {
-         "boss": 2
-        },
+        "if": "arc.path=='hill' || arc.deep=='run'",
+        "text": "You go past her on the fourth. \"Morning, love,\" she says. You can't say it back. When you get to the top the goalie coach is there, and he's got his wallet out.",
         "npc": [
          {
           "slot": "coach",
           "respect": 6
          }
         ],
+        "effects": {
+         "matchFitness": 3,
+         "energy": -5
+        },
         "arc": {
          "end": "off-the-bottom"
         }
        },
        {
-        "text": "You go hard and die on the fourth. Last again.",
+        "text": "You go hard, and it lasts three and a half. You're on the grass, and you can hear some wheels coming. \"Don't sit down, love,\" says Brenda. \"You'll stay there.\"",
         "npc": [
          {
           "slot": "coach",
@@ -397,6 +399,9 @@
         ],
         "arc": {
          "end": "the-bottom"
+        },
+        "effects": {
+         "energy": -6
         }
        }
       ]
@@ -407,8 +412,8 @@
       "tone": "calm",
       "outcomes": [
        {
-        "if": "arc.path=='hill'",
-        "text": "Sixth out of twenty-two. Not bad, not last.",
+        "if": "arc.path=='hill' || arc.deep=='run'",
+        "text": "You go up with Brenda, all six. She talks the whole way. {coach.short} doesn't know where to put you, so he puts you in together. BRENDA + 1.",
         "npc": [
          {
           "slot": "coach",
@@ -417,10 +422,13 @@
         ],
         "arc": {
          "end": "off-the-bottom"
+        },
+        "effects": {
+         "energy": -2
         }
        },
        {
-        "text": "Steady, and last. He doesn't write it down.",
+        "text": "You go steady, and so does she. She beats you by a wheel.",
         "npc": [
          {
           "slot": "coach",
@@ -429,6 +437,9 @@
         ],
         "arc": {
          "end": "the-bottom"
+        },
+        "effects": {
+         "energy": -2
         }
        }
       ]
@@ -440,9 +451,15 @@
       "slot": "coach",
       "pick": "coach"
      }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "setupSwap": "There's no hill at your new club, so you've come back on your day off to do this one. {coach.short}'s at the top with the whiteboard. BRENDA's on it already."
+     }
     ]
    },
-   "hint": "A season on, the hill"
+   "hint": "It's hill weather"
   }
  ]
 }
