@@ -54,7 +54,7 @@ export const STORY_LOCATIONS_IN = {
       "put.desk": m(0.02, O.top + 0.002, -0.4, 0), "put.pass": m(0.26, O.top + 0.002, -0.3, 20), "put.drawing": m(-0.52, 1.56, -2.075, 0), "put.floor": m(0.5, 0.002, 0.35, 0),
     },
     // behind your chair, at your height, so you look past the flags and his coat at him, and past him at the rain
-    establish: { pos: [0.72, 1.44, 2.05], look: [-0.06, 0.92, -1.0], lens: 23 },
+    establish: { pos: [1.12, 1.46, 1.95], look: [-0.16, 0.92, -1.0], lens: 23 },
     bounds: { min: [-1.75, 0.3, -1.95], max: [1.75, 1.95, 4] },
     solids: [solid("desk", O.x, O.z, O.w, O.d, O.top), solid("cabinet", -1.66, -1.35, 0.5, 0.56, 1.34), solid("cupboard", 1.74, 0.1, 0.4, 1.4, 0.8)],
   },

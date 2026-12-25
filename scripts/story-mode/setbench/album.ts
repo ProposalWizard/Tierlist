@@ -16,7 +16,7 @@ interface Held { actor: string; prop: string; how?: HoldHow; hand?: "L" | "R"; s
 interface Order {
   /** the story's scene, chapter and place: what everybody wears in it (lib/star/storyMode/cast.ts) */ scene?: [string, number, string];
   set: string; mood?: string; options?: Record<string, string | number | boolean>;
-  cast: { id: string; mark?: string | P3; role?: string; /** a story person's look, by name (people.ts) */ as?: string; outfit?: string; /** anything else of his look (a kit, a number) */ look?: Record<string, unknown>; pose?: string; clip?: string; /** his face ("sad", how much) and who or what he looks at */ feel?: [string, number?]; eyes?: string | P3; face?: number | string; at?: number }[];
+  cast: { /** instead of what he wears in that scene (cast.ts Wear) */ wear?: Record<string, unknown>; id: string; mark?: string | P3; role?: string; /** a story person's look, by name (people.ts) */ as?: string; outfit?: string; /** anything else of his look (a kit, a number) */ look?: Record<string, unknown>; pose?: string; clip?: string; /** his face ("sad", how much) and who or what he looks at */ feel?: [string, number?]; eyes?: string | P3; face?: number | string; at?: number }[];
   shots: (Shot | { close: string; at?: P3; yaw?: number; where?: string; tight?: number; prop?: string })[];
   tier: "low" | "medium" | "high"; light?: "soft" | "hard";
   props?: PropSpec[]; holds?: Held[]; tracks?: Track[];
@@ -74,7 +74,7 @@ const group = (name: string) => { const c = (window as any).__cutsceneDebug; let
       id: `bench-${o.set}`, title: o.set, duration: end,
       set: { location: o.set as CutsceneScript["set"]["location"], mood: (o.mood ?? L.mood) as CutsceneScript["set"]["mood"], options: o.options },
       cast: o.cast.map((c, i) => (c.as && CAST_IDS.includes(c.as)
-        ? { ...castMember(c.as, { id: o.scene?.[0] ?? "", chapter: o.scene?.[1] ?? 1, place: o.scene?.[2] ?? o.set }), id: c.id, mark: spot(L.marks, c.mark, i), ...(c.face !== undefined ? { face: c.face } : {}) }
+        ? { ...castMember(c.as, { id: o.scene?.[0] ?? "", chapter: o.scene?.[1] ?? 1, place: o.scene?.[2] ?? o.set }, c.wear as never), id: c.id, mark: spot(L.marks, c.mark, i), ...(c.face !== undefined ? { face: c.face } : {}) }
         : c.as ? { id: c.id, role: "you" as never, look: { ...storyLook(c.as, c.outfit, c.look?.kit as { shirt: string; trim: string } | undefined), ...(c.look ?? {}) }, mark: spot(L.marks, c.mark, i), ...(c.face !== undefined ? { face: c.face } : {}) }
         : { id: c.id, role: (c.role ?? (c.id === "you" ? "you" : "teammate")) as never, mark: spot(L.marks, c.mark, i), ...(c.face !== undefined ? { face: c.face } : {}) })),
       props: o.props, tracks, seed: 3,
