@@ -9,7 +9,7 @@ export interface Names { /** The profile's time zone. */ tz: string; account: (i
 type Row = Pick<EventRow, "id" | "at" | "kind" | "by" | "via" | "label" | "text" | "accountId" | "data">;
 
 const WHEN = /([Tt]oday|[Tt]omorrow|[Yy]esterday|[A-Z][a-z]{2} \d{1,2} [A-Z][a-z]{2}(?: \d{4})?), (\d\d:\d\d)$/, PLUS: Record<string, number> = { yesterday: -1, today: 0, tomorrow: 1 };
-/** The log says "Tomorrow, 18:00". Read a week later that is the wrong day, so it becomes the date it meant. */
+/** The log says "tomorrow, 18:00". Read a week later that is the wrong day, so it becomes the date it meant. */
 function when(text: string, at: number, tz: string): string | null { const m = WHEN.exec(text); if (!m) return null; const day = dayOf(at, tz), n = PLUS[m[1]!.toLowerCase()]; return `${n === undefined ? m[1] : niceDay(addDays(day, n), day)}, ${m[2]}`; }
 const cap = (s: string) => s.replace(/^./, (x) => x.toUpperCase()), dot = (s: string) => (/[.!?"…]$/.test(s) ? s : `${s}.`);
 

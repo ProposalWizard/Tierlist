@@ -34,6 +34,7 @@ describe("saving a script", () => {
     rev = w.as(harry, "doc.save", { id: d.id, body: "mine", rev }).rev; rev = w.as(harry, "doc.save", { id: d.id, body: "mine too", rev, keep: true }).rev; expect(kept(w, d.id)).toEqual(["mine", long]);
     w.as(harry, "doc.restore", { id: d.id, revId: w.as(harry, "doc.history", { id: d.id })[1]!.id }); expect(kept(w, d.id)).toEqual(["mine too", "mine", long]);
   });
+  it("keeps even a short text that is emptied a moment after it was written", () => { const w = world(), { d } = script(w); w.as(harry, "doc.save", { id: d.id, body: "one two", rev: 1 }); expect(kept(w, d.id)).toEqual([]); w.as(harry, "doc.save", { id: d.id, body: " ", rev: 2 }); expect(kept(w, d.id)).toEqual(["one two"]); });
   it("brings an older version back without losing the one it replaces, even a minute old", () => {
     const w = world(), { d } = script(w); w.as(claude, "doc.save", { id: d.id, body: "two", rev: 1 }); w.as(claude, "doc.save", { id: d.id, body: "two and a bit", rev: 2 });
     const h = w.as(claude, "doc.history", { id: d.id }); expect(w.as(claude, "doc.restore", { id: d.id, revId: h[0]!.id }).body).toBe("one"); expect(kept(w, d.id)).toEqual(["two and a bit", "one"]);
@@ -62,8 +63,9 @@ describe("saving a script", () => {
   });
   it("typing wakes the Plan when a script begins or is emptied, not at every save: an open Plan reads every video again each time", () => {
     const w = world(), v = w.as(harry, "video.create", { title: "Real Madrid 2018" }); let rev = 0;
-    const wakes = (body: string) => { const r = run(w.db, harry, w.out, "doc.save", { videoId: v.id, body, rev }); rev = r.result.rev; expect(r.changed.includes("docs")).toBe(!!body.trim() || r.changed.includes("videos")); return r.changed.includes("videos"); }, has = () => w.as(harry, "videos.list", {})[0]!.hasScript;
-    expect([wakes("They"), has()]).toEqual([true, true]); expect([wakes("They won"), wakes("They won it"), wakes("They won it three times")]).toEqual([false, false, false]); expect([wakes(" "), has()]).toEqual([true, false]); expect([wakes("  "), has()]).toEqual([false, false]); expect([wakes("Again"), has()]).toEqual([true, true]);
+    const wakes = (body: string) => { const r = run(w.db, harry, w.out, "doc.save", { videoId: v.id, body, rev }); rev = r.result.rev; expect(r.changed).toContain("docs"); return r.changed.includes("videos"); }, has = () => w.as(harry, "videos.list", {})[0]!.hasScript;
+    expect([wakes("They"), has()]).toEqual([true, true]); expect([wakes("They won"), wakes("They won it"), wakes("They won it three times")]).toEqual([false, false, false]); expect([wakes(" "), has()]).toEqual([true, false]); expect(run(w.db, harry, w.out, "doc.save", { videoId: v.id, body: "  ", rev }).changed).toEqual([]); expect([wakes("Again"), has()]).toEqual([true, true]);
+    const d = w.as(harry, "doc.get", { videoId: v.id })!, old = w.as(harry, "doc.history", { id: d.id })[0]!; expect([wakes(""), has()]).toEqual([true, false]); expect(run(w.db, harry, w.out, "doc.restore", { id: d.id, revId: old.id }).changed.sort()).toEqual(["docs", "videos"]); expect(has()).toBe(true); // brought back, the Plan knows there is a script again
   });
   it("an empty script is a place to put a picture, not a script", () => {
     const w = world(), v = w.as(harry, "video.create", { title: "Ten questions" }); const d = w.as(harry, "doc.save", { videoId: v.id, body: "", rev: 0 }); expect(w.as(harry, "video.get", { id: v.id }).video).toMatchObject({ stage: "idea", hasScript: false });
