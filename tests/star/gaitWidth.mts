@@ -15,6 +15,8 @@
  *   - walk_confident (a standing pose in the file) is dealt to nobody;
  *   - of the 22 men walking out in walkout22, no two are in step (the same walk, within a twentieth of a stride,
  *     for over half the walk).
+ * THE STANDING CLIPS (25 Dec 2026, three3d/standing.ts) are stood on their own feet now, not the capture's (a man in half
+ * a step): tests/star/standKnees.mts holds them; here only the ankles' 15 to 26 cm.
  * Prints the table (cm): body, clip, source min/mean, ours min/mean, nearest skin.
  */
 import * as THREE from "three";
@@ -25,6 +27,7 @@ import { readFileSync } from "node:fs";
 import { loadPeople3d, makePerson3d, type Person3D } from "../../lib/star/people3d";
 import { addClips, clipInfo, loadAnims3d } from "../../lib/star/three3d/footballAnims";
 import { TOON_ALL_HEADS, TOON_BODIES, TOON_BUILD_SCALE, type ToonHead, type ToonBody } from "../../lib/star/style3d/toon/bodies";
+import { STANDING_CLIPS, standingOn } from "../../lib/star/three3d/standing";
 import { STRIDE_SHARE, strideOn } from "../../lib/star/three3d/stride";
 
 const problems: string[] = [];
@@ -57,7 +60,7 @@ const loader = {
 const UAL = ["walk_relaxed", "walk_formal", "jog_easy", "idle_relaxed", "idle_relaxed_m", "idle_talk", "seated_idle", "seated_talk"];
 // (the fitted walks and runs are held to STRIDE_SHARE instead, below; walk_confident is a standing pose, dealt to nobody)
 const FITTED = strideOn() ? Object.keys(STRIDE_SHARE) : [];
-const SOURCE_TRUE = ["idle", "walk", "slump_walk", "jog", "run", "sprint", "dribble_run", "sit_idle", "sitidle", ...UAL].filter((c) => !FITTED.includes(c));
+const SOURCE_TRUE = ["idle", "walk", "slump_walk", "jog", "run", "sprint", "dribble_run", "sit_idle", "sitidle", ...UAL].filter((c) => !FITTED.includes(c) && !(standingOn() && STANDING_CLIPS.has(c)));
 const LOOPS = ["walk", "slump_walk", "jog", "run", "sprint", "dribble_run", "walk_relaxed", "walk_formal", "jog_easy"];
 const N = 24;
 const wp = (o: THREE.Object3D) => o.getWorldPosition(new THREE.Vector3());
@@ -140,7 +143,7 @@ for (const head of heads) {
       rows.push(`${head} ${build}  ${clip.padEnd(15)} source ${cm(S.min * leg)} /${cm(S.mean * leg)}   ours ${cm(mn)} /${cm(sum)}${LOOPS.includes(clip) ? `   nearest skin ${cm(near)}` : ""}`);
       if (SOURCE_TRUE.includes(clip)) check(Math.abs(sum - S.mean * leg) < Math.max(0.015, 0.1 * S.mean * leg), `${head} ${build} ${clip}: feet ${cm(sum)} cm apart on average, the source's are ${cm(S.mean * leg)}`);
       const lib = clipInfo(fb, clip)?.srcFeet;
-      if (UAL.includes(clip)) {
+      if (UAL.includes(clip) && !(standingOn() && STANDING_CLIPS.has(clip))) {
         check(!!lib, `${clip}: no srcFeet in the clip file (rebuild with tools/mocap3d/build.py)`);
         if (lib) {
           rows.push(`${head} ${build}  ${clip.padEnd(15)} UAL rig ${cm(lib[0] * leg)} /${cm(lib[1] * leg)}`);
