@@ -86,7 +86,7 @@ export function world(start: number, o: { seed?: number; fate?: World["fate"]; s
 /** One profile on the server. */
 export class Site {
   readonly db = new DatabaseSync(":memory:"); private readonly made = new Map<string, StatementSync>(); private deep = 0; readonly files = new Map<string, Uint8Array>();
-  space!: InstanceType<typeof Space>; private other: InstanceType<typeof Space> | null = null; alarm: number | null = null; ringing = 0; private rings = 0; life = 0; down = false; private cron = 0; readonly rights = new Map<string, boolean>(); readonly used = { read: 0, wrote: 0 };
+  space!: InstanceType<typeof Space>; private other: InstanceType<typeof Space> | null = null; alarm: number | null = null; ringing = 0; private rings = 0; life = 0; down = false; private cron = 0; readonly rights = new Map<string, boolean>(); readonly used = { read: 0, wrote: 0 }; tz = "Europe/London";
   constructor(readonly w: World, readonly id: string, readonly people: Actor[]) {
     w.sites.set(id, this); for (const p of people) this.rights.set(p.personId, p.canApprove);
     // An account that isn't connected can't be reached either. Then a timer keeps running, and only people can stop it.
@@ -100,6 +100,8 @@ export class Site {
     getAlarm: async () => this.alarm, setAlarm: async (at: number) => { this.setAlarm(at); }, deleteAlarm: async () => { this.alarm = null; },
   };
   private setAlarm(at: number) { this.alarm = at; this.w.time.at(at, () => { if (this.alarm === at) this.ring(); }); }
+  /** Does the quarter-hour call come? */
+  quarter = true;
   /** The address book: it adds up what the whole hub used today. Nobody has a phone there, and there are no app keys. */
   private book = { idFromName: () => "directory", get: () => ({ phonesOf: async () => [], appSealed: async () => null, tally: async (m: { read: number; wrote: number }) => { this.used.read += m.read; this.used.wrote += m.wrote; return { day: new Date(this.w.time.now).toISOString().slice(0, 10), ...this.used, days: [] }; } }) };
   private bucket = {
@@ -121,7 +123,7 @@ export class Site {
     for (const x of this.w.trouble) if (x.site === this.id && x.to === Infinity) x.to = this.w.time.now + MIN; const rang = this.ringing; this.ringing = 0; this.life++; this.down = false; this.space = this.made1();
     // A clock that was stopped in the middle goes off again. When even that is lost, the quarter-hour call finds the work.
     if (rang && again) this.setAlarm(this.w.time.now + 2 * SEC); else if (this.alarm != null && this.alarm <= this.w.time.now) this.setAlarm(this.w.time.now);
-    if (!this.cron) { this.cron = 1; const tick = () => { if (!this.down) void this.space.wake(); this.w.time.at(this.w.time.now + 15 * MIN, tick); }; this.w.time.at(this.w.time.now + 15 * MIN, tick); }
+    if (!this.cron) { this.cron = 1; const tick = () => { if (!this.down && this.quarter) void this.space.wake(); this.w.time.at(this.w.time.now + 15 * MIN, tick); }; this.w.time.at(this.w.time.now + 15 * MIN, tick); }
   }
   get engine() { return (this.space as unknown as { engine: Engine }).engine; }
   /** Tonight's copy, made right now. */
@@ -134,7 +136,7 @@ export class Site {
   async ask<N extends RuleName>(a: Actor, name: N, args: ArgsOf<N>): Promise<Reply<ResultOf<N>>> { return (await this.space.run(this.who(a), name, args)) as Reply<ResultOf<N>>; }
   async must<N extends RuleName>(a: Actor, name: N, args: ArgsOf<N>): Promise<ResultOf<N>> { const r = await this.ask(a, name, args); if (!r.ok) throw new Error(`${name}: ${r.message}`); return r.value; }
   rows<R>(sql: string, ...a: (string | number | null)[]) { return this.sql(sql, a) as R[]; }
-  sheet() { return { space: { id: this.id, handle: this.id, name: this.id, colour: "#14432a", tz: "Europe/London" }, people: this.people.map((p) => ({ id: p.personId, name: p.name, colour: "#1f7a4a", role: p.role, canApprove: !!this.rights.get(p.personId) })) }; }
+  sheet() { return { space: { id: this.id, handle: this.id, name: this.id, colour: "#14432a", tz: this.tz }, people: this.people.map((p) => ({ id: p.personId, name: p.name, colour: "#1f7a4a", role: p.role, canApprove: !!this.rights.get(p.personId) })) }; }
   async open() {
     this.start(); await this.w.time.still(); await this.must(HUB, "people.set", this.sheet());
     // Counts every change of state, so "one failure, one message" can be checked. The name keeps it out of the copies.
