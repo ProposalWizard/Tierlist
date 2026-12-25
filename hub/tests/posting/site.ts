@@ -74,7 +74,9 @@ export function world(start: number, o: { seed?: number; fate?: World["fate"]; s
   swap(AbortSignal, "timeout", (ms: number) => { const c = new AbortController(); time.at(time.now + ms, () => c.abort(new DOMException("timed out", "TimeoutError"))); return c.signal; });
   const timers = new Map<number, object>(); let t = 0; swap(globalThis, "setTimeout", (run: () => void, ms = 0) => { const id = ++t, on = mine.getStore(); timers.set(id, time.at(time.now + ms, () => { timers.delete(id); if (!on || on()) run(); })); return id; }); swap(globalThis, "clearTimeout", (id: number) => { time.not(timers.get(id)); timers.delete(id); });
   swap(globalThis, "fetch", (url: string, init: RequestInit) => {
-    const site = w.sites.get(new URL(url).pathname.slice(1))!, life = site.life, a = JSON.parse(String(init.body)) as Ask, here = () => site.life === life && !site.down; judge.leaves(a); const f = w.fate(a, site), whose = "box" in a ? judge.boxes.get(a.box)?.thing.account : "thing" in a ? a.thing.account : undefined;
+    const site = w.sites.get(new URL(url).pathname.slice(1))!, life = site.life, a = JSON.parse(String(init.body)) as Ask, here = () => site.life === life && !site.down, was = judge.wrong.length; judge.leaves(a);
+    // Somebody may be saying yes this very instant: the clock wakes at once, and the test only writes the yes down when the hub has answered. So before the judge complains, he looks once more in the same instant.
+    if (judge.wrong.length > was) { judge.wrong.length = was; time.at(time.now, () => judge.leaves(a)); } const f = w.fate(a, site), whose = "box" in a ? judge.boxes.get(a.box)?.thing.account : "thing" in a ? a.thing.account : undefined;
     if (f.says || f.deaf || f.done == null || f.answer == null || f.answer > 10 * SEC) w.trouble.push({ site: site.id, account: whose ?? null, from: time.now, to: time.now + Math.max(MIN, f.answer ?? 0) });
     log.push(`${new Date(time.now).toISOString().slice(5, 19)}     ${site.id} ${a.do} ${"box" in a ? a.box : "key" in a ? a.key : ""} -> done ${f.done}, answer ${f.answer}${f.says ? ` ${f.says}` : ""}${f.deaf ? " deaf" : ""}`);
     return new Promise((ok, bad) => {
