@@ -55,7 +55,7 @@ export function otherDeviceWords(w: Pick<OtherDeviceWarning, "device" | "minutes
 export function twoVersionsWords(inMatch: boolean): BarWords & { later: string } {
   return {
     tone: "red", icon: "🔀", title: "You have two versions of this career",
-    line: inMatch ? "Both are safe. Choosing now ends this match." : "Both are safe. Pick the one to carry on with.",
+    line: inMatch ? "Both are safe. Choosing now restarts this match." : "Both are safe. Pick the one to carry on with.",
     later: inMatch ? "After this match" : "Later",
   };
 }

@@ -99,6 +99,11 @@ dialog .editor { margin-left: 0; }
 
 /* a post that is on its way, or out */
 .phead { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: flex-start; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.phead > div:first-child { flex: 1 1 220px; }
+/* How an account did goes under its name when both don't fit next to each other. On a phone that is always so once it is out. */
+.post .head { flex-wrap: wrap; }
+.post .head > .name { flex: 1 1 auto; }
+.facts { display: flex; align-items: center; gap: 4px 12px; margin-left: auto; }
 .phead h2:focus { outline: none; }
 .phead p { margin-top: 4px; }
 .phead b { font-weight: 600; }
@@ -138,7 +143,7 @@ dialog .editor { margin-left: 0; }
   .cover { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .film { max-height: 42vh; }
   .cuts canvas { width: 104px; } .cuts canvas[data-tall] { width: 78px; }
-  .phead .row { width: 100%; }
   .also { margin-left: -11px; }
+  .post .head[data-out] { padding-top: 6px; row-gap: 0; } .post .head[data-out] > .facts { flex: 1 0 calc(100% - 27px); margin-left: 27px; }
   .fullphone { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border: 0; border-radius: 0; }
 }
