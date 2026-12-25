@@ -12,8 +12,8 @@ import { type Vehicle } from "./storyVehicles";
 import { Town } from "./storyOutTown";
 import { Bag, Beams, Decals, Glows, Greens, Limbs, Mirror, cv, litBank, mixHex, paintMat, passer, rainField, skyDome, tex, tone, type SkySpec, type Ground, type P3 } from "./storyOutKit";
 
-export type StoryOutId = "rec" | "cage" | "carwash" | "busstop" | "terrace" | "carpark";
-export const STORY_OUT_IDS: readonly StoryOutId[] = ["rec", "cage", "carwash", "busstop", "terrace", "carpark"];
+export type StoryOutId = "rec" | "cage" | "carwash" | "busstop" | "terrace" | "city-training" | "carpark";
+export const STORY_OUT_IDS: readonly StoryOutId[] = ["rec", "cage", "carwash", "busstop", "terrace", "city-training", "carpark"];
 export const isStoryOut = (id: string): id is StoryOutId => (STORY_OUT_IDS as readonly string[]).includes(id);
 
 export interface OutsideControls {
@@ -149,9 +149,10 @@ export function traffic(S: Stage, v: Vehicle | null, o: { in: [number, number][]
  * People going by, a long way off: each walks his line from end to end, is gone for a while, and comes round again. One
  * look to a call (one draw): coats of different colours, hoods up or an umbrella each if it is raining.
  */
-export function passers(S: Stage, look: Parameters<typeof passer>[1], ways: { from: [number, number]; to: [number, number]; v?: number; wait?: number; off?: number; coat: string; size?: number; /** up on a walkway */ y?: number }[]) {
+export function passers(S: Stage, look: Parameters<typeof passer>[1], ways: { from: [number, number]; to: [number, number]; v?: number; wait?: number; off?: number; coat: string; size?: number; /** up on a walkway */ y?: number; /** he stands where he is, turned this way (radians) */ still?: number }[]) {
   const { T, kit } = S, people = new Limbs(T, kit, passer(T, look), ways.length, ways.map((w) => w.coat), { lean: 0.03, bob: 0.018 }), d = new Decals(T); S.add(people.mesh); S.keep(people); void d;
   S.onTime((t) => ways.forEach((w, i) => {
+    if (w.still !== undefined) { people.set(i, { x: w.from[0], z: w.from[1], yaw: w.still + Math.sin(t * 0.31 + i) * 0.12, gone: 0, go: 0, y: w.y ?? 0 }, 1.32, w.size ?? 1); return; }
     const L = Math.hypot(w.to[0] - w.from[0], w.to[1] - w.from[1]), v = w.v ?? 1.25, T0 = L / v, round = T0 + (w.wait ?? 6), k = (((t + (w.off ?? 0)) % round) + round) % round, on = k < T0, gone = k * v;
     people.set(i, { x: w.from[0] + ((w.to[0] - w.from[0]) * gone) / L, z: w.from[1] + ((w.to[1] - w.from[1]) * gone) / L, yaw: Math.atan2(w.to[0] - w.from[0], w.to[1] - w.from[1]), gone, go: on ? 1 : 0, y: on ? w.y ?? 0 : -30 }, 1.32, w.size ?? 1);
   }));
