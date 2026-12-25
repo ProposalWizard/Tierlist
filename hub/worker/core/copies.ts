@@ -3,7 +3,7 @@ import { gzipSync, gunzipSync } from "node:zlib";
 import type * as T from "../../shared/types";
 import type { Db, Row, Val } from "./db";
 import { newId, tables, type Ctx } from "./kit";
-import { clearAway, hold, sendBack, settle, targetsOf } from "./posts";
+import { clearAway, hold, sendBack, settle, targetFailed, targetsOf } from "./posts";
 
 /** Everything in the profile except logins and the job list. */
 const SKIP = new Set(["secrets", "jobs"]);
@@ -50,7 +50,7 @@ export function afterRestore(c: Ctx, day: string, was?: Was) {
     const v = c.t.videos.get(p.videoId), left = targetsOf(c, p.id).filter((t) => ["waiting", "preparing", "ready", "sending", "checking"].includes(t.state)); if (!v || !left.length) continue; did.posts++;
     // What was half made there is kept: with it the hub can look whether it went out, and take its time off.
     if (p.state === "approved") { c.t.posts.patch(p.id, { changedAt: c.now }); sendBack(c, p, `the hub was brought back from its copy of ${day}`); }
-    else { for (const t of left) { c.t.targets.patch(t.id, { state: "failed", error: ASK, changedAt: c.now }); hold(c, t); } settle(c, p.id); }
+    else for (const t of left) targetFailed(c, t, ASK);
   }
   // The list of jobs isn't in a copy either: a draft that nobody approves in time still has to say so.
   for (const p of c.t.posts.where("state='draft' AND at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM events e WHERE e.kind='post_missed' AND e.postId=posts.id AND e.at>=posts.at)")) c.job("post.missed", p.id, p.at! + 60_000);

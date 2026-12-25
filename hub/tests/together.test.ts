@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { Platform } from "../shared/lists";
 import type { Account } from "../shared/types";
 import { afterRestore, beforeRestore, pack, unpack } from "../worker/core/copies";
-import { postMissed, targetDone, targetFailed, targetsOf } from "../worker/core/posts";
+import { postMissed, settle, targetDone, targetFailed, targetsOf } from "../worker/core/posts";
 import { harry, world } from "./world";
 
 const HOUR = 3_600_000;
@@ -53,6 +53,10 @@ describe("a profile brought back from its copy of last night", () => {
   it("a draft in it still says when its time goes by without a yes, once, and the numbers go on being read", () => {
     const r = ready(["instagram"]), { w, v, on, jobs, a } = r, old = w.as(harry, "post.prepare", { videoId: v.id, at: w.clock.now + HOUR, accounts: on(["instagram"]) }); w.clock.now += 2 * HOUR; w.in((c) => postMissed(c, old.id));
     const p = w.as(harry, "post.prepare", { videoId: v.id, at: w.clock.now + HOUR, accounts: on(["instagram"]) }), copy = pack(w.db); w.clock.now += 5 * HOUR; back(r, copy); expect(jobs("post.missed")).toEqual([p.id]); expect(jobs("account.sync")).toEqual([a.instagram.id]);
+  });
+  it("what was going out when the copy was made is a message on the phones, not only a red line somewhere", () => {
+    const r = ready(["instagram"]), { w, v, on, get, target } = r, p = w.as(harry, "post.send", { videoId: v.id, at: w.clock.now, accounts: on(["instagram"]) }); w.in((c) => { c.t.targets.patch(target(p.id, "instagram").id, { state: "sending" }); settle(c, p.id); });
+    const copy = pack(w.db); w.clock.now += 9 * HOUR; w.events.length = 0; back(r, copy); expect(get(p.id)).toMatchObject({ state: "failed" }); expect(target(p.id, "instagram").error).toMatch(/Look on the account first/); expect(w.events.filter((e) => e === "post_failed")).toHaveLength(1);
   });
   it("comes back even when what is there now can't be read any more", () => { const r = ready(["instagram"]), { w } = r, copy = pack(w.db), warn = vi.spyOn(console, "warn").mockImplementation(() => undefined); w.db.run("INSERT INTO targets (id,postId,accountId,words,state,step,changedAt) VALUES ('t1','s1','a1','{','ready','{',1)"); expect(() => back(r, copy)).not.toThrow(); expect(warn).toHaveBeenCalled(); warn.mockRestore(); expect(w.db.all("SELECT id FROM targets")).toEqual([]); });
 });
