@@ -177,6 +177,9 @@ function ownRenderer(T: any, container: HTMLElement, prof: { antialias: boolean;
 }
 
 export async function createDirector(container: HTMLElement, written: CutsceneScript, o: DirectorOptions = {}): Promise<Director> {
+  // (when each part of the building was done, for scripts/perf3d/opening.mjs; costs nothing)
+  const lap = (part: string) => { try { performance.mark(`place:${part}`); } catch { /* old browser */ } };
+  lap("asked");
   const newCam = (o.camera ?? cutsceneCameraLook()) === "new";
   const script: CutsceneScript = newCam ? filmPass(written) : written;
   const softLight = o.light ? o.light === "soft" : newCam;
@@ -186,6 +189,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
   const { GLTFLoader }: any = await import("three/examples/jsm/loaders/GLTFLoader.js");
   const SkU: any = await import("three/examples/jsm/utils/SkeletonUtils.js");
   const loader = await withMeshopt(new GLTFLoader());
+  lap("code");
   const career = o.career;
   const C: Compiled = compileScript(script, career, script.source?.event);
   const club = career?.club ?? DEFAULT_CLUB;
@@ -255,6 +259,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
   measureSolids();
   const sightRay = new T.Raycaster();
 
+  lap("set");
   // ── the cast ──
   const people = createCutscenePeople({ T, SkeletonUtils: SkU.default ?? SkU, loader, body: people3dLook() });
   const cast = new Map<string, Cast>();
@@ -268,6 +273,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
     root.add(actor.root);
     cast.set(m.id, { id: m.id, role: m.role, body: look.body, actor, clipSet: new Set(actor.clips()) });
   }));
+  lap("people");
   const persons = () => Array.from(cast.values()).map((c) => c.actor.person).filter(Boolean) as any[];
   /**
    * CONTACT SHADOWS (20 Nov 2026: the knee slide read as floating, its sun shadow a metre off to the side at
@@ -318,6 +324,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
   };
   buildProps();
   await Promise.all([...Array.from(props.values()).map((p) => p.ready?.catch((e) => console.error("cut-scene prop failed", e))), set.ready?.catch(() => {})]);
+  lap("props");
 
   const fx = createFx(T, root, tier, script.seed ?? 1);
   const spot = new T.SpotLight("#fff1dc", 0, 18, 0.3, 0.6, 1.2); root.add(spot, spot.target);
@@ -1310,7 +1317,9 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
   };
   // Its shaders and pictures now, a few milliseconds at a time (25 Dec 2026): they were all built inside the first
   // picture, one long freeze at every change of place. (A cut-out draws its own way; a scene left meanwhile is let go by its caller.)
+  lap("rest");
   if (!o.cutout) await kit.compile(scene, camera).catch(() => {});
+  lap("shaders");
   // the governor (three3d/governor.ts): slow for 2.5 s → one rung down; the people keep their shadows in a cut scene
   const castLights: any[] = [];
   scene.traverse((x: any) => { if (x.isDirectionalLight && x.castShadow) castLights.push(x); });

@@ -37,7 +37,7 @@ const story = (scene) => ({ url: `/star-story-mode-dev?scene=${scene}&bare=1` })
 export const PLACES = {
   "match-aim": { url: "/star-live-chances-dev?x=1", steps: [until(() => window.__starMatch?.phase), clickText("Live: Off (the game as now)"), clickText("No build-up (a made-up pass)"), until(() => window.__starMatch?.phase?.() === "aim" && document.querySelector('[data-career-3d="ready"]'))] },
   "match-dribble": { url: "/star-live-chances-dev?x=1", steps: [until(() => window.__starMatch?.phase), clickText("Live: Off (the game as now)"), clickText("No build-up (a made-up pass)"), until(() => window.__starMatch?.phase?.() === "aim" && document.querySelector('[data-career-3d="ready"]')),
-    async (p) => { await p.evaluate(() => window.__starMatch.dribble()); await p.waitForTimeout(3000); }] },
+    async (p) => { await p.evaluate(() => window.__starMatch.dribble()); await p.waitForTimeout(1500); await p.evaluate(() => { [...document.querySelectorAll("button")].find((b) => /^tap to start$/i.test(b.innerText.trim()))?.click(); }); await p.waitForTimeout(2500); }] },
   talk: { url: "/star-talk3d-dev?play=0&shot=1" },
   canteen: { url: "/star-talk3d-dev?play=1&shot=1" },
   garden: { url: "/star-garden3d-dev?bare=1" },
@@ -102,7 +102,7 @@ async function one(name) {
   const pl = PLACES[name], b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--enable-precise-memory-info", "--js-flags=--expose-gc"] });
   try {
     const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: W < 900 ? 3 : 1, hasTouch: W < 900, isMobile: W < 900, ...(W < 900 ? { userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36" } : {}) });
-    await ctx.addInitScript((q) => { try { localStorage.setItem("star-3d-quality", q); localStorage.setItem("star-look-match-3d", "on"); localStorage.setItem("cookie-consent", "declined"); } catch { /* private */ } }, q);
+    await ctx.addInitScript((q) => { try { localStorage.setItem("star-3d-quality", q); localStorage.setItem("star-look-match-3d", "on"); localStorage.setItem("kib-cookie-consent", "no"); } catch { /* private */ } }, q);
     await ctx.addInitScript({ path: join(HERE, "glcount.js") });
     const p = await ctx.newPage(), cdp = await ctx.newCDPSession(p), errs = [];
     p.on("pageerror", (e) => errs.push(String(e.message).slice(0, 160)));
