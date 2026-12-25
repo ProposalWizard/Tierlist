@@ -36,6 +36,13 @@ describe("the daily allowance", () => {
     for (const name of ["events_kind", "notes_version", "posts_state", "asks_state", "published_account", "comments_at", "swipes_at", "versions_at", "videos_look"]) expect(how.some((x) => x.includes(name)), name).toBe(true);
     expect(how.filter((x) => /^SCAN (events|notes|n|asks|posts|targets|comments|m)$/.test(x))).toEqual([]);
   });
+  it("where a video is already is asked of the video: asked of the account, every draft on Today read all it ever posted, once for each of its accounts", () => {
+    const w = world(), g = w.as(harry, "group.save", { name: "Main" }), as = [1, 2, 3].map((n) => w.as(harry, "account.add", { groupId: g.id, platform: "youtube", name: `Channel ${n}` })), v = w.as(harry, "video.create", { title: "The slip", kind: "short" }); w.upload(harry, v.id);
+    const p = w.as(harry, "post.prepare", { videoId: v.id, day: "2026-12-29", time: "18:00", accounts: as.map((a) => ({ accountId: a.id })) }); w.as(harry, "post.log", { accountId: as[1]!.id, title: "By hand", videoId: v.id });
+    const all = w.db.all, asked: string[] = []; w.db.all = (sql, ...x) => { if (/FROM published|JOIN targets|FROM targets/.test(sql)) asked.push(...all<{ detail: string }>(`EXPLAIN QUERY PLAN ${sql}`, ...x).map((l) => l.detail)); return all(sql, ...x); };
+    expect(w.as(harry, "today", {}).needYes[0]!.problems.map((x) => x.text)).toContainEqual(expect.stringMatching(/already went to Channel 2/)); w.as(harry, "video.get", { id: v.id }); w.as(harry, "posts.list", {}); w.as(harry, "calendar.range", { from: "2026-12-28", to: "2027-01-03" }); w.as(harry, "post.get", { id: p.id });
+    expect(asked.length).toBeGreaterThan(8); expect(asked.length).toBeLessThan(40); expect(asked.filter((x) => /\(accountId=\?\)/.test(x))).toEqual([]);
+  });
   it("says nothing until most of it is gone, and nothing at all on the paid plan", () => {
     const w = world(), m = meter(); w.out.meter = () => m; m.day = "2026-12-28"; m.read = ALLOWED.read * 0.5; expect(w.as(harry, "today", {}).allowance).toBeNull(); m.read = ALLOWED.read * 0.724; expect(w.as(harry, "today", {}).allowance).toBe(0.72);
     expect(w.as(harry, "usage", {})).toMatchObject({ used: 0.724, most: ALLOWED }); w.out.paid = true; expect(w.as(harry, "today", {}).allowance).toBeNull(); expect(w.as(harry, "usage", {})).toMatchObject({ used: 0, most: null });
