@@ -913,7 +913,7 @@
         "npc": [
          {
           "slot": "kitman",
-          "bond": 8,
+          "bond": 10,
           "respect": 4
          }
         ],
@@ -943,7 +943,7 @@
         "npc": [
          {
           "slot": "kitman",
-          "bond": 14,
+          "bond": 16,
           "respect": 5
          }
         ],
@@ -974,7 +974,7 @@
         "npc": [
          {
           "slot": "kitman",
-          "bond": 11,
+          "bond": 13,
           "respect": 4
          }
         ],
@@ -1004,7 +1004,7 @@
         "npc": [
          {
           "slot": "kitman",
-          "bond": 12,
+          "bond": 14,
           "respect": 3
          }
         ],

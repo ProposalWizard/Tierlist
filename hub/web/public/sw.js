@@ -63,7 +63,7 @@ async function wake() {
 function pack(fresh, all, most) {
   if (fresh.length <= most) return [...fresh].reverse();
   const same = all.every((n) => n.title === all[0].title), first = all.slice(0, 2).map((n) => (same ? n.line : `${n.title}: ${n.line}`)).join(", "), space = all[0].to.split("/")[1], one = all.every((n) => n.to.split("/")[1] === space);
-  return [{ title: same ? `${all[0].title} (${all.length})` : `${all.length} things need you`, line: `${first} and ${all.length - 2} more`, tag: `hub.${all[0].now ? "now" : "more"}`, to: one ? `/${space}/calendar` : "/", ids: all.flatMap((n) => n.ids), at: all[0].at, now: all[0].now }];
+  return [{ title: same ? `${all[0].title} (${all.length})` : `${all.length} things need you`, line: all.length > 2 ? `${first} and ${all.length - 2} more` : first, tag: `hub.${all[0].now ? "now" : "more"}`, to: one ? `/${space}/calendar` : "/", ids: all.flatMap((n) => n.ids), at: all[0].at, now: all[0].now }];
 }
 async function say(n, quiet = false) {
   await self.registration.showNotification(n.title, { body: n.line, tag: n.tag, icon: "/icon-192.png", badge: "/icon-badge.png", lang: "en-GB", data: { to: n.to, ids: n.ids }, timestamp: n.at, renotify: !quiet, silent: quiet, requireInteraction: !!n.now });
