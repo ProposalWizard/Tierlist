@@ -2067,7 +2067,7 @@ function buildNew(env: RoomEnv, inp: RoomInput, id: RoomId): BuiltRoom {
       k.box(0.42, 0.45, 2.2, woodM, -W2 + 0.22, 0.225, tvZ, { cast: true });
       k.box(0.06, tvH, tvW, k.mat("#0c0d10", { roughness: 0.25, metalness: 0.4 }), -W2 + 0.08, 1.35, tvZ);
       k.plane(tvW - 0.06, tvH - 0.06, k.mat("#000000", { emissive: "#1e3a5c", emissiveIntensity: 0.6, roughness: 0.2 }), -W2 + 0.115, 1.35, tvZ, 0, Math.PI / 2);
-      if (stuff.console) k.box(0.3, 0.07, 0.38, k.mat("#e8e8ea", { roughness: 0.4 }), -W2 + 0.22, 0.485, tvZ + 0.6);
+      if (stuff.console || stuff.pc) k.box(0.3, 0.07, 0.38, k.mat("#e8e8ea", { roughness: 0.4 }), -W2 + 0.22, 0.485, tvZ + 0.6);
       solids.push([-W2, -W2 + 0.45, tvZ - 1.12, tvZ + 1.12]);
     }
     void tvX;
