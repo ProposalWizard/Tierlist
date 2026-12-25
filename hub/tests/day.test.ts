@@ -56,20 +56,26 @@ describe("the rulebooks", () => {
     for (const what of ["rules instagram short", "rules tiktok short", "rules youtube long", "rules youtube short", "rules facebook short", "rules x"]) {
       const t = await say(me, "open", { what }); expect(t.length, what).toBeLessThan(2_600); for (const x of ["Limits:", "Recipe for the words:", "An example:", "Caption or description", "Hashtags and tags", "Never"]) expect(t, `${what}: ${x}`).toContain(x); expect(t).not.toContain("- Your usual means"); const from = Number(/open the same with from (\d+)\.$/.exec(t)![1]), rest = await say(me, "open", { what, from }); expect(rest).toMatch(/^(The file: |Hook and first 2 seconds\n)/); expect(rest).toContain("Cover or thumbnail"); expect(rest).toContain("Reading the numbers"); expect(rest).toContain("What to do next"); expect(rest).toContain("When: "); expect(rest).not.toContain("Recipe");
     }
-    const c = await say(me, "open", { what: "rules tiktok short cover" }); expect(c).toMatch(/^TikTok videos/); expect(c).toContain("Cover or thumbnail\n"); expect(c.length).toBeLessThan(500); expect(await say(me, "open", { what: "rules instagram reels best times" })).toContain("17:00-21:00 Monday to Thursday");
+    const c = await say(me, "open", { what: "rules tiktok short cover" }); expect(c).toMatch(/^TikTok videos/); expect(c).toContain("Cover or thumbnail\n"); expect(c.length).toBeLessThan(500); expect(await say(me, "open", { what: "rules instagram reels best times" })).toContain("17:00 to 21:00 Monday to Thursday");
+  });
+  it("says when to post and how often before anything else, because that is asked every day", async () => {
+    const top = async (what: string) => (await say(me, "open", { what })).split("\n")[1]; expect(await top("rules youtube short")).toBe("When: 16:00 to 19:00, Friday 16:00, UK time. How often: 3 to 7 a week."); expect(await top("rules tiktok")).toBe("When: 15:00 to 23:00 Wednesday, 16:00 to 00:00 Monday and Thursday, UK time. How often: 2 to 5 a week.");
+    expect((await say(me, "open", { what: "rules tiktok and instagram short" })).match(/^When: .*How often: \d to \d a week\.$/gm)).toHaveLength(2); expect(await say(me, "open", { what: "rules tiktok short cover" })).not.toContain("When:");
+    // Our own come first, and the answer says that they are ours.
+    f.r.as(f.H, "rule.save", { id: "youtube/short", data: { times: ["18:00-20:00", "Sunday 11:00"], cadence: "One a day, two on match days." } }); expect(await top("rules youtube short")).toBe("When: 18:00 to 20:00, Sunday 11:00, our own times. How often: One a day, two on match days, our own rule."); expect(await say(me, "open", { what: "rules youtube short times" })).toMatch(/\n- What our own numbers say: results with compare time, or day\n/);
   });
   it("gives the words for several platforms in one short answer", async () => {
     const t = await say(me, "open", { what: "rules tiktok, instagram and youtube short" }); expect(t.length).toBeLessThan(4_800); expect([...t.matchAll(/^(\S.*), checked /gm)].map((m) => m[1])).toEqual(["TikTok videos", "Instagram Reels", "YouTube Shorts"]); expect(await say(me, "open", { what: "rules youtube long and tiktok short" })).toMatch(/^YouTube long videos[\s\S]*\nTikTok videos/);
   });
   it("puts the profile's own rules first, and leaves out the ones it switched off", async () => {
-    f.r.as(f.H, "rule.save", { id: "tiktok/short", data: { notes: ["Never say Tottenham"], off: ["3 to 5 specific tags. TikTok stops at 5."] } }); const t = await say(me, "open", { what: "rules tiktok" }); expect(t).toMatch(/^TikTok videos.*\n\nOur own rules, which come first:\n- Never say Tottenham\n/); expect(t).not.toContain("3 to 5 specific tags. TikTok stops at 5.");
+    f.r.as(f.H, "rule.save", { id: "tiktok/short", data: { notes: ["Never say Tottenham"], off: ["3 to 5 specific tags. TikTok stops at 5."] } }); const t = await say(me, "open", { what: "rules tiktok" }); expect(t).toMatch(/^TikTok videos.*\nWhen: .*\n\nOur own rules, which come first:\n- Never say Tottenham\n/); expect(t).not.toContain("3 to 5 specific tags. TikTok stops at 5.");
   });
 });
 
 describe("a post that can't go out yet", () => {
   it("says so in the first line, and what to do", async () => {
     const add = (platform: "tiktok" | "instagram", name: string) => f.r.as(f.H, "account.add", { groupId: f.second, platform, name }), a = add("tiktok", "Third"), b = add("instagram", "Third"); let t = await say(me, "prepare_post", { video: "short 1", day: "tomorrow", time: "21:00", accounts: ["Third"] });
-    expect(first(t)).toBe(`Saved, but it can't go out yet: Third (TikTok) and Third (Instagram) aren't connected. A person connects them on ${SITE}/knowitball/accounts, or take them out with change_post.`); expect(t.match(/connected/g)).toHaveLength(1); expect(t).not.toContain("Yes code"); expect(t).toMatch(/\nA yes can't go through before that is fixed\. After that Mikey can say it here in the chat, or Harry on the site: http/); expect(await say(me, "today")).toMatch(/to fix: Third \(TikTok\) and Third \(Instagram\) aren't connected\./);
+    expect(first(t)).toBe(`Saved, but it can't go out yet: Third (TikTok) and Third (Instagram) aren't connected. Mikey connects them on ${SITE}/knowitball/accounts, or posts it there by hand: the file and the words are below, and mark_posted takes its link after.`); expect(t.match(/connected/g)).toHaveLength(1); expect(t).not.toContain("Yes code"); expect(t).toMatch(/\nA yes can't go through before that is fixed\. After that Mikey can say it here in the chat, or Harry on the site: http/); expect(await say(me, "today")).toMatch(/to fix: Third \(TikTok\) and Third \(Instagram\) aren't connected\./);
     t = await say(me, "change_post", { post: postsIn(t)[0]!, drop: [b.id] }); expect(first(t)).toMatch(/^Changed: it goes to Third \(TikTok\), but it can't go out yet: Third \(TikTok\) isn't connected\./); t = await say(me, "change_post", { post: postsIn(t)[0]!, accounts: ["Knowitball tiktok"] }); expect(first(t)).toBe("Changed: it goes to Knowitball (TikTok)."); expect(t).not.toContain("connected"); expect(t).toContain("Yes code"); void a;
     expect(first(await say(me, "prepare_post", { video: "short 2", day: "tomorrow", time: "21:00", accounts: ["Knowitball tiktok"] }))).toBe("Ready, and waiting for a yes.");
   });
@@ -79,9 +85,9 @@ describe("a chat that may not pass on a yes", () => {
   it("has no yes tool, and hears where the yes is said before anybody says it in vain", async () => {
     const page = `${SITE}/knowitball/video/${f.videos[0]}?tab=post`; for (const k of [plain, grok]) {
       expect((await d.tools(k)).map((t) => t.name)).not.toContain("approve"); const t = await say(k, "prepare_post", { video: "short 1", day: "tomorrow", time: "21:00", accounts: ["Knowitball tiktok"], again: true }); expect(t).toContain(`Nothing goes out until a person says yes on the site. A yes in this chat doesn't count. Harry or Mikey can say it here: ${page}`); expect(t).not.toMatch(/Yes code|use approve/);
-      expect(await say(k, "today")).toContain(`NEEDS A YES (Harry or Mikey says it on the site, a yes in this chat doesn't count: ${SITE}/knowitball)`); expect(await no(k, "approve", { what: postsIn(t)[0]!, said: "yes" })).toBe(`Nothing was approved. This chat can't pass on a yes. Harry or Mikey can say it here: ${page}`);
+      expect(await say(k, "today")).toContain(`NEEDS A YES (Harry or Mikey says it on the site, a yes in this chat doesn't count)`); expect(await no(k, "approve", { what: postsIn(t)[0]!, said: "yes" })).toBe(`Nothing was approved. This chat can't pass on a yes. Harry or Mikey can say it here: ${page}`);
     }
-    expect((await d.tools(me)).map((t) => t.name)).toContain("approve"); expect(await say(me, "today")).toMatch(/NEEDS A YES \(Mikey can say it here, Harry on the site: http/);
+    expect((await d.tools(me)).map((t) => t.name)).toContain("approve"); expect(await say(me, "today")).toMatch(/NEEDS A YES \(Mikey can say it here, Harry on the site\)\n/);
   });
 });
 
@@ -130,7 +136,7 @@ describe("tell Mikey the start is slow", () => {
 
 describe("the results", () => {
   beforeEach(() => { const accs = [f.acc.yt, f.acc.tt]; for (let i = 0; i < 40; i++) { const p = f.r.as(f.H, "post.log", { accountId: accs[i % 2]!.id, title: `Old one ${i}`, at: d.clock.now - (i + 1) * 20 * HOUR }); f.r.as(f.H, "published.numbers", { id: p.id, views: 1000 + ((i * 377) % 900) * (i % 5 ? 1 : 4) }); } });
-  it("fit in five lines when somebody wants just the numbers that matter", async () => { const all = await say(me, "results"), t = await say(me, "results", { short: true }); expect(t.split("\n").length).toBeLessThanOrEqual(5); expect(t.length).toBeLessThan(900); expect(t.length).toBeLessThan(all.length / 2); expect(t).toMatch(/^Knowitball, the last 28 days: /); expect(t).toMatch(/\nTotals: \d+ posts, [\d,]+ views so far/); expect(t).toMatch(/\nBest: "Old one \d+" on \w+, [\d.]+x normal, [\d,]+ views\. Weakest: "Old one \d+" on /); });
+  it("fit in five lines when somebody wants just the numbers that matter", async () => { const all = await say(me, "results"), t = await say(me, "results", { short: true }); expect(t.split("\n").length).toBeLessThanOrEqual(5); expect(t.length).toBeLessThan(900); expect(t.length).toBeLessThan(all.length / 2); expect(t).toMatch(/^Knowitball, the last 28 days: /); expect(t).toMatch(/\nTotals: \d+ posts, [\d,]+ views so far/); expect(t).toMatch(/Best against normal: "Old one \d+" on \w+, [\d.]+x normal, [\d,]+ views\. Weakest: "Old one \d+" on /); });
   it("are the finding and the table alone when two things are compared", async () => { const all = await say(me, "results"), t = await say(me, "results", { compare: ["account"] }); expect(t).toMatch(/^Knowitball results, the last 28 days/); expect(t).toMatch(/\nAccount by /); for (const x of ["Keep doing", "Totals:", "Best posts", "Newest posts", "Days with nothing"]) expect(t).not.toContain(x); expect(t.length).toBeLessThan(all.length); });
 });
 
