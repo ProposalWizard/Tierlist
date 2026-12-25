@@ -58,7 +58,7 @@ def run(k,check=False):
         if not clear[np.clip(best[1]-y0,0,clear.shape[0]-1),np.clip(best[0]-x0,0,clear.shape[1]-1)]: p['hit']=1
         size=int(np.clip(best[2]*2.2,.66*u,1.2*u));gr=p['st']=='grey';b=(free_shield_white(600) if plan.f(p['name']) in plan.FREE else boots_shield(600)) if gr else Image.open(B+f"badges/{p['club']}.png").convert('RGBA')
         b=b.crop(b.getbbox());s=min(size/b.width,size*1.15/b.height);b=edge(b.resize((max(1,int(b.width*s)),max(1,int(b.height*s))),Image.LANCZOS),after,best,p);b=with_shadow(b);p['bc']=best[:2];p['bad']=Layer(b,best[0]-b.width/2,best[1]-b.height/2)
-        if fmt!='now' and p['act']: t=pill('STILL PLAYING',34,24);ty=best[1]+b.height/2-14;hit=any(abs(a1-best[0])<t.width/2+.4*c1 and ty+t.height>b1-1.0*c1 and ty<b1+.9*c1 for a1,b1,c1 in near);p['tag']=Layer(t,np.clip((fc[0] if hit else best[0])-t.width/2,0,CW-t.width),max(4,fc[1]-1.25*u-t.height+20) if hit else ty)
+        if fmt!='now' and p['act']: t=pill('STILL PLAYING',34,24);ty=best[1]+b.height/2-14;hit=any(abs(a1-best[0])<t.width/2+.4*c1 and ty+t.height>b1-1.0*c1 and ty<b1+.9*c1 for a1,b1,c1 in near) or ty<fc[1]+1.0*u;p['tag']=Layer(t,np.clip((fc[0] if hit else best[0])-t.width/2,0,CW-t.width),max(4,fc[1]-1.25*u-t.height+20) if hit else ty)
         p['small']=best[2]/u
     P.sort(key=lambda p:p['fc'][0])
     if fmt!='now': still=[p for p in P if p['act']];P=[p for p in P if not p['act']]+still[::-1]
