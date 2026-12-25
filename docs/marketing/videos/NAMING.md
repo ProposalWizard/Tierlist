@@ -75,7 +75,7 @@ e.g. `001 - The Haaland Paradox - Short - Clock hook - v3 - 9x16.mp4`
 | 017 | I Made ChatGPT Play Football Against Claude | v78-ai-trains-football | not yet | yes |
 | 018 | I Gave Claude and ChatGPT the Man United Job | v79-ai-saves-man-united | not yet | yes |
 | 019 | ChatGPT vs Claude: Who Makes the Better Football Advert? | v80-ai-football-ad | not yet | yes |
-| 020 | An AI Invented This Skill Move | v64-ai-skill-move | not yet | yes |
+| 020 | One on ones with Mikey (working name until it is filmed) | v64 | not yet | yes |
 | 021 | I'm Making My Own Football Game (I Can't Code) | v66-series-ep0-trailer | not yet | yes |
 | 022 | How We Made The Game series (devlog shorts, one bug each) | v81-devlog-shorts | yes | no |
 | 023 | 3D Shorts series: every short in the 240 list (true stories, why and how, what if, block world, could they, no words), all with this code and their own title | tools/shorts3d | yes | no |
