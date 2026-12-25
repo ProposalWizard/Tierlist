@@ -50,6 +50,8 @@ export function dayWord(day: string, today: string): string {
 export const niceWhen = (ms: number, tz: string, now = Date.now()) => `${dayWord(dayOf(ms, tz), dayOf(now, tz))}, ${clockOf(ms, tz)}`;
 /** The same in the middle of a sentence: "today, 18:00", "Mon 28 Dec, 18:00". */
 export const midWhen = (ms: number, tz: string, now = Date.now()) => niceWhen(ms, tz, now).replace(/^(To|Yes)/, (x) => x.toLowerCase());
+/** Something that comes soon: "in a moment", "at 18:10", "tomorrow, 00:05". */
+export const soonWhen = (ms: number, tz: string, now = Date.now()) => (ms <= now + 45_000 ? "in a moment" : dayOf(ms, tz) === dayOf(now, tz) ? `at ${clockOf(ms, tz)}` : midWhen(ms, tz, now));
 export function ago(ms: number, now = Date.now()): string {
   const s = Math.max(0, Math.round((now - ms) / 1000));
   if (s < 45) return "just now";
