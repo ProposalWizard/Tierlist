@@ -181,7 +181,9 @@ export function Things() {
     const soon = () => { wait ||= requestAnimationFrame(look); };
     const moved = () => { if (store.size > FEW && (!zone || !within(view.sight(0.05), zone.r) || view.k > zone.k * 1.7)) soon(); };
     const changed = () => { if (store.size > FEW && performance.now() - last > 300) soon(); }; look();
-    const off = [store.on("list")(soon), store.on("any")(changed), view.on(moved)]; return () => { off.forEach((f) => f()); cancelAnimationFrame(wait); };
+    // A new thing you write in is there before the press ends, so the first letter lands in it.
+    const write = () => { if (desk.writing && !now.includes(desk.writing)) look(); };
+    const off = [store.on("list")(soon), store.on("any")(changed), view.on(moved), desk.on(write)]; return () => { off.forEach((f) => f()); cancelAnimationFrame(wait); };
   }, [desk, store, view]);
   return ids.map((id) => <Item key={id} id={id} />);
 }
