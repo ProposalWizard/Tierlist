@@ -131,7 +131,7 @@ def scorer(body, caps, n):
     stretch = 1.16
     # the last push-off is the left foot's (share 0.44 of the stride); the right knee leads him down
     r = along(c, dist, line(p0, p0 + AIM), 0.44 - dist[i] / (c.dist * stretch), stretch)
-    r.plant()
+    r.over(r.plant())
     r.clear()
     # running at the fans: the head comes up, the arms start to open
     up_ = ramp(t, 0.1, 0.5)
@@ -196,7 +196,7 @@ def mate1(body, caps, n):
     p0 = kn - aim * dist[i]
     st = 1.12
     r = along(c, dist, line(p0, p0 + aim), 0.44 - dist[i] / (c.dist * st), st)
-    r.plant()
+    r.over(r.plant())
     r.clear()
     for bone, f_ in (("neck", 0.4), ("head", 0.6)):
         r.r[bone] = qm(r.r[bone], turn(-8 * f_, 0, 0))
@@ -218,7 +218,7 @@ def mate2(body, caps, n):
     c = caps.cycle("16_45", 0.1, 1.12, (0.55, 0.8))
     stop, _ = caps.raw("104_57", 0, 3.15, face="travel")
     k, _ = run_to(c, stop, n, int((LAND2 + 0.55) * FPS), at, FACE - 14 * RAD, 4.5, 1.12, curve=-16)
-    k.plant()
+    k.over(k.plant())
     k.clear()
     return k
 
@@ -229,7 +229,7 @@ def mate3(body, caps, n):
     c = caps.cycle("128_03", 0.2, 1.36, (0.55, 0.8))
     leap, _ = caps.raw("75_02", 0.30, 3.0, face="travel")
     k, _ = run_to(c, leap, n, int(5.72 * FPS), at, 96 * RAD, 3.3, 1.0, curve=-20)
-    k.plant()
+    k.over(k.plant())
     k.clear()
     return k
 

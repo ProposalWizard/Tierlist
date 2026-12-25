@@ -12,13 +12,14 @@ Everything here is on the corner's own frame: the flag at the origin, the pitch 
 import numpy as np
 
 from body import CANON, FPS, RAD, SOLE, Take, keys, mix, qm, qr, qx, ramp, spring, turn, unit
+from bounce import hops
 from capture import run_to
 from slide import pulse
 
 G = 9.81
 SPOT = np.array([-3.15, 2.05])         # where the scorer comes to rest
 FACE = -28.0                           # the way he ends up looking (degrees; the camera is out there)
-OFF, AIR, END = 1.30, 0.60, 5.6
+OFF, AIR, END = 1.30, 0.60, 5.7
 LAND = OFF + AIR
 SECOND = 3.36                          # the second man lands the same thing beside him
 HUG = 4.02                             # the third man's arm round his neck
@@ -86,10 +87,13 @@ def leaper(body, caps, n, spot, face, land, side=1, air=AIR, run=("127_08", 0.35
     twist = side * keys([(P - .10, 4), (P + .07, -16), (O, 16), (O + .16, 28), (O + .36, 18), (L, 5), (L + .1, -4), (L + .3, 0), (end, 0)], t)
     pelvis = keys([(P - .12, 8), (P + .03, -9), (O - .06, -5), (O + .1, -3), (L - .1, 2), (L, 4), (L + .1, 11), (L + .24, 3), (L + .42, -6), (L + .9, -7), (end, -5)], t)
     back = keys([(P - .12, 9), (P + .06, 15), (O - .05, 1), (O + .1, -9), (O + .26, -14), (L - .12, -5), (L, 3), (L + .1, 10), (L + .2, 3), (L + .40, -15), (L + .85, -15), (end, -11)], t)
-    back = spring(back, 6.5, .75)
+    # the roar comes from the chest: two great heaves of it
+    heave = pulse(t, [L + roar[0] + .14] + ([L + roar[0] + .72] if roar[1] > 1 else []), .13, .42)
+    back = spring(back, 6.5, .75) - 5 * spring(heave, 5, .7)
+    y = y - .014 * heave
     roll = side * keys([(P, 0), (O, 5), (O + .2, 8), (L - .05, 2), (L + .1, 0), (end, 0)], t)
-    look = keys([(P - .12, -2), (P + .06, 6), (O, -12), (O + .24, -12), (L - .08, 8), (L + .09, 13), (L + .20, 4), (L + .40, -10), (L + .9, -8), (end, -6)], t)
-    look = spring(look, 5, .65)
+    look = keys([(P - .12, -2), (P + .06, 6), (O, -12), (O + .24, -12), (L - .08, 8), (L + .09, 13), (L + .20, 4), (L + .40, -5), (L + .9, -4), (end, -4)], t)
+    look = spring(look, 5, .65) + 2 * heave
     # the head goes round ahead of the body and is there first: he finds the lens before he lands
     turnh = side * keys([(P, 0), (O - .02, 8), (O + .18, 44), (O + .36, 38), (L - .04, 11), (L + .1, 0), (end, 0)], t)
 
@@ -152,7 +156,7 @@ def leaper(body, caps, n, spot, face, land, side=1, air=AIR, run=("127_08", 0.35
             out, upa, bend = spring(out, 6.6, .75), spring(upa, 7.2, .7), spring(bend, 8, .8)
             # the shout shakes him to the fingertips
             hold = ramp(t, L + roar[0], L + roar[0] + .12) * (1 - ramp(t, L + roar[1] - .4, L + roar[1]))
-            upa = upa + hold * (1.0 * np.sin(2 * np.pi * 8.3 * t + sg + 6 * rr[0]) + 1.8 * np.sin(2 * np.pi * 1.1 * t + 6 * rr[1]))
+            upa = upa - 4 * spring(heave, 4.5, .6) + hold * (1.0 * np.sin(2 * np.pi * 8.3 * t + sg + 6 * rr[0]) + 1.8 * np.sin(2 * np.pi * 1.1 * t + 6 * rr[1]))
             out = out + hold * .8 * np.sin(2 * np.pi * 7.1 * t + 2 * sg)
             wr = spring(keys([(P, 0), (O, -6), (O + .28, 20), (L - .06, 8), (L + .05, 4), (L + .22, 34), (end, 30)], u), 6, .6)
             # the palm leads the way: in as they rise, at the sky's edge at the top, down with the throw, then back
@@ -208,29 +212,27 @@ def scorer(body, caps, n):
 
 # ── the team-mates ──
 FWD, LEFT = np.array([np.sin(FACE * RAD), np.cos(FACE * RAD)]), np.array([np.cos(FACE * RAD), -np.sin(FACE * RAD)])
-CHEER = [4.70, 5.12]                   # two shouts together
+FREE = (3.60, 3.86)                    # the second landing springs him out of his pose
+BOUNCE = [(4.46, 4.72), (4.90, 5.16), (5.34, 5.60)]  # then they all bounce together
+CHEER = [a + .06 for a, _ in BOUNCE]
 SPOT1 = SPOT + LEFT * 1.30 - FWD * .26
-
-
-def shouts(t):
-    """How far each shout throws them up (1 at the shout), less the dip that loads it."""
-    return pulse(t, CHEER, .11, .26) - .8 * pulse(t, np.array(CHEER) - .17, .12, .10)
+NEXT1 = SPOT + LEFT * 1.18 + FWD * .10  # the second man, after he has sprung round to face the scorer
+NEXT2 = SPOT - LEFT * .60 + FWD * .03
 
 
 def mate1(body, caps, n):
     """Comes flying in past the camera and lands the same thing beside him, turning the other way."""
     return leaper(body, caps, n, SPOT1, FACE - 5, SECOND, side=-1, run=("127_07", 0.3, 1.2, (0.48, 0.75)), v=4.7, wide=.43,
-                  top=.86, sink=1.12, late=.03, curve=14, seed=8, roar=(.18, .75))
+                  top=.86, sink=1.12, late=.03, curve=14, seed=8, roar=(.16, .5))
 
 
 def mate2(body, caps, n):
     """Runs in from the other side and leaps at him, an arm round his neck as he comes down."""
     leap, _ = caps.raw("75_02", 0.22, 2.9, face="travel")
     c = caps.cycle("16_45", 0.1, 1.12, (0.55, 0.8))
-    at = SPOT - LEFT * .60 - FWD * .06
     # 75_02 is down at 1.54 s of the capture and standing by 2.1
-    k, _ = run_to(c, leap, n, int(round((HUG + .60) * FPS)), at, (FACE + 62) * RAD, 4.0, 1.05, curve=26)
-    k.plant()
+    k, _ = run_to(c, leap, n, int(round((HUG + .60) * FPS)), NEXT2, (FACE + 62) * RAD, 4.0, 1.05, curve=26)
+    k.over(k.plant())
     k.clear()
     return k
 
@@ -241,14 +243,82 @@ def mate3(body, caps, n):
     c = caps.cycle("128_03", 0.2, 1.36, (0.55, 0.8))
     at = SPOT + LEFT * .62 - FWD * 1.05
     k, _ = run_to(c, leap, n, int(round(5.45 * FPS)), at, (FACE + 14) * RAD, 3.6, 1.0, curve=-30)
-    k.plant()
+    k.over(k.plant())
     k.clear()
     return k
 
 
+def together(body, you, a, b, c):
+    """What needs more than one man: they spring out of their landings, get hold of each other and bounce."""
+    n = you.n
+    t = np.arange(n) / FPS
+    jump = lambda off, on, at, face, **o: dict(off=off, on=on, at=at, face=face, **o)
+    you = hops(you, [jump(*FREE, SPOT, FACE + 20, gap=.21)] + [jump(p, q, SPOT, FACE + v) for (p, q), v in zip(BOUNCE, (-15, -20, -16))],
+               back=keys([(FREE[0], 8), (4.0, 10), (4.4, 2), (n / FPS, -2)], t), look=-6, turnh=keys([(3.3, 0), (3.55, 26), (4.1, 20), (4.35, -14), (4.7, 0), (n / FPS, 0)], t),
+               roll=keys([(FREE[1], 0), (HUG + .06, 0), (HUG + .16, -7), (4.6, 3), (n / FPS, 3)], t))
+    a = hops(a, [jump(3.82, 4.09, NEXT1, FACE - 48, gap=.22)] + [jump(p + .03, q + .03, NEXT1, FACE - v, gap=.2) for (p, q), v in zip(BOUNCE, (44, 38, 40))],
+             back=keys([(3.8, 0), (4.1, 12), (n / FPS, 8)], t), look=-8)
+    b = hops(b, [jump(p - .015, q - .015, NEXT2, FACE + v, gap=.17) for (p, q), v in zip(BOUNCE, (6, 0, -2))], back=2, look=-6, start=.16, blend=.3)
+    c = hops(c, [jump(BOUNCE[2][0] - .02, BOUNCE[2][1] - .02, SPOT + LEFT * .64 - FWD * 1.02, FACE + 4, gap=.16)], back=-2, look=-4, start=.20, blend=.25)
+
+    up = np.array([0, 1.0, 0])
+    f3, l3 = np.array([FWD[0], 0, FWD[1]]), np.array([LEFT[0], 0, LEFT[1]])
+    cheer = pulse(t, CHEER, .10, .24)
+    lens = np.array([SPOT[0] - 1.5, 1.25, SPOT[1] + 3.8])
+    pf = np.broadcast_to(unit(f3 + up * .4), (n, 3))
+    head = lambda m: m.fk()[1]["head"]
+
+    # who looks where: at each other as they land, then all at the lens
+    you.face(head(a), ramp(t, 3.24, 3.46) * (1 - ramp(t, 3.92, 4.10)) * .8, most=58)
+    you.face(head(b), pulse(t, 4.16, .14, .22) * .55, most=50)
+    you.face(lens, ramp(t, 4.32, 4.5) * .7)
+    a.face(head(you), ramp(t, 3.60, 3.85) * .85, most=62)
+    b.face(head(you), ramp(t, 3.0, 3.4) * (1 - ramp(t, 4.2, 4.45)) * .8, most=62)
+    b.face(lens, ramp(t, 4.3, 4.55) * .75)
+    c.face(lens, ramp(t, 3.8, 4.2) * .6)
+
+    # the scorer pulls his arms in as he springs, both fists going at the man beside him
+    w = ramp(t, FREE[0] - .16, FREE[0] + .04)
+    for sd, sg in (("L", 1), ("R", -1)):
+        away = ramp(t, FREE[1] + .02, HUG + .02) if sd == "R" else 0 * t      # the right one swings behind, out of the next man's way
+        out = keys([(FREE[0], 34), (FREE[1], 40), (4.3, 30), (n / FPS, 30)], t) * (1 - away) - 42 * away
+        rise = spring(keys([(FREE[0] - .1, -46), (FREE[0] + .10, -26), (FREE[1] - .06, -22), (FREE[1] + .04, -58), (4.1, -50), (n / FPS, -46)], t), 6, .6) - 8 * away
+        bend = spring(keys([(FREE[0] - .1, 34), (FREE[0] + .10, 118), (FREE[1] - .06, 122), (FREE[1] + .04, 84), (4.1, 92), (n / FPS, 88)], t), 6, .6) * (1 - away) + 38 * away
+        inn = unit(-l3 * sg + up * .3)
+        you.arm(sd, out, rise, swivel=keys([(FREE[0], -6), (FREE[0] + .15, -30), (FREE[1] + .05, -10), (n / FPS, -10)], t), bend=np.clip(bend, 8, 130), palm=np.broadcast_to(inn, (n, 3)), wrist=10, w=w)
+    # then the left fist goes at the lens, once a bounce
+    you.arm("L", 50, spring(-34 + 78 * cheer, 4.6, .5), swivel=-72, bend=np.clip(spring(118 - 70 * cheer, 4.8, .55), 10, 130), palm=pf, wrist=12, w=ramp(t, 4.16, 4.4))
+
+    # the one who jumped on him: his left arm over the scorer's shoulders; the scorer's right arm low round his back
+    # (the place and the elbow are clash.way_round's: the pair that touches without passing through)
+    bw = ramp(t, HUG - .62, HUG - .30)
+    b.arm("L", keys([(3.4, 30), (HUG - .1, 14), (HUG + .1, 6), (n / FPS, 6)], t), keys([(3.4, -10), (HUG - .22, 40), (HUG, 34), (n / FPS, 20)], t), swivel=-20, bend=keys([(3.4, 60), (HUG - .2, 26), (HUG, 40), (n / FPS, 50)], t), palm=pf, wrist=0, w=bw)
+    p, m = you.mark([0.0, 1.41, -0.12], ["spine3", "shR", "shL", "armL"])
+    b.hold("L", p, m, l3 * .95 - up * .25, -f3 * .2 + up, w=ramp(t, HUG - .02, HUG + .16), gap=.044)
+    p, m = b.mark([0.11, 1.22, -0.13], ["spine1", "spine2", "spine3"])
+    you.hold("R", p, m, -l3 + up * .12, -f3 - up * .4, w=ramp(t, HUG + .02, HUG + .30), gap=.05)
+    b.arm("R", 34, spring(-6 + 54 * cheer, 4.6, .5), swivel=-74, bend=np.clip(spring(112 - 64 * cheer, 4.8, .55), 10, 130), palm=pf, wrist=12, w=ramp(t, HUG - .3, HUG + .1))
+
+    # the second man: "him, him": one hand at the scorer, jabbed with every bounce, the other fist up
+    jab = spring(pulse(t, [x + .12 for x, _ in BOUNCE], .10, .22), 6, .6)
+    sh = a.fk()[1]["armR"]
+    to = unit(you.fk()[1]["spine3"] - up * .06 - sh)
+    side = unit(np.cross(to, up))                            # his right
+    a.reach("R", sh + to * (.29 + .18 * jab)[:, None] - up * (.20 - .06 * jab)[:, None], side * .7 - up, palm=-side * .6 - up * .7, along=to, w=ramp(t, 4.08, 4.36))
+    punch = pulse(t, [4.0] + [x + .04 for x, _ in BOUNCE], .11, .24)
+    turned = (FACE - 30) * RAD
+    a.arm("L", 30, spring(-24 + 70 * punch, 4.6, .5), swivel=-72, bend=np.clip(spring(116 - 66 * punch, 4.8, .55), 10, 130), palm=unit(np.array([np.sin(turned), .4, np.cos(turned)])), wrist=12, w=ramp(t, 3.72, 3.96))
+
+    # the last: both arms up behind them
+    hop = pulse(t, [x + .10 for x, _ in BOUNCE[2:]], .12, .16)
+    for sd, sg in (("L", 1), ("R", -1)):
+        c.arm(sd, 12, 54 - 22 * pulse(t, 4.86, .16, .3) + 9 * hop + 4 * np.sin(2 * np.pi * 1.3 * t + sg), swivel=-30, bend=32 - 16 * hop, palm=pf, wrist=10, w=ramp(t, 4.02 + .03 * sg, 4.36 + .03 * sg))
+    return you, a, b, c
+
+
 def make(body, caps):
     n = int(round(END * FPS)) + 1
-    men = dict(you=scorer(body, caps, n), mate1=mate1(body, caps, n), mate2=mate2(body, caps, n), mate3=mate3(body, caps, n))
-    return {"men": men, "from": dict(mate1=96, mate2=120, mate3=150),
-            "moments": dict(plant=OFF - .21, off=OFF, land=LAND, second=SECOND, hug=HUG, cheer=CHEER[0], end=END),
+    you, a, b, c = together(body, scorer(body, caps, n), mate1(body, caps, n), mate2(body, caps, n), mate3(body, caps, n))
+    return {"men": dict(you=you, mate1=a, mate2=b, mate3=c), "from": dict(mate1=96, mate2=120, mate3=150),
+            "moments": dict(plant=OFF - .21, off=OFF, land=LAND, second=SECOND, free=FREE[0], hug=HUG, cheer=CHEER[0], end=END),
             "source": "CMU 127_08 and 127_07 (the runs), 16_45, 128_03, 75_02, 75_03 (the others' runs and leaps); both landings made by hand on the timing of 75_03 and 75_08"}
