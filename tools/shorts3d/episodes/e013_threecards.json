@@ -45,7 +45,110 @@
    "The referee never did another World Cup match."
   ]
  ],
- "sounds": [],
+ "sounds": [
+  {
+   "f": "10-good-spell",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -28,
+   "from": 0.5,
+   "in": 0.3,
+   "out": 0.6,
+   "duck": 4
+  },
+  {
+   "f": "crowd_night",
+   "at": "one",
+   "to": "deaf",
+   "loop": true,
+   "lufs": -31,
+   "duck": 4,
+   "in": 0.15,
+   "out": 0.3
+  },
+  {
+   "f": "crowd_night",
+   "at": "write",
+   "to": "write",
+   "loop": true,
+   "lufs": -33,
+   "duck": 4,
+   "in": 0.15,
+   "out": 0.3
+  },
+  {
+   "f": "crowd_night",
+   "at": "stay",
+   "to": "end",
+   "loop": true,
+   "lufs": -32,
+   "duck": 4,
+   "in": 0.15,
+   "out": 0.3,
+   "from": 3
+  },
+  {
+   "f": "whistle-full",
+   "at": "one",
+   "off": 0.0,
+   "to": "one",
+   "toff": -0.9,
+   "lufs": -26,
+   "duck": 3,
+   "out": 0.2
+  },
+  {
+   "f": "crowd_roar",
+   "at": "shout",
+   "to": "deaf",
+   "lufs": -23,
+   "duck": 5,
+   "in": 0.1,
+   "out": 0.3
+  },
+  {
+   "f": "run_grass",
+   "at": "stay",
+   "to": "play",
+   "loop": true,
+   "lufs": -26,
+   "duck": 2,
+   "out": 0.15
+  },
+  {
+   "f": "kick_ball",
+   "at": "play",
+   "off": 0.55,
+   "lufs": -20,
+   "duck": 0
+  },
+  {
+   "f": "gasp_crowd",
+   "at": "three",
+   "off": 0.45,
+   "lufs": -26,
+   "duck": 3
+  },
+  {
+   "f": "crowd-cheer-stadium",
+   "at": "red",
+   "off": 0.85,
+   "to": "red",
+   "lufs": -23,
+   "duck": 4,
+   "in": 0.05,
+   "out": 0.4
+  },
+  {
+   "f": "steps_grass",
+   "at": "leave",
+   "to": "leave",
+   "loop": true,
+   "lufs": -27,
+   "duck": 2
+  }
+ ],
  "spell": {},
  "world": "cast",
  "size": [

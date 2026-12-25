@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A to M Decisions</title>
+<style>
+:root{color-scheme:light dark;--bg:#f3f5f1;--card:#fff;--ink:#14201a;--dim:#56655c;--line:#d5dcd5;--go:#0b7a43;--goink:#fff;--gold:#8a6100;--goldbg:#fbf0cf;--red:#ab2f22;--soft:#e7ede7}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1512;--card:#17201b;--ink:#eaf1ec;--dim:#9fb0a5;--line:#2b3931;--go:#35c27a;--goink:#06170e;--gold:#f0c654;--goldbg:#33290f;--red:#ff8d7e;--soft:#202c25}}
+:root[data-theme=dark]{--bg:#0e1512;--card:#17201b;--ink:#eaf1ec;--dim:#9fb0a5;--line:#2b3931;--go:#35c27a;--goink:#06170e;--gold:#f0c654;--goldbg:#33290f;--red:#ff8d7e;--soft:#202c25}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:84px}
+button,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top{display:flex;align-items:center;gap:12px;padding:10px 0 6px}
+h1{font-size:18px;margin:0;flex:1}.count{font-variant-numeric:tabular-nums;font-size:15px;color:var(--dim)}
+.bar{height:5px;border-radius:3px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--go);width:0}
+.rail{display:flex;gap:6px;overflow-x:auto;padding:9px 0 10px;scrollbar-width:none}
+.rail button{flex:none;min-width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700;padding:0 10px;line-height:1.05}
+.rail small{display:block;font-weight:500;font-size:11px;color:var(--dim)}
+.rail [aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.rail [aria-current=true] small{color:inherit}
+.rail .full{border-color:var(--go)}
+.plain{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:44px;padding:0 14px}
+main.wrap{padding-top:18px}
+.group{color:var(--dim);font-size:15px;margin:0}
+h2{font-size:clamp(24px,5vw,32px);line-height:1.15;margin:2px 0 10px;text-wrap:balance}
+h2 b{color:var(--go);margin-right:8px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.tag{font-size:14px;border-radius:6px;padding:3px 9px;background:var(--soft)}
+.tag.fix,.tag.cut{color:var(--red)}.tag.decide,.tag.build{background:var(--goldbg);color:var(--gold)}
+.problem{font-size:19px;margin:0 0 18px;max-width:62ch}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}.pair .side{grid-column:1/-1}.pair .pic{grid-row:3}.pair .pic.one{grid-column:1/-1}
+@media(min-width:720px){.pair{gap:6px 22px}.pair .side{grid-column:auto;grid-row:1}.pair .pic{grid-row:2}.pair .pic.one{grid-column:auto}}
+.side h3{margin:0 0 6px;font-size:18px}.side.sug h3{color:var(--go)}.side p{margin:0 0 10px;max-width:60ch}
+figure{margin:0}.shot{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--soft);overflow:hidden}
+.shot img{display:block;width:100%;min-height:160px;max-height:66vh;object-fit:contain}
+.cap{font-size:14px;color:var(--dim);margin:6px 0 0!important}
+details{border-top:1px solid var(--line);margin-top:20px;padding:12px 0}summary{cursor:pointer;min-height:28px;color:var(--dim)}details li{margin:4px 0}
+.ask{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:22px}
+.ask h3{margin:0 0 12px;font-size:20px;text-wrap:balance}
+.opts{display:grid;gap:8px}@media(min-width:720px){.opts{grid-template-columns:1fr 1fr}}
+.opt{min-height:52px;text-align:left;border:2px solid var(--line);border-radius:12px;background:transparent;padding:9px 14px}
+.opt small{display:block;color:var(--gold);font-size:13px}
+.opt[aria-pressed=true]{background:var(--go);color:var(--goink);border-color:var(--go)}.opt[aria-pressed=true] small{color:inherit}
+.minor{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.minor .opt{min-height:44px;padding:6px 14px;font-size:15px}
+textarea{width:100%;margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:11px 13px;min-height:76px;resize:vertical;font-size:16px}
+label{display:block;margin-top:14px;font-size:15px;color:var(--dim)}label textarea{margin-top:4px;color:var(--ink)}
+nav.foot{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);padding:9px 0 calc(9px + env(safe-area-inset-bottom));z-index:5}
+.foot .wrap{display:flex;gap:8px;align-items:center}.foot .state{flex:1;text-align:center;font-size:14px;color:var(--dim)}
+.foot .next{background:var(--go);color:var(--goink);border-color:var(--go);font-weight:700}
+.row{display:flex;gap:12px;width:100%;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 2px;min-height:56px}
+.row b{width:42px;flex:none;color:var(--go)}.row span{flex:1}.row em{font-style:normal;font-size:14px;color:var(--dim);max-width:42%;text-align:right;overflow-wrap:anywhere}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.filters [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.quick{background:var(--goldbg);border-radius:14px;padding:14px 16px;margin:14px 0}.quick p{margin:0 0 10px}
+dialog{border:0;padding:0;background:#000;max-width:100vw;max-height:100dvh;width:100vw;height:100dvh}dialog img{width:100%;height:100%;object-fit:contain}
+dialog div{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center}dialog button{background:#fff;color:#000;border:0;border-radius:10px;min-height:48px;padding:0 18px;font-weight:600}dialog [aria-pressed=true]{background:#35c27a}
+</style></head><body>
+<header><div class="wrap"><div class="top"><h1>A to M Decisions</h1><span class="count" id="count"></span><button class="plain" id="listBtn">List</button></div>
+<div class="bar"><i id="bar"></i></div><div class="rail" id="rail" aria-label="Groups"></div></div></header>
+<main class="wrap" id="view"><p>Loading the cards…</p></main>
+<nav class="foot" aria-label="Move between items"><div class="wrap"><button class="plain" id="prev">Back</button><span class="state" id="state" role="status"></span><button class="plain next" id="next">Next</button></div></nav>
+<dialog id="big" aria-label="Picture, full screen"><img alt=""><div><button id="bNow">Now</button><button id="bFix">Suggested</button><button id="bX">Close</button></div></dialog>
+<script>
+const $=s=>document.querySelector(s),V={fix:'Something is wrong',build:'Something is missing',decide:'Your call',keep:'Fine as it is',done:'Already done',cut:'Remove it',later:'Leave for later'};
+const el=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,b]of Object.entries(p)){if(b==null||b===false)continue;if(a==='class')e.className=b;else if(a.startsWith('on'))e.addEventListener(a.slice(2),b);else e.setAttribute(a,b)}e.append(...k.flat().filter(x=>x!=null&&x!==false));return e};
+let C=[],G=[],ans={},cur=0,list=false,filter='todo',db=null;const KEY='am-answers-v1',saving={};
+const local=()=>{try{localStorage.setItem(KEY,JSON.stringify(ans))}catch{}};
+const has=c=>!!(ans[c.id]&&(ans[c.id].pick||ans[c.id].note));
+const quiet=c=>['done','keep'].includes(c.verdict);
+function say(t){$('#state').textContent=t}
+async function push(id){if(!db){say('Saved on this device');return}
+  if(saving[id]){saving[id]=2;return}saving[id]=1;say('Saving…');
+  try{do{saving[id]=1;await db.doc('answers/'+id).set({...ans[id]})}while(saving[id]===2);say('Saved')}catch(e){say('Saved on this device only')}
+  saving[id]=0}
+function save(id,o){ans[id]={pick:'',note:'',...ans[id],...o,at:new Date().toISOString()};local();push(id);head()}
+function head(){const n=C.filter(has).length;$('#count').textContent=n+' of '+C.length+' answered';$('#bar').style.width=(100*n/C.length)+'%';
+  $('#rail').replaceChildren(...G.map(g=>{const a=C.filter(c=>c.id[0]===g.k),d=a.filter(has).length;return el('button',{'aria-current':!list&&C[cur].id[0]===g.k,class:d===a.length?'full':'',title:g.name,'aria-label':g.name+', '+d+' of '+a.length+' answered',onclick:()=>{go(C.indexOf(a.find(c=>!has(c))||a[0]))}},g.k,el('small',{},d+'/'+a.length))}))
+  if(!list){const r=$('#rail'),x=r.querySelector('[aria-current=true]');if(x)r.scrollLeft=x.offsetLeft-r.clientWidth/2+30}}
+let big=null;const packs={};
+const pack=n=>packs[n]||(packs[n]=fetch('packs/'+n+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{delete packs[n];return{}}));
+function fill(i,c,src){i.dataset.p=src;i.removeAttribute('src');pack(c.pack).then(m=>{if(i.dataset.p!==src)return;if(m[src])i.src=m[src];else i.alt='The picture did not load. Reload the page to try again.'})}
+function showBig(w){const c=C[cur],src=w==='now'?c.nowPic:c.fixPic;if(!src)return;big=w;const i=$('#big img');i.alt=(w==='now'?c.nowNote:c.fixNote)||w;fill(i,c,src);$('#bNow').hidden=$('#bFix').hidden=!(c.nowPic&&c.fixPic);$('#bNow').setAttribute('aria-pressed',w==='now');$('#bFix').setAttribute('aria-pressed',w==='fix');if(!$('#big').open)$('#big').showModal()}
+function pic(w,src,note,one){if(!src)return null;const im=el('img',{alt:note||''});fill(im,C[cur],src);return el('figure',{class:'pic'+(one?' one':'')},el('button',{class:'shot','aria-label':'Full screen: '+(note||w),onclick:()=>showBig(w)},im),el('figcaption',{class:'cap'},(w==='now'?'Now. ':'Suggested. ')+(note||'')))}
+function side(cls,h,txt){return el('section',{class:'side '+cls},el('h3',{},h),el('p',{},txt))}
+function item(){const c=C[cur],a=ans[c.id]||{},g=G.find(x=>x.k===c.id[0]);
+  const opt=(t,rec)=>el('button',{class:'opt','aria-pressed':String(a.pick===t),onclick:()=>{const off=(ans[c.id]||{}).pick===t;save(c.id,{pick:off?'':t});document.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',String(!off&&b.dataset.t===t)))},'data-t':t},rec&&el('small',{},'Suggested'),t);
+  const ta=el('textarea',{placeholder:'Anything to change or add'});ta.value=a.note||'';let tm;ta.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>save(c.id,{note:ta.value.trim()}),700)});ta.addEventListener('blur',()=>{clearTimeout(tm);if(ta.value.trim()!==((ans[c.id]||{}).note||''))save(c.id,{note:ta.value.trim()})});
+  $('#view').replaceChildren(el('p',{class:'group'},g.name),el('h2',{},el('b',{},c.id),c.title),
+   el('div',{class:'tags'},el('span',{class:'tag '+c.verdict},V[c.verdict]||c.verdict),!quiet(c)&&c.size&&el('span',{class:'tag'},c.size[0].toUpperCase()+c.size.slice(1)+' job')),
+   el('p',{class:'problem'},c.problem),
+   el('div',{class:'pair'},side('','Now',c.now),side('sug','Suggested',c.fix),pic('now',c.nowPic,c.nowNote,!c.fixPic),pic('fix',c.fixPic,c.fixNote,!c.nowPic)),
+   el('section',{class:'ask'},el('h3',{},c.question),el('div',{class:'opts'},c.options.map((t,i)=>opt(t,i===0))),
+     el('div',{class:'minor'},opt('Not sure, talk about it'),!c.options.some(t=>/later|after launch/i.test(t))&&opt('Leave it for later')),el('label',{},'Your note',ta)),
+   el('details',{},el('summary',{},'How it would be built, and how we know'),(c.plan||[]).length?el('ol',{},c.plan.map(s=>el('li',{},s))):null,el('p',{},({seen:'Seen on screen. ',measured:'Measured. ',reasoned:'Worked out by reading, not seen on screen. '}[c.sure]||'')+(c.proof||'')),(c.links||[]).filter(l=>C.some(x=>x.id===l)).length?el('p',{},'Goes with: ',c.links.filter(l=>C.some(x=>x.id===l)).map(l=>[el('a',{href:'#'+l},l+' '+C.find(x=>x.id===l).title),' '])):null))}
+function listView(){const f={todo:c=>!has(c),all:()=>true,quiet,done:has},n={todo:'To answer',quiet:'Needs nothing',done:'Answered',all:'All'};
+  const q=C.filter(c=>quiet(c)&&!has(c)),L=C.filter(f[filter]);
+  $('#view').replaceChildren(el('h2',{},'Every item'),
+   q.length?el('div',{class:'quick'},el('p',{},q.length+' items look finished or fine as they are. You can agree to them in one go and undo any later.'),el('button',{class:'plain',onclick:async()=>{for(const c of q){ans[c.id]={pick:c.options[0],note:'',bulk:true,at:new Date().toISOString()}}local();head();listView();for(const c of q)await push(c.id)}},'Agree to all '+q.length)):'',
+   el('div',{class:'filters'},Object.keys(n).map(k=>el('button',{class:'plain','aria-pressed':String(filter===k),onclick:()=>{filter=k;listView()}},n[k]+' '+C.filter(f[k]).length)),el('button',{class:'plain',id:'copy',onclick:copy},'Copy my answers')),
+   ...L.map(c=>el('button',{class:'row',onclick:()=>go(C.indexOf(c))},el('b',{},c.id),el('span',{},c.title),el('em',{},(ans[c.id]&&(ans[c.id].pick||ans[c.id].note))||V[c.verdict]))),
+   L.length?'':el('p',{},'Nothing here.'))}
+async function copy(){const t=C.filter(has).map(c=>c.id+' '+c.title+': '+[ans[c.id].pick,ans[c.id].note].filter(Boolean).join(' | ')).join('\n')||'No answers yet';try{await navigator.clipboard.writeText(t);say('Copied')}catch{const x=el('textarea',{});x.value=t;$('#view').prepend(x);x.select();say('Copy the text above')}}
+function draw(){head();$('#listBtn').textContent=list?'Cards':'List';list?listView():item()}
+function go(i){cur=Math.max(0,Math.min(C.length-1,i));list=false;if(location.hash!=='#'+C[cur].id)history.replaceState(null,'','#'+C[cur].id);say('');draw();scrollTo(0,0);if(C[cur+1])pack(C[cur+1].pack)}
+$('#prev').onclick=()=>go(list?cur:cur-1);$('#next').onclick=()=>{if(list)return go(cur);if(cur===C.length-1){list=true;draw();scrollTo(0,0)}else go(cur+1)};
+$('#listBtn').onclick=()=>{list=!list;draw();scrollTo(0,0)};$('#bNow').onclick=()=>showBig('now');$('#bFix').onclick=()=>showBig('fix');$('#bX').onclick=()=>$('#big').close();$('#big img').onclick=()=>{const c=C[cur];c.nowPic&&c.fixPic?showBig(big==='now'?'fix':'now'):$('#big').close()};
+addEventListener('keydown',e=>{if(e.target.matches('textarea')||$('#big').open||list)return;if(e.key==='ArrowRight')$('#next').click();if(e.key==='ArrowLeft')$('#prev').click()});
+addEventListener('hashchange',()=>{const i=C.findIndex(c=>c.id===location.hash.slice(1).toUpperCase());if(i>=0)go(i)});
+(async()=>{try{const d=await(await fetch('cards.json')).json();C=d.cards;G=d.groups}catch{$('#view').textContent='The cards did not load. Reload the page.';return}
+ try{ans=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+ const h=C.findIndex(c=>c.id===location.hash.slice(1).toUpperCase()),f=C.findIndex(c=>!has(c));go(h>=0?h:f<0?0:f);
+ if(!window.claude)return;db=await claude.use('db');if(!db)return;
+ const mine={...ans};let first=true;
+ db.collection('answers').onSnapshot(s=>{let ch=false;for(const d of s.docs){const v=d.data();if(!ans[d.id]||(v.at||'')>(ans[d.id].at||'')){ans[d.id]={...v};ch=true}}
+  if(first&&!(s.metadata&&s.metadata.fromCache)){first=false;const ids=new Set(s.docs.map(d=>d.id));for(const id in mine)if(!ids.has(id))push(id)}
+  if(ch){local();head();if(!document.activeElement||!document.activeElement.matches('textarea'))list?listView():item()}},()=>say('Saved on this device only'))
+})();
+</script></body></html>

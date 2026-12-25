@@ -8,7 +8,7 @@ import type { VideoCard } from "../../../../shared/types";
 import { Button, ChoicePick, ClockInput, cx, Dialog, Field, IconButton, Input, KindPick, PersonPick, StageMark, StagePick, STAGE_COLOUR, toast } from "../../kit";
 import { cache, useAct, useQ, type Act, type See } from "../../lib/hub";
 import { useSpace, useWhen } from "../../lib/me";
-import { many } from "../../lib/words";
+import { cutText, many } from "../../lib/words";
 import { rowOf, signOf, type Row } from "./order";
 import css from "./plan.module.css";
 
@@ -30,7 +30,9 @@ export interface Edits {
 const put = (ids: ReadonlySet<string>, p: Change) => (see: See) => see("videos.list", (l) => l.map((v) => (ids.has(v.id) ? { ...v, ...p, ...(p.stage && p.stage !== v.stage ? { stageAt: Date.now() } : {}) } : v)));
 /** The hub takes 200 at a time. */
 const by200 = <T,>(l: readonly T[]) => Array.from({ length: Math.ceil(l.length / 200) }, (_, i) => l.slice(i * 200, i * 200 + 200));
-const names = (l: readonly Named[]) => l.slice(0, 2).map((v) => v.code).join(" and ") + (l.length > 2 ? ` and ${l.length - 2} more` : "");
+/** Numbers run per format, so there can be three videos called 001: messages say the title too. */
+export const nameOf = (v: Named) => `${v.code} ${cutText(v.title, 30)}`;
+const names = (l: readonly Named[]) => l.slice(0, 2).map(nameOf).join(" and ") + (l.length > 2 ? ` and ${l.length - 2} more` : "");
 
 /** One of these per page, so every button on it stays the same between redraws. `on` hears about each single change first. */
 export function useEdits(on?: (v: VideoCard, p: Change) => void): Edits {
@@ -45,13 +47,13 @@ export function useEdits(on?: (v: VideoCard, p: Change) => void): Edits {
     const away: Edits["away"] = (vs, gone) => void shelve(vs.map((v) => v.id), gone).then((r) => {
       if (!r) return; const n = r.changed.length, stay = r.kept.length ? ` ${names(r.kept)} stayed: ${r.kept.length > 1 ? "their posts are" : "its post is"} on the way.` : "";
       if (!n) { toast.bad(stay.trim() || "Nothing changed."); return; }
-      const did = n === 1 ? `${vs.find((v) => v.id === r.changed[0])?.code ?? "It"} is ${gone ? "put away" : "back in the plan"}.` : `${n} are ${gone ? "put away" : "back in the plan"}.`;
+      const only = vs.find((v) => v.id === r.changed[0]), did = n === 1 ? `${only ? nameOf(only) : "It"} is ${gone ? "put away" : "back in the plan"}.` : `${n} are ${gone ? "put away" : "back in the plan"}.`;
       toast(did + stay, { label: "Undo", go: () => void shelve(r.changed, !gone) });
     });
     return {
       set: (v, p) => {
         heard.current?.(v, p); void one({ id: v.id, ...p }).then((r) => {
-          if (r && p.stage === "scheduled" && r.postState !== "approved" && r.postState !== "sending") toast(`${r.code} says Scheduled, but no post is booked.`, { label: "Book it", go: () => goto.current(`/video/${r.id}?tab=post`) });
+          if (r && p.stage === "scheduled" && r.postState !== "approved" && r.postState !== "sending") toast(`${nameOf(r)} says Scheduled, but no post is booked.`, { label: "Book it", go: () => goto.current(`/video/${r.id}?tab=post`) });
         });
       },
       all: (vs, p) => {
@@ -96,7 +98,7 @@ export function Pop({ button, label, children, onOpen }: { button: (p: PopButton
   const close = useCallback(() => setOpen(false), []);
   useLayoutEffect(() => {
     const b = box.current, a = at.current; if (!open || !b || !a) return; b.showPopover(); told.current?.(true);
-    const place = () => { const r = a.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight, below = r.bottom + 6 + h < innerHeight - 8 || r.top < h + 14; b.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left))}px`; b.style.top = `${below ? Math.max(8, Math.min(r.bottom + 6, innerHeight - h - 8)) : r.top - h - 6}px`; };
+    const place = () => { const r = a.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight, below = r.bottom + 6 + h < innerHeight - 8 || r.top < h + 14; b.style.left = `${Math.max(8, Math.min(document.documentElement.clientWidth - w - 8, r.left))}px`; b.style.top = `${below ? Math.max(8, Math.min(r.bottom + 6, innerHeight - h - 8)) : r.top - h - 6}px`; };
     place(); b.querySelector<HTMLElement>("[data-first]")?.focus({ preventScroll: true });
     addEventListener("resize", place); document.addEventListener("scroll", place, { capture: true, passive: true });
     return () => { removeEventListener("resize", place); document.removeEventListener("scroll", place, { capture: true }); if (b.contains(document.activeElement) || document.activeElement === document.body) a.focus({ preventScroll: true }); told.current?.(false); };

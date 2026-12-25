@@ -77,7 +77,7 @@ export function fitWords(base: Words & { title: string }, p: Platform, k: Kind, 
   const room = l.captionMax == null ? null : l.captionMax - (lengthFor(p, sentText(p, k, { caption: "x", hashtags: tags, link }).text) - 1) - (foot ? lengthFor(p, foot) + 2 : 0);
   const fit = (s: string) => [cut(s, room, p), foot].filter(Boolean).join("\n\n");
   if (l.hasTitle && p !== "facebook_page") return clean({ title: cut(title, l.titleMax), caption: fit(cap || title), hashtags: tags, tags: p === "youtube" ? keywords(base) : undefined, link, firstComment: base.firstComment });
-  const caption = !cap ? title : same(cap, title) ? cap : `${title}${p === "tiktok" || p === "x" ? " " : "\n\n"}${cap}`;
+  const caption = !cap ? title : same(cap, title) ? cap : `${title}${p === "tiktok" || p === "x" ? "\n" : "\n\n"}${cap}`;
   return clean({ title: l.hasTitle ? cut(title, l.titleMax) : undefined, caption: fit(p === "x" && room != null && lengthFor(p, caption) > room ? title : caption), hashtags: tags, link, firstComment: base.firstComment });
 }
 function keywords(base: Words & { title: string }): string[] {
