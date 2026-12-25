@@ -34,6 +34,8 @@ export function addVersion(c: Ctx, v: T.Video, files: T.FileRow[], o: { note?: s
   c.touch("videos", "files"); return row;
 }
 
+/** A link to upload with lasts two days. It ends when its person leaves: a new cover alone would take the yes away from a waiting post. */
+function stillHere(c: Ctx, f: T.FileRow) { const by = c.t.people.get(f.by); if (by?.goneAt) throw oops("gone", `${by.name} isn't in this profile any more, so that file was not kept.`); }
 /** A person puts a picture on a whiteboard with their own hand; for a chat the hub does it. */
 const fromChat = (f: T.FileRow) => f.via === "claude" || f.via === "bot";
 /** An upload has landed: put the file where it was meant to go. */
@@ -86,9 +88,7 @@ export const fileRules = {
     return c.t.files.insert({ id, key: `${c.space.id}/${id}/${stem}.${ext}`, name: a.name, type, bytes: a.bytes ?? null, kind: kindOf(type), width: a.width ?? null, height: a.height ?? null, seconds: a.seconds ?? null, state: "uploading", what: w, by: c.who.personId, via: c.who.via, label: c.who.label, at: c.now, readyAt: null });
   }),
   "file.ready": action(z.object({ id: zId, bytes: z.number().int().min(0), ...facts }).strict(), { hub: true }, (c, a) => {
-    const f = c.t.files.get(a.id); if (!f) throw oops("gone", "That upload is gone."); const by = c.t.people.get(f.by);
-    // A link to upload with lasts two days. It ends when its person leaves: a new cover alone would take the yes away from a waiting post.
-    if (by?.goneAt) throw oops("gone", `${by.name} isn't in this profile any more, so that file was not kept.`);
+    const f = c.t.files.get(a.id); if (!f) throw oops("gone", "That upload is gone."); stillHere(c, f);
     // Asked twice, because the first answer got lost on the way: say the same again.
     if (f.state === "ready") return { file: f, version: f.what?.to === "version" ? (c.t.versions.first("videoId=? AND instr(files, ?)>0", f.what.videoId, f.id) ?? null) : null as T.Version | null };
     const g = c.t.files.patch(f.id, { state: "ready", bytes: a.bytes, readyAt: c.now, ...(a.seconds ? { seconds: a.seconds } : {}), ...(a.width ? { width: a.width } : {}), ...(a.height ? { height: a.height } : {}) });
@@ -107,7 +107,7 @@ export const fileRules = {
   }),
   /** A still or a sheet of frames that comes after a file on the same link. Only the first of each counts, so nobody can swap one later. */
   "file.side": action(z.object({ id: zId, side: z.enum(["poster", "sheet"]), bytes: z.number().int().min(1), type: z.enum(["image/jpeg", "image/png", "image/webp"]) }).strict(), { hub: true }, (c, a) => {
-    const f = c.t.files.get(a.id), w = f?.what; if (!f || f.state === "gone") throw oops("gone", "That upload is gone."); if (f.state !== "ready") throw oops("clash", "Send the file itself first."); let what: T.FileUse | null = null;
+    const f = c.t.files.get(a.id), w = f?.what; if (!f || f.state === "gone") throw oops("gone", "That upload is gone."); stillHere(c, f); if (f.state !== "ready") throw oops("clash", "Send the file itself first."); let what: T.FileUse | null = null;
     if (w?.to === "version") { const r = c.t.versions.first("videoId=? AND instr(files, ?)>0", w.videoId, f.id); if (!r) throw oops("clash", "Send all the pictures first."); if (a.side === "poster" ? r.posterId : r.sheetId) return null; what = { to: a.side, versionId: r.id }; }
     else if (w?.to === "swipe") { const s = c.t.swipes.get(w.swipeId); if (!s) throw oops("gone", "That example is gone."); if (a.side === "poster" ? s.thumbId : s.sheetId) return null; what = { to: a.side === "poster" ? "swipe-thumb" : "swipe-sheet", swipeId: s.id }; }
     else throw oops("bad", "Only a video, a static or an example has those.");
