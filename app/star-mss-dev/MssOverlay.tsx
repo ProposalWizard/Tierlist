@@ -13,6 +13,7 @@ export type ChanceMark = "goal" | "miss";
 export const MATCH_CHANCES = 3, WIN_GOALS = 2, DRAW_GOALS = 1;
 
 export function hintFor(phase: string, kind: string): string | null {
+  if (phase === "aim" && (kind === "header" || kind === "volley")) return null; // the match says how, on its own card
   if (phase === "aim") return kind === "free_kick" ? "Adjust free kick power based on distance" : "Drag back from the ball to aim, then let go";
   if (phase === "contact") {
     if (kind === "free_kick") return "Tap the bottom-left of the ball to curl it over the wall";

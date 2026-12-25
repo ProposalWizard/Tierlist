@@ -171,6 +171,21 @@ export const SPEED_GOALS: readonly SpeedGoal[] = [
   { id: "phone", label: "Open your phone", hint: "In a career: Phone, then any app", more: true, reached: (w) => w.phase === "media" || w.nav === "media" || w.place === "phone" },
 ];
 
+/**
+ * THE TOUR (25 Dec 2026: "one tap and about three minutes"): the guided test that walks itself. Each stop's page opens
+ * by itself, stays `stay` seconds once its 3D is up (never more than TOUR_WAIT_S for a page that will not come), then
+ * the next; after the last one the test ends and sends. He only plays what he sees.
+ */
+export const SPEED_TOUR: readonly { ids: readonly string[]; stay: number }[] = [
+  { ids: ["story", "storymatch"], stay: 45 }, { ids: ["talk"], stay: 20 }, { ids: ["chance"], stay: 30 },
+  { ids: ["garden"], stay: 25 }, { ids: ["house"], stay: 20 }, { ids: ["shop3d"], stay: 20 },
+];
+export const TOUR_WAIT_S = 40;
+/** Time to move on? up: seconds with the place on screen; here: seconds on this page at all. */
+export const tourOver = (stop: number, up: number, here: number) => up >= (SPEED_TOUR[stop]?.stay ?? 0) || here - up >= TOUR_WAIT_S;
+/** The page of a stop, or null after the last. */
+export const tourPage = (stop: number) => SPEED_GOALS.find((g) => g.id === SPEED_TOUR[stop]?.ids[0])?.go ?? null;
+
 export type GoalState = "done" | "skipped";
 
 /** The goals newly reached at this moment (ids). */
@@ -202,6 +217,8 @@ export interface SpeedSession {
   /** The test's own time (its frame clock, its 1 s timer, its sends), ms. */
   overheadMs: number;
   reloads: number;
+  /** The stop of the tour it is at; absent: not a tour. */
+  tour?: number;
 }
 
 export function newSpeedId(now: number, rand: number): string {

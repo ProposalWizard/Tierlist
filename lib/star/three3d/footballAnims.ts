@@ -72,6 +72,7 @@ import { loadGltfCached } from "./perf";
 import { FadeWeights, LocoPhase, locoWeights, type LocoLoop } from "./animBlend";
 import { footMark } from "./locomotion";
 import { withMeshopt } from "./meshopt";
+import { standClip } from "./standing";
 import { fitStride, strideKey, groundSpeedOf } from "./stride";
 import type { Person3D } from "../people3d";
 import { motionLook } from "../motionLook";
@@ -318,6 +319,8 @@ export function addClips(T: Three, p: Person3D, g: GLTF): string[] {
   for (const clip of g.animations) {
     if (p.actions[clip.name]) { names.push(clip.name); continue; }
     const c = clip.clone();
+    // Style A: he stands on his own two feet, knees over them, in his own stance (three3d/standing.ts)
+    if (p.toon && p.root.children[0]) standClip(T, p.root.children[0], p.bones, p.rest, c, k, strideKey(p.meta, p.toonHead, p.prop), p.stance ?? "even");
     // Style A: a standing idle gets the relaxed arms (three3d/runPosture.ts)
     if (p.toon && IDLE_POSTURE_CLIPS.has(clip.name)) relaxIdleArms(T, p.root, p.bones, c, { L: p.hand.L.palm, R: p.hand.R.palm });
     // Style A: the run and sprint no longer hunch on the shorter torso (runPosture.ts levelToonLean)

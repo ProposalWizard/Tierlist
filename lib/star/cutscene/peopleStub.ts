@@ -14,6 +14,7 @@
  */
 import { dressCloth, layBackPrint, type ClothKind } from "../style3d/toon/clothes";
 import { groundSpeedOf } from "../three3d/stride";
+import { RELAXED_FINGERS_DEG } from "../three3d/runPosture";
 import type * as THREE from "three";
 import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { ActorSpec, BodyPart, CutsceneActor, CutscenePeople, CutscenePeopleInit, Expression, HandPose, ReachLag, Vec3 } from "./types";
@@ -38,7 +39,7 @@ type Three = typeof import("three");
 
 /** Finger shapes, degrees per joint (root first). Pen/shake/relax/open/flat are the live signing's own. */
 export const HAND_SHAPES: Record<HandPose, Parameters<typeof fingersDeg>[0]> = {
-  relax: { thumb: [5, 10, 8], index: [10, 16, 9], middle: [13, 19, 11], ring: [15, 21, 12], little: [17, 23, 14], thumbSwing: 8 },
+  relax: RELAXED_FINGERS_DEG, // (the same loose hand as everywhere else in 3D: three3d/runPosture.ts; it was half as curled, a flat hand hanging)
   open: { thumb: [0, 0, 0], index: [4, 6, 4], middle: [6, 8, 5], ring: [8, 10, 6], little: [10, 12, 8], thumbSwing: -10 },
   flat: { thumb: [0, 5, 5], index: [3, 5, 3], middle: [3, 5, 3], ring: [4, 6, 4], little: [5, 7, 5], thumbSwing: 0 },
   spread: { thumb: [0, 0, 0], index: [0, 2, 2], middle: [0, 2, 2], ring: [0, 2, 2], little: [0, 2, 2], thumbSwing: -25 },

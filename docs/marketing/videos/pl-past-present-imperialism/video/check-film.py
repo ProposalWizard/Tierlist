@@ -39,5 +39,6 @@ for l in open(f):
     j = json.loads(l); clips += 1; c = j.get("check") or {}; goals += c.get("kind") == "goal"; fine += bool(c.get("ok")) or not c 
 print(f"clips {clips}, of them goals {goals}, all numbers right {fine}"); say(clips == fine, "every clip passed its own check")
 import collections
+text = re.sub(r"imperialism video \(\d+:\d\d", "", text)   # the length of another channel's video is on the page: not a cue
 times = sorted(c["t"] for c in cues); gt = re.findall(r"\b(\d{1,2}):(\d\d)\b", text); gs = {int(a) * 60 + int(b) for a, b in gt}; off = [t for t in gs if t <= dur and not any(abs(t - x) <= 1.05 or abs(t - x - 0) <= 1.05 for x in times + [c["t"] + c["dur"] for c in cues])]
 print(f"guide times {len(gs)}, further than 1 s from any cut {len(off)}"); print("FAILED" if bad else "ALL PASSED", bad)

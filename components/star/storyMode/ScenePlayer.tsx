@@ -79,7 +79,10 @@ export default function ScenePlayer({ book, from, onScene, onChapterEnd, onEndin
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => { player.current?.hold(paused); storySound().pause(paused); }, [paused]);
+  // (a locked phone or another tab: the story waits, a silence is not an answer nobody gave)
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => { const see = () => setHidden(document.hidden); document.addEventListener("visibilitychange", see); return () => document.removeEventListener("visibilitychange", see); }, []);
+  useEffect(() => { player.current?.hold(paused || hidden); storySound().pause(paused || hidden); }, [paused, hidden]);
   const loud = useSfxOn();
   // the match's code comes down while the first people are still talking
   const here = view?.scene ?? null;

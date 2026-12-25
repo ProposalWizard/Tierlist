@@ -419,7 +419,7 @@ export function dropSharedRenderer() {
 /** True while a shared renderer is alive (for tests and the Test Area). */
 export const hasSharedRenderer = () => !!shared;
 
-/** Free everything under `root`: geometries, materials, every texture a material holds (uniforms too), skeleton textures. */
+/** Free everything under `root`: geometries, materials, every texture a material holds (uniforms too), skeleton textures, shadow pictures. */
 export function disposeObject3D(root: THREE.Object3D, keep?: Set<unknown>) {
   const seen = new Set<unknown>();
   const free = (x: { dispose?: () => void } | null | undefined) => {
@@ -429,6 +429,9 @@ export function disposeObject3D(root: THREE.Object3D, keep?: Set<unknown>) {
   };
   root.traverse((o) => {
     const m = o as THREE.Mesh & THREE.SkinnedMesh;
+    // a light's shadow pictures (shadowCache.ts freeShadows; said again here so this file, in the first download, need not load it)
+    const lit = o as THREE.DirectionalLight;
+    if (lit.isLight && lit.shadow) { (shared?.renderer as unknown as { __shadowCache?: { forget(l: unknown): void } } | undefined)?.__shadowCache?.forget(lit); lit.shadow.dispose(); lit.shadow.map = null; }
     if (m.geometry) free(m.geometry);
     if ((m as THREE.SkinnedMesh).isSkinnedMesh) free(m.skeleton as unknown as { dispose: () => void });
     const mats = Array.isArray(m.material) ? m.material : m.material ? [m.material] : [];
