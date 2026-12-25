@@ -102,6 +102,13 @@ export interface ActorLook {
   age?: number;
   /** Her stable id (the story person's), so she looks the same in a talk, a call and a cut scene. */
   personId?: string;
+  /**
+   * Somebody already cast, dressed for this scene (story mode, 25 Dec 2026: lib/star/storyMode/cast.ts): `people` is kept
+   * exactly as given, and these are his real clothes and their colours. Unset: clothes by his role, as ever.
+   */
+  cloth?: { kind: import("../style3d/toon/clothes").ClothKind; colours?: import("../style3d/toon/clothes").ClothColours };
+  /** What he wears on top (a cap, glasses, a scarf, a long coat): called once, when he is dressed. */
+  extras?: (T: unknown, person: import("../people3d").Person3D) => { dispose(): void } | null;
 }
 
 export interface CastMember {
