@@ -10,7 +10,7 @@ import type { Quality3d } from "../three3d/quality";
 import { TIER_PROFILES } from "../three3d/quality";
 import type { Person3D } from "../people3d";
 import type { StyleDef } from "./styles";
-import { makeStylePost } from "./post";
+import { makeStylePost, type SoftBack } from "./post";
 import { currentGovernor } from "../three3d/governor";
 
 const SKY_VERT = /* glsl */ `
@@ -106,6 +106,8 @@ export interface StyleKit {
   setActive(on: boolean): void;
   /** Half the width of the box the sun's shadows are drawn in (m; 38 as built). Smaller = crisper shadows for a low, near camera. */
   shadowBox?(half: number): void;
+  /** A long TV lens: what is well behind the man in focus goes soft (Medium and High; null = off, as always). */
+  setSoft?(s: SoftBack | null): void;
   dispose(): void;
 }
 
@@ -248,6 +250,7 @@ export function createStyleKit(T: any, renderer: any, scene: any, tier: Quality3
       sun.shadow.camera.updateProjectionMatrix();
       boxStep = half < 30 ? 2 : 4;
     },
+    setSoft(s) { post.setSoft(s && { ...s, taps: s.taps ?? (tier === "high" ? 24 : 14) }); },
     setBurst(v) { burst = v; },
     setImpact(v) { impact = v; },
     // Off (look H draws the match): its post pictures are freed too (lag pass 3, 9 Oct 2026:

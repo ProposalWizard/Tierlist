@@ -1257,6 +1257,10 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
     if (cs) { const an = anchors.get(cs.cur); if (an) { focus.x = an.a.pos[0]; focus.z = an.a.pos[2]; } }
     // an operator with a performance: the (small) shadow box goes with him
     if (cs?.cur.shot.rail && "actor" in cs.cur.shot.subject) { const p = rootAt(C, cs.cur.shot.subject.actor, tt).pos; focus.x = p[0]; focus.z = p[2]; }
+    // … and so does his lens: in focus on him, the far picture soft (CameraRail.soft)
+    const soft = cs?.cur.shot.rail?.soft, man = soft && "actor" in cs!.cur.shot.subject ? cast.get(cs!.cur.shot.subject.actor) : null;
+    if (soft && man) { camera.updateMatrixWorld(); const d = -man.actor.point("chest").applyMatrix4(camera.matrixWorldInverse).z; kit.setSoft?.({ near: d + soft.from, far: d + soft.to, size: soft.size }); }
+    else kit.setSoft?.(null);
     kit.update(1 / 30, camera, focus);
     set.update(tt, 1 / 30, camera);
     if (o.cutout) { drawCutout(o.cutout.keep); return; }

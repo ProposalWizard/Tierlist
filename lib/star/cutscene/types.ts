@@ -231,12 +231,16 @@ export interface ShotSpec {
  * through the ground.
  */
 export interface CameraRail {
-  /** tall: the lens times this on a phone held upright, where the picture is as wide as a TV picture is high. */
-  keys: { t: number; pos: Vec3; look: Vec3; lens?: number; tall?: number; roll?: number }[];
+  /** tall: the lens times this on a phone held upright, where the picture is as wide as a TV picture is high.
+   *  up: how much higher (m) it looks there, so that he stands low in the picture with the fans over him, not over an acre of grass. */
+  keys: { t: number; pos: Vec3; look: Vec3; lens?: number; tall?: number; up?: number; roll?: number }[];
   with?: { actor: string; pos?: boolean; look?: boolean; lag?: number };
   kicks?: [number, number][];
   /** A man holding it: how far the picture drifts (m at the lens; 0.01 a steady hand, 0.03 one running). From t alone. */
   hand?: number;
+  /** A long TV lens, in focus on the shot's subject: what stands more than `from` m behind him starts to go soft, and
+   *  is fully soft `to` m behind him. size: how soft, the blur's radius as a share of the picture's height. */
+  soft?: { from: number; to: number; size: number };
 }
 
 /** Optional on every track: only in careers where this is true. */

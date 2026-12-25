@@ -43,6 +43,9 @@ const sounds = (list: [number, string, number][]): Track[] => list.map(([at, cue
 const shot = (name: string, at: number, to: number, rail: CameraRail): Track =>
   ({ type: "camera", at, dur: to - at, cut: "cut", name, shot: { preset: "full", subject: { actor: "you" }, rail } });
 
+/** A TV camera's long lens: he is sharp, the fans well behind him are soft, and a team-mate comes into focus as he arrives. */
+const LONG_LENS = { from: 1.5, to: 14, size: 0.0042 };
+
 /** crowd: the moments his fans leap with him. */
 type Beats = { title: string; key: [number, number, number]; near: [number, number]; crowd: (m: Record<string, number>) => number[]; tracks: (P: Performance) => Track[] };
 
@@ -54,7 +57,7 @@ const SCENES: Record<CelebrationId, { data: Performance; beats: Beats }> = {
       tracks: ({ dur, moments: m }) => [
         // the run: a man with a camera on his heels, sinking as he drops; the cut comes with the knees
         shot("On his heels", 0, m.hit, {
-          with: { actor: "you", pos: true, look: true, lag: 0.16 }, hand: 0.022,
+          with: { actor: "you", pos: true, look: true, lag: 0.16 }, hand: 0.022, soft: LONG_LENS,
           keys: [
             { t: 0, pos: [-3.3, 0.8, 1.5], look: [0.7, 1.2, -0.25], lens: 52 },
             { t: m.off - 0.25, pos: [-3.1, 0.62, 1.55], look: [0.65, 1.22, -0.22], lens: 47 },
@@ -64,7 +67,7 @@ const SCENES: Record<CelebrationId, { data: Performance; beats: Beats }> = {
         // the slide: from the grass by the flag: he comes at it and fills it, his knees in the picture until he stops.
         // In for the roar, then back and up to let the others in
         shot("From the grass by the flag", m.hit, dur, {
-          with: { actor: "you", look: true, lag: 0.09 }, hand: 0.009,
+          with: { actor: "you", look: true, lag: 0.09 }, hand: 0.009, soft: LONG_LENS,
           keys: [
             { t: 0, pos: [0.98, 0.27, 4.6], look: [0, 1.12, 0], lens: 72, tall: 1.25 },
             { t: 0.9, pos: [0.94, 0.28, 4.54], look: [-0.05, 1.08, 0.11], lens: 66, tall: 1.23 },
@@ -103,18 +106,18 @@ const SCENES: Record<CelebrationId, { data: Performance; beats: Beats }> = {
         // one man with a camera, one take: on his heels as he runs at the fans, down as he leaps, and there he is,
         // landing with his face to the lens. In for the roar, back to let the others in
         shot("One take, on his heels", 0, dur, {
-          with: { actor: "you", pos: true, look: true, lag: 0.14 }, hand: 0.014,
+          with: { actor: "you", pos: true, look: true, lag: 0.14 }, hand: 0.014, soft: LONG_LENS,
           keys: [
             { t: 0, pos: [-0.7, 0.95, 3.25], look: [0.35, 1.15, -0.5], lens: 50 },
             { t: m.plant - 0.1, pos: [-1.0, 0.62, 3.1], look: [0.25, 1.12, -0.35], lens: 45 },
             { t: m.off + 0.26, pos: [-1.35, 0.4, 3.2], look: [0.05, 1.42, -0.05], lens: 38 },
-            { t: m.land + 0.02, pos: [-1.52, 0.36, 3.12], look: [0, 1.04, 0], lens: 39 },
-            { t: m.land + 0.5, pos: [-1.5, 0.38, 3.06], look: [0, 1.08, 0], lens: 40 },
+            { t: m.land + 0.02, pos: [-1.52, 0.36, 3.12], look: [0, 1.04, 0], lens: 39, up: 0.16, tall: 1.05 },
+            { t: m.land + 0.5, pos: [-1.5, 0.38, 3.06], look: [0, 1.08, 0], lens: 40, up: 0.22, tall: 1.05 },
             { t: m.land + 1.0, pos: [-1.44, 0.46, 2.88], look: [0, 1.3, 0], lens: 59, tall: 0.82 },
-            { t: m.second - 0.18, pos: [-1.52, 0.5, 3.45], look: [0.24, 1.14, 0.1], lens: 42 },
-            { t: m.second + 0.1, pos: [-1.64, 0.54, 3.95], look: [0.34, 1.12, 0.17], lens: 37 },
-            { t: m.hug + 0.2, pos: [-1.66, 0.6, 3.98], look: [0.24, 1.18, 0.13], lens: 40 },
-            { t: dur, pos: [-1.6, 0.66, 3.72], look: [0.23, 1.22, 0.12], lens: 43 },
+            { t: m.second - 0.18, pos: [-1.52, 0.48, 3.45], look: [0.24, 1.14, 0.1], lens: 42, up: 0.44, tall: 1.02 },
+            { t: m.second + 0.1, pos: [-1.64, 0.5, 3.95], look: [0.34, 1.12, 0.17], lens: 37, up: 0.64, tall: 1.03 },
+            { t: m.hug + 0.2, pos: [-1.66, 0.54, 3.98], look: [0.24, 1.1, 0.13], lens: 37, up: 0.68, tall: 1.1 },
+            { t: dur, pos: [-1.6, 0.58, 3.72], look: [0.23, 1.12, 0.12], lens: 38, up: 0.6, tall: 1.155 },
           ],
           kicks: [[m.land + 0.01, 0.03], [m.second + 0.01, 0.016], [m.hug + 0.02, 0.008]],
         }),

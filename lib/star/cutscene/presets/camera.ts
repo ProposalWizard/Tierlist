@@ -231,7 +231,8 @@ function applyMove(spec: ShotSpec, p: ShotPose, k: number, o: { t: number; seed:
  */
 export function railPose(rail: CameraRail, local: number, base: { pos: Vec3; look: Vec3 }, o: { aspect: number }): { pos: Vec3; look: Vec3; fov: number; roll: number } {
   const K = rail.keys, n = K.length;
-  const num = (i: number): number[] => { const k = K[i]; return [...k.pos, ...k.look, Math.log((k.lens ?? 35) * (o.aspect < 0.8 ? k.tall ?? 1 : 1)), k.roll ?? 0]; };
+  const upright = o.aspect < 0.8;
+  const num = (i: number): number[] => { const k = K[i]; return [...k.pos, k.look[0], k.look[1] + (upright ? k.up ?? 0 : 0), k.look[2], Math.log((k.lens ?? 35) * (upright ? k.tall ?? 1 : 1)), k.roll ?? 0]; };
   let out: number[];
   if (n === 1 || local <= K[0].t) out = num(0);
   else if (local >= K[n - 1].t) out = num(n - 1);
