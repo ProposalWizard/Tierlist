@@ -144,14 +144,14 @@ export function settle(c: Ctx, postId: string) {
   if (has("done")) pushStage(c, v, "posted"); if (state === "cancelled") unplan(c, v.id);
   c.touch("posts", "videos");
 }
-export function targetDone(c: Ctx, t: T.Target, o: { externalId: string | null; link: string | null; at: number; source: "hub" | "hand" }): T.Published {
+export function targetDone(c: Ctx, t: T.Target, o: { externalId: string | null; link: string | null; at: number; source: "hub" | "hand"; note?: string }): T.Published {
   const p = post(c, t.postId), v = c.t.videos.get(p.videoId)!, ver = c.t.versions.get(p.versionId), a = c.t.accounts.get(t.accountId)!;
   c.t.targets.patch(t.id, { state: "done", externalId: o.externalId, link: o.link, doneAt: o.at, changedAt: c.now }); c.db.run("UPDATE targets SET error=NULL WHERE id=?", t.id);
   c.dropJob("post.step", t.id); if (o.source === "hub") c.db.run("UPDATE targets SET step=NULL WHERE id=?", t.id);
   const was = c.t.published.first("targetId=?", t.id) ?? (o.externalId ? c.t.published.first("accountId=? AND externalId=?", a.id, o.externalId) : null);
   const facts = { videoId: v.id, versionId: p.versionId, targetId: t.id, source: o.source, externalId: o.externalId, link: o.link, at: o.at } as const;
   const row = was ? c.t.published.patch(was.id, facts) : c.t.published.insert({ id: newId("p"), accountId: a.id, ...facts, kind: p.kind, title: t.words.title || v.title, caption: t.words.caption ?? null, thumb: null, seconds: ver?.seconds ?? null, ...NO_NUMBERS, ...NO_AGES, numbersAt: null, hitAt: null, goneAt: null, by: o.source === "hand" ? c.who.personId : p.approvedBy });
-  c.event(o.source === "hand" ? "hand_done" : "post_out", { videoId: v.id, postId: p.id, accountId: a.id, text: `${label(v)} on ${a.name}`, data: { link: o.link } });
+  c.event(o.source === "hand" ? "hand_done" : "post_out", { videoId: v.id, postId: p.id, accountId: a.id, text: `${label(v)} on ${a.name}${o.note ? `. ${o.note}` : ""}`, data: { link: o.link } });
   settle(c, p.id); c.touch("results"); return row;
 }
 export function targetFailed(c: Ctx, t: T.Target, error: string) {
