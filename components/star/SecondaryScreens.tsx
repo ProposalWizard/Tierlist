@@ -7,14 +7,14 @@ import { fameOf, fameLevel, nextFameLevel, FAME_LEVELS } from "@/lib/star/fame";
 import { reputationLabel, REPUTATION_RECOMMEND_MIN, REPUTATION_PROPOSE_RULES_MIN, REPUTATION_PRESIDENCY_MIN } from "@/lib/star/reputation";
 import { useState } from "react";
 import { objectiveLabel, sponsorEligible, sponsorFee, sponsorRequirementText } from "@/lib/star/sponsors";
-import { clauseSummary, offerClauses } from "@/lib/star/contracts";
+import { clauseSummary, offerClauses, rescaleClauses } from "@/lib/star/contracts";
 import { willingToRenegotiate } from "@/lib/star/careerFlow";
 import { mulberry32 } from "@/lib/star/season";
 import type { CareerState, Trophy } from "@/lib/star/types";
 import AchievementWall from "./AchievementWall";
 
-import { formatMoney, MONEY_SIGN } from "@/lib/star/money";
-import { renewalWage, renewalMultiplier, RENEWAL_RAISE_PER_WIN, RENEWAL_SOURED_CUT } from "@/lib/star/economy";
+import { formatMoney, formatMoneyPrecise, MONEY_SIGN } from "@/lib/star/money";
+import { openingWage, wageAfterCards, renewalTerms, canPushFor, signedThisSeason, CARD_RAISE, CARD_MAX } from "@/lib/star/renewal";
 import { Burst, CountUp, FloatText, PressButton, Shine, StatBar, clubTheme, useTrigger } from "./ui";
 import { Screen, ScreenHeader, Rays, useLater } from "./ui/Screen";
 
@@ -312,13 +312,9 @@ export function ContractRenewal({ career, offerReason, onComplete }: {
     setMessage("");
   };
 
-  // Requested directly, replacing the old fixed "5 rounds then it's over"
-  // shape entirely: every correct guess raises the live offer and hands you
-  // a real choice — bank it now, or push your luck again — with no cap on
-  // how many times you can push. The first WRONG guess ends it for real:
-  // the offer drops from wherever it was, and that reduced number is now
-  // the only thing on the table (see `locked` below and the render for the
-  // "no more guessing, just accept" state that follows).
+  // The club's first offer comes from your season and its own pay (lib/star/renewal.ts, Everything Left N4). The cards
+  // are a small extra on top: every right guess raises it, take it whenever you like. The first wrong one ends the
+  // talks on that first offer: never less than it, so never a pay cut. Five right is the most they will go.
   const guess = (higher: boolean) => {
     if (locked) return;
     const n = drawDifferent(current);
@@ -329,44 +325,37 @@ export function ContractRenewal({ career, offerReason, onComplete }: {
       if (correct) {
         setWins((w) => w + 1);
         fireWon();
-        setMessage("✓ Correct! Your offer just improved — take it, or push again.");
+        setMessage(wins + 1 >= CARD_MAX ? "✓ Right again. That is the most they will pay." : "✓ Right. Sign it, or push again.");
       } else {
         setLocked(true);
         fireLost();
-        setMessage("✗ Wrong — talks sour and the offer drops. This is now their final position.");
+        setMessage("✗ Wrong. Back to their first offer.");
       }
       setCurrent(n);
       setNext(null);
     }, 900);
   };
 
-  // Each correct guess raises your terms by a real PERCENTAGE of what you
-  // already earn — rescaled 14 Sep 2026: a flat +★1 (or +★0.5 for the
-  // bonuses) meant something when wage was ★1, but is a rounding error now
-  // wage lives on the real-money scale. Same idea as every other wage-offer
-  // formula in the game (see transfers.ts) — a good negotiation compounds
-  // off your current terms, not off a fixed placeholder amount.
-  // +8% a right guess; a single wrong guess costs 15% — applied ONCE, on top
-  // of the wins already earned, not instead of them, so a strong run that
-  // ends in one slip still lands somewhere between "nothing gained" and "the
-  // peak you reached." The numbers and the wage cap live in economy.ts
-  // (`renewalWage`): a renewal never takes a wage past PREMIER_WAGE_CAP.
-  const offeredWage = renewalWage(career.contract.wage, wins, locked);
-  // The bonuses move by the same factor the wage actually moved.
-  const factor = career.contract.wage > 0 ? offeredWage / career.contract.wage : renewalMultiplier(wins, locked);
-  const currentOffer = (base: number) => Math.round(base * factor);
+  const first = openingWage(career, !!offerReason);
+  const offeredWage = wageAfterCards(career, first, wins, locked);
+  const terms = renewalTerms(career, offeredWage);
+  const done = locked || wins >= CARD_MAX || !canPushFor(career, offeredWage);
+  // The clauses come with the first offer and only grow with the wage: what you read is what you sign.
+  const clauses = rescaleClauses(offerClauses(career, first, mulberry32(career.season * 71 + 13)), first, offeredWage);
+  const extras = clauseSummary({ ...career.contract, appearanceFee: undefined, loyaltyBonus: undefined, releaseClause: undefined, ...clauses });
+  const { goals, assists, appearances, totalRating, ratingCount } = career.seasonStats;
+  const yourSeason = !appearances ? "Just starting"
+    : goals + assists > 0 ? `${goals} goal${goals === 1 ? "" : "s"}, ${assists} assist${assists === 1 ? "" : "s"} in ${appearances}`
+    : `${(totalRating / Math.max(1, ratingCount)).toFixed(1)} average in ${appearances}`;
+  const perWeek = (n: number) => `${MONEY_SIGN}${formatMoneyPrecise(n)}`;
 
   const finalise = () => {
-    const wage = offeredWage;
-    // The better the negotiation went, the more of the deal they will write in.
-    // Seeded off the outcome so the same negotiation produces the same offer.
     const newContract: CareerState["contract"] = {
       club: career.contract.club,
-      wage,
-      goalBonus: currentOffer(career.contract.goalBonus),
-      assistBonus: currentOffer(career.contract.assistBonus),
+      ...terms,
       seasonsRemaining: 3,
-      ...offerClauses(career, wage, mulberry32(career.season * 71 + wins * 13 + rounds)),
+      signedSeason: career.season,
+      ...clauses,
     };
     // Signed: straight on to the next screen (Harry, 14 Oct 2026: "If I click
     // on something, it should just go straight in"). It used to hold 1.3 s
@@ -392,57 +381,57 @@ export function ContractRenewal({ career, offerReason, onComplete }: {
 
         {phase === "intro" && !willing && (
           <div className="kit-card kit-rise p-4 text-center">
-            <div className="text-4xl mb-2">📝</div>
-            <div className="text-sm text-gray-200 mb-1 leading-snug font-bold">
-              Not interested in renegotiating right now.
-            </div>
-            <div className="text-xs text-white/75 mb-4 leading-snug">
-              You haven&apos;t done enough lately to earn a better deal — a real hot streak of form, or a genuine jump in your game, and they&apos;ll be a lot more willing to talk.
+            <div className="mb-1 text-[17px] font-black text-white">{signedThisSeason(career) ? "You signed this season" : "Not right now"}</div>
+            <div className="mb-4 text-[13px] leading-snug text-white/85">
+              {signedThisSeason(career) ? "The club talks money once a season. Ask again next season." : "Have a run of good games, or improve your star rating, and they will talk."}
             </div>
             <PressButton variant="primary" onClick={() => onComplete(null)} className="w-full">Back</PressButton>
           </div>
         )}
 
         {phase === "intro" && willing && (
-          <div className="kit-card kit-rise p-4">
-            {offerReason === "form" && (
-              <div className="mb-3 flex items-start gap-2 bg-emerald-900/40 border border-emerald-700/50 rounded-xl px-3 py-2.5">
-                <span className="text-lg leading-none">📈</span>
-                <div className="text-xs text-emerald-200 leading-snug">
-                  <span className="font-black text-emerald-300">Outstanding form!</span> Your performances have been exceptional — {career.contract.club} want to lock you in with an improved deal early.
-                </div>
-              </div>
+          <div className="kit-card p-4" data-renewal-offer={first}>
+            {(offerReason || runOut) && (
+              <div className="mb-3 text-center text-[15px] font-black text-emerald-300">{offerReason === "form" ? "Outstanding form!" : offerReason === "star" ? "You've improved!" : "Your contract has run out"}</div>
             )}
-            {offerReason === "star" && (
-              <div className="mb-3 flex items-start gap-2 bg-amber-900/40 border border-amber-700/50 rounded-xl px-3 py-2.5">
-                <span className="text-lg leading-none">⭐</span>
-                <div className="text-xs text-amber-200 leading-snug">
-                  <span className="font-black text-amber-300">You&apos;ve improved!</span> The club recognise how much you have improved and are offering improved terms to reflect your standing.
-                </div>
+            <div className="kit-row grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-xl px-2 py-4 text-center">
+              <div>
+                <div className="text-[12px] font-bold text-white/75">You earn</div>
+                <div className="sk-num text-[28px] font-black leading-tight text-white">{perWeek(career.contract.wage)}</div>
+                <div className="text-[12px] text-white/75">a week</div>
               </div>
-            )}
-            <div className="text-xs text-white/85 mb-3 leading-snug">
-              Your agent will play higher-or-lower against the club negotiator. Every correct guess raises your offer by {Math.round(RENEWAL_RAISE_PER_WIN * 100)}% — take it whenever you like, or keep pushing. Get one wrong and talks sour: the offer drops, and that final number is the only one left on the table.
+              <div aria-hidden className="text-2xl font-black text-white/60">→</div>
+              <div>
+                <div className="text-[12px] font-bold text-white/75">They offer</div>
+                <div className="sk-num text-[40px] font-black leading-none text-emerald-300">{perWeek(first)}</div>
+                <div className="text-[12px] text-white/75">a week</div>
+              </div>
             </div>
-            <div className="kit-row rounded-xl p-3 text-xs mb-3 space-y-1">
-              <div className="flex justify-between"><span>Current wage</span><span className="text-yellow-300 font-black">{MONEY_SIGN}{formatMoney(career.contract.wage)}/week</span></div>
-              <div className="flex justify-between"><span>Goal bonus</span><span className="text-yellow-300 font-black">{MONEY_SIGN}{formatMoney(career.contract.goalBonus)}</span></div>
-              <div className="flex justify-between"><span>Assist bonus</span><span className="text-yellow-300 font-black">{MONEY_SIGN}{formatMoney(career.contract.assistBonus)}</span></div>
-              <div className="flex justify-between"><span>Seasons remaining</span><span className="text-white/85 font-black">{career.contract.seasonsRemaining}</span></div>
+            <div className="kit-row mt-3 space-y-1.5 rounded-xl p-3 text-[13px]">
+              <div className="flex justify-between gap-2"><span>Your season</span><span className="font-black text-white">{yourSeason}</span></div>
+              <div className="flex justify-between gap-2"><span>For each goal</span><span className="font-black text-yellow-300">{perWeek(terms.goalBonus)}</span></div>
+              <div className="flex justify-between gap-2"><span>For each assist</span><span className="font-black text-yellow-300">{perWeek(terms.assistBonus)}</span></div>
+              <div className="flex justify-between gap-2"><span>Length</span><span className="font-black text-white">3 seasons</span></div>
+              {extras.map((x) => (
+                <div key={x.label} className="flex justify-between gap-2"><span>{x.label}</span><span className="font-black text-white">{x.amount}</span></div>
+              ))}
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <PressButton variant="primary" pulse onClick={finalise} disabled={signed} className="mt-3 w-full normal-case">Sign for {perWeek(first)} →</PressButton>
+            <div className="mt-2 grid grid-cols-2 gap-2">
               {/* No deal at all is not a choice: turning talks down on a deal that ran out signs one more season as it was. */}
               <PressButton variant="secondary" onClick={() => onComplete(runOut ? { ...career.contract, seasonsRemaining: 1 } : null)} className="normal-case">
-                {runOut ? "1 season, same pay" : offerReason ? "Decline offer" : "Not now"}
+                {runOut ? "1 season, same pay" : offerReason ? "Decline" : "Not now"}
               </PressButton>
-              <PressButton variant="primary" pulse onClick={startCard} className="normal-case">Start negotiation</PressButton>
+              {canPushFor(career, first)
+                ? <PressButton variant="secondary" onClick={startCard} className="normal-case">Push for more</PressButton>
+                : <div className="grid place-items-center text-center text-[12px] font-bold leading-tight text-white/80">The most they can pay</div>}
             </div>
           </div>
         )}
 
         {phase === "playing" && (
           <div className="kit-card p-4 text-center">
-            <div className="text-xs text-white/80 mb-2">Round {rounds + 1} · <span className="font-black text-emerald-300">{wins} correct</span></div>
+            <div className="mb-3 text-[13px] font-bold text-white/85">Is the next card higher or lower?</div>
             <div className="flex justify-center gap-3 items-center mb-4">
               <CardBig value={current} />
               <div className="text-xl text-white/60">→</div>
@@ -452,33 +441,32 @@ export function ContractRenewal({ career, offerReason, onComplete }: {
               <div key={message + rounds} className={`kit-rise mb-3 font-black text-sm leading-snug ${message.startsWith("✓") ? "text-emerald-300" : "text-red-400"}`}>{message}</div>
             )}
 
-            {/* The live offer — updates after every single guess, win or
-                loss, so the choice to stop or push again is always made
-                with real, current numbers in front of you, not a guess. */}
-            <div key={lostAt} className={`relative kit-row rounded-xl p-3 text-xs mb-3 space-y-1 text-left ${lostAt ? "kit-shake-x" : ""}`} style={locked ? { boxShadow: "inset 0 0 0 1px rgba(248,113,113,.45)" } : undefined}>
-              <Burst trigger={wonAt} colors={["#34d399", "#fde047", "#ffffff"]} count={16} spread={0.7} className="left-3/4 top-1/2" round />
-              <FloatText trigger={wonAt} text={`+${Math.round(RENEWAL_RAISE_PER_WIN * 100)}%`} color="#34d399" className="left-3/4 top-2" size={15} />
-              <FloatText trigger={lostAt} text={`−${Math.round(RENEWAL_SOURED_CUT * 100)}%`} color="#f87171" className="left-3/4 top-2" size={15} />
-              <div className="text-[9px] font-black uppercase tracking-widest text-white/60 mb-1">
-                {locked ? "Final offer" : "Current offer"}
+            {/* The live offer, after every guess, so the choice to stop or push is made on the real number. */}
+            <div key={lostAt} className={`relative kit-row rounded-xl p-3 mb-3 text-center ${lostAt ? "kit-shake-x" : ""}`}>
+              <Burst trigger={wonAt} colors={["#34d399", "#fde047", "#ffffff"]} count={16} spread={0.7} className="left-1/2 top-1/2" round />
+              <FloatText trigger={wonAt} text={`+${Math.round(CARD_RAISE * 100)}%`} color="#34d399" className="left-3/4 top-2" size={15} />
+              <div className="text-[12px] font-bold text-white/75">{done ? "Their final offer" : "On the table"}</div>
+              <div className="sk-num text-[34px] font-black leading-tight text-emerald-300">{perWeek(offeredWage)}</div>
+              <div className="text-[12px] text-white/75">a week</div>
+              <div className="mt-2 flex justify-center gap-1.5" aria-label={`${wins} right of ${CARD_MAX}`}>
+                {Array.from({ length: CARD_MAX }, (_, i) => (
+                  <span key={i} className={`grid h-6 w-9 place-items-center rounded text-[10px] font-black ${locked ? "bg-white/10 text-white/45" : i < wins ? "bg-emerald-400 text-emerald-950" : "bg-white/10 text-white/70"}`} style={{ textShadow: "none" }}>+{Math.round(CARD_RAISE * 100)}%</span>
+                ))}
               </div>
-              <div className="flex justify-between"><span>Wage</span><span className={`font-black ${locked ? "text-red-300" : "text-emerald-300"}`}>{MONEY_SIGN}{formatMoney(offeredWage)}/week</span></div>
-              <div className="flex justify-between"><span>Goal bonus</span><span className={`font-black ${locked ? "text-red-300" : "text-emerald-300"}`}>{MONEY_SIGN}{formatMoney(currentOffer(career.contract.goalBonus))}</span></div>
-              <div className="flex justify-between"><span>Assist bonus</span><span className={`font-black ${locked ? "text-red-300" : "text-emerald-300"}`}>{MONEY_SIGN}{formatMoney(currentOffer(career.contract.assistBonus))}</span></div>
             </div>
 
-            {!locked ? (
+            {!done ? (
               <>
                 <div className="grid grid-cols-2 gap-2 mb-2">
                   <PressButton variant="danger" onClick={() => guess(false)} disabled={next !== null || signed}>▼ Lower</PressButton>
                   <PressButton variant="primary" onClick={() => guess(true)} disabled={next !== null || signed}>▲ Higher</PressButton>
                 </div>
                 <PressButton variant="secondary" onClick={finalise} disabled={next !== null || signed} className="w-full normal-case">
-                  Accept this offer →
+                  Sign for {perWeek(offeredWage)} →
                 </PressButton>
               </>
             ) : (
-              <PressButton variant="primary" pulse onClick={finalise} disabled={signed} className="w-full normal-case">Sign Contract →</PressButton>
+              <PressButton variant="primary" pulse onClick={finalise} disabled={signed} className="w-full normal-case">Sign for {perWeek(offeredWage)} →</PressButton>
             )}
           </div>
         )}

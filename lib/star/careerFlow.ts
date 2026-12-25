@@ -61,6 +61,7 @@ import { dayFor, transferWindowFor, divisionOf, divisionRank, leagueNameFor, fix
 import { runTransferWindow, runInternationalWindow, returnLoansHome } from "./leagueTransfers";
 import { wageForFixture } from "./wages";
 import { signingOnFee, typicalWeeklyWage, goalBonusFor, assistBonusFor } from "./economy";
+import { openingWage, signedThisSeason } from "./renewal";
 import { resolveLadder, seasonLadder, membershipOf, estimateClubStrength, type LadderOutcome } from "./promotion";
 import { englishTopFlightTable } from "./englishTopFlight";
 import { worldAfterMatch, finishWorld, ratedTeams } from "./world";
@@ -549,6 +550,8 @@ const FORM_OFFER_MIN_MATCHES = 5;
 // Only fires when at least 2 seasons remain (end-of-contract flow handles the final year).
 export function checkForContractOffer(career: CareerState): "form" | "star" | null {
   if (career.contract.seasonsRemaining < 2) return null;
+  // "An improved deal" has to be one: a club already paying you the most it can stays quiet (Everything Left N4).
+  if (openingWage(career, true) <= career.contract.wage) return null;
 
   // Star milestone — lowest unmet threshold the player has now cleared
   const milestones = career.contractStarMilestones ?? [];
@@ -580,8 +583,10 @@ export function checkForContractOffer(career: CareerState): "form" | "star" | nu
  * is this one can be asked for any time, doesn't require 2+ seasons left,
  * and never consumes a milestone (asking again next week when you still
  * meet the bar should still work, unlike the one-shot proactive nudge).
+ * Once you have signed one, that is it until next season (renewal.ts).
  */
 export function willingToRenegotiate(career: CareerState): boolean {
+  if (signedThisSeason(career)) return false;
   if (career.starRating >= STAR_OFFER_MILESTONES[0]) return true;
   if (career.form.length >= FORM_OFFER_MIN_MATCHES) {
     const avg = career.form.reduce((s, r) => s + r, 0) / career.form.length;

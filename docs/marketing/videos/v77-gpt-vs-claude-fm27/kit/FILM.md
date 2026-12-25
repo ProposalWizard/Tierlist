@@ -30,6 +30,8 @@ Teleprompter: `teleprompter.html`. Round timer: `timer.html` (1/2/3 = round, Spa
 
 At 0:00 on the timer press Stop. Whatever is in the folder is the game.
 
+**The same shot after every round (3 times, about a minute each).** In each game: say "This is Claude's game" or "This is ChatGPT's game", start the next match, and take your hands off for 10 seconds at normal speed. Played back to back, people see each game grow. Tikoco's FIFA 27 video does it with one walk out of the same tunnel, three times (`ref-breakdowns/A5.md`).
+
 ## 3. The messages (copy exactly, both get the same words)
 
 ### Message 1 (round 1, 60 min)
@@ -134,7 +136,8 @@ Do challenge 5 in a throwaway save, so it does not cost points in the mission.
 ## 5. Shots besides the screen
 - To camera (DJI): O1, O4, R1, R2, V1 to V4, X1, X2.
 - Coin flip on the phone, before any judge plays.
-- Stills for the thumbnail: laughing, hand over eyes, head in hands (sacked).
+- **Two screenshots for the thumbnail: the best match moment in each game, full screen, after round 3.** The first-choice thumbnail ("2 HOURS EACH") is empty without them.
+- Your face for the thumbnail: shocked, hand over eyes, head in hands (sacked).
 
 ## 6. Where the real facts come from (checked 25 Dec 2026)
 - Table, record, results: [Wikipedia, 2026-27 Premier League](https://en.wikipedia.org/wiki/2026%E2%80%9327_Premier_League) (games to 21 Dec) · [Energy Radio table](https://energyradio.uk/premier-league-table-christmas-2026-arsenal-top-man-utd-bottom/) (20 Dec) · [Opta Analyst](https://theanalyst.com/articles/manchester-united-bottom-premier-league-table-christmas-arsenal-defeat) (20 Dec).
