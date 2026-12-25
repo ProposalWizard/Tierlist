@@ -41,6 +41,8 @@ for (const body of ALL_BODIES) for (const s of (body === "h1" || body === "w1" ?
     spot ??= f;
   }
 }
+// a man sat smartly (the boss's desk, both men signing) has his knees over his feet, not a bench's 42 cm apart
+{ const p = await personOf("m1", "signing-manager"), r = kneesOf(p, "boss-sit"); console.log(`boss-sit: knees ${r.knees.toFixed(1)} cm apart, ankles ${r.ankles.toFixed(1)}`); check(Math.abs(r.knees - r.ankles) < 4 && r.knees < 33 && r.slide < 0.5, `boss-sit: knees ${r.knees.toFixed(1)} cm apart over feet ${r.ankles.toFixed(1)}`); }
 console.log(`${ALL_BODIES.length} bodies, ${measured} body and clip pairs: worst knee ${worst.toFixed(1)} cm outside its line`);
 if (bad.length) { console.error(`standKnees: ${bad.length} problems\n  ${bad.slice(0, 30).join("\n  ")}`); process.exit(1); }
 console.log("standKnees: all pass");
