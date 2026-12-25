@@ -13,6 +13,8 @@ export const refAddress = (what: Placed, id: string) => `hub:${what}/${id}`;
 export const placedName = (name: string) => name.replace(/[[\]\\`\s\u0000-\u001f]+/g, " ").trim() || "Untitled";
 export const refLine = (r: { what: Placed; id: string; name: string; picture?: boolean }) => `${r.picture ? "!" : ""}[${placedName(r.name)}](${refAddress(r.what, r.id)})`;
 export function readAddress(href: string | null | undefined): { what: Placed; id: string } | null { const m = /^hub:(swipe|video|board|page|file)\/([A-Za-z0-9_-]{4,40})$/.exec(href ?? ""); return m ? { what: m[1] as Placed, id: m[2]! } : null; }
+/** A text as it is kept. Empty lines and spaces at its end are nothing anybody wrote: they only make two texts look different that say the same. */
+export const tidyEnd = (body: string) => body.trimEnd();
 // Here and in saidWords a bracket that never closes is taken to the end of its line in one go, and then left alone. Looked for again from every bracket, a page of 20,000 of them kept a whole profile waiting for 17 seconds.
 export function refsIn(body: string): Ref[] { return [...body.matchAll(/(!?)\[([^\]\n]*)(?:\](?:\(hub:(swipe|video|board|page|file)\/([A-Za-z0-9_-]{4,40})\))?)?/g)].flatMap((m) => (m[3] ? [{ picture: m[1] === "!", name: m[2]!, what: m[3] as Placed, id: m[4]! }] : [])); }
 
