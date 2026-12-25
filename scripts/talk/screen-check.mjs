@@ -59,11 +59,11 @@ for (const [w, h] of SIZES) {
       const s = await page.evaluate(look); seen++;
       console.log(JSON.stringify({ name, step, ...s }));
       for (const b of s.bad) fails.push(`${name} ${step}: ${b}`);
-      if (arg.pics || s.bad.length) await page.screenshot({ path: `${out}/${name}-${step}.png`, timeout: 90000 });
+      if (arg.pics || s.bad.length) await page.screenshot({ path: `${out}/${name}-${step}.png`, timeout: 45000 });
     };
     try {
       await page.evaluate((q) => { window.__talk3dReady = false; window.__talkTest.open(q.arc, q.beat); }, p);
-      await page.waitForFunction(() => window.__talk3dReady && ["line", "answers"].includes(document.querySelector("[data-talkui]")?.dataset.phase), null, { timeout: 90000 });
+      await page.waitForFunction(() => window.__talk3dReady && ["line", "answers"].includes(document.querySelector("[data-talkui]")?.dataset.phase), null, { timeout: 45000 });
       const on = (secs) => page.evaluate((s) => new Promise((done) => { window.__talkSkip(s); requestAnimationFrame(() => requestAnimationFrame(done)); }), secs);
       await on(1.6); await say("line");
       for (let k = 0; k < 40; k++) {

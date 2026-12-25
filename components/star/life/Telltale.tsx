@@ -72,6 +72,8 @@ interface Props {
   /** Job P: the world draws its own asking part (the story phone: the messages and replies on the 3D
    *  phone's glass, a call's transcript): Telltale keeps only the strip on top and the result after. */
   hideAsk?: boolean;
+  /** You are on your own in the picture: whatever is quoted is told by the page, never said by a man who is not there. */
+  alone?: boolean;
 }
 
 export interface StoryStrip { title: string; beat: string; round?: number | string; when?: string; noClock?: string; note?: string }
@@ -152,7 +154,7 @@ type Mine = { key: string; id: string; timedOut: boolean; line: TalkLine | null;
 /** How long the picture stays on him while he takes it (s). */
 const TAKES = 0.95;
 
-export default function Telltale({ career, live, clock, onChoose, picked, onContinue, backdrop, world, onSlowMo, story, afterExtra, face, backdropZoom = 1.18, keepColour, hideAsk, stage, waits = false, replyFeel, nodeFeel }: Props) {
+export default function Telltale({ career, live, clock, onChoose, picked, onContinue, backdrop, world, onSlowMo, story, afterExtra, face, backdropZoom = 1.18, keepColour, hideAsk, stage, waits = false, replyFeel, nodeFeel, alone }: Props) {
   const reduced = useReducedMotion();
   const [stageRef, size] = useStageSize<HTMLDivElement>();
   const may = useWordsMay(stage, waits && !!world);
@@ -176,7 +178,7 @@ export default function Telltale({ career, live, clock, onChoose, picked, onCont
   const turn = `${live.id}|${story?.round ?? ""}`;
   const key = picked ? `${turn}|end` : turn;
   const text = picked ? picked.result.text : live.lines.filter(Boolean).join("\n\n");
-  const pieces = useMemo<Piece[]>(() => (hideAsk && !picked ? [] : text.split("\n\n").flatMap((t) => cutLines(t, speaker))), [text, speaker, hideAsk, picked]);
+  const pieces = useMemo<Piece[]>(() => (hideAsk && !picked ? [] : text.split("\n\n").flatMap((t) => cutLines(t, speaker)).map((p): Piece => (alone && p.kind === "say" ? { kind: "tell", text: `\u201c${p.text}\u201d` } : p))), [text, speaker, hideAsk, picked, alone]);
   const [at, setAt] = useState({ key: "", i: 0 });
   const i = at.key === key ? Math.min(at.i, Math.max(0, pieces.length - 1)) : 0;
   const [mine, setMine] = useState<Mine | null>(null);

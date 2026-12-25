@@ -197,7 +197,8 @@ export function careerContext(c: CareerState): CareerContext {
 }
 
 /** The 3D talk for a person in a place, or null when he cannot stand there yet (no body for her). */
-export function talk3dFor(c: CareerState, personId: string, place: string, mode: "talk" | "solo" | "alone" = "talk"): Talk3D | null {
+export function talk3dFor(c: CareerState, personId: string, place: string, mode: "talk" | "solo" | "alone" | "here" = "talk"): Talk3D | null {
+  if (mode === "here") { const set = setFor(place); return set && hereScript(c, set); }
   // "alone": just you in the place (your phone goes; or she has no 3D body yet); "solo": just him (his end of a video call)
   if (mode !== "alone" && (!personId || personId.startsWith("oneoff:"))) return null;
   const lifeRole = personId ? roleOf(personId) : "teammate";
@@ -234,13 +235,8 @@ export function talk3dIn(c: CareerState, personId: string, { location, mood }: {
     { type: "move", actor: O, at: 0.1, dur: walk, path: steps, gait: "walk", ease: 0.35, facing: "path" },
     { type: "turn", actor: O, at: walk - 0.1, dur: 0.55, to: at.himYaw },
   ] : [];
-  // (a weak phone draws the two of you only; "by:" in an id: the light and the camera leave him out of it)
-  const by = quality3dTier() === "low" ? [] : (spot.by ?? []).map((b, i) => ({ ...b, id: `by:${i}` }));
-  by.forEach((b, i) => {
-    cast.push({ id: b.id, role: b.role, mark: b.mark, face: b.face, look: { detail: 0.4 } });
-    tracks.push({ type: "clip", actor: b.id, at: 0, clip: b.clip, loop: true, from: 0.6 + i * 1.7 });
-    if (b.on !== undefined) tracks.push({ type: "look", actor: b.id, at: 0, dur: LIVE, target: { actor: `by:${b.on}`, part: "head" }, amount: 0.7 });
-  });
+  const others = passersBy(spot);
+  cast.push(...others.cast); tracks.push(...others.tracks);
   const script: CutsceneScript = {
     id: `talk3d-${location}`, title: `A word with ${info?.short ?? "him"}`, duration: LIVE,
     set: { location, mood }, cast, props: spot.props ?? [], tracks, beats: [], seed: 7,
@@ -300,6 +296,37 @@ export function demoHandshake(talk: Talk3D): CutsceneScript {
 function herHeight(c: CareerState, id: string): number {
   const l = herLook(c, id);
   return l ? WOMAN_HEIGHT[l.woman] / 1.83 : 1;
+}
+
+/** You, on your own in the place, with the page telling what happens: seen from a few steps off, to one side, so the
+ *  room is in the picture; you look into it, not at us. */
+function hereScript(c: CareerState, set: { location: LocationId; mood: MoodId }): Talk3D {
+  const spot = spotOf(set.location), st = stand(spot);
+  const at = st.you, to = st.him, yaw = Math.atan2(to[0] - at[0], to[2] - at[2]);
+  // (the camera stays on the open side of the room, the side every talk there is filmed from)
+  const turn = (deg: number, m: number, y: number): Vec3 => [at[0] + Math.sin(yaw + (deg * Math.PI) / 180) * m, y, at[2] + Math.cos(yaw + (deg * Math.PI) / 180) * m];
+  const s = Math.sin((st.side * Math.PI) / 180) * Math.cos(yaw) - Math.cos((st.side * Math.PI) / 180) * Math.sin(yaw) >= 0 ? 1 : -1;
+  const { cast: others, tracks: theirs } = passersBy(spot);
+  const script: CutsceneScript = {
+    id: `talk3d-here-${set.location}`, title: "You", duration: LIVE, set, beats: [], seed: 7, props: spot.props ?? [],
+    cast: [{ id: "you", role: "you", mark: at, face: (yaw * 180) / Math.PI }, ...others],
+    tracks: [...theirs, { type: "camera", at: 0, dur: LIVE, name: "You, in the place", cut: "cut", shot: { preset: "medium-close", subject: { actor: "you", part: "head" }, fixed: { pos: turn(s * 34, 1.95, 1.62), look: [at[0], 1.5, at[2]], lens: 30 } } } as Track],
+    source: { kind: "fixture", event: { kind: "mentor-advice", stakes: 0.3, emotion: "calm", intensity: 0.3 } },
+  };
+  return { script, career: careerContext(c), wear: ownClothes(c, set.location), people: [{ id: "you", at, yaw, room: 0.3, eyesOn: turn(-s * 8, 4, 1.5) }], live: { ownCamera: true, seed: 7 }, opening: 0.7, intro: 0, who: { id: "you", role: "you", name: "" } };
+}
+
+/** The people behind you in a place, getting on with something. */
+function passersBy(spot: ReturnType<typeof spotOf>): { cast: CastMember[]; tracks: Track[] } {
+  const cast: CastMember[] = [], tracks: Track[] = [];
+  // (a weak phone draws the two of you only; "by:" in an id: the light and the camera leave him out of it)
+  const by = quality3dTier() === "low" ? [] : (spot.by ?? []).map((b, i) => ({ ...b, id: `by:${i}` }));
+  by.forEach((b, i) => {
+    cast.push({ id: b.id, role: b.role, mark: b.mark, face: b.face, look: { detail: 0.4 } });
+    tracks.push({ type: "clip", actor: b.id, at: 0, clip: b.clip, loop: true, from: 0.6 + i * 1.7 });
+    if (b.on !== undefined) tracks.push({ type: "look", actor: b.id, at: 0, dur: LIVE, target: { actor: `by:${b.on}`, part: "head" }, amount: 0.7 });
+  });
+  return { cast, tracks };
 }
 
 /** One person in the place: him on his end of a video call ("solo"), or you with your phone ("alone"). */
