@@ -9,7 +9,7 @@
 // Prints one line per file as it finishes, then the failures with the tail of
 // their output. Exits 1 if any file failed.
 import { spawn } from "node:child_process";
-import { readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { cpus } from "node:os";
 import { join } from "node:path";
 
@@ -21,12 +21,14 @@ for (let i = 0; i < args.length; i++) {
   else filters.push(args[i]);
 }
 
-// The slowest go first (25 Dec 2026): lifeArcs, started halfway down the list,
-// kept everything waiting for 15 minutes after all the others were done.
+// The slowest go first (25 Dec 2026): lifeArcs takes 38 minutes in one go. Started
+// halfway down the list, it kept us waiting 25 minutes after all the others were done.
 const SLOW = ["lifeArcs.mts", "nudgeSafeRange.mts", "realGoals.mts", "oneFormula.mts"];
 // A test that is one long list of separate things runs in parts, side by side.
-// It reads PART ("2/4") and does its share; here it still counts as one test.
+// It reads PART ("2/4") and does its share; here it still counts as one test. An
+// older version of it that doesn't read PART runs in one go.
 const PARTS = { "lifeArcs.mts": 4 };
+const partsOf = (f) => (PARTS[f] && readFileSync(join(dir, f), "utf8").includes("process.env.PART") ? PARTS[f] : 1);
 const late = (f) => (SLOW.includes(f) ? SLOW.indexOf(f) : SLOW.length);
 
 const dir = "tests/star";
@@ -38,7 +40,7 @@ const files = readdirSync(dir)
 
 const started = Date.now();
 const results = [];
-const todo = files.flatMap((file) => Array.from({ length: PARTS[file] ?? 1 }, (_, i) => [file, i + 1, PARTS[file] ?? 1]));
+const todo = files.flatMap((file) => { const n = partsOf(file); return Array.from({ length: n }, (_, i) => [file, i + 1, n]); });
 let next = 0;
 
 function runOne([file, part, parts]) {

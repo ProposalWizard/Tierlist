@@ -226,8 +226,8 @@ class S2(Base):
     def setup(self):
         self.b, self.a, self.lst = (self.clip(n, 0, 0, W / 390) for n in self.clips); o, p = self.on, self.part
         self.hb, self.ha = len(self.b) - 1, len(self.a) - 1   # the frozen picture = the last one in each clip: the same moment of the same night
-        self.full = (195, 346.6, W / 390); self.start = (191.7, 319.2, 3.184)   # the whole phone picture, one to one; and a bit closer for the walk
-        self.stop = (207.7, 336.7, 3.1); self.near = (178, 330, 3.3)               # the frozen picture: he stands left of the middle, the word goes on his right
+        self.full = (195, 346.6, W / 390); self.start = (174, 316.5, 3.184)   # the whole phone picture, one to one; and a bit closer for the walk (far left, so the day tag never covers GOLDEN BOOT)
+        self.stop = (207.7, 333.4, 3.1); self.near = (178, 330, 3.3)               # the frozen picture: he stands left of the middle, the word goes on his right
 
     # ---- pictures: the awards room, one filmed picture for every picture here
     def L1(self, t): return self.walk(t)
@@ -235,7 +235,7 @@ class S2(Base):
     def L2(self, t): return self.walk(t)
 
     def walk(self, t):
-        o = self.on["L2"]; cam = mix(self.start, self.full, (t - 1.5) / 1.9) if t < o + .2 else mix(self.full, self.stop, (t - o - .2) / (self.on["L3"] - o - .2))
+        o = self.on["L2"]; cam = mix(self.start, self.full, t / 1.3) if t < o + .2 else mix(self.full, self.stop, (t - o - .2) / (self.on["L3"] - o - .2))
         fr = self.b.view(min(self.hb, t * FPS), cam); self.foot(fr, "BEFORE", self.B, self.WHY); return fr
 
     def marks(self, fr, word, col, r=1.0, a=1.0, dark=1.0):
@@ -259,7 +259,7 @@ class S2(Base):
 
     def listing(self, t, t0):
         """the game's own list of the three nominees, up on the stage"""
-        cam = mix((204.5, 357, 3.3), (204.5, 353, 3.62), (t - t0) / 2.6); fr = self.lst.view(0, cam); x, y = at(cam, 193.5, 308.6); ring(fr, x, y, 268, 46, (t - t0 - .25) / .3, 9); self.foot(fr, "BEFORE", self.B, self.WHY); return fr
+        cam = mix((204.5, 357, 3.3), (204.5, 353, 3.62), (t - t0) / 2.6); fr = self.lst.view(0, cam); x, y = at(cam, 193.5, 308.6); ring(fr, x, y + 6, 292, 37, (t - t0 - .25) / .3, 8); self.foot(fr, "BEFORE", self.B, self.WHY); return fr
 
     def L7(self, t):
         """the same night with today's game: the same moment, the same ring, the same arrow, another man"""
@@ -292,7 +292,7 @@ class S2(Base):
         q = (t - p[2] - .42) / .3; b = self.boot(); by = (yy if v < .42 else y1) + 88
         if v < .42: paste(fr, b, 152, by, pop((t - p[1] - .6) / .25) if t > p[1] + .6 else 0, 1, "c")
         else: z = ease(q); paste(fr, b, 152, y1 + 88 + (y0 - y1) * z, 1 + .25 * np.sin(np.pi * clip01(q)), 1, "c")
-        if t > p[3] + .1: ring(fr, 408, y0 + 128, 178, 44, (t - p[3] - .1) / .3, 9)
+        if t > p[3] + .1: ring(fr, 328, y0 + 129, 158, 34, (t - p[3] - .1) / .3, 8)
         paste(fr, illo("what it means for you"), 64 - 16, 1366 - 16); return fr
 
     @staticmethod
@@ -302,7 +302,7 @@ class S2(Base):
         w, h = 820, 190; im = panel(w, h, 26, (30, 38, 49, 255)); d = ImageDraw.Draw(im); d.text((34, 14), top, font=F("SemiBold", 34), fill=GREY + (255,))
         d.text((34, 66), name, font=F("ExtraBold", 66), fill=(WHITE if lab else GREY) + (255,))
         if lab:
-            f = F("Black", 64); bw = 150; d.rounded_rectangle([w - 34 - bw, 50, w - 34, 142], 20, fill=col + (255,)); d.text((w - 34 - bw / 2 - f.getlength(lab) / 2, 46), lab, font=f, fill=(INK if col != RED else WHITE) + (255,))
+            f = F("Black", 64); bw = 150; d.rounded_rectangle([w - 34 - bw, 50, w - 34, 142], 20, fill=col + (255,)); d.text((w - 34 - bw / 2 - f.getlength(lab) / 2, 51), lab, font=f, fill=(INK if col != RED else WHITE) + (255,))
         return Sprite(shadowed(im, 12, 7, 120, 26))
 
     def sheet(self, t):
@@ -327,11 +327,11 @@ class S2(Base):
         """19 seasons, 19 ticks"""
         p, u = self.part["L8"], t - self.on["L8"]; fr = dim_blur(self.a.view(self.ha, self.near), .30); n = int(np.clip((u - .1) / 1.35 * 19, 0, 19)); c = 5; sz = 104; gx = (876 - c * sz) / (c - 1); x0, y0 = 64, 410
         for i in range(19):
-            r, k = divmod(i, c); w = 876 - 0; off = (sz + gx) / 2 if r == 3 else 0; x, y = x0 + k * (sz + gx) + sz / 2 + off, y0 + r * (sz + 22) + sz / 2
+            r, k = divmod(i, c); w = 876 - 0; off = (sz + gx) / 2 if r == 3 else 0; x, y = x0 + k * (sz + gx) + sz / 2 + off, y0 + r * (sz + 14) + sz / 2
             if i < n: paste(fr, self.tick(), x, y, .6 + .4 * pop((u - .1 - i * 1.35 / 19) / .18), 1, "c")
             else: cv2.rectangle(fr, (int(x - sz / 2), int(y - sz / 2)), (int(x + sz / 2), int(y + sz / 2)), (70, 80, 92), 3, cv2.LINE_AA)
-        paste(fr, text(f"{n} of 19", 116, YEL, "Black", 7), CX, 976, alpha=out(u / .2), anchor="c"); k = out((t - p[1]) / .2)
-        if k > 0: paste(fr, text("Golden Boots won by an attacker", 40, WHITE, "SemiBold", 4), CX, 1066, alpha=k, anchor="c")
+        paste(fr, text(f"{n} of 19", 116, YEL, "Black", 7), CX, 946, alpha=out(u / .2), anchor="c"); k = out((t - p[1]) / .2)
+        if k > 0: paste(fr, text("Golden Boots won by an attacker", 40, WHITE, "SemiBold", 4), CX, 1034, alpha=k, anchor="c")
         paste(fr, illo("our own test seasons"), 64 - 16, 1366 - 16); return fr
 
     @staticmethod
