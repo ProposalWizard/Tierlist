@@ -176,7 +176,10 @@ export type PoseHold =
   | "hands-on-head" | "head-down" | "applaud" | "lean-desk" | "hands-on-hips"
   | "arms-folded" | "salute-crowd" | "kneel-pray" | "lean-in" | "lean-back" | "nod" | "hand-on-shoulder"
   // arms copied from real people (refMotion.ts, B5c): the wrist and elbow paths of a reference video
-  | "ref-talk-hands" | "ref-trophy-lift" | "ref-roar" | "ref-wave-clap" | "ref-shirt-up";
+  | "ref-talk-hands" | "ref-trophy-lift" | "ref-roar" | "ref-wave-clap" | "ref-shirt-up"
+  // small things people do while they talk (perform3d.ts talkPose, 25 Dec 2026; lib/star/life/talkRig.ts asks for them)
+  | "shrug" | "open-hands" | "palm-out" | "neck-rub" | "chin-rub" | "jab" | "laugh" | "sigh" | "one-finger" | "hand-on-heart"
+  | "head-shake" | "talk-head" | "weight-left" | "weight-right" | "step-back" | "step-in";
 
 /** The camera's framing presets (presets/camera.ts turns these into a lens and a place). */
 export type ShotPreset =

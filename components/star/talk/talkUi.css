@@ -3,7 +3,7 @@
  * subtitle on a computer and a sideways phone, short answers. No blur behind anything (FACT-UI-030: it lags), no
  * entrance animation on the answers beyond a quick fade, nothing under the notch or the home bar.
  */
-.tk { position: absolute; inset: 0; z-index: 8; overflow: hidden; pointer-events: none; color: #fff; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+.tk { position: absolute; inset: 0; z-index: 8; overflow: hidden; pointer-events: none; color: #fff; text-shadow: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
   --tk-ink: #10151f; --tk-paper: #fffdf7; }
 .tk * { box-sizing: border-box; }
