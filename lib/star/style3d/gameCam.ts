@@ -316,7 +316,7 @@ function cost(s: CamSpec, ch: CamChance, yaw0: number, mates: ReturnType<typeof 
       off += Math.max(0, Math.abs(t.nx) - 0.94) + Math.max(0, Math.abs(f.nx) - 0.94) + Math.max(0, 0.03 - t.fr) * 6;
       bar += t.fr / 2; lo = Math.min(lo, t.nx); hi = Math.max(hi, t.nx);
     }
-    if (off > 0) k += near * (3 + off * 10);
+    if (off > 0) k += near * (3 + off * 10) * (isAir(ch.kind) ? 5 : 1);
     k += near * band(bar, P.bar[0], P.bar[1], 0.035) * 1.2;
     k += near * band((hi - lo) / 2, 0.27, 0.72, 0.08) * 0.6;
     // a wide screen has room for everybody without turning: a shot looks at the goal, not past it
@@ -330,7 +330,7 @@ function cost(s: CamSpec, ch: CamChance, yaw0: number, mates: ReturnType<typeof 
   }
   // no wall of crowd
   const ground = ch.ground ?? STADIUM_GROUND;
-  k += band(standShare(c, W, H, ground), 0, ground.backMax, 0.035) * (isAir(ch.kind) ? 3.2 : 1.6);
+  k += band(standShare(c, W, H, ground), 0, ground.backMax, 0.035) * (isAir(ch.kind) ? 9 : 1.6);
   // the men you can pass to
   for (const m of mates) {
     const g = manOnGlass(c, W, H, m);
@@ -589,12 +589,14 @@ export const RUN_CAM = {
 export const AIR = {
   /** The chance's own view has the ball in it from this long before it reaches you (s). */
   lateS: 0.24,
+  /** In a build-up the camera goes to the man who will cross it this long before he does (s); without one there is AIR_LAB_PRE_S (CanvasMatch). */
+  beforeS: 0.7,
   /** From the crosser to you: done by this share of the cross. */
   inBy: 0.7,
   /** The furthest back it stands for the ball: you, share of the height. */
   minShare: 0.075,
   /** The crosser stands this far towards his own side of the picture as he strikes it, so it already looks in at the box. */
-  openNx: 0.45,
+  openNx: 0.45, openElev: 37, openFr: 0.56,
   /** How closely the camera keeps to that way in (s). */
   s: 0.13,
   /** Out of the build-up's own view it starts this softly (s), for this long (s). */
@@ -831,7 +833,7 @@ export class GameDirector {
       share = lo;
     }
     const open = this.leadSpec(i, { ...b, x: a.from.x, y: a.from.y });
-    open.x = a.from.x; open.y = Math.max(2, a.from.y); open.nx = clamp((a.from.x - a.spot.x) / 12, -1, 1) * AIR.openNx;
+    open.x = a.from.x; open.y = Math.max(2, a.from.y); open.elevDeg = AIR.openElev; open.fr = AIR.openFr; open.nx = clamp((a.from.x - a.spot.x) / 12, -1, 1) * AIR.openNx;
     return mixSpec(open, { ...end, share }, smooth(a.t / (AIR.inBy * a.D)));
   }
   /** A shot: after it, behind and above, stopping short of the goal line, the goal growing across the picture. */

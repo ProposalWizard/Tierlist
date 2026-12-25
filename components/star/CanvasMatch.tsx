@@ -6623,7 +6623,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       // the run now: you, the men in front, and the skill move the 3D is showing (test bots flick by it)
       run: () => {
         const r = tdRef.current;
-        return r ? { x: r.x, y: r.y, ready: tdReadyRef.current, rate: r.timeScale, men: r.defenders.map((d) => ({ x: d.x, y: d.y, phase: d.phase, side: d.commitSide })), skill: tdSkillRef.current } : null;
+        return r ? { x: r.x, y: r.y, ready: tdReadyRef.current, rate: r.timeScale, men: r.defenders.map((d) => ({ x: d.x, y: d.y, phase: d.phase, side: d.commitSide })), skill: tdSkillRef.current, state: r.phase, stick: !!r.stick, busy: r.feint?.kind ?? (r.burst ? "burst" : r.knockOn ? "knock" : null), moves: mechOpen("skillMoves") } : null;
       },
       // a flick now, shown as this move (pictures of one skill move: lib/star/skillMoves.ts)
       flick: (dir: 1 | -1, id: string) => {
@@ -6745,13 +6745,16 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     viewportRef.current = v;
     if (!lead) baseViewportRef.current = v;
   };
-  /** The cross to you, for a 3D camera (engineFrame.ts `air`): read only. */
+  /** The cross to you, for a 3D camera (engineFrame.ts `air`): read only. In a build-up it is told AIR.beforeS before the cross is struck, so the crosser is in the picture as he hits it. */
   const airFrameOf = (sc: Scenario) => {
-    const lab = phaseRef.current === "aim" && !ballRef.current ? airLabNow(sc) : null, lead = leadRef.current, L = airLabRef.current;
-    if (!lab || (!lead && L?.sc !== sc)) return null;
-    const at = (t: number) => (lead ? lead.lead.ballAt(lead.lead.durS - lab.D + t) : L!.path.at(t));
-    const spot = lead ? lead.ball : sc.ball, a = at(0), late = at(Math.max(0, lab.D - AIR.lateS));
-    return { t: lab.t, D: lab.D, spot: { x: spot.x, y: spot.y }, from: { x: a.x, y: a.y }, late: { x: late.x, y: late.y, z: late.z } };
+    if (phaseRef.current !== "aim" || ballRef.current || airModeNow(sc) === "screen") return null;
+    const lead = leadRef.current, L = airLabRef.current;
+    if (lead ? lead.lead.offside : L?.sc !== sc || L.done) return null;
+    const c = lead ? airCrossClock(lead.lead) : null, t = c ? lead!.t - c.t0 : L!.t, D = c ? c.D : L!.path.durS;
+    if (t < -AIR.beforeS) return null;
+    const at = (u: number) => (c ? lead!.lead.ballAt(c.t0 + u) : L!.path.at(u));
+    const spot = lead ? lead.ball : sc.ball, a = at(0), late = at(Math.max(0, D - AIR.lateS));
+    return { t, D, spot: { x: spot.x, y: spot.y }, from: { x: a.x, y: a.y }, late: { x: late.x, y: late.y, z: late.z } };
   };
   /** Where a header's cross is drawn right now while you aim (headerBeat.ts): null for any other chance. */
   const crossBallNow = (sc: Scenario): { x: number; y: number; z: number } | null => {

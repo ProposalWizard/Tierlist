@@ -247,6 +247,14 @@ for (const [screen, W, H, W2] of [["phone", 372, 704, 372], ["computer", 1440, 8
   airStats.push(`${screen}: goal and spot on for the last ${pc(both)} at least, fastest ${fast.toFixed(0)} m/s`);
 }
 
+// headers from right in front of goal are the tightest picture on a phone: many more of them
+{
+  let cut = 0, crowd = 0;
+  const many = cleanServed("header", 80);
+  for (const c0 of many) { const ch = camChanceOf(c0), j = judge(camFromSpec(solveGameCam(ch), ch.W, ch.H), ch); if (!j.goal) cut++; if (j.stand > 0.245) crowd++; }
+  ok(cut === 0 && crowd === 0, `of ${many.length} headers on a phone the goal is cut off in ${cut}, too much crowd in ${crowd}`);
+}
+
 // ── your dribble run: low and close behind you, whatever your feet are doing ──
 /** Where he is drawn against the match's own spot for him after a flick, every 0.1 s: metres behind it, metres short of it sideways (measured off the real clips: the quickest move, the one that loses most, the longest). */
 const TRAILS: [string, number[], number[]][] = [
