@@ -72,6 +72,8 @@ export interface ClubState {
 /** What is under a finger. x and y are squares and can be off the map; id is the building you see there, roof included. */
 export interface Hit { x: number; y: number; fx: number; fy: number; id: string | null }
 export interface CameraPose { /** the square in the middle of the screen */ x: number; y: number; /** 0 = the whole open land fits, 1 = one man with a pie */ zoom: number }
+/** The most people and footballs an attack can draw. */
+export const RAID_MOST = { men: 64, balls: 64 };
 /** An attack at one moment. Squares with fractions, as in project(); `up` is in world units. */
 export interface RaidPicture {
   /** up to 60. face: radians, 0 = +x, turning towards +y. off = beaten, walks away. hp 0 to 1: a small bar only when under 1 */

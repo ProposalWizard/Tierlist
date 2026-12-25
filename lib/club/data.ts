@@ -143,8 +143,8 @@ export const REGROW = { every: 8 * H, most: 10 };
 
 export interface PlayerDef { name: string; about: string; size: number; cost: number; secs: number; level: number }
 export const PLAYERS: Record<PlayerId, PlayerDef> = {
-  sunday: { name: "Sunday Leaguer", about: "Cheap, keen, kicks whatever is nearest.", size: 1, cost: 25, secs: 12, level: 1 },
-  winger: { name: "Winger", about: "Quick. Goes for the cash.", size: 1, cost: 60, secs: 25, level: 2 },
+  sunday: { name: "Sunday Leaguer", about: "Cheap, keen, and brings four mates.", size: 1, cost: 25, secs: 12, level: 1 },
+  winger: { name: "Winger", about: "Quick, and never without his two mates. Goes for the cash.", size: 1, cost: 60, secs: 25, level: 2 },
   centrehalf: { name: "Big Centre-Half", about: "Goes in first and takes the knocks.", size: 4, cost: 320, secs: 90, level: 3 },
 };
 export const PLAYER_IDS = Object.keys(PLAYERS) as PlayerId[];
@@ -166,6 +166,8 @@ export const KICKS: Record<PlayerId, KickDef> = {
   /** Trudges at the defences, stands right up against them and leathers it. */
   centrehalf: { hp: 420, speed: 1.9, range: 1.2, every: 16, hurt: 26, pace: 1.3, high: 0.2, wants: ["cannon", "sprinkler"], more: 1.6, how: "Cannons first" },
 };
+/** How many come along when you sign one. They count as one in the rules and in the changing rooms. */
+export const MATES: Record<PlayerId, number> = { sunday: 5, winger: 3, centrehalf: 1 };
 /** What it takes to shut each building at level 1. */
 export const SHUTS: Record<BuildingId, number> = { stadium: 420, turnstiles: 110, pies: 110, shop: 170, tickets: 120, scout: 110, academy: 190, vault: 180, training: 150, changing: 130, cannon: 150, sprinkler: 120, hut: 80, statue: 90 };
 /** What hits back. Range in squares from the middle, `every` in tenths of a second. */

@@ -13,11 +13,11 @@ export type Squad = Record<PlayerId, number>;
 /** [step, who, x, y]: x and y in tenths of a square, so a log is all whole numbers. */
 export type Send = [step: number, player: PlayerId, x: number, y: number];
 export interface Man { id: number; kind: PlayerId; x: number; y: number; /** last step, to draw between */ px: number; py: number; fx: number; fy: number; hp: number; at: Stand | null; path: number[]; wait: number; kick: number; wet: boolean; off: boolean }
-export interface Ball { x: number; y: number; fx: number; fy: number; n: number; of: number; high: number; hurt: number; man: Man | null; stand: Stand | null }
+export interface Ball { x: number; y: number; fx: number; fy: number; n: number; of: number; high: number; hurt: number; /** who kicked it */ by: Man | null; man: Man | null; stand: Stand | null }
 export type Noise = { what: "kick" | "shot" } | { what: "thump" | "shut"; id: number } | { what: "off"; id: number };
 export interface Fight {
   ground: Ground; bench: Squad; step: number; men: Man[]; balls: Ball[]; left: Map<number, number>; full: Map<number, number>; cool: Map<number, number>; soak: number[];
-  solid: Uint8Array; edge: [number, number, number, number]; sent: Squad; log: Send[]; noise: Noise[]; over: boolean;
+  solid: Uint8Array; /** what each kind of man starts with */ fit: Squad; edge: [number, number, number, number]; sent: Squad; log: Send[]; noise: Noise[]; over: boolean;
 }
 
 const rect = (b: Stand) => ({ x0: b.x, y0: b.y, x1: b.x + FOOT[b.type][0], y1: b.y + FOOT[b.type][1] });
@@ -33,7 +33,7 @@ export function begin(ground: Ground, squad: Squad): Fight {
   const solid = new Uint8Array(LAND * LAND), left = new Map<number, number>(), full = new Map<number, number>(); let x0 = LAND, y0 = LAND, x1 = 0, y1 = 0;
   for (const b of ground.buildings) { const r = rect(b), n = toughness(b); left.set(b.id, n); full.set(b.id, n); for (let y = r.y0; y < r.y1; y++) for (let x = r.x0; x < r.x1; x++) solid[y * LAND + x] = 1; x0 = Math.min(x0, r.x0); y0 = Math.min(y0, r.y0); x1 = Math.max(x1, r.x1); y1 = Math.max(y1, r.y1); }
   const none = () => Object.fromEntries(PLAYER_IDS.map((p) => [p, 0])) as Squad;
-  return { ground, bench: { ...squad }, step: 0, men: [], balls: [], left, full, cool: new Map(), soak: [], solid, edge: [x0 - 2, y0 - 2, x1 + 2, y1 + 2], sent: none(), log: [], noise: [], over: false };
+  return { ground, bench: { ...squad }, step: 0, men: [], balls: [], left, full, cool: new Map(), soak: [], solid, fit: Object.fromEntries(PLAYER_IDS.map((p) => [p, KICKS[p].hp])) as Squad, edge: [x0 - 2, y0 - 2, x1 + 2, y1 + 2], sent: none(), log: [], noise: [], over: false };
 }
 export type NoSend = "over" | "none" | "line" | "crowd";
 export function whyNotSend(f: Fight, p: PlayerId, x: number, y: number): NoSend | null {
@@ -82,7 +82,7 @@ export function tick(f: Fight) {
     if (g.slows) { let any = false; for (const m of up) if (far(m.x - c.x, m.y - c.y) <= g.range) { any = m.wet = true; m.hp -= g.hurt * more * 0.1; } if (any) f.soak.push(b.id); continue; }
     const wait = f.cool.get(b.id) ?? 0; if (wait > 0) { f.cool.set(b.id, wait - 1); continue; }
     let aim: Man | null = null, d = g.range; for (const m of up) { const k = far(m.x - c.x, m.y - c.y); if (k <= d && m.hp > 0) { d = k; aim = m; } } if (!aim) continue;
-    const of = Math.max(2, Math.round(d / 1.3)); f.balls.push({ x: c.x, y: c.y, fx: c.x, fy: c.y, n: 0, of, high: 1.2 + d * 0.12, hurt: g.hurt * more, man: aim, stand: null }); f.cool.set(b.id, g.every); f.noise.push({ what: "shot" });
+    const of = Math.max(2, Math.round(d / 1.3)); f.balls.push({ x: c.x, y: c.y, fx: c.x, fy: c.y, n: 0, of, high: 1.2 + d * 0.12, hurt: g.hurt * more, by: null, man: aim, stand: null }); f.cool.set(b.id, g.every); f.noise.push({ what: "shot" });
   }
   for (const m of f.men) {
     if (m.off) { const c = LAND / 2, dx = m.x - c, dy = m.y - c, d = far(dx, dy) || 1; m.fx = dx / d; m.fy = dy / d; m.x += m.fx * 0.13; m.y += m.fy * 0.13; continue; } // beaten: walks off, straight home
@@ -91,7 +91,7 @@ export function tick(f: Fight) {
     const c = middle(m.at), near = reach(m.at, m.x, m.y);
     if (near <= k.range && m.path.length < 2) {
       const r = rect(m.at), tx = Math.min(r.x1 - 0.4, Math.max(r.x0 + 0.4, m.x)), ty = Math.min(r.y1 - 0.4, Math.max(r.y0 + 0.4, m.y)), d = far(c.x - m.x, c.y - m.y) || 1; m.fx = (c.x - m.x) / d; m.fy = (c.y - m.y) / d;
-      if (m.wait <= 0) { m.wait = k.every; m.kick = 4; f.balls.push({ x: m.x, y: m.y, fx: m.x, fy: m.y, n: 0, of: Math.max(2, Math.round(near / k.pace) + 1), high: k.high, hurt: k.hurt * (k.wants?.includes(m.at.type) ? k.more : 1), man: null, stand: m.at }); m.path = [-1 - Math.round(tx * 10) - Math.round(ty * 10) * 1000]; f.noise.push({ what: "kick" }); }
+      if (m.wait <= 0) { m.wait = k.every; m.kick = 4; f.balls.push({ x: m.x, y: m.y, fx: m.x, fy: m.y, n: 0, of: Math.max(2, Math.round(near / k.pace) + 1), high: k.high, hurt: k.hurt * (k.wants?.includes(m.at.type) ? k.more : 1), by: m, man: null, stand: m.at }); m.path = [-1 - Math.round(tx * 10) - Math.round(ty * 10) * 1000]; f.noise.push({ what: "kick" }); }
       continue;
     }
     if (m.path.length && m.path[0] < 0) m.path = []; if (!m.path.length) { m.path = route(f, m, m.at); if (!m.path.length) { m.at = null; m.wait = 5; continue; } }
@@ -109,7 +109,7 @@ const spot = (b: Ball) => { const r = rect(b.stand!); return { x: Math.min(r.x1 
 /* ---------- how it stands ---------- */
 export interface Score { stars: number; half: boolean; stadium: boolean; all: boolean; shut: number; of: number; part: number; cash: number; talent: number }
 /** What each building has in it: cash in the ones that take it, talent in the ones that find it, and some of both in the stadium. */
-const carries = (b: Stand, coin: Coin) => { const d = BUILDINGS[b.type]; return b.type === "stadium" ? 2 : (d.flow?.coin ?? d.batch?.coin ?? d.store?.coin) === coin ? 1 : 0; };
+export const carries = (b: Stand, coin: Coin) => { const d = BUILDINGS[b.type]; return b.type === "stadium" ? 2 : (d.flow?.coin ?? d.batch?.coin ?? d.store?.coin) === coin ? 1 : 0; };
 export function score(f: Fight): Score {
   const all = f.ground.buildings, shut = all.filter((b) => !standing(f, b)).length, of = all.length, half = shut * 2 >= of, stadium = all.some((b) => b.type === "stadium" && !standing(f, b)), every = shut === of;
   const got = (coin: Coin) => { let a = 0, n = 0; for (const b of all) { const k = carries(b, coin); n += k; a += k * (1 - f.left.get(b.id)! / f.full.get(b.id)!); } return n ? Math.floor((f.ground[coin] * a) / n + 1e-6) : 0; };

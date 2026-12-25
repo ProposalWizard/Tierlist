@@ -6,11 +6,12 @@ import { BUILDING_IDS, BUILDINGS, FOOT, LAND, PLAYER_IDS, type BuildingId, type 
 import { gameTime, pack, unpack } from "../../lib/club/clock";
 import { lesson, type Lesson } from "../../lib/club/lessons";
 import { FOES, openOf } from "../../lib/club/foes";
-import { score, type Score } from "../../lib/club/raid";
+import { carries, score, type Score } from "../../lib/club/raid";
 import { act, advance, boostAt, buildersOf, byId, clashes, nextTime, openLand, spotFor, stadiumLevel, waiting, whyNotPlace, type Action, type Building, type Club, type Happening, type No, type Trip } from "../../lib/club/rules";
 import { asset } from "./asset";
 import { Away as AwayDay } from "./trip";
 import { lookOf } from "./view/set";
+import { RAID_MOST as MOST } from "../../lib/club/view-api";
 import type { ClubState, ClubView, CreateClubView, Quality, Thing } from "../../lib/club/view-api";
 import { Sound } from "./sound";
 
@@ -18,7 +19,7 @@ const KEY = "club-builder:v1", KIT: [string, string] = ["#d3222a", "#ffffff"];
 export interface Placing { type: BuildingId; x: number; y: number; of: number | null; ok: boolean; more: number }
 export interface Away { ms: number; done: Happening[]; cash: number; talent: number }
 export interface Shot {
-  club: Club; t: number; up: boolean; /** the picture would not load */ broke?: boolean; sel: number | null; sheet: null | "build" | "goals" | "attack"; /** an away day: looking round, playing, and what it brought */ trip: { foe: number; phase: "look" | "play" | "end"; pick: PlayerId; bench: Record<PlayerId, number>; score: Score; left: number; fast: boolean; got: Trip | null } | null; placing: Placing | null;
+  club: Club; t: number; up: boolean; /** the picture would not load */ broke?: boolean; sel: number | null; sheet: null | "build" | "goals" | "attack"; /** an away day: looking round, playing, and what it brought */ trip: { foe: number; phase: "look" | "play" | "end"; pick: PlayerId; bench: Record<PlayerId, number>; score: Score; left: number; fast: boolean; got: Trip | null } | null; /** a star has just lit */ lit: { which: number; n: number } | null; placing: Placing | null;
   toast: { text: string; n: number } | null; away: Away | null; party: { level: number; n: number } | null; muted: boolean; lesson: Lesson | null; wobble: number;
 }
 export const SAY: Record<No, string> = { money: "Not enough yet", tickets: "Not enough gold tickets", builders: "All your builders are busy", limit: "That is all you can have", stadium: "Needs a bigger stadium", space: "It doesn't fit there", busy: "Not finished yet", empty: "Nothing to collect yet", full: "No room for more", room: "Changing rooms are full", top: "Top level", wants: "Build more first", locked: "Not yet", done: "Already done", what: "Not now" };
@@ -42,7 +43,7 @@ export class Game {
     // A club this game could not open once (a page left open from before an update) is kept, and comes back as soon as it can be opened.
     try { const kept = localStorage.getItem(`${KEY}:broken`); if (kept && !s.broken) { const old = unpack(kept, now, 1); if (!old.broken) { localStorage.removeItem(`${KEY}:broken`); if (old.club.buildings.length > s.club.buildings.length) s = old; } } } catch { /* fine */ }
     this.club = s.club; this.wall = s.wall; this.sound = new Sound(muted);
-    this.shot = { club: s.club, t: s.club.t, up: false, sel: null, sheet: null, placing: null, toast: null, away: null, party: null, muted, trip: null, lesson: null, wobble: 0 };
+    this.shot = { club: s.club, t: s.club.t, up: false, sel: null, sheet: null, placing: null, toast: null, away: null, party: null, muted, trip: null, lit: null, lesson: null, wobble: 0 };
     if (!s.fresh) this.comeBack();
   }
   subscribe = (f: () => void) => { this.listeners.add(f); return () => { this.listeners.delete(f); }; };
@@ -99,31 +100,48 @@ export class Game {
   visit(foe: number) {
     if (!PLAYER_IDS.some((p) => this.club.players[p] > 0)) { this.no(this.club.resting.length ? "They are all resting" : "Sign some players first"); return; }
     this.sound.play("tap", 0.5); this.pick(null); this.drop(); this.home = this.view!.camera.get(); this.save();
-    this.day = new AwayDay(foe, this.club.players, KIT, (n) => {
-      if (n.what === "kick") this.sound.play("thump", 0.16, 1.1); else if (n.what === "shot") this.sound.play("thump", 0.3, 0.6); else if (n.what === "thump") this.view?.hit(String(n.id));
-      else if (n.what === "shut") { this.sound.play("cheer", 0.32); buzz(14); }
-    }, () => { this.sound.play("up", 0.45); buzz(25); });
-    this.show(); const [x0, y0, x1, y1] = this.day.f.edge; this.view!.camera.set({ x: (x0 + x1) / 2 + 0.6, y: (y0 + y1) / 2 + 0.6, zoom: 0.15 }); this.view!.raid(this.day.picture()); this.trip("look");
+    const bigger = FOES[foe].ground.buildings, take = new Map<number, Coin | "both" | null>(bigger.map((b) => [b.id, b.type === "stadium" ? "both" : carries(b, "cash") ? "cash" : carries(b, "talent") ? "talent" : null]));
+    this.day = new AwayDay(foe, this.club.players, KIT, MOST, (n) => {
+      if (n.what === "kick") this.sound.play("thump", 0.2, 1 + Math.random() * 0.25); else if (n.what === "shot") this.sound.play("thump", 0.34, 0.55);
+      else if (n.what === "thump") { this.view?.hit(String(n.id)); this.sound.play("thump", 0.42, 0.7 + Math.random() * 0.15); this.spill(n.id, take.get(n.id) ?? null, 420); }
+      else if (n.what === "shut") this.shutDown(n.id, take.get(n.id) ?? null);
+    }, (s, had) => { this.sound.play("up", 0.55); this.sound.play("cheer", 0.4); buzz(35); this.tell({ lit: { which: ([s.half, s.stadium, s.all] as const).findIndex((w, i) => w && !this.wonBefore[i]), n: ++this.n } }); this.wonBefore = [s.half, s.stadium, s.all]; void had; });
+    this.wonBefore = [false, false, false]; this.mine = 0; this.show(); const [x0, y0, x1, y1] = this.day.f.edge, v = this.view!; v.raid(this.day.picture()); v.camera.set({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, zoom: 0.06 }); v.camera.set({ x: x1 - (x1 - x0) * 0.3, y: y1 - (y1 - y0) * 0.3, zoom: 0.3 }, 1500); this.trip("look");
+  }
+  private wonBefore = [false, false, false]; /** when a finger last moved the camera or sent someone on: it is yours for a while after */ private mine = 0; private spilled = new Map<number, number>();
+  /** Coins fly out of a building to what you are taking home. */
+  private spill(id: number, what: Coin | "both" | null, every: number) { if (!what || !this.view) return; const now = performance.now(); if (now - (this.spilled.get(id) ?? 0) < every) return; this.spilled.set(id, now); const o = this.canvas.getBoundingClientRect(); for (const c of what === "both" ? (["cash", "talent"] as Coin[]) : [what]) { const r = this.root.querySelector(`[data-take="${c}"]`)?.getBoundingClientRect(); this.view.collect(String(id), c, r && { x: r.left - o.left + 14, y: r.top - o.top + r.height / 2 }); } }
+  private shutDown(id: number, what: Coin | "both" | null) {
+    const d = this.day!, big = FOES[d.foe].ground.buildings.find((b) => b.id === id)!.type === "stadium"; d.slow = big ? 0.7 : 0.28; this.sound.play("thump", 0.8, 0.45); this.sound.play(big ? "crowd" : "cheer", big ? 0.6 : 0.42); buzz(big ? 60 : 22);
+    this.spilled.delete(id); this.spill(id, what, 0); const p = this.view!.project(...this.centre(id), this.view!.top(String(id))), el = document.createElement("i"); el.className = "cb-shut"; if (big) el.dataset.big = ""; el.textContent = big ? "Stadium shut" : "Shut"; const W = this.canvas.clientWidth; el.style.left = `${Math.min(W - (big ? 130 : 50), Math.max(big ? 130 : 50, p.x))}px`; el.style.top = `${Math.max(150, p.y)}px`; this.root.append(el); setTimeout(() => el.remove(), big ? 1500 : 1000);
+    this.canvas.animate?.(matchMedia("(prefers-reduced-motion: reduce)").matches ? [] : [0, 1, -0.8, 0.55, -0.3, 0].map((k) => ({ transform: `translate(${k * (big ? 9 : 4)}px, ${-k * (big ? 7 : 3)}px)` })), { duration: big ? 420 : 240 });
+  }
+  private centre(id: number): [number, number] { const b = FOES[this.day!.foe].ground.buildings.find((k) => k.id === id)!, [w, h] = FOOT[b.type]; return [b.x + w / 2, b.y + h / 2]; }
+  /** Left alone, the camera drifts to where the action is, and to the stadium at full time. */
+  private follow(dt: number) {
+    const d = this.day!, v = this.view!, now = performance.now(); if (this.shot.trip?.phase !== "play" || this.touches.size || now - this.mine < 2600) return; const m = d.middle(); if (!m) return; const at = v.camera.get(), k = 1 - Math.exp(-dt * 0.9); if (Math.hypot(m.x - at.x, m.y - at.y) < 1.2 && Math.abs(at.zoom - 0.36) < 0.03) return; v.camera.set({ x: at.x + (m.x - at.x) * k, y: at.y + (m.y - at.y) * k, zoom: at.zoom + (0.36 - at.zoom) * k * 0.6 });
   }
   private trip(phase: "look" | "play" | "end", got: Trip | null = null) { const d = this.day!; this.tell({ sheet: null, party: null, trip: { foe: d.foe, phase, pick: d.pick, bench: { ...d.f.bench }, score: score(d.f), left: Math.max(0, (1800 - d.f.step) / 10), fast: d.fast, got } }); }
   private play(dt: number) {
     const d = this.day!; if (this.pour && performance.now() - this.poured > 140) { this.poured = performance.now(); this.sendOn(this.pour); }
-    const was = Math.floor(d.f.step / 2); d.go(dt); this.view!.raid(d.picture()); if (this.shot.trip?.phase === "play" && Math.floor(d.f.step / 2) !== was) this.trip("play");
+    const was = Math.floor(d.f.step / 2); d.go(dt); this.view!.raid(d.picture()); this.follow(dt); if (this.shot.trip?.phase === "play" && Math.floor(d.f.step / 2) !== was) this.trip("play");
     if (d.f.over && !this.curtain && this.shot.trip?.phase === "play") this.curtain = window.setTimeout(() => this.whistle(), d.f.step ? 1300 : 0);
   }
   choose(p: PlayerId) { const d = this.day; if (!d) return; if (!d.f.bench[p]) { this.no("None left"); return; } d.pick = p; this.sound.play("tap", 0.4); this.trip(d.started ? "play" : "look"); }
   hurry() { const d = this.day; if (!d) return; d.fast = !d.fast; this.trip(d.started ? "play" : "look"); }
   private sendOn(p: XY) {
     const d = this.day!, h = this.view!.pick(p.x, p.y), why = d.send(h.fx, h.fy); if (why) { this.pour = null; if (why !== "over" && why !== "none") this.no(why === "line" ? "Outside the white line" : "That is enough men"); return; }
-    this.sound.play("tap", 0.35, 1.2); buzz(6); this.trip("play");
+    this.mine = performance.now(); this.sound.play("tap", 0.35, 1.2); buzz(6); this.trip("play");
   }
   /** Full time, or you have called them back. The club plays the log for itself and keeps what that says. */
   whistle() {
     const d = this.day; clearTimeout(this.curtain); this.curtain = 0; if (!d || this.shot.trip?.phase === "end") return; if (!d.started) { this.back(); return; }
     d.f.over = true; this.pour = null; const r = act(this.club, { do: "raid", foe: d.foe, log: d.f.log, end: d.f.step }, this.now()); this.set(r.club); this.store(); try { localStorage.removeItem(`${KEY}:trip`); } catch { /* fine */ }
-    if (!r.ok) { this.back(); this.no(SAY[r.why]); return; } this.sound.play(r.trip!.score.stars ? "crowd" : "thump", 0.5); this.trip("end", r.trip!);
+    if (!r.ok) { this.back(); this.no(SAY[r.why]); return; } this.trip("end", r.trip!); const st = d.f.ground.buildings.find((b) => b.type === "stadium")!, wins = [r.trip!.score.half, r.trip!.score.stadium, r.trip!.score.all]; if (!r.trip!.score.stars) this.sound.play("thump", 0.5);
+    this.view!.camera.set({ x: st.x + 9, y: st.y + 9, zoom: 0.2 }, 1600); wins.forEach((w, i) => { if (w) this.landing.push(window.setTimeout(() => { this.sound.play("thump", 0.7, 0.6); this.sound.play(i === 2 ? "crowd" : "cheer", 0.35 + i * 0.12); this.sound.play("up", 0.35, 1 + i * 0.12); buzz(30); this.view?.celebrate(String(st.id)); }, 620 + i * 620)); });
   }
-  back() { const v = this.view!; this.day = null; clearTimeout(this.curtain); this.curtain = 0; this.pour = null; v.raid(null); this.shown = ""; this.saidLesson = ""; this.tell({ trip: null }); this.comeBack(); if (this.home) v.camera.set(this.home); this.save(); }
+  private landing: number[] = [];
+  back() { this.landing.forEach((k) => clearTimeout(k)); this.landing = []; const v = this.view!; this.day = null; clearTimeout(this.curtain); this.curtain = 0; this.pour = null; v.raid(null); this.shown = ""; this.saidLesson = ""; this.tell({ trip: null, lit: null }); this.comeBack(); if (this.home) v.camera.set(this.home); this.save(); }
   /** The page may be closed half way: what has been done so far is kept, so walking out never saves your men. */
   private remember() { const d = this.day!; if (!d.started || this.shot.trip?.phase === "end") return; try { localStorage.setItem(`${KEY}:trip`, JSON.stringify({ foe: d.foe, log: d.f.log, end: d.f.step })); } catch { /* fine */ } }
   private unfinished() { let k: { foe: number; log: never; end: number } | null = null; try { k = JSON.parse(localStorage.getItem(`${KEY}:trip`) ?? "null"); localStorage.removeItem(`${KEY}:trip`); } catch { /* fine */ } if (!k) return; const r = act(this.club, { do: "raid", foe: k.foe, log: k.log, end: k.end }, this.now()); this.set(r.club); this.save(); if (r.ok) this.toast(`Back from ${FOES[k.foe].name}: ${r.trip!.score.stars} ${r.trip!.score.stars === 1 ? "star" : "stars"}`); }
@@ -236,7 +254,7 @@ export class Game {
       const two = Array.from(this.touches).slice(0, 2); if (!two.some(([id]) => id === e.pointerId)) return; const now = two.map(([, k]) => k), old = two.map(([id, k]) => (id === e.pointerId ? was : k)), far = (k: XY[]) => Math.hypot(k[0].x - k[1].x, k[0].y - k[1].y), mid = (k: XY[]) => ({ x: (k[0].x + k[1].x) / 2, y: (k[0].y + k[1].y) / 2 }), a = mid(old), b = mid(now);
       cam.pan(b.x - a.x, b.y - a.y); if (far(old) > 10) cam.zoomBy(far(now) / far(old), b.x, b.y); return;
     }
-    if (this.pour) { this.pour = p; return; } if (!this.from || this.pinched) return;
+    if (this.day) this.mine = performance.now(); if (this.pour) { this.pour = p; return; } if (!this.from || this.pinched) return;
     if (!this.moved) {
       if (Math.hypot(p.x - this.from.x, p.y - this.from.y) < 8) return; this.moved = true; clearTimeout(this.longer);
       if (!this.grab && !this.shot.placing && this.shot.sel !== null && this.from.id === this.shot.sel && byId(this.club, this.from.id)) this.lift(this.from.id); else if (!this.grab) { cam.pan(p.x - this.from.x, p.y - this.from.y); return; }
@@ -261,11 +279,11 @@ export class Game {
     if (b) { this.pick(this.shot.sel === id ? null : id); return; }
     const o = c.obstacles.find((k) => k.id === id), { from, to } = openLand(c); this.pick(o && o.x + FOOT[o.type][0] > from && o.y + FOOT[o.type][1] > from && o.x < to && o.y < to ? o.id : null);
   }
-  wheel(e: WheelEvent) { e.preventDefault(); const p = this.xy(e); this.view?.camera.set({}); this.view?.camera.zoomBy(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * (e.ctrlKey ? 0.012 : 0.004)), p.x, p.y); }
+  wheel(e: WheelEvent) { e.preventDefault(); this.mine = performance.now(); const p = this.xy(e); this.view?.camera.set({}); this.view?.camera.zoomBy(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * (e.ctrlKey ? 0.012 : 0.004)), p.x, p.y); }
   key(e: KeyboardEvent) { if (this.day) { if (e.key === "Escape") { if (this.shot.trip?.phase === "end" || !this.day.started) this.back(); } return; } if (e.key === "Escape") { if (this.shot.placing) this.drop(); else { this.tell({ sheet: null, away: null }); this.pick(null); } } if (e.key === "Enter" && this.shot.placing && !(e.target instanceof HTMLButtonElement)) this.put(); }
   fit() { this.view?.resize(); }
   dispose() { this.save(); this.gone = true; cancelAnimationFrame(this.raf); clearTimeout(this.toastOff); clearTimeout(this.partyOff); clearTimeout(this.longer); this.view?.dispose(); this.sound.dispose(); }
   /** For tests. */
-  get test() { return { rush: () => { const d = this.day; while (d && d.started && !d.f.over) d.go(0.2); }, view: this.view, club: this.club, looks: () => { const seen = new Set<string>(); return BUILDING_IDS.flatMap((kind) => BUILDINGS[kind].cost.map((_, i) => ({ kind, level: i + 1, look: lookOf(kind, i + 1) }))).filter((k) => { const n = `${k.kind}.${k.look}`; return seen.has(n) ? false : !!seen.add(n); }); }, put: (p: Partial<Club>) => { this.club = { ...this.club, ...p }; this.show(); this.tell(); this.save(); } }; }
+  get test() { return { rush: () => { const d = this.day; while (d && d.started && !d.f.over) { d.slow = 0; d.go(0.2); } }, view: this.view, club: this.club, looks: () => { const seen = new Set<string>(); return BUILDING_IDS.flatMap((kind) => BUILDINGS[kind].cost.map((_, i) => ({ kind, level: i + 1, look: lookOf(kind, i + 1) }))).filter((k) => { const n = `${k.kind}.${k.look}`; return seen.has(n) ? false : !!seen.add(n); }); }, put: (p: Partial<Club>) => { this.club = { ...this.club, ...p }; this.show(); this.tell(); this.save(); } }; }
 }
 const buzz = (ms: number) => { try { navigator.vibrate?.(ms); } catch { /* not on this phone */ } };

@@ -4,7 +4,7 @@
  * It only shows what game.ts says and passes taps on. Nothing here (or below it) may import from next/*:
  * the game also runs as a plain folder (tools/club/page.mjs).
  */
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { BUILDINGS, BUILDING_IDS, CLEAR, KICKS, PLAYERS, PLAYER_IDS, STADIUM_NAMES, STADIUM_WANTS, type BuildingId, type Coin, type Price } from "../../lib/club/data";
 import { GOALS, ready } from "../../lib/club/goals";
 import { boostOf, buildersOf, openFoes, pot, byId, countOf, holds, hourly, limitOf, priceOf, squadRoom, squadSize, standing, stadiumLevel, ticketsFor, waiting, whyNotClear, whyNotPlace, whyNotTrain, whyNotUpgrade, type Building, type Club, type Happening, type No } from "../../lib/club/rules";
@@ -173,19 +173,23 @@ function Attack({ g, s }: { g: Game; s: Shot }) {
 function AwayDay({ g, s }: { g: Game; s: Shot }) {
   const d = s.trip!, f = FOES[d.foe], w = d.score, won = [w.half, w.stadium, w.all], [sure, setSure] = useState(false), left = Math.ceil(d.left); if (d.phase === "end") return <FullTime g={g} s={s} />;
   return <>
-    <header className="cb-day"><div><button onClick={() => (d.phase === "look" || sure ? g.whistle() : setSure(true))}>{d.phase === "look" ? "Leave" : sure ? "Sure?" : "End"}</button><b>{f.name}</b><span><Coins.cash s={18} />{num(pot(s.club, d.foe, w.cash))}</span><span><Coins.talent s={18} />{num(pot(s.club, d.foe, w.talent))}</span><time data-low={left <= 30 || undefined}>{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</time></div>
+    <header className="cb-day"><div><button onClick={() => (d.phase === "look" || sure ? g.whistle() : setSure(true))}>{d.phase === "look" ? "Leave" : sure ? "Sure?" : "End"}</button><b>{f.name}</b><time data-low={left <= 30 || undefined}>{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</time></div>
       <ul>{RULES.map((r, i) => <li key={r} data-won={won[i] || undefined}><Star s={19} on={won[i]} />{r}{i !== 1 && !won[i] && <i style={{ transform: `scaleX(${Math.min(1, i ? w.part : w.part * 2)})` }} />}</li>)}</ul></header>
+    <div className="cb-take"><span data-take="cash"><Coins.cash s={24} /><Count n={pot(s.club, d.foe, w.cash)} /></span><span data-take="talent"><Coins.talent s={24} /><Count n={pot(s.club, d.foe, w.talent)} /></span></div>
+    {s.lit && s.lit.which >= 0 && <div className="cb-lit" key={s.lit.n} data-which={s.lit.which} aria-live="polite"><Star s={150} /><b>{RULES[s.lit.which]}</b></div>}
     <nav className="cb-bench">{PLAYER_IDS.map((p) => <button key={p} data-on={d.pick === p && d.bench[p] > 0 || undefined} data-off={!d.bench[p] || undefined} onClick={() => g.choose(p)}><b>{PLAYERS[p].name}</b><small>{KICKS[p].how}</small><u>{d.bench[p]}</u></button>)}<button className="cb-fast" aria-pressed={d.fast} data-on={d.fast || undefined} onClick={() => g.hurry()} aria-label="Twice as fast"><b>2x</b></button></nav>
   </>;
 }
 function FullTime({ g, s }: { g: Game; s: Shot }) {
   const d = s.trip!, k = d.got!, w = k.score, won = [w.half, w.stadium, w.all], opens = (s.club.stars[d.foe] ?? 0) > 0 && k.best === w.stars && k.tickets === w.stars && w.stars > 0 ? FOES[d.foe + 1] : undefined;
-  return <div className="cb-away cb-full" role="dialog" aria-label="Full time"><p>{FOES[d.foe].name}</p><h2>{w.stars === 3 ? "Shut the lot" : w.stars ? "Good day out" : "Not today"}</h2>
-    <ul>{RULES.map((r, i) => <li key={r} data-won={won[i] || undefined} style={{ animationDelay: `${i * 0.22}s` }}><Star s={62} on={won[i]} /><b>{r}</b></li>)}</ul>
-    <div className="cb-haul">{k.cash > 0 && <span><Coins.cash s={30} />{num(k.cash)}</span>}{k.talent > 0 && <span><Coins.talent s={30} />{num(k.talent)}</span>}{k.tickets > 0 && <span><Coins.tickets s={30} />{k.tickets}</span>}</div>
-    {(k.cash < pot(s.club, d.foe, w.cash) && w.cash > 0 && s.club.cash >= holds(s.club, "cash")) && <p>Your ticket office is full</p>}{opens && <p>Next: {opens.name}</p>}
-    <button className="cb-go" onClick={() => g.back()}>Home</button></div>;
+  return <div className="cb-full" role="dialog" aria-label="Full time">
+    <header><small>{FOES[d.foe].name}</small><h2>{w.stars === 3 ? "Shut the lot" : w.stars ? "Good day out" : "Not today"}</h2></header>
+    <ul>{RULES.map((r, i) => <li key={r} data-won={won[i] || undefined} style={{ "--wait": `${0.4 + i * 0.62}s` } as CSSProperties}><em><Star s={i === 1 ? 104 : 84} on={false} /><i><Star s={i === 1 ? 104 : 84} /></i></em><b>{r}</b></li>)}</ul>
+    <footer><div className="cb-haul">{k.cash > 0 && <span><Coins.cash s={30} /><RunUp n={k.cash} /></span>}{k.talent > 0 && <span><Coins.talent s={30} /><RunUp n={k.talent} /></span>}{k.tickets > 0 && <span><Coins.tickets s={30} />{k.tickets}</span>}{k.cash + k.talent + k.tickets === 0 && <span>Nothing this time</span>}</div>
+    {k.cash < pot(s.club, d.foe, w.cash) && s.club.cash >= holds(s.club, "cash") ? <p>No room for more cash</p> : opens && <p>Next: {opens.name}</p>}
+    <button className="cb-go" onClick={() => g.back()}>Home</button></footer></div>;
 }
+const RunUp = ({ n }: { n: number }) => { const [v, set] = useState(0); useEffect(() => { const k = window.setTimeout(() => set(n), 500); return () => clearTimeout(k); }, [n]); return <Count n={v} />; };
 /** The stadium has gone up: the one big moment. */
 function Party({ g, level }: { g: Game; level: number }) {
   const fresh = BUILDING_IDS.filter((k) => BUILDINGS[k].limit[level - 1] > 0 && BUILDINGS[k].limit[level - 2] === 0);
