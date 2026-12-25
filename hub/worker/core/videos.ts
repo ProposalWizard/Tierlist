@@ -55,8 +55,8 @@ export const label = (v: Pick<T.Video, "code" | "title">) => `${v.code} ${v.titl
 /** A video by name, for telling a person which ones were left alone. */
 interface Named { id: string; code: string; title: string }
 const named = (v: T.Video): Named => ({ id: v.id, code: v.code, title: v.title });
-/** The first words of a page, without its headings, ticks and links. */
-const firstWords = (body: string) => body.slice(0, 900).replace(/!?\[([^\]\n]*)\]\([^)\n]*\)/g, "$1").replace(/^\s*(#{1,6}|>|[-*+]( \[[ xX]\])?|\d+[.)])\s+/gm, "").replace(/[*_~`|]+/g, "").replace(/\s+/g, " ").trim().slice(0, 180);
+/** The first words of a page, line after line, without the marks for headings, ticks and links. */
+const firstWords = (body: string) => body.slice(0, 900).replace(/!?\[([^\]\n]*)\]\([^)\n]*\)/g, "$1").split("\n").map((l) => l.replace(/^\s*(#{1,6}|>|[-*+]( \[[ xX]\])?|\d+[.)])\s+/, "").replace(/[*_~`|]+/g, "").replace(/\s+/g, " ").trim()).filter((l) => /[\p{L}\p{N}]/u.test(l)).join(" · ").slice(0, 180);
 
 /** One line of the notebook: a page, a script or a whiteboard. */
 export interface NotebookRow {
