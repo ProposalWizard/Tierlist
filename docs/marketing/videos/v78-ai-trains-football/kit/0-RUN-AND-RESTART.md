@@ -1,6 +1,6 @@
 # Run it, and start it again after a restart
 
-**One line does everything:** both teams practise, the final is played, the film is cut, drawn and mixed. Did the machine restart? Paste the same line again. It carries on from the last saved step and skips what is finished.
+**One line does everything:** both teams practise, the last chapter is picked (`1-THE-LAST-CHAPTER.md`), the final is played, the film is cut, drawn and mixed. Did the machine restart? Paste the same line again. It carries on from the last saved step and skips what is finished.
 
 ```
 cd /home/user/Tierlist/docs/marketing/videos/v78-ai-trains-football/sandbox && mkdir -p /home/user/Tierlist/.recordings/v78-ai-trains-football/real && setsid nohup nice -n 10 python3 make.py /home/user/Tierlist/.recordings/v78-ai-trains-football/real go real/claude.py real/chatgpt.py --games 50000 >> /home/user/Tierlist/.recordings/v78-ai-trains-football/real/go.log 2>&1 &

@@ -24,13 +24,19 @@ export function air(tr, T, kid = keeperOf(tr)) {
   const [a, b] = flight(tr); let best = { gap: 9 }; for (let t = a; t <= b + 1e-6; t += 1 / 120) { const f = frameAt(tr, t), k = f.men.find(m => m.id === kid); if (!k) continue; const q = [f.ball.x, f.ball.y, Math.max(BALL, f.ball.z || 0)]; if (Math.hypot(k.x - q[0], k.y - q[1]) > 4) continue; for (const [p1, p2, r, part] of bars(k, T)) { const g = segs(p1, p2, q, q).d - r - BALL; if (g < best.gap) best = { gap: g, t: t - a, part }; } } return { ...best, gap: +best.gap.toFixed(3) };
 }
 /** How many pictures the ball and he are on top of each other on the screen while it is on its way, however far apart they are in depth:
- *  he covers it, or it is drawn over him (then it looks as if it goes through him). frames: [{ t, cam }] */
+ *  he covers it, or it is drawn over him (then it looks as if it goes through him). For a third of a second after the line it only counts
+ *  when he covers it: from behind the goal the ball in the net is in front of him, and that is how it should look. frames: [{ t, cam }] */
 export function hidden(tr, frames, T, kid = keeperOf(tr)) {
-  const [a, b] = flight(tr); let n = 0; for (const fr of frames) { if (fr.t < a || fr.t > b + 1 / 30) continue; const f = frameAt(tr, fr.t), k = f.men.find(m => m.id === kid); if (k && over(k, f.ball, fr.cam, T)) n++; } return n;
+  const [a, b] = flight(tr); let n = 0; for (const fr of frames) { if (fr.t < a || fr.t > b + .34) continue; const f = frameAt(tr, fr.t), k = f.men.find(m => m.id === kid); if (k && over(k, f.ball, fr.cam, T, fr.t > b + 1 / 30)) n++; } return n;
 }
-/** Seen from this camera, is the ball on top of him or behind him? */
-export function over(k, ball, cam, T) {
-  const c = [cam.pos[0] + CX, cam.pos[2], cam.pos[1]], q = [ball.x, ball.y, Math.max(BALL, ball.z || 0)], d = sub(q, c), L = Math.hypot(...d), far = c.map((v, i) => v + d[i] / L * (L + 40)); return bars(k, T).some(([p1, p2, r]) => { const s = segs(c, far, p1, p2); return s.d < r + .04 + BALL * .9 * s.s * (L + 40) / L; });
+/** How many pictures of the half second after the line the ball in the net is right on top of him on the screen. A few are fine; if it stays
+ *  there it looks as if he has caught it */
+export function caught(tr, frames, T, kid = keeperOf(tr)) {
+  const b = flight(tr)[1]; let n = 0; for (const fr of frames) { if (fr.t <= b + 1 / 30 || fr.t > b + .5) continue; const f = frameAt(tr, fr.t), k = f.men.find(m => m.id === kid); if (k && over(k, f.ball, fr.cam, T)) n++; } return n;
+}
+/** Seen from this camera, is the ball on top of him or behind him? covered: only when it is behind him */
+export function over(k, ball, cam, T, covered = false) {
+  const c = [cam.pos[0] + CX, cam.pos[2], cam.pos[1]], q = [ball.x, ball.y, Math.max(BALL, ball.z || 0)], d = sub(q, c), L = Math.hypot(...d), far = c.map((v, i) => v + d[i] / L * (L + 40)); return bars(k, T).some(([p1, p2, r]) => { const s = segs(c, far, p1, p2); return s.d < r + .04 + BALL * .9 * s.s * (L + 40) / L && (!covered || s.s * (L + 40) < L); });
 }
 /** His dive changed: o = metres he stands further from the ball, all the way through; y = metres further out from his line; late = seconds later; low = the low dive, and he gets less height */
 export function moved(tr, { o, late, low, y = 0 }, kid = keeperOf(tr)) {

@@ -69,5 +69,9 @@ describe("the alarm", () => {
       expect(wrong(x, must)).toBeNull(); if (must === "failed") expect(x.target().error).toBe("It was more than 3 hours late, so it was not sent. Pick a new time."); else expect(Math.abs(x.w.judge.live[0]!.at - x.at - late)).toBeLessThan(MIN);
     }
   });
+  test("the next step itself is lost: the quarter-hour call puts it back, and only for what has a yes", async () => {
+    for (const place of ["instagram", "youtube", "tiktok"] as const) { const x = await scene(place, { in: 5 * HOUR }); x.s.rows("DELETE FROM jobs WHERE kind='post.step'"); await x.w.time.to(x.at + 16 * MIN); expect(wrong(x, "done")).toBeNull(); }
+    for (const words of [true, false]) { const x = await scene("instagram", { in: 50 * MIN }); if (words) await x.s.must(helper, "post.words", { targetId: x.id, words: { caption: "Other words" } }); else await x.s.must(mikey, "post.cancel", { id: x.p.id }); await x.w.time.to(x.at + HOUR); expect(x.s.rows("SELECT id FROM jobs WHERE kind='post.step'")).toEqual([]); expect(x.w.judge.live).toEqual([]); expect(x.w.judge.wrong).toEqual([]); }
+  });
   test("is lost altogether: the quarter-hour call finds the work", async () => { for (const place of ["instagram", "youtube", "tiktok"] as const) { const x = await scene(place, { in: 5 * HOUR }); x.s.alarm = null; await x.w.time.to(x.at + 16 * MIN); expect(wrong(x, "done")).toBeNull(); } });
 });

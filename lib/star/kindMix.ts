@@ -48,17 +48,18 @@ export function newKindBag(): KindBag { return { left: [] }; }
  * 5 from 18-35 m (long shot, cutback, cross), 2 in the box (a tight angle, a
  * one-on-one) — one one-on-one in 17, against one in 8 in the even mix.
  * Before the re-source the bag was 8 / 6 / 3 (an older single-player count).
- * Nothing live deals it yet: no screen passes `realMix` (chanceMaker.ts); it
- * becomes the "real" mix of Harry's D4 in the formula rebuild (piece 5f).
- * The even mix (the default) is unchanged.
+ *
+ * LIVE since Dec 2026 (card M5, Harry: headers and volleys kept in it): the
+ * unseen match hands a striker his chances in this mix (lib/star/roleMix.ts,
+ * which also has a mix of its own for wingers and for midfielders). A header
+ * and a volley are one each in 19; while they are switched off
+ * (switchedOffKinds.ts) they are simply not dealt.
  */
 export const REAL_MIX: Partial<Record<ScenarioKind, number>> = {
   midfield_pass: 4, buildup: 3, through_ball: 3,
   long_range: 2, cutback: 2, byline_cross: 1,
   tight_angle: 1, one_on_one: 1,
-  // B10 (20 Oct 2026): headers and volleys stay out of the real mix until the
-  // role tables count them (piece 5f). The even mix (the default) deals them.
-  header: 0, volley: 0,
+  header: 1, volley: 1,
 };
 
 /** One round of the real-mix bag: each kind as many times as its weight. */

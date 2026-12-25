@@ -28,6 +28,10 @@ export function useTop(whole = false) {
   return [hole, top] as const;
 }
 
+const tall = (f: () => void) => { addEventListener("resize", f); return () => removeEventListener("resize", f); };
+/** Too little height is left on the page, like on a phone lying on its side. Then the whiteboard takes the whole screen. `head`: what stands above it. */
+export function useLow(top: number | null, head = 0) { const phone = useWide(), high = useSyncExternalStore(tall, () => innerHeight); return top !== null && high - top - head - (phone ? 120 : 58) < 180; }
+
 /** Everything once, after that only what changed since. The live line says when to ask. */
 function useNews(store: Store) {
   const id = useSyncExternalStore(store.onAny, () => store.id), [since, setSince] = useState<number | undefined>(() => (store.loaded && store.at ? store.at : undefined)), q = useQ("board.get", { id: id ?? "none", ...(since === undefined ? {} : { since }) }, { on: !!id });
@@ -35,7 +39,7 @@ function useNews(store: Store) {
   return q;
 }
 
-export interface BoardProps { boardId: string | null; videoId?: string | null; /** Above the toolbar: where you are, the name. */ head?: (store: Store) => ReactNode; full?: boolean; onFull?: (on: boolean) => void; claude?: ReactNode; claudeItems?: MenuItem[]; className?: string; top: number | null }
+export interface BoardProps { boardId: string | null; videoId?: string | null; /** Above the toolbar: where you are, the name. */ head?: (store: Store) => ReactNode; full?: boolean; onFull?: (on: boolean) => void; claude?: (short: boolean) => ReactNode; claudeItems?: MenuItem[]; className?: string; top: number | null }
 export function Board({ boardId, videoId = null, head, full = false, onFull, claude, claudeItems, top }: BoardProps) {
   const space = useSpace(), me = useMe(), people = usePeople(), [, go] = useLocation(), phone = useWide(), store = useMemo(() => storeFor(space.id, me.person.id, boardId, videoId), [space.id, me.person.id, boardId, videoId]);
   const far = useRef<Host>(null!), desk = useMemo(() => new Desk(store, space.id, new Proxy({} as Host, { get: (_, k) => far.current[k as keyof Host] })), [store, space.id]), stale = useRef(0), files = useRef<HTMLInputElement>(null), [ask, setAsk] = useState<Ask | null>(null);

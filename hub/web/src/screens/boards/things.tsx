@@ -7,7 +7,7 @@ import { cx, PlatformMark, StageMark, Thumb } from "../../kit";
 import { useQ } from "../../lib/hub";
 import css from "./board.module.css";
 import { FIELD, type Desk } from "./desk";
-import { along, arrowPaths, penPath } from "./geo";
+import { arrowPaths, penPath, wordsAt, wordsWide } from "./geo";
 import type { Thing } from "./store";
 
 /** The file from this device, while (and after) it goes up. */
@@ -158,8 +158,9 @@ function PenThing({ id }: { id: string }) {
 function ArrowThing({ id }: { id: string }) {
   const desk = useDesk(), t = useThing(desk, id), el = useRef<HTMLDivElement>(null), says = useRef<HTMLDivElement>(null), { picked, writing, away } = useMark(desk, id), words = writing || !!t?.data.text, there = !!t;
   useLayoutEffect(() => {
-    const { store } = desk, draw = () => { const now = store.shown.get(id), e = el.current; if (now?.kind !== "arrow" || !e) return; const c = store.arrow(now), { line, head } = arrowPaths(c, { x: 0, y: 0 }); e.querySelectorAll("[data-line]").forEach((p) => p.setAttribute("d", line)); e.querySelector("[data-head]")!.setAttribute("d", head); if (says.current) { const m = along(c, 0.5); says.current.style.transform = `translate(${m.x}px, ${m.y}px) translate(-50%, -50%)`; } };
-    draw(); return store.on(id)(draw);
+    const { store } = desk, big = { w: 0, h: 0 }, draw = () => { const now = store.shown.get(id), e = el.current; if (now?.kind !== "arrow" || !e) return; const c = store.arrow(now), { line, head } = arrowPaths(c, { x: 0, y: 0 }); e.querySelectorAll("[data-line]").forEach((p) => p.setAttribute("d", line)); e.querySelector("[data-head]")!.setAttribute("d", head); if (says.current) { const m = wordsAt(c, big.w, big.h); says.current.style.maxWidth = `${wordsWide(c)}px`; says.current.style.transform = `translate(${m.x}px, ${m.y}px) translate(-50%, -50%)`; } };
+    draw(); const off = store.on(id)(draw), e = says.current; if (!e) return off;
+    const grown = new ResizeObserver(() => { big.w = e.offsetWidth; big.h = e.offsetHeight; draw(); }); grown.observe(e); return () => { off(); grown.disconnect(); };
   }, [desk, id, words, there]);
   if (!t) return null;
   return (

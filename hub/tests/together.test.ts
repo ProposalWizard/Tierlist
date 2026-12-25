@@ -73,6 +73,14 @@ describe("a profile brought back from its copy of last night", () => {
     const r = ready(["instagram"]), { w, v, on, get, target } = r, p = w.as(harry, "post.send", { videoId: v.id, at: w.clock.now, accounts: on(["instagram"]) }); w.in((c) => { c.t.targets.patch(target(p.id, "instagram").id, { state: "sending" }); settle(c, p.id); });
     const copy = pack(w.db); w.clock.now += 9 * HOUR; w.events.length = 0; back(r, copy); expect(get(p.id)).toMatchObject({ state: "failed" }); expect(target(p.id, "instagram").error).toMatch(/Look on the account first/); expect(w.events.filter((e) => e === "post_failed")).toHaveLength(1);
   });
+  it("into a hub that has lost everything: what may have gone out since is never sent again without somebody looking first", () => {
+    const r = ready(["instagram", "youtube"]), { w, v, a } = r, at = (hours: number, p: Platform) => w.as(harry, "post.send", { videoId: v.id, at: w.clock.now + hours * HOUR, accounts: r.on([p]), repeatOk: true }), out = at(5, "instagram"), later = at(11, "instagram"), timer = at(11, "youtube"), copy = pack(w.db);
+    // Nine hours on. The first one's time went by, the second starts forty minutes before its time, and YouTube has had the third for an hour, with a timer.
+    const n = ready([]).w; n.clock.now = w.clock.now + 9 * HOUR; n.events.length = 0; n.in((c) => { const was = beforeRestore(c.db); unpack(c.db, copy); return afterRestore(c, "2026-12-27", was); });
+    const now = (id: string) => n.as(harry, "post.get", { id }); for (const p of [out, timer]) { expect(now(p.id)).toMatchObject({ state: "failed" }); expect(now(p.id).targets[0]!.error).toMatch(/can't know whether this went out. Look on the account first/); }
+    expect(now(later.id)).toMatchObject({ state: "draft", approvedBy: null }); expect(n.events.filter((e) => e === "post_failed")).toHaveLength(2); expect(n.jobs().filter((j) => j.kind === "post.step")).toEqual([]);
+    expect(() => n.as(harry, "post.retry", { targetId: now(out.id).targets[0]!.id })).toThrow(); expect(() => n.as(harry, "post.send", { videoId: v.id, at: n.clock.now + HOUR, accounts: [{ accountId: a.instagram.id }] })).toThrow(/look there first/);
+  });
   it("from before the last change to the tables: the hub still starts afterwards", () => {
     const { w } = ready(["instagram"]), copy = pack(w.db); MIGRATIONS.push("ALTER TABLE videos ADD COLUMN later TEXT"); try { migrate(w.db); unpack(w.db, copy); expect(() => migrate(w.db)).not.toThrow(); expect(w.as(harry, "videos.list", {})).toBeTruthy(); } finally { MIGRATIONS.pop(); }
   });
