@@ -1,5 +1,14 @@
 # club -> (short name, home kit in plain words). Traditional home colours: no sponsor, badge or number is ever asked for.
 KIT={
+"Al Bidda":("Al Bidda","plain bright yellow shirt with black trim, black shorts, yellow socks"),
+"AGF":("AGF","plain white shirt with navy trim, royal blue shorts, white socks"),
+"Palm City":("Palm City","plain black shirt with white trim, black shorts, black socks"),
+"Al Ittifaq Dubai":("Al Ittifaq","plain bright yellow shirt with navy blue trim, navy blue shorts, yellow socks"),
+"Al Kharaitiyat":("Al Kharaitiyat","plain royal blue shirt with white trim, royal blue shorts, royal blue socks"),
+"Al Ittihad Tripoli":("Al Ittihad","plain red shirt with white trim, white shorts, red socks"),
+"Khor Fakkan":("Khor Fakkan","plain dark green shirt with gold trim, dark green shorts, dark green socks"),
+"Emirates Club":("Emirates Club","plain bright green shirt with white trim, white shorts, green socks"),
+"Arabian Falcons":("Arabian Falcons","turquoise and black vertical striped shirt, black shorts, black socks"),
 "Derby County":("Derby","plain white shirt with black trim, black shorts, white socks"),
 "Queens Park Rangers":("QPR","blue and white horizontal hooped shirt, white shorts, white socks"),
 "Kerala Blasters FC":("Kerala Blasters","plain bright yellow shirt with blue trim, bright yellow shorts, bright yellow socks"),

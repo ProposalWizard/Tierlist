@@ -15,3 +15,4 @@ if __name__=='__main__':
     im=cv2.imread('edit/roma22_1.png');crest(im,1712,1158,1762,1218,0);crest(im,1530,1160,1574,1198,0);cv2.imwrite('edit/roma22_3.png',im)
     im=cv2.imread('edit/psg20_1.png');crest(im,2238,1030,2310,1128,0);cv2.imwrite('edit/psg20_2.png',im)
     im=cv2.imread('edit/brazil22_3.png');crest(im,3132,1024,3246,1146,4);cv2.imwrite('edit/brazil22_4.png',im)
+    im=cv2.imread('edit/westham23_2.png');crest(im,1014,598,1096,686,0);crest(im,842,622,896,668,0);cv2.imwrite('edit/westham23_3.png',im)

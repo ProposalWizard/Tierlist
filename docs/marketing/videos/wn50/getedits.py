@@ -23,6 +23,6 @@ def one(a):
     cv2.imwrite(f'edit/{k}_{n}.jpg',lab,[1,86]);return k,j,b.shape[:2],'shift %.1f,%.1f'%tuple(med),'p90 %.1f'%np.percentile(np.abs(D-med).max(1),90),'face diff',hd
 if __name__=='__main__':
     J=json.load(open('edit/jobs.json')) if os.path.exists('edit/jobs.json') else {}
-    with P(4) as p:
+    with P(2) as p:
         for r in p.map(one,sys.argv[1:]): print(*r);J.setdefault(r[0],[]).append(r[1])
     json.dump(J,open('edit/jobs.json','w'),indent=1)

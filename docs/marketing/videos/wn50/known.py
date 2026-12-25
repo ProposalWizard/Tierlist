@@ -28,12 +28,12 @@ K={
 "leicester16":{2:"Wes Morgan",4:"Marc Albrighton",9:"Kasper Schmeichel",10:"Riyad Mahrez"},
 "united99":{0:"Peter Schmeichel",4:"Andy Cole",6:"Ronny Johnsen",8:"Jaap Stam"},
 "arsenal04":{0:"Patrick Vieira",1:"-",6:"Jens Lehmann",9:"Sol Campbell"},"liverpool05":{6:"Jerzy Dudek",8:"Steven Gerrard"},
-"barca09":{1:"Lionel Messi",9:"Víctor Valdés",10:"Carles Puyol"},
-"barca11":{0:"Lionel Messi",1:"Eric Abidal",2:"Dani Alves",4:"Javier Mascherano",5:"David Villa",7:"Andrés Iniesta",9:"Xavi",10:"Víctor Valdés"},
-"atletico14":{0:"Thibaut Courtois",1:"Mario Suárez",2:"Juanfran",5:"Gabi"},"bayern13":{1:"Manuel Neuer",7:"Philipp Lahm"},
-"juve15":{1:"Claudio Marchisio",2:"Patrice Evra",6:"Arturo Vidal",10:"Gianluigi Buffon"},
+"barca09":{0:"Yaya Touré",1:"Lionel Messi",2:"Sergio Busquets",3:"Thierry Henry",4:"Gerard Piqué",5:"Andrés Iniesta",6:"Sylvinho",7:"Xavi",8:"Samuel Eto'o",9:"Víctor Valdés",10:"Carles Puyol"},
+"barca11":{0:"Lionel Messi",1:"Eric Abidal",2:"Dani Alves",3:"Pedro",4:"Javier Mascherano",5:"David Villa",6:"Sergio Busquets",7:"Andrés Iniesta",8:"Gerard Piqué",9:"Xavi",10:"Víctor Valdés"},
+"atletico14":{0:"Thibaut Courtois",1:"Mario Suárez",2:"Juanfran",5:"Gabi"},"bayern13":{0:"David Alaba",1:"Franck Ribéry",2:"Manuel Neuer",3:"Mario Mandzukic",4:"Philipp Lahm",5:"Javi Martínez",6:"Thomas Müller",7:"Dante",8:"Arjen Robben",9:"Bastian Schweinsteiger",10:"Jérôme Boateng"},
+"juve15":{0:"Stephan Lichtsteiner",1:"Claudio Marchisio",2:"Patrice Evra",3:"Andrea Barzagli",4:"Andrea Pirlo",5:"Álvaro Morata",6:"Arturo Vidal",7:"Paul Pogba",8:"Carlos Tevez",9:"Leonardo Bonucci",10:"Gianluigi Buffon"},
 "juve17":{0:"Paulo Dybala",2:"Dani Alves",9:"Gianluigi Buffon"},"milan07":{0:"Paolo Maldini",1:"Dida",9:"Clarence Seedorf",10:"Alessandro Nesta"},
-"porto04":{1:"Vítor Baía",2:"Dmitri Alenichev",10:"Benni McCarthy"},
+"porto04":{0:"Deco",1:"Vítor Baía",2:"Dmitri Alenichev",3:"Jorge Costa",4:"Maniche",5:"Nuno Valente",6:"Carlos Alberto",7:"Ricardo Carvalho",8:"Paulo Ferreira",9:"Costinha",10:"Benni McCarthy"},
 }
 FIX={"Manuel Vitor Baia":"Vítor Baía","Paulo Jorge Costa":"Jorge Costa","de Jesus Carlos Alberto":"Carlos Alberto","Sylvinho Mendes Campos":"Sylvinho","Fabio":"Fábio da Silva","Rafael":"Rafael"}
 XI={"united99":"Peter Schmeichel,Gary Neville,Denis Irwin,Ronny Johnsen,Jaap Stam,David Beckham,Nicky Butt,Andy Cole,Ryan Giggs,Jesper Blomqvist,Dwight Yorke".split(","),
