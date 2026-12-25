@@ -6,6 +6,8 @@
  *
  *   node scripts/perf3d/opening.mjs --base=http://localhost:3129 --scene=rec-half [--net=4g|wifi|none] [--rate=1] [--draw=0]
  *
+ * --again: then the match takes the screen for 8 s and the same place is built again (a story place only).
+ * --part=people: what the processor did in that part, by function (needs a build with names or short code to read).
  * --net: a phone's line (4g = 12 Mbit/s, 60 ms away). --rate: a slower processor. --draw=0 passes over the drawing
  * itself, which this machine does without a graphics chip (a phone does not).
  */
@@ -28,7 +30,20 @@ await cdp.send("Profiler.start");
 await p.goto(base + url, { waitUntil: "commit", timeout: 90000 });
 await p.waitForFunction(() => window.__gl.firstBig !== null && performance.getEntriesByName("place:asked").length, null, { timeout: 150000, polling: 100 });
 await p.waitForTimeout(300);
-const { profile: pr } = await cdp.send("Profiler.stop");
+const one = await cdp.send("Profiler.stop"), pr = one.profile;
+let again = null;
+if (process.argv.includes("--again")) {
+  again = await p.evaluate(async () => {
+    const s = window.__story.stage, g = window.__gl, m = (x) => +(x / 1048576).toFixed(1), was = { pictures: m(g.tex), shapes: m(g.buf), shaders: g.progs, heap: m(performance.memory?.usedJSHeapSize ?? 0) };
+    s.leave(); await new Promise((r) => setTimeout(r, 8000));
+    const away = { pictures: m(g.tex), shapes: m(g.buf), shaders: g.progs, heap: m(performance.memory?.usedJSHeapSize ?? 0) };
+    performance.clearMarks(); const t = performance.now(), n = g.progs, f = performance.getEntriesByType("resource").length;
+    await s.back(); const end = performance.now();
+    return { was, away, t, end, newShaders: g.progs - n, files: performance.getEntriesByType("resource").length - f, marks: performance.getEntriesByType("mark").filter((x) => x.name.startsWith("place:")).map((x) => [x.name.slice(6), x.startTime]) };
+  });
+}
+const srcs = new Map(), wantPart = flag("part", "");
+if (wantPart) { await cdp.send("Debugger.enable"); for (const id of new Set(pr.nodes.map((n) => n.callFrame.scriptId))) if (id !== "0") srcs.set(id, (await cdp.send("Debugger.getScriptSource", { scriptId: id }).catch(() => ({ scriptSource: "" }))).scriptSource.split("\n")); }
 const got = await p.evaluate(() => ({ now: performance.now(), first: window.__gl.firstBig, marks: performance.getEntriesByType("mark").filter((m) => m.name.startsWith("place:")).map((m) => [m.name.slice(6), m.startTime]), files: performance.getEntriesByType("resource").map((r) => [r.name.split("/").slice(-1)[0].split("?")[0], r.startTime, r.responseEnd, r.encodedBodySize]) }));
 await b.close();
 // the profile's clock against the page's: both end together
@@ -39,3 +54,15 @@ let at = 0; const rows = [];
 for (const [n, t] of [...first.filter(([, t]) => t <= got.first), ["first picture", got.first]]) { const files = got.files.filter(([, , e]) => e > at && e <= t); rows.push({ part: n, s: +((t - at) / 1000).toFixed(2), working: +(work(at, t) / 1000).toFixed(2), files: files.length, KB: Math.round(files.reduce((x, f) => x + f[3], 0) / 1024) }); at = t; }
 console.table(rows); console.log("tap to first picture", (got.first / 1000).toFixed(2), "s;", got.files.length, "files", Math.round(got.files.reduce((x, f) => x + f[3], 0) / 1024), "KB");
 if (process.argv.includes("--files")) console.log(got.files.sort((a, c) => c[3] - a[3]).slice(0, 25).map((f) => `${Math.round(f[3] / 1024)} KB ${f[0]} ${Math.round(f[1])}-${Math.round(f[2])}`).join("\n"));
+if (wantPart) {
+  const k = first.findIndex(([n]) => n === wantPart), a = first[k - 1][1], z = first[k][1];
+  const node = new Map(pr.nodes.map((n) => [n.id, n])), up = new Map(); for (const n of pr.nodes) for (const c of n.children ?? []) up.set(c, n.id);
+  const key = (id) => { const c = node.get(id).callFrame; return `${c.scriptId}:${c.lineNumber}:${c.columnNumber}:${c.functionName}`; }, incl = new Map(), self = new Map();
+  for (const [t, d, id] of busy) if (t >= a && t < z) { self.set(key(id), (self.get(key(id)) ?? 0) + d); const did = new Set(); for (let x = id; x; x = up.get(x)) { const q = key(x); if (!did.has(q)) { did.add(q); incl.set(q, (incl.get(q) ?? 0) + d); } } }
+  const show = (m, n) => [...m].sort((x, y) => y[1] - x[1]).slice(0, n).map(([q, d]) => { const [sid, l, c, f] = q.split(":"); return `${Math.round(d)} ms ${f} | ${(srcs.get(sid)?.[+l] ?? "").slice(+c, +c + 130)}`; }).join("\n");
+  console.log(`\nWITH WHAT IT CALLS\n${show(incl, 34)}\n\nITSELF\n${show(self, 14)}`);
+}
+if (again) {
+  let from = again.t; const rows = []; for (const [n, t] of [...again.marks, ["first picture", again.end]]) { rows.push({ part: n, s: +((t - from) / 1000).toFixed(2) }); from = t; }
+  console.log("\nBUILT AGAIN after 8 s away:", ((again.end - again.t) / 1000).toFixed(2), "s;", again.newShaders, "shaders,", again.files, "files. In memory (MB) while on:", JSON.stringify(again.was), "while away:", JSON.stringify(again.away)); console.table(rows);
+}
