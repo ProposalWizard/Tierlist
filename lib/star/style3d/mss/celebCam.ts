@@ -2,7 +2,9 @@
  * MSS CELEBRATION CLOSE-UP (Mikey, 3 Dec 2026).
  *
  * Seen in the Mini Soccer Star clips: after a goal the camera comes in on the
- * scorer for his celebration. Here a level camera stands on the match camera's
+ * scorer for his celebration. In the 3D match since 25 Dec 2026: the match
+ * camera (../gameCam.ts) shows the ball in the net first, then this one takes
+ * over and goes with him to the corner. Here a level camera stands on the match camera's
  * side of him, so he is seen from the side the celebration
  * clips were made to be watched from (the name on the shirt faces the match
  * camera). It eases in, holds while the celebration lasts, and eases out.
@@ -35,7 +37,9 @@ export interface CelebPose {
 
 /** How far from his head the close-up stands (m). */
 export const CELEB_DISTANCE = 4.6;
-export const CELEB_IN_S = 0.5;
+/** The ball in the net is looked at for this long (s) before the camera leaves it for him. */
+export const CELEB_WAIT_S = 0.75;
+export const CELEB_IN_S = 0.65;
 export const CELEB_OUT_S = 0.5;
 export const CELEB_FOV = 38;
 /** The crowd cut: this many seconds before the celebration ends, for this long, from a camera low on the touchline. */
@@ -59,7 +63,7 @@ export class CelebCam {
       this.lastHead = i.head;
     } else if (this.t0 >= 0 && this.outAt < 0) this.outAt = i.t;
     if (this.t0 < 0 || !this.lastHead) return null;
-    let w = ease((i.t - this.t0) / CELEB_IN_S);
+    let w = ease((i.t - this.t0 - CELEB_WAIT_S) / CELEB_IN_S);
     if (this.outAt >= 0) w = Math.min(w, ease(1 - (i.t - this.outAt) / CELEB_OUT_S));
     if (this.outAt >= 0 && i.t - this.outAt >= CELEB_OUT_S) { this.reset(); return null; }
     this.lastW = w;
