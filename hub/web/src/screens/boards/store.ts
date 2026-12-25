@@ -40,6 +40,7 @@ export class Store {
   private pins = new Map<string, { at: Partial<Record<Field, number>>; set: Set<Field> }>(); private typing = new Set<string>();
   /** For words I am changing: the words the hub and I last agreed on. */ private agreed = new Map<string, string>();
   private sizes = new Map<string, { w?: number; h: number }>(); private ties = new Map<string, Set<string>>(); private glides = new Map<string, { dx: number; dy: number; t0: number }>(); private gliding = 0;
+  /** Not ready to be saved: a picture whose file is still on its way up. */ private notYet = new Set<string>();
   private past: Step[][] = []; private future: Step[][] = []; private step: Map<string, Thing | null> | null = null; private deep = 0;
   private timer: ReturnType<typeof setTimeout> | 0 = 0; private busy = false; private most = BATCH; private tries = 0; private told = { text: "", at: 0 };
   constructor(id: string | null, me: string, wire: Wire) { this.id = id; this.me = me; this.wire = wire; this.unstash(); }
@@ -56,7 +57,8 @@ export class Store {
 
   /* ------------------------------------------------ what there is */
   get size() { return this.shown.size; }
-  get dirty() { return this.mine.size > 0 || this.going.size > 0; }
+  /** Is there something the hub does not have yet? A picture still on its way up does not count: it can't be saved before it lands. */
+  get dirty() { if (this.going.size) return true; for (const id of this.mine.keys()) if (!this.notYet.has(id)) return true; return false; }
   /** The box a thing fills on the whiteboard, as measured on the screen. */
   rect(id: string): Rect | null {
     const t = this.shown.get(id); if (!t) return null; if (t.kind === "arrow") return this.arrow(t).box;
@@ -102,6 +104,14 @@ export class Store {
   private mark(id: string) { if (this.step && !this.step.has(id)) this.step.set(id, this.shown.get(id) ?? null); }
   add(t: Patch & { kind: Kind; x: number; y: number; w: number; h: number; id?: string }): string {
     const id = t.id ?? makeId(); this.mark(id); this.mine.set(id, { kind: t.kind, x: t.x, y: t.y, w: t.w, h: t.h, z: t.z ?? this.top() + 1, data: t.data ?? {} }); this.show(id); this.later(); return id;
+  }
+  /** Shows a thing that can't be saved yet. */
+  early(id: string) { this.notYet.add(id); }
+  isEarly(id: string) { return this.notYet.has(id); }
+  /** What it was waiting for is here (the file is up). It is part of how the thing was made, not a change of its own to undo. */
+  land(id: string, data: Data) {
+    this.notYet.delete(id); const fix = (t: Thing | null) => (t ? { ...t, data: { ...t.data, ...data } } : t); for (const list of [this.past, this.future]) for (const steps of list) for (const s of steps) if (s.id === id) { s.from = fix(s.from); s.to = fix(s.to); }
+    const step = this.step; if (step?.get(id)) step.set(id, fix(step.get(id)!)); this.step = null; this.set(id, { data }); this.step = step; this.later(0);
   }
   set(id: string, p: Patch) {
     if (!this.shown.has(id)) return; this.mark(id); const m = this.mine.get(id);
@@ -192,8 +202,8 @@ export class Store {
     if (this.busy || !this.dirty || this.lost || (this.waits && !this.loaded)) return; this.busy = true; let wait = PAUSE;
     try {
       this.id ??= await this.wire.open(); const id = this.id;
-      if (this.mine.size) {
-        const batch = [...this.mine].slice(0, this.most); this.sent = new Map(batch);
+      if (this.mine.size > this.notYet.size || [...this.mine.keys()].some((k) => !this.notYet.has(k))) {
+        const batch = [...this.mine].filter(([k]) => !this.notYet.has(k)).slice(0, this.most); this.sent = new Map(batch);
         const rows = await this.wire.put(id, batch.map(([k, p]) => ({ id: k, ...p, ...(typeof p.data?.text === "string" && this.base.has(k) ? { was: this.agreed.get(k) ?? "" } : {}) })));
         this.sent = null; const by = new Map(rows.map((r) => [r.id, r])); this.many(() => { for (const [k, p] of batch) { const r = by.get(k); if (r) this.confirmed(k, p, r); } }); this.most = Math.min(BATCH, this.most * 2);
       }
@@ -218,7 +228,7 @@ export class Store {
     if (this.told.text !== message || Date.now() - this.told.at > 5000) { this.told = { text: message ?? "", at: Date.now() }; this.wire.says(message || "That could not be saved."); } return 0;
   }
   /** Keeps unsent changes on the device, so closing the page without a connection loses nothing. */
-  stash(on = true) { if (!on || !this.dirty) { if (this.kept) { this.kept = false; this.wire.keep.set(null); } return; } this.kept = true; this.wire.keep.set(JSON.stringify({ at: Date.now(), mine: [...this.mine], going: [...this.going], agreed: [...this.agreed], base: [...this.mine.keys()].map((k) => [k, this.base.get(k)?.changedAt ?? 0]) })); }
+  stash(on = true) { if (!on || !this.dirty) { if (this.kept) { this.kept = false; this.wire.keep.set(null); } return; } this.kept = true; this.wire.keep.set(JSON.stringify({ at: Date.now(), mine: [...this.mine].filter(([k]) => !this.notYet.has(k)), going: [...this.going], agreed: [...this.agreed], base: [...this.mine.keys()].map((k) => [k, this.base.get(k)?.changedAt ?? 0]) })); }
   private kept = false;
   /** Changes from an earlier visit, with when the hub's side of each was last changed then. They go out once we know how things are now. */
   private waits: Map<string, number> | null = null;

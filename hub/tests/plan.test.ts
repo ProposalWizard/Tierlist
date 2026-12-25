@@ -65,10 +65,16 @@ describe("finding and the notebook", () => {
     const page = w.as(harry, "doc.save", { kind: "page", title: "January plan", body: "# January\n\n- [ ] **Quizzes** on [Mondays](https://example.com)\n![Team](hub:file/f1234)" }); w.clock.now += HOUR;
     const board = w.as(harry, "board.create", { title: "Thumbnails" }), mine = w.as(harry, "board.open", { videoId: v.id }); w.clock.now += HOUR;
     w.as(mikey, "board.put", { boardId: board.id, items: [{ kind: "note", x: 0, y: 0, data: { text: "Bigger faces" } }, { kind: "note", x: 300, y: 0, data: { text: "Less text" } }] });
-    const list = w.as(viewer, "notebook.list", {}); expect(list.map((r) => [r.type, r.title, r.start, r.things, r.by])).toEqual([["board", "Thumbnails", "Bigger faces · Less text", 2, "u_mikey"], ["page", "January plan", "January · Quizzes on Mondays · Team", 0, "u_harry"]]);
-    expect(w.as(viewer, "notebook.list", { inside: true }).map((r) => [r.type, r.video?.id ?? null]).sort()).toEqual([["board", null], ["board", v.id], ["page", null], ["script", v.id]].sort());
-    expect(w.as(viewer, "notebook.list", { q: "bigger FACES" }).map((r) => r.id)).toEqual([board.id]); expect(w.as(viewer, "notebook.list", { q: "mondays" }).map((r) => r.id)).toEqual([page.id]); expect(w.as(viewer, "notebook.list", { q: "a video", inside: true }).length).toBe(2); expect(w.as(viewer, "notebook.list", { q: "a video" })).toEqual([]);
-    w.as(harry, "doc.archive", { id: page.id, on: true }); w.as(harry, "board.archive", { id: mine.id, on: true }); expect(w.as(harry, "notebook.list", {}).map((r) => r.id)).toEqual([board.id]); expect(w.as(harry, "notebook.list", { archived: true }).map((r) => r.id)).toEqual([page.id]);
+    const all = (a = {}) => w.as(viewer, "notebook.list", a), list = all(); expect(list.rows.map((r) => [r.type, r.title, r.start, r.things, r.by])).toEqual([["board", "Thumbnails", "Bigger faces · Less text", 2, "u_mikey"], ["page", "January plan", "January · Quizzes on Mondays · Team", 0, "u_harry"]]); expect([list.inside, list.gone]).toEqual([2, 0]);
+    expect(all({ inside: true }).rows.map((r) => [r.type, r.video?.id ?? null]).sort()).toEqual([["board", null], ["board", v.id], ["page", null], ["script", v.id]].sort());
+    expect(all({ q: "bigger FACES" }).rows.map((r) => r.id)).toEqual([board.id]); expect(all({ q: "mondays" }).rows.map((r) => r.id)).toEqual([page.id]); expect(all({ q: "a video", inside: true }).rows.length).toBe(2); expect(all({ q: "a video" }).rows).toEqual([]);
+    w.as(harry, "doc.archive", { id: page.id, on: true }); w.as(harry, "board.archive", { id: mine.id, on: true }); expect(all().rows.map((r) => r.id)).toEqual([board.id]); expect(all({ archived: true }).rows.map((r) => r.id)).toEqual([page.id]); expect([all().inside, all().gone]).toEqual([1, 1]);
+  });
+  it("reads a whiteboard in the order a person would, leaves out what was taken off, and says whose Claude wrote a page", () => {
+    const { w } = plan(), b = w.as(harry, "board.create", { title: "Ideas" }), at = (x: number, y: number, text: string) => ({ kind: "note" as const, x, y, data: { text } });
+    const items = w.as(harry, "board.put", { boardId: b.id, items: [at(400, 10, "second"), at(0, 300, "third"), at(0, 0, "first"), at(0, 600, "gone")] }); w.clock.now += 1000; w.as(mikey, "board.take", { boardId: b.id, ids: [items[3]!.id] }); w.as(harry, "board.create", { title: "Empty one" });
+    w.as(claude, "doc.save", { kind: "page", title: "By a Claude", body: "Hello" }); const rows = w.as(viewer, "notebook.list", {}).rows, one = (t: string) => rows.find((r) => r.title === t)!;
+    expect(one("Ideas")).toMatchObject({ start: "first · second · third", things: 3, by: "u_mikey", label: null }); expect(one("Empty one")).toMatchObject({ start: "", things: 0, by: "u_harry" }); expect(one("By a Claude")).toMatchObject({ via: "claude", label: claude.label, by: claude.personId });
   });
   it("knows when a video went out", () => {
     const { w, yt, make } = plan(), v = make("A"), at = w.clock.now - 3 * DAY; expect(v.outAt).toBeNull(); w.upload(harry, v.id);
