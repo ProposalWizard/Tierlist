@@ -273,7 +273,7 @@
    "title": "ChatGPT vs Claude: Who Makes the Better Football Advert?",
    "len": "Under 3 minutes, no voice",
    "state": "paste",
-   "stateText": "Rules locked. Claude is making its advert now. Ready for your paste.",
+   "stateText": "Claude's advert is finished. ChatGPT's needs your paste.",
    "you": "15 min",
    "youDo": "Download our folder from Drive, open it in the Codex app, paste two messages, zip the folder and send it back.",
    "open": "Six seconds of both adverts, then each one in full, as Film A and Film B. \"Which one did ChatGPT make?\"",
@@ -531,7 +531,7 @@
    "id": "united-paste",
    "do": "Paste the Man United message into ChatGPT",
    "time": "12 min",
-   "for": "The message is ready: open the video below and tap Copy. For Sunday 27 December."
+   "for": "The message is ready: open the video below and tap Copy. Do it by Saturday midday, because the film takes hours to make. For Sunday 27 December."
   },
   {
    "id": "mbappe",
