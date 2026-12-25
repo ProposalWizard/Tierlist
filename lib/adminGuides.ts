@@ -3597,6 +3597,110 @@ export const ADMIN_GUIDES = {
     inGame: ["Nowhere yet. It is not linked from the site; players who type the address are turned away."],
     dev: "app/gaffers, components/gaffers, lib/gaffers (rules in sim.ts, stickers in cards.ts). Art and sound are made by tools/gaffers.",
   },
+  "/unsaveable": {
+    title: "Unsaveable",
+    what: "Knowitball's daily rare-answer game. The goal is a three-by-three grid: name a footballer who fits both labels of a square and you score there. The keeper knows the obvious names and saves them, and the rarer the name, the better the goal. Only the team can open it for now.",
+    buttons: [
+      {
+        group: "Front page",
+        items: [
+          ["Kick off", "Starts today's match. Everybody gets the same nine squares and the same keeper, and it changes at midnight in the UK. It says Carry on if you left half way. Once you have played today it says Play an extra match."],
+          ["The strip above it", "Today's match number, who is in goal and how many obvious names he saves. The more gloves lit, the better he is: easiest on a Monday, hardest on a Sunday."],
+          ["Extra match", "Another grid, any time. It does not count for your streak. Once you have played today, this spot says Today's answers."],
+          ["Your players", "Every player you have scored with, in the colour of the best goal he got you."],
+          ["How to play", "The four rules, drawn."],
+          ["Speaker (top right)", "Sound on or off."],
+          ["Arrow (top left)", "Back to the games page."],
+        ],
+      },
+      {
+        group: "In a match",
+        items: [
+          ["Any square", "Aims there. The two labels it needs turn white."],
+          ["Type a player", "Use the keys on screen or a real keyboard. Up to three names come up; tap one to shoot, or press Enter for the one with the yellow edge."],
+          ["Yellow bar under the clock", "The 90 minutes last three real minutes. If you are half way through a name at 90, you get a few seconds to finish it."],
+          ["×2 (top corners)", "Goals there count double. Three in a row is worth 50 more."],
+          ["Cross (top left)", "Leaves. Today's match is kept, with the time you had left."],
+        ],
+      },
+      {
+        group: "After the whistle",
+        items: [
+          ["Any square", "Opens the names you could have had, sorted from Worldies to Tap-ins, and who the keeper knew."],
+          ["Dare a mate", "Makes a link with your nine answers in it. Your mate plays the same grid, then the two are laid side by side: the rarer name takes each square."],
+          ["Share", "Your score and a grid of coloured squares, with no names in it."],
+          ["Extra match", "Straight into another grid."],
+        ],
+      },
+    ],
+    saving: ["Your scores, streak and players are saved in this browser only, after every goal. Another phone starts from scratch.", "A dare is carried by the link itself. Nothing is sent to our server."],
+    inGame: ["Nowhere yet. It is not linked from the site; players who type the address are turned away."],
+    dev: "app/unsaveable, components/unsaveable, lib/unsaveable (rules in rules.ts and game.ts). Players and grids: public/unsaveable, made by tools/unsaveable (README there). The goal, net, keeper and home picture are our own Blender renders: tools/unsaveable/look. Test: npx tsx tests/unsaveable.mts. A version that runs on its own: node tools/play-page/build.mjs unsaveable <folder>.",
+  },
+  "/read-the-game": {
+    title: "Read the Game",
+    what: "Knowitball's daily football IQ test. Five moments from real professional matches, one question each, about two minutes. Every answer is marked out of 100 and the five together make your football IQ, where 100 is an ordinary fan's day. Only the team can open it for now.",
+    buttons: [
+      {
+        group: "Front page",
+        items: [
+          ["Kick off", "Starts today's test. Everybody gets the same five moments, and they change at midnight in the UK. It says Carry on if you left half way. Once you have played today it says Play an extra test."],
+          ["Extra test", "Another five moments, any time. It does not count for your streak. Once you have played today, this spot says Today's marks."],
+          ["Your brain", "Your average football IQ, your five skills, how many tests you have played, your best day and your days in a row."],
+          ["How to play", "The five questions, each with a picture from the game, and where the data comes from."],
+          ["Speaker (top right)", "Sound on or off."],
+          ["Arrow (top left)", "Back to the games page."],
+        ],
+      },
+      {
+        group: "The five questions",
+        items: [
+          ["The ball: It's there", "The ball has been taken out of the picture. Tap where you think it is; drag to move your mark."],
+          ["The pass: Pass", "You have the ball. Tap the white shirt who should get it. The professional's own choice is worth 100; a better-looking one he did not pick can still score up to 85."],
+          ["The defender: Go there", "Drag the marked defender inside the ring to where he should be when the pass is played. Then the real move carries on, and if you are in the way you cut it out."],
+          ["The keeper: Set", "Tap where the keeper should stand for the shot, then drag him. You then see whether he saves the real shot from there."],
+          ["Lights out: Lights on", "You get three seconds to look. Then the lights go out: tap where the red shirts were. Any red counts."],
+          ["Yellow bar at the top", "The time left: 10 to 15 seconds a question."],
+          ["Next", "The next moment. After the last one it says See your football IQ."],
+          ["Cross (top left)", "Leaves. Today's marks so far are kept, and you carry on at the next question."],
+        ],
+      },
+      {
+        group: "After an answer, and at the end",
+        items: [
+          ["You, The pro, Best, Free", "Small words on the pitch: where you put him, where the real man stood, the best spot, and the man you left alone."],
+          ["Dare a mate", "Asks your name once, then makes a link with your five marks in it. Your mate takes the same test and the two are laid side by side."],
+          ["Share", "Your football IQ and five coloured squares. No answers in it."],
+          ["Extra test", "Straight into another five moments."],
+        ],
+      },
+    ],
+    saving: ["Your marks, streak and skills are saved in this browser only, after every question. Another phone starts from scratch.", "A dare is carried by the link itself. Nothing is sent to our server."],
+    inGame: ["Nowhere yet. It is not linked from the site; players who type the address are turned away."],
+    dev: "app/read-the-game, components/readTheGame, lib/readTheGame (marks and the IQ scale in marks.ts, the rounds in director.ts). The 700 questions: public/read-the-game, made by tools/read-the-game (README there). The players, the stand and the goal are our own Blender renders: tools/read-the-game/look. Test: npx tsx tests/readTheGame.mts. A version that runs on its own: node tools/play-page/build.mjs read-the-game <folder>.",
+  },
+  "/mind-the-window": {
+    title: "Mind the Window",
+    what: "A football version of paper toss. Kick a real-looking ball into things round a back garden on a golden evening: a barrel, the wheelie bin, the kitchen window. Then over the wall into the Street at dusk: a skip, a drainpipe, a moving bus you ride and kick from. 12 garden levels and the first 6 of the Street, three stars each. Eight more worlds are drawn on the map but not built yet. Only the team can open it for now.",
+    buttons: [
+      { group: "First screen", items: [["Play", "Straight into the next level you have not done."], ["Levels", "The map. Tap The Street at the top, or scroll up, to go to the next world. Every built world is open while we build."]] },
+      {
+        group: "In a level",
+        items: [
+          ["Pull back and let go", "Touch the lower part of the screen and drag down for power, sideways to aim. Slide back up to cancel. The dots show the first part of the flight."],
+          ["The three pictures on the left", "The three stars. Tap them to read what each one asks for. A star you have won is gold."],
+          ["Ball in the bottom corner", "From level 8. Drag the red dot to bend, dip or backspin the ball. Tap twice to centre it."],
+          ["Speaker", "Sound on or off."],
+          ["Round arrow", "Start the level again."],
+          ["Arrow by the name", "Back to the map."],
+        ],
+      },
+      { group: "After a level", items: [["Next", "The next level."], ["Again", "The same level, to go for the stars you missed."], ["Watch it back", "Your winning kick again, filmed from three places. Tap to stop it."]] },
+    ],
+    saving: ["Stars, the level you were on and the sound setting are saved in this browser only, straight away. Another phone starts from scratch."],
+    inGame: ["Nowhere yet. It is not linked from the site; players who type the address are turned away."],
+    dev: "app/mind-the-window, components/toss, lib/toss (ball and rules in sim.ts and stars.ts, levels in levels/garden.ts). The garden is built and lit by tools/toss (README there). Add ?flick to the address to swipe instead of pull, ?level=5 to open a level. Tests: npx tsx tests/toss/physics.mts, npx tsx tests/toss/stars.mts.",
+  },
   "/draft-dev": {
     title: "Draft (dev)",
     what: "A copy of the PL Draft game with the V2 setup screen, for trying a new look.",
