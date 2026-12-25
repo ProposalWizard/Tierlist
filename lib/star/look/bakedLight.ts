@@ -134,6 +134,10 @@ if (uBkOn > 0.5) {
   bkSky = max(bkSky, 0.55);
 #endif
   float bkSun = mix(1.0, pow(max(bk.g, 0.0), uBkShadePow), uBkShade);
+#ifdef TN_PERSON
+  // a Style A man: his match light (toon/shader.ts MATCH_LIGHT) takes the bake's own answer, "is he in the sun here"
+  tnInSun = clamp(bk.g, 0.0, 1.0);
+#endif
   reflectedLight.indirectDiffuse *= bkSky;
   reflectedLight.indirectSpecular *= mix(1.0, bkSky, 0.75);
   reflectedLight.directDiffuse *= bkSun;
