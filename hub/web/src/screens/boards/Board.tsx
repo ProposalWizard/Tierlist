@@ -28,6 +28,10 @@ export function useTop(whole = false) {
   return [hole, top] as const;
 }
 
+const tall = (f: () => void) => { addEventListener("resize", f); return () => removeEventListener("resize", f); };
+/** Too little height is left on the page, like on a phone lying on its side. Then the whiteboard takes the whole screen. `head`: what stands above it. */
+export function useLow(top: number | null, head = 0) { const phone = useWide(), high = useSyncExternalStore(tall, () => innerHeight); return top !== null && high - top - head - (phone ? 120 : 58) < 180; }
+
 /** Everything once, after that only what changed since. The live line says when to ask. */
 function useNews(store: Store) {
   const id = useSyncExternalStore(store.onAny, () => store.id), [since, setSince] = useState<number | undefined>(() => (store.loaded && store.at ? store.at : undefined)), q = useQ("board.get", { id: id ?? "none", ...(since === undefined ? {} : { since }) }, { on: !!id });
