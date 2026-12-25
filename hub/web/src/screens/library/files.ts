@@ -29,6 +29,6 @@ export async function download(links: readonly { download: string }[]) {
   for (const [i, f] of links.entries()) { if (i) await new Promise((r) => setTimeout(r, 900)); const a = document.createElement("a"); a.href = f.download; a.download = ""; document.body.append(a); a.click(); a.remove(); }
   if (links.length > 1) toast(`${links.length} files are downloading. If your browser asks, say yes to more than one.`);
 }
-/** "047 - Title - v2": the name a file should have, so it finds its own way back here. */
-export const nameFor = (v: { code: string; title: string }, n: number) => `${v.code} - ${v.title.replace(/[\\/:*?"<>|\n\r\t]+/g, " ").replace(/\s+/g, " ").trim()} - v${n}`;
+/** "047 - Title - v2": the name a file should have, so it finds its own way back here. The same words as a download gets (`fileName` in worker/core/views.ts). */
+export const nameFor = (v: { code: string; title: string }, n: number) => `${v.code} - ${v.title.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "").replace(/\s+/g, " ").trim().slice(0, 90)} - v${n}`;
 export const copyName = (v: { code: string; title: string }, n: number) => copy(nameFor(v, n), "Name copied.");

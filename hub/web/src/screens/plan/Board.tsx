@@ -28,12 +28,15 @@ export function Board({ rows, edits, details, open, unfolded, onFold, moved, sid
   // A card moved with the keyboard keeps the focus in its new column.
   useEffect(() => { if (!focus.current) return; const el = box.current?.querySelector<HTMLElement>(`[data-id="${focus.current}"] a`); if (!el) return; focus.current = null; el.focus({ preventScroll: true }); el.scrollIntoView({ block: "nearest", inline: "nearest" }); }, [rows]);
 
+  /** Brings a column into view sideways. The page itself never moves for it. */
+  const across = (stage: Stage) => { const b = box.current!, c = b.querySelector(`[data-stage="${stage}"]`)?.getBoundingClientRect(), r = b.getBoundingClientRect(); if (c) b.scrollLeft += c.left < r.left ? c.left - r.left : c.right > r.right ? c.right - r.right : 0; };
+
   /* ---- Space picks a card up, the arrows carry it, Space puts it down ---- */
   const [held, setHeld] = useState<{ id: string; to: Stage } | null>(null), [said, setSaid] = useState("");
   const keys = (e: KeyboardEvent) => {
     const id = (e.target as Element).closest<HTMLElement>("[data-id]")?.dataset.id, v = id && card(id); if (!v || !may.edit || (e.target as Element).tagName !== "A") return; const mine = held?.id === id ? held : null;
     if (e.key === " ") { e.preventDefault(); if (!mine) { setHeld({ id: v.id, to: v.stage }); setSaid(`${v.code} picked up. Left and right move it, Space puts it down, Escape leaves it.`); } else { setHeld(null); setSaid(mine.to === v.stage ? "Left where it was." : `${v.code} is in ${STAGE_NAMES[mine.to]}.`); move(v, mine.to, true); } }
-    else if (mine && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); const to = STAGES[Math.max(0, Math.min(STAGES.length - 1, STAGES.indexOf(mine.to) + (e.key === "ArrowLeft" ? -1 : 1)))]!; setHeld({ ...mine, to }); setSaid(STAGE_NAMES[to]); box.current?.querySelector(`[data-stage="${to}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest" }); }
+    else if (mine && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); const to = STAGES[Math.max(0, Math.min(STAGES.length - 1, STAGES.indexOf(mine.to) + (e.key === "ArrowLeft" ? -1 : 1)))]!; setHeld({ ...mine, to }); setSaid(STAGE_NAMES[to]); across(to); }
     else if (mine && e.key === "Escape") { e.preventDefault(); setHeld(null); setSaid("Left where it was."); }
     else if (mine && e.key === "Enter") { e.preventDefault(); setHeld(null); move(v, mine.to, true); }
   };
@@ -71,7 +74,7 @@ const BoardCard = memo(function BoardCard({ r, edit, edits, details, move, moved
       <Link href={`/video/${v.id}`} className={css.face} draggable={false} title={v.title} aria-description={edit ? "Space picks it up to move it" : undefined}><Thumb src={v.poster} title={v.title} kind={v.kind} className={css.tile} />{v.poster && <b>{v.title}</b>}</Link>
       <CodeLine v={v} />
       <span className={css.bfacts}>{r.day ? <DayWords r={r} line /> : <span>No date</span>}<Who id={v.who} bare none="" /></span>
-      {edit && <Menu end items={[{ heading: "Move to" }, ...STAGES.map((s) => ({ label: STAGE_NAMES[s], mark: <Dot stage={s} />, on: s === v.stage, onPick: () => move(v, s, true) })), "line", ...menuFor(v, handle, edits, details)]} button={(p) => <IconButton small icon={Ellipsis} label={`Move or change ${v.code}`} className={css.corner} {...p} />} />}
+      {edit && <Menu end items={[{ heading: "Move to" }, ...STAGES.map((s) => ({ label: STAGE_NAMES[s], mark: <span className={css.mdot}><Dot stage={s} /></span>, on: s === v.stage, onPick: () => move(v, s, true) })), "line", ...menuFor(v, handle, edits, details)]} button={(p) => <IconButton small icon={Ellipsis} label={`Move or change ${v.code}`} className={css.corner} {...p} />} />}
     </li>
   );
 });
