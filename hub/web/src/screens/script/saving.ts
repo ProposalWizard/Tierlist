@@ -65,16 +65,18 @@ export class Saver {
   private copy(quick = false) { clearTimeout(this.copying); this.copying = undefined; const body = this.o.text(quick); this.o.draft.set(body === this.base.body ? null : { rev: this.base.rev, base: this.base.body, body, at: this.now }); }
 
   /** Saves now. `closing`: the tab may be gone in a moment, so the copy is made first and the request is one that outlives the page. */
-  save(o: { closing?: boolean; keep?: boolean } = {}): Promise<void> {
+  save(o: { closing?: boolean; keep?: boolean; /** Even when there is nothing to save, so that the page exists. */ make?: boolean } = {}): Promise<void> {
     clearTimeout(this.wait); this.wait = undefined;
     if (o.closing && (this.dirty || this.copying)) this.copy();
     if (this.state.is === "clash") return Promise.resolve();
     if (this.sending) return this.sending.then(() => (this.state.is === "typing" ? this.save(o) : undefined));
     const body = this.o.text(); this.since = 0;
-    if (body === this.base.body && !o.keep) { this.settled(); return Promise.resolve(); }
+    if (body === this.base.body && !o.keep && !o.make) { this.settled(); return Promise.resolve(); }
     this.set({ is: "saving" });
     return (this.sending = this.go(body, !!o.closing, o.keep).finally(() => { this.sending = null; const n = this.news; this.news = null; if (n) this.arrived(n); }));
   }
+  /** The hub's name for this page. A new one is made first if need be, even with nothing written yet: a picture has to belong to a page. */
+  async ready(): Promise<string | null> { if (!this.id) await this.sending; if (!this.id) await this.save({ make: true }); return this.id; }
   private async go(body: string, closing: boolean, keep?: boolean) {
     try {
       const d = await this.o.send({ body, rev: this.base.rev, ...(keep ? { keep } : {}) }, closing); this.has(d, body); this.tries = 0;

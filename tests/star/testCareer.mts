@@ -75,6 +75,17 @@ check((await S.loadCareerFromCloud(T.TEST_SLOT)) === null, "never read from the 
 await S.clearCareerFromCloud(T.TEST_SLOT);
 check(fetched === 0, `never sent to the cloud (${fetched} calls)`);
 
+// ── signed out, opening it for the first time leaves Save 1 alone and starts its own player (card D11) ──
+store.clear();
+S.saveCareer(real, S.slotScope(S.ANON_SCOPE, 1));
+const anonBefore = store.get(`star-career-v2::${S.ANON_SCOPE}`);
+const opened = await S.reconcileCareerLoad(S.ANON_SCOPE, T.TEST_SLOT);
+check(opened.kind === "career" && opened.career === null, "signed out: the test slot opens empty, not as Save 1");
+const own = T.everythingUnlocked((opened.kind === "career" ? opened.career : null) ?? T.newTestCareer());
+check(`${own.player.firstName} ${own.player.lastName}` === "Test Career", "it is its own player, Test Career");
+check(store.get(`star-career-v2::${S.ANON_SCOPE}`) === anonBefore, "Save 1 is untouched by opening it");
+S.saveCareer(real, S.slotScope(ACC, 1));
+
 // ── the switches: OFF for real players, ON only while the test career is on screen ──
 T.setTestCareerOn(false);
 check(!driveToTrainingOn() && !gardenLevelsOn() && !transitionsOn() && !lifeInCareer(), "real career: drive, garden levels, transitions, stories all OFF");

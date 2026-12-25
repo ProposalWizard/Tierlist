@@ -38,6 +38,7 @@ check(nextPop({ dugout: "Five defeats", beat: "stats" }, true)?.pop === "dugout"
   check(nextPop({ beat: "phone", achievement: "achievements" }, true, { pop: "beat", id: "can" })?.pop === "achievement", "the next card of the same kind takes its own turn");
   check(nextPop({ help: "help", beat: "boots" }, true, up)?.pop === "help", "the ? you tapped shows at once");
 }
+check(nextPop({ match: "match", dugout: "Five defeats", beat: "boots" }, false)?.pop === "match", "a match you left half way comes before everybody");
 check(nextPop({ news: "Signed", beat: "boots", tour: "welcome" }, true)?.pop === "news", "first matches: your signing's news opens the career");
 check(nextPop({}, false) === null, "nothing waiting, nothing shows");
 

@@ -32,7 +32,7 @@ import {
   clearCareerFromCloud, ANON_SCOPE, slotScope, listSaveSlots, loadActiveSlot, saveActiveSlot,
   reconcileCareerLoad, resolveSaveClash, deferSaveClash, hasUnsyncedProgress, type SaveClash,
   syncSlotsFromCloud, cloudIsAheadOfDevice,
-  peekSlotCareer, collectRetiredIntoHall, onSaveCorrected, backupCareer, WHY_DELETED,
+  peekSlotCareer, collectRetiredIntoHall, onSaveCorrected,
 } from "@/lib/star/storage";
 import { addToHall, loadHall, syncHall, hallEntryFor, type HallEntry } from "@/lib/star/hallOfFame";
 import { hallRecordBook, freshHallRecords, hallChaseLine, amount as hallAmount } from "@/lib/star/hallRecords";
@@ -190,6 +190,9 @@ import { pressureForDivision } from "@/lib/star/pressure";
 import PostMatch, { achievementToastDelay } from "@/components/star/PostMatch";
 import { type DrawRound } from "@/components/star/CupDrawReveal";
 import { shortClub } from "@/lib/star/media/grammar";
+import { useMatchMark } from "@/lib/star/useMatchMark";
+import { keepCopyThen } from "@/lib/star/keepCopyThen";
+import MatchNotFinished from "@/components/star/MatchNotFinished";
 import { buildBracket } from "@/lib/star/playOffBracket";
 import { askConfirm } from "@/lib/star/askConfirm";
 // THE MAIN MENU (28 Nov 2026, 14:05) replaces the old title (TitleScreen.tsx, kept in git) after the opening's "Tap to start".
@@ -704,6 +707,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   useEffect(() => () => { popTurnRef.current = null; }, [phase]);
   /** The dugout news is only a banner here (no 3D): nothing waits for it. */
   const [dugoutPlain, setDugoutPlain] = useState(false);
+  /** A match was left half way (MatchNotFinished.tsx tells us; null = not looked yet). */
+  const [matchLeft, setMatchLeft] = useState<boolean | null>(null);
   const pushNews = useCallback((...n: News[]) => { if (n.length) setNewsQueue(q => [...q, ...n]); }, []);
   const [currentDilemma, setCurrentDilemma] = useState<Dilemma | null>(null);
   const [contractOfferReason, setContractOfferReason] = useState<"form" | "star" | null>(null);
@@ -1126,6 +1131,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   // Ordered by week, not by array position — a knockout round earned mid-season
   // is appended to the fixture list and would otherwise sort to the very end.
   const nextFixture = career ? nextFixtureFor(career) : null;
+  // A refresh mid-match says so on the next load (lib/star/matchMark.ts).
+  useMatchMark(phase, career, nextFixture, () => slotScope(scopeRef.current, activeSlotRef.current));
   // The matchday programme the match's loading screen shows (lib/star/loading/programme.ts).
   const programmeKey = career && nextFixture ? `${career.season}|${nextFixture.week}|${nextFixture.opponent}|${nextFixture.competition ?? ""}|${career.fixtures?.length ?? 0}` : "";
   useEffect(() => {
@@ -1527,9 +1534,10 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
 
   const handleTrainingComplete = useCallback((stars: number) => {
     if (!career || !trainingSkill || trainingLevel === null) return;
-    // Stars, not XP (Mikey, 25 Sep 2026): each NEW star on a level is two
-    // thirds of a point, age makes no difference, and a pass also wins back
-    // points lost to decay or age — see lib/star/trainingLevels.ts.
+    // Stars, not XP (Mikey, 25 Sep 2026): each NEW star on a level is worth
+    // two thirds of a point at the start and less the better you get, age
+    // makes no difference, and a pass also wins back points lost to decay or
+    // age — see lib/star/trainingLevels.ts.
     const banked = applyLevelResult(career, trainingSkill, trainingLevel, stars).career;
     // The story's training day: each drill once, no energy, no session.
     // The story's two drills cost energy and sessions like any other (Mikey,
@@ -2589,7 +2597,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     });
   }, [career]);
 
-  // Dev: open every training level (one star on each) so any of the 30 can
+  // Dev: open every training level (one star on each) so any of the 90 can
   // be played without climbing to it. Keeps any better stars already won.
   const handleUnlockTraining = useCallback(() => {
     if (!career) return;
@@ -3053,7 +3061,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     keepRetiredThen(slot, () => {
       // Kept as a backup first (Settings → Saves → Backups), never just lost.
       const gone = slot === activeSlotRef.current && career ? career : peekSlotCareer(scopeRef.current, slot);
-      if (gone) backupCareer(scopeRef.current, slot, gone, WHY_DELETED);
+      keepCopyThen(scopeRef.current, slot, gone, () => {
       clearCareer(slotScope(scopeRef.current, slot));
       clearCareerFromCloud(slot);
       if (slot === activeSlotRef.current) {
@@ -3067,6 +3075,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         // to show this slot empty.
         bumpSaves(v => v + 1);
       }
+      });
     });
   }, [career, resetTransientState, keepRetiredThen]);
 
@@ -3149,15 +3158,16 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   }, [settingsFromTitle, career]);
 
   const handleFullReset = useCallback(() => {
-    const reset = () => {
-      // Kept as a backup first (Settings → Saves → Backups), never just lost.
-      if (career) backupCareer(scopeRef.current, activeSlotRef.current, career, WHY_DELETED);
-      clearCareer(slotScope(scopeRef.current, activeSlotRef.current));
-      clearCareerFromCloud(activeSlotRef.current);
+    // Kept as a backup first (Settings → Saves → Backups), never just lost.
+    const slot = activeSlotRef.current;
+    const reset = () => keepCopyThen(scopeRef.current, slot, career, () => {
+      clearCareer(slotScope(scopeRef.current, slot));
+      clearCareerFromCloud(slot);
+      if (slot !== activeSlotRef.current) { bumpSaves(v => v + 1); return; }
       resetTransientState();
       setCareer(null);
       setPhase("profile-setup");
-    };
+    });
     // In-app, not confirm(): a browser box throws the player out of full screen.
     // A retired career is kept in the Hall of Fame, so nothing is lost.
     if (career?.retired) keepRetiredThen(activeSlotRef.current, reset);
@@ -3950,6 +3960,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onLoadSlot={handleTitleLoad}
         onDeleteSlot={handleDeleteSave}
         onRestored={handleRestoredSave}
+        onSavesChanged={() => bumpSaves(v => v + 1)}
         accountScope={scopeRef.current}
         onSettings={() => setGlobalSettings(true)}
         onStory={storyModeHere() ? () => setStoryOpen(true) : undefined}
@@ -4271,6 +4282,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
           // The dribbling stage runs on this and nothing else.
           pace: career.skills.pace,
         }}
+        onMainMenu={handleExitToTitle}
+        onSettings={() => setPhase("settings")}
         onTrial={t => setCareer(c => (c ? { ...c, trial: t } : c))}
         onEnding={showing => { trialEndingRef.current = showing; }}
         onComplete={(score, t) => {
@@ -4369,7 +4382,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   }
 
   if (phase === "training" && trainingSkill) {
-    // Pick a level first (30 per skill, stars on each), then play it. A level
+    // Pick a level first (90 per skill, stars on each), then play it. A level
     // sets its own difficulty and its own fixed picture; `skills` still goes
     // to the engine's own `launch`, so a strike in training is the same
     // strike it would be in a match.
@@ -4417,6 +4430,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
             key={`${drillKey}-${drillRun}`}
             skill={trainingSkill}
             trainingLevel={trainingLevel}
+            levelStars={starsOf(career, trainingSkill)}
             skills={career.skills}
             glow={clubTheme(career.player.club, career).glow}
             onComplete={handleTrainingComplete}
@@ -5534,6 +5548,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onDeleteSave={handleDeleteSave}
         moveSaves={{ scope: scopeRef.current, onImported: handleImportedSaves }}
         onRestoredSave={handleRestoredSave}
+        onSavesChanged={() => bumpSaves(v => v + 1)}
         immersiveActive={immersive.active}
         onToggleImmersive={immersive.toggle}
         fullscreenSupport={immersive.support}
@@ -5742,8 +5757,10 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   const mechDue: Mechanic | null = onHomePage && !starPassOpen ? mechanicGuideDue(career) : null;
   // The Star Pass is open over Home: everything but the pointer waits until it shuts.
   const waits = !(starPassOpen && onHomePage);
-  const turn = popTurnRef.current = nextPop({
+  // (Nothing shows until we know whether a match was left half way: that comes first.)
+  const turn = popTurnRef.current = swipeActive && matchLeft === null ? null : nextPop({
     help: helpTour && "help",
+    match: swipeActive && matchLeft && "match",
     dugout: swipeActive && waits && !dugoutPlain && career.managerNews,
     captain: swipeActive && waits && !career.managerNews && captainMomentDue(career) && "captain",
     setpiece: waits && setPieceChat?.duties.join(),
@@ -5958,6 +5975,9 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
           <p className="mt-1 text-xs text-white">{career.managerNews}</p>
         </div>
         </ManagerNewsInOffice>
+      )}
+      {swipeActive && (
+        <MatchNotFinished scope={slotScope(scopeRef.current, activeSlot)} career={career} next={nextFixture} onKickOff={() => setPhase("pre-match")} show={up === "match"} onWaiting={setMatchLeft} />
       )}
       {up === "captain" && (
         // Made captain: the manager tells you, once (lib/star/managerMoments.ts).

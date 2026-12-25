@@ -1,6 +1,7 @@
 /** The windows of a whiteboard: a video or picture shown big, picking one of our videos, a link to paste. */
 import { ArrowUpRight } from "lucide-react";
 import { useState, type CSSProperties, type ReactNode } from "react";
+import type { Found } from "../../../../shared/board";
 import { embedOf, linkIn, siteOf, SITE_NAMES } from "../../../../shared/link";
 import type { VideoCard } from "../../../../shared/types";
 import { Answer, Button, ButtonLink, Dialog, Empty, Field, Input, SearchBox, StageMark, Thumb, Wait } from "../../kit";
@@ -10,18 +11,18 @@ import type { Thing } from "./store";
 import { readable, useDesk, useOf } from "./things";
 
 /** As big as fits, in the shape the video has. */
-const sized = (ratio: number): CSSProperties => ({ width: `min(100%, calc((100dvh - 250px) * ${ratio}))`, aspectRatio: String(ratio) });
+const sized = (ratio: number): CSSProperties => ({ width: `min(100%, calc((100dvh - 310px) * ${ratio}))`, aspectRatio: String(ratio) });
 const dark = () => matchMedia("(prefers-color-scheme: dark)").matches || document.documentElement.dataset.look === "dark";
-const Player = ({ src, ratio, title }: { src: string; ratio: number; title: string }) => <iframe src={src} title={title} style={sized(ratio)} allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />;
-const Film = ({ src, ratio, poster }: { src: string; ratio?: number; poster?: string | null }) => <video src={src} poster={poster ?? undefined} controls autoPlay playsInline style={ratio ? sized(ratio) : { maxWidth: "100%", maxHeight: "calc(100dvh - 250px)" }} />;
+const Player = ({ src, ratio, title }: { src: string; ratio: number; title: string }) => <iframe src={src} title={title} style={sized(ratio)} allow="autoplay; fullscreen; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" />;
+const Film = ({ src, ratio, poster }: { src: string; ratio?: number; poster?: string | null }) => <video src={src} poster={poster ?? undefined} controls autoPlay playsInline style={ratio ? sized(ratio) : { maxWidth: "100%", maxHeight: "calc(100dvh - 310px)" }} />;
 
 /** Plays the video, or shows the picture, that is open over the whiteboard. */
 export function Showing() { const desk = useDesk(), id = useOf(desk, () => desk.showing), t = id ? desk.store.shown.get(id) : undefined; return t ? <Shown key={id} t={t} onClose={() => { desk.show(null); desk.back(); }} /> : null; }
 function Shown({ t, onClose }: { t: Thing; onClose: () => void }) {
-  const desk = useDesk(), d = t.data as { url?: string; swipeId?: string; videoId?: string; fileId?: string; text?: string; name?: string; title?: string; ratio?: number }, src = desk.store.local.get(t.id)?.src ?? desk.store.links[d.fileId ?? ""], under = d.text && <p>{d.text}</p>;
+  const desk = useDesk(), d = t.data as { url?: string; swipeId?: string; videoId?: string; fileId?: string; text?: string; name?: string; title?: string; ratio?: number; found?: Found }, url = d.found?.url ?? d.url, src = desk.store.local.get(t.id)?.src ?? desk.store.links[d.fileId ?? ""], under = d.text && <p>{d.text}</p>;
   if (t.kind === "image") return <Dialog wide title={d.name ?? "Picture"} onClose={onClose} foot={src && !src.startsWith("blob:") ? <a href={src} target="_blank" rel="noreferrer">Open it on its own</a> : undefined}><div className={css.play_}>{src ? <img src={src} alt={d.text || d.name || "Picture"} /> : <p>This picture can't be shown.</p>}{under}</div></Dialog>;
   if (d.swipeId) return <Example id={d.swipeId} under={under} onClose={onClose} />; if (d.videoId) return <Ours id={d.videoId} under={under} onClose={onClose} />;
-  if (d.url) { const e = embedOf(d.url, { dark: dark() }), name = SITE_NAMES[siteOf(d.url)] ?? "the web"; return <Dialog wide title={d.title ?? readable(d.url).title} onClose={onClose} foot={<ButtonLink href={d.url} icon={ArrowUpRight}>Open on {name}</ButtonLink>}><div className={css.play_}>{e ? <Player src={e.src} ratio={e.tall ? 9 / 16 : 16 / 9} title={name} /> : <p>This one can only be watched on its own page.</p>}{under}</div></Dialog>; }
+  if (url) { const e = embedOf(url, { dark: dark() }), name = SITE_NAMES[siteOf(url)] ?? "the web"; return <Dialog wide title={d.title ?? d.found?.title ?? readable(url).title} onClose={onClose} foot={<ButtonLink href={url} icon={ArrowUpRight}>Open on {name}</ButtonLink>}><div className={css.play_}>{e ? <Player src={e.src} ratio={e.tall ? 9 / 16 : 16 / 9} title={name} /> : <p>This one can only be watched on its own page.</p>}{under}</div></Dialog>; }
   return <Dialog wide title={d.title ?? "Video"} onClose={onClose}><div className={css.play_}>{src ? <Film src={src} ratio={d.ratio} /> : <p>This video is still on its way up.</p>}{under}</div></Dialog>;
 }
 function Example({ id, under, onClose }: { id: string; under: ReactNode; onClose: () => void }) {

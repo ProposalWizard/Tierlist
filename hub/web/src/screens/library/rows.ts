@@ -1,6 +1,6 @@
 /** The upload window's list: what each file is, which video it goes on, and which version it becomes. No screen parts in here. */
 import type { Kind } from "../../../../shared/lists";
-import { aboutName, inOrder, isFilm, isPicture, looksLike, noteFrom, whichVideo, worries, wrongFile, type FileLook, type Reading } from "../../../../shared/names";
+import { aboutName, fit, inOrder, isFilm, isPicture, looksLike, noteFrom, whichVideo, worries, wrongFile, type FileLook, type Reading } from "../../../../shared/names";
 import type { VideoCard } from "../../../../shared/types";
 import { factsOf, filmOf } from "../../lib/frames";
 import { typeOf } from "../../lib/upload";
@@ -22,18 +22,19 @@ export async function lookAt(f: File): Promise<FileLook> {
 /** "Combined XI 1.png", "Combined XI 2.png" → "Combined XI.png": what the names of a set have in common. */
 export function shared(names: string[]): string {
   if (names.length < 2) return names[0] ?? ""; let n = names[0]!; for (const x of names) while (!x.startsWith(n)) n = n.slice(0, -1);
-  const s = n.replace(/[\s_.\-(#]*\d*$/, ""); return s.length > 2 ? `${s}.png` : names[0]!;
+  const s = n.replace(/[\s_.\-(#]*\d*$/, ""); return s.length > 1 ? `${s}.png` : names[0]!;
 }
 
 let made = 0;
 export function rowOf(files: File[], look: FileLook, videos: readonly VideoCard[], known: string | null): Row {
   const pics = isPicture(look), name = pics ? shared(files.map((f) => f.name)) : look.name, read = whichVideo(name, videos.filter((v) => (v.kind === "static") === pics), looksLike(look)), row: Row = { id: ++made, files, pics, look, read, to: null, fresh: null, note: noteFrom(read), error: null };
-  // Dropped on a video's own page: it goes there, unless its name clearly belongs to another one.
-  if (known) return read.id && read.id !== known && (read.sure || read.title) ? { ...row, read: { ...read, sure: false, why: aboutOther(read, videos), maybe: [known, read.id] } } : { ...row, to: known };
+  // Dropped on a video's own page: it goes there. Only a name that fits another video better makes us ask.
+  const how = (id: string | null) => { const v = videos.find((x) => x.id === id), f = v && read.title ? fit(read.title, v.title).how : "no"; return f === "same" ? 2 : f === "inside" ? 1 : 0; };
+  if (known) return read.id && read.id !== known && (read.sure ? 2 : how(read.id)) > how(known) ? { ...row, read: { ...read, sure: false, why: aboutOther(read, videos), maybe: [known, read.id] } } : { ...row, to: known };
   if (read.sure) return { ...row, to: read.id };
   return read.title && !read.maybe.length ? { ...row, fresh: freshOf(row, videos) } : row;
 }
-const aboutOther = (r: Reading, videos: readonly VideoCard[]) => { const v = videos.find((x) => x.id === r.id); return v ? `Its name says ${v.code} "${v.title}".` : r.why; };
+const aboutOther = (r: Reading, videos: readonly VideoCard[]) => { const v = videos.find((x) => x.id === r.id); return v ? `The name of this file fits ${v.code} "${v.title}".` : r.why; };
 /** A new video for this file: its title, its format, and its number when nobody has that one yet. */
 export function freshOf(r: Row, videos: readonly VideoCard[], as?: Kind): Fresh {
   const kind = r.pics ? "static" : (as ?? looksLike(r.look) ?? r.read.kind ?? "short"), nums = videos.filter((v) => v.kind === kind).map((v) => v.num), top = Math.max(0, ...nums), n = r.read.num;
@@ -55,14 +56,14 @@ export function tell(r: Row, v: VideoCard | null, already: (f: File) => number |
   return { stop: null, lines: [...(same ? [`This very file is already here as version ${same}.`] : v?.latest ? aboutName(r.read, v.latest.n) : []), ...worries(r.look, kind)] };
 }
 
-/** Sorts new files into rows: one per film, and one per static for pictures. Pictures nobody can place go together, as one static. */
+/** Sorts new files into rows: one per film, and one per static for pictures. Pictures nobody can place go together, as one static. The ones with a question come first. */
 export async function sortIn(files: File[], rows: readonly Row[], videos: readonly VideoCard[], known: string | null): Promise<Row[]> {
-  const out = [...rows], pics = inOrder(files.filter((f) => isPicture({ name: f.name, type: typeOf(f) }))), rest = files.filter((f) => !pics.includes(f));
+  const out = [...rows], had = new Set(rows.map((r) => r.id)), pics = inOrder(files.filter((f) => isPicture({ name: f.name, type: typeOf(f) }))), rest = files.filter((f) => !pics.includes(f));
   for (const f of rest) out.push(rowOf([f], await lookAt(f), videos, known));
   const sets = new Map<string, File[]>(); for (const f of pics) { const r = known ? null : whichVideo(f.name, videos, "static"), k = known ?? (r?.sure ? r.id! : ""); sets.set(k, [...(sets.get(k) ?? []), f]); }
   for (const [k, set] of sets) {
     const at = out.findIndex((r) => r.pics && (k ? r.to === k : !r.to)); if (at >= 0) { out[at] = { ...out[at]!, files: [...out[at]!.files, ...set], error: null }; continue; }
     out.push(rowOf(set, await lookAt(set[0]!), videos, k || known));
   }
-  return out;
+  return [...out.filter((r) => had.has(r.id)), ...out.filter((r) => !had.has(r.id) && !settled(r)), ...out.filter((r) => !had.has(r.id) && settled(r))];
 }

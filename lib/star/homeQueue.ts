@@ -7,6 +7,7 @@
  * on top of a story card.
  *
  * THE ORDER
+ *   0 a match you left      "Match not finished", when the game opens again
  *   1 a person needs you    the dugout news, the armband, set pieces
  *   2 something you earned  unlocked by you, a star rating, Player of the
  *                           Month, an achievement or a record, then the short
@@ -31,14 +32,14 @@ import type { Beat } from "./story";
 import { gamesPlayed } from "./unlocks";
 
 export type HomePop =
-  | "help"
+  | "help" | "match"
   | "dugout" | "captain" | "setpiece"
   | "chain" | "star" | "potm" | "earned" | "achievement" | "energy"
   | "tour" | "beat" | "opened" | "mechanic"
   | "news";
 
 export const POP_ORDER: readonly HomePop[] = [
-  "help",
+  "help", "match",
   "dugout", "captain", "setpiece",
   "chain", "star", "potm", "earned", "achievement", "energy",
   "tour", "beat", "opened", "mechanic",
@@ -46,7 +47,7 @@ export const POP_ORDER: readonly HomePop[] = [
 ];
 /** The first matches of a new career, in the order they always came. */
 export const EARLY_ORDER: readonly HomePop[] = [
-  "help",
+  "help", "match",
   "dugout", "captain",
   "chain", "star", "news", "potm", "earned", "achievement", "opened", "energy",
   "tour", "beat", "mechanic", "setpiece",

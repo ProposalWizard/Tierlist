@@ -3,8 +3,8 @@
  * and changes the store; Board.tsx and its parts only draw what is here.
  */
 import { flushSync } from "react-dom";
-import { around, holds, near, numbered, type BoardData, type NoteColour, type Rect } from "../../../../shared/board";
-import { embedOf } from "../../../../shared/link";
+import { around, holds, near, noteHeight, numbered, type BoardData, type NoteColour, type Rect } from "../../../../shared/board";
+import { embedOf, isShortLink, siteOf } from "../../../../shared/link";
 import { along, boxed, boxOf, curve, dist, freeSpot, grow, isIn, middle, snap, thin, type End, type Guide, type Pt } from "./geo";
 import { makeId, wordsOf, type Data, type Kind, type Patch, type Store, type Thing } from "./store";
 import { View } from "./view";
@@ -13,15 +13,16 @@ export type Tool = "pick" | "hand" | "arrow" | "pen" | "box";
 export type Corner = "nw" | "ne" | "sw" | "se"; export type Side = "l" | "r" | "t" | "b";
 export type Draft = { is: "arrow"; a: End; b: End; over: string | null; hide?: string } | { is: "pen"; points: number[] } | { is: "box"; r: Rect };
 /** What the page around it does for it. */
-export interface Host { files: (files: File[], at: Pt | null) => void; link: (url: string) => { kind: "link" | "video"; w: number; data: Data }; says: (text: string, undo?: boolean) => void; name: (person: string) => string; colour: { get: () => NoteColour; set: (c: NoteColour) => void }; /** Opens a page of this profile. */ open: (path: string) => void; /** Escape, with nothing left to stop here. */ escape: () => void; /** A picture's link no longer works: ask for new ones. */ stale: () => void }
+export interface Host { files: (files: File[], at: Pt | null, exact: boolean) => void; link: (url: string) => { kind: "link" | "video"; w: number; data: Data }; says: (text: string, undo?: boolean) => void; name: (person: string) => string; colour: { get: () => NoteColour; set: (c: NoteColour) => void }; /** Opens a page of this profile. */ open: (path: string) => void; /** Escape, with nothing left to stop here. */ escape: () => void; /** A picture's link no longer works: ask for new ones. */ stale: () => void }
 
-export const LINES: readonly Kind[] = ["arrow", "pen"];
+const KINDS: readonly Kind[] = ["note", "text", "box", "image", "link", "video", "arrow", "pen"];
 export const isLine = (t: Thing | undefined) => t?.kind === "arrow" || t?.kind === "pen";
 /** Where a thing's own words are kept. */
 export const FIELD: Partial<Record<Kind, "text" | "title">> = { note: "text", text: "text", box: "text", arrow: "text", image: "text", video: "text", link: "title" };
 export const SIZE = { note: { w: 220, h: 88 }, box: { w: 340, h: 260 }, link: 280, tall: 200, wide: 320 } as const;
 const LEAST: Partial<Record<Kind, [number, number]>> = { note: [120, 56], box: [120, 90], image: [48, 48], video: [150, 90], link: [200, 60], text: [60, 24] };
-const TWICE = 420, half = (n: number) => Math.round(n * 2) / 2, MARK = /data-hub-board="([A-Za-z0-9+/=]+)"/;
+/** A note with many words is made wider, so it does not become a tower. */
+const LONG = 400, WIDE = 340, TWICE = 420, half = (n: number) => Math.round(n * 2) / 2, MARK = /data-hub-board="([A-Za-z0-9+/=]+)"/;
 
 type Doing =
   | { is: "press"; id: string | null; start: Pt; add: boolean; was: boolean; pan: boolean; /** A button on the thing: "show" or "open". */ act?: string; /** Not on a box's name but somewhere inside it. */ inside?: boolean }
@@ -37,6 +38,8 @@ const pack = (v: unknown) => { let s = ""; for (const b of new TextEncoder().enc
 const unpack = (s: string): unknown => { try { return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s), (c) => c.charCodeAt(0)))); } catch { return null; } };
 const plain = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 interface Copied { space: string; things: { id: string; kind: Kind; x: number; y: number; w: number; h: number; data: Data }[] }
+/** Anyone can put anything on a clipboard: only what looks like a thing is taken. */
+const sane = (t: Partial<Copied["things"][number]> | null) => !!t && typeof t.id === "string" && !!t.kind && KINDS.includes(t.kind) && [t.x, t.y, t.w, t.h].every(Number.isFinite) && !!t.data && typeof t.data === "object";
 /** What was copied last on this page, for phones that don't let a page read the clipboard. */
 let memory: Copied | null = null;
 
@@ -149,7 +152,7 @@ export class Desk {
   /** Twice on a thing: words are written, a picture shows big, a video plays, a link opens. */
   openUp(t: Thing) { if (t.kind === "image" || t.kind === "video") this.show(t.id); else if (t.kind === "link") this.act(t.id, "open"); else this.write(t.id); }
   /** The button on a card: "show" plays it or shows it big, "open" goes to where it lives. */
-  act(id: string, what: string) { const t = this.store.shown.get(id); if (!t) return; if (what === "show") { this.show(id); return; } const d = t.data as Partial<BoardData["video"]>; if (d.videoId) this.host.open(`/video/${d.videoId}`); else if (d.swipeId) this.host.open(`/swipe?open=${d.swipeId}`); else if (d.url && /^https?:/i.test(d.url)) window.open(d.url, "_blank", "noopener,noreferrer"); }
+  act(id: string, what: string) { const t = this.store.shown.get(id); if (!t) return; if (what === "show") { this.show(id); return; } const d = t.data as Partial<BoardData["video"]>; if (d.videoId) this.host.open(`/video/${d.videoId}`); else if (d.swipeId) this.host.open(`/swipe?open=${d.swipeId}`); else { const u = d.found?.url ?? d.url; if (u && /^https?:/i.test(u)) window.open(u, "_blank", "noopener,noreferrer"); } }
   show(id: string | null) { this.showing = id; this.tell(); }
   private wheel = (e: WheelEvent) => {
     e.preventDefault(); if (this.doing && this.doing.is !== "press") return; const unit = e.deltaMode === 1 ? 24 : e.deltaMode === 2 ? this.view.h : 1; let dx = e.deltaX * unit, dy = e.deltaY * unit;
@@ -234,19 +237,25 @@ export class Desk {
 
   /* ------------------------------------------------ adding */
   private walls(): Rect[] { const s = this.view.sight(0.6); return [...this.store.shown.values()].filter((t) => t.kind !== "box" && t.kind !== "arrow").map((t) => this.store.rect(t.id)!).filter((r) => near(r, s)); }
-  /** A free place in the middle of what you see. */
-  place(w: number, h: number): Pt { const v = this.view, c = v.toBoard({ x: v.w / 2, y: v.h / 2 }); return freeSpot(c, w, h, this.walls(), Math.max(v.w, v.h) / v.k) ?? { x: Math.round(c.x - w / 2), y: Math.round(c.y - h / 2) }; }
+  /** A free place in the middle of what you see, or close to where you point. */
+  place(w: number, h: number, by?: Pt | null): Pt { const v = this.view, c = by ?? v.toBoard({ x: v.w / 2, y: v.h / 2 }); return freeSpot(c, w, h, this.walls(), Math.max(v.w, v.h) / v.k) ?? { x: Math.round(c.x - w / 2), y: Math.round(c.y - h / 2) }; }
+  /** Where new things go, one after another. Dropped ones lie where they were dropped, side by side. Pasted ones find a free place close by. */
+  places(at: Pt | null, exact: boolean, many: boolean) {
+    let x = 0, y = 0, row = 0; return (w: number, h: number): Pt => { if (!at || !exact) return this.place(w, h, at); if (!many) return { x: at.x - w / 2, y: at.y - h / 2 }; if (x && x + w > 1100) { x = 0; y += row + 16; row = 0; } const p = { x: at.x + x, y: at.y + y }; x += w + 16; row = Math.max(row, h); return p; };
+  }
+  /** Picks what was just added and brings all of it into sight. */
+  arrived(ids: string[]) { this.pick(ids); const r = around(ids.map((i) => this.store.rect(i)).filter((x): x is Rect => !!x)), v = this.view; if (!r) return; if (r.w * v.k > v.w - 48 || r.h * v.k > v.h - 48) v.fit(r, { most: v.k }); else v.reveal(r, 44); }
   /** Where the mouse is over the whiteboard, else null. */
   get here(): Pt | null { return this.at && !this.touch && this.at.x >= 0 && this.at.y >= 0 && this.at.x <= this.view.w && this.at.y <= this.view.h ? this.view.toBoard(this.at) : null; }
-  private newNote(at: Pt, like?: Thing | null, text = ""): string { const long = text.length > 400, colour = (like?.kind === "note" ? (like.data.colour as NoteColour | undefined) : undefined) ?? this.host.colour.get(); return this.store.add({ kind: "note", x: half(at.x), y: half(at.y), w: long ? 340 : like?.kind === "note" ? like.w : SIZE.note.w, h: SIZE.note.h, data: { text, colour } }); }
+  private newNote(at: Pt, like?: Thing | null, text = "", h: number = SIZE.note.h): string { const long = text.length > LONG, colour = (like?.kind === "note" ? (like.data.colour as NoteColour | undefined) : undefined) ?? this.host.colour.get(); return this.store.add({ kind: "note", x: half(at.x), y: half(at.y), w: long ? WIDE : like?.kind === "note" ? like.w : SIZE.note.w, h, data: { text, colour } }); }
   addNote(at?: Pt, middleOf = false) { if (!this.edit) return; this.done(); this.setTool("pick"); const { w, h } = SIZE.note, p = at ? (middleOf ? { x: at.x - w / 2, y: at.y - 30 } : at) : this.place(w, h); this.store.begin(); this.write(this.newNote(p), true); if (!this.touch) this.view.reveal(this.store.rect(this.writing!)!); }
   addWords(at?: Pt) { if (!this.edit) return; this.done(); this.setTool("pick"); const p = at ?? this.place(260, 40); this.store.begin(); this.write(this.store.add({ kind: "text", x: half(p.x), y: half(p.y), w: 160, h: 36, data: { text: "", size: "m" } }), true); }
   /** A box where it was drawn, or around what is picked. */
   addBox(r: Rect) { this.store.begin(); this.write(this.store.add({ kind: "box", x: half(r.x), y: half(r.y), w: half(r.w), h: half(r.h), data: { text: "" } }), true); }
   startBox() { if (!this.edit) return; const r = around([...this.withInside(this.picked)].filter((i) => !isLine(this.store.shown.get(i))).map((i) => this.store.rect(i)!)); if (r) { this.done(); this.addBox({ x: r.x - 24, y: r.y - 52, w: r.w + 48, h: r.h + 76 }); } else this.setTool("box"); }
-  addLinks(links: string[], at: Pt | null) { this.store.act(() => { const ids: string[] = []; let x = 0; for (const u of links) { const l = this.host.link(u), h = l.kind === "video" ? Math.round(l.w / ((l.data.ratio as number | undefined) ?? 1.6)) + 52 : 76, p = at ? { x: at.x + x, y: at.y } : this.place(l.w, h); x += l.w + 16; ids.push(this.store.add({ kind: l.kind, x: half(p.x), y: half(p.y), w: l.w, h, data: l.data })); } this.pick(ids); }); }
+  addLinks(links: string[], at: Pt | null, exact = false) { const put = this.places(at, exact, links.length > 1); this.arrived(this.store.act(() => links.map((u) => { const l = this.host.link(u), h = l.kind === "video" ? cardTall(l.w, (l.data.ratio as number | undefined) ?? 9 / 16) : 76, p = put(l.w, h); return this.store.add({ kind: l.kind, x: half(p.x), y: half(p.y), w: l.w, h, data: l.data }); }))); }
   /** Adds one ready thing in a free place, or where the mouse is. */
-  addThing(kind: Kind, w: number, h: number, data: Data, at: Pt | null = null): string { const p = at ?? this.place(w, h), id = this.store.act(() => this.store.add({ kind, x: half(p.x), y: half(p.y), w, h, data })); this.pick([id]); this.view.reveal({ ...p, w, h }); return id; }
+  addThing(kind: Kind, w: number, h: number, data: Data, at: Pt | null = null): string { const p = at ?? this.place(w, h), id = this.store.act(() => this.store.add({ kind, x: half(p.x), y: half(p.y), w, h, data })); this.arrived([id]); return id; }
   /** Several things at once, in the places given (a ready layout), then all of it in sight. */
   addAll(list: (Patch & { kind: Kind; x: number; y: number; w: number; h: number; id: string })[], write?: string) { this.store.begin(); this.store.many(() => list.forEach((t) => this.store.add(t))); this.view.fit(around(list.filter((t) => t.kind !== "arrow") as Rect[]), { now: true }); if (write) this.write(write, true); else this.store.end(); }
 
@@ -315,17 +324,17 @@ export class Desk {
     if (memory) this.pasteCopied(memory, null); else this.host.says("There is nothing to paste.");
   }
   private pasteEvent = (e: ClipboardEvent) => { if (!this.edit || this.elsewhere(e.target) || !e.clipboardData) return; const d = e.clipboardData; if (this.pasteAny([...d.files], d.getData("text/html"), d.getData("text/plain"), this.here)) e.preventDefault(); };
-  private pasteAny(files: File[], html: string, text: string, at: Pt | null): boolean {
-    this.done(); const c = MARK.exec(html); if (c) { const v = unpack(c[1]!) as Copied | null; if (v && Array.isArray(v.things)) { this.pasteCopied(v, at); return true; } }
-    if (files.length) { this.host.files(files, at); return true; } return this.pasteText(text, at);
+  private pasteAny(files: File[], html: string, text: string, at: Pt | null, exact = false): boolean {
+    this.done(); const c = MARK.exec(html); if (c) { const v = unpack(c[1]!) as Copied | null, things = Array.isArray(v?.things) ? v.things.filter(sane).slice(0, 3000) : []; if (v && things.length) { this.pasteCopied({ space: v.space, things }, at); return true; } }
+    if (files.length) { this.host.files(files, at, exact); return true; } return this.pasteText(text, at, exact);
   }
-  private pasteText(text: string, at: Pt | null): boolean {
-    const t = text.replace(/\r\n?/g, "\n").trim(); if (!t) return false; const parts = t.split(/\s+/); if (parts.length <= 20 && parts.every((p) => /^https?:\/\/\S+$/i.test(p))) { this.addLinks(parts, at); return true; }
-    const words = t.slice(0, 20_000), id = this.store.act(() => this.newNote(at ?? this.place(SIZE.note.w, SIZE.note.h), null, words)); this.pick([id]); return true;
+  private pasteText(text: string, at: Pt | null, exact: boolean): boolean {
+    const t = text.replace(/\r\n?/g, "\n").trim(); if (!t) return false; const parts = t.split(/\s+/); if (parts.length <= 20 && parts.every((p) => /^https?:\/\/\S+$/i.test(p))) { this.addLinks(parts, at, exact); return true; }
+    const words = t.slice(0, 20_000), w = words.length > LONG ? WIDE : SIZE.note.w, h = noteHeight(words, w), p = this.places(at, exact, false)(w, h); this.arrived([this.store.act(() => this.newNote(p, null, words, h))]); return true;
   }
   private pasteCopied(c: Copied, at: Pt | null) {
     // Files, examples and videos belong to one profile and never move to another one.
-    const own = c.space === this.space, things = own ? c.things : c.things.filter((t) => t.kind !== "image" && !(t.kind === "video" && !t.data.url)); if (things.length < c.things.length) this.host.says(things.length ? "Pictures and videos stay in their own profile. The rest is here." : "Pictures and videos stay in their own profile."); if (!things.length) return;
+    const own = c.space === this.space, things = own ? c.things : c.things.filter((t) => t.kind !== "image" && !(t.kind === "video" && !t.data.url)).map((t) => { const { found: _, ...data } = t.data; return { ...t, data }; }); if (things.length < c.things.length) this.host.says(things.length ? "Pictures and videos stay in their own profile. The rest is here." : "Pictures and videos stay in their own profile."); if (!things.length) return;
     const r = around(things)!, to = at ? { x: at.x - r.w / 2, y: at.y - r.h / 2 } : near(r, this.view.sight(-0.1)) && own ? { x: r.x + 28, y: r.y + 28 } : (() => { const m = this.view.toBoard({ x: this.view.w / 2, y: this.view.h / 2 }); return { x: m.x - r.w / 2, y: m.y - r.h / 2 }; })(); this.store.act(() => this.pasteThings({ ...c, things }, { x: to.x - r.x, y: to.y - r.y }));
   }
   private pasteThings(c: Copied, by: Pt) {
@@ -333,7 +342,7 @@ export class Desk {
     this.store.many(() => c.things.forEach((t, i) => { const data: Data = { ...t.data }; for (const k of ["fromId", "toId"]) if (typeof data[k] === "string") { const n = ids.get(data[k]); if (n) data[k] = n; else delete data[k]; } this.store.add({ id: ids.get(t.id)!, kind: t.kind, x: half(t.x + by.x), y: half(t.y + by.y), w: t.w, h: t.h, z: z + i + 1, data }); made.push(ids.get(t.id)!); })); this.pick(made);
   }
   private dropped = (e: DragEvent) => {
-    if (!this.edit) return; e.preventDefault(); this.dropping = false; this.done(); const d = e.dataTransfer, at = this.view.toBoard(this.pt(e)); if (d) { const files = [...d.files], link = d.getData("text/uri-list").split("\n").filter((l) => /^https?:/.test(l)); if (files.length) this.host.files(files, at); else if (link.length) this.addLinks(link.map((l) => l.trim()), at); else this.pasteText(d.getData("text/plain"), at); } this.tell();
+    if (!this.edit) return; e.preventDefault(); this.dropping = false; this.done(); const d = e.dataTransfer, at = this.view.toBoard(this.pt(e)); if (d) { const files = [...d.files], link = d.getData("text/uri-list").split("\n").filter((l) => /^https?:/.test(l)); this.pasteAny(files, d.getData("text/html"), link.length ? link.join("\n") : d.getData("text/plain"), at, true); } this.tell();
   };
 
   /* ------------------------------------------------ keys */
@@ -354,8 +363,11 @@ export class Desk {
     if (k === "n") go(() => this.addNote(this.here ?? undefined, true)); else if (k === "w") go(() => this.addWords(this.here ?? undefined)); else if (k === "b") go(() => this.startBox()); else if (k === "a") go(() => this.setTool("arrow")); else if (k === "p") go(() => this.setTool("pen")); else if (k === "h") go(() => this.setTool("hand")); else if (k === "v") go(() => this.setTool("pick"));
   };
 }
-/** A link as a thing: one that can play becomes a video. */
+/** How tall a card with a video gets: its picture, and under it a name of two lines (one, when it is wide). */
+export const cardTall = (w: number, ratio: number) => Math.round(w / ratio) + (w < 260 ? 82 : 62);
+/** A link as a thing: one that can play becomes a video. A phone shares short ones (vm.tiktok.com/…): those play as soon as the hub has followed them. */
 export function linkThing(url: string, clean: (u: string) => string): { kind: "link" | "video"; w: number; data: Data } {
-  let u = url; try { u = clean(url); } catch { /* kept as it was typed */ } const e = embedOf(u); return e ? { kind: "video", w: e.tall ? SIZE.tall : SIZE.wide, data: { url: u, ratio: e.tall ? 9 / 16 : 16 / 9 } } : { kind: "link", w: SIZE.link, data: { url: u } };
+  let u = url; try { u = clean(url); } catch { /* kept as it was typed */ } const s = siteOf(u), short = isShortLink(u) && (s === "tiktok" || s === "instagram" || s === "facebook_page"), tall = embedOf(u)?.tall ?? (short ? s !== "facebook_page" || /\/share\/r\//.test(u) : null);
+  return tall === null ? { kind: "link", w: SIZE.link, data: { url: u } } : { kind: "video", w: tall ? SIZE.tall : SIZE.wide, data: { url: u, ratio: tall ? 9 / 16 : 16 / 9 } };
 }
 export { wordsOf };
