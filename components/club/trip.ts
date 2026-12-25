@@ -25,7 +25,7 @@ export class Away {
   /** Moves on by dt seconds. A moment that matters (a building shutting) runs slow for a blink; the rules never know. */
   go(dt: number) {
     if (this.slow > 0) { this.slow -= dt; dt *= 0.25; } if (this.f.over || !this.started) { this.walk(dt); return; } this.left += dt * 1000 * (this.fast ? 2 : 1);
-    while (this.left >= STEP && !this.f.over) { this.left -= STEP; tick(this.f); this.due(); for (const n of this.f.noise) this.heard(n, this.f); const s = score(this.f); if (s.stars > this.stars) { const had = this.stars; this.stars = s.stars; this.won(s, had); } } this.walk(dt * (this.fast ? 2 : 1));
+    while (this.left >= STEP && !this.f.over) { this.left -= STEP; tick(this.f); this.due(); for (const n of this.f.noise) { this.heard(n, this.f); if (n.what === "shot") this.threw.push(String(n.id)); } const s = score(this.f); if (s.stars > this.stars) { const had = this.stars; this.stars = s.stars; this.won(s, had); } } this.walk(dt * (this.fast ? 2 : 1));
   }
   private free(x: number, y: number) { const i = Math.floor(x), j = Math.floor(y); return i < 0 || j < 0 || i >= LAND || j >= LAND || !this.f.solid[j * LAND + i]; }
   private walk(dt: number) {
@@ -43,7 +43,10 @@ export class Away {
   }
   /** Where the camera would like to look: the busiest of the men still on. */
   middle(): { x: number; y: number } | null { const up = this.f.men.filter((m) => !m.off); if (!up.length) return null; const lead = up.reduce((a, b) => (up.filter((m) => Math.hypot(m.x - b.x, m.y - b.y) < 7).length > up.filter((m) => Math.hypot(m.x - a.x, m.y - a.y) < 7).length ? b : a)), near = up.filter((m) => Math.hypot(m.x - lead.x, m.y - lead.y) < 7); return { x: near.reduce((n, m) => n + m.x, 0) / near.length, y: near.reduce((n, m) => n + m.y, 0) / near.length }; }
+  /** Who has fired since the last picture, so a keeper can swing his arm. */
+  private threw: string[] = [];
   picture(): RaidPicture {
+    const throws = this.threw; this.threw = [];
     const f = this.f, k = f.over ? 1 : this.left / STEP, hurt: Record<string, number> = {}; for (const [id, n] of Array.from(f.left)) { const p = n / f.full.get(id)!; if (p < 1) hurt[id] = p; }
     const men: RaidPicture["men"] = this.mates.map((q) => ({ id: q.id, kind: q.of.kind, x: q.x, y: q.y, face: q.face, act: q.off ? "off" : f.over ? "cheer" : q.kick > 0 && q.kick <= 0.28 ? "kick" : "run", hp: q.many > 1 || q.off ? 1 : Math.max(0, q.of.hp / f.fit[q.of.kind]) }));
     const balls: RaidPicture["balls"] = [];
@@ -52,6 +55,6 @@ export class Away {
       if (b.man) { arc(b.fx, b.fy, b.man.x, b.man.y, 1.4); continue; } const s = b.stand!, [w, h] = FOOT[s.type], by = b.by ? this.mates.filter((q) => q.of === b.by && !q.off) : [];
       for (const q of by) arc(q.x, q.y, Math.min(s.x + w - 0.5, Math.max(s.x + 0.5, q.x)), Math.min(s.y + h - 0.5, Math.max(s.y + 0.5, q.y)), 0.15);
     }
-    return { men: men.slice(0, this.most.men), kit: this.kit, hurt, balls, soak: f.soak.map(String), ...(f.over ? {} : { edge: f.edge }) };
+    return { men: men.slice(0, this.most.men), kit: this.kit, hurt, balls, soak: f.soak.map(String), throws, ...(f.over ? {} : { edge: f.edge }) };
   }
 }

@@ -107,7 +107,7 @@ function facts(c: Club, b: Building): { now: ReactNode; next?: string } {
   if (d.room) return { now: `${squadSize(c)} of ${squadRoom(c)} pegs taken`, next: can ? `${d.room[j]} pegs` : undefined };
   if (b.type === "stadium") return { now: STADIUM_NAMES[i], next: can ? STADIUM_NAMES[j] : undefined };
   if (b.type === "training") return { now: `${squadSize(c)} of ${squadRoom(c)} in the squad`, next: PLAYER_IDS.filter((p) => PLAYERS[p].level === j + 1).map((p) => `Brings the ${PLAYERS[p].name}`)[0] };
-  if (b.type === "wall") return { now: `${countOf(c, "wall")} pieces, all the same level`, next: can ? "Every piece at once" : undefined };
+  if (b.type === "wall") return { now: countOf(c, "wall") === 1 ? "1 piece" : `${countOf(c, "wall")} pieces, all the same level`, next: can ? "Every piece at once" : undefined };
   if (d.cheer) return { now: `Cash buildings near it earn ${Math.round(d.cheer[i] * 100)}% more`, next: can ? `${Math.round(d.cheer[j] * 100)}% more` : undefined };
   return { now: d.about };
 }
