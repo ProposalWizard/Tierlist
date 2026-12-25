@@ -459,14 +459,19 @@ export function penaltyRampFor(rep: number, reps: number): { keeperStrength: num
 
 // ── Through the gate (training's technique drill, 1 Oct 2026) ─────────────
 
+/** The first ball anybody ever strikes: close, wide and dead ahead, for
+ *  everybody, whatever the trial rolled (card G4, 25 Dec 2026). */
+export const FIRST_GATE: TechniqueDrillConfig = { gateDistance: 13, gateWidth: 4.9, gateOffset: 0, maxHeight: 1.6 };
+
 /**
- * The gate for one rep: training's own `techniqueDrill`, on the rung the
+ * The gate for one rep after the first: training's own `techniqueDrill`, on the rung the
  * day's difficulty points at — the same translation free kicks make. Nothing
  * about the drill itself is new: the cones, how they recede and narrow and
  * slide off your line, and how a crossing is judged are all training's, so
  * the trial's gate IS the training gate at a given level.
  */
 export function techniqueSetup(trial: TrialProgress, rep: number): TechniqueDrillConfig {
+  if (rep === 0) return { ...FIRST_GATE };
   return techniqueDrill(ladderLevel(difficultyFor(trial, "technique")), rep);
 }
 

@@ -499,11 +499,17 @@ const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
 {
   // The new trial: finding the pass is back as the fifth drill (Harry, v0.23).
   check(
-    JSON.stringify(TRIAL_STAGES) === JSON.stringify(["freeKicks", "technique", "dribbling", "vision", "shootout"]),
-    "the trial is free kicks, the gate, taking a man on, finding the pass, then the shootout",
+    JSON.stringify(TRIAL_STAGES) === JSON.stringify(["technique", "freeKicks", "dribbling", "vision", "shootout"]),
+    "the trial is the gate, a free kick, taking a man on, finding the pass, then the shootout",
   );
   check(!TRIAL_STAGES.includes("penalties") && !TRIAL_STAGES.includes("fiveASide"),
     "the three plain penalties and the five-a-side are out of the trial");
+
+  // Caught between the old first and second drills (card G4 swapped them): the
+  // free kick stays taken, the gate is next, and then it carries on.
+  const swapped = recordStage(startTrial(79), "freeKicks", 0.6);
+  check(nextStage(swapped) === "technique", "a trial with its free kick taken plays the gate next");
+  check(nextStage(recordStage(swapped, "technique", 0.6)) === "dribbling", "…and then takes the man on, not the free kick again");
 
   // A trial FINISHED on the old five stages stays finished, on its old score.
   const oldDone = LEGACY_TRIAL_STAGES.reduce((acc, s) => recordStage(acc, s, 0.8), startTrial(77));

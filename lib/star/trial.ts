@@ -66,9 +66,7 @@ export type TrialStage =
  * So the five-a-side and finding the pass are out, training's real technique
  * drill (the gate of cones) is in, and the three plain penalties became a
  * shootout against another side — alternate kicks, sudden death — which
- * closes the afternoon. Free kicks open it because the first thing anybody
- * does in this game is strike a dead ball, and the gate is the same strike
- * with nobody in goal, so the two sit together.
+ * closes the afternoon.
  *
  * ── Five again, from v0.23 (1 Oct 2026, Harry's review of that trial) ──
  *
@@ -79,13 +77,19 @@ export type TrialStage =
  * shootout, three kicks each and rigged so the last one is yours, as the
  * ending (lib/star/trialShootoutRig.ts).
  *
+ * ── The gate opens it (card G4, 25 Dec 2026) ──
+ *
+ * The first two swapped: an open ball at two cones teaches the drag and the
+ * strike with nobody in the way, and the free kick then adds only the wall.
+ * An old trial that had already taken its free kick plays the gate next.
+ *
  * The removed stages stay in the `TrialStage` type and in `STAGE_LABEL`, and
  * nothing deletes their results: a save from before this change still reads,
  * still shows what it played, and — if it was finished — still counts the
  * stages it was actually scored on. See `trialStagesFor`.
  */
 export const TRIAL_STAGES: TrialStage[] = [
-  "freeKicks", "technique", "dribbling", "vision", "shootout",
+  "technique", "freeKicks", "dribbling", "vision", "shootout",
 ];
 
 /** The five-stage trial every career before 1 Oct 2026 was given. */

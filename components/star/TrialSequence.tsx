@@ -430,20 +430,20 @@ export default function TrialSequence({
   // the difficulty scaling is `recordStage`'s job, and a screen that applied
   // it too would apply it twice. Every drill is ONE attempt (Harry: "it's just
   // a tutorial on how to play the game"); only Find the Pass (five quick goes, 2 Oct) and the shootout have more.
-  if (stage === "freeKicks") {
-    return shell(
-      <>
-        {eventBanner}
-        <TrialFreeKicks trial={trial} skills={skills} freeKickRunup={freeKickRunup} onDone={q => finishStage("freeKicks", q)} />
-      </>,
-    );
-  }
-
   if (stage === "technique") {
     return shell(
       <>
         {eventBanner}
         <TrialTechnique trial={trial} skills={skills} onDone={q => finishStage("technique", q)} />
+      </>,
+    );
+  }
+
+  if (stage === "freeKicks") {
+    return shell(
+      <>
+        {eventBanner}
+        <TrialFreeKicks trial={trial} skills={skills} freeKickRunup={freeKickRunup} onDone={q => finishStage("freeKicks", q)} />
       </>,
     );
   }
