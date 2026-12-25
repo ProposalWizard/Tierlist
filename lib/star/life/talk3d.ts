@@ -109,13 +109,20 @@ const SPOTS: Partial<Record<LocationId, Spot>> = {
   lounge: { at: [0, 0.5], side: 180 },
   pub: { at: [0, 1.4], side: 180 },
   street: { at: [0, 0.6], side: 180 },
-  // the story mode's places outside (25 Dec 2026), on their marks (you -2.6, 2.4 and him -3.6, 1.6). No career story
-  // uses them yet: not looked at through this camera.
-  rec: { at: [-3.1, 2], side: 141, gap: 1.28 },
+  // the story mode's places outside (25 Dec 2026), each looked at once from where this camera stands. No career story
+  // uses them yet.
+  rec: { at: [-3.2, 2.2], side: 233, gap: 1.28 },
   carwash: { at: [-1.7, 3.35], side: 192, gap: 1.25 },
   busstop: { at: [-1.75, 2.5], side: 205, gap: 1.25 },
+  cage: { at: [0.75, 1.95], side: 180, gap: 1.25 },
+  terrace: { at: [-0.5, 2.6], side: 260, gap: 1.25 },
+  "city-training": { at: [1.2, 2.45], side: 260, gap: 1.25 },
+  carpark: { at: [1.6, 0.2], side: 199, gap: 1.2 },
   // the clear floor between the table and the units (inside; also not looked at through this camera)
   kitchen: { at: [-0.2, -0.7], side: 180, gap: 1.1 },
+  // the story's other rooms: the clear floor in each (measured off the sets, not looked at through this camera)
+  "city-dressing-room": { at: [-0.1, 0.5], side: 180 }, "gaffer-office": { at: [0.75, 0.75], side: 180, gap: 1.0 }, feathers: { at: [0, 0], side: 180 }, "front-room": { at: [0.7, 0.35], side: 180, gap: 1.0 },
+  "city-press-room": { at: [0.1, 1.0], side: 180, gap: 1.0 }, "city-tunnel": { at: [0, 0.3], side: 180 }, "city-canteen": { at: [0.2, -0.1], side: 180, gap: 1.0 },
 };
 /** (a place nobody has stood them in yet: the middle of its floor) */
 const spotOf = (l: LocationId): Spot => SPOTS[l] ?? { at: [0, 0.6], side: 180 };

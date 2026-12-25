@@ -1,6 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
 import { beforeEach, describe, expect, it } from "vitest";
-import { BOOK, Book, type BookArgs, type BookName, type BookResult } from "../worker/core/book";
+import { BOOK, Book, placeOf, type BookArgs, type BookName, type BookResult } from "../worker/core/book";
 import type { Db } from "../worker/core/db";
 import { readArgs } from "../worker/core/kit";
 import { seal, ticket, readTicket, unseal, passwordHash, passwordRight } from "../worker/lib/secret";
@@ -21,6 +21,20 @@ describe("signing in", () => {
     for (let i = 0; i < 8; i++) expect(() => b.signIn({ login: "harry", password: `guess number ${i}`, from: "6.6.6.6", device: "?" })).toThrow("don't match");
     expect(() => b.signIn({ login: "harry", password: PW, from: "6.6.6.6", device: "?" })).toThrow("Too many"); expect(b.signIn({ login: "harry", password: PW, from: "1.1.1.1", device: "Mac" })).toBeTruthy(); now += 16 * 60_000; expect(b.signIn({ login: "harry", password: PW, from: "6.6.6.6", device: "?" })).toBeTruthy();
   });
+  it("a stranger guessing from many places can't shut a person out of their own home, nor wear the hub out", () => {
+    const wrong = (login: string, from: string) => { try { b.signIn({ login, password: "wrong wrong wrong", from, device: "?" }); } catch (e) { return (e as Error).message; } }, right = (from: string) => b.signIn({ login: "mikey", password: PW, from, device: "Mac" });
+    /** Every guess costs real work, so the count starts just under its limit. */ const almost = (key: string, n: number) => b.db.run("INSERT OR REPLACE INTO tries (key,n,first) VALUES (?,?,?)", key, n, now);
+    right("9.9.9.9"); almost("in:mikey", 39); wrong("mikey", "10.0.0.1"); expect(() => right("8.8.8.8")).toThrow("Too many"); expect(right("9.9.9.9")).toBeTruthy();
+    // Made-up names from ever more places: after 100 a stranger's guess isn't even worked out any more, and nothing more is written down. The home still opens.
+    almost("in", 99); expect(wrong("name1", "10.1.0.1")).toMatch("don't match"); const rows = () => b.db.all("SELECT 1 FROM tries").length, was = rows(); expect(wrong("name2", "10.1.0.2")).toMatch("Too many"); expect(() => right("8.8.8.8")).toThrow("Too many"); expect(rows()).toBe(was); expect(right("9.9.9.9")).toBeTruthy();
+    now += 76 * 60_000; expect(right("8.8.8.8")).toBeTruthy(); expect(b.db.all<{ key: string }>("SELECT key FROM tries ORDER BY key").map((r) => r.key)).toEqual(["known:mikey:8.8.8.8", "known:mikey:9.9.9.9"]);
+  });
+  it("the first sign-in, through a private link, is a place it knows from then on", () => { const { token } = as(H, "people.invite", { space: kib, name: "Sam" }); b.acceptInvite(token, { login: "sam", password: PW, device: "x", from: "7.7.7.7" }); b.db.run("INSERT INTO tries (key,n,first,until) VALUES ('in:sam',40,?,?)", now, now + 900_000); expect(() => b.signIn({ login: "sam", password: PW, from: "8.8.8.8", device: "Mac" })).toThrow("Too many"); expect(b.signIn({ login: "sam", password: PW, from: "7.7.7.7", device: "Mac" })).toBeTruthy(); });
+  it("counts one IPv6 home as one place, and never keeps an endless name", () => {
+    expect(["2001:db8::1", "2001:0DB8:0:0:1:2:3:4", "2001:db8:0:0:ffff::9"].map(placeOf)).toEqual(Array(3).fill("2001:db8:0:0")); expect(placeOf("2001:db8:0:1::1")).not.toBe(placeOf("2001:db8::1")); expect(["1.2.3.4", "::ffff:1.2.3.4", "here"].map(placeOf)).toEqual(["1.2.3.4", "::ffff:1.2.3.4", "here"]);
+    const go = (n: number, login = "harry") => () => b.signIn({ login, password: "wrong wrong wrong", from: `2001:db8::${n.toString(16)}`, device: "?" }); for (let i = 1; i <= 8; i++) expect(go(i)).toThrow("don't match"); expect(go(9)).toThrow("Too many");
+    expect(go(10, "x".repeat(1_000_000))).toThrow("don't match"); expect(Math.max(...b.db.all<{ n: number }>("SELECT length(key) n FROM tries").map((r) => r.n))).toBeLessThan(80);
+  });
   it("ends after half a year without a visit, and at once when signed out", () => { b.signOut(M); expect(b.me(M)).toBeNull(); now += 170 * 86_400_000; expect(b.me(H)).toBeTruthy(); now += 170 * 86_400_000; expect(b.me(H)).toBeTruthy(); now += 181 * 86_400_000; expect(b.me(H)).toBeNull(); });
   it("a new password signs out every other device", () => {
     const other = b.signIn({ login: "harry", password: PW, from: "1", device: "iPhone" }); expect(() => as(H, "me.password", { old: "not it at all", next: "green river stone" })).toThrow("isn't right"); expect(() => as(H, "me.password", { old: PW, next: "short" })).toThrow(/at least 10/);
@@ -33,6 +47,17 @@ describe("invites", () => {
     expect(() => b.acceptInvite(token, { login: "sam", password: "short", device: "x" })).toThrow("at least 10"); expect(() => b.acceptInvite(token, { login: "harry", password: PW, device: "x" })).toThrow("already uses"); expect(() => b.acceptInvite(token, { login: "sam", password: "password12345", device: "x" })).toThrow("easy to guess");
     const S = b.acceptInvite(token, { login: "sam", password: PW, device: "x" })!; expect(b.me(S)?.spaces.map((s) => [s.name, s.role])).toEqual([["Knowitball", "viewer"]]); expect(() => b.acceptInvite(token, { login: "sam2", password: PW, device: "x" })).toThrow("used");
     const late = as(H, "people.invite", { space: kib, name: "Late" }).token; now += 15 * 86_400_000; expect(() => b.lookInvite(late, null)).toThrow("run out");
+  });
+  it("someone who is taken out, or no longer runs the profile, can't come back with a link they made before", () => {
+    const leo = b.addPerson("Leo"), L = join(leo, "leo"), run = () => b.setMember(kib, mikey, "owner", true); b.setMember(kib, leo, "member", false);
+    const links = () => { run(); return { invite: as(M, "people.invite", { space: kib, name: "A friend", role: "owner" }).token, reset: as(M, "people.newLink", { space: kib, personId: leo }).token }; };
+    for (const out of [() => as(H, "people.remove", { space: kib, personId: mikey }), () => as(H, "people.set", { space: kib, personId: mikey, role: "member", canApprove: true })]) {
+      const { invite, reset } = links(), mine = as(H, "people.invite", { space: kib, name: "Sam" }).token; expect(b.lookInvite(invite, null).space).toBe("Knowitball"); expect(b.lookInvite(reset, null).name).toBe("Leo"); out();
+      for (const t of [invite, reset]) { expect(() => b.lookInvite(t, null)).toThrow("used or has run out"); expect(() => b.acceptInvite(t, { name: "Back again", login: "back", password: PW, device: "x" })).toThrow("used or has run out"); }
+      expect(b.lookInvite(mine, null).name).toBe("Sam"); expect(as(H, "people.list", { space: kib }).invites.map((i) => i.name)).not.toContain("A friend");
+    }
+    // Still running it: a link stays good.
+    const { invite } = links(); as(H, "people.set", { space: kib, personId: mikey, role: "owner", canApprove: false }); expect(b.lookInvite(invite, null).name).toBe("A friend"); expect(b.me(L)?.person.name).toBe("Leo");
   });
   it("someone already signed in just joins", () => { const { token } = as(H, "people.invite", { space: own, name: "Mikey" }); expect(b.lookInvite(token, M).signedInAs).toBe("Mikey"); expect(b.acceptInvite(token, { asMe: M, device: "x" })).toBeNull(); expect(b.me(M)!.spaces).toHaveLength(2); });
   it("a new private link resets a password and signs the person out everywhere", () => { as(H, "people.set", { space: kib, personId: mikey, role: "owner", canApprove: true }); const { token } = as(H, "people.newLink", { space: kib, personId: mikey }); expect(b.lookInvite(token, null).reset).toBe(true); b.acceptInvite(token, { login: "mikey", password: "orange window five", device: "x" }); expect(b.me(M)).toBeNull(); });

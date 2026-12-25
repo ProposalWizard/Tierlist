@@ -1,5 +1,7 @@
 /**
- * THE 2D'S OWN FRAME, IN 3D — Settings → Look → "3D camera: New".
+ * THE 2D'S OWN FRAME, IN 3D, and the camera under your finger (swipe, tilt, room to drag back).
+ * The match's own camera is gameCam.ts (25 Dec 2026). The frame below, everything the 2D draws, is the far
+ * end of the zoom and a replay's camera; the turning and tilting further down work on any camera.
  *
  * Harry, 12 Oct 2026, from his iPhone: "the framing is not exactly the same on
  * 3d and 2d so ur trying to draw the same chance but things get cut out. Like
@@ -23,7 +25,6 @@ import { CX } from "../pitch";
 import { SIZE3D } from "./size3d";
 import { canvasToScreen, screenToCanvas, type Tilt } from "../cameraTilt";
 import { bcProject, type BcCamera, type BcFacing, type BcPoint } from "./broadcastCam";
-import { stanceFor, shotTarget } from "./setPiece3d";
 
 export interface Frame2D {
   viewport: { x1: number; x2: number; y1: number; y2: number };
@@ -296,23 +297,12 @@ export function solveMatch2D(f: Frame2D, P: Match2DParams = MATCH2D, pick?: { el
 }
 
 /**
- * THE SET-PIECE CAMERA (Harry, 12 Oct 2026): every chance is framed like the 2D (wide) EXCEPT
- * a penalty and a direct free kick, which get a closer camera: the ball, the taker, the keeper,
- * the whole goal and the wall stay on screen, and the taker and keeper read at about
- * `targetShare` of the screen's height. Only the camera moves: nothing is scaled (the one fixed
- * scale, MATCH_SCALES, still holds). Touch still lands right: the 3D view maps every touch
- * through the grass under the finger (engineView.ts groundAt → to2dClient).
+ * ROOM TO DRAG BACK. Every camera you aim from keeps this much free pitch under the ball. (The closer
+ * cameras penalties, free kicks, corners, crosses, cutbacks and tight angles once had each to themselves
+ * lived here too; since 25 Dec 2026 every chance uses the one game camera, gameCam.ts, which looked better
+ * in all six side by side: docs/research/game-cameras-2026-12-25.md.)
  */
 export const SET_PIECE_CAM = {
-  kinds: ["penalty", "free_kick"] as string[],
-  elevs: [45, 50, 55, 60] as number[],
-  fovs: [26, 32, 38] as number[],
-  /** A man at the ball, share of the screen's height, aimed for (Harry: "about 5–6%"). */
-  targetShare: 0.055,
-  /** A penalty: pulled back so the man reads about 4% of the height (Harry, 12 Oct 2026). Real size, so the keeper stays under the bar. */
-  penaltyShare: 0.04,
-  /** Room at every edge, share of the screen (the goal's posts, the taker's feet). */
-  margin: 0.04,
   /**
    * Free pitch below the ball for a full-power drag back, as a share of the screen's WIDTH:
    * the 2D's longest full-power drag (dragForFullPower at power 0 = 0.14 × DRAG_LENGTH_SCALE 0.75
@@ -325,7 +315,6 @@ export const SET_PIECE_CAM = {
 export function dragRoomShare(W: number, H: number, S = SET_PIECE_CAM): number { return (S.dragRoomW * W) / Math.max(1, H); }
 
 type SpCam = Pick<BcCamera, "tx" | "tz" | "ax" | "az" | "elev" | "D" | "fov"> & { minDepth: number; elevDeg: number };
-export function usesSetPieceCam(kind: string): boolean { return SET_PIECE_CAM.kinds.includes(kind); }
 
 /**
  * Fit a camera from this azimuth to `pts` (all on screen, centred), at angle `elevDeg` and lens
@@ -370,254 +359,6 @@ export function fitPoints(W: number, H: number, pts: BcPoint[], ax: number, az: 
   let minDepth = Infinity;
   for (const p of pts) minDepth = Math.min(minDepth, bcProject(c, W, H, p).depth);
   return { ...c, minDepth, elevDeg };
-}
-
-/**
- * The closer camera for a penalty or a free kick. `keep` = the points that must stay on screen
- * (ball, taker, keeper, the goal's posts and bar, the wall: feet and heads). Tries each angle and
- * lens; keeps the one whose man at the ball is nearest `targetShare` (never nearer than all of
- * `keep` allows). Facing as the 2D. Pure: tests/star/match2dCam.mts.
- */
-export function solveSetPieceCam(f: Frame2D, keep: BcPoint[], ball: BcPoint, man: MatchScale, S = SET_PIECE_CAM, target = S.targetShare): Match2DCamera {
-  const { ax, az } = azimuth2D(f.facing);
-  let best: (SpCam & { share: number }) | null = null, bestScore = Infinity;
-  // a full drag back must fit under the ball: if the ball sits too low, keep a spot of grass
-  // further towards the camera on screen too (the camera backs off / slides; nothing is scaled)
-  const room = dragRoomShare(f.W, f.H, S);
-  const withRoom = (e: number, fov: number, minD?: number) => {
-    let pts = keep, c = fitPoints(f.W, f.H, pts, ax, az, e, fov, S.margin, minD);
-    for (let i = 0, d = 1; i < 24 && bcProject(c, f.W, f.H, ball).fr > 1 - S.margin - room; i++, d += 1) {
-      pts = [...keep, { x: ball.x + ax * d, y: ball.y + az * d, z: 0 }];
-      c = fitPoints(f.W, f.H, pts, ax, az, e, fov, S.margin, minD);
-    }
-    return c;
-  };
-  for (const e of S.elevs) for (const fov of S.fovs) {
-    let c = withRoom(e, fov);
-    const lean = man.lean ? leanFor(e) : 0;
-    let share = leanedManShare(c, f.W, f.H, ball, MATCH2D.manH * man.man, lean);
-    // closer than the target needs: back off (more room round the action), the angle and lens kept
-    if (share > target) {
-      let lo = c.D, hi = c.D * 4;
-      for (let i = 0; i < 30; i++) {
-        const m = (lo + hi) / 2;
-        const cm = withRoom(e, fov, m);
-        if (leanedManShare(cm, f.W, f.H, ball, MATCH2D.manH * man.man, lean) > target) lo = m; else hi = m;
-      }
-      c = withRoom(e, fov, hi);
-      share = leanedManShare(c, f.W, f.H, ball, MATCH2D.manH * man.man, lean);
-    }
-    const score = Math.abs(share - target) + Math.abs(e - 50) * 0.0004;
-    if (score < bestScore) { bestScore = score; best = { ...c, share }; }
-  }
-  const b = best!;
-  return { ...b, k: man.man, man: b.share, anchorShare: bcProject(b, f.W, f.H, ball).fr, extra: 0 } as Match2DCamera;
-}
-
-/** What a penalty / free kick camera must keep on screen, from the frame's own men. */
-export function setPieceKeep(ball: BcPoint, figures: { sid: string; x: number; y: number; team: string }[], keeper: BcPoint | null, man: MatchScale): BcPoint[] {
-  const hm = MATCH2D.manH * man.man, hk = MATCH2D.manH * man.keeper, gh = 2.44 * man.goal, gw = 3.66 * man.goal;
-  const pts: BcPoint[] = [{ ...ball, z: 0 }, { ...ball, z: 0.3 }];
-  for (const px of [CX - gw, CX + gw]) pts.push({ x: px, y: 0, z: 0 }, { x: px, y: 0, z: gh });
-  if (keeper) pts.push({ ...keeper, z: 0 }, { ...keeper, z: hk });
-  for (const g of figures) {
-    // the taker, and the wall: their men between the ball and the goal, near the line of the kick
-    const wall = g.team === "them" && g.y < ball.y + 1 && g.y > 1 && Math.abs(g.x - ball.x) < 14;
-    if (g.sid === "you" || wall) pts.push({ x: g.x, y: g.y, z: 0 }, { x: g.x, y: g.y, z: hm });
-  }
-  return pts;
-}
-
-/**
- * THE CORNER CAMERA (Harry, 12 Oct 2026, on a corner still with the camera 111 m away: "this still
- * looks rlly bad"). The 2D's wide frame has to fit the flag AND the box, so every man was a dot.
- * Corners get their own closer camera, like penalties and free kicks. Camera only: nothing scaled.
- *   A: the box only (its men, the keeper, the goal); the taker just off screen.
- *   B: the box from lower (38–42°) and turned ~35° more side-on; the taker at an edge.
- *   C: the set-piece way: ball, taker, the box's men, keeper and goal all kept, 45–60° down.
- * `pick` is the one in the game ("off": the 2D's own frame, as before).
- */
-export const CORNER_CAM = {
-  /**
-   * Harry, 12 Oct 2026, on the A/B/C stills: liked B ("very cool, not executed perfectly") and C, and
-   * wants the corner to START wide (B or C) and glide to A (the box) right after the kick, while the
-   * ball is in the air. `pick` "glide" does that; "A" | "B" | "C" hold one framing; "off" = the 2D's frame.
-   */
-  pick: "glide" as "A" | "B" | "C" | "glide" | "off",
-  /** The glide: the start view (B or C) seeded per corner while Harry sees both. */
-  starts: ["B", "C"] as ("B" | "C")[],
-  /** Seconds from the kick to the box framing (eased, never a cut). */
-  glideS: 0.42,
-  /** The box framing follows the ball's landing spot this much (0 none, 1 centred on it). */
-  followLanding: 0.5,
-  margin: 0.05,
-  /** The box's men: within this far of the goal line and of the goal's middle, m. */
-  boxDepth: 20,
-  boxHalfW: 24,
-};
-/**
- * Kinds that get the corner's camera and glide in the 3D match. Harry, 12 Oct 2026: byline crosses
- * (a deep cross from wide) "the SAME rules as a corner": start wide, glide into the box from the kick,
- * following the landing spot. 3D only; the 2D frames them as before.
- */
-export const CORNER_CAM_KINDS = ["corner", "byline_cross"];
-export function usesCornerCam(kind: string): boolean { return CORNER_CAM_KINDS.includes(kind) && CORNER_CAM.pick !== "off"; }
-
-export function solveCornerCam(
-  f: Frame2D, ball: BcPoint, figures: { sid: string; x: number; y: number; team: string }[], keeper: BcPoint | null,
-  man: MatchScale, variant: "A" | "B" | "C" = CORNER_CAM.pick === "off" || CORNER_CAM.pick === "glide" ? "C" : CORNER_CAM.pick,
-): Match2DCamera {
-  const hm = MATCH2D.manH * man.man, gh = 2.44 * man.goal, gw = 3.66 * man.goal;
-  const box: BcPoint[] = [];
-  for (const px of [CX - gw, CX + gw]) box.push({ x: px, y: 0, z: 0 }, { x: px, y: 0, z: gh });
-  if (keeper) box.push({ ...keeper, z: 0 }, { ...keeper, z: MATCH2D.manH * man.keeper });
-  for (const g of figures) {
-    if (g.sid === "you") continue;
-    if (g.y < CORNER_CAM.boxDepth && Math.abs(g.x - CX) < CORNER_CAM.boxHalfW) box.push({ x: g.x, y: g.y, z: 0 }, { x: g.x, y: g.y, z: hm });
-  }
-  const taker = figures.find((g) => g.sid === "you");
-  const withTaker: BcPoint[] = [...box, { ...ball, z: 0 }, ...(taker ? [{ x: taker.x, y: taker.y, z: 0 }, { x: taker.x, y: taker.y, z: hm }] : [])];
-  const base = azimuth2D(f.facing);
-  const azs = variant === "B"
-    ? [35, -35].map((d) => { const r = (d * Math.PI) / 180; return { ax: base.ax * Math.cos(r) - base.az * Math.sin(r), az: base.ax * Math.sin(r) + base.az * Math.cos(r) }; })
-    : [base];
-  const elevs = variant === "B" ? [38, 42] : variant === "A" ? [50, 55, 60] : [45, 50, 55, 60];
-  const keep = variant === "A" ? box : withTaker;
-  const mid = { x: CX, y: 8 };
-  let best: (SpCam & { share: number }) | null = null;
-  for (const a of azs) for (const e of elevs) for (const fov of [26, 32, 38]) {
-    const c = fitPoints(f.W, f.H, keep, a.ax, a.az, e, fov, CORNER_CAM.margin);
-    const share = leanedManShare(c, f.W, f.H, mid, hm, 0);
-    if (!best || share > best.share) best = { ...c, share };
-  }
-  const b = best!;
-  return { ...b, k: man.man, man: b.share, anchorShare: bcProject(b, f.W, f.H, ball).fr, extra: 0 } as Match2DCamera;
-}
-
-/**
- * THE 3D-ONLY CAMERAS FOR TWO OPEN-PLAY KINDS (Harry, 12 Oct 2026). The 2D frames these as before.
- *  - cutback: SIDE-ON, from the touchline on the ball's side (as the side-on comparison he liked),
- *    framed tight on the action (the one-on-one at ~38 m "looked great"; side-on at 85 m was too far).
- *  - tight_angle: a FIFA-style broadcast angle "from over the players, behind the player's head":
- *    low behind and above the taker, looking at goal; the goal, keeper and near defenders in view.
- * Camera only: nothing is scaled. Pure: tests/star/match2dCam.mts.
- */
-export const KIND_CAM = {
-  kinds: ["cutback", "tight_angle"] as string[],
-  sideOn: { elevs: [40, 45, 50], fovs: [26, 32, 38], margin: 0.05 },
-  /** The broadcast angle: degrees down; and the least angle off the goal line the camera looks from (opens the goal mouth). */
-  behind: { elevs: [26, 30, 34], fovs: [32, 38, 44], margin: 0.04, minOffLineDeg: 32, prefElev: 30, shoulderDeg: 14 },
-  /** Men kept round the goal: within this far out from the goal line and of the goal's middle, m. */
-  boxDepth: 18, boxHalfW: 20,
-  /** Tight angle: also men within this far of the ball. */
-  nearBall: 6,
-  /** Tight angle: men within this far of the line from the ball to the goal's middle are "ahead" (kept in view). */
-  aheadW: 5,
-  /** Tight angle: the ball's spot, share of the screen's height down (the taker below it, the goal above). */
-  behindBallAt: 0.7,
-  /** Tight angle: a man at the ball at most this share of the screen's height (about the one-on-one's
-   *  closeness; nearer, the camera backs off; Harry: "framed as tight as the one-on-one"). */
-  behindShare: 0.07,
-};
-function segDist(p: { x: number; y: number }, a: { x: number; y: number }, b: { x: number; y: number }): number {
-  const dx = b.x - a.x, dy = b.y - a.y, L2 = dx * dx + dy * dy || 1;
-  const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / L2));
-  return Math.hypot(p.x - a.x - dx * t, p.y - a.y - dy * t);
-}
-
-/**
- * Behind the taker: the camera's ground line runs through the ball (the ball in the screen's middle,
- * left to right, at `behindBallAt` down), and it comes as close as `keep` allows. Width-bound on a phone.
- */
-function fitBehind(W: number, H: number, keep: BcPoint[], ball: BcPoint, ax: number, az: number, elevDeg: number, fov: number, margin: number, minD = 4): SpCam {
-  const elev = (elevDeg * Math.PI) / 180;
-  const cam = (D: number, a: number) => ({ tx: ball.x - CX - ax * a, tz: ball.y - az * a, ax, az, elev, D, fov });
-  const at = (D: number) => {
-    let lo = -80, hi = 80;
-    for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (bcProject(cam(D, m), W, H, ball).fr > KIND_CAM.behindBallAt) hi = m; else lo = m; }
-    return cam(D, (lo + hi) / 2);
-  };
-  const fits = (D: number) => {
-    const c = at(D);
-    for (const p of keep) { const r = bcProject(c, W, H, p); if (r.depth <= 0.5 || Math.abs(r.nx) > 1 - 2 * margin || r.fr < margin || r.fr > 1 - margin) return false; }
-    return true;
-  };
-  let lo = minD, hi = 400;
-  if (fits(lo)) hi = lo; else for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (fits(m)) hi = m; else lo = m; }
-  const c = at(hi);
-  let minDepth = Infinity;
-  for (const p of keep) minDepth = Math.min(minDepth, bcProject(c, W, H, p).depth);
-  return { ...c, minDepth, elevDeg };
-}
-export function usesKindCam(kind: string): boolean { return KIND_CAM.kinds.includes(kind); }
-
-type Fig = { sid: string; x: number; y: number; team: string; kickFoot?: number };
-
-/** The points the kind's camera keeps on screen: ball, taker, keeper, the goal, the men in the action. */
-export function kindCamKeep(kind: string, ball: BcPoint, figures: Fig[], keeper: BcPoint | null, man: MatchScale): BcPoint[] {
-  const hm = MATCH2D.manH * man.man, gh = 2.44 * man.goal, gw = 3.66 * man.goal;
-  const pts: BcPoint[] = [{ ...ball, z: 0 }, { ...ball, z: 0.3 }];
-  for (const px of [CX - gw, CX + gw]) pts.push({ x: px, y: 0, z: 0 }, { x: px, y: 0, z: gh });
-  if (keeper) pts.push({ ...keeper, z: 0 }, { ...keeper, z: MATCH2D.manH * man.keeper });
-  const K = KIND_CAM;
-  for (const g of figures) {
-    const inBox = g.y < K.boxDepth && Math.abs(g.x - CX) < K.boxHalfW;
-    const near = Math.hypot(g.x - ball.x, g.y - ball.y) < K.nearBall;
-    // a tight angle: what is ahead of the taker (men on or by the line from the ball to the goal), and men at the ball
-    const ahead = segDist(g, ball, { x: CX, y: 0 }) < K.aheadW && g.y < ball.y + 1;
-    const keep = g.sid === "you" || (kind === "cutback" ? inBox || g.sid === "run0" : ahead || near);
-    if (keep) pts.push({ x: g.x, y: g.y, z: 0 }, { x: g.x, y: g.y, z: hm });
-  }
-  // the 3D stands you behind the ball in the shot's direction (setPiece3d.ts stanceFor), either foot
-  const kf = figures.find((g) => g.sid === "you")?.kickFoot;
-  for (const foot of kf ? [kf] : [1, -1]) {
-    const s = stanceFor(kind, ball, shotTarget(kind, null, ball), foot);
-    pts.push({ ...s, z: 0 }, { ...s, z: hm });
-  }
-  return pts;
-}
-
-/** The kind's camera's ground direction (towards the camera). */
-export function kindCamAzimuth(kind: string, ball: BcPoint, foot = 1): { ax: number; az: number } {
-  if (kind === "cutback") return { ax: ball.x >= CX ? 1 : -1, az: 0 };
-  // behind the ball, on the line from the goal's middle through it, opened to at least minOffLineDeg off the goal line
-  const side = ball.x >= CX ? 1 : -1;
-  const off = Math.max((KIND_CAM.behind.minOffLineDeg * Math.PI) / 180, Math.atan2(Math.max(0, ball.y), Math.abs(ball.x - CX)));
-  let ax = side * Math.cos(off), az = Math.sin(off);
-  // over the shoulder: turned away from the side he stands on, so his body never hides the ball
-  const st = stanceFor(kind, ball, shotTarget(kind, null, ball), foot);
-  const cr = ax * (st.y - ball.y) - az * (st.x - ball.x);
-  const r = (-Math.sign(cr || 1) * KIND_CAM.behind.shoulderDeg * Math.PI) / 180;
-  [ax, az] = [ax * Math.cos(r) - az * Math.sin(r), ax * Math.sin(r) + az * Math.cos(r)];
-  return { ax, az };
-}
-
-export function solveKindCam(kind: string, f: Frame2D, ball: BcPoint, figures: Fig[], keeper: BcPoint | null, man: MatchScale): Match2DCamera {
-  const keep = kindCamKeep(kind, ball, figures, keeper, man);
-  const { ax, az } = kindCamAzimuth(kind, ball, figures.find((g) => g.sid === "you")?.kickFoot ?? 1);
-  const side = kind === "cutback";
-  const S = side ? KIND_CAM.sideOn : KIND_CAM.behind;
-  const hm = MATCH2D.manH * man.man;
-  let best: (SpCam & { share: number; score: number }) | null = null;
-  for (const e of S.elevs) for (const fov of S.fovs) {
-    let c = keepDragRoom(side ? fitPoints(f.W, f.H, keep, ax, az, e, fov, S.margin) : fitBehind(f.W, f.H, keep, ball, ax, az, e, fov, S.margin), ball, f.W, f.H);
-    // behind: closer than the one-on-one needs → back off (angle and lens kept)
-    if (!side && leanedManShare(c, f.W, f.H, ball, hm, 0) > KIND_CAM.behindShare) {
-      let lo = c.D, hi = c.D * 6;
-      for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (leanedManShare(fitBehind(f.W, f.H, keep, ball, ax, az, e, fov, S.margin, m), f.W, f.H, ball, hm, 0) > KIND_CAM.behindShare) lo = m; else hi = m; }
-      c = keepDragRoom(fitBehind(f.W, f.H, keep, ball, ax, az, e, fov, S.margin, hi), ball, f.W, f.H);
-    }
-    let off = false;
-    for (const p of keep) { const r = bcProject(c, f.W, f.H, p); if (r.depth <= 0.5 || Math.abs(r.nx) > 1 || r.fr < 0 || r.fr > 1) { off = true; break; } }
-    if (off) continue;
-    const share = leanedManShare(c, f.W, f.H, ball, hm, 0);
-    // side-on: the tightest; behind: the tightest near the preferred angle
-    const score = -share + (side ? 0 : Math.abs(e - KIND_CAM.behind.prefElev) * 0.002);
-    if (!best || score < best.score) best = { ...c, minDepth: Math.min(c.minDepth, ...keep.map((p) => bcProject(c, f.W, f.H, p).depth)), share, score };
-  }
-  if (!best) { const c = fitPoints(f.W, f.H, keep, ax, az, S.elevs[0], S.fovs[S.fovs.length - 1], S.margin); best = { ...c, share: leanedManShare(c, f.W, f.H, ball, hm, 0), score: 0 }; }
-  const b = best;
-  return { ...b, k: man.man, man: b.share, anchorShare: bcProject(b, f.W, f.H, ball).fr, extra: 0 } as Match2DCamera;
 }
 
 /** The whole scenario the 2D draws, seen from this camera's side (the zoom's far end for a turned camera). */
@@ -789,40 +530,32 @@ export function holdBall<T extends Pick<BcCamera, "tx" | "tz" | "ax" | "az" | "e
  *   - the whole goal mouth (both posts, the bar) on the screen, when the chance's own camera shows it;
  *   - at least `pitchMin` of the screen is pitch (grass inside the lines, plus the goal);
  *   - inside the stadium (keepInBowl).
- * Three moves only, never a size change (SIZE3D) and never closer than the turned camera: BACK (further
- * away, up to `kMax` x its distance), SLIDE (the ball off the middle) and RISE (higher; off, see riseMax).
- * Each costs a little (`cost`: backing off is cheapest, then sliding, then rising); missing the goal or
- * the pitch share costs a lot. The cheapest is found by a fixed run of small downhill steps from the
- * ball-centred camera, each a smooth function of the turn, so the camera follows the turn smoothly and
- * never snaps between two answers (tests/star/match2dCam.mts sweeps it degree by degree).
+ * Three moves only, never a size change (SIZE3D) and never closer than the turned camera: SLIDE (the ball off
+ * the middle), BACK (further away, only as far as the ball and the goal need to fit side by side) and RISE
+ * (higher, only as far as the pitch share needs). Each is worked out exactly (fitTurned: straight lines and
+ * halvings, no searching about), each follows the turn smoothly, so the camera never snaps between two
+ * answers (tests/star/match2dCam.mts sweeps it degree by degree).
  */
 export const FRAME_TURNED = {
   /** Room at the screen's edges round the goal's posts and bar, share of the half-screen. */
   margin: 0.05,
   /** Least share of the screen that is pitch (grass inside the lines, the goal): the main thing (Harry, 14 Oct 2026; a strip of fans and boards is fine). */
-  pitchMin: 0.65,
+  pitchMin: 0.64,
   /** Where the ball may sit: |nx| at most this, at least `ballTop` down (and the drag room below). */
-  ballNx: 0.88,
+  ballNx: 0.86,
   ballTop: 0.12,
-  /** Furthest back, x the turned camera's distance... */
-  kMax: 3,
-  /** ...and never further than this (m): a man stays about 2% of the screen's height or more, readable (13 Oct 2026: 200 m made dots). */
+  /** Never further than this (m), nor so far that a man is less than `manMin` of the screen's height (13 Oct 2026: 200 m made dots). */
   maxD: 165,
-  /** Rising (higher, a steeper look) for the pitch share, at most this many degrees (Harry, 14 Oct 2026: "I don't love
-   *  seeing the stadiums": the pitch, not the stands; raising is preferred). Rising only slowly changes the share, so the
-   *  needed height can move fast with the turn: the game eases the framing (easeFit). */
-  riseMax: 25,
+  manMin: 0.02,
+  /** For the pitch share the camera looks away from the lines the ball is close to, at a spot up to `inset` m inside them,
+   *  and rises, at most this many degrees (Harry, 14 Oct 2026: "I don't love seeing the stadiums": the pitch, not the
+   *  stands; raising is preferred). Both together, only as far as the share needs. */
+  inset: 24,
+  riseMax: 34,
   /** ...and never steeper than this, so it keeps a real 3D look (not top-down). */
-  elevCap: 70,
-  /** What each move costs (back: per ln of the distance; slide: per screen half-width; rise: per riseMax); a miss costs `miss` per unit squared plus `missLin` per unit; the screen's bottom edge out over the seats costs `stand` per 10 m squared, being lifted by the stadium `lifted` per 10 degrees squared. */
-  cost: { back: 1, slide: 0.6, rise: 1, miss: 400, missLin: 20, stand: 40, lifted: 40 },
-  /** The search: this many downhill steps, each at most stepMax x stepDecay^k (scaled numbers), at `rate` per unit of slope. */
-  iters: 30,
-  stepMax: 0.3,
-  stepDecay: 0.9,
-  rate: 0.02,
+  elevCap: 58,
   /** In the game, the framing glides to each frame's answer over about this long (s). */
-  easeS: 0.12,
+  easeS: 0.16,
 };
 /** The goal mouth (posts' feet and tops) and the net's foot 1 m behind the line, which must all be on screen. */
 const GOAL_MOUTH: BcPoint[] = [{ x: CX - 3.66, y: 0 }, { x: CX + 3.66, y: 0 }, { x: CX - 3.66, y: 0, z: 2.44 }, { x: CX + 3.66, y: 0, z: 2.44 },
@@ -901,17 +634,6 @@ export function bottomOverStand(x: Pick<BcCamera, "tx" | "tz" | "ax" | "az" | "e
 }
 /** The framing's own numbers (frameTurned): ln of the distance factor, the rise (degrees), the ball's screen spot. */
 export interface TurnFit { lk: number; rise: number; nx: number; fr: number }
-/** How far a camera misses: the goal mouth off the screen's margins, and the pitch share short of `pitchMin` (0 = fine). */
-function framingMiss(x: Pick<BcCamera, "tx" | "tz" | "ax" | "az" | "elev" | "D" | "fov">, W: number, H: number, goal: boolean, F = FRAME_TURNED): number {
-  let m = 0;
-  if (goal) for (const p of GOAL_MOUTH) {
-    const s = bcProject(x, W, H, p);
-    if (s.depth < 0.5) { m += 1 + (0.5 - s.depth) * 0.05; continue; }
-    m += Math.max(0, Math.abs(s.nx) - (1 - F.margin)) + Math.max(0, F.margin / 2 - s.fr) + Math.max(0, s.fr - (1 - F.margin / 2));
-  }
-  m += Math.max(0, F.pitchMin - pitchOnScreen(x, W, H)) * 2;
-  return m;
-}
 type TurnCam = Pick<BcCamera, "tx" | "tz" | "ax" | "az" | "elev" | "D" | "fov"> & { minDepth?: number; elevDeg?: number };
 /** The turned camera `c` moved by a framing `fit`: further back, higher, the ball on its spot; kept inside the bowl. */
 export function turnedPose<T extends TurnCam>(c: T, ball: BcPoint, fit: TurnFit, W: number, H: number, spot: SpotOf = bowlSpot): T {
@@ -924,50 +646,73 @@ export function centredFit(W: number, H: number, S = SET_PIECE_CAM): TurnFit {
   return { lk: 0, rise: 0, nx: 0, fr: Math.min(0.5, 1 - dragRoomShare(W, H, S)) };
 }
 /**
- * The framing for the turned/tilted camera `c` (orbitCamera, tiltCamera): a fixed run of small downhill
- * steps on the cost above from the ball-centred start, every step a smooth function of the turn.
+ * The turned camera looking `elevDeg` down: how far back it must stand for the ball (and, when `goal`, the
+ * whole goal mouth) to be inside the screen's margins, and where the ball then sits, as near the middle as
+ * they allow. In the camera's own ground frame every margin is a straight line, so for one distance the
+ * camera may slide inside a box; the least distance whose box is not empty is found by halving.
  */
+function fitTurned(c: TurnCam, ball: BcPoint, W: number, H: number, goal: boolean, elevDeg: number, inward: number, limit: number, F: typeof FRAME_TURNED): { D: number; nx: number; fr: number } {
+  const e = (elevDeg * Math.PI) / 180, se = Math.sin(e), ce = Math.cos(e);
+  const tV = Math.tan((c.fov * Math.PI) / 360), tH = tV * (W / H);
+  // each point from the ball: across the screen (l), away from the camera (v), up (z); its margins
+  const pts = [{ l: 0, v: 0, z: 0, mx: F.ballNx, top: F.ballTop, bot: limit }];
+  if (goal) for (const p of GOAL_MOUTH) {
+    const dx = p.x - ball.x, dy = p.y - ball.y;
+    pts.push({ l: dx * c.az - dy * c.ax, v: -(dx * c.ax + dy * c.az), z: p.z ?? 0, mx: 1 - F.margin, top: F.margin / 2, bot: 1 - F.margin / 2 });
+  }
+  const reach = (h: number, fr: number) => { // how far away (along the grass) a height difference h sits at screen height fr
+    const y = (1 - 2 * fr) * tV, den = se - y * ce;
+    return den > 1e-6 ? (h * (ce + y * se)) / den : Infinity;
+  };
+  // what the middle of the screen looks at: the ball, or (`inward` 0..1) a spot further inside the lines it is close to
+  const i = F.inset, ix = (Math.max(i, Math.min(68 - i, ball.x)) - ball.x) * inward, iy = (Math.max(i, Math.min(105 - i, ball.y)) - ball.y) * inward;
+  const look = { l: ix * c.az - iy * c.ax, v: -(ix * c.ax + iy * c.az) };
+  const fr0 = Math.min(0.5, limit);
+  const at = (D: number) => {
+    const h = D * se;
+    let v0 = -Infinity, v1 = Infinity; // where the ball may be, metres ahead of the camera's foot
+    for (const p of pts) { v0 = Math.max(v0, reach(h - p.z, p.bot) - p.v); v1 = Math.min(v1, reach(h - p.z, p.top) - p.v); }
+    const vb0 = reach(h, limit), vb1 = reach(h, F.ballTop), okV = v0 <= v1;
+    // the ball's own limits come first where both cannot be had
+    const v = Math.max(vb0, Math.min(vb1, okV ? Math.max(v0, Math.min(v1, reach(h, fr0) - look.v)) : (v0 + v1) / 2));
+    const deep = (p: { v: number; z: number }) => (v + p.v) * ce + (h - p.z) * se;
+    let l0 = -Infinity, l1 = Infinity; // where the ball may be, metres right of the screen's middle
+    for (const p of pts) { const half = p.mx * tH * Math.max(0, deep(p)); l0 = Math.max(l0, -half - p.l); l1 = Math.min(l1, half - p.l); }
+    const db = deep(pts[0]), side = F.ballNx * tH * db, okL = l0 <= l1;
+    const l = Math.max(-side, Math.min(side, okL ? Math.max(l0, Math.min(l1, -look.l)) : (l0 + l1) / 2));
+    return { ok: okV && okL, nx: l / (tH * db), fr: (1 - (v * se - h * ce) / (tV * db)) / 2 };
+  };
+  const top = Math.max(c.D, Math.min(F.maxD, 1.8 / (2 * tV * F.manMin)));
+  let lo = Math.log(c.D), hi = Math.log(top), got = at(c.D);
+  if (got.ok || hi - lo < 1e-6) return { D: c.D, nx: got.nx, fr: got.fr };
+  for (let i = 0; i < 16; i++) { const m = (lo + hi) / 2; if (at(Math.exp(m)).ok) hi = m; else lo = m; }
+  got = at(Math.exp(hi));
+  return { D: Math.exp(hi), nx: got.nx, fr: got.fr };
+}
+/** The framing for the turned/tilted camera `c` (orbitCamera, tiltCamera): looking inwards and rising only as far as the pitch needs to stay the main thing on the screen, and there the least step back (fitTurned). */
 export function solveTurnFit(c: TurnCam, ball: BcPoint, W: number, H: number, goal: boolean, F = FRAME_TURNED, S = SET_PIECE_CAM, spot: SpotOf = bowlSpot): TurnFit {
   const limit = 1 - dragRoomShare(W, H, S);
-  const fr0 = Math.min(0.5, limit);
   const e0 = (c.elev * 180) / Math.PI;
   const riseTop = Math.min(F.riseMax, Math.max(0, Math.min(TILT.maxElev, F.elevCap) - e0));
-  const lkMax = Math.max(0, Math.log(Math.min(F.kMax, F.maxD / c.D)));
-  const lo = [0, 0, -F.ballNx, F.ballTop], hi = [lkMax, riseTop, F.ballNx, limit];
-  const clampV = (v: number[]) => v.map((x, i) => Math.max(lo[i], Math.min(hi[i], x)));
-  const fitOf = (v: number[]): TurnFit => ({ lk: v[0], rise: v[1], nx: v[2], fr: v[3] });
-  // how far the stadium lifts the camera anyway (ball centred, nothing moved): only lift beyond that costs
-  const lift0 = ((turnedPose(c, ball, { lk: 0, rise: 0, nx: 0, fr: fr0 }, W, H, spot).elev - c.elev) * 180) / Math.PI;
-  const cost = (v: number[]) => {
-    const x = turnedPose(c, ball, fitOf(v), W, H, spot);
-    const miss = framingMiss(x, W, H, goal, F);
-    const sx = v[2], sy = ((v[3] - fr0) * 2 * H) / W; // the slide in half-widths, both ways
-    const r = F.riseMax > 0 ? v[1] / F.riseMax : 0;
-    // the screen's bottom edge out over a stand costs (its roof is then drawn over the picture: the turned
-    // stills of 13 Oct 2026), and so does the stadium lifting the camera (towards a top-down look)
-    const forced = ((x.elev - c.elev) * 180) / Math.PI - v[1];
-    const over = spot === bowlSpot ? bottomOverStand(x, W, H) : 0; // only a stand's roof can lie over the picture
-    return F.cost.back * v[0] * v[0] + F.cost.slide * (sx * sx + sy * sy) + F.cost.rise * r * r + F.cost.miss * miss * miss + F.cost.missLin * miss
-      + F.cost.stand * (over / 10) ** 2 + F.cost.lifted * (Math.max(0, forced - lift0) / 10) ** 2;
-  };
-  // numbers scaled to about 1; each step at most stepMax x stepDecay^k long
-  const sc = [lkMax, Math.max(1, riseTop), F.ballNx, Math.max(0.05, limit - F.ballTop)];
-  let v = clampV([0, 0, 0, fr0]);
-  for (let k = 0; k < F.iters; k++) {
-    const g = [0, 0, 0, 0], c0 = cost(v);
-    for (let i = 0; i < 4; i++) {
-      if (hi[i] - lo[i] < 1e-9) continue;
-      // one-sided slope (inwards at a bound)
-      const h = (v[i] + 1e-3 * sc[i] <= hi[i] ? 1 : -1) * 1e-3 * sc[i];
-      const a = v.map((x, j) => (j === i ? x + h : x));
-      g[i] = ((cost(a) - c0) / h) * sc[i];
+  const fitAt = (u: number): TurnFit => {
+    let rise = riseTop * u, fit: TurnFit | null = null;
+    // where the stadium lifts the camera (keepInBowl), fit again at the angle it ends up at, so nothing slips off the edge
+    for (let k = 0; k < 3; k++) {
+      const g = fitTurned(c, ball, W, H, goal, e0 + rise, Math.min(1, 2 * u), limit, F);
+      fit = { lk: Math.log(g.D / c.D), rise, nx: g.nx, fr: g.fr };
+      const lifted = (turnedPose(c, ball, fit, W, H, spot).elev * 180) / Math.PI - e0;
+      if (lifted <= rise + 0.05) break;
+      rise = lifted;
     }
-    const gl = Math.hypot(...g);
-    const cap = F.stepMax * Math.pow(F.stepDecay, k);
-    const m = gl > 1e-12 ? Math.min(F.rate, cap / gl) : 0;
-    v = clampV(v.map((x, i) => x - m * g[i] * sc[i]));
-  }
-  return fitOf(v);
+    return fit!;
+  };
+  const share = (fit: TurnFit) => pitchOnScreen(turnedPose(c, ball, fit, W, H, spot), W, H);
+  let best = fitAt(0);
+  if (share(best) >= F.pitchMin) return best;
+  let lo = 0, hi = 1;
+  best = fitAt(hi);
+  for (let i = 0; i < 9; i++) { const m = (lo + hi) / 2, f = fitAt(m); if (share(f) >= F.pitchMin) { hi = m; best = f; } else lo = m; }
+  return best;
 }
 /**
  * In the game the framing is eased towards each frame's answer over FRAME_TURNED.easeS (engineView.ts),

@@ -1,6 +1,6 @@
 /** Whose turn is it? lib/liveTurn.ts with made-up times: npx tsx tests/star/liveTurn.mts */
 import { Turn, type TurnAct } from "../../lib/liveTurn";
-import { TALK } from "../../lib/liveTalk";
+import { TALK, tidyNames } from "../../lib/liveTalk";
 
 let bad = 0;
 const ok = (c: unknown, what: string) => { console.log(`${c ? "  ✓" : "  ✗"} ${what}`); if (!c) bad++; };
@@ -131,6 +131,19 @@ console.log("Never mind, off, typed");
   ok(names(speak(off, "Claude what is that", 10_000, { finalAfter: 600 }).acts) === "line:Claude what is that", "switched off: written down, not answered");
   ok(names(new Turn().typed("is this button too small", 5000)) === "ask:is this button too small", "typed words are always for Claude");
   ok(new Turn().typed("x", 5000).length === 1 && new Turn().mayTalk(5000), "and it may talk at once");
+}
+console.log("Stuck on its name (Harry's share 2P6CJJ, 25 Dec 2026)");
+{
+  const run = (n: number) => Array(n).fill("Claude").join(" ");
+  const t = new Turn(), a = speak(t, run(30), 10_000, { finalAfter: 700 });
+  ok(!names(a.acts).includes("ask") && !names(a.acts).includes("line"), `a run of 30 names is not asked and not written down (${names(a.acts)})`);
+  ok(t.tick(a.last + 5000).length === 0 && !t.busy && !t.named(a.last + 700), "and nothing is left waiting after it");
+  ok(tidyNames(`${run(33)} for some reason it just says hey ${run(200)}`) === "for some reason it just says", `the real words in it are kept (${tidyNames(`${run(33)} for some reason it just says hey ${run(200)}`)})`);
+  const real = new Turn(), b = speak(real, `${run(11)} okay so this is just a complete test`, 10_000, { finalAfter: 700 });
+  ok(!names(b.acts).includes("ask") && names(b.acts).endsWith("line:okay so this is just a complete test"), `talk after a run is written down, not answered (${names(b.acts)})`);
+  const call = new Turn(), c = speak(call, "Claude Claude what is that", 10_000, { finalAfter: 700 });
+  ok(names(c.acts).includes("ask:what is that"), `calling it twice still works (${names(c.acts)})`);
+  ok(tidyNames("hey Claude make the button bigger") === "hey Claude make the button bigger", "an ordinary line is left alone");
 }
 console.log(bad ? `\n${bad} failed` : "\nAll passed");
 process.exit(bad ? 1 : 0);

@@ -1,0 +1,15 @@
+story-*.mp3: the places, the things and the music of the story mode "Half Each".
+Knowitball's own work, made in code by tools/story-sound/ in December 2026.
+
+Most of them are numpy maths and nothing else: no recording, no sample.
+
+Some have real sounds inside them:
+- The music, and the taps, scrapes and rings of a few things, are played with the
+  recordings of the VS Chamber Orchestra: Community Edition (Versilian Studios,
+  https://github.com/sgossner/VSCO-2-CE), CC0 1.0 Universal. The upright piano in
+  it was sampled by Simon Dalzell of Ivy Audio.
+- The two grounds full of people, their songs and the television next door are
+  built from this game's own crowd files (public/sfx/crowd-*.mp3).
+
+The tune (one tune in two halves) is an original composition for Knowitball.
+Nobody's voice is in here: the songs are crowds shaped by filters, not singers.

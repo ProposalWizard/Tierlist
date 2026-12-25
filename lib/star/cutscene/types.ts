@@ -44,9 +44,9 @@ export type LocationId =
   // training compound, your house's front door and hallway (set.options: car, tier)
   | "driveway" | "car-bay" | "front-door"
   // the story mode's places outside (25 Dec 2026: storySetsOut.ts, presets/storyLocationsOut.ts)
-  | "rec" | "cage" | "carwash" | "busstop" | "terrace"
+  | "rec" | "cage" | "carwash" | "busstop" | "terrace" | "city-training" | "carpark"
   // story mode's inside places (storySetsIn.ts)
-  | "kitchen";
+  | "kitchen" | "city-dressing-room" | "gaffer-office" | "feathers" | "front-room" | "city-press-room" | "city-tunnel" | "city-canteen";
 
 /** Time of day and feeling: sky, sun, grade (presets/moods.ts). */
 export type MoodId =

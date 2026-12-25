@@ -1,0 +1,94 @@
+.news { display: grid; gap: 10px; }
+.news:not(:empty) { margin-bottom: 22px; }
+
+/* ---- one account's face: its picture with the platform's mark on it ---- */
+.face { position: relative; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--soft); }
+.face > img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.face > i { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; padding: 3px; border-radius: 50%; background: var(--bg); }
+
+/* ---- a group, and the accounts in it as flat rows ---- */
+.group { margin-bottom: 30px; }
+.group > header { display: flex; align-items: center; gap: 4px; min-height: 44px; }
+.group h2 { overflow-wrap: anywhere; }
+.row { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1.25fr) minmax(0, 1.2fr) 150px 250px; gap: 4px 16px; align-items: center; padding: 13px 0; border-bottom: 1px solid var(--line); }
+.row small { display: block; color: var(--dim); }
+.name { overflow: hidden; }
+.name > :first-child { display: block; max-width: 100%; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: none; text-align: left; }
+.name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The whole row opens the account; its own button sits on top of that. */
+.name > button::after, .name > a::after { content: ""; position: absolute; inset: 0; }
+.name > :focus-visible { outline: none; }
+.row:has(.name > :focus-visible) { outline: 3px solid var(--act); outline-offset: -2px; border-radius: var(--r); }
+@media (hover: hover) { .row:has(.name > button):hover, .row:has(.name > a):hover { background: linear-gradient(var(--soft), var(--soft)) padding-box; box-shadow: -10px 0 var(--soft), 10px 0 var(--soft); } }
+.fresh { background: var(--wash); box-shadow: -10px 0 var(--wash), 10px 0 var(--wash); }
+.week small, .reach small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.whole { white-space: nowrap; }
+.done { color: var(--good); font-weight: 600; }
+.state { display: flex; flex-wrap: wrap; gap: 0 12px; align-items: center; justify-content: flex-end; text-align: right; }
+.state > a { position: relative; }
+.state > small { flex-basis: 100%; }
+.hand { color: var(--warn); }
+.bad, .row small.bad { color: var(--bad); }
+.warn { color: var(--warn); }
+.row > p { grid-column: 2 / -1; font-size: 14px; }
+
+@media (max-width: 860px) {
+  .row { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 2px 12px; }
+  .row > .face { grid-row: 1 / span 2; }
+  .name { grid-area: 1 / 2 / span 2; }
+  .state { grid-area: 1 / 3; align-self: end; font-size: 14px; }
+  .state > small { display: none; }
+  .reach { grid-area: 2 / 3; align-self: start; font-size: 14px; color: var(--dim); text-align: right; }
+  .reach small, .last { display: none; }
+  .has { grid-area: 1 / 3 / span 2; align-self: center; }
+  .has > :not(a) { display: none; }
+  .row:has(.has) .reach { display: none; }
+  .week { grid-column: 2 / -1; font-size: 14px; padding-top: 3px; }
+  .week small { display: inline; }
+  .week:empty { display: none; }
+  .row > p { grid-column: 2 / -1; }
+}
+.link { font-weight: 600; }
+
+/* ---- windows ---- */
+.title { display: flex; align-items: center; gap: 11px; }
+.title > span:last-child { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.title > .face { background: var(--soft); }
+.foot { display: flex; align-items: center; gap: 10px; width: 100%; }
+.foot > :last-child { margin-left: auto; min-width: 110px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 36px; align-items: start; }
+.col { display: grid; gap: 14px; align-content: start; }
+@media (max-width: 860px) { .cols { grid-template-columns: 1fr; gap: 20px; } }
+.lab { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--dim); font-weight: 500; }
+.lab a { color: var(--ink); }
+.time { display: flex; align-items: center; padding-left: 13px; border: 1px solid var(--edge); border-radius: var(--r); font-weight: 500; }
+.time button { width: 40px; height: 42px; display: grid; place-items: center; color: var(--dim); }
+.time button svg { width: 16px; height: 16px; }
+.addTime { display: flex; gap: 10px; }
+.addTime > input { flex: 1 1 130px; }
+
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tiles button { display: flex; align-items: center; gap: 12px; width: 100%; height: 100%; min-height: 64px; padding: 10px 14px; border: 1px solid var(--edge); border-radius: var(--r2); background: var(--raise); }
+@media (hover: hover) { .tiles button:hover { background: var(--soft); border-color: var(--dim); } }
+.tiles b { display: block; font-weight: 600; line-height: 1.25; }
+.tiles small { color: var(--dim); }
+
+.found li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 13px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.found li > div { flex: 1 1 180px; }
+.found b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.found small { display: block; color: var(--dim); }
+.found small.bad { color: var(--bad); }
+.found li > span:last-child:has(select) { flex: 0 1 270px; }
+.into { display: flex; align-items: center; gap: 12px; }
+.into > span:first-child { font-weight: 500; }
+.why { flex: 1 1 240px; align-self: center; color: var(--bad); font-size: 14px; }
+@media (max-width: 860px) { .found li > span:last-child:has(select) { flex: 1 1 100%; } }
+
+.sort > li > div { display: flex; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--line); }
+.sort > li { background: var(--raise); }
+.sort > li:last-child > div { border-bottom: 0; }
+.away li { display: flex; align-items: center; gap: 12px; min-height: 58px; border-bottom: 1px solid var(--line); }
+.away li:last-child { border-bottom: 0; }
+.away li > span:nth-child(2) { flex: 1; }
+.away b { display: block; font-weight: 600; overflow-wrap: anywhere; line-height: 1.3; }
+.away small { color: var(--dim); }

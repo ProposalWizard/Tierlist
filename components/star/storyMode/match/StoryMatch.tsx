@@ -33,7 +33,7 @@ import { POST_L, POST_R } from "@/lib/star/pitch";
 import type { FlagValue, StoryMatch as Match, StoryMoment } from "@/lib/star/storyMode/types";
 import { dressFrame } from "@/lib/star/storyMode/match/dress";
 import { footOf as footOfPlan, goodSpots, helpTurn, numberAt, powerFor, sideOf, whoIs, type Foot, type Side as FootSide } from "@/lib/star/storyMode/match/foot";
-import { cameraGround, setPlaceLive, setStoryGround } from "@/lib/star/storyMode/match/ground";
+import { behindYou, cameraGround, setPlaceLive, setStoryGround } from "@/lib/star/storyMode/match/ground";
 import { planFor } from "@/lib/star/storyMode/match/moments";
 import { CAST, setStoryYou, viewAsksWho, type CastId } from "@/lib/star/storyMode/match/people";
 import { loadPictures, pictureFor } from "@/lib/star/storyMode/match/pictures";
@@ -138,7 +138,8 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     skills.current.power = f.skills.power; skills.current.technique = f.skills.technique;
     scene.current.banners = false;
     scene.current.keeper = plan.keeper === "off" ? false : undefined;
-    setPlaceLive({ end: endOf(match.id, m.id) });
+    const stood = pictureFor(match.id, m.id)?.player;
+    setPlaceLive({ end: endOf(match.id, m.id), ...(stood ? { wide: behindYou(stood) } : {}) });
     lookAt.current = goodSpots([POST_L, POST_R], { number: plan.number, ...(f.help >= 1 && plan.keeper !== "off" ? { away: pictureFor(match.id, m.id)?.keeper.x ?? 34 } : {}) });
     caught.current = 0;
     setActiveFoot(s);
@@ -368,7 +369,7 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
   // ── the clock of the cards ──
   const newPerson = view.stage === "cut" && view.i > 0 && moments[view.i - 1] && moments[view.i - 1].as !== q?.as;
   const [cardUp, setCardUp] = useState(false); // its two seconds are over, or it was tapped
-  useEffect(() => { if (view.stage !== "card") return; const t = window.setTimeout(() => setCardUp(true), CARD_MS); return () => window.clearTimeout(t); }, [view.stage]);
+  useEffect(() => { if (view.stage !== "card" || !built) return; const t = window.setTimeout(() => setCardUp(true), CARD_MS); return () => window.clearTimeout(t); }, [view.stage, built]); // two seconds of the place itself, not of a dark card
   useEffect(() => { if (view.stage === "card" && cardUp && open && built) setView((v) => ({ ...v, stage: "live" })); }, [view.stage, cardUp, open, built]);
   const [cutUp, setCutUp] = useState(false);
   useEffect(() => {

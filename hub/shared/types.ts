@@ -30,12 +30,12 @@ export interface FileRow {
 }
 /** What a file is for. When the upload finishes the hub puts it there by itself. */
 export type FileUse =
-  | { to: "version"; videoId: string; note?: string; group?: string; of?: number; index?: number }
+  | { to: "version"; videoId: string; note?: string; group?: string; of?: number; index?: number; /** The number in its own name ("v3"). Used when nothing here has it or a higher one. */ n?: number }
   | { to: "poster"; versionId: string } | { to: "sheet"; versionId: string } | { to: "cover"; videoId: string } | { to: "swipe"; swipeId: string }
   | { to: "swipe-thumb"; swipeId: string } | { to: "swipe-sheet"; swipeId: string } | { to: "board"; boardId: string } | { to: "doc"; docId: string } | { to: "account"; accountId: string } | { to: "loose" };
 
-export interface Doc { id: string; videoId: string | null; kind: "script" | "page"; title: string; body: string; rev: number; by: string; via: Via; at: number; changedBy: string; changedVia: Via; changedAt: number; archivedAt: number | null }
-export interface DocRev { id: string; docId: string; rev: number; body: string; by: string; via: Via; at: number }
+export interface Doc { id: string; videoId: string | null; kind: "script" | "page"; title: string; body: string; rev: number; by: string; via: Via; at: number; changedBy: string; changedVia: Via; changedLabel?: string | null; changedAt: number; archivedAt: number | null }
+export interface DocRev { id: string; docId: string; rev: number; body: string; by: string; via: Via; label: string | null; at: number }
 export interface Board { id: string; videoId: string | null; title: string; by: string; at: number; changedAt: number; archivedAt: number | null }
 export interface BoardItem { id: string; boardId: string; kind: "note" | "text" | "image" | "link" | "video" | "box" | "arrow" | "pen"; x: number; y: number; w: number; h: number; z: number; data: Record<string, unknown>; by: string; changedAt: number; goneAt: number | null }
 
@@ -45,10 +45,12 @@ export interface Swipe {
   thumbId: string | null; thumbUrl: string | null; fileId: string | null; sheetId: string | null; note: string | null; tags: string[] | null; kind: Kind | null; hook: string | null;
   seconds: number | null; views: number | null; state: "new" | "read" | "failed"; stateNote: string | null; read: SwipeRead | null; readBy: string | null; readAt: number | null;
   by: string; via: Via; at: number; archivedAt: number | null;
+  /** The same post had two cards: this one was folded into that one. */ joinedTo?: string | null; /** Waiting to be looked up since, or again at. */ lookAt?: number | null; lookTries?: number | null; /** When its link was last looked up. */ lookedAt?: number | null; /** While the title is only the hub's guess: the line in the activity log that says it too. */ titleGuess?: number | null;
 }
 export interface Note {
   id: string; videoId: string; versionId: string; atS: number | null; toS: number | null; x: number | null; y: number | null; drawing: unknown | null;
   text: string; by: string; via: Via; label: string | null; at: number; doneBy: string | null; doneAt: number | null; parentId: string | null;
+  /** Which picture of a static it is on, counted from 0. Null: all of them, or a video. */ page: number | null;
 }
 
 export interface Group { id: string; name: string; sort: number; at: number }
@@ -81,6 +83,7 @@ export interface Published extends Numbers {
   /** Views when the post was 1, 3, 7 and 28 days old, so posts are compared at the same age. */
   v1: number | null; v3: number | null; v7: number | null; v28: number | null;
   numbersAt: number | null; hitAt: number | null; goneAt: number | null; by: string | null;
+  /** 1: someone said it has no video here, so nobody needs to ask again. */ alone?: number | null;
 }
 export interface Snap { publishedId: string; at: number; views: number | null; likes: number | null; comments: number | null; shares: number | null; saves: number | null; reach: number | null; avgPct: number | null }
 export interface DayStat { accountId: string; day: string; followers: number | null; views: number | null; reach: number | null; minutes: number | null }
@@ -88,13 +91,15 @@ export interface Detail { publishedId: string; kind: "retention" | "traffic" | "
 export interface Comment { id: string; publishedId: string; externalId: string; author: string; text: string; likes: number; at: number; replies: number; replied: boolean; hiddenAt: number | null }
 
 /** A saved example with its links ready to show. */
-export interface SwipeView extends Swipe { thumb: string | null; file: { url: string; type: string; name: string; download: string } | null; sheet: string | null; usedIn: { id: string; code: string; title: string }[] }
+export interface SwipeView extends Swipe { /** Its title and picture are being fetched right now. */ looking: boolean; thumb: string | null; file: { url: string; type: string; name: string; download: string } | null; sheet: string | null; usedIn: { id: string; code: string; title: string }[] }
 
 export interface Partner { id: string; name: string; platform: string | null; link: string | null; followers: number | null; idea: string | null; state: "idea" | "asked" | "talking" | "yes" | "no"; who: string | null; by: string; via: Via; at: number; changedAt: number; archivedAt: number | null }
 export interface Read { id: string; kind: "week" | "note"; title: string; body: string; data: unknown | null; fromDay: string | null; toDay: string | null; by: string; via: Via; label: string | null; at: number }
 /** A job left for whichever Claude looks next. */
 export interface Ask { id: string; kind: "script" | "words" | "swipe" | "notes" | "read" | "other"; videoId: string | null; swipeId: string | null; text: string; state: "waiting" | "taken" | "done" | "dropped"; by: string; at: number; takenBy: string | null; takenAt: number | null; doneAt: number | null; answer: string | null }
 export interface EventRow { id: number; at: number; kind: string; by: string; via: Via; label: string | null; text: string | null; videoId: string | null; postId: string | null; accountId: string | null; data: Record<string, unknown> | null }
+/** Who did something: the person, and the chat or bot that did it for them. */
+export interface EventBy { personId: string; via: Via; label: string | null }
 export interface SavedView { id: string; name: string; screen: string; data: Record<string, unknown>; by: string; at: number }
 
 /* ---- what the screens get: rows with the joined-up parts ---- */
@@ -103,12 +108,15 @@ export interface VideoCard extends Video {
   poster: string | null; latest: { id: string; n: number; at: number; by: string; approved: boolean; seconds: number | null } | null;
   /** The newest approved version. This is what "the latest video" means. */
   approved: { id: string; n: number } | null;
-  versions: number; openNotes: number; hasScript: boolean; examples: number; nextPostAt: number | null; postState: PostState | null; views: number | null; out: number;
+  versions: number; openNotes: number; hasScript: boolean; examples: number; nextPostAt: number | null; postState: PostState | null; /** The post nextPostAt and postState talk about. */ postId: string | null; views: number | null; out: number;
+  /** When it last went out somewhere. */ outAt: number | null;
 }
 export interface TargetView extends Target { account: Pick<Account, "id" | "name" | "platform" | "how" | "handle" | "state" | "url">; problems: Problem[]; text: { title: string; text: string } }
 export interface PostView extends Post {
+  /** Changes with everything a yes covers. Give it back as `seen` with the yes, so it only counts for what was on the screen. */ print: string;
   targets: TargetView[]; problems: Problem[]; missed: boolean;
-  video: { id: string; code: string; title: string; kind: Kind; poster: string | null; who: string | null };
+  /** It had its yes, and somebody who can't give one changed it after that. Going on takes a new yes. */ yesGone: boolean;
+  video: { id: string; code: string; title: string; kind: Kind; poster: string | null; coverId: string | null; who: string | null };
   version: { id: string; n: number; approved: boolean };
   /** Everything a person needs to post by hand. */
   files: { name: string; type: string; url: string; download: string }[];

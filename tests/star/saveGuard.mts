@@ -10,8 +10,8 @@ const store = new Map<string, string>();
 
 import { makeInitialCareer, creditMatchResult, advanceSeason, awardLeagueTrophyIfWon, SPONSOR_CATEGORIES } from "../../lib/star/careerFlow";
 import { finaliseMatch } from "../../lib/star/matchStats";
-import { applyLevelResult, highestUnlocked, starsOf } from "../../lib/star/trainingLevels";
-import { computeStarRating } from "../../lib/star/rating";
+import { applyLevelResult, highestUnlocked, skillsBefore, starsOf } from "../../lib/star/trainingLevels";
+import { computeStarRating, honoursBefore } from "../../lib/star/rating";
 import { spendTrainingSession, trainingLeft } from "../../lib/star/week";
 import { BOOTS_CATALOGUE, KIB_CANS, LIFESTYLE_ITEMS, kibCanPrice } from "../../lib/star/shopData";
 import { freshItem } from "../../lib/star/fame";
@@ -322,6 +322,8 @@ const cheats = (r: ReturnType<typeof checkSave>) => r.findings.filter(f => f.lev
     { name: "five league titles added", f: c => ({ ...c, trophies: [...c.trophies, ...[1, 1, 1, 1, 1].map(() => ({ season: 1, competition: "League One", club: c.player.club }))] }), field: "trophies" },
     { name: "three Ballon d'Ors", f: c => ({ ...c, ballonDorWins: 3 }), field: "ballonDorWins" },
     { name: "star rating to 5", f: c => ({ ...c, starRating: 5 }), field: "starRating" },
+    { name: "kept honour points raised", f: c => ({ ...c, honourKeep: 18 }), field: "honourKeep" },
+    { name: "kept skill points raised", f: c => ({ ...c, skillKeep: { power: 20 } }), field: "skillKeep.power" },
     { name: "fame +5,000", f: c => ({ ...c, fame: c.fame + 5000 }), field: "fame" },
     { name: "reputation to 100", f: c => ({ ...c, reputation: 100 }), field: "reputation" },
     { name: "wage to ★100,000 a week", f: c => ({ ...c, contract: { ...c.contract, wage: 100_000 } }), field: "contract.wage" },
@@ -337,6 +339,21 @@ const cheats = (r: ReturnType<typeof checkSave>) => r.findings.filter(f => f.lev
     const { r } = edit(k.f);
     check(cheats(r).includes(k.field), `caught: ${k.name} (findings: ${JSON.stringify(r.findings.map(f => `${f.level}:${f.field} ${f.was}→${f.now} limit ${f.limit}`))})`);
     check(r.corrected.length === 0 && r.ok === false, `observe mode stores ${k.name} as sent, only flagged`);
+  }
+
+  // A save from before the longer training ladder (25 Dec 2026): 30 levels, a
+  // skill above what its stars are worth now, no kept honours written down.
+  // Loading it (90 levels, honours kept) and training on is not a cheat.
+  {
+    const { prev, savedAt, now } = midCareer();
+    const skill = "technique" as const, stars = [...Array(13).fill(3), ...Array(17).fill(0)];
+    const was = { ...prev, skills: { ...prev.skills, [skill]: 66 }, trainingStars: { ...prev.trainingStars, [skill]: stars } } as CareerState;
+    delete (was as Partial<CareerState>).honourKeep; delete (was as Partial<CareerState>).skillKeep;
+    const loaded = { ...was, honourKeep: honoursBefore(was), skillKeep: skillsBefore(was) } as CareerState;
+    const trained = applyLevelResult(loaded, skill, 14, 3).career;
+    const r = checkSave(was, JSON.parse(JSON.stringify(trained)), { mode: "observe", now, prevSavedAt: savedAt, luck: { left: LUCK_CAP, at: now } });
+    const bad = r.findings.filter(f => f.level === "cheat" && (f.field.startsWith("skills") || f.field === "trainingStars" || f.field.startsWith("skillKeep") || f.field === "honourKeep" || f.field === "starRating"));
+    check(trained.skills[skill] > 66 && bad.length === 0, `an older save that keeps its head start and trains on is fine (${JSON.stringify(bad)})`);
   }
 
   // The season rewound: noted (watch), not a cheat — an older copy picked

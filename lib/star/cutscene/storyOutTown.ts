@@ -46,11 +46,15 @@ export class Town {
   }
 
   /** A window filling a hole: frame, a bar across, glass, curtains. `lit`: its light group (its room shows when it is on). */
-  window(x: number, y: number, z: number, w: number, h: number, o: { frame?: string; lit?: number; on?: boolean; curtain?: string | null; bars?: "sash" | "cross" | "none"; seed?: number } = {}) {
+  window(x: number, y: number, z: number, w: number, h: number, o: { frame?: string; lit?: number; on?: boolean; curtain?: string | null; bars?: "sash" | "cross" | "none"; seed?: number; /** across a field: painted flat */ flat?: boolean } = {}) {
     const P = this.paint, f = 0.055, fr = o.frame ?? "#e9e6de", r = rand((o.seed ?? 1) * 97 + 3), on = o.on ?? false;
     const c: Paint = on ? (_x, yy) => mixHex(tone(this.panes.room, -0.35), this.panes.room, Math.min(1, Math.max(0, (yy - y) / h + 0.25))) : (_x, yy) => mixHex(this.panes.low, this.panes.high, Math.pow(Math.max(0, Math.min(1, (yy - y) / h)), 1.3));
     P.quad([x, y, z], [x + w, y, z], [x + w, y + h, z], [x, y + h, z], c, { lit: o.lit ?? 0 });
     if (o.curtain !== null) { const cu = o.curtain ?? "#d9d4c8", k = on ? 0.2 : 0.13 + r() * 0.12, cc: Paint = mixHex(cu, on ? this.panes.room : this.panes.net, on ? 0.45 : 0.6); for (const s of [0, 1]) { const a = s ? x + w - w * k : x, b = s ? x + w : x + w * k; P.quad([a, y, z + 0.006], [b, y, z + 0.006], [b, y + h, z + 0.006], [a, y + h, z + 0.006], cc, { lit: o.lit ?? 0, shade: [0.72, 1] }); } }
+    if (o.flat) {
+      for (const [bw, bh, bx, by] of [[w, 0.075, x + w / 2, y + 0.037], [w, 0.075, x + w / 2, y + h - 0.037], [0.075, h, x + 0.037, y + h / 2], [0.075, h, x + w - 0.037, y + h / 2], ...(o.bars !== "none" ? [[w, 0.055, x + w / 2, y + h * 0.52]] : []), ...(o.bars === "cross" ? [[0.055, h, x + w / 2, y + h / 2]] : [])]) P.panel(bw, bh, bx, by, z + 0.03, fr);
+      P.panel(w + 0.16, 0.1, x + w / 2, y - 0.05, z + 0.15, "#b7aea0"); P.panel(w + 0.2, 0.2, x + w / 2, y + h + 0.1, z + 0.13, "#b3aa9c", { shade: [0.86, 1] }); return this;
+    }
     for (const [bw, bh, bx, by] of [[w, f, x + w / 2, y + f / 2], [w, f, x + w / 2, y + h - f / 2], [f, h, x + f / 2, y + h / 2], [f, h, x + w - f / 2, y + h / 2]]) P.box(bw, bh, 0.05, bx, by, z + 0.02, fr);
     if (o.bars !== "none") P.box(w, 0.045, 0.04, x + w / 2, y + h * 0.52, z + 0.025, fr);
     if (o.bars === "cross") P.box(0.045, h, 0.035, x + w / 2, y + h / 2, z + 0.022, fr);
@@ -60,8 +64,9 @@ export class Town {
   }
 
   /** A front door in its hole: panels, a letter box, a knob, a light over it. */
-  door(x: number, y: number, z: number, w: number, h: number, color: string, o: { lit?: number; on?: boolean; glazed?: boolean } = {}) {
+  door(x: number, y: number, z: number, w: number, h: number, color: string, o: { lit?: number; on?: boolean; glazed?: boolean; flat?: boolean } = {}) {
     const P = this.paint, dh = h - 0.38, mx = x + w / 2, fr = "#e4e0d6";
+    if (o.flat) { P.panel(w, h, mx, y + h / 2, z, fr); P.panel(w - 0.14, 0.24, mx, y + h - 0.17, z + 0.01, o.on ? this.panes.room : this.panes.high, { lit: o.lit ?? 0 }); P.panel(w - 0.14, dh, mx, y + dh / 2, z + 0.01, color, { shade: [0.8, 1.02] }); for (const s of [-1, 1]) for (const [q, k] of [[0.24, 0.34], [0.72, 0.4]]) P.panel((w - 0.14) / 2 - 0.1, dh * k, mx + s * (w - 0.14) * 0.24, y + dh * q, z + 0.016, tone(color, 0.09)); P.panel(w + 0.3, 0.16, mx, y - 0.08, z + 0.44, "#a89f92"); return this; }
     P.box(w, 0.05, 0.08, mx, y + dh + 0.03, z + 0.02, fr); for (const s of [0, 1]) P.box(0.06, h, 0.08, s ? x + w - 0.03 : x + 0.03, y + h / 2, z + 0.02, fr); P.box(w, 0.06, 0.08, mx, y + h - 0.03, z + 0.02, fr);
     P.quad([x + 0.06, y + dh + 0.05, z], [x + w - 0.06, y + dh + 0.05, z], [x + w - 0.06, y + h - 0.05, z], [x + 0.06, y + h - 0.05, z], o.on ? this.panes.room : this.panes.high, { lit: o.lit ?? 0 });
     P.box(w - 0.12, dh, 0.05, mx, y + dh / 2, z - 0.01, color, { shade: [0.8, 1.02] });
@@ -73,16 +78,16 @@ export class Town {
   }
 
   /** One two-up two-down, w wide from x. Its front is on z 0. */
-  house(x: number, o: { w?: number; brick?: string; door?: string; flip?: boolean; seed?: number; lit?: { group: number; which: ("down" | "up" | "up2" | "door")[] }; chimney?: boolean; curtain?: string; plain?: boolean; deep?: number; /** only the hole: the door is the place's own */ noDoor?: boolean } = {}) {
+  house(x: number, o: { w?: number; brick?: string; door?: string; flip?: boolean; seed?: number; lit?: { group: number; which: ("down" | "up" | "up2" | "door")[] }; chimney?: boolean; curtain?: string; plain?: boolean; deep?: number; /** only the hole: the door is the place's own */ noDoor?: boolean; /** across a field: its windows and door painted flat */ far?: boolean } = {}) {
     const w = o.w ?? 4.5, H = 5.15, deep = o.deep ?? 8, br = o.brick ?? "#a45f48", P = this.paint, seed = o.seed ?? 1, on = (k: "down" | "up" | "up2" | "door") => !!o.lit?.which.includes(k), g = (k: "down" | "up" | "up2" | "door") => (on(k) ? o.lit!.group : 0);
     const X = (a: number, len: number) => (o.flip ? w - a - len : a), dn: [number, number, number, number] = [X(1.75, 1.75), 0.78, 1.75, 1.42], dr: [number, number, number, number] = [X(0.42, 0.95), 0.16, 0.95, 2.34], u1: [number, number, number, number] = [X(1.95, 1.35), 3.12, 1.35, 1.25], u2: [number, number, number, number] = [X(0.5, 0.78), 3.12, 0.78, 1.25];
     const shade: Paint = (_x, y) => tone(br, y < 0.3 ? -0.3 : 0);
     this.wall(w, H, x, 0, 0, shade, [dn, dr, u1, u2], 0.12);
     const cur = o.curtain ?? ["#d9d4c8", "#b9a58c", "#9fb0b4", "#c9b0a8"][seed % 4];
-    this.window(x + dn[0], dn[1], -0.12, dn[2], dn[3], { bars: "cross", lit: g("down"), on: on("down"), curtain: cur, seed });
-    this.window(x + u1[0], u1[1], -0.12, u1[2], u1[3], { lit: g("up"), on: on("up"), curtain: cur, seed: seed + 2 });
-    this.window(x + u2[0], u2[1], -0.12, u2[2], u2[3], { lit: g("up2"), on: on("up2"), curtain: cur, seed: seed + 5 });
-    if (!o.noDoor) this.door(x + dr[0], dr[1], -0.12, dr[2], dr[3], o.door ?? "#2f4b3a", { lit: g("door"), on: on("door"), glazed: seed % 3 === 0 });
+    this.window(x + dn[0], dn[1], -0.12, dn[2], dn[3], { bars: "cross", lit: g("down"), on: on("down"), curtain: cur, seed, flat: o.far });
+    this.window(x + u1[0], u1[1], -0.12, u1[2], u1[3], { lit: g("up"), on: on("up"), curtain: cur, seed: seed + 2, flat: o.far });
+    this.window(x + u2[0], u2[1], -0.12, u2[2], u2[3], { lit: g("up2"), on: on("up2"), curtain: cur, seed: seed + 5, flat: o.far });
+    if (!o.noDoor) this.door(x + dr[0], dr[1], -0.12, dr[2], dr[3], o.door ?? "#2f4b3a", { lit: g("door"), on: on("door"), glazed: seed % 3 === 0, flat: o.far });
     // a course of darker brick, the gutter, a down pipe
     P.box(w, 0.09, 0.03, x + w / 2, 2.86, 0.012, tone(br, -0.18)); P.box(w, 0.11, 0.13, x + w / 2, H - 0.02, 0.07, "#2b2d30"); P.box(0.075, H, 0.075, x + (o.flip ? 0.09 : w - 0.09), H / 2, 0.045, "#2f3134");
     // the roof, the back wall, chimney and pots
@@ -91,7 +96,7 @@ export class Town {
     this.slate.quad([x + w, H - 0.05, -deep - e], [x, H - 0.05, -deep - e], [x, H + R, mid], [x + w, H + R, mid], sl, { metre: SLATE });
     P.box(w, 0.12, 0.2, x + w / 2, H + R + 0.02, mid, "#8d5442");
     if (!o.plain) this.brick.quad([x + w, 0, -deep], [x, 0, -deep], [x, H, -deep], [x + w, H, -deep], br, { metre: BRICK });
-    if (o.chimney !== false) { const cx = x + (o.flip ? w : 0); this.brick.box(0.62, 1.6, 1.15, cx, H + R + 0.45, mid + 0.4, tone(br, -0.12), { metre: BRICK }); P.box(0.76, 0.12, 1.3, cx, H + R + 1.28, mid + 0.4, "#8a8278"); for (const q of [-0.36, 0, 0.36]) P.cyl(0.1, 0.13, 0.42, cx, H + R + 1.52, mid + 0.4 + q, q ? "#b1654a" : "#c8b48e", 8); }
+    if (o.chimney !== false) { const cx = x + (o.flip ? w : 0); this.brick.box(0.62, 1.6, 1.15, cx, H + R + 0.45, mid + 0.4, tone(br, -0.12), { metre: BRICK }); P.box(0.76, 0.12, 1.3, cx, H + R + 1.28, mid + 0.4, "#8a8278"); for (const q of [-0.36, 0, 0.36]) P.cyl(0.1, 0.13, 0.42, cx, H + R + 1.52, mid + 0.4 + q, q ? "#b1654a" : "#c8b48e", o.far ? 5 : 8); }
     return this;
   }
   /** The gable wall at an end of a row. */
@@ -101,9 +106,9 @@ export class Town {
     return this;
   }
   /** A row of n from x: each a little different. `lit(i)`: which of its windows are on, in which group. */
-  row(x: number, n: number, o: { w?: number; seed?: number; plain?: boolean; /** every brick a step towards this colour */ wash?: [string, number]; lit?: (i: number) => { group: number; which: ("down" | "up" | "up2" | "door")[] } | undefined; skip?: number[] } = {}) {
+  row(x: number, n: number, o: { w?: number; seed?: number; plain?: boolean; far?: boolean; /** every brick a step towards this colour */ wash?: [string, number]; lit?: (i: number) => { group: number; which: ("down" | "up" | "up2" | "door")[] } | undefined; skip?: number[] } = {}) {
     const w = o.w ?? 4.5, r = rand(o.seed ?? 4), br = ["#a45f48", "#9a5640", "#ad6a50", "#93523e", "#a8654c", "#b8a58c"], dr = ["#2f4b3a", "#26324d", "#7a2723", "#1f2022", "#c9c4b6", "#46606e", "#5a3a28"];
-    for (let i = 0; i < n; i++) { const bi = Math.floor(r() * br.length), di = Math.floor(r() * dr.length), sd = Math.floor(r() * 40); if (o.skip?.includes(i)) continue; this.house(x + i * w, { w, brick: o.wash ? mixHex(br[bi], o.wash[0], o.wash[1]) : br[bi], door: dr[di], flip: i % 2 === 1, chimney: i % 2 === 0, seed: sd, plain: o.plain, lit: o.lit?.(i) }); }
+    for (let i = 0; i < n; i++) { const bi = Math.floor(r() * br.length), di = Math.floor(r() * dr.length), sd = Math.floor(r() * 40); if (o.skip?.includes(i)) continue; this.house(x + i * w, { w, brick: o.wash ? mixHex(br[bi], o.wash[0], o.wash[1]) : br[bi], door: dr[di], flip: i % 2 === 1, chimney: i % 2 === 0, seed: sd, plain: o.plain, far: o.far, lit: o.lit?.(i) }); }
     this.gable(x, -1); this.gable(x + n * w, 1);
     return this;
   }

@@ -18,7 +18,7 @@ const PLACES: Record<StoryPlace, string[]> = {
   rec: ["rec"], cage: ["cage", "training-ground"], carwash: ["carwash", "street"], busstop: ["busstop", "street"],
   street: ["terrace", "street"], "car-park": ["carpark", "street"], van: ["van", "car"], kitchen: ["kitchen", "lounge"],
   office: ["gaffer-office", "office"], lounge: ["front-room", "lounge"], pub: ["feathers", "pub"],
-  tunnel: ["tunnel"], pitch: ["pitch"], "dressing-room": ["dressing-room"], "press-room": ["press-room"], "training-ground": ["training-ground"], canteen: ["canteen"],
+  tunnel: ["city-tunnel", "tunnel"], pitch: ["pitch"], "dressing-room": ["city-dressing-room", "dressing-room"], "press-room": ["city-press-room", "press-room"], "training-ground": ["training-ground"], canteen: ["city-canteen", "canteen"],
 };
 const INSIDE = new Set<StoryPlace>(["kitchen", "office", "lounge", "pub", "dressing-room", "press-room", "canteen"]);
 
@@ -81,7 +81,7 @@ const MORE: Record<string, Record<string, Spot>> = {
 };
 /** On a seat, by the mark's own name, in the story's places. */
 const SEATS: Record<string, string[]> = {
-  kitchen: ["table", "stool", "chair"], van: ["driver", "middle", "passenger"], "gaffer-office": ["desk", "chair"], "front-room": ["sofa", "armchair"], feathers: ["table", "table2", "chair"],
+  kitchen: ["table", "stool", "chair"], van: ["driver", "middle", "passenger"], "gaffer-office": ["desk", "chair"], "front-room": ["sofa", "armchair"], feathers: ["table", "table2", "chair", "bar"], "city-dressing-room": ["bench", "bench2", "bench-end"], "city-press-room": ["table", "side"],
   "dressing-room": ["bench", "bench2", "bench-end"], "press-room": ["table", "side"], busstop: ["bench", "bench2"],
 };
 

@@ -35,12 +35,16 @@ export default function MatchSlot({ match, flags, join, held, onDone }: MatchSlo
       if (at === "card" && join && !passed) { passed = true; m.querySelector<HTMLElement>("[data-sm-card=kickoff]")?.click(); }
       if (at !== "card" || !join) { clearInterval(t); held.lift(at === "card" ? 0 : 0.3); }
     }, 40);
-    return () => clearInterval(t);
+    // the match ends by putting the ball back on its spot: the picture that is held is the one before that
+    const k = join ? setInterval(() => {
+      if (document.querySelector<HTMLElement>("[data-story-match-root]")?.dataset.stage === "after") requestAnimationFrame(() => { if (!over.current) held.keep(document.querySelector<HTMLCanvasElement>("[data-story-match-root] [data-real3d] canvas")); });
+    }, 200) : null;
+    return () => { clearInterval(t); if (k) clearInterval(k); };
   }, [held, join]);
   const end = useCallback((r: Record<string, boolean>) => {
     if (over.current) return;
     over.current = true;
-    if (!join || !held) { done.current(r); return; }
+    if (!join || !held || held.takeKept()) { done.current(r); return; }
     void lastOfMatch(held).finally(() => done.current(r));
   }, [join, held]);
   return <StoryMatch match={match} flags={flags} onDone={end} />;
