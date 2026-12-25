@@ -1725,7 +1725,7 @@
   "title": "v63 · ChatGPT vs Claude build FC 27 (blind tested)",
   "stage": "script",
   "owner": "Claude",
-  "updated": "2026-12-25T00:50:00Z",
+  "updated": "2026-12-25T02:00:00Z",
   "postOn": "2026-12-18",
   "line": "Claude Code vs Codex: same prompt, 3 rounds (60+30+30 min), 8 filmed challenges + a blind panel (Mikey, Leo, a mate). Harry buys ChatGPT Plus Thu 09:00, films Thu 13:30-20:30.",
   "script": "docs/marketing/plans/fri-gpt-vs-claude-fc27.md",
@@ -1737,7 +1737,8 @@
    "2026-12-16 Harry's idea.",
    "2026-12-17 Full plan + gate (CROWDED, edge = blind panel + play both; exact Astra vs Fable copy got 1.7k). Posts Fri 18 Dec.",
    "2026-12-24 Gap closing (404k in 1 day for a rival). Re-scripted: opens on the finished games, judges guess which is Claude.",
-   "2026-12-25 Harry: move quick. START NOW box in the kit; judges are not needed on build day."
+   "2026-12-25 Harry: move quick. START NOW box in the kit; judges are not needed on build day.",
+   "2026-12-25 Harry suggested FM27 instead. FM27 kit written in v77-gpt-vs-claude-fm27; FC 27 kit kept in v63. Models: Opus 5.6 and GPT-6.3 Astra."
   ]
  },
  {
