@@ -49,7 +49,7 @@ export function readDays(d: Desk, s: string): { from: string; to: string } | nul
 export function readSpan(d: Desk, s: string): { from: string; to: string } {
   const x = readDays(d, s); if (!x) { const day = readDay(d, s, true); return { from: day, to: day }; } if (x.from > d.today) throw oops("bad", `${quote(s, 40)} hasn't happened yet.`); return { from: x.from, to: x.to > d.today ? d.today : x.to };
 }
-type When = Pick<ArgsOf<"post.move">, "at" | "day" | "time" | "now">;
+export type When = Pick<ArgsOf<"post.move">, "at" | "day" | "time" | "now">;
 /** The day and the time something has already: a post's own, else what its video is planned for. */
 export interface Own { day: string | null; time: string | null }
 export const ownTime = (d: Desk, v: Pick<T.Video, "planDate" | "planTime">, p?: { at: number | null }): Own => (p?.at != null ? { day: dayOf(p.at, d.space.tz), time: clockOf(p.at, d.space.tz) } : { day: v.planDate, time: v.planTime });

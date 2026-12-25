@@ -234,3 +234,13 @@ describe("a job on a video that is binned, and brought back", () => {
     f.r.as(H(), "ask.drop", { id: a }); const told = () => f.r.as(H(), "events.list", {}).filter((e) => e.kind === "ask").length, n = told(); expect(f.r.as(H(), "ask.open", { id: a })).toMatchObject({ state: "waiting", text: "Count the kits", answer: "Four", doneAt: null, takenBy: null }); f.r.answers.forget(); expect(told()).toBe(n);
   });
 });
+
+describe("\"schedule 7 for friday at 6\", and there is no video yet", () => {
+  it("nothing is booked, and the answer says how the day is held", async () => {
+    const what = 'Nothing booked: short 007 "The match that never ended 7" has no video yet. ', words = [{ caption: "He stood up" }]; for (const k of [me, grok]) expect(await no(k, "prepare_post", { video: "short 7", day: "friday", time: "18:00", accounts: ["tiktok"] })).toBe(`${what}To hold the day: save_video with day, time, accounts. Now it is planned for Tue 29 Dec (tomorrow) 12:30.`);
+    expect(await no(me, "prepare_post", { video: "short 7", day: "friday", words })).toContain("To hold the day: save_video with day, time, accounts and words."); expect(await no(me, "prepare_post", { video: "short 7" })).toBe(`${what}Its day is held already: planned for Tue 29 Dec (tomorrow) 12:30.`); expect(await no(me, "prepare_post", { video: "short 7", day: "tomorrow", time: "12:30", words })).toBe(`${what}Its day is held already: planned for Tue 29 Dec (tomorrow) 12:30. To keep the words until then: save_video with words.`);
+    expect(await no(me, "prepare_post", { video: "static 1", time: "now" })).toMatch(/^Nothing booked: static 001 "[^"]+" has no picture yet\. Its day is held already: planned for Wed 30 Dec 12:30\.$/); expect(await no(me, "prepare_post", { video: "short 11", day: "friday" })).toMatch(/ has no video yet\. To hold the day: save_video with day, time, accounts\.$/); expect(f.r.as(H(), "words.get", { videoId: f.videos[6]! }).words).toEqual({});
+    // Holding it is one call, and from then on the day is there.
+    expect(await say(me, "save_video", { video: "short 7", day: "friday", time: "18:00", accounts: ["tiktok"] })).toMatch(/planned Fri 1 Jan 18:00/); expect(await no(me, "prepare_post", { video: "short 7", day: "friday", time: "18:00" })).toBe(`${what}Its day is held already: planned for Fri 1 Jan 18:00.`);
+  });
+});
