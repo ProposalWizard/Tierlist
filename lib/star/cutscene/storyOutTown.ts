@@ -101,9 +101,9 @@ export class Town {
     return this;
   }
   /** A row of n from x: each a little different. `lit(i)`: which of its windows are on, in which group. */
-  row(x: number, n: number, o: { w?: number; seed?: number; plain?: boolean; lit?: (i: number) => { group: number; which: ("down" | "up" | "up2" | "door")[] } | undefined; skip?: number[] } = {}) {
+  row(x: number, n: number, o: { w?: number; seed?: number; plain?: boolean; /** every brick a step towards this colour */ wash?: [string, number]; lit?: (i: number) => { group: number; which: ("down" | "up" | "up2" | "door")[] } | undefined; skip?: number[] } = {}) {
     const w = o.w ?? 4.5, r = rand(o.seed ?? 4), br = ["#a45f48", "#9a5640", "#ad6a50", "#93523e", "#a8654c", "#b8a58c"], dr = ["#2f4b3a", "#26324d", "#7a2723", "#1f2022", "#c9c4b6", "#46606e", "#5a3a28"];
-    for (let i = 0; i < n; i++) { const bi = Math.floor(r() * br.length), di = Math.floor(r() * dr.length), sd = Math.floor(r() * 40); if (o.skip?.includes(i)) continue; this.house(x + i * w, { w, brick: br[bi], door: dr[di], flip: i % 2 === 1, chimney: i % 2 === 0, seed: sd, plain: o.plain, lit: o.lit?.(i) }); }
+    for (let i = 0; i < n; i++) { const bi = Math.floor(r() * br.length), di = Math.floor(r() * dr.length), sd = Math.floor(r() * 40); if (o.skip?.includes(i)) continue; this.house(x + i * w, { w, brick: o.wash ? mixHex(br[bi], o.wash[0], o.wash[1]) : br[bi], door: dr[di], flip: i % 2 === 1, chimney: i % 2 === 0, seed: sd, plain: o.plain, lit: o.lit?.(i) }); }
     this.gable(x, -1); this.gable(x + n * w, 1);
     return this;
   }

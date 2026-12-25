@@ -113,7 +113,7 @@ class Stage {
 
 /** The sky of each mood: every place outside has the same weather. */
 const SKIES: Record<string, SkySpec> = {
-  "rain-day": { top: "#76868d", mid: "#98a5a5", low: "#b3beb9", dark: "#76868e", light: "#b2bebb", cover: 1.12, solid: 0.92, sun: [0.42, 0.78, 0.46], drift: 0.012 },
+  "rain-day": { top: "#6e7e86", mid: "#8f9c9d", low: "#adb8b4", dark: "#6d7d86", light: "#a8b4b1", cover: 1.12, solid: 0.92, sun: [0.42, 0.78, 0.46], drift: 0.012 },
   overcast: { top: "#8496a3", mid: "#a3b0b7", low: "#c3cccc", dark: "#8395a1", light: "#c6d0d1", cover: 1.02, solid: 0.95, sun: [0.3, 0.7, -0.6], drift: 0.008 },
   "golden-hour": { top: "#53739f", mid: "#c79a8c", low: "#ffd08c", dark: "#8d6a72", light: "#ffc188", cover: 0.62, solid: 0.9, sun: [0.42, 0.16, -0.89], glow: "#ffb765", glowK: 0.55 },
   day: { top: "#4b83bd", mid: "#97c0de", low: "#dfecf0", dark: "#b4c6d3", light: "#ffffff", cover: 0.55, solid: 0.95, sun: [0.45, 0.72, 0.52] },
@@ -290,9 +290,11 @@ function buildRec(S: Stage) {
   // ── the road and the terraces over it ──
   P.box(0.16, 0.13, 140, -24.42, 0.045, -30, "#8f8d86"); P.box(0.16, 0.13, 140, -31.08, 0.045, -30, "#8f8d86"); P.box(1.6, 0.1, 140, -23.55, 0.05, -30, "#77776f"); P.box(4.7, 0.1, 140, -33.5, 0.05, -30, "#7c7b74");
   marks.line("chalk", -27.75, 12, -27.75, -80, 0.12, "#dcdcd2", 0.6, 4);
-  const lampOn = gold ? 0 : 1;
-  town.in({ at: [-36, 0.1, 21], rot: [0, Math.PI / 2, 0] }, () => { town.row(0, 13, { seed: 6, plain: true, lit: (i) => (gold ? undefined : ({ 4: { group: 1, which: ["down"] as const }, 6: { group: 1, which: ["up"] as const }, 7: { group: 1, which: ["down", "door"] as const }, 10: { group: 1, which: ["down"] as const }, 11: { group: 1, which: ["up2"] as const } } as any)[i]) }); town.lowWall(0, 58.5, 1.5); });
-  town.in({ at: [-36, 0.1, -45.5], rot: [0, Math.PI / 2, 0] }, () => { town.row(0, 11, { seed: 15, plain: true, lit: (i) => (gold ? undefined : ({ 1: { group: 1, which: ["down"] as const }, 4: { group: 1, which: ["up"] as const } } as any)[i]) }); town.lowWall(0, 49.5, 1.5); });
+  const lampOn = gold ? 0 : 1, wash: [string, number] | undefined = gold ? ["#8f8170", 0.24] : undefined;
+  // the sun is low behind the trees: their shade lies over the ground floors, the upstairs and the roofs keep the light, a house here and there has it all
+  if (gold) for (const [z, w, h] of [[8, 11, 4.4], [2.5, 9, 5.2], [-10, 9, 4.8], [-14.5, 10, 6.3], [-19, 8, 5], [-29, 10, 5.4], [-33.5, 9, 6.6], [-45.6, 12, 6], [-54, 11, 5], [-66, 16, 6]]) for (const q of [0, 1]) marks.wall("blob", -35.94 + q * 0.02, 0.1 - h * 0.42 - q * 0.3, z + q * 1.7, 0, -1, w, h, "#2b2138", 0.6);
+  town.in({ at: [-36, 0.1, 21], rot: [0, Math.PI / 2, 0] }, () => { town.row(0, 13, { seed: 6, plain: true, wash, lit: (i) => (gold ? undefined : ({ 4: { group: 1, which: ["down"] as const }, 6: { group: 1, which: ["up"] as const }, 7: { group: 1, which: ["down", "door"] as const }, 10: { group: 1, which: ["down"] as const }, 11: { group: 1, which: ["up2"] as const } } as any)[i]) }); town.lowWall(0, 58.5, 1.5); });
+  town.in({ at: [-36, 0.1, -45.5], rot: [0, Math.PI / 2, 0] }, () => { town.row(0, 11, { seed: 15, plain: true, wash, lit: (i) => (gold ? undefined : ({ 1: { group: 1, which: ["down"] as const }, 4: { group: 1, which: ["up"] as const } } as any)[i]) }); town.lowWall(0, 49.5, 1.5); });
   // the side street between them, climbing away
   for (const [x, z] of [[-31.6, 2], [-31.6, -20], [-31.6, -42], [-31.6, -66]]) streetLamp(P, x, z, Math.PI / 2, { h: 6.4, lit: 0, color: "#e9dcc0" });
   // the bus stop: its shelter, the flag, the timetable
