@@ -122,6 +122,22 @@ export function ackBeat(c: CareerState, b: Beat): CareerState {
   return out;
 }
 
+/**
+ * WHAT HOME LEAVES OUT AT THE VERY START (I2, Harry, 25 Dec 2026: "hide boxes,
+ * cans and locked links"). A new player sees one clear job: tap Play.
+ *   stats  the four number boxes, until your first game is played;
+ *   cans   the three cans, until you get your first one (or the Shop opens,
+ *          where you can buy one).
+ * The Stats and Shop links follow their own locks (page.tsx). A career from
+ * before the unlock order (no `unlocks`) always shows everything.
+ */
+export function homeHides(c: C & Pick<CareerState, "kibCans">): { stats: boolean; cans: boolean } {
+  if (!c.unlocks) return { stats: false, cans: false };
+  const cans = c.kibCans ?? { basic: 0, premium: 0, elite: 0 };
+  const hadOne = seenBeat(c, "candeal") || seenBeat(c, "can") || cans.basic + cans.premium + cans.elite > 0;
+  return { stats: games(c) === 0, cans: isStory(c) && !hadOne && !c.unlocks.open.includes("shop") };
+}
+
 /** A training-day drill was finished. */
 export function recordTrainingDayDrill(c: CareerState, skill: string): CareerState {
   if (!trainingDayOn(c) || !TRAINING_DAY.includes(skill)) return c;

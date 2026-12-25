@@ -1,11 +1,11 @@
 # 020 · The save that wasn't allowed (World Cup quarter-final, 2 July 2010). Facts in e020_handball.json.
 from sets import *
 SKY=dict(shirt='#6cb8ee',trim='#ffffff',shorts='#17181b',socks='#17181b',boots='#f4f4f2',ink='#17181b')
-WHT=dict(shirt='#f6f6f4',trim='#17181b',shorts='#f6f6f4',socks='#f6f6f4',boots='#e2b21c',ink='#17181b')
+WHT=dict(shirt='#ea0000',trim='#ffd21c',shorts='#ea0000',socks='#ea0000',boots='#1c8a45',ink='#ffd21c')
 KEP=dict(shirt='#f5cf1d',trim='#17181b',shorts='#17181b',socks='#f5cf1d',boots='#17181b',long=True,gloves='#f4f4f4',number=1)
 KEG=dict(shirt='#f07a22',trim='#17181b',shorts='#f07a22',socks='#f07a22',boots='#17181b',long=True,gloves='#f4f4f4',number=22)
 REF=dict(shirt='#1c1d24',trim='#f2f2f2',shorts='#1c1d24',socks='#1c1d24',boots='#17181b',chest=None)
-W_=[('toon-p3','#5c3521','#120e0c'),('toon-p1','#6b4029','#15100e'),('toon-d1','#5c3521','#120e0c'),('toon-d2','#6b4029','#15100e')]
+W_=[('toon-p3','#5c3521','#120e0c'),('toon-p1','#a9714a','#2a1a12'),('toon-d3','#6b4029','#d9b25a'),('toon-p6','#8f5a3a','#17110f')]
 S_=[('toon-p2','#e2ad86','#3a2416'),('toon-p6','#d9a27a','#1d130d'),('toon-p3','#d9a27a','#2a1a10')]
 _M=Man
 class Man(_M):
@@ -44,7 +44,7 @@ def s_worked(d):
         bounce(R,t,.05);m.at(0,50.5,0).pose('idle',t,look=(0,mix(12,0,ease(rng(t,.3,.6)))),curl=.05);H=m.joint('Head');m.reach('L',H+Vector((.27,-.30,-.10)),(.5,0,-1));m.reach('R',H+Vector((-.27,-.30,-.10)),(-.5,0,-1));m.feel('look_l' if t<.12 else 'oh' if t<.4 else 'grin');q=ease(t/d);cam(mix((.3,48.0,1.62),(.1,48.35,1.58),q),(0,50.5,1.46),32,shake=.01,t=t,f=3.4,focus=(0,50.4,1.5))
     return fr
 def s_board(d):
-    night();B=scoreboard((0,30,4.6),'#6cb8ee','#f6f6f4',((1,1,'119:58'),(1,1,'119:59')))
+    night();B=scoreboard((0,30,4.6),'#6cb8ee','#ea0000',((1,1,'119:58'),(1,1,'119:59')))
     def fr(t): B(0 if t<.75 else 1);q=ease(t/d);cam(mix((-2.2,14.2,2.4),(.9,15.8,3.5),q),(0,30,4.6),27,f=9,shake=.015,t=t)
     return fr
 def s_header(d):
@@ -52,7 +52,7 @@ def s_header(d):
     def fr(t):
         bounce(R,t,.05);c=.62;j=lambda a: .48*max(0,1-((t-a)/.42)**2);z=j(c);m=A[0];m.at(.05,45,180,z).pose('idle',t,look=(0,mix(-22,10,ease(rng(t,c-.12,c+.06)))),lean=mix(-10,14,ease(rng(t,c-.12,c+.08))));m.reach('L',m.near('Spine01',(.52,-.1,.12)),(1,.3,-.4));m.reach('R',m.near('Spine01',(-.52,-.1,.12)),(-1,.3,-.4));m.feel('shout');h=Vector((.05,45.30,1.72+.48))
         p=arc((3.2,41.5,2.4),h,.7,t/c) if t<c else h.lerp(Vector((-.75,49.2,2.0)),(t-c)/.55);spin(b,p,t)
-        A[1].at(1.45,43.6,170).pose('ready_shuffle',t);A[1].feel('oh')
+        A[1].at(1.0,43.0,172).pose('jog',t);A[1].feel('shout')
         for i,e in enumerate(D_): e.at((-1.05,1.0)[i],(44.4,45.1)[i],(195,170)[i],.7*j(c+.05)).pose('idle',t+i,look=(0,-15));e.feel('worry')
         q=ease(t/d);cam(mix((-.35,49.4,1.15),(-.1,49.0,1.3),q),(.05,45,1.66),26,shake=.015,t=t,f=5,focus=(0,45.1,1.8))
     return fr
@@ -60,7 +60,11 @@ def s_goingin(d):
     R=night('S');m=hero();b=Ball('ball_classic');goal(52.5,1,back=False);A=[wh(0,3),wh(1,15),wh(2,10)]
     def fr(t):
         bounce(R,t,.07);u=t/d;m.at(-.27,51.9,172).pose('ready_shuffle',t);m.feel('shock');spin(b,arc((.6,47.4,2.2),(.33,51.3,2.0),.2,u),t,8)
-        for i,a in enumerate(A): a.at((.15,1.25,.75)[i],(48.2,48.0,46.6)[i],180,.12*abs(math.sin(t*7+i))).pose('idle',t+i);arms(a);a.feel(('grin','laugh','grin')[i])
+        for i,a in enumerate(A):
+            a.at((.15,1.25,.75)[i],(48.2,48.0,46.6)[i],180,.12*abs(math.sin(t*7+i))).pose(('idle','jog','idle')[i],t+i,**({'inplace':True} if i==1 else {}));h=a.joint('Head');Z=Vector((0,0,1));U=Vector((1,0,0));a.feel(('grin','shout','laugh')[i])
+            if i==0: arms(a)
+            elif i==1: a.reach('R',h+U*.22+Z*(.46+.06*math.sin(t*12)),(1,0,-.4))
+            else: a.reach('L',h-U*.62-Z*.02,(-1,0,-.5));a.reach('R',h+U*.62-Z*.02,(1,0,-.5))
         q=ease(u);cam(mix((.45,55.9,1.6),(.3,55.4,1.6),q),(.12,49,1.45),29,shake=.012,t=t,f=5,focus=(.2,48,1.6))
     return fr
 def s_hit(d):
@@ -98,6 +102,7 @@ def s_cry(d):
         bounce(R,t,.05);m.at(.05,44-t*.75,2).pose('walk',t*.85,look=(0,8));m.feel('sad');m.on(c,'Head',(0,0,-.055));m.reach('L',m.near('Head',(.17,-.21,-.17)),(1,0,-.8));m.reach('R',m.near('Head',(-.17,-.21,-.17)),(-1,0,-.8));m.grip(.8);[(setattr(o,'location',m.near('Head',(g*(.062+.012*((t*1.3+u)%1)),-.195,.012-.075*((t*1.3+u)%1)))),setattr(o,'scale',(.011,.009,.017))) for o,g,u in T_];q=t/d;cam(mix((.5,40.6,1.45),(.35,39.9,1.45),q),(.04,44-t*.75,1.34),32,shake=.015,t=t,f=3.6)
     return fr
 def s_taker(d):
+    # v2: they wore all red that night
     R=night('S');a=wh(0,3);b=Ball('ball_classic')
     def fr(t): bounce(R,t,.06);a.at(0,39.6,180).pose('idle',t,look=(0,mix(20,0,ease(rng(t,.25,.6)))));a.feel('blink' if .15<t<.25 else 'think' if t<.6 else 'angry');spin(b,(-.05,41.5,.12),0);q=ease(t/d);cam(mix((.55,43.6,.55),(.3,43.1,.75),q),(0,39.7,1.12),27,shake=.01,t=t,f=5,focus=(0,39.7,1.5))
     return fr
@@ -105,7 +110,12 @@ def s_hope(d):
     R=night('S');A=[wh(i,n) for i,n in((1,15),(2,10),(3,7))]
     def fr(t):
         bounce(R,t,.06)
-        for i,a in enumerate(A): x=(-.72,0,.72)[i];a.at(x,(.1,0,.12)[i],180+(-6,0,6)[i]).pose('idle',t+i*.8,look=(0,-4));p=a.near('Spine01',(0,-.30,.12));(a.reach('L',p+Vector((-.075,0,0)),(-1,0,-.8)),a.reach('R',p+Vector((.075,0,0)),(1,0,-.8)));a.feel(('worry','happy','oh')[i])
+        for i,a in enumerate(A):
+            x=(-.72,0,.72)[i];a.at(x,(.1,0,.12)[i],180+(-6,0,6)[i]).pose('idle',t+i*.8,look=(0,-4))
+            h=a.joint('Head');U=Vector((-1,0,0));F=Vector((0,1,0));Z=Vector((0,0,1));a.feel(('worry','oh','think')[i])
+            if i==0: a.reach('L',h+U*.045+F*.30-Z*.24,U-Z*.7);a.reach('R',h-U*.045+F*.30-Z*.24,-U-Z*.7);a.grip(.05)
+            elif i==1: a.reach('L',h+U*.17-F*.02+Z*.17,U-F*.2);a.reach('R',h-U*.17-F*.02+Z*.17,-U-F*.2)
+            else: a.reach('R',h-U*.04+F*.25-Z*.10,-U-Z);a.reach('L',h+U*.02+F*.20-Z*.38,U-Z*.8);a.grip(.8,'R')
         q=ease(t/d);cam(mix((-.5,4.5,1.5),(.15,3.9,1.55),q),(0,0,1.38),28,shake=.01,t=t,f=5)
     return fr
 def tunnel(front=True):
@@ -124,6 +134,7 @@ def s_peep(d):
         o=ease(rng(t,.1,.55));m.at(-.42+.10*o,.50,0);m.root.rotation_euler=(0,math.radians(4+17*o),0);m.pose('idle',t,look=(-8,0));m.reach('R',(.05,-.17,1.08),(-.3,.8,-1));m.feel('look_r' if t<.7 else 'worry' if t<1.3 else 'blink' if t<1.38 else 'worry');q=ease(t/d);cam(mix((.95,-3.7,1.55),(.55,-2.8,1.5),q),mix((.40,0,1.42),(.30,0,1.45),q),30,shake=.01,t=t,f=5,focus=(.1,.3,1.5))
     return fr
 def s_kick(d):
+    # v2: they wore all red that night
     R=night();goal(52.5,1);a=wh(0,3);k=Man('toon-p6',skin='#d9a27a',hair='#1d130d',**KEP);b=Ball('ball_classic')
     def fr(t): c=.20;bounce(R,t,.06);a.at(-.02,39.25,180).pose('mocap_kick_l',1.40+t-c,loop=False);p=Vector((0,41.5,.12)).lerp(Vector((.5,52.5,2.5)),max(0,t-c)/.45);spin(b,p,max(0,t-c),16);k.at(-.4*rng(t,c,.6),52.1,0).pose('ready_shuffle',t);q=t/d;cam(mix((1.15,36.6,1.5),(1.0,37.0,1.55),q),(.15,46,1.35),30,shake=.02,t=t,f=8,focus=(0,42,1))
     return fr

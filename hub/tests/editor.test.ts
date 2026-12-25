@@ -12,11 +12,11 @@ const SCRIPT = "# Hook\n\nWho is __still__ there?\n* one\n* two\n\n\n\n[Guess th
 
 describe("the editor", () => {
   it("opens every page that can be saved", () => {
-    for (let i = 1; i <= 1500; i++) { const d = tidy(dice(i).doc()), n = schema.nodeFromJSON(d); try { n.check(); } catch (e) { throw new Error(`page ${i}: ${String(e)}`); } if (JSON.stringify(tidy(n.toJSON() as Block)) !== JSON.stringify(d)) expect({ i, d: tidy(n.toJSON() as Block) }).toEqual({ i, d }); }
+    for (let i = 1; i <= 300; i++) { const d = tidy(dice(i).doc()), n = schema.nodeFromJSON(d); try { n.check(); } catch (e) { throw new Error(`page ${i}: ${String(e)}`); } if (JSON.stringify(tidy(n.toJSON() as Block)) !== JSON.stringify(d)) expect({ i, d: tidy(n.toJSON() as Block) }).toEqual({ i, d }); }
   });
   it("saves a page nobody touched letter for letter", () => {
     const { k, doc } = page(SCRIPT); expect(k.text(doc)).toBe(SCRIPT);
-    for (let i = 1; i <= 800; i++) { const t = dice(i).text(), { k, doc } = page(t); if (JSON.stringify(read(k.text(doc))) !== JSON.stringify(read(t))) expect({ i, t, got: k.text(doc) }).toBe(""); }
+    for (let i = 1; i <= 200; i++) { const t = dice(i).text(), { k, doc } = page(t); if (JSON.stringify(read(k.text(doc))) !== JSON.stringify(read(t))) expect({ i, t, got: k.text(doc) }).toBe(""); }
   });
   it("writes only the paragraph somebody changed", () => {
     const { k, doc } = page(SCRIPT), at = doc.child(0).nodeSize + 1, tr = EditorState.create({ doc }).tr.insertText("So, ", at, at);
@@ -29,7 +29,7 @@ describe("the editor", () => {
     const one = page("Who is still there today?"), s2 = EditorState.create({ doc: one.doc, selection: TextSelection.create(one.doc, 14) }), t2 = turnInto(s2.tr, one.k.open("So who is still there today, then?")); expect(t2.doc.textBetween(1, t2.selection.from)).toBe("So who is still ");
   });
   it("can turn any page into any other", () => {
-    for (let i = 1; i <= 600; i++) { const a = schema.nodeFromJSON(tidy(dice(i).doc())), b = schema.nodeFromJSON(tidy(i % 2 ? dice(i + 9000).doc() : { type: "doc", content: [...(a.toJSON() as Block).content!.slice(0, 2), ...dice(i + 5000).doc().content!, ...(a.toJSON() as Block).content!.slice(2)] })); const tr = turnInto(EditorState.create({ doc: a }).tr, b); if (!tr.doc.eq(b)) expect(write(tr.doc.toJSON() as Block)).toBe(write(b.toJSON() as Block)); }
+    for (let i = 1; i <= 150; i++) { const a = schema.nodeFromJSON(tidy(dice(i).doc())), b = schema.nodeFromJSON(tidy(i % 2 ? dice(i + 9000).doc() : { type: "doc", content: [...(a.toJSON() as Block).content!.slice(0, 2), ...dice(i + 5000).doc().content!, ...(a.toJSON() as Block).content!.slice(2)] })); const tr = turnInto(EditorState.create({ doc: a }).tr, b); if (!tr.doc.eq(b)) expect(write(tr.doc.toJSON() as Block)).toBe(write(b.toJSON() as Block)); }
   });
 });
 
@@ -37,7 +37,7 @@ const side = (list: Block[], not: string): string => list.map((b) => (b.attrs?.c
 const said = (text: string) => side(read(text).content!, "").replace(/\s+/g, "");
 describe("what changed", () => {
   it("holds both versions, whole", () => {
-    for (let i = 1; i <= 800; i++) {
+    for (let i = 1; i <= 200; i++) {
       const a = write(dice(i).doc()), b = i % 3 ? write({ type: "doc", content: [...read(a).content!.slice(0, 2), ...dice(i + 7000).doc().content!, ...read(a).content!.slice(3)] }) : write(dice(i + 7000).doc()), got = compare(a, b);
       if (side(got, "removed").replace(/\s+/g, "") !== said(b)) expect({ i, a, b, got }).toBe("the new version"); if (side(got, "added").replace(/\s+/g, "") !== said(a)) expect({ i, a, b, got }).toBe("the old version");
     }

@@ -183,7 +183,7 @@ const trustOf = (luck: number): Trust => (luck <= 10 ? "clear" : luck <= 35 ? "l
 /** What to keep doing and what to rethink: the clear ones first, the ones that could be luck last. Pass the posts in view and every post's score. */
 export function findings(rows: ResultRow[], sc: Map<string, Score>, tz: string): { keep: Finding[]; rethink: Finding[]; /** The most posts any one hook, series or audience has, for "too early". */ most: (Pile & { dim: Dim }) | null } {
   type Test = Pile & { dim: Dim; with?: { dim: Dim; key: string } }; const one = new Map<string, Pile>(), said: Finding[] = [], most: Test[] = [];
-  const judge = (tested: Test[], worth: (t: Test) => boolean) => { const luck = deal(rows, sc, tested); tested.forEach((t, i) => { if ((t.verdict === "keep" || t.verdict === "rethink") && worth(t)) said.push({ ...t, luck: luck[i]!, trust: trustOf(luck[i]!) }); }); };
+  const judge = (tested: Test[], worth: (t: Test) => boolean) => { const luck = deal(rows, sc, tested); tested.forEach((t, i) => { if ((t.verdict === "keep" || t.verdict === "rethink") && worth(t)) said.push({ ...t, luck: luck[i]!, trust: t.scored < ENOUGH ? "luck" : trustOf(luck[i]!) }); }); };
   const alone = (dims: Dim[]) => dims.flatMap((dim) => { const ps = piles(rows, sc, dim, tz); for (const p of ps) { one.set(`${dim}/${p.key}`, p); if (WHAT.includes(dim)) most.push({ ...p, dim }); } return ps.length > 1 ? ps.filter((p) => p.videos >= FEW).map((p): Test => ({ ...p, dim })) : []; });
   const what = alone(WHAT); for (const [dim, by] of PAIRS) { const g = grid(rows, sc, dim, by, tz); if (g.cols.length > 1) for (const x of g.rows) for (const y of g.cols) { const p = g.cell[`${x}|${y}`]!; if (p.videos >= FEW) what.push({ ...p, key: x, dim, with: { dim: by, key: y } }); } }
   // A pair is only worth saying with enough posts, and when it says more than the hook alone does.
@@ -198,12 +198,15 @@ export function coin(rows: ResultRow[], sc: Map<string, Score>): number {
 }
 /** "Not tried" can only be said when nearly every post says what it is. */
 export const told = (rows: ResultRow[], d: Dim, tz: string) => rows.length > 0 && rows.filter((r) => valueOf(r, d, tz) != null).length >= 0.8 * rows.length;
-/** What nobody has tried. `ever` is every post on these accounts, at any time. Something that works in one format and was never tried in another goes first. */
-export function untried(ever: ResultRow[], keep: Finding[], choices: { hook: string[]; series: string[]; audience: string[] }, tz: string, kinds: readonly Kind[] = KINDS): Idea[] {
+/** What nobody has tried. `ever` is every post on these accounts, at any time. Something that works in one format and was never tried in another goes first, then hooks nobody used, hooks in a new format (`rank`: how each hook does, the best first), audiences, series. */
+export function untried(ever: ResultRow[], keep: Finding[], choices: { hook: string[]; series: string[]; audience: string[] }, tz: string, kinds: readonly Kind[] = KINDS, rank: Map<string, number | null> = new Map()): Idea[] {
   const out: Idea[] = []; if (!ever.length) return out;
-  for (const f of keep) if (!f.with && (f.dim === "hook" || f.dim === "series") && told(ever, f.dim, tz)) for (const kind of kinds) if (!ever.some((r) => r.kind === kind && valueOf(r, f.dim, tz) === f.key)) out.push({ [f.dim]: f.key, kind, from: f });
-  for (const d of ["hook", "series", "audience"] as const) if (told(ever, d, tz)) { const used = new Set(ever.map((r) => valueOf(r, d, tz)?.toLowerCase())); for (const c of choices[d]) if (!used.has(c.toLowerCase())) out.push({ [d]: c, ...(kinds.length === 1 ? { kind: kinds[0]! } : {}) }); }
-  return out;
+  const never = (d: Dim, key: string, kind: Kind) => !ever.some((r) => r.kind === kind && valueOf(r, d, tz) === key);
+  for (const f of keep) if (!f.with && sure(f) && (f.dim === "hook" || f.dim === "series") && told(ever, f.dim, tz)) for (const kind of kinds) if (never(f.dim, f.key, kind)) out.push({ [f.dim]: f.key, kind, from: f });
+  const unused = (d: "hook" | "series" | "audience") => { if (!told(ever, d, tz)) return; const used = new Set(ever.map((r) => valueOf(r, d, tz)?.toLowerCase())); for (const c of choices[d]) if (!used.has(c.toLowerCase())) out.push({ [d]: c, ...(kinds.length === 1 ? { kind: kinds[0]! } : {}) }); };
+  unused("hook"); const at = (h: string) => rank.get(h) ?? 0;
+  if (kinds.length > 1 && told(ever, "hook", tz)) for (const c of [...choices.hook].sort((a, b) => at(b) - at(a))) if (!out.some((i) => i.hook === c) && ever.some((r) => r.hook === c) && !(at(c) > 0 && at(c) <= WEAK)) for (const kind of kinds) if (never("hook", c, kind)) out.push({ hook: c, kind });
+  unused("audience"); unused("series"); return out;
 }
 
 /* ------------------------------------------------ filters and dates */

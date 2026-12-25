@@ -29,6 +29,7 @@ import * as E from "../../../lib/star/canvasEngine";
 import * as B from "../../../lib/star/keeperBrain";
 import { strikeKind, stepKind } from "../../../lib/star/kindRules";
 import { mulberry32 } from "../../../lib/star/season";
+import { keeperFinishOffForTests } from "../../../lib/star/gameplayVersion";
 import { CX, POST_L, POST_R } from "../../../lib/star/pitch";
 import { launchShot, shotsPro } from "../../../lib/star/shotModel";
 import { shotPowerOn, contactFieldOn, feelPower, feelLift } from "../../../lib/star/shotFeel";
@@ -45,7 +46,9 @@ export const OCT13_GAMEPLAY = ["shotPower", "contactField", "keeperFeel", "mateS
 
 /** "live" = every switch on its default; "oct13" = the Oct 13 update on. Extra keys override. */
 export function setConfig(cfg: "live" | "oct13", extra: Record<string, "new" | "old"> = {}) {
-  for (const s of [...OCT13_GAMEPLAY, "keeperFinish"]) LS.removeItem(`star-gameplay-${s}`);
+  for (const s of OCT13_GAMEPLAY) LS.removeItem(`star-gameplay-${s}`);
+  // Keeper realism is always on in the game (card M36); "old" here measures the keeper without it.
+  keeperFinishOffForTests(extra.keeperFinish === "old");
   if (cfg === "oct13") for (const s of OCT13_GAMEPLAY) LS.setItem(`star-gameplay-${s}`, "new");
   for (const [k, v] of Object.entries(extra)) LS.setItem(`star-gameplay-${k}`, v);
 }

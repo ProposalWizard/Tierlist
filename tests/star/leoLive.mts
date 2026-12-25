@@ -5,13 +5,14 @@
  *
  * Run: npx tsx tests/star/leoLive.mts
  */
-import { LEO_FEATURES, LEO_LIVE, LEO_UPDATE_KEY, adoptLeoUpdate, leoUpdateLocal, leoUpdateOn, setLeoFeature, setLeoUpdate } from "../../lib/star/leoUpdate";
+import { LEO_FEATURES, LEO_LIVE, LEO_UPDATE_KEY, adoptLeoUpdate, keeperLookChoice, leoUpdateLocal, leoUpdateOn, setLeoFeature, setLeoUpdate } from "../../lib/star/leoUpdate";
 
 const problems: string[] = [];
 let checks = 0;
 const check = (ok: boolean, msg: string) => { checks++; if (!ok) problems.push(msg); };
 
 check(LEO_LIVE.includes("bugFixes") && LEO_LIVE.includes("feedSpeed"), "bug fixes and the fast feed are live");
+check(LEO_LIVE.includes("keeperCatch") && keeperLookChoice() === "natural", "keeper catches and dives are live, in the Natural look (M37)");
 const rest = LEO_FEATURES.map(f => f.id).filter(id => !LEO_LIVE.includes(id));
 const liveOn = (when: string) => { for (const id of LEO_LIVE) check(leoUpdateOn(id), `${when}: ${id} is on`); };
 const restAre = (on: boolean, when: string) => { for (const id of rest) check(leoUpdateOn(id) === on, `${when}: ${id} is ${on ? "on" : "off"}`); };
