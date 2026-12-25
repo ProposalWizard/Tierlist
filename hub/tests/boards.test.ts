@@ -1,6 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { around, boardText, holds, inOrder, layOut, mergeWords, near, noteHeight, numbered, placeIn, type Rect } from "../shared/board";
 import type { BoardItem } from "../shared/types";
+import { boxed, curve, freeSpot, snap, thin } from "../web/src/screens/boards/geo";
+import { Store, wordsOf, type Wire } from "../web/src/screens/boards/store";
+import type { Actor } from "../worker/core/kit";
 import { claude, harry, mikey, viewer, world } from "./world";
 
 const it_ = (o: Partial<BoardItem>): BoardItem => ({ id: "x", boardId: "b", kind: "note", x: 0, y: 0, w: 200, h: 100, z: 0, data: {}, by: "p", changedAt: 0, goneAt: null, ...o });
@@ -105,5 +108,81 @@ describe("the rules", () => {
     expect(() => w.as(harry, "board.put", { boardId: other.id, items: [{ id: i!.id, x: 1 }] })).toThrow("That thing is on another whiteboard."); expect(() => w.as(harry, "board.put", { boardId: b.id, items: [{ kind: "note", data: { text: "x".repeat(70_000) } }] })).toThrow("too big"); expect(() => w.as(harry, "board.put", { boardId: b.id, items: [{ x: 1 }] })).toThrow("what kind");
     for (let k = 0; k < 9; k++) w.as(harry, "board.put", { boardId: b.id, items: Array.from({ length: 300 }, () => ({ kind: "note" as const })) }); expect(() => w.as(harry, "board.put", { boardId: b.id, items: Array.from({ length: 300 }, () => ({ kind: "note" as const })) })).toThrow("This whiteboard is full");
     expect(() => w.as(harry, "board.get", { id: "nope" })).toThrow("That whiteboard is gone.");
+  });
+});
+
+/* ---------------------------------------------------------------- two people at the same whiteboard, with a connection that can drop */
+describe("the whiteboard on the screen", () => {
+  beforeEach(() => { vi.useFakeTimers(); }); afterEach(() => { vi.useRealTimers(); });
+  function desk() {
+    const w = world(), v = w.as(harry, "video.create", { title: "Where are they now" }), b = w.as(harry, "board.open", { videoId: v.id }), all: { s: Store; who: Actor; net: { on: boolean }; since: number | null; kept: { v: string | null }; said: string[]; sends: number }[] = [];
+    const lag = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const news = () => { for (const p of all) setTimeout(() => { if (!p.net.on) return; const r = w.as(p.who, "board.get", { id: b.id, ...(p.since === null ? {} : { since: p.since }) }); setTimeout(() => { p.s.hear(r, p.since === null); p.since ??= r.at; }, 30); }, 60); };
+    const join = (who: Actor, kept: { v: string | null } = { v: null }) => {
+      const net = { on: true }, said: string[] = [], self = { who, net, since: null as number | null, kept, said, sends: 0 } as unknown as (typeof all)[number], over = async <R,>(fn: () => R): Promise<R> => { self.sends++; await lag(40); if (!net.on) throw Object.assign(new Error("No connection."), { code: "net" }); w.clock.now += 1; let r: R; try { r = fn(); } finally { news(); } await lag(40); if (!net.on) throw Object.assign(new Error("No connection."), { code: "net" }); return r; };
+      const wire: Wire = { open: () => over(() => b.id), put: (id, items) => over(() => w.as(who, "board.put", { boardId: id, items })), take: (id, ids) => over(() => { w.as(who, "board.take", { boardId: id, ids }); return w.clock.now; }), keep: { get: () => kept.v, set: (x) => { kept.v = x; } }, says: (t) => said.push(t) };
+      self.s = new Store(b.id, who.personId, wire); all.push(self); news(); return self;
+    };
+    const on = () => w.as(harry, "board.get", { id: b.id }).items, run = (ms = 1500) => vi.advanceTimersByTimeAsync(ms), one = (id: string) => on().find((i) => i.id === id);
+    return { w, b, join, on, one, run };
+  }
+  const plain = { kind: "note" as const, w: 220, h: 88 };
+
+  it("shows a change at once, saves it in one go, and the other person has it within a second", async () => {
+    const { join, run, on } = desk(), h = join(harry), m = join(mikey); await run();
+    const id = h.s.act(() => h.s.add({ ...plain, x: 10, y: 20, data: { text: "Hook" } })); expect(h.s.shown.get(id)).toMatchObject({ x: 10, data: { text: "Hook" } }); expect(on()).toHaveLength(0);
+    h.sends = 0; for (let i = 0; i < 60; i++) { h.s.set(id, { x: 10 + i }); await run(16); } expect(h.sends).toBeLessThan(8); await run(900);
+    expect(m.s.shown.get(id)).toMatchObject({ x: 69, y: 20, data: { text: "Hook" } }); expect(h.s.dirty).toBe(false); expect(m.s.tags.get(id)).toBe("u_harry"); await run(3000); expect(m.s.tags.size).toBe(0);
+  });
+  it("never moves what I am holding, and my place wins when I let go", async () => {
+    const { join, run, one } = desk(), h = join(harry), m = join(mikey); await run(); const id = h.s.add({ ...plain, x: 0, y: 0, data: { text: "a" } }); await run();
+    h.s.begin(); h.s.hold([id]); h.s.set(id, { x: 100, y: 100 }); await run(600); m.s.act(() => m.s.set(id, { x: 900, y: 900 })); await run(600); expect(one(id)).toMatchObject({ x: 900 }); expect(h.s.shown.get(id)).toMatchObject({ x: 100, y: 100 });
+    m.s.act(() => m.s.set(id, { data: { colour: "pink" } })); await run(600); expect(h.s.shown.get(id)!.data.colour).toBe("pink"); h.s.letGo(); h.s.end(); await run(); expect(one(id)).toMatchObject({ x: 100, y: 100, data: { colour: "pink" } }); expect(m.s.shown.get(id)).toMatchObject({ x: 100 });
+  });
+  it("two people writing in one note at the same time: nobody's words are lost, and both end with the same", async () => {
+    const { join, run, one } = desk(), h = join(harry), m = join(mikey); await run(); const id = h.s.add({ ...plain, x: 0, y: 0, data: { text: "Hook." } }); await run();
+    h.s.begin(); h.s.write(id, true); m.s.begin(); m.s.write(id, true); const type = (s: Store, at: "start" | "end", letter: string) => { const t = wordsOf(s.shown.get(id)); s.set(id, { data: { text: at === "end" ? t + letter : letter + t } }); };
+    const a = "start on the goal", b = " Then one name is one beat."; for (let i = 0; i < 27; i++) { if (i < a.length) type(h.s, "start", a[a.length - 1 - i]!); type(m.s, "end", b[i]!); await run(70 + (i % 5) * 31); }
+    h.s.write(id, false); h.s.end(); m.s.write(id, false); m.s.end(); await run(3000); expect(wordsOf(one(id))).toBe("start on the goalHook. Then one name is one beat."); expect(wordsOf(h.s.shown.get(id))).toBe(wordsOf(one(id))); expect(wordsOf(m.s.shown.get(id))).toBe(wordsOf(one(id)));
+  });
+  it("undo takes back only my own change, and leaves what someone changed after me", async () => {
+    const { join, run, one } = desk(), h = join(harry), m = join(mikey); await run(); const id = h.s.act(() => h.s.add({ ...plain, x: 0, y: 0, data: { text: "Hook", colour: "yellow" } })); await run();
+    h.s.act(() => h.s.set(id, { data: { colour: "green" } })); await run(); m.s.act(() => m.s.set(id, { x: 500 })); await run(); expect(h.s.undo()).toMatchObject({ kept: null, ids: [id] }); await run(); expect(one(id)).toMatchObject({ x: 500, data: { colour: "yellow" } });
+    expect(h.s.undo()).toEqual({ ids: [], kept: "u_mikey" }); await run(); expect(one(id)).toBeTruthy(); expect(h.s.undo()).toBeNull();
+    h.s.act(() => h.s.set(id, { data: { text: "Mine" } })); await run(); m.s.act(() => m.s.set(id, { data: { text: "Mikey's" } })); await run(); expect(h.s.undo()!.kept).toBe("u_mikey"); await run(); expect(wordsOf(one(id))).toBe("Mikey's"); expect(m.s.undo()!.kept).toBeNull(); await run(); expect(wordsOf(one(id))).toBe("Mine");
+  });
+  it("brings back what I took off with its arrows, and does it again", async () => {
+    const { join, run, on } = desk(), h = join(harry); await run(); const a = h.s.add({ ...plain, x: 0, y: 0, data: { text: "a" } }), b = h.s.add({ ...plain, x: 400, y: 0, data: { text: "b" } }); h.s.add({ kind: "arrow", x: 0, y: 0, w: 1, h: 1, data: { from: [0, 0], to: [9, 9], fromId: a, toId: b } }); await run();
+    h.s.act(() => h.s.drop([a])); expect(h.s.size).toBe(1); await run(); expect(on()).toHaveLength(1); h.s.undo(); expect(h.s.size).toBe(3); await run(); expect(on()).toHaveLength(3); expect(h.s.tiedTo(a)).toHaveLength(1); h.s.redo(); await run(); expect(on().map((i) => i.id)).toEqual([b]); h.s.undo(); h.s.undo(); expect(h.s.canRedo).toBe(true); await run(); expect(on()).toHaveLength(3);
+  });
+  it("puts a drag back when it is cancelled", async () => {
+    const { join, run, one } = desk(), h = join(harry); await run(); const id = h.s.add({ ...plain, x: 0, y: 0, data: { text: "a" } }); await run(); h.s.begin(); h.s.hold([id]); h.s.set(id, { x: 300, data: { colour: "pink" } }); const made = h.s.add({ ...plain, x: 1, y: 1 }); await run(400); h.s.cancel(); await run(); expect(h.s.shown.get(id)).toMatchObject({ x: 0, data: { text: "a" } }); expect(h.s.shown.has(made)).toBe(false); expect(one(id)).toMatchObject({ x: 0 }); expect(one(made)).toBeUndefined(); expect(h.s.canUndo).toBe(false);
+  });
+  it("keeps changes made without a connection and sends them later, also after the page was closed", async () => {
+    const { join, run, on, one } = desk(), h = join(harry), m = join(mikey); await run(); const id = h.s.add({ ...plain, x: 0, y: 0, data: { text: "Hook" } }); await run();
+    h.net.on = false; h.s.act(() => { h.s.set(id, { x: 50, data: { text: "Hook, then" } }); h.s.add({ ...plain, x: 400, y: 0, data: { text: "new" } }); }); await run(5000); expect(h.s.off).toBe(true); expect(on()).toHaveLength(1); expect(h.kept.v).toContain("Hook, then");
+    m.s.act(() => m.s.set(id, { data: { text: "The Hook" } })); await run(); h.net.on = true; h.s.nudge(); await run(); expect(h.s.off).toBe(false); expect(on()).toHaveLength(2); expect(one(id)).toMatchObject({ x: 50, data: { text: "The Hook, then" } }); expect(h.kept.v).toBeNull();
+    h.net.on = false; h.s.act(() => { h.s.set(id, { x: 70, data: { text: "The Hook, then this" } }); h.s.add({ ...plain, x: 900, y: 0, data: { text: "made offline" } }); }); await run(3000); m.s.act(() => m.s.set(id, { x: 222, data: { text: "First: The Hook, then" } })); await run();
+    const back = join(harry, { v: h.kept.v }); await run(); expect(on()).toHaveLength(3); expect(one(id)).toMatchObject({ x: 222, data: { text: "First: The Hook, then this" } }); expect(back.kept.v).toBeNull(); expect(back.s.dirty).toBe(false);
+  });
+  it("a refused thing goes back with the reason, and the rest is saved", async () => {
+    const { join, run, on } = desk(), h = join(harry); await run(); h.s.act(() => { for (let i = 0; i < 9; i++) h.s.add({ ...plain, x: i * 300, y: 0, data: { text: i === 4 ? "x".repeat(61_000) : `n${i}` } }); }); await run(4000); expect(on()).toHaveLength(8); expect(h.s.size).toBe(8); expect(h.said).toEqual(["One thing on the whiteboard is too big."]); expect(h.s.dirty).toBe(false);
+    const v = join(viewer); await run(); v.s.act(() => v.s.set(on()[0]!.id, { x: 5555 })); await run(); expect(v.said[0]).toMatch(/look and leave notes/); expect(v.s.shown.get(on()[0]!.id)!.x).not.toBe(5555);
+  });
+});
+
+describe("lines and lining up", () => {
+  const r = (x: number, y: number, w = 200, h = 100): Rect => ({ x, y, w, h });
+  it("runs an arrow out of the sides that face each other", () => {
+    const flat = curve({ r: r(0, 0), tied: true }, { r: r(400, 0), tied: true }).p; expect(flat[0]).toEqual({ x: 206, y: 50 }); expect(flat[3]).toEqual({ x: 394, y: 50 }); expect(flat[1].y).toBe(50);
+    const down = curve({ r: r(0, 0), tied: true }, { r: r(50, 400), tied: true }).p; expect(down[0]).toEqual({ x: 100, y: 106 }); expect(down[3]).toEqual({ x: 150, y: 394 }); const back = curve({ r: r(400, 0), tied: true }, { r: r(0, 0), tied: true }).p; expect(back[0].x).toBe(394); expect(back[3].x).toBe(206);
+    for (const p of curve({ r: r(0, 0, 0, 0), tied: false }, { r: r(0, 0, 0, 0), tied: false }).p) expect(Number.isFinite(p.x)).toBe(true);
+  });
+  it("lines up edges and middles, and keeps the same space as the neighbours", () => {
+    expect(snap(r(303, 4), [r(0, 0)], 6)).toMatchObject({ dy: -4 }); expect(snap(r(303, 40), [r(0, 0)], 6)).toMatchObject({ dx: 0, dy: 0, guides: [] }); const e = snap(r(497, 3), [r(0, 0), r(250, 0)], 6); expect(e).toMatchObject({ dx: 3, dy: -3 }); expect(e.guides.filter((g) => g.gap)).toHaveLength(2);
+  });
+  it("finds the nearest free place, thins a pen line, and measures it from its corner", () => {
+    const walls = [r(0, 0), r(220, 0)], p = freeSpot({ x: 100, y: 50 }, 200, 100, walls, 2000)!; expect(walls.some((b) => near({ ...p, w: 200, h: 100 }, b))).toBe(false); expect(Math.abs(p.y)).toBeLessThan(140); expect(freeSpot({ x: 100, y: 50 }, 200, 100, [r(-5000, -5000, 10000, 10000)], 400)).toBeNull();
+    const line = Array.from({ length: 200 }, (_, i) => [i, i < 100 ? 0 : i - 100]).flat(); expect(thin(line, 0.5)).toEqual([0, 0, 100, 0, 199, 99]); expect(boxed([10, 20, 30, 5])).toEqual({ r: { x: 10, y: 5, w: 20, h: 15 }, points: [0, 15, 20, 0] });
   });
 });
