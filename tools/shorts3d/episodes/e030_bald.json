@@ -1,0 +1,51 @@
+{
+ "code": "030",
+ "slug": "bald",
+ "title": "The Camera And The Bald Man",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "IT LOOKED",
+  "LIKE A BALL"
+ ],
+ "caption": "poor man just doing his job #football #ai #scottishfootball",
+ "lines": [
+  [
+   "l1",
+   "This camera was told to follow the ball. So it followed a bald man's head."
+  ],
+  [
+   "l2",
+   "The club didn't have a cameraman any more. A computer did it."
+  ],
+  [
+   "l3",
+   "It was looking for something round, and shiny."
+  ],
+  [
+   "l4",
+   "And the linesman was bald."
+  ],
+  [
+   "l5",
+   "The ball went left. And the camera stayed on him."
+  ],
+  [
+   "l6",
+   "The ball went right. Still him."
+  ],
+  [
+   "l7",
+   "Then somebody scored. And nobody at home saw it."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

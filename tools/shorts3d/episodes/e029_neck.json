@@ -1,0 +1,51 @@
+{
+ "code": "029",
+ "slug": "neck",
+ "title": "He Didn't Know",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "HE PLAYED",
+  "ON"
+ ],
+ "caption": "and players go down for a shirt pull now #football #mancity #facup",
+ "lines": [
+  [
+   "l1",
+   "He played the end of a cup final with a broken neck. And he didn't know."
+  ],
+  [
+   "l2",
+   "He dived at a striker's feet, and got hit."
+  ],
+  [
+   "l3",
+   "There were no substitutes. So he got up."
+  ],
+  [
+   "l4",
+   "He held his neck, and kept on saving shots."
+  ],
+  [
+   "l5",
+   "His team won. And he collected his medal with his head on one side."
+  ],
+  [
+   "l6",
+   "Three days later, somebody finally took an X-ray."
+  ],
+  [
+   "l7",
+   "Five of the bones in his neck were out of place. And one of them was in two pieces."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}
