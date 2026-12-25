@@ -176,3 +176,5 @@ export const GUARDS: Partial<Record<BuildingId, { range: number; every: number; 
 export const REST = { fine: 60, beaten: 180 };
 /** Going back to a club you have beaten on all three counts brings home this much of the usual. */
 export const AGAIN = 0.35;
+/** What you take is gone from them for a while: this long until a cleaned-out club is worth a full visit again. */
+export const REFILL = 20 * H;

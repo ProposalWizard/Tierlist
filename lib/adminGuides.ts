@@ -3649,7 +3649,7 @@ export const ADMIN_GUIDES = {
   },
   "/club-builder-dev": {
     title: "Knowitball Stadium Royale",
-    what: "Build a football club from a park pitch. Your land fills the screen: put buildings on it, collect what they make, spend it on bigger ones, and take the stadium from level 1 to 4. You can also take your players to other made-up clubs (three so far) and shut their buildings with footballs. Only the team can open it for now.",
+    what: "Build a football club from a park pitch. Your land fills the screen: put buildings on it, collect what they make, spend it on bigger ones, and take the stadium from level 1 to 4. You can also take your players to other made-up clubs (30 of them) and shut their buildings with footballs. Only the team can open it for now.",
     buttons: [
       { group: "The land", items: [["Drag", "Move round your land."], ["Pinch or mouse wheel", "Closer or further away."], ["Tap a building", "It lifts and shows its name, level and what you can do with it. If a coin or star is over it, the first tap collects."], ["Hold a building, then drag", "Pick it up. Squares under it go green or red. The tick puts it down, the cross puts it back."], ["Tap a tree, skip or heap", "Clear it for a small reward. Things outside the fence wait for a bigger stadium."]] },
       { group: "Along the top", items: [["Green coin", "Cash, and how much you can keep."], ["Blue star", "Talent, and how much you can keep."], ["Gold ticket", "Rare. Finishes a job early or hires a builder."], ["Yellow hat", "Builders free, out of how many you have."]] },

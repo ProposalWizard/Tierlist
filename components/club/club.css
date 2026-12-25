@@ -98,3 +98,4 @@
 
 /* A hair short of solid: some browsers skip drawing the picture behind a solid panel, and skip the wrong part of it. */
 .cb-top, .cb-dock, .cb-panel, .cb-sheet, .cb-hint { opacity: .999; }
+@media (max-width: 359px) { .cb-foes .cb-stars svg { width: 16px; height: 16px; } .cb-foes .cb-kit { width: 32px; } .cb-foes button, .cb-foes i { width: 54px; } .cb-foes li { gap: 7px; padding-left: 8px; } .cb-foes b { font-size: 20px; } .cb-foes small { font-size: 16px; } .cb-rules { font-size: 16px; padding: 0 8px 12px !important; } .cb-day li { font-size: 15px; gap: 2px; } .cb-day li svg { width: 15px; } }
