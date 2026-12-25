@@ -228,7 +228,7 @@ class Cut:
     def lineup(s, z):
         """who 0 or 1: the three robots of one team, looking at us. who 2: both teams face to face, behind team A (dir -1: behind team B)"""
         t = z['lineup']; f = s.film('g0')[0]; q = f'lineup_{t}'; s.keep.add(q + '.json'); far = [[-60, -20], [-60, 0], [-60, 20]]; row = [[0, -1.75], [0, 0], [0, 1.75]]
-        pos = row + far if t == 0 else far + row if t == 1 else [[-3, -2.5], [-1.9, -.7], [-3, 1.9], [3, 2.5], [1.9, .7], [3, -1.9]]; face = [[-1, 0]] * 6 if t < 2 else [[1, 0]] * 3 + [[-1, 0]] * 3; b = [-.9, 3.1] if t < 2 else [0, 0]
+        pos = row + far if t == 0 else far + row if t == 1 else [[-3, -2.5], [-1.9, -.7], [-3, 1.9], [3, 2.5], [1.9, .7], [3, -1.9]] if s.size[0] > s.size[1] else [[-1.5, -1.62], [-1.2, -.74], [-1.5, 1.0], [2.6, 2.2], [2.2, .1], [2.6, -1.9]]; face = [[-1, 0]] * 6 if t < 2 else [[1, 0]] * 3 + [[-1, 0]] * 3; b = [-.9, 3.1] if t < 2 else [0, 0]
         fr = [v for p in pos for v in p] + [v for p in face for v in p] + b + [-1, 0, 0]; (s.w.c / f'{q}.json').write_text(json.dumps(dict(teams=f['teams'], fps=30, swap=False, score=[0, 0], events=[], frames=[fr] * 3)))
         o = dict(cam='line', pose='line', label=[] if 'mood' in z else [3 * t, 3 * t + 1, 3 * t + 2], mood=z.get('mood')) if t < 2 else dict(cam='face', dir=z.get('dir', 1), names=False)
         t0 = s.now; s.add(kind='play', match=q, **{'from': 1, 'to': 1}, speed=1, secs=z.get('secs', 3.6), o=o, score=None, big=s.words(z.get('big', '')), bigFrom=z.get('big_from', 0), says=[], hud=dict(clock='none', **(dict(plate='') if t == 2 else {})), sfx=[]); s.caps(len(s.seg) - 1, t0, [[*c[:4], {**(c[4] if len(c) > 4 else {}), **(dict(y=905) if s.size[0] < s.size[1] else dict(y=118) if t == 2 else {})}] for c in z.get('says', [])], f)
@@ -259,7 +259,8 @@ class Cut:
         else: raise SystemExit(f'do not know this scene: {z}')
         c = 0.
         for g in s.seg[n0:]:                                  # a rolling counter and big words can lie over any scene: times count from the start of the scene
-            if 'count' in z: g['count'] = [[round(a - c, 3), v] for a, v in z['count']]
+            if 'count' in z: g['count'] = [[round((a if a >= 0 else a + sum(q['secs'] for q in s.seg[n0:])) - c, 3), v] for a, v in z['count']]      # a time below 0 counts back from the end of the scene
+            if 'still' in z: g['still'] = True                 # ball.mjs leaves this camera alone
             if 'big' in z and 'lineup' not in z: g['big'] = s.words(z['big']); g['bigFrom'] = z.get('big_from', 0) - c
             if 'title' in z: g['title'] = s.words(z['title']); g['titleT'] = [round(v - c, 3) for v in z.get('title_t', [0, 99])]
             c += g['secs']
@@ -333,7 +334,7 @@ class Cut:
         for g in s.seg: print(f"{int(t // 60)}:{t % 60:04.1f}  {g['kind']:5}{g.get('match', g.get('wall', ''))[:14]:15}{g['secs']:5.1f}s  " + ' | '.join(c['text'] for c in g.get('says', [])) + ('  [card]' if g.get('card') else '') + ('  GOAL' if g.get('goal') is not None else '')); t += g['secs']
         print(f'length {int(s.now // 60)}:{s.now % 60:04.1f}, {len(s.seg)} shots', flush=True)
         subprocess.run(['node', str(H / 'cams.mjs'), str(s.w.c)], check=True)          # which way every low shot looks: the side that shows a face
-        subprocess.run(['node', str(H / 'ball.mjs'), str(s.w.c)], check=True)          # the final: the camera swings round the play when a robot would hide the ball
+        subprocess.run(['node', str(H / 'ball.mjs'), str(s.w.c), *(['--all'] if s.size[0] < s.size[1] else [])], check=True)          # the final: the camera swings round the play when a robot would hide the ball
         subprocess.run(['node', str(H / 'caps.mjs'), str(s.w.c)], check=True)          # a free place for every caption that covers a face or the ball, and a closer camera when its robot is too small
 
 

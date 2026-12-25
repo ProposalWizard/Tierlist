@@ -239,11 +239,11 @@ def short(w, test):
     # upright, a ball right behind the near goal line fills the bottom of the picture with an empty wall: such moments go last
     d.last_choice = lambda tag, x: float(np.mean(w.load(tag)[x['match']]['frames'][x['a']:x['b'], 24] < -12)) > .4
     for i, k in enumerate(steps):
-        j = 3 if k == last else i; d.clip(f'g{k}', want[j], L[i] - (1.0 if j > 1 else 0), hud=dict(clock='none'), score=False, plate='', names_on=False, stage=min(i, 3), hold=1.0, goal_zoom=False, lock=True, **(dict(music='11-final-boss', title=f'<b>{last:,} GAMES</b><br>IN 30 SECONDS', title_t=[0, 2.6]) if i == 0 else {}))
-        z = d.sc[-1]; z['says'] = []; z.pop('stare', None); nx = full(steps[i + 1]) if i + 1 < len(steps) else full(k); z['count'] = [[0, full(k)], [L[i] - .9, full(k)], [L[i], nx]]
-    A, B = (f"{q}'S TEAM" if not test else q for q in d.who); d.sc.append(dict(lineup=2, secs=2.6, stage=4, says=[[.2, 2.6, f'<b>{A}</b> v <b>{B}</b>', None]], sfx=[['whistle-start', 1.9, .5]]))
+        j = 3 if k == last else i; d.clip(f'g{k}', want[j], L[i] - (1.5 if j > 1 else 0), hud=dict(clock='none'), score=False, plate='', names_on=False, stage=min(i, 3), hold=1.5, goal_zoom=False, lock=True, **(dict(music='11-final-boss', title=f'<b>{last:,} GAMES</b><br>IN 30 SECONDS', title_t=[0, 2.6]) if i == 0 else {}))
+        z = d.sc[-1]; z['says'] = []; z.pop('stare', None); nx = full(steps[i + 1]) if i + 1 < len(steps) else full(k); z['count'] = [[0, full(k)], [-.4, full(k)], [-.01, nx]]; z.update(dict(still=True) if i == 1 else {})
+    A, B = (f"{q}'S TEAM" if not test else q for q in d.who); d.sc.append(dict(lineup=2, secs=2.6, stage=4, says=[[.2, 2.6, f'<b style="color:var(--a)">{A}</b> v <b style="color:var(--b)">{B}</b>', None]], sfx=[['whistle-start', 1.9, .5]]))
     f = w.load('final')[1]; sh = [e for e in f['events'] if e[1] == 'shot']; a = sh[0][0] if sh else 90
-    d.sc.append(dict(clip=['final', 1, 0, 66], hud=dict(clock='none'), score=False, names_on=False)); d.sc.append(dict(clip=['final', 1, max(67, a - 36), a + 1], hud=dict(clock='none'), score=False, names_on=False, tail=1.6, big='WHO WINS?', big_from=round((a + 1 - max(67, a - 36)) / 30 + .1, 2)))
+    d.sc.append(dict(clip=['final', 1, 0, 66], hud=dict(clock='none'), score=False, names_on=False)); d.sc.append(dict(clip=['final', 1, max(67, a - 36), a + 1], hud=dict(clock='none'), score=False, names_on=False, tail=1.6, big='<span style="position:relative;top:130px">WHO WINS?</span>', big_from=round((a + 1 - max(67, a - 36)) / 30 + .1, 2)))
     S = dict(names=d.who, test='TEST CUT' if test else '', size=[720, 1280], dir='short', lines=[q['lines'] for q in d.T], scenes=d.sc); p = w.d / 'short.json'
     if p.exists(): p = w.d / 'short.new.json'
     p.write_text(json.dumps(S, indent=1, ensure_ascii=False)); print(p, len(d.sc), 'scenes')

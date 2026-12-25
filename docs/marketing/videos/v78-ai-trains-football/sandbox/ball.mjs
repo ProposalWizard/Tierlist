@@ -19,7 +19,7 @@ if(!only)for(const s of E.segments)if(s.o)delete s.o.orb;
 await count(only?'NOW':'BEFORE',true);
 if(!only){
  const TH=[];for(let a=-32;a<=80;a+=4)TH.push(a);const UP=[0,.5,1],A=TH.flatMap(a=>UP.map(u=>[a,u])),nT=TH.length,nU=UP.length;
- for(const s of E.segments){if(!mine(s)||!['low','man'].includes(s.o.cam))continue;await load(s);
+ for(const s of E.segments){if(!mine(s)||s.still||!['low','man'].includes(s.o.cam))continue;await load(s);
   const o=await p.evaluate(([s,DT,A])=>{const o=[],k=Math.round(DT*30),n=Math.round(s.secs*30);for(let i=0;i<n;i++){run(s,i/30);if(i%k===0)o.push(__swings(s,i/30,A))}return o},[s,DT,A]);
   const own=o.map(v=>v.map(([cov,out,h,face,see],j)=>{const[a,u]=A[j];return 3*cov+(cov>=HALF?4:0)+4*out+(see?0:1)-.5*(face&&h>=.14?1:0)+2.5*Math.max(0,.17-Math.min(.17,h))/.17+(a>0?.3*(a/60)**2:.9*(a/30)**2)+.45*u+(s.o.cam==='man'&&a>28?9:0)}));
   // the cheapest way through: at most 4 degrees and half a step up in a tenth of a second

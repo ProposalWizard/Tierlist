@@ -12,6 +12,16 @@ cd /home/user/Tierlist/docs/marketing/videos/v78-ai-trains-football/sandbox && m
 - **The film:** `/home/user/Tierlist/.recordings/v78-ai-trains-football/real/cut/final.mp4`. It is a first version. A person then edits the words in `real/story.json` and pastes the same line again: only the changed shots are drawn again.
 - **Test that a restart changes nothing:** `python3 test_restart.py coaches/direct.py`, about 3 minutes.
 
+## The short (9:16, 30 s), after the film
+
+```
+cd /home/user/Tierlist/docs/marketing/videos/v78-ai-trains-football/sandbox && R=/home/user/Tierlist/.recordings/v78-ai-trains-football/real && rm -f $R/short.json && python3 make.py $R draft --short && python3 make.py $R cut $R/short.json && nice -n 10 node render.mjs $R/short --clean && python3 mix.py $R/short
+```
+
+- The drawing takes 2 minutes (measured with the test teams), the other steps are short. It ends up at `real/short/final.mp4`.
+- It stops as the first shot of match 1 is hit, and never shows who wins. Look at one picture a second before it goes out.
+- The first command throws away hand-made changes to `short.json`. To keep them, start from the `cut` step.
+
 ## When it stops because of the rules answer
 
 The film says "So ChatGPT got to check the rules first." That may only stay if ChatGPT really answered. So the run stops, with the reason, when either coach's `rule_check` is empty, a placeholder, under three words, or not about the rules. It looks at three moments: before the first practice game, when the story is written, and when the film is cut (there both answers must also stand in the story word for word).
