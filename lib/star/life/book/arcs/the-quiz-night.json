@@ -38,12 +38,17 @@
   {
    "id": "the-trophy",
    "title": "Five eleven",
-   "text": "You came last in the pub quiz, and you got a toilet seat. {if arc.glue=='him'}{pal.short} ate the glue. It's down there as his specialist subject.{/if}{if !arc.glue=='him'}Everybody thinks you ate glue. You still get it in the post.{/if}"
+   "text": "You came last in the pub quiz, and you got a toilet seat. Everybody thinks you ate glue. You still get it in the post."
   },
   {
    "id": "the-cheats",
    "title": "Table four",
-   "text": "You got thrown out of a pub quiz for a phone. {if arc.glue=='him'}{pal.short} ate the glue. Carol's got him to admit to a ruler.{/if}{if !arc.glue=='him'}Everybody thinks you ate glue. You still get it in the post.{/if}"
+   "text": "You got thrown out of a pub quiz for a phone. Everybody thinks you ate glue. You still get it in the post."
+  },
+  {
+   "id": "he-ate-glue",
+   "title": "His specialist subject",
+   "text": "{pal.short} ate the glue. It was once. Carol's got it down as his specialist subject."
   }
  ],
  "promises": {},
@@ -360,7 +365,7 @@
       ],
       "bed": [
        {
-        "text": "You can hear him through the ceiling. \"Budapest,\" he's saying. \"Bucharest.\" There's a bit of a gap. \"Budapest.\"",
+        "text": "It comes up through the floor. \"Budapest,\" he's saying. \"Bucharest.\" There's a bit of a gap. \"Budapest.\"",
         "npc": [
          {
           "slot": "pal",
@@ -417,7 +422,7 @@
     "setup": [
      "{if arc.path=='honest'}It's quiz night. It's the capitals. {pal.short} gets nine. He's put Peru City. He has to be told to sit down, twice, for the others.{/if}",
      "{if arc.path=='cheat'}It's quiz night. You're in the beer garden, the pair of you, with your noses on the window. You can see his coat in there. It's the capitals. \"ULAN BATOR!\" shouts {pal.short}. The quizmaster draws the curtain.{/if}",
-     "Then there's somebody stood there with a coat on. It's Carol. \"I know you two,\" says Carol. \"Which one of you was it who ate the glue?\""
+     "Then there's somebody stood there with a pen. It's Carol. \"I know you two,\" says Carol. \"Which one of you was it who ate the glue?\""
     ],
     "choices": [],
     "callbacks": [],
@@ -516,7 +521,7 @@
       "him": [
        {
         "if": "arc.path=='honest'",
-        "text": "\"ONCE,\" says {pal.short}. He says it to you, and then he says it to Carol. \"I thought it was yoghurt.\" \"It said GLUE on it,\" says Carol. They're still at it when you've got your coat on. She's showing him how big the tub was.",
+        "text": "\"ONCE,\" says {pal.short}. He says it to you, and then he says it to Carol. \"I thought it was yoghurt.\" \"It said GLUE on it,\" says Carol. They're still at it when they put the lights up. She's showing him how big the tub was.",
         "npc": [
          {
           "slot": "pal",
@@ -528,7 +533,7 @@
          "set": {
           "glue": "him"
          },
-         "end": "the-trophy"
+         "end": "he-ate-glue"
         },
         "book": {
          "tag": "toilet-seat-trophy",
@@ -536,7 +541,7 @@
         }
        },
        {
-        "text": "\"ONCE,\" says {pal.short}. He says it to you, and then he says it to Carol. \"I thought it was yoghurt.\" \"It said GLUE on it,\" says Carol. They're still at it when you've got your coat on. She's showing him how big the tub was.",
+        "text": "\"ONCE,\" says {pal.short}. He says it to you, and then he says it to Carol. \"I thought it was yoghurt.\" \"It said GLUE on it,\" says Carol. They're still at it when they put the lights up. She's showing him how big the tub was.",
         "npc": [
          {
           "slot": "pal",
@@ -548,7 +553,7 @@
          "set": {
           "glue": "him"
          },
-         "end": "the-cheats"
+         "end": "he-ate-glue"
         }
        }
       ],
@@ -566,7 +571,7 @@
          "set": {
           "glue": "him"
          },
-         "end": "the-trophy"
+         "end": "he-ate-glue"
         },
         "book": {
          "tag": "toilet-seat-trophy",
@@ -585,7 +590,7 @@
          "set": {
           "glue": "him"
          },
-         "end": "the-cheats"
+         "end": "he-ate-glue"
         }
        }
       ]

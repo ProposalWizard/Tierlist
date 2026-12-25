@@ -69,7 +69,12 @@
   {
    "id": "the-old-enemy",
    "title": "A two-man job",
-   "text": "{if arc.rival==1}The man who kicked you for years carried one end of your cheque up the high street. He got the ball, he says.{/if}{if !arc.rival==1}The man who kicked you for years is still free most Sundays. He's not said it to you again.{/if}"
+   "text": "The man who kicked you for years carried one end of your cheque up the high street. He got the ball, he says."
+  },
+  {
+   "id": "did-it-yourself",
+   "title": "I could watch",
+   "text": "You carried a very big cheque up the high street on your own, in the wind. The man who kicked you for years says he could have watched."
   },
   {
    "id": "kept-it",
@@ -421,7 +426,7 @@
       "tone": "cold",
       "outcomes": [
        {
-        "text": "\"To watch, yeah,\" he says. \"Yeah. I could watch.\" There's a bit of a gap. \"What's it cost?\"",
+        "text": "\"To watch, yeah,\" he says. \"Yeah. I could watch.\" A door goes, at his end. \"What's it cost?\"",
         "effects": {
          "fans": 1
         },
@@ -494,6 +499,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You play for somebody else now. They're still doing it. They've done the programmes.{/if}",
      "Testimonial Sunday. The tunnel's full of old team-mates in shirts that don't fit them any more. {if arc.rival==1}{rival.short}'s got his shin pads on already. He's stretching, and you can hear it.{/if}",
      "{if arc.rival==2}{rival.short}'s in row A with a pie. He's brought his boot bag.{/if}",
      "There's a woman from the telly with a microphone. She wants you in two minutes, live."
@@ -578,7 +584,7 @@
       "w1": {
        "who": "dad",
        "say": [
-        "He's in the tunnel in his suit. You can hear them all stamping. \"It's loud, is that. What do I do with my hands?\""
+        "He's in the tunnel in his suit. They're all stamping, up top. \"It's loud, is that. What do I do with my hands?\""
        ],
        "replies": [
         {
@@ -852,7 +858,7 @@
         ]
        },
        {
-        "text": "It won't go in the car. You carry it to the ground, all the way down the high street, on a Friday dinner time. It says your name on it, and then it says the amount.",
+        "text": "It won't go in the car. You carry it to the ground, right down the high street, on a Friday dinner time. It says your name on it, and then it says the amount.",
         "effects": {
          "fans": -6,
          "reputation": -4
@@ -898,7 +904,7 @@
       "outcomes": [
        {
         "if": "arc.rival==1",
-        "text": "He takes the front and you take the back. He's still going on about that tackle on the Sunday. \"I got the ball,\" he says, all the way up the high street, over his shoulder. You've still got the bruise.",
+        "text": "He takes the front and you take the back. He's still going on about that tackle on the Sunday. \"I got the ball,\" he says, up the high street, over his shoulder. You've still got the bruise.",
         "effects": {
          "reputation": 3,
          "energy": -4
@@ -947,7 +953,7 @@
          }
         ],
         "arc": {
-         "end": "the-old-enemy"
+         "end": "did-it-yourself"
         },
         "book": {
          "tag": "testimonial-played",

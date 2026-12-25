@@ -574,7 +574,7 @@
       "no": [
        {
         "if": "arc.path=='red'",
-        "text": "He sends you off anyway. It's in his report. It says it's for not coming. You get a copy in the post, and there's a red card in with it. It's the same one.",
+        "text": "He sends you off anyway. It's in his report. It says it's for not coming. You get a copy in the post. He's photocopied the red card as well. It's come out grey.",
         "effects": {
          "boss": 1
         },

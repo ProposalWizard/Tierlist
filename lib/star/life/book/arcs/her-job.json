@@ -42,8 +42,13 @@
  "ends": [
   {
    "id": "four-hours",
-   "title": "{if arc.last=='send'}Two more years{/if}{if arc.last=='home'}One clean side{/if}",
-   "text": "{if arc.last=='send'}It's four hours. You know every services there is. At one of them, you don't pay for your coffee.{/if}{if arc.last=='home'}She came home. She's never finished that oven. She says she's leaving it, in case.{/if}"
+   "title": "Two more years",
+   "text": "It's four hours. You know every services there is. At one of them, you don't pay for your coffee."
+  },
+  {
+   "id": "one-clean-side",
+   "title": "One clean side",
+   "text": "She came home. She's never finished that oven. She says she's leaving it, in case."
   },
   {
    "id": "she-stayed",
@@ -52,8 +57,13 @@
   },
   {
    "id": "the-motorway",
-   "title": "{if arc.last=='up'}The good services{/if}{if arc.last=='station'}Don't wait{/if}",
-   "text": "{if arc.last=='up'}It took you a year to drive up there. It's not a bad road. You'd thought it'd be worse.{/if}{if arc.last=='station'}She's four hours up the road. You've put the mugs back where they were. She's not been home to see it.{/if}"
+   "title": "The good services",
+   "text": "It took you a year to drive up there. It's not a bad road. You'd thought it'd be worse."
+  },
+  {
+   "id": "dont-wait",
+   "title": "Don't wait",
+   "text": "She's four hours up the road. You've put the mugs back where they were. She's not been home to see it."
   }
  ],
  "promises": {
@@ -515,7 +525,7 @@
          "set": {
           "last": "home"
          },
-         "end": "four-hours"
+         "end": "one-clean-side"
         },
         "cutscene": "cs-sofa-text"
        }
@@ -788,7 +798,7 @@
          "set": {
           "last": "station"
          },
-         "end": "the-motorway"
+         "end": "dont-wait"
         }
        }
       ]

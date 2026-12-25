@@ -241,6 +241,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}They've had to get you back in, about a plate.{/if}",
      "{if arc.path=='ate'}The man with the scales has got a chart. It goes straight down, and then it stops at nothing. \"Nobody's leaving any,\" says the man. \"It's too good. It's a bit strange. Do you know anything about it?\"{/if}",
      "{if arc.path=='left'}The man with the scales has got a chart. It's got a big lump in it. \"This is you,\" says the man. \"I've got to say something upstairs, on Friday. What was wrong with it?\" He's put your name on the lump.{/if}"
     ],
@@ -276,6 +277,32 @@
      },
      "ends": {
       "cover": [
+       {
+        "if": "!sameClub",
+        "text": "\"Really?\" says the man. He writes it down. He's ever so pleased. It's on every day now, and Sundays. She posts you some.",
+        "effects": {
+         "energy": -2
+        },
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "canteen",
+          "tag": "said-he-loved-it",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "kept"
+         }
+        }
+       },
        {
         "text": "\"Really?\" says the man. He writes it down. He's ever so pleased. It's on every day now, and Sundays. You get a double. The lads have stopped sitting with you.",
         "effects": {
@@ -391,8 +418,9 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You've left. You still come over on a Friday.{/if}",
      "{if arc.deep=='kept'}Friday. It says QUINOA PIE on the board. You can smell it from the car park. It's shepherd's pie.{/if}",
-     "{if arc.deep=='kept'}\"There's quinoa in it,\" says {canteen.short}. She has a look over at the man. \"Well, there's one,\" she says. \"I put one in.\"{/if}",
+     "{if arc.deep=='kept'}\"There's quinoa in it,\" says {canteen.short}. She looks over at the man. \"Well, there's one,\" she says. \"I put one in.\"{/if}",
      "{if arc.deep=='told'}Friday. {canteen.short}'s been sent on a course. There's a lad on the hatch, and he doesn't know what anybody has. It's green. The man's got bigger scales.{/if}"
     ],
     "choices": [
@@ -403,7 +431,7 @@
       "outcomes": [
        {
         "if": "arc.deep=='kept'",
-        "text": "So does everybody. The man weighs forty plates, and it's nought, nought, nought. He has some himself. He wants to know the recipe. \"It's been in the family years,\" says {canteen.short}. He writes that down.",
+        "text": "So does everybody. The man weighs forty plates, and it's nought, nought, nought. He has some himself. He asks for the recipe. \"It's been in the family years,\" says {canteen.short}. He writes that down.",
         "effects": {
          "team": 3
         },
@@ -418,7 +446,7 @@
         }
        },
        {
-        "text": "It's like eating a lawn. When she gets back, she's got a certificate. She has a look at the scales, and she has a look at you. She puts the certificate in the drawer, with the string.",
+        "text": "It's like eating a lawn. When she gets back, she's got a certificate. She looks at the scales, and she looks at you. She puts the certificate in the drawer, with the string.",
         "effects": {
          "energy": -3
         },
@@ -442,7 +470,7 @@
       "outcomes": [
        {
         "if": "arc.deep=='kept'",
-        "text": "The whole table wants to see it. It goes round on a spoon. Then the man wants to know what everybody's looking at. \"It's his birthday,\" says {canteen.short}. They have to sing. You have to stand up for it.",
+        "text": "The whole table wants to see it. It goes round on a spoon. Then the man asks what everybody's looking at. \"It's his birthday,\" says {canteen.short}. They have to sing. You have to stand up for it.",
         "effects": {
          "team": 2,
          "boss": -1

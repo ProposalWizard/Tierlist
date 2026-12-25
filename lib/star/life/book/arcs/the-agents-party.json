@@ -41,7 +41,7 @@
   {
    "id": "the-speech",
    "title": "This is everybody",
-   "text": "{agent.short} has a party every year, for close friends. It's you, and it's his mum. {if arc.path=='speech'}You always do the swan.{/if}{if !arc.path=='speech'}You don't do speeches. You've been told it's on the fourteenth.{/if}"
+   "text": "{agent.short} has a party every year, for close friends. It's you, and it's his mum. You've been told it's on the fourteenth."
   },
   {
    "id": "the-fountain",
@@ -53,12 +53,12 @@
  "beats": [
   {
    "id": "agp-1-party",
-   "title": "Fifty",
+   "title": "Close friends only",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-agp-1-party",
-    "title": "Fifty",
+    "title": "Close friends only",
     "category": "money",
     "place": "town:hotel",
     "size": "small",
@@ -107,7 +107,7 @@
       "a2": {
        "who": "agent",
        "say": [
-        "\"Course I do,\" he says. He waves at a man. The man has a look behind him. \"Look, just nice things. Ten minutes.\""
+        "\"Course I do,\" he says. He waves at a man. The man looks behind him. \"Look, just nice things. Ten minutes.\""
        ],
        "replies": [
         {
@@ -268,7 +268,7 @@
      ]
     },
     "setup": [
-     "Nine o'clock at night, and it's {agent.short}. He wants to know how you are. He's never wanted to know that. You can hear him opening a fridge, and shutting it."
+     "Nine o'clock at night, and it's {agent.short}. He wants to know how you are. He's never wanted to know that. He's opening a fridge, and shutting it."
     ],
     "talk": {
      "start": "a",
@@ -402,7 +402,7 @@
       ],
       "works": [
        {
-        "text": "\"Yeah,\" he says. \"No. It is.\" It goes again at ten. It's him. He doesn't say anything. You can hear his telly. \"Just checking,\" he says.",
+        "text": "\"Yeah,\" he says. \"No. It is.\" It goes again at ten. It's him. He doesn't say anything. His telly's on. \"Just checking,\" he says.",
         "npc": [
          {
           "slot": "agent",
@@ -626,7 +626,7 @@
       "off": [
        {
         "if": "arc.path=='fountain'",
-        "text": "\"No, course,\" he says. \"Big day tomorrow.\" You have a look back, from the door. He's got both drinks again.",
+        "text": "\"No, course,\" he says. \"Big day tomorrow.\" You look back, from the door. He's got both drinks again.",
         "npc": [
          {
           "slot": "agent",
@@ -642,7 +642,7 @@
         }
        },
        {
-        "text": "\"No, course,\" he says. \"Big day tomorrow.\" You have a look back, from the door. He's got both drinks again.",
+        "text": "\"No, course,\" he says. \"Big day tomorrow.\" You look back, from the door. He's got both drinks again.",
         "npc": [
          {
           "slot": "agent",

@@ -52,7 +52,7 @@
   {
    "id": "pass-it-on",
    "title": "Is that pasta?",
-   "text": "{lad.short} irons his laces now. He goes round on a Thursday. He's had his shirt off in that kitchen more times than you have."
+   "text": "There's a young lad who irons his laces now. He goes round on a Thursday. He's had his shirt off in that kitchen more times than you have."
   },
   {
    "id": "frayed",
@@ -232,7 +232,7 @@
       ],
       "no": [
        {
-        "text": "\"Right you are,\" he says. He's still there at one o'clock, under his photo. He's doing the young lads as they come in. \"Twisted,\" you can hear. \"Twisted. Twisted.\"",
+        "text": "\"Right you are,\" he says. He's still there at one o'clock, under his photo. He's doing the young lads as they come in. \"Twisted,\" he's saying. \"Twisted. Twisted.\"",
         "npc": [
          {
           "slot": "legend",
@@ -401,7 +401,7 @@
      ]
     },
     "setup": [
-     "You're lined up in the tunnel. You can hear them all out there. {legend.short}'s by the wall in his good suit, next to the mascots. He's not looking at your face.",
+     "You're lined up in the tunnel. It's loud out there. {legend.short}'s by the wall in his good suit, next to the mascots.{if !sameClub} He's told the steward he's with you.{/if} He's not looking at your face.",
      "{if arc.ironed==1}You look down. They've come undone. You've got your hands full, because there's a mascot on each one.{/if}{if arc.ironed==0}You look down. The left one's snapped. There's about four inches of it.{/if}"
     ],
     "choices": [
@@ -437,7 +437,7 @@
       "outcomes": [
        {
         "if": "arc.ironed==1",
-        "text": "You do it flat. You can feel him looking. He nods, once. The mascot wants to know who that man is.",
+        "text": "You do it flat. You can feel him looking. He nods, once. \"Who's that man?\" says the mascot.",
         "effects": {
          "team": 1
         },
@@ -519,7 +519,7 @@
     },
     "setup": [
      "There's an envelope on your peg. There's a pair of laces in it, white, and as flat as anything. {if arc.ironed==1}He's put a tie in as well.{/if}{if arc.ironed==0}There's no note. There's a drawing of a foot.{/if}",
-     "{lad.name} has a look over your shoulder. \"Is that pasta?\" he says. His own are done up with a knot, and there's a bit of tape."
+     "{if sameClub && lad.goals>=0}{lad.name}'s{/if}{if !sameClub || !lad.goals>=0}One of the young lads is{/if} looking over your shoulder. \"Is that pasta?\" he says. His own are done up with a knot, and there's a bit of tape."
     ],
     "choices": [
      {
@@ -604,7 +604,7 @@
      },
      {
       "id": "lad",
-      "label": "Give them to {lad.short}.",
+      "label": "Give them to the lad.",
       "tone": "kind",
       "outcomes": [
        {

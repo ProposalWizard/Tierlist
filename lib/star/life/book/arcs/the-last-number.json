@@ -236,7 +236,7 @@
   },
   {
    "id": "lnm-1b-wall",
-   "title": "He's only asking",
+   "title": "The same boot twice",
    "stage": "3d",
    "after": {
     "beat": "lnm-1-offer",
@@ -247,7 +247,7 @@
    },
    "event": {
     "id": "arc-lnm-1b-wall",
-    "title": "He's only asking",
+    "title": "The same boot twice",
     "category": "life",
     "place": "club:boot-room",
     "size": "small",
@@ -261,6 +261,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You've left. You're only back for your flip-flops.{/if}",
      "{kid.name}'s in the boot room. He's {kid.age}. He's been stood there a while. He's cleaned the same boot twice."
     ],
     "talk": {
@@ -401,6 +402,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You've signed for somebody else. They'd already paid for the glass.{/if}",
      "A Thursday night, in the lounge at the ground. There's a hundred people, and a sheet on the wall.",
      "Your mum's got her hat on, the one from the christening. She's got hold of a man's arm. \"He's not finished, you know,\" she's telling him. \"He's playing Saturday.\"",
      "{if arc.mid=='earn' || arc.mid=='laugh'}{kid.short}'s by the food with his mouth full.{/if}"
@@ -579,7 +581,8 @@
       "a": {
        "who": "kid",
        "say": [
-        "{if arc.path=='given'}\"hows your knees\" \"only asking\"{/if}{if arc.path=='framed'}\"theyve moved you\" \"youre by the toilets now\"{/if}{if arc.path=='fans'}\"they did the numbers today\" \"youve still got yours\" \"i checked\"{/if}"
+        "{if arc.path=='given'}\"hows your knees\" \"only asking\"{/if}{if arc.path=='framed'}\"theyve moved you\" \"youre by the toilets now\"{/if}{if arc.path=='fans' && sameClub}\"they did the numbers today\" \"youve still got yours\" \"i checked\"{/if}",
+        "{if arc.path=='fans' && !sameClub}\"they did the numbers today\" \"nobodys got yours\" \"i checked\"{/if}"
        ],
        "replies": [
         {

@@ -48,8 +48,8 @@
  "ends": [
   {
    "id": "he-won",
-   "title": "{if arc.path=='him'}He had you{/if}{if arc.path=='stop'}I'm not tired{/if}",
-   "text": "{if arc.path=='him'}{rival.short} beat you at his testimonial. There were two hundred and four people there. He says two thousand.{/if}{if arc.path=='stop'}You stopped, because you were tired. {rival.short} tells people you ran out of legs. He tells them sitting down.{/if}"
+   "title": "He had you",
+   "text": "{rival.short} had you, at his testimonial. There were two hundred and four people there. He says two thousand. He tells it sitting down."
   },
   {
    "id": "you-won",
@@ -135,7 +135,7 @@
      ]
     },
     "setup": [
-     "It's {rival.name} on the phone. You can hear a kettle. He's not saying anything.",
+     "It's {rival.name} on the phone. There's a clock ticking. He's not saying anything.",
      "{if mem(rival,'came-to-see-me-in-hospital')}\"You brought me grapes, that time,\" he says, in the end.{/if}",
      "{if mem(rival,'squared-up-in-the-tunnel')}\"Is that you?\" he says. \"From the tunnel?\"{/if}"
     ],
@@ -178,7 +178,7 @@
       "b": {
        "who": "rival",
        "say": [
-        "\"What, that've said yes?\" he says. He's counting. You can hear him doing it. \"Well, there's me.\""
+        "\"What, that've said yes?\" he says. He's counting, under his breath. \"Well, there's me.\""
        ],
        "replies": [
         {
@@ -599,7 +599,7 @@
     "choices": [
      {
       "id": "open",
-      "label": "Have a look on the back.",
+      "label": "Turn it over.",
       "tone": "calm",
       "outcomes": [
        {
@@ -738,7 +738,7 @@
        },
        {
         "if": "arc.path=='him'",
-        "text": "\"Who's this?\" he says. \"Only I'm very busy.\" You can hear a telly, and a clock. You're on for an hour and ten minutes. He does all three goals.",
+        "text": "\"Who's this?\" he says. \"Only I'm very busy.\" There's a telly on, and that clock. You're on for an hour and ten minutes. He does all three goals.",
         "effects": {
          "energy": -2
         },
@@ -783,7 +783,7 @@
         }
        },
        {
-        "text": "\"How was Wales?\" he says. \"Yeah, good,\" you tell him. \"Whereabouts?\" You can hear the clock in his kitchen. \"All of it,\" you tell him.",
+        "text": "\"How was Wales?\" he says. \"Yeah, good,\" you tell him. \"Whereabouts?\" There's just that clock. \"All of it,\" you tell him.",
         "npc": [
          {
           "slot": "rival",

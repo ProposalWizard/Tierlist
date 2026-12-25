@@ -247,6 +247,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You've got a new physio. You've come back to the old one.{/if}",
      "{if arc.path=='sheet'}{physio.short}'s got you up on the bed. She's bending your leg, and she's got her ear next to it.{/if}",
      "{if arc.path=='fine'}You've found the goods lift. It's only for the bins and the chips. You've not done the stairs for three weeks. The doors open. {physio.short}'s stood in it.{/if}"
     ],
@@ -398,7 +399,7 @@
       ],
       "bag": [
        {
-        "text": "She has a look in it. It's a banana. You go down together, the pair of you, looking at the numbers. There's only two numbers.",
+        "text": "She looks in it. It's a banana. You go down together, the pair of you, looking at the numbers. There's only two numbers.",
         "npc": [
          {
           "slot": "physio",
@@ -488,6 +489,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You're back at your old place, having your leg looked at.{/if}",
      "There's a burst pipe at the school. {physio.short}'s two girls are sat on the bottom stair with their chins on their knees. They're looking up at you. \"They've come to see you do it,\" says {physio.short}."
     ],
     "choices": [

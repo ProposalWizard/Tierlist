@@ -44,12 +44,12 @@
   {
    "id": "the-quickest",
    "title": "By a hundredth",
-   "text": "You're the quickest in the squad, by a hundredth of a second. {if arc.last=='tell'}His mum's not been since.{/if}{if !arc.last=='tell'}His mum's still looking into it.{/if}"
+   "text": "You're the quickest in the squad, by a hundredth of a second. It was the wind, his mum says."
   },
   {
    "id": "cone-carrier",
-   "title": "She can tell",
-   "text": "{mate.short}'s top of the board. {if arc.last=='let'}You know, and he knows. So does his mum.{/if}{if arc.last=='gave'}You've got a flip-flop at home that says 1st.{/if}{if arc.last=='lost'}It's up on his mum's wall, next to his swimming.{/if}"
+   "title": "Next to his swimming",
+   "text": "{mate.short}'s top of the board. It's up on his mum's wall as well, next to his swimming."
   }
  ],
  "promises": {},
@@ -186,7 +186,7 @@
       "r-won": {
        "who": "mate",
        "say": [
-        "\"You went on the G,\" he says. He's flat on his back on the grass. \"It's ready, steady, GO. You went on the G.\""
+        "\"You went on the G,\" he says. He's face down on the grass. \"It's ready, steady, GO. You went on the G.\""
        ],
        "replies": [
         {
@@ -373,6 +373,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub || !mate.goals>=0}You're not at the same club now. {mate.short}'s rung you up, and told you to bring your boots.{/if}",
      "They're doing the sprint times again. There's a lady on the touchline, on a camping chair, with a blanket on her knees. She's got a stopwatch round her neck. \"That's my mum,\" says {mate.short}."
     ],
     "choices": [],
@@ -559,7 +560,7 @@
      "ends": {
       "let": [
        {
-        "text": "He wins by about ten metres. He's not got his arms out. He comes all the way back to you. \"Don't do that,\" he says. \"She can tell.\" The gaffer's got you down as seventh.",
+        "text": "He wins by about ten metres. He's not got his arms out. He comes right back to you. \"Don't do that,\" he says. \"She can tell.\" The gaffer's got you down as seventh.",
         "effects": {
          "boss": -3
         },

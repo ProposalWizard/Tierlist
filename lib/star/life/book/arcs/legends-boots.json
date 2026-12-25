@@ -54,7 +54,7 @@
   },
   {
    "id": "the-car",
-   "title": "Sundays",
+   "title": "He says it's his",
    "text": "{legend.name} has your car on Sundays. He's told everybody it's his."
   },
   {
@@ -1145,7 +1145,7 @@
       "tone": "lie",
       "outcomes": [
        {
-        "text": "He rings you at half ten. You can hear kids. \"No, no, you're all right,\" he says. \"They've had a lovely time on the fence.\"",
+        "text": "He rings you at half ten. There's kids screaming. \"No, no, you're all right,\" he says. \"They've had a lovely time on the fence.\"",
         "effects": {
          "fans": -3,
          "energy": 4

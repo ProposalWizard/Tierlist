@@ -608,7 +608,7 @@
   },
   {
    "id": "dig-2-tuesday",
-   "title": "Tuesday",
+   "title": "Are they waiting for you?",
    "stage": "screen",
    "gameScreen": "game",
    "after": {
@@ -620,7 +620,7 @@
    },
    "event": {
     "id": "arc-dig-2-tuesday",
-    "title": "Tuesday",
+    "title": "Are they waiting for you?",
     "category": "teammates",
     "place": "compound:pitch-2",
     "size": "medium",
@@ -634,6 +634,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You've changed club. {kid.short} hasn't changed his Tuesdays.{/if}",
      "Tuesday. The lads are going for a curry. The car's running, the window's down, somebody's leaning on the horn.",
      "Pitch two's got cones on it. They're very straight."
     ],
@@ -941,6 +942,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}It's an hour each way, now.{/if}",
      "Thursday. It's coming in sideways. {kid.short} is on pitch two with a bin bag over his coat, and holes cut for the arms.",
      "\"You don't have to. It's only rain. But you don't have to.\""
     ],
@@ -1052,6 +1054,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You're only in to hand your pass back.{/if}",
      "{coach.name}'s phone is flat on the desk, on speaker, playing hold music. There's a loan form under it with {kid.short}'s name on."
     ],
     "talk": {
@@ -1121,7 +1124,7 @@
        "replies": [
         {
          "id": "mine",
-         "label": "\"Mine, if he can get it off me.\"",
+         "label": "\"He can have mine.\"",
          "tone": "confident",
          "end": "keep-wing"
         },
@@ -1184,6 +1187,31 @@
        }
       ],
       "keep-wing": [
+       {
+        "if": "!sameClub",
+        "text": "\"Sorry, love,\" says {coach.short}. \"Wrong number.\" On Monday you get a photo of your old peg. It's got {kid.short}'s name on it, and his boots under it, the wrong way round.",
+        "effects": {
+         "boss": 0
+        },
+        "npc": [
+         {
+          "slot": "coach",
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "vouched-for-the-kid",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "kept": 1
+         }
+        }
+       },
        {
         "text": "\"Sorry, love,\" says {coach.short}. \"Wrong number.\" On Monday {kid.short} is on the peg next to yours. His boots are touching your boots.",
         "effects": {
@@ -1295,6 +1323,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You're back at your old place. You'd left your slippers.{/if}",
      "A little green car's parked right across the gate. There's a whippet in the passenger seat. It's the widest whippet you've ever seen."
     ],
     "talk": {
@@ -1534,7 +1563,7 @@
       "d1": {
        "who": "kid",
        "say": [
-        "He's by your peg with a ball under his arm. \"Were you there? It's fine if you weren't. It was only the reserves.\""
+        "He's by your {if !sameClub}old {/if}peg with a ball under his arm. \"Were you there? It's fine if you weren't. It was only the reserves.\""
        ],
        "replies": [
         {
@@ -1642,6 +1671,29 @@
      },
      "ends": {
       "warm": [
+       {
+        "if": "!sameClub",
+        "text": "He does it four times, with the bin as the keeper. You've got him propped up on the toaster. Your tea's gone cold.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 10,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "there-for-his-first-season",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "made": "yes"
+         }
+        }
+       },
        {
         "text": "He does it four times with the bin as the keeper. You're both late out. {coach.short} makes you both run.",
         "effects": {
@@ -1793,6 +1845,14 @@
      {
       "slot": "coach",
       "pick": "coach"
+     }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "template": "phone-call",
+      "place": "home",
+      "setupSwap": "The reserves played last night, at your old club. Nine people went, and a dog. Your phone goes. It's a video call, and it's all ceiling."
      }
     ]
    },
@@ -2030,7 +2090,8 @@
       "slot": "coach",
       "pick": "coach"
      }
-    ]
+    ],
+    "variants": []
    },
    "hint": "He's ringing from up north",
    "requires": [

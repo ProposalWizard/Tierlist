@@ -400,7 +400,7 @@
       "buy": [
        {
         "if": "arc.path=='use'",
-        "text": "You put one on everybody's peg. You can hear them all doing your letter in the showers, in parts.",
+        "text": "You put one on everybody's peg. They're all doing your letter in the showers, in parts.",
         "effects": {
          "moneyWeeks": -0.25,
          "team": 3,

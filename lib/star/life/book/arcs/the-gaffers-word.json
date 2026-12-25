@@ -77,6 +77,16 @@
    "text": "The gaffer gave you his word, and then he put you with the subs. He still asks how your mum is. You still tell him she's fine."
   },
   {
+   "id": "he-rang-her",
+   "title": "He didn't mention you",
+   "text": "Your old gaffer gave you his word, and then he put you with the subs. He rings your mum now and then. She says he's got lovely manners."
+  },
+  {
+   "id": "somebody-elses-word",
+   "title": "A different shoulder",
+   "text": "Your old gaffer gave you his word, and then he put you with the subs. He's at another club now. He'll be short on Saturday."
+  },
+  {
    "id": "you-backed-him",
    "title": "All behind him",
    "text": "You told everybody the lads were all behind him. He's never mentioned it. He did ask you how your mum was, and this time he waited for the answer."
@@ -111,7 +121,8 @@
      ],
      "requires": [
       "clubApps>=5",
-      "!injured"
+      "!injured",
+      "gamesLeft>=4"
      ]
     },
     "setup": [],
@@ -181,7 +192,7 @@
       ],
       "maybe": [
        {
-        "text": "\"My word,\" he says. You can hear him say it again on the stairs. That's not to you. He's got his hand on somebody else.",
+        "text": "\"My word,\" he says. He says it again on the stairs. That's not to you. He's got his hand on somebody else.",
         "effects": {
          "boss": 1,
          "matchFitness": -4
@@ -668,7 +679,7 @@
         }
        },
        {
-        "text": "\"Good,\" he says. \"Good.\" He goes off down the corridor, and he finds one of the young lads, and you can see the hand go out. \"How's your mum?\" you can hear.",
+        "text": "\"Good,\" he says. \"Good.\" He goes off down the corridor, and he finds one of the young lads, and you can see the hand go out. \"How's your mum?\" says the gaffer.",
         "npc": [
          {
           "slot": "manager",
@@ -698,6 +709,114 @@
    "hint": "The gaffer wants to know how your mum is",
    "requires": [
     "lastLost"
+   ]
+  },
+  {
+   "id": "gwd-4b-telly",
+   "title": "She says she's fine",
+   "stage": "3d",
+   "after": {
+    "beat": "gwd-3-paper",
+    "weeks": [
+     8,
+     20
+    ]
+   },
+   "event": {
+    "id": "gwd-4b-telly",
+    "title": "She says she's fine",
+    "category": "club",
+    "place": "home:sofa",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "manager",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ],
+     "requires": []
+    },
+    "setup": [
+     "Your old gaffer's on the telly. He lost again on Saturday, and there's a list of who'll get his job. One of them's the groundsman.",
+     "{reporter.short}'s got the microphone. He's got his hand on her shoulder. \"How's your mum?\" he's saying. She says she's fine."
+    ],
+    "choices": [
+     {
+      "id": "text",
+      "label": "\"all behind you gaffer\"",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.paper=='truth'",
+        "text": "\"can i tell the paper that\" he puts. Then there's nothing for about an hour. \"hows your mum\" it says.",
+        "effects": {
+         "reputation": 1
+        },
+        "arc": {
+         "end": "his-word"
+        }
+       },
+       {
+        "text": "\"good lad\" he puts. \"hows your mum\" You tell him she's fine. \"good\" he puts. \"good\" Then: \"who is this\"",
+        "effects": {
+         "reputation": 1
+        },
+        "arc": {
+         "end": "his-word"
+        }
+       }
+      ]
+     },
+     {
+      "id": "mum",
+      "label": "Ring your mum.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "\"He's been on to me, that man,\" she says. \"Your old gaffer. He wanted to know how I was.\" She sounds ever so pleased. \"He didn't mention you.\"",
+        "effects": {
+         "energy": 2
+        },
+        "arc": {
+         "end": "he-rang-her"
+        }
+       }
+      ]
+     },
+     {
+      "id": "over",
+      "label": "Turn it over.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "He's on the other side as well. He's got his hand on a different shoulder.",
+        "effects": {
+         "energy": 1
+        },
+        "arc": {
+         "end": "somebody-elses-word"
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "reporter",
+      "pick": "reporter"
+     }
+    ]
+   },
+   "hint": "Your old gaffer's on the telly",
+   "requires": [
+    "!sameClub"
    ]
   }
  ]

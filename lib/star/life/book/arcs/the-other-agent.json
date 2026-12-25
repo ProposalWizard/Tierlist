@@ -47,7 +47,7 @@
   {
    "id": "signed-the-other",
    "title": "Clause nine",
-   "text": "You signed for a man in sunglasses, and you bought him a car. {if arc.path=='mine'}It took you two months to get out of it. {agent.short} rang every night to ask how it was going.{/if}{if !arc.path=='mine'}{agent.short} got you out of it. He's not your agent, he says. He's just at home.{/if}"
+   "text": "You signed for a man in sunglasses, and you bought him a car. You're out of it now. {agent.short} sees the car about. It's got heated seats, he says."
   }
  ],
  "promises": {
@@ -486,7 +486,7 @@
       ],
       "size": [
        {
-        "text": "He takes the glasses off, and he has a look at the box. \"I've always had you down as a seven,\" he says. He's gone quiet. He's looking at your slippers. He got you them. You've got the backs trodden down.",
+        "text": "He takes the glasses off, and he reads the box. \"I've always had you down as a seven,\" he says. He's gone quiet. He's looking at your slippers. He got you them. You've got the backs trodden down.",
         "npc": [
          {
           "slot": "agent",
@@ -620,7 +620,7 @@
       ],
       "mine": [
        {
-        "text": "\"Right you are,\" he says. He doesn't put the phone down. You don't, either. You can hear him turning it over. \"It's got heated seats,\" he says.",
+        "text": "\"Right you are,\" he says. He doesn't put the phone down. You don't, either. An engine starts. \"It's got heated seats,\" he says.",
         "effects": {
          "moneyWeeks": -4
         },

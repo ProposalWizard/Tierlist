@@ -39,7 +39,7 @@
  "ends": [
   {
    "id": "owned-up",
-   "title": "Sundays",
+   "title": "Knees round your ears",
    "text": "You've got a cream car on Sundays, and the chairman's wife's in the back of it. You've asked about the seat. You can't."
   },
   {
@@ -52,12 +52,12 @@
  "beats": [
   {
    "id": "chc-1",
-   "title": "Between us",
+   "title": "Have this one",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-chc-1",
-    "title": "Between us",
+    "title": "Have this one",
     "category": "club",
     "place": "compound:car-park",
     "size": "small",
@@ -70,7 +70,8 @@
       "arrive:training"
      ],
      "requires": [
-      "clubApps>=5"
+      "clubApps>=5",
+      "gamesLeft>=3"
      ]
     },
     "setup": [
@@ -232,7 +233,7 @@
       "tone": "reckless",
       "outcomes": [
        {
-        "text": "There's a terrible noise. You get out, and you go round the back to have a look. It's the bollard. It's in two bits. There isn't a mark on the car.",
+        "text": "There's a terrible noise. You get out, and you go round the back. It's the bollard. It's in two bits. There isn't a mark on the car.",
         "effects": {
          "boss": -2
         },
@@ -318,7 +319,7 @@
     },
     "setup": [
      "He's been round it three times. \"There's not a mark on it,\" says {chairman.short}. He sounds like somebody's told him bad news. His wife's come with him. She's stroking the bonnet.",
-     "{if arc.path=='bollard'}He has a look at the bollard. He has a look at you. He looks like he might shake your hand.{/if}"
+     "{if arc.path=='bollard'}He looks at the bollard. He looks at you. He looks like he might shake your hand.{/if}"
     ],
     "choices": [],
     "callbacks": [],

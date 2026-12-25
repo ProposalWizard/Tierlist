@@ -46,7 +46,7 @@
   {
    "id": "signed-quick",
    "title": "In case",
-   "text": "The man on the gate's still got that towel. He wants to know if anybody's coming back for it."
+   "text": "The man on the gate's still got that towel. He keeps asking if anybody's coming back for it."
   }
  ],
  "promises": {},
@@ -364,7 +364,7 @@
       ],
       "cant": [
        {
-        "text": "\"No, you get on,\" he says. He's still there when you have a look out of the window. He's gone when you come out. He's left the towel with the man on the gate, in case.",
+        "text": "\"No, you get on,\" he says. He's still there when you look out of the window. He's gone when you come out. He's left the towel with the man on the gate, in case.",
         "npc": [
          {
           "slot": "dad",

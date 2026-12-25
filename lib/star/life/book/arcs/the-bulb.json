@@ -72,13 +72,13 @@
  "ends": [
   {
    "id": "the-bulb",
-   "title": "Three",
-   "text": "There's a light bulb in a glass case at the club, the size of a rugby ball. THREE, it says on the card. {if arc.last=='yes'}There's a name for who saw it.{/if}{if !arc.last=='yes'}HE SAYS.{/if}"
+   "title": "It still says three",
+   "text": "There's a light bulb in a glass case at the club, the size of a rugby ball. THREE, it says on the card. {legend.short} goes in most mornings, to check it still says it."
   },
   {
    "id": "last-off",
    "title": "Last man off",
-   "text": "You do the dressing-room light. You and {kitman.short} stand there in the dark for a bit. It was in. Neither of you's told him."
+   "text": "You do the dressing-room light. You and the kit man stand there in the dark for a bit. It was in. Neither of you's told him."
   },
   {
    "id": "dark-pylon",
@@ -420,6 +420,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You're back at your old ground, for somebody's testimonial.{/if}",
      "Everybody's gone home. You're the last one in the dressing room, in a towel. {kitman.short} puts his head round the door. \"Oi. Last man off does the light,\" he says. \"Always has. Since his day.\""
     ],
     "choices": [
@@ -519,6 +520,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You're only in your old car park to turn round.{/if}",
      "{legend.short}'s under the pylon with the box. \"The wife says it's that or her,\" he says. \"The museum's having it. They're doing a card. They want to know, is it two or three? They want it off somebody who's not me.\"",
      "{if mem(legend,'left-me-in-the-dark')}He's looking at the road again.{/if}{if mem(legend,'threw-the-switch-with-me')}\"You did the switch,\" he says. \"So I thought of you.\"{/if}",
      "{if told(friday-no)}\"It's not a Friday,\" he says. \"I checked.\"{/if}"

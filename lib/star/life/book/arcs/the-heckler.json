@@ -41,7 +41,12 @@
   {
    "id": "the-steward",
    "title": "The other side",
-   "text": "{if arc.deep=='over'}He's back in his old seat. YOU'RE NOT MAURICE, you get, every time. It's got a FAIR PLAY on the end of it now.{/if}{if !arc.deep=='over'}He's in row F, on the other side. It's eight pounds dearer. You still get it. You just get it a second late.{/if}"
+   "text": "He's in row F, on the other side. It's eight pounds dearer. You still get it. You just get it a second late."
+  },
+  {
+   "id": "fair-play",
+   "title": "Fair play",
+   "text": "He's back in his old seat. YOU'RE NOT MAURICE, you get, every time. It's got a FAIR PLAY on the end of it now."
   }
  ],
  "promises": {},
@@ -254,6 +259,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You've changed club. So has he.{/if}",
      "Row F. He's got his grandson with him today. The lad's about seven. He's got your shirt on, right down to his knees."
     ],
     "talk": {
@@ -336,7 +342,7 @@
       ],
       "ignore": [
        {
-        "text": "You can hear the lad behind you, all the way down the tunnel. \"YOU'RE NOT MAURICE,\" shouts the lad. He's waving. He thinks it's what you say.",
+        "text": "The lad's still at it when you get to the tunnel. \"YOU'RE NOT MAURICE,\" shouts the lad. He's waving. He thinks it's what you say.",
         "npc": [
          {
           "slot": "fan",
@@ -394,6 +400,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}It's a different ground. It's still row F.{/if}",
      "There's a young lad doing his stretches at full time, down by the corner flag. He's about eighteen. He's in front of row F, and he's getting it. \"You're not {you.short}!\" shouts {fan.short}. \"You're not {you.short}!\"",
      "{if arc.deep=='hello'}\"He's NOT,\" says a little voice next to him.{/if}"
     ],
@@ -544,7 +551,8 @@
      ]
     },
     "setup": [
-     "There's nobody in his seat in row F. Somebody's put a pie on it. Then you hear it. It's coming from the other side, right across the pitch. It takes a second to get to you. \"YOU'RE NOT MAURICE.\" He's got himself a new seat. It's row F."
+     "{if sameClub}There's nobody in his seat in row F. Somebody's put a pie on it.{/if}{if !sameClub}You've changed club. Nobody here's heard of Maurice.{/if}",
+     "Then you hear it. It's coming from the other side, right across the pitch. It takes a second to get to you. \"YOU'RE NOT MAURICE.\" He's got himself a new seat. It's row F."
     ],
     "choices": [],
     "callbacks": [],
@@ -603,7 +611,7 @@
          "set": {
           "deep": "over"
          },
-         "end": "the-steward"
+         "end": "fair-play"
         }
        }
       ],

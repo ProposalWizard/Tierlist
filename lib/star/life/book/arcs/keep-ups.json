@@ -36,13 +36,18 @@
  "ends": [
   {
    "id": "keepy-rivals",
-   "title": "{if arc.last=='good'}The hook on the back of the door{/if}{if !arc.last=='good'}Ninety-one{/if}",
-   "text": "{if arc.last=='good'}Your peg's got a girl's name on it. You've got a hook. Nobody's ever offered to swap.{/if}{if !arc.last=='good'}{kidfan.name} can do ninety-one. She'll tell you she's not telling you.{/if}"
+   "title": "Ninety-one",
+   "text": "{kidfan.name} can do ninety-one. She'll tell you she's not telling you."
+  },
+  {
+   "id": "her-name-on-the-peg",
+   "title": "The hook on the back of the door",
+   "text": "Your peg's got a girl's name on it. You've got a hook. Nobody's ever offered to swap."
   },
   {
    "id": "you-won-once",
    "title": "It's windy, my side",
-   "text": "You beat a little girl at keep-ups. {if arc.last=='wave'}You didn't give her another go.{/if}{if !arc.last=='wave'}She's at the rail most mornings. She's got the boots going nicely.{/if}"
+   "text": "You beat a little girl at keep-ups. She's still at that rail most mornings. She's not said what she's on."
   }
  ],
  "promises": {},
@@ -342,7 +347,7 @@
       ],
       "ducked": [
        {
-        "text": "\"What's insurance?\" says her brother. \"It's when you can't do any,\" she says. You can hear it going all the way down the rail.",
+        "text": "\"What's insurance?\" says her brother. \"It's when you can't do any,\" she says. It goes right down the rail.",
         "effects": {
          "fans": -2
         },
@@ -402,8 +407,9 @@
      ]
     },
     "setup": [
-     "There's another open day. {kidfan.short}'s at the rail. She's been there since seven. She's got proper boots on, and she's done something to her hair.",
-     "{if arc.path=='lost'}Her bit of paper's still on your peg. The kit man won't let you take it down.{/if}{if arc.path=='won'}Her brother's with her. \"Is that him?\" he says. \"Is that my one?\"{/if}"
+     "There's another open day.{if !sameClub} It's a different club. She's found it.{/if} {kidfan.short}'s at the rail. She's been there since seven. She's got proper boots on, and she's done something to her hair.",
+     "{if arc.path=='lost' && sameClub}Her bit of paper's still on your peg. The kit man won't let you take it down.{/if}{if arc.path=='lost' && !sameClub}She's done another bit of paper, for this peg.{/if}",
+     "{if arc.path=='won'}Her brother's with her. \"Is that him?\" he says. \"Is that my one?\"{/if}"
     ],
     "choices": [],
     "callbacks": [],
@@ -670,14 +676,14 @@
          "set": {
           "last": "good"
          },
-         "end": "keepy-rivals"
+         "end": "her-name-on-the-peg"
         }
        }
       ],
       "wave": [
        {
         "if": "arc.path=='won'",
-        "text": "She does it on her own. You can hear them counting through the window. It goes past ninety-one, and it doesn't stop. \"He's still MINE, then,\" you can hear her brother saying.",
+        "text": "She does it on her own. They're all counting. It comes in through the window. It goes past ninety-one, and it doesn't stop. \"He's still MINE, then,\" says her brother, outside.",
         "effects": {
          "fans": -1
         },
@@ -698,7 +704,7 @@
        },
        {
         "if": "arc.path=='ducked'",
-        "text": "She does it on her own. You can hear them counting through the window. It goes past ninety-one, and it doesn't stop.",
+        "text": "She does it on her own. They're all counting. It comes in through the window. It goes past ninety-one, and it doesn't stop.",
         "effects": {
          "fans": -2
         },
@@ -719,7 +725,7 @@
         "snubTwice": "\"That's him,\" says her brother. \"He's the one who can't do any.\""
        },
        {
-        "text": "She does it on her own. You can hear them counting through the window. It goes past ninety-one, and it doesn't stop. Somebody in the dressing room starts counting as well.",
+        "text": "She does it on her own. They're all counting. It comes in through the window. It goes past ninety-one, and it doesn't stop. Somebody in the dressing room starts counting as well.",
         "effects": {
          "fans": -1
         },

@@ -44,12 +44,12 @@
  "ends": [
   {
    "id": "real-grass",
-   "title": "Grass",
+   "title": "That's still what it is",
    "text": "You stood up in front of two hundred people and said grass. That's still what it is."
   },
   {
    "id": "plastic",
-   "title": "Page four",
+   "title": "It's got a seat on it",
    "text": "Pitch two's plastic. The groundsman went when the grass did. His nephew's got the hoover. It's got a seat on it."
   }
  ],
@@ -290,6 +290,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You've left since. {groundsman.short}'s still saved you a chair.{/if}",
      "Thursday. There's two hundred fans in the lounge, and {chairman.short}'s on the stage with a screen. It's the man with the hoover. \"Now, between us, it never needs watering,\" he's saying.",
      "{groundsman.short}'s at the back, stood up, because of his back."
     ],
@@ -414,6 +415,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You've only come to drop a birthday card off.{/if}",
      "{groundsman.short}'s got something round the back of the shed, under a lamp. It's a baking tray. It's got grass in it. He's cutting it with the scissors off a first aid kit."
     ],
     "talk": {
@@ -533,7 +535,7 @@
   },
   {
    "id": "grd-3-pitch",
-   "title": "Pitch two",
+   "title": "They've done it",
    "stage": "3d",
    "after": {
     "beat": "grd-1-shed",
@@ -545,7 +547,7 @@
    "n": 2,
    "event": {
     "id": "arc-grd-3-pitch",
-    "title": "Pitch two",
+    "title": "They've done it",
     "category": "staff",
     "place": "compound:pitch-2",
     "size": "medium",
@@ -597,7 +599,7 @@
         }
        },
        {
-        "text": "\"I can't talk, sorry,\" he says. \"I'm on a roundabout.\" He does the verges for the council now. You can hear cars. \"It's very good soil, is this,\" he says. \"For a roundabout.\"",
+        "text": "\"I can't talk, sorry,\" he says. \"I'm on a roundabout.\" He does the verges for the council now. A lorry goes past. \"It's very good soil, is this,\" he says. \"For a roundabout.\"",
         "npc": [
          {
           "slot": "groundsman",

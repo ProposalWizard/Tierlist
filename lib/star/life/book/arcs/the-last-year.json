@@ -140,7 +140,8 @@
      ],
      "requires": [
       "age>=22",
-      "clubApps>=15"
+      "clubApps>=15",
+      "gamesLeft>=18"
      ]
     },
     "setup": [],
@@ -218,7 +219,7 @@
      "ends": {
       "stay": [
        {
-        "text": "\"I'm going to pretend that was the plug,\" he says. He's gone very quiet. You can hear him topping it up.",
+        "text": "\"I'm going to pretend that was the plug,\" he says. He's gone very quiet. The tap goes on.",
         "npc": [
          {
           "slot": "agent",
@@ -336,7 +337,7 @@
       "outcomes": [
        {
         "if": "arc.path=='quiet'",
-        "text": "\"Dad,\" she says. \"Dad. Dad. He's not going anywhere.\" Her dad's got it on his phone. So has everybody by teatime. Your agent rings at seven, and he doesn't say anything. You can hear him breathing.",
+        "text": "\"Dad,\" she says. \"Dad. Dad. He's not going anywhere.\" Her dad's got it on his phone. So has everybody by teatime. Your agent rings at seven, and he just breathes.",
         "effects": {
          "fans": 3
         },
@@ -413,7 +414,7 @@
       "tone": "cold",
       "outcomes": [
        {
-        "text": "She has a look at it. \"That just says your name,\" she says. \"It already says your name.\"",
+        "text": "She looks at it. \"That just says your name,\" she says. \"It already says your name.\"",
         "npc": [
          {
           "slot": "kidfan",
@@ -554,7 +555,7 @@
       "humble": [
        {
         "if": "arc.path=='quiet'",
-        "text": "\"Right,\" he says. He's writing it down, and it takes him a while, for a peg. \"Spell it for me.\" He's known you for ages.",
+        "text": "\"Right,\" he says. He's writing it down, and it takes him a while, for a peg. \"Spell it for me.\" He's known you for ages. Your agent rings that night. \"A peg,\" says your agent. He's in the bath.",
         "effects": {
          "boss": 4
         },
@@ -563,6 +564,11 @@
           "slot": "manager",
           "bond": 4,
           "respect": 6
+         },
+         {
+          "slot": "agent",
+          "bond": -4,
+          "respect": -3
          }
         ],
         "remember": [
@@ -570,6 +576,11 @@
           "slot": "manager",
           "tag": "told-me-i-wanted-to-stay",
           "strength": 3
+         },
+         {
+          "slot": "agent",
+          "tag": "talked-before-january",
+          "strength": 2
          }
         ],
         "arc": {
@@ -722,7 +733,7 @@
       "outcomes": [
        {
         "if": "arc.kid=='told' || arc.gaffer=='stay'",
-        "text": "You sign it. You go out the front way. {kidfan.name}'s at the barrier with your name on her back. \"I said,\" she says to her dad. She says it again, all the way to the bus stop.",
+        "text": "You sign it. You go out the front way. {kidfan.name}'s at the barrier with your name on her back. \"I said,\" she says to her dad. She says it again at the bus stop.",
         "effects": {
          "fans": 4,
          "boss": 3

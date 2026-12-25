@@ -60,7 +60,7 @@
   {
    "id": "his-shirt",
    "title": "Their captain's shirt",
-   "text": "Their captain's shirt is on your wall. {if arc.cap=='yes'}Your cap's on a hook at Mum's, with the coats. She wears it for the bins.{/if}{if arc.cap=='no'}There's a carrier bag in Mum's drawer that's folded smaller than the others.{/if}"
+   "text": "Their captain's shirt is on your wall. It's a nice wall, your mum says. She's told the butcher it's a nice wall."
   },
   {
    "id": "the-bucket-hat",
@@ -655,7 +655,7 @@
       ],
       "sharp": [
        {
-        "text": "You can hear them through the gaffer's door. There's one laugh. {coach.short} comes out with his thumb up and a tissue up his nose.",
+        "text": "They're in the gaffer's office with the door shut. There's one laugh. {coach.short} comes out with his thumb up and a tissue up his nose.",
         "effects": {
          "boss": 3
         },
@@ -727,7 +727,7 @@
   },
   {
    "id": "cup-4-flight",
-   "title": "The gap",
+   "title": "You're not on it",
    "stage": "screen",
    "gameScreen": "team-sheet",
    "after": {
@@ -739,7 +739,7 @@
    },
    "event": {
     "id": "arc-cup-4-flight",
-    "title": "The gap",
+    "title": "You're not on it",
     "category": "career",
     "place": "compound:corridor",
     "size": "small",
@@ -1740,7 +1740,7 @@
       ],
       "come": [
        {
-        "text": "She stands in front of the frame with her coat on. \"It's straight,\" she says. \"You've got it nice and straight.\" She has a look at what's behind it, and then she goes for her bus.",
+        "text": "She stands in front of the frame with her coat on. \"It's straight,\" she says. \"You've got it nice and straight.\" She looks behind it, and then she goes for her bus.",
         "npc": [
          {
           "slot": "mum",

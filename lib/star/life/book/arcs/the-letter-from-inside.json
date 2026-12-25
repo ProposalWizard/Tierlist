@@ -74,7 +74,7 @@
     "setup": [
      "There's a letter, sent on by the club. It's from a lad you played with in the under-twelves. He's in prison.",
      "\"I'm not asking for anything,\" it says. \"Only you're on the telly on our landing. I've told them I know you. They all said course you do.\"",
-     "You ring your mum. You can hear her shutting the kitchen door."
+     "You ring your mum. She goes and shuts the kitchen door."
     ],
     "talk": {
      "start": "m1",

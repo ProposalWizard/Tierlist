@@ -46,7 +46,7 @@
   {
    "id": "she-remembers-you-came",
    "title": "Plus One",
-   "text": "Her family call you Plus One. It's on your Christmas card. {if arc.went=='evening'}Her nan wants to know when you're doing another show.{/if}"
+   "text": "Her family call you Plus One. It's on your Christmas card."
   },
   {
    "id": "the-empty-seat",
@@ -429,7 +429,7 @@
       ],
       "move": [
        {
-        "text": "She has a look at it. You're down the end, by the groom's dad. When you've gone up to bed, she swaps you with an auntie.",
+        "text": "She looks at it. You're down the end, by the groom's dad. When you've gone up to bed, she swaps you with an auntie.",
         "npc": [
          {
           "slot": "partner",

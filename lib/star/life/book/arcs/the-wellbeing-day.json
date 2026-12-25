@@ -73,6 +73,9 @@
     "trigger": {
      "when": [
       "arrive:training"
+     ],
+     "requires": [
+      "gamesLeft>=8"
      ]
     },
     "setup": [
@@ -206,7 +209,7 @@
       ],
       "back": [
        {
-        "text": "You sit at the back. She does it herself, off a bit of card. A phone goes off. It's hers. She asks if there's any questions. There's one, and it's for you. He wants to know what car you've got.",
+        "text": "You sit at the back. She does it herself, off a bit of card. A phone goes off. It's hers. She asks if there's any questions. There's one, and it's for you. It's what car have you got.",
         "npc": [
          {
           "slot": "physio",
@@ -255,6 +258,9 @@
     "trigger": {
      "when": [
       "arrive:training"
+     ],
+     "requires": [
+      "gamesLeft>=8"
      ]
     },
     "setup": [
@@ -433,7 +439,7 @@
       ],
       "gone": [
        {
-        "text": "\"No,\" he says. \"It's my mate.\" He's gone. You can hear him going down the stairs, two at a time. He's left the corner of the sign on the chair.",
+        "text": "\"No,\" he says. \"It's my mate.\" He's gone. He's off down the stairs, two at a time. He's left the corner of the sign on the chair.",
         "npc": [
          {
           "slot": "physio",
@@ -567,7 +573,7 @@
       "past": [
        {
         "if": "arc.path=='talk'",
-        "text": "She has a look at it. The next morning there's three of them. They've still got the plastic on.",
+        "text": "She looks at it. The next morning there's three of them. They've still got the plastic on.",
         "npc": [
          {
           "slot": "physio",

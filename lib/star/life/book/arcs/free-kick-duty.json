@@ -145,7 +145,7 @@
       "f2": {
        "who": "capt",
        "say": [
-        "\"What, this year?\" He has a look at the crossbar. \"What, ever?\" He has another look at it. \"It's not about that.\""
+        "\"What, this year?\" He looks at the crossbar. \"What, ever?\" He looks at it again. \"It's not about that.\""
        ],
        "replies": [
         {
@@ -305,7 +305,7 @@
      "ends": {
       "won": [
        {
-        "text": "\"It was the wind,\" you can hear him telling them, in the dressing room. \"Nothing I could do.\" Somebody asks him what wind. He's got his feet up. You've never seen him with his feet up.",
+        "text": "\"It was the wind,\" he's telling them, in the dressing room. \"Nothing I could do.\" Somebody asks him what wind. He's got his feet up. You've never seen him with his feet up.",
         "effects": {
          "team": 1
         },
@@ -465,6 +465,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You've gone back for your leaving card. {capt.short}'s the only one who's not signed it.{/if}",
      "It's getting dark, and {capt.short}'s out on pitch two. \"I'm only putting these away,\" he says. He's not. There's a ball on the edge of the box, and one of the mannequins has got the gaffer's hat on."
     ],
     "talk": {
@@ -499,7 +500,7 @@
       "b": {
        "who": "capt",
        "say": [
-        "He has a look at the mannequins. \"They don't jump, though, do they?\" he says. \"They're plastic.\" He has a look at you."
+        "He goes and pushes one of the mannequins. \"They don't jump, though, do they?\" he says. \"They're plastic.\" He looks at you."
        ],
        "replies": [
         {
@@ -568,7 +569,7 @@
       ],
       "leave": [
        {
-        "text": "\"Yeah, no, you get off,\" he says. \"I'm only putting them away.\" They turn the lights out at six. You can still hear it from the car park. Thud. There's a bit of a gap. Thud.",
+        "text": "\"Yeah, no, you get off,\" he says. \"I'm only putting them away.\" They turn the lights out at six. You can still hear it from the car park. Thud. Nothing. Thud.",
         "npc": [
          {
           "slot": "capt",
@@ -628,6 +629,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub || !capt.goals>=0}{capt.short}'s asked you over. He wouldn't say what for.{/if}",
      "There's a little lad sat behind the goal in a big coat, with a carton of juice. He's got the captain's ears.",
      "{capt.short}'s put a ball down on the edge of the box. \"He's eight,\" he says. \"He's never seen me get one.\" He gives you the gloves."
     ],

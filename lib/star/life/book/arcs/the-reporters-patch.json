@@ -41,12 +41,12 @@
   {
    "id": "on-the-record",
    "title": "The first two words",
-   "text": "{if arc.last=='back'}The academy's still open. Her piece is up in the office there, in a frame. The chairman looks at the ceiling when he goes past.{/if}{if arc.last=='late'}The under-nines have got their goals back. They've got one of their goals back.{/if}"
+   "text": "The academy's still open. It was in the paper, and your name was the first two words. The chairman can spell it now."
   },
   {
    "id": "the-tip",
    "title": "Somebody at the club",
-   "text": "{if arc.last=='lorry'}The academy's still open. The chairman wears a bow tie now, for photos.{/if}{if arc.last=='main'}The academy's still open. There was never any plan to shut it. It said so in the paper, underneath the leeks.{/if}"
+   "text": "The academy's still open. There was never any plan to shut it, the chairman says. It was in the paper, underneath the leeks."
   },
   {
    "id": "closed",
@@ -303,6 +303,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You've changed club. You still go past it on your way home.{/if}",
      "{if !arc.path=='no'}The academy's stopping open. There was never any plan to shut it, the chairman says. He's having his photo taken with the under-nines, and one of them's got hold of his tie.{/if}",
      "{if !arc.path=='no'}There's a lorry outside the gate, with a man asleep in it.{/if}",
      "{if arc.path=='no'}There's a lorry outside the academy. They're putting the little goals on it. It's just the under-nines, the chairman says, for now. {reporter.short}'s stood by the gate with her pen out.{/if}"

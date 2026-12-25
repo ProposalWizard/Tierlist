@@ -114,6 +114,9 @@
     "trigger": {
      "when": [
       "arrive:training"
+     ],
+     "requires": [
+      "gamesLeft>=6"
      ]
     },
     "setup": [
@@ -178,7 +181,7 @@
       "c3": {
        "who": "mate",
        "say": [
-        "\"Er,\" he says. He has a look at the radio. \"It's finished now.\""
+        "\"Er,\" he says. He looks at the radio. \"It's finished now.\""
        ],
        "replies": [
         {
@@ -718,7 +721,7 @@
       ],
       "none": [
        {
-        "text": "It's Wednesday when you next have a look at it. There's another one under it. \"dont worry about it\" he's put.",
+        "text": "It's Wednesday when you next look at it. There's another one under it. \"dont worry about it\" he's put.",
         "npc": [
          {
           "slot": "mate",
@@ -789,7 +792,8 @@
      ]
     },
     "setup": [
-     "{mate.short}'s back in. {physio.short} gets hold of you by the door. \"Don't be nice to him,\" she says. \"They've all been nice to him since eight o'clock. Somebody's given him a{if arc.gaffer=='melon'}nother{/if} melon.\""
+     "{mate.short}'s back in. {if !sameClub} You've gone over to your old place to see him.{/if}",
+     "{physio.short} gets hold of you by the door. \"Don't be nice to him,\" she says. \"They've all been nice to him since eight o'clock. Somebody's given him {if arc.gaffer=='melon'}another{/if}{if !arc.gaffer=='melon'}a{/if} melon.\""
     ],
     "talk": {
      "start": "b1",
@@ -895,7 +899,7 @@
       "b-well": {
        "who": "mate",
        "say": [
-        "\"{activity.score},\" he says. He's flat on his back in the goal. \"I was being nice.\" He's got mud all up one side. He's not moved the melon."
+        "\"{activity.score},\" he says. He's sat down in the goal. \"I was being nice.\" He's got mud all up one side. He's not moved the melon."
        ],
        "replies": [
         {
@@ -1077,6 +1081,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You've stopped off at your old place, on your way home.{/if}",
      "{mate.short}'s sat in his car. He's got the window down, and he's having his sandwiches. The academy want him to do a talk for their lads on Tuesday, about all that. He's got it written down. It says \"Hello\". He's crossed it out."
     ],
     "choices": [],
@@ -1241,7 +1246,7 @@
        },
        {
         "if": "arc.path=='doctor'",
-        "text": "You sit at the back. He tells them somebody stood outside a door for fifty minutes and read about feet. He doesn't say who. They all turn round and have a look at you.",
+        "text": "You sit at the back. He tells them somebody stood outside a door for fifty minutes and read about feet. He doesn't say who. They all turn round and look at you.",
         "effects": {
          "team": 2
         },
@@ -1265,7 +1270,7 @@
        },
        {
         "if": "arc.path=='sat'",
-        "text": "You sit at the back. He tells them somebody got in, and ate the wrong sandwich. He doesn't say who. You've gone a bit green. They all turn round and have a look at you.",
+        "text": "You sit at the back. He tells them somebody got in, and ate the wrong sandwich. He doesn't say who. You've gone a bit green. They all turn round and look at you.",
         "effects": {
          "team": 2
         },
@@ -1312,7 +1317,7 @@
         }
        },
        {
-        "text": "You sit at the back. He tells them somebody went and got somebody. He doesn't say who. \"She'd not got her shoes on,\" he says. They all have a look at {physio.short}. She's got her shoes on.",
+        "text": "You sit at the back. He tells them somebody went and got somebody. He doesn't say who. \"She'd not got her shoes on,\" he says. They all look at {physio.short}'s feet. She's got her shoes on.",
         "effects": {
          "team": 2
         },
@@ -1357,7 +1362,7 @@
         }
        },
        {
-        "text": "\"No, course,\" he says. He does it without you. On the Wednesday some lad from the academy comes up to you in the dinner queue, and he shakes your hand. You've no idea what he's been told.",
+        "text": "\"No, course,\" he says. He does it without you. On the Wednesday some lad from the academy comes up to you in the {if sameClub}dinner queue{/if}{if !sameClub}chip shop{/if}, and he shakes your hand. You've no idea what he's been told.",
         "effects": {
          "team": 1
         },

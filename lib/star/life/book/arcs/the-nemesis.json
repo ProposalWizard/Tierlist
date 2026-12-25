@@ -54,8 +54,8 @@
  "ends": [
   {
    "id": "even",
-   "title": "Two plates",
-   "text": "{if arc.bring==1}On a Thursday he sends you a picture of his bin. You send him one of yours.{/if}{if !arc.bring==1}He still marks you. He's on to tumble dryers now.{/if} You've had to get a dishwasher."
+   "title": "Tumble dryers",
+   "text": "He still marks you. He's on to tumble dryers now. You've had to get a dishwasher."
   },
   {
    "id": "his",
@@ -165,7 +165,7 @@
       ],
       "next": [
        {
-        "text": "\"I will,\" he says. \"I'll ask you about glasses.\" You can hear him going up the stairs with the referee. The referee's got one.",
+        "text": "\"I will,\" he says. \"I'll ask you about glasses.\" He goes off up the stairs with the referee. The referee's got one.",
         "npc": [
          {
           "slot": "rival",
@@ -206,7 +206,7 @@
       ],
       "walk": [
        {
-        "text": "He comes with you. You can hear him behind you, all the way to the showers. He's telling you what he's got under his sink.",
+        "text": "He comes with you. He's right behind you, as far as the showers. He's telling you what he's got under his sink.",
         "npc": [
          {
           "slot": "rival",
@@ -279,7 +279,7 @@
       "p1": {
        "who": "reporter",
        "say": [
-        "\"I've had {rival.name} on. I asked him about you. He went on for an hour.\" You can hear her turning pages. \"It's all tablets. Dishwasher ones. I can't print that. So, is there anything you'd like to say about him?\""
+        "\"I've had {rival.name} on. I asked him about you. He went on for an hour.\" She's turning pages. \"It's all tablets. Dishwasher ones. I can't print that. So, is there anything you'd like to say about him?\""
        ],
        "replies": [
         {
@@ -430,7 +430,7 @@
   },
   {
    "id": "nem-3",
-   "title": "A pound a goal",
+   "title": "What d'you do with your pans?",
    "stage": "screen",
    "gameScreen": "game",
    "after": {
@@ -443,7 +443,7 @@
    "n": 3,
    "event": {
     "id": "arc-nem-3",
-    "title": "A pound a goal",
+    "title": "What d'you do with your pans?",
     "category": "rivals",
     "place": "compound:pitch-1",
     "size": "big",
@@ -645,7 +645,7 @@
       "c0": {
        "who": "rival",
        "say": [
-        "He gets on his line. He does his gloves up. He has a look at you, and then he has a look at the bouncy castle."
+        "He gets on his line. He does his gloves up. He looks at you, and then he looks at the bouncy castle."
        ],
        "replies": [
         {
@@ -711,7 +711,7 @@
           },
           {
            "kind": "double",
-           "line": "Last one. You can hear his gloves."
+           "line": "Last one. He claps his gloves."
           }
          ],
          "keeperSlot": "rival",
@@ -1029,7 +1029,7 @@
       ],
       "nice": [
        {
-        "text": "\"the paper\" he puts. \"what day is it though\". He's rented the big house at the end of your road. You can see him on the Thursday, going up and down, having a look at everybody's bins.",
+        "text": "\"the paper\" he puts. \"what day is it though\". He's rented the big house at the end of your road. You can see him on the Thursday, going up and down, reading everybody's bins.",
         "npc": [
          {
           "slot": "rival",
@@ -1136,7 +1136,7 @@
   },
   {
    "id": "nem-5",
-   "title": "Quarter to nine",
+   "title": "A bag of salt",
    "stage": "3d",
    "after": {
     "beat": "nem-4",
@@ -1148,7 +1148,7 @@
    "n": 5,
    "event": {
     "id": "arc-nem-5",
-    "title": "Quarter to nine",
+    "title": "A bag of salt",
     "category": "rivals",
     "place": "home:door",
     "size": "big",
@@ -1251,7 +1251,7 @@
       ],
       "no": [
        {
-        "text": "\"No, yeah,\" he says. \"It'll still be in tomorrow.\" He's left you the salt. You can see him from the landing, all the way down. He's telling next door's cat.",
+        "text": "\"No, yeah,\" he says. \"It'll still be in tomorrow.\" He's left you the salt. You can see him from the landing, going off down the road. He's telling next door's cat.",
         "effects": {
          "energy": 3
         },

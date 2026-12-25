@@ -309,7 +309,8 @@
      ]
     },
     "setup": [
-     "{if arc.path=='kept'}{vet.short} wants to show you something. He has a look round the car park, and he opens the back of his car. It's full of football boots. They're brand new. There's about forty of them, and there isn't a pair.{/if}",
+     "{if arc.path=='kept' && !sameClub || arc.path=='kept' && !vet.goals>=0}You're not at the same club as {vet.short} now. He's driven over.{/if}{if arc.path=='told' && !sameClub}You're back at your old place, to drop a key off.{/if}",
+     "{if arc.path=='kept'}{vet.short} wants to show you something. He waits till the car park's empty, and he opens the back of his car. It's full of football boots. They're brand new. There's about forty of them, and there isn't a pair.{/if}",
      "{if arc.path=='told'}{vet.short} does his own boots now. He's got the back of his car open, and it's full of football boots, all brand new. There's about forty, and there isn't a pair. He sees you, and he shuts it on his coat.{/if}"
     ],
     "talk": {
@@ -484,7 +485,7 @@
   },
   {
    "id": "hbt-2",
-   "title": "What size are you?",
+   "title": "The postman's feet",
    "stage": "3d",
    "after": {
     "beat": "hbt-1b-back",
@@ -496,7 +497,7 @@
    "n": 2,
    "event": {
     "id": "arc-hbt-2",
-    "title": "What size are you?",
+    "title": "The postman's feet",
     "category": "squad",
     "place": "compound:car-park",
     "size": "small",
@@ -510,6 +511,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You're back at your old place. You'd left your car there.{/if}",
      "{if arc.foot=='look'}There's a postman at the gate, and he's not got any post. He's seen a card in the chip shop. \"I've come about the boots,\" says the postman. {vet.short}'s come out to see.{/if}",
      "{if arc.foot=='bin'}There's a postman at the gate, with a parcel for you to sign. His right shoe's done up tight. His left one's got newspaper sticking out of it. {vet.short}'s just going past you to his car.{/if}"
     ],

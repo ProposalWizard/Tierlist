@@ -301,7 +301,7 @@
      ]
     },
     "setup": [
-     "{roomie.short} gets hold of your sleeve by the cars. He's had a look round first."
+     "{roomie.short} gets hold of your sleeve by the cars.{if !sameClub || !roomie.goals>=0} You're not even at the same club now.{/if} He's had a look round first."
     ],
     "talk": {
      "start": "r1",
@@ -464,7 +464,8 @@
      ]
     },
     "setup": [
-     "Away trip. The rooming list's up in the hotel. {roomie.short}'s got a case with him the size of a microwave. \"It's for my sleep,\" he says. \"It's a mask. It's like a fighter pilot's.\" There's nobody's name next to his.",
+     "Away trip. {if !sameClub || !roomie.goals>=0}{roomie.short}'s lot are in the same hotel. {/if}",
+     "The rooming list's up in the hotel. {roomie.short}'s got a case with him the size of a microwave. \"It's for my sleep,\" he says. \"It's a mask. It's like a fighter pilot's.\" There's nobody's name next to his.",
      "{if arc.path=='posted'}Somebody's written THE BLUE ONE.{/if}"
     ],
     "choices": [
@@ -571,7 +572,7 @@
       ],
       "outcomes": [
        {
-        "text": "You've been saving it. It goes round the whole table. They're all on the floor at the lawnmower. Then it's the gap. You can hear them counting it. Nobody's laughing by five.",
+        "text": "You've been saving it. It goes round the whole table. They're all on the floor at the lawnmower. Then it's the gap. They're all counting it. Nobody's laughing by five.",
         "effects": {
          "team": -2
         },

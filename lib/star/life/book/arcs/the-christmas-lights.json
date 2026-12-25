@@ -565,7 +565,7 @@
       "tone": "calm",
       "outcomes": [
        {
-        "text": "It goes January, February, all the way up to November, and then it stops. Your mum's bought two.",
+        "text": "It goes January, February, right up to November, and then it stops. Your mum's bought two.",
         "effects": {
          "fans": -1
         },
@@ -631,7 +631,7 @@
       "if": "!sameClub",
       "template": "text-thread",
       "place": "home",
-      "setupSwap": "There's a parcel, all the way from {chairman.name} at your old club. It's the big red button off the Christmas lights."
+      "setupSwap": "There's a parcel, from {chairman.name} at your old club. It's the big red button off the Christmas lights."
      }
     ],
     "trigger": {
@@ -723,7 +723,7 @@
         }
        },
        {
-        "text": "She has a look at the back of your button first. She shows it to her brother. Then she goes round and does the switch, and he cries all the way through the carols.",
+        "text": "She checks the back of your button first. She shows it to her brother. Then she goes round and does the switch, and he cries through all the carols.",
         "effects": {
          "fans": 3
         },

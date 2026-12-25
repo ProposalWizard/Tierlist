@@ -69,6 +69,9 @@
     "trigger": {
      "when": [
       "arrive:training"
+     ],
+     "requires": [
+      "gamesLeft>=8"
      ]
     },
     "setup": [
@@ -81,7 +84,7 @@
        "who": "manager",
        "screen": "dial",
        "say": [
-        "{manager.name} has a look at you, over the top of it. \"Right,\" he says. \"What were you doing up at one o'clock in the morning?\""
+        "{manager.name} looks at you, over the top of it. \"Right,\" he says. \"What were you doing up at one o'clock in the morning?\""
        ],
        "replies": [
         {
@@ -416,7 +419,7 @@
       ],
       "off": [
        {
-        "text": "It goes till about three. You can hear it, under there. In the morning he's stood by the tea machine. \"She's taken it down,\" he says. \"She thinks it's broken.\" He gets his tea. \"I've told her it's broken.\"",
+        "text": "It goes till about three. It's buzzing, under there. In the morning he's stood by the tea machine. \"She's taken it down,\" he says. \"She thinks it's broken.\" He gets his tea. \"I've told her it's broken.\"",
         "effects": {
          "boss": -1
         },

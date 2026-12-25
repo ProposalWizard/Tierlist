@@ -132,7 +132,7 @@
     },
     "setup": [
      "{legend.short}'s in the boot room on his own. He's got a letter out. He puts it away. He gets it out again.",
-     "{if book('held-the-gavel')}\"Is there no court on?\" he says. \"Oh. Right.\"{/if}"
+     "{if mem(legend,'stood-at-the-court')}\"Is there no court on?\" he says. \"Oh. Right.\"{/if}"
     ],
     "talk": {
      "start": "l1",
@@ -234,7 +234,7 @@
       ],
       "alone": [
        {
-        "text": "\"No, no,\" he says. \"Course it isn't.\" You can hear him telling the kit man about it, after. He's got it up to three buses.",
+        "text": "\"No, no,\" he says. \"Course it isn't.\" He's telling the kit man about it, after. He's got it up to three buses.",
         "npc": [
          {
           "slot": "legend",
@@ -426,7 +426,7 @@
       "tone": "kind",
       "outcomes": [
        {
-        "text": "You can't see a goal. You can't see the clock. \"Sixty years,\" he says. He leans right across you, and he stops. There's a gap in the corner. Through it there's the park, and then there's your floodlights. He stays like that a good while.",
+        "text": "You can't see a goal. You can't see the clock. \"Sixty years,\" he says. He leans right across you, and he stops. There's a gap in the corner. There's the park, and then there's the club's floodlights. He stays like that a good while.",
         "effects": {
          "energy": -2
         },
@@ -450,7 +450,7 @@
       "tone": "calm",
       "outcomes": [
        {
-        "text": "He gets a scarf out of his pocket. It's the other lot's. He has a look round for you, and he puts it on. Then he leans right over to one side, and he stops there. He's looking at something. You can't see what it is from the steps.",
+        "text": "He gets a scarf out of his pocket. It's the other lot's. He looks round for you, and he puts it on. Then he leans right over to one side, and he stops there. He's looking at something. You can't see what it is from the steps.",
         "npc": [
          {
           "slot": "legend",
@@ -532,7 +532,7 @@
      ]
     },
     "setup": [
-     "It's {legend.short}. You can hear a kettle. \"Look, they've been on,\" he says. \"The other lot. They feel bad about the post. They want to move him. Main stand, they said. Right on halfway.\""
+     "It's {legend.short}. He's got the kettle on. \"Look, they've been on,\" he says. \"The other lot. They feel bad about the post. They want to move him. Main stand, they said. Right on halfway.\""
     ],
     "choices": [
      {
@@ -675,6 +675,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You're back at your old place, to give them their tracksuit back.{/if}",
      "{legend.short}'s in the boot room. The letter's gone soft. You can nearly see through it.",
      "{if mem(legend,'left-me-at-the-kerb')}\"I'm not asking,\" he says. \"I've been stood on that corner.\"{/if}{if !mem(legend,'left-me-at-the-kerb')}\"They've been on again,\" he says. \"They want to know if I'm still busy.\"{/if}"
     ],
@@ -685,7 +686,7 @@
       "tone": "brave",
       "outcomes": [
        {
-        "text": "\"What about training?\" he says. He's got his coat on. You sit next to him. It's all post. He leans right over, and he stops. Through a gap in the corner you can see your floodlights. The gaffer's texted you a photo of his watch.",
+        "text": "\"What about training?\" he says. He's got his coat on. You sit next to him. It's all post. He leans right over, and he stops. Through a gap in the corner you can see the club's floodlights. The gaffer's texted you a photo of his watch.",
         "effects": {
          "boss": -3,
          "energy": -3

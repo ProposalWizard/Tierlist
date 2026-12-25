@@ -237,7 +237,7 @@
     },
     "setup": [
      "It was yesterday he was off. He did a speech on the Wednesday. He gave the kit man a plant. {if arc.path=='end'}He shook hands with everybody. He did yours quite quick.{/if}",
-     "He's stood at his peg now with everything he's got in a bin bag, and he's looking at his phone."
+     "He's stood at his peg now with everything he's got in a bin bag, and he's looking at his phone. {if !sameClub} You're clearing yours as well.{/if}"
     ],
     "talk": {
      "start": "a",
@@ -272,7 +272,7 @@
      "ends": {
       "bag": [
        {
-        "text": "You hang it all back up for him. Boots. Shampoo. A picture of his dog. Neither of you says anything. \"Only till Monday,\" he says. The kit man comes in. He wants to know if he should give the plant back.",
+        "text": "You hang it all back up for him. Boots. Shampoo. A picture of his dog. Neither of you says anything. \"Only till Monday,\" he says. \"D'you want your plant back?\" says the kit man, from the door.",
         "effects": {
          "energy": -1
         },

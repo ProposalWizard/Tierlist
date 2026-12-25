@@ -46,17 +46,17 @@
   {
    "id": "both-friends",
    "title": "Junction nine",
-   "text": "{reporter.short} rings {agent.short} up on a Sunday now. It's for work, she says. It's mostly about his mum."
+   "text": "{reporter.short} rings your agent up on a Sunday now. It's for work, she says. It's mostly about his mum."
   },
   {
    "id": "the-agent-goes",
    "title": "It was only small",
-   "text": "It was in the bottom corner, on a Friday, and everybody saw it. {agent.short} still has a party every year. There's no bill for it now."
+   "text": "It was in the bottom corner, on a Friday, and everybody saw it. Your agent still has a party every year. There's no bill for it now."
   },
   {
    "id": "story-spiked",
    "title": "A right crook",
-   "text": "Everybody thinks {agent.short}'s a crook. He's had it put on a mug."
+   "text": "Everybody thinks your agent's a crook. He's had it put on a mug."
   }
  ],
  "promises": {},

@@ -322,7 +322,8 @@
      ]
     },
     "setup": [
-     "You're in at seven, because you can't sleep. The physio room light's on. {hard.name}'s on the floor with one sock on. He's got the other one in his hand, and he can't get down to his foot."
+     "{if sameClub}You're in at seven, because you can't sleep.{/if}{if !sameClub}You're back at your old place at seven in the morning, for your flask.{/if}",
+     "The physio room light's on. {hard.name}'s on the floor with one sock on. He's got the other one in his hand, and he can't get down to his foot."
     ],
     "talk": {
      "start": "h1",
@@ -494,6 +495,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub || !hard.goals>=0}It's the physio's birthday. She's had everybody back, for cake.{/if}",
      "There's a new name at the top of the physio's whiteboard. It's one of the kids. Twelve minutes ten. {physio.short}'s put a star on it.",
      "{hard.short}'s stood there with his hands in his pockets. \"Somebody wants to do something about that,\" he says. He's not looking at anybody."
     ],
@@ -505,7 +507,7 @@
       "outcomes": [
        {
         "if": "arc.mid=='sock'",
-        "text": "{hard.short}'s not allowed in. He gets a chair, and he sits by your head, and he does you the ice cream van, all the way through, about ninety times. Thirteen minutes. \"Which one of you do I put?\" says {physio.short}. She puts both.",
+        "text": "{hard.short}'s not allowed in. He gets a chair, and he sits by your head, and he does you the ice cream van, right through, about ninety times. Thirteen minutes. \"Which one of you do I put?\" says {physio.short}. She puts both.",
         "effects": {
          "team": 3,
          "energy": -8
@@ -599,7 +601,7 @@
         }
        },
        {
-        "text": "\"It is,\" he says. The next morning the door's shut, and you can hear the ice cream van all the way down the corridor. It stops at about seven minutes.",
+        "text": "\"It is,\" he says. The next morning the door's shut, and there's an ice cream van behind it. It stops at about seven minutes.",
         "npc": [
          {
           "slot": "hard",

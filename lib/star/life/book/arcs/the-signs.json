@@ -232,7 +232,7 @@
      "ends": {
       "signed": [
        {
-        "text": "You do it. He watches it all the way through, very politely. Then he goes and gets his dad. \"You've just asked him for his biscuits,\" says {mate.short}. The lad gives you one.",
+        "text": "You do it. He watches the whole thing, very politely. Then he goes and gets his dad. \"You've just asked him for his biscuits,\" says {mate.short}. The lad gives you one.",
         "effects": {
          "team": 2
         },
@@ -431,6 +431,14 @@
       "slot": "mate",
       "pick": "squad"
      }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub || !mate.goals>=0",
+      "template": "phone-call",
+      "place": "home",
+      "setupSwap": "{mate.short} rings you up. It's a video call, and he's holding it so you can't see who he's got with him. \"It's him,\" he says. \"He wants to know when you're coming back. Ten minutes a day, he says. He says you're terrible, mate. Sorry.\""
+     }
     ]
    },
    "hint": "Your team-mate's got his phone out"
@@ -602,6 +610,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub || !mate.goals>=0}You're playing {mate.short}'s lot.{/if}",
      "The tunnel. {mate.short}'s lad's the mascot. The shorts come down to his socks. He's got hold of your hand, and there's something in it. It's a biscuit.",
      "The referee bends down to say hello. The lad does him a sign, a big one, with a smile. \"Ah, bless him,\" says the referee. \"What's that mean?\""
     ],
@@ -696,8 +705,7 @@
         ],
         "arc": {
          "end": "the-sign-for-goal"
-        },
-        "book": "signed-from-the-stand"
+        }
        }
       ]
      },
@@ -708,7 +716,7 @@
       "outcomes": [
        {
         "if": "arc.signs=='learned'",
-        "text": "You know what it means. The lad knows you know. All the way out he keeps squeezing your hand and pointing at the referee.",
+        "text": "You know what it means. The lad knows you know. He keeps squeezing your hand, going out, and pointing at the referee.",
         "effects": {
          "fans": 1,
          "team": 2
@@ -840,7 +848,15 @@
       ]
      }
     ],
-    "callbacks": []
+    "callbacks": [],
+    "variants": [
+     {
+      "if": "!sameClub || !mate.goals>=0",
+      "template": "phone-call",
+      "place": "home",
+      "setupSwap": "It's a video call. There's a small face on it, and a calendar. \"It's next week,\" says {mate.short}, from behind it."
+     }
+    ]
    }
   }
  ]

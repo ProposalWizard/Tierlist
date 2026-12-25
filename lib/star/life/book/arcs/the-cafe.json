@@ -242,7 +242,7 @@
      "ends": {
       "lend": [
        {
-        "text": "You put it in that night. He rings to say it's come, and then he doesn't hang up. You can hear him eating.",
+        "text": "You put it in that night. He rings to say it's come, and then he doesn't hang up. He's eating something.",
         "effects": {
          "moneyWeeks": -4
         },
@@ -319,7 +319,7 @@
   },
   {
    "id": "caf-2",
-   "title": "Seven o'clock",
+   "title": "Ten to seven",
    "stage": "3d",
    "after": {
     "beat": "caf-1",
@@ -331,7 +331,7 @@
    "n": 2,
    "event": {
     "id": "arc-caf-2",
-    "title": "Seven o'clock",
+    "title": "Ten to seven",
     "category": "money",
     "place": "town:cafe",
     "size": "big",

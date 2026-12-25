@@ -48,12 +48,12 @@
   {
    "id": "he-got-clean",
    "title": "Eight Tuesdays",
-   "text": "{if arc.quiet==2}You told on him. He goes on a Tuesday, and he's not had a bet since. He's still got a room on his own.{/if}{if !arc.quiet==2}He goes on a Tuesday, and he's not had a bet since. He still knows when it's raining in Finland.{/if}"
+   "text": "He goes on a Tuesday, and he's not had a bet since. He still knows when it's raining in Finland."
   },
   {
    "id": "the-ban",
    "title": "The second division",
-   "text": "{roomie.name} got eight months, for Finland. {if arc.deep=='help'}You gave him his phone back. He's had to get a new number.{/if}{if !arc.deep=='help'}You were in the next bed.{/if}"
+   "text": "{roomie.name} got eight months, for Finland. You were in the next bed."
   }
  ],
  "promises": {
@@ -123,6 +123,9 @@
     "trigger": {
      "when": [
       "home:evening"
+     ],
+     "requires": [
+      "gamesLeft>=7"
      ]
     },
     "setup": [
@@ -588,7 +591,8 @@
      ]
     },
     "setup": [
-     "The coach, on the way to an away game. {roomie.short} gets on last and sits next to you. He always sits at the back. {if arc.stopped==1}He's not said the word Finland since that night.{/if}"
+     "{if sameClub && roomie.goals>=0}The coach, on the way to an away game. {roomie.short} gets on last and sits next to you. He always sits at the back.{/if}",
+     "{if !sameClub || !roomie.goals>=0}It's nearly midnight, and there's a text from {roomie.short}. You're not even at the same club now.{/if}{if arc.stopped==1}He's not said the word Finland since that night.{/if}"
     ],
     "talk": {
      "start": "a",
@@ -596,7 +600,7 @@
       "a": {
        "who": "roomie",
        "say": [
-        "He's looking out of the window. It's a lovely day. \"It's raining in Finland,\" he says."
+        "{if sameClub && roomie.goals>=0}He's looking out of the window. It's a lovely day. \"It's raining in Finland,\" he says.{/if}{if !sameClub || !roomie.goals>=0}\"its raining in finland\" he puts.{/if}"
        ],
        "replies": [
         {
@@ -613,7 +617,7 @@
         },
         {
          "id": "sleep",
-         "label": "Put your headphones in.",
+         "label": "Don't answer him.",
          "tone": "cold",
          "end": "sleep"
         }
@@ -623,7 +627,33 @@
      "ends": {
       "help": [
        {
-        "text": "You've got two phones for a month. His goes off in the middle of the night, and it's him. He's on the physio's phone. He wants to know the score.",
+        "if": "!sameClub || !roomie.goals>=0",
+        "text": "It comes in the post. So you've got two phones for a month. His goes off in the middle of the night, and it's him. He's on the physio's phone. \"What was the score?\" he says.",
+        "effects": {
+         "energy": -5
+        },
+        "npc": [
+         {
+          "slot": "roomie",
+          "bond": 8,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "roomie",
+          "tag": "gave-me-his-phone-to-look-after",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "help"
+         }
+        }
+       },
+       {
+        "text": "You've got two phones for a month. His goes off in the middle of the night, and it's him. He's on the physio's phone. \"What was the score?\" he says.",
         "effects": {
          "energy": -5
         },
@@ -649,6 +679,32 @@
        }
       ],
       "gaffer": [
+       {
+        "if": "!sameClub || !roomie.goals>=0",
+        "text": "You drive over. You're both outside his gaffer's office. He knocks, but nobody'd hear it, so you knock. The gaffer looks at him, and then at you. \"You don't play here,\" he says. He shuts the door with just the two of them in it.",
+        "effects": {
+         "energy": -3
+        },
+        "npc": [
+         {
+          "slot": "roomie",
+          "bond": 4,
+          "respect": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "roomie",
+          "tag": "knocked-on-the-door-for-me",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "gaffer"
+         }
+        }
+       },
        {
         "if": "told(like-a-log)",
         "text": "You're both outside the gaffer's office. {roomie.short} knocks that quietly that nobody comes, so you knock. The gaffer looks at him, and then at you. \"Like a log, you said,\" he says. He shuts the door with just the two of them in it.",
@@ -713,6 +769,24 @@
       ],
       "sleep": [
        {
+        "if": "!sameClub || !roomie.goals>=0",
+        "text": "You have a look in the morning. He's sent it again, at ten past four. It's just the one word that time. \"finland\"",
+        "effects": {
+         "energy": 2
+        },
+        "npc": [
+         {
+          "slot": "roomie",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "sleep"
+         }
+        }
+       },
+       {
         "text": "He watches the window all the way there. When he gets up for the toilet he leaves his phone on the seat, the right way up. There's a lot of yellow on it.",
         "effects": {
          "energy": 2
@@ -743,6 +817,13 @@
      {
       "slot": "manager",
       "pick": "manager"
+     }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub || !roomie.goals>=0",
+      "template": "text-thread",
+      "place": "home"
      }
     ]
    },
@@ -822,7 +903,7 @@
       "p1": {
        "who": "roomie",
        "say": [
-        "\"I'm going to open it now. Don't say anything.\" You can hear it tearing. \"It's one page. Is that good, one page?\""
+        "\"I'm going to open it now. Don't say anything.\" There's a lot of tearing. \"It's one page. Is that good, one page?\""
        ],
        "replies": [
         {

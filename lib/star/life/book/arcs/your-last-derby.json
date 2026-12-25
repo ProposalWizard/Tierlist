@@ -1,6 +1,6 @@
 {
  "id": "arc-your-last-derby",
- "title": "What size are you?",
+ "title": "It's for his lad",
  "owner": "rival",
  "summary": "The paper wants a photo of you with their centre half, because it might be the last derby for the pair of you. He's all smiles for the camera. In between, he'd like to know what size you are. It's for his lad. His lad's nine.",
  "size": "medium",
@@ -52,7 +52,7 @@
   },
   {
    "id": "the-boy-in-their-end",
-   "title": "He won't take it off",
+   "title": "Across town",
    "text": "There's a boy across town who goes to bed in your shirt. His dad's had it on. You're not supposed to know."
   },
   {
@@ -194,7 +194,7 @@
       "n3": {
        "who": "rival",
        "say": [
-        "\"No reason. It's my lad. He's about your size.\" He's having a look at your collar. \"He's nine.\""
+        "\"No reason. It's my lad. He's about your size.\" He's looking at your collar. \"He's nine.\""
        ],
        "replies": [
         {
@@ -716,7 +716,7 @@
     },
     "setup": [
      "{rival.short}'s in the queue at the chemist's with his lad. The lad's got your shirt on. \"He won't take it off,\" he says. \"He goes to bed in it. In my house.\"",
-     "He has a look at the plasters. \"You've not got another one, have you? For his brother.\" The lad looks up at him. \"I haven't got a brother,\" says the lad."
+     "He looks at the plasters. \"You've not got another one, have you? For his brother.\" The lad looks up at him. \"I haven't got a brother,\" says the lad."
     ],
     "choices": [
      {

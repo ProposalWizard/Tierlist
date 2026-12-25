@@ -43,7 +43,7 @@
   },
   {
    "id": "signed-alone",
-   "title": "Page four",
+   "title": "On the fridge",
    "text": "That lad's signed for somebody. He's sent your dad a photo of him doing it. It's on the fridge."
   }
  ],
@@ -349,7 +349,7 @@
       "r3": {
        "who": "dad",
        "say": [
-        "\"I carried on,\" he says. \"It was mostly 'hereinafter', yours.\" He has a look at the queue. \"Are you stopping? Only there's nine of them.\""
+        "\"I carried on,\" he says. \"It was mostly 'hereinafter', yours.\" He looks at the queue. \"Are you stopping? Only there's nine of them.\""
        ],
        "replies": [
         {
@@ -416,7 +416,7 @@
      "ends": {
       "loud": [
        {
-        "text": "It goes quiet, all the way down the queue. \"We're shut,\" he says. He puts the lid on. The man with the caravan's got to reverse it all the way down the road.",
+        "text": "It goes quiet, all the way down the queue. \"We're shut,\" he says. He puts the lid on. The man with the caravan's got to reverse it right down the road.",
         "npc": [
          {
           "slot": "dad",

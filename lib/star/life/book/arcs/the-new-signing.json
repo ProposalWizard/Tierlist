@@ -295,7 +295,7 @@
   },
   {
    "id": "nsg-2",
-   "title": "That's one of mine",
+   "title": "Who did that?",
    "stage": "3d",
    "after": {
     "beat": "nsg-1",
@@ -307,7 +307,7 @@
    "n": 2,
    "event": {
     "id": "arc-nsg-2",
-    "title": "That's one of mine",
+    "title": "Who did that?",
     "category": "squad",
     "place": "away:hotel",
     "size": "medium",
@@ -553,8 +553,8 @@
      ]
     },
     "setup": [
-     "That's {rival.short}'s three months. He's doing his peg. He's only got a bag and an iron. He's been at it since nine.",
-     "{if told(do-my-socks)}There's a pair of yours on your peg. They've got a crease in them.{/if}",
+     "That's {rival.short}'s three months.{if !sameClub} You've gone already. You've come back to see him off.{/if} He's doing his peg. He's only got a bag and an iron. He's been at it since nine.",
+     "{if told(do-my-socks)}There's a pair of yours on the bench. They've got a crease in them.{/if}",
      "{if told(having-the-window)}\"You can have the window now,\" he says. \"If you want it.\"{/if}"
     ],
     "choices": [],
@@ -662,7 +662,7 @@
       "carry": [
        {
         "if": "arc.room==1",
-        "text": "\"What, with an iron?\" he says. He lets you have the bag. He walks on the inside, all the way to the car, so you can't get past him.",
+        "text": "\"What, with an iron?\" he says. He lets you have the bag. He walks on the inside, as far as the car, so you can't get past him.",
         "npc": [
          {
           "slot": "rival",
@@ -751,7 +751,7 @@
       "outcomes": [
        {
         "if": "arc.path=='mates'",
-        "text": "\"Sorry,\" says {rival.short}. \"Sorry. Force of habit.\" He gives you half. His coach goes without him, so you've got to run him home. It's two hours. He's got the light on, having a look at your shins. \"That was never a tackle,\" he says.",
+        "text": "\"Sorry,\" says {rival.short}. \"Sorry. Force of habit.\" He gives you half. His coach goes without him, so you've got to run him home. It's two hours. He's got the light on, looking at your shins. \"That was never a tackle,\" he says.",
         "effects": {
          "energy": -5
         },
@@ -774,7 +774,7 @@
         }
        },
        {
-        "text": "\"Am I?\" says {rival.short}. He has a look at where he's stood. He moves over about an inch. He gets the pasty. He has a look at your shins on his way past. \"Who's been at that?\" he says.",
+        "text": "\"Am I?\" says {rival.short}. He looks at where he's stood. He moves over about an inch. He gets the pasty. He stops at your shins on his way past. \"Who's been at that?\" he says.",
         "npc": [
          {
           "slot": "rival",

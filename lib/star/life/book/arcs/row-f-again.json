@@ -184,7 +184,7 @@
      "ends": {
       "tell": [
        {
-        "text": "\"Well done,\" he says. He says it like he's reading it off a jar. You can hear him doing it all the way to the bus stop. \"Well DONE. WELL done.\"",
+        "text": "\"Well done,\" he says. He says it like he's reading it off a jar. He's doing it all the way to the bus stop. \"Well DONE. WELL done.\"",
         "npc": [
          {
           "slot": "fan",
@@ -217,7 +217,7 @@
       ],
       "me": [
        {
-        "text": "\"Why, what have you done?\" he says. He has a think about it. Next game, you've not even touched it yet. \"WHO CUT THAT?\" You can hear a little lad laughing, one row back.",
+        "text": "\"Why, what have you done?\" he says. He has a think about it. Next game, you've not even touched it yet. \"WHO CUT THAT?\" There's a little lad laughing, one row back.",
         "effects": {
          "fans": -2
         },
@@ -236,7 +236,7 @@
       ],
       "leave": [
        {
-        "text": "\"No, course,\" he says. \"You get off.\" You have a look back, from the corner. He's holding the bag out to a steward.",
+        "text": "\"No, course,\" he says. \"You get off.\" You look back, from the corner. He's holding the bag out to a steward.",
         "npc": [
          {
           "slot": "fan",
@@ -291,9 +291,10 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You've changed club. You've gone back to watch.{/if}",
      "{if arc.path=='tell'}You've been able to hear him all game. \"WELL DONE!\" It's exactly the same voice. Every time he does it the lad on the wing ducks.{/if}",
-     "{if arc.path=='honest'}Row F's been quiet all game. He's got his scarf in his mouth. The lad on the wing keeps having a look over, to see if he's all right.{/if}",
-     "{if arc.path=='me'}You've had it all game. \"WHO CUT THAT?\" \"HAVE YOU GOT A BUS TO CATCH?\" The lad on the wing's not had a thing. He's had a very good game.{/if}",
+     "{if arc.path=='honest'}Row F's been quiet all game. He's got his scarf in his mouth. The lad on the wing keeps looking over, to see if he's all right.{/if}",
+     "{if arc.path=='me' && !sameClub}You're not even playing.{/if}{if arc.path=='me'}You've had it all game. \"WHO CUT THAT?\" \"HAVE YOU GOT A BUS TO CATCH?\" The lad on the wing's not had a thing. He's had a very good game.{/if}",
      "{if arc.path=='leave'}The lad on the wing's had it all game. \"You're not {you.short}!\" There's an empty seat on each side of him.{/if}",
      "It's full time, and he's come down to the front. There's a little lad in row G with his hood up."
     ],
@@ -329,7 +330,7 @@
         },
         {
          "id": "in",
-         "label": "\"I've got to go in.\"",
+         "label": "\"I've got to go.\"",
          "tone": "cold",
          "end": "in"
         }
@@ -391,7 +392,7 @@
       "in": [
        {
         "if": "arc.path=='tell'",
-        "text": "\"WELL DONE!\" you get, all the way down the tunnel. You duck.",
+        "text": "\"WELL DONE!\" you get, right {if sameClub}down the tunnel{/if}{if !sameClub}across the car park{/if}. You duck.",
         "effects": {
          "fans": -1
         },
@@ -406,7 +407,7 @@
         }
        },
        {
-        "text": "You have a look back. He's holding a toffee up over his shoulder. He's not looking round. Nobody's taking it.",
+        "text": "You look back. He's holding a toffee up over his shoulder. He's not looking round. Nobody's taking it.",
         "effects": {
          "fans": -1
         },

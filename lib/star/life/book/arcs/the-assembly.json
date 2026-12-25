@@ -357,7 +357,7 @@
   },
   {
    "id": "sch-2b-hall",
-   "title": "Any questions?",
+   "title": "And you snore?",
    "stage": "3d",
    "after": {
     "beat": "sch-2-thursday",
@@ -368,7 +368,7 @@
    },
    "event": {
     "id": "sch-2b-hall",
-    "title": "Any questions?",
+    "title": "And you snore?",
     "category": "staff",
     "place": "town:school",
     "size": "medium",

@@ -225,7 +225,7 @@
       "c3": {
        "who": "legend",
        "say": [
-        "{if said:d}It goes all the way round the room. Nobody says a word. {senior.short} gives you your tenner back, and you hadn't even paid it.{/if}{if !said:d}It squeaks. That's a tenner. It goes in a sock.{/if}",
+        "{if said:d}It goes right round the room. Nobody says a word. {senior.short} gives you your tenner back, and you hadn't even paid it.{/if}{if !said:d}It squeaks. That's a tenner. It goes in a sock.{/if}",
         "{legend.short} gets hold of you after, by the door. \"D'you know that bus stop on the main road? We used to get picked up there, for training. I could show you. Friday. Half eight. I'm only going past.\""
        ],
        "replies": [
@@ -452,7 +452,7 @@
       "tone": "kind",
       "outcomes": [
        {
-        "text": "You're in there half an hour. A bus slows down, and the doors open, and he shakes his head at it. \"Got a mate this week, have you?\" says the driver. {legend.short} goes a bit red.",
+        "text": "You're in there half an hour. A bus slows down, and the doors open, and he shakes his head at it. \"Got a mate this week, have you?\" says the driver. {legend.short}'s doing his coat up.",
         "effects": {
          "energy": -3
         },
@@ -543,7 +543,7 @@
      ]
     },
     "setup": [
-     "Court. You're on the bench this time. There's a lad from the academy stood in the middle, and he's bright red.",
+     "{if sameClub}Court. You're on the bench this time.{/if}{if !sameClub}You've left. They've had you back, for jury service.{/if} There's a lad from the academy stood in the middle, and he's bright red.",
      "\"Order,\" says {senior.short}. It squeaks. \"On Tuesday, in front of everybody, this lad called the gaffer Dad.\" Nobody can look at anybody. \"Jury?\""
     ],
     "choices": [
@@ -553,7 +553,7 @@
       "tone": "confident",
       "outcomes": [
        {
-        "text": "He pays it in coins. It takes ages. The gaffer puts his head round the door. He has a look at the hammer. He has a look at the lad. \"Night, son,\" says the gaffer.",
+        "text": "He pays it in coins. It takes ages. The gaffer puts his head round the door. He looks at the hammer. He looks at the lad. \"Night, son,\" says the gaffer.",
         "effects": {
          "team": 3
         },
@@ -576,6 +576,29 @@
       "label": "\"I've done it and all.\"",
       "tone": "brave",
       "outcomes": [
+       {
+        "if": "!sameClub",
+        "text": "You haven't. It's very quiet. \"When?\" says {senior.short}. You have to make one up. That's a tenner each. \"You don't even work here,\" says the gaffer, from the door.",
+        "effects": {
+         "moneyWeeks": -0.1
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4,
+          "respect": 3
+         },
+         {
+          "slot": "senior",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "juror": "defend"
+         }
+        }
+       },
        {
         "text": "You haven't. It's very quiet. \"When?\" says {senior.short}. You have to make one up. That's a tenner each. All week, whenever you go past the gaffer's door, somebody shouts your dad wants you.",
         "effects": {
@@ -650,7 +673,7 @@
   },
   {
    "id": "court-4-gavel",
-   "title": "Twice",
+   "title": "You'll have to do it",
    "stage": "3d",
    "n": 3,
    "after": {
@@ -662,7 +685,7 @@
    },
    "event": {
     "id": "arc-court-4-gavel",
-    "title": "Twice",
+    "title": "You'll have to do it",
     "category": "club",
     "place": "compound:boot-room",
     "size": "medium",
@@ -676,6 +699,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}They've rung you at your new place. You've got to come, they said. It's the law.{/if}",
      "Thursday. They're all on the benches, but there's nobody with the hammer. {senior.short}'s stood in the middle with his hands behind his back. \"I called him Dad,\" he says. \"Twice.\"",
      "He holds the hammer out to you. \"You'll have to do it.\"",
      "{legend.short}'s at the door.{if mem(legend,'never-came-to-the-stop')} He's stopping outside.{/if}{if mem(legend,'waited-at-the-stop')} He's got his photo out already, just in case.{/if}"
@@ -736,7 +760,7 @@
       "outcomes": [
        {
         "if": "!mem(legend,'never-came-to-the-stop')",
-        "text": "\"Me?\" says {legend.short}. He has a sit down with it, and a little go of it on his knee. {legend.short} says, \"Case dismissed.\" Everybody gets off. He wants to know if there's any more. He's there till they lock up.",
+        "text": "\"Me?\" says {legend.short}. He has a sit down with it, and a little go of it on his knee. {legend.short} says, \"Case dismissed.\" Everybody gets off. He asks if there's any more. He's there till they lock up.",
         "effects": {
          "team": 4
         },
