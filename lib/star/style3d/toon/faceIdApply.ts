@@ -49,11 +49,11 @@ type BeardOf = Pick<FaceId, "beardStyle" | "beardCheek" | "beardChin" | "beardMo
  * His facial hair: a beard is sewn on as hair that stands off the face (beardShell.ts); stubble is painted. Also
  * called on its own when only the beard changes (your barber, with a place open).
  */
-export function setToonBeard(T: Three, p: Person3D, b: BeardOf): void {
+export function setToonBeard(T: Three, p: Person3D, b: BeardOf, painted = false): void {
   const u = p.u as Record<string, { value: THREE.Vector4 }>;
   if (!u.uFiBeard || !p.toonHead) return;
   const m = u.uFiMouth.value, fit = BEARD_FIT[p.toonHead];
-  const sewn = wearBeard(T, p, { ...b, mouthW: 0, lipUp: 0, lipLow: 0, mouthDy: u.uFiMole.value.z }, { w: m.x, up: m.y, low: m.z });
+  const sewn = !painted && wearBeard(T, p, { ...b, mouthW: 0, lipUp: 0, lipLow: 0, mouthDy: u.uFiMole.value.z }, { w: m.x, up: m.y, low: m.z });
   // under a sewn-on beard only the shadow of stubble round its edge is painted (and all of it, on a painted one)
   if (!sewn) u.uFiBeard.value.set(b.beardCheek, b.beardChin, b.beardMous, b.beardDensity);
   else u.uFiBeard.value.set(b.beardCheek, b.beardChin, b.beardMous, b.beardStyle === "moustache" ? 0.42 : 0.24);
@@ -62,7 +62,7 @@ export function setToonBeard(T: Three, p: Person3D, b: BeardOf): void {
 }
 
 /** How far his hair has grown since it was cut: its length on the mesh (hairGrow.ts), its edge in the paint. A man's head only. */
-export function setToonHair(T: Three, p: Person3D, f: Pick<FaceId, "hairWeeks" | "coily" | "hairRing">): void {
+export function setToonHair(T: Three, p: Person3D, f: Pick<FaceId, "hairWeeks" | "coily" | "hairRing">, painted = false): void {
   const u = p.u as Record<string, { value: THREE.Vector4 }>;
   const lm = p.toonHead ? TOON_FACE_FILE_LANDMARKS[p.meta.file ?? ""] ?? TOON_FACE_LANDMARKS[p.toonHead] : undefined;
   if (!u.uFiHair || !lm || !p.toonHead || /^toon-[wk]\d/.test(String(p.meta.file ?? "")) || !/^[hm]\d/.test(p.toonHead)) return;
@@ -71,7 +71,7 @@ export function setToonHair(T: Three, p: Person3D, f: Pick<FaceId, "hairWeeks" |
   u.uFiHair.value.set(Math.min(1, weeks / HAIR_FULL_WEEKS), f.coily ?? 0, f.hairRing ?? 0, 0);
   // (never quite smooth, even fresh from the chair: a head of hair has a broken outline; a clippered one is close)
   const rough = bald || (u.uHairCut?.value.x ?? 0) > 0.6 ? 0 : 0.8 + 0.8 * (f.coily ?? 0);
-  growHair(T, p, lm, weeks + rough, f.coily ?? 0);
+  if (!painted) growHair(T, p, lm, weeks + rough, f.coily ?? 0);
 }
 
 /** Lightness (L*, 0 black … 100 white) of a linear colour, and how far hair and brows must stand from the skin they lie on. */
@@ -102,6 +102,8 @@ export interface FaceIdOptions {
   eyeScale?: number;
   /** The eye's lengths and the mouth's half width are metres on this very head (your own face, yourFace.ts): not scaled by the head's own. */
   exact?: boolean;
+  /** Only paint, on the file's own mesh and picture: no mould, no sewn beard, no clean head (a match full of men: matchFace.ts). */
+  light?: boolean;
 }
 
 /** The suit heads' files have the mouth 27 to 35 mm under the nose (the kit heads 33 to 49) and a long empty chin: drawn this much lower (metres). */
@@ -112,7 +114,7 @@ export function applyToonFaceId(T: Three, p: Person3D, f: FaceId, opts: FaceIdOp
   const lm = TOON_FACE_FILE_LANDMARKS[p.meta.file ?? ""] ?? TOON_FACE_LANDMARKS[p.toonHead];
   const u = p.u as Record<string, { value: any }>; // eslint-disable-line @typescript-eslint/no-explicit-any
   if (!lm || !u.uFiLm1) return false;
-  if (!opts.noMould) {
+  if (!opts.noMould && !opts.light) {
     // a lean build on the broad-jaw or round-face head file starts by taking that file's own puff off
     // (HEAD_LEAN); the fuller builds keep it. At full strength on the re-shaped heads (the face types go
     // on those gentler, a FaceId's own mould does not).
@@ -126,8 +128,8 @@ export function applyToonFaceId(T: Three, p: Person3D, f: FaceId, opts: FaceIdOp
   }
 
   // a bald or shaved man: the ledge his haircut was modelled with is smoothed away
-  if ((u.uHairCut?.value.x ?? 0) >= 0.85) evenScalp(T, p, lm);
-  setToonHair(T, p, f);
+  if (!opts.light && (u.uHairCut?.value.x ?? 0) >= 0.85) evenScalp(T, p, lm);
+  setToonHair(T, p, f, opts.light);
 
   const cx = (lm.eyes[0][0] + lm.eyes[1][0]) / 2, eyeDX = (lm.eyes[1][0] - lm.eyes[0][0]) / 2, eyeY = (lm.eyes[0][1] + lm.eyes[1][1]) / 2;
   // the head's own eye size, part of the way (the big-eyed heads keep a bigger eye)
@@ -160,10 +162,10 @@ export function applyToonFaceId(T: Three, p: Person3D, f: FaceId, opts: FaceIdOp
     u.uHairK.value = new T.Vector3(h.r, h.g, h.b); u.uFiBrowC.value = new T.Color(b.r, b.g, b.b); }
   // the drawn face goes on a clean head: the file's own painted face swapped for even skin (faceClean.ts)
   const keepPaint = opts.keepPaint ?? (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("faceclean") === "0");
-  if (!keepPaint) cleanToonFace(T, p, lm);
+  if (!keepPaint && !opts.light) cleanToonFace(T, p, lm);
   // (after the clean head: that one is painted through the body's own triangles, and the beard is no part of them)
-  setToonBeard(T, p, f);
-  if (f.ink) setTattoos(T, p, f.ink);
+  setToonBeard(T, p, f, opts.light);
+  if (f.ink && !opts.light) setTattoos(T, p, f.ink);
   const mat = p.body.material as THREE.MeshStandardMaterial;
   if (!mat.defines || mat.defines.TOON_FACEID === undefined) {
     mat.defines = { ...(mat.defines ?? {}), TOON_FACEID: "" };

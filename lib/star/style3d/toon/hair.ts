@@ -63,6 +63,9 @@ export function loadToonHair(loader: { loadAsync(url: string): Promise<unknown> 
   return g;
 }
 
+const HAIR_NOISE = `float thHash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float thNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(thHash(i), thHash(i + vec2(1.0, 0.0)), f.x), mix(thHash(i + vec2(0.0, 1.0)), thHash(i + 1.0), f.x), f.y); }`;
+
 /** The hair's own Style A material: the body's hair paint and light, on a plain mesh. */
 /** The vertex shader's share of the swing (both the hair and its ink line). */
 const SWING_PARS = `
@@ -119,11 +122,28 @@ mvPosition.xyz += hoN * ${width.toFixed(4)} * hoK;
 mvPosition.z -= 0.015 * hoK;
 gl_Position = projectionMatrix * mvPosition;` : "#include <project_vertex>\nmvPosition.z -= 0.015;\ngl_Position = projectionMatrix * mvPosition;");
   };
-  m.customProgramCacheKey = () => `toon-hair-outline-${width.toFixed(4)}-${sw ? 1 : 0}-${near ?? 0}`;
+  // (no ink along the hairline: a black line there made every style a cap set down on the head)
+  const own = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, r) => {
+    own.call(m, sh, r);
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vHoA;").replace("#include <project_vertex>", "vHoA = uv.y;\n#include <project_vertex>").replace("vec4 mvPosition = modelViewMatrix * vec4(transformed, 1.0);\nfloat hoK", "vHoA = uv.y;\nvec4 mvPosition = modelViewMatrix * vec4(transformed, 1.0);\nfloat hoK");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vHoA;").replace("#include <map_fragment>", "if (vHoA < 0.09) discard;");
+  };
+  m.customProgramCacheKey = () => `toon-hair-outline-v2-${width.toFixed(4)}-${sw ? 1 : 0}-${near ?? 0}`;
   return m;
 }
 
-function hairMaterial(T: Three, uHairK: { value: unknown }, sheen: number, shadeMax: number, sw: SwingUniforms | null): THREE.MeshStandardMaterial {
+/** The light a match man is drawn in (shader.ts HOME_LIGHT / MATCH_LIGHT): the hair on his head stands in it too. Lit by
+ *  the scene's own lamps instead, a ginger head was the brightest thing on the pitch. */
+const HOME_U = ["uHome", "uHomeSky", "uHomeGnd", "uHomeSunC", "uHomeSun", "uHomeK"] as const;
+const HAIR_HOME = `  if (uHome.x > 0.5) {
+    vec3 hoUp = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+    vec3 hoHemi = mix(uHomeGnd, uHomeSky, dot(normal, hoUp) * 0.5 + 0.5) * vec3(0.9, 0.9, 1.06);
+    float hoSun = mix(uHomeK.z, 1.0, smoothstep(0.1, 0.45, dot(normal, normalize(uHomeSun)))) * (uHomeK.x > 0.5 ? mix(uHomeK.y, 1.0, tnInSun) : 1.0);
+    outgoingLight = min(diffuseColor.rgb * RECIPROCAL_PI * (hoHemi + hoSun * uHomeSunC), vec3(uHome.z));
+  }`;
+
+function hairMaterial(T: Three, uHairK: { value: unknown }, sheen: number, shadeMax: number, sw: SwingUniforms | null, home: Record<string, { value: unknown }> | null = null): THREE.MeshStandardMaterial {
   // as matte as the body it sits on (real/tod.ts PERSON_ROUGH, PERSON_ENV: Harry, 17 Dec 2026, "less shine")
   const mat = new T.MeshStandardMaterial({ color: 0xffffff, metalness: 0, roughness: Math.max(0.9, PERSON_ROUGH) });
   mat.envMapIntensity = PERSON_ENV;
@@ -133,19 +153,29 @@ function hairMaterial(T: Three, uHairK: { value: unknown }, sheen: number, shade
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uHairK = uHairK as { value: unknown };
     Object.assign(sh.uniforms, toonRimUniforms(T));
+    if (home) Object.assign(sh.uniforms, home);
     if (sw) Object.assign(sh.uniforms, sw);
     sh.vertexShader = sh.vertexShader
-      .replace("#include <common>", `#include <common>\nvarying vec3 vRestN;\nvarying vec2 vHairUv;${sw ? SWING_PARS : ""}`)
-      .replace("#include <begin_vertex>", `#include <begin_vertex>\nvRestN = normal;\nvHairUv = uv;${sw ? SWING_VERT : ""}`);
+      .replace("#include <common>", `#include <common>\nvarying vec3 vRestN;\nvarying vec3 vRestP;\nvarying vec2 vHairUv;${sw ? SWING_PARS : ""}`)
+      .replace("#include <begin_vertex>", `#include <begin_vertex>\nvRestN = normal;\nvRestP = position;\nvHairUv = uv;${sw ? SWING_VERT : ""}`);
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nuniform vec3 uHairK;\nuniform vec4 uRimFx;\nuniform vec3 uRimDirV;\nvarying vec3 vRestN;\nvarying vec2 vHairUv;\nfloat thLitEdge = 0.0;")
+      .replace("#include <common>", `#include <common>\nuniform vec3 uHairK;\nuniform vec4 uRimFx;\nuniform vec3 uRimDirV;\nvarying vec3 vRestN;\nvarying vec3 vRestP;\nvarying vec2 vHairUv;\nfloat thLitEdge = 0.0;\n${home ? "#define TN_PERSON\nuniform vec4 uHome;\nuniform vec4 uHomeK;\nuniform vec3 uHomeSky, uHomeGnd, uHomeSunC, uHomeSun;\nfloat tnInSun = 1.0;\n" : ""}${HAIR_NOISE}`)
       .replace("#include <map_fragment>", `{
   // the body's stylised hair (shader.ts TOON_BODY): one flat colour, lighter on top, a painted sheen
   // band; the mesh's own shade (roots and creases darker, each strand a touch different) on top
   vec3 rn = normalize(vRestN);
-  float sheen = smoothstep(0.25, 0.4, rn.y) * (1.0 - smoothstep(0.62, 0.78, rn.y)) * ${sheen.toFixed(3)};
+  // hair, not a moulded shell: fine strands lying the way it is combed, the shine broken up along them, and an edge that
+  // thins out in single hairs instead of stopping at a line
+  float hUp = smoothstep(0.5, 0.85, rn.y), hAng = atan(vRestP.x, vRestP.z - 0.02) * 0.1;
+  vec2 hP = mix(vec2(hAng / 0.0017, vRestP.y / 0.02), vec2(vRestP.x / 0.0017, vRestP.z / 0.02), hUp);
+  float hFine = 1.0 - smoothstep(0.35, 1.1, max(fwidth(hP.x), fwidth(hP.y)));
+  float hS = (thNoise(hP) - 0.5) * hFine;
+  float hE = thNoise(vec2(hAng / 0.0024, vRestP.y / 0.012));
+  if (vHairUv.y < 0.075 * hE * hFine + 0.004) discard;
+  float sheen = smoothstep(0.2, 0.46, rn.y + 0.16 * hS) * (1.0 - smoothstep(0.5, 0.84, rn.y + 0.16 * hS)) * ${sheen.toFixed(3)};
   vec3 flat_ = uHairK * mix(0.85, 1.0, smoothstep(0.0, 0.6, rn.y)) * (vHairUv.x * ${shadeMax.toFixed(3)});
-  diffuseColor.rgb = min(flat_ * (1.0 + 0.9 * sheen) + sheen * 0.04, vec3(1.0));
+  flat_ *= (1.0 + 0.34 * hS) * mix(0.8, 1.0, smoothstep(0.0, 0.3, vHairUv.y));
+  diffuseColor.rgb = min(flat_ * (1.0 + 0.62 * sheen) + sheen * 0.03, vec3(1.0));
 }`)
       .replace("#include <lights_physical_pars_fragment>", lightsPars)
       .replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\nreflectedLight.indirectDiffuse *= vec3(0.9, 0.9, 1.06);")
@@ -158,10 +188,12 @@ function hairMaterial(T: Three, uHairK: { value: unknown }, sheen: number, shade
     float rK = pow(1.0 - rNdv, 2.4) * smoothstep(-0.3, 0.55, dot(normal, normalize(uRimDirV)));
     outgoingLight += uRimFx.rgb * rK * uRimFx.w * (0.3 + diffuseColor.rgb);
   }
+${home ? HAIR_HOME : ""}
 }
-#include <opaque_fragment>`);
+#include <opaque_fragment>
+${home ? "if (uHome.x > 0.5) gl_FragColor.a = 0.5;" : ""}`);
   };
-  mat.customProgramCacheKey = () => `toon-hair-v2-${sheen.toFixed(2)}-${shadeMax.toFixed(2)}-${sw ? 1 : 0}`;
+  mat.customProgramCacheKey = () => `toon-hair-v3-${sheen.toFixed(2)}-${shadeMax.toFixed(2)}-${sw ? 1 : 0}${home ? "-home" : ""}`;
   return mat;
 }
 
@@ -222,7 +254,9 @@ export function addToonHair(T: Three, p: Person3D, g: GLTF, hair: ToonHair, opts
     grownTo = weeks;
   };
   { const g_ = hairGrownOf(p); if (g_?.weeks) grow(g_.weeks, g_.coily); }
-  const mat = hairMaterial(T, (p.u as unknown as Record<string, { value: unknown }>).uHairK, info.sheen, ud.shadeMax ?? 1, sw);
+  const pu = p.u as unknown as Record<string, { value: any }>;
+  const home = (pu.uHome?.value?.x ?? 0) > 0.5 ? Object.fromEntries(HOME_U.map((k) => [k, pu[k]])) : null;
+  const mat = hairMaterial(T, (p.u as unknown as Record<string, { value: unknown }>).uHairK, info.sheen, ud.shadeMax ?? 1, sw, home);
   const put = (m: THREE.SkinnedMesh) => {
     m.position.copy(p.body.position); m.quaternion.copy(p.body.quaternion); m.scale.copy(p.body.scale);
     m.frustumCulled = false;

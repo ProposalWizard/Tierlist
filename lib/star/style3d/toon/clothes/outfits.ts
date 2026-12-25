@@ -205,7 +205,7 @@ export const OUTFITS: Record<ClothKind, OutfitDef> = {
       const code = Math.round(u.uPattern?.value?.x ?? 0), p2 = C(u.uPat2?.value, [1, 1, 1]);
       const { LM } = landmarks(meta);
       const pattern = code === 1 || code === 2 ? { kind: code as 1 | 2, color: col(Color, p2), width: code === 1 ? 0.045 : 0.05, centre: LM.chestY } : undefined;
-      const s: ClothSlot[] = [{ color: col(Color, shirt), trim: col(Color, trim), fabric: "poly", bands: [0.012, variant === "kit-sleeves" ? 0 : 0.016, 0, 0], pattern }];
+      const s: ClothSlot[] = [{ color: col(Color, shirt), trim: col(Color, trim), fabric: "poly", bands: [0, variant === "kit-sleeves" ? 0 : 0.016, 0, 0], pattern }];
       if (variant === "kit-sleeves") s.push({ color: col(Color, p2), trim: col(Color, same(p2, shirt) ? trim : shirt), fabric: "poly", bands: [0, 0.016, 0, 0] });
       s.push({ color: col(Color, shorts), trim: col(Color, shorts, 0.82), fabric: "poly", bands: [0.03, 0, 0, 0] });
       s.push({ color: col(Color, socks), trim: col(Color, same(socks, trim) ? shirt : trim), fabric: "cotton", bands: [0.022, 0, 0, 0] });
@@ -320,7 +320,7 @@ export const OUTFITS: Record<ClothKind, OutfitDef> = {
     slots(u, _v, Color) {
       const shirt = C(u.uShirt?.value, [0.6, 0.05, 0.05]), trim = C(u.uTrim?.value, [1, 1, 1]);
       return [
-        { color: col(Color, shirt), trim: col(Color, trim), fabric: "poly", bands: [0.012, 0.016, 0, 0] },
+        { color: col(Color, shirt), trim: col(Color, trim), fabric: "poly", bands: [0, 0.016, 0, 0] },
         { color: new Color(0.045, 0.1, 0.22), trim: new Color(0.03, 0.06, 0.14), fabric: "cotton", bands: [0.025, 0, 0, 0] },
         shoeSlot(u, Color, [0.8, 0.78, 0.74]),
       ];

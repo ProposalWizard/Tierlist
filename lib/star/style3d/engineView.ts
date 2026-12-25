@@ -45,7 +45,7 @@ import { loadPeople3d, makePerson3d, dressPerson3d, relaxHands, setToonBuild, se
 import { people3dLook } from "../look3d";
 import { matchPlayerStyle, matchPlayersStyleLook } from "./toon/matchLook";
 import { HOME_MATCH_BUILD, MATCH_LIGHT } from "./toon/shader";
-import { playerLookFor } from "../playerLook";
+import { matchHeads, playerLookFor } from "../playerLook";
 import { TOON_PLAYER_HEADS, toonBodyFor, toonHeadFor, toonHairFor, toonSkinFor, toonYou, type ToonHead } from "./toon/bodies";
 import { addClips, clipInfo, ClipPlayer, loadAnims3d } from "../three3d/footballAnims";
 import { createSkillPlay } from "./skillPlay";
@@ -238,9 +238,11 @@ export async function createEngineView(container: HTMLElement, o: { def: StyleDe
   // Settings → Look → "Players in a 3D match" (toon/matchLook.ts): realistic players by default; Style A stays in cut scenes
   const mStyle = matchPlayerStyle();
   const [model, animG, fb] = await Promise.all([
-    loadPeople3d(loader, "player", body, TOON_PLAYER_HEADS, mStyle), loadPeople3d(loader, "anims", body), // a match has no suits: the six player heads only
+    loadPeople3d(loader, "player", body, matchHeads(), mStyle), loadPeople3d(loader, "anims", body), // a match has no suits: the six player heads only
     loadAnims3d(loader, "football").catch(() => null),
   ]);
+  // the men's own faces and hairlines (toon/matchFace.ts); on Low they keep the head file's
+  const manFaces = tier === "low" ? null : await import("./toon/matchFace").catch(() => null);
 
   // ── renderer: at the phone's own pixel density (2 on High), so nothing is "pixelly" ──
   const { renderer, release, isOwner } = acquireRenderer(THREE, container, prof);
@@ -768,11 +770,14 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       hair: toonOn ? (sid === "you" ? toonYou().hair : ml ? ml.hair : toonHairFor(sid)) : "#1b120c",
       kit: { shirt, trim: shorts }, number: numberTex(numberFor(sid)),
       // his haircut and beard (bald, waves, cornrows, stubble, beard off: playerLook.ts → people/likeness.ts)
-      ...(ml ? { hairCut: ml.hairCut, browDark: ml.browDark } : {}),
+      ...(ml ? { hairCut: ml.hairCut, browDark: ml.browDark, ...(ml.hairMesh ? { hairMesh: ml.hairMesh } : {}) } : {}),
+      // (you: the barber's cut and style, as everywhere else)
+      ...(sid === "you" && toonOn && toonYou().hairLook?.head === th ? { hairCut: toonYou().hairLook!.cut, hairMesh: toonYou().hairLook!.mesh ?? null } : {}),
       accessories: [...(sid === "keeper" ? [{ slot: "hands" as const, color: "#f5f5f5", color2: "#16a34a" }] : []), ...(ml ? [{ slot: "boots" as const, color: ml.boots }] : []), ...(sid === "you" && toonOn && toonYou().boots ? [bootWorn(toonYou().boots!)] : [])],
     };
     dressPerson3d(THREE, p, look);
     plainHead(p, look.skin, look.hair ?? "#1b120c");
+    if (homeMen) { try { manFaces?.faceOnMatchMan(THREE, p, sid, ml, tier === "high" ? 1 : 0.5); } catch (e) { console.warn("[match face]", e); } }
     relaxHands(THREE, p);
     if (fb && !spare) addClips(THREE, p, fb as any);
     p.root.visible = true;
@@ -786,6 +791,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     root.add(p.root);
     kit?.stylePeople([p]);
     h?.dressPeople([p]);
+    // (his modelled hair comes in a moment later: it takes the same light)
+    if (look.hairMesh) void import("./toon/yourHair").then((m) => m.wearHairOn(THREE, p, look.hairMesh ?? null)).then(() => { kit?.stylePeople([p]); h?.dressPeople([p]); }).catch(() => {});
     const hipsRest = p.rest.get(p.bones.Hips)?.[0].y ?? p.bones.Hips.position.y;
     const k = fbHipsY > 0 ? hipsRest / fbHipsY : 1;
     return { p, play, look, sid, kitKey: `${shirt}|${shorts}`, x: 0, y: 0, vx: 0, vy: 0, yaw: 0, state: mo ? first : "idle", onceLeft: 0, lastAct: -1, kicking: false, seen: 0, init: false, k, idleOff, rate, turnReady: 0, footAt };

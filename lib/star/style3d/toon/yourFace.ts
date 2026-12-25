@@ -65,7 +65,7 @@ const HEADS: Partial<Record<ToonHead, HeadFace>> = {
 
 const px = (h: string, i: number) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16);
 /** Which of the game's eight skin tones this colour is (0 lightest … 7 darkest). */
-function skinIndex(hex: string): number {
+export function skinIndex(hex: string): number {
   let best = 3, bd = Infinity;
   SKIN_TONES.forEach((t, k) => {
     const d = [0, 1, 2].reduce((s, i) => s + (px(t.hex, i) - px(hex, i)) ** 2, 0);
@@ -123,6 +123,8 @@ const LIPS = { white: [0.0032, 0.0048, 0.0048, 0.0066], latin: [0.0034, 0.0056, 
 const LIP_TONE = { white: 0.5, latin: 0.54, mixed: 0.68, black: 0.84 } as const;
 
 /** Put your drawn face on this body of yours (nothing when it has one, or is not you, or has no measured face). */
+/** Your face where the body was built without `you` (the match: matchFace.ts). */
+export const yourOwnToonFace = (): FaceId => yourFaceId(toonYou(), yourOwnToonHead());
 export function wearYourFace(T: typeof import("three"), p: Person3D, detail?: number): boolean {
   if (!p.you || !p.toonHead || !YOUR_FACE_ON.on) return false;
   if (hasToonFaceId(p)) return true;

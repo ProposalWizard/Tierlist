@@ -108,7 +108,7 @@ export const FACE_LIMITS = {
     // (25 Dec 2026: about half as wide again. At the old limits two bald men could not be told apart by their outline)
     jawW: [-0.1, 0.045], chinLen: [-0.007, 0.011], chinW: [-0.2, 0.24], chinZ: [-0.0045, 0.006], cheek: [-0.005, 0.012], full: [-0.0036, 0.004], noseW: [-0.36, 0.55], noseLen: [-0.007, 0.01],
     noseBridge: [-0.005, 0.0095], noseTip: [-0.0022, 0.006], faceLen: [-0.012, 0.018], browRidge: [-0.002, 0.0062], lips: [-0.3, 0.5], faceW: [-0.12, 0.07], taper: [-0.06, 0.24],
-    skullW: [-0.1, 0.085], skullH: [-0.06, 0.08], skullD: [-0.08, 0.075], ear: [-0.18, 0.28], earOut: [-0.25, 0.3],
+    skullW: [-0.11, 0.1], skullH: [-0.075, 0.095], skullD: [-0.09, 0.09], ear: [-0.18, 0.28], earOut: [-0.25, 0.3],
   },
 } as const;
 
@@ -213,10 +213,10 @@ export const FACE_BUILDS: Record<FaceBuild, { label: string; shape: FaceShape }>
 };
 const BUILD_POOL: Record<"player" | "other", Pool<FaceBuild>> = {
   player: [["athletic", 26], ["angular", 19], ["square", 17], ["long", 16], ["youth", 6], ["broad", 11], ["soft", 4], ["heavy", 1]],
-  other: [["athletic", 20], ["angular", 8], ["square", 10], ["long", 8], ["broad", 12], ["soft", 28], ["heavy", 14]],
+  other: [["athletic", 20], ["angular", 8], ["square", 10], ["long", 8], ["broad", 14], ["soft", 18], ["heavy", 13]],
 };
 /** The outline's sliders: a build sets these, with a little of his own either way. */
-const OUTLINE: Partial<Record<keyof FaceShape, number>> = { faceW: 0.024, taper: 0.045, full: 0.0008, cheek: 0.0025, jawW: 0.016, chinLen: 0.0038, chinW: 0.08, faceLen: 0.0055, skullW: 0.042, skullH: 0.036, skullD: 0.05 };
+const OUTLINE: Partial<Record<keyof FaceShape, number>> = { faceW: 0.036, taper: 0.06, full: 0.0011, cheek: 0.0035, jawW: 0.018, chinLen: 0.0055, chinW: 0.08, faceLen: 0.0095, skullW: 0.085, skullH: 0.065, skullD: 0.075 };
 /**
  * What a lean build starts from on the head files that are not a lean adult's: the broad-jaw and round-face
  * heads' own puff taken off, the boyish heads' lower face made a man's, the suit heads' jowls brought in.

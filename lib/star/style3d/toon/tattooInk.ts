@@ -22,10 +22,17 @@ const star = (g: C2, x: number, y: number, r: number, n = 5, inner = 0.42) => { 
 /** Each design in a square 100 across, its middle at 0, 0, its top up. Black ink; alpha is how much of it. */
 const DRAW: Record<TattooDesign, (g: C2, text: string) => void> = {
   rose(g) {
-    for (let i = 0; i < 3; i++) { const r = 8 + i * 9; for (let k = 0; k < 5; k++) { const a = (k / 5) * TAU + i * 0.6; g.beginPath(); g.ellipse(Math.cos(a) * r * 0.62, -14 + Math.sin(a) * r * 0.62, r * 0.62, r * 0.46, a, 0, TAU); g.stroke(); } }
-    g.globalAlpha = 0.45; g.beginPath(); g.arc(0, -14, 9, 0, TAU); g.fill(); g.globalAlpha = 1;
-    g.beginPath(); g.moveTo(2, 14); g.quadraticCurveTo(10, 30, 0, 48); g.stroke();
-    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(4, 28); g.quadraticCurveTo(s * 20, 14, s * 32, 26); g.quadraticCurveTo(s * 18, 36, 4, 28); g.globalAlpha = 0.4; g.fill(); g.globalAlpha = 1; g.stroke(); }
+    // petals from the outside in, each laid over the one before, then the bud's curl
+    const petal = (x: number, y: number, rx: number, ry: number, a: number, shade: number) => {
+      const p = () => { g.beginPath(); g.ellipse(x, y, rx, ry, a, 0, TAU); };
+      g.save(); g.globalCompositeOperation = "destination-out"; p(); g.fill(); g.restore();
+      g.save(); g.globalAlpha = shade; p(); g.fill(); g.restore(); p(); g.stroke();
+    };
+    g.beginPath(); g.moveTo(0, 10); g.quadraticCurveTo(8, 30, -2, 49); g.stroke();
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(3, 30); g.quadraticCurveTo(s * 20, 12, s * 36, 24); g.quadraticCurveTo(s * 20, 38, 3, 30); g.globalAlpha = 0.5; g.fill(); g.globalAlpha = 1; g.stroke(); }
+    for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + ((k + 0.5) / 5) * TAU; petal(Math.cos(a) * 17, -16 + Math.sin(a) * 15, 17, 13, a + Math.PI / 2, 0.12); }
+    for (let k = 0; k < 3; k++) { const a = -Math.PI / 2 + (k / 3) * TAU; petal(Math.cos(a) * 8, -17 + Math.sin(a) * 7, 12, 9, a + Math.PI / 2, 0.28); }
+    petal(0, -18, 8, 7, 0, 0.5); g.beginPath(); for (let i = 0; i < 26; i++) { const a = i * 0.42, q = 0.6 + i * 0.24; g.lineTo(Math.cos(a) * q, -18 + Math.sin(a) * q); } g.stroke();
   },
   swallow(g) {
     g.beginPath(); g.moveTo(-6, 10); g.quadraticCurveTo(-46, -8, -42, -40); g.quadraticCurveTo(-20, -28, 2, -8); g.quadraticCurveTo(22, -36, 46, -34); g.quadraticCurveTo(40, -6, 14, 10); g.quadraticCurveTo(6, 22, 20, 44); g.quadraticCurveTo(2, 34, -2, 24); g.quadraticCurveTo(-8, 36, -26, 42); g.quadraticCurveTo(-8, 22, -6, 10); g.closePath(); g.globalAlpha = 0.72; g.fill(); g.globalAlpha = 1; g.stroke();
@@ -41,8 +48,8 @@ const DRAW: Record<TattooDesign, (g: C2, text: string) => void> = {
   mumName(g, text) {
     // (her name on a ribbon, a small heart over it; the date goes under it in the story's own words)
     g.beginPath(); g.moveTo(0, -18); g.bezierCurveTo(-26, -36, -12, -52, 0, -38); g.bezierCurveTo(12, -52, 26, -36, 0, -18); g.closePath(); g.globalAlpha = 0.7; g.fill(); g.globalAlpha = 1; g.stroke();
-    const n = Math.max(3, text.length); g.font = `italic 700 ${Math.min(34, 150 / n)}px Georgia, serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 0, 6);
-    g.beginPath(); g.moveTo(-48, 24); g.quadraticCurveTo(0, 36, 48, 24); g.stroke(); g.beginPath(); g.moveTo(-48, -10); g.quadraticCurveTo(-54, 8, -48, 24); g.moveTo(48, -10); g.quadraticCurveTo(54, 8, 48, 24); g.stroke();
+    const n = Math.max(3, text.length); g.font = `italic 700 ${Math.min(30, 84 / n)}px Georgia, serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 0, 6);
+    g.beginPath(); g.moveTo(-36, 22); g.quadraticCurveTo(0, 34, 36, 22); g.stroke(); g.beginPath(); g.moveTo(-36, -10); g.quadraticCurveTo(-42, 8, -36, 22); g.moveTo(36, -10); g.quadraticCurveTo(42, 8, 36, 22); g.stroke();
   },
   mumFace(g) {
     // her face in a frame of hair, a kind smile … and the shading round her jaw he should never have paid for
@@ -52,14 +59,14 @@ const DRAW: Record<TattooDesign, (g: C2, text: string) => void> = {
     line(g, [[0, -6], [-3, 6], [2, 7]]);
     g.beginPath(); g.moveTo(-10, 16); g.quadraticCurveTo(0, 23, 10, 16); g.stroke();
     // the beard that is not one
-    g.globalAlpha = 0.62; for (let i = 0; i < 190; i++) { const a = Math.PI * (0.02 + 0.96 * ((i * 0.61803) % 1)), q = 0.72 + 0.28 * ((i * 0.3817) % 1), x = Math.cos(a) * 24 * q, y = 8 + Math.sin(a) * 31 * q; if (Math.hypot(x / 12, (y - 18) / 5) < 1) continue; line(g, [[x, y], [x * 0.94, y + 3.4]]); } g.globalAlpha = 1;
+    g.globalAlpha = 0.62; for (let i = 0; i < 190; i++) { const a = Math.PI * (0.02 + 0.96 * ((i * 0.61803) % 1)), q = 0.5 + 0.42 * ((i * 0.3817) % 1), x = Math.cos(a) * 23 * q, y = 9 + Math.sin(a) * 30 * q; if (Math.hypot(x / 12, (y - 18) / 5) < 1) continue; line(g, [[x, y], [x * 0.94, y + 3.4]]); } g.globalAlpha = 1;
   },
 };
 
 /** One design on the canvas: its middle, its size, its up turned (on a limb its top points at the shoulder or the knee). */
 function stamp(g: C2, d: TattooDesign, x: number, y: number, size: number, turn: number, text: string, sy = 1) {
   g.save(); g.translate(x, y); g.scale(1, sy); g.rotate(turn); g.scale(size / 100, size / 100);
-  g.lineWidth = Math.max(2.6, 190 / size); g.lineJoin = g.lineCap = "round"; DRAW[d](g, text); g.restore();
+  g.lineWidth = Math.max(3.2, 260 / size); g.lineJoin = g.lineCap = "round"; DRAW[d](g, text); g.restore();
 }
 
 const KEEP = new Map<string, THREE.CanvasTexture>();
@@ -149,7 +156,7 @@ export const INK_BODY = `
     ink_ = max(ink_, inkAt(vec2((uInkLeg.x - r.y) / (uInkLeg.x - uInkLeg.y), atan(r.z - uInkLeg.w, (abs(r.x) - uInkLeg.z)) / 6.2832 + 0.5), vec4(0.5, 0.6667, 0.5, 0.3333)) * step(0.5, uInkSide.w * iS) * step(r.y, uInkLeg.x) * step(uInkLeg.y, r.y) * step(abs(r.x), 0.25));
     // healed ink: blue-black, a little of the skin through it, and near solid on deep skin, where a faint line is lost
     float deep_ = 1.0 - smoothstep(0.06, 0.24, dot(col, vec3(0.2126, 0.7152, 0.0722)));
-    col = mix(col, mix(vec3(0.022, 0.03, 0.038), vec3(0.004, 0.005, 0.008), deep_) + col * mix(0.1, 0.02, deep_), ink_ * tnSkin * mix(0.8, 0.95, deep_));
+    col = mix(col, mix(vec3(0.022, 0.03, 0.038), vec3(0.004, 0.005, 0.008), deep_) + col * mix(0.1, 0.02, deep_), ink_ * tnSkin * mix(0.9, 0.95, deep_));
   }
 #endif
 `;

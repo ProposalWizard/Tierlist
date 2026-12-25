@@ -116,6 +116,8 @@ export const FI_CANVAS = /* glsl */ `
     float earD = length(vec2((r.z - (fiEarF - 0.022)) / 0.031, (r.y - (fiEyeY - 0.014)) / 0.043));
     float where = max(smoothstep(fiBrowY + 0.016, fiBrowY + 0.03, r.y), (1.0 - smoothstep(fiEarF + 0.012, fiEarF + 0.034, r.z)) * smoothstep(fiEyeY - 0.022, fiEyeY + 0.004, r.y));
     where = max(where, 1.0 - smoothstep(fiEarF - 0.06, fiEarF - 0.045, r.z));
+    // (a long fringe's own strands hang to the brows: they are hair to their ends, not skin below a straight line)
+    where = max(where, (1.0 - step(1.5, uFiLm3.z)) * smoothstep(0.7, 0.9, mk.b) * smoothstep(fiBrowY + 0.008, fiBrowY + 0.013, r.y));
     where *= max(smoothstep(0.86, 1.12, earD), smoothstep(0.75, 0.95, mk.b));
     // the close-cut heads (h3, h7 to h9, m2, m3) had a square block of solid hair at each temple: down the sides it is a
     // FADE instead, thick at the top, stubble by the ear, skin below, its front edge soft; it fills in as the hair grows
@@ -124,6 +126,8 @@ export const FI_CANVAS = /* glsl */ `
     // (the longer cuts keep their hair, but its corner at the temple is soft and uneven too)
     float ta_ = atan(fiAx, r.z - uFiBeard3.x);
     float fadeT = (1.0 - step(1.5, uFiLm3.z)) * smoothstep(0.42, 0.7, ta_) * (1.0 - smoothstep(1.2, 1.45, ta_)) * (1.0 - smoothstep(fiBrowY + 0.03, fiBrowY + 0.075, r.y)) * (1.0 - smoothstep(0.1, 0.5, g));
+    // (nor down at the collar: an old painted collar's shade was hair there)
+    where *= smoothstep(uKit2.x + 0.008, uKit2.x + 0.02, r.y);
     dP = mix(dP, min(dP + 0.25, 1.0) * wide_, max(fadeS, 0.85 * fadeT));
     dP *= where;
     // hairs across the edge: they lie down the sides and forward over the brow
@@ -141,8 +145,8 @@ export const FI_CANVAS = /* glsl */ `
     cover *= 1.0 - fadeS * (1.0 - smoothstep(fiEyeY + 0.004, fiBrowY + 0.088, r.y + 0.006 * hb)) * mix(0.97, 0.45, burn_);
     // the temple itself: the painted block's corner cut back to one curve, from the corner of the forehead down to the
     // sideburn, its edge soft and broken
-    { float tA_ = mix(1.02, 0.7, smoothstep(fiBrowY + 0.004, fiBrowY + 0.084, r.y)) + 0.05 * hb;
-      cover *= mix(1.0, smoothstep(tA_ - 0.07, tA_ + 0.13, ta_), step(1.5, uFiLm3.z) * (1.0 - smoothstep(fiBrowY + 0.066, fiBrowY + 0.09, r.y)) * (1.0 - smoothstep(0.1, 0.5, g))); }
+    { float tA_ = mix(1.02, 0.6, smoothstep(fiBrowY + 0.004, fiBrowY + 0.076, r.y)) + 0.05 * hb;
+      cover *= mix(1.0, smoothstep(tA_ - 0.07, tA_ + 0.13, ta_), step(1.5, uFiLm3.z) * (1.0 - smoothstep(fiBrowY + 0.062, fiBrowY + 0.074, r.y)) * (1.0 - smoothstep(0.1, 0.5, g))); }
     cover *= 1.0 - fadeT * (1.0 - smoothstep(fiEyeY + 0.0, fiBrowY + 0.05, r.y + 0.008 * hb)) * 0.6;
     float full_ = smoothstep(mix(0.3, 0.05, g), mix(0.72, 0.32, g), e_) * cover;
     // (between the solid hair and the skin the clipped hair shows as a tint, finer the lower it goes)
@@ -163,6 +167,8 @@ export const FI_CANVAS = /* glsl */ `
   fiCan *= (1.0 - kit * (1.0 - smoothstep(uKit2.x + 0.004, uKit2.x + 0.018, r.y))) * (1.0 - max(max(tnCollar, tnKnot), tnCoat));
   // (the neck above the collar is skin whatever the file has there: scraps of the old collar and stray hair by the nape)
   { float nk_ = head * smoothstep(uKit2.x + 0.002, uKit2.x + 0.008, r.y) * (1.0 - smoothstep(uFiBeard3.y - 0.012, uFiBeard3.y + 0.004, r.y)) * step(fiAx, 0.15) * step(uFiHair.x, 0.45) * step(0.0, uFiHair.x);
+    // (a shaved man's neck behind the ear too: the file's faded stubble there was dark patches on his bare skin)
+    nk_ = max(nk_, step(0.85, uHairCut.x) * smoothstep(uKit2.x + 0.002, uKit2.x + 0.008, r.y) * (1.0 - smoothstep(fiEarF - 0.045, fiEarF - 0.03, r.z)) * step(fiAx, 0.13));
     fiCan = max(fiCan, nk_); hairM *= 1.0 - nk_; }
   // the even skin: the picked tone; a little of the file's own light and dark, none of its dark patches;
   // round the nose (nostrils, the wings' shade) most of it is kept
