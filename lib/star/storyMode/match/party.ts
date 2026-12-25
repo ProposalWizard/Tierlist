@@ -10,8 +10,8 @@ import { numberOf, setupFor } from "./teams";
 
 type Who = "you" | "marv" | "ellis" | "garrity";
 /** by "match.moment": which one, and who gets to him first. */
-const PARTY: Record<string, [CelebrationId, Who]> = {
-  "sunday.winner": ["long-slide", "you"],
+const PARTY: Record<string, [CelebrationId, Who | null]> = {
+  "sunday.winner": ["long-slide", null], // (Marv is on the bus by then, in one slider)
   "debut.last": ["big-landing", "garrity"],
   "january.j3": ["long-slide", "garrity"],
   "rec2.yourleft": ["long-slide", "marv"],
@@ -28,8 +28,13 @@ export const hasParty = (matchId: string, momentId: string): boolean => `${match
 
 /** Where their corner flag stands at the Rec: he comes across from the goal by the road and ends in front of the camera, with the road behind him. */
 const REC_AT: [number, number] = [0.5, -8.8];
-/** The two on the touchline, in their place (metres of the scene's Rec, and which way they face). */
-const WATCH: [string, Vec3, number][] = [["len", [-9.6, 0, -0.4], 160], ["dad", [-11.2, 0, -0.3], 150]];
+/**
+ * Kingsmoor's amber as it has to be painted for the stadium's strong light, which turns the real one lemon yellow.
+ * Everything a look says about colour is a string: the same look, with that one changed.
+ */
+const AMBER = "#f0a11f", AMBER_LIT = "#e27a0c";
+const lit = <V,>(v: V): V => (typeof v === "string" ? ((v.toLowerCase() === AMBER ? AMBER_LIT : v) as V)
+  : Array.isArray(v) ? (v.map(lit) as V) : v && typeof v === "object" && Object.getPrototypeOf(v) === Object.prototype ? (Object.fromEntries(Object.entries(v).map(([k, x]) => [k, lit(x)])) as V) : v);
 
 const moved = (p: Vec3, [x, z]: [number, number]): Vec3 => [p[0] + x, p[1], p[2] + z];
 function move(t: Track, by: [number, number]): Track {
@@ -51,16 +56,15 @@ export function partyFor(matchId: string, momentId: string, as: "you" | "marv" |
   const shirt = (id: Who): CastMember["look"] => {
     const n = id === "garrity" ? 8 : numberOf(id, matchId, yours);
     const look = castMember(id, { id: "match", chapter: rec ? (matchId === "rec2" ? 6 : 1) : 5, place: rec ? "rec" : "pitch" }, { cloth: "kit", kit: { club, number: n }, on: undefined, colours: undefined }).look!;
-    return { ...look, back: true };
+    return { ...(rec ? look : lit(look)), back: true };
   };
   const cast = s.cast.map((c): CastMember => {
     const at = c.mark as Vec3, who = c.id === "you" ? as : c.id === "mate1" ? row[1] : null;
     return { ...c, mark: moved(at, by), ...(who ? { role: "teammate", look: shirt(who) } : {}) };
   });
-  if (rec) for (const [id, at, yaw] of WATCH) cast.push({ ...castMember(id, { id: "match", chapter: 1, place: "rec" }), mark: at, face: yaw });
   return {
     soft: rec,
-    career: { player: { name: "Jamie", surname: "Rook", number: yours, hairStyle: "short" }, club: { name: setup.us.name, short: setup.us.name, shirt: setup.us.shirt, trim: setup.us.shorts } },
+    career: { player: { name: "Jamie", surname: "Rook", number: yours, hairStyle: "short" }, club: { name: setup.us.name, short: setup.us.name, shirt: rec ? setup.us.shirt : AMBER_LIT, trim: setup.us.shorts } },
     script: {
       ...s, id: `story-party-${matchId}-${momentId}`, cast, tracks: s.tracks.map((t) => move(t, by)),
       ...(rec ? { set: { location: "rec", mood, options: {} } } : {}),

@@ -42,6 +42,8 @@ export interface MomentPlan {
   keeper?: "off" | XY;
   /** What he has on, when it is not his team's (Dad's coat). */
   /** How many run to him when it goes in (3). */
+  /** It gets to him and he heads it on the bar: shown (joy.ts dressBar). */
+  nod?: true;
   crowd?: number;
   /** It is in before he moves: the keeper stands and watches it. For the kick that cannot miss. */
   rooted?: boolean;
@@ -75,7 +77,7 @@ export const MOMENTS: Record<string, MomentPlan> = {
     good: "Past him. It doesn't count.", bad: "It doesn't count.", saved: "He's saved it. He's pleased with that.",
   },
   "sunday.pass": {
-    from: [434, 1], def: [0, 1], mates: [{ at: "sec0" }], finish: 0,
+    from: [434, 1], def: [0, 1], mates: [{ at: "sec0" }], finish: 0, nod: true,
     good: "He heads it on the bar. Still 3-3.", bad: "It doesn't get there. Still 3-3.",
   },
   "sunday.winner": {

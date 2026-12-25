@@ -23,8 +23,31 @@ export interface JoyCam { w: number; pos: [number, number, number]; look: [numbe
 interface Joy { left0: number; from: { x: number; y: number }; to: { x: number; y: number }; side: number; u: number; mates: number }
 let joy: Joy | null = null;
 
+/**
+ * HE HEADS IT ON THE BAR ("sunday.pass"): the ball gets to him, and the story says what he did with it. One shot from
+ * behind the goal: the bar across the top, him coming at it, the header, the bar, his face. The match has nothing to
+ * show here (the pass was the kick), so the men and the ball are put where the line says they are.
+ */
+let bar: { t0: number; u: number } | null = null;
+const HEAD = { x: 33.5, y: 4.6, z: 1.95 }, HIT = 0.62, BAR = 0.98;
+export function dressBar(f: EngineFrame, figures: EngineFrameFigure[]): Pick<EngineFrame, "figures" | "ball" | "keeper"> {
+  if (!bar || f.t < bar.t0) bar = { t0: f.t, u: 0 };
+  const u = (bar.u = f.t - bar.t0), us = figures.find((g) => g.team === "us" && g.sid !== "you") ?? figures[0];
+  const mix = (a: number, b: number, k: number) => a + (b - a) * Math.max(0, Math.min(1, k));
+  const him: EngineFrameFigure = { ...us, sid: "nod", x: mix(34.4, HEAD.x, u / HIT), y: mix(8.2, HEAD.y + 0.35, u / HIT), kick: false, act: { kind: "pass", mode: "header", start: bar.t0 + 0.12 } as EngineFrameFigure["act"], celeb: undefined, drawn: true };
+  // over from the right, off his head, up on to the bar, and away behind him
+  const a = Math.min(1, u / HIT), b = (u - HIT) / (BAR - HIT), c = u - BAR;
+  const at = u < HIT ? { x: mix(41.5, HEAD.x, a), y: mix(9.5, HEAD.y, a), z: mix(2.6, HEAD.z, a) + 1.7 * Math.sin(Math.PI * a) * 0.5 }
+    : u < BAR ? { x: mix(HEAD.x, 34.1, b), y: mix(HEAD.y, 0.12, b), z: mix(HEAD.z, 2.5, b) }
+      : { x: 34.1 + c * 1.6, y: 0.12 + c * 7, z: Math.max(0.11, 2.55 + 5.2 * c - 4.9 * c * c) };
+  // everybody else well back, where he left them
+  const rest = figures.filter((g) => g.sid !== "you" && g.sid !== us.sid).map((g, i) => ({ ...g, x: 34 + (i % 2 ? 1 : -1) * (4.6 + i * 1.3), y: Math.max(8.5 + i * 2.2, g.y) }));
+  return { figures: [him, ...rest], ball: f.ball && { ...f.ball, ...at }, keeper: f.keeper && { ...f.keeper, x: 36.3, y: 1.6 } };
+}
+
 /** The picture's camera now (the 3D asks, with its own shape), or null: nobody is celebrating. */
 export function joyCam(aspect: number): JoyCam | null {
+  if (bar) { const k = ease((bar.u - 1.1) / 0.7), tall = aspect < 1; return { w: 1, pos: [0.75 - 0.5 * k, 1.42 + 0.1 * k, -2.5 + 0.5 * k], look: [-0.15 - 0.3 * k, 1.95 - 0.25 * k, 3], fov: (tall ? 62 : 44) - 16 * k }; }
   if (!joy) return null;
   const { u, to, from, side } = joy, k = ease((u - RUN[0]) / (RUN[1] - RUN[0]));
   const x = from.x + (to.x - from.x) * k, y = from.y + (to.y - from.y) * k, fov = aspect < 1 ? 42 : 34, half = Math.tan((fov * Math.PI) / 360) * aspect;
@@ -64,4 +87,5 @@ export function dressJoy(f: EngineFrame, figures: EngineFrameFigure[], names: st
   }
   return out;
 }
-export const noJoy = (): void => { joy = null; };
+export const noJoy = (): void => { joy = null; bar = null; };
+export const noBar = (): void => { bar = null; };

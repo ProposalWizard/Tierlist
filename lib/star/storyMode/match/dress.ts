@@ -7,7 +7,7 @@ import type { StoryMoment } from "../types";
 import type { GroundId } from "./ground";
 import { planFor } from "./moments";
 import { extraSid, namesOf } from "./pictures";
-import { dressJoy } from "./joy";
+import { dressBar, dressJoy, noBar } from "./joy";
 import { setupFor } from "./teams";
 
 /** How high the thing behind the painted goal goes: the cage's boards and wire, the garage doors. 0: there is a net, or nothing. */
@@ -28,7 +28,8 @@ function standsOf(matchId: string) {
   return c;
 }
 
-export function dressFrame(f: EngineFrame, matchId: string, m: StoryMoment): EngineFrame {
+/** `got`: the pass has reached him. */
+export function dressFrame(f: EngineFrame, matchId: string, m: StoryMoment, got = false): EngineFrame {
   const setup = setupFor(matchId), plan = planFor(matchId, m.id), names = namesOf(plan);
   // the cage, his go; or his penalty, against your own keeper
   const other = (setup.board === "duel" || matchId === "hispen") && m.as === "marv";
@@ -41,9 +42,13 @@ export function dressFrame(f: EngineFrame, matchId: string, m: StoryMoment): Eng
   // boards, or garage doors, where a net would be: it comes back off them (the match has it lying behind the line)
   const wall = wallHeight(setup.ground), off = 0.13;
   const ball = f.ball && wall && f.ball.y < off && f.ball.z < wall ? { ...f.ball, y: off + (off - f.ball.y) * 0.6 } : f.ball;
+  const film = got && plan.nod;
+  if (!film) noBar();
+  const nod = film ? dressBar({ ...f, ball, keeper: f.keeper && { ...f.keeper, shirt: gk.shirt, shorts: gk.shorts } }, figures) : null;
   return {
     ...f, clubs: standsOf(matchId), figures: dressJoy(f, figures, joyMates(setup.ground, plan, names, figures)), ball,
     keeper: f.keeper && { ...f.keeper, shirt: gk.shirt, shorts: gk.shorts },
+    ...nod,
     ...(runs.length ? { orders: { pickable: [], runs, relay: null, drag: null } } : {}),
   };
 }

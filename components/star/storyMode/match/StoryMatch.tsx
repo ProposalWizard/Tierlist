@@ -324,7 +324,7 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     const t = (lastFrame.current?.t ?? 0) - strikeT.current; // Marv's left: one long beat, then it goes
     return t < 0.5 ? 0.22 : t < 0.8 ? 0.22 + ((t - 0.5) / 0.3) * 0.68 : 0.9;
   };
-  tap.current.dress = (f) => { const m = moments[at.current]; if (!m) return f; const k = settled.current || choice.current ? kicks.current[m.id] : undefined; return dressFrame(f.celebrating && k && !k.goal ? { ...f, celebrating: false } : f, match.id, m); };
+  tap.current.dress = (f) => { const m = moments[at.current]; if (!m) return f; const k = settled.current || choice.current ? kicks.current[m.id] : undefined; return dressFrame(f.celebrating && k && !k.goal ? { ...f, celebrating: false } : f, match.id, m, !!k?.ok && viewRef.current.stage === "after"); };
 
   // ── while it is open ──
   useEffect(() => {
