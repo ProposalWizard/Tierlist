@@ -98,6 +98,9 @@ const SPOTS: Record<LocationId, Spot> = {
   busstop: { at: [-1.75, 2.5], side: 205, gap: 1.25 },
   // the clear floor between the table and the units (inside; also not looked at through this camera)
   kitchen: { at: [-0.2, -0.7], side: 180, gap: 1.1 },
+  // by the shooting spots in the cage; on your pavement in front of the wall (not looked at through this camera)
+  cage: { at: [0.7, 1.85], side: 200, gap: 1.25 },
+  terrace: { at: [-0.1, 2.5], side: 200, gap: 1.2 },
 };
 /** How far each of you turns from the other towards the camera (degrees): two people square on to each other show it
  *  only the sides of their heads. */
