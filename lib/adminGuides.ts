@@ -340,6 +340,21 @@ export const ADMIN_GUIDES = {
     ],
     dev: "app/star-guest-dev/page.tsx; switch lib/guest/config.ts; start/upgrade lib/guest/start.ts, captcha.ts, moveSaves.ts, campaignCareer.ts; campaigns lib/campaigns.ts; landing app/campaign/[campaign] (middleware.ts rewrites /play/<slug>); prompt components/guest/GuestSavePrompt.tsx, GuestPlayButton.tsx; hooks in app/star-dev/page.tsx; app/auth/callback/route.ts (guest_link=taken); SQL supabase/migrations/guest_accounts.sql; plan docs/plans/2026-10-25/guest-accounts-plan.md.",
   },
+  "/star-saves-dev": {
+    title: "Save messages",
+    what: "Every message about saving in one place, with made-up careers: the bars at the top of the screen, the pop-up after you refresh during a match, the last-saved lines, a save that won't open, and the backups list with copies kept by your account. Most of them only show when something goes wrong, so this is where to read the words.",
+    buttons: [
+      { group: "The page", items: [
+        ["The buttons on the bars", "Do nothing here. In the game they close the bar, or open the choice."],
+        ["Show it", "The pop-up you get when the page was refreshed during a match."],
+        ["Backups", "Two made-up account copies. Restore says it can't get them, because they are not real."],
+        ["Tell us", "On the save that won't open. This one is real: it sends the team a note."],
+      ] },
+    ],
+    saving: ["Three made-up things on this device while the page is open, gone when you leave. Never your own saves, never online."],
+    inGame: ["Everything here is in the game. The account copies need the star_career_history.sql table, which has not been run. The 'we put your money back' bar needs the save check switched from noting to blocking."],
+    dev: "app/star-saves-dev/page.tsx; bars components/star/SaveBars.tsx + SaveBar.tsx, words lib/star/saveBarWords.ts; lines components/star/SaveTimesLines.tsx; pop-up components/star/MatchNotFinished.tsx + lib/star/matchMark.ts; won't open components/star/SaveWontOpen.tsx; backups components/star/SaveBackupsView.tsx + lib/star/accountHistory.ts.",
+  },
   "/star-awards-night-dev": {
     title: "Season awards night",
     what: "The season's awards read out in a small hall: the host calls each award, the three nominees show, then the winner walks up from his table and lifts the trophy. Made-up results: you win 2 of the 5 (Golden Boot, Player of the Season) and lose 3.",
@@ -1902,12 +1917,13 @@ export const ADMIN_GUIDES = {
 
   "/star-training-dev": {
     title: "Training Levels",
-    what: "Play any of the 30 levels of any training game straight away, and change any level (Edit level): drag the ball, cones and men on its picture or set its numbers, the way the Scenario Gallery edits a chance.",
+    what: "Play any of the 90 levels of any training game straight away, and change any of the first 30 (Edit level): drag the ball, cones and men on its picture or set its numbers, the way the Scenario Gallery edits a chance.",
     buttons: [
       {
         group: "The level list",
         items: [
           ["Power / Technique / Free Kick / Pace / Vision / Aerial", "The tabs at the top: which training game's levels to show. Aerial (Head & Volley, 21 Oct 2026) is a cross met in the air: a header on odd levels, a volley on even ones."],
+          ["1–30 / 31–60 / 61–90", "Which thirty levels to show. The first thirty are the ones you edit. 31 to 60 are the same games from the other side of the pitch; 61 to 90 swap sides and stand you wider. They are made from the first thirty, so an edit there changes them too."],
           ["A level tile", "Picks that level; tap it again to play it. The line under the number is what it asks for (distance and blockers, gate size, wall, chasers, options and time). Stars appear on a tile after you've played it here."],
           ["The dot on a tile", "Amber: unsaved changes. Green: a saved edit every career plays. Orange: saved on this device only."],
           ["The level panel (right; pinned to the bottom on a phone)", "The picked level: its game, what it asks for, what it plays with, your stars here, and a real picture of that game (taken at level 15)."],

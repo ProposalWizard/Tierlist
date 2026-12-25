@@ -30,7 +30,7 @@ export class Judge {
   still(post: string, now: Partial<Seen>) { const y = this.yes.get(post); if (y) this.yes.set(post, { ...y, ...now }); }
   takesBack(post: string) { if (this.yes.delete(post)) this.gone.set(post, this.now()); }
   said(post: string) { return this.yes.get(post); }
-  /** Somebody puts the video on the account themselves, with their phone. */
+  /** Somebody puts the video on the account themselves, with their phone, and writes that down in the hub. */
   byHand(video: string, account: string) { this.live.push({ thing: { token: "", account, target: "", post: "by hand", video, files: [], cover: null, title: "", text: "", options: "" }, at: this.now(), box: "phone" }); }
   /** A person opens the account and looks for the video. */
   sees(video: string, account: string) { return this.live.find((x) => x.thing.video === video && x.thing.account === account); }
@@ -43,6 +43,8 @@ export class Judge {
     if (a.do === "time" && a.at != null) { this.mayGo(b.thing, a.at); if (a.at <= this.now()) this.no(`${b.thing.target} was given a time that has gone by, which makes it public at once`); }
     if (a.do === "edit" && (b.state === "live" || b.timer != null)) this.mayGo(a.thing, b.timer ?? undefined);
   }
+  /** It is there by somebody's own hand, and nobody said "post it again" or went to look since. */
+  private byPhone(t: Thing, y: Seen | undefined) { return this.live.find((x) => x.box === "phone" && x.thing.video === t.video && x.thing.account === t.account && !y?.again && !(y?.looked?.includes(t.account) && y.when! > x.at)); }
   /** What is wrong with making this public, or null. */
   private against(t: Thing, y: Seen | undefined): string | null {
     if (!y) return "nobody said yes to it"; const p = y.to[t.account]; if (!p) return "that account was not in the yes"; const as = (x: unknown) => JSON.stringify(x);
@@ -51,6 +53,7 @@ export class Judge {
   private mayGo(t: Thing, timer?: number) {
     const y = this.yes.get(t.post), now = this.now(), who = `${t.target} (post ${t.post}, account ${t.account})`, bad = this.against(t, y);
     if (this.tokens.get(t.account) !== t.token) this.no(`${who} used the login of another account`); if (bad) return this.no(`${who} is being made public, but ${bad}`);
+    if (this.byPhone(t, y)) this.no(`${who} is being made public, but somebody had already posted video ${t.video} there with their phone`);
     if (timer != null) { if (timer !== y!.at) this.no(`${who} was given ${new Date(timer).toISOString()} and the yes was for ${new Date(y!.at).toISOString()}`); return; }
     if (now < y!.at) this.no(`${who} is being made public ${Math.round((y!.at - now) / 1000)} seconds too early`);
     if (now > y!.at + 3 * HOUR + MIN) this.no(`${who} is being made public ${((now - y!.at) / HOUR).toFixed(1)} hours late`);
@@ -58,9 +61,9 @@ export class Judge {
   /** Two posts of one video on one account: whoever said yes last must have been asked, or must have looked first. */
   private asked(a: Seen | undefined, b: Seen | undefined, account: string) { const last = (a?.when ?? 0) >= (b?.when ?? 0) ? a : b; return !!last?.again || !!last?.looked?.includes(account); }
   private goLive(b: Box, byTimer = false) {
-    if (b.state === "live") return; b.state = "live"; b.at = this.now(); b.timer = null; const t = b.thing, y = this.yes.get(t.post), same = this.live.find((x) => x.thing.target === t.target), other = this.live.find((x) => x.thing.video === t.video && x.thing.account === t.account); let loose = false;
+    if (b.state === "live") return; b.state = "live"; b.at = this.now(); b.timer = null; const t = b.thing, y = this.yes.get(t.post), same = this.live.find((x) => x.thing.target === t.target), other = this.live.find((x) => x.box !== "phone" && x.thing.video === t.video && x.thing.account === t.account), phone = this.byPhone(t, y); let loose = false;
     if (byTimer) {
-      const bad = this.against(t, y) ?? (y!.at !== b.at ? "the yes is for another time by now" : null), since = this.gone.get(t.post) ?? 0; if (bad) { loose = true; if (this.now() - since > 2 * MIN && !this.outOfReach(t, since)) this.no(`${t.target} (post ${t.post}) went public by its own timer, but ${bad}, and there was time enough to stop it`); }
+      const bad = this.against(t, y) ?? (y!.at !== b.at ? "the yes is for another time by now" : phone ? "somebody had posted it there with their phone" : null), since = this.gone.get(t.post) ?? phone?.at ?? 0; if (bad) { loose = true; if (this.now() - since > 2 * MIN && !this.outOfReach(t, since)) this.no(`${t.target} (post ${t.post}) went public by its own timer, but ${bad}, and there was time enough to stop it`); }
     }
     // The same post twice is always wrong, unless a person said "post it again" after the first was out (that can only happen when the hub's memory was put back).
     if (same && !(y?.again && same.at < y.when!)) this.no(`${t.target} (post ${t.post}) went out twice on account ${t.account}: ${same.box} and ${b.id}`);

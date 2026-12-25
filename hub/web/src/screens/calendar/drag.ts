@@ -19,10 +19,10 @@ export function useDrag({ box, on, onOver, onDrop }: DragOpts) {
   useEffect(() => {
     const el = box.current; if (!el || !on) return; let press: Press | null = null, go: Going | null = null, eat = false;
     const begin = () => {
-      if (!press) return; const { key, card, x, y } = press, r = card.getBoundingClientRect(), size = r.height > 60 ? 0.66 : 1, ghost = card.cloneNode(true) as HTMLElement; clearTimeout(press.t);
-      ghost.removeAttribute("data-item"); ghost.setAttribute("aria-hidden", "true"); ghost.setAttribute("data-ghost", ""); ghost.style.cssText = `position:fixed;left:0;top:0;margin:0;width:${r.width}px;height:${r.height}px;z-index:90;pointer-events:none;will-change:transform;transform-origin:0 0`;
+      if (!press) return; const { key, card, x, y } = press, r = card.getBoundingClientRect(), wide = Math.min(r.width, 250), size = r.width > wide || r.height <= 60 ? 1 : 0.66, ghost = card.cloneNode(true) as HTMLElement; clearTimeout(press.t);
+      ghost.removeAttribute("data-item"); ghost.setAttribute("aria-hidden", "true"); ghost.setAttribute("data-ghost", ""); ghost.style.cssText = `position:fixed;left:0;top:0;margin:0;width:${wide}px;${wide < r.width ? "" : `height:${r.height}px;`}z-index:90;pointer-events:none;will-change:transform;transform-origin:0 0`;
       document.body.append(ghost); card.setAttribute("data-lifted", ""); document.documentElement.setAttribute("data-dragging", "");
-      go = { key, card, ghost, size, wide: r.width * size, x, y, day: null, spot: null, frame: 0 }; if (press.touch) navigator.vibrate?.(8); tick();
+      go = { key, card, ghost, size, wide: wide * size, x, y, day: null, spot: null, frame: 0 }; if (press.touch) navigator.vibrate?.(8); tick();
     };
     /** Every frame while a card is held: moves the copy, finds the day and the time under it, and scrolls the page near its top and bottom. */
     const tick = () => {

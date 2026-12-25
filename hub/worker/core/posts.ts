@@ -73,6 +73,10 @@ function changed(c: Ctx, id: string, what: string) {
  *   post.tidy  nobody wants it any more: clear it away. `keepLive`: but leave it if it is live already */
 export const hold = (c: Ctx, t: T.Target) => { if (t.step) c.job("post.hold", t.id, c.now, { since: c.now }); };
 export function clearAway(c: Ctx, t: T.Target, keepLive = false) { c.dropJob("post.hold", t.id); if (t.step) c.job("post.tidy", t.id, c.now, keepLive ? { keepLive } : null); }
+/** This video is on that account now, without a post of ours that is still on its way there. That post stops (worker/engine/post.ts) and says so, while there is still time to do something about it. */
+export function wentWithout(c: Ctx, videoId: string | null | undefined, accountId: string) {
+  if (videoId) for (const t of c.t.targets.where("accountId=? AND state IN ('waiting','preparing','ready') AND postId IN (SELECT id FROM posts WHERE videoId=? AND repeatOk=0 AND state IN ('approved','sending'))", accountId, videoId)) c.job("post.step", t.id);
+}
 /** The jobs that take something back from one account. Their key starts with the account's place in the post. */
 const BACK = "kind IN ('post.hold','post.tidy') AND substr(key,1,instr(key||'/','/')-1) IN (SELECT id FROM targets WHERE accountId=?)";
 export const takingBack = (c: Ctx, accountId: string) => c.count(`SELECT count(*) n FROM jobs WHERE ${BACK}`, accountId) > 0;
@@ -137,14 +141,14 @@ export function settle(c: Ctx, postId: string) {
   if (has("done")) pushStage(c, v, "posted"); if (state === "cancelled") unplan(c, v.id);
   c.touch("posts", "videos");
 }
-export function targetDone(c: Ctx, t: T.Target, o: { externalId: string | null; link: string | null; at: number; source: "hub" | "hand" }): T.Published {
+export function targetDone(c: Ctx, t: T.Target, o: { externalId: string | null; link: string | null; at: number; source: "hub" | "hand"; note?: string }): T.Published {
   const p = post(c, t.postId), v = c.t.videos.get(p.videoId)!, ver = c.t.versions.get(p.versionId), a = c.t.accounts.get(t.accountId)!;
   c.t.targets.patch(t.id, { state: "done", externalId: o.externalId, link: o.link, doneAt: o.at, changedAt: c.now }); c.db.run("UPDATE targets SET error=NULL WHERE id=?", t.id);
   c.dropJob("post.step", t.id); if (o.source === "hub") c.db.run("UPDATE targets SET step=NULL WHERE id=?", t.id);
   const was = c.t.published.first("targetId=?", t.id) ?? (o.externalId ? c.t.published.first("accountId=? AND externalId=?", a.id, o.externalId) : null);
   const facts = { videoId: v.id, versionId: p.versionId, targetId: t.id, source: o.source, externalId: o.externalId, link: o.link, at: o.at } as const;
   const row = was ? c.t.published.patch(was.id, facts) : c.t.published.insert({ id: newId("p"), accountId: a.id, ...facts, kind: p.kind, title: t.words.title || v.title, caption: t.words.caption ?? null, thumb: null, seconds: ver?.seconds ?? null, ...NO_NUMBERS, ...NO_AGES, numbersAt: null, hitAt: null, goneAt: null, by: o.source === "hand" ? c.who.personId : p.approvedBy });
-  c.event(o.source === "hand" ? "hand_done" : "post_out", { videoId: v.id, postId: p.id, accountId: a.id, text: `${label(v)} on ${a.name}`, data: { link: o.link } });
+  c.event(o.source === "hand" ? "hand_done" : "post_out", { videoId: v.id, postId: p.id, accountId: a.id, text: `${label(v)} on ${a.name}${o.note ? `. ${o.note}` : ""}`, data: { link: o.link } });
   settle(c, p.id); c.touch("results"); return row;
 }
 export function targetFailed(c: Ctx, t: T.Target, error: string) {
@@ -298,16 +302,16 @@ export const postRules = {
     // The hub may have found it on the account already. Then all it needs is the video.
     const was = ext ? c.t.published.first("accountId=? AND externalId=?", acc.id, ext) : a.link ? c.t.published.first("accountId=? AND link=?", acc.id, a.link) : null;
     if (was && (!v || (was.videoId && was.videoId !== v.id))) throw oops("clash", `That post is already in the hub, as "${was.title}".`);
-    if (was && v) { if (!was.videoId) { c.t.published.patch(was.id, { videoId: v.id }); pushStage(c, v, "posted"); c.touch("results", "posts", "videos"); } return c.t.published.get(was.id)!; }
+    if (was && v) { if (!was.videoId) { c.t.published.patch(was.id, { videoId: v.id }); wentWithout(c, v.id, acc.id); pushStage(c, v, "posted"); c.touch("results", "posts", "videos"); } return c.t.published.get(was.id)!; }
     const row = c.t.published.insert({ id: newId("p"), accountId: acc.id, videoId: v?.id ?? null, versionId: v?.approvedVersionId ?? null, targetId: null, source: "hand", externalId: ext, link: a.link ?? null, kind: a.kind ?? v?.kind ?? "short", title: a.title ?? v!.title, caption: null, thumb: null, seconds: null, at: a.at ?? c.now, ...NO_NUMBERS, ...NO_AGES, numbersAt: null, hitAt: null, goneAt: null, by: c.who.personId });
-    if (v) pushStage(c, v, "posted"); c.event("hand_done", { videoId: v?.id, accountId: acc.id, text: `${row.title} on ${acc.name}`, data: { link: row.link } }); c.touch("results", "posts", "videos"); return row;
+    wentWithout(c, v?.id, acc.id); if (v) pushStage(c, v, "posted"); c.event("hand_done", { videoId: v?.id, accountId: acc.id, text: `${row.title} on ${acc.name}`, data: { link: row.link } }); c.touch("results", "posts", "videos"); return row;
   }),
   /** Numbers typed in for a by-hand account. */
   "published.numbers": action(z.object({ id: zId, views: zCount, likes: zCount, comments: zCount, shares: zCount, saves: zCount, reach: zCount, follows: zCount, at: zMoment.optional() }).strict(), {}, (c, a) => { const { id, at, ...n } = a, r = typedNumbers(c, id, n, at); c.touch("results"); return r; }),
   /** Joins a post the hub found on an account to the video it is. */
   "published.match": action(z.object({ id: zId, videoId: zId.nullable(), kind: zKind.optional(), /** The same video on other accounts. */ also: z.array(zId).max(60).optional(), /** It has no video here, and nobody needs to ask again. */ alone: z.boolean().optional() }).strict(), {}, (c, a) => {
     if (!c.t.published.get(a.id)) throw oops("gone", "That post is gone."); const v = a.videoId ? findVideo(c, a.videoId) : null;
-    for (const id of [a.id, ...(a.also ?? [])]) { c.db.run("UPDATE published SET videoId=?, alone=? WHERE id=?", v?.id ?? null, !v && a.alone ? 1 : null, id); if (a.kind) c.t.published.patch(id, { kind: a.kind }); }
+    for (const id of [a.id, ...(a.also ?? [])]) { c.db.run("UPDATE published SET videoId=?, alone=? WHERE id=?", v?.id ?? null, !v && a.alone ? 1 : null, id); if (a.kind) c.t.published.patch(id, { kind: a.kind }); wentWithout(c, v?.id, c.t.published.get(id)?.accountId ?? ""); }
     if (v) pushStage(c, v, "posted"); c.touch("results", "videos"); return c.t.published.get(a.id)!;
   }),
   "published.remove": action(z.object({ id: zId }).strict(), { site: true }, (c, a) => { const r = c.t.published.get(a.id); if (!r) throw oops("gone", "That is already gone."); if (r.source !== "hand" || r.targetId) throw oops("no", "Only posts typed in by hand can be taken out."); c.t.published.remove(a.id); c.db.run("DELETE FROM snaps WHERE publishedId=?", a.id); c.touch("results"); return { ok: true }; }),

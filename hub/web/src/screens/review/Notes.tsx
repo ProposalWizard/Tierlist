@@ -27,13 +27,13 @@ export function Notes() {
   const text = () => fixList(open, people.name, still), nothing = !shown.length && !before.length, unfolded = (v: number) => (older.has(v) ? older.get(v)! : !shown.length && v === before[0]?.v);
   return (
     <section className={css.notes} aria-label="Notes">
-      <div className={css.nhead}>
+      {all.length > 0 && <div className={css.nhead}>
         <Seg label="Which notes" value={show} onValue={setShow} className={css.seg} options={[{ value: "open", label: open.length ? `Open ${open.length}` : "Open" }, { value: "done", label: "Done" }, { value: "all", label: "All" }]} />
         <span className={css.nend}>
           {may.edit && open.length > 0 && <ForClaude small kind="notes" video={video} job={`Fix what the open notes on version ${version.n} ask for. Then upload the new version with a line about what changed, and tick off each note you fixed.`} more={() => `The open notes:\n${text()}`} />}
           {open.length > 0 && <Menu end items={[{ label: "Copy the fix list", note: "Times and words of the open notes", icon: ClipboardCopy, onPick: () => void copy(`${video.code} ${video.title}, version ${version.n}\n${text()}`, `${many(open.length, "note")} copied.`) }, may.edit && { label: "Tick all of them off", icon: ListChecks, onPick: () => void sure({ title: `Tick off ${many(open.length, "note")}?`, yes: "Tick them off" }).then((y) => { if (y) tick(open.map((n) => n.id), true); }) }]} button={(p) => <Button small bare icon={Ellipsis} className={css.dots} aria-label="More for these notes" title="More" {...p} />} />}
         </span>
-      </div>
+      </div>}
       <div ref={list} className={css.list}>
         {!notes ? <Wait lines={3} /> : nothing ? <p className={css.none}>{here.length ? (show === "open" ? "All done. Nothing left to fix here." : "Nothing is ticked off yet.") : still ? "No notes yet." : "No notes yet. Stop where something should change, and write it down."}</p> : <ul>{shown.map((n) => <Item key={n.id} n={n} on={id === n.id} still={still} hold={hold} tick={tick} />)}</ul>}
         {before.map((g) => <div key={g.v} className={css.older}><button type="button" aria-expanded={unfolded(g.v)} onClick={(e) => { const o = unfolded(g.v), box = e.currentTarget.parentElement; setOlder((s) => new Map(s).set(g.v, !o)); if (!o) requestAnimationFrame(() => box?.scrollIntoView({ block: box.offsetHeight > (list.current?.offsetHeight ?? 0) ? "start" : "nearest" })); }}><ChevronDown aria-hidden />{show === "open" ? many(g.notes.filter((n) => !n.doneAt).length, "open note") : many(g.notes.length, "note")} from version {g.v}</button>{unfolded(g.v) && <ul>{g.notes.map((n) => <Item key={n.id} n={n} on={id === n.id} still={still} hold={hold} tick={tick} />)}</ul>}</div>)}

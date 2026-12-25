@@ -33,7 +33,7 @@ export function TypeWindow({ s, onClose }: { s: Seen; onClose: () => void }) {
   const rows = useMemo(() => { const d = new Set(due); return s.g.rows.filter((x) => (every ? hand.has(x.accountId) : d.has(x.id))).sort((a, b) => b.at - a.at).slice(0, 120); }, [s, due, every, hand]), pictures = usePictures(rows.map((x) => x.videoId)), many = hand.size > 1;
   return (
     <Dialog title="Type in the numbers" wide onClose={onClose} foot={<><Button icon={ClipboardPaste} onClick={() => setPaste(true)}>Paste a table</Button><Button go onClick={onClose}>Done</Button></>}>
-      <p className="dim">Open each post, and type what it says. A row is saved when you leave it.</p>
+      <p className="dim">Open each post, and type what it says. A row is saved when you leave it.{rows.some((x) => x.views != null) && " Grey is what it said last time."}</p>
       <div className={css.typing} role="table" aria-label="Numbers to type in"><div role="row" className={css.thead}><span role="columnheader">Post</span>{COUNTS.map((k) => <span key={k} role="columnheader">{NAMES[k]}</span>)}<span /></div>{rows.map((x) => <TypeRow key={x.id} r={x} name={many ? accountName(s.g, x.accountId) : null} pictures={pictures} />)}</div>
       {!rows.length && <p>All up to date.</p>}
       {!every && s.g.rows.some((x) => hand.has(x.accountId) && !due.includes(x.id)) && <button type="button" className={css.link} onClick={() => setEvery(true)}>Show the other posts too</button>}
