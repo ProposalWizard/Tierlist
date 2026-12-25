@@ -12,11 +12,11 @@
 | A1 | ChatGPT v Claude make FIFA 27 | 8:54 | 10.5 | 4.2 s | 0% | about 1.71M, NOT CONFIRMED it is this upload |
 | F2 | Claude v ChatGPT play Mortal Kombat II | 19:53 | 2.1 | 19.6 s | 0% | 1.6M |
 | A2 | Five AIs manage Spurs | 20:09 | 22 | 2.3 s | 76% | 449k |
-| A3 | Gemini v Claude make FM27 (Turkish) | 9:05 | A3C | A3S | A3F | 4.7k |
+| A3 | Gemini v Claude make FM27 (Turkish) | 9:05 | 3.2 | 9.0 s | 0% | 4.7k |
 | A6 | Three AIs make FIFA 26 | 13:53 | 29 | 1.7 s | 1% | 1.10M, NOT CONFIRMED it is this upload |
-| A5 | AI makes FIFA 27 (**Higgsfield advert**) | 9:25 | A5C | A5S | A5F | NOT CHECKED |
+| A5 | AI makes FIFA 27 (**Higgsfield advert**) | 9:25 | 11.3 | 4.1 s | 1% | NOT CHECKED |
 
-Cuts and face are MEASURED. Cuts do not explain the views: the calmest and the fastest both passed a million, if A6 is the 1.10M one.
+Cuts and face are MEASURED. Cuts do not explain the views: the calmest and the fastest both passed a million, if A6 is the 1.10M one. Dark alone doesn't sink a video either: F2 is as near-black as A3. A3 is dark, 97% still **and** has nobody winning.
 
 ## The recipe they share
 | Step | When | Who does it |
@@ -47,13 +47,13 @@ A3 skips 2, 4, 5, 6, 7 and 8. That is the video with 4.7k. GUESSED link: it is a
 ## The voices
 | | Voice |
 |---|---|
-| A1, A5 | Same young man, chatty, laughs at what he sees. No face |
+| A1, A5 | Same channel, one chatty man, laughs at what he sees. No face |
 | F2 | One calm man. Talks for the first 3:18 and the last 1:28, about ten lines between |
 | A2 | Talking to camera, nearly all of it. The AIs answer in computer voices, with logo and sound wave |
 | A3 | One friendly man, never stops, never shown. Asks for likes three times |
 | A6 | Chatty, joke cards and film clips. His logo is his face |
 
-VOICELINE
+**Human or AI?** Not settled. I tried to measure the pitch, but music under the voices spoils the reading. All six sound natural on paper (stumbles, live reactions), so I would GUESS human. None says it is an AI voice, apart from the voices of the AIs in A2 and the game commentary in A3.
 
 ## Taken up already
 The other builders were reading these pages while I wrote them. In the files on 25 Dec: v79's five-word mission line, its score guesses, the result dots, the last number held back, the three flashes at the end of the opening. v78's one colour per AI. v77's padlock, the visible clock, both real "finished" messages in a labelled computer voice, the signing that must start. I do not count those below.
@@ -68,7 +68,7 @@ The other builders were reading these pages while I wrote them. In the files on 
 | 5 | **v77** | The **same shot after each round**: same camera, same 5 seconds of a match, after 1 hour, 1h30 and 2 hours. Then all three in 6 seconds, for each AI | A5's walk out of the same tunnel, grey then painted, is its best idea |
 | 6 | **v77** | Before the final points, put both games side by side on the same moment: a goal in each, or the last table in each | A6 and A3 never compare them, and it is what you want |
 | 7 | **v78** | In the final, a thin strip that stays: shots, passes, time with the ball, for each team | F2's side panels carry 15 nearly silent minutes. Ours shows score and clock only |
-| 8 | **v78** | A commentator on the goals of the final. We own 78 lines already (the goal videos in our game). Now it has crowd, kicks and music only | F2's quiet middle is its weak part |
+| 8 | **v78** | A commentator on the goals of the final. We own about 90 spoken lines already (the goal videos in our game). Now it has crowd, kicks and music only | F2's quiet middle is its weak part |
 | 9 | **v79** | Just before the 10,000 seasons fill in, stop for 2 seconds: "Claude or ChatGPT? Pick now." The only question now is at the very end | A guess makes the number matter |
 | 10 | **v78** | Make "Rematch?" a real promise: both coaches get the same numbers from the final and one change. **Next video, not this one:** Claude's file is already in, so new rules now would be unfair | F2's second act, both watching the same tape |
 
@@ -78,7 +78,7 @@ The other builders were reading these pages while I wrote them. In the files on 
 3. Clips from films, cartoons and real matches (A6, A1), and Higgsfield (A5).
 
 ## What was not checked
-- **Not frame by frame.** I read every word of all six, and looked at 1,853 small pictures out of 2,542 kept, plus a few large ones. The tool's own picture pages and index files were not opened one by one. Small text inside the games was mostly too small to read.
+- **Not frame by frame.** I read every word of all six, and looked at 1,963 small pictures out of 2,542 kept, plus a few large ones. The tool's own picture pages and index files were not opened one by one. Small text inside the games was mostly too small to read.
 - **A3 is a machine transcript in Turkish**, rougher from 2:48 to 8:00. The translation is mine.
 - **Music and sound effects:** not listened to in any of them.
 - **Views, dates, comments:** from our earlier searches, or not known. I did not open YouTube.
