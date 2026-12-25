@@ -95,5 +95,5 @@ export const accountRules = {
     if (looks) c.setMeta("service.heard", [a.message, ...seen].slice(0, 60)); return { looks };
   }),
 
-  "accounts.list": query(["accounts", "results"], z.object({ archived: z.boolean().optional() }).strict(), (c, a) => ({ groups: c.t.groups.where("1=1 ORDER BY sort"), accounts: accountViews(c, c.t.accounts.where(`archivedAt IS ${a.archived ? "NOT " : ""}NULL ORDER BY sort`)) })),
+  "accounts.list": query(["accounts", "results", "numbers"], z.object({ archived: z.boolean().optional() }).strict(), (c, a) => ({ groups: c.t.groups.where("1=1 ORDER BY sort"), accounts: accountViews(c, c.t.accounts.where(`archivedAt IS ${a.archived ? "NOT " : ""}NULL ORDER BY sort`)) })),
 };

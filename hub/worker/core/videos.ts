@@ -162,7 +162,7 @@ export const videoRules = {
     c.touch("videos", "swipes"); return { ok: true };
   }),
 
-  "videos.list": query(["videos", "files", "notes", "posts", "results"], z.object({ archived: z.boolean().optional(), kind: zKind.optional(), stage: zStage.optional(), who: z.string().max(60).optional(), q: z.string().max(200).optional(), from: zDay.optional(), to: zDay.optional(), limit: z.number().int().min(1).max(2000).optional() }).strict(), (c, a) => {
+  "videos.list": query(["videos", "files", "notes", "posts", "results", "numbers"], z.object({ archived: z.boolean().optional(), kind: zKind.optional(), stage: zStage.optional(), who: z.string().max(60).optional(), q: z.string().max(200).optional(), from: zDay.optional(), to: zDay.optional(), limit: z.number().int().min(1).max(2000).optional() }).strict(), (c, a) => {
     const w: string[] = [a.archived ? "archivedAt IS NOT NULL" : "archivedAt IS NULL"], v: (string | number)[] = [];
     if (a.kind) { w.push("kind=?"); v.push(a.kind); }
     if (a.stage) { w.push("stage=?"); v.push(a.stage); }
@@ -194,7 +194,7 @@ export const videoRules = {
     return { rows: [...docs, ...boards].sort((x, y) => y.at - x.at), inside: both(`${used} AND ${kept}`, used), gone: both(gone, gone) };
   }),
 
-  "video.get": query(["videos", "files", "notes", "posts", "docs", "boards", "swipes", "results", "events"], z.object({ id: zId }).strict(), (c, a) => {
+  "video.get": query(["videos", "files", "notes", "posts", "docs", "boards", "swipes", "results", "numbers", "events"], z.object({ id: zId }).strict(), (c, a) => {
     const v = findVideo(c, a.id);
     return {
       video: card(c, v.id), versions: versionViews(c, c.t.versions.where("videoId=? ORDER BY n DESC", v.id)),
