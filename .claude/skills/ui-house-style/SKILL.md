@@ -41,6 +41,13 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 25 Dec 2026 — game thumbnails: Roblox energy, our style (Harry)
+- **"Create amazing thumbnails for all current games on there other than golden ball, think roblox developer thumbnails
+  but our style."** One huge hero in a big moment, wide lens, strong depth, rich light, readable at 110 px; realistic
+  football 3D, never flat icons. Each game its own colour and shape. Files: `public/home/thumbs/`, made by `tools/thumbnails/`.
+- **"Put the 3 new games on the site."** Team-only games show as a "Team only" row under the public tiles
+  (`components/home/TeamGames.tsx`), seen by the team and testers only, until he opens one to everyone.
+
 ### 25 Dec 2026 — THE look for the new site games: Unsaveable's night match (Harry)
 - **"Unsaveable looks realllllyyyy cool."** Said of the redesign the same day the first look was thrown out. This is the
   bar for every new Knowitball game: a real place rendered in 3D (a floodlit goal, a real net, a real keeper), a TV
@@ -56,6 +63,15 @@ Newest first. Each is something that was actually said.
   black outlines. All of it goes; the rules and the players stay.
 - (inferred) No mascots and no joke theme for a Knowitball game. Start from real football (a goal, a net, floodlights,
   TV graphics). For a new game, show two or three looks of the same screen BEFORE building one all the way.
+
+### 25 Dec 2026 — Live share sits on the Admin home (Harry)
+- **"put LiveShare onto the main admin section without having to go back in there myself."** The Live share
+  panel is the first thing on the Admin home (components/admin/live/LiveSharePanel.tsx): one line of words,
+  one green button, everything else behind "Settings". While it runs it shows only what is needed now: the
+  line to paste (until a chat is connected), Claude's last answer, the changes asked for with a picture.
+- (inferred) A share keeps going between pages, like a recording. It uses the recorder's pill, the one pill
+  style; the two sit one above the other. Above it, for 6 seconds, what Claude just said. The bubble is as
+  wide as a phone allows (358 of 390 px measured; it was 208 before).
 
 ### 1 Dec 2026 — Stats, Shop, Training, Store move to the League page's look (Mikey)
 - **"The best design for consistency is the league table area"; "stats pages ... the shop ... are very different from everything else."** Concepts were drawn first (artifact "Screen Style Concepts"), nothing built until he chose. Picked: **Stats = B** (your card stays the hero with this season and career in a glass panel beside it; the League tab bar under it; everything below is glass panels with amber headings), **Contract and Achievements = the glass-panel concepts**, **Shop = C** (levels, Buy and "you'll have £x left" on the page under the item, no pop-up sheet), **Training = A** (stadium backdrop, not the green pitch), **Store = B** (picture cards two across, League tab bar). Build kit: `ClubCard` + `SegTabs` + `CardTitle` + `youRowStyle` (the League's own parts), so it matches by construction.

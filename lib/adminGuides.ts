@@ -83,8 +83,18 @@ export const ADMIN_GUIDES = {
 
   "/admin": {
     title: "Admin home",
-    what: "The front of the admin: one big tile per area (Team, Road to the Golden Ball, Website games, Studio, Marketing, Videos) and a small panel of what changed. Admin in the site's menu, the KIB Admin app and every back arrow inside the admin end up here. Testers see only their tiles (no Team, no Marketing).",
+    what: "The front of the admin: Live share (talk to Claude about what is on your screen), one big tile per area (Team, Road to the Golden Ball, Website games, Studio, Marketing, Videos) and a small panel of what changed. Admin in the site's menu, the KIB Admin app and every back arrow inside the admin end up here. Testers see only their tiles (no Team, no Marketing).",
     buttons: [
+      { group: "Live share (admins only)", items: [
+        ["Start live share", "The browser asks which screen, window or tab to share, then for the microphone. Use Chrome or Edge on a computer. From then on, talk: say \"Claude, …\" (or \"… Claude?\", or \"Jarvis\") and it answers out loud. Straight after an answer you can go on without its name. Say \"stop\" to cut it off. It only watches and talks; it can't click on your computer."],
+        ["Copy for Claude", "Copies one line. Paste it into a new Claude chat. That chat makes the changes you ask for out loud, says when each is done and shows you a picture. It puts one on the live site only when you say \"push it live\". Say \"plan\" and it writes up the whole session. Talking works without this chat; changes don't."],
+        ["The changes under it", "Every change you asked for, and where it is: passed on, being made, made (not live yet), live, or stuck."],
+        ["Or type to Claude / Send", "Shown when the microphone is off or blocked. A typed line is always answered."],
+        ["● Live · Stop (bottom of every page)", "The share keeps going when you move to another page of the site: this pill shows it, and Claude's last answer with its picture for a few seconds. Reloading the page ends it, so the browser asks first."],
+        ["Stop", "Ends the share. The browser's own Stop sharing bar does the same. It ends by itself after an hour."],
+        ["Delete", "Shown after Stop. Deletes every picture and every line of that share."],
+        ["Settings", "Who is sharing, the microphone (Hear me), whether it answers out loud (Talk back), which of your computer's voices it uses (Hear it plays it), this month's spend, and the page where the team can watch."],
+      ] },
       { group: "Tiles", items: [
         ["Team", "Opens the Team room (channels, DMs). Admins only."],
         ["Team board / Patch notes (under Team)", "Open the Team board, or the Patch notes, straight away."],
@@ -102,9 +112,9 @@ export const ADMIN_GUIDES = {
         ["Back to Knowitball (bottom of the side menu)", "Leaves the admin for the site."],
       ] },
     ],
-    saving: ["Nothing. This page only links to the others."],
+    saving: ["The tiles save nothing. A live share saves small pictures of your screen and what was said, until you press Delete. Anyone with its 6-letter code can open them. The full list is in the eye on the Videos page."],
     inGame: ["Nowhere. This is the front door to the tools."],
-    dev: "app/admin/page.tsx (who may open it), app/admin/AdminHub.tsx, app/admin/adminHub.css · lib/adminRegistry.ts ADMIN_HUB, adminHomeFor, backFor · /api/admin/team (what changed) · app/admin/home/page.tsx (old front door, now also sends here)",
+    dev: "app/admin/page.tsx (who may open it), app/admin/AdminHub.tsx, app/admin/adminHub.css · Live share: components/admin/live/* (LiveShareProvider in app/layout.tsx keeps it running between pages) · lib/adminRegistry.ts ADMIN_HUB, adminHomeFor, backFor · /api/admin/team (what changed) · app/admin/home/page.tsx (old front door, now also sends here)",
   },
   "/admin/new-look": {
     title: "New look",
@@ -1303,7 +1313,7 @@ export const ADMIN_GUIDES = {
   },
   "/admin/videos": {
     title: "Videos",
-    what: "Record your screen and voice here. When you stop, the recording saves itself for the team (kept 30 days, no Google needed) with a line to paste to Claude, and a copy goes to your Drive if Drive is connected. Admins also get Live share (test): Claude sees your screen a picture a second and hears you. Say \"Claude, …\" and it answers out loud; at the end your Claude chat breaks the whole session down.",
+    what: "Record your screen and voice here. When you stop, the recording saves itself for the team (kept 30 days, no Google needed) with a line to paste to Claude, and a copy goes to your Drive if Drive is connected. Admins also get Live share, the same one as on the Admin home, with everything that was said under it.",
     buttons: [
       { group: "Record", items: [
         ["🔔 Inbox (top right)", "The patch notes you haven't read yet, from 20 Oct 2026 on (older ones never show), newest first, plus notes under a patch note that @ you (Mentions). The red number is how many. Tap a patch note: it opens and counts as Read and understood. Tap a mention: that version opens with its notes showing. ✓ marks one read without opening it; Mark all read clears the list. Only Harry, Mikey and Leo see it."],
@@ -1333,15 +1343,16 @@ export const ADMIN_GUIDES = {
         ["Copy link for Claude", "Copies \"Watch this recording: <link>\" for that recording."],
         ["Keep", "On = this recording is never deleted. Off = it goes 30 days after it was saved (at once, that night, if it is already older). Anyone on the team can switch it."],
       ] },
-      { group: "Live share (test) — admins only", items: [
-        ["Start live share", "The browser asks which screen, window or tab to share, then (with Voice on) asks for the microphone. It makes a 6-letter code. Use Chrome or Edge on a computer."],
-        ["Voice", "On = what you say is written down as you talk (Chrome, Edge, Safari). Off, or a browser with no voice (Firefox) = type notes instead."],
-        ["Talk back", "On = say \"Claude, …\" (or \"… Claude?\", \"Jarvis\", or \"respond\") and it answers out loud in a few seconds. It looks at your screen now and the last 30 seconds; say \"last 2 minutes\" for more. Say \"stop\" to cut it off. It only watches and talks: it can't click or change anything. Off = nothing speaks; everything is still written down."],
-        ["Copy for Claude", "Copies one line to paste into a Claude chat. The chat stays quiet while you play (so it costs almost nothing), then when you say \"plan\" or press Stop it reads the whole session once and breaks it down. Then you talk to it there."],
-        ["Copy link / Watch it ↗", "The page that shows the newest picture and what was said, for anyone on the team to watch."],
-        ["Type a note for Claude / Send", "Adds a typed line, as if you had said it. With Talk back on, a typed line is always answered out loud."],
-        ["Stop", "Ends the share. The browser's own Stop sharing bar does the same. It also ends by itself after 30 minutes."],
-        ["Delete", "Shown after Stop. Deletes every picture and line of that share."],
+      { group: "Live share (admins only)", items: [
+        ["Start live share", "The browser asks which screen, window or tab to share, then for the microphone. Use Chrome or Edge on a computer. From then on, talk: say \"Claude, …\" (or \"… Claude?\", or \"Jarvis\") and it answers out loud. Straight after an answer you can go on without its name. Say \"stop\" to cut it off. It only watches and talks; it can't click on your computer."],
+        ["Copy for Claude", "Copies one line. Paste it into a new Claude chat. That chat makes the changes you ask for out loud, says when each is done and shows you a picture. It puts one on the live site only when you say \"push it live\". Say \"plan\" and it writes up the whole session. Talking works without this chat; changes don't."],
+        ["The changes under it", "Every change you asked for, and where it is: passed on, being made, made (not live yet), live, or stuck."],
+        ["Or type to Claude / Send", "A typed line, as if you had said it. It is always answered."],
+        ["● Live · Stop (bottom of every page)", "The share keeps going when you move to another page of the site: this pill shows it, and Claude's last answer with its picture for a few seconds. Reloading the page ends it, so the browser asks first."],
+        ["Stop", "Ends the share. The browser's own Stop sharing bar does the same. It ends by itself after an hour."],
+        ["Delete", "Shown after Stop. Deletes every picture and every line of that share."],
+        ["What was said", "Not a button. The last eight lines, yours and Claude's."],
+        ["Settings", "Who is sharing, the microphone (Hear me), whether it answers out loud (Talk back), which of your computer's voices it uses (Hear it plays it), this month's spend, and the page where the team can watch."],
       ] },
     ],
     saving: [
@@ -1353,9 +1364,9 @@ export const ADMIN_GUIDES = {
       "Drive needs NEXT_PUBLIC_GOOGLE_CLIENT_ID on the site. Without it there is no Drive copy; team storage still works.",
       "Drive's one-hour key and a note that Drive was allowed are kept in this browser only (nothing on the server).",
       "Send to Marketing: the file goes from your browser straight into the Marketing video storage (Cloudflare R2, private). It needs the R2 settings in Vercel; without them it says \"Storage not connected here\".",
-      "Live share: once a second, when the screen changed, a small picture (720 px wide) goes to public storage (tierlist-images → live/<code>/), with what was said (transcript.json) and how it is going (state.json, including how much each picture changed). Only the newest 300 pictures (about 5 minutes) are kept. No table. Anyone with the code can open the pictures while they exist; Delete removes them all.",
-      "Claude's side: npx tsx scripts/live-watch.mts <code> --wait prints nothing until \"plan\" is said or the share ends, then the whole session once: every line with the picture on screen at that moment, what Talk back answered, and the 12 pictures where the screen changed most. Without --wait it prints as things happen, and each line wakes the chat (dearer).",
-      "Talk back: your question, up to 4 pictures and the last lines said go to the AI service with the Team room's key. Nothing of it is kept except the month's spend, one row in team_bot_posts (live-tally). Its own limit is £5 a month (TALK.capGbp in lib/liveTalk.ts).",
+      "Live share: once a second, when the screen changed, a small picture (720 px wide) goes to public storage (tierlist-images → live/<code>/), with what was said (transcript.json), how it is going (state.json) and what your Claude chat said back (say.json, with its pictures). The newest 300 pictures (about 5 minutes) are kept, and the one that goes with each thing you said. No table. Anyone with the code can open them while they exist; Delete removes them all.",
+      "Claude's side: npx tsx scripts/live-watch.mts <code.key> stays silent while you play and talk, and wakes the chat only for a change you asked for, for \"plan\", and at the end. The key in the pasted line lets that chat talk back into that one share, nothing else. scripts/live-ship.mjs puts a change on the live site: only that change, on top of the newest live version, after the checks.",
+      "Talk back: your question, up to 4 pictures (one is a film strip of the last few seconds) and the last lines said go to the AI service with the Team room's key. Nothing of it is kept except the month's spend, one row in team_bot_posts (live-tally). Its own limit is £5 a month (TALK.capGbp in lib/liveTalk.ts).",
     ],
     inGame: ["Nowhere."],
     needs: [
@@ -1364,20 +1375,21 @@ export const ADMIN_GUIDES = {
       "Live share needs SUPABASE_SERVICE_ROLE_KEY on the site (it is there for the other admin uploads). Without it, Start shows \"the site has no storage key\".",
       "Talk back needs ANTHROPIC_API_KEY in Vercel (the same one the Team room bots use). Without it the switch is greyed out and says so.",
     ],
-    dev: "app/admin/videos/* (RecordingsList.tsx = Recent recordings) · components/admin/recorder/RecorderProvider.tsx (the recording itself, mounted once in app/layout.tsx, and the pill) · lib/recording.ts (recorder, Drive upload and kept key, names; tests/star/recording.mts) · lib/recordings/{store,server,client}.ts (R2 keys, the link token, 30-day rule; tests/star/recordingStore.mts) · /api/dev-recordings (GET list, POST Drive-only note) + /upload, /upload/done, /keep, /watch (the link for Claude: redirect to a one-hour signed R2 link), /claim + scripts/hooks/recordings-hook.mjs (auto-read) · /api/cron/recordings (clean-up, vercel.json) · docs/r2-layout.md · the breakdown: scripts/screen-video/, .claude/skills/screen-video/SKILL.md · Live share: app/admin/videos/LiveShareCard.tsx, lib/liveShare.ts (pure; tests/star/liveShare.mts), lib/liveShareBrowser.ts, lib/liveShareStore.ts, /api/admin/live-share, scripts/live-watch.mts · Talk back: lib/liveTalk.ts (pure; tests/star/liveTalk.mts), lib/liveTalkBrowser.ts, /api/admin/live-share/talk",
+    dev: "app/admin/videos/* (RecordingsList.tsx = Recent recordings) · components/admin/recorder/RecorderProvider.tsx (the recording itself, mounted once in app/layout.tsx, and the pill) · lib/recording.ts (recorder, Drive upload and kept key, names; tests/star/recording.mts) · lib/recordings/{store,server,client}.ts (R2 keys, the link token, 30-day rule; tests/star/recordingStore.mts) · /api/dev-recordings (GET list, POST Drive-only note) + /upload, /upload/done, /keep, /watch (the link for Claude: redirect to a one-hour signed R2 link), /claim + scripts/hooks/recordings-hook.mjs (auto-read) · /api/cron/recordings (clean-up, vercel.json) · docs/r2-layout.md · the breakdown: scripts/screen-video/, .claude/skills/screen-video/SKILL.md · Live share: components/admin/live/* (panel, pill, LiveShareProvider in app/layout.tsx), lib/liveShare.ts (pure; tests/star/liveShare.mts), lib/liveShareBrowser.ts, lib/liveShareStore.ts, lib/livePass.ts, /api/admin/live-share (+ /say, the build chat talking back) · Talk back: lib/liveTalk.ts and lib/liveTurn.ts (pure: what was meant for it, when to answer; tests/star/{liveTalk,liveTurn}.mts), lib/liveTalkBrowser.ts, lib/live{Ear,Eye,Voice}.ts, /api/admin/live-share/talk · the chat's side: scripts/live-{watch,where,shot,ship}, scripts/tests-for.mjs",
   },
   "/admin/videos/live": {
     title: "Live share",
-    what: "Watch a live share from Admin → Videos: the newest picture of the shared screen and what the person said, every 2 seconds.",
+    what: "Watch a live share that someone started on the Admin home or the Videos page: the newest picture of the shared screen, what was said, and the changes asked for, every 2 seconds.",
     buttons: [
       { group: "On this page", items: [
         ["(nothing to press)", "It reads by itself every 2 seconds and says Ended when the share stops."],
+        ["For a new Claude chat", "The same line that Copy for Claude copies. Paste it into a Claude chat to connect that chat to this share. Only one chat should be connected."],
       ] },
     ],
     saving: ["Nothing. This page only reads the pictures and lines the sharer's browser sends to public storage (tierlist-images → live/<code>/)."],
     inGame: ["Nowhere."],
-    needs: ["SUPABASE_SERVICE_ROLE_KEY on the site, as for the Videos page's Live share."],
-    dev: "app/admin/videos/live/[code]/* · reads <storage>/live/<code>/state.json, transcript.json, f000001.jpg… (lib/liveShare.ts) · a Claude chat uses scripts/live-watch.mts instead",
+    needs: ["SUPABASE_SERVICE_ROLE_KEY on the site, as for Live share itself."],
+    dev: "app/admin/videos/live/[code]/* · reads <storage>/live/<code>/state.json, transcript.json, say.json, f000001.jpg… (lib/liveShare.ts) · a Claude chat uses scripts/live-watch.mts instead",
   },
   "/admin/team": {
     title: "Team board",
@@ -3495,6 +3507,48 @@ export const ADMIN_GUIDES = {
     dev: "app/star-dribble-stick-dev/page.tsx · lib/star/firstPersonDribble.ts (THE STICK) · components/star/CanvasMatch.tsx (dribbleControl, dribbleOnly) · tests/star/dribbleStick.mts",
   },
 
+  "/mb": {
+    title: "Moss & Bramble",
+    what: "A two-player run-and-jump game to play online with a friend. Our own characters, places and music. Only the team and testers can open it.",
+    buttons: [
+      { group: "Start", items: [
+        ["Play with a friend", "Opens your own room with a five-letter code. One of you is Moss, the other Bramble."],
+        ["Send the link", "Shares the room's link (on a computer it copies it). Your friend must be on the team or a tester."],
+        ["Got their code? / Join", "Type a friend's code to go into their room instead."],
+        ["Pick a place", "Shows the map once your friend is in. Either of you can choose; you both go."],
+        ["Two on this screen", "Computers only: two people on one keyboard, or with controllers."],
+        ["Play alone", "Just you, as Moss."],
+        ["Sound and music buttons", "Turn each on or off."],
+        ["Arrow (top left)", "Back one step; from the first screen, back to Knowitball."],
+      ] },
+      { group: "Playing on a phone", items: [
+        ["The two arrows", "Slide your thumb: near the middle walks, further out runs."],
+        ["Green up arrow", "Jump. Hold it to go higher. Against a wall it kicks you off it. With the kite, hold it to glide."],
+        ["Down arrow", "On the ground: duck, and slide if you were running. In the air: slam. Breaks crates and pots below you, and knocks your friend away if they are close."],
+        ["Pink hand", "Shows when your friend is next to you. Hold it to carry them, let go to throw them. Let go while holding down to put them down gently."],
+        ["Small puff button", "Wraps you in a dandelion puff. You float to your friend, who pops you by touching you. It costs no life."],
+        ["Pink leaf", "Throws a leaf. Only there while you have the leaf sling."],
+        ["Pause (top right)", "Stops the game. Online it can't stop your friend, who keeps playing."],
+      ] },
+      { group: "Playing on a computer", items: [
+        ["A D or arrows", "Move. Shift runs. Hold it next to your friend to carry them, let go to throw. With the sling it throws a leaf."],
+        ["W, Space or up", "Jump. Again in the air: a twirl that slows your fall. S or down ducks, and slams in the air."],
+        ["Q", "Puff up. On a shared keyboard, Bramble uses Backspace or right Ctrl."],
+        ["Esc or P", "Pause."],
+        ["Two on this screen", "Moss: A D W S and left Shift. Bramble: arrows and right Shift. Controllers work too."],
+      ] },
+      { group: "Lives and continues", items: [
+        ["The number after ×", "Lives left. You start with 5. Every 50 dewdrops gives you both one more."],
+        ["The purple flag", "Continues used. Run out of lives and it goes up by one, and you come back with 5 at the next lantern."],
+        ["The two cards on the map", "Each player's continues. Fewest is leading."],
+        ["New count", "Sets both players back to 5 lives and 0 continues. It asks once more first."],
+      ] },
+      { group: "After the bell", items: [["Next place", "Goes on to the next one."], ["Map", "Back to all eight places."]] },
+    ],
+    saving: ["The places you have opened, your seeds, best times, lives and continues are kept in this browser only. Another phone starts from the first place, but playing with a friend lets you into any place either of you has opened. Rooms are not stored anywhere."],
+    inGame: ["Only at /mb. Nothing links to it from the public site."],
+    dev: "app/mb, components/mb, lib/mb. Tests: tests/mb/levels.mts (every bell and seed can be reached), tests/mb/duo.mts (two phones on a bad line), tests/mb/together.mts (carry, throw, slam, lives, continues). The room line is lib/gaffers/net/wire.ts.",
+  },
   "/gaffers": {
     title: "Gaffers",
     what: "Knowitball's football card battler. You collect footballers as stickers, pick eight, and play three-minute matches on a rooftop pitch, against a computer rival or a friend online. Only the team can open it for now.",
@@ -3540,7 +3594,7 @@ export const ADMIN_GUIDES = {
       { group: "Packs", items: [["The packet", "Tap to open: four stickers, tap each to turn it over. You get packs by winning."]] },
     ],
     saving: ["Everything (stickers, teams, points, packs) is saved in this browser only, straight away. Another phone starts from scratch."],
-    inGame: ["Nowhere yet. It is not linked from the site; players who type the address are turned away."],
+    inGame: ["Nowhere yet. The home page shows it to the team and testers only, in the Team only row; players who type the address are turned away."],
     dev: "app/gaffers, components/gaffers, lib/gaffers (rules in sim.ts, stickers in cards.ts). Art and sound are made by tools/gaffers.",
   },
   "/unsaveable": {
@@ -3580,7 +3634,7 @@ export const ADMIN_GUIDES = {
       },
     ],
     saving: ["Your scores, streak and players are saved in this browser only, after every goal. Another phone starts from scratch.", "A dare is carried by the link itself. Nothing is sent to our server."],
-    inGame: ["Nowhere yet. It is not linked from the site; players who type the address are turned away."],
+    inGame: ["Nowhere yet. The home page shows it to the team and testers only, in the Team only row; players who type the address are turned away."],
     dev: "app/unsaveable, components/unsaveable, lib/unsaveable (rules in rules.ts and game.ts). Players and grids: public/unsaveable, made by tools/unsaveable (README there). The goal, net, keeper and home picture are our own Blender renders: tools/unsaveable/look. Test: npx tsx tests/unsaveable.mts. A version that runs on its own: node tools/play-page/build.mjs unsaveable <folder>.",
   },
   "/read-the-game": {
@@ -3622,7 +3676,7 @@ export const ADMIN_GUIDES = {
       },
     ],
     saving: ["Your marks, streak and skills are saved in this browser only, after every question. Another phone starts from scratch.", "A dare is carried by the link itself. Nothing is sent to our server."],
-    inGame: ["Nowhere yet. It is not linked from the site; players who type the address are turned away."],
+    inGame: ["Nowhere yet. The home page shows it to the team and testers only, in the Team only row; players who type the address are turned away."],
     dev: "app/read-the-game, components/readTheGame, lib/readTheGame (marks and the IQ scale in marks.ts, the rounds in director.ts). The 700 questions: public/read-the-game, made by tools/read-the-game (README there). The players, the stand and the goal are our own Blender renders: tools/read-the-game/look. Test: npx tsx tests/readTheGame.mts. A version that runs on its own: node tools/play-page/build.mjs read-the-game <folder>.",
   },
   "/mind-the-window": {
@@ -3644,7 +3698,7 @@ export const ADMIN_GUIDES = {
       { group: "After a level", items: [["Next", "The next level."], ["Again", "The same level, to go for the stars you missed."], ["Watch it back", "Your winning kick again, filmed from three places. Tap to stop it."]] },
     ],
     saving: ["Stars, the level you were on and the sound setting are saved in this browser only, straight away. Another phone starts from scratch."],
-    inGame: ["Nowhere yet. It is not linked from the site; players who type the address are turned away."],
+    inGame: ["Nowhere yet. The home page shows it to the team and testers only, in the Team only row; players who type the address are turned away."],
     dev: "app/mind-the-window, components/toss, lib/toss (ball and rules in sim.ts and stars.ts, levels in levels/garden.ts). The garden is built and lit by tools/toss (README there). Add ?flick to the address to swipe instead of pull, ?level=5 to open a level. Tests: npx tsx tests/toss/physics.mts, npx tsx tests/toss/stars.mts.",
   },
   "/draft-dev": {

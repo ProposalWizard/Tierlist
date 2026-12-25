@@ -27,6 +27,369 @@ import type { PatchNote } from "./patchNotes";
 /** Newest first — the order the archive shows them in. */
 export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
     {
+      "version": "0.158",
+      "title": "Harry's patch notes: One website for every video",
+      "author": "Harry",
+      "publishedAt": "2026-12-25T14:23:00.000Z",
+      "updatedAt": "2026-12-25T14:23:00.000Z",
+      "updates": [],
+      "artifactUrl": "https://claude.ai/artifact/MTvJiYEhnXQNTvNy3z2ZCC",
+      "summary": "The content hub is online: hub.knowitball.workers.dev. Swipe file, scripts, review, calendar, posting and results in one place, for Harry, Mikey and Leo. Every Claude can work in it too. No account is connected yet, so nothing has gone out for real.",
+      "stats": [
+        {
+          "value": "234",
+          "label": "videos are in it already"
+        },
+        {
+          "value": "24 s",
+          "label": "a real Claude took to make a short in it: script, upload and post ready (a test)"
+        }
+      ],
+      "sections": [
+        {
+          "kind": "added",
+          "title": "Check these",
+          "items": [
+            {
+              "title": "Get in",
+              "detail": "hub.knowitball.workers.dev. The first time, use your own private link. Harry hands them out."
+            },
+            {
+              "title": "See every video",
+              "detail": "Plan. 46 posted, 112 waiting for review, 52 being made, 24 scripts."
+            },
+            {
+              "title": "See what works",
+              "detail": "Results. It reads the YouTube views by itself."
+            },
+            {
+              "title": "Plan a week",
+              "detail": "Calendar."
+            },
+            {
+              "title": "Save a video you like",
+              "detail": "Swipe file → From your phone."
+            },
+            {
+              "title": "Let your Claude in",
+              "detail": "Settings → Claude and other chats."
+            }
+          ]
+        },
+        {
+          "kind": "added",
+          "title": "Added",
+          "items": [
+            {
+              "title": "One video, start to finish, in one place",
+              "detail": "Example video, script, whiteboard, versions with notes at the exact second, a yes, the day it goes out, and what it did."
+            },
+            {
+              "title": "Nothing goes out without a yes",
+              "detail": "From Harry, Mikey or Leo, to exactly that video, those words and that time. After a change it needs a new one."
+            },
+            {
+              "title": "Each platform gets its own words and rules",
+              "detail": "Shorts, long YouTube videos, Reels, TikTok, Facebook and X are treated as different things. Photos and carousels too."
+            },
+            {
+              "title": "Claude works in it",
+              "detail": "It reads the plan and the numbers, writes scripts, uploads videos and gets posts ready. It can pass on your yes only if you allow that."
+            }
+          ]
+        },
+        {
+          "kind": "changed",
+          "title": "Changed",
+          "items": [
+            {
+              "title": "The hub hands out the video numbers",
+              "detail": "Two chats could give two videos the same number. The next short is 218, the next long is 027."
+            }
+          ]
+        },
+        {
+          "kind": "known",
+          "title": "Known issues",
+          "items": [
+            {
+              "title": "No account is connected yet",
+              "detail": "YouTube first. It needs a key from Harry's Google account: Settings → App keys, six steps."
+            },
+            {
+              "title": "The main Facebook profile is posted by hand",
+              "detail": "No app may post there. The hub tells you when, and gives you the video and the words."
+            },
+            {
+              "title": "The finished video files are still on Frame.io",
+              "detail": "The copy tool is ready. It needs Harry's sign-in."
+            },
+            {
+              "title": "Not tried on a real iPhone, or in the Claude app",
+              "detail": "A real Claude Code did sign in and work."
+            }
+          ]
+        },
+        {
+          "kind": "next",
+          "title": "Next",
+          "items": [
+            {
+              "title": "YouTube, then Instagram, TikTok and X",
+              "detail": "After that the Grok bot gets its own key."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.166",
+      "title": "Leo's patch notes: Moss & Bramble, an online two-player platformer",
+      "author": "Leo",
+      "publishedAt": "2026-12-25T13:26:05Z",
+      "updatedAt": "2026-12-25T14:22:39Z",
+      "artifactUrl": null,
+      "updateNote": "Round 2: lives, a continues count, and carrying and throwing each other.",
+      "updates": [
+        {
+          "at": "2026-12-25T13:26:05Z",
+          "where": "Whole note",
+          "note": "First version: eight places, online with a friend."
+        },
+        {
+          "at": "2026-12-25T14:22:39Z",
+          "where": "Round 2, top of the page",
+          "note": "Round 2: lives, a continues count, and carrying and throwing each other."
+        }
+      ],
+      "summary": "A new run-and-jump game for two, open to the team and testers only at /mb. Play it online with a friend, on phones or computers. It is our own game: our own characters, places, art and music. It has not been tried on a real phone.",
+      "stats": [
+        {
+          "value": "2",
+          "label": "players, online"
+        },
+        {
+          "value": "8",
+          "label": "places"
+        },
+        {
+          "value": "24",
+          "label": "hidden seeds"
+        },
+        {
+          "value": "Team only",
+          "label": "who can open it"
+        }
+      ],
+      "sections": [
+        {
+          "kind": "added",
+          "title": "Check these",
+          "items": [
+            {
+              "title": "Count your continues",
+              "detail": "Five lives each. Run out and your continues go up by one. The map shows who has fewest."
+            },
+            {
+              "title": "Carry and throw your friend",
+              "detail": "Stand next to them and hold the pink hand, or Shift. Let go to throw."
+            },
+            {
+              "title": "Slam next to your friend",
+              "detail": "It knocks them away."
+            },
+            {
+              "title": "Puff up",
+              "detail": "The small button above jump, or Q. Your friend pops you."
+            },
+            {
+              "title": "Play with a friend",
+              "detail": "/mb, Play with a friend, Send the link. They open it, then Pick a place. They must be on the team or a tester."
+            },
+            {
+              "title": "Try the thumb controls",
+              "detail": "Slide between the arrows, green arrow jumps, down arrow slams in the air."
+            },
+            {
+              "title": "Find a hidden seed",
+              "detail": "Three in every place."
+            },
+            {
+              "title": "Beat the beetle king",
+              "detail": "Place 4. Jump on him while he sits dazed."
+            },
+            {
+              "title": "Two on one computer",
+              "detail": "Two on this screen: one keyboard, or controllers."
+            },
+            {
+              "title": "Listen",
+              "detail": "Sound and music on. Nobody has listened to it yet."
+            }
+          ]
+        },
+        {
+          "kind": "added",
+          "title": "What is new",
+          "items": [
+            {
+              "title": "Online for two",
+              "detail": "A room with a five-letter code or a link. One is Moss, the other is Bramble."
+            },
+            {
+              "title": "You help each other",
+              "detail": "Bounce off your friend's head to reach higher. If you fall, you float back in beside them."
+            },
+            {
+              "title": "Losing signal does not end it",
+              "detail": "Refresh and you land back in the same place, with everything you both collected."
+            },
+            {
+              "title": "Eight places",
+              "detail": "Meadow, caves, treetops, dusk, ice and night, with a boss in the fourth and the eighth."
+            }
+          ]
+        },
+        {
+          "kind": "known",
+          "title": "Known issues",
+          "items": [
+            {
+              "title": "Not tried on a real phone",
+              "detail": "Only in phone-sized test browsers."
+            },
+            {
+              "title": "Your friend must be on the team or a tester",
+              "detail": "The page is locked."
+            },
+            {
+              "title": "Progress stays on one device",
+              "detail": "Another phone starts from the first place."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.154",
+      "title": "Harry's patch notes: Ask for a change out loud",
+      "author": "Harry",
+      "publishedAt": "2026-12-25T06:15:40Z",
+      "updatedAt": "2026-12-25T08:59:57Z",
+      "updateNote": "Fixed: it heard its own name over and over in Harry's first real share, and answered that instead of him.",
+      "updates": [
+        { "at": "2026-12-25T08:59:57Z", "where": "Admin → Live share", "note": "Fixed: it heard its own name over and over in Harry's first real share, and answered that instead of him." }
+      ],
+      "artifactUrl": null,
+      "summary": "Admins only. Live share now starts at the top of the Admin home and keeps running while you move around the site. Say \"Claude, make that button bigger\" and your Claude chat makes the change, tells you out loud and shows you a picture. Say \"push it live\" and it goes on the live site after every check. It also answers sooner and can see movement. The first real share (25 Dec) heard its own name over and over; that is fixed, and the next share will prove it.",
+      "stats": [
+        {
+          "value": "1.3 s",
+          "label": "from your last word to its first word (test, pretend AI)"
+        },
+        {
+          "value": "1",
+          "label": "wake-up of your Claude chat for each change"
+        }
+      ],
+      "sections": [
+        {
+          "kind": "added",
+          "title": "Check these",
+          "items": [
+            {
+              "title": "Start it from the Admin home",
+              "detail": "Admin → Live share, at the top → Start live share. Pick your screen."
+            },
+            {
+              "title": "Connect a Claude chat",
+              "detail": "Press \"Copy for Claude\" and paste the line into a new Claude chat."
+            },
+            {
+              "title": "Ask for a change",
+              "detail": "Say \"Claude, make that button bigger\"."
+            },
+            {
+              "title": "Walk around the site",
+              "detail": "The share keeps going. A small \"Live\" bar with Stop sits at the bottom of every page."
+            },
+            {
+              "title": "Put it on the live site",
+              "detail": "Say \"Claude, push it live\"."
+            }
+          ]
+        },
+        {
+          "kind": "added",
+          "title": "Added",
+          "items": [
+            {
+              "title": "You say it, a Claude chat makes it",
+              "detail": "The change goes to your Claude chat with a picture of your screen from that moment. You hear \"done\" and see a picture of it on whatever page you are on."
+            },
+            {
+              "title": "\"Push it live\"",
+              "detail": "Only that change goes on the live site, after every check and every test (about 40 minutes) and the site's own build (about 7). If a check fails, nothing goes live. Nothing goes live unless you say so."
+            },
+            {
+              "title": "It sees movement",
+              "detail": "Each question carries 16 small pictures of the last few seconds. Chrome and Edge only."
+            }
+          ]
+        },
+        {
+          "kind": "changed",
+          "title": "Changed",
+          "items": [
+            {
+              "title": "On the Admin home, and it keeps running",
+              "detail": "It was only on the Videos page and stopped when you left it."
+            },
+            {
+              "title": "It answers sooner",
+              "detail": "It starts on your words as you say them: 1.3 seconds in a test with a pretend AI. Before: about 2.4 (worked out, not measured)."
+            },
+            {
+              "title": "Follow-up questions need no name",
+              "detail": "Straight after an answer, just ask the next one."
+            }
+          ]
+        },
+        {
+          "kind": "known",
+          "title": "Known issues",
+          "items": [
+            {
+              "title": "The listening fix is not proved with a real voice yet",
+              "detail": "In the first real share it answered in 2.1 seconds, but wrote \"Claude\" over what was said. The cause we think it was is taken out, and a run of names is ignored now."
+            },
+            {
+              "title": "No real push has been started by voice yet",
+              "detail": "Tried on a copy that can't reach the real site."
+            },
+            {
+              "title": "Reloading the page ends a share",
+              "detail": "The browser stops the screen sharing. It asks you first."
+            }
+          ]
+        },
+        {
+          "kind": "next",
+          "title": "Next",
+          "items": [
+            {
+              "title": "Faster pushes for small changes",
+              "detail": "If Harry says yes to fewer checks: about 10 minutes instead of about 50."
+            },
+            {
+              "title": "Small look changes in seconds",
+              "detail": "Shown on your own screen first, before a Claude chat makes them for real."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.153",
       "title": "Harry's patch notes: Live share answers you out loud",
       "author": "Harry",
