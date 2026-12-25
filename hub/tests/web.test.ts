@@ -8,10 +8,10 @@ import { cutText } from "../web/src/lib/words";
 describe("the website", () => {
   it("knows which areas every question depends on", () => {
     const real = Object.fromEntries(Object.entries(RULES).filter(([, r]) => r.type === "query").map(([k, r]) => [k, [...(r as { areas: readonly string[] }).areas].sort()]));
-    // These show the views of a post in passing, and wait for another reason to ask again. (Every hour new ones come in, for every account.)
-    const patient = ["calendar.range", "today", "video.find", "videos.doing", "videos.list"]; for (const k of patient) { expect(real[k], k).toContain("numbers"); real[k] = real[k]!.filter((a) => a !== "numbers"); }
-    for (const [k, a] of Object.entries(real)) if (a.includes("numbers")) expect(a, k).toContain("results");
-    expect(Object.fromEntries(Object.entries(AREAS_OF).map(([k, a]) => [k, [...a].sort()]))).toEqual(real);
+    // "~" stands before what a page only shows in passing.
+    expect(Object.fromEntries(Object.entries(AREAS_OF).map(([k, a]) => [k, a.map((x) => x.replace("~", "")).sort()]))).toEqual(real);
+    // Every hour new numbers come in, for every account. A page that lists nothing but numbers of posts hears of new posts too.
+    for (const [k, a] of Object.entries(AREAS_OF)) if (a.includes("numbers")) expect(a, k).toContain("results");
   });
   it("asks for what somebody types when the typing stops, not at every letter: a search reads every script, example and whiteboard there is", () => {
     const web = new URL("../web/src/", import.meta.url), found: string[] = [];

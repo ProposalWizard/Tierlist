@@ -5,7 +5,7 @@ import type * as T from "../../shared/types";
 import { action, has, needle, Oops, oops, query, z, zId, zText, zUrl, type Ctx } from "./kit";
 import { knownSwipe } from "./swipes";
 import { card, findVideo, label, pushStage } from "./videos";
-import { allCards, videoCards } from "./cards";
+import { allCards } from "./cards";
 import { urlOf } from "./views";
 
 export interface Found { what: "version" | "note" | "answer" | "file" | "target" | "history"; id: string; videoId: string | null; /** The post, the note or the page it is part of. */ in: string | null; n: number | null }
@@ -47,8 +47,8 @@ export const chatRules = {
   "video.find": query(["videos", "files", "notes", "posts", "results", "numbers"], z.object({ q: z.string().trim().min(1).max(300) }).strict(), (c, a) => {
     let why: string; try { return { video: card(c, findVideo(c, a.q).id), close: [] as T.VideoCard[], why: null }; } catch (e) { if (!(e instanceof Oops)) throw e; if (e.code !== "gone") throw e; why = e.message; }
     const words = [...new Set(needle(a.q).split(/[^\p{L}\p{N}]+/u).filter((w) => (w.length > 1 || /\d/.test(w)) && !["the", "video", "short", "long", "static", "one", "about", "and", "of"].includes(w)))].slice(0, 6);
-    const like = (xs: string[]) => (xs.length ? c.t.videos.where(`archivedAt IS NULL AND ${xs.map(() => has("title")).join(" AND ")} ORDER BY changedAt DESC LIMIT 6`, ...xs) : []), whole = like([needle(a.q)]), hits = whole.length ? whole : like(words);
-    return { video: null, close: videoCards(c, hits), why };
+    const pick = allCards(c), like = (xs: string[]) => (xs.length ? pick((v) => !v.archivedAt && xs.every((w) => v.title.toLowerCase().includes(w)), 6) : []), whole = like([needle(a.q)]);
+    return { video: null, close: whole.length ? whole : like(words), why };
   }),
 
   /** The videos somebody says they are working on right now, the newest line first. */

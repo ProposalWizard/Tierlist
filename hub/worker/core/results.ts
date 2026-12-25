@@ -218,7 +218,7 @@ export const resultRules = {
       if (was) { if (v && !was.videoId) { c.t.published.patch(was.id, { videoId: v.id }); added.published++; } continue; }
       const row = c.t.published.insert({ id: newId("p"), accountId: acc.id, videoId: v?.id ?? null, versionId: null, targetId: null, source: "hand", externalId: ext, link: p.link, kind: p.kind, title: p.title, caption: null, thumb: ext && acc.platform === "youtube" ? tubeStill(ext, p.kind === "short") : null, seconds: null, at: p.at, ...NO_NUMBERS, ...NO_AGES, numbersAt: null, hitAt: null, goneAt: null, by }); added.published++; if (p.views != null) saveNumbers(c, row, { views: p.views });
     }
-    c.touch("videos", "swipes", "results", "docs", "accounts", "settings"); return added;
+    c.touch("videos", "swipes", "results", "docs", "pages", "accounts", "settings"); return added;
   }),
 };
 export { label };
