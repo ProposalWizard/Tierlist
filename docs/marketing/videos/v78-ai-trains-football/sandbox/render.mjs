@@ -4,9 +4,10 @@ const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../../.
 const D=path.resolve(process.argv[2]),E=JSON.parse(fs.readFileSync(D+'/edit.json')),FPS=E.fps;fs.mkdirSync(D+'/seg',{recursive:true});
 const md5=x=>crypto.createHash('md5').update(x).digest('hex').slice(0,12),look=md5(fs.readFileSync(D+'/film.html')),sums={};const sum=f=>sums[f]??=md5(fs.readFileSync(`${D}/${f}.json`));
 let b,p,cur,curW;const open=async()=>{b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-gpu-vsync']});p=await b.newPage({viewport:{width:E.size[0],height:E.size[1]}});p.on('pageerror',e=>{console.log('ERR',e.message);process.exitCode=1});await p.goto('file://'+D+'/film.html');await p.waitForFunction(()=>window.ready);if(E.kits)await p.evaluate(k=>kits(...k),E.kits);cur=curW=''};
-const list=[],keep=new Set();let n=0,t0=Date.now(),drawn=0,left=0;const name=s=>md5(JSON.stringify([s,E.kits,E.size,look,s.match?sum(s.match):0,s.wall?sum(s.wall):0]));
+const list=[],keep=new Set();let n=0,t0=Date.now(),drawn=0,left=0;const name=s=>md5(JSON.stringify([s,E.kits,E.size,look,s.match?sum(s.match):0,(s.matches||[]).map(sum),s.wall?sum(s.wall):0]));
 for(const s of E.segments)if(!fs.existsSync(`${D}/seg/${name({...s,id:0})}.mp4`))left+=Math.round(s.secs*FPS);console.log('frames to draw:',left);
 for(const s of E.segments){const h=name({...s,id:0}),f=`${D}/seg/${h}.mp4`;list.push(`file '${f}'`);keep.add(h+'.mp4');n++;if(fs.existsSync(f))continue;if(!p)await open();
+ if(s.matches){await p.evaluate(m=>loadRow(m),s.matches.map(q=>JSON.parse(fs.readFileSync(`${D}/${q}.json`))));cur=''}
  if(s.match&&cur!==s.match){await p.evaluate(m=>load(m),JSON.parse(fs.readFileSync(`${D}/${s.match}.json`)));cur=s.match}
  if(s.wall&&curW!==s.wall){await p.evaluate(m=>loadWall(m),JSON.parse(fs.readFileSync(`${D}/${s.wall}.json`)));curW=s.wall}
  const ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-c:v','mjpeg','-r',FPS,'-i','-','-c:v','libx264','-threads','1','-preset','veryfast','-crf','19','-pix_fmt','yuv420p','-r',FPS,'-video_track_timescale','15360',f+'.part.mp4'],{stdio:['pipe','inherit','inherit']});

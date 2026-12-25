@@ -29,11 +29,11 @@ What you must follow:
 (H.parent / 'CHATGPT-PROMPT.md').write_text(f'''# What Harry does (about 5 minutes)
 
 1. Start your screen recording. We use it in the video.
-2. Open Codex and start a **new chat** in an **empty folder**. Pick **GPT-6.3 Astra**, set to **High**.
+2. Open Codex and start a **new chat** in an **empty folder**. Pick **GPT-6.3 Astra**, set to **High**. **Take one screenshot with the model name and "High" showing.** We print it on ChatGPT's card in the video.
 3. Copy everything between the two lines below and paste it in. That is all of it. No other files are needed.
 4. Send it. Do not help it. If it asks something, say only: "Your call. Follow the rules."
 5. When it is done, save its file as **coach.py** (or copy the whole code block).
-6. Send back that **one file** in this chat. Nothing else.
+6. Send back that **one file** and the screenshot in this chat. Nothing else.
 
 If the file crashes or breaks a limit, we give the error back to it once, word for word, and it can repair it once. Claude gets the same deal.
 

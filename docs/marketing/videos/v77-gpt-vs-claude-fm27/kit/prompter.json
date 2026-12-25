@@ -250,5 +250,17 @@
   "c": "F12 · THE END (DJI)",
   "q": "Last words of the video (RUL-KIB-005).",
   "t": "Follow for more."
+ },
+ {
+  "k": "SH1",
+  "c": "THE SHORT (voice-over, any time)",
+  "q": "For the 30-second short. Over both title screens.",
+  "t": "One of these was made by Claude and the other one by ChatGPT, and they had two hours each."
+ },
+ {
+  "k": "SH2",
+  "c": "THE SHORT (voice-over, any time)",
+  "q": "For the 30-second short. It stops just before the second game answers your £1 bid.",
+  "t": "What it said back is in the full video."
  }
 ]

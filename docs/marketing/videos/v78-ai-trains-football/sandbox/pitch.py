@@ -13,9 +13,12 @@ R = 0.42                     # body radius
 REACH = 0.8                  # a loose ball this near a player is his
 SHOT_V, PASS_MAX = 21.0, 15.5   # speed of a hard kick, and of the longest pass
 DRAG, ROLL = 0.6, 2.0        # how the ball slows: share of its speed a second, plus this much
+FRESH = 0.2                  # nobody can touch a ball this soon after it was kicked: too quick to react
 CONTROL = 0.3                # first touch: this long he can not kick yet, and nobody can tackle him
 TRAP = 16.0                  # a ball faster than this bounces off a player
 TACKLE, TREACH = 4.0, 1.6    # chances a second to win the ball: 4 when on top of it, falling to 0 at 1.6 m
+EMPTY, FULL, SLOW, FLAT = 8.0, 6.0, 2.5, .6    # the battery: flat out empties it in 8 s, slower than 2.5 m/s fills it in 6 s, an empty one means 60% speed
+DOWN = 1.0                   # the man who loses it in a tackle falls over: this long he can not move or touch the ball
 AIM_PASS, AIM_SHOT = .05, .10   # how far off a kick goes, in radians (3 and 6 degrees)
 N_MOVE, N_KICK, N_AIM = 9, 4, 24     # kicks: 0 keep it, 1 pass to the nearer team-mate, 2 pass to the other one, 3 hard kick (only this one is aimed)
 MATES = np.array([[1, 2], [0, 2], [0, 1], [4, 5], [3, 5], [3, 4]])
@@ -43,7 +46,7 @@ class Pitch:
         s.I = np.arange(n)
         s.pos = np.zeros((n, 6, 2), np.float32); s.vel = np.zeros_like(s.pos); s.face = np.zeros_like(s.pos)
         s.ball = np.zeros((n, 2), np.float32); s.bv = np.zeros_like(s.ball)
-        s.owner = np.full(n, -1); s.cool = np.zeros((n, 6), np.float32); s.hold = np.zeros(n, np.float32)   # hold: time left of his first touch
+        s.owner = np.full(n, -1); s.cool = np.zeros((n, 6), np.float32); s.down = np.zeros((n, 6), np.float32); s.bat = np.ones((n, 6), np.float32); s.hold = np.zeros(n, np.float32); s.fresh = np.zeros(n, np.float32)   # hold: time left of his first touch
         s.ko = np.zeros(n, bool)                            # still a kick-off: until a second player touches the ball, every kick is a pass
         s.last = np.full(n, -1); s.kicker = np.full(n, -1); s.kpos = np.zeros((n, 2), np.float32)
         s.score = np.zeros((n, 2), int); s.t = np.zeros(n, int)
@@ -65,7 +68,7 @@ class Pitch:
         q = s.rng.uniform([-HX + 1, -HY + 1], [HX - 1, HY - 1], (k, 6, 2)); p[r] = q[r]
         s.pos[i] = p; s.vel[i] = 0; s.face[i] = np.stack([SIGN, 0 * SIGN], 1)
         s.ball[i] = np.where(r[:, None], s.rng.uniform([-HX + 2, -HY + 1], [HX - 2, HY - 1], (k, 2)), 0)
-        s.bv[i] = 0; s.cool[i] = 0; s.hold[i] = 0; s.kicker[i] = -1
+        s.bv[i] = 0; s.cool[i] = 0; s.down[i] = 0; s.bat[i] = 1; s.hold[i] = 0; s.fresh[i] = 0; s.kicker[i] = -1
         s.owner[i] = s.last[i] = np.where(r, -1, o); s.ko[i] = ~r
 
     def step(s, move, kick, aim):
@@ -89,7 +92,7 @@ class Pitch:
             c, z = np.cos(e), np.sin(e)
             a = np.stack([a[:, 0] * c - a[:, 1] * z, a[:, 0] * z + a[:, 1] * c], 1)
             s.bv[k] = a * sp[:, None]
-            s.face[k, o] = a; s.cool[k, o] = .35; s.owner[k] = -1
+            s.face[k, o] = a; s.cool[k, o] = .35; s.fresh[k] = FRESH; s.owner[k] = -1
             s.kicker[k] = o; s.kpos[k] = s.ball[k]
             fx = HX * SIGN[o]                                  # a shot: a hard kick heading for the goal, from 20 m or less
             tt = (fx - s.ball[k, 0]) / np.where(np.abs(a[:, 0]) < 1e-3, 1e-3, a[:, 0])
@@ -99,14 +102,15 @@ class Pitch:
         for _ in range(SUB):
             cap = np.full((n, 6), VMAX, np.float32)
             h = np.flatnonzero(s.owner >= 0); cap[h, s.owner[h]] = VBALL
-            dv = d * cap[..., None] - s.vel
+            cap *= FLAT + (1 - FLAT) * s.bat
+            dv = d * (cap * (s.down <= 0))[..., None] - s.vel; s.down = np.maximum(0, s.down - DT)
             m = norm(dv); s.vel += dv * np.minimum(1, ACC * DT / np.maximum(m, 1e-6))[..., None]
             s.pos += s.vel * DT
             df = s.pos[:, :, None] - s.pos[:, None]            # bodies can not overlap
             q = np.sqrt((df * df).sum(-1)); q += np.eye(6, dtype=np.float32) * 9
             s.pos += (df / np.maximum(q, 1e-3)[..., None] * np.maximum(0, 2 * R - q)[..., None] * .5).sum(2)
             np.clip(s.pos[..., 0], -HX + R, HX - R, out=s.pos[..., 0]); np.clip(s.pos[..., 1], -HY + R, HY - R, out=s.pos[..., 1])
-            v = norm(s.vel); f = s.face + s.vel / np.maximum(v, 1e-3)[..., None] * (.35 * (v > .8))[..., None]
+            v = norm(s.vel); s.bat = np.clip(s.bat + DT * np.where(v < SLOW, 1 / FULL, -(v / VMAX) ** 2 / EMPTY), 0, 1); f = s.face + s.vel / np.maximum(v, 1e-3)[..., None] * (.35 * (v > .8))[..., None]
             s.face = f / np.maximum(norm(f), 1e-3)[..., None]
             s.cool = np.maximum(0, s.cool - DT); s.hold = np.maximum(0, s.hold - DT)
             # ball
@@ -125,7 +129,7 @@ class Pitch:
             s.ball = nb
             # who gets it
             r = norm(s.pos - s.ball[:, None]); r = np.where((s.cool > 0) | ~live[:, None], 99, r)
-            free = s.owner < 0
+            free = (s.owner < 0) & (s.fresh <= 1e-6); s.fresh = np.maximum(0, s.fresh - DT)
             c = r.argmin(1); near = r[I, c] < REACH
             fast = norm(s.bv) > TRAP
             j = np.flatnonzero(free & near & fast)              # bounce off
@@ -135,14 +139,14 @@ class Pitch:
                 s.cool[j, c[j]] = .15; s.kicker[j] = -1
             j = np.flatnonzero(free & near & ~fast)
             if len(j): s._take(j, c[j], ev)
-            j = np.flatnonzero(~free & live & (s.hold <= 1e-6))  # tackles
+            j = np.flatnonzero((s.owner >= 0) & live & (s.hold <= 1e-6))  # tackles
             if len(j):
                 o = s.owner[j]; rr = np.where(TEAM[None] == TEAM[o][:, None], 99, r[j])
                 c2 = rr.argmin(1)                               # only the nearest opponent, from any side: nearer = better
                 rate = TACKLE * np.clip((TREACH - rr[np.arange(len(j)), c2]) / (TREACH - .5), 0, 1)
                 w = s.rng.random(len(j)) < rate * DT
                 j, o, c2 = j[w], o[w], c2[w]
-                ev['won'][j, c2] = 1; ev['lost'][j, o] = 1; s.cool[j, o] = .6
+                ev['won'][j, c2] = 1; ev['lost'][j, o] = 1; s.cool[j, o] = s.down[j, o] = DOWN
                 s.kicker[j] = -1; s.owner[j] = c2; s.last[j] = c2; s.hold[j] = CONTROL; s.ko[j] = False
             if s.frames is not None: s._film()
         s.t += 1
@@ -177,6 +181,7 @@ class Pitch:
         r['pos_before'] = T(p0) * flip[:, None, None]; r['pos'] = T(s.pos) * flip[:, None, None]
         r['opp'] = np.concatenate([s.pos[:, 3:], s.pos[:, :3]]) * flip[:, None, None]
         own = s.owner[:, None] == np.arange(6)[None]
+        r['battery'] = T(s.bat)
         r['has_ball'] = T(own.astype(np.float32)); r['team_has'] = r['has_ball'].sum(1)
         r['opp_has'] = np.concatenate([own[:, 3:].any(1), own[:, :3].any(1)]).astype(np.float32)
         return r
@@ -208,8 +213,8 @@ class Pitch:
             a = np.take_along_axis(rel, ix, 2) / 10
             c = np.take_along_axis(np.broadcast_to(rv, rel.shape), ix, 2) / 6
             o[..., off:off + 4 * cnt] = np.concatenate([a, c], -1).reshape(n, 6, 4 * cnt)
-        o[..., 44] = (s.hold + s.ko)[:, None]; o[..., 45] = norm(s.bv)[:, None] / 10
-        o[..., 46] = HY / 20 - p[..., 1] / 20; o[..., 47] = HY / 20 + p[..., 1] / 20
+        o[..., 44] = (s.hold + s.ko - s.fresh)[:, None]; o[..., 45] = norm(s.bv)[:, None] / 10
+        o[..., 46] = s.bat; o[..., 47] = HY / 20 + p[..., 1] / 20
         return o
 
     def _film(s):

@@ -2,7 +2,7 @@
 import { CalendarDays, Copy, Pencil, Plus, Table2, SquareKanban, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { STAGES, type Stage } from "../../../shared/lists";
-import { AccountToggles, Button, ButtonLink, Check, ChoicePick, ClockInput, CopyButton, DayInput, Dialog, Empty, Field, IconButton, Input, KindMark, KindPick, Menu, Meter, Notice, PersonPick, PlatformMark, SearchBox, Seg, StageMark, StagePick, sure, Switch, Tabs, TextBox, Thumb, toast, Top, Wait, Who } from "../kit";
+import { AccountToggles, FilterBar, ForClaude, useFilters, Button, ButtonLink, Check, ChoicePick, ClockInput, CopyButton, DayInput, Dialog, Empty, Field, IconButton, Input, KindMark, KindPick, Menu, Meter, Notice, PersonPick, PlatformMark, SearchBox, Seg, StageMark, StagePick, sure, Switch, Tabs, TextBox, Thumb, toast, Top, Wait, Who } from "../kit";
 import { Md } from "../kit/md";
 import { useBasics } from "../lib/me";
 export default function Kit() {
@@ -17,6 +17,7 @@ export default function Kit() {
         <Field label="Name" help="A line of help."><Input defaultValue="Liverpool 2019" /></Field><Field label="Wrong" error="Give it a name."><Input bad placeholder="Something" /></Field><Field label="Stage"><StagePick value={st} onValue={setSt} /></Field><Field label="Format"><KindPick value="short" onValue={() => {}} /></Field><Field label="Responsible"><PersonPick value={who} onValue={setWho} /></Field><Field label="Hook"><ChoicePick list="hook" value={hook} onValue={setHook} /></Field><Field label="Day"><DayInput value={day} onValue={setDay} /></Field><Field label="Time"><ClockInput value="18:00" onValue={() => {}} /></Field><Field label="Words"><TextBox defaultValue={"A few\nlines"} /></Field><Field label="In a table"><StagePick quiet value={st} onValue={setSt} /></Field>
       </div>
       <SearchBox label="Search videos" value={q} onValue={setQ} />
+      <Filtering /><div className="row"><ForClaude kind="other" job="Say hello." /></div>
       <div className="row" style={{ gap: 20 }}><Check checked={on} onChecked={setOn}>Tick</Check><Check checked={!on} onChecked={(v) => setOn(!v)}>Other</Check><Switch checked={on} onChecked={setOn}>On or off</Switch><Check checked={false} disabled onChecked={() => {}}>Can't</Check></div>
       <AccountToggles value={acc} onValue={setAcc} />
       <div className="row" style={{ gap: 18 }}>{people.map((p) => <Who key={p.id} id={p.id} />)}<Who id={people[0]?.id} label="Harry's Claude" /><Who id={null} /><Who id={people[0]?.id} bare /></div>
@@ -30,4 +31,8 @@ export default function Kit() {
       {open && <Dialog title={open === "wide" ? "A wide window" : "A window"} wide={open === "wide"} onClose={() => setOpen("")} onSubmit={() => setOpen("")} foot={<><Button onClick={() => setOpen("")}>Cancel</Button><Button go submit>Save it</Button></>}><Field label="Name"><Input autoFocus /></Field><Field label="Stage"><StagePick value={st} onValue={setSt} /></Field>{open === "wide" && Array.from({ length: 9 }, (_, i) => <p key={i}>A line of words that fills the window so you can see it scroll while the buttons stay.</p>)}<Button onClick={() => toast("Above the window")}>Message</Button></Dialog>}
     </div>
   );
+}
+function Filtering() {
+  const fl = useFilters({ q: "", stage: "", kind: "", who: "", hook: "", view: "table" }, ["view"]), { f, set } = fl;
+  return <FilterBar of={fl} search="Search videos" views="kit" items={[{ label: "Stage", key: "stage", show: <StagePick empty="Any stage" value={(f.stage || null) as Stage | null} onValue={(v) => set({ stage: v ?? "" })} /> }, { label: "Format", key: "kind", show: <KindPick empty="Any format" value={(f.kind || null) as "short" | null} onValue={(v) => set({ kind: v ?? "" })} /> }, { label: "Person", key: "who", show: <PersonPick empty="Anyone" value={f.who || null} onValue={(v) => set({ who: v ?? "" })} /> }, { label: "Hook", key: "hook", more: true, show: <ChoicePick list="hook" adds={false} empty="Any hook" value={f.hook || null} onValue={(v) => set({ hook: v ?? "" })} /> }]} end={<Seg label="View" value={f.view} onValue={(view) => set({ view })} options={[{ value: "table", label: "Table" }, { value: "board", label: "Board" }]} />} />;
 }
