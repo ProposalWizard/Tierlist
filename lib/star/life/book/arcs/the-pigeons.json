@@ -1,8 +1,8 @@
 {
  "id": "arc-the-pigeons",
- "title": "The pigeons",
+ "title": "A lovely nature",
  "owner": "legend",
- "summary": "The club legend came up through the academy and still keeps racing pigeons in a loft behind his house. He names a young bird after you and asks you to the release on Sunday at dawn. The bird goes missing on its first race. A season on, something lands on the loft.",
+ "summary": "The old full back has got forty pigeons in a shed, and he's named one after you. You ask him if it's any good. He says it's got a lovely nature. It's quick off, he says. It doesn't always come back.",
  "size": "medium",
  "about": {
   "who": [
@@ -35,31 +35,32 @@
  ],
  "vars": {
   "release": 0,
-  "bird": "none"
+  "bird": "none",
+  "said": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "your-bird-home",
    "title": "Home",
-   "text": "A pigeon named after you went missing for a season and came home to the old full back's loft. He says it took the long way, like you."
+   "text": "He's come last every week since. He does come home. It's usually dark."
   },
   {
    "id": "bird-named-for-you",
-   "title": "A bird with your name",
-   "text": "There's a racing pigeon with your name on its ring. It's no good. The old full back loves it anyway."
+   "title": "Two buses",
+   "text": "He lives on the canteen roof. {legend.short} comes on a Tuesday, on two buses, and shouts at him."
   },
   {
    "id": "empty-perch",
-   "title": "The empty perch",
-   "text": "The bird with your name never came home. The old full back keeps its perch empty."
+   "title": "The hawk",
+   "text": "There were two hawks, last time he told it. The pigeon's still on your car."
   }
  ],
  "promises": {
   "p-dawn": {
    "id": "p-dawn",
    "to": "legend",
-   "text": "Be at his loft on Sunday at dawn for the release",
+   "text": "Be at his shed on Sunday, half past five in the morning",
    "due": {
     "weeks": [
      0,
@@ -69,13 +70,13 @@
    "keptBy": {
     "beat": "pg-2-dawn",
     "ends": [
-     "go"
+     "gone"
     ]
    },
-   "dueText": "Sunday, half five, his loft",
-   "remind": "\"Half five Sunday. Wear something you don't mind them landing on. {legend.signoff}\"",
+   "dueText": "Sunday, half past five, his shed",
+   "remind": "\"Half five Sunday. Wear something you don't like. {legend.signoff}\"",
    "kept": {
-    "text": "You said you'd be at the loft at dawn, and you were.",
+    "text": "\"He had a look round for you,\" he says. \"When he was up.\"",
     "npc": [
      {
       "slot": "legend",
@@ -92,7 +93,7 @@
     ]
    },
    "broken": {
-    "text": "You told {legend.short} you'd be at the loft at dawn.",
+    "text": "\"I told him you had a cold,\" he says.",
     "npc": [
      {
       "slot": "legend",
@@ -112,12 +113,12 @@
  "beats": [
   {
    "id": "pg-1-loft",
-   "title": "The loft",
+   "title": "The shed",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-pg-1-loft",
-    "title": "The loft",
+    "title": "The shed",
     "category": "club",
     "place": "home:loft",
     "size": "medium",
@@ -131,7 +132,7 @@
      ]
     },
     "setup": [
-     "{legend.name} finds you after training. He cleaned your boots in your first week, as the academy tradition says, though he's eighty. He smells faintly of corn and the loft. \"Come and see my birds.\""
+     "You're in a shed at the bottom of {legend.short}'s garden with forty pigeons. All you said was \"what pigeons?\""
     ],
     "talk": {
      "start": "p1",
@@ -139,51 +140,75 @@
       "p1": {
        "who": "legend",
        "say": [
-        "A shed at the bottom of his garden, forty pigeons, all named after full backs. One young blue bird is in a box on its own.{if book('derby-winner')} \"You scored in a derby. I flew six birds over their ground that day.\"{/if}",
-        "\"This one's yours. Your name on his ring. Sunday's his first race. Release is at dawn. Come.\""
+        "\"That one's you.\" It's on its own at the end. It's got its back to you. \"I've put your name on his ring and everything.\"",
+        "{if book('derby-winner')}\"I had six of them up over that other ground when you scored. They know what to do.\"{/if}"
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "\"Half five. I'll be there.\"",
-         "tone": "kind",
-         "end": "yes",
-         "promise": "p-dawn",
-         "told": "half-five"
+         "id": "good",
+         "label": "\"Is he any good?\"",
+         "tone": "honest",
+         "goto": "p2"
         },
         {
-         "id": "hold",
-         "label": "\"Can I hold him?\"",
+         "id": "hello",
+         "label": "Say hello to it.",
          "tone": "kind",
          "goto": "p2"
         },
         {
-         "id": "no",
-         "label": "\"Dawn on a Sunday? You're joking.\"",
-         "tone": "cold",
-         "end": "no",
-         "told": "joking"
+         "id": "back",
+         "label": "\"It's got its back to me.\"",
+         "tone": "confident",
+         "goto": "p2"
         }
        ]
       },
       "p2": {
        "who": "legend",
        "say": [
-        "He puts the bird in your hands, wings folded under your thumbs. It's warm and its heart is going. \"Sunday?\""
+        "\"He's got a lovely nature.\" He moves some corn about with his foot. \"He's quick off. He doesn't always come back. He's a bit greedy.\" You look at the pigeon. \"I'm talking about the pigeon,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "when",
+         "label": "\"When's his first race?\"",
+         "tone": "kind",
+         "goto": "p3"
+        },
+        {
+         "id": "sure",
+         "label": "\"Are you sure?\"",
+         "tone": "calm",
+         "goto": "p3"
+        }
+       ]
+      },
+      "p3": {
+       "who": "legend",
+       "say": [
+        "\"Sunday. Half five.\" He means in the morning. \"You don't have to come. He'll be all right. The others have all got people.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Sunday. Dawn.\"",
+         "label": "\"Half five. All right.\"",
          "tone": "kind",
          "end": "yes",
          "promise": "p-dawn",
-         "told": "sunday-dawn"
+         "told": "half-five"
         },
         {
-         "id": "no",
-         "label": "\"I'll be in bed, mate. Sorry.\"",
-         "tone": "confident",
+         "id": "joke",
+         "label": "\"On a Sunday?\"",
+         "tone": "cold",
+         "end": "no",
+         "told": "joking"
+        },
+        {
+         "id": "bed",
+         "label": "\"I'll be in bed, mate.\"",
+         "tone": "honest",
          "end": "no",
          "told": "in-bed"
         }
@@ -193,7 +218,7 @@
      "ends": {
       "yes": [
        {
-        "text": "\"Half five. Flask's on me.\" He puts the bird back in its box like it's made of paper.",
+        "text": "He puts the bird in your hands, to say thank you. It's warm, and it does something down your sleeve. \"That's luck,\" he says. He says it a bit quick.",
         "npc": [
          {
           "slot": "legend",
@@ -210,7 +235,7 @@
       ],
       "no": [
        {
-        "text": "\"Suit yourself. He's still got your name.\" The bird blinks at you.",
+        "text": "\"No, no. You need your sleep.\" He goes and tells the pigeon. He actually goes over and tells it.",
         "npc": [
          {
           "slot": "legend",
@@ -228,8 +253,7 @@
          "set": {
           "bird": "named"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ]
      }
@@ -243,11 +267,11 @@
      }
     ]
    },
-   "hint": "The old full back has something to show you"
+   "hint": "The old full back wants to show you something"
   },
   {
    "id": "pg-2-dawn",
-   "title": "Dawn",
+   "title": "Half past five",
    "stage": "3d",
    "after": {
     "beat": "pg-1-loft",
@@ -258,7 +282,7 @@
    },
    "event": {
     "id": "arc-pg-2-dawn",
-    "title": "Dawn",
+    "title": "Half past five",
     "category": "club",
     "place": "home:loft",
     "size": "small",
@@ -272,17 +296,82 @@
      ]
     },
     "setup": [
-     "Sunday, half five, cold. A van with crates of birds in the back, a man with a clipboard, a flask of tea that tastes of the flask. {legend.short} has your bird in his hands.",
-     "{if told(half-five)}He texted at five: \"Half five, you said.\"{/if}{if told(joking)}He texted at five: \"Not joking.\"{/if}{if told(sunday-dawn)}He texted at five: \"Dawn, you said.\"{/if}{if told(in-bed)}He texted at five: \"Bird's ready.\"{/if}"
+     "Sunday. It's five in the morning and your phone's going. {if told(half-five)}\"are you up\"{/if}{if told(joking)}\"yes a sunday\"{/if}{if told(in-bed)}\"are you still in bed\"{/if}"
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "go",
-      "label": "Let the bird go when he says.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ],
+    "talk": {
+     "start": "g0",
+     "nodes": {
+      "g0": {
+       "who": "legend",
+       "say": [
+        "It's dark. It's {legend.short}. He's {legend.age}, and he's found out how to send a photo. It's of the van."
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "Get up.",
+         "tone": "kind",
+         "goto": "g1"
+        },
+        {
+         "id": "skip",
+         "label": "Turn your phone over.",
+         "tone": "cold",
+         "end": "skip"
+        }
+       ]
+      },
+      "g1": {
+       "who": "legend",
+       "say": [
+        "There's a van full of birds and a man with a clipboard. {legend.short}'s got yours in his hands. \"Say something to him before he goes. They like it. What does your gaffer say to you?\""
+       ],
+       "replies": [
+        {
+         "id": "easy",
+         "label": "\"Enjoy it.\"",
+         "tone": "kind",
+         "end": "gone",
+         "var": {
+          "said": "easy"
+         }
+        },
+        {
+         "id": "straight",
+         "label": "\"Straight there, straight home.\"",
+         "tone": "calm",
+         "end": "gone",
+         "var": {
+          "said": "straight"
+         }
+        },
+        {
+         "id": "last",
+         "label": "\"Just don't come last.\"",
+         "tone": "honest",
+         "end": "gone",
+         "var": {
+          "said": "last"
+         }
+        }
+       ]
+      }
+     },
+     "ends": {
+      "gone": [
        {
-        "text": "\"Now.\" You open your hands. It's gone in a clatter, up, round once, and away east with the others. {legend.short} watches until there's nothing to watch.",
+        "text": "They all go up together, and they all turn right. Yours turns left. \"He's having a look round,\" says {legend.short}. The van goes. The man with the clipboard goes. He's still looking up.",
+        "effects": {
+         "energy": -2
+        },
         "npc": [
          {
           "slot": "legend",
@@ -295,38 +384,23 @@
          }
         }
        }
-      ]
-     },
-     {
-      "id": "skip",
-      "label": "Sleep through it.",
-      "tone": "cold",
-      "outcomes": [
+      ],
+      "skip": [
        {
-        "text": "He lets your bird go himself. He sends a photo: an empty sky, very early.",
-        "effects": {
-         "team": -1
-        },
+        "text": "There's another one when you wake up. It's a photo of some sky. \"thats you\" it says.",
         "promiseBroken": [
          "p-dawn"
         ]
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "legend",
-      "pick": "legend"
-     }
-    ]
+    }
    },
-   "hint": "Sunday, half five, the loft"
+   "hint": "Sunday, very early"
   },
   {
    "id": "pg-3-missing",
-   "title": "Missing",
+   "title": "Leave the light on",
    "stage": "phone",
    "n": 2,
    "after": {
@@ -338,7 +412,7 @@
    },
    "event": {
     "id": "arc-pg-3-missing",
-    "title": "Missing",
+    "title": "Leave the light on",
     "category": "club",
     "place": "home:sofa",
     "size": "medium",
@@ -352,20 +426,59 @@
      ]
     },
     "setup": [
-     "{legend.short} rings in the evening. \"Every bird's home but yours. Hawks, maybe. Or he's just thick. Some of them are.\" He's trying to make it a joke."
+     "{legend.short} rings. It's gone nine at night."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "joke",
-      "label": "\"He'll be in a better loft. Higher wages.\"",
-      "tone": "confident",
-      "outcomes": [
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ],
+    "talk": {
+     "start": "m1",
+     "nodes": {
+      "m1": {
+       "who": "legend",
+       "say": [
+        "\"Are you sat down?\" You can hear birds. \"He's not back. They were all in by dinner, bar him. I've left the light on.\"",
+        "{if arc.said=='last'}\"You told him not to come last. He's not come at all.\"{/if}{if arc.said=='straight'}\"You did say straight home. I heard you.\"{/if}{if arc.said=='easy'}\"You told him to enjoy it.\"{/if}",
+        "\"It'll have been a hawk. He'd have had a go at it and all.\""
+       ],
+       "replies": [
+        {
+         "id": "joke",
+         "label": "\"He'll have gone on a free.\"",
+         "tone": "confident",
+         "end": "joke"
+        },
+        {
+         "id": "look",
+         "label": "\"I'll come and sit with you.\"",
+         "tone": "kind",
+         "end": "look",
+         "cost": {
+          "weekAction": 1
+         }
+        },
+        {
+         "id": "shrug",
+         "label": "\"It's only a pigeon.\"",
+         "tone": "cold",
+         "end": "shrug"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "joke": [
        {
-        "text": "He laughs properly for the first time in the call. \"Typical. Named him after a footballer.\"",
+        "text": "It takes him a second. Then he laughs so much he has to put the phone down. \"On a free,\" he's telling them. You can hear him telling them one at a time.",
         "npc": [
          {
           "slot": "legend",
-          "bond": 3
+          "bond": 4
          }
         ],
         "arc": {
@@ -374,22 +487,14 @@
          }
         }
        }
-      ]
-     },
-     {
-      "id": "look",
-      "label": "\"I'll come and wait with you.\"",
-      "tone": "kind",
-      "cost": {
-       "weekAction": 1
-      },
-      "outcomes": [
+      ],
+      "look": [
        {
-        "text": "You sit outside the loft with him till dark, both looking at the sky. Nothing. He says thanks three times on the way to your car.",
+        "text": "The two of you sit on buckets in the garden till it's properly dark, looking up. Something comes over at ten to ten. He stands up. It's a bat.",
         "npc": [
          {
           "slot": "legend",
-          "bond": 6
+          "bond": 8
          }
         ],
         "arc": {
@@ -399,84 +504,134 @@
         },
         "cutscene": "cs-doorstep"
        }
-      ]
-     },
-     {
-      "id": "shrug",
-      "label": "\"It's only a pigeon.\"",
-      "tone": "cold",
-      "outcomes": [
+      ],
+      "shrug": [
        {
-        "text": "\"Aye.\" A long pause. \"It's a pigeon.\" He hangs up.",
+        "text": "\"No, I know,\" he says. \"I know it is.\" You can hear him go and turn the light off.",
         "npc": [
          {
           "slot": "legend",
-          "bond": -4
+          "bond": -5
          }
         ],
         "arc": {
          "set": {
           "bird": "shrugged"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ]
      }
+    }
+   },
+   "hint": "The old full back is on the phone"
+  },
+  {
+   "id": "pg-4-home",
+   "title": "Chips",
+   "stage": "3d",
+   "n": 3,
+   "after": {
+    "beat": "pg-3-missing",
+    "weeks": [
+     8,
+     18
+    ]
+   },
+   "event": {
+    "id": "arc-pg-4-home",
+    "title": "Chips",
+    "category": "club",
+    "place": "training:car-park",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "There's a pigeon on your car. It's there most days. The canteen lady does it chips, and it's the size of a hen. It's got its back to you.",
+     "Today you have a look at its leg. It's got a ring on. It's got your name on the ring."
     ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
       "slot": "legend",
       "pick": "legend"
      }
-    ]
-   },
-   "hint": "Your bird hasn't come home",
-   "cutscene": "cs-drive-call"
-  },
-  {
-   "id": "pg-4-home",
-   "title": "Something on the loft",
-   "stage": "phone",
-   "n": 3,
-   "after": {
-    "beat": "pg-1-loft",
-    "seasons": [
-     1,
-     1
-    ]
-   },
-   "event": {
-    "id": "arc-pg-4-home",
-    "title": "Something on the loft",
-    "category": "club",
-    "place": "home:loft",
-    "size": "medium",
-    "rarity": "callback",
-    "template": "text-thread",
-    "screen": "card",
-    "speaker": "legend",
-    "trigger": {
-     "when": [
-      "home:evening"
-     ]
-    },
-    "setup": [
-     "A season on. A text from {legend.short} at six in the morning, all capitals."
     ],
-    "choices": [
-     {
-      "id": "read",
-      "label": "Read it.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.bird=='waited'",
-        "text": "\"HE'S HOME. A YEAR. THIN AS A RAKE AND YOUR NAME STILL ON HIS RING.\" A photo: a scruffy blue pigeon on the loft roof, looking pleased with itself.",
-        "effects": {
-         "fans": 3
+    "talk": {
+     "start": "h1",
+     "nodes": {
+      "h1": {
+       "who": "legend",
+       "say": [
+        "You ring {legend.short}. \"Is he?\" he says. \"Is he all right? What's he doing?\""
+       ],
+       "replies": [
+        {
+         "id": "chip",
+         "label": "\"He's having a chip.\"",
+         "tone": "honest",
+         "goto": "h2"
         },
+        {
+         "id": "wait",
+         "label": "\"Waiting for you, I think.\"",
+         "tone": "lie",
+         "goto": "h2"
+        },
+        {
+         "id": "left",
+         "label": "\"He turned left.\"",
+         "tone": "confident",
+         "goto": "h2",
+         "requires": [
+          "arc.release==1"
+         ]
+        }
+       ]
+      },
+      "h2": {
+       "who": "legend",
+       "say": [
+        "{if arc.bird=='shrugged'}\"I thought it was only a pigeon.\"{/if}",
+        "\"I've told everybody it was a hawk. I said he put up a fight.\" It goes quiet. \"Is he fat?\""
+       ],
+       "replies": [
+        {
+         "id": "home",
+         "label": "\"I'll bring him home.\"",
+         "tone": "kind",
+         "end": "home",
+         "cost": {
+          "weekAction": 1
+         }
+        },
+        {
+         "id": "stay",
+         "label": "\"He's massive. He likes it here.\"",
+         "tone": "honest",
+         "end": "stay"
+        },
+        {
+         "id": "hawk",
+         "label": "\"Stick with the hawk.\"",
+         "tone": "lie",
+         "end": "hawk"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "home": [
+       {
+        "text": "He's sick on your back seat at the lights. When you turn in, {legend.short}'s out on the pavement in his slippers. \"Look at the state of you,\" he says. He's talking to the pigeon.",
         "npc": [
          {
           "slot": "legend",
@@ -503,16 +658,14 @@
            3
           ],
           "who": "legend",
-          "line": "\"Your bird came last again Sunday. Still came home though. {legend.signoff}\""
+          "line": "\"He came last again Sunday. He did come back though. {legend.signoff}\""
          }
         }
-       },
+       }
+      ],
+      "stay": [
        {
-        "if": "arc.bird=='joked'",
-        "text": "\"NEW BIRD. SAME NAME. YOU MADE ME LAUGH, SO HE'S YOURS. DON'T LOSE THIS ONE.\" A photo of a young pigeon in a box. Your name on its ring.",
-        "effects": {
-         "fans": 2
-        },
+        "text": "\"Does he?\" He comes on the Tuesday, on two buses, with a bag of proper corn. The pigeon has a look at it. It goes back to the chips.",
         "npc": [
          {
           "slot": "legend",
@@ -530,13 +683,18 @@
          "end": "bird-named-for-you"
         },
         "book": "pigeon-named-for-you"
-       },
+       }
+      ],
+      "hawk": [
        {
-        "text": "\"Cleared his perch out today. A year's long enough.\" No photo.",
+        "text": "\"It was a big hawk,\" he says. He tells it in the canteen on the Friday, and he does the wings. There's a pigeon on the window sill the whole time, with a chip.",
+        "effects": {
+         "team": 2
+        },
         "npc": [
          {
           "slot": "legend",
-          "bond": -3
+          "bond": 4
          }
         ],
         "remember": [
@@ -551,73 +709,10 @@
         }
        }
       ]
-     },
-     {
-      "id": "go",
-      "label": "Drive round to see.",
-      "tone": "brave",
-      "cost": {
-       "weekAction": 1
-      },
-      "outcomes": [
-       {
-        "if": "arc.bird=='waited' || arc.bird=='joked' || arc.bird=='named'",
-        "text": "He's on the loft roof when you get there, at eighty, holding the bird. A scruffy blue pigeon with your name on the ring. \"He took the long way,\" he says. \"Like you.\"",
-        "effects": {
-         "fans": 4
-        },
-        "npc": [
-         {
-          "slot": "legend",
-          "bond": 10
-         }
-        ],
-        "remember": [
-         {
-          "slot": "legend",
-          "tag": "your-bird-came-home",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "your-bird-home"
-        },
-        "book": "pigeon-named-for-you",
-        "cutscene": "cs-doorstep"
-       },
-       {
-        "text": "There's nothing on the loft. He's cleared the perch. He makes you a tea anyway.",
-        "npc": [
-         {
-          "slot": "legend",
-          "bond": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "legend",
-          "tag": "your-bird-never-came-home",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "empty-perch"
-        },
-        "cutscene": "cs-doorstep"
-       }
-      ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "legend",
-      "pick": "legend"
-     }
-    ]
+    }
    },
-   "hint": "A season on, something lands on the loft",
-   "cutscene": "cs-sofa-text"
+   "hint": "There's a pigeon on your car"
   }
  ]
 }
