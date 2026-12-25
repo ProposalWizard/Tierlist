@@ -172,7 +172,7 @@ import { isAirKind, airWaitZ, airZOf, HEADER_Z } from "@/lib/star/airDrawings";
 import { crossDrawT, syntheticCross, headerBeat, headerLiftPx, headerBallLiftK, CROSS_TAIL_S, HEADER_RISE_S, HEAD_AT, BALL_SETTLE_S, type CrossPath } from "@/lib/star/headerBeat";
 import { airTapOn, airTapAim, airTapStrike, AIR_TAP_OPEN_S, AIR_TAP_OPEN_NO_LEAD_S, type AirKind } from "@/lib/star/airTap";
 import { airControlMode, type AirControlMode, type AirStrikeOut } from "@/lib/star/airControl";
-import { airBallAt, airCamK, airCloseFrame, airCrossClock, airPathFor, airWideFrame, mixFrame, nearEdge, LATE_SHIFT_MAX_M } from "@/lib/star/airLive";
+import { airBallAt, airCamK, airCloseFrame, airCrossClock, airPathFor, airWideFrame, crosserK, keepIn, mixFrame, nearEdge, LATE_SHIFT_MAX_M } from "@/lib/star/airLive";
 import AirControlLab, { type AirLabFrame } from "@/components/star/AirControlLab";
 import DribbleStick from "./DribbleStick";
 import { aerialMovesOn, forcedAerialMove, pickAerialMove, aerialFacing, aerialRise, aerialFollow, aerialStrikeTint, liftToMeet, AERIAL_SPECS, CONTACT_SHOW_S, type AerialMove } from "@/lib/star/aerialMoves";
@@ -6750,6 +6750,10 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     const b = L.lead.ballAt(sc.kind === "header" && airModeNow(sc) === "screen" ? crossDrawT(L.t, L.lead.durS) : L.t);
     sc.ball.x = b.x; sc.ball.y = b.y; L.z = b.z;
     viewportRef.current = L.cam.at(L.t, baseViewportRef.current);
+    if (airModeNow(sc) !== "screen" && newViewRef.current && facingRef.current === "up") {
+      const c = airCrossClock(L.lead), k = crosserK(L.t - c.t0);
+      if (k > 0) viewportRef.current = keepIn(viewportRef.current, L.lead.ballAt(c.t0), k);
+    }
     leadFigSize();
   };
   /** The lead-in's camera is not the chance's: keep the men the chance's size
