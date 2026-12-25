@@ -622,8 +622,8 @@ export class StoryPlace implements Show {
   private turnTo(id: string, other: string) {
     const b = this.bodies.get(id)!;
     if (b.seated || b.stand.seat || b.stand.off) return;
-    const to = towards(b.stand.pos, this.rootOf(other).pos, b.stand.yaw), by = turn(to - b.stand.yaw);
-    if (Math.abs(by) < 95) return;
+    const at = this.rootOf(other).pos, to = (Math.atan2(at[0] - b.stand.pos[0], at[2] - b.stand.pos[2]) * 180) / Math.PI, by = turn(to - b.stand.yaw);
+    if (Math.abs(by) < 63) return; // (as far as a head goes round)
     this.face(id, to - Math.sign(by) * 25); this.placed.set(id, this.t);
   }
   /** Which shot for this line? */
