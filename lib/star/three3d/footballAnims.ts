@@ -287,6 +287,12 @@ export async function loadAnims3d(
 }
 const mergedCache = new Map<string, { base: GLTF; extra: GLTF; out: GLTF }>();
 
+/** One more file of clips under public/star/anims3d/ (a cut scene's own performance: CutsceneScript.clipFiles), cached like the rest. */
+export async function loadClipFile(loader: Loader, name: string): Promise<GLTF> {
+  await withMeshopt(loader as never);
+  return loadGltfCached<GLTF>(loader, `/star/anims3d/${name}.glb`);
+}
+
 /** The measured moments of one clip (contact, ball spot, root motion, touches). */
 export function clipInfo(g: GLTF | null | undefined, name: string): ClipInfo | null {
   const all = (g?.scene?.userData as { clips?: Record<string, ClipInfo> } | undefined)?.clips;

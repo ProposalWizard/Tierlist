@@ -5,6 +5,10 @@
 > `CLAUDE.md` keeps only the current architecture/state; this file is the archive.
 > New session summaries should be appended here, not to `CLAUDE.md`.
 
+## 25 Dec 2026 — Live share on an iPhone: silent, then stuck
+
+Harry's share E2HGRZ (55 s, iPhone, iOS 27 shares the whole screen from Safari). The pictures of other pages did arrive; the voice never started (no first-word time on the line) because WebKit drops `speechSynthesis.speak` with no error until one call comes from a tap. The talker then waited for that voice for ever, so every later question was ignored. Now: `wakeVoice()` first thing in the Start tap; no sound in 1.5 s (3 s for an internet voice) = answer shown, "Tap to hear me", still listening (`Turn.talkLost`); on a phone a plain question needs no name (`plainQuestion`); the pill says what it can see. `state.away` records what still ran while our page was hidden (seconds awake, pictures, lines, answers): `live-watch` prints it, for the "any app" question. Reproduced on a pretend iPhone (old stuck, new fine); a real iPhone not yet.
+
 ## 25 Dec 2026 — The content hub is online (its own website, Harry branch)
 
 Harry, 24 Dec: *"something like a swipe file, it's a beginning to end thing … completely separate to the admin dashboard … its own website"*; 25 Dec: *"GO all the way through the build."* It replaces the plan to rebuild Admin → Marketing (`docs/handoffs/2026-12-10-marketing-studio-rebuild.md`, phases A to D). Phase E (a smaller admin) waits for Harry.
@@ -14,6 +18,7 @@ Harry, 24 Dec: *"something like a swipe file, it's a beginning to end thing … 
 - **How it was built:** one frame first (rules, storage, sign-in, the look), then twelve helpers side by side, each on its own part with its own copy, joined about every hour; then two helpers whose only job was to break it (posting twice, getting in) and three who worked a whole day in it as Harry, Mikey and a bot. At the end 1,830 tests pass, and posting was tried in 1,084 made-up lives (7,224 posts, with the hub switched off 9,678 times in the middle of something): none went out twice, none without a yes. Those runs found three rare faults, all fixed (a post that was stopped or changed while the platform didn't answer). Details for the next one who touches it: `hub/docs/POSTING.md` and `hub/docs/TRAPS.md`.
 - **Faults worth remembering:** the network here swaps the short-lived key Cloudflare's file upload needs, so the site's own files travel inside the server (`hub/scripts/carry.mjs`). A free Cloudflare account counts every row read: one search window cost 115,000 of the 5 million a day until it waited for the typing to stop; the hub now watches its own allowance. TikTok's public "embed" answer is the same empty one for every video, dead or alive: the hub reads the video's own page.
 - **Not proven:** real Instagram, Facebook, TikTok and X accounts, the Claude app (a real Claude Code worked), Grok, a real iPhone, a real Frame.io sign-in. No account is connected yet.
+- **Big files, on Cloudflare itself:** a 739 MB film of 7 minutes goes up in 27 s from the command line and 26 s from the site, two at once in 22 s, and it also came over from a pretend Frame.io. Its page shows the player after 0.9 s; a jump to 6:35 plays after 1.6 s.
 - The main Facebook (7.2K) is a personal profile, not a Page: no app may post there. The hub hands that post to a person.
 
 ## 25 Dec 2026 — Secret Free Roam: the football changes while your mate plays (Harry branch, not live)
@@ -23,6 +28,10 @@ For video v82. `/star-free-roam-dev` is the mate's game (3D Free Roam, no clock,
 ## 25 Dec 2026 — A career that stopped saving: half an emoji (Harry branch, not live)
 
 `[star/career] cloud save failed: Empty or invalid json`: the database refuses the whole save for one half of an emoji. `initialsOf` cut names like "Goals Ranked 🔢" in half, so every match with Football Twitter on (admins only) made a save that could never upload. The log showed far more than one week's 18: 151 failures since 31 Oct. On 24 Dec all of them were one admin, two save slots; the request log shows which upload first failed. Fixed: every upload is cleaned (`lib/star/cleanText.ts`), initials and other cuts keep whole characters. Test: `tests/star/saveCleanText.mts`. Brain: FACT-DAT-020. Once live, a stuck career uploads at its next save. Not done: the slot 1 log can name the wrong reason (the second try's error).
+
+## 25 Dec 2026 — Two daily games and the new games plan (Harry's session)
+
+Built Unsaveable (/unsaveable: rare answers on a tic-tac-toe goal) and Read the Game (/read-the-game: five real match moments, a football IQ). Both team only, both run in the browser with no server. Six research reports in docs/new-games-2026-12. The team's chat bubble hides while a round is on, because it sat on the Z key. Not checked by a person yet: sound on a phone, and whether the IQ scale fits real people. See FACT-KIB-028, 025 and 027.
 
 ## 25 Dec 2026 — Live share heard "Claude Claude Claude…"
 

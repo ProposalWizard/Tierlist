@@ -192,7 +192,8 @@ export async function buildRec(g: PlaceSpec, live: PlaceLive, o: GroundBuild): P
   if (!gold) for (let i = 0; i < 40; i++) { const e = i % 3; green.leaves(e === 0 ? -20 + r() * 40 : e === 1 ? -26 - r() * 3 : -20 + r() * 40, e === 0 ? -1 - r() * 5.6 : e === 1 ? 4 + r() * 40 : LONG + 1 + r() * 5, 0.5 + r() * 0.4, r() * 6, 0.014 + r() * 0.004); }
 
   // ── the people who turned up ──
-  const crowd = keep(crowdMesh(T, kit, recCrowd(), low)); add(crowd.mesh);
+  // two lots, one at each end: only the lot in the picture is drawn. (They stand 30 m off: seven sides are plenty.)
+  const crowds = [recCrowd().filter((f) => f.z < LONG / 2), recCrowd().filter((f) => f.z >= LONG / 2)].map((l) => { const c = keep(crowdMesh(T, kit, l, true)); add(c.mesh); return c; });
   for (const f of recCrowd()) marks.floor("blob", f.x, f.z, 0.95, 0.8, "#14110d", 0.55);
   // ── and a dog that is nobody's ──
   const dog = keep(new Limbs(T, kit, mongrel(T), 1, ["#ffffff"], { lean: 0, bob: 0.02 })); add(dog.mesh);
@@ -217,7 +218,7 @@ export async function buildRec(g: PlaceSpec, live: PlaceLive, o: GroundBuild): P
   // ── as it goes ──
   let t = 0, cheer = 0, end: PlaceLive["end"] | null = null, shotT = 0;
   const turn = () => {
-    end = live.end; const far = end === "hedge";
+    end = live.end; const far = end === "hedge"; crowds[0].mesh.visible = !far; crowds[1].mesh.visible = far;
     group.rotation.y = far ? Math.PI : 0; group.position.z = far ? LONG : 0; group.updateMatrixWorld(true);
     ground.u.uRect.value.set(...(far ? [-RECT[0], LONG - RECT[1], -1 / RECT[2], -1 / RECT[3]] as const : [RECT[0], RECT[1], 1 / RECT[2], 1 / RECT[3]] as const));
     ground.u.tE.value = envs[end];
@@ -232,7 +233,7 @@ export async function buildRec(g: PlaceSpec, live: PlaceLive, o: GroundBuild): P
     update(dt, ball) {
       t += dt; cheer = Math.max(0, cheer - dt * 0.24);
       if (live.end !== end) { turn(); pet.home(); }
-      ground.u.uT.value = t; sky.update(t); rain?.update(t); crowd.update(t, cheer);
+      ground.u.uT.value = t; sky.update(t); rain?.update(t); crowds[end === "hedge" ? 1 : 0].update(t, cheer);
       const flip = end === "hedge", b = ball ? { x: flip ? -ball.x : ball.x, z: flip ? LONG - ball.y : ball.y, h: ball.z } : null;
       dog.set(0, pet.step(dt, t, flip, b), 0.86);
     },

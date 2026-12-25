@@ -60,6 +60,8 @@ export const SFX_CATALOG: SfxCatalogEntry[] = [
   // The cut scenes' own sounds (lib/star/cutscene/sounds.ts, made by scripts/sfx/cutscene_cues.py). The kick, net and crowd cues use the match's sounds above.
   { name: "cut-pen-scratch", label: "Cut scene: the pen on the contract", group: "Cut-scene music", wired: true, where: "When you sign in the contract-signing cut scene." },
   { name: "cut-camera-shutters", label: "Cut scene: the press cameras", group: "Cut-scene music", wired: true, where: "When the cameras go off in the press and trophy cut scenes." },
+  { name: "cut-turf-slide", label: "Goal celebration: the knee slide on wet grass", group: "Cut-scene music", wired: true, where: "In a goal celebration, as the knees hit the grass (on the celebrations test page for now)." },
+  { name: "cut-turf-land", label: "Goal celebration: both boots landing", group: "Cut-scene music", wired: true, where: "In a goal celebration, as a jump lands (on the celebrations test page for now)." },
   // The spoken lines (scripts/cutscene/voice.py, the offline Kokoro voice; lib/star/cutscene/voiceLines.ts)
   { name: "cut-mentor-line", label: "Cut scene: The Icon's word", group: "Cut-scene music", wired: true, where: "The Icon's one line on the training ground (the mentor cut scene)." },
   { name: "cut-press-question", label: "Cut scene: the reporter's question", group: "Cut-scene music", wired: true, where: "The reporter's question in the press-conference cut scene." },

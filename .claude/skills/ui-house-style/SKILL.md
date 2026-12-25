@@ -49,6 +49,29 @@ Newest first. Each is something that was actually said.
 - (inferred, from the pictures) On a wide screen the words keep to the bottom left corner: at 844x390 the first
   version covered the players.
 
+### 25 Dec 2026 — game thumbnails: Roblox energy, our style (Harry)
+- **"Create amazing thumbnails for all current games on there other than golden ball, think roblox developer thumbnails
+  but our style."** One huge hero in a big moment, wide lens, strong depth, rich light, readable at 110 px; realistic
+  football 3D, never flat icons. Each game its own colour and shape. Files: `public/home/thumbs/`, made by `tools/thumbnails/`.
+- **"Put the 3 new games on the site."** Team-only games show as a "Team only" row under the public tiles
+  (`components/home/TeamGames.tsx`), seen by the team and testers only, until he opens one to everyone.
+
+### 25 Dec 2026 — THE look for the new site games: Unsaveable's night match (Harry)
+- **"Unsaveable looks realllllyyyy cool."** Said of the redesign the same day the first look was thrown out. This is the
+  bar for every new Knowitball game: a real place rendered in 3D (a floodlit goal, a real net, a real keeper), a TV
+  score strip with slanted ends, one lime colour for the main button and your score, very few words, big plain type
+  (Sofia Sans Extra Condensed for names and labels, Archivo Expanded for numbers and buttons).
+- (measured) Pictures: 0.4 MB for the whole game, 11 files. All 512 label sizes (256 labels, top and side) fit at five
+  phone sizes: words are sized by the real width of their letters (`lib/unsaveable/fit.ts`), never by letter count.
+- Built from: `components/unsaveable/`, render sources `tools/unsaveable/look/`. The daily football IQ game uses the same look.
+
+### 25 Dec 2026 — Onion Bag's first look: thrown out (Harry)
+- **"Hate the look completely redesign it."** Said of the first Onion Bag pictures: a cartoon greengrocer's stall,
+  vegetable keepers with faces, an onion for a ball, paper price labels, a striped awning, a wooden counter, thick
+  black outlines. All of it goes; the rules and the players stay.
+- (inferred) No mascots and no joke theme for a Knowitball game. Start from real football (a goal, a net, floodlights,
+  TV graphics). For a new game, show two or three looks of the same screen BEFORE building one all the way.
+
 ### 25 Dec 2026 — Live share sits on the Admin home (Harry)
 - **"put LiveShare onto the main admin section without having to go back in there myself."** The Live share
   panel is the first thing on the Admin home (components/admin/live/LiveSharePanel.tsx): one line of words,

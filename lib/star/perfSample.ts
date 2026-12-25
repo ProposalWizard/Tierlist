@@ -46,7 +46,7 @@ export function perfRecordingWanted(g: RecordGate): RecordReason {
 // ── where the player is ────────────────────────────────────────────────────────
 
 /** The 3D places Harry named, plus "match" (the 2D match) and "match3d" (the match drawn in 3D). */
-export type PerfPlace = "garden" | "house" | "shop" | "casino" | "phone" | "match" | "match3d" | "training" | "gym" | "world" | "drive" | "compound" | "cutscene" | "other3d";
+export type PerfPlace = "garden" | "house" | "shop" | "casino" | "phone" | "match" | "match3d" | "training" | "gym" | "world" | "drive" | "compound" | "cutscene" | "story" | "talk" | "other3d";
 
 /** The career's screen (the star-dev phase) as a 3D place, or null for a flat screen. */
 export function placeOfPhase(phase: string | null | undefined): PerfPlace | null {
@@ -73,6 +73,7 @@ export function placeOfPath(path: string, search = ""): PerfPlace | null {
   if (path.startsWith("/star-shop3d-dev")) return "shop";
   if (path.startsWith("/star-training3d-dev")) return "training";
   if (path.startsWith("/star-phone3d-dev")) return "phone";
+  if (path.startsWith("/star-live-chances-dev")) return "match";
   if (path.startsWith("/star-scene-editor-dev") || path.startsWith("/star-3d-area-dev")) return "cutscene";
   if (path.startsWith("/star-3d-bench-dev") || path.startsWith("/star-3d-dev")) return "other3d";
   return null;
@@ -87,18 +88,29 @@ export interface WhereFacts {
   phoneUp?: boolean;
   /** A 3D frame was drawn in the last 4 s. */
   drawing3d?: boolean;
+  /** What is over the page: a scene of story mode, a match inside it, or a face to face talk (sceneNow). */
+  scene?: SceneNow | null;
+}
+
+/** Story mode and the talk screen sit over a page without changing its phase, so they say so themselves. */
+export interface SceneNow {
+  k: "story" | "story-match" | "talk";
+  /** The story's scene or match ("rec-half", "firsthalf"): our own names, never a player's words. */
+  id: string;
 }
 
 /** The one place a sample is filed under. The phone wins (it sits over the house); a match drawn in 3D is "match3d". */
 export function placeOf(w: WhereFacts): PerfPlace | null {
   if (w.phoneUp) return "phone";
+  if (w.scene) return w.scene.k === "story-match" ? (w.drawing3d ? "match3d" : "match") : w.scene.k;
   const p = w.phase ? placeOfPhase(w.phase) : placeOfPath(w.path, w.search);
   if (p === "match" && w.drawing3d) return "match3d";
   return p;
 }
 
 /** The screen name a sample is filed under: the career's phase when the page has one, else the page itself. */
-export function screenOf(path: string, phase?: string | null): string {
+export function screenOf(path: string, phase?: string | null, scene?: SceneNow | null): string {
+  if (scene) return (scene.id ? `${scene.k}:${scene.id}` : scene.k).slice(0, 40);
   if (phase) return phase.slice(0, 40);
   return (path || "/").slice(0, 60);
 }
@@ -234,7 +246,7 @@ export function buildSample(i: SampleInput): PerfRow {
     reason: i.reason,
     sampled_at: new Date(i.at).toISOString(),
     page: cut(i.where.path || "/", 60)!,
-    screen: screenOf(i.where.path, i.where.phase),
+    screen: screenOf(i.where.path, i.where.phase, i.where.scene),
     nav: cut(i.nav ?? null, 20),
     place: placeOf({ ...i.where, drawing3d: three }),
     loading: cut(i.loading ?? null, 40),

@@ -54,7 +54,7 @@ export function buildPicture(served: Scenario, plan: MomentPlan): Scenario {
     runner: mates[0] ?? null, secondaryRunners: mates.slice(1),
     passTarget: mates[0] && s.passTarget ? { ...mates[0].pos } : null,
     follower: { ...s.follower, ...PARKED, active: false, shot: false },
-    keeper: { ...k, x: kp[0], y: kp[1], startX: kp[0], targetX: kp[0] },
+    keeper: { ...k, x: kp[0], y: kp[1], startX: kp[0], targetX: kp[0], ...(plan.rooted ? { done: true } : {}) },
     receiver, chainDepth: NO_CHAIN,
   };
 }
