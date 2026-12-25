@@ -421,8 +421,8 @@
      ]
     },
     "setup": [
-     "\"sorry\" says {kid.short}. \"its my mum\" Then: \"she wants to know what week youre going\" Then: \"shes got to book the minibus\"",
-     "{if mem(kid,'told-my-mum-i-was-good')}\"she still goes on about it\" he puts. \"when you said i was good\"{/if}",
+     "\"sorry\" \"its my mum\" \"she wants to know what week youre going\" \"shes got to book the minibus\"",
+     "{if mem(kid,'told-my-mum-i-was-good')}\"she still goes on about when you said i was good\"{/if}",
      "{if arc.path=='yes'}\"theres 14 of them\"{/if}{if !arc.path=='yes'}\"i told her its not like that\"{/if}",
      "{if book('my-number-on-the-lad')}\"she says havent you already given it to someone\"{/if}"
     ],
@@ -857,10 +857,10 @@
     },
     "setup": [
      "You've gone. You've got a new club, and a new peg. There's a text from {kid.short}.",
-     "{if arc.told==1}It's a photo of the back of him. He's got your number on. \"its on\" he's put. Then: \"did it itch when you had it\"{/if}",
-     "{if arc.path=='yes' && arc.told==0}\"some keepers nephew has got it\" he's put. Then: \"he tucks it in\"{/if}",
-     "{if arc.path=='earn'}\"you said ask when youve gone\" he's put. Then: \"youve gone\" Then: \"so\"{/if}",
-     "{if arc.path=='no'}\"you said you werent going anywhere\" he's put.{/if}"
+     "{if arc.told==1}It's a photo of the back of him. He's got your number on. \"its on\" \"did it itch when you had it\"{/if}",
+     "{if arc.path=='yes' && arc.told==0}\"some keepers nephew has got it\" \"he tucks it in\"{/if}",
+     "{if arc.path=='earn'}\"you said ask when youve gone\" \"youve gone\" Then: \"so\"{/if}",
+     "{if arc.path=='no'}\"you said you werent going anywhere\"{/if}"
     ],
     "choices": [
      {

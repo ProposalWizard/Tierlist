@@ -480,7 +480,7 @@
      ]
     },
     "setup": [
-     "{if arc.path=='open'}{broadsheet.short}'s piece about you has won a prize. There's a dinner, and he's got a table. \"bring your dad\" he puts.{/if}",
+     "{if arc.path=='open'}{broadsheet.short}'s piece about you has won a prize. There's a dinner, and he's got a table. \"bring your dad\"{/if}",
      "{if arc.path=='usual'}{broadsheet.short}'s done six thousand words on one of the other lads. It's going round the dressing room. There's a bit about his nan.{/if}"
     ],
     "choices": [
