@@ -48,10 +48,20 @@
 .up > div:not([class]) { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; font-size: 14px; }
 .up button { flex: none; }
 .up > div:last-child:not([class]) { align-items: center; margin: -4px 0; }
+.up > div:first-child > span { flex: none; }
+.up > div:last-child:not([class]) > button:last-child { margin-right: -11px; }
 .sum { display: flex; align-items: center; justify-content: space-between; min-height: 32px; }
 .sum svg { width: 18px; height: 18px; }
 .up b { font-weight: 600; }
 @media (max-width: 860px) { .tray { right: 16px; bottom: calc(var(--foot) + 10px); } }
+/* On a computer they sit in the free part of the menu, where they never cover what you are working on. */
+@media (min-width: 861px) {
+  .app:not(.folded) > .tray { left: 8px; right: auto; bottom: 116px; width: calc(var(--side) - 16px); max-height: max(130px, calc(100dvh - 478px)); padding: 11px; border: 0; box-shadow: none; }
+  .app:not(.folded) > .tray .up > div:last-child:not([class]) { flex-wrap: wrap; margin: 0; gap: 0 10px; }
+  .app:not(.folded) > .tray .up > div:global(.row) { gap: 4px 0; }
+  .app:not(.folded) > .tray .up > div:global(.row) button { padding-inline: 8px; }
+  :global(body):has(:global([data-low])) .folded > .tray { bottom: 186px; }
+}
 
 /* finding things */
 .found { display: grid; gap: 2px; }
