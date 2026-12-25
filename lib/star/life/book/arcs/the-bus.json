@@ -2,7 +2,7 @@
  "id": "arc-the-bus",
  "title": "The bus",
  "owner": "chairman",
- "summary": "In July the chairman shows you a brochure: he's booked an open-top bus for May, for when the club goes up. A whole promotion push with a bus in the diary, a deposit he can't get back, and a town waiting to see if he was right.",
+ "summary": "The chairman has booked an open-top bus for the second Sunday in May, for when you go up. It's non-refundable. It says HAPPY 40TH SANDRA down the side. The juniors want to know if it's got a toilet, and a hen do wants it if you don't.",
  "size": "medium",
  "about": {
   "who": [
@@ -46,42 +46,48 @@
  "vars": {
   "said": "none",
   "kids": "none",
-  "keep": "none"
+  "keep": "none",
+  "top": 0
  },
  "clocks": [],
  "ends": [
   {
    "id": "on-the-bus",
-   "title": "On the bus",
-   "text": "You went up, and the chairman's bus went round the town with you on the front of it. He's told everyone he knew in July."
+   "title": "Happy birthday, Sandra",
+   "text": "You went up. The bus went round the town with half a SANDRA on the side, and people wished you happy birthday for four miles."
   },
   {
    "id": "the-play-offs",
-   "title": "Bus on standby",
-   "text": "The play-offs. The bus is parked behind the stand with its engine off, waiting, and so is the town."
+   "title": "Another fortnight",
+   "text": "{if !arc.keep=='no'}The bus is still behind the stand. He's paid for another fortnight and he's told four people it's a secret.{/if}{if arc.keep=='no'}He's asked the hens what time they'll be finished with it.{/if}"
   },
   {
    "id": "the-kids-trip",
-   "title": "The kids' trip",
-   "text": "No promotion. The chairman gave the bus to the junior section, and forty kids went to the seaside on it, singing your name."
+   "title": "It's got a toilet",
+   "text": "Forty juniors went to the seaside on the promotion bus. They sang all the way there. They were sick all the way back."
   },
   {
    "id": "the-deposit",
-   "title": "The deposit",
-   "text": "No promotion, and the chairman lost his deposit. He keeps the brochure in his desk drawer, for next year."
+   "title": "Paid for",
+   "text": "{if arc.top==1}You had your chips on the top deck, in the car park. He rang the bell when it was time to go.{/if}{if arc.top==0 && !arc.keep=='no'}He ate both lots of chips.{/if}{if arc.keep=='no'}He's kept the photo of the hens.{/if}"
+  },
+  {
+   "id": "roof-down",
+   "title": "Three miles an hour",
+   "text": "You went up, and the hens had the bus. You went round the town sat up on the back of the chairman's car with the hazards on."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "bus-1-brochure",
-   "title": "The brochure",
+   "title": "Non-refundable",
    "stage": "3d",
-   "hint": "The chairman has a brochure",
+   "hint": "The chairman's in the car park with a brochure",
    "n": 1,
    "event": {
     "id": "arc-bus-1-brochure",
-    "title": "The brochure",
+    "title": "Non-refundable",
     "category": "story",
     "place": "compound:car-park",
     "size": "medium",
@@ -95,7 +101,7 @@
      ]
     },
     "setup": [
-     "Pre-season. The chairman catches you in the car park with a glossy brochure. On the front: an open-top bus, gold ribbons on it."
+     "The chairman's in the car park with a brochure. There's an open-top bus on the front of it with gold ribbon on."
     ],
     "talk": {
      "start": "c1",
@@ -103,25 +109,26 @@
       "c1": {
        "who": "chairman",
        "say": [
-        "\"Booked it. Second Sunday in May. For when we go up. Deposit's paid, so no pressure.\" He winks. It is a lot of pressure."
+        "\"Between us,\" he says. There's a van driver listening. \"I've gone and booked it. Second Sunday in May.\"",
+        "He finds a photo of it on his phone, the actual one. It says HAPPY 40TH SANDRA down the side. \"No, look, that comes off.\""
        ],
        "replies": [
         {
          "id": "jinx",
-         "label": "\"Cancel it. You'll jinx us.\"",
+         "label": "\"You'll jinx us.\"",
          "tone": "calm",
          "end": "jinx"
         },
         {
          "id": "front",
-         "label": "\"Put me on the front of it.\"",
+         "label": "\"I'm having the front.\"",
          "tone": "confident",
          "end": "front"
         },
         {
          "id": "laugh",
-         "label": "Laugh, and give him the brochure back.",
-         "tone": "humble",
+         "label": "\"Who's Sandra?\"",
+         "tone": "calm",
          "end": "laugh"
         }
        ]
@@ -130,7 +137,7 @@
      "ends": {
       "jinx": [
        {
-        "text": "\"Can't. Non-refundable.\" He tucks it under his arm like a newspaper.",
+        "text": "\"Can't be jinxed. It's non-refundable.\" The gaffer's car turns in, and the brochure goes up inside his coat.",
         "npc": [
          {
           "slot": "chairman",
@@ -142,13 +149,12 @@
          "set": {
           "said": "jinx"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ],
       "front": [
        {
-        "text": "He shakes your hand on it, there in the car park. \"Front seat. Top deck.\"",
+        "text": "\"Top deck, front left.\" He writes your name on the brochure, on the seat, in biro. It isn't quite your name.",
         "effects": {
          "boss": 2
         },
@@ -169,7 +175,7 @@
       ],
       "laugh": [
        {
-        "text": "He laughs too. Then he says, \"I'm serious,\" and he is.",
+        "text": "\"Dunno. It comes off, though, Sandra.\" He has a go at the photo with his thumb.",
         "npc": [
          {
           "slot": "chairman",
@@ -205,9 +211,9 @@
   },
   {
    "id": "bus-2-deposit",
-   "title": "The deposit",
+   "title": "What does it mean, though",
    "stage": "3d",
-   "hint": "The chairman's nerves",
+   "hint": "The chairman's on the phone at reception",
    "n": 2,
    "after": {
     "beat": "bus-1-brochure",
@@ -222,7 +228,7 @@
    ],
    "event": {
     "id": "arc-bus-2-deposit",
-    "title": "The deposit",
+    "title": "What does it mean, though",
     "category": "story",
     "place": "compound:reception",
     "size": "medium",
@@ -236,19 +242,19 @@
      ]
     },
     "setup": [
-     "Autumn. You're {season.position}.",
-     "{if inPromotion}The chairman has the brochure out on the reception desk, showing the cleaners.{/if}",
-     "{if inPlayOffs}The brochure is in his pocket. You can see the corner of it.{/if}",
-     "{if gapPlayoffs>=1}{season.gapPlayoffs} points off the play-offs. He's on the phone, asking about the deposit, quietly.{/if}"
+     "The chairman's on the phone at reception with his back to everybody. You're {season.position}.",
+     "{if inPromotion}\"No, no, I'm keeping it,\" he's saying. \"I might want two, to be honest.\"{/if}{if inPlayOffs}\"Look, say it was a fortnight later,\" he's saying. \"Just say.\"{/if}",
+     "{if !inPromotion && !inPlayOffs}\"I'm just asking,\" he's saying. \"I'm just asking what non-refundable means, basically.\"{/if}",
+     "He puts his hand over it. \"Bus people. What do I tell 'em?\""
     ],
     "choices": [
      {
       "id": "calm",
-      "label": "\"Long way to go. Leave it booked.\"",
+      "label": "\"Keep it.\"",
       "tone": "calm",
       "outcomes": [
        {
-        "text": "He nods, a lot. \"Long way to go,\" he tells the cleaners.",
+        "text": "\"Yeah, he says keep it,\" he tells the phone. He tells them who you are, as well. He gets it nearly right.",
         "npc": [
          {
           "slot": "chairman",
@@ -265,11 +271,11 @@
      },
      {
       "id": "cancel",
-      "label": "\"Ring them back. Get your money.\"",
+      "label": "\"See if you can get your money back.\"",
       "tone": "honest",
       "outcomes": [
        {
-        "text": "He holds the phone to his chest. \"You think?\" Then he hangs up without asking.",
+        "text": "He listens. He nods all the way through. \"No, yeah, we're keeping it,\" he tells the phone.",
         "npc": [
          {
           "slot": "chairman",
@@ -305,9 +311,9 @@
   },
   {
    "id": "bus-3-kids",
-   "title": "The kids",
+   "title": "Has it got a toilet",
    "stage": "3d",
-   "hint": "A question from the kids",
+   "hint": "{kidfan.short} has got some questions about the bus",
    "n": 3,
    "after": {
     "beat": "bus-1-brochure",
@@ -322,7 +328,7 @@
    ],
    "event": {
     "id": "arc-bus-3-kids",
-    "title": "The kids",
+    "title": "Has it got a toilet",
     "category": "story",
     "place": "stadium:tunnel",
     "size": "medium",
@@ -336,18 +342,19 @@
      ]
     },
     "setup": [
-     "Christmas. At the tunnel, {kidfan.name} has a card she has made for you. Inside, in felt tip: CAN THE JUNIORS GO ON THE BUS. A drawing of a bus with forty faces."
+     "{kidfan.name} is at the front of the mascots, holding a list. \"Has it got a toilet?\" The bus. \"There's forty of us in the juniors, right, and the under-sevens can't hold it.\""
     ],
     "choices": [
      {
       "id": "yes",
-      "label": "Tell her the juniors get the top deck.",
+      "label": "\"Come on, then. All of you.\"",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "She runs back to her dad shouting it. The chairman hears from three people by half-time.",
+        "text": "\"What, ALL of us?\" She's gone. \"HE SAYS ALL OF US!\" The chairman's stood right there, with some people in nice coats.",
         "effects": {
-         "fans": 3
+         "fans": 3,
+         "boss": -1
         },
         "npc": [
          {
@@ -356,7 +363,7 @@
          },
          {
           "slot": "chairman",
-          "bond": -1
+          "bond": -2
          }
         ],
         "remember": [
@@ -377,11 +384,11 @@
      },
      {
       "id": "honest",
-      "label": "\"Depends on us going up. Keep shouting.\"",
+      "label": "\"We've got to go up first.\"",
       "tone": "honest",
       "outcomes": [
        {
-        "text": "She takes it very seriously. She shouts all game.",
+        "text": "She goes down the list with her finger, and then back up it. \"I haven't got one for that,\" she says.",
         "effects": {
          "fans": 1
         },
@@ -421,9 +428,9 @@
   },
   {
    "id": "bus-4-runin",
-   "title": "Keep the bus?",
+   "title": "They want to know by three",
    "stage": "3d",
-   "hint": "The run-in",
+   "hint": "The chairman's got somebody on hold",
    "n": 4,
    "after": {
     "beat": "bus-1-brochure",
@@ -439,7 +446,7 @@
    ],
    "event": {
     "id": "arc-bus-4-runin",
-    "title": "Keep the bus?",
+    "title": "They want to know by three",
     "category": "story",
     "place": "club:office",
     "size": "medium",
@@ -453,8 +460,7 @@
      ]
     },
     "setup": [
-     "{season.gamesLeft} to go. You're {season.position}, {season.gapTop} off the top.",
-     "{if gapPlayoffs>=1}And {season.gapPlayoffs} off the play-offs.{/if} The chairman has the bus company's number on a sticky note on his screen."
+     "{season.gamesLeft} to go. You're {season.position}. The chairman's got the bus people on hold, on speaker. It's pan pipes."
     ],
     "talk": {
      "start": "c1",
@@ -462,24 +468,24 @@
       "c1": {
        "who": "chairman",
        "say": [
-        "\"Tell me straight, son. Do I keep the bus?\""
+        "\"Shut the door.\" It's shut. \"Right. They want to know by three. There's a hen do wants it.\" The clock over his head says ten to."
        ],
        "replies": [
         {
          "id": "keep",
-         "label": "\"Keep it. We're going up.\"",
+         "label": "\"Keep it.\"",
          "tone": "confident",
          "end": "keep"
         },
         {
          "id": "kids",
-         "label": "\"Keep it either way. Give it to the kids if we don't.\"",
+         "label": "\"Give it the juniors, whatever happens.\"",
          "tone": "kind",
          "end": "kids"
         },
         {
          "id": "bin",
-         "label": "\"Cancel it. Get your money back and spend it on a left-back.\"",
+         "label": "\"Give it to the hens.\"",
          "tone": "cold",
          "end": "bin"
         }
@@ -489,7 +495,7 @@
      "ends": {
       "keep": [
        {
-        "text": "He peels the sticky note off and puts it in the bin. \"Going up.\"",
+        "text": "\"Yeah. Tell the hens no,\" he says. He puts the phone down and has two biscuits, one after the other.",
         "effects": {
          "boss": 2,
          "team": 2
@@ -504,13 +510,12 @@
          "set": {
           "keep": "yes"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "kids": [
        {
-        "text": "He thinks about it for a long time, then writes JUNIORS on the sticky note.",
+        "text": "\"Whatever happens?\" He turns his pen over a few times. Then he picks the phone up. \"How many under-sevens can you get on a deck?\"",
         "effects": {
          "fans": 2
         },
@@ -529,13 +534,12 @@
          "set": {
           "keep": "kids"
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ],
       "bin": [
        {
-        "text": "He rings them while you're still in the room. The deposit's gone either way. He signs a left-back on a free.",
+        "text": "He tells them. He puts the phone down. \"They're very pleased,\" he says. \"The hens.\" He looks at the brochure and then puts it in with the post.",
         "effects": {
          "boss": -2
         },
@@ -550,8 +554,7 @@
          "set": {
           "keep": "no"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ]
      }
@@ -576,9 +579,9 @@
   },
   {
    "id": "bus-5-last",
-   "title": "The last day",
+   "title": "Don't look at it",
    "stage": "3d",
-   "hint": "The last day",
+   "hint": "The last day. Nobody's mentioning the bus",
    "n": 5,
    "after": {
     "beat": "bus-1-brochure",
@@ -594,7 +597,7 @@
    "cutscene": "cs-tunnel",
    "event": {
     "id": "arc-bus-5-last",
-    "title": "The last day",
+    "title": "Don't look at it",
     "category": "story",
     "place": "stadium:tunnel",
     "size": "small",
@@ -608,16 +611,18 @@
      ]
     },
     "setup": [
-     "The last day. You're {season.position}. {coach.short} reads the table out in the tunnel like the shipping forecast."
+     "The last day. You're {season.position}.",
+     "{if !arc.keep=='no'}The bus is behind the main stand with a sheet over it. You can still read SANDRA.{/if}{if arc.keep=='no'}There's a gap behind the main stand with cones round it, and no bus in it.{/if}",
+     "\"Right. Nobody's mentioning the bus,\" says {coach.short}, down the tunnel. Nobody was."
     ],
     "choices": [
      {
       "id": "go",
-      "label": "\"Let's go and get on the bus.\"",
+      "label": "\"What bus?\"",
       "tone": "confident",
       "outcomes": [
        {
-        "text": "The lads shout it back down the tunnel. You go out with your ears ringing.",
+        "text": "\"Fair play.\" Somewhere near the back, somebody goes \"Beep beep.\"",
         "effects": {
          "team": 2
         },
@@ -632,11 +637,11 @@
      },
      {
       "id": "game",
-      "label": "\"One game. Forget the bus.\"",
+      "label": "Jump up and down a bit.",
       "tone": "calm",
       "outcomes": [
        {
-        "text": "{coach.short} nods. \"One game.\"",
+        "text": "{coach.short} jumps up and down a bit next to you, in his big coat. It doesn't help either of you.",
         "npc": [
          {
           "slot": "coach",
@@ -667,9 +672,9 @@
   },
   {
    "id": "bus-6-may",
-   "title": "May",
+   "title": "The second Sunday in May",
    "stage": "3d",
-   "hint": "The bus, or not",
+   "hint": "The league's done. Somebody has to talk to the chairman",
    "n": 6,
    "after": {
     "beat": "bus-1-brochure",
@@ -680,7 +685,7 @@
    },
    "event": {
     "id": "arc-bus-6-may",
-    "title": "May",
+    "title": "The second Sunday in May",
     "category": "story",
     "place": "compound:car-park",
     "size": "medium",
@@ -694,17 +699,44 @@
      ]
     },
     "setup": [
-     "The league is done. You finished {season.position}."
+     "The league's done. You finished {season.position}."
     ],
     "choices": [
      {
       "id": "look",
-      "label": "Go and see the chairman.",
+      "label": "Go and find the chairman.",
       "tone": "calm",
       "outcomes": [
        {
+        "if": "inPromotion && arc.keep=='no'",
+        "text": "You're up, and there's no bus. The hens have got it. The chairman's outside the ground in his own car, with the roof down and the hazards on. \"Get in,\" he says.",
+        "effects": {
+         "fans": 8,
+         "boss": 4,
+         "fame": 3
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "chairman",
+          "tag": "went-round-in-my-car",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "roof-down"
+        },
+        "cutscene": "cs-car-park"
+       },
+       {
         "if": "inPromotion",
-        "text": "Promoted. The bus is outside the ground with its ribbons on. {if arc.said=='front'}He points at the front seat, top deck.{/if}",
+        "text": "You're up. The bus comes round the corner with its ribbons on. They've got most of SANDRA off.{if arc.kids=='yes' || arc.keep=='kids'} There's a six-year-old in your seat.{/if} All the way round the town, people shout \"Happy birthday!\"",
         "effects": {
          "fans": 8,
          "boss": 4,
@@ -725,19 +757,14 @@
          }
         ],
         "arc": {
-         "end": "on-the-bus",
-         "next": "bus-7-july",
-         "afterWeeks": [
-          5,
-          8
-         ]
+         "end": "on-the-bus"
         },
         "book": "on-the-chairmans-bus",
         "cutscene": "cs-trophy-parade"
        },
        {
         "if": "inPlayOffs",
-        "text": "The play-offs. The bus is parked behind the stand with a sheet over it. The chairman pats it as you go past.",
+        "text": "The play-offs. {if !arc.keep=='no'}The chairman's on the bus, under the sheet, on the phone. \"Look, I'll pay for the fortnight,\" he's saying.{/if}{if arc.keep=='no'}The chairman's on the phone. \"What if the hens finish early?\"{/if}",
         "effects": {
          "team": 3
         },
@@ -748,18 +775,13 @@
          }
         ],
         "arc": {
-         "end": "the-play-offs",
-         "next": "bus-7-july",
-         "afterWeeks": [
-          5,
-          8
-         ]
+         "end": "the-play-offs"
         },
         "cutscene": "cs-car-park"
        },
        {
-        "if": "arc.keep=='kids' || arc.kids=='yes'",
-        "text": "No promotion. The bus is outside the ground anyway, full of juniors in paper crowns. {kidfan.short} is at the front.",
+        "if": "arc.keep=='kids' || arc.kids=='yes' && !arc.keep=='no'",
+        "text": "You haven't gone up. The bus has gone, though, to the seaside, with forty juniors on it and {kidfan.short} at the front with the microphone. You can hear it from the ring road.",
         "effects": {
          "fans": 6
         },
@@ -782,18 +804,14 @@
          }
         ],
         "arc": {
-         "end": "the-kids-trip",
-         "next": "bus-7-july",
-         "afterWeeks": [
-          5,
-          8
-         ]
+         "end": "the-kids-trip"
         },
         "book": "the-juniors-bus",
         "cutscene": "cs-trophy-parade"
        },
        {
-        "text": "No promotion. The chairman has the brochure on his desk. \"Lost the deposit. Worth it.\" It wasn't.",
+        "if": "arc.keep=='no'",
+        "text": "You haven't gone up. \"Good job we got rid of the bus,\" you say. He shows you a photo they've sent him. Nine women in sashes. \"They had a lovely day, to be fair,\" he says.",
         "effects": {
          "boss": -2
         },
@@ -812,25 +830,71 @@
          }
         ],
         "arc": {
-         "end": "the-deposit",
-         "next": "bus-7-july",
-         "afterWeeks": [
-          5,
-          8
-         ]
+         "end": "the-deposit"
+        }
+       },
+       {
+        "text": "You haven't gone up. The bus is in the car park, and the chairman's on the top deck in his good coat, on his own. \"Come on up,\" he shouts. \"It's paid for.\" He's got two lots of chips.",
+        "effects": {
+         "boss": 2,
+         "fans": -1
         },
-        "cutscene": "cs-drive-past"
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "chairman",
+          "tag": "lost-the-bus-deposit",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "the-deposit",
+         "set": {
+          "top": 1
+         }
+        }
        }
       ]
      },
      {
       "id": "away",
-      "label": "Go home. You'll hear soon enough.",
-      "tone": "humble",
+      "label": "Go home.",
+      "tone": "cold",
       "outcomes": [
        {
+        "if": "inPromotion && arc.keep=='no'",
+        "text": "You're up, and there's no bus. The hens have got it. You're at the lights when the chairman pulls up next to you with his roof down. \"Get in,\" he says. \"Leave it there. Get in.\"",
+        "effects": {
+         "fans": 6,
+         "boss": 3
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "chairman",
+          "tag": "went-round-in-my-car",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "roof-down"
+        },
+        "cutscene": "cs-drive-past"
+       },
+       {
         "if": "inPromotion",
-        "text": "Promoted. The chairman rings while you're at the lights: \"Where are you? The bus is here!\" You turn round.",
+        "text": "You're up. You're at the lights when a bus pulls up next to you with ribbons on, and half a SANDRA. \"GET ON,\" says the chairman. He's got the microphone.",
         "effects": {
          "fans": 6,
          "boss": 3
@@ -850,18 +914,13 @@
          }
         ],
         "arc": {
-         "end": "on-the-bus",
-         "next": "bus-7-july",
-         "afterWeeks": [
-          5,
-          8
-         ]
+         "end": "on-the-bus"
         },
-        "cutscene": "cs-drive-call"
+        "cutscene": "cs-drive-past"
        },
        {
         "if": "inPlayOffs",
-        "text": "The play-offs. He texts you a photo of the bus with a sheet over it. \"Waiting.\"",
+        "text": "The play-offs. The chairman texts you. \"Between us have asked bus people for another fortnight\" Then: \"Sorry wrong person\"",
         "effects": {
          "team": 2
         },
@@ -872,18 +931,13 @@
          }
         ],
         "arc": {
-         "end": "the-play-offs",
-         "next": "bus-7-july",
-         "afterWeeks": [
-          5,
-          8
-         ]
+         "end": "the-play-offs"
         },
         "cutscene": "cs-sofa-text"
        },
        {
-        "if": "arc.keep=='kids' || arc.kids=='yes'",
-        "text": "No promotion. You find out from the local paper that the juniors took the bus to the seaside.",
+        "if": "arc.keep=='kids' || arc.kids=='yes' && !arc.keep=='no'",
+        "text": "You haven't gone up. On the ring road an open-top bus comes the other way with forty juniors on it. They all wave. {kidfan.short}'s got the microphone. You can hear your name as it goes past.",
         "effects": {
          "fans": 3
         },
@@ -898,17 +952,13 @@
          }
         ],
         "arc": {
-         "end": "the-kids-trip",
-         "next": "bus-7-july",
-         "afterWeeks": [
-          5,
-          8
-         ]
+         "end": "the-kids-trip"
         },
-        "cutscene": "cs-sofa-text"
+        "cutscene": "cs-drive-past"
        },
        {
-        "text": "No promotion. The chairman doesn't ring. The bus company sends you their Christmas card by mistake.",
+        "if": "arc.keep=='no'",
+        "text": "You haven't gone up. On the ring road an open-top bus goes past with nine women on the top deck in sashes. One of them blows you a kiss.",
         "effects": {
          "boss": -2
         },
@@ -919,97 +969,25 @@
          }
         ],
         "arc": {
-         "end": "the-deposit",
-         "next": "bus-7-july",
-         "afterWeeks": [
-          5,
-          8
-         ]
+         "end": "the-deposit"
         },
         "cutscene": "cs-drive-past"
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "chairman",
-      "pick": "chairman"
-     },
-     {
-      "slot": "kidfan",
-      "pick": "kidfan"
-     },
-     {
-      "slot": "coach",
-      "pick": "coach"
-     }
-    ]
-   }
-  },
-  {
-   "id": "bus-7-july",
-   "title": "July again",
-   "stage": "3d",
-   "hint": "A new brochure",
-   "n": 7,
-   "after": {
-    "beat": "bus-6-may",
-    "seasons": [
-     1,
-     1
-    ]
-   },
-   "event": {
-    "id": "arc-bus-7-july",
-    "title": "July again",
-    "category": "story",
-    "place": "compound:car-park",
-    "size": "small",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "chairman",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "July. The chairman is in the car park again.",
-     "{if ended(arc-the-bus:on-the-bus)}This brochure has a bigger bus on it. Two decks of gold.{/if}{if !ended(arc-the-bus:on-the-bus)}This time the brochure is for a minibus.{/if}"
-    ],
-    "choices": [
-     {
-      "id": "again",
-      "label": "\"Book it.\"",
-      "tone": "confident",
-      "outcomes": [
+       },
        {
-        "text": "He's already booked it.",
+        "text": "You haven't gone up. Going past the ground you can see the bus in the car park, and somebody on the top deck on his own, in a good coat.",
+        "effects": {
+         "boss": -2
+        },
         "npc": [
          {
           "slot": "chairman",
-          "bond": 3
+          "bond": -2
          }
-        ]
-       }
-      ]
-     },
-     {
-      "id": "no",
-      "label": "\"Not this year, chairman.\"",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "text": "He puts it away. You see him take it out again in his car.",
-        "npc": [
-         {
-          "slot": "chairman",
-          "bond": -1
-         }
-        ]
+        ],
+        "arc": {
+         "end": "the-deposit"
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
