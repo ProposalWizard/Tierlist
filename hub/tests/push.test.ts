@@ -25,7 +25,7 @@ const pretend = (await import(new URL("../scripts/pretend/push.mjs", import.meta
 
 /* ------------------------------------------------ the whole hub in a box */
 const memory = () => { const d = new DatabaseSync(":memory:"); let deep = 0; return {
-  sql: { exec: (q: string, ...a: (string | number | null)[]) => { const rows = d.prepare(q).all(...a); return { toArray: () => rows, rowsRead: rows.length, rowsWritten: 0 }; } },
+  sql: { exec: (q: string, ...a: (string | number | null)[]) => { const rows = d.prepare(q).all(...a); return { toArray: () => rows, [Symbol.iterator]: () => rows[Symbol.iterator](), rowsRead: rows.length, rowsWritten: 0 }; } },
   transactionSync: <R,>(fn: () => R): R => { const n = `s${deep++}`; d.exec(`SAVEPOINT ${n}`); try { const r = fn(); d.exec(`RELEASE ${n}`); return r; } catch (e) { d.exec(`ROLLBACK TO ${n}`); d.exec(`RELEASE ${n}`); throw e; } finally { deep--; } },
   getAlarm: async () => null, setAlarm: async () => undefined, deleteAlarm: async () => undefined,
 }; };
