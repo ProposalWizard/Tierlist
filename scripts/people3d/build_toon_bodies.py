@@ -3,6 +3,7 @@ STYLE A BODIES (Harry, 9 Oct 2026: "Style A becomes the Knowitball standard …
 it just needs a new model cos I don't like that guy").
 
     python3 scripts/people3d/build_toon_bodies.py <model-test folder with c1/ c2/ c3/>
+    node scripts/people3d/toon-hands.mjs star/people3d/toon-c1.glb …      (THE HANDS: every body gets the one made hand)
     node scripts/perf3d/shrink-models.mjs star/people3d/toon-c1.glb star/people3d/toon-c2.glb star/people3d/toon-c3.glb
 
 Reads the three Higgsfield-generated bodies (cN/anim.glb: rigged to the
@@ -69,7 +70,10 @@ def weight_fingers(P, JN, WT, J, bnames, hands, nodes, ibm, sk, j):
     (direction and roll kept, so the clips and the finger axes still mean the same), and
     its vertices are weighted along it: hand -> 1st -> 2nd -> 3rd bone, blended at each
     joint and between neighbouring fingers. The thumb stays with the hand (the sculpt
-    already lays it along the index). Returns what it did, for the build log."""
+    already lays it along the index). Returns what it did, for the build log.
+    (25 Dec 2026: the generated hands are thrown away afterwards. Half of them had two fingers grown
+    together and no thumb that could move, so scripts/people3d/toon-hands.mjs cuts them off at the wrist
+    and joins one clean made hand with a working thumb. Run it before shrink-models.mjs.)"""
     log = {}
     parent = {}
     for i, n in enumerate(j["nodes"]):

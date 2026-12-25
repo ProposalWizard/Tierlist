@@ -1,0 +1,55 @@
+{
+ "code": "024",
+ "slug": "phonecall",
+ "title": "The Fake Phone Call",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "NOBODY",
+  "CHECKED"
+ ],
+ "caption": "the call that got him 53 minutes in the prem #football #premierleague #southampton",
+ "lines": [
+  [
+   "l1",
+   "One phone call got him into the Premier League. And it was fake."
+  ],
+  [
+   "l2",
+   "The man on the phone said he was the best player in the world."
+  ],
+  [
+   "l3",
+   "And he said his cousin was looking for a club."
+  ],
+  [
+   "l4",
+   "So they signed him. And nobody checked."
+  ],
+  [
+   "l5",
+   "A few days later, the star player got hurt. And the cousin came on."
+  ],
+  [
+   "l6",
+   "He ran everywhere. Except near the ball."
+  ],
+  [
+   "l7",
+   "So they took him off again."
+  ],
+  [
+   "l8",
+   "He wasn't anybody's cousin."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

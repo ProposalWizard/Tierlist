@@ -1,7 +1,7 @@
 /** Joined-up rows for the screens and the chats: a video with its picture, versions with links, posts with their accounts. */
 import { checkTarget, type Problem } from "../../shared/checks";
 import type * as T from "../../shared/types";
-import { niceDay } from "../../shared/time";
+import { niceDay, niceWhen } from "../../shared/time";
 import { sentText } from "../../shared/words";
 import type { Ctx } from "./kit";
 
@@ -91,7 +91,10 @@ function postProblems(c: Ctx, p: T.Post, ver: T.Version, files: T.FileRow[], ts:
   if (!ts.length) out.push({ level: "stop", where: "account", text: "Pick at least one account." });
   if (!p.repeatOk) for (const t of ts) {
     const was = c.t.published.first("videoId=? AND accountId=? AND goneAt IS NULL AND (targetId IS NULL OR targetId<>?) ORDER BY at DESC", p.videoId, t.accountId, t.id);
-    if (was) out.push({ level: "stop", where: "account", accountId: t.accountId, text: `This video already went to ${t.account.name} on ${niceDay(c.day(was.at), c.today)}. Tick "post it again" if you mean to.` });
+    if (was) { out.push({ level: "stop", where: "account", accountId: t.accountId, text: `This video already went to ${t.account.name} on ${niceDay(c.day(was.at), c.today)}. Tick "post it again" if you mean to.` }); continue; }
+    if (t.state === "done" || t.state === "cancelled") continue;
+    const next = c.db.all<{ at: number }>("SELECT p.at FROM posts p JOIN targets t ON t.postId=p.id WHERE p.videoId=? AND p.id<>? AND p.state IN ('approved','sending') AND t.accountId=? AND t.state NOT IN ('done','failed','cancelled') LIMIT 1", p.videoId, p.id, t.accountId)[0];
+    if (next) out.push({ level: "stop", where: "account", accountId: t.accountId, text: `This video is already set to go to ${t.account.name}, ${niceWhen(next.at, c.tz, c.now)}. Tick "post it again" if you mean to.` });
   }
   return out;
 }

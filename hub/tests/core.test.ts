@@ -120,8 +120,8 @@ describe("files and versions", () => {
 describe("scripts, notes, swipes, boards", () => {
   it("keeps old versions of a script and stops one person writing over another", () => {
     const { w, v } = ready(); const d = w.as(harry, "doc.save", { videoId: v.id, body: "one" }); expect(() => w.as(claude, "doc.save", { videoId: v.id, body: "two" })).toThrow(/Harry changed this just now/);
-    const e = w.as(claude, "doc.save", { videoId: v.id, body: "two", rev: d.rev }); expect(e.id).toBe(d.id); expect(() => w.as(harry, "doc.save", { id: d.id, body: "three", rev: d.rev })).toThrow(/Mikey changed this/);
-    const h = w.as(harry, "doc.history", { id: d.id }); expect(h.map((r) => r.body)).toEqual(["one"]); expect(w.as(harry, "doc.restore", { id: d.id, revId: h[0]!.id }).body).toBe("one");
+    const e = w.as(claude, "doc.save", { videoId: v.id, body: "two", rev: d.rev }); expect(e.id).toBe(d.id); expect(() => w.as(harry, "doc.save", { id: d.id, body: "three", rev: d.rev })).toThrow(/Mikey's Claude changed this/);
+    const h = w.as(harry, "doc.history", { id: d.id }); expect(h.map((r) => w.as(harry, "doc.version", { id: d.id, revId: r.id }).body)).toEqual(["one"]); expect(w.as(harry, "doc.restore", { id: d.id, revId: h[0]!.id }).body).toBe("one");
   });
   it("puts notes on a moment, answers them, ticks them off", () => {
     const { w, v } = ready(); w.upload(claude, v.id, { seconds: 30 }); const n = w.as(viewer, "note.add", { videoId: v.id, atS: 7.4, x: 0.5, y: 0.2, text: "Name is wrong" }); w.as(claude, "note.add", { videoId: v.id, parentId: n.id, text: "Fixed in v2" });

@@ -1,0 +1,100 @@
+"use client";
+/**
+ * ONE CHAPTER, PLAYING: the picture, the words, your answers, the matches. The order of things is player.ts; the words
+ * are the game's one talk screen (components/star/talk/TalkUI.tsx); the picture is the 3D stage, or the plain light of
+ * the place when a phone cannot run it.
+ */
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import type { StoryBook, StoryState } from "@/lib/star/storyMode/types";
+import { STORY_PEOPLE } from "@/lib/star/storyMode/check";
+import { readClock } from "@/lib/star/life/decision";
+import TalkUI from "../talk/TalkUI";
+import type { HeadOnStage } from "../talk/talkText";
+import { StoryPlayer, type PlayerOptions, type SoundLike, type StageLike, type StoryView } from "./player";
+import MatchSlot from "./MatchSlot";
+import { Picture } from "./pictures";
+import { StoryTitle } from "./Pages";
+
+export interface LiveStage extends StageLike { headOf(who: string): HeadOnStage | null; dispose(): void }
+export const NO_STAGE: LiveStage = { open: async () => {}, begin() {}, dir() {}, line() {}, choice() {}, answered() {}, next() {}, pause() {}, headOf: () => null, dispose() {} };
+export const NO_SOUND: SoundLike = { scene() {}, play() {}, hush() {}, match() {} };
+
+export interface ScenePlayerProps {
+  book: StoryBook;
+  from: StoryState;
+  onScene?: (start: StoryState) => void;
+  onChapterEnd: (st: StoryState, next: number | null) => void;
+  onEnding: (id: string, st: StoryState) => void;
+  onLeave: () => void;
+  onRestart?: () => void;
+  /** "Tap to go on", once, for somebody who has never played. */
+  hint?: boolean;
+  /** Test pages. */
+  auto?: PlayerOptions["auto"];
+  onPlayer?: (p: StoryPlayer, stage: LiveStage) => void;
+}
+
+export default function ScenePlayer({ book, from, onScene, onChapterEnd, onEnding, onLeave, onRestart, hint, auto, onPlayer }: ScenePlayerProps) {
+  const [view, setView] = useState<StoryView | null>(null);
+  const [paused, setPaused] = useState(false);
+  const calls = useRef({ onScene, onChapterEnd, onEnding, onPlayer }); calls.current = { onScene, onChapterEnd, onEnding, onPlayer };
+  const player = useRef<StoryPlayer | null>(null);
+  const stage = useRef<LiveStage>(NO_STAGE);
+
+  useEffect(() => {
+    const st = NO_STAGE, sound = NO_SOUND;
+    stage.current = st;
+    const p = new StoryPlayer({
+      book, stage: st, sound, auto, clock: readClock, onView: setView,
+      onScene: (s) => calls.current.onScene?.(s), onChapterEnd: (s, n) => calls.current.onChapterEnd(s, n), onEnding: (id, s) => calls.current.onEnding(id, s),
+    });
+    player.current = p;
+    calls.current.onPlayer?.(p, st);
+    p.play(from);
+    return () => { p.stop(); st.dispose(); player.current = null; };
+    // one chapter, one player: the parent mounts a new one (key) to start somewhere else
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Space goes past a silence (the talk screen has its own keys for a line); Escape stops for a moment
+  const silence = !!view?.silence || (!!view && !view.line && !view.answers && !view.match);
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { e.preventDefault(); setPaused((x) => !x); }
+      else if (!paused && silence && (e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); player.current?.tap(); }
+    };
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, [silence, paused]);
+
+  const heard = !!view?.heard, who = view?.speaker ?? null;
+  const head = useCallback(() => (who && !heard ? stage.current.headOf(who) : null), [who, heard]);
+  const colour = who ? STORY_PEOPLE[who]?.colour : undefined;
+  const strip = useMemo(() => <div style={{ height: 40 }} />, []);
+  const scene = view?.scene ?? null;
+  if (!view) return <div className="sty-play" data-sty-page="play" />;
+  return (
+    <div className="sty-play" data-sty-page="play" data-scene={scene?.id ?? ""} data-speaker={who ?? ""} style={{ "--sty-who": colour } as CSSProperties}>
+      {scene && <Picture key={`${scene.place}/${scene.mood}`} name={`place-${scene.place}-${scene.mood}`} mood={scene.mood} />}
+      <div className="sty-black" data-on={view.black ? 1 : 0} />
+      {!paused && silence && <button type="button" className="sty-tap" aria-label="Go on" tabIndex={-1} onClick={player.current?.tap} data-sty="tap" />}
+      {scene && scene.card && !view.black && <div key={`card/${scene.id}`} className="sty-card0" data-sty-card>{scene.card}</div>}
+      {view.title && <div className="sty-drop"><StoryTitle /></div>}
+      <TalkUI line={view.line} head={head} answers={view.answers} clock={view.clock} hidden={paused || !!view.match || view.black && !view.line}
+        onAdvance={() => player.current?.advance()} onAnswer={(id) => player.current?.pick(id)} strip={strip} />
+      {hint && !paused && view.line && !view.answers && <div className="sty-hint">Tap to go on, or just watch.</div>}
+      {view.match && <MatchSlot key={view.match.match.id} match={view.match.match} flags={view.match.flags} onDone={(r) => player.current?.matchDone(r)} />}
+      {!view.match && <button type="button" className="sty-pause" onClick={() => setPaused(true)} aria-label="Pause" data-sty="pause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg></button>}
+      {paused && (
+        <div className="sty-sheet" role="dialog" aria-modal aria-label="Paused" data-sty-page="paused">
+          <div>
+            <h3 className="sty-display">Paused</h3>
+            <button type="button" className="sty-go" onClick={() => setPaused(false)} data-sty="resume"><b className="sty-display">Carry on</b></button>
+            {onRestart && <button type="button" className="sty-second" onClick={onRestart} data-sty="restart">Start this chapter again</button>}
+            <button type="button" className="sty-second" onClick={onLeave} data-sty="leave">Leave the story</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

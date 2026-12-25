@@ -16,10 +16,11 @@ def words(kind, x):
         untouched=(f'Nobody has touched the ball for <b>{n} seconds</b>', 'ball'), corner=(f'{{h}} has been stuck here for <b>{n} seconds</b>', 'him'),
         ignored=('The ball is right there. {h} leaves it.', 'him'), wrongway=(f'{{h}} runs <b>{n} metres</b> the wrong way', 'him'),
         mob=(f'<b>{NUM.get(n, str(n)).capitalize()}</b> players, one ball', 'ball'), pile=(f'<b>{NUM.get(n, str(n)).capitalize()}</b> robots on the floor', 'ball'),
+        all3=('All three of them, one ball', 'ball'), keep=(f'<b>{n} seconds</b> on the ball. No shot.', 'him'),
         flat=(f'<b>{NUM.get(n, str(n)).capitalize()}</b> flat batteries', 'ball'), flat_him=("{h}'s battery is <b>flat</b>", 'him'), goal_fresh=('{h} saved his battery. They did not.', 'him'),
         alone=('{h} waits by their goal' if x.get('front') else '{h} stays home' if x.get('home') else '{h} stays out of it', 'him'), own_goal=('{h} scores in <b>his own net</b>', 'him'), miss=(f'{{h}} misses from <b>{n} metres</b>', 'him'),
         goal=(f'{{h}} from <b>{f} metres</b>' if f else '{h} walks it in', 'him'), goal_far=(f'{{h}} from <b>{f} metres</b>', 'him'), goal_run=(f'{{h}} runs <b>{x.get("ran")} metres</b> with it and scores', 'him'),
-        goal_pass=('{o} finds {h}, and {h} scores', 'helper'), steal_goal=('{h} takes it off him and scores', 'him'), passes=(f'<b>{n} passes</b> in a row', 'ball'),
+        goal_pass=('{o} finds {h}, and {h} scores', 'him'), steal_goal=('{h} takes it off him and scores', 'him'), passes=(f'<b>{n} passes</b> in a row', 'ball'),
         save=(f'{{h}} gets in front of a shot from <b>{n} metres</b>', 'him'))[kind]
 
 
@@ -44,15 +45,16 @@ class Draft:
                     s.used.add((tag, x['match'])); s.last = t if t is not None else s.last; return k, i, x
         return None
 
-    def clip(s, tag, kinds, secs=8.5, say=None, team=None, **k):
+    def clip(s, tag, kinds, secs=8.5, say=None, team=None, cap=None, **k):
         p = s.pick(tag, kinds, team)
         if not p: return False
         kd, i, x = p; L = (x['b'] - x['a']) / 30; cut = max(0, L - secs); goal = kd in ('goal', 'goal_far', 'goal_run', 'goal_pass', 'steal_goal', 'own_goal', 'goal_fresh') or x.get('goal')
-        long = kd in ('untouched', 'corner', 'ignored', 'mob', 'alone', 'pile', 'flat'); trim = [0, -cut] if long else [cut, 0]; L = min(L, secs); nm = lambda q: s.T[int(q > 2)]['players'][q % 3]
+        long = kd in ('untouched', 'corner', 'ignored', 'mob', 'alone', 'pile', 'flat', 'all3', 'keep'); trim = [0, -cut] if long else [cut, 0]; L = min(L, secs); nm = lambda q: s.T[int(q > 2)]['players'][q % 3]
         t, who = words(kd, x); t = t.replace('{h}', nm(x['who']) if isinstance(x['who'], int) else '').replace('{o}', nm(x['assist']) if x.get('assist', -1) is not None and x.get('assist', -1) >= 0 else '')
-        a, b = (.4, min(L, 4.2)) if long or kd == 'passes' else (max(.3, L - 3.4), L + 1.2)
+        a, b = (.4, min(L, 4.2)) if long or kd == 'passes' else (max(.3, L - 1.5), L + 1.5) if goal else (max(.3, L - 3.4), L + 1.2)
         z = dict(m=f'{tag}/{kd}/{i}', trim=[round(trim[0], 1), round(trim[1], 1)], says=[[round(a, 1), round(b, 1), t, who]] + (say(L) if say else []))
-        if kd == 'alone': z['mark'] = x['who']
+        if kd == 'alone': z.update(mark=x['who'], focus=x['who'], cam='watch')
+        if cap: z['says'][0][:2] = [round(L + v, 1) for v in cap]
         if kd in ('own_goal', 'miss', 'corner', 'ignored', 'wrongway'): z['stare'] = 'him'
         s.sc.append({**z, **k}); return True
 
@@ -66,7 +68,7 @@ def draft(w, test):
     # under a second of a goal from the last practice game (never from the final), then game 1. Who is fighting is on screen from the first frame
     flash = d.pick(tags[-1], ['goal_run', 'goal_far', 'goal_pass', 'goal', 'steal_goal']); fight = f"{'CLAUDE' if not test else 'TEAM A'} AGAINST {'CHATGPT' if not test else 'TEAM B'}.<br><b>NOBODY'S HOLDING A CONTROLLER.</b>"; st_last = 3 if n(tags[-1]) > 3000 else 2
     if flash: k, i, x = flash; L = (x['b'] - x['a']) / 30; d.sc.append(dict(m=f'{tags[-1]}/{k}/{i}', trim=[round(L - .65, 2), 0], hold=.25, stage=st_last, music=MUSIC[0], score=False, names_on=False, goal_zoom=False, hud=dict(clock='none'), title=fight, plate=''))
-    d.clip('g0', ['own_goal', 'wrongway', 'ignored', 'goal', 'untouched'], 7, stage=0, plate='<b>GAME 1</b>', say=lambda L: [[2.9, min(L, 5.6), 'These robots have never seen a <b>football</b>', None]], title=fight, title_t=[0, 2.7], **({} if flash else dict(music=MUSIC[0])))
+    d.clip('g0', ['own_goal', 'wrongway', 'ignored', 'goal', 'untouched'], 7, stage=0, plate='<b>GAME 1</b>', cap=(-1.2, 1.2), say=lambda L: [[2.9, max(4.6, L - 1.4), 'These robots have never seen a <b>football</b>', None]], title=fight, title_t=[0, 2.7], **({} if flash else dict(music=MUSIC[0])))
     d.sc += [dict(lineup=t, secs=3.4, says=[[.3, 3.3, f'<b>{d.who[t]}</b> coaches these three', None, dict(team=t, head=MODELS[t] if not test else 'TEST COACH')]]) for t in (0, 1)]
     d.sc.append(dict(clip=['g0', 2, 0, 285], says=[[.3, 4.5, 'The coaches can not move them. They only choose what gets rewarded.', None], [4.9, 9.3, 'They kick about at random and repeat whatever got rewarded.', None]]))
     d.sc.append(dict(clip=['g0', 3, 0, 200], says=[[.2, 3.3, *([d.coach(0, 1)[0], 1, d.coach(0, 1)[1]])], [3.5, 6.6, *([d.coach(1, 1)[0], 4, d.coach(1, 1)[1]])]]))
@@ -92,7 +94,7 @@ def draft(w, test):
             d.clip(t, ['passes', 'goal_pass', 'goal_run'] if k % 20000 else ['save', 'goal_run', 'steal_goal'], 9, **x)
             if t == tags[-1]: d.clip(t, ['goal_pass', 'passes'], 9)
     mid = [t for t in ('g1000', 'g10000') if t in tags and t != tags[-1]] or tags[1:-1][-2:]; four = ['g0'] + mid + [tags[-1]]
-    d.sc.append(dict(row=four, stages=list(range(len(four) - 1)) + [st_last], secs=8, says=[[.4, 4.4, 'The same kick-off, <b>' + NUM[len(four)] + '</b> times', None]]))
+    d.sc.append(dict(row=four, stages=list(range(len(four) - 1)) + [st_last], secs=8, says=[[.4, 4.4, 'The same start, <b>' + NUM[len(four)] + '</b> times', None]]))
     # ---- the final
     R = json.loads((w.d / 'final.json').read_text()); m = len(R['matches']) - 1
     films = w.load('final')
