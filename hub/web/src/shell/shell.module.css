@@ -15,7 +15,7 @@
 .link i { margin-left: auto; }
 .gap { flex: 1; min-height: 12px; }
 .folded .link { justify-content: center; padding: 9px 0; position: relative; }
-.folded .link i { position: absolute; right: 1px; top: 1px; }
+.folded .link i { position: absolute; right: 0; top: 0; min-width: 17px; padding: 0 4px; font-size: 11px; line-height: 17px; }
 .folded .link span, .folded .prof span:not(.mark), .folded .prof > svg { display: none; }
 .folded .prof { justify-content: center; padding: 6px 0; border-color: transparent; }
 .main { padding: 26px max(3vw, 24px) 60px; max-width: 1340px; width: 100%; }
@@ -33,7 +33,7 @@
   .foot { display: flex; position: fixed; inset: auto 0 0; z-index: 20; background: var(--bar); color: #fff; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
   .foot a { position: relative; flex: 1 1 0; display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 48px; border-radius: 8px; color: #fff; text-decoration: none; font-size: 12px; font-weight: 500; line-height: 1.1; white-space: nowrap; }
   .foot a svg { width: 21px; height: 21px; }
-  .foot i { position: absolute; left: calc(50% + 7px); top: 2px; min-width: 18px; line-height: 18px; font-size: 12px; }
+  .foot i { position: absolute; left: calc(50% + 13px); top: 3px; min-width: 18px; line-height: 18px; font-size: 12px; }
   .foot a[aria-current="page"] { background: #fff; color: #141714; font-weight: 600; }
 }
 .skip { position: fixed; left: 12px; top: -60px; z-index: 50; background: var(--ink); color: var(--bg); padding: 10px 14px; border-radius: 8px; }

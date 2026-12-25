@@ -1,8 +1,10 @@
 /** Files and versions: who uploaded what, and which cut is approved. */
+import { addDays } from "../../shared/time";
 import type * as T from "../../shared/types";
-import { action, has, needle, newId, oops, query, z, zId, zMaybe, type Ctx } from "./kit";
+import { action, has, needle, newId, oops, query, z, zDay, zId, zMaybe, type Ctx } from "./kit";
 import { findVideo, label, pushStage } from "./videos";
 import { extOf, urlOf, versionViews } from "./views";
+import { coverChanged } from "./posts";
 
 export const MAX_BYTES = 20 * 1024 ** 3;
 const kindOf = (type: string): T.FileRow["kind"] => (/^video\//.test(type) ? "video" : /^image\//.test(type) ? "image" : /^audio\//.test(type) ? "audio" : /pdf|text|document|sheet|json/.test(type) ? "doc" : "other");
@@ -48,7 +50,7 @@ function place(c: Ctx, f: T.FileRow) {
   if (w.to === "poster") { if (c.t.versions.get(w.versionId)) c.t.versions.patch(w.versionId, { posterId: f.id }); c.touch("videos"); }
   if (w.to === "sheet") { if (c.t.versions.get(w.versionId)) c.t.versions.patch(w.versionId, { sheetId: f.id }); c.touch("videos"); }
   if (w.to === "swipe-sheet") { if (c.t.swipes.get(w.swipeId)) c.t.swipes.patch(w.swipeId, { sheetId: f.id }); c.touch("swipes"); }
-  if (w.to === "cover") { if (c.t.videos.get(w.videoId)) c.t.videos.patch(w.videoId, { coverId: f.id, changedAt: c.now }); c.touch("videos"); }
+  if (w.to === "cover") { if (c.t.videos.get(w.videoId)) { c.t.videos.patch(w.videoId, { coverId: f.id, changedAt: c.now }); coverChanged(c, w.videoId, { personId: f.by, via: f.via }); } c.touch("videos"); }
   if (w.to === "swipe") { if (c.t.swipes.get(w.swipeId)) c.t.swipes.patch(w.swipeId, { fileId: f.id }); c.touch("swipes"); }
   if (w.to === "swipe-thumb") { if (c.t.swipes.get(w.swipeId)) c.t.swipes.patch(w.swipeId, { thumbId: f.id }); c.touch("swipes"); }
   if (w.to === "account") { if (c.t.accounts.get(w.accountId)) c.t.accounts.patch(w.accountId, { pictureId: f.id }); c.touch("accounts"); }
@@ -106,14 +108,17 @@ export const fileRules = {
     for (const id of [...r.files, r.posterId, r.sheetId]) if (id) { c.t.files.patch(id, { state: "gone" }); c.job("file.remove", id); }
     c.db.run("DELETE FROM notes WHERE versionId=?", r.id); c.t.versions.remove(r.id); syncApproved(c, r.videoId); c.touch("videos", "files", "notes"); return { ok: true };
   }),
-  /** Every finished file, newest first: who uploaded it, from where, which version. */
-  "library.list": query(["videos", "files", "notes"], z.object({ q: z.string().max(200).optional(), kind: z.enum(["short", "long", "static"]).optional(), by: z.string().max(60).optional(), approved: z.boolean().optional(), limit: z.number().int().min(1).max(500).optional() }).strict(), (c, a) => {
+  /** Every finished file, newest first: who uploaded it, from where, which version. For more than one go: `before` is the id of the last one you have. */
+  "library.list": query(["videos", "files", "notes"], z.object({ q: z.string().max(200).optional(), kind: z.enum(["short", "long", "static"]).optional(), by: z.string().max(60).optional(), approved: z.boolean().optional(), /** The newest version of its video, and nobody has said yes to it. */ waiting: z.boolean().optional(), /** Only the newest version of each video. */ newest: z.boolean().optional(), from: zDay.optional(), to: zDay.optional(), before: zId.optional(), limit: z.number().int().min(1).max(500).optional() }).strict(), (c, a) => {
     const w = ["v.archivedAt IS NULL"], v: (string | number)[] = [];
     if (a.kind) { w.push("v.kind=?"); v.push(a.kind); }
     if (a.by) { w.push("r.by=?"); v.push(c.person(a.by)); }
     if (a.approved) w.push("r.approvedAt IS NOT NULL");
+    if (a.newest || a.waiting) w.push("r.id=v.latestVersionId"); if (a.waiting) w.push("r.approvedAt IS NULL");
+    if (a.from) { w.push("r.at>=?"); v.push(c.moment(a.from, "00:00")); } if (a.to) { w.push("r.at<?"); v.push(c.moment(addDays(a.to, 1), "00:00")); }
+    if (a.before) { const b = c.t.versions.get(a.before); if (b) { w.push("(r.at<? OR (r.at=? AND r.id<?))"); v.push(b.at, b.at, b.id); } }
     if (a.q?.trim()) { const q = needle(a.q); w.push(has("v.title", "v.code", "r.note")); v.push(q, q, q); }
-    const rows = c.db.all(`SELECT r.* FROM versions r JOIN videos v ON v.id=r.videoId WHERE ${w.join(" AND ")} ORDER BY r.at DESC LIMIT ${a.limit ?? 300}`, ...v).map((r) => c.t.versions.read(r));
+    const rows = c.db.all(`SELECT r.* FROM versions r JOIN videos v ON v.id=r.videoId WHERE ${w.join(" AND ")} ORDER BY r.at DESC, r.id DESC LIMIT ${a.limit ?? 300}`, ...v).map((r) => c.t.versions.read(r));
     const vids = c.t.videos.many(rows.map((r) => r.videoId));
     return versionViews(c, rows).map((r) => { const x = vids.get(r.videoId)!; return { ...r, video: { id: x.id, code: x.code, title: x.title, kind: x.kind, stage: x.stage, who: x.who, isLatest: x.latestVersionId === r.id, isApproved: x.approvedVersionId === r.id } }; });
   }),

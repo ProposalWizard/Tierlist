@@ -3,7 +3,8 @@ id: FACT-DAT-014
 type: fact
 client: dat
 tags: [team, data]
-status: live
+status: superseded
+superseded_by: FACT-DAT-019
 date: 2026-11-23
 source: "chat with Mikey, 23 Nov 2026"
 summary: Vercel is back on the free Hobby plan since 23 Nov 2026 (Mikey switched from Pro); the frequent timed jobs run from Supabase and every Vercel cron is daily.

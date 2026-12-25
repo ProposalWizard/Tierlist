@@ -1,6 +1,5 @@
 /** Once a day: is anything going out, tidy up, and keep a copy of everything. */
-import { gzipSync, gunzipSync } from "node:zlib";
-import type { Db, Row, Val } from "../core/db";
+import { pack } from "../core/copies";
 import { addDays, momentOf } from "../../shared/time";
 import { dayOf } from "../../shared/time";
 import type { Engine, Handler } from "./engine";
@@ -20,13 +19,4 @@ export const daily: Handler = async (e, j) => {
   e.db.run("DELETE FROM secrets WHERE substr(name,1,5)='join:' AND endsAt<?", e.now);
   e.db.run("DELETE FROM jobs WHERE runAt<? AND kind IN ('hook.send','push.send')", e.now - 2 * DAY); e.db.run("DELETE FROM docRevs WHERE at<? AND id NOT IN (SELECT id FROM docRevs r WHERE r.docId=docRevs.docId ORDER BY rev DESC LIMIT 20)", e.now - 120 * DAY); return { again: next(e, "03:40") };
 };
-/** Everything in the profile except logins and the job list. */
-const SKIP = new Set(["secrets", "jobs"]);
-const names = (db: Db) => db.all<{ name: string }>("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").map((t) => t.name).filter((n) => !/^(sqlite_|_cf_)/.test(n) && !SKIP.has(n));
-export function pack(db: Db): Uint8Array { const o: Record<string, Row[]> = {}; for (const n of names(db)) o[n] = db.all(`SELECT * FROM ${n}`); return gzipSync(JSON.stringify({ v: 1, tables: o })); }
-/** Puts a copy back. Replaces what is there, so it is only for a new or broken profile. */
-export function unpack(db: Db, gz: Uint8Array) {
-  const { tables } = JSON.parse(gunzipSync(gz).toString("utf8")) as { tables: Record<string, Row[]> }, have = new Set(names(db));
-  db.tx(() => { for (const [n, rows] of Object.entries(tables)) { if (!have.has(n)) continue; const cols = new Set(db.all<{ name: string }>(`SELECT name FROM pragma_table_info('${n}')`).map((c) => c.name)); db.run(`DELETE FROM ${n}`); for (const r of rows) { const ks = Object.keys(r).filter((k) => cols.has(k)); db.run(`INSERT INTO ${n} (${ks.join(",")}) VALUES (${ks.map(() => "?").join(",")})`, ...ks.map((k) => r[k] as Val)); } } });
-}
 export const fileRemove: Handler = async (e, j) => { const f = e.t.files.get(j.key); if (f?.state === "gone") { await e.bucket.delete(f.key); e.t.files.remove(f.id); } };

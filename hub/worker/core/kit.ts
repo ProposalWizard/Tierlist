@@ -57,10 +57,13 @@ export function newId(prefix: string): string { let s = prefix; for (const b of 
 export type NewEvent = Omit<T.EventRow, "id">;
 
 export class Ctx {
-  readonly db: Db; readonly who: Actor; readonly out: Outside; readonly t: Tables; readonly now: number;
+  readonly db: Db; readonly out: Outside; readonly t: Tables; readonly now: number;
   readonly changed = new Set<Area>(); readonly events: T.EventRow[] = [];
-  private _space: T.SpaceInfo | null = null;
-  constructor(db: Db, who: Actor, out: Outside) { this.db = db; this.who = who; this.out = out; this.t = tables(db); this.now = out.now(); }
+  /** True once a rule has looked at who is asking. Its answer is then only for them, and is never kept for anyone else. */
+  personal = false;
+  private readonly _who: Actor; private _space: T.SpaceInfo | null = null;
+  constructor(db: Db, who: Actor, out: Outside) { this.db = db; this._who = who; this.out = out; this.t = tables(db); this.now = out.now(); }
+  get who(): Actor { this.personal = true; return this._who; }
 
   /* the profile */
   meta<V>(key: string): V | null { const r = one<{ value: string }>(this.db, "SELECT value FROM meta WHERE key=?", key); return r ? (JSON.parse(r.value) as V) : null; }
