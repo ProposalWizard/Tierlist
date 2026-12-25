@@ -1,0 +1,18 @@
+{
+ "groups": {
+  "invent": [
+   "ai invents a new skill move",
+   "i invented a new football skill",
+   "i asked ai to invent new football moves",
+   "he didn't know the skill move",
+   "new skill move tested on defender",
+   "ai invents new technique"
+  ]
+ },
+ "reused": {
+  "v56-mbappe-chop-rescue": [
+   "skill_explain",
+   "fall"
+  ]
+ }
+}

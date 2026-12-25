@@ -1,0 +1,178 @@
+{
+ "tab": "AI skill move",
+ "video": "An AI Invented This Skill Move. I Didn't Tell the Defender.",
+ "slug": "v64-ai-skill-move",
+ "media": ".recordings/thumbs/v64-ai-skill-move/lab",
+ "note": "The move shown is TEST MOVE 00, not the AI's answer: redraw the frame and the ball path with the real move. Boxes marked PLACEHOLDER take real photos on filming day.",
+ "titles": [
+  {
+   "text": "An AI Invented This Skill Move. I Didn't Tell the Defender.",
+   "note": ""
+  }
+ ],
+ "niche": {
+  "pools": [
+   "invent",
+   "skill"
+  ],
+  "per_pool": [
+   30,
+   20
+  ],
+  "n": 4,
+  "search": "raw/search.json",
+  "query": "ai invents a new skill move",
+  "at": 3,
+  "rows": 10,
+  "sheets": {
+   "invent": "AI invents / new skill move videos, by views a day"
+  },
+  "findings": [
+   "Reused: the v64 saturation study (906 videos) and the Mbappé skill-explainer list.",
+   "Skill winners: a whole body with the ball, an arrow or ball path, 0 to 3 words, bright grass.",
+   "Kieran Brown's AI moves (1.2M) shows the AI's answer as a card with the move's name."
+  ],
+  "brief": [
+   "The move mid-action with the ball.",
+   "The path in yellow.",
+   "The defender does not know: say it in three words.",
+   "Mikey's face once it is filmed."
+  ],
+  "date": "25 Dec",
+  "source": "free YouTube search, views and age only, no subscriber counts"
+ },
+ "top3": [
+  {
+   "id": "e04",
+   "reason": "The video's one idea, with room for Mikey going the wrong way. Weak: needs his photo."
+  },
+  {
+   "id": "e06",
+   "reason": "Works today: the ringed man is the one who was not told. Weak: our 3D man, not real people."
+  },
+  {
+   "id": "e02",
+   "reason": "Copy of the 1.2M card layout. Weak: the card needs the move's real name."
+  }
+ ],
+ "thumbs": [
+  {
+   "id": "e01",
+   "idea": "R1 Cunha: Pixel layout of thumb_C.jpg (6.2%), our 3D player in Cunha's place.",
+   "text": [
+    {
+     "t": "THE UNTOLD / MOVE"
+    }
+   ]
+  },
+  {
+   "id": "e02",
+   "idea": "R2 copies: Copy of Kieran Brown's AI moves (1.2M): move mid-action, ball path, the AI's answer as a card.",
+   "text": [
+    {
+     "t": "AI's NEW MOVE"
+    }
+   ]
+  },
+  {
+   "id": "e03",
+   "idea": "R2 copies: Copy of RONALDO v ME split: the move on the left, the man it beats on the right.",
+   "text": [
+    {
+     "t": "MOVE / DEFENDER"
+    }
+   ]
+  },
+  {
+   "id": "e04",
+   "idea": "R3 untold: Mikey's face big on the right (placeholder), the move on the left, ball path.",
+   "text": [
+    {
+     "t": "HE DOESN'T KNOW"
+    }
+   ]
+  },
+  {
+   "id": "e05",
+   "idea": "R3 untold: Harry's finger-to-nose secret face with the move: he knows, the other man does not.",
+   "text": [
+    {
+     "t": "DON'T TELL HIM"
+    }
+   ]
+  },
+  {
+   "id": "e06",
+   "idea": "R3 untold: The defender ringed in the real 3D frame, three words.",
+   "text": [
+    {
+     "t": "HE DOESN'T KNOW"
+    }
+   ]
+  },
+  {
+   "id": "e07",
+   "idea": "R3 words: The move mid-step, the AI's mark, two words.",
+   "text": [
+    {
+     "t": "AI INVENTED"
+    }
+   ]
+  },
+  {
+   "id": "e08",
+   "idea": "R3 untold: Today with no real faces: our man from behind, the question over the defender.",
+   "text": [
+    {
+     "t": "WHAT WAS THAT?"
+    }
+   ]
+  },
+  {
+   "id": "e09",
+   "idea": "R3 untold: Faces only: Harry grinning left, Mikey (placeholder) right, the move between.",
+   "text": [
+    {
+     "t": "HE HAS NO IDEA"
+    }
+   ]
+  },
+  {
+   "id": "e10",
+   "idea": "R2 copies: Copy of b2studios AI invents (4.1M): the 3D figure mid-move, nothing else.",
+   "text": [
+    {
+     "t": "(no words)"
+    }
+   ]
+  },
+  {
+   "id": "e11",
+   "idea": "R3 words: The secret as a stamp over the defender's end.",
+   "text": [
+    {
+     "t": "SECRET MOVE"
+    }
+   ]
+  },
+  {
+   "id": "e12",
+   "idea": "Control: Control: no game art, Harry, Mikey's box and words.",
+   "text": [
+    {
+     "t": "HE DOESN'T KNOW"
+    }
+   ]
+  },
+  {
+   "id": "e13",
+   "idea": "R3 photo plan: The layout for the filmed day: a real photo of the move filling the left, Mikey's face right.",
+   "text": [
+    {
+     "t": "HE DOESN'T KNOW"
+    }
+   ]
+  }
+ ],
+ "made_by": "_shared/thumb_rounds_1225b.py"
+}

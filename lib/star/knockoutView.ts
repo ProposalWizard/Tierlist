@@ -274,7 +274,12 @@ export function knockoutRoundupFor(c: CareerState, f: Fixture): Roundup | null {
     const br = cupBracket(st, k, you);
     if (br) stages.push({ kind: "bracket", title: "Road to the Final", view: br });
     const next = c.fixtures.find(x => !x.played && x.kind === "cup" && x.competition === f.competition);
-    const nextLine = st.winner === you ? "Winners!" : nextLineFor(next, r => r) ?? `Out of the ${f.competition}`;
+    // The next round's draw has its own screen straight after this one (page.tsx continueAfterMatch: up to the
+    // last sixteen, before there is a bracket), so this line must not say who you got (Everything Left N2).
+    const up = st.rounds[k + 1];
+    const drawNext = !br && !!up && up.ties.length >= 2 && up.ties.every(t => t.hs === undefined && !t.legs?.length)
+      && up.ties.some(t => t.home === you || t.away === you);
+    const nextLine = st.winner === you ? "Winners!" : drawNext ? `Next: the ${up.name} draw` : nextLineFor(next, r => r) ?? `Out of the ${f.competition}`;
     return { key: `${c.season}:${f.competition}:${k}`, competition: f.competition, stages, nextLine };
   }
 
