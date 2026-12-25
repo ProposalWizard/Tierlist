@@ -40,6 +40,11 @@ export interface BookPerson { id: string; name: string; colour: string; admin: b
 export interface MySpace { id: string; handle: string; name: string; colour: string; tz: string; role: Role; canApprove: boolean }
 export interface Me { person: BookPerson & { login: string | null }; spaces: MySpace[]; session: string }
 export interface Entry { actor: Actor; space: { id: string; handle: string; name: string; tz: string } }
+/** Where a request comes from, for counting. One IPv6 home owns the whole second half of its address and can change it at will, so only the first half counts. */
+export function placeOf(ip: string): string {
+  if (!ip.includes(":") || ip.includes(".")) return ip; const [a = "", b = ""] = ip.toLowerCase().split("::"), l = a.split(":").filter(Boolean), r = b.split(":").filter(Boolean);
+  return [...l, ...Array<string>(Math.max(0, 8 - l.length - r.length)).fill("0"), ...r].slice(0, 4).map((x) => x.replace(/^0+(?=.)/, "")).join(":");
+}
 const LABELS = { claude: "Claude", bot: "Bot", browser: "Browser button" } as const;
 export type KeyKind = keyof typeof LABELS;
 
@@ -67,11 +72,15 @@ export class Book {
 
   /* ------------------------------------------------ slowing down guesses */
   private blocked(key: string) { const t = one<{ until: number | null }>(this.db, "SELECT until FROM tries WHERE key=?", key); return !!t?.until && t.until > this.now(); }
-  private miss(key: string, most: number, wait: number) {
+  private miss(key: string, most: number, wait: number): number {
     const now = this.now(), t = one<{ n: number; first: number }>(this.db, "SELECT n,first FROM tries WHERE key=?", key), fresh = !t || now - t.first > 60 * MIN, n = fresh ? 1 : t.n + 1;
-    this.db.run("INSERT INTO tries (key,n,first,until) VALUES (?,?,?,?) ON CONFLICT(key) DO UPDATE SET n=excluded.n, first=excluded.first, until=excluded.until", key, n, fresh ? now : t!.first, n >= most ? now + wait : null);
+    this.db.run("INSERT INTO tries (key,n,first,until) VALUES (?,?,?,?) ON CONFLICT(key) DO UPDATE SET n=excluded.n, first=excluded.first, until=excluded.until", key, n, fresh ? now : t!.first, n >= most ? now + wait : null); return n;
   }
   private hit(...keys: string[]) { for (const k of keys) this.db.run("DELETE FROM tries WHERE key=?", k); }
+  /** Places a person has signed in from, kept half a year, next to the wrong tries. */
+  private knows(login: string, from: string) { return this.blocked(`known:${login}:${from}`); }
+  private know(login: string, from: string) { const now = this.now(); this.db.run("INSERT INTO tries (key,n,first,until) VALUES (?,0,?,?) ON CONFLICT(key) DO UPDATE SET until=excluded.until", `known:${login}:${from}`, now, now + 180 * DAY); }
+  private sweep() { const now = this.now(); this.db.run("DELETE FROM tries WHERE first<? AND coalesce(until,0)<?", now - 60 * MIN, now); }
 
   /* ------------------------------------------------ signing in */
   private login(s: string) { return s.trim().toLowerCase(); }
@@ -80,12 +89,13 @@ export class Book {
     this.db.run("INSERT INTO sessions (id,personId,at,seenAt,endsAt,device) VALUES (?,?,?,?,?,?)", hashed(t), personId, now, now, now + 180 * DAY, device.slice(0, 200)); this.db.run("UPDATE people SET seenAt=? WHERE id=?", now, personId); return t;
   }
   signIn(a: { login: string; password: string; from: string; device: string }): string {
-    const login = this.login(a.login), k1 = `in:${login}:${a.from}`, k2 = `in:${login}`, k3 = `from:${a.from}`;
-    if (this.blocked(k1) || this.blocked(k2) || this.blocked(k3)) throw oops("slow", "Too many wrong tries. Wait 15 minutes, then try again.");
+    const login = this.login(a.login).slice(0, 40), from = placeOf(a.from), k1 = `in:${login}:${from}`, k2 = `in:${login}`, k3 = `from:${from}`, k4 = "in";
+    // k2 and k4 stop guessing from many places at once. A stranger can set those two off, so they never shut a person out of a place they have signed in from before.
+    if (this.blocked(k1) || this.blocked(k3) || ((this.blocked(k2) || this.blocked(k4)) && !this.knows(login, from))) throw oops("slow", "Too many wrong tries. Wait 15 minutes, then try again.");
     const p = one<{ id: string; hash: string | null }>(this.db, "SELECT id,hash FROM people WHERE login=? AND goneAt IS NULL", login);
     // The same work is done for a name that does not exist, so nobody can tell from the time it takes.
-    const right = passwordRight(a.password.slice(0, 500), p?.hash ?? DUMMY); if (!p?.hash || !right) { this.miss(k1, 8, 15 * MIN); this.miss(k2, 40, 15 * MIN); this.miss(k3, 40, 15 * MIN); throw oops("login", "That name and password don't match."); }
-    this.hit(k1, k2); return this.startSession(p.id, a.device);
+    const right = passwordRight(a.password.slice(0, 500), p?.hash ?? DUMMY); if (!p?.hash || !right) { this.miss(k1, 8, 15 * MIN); this.miss(k2, 40, 15 * MIN); this.miss(k3, 40, 15 * MIN); if (this.miss(k4, 300, 15 * MIN) === 1) this.sweep(); throw oops("login", "That name and password don't match."); }
+    this.hit(k1, k2); this.sweep(); this.know(login, from); return this.startSession(p.id, a.device);
   }
   /** The password asked for once more before a change. Wrong ones are counted, like at the door. */
   checkAgain(personId: string, password: string) {
@@ -121,7 +131,7 @@ export class Book {
   client(id: string): Client | null { const c = one<{ id: string; name: string; redirects: string }>(this.db, "SELECT id,name,redirects FROM clients WHERE id=?", id); return c ? { ...c, redirects: JSON.parse(c.redirects) as string[] } : null; }
   /** An app introduces itself. That alone lets it do nothing: a person still has to allow it. */
   addClient(o: { name: string; redirects: string[] }, from: string): Client {
-    const k = `join:${from}`, now = this.now(); if (this.blocked(k)) throw oops("slow", "Too many apps from there. Wait an hour, then try again."); this.miss(k, 30, 60 * MIN);
+    const k = `join:${placeOf(from)}`, now = this.now(); if (this.blocked(k)) throw oops("slow", "Too many apps from there. Wait an hour, then try again."); this.miss(k, 30, 60 * MIN);
     this.db.run("DELETE FROM clients WHERE usedAt IS NULL AND at<?", now - DAY); const id = `app_${token(18)}`;
     this.db.run("INSERT INTO clients (id,name,redirects,at) VALUES (?,?,?,?)", id, o.name, JSON.stringify(o.redirects), now); return { id, name: o.name, redirects: o.redirects };
   }
@@ -145,7 +155,7 @@ export class Book {
   private count(key: string, per: number, add = 1): number { const now = this.now(); if (this.counts.size > 2000) this.counts.clear(); const was = this.counts.get(key), k = was && now - was.at < per ? was : { n: 0, at: now }; k.n += add; if (add) this.counts.set(key, k); return k.n; }
   /** The token door. null: refused. "slow": too many wrong tries from there. */
   swap(a: Swap, from: string): ChatTokens | "slow" | null {
-    const k = `swap:${from}`; if (this.count(k, 15 * MIN, 0) >= MOST_WRONG) return "slow"; const r = "code" in a ? this.swapCode(a) : this.swapRefresh(a); if (!r) this.count(k, 15 * MIN); return r;
+    const k = `swap:${placeOf(from)}`; if (this.count(k, 15 * MIN, 0) >= MOST_WRONG) return "slow"; const r = "code" in a ? this.swapCode(a) : this.swapRefresh(a); if (!r) this.count(k, 15 * MIN); return r;
   }
   /** A code for tokens. A code is spent by its first try, right or wrong. One that comes back a second time may be stolen, so the chat it made ends too. */
   private swapCode(a: Extract<Swap, { code: string }>): ChatTokens | null {
@@ -193,7 +203,7 @@ export class Book {
     const i = this.invite(t), p = i.personId ? this.person(i.personId) : null, s = i.spaceId ? one<{ name: string }>(this.db, "SELECT name FROM spaces WHERE id=?", i.spaceId) : null, by = this.person(i.by), me = session ? this.me(session) : null;
     return { name: p?.name ?? i.name ?? "", login: p?.login ?? null, space: s?.name ?? null, by: by?.name ?? "Harry", reset: !!p?.hash, signedInAs: me && !i.personId ? me.person.name : null, /** They opened their own invite by mistake: nothing to join. */ alreadyIn: !!me && !i.personId && me.spaces.some((x) => x.id === i.spaceId) };
   }
-  acceptInvite(t: string, a: { name?: string; login?: string; password?: string; asMe?: string | null; device: string }): string | null {
+  acceptInvite(t: string, a: { name?: string; login?: string; password?: string; asMe?: string | null; device: string; from?: string }): string | null {
     return this.db.tx(() => {
       const i = this.invite(t), now = this.now(), me = a.asMe ? this.me(a.asMe) : null; let id = i.personId, out: string | null = null;
       if (!id && me) { const here = me.spaces.find((x) => x.id === i.spaceId); if (here) throw oops("clash", `You're already in ${here.name}. This link is for someone else, and it still works.`); id = me.person.id; }
@@ -203,7 +213,7 @@ export class Book {
         const taken = one<{ id: string }>(this.db, "SELECT id FROM people WHERE login=?", login); if (taken && taken.id !== id) throw oops("clash", "Someone already uses that sign-in name.");
         if (id) { this.db.run("UPDATE people SET login=?, hash=? WHERE id=?", login, passwordHash(pw), id); this.db.run("DELETE FROM sessions WHERE personId=?", id); this.endChatsOf(id); }
         else { id = newId("u"); const name = (a.name ?? i.name ?? "").trim(); if (!name) throw oops("bad", "What should we call you?"); this.db.run("INSERT INTO people (id,name,colour,login,hash,admin,at) VALUES (?,?,?,?,?,0,?)", id, name.slice(0, 60), this.nextColour(), login, passwordHash(pw), now); }
-        out = this.startSession(id, a.device); this.hit(`in:${login}`);
+        out = this.startSession(id, a.device); this.hit(`in:${login}`); if (a.from) this.know(login, placeOf(a.from));
       }
       if (i.spaceId) this.db.run("INSERT INTO members (spaceId,personId,role,canApprove,at) VALUES (?,?,?,?,?) ON CONFLICT(spaceId,personId) DO UPDATE SET role=excluded.role, canApprove=excluded.canApprove", i.spaceId, id, i.role, i.canApprove, now);
       this.db.run("UPDATE invites SET usedAt=? WHERE id=?", now, i.id); return out;
