@@ -171,7 +171,8 @@ export interface MenuShopProps {
   /** The ? button. Without it, ? shows a one-line tip. */
   onHelp?: () => void;
   /** The settings button. Hidden without it. */
-  onSettings?: () => void;
+  /** The gear, with the shelf and item on show, so Settings' Back opens the Shop there again. */
+  onSettings?: (at?: { cat: string; id: string; level: number }) => void;
   /** The game's bottom bar (MainBar.tsx), as every other screen gets it. */
   mainBar?: React.ReactNode;
   /** Start on this category (test pages, a shop link). */
@@ -362,7 +363,7 @@ function MenuShopNew({ career, onBack, onBuyKib, onBuyBoot, onBuyItem, onBuyFrom
 
   const hud = (
     <>
-      <GameBar career={career} onHome={onBack} onHelp={onHelp ?? (() => setTip((t) => !t))} onSettings={onSettings ?? (() => {})} />
+      <GameBar career={career} onHome={onBack} onHelp={onHelp ?? (() => setTip((t) => !t))} onSettings={() => onSettings?.({ cat, id: key, level: lv })} />
       <TopHud career={career} screen="shop" pick={hudPick} />
     </>
   );

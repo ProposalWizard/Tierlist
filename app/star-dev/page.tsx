@@ -120,7 +120,7 @@ import { checkNewAchievements } from "@/lib/star/achievements";
 import { earnedBetween, addSeasonRecords, type EarnPop } from "@/lib/star/earnPops";
 // The unlock chain a new career walks (Harry, 1 Oct 2026, P13-P40).
 import { needsYou, barBadges, needsInput, transferWindowWeeks, transferWindowLine, type NeedId } from "@/lib/star/needsYou";
-import { openFrom as navOpenFrom, backFrom as navBackFrom, backLabelFor, ROOT_PHASES, type NavEntry, type NavSpot } from "@/lib/star/navReturn";
+import { openFrom as navOpenFrom, backFrom as navBackFrom, backLabelFor, settingsSpotOk, shopPhaseFor, ROOT_PHASES, type NavEntry, type NavSpot } from "@/lib/star/navReturn";
 import { keepsHouseFromGarden, houseBack } from "@/lib/star/home3d/houseBack";
 import { isStory, storyBeat, ackBeat, beatText, trainingDayOn, trainingDayLeft, recordTrainingDayDrill, TRAINING_DAY, type Beat } from "@/lib/star/story";
 import { isOpen, hasSeen, markSeen, recordDrill, drillMessageDue, recordLeagueVisit, recordFirstMatch, recordBossMeeting, recordPhoneBought, lockHint, installApp, appInstalled, appIsNew, newAppCount, markAppOpened, LOCK_HINT, pendingAnnouncements, markAnnounced, nextStep, slotQuestionDue, setBottomLeft, bottomLeft, gameFirst, managerTalkDue, phoneShortfall, phoneStepLine, DRILLS_TO_OPEN_SHOP } from "@/lib/star/unlocks";
@@ -547,6 +547,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     if (spot.homePage !== undefined) setHomePage(spot.homePage);
     if (spot.trainingTab) setTrainingTab(spot.trainingTab);
     setActiveNav((spot.nav ?? "home") as NavTab);
+    // The Shop opens again on the shelf and the item you were looking at.
+    if (spot.shop) { setMenuStart(spot.shop.cat === "cans" || spot.shop.cat === "boots" ? null : spot.shop.cat as StyleGroup); setShopFocus({ phase: spot.phase, id: spot.shop.id, level: spot.shop.level }); }
     setPhase(spot.phase);
   }, []);
   /** Open `to`, remembering `from` as its way back. */
@@ -561,6 +563,12 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     restoreSpot(spot);
     return true;
   }, [restoreSpot]);
+  /** Every Settings button: remember this screen, so Settings' Back returns to it (K22). */
+  const openSettings = useCallback((shop?: { cat: string; id: string; level: number }) => {
+    const at: StarPhase = shop ? shopPhaseFor(shop.cat) : phase;
+    pushFrom({ phase: at, nav: activeNav, homePage, trainingTab, ...(shop ? { shop } : {}) }, "settings");
+    setPhase("settings");
+  }, [phase, activeNav, homePage, trainingTab, pushFrom]);
   /** The 3D shop's "See it in the shop": which shop to open, on which item.
    *  Forgotten as soon as you leave that shop. */
   const [shopFocus, setShopFocus] = useState<{ phase: StarPhase; id: string; level: number } | null>(null);
@@ -1352,11 +1360,16 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
    * the load path already asks to decide which shell to resume onto.
    */
   const handleBackFromSettings = useCallback(() => {
+    // Back to the very screen the gear was pressed on, while this career can still be on it.
+    const { spot } = navBackFrom(navStack.current, phaseNow.current);
+    const here = !spot || !career || settingsSpotOk(spot, { club: hasClub(career), youth: career.placement?.kind === "youth" });
     if (career && !hasClub(career)) {
+      if (spot && here && goBackRemembered()) return;
       setPhase(clublessPhaseFor(career));
       return;
     }
-    if (goBackRemembered()) return;
+    if (here && goBackRemembered()) return;
+    navStack.current = [];
     setActiveNav("home");
     setPhase("dashboard");
   }, [career, goBackRemembered]);
@@ -4073,7 +4086,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
           else { setCareer(agreed); setPhase("scout-offers"); }
         }}
         onSeeOthers={firstContract ? undefined : () => setPhase("scout-offers")}
-        onSettings={() => setPhase("settings")}
+        onSettings={() => openSettings()}
       />
     );
   }
@@ -4131,7 +4144,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
             : { club: talk.club, wage: weekly } });
           setPhase("scout-offers");
         }}
-        onSettings={() => setPhase("settings")}
+        onSettings={() => openSettings()}
       />
     );
   }
@@ -4154,7 +4167,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         youthClub={youthTaker?.club ?? null}
         onNoOffers={() => setPhase(youthOrFreeAgent())}
         onAccept={offer => signTrialOffer(offer)}
-        onSettings={() => setPhase("settings")}
+        onSettings={() => openSettings()}
       />
     );
   }
@@ -4175,7 +4188,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onTrial={career.trial && !trialComplete(career.trial)
           ? () => setPhase("trial-stages")
           : undefined}
-        onSettings={() => setPhase("settings")}
+        onSettings={() => openSettings()}
       />
     );
   }
@@ -4199,7 +4212,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onRest={handleRest}
         onPromote={handleYouthPromotion}
         onLeague={() => { setActiveNav(null); setPhase("league"); }}
-        onSettings={() => setPhase("settings")}
+        onSettings={() => openSettings()}
       />
     );
   }
@@ -4878,7 +4891,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         }}
         // Leo's bug fixes: Settings' Back returns to these talks (the offer
         // stays held), not Home with the window lost.
-        onSettings={() => { if (bugFixesOn) pushFrom({ phase, nav: activeNav, homePage, trainingTab }, "settings"); setPhase("settings"); }}
+        onSettings={() => openSettings()}
       />
     );
   }
@@ -4925,11 +4938,9 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   // first time you are there (a new career only — an old save has seen it all).
   const firstHelp = (screen: HelpScreen) => !!career.unlocks && !hasSeen(career, `help-${screen}`);
   const helpSeen = (screen: HelpScreen) => () => setCareer(c => (c ? markSeen(c, `help-${screen}`) : c));
-  // The gear remembers where it was pressed, so Settings' Back returns there.
-  const openSettings = () => { pushFrom({ phase, nav: activeNav, homePage, trainingTab }, "settings"); setPhase("settings"); };
   const screenHud = (screen: HudScreen, help?: HelpScreen) => (
     <>
-      <GameBar career={career} onHome={() => handleNavigate("home")} onSettings={openSettings} onHelp={help ? () => setHelpTour(HELP_TOURS[help]) : undefined} />
+      <GameBar career={career} onHome={() => handleNavigate("home")} onSettings={() => openSettings()} onHelp={help ? () => setHelpTour(HELP_TOURS[help]) : undefined} />
       <TopHud career={career} screen={screen} onUseCan={handleUseCan} onOpenCans={() => setPhase("shop-kib")} onCareer={setCareer} passBar={passBar} />
     </>
   );
@@ -5063,7 +5074,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
             onBuyFromBlackMarket={handleBuyFromBlackMarket}
             onUseCan={handleUseCan}
             onHelp={() => setHelpTour(HELP_TOURS[shopHelp])}
-            onSettings={() => setPhase("settings")}
+            onSettings={(at) => openSettings(at?.cat ? at : undefined)}
           />
           </SwipeBack>
         ) : (
@@ -5618,7 +5629,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onTrial={career.trial && !trialComplete(career.trial)
           ? () => setPhase("trial-stages")
           : undefined}
-        onSettings={() => setPhase("settings")}
+        onSettings={() => openSettings()}
       />
     );
   }
@@ -5784,7 +5795,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       onExit={handleExit}
       // v0.25: after the first game, Relations goes straight into the manager's talk.
       onNavigate={navTo}
-      onSettings={openSettings}
+      onSettings={() => openSettings()}
       activeNav={phase === "skills" ? (trainingTab === "life" ? "life" : "skills") : activeNav}
       // A red dot while something on the phone is unread; it clears once you
       // have opened it (lib/star/phoneUnread.ts; Harry, P89).
