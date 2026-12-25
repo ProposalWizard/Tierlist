@@ -37,7 +37,7 @@ describe("links", () => {
   });
   it("say whose page they are, and what to call a post for now", () => {
     expect(makerFromLink("https://www.youtube.com/@TifoFootball/videos")).toEqual({ platform: "youtube", name: "TifoFootball" }); expect(makerFromLink("https://www.instagram.com/433/?hl=en")).toEqual({ platform: "instagram", name: "433" }); expect(makerFromLink("https://www.instagram.com/reel/Cabc/")).toBeNull(); expect(makerFromLink("https://www.tiktok.com/@guy?lang=en")).toEqual({ platform: "tiktok", name: "guy" }); expect(makerFromLink("https://example.com/me")).toBeNull();
-    expect([nameFor("https://vm.tiktok.com/Z/"), nameFor("https://www.instagram.com/p/Cabc/"), nameFor("https://www.example.com/a")]).toEqual(["TikTok video", "Instagram post", "example.com"]);
+    expect([nameFor("https://vm.tiktok.com/Z/"), nameFor("https://www.instagram.com/p/Cabc/"), nameFor("https://www.instagram.com/reel/Cabc/"), nameFor("https://www.example.com/a")]).toEqual(["TikTok video", "Instagram post", "Instagram reel", "example.com"]);
   });
   it("never lead the hub to a private or odd address", () => {
     for (const l of ["https://example.com/a", "https://www.tiktok.com/@a/video/1", "https://example.com:443/a", "https://xn--mnchen-3ya.de/"]) expect(openWeb(l), l).toBe(true);
