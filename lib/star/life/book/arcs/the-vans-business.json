@@ -1,8 +1,8 @@
 {
  "id": "arc-the-vans-business",
- "title": "His business",
+ "title": "You're down for Tuesday",
  "owner": "pal",
- "summary": "Your mate's van has become six vans, and the club uses them for every away kit run. He's had an idea: when you finish playing, you come and work for him. He's had a polo shirt made with your name on it.",
+ "summary": "Your mate's got four vans now, and a board for who goes in which. You're on it. You're in van four on Tuesday. He says it's only in case.",
  "size": "small",
  "about": {
   "who": [
@@ -40,25 +40,25 @@
  "ends": [
   {
    "id": "the-polo-shirt",
-   "title": "The polo shirt",
-   "text": "You've a job waiting at your mate's firm when you finish. The polo shirt is in a drawer, ironed."
+   "title": "A written warning",
+   "text": "You've got a job waiting, when you finish. It's three warnings and you're out. You've had four."
   },
   {
    "id": "the-office",
-   "title": "The office",
-   "text": "You told your mate no thanks, and he named the office after you anyway."
+   "title": "It was that or Baz",
+   "text": "You said no. Your name's on the office door anyway, and he keeps the ladders in it."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "vbz-1-polo",
-   "title": "The polo shirt",
+   "title": "Van four",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-vbz-1-polo",
-    "title": "The polo shirt",
+    "title": "Van four",
     "category": "life",
     "place": "town:yard",
     "size": "small",
@@ -72,7 +72,7 @@
      ]
     },
     "setup": [
-     "{pal.short} shows you round the yard: six vans, a portakabin, a man called Gaz on the forklift. On the desk, a polo shirt in the firm's green with your name stitched on it."
+     "{pal.name}'s got a unit now, by the tip, with four vans in it. One of them still smells of eels. There's a board on the wall for who goes where. You're on it. You're in van four on Tuesday."
     ],
     "talk": {
      "start": "a",
@@ -80,8 +80,9 @@
       "a": {
        "who": "pal",
        "say": [
-        "{if told(arc-the-van:having-the-van)}\"You said you were having the van if I never paid. You can have a polo shirt instead.\"{/if}{if told(arc-the-van:i-know)}\"You said 'I know' when I swore I'd pay you back. I did. So hear me out.\"{/if}",
-        "\"When you're done playing, I mean. Partner, your name on the door. You've the face, I've the vans.\""
+        "He goes and stands in front of the board. \"Oh, that's only in case. For after. Well, you've got to do SOMETHING. My uncle stopped work, and he got a parrot.\"",
+        "He's holding something behind his back. \"It's only a shirt, honestly. It's got your name on, that's all.\"",
+        "{if told(arc-the-van:having-the-van)}\"You did say you'd have the van.\"{/if}"
        ],
        "replies": [
         {
@@ -92,6 +93,33 @@
          "told": "keep-ironed"
         },
         {
+         "id": "tuesday",
+         "label": "\"What's on Tuesday?\"",
+         "tone": "honest",
+         "goto": "b"
+        },
+        {
+         "id": "no",
+         "label": "\"I thought I'd be a coach.\"",
+         "tone": "honest",
+         "end": "no",
+         "told": "going-to-coach"
+        }
+       ]
+      },
+      "b": {
+       "who": "pal",
+       "say": [
+        "\"Gutters. It's a school.\" He's having a look at the board himself. \"It's a two-man job, a school. It's a two-man job, y'know, most of it.\""
+       ],
+       "replies": [
+        {
+         "id": "school",
+         "label": "\"I'm not doing anything Tuesday.\"",
+         "tone": "kind",
+         "end": "school"
+        },
+        {
          "id": "maybe",
          "label": "\"Ask me when my knees go.\"",
          "tone": "confident",
@@ -100,7 +128,7 @@
         },
         {
          "id": "no",
-         "label": "\"I'm going to coach, mate.\"",
+         "label": "\"I thought I'd be a coach.\"",
          "tone": "honest",
          "end": "no",
          "told": "going-to-coach"
@@ -111,7 +139,7 @@
      "ends": {
       "yes": [
        {
-        "text": "He hangs it in the portakabin on a hanger with a carrier bag over it.",
+        "text": "It's green. He hangs it up by the door, with a carrier bag over it. He writes IRONED on the bag.",
         "npc": [
          {
           "slot": "pal",
@@ -122,13 +150,31 @@
          "set": {
           "path": "yes"
          }
+        }
+       }
+      ],
+      "school": [
+       {
+        "text": "It takes all day. There's a pigeon in it. By dinner time there's a face at every window. The head comes out, and she has a good long look at you, up the ladder. \"He's on a trial,\" says {pal.short}.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 8
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "yes"
+         }
         },
-        "cutscene": "cs-hand-over"
+        "effects": {
+         "energy": -6
+        }
        }
       ],
       "maybe": [
        {
-        "text": "\"Your knees went in 2019,\" he says. He folds the shirt into a drawer.",
+        "text": "He has a look at them. \"How long have you got?\" he says. He leaves you on the board.",
         "npc": [
          {
           "slot": "pal",
@@ -139,13 +185,12 @@
          "set": {
           "path": "maybe"
          }
-        },
-        "cutscene": "cs-physio-room"
+        }
        }
       ],
       "no": [
        {
-        "text": "He's quiet for a bit. \"Fair enough. Better at that than at vans.\"",
+        "text": "\"No, no. Yeah. Course,\" he says. He gets his sleeve, and he rubs you off the board. It doesn't all come off.",
         "npc": [
          {
           "slot": "pal",
@@ -157,8 +202,7 @@
           "path": "no"
          }
         },
-        "snub": "pal",
-        "cutscene": "cs-handshake"
+        "snub": "pal"
        }
       ]
      }
@@ -172,11 +216,11 @@
      }
     ]
    },
-   "hint": "Your mate wants you at his firm when you finish"
+   "hint": "Your mate's got a unit now, by the tip"
   },
   {
    "id": "vbz-2-later",
-   "title": "The new office",
+   "title": "Off sick",
    "stage": "3d",
    "after": {
     "beat": "vbz-1-polo",
@@ -188,7 +232,7 @@
    "n": 2,
    "event": {
     "id": "arc-vbz-2-later",
-    "title": "The new office",
+    "title": "Off sick",
     "category": "life",
     "place": "town:yard",
     "size": "small",
@@ -203,20 +247,18 @@
      ]
     },
     "setup": [
-     "A season on. A new office at the yard, brick this time, and a sign going up over the door.",
-     "{if told(keep-ironed)}{pal.short} texts: \"Kept it ironed, like you said.\"{/if}",
-     "{if told(knees-go)}{pal.short} texts: \"How are the knees? Asking for a sign.\"{/if}",
-     "{if told(going-to-coach)}{pal.short} texts: \"Coach, you said. Come and look anyway.\"{/if}"
+     "{if !arc.path=='no'}There's a new board. You're on it every Tuesday, all the way down. It says OFF SICK next to every one of them. In August it says HOLIDAY.{/if}",
+     "{if arc.path=='no'}There's a new board. There's four vans on it, and there's a gap in van four, every Tuesday, all the way down. Nobody's been put in it.{/if}"
     ],
     "choices": [
      {
       "id": "look",
-      "label": "Go and look at the sign.",
+      "label": "Have a look round.",
       "tone": "kind",
       "outcomes": [
        {
         "if": "!arc.path=='no'",
-        "text": "THE STRIKER'S ROOM. The polo shirt is on a hook inside the door.",
+        "text": "Your shirt's still up by the door. It's green, and it's been ironed. There's an envelope pinned to it. It's a written warning, for your attendance.",
         "npc": [
          {
           "slot": "pal",
@@ -240,7 +282,7 @@
         }
        },
        {
-        "text": "THE STRIKER'S ROOM. \"Seeing as you won't come,\" he says.",
+        "text": "There's an office now, with a door. It's got your name on it. \"It was that or Baz,\" he says. He keeps the ladders in there.",
         "npc": [
          {
           "slot": "pal",
@@ -267,12 +309,12 @@
      },
      {
       "id": "skip",
-      "label": "Text him well done.",
+      "label": "\"I've only come about my gutter.\"",
       "tone": "calm",
       "outcomes": [
        {
-        "if": "arc.path=='yes'",
-        "text": "He sends a photo of the shirt on its hook.",
+        "if": "!arc.path=='no'",
+        "text": "He gets a form out. He has a look at the board, and he runs his finger down it. \"I can't do you Tuesday,\" he says. \"He's off sick.\"",
         "npc": [
          {
           "slot": "pal",
@@ -296,7 +338,7 @@
         }
        },
        {
-        "text": "He sends a photo of the sign with your name on it.",
+        "text": "He gets a form out. \"I can do you a Tuesday,\" he says. He writes you in the gap. He does it in the pen that doesn't come off.",
         "npc": [
          {
           "slot": "pal",
@@ -330,7 +372,7 @@
      }
     ]
    },
-   "hint": "A season on, your mate's firm"
+   "hint": "You've got a gutter hanging off"
   }
  ]
 }

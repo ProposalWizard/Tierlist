@@ -501,7 +501,7 @@
     "variants": [
      {
       "if": "!kid.overall>=1",
-      "setupSwap": "You've gone to watch {kid.short} do a session with the little ones, on your day off. The under-nines are coming down the steps. There's fourteen of them, and they're all coming down sideways."
+      "setupSwap": "You've called in on your way, to watch {kid.short} do a session with the little ones. The under-nines are coming down the steps. There's fourteen of them, and they're all coming down sideways."
      }
     ]
    },

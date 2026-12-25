@@ -1,8 +1,8 @@
 {
  "id": "arc-the-column",
- "title": "Your column",
+ "title": "Who's one?",
  "owner": "broadsheet",
- "summary": "The serious paper wants a weekly column in your name. A writer will do it from a phone call on Mondays. In week four he writes something you'd never say. A season on, the column's still going.",
+ "summary": "You've got a column in the serious paper. A man rings you on a Monday, and you say two words, and he types for a minute. Last week you said enigma. You've never said enigma.",
  "size": "small",
  "about": {
   "who": [
@@ -46,25 +46,25 @@
  "ends": [
   {
    "id": "your-words",
-   "title": "Your words",
-   "text": "You had a column in the serious paper, and you made the writer use your words."
+   "title": "Yeah. Good.",
+   "text": "You've got a column in the serious paper. It's about two words, and a very big photo of you."
   },
   {
    "id": "his-words",
-   "title": "His words",
-   "text": "You had a column in the serious paper. Most of it was his."
+   "title": "Mostly weather",
+   "text": "You had a column in the paper for a bit. A golfer's got it now. It's mostly weather."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "col-1",
-   "title": "Week four",
+   "title": "A ring round enigma",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-col-1",
-    "title": "Week four",
+    "title": "A ring round enigma",
     "category": "media",
     "place": "home:sofa",
     "size": "small",
@@ -81,7 +81,8 @@
      ]
     },
     "setup": [
-     "Week four of your column in the {broadsheet.outlet}. {broadsheet.name} writes it from a twenty-minute call on Mondays. This week's says the gaffer's tactics are \"brave, and in places baffling\". You've never said baffling in your life."
+     "You've got a column in the {broadsheet.outlet}. {broadsheet.name} rings you on a Monday, and you tell him about your week, and he types it up.",
+     "Last week's had the gaffer down as an enigma in a tracksuit. It's been up on the gaffer's door since Thursday. He's put a ring round enigma."
     ],
     "talk": {
      "start": "c1",
@@ -89,32 +90,85 @@
       "c1": {
        "who": "broadsheet",
        "say": [
-        "\"It's what you meant. I made it read better. Everyone's talking about it, which is the point.\""
+        "You can hear him getting his keyboard ready. \"And how was your week?\""
        ],
        "replies": [
         {
-         "id": "change",
-         "label": "\"Use my words or I'm out.\"",
-         "tone": "brave",
-         "end": "change"
-        },
-        {
-         "id": "fine",
-         "label": "\"Fine. Just ask me first.\"",
+         "id": "good",
+         "label": "\"Yeah. Good.\"",
          "tone": "calm",
-         "end": "fine"
+         "goto": "c2"
         },
         {
-         "id": "out",
-         "label": "\"I'm stopping the column.\"",
-         "tone": "cold",
-         "end": "out"
+         "id": "enigma",
+         "label": "\"I never said enigma.\"",
+         "tone": "honest",
+         "goto": "c3"
         },
         {
          "id": "quiet",
          "label": "Say nothing.",
          "silent": true,
+         "goto": "c2"
+        }
+       ]
+      },
+      "c2": {
+       "who": "broadsheet",
+       "say": [
+        "You can hear him typing. It goes on for about a minute. \"'It was, one feels, a good week,'\" he reads. \"Happy with that?\""
+       ],
+       "replies": [
+        {
+         "id": "one",
+         "label": "\"Who's one?\"",
+         "tone": "honest",
+         "goto": "c3"
+        },
+        {
+         "id": "change",
+         "label": "\"Just put what I say.\"",
+         "tone": "brave",
+         "end": "change"
+        },
+        {
+         "id": "fine",
+         "label": "\"Yeah. That's fine.\"",
+         "tone": "calm",
          "end": "fine"
+        },
+        {
+         "id": "out",
+         "label": "\"I'm packing this in.\"",
+         "tone": "cold",
+         "end": "out"
+        }
+       ]
+      },
+      "c3": {
+       "who": "broadsheet",
+       "say": [
+        "{if said:enigma}\"Well, no. You said he was a bit weird. I've made it nicer.\"{/if}{if said:one}\"You are,\" he says. \"You're one.\"{/if}",
+        "He's typing that as well. You can hear him. \"Oh, it's lovely, this. I used to do gardening, y'know. Fourteen years. It's mostly slugs.\""
+       ],
+       "replies": [
+        {
+         "id": "change",
+         "label": "\"Just put what I say.\"",
+         "tone": "brave",
+         "end": "change"
+        },
+        {
+         "id": "fine",
+         "label": "\"Go on, then. Put what you like.\"",
+         "tone": "calm",
+         "end": "fine"
+        },
+        {
+         "id": "out",
+         "label": "\"I'm packing this in.\"",
+         "tone": "cold",
+         "end": "out"
         }
        ]
       }
@@ -122,7 +176,7 @@
      "ends": {
       "change": [
        {
-        "text": "Week five is your words. It's shorter and it says \"to be fair\" three times. The gaffer reads it out at training in a voice.",
+        "text": "This week's is two words long. It says, \"Yeah. Good.\" The rest of the page is a photo of you. The gaffer's put it up on his door. He hasn't put a ring round anything.",
         "effects": {
          "boss": 1
         },
@@ -147,13 +201,12 @@
          "set": {
           "path": "mine"
          }
-        },
-        "cutscene": "cs-physio-room"
+        }
        }
       ],
       "fine": [
        {
-        "text": "The gaffer has the column pinned to his office door, with \"baffling\" circled. He doesn't mention it. He doesn't have to.",
+        "text": "On the Thursday you're \"hitherto unconvinced by the cones\". That goes up on the door as well. The lads have got hold of hitherto. They shout it at you for corners.",
         "effects": {
          "boss": -2
         },
@@ -171,15 +224,15 @@
          "set": {
           "path": "his"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "out": [
        {
-        "text": "The paper runs a last column, written by him, about how footballers don't like words.",
+        "text": "There's one more on the Thursday. It's about you going. It says you left \"much as you arrived, without a verb\". The gaffer's put a ring round verb.",
         "effects": {
-         "fame": -1
+         "fame": -1,
+         "boss": 1
         },
         "npc": [
          {
@@ -189,10 +242,9 @@
         ],
         "arc": {
          "set": {
-          "path": "his"
+          "path": "out"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ]
      }
@@ -210,12 +262,11 @@
      }
     ]
    },
-   "hint": "Your column has a problem",
-   "cutscene": "cs-drive-call"
+   "hint": "The gaffer's put a ring round a word"
   },
   {
    "id": "col-2",
-   "title": "A season on",
+   "title": "It's a Monday",
    "stage": "phone",
    "after": {
     "beat": "col-1",
@@ -227,7 +278,7 @@
    "n": 2,
    "event": {
     "id": "arc-col-2",
-    "title": "A season on",
+    "title": "It's a Monday",
     "category": "media",
     "place": "home:sofa",
     "size": "small",
@@ -241,23 +292,24 @@
      ]
     },
     "setup": [
-     "A season on. The {broadsheet.outlet} wants to renew the column.",
-     "{if arc.path=='mine'}{broadsheet.short} says it's the only column in the paper with \"to be fair\" in it, and the readers like it.{/if}",
-     "{if arc.path=='his'}He's sent you this week's in advance. You've used the word \"hitherto\".{/if}"
+     "It's a Monday, and it's {broadsheet.name}. He's ringing about another year.",
+     "{if arc.path=='mine'}\"They LOVE it,\" he says. \"There's a woman got it on a mug. Yeah. Good. It's on a MUG.\"{/if}",
+     "{if arc.path=='his'}\"I've done this week's,\" he says. \"I did it yesterday. I didn't want to bother you.\"{/if}",
+     "{if arc.path=='out'}\"I've got a golfer doing it now,\" he says. \"He just tells me the weather. I've put overcast four weeks running.\"{/if}"
     ],
     "choices": [
      {
       "id": "renew",
-      "label": "Renew it, your words.",
+      "label": "{if arc.path=='his'}\"Read me it, then.\"{/if}{if !arc.path=='his'}\"Go on, then.\"{/if}",
       "tone": "confident",
       "outcomes": [
        {
-        "if": "arc.path=='mine'",
-        "text": "You do a year. Your mum cuts every one out.",
+        "if": "arc.path=='his'",
+        "text": "\"'It was a chastening week,'\" he reads. \"It was all right,\" you say. It goes quiet. Then you can hear him deleting it. That takes about a minute as well.",
         "npc": [
          {
           "slot": "broadsheet",
-          "bond": 4
+          "respect": 2
          }
         ],
         "arc": {
@@ -265,11 +317,24 @@
         }
        },
        {
-        "text": "You make him rewrite this week's in your words. He sighs, and does it.",
+        "if": "arc.path=='out'",
+        "text": "\"And how was your week?\" he says. \"Yeah,\" you say. \"Good.\" You can hear him type it. It takes him two seconds. \"Oh, that's lovely,\" he says.",
         "npc": [
          {
           "slot": "broadsheet",
           "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "your-words"
+        }
+       },
+       {
+        "text": "\"And how was your week?\" he says. \"Not bad,\" you say. It goes quiet. \"Not BAD?\" he says. \"Oh, they'll go mad for that.\"",
+        "npc": [
+         {
+          "slot": "broadsheet",
+          "bond": 4
          }
         ],
         "arc": {
@@ -280,11 +345,43 @@
      },
      {
       "id": "stop",
-      "label": "Let it go.",
+      "label": "{if arc.path=='mine'}\"I've run out.\"{/if}{if arc.path=='his'}\"You don't need me, do you?\"{/if}{if arc.path=='out'}\"I'm all right, ta.\"{/if}",
       "tone": "calm",
       "outcomes": [
        {
-        "text": "The column ends. A lad from another club gets it, with \"hitherto\".",
+        "if": "arc.path=='his'",
+        "text": "\"I wouldn't say THAT,\" he says. You can hear him typing it. There's a golfer doing it by the next week.",
+        "npc": [
+         {
+          "slot": "broadsheet",
+          "bond": -2
+         }
+        ],
+        "effects": {
+         "reputation": -1
+        },
+        "arc": {
+         "end": "his-words"
+        }
+       },
+       {
+        "if": "arc.path=='out'",
+        "text": "\"No, no. Course,\" he says. It goes quiet. \"What's it doing where you are?\" he says. \"Is it dry?\"",
+        "npc": [
+         {
+          "slot": "broadsheet",
+          "bond": -2
+         }
+        ],
+        "effects": {
+         "reputation": -1
+        },
+        "arc": {
+         "end": "his-words"
+        }
+       },
+       {
+        "text": "\"You've only HAD two,\" he says. They give it to a golfer the week after. He does a page and a half on the wind.",
         "npc": [
          {
           "slot": "broadsheet",
@@ -313,7 +410,7 @@
      }
     ]
    },
-   "hint": "A season on, the column"
+   "hint": "It's Monday, and the phone's going"
   }
  ]
 }

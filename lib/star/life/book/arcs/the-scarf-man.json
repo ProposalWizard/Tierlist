@@ -1,8 +1,8 @@
 {
  "id": "arc-the-scarf-man",
- "title": "The scarf man",
+ "title": "Five pounds, two for ten",
  "owner": "chairman",
- "summary": "An old man has sold scarves from a pram outside the ground for thirty years. They're not official, and the chairman wants him moved on. He asks you to have a word. A season on, the pram.",
+ "summary": "There's an old man outside the ground with a pram full of scarves. He's got the year wrong on them. He's had it wrong for thirty years, and people have had it tattooed. The chairman wants you to have a word.",
  "size": "small",
  "about": {
   "who": [
@@ -36,27 +36,27 @@
  "ends": [
   {
    "id": "the-pram",
-   "title": "The pram",
-   "text": "The old man who sells scarves from a pram outside the ground is still there. The club sells his scarves in the shop now, and he's very rude about the price."
+   "title": "The wrong year",
+   "text": "He's still out there with the pram. The club shop's got the wrong year on theirs now as well."
   },
   {
    "id": "moved-on",
-   "title": "Moved on",
-   "text": "The old scarf man was moved on from outside the ground. There's an official stall there now. It sells the same scarves for twice as much."
+   "title": "The right year",
+   "text": "There's a stall there now, with the right year on. Everybody's still got the old one."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "scm-1-pram",
-   "title": "The pram",
+   "title": "Look at that",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-scm-1-pram",
-    "title": "The pram",
+    "title": "Look at that",
     "category": "club",
-    "place": "training:corridor",
+    "place": "ground:turnstiles",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -64,12 +64,11 @@
     "speaker": "chairman",
     "trigger": {
      "when": [
-      "arrive:training",
       "walkout"
      ]
     },
     "setup": [
-     "Outside the ground, an old man has sold scarves out of a pram for thirty years. Five pound each. Not official. {chairman.name} catches you in the car park. \"He's costing the club shop money. Have a word. He'll listen to a player.\""
+     "There's an old man outside the ground with a pram full of scarves. He's been there thirty years. It's five pounds each, two for ten. {chairman.name}'s got you round the corner, where he can't see."
     ],
     "talk": {
      "start": "c1",
@@ -77,26 +76,60 @@
       "c1": {
        "who": "chairman",
        "say": [
-        "\"Nicely, mind. I'm not a monster. Just tell him the club's brought in its own stall.\""
+        "\"Between us. Look at that.\" He's got one up his sleeve. \"He's got the YEAR wrong. He's had it wrong for thirty years. There's people had that TATTOOED. Just have a word. He'd listen to a player.\""
        ],
        "replies": [
         {
-         "id": "no",
-         "label": "\"He's been there thirty years. I'm not moving him.\"",
-         "tone": "brave",
-         "end": "no",
-         "told": "not-moving-him"
+         "id": "year",
+         "label": "\"What year is it meant to be?\"",
+         "tone": "honest",
+         "goto": "c2"
         },
         {
          "id": "buy",
-         "label": "Buy a scarf off him instead, in front of everyone.",
+         "label": "Go and buy one.",
          "tone": "kind",
          "end": "buy",
          "told": "bought-scarf"
         },
         {
+         "id": "no",
+         "label": "\"I'm not moving him.\"",
+         "tone": "brave",
+         "end": "no",
+         "told": "not-moving-him"
+        },
+        {
          "id": "word",
-         "label": "Go and have the word.",
+         "label": "Go and have a word.",
+         "tone": "cold",
+         "end": "word"
+        }
+       ]
+      },
+      "c2": {
+       "who": "chairman",
+       "say": [
+        "\"It's… it's not THAT.\" He has a look at his tie. It's not on his tie. \"It's on the gates. Are you having a word or not?\""
+       ],
+       "replies": [
+        {
+         "id": "buy",
+         "label": "Go and buy one.",
+         "tone": "kind",
+         "end": "buy",
+         "told": "bought-scarf"
+        },
+        {
+         "id": "no",
+         "label": "\"I'm not moving him.\"",
+         "tone": "brave",
+         "end": "no",
+         "told": "not-moving-him"
+        },
+        {
+         "id": "word",
+         "label": "Go and have a word.",
          "tone": "cold",
          "end": "word"
         }
@@ -106,7 +139,7 @@
      "ends": {
       "no": [
        {
-        "text": "\"Thirty years of not paying for a licence,\" says the chairman. But he doesn't send anyone else.",
+        "text": "\"Right,\" he says. \"Right.\" He puts the scarf back up his sleeve. When you see him later on he's got it round his neck. \"It's only for the cold,\" he says.",
         "effects": {
          "boss": -1
         },
@@ -122,12 +155,20 @@
          "set": {
           "path": "stayed"
          }
-        }
+        },
+        "remember": [
+         {
+          "slot": "chairman",
+          "tag": "kept-the-scarf-man",
+          "strength": 3,
+          "mark": false
+         }
+        ]
        }
       ],
       "buy": [
        {
-        "text": "You buy one and wear it on the coach. The photo goes round. The queue at the pram is longer than at the club shop for a month.",
+        "text": "\"Five pounds,\" says the old man. \"Two for ten.\" You have two. By the night there's a photo of you in them, and by the next match there's a queue right round the corner. They've all got the wrong year on.",
         "effects": {
          "fans": 3
         },
@@ -142,12 +183,20 @@
          "set": {
           "path": "stayed"
          }
-        }
+        },
+        "remember": [
+         {
+          "slot": "chairman",
+          "tag": "kept-the-scarf-man",
+          "strength": 3,
+          "mark": false
+         }
+        ]
        }
       ],
       "word": [
        {
-        "text": "He listens. He says, \"Right you are, son.\" He's gone the next week. The pram is in a skip by the car park.",
+        "text": "\"Right you are, son,\" he says. He gives you one for nothing. He goes off down the road with the pram. It squeaks. You can hear it all the way to the lights.",
         "effects": {
          "fans": -2
         },
@@ -155,7 +204,13 @@
          "set": {
           "path": "gone"
          }
-        }
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 3
+         }
+        ]
        }
       ]
      }
@@ -169,11 +224,11 @@
      }
     ]
    },
-   "hint": "The chairman wants something done"
+   "hint": "The chairman's got a scarf on him"
   },
   {
    "id": "scm-1d-deep",
-   "title": "The scarf",
+   "title": "Eleven foot",
    "stage": "3d",
    "after": {
     "beat": "scm-1-pram",
@@ -184,7 +239,7 @@
    },
    "event": {
     "id": "arc-scm-1d-deep",
-    "title": "The scarf",
+    "title": "Eleven foot",
     "category": "club",
     "place": "ground:turnstiles",
     "size": "small",
@@ -194,12 +249,11 @@
     "speaker": "chairman",
     "trigger": {
      "when": [
-      "arrive:training",
       "walkout"
      ]
     },
     "setup": [
-     "The old scarf man stops you on the way in. From the pram he takes a scarf with your name knitted in, very wonky. \"My wife did it. She's eighty-one. Her eyes aren't what they were.\""
+     "The old man's got something for you, out of the bottom of the pram. It's got your name on it. It's eleven foot long. \"My wife did it,\" he says. \"She does it in front of the snooker. She forgets to stop.\""
     ],
     "talk": {
      "start": "a",
@@ -207,25 +261,25 @@
       "a": {
        "who": "chairman",
        "say": [
-        "The chairman is watching from the main door."
+        "{chairman.short}'s in the main door, and he's got one off the club shop. \"You could wear THIS one. It's got the right year on. I've had it checked.\""
        ],
        "replies": [
         {
          "id": "wear",
-         "label": "Wear it in for the warm-up.",
+         "label": "Wear the long one out.",
          "tone": "kind",
          "end": "wear"
         },
         {
          "id": "thanks",
-         "label": "Thank him and put it in your bag.",
+         "label": "Wear the chairman's.",
          "tone": "calm",
          "end": "thanks"
         },
         {
          "id": "pay",
-         "label": "Buy ten for the lads.",
-         "tone": "kind",
+         "label": "Wear them both.",
+         "tone": "honest",
          "end": "pay"
         }
        ]
@@ -234,7 +288,7 @@
      "ends": {
       "wear": [
        {
-        "text": "The crowd go mad for it. The chairman's face is something to see.",
+        "text": "It goes round you four times, and you still tread on it. That whole end's singing about his wife. They don't know what she's called, so they're singing HIS WIFE.",
         "npc": [
          {
           "slot": "chairman",
@@ -252,24 +306,31 @@
          "set": {
           "deep": "wear"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "thanks": [
        {
-        "text": "He's pleased. You see him tell the next customer.",
+        "text": "You wear the chairman's. The old man gives you a nod. He's folding hers up again. It takes him a while. It's eleven foot.",
         "arc": {
          "set": {
           "deep": "thanks"
          }
         },
-        "cutscene": "cs-drive-past"
+        "effects": {
+         "fans": -1
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 2
+         }
+        ]
        }
       ],
       "pay": [
        {
-        "text": "Fifty pounds. He's sold out by half two.",
+        "text": "You wear them both. There's a photo of it in the paper, with two years on it and a big question mark. {chairman.short} goes out to have another look at the gates.",
         "npc": [
          {
           "slot": "chairman",
@@ -280,8 +341,7 @@
          "set": {
           "deep": "pay"
          }
-        },
-        "cutscene": "cs-dressing-room"
+        }
        }
       ]
      }
@@ -295,11 +355,14 @@
      }
     ]
    },
-   "hint": "The scarf man has made you a scarf"
+   "hint": "The scarf man's got something for you",
+   "requires": [
+    "arc.path=='stayed'"
+   ]
   },
   {
    "id": "scm-2-later",
-   "title": "The pram again",
+   "title": "The queue",
    "stage": "3d",
    "after": {
     "beat": "scm-1-pram",
@@ -311,9 +374,9 @@
    "n": 2,
    "event": {
     "id": "arc-scm-2-later",
-    "title": "The pram again",
+    "title": "The queue",
     "category": "club",
-    "place": "training:corridor",
+    "place": "ground:turnstiles",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -321,23 +384,22 @@
     "speaker": "chairman",
     "trigger": {
      "when": [
-      "walkout",
       "arrive:training"
      ]
     },
     "setup": [
-     "A season on, outside the ground on match day.",
-     "{if arc.deep=='wear'}The wonky scarf is still talked about outside the ground.{/if}"
+     "There's a queue outside the ground, for tickets. They've all got scarves on, right down the road.",
+     "{if arc.deep=='wear'}There's a song now, for his wife. It's got a second verse.{/if}"
     ],
     "choices": [
      {
       "id": "look",
-      "label": "Look for the pram.",
+      "label": "Listen out for the pram.",
       "tone": "kind",
       "outcomes": [
        {
         "if": "arc.path=='stayed'",
-        "text": "Still there. And in the club shop window there's a sign: \"THE PRAM SCARF, AS SOLD OUTSIDE SINCE 1990.\" The chairman did a deal. The old man says it's daylight robbery.",
+        "text": "You can hear it before you can see it. Five pounds, two for ten. There's a sign in the club shop window behind him. OFFICIAL, it says. It's the same scarf. It's got the wrong year on, and it's eleven pounds.",
         "effects": {
          "fans": 2
         },
@@ -346,7 +408,7 @@
         }
        },
        {
-        "text": "An official stall, a lad in a club fleece. The same scarves, ten pound.",
+        "text": "There's a stall, and a lad in a club fleece. It's got the right year on. Nobody's buying one. You have a look right down the queue, and they've all still got the old ones on.",
         "effects": {
          "fans": -1
         },
@@ -364,12 +426,12 @@
      },
      {
       "id": "ask",
-      "label": "Ask the chairman how the stall's doing.",
+      "label": "Ask the chairman how his are selling.",
       "tone": "calm",
       "outcomes": [
        {
         "if": "arc.path=='stayed'",
-        "text": "\"His sell better than ours,\" he says, grimly. \"So we sell his.\"",
+        "text": "\"Between us?\" he says. He's got a scarf on. He's tucked the end in, so you can't see the year.",
         "effects": {
          "fans": 2
         },
@@ -384,7 +446,7 @@
         }
        },
        {
-        "text": "\"Very well,\" he says. You notice he doesn't wear one.",
+        "text": "\"They're flying,\" he says. \"They're absolutely flying.\" He's sat on a box of them. There's boxes all down the wall.",
         "effects": {
          "fans": -1
         },
@@ -407,9 +469,15 @@
       "slot": "chairman",
       "pick": "chairman"
      }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "setupSwap": "You've got a new club now, and you're going past the old one. There's a queue outside, for tickets. They've all got scarves on, right down the road."
+     }
     ]
    },
-   "hint": "A season on, outside the ground"
+   "hint": "There's scarves right down the road"
   }
  ]
 }

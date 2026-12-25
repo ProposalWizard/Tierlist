@@ -624,7 +624,6 @@
     "speaker": "mate",
     "trigger": {
      "when": [
-      "walkout",
       "after-match"
      ]
     },
@@ -783,7 +782,7 @@
      {
       "if": "!mate.overall>=1",
       "place": "away:pitch",
-      "setupSwap": "You've gone to watch {mate.short} play, on your day off. There's a man on his own down at the front, in a club shirt that's twenty years old. He walks like {mate.short}. He's got a pizza box on his knee."
+      "setupSwap": "{mate.short}'s lot kicked off later than yours, so you've gone to watch the end of it. There's a man on his own down at the front, in a club shirt that's twenty years old. He walks like {mate.short}. He's got a pizza box on his knee."
      }
     ]
    },

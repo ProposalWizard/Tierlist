@@ -662,7 +662,7 @@
      {
       "if": "!sameClub",
       "place": "away:pitch",
-      "setupSwap": "You've gone back to your old ground, on your day off. There's a bunch of flowers on the seat by the tunnel. {fan.short} died on the Tuesday."
+      "setupSwap": "You've called in at your old ground, on the way to the game. There's a bunch of flowers on the seat by the tunnel. {fan.short} died on the Tuesday."
      }
     ]
    },
