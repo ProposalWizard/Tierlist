@@ -5,10 +5,10 @@
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Env } from "../worker/env";
-import type { ActionName, ArgsOf, QueryName, ResultOf } from "../worker/core/areas";
+import { PHONE, type ActionName, type ArgsOf, type QueryName, type ResultOf } from "../worker/core/areas";
 import { HUB, type Actor, type Ctx } from "../worker/core/kit";
 import { targetByHand, targetFailed } from "../worker/core/posts";
-import type { News } from "../worker/core/push";
+import { NEEDS, type News } from "../worker/core/push";
 import { nextJobAt } from "../worker/engine/index";
 import type { Engine } from "../worker/engine/engine";
 import { newPushKey, vapid } from "../worker/engine/push";
@@ -106,6 +106,7 @@ describe("a message goes out", () => {
   it("carries no words at all: nothing in the body, and nothing of ours in the headers", async () => { await phone("Harry", "h1"); await post({ title: "Secret plan" }); await after(2 * HOUR); expect(b.calls.length).toBe(1); const { init } = b.calls[0]!; expect((init.body as Uint8Array).length).toBe(0); expect(init.redirect).toBe("manual"); expect(init.signal).toBeTruthy(); expect(Object.keys(init.headers as object).sort()).toEqual(["authorization", "topic", "ttl", "urgency"]); expect(JSON.stringify(init.headers)).not.toMatch(/Secret|knowitball/i); });
   it("what a phone shows is short: no caption, no reason, no signed link", async () => { await phone("Harry", "h1"); const { p, targets } = await post({ title: "Guess the club", to: ["tiktok"] }); fail(targets[0]!.id); await after(MIN); const [n] = await news("Harry"); expect(n).toMatchObject({ title: "Post failed", line: "Knowitball: Guess the club on TikTok", now: true, to: `/knowitball/video/${p.video.id}?tab=post` }); expect(JSON.stringify(n)).not.toMatch(/caption|secret|\/m\/|https:/i); });
   it("a draft that a chat made goes to the people who can say yes, also to the one whose chat it was", async () => { for (const [w, n] of [["Harry", "h1"], ["Mikey", "m1"], ["Sam", "s1"]] as const) await phone(w, n); const { p } = await post({ by: actor("Mikey", { via: "claude", label: "Mikey's Claude", canApprove: false }), draft: true, at: START + DAY }); await after(3 * MIN); expect(names().sort()).toEqual(["h1", "m1"]); expect((await news("Mikey"))[0]).toMatchObject({ title: "Post waiting for a yes", to: `/knowitball/video/${p.video.id}?tab=post`, now: false }); expect(got()[0]).toMatchObject({ urgency: "normal", topic: "hub" }); });
+  it("the hub knows of everything that wakes a phone until when it needs somebody", () => { expect(Object.keys(NEEDS).sort()).toEqual([...PHONE, "post_draft"].sort()); });
   it("your own draft on the site buzzes nobody, one by somebody who can't say yes does", async () => { for (const [w, n] of [["Harry", "h1"], ["Sam", "s1"]] as const) await phone(w, n); await post({ draft: true, at: START + DAY }); await after(20 * MIN); expect(got()).toEqual([]); await post({ by: actor("Sam"), draft: true, at: START + DAY }); await after(20 * MIN); expect(names()).toEqual(["h1"]); });
   it("nobody has switched messages on: nothing is sent, and nothing is left behind", async () => { await post(); await after(2 * HOUR); expect(b.calls).toEqual([]); expect(site().engine.db.all("SELECT 1 FROM jobs WHERE kind LIKE 'push%'")).toEqual([]); });
   it("nothing going out today, at four in the afternoon", async () => { await phone("Harry", "h1"); await does(actor("Harry"), "account.add", { platform: "facebook_profile", name: "Harry" }); await until(START + 6 * HOUR + 5 * MIN); expect(names()).toEqual(["h1"]); expect((await news("Harry"))[0]).toMatchObject({ title: "Nothing going out today", to: "/knowitball/plan" }); const { p } = await post({ at: Date.now() + 2 * HOUR }); expect(p.state).toBe("approved"); expect(await news("Harry")).toEqual([]); });

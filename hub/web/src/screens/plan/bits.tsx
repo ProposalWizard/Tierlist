@@ -114,7 +114,7 @@ export function Pop({ button, label, children, onOpen }: { button: (p: PopButton
   const close = useCallback(() => setOpen(false), []);
   useLayoutEffect(() => {
     const b = box.current, a = at.current; if (!open || !b || !a) return; b.showPopover(); told.current?.(true);
-    const place = () => { const r = a.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight, below = r.bottom + 6 + h < innerHeight - 8 || r.top < h + 14; b.style.left = `${Math.max(8, Math.min(document.documentElement.clientWidth - w - 8, r.left))}px`; b.style.top = `${below ? Math.max(8, Math.min(r.bottom + 6, innerHeight - h - 8)) : r.top - h - 6}px`; };
+    const place = () => { const r = a.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight, below = r.bottom + 6 + h < innerHeight - 8 || r.top < h + 14; b.style.left = `${Math.max(8, Math.min(document.body.getBoundingClientRect().right - w - 8, r.left))}px`; b.style.top = `${below ? Math.max(8, Math.min(r.bottom + 6, innerHeight - h - 8)) : r.top - h - 6}px`; };
     place(); b.querySelector<HTMLElement>("[data-first]")?.focus({ preventScroll: true });
     addEventListener("resize", place); document.addEventListener("scroll", place, { capture: true, passive: true });
     return () => { removeEventListener("resize", place); document.removeEventListener("scroll", place, { capture: true }); if (b.contains(document.activeElement) || document.activeElement === document.body) a.focus({ preventScroll: true }); told.current?.(false); };
@@ -180,7 +180,7 @@ export function WhenField({ value, onValue, empty = "No date yet", label = "Date
 export function WhenOf({ r, edits, onOpen, field }: { r: Row; edits: Edits; onOpen?: (on: boolean) => void; /** Drawn as a field, not as a cell of the table. */ field?: boolean }) {
   const { may } = useSpace(), when = useWhen(), { v } = r, move = useAct("post.move", { says: (_, a) => (a.day && a.time ? `Moved to ${when.at(when.moment(a.day, a.time))}.` : null) });
   const words = <DayWords r={r} line={field && !!r.day} />;
-  if (!may.edit || r.from === "out" || v.postState === "sending" || (r.from === "post" && v.postState !== "draft" && v.postState !== "approved")) return <span className={field ? css.fixed : css.when}>{words}</span>;
+  if (!may.edit || r.from === "out" || v.postState === "sending" || (r.from === "post" && v.postState !== "draft" && v.postState !== "approved")) return <span className={field ? cx(css.fixed, may.edit && css.level) : css.when}>{words}</span>;
   const says = `Date of ${v.code}: ${r.day ? when.date(r.day) : "none"}${r.time ? `, ${r.time}` : ""}. Change it`;
   return (
     <Pop label={`Date of ${v.code}`} onOpen={onOpen} button={(p) => <button type="button" className={cx(field ? css.wfield : css.when, !field && css.can)} aria-label={says} {...p}>{words}</button>}>
@@ -207,7 +207,7 @@ export function CodeLine({ v, stage }: { v: VideoCard; stage?: boolean }) {
 /* ------------------------------------------------ everything about one video, to change in one place */
 /** Every fact of a video, each in a field of its own. Somebody who may only look reads the words, and nothing about what isn't set. */
 export function Fields({ v, edits, row }: { v: VideoCard; edits: Edits; /** Beside each other, with the date last. */ row?: boolean }) {
-  const when = useWhen(), { may } = useSpace(), one = (label: string, field: ReactNode, words: ReactNode, fixed = !may.edit) => (!fixed ? <Field key={label} label={label}>{field}</Field> : words ? <div key={label}><span className={css.lab}>{label}</span><span className={css.fixed}>{words}</span></div> : null);
+  const when = useWhen(), { may } = useSpace(), one = (label: string, field: ReactNode, words: ReactNode, fixed = !may.edit) => (!fixed ? <Field key={label} label={label}>{field}</Field> : words ? <div key={label}><span className={css.lab}>{label}</span><span className={cx(css.fixed, may.edit && css.level)}>{words}</span></div> : null);
   const date = <div key="Date"><span className={css.lab}>Date</span><WhenOf r={rowOf(v, when.tz, when.today)} edits={edits} field /></div>;
   return (
     <>

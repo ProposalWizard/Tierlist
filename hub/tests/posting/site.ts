@@ -18,7 +18,7 @@ vi.mock("../../worker/engine/platforms", async () => ({ adapterFor: (await impor
 // Names of rows come from the same dice as everything else, so one seed is always exactly the same run.
 vi.mock("node:crypto", async (real) => { const all = await real<typeof import("node:crypto")>(); return { ...all, randomBytes: (n: number) => (seeded.next ? Buffer.from(Array.from({ length: n }, () => Math.floor(seeded.next!() * 256))) : all.randomBytes(n)) }; });
 Object.assign(globalThis, { WebSocketRequestResponsePair: class {} });
-const { Space } = await import("../../worker/space"), { newId } = await import("../../worker/core/kit");
+const { Space } = await import("../../worker/space"), { newId } = await import("../../worker/core/kit"), { pack } = await import("../../worker/core/copies");
 
 /**
  * Every moment with every mishap is too much for every day: it takes many minutes. So an ordinary run takes one slice in seven, another one each day,
@@ -86,7 +86,7 @@ export function world(start: number, o: { seed?: number; fate?: World["fate"]; s
 /** One profile on the server. */
 export class Site {
   readonly db = new DatabaseSync(":memory:"); private readonly made = new Map<string, StatementSync>(); private deep = 0; readonly files = new Map<string, Uint8Array>();
-  space!: InstanceType<typeof Space>; alarm: number | null = null; ringing = 0; private rings = 0; life = 0; down = false; private cron = 0; readonly rights = new Map<string, boolean>(); readonly used = { read: 0, wrote: 0 };
+  space!: InstanceType<typeof Space>; private other: InstanceType<typeof Space> | null = null; alarm: number | null = null; ringing = 0; private rings = 0; life = 0; down = false; private cron = 0; readonly rights = new Map<string, boolean>(); readonly used = { read: 0, wrote: 0 }; tz = "Europe/London";
   constructor(readonly w: World, readonly id: string, readonly people: Actor[]) {
     w.sites.set(id, this); for (const p of people) this.rights.set(p.personId, p.canApprove);
     // An account that isn't connected can't be reached either. Then a timer keeps running, and only people can stop it.
@@ -100,7 +100,9 @@ export class Site {
     getAlarm: async () => this.alarm, setAlarm: async (at: number) => { this.setAlarm(at); }, deleteAlarm: async () => { this.alarm = null; },
   };
   private setAlarm(at: number) { this.alarm = at; this.w.time.at(at, () => { if (this.alarm === at) this.ring(); }); }
-  /** The address book, that adds up what the whole hub used today. */
+  /** Does the quarter-hour call come? */
+  quarter = true;
+  /** The address book: it adds up what the whole hub used today. Nobody has a phone there, and there are no app keys. */
   private book = { idFromName: () => "directory", get: () => ({ phonesOf: async () => [], appSealed: async () => null, tally: async (m: { read: number; wrote: number }) => { this.used.read += m.read; this.used.wrote += m.wrote; return { day: new Date(this.w.time.now).toISOString().slice(0, 10), ...this.used, days: [] }; } }) };
   private bucket = {
     put: async (k: string, b: Uint8Array) => { this.files.set(k, b); return {}; }, get: async (k: string) => { const b = this.files.get(k); return b ? { arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) } : null; },
@@ -108,19 +110,24 @@ export class Site {
   };
   /** The clock goes off. Only one can run at a time, and Cloudflare stops it after 15 minutes. */
   ring() {
-    if (this.down || this.ringing) return; this.alarm = null; const mine = (this.ringing = ++this.rings), life = this.life, still = () => this.life === life && this.ringing === mine;
+    if (this.down) return; if (this.other) void this.other.alarm().catch(() => undefined); if (this.ringing) return; this.alarm = null; const mine = (this.ringing = ++this.rings), life = this.life, still = () => this.life === life && this.ringing === mine;
     void this.space.alarm().catch(() => { if (still()) this.setAlarm(this.w.time.now + 2 * SEC); }).finally(() => { if (!still()) return; this.ringing = 0; if (this.alarm != null && this.alarm <= this.w.time.now) this.ring(); });
     this.w.time.at(this.w.time.now + 15 * MIN, () => { if (still()) { this.stop(); this.start(); } });
   }
+  private made1() { return new Space({ storage: this.storage, setWebSocketAutoResponse() {}, blockConcurrencyWhile: (fn: () => Promise<void>) => fn(), getWebSockets: () => [] } as never, { SITE: "https://hub.test", HUB_SECRET: SECRET, MEDIA: this.bucket, DIRECTORY: this.book } as never); }
+  /** A second copy of the profile wakes up on the same storage while the first is still busy. Both clocks run from here on, until the site stops. Cloudflare promises that this can't do any harm, but nothing should depend on it. */
+  twin() { this.other = this.made1(); }
   /** Everything in memory is gone, half-done requests too. What was written down stays. */
-  stop() { this.life++; this.down = true; this.w.trouble.push({ site: this.id, account: null, from: this.w.time.now, to: Infinity }); }
+  stop() { this.other = null; this.life++; this.down = true; this.w.trouble.push({ site: this.id, account: null, from: this.w.time.now, to: Infinity }); }
   start(again = true) {
-    for (const x of this.w.trouble) if (x.site === this.id && x.to === Infinity) x.to = this.w.time.now + MIN; const rang = this.ringing; this.ringing = 0; this.life++; this.down = false; this.space = new Space({ storage: this.storage, setWebSocketAutoResponse() {}, blockConcurrencyWhile: (fn: () => Promise<void>) => fn(), getWebSockets: () => [] } as never, { SITE: "https://hub.test", HUB_SECRET: SECRET, MEDIA: this.bucket, DIRECTORY: this.book } as never);
+    for (const x of this.w.trouble) if (x.site === this.id && x.to === Infinity) x.to = this.w.time.now + MIN; const rang = this.ringing; this.ringing = 0; this.life++; this.down = false; this.space = this.made1();
     // A clock that was stopped in the middle goes off again. When even that is lost, the quarter-hour call finds the work.
     if (rang && again) this.setAlarm(this.w.time.now + 2 * SEC); else if (this.alarm != null && this.alarm <= this.w.time.now) this.setAlarm(this.w.time.now);
-    if (!this.cron) { this.cron = 1; const tick = () => { if (!this.down) void this.space.wake(); this.w.time.at(this.w.time.now + 15 * MIN, tick); }; this.w.time.at(this.w.time.now + 15 * MIN, tick); }
+    if (!this.cron) { this.cron = 1; const tick = () => { if (!this.down && this.quarter) void this.space.wake(); this.w.time.at(this.w.time.now + 15 * MIN, tick); }; this.w.time.at(this.w.time.now + 15 * MIN, tick); }
   }
   get engine() { return (this.space as unknown as { engine: Engine }).engine; }
+  /** Tonight's copy, made right now. */
+  copy(day: string) { this.files.set(`backups/${this.id}/${day}.json.gz`, pack(this.engine.db)); }
   /** Gives its memory back. A test that plays hundreds of scenes would otherwise hold on to hundreds of databases. */
   close() { this.life++; this.down = true; this.made.clear(); this.files.clear(); this.db.close(); }
 
@@ -129,7 +136,7 @@ export class Site {
   async ask<N extends RuleName>(a: Actor, name: N, args: ArgsOf<N>): Promise<Reply<ResultOf<N>>> { return (await this.space.run(this.who(a), name, args)) as Reply<ResultOf<N>>; }
   async must<N extends RuleName>(a: Actor, name: N, args: ArgsOf<N>): Promise<ResultOf<N>> { const r = await this.ask(a, name, args); if (!r.ok) throw new Error(`${name}: ${r.message}`); return r.value; }
   rows<R>(sql: string, ...a: (string | number | null)[]) { return this.sql(sql, a) as R[]; }
-  sheet() { return { space: { id: this.id, handle: this.id, name: this.id, colour: "#14432a", tz: "Europe/London" }, people: this.people.map((p) => ({ id: p.personId, name: p.name, colour: "#1f7a4a", role: p.role, canApprove: !!this.rights.get(p.personId) })) }; }
+  sheet() { return { space: { id: this.id, handle: this.id, name: this.id, colour: "#14432a", tz: this.tz }, people: this.people.map((p) => ({ id: p.personId, name: p.name, colour: "#1f7a4a", role: p.role, canApprove: !!this.rights.get(p.personId) })) }; }
   async open() {
     this.start(); await this.w.time.still(); await this.must(HUB, "people.set", this.sheet());
     // Counts every change of state, so "one failure, one message" can be checked. The name keeps it out of the copies.

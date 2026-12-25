@@ -1,6 +1,6 @@
 /** The Review part of a video: watch a version, leave notes on moments, approve it. */
-import { Upload as UploadIcon } from "lucide-react";
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { RotateCw, Upload as UploadIcon } from "lucide-react";
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { useSearchParams } from "wouter";
 import type { Ink } from "../../../../shared/notes";
@@ -8,29 +8,31 @@ import type { VersionView } from "../../../../shared/types";
 import { Button, cx, Dialog, Empty, Meter, Notice } from "../../kit";
 import { change, useQ } from "../../lib/hub";
 import { useMe, useSpace } from "../../lib/me";
-import { pictures, useUploads } from "../../lib/upload";
+import { useMissing, useUploads } from "../../lib/upload";
 import { pickFiles, useDrop } from "../library/files";
+import { Over } from "../library/Over";
 import type { VideoPart } from "../video/part";
+import { soon } from "../video/soon";
 import { Deck, useDeck } from "./deck";
 import { Notes } from "./Notes";
-import { Player, shapeOf, steady, WriteBar, type Screen } from "./Player";
+import { Player, shapeOf, WriteBar, type Screen } from "./Player";
 import css from "./review.module.css";
 import { RoomProvider, setDraft, type NoteRow, type Room, type Tool } from "./room";
 import { Stills } from "./Stills";
 import { Versions } from "./Versions";
 import { Write } from "./Write";
-const Upload = lazy(() => import("../library/Upload").then((m) => ({ default: m.Upload })));
+const Upload = soon(() => import("../library/Upload").then((m) => ({ default: m.Upload })));
 
 const PHONE = matchMedia("(max-width: 860px)");
 const usePhone = () => { const [p, setP] = useState(PHONE.matches); useEffect(() => { const f = () => setP(PHONE.matches); PHONE.addEventListener("change", f); return () => PHONE.removeEventListener("change", f); }, []); return p; };
 
 export default function Review({ data }: VideoPart) {
   const { video, versions } = data, { may } = useSpace(), [files, setFiles] = useState<File[] | null>(null), over = useDrop(may.edit && !files ? setFiles : null);
-  const pick = () => void pickFiles().then((f) => { if (f.length) setFiles(f); });
+  const pick = () => { void Upload.get().catch(() => {}); void pickFiles().then((f) => { if (f.length) setFiles(f); }); };
   return (
     <>
       {versions.length ? <Screening key={video.id} data={data} onUpload={pick} /> : <Nothing videoId={video.id}><Empty action={may.edit && <><Button go icon={UploadIcon} onClick={pick}>{video.kind === "static" ? "Upload the picture" : "Upload the video"}</Button><p className={css.dropit}>Or drop it anywhere on this page.</p></>}>Nothing has been uploaded yet.</Empty></Nothing>}
-      {over && <div className={css.drop}><p>Drop it to upload{versions.length ? ` version ${versions[0]!.n + 1}` : ""}</p></div>}
+      {over && <Over n={versions.length ? versions[0]!.n + 1 : 1} />}
       {files && <Suspense><Upload files={files} video={{ id: video.id, code: video.code, title: video.title }} onClose={() => setFiles(null)} /></Suspense>}
     </>
   );
@@ -39,7 +41,8 @@ export default function Review({ data }: VideoPart) {
 /** No file yet. While the first one is on its way, that. */
 function Nothing({ videoId, children }: { videoId: string; children: ReactNode }) {
   const u = useUploads().find((x) => x.videoId === videoId); if (!u) return <div className={css.empty}>{children}</div>;
-  return <div className={css.empty}><p>{u.state === "failed" ? "The upload stopped. Press Try again in the corner." : `Uploading ${u.name}. You can leave this page.`}</p><Meter at={u.bytes ? u.sent / u.bytes : 0} label="Upload" /></div>;
+  if (u.state === "failed") return <div className={css.empty}><Empty action={<Button go icon={u.cut ? UploadIcon : RotateCw} onClick={u.again}>{u.cut ? "Choose the file" : "Try again"}</Button>}>{u.why}</Empty></div>;
+  return <div className={css.empty}><p>{`Uploading ${u.name}. You can leave this page.`}</p><Meter at={u.bytes ? u.sent / u.bytes : 0} label="Upload" /></div>;
 }
 
 function Screening({ data, onUpload }: { data: VideoPart["data"]; onUpload: () => void }) {
@@ -48,12 +51,12 @@ function Screening({ data, onUpload }: { data: VideoPart["data"]; onUpload: () =
   const newest = versions[0]!, asked = versions.find((v) => v.id === search.get("v")), [shown, setShown] = useState(newest.id), version = asked ?? versions.find((v) => v.id === shown) ?? newest, start = useRef(Number(search.get("t")) || 0), [ratio, setRatio] = useState(shapeOf(version, video.kind)), [page, setPage] = useState(0);
   useEffect(() => () => deck.close(), [deck]);
   useEffect(() => { setRatio(shapeOf(version, video.kind)); setPage(0); }, [version.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  const open = useCallback((id: string) => { start.current = deck.time; setShown(id); setSearch((q) => { const n = new URLSearchParams(q); if (id === newest.id) n.delete("v"); else n.set("v", id); return n; }, { replace: true }); }, [deck, setSearch, newest.id]);
+  const [came, setCame] = useState<string | null>(null), open = useCallback((id: string) => { start.current = deck.time; setCame(null); setShown(id); setSearch((q) => { const n = new URLSearchParams(q); if (id === newest.id) n.delete("v"); else n.set("v", id); return n; }, { replace: true }); }, [deck, setSearch, newest.id]);
   // Your own new version opens by itself. Somebody else's waits for you to press it.
-  const seen = useRef(newest.id); useEffect(() => { if (seen.current === newest.id) return; seen.current = newest.id; if (newest.by === me.person.id && newest.via === "site") open(newest.id); }, [newest.id, newest.by, newest.via, me.person.id, open]);
+  const seen = useRef(newest.id); useEffect(() => { if (seen.current === newest.id) return; seen.current = newest.id; if (newest.by === me.person.id && newest.via === "site") open(newest.id); else setCame(newest.id); }, [newest.id, newest.by, newest.via, me.person.id, open]);
   // Length, size and pictures are filled in by the first browser that opens the file, if the one that sent it couldn't.
-  const url = still ? null : steady(version.urls[0]!); useEffect(() => { if (still) return; return deck.listen(() => { const v = document.querySelector<HTMLVideoElement>(`.${css.room} video`); if (!v || deck.state.broken || !deck.state.ready || !deck.state.seconds || version.seconds || !v.videoWidth) return; void change(space.id, "version.facts", { id: version.id, seconds: Math.round(deck.state.seconds * 100) / 100, width: v.videoWidth, height: v.videoHeight }, { failed: () => {} }); version.seconds = deck.state.seconds; }); }, [deck, still, space.id, version]);
-  useEffect(() => { if (!space.may.edit || (still ? version.sheet || !version.urls.length : !url || (version.poster && version.sheet) || !s.ready)) return; const t = setTimeout(() => void pictures(space.id, version.id, still ? version.urls.map((u) => u.url) : url!), 1500); return () => clearTimeout(t); }, [still, url, s.ready, version.id, version.poster, version.sheet, version.urls, space.id, space.may.edit]);
+  useEffect(() => { if (still) return; return deck.listen(() => { const v = document.querySelector<HTMLVideoElement>(`.${css.room} video`); if (!v || deck.state.broken || !deck.state.ready || !deck.state.seconds || version.seconds || !v.videoWidth) return; void change(space.id, "version.facts", { id: version.id, seconds: Math.round(deck.state.seconds * 100) / 100, width: v.videoWidth, height: v.videoHeight }, { failed: () => {} }); version.seconds = deck.state.seconds; }); }, [deck, still, space.id, version]);
+  useMissing(space.id, [version], { on: space.may.edit && (still || s.ready) });
 
   /* ---------------------------------------- notes */
   const q = useQ("notes.list", { videoId: video.id }), notes = q.data, [pickedId, setPicked] = useState<string | null>(null), picked = notes?.find((n) => n.id === pickedId) ?? null;
@@ -86,13 +89,13 @@ function Screening({ data, onUpload }: { data: VideoPart["data"]; onUpload: () =
   useIdle(room, !!full && !side && !tool);
 
   const value = useMemo<Room>(() => ({ video, versions, version, still, deck, notes, picked, pick, open, page, turn: setPage, tool, setTool, ink, setInk, start: begin, stop, writing, phone, link }), [video, versions, version, still, deck, notes, picked, pick, open, page, tool, ink, begin, stop, writing, phone, link]);
-  const screen: Screen = { full: !!full, onFull, side, onSide: () => setSide((x) => !x) }, bar = phone && !writing && !full && <WriteBar onStart={begin} />, behind = newest.id !== version.id && newest.by !== me.person.id && seen.current !== shown;
+  const screen: Screen = { full: !!full, onFull, side, onSide: () => setSide((x) => !x) }, bar = phone && !writing && !full && <WriteBar onStart={begin} />, behind = came === newest.id && version.id !== newest.id;
   return (
     <RoomProvider value={value}>
       <div style={writing ? { minHeight: held } : undefined}>
-        <div ref={room} className={cx(css.room, ratio > 1 ? css.wideone : css.tallone, writing && css.writing, full && css.full, full === "pretend" && css.pretend, full && !side && css.alone, !!other && css.pair)} style={{ "--ratio": ratio } as CSSProperties}>
+        <div ref={room} data-dark={full ? "" : undefined} className={cx(css.room, ratio > 1 ? css.wideone : css.tallone, writing && css.writing, full && css.full, full === "pretend" && css.pretend, full && !side && css.alone, !!other && css.pair)} style={{ "--ratio": ratio } as CSSProperties}>
           {still ? <Stills screen={screen}>{bar}</Stills> : <Player start={start.current} screen={screen} ratio={ratio} onShape={setRatio} other={other} onOther={setOther} onKeys={() => setKeysOpen(true)}>{bar}</Player>}
-          <Versions data={data} onUpload={onUpload} onCompare={compare} />
+          <Versions data={data} news={behind} onUpload={onUpload} onCompare={compare} />
           {behind && <div className={css.news}><Notice action={<Button small onClick={() => open(newest.id)}>Watch it</Button>}>Version {newest.n} is here.</Notice></div>}
           <Notes />
           <Write box={box} />
@@ -132,7 +135,7 @@ function useSizes(room: React.RefObject<HTMLDivElement | null>, o: { phone: bool
       if (!o.phone) { set("--room", Math.max(440, innerHeight - top() - 18)); return; }
       const face = el.querySelector<HTMLElement>(`.${css.face}`), stage = el.querySelector<HTMLElement>(`.${css.stage}`); if (!face || !stage) return; bar = head?.offsetHeight ?? 0; set("--bar", bar); const rest = face.offsetHeight - stage.offsetHeight;
       // Everything fits under the head of the page when there is room for it. On a small phone the picture still gets a fair size.
-      high = Math.min(innerWidth / o.ratio, Math.max(innerHeight * 0.4, innerHeight - top() - foot() - rest - 8)); least = Math.min(high, Math.max(150, innerHeight * 0.27)); set("--high", high); set("--rest", rest); move();
+      high = Math.min(innerWidth / o.ratio, Math.max(innerHeight * 0.4, innerHeight - top() - foot() - rest - 8)); least = Math.min(high, Math.max(150, innerHeight * 0.27)); set("--high", high); set("--least", least); set("--rest", rest); move();
     };
     const move = () => { if (o.phone) set("--gone", Math.max(0, Math.min(high - least, bar - el.getBoundingClientRect().top))); };
     fit(); const r = new ResizeObserver(fit); if (el.parentElement?.parentElement) r.observe(el.parentElement.parentElement); addEventListener("resize", fit); if (o.phone) addEventListener("scroll", move, { passive: true });

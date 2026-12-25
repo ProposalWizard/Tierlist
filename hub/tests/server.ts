@@ -11,7 +11,7 @@ import { door } from "./door";
 interface Env { SITE: string; HUB_SECRET: string; MEDIA: ReturnType<typeof pail>; SPACE: unknown }
 type Door = (req: Request, env: Env, url: URL) => Promise<Response>;
 /** Written for Cloudflare's own types, which these tests don't load. */
-const { linkTo, openUpload, serveMedia, takeUpload } = (await import("../worker/media" as string)) as { linkTo: (env: Env, key: string, now: number, o?: object) => string; openUpload: (env: Env, space: string, f: T.FileRow, one?: boolean) => Promise<Plan>; serveMedia: Door; takeUpload: Door };
+const { linkTo, openUpload, serveMedia, takeUpload } = (await import("../worker/media" as string)) as { linkTo: (env: Env, key: string, now: number, o?: object) => string; openUpload: (env: Env, space: string, f: T.FileRow, one?: boolean, small?: boolean, keep?: (up: object) => void) => Promise<Plan>; serveMedia: Door; takeUpload: Door };
 const { Engine } = (await import("../worker/engine/engine" as string)) as { Engine: new (...a: unknown[]) => object }, { nextJobAt, tick } = (await import("../worker/engine/index" as string)) as { nextJobAt: (db: unknown) => number | null; tick: (e: object) => Promise<number> };
 
 type Put = { onlyIf?: Headers; httpMetadata?: { contentType: string }; customMetadata?: { name: string } };
@@ -33,8 +33,8 @@ const read = async (r: IncomingMessage) => { const all: Buffer[] = []; for await
 export async function server() {
   const http = createServer(), media = pail(), asked: string[] = []; await new Promise<void>((ok) => http.listen(0, "127.0.0.1", ok)); const site = `http://127.0.0.1:${(http.address() as AddressInfo).port}`;
   const env: Env = { SITE: site, HUB_SECRET: "a-secret-only-for-the-tests-0123456789", MEDIA: media, SPACE: { idFromName: (x: string) => x, get: (id: string) => ({ run: async (who: never, name: never, args: never) => attempt(() => d.rooms.get(id)!.answers.run(who, name, args).result) }) } };
-  // The same as in worker/space.ts: a chat's link takes any size.
-  const d = door({ site, upload: (space, f) => openUpload(env, space, f.kind === "image" ? f : { ...f, bytes: null }, f.kind === "image"), link: (key, download) => linkTo(env, key, Date.now(), { download }) });
+  // The same as in worker/space.ts: a chat's link is short and takes any size.
+  const d = door({ site, upload: (space, f) => openUpload(env, space, f.kind === "image" ? f : { ...f, bytes: null }, f.kind === "image", false, (up) => d.rooms.get(space)!.db.run("UPDATE files SET up=? WHERE id=?", JSON.stringify(up), f.id)), link: (key, download) => linkTo(env, key, Date.now(), { download }) });
   const s = { ...d, /** Where it is. */ url: site, media, asked, /** Makes a request go wrong: "drop" cuts the line, a number answers with that status. */ trouble: ((_: string) => null) as (what: string) => "drop" | number | null, close: () => new Promise<void>((ok) => { http.closeAllConnections(); http.close(() => ok()); }),
     /** Does the work that waits in the background, the way the profile does by itself. */
     work: async () => { for (const r of d.rooms.values()) { const e = new Engine({ HUB_SECRET: "x".repeat(32), SITE: site }, r.db, r.out, () => r.answers.forget(), media); for (let i = 0; i < 20 && (nextJobAt(r.db) ?? Infinity) <= d.clock.now; i++) await tick(e); } } };

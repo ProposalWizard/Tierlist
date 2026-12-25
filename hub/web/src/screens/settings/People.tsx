@@ -2,8 +2,8 @@
 import { Ellipsis, KeyRound, LogOut, Share2, UserMinus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ROLE_NAMES, type Role } from "../../../../shared/lists";
-import { Answer, Button, Check, Crest, Dialog, Field, IconButton, Input, Menu, Pick, sure, toast } from "../../kit";
-import { askBook, cache, changeBook, refreshBook, saying, useBook, type BookResult } from "../../lib/hub";
+import { Answer, Button, Check, Crest, Dialog, Field, IconButton, Input, Menu, Pick, sure } from "../../kit";
+import { cache, changeBook, useBook, type BookResult } from "../../lib/hub";
 import { useMe, useSpace, useWhen } from "../../lib/me";
 import { CopyLine, Part, PickOne, useKeep } from "./bits";
 import css from "./settings.module.css";
@@ -34,13 +34,8 @@ function Row({ of: p, alone, onLink }: { of: Person; /** The only one who runs i
   const [mine, setMine] = useState<Rights>({}); useEffect(() => setMine({}), [p.role, p.canApprove]);
   const set = async (to: Rights) => {
     if (me && p.role === "owner" && to.role && to.role !== "owner" && !(await sure({ title: `Stop running ${space.name}?`, text: "You won't be able to change people or settings here any more. Someone else who runs it can give it back.", yes: "Stop running it", danger: true }))) return;
-    setMine((m) => ({ ...m, ...to })); if (!(await keep(change(to)))) setMine({});
-  };
-  /** Changes one thing. The other is asked again first, so a right someone else just took away can't come back through this page. */
-  const change = async (to: Rights) => {
-    const all = await askBook("people.list", { space: space.id }).catch((e: unknown) => { toast.bad(saying(e)); return null; }), now = all?.people.find((x) => x.id === p.id); if (!all) return null;
-    if (!now) { refreshBook(); toast.bad(`${p.name} isn't in ${space.name} any more.`); return null; }
-    const role = to.role ?? now.role; return changeBook("people.set", { space: space.id, personId: p.id, role, canApprove: role !== "viewer" && (to.canApprove ?? now.canApprove) });
+    // Only the one thing is sent, so whatever someone else changes at the same moment stays changed.
+    setMine((m) => ({ ...m, ...to })); if (!(await keep(changeBook("people.set", { space: space.id, personId: p.id, ...to })))) setMine({});
   };
   const out = async () => {
     if (!(await sure(me ? { title: `Leave ${space.name}?`, text: "You won't see it any more, and your keys for it stop at once. What you made stays.", yes: "Leave", danger: true } : { title: `Take ${p.name} out of ${space.name}?`, text: `${p.name} can't open it any more, and ${p.name}'s keys for it stop at once. What ${p.name} made stays.`, yes: `Take ${p.name} out`, danger: true }))) return;

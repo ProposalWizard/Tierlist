@@ -46,9 +46,10 @@ export class Desk {
   readonly store: Store; readonly view = new View(); readonly space: string; host: Host; edit = false;
   picked: ReadonlySet<string> = new Set(); tool: Tool = "pick"; writing: string | null = null; /** Tapping adds to what is picked. */ several = false;
   frame: Rect | null = null; guides: Guide[] = []; draft: Draft | null = null; busy: "move" | "size" | "pan" | null = null; /** The arrow tool has its start. */ armed: { id: string | null; pt: Pt } | null = null;
-  menu: Pt | null = null; /** How much of the bottom a phone's keyboard bar takes. */ cover = 0; private rightDown = false; dropping = false; /** The last thing used was a finger. */ touch = false; space_ = false; /** The video or picture that is open over the whiteboard. */ showing: string | null = null;
+  /** Where the right mouse button asked for a menu, and which time that was: twice at the same place is two times. */
+  menu: (Pt & { n: number }) | null = null; /** How much of the bottom a phone's keyboard bar takes. */ cover = 0; private rightDown = false; dropping = false; /** The last thing used was a finger. */ touch = false; space_ = false; /** The video or picture that is open over the whiteboard. */ showing: string | null = null;
   pen: { colour: NoteColour | null; size: number } = { colour: null, size: 4 };
-  stage: HTMLElement | null = null; private doing: Doing | null = null; private fingers = new Map<number, Pt>(); private lifted: (() => void) | null = null; private at: Pt | null = null; private tap = { t: 0, id: null as string | null, p: { x: 0, y: 0 } }; private hold: ReturnType<typeof setTimeout> | 0 = 0; private edge = 0; private keys = { shift: false, mod: false }; private fresh = false; private before: { x: number; y: number; k: number; hand: number } | null = null; private bottom: { id: string; y: number } | null = null; private seen = { left: 0, top: 0 };
+  stage: HTMLElement | null = null; private doing: Doing | null = null; private fingers = new Map<number, Pt>(); private lifted: (() => void) | null = null; private at: Pt | null = null; private tap = { t: 0, id: null as string | null, p: { x: 0, y: 0 } }; private opened = { t: -1e9, p: { x: 0, y: 0 } }; private hold: ReturnType<typeof setTimeout> | 0 = 0; private edge = 0; private keys = { shift: false, mod: false }; private fresh = false; private before: { x: number; y: number; k: number; w: number; h: number; hand: number } | null = null; private bottom: { id: string; y: number } | null = null; private seen = { left: 0, top: 0 };
   constructor(store: Store, space: string, host: Host) { this.store = store; this.space = space; this.host = host; }
 
   private ears = new Set<() => void>(); private n = 0;
@@ -89,6 +90,8 @@ export class Desk {
   private down = (e: PointerEvent) => {
     const el = e.target as Element; this.touch = e.pointerType === "touch"; if (el.closest("[data-live]")) return; const p = this.pt(e);
     if (e.pointerType === "mouse" && e.button === 2) { this.at = p; this.rightDown = true; addEventListener("pointerup", () => { this.rightDown = false; }, { once: true }); return; }
+    // One tap too many: the words are open already and the note has moved up to make room, so this tap would land beside it.
+    if (e.pointerType === "touch" && this.writing && performance.now() - this.opened.t < TWICE && dist(p, this.opened.p) < 26) { e.preventDefault(); return; }
     this.stage!.focus({ preventScroll: true }); this.done(); if (e.button === 1) e.preventDefault(); this.keys = { shift: e.shiftKey, mod: e.ctrlKey || e.metaKey };
     this.fingers.set(e.pointerId, p); try { this.stage!.setPointerCapture(e.pointerId); } catch { /* it has already lifted */ }
     if (this.fingers.size === 2) { this.startPinch(); return; } if (this.fingers.size > 2) return;
@@ -154,7 +157,9 @@ export class Desk {
     if (t && d.act && !d.add) { this.act(t.id, d.act); return; }
     if (!this.edit) { if (twice && t) this.openUp(t); return; } if (d.pan && !this.touch) return;
     if (!d.id || !t || (d.inside && twice)) { if (twice && !d.add) this.addNote(this.view.toBoard(p), true); else if (!d.add) this.pick([]); return; }
-    if (twice && !d.add) { this.openUp(t); return; }
+    // With a finger the second tap on a thing with words opens it, however long it takes.
+    const again = this.touch && d.was && !d.inside && this.picked.size === 1 && (t.kind === "note" || t.kind === "text" || t.kind === "box");
+    if ((twice || again) && !d.add) { this.opened = { t: now, p }; this.openUp(t); return; }
     if (d.add) { const s = new Set(this.picked); if (d.was) s.delete(d.id); else s.add(d.id); this.pick(s); if (!s.size) this.several = false; } else this.pick([d.id]);
   }
   /** Twice on a thing: words are written, a picture shows big, a video plays, a link opens. */
@@ -171,7 +176,7 @@ export class Desk {
     if ((e.target as Element).closest("[data-live]")) return; e.preventDefault(); if (!this.edit || this.touch || this.tool !== "pick") return; this.done();
     const id = (e.target as Element).closest<HTMLElement>("[data-thing]")?.dataset.thing; if (id && !this.picked.has(id)) this.pick([id]); if (!id) this.pick([]); this.at = this.pt(e);
     // Some computers ask for the menu while the button is still down; letting go would close it again.
-    const show = () => { this.menu = { x: e.clientX, y: e.clientY }; this.tell(); }; if (this.rightDown) addEventListener("pointerup", () => setTimeout(show, 0), { once: true }); else show();
+    const show = () => { this.menu = { x: e.clientX, y: e.clientY, n: (this.menu?.n ?? 0) + 1 }; this.tell(); }; if (this.rightDown) addEventListener("pointerup", () => setTimeout(show, 0), { once: true }); else show();
   };
   /** Near the edge the whiteboard slides along, so a thing can be taken further than you can see. */
   private nearEdge(p: Pt) { const m = 34, v = this.view, go = p.x < m || p.y < m || p.x > v.w - m || p.y > v.h - m; if (!go) { this.stopEdge(); return; } if (this.edge) return; const step = () => { const q = this.at; if (!q || !this.doing) { this.edge = 0; return; } const f = (d: number) => Math.max(-14, Math.min(14, d * 0.35)), dx = q.x < m ? f(m - q.x) : q.x > v.w - m ? f(v.w - m - q.x) : 0, dy = q.y < m ? f(m - q.y) : q.y > v.h - m ? f(v.h - m - q.y) : 0; v.by(dx, dy); this.carry(q); this.edge = requestAnimationFrame(step); }; this.edge = requestAnimationFrame(step); }
@@ -261,6 +266,8 @@ export class Desk {
   }
   /** Where the mouse is over the whiteboard, else null. */
   get here(): Pt | null { return this.at && !this.touch && this.at.x >= 0 && this.at.y >= 0 && this.at.x <= this.view.w && this.at.y <= this.view.h ? this.view.toBoard(this.at) : null; }
+  /** Where the right mouse button was pressed: by now the mouse is on the menu. */
+  get asked(): Pt | null { return this.menu && this.view.toBoard(this.pt({ clientX: this.menu.x, clientY: this.menu.y })); }
   private newNote(at: Pt, like?: Thing | null, text = "", h: number = SIZE.note.h): string { const colour = (like?.kind === "note" ? (like.data.colour as NoteColour | undefined) : undefined) ?? this.host.colour.get(); return this.store.add({ kind: "note", x: half(at.x), y: half(at.y), w: noteWidth(text, like?.kind === "note" ? like.w : SIZE.note.w), h, data: { text, colour } }); }
   addNote(at?: Pt, middleOf = false) { if (!this.edit) return; this.done(); this.setTool("pick"); const { w, h } = SIZE.note, p = at ? (middleOf ? { x: at.x - w / 2, y: at.y - 30 } : at) : this.place(w, h); this.store.begin(); this.write(this.newNote(p), true); if (!this.touch) this.view.reveal(this.store.rect(this.writing!)!); }
   addWords(at?: Pt) { if (!this.edit) return; this.done(); this.setTool("pick"); const p = at ?? this.place(260, 40); this.store.begin(); this.write(this.store.add({ kind: "text", x: half(p.x), y: half(p.y), w: 160, h: 36, data: { text: "", size: "m" } }), true); }
@@ -280,12 +287,12 @@ export class Desk {
     flushSync(() => this.tell()); if (this.touch) this.closeUp(id);
   }
   /** On a phone the thing you write in goes to the top, big enough to read and clear of the keyboard. */
-  private closeUp(id: string) { const r = this.store.rect(id), v = this.view; if (!r) return; const k = Math.max(0.9, Math.min(1.15, v.k)), z = Math.min(k, Math.max(0.6, (v.w - 28) / r.w)); this.before = { x: v.x, y: v.y, k: v.k, hand: v.byHand }; v.set(Math.max(14, (v.w - r.w * z) / 2) - r.x * z, 18 - r.y * z, z); }
+  private closeUp(id: string) { const r = this.store.rect(id), v = this.view; if (!r) return; const k = Math.max(0.9, Math.min(1.15, v.k)), z = Math.min(k, Math.max(0.6, (v.w - 28) / r.w)); this.before = { x: v.x, y: v.y, k: v.k, w: v.w, h: v.h, hand: v.byHand }; v.set(Math.max(14, (v.w - r.w * z) / 2) - r.x * z, 18 - r.y * z, z); }
   done(cancel = false) {
     const id = this.writing; if (!id) return; this.writing = null; const t = this.store.shown.get(id), f = t && FIELD[t.kind], empty = t && !String(t.data[f!] ?? "").trim(), r = this.store.rect(id);
     if (t && r && (t.kind === "note" || t.kind === "text") && !empty) this.store.set(id, { h: Math.round(r.h), ...(t.kind === "text" && !t.data.wrap ? { w: Math.ceil(r.w) } : {}) });
     this.store.write(id, false); if (t && empty && (t.kind === "text" || (cancel && this.fresh && t.kind === "note"))) this.store.drop([id]); this.store.end();
-    const b = this.before; this.before = null; if (b && b.hand === this.view.byHand) this.view.glide(b.x, b.y, b.k); this.picked = new Set([...this.picked].filter((i) => this.store.shown.has(i))); this.tell();
+    const b = this.before; this.before = null; const v = this.view; if (b && b.hand === v.byHand) v.glide(b.x + (v.w - b.w) / 2, b.y + (v.h - b.h) / 2, b.k); this.picked = new Set([...this.picked].filter((i) => this.store.shown.has(i))); this.tell();
   }
   /** Keeps the place where you are writing in sight, above a phone's keyboard too. */
   follow(at: { top: number; bottom: number; left: number; right: number }) {
@@ -305,6 +312,8 @@ export class Desk {
   setTool(t: Tool) { this.done(); this.armed = null; this.draft = null; this.tool = t; if (t !== "pick") this.pick([]); else this.tell(); }
   /** Takes off what is picked. A box goes alone: what lies in it stays. */
   drop() { if (!this.picked.size || !this.edit) return; this.done(); if (!this.picked.size) return; this.store.act(() => this.store.drop(this.picked)); this.pick([]); }
+  /** Cut takes away just what was copied: a box together with what lies in it, or pasting it would make everything twice. */
+  private cutOut(c: Copied) { this.store.act(() => this.store.drop(c.things.map((t) => t.id))); this.pick([...this.picked].filter((i) => this.store.shown.has(i))); }
   colour(c: NoteColour | null) { this.store.act(() => { for (const t of this.things()) if (t.kind === "note" || t.kind === "box" || isLine(t)) this.store.set(t.id, { data: { colour: c } }); }); if (c && this.things().some((t) => t.kind === "note")) this.host.colour.set(c); this.tell(); this.back(); }
   /** After a button: on with writing, or with the keys. */
   back() { (this.stage?.querySelector("textarea") ?? this.stage)?.focus({ preventScroll: true }); }
@@ -312,7 +321,7 @@ export class Desk {
   stack(way: 1 | -1) { const l = this.things().sort((a, b) => a.z - b.z); if (!l.length) return; this.store.act(() => { let z = way > 0 ? this.store.top() : this.store.bottom() - l.length - 1; for (const t of l) this.store.set(t.id, { z: ++z }); }); }
   /** The same again, a little further on. */
   twin(by = 24, quiet = false) { const c = this.copied(); if (!c) return; const make = () => this.pasteThings(c, { x: by, y: by }); if (quiet) make(); else this.store.act(make); }
-  nudge(dx: number, dy: number) { const all = this.withInside(this.picked); this.store.calm(); this.store.act(() => { for (const id of all) { const t = this.store.shown.get(id); if (t) this.store.set(id, { x: t.x + dx, y: t.y + dy }); } }); }
+  nudge(dx: number, dy: number) { const all = this.withInside(this.picked); this.store.calm(); this.store.act(() => { for (const id of all) { const t = this.store.shown.get(id); if (t && !(t.kind === "arrow" && t.data.fromId && t.data.toId)) this.store.set(id, { x: t.x + dx, y: t.y + dy }); } }); }
   all() { this.pick([...this.store.shown.keys()]); }
   /** All of it. When that does not even fit at the smallest, because something lies very far away, then the place where most of it is. */
   everything(now = false) {
@@ -332,14 +341,14 @@ export class Desk {
   private asWords(c: Copied) { return numbered(c.things.map((t) => ({ ...t, boardId: "", z: 0, by: "", changedAt: 0, goneAt: null }))).map(({ item: i }) => [i.data.title, i.data.text, i.data.url].filter(Boolean).join("\n")).filter(Boolean).join("\n\n"); }
   private copyEvent(e: ClipboardEvent, cut: boolean) {
     if (this.elsewhere(e.target) || !this.picked.size || (cut && !this.edit) || !getSelection()?.isCollapsed) return; const c = this.copied(); if (!c || !e.clipboardData) return; memory = c; const words = this.asWords(c);
-    e.preventDefault(); e.clipboardData.setData("text/plain", words); e.clipboardData.setData("text/html", `<div data-hub-board="${pack(c)}">${plain(words).replace(/\n/g, "<br>")}</div>`); if (cut) this.drop();
+    e.preventDefault(); e.clipboardData.setData("text/plain", words); e.clipboardData.setData("text/html", `<div data-hub-board="${pack(c)}">${plain(words).replace(/\n/g, "<br>")}</div>`); if (cut) this.cutOut(c);
   }
   /** Copy from a button. */
   async copy() { const c = this.copied(); if (!c) return; memory = c; const words = this.asWords(c); try { await navigator.clipboard.write([new ClipboardItem({ "text/plain": new Blob([words], { type: "text/plain" }), "text/html": new Blob([`<div data-hub-board="${pack(c)}">${plain(words).replace(/\n/g, "<br>")}</div>`], { type: "text/html" }) })]); } catch { /* the copy on this page still works */ } this.host.says("Copied"); }
   /** Paste from a button. Some phones ask first, and some don't let a page look: then what was copied here is used. */
-  async paste() {
-    try { const files: File[] = []; let html = "", text = ""; for (const i of await navigator.clipboard.read()) { const pic = i.types.find((t) => t.startsWith("image/")); if (pic) files.push(new File([await i.getType(pic)], `picture.${pic.split("/")[1]}`, { type: pic })); else { if (i.types.includes("text/html")) html = await (await i.getType("text/html")).text(); if (i.types.includes("text/plain")) text = await (await i.getType("text/plain")).text(); } } if (this.pasteAny(files, html, text, null)) return; } catch { /* not allowed */ }
-    if (memory) this.pasteCopied(memory, null); else this.host.says("There is nothing to paste.");
+  async paste(at: Pt | null = null) {
+    try { const files: File[] = []; let html = "", text = ""; for (const i of await navigator.clipboard.read()) { const pic = i.types.find((t) => t.startsWith("image/")); if (pic) files.push(new File([await i.getType(pic)], `picture.${pic.split("/")[1]}`, { type: pic })); else { if (i.types.includes("text/html")) html = await (await i.getType("text/html")).text(); if (i.types.includes("text/plain")) text = await (await i.getType("text/plain")).text(); } } if (this.pasteAny(files, html, text, at)) return; } catch { /* not allowed */ }
+    if (memory) this.pasteCopied(memory, at); else this.host.says("There is nothing to paste.");
   }
   private pasteEvent = (e: ClipboardEvent) => { if (!this.edit || this.elsewhere(e.target) || !e.clipboardData) return; const d = e.clipboardData; if (this.pasteAny([...d.files], d.getData("text/html"), d.getData("text/plain"), this.here)) e.preventDefault(); };
   private pasteAny(files: File[], html: string, text: string, at: Pt | null, exact = false): boolean {
@@ -353,7 +362,7 @@ export class Desk {
   private pasteCopied(c: Copied, at: Pt | null) {
     // Files, examples and videos belong to one profile and never move to another one.
     const own = c.space === this.space, things = c.things.filter((t) => own || (t.kind !== "image" && !(t.kind === "video" && !t.data.url))).map((t) => { if (this.store.shown.has(t.id)) return t; const { found: _, ...data } = t.data; return { ...t, data }; }); if (things.length < c.things.length) this.host.says(things.length ? "Pictures and videos stay in their own profile. The rest is here." : "Pictures and videos stay in their own profile."); if (!things.length) return;
-    const r = around(things)!, to = at ? { x: at.x - r.w / 2, y: at.y - r.h / 2 } : near(r, this.view.sight(-0.1)) && own ? { x: r.x + 28, y: r.y + 28 } : (() => { const m = this.view.toBoard({ x: this.view.w / 2, y: this.view.h / 2 }); return { x: m.x - r.w / 2, y: m.y - r.h / 2 }; })(); this.store.act(() => this.pasteThings({ ...c, things }, { x: to.x - r.x, y: to.y - r.y }));
+    const r = around(things)!, to = at ? { x: at.x - r.w / 2, y: at.y - r.h / 2 } : near(r, this.view.sight(-0.1)) && own ? { x: r.x + 28, y: r.y + 28 } : (() => { const m = this.view.toBoard({ x: this.view.w / 2, y: this.view.h / 2 }); return { x: m.x - r.w / 2, y: m.y - r.h / 2 }; })(); this.store.act(() => this.pasteThings({ ...c, things }, { x: to.x - r.x, y: to.y - r.y })); this.arrived([...this.picked]);
   }
   private pasteThings(c: Copied, by: Pt) {
     const ids = new Map(c.things.map((t) => [t.id, makeId()])), made: string[] = [], z = this.store.top();

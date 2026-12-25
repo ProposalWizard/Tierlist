@@ -15,7 +15,19 @@ export function each<R>(c: Ctx, ids: string[], sql: (list: string) => string): R
 }
 export const urlOf = (c: Ctx, f: T.FileRow | null | undefined, download = false): string | null => (f && f.state === "ready" ? c.out.link(f, { download }) : null);
 
+/**
+ * What people and chats say they are doing right now ("making the images, posting tonight"), the newest line for each video. A line like that goes stale fast:
+ * it ends when a post of the video is made, gets its yes or goes out, when a new version comes in, and after a day in any case.
+ */
+export function doingNow(c: Ctx): Map<string, T.Doing> {
+  const m = new Map<string, T.Doing>();
+  for (const e of c.t.events.where("at>? AND kind IN ('working','version_added','post_draft','post_approved','post_out','hand_done') AND videoId IS NOT NULL ORDER BY id", c.now - 86_400_000)) {
+    const text = e.kind === "working" ? e.data?.text : null; if (typeof text === "string" && text) m.set(e.videoId!, { text, by: e.by, via: e.via, label: e.label, at: e.at }); else m.delete(e.videoId!);
+  }
+  return m;
+}
 export function videoCards(c: Ctx, vs: T.Video[]): T.VideoCard[] {
+  if (!vs.length) return [];
   const ids = vs.map((v) => v.id);
   const vers = new Map(each<T.Version & { files: unknown }>(c, vs.flatMap((v) => [v.latestVersionId, v.approvedVersionId]).filter((x): x is string => !!x).filter((x, i, a) => a.indexOf(x) === i), (l) => `SELECT * FROM versions WHERE id IN (${l})`).map((r) => [r.id, c.t.versions.read(r as never)]));
   const count = (sql: (l: string) => string) => new Map(each<{ k: string; n: number }>(c, ids, sql).map((r) => [r.k, r.n]));
@@ -29,14 +41,14 @@ export function videoCards(c: Ctx, vs: T.Video[]): T.VideoCard[] {
     const was = posts.get(p.videoId), live = (s: string) => s === "draft" || s === "approved" || s === "sending" || s === "failed" || s === "part";
     if (!was || !live(was.state) || (live(p.state) && (p.at ?? 0) < (was.at ?? Infinity))) posts.set(p.videoId, p);
   }
-  const pics = c.t.files.many([...vs.map((v) => v.coverId), ...[...vers.values()].flatMap((v) => [v.posterId, v.files[0]])]);
+  const doing = doingNow(c), pics = c.t.files.many([...vs.map((v) => v.coverId), ...[...vers.values()].flatMap((v) => [v.posterId, v.files[0]])]);
   return vs.map((v) => {
     const l = v.latestVersionId ? vers.get(v.latestVersionId) : null, a = v.approvedVersionId ? vers.get(v.approvedVersionId) : null, p = posts.get(v.id), out = pub.get(v.id);
     return {
       ...v, poster: urlOf(c, pics.get(v.coverId ?? "")) ?? posterOf(c, l ?? null, pics),
       latest: l ? { id: l.id, n: l.n, at: l.at, by: l.by, approved: !!l.approvedAt, seconds: l.seconds } : null, approved: a ? { id: a.id, n: a.n } : null,
       versions: nVer.get(v.id) ?? 0, openNotes: open.get(v.id) ?? 0, hasScript: (script.get(v.id) ?? 0) > 0, examples: ex.get(v.id) ?? 0,
-      nextPostAt: p?.at ?? null, postState: p?.state ?? null, postId: p?.id ?? null, views: out?.v ?? null, out: out?.n ?? 0, outAt: out?.last ?? null,
+      nextPostAt: p?.at ?? null, postState: p?.state ?? null, postId: p?.id ?? null, views: out?.v ?? null, out: out?.n ?? 0, outAt: out?.last ?? null, working: doing.get(v.id) ?? null,
     };
   });
 }
@@ -91,11 +103,12 @@ export function postViews(c: Ctx, posts: T.Post[]): T.PostView[] {
 export function outThere(c: Ctx, p: T.Post, t: Pick<T.Target, "id" | "accountId">, name: string): string | null {
   const was = c.t.published.first("videoId=? AND accountId=? AND goneAt IS NULL AND (targetId IS NULL OR targetId<>?) ORDER BY at DESC", p.videoId, t.accountId, t.id); return was ? `This video already went to ${name} on ${niceDay(c.day(was.at), c.today)}.` : null;
 }
-/** The same, or on its way there with another post, or nobody knows because the last try never got an answer (those words come from worker/engine/post.ts and ./copies.ts). */
+/** The same, or on its way there with another post, or nobody knows because the last try never got an answer (every sentence about that, from the engine, a platform file or ./copies.ts, says to look on the account). */
 export function there(c: Ctx, p: T.Post, t: Pick<T.Target, "id" | "accountId">, name: string): string | null {
   const was = outThere(c, p, t, name); if (was) return was;
-  if (c.t.targets.first("accountId=? AND id<>? AND state='failed' AND (error LIKE '%may have gone out anyway%' OR error LIKE '%on its way out when the copy was made%') AND postId IN (SELECT id FROM posts WHERE videoId=?)", t.accountId, t.id, p.videoId)) return `The last try to put this on ${name} may have gone out anyway, so look there first.`;
-  const next = c.db.all<{ at: number }>("SELECT p.at FROM posts p JOIN targets t ON t.postId=p.id WHERE p.videoId=? AND p.id<>? AND p.state IN ('approved','sending') AND t.accountId=? AND t.state NOT IN ('done','failed','cancelled') LIMIT 1", p.videoId, p.id, t.accountId)[0];
+  if (c.t.targets.first("accountId=? AND id<>? AND state='failed' AND error LIKE '%ook on %' AND postId IN (SELECT id FROM posts WHERE videoId=?)", t.accountId, t.id, p.videoId)) return `The last try to put this on ${name} may have gone out anyway, so look there first.`;
+  // CROSS JOIN: the video's own few posts first. Left to choose, SQLite goes through everything the account ever posted, and this is asked for every post on every list.
+  const next = c.db.all<{ at: number }>("SELECT p.at FROM posts p CROSS JOIN targets t ON t.postId=p.id WHERE p.videoId=? AND p.id<>? AND p.state IN ('approved','sending') AND t.accountId=? AND t.state NOT IN ('done','failed','cancelled') LIMIT 1", p.videoId, p.id, t.accountId)[0];
   return next ? `This video is already set to go to ${name}, ${niceWhen(next.at, c.tz, c.now)}.` : null;
 }
 function postProblems(c: Ctx, p: T.Post, ver: T.Version, files: T.FileRow[], ts: T.TargetView[], missed: boolean): Problem[] {

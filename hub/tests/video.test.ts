@@ -1,5 +1,6 @@
 /** The top of a video's page: the one next step, and what its history says. Worked out from real rules, so a changed rule shows here. */
 import { describe, expect, it } from "vitest";
+import type { Stage } from "../shared/lists";
 import { niceWhen } from "../shared/time";
 import { lines } from "../web/src/screens/video/lines";
 import { nextStep, type Reader } from "../web/src/screens/video/next";
@@ -52,6 +53,9 @@ describe("the next step", () => {
     expect(said(me, set, hand, busy)).toBe("Post it by hand"); expect(said(look, hand)).toBe("Waiting to be posted by hand"); expect(said(me, set, busy)).toBe("Going out now"); expect(said(me, draft, set)).toBe("Goes out Mon 28 Dec, 18:00 to 2 accounts");
     // Of two that are set, the first to go; one whose moment is here; one that was cancelled.
     expect(nextStep(v, { ...me, at: (ms) => String(ms) }, [post("approved", [], at + 5), post("approved", [], at)] as never)!.say).toBe(`Goes out ${at}`); expect(said(me, post("approved", [], START))).toBe("Goes out now"); expect(said(me, post("cancelled", [t("cancelled")]))).toBe("Write the script");
+  });
+  it("doesn't ask for a script once the video is being made", () => {
+    const { w, v, say } = start(), at = (stage: Stage) => { w.as(harry, "video.update", { id: v.id, stage }); return say(); }; expect((["idea", "script", "making", "review"] as const).map(at)).toEqual(["[Write the script]", "[Write the script]", "[Upload the video]", "[Upload the video]"]);
   });
   it("knows a static has no script, a posted one without a link, and one that was put away", () => {
     const s = start({ kind: "static" }); expect(s.next()).toEqual({ say: "Upload the picture", part: "review", todo: true, file: true });

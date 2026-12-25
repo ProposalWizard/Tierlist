@@ -20,7 +20,7 @@ const Versions = lazy(() => import("./Versions").then((m) => ({ default: m.Versi
 const notebook = () => { const to = backTo("/plan"); return /[?&]view=notebook\b/.test(to) ? to : "/plan?view=notebook"; };
 export default function PageScreen() {
   const { id = "" } = useParams<{ id: string }>(), q = useQ("doc.get", { id });
-  if (q.error?.code === "gone" && !q.data) return <><Back href={notebook()} label="Notebook" /><Empty title="This page is gone">It may have been taken off the hub.</Empty></>;
+  if (q.error && !q.data) return <><Back href={notebook()} label="Notebook" />{q.error.code === "gone" ? <Empty title="This page is gone">It may have been taken off the hub.</Empty> : <Answer of={q}>{() => null}</Answer>}</>;
   return <Answer of={q} wait={<Wait lines={8} />}>{(d) => (!d ? null : d.kind === "script" && d.videoId ? <Redirect to={`/video/${d.videoId}?tab=script`} replace /> : <One key={d.id} d={d} />)}</Answer>;
 }
 function One({ d }: { d: Doc }) {

@@ -44,6 +44,7 @@ export const shaOf = (b: Buffer) => createHash("sha256").update(b).digest("hex")
 export const film = (size: number, name: string) => { const b = Buffer.alloc(size), h = createHash("sha256").update(name).digest(); for (let i = 0; i < size; i += 32) h.copy(b, i); return b; };
 export const jpeg = (name: string) => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), film(4000, name)]);
 
+let groups = 0;
 let shared: Promise<{ P: Pretend; site: Server; siteAt: string }> | null = null, media: ((req: Request, url: URL) => Promise<Response>) | null = null;
 const servers = () => (shared ??= (async () => {
   const { pretend } = (await import("../scripts/pretend/index.mjs" as string)) as { pretend: (port: number) => Promise<Pretend> }, P = await pretend(0);
@@ -68,14 +69,14 @@ export async function stage(o: { size?: number } = {}) {
     const e = new Engine(env, w.db, w.out, () => undefined, bucket as unknown as R2Bucket), real = e.fetch.bind(e); let dead = false; const never = () => new Promise<Response>(() => undefined);
     e.fetch = async (url, init, s) => {
       if (dead) return never(); const n = ++sent, x = plan && n - plan.from === plan.at ? plan : null; if (x) plan = null; const die = () => { dead = true; deaths++; fell?.("died"); return never(); };
-      if (x?.how === "dies before") return die(); if (x?.how === "cut before") { e.calls++; throw new TypeError("fetch failed"); } if (x?.how === "500") { e.calls++; return Response.json({ error: { code: 500, message: "Internal error encountered.", errors: [{ message: "Internal error encountered.", domain: "global", reason: "internalError" }], status: "INTERNAL" } }, { status: 500 }); }
+      if (x?.how === "dies before") return die(); if (x?.how === "cut before") { e.calls++; throw new TypeError("fetch failed"); } if (x?.how === "500") { e.calls++; return /facebook\.com/.test(url) ? Response.json({ error: { message: "An unknown error has occurred.", type: "OAuthException", code: 1, is_transient: false, fbtrace_id: "Apretend" } }, { status: 500 }) : Response.json({ error: { code: 500, message: "Internal error encountered.", errors: [{ message: "Internal error encountered.", domain: "global", reason: "internalError" }], status: "INTERNAL" } }, { status: 500 }); }
       const r = await real(url, init, s); if (dead) return never(); if (x?.how === "dies after") return die(); if (x?.how === "cut after") throw new TypeError("fetch failed"); return r;
     };
     return e;
   }
   let e = engine(); const restart = () => { afterStop(w.db, w.clock.now); e = engine(); }, quietly = () => w.db.run("DELETE FROM jobs WHERE kind IN ('daily','file.remove','hook.send','push.send','swipe.look')");
   /** Runs what is due now. When the hub dies in the middle, it starts again. */
-  const once = async () => { const end = await Promise.race([tick(e).then(() => "done" as const), new Promise<"died">((ok) => { fell = ok; })]); fell = null; if (end === "died") restart(); };
+  const once = async () => { const died = new Promise<"died">((ok) => { fell = ok; }), end = await Promise.race([tick(e).then(() => "done" as const), died]); fell = null; if (end === "died") restart(); };
   /** Time passes on the platforms too: whatever had a timer goes out. */
   const pass = async () => { for (const at of ["accounts.google.com/time", "graph.facebook.com/time"]) await outside(`${P.base}/${at}`).then((r) => r.arrayBuffer()); };
   const to = async (until: number, sync = false) => { for (let i = 0; ; i++) { quietly(); if (!sync) w.db.run("DELETE FROM jobs WHERE kind='account.sync'"); const n = nextJobAt(w.db); if (n == null || n > until) break; if (i > 900) throw new Error(`the clock never comes to rest: ${JSON.stringify(w.jobs())} ${JSON.stringify(w.db.all("SELECT state,error,step FROM targets"))}`); w.clock.now = Math.max(w.clock.now, n); await once(); } w.clock.now = Math.max(w.clock.now, until); await pass(); };
@@ -98,9 +99,14 @@ export async function stage(o: { size?: number } = {}) {
   const put = (id: string, bytes: Buffer, type: string) => { const f = w.in((c) => c.t.files.get(id))!; bucket.kept.set(f.key, { bytes, type }); return f; };
   function version(videoId: string, x: { size?: number; seconds?: number; width?: number; height?: number; name?: string; type?: string } = {}) { const size = x.size ?? o.size ?? 300_000, v = w.upload(harry, videoId, { ...x, bytes: size }), f = v.files[0]!; put(f, film(size, f), x.type ?? "video/mp4"); return v; }
   function picture(videoId: string, name = "cover.jpg", type = "image/jpeg") { const f = w.as(harry, "file.start", { name, type, bytes: 4004, what: { to: "cover", videoId } }), b = jpeg(f.id); w.hub("file.ready", { id: f.id, bytes: b.length, width: 1080, height: 1920 }); put(f.id, b, type); return { id: f.id, sha: shaOf(b) }; }
-  interface Made { title?: string; kind?: Kind; caption?: string; tags?: string[]; hashtags?: string[]; cover?: boolean; when?: { day: string; time: string } | { now: true }; options?: T.PostOptions; accounts: T.Account[]; file?: Parameters<typeof version>[1] }
+  /** One picture, or several that belong together. */
+  function pictures(videoId: string, n = 1, x: { type?: string } = {}) {
+    const type = x.type ?? "image/jpeg", group = `g${++groups}`, l = Array.from({ length: n }, (_, i) => { const f = w.as(harry, "file.start", { name: `picture ${i + 1}.jpg`, type, bytes: 4004, what: { to: "version", videoId, ...(n > 1 ? { group, index: i, of: n } : {}) } }); return { id: f.id, bytes: jpeg(f.id) }; });
+    let v: T.Version | null = null; for (const f of l) { v = w.hub("file.ready", { id: f.id, bytes: f.bytes.length, width: 1080, height: 1350 }).version ?? v; put(f.id, f.bytes, type); } return { ...v!, sha: l.map((f) => shaOf(f.bytes)) };
+  }
+  interface Made { /** How many pictures, for a post with pictures. */ pictures?: number; title?: string; kind?: Kind; caption?: string; tags?: string[]; hashtags?: string[]; cover?: boolean; when?: { day: string; time: string } | { now: true }; options?: T.PostOptions; accounts: T.Account[]; file?: Parameters<typeof version>[1] }
   function post(x: Made) {
-    const v = w.as(harry, "video.create", { title: x.title ?? "Why Arsenal can't defend corners", kind: x.kind ?? "short", words: { title: x.title ?? "Why Arsenal can't defend corners", caption: x.caption ?? "Watch the near post.", hashtags: x.hashtags ?? ["football", "arsenal"], tags: x.tags ?? ["arsenal", "corner kicks"] } }), ver = version(v.id, x.file ?? (x.kind === "long" ? { seconds: 540, width: 1920, height: 1080 } : {})), cover = x.cover === false ? null : picture(v.id);
+    const v = w.as(harry, "video.create", { title: x.title ?? "Why Arsenal can't defend corners", kind: x.kind ?? "short", words: { title: x.title ?? "Why Arsenal can't defend corners", caption: x.caption ?? "Watch the near post.", hashtags: x.hashtags ?? ["football", "arsenal"], tags: x.tags ?? ["arsenal", "corner kicks"] } }), ver = x.kind === "static" ? pictures(v.id, x.pictures) : version(v.id, x.file ?? (x.kind === "long" ? { seconds: 540, width: 1920, height: 1080 } : {})), cover = x.cover === false || x.kind === "static" ? null : picture(v.id);
     const p = w.as(harry, "post.send", { videoId: v.id, ...(x.when ?? SIX), accounts: x.accounts.map((a) => ({ accountId: a.id, ...(x.options ? { options: x.options } : {}) })) }), id = p.id;
     return { v, ver, cover, id, get: () => w.as(harry, "post.get", { id }), t: (i = 0) => w.in((c) => targetsOf(c, id)).find((t) => t.accountId === x.accounts[i]!.id)! };
   }
@@ -113,7 +119,7 @@ export async function stage(o: { size?: number } = {}) {
   }
   const calls = (match: RegExp) => P.ctx.log.filter((l) => match.test(`${l.method} ${l.host}${l.path}`));
   return {
-    w, P, env, bucket, how: P.ctx.how, get e() { return e; }, restart, to, pass, join, joining, visit, signIn, version, picture, post, told, leaks, calls,
+    w, P, env, bucket, how: P.ctx.how, get e() { return e; }, restart, to, pass, join, joining, visit, signIn, version, picture, pictures, post, told, leaks, calls,
     /** What went public on the pretend platform, in order. */ get went() { return ((P.ctx.save.google?.went ?? []) as { videoId: string; channelId: string; title: string; at: number; to: string; by: string }[]).filter((x) => x.to !== "private"); },
     get google() { return P.ctx.save.google; }, get meta() { return P.ctx.save.meta; }, get sent() { return sent; }, get deaths() { return deaths; }, /** Whether the trouble that was planned has happened. */ get struck() { return plan === null; },
     trouble(t: Trouble | null) { plan = t && { ...t, from: sent }; }, strayed: () => strayed,
