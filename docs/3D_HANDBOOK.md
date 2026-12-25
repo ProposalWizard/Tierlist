@@ -1538,6 +1538,12 @@ down, men about 20 px tall, no goal, no faces, no crowd. Numbers from other game
   length on the glass, so a kick is as hard as before; only its direction is read off the grass.
 - **The dribble run** (`RUN_CAM`): 2.4 m up and 5.5 m behind YOUR SPOT IN THE MATCH (figure "you"), never the drawn body
   (a skill move's body trails its spot by up to 2.4 m). It slides sideways 0.2 s late and never turns with a move.
+- **A cross to you** (headers and volleys, `AIR` and `airSpec` in `gameCam.ts`, `EngineFrame.air`): opens on the man who
+  crosses it, travels in ahead of the ball and is on the chance's own view (you, the goal, room for the ball to come
+  down in) for the last 0.24 s at least. The view is worked out once, from the spot you MEET the ball, never from the
+  flying ball. On an upright phone the ball can be off the picture for part of a long cross: one edge arrow shows it.
+  Nearer than 13 m to goal it may look down up to 38 degrees (`airElev`), so a phone shows grass and not a wall of crowd.
+- **The keeper's gold** is a lime yellow in 3D only (`keeperShirt3d`): under a low sun gold looked like bare skin.
 - **Edge arrows** (`edgeMark`): a man you can pass to, or in a run a man of theirs closing on you, who is off the picture.
 - **Wide screens** (`Match3DLayer` `wide`, the career match): from 540 px of window the 3D picture fills it. The 2D
   canvas under it keeps the size it was measured at, so a touch and a kick are the same. The score and the stats go to
