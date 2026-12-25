@@ -1,8 +1,9 @@
 import type { Skills } from "./types";
-import { TRAINING_LEVELS, levelDifficulty, levelSeed } from "./trainingLevels";
+import { LADDER_LEVELS, TRAINING_LEVELS, levelDifficulty, levelForSkill, levelSeed, setOfLevel } from "./trainingLevels";
 import { techniqueDrill, freeKickDrill, paceDrill, powerDrillForLevel } from "./trainingDrills";
 import TABLE_JSON from "./data/trainingLevels.json";
-import { PITCH_W } from "./pitch";
+import { CX, PITCH_W } from "./pitch";
+import { mulberry32 } from "./season";
 
 /**
  * TRAINING LEVELS AS DATA (Harry, 19 Oct 2026: "training levels have no way
@@ -22,6 +23,10 @@ import { PITCH_W } from "./pitch";
  * The built-in curve is the old one (trainingDrills.ts at rep 0) for levels
  * 1-19. Levels 20-30 climb to a harder top (20 Oct 2026): see TOP_LEVELS.
  * Vision has its own 1-30 curve since its rebuild (visionDefault).
+ *
+ * Levels 31-90 (25 Dec 2026, the second and third sets) have no rows of their
+ * own: `setLevelRow` below builds each one from these thirty, so a level tuned
+ * on the Training levels page carries into the later sets too.
  */
 
 export type TrainingSkill = keyof Skills;
@@ -521,13 +526,99 @@ export function committedLevel<S extends TrainingSkill>(skill: S, level: number)
   return (FILE_TABLE[skill] as LevelBySkill[S][])[n - 1];
 }
 
-/** THE level the game plays: a saved edit, else the committed row. */
+/** THE level the game plays: a saved edit, else the committed row; from
+ *  level 31 a row built from those (setLevelRow). */
 export function levelConfig<S extends TrainingSkill>(skill: S, level: number, edits: Record<string, unknown> = overlay): LevelBySkill[S] {
+  if (Math.round(level) > TRAINING_LEVELS) return setLevelRow(skill, level, edits);
   const n = Math.max(1, Math.min(TRAINING_LEVELS, Math.round(level)));
   const saved = edits[levelId(skill, n)];
   // A Vision edit saved before the rebuild is for a drill that is gone: play the committed level.
   if (skill === "vision" && isOldVisionRow(saved)) return committedLevel(skill, n);
   return saved ? sanitizeLevel(skill, n, saved) : committedLevel(skill, n);
+}
+
+// ── The second and third sets (levels 31-90) ────────────────────────────────
+
+/**
+ * THE SAME DRILLS, FROM PLACES THE FIRST SET NEVER PUTS YOU.
+ *
+ * All thirty levels of the first set stand on one side: every free kick is
+ * from the left, every gate is off to the right, every long shot is left of
+ * centre. So:
+ *
+ *  - the second set is the OTHER side: free kicks from the right, gates off
+ *    to the left (bend it the other way), long shots from the right;
+ *  - the third set changes side every level and stands wider, and the gate's
+ *    ball is no longer in front of goal;
+ *  - Pace keeps the first set's numbers and gets new runs (they come from the
+ *    level's own seed);
+ *  - Vision keeps the numbers too. Its second set shows the real passes turned
+ *    left for right (visionTurned): the pool of good ones is small.
+ *
+ * How hard: a set starts part-way up the first set's thirty rows and climbs
+ * to its top (SET_SPAN), so the first level after a hard level 30 is a breath
+ * out, not a wall.
+ */
+const SET_SPAN: Record<number, readonly [from: number, to: number]> = { 2: [14, 29], 3: [20, 30] };
+
+/** Where a level stands on the first set's rows: itself up to 30, a fraction after that. */
+export function rowOfLevel(level: number): number {
+  const n = Math.max(1, Math.min(LADDER_LEVELS, Math.round(level)));
+  if (n <= TRAINING_LEVELS) return n;
+  const set = setOfLevel(n), k = n - (set - 1) * TRAINING_LEVELS;
+  const [from, to] = SET_SPAN[set];
+  return from + ((k - 1) * (to - from)) / (TRAINING_LEVELS - 1);
+}
+
+/** The row at a fraction between two levels of the first set (its hand-placed men and pinned seed left out). */
+function mixedRow<S extends TrainingSkill>(skill: S, at: number, edits: Record<string, unknown>): Record<string, number | boolean> {
+  const lo = Math.max(1, Math.min(TRAINING_LEVELS, Math.floor(at))), hi = Math.min(TRAINING_LEVELS, lo + 1), f = at - lo;
+  const a = withoutPositions(levelConfig(skill, lo, edits)) as unknown as Record<string, number | boolean>;
+  const b = levelConfig(skill, hi, edits) as unknown as Record<string, number | boolean>;
+  const out: Record<string, number | boolean> = {};
+  for (const field of LEVEL_FIELDS[skill]) {
+    const x = a[field.key], y = b[field.key];
+    out[field.key] = typeof x === "number" && typeof y === "number" ? x + (y - x) * f : f < 0.5 ? x : y;
+  }
+  return out;
+}
+
+/** Levels whose own picture came out harder than the ones round it (scripts/training/pass-rate.mts): they play this one. */
+export const OTHER_PICTURE: Readonly<Record<string, number>> = { "power:31": 5 };
+
+export function setLevelRow<S extends TrainingSkill>(skill: S, level: number, edits: Record<string, unknown> = overlay): LevelBySkill[S] {
+  const n = Math.max(TRAINING_LEVELS + 1, Math.min(LADDER_LEVELS, Math.round(level)));
+  const set = setOfLevel(n), k = n - (set - 1) * TRAINING_LEVELS;
+  const row = mixedRow(skill, rowOfLevel(n), edits);
+  const rng = mulberry32(levelSeed(skill, n) ^ 0x5e7);
+  // The second set is the other side; the third swaps every level.
+  const side = set === 2 ? 1 : k % 2 === 1 ? -1 : 1;
+  const extra: Record<string, unknown> = {};
+  if (skill === "power") {
+    row.offset = side * (Math.abs(Number(row.offset)) + (set === 2 ? 1 + rng() * 2 : 2 + rng() * 4));
+    row.distance = Number(row.distance) - rng() * 2;
+  } else if (skill === "freeKick") {
+    // Never past 10 m: from further out left you stand half off the screen.
+    row.offset = side * (set === 2 ? Math.min(10, Math.abs(Number(row.offset)) + rng() * 2) : 2.5 + rng() * 7.5);
+    row.distance = Number(row.distance) - rng() * 2;
+  } else if (skill === "technique") {
+    // The first set's gate is to the right, so the other side is the left.
+    row.gateOffset = -side * Math.abs(Number(row.gateOffset));
+    if (set === 3) {
+      // The ball out to the side the gate is NOT on, so the bend comes back in towards goal.
+      extra.ball = { x: CX + side * (3 + rng() * 7), y: Number(row.gateDistance) + 6 };
+    }
+  } else if (skill === "aerial") {
+    row.volley = k % 2 === 0;
+  }
+  const picture = OTHER_PICTURE[levelId(skill, n)];
+  if (picture !== undefined) extra.seed = picture;
+  return sanitizeLevel(skill, TRAINING_LEVELS, { ...row, ...extra });
+}
+
+/** Vision's second set plays its real passes left for right (visionRound.ts turnPicture). */
+export function visionTurned(level: number): boolean {
+  return setOfLevel(level) === 2;
 }
 
 /** The seed a level's picture is built from (a row may pin its own). */
@@ -543,20 +634,24 @@ export function levelSeedOf(skill: TrainingSkill, level: number, cfg: { seed?: n
  */
 export const POWER_EASE_SHARE = 0.75;
 export function easePowerLevel(level: number, power: number | undefined, rowAt: (n: number) => PowerLevel): PowerLevel {
-  const n = Math.max(1, Math.min(TRAINING_LEVELS, Math.round(level)));
+  const n = Math.max(1, Math.min(LADDER_LEVELS, Math.round(level)));
   const own = rowAt(n);
   if (power === undefined || !Number.isFinite(power)) return own;
-  const atPower = 1 + Math.max(0, Math.min(1, (power - 40) / 60)) * (TRAINING_LEVELS - 1);
-  if (atPower >= n) return own;
-  const target = n - POWER_EASE_SHARE * (n - atPower);
+  // The level your Power stands at: where a player with three stars all the
+  // way up has it. The later sets are played on the first set's rows, so a
+  // man who is good enough for level 30 plays every one of them as written.
+  const at = rowOfLevel(n), atYours = Math.min(TRAINING_LEVELS, levelForSkill(power));
+  if (atYours >= at) return own;
+  const target = at - POWER_EASE_SHARE * (at - atYours);
   const lo = Math.max(1, Math.floor(target)), hi = Math.min(TRAINING_LEVELS, lo + 1), f = target - lo;
   const a = rowAt(lo), b = rowAt(hi);
   const mix = (x: number, y: number) => x + (y - x) * f;
   const easedBlockers = Math.round(mix(a.blockers, b.blockers));
   const eased: PowerLevel = {
     ...own,
-    distance: round2(mix(a.distance, b.distance)),
-    offset: round2(mix(a.offset, b.offset)),
+    distance: round2(n > TRAINING_LEVELS ? Math.min(own.distance, mix(a.distance, b.distance)) : mix(a.distance, b.distance)),
+    // The later sets keep their side: where you stand is the point of them.
+    offset: n > TRAINING_LEVELS ? own.offset : round2(mix(a.offset, b.offset)),
     blockers: own.blockers > 0 ? Math.max(1, Math.min(own.blockers, easedBlockers)) : 0,
     keeperStrength: round2(Math.min(own.keeperStrength, mix(a.keeperStrength, b.keeperStrength))),
   };

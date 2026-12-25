@@ -14,6 +14,8 @@ import { toSavedForm, fromSavedForm } from "./squadSaveCodec";
 import { setActiveFoot } from "./kickFoot";
 import { addToHall, accountOfScope } from "./hallOfFame";
 import { aerialFromOld } from "./aerial";
+import { honoursBefore } from "./rating";
+import { skillsBefore } from "./trainingLevels";
 import { migrateLife } from "./life/migrate";
 import {
   type SaveStamp, type SyncRecord, type SyncedVersion, type DeviceKind, type OtherDeviceWarning,
@@ -434,6 +436,11 @@ function backfill(c: CareerState): CareerState {
     out.skills = { ...out.skills, aerial: aerialFromOld(out.skills) };
     if (out.lastTrainedWeek && out.lastTrainedWeek.aerial === undefined) out.lastTrainedWeek = { ...out.lastTrainedWeek, aerial: out.week };
   }
+  // Training got three times as long and honours count for less since 25 Dec
+  // 2026 (trainingLevels.ts, rating.ts): a career from before then keeps what
+  // it had from both, so no skill and no rating drops overnight.
+  if (!out.skillKeep || typeof out.skillKeep !== "object") out.skillKeep = skillsBefore(out);
+  if (typeof out.honourKeep !== "number" || !Number.isFinite(out.honourKeep)) out.honourKeep = honoursBefore(out);
   if (!out.lastTrainedWeek) {
     out.lastTrainedWeek = { pace: out.week, power: out.week, technique: out.week, vision: out.week, freeKick: out.week, aerial: out.week };
   }
