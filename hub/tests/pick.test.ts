@@ -1,17 +1,17 @@
 /** "Which accounts?" after a sign-in that brought several: who may answer it, and what an answer can and can't do. */
 import { describe, expect, it } from "vitest";
-import { connect } from "../worker/connect/index";
 import { run } from "../worker/core/areas";
 import type { Actor } from "../worker/core/kit";
-import type { Env } from "../worker/env";
 import { attempt } from "../worker/lib/reply";
 import { seal } from "../worker/lib/secret";
 import { harry, mikey, viewer, world } from "./world";
 
+/** Written for Cloudflare's own types, which the tests don't load. */
+const { connect } = (await import("../worker/connect/index" as string)) as { connect: (req: Request, env: unknown, url: URL, o: { session: string | null; ours: boolean }) => Promise<Response> };
 const SITE = "https://hub.test", SECRET = "a secret that only exists in this test, long enough", ID = "list-of-harry-1", at = (id: string, name: string, stop: string | null = null) => ({ platform: "youtube", externalId: id, name, can: { post: true }, login: { access: "a login nobody may see" }, stop });
 function site() {
   const w = world(), WHO: Record<string, Actor> = { "s-harry": harry, "s-mikey": mikey, "s-vee": viewer }, kept = new Map<string, string>(); kept.set(`sp1/join:${ID}`, seal(SECRET, `sp1/join/${ID}`, { person: harry.personId, app: "google", account: null, group: null, found: [at("UC-one", "One"), at("UC-two", "Two"), at("UC-shut", "Shut", "YouTube has closed it.")] }));
-  const env = { SITE, HUB_SECRET: SECRET, DIRECTORY: { idFromName: () => "d", get: () => ({ enter: async (t: string, id: string) => ({ ok: true, value: WHO[t] ? { actor: WHO[t], space: { id, handle: id, name: id, tz: "Europe/London" } } : null }) }) }, SPACE: { idFromName: (id: string) => id, get: (id: string) => ({ run: async (who: Actor, name: string, args: unknown) => attempt(() => run(w.db, who, w.out, name as never, args as never).result), kept: async (n: string) => kept.get(`${id}/${n}`) ?? null, forget: async (n: string) => { kept.delete(`${id}/${n}`); } }) } } as unknown as Env;
+  const env = { SITE, HUB_SECRET: SECRET, DIRECTORY: { idFromName: () => "d", get: () => ({ enter: async (t: string, id: string) => ({ ok: true, value: WHO[t] ? { actor: WHO[t], space: { id, handle: id, name: id, tz: "Europe/London" } } : null }) }) }, SPACE: { idFromName: (id: string) => id, get: (id: string) => ({ run: async (who: Actor, name: string, args: unknown) => attempt(() => run(w.db, who, w.out, name as never, args as never).result), kept: async (n: string) => kept.get(`${id}/${n}`) ?? null, forget: async (n: string) => { kept.delete(`${id}/${n}`); } }) } };
   const pick = async (session: string | null, body: unknown, ours = true) => { const url = new URL(`${SITE}/connect/pick`), r = await connect(new Request(url, { method: "POST", ...(body instanceof ReadableStream ? { body, duplex: "half" } : { body: JSON.stringify(body) }) } as RequestInit), env, url, { session, ours }); return { status: r.status, text: await r.text() }; };
   const list = async (session: string | null, space = "sp1") => { const url = new URL(`${SITE}/connect/found?space=${space}&id=${ID}`), r = await connect(new Request(url), env, url, { session, ours: true }); return { status: r.status, text: await r.text() }; };
   return { w, pick, list, accounts: () => w.as(harry, "accounts.list", {}).accounts };
