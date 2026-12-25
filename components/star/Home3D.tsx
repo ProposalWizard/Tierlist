@@ -39,7 +39,7 @@ import { people3dLook, fallBackToOldPeople } from "@/lib/star/look3d";
 import { useApprovedEdit } from "@/lib/star/sceneEdits/useApproved";
 import type { WalkSceneEdit } from "@/lib/star/sceneEdits/walkEdit";
 import { Stick, pill, round } from "./Shop3D";
-import { sleepNight } from "@/lib/star/home3d/sleep";
+import { sleepText } from "@/lib/star/home3d/sleep";
 import { setGymReturnRoom, takeGymReturnRoom } from "@/lib/star/home3d/houseBack";
 import { afterLoss, healReset, newHealState } from "@/lib/star/three3d/autoHeal";
 import LoadingCurtain from "./loading/LoadingCurtain";
@@ -83,7 +83,7 @@ export interface Home3DProps {
   houseCam?: "A" | "B" | "C" | "D";
   /** Test page: force the living house on or off (things you use, team-mates round; homes.ts LIVING_TIERS). Absent: the game's own choice per tier. */
   living?: boolean;
-  /** A night in your bed (lib/star/home3d/sleep.ts): the career does `sleepNight` (the week's Rest, once per gap between matches). Absent: the night passes in the house only. */
+  /** A night in your bed (lib/star/home3d/sleep.ts): the clock goes to the next morning (rest days give energy back by themselves). Absent: the night passes in the house only. */
   onSleep?: () => void;
   /** The career clock (lib/star/life/clock.ts): game minutes that passed here, to add to the career. Absent (a test page): the clock ticks on screen only. */
   onTime?: (mins: number) => void;
@@ -275,7 +275,7 @@ export default function Home3D({ career, onBack, backLabel = "Home", onDoor, onO
           isDead: () => dead,
           ...(pov ? { pov: true } : {}),
           ...(houseCam && houseCam !== "D" ? { houseCam } : {}),
-          ...(alive ? { living: { ...livingFor(career), onSleep: () => { const r = sleepNight(careerRef.current); sleepRef.current?.(); return sleepRef.current ? r.text : "A good night."; }, clock: () => liveRef.current.now(), tick: (dt: number) => liveRef.current.tick(dt),
+          ...(alive ? { living: { ...livingFor(career), onSleep: () => { const text = sleepText(careerRef.current); sleepRef.current?.(); return sleepRef.current ? text : "A good night."; }, clock: () => liveRef.current.now(), tick: (dt: number) => liveRef.current.tick(dt),
             // who is in the house each day (lib/star/life/dayPlan.ts); a test page can force one (?visit=mate|chef|quiet)
             visits: visitsFn(q.get("visit"), liveRef.current.now(), rooms, tier),
             // the home gym's kit: "Start a workout" leaves for the gym of this level (the live clock's minutes sent first)

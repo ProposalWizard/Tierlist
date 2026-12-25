@@ -12,6 +12,7 @@ import { featsAfterMatch } from "./feats";
 import { brandsAfterMatch, brandsAfterSeason, sponsorPayFor } from "./sponsorDeals";
 import { withStars, ledgerAfterMatch, ledgerOf } from "./starPoints";
 import { computeBallonDorShortlist } from "./ballonDor";
+import { closeRivalSeason, rivalForSeason } from "./goldenRival";
 import type { CareerState, StarPlayer, Skills, Boot, Fixture, MatchStats, CupRun, Trophy, SeasonHistoryRow, LeagueSquad } from "./types";
 import {
   buildLeague, buildFixtures, playLeagueWeek, updateLeagueWithUserResult, sortLeague, mulberry32,
@@ -81,6 +82,7 @@ import { surname } from "./media/grammar";
 import { pickAfterMatch, pickAfterMissed } from "./managerMoments";
 import { MONEY_SIGN } from "./money";
 import { mechanicDef } from "./mechanics";
+import { paidRecoveryPerDay } from "./gemShop";
 import { lateEnergyBack, recoveryScale, resilienceInjuryScale } from "./gym/effect";
 
 export const SPONSOR_CATEGORIES = [
@@ -249,6 +251,8 @@ export function makeIdentity(player: StarPlayer, division: CareerDivision = "pre
     // computeStarRating's own note. A placeholder here only so every
     // required CareerState field is present in this one literal.
     starRating: 2.5,
+    honourKeep: 0,
+    skillKeep: {},
     fame: 1,
     seasonStats: { ...EMPTY_SEASON_STATS },
     careerStats: { ...EMPTY_SEASON_STATS },
@@ -702,7 +706,7 @@ export function restRecoveryAfter(career: CareerState, settled: Fixture, fixture
   if (career.unlocks?.story && !career.unlocks.seen.includes("beat-can") && (career.careerStats?.appearances ?? 0) < 1) return 100;
   // Happiness decides how well you recover (relationships.ts, Mikey 4 Oct 2026).
   // The gym's Resilience (gym/effect.ts, behind its flag: x1 while it is off).
-  return days * dailyRecovery(ownsProperty, tier) * happinessEnergyFactor(happinessOf(career)) * recoveryScale(career);
+  return days * (dailyRecovery(ownsProperty, tier) + paidRecoveryPerDay()) * happinessEnergyFactor(happinessOf(career)) * recoveryScale(career);
 }
 
 export function creditMatchResult(
@@ -1647,6 +1651,33 @@ function ladderFor(career: CareerState): LadderOutcome {
 }
 
 /**
+ * THE SEASON AWARDS COME FIRST (card K3, 25 Dec 2026): before the Ballon d'Or
+ * and before the transfer window, so nobody picks a club before seeing who won.
+ * The awards screen reads three things only the rollover used to write: the
+ * winners, every league and cup, and your records. This works them out from
+ * the finished season, with the very steps `advanceSeason` takes, so the later
+ * rollover agrees (tests/star/seasonAwardsFirst.mts). For looking at only:
+ * never save it, or the rollover would run on a career that has already moved.
+ */
+export function seasonReviewCareer(from: CareerState): CareerState {
+  const career = returnLoansHome(from);
+  let ladder: LadderOutcome | null = null;
+  try { ladder = ladderFor(career); } catch { /* the review shows without the play-offs */ }
+  const winners = resolveSeasonWinners(career);
+  let world: ReturnType<typeof finishWorld> | null = null;
+  try { world = finishWorld(career); } catch { /* the winners above have their own fallback */ }
+  let lastWorld = from.lastWorld;
+  try { lastWorld = summariseWorld(career, world, ladder, winnersList(career, winners, world, ladder), finishedCupsOf(career)); } catch { /* keep the old one */ }
+  return { ...from, lastSeasonWinners: winners, lastWorld, lastSeasonRecords: from.seasonRecords ?? [] };
+}
+
+/** Is the awards screen showing the season still being closed (true), or one an
+ *  older save already rolled over (false: its Continue goes to the new season)? */
+export function awardsBeforeRollover(career: CareerState): boolean {
+  return career.lastSeasonAwardStats?.season === career.season;
+}
+
+/**
  * Where the club a season was played for went next: up, down, or neither.
  *
  * Not the ladder's own `yourMove`: that follows `player.club`, which after a
@@ -1735,6 +1766,7 @@ export function closeFinalSeason(career: CareerState, userWonBallonDor: boolean)
   return {
     ...career,
     ballonDorWins: career.ballonDorWins + (userWonBallonDor ? 1 : 0),
+    goldenRival: closeRivalSeason(career, userWonBallonDor, shortlist.entries[0]?.name),
     awards: honours.length > 0
       ? [...(career.awards ?? []), ...honours.map(h => ({ ...h, division: divisionOf(career) }))]
       : career.awards,
@@ -2150,6 +2182,10 @@ export function advanceSeason(
   } else {
     next.managerNews = null;
   }
+
+  // The rival for the Golden Ball: last season written down, this one started.
+  next.goldenRival = closeRivalSeason(career, userWonBallonDor, shortlist.entries[0]?.name);
+  next.goldenRival = rivalForSeason(next);
 
   // Seeded after the rest of the state is in place, because what you are in
   // depends on the season number, the qualification just computed and whether

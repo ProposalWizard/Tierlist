@@ -17,12 +17,13 @@
  *   - The Star Pass reward keeps its own round "!" on the star bar.
  */
 import type { CareerState, Fixture } from "./types";
+import { placementLabel } from "./youth";
 import { brandsOf } from "./sponsorDeals";
 import { trainingLeft } from "./week";
 import { managerTalkDue, isOpen } from "./unlocks";
-import { fixtureTimestamp } from "./calendar";
+import { divisionOf, fixtureTimestamp } from "./calendar";
 
-export type NeedId = "season-end" | "boss-talk" | "sponsor-offers" | "training" | "phone" | "match-today";
+export type NeedId = "season-end" | "youth-week" | "boss-talk" | "sponsor-offers" | "training" | "phone" | "match-today";
 
 export interface Need {
   id: NeedId;
@@ -34,6 +35,8 @@ export interface Need {
 }
 
 export interface NeedsInput {
+  /** In the youth team or the reserves: what to call it (card K15). */
+  youthTeam?: string | null;
   seasonOver: boolean;
   bossTalkDue: boolean;
   sponsorOffers: number;
@@ -51,6 +54,7 @@ export interface NeedsInput {
 export function needsYou(i: NeedsInput): Need[] {
   const out: Need[] = [];
   if (i.seasonOver) out.push({ id: "season-end", label: "End of Season", icon: "🏆" });
+  if (!i.seasonOver && i.youthTeam) out.push({ id: "youth-week", label: `You're in the ${i.youthTeam.toLowerCase()}`, icon: "🧒" });
   if (i.bossTalkDue) out.push({ id: "boss-talk", label: "Boss wants a word", icon: "🗣️" });
   if (i.sponsorsOpen && i.sponsorOffers > 0) out.push({ id: "sponsor-offers", label: i.sponsorOffers === 1 ? "Sponsor offer" : "Sponsor offers", icon: "🤝", count: i.sponsorOffers });
   if (!i.seasonOver && i.trainingOpen && i.trainingLeft > 0) out.push({ id: "training", label: "Training left", icon: "⚡", count: i.trainingLeft });
@@ -101,6 +105,10 @@ export function transferWindowWeeks(career: Pick<CareerState, "fixtures" | "play
 }
 const DAY = 86400000;
 
+/** Home says it only in the season's last weeks (J1, Harry, 25 Dec 2026: "only in the last four weeks"). */
+export const WINDOW_LINE_WEEKS = 4;
+export const windowLineDue = (weeks: number | null): boolean => weeks !== null && weeks <= WINDOW_LINE_WEEKS;
+
 /** The Home line for it, or null. */
 export function transferWindowLine(weeks: number | null): string | null {
   if (weeks === null) return null;
@@ -108,10 +116,17 @@ export function transferWindowLine(weeks: number | null): string | null {
   return `Transfer window opens in ${weeks} week${weeks === 1 ? "" : "s"}`;
 }
 
+/** What Home shows: the line, in the last four weeks only; else null. */
+export function homeWindowLine(career: Pick<CareerState, "fixtures" | "player" | "season" | "division">): string | null {
+  const weeks = transferWindowWeeks(career, divisionOf(career));
+  return windowLineDue(weeks) ? transferWindowLine(weeks) : null;
+}
+
 /** The inputs, from a career and what page.tsx already knows. */
 export function needsInput(career: CareerState, o: { seasonOver: boolean; phoneUnread: number; nextFixture: Fixture | null; daysToNext: (c: CareerState, f: Fixture) => number }): NeedsInput {
   return {
     seasonOver: o.seasonOver,
+    youthTeam: career.placement?.kind === "youth" ? placementLabel(career) : null,
     bossTalkDue: managerTalkDue(career),
     sponsorOffers: brandsOf(career).offers.length,
     sponsorsOpen: isOpen(career, "sponsors"),

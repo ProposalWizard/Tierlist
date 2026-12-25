@@ -1,11 +1,13 @@
 import type { Directory } from "./directory";
 import type { Space } from "./space";
 export interface Env {
-  ASSETS: Fetcher; MEDIA: R2Bucket; DIRECTORY: DurableObjectNamespace<Directory>; SPACE: DurableObjectNamespace<Space>;
+  ASSETS: Fetcher; /** Which files each page of the site needs (scripts/carry.mjs). */ PAGES?: Record<string, string[]>; MEDIA: R2Bucket; DIRECTORY: DurableObjectNamespace<Directory>; SPACE: DurableObjectNamespace<Space>;
   /** The site's own address, no slash at the end. */
   SITE: string;
   /** The master secret. Everything sealed or signed comes from it. */
   HUB_SECRET: string;
+  /** "paid" once the account is on Cloudflare's $5 plan, which has no daily stop. */
+  PLAN?: string;
   /** Only there while the deploy script sets the hub up. */
   HUB_SETUP_KEY?: string;
   /** Only on a developer's machine: where the pretend platforms answer. */

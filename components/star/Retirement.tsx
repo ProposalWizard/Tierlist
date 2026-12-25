@@ -21,7 +21,7 @@ export function RetirementChoice({ career, onRetire, onPlayOn }: {
         <div className="inline-block rounded-full border border-amber-400/40 bg-amber-500/15 px-4 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-amber-200">
           End of the season
         </div>
-        <h1 className="mt-3 text-2xl font-black">{check.mustRetire ? "That is the end of it" : "Do you go again?"}</h1>
+        <h1 className="mt-3 text-2xl font-black">{check.mustRetire ? "That's your lot" : "Go again?"}</h1>
         <p className="mt-2 text-sm text-gray-200">{check.reason}</p>
 
         <div className="mt-4 rounded-xl border border-gray-700 bg-gray-800 p-4 text-left">

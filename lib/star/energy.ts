@@ -13,7 +13,9 @@ import { getTuning } from "./tuningStore";
  *      Premier League, full 90:   Low 30 · Medium 60 · High 95
  *
  *    Every other competition is that, times its own factor (below).
- *  - Training costs 30 a session. Rest (the weekly action) gives 10.
+ *  - Training costs 30 a session.
+ *  - Rest is automatic: 10 a day, about 60 a normal week. No Rest button and
+ *    no energy from the bed (Harry, 24 Dec 2026: "rest should be automatic").
  *  - Owning a working property and your club's training ground add a
  *    little every rest day.
  *

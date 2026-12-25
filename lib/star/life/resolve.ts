@@ -5,6 +5,7 @@
  * each named person's numbers move and he remembers; a team-mate's bond moves
  * the team bar (people.ts moveTeamFromPerson).
  */
+import { cutText } from "../cleanText";
 import type { CareerState } from "../types";
 import type { LifeEffects, LifeOutcome, LifeState } from "./types";
 import { applyEffects, type DilemmaEffect } from "../dilemmas";
@@ -109,8 +110,8 @@ export function chooseOption(c0: CareerState, live: LiveEvent, choiceId: string,
     if (dg) changes.push({ kind: "person", label: `${nm} grudge`, delta: dg });
     const tm = moveTeamFromPerson(life, id, db);
     teamFromPeople += tm.team;
-    if (tm.fellOut) changes.push({ kind: "team-rule", label: `You and ${nm} have fallen out. The dressing room takes sides.` });
-    if (tm.madeUp) changes.push({ kind: "team-rule", label: `You and ${nm} are good again.` });
+    if (tm.fellOut) changes.push({ kind: "team-rule", label: `You and ${nm} have fallen out. The lads are picking sides.` });
+    if (tm.madeUp) changes.push({ kind: "team-rule", label: `You and ${nm} are all right again.` });
   }
   const remembered: Remembered[] = [];
   for (const r of outcome.remember ?? []) {
@@ -169,6 +170,6 @@ export function chooseOption(c0: CareerState, live: LiveEvent, choiceId: string,
   // Job V: the memories this outcome turned on (read before this answer wrote anything).
   const payoffs = toPayoffs(c0, live.cast, [...memHits(outcome.if, ctx), ...lineHits(outcome.text, ctx)]);
   if (!opts.v2) logMarks(life, live.id, now, remembered.filter((r) => r.marked).map((r) => ({ pid: r.pid ?? "", tag: r.tag })), [...payoffs, ...callbackPayoffs(live)]);
-  life.log = [...life.log, { w: now, e: live.id, c: ch.id, t: text.slice(0, 140) }].slice(-12);
+  life.log = [...life.log, { w: now, e: live.id, c: ch.id, t: cutText(text, 140) }].slice(-12);
   return { career: c, text, changes, outcome, minigame: mini, remembered, payoffs };
 }

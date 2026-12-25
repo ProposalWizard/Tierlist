@@ -1,8 +1,8 @@
 {
  "id": "arc-the-pram-in-the-museum",
- "title": "The pram",
+ "title": "He said don't oil it",
  "owner": "chairman",
- "summary": "The old scarf man has died, and his family want to know what to do with the pram he sold from for thirty years. The chairman, who once wanted him moved on, rings you.",
+ "summary": "The old scarf man's packed it in, and he's left the pram in the chairman's office. It's got four hundred scarves in it, and it squeaks. The chairman's rung you. He says he's not pushing it.",
  "size": "small",
  "about": {
   "who": [
@@ -38,25 +38,25 @@
  "ends": [
   {
    "id": "in-the-museum",
-   "title": "In the museum",
-   "text": "The scarf man's pram is in the club museum, with one of his scarves in it."
+   "title": "Press here",
+   "text": "It's in the museum, on its own bit of carpet. You can press a button, and it squeaks."
   },
   {
    "id": "outside-the-ground",
-   "title": "Outside the ground",
-   "text": "The scarf man's pram is still outside the ground on match days. His grandson sells from it now."
+   "title": "Two for eleven",
+   "text": "His granddaughter's out there with it now. She's not oiled it."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "prm-1-call",
-   "title": "The pram",
+   "title": "Four hundred scarves",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-prm-1-call",
-    "title": "The pram",
+    "title": "Four hundred scarves",
     "category": "life",
     "place": "home",
     "size": "small",
@@ -70,7 +70,7 @@
      ]
     },
     "setup": [
-     "The chairman rings. \"The scarf man died on Tuesday. His daughter wants to give us the pram. I wanted him moved on, you remember. I don't know what to say to her.\""
+     "{chairman.name} rings. There's something squeaking. \"He's packed it in. The scarf fella. He's brought it up in the LIFT, and he's left it with me.\""
     ],
     "talk": {
      "start": "a",
@@ -78,8 +78,36 @@
       "a": {
        "who": "chairman",
        "say": [
-        "He sounds older than he did.",
-        "{if told(arc-the-scarf-man:not-moving-him)}\"You said you weren't moving him. You were right.\"{/if}{if told(arc-the-scarf-man:bought-scarf)}\"You bought a scarf off him in front of everyone. I was livid.\"{/if}"
+        "It squeaks. It stops. It squeaks again. \"There's four hundred scarves in it, look. What am I meant to do with a PRAM? Honestly.\"",
+        "{if told(arc-the-scarf-man:not-moving-him)}\"Well, you wouldn't move him.\"{/if}{if told(arc-the-scarf-man:bought-scarf)}\"Well, you're the one who bought two.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "push",
+         "label": "\"Are you pushing it?\"",
+         "tone": "honest",
+         "goto": "b"
+        },
+        {
+         "id": "museum",
+         "label": "\"Put it in the museum.\"",
+         "tone": "kind",
+         "end": "museum",
+         "told": "museum"
+        },
+        {
+         "id": "grandson",
+         "label": "\"Hasn't he got anybody to take it on?\"",
+         "tone": "brave",
+         "end": "grandson",
+         "told": "keep-selling"
+        }
+       ]
+      },
+      "b": {
+       "who": "chairman",
+       "say": [
+        "The squeaking stops. \"No. It wants oiling, that's all. He said don't oil it.\""
        ],
        "replies": [
         {
@@ -91,14 +119,14 @@
         },
         {
          "id": "grandson",
-         "label": "\"Ask if the family want to keep selling.\"",
+         "label": "\"Hasn't he got anybody to take it on?\"",
          "tone": "brave",
          "end": "grandson",
          "told": "keep-selling"
         },
         {
          "id": "you",
-         "label": "\"You'll know what to say.\"",
+         "label": "\"Don't oil it, then.\"",
          "tone": "calm",
          "end": "you",
          "told": "youll-know"
@@ -109,7 +137,7 @@
      "ends": {
       "museum": [
        {
-        "text": "\"Yes,\" he says, like he'd been waiting for somebody to say it.",
+        "text": "\"In the museum?\" he says. It's gone quiet. Then it squeaks, just the once. \"It'd want a bit of carpet,\" he says.",
         "npc": [
          {
           "slot": "chairman",
@@ -120,13 +148,12 @@
          "set": {
           "path": "museum"
          }
-        },
-        "cutscene": "cs-sofa-text"
+        }
        }
       ],
       "grandson": [
        {
-        "text": "The daughter says the grandson's been asking. The chairman says he'll give him a pitch by the turnstiles, and means a proper one.",
+        "text": "\"Oh, there's a granddaughter,\" he says. \"She's twenty. She came up with him. She's got a card machine.\" It squeaks. \"I suppose she'd want it back.\"",
         "effects": {
          "fans": 3
         },
@@ -140,19 +167,23 @@
          "set": {
           "path": "grandson"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "you": [
        {
-        "text": "He rings her. He tells you later he said sorry, which he'd never said to her dad.",
+        "text": "\"I'm NOT,\" he says. He puts it in the museum in the end. He pushes it there himself, the long way round, past everybody.",
         "arc": {
          "set": {
           "path": "museum"
          }
         },
-        "cutscene": "cs-drive-past"
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 3
+         }
+        ]
        }
       ]
      }
@@ -166,12 +197,14 @@
      }
     ]
    },
-   "hint": "The chairman rings about the scarf man's pram",
-   "cutscene": "cs-drive-call"
+   "hint": "The chairman's ringing, and something's squeaking",
+   "requires": [
+    "mem(chairman,'kept-the-scarf-man')"
+   ]
   },
   {
    "id": "prm-2-later",
-   "title": "A season on",
+   "title": "Press here",
    "stage": "3d",
    "after": {
     "beat": "prm-1-call",
@@ -183,7 +216,7 @@
    "n": 2,
    "event": {
     "id": "arc-prm-2-later",
-    "title": "A season on",
+    "title": "Press here",
     "category": "life",
     "place": "ground:turnstiles",
     "size": "small",
@@ -193,25 +226,22 @@
     "speaker": "chairman",
     "trigger": {
      "when": [
-      "arrive:training",
-      "walkout"
+      "arrive:training"
      ]
     },
     "setup": [
-     "A season on, match day.",
-     "{if told(museum)}{chairman.short} at the turnstile: \"The museum, you said. I listened.\"{/if}",
-     "{if told(keep-selling)}{chairman.short} at the turnstile: \"You said ask the family. I asked.\"{/if}",
-     "{if told(youll-know)}{chairman.short} at the turnstile: \"You said I'd know what to say. I said sorry.\"{/if}"
+     "You can hear it when you get to the ground. It squeaks.",
+     "{if arc.path=='museum'}It's coming from inside.{/if}{if arc.path=='grandson'}It's coming from round the corner.{/if}"
     ],
     "choices": [
      {
       "id": "look",
-      "label": "Look outside the turnstiles.",
+      "label": "Go and find it.",
       "tone": "calm",
       "outcomes": [
        {
         "if": "arc.path=='grandson'",
-        "text": "A lad of nineteen with the same pram and the same scarves, and a card reader.",
+        "text": "It's the granddaughter. \"Five pounds,\" she's shouting. \"Two for ELEVEN.\" She's got a queue right down the road. Nobody's said anything about it yet.",
         "effects": {
          "fans": 2
         },
@@ -230,7 +260,7 @@
         }
        },
        {
-        "text": "An official stall. The pram is inside, in a glass case by the trophies.",
+        "text": "It's in a glass case, next to the stairs, on a bit of carpet. There's a button on the front. PRESS HERE, it says. {chairman.short}'s stood there. He's pressing it.",
         "effects": {
          "fans": 1
         },
@@ -249,12 +279,12 @@
      },
      {
       "id": "museum",
-      "label": "Look in the museum.",
+      "label": "Have a look in the museum.",
       "tone": "calm",
       "outcomes": [
        {
         "if": "arc.path=='museum'",
-        "text": "It's in a glass case, with one scarf hung over the handle and his photo.",
+        "text": "It's in a glass case, on a bit of carpet, with one scarf over the handle. There's a button on the front. PRESS HERE, it says. The paint's come off it already.",
         "effects": {
          "fans": 2
         },
@@ -278,7 +308,7 @@
         "unlock": "museum-case"
        },
        {
-        "text": "It isn't there. It's outside, with his grandson.",
+        "text": "There's a glass case, with a light on, and a bit of carpet, and nothing in it. {chairman.short}'s had a card done. OUT ON LOAN, it says.",
         "effects": {
          "fans": 2
         },
@@ -305,9 +335,15 @@
       "slot": "chairman",
       "pick": "chairman"
      }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "setupSwap": "You've got a new club now, and you're going past the old one. You can hear it from the road. It squeaks."
+     }
     ]
    },
-   "hint": "A season on, the pram"
+   "hint": "There's that squeak again"
   }
  ]
 }

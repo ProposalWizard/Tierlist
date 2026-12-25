@@ -1,8 +1,8 @@
 {
  "id": "arc-two-old-enemies",
- "title": "Two old enemies",
+ "title": "I'm not begging",
  "owner": "rival",
- "summary": "The centre half who followed you round the country for years, and was your room-mate for half a season, is retiring. He wants one last game for his testimonial: him against you, ten balls, him in goal, in front of both sets of fans.",
+ "summary": "{rival.name}'s packing it in. He's having a testimonial. He's not begging you to come. He's got loads coming. It's only that he's ended up with an odd number.",
  "size": "small",
  "about": {
   "who": [
@@ -41,54 +41,103 @@
  ],
  "vars": {
   "path": "none",
-  "mid": "none"
+  "mid": "none",
+  "was": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "he-won",
-   "title": "He won",
-   "text": "At his testimonial the centre half saved your last penalty and lifted his arms like it was a cup final. You let him have it."
+   "title": "He had you",
+   "text": "{rival.short} had you, at his testimonial. There were two hundred and four people there. He says two thousand. He tells it sitting down."
   },
   {
    "id": "you-won",
-   "title": "You won",
-   "text": "At his testimonial you scored all ten past the centre half. He said it was the first time you'd ever beaten him, and he was lying."
+   "title": "Three, in brackets",
+   "text": "You beat {rival.short} at his testimonial. He'd like it known about the knee."
   },
   {
    "id": "no-show",
-   "title": "No show",
-   "text": "You missed his testimonial. He sent you the programme with your face on the back, crossed out."
+   "title": "Wales",
+   "text": "You were in Wales, for {rival.short}'s testimonial. You've never been to Wales. You've had to read up on it."
   }
  ],
- "promises": {},
+ "promises": {
+  "p-his-sunday": {
+   "id": "p-his-sunday",
+   "to": "rival",
+   "due": {
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "keptBy": {
+    "beat": "toe-1b-sunday",
+    "ends": [
+     "won",
+     "nice",
+     "lost",
+     "easy",
+     "stop"
+    ]
+   },
+   "text": "Play in {rival.short}'s testimonial",
+   "dueText": "Sunday, three o'clock",
+   "remind": "\"still on for sunday\" \"no pressure\" \"its three oclock though\"",
+   "kept": {
+    "text": "You turned up. He's told everybody it was an odd number.",
+    "npc": [
+     {
+      "slot": "rival",
+      "bond": 4
+     }
+    ]
+   },
+   "broken": {
+    "text": "He held the kick-off for you till twenty past.",
+    "npc": [
+     {
+      "slot": "rival",
+      "bond": -6,
+      "grudge": 6
+     }
+    ],
+    "remember": [
+     {
+      "slot": "rival",
+      "tag": "missed-his-testimonial",
+      "strength": 2
+     }
+    ]
+   }
+  }
+ },
  "beats": [
   {
    "id": "toe-1-ask",
-   "title": "His testimonial",
-   "stage": "screen",
-   "gameScreen": "game",
+   "title": "An odd number",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-toe-1-ask",
-    "title": "His testimonial",
+    "title": "An odd number",
     "category": "life",
-    "place": "ground:pitch",
+    "place": "home:sofa",
     "size": "small",
     "rarity": "common",
-    "template": "talk-scene",
-    "screen": "telltale",
+    "template": "phone-call",
+    "screen": "dial",
     "speaker": "rival",
     "trigger": {
      "when": [
-      "home:evening",
-      "after-match"
+      "home:evening"
      ]
     },
     "setup": [
-     "{rival.name} rings. He's finishing. \"Testimonial, last Sunday of May. Both lots of fans. Ten balls, me in goal, you against me one more time. Don't let me win.\"",
-     "{if mem(rival,'came-to-see-me-in-hospital')}Before he rings off: \"Bring grapes. You know the ones.\"{/if}",
-     "{if mem(rival,'squared-up-in-the-tunnel')}The last time you two were in a tunnel together, it took three stewards.{/if}"
+     "It's {rival.name} on the phone. There's a clock ticking. He's not saying anything.",
+     "{if mem(rival,'came-to-see-me-in-hospital')}\"You brought me grapes, that time,\" he says, in the end.{/if}",
+     "{if mem(rival,'squared-up-in-the-tunnel')}\"Is that you?\" he says. \"From the tunnel?\"{/if}"
     ],
     "talk": {
      "start": "a",
@@ -96,202 +145,84 @@
       "a": {
        "who": "rival",
        "say": [
-        "{reporter.short} has already got wind of it. \"OLD ENEMIES, ONE LAST TIME\" is the headline she wants.",
-        "{if told(arc-the-nemesis:next-time)}\"You always said next time. This is the last next time.\"{/if}",
-        "{if told(arc-the-nemesis:frame-it)}\"I've still got the eleven headers written down. You never framed it.\"{/if}",
-        "{if told(arc-the-new-signing:do-my-socks)}\"I'll iron your socks for it. Like at the lake.\"{/if}",
-        "{if told(arc-the-new-signing:having-the-window)}\"You can have the window end. You always wanted the window.\"{/if}"
+        "\"I'm not begging,\" he says. \"I want to get that straight. {if mem(rival,'asked-me-to-his-testimonial')}You begged, for yours. {/if}It's my testimonial. Sunday week. I've got loads coming. It's just I've got an odd number.\"",
+        "{if told(arc-the-nemesis:next-time)}\"You said to ask you next time. So I'm asking you.\"{/if}",
+        "{if told(arc-the-nemesis:frame-it)}\"I put it in writing. Has it not come?\"{/if}",
+        "{if told(arc-the-new-signing:do-my-socks)}\"I'll do your socks.\"{/if}",
+        "{if told(arc-the-new-signing:having-the-window)}\"You can have the peg by the window.\"{/if}"
        ],
        "replies": [
         {
          "id": "play",
-         "label": "\"Get your gloves.\"",
-         "tone": "confident",
-         "goto": "g",
+         "label": "\"What time?\"",
+         "tone": "kind",
+         "end": "coming",
+         "promise": "p-his-sunday",
          "told": "get-your-gloves"
         },
         {
+         "id": "many",
+         "label": "\"How many have you got?\"",
+         "tone": "honest",
+         "goto": "b"
+        },
+        {
          "id": "no",
-         "label": "\"I'm on holiday, mate.\"",
+         "label": "\"I'm on my holidays.\"",
          "tone": "cold",
          "end": "no",
          "told": "on-holiday"
         }
        ]
       },
-      "g": {
+      "b": {
        "who": "rival",
        "say": [
-        "Last Sunday of May. Both ends full. He's in goal in his own shirt with the number crossed out on the back and RETIRED written over it."
+        "\"What, that've said yes?\" he says. He's counting, under his breath. \"Well, there's me.\""
        ],
-       "activity": {
-        "mode": "challenge",
-        "name": "One last time",
-        "dials": {
-         "rounds": [
-          {
-           "kind": "corners",
-           "balls": 2
-          },
-          {
-           "kind": "keeper",
-           "balls": 4,
-           "line": "Him in goal. He's still big, and he still doesn't like you."
-          },
-          {
-           "kind": "far",
-           "balls": 1
-          },
-          {
-           "kind": "call-it",
-           "balls": 2
-          },
-          {
-           "kind": "double",
-           "line": "The last one. He points at you."
-          }
-         ],
-         "keeperSlot": "rival",
-         "lines": {
-          "keeper:saved": "\"Nobody gets past {name} today.\"",
-          "hit": "Both ends go up at once.",
-          "double:miss": "He runs a lap of the pitch with his arms out."
-         }
+       "replies": [
+        {
+         "id": "play",
+         "label": "\"Go on, then. What time?\"",
+         "tone": "kind",
+         "end": "coming",
+         "promise": "p-his-sunday",
+         "told": "get-your-gloves"
         },
-        "caller": {
-         "slot": "rival"
-        },
-        "score": "balls that count (0-10)",
-        "canAbandon": true,
-        "fallback": {
-         "kind": "skill-check",
-         "stat": "technique",
-         "target": 60
-        }
-       },
-       "result": [
-        [
-         "activity.abandoned",
-         "r-stop"
-        ],
-        [
-         "activity.score>=8",
-         "r-good"
-        ],
-        [
-         "",
-         "r-poor"
-        ]
-       ]
-      },
-      "r-stop": {
-       "who": "rival",
-       "say": [
-        "You stop there and hand the ball back."
-       ],
-       "replies": [
         {
-         "id": "on",
-         "label": "Walk off.",
-         "tone": "calm",
-         "end": "stop"
-        }
-       ]
-      },
-      "r-good": {
-       "who": "rival",
-       "say": [
-        "{activity.score} out of ten. Not bad at all."
-       ],
-       "replies": [
-        {
-         "id": "on",
-         "label": "Pick the balls up.",
-         "tone": "calm",
-         "end": "good"
-        }
-       ]
-      },
-      "r-poor": {
-       "who": "rival",
-       "say": [
-        "{activity.score} out of ten."
-       ],
-       "replies": [
-        {
-         "id": "on",
-         "label": "Pick the balls up.",
-         "tone": "calm",
-         "end": "poor"
+         "id": "no",
+         "label": "\"I'm on my holidays.\"",
+         "tone": "cold",
+         "end": "no",
+         "told": "on-holiday"
         }
        ]
       }
      },
      "ends": {
-      "good": [
+      "coming": [
        {
-        "text": "Seven, eight, nine, and the last one in the top corner. He lies on the grass and laughs.",
-        "effects": {
-         "fans": 3
-        },
+        "text": "\"Only if you're not busy,\" he says. \"Three o'clock. Don't come if you're busy. It's three o'clock.\" He rings you back ten minutes later, to tell you it's three o'clock.",
         "npc": [
          {
           "slot": "rival",
-          "bond": 6
-         },
-         {
-          "slot": "reporter",
           "bond": 3
          }
         ],
         "arc": {
          "set": {
-          "path": "you"
-         }
-        }
-       }
-      ],
-      "poor": [
-       {
-        "text": "He saves the last one and runs to both ends. You stand in the box and clap him.",
-        "effects": {
-         "fans": 2
-        },
-        "npc": [
-         {
-          "slot": "rival",
-          "bond": 8
-         }
-        ],
-        "arc": {
-         "set": {
-          "path": "him"
-         }
-        }
-       }
-      ],
-      "stop": [
-       {
-        "text": "You stop after five and give him the ball. He takes the last five himself, past his own son in goal.",
-        "npc": [
-         {
-          "slot": "rival",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "set": {
-          "path": "him"
+          "path": "yes"
          }
         }
        }
       ],
       "no": [
        {
-        "text": "He says nothing for a bit, then: \"Right.\"",
+        "text": "\"Oh, nice,\" he says. \"Where are you going?\" You look round the room. You say Wales. \"Lovely,\" he says. \"What, Sunday?\"",
         "npc": [
          {
           "slot": "rival",
+          "bond": -2,
           "grudge": 6
          }
         ],
@@ -318,25 +249,339 @@
      }
     ]
    },
-   "hint": "Your old enemy wants you at his testimonial"
+   "hint": "It's {rival.short}, on the phone"
+  },
+  {
+   "id": "toe-1b-sunday",
+   "title": "Don't be nice",
+   "stage": "screen",
+   "n": 1,
+   "event": {
+    "id": "toe-1b-sunday",
+    "title": "Don't be nice",
+    "category": "life",
+    "place": "ground:pitch",
+    "size": "small",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "rival",
+    "trigger": {
+     "when": [
+      "home:evening",
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "It's the Sunday. He's got thirteen. One of them's his brother-in-law, and one of them's the man who does the car park. He's in goal. He's still got his hi-vis on.",
+     "\"They'll be parking,\" says {rival.short}. It's ten past three. {reporter.short}'s counting the crowd. She's doing it by pointing."
+    ],
+    "talk": {
+     "start": "p1",
+     "nodes": {
+      "p1": {
+       "who": "rival",
+       "say": [
+        "\"I want one thing,\" he says. \"Half time. You and me, first to three. And don't be nice. If you're nice I'll kick you.\""
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "\"You'll kick me anyway.\"",
+         "tone": "confident",
+         "goto": "play"
+        },
+        {
+         "id": "side",
+         "label": "\"What about your knee?\"",
+         "tone": "honest",
+         "goto": "p2"
+        },
+        {
+         "id": "late",
+         "label": "\"Do you want to wait for the crowd?\"",
+         "tone": "calm",
+         "goto": "p3"
+        }
+       ]
+      },
+      "p2": {
+       "who": "rival",
+       "say": [
+        "\"What about it?\" he says. He's got two bandages on it, one on top of the other."
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "\"Nothing. Come on, then.\"",
+         "tone": "confident",
+         "goto": "play"
+        }
+       ]
+      },
+      "p3": {
+       "who": "rival",
+       "say": [
+        "He has a look round. \"No,\" he says. \"No, I think that's it.\""
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "\"Come on, then.\"",
+         "tone": "kind",
+         "goto": "play"
+        }
+       ]
+      },
+      "play": {
+       "activity": {
+        "mode": "duel-1v1",
+        "name": "Don't be nice",
+        "intro": "You against {rival.short}, first to three. The man from the car park's in goal.",
+        "dials": {
+         "goals": 3,
+         "opponent": {
+          "slot": "rival"
+         },
+         "watchers": "two hundred and four people, and a dog"
+        },
+        "score": "goals scored, first to three",
+        "canAbandon": true,
+        "fallback": null,
+        "cost": {
+         "energy": -6
+        }
+       },
+       "result": [
+        [
+         "activity.abandoned",
+         "r-stop"
+        ],
+        [
+         "activity.won",
+         "r-won"
+        ],
+        [
+         "",
+         "r-lost"
+        ]
+       ]
+      },
+      "r-won": {
+       "who": "rival",
+       "say": [
+        "He's flat on his back in the centre circle. He's looking at the sky. \"Were you being nice?\" he says."
+       ],
+       "replies": [
+        {
+         "id": "no",
+         "label": "\"No.\"",
+         "tone": "honest",
+         "end": "won"
+        },
+        {
+         "id": "bit",
+         "label": "\"A bit, yeah.\"",
+         "tone": "cold",
+         "end": "nice"
+        }
+       ]
+      },
+      "r-lost": {
+       "who": "rival",
+       "say": [
+        "He's got his hands on his knees. He's looking up at you sideways. \"Were you being nice?\" he says."
+       ],
+       "replies": [
+        {
+         "id": "no",
+         "label": "\"No. You had me.\"",
+         "tone": "honest",
+         "end": "lost"
+        },
+        {
+         "id": "bit",
+         "label": "\"A bit, yeah.\"",
+         "tone": "lie",
+         "end": "easy"
+        }
+       ]
+      },
+      "r-stop": {
+       "who": "rival",
+       "say": [
+        "\"What are you stopping for?\" he says. He's holding on to the post. \"I'm not tired.\""
+       ],
+       "replies": [
+        {
+         "id": "tired",
+         "label": "\"I am.\"",
+         "tone": "kind",
+         "end": "stop"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "won": [
+       {
+        "text": "\"Good,\" he says. \"Good.\" He doesn't get up. The man from the car park takes one arm, and you take the other one. There's two hundred people stood up. That's all of them.",
+        "effects": {
+         "fans": 2,
+         "energy": -3
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 8,
+          "respect": 4
+         },
+         {
+          "slot": "reporter",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "you",
+          "mid": "no"
+         }
+        }
+       }
+      ],
+      "nice": [
+       {
+        "text": "He kicks you. He does it lying down. You didn't know you could do it lying down. {reporter.short}'s got a photo of it.",
+        "effects": {
+         "energy": -4
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 5,
+          "respect": 2
+         },
+         {
+          "slot": "reporter",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "you",
+          "mid": "nice"
+         }
+        }
+       }
+      ],
+      "lost": [
+       {
+        "text": "He tells the man from the car park. He tells his brother-in-law. He tells the lad doing the burgers, and he has to start again, because of the noise of the onions.",
+        "effects": {
+         "fans": 2,
+         "energy": -3
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 10,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "him",
+          "mid": "no"
+         }
+        }
+       }
+      ],
+      "easy": [
+       {
+        "text": "\"I knew it,\" he says. \"I KNEW it.\" He puts the ball back on the spot. \"Again,\" he says. You do it four more times. The second half's a bit late.",
+        "effects": {
+         "energy": -6
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 4,
+          "grudge": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "him",
+          "mid": "nice"
+         }
+        }
+       }
+      ],
+      "stop": [
+       {
+        "text": "\"Right,\" he says. \"Well, if you're tired.\" He has to have a sit-down by the post, while you're being tired. The man from the car park gets him a chair.",
+        "effects": {
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 8
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "stop",
+          "mid": "tired"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "rival",
+      "pick": "rival"
+     },
+     {
+      "slot": "reporter",
+      "pick": "reporter"
+     }
+    ]
+   },
+   "hint": "It's Sunday, three o'clock",
+   "gameScreen": "game",
+   "requires": [
+    "arc.path=='yes'"
+   ],
+   "after": {
+    "beat": "toe-1-ask",
+    "weeks": [
+     1,
+     2
+    ]
+   }
   },
   {
    "id": "toe-2-later",
-   "title": "The programme",
+   "title": "The middle page",
    "stage": "phone",
    "after": {
     "beat": "toe-1-ask",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     8,
+     16
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-toe-2-later",
-    "title": "The programme",
+    "title": "The middle page",
     "category": "life",
-    "place": "home",
+    "place": "home:kitchen",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -348,19 +593,18 @@
      ]
     },
     "setup": [
-     "A season on. A parcel: his testimonial programme, signed.",
-     "{if told(get-your-gloves)}A note on top: \"You told me to get my gloves. They're framed.\"{/if}",
-     "{if told(on-holiday)}A note on top: \"Holiday, you said. Open it anyway.\"{/if}"
+     "{if !arc.path=='no'}There's a programme come, from the testimonial. He's signed it on the front, on the back, and all down the side. The middle page is the man from the car park, saving one with his face.{/if}",
+     "{if arc.path=='no'}There's a programme come, from the testimonial. It's a list of the players. There's twelve. Then it says YOU, and there's a line through it. It says WALES.{/if}"
     ],
     "choices": [
      {
       "id": "open",
-      "label": "Open it.",
+      "label": "Turn it over.",
       "tone": "calm",
       "outcomes": [
        {
         "if": "arc.path=='you'",
-        "text": "Inside: \"You never beat me in a game. Testimonials don't count.\"",
+        "text": "\"3 (three)\", it says, in biro. \"My knee was bad.\" It's got an arrow, going to a picture of his knee.",
         "npc": [
          {
           "slot": "rival",
@@ -371,19 +615,22 @@
         "remember": [
          {
           "slot": "rival",
-          "tag": "scored-ten-at-his-testimonial",
-          "strength": 3
+          "tag": "beat-me-at-my-testimonial",
+          "strength": 2
          }
         ],
         "arc": {
          "end": "you-won"
         },
-        "cutscene": "cs-testimonial-walkout",
-        "unlock": "mode-testimonial"
+        "unlock": "mode-testimonial",
+        "book": {
+         "tag": "the-programme",
+         "strength": 2
+        }
        },
        {
         "if": "arc.path=='him'",
-        "text": "Inside: \"Told you.\" And a photo of the save.",
+        "text": "He's written the score on. He's written it on every page. On the back it says it was a great day out for all the family, and he's written it on that.",
         "npc": [
          {
           "slot": "rival",
@@ -394,26 +641,43 @@
         "remember": [
          {
           "slot": "rival",
-          "tag": "saved-my-last-penalty",
-          "strength": 3
+          "tag": "lost-to-me-at-my-testimonial",
+          "strength": 2
          }
         ],
         "arc": {
          "end": "he-won"
         },
-        "cutscene": "cs-testimonial-walkout",
         "book": {
          "tag": "the-programme",
          "strength": 2
         }
        },
        {
-        "text": "Your face on the back, crossed out in biro. Underneath: \"Holiday nice?\"",
+        "if": "arc.path=='stop'",
+        "text": "\"Hope you've had a rest,\" it says, in biro.",
         "npc": [
          {
           "slot": "rival",
-          "bond": -4,
-          "grudge": 4
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "he-won"
+        },
+        "book": {
+         "tag": "the-programme",
+         "strength": 2
+        }
+       },
+       {
+        "text": "\"How was it?\" it says, in biro. \"Did you get the weather?\"",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": -3,
+          "grudge": 3
          }
         ],
         "remember": [
@@ -426,7 +690,6 @@
         "arc": {
          "end": "no-show"
         },
-        "cutscene": "cs-testimonial-walkout",
         "book": {
          "tag": "missed-his-testimonial",
          "strength": 2,
@@ -436,7 +699,7 @@
            4
           ],
           "who": "rival",
-          "line": "\"Found that programme in the loft. Rubbed the biro off your face. Pint if you're ever up this way.\""
+          "line": "\"I'm in Wales. It's all right, isn't it? Where did you stop?\""
          }
         }
        }
@@ -444,65 +707,89 @@
      },
      {
       "id": "ring",
-      "label": "Ring him.",
+      "label": "Ring him up.",
       "tone": "kind",
       "outcomes": [
        {
         "if": "arc.path=='you'",
-        "text": "He picks up laughing. \"Testimonials don't count.\"",
+        "text": "\"Who's this?\" he says. You tell him it's three. \"It was two,\" he says. \"One of them was offside.\" There were only the two of you on the pitch.",
         "npc": [
          {
           "slot": "rival",
-          "bond": 6,
-          "respect": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "rival",
-          "tag": "scored-ten-at-his-testimonial",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "you-won"
-        },
-        "cutscene": "cs-drive-call",
-        "unlock": "mode-testimonial"
-       },
-       {
-        "if": "arc.path=='him'",
-        "text": "He picks up and says, \"Who's this?\" and then laughs.",
-        "npc": [
-         {
-          "slot": "rival",
-          "bond": 6,
+          "bond": 8,
           "respect": 2
          }
         ],
         "remember": [
          {
           "slot": "rival",
-          "tag": "saved-my-last-penalty",
-          "strength": 3
+          "tag": "beat-me-at-my-testimonial",
+          "strength": 2
          }
         ],
         "arc": {
-         "end": "he-won"
+         "end": "you-won"
         },
-        "cutscene": "cs-drive-call",
+        "unlock": "mode-testimonial",
         "book": {
          "tag": "the-programme",
          "strength": 2
         }
        },
        {
-        "text": "It rings out.",
+        "if": "arc.path=='him'",
+        "text": "\"Who's this?\" he says. \"Only I'm very busy.\" There's a telly on, and that clock. You're on for an hour and ten minutes. He does all three goals.",
+        "effects": {
+         "energy": -2
+        },
         "npc": [
          {
           "slot": "rival",
-          "bond": -6,
-          "grudge": 4
+          "bond": 10,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "lost-to-me-at-my-testimonial",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "he-won"
+        },
+        "book": {
+         "tag": "the-programme",
+         "strength": 2
+        }
+       },
+       {
+        "if": "arc.path=='stop'",
+        "text": "\"How are you?\" he says. \"Have you got your breath back?\" He has to stop there, to get his.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 8,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "he-won"
+        },
+        "book": {
+         "tag": "the-programme",
+         "strength": 2
+        }
+       },
+       {
+        "text": "\"How was Wales?\" he says. \"Yeah, good,\" you tell him. \"Whereabouts?\" There's just that clock. \"All of it,\" you tell him.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": -1,
+          "respect": -2,
+          "grudge": 2
          }
         ],
         "remember": [
@@ -515,7 +802,6 @@
         "arc": {
          "end": "no-show"
         },
-        "cutscene": "cs-drive-call",
         "book": {
          "tag": "missed-his-testimonial",
          "strength": 2,
@@ -525,7 +811,7 @@
            4
           ],
           "who": "rival",
-          "line": "\"Found that programme in the loft. Rubbed the biro off your face. Pint if you're ever up this way.\""
+          "line": "\"I'm in Wales. It's all right, isn't it? Where did you stop?\""
          }
         }
        }
@@ -544,7 +830,10 @@
      }
     ]
    },
-   "hint": "A season on, a parcel from your old enemy"
+   "hint": "There's something come from {rival.short}",
+   "requires": [
+    "!arc.path=='yes'"
+   ]
   }
  ]
 }

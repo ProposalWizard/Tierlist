@@ -19,7 +19,8 @@ ok(!st.length, `mistakes in the script:\n    ${st.join("\n    ")}`);
 const N = 1500;
 const w = walk(book, N, 7);
 ok(!w.problems.length, `mistakes in play:\n    ${Array.from(new Set(w.problems)).slice(0, 12).join("\n    ")}`);
-for (const id of ["each", "pair", "other", "both", "telly"]) ok((w.endings[id] ?? 0) >= N * 0.02, `ending ${id} came up ${w.endings[id] ?? 0} times in ${N}`);
+// "The pair of you" has to be earned (two kind turns to Ellis, and Marv at City), so random answers find it less often.
+for (const id of ["each", "pair", "other", "both", "telly"]) ok((w.endings[id] ?? 0) >= N * (id === "pair" ? 0.004 : 0.02), `ending ${id} came up ${w.endings[id] ?? 0} times in ${N}`);
 const mins = w.minutes.reduce((a, b) => a + b, 0) / N;
 ok(mins > 30 && mins < 90, `one go is about ${mins.toFixed(0)} minutes`);
 
@@ -46,7 +47,7 @@ ok(liar.s.flags.lies !== undefined && Number(liar.s.flags.lies) >= 4, "four lies
 // The endings the big choices lead to.
 ok(liar.ending === "each" || liar.ending === "other", `the liar who hands it over ends at ${liar.ending}`);
 ok(go({ chips: "tell", pen2: "no", club: "straight", nine: "devlin", press: "named" }).ending === "each", "honest all the way does not reach Half each");
-ok(go({ chips: "tell", pen2: "no", club: "straight", nine: "pair", press: "named" }).ending === "pair", "putting us both on does not reach The pair of you");
+ok(go({ chips: "tell", pen2: "no", club: "straight", nine: "pair", press: "named", ellis: "truth", pen: "give" }).ending === "pair", "putting us both on does not reach The pair of you");
 ok(go({ pen2: "no", club: "stan" }).ending === "other", "sending him to Stanmere does not reach The other end");
 ok(go({ pen2: "pen", mic: "work" }).ending === "both", "signing and keeping quiet does not reach Both halves");
 ok(go({ pen2: "pen", mic: "truth" }).ending === "telly", "telling the truth on the telly does not reach its ending");

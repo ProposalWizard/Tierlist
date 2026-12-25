@@ -2,7 +2,7 @@
  "id": "arc-the-rec",
  "title": "The Rec",
  "owner": "dad",
- "summary": "The Rec, the pitch where you started, is being sold for flats. Dad wants you at the fundraiser, where it's a pound a go at the crossbar. Then the council meeting. A season on, there's a gate, or a fence.",
+ "summary": "There's a digger on the Rec, the pitch with the slope where you started. Dad says flats will never stand up on it, the doors won't shut. He wants you there on Saturday for a pound a go at the crossbar, and he tells you you'll never get parked. Then it's the council, at two o'clock on a Tuesday, and he's brought a spirit level.",
  "size": "medium",
  "about": {
   "who": [
@@ -10,7 +10,7 @@
   ],
   "tone": [
    "warm",
-   "proud",
+   "funny",
    "sad"
   ]
  },
@@ -43,24 +43,24 @@
   {
    "id": "the-rec-saved",
    "title": "The Rec",
-   "text": "The Rec is still a pitch. The under-nines play on it on Sundays, in the mud, the way you did."
+   "text": "You still can't get parked. Sunday mornings it's cars all the way down to the main road."
   },
   {
    "id": "flats-on-the-rec",
    "title": "Flats",
-   "text": "There are flats on the Rec now. Your dad drives the long way round so he doesn't have to see them."
+   "text": "The doors don't shut. He's been round to check."
   },
   {
    "id": "the-gate",
-   "title": "The gate",
-   "text": "They saved the Rec and put a new gate on it. There's a little sign on the gate with your name on, and your dad's."
+   "title": "Dead straight",
+   "text": "There's a little sign on it with two names. The sign's dead straight. The gate isn't."
   }
  ],
  "promises": {
   "p-the-rec": {
    "id": "p-the-rec",
    "to": "dad",
-   "text": "Be at the Rec fundraiser",
+   "text": "Be on the Rec on Saturday",
    "due": {
     "weeks": [
      4,
@@ -75,10 +75,10 @@
      "stop"
     ]
    },
-   "dueText": "The twelfth, at the cricket club",
-   "remind": "\"Fundraiser Saturday. Cricket club. Six o'clock. Bring a pen.\"",
+   "dueText": "Saturday, on the Rec",
+   "remind": "\"It's Saturday, the Rec. If you come the top way there's a space by the bins.\"",
    "kept": {
-    "text": "You told your dad you'd be at the fundraiser, and you were.",
+    "text": "You got parked. He's told everybody where.",
     "npc": [
      {
       "slot": "dad",
@@ -95,7 +95,7 @@
     ]
    },
    "broken": {
-    "text": "You told your dad you'd be at the Rec fundraiser.",
+    "text": "He stood by the bins till five, keeping the space.",
     "npc": [
      {
       "slot": "dad",
@@ -117,12 +117,12 @@
  "beats": [
   {
    "id": "rec-1-news",
-   "title": "The Rec",
+   "title": "The doors won't shut",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-rec-1-news",
-    "title": "The Rec",
+    "title": "The doors won't shut",
     "category": "family",
     "place": "home:sofa",
     "size": "medium",
@@ -135,19 +135,61 @@
       "home:evening"
      ]
     },
-    "setup": [],
+    "setup": [
+     "Your dad rings."
+    ],
     "talk": {
      "start": "d1",
      "nodes": {
       "d1": {
        "who": "dad",
        "say": [
-        "{dad.short}: \"They're selling the Rec. For flats. Where you started, the under-sevens, the pitch with the slope. There's a fundraiser at the cricket club on the twelfth.\""
+        "\"Right, if you're coming Sunday, don't come past the Rec. There's a digger on it.\""
+       ],
+       "replies": [
+        {
+         "id": "what",
+         "label": "\"What's a digger doing on the Rec?\"",
+         "tone": "honest",
+         "goto": "d2"
+        },
+        {
+         "id": "not",
+         "label": "\"I wasn't coming Sunday, Dad.\"",
+         "tone": "calm",
+         "goto": "d2"
+        }
+       ]
+      },
+      "d2": {
+       "who": "dad",
+       "say": [
+        "\"Flats.\" He's moving something heavy about. \"They'll never stand up. Not on that slope. The doors won't shut.\""
+       ],
+       "replies": [
+        {
+         "id": "kids",
+         "label": "\"Where are the kids meant to go?\"",
+         "tone": "honest",
+         "goto": "d3"
+        },
+        {
+         "id": "can",
+         "label": "\"Can they just do that?\"",
+         "tone": "calm",
+         "goto": "d3"
+        }
+       ]
+      },
+      "d3": {
+       "who": "dad",
+       "say": [
+        "\"Anyway, there's a thing on it, Saturday. Pound a go at the crossbar, for a solicitor.\" He coughs. \"You'll never get parked.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"I'll be there, Dad.\"",
+         "label": "\"I'll get parked.\"",
          "tone": "kind",
          "end": "yes",
          "promise": "p-the-rec",
@@ -155,14 +197,14 @@
         },
         {
          "id": "money",
-         "label": "\"I'll send some money.\"",
+         "label": "\"How much is a solicitor?\"",
          "tone": "calm",
          "end": "money",
          "told": "send-money"
         },
         {
          "id": "council",
-         "label": "\"Dad, it's the council's business.\"",
+         "label": "\"Look, it's the council's, Dad.\"",
          "tone": "cold",
          "end": "no",
          "told": "councils-business"
@@ -173,7 +215,7 @@
      "ends": {
       "yes": [
        {
-        "text": "\"Good.\" He's been saving that word up, you can hear it.",
+        "text": "\"There's a space by the bins,\" he says. \"If you're early.\"",
         "npc": [
          {
           "slot": "dad",
@@ -189,20 +231,27 @@
       ],
       "money": [
        {
-        "text": "\"Money's good. You'd be better.\" He takes the money.",
+        "text": "You send him some. \"Oh, that's too much,\" he says. \"I'll have to say it was a raffle.\"",
         "effects": {
          "moneyWeeks": -0.5
         },
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 1
+         }
+        ],
         "arc": {
          "set": {
-          "path": "money"
+          "path": "money",
+          "raised": 1
          }
         }
        }
       ],
       "no": [
        {
-        "text": "\"Right.\" He tells you about the slope for five minutes anyway.",
+        "text": "He tells you about the slope anyway. He does the whole slope, from the top.",
         "npc": [
          {
           "slot": "dad",
@@ -229,7 +278,7 @@
      }
     ]
    },
-   "hint": "Dad's got news about the Rec",
+   "hint": "Dad, about the route",
    "cutscene": "cs-drive-call"
   },
   {
@@ -249,7 +298,7 @@
     "id": "arc-rec-2-fundraiser",
     "title": "A pound a go",
     "category": "family",
-    "place": "training:corridor",
+    "place": "town:rec",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
@@ -272,21 +321,20 @@
       "g1": {
        "who": "dad",
        "say": [
-        "A photo from your dad: a queue at the cricket club, a goal with a tyre hanging off the bar. \"A pound a go at the crossbar. They're asking where you are.\"",
-        "{if told(be-there)}\"You said you'd be there, son.\"{/if}",
-        "{if told(send-money)}\"Your money came. It's you they're asking for.\"{/if}",
-        "{if told(councils-business)}\"I know. The council's business. Come anyway.\"{/if}"
+        "A photo from your dad. It's a queue, on the Rec, going right round a digger.",
+        "\"Everybody's asking where you are,\" he's put. \"I've told them you're parking.\"",
+        "{if told(send-money)}\"I've put your money in. I've said it's off a Mr Smith.\"{/if}"
        ],
        "replies": [
         {
          "id": "go",
-         "label": "\"On my way.\"",
+         "label": "\"I'm parking.\"",
          "tone": "kind",
          "goto": "f1"
         },
         {
          "id": "no",
-         "label": "\"Can't tonight, Dad.\"",
+         "label": "\"Tell them I can't, Dad.\"",
          "tone": "cold",
          "end": "missed"
         }
@@ -295,13 +343,32 @@
       "f1": {
        "who": "dad",
        "say": [
-        "The cricket club's car park, a goal, a tyre hung off the bar with string, a bucket for money. Your dad is holding the balls. \"Ten. They pay a pound for every one you hit. I'll call them.\"",
-        "{if told(be-there)}\"Said you'd be here. Here you are.\"{/if}"
+        "The Rec. There's a goal, a tyre on a string, a bucket and a digger. Your dad's got all the balls. \"Where've you parked?\""
+       ],
+       "replies": [
+        {
+         "id": "bins",
+         "label": "\"By the bins.\"",
+         "tone": "calm",
+         "goto": "play"
+        },
+        {
+         "id": "pave",
+         "label": "\"On the pavement.\"",
+         "tone": "reckless",
+         "goto": "f2"
+        }
+       ]
+      },
+      "f2": {
+       "who": "dad",
+       "say": [
+        "\"You'll get a ticket,\" he says. He looks up the road. He looks at the queue. \"Do these first.\""
        ],
        "replies": [
         {
          "id": "go",
-         "label": "\"Feed me.\"",
+         "label": "\"Go on, then.\"",
          "tone": "confident",
          "goto": "play"
         }
@@ -311,7 +378,7 @@
        "activity": {
         "mode": "challenge",
         "name": "A pound a go",
-        "intro": "Ten balls in the cricket club car park. A pound in the bucket for every one that counts.",
+        "intro": "Ten balls on the slope. A pound in the bucket for every one that counts.",
         "dials": {
          "rounds": [
           {
@@ -322,29 +389,29 @@
           {
            "kind": "props",
            "balls": 2,
-           "line": "\"Through the tyre, then the bucket. Don't kick the money.\""
+           "line": "\"Tyre, then bucket. Mind the money.\""
           },
           {
            "kind": "corners",
            "balls": 2,
-           "line": "\"Corners. Like the slope's still there.\""
+           "line": "\"It'll run away from you. It's the slope.\""
           },
           {
            "kind": "call-it",
            "balls": 2,
-           "line": "\"I'll call it. Like I did when you were seven.\""
+           "line": "\"I'll shout it. Same as when you were seven.\""
           },
           {
            "kind": "far",
            "balls": 2,
-           "line": "\"From the boundary rope.\""
+           "line": "\"From the digger.\""
           }
          ],
          "lines": {
-          "hit": "\"Pound in the bucket.\"",
-          "missed-it": "\"The bucket's still standing.\"",
-          "wrong": "\"Other side. Like I said.\"",
-          "streak3": "\"Your mum should see this.\""
+          "hit": "\"Pound.\"",
+          "missed-it": "\"Bucket's all right.\"",
+          "wrong": "\"Other one.\"",
+          "streak3": "\"That's three pound, that.\""
          }
         },
         "score": "balls that count (0-9)",
@@ -364,7 +431,7 @@
           "\"Six.\"",
           "\"Seven.\"",
           "\"Eight.\"",
-          "\"Nine. That's the Rec.\""
+          "\"Nine. Somebody count that.\""
          ]
         }
        },
@@ -386,7 +453,7 @@
       "good": {
        "who": "dad",
        "say": [
-        "\"{activity.score}.\" The queue's gone round the car park. People pay a fiver to watch. By ten the bucket's too heavy for your dad to lift."
+        "\"{activity.score}.\" The queue's gone all the way round the digger and met itself. He can't lift the bucket."
        ],
        "replies": [
         {
@@ -394,19 +461,31 @@
          "label": "Carry it for him.",
          "tone": "kind",
          "end": "good"
+        },
+        {
+         "id": "lads",
+         "label": "Go round again.",
+         "tone": "confident",
+         "end": "good"
         }
        ]
       },
       "poor": {
        "who": "dad",
        "say": [
-        "\"{activity.score}.\" Nobody cares. They pay to have a go themselves, after, against you in goal. The bucket's full anyway."
+        "\"{activity.score}.\" Nobody minds. They want to have a go at you in goal now."
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"Again next year?\"",
-         "tone": "kind",
+         "label": "Go in goal.",
+         "tone": "humble",
+         "end": "poor"
+        },
+        {
+         "id": "sign",
+         "label": "Sign things.",
+         "tone": "calm",
          "end": "poor"
         }
        ]
@@ -414,13 +493,19 @@
       "stop": {
        "who": "dad",
        "say": [
-        "It rains. You stop. Everybody goes inside for the raffle, and you sign every prize."
+        "It chucks it down. Everybody gets under the digger. \"We'll have to do the raffle,\" he says."
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "Sign the raffle.",
+         "label": "Do the raffle.",
          "tone": "kind",
+         "end": "stop"
+        },
+        {
+         "id": "go",
+         "label": "Buy all the tickets.",
+         "tone": "reckless",
          "end": "stop"
         }
        ]
@@ -429,9 +514,10 @@
      "ends": {
       "good": [
        {
-        "text": "Two thousand one hundred pounds. Your dad counts it twice on the bar of the cricket club and has to go outside for a bit.",
+        "text": "Two thousand one hundred pounds. He counts it twice on the bonnet of his car. Then he goes round the back of the digger, on his own, and he's there a while.",
         "effects": {
-         "fans": 3
+         "fans": 3,
+         "energy": -4
         },
         "npc": [
          {
@@ -449,9 +535,11 @@
       ],
       "poor": [
        {
-        "text": "Nine hundred pounds, and a man of seventy who scored past you and won't stop telling people.",
+        "text": "Nine hundred pounds. A man of seventy's scored past you. He's told everybody. He's told the lad in the digger.",
         "effects": {
-         "fans": 2
+         "fans": 2,
+         "fame": -1,
+         "energy": -4
         },
         "npc": [
          {
@@ -468,7 +556,10 @@
       ],
       "stop": [
        {
-        "text": "Six hundred pounds and a meat raffle. Your dad wins the meat.",
+        "text": "Six hundred pounds, and your dad wins the meat. He puts it on your back seat and does the belt up round it.",
+        "effects": {
+         "energy": -4
+        },
         "npc": [
          {
           "slot": "dad",
@@ -484,14 +575,43 @@
       ],
       "missed": [
        {
-        "text": "He sends a photo of the bucket at the end. It's half full. \"Did all right,\" he writes.",
+        "if": "arc.path=='money'",
+        "text": "He sends a photo at the end. It's the bucket, with your money sticking out of the top. \"told them you couldnt get parked\"",
+        "effects": {
+         "energy": 4
+        },
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "raised": 1
+         }
+        },
+        "snub": "dad",
+        "snubTwice": "\"I'll not ask you about the Rec again. You've never been able to park.\""
+       },
+       {
+        "text": "He sends a photo at the end. It's the bucket. It's about half full. \"told them you couldnt get parked\"",
+        "effects": {
+         "energy": 4
+        },
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": -2
+         }
+        ],
         "arc": {
          "set": {
           "raised": 0
          }
         },
         "snub": "dad",
-        "snubTwice": "\"Twice I've asked you to the Rec. I'll stop asking.\""
+        "snubTwice": "\"I'll not ask you about the Rec again. You've never been able to park.\""
        }
       ]
      }
@@ -505,11 +625,11 @@
      }
     ]
    },
-   "hint": "The Rec fundraiser"
+   "hint": "Saturday, on the Rec"
   },
   {
    "id": "rec-3-council",
-   "title": "The council",
+   "title": "The spirit level",
    "stage": "3d",
    "after": {
     "beat": "rec-2-fundraiser",
@@ -520,33 +640,34 @@
    },
    "event": {
     "id": "arc-rec-3-council",
-    "title": "The council",
+    "title": "The spirit level",
     "category": "family",
-    "place": "training:corridor",
-    "size": "small",
+    "place": "town:hall",
+    "size": "medium",
     "rarity": "follow-up",
     "template": "talk-scene",
     "screen": "card",
     "speaker": "dad",
     "trigger": {
      "when": [
-      "home:evening"
+      "arrive:training"
      ]
     },
     "setup": [
-     "The council meeting, a room above the library. Dad's in his good jacket. They're letting people speak for three minutes each, and he's put your name down."
+     "The council sit at two on a Tuesday, over the library. You're meant to be at training. Your dad's in his good jacket. He's brought a spirit level.",
+     "\"Right, you get three minutes,\" he says. \"I've put you down. I've put me down as well, in case you couldn't get parked.\""
     ],
     "choices": [
      {
       "id": "speak",
-      "label": "Speak for three minutes.",
+      "label": "Do the three minutes.",
       "tone": "brave",
       "outcomes": [
        {
-        "text": "You tell them about the slope, and the under-sevens, and your dad on the touchline in the rain with a flask. Two of the councillors look at their shoes.",
+        "text": "You tell them about the slope. Your dad sends the spirit level along the front row, and they each have a look at the bubble. The gaffer's rung you four times.",
         "effects": {
-         "fans": 2,
-         "reputation": 2
+         "reputation": 2,
+         "boss": -5
         },
         "npc": [
          {
@@ -566,11 +687,14 @@
      },
      {
       "id": "dad",
-      "label": "\"You do it, Dad. You know it better.\"",
+      "label": "\"You do it, Dad.\"",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "He does. He goes over his three minutes and nobody stops him.",
+        "text": "He does nineteen minutes. He does the drains. {if arc.raised>=1}There's a solicitor next to him, with a folder.{/if}{if !arc.raised>=1}The other side have got a solicitor. She's got a folder.{/if}",
+        "effects": {
+         "boss": -3
+        },
         "npc": [
          {
           "slot": "dad",
@@ -589,11 +713,21 @@
      },
      {
       "id": "skip",
-      "label": "Leave it to the council.",
+      "label": "\"I've got training.\"",
       "tone": "cold",
       "outcomes": [
        {
-        "text": "You sit at the back. Dad doesn't speak either, in the end.",
+        "text": "He rings at four. He never got up. \"They had a lot on,\" he says. \"They had the bins.\"",
+        "effects": {
+         "boss": 2
+        },
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": -4,
+          "respect": -2
+         }
+        ],
         "arc": {
          "set": {
           "council": "none"
@@ -612,23 +746,23 @@
      }
     ]
    },
-   "hint": "The council meets about the Rec"
+   "hint": "Two o'clock on a Tuesday"
   },
   {
    "id": "rec-4-gate",
-   "title": "The gate",
+   "title": "Through the windscreen",
    "stage": "phone",
    "after": {
-    "beat": "rec-2-fundraiser",
-    "seasons": [
-     1,
-     1
+    "beat": "rec-3-council",
+    "weeks": [
+     3,
+     7
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-rec-4-gate",
-    "title": "The gate",
+    "title": "Through the windscreen",
     "category": "family",
     "place": "home:sofa",
     "size": "medium",
@@ -638,22 +772,22 @@
     "speaker": "dad",
     "trigger": {
      "when": [
-      "home:evening",
-      "arrive:training"
+      "home:evening"
      ]
     },
     "setup": [
-     "A season on. A photo from your dad, at the Rec, first thing in the morning."
+     "A photo from your dad. It's the Rec, first thing in the morning, through his windscreen.",
+     "{if arc.council=='spoke' || arc.council=='dad' && arc.raised>=1}There's no digger on it.{/if}{if arc.council=='none' || arc.council=='dad' && !arc.raised>=1}There are three diggers on it.{/if}"
     ],
     "choices": [
      {
-      "id": "open",
-      "label": "Open it.",
+      "id": "ring",
+      "label": "Ring him.",
       "tone": "kind",
       "outcomes": [
        {
         "if": "arc.council=='spoke' && arc.raised>=1",
-        "text": "It's a new gate, green, and the pitch behind it with the slope still there. On the gate there's a little sign with two names on. One of them is his.",
+        "text": "\"They've put a gate on,\" he says. \"New one. Green.\" Something's banging behind him. \"It won't shut,\" he says. \"It's the slope.\"",
         "effects": {
          "fans": 2
         },
@@ -669,15 +803,16 @@
         }
        },
        {
-        "if": "arc.raised>=1 || arc.council=='dad'",
-        "text": "The pitch, in the frost, with the under-nines' cones out already. \"Still ours,\" he's written.",
+        "if": "arc.council=='spoke' || arc.council=='dad' && arc.raised>=1",
+        "text": "\"Yeah, still slopes,\" he says. He's walking up it. You can hear him getting to the top.",
         "effects": {
-         "fans": 4
+         "fans": 3
         },
         "npc": [
          {
           "slot": "dad",
-          "bond": 8
+          "bond": 7,
+          "respect": 1
          }
         ],
         "remember": [
@@ -693,14 +828,14 @@
         "unlock": "the-rec"
        },
        {
-        "text": "A fence, and a sign for flats, and the slope already gone. He hasn't written anything.",
+        "text": "\"No, yeah, it's fine,\" he says. \"I've found another way round.\" It's nine minutes longer. He tells you all of it, junction by junction.",
         "effects": {
-         "fans": -2
+         "energy": -2
         },
         "npc": [
          {
           "slot": "dad",
-          "bond": -4
+          "bond": 2
          }
         ],
         "remember": [
@@ -722,27 +857,52 @@
            4
           ],
           "who": "dad",
-          "line": "\"Drove past the flats today, the short way. They've called one block Slope House. Made me laugh, which I didn't expect.\""
+          "line": "\"Drove past the flats. They've called one of them Slope House. Slope House! I had to pull over.\""
          }
         }
        }
       ]
      },
      {
-      "id": "ring",
-      "label": "Ring him instead.",
+      "id": "open",
+      "label": "\"Did you get parked?\"",
       "tone": "calm",
       "outcomes": [
        {
-        "if": "arc.raised>=1",
-        "text": "\"Go and look at the photo,\" he says. You do. It's the Rec, in the frost. Still a pitch.",
+        "if": "arc.council=='spoke' && arc.raised>=1",
+        "text": "\"by the new gate\" Then there's another photo. It's a green gate, open. \"it wont shut\"",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "the-gate"
+        }
+       },
+       {
+        "if": "arc.council=='spoke' || arc.council=='dad' && arc.raised>=1",
+        "text": "\"right on the halfway line\" Then, \"moving it now\"",
         "effects": {
          "fans": 3
         },
         "npc": [
          {
           "slot": "dad",
-          "bond": 6
+          "bond": 7,
+          "respect": 1
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "came-to-the-rec-fundraiser",
+          "strength": 3
          }
         ],
         "arc": {
@@ -751,12 +911,11 @@
         "unlock": "the-rec"
        },
        {
-        "text": "He says it's fine. He's driving the long way round these days.",
+        "text": "\"theres a barrier now\"",
         "npc": [
          {
           "slot": "dad",
-          "bond": -6,
-          "grudge": 3
+          "bond": -2
          }
         ],
         "remember": [
@@ -778,7 +937,7 @@
            4
           ],
           "who": "dad",
-          "line": "\"Drove past the flats today, the short way. They've called one block Slope House. Made me laugh, which I didn't expect.\""
+          "line": "\"Drove past the flats. They've called one of them Slope House. Slope House! I had to pull over.\""
          }
         }
        }
@@ -793,7 +952,7 @@
      }
     ]
    },
-   "hint": "A season on, the Rec"
+   "hint": "A photo from Dad"
   }
  ]
 }

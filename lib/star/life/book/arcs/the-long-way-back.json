@@ -2,7 +2,7 @@
  "id": "arc-the-long-way-back",
  "title": "The long way back",
  "owner": "physio",
- "summary": "Your knee goes in a tackle you didn't see coming. Months of rehab with the physio: the pool at six, a promise about the stairs, the first ten balls back on grass, a week you nearly give up. A season on, the same pitch, and the man who did it.",
+ "summary": "Somebody goes through the back of you and you play on. The physio wants you in the pool at six every morning, with a hippo, and no stairs. The man who did it wants you to say it was fine.",
  "size": "big",
  "about": {
   "who": [
@@ -18,13 +18,14 @@
   ]
  },
  "start": {
-  "chance": 0.0171,
+  "chance": 0.0021,
   "careers": 0.22,
   "tier": "rare",
   "stage": "any",
   "when": [
-   "injured",
-   "age<=31"
+   "age<=31",
+   "!injured",
+   "lastRating>6.5||lastRating<6.5"
   ]
  },
  "shape": {
@@ -47,35 +48,36 @@
  "vars": {
   "path": "none",
   "best": 0,
-  "quit": 0
+  "quit": 0,
+  "hid": 0
  },
  "clocks": [],
  "ends": [
   {
    "id": "back",
    "title": "Back",
-   "text": "You did your knee and did the rehab, every rep of it. The physio keeps your first ten balls back on her wall."
+   "text": "The hippo lives on top of {physio.short}'s fridge now. Her youngest has stopped asking for it back."
   },
   {
    "id": "back-angry",
    "title": "Back, and angry",
-   "text": "You came back from the knee and went through the man who did it in the first minute."
+   "text": "The clip is four seconds long. Your studs, his toes, his smile. {physio.short} has asked you to stop playing it in the physio room."
   },
   {
    "id": "never-quite",
    "title": "Never quite",
-   "text": "You came back from the knee, but you never quite trusted it again."
+   "text": "You do that knee before anybody else is out. Bend it, straighten it, bend it. You've told the young ones it's for luck."
   }
  ],
  "promises": {
   "p-the-stairs": {
    "id": "p-the-stairs",
    "to": "physio",
-   "text": "No stairs, no stupid stuff, the pool at six every day",
+   "text": "No stairs. The pool at six, every morning",
    "due": {
     "weeks": [
      1,
-     5
+     8
     ]
    },
    "keptBy": {
@@ -84,10 +86,10 @@
      "stuck"
     ]
    },
-   "dueText": "Until the first day back on grass",
-   "remind": "\"Six o'clock. Pool. You know where it is.\"",
+   "dueText": "Until she says",
+   "remind": "\"6\" \"Pool\" \"Bring the hippo\"",
    "kept": {
-    "text": "You said you'd do it her way, and you did.",
+    "text": "Six weeks of six o'clocks. She's got them in a row on the side of the fridge, in biro.",
     "npc": [
      {
       "slot": "physio",
@@ -97,7 +99,7 @@
     ]
    },
    "broken": {
-    "text": "You said you'd do it her way.",
+    "text": "You're still on the whiteboard for six. Somebody's rubbed out the rest of the week.",
     "npc": [
      {
       "slot": "physio",
@@ -118,13 +120,13 @@
  "beats": [
   {
    "id": "lwb-1",
-   "title": "The knee",
+   "title": "The sock",
    "stage": "screen",
    "gameScreen": "match",
    "n": 1,
    "event": {
     "id": "arc-lwb-1",
-    "title": "The knee",
+    "title": "The sock",
     "category": "injury",
     "place": "stadium:physio-room",
     "size": "big",
@@ -138,9 +140,9 @@
      ]
     },
     "setup": [
-     "Sixty-eighth minute. {rival.name} comes through the back of you on the halfway line. You hear your knee more than you feel it, and then you feel it.",
-     "{if mem(rival,'never-said-sorry-for-the-tackle')}It's him. The one you never said sorry to.{/if}",
-     "{if mem(rival,'came-to-see-me-in-hospital')}It's him. You sat by his bed once.{/if}"
+     "Full time. {rival.name} went through the back of you on the halfway line. You got up and carried on, and now you can't get your sock off.",
+     "{if mem(rival,'never-said-sorry-for-the-tackle')}You never did say sorry for yours.{/if}",
+     "{if mem(rival,'came-to-see-me-in-hospital')}You took him grapes once.{/if}"
     ],
     "talk": {
      "start": "k1",
@@ -148,12 +150,12 @@
       "k1": {
        "who": "physio",
        "say": [
-        "In the treatment room {physio.name} has her hand flat on your knee. \"I'm not guessing tonight. Scan in the morning. But you need to hear me: if it's what I think, it's months.\""
+        "{physio.name}'s got the big scissors. She starts at the top and cuts it off you. \"And you thought, I'll just carry on.\""
        ],
        "replies": [
         {
          "id": "months",
-         "label": "\"How many months?\"",
+         "label": "\"How long?\"",
          "tone": "honest",
          "goto": "k2"
         },
@@ -165,28 +167,34 @@
         },
         {
          "id": "fine",
-         "label": "\"It'll be fine.\"",
+         "label": "\"It's fine. Look.\"",
          "tone": "lie",
-         "goto": "k2"
+         "goto": "kfine"
         },
         {
          "id": "quiet",
          "label": "Say nothing.",
          "silent": true,
-         "goto": "k2"
+         "goto": "kfine"
         }
        ]
       },
       "k3": {
        "who": "physio",
        "say": [
-        "\"I don't know and I don't care. I care about your knee.\""
+        "\"I've got two girls. Nobody ever means it.\" She puts one thumb in the side of your knee. The whole bed moves."
        ],
        "replies": [
         {
          "id": "months",
-         "label": "\"How many months?\"",
+         "label": "\"Is that bad?\"",
          "tone": "honest",
+         "goto": "k2"
+        },
+        {
+         "id": "do",
+         "label": "\"Do that to him.\"",
+         "tone": "fiery",
          "goto": "k2"
         }
        ]
@@ -194,19 +202,66 @@
       "k2": {
        "who": "physio",
        "say": [
-        "\"Depends on the scan. Depends on you. I'll want you in the pool at six every morning and you'll hate me. No stairs. No stupid stuff. Can you do that?\""
+        "\"You'll get through Saturday on it. You'll get through most Saturdays. It won't be right for months.\" She drops the sock in the bin. \"So. The pool. Six o'clock, every morning, till I say. And no stairs.\""
        ],
        "replies": [
         {
          "id": "promise",
-         "label": "\"Six every morning. I promise.\"",
+         "label": "\"Six. Every morning.\"",
+         "tone": "humble",
+         "end": "promised",
+         "promise": "p-the-stairs"
+        },
+        {
+         "id": "stairs",
+         "label": "\"What's wrong with stairs?\"",
+         "tone": "confident",
+         "goto": "k4"
+        },
+        {
+         "id": "try",
+         "label": "\"Six in the morning?\"",
+         "tone": "calm",
+         "end": "try"
+        }
+       ]
+      },
+      "kfine": {
+       "who": "physio",
+       "say": [
+        "\"Go on, then. Bend it.\" You look at your knee. Nobody moves. \"Right,\" she says."
+       ],
+       "replies": [
+        {
+         "id": "months",
+         "label": "\"How long?\"",
+         "tone": "honest",
+         "goto": "k2"
+        },
+        {
+         "id": "stiff",
+         "label": "\"It's only stiff.\"",
+         "tone": "lie",
+         "goto": "k2"
+        }
+       ]
+      },
+      "k4": {
+       "who": "physio",
+       "say": [
+        "\"I had a lad who said that. He sells kitchens now.\" She's washing her hands. \"They're nice kitchens.\""
+       ],
+       "replies": [
+        {
+         "id": "promise",
+         "label": "\"No stairs, then.\"",
          "tone": "humble",
          "end": "promised",
          "promise": "p-the-stairs"
         },
         {
          "id": "try",
-         "label": "\"I'll try.\"",
+         "label": "\"I'll see how it goes.\"",
          "tone": "calm",
          "end": "try"
         }
@@ -216,10 +271,10 @@
      "ends": {
       "promised": [
        {
-        "text": "The scan says what she thought. She writes six o'clock on the whiteboard in the physio room and underlines it twice.",
+        "text": "Six o'clock. The pool smells of feet. She throws you a float, and it's a blow-up hippo. \"It's my youngest's. Don't burst it.\"",
         "effects": {
-         "matchFitness": -20,
-         "energy": -10
+         "matchFitness": -12,
+         "energy": -8
         },
         "npc": [
          {
@@ -234,32 +289,22 @@
           "tag": "promised-the-pool-at-six",
           "strength": 2
          }
-        ],
-        "arc": {
-         "set": {
-          "path": "promised"
-         }
-        }
+        ]
        }
       ],
       "try": [
        {
-        "text": "\"Trying's for the pub quiz.\" The scan says what she thought.",
+        "text": "\"Six,\" she tells the whiteboard. She writes you down for it. Everybody else on it is ten. In the morning there's a float waiting for you, and it's a blow-up hippo.",
         "effects": {
-         "matchFitness": -20,
-         "energy": -10
+         "matchFitness": -12,
+         "energy": -8
         },
         "npc": [
          {
           "slot": "physio",
           "respect": -2
          }
-        ],
-        "arc": {
-         "set": {
-          "path": "try"
-         }
-        }
+        ]
        }
       ]
      }
@@ -281,11 +326,11 @@
      }
     ]
    },
-   "hint": "You went down and stayed down"
+   "hint": "You can't get your sock off"
   },
   {
    "id": "lwb-2",
-   "title": "The text",
+   "title": "Not being funny",
    "stage": "phone",
    "after": {
     "beat": "lwb-1",
@@ -297,7 +342,7 @@
    "n": 2,
    "event": {
     "id": "arc-lwb-2",
-    "title": "The text",
+    "title": "Not being funny",
     "category": "injury",
     "place": "home:sofa",
     "size": "big",
@@ -311,7 +356,7 @@
      ]
     },
     "setup": [
-     "A week on the sofa with your leg on two cushions. Your phone lights up: {rival.name}. You've never had his number."
+     "Your leg's up on two cushions. Your phone goes four times in a row. You don't know the number."
     ],
     "talk": {
      "start": "r1",
@@ -319,18 +364,18 @@
       "r1": {
        "who": "rival",
        "say": [
-        "\"Got your number off a lad who was at your club. I didn't see you. I know how that sounds. I'm sorry. How long?\""
+        "\"Hi mate its {rival.short}\" \"Got your number off a lad\" \"Hows the knee\" \"Not being funny but you did turn into it\""
        ],
        "replies": [
         {
          "id": "long",
-         "label": "\"Months. She says months.\"",
+         "label": "\"Months she says\"",
          "tone": "honest",
          "end": "honest"
         },
         {
          "id": "see",
-         "label": "\"You didn't see me? I was the only one there.\"",
+         "label": "\"I turned into it?\"",
          "tone": "fiery",
          "end": "angry"
         },
@@ -342,9 +387,9 @@
         },
         {
          "id": "quiet",
-         "label": "Say nothing.",
+         "label": "Put the phone face down.",
          "silent": true,
-         "end": "blocked"
+         "end": "unanswered"
         }
        ]
       }
@@ -352,7 +397,7 @@
      "ends": {
       "honest": [
        {
-        "text": "\"I did mine at twenty-two. Do the pool. The pool's the bit everyone skips.\" He sends a thumbs up every Sunday for the rest of the season.",
+        "text": "\"Months\" \"Oh\" \"Do the pool mate. Everyone skips the pool\" After that you get a thumbs up every Sunday. Nothing else. Just the thumb.",
         "npc": [
          {
           "slot": "rival",
@@ -376,7 +421,7 @@
       ],
       "angry": [
        {
-        "text": "He doesn't reply. A week later a reporter asks him about it and he says he's texted you. You see it on your phone in bed.",
+        "text": "\"Watch it back\" He sends you the clip, slowed right down. He's drawn a red circle round your foot. On Tuesday he tells a reporter he's been in touch.",
         "npc": [
          {
           "slot": "rival",
@@ -399,7 +444,7 @@
       ],
       "blocked": [
        {
-        "text": "You block him. You look at his name for a while first.",
+        "text": "On Tuesday he's in the paper. He says the two of you have spoken.",
         "npc": [
          {
           "slot": "rival",
@@ -416,6 +461,22 @@
         "arc": {
          "set": {
           "path": "angry"
+         }
+        }
+       }
+      ],
+      "unanswered": [
+       {
+        "text": "On Sunday there's a thumbs up, on its own. There's another one the Sunday after.",
+        "npc": [
+         {
+          "slot": "rival",
+          "grudge": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "quiet"
          }
         }
        }
@@ -439,25 +500,25 @@
      }
     ]
    },
-   "hint": "A message from the man who did it"
+   "hint": "A number you don't know"
   },
   {
    "id": "lwb-3",
-   "title": "Week six",
+   "title": "Out of order",
    "stage": "3d",
    "after": {
     "beat": "lwb-1",
     "weeks": [
-     3,
-     4
+     6,
+     6
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-lwb-3",
-    "title": "Week six",
+    "title": "Out of order",
     "category": "injury",
-    "place": "compound:gym",
+    "place": "compound:corridor",
     "size": "big",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -465,12 +526,12 @@
     "speaker": "physio",
     "trigger": {
      "when": [
-      "arrive:training",
-      "home:evening"
+      "arrive:training"
      ]
     },
     "setup": [
-     "Week six. The pool at six, the bike at seven, the same three exercises on the mat until nine. Your knee is no better than week five. There's a lift at the end of the corridor and the stairs are right there."
+     "Week six. Five to six in the morning. There's a sign on the lift: OUT OF ORDER. The pool's one floor up.",
+     "You're on the bottom stair, blowing up the hippo. It's got a hole in it somewhere."
     ],
     "talk": {
      "start": "w1",
@@ -478,26 +539,29 @@
       "w1": {
        "who": "physio",
        "say": [
-        "{physio.short} finds you sitting on the bottom stair. \"Don't. I know what week six feels like. Everyone wants to pack it in at week six.\""
+        "{physio.short}'s never late. She's late. She comes in with a pink school bag on one shoulder and reads the sign. Then she looks at the stairs. \"No,\" she says. You hadn't said anything."
        ],
        "replies": [
         {
          "id": "stairs",
-         "label": "Go up the stairs anyway.",
+         "label": "Go up.",
          "tone": "reckless",
-         "end": "stairs",
-         "told": "took-stairs"
+         "told": "took-stairs",
+         "end": "stairs"
         },
         {
          "id": "stuck",
-         "label": "\"I'm not packing it in. Mat. Again.\"",
+         "label": "\"The mat again, then.\"",
          "tone": "brave",
-         "end": "stuck",
-         "told": "mat-again"
+         "told": "mat-again",
+         "set": [
+          "mat"
+         ],
+         "end": "stuck"
         },
         {
          "id": "cant",
-         "label": "\"I can't do another week of this.\"",
+         "label": "\"I've had enough of six o'clock.\"",
          "tone": "honest",
          "goto": "w2"
         },
@@ -512,22 +576,50 @@
       "w2": {
        "who": "physio",
        "say": [
-        "She sits down next to you. \"Then do tomorrow. Just tomorrow. I'll do the pool with you. I've got a costume in my car.\""
+        "She sits down on the stair next to you. \"Fine. Have today off.\" There's a lunchbox in the pink bag. She opens it and gives you half a cheese sandwich. \"What are you doing tomorrow?\""
        ],
        "replies": [
         {
-         "id": "quit",
-         "label": "\"Leave me alone.\"",
-         "tone": "cold",
-         "end": "stairs",
-         "told": "leave-me-alone"
+         "id": "stuck",
+         "label": "\"Six, probably.\"",
+         "tone": "humble",
+         "told": "tomorrow-then",
+         "end": "stuck"
         },
         {
+         "id": "lunch",
+         "label": "\"Whose lunch is this?\"",
+         "tone": "confident",
+         "goto": "w3"
+        },
+        {
+         "id": "quit",
+         "label": "\"Leave me alone, {physio.short}.\"",
+         "tone": "cold",
+         "told": "leave-me-alone",
+         "end": "walked"
+        }
+       ]
+      },
+      "w3": {
+       "who": "physio",
+       "say": [
+        "\"Don't change the subject.\" She looks in the box. \"She'll have to have the raisins.\""
+       ],
+       "replies": [
+        {
          "id": "stuck",
-         "label": "\"Tomorrow, then.\"",
+         "label": "\"Six. All right.\"",
          "tone": "humble",
-         "end": "stuck",
-         "told": "tomorrow-then"
+         "told": "tomorrow-then",
+         "end": "stuck"
+        },
+        {
+         "id": "quit",
+         "label": "\"I'm not coming tomorrow.\"",
+         "tone": "cold",
+         "told": "leave-me-alone",
+         "end": "walked"
         }
        ]
       }
@@ -535,7 +627,38 @@
      "ends": {
       "stuck": [
        {
-        "text": "She does the pool with you at six in a costume from about 1998. Week seven is better. Week eight is a lot better.",
+        "if": "said:mat",
+        "text": "The mat smells of everybody. She counts. Her phone goes twice and it's the school. She carries on counting.",
+        "effects": {
+         "energy": -6,
+         "matchFitness": 4
+        },
+        "npc": [
+         {
+          "slot": "physio",
+          "respect": 4,
+          "bond": 10
+         }
+        ],
+        "remember": [
+         {
+          "slot": "physio",
+          "tag": "stuck-at-it-in-week-six",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "quit": 0
+         }
+        }
+       },
+       {
+        "text": "In the morning the lift's mended. She's in the pool before you, in a costume with a ten-metre badge sewn on it. She's got the hippo.",
+        "effects": {
+         "energy": -6,
+         "matchFitness": 4
+        },
         "npc": [
          {
           "slot": "physio",
@@ -559,14 +682,15 @@
       ],
       "stairs": [
        {
-        "text": "You take the stairs two at a time to prove something. On the top step it goes again, not badly, but enough to put you back a fortnight.",
+        "text": "You go up two at a time. On the top one it goes. You sit down where you are. She's at the bottom with the pink bag, and she counts to ten before she comes up.",
         "effects": {
          "matchFitness": -10
         },
         "npc": [
          {
           "slot": "physio",
-          "respect": -6
+          "respect": -6,
+          "bond": -6
          }
         ],
         "arc": {
@@ -576,6 +700,44 @@
         },
         "promiseBroken": [
          "p-the-stairs"
+        ],
+        "remember": [
+         {
+          "slot": "physio",
+          "tag": "cut-corners-on-the-rehab",
+          "strength": 2
+         }
+        ]
+       }
+      ],
+      "walked": [
+       {
+        "text": "You're home by half six. At seven she sends you a photo. It's the pool. There's the hippo, and nobody in it.",
+        "effects": {
+         "matchFitness": -6,
+         "energy": 4
+        },
+        "npc": [
+         {
+          "slot": "physio",
+          "respect": -6,
+          "bond": -6
+         }
+        ],
+        "arc": {
+         "set": {
+          "quit": 1
+         }
+        },
+        "promiseBroken": [
+         "p-the-stairs"
+        ],
+        "remember": [
+         {
+          "slot": "physio",
+          "tag": "cut-corners-on-the-rehab",
+          "strength": 2
+         }
         ]
        }
       ]
@@ -596,26 +758,32 @@
       "slot": "manager",
       "pick": "manager"
      }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "setupSwap": "Week six. You don't play here any more, but {physio.short} leaves the side door open for you. Five to six in the morning. There's a sign on the lift: OUT OF ORDER. The pool's one floor up."
+     }
     ]
    },
-   "hint": "The rehab: the hard week"
+   "hint": "Week six. The lift's broken"
   },
   {
    "id": "lwb-4",
-   "title": "Ten balls on grass",
+   "title": "The bad one",
    "stage": "screen",
    "gameScreen": "game",
    "after": {
-    "beat": "lwb-1",
+    "beat": "lwb-3",
     "weeks": [
-     8,
-     10
+     2,
+     4
     ]
    },
    "n": 4,
    "event": {
     "id": "arc-lwb-4",
-    "title": "Ten balls on grass",
+    "title": "The bad one",
     "category": "injury",
     "place": "compound:pitch-2",
     "size": "big",
@@ -629,8 +797,8 @@
      ]
     },
     "setup": [
-     "Your first day back on grass. Pitch two, a bag of balls, {physio.short} in her coat. No tackling, no turning, just ten balls.",
-     "{if arc.quit==1}It's two weeks later than it should have been.{/if}"
+     "Pitch two. A bag of balls, and {physio.short} in a coat down to her ankles.",
+     "{if arc.quit==1}You've strapped the knee up yourself, from the shin to the shorts. She takes it all off again.{/if}"
     ],
     "talk": {
      "start": "g1",
@@ -638,14 +806,20 @@
       "g1": {
        "who": "physio",
        "say": [
-        "\"Ten. Nothing clever. If it twinges, you stop, and you tell me, and you don't lie.\""
+        "\"I've been watching you warm up. You kick everything with the other one.\" She puts a ball down. \"Ten. With this one. If it hurts you stop, and you tell me, and you don't do that face.\""
        ],
        "replies": [
         {
          "id": "go",
-         "label": "\"Ten. Nothing clever.\"",
+         "label": "\"Ten, then.\"",
          "tone": "calm",
          "goto": "play"
+        },
+        {
+         "id": "face",
+         "label": "\"What face?\"",
+         "tone": "confident",
+         "goto": "g3"
         },
         {
          "id": "scared",
@@ -664,13 +838,19 @@
       "g2": {
        "who": "physio",
        "say": [
-        "\"Then I'm standing here. Go on.\""
+        "\"Then I'm driving you home. You'd be in the back, with the raisins.\""
        ],
        "replies": [
         {
          "id": "go",
-         "label": "Pick up the first ball.",
+         "label": "Put the first one down.",
          "tone": "brave",
+         "goto": "play"
+        },
+        {
+         "id": "walk",
+         "label": "\"I'd rather hop.\"",
+         "tone": "confident",
          "goto": "play"
         }
        ]
@@ -678,19 +858,19 @@
       "play": {
        "activity": {
         "mode": "challenge",
-        "name": "Ten balls back",
-        "intro": "Pitch two. No tackling, no turning. Ten balls.",
+        "name": "Ten with the bad one",
+        "intro": "Pitch two. Ten balls, all with the bad knee.",
         "dials": {
          "rounds": [
           {
            "kind": "corners",
            "balls": 3,
-           "line": "\"Side foot. Just side foot.\""
+           "line": "\"Side foot. Don't be clever.\""
           },
           {
            "kind": "crossbar",
            "balls": 1,
-           "line": "\"The bar. Show me you can lift it.\""
+           "line": "\"Now lift one.\""
           },
           {
            "kind": "call-it",
@@ -703,7 +883,7 @@
           {
            "kind": "far",
            "balls": 1,
-           "line": "\"One from twenty. Only one.\""
+           "line": "\"One from twenty. One.\""
           },
           {
            "kind": "double",
@@ -711,8 +891,8 @@
           }
          ],
          "lines": {
-          "hit": "\"Good. How's the knee?\"",
-          "wide": "\"Doesn't matter. How's the knee?\"",
+          "hit": "\"Good. How's that?\"",
+          "wide": "\"I don't care where it went. How's that?\"",
           "streak3": "\"Don't get excited.\"",
           "double:hit": "\"Right. Ice. Now.\""
          }
@@ -757,13 +937,19 @@
       "c-good": {
        "who": "physio",
        "say": [
-        "\"{activity.tens}.\" She writes it on the back of her hand. \"That's going on my wall.\""
+        "\"{activity.tens}. How's that feel?\" The hippo's come too. She tears off a bit of strapping, writes {activity.tens} on it and sticks it to his side."
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"Put it next to the skeleton.\"",
+         "label": "\"Like a knee.\"",
          "tone": "confident",
+         "end": "good"
+        },
+        {
+         "id": "hippo",
+         "label": "\"He's not even kicked one.\"",
+         "tone": "calm",
          "end": "good"
         }
        ]
@@ -771,28 +957,60 @@
       "c-poor": {
        "who": "physio",
        "say": [
-        "\"{activity.tens}. I don't care about the number. Did it twinge?\""
+        "\"{activity.tens}.\" She doesn't write it down. \"Which ones hurt?\""
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"No. It didn't.\"",
-         "tone": "honest",
+         "label": "\"None. I'm just rubbish.\"",
+         "tone": "confident",
          "end": "poor"
+        },
+        {
+         "id": "some",
+         "label": "\"Four. And seven.\"",
+         "tone": "honest",
+         "end": "sore"
         }
        ]
       },
       "c-stop": {
        "who": "physio",
        "say": [
-        "\"Stop. Good. Stopping is the right answer today.\""
+        "She doesn't ask. She's looking at the foot you're not standing on."
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"It twinged.\"",
+         "label": "\"It hurts.\"",
          "tone": "honest",
-         "end": "poor"
+         "end": "sore"
+        },
+        {
+         "id": "cold",
+         "label": "\"I'm cold.\"",
+         "tone": "lie",
+         "end": "cold"
+        }
+       ]
+      },
+      "g3": {
+       "who": "physio",
+       "say": [
+        "\"That one.\""
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "Do a different face.",
+         "tone": "confident",
+         "goto": "play"
+        },
+        {
+         "id": "hit",
+         "label": "Hit the ball.",
+         "tone": "calm",
+         "goto": "play"
         }
        ]
       }
@@ -800,7 +1018,7 @@
      "ends": {
       "good": [
        {
-        "text": "There's a sheet of paper on the physio room wall by the end of the day: your name, the date, {activity.tens}. It's next to the plastic skeleton.",
+        "text": "By Friday the hippo's on top of the fridge in the physio room, {activity.tens} on his side. Somebody's put an armband on him.",
         "effects": {
          "matchFitness": 10,
          "boss": 2
@@ -816,19 +1034,48 @@
          {
           "slot": "physio",
           "tag": "my-first-ten-balls-back",
-          "strength": 3
+          "strength": 3,
+          "mark": false
          }
         ],
         "arc": {
          "set": {
-          "best": "activity.tens"
+          "best": "activity.tens",
+          "quit": 0
          }
         }
        }
       ],
       "poor": [
        {
-        "text": "It didn't twinge. She writes the date on the whiteboard and nothing else, and you're back in full training on Monday.",
+        "if": "arc.quit==1",
+        "text": "\"Right.\" She watches you walk to the car. You get as far as the bins before you limp.",
+        "effects": {
+         "matchFitness": 4
+        },
+        "npc": [
+         {
+          "slot": "physio",
+          "respect": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "physio",
+          "tag": "my-first-ten-balls-back",
+          "strength": 3,
+          "mark": false
+         }
+        ],
+        "arc": {
+         "set": {
+          "best": "activity.tens",
+          "hid": 1
+         }
+        }
+       },
+       {
+        "text": "\"Good. I can't help with rubbish.\" She gives you the bag of balls to carry. You're in the car park before you notice which side you've got it on.",
         "effects": {
          "matchFitness": 10,
          "boss": 1
@@ -840,9 +1087,73 @@
           "bond": 6
          }
         ],
+        "remember": [
+         {
+          "slot": "physio",
+          "tag": "my-first-ten-balls-back",
+          "strength": 3,
+          "mark": false
+         }
+        ],
         "arc": {
          "set": {
           "best": "activity.tens"
+         }
+        }
+       }
+      ],
+      "sore": [
+       {
+        "text": "\"Thank you.\" She tips the balls back in the bag. \"Monday. Six o'clock.\" On Monday the hippo's got a plaster on.",
+        "effects": {
+         "energy": -8,
+         "matchFitness": 4
+        },
+        "npc": [
+         {
+          "slot": "physio",
+          "respect": 8,
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "physio",
+          "tag": "my-first-ten-balls-back",
+          "strength": 3,
+          "mark": false
+         }
+        ],
+        "arc": {
+         "set": {
+          "quit": 0
+         }
+        }
+       }
+      ],
+      "cold": [
+       {
+        "text": "She takes her coat off and puts it round you. She doesn't roll you another ball.",
+        "effects": {
+         "matchFitness": 4
+        },
+        "npc": [
+         {
+          "slot": "physio",
+          "respect": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "physio",
+          "tag": "my-first-ten-balls-back",
+          "strength": 3,
+          "mark": false
+         }
+        ],
+        "arc": {
+         "set": {
+          "hid": 1
          }
         }
        }
@@ -864,19 +1175,29 @@
       "slot": "manager",
       "pick": "manager"
      }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "place": "town:rec",
+      "setupSwap": "The rec behind your new place. {physio.short}'s driven over with a bag of balls. \"I'm not here,\" she says. She's in a coat down to her ankles."
+     }
     ]
    },
-   "hint": "Your first day back on grass"
+   "hint": "Ten balls, with the wrong foot",
+   "requires": [
+    "!injured"
+   ]
   },
   {
    "id": "lwb-5",
    "title": "Him again",
    "stage": "3d",
    "after": {
-    "beat": "lwb-1",
-    "seasons": [
-     1,
-     1
+    "beat": "lwb-4",
+    "weeks": [
+     5,
+     9
     ]
    },
    "n": 5,
@@ -896,19 +1217,38 @@
      ]
     },
     "setup": [
-     "A season on. You're in the tunnel and so is {rival.name}. Same ground, same halfway line.",
-     "{if arc.path=='forgave'}He's sent a thumbs up every Sunday since.{/if}",
-     "{if arc.path=='angry'}He hasn't looked at you once.{/if}"
+     "The tunnel. {rival.name}'s in the other line, chewing.",
+     "{if arc.path=='forgave'}He's still sending you the thumb. Every Sunday.{/if}",
+     "{if arc.path=='angry'}He's found something to look at on the ceiling. Then the camera comes past, and he finds you.{/if}",
+     "{if arc.path=='quiet'}He gives you a thumbs up. You're about a yard apart.{/if}",
+     "\"All right?\" he says. He's looking at your knees. \"Which one was it?\""
     ],
     "choices": [
      {
       "id": "hand",
-      "label": "Hold out your hand.",
+      "label": "Shake his hand.",
       "tone": "kind",
       "outcomes": [
        {
-        "if": "arc.quit==0",
-        "text": "He takes it and holds on. \"Knee?\" \"Knee's fine.\" You both know the cameras got it, and neither of you minds.",
+        "if": "arc.quit==1||arc.hid==1",
+        "text": "He shakes it until the camera's gone. You're standing on one leg. He's noticed.",
+        "effects": {
+         "reputation": 2
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 6,
+          "grudge": -6
+         }
+        ],
+        "arc": {
+         "end": "never-quite"
+        },
+        "cutscene": "cs-handshake"
+       },
+       {
+        "text": "He shakes it until the camera's gone. Then he wipes his hand down his shorts.",
         "effects": {
          "reputation": 3
         },
@@ -933,35 +1273,37 @@
         "arc": {
          "end": "back"
         },
-        "cutscene": "cs-physio-room"
-       },
-       {
-        "text": "He takes it. Your knee aches in the cold all through the first half, the way it has since the stairs.",
-        "effects": {
-         "reputation": 2
-        },
-        "npc": [
-         {
-          "slot": "rival",
-          "bond": 6,
-          "grudge": -6
-         }
-        ],
-        "arc": {
-         "end": "never-quite"
-        },
-        "cutscene": "cs-physio-room"
+        "cutscene": "cs-handshake"
        }
       ]
      },
      {
       "id": "ignore",
-      "label": "Look straight ahead.",
+      "label": "\"Can't remember.\"",
       "tone": "calm",
       "outcomes": [
        {
-        "if": "arc.quit==0",
-        "text": "You play ninety minutes and nobody comes near your knee. At full time you walk off without looking back.",
+        "if": "arc.quit==1||arc.hid==1",
+        "text": "\"Can't remember,\" you say. You've got your hand on it.",
+        "effects": {
+         "matchFitness": -4
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "grudge": 2
+         }
+        ],
+        "arc": {
+         "end": "never-quite"
+        },
+        "cutscene": "cs-tunnel"
+       },
+       {
+        "text": "He looks at one. He looks at the other one. He's still working it out when the line starts moving.",
+        "effects": {
+         "team": 1
+        },
         "npc": [
          {
           "slot": "rival",
@@ -971,27 +1313,17 @@
         "arc": {
          "end": "back"
         },
-        "cutscene": "cs-handshake"
-       },
-       {
-        "text": "You play sixty minutes and come off with it strapped. You're not sure it's ever going to feel like yours again.",
-        "effects": {
-         "matchFitness": -4
-        },
-        "arc": {
-         "end": "never-quite"
-        },
-        "cutscene": "cs-handshake"
+        "cutscene": "cs-tunnel"
        }
       ]
      },
      {
       "id": "first",
-      "label": "Go through him at the first chance.",
+      "label": "Stand on his foot.",
       "tone": "reckless",
       "outcomes": [
        {
-        "text": "Forty seconds in you go through the back of him on the halfway line. Yellow card. The physio watches it on the bench with her head in her hands.",
+        "text": "Your studs, his new boots. He keeps smiling, because of the camera. His eyes are watering. Behind you {physio.short} says your whole name.",
         "effects": {
          "reputation": -3,
          "fans": 2
@@ -1016,7 +1348,7 @@
         "arc": {
          "end": "back-angry"
         },
-        "cutscene": "cs-hand-over"
+        "cutscene": "cs-tunnel"
        }
       ]
      }
@@ -1037,7 +1369,10 @@
      }
     ]
    },
-   "hint": "A season on, you play his team"
+   "hint": "He's in the tunnel",
+   "requires": [
+    "!injured"
+   ]
   }
  ]
 }

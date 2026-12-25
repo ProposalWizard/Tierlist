@@ -1,6 +1,7 @@
 import { CX } from "./pitch";
 import { getTuning } from "./tuningStore";
 import { STICK } from "./three3d/gait";
+import { stepLegs, CARRY_SPEED_K, type Legs } from "./legs";
 
 /**
  * FIRST-PERSON DRIBBLING — THREE WAVES, ONE TO THREE MEN EACH, THROUGH HIS
@@ -233,6 +234,8 @@ export interface FpDefender {
   commitAt?: number;
   /** You went too early: the side he read, and goes. */
   readDir?: -1 | 1;
+  /** For the 3D picture only: he has just bitten on a step-over, this way (counts up). Nothing in the run reads it. */
+  bite?: { dir: -1 | 1; n: number };
 }
 
 export interface FpBurst {
@@ -364,6 +367,10 @@ export interface FpRunState {
   stick?: FpStick;
   /** Forward m/s you are actually running at (the stick builds and eases it). */
   fwd?: number;
+  /** Your own legs (lib/star/legs.ts): your pace sets your speeds and sprinting drains the stamina bar, as in the run after a pass. Absent = the run's one speed. */
+  legs?: Legs;
+  /** Sprint held (Shift). With legs only. */
+  sprintHeld?: boolean;
   // ── Knock-on only (training Pace) — see "THE KNOCK-ON" below. ──
   knockOn?: boolean;
   /** Your pace, 0-100: how far a good knock carries you on. */
@@ -766,6 +773,16 @@ export function applyStick(s: FpRunState, x: number, y: number): void {
   if (s.fwd === undefined) s.fwd = 0;
 }
 
+/** Run on your own legs (M29): your pace, slower with the ball at your feet, and the stamina bar. */
+export function giveLegs(s: FpRunState, legs: Legs): void {
+  s.legs = legs;
+  s.speed = legs.speeds.run * CARRY_SPEED_K;
+}
+/** With the ball a small push already jogs (the 3D games' walk is skipped): share of the push added. */
+export const LEGS_PUSH_FROM = 0.5;
+/** A key (W A S D), and the fullest push before Sprint opens: a run, short of a sprint. */
+export const TD_KEY_PUSH = 0.8;
+
 /** How fast this push asks you to go (m/s), from your run speed. */
 export function stickSpeed(mag: number, run: number): number {
   const m = clamp(mag, 0, 1);
@@ -780,6 +797,16 @@ export function stickSpeed(mag: number, run: number): number {
 function stickMotion(s: FpRunState, sdt: number): number {
   const st = s.stick!;
   const mag = Math.hypot(st.x, st.y);
+  if (s.legs) {
+    const L = s.legs, m = mag < STICK.dead ? 0 : LEGS_PUSH_FROM + (1 - LEGS_PUSH_FROM) * Math.min(1, mag);
+    // Each man beaten takes a little off your pace (stepDefender), as on the run's own speed.
+    const tired = s.speed / (L.speeds.run * CARRY_SPEED_K), k = m > 0 ? m / mag : 0;
+    stepLegs(L, { x: 0, y: 0 }, { x: st.x * k, y: st.y * k }, !!s.sprintHeld, sdt, { carry: true, bounds: false });
+    s.fwd = L.vel.y * tired;
+    s.x = clamp(s.x + clamp(L.vel.x * tired, -STICK_LAT, STICK_LAT) * sdt, s.minX, s.maxX);
+    s.laneTarget = s.x;
+    return s.fwd;
+  }
   const want = stickSpeed(mag, s.speed);
   const ux = mag > 1e-6 ? st.x / mag : 0, uy = mag > 1e-6 ? st.y / mag : 0;
   const wantFwd = want * uy;
@@ -956,6 +983,7 @@ export function stepRun(s: FpRunState, dt: number): RunPhase {
   let forward: number;
   if (s.stick) {
     forward = stickMotion(s, sdt) * boost;
+    if (s.feint) { forward *= STEP_OVER.slow; stepOverStick(s, sdt); }
   } else {
     // Steer — always slower than a defender's mirror; see the file header.
     s.x += clamp(s.laneTarget - s.x, -STEER_SPEED * sdt, STEER_SPEED * sdt);
@@ -1536,6 +1564,44 @@ export function applyFeint(s: FpRunState, kind: FpFeint["kind"], dir: -1 | 1): b
   s.feint = { kind, dir, t: 0, dur: DUEL.feint[kind].dur };
   if (kind === "shoulder") s.laneTarget = clamp(s.x + dir * 0.3, s.minX, s.maxX);
   return true;
+}
+
+/**
+ * A step-over on the run you steer with the stick (skill moves, Technique 65,
+ * M35). He either bites or he does not: bitten, he and the men beside him are
+ * slow to follow you across and lunge the way you sold them, so the other side
+ * is open; read, you have only lost a step. The same man falls for it half as often each time. False = not now.
+ */
+export const STEP_OVER = { dur: 0.3, range: 11, near: 3.4, mirrorK: 0.35, tellK: 1.1, slow: 0.85 };
+export function applyStepOver(s: FpRunState, technique: number): boolean {
+  if (s.duels || s.knockOn || !s.stick || s.phase !== "running" || s.feint || s.burst) return false;
+  s.dribbling = technique;
+  const d = nearestLiveInActiveRound(s);
+  // Sell the side with less room, so the way out has the most.
+  const dir: -1 | 1 = d && Math.abs(s.x - d.x) > 0.4 ? (s.x > d.x ? -1 : 1) : s.x >= CX ? 1 : -1;
+  s.feint = { kind: "stepover", dir, t: 0, dur: STEP_OVER.dur };
+  return true;
+}
+function stepOverStick(s: FpRunState, sdt: number) {
+  const f = s.feint!;
+  f.t += sdt;
+  if (f.t < f.dur) return;
+  s.feint = null;
+  const d = nearestLiveInActiveRound(s);
+  if (!d || d.phase !== "closing" || d.role === "cover" || s.y - d.y > STEP_OVER.range || s.y - d.y < STEP_OVER.near) { duelEvent(s, d && d.phase !== "waiting" && s.y - d.y < STEP_OVER.near ? "Step-over: too late" : "Step-over: too far out", "info"); return; }
+  const q = clamp((d.mirrorSpeed - 2.0) / 1.6, 0, 1);
+  const p = biteChance("stepover", s.dribbling ?? 65, q) * Math.pow(0.5, d.feints ?? 0);
+  d.feints = (d.feints ?? 0) + 1;
+  if (s.rng() < p) {
+    // He buys it, and the men beside him go with him.
+    for (const o of s.defenders) if (o.round === d.round && (o.phase === "closing" || o.phase === "waiting")) {
+      o.readDir = f.dir;
+      o.bite = { dir: f.dir, n: (o.bite?.n ?? 0) + 1 };
+      o.mirrorSpeed *= STEP_OVER.mirrorK;
+      o.tellT *= STEP_OVER.tellK;
+    }
+    duelEvent(s, "Step-over: he bites!", "good");
+  } else duelEvent(s, "Step-over: he reads it", "bad");
 }
 
 function resolveFeint(s: FpRunState, f: FpFeint) {

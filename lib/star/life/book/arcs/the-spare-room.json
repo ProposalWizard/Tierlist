@@ -2,7 +2,7 @@
  "id": "arc-the-spare-room",
  "title": "The spare room",
  "owner": "lad",
- "summary": "The club asks if their new loan lad, {lad.short}, can have your spare room for the season. He arrives with a holdall and a bag of cereal. His cooking, his driving test, Christmas away from home, and a goodbye in May.",
+ "summary": "The youngest lad at the club turns up on your doorstep with a holdall and the biggest bag of cereal you've ever seen. It's only till he gets sorted. {coach.short} was going to ring you about it.",
  "size": "medium",
  "about": {
   "who": [
@@ -50,31 +50,32 @@
  "vars": {
   "stay": "none",
   "xmas": "none",
-  "test": "none"
+  "test": "none",
+  "key": 0
  },
  "clocks": [],
  "ends": [
   {
    "id": "he-stays-on",
-   "title": "He stays on",
-   "text": "The club signed {lad.short} for good. He's moved into his own flat, ten minutes away, and still comes round on Sundays."
+   "title": "Ten minutes away",
+   "text": "{lad.short}'s got his own flat now. It's ten minutes away. He does his washing at yours."
   },
   {
    "id": "back-home",
-   "title": "Back home",
-   "text": "{lad.short} went back to his club in May. There's a thank-you card on your fridge in handwriting that slopes uphill."
+   "title": "The pan",
+   "text": "The spare room's just a room. There's a note on your fridge. THANKS FOR THE ROOM. SORRY ABOUT THE PAN."
   },
   {
    "id": "the-hotel",
    "title": "The hotel",
-   "text": "{lad.short} spent the season in the club hotel. He played well. He never really knew anyone."
+   "text": "He did the whole season in that hotel. They've named a breakfast after him."
   }
  ],
  "promises": {
   "p-sr-lift": {
    "id": "p-sr-lift",
    "to": "lad",
-   "text": "Drive {lad.short} in until he passes his test",
+   "text": "Sit next to {lad.short} till he passes his test",
    "due": {
     "beat": "sr-4-test"
    },
@@ -86,7 +87,7 @@
    },
    "dueText": "Till his test",
    "kept": {
-    "text": "You said you'd drive him in till he passed, and you did, test day too.",
+    "text": "He's told everybody he passed first time. He's not told them about your wing mirror.",
     "npc": [
      {
       "slot": "lad",
@@ -96,7 +97,7 @@
     ]
    },
    "broken": {
-    "text": "You said you'd drive him in. On the morning of his test, you didn't.",
+    "text": "He's doing the rest of his lessons with {coach.short}. He's told everybody you were busy.",
     "npc": [
      {
       "slot": "lad",
@@ -118,19 +119,19 @@
  "beats": [
   {
    "id": "sr-1-door",
-   "title": "The holdall",
+   "title": "Till he gets sorted",
    "stage": "3d",
-   "hint": "Someone at the door",
+   "hint": "Somebody's leaning on your doorbell",
    "n": 1,
    "event": {
     "id": "arc-sr-1-door",
-    "title": "The holdall",
+    "title": "Till he gets sorted",
     "category": "story",
     "place": "home:door",
     "size": "medium",
     "rarity": "common",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "lad",
     "trigger": {
      "when": [
@@ -138,7 +139,7 @@
      ]
     },
     "setup": [
-     "Pre-season. {coach.name} rang this afternoon: the new loan lad needs a room. Now {lad.name} is on your doorstep with a holdall and a big bag of cereal."
+     "Somebody's leaning on your doorbell. It's {lad.name}, with a holdall and the biggest bag of cereal you've ever seen."
     ],
     "talk": {
      "start": "l1",
@@ -146,24 +147,128 @@
       "l1": {
        "who": "lad",
        "say": [
-        "\"Coach said you might have a room? I'm no bother. I don't really eat. Apart from that.\" He holds up the cereal."
+        "\"Sorry. Did {coach.short} ring you? He said he'd ring.\" He looks past you, down the hall. \"He's not rung, has he.\""
+       ],
+       "replies": [
+        {
+         "id": "what",
+         "label": "\"Ring me about what?\"",
+         "tone": "calm",
+         "goto": "l2"
+        },
+        {
+         "id": "cereal",
+         "label": "\"What's with the cereal?\"",
+         "tone": "confident",
+         "goto": "l4"
+        },
+        {
+         "id": "quiet",
+         "label": "Look at the holdall.",
+         "silent": true,
+         "goto": "l2"
+        }
+       ]
+      },
+      "l2": {
+       "who": "lad",
+       "say": [
+        "\"The room. It's only till I get sorted. I'm no bother, honestly.\" He wipes his feet. He's still outside."
        ],
        "replies": [
         {
          "id": "in",
-         "label": "\"Come in. Kettle's on.\"",
+         "label": "\"Come in, then.\"",
          "tone": "kind",
          "end": "in"
         },
         {
          "id": "rules",
-         "label": "\"One season. House rules. Shoes off.\"",
+         "label": "\"Shoes off.\"",
+         "tone": "calm",
+         "end": "rules"
+        },
+        {
+         "id": "long",
+         "label": "\"How long's sorted?\"",
+         "tone": "confident",
+         "goto": "l3"
+        },
+        {
+         "id": "no",
+         "label": "\"There's a hotel on the bypass.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      },
+      "l3": {
+       "who": "lad",
+       "say": [
+        "\"Oh, not long,\" he says. He thinks about it. \"May.\""
+       ],
+       "replies": [
+        {
+         "id": "in",
+         "label": "\"Go on. Get in.\"",
+         "tone": "kind",
+         "end": "in"
+        },
+        {
+         "id": "rules",
+         "label": "\"Shoes off.\"",
          "tone": "calm",
          "end": "rules"
         },
         {
          "id": "no",
-         "label": "\"Sorry, mate. The club can sort you a hotel.\"",
+         "label": "\"There's a hotel on the bypass.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      },
+      "l4": {
+       "who": "lad",
+       "say": [
+        "\"It was on offer. I don't really eat. Well. Apart from this.\" He gives it a shake. \"It's only till I get sorted. The room.\""
+       ],
+       "replies": [
+        {
+         "id": "in",
+         "label": "\"Come in, then.\"",
+         "tone": "kind",
+         "end": "in"
+        },
+        {
+         "id": "long",
+         "label": "\"How long's sorted?\"",
+         "tone": "confident",
+         "goto": "l3"
+        },
+        {
+         "id": "no",
+         "label": "\"Hang on. What room?\"",
+         "tone": "cold",
+         "goto": "l5"
+        }
+       ]
+      },
+      "l5": {
+       "who": "lad",
+       "say": [
+        "\"Yours. The spare one. Sorry.\" He's stopped shaking it. \"He's really not rung, has he.\""
+       ],
+       "replies": [
+        {
+         "id": "in",
+         "label": "\"Come in. Shoes off.\"",
+         "tone": "kind",
+         "end": "rules"
+        },
+        {
+         "id": "no",
+         "label": "\"There's a hotel on the bypass.\"",
          "tone": "cold",
          "end": "no"
         }
@@ -173,7 +278,7 @@
      "ends": {
       "in": [
        {
-        "text": "He takes his shoes off without being asked. He's asleep on the sofa by nine.",
+        "text": "He's asleep on your sofa by nine with his coat on. He's had three bowls. He's used the measuring jug.",
         "npc": [
          {
           "slot": "lad",
@@ -194,7 +299,7 @@
       ],
       "rules": [
        {
-        "text": "\"Shoes off,\" he repeats, like it's a drill. He shakes your hand on the doorstep.",
+        "text": "He takes them off there and then, and leaves them on the step. It rains all night. In the morning he goes in in yours.",
         "npc": [
          {
           "slot": "lad",
@@ -207,12 +312,12 @@
           "stay": "yours"
          }
         },
-        "cutscene": "cs-handshake"
+        "cutscene": "cs-doorstep"
        }
       ],
       "no": [
        {
-        "text": "He nods, says no worries, and walks back down the path with his cereal. The club puts him in the hotel on the bypass.",
+        "text": "\"No, yeah, course,\" he says. \"I like hotels.\" He goes back down the path. He's left the cereal on the step.",
         "npc": [
          {
           "slot": "lad",
@@ -228,8 +333,8 @@
           "stay": "hotel"
          }
         },
-        "snub": "lad",
-        "cutscene": "cs-drive-past"
+        "cutscene": "cs-drive-past",
+        "snub": "lad"
        }
       ]
      }
@@ -258,9 +363,9 @@
   },
   {
    "id": "sr-2-lift",
-   "title": "No licence",
+   "title": "L-plates",
    "stage": "3d",
-   "hint": "He can't drive",
+   "hint": "There's something stuck to your car",
    "n": 2,
    "after": {
     "beat": "sr-1-door",
@@ -275,13 +380,13 @@
    ],
    "event": {
     "id": "arc-sr-2-lift",
-    "title": "No licence",
+    "title": "L-plates",
     "category": "story",
-    "place": "home:kitchen",
+    "place": "home:driveway",
     "size": "medium",
     "rarity": "follow-up",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "lad",
     "trigger": {
      "when": [
@@ -289,9 +394,7 @@
      ]
     },
     "setup": [
-     "Autumn. You're {season.position}.",
-     "{if arc.stay=='yours'}{lad.short} has made you a lasagne. It's mostly cheese. He mentions, carefully, that he can't drive and the bus takes an hour.{/if}",
-     "{if arc.stay=='hotel'}{lad.short} has been getting the bus from the hotel. He's late twice a week. {coach.short} asks you to have a word.{/if}"
+     "You come out to your car. Somebody's put L-plates on it."
     ],
     "talk": {
      "start": "l1",
@@ -299,20 +402,47 @@
       "l1": {
        "who": "lad",
        "say": [
-        "\"Could you run me in? Only till I pass my test.\""
+        "\"Right. It says you've got to be over twenty-one,\" says {lad.short}. He's reading it off his phone. \"And had your licence three years. Have you had it three years?\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"I'll drive you in till you pass. Every day.\"",
+         "label": "\"Three and a half. Get in.\"",
          "tone": "kind",
          "end": "yes",
          "promise": "p-sr-lift"
         },
         {
-         "id": "bus",
-         "label": "\"Bus is good for you. Character.\"",
+         "id": "pedals",
+         "label": "\"How many pedals has it got?\"",
+         "tone": "confident",
+         "goto": "l2"
+        },
+        {
+         "id": "no",
+         "label": "\"Not in my car.\"",
          "tone": "cold",
+         "end": "bus"
+        }
+       ]
+      },
+      "l2": {
+       "who": "lad",
+       "say": [
+        "\"Er. Two,\" he says. It's got three."
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Go on, then. Get in.\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-sr-lift"
+        },
+        {
+         "id": "no",
+         "label": "Peel them off.",
+         "silent": true,
          "end": "bus"
         }
        ]
@@ -321,7 +451,10 @@
      "ends": {
       "yes": [
        {
-        "text": "He does a little fist pump and then pretends he didn't.",
+        "text": "Forty minutes, all of it in second. You get overtaken by a hearse.",
+        "effects": {
+         "energy": -3
+        },
         "npc": [
          {
           "slot": "lad",
@@ -339,11 +472,15 @@
       ],
       "bus": [
        {
-        "text": "\"Character,\" he says. He leaves at six the next morning in the rain.",
+        "text": "On Thursday the club minibus goes past you with L-plates on. {coach.short}'s in the passenger seat. He's holding on with both hands.",
         "npc": [
          {
           "slot": "lad",
           "bond": -3
+         },
+         {
+          "slot": "coach",
+          "bond": -1
          }
         ],
         "arc": {
@@ -375,14 +512,21 @@
       "slot": "mum",
       "pick": "mum"
      }
+    ],
+    "variants": [
+     {
+      "if": "arc.stay=='hotel'",
+      "place": "compound:car-park",
+      "setupSwap": "After training. {lad.short}'s stood by your car with a pair of L-plates. One of them's already on it."
+     }
     ]
    }
   },
   {
    "id": "sr-3-xmas",
-   "title": "Christmas",
-   "stage": "3d",
-   "hint": "Christmas, away from home",
+   "title": "Sprouts",
+   "stage": "phone",
+   "hint": "Your mum's got a question",
    "n": 3,
    "after": {
     "beat": "sr-1-door",
@@ -397,13 +541,13 @@
    ],
    "event": {
     "id": "arc-sr-3-xmas",
-    "title": "Christmas",
+    "title": "Sprouts",
     "category": "story",
     "place": "home:sofa",
     "size": "medium",
     "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
+    "template": "phone-call",
+    "screen": "telltale",
     "speaker": "mum",
     "trigger": {
      "when": [
@@ -411,16 +555,84 @@
      ]
     },
     "setup": [
-     "Christmas. You've got a game on Boxing Day and so has {lad.short}, so he can't go home. Your mum rings: \"Is that boy on his own on Christmas Day?\""
+     "It's your mum."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "bring",
-      "label": "Take him to your mum's for dinner.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "lad",
+      "pick": "squad",
+      "where": [
+       "age<=20"
+      ],
+      "order": "youngest"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     },
+     {
+      "slot": "mum",
+      "pick": "mum"
+     }
+    ],
+    "talk": {
+     "start": "m1",
+     "nodes": {
+      "m1": {
+       "who": "mum",
+       "say": [
+        "\"Does he eat sprouts?\""
+       ],
+       "replies": [
+        {
+         "id": "who",
+         "label": "\"Does who eat sprouts?\"",
+         "tone": "calm",
+         "goto": "m2"
+        },
+        {
+         "id": "cereal",
+         "label": "\"He eats cereal.\"",
+         "tone": "confident",
+         "goto": "m2"
+        }
+       ]
+      },
+      "m2": {
+       "who": "mum",
+       "say": [
+        "{if arc.stay=='hotel'}\"That lad in the hotel. What's he having, in a hotel?\"{/if}",
+        "{if !arc.stay=='hotel'}\"Well, he can't have cereal. It's Christmas.\"{/if}",
+        "\"He's not going home for it. It's four trains.\" {if mem(mum,'had-lee-for-sunday-dinner')}You can hear her counting. \"Lee had nine.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "bring",
+         "label": "\"What time d'you want us?\"",
+         "tone": "kind",
+         "end": "bring"
+        },
+        {
+         "id": "home",
+         "label": "\"We're having ours here, Mum.\"",
+         "tone": "humble",
+         "end": "home"
+        },
+        {
+         "id": "alone",
+         "label": "\"He's {lad.age}, Mum. He's fine.\"",
+         "tone": "cold",
+         "end": "alone"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "bring": [
        {
-        "text": "She gives him a stocking. He cries into the gravy and says it's the pepper. {if mem(mum,'had-lee-for-sunday-dinner')}\"Another stray,\" says your mum, pleased.{/if}",
+        "text": "She puts him in your chair. You're on the garden one, so all anybody can see is your paper hat. His eyes are running. \"It's the pepper,\" he says. He's eating trifle.",
         "effects": {
          "team": 2
         },
@@ -449,15 +661,10 @@
         },
         "cutscene": "cs-doorstep"
        }
-      ]
-     },
-     {
-      "id": "home",
-      "label": "Cook for the two of you at yours.",
-      "tone": "humble",
-      "outcomes": [
+      ],
+      "home": [
        {
-        "text": "You burn the potatoes. He says they're the best he's had. You watch the film with the boat in it.",
+        "text": "You burn the potatoes. He has cereal. He's got you a present, and it's a pair of socks. They're yours. You'd been looking for them.",
         "npc": [
          {
           "slot": "lad",
@@ -471,15 +678,10 @@
         },
         "cutscene": "cs-sofa-text"
        }
-      ]
-     },
-     {
-      "id": "alone",
-      "label": "He'll be fine. He's a big lad.",
-      "tone": "cold",
-      "outcomes": [
+      ],
+      "alone": [
        {
-        "text": "He spends Christmas Day on a video call with his family, in the spare room, with the door shut.",
+        "text": "Half past three on Christmas Day, your phone goes. It's a photo. {if arc.stay=='hotel'}It's a trifle on a tray.{/if}{if !arc.stay=='hotel'}It's a bowl of cereal in a paper hat.{/if} \"there was a cracker\" \"i did both ends\"",
         "npc": [
          {
           "slot": "lad",
@@ -498,7 +700,45 @@
        }
       ]
      }
+    }
+   }
+  },
+  {
+   "id": "sr-4-test",
+   "title": "It's today",
+   "stage": "3d",
+   "hint": "He's got a shirt on",
+   "after": {
+    "beat": "sr-2-lift",
+    "weeks": [
+     2,
+     8
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:january || phase:run-in",
+    "arc.test=='lifts'"
+   ],
+   "event": {
+    "id": "arc-sr-4-test",
+    "title": "It's today",
+    "category": "story",
+    "place": "driving",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "lad",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Twenty to eight in the morning. {lad.short}'s stood next to your car in a shirt."
     ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -517,54 +757,64 @@
       "slot": "mum",
       "pick": "mum"
      }
-    ]
-   }
-  },
-  {
-   "id": "sr-4-test",
-   "title": "The test",
-   "stage": "3d",
-   "hint": "His driving test",
-   "after": {
-    "beat": "sr-2-lift",
-    "weeks": [
-     2,
-     8
-    ]
-   },
-   "requires": [
-    "thisSeason",
-    "phase:january || phase:run-in",
-    "arc.test=='lifts'"
-   ],
-   "event": {
-    "id": "arc-sr-4-test",
-    "title": "The test",
-    "category": "story",
-    "place": "driving",
-    "size": "medium",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "lad",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "His driving test is at eight this morning, across town. Training is at ten."
     ],
-    "choices": [
-     {
-      "id": "drive",
-      "label": "Drive him there and wait in the car park.",
-      "tone": "kind",
-      "outcomes": [
+    "talk": {
+     "start": "l1",
+     "nodes": {
+      "l1": {
+       "who": "lad",
+       "say": [
+        "\"It's today,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "what",
+         "label": "\"What's today?\"",
+         "tone": "calm",
+         "goto": "l2"
+        },
+        {
+         "id": "in",
+         "label": "\"Get in. You're driving.\"",
+         "tone": "kind",
+         "end": "drive"
+        },
+        {
+         "id": "shirt",
+         "label": "\"Why've you got a shirt on?\"",
+         "tone": "confident",
+         "goto": "l2"
+        }
+       ]
+      },
+      "l2": {
+       "who": "lad",
+       "say": [
+        "\"My test.\" He's gone the same colour as the shirt. \"You said till my test.\""
+       ],
+       "replies": [
+        {
+         "id": "in",
+         "label": "\"Get in. You're driving.\"",
+         "tone": "kind",
+         "end": "drive"
+        },
+        {
+         "id": "bus",
+         "label": "\"I can't do today. Get the bus.\"",
+         "tone": "cold",
+         "end": "bus"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "drive": [
        {
-        "text": "He passes. Two minors. He drives you to training in your car, at nine miles an hour.",
+        "text": "He comes out holding a bit of paper like it's wet. Then he drives you in, at nine miles an hour, waving at everybody. You've missed the warm-up.",
         "effects": {
-         "energy": -5
+         "energy": -3,
+         "boss": -2
         },
         "npc": [
          {
@@ -587,19 +837,15 @@
         },
         "cutscene": "cs-car-park"
        }
-      ]
-     },
-     {
-      "id": "bus",
-      "label": "You've got a lie-in. He can get the bus.",
-      "tone": "cold",
-      "outcomes": [
+      ],
+      "bus": [
        {
-        "text": "He gets the bus. He misses the test by four minutes. He doesn't say anything at training.",
+        "text": "He goes on the bus. You can't do a driving test on a bus. They're quite strict about it.",
         "npc": [
          {
           "slot": "lad",
-          "bond": -6
+          "bond": -8,
+          "respect": -6
          }
         ],
         "arc": {
@@ -609,37 +855,25 @@
         },
         "promiseBroken": [
          "p-sr-lift"
+        ],
+        "remember": [
+         {
+          "slot": "lad",
+          "tag": "left-me-on-test-day",
+          "strength": 3
+         }
         ]
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "lad",
-      "pick": "squad",
-      "where": [
-       "age<=20"
-      ],
-      "order": "youngest"
-     },
-     {
-      "slot": "coach",
-      "pick": "coach"
-     },
-     {
-      "slot": "mum",
-      "pick": "mum"
-     }
-    ]
+    }
    }
   },
   {
    "id": "sr-5-runin",
-   "title": "The run-in",
+   "title": "Two hundred and six",
    "stage": "3d",
-   "hint": "Eight to go",
+   "hint": "There's a noise coming through your ceiling",
    "n": 4,
    "after": {
     "beat": "sr-1-door",
@@ -651,17 +885,18 @@
    "requires": [
     "thisSeason",
     "phase:run-in",
-    "!phase:last-day"
+    "!phase:last-day",
+    "arc.stay=='yours'"
    ],
    "event": {
     "id": "arc-sr-5-runin",
-    "title": "The run-in",
+    "title": "Two hundred and six",
     "category": "story",
     "place": "home:kitchen",
     "size": "medium",
     "rarity": "follow-up",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "lad",
     "trigger": {
      "when": [
@@ -669,10 +904,7 @@
      ]
     },
     "setup": [
-     "{season.gamesLeft} to go. You're {season.position}.",
-     "{if topOfLeague}{lad.short} is in a title race and can't sleep. You hear him doing keep-ups in the spare room at midnight.{/if}",
-     "{if inDropZone}{lad.short} cried in the car after Saturday. He says he's let the club down. It isn't even his club.{/if}",
-     "{if !topOfLeague && !inDropZone}{lad.short} wants to know if his club will take him back. He's asking you.{/if}"
+     "Midnight. There's a noise coming through your kitchen ceiling. Thud, thud, thud."
     ],
     "talk": {
      "start": "l1",
@@ -680,67 +912,124 @@
       "l1": {
        "who": "lad",
        "say": [
-        "\"What do I do?\""
+        "\"Two hundred and four. Two hundred and five. Two hundred and.\" The ball goes under the bed. {lad.short} looks at it. Then he looks at you.",
+        "{if topOfLeague}\"Are we gonna win it?\" he says. \"Don't say. Don't say it.\"{/if}",
+        "{if inDropZone}\"Have you ever been relegated?\" he says. \"Is it, like, straight away?\"{/if}"
        ],
        "replies": [
         {
-         "id": "steady",
-         "label": "\"Sleep. Eat. Turn up. That's all it is.\"",
-         "tone": "calm",
-         "end": "steady"
+         "id": "why",
+         "label": "\"Why aren't you asleep?\"",
+         "tone": "kind",
+         "goto": "l2"
         },
         {
-         "id": "ask",
-         "label": "\"Ask the coach if they'll keep you here.\"",
-         "tone": "brave",
-         "end": "ask"
+         "id": "bed",
+         "label": "\"Go to bed.\"",
+         "tone": "calm",
+         "end": "bed"
+        },
+        {
+         "id": "ball",
+         "label": "Take the ball off him.",
+         "tone": "cold",
+         "end": "ball"
+        }
+       ]
+      },
+      "l2": {
+       "who": "lad",
+       "say": [
+        "He gets his phone out. It's a photo off his mum. It's his bedroom at home, with a running machine where the bed was. \"It folds up, to be fair,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "key",
+         "label": "\"Have you still not got a key?\"",
+         "tone": "kind",
+         "end": "key"
+        },
+        {
+         "id": "folds",
+         "label": "\"Do they? Fold up?\"",
+         "tone": "humble",
+         "end": "bed"
+        },
+        {
+         "id": "sleep",
+         "label": "\"You could sleep on it.\"",
+         "tone": "confident",
+         "end": "joke"
         }
        ]
       }
      },
      "ends": {
-      "steady": [
+      "key": [
        {
-        "text": "He writes SLEEP EAT TURN UP on a sticky note and puts it on the fridge.",
-        "effects": {
-         "team": 2
-        },
+        "text": "He's been ringing the bell since he moved in. You leave a key on the cereal. On Wednesday the doorbell goes, and he's stood there with the key in his hand. \"Habit,\" he says.",
         "npc": [
          {
           "slot": "lad",
-          "bond": 4,
-          "respect": 4
+          "bond": 8,
+          "respect": 2
          }
         ],
         "remember": [
          {
           "slot": "lad",
-          "tag": "told-me-sleep-eat-turn-up",
-          "strength": 2
-         }
-        ]
-       }
-      ],
-      "ask": [
-       {
-        "text": "He asks {coach.short} at training. {coach.short} says he'll speak to the gaffer.",
-        "npc": [
-         {
-          "slot": "lad",
-          "bond": 4
-         },
-         {
-          "slot": "coach",
-          "bond": 2,
-          "respect": 2
+          "tag": "gave-me-a-key",
+          "strength": 3
          }
         ],
         "arc": {
          "set": {
-          "stay": "asked"
+          "key": 1
          }
+        }
+       }
+      ],
+      "joke": [
+       {
+        "text": "He laughs. He's still laughing when you get to the bottom of the stairs. Then he isn't, and it starts again. Thud, thud, thud.",
+        "effects": {
+         "energy": -2
         },
-        "cutscene": "cs-car-park"
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 2
+         }
+        ]
+       }
+      ],
+      "bed": [
+       {
+        "text": "It goes quiet. Then it starts again, a lot softer. He's doing it in his socks.",
+        "effects": {
+         "energy": -2
+        },
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 2,
+          "respect": 2
+         }
+        ]
+       }
+      ],
+      "ball": [
+       {
+        "text": "You take it downstairs. In the morning there's an orange missing. There's another one missing the day after, and a mark on his ceiling.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": -2
+         }
+        ],
+        "effects": {
+         "energy": 1
+        }
        }
       ]
      }
@@ -769,9 +1058,9 @@
   },
   {
    "id": "sr-6-may",
-   "title": "The holdall again",
+   "title": "That's me, then",
    "stage": "3d",
-   "hint": "He's packing",
+   "hint": "There's a bag in your hall",
    "n": 5,
    "after": {
     "beat": "sr-1-door",
@@ -782,13 +1071,13 @@
    },
    "event": {
     "id": "arc-sr-6-may",
-    "title": "The holdall again",
+    "title": "That's me, then",
     "category": "story",
     "place": "home:door",
     "size": "medium",
     "rarity": "follow-up",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "lad",
     "trigger": {
      "when": [
@@ -796,46 +1085,121 @@
      ]
     },
     "setup": [
-     "The season's done. You finished {season.position}. {lad.short}'s holdall is in the hall."
+     "{lad.short}'s holdall's been in your hall since breakfast. It's gone five."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "hug",
-      "label": "Give him a hug at the door.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "lad",
+      "pick": "squad",
+      "where": [
+       "age<=20"
+      ],
+      "order": "youngest"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     },
+     {
+      "slot": "mum",
+      "pick": "mum"
+     }
+    ],
+    "variants": [
+     {
+      "if": "arc.stay=='hotel'",
+      "place": "town:street",
+      "setupSwap": "You're at the lights by the hotel on the bypass. {lad.short}'s coming out with his holdall. The woman off the front desk has come out with him. She's doing his collar, and she's crying."
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.stay=='hotel'",
+      "then": "h1",
+      "else": "l1"
+     },
+     "nodes": {
+      "l1": {
+       "who": "lad",
+       "say": [
+        "\"Right. That's me, then,\" he says. He doesn't pick it up."
+       ],
+       "replies": [
+        {
+         "id": "where",
+         "label": "\"Where are you going?\"",
+         "tone": "kind",
+         "goto": "l2"
+        },
+        {
+         "id": "bag",
+         "label": "Carry it to the car for him.",
+         "tone": "calm",
+         "end": "go"
+        },
+        {
+         "id": "cereal",
+         "label": "\"You've left your cereal.\"",
+         "tone": "confident",
+         "goto": "l2"
+        }
+       ]
+      },
+      "l2": {
+       "who": "lad",
+       "say": [
+        "\"Oh, just home. It's only four trains.\" He's looking at the stairs."
+       ],
+       "replies": [
+        {
+         "id": "stay",
+         "label": "\"Go on. Put it back upstairs.\"",
+         "tone": "kind",
+         "end": "stay"
+        },
+        {
+         "id": "ticket",
+         "label": "\"Have you got your ticket?\"",
+         "tone": "calm",
+         "end": "go"
+        }
+       ]
+      },
+      "h1": {
+       "who": "lad",
+       "say": [
+        "\"Oh, this is him,\" he tells her. \"I nearly lived with him.\""
+       ],
+       "replies": [
+        {
+         "id": "lift",
+         "label": "\"D'you want dropping at the station?\"",
+         "tone": "kind",
+         "end": "hlift"
+        },
+        {
+         "id": "wave",
+         "label": "\"Right. Well. All the best.\"",
+         "tone": "calm",
+         "end": "hwave"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "stay": [
        {
-        "if": "arc.stay=='hotel'",
-        "text": "Hotel to the end. He comes round anyway, to say thanks for the word you put in once. It's a short visit.",
+        "text": "He's up the stairs before you've finished saying it. At about ten it starts again. Thud, thud, thud.",
         "effects": {
-         "team": 1
+         "energy": -3,
+         "team": 3
         },
         "npc": [
          {
           "slot": "lad",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "end": "the-hotel",
-         "next": "sr-7-text",
-         "afterWeeks": [
-          5,
-          8
-         ]
-        },
-        "cutscene": "cs-doorstep"
-       },
-       {
-        "if": "arc.stay=='asked' && lad.bond>=40 || lad.bond>=70",
-        "text": "The club has signed him. He's taking a flat ten minutes away. He leaves the cereal.",
-        "effects": {
-         "team": 4
-        },
-        "npc": [
-         {
-          "slot": "lad",
-          "bond": 6,
+          "bond": 8,
           "respect": 4
          },
          {
@@ -851,25 +1215,29 @@
          }
         ],
         "arc": {
-         "end": "he-stays-on",
          "next": "sr-7-text",
          "afterWeeks": [
           5,
           8
-         ]
+         ],
+         "end": "he-stays-on"
         },
-        "book": "the-loan-lads-room",
-        "cutscene": "cs-handshake"
-       },
+        "cutscene": "cs-doorstep",
+        "book": "the-loan-lads-room"
+       }
+      ],
+      "go": [
        {
-        "text": "He goes back to his club. A card on the fridge in uphill handwriting: THANKS FOR THE ROOM. SLEEP EAT TURN UP.",
+        "if": "arc.key>=1",
+        "text": "He's got as far as the gate when he comes back. He's still got your key. He holds it up. You don't take it. He nods a lot, and goes.",
         "effects": {
          "team": 2
         },
         "npc": [
          {
           "slot": "lad",
-          "bond": 6
+          "bond": 6,
+          "respect": 4
          }
         ],
         "remember": [
@@ -880,118 +1248,95 @@
          }
         ],
         "arc": {
-         "end": "back-home",
          "next": "sr-7-text",
          "afterWeeks": [
           5,
           8
-         ]
+         ],
+         "end": "he-stays-on"
         },
-        "book": "the-card-on-the-fridge",
-        "cutscene": "cs-park-walk"
-       }
-      ]
-     },
-     {
-      "id": "bag",
-      "label": "Carry his bag to the taxi and keep it short.",
-      "tone": "calm",
-      "outcomes": [
+        "cutscene": "cs-handshake",
+        "book": "the-loan-lads-room"
+       },
        {
-        "if": "arc.stay=='hotel'",
-        "text": "He was never in the spare room, but you carry his bag from the hotel anyway. He doesn't know what to say.",
+        "text": "It's very quiet after that. There's a note on the fridge. THANKS FOR THE ROOM. SORRY ABOUT THE PAN. You can't find the pan.",
         "effects": {
          "team": 1
         },
         "npc": [
          {
           "slot": "lad",
-          "bond": 3
+          "bond": 4
          }
         ],
-        "arc": {
-         "end": "the-hotel",
-         "next": "sr-7-text",
-         "afterWeeks": [
-          5,
-          8
-         ]
-        },
-        "cutscene": "cs-car-park"
-       },
-       {
-        "if": "arc.stay=='asked' && lad.bond>=40 || lad.bond>=70",
-        "text": "The taxi only takes him ten minutes down the road. The club signed him.",
-        "effects": {
-         "team": 3
-        },
-        "npc": [
+        "remember": [
          {
           "slot": "lad",
-          "bond": 4,
-          "respect": 2
+          "tag": "gave-me-the-spare-room",
+          "strength": 3
          }
         ],
         "arc": {
-         "end": "he-stays-on",
          "next": "sr-7-text",
          "afterWeeks": [
           5,
           8
-         ]
+         ],
+         "end": "back-home"
         },
-        "cutscene": "cs-drive-past"
-       },
-       {
-        "text": "The taxi goes. The spare room is very tidy. Too tidy.",
-        "effects": {
-         "team": 1
-        },
-        "npc": [
-         {
-          "slot": "lad",
-          "bond": 3
-         }
-        ],
-        "arc": {
-         "end": "back-home",
-         "next": "sr-7-text",
-         "afterWeeks": [
-          5,
-          8
-         ]
-        },
-        "cutscene": "cs-drive-past"
+        "cutscene": "cs-drive-past",
+        "book": "the-card-on-the-fridge"
        }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "lad",
-      "pick": "squad",
-      "where": [
-       "age<=20"
       ],
-      "order": "youngest"
-     },
-     {
-      "slot": "coach",
-      "pick": "coach"
-     },
-     {
-      "slot": "mum",
-      "pick": "mum"
+      "hlift": [
+       {
+        "text": "She's done him sandwiches. He puts them on your dashboard. He tells you about everybody who works there, and you get to the station before he's got past the night porter.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 5
+         }
+        ],
+        "arc": {
+         "next": "sr-7-text",
+         "afterWeeks": [
+          5,
+          8
+         ],
+         "end": "the-hotel"
+        },
+        "cutscene": "cs-drive-call"
+       }
+      ],
+      "hwave": [
+       {
+        "text": "The lights change. She's still waving when you look in the mirror. It's not at you.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": -1
+         }
+        ],
+        "arc": {
+         "next": "sr-7-text",
+         "afterWeeks": [
+          5,
+          8
+         ],
+         "end": "the-hotel"
+        },
+        "cutscene": "cs-drive-past"
+       }
+      ]
      }
-    ]
+    }
    }
   },
   {
    "id": "sr-7-text",
-   "title": "A season on",
+   "title": "You in",
    "stage": "phone",
-   "hint": "A text from the lad",
+   "hint": "Your phone goes twice",
    "n": 6,
    "after": {
     "beat": "sr-6-may",
@@ -1002,13 +1347,13 @@
    },
    "event": {
     "id": "arc-sr-7-text",
-    "title": "A season on",
+    "title": "You in",
     "category": "story",
     "place": "home:sofa",
     "size": "small",
     "rarity": "follow-up",
     "template": "text-thread",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "lad",
     "trigger": {
      "when": [
@@ -1016,42 +1361,9 @@
      ]
     },
     "setup": [
-     "A new season. {lad.short}: {if ended(arc-the-spare-room:he-stays-on)}\"Sunday dinner at mine? I can do lasagne. Mostly cheese.\"{/if}{if !ended(arc-the-spare-room:he-stays-on)}\"Scored Saturday. Thought of the sticky note.\"{/if}"
+     "Your phone goes. Then it goes again."
     ],
-    "choices": [
-     {
-      "id": "reply",
-      "label": "\"Proud of you, kid.\"",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "text": "He sends back eleven exclamation marks.",
-        "npc": [
-         {
-          "slot": "lad",
-          "bond": 3
-         }
-        ]
-       }
-      ]
-     },
-     {
-      "id": "thumb",
-      "label": "Send a thumbs-up.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "text": "He sends a thumbs-up back. Then a cereal box.",
-        "npc": [
-         {
-          "slot": "lad",
-          "bond": 1
-         }
-        ]
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -1070,7 +1382,101 @@
       "slot": "mum",
       "pick": "mum"
      }
-    ]
+    ],
+    "talk": {
+     "start": "x1",
+     "nodes": {
+      "x1": {
+       "who": "lad",
+       "say": [
+        "{if ended(arc-the-spare-room:he-stays-on)}\"you in\" \"ive done a lasagne\" \"its mostly cheese\"{/if}",
+        "{if ended(arc-the-spare-room:back-home)}\"found your pan\" \"it was in my bag\" \"its not great\"{/if}",
+        "{if ended(arc-the-spare-room:the-hotel)}\"its {lad.short}\" \"from the hotel\" \"is your spare room still spare\" \"its for a mate\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "ten",
+         "label": "\"Ten minutes\"",
+         "tone": "kind",
+         "end": "round",
+         "requires": [
+          "ended(arc-the-spare-room:he-stays-on)"
+         ]
+        },
+        {
+         "id": "keep",
+         "label": "\"Keep the pan\"",
+         "tone": "kind",
+         "end": "pan",
+         "requires": [
+          "ended(arc-the-spare-room:back-home)"
+         ]
+        },
+        {
+         "id": "free",
+         "label": "\"Its free\"",
+         "tone": "kind",
+         "end": "free",
+         "requires": [
+          "ended(arc-the-spare-room:the-hotel)"
+         ]
+        },
+        {
+         "id": "thumb",
+         "label": "Send a thumbs up.",
+         "silent": true,
+         "end": "thumb"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "round": [
+       {
+        "text": "It's all cheese. He's got four chairs now. None of them match. One of them's yours.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 4
+         }
+        ]
+       }
+      ],
+      "pan": [
+       {
+        "text": "\"really\" \"cheers\" \"its got a hole in it\"",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 3
+         }
+        ]
+       }
+      ],
+      "free": [
+       {
+        "text": "\"nice one\" \"ill tell him\" Nobody ever comes.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 3
+         }
+        ]
+       }
+      ],
+      "thumb": [
+       {
+        "text": "He sends one back. Then he sends a photo of a bowl of cereal.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 1
+         }
+        ]
+       }
+      ]
+     }
+    }
    }
   }
  ]

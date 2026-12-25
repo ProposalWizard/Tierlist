@@ -69,6 +69,7 @@ export default function PowerShotContact({ power, onStrike }: Props) {
 
   return (
     <div
+      data-contact-screen
       className="absolute inset-0 z-30 flex flex-col items-center justify-center overflow-hidden"
       style={{ background: "linear-gradient(to bottom, #1f2937 0%, #0f172a 100%)", touchAction: "none" }}
       onPointerDown={handleTap}

@@ -1,8 +1,8 @@
 {
  "id": "arc-released",
- "title": "Released",
+ "title": "She brought a pen",
  "owner": "lad",
- "summary": "An eighteen-year-old has just been told he's being released. You find him in the boot room. What you say to him matters more than you think, and years later you find out how much.",
+ "summary": "The youngest lad's sat on the boot room floor. They've let him go. He's all right, he says. He's only waiting. His mum's out in the car park in her good coat, and she thinks he's in there signing.",
  "size": "small",
  "about": {
   "who": [
@@ -70,13 +70,13 @@
  "ends": [
   {
    "id": "he-found-his-way",
-   "title": "He found his way",
-   "text": "You told a released kid the truth and gave him your number. He made a life out of it."
+   "title": "Under-nines",
+   "text": "He does Saturdays at ten, on the field behind the baths. They lose. He sends you the score, and he's always very happy with it."
   },
   {
    "id": "one-more-kid",
    "title": "One more kid",
-   "text": "You walked past him in the boot room. He was one of hundreds that year, and he knows it."
+   "text": "There's somebody sat on the boot room floor most years. You keep your trainers in the car now."
   }
  ],
  "promises": {},
@@ -105,7 +105,7 @@
      ]
     },
     "setup": [
-     "You go into the boot room for your trainers. {lad.name} is sitting on the floor under the pegs with his boots in his lap. He's been told this morning he isn't getting a contract."
+     "You only went in for your trainers. {lad.short}'s on the boot room floor with his boots on his knee. He was in with the gaffer at ten. It's gone twelve."
     ],
     "talk": {
      "start": "b1",
@@ -113,66 +113,69 @@
       "b1": {
        "who": "lad",
        "say": [
-        "He wipes his face quickly. \"Sorry. I'll go. I just didn't want to go out there yet.\""
+        "\"Sorry. Do you want to get past? I'm going in a minute. It was fine. It was a no, but it was fine.\" He's doing one stud over and over with his thumb. \"My mum's in the car park,\" he says. \"She thinks I'm signing.\""
        ],
        "replies": [
         {
          "id": "sit",
-         "label": "Sit down on the floor next to him.",
-         "tone": "kind",
+         "label": "Sit down on the floor.",
+         "silent": true,
          "goto": "b2"
         },
         {
-         "id": "truth",
-         "label": "\"It happens to most of us. It nearly happened to me.\"",
+         "id": "told",
+         "label": "\"What did you tell her?\"",
+         "tone": "calm",
+         "goto": "b2"
+        },
+        {
+         "id": "me",
+         "label": "\"They nearly let me go, once.\"",
          "tone": "honest",
          "goto": "b2"
         },
         {
          "id": "go",
-         "label": "Get your trainers and go.",
+         "label": "\"Can you pass us my trainers?\"",
          "tone": "cold",
          "end": "walked"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "goto": "b2"
         }
        ]
       },
       "b2": {
        "who": "lad",
        "say": [
-        "\"I've been here since I was nine. I don't know how to do anything else.\""
+        "\"I said I'd be ten minutes. She's got her good coat on.\" He stops. \"She's brought a pen,\" he says. \"In case they've not got one.\""
        ],
        "replies": [
         {
-         "id": "number",
-         "label": "\"Here's my number. Ring me when you get a trial.\"",
+         "id": "walk",
+         "label": "\"Come on. I'll walk out with you.\"",
          "tone": "kind",
-         "end": "number"
+         "end": "walk"
         },
         {
-         "id": "other",
-         "label": "\"Then learn. There's more to football than this club.\"",
+         "id": "ring",
+         "label": "\"Ring her. Do it from here.\"",
          "tone": "honest",
-         "end": "straight"
+         "end": "ring"
         },
         {
-         "id": "dream",
-         "label": "\"You'll be back here one day, in another shirt.\"",
-         "tone": "confident",
-         "end": "hope"
+         "id": "lie",
+         "label": "\"Say they've put it back a week.\"",
+         "tone": "lie",
+         "end": "lie"
         }
        ]
       }
      },
      "ends": {
-      "number": [
+      "walk": [
        {
-        "text": "He puts your number in his phone with his hands shaking. He doesn't ring for a month, then he rings twice in one night.",
+        "text": "It's a long car park. She gets out when she sees the two of you, and she's got the pen in her hand. You say hello, and then you look at a hedge. The gaffer's started his meeting without you.",
+        "effects": {
+         "boss": -3
+        },
         "npc": [
          {
           "slot": "lad",
@@ -183,44 +186,44 @@
         "remember": [
          {
           "slot": "lad",
-          "tag": "gave-me-his-number-when-i-was-released",
+          "tag": "walked-me-out-to-my-mum",
           "strength": 3
          }
         ],
         "arc": {
          "set": {
-          "path": "kind"
+          "path": "walk"
          }
         }
        }
       ],
-      "straight": [
+      "ring": [
        {
-        "text": "He nods for a long time. \"Nobody's said that. They all said I'll be fine.\"",
+        "text": "He puts it on speaker by mistake. \"Have you done it?\" she says. \"Did they want the pen?\" You go and stand in the corridor. You've still not got your trainers.",
         "npc": [
          {
           "slot": "lad",
-          "bond": 8,
+          "bond": 10,
           "respect": 8
          }
         ],
         "remember": [
          {
           "slot": "lad",
-          "tag": "told-me-straight-when-i-was-released",
+          "tag": "made-me-ring-my-mum",
           "strength": 3
          }
         ],
         "arc": {
          "set": {
-          "path": "kind"
+          "path": "ring"
          }
         }
        }
       ],
-      "hope": [
+      "lie": [
        {
-        "text": "He laughs, which is something. He leaves with his boots over his shoulder.",
+        "text": "He tells her they've put it back a week. You can see the car from the canteen. She's doing his collar.",
         "npc": [
          {
           "slot": "lad",
@@ -231,20 +234,20 @@
         "remember": [
          {
           "slot": "lad",
-          "tag": "said-id-be-back",
+          "tag": "told-me-to-say-next-week",
           "strength": 2
          }
         ],
         "arc": {
          "set": {
-          "path": "hope"
+          "path": "lie"
          }
         }
        }
       ],
       "walked": [
        {
-        "text": "When you come back past, the boot room is empty and his boots are in the bin.",
+        "text": "He passes them up to you. He's tied the laces together so you don't lose one. When you drive out she's still sat there with her window down. She waves at you.",
         "npc": [
          {
           "slot": "lad",
@@ -280,11 +283,11 @@
      }
     ]
    },
-   "hint": "Someone's in the boot room"
+   "hint": "There's somebody in the boot room"
   },
   {
    "id": "rel-1d-deep",
-   "title": "The clearout",
+   "title": "A carrier bag",
    "stage": "3d",
    "after": {
     "beat": "rel-1-bootroom",
@@ -295,7 +298,7 @@
    },
    "event": {
     "id": "arc-rel-1d-deep",
-    "title": "The clearout",
+    "title": "A carrier bag",
     "category": "teammates",
     "place": "club:boot-room",
     "size": "small",
@@ -309,7 +312,8 @@
      ]
     },
     "setup": [
-     "A week later. {lad.name} is back for his boots and the rest of his things, with his mum waiting in the car. He's very calm and it doesn't look right on him."
+     "{if !sameClub}You've left as well, so you're in for your boots. {/if}{lad.short}'s come back for his things. He's not got much. It's all gone in one carrier bag. His mum's out in the car with the engine on.",
+     "{if arc.path=='lie'}\"She knows now,\" he says. \"She rang them up. To ask what time.\"{/if}{if arc.path=='walked'}His boots went in the bin the day he left. He has a look in the bin. They've emptied it.{/if}"
     ],
     "talk": {
      "start": "a",
@@ -317,19 +321,29 @@
       "a": {
        "who": "lad",
        "say": [
-        "\"Coach says there's a trial at a club in the sixth tier. Don't know if I can be bothered.\""
+        "\"There's a trial. It's only the sixth tier. It's a Tuesday night. I probably won't bother.\" He's not going anywhere.",
+        "{if arc.path=='walked'}He's looking at your boots. \"What size are you?\" he says.{/if}{if !arc.path=='walked'}\"What do you wear?\" he says. \"To a trial. Do you wear a tie?\"{/if}"
        ],
        "replies": [
         {
          "id": "go",
-         "label": "\"Go. I'll ring their manager for you.\"",
+         "label": "\"I know their manager. I'll ring him.\"",
          "tone": "brave",
          "end": "go"
         },
         {
-         "id": "think",
-         "label": "\"Have a month off. Then decide.\"",
+         "id": "boots",
+         "label": "\"Nines. Go on, take them.\"",
          "tone": "kind",
+         "end": "boots",
+         "requires": [
+          "arc.path=='walked'"
+         ]
+        },
+        {
+         "id": "think",
+         "label": "\"Have a month off first.\"",
+         "tone": "calm",
          "end": "think"
         },
         {
@@ -344,11 +358,12 @@
      "ends": {
       "go": [
        {
-        "text": "You ring a man you played against once. The lad gets his trial.",
+        "text": "You do know him. You went through the back of him once, when you were about twenty. He remembers it as well. You have to say sorry before he'll talk about the lad.",
         "npc": [
          {
           "slot": "lad",
-          "bond": 8
+          "bond": 8,
+          "respect": 4
          }
         ],
         "remember": [
@@ -362,13 +377,36 @@
          "set": {
           "deep": "go"
          }
-        },
-        "cutscene": "cs-kit-room"
+        }
+       }
+      ],
+      "boots": [
+       {
+        "text": "They're your good ones. He tries them on there and then, on the lino. His toes are right at the end. \"They're perfect,\" he says. You're in your old ones by the afternoon.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 16,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "lad",
+          "tag": "gave-me-his-boots",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "boots"
+         }
+        }
        }
       ],
       "think": [
        {
-        "text": "He nods. His mum waves from the car.",
+        "text": "\"Yeah. That's what I thought.\" He puts the bag in his other hand. \"I've never had a month off,\" he says. \"What do you do?\"",
         "npc": [
          {
           "slot": "lad",
@@ -379,16 +417,16 @@
          "set": {
           "deep": "think"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "hard": [
        {
-        "text": "He takes the bag and doesn't look back.",
+        "text": "\"No. Yeah.\" He picks the bag up. One of the handles goes, and it's all over the floor. It's mostly socks.",
         "npc": [
          {
           "slot": "lad",
+          "bond": -2,
           "grudge": 3
          }
         ],
@@ -396,8 +434,7 @@
          "set": {
           "deep": "hard"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ]
      }
@@ -415,23 +452,23 @@
      }
     ]
    },
-   "hint": "The released lad has come back for his things"
+   "hint": "The young lad's come back for his things"
   },
   {
    "id": "rel-2-years",
-   "title": "A message",
+   "title": "What was it you said?",
    "stage": "phone",
    "after": {
     "beat": "rel-1-bootroom",
     "seasons": [
-     2,
-     5
+     1,
+     2
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-rel-2-years",
-    "title": "A message",
+    "title": "What was it you said?",
     "category": "teammates",
     "place": "home",
     "size": "small",
@@ -445,21 +482,21 @@
      ]
     },
     "setup": [
-     "A long message from a name you half remember.",
-     "{if !arc.path=='walked'}\"It's me from the boot room. I'm a physio now, at a club two leagues down. I tell every lad who gets released what you told me. Thought you should know.\"{/if}",
-     "{if arc.path=='walked'}\"You won't remember me. Boot room, the day I got released. I'm a coach now. I make a point of sitting down with the ones who get let go.\"{/if}",
-     "{if arc.deep=='go'}The call you made for him is the first thing he says.{/if}",
-     "{if arc.deep=='hard'}He brings up the day he collected his boots.{/if}"
+     "\"hiya its {lad.short} from the boot room\"",
+     "\"ive got an under 9s team saturdays. one of them is rubbish and ive got to tell him\"",
+     "\"what was it you said to me\"",
+     "{if arc.deep=='go'}\"ps that manager made me run till i was sick. i got in\"{/if}{if arc.deep=='boots'}\"ps ive still got your boots. they fit now\"{/if}",
+     "{if arc.deep=='hard'}\"ps i didnt bother in the end. you were right\"{/if}{if arc.deep=='think'}\"ps im still on my month off\"{/if}"
     ],
     "choices": [
      {
-      "id": "reply",
-      "label": "Write back properly.",
-      "tone": "kind",
+      "id": "nothing",
+      "label": "\"i didnt say anything\"",
+      "tone": "honest",
       "outcomes": [
        {
-        "if": "!arc.path=='walked'",
-        "text": "He replies with a photo of his lads. You recognise the look on one of their faces.",
+        "if": "arc.path=='walk'",
+        "text": "\"no you did\" Then a bit later \"hang on\" Then \"you just walked across the car park with me and looked at a hedge\" \"right\" \"ill do that\"",
         "npc": [
          {
           "slot": "lad",
@@ -479,7 +516,110 @@
         }
        },
        {
-        "text": "You write back that you're sorry. He says it's fine, and tells you about his under-18s.",
+        "if": "arc.path=='ring'",
+        "text": "\"no you did\" Then a bit later \"hang on\" Then \"you just made me ring my mum\" \"right\" \"ill ring his mum\"",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "lad",
+          "tag": "wrote-back-years-later",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "he-found-his-way"
+        }
+       },
+       {
+        "if": "arc.path=='lie'",
+        "text": "\"no you did\" Then a bit later \"hang on\" Then \"you told me to lie to my mum\" \"ok im not doing that\"",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 3,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "lad",
+          "tag": "wrote-back-years-later",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "he-found-his-way"
+        }
+       },
+       {
+        "if": "arc.deep=='boots'",
+        "text": "\"no you did\" Then a bit later \"you said nines\" \"right\" \"hes a two. ill see what ive got\"",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "lad",
+          "tag": "wrote-back-years-later",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "he-found-his-way"
+        }
+       },
+       {
+        "text": "\"no you did\" Then a bit later \"you asked me for your trainers\" That's all you get.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 1
+         }
+        ],
+        "arc": {
+         "end": "one-more-kid"
+        }
+       }
+      ]
+     },
+     {
+      "id": "goal",
+      "label": "\"can he go in goal\"",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "!arc.path=='walked' || arc.deep=='boots'",
+        "text": "You don't hear anything till the Saturday. Then it's a photo of a small lad in very big gloves. \"we lost 9 nil\" it says. \"hes made up\"",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "lad",
+          "tag": "wrote-back-years-later",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "he-found-his-way"
+        }
+       },
+       {
+        "text": "\"good idea\" he puts. Then \"nobody ever asked me that\"",
         "npc": [
          {
           "slot": "lad",
@@ -495,28 +635,15 @@
      },
      {
       "id": "like",
-      "label": "Like it and put the phone down.",
-      "tone": "calm",
+      "label": "Leave it for now.",
+      "tone": "cold",
       "outcomes": [
        {
-        "if": "!arc.path=='walked'",
-        "text": "He sees it. That's enough for him, he says, a week later.",
+        "text": "It's still there in the morning, with your two blue ticks on it. \"no worries\" it says underneath. \"think ive got it\"",
         "npc": [
          {
           "slot": "lad",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "end": "he-found-his-way"
-        }
-       },
-       {
-        "text": "A like. He doesn't write again.",
-        "npc": [
-         {
-          "slot": "lad",
-          "bond": 2
+          "bond": -2
          }
         ],
         "arc": {
@@ -538,10 +665,7 @@
      }
     ]
    },
-   "hint": "Years later, you'll hear from him",
-   "look": {
-    "chip": "Years later"
-   }
+   "hint": "There's a message from a number you've not got"
   }
  ]
 }

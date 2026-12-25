@@ -3,25 +3,26 @@
  * Realtime broadcast channel named after the room code. Nothing is stored and
  * there is no table. Always sends over the open socket, never the slow web
  * fallback; if the line drops it is opened again until the room is closed.
+ * `room` names the line: Gaffers' own, or "secret" for /star-free-roam-dev.
  */
 import { createClient } from "@/lib/supabase/client";
 import type { Wire, WireState } from "./room";
 
-export function liveWire(code: string): Wire {
+export function liveWire(code: string, room = "gaffers"): Wire {
   const sb = createClient(); let ch: ReturnType<typeof sb.channel> | null = null, shut = false, tries = 0, timer: ReturnType<typeof setTimeout> | undefined, gen = 0;
   const w: Wire = { onMessage: () => {}, onState: () => {}, send(m) { if (ch && (ch.state as string) === "joined") void ch.send({ type: "broadcast", event: "m", payload: m as Record<string, unknown> }); }, wake() { if (!ch || (ch.state as string) !== "joined") open(); }, close() { shut = true; clearTimeout(timer); removeEventListener("online", w.wake); const c = ch; ch = null; if (c) setTimeout(() => void sb.removeChannel(c), 300); } };
   const later = () => { if (shut) return; clearTimeout(timer); timer = setTimeout(open, Math.min(6000, 800 * ++tries)); };
   const open = () => {
     if (shut) return; clearTimeout(timer); const g = ++gen, old = ch; ch = null; if (old) void sb.removeChannel(old);
-    const c = sb.channel(`gaffers-${code}`, { config: { broadcast: { self: false, ack: false } } }); ch = c;
+    const c = sb.channel(`${room}-${code}`, { config: { broadcast: { self: false, ack: false } } }); ch = c;
     c.on("broadcast", { event: "m" }, (e: { payload?: unknown }) => { if (g === gen) w.onMessage(e.payload); });
     c.subscribe((s: string) => { if (g !== gen || shut) return; const st: WireState = s === "SUBSCRIBED" ? "on" : "lost"; if (st === "on") tries = 0; else later(); w.onState(st); });
   };
   addEventListener("online", w.wake); setTimeout(open, 0); return w;
 }
 /** Two tabs of one browser, no internet: for tests on a development build (?wire=local, with ?lag=120 to make it slow). */
-export function tabWire(code: string, lag = 0): Wire {
-  const bc = new BroadcastChannel("gaffers-" + code); let shut = false; const w: Wire = { onMessage: () => {}, onState: () => {}, send(m) { const t = JSON.stringify(m); setTimeout(() => { if (!shut) bc.postMessage(t); }, lag * (0.8 + Math.random() * 0.4)); }, wake() {}, close() { setTimeout(() => { shut = true; bc.close(); }, lag * 2 + 50); } };
+export function tabWire(code: string, lag = 0, room = "gaffers"): Wire {
+  const bc = new BroadcastChannel(`${room}-${code}`); let shut = false; const w: Wire = { onMessage: () => {}, onState: () => {}, send(m) { const t = JSON.stringify(m); setTimeout(() => { if (!shut) bc.postMessage(t); }, lag * (0.8 + Math.random() * 0.4)); }, wake() {}, close() { setTimeout(() => { shut = true; bc.close(); }, lag * 2 + 50); } };
   bc.onmessage = (e) => { if (!shut) w.onMessage(JSON.parse(e.data as string)); }; setTimeout(() => w.onState("on"), 30); return w;
 }
-export function wireFor(code: string): Wire { const q = new URLSearchParams(location.search); return process.env.NODE_ENV !== "production" && q.get("wire") === "local" ? tabWire(code, +(q.get("lag") ?? 0)) : liveWire(code); }
+export function wireFor(code: string, room = "gaffers"): Wire { const q = new URLSearchParams(location.search); return process.env.NODE_ENV !== "production" && q.get("wire") === "local" ? tabWire(code, +(q.get("lag") ?? 0), room) : liveWire(code, room); }

@@ -27,6 +27,8 @@ import type { Person3D } from "../../people3d";
 import type { AccessoryLook } from "../../wearables";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { bindJoint, blendShares, bodyFit, sharesToSkin } from "../fit/attach";
+import { keepBeard } from "./beardShell";
+import { BEARD_FIT } from "./beardFit";
 import { coverHead, uncoverHead, type Press } from "../fit/cover";
 import { BEANIE, CAP, buildCrown, buildGlasses, crownPress, fitOval, ovalAt, paint, paramSurface, type RigidInfo } from "../fit/rigid";
 
@@ -51,6 +53,7 @@ export function wearAccessories(T: Three, p: Person3D, looks: AccessoryLook[], o
   // a second call (a change of watch) replaces what he wore, and gives back the body and hair the last cap pressed
   for (const o of [...parent.children]) if (o.name === NAME) { parent.remove(o); disposeMesh(o as THREE.Mesh); }
   uncoverHead(p);
+  keepBeard(T, p);
   if (!looks.length) return null;
   const B = p.bones;
   if (!B.LeftHand || !B.LeftForeArm || !B.neck || !B.Head) return null;
@@ -93,7 +96,7 @@ export function wearAccessories(T: Three, p: Person3D, looks: AccessoryLook[], o
       }
     } else if (look.slot === "eyes") {
       if (!fit) continue;
-      const b = buildGlasses(T, fit.head, eyeY, { frame: look.main, lens: look.second, arm: look.detail, shine: look.shine });
+      const b = buildGlasses(T, fit.head, eyeY, { frame: look.main, lens: look.second, arm: look.detail, shine: look.shine }, p.toonHead ? BEARD_FIT[p.toonHead]?.ear : undefined);
       if (b) got = [{ g: b.geo, w: faceW, rigid: b.rigid }];
     } else if (look.slot === "wrist") {
       const wr = fit ? sharesToSkin(p, fit.wristL.w) : null;

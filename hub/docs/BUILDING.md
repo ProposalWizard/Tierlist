@@ -1,7 +1,8 @@
 # Building in the hub: the practical guide
 
 Read `DESIGN.md` first (what must always be true). This page says how to add to the hub without breaking it or doing
-something twice. The code is dense on purpose; every file starts with a sentence that says what it is for.
+something twice. The code is dense on purpose; every file starts with a sentence that says what it is for. What is easy to get wrong
+is in `TRAPS.md`, one short list for each part of the code: read the one for the part you change.
 
 ## Run it
 
@@ -16,7 +17,10 @@ node scripts/dev.mjs --port 5190 --data mine --pretend  # also starts pretend Yo
 - Every `--data` name keeps its own data in `.dev/<name>`, so several people can run side by side. Use your own port and name.
 - Start it in the background and leave it running; it reloads by itself. Stop only what you started.
 - Checks: `npx tsc -p tsconfig.json` (screens, rules, tests), `npx tsc -p tsconfig.worker.json` (server), `npx vitest run`,
-  `node scripts/live-check.mjs --site http://127.0.0.1:5190` (47 checks from outside).
+  `node scripts/live-check.mjs --site http://127.0.0.1:5190` (from outside; it signs in as the made-up people, so only on a local site
+  or the test copy, never on the real one).
+- `node scripts/check-site.mjs` looks at the finished site, the way it goes online: secrets left in the built files, the headers, the
+  page source. It builds it, runs it on this machine only, and stops it again (half a minute). Run it after a change to a door, a header or the build.
 - Pictures: `node scripts/shot.cjs 5190 <folder> harry '/knowitball/plan@plan' --size=390,1280 --look=light,dark [--full]`.
   It also prints the page height, whether it is too wide, and every browser error. For clicks write a small Playwright script
   (`require('playwright')` works anywhere; sign in with `POST /api/login` and an `origin` header, as `shot.cjs` does).
@@ -30,7 +34,10 @@ node scripts/dev.mjs --port 5190 --data mine --pretend  # also starts pretend Yo
 | `shared/lists.ts, types.ts` | Every list (stages, formats, platforms, states, events) and every row type. Start here. |
 | `shared/time.ts` | Days and clock times in the profile's time zone. Never use `new Date().getDate()` for "today". |
 | `shared/words.ts, checks.ts` | How long words may be per platform, fitting them, and what stops a post. |
+| `shared/page.ts` | How an example, a video, a whiteboard or a picture sits inside a page (`[name](hub:swipe/…)`), and how long words take to say. |
+| `shared/board.ts` | What each thing on a whiteboard keeps in `data`, and a whiteboard as plain text for a Claude. |
 | `shared/results.ts` | The maths for results: each post against the normal for its account at the same age. |
+| `shared/reading.ts, typed.ts` | Results in words, so the page, a post's window and a chat say the same (`scoreSays`, `earlier`: never write an "x" without the number it is about), and numbers typed or pasted in by hand. |
 | `shared/rulebooks.json` | What works on each platform, written up with sources. Keys like `youtube/short`. |
 | `worker/core/<area>.ts` | The rules: every action and question, one file per area. |
 | `worker/engine/*` | Jobs: posting, reading numbers, looking at links, messages out, phones. |
@@ -42,8 +49,10 @@ node scripts/dev.mjs --port 5190 --data mine --pretend  # also starts pretend Yo
 ### Pages
 
 Inside a profile (links are written without the profile: `<Link href="/plan">`): `/plan`, `/video/:id?tab=script|board|review|post`,
-`/page/:id`, `/board/:id`, `/swipe?open=<id>`, `/swipe?view=partners`, `/calendar`, `/library`, `/results`, `/accounts`,
+`/page/:id`, `/board/:id`, `/swipe?open=<id>`, `/swipe?view=partners`, `/calendar`, `/library`, `/results?post=<id>`, `/accounts`,
 `/settings?tab=you`. Outside: `/save?title=&text=&url=`, `/in/<token>`. A link out of the profile starts with `~/`.
+
+**A new page, or a new question a page starts with:** add its first questions to `worker/core/first.ts` (the same names and arguments the screen asks with, else it asks again) and its file to the table `PAGE` in `scripts/carry.mjs`. Without that it still works, only slower. `node scripts/speed.mjs <site> <password file>` shows every page's time.
 
 ## Reading and changing
 
@@ -63,7 +72,9 @@ await save.run({ id, title });                                    // null when i
 - `useBook("people.list", …)` / `changeBook(…)` for people, keys, phones and profiles.
 - `useSpace().may.edit | approve | own` hides what this person can't do. The server checks again anyway.
 - `useWhen()` formats every time and day. `usePeople().name(id)`, `<Who id label/>` for people.
-- Files: `uploadFile(file, { to: "version", videoId })` in `lib/upload.ts` does parts, retries, poster and sheet. Watch with `useUploads()`.
+- Files: `uploadFile(space.id, file, { to: "version", videoId })` in `lib/upload.ts` does parts, retries, poster and sheet; `uploadFiles` takes several. Watch
+  with `useUploads()`. `useMissing(space.id, versions)` quietly makes the pictures of versions that have none.
+- Files dropped on a page: `useDrop(take)` in `screens/library/files.ts`; the part that opened last gets them. Which video a file name means: `shared/names.ts`.
 - Filters: `useFilters` + `FilterBar` (kit/filters.tsx) keep filters in the address and give saved views for free.
 - Anything Claude could do for the person: `<ForClaude kind video job more/>`.
 - A page sets its own name with `useTitle("…")`.
@@ -81,8 +92,20 @@ await save.run({ id, title });                                    // null when i
 - Search with `has("title", …)` and `needle(q)` from `core/kit.ts`. Never `LIKE`: the live database refuses long patterns.
 - Words for the person: `throw oops("bad", "That time has already gone by.")`. Say what happened and what to do.
 - A new question must also be listed in `web/src/lib/areas.ts`; `tests/web.test.ts` fails if you forget.
-- The database has not shipped yet: change `MIGRATIONS[0]` in `core/schema.ts` for a new column or table, and run with `--fresh`.
+- The real hub is running, and a profile that exists never runs a step of its storage again. So never change a step of `MIGRATIONS`
+  in `core/schema.ts` that is live: a new column, table or index is a new step at the end. Once it is live, its print goes into
+  `LIVE` in `tests/frozen.test.ts`.
 - Add tests in `tests/<area>.test.ts` with `world()` from `tests/world.ts` (real rules, real SQLite, a clock you can move).
+- **Keep it cheap.** The free plan reads 5,000,000 rows and writes 100,000 a day, for the whole hub together. Then everything stops,
+  posts too. Measured on a busy day with a year of work in the hub: one Plan left open read 10,480,000 rows, now 262,000. Three
+  people with two pages open each, and their chats: 99,750,000, now 2,814,000.
+  1. A question listens only to the areas it shows, with `~` in front of one that is only seen in passing. What grows for years (the
+     activity log, posts that are out, their numbers, notes, files) is looked up through an index and has a limit. It is never read
+     from end to end. `tests/usage.test.ts` shows how to hold that with `EXPLAIN QUERY PLAN`.
+  2. What a video's card shows comes from `cards` or `allCards` in `core/cards.ts`, which keep it ready made. Never count it again. A
+     new fact on the card goes into `facts`, and the table it reads into `SHOWN` below it.
+  3. An action says (`c.touch`) only what it changed, and writes only rows that are different. It needs a line in
+     `tests/heard.test.ts`: that runs every action there is and proves that no open page and no kept answer stays old.
 
 ## Screens: how they must look and behave
 
@@ -111,6 +134,7 @@ guide wins; where you can make it clearly better, do.
 ## Before you say it is finished
 
 - Both type checks clean, all tests pass, `live-check` passes, zero page errors.
+- You changed something about how posts go out? Then the long tests in `POSTING.md` ("How to prove it again") pass as well.
 - You clicked through your own screens in a real browser: add, change, undo, wrong input, empty profile (`/harry`), a viewer,
   a very long title, 200 rows, slow network. You looked at every picture you took, phone and computer, light and dark.
 - You tried it as two people at once (Harry changes something, Mikey's open page shows it).

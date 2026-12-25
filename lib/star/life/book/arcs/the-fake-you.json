@@ -1,8 +1,8 @@
 {
  "id": "arc-the-fake-you",
- "title": "The other you",
+ "title": "How did you get on with the escalator?",
  "owner": "kidfan",
- "summary": "Someone has made an account pretending to be you, and he's been asking fans for money for a sick nan. A young fan's grandad has already sent him two hundred quid. A season on, he's in the stand.",
+ "summary": "The girl from the barrier wants to know how your nan's operation went. Your nan's fine. Somebody's been pretending to be you, and her grandad's sent him two hundred pounds. He's been writing to him every night as well. It's mostly been about his knee.",
  "size": "small",
  "about": {
   "who": [
@@ -42,25 +42,25 @@
  "ends": [
   {
    "id": "paid-him-back",
-   "title": "Paid him back",
-   "text": "Somebody pretended to be you and took a fan's grandad's money. You paid it back yourself. He spent it on two season tickets, one for her."
+   "title": "Ten o'clock",
+   "text": "He writes to you every night at ten. It's mostly the hip. You've started looking at your phone at five to."
   },
   {
    "id": "the-account",
-   "title": "Reported",
-   "text": "A fake you took a fan's grandad's money. You reported the account and it went. You never knew if he got his money back."
+   "title": "A tenner a week",
+   "text": "There's forty pounds to go. He's started bringing it a fiver at a time."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "fak-1-account",
-   "title": "The other you",
+   "title": "Is your nan ok",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-fak-1-account",
-    "title": "The other you",
+    "title": "Is your nan ok",
     "category": "media",
     "place": "home:sofa",
     "size": "small",
@@ -74,51 +74,48 @@
      ]
     },
     "setup": [
-     "A message to your real account from {kidfan.name}, the girl from the barrier. \"My grandad sent you £200 for your nan's operation. Is she ok?\" There's a screenshot. It's your photo, and not your account."
+     "\"hiya its {kidfan.short} from the barrier\"",
+     "\"is your nan ok\"",
+     "\"my grandad sent the money but you never said if she had her operation\"",
+     "Then there's a screenshot. It's two hundred pounds. It's got your photo on it. It's not your account."
     ],
-    "talk": {
-     "start": "f1",
-     "nodes": {
-      "f1": {
-       "who": "kidfan",
-       "say": [
-        "\"He's not got much. He said you'd always been nice to me so he wanted to help. It was you, wasn't it? It had your photo.\""
-       ],
-       "replies": [
-        {
-         "id": "pay",
-         "label": "\"It wasn't me. I'm so sorry. I'll pay him back myself.\"",
-         "tone": "kind",
-         "end": "paid"
-        },
-        {
-         "id": "report",
-         "label": "\"It wasn't me. Tell him to ring his bank and the police.\"",
-         "tone": "calm",
-         "end": "reported"
-        },
-        {
-         "id": "post",
-         "label": "Post a warning to everyone.",
-         "tone": "brave",
-         "end": "posted"
-        }
-       ]
-      }
-     },
-     "ends": {
-      "paid": [
+    "choices": [
+     {
+      "id": "told",
+      "label": "\"that wasnt me\"",
+      "tone": "honest",
+      "outcomes": [
        {
-        "text": "You send her grandad two hundred quid and a signed shirt. He writes back a long letter with a lot of commas and no full stops, and it makes your day.",
+        "text": "\"oh\" There's nothing for ten minutes. Then \"so whos he been talking to every night\"",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 4,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "reported"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "lie",
+      "label": "\"shes doing really well\"",
+      "tone": "lie",
+      "outcomes": [
+       {
+        "text": "You send him his two hundred back, and you say she didn't need it. \"hell be SO happy\" Then \"he says how did you get on with the escalator\"",
         "effects": {
-         "moneyWeeks": -0.5,
-         "fans": 2
+         "moneyWeeks": -0.5
         },
         "npc": [
          {
           "slot": "kidfan",
-          "bond": 6,
-          "respect": 2
+          "bond": 6
          }
         ],
         "arc": {
@@ -127,23 +124,22 @@
          }
         }
        }
-      ],
-      "reported": [
+      ]
+     },
+     {
+      "id": "bank",
+      "label": "\"tell him to ring his bank. now\"",
+      "tone": "calm",
+      "outcomes": [
        {
-        "text": "She says he will. The account's gone by Friday. Two more fans message you to say they nearly sent money.",
-        "arc": {
-         "set": {
-          "path": "reported"
+        "text": "\"ok\" There's nothing for ten minutes. Then \"he says are you cross with him\"",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 2,
+          "respect": 2
          }
-        }
-       }
-      ],
-      "posted": [
-       {
-        "text": "\"I will never ask you for money.\" Two million people see it. The account's gone by lunch.",
-        "effects": {
-         "fans": 2
-        },
+        ],
         "arc": {
          "set": {
           "path": "reported"
@@ -152,8 +148,7 @@
        }
       ]
      }
-    },
-    "choices": [],
+    ],
     "callbacks": [],
     "cast": [
      {
@@ -162,120 +157,213 @@
      }
     ]
    },
-   "hint": "Someone's pretending to be you",
+   "hint": "The girl from the barrier's sent you a message",
    "cutscene": "cs-sofa-text"
   },
   {
    "id": "fak-1d-deep",
-   "title": "The police",
-   "stage": "phone",
+   "title": "Fig rolls",
+   "stage": "3d",
    "after": {
     "beat": "fak-1-account",
     "weeks": [
-     3,
-     10
+     1,
+     3
     ]
    },
    "event": {
     "id": "arc-fak-1d-deep",
-    "title": "The police",
+    "title": "Fig rolls",
     "category": "media",
-    "place": "home",
+    "place": "training:gate",
     "size": "small",
     "rarity": "common",
-    "template": "phone-call",
+    "template": "talk-scene",
     "screen": "telltale",
     "speaker": "kidfan",
     "trigger": {
      "when": [
-      "home:evening"
+      "arrive:training"
      ]
     },
     "setup": [
-     "A policewoman rings. They've found the man behind the fake account. He's nineteen and in the next town. The girl's grandad wants his two hundred back, and to meet him."
+     "{kidfan.short}'s at the training ground gate with her grandad. He's got a tie on. He's got a packet of fig rolls, and he's holding it with both hands."
     ],
     "talk": {
-     "start": "a",
+     "start": {
+      "if": "arc.path=='paid'",
+      "then": "e1",
+      "else": "g1"
+     },
      "nodes": {
-      "a": {
+      "g1": {
        "who": "kidfan",
        "say": [
-        "\"Would you be there? The grandad asked for you.\""
+        "\"You said you liked these,\" says her grandad. \"Well. He did.\" He gives you them anyway. \"I told him I knew. He said sorry. Then he asked about my knee.\""
        ],
        "replies": [
         {
-         "id": "go",
-         "label": "Go to the meeting.",
-         "tone": "brave",
-         "end": "go"
-        },
-        {
-         "id": "pay",
-         "label": "\"I'll pay the grandad back myself.\"",
+         "id": "knee",
+         "label": "\"How is your knee?\"",
          "tone": "kind",
-         "end": "pay"
+         "goto": "g2"
         },
         {
-         "id": "no",
-         "label": "\"That's one for the police.\"",
-         "tone": "calm",
-         "end": "no"
+         "id": "stop",
+         "label": "\"You've got to stop talking to him.\"",
+         "tone": "honest",
+         "end": "stop"
+        },
+        {
+         "id": "go",
+         "label": "\"I've got to go in. Thanks for these.\"",
+         "tone": "cold",
+         "end": "go"
+        }
+       ]
+      },
+      "g2": {
+       "who": "kidfan",
+       "say": [
+        "It takes him a quarter of an hour. {kidfan.short} does the actions, she's heard it before. \"Anyway,\" says her grandad. \"He's usually on about ten.\""
+       ],
+       "replies": [
+        {
+         "id": "num",
+         "label": "\"Send it to me instead. Here's my number.\"",
+         "tone": "kind",
+         "end": "friend"
+        },
+        {
+         "id": "stop2",
+         "label": "\"He took your money.\"",
+         "tone": "honest",
+         "end": "stop"
+        }
+       ]
+      },
+      "e1": {
+       "who": "kidfan",
+       "say": [
+        "\"You're quieter than you are on there,\" says her grandad. He looks you up and down. \"How did you get on with the escalator?\""
+       ],
+       "replies": [
+        {
+         "id": "up",
+         "label": "\"I went up it.\"",
+         "tone": "lie",
+         "end": "up"
+        },
+        {
+         "id": "what",
+         "label": "\"What escalator?\"",
+         "tone": "honest",
+         "goto": "e2"
+        }
+       ]
+      },
+      "e2": {
+       "who": "kidfan",
+       "say": [
+        "\"The ESCALATOR,\" he says. He looks at {kidfan.short}. She looks at you. \"You said she was doing really well,\" she says."
+       ],
+       "replies": [
+        {
+         "id": "sorry",
+         "label": "\"It wasn't me on there. I'm sorry.\"",
+         "tone": "honest",
+         "end": "tell"
+        },
+        {
+         "id": "oh",
+         "label": "\"Oh, THAT escalator.\"",
+         "tone": "lie",
+         "end": "up"
         }
        ]
       }
      },
      "ends": {
-      "go": [
+      "friend": [
        {
-        "text": "A room at the police station. The lad can't look at any of you. The grandad shakes his hand anyway.",
+        "text": "He writes it on the fig rolls, so he has to have them back. It goes at ten o'clock that night. \"just checking its you\" it says.",
         "npc": [
          {
           "slot": "kidfan",
-          "bond": 6
+          "bond": 10,
+          "respect": 4
          }
         ],
-        "remember": [
+        "arc": {
+         "set": {
+          "deep": "friend"
+         }
+        }
+       }
+      ],
+      "up": [
+       {
+        "text": "\"On your own?\" he says. He gets hold of your arm. He tells the man on the gate, and the man on the gate says well done. You end up giving him your proper number.",
+        "npc": [
          {
           "slot": "kidfan",
-          "tag": "came-to-the-police-station",
-          "strength": 3
+          "bond": 8
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "friend"
+         }
+        }
+       }
+      ],
+      "stop": [
+       {
+        "text": "\"Yes,\" he says. \"No. I know.\" He does his coat up. {kidfan.short}'s looking at you. \"He's got nobody else to tell,\" she says.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": -2,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "stop"
+         }
+        }
+       }
+      ],
+      "tell": [
+       {
+        "text": "He looks at the fig rolls. \"Not any of it?\" he says. He gives you them anyway. {kidfan.short} doesn't say anything. She's gone bright red.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": -6
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "tell"
+         }
+        }
+       }
+      ],
+      "go": [
+       {
+        "text": "You leave them in the canteen. They've gone by eleven. You can see him from the window, he's still at the gate. He's showing the man on it where it hurts.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": -4
          }
         ],
         "arc": {
          "set": {
           "deep": "go"
          }
-        },
-        "cutscene": "cs-physio-room"
-       }
-      ],
-      "pay": [
-       {
-        "text": "He takes it and sends it straight back with a note: \"Not yours to pay.\"",
-        "npc": [
-         {
-          "slot": "kidfan",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "set": {
-          "deep": "pay"
-         }
-        },
-        "cutscene": "cs-sofa-text"
-       }
-      ],
-      "no": [
-       {
-        "text": "You let it go, and get on with your day.",
-        "arc": {
-         "set": {
-          "deep": "no"
-         }
-        },
-        "snub": "kidfan",
-        "cutscene": "cs-handshake"
+        }
        }
       ]
      }
@@ -289,25 +377,25 @@
      }
     ]
    },
-   "hint": "The police have found the fake account"
+   "hint": "There's an old man at the training ground gate"
   },
   {
    "id": "fak-2-stand",
-   "title": "The stand",
+   "title": "At the rail",
    "stage": "3d",
    "after": {
     "beat": "fak-1-account",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     5,
+     10
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-fak-2-stand",
-    "title": "The stand",
+    "title": "At the rail",
     "category": "media",
-    "place": "training:corridor",
+    "place": "stadium:tunnel",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -319,98 +407,179 @@
      ]
     },
     "setup": [
-     "A season on. {kidfan.short} is at the rail by the tunnel with an old man in a flat cap. He's holding up a card: \"I'M THE £200 GRANDAD.\"",
-     "{if arc.deep=='go'}Her grandad still tells the police station story.{/if}"
+     "The walk-out. {kidfan.short} and her grandad are at the tunnel rail. {if arc.deep=='friend'}He won't look at you.{/if}"
     ],
-    "choices": [
-     {
-      "id": "wave",
-      "label": "Go and say hello.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.path=='paid'",
-        "text": "\"Spent it on two season tickets,\" he says. \"Me and her. Seemed right.\" She shows you hers, laminated.",
-        "effects": {
-         "fans": 2
-        },
-        "arc": {
-         "end": "paid-him-back"
-        }
-       },
-       {
-        "text": "\"The bank never gave it back,\" he says, cheerfully. \"Worth it for the story.\" You give him your shirt.",
-        "npc": [
-         {
-          "slot": "kidfan",
-          "bond": 6
-         }
-        ],
-        "effects": {
-         "fans": 2
-        },
-        "remember": [
-         {
-          "slot": "kidfan",
-          "tag": "gave-me-a-shirt-for-the-story",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "the-account"
-        }
-       }
-      ]
-     },
-     {
-      "id": "thumb",
-      "label": "Give them a thumbs up.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='paid'",
-        "text": "They give one back, both of them, with both hands.",
-        "effects": {
-         "fans": 2
-        },
-        "npc": [
-         {
-          "slot": "kidfan",
-          "bond": 6,
-          "respect": 4
-         }
-        ],
-        "arc": {
-         "end": "paid-him-back"
-        }
-       },
-       {
-        "text": "He waves the card. You never find out about the money.",
-        "npc": [
-         {
-          "slot": "kidfan",
-          "bond": 3
-         }
-        ],
-        "effects": {
-         "fans": 1
-        },
-        "arc": {
-         "end": "the-account"
-        }
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
       "slot": "kidfan",
       "pick": "kidfan"
      }
-    ]
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.deep=='friend'",
+      "then": "h1",
+      "else": "h2"
+     },
+     "nodes": {
+      "h1": {
+       "who": "kidfan",
+       "say": [
+        "\"You never answered him last night,\" says {kidfan.short}. \"It was only ten past ten,\" says her grandad."
+       ],
+       "replies": [
+        {
+         "id": "sleep",
+         "label": "\"I was asleep. I've got a game.\"",
+         "tone": "honest",
+         "end": "asleep"
+        },
+        {
+         "id": "knee",
+         "label": "\"How is it?\"",
+         "tone": "kind",
+         "end": "knee"
+        },
+        {
+         "id": "late",
+         "label": "\"Can we do nine?\"",
+         "tone": "calm",
+         "end": "nine"
+        }
+       ]
+      },
+      "h2": {
+       "who": "kidfan",
+       "say": [
+        "\"They've found him,\" says {kidfan.short}. \"He's nineteen. He lives over the paper shop.\" Her grandad's nodding. \"He's paying it back,\" he says. \"Ten pounds a week. He brings it round.\"",
+        "{if arc.path=='paid'}\"You'll get yours back when he's done.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "house",
+         "label": "\"He comes to your HOUSE?\"",
+         "tone": "honest",
+         "goto": "h3"
+        },
+        {
+         "id": "good",
+         "label": "\"So he should.\"",
+         "tone": "cold",
+         "end": "good"
+        }
+       ]
+      },
+      "h3": {
+       "who": "kidfan",
+       "say": [
+        "\"He stops for his tea,\" says {kidfan.short}. She's not happy about it."
+       ],
+       "replies": [
+        {
+         "id": "like",
+         "label": "\"What's he like?\"",
+         "tone": "kind",
+         "end": "like"
+        },
+        {
+         "id": "careful",
+         "label": "\"Don't lend him anything.\"",
+         "tone": "honest",
+         "end": "good"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "asleep": [
+       {
+        "text": "\"Oh,\" says her grandad. \"No, well. You need your sleep.\" He thinks about it. \"Were you on your back?\" he says.",
+        "effects": {
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "paid-him-back"
+        }
+       }
+      ],
+      "knee": [
+       {
+        "text": "\"It's not the knee now,\" he says. \"It's the hip.\" The music's started. The lads are all going out. \"I'll tell you tonight,\" he shouts.",
+        "effects": {
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 8,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "paid-him-back"
+        }
+       }
+      ],
+      "nine": [
+       {
+        "text": "He has to think about it. \"I've got my programme at nine,\" he says. \"Could you do five to?\"",
+        "effects": {
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 5
+         }
+        ],
+        "arc": {
+         "end": "paid-him-back"
+        }
+       }
+      ],
+      "like": [
+       {
+        "text": "\"He's quieter than he is on there,\" says her grandad.",
+        "effects": {
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 5
+         }
+        ],
+        "arc": {
+         "end": "the-account"
+        }
+       }
+      ],
+      "good": [
+       {
+        "text": "\"That's what I said,\" says {kidfan.short}. Her grandad's looking at the pitch. \"He does the washing up,\" he says.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "end": "the-account"
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "A season on, someone in the stand"
+   "hint": "They're at the tunnel rail"
   }
  ]
 }

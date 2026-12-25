@@ -35,12 +35,17 @@ const todAsked = () => {
   const t = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("tod");
   return t === "day" || t === "night" || t === "golden" ? t : undefined;
 };
+/** ?wide=1: opens with the picture filling the window, as a real match does on a computer or a phone on its side. */
+const wideAsked = () => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("wide") === "1";
 /** Every kind the match serves but throw-ins (corners and penalties are in since 25 Dec 2026: the game camera is checked here). */
 const KINDS_HERE = (k: string) => !/throw/.test(k);
 
 export default function MssDev() {
   /** The match exactly as the game plays it: its own set of effects, and none of this page's extras. */
   const [asGame, setAsGame] = useState(false);
+  /** The picture fills the window (a computer, a tablet, a phone on its side), as in a real match. */
+  const [full, setFull] = useState(false);
+  useEffect(() => { if (wideAsked()) { setFull(true); setAsGame(true); } }, []);
   const [trail, setTrail] = useState(true);
   const [goal, setGoal] = useState(true);
   const [celebCam, setCelebCam] = useState(true);
@@ -102,6 +107,7 @@ export default function MssDev() {
       <PageGuide page="/star-mss-dev" />
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }} data-mss-switches>
         <Pill on={asGame} onClick={() => setAsGame((v) => !v)}>As in the game: {asGame ? "On" : "Off"}</Pill>
+        <Pill on={full} onClick={() => { setFull((v) => !v); setAsGame(true); }}>Full window: {full ? "On" : "Off"}</Pill>
         <Pill on={kickScreen} onClick={() => setKickScreen((v) => !v)}>Kick screen: {kickScreen ? "On" : "Off"}</Pill>
         <Pill on={flightSlow} onClick={() => setFlightSlow((v) => !v)}>Slow flight: {flightSlow ? "On" : "Off"}</Pill>
         <Pill on={flightShape} onClick={() => setFlightShape((v) => !v)}>Ball arc and bend: {flightShape ? "On" : "Off"}</Pill>
@@ -135,7 +141,7 @@ export default function MssDev() {
           </div>
           {chance && (
             <div style={{ position: "relative" }}>
-            <Match3DLayer key={`3d-${key}`} tod={todAsked()}>
+            <Match3DLayer key={`3d-${key}`} tod={todAsked()} wide={full}>
               <EnginePlay key={key} seed={11} openOn={openOn} settings={mssSettings}
                 onChanceResolved={(r) => {
                   setLog((l) => [`${KIND(r.kind)}: ${r.outcome}`, ...l].slice(0, 10));
@@ -145,6 +151,12 @@ export default function MssDev() {
                   setPlayed((n) => n + 1);
                 }} />
             </Match3DLayer>
+            {full && (
+              <div data-full-window-bar style={{ position: "fixed", left: 12, top: 66, zIndex: 60, display: "flex", gap: 6 }}>
+                <Btn main onClick={() => setAt((v) => v + 1)}>Next chance</Btn>
+                <Btn onClick={() => setFull(false)}>Close full window</Btn>
+              </div>
+            )}
             {!asGame && <MssOverlay marks={marks} motm={celebFinish} hints={hints && played < 3} rewindsLeft={rewindsLeft} canRewind={lastMiss && rewindsLeft > 0 && marks.length > 0} onRewind={rewind} onNewMatch={newMatch} />}
             </div>
           )}
@@ -154,6 +166,7 @@ export default function MssDev() {
             <div style={{ fontSize: 12, fontWeight: 800, marginBottom: 2 }}>In the game (3D match)</div>
             <ol style={{ fontSize: 12, margin: "0 0 8px 18px", padding: 0, lineHeight: 1.5 }}>
               <li><b>Camera:</b> always on: behind and above the ball, looking the way you attack. It follows the shot in and stops on the net after a goal.</li>
+              <li><b>Full window:</b> on a computer, a tablet or a phone on its side the pitch fills the screen. On an upright phone nothing changes.</li>
               <li><b>Kick screen:</b> the camera drops to the ball and looks down the way you aimed: the goal, the keeper and the stands past the ball.</li>
               <li><b>Trail:</b> a soft white ribbon behind a fast ball, so a curl can be seen.</li>
               <li><b>Slow flight:</b> a shot travels at 85% speed.</li>

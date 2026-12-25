@@ -4,6 +4,7 @@
  *   2. the thumb: a flick, a flick back across, a flick down the screen
  *   3. the clips, off either foot, on the six heads the match draws: the boot meets the ball at every touch
  *   4. played in a run: no jump, no teleport, the ball never left behind, his root and the ball exact at the touch
+ *   5. the men you sell, in real runs of the 2D game: they go the wrong way, you never run through one, none snaps back
  * No browser: the bodies come from the model files (tools/motionref/nodeBody.mts).
  */
 import * as THREE from "three";
@@ -11,7 +12,10 @@ import { nodeBody, parse, stripped, type NodeBody } from "../../tools/motionref/
 import { fitHipJoints } from "../../lib/star/three3d/hipFit";
 import { addClips, ClipPlayer } from "../../lib/star/three3d/footballAnims";
 import { HOME_MATCH_BUILD } from "../../lib/star/style3d/toon/shader";
-import { SKILL_MOVES, skillMovesAt, nextSkillMove, moveForFlick, flickKind, type FlickKind, type ThumbPoint } from "../../lib/star/skillMoves";
+import { SIZE3D } from "../../lib/star/style3d/size3d";
+import { SKILL_MOVES, SOLD, skillMovesAt, nextSkillMove, manGoingIn, moveForFlick, sellMen, flickKind, type FlickKind, type GoneIn, type ThumbPoint } from "../../lib/star/skillMoves";
+import { applyBurst, newRun, stepRun } from "../../lib/star/firstPersonDribble";
+import { followStep } from "../../lib/star/style3d/figureFollow";
 import { MIRROR, nudgeAt, skillBallAt, skillSetOf, clipToSide } from "../../lib/star/style3d/skillClips";
 import { createSkillPlay, leaveAt } from "../../lib/star/style3d/skillPlay";
 import type { EngineFrame, EngineFrameFigure } from "../../lib/star/engineFrame";
@@ -27,6 +31,7 @@ ok(new Set(SKILL_MOVES.map((m) => m.id)).size === SKILL_MOVES.length && SKILL_MO
 ok(SKILL_MOVES[0].technique <= 40 && !!SKILL_MOVES[0].flick, "everybody starts with one (every skill starts at 40)");
 ok(SKILL_MOVES.every((m) => !!set.info[m.id] && !!set.info[m.id + MIRROR]), "every move has its clip, off either foot");
 ok(SKILL_MOVES.every((m) => m.from < set.info[m.id].touches[0][0] - 0.02), "every move starts before its first touch");
+ok(Object.values(SOLD).every((id) => !!set.info[id] && !!set.info[id + MIRROR]) && new Set(Object.values(SOLD)).size === 3, "each kind of flick sells a man in its own way, to either side");
 let wrong = 0, same = 0;
 for (let t = 0; t <= 99; t++) for (const k of KINDS) for (let n = 0; n < 6; n++) {
   const m = moveForFlick(k, t, n);
@@ -105,22 +110,23 @@ for (const h of Object.keys(FILE)) {
       a.setEffectiveWeight(1); a.time = t; m.p.mixer.update(0);
       m.b.bones.Hips.position.x = m.p.hipsRest.x; m.b.bones.Hips.position.z = m.p.hipsRest.z;
       const w = skillBallAt(i, t), nd = nudgeAt(i, h, t), S = m.b.inner.scale;
-      const g = gap(m, foot, new THREE.Vector3((w[0] + nd[0]) * S.x, w[1], (w[2] + nd[1]) * S.z), 0.11);
+      const g = gap(m, foot, new THREE.Vector3((w[0] + nd[0]) * S.x, w[1], (w[2] + nd[1]) * S.z), set.ballR);
       touches++;
       if (Math.abs(g) > worst) { worst = Math.abs(g); worstAt = `${n} at ${t} s on ${h}`; }
     }
   }
 }
-ok(worst < 3.6, `${touches} touches (12 moves, both feet, 6 heads): the boot is at most ${worst.toFixed(1)} cm off the ball (${worstAt})`);
+ok(Math.abs(set.ballR - 0.11 * SIZE3D.ball) < 1e-6, `the clips are made around the ball the match draws (${(set.ballR * 200).toFixed(0)} cm across)`);
+ok(worst < 3.6, `${touches} touches (${SKILL_MOVES.length} moves, both feet, 6 heads): the boot is at most ${worst.toFixed(1)} cm off the ball (${worstAt})`);
 
 console.log("Played in a run (your man, a flick every 1.4 s, 60 frames a second)");
-const plants = (n: string) => (loops.scene.userData.clips as Record<string, { plants?: { L: [number, number][]; R: [number, number][] } }>)[n]?.plants;
+const loopInfo = (n: string) => (loops.scene.userData.clips as Record<string, { plants?: { L: [number, number][]; R: [number, number][] }; speed?: number }>)[n];
 let maxStep = 0, maxLag = 0, maxTurn = 0, maxBall = 0, maxBoneTurn = 0, played = 0, longest = 0, latest = 0, turnAt = "", ballAt = "", boneAt = "", lagAt = "", stepAt = "";
 const touchGaps: number[] = [];
 for (const move of SKILL_MOVES.filter((m) => m.flick)) for (const dir of [1, -1] as const) {
   const m = men[(played * 5 + 1) % men.length], root = new THREE.Group();
   for (const x of Object.values(m.p.actions) as THREE.AnimationAction[]) x.setEffectiveWeight(0);
-  const sk = createSkillPlay(T, root, { loadAsync: () => Promise.reject(new Error("no")) }, plants, set);
+  const sk = createSkillPlay(T, root, { loadAsync: () => Promise.reject(new Error("no")) }, loopInfo, set);
   const body = { p: m.p, play: new ClipPlayer(T, m.p.actions), state: "sprint", x: 34, y: 60, vx: 0, vy: -7.4, yaw: Math.PI };
   body.play.play("sprint", { fade: 0 });
   const dt = 1 / 60, spot = { x: 34, y: 60 };
@@ -134,16 +140,16 @@ for (const move of SKILL_MOVES.filter((m) => m.flick)) for (const dir of [1, -1]
     const fig = { sid: "you", x: spot.x, y: spot.y, skill: on ? { id: move.id, dir, n: 1 } : null } as unknown as EngineFrameFigure;
     sk.frame({ t, run: { line: { y: 20, x0: 0, x1: 68 }, arrows: [], rings: [], rate: 1 } } as unknown as EngineFrame);
     if (on && flickAt < 0) flickAt = t;
-    const was = sk.now();
+    const was = sk.now(body as never);
     // as engineView.placeFigure: he follows the 2D's spot at up to 9.5 m/s, unless the move has him
     const dx = spot.x - body.x, dy = spot.y - body.y, d = Math.hypot(dx, dy), go2 = Math.min(d, 9.5 * dt);
     if (d > 1e-9) { body.x += (dx / d) * go2; body.y += (dy / d) * go2; }
     if (!sk.step(body as never, fig, dt)) { body.play.update(dt); m.p.mixer.update(dt); }
     m.b.bones.Hips.position.x = m.p.hipsRest.x; m.b.bones.Hips.position.z = m.p.hipsRest.z;
     m.b.root.position.set(body.x - 34, 0, body.y); m.b.root.rotation.set(0, body.yaw, 0); m.b.root.updateMatrixWorld(true);
-    ball.set(spot.x + dir * 0.4 - 34, 0.176, spot.y - 0.9);
-    sk.ball(ball, body as never, dt, 1.6);
-    const nowOn = sk.now();
+    ball.set(spot.x + dir * 0.4 - 34, set.ballR, spot.y - 0.9);
+    sk.ball(ball, body as never, dt, SIZE3D.ball);
+    const nowOn = sk.now(body as never);
     if (i > 0) {
       const step = Math.hypot(body.x - last.x, body.y - last.y);
       if (step > maxStep) { maxStep = step; stepAt = `${move.id} ${t.toFixed(2)}`; }
@@ -165,7 +171,7 @@ for (const move of SKILL_MOVES.filter((m) => m.flick)) for (const dir of [1, -1]
         if (k > seenTouch && nowOn.t >= tt && (was?.t ?? 0) < tt) {
           seenTouch = k;
           if (firstTouch < 0) firstTouch = t - flickAt;
-          if (info.touches[k][2] !== "sole") touchGaps.push(gap(m, foot, ball, 0.176));
+          if (info.touches[k][2] !== "sole") touchGaps.push(gap(m, foot, ball, 0.11 * SIZE3D.ball));
           if (k === info.touches.length - 1) latest = Math.max(latest, t - flickAt);
         }
       });
@@ -183,7 +189,126 @@ ok(maxTurn < 24, `his hips never snap: at most ${maxTurn.toFixed(0)} degrees a f
 ok(maxBoneTurn < 60, `nor any other bone: ${maxBoneTurn.toFixed(0)} degrees a frame (${boneAt})`);
 ok(maxBall < 0.45, `the ball never jumps: at most ${maxBall.toFixed(2)} m in a frame (${ballAt})`);
 ok(latest < 0.62 && longest < 0.85, `the last touch comes within ${latest.toFixed(2)} s of the flick, and he is running again within ${longest.toFixed(2)} s`);
-ok(big < 9, `drawn with the match's bigger ball, the boot still meets it: worst ${big.toFixed(1)} cm over ${touchGaps.length} touches`);
-ok(Object.values(set.info).every((i) => leaveAt(i).t > i.touches[i.touches.length - 1][0]) && SKILL_MOVES.every((m) => ([1, -1] as const).every((s) => set.info[clipToSide(set, m.id, s)!].side === s)), "every clip has a boot to leave on, and goes out of the side the thumb went");
+ok(big < 9, `and the boot meets the ball there too: worst ${big.toFixed(1)} cm over ${touchGaps.length} touches`);
+ok(Object.values(set.info).every((i) => !i.touches.length || leaveAt(i).t > i.touches[i.touches.length - 1][0]) && SKILL_MOVES.every((m) => ([1, -1] as const).every((s) => set.info[clipToSide(set, m.id, s)!].side === s)), "every clip has a boot to leave on, and goes out of the side the thumb went");
+
+console.log("The men you sell (real runs of the 2D game, a player who flicks the other way 0.25 s after the arrow)");
+{
+  const rngOf = (a: number) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const extra = await man("h2");
+  men.push(extra);
+  const dt = 1 / 60, kinds: FlickKind[] = ["sell", "out", "cut"], names = { sell: ["bodyfeint", "stepover", "stepburst", "elastico"], out: ["ballroll", "croqueta", "fakeflick", "roulette"], cut: ["chop", "fakeshot"] };
+  let sold = 0, close = 9, closeAt = "", jump = 0, jumpAt = "", spin = 0, spinAt = "", bone = 0, boneAt2 = "", back = 0, tackled = 0, wentWrong = 0, low = 9;
+  const seen: Record<string, number> = {};
+  for (let seed = 1; seed <= 24; seed++) {
+    const run = newRun({ pace: 100, oppStrength: 78, waveSizes: [1, 2, 1].slice(0, 1 + (seed % 3)), rng: rngOf(seed * 77), mates: 2 });
+    const kind = kinds[seed % 3], sk = createSkillPlay(T, new THREE.Group(), { loadAsync: () => Promise.reject(new Error("no")) }, loopInfo, set);
+    const mk = (m: Man, sid: string, x: number, y: number, vy: number, yaw: number) => {
+      for (const x2 of Object.values(m.p.actions) as THREE.AnimationAction[]) x2.setEffectiveWeight(0);
+      const b = { p: m.p, m, sid, play: new ClipPlayer(T, m.p.actions), state: "run", x, y, vx: 0, vy, yaw, last: null as null | { x: number; y: number }, q: null as null | Map<string, THREE.Quaternion>, side0: 0 };
+      b.play.play(sid === "you" ? "sprint" : "run", { fade: 0 });
+      return b;
+    };
+    const you = mk(men[0], "you", run.x, run.y, -7.4, Math.PI), them = run.defenders.map((d, i) => mk(men[1 + (i % (men.length - 1))], `td${i}`, d.x, d.y, 2.6, 0));
+    const gone: GoneIn = new Map(), saw = new Map<number, number>();
+    let skill: { id: string; dir: 1 | -1; n: number } | null = null, flicks = 0;
+    for (let i = 0; i < 700 && run.phase === "running"; i++) {
+      const before = run.defenders.map((d) => d.phase), t = i * dt;
+      stepRun(run, dt);
+      run.defenders.forEach((d, k) => { if (d.phase === "telegraph" && before[k] !== "telegraph") saw.set(k, t); });
+      const figs = [{ sid: "you", x: run.x, y: run.y, skill }, ...run.defenders.map((d, k) => ({ sid: `td${k}`, x: d.x, y: d.y, ...manGoingIn(gone, k, d, t) }))];
+      for (const [k, t0] of saw) if (t - t0 >= 0.25) {
+        saw.delete(k);
+        const dir = (-run.defenders[k].commitSide) as 1 | -1;
+        if (applyBurst(run, dir)) { skill = { id: names[kind][flicks % names[kind].length], dir, n: ++flicks }; sellMen(gone, run.defenders, dir, kind); }
+      }
+      sk.frame({ t, figures: figs, run: { line: { y: run.clearY, x0: 0, x1: 68 }, arrows: [], rings: [], rate: run.timeScale } } as unknown as EngineFrame);
+      for (const b of [you, ...them]) {
+        const f = figs.find((g) => g.sid === b.sid)!, k = b === you ? -1 : them.indexOf(b as never), d = k >= 0 ? run.defenders[k] : null;
+        // engineView.placeFigure: he follows the 2D's spot, unless a move has him
+        const go = followStep(b, f, dt);
+        if (go.snapped) { b.x = f.x; b.y = f.y; b.vx = b.vy = 0; } else { b.vx += ((go.x - b.x) / dt - b.vx) * 0.2; b.vy += ((go.y - b.y) / dt - b.vy) * 0.2; b.x = go.x; b.y = go.y; }
+        const was = sk.now(b as never);
+        if (!sk.step(b as never, f as unknown as EngineFrameFigure, dt)) { b.play.update(dt); b.p.mixer.update(dt); }
+        const on = sk.now(b as never);
+        if (d && (f as { act?: unknown }).act) { tackled++; b.last = null; b.q = null; continue; }
+        if (d && on && !was) { sold++; b.side0 = b.x; }
+        if (d && on && b.last) {
+          const id = on.clip.replace(MIRROR, "");
+          if (d.phase === "beaten" && before[k] !== "beaten") { seen[id] = (seen[id] ?? 0) + 1; if ((b.x - b.side0) * d.commitSide > 0.35) wentWrong++; else console.log(`    ${on.clip}: only ${((b.x - b.side0) * d.commitSide).toFixed(2)} m the wrong way (run ${seed})`); }
+          const j = Math.hypot(b.x - b.last.x, b.y - b.last.y);
+          if (j > jump) { jump = j; jumpAt = `${on.clip} ${on.t.toFixed(2)} out ${on.out.toFixed(2)}`; }
+          if (d.phase === "beaten" && Math.hypot(b.x - d.x, b.y - d.y) > 4.2 && j > 0.3) back++;
+        }
+        b.last = { x: b.x, y: b.y };
+        b.m.b.bones.Hips.position.x = b.p.hipsRest.x; b.m.b.bones.Hips.position.z = b.p.hipsRest.z;
+        b.m.b.root.position.set(b.x - 34, 0, b.y); b.m.b.root.rotation.set(0, b.yaw, 0);
+        // two men share a body in this test (there are seven of them), so his bones are only followed while he is the only one
+        if (d && on && them.length < men.length) {
+          b.m.b.root.updateMatrixWorld(true);
+          const Q = new Map<string, THREE.Quaternion>();
+          for (const n of ["Hips", "Spine", "Head", "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg", "LeftArm", "RightArm"]) Q.set(n, b.m.b.bones[n].getWorldQuaternion(new THREE.Quaternion()));
+          if (b.q) Q.forEach((v, n) => {
+            const a = (b.q!.get(n)!.angleTo(v) * 180) / Math.PI;
+            if (n === "Hips" ? a > spin : a > bone) { if (n === "Hips") { spin = a; spinAt = `${on.clip} ${on.t.toFixed(2)} out ${on.out.toFixed(2)}`; } else { bone = a; boneAt2 = `${n} ${on.clip} ${on.t.toFixed(2)} out ${on.out.toFixed(2)}`; } }
+          });
+          b.q = Q;
+          low = Math.min(low, b.m.b.bones.Hips.getWorldPosition(new THREE.Vector3()).y);
+        }
+        if (d && on && you.last) { const c = Math.hypot(b.x - you.x, b.y - you.y); if (c < close) { close = c; closeAt = `${on.clip} ${on.t.toFixed(2)}, you in ${sk.now(you as never)?.clip ?? "the run"} (run ${seed})`; } }
+      }
+    }
+  }
+  ok(sold >= 20 && Object.values(SOLD).every((id) => seen[id] >= 3), `${sold} men went in, sold every way (${Object.entries(seen).map(([k, v]) => `${k} ${v}`).join(", ")}; ${tackled ? "and some got the ball" : "nobody got the ball"})`);
+  ok(wentWrong >= 0.9 * Object.values(seen).reduce((a, b) => a + b, 0), `${wentWrong} of ${Object.values(seen).reduce((a, b) => a + b, 0)} beaten men are well over to the wrong side as you pass`);
+  ok(close > 0.6, `you never run through one: ${close.toFixed(2)} m from hips to hips at the closest (${closeAt})`);
+  ok(jump < 0.21 && !back, `none jumps, and none is put back on his 2D spot: at most ${jump.toFixed(2)} m in a frame (${jumpAt})`);
+  ok(spin < 24 && bone < 60, `none snaps round: hips ${spin.toFixed(0)}, any other bone ${bone.toFixed(0)} degrees a frame (${spinAt}; ${boneAt2})`);
+  ok(low > 0.1 && low < 0.3, `the one who goes to ground is down on it (hips ${low.toFixed(2)} m up)`);
+}
+
+console.log("A step-over and no more (you run on; a man in front bites)");
+{
+  const dt = 1 / 60;
+  for (const sells of [1, -1] as const) {
+    const bodies = [men[0], men[3]].map((m, i) => {
+      for (const x of Object.values(m.p.actions) as THREE.AnimationAction[]) x.setEffectiveWeight(0);
+      const b = { p: m.p, m, play: new ClipPlayer(T, m.p.actions), state: "run", x: 34, y: i ? 52 : 60, vx: 0, vy: i ? 1 : -6, yaw: i ? 0 : Math.PI };
+      b.play.play("run", { fade: 0 });
+      return b;
+    });
+    const sk = createSkillPlay(T, new THREE.Group(), { loadAsync: () => Promise.reject(new Error("no")) }, loopInfo, set), gone: GoneIn = new Map();
+    const him = { x: 34, y: 52, phase: "closing", commitSide: 1 as 1 | -1, bite: undefined as undefined | { dir: 1 | -1; n: number } };
+    const spot = { x: 34, y: 60 }, ball = new THREE.Vector3();
+    let across = 0, ballAcross = 0, lunge = 0, jump = 0, foot = 0, bites = 0, was = false, end = 0;
+    const last = bodies.map((b) => ({ x: b.x, y: b.y }));
+    for (let i = 0; i < 130; i++) {
+      const t = i * dt; spot.y -= 6 * dt; him.y += 1 * dt;
+      if (i === 30) him.bite = { dir: sells, n: 1 };          // 0.3 s after you began it, as the run decides it
+      const figs = [{ sid: "you", ...spot, skill: i >= 12 ? { id: "stepover", dir: -sells, feint: true, n: 1 } : null }, { sid: "td0", x: him.x, y: him.y, ...manGoingIn(gone, 0, him, t) }];
+      sk.frame({ t, figures: figs, run: { line: { y: 20, x0: 0, x1: 68 }, arrows: [], rings: [], rate: 1 } } as unknown as EngineFrame);
+      bodies.forEach((b, k) => {
+        const f = figs[k], dx = f.x - b.x, dy = f.y - b.y, d = Math.hypot(dx, dy), go = Math.min(d, 9.5 * dt);
+        if (d > 1e-9) { b.x += (dx / d) * go; b.y += (dy / d) * go; }
+        if (!sk.step(b as never, f as unknown as EngineFrameFigure, dt)) { b.play.update(dt); b.p.mixer.update(dt); }
+        jump = Math.max(jump, Math.hypot(b.x - last[k].x, b.y - last[k].y)); last[k] = { x: b.x, y: b.y };
+      });
+      ball.set(spot.x - 34, set.ballR, spot.y - 0.9); sk.ball(ball, bodies[0] as never, dt, SIZE3D.ball);
+      if (i > 45) { across = Math.max(across, Math.abs(bodies[0].x - 34)); ballAcross = Math.max(ballAcross, Math.abs(ball.x)); }
+      if (i >= 12 && i < 30) {                                 // the boot that goes round goes to the side you sell
+        const m = bodies[0].m; m.b.bones.Hips.position.x = m.p.hipsRest.x; m.b.bones.Hips.position.z = m.p.hipsRest.z;
+        m.b.root.position.set(bodies[0].x - 34, 0, bodies[0].y); m.b.root.rotation.set(0, bodies[0].yaw, 0); m.b.root.updateMatrixWorld(true);
+        for (const n of ["LeftFoot", "RightFoot"]) { const w = m.b.bones[n].getWorldPosition(new THREE.Vector3()); foot = Math.max(foot, (w.x - (bodies[0].x - 34)) * sells); }
+      }
+      lunge = Math.max(lunge, (bodies[1].x - 34) * sells);
+      const on = !!sk.now(bodies[1] as never); if (on && !was) bites++; was = on; if (on) end = t;
+    }
+    const side = sells > 0 ? "right" : "left";
+    ok(foot > 0.45, `sold to the ${side}: the boot goes round to the ${side} (${foot.toFixed(2)} m out)`);
+    ok(across < 0.5 && ballAcross < 0.6, `he and the ball run straight on (at most ${across.toFixed(2)} and ${ballAcross.toFixed(2)} m across)`);
+    ok(bites === 1 && lunge > 0.25 && end < 1.9, `the man lunges to the ${side}, once (${lunge.toFixed(2)} m), and is himself again by ${(end - 0.5).toFixed(2)} s later`);
+    ok(jump < 0.21, `nobody jumps (${jump.toFixed(2)} m in a frame)`);
+  }
+}
 
 if (fails) { console.error(`${fails} failed`); process.exit(1); }

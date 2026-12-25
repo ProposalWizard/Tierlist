@@ -54,17 +54,17 @@ function standard(
       {
         label: bold,
         boss: s(-2), team: s(-4), fans: s(9), happiness: 2,
-        outcome: "Back pages love it. The dressing room reads it too.",
+        outcome: "That's the back page. Somebody's stuck it up in the dressing room.",
       },
       {
         label: teamFirst,
         boss: s(4), team: s(8), fans: s(2),
-        outcome: "The lads appreciate that one.",
+        outcome: "Nobody says thanks. Somebody's made you a tea.",
       },
       {
         label: guarded,
         boss: s(2), team: s(1), fans: s(-2),
-        outcome: "Nothing anybody can use. Which was the idea.",
+        outcome: "They all write it down. Then they all cross it out.",
       },
     ],
   };
@@ -91,21 +91,21 @@ export function pressQuestionFor(
 
   if (derby) {
     return won
-      ? standard("derby-win", "DERBY DAY", `You beat ${fixture.opponent}. How does it feel?`, 1.4,
-        "“This city is ours.”",
-        "“The lads were unbelievable today.”",
-        "“Three points, same as any other.”")
-      : standard("derby-loss", "DERBY DAY", `${fixture.opponent} got the better of you. What went wrong?`, 1.3,
-        "“I did my job. Others didn't.”",
-        "“We win together and we lose together.”",
-        "“We'll look at it and move on.”");
+      ? standard("derby-win", "DERBY DAY", `You've beaten ${fixture.opponent}. How does it feel? No, how does it really feel?`, 1.4,
+        "“They've gone very quiet, haven't they?”",
+        "“Ask the lads. I was blowing after ten minutes.”",
+        "“It's a win. Can I have my bag?”")
+      : standard("derby-loss", "DERBY DAY", `No win against ${fixture.opponent}. I've got to ask. What went wrong?`, 1.3,
+        "“I was all right. Ask the others.”",
+        "“All of us. Me first.”",
+        "“Dunno. We'll watch it back.”");
   }
 
   if (stats.goals >= 3) {
-    return standard("hat-trick", "MATCHBALL", "Three goals. Talk us through it.", 1.2,
-      "“I'm the best finisher at this club.”",
-      "“The service was perfect. I just applied it.”",
-      "“They went in. That's all that matters.”");
+    return standard("hat-trick", "MATCHBALL", "All those goals. Which one are you ringing your mum about?", 1.2,
+      "“All of them. Did you see them?”",
+      "“The passes did it. I was just there.”",
+      "“They went in, didn't they.”");
   }
 
   // A cheeky kick that didn't come off (see penaltyRunup.ts's cheekyStrike) —
@@ -114,42 +114,42 @@ export function pressQuestionFor(
   const cheeky = stats.cheekyMisses?.[0];
   if (cheeky) {
     const chip = cheeky.kind === "chip";
-    return standard("cheeky-miss", chip ? "PANENKA" : "SPOT OF BOTHER",
+    return standard("cheeky-miss", chip ? "THE CHIP" : "SPOT OF BOTHER",
       chip
-        ? "You tried to chip it and it didn't come off. Was that arrogant?"
-        : "Straight down the middle — and you missed. What happened?", 1.1,
-      "“I'd do it again tomorrow. That's the kind of player I am.”",
-      "“That one's on me. I've apologised to the lads.”",
-      chip ? "“Some go in, some don't. Move on.”" : "“Penalties get missed. Move on.”");
+        ? "You tried to chip him and it's not come off. Was that arrogant? A bit arrogant?"
+        : "Straight down the middle, and you've missed. What happened there?", 1.1,
+      "“I'll do it again next week.”",
+      "“That's on me. I've said sorry to them.”",
+      chip ? "“Some go in, some don't. Is that it?”" : "“People miss penalties. Is that it?”");
   }
 
   if (knockout && lost) {
-    return standard("cup-out", "OUT", `Out of the ${fixture.competition}. Where does that leave you?`, 1.25,
-      "“We weren't good enough, and I'll say that publicly.”",
-      "“Nobody in that dressing room stopped running.”",
-      "“It's a long season. We go again.”");
+    return standard("cup-out", "OUT", `So that's you out of the ${fixture.competition}. Where does that leave you?`, 1.25,
+      "“We weren't good enough. Put that in.”",
+      "“Nobody stopped running. Nobody.”",
+      "“It's a long season. What else can I say?”");
   }
 
   if (lost && margin >= 3) {
-    return standard("thrashing", "TAKEN APART", `${margin} goals. The supporters want an explanation.`, 1.3,
-      "“That is on all of us, and I include myself.”",
-      "“They're a good side. We'll be better for it.”",
-      "“I'm not going to pick anyone out in public.”");
+    return standard("thrashing", "TAKEN APART", `Beaten by ${margin}. What do you say to the people who paid for that?`, 1.3,
+      "“I'd want my money back.”",
+      "“They were good. We'll be all right.”",
+      "“I'm not naming anybody.”");
   }
 
   if (won && margin >= 3) {
-    return standard("rout", "RUTHLESS", `${margin} clear. Statement made?`, 1.0,
-      "“When we're at it, nobody in this league lives with us.”",
-      "“One good afternoon. We've won nothing yet.”",
-      "“Good day at the office.”");
+    return standard("rout", "RUTHLESS", `You've won by ${margin}. Is that a statement? Would you call it a statement?`, 1.0,
+      "“Who's stopping us? Go on, who?”",
+      "“One game. We've won nothing.”",
+      "“It was all right, yeah.”");
   }
 
   // Anything else: occasionally, and only when there is something to say.
   if (stats.rating >= 8.4 && rng() < 0.3) {
-    return standard("standout", "MAN OF THE MATCH", "You were the difference today.", 0.9,
-      "“I've been the best player on the pitch for weeks.”",
-      "“Any one of eleven could have had that today.”",
-      "“I'll let other people judge that.”");
+    return standard("standout", "MAN OF THE MATCH", "You looked the best player out there. Would you say that? Would you say it yourself?", 0.9,
+      "“I've been saying it for weeks.”",
+      "“Give it the keeper. He never gets it.”",
+      "“I don't do the marks. You do.”");
   }
 
   return null;

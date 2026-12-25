@@ -340,6 +340,21 @@ export const ADMIN_GUIDES = {
     ],
     dev: "app/star-guest-dev/page.tsx; switch lib/guest/config.ts; start/upgrade lib/guest/start.ts, captcha.ts, moveSaves.ts, campaignCareer.ts; campaigns lib/campaigns.ts; landing app/campaign/[campaign] (middleware.ts rewrites /play/<slug>); prompt components/guest/GuestSavePrompt.tsx, GuestPlayButton.tsx; hooks in app/star-dev/page.tsx; app/auth/callback/route.ts (guest_link=taken); SQL supabase/migrations/guest_accounts.sql; plan docs/plans/2026-10-25/guest-accounts-plan.md.",
   },
+  "/star-saves-dev": {
+    title: "Save messages",
+    what: "Every message about saving in one place, with made-up careers: the bars at the top of the screen, the pop-up after you refresh during a match, the last-saved lines, a save that won't open, and the backups list with copies kept by your account. Most of them only show when something goes wrong, so this is where to read the words.",
+    buttons: [
+      { group: "The page", items: [
+        ["The buttons on the bars", "Do nothing here. In the game they close the bar, or open the choice."],
+        ["Show it", "The pop-up you get when the page was refreshed during a match."],
+        ["Backups", "Two made-up account copies. Restore says it can't get them, because they are not real."],
+        ["Tell us", "On the save that won't open. This one is real: it sends the team a note."],
+      ] },
+    ],
+    saving: ["Three made-up things on this device while the page is open, gone when you leave. Never your own saves, never online."],
+    inGame: ["Everything here is in the game. The account copies need the star_career_history.sql table, which has not been run. The 'we put your money back' bar needs the save check switched from noting to blocking."],
+    dev: "app/star-saves-dev/page.tsx; bars components/star/SaveBars.tsx + SaveBar.tsx, words lib/star/saveBarWords.ts; lines components/star/SaveTimesLines.tsx; pop-up components/star/MatchNotFinished.tsx + lib/star/matchMark.ts; won't open components/star/SaveWontOpen.tsx; backups components/star/SaveBackupsView.tsx + lib/star/accountHistory.ts.",
+  },
   "/star-awards-night-dev": {
     title: "Season awards night",
     what: "The season's awards read out in a small hall: the host calls each award, the three nominees show, then the winner walks up from his table and lifts the trophy. Made-up results: you win 2 of the 5 (Golden Boot, Player of the Season) and lose 3.",
@@ -649,6 +664,12 @@ export const ADMIN_GUIDES = {
         ["Plays itself", "Watches like a film: it answers after a second and every chance goes in."],
         ["The chapters page", "The chapter cards with a made-up save, halfway through."],
         ["The endings page", "The five endings with two of them found."],
+        ["The score cards", "The card before every match, one after the other. Tap the card for the next one."],
+        ["The sounds", "Every sound and piece of music in the story, to listen to."],
+      ] },
+      { group: "The sounds", items: [
+        ["Scene 1 as it plays (and the others next to it)", "Plays that scene's sound with its words, at reading speed, without pictures. The button turns into Stop."],
+        ["Play / Stop", "One sound on its own. Places go round until you stop them (you may hear the join here: the game hides it)."],
       ] },
       { group: "Each chapter", items: [
         ["Play the chapter", "Starts at its first scene. Nothing is saved."],
@@ -1186,10 +1207,10 @@ export const ADMIN_GUIDES = {
   },
   "/star-aerials-dev": {
     title: "Headers and volleys",
-    what: "A test page: five ways to decide WHEN and HOW you hit a header or volley (Harry, 28 Nov 2026: \"the headers and volleys system just has never worked with WHEN you hit the ball\"), side by side with today's ball screen, on the real match. Also one aerial move forced at a time.",
+    what: "A test page: five ways to decide WHEN and HOW you hit a header or volley (Harry, 28 Nov 2026: \"the headers and volleys system just has never worked with WHEN you hit the ball\"), side by side with the old ball screen, on the real match. Also one aerial move forced at a time.",
     buttons: [
       { group: "1 · How you hit it", items: [
-        ["Today: ball screen", "The game as it is: the cross comes in, then the Head it? / Volley it? screen opens with its ring and you tap the ball."],
+        ["Old: ball screen", "The old way: the cross comes in, then the Head it? / Volley it? screen opens with its ring and you tap the ball."],
         ["1 · Landing ring", "A ring on the pitch closes onto where you meet the ball. Drag back (anywhere) to aim and set power, let go as the ring goes green. Early: under it. Late: off its edge."],
         ["2 · Aim first", "Tap where in the goal (the dashed box) while the cross is in the air. Your man meets it himself; his Aerial sets how good his timing is."],
         ["3 · Swipe through", "Swipe through the ball as it reaches the white ring: the swipe's direction aims it, its speed is the power, off the middle glances it."],
@@ -1201,16 +1222,17 @@ export const ADMIN_GUIDES = {
         ["Header chance / Volley chance", "Which chance plays. Picking the other kind while a move is forced goes back to Random."],
         ["Replay", "The same chance again, from the cross."],
         ["New chance", "A fresh chance of the same kind."],
+        ["With its build-up / Just the cross", "With: a chance the match serves, after its own build-up, as in a career. Just the cross: a made-up chance that starts as the ball is crossed."],
       ] },
       { group: "3 · The move", items: [
-        ["Standing header / Jumping header / Diving header", "Forces that header on every header chance (today's ball screen), and plays a header chance now."],
-        ["Chest volley / Front volley / Side volley / Bicycle kick / Scorpion kick", "Forces that volley move on every volley chance (today's ball screen), and plays a volley chance now."],
+        ["Standing header / Jumping header / Diving header", "Forces that header on every header chance, and plays a header chance now."],
+        ["Chest volley / Front volley / Side volley / Bicycle kick / Scorpion kick", "Forces that volley move on every volley chance, and plays a volley chance now."],
         ["🎲 Random (game picks)", "No force: the game picks the move from the ball's height and angle, your Aerial and your Technique, as in a career."],
       ] },
     ],
     saving: ["Nothing. The way you hit it and the forced move live on this page only and are cleared when you leave. Nothing commits to the repo."],
-    inGame: ["Nowhere yet: the game keeps today's ball screen until Harry picks one of the five. The moves are the game's own (career, highlights, the Head & Volley drill)."],
-    dev: "app/star-aerials-dev/page.tsx · lib/star/airControl.ts (setTestAirControl, the timing rule, each idea's strike, AIR_CONTROL_NUMBERS) · components/star/AirControlLab.tsx (the marks and the input) · components/star/CanvasMatch.tsx (airLabNow, airLabFrame, airLabStrike; only with the switch set) · lib/star/aerialMoves.ts (setTestAerialMove) · scripts/aerial/control-measure.mts · tests/star/airControl.mts · docs/plans/AERIALS_OPTIONS_2026-11-28.md",
+    inGame: ["The game uses 4 (tap, hold, release) for a header and 1 (the landing ring) for a volley: career, highlights and the Aerial drill. The moves are the game's own (career, highlights, the Head & Volley drill)."],
+    dev: "app/star-aerials-dev/page.tsx · lib/star/airControl.ts (setTestAirControl, the timing rule, each idea's strike, AIR_CONTROL_NUMBERS) · components/star/AirControlLab.tsx (the marks and the input) · components/star/CanvasMatch.tsx (airLabNow, airLabFrame, airLabStrike) · lib/star/airLive.ts (the cross's clock and the camera) · lib/star/aerialMoves.ts (setTestAerialMove) · scripts/aerial/control-measure.mts · tests/star/airControl.mts · docs/plans/AERIALS_OPTIONS_2026-11-28.md",
   },
   "/star-live-chances-dev": {
     title: "Live chances",
@@ -1246,6 +1268,30 @@ export const ADMIN_GUIDES = {
     saving: ["Nothing. The switch and dials live on this page only and reset when you leave."],
     inGame: ["Only when \"Live chances\" is on, on that phone (off by default): Settings → Match (admins) or Settings → Updates. In the game the timing comes from your real stats (tired legs count), never this page's sliders."],
     dev: "app/star-live-chances-dev/page.tsx · lib/star/liveChance.ts (plan, ball, swing read; setLiveTest) · components/star/CanvasMatch.tsx (stepLive, liveSwing, liveMiss, startLiveMadeUp) · tests/star/liveChance.mts · scripts/film/live/livecheck.mjs",
+  },
+  "/star-story-match-dev": {
+    title: "Story matches",
+    what: "The football of the story mode: seventeen short matches, forty-one kicks, each one a set chance on the real match in 3D. Play a whole match from its kick-off card, or one kick.",
+    buttons: [
+      { group: "The list", items: [
+        ["Play the match", "From the kick-off card to the final score, as the story plays it."],
+        ["74' pass: Jamie, pass", "One kick on its own: the minute, its short name, who you are and what kind of kick it is. It stops after that kick."],
+        ["You told the referee / You kept quiet", "What you did in the story before the last match of the final. It changes that match's score only (2-2 or 1-1 as it opens)."],
+        ["Play it again", "The last match once more. The line above it says how each kick went, as the story will hear it."],
+      ] },
+      { group: "In a match", items: [
+        ["Drag back from the ball, let go", "Aim and power, as in the game. A bad foot swings the arrow about: let go as it comes past where you want it."],
+        ["Tap the ball", "Where you strike it. Under it lifts it; a bad foot gets further under than you meant."],
+        ["LEFT / RIGHT", "Only where the story gives you the choice. Left is quick and worse; right is your good foot, and somebody comes at you while you wait for it."],
+        ["Go again", "Once a match, after a miss: the same kick again."],
+        ["Carry on", "On with the match. The story goes on either way."],
+        ["Tap a card", "Skips the kick-off card, the cut between two kicks and the final score."],
+        ["✕", "Back to this list (on this page only)."],
+      ] },
+    ],
+    saving: ["Nothing. This page puts \"Match view 3D\" on while a match is open and puts your own choice back when you leave."],
+    inGame: ["In the story mode, between the scenes."],
+    dev: "app/star-story-match-dev/page.tsx · components/star/storyMode/match/ (StoryMatch.tsx, frameTap.tsx, finger.ts) · lib/star/storyMode/match/ (moments.ts the kicks, foot.ts the feet, score.ts the scores, teams.ts, ground3d.ts the grounds) · tests/star/storyMatches.mts (?m=derby1&moment=boo opens one kick)",
   },
   "/star-mss-dev": {
     title: "Mini Soccer Star look",
@@ -1902,12 +1948,13 @@ export const ADMIN_GUIDES = {
 
   "/star-training-dev": {
     title: "Training Levels",
-    what: "Play any of the 30 levels of any training game straight away, and change any level (Edit level): drag the ball, cones and men on its picture or set its numbers, the way the Scenario Gallery edits a chance.",
+    what: "Play any of the 90 levels of any training game straight away, and change any of the first 30 (Edit level): drag the ball, cones and men on its picture or set its numbers, the way the Scenario Gallery edits a chance.",
     buttons: [
       {
         group: "The level list",
         items: [
           ["Power / Technique / Free Kick / Pace / Vision / Aerial", "The tabs at the top: which training game's levels to show. Aerial (Head & Volley, 21 Oct 2026) is a cross met in the air: a header on odd levels, a volley on even ones."],
+          ["1–30 / 31–60 / 61–90", "Which thirty levels to show. The first thirty are the ones you edit. 31 to 60 are the same games from the other side of the pitch; 61 to 90 swap sides and stand you wider. They are made from the first thirty, so an edit there changes them too."],
           ["A level tile", "Picks that level; tap it again to play it. The line under the number is what it asks for (distance and blockers, gate size, wall, chasers, options and time). Stars appear on a tile after you've played it here."],
           ["The dot on a tile", "Amber: unsaved changes. Green: a saved edit every career plays. Orange: saved on this device only."],
           ["The level panel (right; pinned to the bottom on a phone)", "The picked level: its game, what it asks for, what it plays with, your stars here, and a real picture of that game (taken at level 15)."],
@@ -2190,20 +2237,24 @@ export const ADMIN_GUIDES = {
         ["Try to cheat", "Writes 99,999 gems and the boots into this browser, the way someone with dev tools would, then asks the server again. A small table shows this browser's fake values next to what the server says, and the line under it shows nothing changed."],
         ["Clear it", "Takes those fake values back out of this browser."],
       ] },
+      { group: "The Gems tab (preview)", items: [
+        ["The Gems tab (panel)", "A picture of the Store's Gems tab with made-up numbers, so you can see it before payments are switched on. Its buttons do nothing here: nothing is bought and nothing is charged."],
+      ] },
     ],
     saving: [
       "Shared, at once, on the server: gems in the Supabase table star_wallet, every gem change in star_wallet_ledger (never edited), and what each account owns in star_entitlements. The items for sale and their prices are in star_paid_items.",
       "Nothing is kept in this browser or in the career save. Nobody can change these tables from a browser — only the server can.",
     ],
     inGame: [
-      "Nowhere yet: there are no paid items in the game. This is the base they will be built on.",
+      "Store → Gems: gem packs for real money, looks bought with gems, and the Golden Pass. The tab shows only once payments are switched on.",
       "When there are, the game asks the server whether you own one, never the save. Match money (★) can never buy a paid item.",
     ],
     needs: [
       "supabase/migrations/star_wallet.sql must be run in the Supabase SQL Editor. Until then the page says \"Gems aren't switched on yet\" and nothing can be bought or given.",
-      "No payment provider yet (Apple, Google or Stripe). The payments address refuses everything, so the only source of gems is the admin button.",
+      "supabase/migrations/star_gems_shop.sql must be run too, before the Stripe keys go in.",
+      "Payments come from Stripe. Until STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET are set in Vercel, the payments address refuses everything and the only source of gems is the admin button. A test key = admins only.",
     ],
-    dev: "app/star-wallet-dev/ · lib/star/wallet.ts, lib/star/useWallet.ts · app/api/star/wallet (GET), /buy, /webhook (refuses all) · app/api/admin/wallet/grant · supabase/migrations/star_wallet.sql (spend_gems, grant_gems, grant_item) · tests/star/wallet.mts · PAID_ITEMS.md",
+    dev: "app/star-wallet-dev/ · lib/star/wallet.ts, lib/star/useWallet.ts · app/api/star/wallet (GET), /buy, /webhook (Stripe; refuses all until its keys are set) · app/api/star/gems/checkout · components/star/store/GemsTab.tsx · app/api/admin/wallet/grant · supabase/migrations/star_wallet.sql (spend_gems, grant_gems, grant_item) · tests/star/wallet.mts · PAID_ITEMS.md",
   },
   "/star-phone3d-dev": {
     title: "3D phone (test)",
@@ -2811,6 +2862,38 @@ export const ADMIN_GUIDES = {
     saving: ["Nothing on the career here is saved. \"In my garden\" is kept on this device only.", "In a career (with the setting on): garden XP, best lap times, laps and the stable horse's energy are saved with the career; your own horse's energy is its normal energy."],
     inGame: ["Phone → Garden, only while \"In my garden\" is On on that device (off for everyone until Harry tries it).", "Riding training (match fitness, and the horse's speed and stamina) stays off behind its own switch, like the gym's."],
     dev: "lib/star/gardenLevels.ts (XP, levels, applyRide), lib/star/garden3d/levelLayout.ts (the plan), levelZones.ts (the 3D, riding, HUD), rideHorse.ts (horse, tack, rider pose), riding.ts (gaits, energy, laps, RIDE_CAREER_EFFECT), levelsFlag.ts; scene.ts opts.levels; tests/star/gardenLevels.mts.",
+  },
+  "/star-free-roam-dev": {
+    title: "Secret Free Roam",
+    what: "The game for a video: your mate plays Free Roam here while you change it with your voice from your own phone.",
+    buttons: [{ items: [
+      ["The code", "Type it on your phone at knowitball.co.uk/star-free-roam-dev/remote. This device keeps the same code."],
+      ["Start the game", "Opens Free Roam full screen, with no menus and nothing that says it can change. No clock: it goes on until you close the page."],
+      ["The game (phone)", "Left thumb: move. Tap: pass. Swipe: shoot. Call: ask for the ball."],
+      ["The game (computer)", "WASD or arrows: move. Shift: sprint. Click: pass. Hold and let go: shoot. F: call for the ball."],
+    ] }],
+    saving: ["Nothing is saved. The player and the score are made up for this page."],
+    inGame: ["Nowhere. Players never get the changes: only this page can switch them on."],
+    dev: "app/star-free-roam-dev/page.tsx; lib/star/play3d/tricks.ts (the changes and their limits), World.setTricks, scene.ts showTricks; the line is lib/gaffers/net/wire.ts on a \"secret-<code>\" channel. Test: tests/star/tricks.mts.",
+  },
+  "/star-free-roam-dev/remote": {
+    title: "Secret remote",
+    what: "Your screen for Secret Free Roam. Whisper a change and it happens in your mate's game.",
+    buttons: [{ items: [
+      ["Connect", "Joins the game with that code, and turns your microphone on."],
+      ["Hold and whisper", "Hold it, say the change, let go. Only what you say while holding it is used."],
+      ["\"Claude, …\"", "Start with the name Claude and you don't need the button. Anything else said in the room is ignored."],
+      ["Or type it / Send", "The same, without your voice."],
+      ["Undo", "Takes back the last change."],
+      ["Back to normal", "Puts the whole game back."],
+      ["Photo mode", "Hides the score and the hints on the game, for thumbnail photos. Tap again to bring them back."],
+      ["One tap", "Ready-made changes that don't need Claude. Tap again to turn one off."],
+      ["What changed", "Each change, and the time from your last word to when it was on your mate's screen."],
+    ] }],
+    saving: ["Nothing is saved, except the code on this device. Your browser's own speech service turns your voice into words; the words said to Claude go to the AI service. No sound is kept by us."],
+    inGame: ["Nowhere. It only reaches the game on /star-free-roam-dev with the same code."],
+    needs: ["Claude only answers on the live site. It shares the £5 a month limit with Talk back. If Claude is slow or off, plain words such as \"tiny goal\" still work."],
+    dev: "app/star-free-roam-dev/remote/page.tsx; lib/secretGame.ts (the prompt, reading the answer, the back-up words, Hear); POST /api/admin/secret-game; lib/liveSpend.ts (limit).",
   },
   "/star-training3d-dev": {
     title: "3D Training",
@@ -3554,18 +3637,18 @@ export const ADMIN_GUIDES = {
 
   "/star-dribble-stick-dev": {
     title: "Dribble on the stick (test)",
-    what: "The real match, where every chance you get is a dribble run. Try moving with a stick, as in the 3D games, against the game's own swipe.",
+    what: "The real match, where every chance you get is a dribble run. The game's thumb stick against the old swipe.",
     buttons: [
       {
         items: [
-          ["Stick / Swipe", "How you move on the run. Stick: a stick under your left thumb sets your speed and direction. Swipe: the game's own controls. Each press starts a new match."],
-          ["The stick (left half)", "Put your thumb down anywhere on the left. A small push walks, a full push sprints. Let go and you stop. A fast flick sideways knocks the ball past a man."],
+          ["Stick / Swipe", "How you move on the run. Stick: a stick under your left thumb sets your speed and direction, on your own legs and stamina bar (the game's way). Swipe: the old way. Each press starts a new match."],
+          ["The stick (left half)", "Put your thumb down anywhere on the left. A small push jogs, a full push sprints and drains the stamina bar. Let go and you stop. A fast flick sideways knocks the ball past a man. On a computer: W A S D, Shift sprints, Space knocks it past."],
           ["Right half", "Tap a team-mate to pass to him. A fast sideways swipe knocks the ball past a man."],
         ],
       },
     ],
     saving: ["Nothing is saved. It is a test match: no career, nothing counted."],
-    inGame: ["Nothing here is in the game yet. The game still uses the swipe."],
+    inGame: ["The stick is in the game: every run with the ball in a match (since 25 Dec 2026). The swipe is only here."],
     dev: "app/star-dribble-stick-dev/page.tsx · lib/star/firstPersonDribble.ts (THE STICK) · components/star/CanvasMatch.tsx (dribbleControl, dribbleOnly) · tests/star/dribbleStick.mts",
   },
 

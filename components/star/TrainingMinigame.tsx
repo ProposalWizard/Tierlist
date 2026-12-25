@@ -1,10 +1,10 @@
 "use client";
 import { markDrillFreeKick } from "@/lib/star/kindRules";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { Skills } from "@/lib/star/types";
-import { starsForTry } from "@/lib/star/trainingLevels";
+import type { CareerState, Skills } from "@/lib/star/types";
+import { LADDER_LEVELS, TRAINING_LEVELS, applyLevelResult, nextPoint, starsForTry, starsOf, totalStars } from "@/lib/star/trainingLevels";
 import {
-  levelConfig, levelSeedOf, easePowerLevel,
+  levelConfig, levelSeedOf, easePowerLevel, visionTurned,
   type AnyLevel, type PowerLevel, type TechniqueLevel, type FreeKickLevel, type PaceLevel, type VisionLevel, type AerialLevel,
 } from "@/lib/star/trainingLevelData";
 import {
@@ -38,7 +38,7 @@ import type { ScenePicture } from "@/lib/star/scenePicture";
 import type { ChanceResolved } from "./CanvasMatch";
 import { revealOnScreen } from "@/lib/revealOnScreen";
 import { createContext, useContext } from "react";
-import { Burst, Glow, KitStyles, Shine, rgba } from "./ui";
+import { Burst, Glow, KitStyles, Shine, SquareBar, rgba } from "./ui";
 
 /**
  * TRAINING, REBUILT.
@@ -90,8 +90,11 @@ interface Props {
   skill: keyof Skills;
   /** Your club's colour, to light the drill like the Home screens. */
   glow?: string;
-  /** Which of the 30 training levels is being played (lib/star/trainingLevels.ts). */
+  /** Which of the skill's 90 training levels is being played (lib/star/trainingLevels.ts). */
   trainingLevel: number;
+  /** The career's stars on this skill's levels: the end screen then shows what
+   *  the level paid (the bar to your next point). Absent on test pages. */
+  levelStars?: number[];
   /**
    * The player's CURRENT value in the stat being trained, 0-100.
    *
@@ -205,7 +208,9 @@ function Shell({
   }, []);
   const { skill, glow } = useContext(DrillLook);
   const look = SKILL_LOOK[skill];
-  const onTry = Math.max(0, TRIES - results.length);
+  // Once you have passed, the row stops on that try: the stars beside the level are the ones you just won.
+  const hit = results.indexOf(true);
+  const onTry = Math.max(0, TRIES - (hit >= 0 ? hit : results.length));
   return (
     <div className="h-[100dvh] overflow-y-auto text-white flex flex-col items-center py-3 px-3"
       style={{ background: `radial-gradient(90% 50% at 50% 0%, ${rgba(glow, 0.35)}, transparent 70%), var(--sk-page, linear-gradient(180deg, #0b1220, #05070d))` }}>
@@ -226,7 +231,7 @@ function Shell({
             <div className="flex items-center gap-1.5">
               {Array.from({ length: TRIES }).map((_, i) => {
                 const r = results[i];
-                const now = r === undefined && i === results.length;
+                const now = hit < 0 && r === undefined && i === results.length;
                 return (
                   <span key={i}
                     className={`grid h-7 w-7 place-items-center rounded-full text-[12px] font-black ${now ? "animate-pulse" : ""}`}
@@ -512,7 +517,7 @@ function StrikeDrill({
   // layout on every try, so it can be learnt (Mikey, 25 Sep 2026). The
   // numbers are the level's row (lib/star/trainingLevelData.ts).
   const rep = 0;
-  const { results, attempt, done } = useTries(onFinish);
+  const { results, attempt } = useTries(onFinish);
   // Power is the level's row eased toward YOUR Power when you are behind it
   // (Harry, 2 Oct 2026). Held for the whole drill: a level is one picture.
   const powerNow = skills.power;
@@ -576,7 +581,10 @@ function StrikeDrill({
     let text: string;
     if (setup.gate && setup.gateCfg) {
       q = gateQuality(crossedRef.current, setup.gateCfg, setup.gate.centre.x);
-      text = q >= 0.9 ? "THREADED!" : q >= 0.45 ? "THROUGH" : q > 0 ? "CLIPPED IT" : "MISSED THE GATE";
+      // Between the cones but over head height: say so ("missed" read as wrong on a ball seen going through).
+      const c = crossedRef.current;
+      const over = !!c && c.z > setup.gateCfg.maxHeight && Math.abs(c.x - setup.gate.centre.x) <= setup.gateCfg.gateWidth / 2;
+      text = q >= 0.9 ? "THREADED!" : q >= 0.45 ? "THROUGH" : q > 0 ? "CLIPPED IT" : over ? "TOO HIGH" : "MISSED THE GATE";
     } else {
       const o = info.teammateShot ? "saved" : info.outcome;
       const reached = o === "goal" || o === "rebound" || o === "wide" || o === "over" || o === "post";
@@ -601,7 +609,7 @@ function StrikeDrill({
   // Your Aerial rides on the kick skills, so the strike screen can show your jump.
   const kickSkills = useMemo(() => ({ power: skills.power, technique: skills.technique, aerial: skills.aerial }), [skills.power, skills.technique, skills.aerial]);
   const instruction = kind === "aerial"
-    ? "The cross comes in and you meet it: tap the ball before the ring runs out. Hit its left side to send it right; head it on top, volley it as it drops."
+    ? "Header: hold to jump, slide to aim, let go on the green. Volley: drag back to aim, let go as the ring closes."
     : kind === "technique"
     ? "Drag back to aim and set power. Pick a spot on the ball to bend it through the cones."
     : kind === "freeKick"
@@ -611,7 +619,9 @@ function StrikeDrill({
   return (
     <Shell title={SKILL_TITLES[kind]} instruction={instruction} results={results} trainingLevel={trainingLevel} onExit={onExit}>
       <div className="relative">
-        {!done && <EngineFeature
+        {/* Stays up after the last try: the stars come 0.85 s later, the match's next chance 1.6 s later.
+            (It used to go at once, and the word for your best kick flashed over an empty page.) */}
+        <EngineFeature
           openOn={openOn}
           onChanceResolved={onChanceResolved}
           onBallStep={onBallStep}
@@ -621,7 +631,7 @@ function StrikeDrill({
           keeperStrength={keeperStrength}
           seed={seedRef.current}
           scene={view.openGoal ? { ...DRILL_SCENE.power, keeper: false } : DRILL_SCENE[kind]}
-        />}
+        />
         {brief && (
           // Bottom-left, on the grass (Mikey's phone test, 17 Nov 2026: at the top
           // it sat over the goal, then over "Where do you strike it?").
@@ -643,7 +653,7 @@ function GauntletDrill({ trainingLevel, onFinish, onExit, override }: { training
   // The same run a real match serves (FirstPersonDribble, same camera
   // settings as CanvasMatch's own mount). The level's row sets how many men,
   // how quick they are, and how quick you run (lib/star/trainingLevelData.ts).
-  const { results, attempt, done } = useTries(onFinish);
+  const { results, attempt } = useTries(onFinish);
   const [flash, setFlash] = useState<{ text: string; good: boolean } | null>(null);
   const [runKey, setRunKey] = useState(0);
   const cfg = override ?? levelConfig("pace", trainingLevel);
@@ -673,23 +683,23 @@ function GauntletDrill({ trainingLevel, onFinish, onExit, override }: { training
       results={results} trainingLevel={trainingLevel} onExit={onExit}
     >
       <div className="relative w-full overflow-hidden rounded-xl" style={{ aspectRatio: "5 / 8" }}>
-        {!done && (
-          <FirstPersonDribble
-            key={runKey}
-            embedded
-            seed={levelSeedOf("pace", trainingLevel, cfg)}
-            pace={cfg.runPace}
-            oppStrength={cfg.oppStrength}
-            waveSizes={waveSizes}
-            chaseEye={5}
-            chasePitchDeg={5}
-            chaseOffset={4}
-            cameraFollowRate={10}
-            knockOn
-            lanes={cfg.lanes}
-            onComplete={onComplete}
-          />
-        )}
+        {/* Stays up after the last run too, as the kicking drills do. */}
+        <FirstPersonDribble
+          key={runKey}
+          embedded
+          seed={levelSeedOf("pace", trainingLevel, cfg)}
+          pace={cfg.runPace}
+          oppStrength={cfg.oppStrength}
+          waveSizes={waveSizes}
+          chaseEye={5}
+          chasePitchDeg={5}
+          chaseOffset={4}
+          cameraFollowRate={10}
+          knockOn
+          lanes={cfg.lanes}
+          onComplete={onComplete}
+          endWords={false}
+        />
         {flash && <Flash text={flash.text} good={flash.good} />}
       </div>
     </Shell>
@@ -751,9 +761,9 @@ function VisionDrillView({ trainingLevel, skills, onFinish, onExit, override }: 
     let live = true;
     setBuilt(false);
     const levelOf = (n: number) => {
-      if (n === trainingLevel) return { ask: visionAsk(cfg), seed };
+      if (n === trainingLevel) return { ask: visionAsk(cfg), seed, turned: visionTurned(n) };
       const c = levelConfig("vision", n);
-      return { ask: visionAsk(c), seed: levelSeedOf("vision", n, c) };
+      return { ask: visionAsk(c), seed: levelSeedOf("vision", n, c), turned: visionTurned(n) };
     };
     void visionLevelPicturesAsync(trainingLevel, levelOf, TRIES).then((p) => { if (live) { setPics(p); setBuilt(true); } });
     return () => { live = false; };
@@ -1027,7 +1037,48 @@ const VISION_SCENE: ScenePicture = { banners: false };
 
 // ═══════════════════════════════════════════════════════════════════════════
 
-function CompleteScreen({ title, trainingLevel, stars }: { title: string; trainingLevel: number; stars: number }) {
+/**
+ * WHAT THE LEVEL PAID. Ninety levels means a star is often less than a point
+ * (trainingLevels.ts), so the end of a drill shows where it went: the bar to
+ * your next point fills, and each time it is full the skill goes up one.
+ */
+function PointBar({ levelStars, trainingLevel, stars, skills }: { levelStars: number[]; trainingLevel: number; stars: number; skills: Skills }) {
+  const { skill } = useContext(DrillLook);
+  const look = SKILL_LOOK[skill];
+  const frames = useMemo(() => {
+    const before = { skills, trainingStars: { [skill]: levelStars } } as unknown as CareerState;
+    const after = applyLevelResult(before, skill, trainingLevel, stars).career;
+    const from = Math.round(skills[skill]), gained = Math.round(after.skills[skill]) - from;
+    const bar = (c: CareerState) => Math.max(3, nextPoint(totalStars(starsOf(c, skill))) * 100);
+    const each = Math.min(420, 1300 / Math.max(1, gained));
+    const out: { value: number; bar: number; glide: number; ms: number }[] = [{ value: from, bar: bar(before), glide: 0, ms: 700 }];
+    for (let i = 1; i <= gained; i++) {
+      out.push({ value: from + i - 1, bar: 100, glide: each, ms: each + 40 }, { value: from + i, bar: 3, glide: 0, ms: 60 });
+    }
+    out.push({ value: from + gained, bar: bar(after), glide: 500, ms: 0 });
+    return out;
+    // The result is fixed once this screen is up.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const [at, setAt] = useState(0);
+  useEffect(() => {
+    if (at >= frames.length - 1) return;
+    const t = window.setTimeout(() => setAt(at + 1), frames[at].ms);
+    return () => window.clearTimeout(t);
+  }, [at, frames]);
+  const f = frames[at], up = f.value > frames[0].value;
+  return (
+    <div className="relative mt-5 text-left" data-point-bar>
+      <div className="flex items-end justify-between">
+        <span className="text-[13px] font-bold text-white">{look.label}</span>
+        <span key={f.value} className={`text-[30px] font-black leading-none tabular-nums ${up ? "kib-pop" : ""}`} style={{ color: look.accent, textShadow: `0 0 14px ${rgba(look.accent, 0.6)}` }}>{f.value}</span>
+      </div>
+      <SquareBar value={f.bar} duration={f.glide} colors={[look.accent, "#fde68a"]} className="mt-1.5 h-3.5" animate />
+    </div>
+  );
+}
+
+function CompleteScreen({ title, trainingLevel, stars, levelStars, skills }: { title: string; trainingLevel: number; stars: number; levelStars?: number[]; skills: Skills }) {
   const { skill, glow } = useContext(DrillLook);
   const look = SKILL_LOOK[skill];
   const verdict = stars === 3 ? "First time!" : stars === 2 ? "Second try" : stars === 1 ? "Just made it" : "Not this time";
@@ -1057,8 +1108,12 @@ function CompleteScreen({ title, trainingLevel, stars }: { title: string; traini
         <div className="relative mt-4 text-2xl font-black italic text-white">{verdict}</div>
         <div className={`relative mx-auto mt-2 inline-block rounded-full px-3 py-1 text-[12px] font-black ${stars > 0 ? "bg-amber-400 text-gray-950" : "bg-white/15 text-white"}`}
           style={stars > 0 ? { boxShadow: "0 0 16px rgba(251,191,36,.6)" } : undefined}>
-          {stars > 0 ? (trainingLevel < 30 ? `LEVEL ${trainingLevel + 1} UNLOCKED` : "TOP LEVEL DONE") : "Try it again next time"}
+          {stars === 0 ? "Try it again next time"
+            : trainingLevel >= LADDER_LEVELS ? "TOP LEVEL DONE"
+            : trainingLevel % TRAINING_LEVELS === 0 ? `LEVELS ${trainingLevel + 1} TO ${trainingLevel + TRAINING_LEVELS} OPEN`
+            : `LEVEL ${trainingLevel + 1} UNLOCKED`}
         </div>
+        {stars > 0 && levelStars && <PointBar levelStars={levelStars} trainingLevel={trainingLevel} stars={stars} skills={skills} />}
       </div>
     </div>
   );
@@ -1077,7 +1132,7 @@ export default function TrainingMinigame(props: Props) {
   );
 }
 
-function TrainingMinigameInner({ skill, trainingLevel, skills, onComplete, onExit, levelOverride, asDrawn }: Props) {
+function TrainingMinigameInner({ skill, trainingLevel, levelStars, skills, onComplete, onExit, levelOverride, asDrawn }: Props) {
   const [result, setResult] = useState<number | null>(null);
   // Level 1 of every game opens on a short how-it-works card.
   const [introDone, setIntroDone] = useState(trainingLevel !== 1);
@@ -1092,7 +1147,7 @@ function TrainingMinigameInner({ skill, trainingLevel, skills, onComplete, onExi
     }
   }, [result, onComplete]);
 
-  if (result !== null) return <CompleteScreen title={SKILL_TITLES[skill]} trainingLevel={trainingLevel} stars={result} />;
+  if (result !== null) return <CompleteScreen title={SKILL_TITLES[skill]} trainingLevel={trainingLevel} stars={result} levelStars={levelStars} skills={skills} />;
   if (!introDone) return <TrainingIntro skill={skill} onStart={() => setIntroDone(true)} />;
 
   switch (skill) {

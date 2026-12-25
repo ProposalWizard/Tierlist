@@ -1,5 +1,6 @@
 import { mulberry32 } from "../season";
 import { CLUB_SHORT_NAMES } from "../clubs";
+import { cutText } from "../cleanText";
 import type { Facts, FactValue, VoiceProfile } from "./types";
 
 /**
@@ -74,7 +75,7 @@ function fromPool(p: Pool, reg: Register, rng: () => number): string {
 const GOAL_COUNT: Record<number, Pool> = {
   1: {
     any: ["a goal", "one", "the goal"],
-    formal: ["a goal", "the only goal of his afternoon"],
+    formal: ["a goal", "one goal"],
     raw: ["a goal", "one"],
   },
   2: {
@@ -89,8 +90,8 @@ const GOAL_COUNT: Record<number, Pool> = {
     casual: ["a hat-trick", "the matchball", "three"],
     raw: ["a HAT-TRICK", "three", "the matchball"],
   },
-  4: { any: ["four", "four goals", "an unthinkable four"] },
-  5: { any: ["five", "FIVE", "five goals in one afternoon"] },
+  4: { any: ["four", "four goals", "four of them"] },
+  5: { any: ["five", "FIVE", "five goals in one game"] },
 };
 
 const LATE: Pool = {
@@ -254,8 +255,9 @@ export function groupedGoalLines<T>(
 
 export function initialsOf(name: string): string {
   const parts = name.replace(/^@/, "").split(/[\s_]+/).filter(Boolean);
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  // Whole characters: half an emoji here stopped careers saving (cleanText.ts).
+  if (parts.length === 1) return cutText(parts[0], 2).toUpperCase();
+  return (cutText(parts[0], 1) + cutText(parts[parts.length - 1], 1)).toUpperCase();
 }
 
 export function ordinal(n: number): string {

@@ -1,0 +1,141 @@
+/* THE STORY'S FOOTBALL (StoryMatch.tsx). The 3D fills the whole screen; the match's own 2D canvas is a see-through
+   strip in the middle that takes the finger. Words sit over the picture: the score at the top, your foot and one line
+   at the bottom, gone as soon as you pull. Same colours and type as the story's screens (../storyMode.css).
+   Nothing here is used by any other screen: every rule starts at .sm. */
+
+.sm {
+  position: fixed; inset: 0; z-index: 96; overflow: hidden; background: #05070a; color: #f4ecdc;
+  --amber: #f5a818; --paper: #f4ecdc; --dim: rgba(244, 236, 220, 0.72);
+  --disp: var(--font-pitch), Oswald, Impact, "Arial Narrow", sans-serif;
+  --t: max(10px, env(safe-area-inset-top)); --b: max(14px, env(safe-area-inset-bottom));
+  /* the match's strip: as wide as the real match, never taller than the screen */
+  --w: min(390px, 100vw, 62.5dvh); --u: min(1vw, 1.9dvh);
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.sm button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+
+/* ---- the match ---- */
+.sm-game { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.sm-game > [data-career-3d], .sm-game > [data-career-3d] > div { width: var(--w) !important; max-width: none !important; margin: 0 !important; }
+.sm-game > [data-career-3d] > div * { max-width: none; }
+.sm-game [data-real3d] { position: fixed !important; inset: 0 !important; }
+.sm-game .aspect-\[5\/8\], .sm-game .border-emerald-800\/80 { border-color: transparent !important; border-radius: 0 !important; box-shadow: none !important; }
+/* the strike screen: over everything, whatever shape the strip is */
+@media (orientation: portrait) {
+  .sm-game .z-30.flex-col.overflow-hidden { position: fixed !important; inset: 0 !important; }
+}
+/* the match's own helpers. This screen says it once, in one place. */
+.sm [data-stamina], .sm [data-power-shot], .sm [data-cam-lock], .sm [data-live-hint], .sm [data-first-use-coach], .sm [data-first-chance-coach],
+.sm [data-first-header-coach], .sm [data-call-for-it], .sm [data-mikey-popup], .sm [data-aim-hint], .sm [data-nudge-hint] { display: none !important; }
+.sm button[aria-label^="Turn on Touch Mode"], .sm button[aria-label^="Turn off Touch Mode"] { opacity: 0 !important; pointer-events: none !important; }
+/* the kick-off card is the wait: the matchday programme stays away while a story match is open */
+:root[data-story-match] .lc-root[data-loading-section="match"] { visibility: hidden !important; pointer-events: none !important; }
+
+/* ---- the score ---- */
+.sm-top { position: absolute; left: 0; right: 0; top: 0; padding: calc(var(--t) + 2px) 12px 0; display: flex; justify-content: center; pointer-events: none; z-index: 5; }
+.sm-board { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.sm-bar { display: flex; align-items: center; gap: 9px; height: 32px; padding: 0 10px; background: rgba(5, 7, 10, 0.72); border-radius: 6px; font-family: var(--disp); text-transform: uppercase; line-height: 1; }
+.sm-bar b { font-weight: 400; font-size: 14px; letter-spacing: 0.02em; border-left: 4px solid; padding-left: 7px; }
+.sm-bar b.sm-r { border-left: 0; border-right: 4px solid; padding: 0 7px 0 0; }
+.sm-bar u { text-decoration: none; font-size: 13px; color: var(--amber); border-left: 1px solid rgba(255, 255, 255, 0.2); padding-left: 9px; }
+.sm-bar em { font-style: normal; opacity: 0.55; margin: 0 3px; }
+.sm-score { font-size: 19px; display: inline-flex; align-items: center; }
+.sm-num { display: inline-block; height: 20px; overflow: hidden; }
+.sm-roll { display: block; animation: sm-roll 0.42s cubic-bezier(0.2, 0.9, 0.25, 1); }
+@keyframes sm-roll { from { transform: translateY(110%); } to { transform: none; } }
+.sm-marks { display: inline-flex; gap: 6px; align-items: center; }
+.sm-marks i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.5); }
+.sm-marks i[data-m="in"] { background: #5bd07a; border-color: #5bd07a; }
+.sm-marks i[data-m="out"] { background: #0b0e12; border-color: #d85b4f; }
+.sm-who { font-family: var(--disp); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--paper); text-shadow: 0 1px 3px #000, 0 0 10px rgba(0, 0, 0, 0.7); }
+
+/* ---- your foot, and the line ---- */
+.sm-foot { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 18px calc(var(--b) + 4px); display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; z-index: 5; opacity: 0; transition: opacity 0.12s linear; background: linear-gradient(to top, rgba(4, 6, 9, 0.62), rgba(4, 6, 9, 0.34) 55%, transparent); }
+.sm-foot[data-show="true"] { opacity: 1; }
+.sm-foot p { margin: 0; max-width: 32ch; text-align: center; font-size: 17px; line-height: 1.32; font-weight: 600; text-wrap: balance; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }
+.sm-boots { display: flex; gap: 10px; align-items: flex-end; font-family: var(--disp); text-transform: uppercase; }
+.sm-boots svg { width: 21px; height: 38px; display: block; }
+.sm-boots path { fill: rgba(9, 12, 16, 0.62); stroke: rgba(244, 236, 220, 0.42); stroke-width: 2.4; }
+.sm-boots circle { fill: rgba(244, 236, 220, 0.3); }
+.sm-boots [data-on="true"] path { fill: var(--amber); stroke: #fff3d6; }
+.sm-boots [data-on="true"] circle { fill: #5b3a00; }
+.sm-boot { display: inline-flex; align-items: center; gap: 7px; font-size: 16px; }
+.sm-boot[data-boot="left"] { flex-direction: row-reverse; }
+.sm-boot[data-on="false"] { opacity: 0.75; }
+.sm-boots[data-pick] { gap: 10px; }
+.sm-boots[data-pick] button { pointer-events: auto; display: flex; align-items: center; justify-content: center; gap: 9px; min-width: 122px; height: 54px; border-radius: 10px; background: rgba(5, 7, 10, 0.72); border: 2px solid rgba(244, 236, 220, 0.28); font-size: 17px; }
+.sm-boots[data-pick] button[data-on="true"] { border-color: var(--amber); }
+.sm-boots[data-pick] button[data-boot="left"] { flex-direction: row-reverse; }
+.sm-foot[data-show="false"] .sm-boots[data-pick] button { pointer-events: none; }
+
+/* ---- what came of it ---- */
+.sm-after { position: absolute; left: 0; right: 0; bottom: 0; padding: 60px 18px calc(var(--b) + 10px); display: flex; flex-direction: column; align-items: center; gap: 14px; z-index: 6; pointer-events: none; background: linear-gradient(to top, rgba(4, 6, 9, 0.78), rgba(4, 6, 9, 0.42) 60%, transparent); }
+.sm-after p { margin: 0; max-width: 26ch; text-align: center; font-family: var(--disp); font-size: clamp(22px, calc(var(--u) * 6.6), 34px); line-height: 1.14; text-wrap: balance; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75); }
+.sm-after[data-won="true"] p { color: #ffd98a; }
+.sm-ask { display: flex; gap: 10px; width: min(100%, 420px); pointer-events: auto; }
+.sm .sm-go, .sm .sm-second { flex: 1; height: 56px; border-radius: 10px; font-family: var(--disp); font-size: 19px; text-transform: uppercase; letter-spacing: 0.01em; }
+.sm .sm-go { background: linear-gradient(#ffc24b, #f5a818); color: #241600; box-shadow: 0 3px 0 #a86f00; }
+.sm .sm-second { background: rgba(10, 13, 18, 0.86); border: 1.5px solid rgba(244, 236, 220, 0.34); }
+.sm .sm-go:active, .sm .sm-second:active { transform: translateY(2px); box-shadow: none; }
+
+/* ---- the cards ----
+   The place fills the screen (a still of it, never live), a slow step towards it; the words stand low on it, on the
+   left, with only as much dark under them as they need. Yours is amber, theirs is paper: HALF / EACH. */
+.sm .sm-card { position: absolute; inset: 0; z-index: 20; display: block; width: 100%; height: 100%; background: #07090d; text-align: left; overflow: hidden; }
+.sm-still { position: absolute; inset: 0; transform-origin: 50% 42%; animation: sm-step 9s linear both; will-change: transform; }
+.sm-still .sty-fill, .sm-still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+@keyframes sm-step { from { transform: scale(1); } to { transform: scale(1.09); } }
+.sm-dusk { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5, 7, 10, 0) 46%, rgba(5, 7, 10, 0.5) 66%, rgba(5, 7, 10, 0.86) 100%); }
+.sm-low { --n: clamp(36px, calc(var(--u) * 11.4), 78px); position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: calc(var(--n) * 11.5);
+  padding: 0 max(22px, env(safe-area-inset-right)) calc(var(--b) + 5.5vh) max(22px, env(safe-area-inset-left)); font-family: var(--disp); text-transform: uppercase; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6); }
+.sm-head { display: flex; justify-content: space-between; align-items: baseline; font-size: clamp(17px, calc(var(--n) * 0.44), 32px); line-height: 1; }
+.sm-head b { font-weight: 400; }
+.sm-head u { text-decoration: none; }
+.sm-row { display: flex; align-items: center; height: calc(var(--n) * 1.34); line-height: 1; border-top: 1px solid rgba(244, 236, 220, 0.34); padding-top: 8px; }
+.sm-row > i { width: 6px; height: calc(var(--n) * 0.92); margin-right: 12px; box-shadow: 0 0 0 1px rgba(244, 236, 220, 0.42); }
+.sm-row b { flex: 1; font-weight: 400; font-size: var(--n); white-space: nowrap; }
+.sm-row em { font-style: normal; font-size: calc(var(--n) * 1.44); text-align: right; perspective: 400px; }
+.sm-row em > span { display: inline-block; transform-origin: 50% 100%; }
+.sm-row em > span[data-turn] { animation: sm-over 0.46s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.sm-row[data-half="0"] em { color: var(--amber); }
+@keyframes sm-over { from { transform: translateY(-0.5em) rotateX(84deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.sm-here { font-size: calc(var(--n) * 1.5); line-height: 0.98; color: var(--amber); }
+.sm-own { font-size: calc(var(--n) * 0.78); line-height: 1; }
+.sm-clock { font-size: clamp(64px, calc(var(--u) * 24), 150px); line-height: 1; }
+.sm-said { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-transform: none; font-weight: 600; font-size: clamp(18px, calc(var(--u) * 4.9), 28px); line-height: 1.28; max-width: 26ch; text-wrap: balance; color: var(--paper); }
+.sm-where { font-size: clamp(17px, calc(var(--n) * 0.44), 32px); line-height: 1; }
+.sm-mini { display: inline-flex; align-items: center; gap: 10px; font-size: clamp(20px, calc(var(--u) * 6), 40px); color: var(--amber); }
+.sm-mini b { font-weight: 400; font-size: 0.72em; color: var(--paper); }
+.sm-you .sm-name { font-size: clamp(100px, calc(var(--u) * 33), 230px); line-height: 0.9; display: flex; align-items: baseline; gap: 0.16em; }
+.sm-you .sm-name i { font-style: normal; font-size: 0.5em; color: var(--amber); }
+/* a wide screen: the words keep to the bottom left corner, the place has the rest */
+@media (min-aspect-ratio: 1/1) {
+  .sm-low { --n: clamp(27px, 7.4vh, 62px); max-width: calc(var(--n) * 8.8); gap: clamp(5px, 1.1vh, 10px); padding-bottom: calc(var(--b) + 2vh); }
+  .sm-low .sm-said { font-size: clamp(16px, 2.9vh, 25px); }
+  .sm-head, .sm-where { font-size: clamp(15px, calc(var(--n) * 0.42), 26px); }
+  .sm-row { padding-top: clamp(3px, 0.8vh, 8px); }
+  .sm-clock { font-size: clamp(52px, 15vh, 130px); }
+  .sm-you .sm-name { font-size: clamp(84px, 25vh, 210px); }
+  .sm-dusk { background: linear-gradient(180deg, rgba(5, 7, 10, 0) 58%, rgba(5, 7, 10, 0.42)), radial-gradient(75% 85% at 0% 100%, rgba(5, 7, 10, 0.84), rgba(5, 7, 10, 0.55) 45%, rgba(5, 7, 10, 0) 78%); }
+}
+/* on its own, over a place that is getting ready (../ScenePlayer.tsx) */
+.sm-back { background: none; }
+
+@media (max-height: 460px) {
+  .sm-bar { height: 28px; }
+  .sm-foot { padding-top: 26px; gap: 5px; flex-direction: row; justify-content: center; }
+  .sm-foot p { max-width: 46ch; font-size: 16px; }
+  .sm-after { padding-top: 30px; gap: 9px; }
+  .sm .sm-go, .sm .sm-second { height: 46px; }
+  .sm-boots[data-pick] button { height: 46px; min-width: 104px; }
+}
+@media (prefers-reduced-motion: reduce) { .sm-roll, .sm-still, .sm-row em > span[data-turn] { animation: none; } }
+
+/* ---- the number to hit (the cage) ---- */
+.sm-number { font-family: var(--disp); font-weight: 400; font-size: 34px; line-height: 1; min-width: 50px; padding: 7px 10px; text-align: center; border-radius: 8px; background: var(--amber); color: #241600; }
+
+/* ---- nothing on top of anything else ---- */
+.sm-who { background: rgba(5, 7, 10, 0.72); border-radius: 5px; padding: 3px 8px; }
+/* the strike screen writes its own line at the very top */
+.sm[data-phase="contact"][data-stage="live"] .sm-top { visibility: hidden; }
+.sm [data-celebration], .sm [data-call-msg], .sm .z-20.inset-x-0[class*="top-[64%]"] { display: none !important; }

@@ -1,12 +1,14 @@
 "use client";
 import type { CareerState, Skills } from "@/lib/star/types";
 import { actionsLeft } from "@/lib/star/week";
-import { formatMoney, formatWallet } from "@/lib/star/money";
+import { formatMoney, formatWallet, MONEY_SIGN } from "@/lib/star/money";
 import { leagueNameFor } from "@/lib/star/calendar";
 import {
   placementLabel, youthAbility, youthLevelFor, readyForPromotion,
   PROMOTION_AT,
 } from "@/lib/star/youth";
+import { PressButton, SquareBar, useClubTheme } from "./ui";
+import { Screen, ScreenHeader, SectionLabel } from "./ui/Screen";
 
 /**
  * THE YOUTH TEAM.
@@ -25,9 +27,11 @@ import {
  * part of it assumes you are picked, and teaching it to pretend otherwise
  * would put an "unless he is in the youth team" guard on every future
  * feature.
+ *
+ * In the game's own look since 25 Dec 2026 (card K15).
  */
 export default function YouthTeam({
-  career, seasonOver, onPlayWeek, onTrain, onRest, onPromote, onLeague, onSettings,
+  career, seasonOver, onPlayWeek, onTrain, onPromote, onLeague, onSettings, onHome,
 }: {
   career: CareerState;
   /** Every one of the club's fixtures is played — there is no week left to
@@ -38,12 +42,15 @@ export default function YouthTeam({
    *  fixture without you and rolls the week over. */
   onPlayWeek: () => void;
   onTrain: (skill: keyof Skills) => void;
-  onRest: () => void;
+  /** Not shown: rest is automatic (Harry, 24 Dec 2026, RUL-UI-016). Kept so the page needs no change. */
+  onRest?: () => void;
   /** Only offered once the meter is full. */
   onPromote: () => void;
   onLeague: () => void;
   onSettings: () => void;
+  onHome?: () => void;
 }) {
+  const { glow } = useClubTheme(career);
   const p = career.placement;
   if (!p) return null;
 
@@ -52,207 +59,140 @@ export default function YouthTeam({
   const level = youthLevelFor(p.division);
   const ready = readyForPromotion(career);
   const last = p.last;
+  const dropped = p.reason === "form";
+  const drill = (label: string, icon: string, go: () => void) => (
+    <PressButton key={label} variant="secondary" size="none" disabled={left <= 0} onClick={go}
+      className="flex min-h-[48px] items-center gap-2 rounded-xl px-3 text-left text-[13px] font-black">
+      <span aria-hidden className="text-[18px]">{icon}</span>{label}
+    </PressButton>
+  );
 
   return (
-    <div className="mx-auto flex min-h-[70vh] w-full max-w-md flex-col px-4 py-4 text-white">
-      <div className="flex items-start justify-between">
-        <div>
-          <div className="text-lg font-black leading-tight">
-            {career.player.firstName} {career.player.lastName}
-          </div>
-          <div className="text-[11px] font-black uppercase tracking-widest text-amber-300">
-            {placementLabel(career)} · {p.club}
-          </div>
-          <div className="text-[10px] font-black uppercase tracking-widest text-white/40">
-            {leagueNameFor(p.division)}
-          </div>
-        </div>
-        <button
-          onClick={onSettings}
-          className="rounded-lg bg-white/10 px-3 py-1.5 text-[11px] font-black uppercase tracking-widest hover:bg-white/20"
-        >
-          Settings
-        </button>
+    <Screen glow={glow} className="max-w-sm px-3 py-3">
+      <ScreenHeader
+        kicker={`${p.club} · ${leagueNameFor(p.division)}`}
+        title={placementLabel(career)}
+        onBack={onHome}
+        backLabel="Home"
+        right={(
+          <PressButton variant="secondary" size="none" onClick={onSettings} aria-label="Settings" className="grid h-11 w-11 place-items-center rounded-xl text-[18px]">⚙️</PressButton>
+        )}
+      />
+
+      <div className="grid grid-cols-3 gap-2 text-center">
+        <Stat label="Money" value={`${MONEY_SIGN}${formatWallet(career.money)}`} />
+        <Stat label="A week" value={`${MONEY_SIGN}${formatMoney(career.contract.wage)}`} />
+        <Stat label="Sessions left" value={`${left}`} />
       </div>
 
-      <div className="mt-3 flex gap-2 text-center">
-        <Stat label="In the bank" value={formatWallet(career.money)} />
-        <Stat label="Wage" value={`${formatMoney(career.contract.wage)}/wk`} />
-        <Stat label="This week" value={`${left} left`} />
-      </div>
-
-      {/* ── How you got here ──
-          Only on the way in, and it matters most for a form collapse: being
-          dropped happens on the post-match screen, which belongs to
-          everybody and says nothing about the youth team, so without this
-          the first a player knows of it is a different screen with no
-          explanation on it. */}
+      {/* How you got here: only on the way in. */}
       {p.apps === 0 && (
-        <div className="mt-4 rounded-2xl border border-amber-400/30 bg-amber-500/10 p-4">
-          <div className="text-[11px] font-black uppercase tracking-widest text-amber-300">
-            {p.reason === "form" ? "You have been dropped" : "Where you have ended up"}
-          </div>
-          <p className="mt-2 text-[12px] font-bold leading-relaxed text-white/80">
-            {p.reason === "form"
-              ? `The manager has stopped picking you altogether. You are training with ${p.club}'s kids until you give him a reason not to.`
-              : `Nobody put a professional contract in front of you. ${p.club} took you into their youth team instead — which is a club, a coach and a way in.`}
+        <div className="kit-card mt-2.5 rounded-2xl p-3.5" style={{ boxShadow: "inset 0 0 0 1.5px rgba(251,191,36,.55)" }}>
+          <div className="text-[15px] font-black text-amber-300">{dropped ? "You have been dropped" : "Your way in"}</div>
+          <p className="mt-1 text-[13px] font-bold leading-snug text-white">
+            {dropped
+              ? "Play here every week and the manager'll have you back. It takes weeks, not seasons."
+              : `Nobody offered you terms. ${p.club} took you in their youth team instead.`}
           </p>
         </div>
       )}
 
-      {/* ── The only thing that matters ── */}
-      <div className="mt-4 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-4">
-        <div className="flex items-baseline justify-between">
-          <div className="text-[11px] font-black uppercase tracking-widest text-emerald-300">
-            Getting into the first team
-          </div>
-          <div className="text-sm font-black tabular-nums">
-            {Math.round(p.progress)}/{PROMOTION_AT}
-          </div>
+      {/* The only thing that matters: how close the first team is. */}
+      <div className="kit-card mt-2.5 rounded-2xl p-3.5" data-youth-meter>
+        <div className="flex items-baseline justify-between gap-2">
+          <span className="text-[15px] font-black text-white">{dropped ? "Back to the first team" : "Into the first team"}</span>
+          <span className="text-[20px] font-black tabular-nums text-emerald-300">{Math.round(p.progress)}%</span>
         </div>
-        <div className="mt-2 h-3 overflow-hidden rounded-full bg-black/40">
-          <div
-            className="h-full rounded-full bg-emerald-400 transition-all"
-            style={{ width: `${Math.max(0, Math.min(100, p.progress))}%` }}
-          />
-        </div>
+        <div className="mt-2"><SquareBar value={(p.progress / PROMOTION_AT) * 100} colors={["#10b981", "#a3e635"]} className="h-4" animate /></div>
         {ready ? (
           <>
-            <p className="mt-3 text-[12px] font-bold leading-relaxed text-emerald-200">
-              The manager has seen enough. He wants you training with the
-              first team from Monday.
-            </p>
-            <button
-              onClick={onPromote}
-              className="mt-3 w-full rounded-xl bg-emerald-500 py-3 text-sm font-black uppercase tracking-widest text-white hover:bg-emerald-400"
-            >
-              Go up →
-            </button>
+            <p className="mt-2.5 text-[13px] font-bold leading-snug text-white">The manager came down to watch. He didn&apos;t say much. You&apos;re with the first team.</p>
+            <PressButton variant="primary" size="lg" pulse onClick={onPromote} className="mt-2.5 w-full">Join the first team</PressButton>
           </>
         ) : (
-          <p className="mt-3 text-[12px] font-bold leading-relaxed text-white/70">
-            Play well and it moves. Play badly and it goes back. There is no
-            other way out of here.
+          <p className="mt-2 text-[13px] font-bold leading-snug text-white/90">
+            {dropped ? "Every match moves it. Good ones move it more." : "Play well and it goes up. Play badly and it goes down."}
           </p>
         )}
       </div>
 
-      {/* ── Where you stand against the football you are playing ── */}
-      <div className="mt-3 rounded-2xl border border-white/10 bg-white/5 p-4">
-        <div className="text-[11px] font-black uppercase tracking-widest text-white/60">
-          You against this level
-        </div>
-        <Gauge label="You" value={ability} tone="bg-sky-400" />
-        <Gauge label={`${p.club} youth football`} value={level} tone="bg-white/40" />
-        <p className="mt-2 text-[11px] font-bold leading-relaxed text-white/60">
-          {ability >= level + 8
-            ? "You are too good for this. Go and prove it every week and they cannot keep you here."
-            : ability >= level
-              ? "You can hold your own here. Small margins now."
-              : "You are behind this standard. Training is not optional."}
-        </p>
-      </div>
-
-      {/* ── Last week ── */}
       {last && (
-        <div className="mt-3 rounded-2xl border border-white/10 bg-white/5 p-4">
-          <div className="flex items-baseline justify-between">
-            <div className="text-[11px] font-black uppercase tracking-widest text-white/60">
-              Last youth match
-            </div>
-            <div className="text-sm font-black tabular-nums">
-              {last.scored}–{last.conceded}
-            </div>
+        <div className="kit-card mt-2.5 rounded-2xl p-3.5" data-youth-last>
+          <SectionLabel>Last youth match</SectionLabel>
+          <div className="mt-1.5 grid grid-cols-4 gap-1.5 text-center">
+            <Mini label="Score" value={`${last.scored}-${last.conceded}`} />
+            <Mini label="Goals" value={`${last.goals}`} />
+            <Mini label="Assists" value={`${last.assists}`} />
+            <Mini label="Rating" value={last.rating.toFixed(1)} tone={last.rating >= 7 ? "text-emerald-300" : last.rating < 6 ? "text-red-300" : undefined} />
           </div>
-          <div className="mt-1 flex gap-3 text-[12px] font-black tabular-nums">
-            <span>{last.goals} goal{last.goals === 1 ? "" : "s"}</span>
-            <span>{last.assists} assist{last.assists === 1 ? "" : "s"}</span>
-            <span className={last.rating >= 7 ? "text-emerald-300" : last.rating < 6 ? "text-red-300" : ""}>
-              {last.rating.toFixed(1)}
-            </span>
-            <span className={last.progressDelta >= 0 ? "text-emerald-300" : "text-red-300"}>
-              {last.progressDelta >= 0 ? "+" : ""}{last.progressDelta}
-            </span>
-          </div>
-          <p className="mt-2 text-[12px] font-bold italic leading-relaxed text-white/70">
-            “{last.verdict}”
+          <p className="mt-2 text-[13px] font-bold leading-snug text-white">
+            “{last.verdict}” <span className={last.progressDelta >= 0 ? "text-emerald-300" : "text-red-300"}>{last.progressDelta >= 0 ? "+" : ""}{Math.round(last.progressDelta)}%</span>
           </p>
         </div>
       )}
 
-      <div className="mt-3 text-[11px] font-black uppercase tracking-widest text-white/50">
-        This spell: {p.apps} app{p.apps === 1 ? "" : "s"}, {p.goals} goal{p.goals === 1 ? "" : "s"}, {p.assists} assist{p.assists === 1 ? "" : "s"}
+      <div className="kit-card mt-2.5 rounded-2xl p-3.5">
+        <SectionLabel>You against this level</SectionLabel>
+        <Gauge label="You" value={ability} colors={["#38bdf8", "#a5f3fc"]} />
+        <Gauge label="Youth football here" value={level} colors={["#94a3b8", "#e2e8f0"]} />
       </div>
 
-      {/* ── The week ── */}
-      <div className="mt-4 rounded-2xl border border-white/10 bg-white/5 p-4">
-        <div className="text-[11px] font-black uppercase tracking-widest text-white/60">
-          The week
+      <div className="kit-card mt-2.5 rounded-2xl p-3.5">
+        <SectionLabel>Your week</SectionLabel>
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          {drill("Pace", "⚡", () => onTrain("pace"))}
+          {drill("Power", "💥", () => onTrain("power"))}
+          {drill("Technique", "🎯", () => onTrain("technique"))}
+          {drill("Vision", "👁️", () => onTrain("vision"))}
+          {drill("Free kicks", "🧱", () => onTrain("freeKick"))}
         </div>
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <Small label="Train pace" disabled={left <= 0} onClick={() => onTrain("pace")} />
-          <Small label="Train power" disabled={left <= 0} onClick={() => onTrain("power")} />
-          <Small label="Train technique" disabled={left <= 0} onClick={() => onTrain("technique")} />
-          <Small label="Train vision" disabled={left <= 0} onClick={() => onTrain("vision")} />
-          <Small label="Free kicks" disabled={left <= 0} onClick={() => onTrain("freeKick")} />
-          <Small label="Rest" disabled={left <= 0} onClick={onRest} />
-        </div>
-        <button
-          onClick={onPlayWeek}
-          className="mt-3 w-full rounded-xl bg-amber-400 py-3 text-sm font-black uppercase tracking-widest text-amber-950 hover:bg-amber-300"
-        >
+        <PressButton variant="gold" size="lg" pulse={!ready} onClick={onPlayWeek} className="mt-3 w-full" data-youth-play>
           {seasonOver ? "The season is over →" : "Play the youth match →"}
-        </button>
-        <p className="mt-2 text-[11px] font-bold leading-relaxed text-white/50">
-          {seasonOver
-            ? "Nothing left to play. The season ends for you the same week it ends for the first team."
-            : "The first team play their fixture on Saturday whether you are in it or not. You play yours."}
+        </PressButton>
+        <p className="mt-2 text-center text-[12px] font-bold leading-snug text-white/85">
+          {seasonOver ? "Nothing left to play this season." : "The first team play the same week, without you. You play yours."}
         </p>
       </div>
 
-      <button
-        onClick={onLeague}
-        className="mt-3 w-full rounded-xl bg-white/10 py-2.5 text-[12px] font-black uppercase tracking-widest text-white/80 hover:bg-white/20"
-      >
+      {p.apps > 0 && (
+        <div className="mt-2.5 text-center text-[12px] font-bold text-white/85">
+          So far here: {p.apps} game{p.apps === 1 ? "" : "s"}, {p.goals} goal{p.goals === 1 ? "" : "s"}, {p.assists} assist{p.assists === 1 ? "" : "s"}
+        </div>
+      )}
+
+      <PressButton variant="secondary" size="none" onClick={onLeague} className="mt-2.5 min-h-[48px] w-full rounded-xl text-[13px] font-black">
         How the first team are doing →
-      </button>
-    </div>
+      </PressButton>
+    </Screen>
   );
 }
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex-1 rounded-lg bg-white/5 px-2 py-2">
-      <div className="text-[9px] font-black uppercase tracking-widest text-white/50">{label}</div>
-      <div className="text-sm font-black tabular-nums">{value}</div>
+    <div className="kit-card rounded-xl px-2 py-2">
+      <div className="text-[16px] font-black tabular-nums text-white">{value}</div>
+      <div className="text-[11px] font-bold text-white/85">{label}</div>
     </div>
   );
 }
 
-function Gauge({ label, value, tone }: { label: string; value: number; tone: string }) {
+function Mini({ label, value, tone = "text-white" }: { label: string; value: string; tone?: string }) {
   return (
-    <div className="mt-3">
-      <div className="flex justify-between text-[10px] font-black uppercase tracking-widest text-white/50">
+    <div className="kit-row rounded-lg px-1 py-1.5">
+      <div className={`text-[16px] font-black tabular-nums ${tone}`}>{value}</div>
+      <div className="text-[11px] font-bold text-white/80">{label}</div>
+    </div>
+  );
+}
+
+function Gauge({ label, value, colors }: { label: string; value: number; colors: [string, string] }) {
+  return (
+    <div className="mt-2">
+      <div className="mb-1 flex justify-between text-[12px] font-black text-white">
         <span>{label}</span>
         <span className="tabular-nums">{Math.round(value)}</span>
       </div>
-      <div className="mt-1 h-2 overflow-hidden rounded-full bg-white/10">
-        <div className={`h-full rounded-full ${tone}`} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
-      </div>
+      <SquareBar value={value} colors={colors} className="h-2.5" />
     </div>
-  );
-}
-
-function Small({ label, disabled, onClick }: { label: string; disabled: boolean; onClick: () => void }) {
-  return (
-    <button
-      onClick={onClick}
-      disabled={disabled}
-      className={`rounded-lg py-2.5 text-[11px] font-black uppercase tracking-widest ${
-        disabled ? "bg-white/5 text-white/30" : "bg-white/10 text-white hover:bg-white/20"
-      }`}
-    >
-      {label}
-    </button>
   );
 }

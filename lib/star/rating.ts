@@ -77,12 +77,25 @@ export const TROPHY_FAME: Record<string, number> = {
 };
 
 /** Every point of "reputation" the rating can gain beyond raw attributes —
- *  capped, so a decorated legend is meaningfully lifted above an
+ *  with a ceiling, so a decorated legend is meaningfully lifted above an
  *  identically-trained nobody without honours ever being able to outweigh
- *  actual ability. 18 points is +0.9★ at the very most. */
+ *  actual ability.
+ *
+ *  Turned down on 25 Dec 2026 with the longer training (trainingLevels.ts):
+ *  the honours were worth up to 18 points and got there by season 7 or so,
+ *  so a man whose skills were all 80 already read as a 99 and the last sixty
+ *  training levels moved nothing. Harry, 28 Nov 2026: "being a 99 should take
+ *  years and years." Now they climb towards HONOUR_CAP and never quite get
+ *  there: HONOUR_HALF points are worth half of it. A first season is worth
+ *  about 2 on the 0-100 overall, a career full of trophies about 6, and the
+ *  twentieth trophy still counts. The rest of the way is training. */
 const HONOUR_CAP = getTuning("rating.honourCap");
+const HONOUR_HALF = getTuning("rating.honourHalf");
+/** What the honours could be worth before that day. */
+const OLD_HONOUR_CAP = 18;
 
-function honourPoints(career: CareerState): number {
+/** Trophies, awards, achievements, records and a career's numbers, added up. */
+export function honourSum(career: CareerState): number {
   // Trophies — reusing TROPHY_FAME's own weighting, scaled down: a title
   // (25 fame) is worth 2.5 reputation points here, a Community Shield
   // (4 fame) half a point. A whole cabinet of silverware adds up fast,
@@ -111,7 +124,19 @@ function honourPoints(career: CareerState): number {
     + Math.sqrt(career.careerStats.assists) * getTuning("rating.assistsWeight")
     + Math.sqrt(career.careerStats.appearances) * getTuning("rating.appearancesWeight");
 
-  return Math.min(HONOUR_CAP, trophies + ballonDor + achievements + records + body);
+  return trophies + ballonDor + achievements + records + body;
+}
+
+/** What a career from before 25 Dec 2026 had from its honours: written into
+ *  the save once, when it is loaded (storage.ts backfill), so nobody's rating
+ *  drops because the rule changed. */
+export function honoursBefore(career: CareerState): number {
+  return Math.min(OLD_HONOUR_CAP, honourSum(career));
+}
+
+function honourPoints(career: CareerState): number {
+  const sum = honourSum(career);
+  return Math.max(career.honourKeep ?? 0, (HONOUR_CAP * sum) / (sum + HONOUR_HALF));
 }
 
 // ── The one shared computation ──────────────────────────────────────────────
@@ -144,6 +169,16 @@ export function computeStarRating(career: CareerState): number {
  */
 export function displayOverall(starRating: number): number {
   return Math.max(1, Math.min(100, Math.round(getTuning("rating.displayBase") + starRating * getTuning("rating.displayScale"))));
+}
+
+/**
+ * ONE SKILL, AS EVERY SCREEN PRINTS IT: on the same scale as the overall, so a
+ * card's six numbers add up to the big one (Harry's playtest, 25 Dec 2026: the
+ * card said 59 with every skill at 40 to 42). Display only: the saved skill,
+ * the match and the training ladder keep the real 0-100 number.
+ */
+export function shownSkill(skill: number): number {
+  return displayOverall(skill / getTuning("rating.divisor"));
 }
 
 // ── Growing (and aging) at a realistic rate ─────────────────────────────────

@@ -45,7 +45,9 @@ describe("the recorded yes", () => {
   it("a trusted chat has to pass on the person's words", () => {
     const { w, v, yt } = ready(); w.upload(claude, v.id); const p = w.as(claude, "post.prepare", { videoId: v.id, day: "2026-12-28", time: "18:00", accounts: [{ accountId: yt.id }] });
     expect(() => w.as(trusted, "post.approve", { id: p.id })).toThrow(/own words/);
-    expect(w.as(trusted, "post.approve", { id: p.id, said: "yes post it at 6" }).approvedHow).toBe('passed on by Mikey\'s Claude: "yes post it at 6"');
+    // And to say what the person saw: another chat may have changed it since.
+    for (const seen of [{}, { seen: "" }]) expect(() => w.as(trusted, "post.approve", { id: p.id, said: "yes post it at 6", ...seen })).toThrow(/what the person saw/); expect(w.as(harry, "post.get", { id: p.id }).state).toBe("draft");
+    expect(w.as(trusted, "post.approve", { id: p.id, said: "yes post it at 6", seen: p.print }).approvedHow).toBe('passed on by Mikey\'s Claude: "yes post it at 6"');
   });
   it("any change by a chat takes the yes away; a change by an approver on the site keeps it", () => {
     const { w, v, yt, fb } = ready(); w.upload(claude, v.id); const p = w.as(claude, "post.prepare", { videoId: v.id, day: "2026-12-28", time: "18:00", accounts: [{ accountId: yt.id }] });
@@ -84,7 +86,7 @@ describe("the recorded yes", () => {
 describe("who can do what", () => {
   it("chats can't delete, connect, or read hidden things", () => {
     const { w, v, yt } = ready(); const r = w.upload(claude, v.id);
-    for (const [n, a] of [["video.archive", { id: v.id }], ["version.remove", { id: r.id }], ["account.archive", { id: yt.id }], ["account.add", { platform: "x", name: "X" }], ["account.update", { id: yt.id, name: "Z" }], ["hooks.list", {}], ["swipe.archive", { id: "x" }]] as const) expect(() => w.as(claude, n, a as never), n).toThrow(/Only a person can do that/);
+    for (const [n, a] of [["video.archiveMany", { ids: [v.id] }], ["partner.archive", { id: "x" }], ["version.remove", { id: r.id }], ["account.archive", { id: yt.id }], ["account.add", { platform: "x", name: "X" }], ["account.update", { id: yt.id, name: "Z" }], ["hooks.list", {}]] as const) expect(() => w.as(claude, n, a as never), n).toThrow(/Only a person can do that/);
     for (const n of ["account.joined", "file.ready", "sync.save", "load", "people.set"] as const) expect(() => w.as(harry, n, {} as never), n).toThrow(/Only the hub itself/);
     expect(JSON.stringify(w.as(claude, "accounts.list", {}))).not.toContain("sealed");
   });
@@ -120,8 +122,8 @@ describe("files and versions", () => {
 describe("scripts, notes, swipes, boards", () => {
   it("keeps old versions of a script and stops one person writing over another", () => {
     const { w, v } = ready(); const d = w.as(harry, "doc.save", { videoId: v.id, body: "one" }); expect(() => w.as(claude, "doc.save", { videoId: v.id, body: "two" })).toThrow(/Harry changed this just now/);
-    const e = w.as(claude, "doc.save", { videoId: v.id, body: "two", rev: d.rev }); expect(e.id).toBe(d.id); expect(() => w.as(harry, "doc.save", { id: d.id, body: "three", rev: d.rev })).toThrow(/Mikey changed this/);
-    const h = w.as(harry, "doc.history", { id: d.id }); expect(h.map((r) => r.body)).toEqual(["one"]); expect(w.as(harry, "doc.restore", { id: d.id, revId: h[0]!.id }).body).toBe("one");
+    const e = w.as(claude, "doc.save", { videoId: v.id, body: "two", rev: d.rev }); expect(e.id).toBe(d.id); expect(() => w.as(harry, "doc.save", { id: d.id, body: "three", rev: d.rev })).toThrow(/Mikey's Claude changed this/);
+    const h = w.as(harry, "doc.history", { id: d.id }); expect(h.map((r) => w.as(harry, "doc.version", { id: d.id, revId: r.id }).body)).toEqual(["one"]); expect(w.as(harry, "doc.restore", { id: d.id, revId: h[0]!.id }).body).toBe("one");
   });
   it("puts notes on a moment, answers them, ticks them off", () => {
     const { w, v } = ready(); w.upload(claude, v.id, { seconds: 30 }); const n = w.as(viewer, "note.add", { videoId: v.id, atS: 7.4, x: 0.5, y: 0.2, text: "Name is wrong" }); w.as(claude, "note.add", { videoId: v.id, parentId: n.id, text: "Fixed in v2" });
@@ -130,7 +132,7 @@ describe("scripts, notes, swipes, boards", () => {
   });
   it("one card per saved link, however it was shared", () => {
     const { w } = ready(); const a = w.as(harry, "swipe.save", { url: "https://www.tiktok.com/@guy/video/7301112223334445556?is_from_webapp=1&sender_device=pc", note: "good hook", tags: ["#Quiz"] }), b = w.as(claude, "swipe.save", { url: "Look! https://m.tiktok.com/@guy/video/7301112223334445556?_t=abc", tags: ["ending"] });
-    expect(b.id).toBe(a.id); expect(b.already).toBe(true); expect(b.tags).toEqual(["ending", "quiz"]); expect(w.jobs().filter((j) => j.kind === "swipe.look").length).toBe(1);
+    expect(b.id).toBe(a.id); expect(b.already).toBe(true); expect(b.tags).toEqual(["ending", "Quiz"]); expect(w.jobs().filter((j) => j.kind === "swipe.look").length).toBe(1);
     const r = w.as(claude, "swipe.write", { id: a.id, read: { hook: "Asks a question", beats: ["0:00 question"], why: "It is quick", copy: "Start with the question" }, hook: "question" }); expect(r).toMatchObject({ state: "read", hook: "Question", readBy: "Mikey's Claude" });
   });
   it("moves whiteboard things without losing what is inside them", () => {
@@ -145,6 +147,12 @@ describe("today and results", () => {
     const { w, v, fb } = ready(); expect(w.as(claude, "today", {}).nothingToday).toBe(true); w.upload(claude, v.id); const p = w.as(claude, "post.prepare", { videoId: v.id, day: "2026-12-28", time: "18:00", accounts: [{ accountId: fb.id }] });
     const t = w.as(harry, "today", {}); expect(t.needYes.map((x) => x.id)).toEqual([p.id]); expect(t.toReview.length).toBe(1); w.as(harry, "post.approve", { id: p.id }); expect(w.as(harry, "today", {})).toMatchObject({ needYes: [], nothingToday: false });
     w.as(harry, "post.log", { accountId: fb.id, title: "Something else", link: "https://www.facebook.com/reel/77" }); expect(w.as(harry, "today", {}).outToday).toBe(1);
+  });
+  it("names what was meant for today as long as nothing is booked", () => {
+    const { w, v, fb } = ready(); w.as(harry, "video.update", { id: v.id, planDate: "2026-12-28" }); expect(w.as(harry, "today", {})).toMatchObject({ nothingToday: true, planned: [{ id: v.id }] });
+    // One that waits for a yes is on the list already, and a booked one goes out.
+    w.upload(claude, v.id); const p = w.as(claude, "post.prepare", { videoId: v.id, day: "2026-12-28", time: "18:00", accounts: [{ accountId: fb.id }] }); expect(w.as(harry, "today", {})).toMatchObject({ nothingToday: true, planned: [], needYes: [{ id: p.id }] });
+    w.as(harry, "post.approve", { id: p.id }); expect(w.as(harry, "today", {})).toMatchObject({ nothingToday: false, planned: [] });
   });
   it("finds posts the hub did not make, joins them to the right video, and compares at the same age", () => {
     const { w, yt, v } = ready(); const day = 24 * HOUR, t0 = START - 60 * day; w.clock.now = t0;

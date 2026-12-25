@@ -878,6 +878,8 @@ export interface CareerUnlocks {
   story?: boolean;
   /** The story's training day: the drills done so far (each one once). */
   trainingDay?: string[];
+  /** The week ("season:week") Home last announced something new: one a week (lib/star/homeQueue.ts, J6). */
+  newAt?: string;
 }
 
 export interface CareerState {
@@ -943,6 +945,9 @@ export interface CareerState {
    * imported for the same reason `trial` above is.
    */
   placement?: import("./youth").Placement;
+  /** The manager's last warning before the youth team (card K15, youth.ts):
+   *  when, at which club, the very poor ratings, and whether Home has said it. */
+  youthWarning?: { season: number; club: string; ratings: number[]; told?: boolean };
   /**
    * The wage actually agreed face to face with a manager, and who it was
    * agreed with.
@@ -972,10 +977,17 @@ export interface CareerState {
    * than reading every skill as already overdue on the very next match.
    */
   lastTrainedWeek?: Partial<Record<keyof Skills, number>>;
-  /** Stars per training level (30 per skill, 0-3 each) — see
+  /** Stars per training level (90 per skill, 0-3 each; 30 on a save from
+   *  before 25 Dec 2026, read as the first 30) — see
    *  lib/star/trainingLevels.ts. Missing on an old save: worked out from the
    *  skill's number the first time it's needed. */
   trainingStars?: Partial<Record<keyof Skills, number[]>>;
+  /** Skill points a career from before 25 Dec 2026 keeps on top of its stars
+   *  (trainingLevels.ts skillsBefore). Written once; empty on a new career. */
+  skillKeep?: Partial<Record<keyof Skills, number>>;
+  /** The rating points such a career already had from its honours (rating.ts
+   *  honoursBefore): it keeps them. Written once; 0 on a new career. */
+  honourKeep?: number;
   /** Whether you've won your shirt at this club (lib/star/selection.ts,
    *  shirtWon). `apps` counts your appearances here. Absent on an old save:
    *  a player who has already been playing keeps his place. */
@@ -1127,7 +1139,7 @@ export interface CareerState {
    *  slot (testCareerFlag.ts TEST_SLOT); absent on every real career. */
   testCareer?: boolean;
   /** Set-piece duties the manager has already told you about, once each (v0.23, P78). */
-  setPieceTold?: ("penalties" | "freeKicks")[];
+  setPieceTold?: ("penalties" | "freeKicks" | "corners")[];
   /** How many matches you had played when the manager last gave a set-piece chat, so the next one waits for a later match (P86). */
   setPieceTalkAt?: number;
   /**
@@ -1363,6 +1375,12 @@ export interface CareerState {
   transfers?: { season: number; from: string; to: string; fee: number; /** The wage at the club left (see TransferRecord, transfers.ts). */ fromWage?: number; window?: "january"; transferFee?: number }[];
   /** Hung up. The career is over and only the legacy screen remains. */
   retired?: boolean;
+  /** The last day (UTC, "2026-12-24") today's goal on Home paid its can (dailyGoal.ts). */
+  dailyGoalDay?: string;
+  /** The star level the Golden Pass has paid its cans up to (lib/star/gemShop.ts). Who owns the pass is never in the save. */
+  goldenPassPaid?: number;
+  /** The invented forward who chases the Golden Ball with you, from your first Premier League season (goldenRival.ts). */
+  goldenRival?: import("./goldenRival").GoldenRival;
   /** How the board saw last season. Shown on the dashboard. */
   lastSeasonJudgement?: { score: number; bossChange: number; headline: string; detail: string };
   /**
@@ -1890,6 +1908,8 @@ export type StarPhase =
   | "intl-tournament-table"
   /** Your nation's match watched on TV, not picked (lib/star/intl, Plan B). */
   | "intl-watched"
+  /** Your club's match watched from the stands: the score, then the after-match screens (card K19). */
+  | "watched"
   | "farewell-sheets"
   | "farewell-walkout"
   | "farewell-match"

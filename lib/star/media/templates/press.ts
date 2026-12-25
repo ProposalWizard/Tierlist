@@ -16,21 +16,21 @@ export const PRESS_TEMPLATES: Template[] = [
   // ── Broadsheet ────────────────────────────────────────────────────────────
   {
     id: "bs-report-win", archetype: "broadsheet", events: ["win", "rout"], frames: ["analyse", "report"],
-    body: "{club} {winVerb} {venue} against {opponent}, a {score} that will feel more comfortable in the morning than it did at the time.",
+    body: "{club} beat {opponent} {score} {venue}. The manager says there are things to work on. He was asked which things, and he said most of them.",
     weight: 2,
   },
   {
     id: "bs-report-loss", archetype: "broadsheet", events: ["loss", "hammered"], frames: ["analyse", "report"],
-    body: "{club} {lossVerb} {venue}. {opponent} deserved the {score}, and the questions that follow will not be about the scoreline alone.",
+    body: "{club} {lossVerb} {venue}. {opponent} deserved the {score}, and I met nobody on the way out who wanted to argue about it.",
     weight: 2,
   },
   {
     id: "bs-rout", archetype: "broadsheet", events: ["rout"], requires: ["margin"],
-    body: "{club} {bigWin} {venue}. {margin} clear, and for long spells {opponent} looked like a side hoping the whistle would come early.",
+    body: "{club} {bigWin} {venue}. {margin} clear, and by the end {opponent} were looking at the clock rather more than they were looking at the ball.",
   },
   {
     id: "bs-hammered", archetype: "broadsheet", events: ["hammered", "embarrassed"], requires: ["margin"],
-    body: "{club} {bigLoss}. A {score} defeat that raises harder questions than any single afternoon should have to answer.",
+    body: "{club} {bigLoss}. It finished {score}, and the people who left early to beat the traffic were, by some distance, the happiest I spoke to.",
   },
   {
     // `subject: "you"` — without it this also matched TEAMMATE_HAUL (same
@@ -38,67 +38,80 @@ export const PRESS_TEMPLATES: Template[] = [
     // team-mate's brace as "{player} took {goals}" using YOUR OWN name from
     // `base()`. See templates/index.ts's doc comment on the field.
     id: "bs-goal", archetype: "broadsheet", tags: ["goal"], subject: "you", requires: ["goals"], excludes: ["matches"],
-    body: "{player} took {goals}, and on this evidence there is little sign of it stopping.",
-    threadBody: "{player} has {thread.goals} goals in {thread.matches} matches — a run that has quietly become the story of {club|possessive} season.",
+    body: "{player} took {goals}, and was asked about it afterwards for rather longer than it had taken him.",
+    threadBody: "{player} has {thread.goals} goals in {thread.matches} matches, and the man next to me in the press box has started saying he always knew.",
     weight: 2,
   },
   {
     id: "bs-hall-record", archetype: "broadsheet", events: ["hall-record"], subject: "you", requires: ["holder", "was", "now"],
-    body: "{holder} set the mark for {recordLower} at {was}. It stood for a whole career. {player} has now gone past it, and {now} is the number the next one will have to chase.",
+    body: "{holder} had the record for {recordLower}, at {was}. {player} has gone past it. It is {now} now, and somebody has been sent to find the ladder and change the board.",
     weight: 3,
   },
   {
     id: "bs-screamer", archetype: "broadsheet", events: ["screamer"], requires: ["distance"],
-    body: "The goal, when it came, arrived from {distance} yards: {greatGoal}, struck with the certainty of a player who is not thinking about it any more.",
+    body: "The goal came from {distance} yards: {greatGoal}. I was writing something down at the time, and had to ask the man next to me.",
   },
   {
     id: "bs-comeback", archetype: "broadsheet", events: ["comeback"], requires: ["deficit"],
-    body: "Two down and, for twenty minutes, going nowhere — and yet {club} found something. {score}, and nobody in the ground quite believed it.",
+    body: "{club} were {deficit} down, and people had started putting their coats on. It finished {score}, and they all had to sit down again.",
   },
   {
     id: "bs-upset", archetype: "broadsheet", events: ["upset", "cup-shock", "embarrassed"], requires: ["gap"],
-    body: "On paper there were {gap} points of difference between these sides. On grass there were none, and {club} will not care how it looked on paper.",
+    body: "There were {gap} points between these two on paper, which is the sort of thing people like me write down beforehand and then have to cross out.",
     weight: 2,
   },
   {
     id: "bs-run", archetype: "broadsheet", tags: ["streak"], requires: ["matches"],
-    body: "{matches} matches now, and the interesting thing about a run is never how it started. It is what it does to the sides who have to play you next.",
+    body: "{matches} matches. Everybody at {club} says they have not been counting. Everybody at {club} gave me the same number.",
     weight: 2,
   },
   {
     id: "bs-individual", archetype: "broadsheet", tags: ["opinion"], subject: "you", requires: ["player"],
-    body: "{player} was the difference, and he was the difference in the quiet way — not the goals, the twenty minutes either side of them.",
+    body: "They gave me half a page for {player} this week, and then took most of it back to sell sofas.",
     weight: 2,
   },
   {
     id: "bs-title", archetype: "broadsheet", events: ["title-race", "went-top", "lost-top"], requires: ["left", "position"],
-    body: "With {left} matches remaining, {club} sit {position|ordinal}. Title races are not won in {week|ordinal} weeks, but they are certainly lost in them.",
+    body: "With {left} matches to go, {club} are {position|ordinal}. The manager says he never looks at the table. He told me the goal difference without being asked.",
     weight: 2,
   },
   {
     id: "bs-relegation", archetype: "broadsheet", events: ["relegation-fight", "into-the-drop"], requires: ["left"],
-    body: "{club} have {left} matches to find the points that keep them up. On current form, that is not a comfortable arithmetic.",
+    body: "{club} have {left} matches left to stay up. I have done the sums on the back of a programme, and I would not show them to anybody at the club.",
   },
   {
     id: "bs-manager", archetype: "broadsheet", tags: ["manager"], requires: ["manager"],
-    body: "{manager} leaves {club} after a run that made the decision, in the end, straightforward for a board that rarely finds anything straightforward.",
+    body: "{manager} has left {club}. The statement wished him well, as they do, and spelled his name right, which they do not always.",
   },
   {
     id: "bs-transfer", archetype: "broadsheet", tags: ["transfer"], requires: ["to"],
-    body: "{player} completes a move to {to}. Whether {to} have bought the player of the last six months or the player of the last six years is the question the fee does not answer.",
+    body: "{player} has signed for {to}. He held up the shirt, he did the thumbs up, and he was asked four times if he was happy. He was happy.",
   },
   {
     id: "bs-champions", archetype: "broadsheet", events: ["champions", "trophy"],
-    body: "{club} are champions. It has been a season of small margins and one very large one, and the table is the only argument that matters now.",
+    body: "{club} are champions. The trophy has already got a dent in it, and nobody on the pitch would tell me who did it.",
     weight: 3,
   },
   {
     id: "bs-form", archetype: "broadsheet", events: ["in-form", "out-of-form"], requires: ["average"],
-    body: "{player} is averaging {average} across his last {matches}. Form is temporary, as the cliché has it — the interesting question is which of these is the temporary one.",
+    body: "{player} is averaging {average} over his last {matches}. He says he does not read the marks. Then he says one of them was wrong.",
+  },
+  // Taken off for a bad day ("hooked"). Its own lines, because the event also
+  // carries the "manager" tag, and the lines written for a sacked manager
+  // ("AXED! ... GOES") used to answer it.
+  {
+    id: "bs-hooked", archetype: "broadsheet", events: ["hooked"], subject: "you", requires: ["player", "manager"],
+    body: "{player} came off early. He looked at the bench, and the bench looked at the pitch. {manager} was asked about it three times and talked about the travel.",
+    weight: 3,
+  },
+  {
+    id: "bs-hooked-2", archetype: "broadsheet", events: ["hooked"], subject: "you", requires: ["player", "manager", "minutes"],
+    body: "{player} was taken off after {minutes} minutes. {manager} says it was always the plan. He was asked whose, and took the next question.",
+    weight: 3,
   },
   {
     id: "bs-generic", archetype: "broadsheet",
-    body: "{club} {score} {opponent}. A result that says less about either side than the table will suggest by Monday.",
+    body: "{club} {score} {opponent}. I have been asked for eight hundred words on it, and I would like it known that I asked for fewer.",
     weight: 0.5,
   },
 
@@ -130,7 +143,7 @@ export const PRESS_TEMPLATES: Template[] = [
     // AGAIN" using YOUR OWN short name about a team-mate's goal.
     id: "tb-goal", archetype: "tabloid", tags: ["goal"], subject: "you", requires: ["short"], frames: ["hype"],
     body: "{short|caps} DOES IT AGAIN",
-    threadBody: "{thread.goals} IN {thread.matches}. {short|caps} IS UNSTOPPABLE",
+    threadBody: "{thread.goals} IN {thread.matches}. WHO'S GOING TO STOP {short|caps}?",
     weight: 2,
   },
   {
@@ -158,12 +171,12 @@ export const PRESS_TEMPLATES: Template[] = [
   },
   {
     id: "tb-shame", archetype: "tabloid", tags: ["shame"], frames: ["mock"], requires: ["margin"],
-    body: "{margin}-GOAL HUMILIATION. WHERE DOES {club|caps} GO FROM HERE?",
+    body: "{margin}-GOAL SHOCKER! {club|caps} FANS WANT THEIR MONEY BACK",
     graphic: "breaking", weight: 2,
   },
   {
     id: "tb-collapse", archetype: "tabloid", events: ["collapse"], requires: ["lead"],
-    body: "BOTTLED IT! {lead} UP AND THEY STILL LOST",
+    body: "BOTTLED IT! {lead} UP AND THEY THREW IT AWAY",
     graphic: "breaking",
   },
   {
@@ -190,6 +203,16 @@ export const PRESS_TEMPLATES: Template[] = [
     id: "tb-relegated", archetype: "tabloid", events: ["relegated"],
     body: "DOWN. {club|caps} ARE RELEGATED",
     graphic: "breaking", weight: 4,
+  },
+  {
+    id: "tb-hooked", archetype: "tabloid", events: ["hooked"], subject: "you", requires: ["short", "minutes"],
+    body: "HOOKED! {short|caps} TAKEN OFF AFTER {minutes} MINUTES",
+    graphic: "breaking", weight: 3,
+  },
+  {
+    id: "tb-hooked-2", archetype: "tabloid", events: ["hooked"], subject: "you", requires: ["short", "manager"],
+    body: "{manager|caps} HAS SEEN ENOUGH: {short|caps} HAULED OFF",
+    graphic: "breaking", weight: 3,
   },
   {
     id: "tb-generic", archetype: "tabloid",

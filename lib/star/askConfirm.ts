@@ -14,6 +14,8 @@
 export interface ConfirmAsk {
   text: string;
   yes: string;
+  /** A yes that costs nothing you lose (a purchase): green, not red. */
+  good?: boolean;
   resolve: (ok: boolean) => void;
 }
 
@@ -22,10 +24,10 @@ let listener: Listener | null = null;
 
 export function setConfirmListener(l: Listener | null) { listener = l; }
 
-export function askConfirm(text: string, yes = "Yes"): Promise<boolean> {
+export function askConfirm(text: string, yes = "Yes", good = false): Promise<boolean> {
   if (!listener) return Promise.resolve(typeof window !== "undefined" && window.confirm(text));
   const l = listener;
   return new Promise<boolean>(resolve => {
-    l({ text, yes, resolve: (ok) => { l(null); resolve(ok); } });
+    l({ text, yes, good, resolve: (ok) => { l(null); resolve(ok); } });
   });
 }

@@ -2,7 +2,7 @@
  "id": "arc-the-walkout",
  "title": "The seventy-fourth minute",
  "owner": "neighbour",
- "summary": "The fans are walking out in the seventy-fourth minute against the ticket prices, and they want the players to clap them out. The chairman wants you not to. Saturday, the seventy-fourth minute. A season on, the prices.",
+ "summary": "It's seventy-four quid now, for one adult and one kid. So in the seventy-fourth minute your whole end's walking out, and they want the players to clap them. The chairman would rather you didn't. He gets you on the stairs about it.",
  "size": "medium",
  "about": {
   "who": [
@@ -47,17 +47,17 @@
   {
    "id": "prices-frozen",
    "title": "Frozen",
-   "text": "The fans walked out and you clapped them. The ticket prices were frozen the next summer. They still stand up in the seventy-fourth minute, to clap you."
+   "text": "It's still seventy-four quid. They still stand up in the seventy-fourth minute."
   },
   {
    "id": "the-empty-stand",
-   "title": "The empty stand",
-   "text": "You kept playing while twenty thousand people walked out. You think about the sound of that, the seats going up."
+   "title": "The seats",
+   "text": "You took the throw. It's the seats you remember, all of them going up at once."
   },
   {
    "id": "seventy-four",
    "title": "Seventy-four",
-   "text": "Twenty thousand people walked out in the seventy-fourth minute and you stood and watched them go. They had 74 printed on homemade shirts, and a few put your name over it."
+   "text": "You stood and watched them go. There's seventy-four of them with your name on their backs."
   }
  ],
  "promises": {
@@ -74,9 +74,9 @@
      "clap"
     ]
    },
-   "dueText": "Saturday, the seventy-fourth minute",
+   "dueText": "The next match, the seventy-fourth minute",
    "kept": {
-    "text": "You said you'd clap them out, and you did.",
+    "text": "Count on it, you said. They did.",
     "npc": [
      {
       "slot": "neighbour",
@@ -93,7 +93,7 @@
     ]
    },
    "broken": {
-    "text": "You said you'd clap them out in the seventy-fourth minute.",
+    "text": "\"Count on it, you said.\" She's not put a kiss.",
     "npc": [
      {
       "slot": "neighbour",
@@ -133,19 +133,23 @@
       "home:evening"
      ]
     },
-    "setup": [],
+    "setup": [
+     "{neighbour.name}, from next door. She chairs the supporters' trust."
+    ],
     "talk": {
      "start": "f1",
      "nodes": {
       "f1": {
        "who": "neighbour",
        "say": [
-        "{neighbour.name}, from next door, chairs the supporters' trust. \"Saturday. Seventy-fourth minute, for 1874. Twenty thousand of us walking out over the prices. Forty-two quid for the kids' end. Will you lot clap us out?\""
+        "\"Next match. Seventy-fourth minute. Our whole end's walking out.\"",
+        "\"It's seventy-four quid now. One adult, one kid.\"",
+        "\"Will you lot clap us out?\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"I'll clap you out. Count on it.\"",
+         "label": "\"Go on. I'll clap you out. Count on it.\"",
          "tone": "brave",
          "end": "yes",
          "promise": "p-clap",
@@ -160,7 +164,7 @@
         },
         {
          "id": "no",
-         "label": "\"We're playing a game, mate.\"",
+         "label": "\"Nah. We're playing a game.\"",
          "tone": "cold",
          "end": "no",
          "told": "playing-game"
@@ -171,7 +175,7 @@
      "ends": {
       "yes": [
        {
-        "text": "She sends back a photo of a banner being painted in her garage: \"74\".",
+        "text": "She sends you a photo of her garage. There's a banner on the floor of it. It's got a 7 on it so far.",
         "npc": [
          {
           "slot": "neighbour",
@@ -188,7 +192,13 @@
       ],
       "lads": [
        {
-        "text": "\"Fair.\" The group chat's split down the middle by tea time.",
+        "text": "\"Fair,\" she writes. By teatime the group chat's split down the middle. Somebody's left it.",
+        "npc": [
+         {
+          "slot": "neighbour",
+          "bond": 1
+         }
+        ],
         "arc": {
          "set": {
           "path": "lads"
@@ -198,7 +208,7 @@
       ],
       "no": [
        {
-        "text": "\"So are we,\" she writes. \"Ours costs forty-two quid.\"",
+        "text": "\"So are we,\" she writes. \"Ours costs seventy-four quid.\"",
         "npc": [
          {
           "slot": "neighbour",
@@ -228,12 +238,12 @@
      }
     ]
    },
-   "hint": "The fans have a plan for Saturday",
+   "hint": "She's got a plan for the next match",
    "cutscene": "cs-sofa-text"
   },
   {
    "id": "wko-2-chairman",
-   "title": "The chairman",
+   "title": "You're the club",
    "stage": "3d",
    "after": {
     "beat": "wko-1-plan",
@@ -244,9 +254,9 @@
    },
    "event": {
     "id": "arc-wko-2-chairman",
-    "title": "The chairman",
+    "title": "You're the club",
     "category": "club",
-    "place": "training:corridor",
+    "place": "training:stairs",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -258,7 +268,7 @@
      ]
     },
     "setup": [
-     "{chairman.name} catches you on the stairs. \"I hear they want you clapping them out. Don't. It's a protest against the club, and you're the club. Just play.\""
+     "{chairman.name} gets you on the stairs. \"Look. I hear they want you clapping them out. Don't. It's a protest against the club, and you're the club. Just play.\""
     ],
     "choices": [
      {
@@ -267,7 +277,7 @@
       "tone": "calm",
       "outcomes": [
        {
-        "text": "\"Good lad.\" He thinks that means yes.",
+        "text": "\"Good lad.\" He goes up the stairs two at a time.",
         "effects": {
          "boss": 1
         },
@@ -285,7 +295,7 @@
       "tone": "fiery",
       "outcomes": [
        {
-        "text": "He laughs like you've made a joke, and then stops when you don't.",
+        "text": "He laughs. You don't. He stops.",
         "effects": {
          "boss": -2
         },
@@ -340,7 +350,7 @@
      }
     ]
    },
-   "hint": "The chairman's heard about Saturday"
+   "hint": "The chairman's heard about it"
   },
   {
    "id": "wko-3-minute",
@@ -348,7 +358,7 @@
    "stage": "screen",
    "gameScreen": "match",
    "after": {
-    "beat": "wko-1-plan",
+    "beat": "wko-2-chairman",
     "weeks": [
      0,
      1
@@ -359,7 +369,7 @@
     "id": "arc-wko-3-minute",
     "title": "Seventy-four",
     "category": "club",
-    "place": "training:corridor",
+    "place": "stadium:pitch",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
@@ -371,8 +381,8 @@
      ]
     },
     "setup": [
-     "Seventy-four minutes. The ball's dead for a throw. All round the ground, twenty thousand people stand up at once, and the sound of the seats going up is like nothing you've heard.",
-     "{if told(count-on-it)}{neighbour.short} texted: \"Count on it, you said.\"{/if}{if told(ask-lads)}{neighbour.short} texted: \"Did you ask the lads?\"{/if}{if told(playing-game)}{neighbour.short} texted: \"Enjoy your game, mate.\"{/if}"
+     "Seventy-four minutes. The ball's dead for a throw. All along our end they stand up at once. It's the seats you can hear, all going up.",
+     "{neighbour.short} texted you this morning. {if told(count-on-it)}\"Count on it, you said.\"{/if}{if told(ask-lads)}\"Did you ask the lads, then?\"{/if}{if told(playing-game)}\"Well, enjoy your game.\"{/if}"
     ],
     "choices": [
      {
@@ -381,7 +391,8 @@
       "tone": "brave",
       "outcomes": [
        {
-        "text": "You clap. Two of the lads join you, then nine. The ref waits. The fans going out clap you back, all the way up the stairs.",
+        "if": "arc.chair=='heard'",
+        "text": "You clap. Two of the lads do it with you, then nine. The ref waits. They clap you back, all the way up the stairs. The chairman's stood up in the directors' box. He isn't clapping.",
         "effects": {
          "fans": 6,
          "boss": -4
@@ -394,9 +405,35 @@
          },
          {
           "slot": "chairman",
-          "bond": -4,
-          "respect": -2,
-          "grudge": 6
+          "bond": -6,
+          "respect": -4,
+          "grudge": 8
+         }
+        ],
+        "arc": {
+         "set": {
+          "min": "clap"
+         }
+        },
+        "cutscene": "cs-handshake"
+       },
+       {
+        "text": "You clap. Two of the lads do it with you, then nine. The ref waits. They clap you back, all the way up the stairs. The chairman's looking for something under his seat.",
+        "effects": {
+         "fans": 6,
+         "boss": -3
+        },
+        "npc": [
+         {
+          "slot": "neighbour",
+          "bond": 8,
+          "respect": 6
+         },
+         {
+          "slot": "chairman",
+          "bond": -2,
+          "respect": 2,
+          "grudge": 4
          }
         ],
         "arc": {
@@ -415,7 +452,7 @@
       "outcomes": [
        {
         "if": "arc.path=='yes'",
-        "text": "You take the throw. You can feel {neighbour.short}'s end looking at you as they go. They don't clap.",
+        "text": "You take the throw. {neighbour.short}'s end are looking at you all the way up the stairs. They don't clap.",
         "effects": {
          "boss": 2,
          "fans": -3
@@ -428,20 +465,38 @@
         "promiseBroken": [
          "p-clap"
         ],
-        "cutscene": "cs-hand-over"
+        "npc": [
+         {
+          "slot": "neighbour",
+          "bond": -6,
+          "respect": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "neighbour",
+          "tag": "didnt-clap-us-out",
+          "strength": 3
+         }
+        ]
        },
        {
-        "text": "You take the throw. The last twenty minutes are played in front of empty seats and stewards.",
+        "text": "You take the throw. It's that quiet for the last twenty minutes you can hear the linesman running.",
         "effects": {
          "boss": 2,
          "fans": -2
         },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 2
+         }
+        ],
         "arc": {
          "set": {
           "min": "play"
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ]
      },
@@ -452,9 +507,10 @@
       "outcomes": [
        {
         "if": "arc.path=='yes'",
-        "text": "You stand there. You don't clap. You don't play either. You're not sure what it was.",
+        "text": "You stand there. You don't clap. You don't play, either. You're not sure what it was.",
         "effects": {
-         "fans": 1
+         "fans": 1,
+         "boss": -1
         },
         "arc": {
          "set": {
@@ -464,12 +520,27 @@
         "promiseBroken": [
          "p-clap"
         ],
-        "cutscene": "cs-drive-past"
+        "cutscene": "cs-drive-past",
+        "npc": [
+         {
+          "slot": "neighbour",
+          "bond": -6,
+          "respect": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "neighbour",
+          "tag": "didnt-clap-us-out",
+          "strength": 3
+         }
+        ]
        },
        {
         "text": "You stand there till the last one's up the stairs. Somebody on the far side claps you for it.",
         "effects": {
-         "fans": 2
+         "fans": 2,
+         "boss": -1
         },
         "arc": {
          "set": {
@@ -493,11 +564,11 @@
      }
     ]
    },
-   "hint": "Saturday, the seventy-fourth minute"
+   "hint": "It's the seventy-fourth minute"
   },
   {
    "id": "wko-4-prices",
-   "title": "The prices",
+   "title": "The new prices",
    "stage": "screen",
    "gameScreen": "match",
    "after": {
@@ -510,9 +581,9 @@
    "n": 3,
    "event": {
     "id": "arc-wko-4-prices",
-    "title": "The prices",
+    "title": "The new prices",
     "category": "club",
-    "place": "training:corridor",
+    "place": "stadium:pitch",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
@@ -520,31 +591,38 @@
     "speaker": "neighbour",
     "trigger": {
      "when": [
-      "walkout"
+      "after-match"
      ]
     },
     "setup": [
-     "A season on. The new prices are out. Seventy-four minutes into the first home game, the whole ground stands up again."
+     "The new prices are out. Seventy-four minutes in, our whole end stands up again."
     ],
     "choices": [
      {
       "id": "look",
-      "label": "Look up at the stand.",
+      "label": "{if sameClub}Look up at them.{/if}{if !sameClub}Turn the sound up.{/if}",
       "tone": "kind",
       "outcomes": [
        {
         "if": "arc.min=='clap'",
-        "text": "They're not walking out. Prices are frozen. They're standing to clap, and they're clapping you. {neighbour.short} is holding the 74 banner.",
+        "text": "They're not going anywhere. It's been frozen, for the year. They're clapping. {neighbour.short}'s got hold of one end of the banner. It's got both numbers on it now.",
         "effects": {
          "fans": 4
         },
+        "npc": [
+         {
+          "slot": "neighbour",
+          "bond": 2,
+          "respect": 2
+         }
+        ],
         "arc": {
          "end": "prices-frozen"
         }
        },
        {
         "if": "arc.min=='play'",
-        "text": "They're not walking out. They just stand there, all looking at the pitch. At you, it feels like. Then they sit down.",
+        "text": "They don't walk out. They stand there and they look at the pitch. Then they all sit down. It's the seats again.",
         "effects": {
          "fans": -3
         },
@@ -566,10 +644,16 @@
         }
        },
        {
-        "text": "They stand and hold up a banner: \"74\". Your number's on the back of a hundred homemade shirts in the front row. It isn't your number.",
+        "text": "They've had shirts done. There's seventy-four of them stood there, and they've all got your name on the back.",
         "effects": {
          "fans": 3
         },
+        "npc": [
+         {
+          "slot": "neighbour",
+          "respect": 2
+         }
+        ],
         "arc": {
          "end": "seventy-four"
         },
@@ -579,12 +663,12 @@
      },
      {
       "id": "play",
-      "label": "Keep your eyes on the ball.",
+      "label": "{if sameClub}Keep your eye on the ball.{/if}{if !sameClub}Put the kettle on.{/if}",
       "tone": "calm",
       "outcomes": [
        {
         "if": "arc.min=='play'",
-        "text": "You keep playing. You always will. They remember that you did.",
+        "text": "Nobody walks out. Nobody claps, either. {neighbour.short}'s got her arms folded.",
         "effects": {
          "fans": -2
         },
@@ -611,16 +695,17 @@
        },
        {
         "if": "arc.min=='clap'",
-        "text": "You keep your eyes on the ball. You can hear them clapping anyway. Prices frozen.",
+        "text": "You can hear it anyway. They clap for the whole minute. It's been frozen, for the year.",
         "effects": {
-         "fans": 4
+         "fans": 3,
+         "boss": 1
         },
         "arc": {
          "end": "prices-frozen"
         }
        },
        {
-        "text": "You keep playing. In the front row they've had 74 printed on homemade shirts, and some of them have your name over it.",
+        "text": "They've had shirts done, seventy-four of them, with your name on the back. One of them's spelt wrong. He's stood at the front.",
         "effects": {
          "fans": 3
         },
@@ -648,9 +733,16 @@
       "slot": "chairman",
       "pick": "chairman"
      }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "place": "home:sofa",
+      "setupSwap": "Your old lot are on the telly. The new prices are out. Seventy-four minutes in, their whole end stands up."
+     }
     ]
    },
-   "hint": "A season on, the ticket prices"
+   "hint": "The new prices are out"
   }
  ]
 }

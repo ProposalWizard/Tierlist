@@ -31,17 +31,20 @@ export function SignIn() {
   );
 }
 
-interface Look { name: string; login: string | null; space: string | null; by: string; reset: boolean; signedInAs: string | null }
+interface Look { name: string; login: string | null; space: string | null; handle: string | null; by: string; reset: boolean; signedInAs: string | null; alreadyIn: boolean }
 export function Invite({ token }: { token: string }) {
-  const [look, setLook] = useState<Look | null>(null), [gone, setGone] = useState<string | null>(null), [name, setName] = useState(""), [login, setLogin] = useState(""), [password, setPassword] = useState(""), [why, setWhy] = useState<string | null>(null), [busy, setBusy] = useState(false), [, go] = useLocation();
+  const [look, setLook] = useState<Look | null>(null), [gone, setGone] = useState<string | null>(null), [name, setName] = useState(""), [login, setLogin] = useState(""), [password, setPassword] = useState(""), [why, setWhy] = useState<string | null>(null), [busy, setBusy] = useState(false), [other, setOther] = useState(false), [, go] = useLocation(), home = look?.handle ? `/${look.handle}/plan` : "/";
   useEffect(() => { call<Look>("/api/invite/look", { token }, { quiet: true }).then(({ value }) => { setLook(value); setName(value.name); setLogin(value.login ?? value.name.toLowerCase().replace(/[^a-z0-9]+/g, "")); }, (e) => setGone(saying(e))); }, [token]);
   const accept = async (asMe: boolean) => {
     setBusy(true); setWhy(null);
-    try { await call("/api/invite/accept", asMe ? { token, asMe: true } : { token, name, login, password }, { quiet: true }); cache.clear(); go("/", { replace: true }); location.reload(); } catch (e) { setWhy(saying(e)); setBusy(false); }
+    try { await call("/api/invite/accept", asMe ? { token, asMe: true } : { token, name, login, password }, { quiet: true }); location.replace(home); } catch (e) { setWhy(saying(e)); setBusy(false); }
   };
   if (gone) return <Card><h1>This link doesn't work</h1><Notice tone="bad">{gone}</Notice><Button onClick={() => go("/", { replace: true })}>Go to sign in</Button></Card>;
   if (!look) return <Card><h1>Content hub</h1><Wait lines={3} /></Card>;
-  if (look.signedInAs) return <Card onSubmit={() => void accept(true)}><h1>Join {look.space}</h1><p>{look.by} has invited you. You're signed in as {look.signedInAs}.</p>{why && <Err>{why}</Err>}<Button go submit busy={busy}>Join {look.space}</Button></Card>;
+  // Someone is signed in here already: are they the one who was invited?
+  if (look.signedInAs && !other) return look.alreadyIn
+    ? <Card onSubmit={() => go(home, { replace: true })}><h1>You're already in {look.space}</h1><p>You're signed in as {look.signedInAs}. This link is for {look.name || "someone else"}, and it still works.</p><Button go submit>Go to the hub</Button><Button onClick={() => setOther(true)}>I'm {look.name || "someone else"}</Button></Card>
+    : <Card onSubmit={() => void accept(true)}><h1>Join {look.space}</h1><p>{look.by} sent this link to {look.name || "you"}. You're signed in as {look.signedInAs}.</p>{why && <Err>{why}</Err>}<Button go submit busy={busy}>Join as {look.signedInAs}</Button><Button onClick={() => { setOther(true); setWhy(null); }}>I'm not {look.signedInAs}</Button></Card>;
   return (
     <Card onSubmit={() => void accept(false)}>
       <div className="stack"><h1>{look.reset ? "New password" : look.name ? `Hi ${look.name}` : "Welcome"}</h1><p className="dim">{look.reset ? "Pick a new password. Your old one stops working." : `Pick a username and a password for the content hub${look.space ? `. ${look.by} has added you to ${look.space}` : ""}.`}</p></div>

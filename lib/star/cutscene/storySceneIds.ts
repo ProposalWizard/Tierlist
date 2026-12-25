@@ -6,7 +6,7 @@
  * A story's choice names one of these with "cutscene": "<id>" (docs/plans/CUTSCENE_MOMENTS.md).
  * Never rename an id once a story uses it.
  */
-import type { EventKind } from "./types";
+import type { EventKind, LocationId, Role } from "./types";
 
 export interface StorySceneInfo {
   id: string;
@@ -19,6 +19,10 @@ export interface StorySceneInfo {
   fits: string;
   /** How it is built: real (sets, props and people all exist), smallest (the smallest real version), still (a still-life). */
   build: "real" | "smallest" | "still";
+  /** A hand-over only: what changes hands, who gives it (else the story's other person gives it to you),
+   *  who the other person is when the story's speaker is not the one there, and where, when the story's
+   *  own place has no set of its own. One id per thing, so a story can never show the wrong one. */
+  handOver?: { item: "watch" | "medal" | "shirt" | "scarf"; youGive?: true; otherRole?: Role; at?: LocationId };
   /** What it still lacks, in plain words (the big ones). */
   missing?: string;
 }
@@ -38,7 +42,10 @@ export const STORY_SCENES_INFO: StorySceneInfo[] = [
   { id: "cs-kit-room", name: "The kit room", size: "everyday", kind: "story-kit-room", build: "real", fits: "the kit man, a shirt or boots handed over, your name on a peg" },
   { id: "cs-bench", name: "On the touchline", size: "everyday", kind: "story-bench", build: "real", fits: "going on as a sub, being sent on, the gaffer's call, taking the chance" },
   { id: "cs-park-walk", name: "A walk in the park", size: "everyday", kind: "story-park", build: "real", fits: "a walk with family, a partner or a pal; clearing your head; a hard thing said walking" },
-  { id: "cs-hand-over", name: "Pressed into your hand", size: "everyday", kind: "story-hand-over", build: "real", fits: "taking a gift, an heirloom, a watch, a medal; being trusted with something" },
+  { id: "cs-hand-over", name: "Pressed into your hand", size: "everyday", kind: "story-hand-over", build: "real", fits: "he gives you his WATCH, and only a watch: another thing has its own id below, and a thing with no id gets no film", handOver: { item: "watch" } },
+  { id: "cs-hand-over-medal", name: "The medal in your hand", size: "everyday", kind: "story-hand-over", build: "real", fits: "he gives you a medal", handOver: { item: "medal", at: "garden" } },
+  { id: "cs-hand-over-shirt", name: "You give him your shirt", size: "everyday", kind: "story-hand-over", build: "real", fits: "you give someone your match shirt", handOver: { item: "shirt", youGive: true, at: "pitch" } },
+  { id: "cs-hand-over-scarf", name: "A scarf for you", size: "everyday", kind: "story-hand-over", build: "real", fits: "a fan gives you a scarf", handOver: { item: "scarf", otherRole: "fan", at: "training-ground" } },
   { id: "cs-handshake", name: "A handshake", size: "everyday", kind: "story-handshake", build: "real", fits: "agreeing, making a deal, making up, saying yes, thanking someone" },
   { id: "cs-quiet-moment", name: "Standing quietly", size: "everyday", kind: "story-quiet", build: "real", fits: "a farewell, a remembrance, a funeral: people standing quietly, heads bowed; never acted out, nothing said" },
   // ── the big ones (unlocks.ts) ──

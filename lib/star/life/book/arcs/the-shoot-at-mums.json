@@ -1,8 +1,8 @@
 {
  "id": "arc-the-shoot-at-mums",
- "title": "A candid shoot",
+ "title": "People love real",
  "owner": "sponsor",
- "summary": "The boot sponsor wants a \"candid\" photo shoot at your mum's house. Weeks later Mum gets an offer of her own, or asks why you kept her out. A season on the photos are on a billboard, and a season after that the boot deal is up and Mum has opinions.",
+ "summary": "The boot people want a photo of you having a brew in your mum's kitchen. Real house, real tea. They've thought of everything. They've even found you a mum.",
  "size": "small",
  "about": {
   "who": [
@@ -41,44 +41,43 @@
  ],
  "vars": {
   "path": "none",
-  "mid": "none",
-  "ended": "none"
+  "mid": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "mums-kitchen",
-   "title": "Mum's kitchen",
-   "text": "You let them shoot in your mum's kitchen. She's on a billboard now, and she's never been happier."
+   "title": "Her own crumbs",
+   "text": "People knock on, now and then, and ask to see the kitchen. She cleans it first. Then she puts a few crumbs down."
   },
   {
    "id": "the-studio",
-   "title": "The studio",
-   "text": "You kept your mum out of it. The ad was in a studio, and you looked bored in it."
+   "title": "Just before the news",
+   "text": "It's on every night. Your mum rings you up, every night, to tell you it's on."
   },
   {
    "id": "her-own-advert",
-   "title": "Her own advert",
-   "text": "Your mum got an advert of her own, the washing line one. She did your renewal for you and got more than your agent ever has."
+   "title": "Size nines",
+   "text": "She gets stopped in the street now, your mum. They want a photo. They ask you if you wouldn't mind holding the bags."
   }
  ],
  "promises": {
   "p-next-time": {
    "id": "p-next-time",
    "to": "mum",
-   "text": "Get Mum in the next shoot, a real one",
+   "text": "Get your mum in the next one, the real one",
    "due": {
     "beat": "msh-3-renewal"
    },
    "keptBy": {
     "beat": "msh-3-renewal",
     "ends": [
-     "mum"
+     "real"
     ]
    },
-   "dueText": "When the boot deal is renewed",
+   "dueText": "When the boot people ring again",
    "kept": {
-    "text": "Next time came, and you rang her.",
+    "text": "You said the next one would be her. It was her.",
     "npc": [
      {
       "slot": "mum",
@@ -95,7 +94,7 @@
     ]
    },
    "broken": {
-    "text": "\"Another next time, then.\" She adds it to the list.",
+    "text": "\"No, no, I was busy anyway,\" she says. She'd had her hair done.",
     "npc": [
      {
       "slot": "mum",
@@ -117,12 +116,12 @@
  "beats": [
   {
    "id": "msh-1-ask",
-   "title": "Candid",
+   "title": "We've found you a mum",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-msh-1-ask",
-    "title": "Candid",
+    "title": "We've found you a mum",
     "category": "sponsor",
     "place": "home",
     "size": "small",
@@ -136,7 +135,7 @@
      ]
     },
     "setup": [
-     "{sponsor.name} from {sponsor.outlet} rings with an idea. She's very excited about it."
+     "It's {sponsor.name}, from {sponsor.outlet}. She does the boots. You're on speaker, and there's a lot of people breathing."
     ],
     "talk": {
      "start": "s1",
@@ -144,50 +143,51 @@
       "s1": {
        "who": "sponsor",
        "say": [
-        "\"A candid shoot at your mum's. In her kitchen. You, the new boots, a cup of tea, your mum in the background. Real. People love real.\""
+        "\"Right. Look. Candid. You, at your mum's, in the boots, having a brew. Real kitchen. Real tea. People love real.\" Somebody whispers something. \"Oh, and we've found you a mum.\""
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "\"Mum would love that.\"",
-         "tone": "kind",
-         "end": "yes"
-        },
-        {
-         "id": "ask",
-         "label": "\"I'll have to ask her.\"",
+         "id": "got",
+         "label": "\"I've got a mum.\"",
          "tone": "honest",
          "goto": "s2"
         },
         {
-         "id": "no",
-         "label": "\"Leave my mum out of it.\"",
-         "tone": "cold",
-         "end": "no"
+         "id": "what",
+         "label": "\"You've found me a what?\"",
+         "tone": "calm",
+         "goto": "s2"
         },
         {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "goto": "s2"
+         "id": "studio",
+         "label": "\"Can't we just do it in a studio?\"",
+         "tone": "cold",
+         "end": "no"
         }
        ]
       },
       "s2": {
        "who": "sponsor",
        "say": [
-        "\"Ask her. Though I've already asked her. She said yes and she's bought a new kettle.\""
+        "\"No, I know! And she's lovely. We've all met her. It's just, for a mum… on camera…\" She's looking for the word. \"She's not very mum.\""
        ],
        "replies": [
         {
-         "id": "fine",
-         "label": "\"Then I suppose we're doing it.\"",
-         "tone": "calm",
-         "end": "yes"
+         "id": "mine",
+         "label": "\"It's her kitchen. It's her or nobody.\"",
+         "tone": "fiery",
+         "end": "mum"
         },
         {
-         "id": "no",
-         "label": "\"Then she can take the kettle back.\"",
+         "id": "ok",
+         "label": "\"She won't mind. Will she?\"",
+         "tone": "calm",
+         "end": "yes",
+         "told": "other-mum"
+        },
+        {
+         "id": "studio",
+         "label": "\"Do it in a studio, then.\"",
          "tone": "cold",
          "end": "no"
         }
@@ -195,14 +195,16 @@
       }
      },
      "ends": {
-      "yes": [
+      "mum": [
        {
-        "text": "The shoot takes nine hours. Mum makes the photographer a bacon sandwich every hour, and appears in every shot.",
+        "text": "She says that'll have to come out of your end. Your mum cleans for three days. A lad comes in at seven with a little bag and puts crumbs down. She watches him do it.",
+        "effects": {
+         "moneyWeeks": -1
+        },
         "npc": [
          {
           "slot": "sponsor",
-          "bond": 6,
-          "respect": 2
+          "bond": -2
          },
          {
           "slot": "mum",
@@ -214,19 +216,47 @@
          {
           "slot": "mum",
           "tag": "let-them-shoot-in-my-kitchen",
-          "strength": 2
+          "strength": 3
          }
         ],
         "arc": {
          "set": {
-          "path": "kitchen"
+          "path": "mum"
+         }
+        }
+       }
+      ],
+      "yes": [
+       {
+        "text": "The other mum's very nice. She's got your mum's apron on. Your mum does sandwiches for everybody. In the end they use her for one of the hands.",
+        "npc": [
+         {
+          "slot": "sponsor",
+          "bond": 6,
+          "respect": 2
+         },
+         {
+          "slot": "mum",
+          "bond": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "had-another-mum-in",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "fake"
          }
         }
        }
       ],
       "no": [
        {
-        "text": "They shoot it in a studio with a fake kitchen. Mum takes the kettle back.",
+        "text": "They build your mum's kitchen in a warehouse by the airport, off photos. They've done the tiles and the calendar. They've even done the damp.",
         "npc": [
          {
           "slot": "sponsor",
@@ -266,12 +296,11 @@
      }
     ]
    },
-   "hint": "The sponsor has an idea",
-   "cutscene": "cs-drive-call"
+   "hint": "The boot people are ringing"
   },
   {
    "id": "msh-1b-mum",
-   "title": "Mum rings",
+   "title": "The tap",
    "stage": "phone",
    "after": {
     "beat": "msh-1-ask",
@@ -282,7 +311,7 @@
    },
    "event": {
     "id": "arc-msh-1b-mum",
-    "title": "Mum rings",
+    "title": "The tap",
     "category": "sponsor",
     "place": "home:sofa",
     "size": "small",
@@ -295,29 +324,57 @@
       "home:evening"
      ]
     },
-    "setup": [],
+    "setup": [
+     "Your mum's ringing. She's got the tap on."
+    ],
     "talk": {
      "start": {
-      "if": "arc.path=='kitchen'",
+      "if": "arc.path=='mum'",
       "then": "k1",
-      "else": "s1"
+      "else": "o1"
      },
      "nodes": {
       "k1": {
        "who": "mum",
        "say": [
-        "\"They want me on my own now. Me and a washing line, for a kit wash advert. They'll pay me. Is that daft? Tell me if it's daft.\""
+        "\"They've been on, that boot lot. They want me back. It's for a kettle. Just me.\" The tap goes off. \"They said would I mind having a different son.\""
+       ],
+       "replies": [
+        {
+         "id": "wrong",
+         "label": "\"What's wrong with me?\"",
+         "tone": "honest",
+         "goto": "k2"
+        },
+        {
+         "id": "go",
+         "label": "\"Do it, Mum.\"",
+         "tone": "kind",
+         "end": "go"
+        },
+        {
+         "id": "no",
+         "label": "\"I'd rather you didn't.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      },
+      "k2": {
+       "who": "mum",
+       "say": [
+        "\"Oh, nothing's wrong with you! He's got nice teeth, that's all it is.\" She thinks about it. \"He rings his mum on a Sunday, he was saying.\""
        ],
        "replies": [
         {
          "id": "go",
-         "label": "\"Do it, Mum. You've earned it.\"",
+         "label": "\"Go on. Do it.\"",
          "tone": "kind",
          "end": "go"
         },
         {
          "id": "read",
-         "label": "\"Send me the contract first.\"",
+         "label": "\"Don't sign anything yet.\"",
          "tone": "calm",
          "end": "read"
         },
@@ -326,39 +383,67 @@
          "label": "\"I'd rather you didn't.\"",
          "tone": "cold",
          "end": "no"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "end": "read"
         }
        ]
       },
-      "s1": {
+      "o1": {
        "who": "mum",
        "say": [
-        "\"I've seen the studio ones. That's not a kitchen. Nobody's kettle is that clean.\" A pause. \"I'm not cross. I'm asking why.\""
+        "{if arc.path=='fake'}\"She's been on the phone. The other me. She wanted to know what I'd say, if you came in late.\"{/if}",
+        "{if arc.path=='studio'}\"I've seen them photos. They've done my kitchen lovely, haven't they?\" The tap goes off. \"I had that damp seen to, you know.\"{/if}"
        ],
        "replies": [
         {
-         "id": "protect",
-         "label": "\"I didn't want people knowing where you live.\"",
-         "tone": "honest",
-         "end": "protect"
+         "id": "say",
+         "label": "\"What did you say?\"",
+         "tone": "calm",
+         "goto": "o2",
+         "requires": [
+          "arc.path=='fake'"
+         ]
         },
         {
-         "id": "job",
-         "label": "\"It's my job, Mum. Not yours.\"",
-         "tone": "cold",
-         "end": "job"
+         "id": "house",
+         "label": "\"I didn't want them in your house.\"",
+         "tone": "honest",
+         "end": "protect",
+         "requires": [
+          "arc.path=='studio'"
+         ]
         },
         {
          "id": "next",
-         "label": "\"Next time. I promise.\"",
+         "label": "\"Next time it's you. All right?\"",
          "tone": "kind",
          "end": "next",
          "promise": "p-next-time"
+        },
+        {
+         "id": "job",
+         "label": "\"It's only an advert, Mum.\"",
+         "tone": "cold",
+         "end": "job"
+        }
+       ]
+      },
+      "o2": {
+       "who": "mum",
+       "say": [
+        "\"I said I'd say, where've you been.\" The tap goes off. \"She wrote it down. She's ever so good. She can cry.\""
+       ],
+       "replies": [
+        {
+         "id": "next",
+         "label": "\"Next time it's you. All right?\"",
+         "tone": "kind",
+         "end": "next",
+         "promise": "p-next-time"
+        },
+        {
+         "id": "job",
+         "label": "\"It's only an advert, Mum.\"",
+         "tone": "cold",
+         "end": "job"
         }
        ]
       }
@@ -366,7 +451,7 @@
      "ends": {
       "go": [
        {
-        "text": "She does the washing line in one take and makes the director a bacon sandwich. She rings you after to say she's \"a professional now\".",
+        "text": "She rings you after. He eats like a horse, the other one. He did all the washing up, though.",
         "npc": [
          {
           "slot": "mum",
@@ -385,13 +470,12 @@
          "set": {
           "mid": "mum-ad"
          }
-        },
-        "cutscene": "cs-canteen"
+        }
        }
       ],
       "read": [
        {
-        "text": "You read it on the coach. It's fine. It pays her more per day than your first contract did.",
+        "text": "You read it on the coach. It's a hundred pounds and the kettle. You make one phone call, and it's a hundred pounds and two kettles.",
         "npc": [
          {
           "slot": "mum",
@@ -410,13 +494,12 @@
          "set": {
           "mid": "read"
          }
-        },
-        "cutscene": "cs-sofa-text"
+        }
        }
       ],
       "no": [
        {
-        "text": "\"Right.\" She says it the way she said it when you were twelve and wanted a motorbike.",
+        "text": "\"Oh. Right,\" she says. The tap goes back on. \"Only I'd told next door.\"",
         "npc": [
          {
           "slot": "mum",
@@ -435,13 +518,12 @@
          "set": {
           "mid": "no"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ],
       "protect": [
        {
-        "text": "She goes quiet. \"That's a nice reason. A daft one, but a nice one.\"",
+        "text": "\"What would they have done?\" she says. \"They'd only have had a cup of tea.\"",
         "npc": [
          {
           "slot": "mum",
@@ -465,7 +547,7 @@
       ],
       "job": [
        {
-        "text": "\"Right you are.\" She takes the new kettle back as well.",
+        "text": "\"No, I know,\" she says. \"I'd have only had nothing to wear.\"",
         "npc": [
          {
           "slot": "mum",
@@ -482,7 +564,7 @@
       ],
       "next": [
        {
-        "text": "\"I'll hold you to that.\" She will. She has a list of every next time you've ever said.",
+        "text": "\"Oh, give over,\" she says. She rings you straight back. \"When's next time?\"",
         "npc": [
          {
           "slot": "mum",
@@ -511,29 +593,29 @@
      }
     ]
    },
-   "hint": "Your mum wants to ask you something"
+   "hint": "Your mum's ringing"
   },
   {
    "id": "msh-2-billboard",
-   "title": "The billboard",
+   "title": "Thirty feet wide",
    "stage": "3d",
    "after": {
     "beat": "msh-1-ask",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     7,
+     12
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-msh-2-billboard",
-    "title": "The billboard",
+    "title": "Thirty feet wide",
     "category": "sponsor",
     "place": "town:street",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "mum",
     "trigger": {
      "when": [
@@ -542,130 +624,11 @@
      ]
     },
     "setup": [
-     "{if arc.path=='kitchen'}There's a billboard on the ring road: you, the boots, and your mum behind you holding a teapot like it's a trophy.{/if}",
-     "{if arc.path=='studio'}There's a billboard on the ring road: you, the boots, and a fake kitchen.{/if}"
+     "The photo's up. It's the whole side of a building, on the big roundabout. Your mum's stood underneath it with her shopping.",
+     "{if arc.path=='mum'}It's you and her, thirty feet wide, with a teapot. They've taken twenty years off her. They've left yours on.{/if}",
+     "{if arc.path=='fake'}It's you and the other mum, thirty feet wide, with a teapot. That's your mum's thumb.{/if}{if arc.path=='studio'}It's you, thirty feet wide, in her kitchen, at the airport.{/if}"
     ],
-    "choices": [
-     {
-      "id": "ring",
-      "label": "Ring Mum.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.path=='kitchen'",
-        "text": "She's already been to look at it three times. She's taken the neighbours.",
-        "effects": {
-         "fans": 2
-        },
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": 6,
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "end": "mums-kitchen",
-         "set": {
-          "ended": "mums-kitchen"
-         },
-         "next": "msh-3-renewal",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        },
-        "book": {
-         "tag": "mum-on-the-billboard",
-         "strength": 2
-        }
-       },
-       {
-        "text": "\"You look bored,\" she says. \"And that's not a real kettle.\"",
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "end": "the-studio",
-         "set": {
-          "ended": "the-studio"
-         },
-         "next": "msh-3-renewal",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        }
-       }
-      ]
-     },
-     {
-      "id": "drive",
-      "label": "Keep driving.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='kitchen'",
-        "text": "You'll pass it every day for six months, and so will half the town.",
-        "effects": {
-         "fans": 2
-        },
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": 6,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "mum",
-          "tag": "let-them-shoot-in-my-kitchen",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "mums-kitchen",
-         "set": {
-          "ended": "mums-kitchen"
-         },
-         "next": "msh-3-renewal",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        },
-        "book": {
-         "tag": "mum-on-the-billboard",
-         "strength": 2
-        }
-       },
-       {
-        "text": "You'll pass it every day for six months.",
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "end": "the-studio",
-         "set": {
-          "ended": "the-studio"
-         },
-         "next": "msh-3-renewal",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        }
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -676,66 +639,390 @@
       "slot": "sponsor",
       "pick": "sponsor"
      }
-    ]
-   },
-   "hint": "A season on, the photos are up"
-  },
-  {
-   "id": "msh-3-renewal",
-   "title": "The renewal",
-   "stage": "screen",
-   "gameScreen": "contract",
-   "after": {
-    "beat": "msh-2-billboard",
-    "seasons": [
-     1,
-     1
-    ]
-   },
-   "n": 3,
-   "event": {
-    "id": "arc-msh-3-renewal",
-    "title": "The renewal",
-    "category": "sponsor",
-    "place": "training:corridor",
-    "size": "small",
-    "rarity": "callback",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "sponsor",
-    "trigger": {
-     "when": [
-      "home:evening",
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "The boot deal is up for renewal. {sponsor.name} wants a meeting at the hotel by the ring road, the one under the billboard.",
-     "{if arc.mid=='mum-ad'}Mum's washing line advert has been on at teatime for months. A woman at her bus stop asked for her autograph.{/if}{if arc.mid=='protect'}Mum has never mentioned the studio again, but she's kept a cutting of it.{/if}"
     ],
-    "choices": [
-     {
-      "id": "mum",
-      "label": "Ring Mum and ask her to come.",
-      "tone": "kind",
-      "outcomes": [
+    "talk": {
+     "start": {
+      "if": "arc.path=='mum'",
+      "then": "b1",
+      "else": "o1"
+     },
+     "nodes": {
+      "b1": {
+       "who": "mum",
+       "say": [
+        "\"I've been here half an hour. Nobody's said anything.\" She's got her face turned up the same way as in the photo. A man comes over with his phone out. \"Oh, is it me? Am I in your way, love?\""
+       ],
+       "replies": [
+        {
+         "id": "her",
+         "label": "\"That's her. Up there.\"",
+         "tone": "honest",
+         "end": "tell"
+        },
+        {
+         "id": "take",
+         "label": "Take his photo for him.",
+         "tone": "calm",
+         "end": "photo"
+        }
+       ]
+      },
+      "o1": {
+       "who": "mum",
+       "say": [
+        "{if arc.path=='fake'}\"She's got lovely hair.\" A woman stops, and tells you your mum's got ever such a kind face. \"She has, hasn't she?\"{/if}",
+        "{if arc.path=='studio'}\"You look cold.\" She has a proper look at it. \"Look at that. They've not even wiped the side.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "mine",
+         "label": "\"This is my mum. This one.\"",
+         "tone": "honest",
+         "end": "mine",
+         "requires": [
+          "arc.path=='fake'"
+         ]
+        },
+        {
+         "id": "ta",
+         "label": "\"Ah, thanks. She'll love that.\"",
+         "tone": "cold",
+         "end": "ta",
+         "requires": [
+          "arc.path=='fake'"
+         ]
+        },
+        {
+         "id": "cold",
+         "label": "\"It was a warehouse, Mum.\"",
+         "tone": "honest",
+         "end": "cold",
+         "requires": [
+          "arc.path=='studio'"
+         ]
+        },
+        {
+         "id": "bags",
+         "label": "\"Come on. Give us them bags.\"",
+         "tone": "calm",
+         "end": "bags"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "tell": [
        {
-        "if": "arc.mid=='mum-ad'",
-        "text": "She brings her own folder. She asks for more than your agent would have, and {sponsor.short} says yes before she's finished the sentence.",
+        "text": "He looks at her, and he looks up, and he looks at her. \"No,\" he says. She tells him about the crumbs. He misses two buses.",
         "effects": {
-         "moneyWeeks": 1,
          "fans": 2
         },
         "npc": [
          {
           "slot": "mum",
           "bond": 6,
+          "respect": 2
+         }
+        ],
+        "book": "mum-on-the-billboard"
+       }
+      ],
+      "photo": [
+       {
+        "text": "He puts his thumb up in front of it. You take three. Your mum holds his bag for him.",
+        "effects": {
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": -1
+         }
+        ],
+        "book": "mum-on-the-billboard"
+       }
+      ],
+      "mine": [
+       {
+        "text": "The woman looks at your mum. Then she looks up there again. \"Are you sure?\" she says.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 6,
+          "respect": 2
+         }
+        ]
+       }
+      ],
+      "ta": [
+       {
+        "text": "You're at the crossing before your mum says anything. \"What'll she love?\" she says.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": -4
+         }
+        ],
+        "effects": {
+         "fans": 1
+        }
+       }
+      ],
+      "cold": [
+       {
+        "text": "\"I can see it was,\" she says. \"You've not got a vest on.\"",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 2
+         }
+        ]
+       }
+      ],
+      "bags": [
+       {
+        "text": "She gives you the light one. She turns round twice before the corner.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "hint": "The photo's up"
+  },
+  {
+   "id": "msh-3-renewal",
+   "title": "Everybody says so",
+   "stage": "3d",
+   "after": {
+    "beat": "msh-2-billboard",
+    "weeks": [
+     5,
+     12
+    ]
+   },
+   "n": 3,
+   "event": {
+    "id": "arc-msh-3-renewal",
+    "title": "Everybody says so",
+    "category": "sponsor",
+    "place": "training:corridor",
+    "size": "small",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "sponsor",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "{sponsor.name}'s in reception with a coffee in each hand. She says one of them's yours. She's drinking them both."
+    ],
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "sponsor",
+      "pick": "sponsor"
+     },
+     {
+      "slot": "mum",
+      "pick": "mum"
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.path=='mum'",
+      "then": "k1",
+      "else": "o1"
+     },
+     "nodes": {
+      "k1": {
+       "who": "sponsor",
+       "say": [
+        "\"You were amazing. Honestly. Everybody says so. We're going again. Same kitchen, same crumbs.\" She has a bit of the left one. \"We're just thinking, maybe… just the mum.\""
+       ],
+       "replies": [
+        {
+         "id": "both",
+         "label": "\"It's both of us or it's neither.\"",
+         "tone": "fiery",
+         "end": "both"
+        },
+        {
+         "id": "boots",
+         "label": "\"It's for football boots.\"",
+         "tone": "honest",
+         "goto": "k2"
+        },
+        {
+         "id": "hers",
+         "label": "\"Good. She's better than me.\"",
+         "tone": "kind",
+         "end": "hers"
+        }
+       ]
+      },
+      "k2": {
+       "who": "sponsor",
+       "say": [
+        "\"No, I know! And you're lovely. It's just, for a footballer…\" She's looking for the word. \"You're not very footballer.\""
+       ],
+       "replies": [
+        {
+         "id": "hers",
+         "label": "\"Go on, then. She's better than me.\"",
+         "tone": "kind",
+         "end": "hers"
+        },
+        {
+         "id": "both",
+         "label": "\"It's both of us or it's neither.\"",
+         "tone": "fiery",
+         "end": "both"
+        }
+       ]
+      },
+      "o1": {
+       "who": "sponsor",
+       "say": [
+        "\"You were amazing. Honestly. Everybody says so. We're going again.\"",
+        "{if arc.path=='fake'}\"And your mum's free. We've checked.\"{/if}{if arc.path=='studio'}\"We've still got the kitchen. It's costing us a fortune. We're having to water the damp.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "real",
+         "label": "\"I want my mum in it. The real one.\"",
+         "tone": "brave",
+         "goto": "o2"
+        },
+        {
+         "id": "same",
+         "label": "\"Go on, then. Same again.\"",
+         "tone": "calm",
+         "end": "same"
+        }
+       ]
+      },
+      "o2": {
+       "who": "sponsor",
+       "say": [
+        "\"The real one.\" She's stopped drinking. \"Right. No, great. Can she act?\""
+       ],
+       "replies": [
+        {
+         "id": "no",
+         "label": "\"She can't even act pleased.\"",
+         "tone": "honest",
+         "end": "real"
+        },
+        {
+         "id": "mum",
+         "label": "\"She's my mum.\"",
+         "tone": "fiery",
+         "end": "real"
+        },
+        {
+         "id": "same",
+         "label": "\"…Same again, then.\"",
+         "tone": "calm",
+         "end": "same"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "hers": [
+       {
+        "if": "arc.mid=='mum-ad'",
+        "text": "She's on the side of the bus by the Friday, in a pair of size nines. She's never kicked a ball. The other son's there as well. He's holding her bag.",
+        "effects": {
+         "moneyWeeks": 1,
+         "fans": 2
+        },
+        "arc": {
+         "end": "her-own-advert"
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "came-to-the-renewal",
+          "strength": 3
+         }
+        ]
+       },
+       {
+        "text": "She's on the side of the bus by the Friday, in a pair of size nines. She's never kicked a ball. She's been wearing them round the garden.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "came-to-the-renewal",
+          "strength": 3
+         }
+        ],
+        "effects": {
+         "fans": 2
+        },
+        "arc": {
+         "end": "her-own-advert"
+        }
+       }
+      ],
+      "both": [
+       {
+        "text": "They do it in the kitchen again. The lad comes in at seven with his little bag. \"You can put that away,\" says your mum. She's done her own crumbs.",
+        "effects": {
+         "moneyWeeks": 1
+        },
+        "npc": [
+         {
+          "slot": "sponsor",
           "respect": 4
          },
          {
-          "slot": "sponsor",
-          "bond": 2,
-          "respect": 4
+          "slot": "mum",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "mums-kitchen"
+        }
+       }
+      ],
+      "real": [
+       {
+        "if": "arc.path=='fake'",
+        "text": "It comes out of your end. \"Where've you been?\" says your mum, to the camera. She does it in one. The other mum's come in as well. They use her for one of the hands.",
+        "effects": {
+         "moneyWeeks": -1,
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 6,
+          "respect": 3
          }
         ],
         "remember": [
@@ -750,9 +1037,9 @@
         }
        },
        {
-        "if": "promise(p-next-time)",
-        "text": "She gets a line at the end of the new advert, holding the kettle. \"Next time,\" she says to the camera, and only you know why.",
+        "text": "It comes out of your end. She walks round her own kitchen in a warehouse, by the airport. \"I had that seen to,\" she says, at the damp. They keep it in.",
         "effects": {
+         "moneyWeeks": -1,
          "fans": 1
         },
         "npc": [
@@ -760,68 +1047,27 @@
           "slot": "mum",
           "bond": 6,
           "respect": 3
-         },
+         }
+        ],
+        "remember": [
          {
-          "slot": "sponsor",
-          "bond": 2
+          "slot": "mum",
+          "tag": "came-to-the-renewal",
+          "strength": 3
          }
         ],
         "arc": {
          "end": "her-own-advert"
         }
-       },
-       {
-        "if": "arc.path=='kitchen'",
-        "text": "She sits next to you and says nothing until the end, then asks if they still do the teapot shot. They do.",
-        "effects": {
-         "moneyWeeks": 1
-        },
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "end": "mums-kitchen"
-        },
-        "book": {
-         "tag": "mum-on-the-billboard",
-         "strength": 2
-        }
-       },
-       {
-        "text": "She waits in reception with a flask. On the way out she says the studio photos were nicer than the real thing, and you can tell she's lying.",
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": 3
-         }
-        ],
-        "arc": {
-         "end": "the-studio"
-        }
        }
-      ]
-     },
-     {
-      "id": "alone",
-      "label": "Go on your own and let the agent talk.",
-      "tone": "calm",
-      "outcomes": [
+      ],
+      "same": [
        {
-        "if": "promise(p-next-time)",
-        "text": "Another studio. Mum sees the advert at teatime. \"That was the next time, was it?\"",
+        "if": "promise(p-next-time) && arc.path=='fake'",
+        "text": "It comes on in the middle of her programme. Your phone goes. \"I was very good in that,\" she says.",
         "effects": {
          "moneyWeeks": 1
         },
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": -6,
-          "respect": -3
-         }
-        ],
         "remember": [
          {
           "slot": "mum",
@@ -835,47 +1081,79 @@
         ],
         "arc": {
          "end": "the-studio"
-        }
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": -6,
+          "respect": -3
+         }
+        ]
        },
        {
-        "if": "arc.path=='kitchen'",
-        "text": "They want the kitchen again, and the teapot. You sign. Mum's already bought a better teapot.",
+        "if": "promise(p-next-time)",
+        "text": "It comes on in the middle of her programme. Your phone goes. \"They still want to get that damp looked at,\" she says.",
         "effects": {
          "moneyWeeks": 1
         },
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "another-next-time",
+          "strength": 2
+         }
+        ],
+        "snub": "mum",
+        "promiseBroken": [
+         "p-next-time"
+        ],
         "arc": {
-         "end": "mums-kitchen"
+         "end": "the-studio"
         },
-        "book": {
-         "tag": "mum-on-the-billboard",
-         "strength": 2
-        }
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": -6,
+          "respect": -3
+         }
+        ]
        },
        {
-        "text": "Another studio. Another fake kettle. The money's good and you look bored again.",
+        "if": "arc.path=='fake'",
+        "text": "It comes on in the middle of her programme. Your phone goes. \"I was very good in that,\" she says.",
         "effects": {
          "moneyWeeks": 1
         },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "end": "the-studio"
+        }
+       },
+       {
+        "text": "It comes on in the middle of her programme. Your phone goes. \"They still want to get that damp looked at,\" she says.",
+        "effects": {
+         "moneyWeeks": 1
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": -3
+         }
+        ],
         "arc": {
          "end": "the-studio"
         }
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "sponsor",
-      "pick": "sponsor"
-     },
-     {
-      "slot": "mum",
-      "pick": "mum"
-     }
-    ]
+    }
    },
-   "hint": "The boot deal is up again"
+   "hint": "{sponsor.name} has come in person"
   }
  ]
 }

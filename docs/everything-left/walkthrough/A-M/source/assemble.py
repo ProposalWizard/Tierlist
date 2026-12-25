@@ -1,0 +1,46 @@
+import json,glob,os,re
+from PIL import Image
+P='/tmp/claude-0/s/691146089621/scratchpad/plan/'; D='/home/user/Tierlist/docs/everything-left/walkthrough/A-M/'
+order=[i['id'] for i in json.load(open(P+'items.json'))]; names={i['id'][0]:i['group'] for i in json.load(open(P+'items.json'))}
+cards={}; bad=[]
+KEEP=('id','title','verdict','problem','now','nowPic','nowNote','fix','fixPic','fixNote','plan','size','question','options','sure','proof','links')
+import sys
+for f in sorted(glob.glob(P+'out/b[0-9][0-9].json')):
+    if any(x in f for x in sys.argv[1:]): continue
+    try: L=json.load(open(f))
+    except Exception as e: bad.append((f,str(e))); continue
+    for c in L:
+        if c['id']=='A1': c['verdict']='decide'
+        c={k:c.get(k) for k in KEEP}
+        if c['id'] not in order: bad.append((f,c['id'])); continue
+        if not c['question'] or not c['options']: bad.append((c['id'],'no question'))
+        for k in('nowPic','fixPic'):
+            v=c[k]
+            if not v: continue
+            src=P+v if not v.startswith('/') else v
+            if not os.path.exists(src): bad.append((c['id'],'missing '+v)); c[k]=None; continue
+            out=f"{'now' if k=='nowPic' else 'fix'}/{c['id']}.jpg"; os.makedirs(D+os.path.dirname(out),exist_ok=True)
+            im=Image.open(src).convert('RGB')
+            if im.width<im.height and im.width>640: im=im.resize((640,round(im.height*640/im.width)),Image.LANCZOS)
+            elif im.width>1280: im=im.resize((1280,round(im.height*1280/im.width)),Image.LANCZOS)
+            im.save(D+out,quality=76,optimize=True); c[k]=out+'?v='+str(int(os.path.getmtime(src)))
+            c[k]=out
+        for k in KEEP:
+            if isinstance(c[k],str): c[k]=c[k].replace(' — ',', ').replace('—',', ')
+        c['links']=re.findall(r'\b[A-M]\d+\b',' '.join(map(str,c['links'] or [])))
+        cards[c['id']]=c
+out=[cards[i] for i in order if i in cards]; ks=sorted({c['id'][0] for c in out})
+json.dump({'groups':[{'k':k,'name':names[k]} for k in ks],'cards':out},open(D+'cards.json','w'),ensure_ascii=False,indent=0)
+import collections
+print(len(out),'cards',dict(collections.Counter(c['verdict'] for c in out)),'sure',dict(collections.Counter(c['sure'] for c in out)))
+print('now pics',sum(bool(c['nowPic']) for c in out),'fix pics',sum(bool(c['fixPic']) for c in out)); print('no fix pic but change wanted:',[c['id'] for c in out if not c['fixPic'] and c['verdict'] in('fix','build','decide')]); print('BAD',bad)
+
+import base64
+os.makedirs(D+'packs',exist_ok=True); pk={}
+for c in out:
+    c['pack']='p%02d'%(order.index(c['id'])//8+1); m=pk.setdefault(c['pack'],{})
+    for v in(c['nowPic'],c['fixPic']):
+        if v: m[v]='data:image/jpeg;base64,'+base64.b64encode(open(D+v,'rb').read()).decode()
+for k,m in pk.items(): json.dump(m,open(D+f'packs/{k}.json','w'))
+json.dump({'groups':[{'k':k,'name':names[k]} for k in ks],'cards':out},open(D+'cards.json','w'),ensure_ascii=False,indent=0)
+print('packs',{k:round(os.path.getsize(D+f'packs/{k}.json')/1e6,1) for k in pk})

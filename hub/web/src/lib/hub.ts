@@ -4,13 +4,13 @@
  *   const save = useAct("video.update"); save.run({ id, title }) changes one thing
  *   useBook("people.list", { space }) and askBook("people.set", …) are the same for people, keys and phones
  */
-import { keepPreviousData, QueryClient, useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { keepPreviousData, QueryClient, useQuery, type Query, type UseQueryResult } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
 import type { ActionName, ArgsOf, QueryName, ResultOf } from "../../../worker/core/areas";
 import type { BookArgs, BookName, BookResult } from "../../../worker/core/book";
 import type { Trouble } from "../../../worker/core/kit";
 import { toast } from "../kit/toast";
-import { call, HubError, saying } from "./api";
+import { call, HubError, onRefused, saying } from "./api";
 import { AREAS_OF } from "./areas";
 import { useSpace } from "./me";
 
@@ -18,8 +18,15 @@ export type { ActionName, ArgsOf, QueryName, ResultOf } from "../../../worker/co
 export type { BookArgs, BookName, BookResult } from "../../../worker/core/book";
 export { HubError, saying } from "./api";
 
-const again = (n: number, e: unknown) => n < 3 && e instanceof HubError && (e.code === "net" || e.code === "slow");
-export const cache = new QueryClient({ defaultOptions: { queries: { staleTime: 20_000, gcTime: 30 * 60_000, retry: again, networkMode: "always", refetchOnWindowFocus: true, refetchOnReconnect: true } } });
+/** Without a connection there is no use in asking three more times: the page says so at once, and asks again by itself when the connection is back. */
+const again = (n: number, e: unknown) => n < 3 && e instanceof HubError && (e.code === "slow" || (e.code === "net" && navigator.onLine !== false));
+/** The profile whose live line is open. While it is, an answer from that profile stays true until the hub says otherwise, so coming back to a tab or a screen asks nothing again. */
+let live: string | null = null;
+export const setLive = (space: string | null) => { live = space; };
+const sure = (q: { queryKey: readonly unknown[] }) => live !== null && q.queryKey[0] === live && Object.hasOwn(AREAS_OF, String(q.queryKey[1]));
+export const cache = new QueryClient({ defaultOptions: { queries: { staleTime: (q) => (sure(q) ? 5 * 60_000 : 20_000), gcTime: 30 * 60_000, retry: again, networkMode: "always", refetchOnWindowFocus: (q) => !sure(q), refetchOnReconnect: true } } });
+// Taken out, or given another role, while this page could not hear it: ask who you are here, and the page closes or changes by itself.
+onRefused(() => void cache.invalidateQueries({ queryKey: ["me"] }));
 
 /* ------------------------------------------------ questions asked at the same moment travel together */
 interface Waiting { do: string; with: unknown; ok: (v: unknown) => void; no: (e: unknown) => void }
@@ -51,9 +58,14 @@ export function useQ<N extends QueryName>(name: N, args: ArgsOf<N>, o: AskOpts =
 /** Gets an answer ready before it is needed. */
 export const warm = <N extends QueryName>(space: string, name: N, args: ArgsOf<N>) => cache.prefetchQuery({ queryKey: [space, name, args], queryFn: () => read(space, name, args) });
 
-/** Asks again for everything that depends on these areas. No areas: everything in the profile. */
-export function refresh(space: string, areas?: readonly string[]) {
-  void cache.invalidateQueries({ predicate: (q) => q.queryKey[0] === space && (!areas || (AREAS_OF[q.queryKey[1] as QueryName] ?? []).some((a) => areas.includes(a))) });
+/**
+ * Asks again for everything that depends on these areas. No areas: everything in the profile. `before`: also what was answered before that moment.
+ * What a page shows in passing ("~" in areas.ts) is marked as old, and only asked for when somebody comes to look (`look`), or when it is an hour old.
+ */
+export function refresh(space: string, areas?: readonly string[], before = 0, look = false) {
+  const on = (q: Query, mark: "" | "~") => q.queryKey[0] === space && (AREAS_OF[q.queryKey[1] as QueryName] ?? []).some((a) => areas!.some((x) => a === mark + x)), hour = Date.now() - 3_600_000;
+  if (areas?.length) void cache.invalidateQueries({ predicate: (q) => on(q, "~"), refetchType: "none" });
+  void cache.invalidateQueries({ predicate: (q) => q.queryKey[0] === space && (!areas || q.state.dataUpdatedAt < before || on(q, "") || (q.state.isInvalidated && (look || q.state.dataUpdatedAt < hour))) });
 }
 
 /* ------------------------------------------------ changes */
@@ -70,19 +82,19 @@ export interface ActOpts<N extends ActionName> {
 }
 export interface Act<N extends ActionName> { run: (a: ArgsOf<N>) => Promise<ResultOf<N> | null>; busy: boolean }
 
-let live = false;
+/** When this person last changed something on this page. */
+export const own = { at: 0 };
 /** When each area was last heard of on the live line. */
 const heard = new Map<string, number>();
-export const setLive = (on: boolean) => { live = on; };
 export const hear = (areas: Iterable<string>) => { for (const a of areas) heard.set(a, Date.now()); };
 /** The live line normally brings the news of our own change. If it is down, or stays quiet, we ask again ourselves. */
 function catchUp(space: string, areas: string[], since: number) {
-  if (!live) { refresh(space, areas); return; }
-  setTimeout(() => { const missed = areas.filter((a) => (heard.get(a) ?? 0) < since); if (missed.length) refresh(space, missed); }, 1200);
+  if (live !== space) { refresh(space, areas, 0, true); return; }
+  setTimeout(() => { const missed = areas.filter((a) => (heard.get(a) ?? 0) < since); if (missed.length) refresh(space, missed, 0, true); }, 1200);
 }
 
 export async function change<N extends ActionName>(space: string, name: N, args: ArgsOf<N>, o: ActOpts<N> = {}): Promise<ResultOf<N> | null> {
-  const before: [readonly unknown[], unknown][] = [], since = Date.now();
+  const before: [readonly unknown[], unknown][] = [], since = own.at = Date.now();
   o.first?.((n, fn) => {
     const at = { predicate: (q: { queryKey: readonly unknown[] }) => q.queryKey[0] === space && q.queryKey[1] === n };
     void cache.cancelQueries(at, { silent: true });
@@ -90,7 +102,7 @@ export async function change<N extends ActionName>(space: string, name: N, args:
   }, args);
   try {
     const { value, changed } = await call<ResultOf<N>>(`/api/s/${space}/run`, { do: name, with: args });
-    catchUp(space, changed, since);
+    own.at = Date.now(); catchUp(space, changed, since);
     o.done?.(value, args); const m = typeof o.says === "function" ? o.says(value, args) : o.says; if (m) toast(m);
     return value;
   } catch (e) {

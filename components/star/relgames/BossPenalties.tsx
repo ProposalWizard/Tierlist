@@ -80,7 +80,7 @@ export default function BossPenalties({ career, onFinish, onCancel }: { career: 
       window.setTimeout(() => setResult({
         won: total > 0,
         gain: bossGain(total),
-        line: total === BOSS_KICKS ? "Every one. He's impressed." : total > 0 ? `${total} of ${BOSS_KICKS} where he asked.` : "None where he asked. He walks off.",
+        line: total === BOSS_KICKS ? "Every one. He writes something down. It's a short word." : total > 0 ? `${total} of ${BOSS_KICKS} where he asked.` : "None where he asked. He walks off.",
       }), 1100);
     } else window.setTimeout(() => { setKick(next); setLast(null); }, 1100);
   }, [hits, kick, target]);

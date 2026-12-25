@@ -299,39 +299,46 @@ export const walkUpBeat: BeatDef = {
   },
 };
 
-/** He presses something into your hand (a watch, a shirt, a medal …): you look down at it, a hand on your shoulder, he goes. */
+/** Something changes hands: he gives it to you (a watch, a medal, a scarf; your shirt in the kit room), or you
+ *  give it to him (detail.record "shirt:you"). The one who takes it looks down at it; a hand on the shoulder; he goes. */
 export const handOverBeat: BeatDef = {
   id: "story-hand-over-give", act: "moment", at: ["training-ground", "garden", "dressing-room", "tunnel", "pitch", "street"],
   weight: (e) => (e.kind === "story-hand-over" || e.kind === "story-kit-room" ? 1 : 0),
   build: (c, t) => {
     const you = c.ids.you, other = c.ids.other!;
-    const shirt = c.ev.kind === "story-kit-room";
-    const item = shirt ? "shirt" : "gift";
-    const d = shirt ? 6.2 : 5.6;
+    const kitRoom = c.ev.kind === "story-kit-room";
+    const [thing, by] = (c.ev.detail?.record ?? "watch").split(":");
+    const kind: PropSpec["kind"] = kitRoom ? "shirt" : (["watch", "medal", "shirt", "scarf"] as const).find((k) => k === thing) ?? "watch";
+    const youGive = !kitRoom && by === "you";
+    const giver = youGive ? you : other, taker = youGive ? other : you;
+    const G = youGive ? Y(c) : O(c), K = youGive ? O(c) : Y(c);
+    const item = kind === "shirt" ? "shirt" : "gift";
+    const d = kitRoom ? 6.2 : 5.6;
     const perf = performFor(c.ev.emotion, c.ev.intensity ?? 0.6, c.valence);
     const tr: Track[] = [
-      { type: "prop", prop: item, at: t, action: "attach", actor: other, hand: "R", dur: 0.01 },
-      { type: "reach", actor: other, hand: "R", at: t, dur: 1.9, target: { actor: you, local: [-0.12, 1.05, 0.38] }, grip: "grip", palm: [0, 1, 0], along: [0, 0, 1], blendIn: 0.6, blendOut: 0.4 },
-      { type: "reach", actor: you, hand: "R", at: t + 0.7, dur: 1.6, target: { actor: you, local: [-0.12, 1.02, 0.36] }, grip: "grip", palm: [0, 1, 0], along: [0, 0, 1], blendIn: 0.5, blendOut: 0.3 },
-      // from his hand straight into yours (the two hands are together here): an attach eases in from the
+      { type: "prop", prop: item, at: t, action: "attach", actor: giver, hand: "R", dur: 0.01 },
+      { type: "reach", actor: giver, hand: "R", at: t, dur: 1.9, target: { actor: taker, local: [-0.12, 1.05, 0.38] }, grip: "grip", palm: [0, 1, 0], along: [0, 0, 1], blendIn: 0.6, blendOut: 0.4 },
+      { type: "reach", actor: taker, hand: "R", at: t + 0.7, dur: 1.6, target: { actor: taker, local: [-0.12, 1.02, 0.36] }, grip: "grip", palm: [0, 1, 0], along: [0, 0, 1], blendIn: 0.5, blendOut: 0.3 },
+      // from one hand straight into the other (the two hands are together here): an attach eases in from the
       // prop's resting place, which for a held thing is nowhere (under the floor), and the insert is aimed then
-      { type: "prop", prop: item, at: t + 1.5, action: "attach", actor: you, hand: "R", dur: 0.01 },
-      { type: "look", actor: you, at: t + 0.6, dur: 2.2, target: { prop: item }, amount: 0.95 },
-      { type: "look", actor: you, at: t + 2.8, dur: d - 2.8, target: { actor: other, part: "eyes" }, amount: 0.9 },
-      { type: "face", actor: you, at: t + 1.6, expression: perf.face === "elated" ? "smile" : perf.face, amount: 0.9 },
-      { type: "reach", actor: other, hand: "L", at: t + 2.4, dur: 1.4, target: { actor: you, part: "shoulder.R" }, offset: [0, 0.05, 0], grip: "flat", palm: [0, -1, 0.2], along: [1, 0, 0.3], blendIn: 0.4, blendOut: 0.4 },
-      { type: "pose", actor: other, at: t + 2.6, dur: 1.2, pose: "nod" },
-      { type: "move", actor: other, at: t + 4.0, dur: d - 4.0, path: [[2.2, 0, -1.4]].map(([x, y, z]) => [x + (MEET[c.loc]?.to[0] ?? 0), y, z + (MEET[c.loc]?.to[2] ?? 0)] as Vec3), gait: "walk", ease: 0.3 },
+      { type: "prop", prop: item, at: t + 1.5, action: "attach", actor: taker, hand: "R", dur: 0.01 },
+      { type: "look", actor: taker, at: t + 0.6, dur: 2.2, target: { prop: item }, amount: 0.95 },
+      { type: "look", actor: taker, at: t + 2.8, dur: d - 2.8, target: { actor: giver, part: "eyes" }, amount: 0.9 },
+      { type: "face", actor: taker, at: t + 1.6, expression: perf.face === "elated" ? "smile" : perf.face, amount: 0.9 },
+      { type: "reach", actor: giver, hand: "L", at: t + 2.4, dur: 1.4, target: { actor: taker, part: "shoulder.R" }, offset: [0, 0.05, 0], grip: "flat", palm: [0, -1, 0.2], along: [1, 0, 0.3], blendIn: 0.4, blendOut: 0.4 },
+      { type: "pose", actor: giver, at: t + 2.6, dur: 1.2, pose: "nod" },
     ];
-    if (shirt) tr.push({ type: "pose", actor: you, at: t + 4.2, dur: d - 4.2, pose: "hold-shirt-up", prop: "shirt", blendIn: 0.5 });
+    // he goes when he has given you his thing; when it is yours he stands there holding it up
+    if (!youGive) tr.push({ type: "move", actor: other, at: t + 4.0, dur: d - 4.0, path: [[2.2, 0, -1.4]].map(([x, y, z]) => [x + (MEET[c.loc]?.to[0] ?? 0), y, z + (MEET[c.loc]?.to[2] ?? 0)] as Vec3), gait: "walk", ease: 0.3 });
+    if (kind === "shirt") tr.push({ type: "pose", actor: taker, at: t + 4.2, dur: d - 4.2, pose: "hold-shirt-up", prop: "shirt", blendIn: 0.5 });
     return {
-      name: shirt ? "Your shirt" : "Into your hand", act: "moment", dur: d, tracks: tr,
-      props: [shirt ? { id: "shirt", kind: "shirt" } : { id: "gift", kind: (c.ev.detail?.record === "medal" ? "medal" : "watch") as PropSpec["kind"] }],
+      name: kitRoom ? "Your shirt" : youGive ? "Into his hand" : "Into your hand", act: "moment", dur: d, tracks: tr,
+      props: [{ id: item, kind }],
       shots: [
-        { at: t, dur: 1.5, purpose: "two", subject: O(c), subject2: Y(c), weight: 0.8, name: "He holds it out" },
-        { at: t + 1.5, dur: 1.3, purpose: "detail", subject: { prop: item }, weight: 0.9, name: "In your hand", hint: { preset: "insert", lens: 42 } },
-        { at: t + 2.8, dur: 1.4, purpose: "emotion", subject: Y(c), subject2: O(c), weight: 1, name: "You" },
-        { at: t + 4.2, dur: d - 4.2, purpose: "reaction", subject: Y(c), subject2: O(c), weight: 0.9, name: shirt ? "Holds it up" : "Watches him go", hint: { preset: "medium-close", move: "push" } },
+        { at: t, dur: 1.5, purpose: "two", subject: G, subject2: K, weight: 0.8, name: youGive ? "You hold it out" : "He holds it out" },
+        { at: t + 1.5, dur: 1.3, purpose: "detail", subject: { prop: item }, weight: 0.9, name: youGive ? "In his hand" : "In your hand", hint: { preset: "insert", lens: kind === "watch" || kind === "medal" || kitRoom ? 42 : 28 } },
+        { at: t + 2.8, dur: 1.4, purpose: "emotion", subject: K, subject2: G, weight: 1, name: youGive ? "Him" : "You" },
+        { at: t + 4.2, dur: d - 4.2, purpose: "reaction", subject: K, subject2: G, weight: 0.9, name: kind === "shirt" ? "Holds it up" : "Watches him go", hint: { preset: "medium-close", move: "push" } },
       ],
     };
   },

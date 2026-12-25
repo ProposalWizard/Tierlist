@@ -41,6 +41,14 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 25 Dec 2026 — the story's score card: the real place behind it (Harry)
+- **"b but make it better."** Picked the score card over holding a frozen picture between a story scene and its
+  match. The card is a still of that very place, full screen, moving in slowly; the names, score and minute sit low
+  left, team colours only as a thin edge; no big colour blocks, no loading ring. On the way back it shows only if the
+  score changed, and the number turns over.
+- (inferred, from the pictures) On a wide screen the words keep to the bottom left corner: at 844x390 the first
+  version covered the players.
+
 ### 25 Dec 2026 — Live share sits on the Admin home (Harry)
 - **"put LiveShare onto the main admin section without having to go back in there myself."** The Live share
   panel is the first thing on the Admin home (components/admin/live/LiveSharePanel.tsx): one line of words,
@@ -49,6 +57,17 @@ Newest first. Each is something that was actually said.
 - (inferred) A share keeps going between pages, like a recording. It uses the recorder's pill, the one pill
   style; the two sit one above the other. Above it, for 6 seconds, what Claude just said. The bubble is as
   wide as a phone allows (358 of 390 px measured; it was 208 before).
+
+### 24 Dec 2026 — the playtest report: rest, the daily goal, the story screens (Harry)
+- **"Rest should be automatic - let's not confuse players/ make things long when they don't need to be."**
+  No Rest button, no trip to bed: you are always rested (RUL-UI-016). A step the player must remember
+  that only makes the game longer goes.
+- **The daily goal: "should be on the home screen not in the actual game - like a video showing what goal
+  they need to score".** A small moving tile on Home opens the film; score it in a real match that day for
+  the reward (RUL-UI-017).
+- **Career-over screen: "this could look less ai". Breaking News: "this page needs a complete revamp".**
+  Print looks (a front page, a cover), no rays, glow rings, gold shimmer or scan-lines, your own player
+  instead of a stranger's face (RUL-UI-018).
 
 ### 1 Dec 2026 — Stats, Shop, Training, Store move to the League page's look (Mikey)
 - **"The best design for consistency is the league table area"; "stats pages ... the shop ... are very different from everything else."** Concepts were drawn first (artifact "Screen Style Concepts"), nothing built until he chose. Picked: **Stats = B** (your card stays the hero with this season and career in a glass panel beside it; the League tab bar under it; everything below is glass panels with amber headings), **Contract and Achievements = the glass-panel concepts**, **Shop = C** (levels, Buy and "you'll have £x left" on the page under the item, no pop-up sheet), **Training = A** (stadium backdrop, not the green pitch), **Store = B** (picture cards two across, League tab bar). Build kit: `ClubCard` + `SegTabs` + `CardTitle` + `youRowStyle` (the League's own parts), so it matches by construction.

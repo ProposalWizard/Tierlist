@@ -1,6 +1,6 @@
 /** Buttons and fields. Every one is at least 44px tall on a phone. Use `go` once per part of a screen: the main thing to do. */
 import { ChevronDown, CircleAlert, Search, X, type LucideIcon } from "lucide-react";
-import { useId, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type Ref, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { useId, useLayoutEffect, useRef, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type Ref, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { Link } from "wouter";
 import css from "./kit.module.css";
 
@@ -63,9 +63,9 @@ export function Pick({ value, onValue, options, empty, quiet, className, ...p }:
 export const DayInput = ({ value, onValue, ...p }: { value: string | null | undefined; onValue: (v: string | null) => void } & Quiet & Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "value">) => <Input type="date" value={value ?? ""} onValue={(v) => onValue(v || null)} {...p} />;
 export const ClockInput = ({ value, onValue, ...p }: { value: string | null | undefined; onValue: (v: string | null) => void } & Quiet & Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "value">) => <Input type="time" value={value ?? ""} onValue={(v) => onValue(v || null)} {...p} />;
 
-type Tick = { checked: boolean; onChecked: (v: boolean) => void; children?: ReactNode; disabled?: boolean; className?: string; some?: boolean; label?: string };
-export function Check({ checked, onChecked, children, disabled, className, some, label }: Tick) {
-  return <label className={cx(css.check, className)}><input type="checkbox" checked={checked} disabled={disabled} aria-label={label} ref={(el) => { if (el) el.indeterminate = !!some && !checked; }} onChange={(e) => onChecked(e.target.checked)} />{children != null && <span>{children}</span>}</label>;
+type Tick = { checked: boolean; onChecked: (v: boolean) => void; children?: ReactNode; disabled?: boolean; className?: string; some?: boolean; label?: string; /** Only one of the list can be on: a round one. */ one?: boolean };
+export function Check({ checked, onChecked, children, disabled, className, some, label, one }: Tick) {
+  return <label className={cx(css.check, className)}><input type={one ? "radio" : "checkbox"} checked={checked} disabled={disabled} aria-label={label} ref={(el) => { if (el) el.indeterminate = !!some && !checked; }} onChange={(e) => onChecked(e.target.checked)} />{children != null && <span>{children}</span>}</label>;
 }
 /** On or off, working straight away. */
 export function Switch({ checked, onChecked, children, disabled, className, label }: Tick) {
@@ -79,9 +79,11 @@ export function Seg<V extends string>({ value, onValue, options, label, classNam
 }
 /** The parts of one page: Script | Whiteboard | Review | Post. */
 export function Tabs<V extends string>({ value, onValue, options, label, className }: { value: V; onValue: (v: V) => void; options: readonly Way<V>[]; label: string; className?: string }) {
-  const id = useId();
+  const id = useId(), row = useRef<HTMLDivElement>(null);
+  // A row too long for the screen slides until the open one shows. Only the row moves, never the page.
+  useLayoutEffect(() => { const r = row.current, a = r?.getBoundingClientRect(), t = r?.querySelector("[aria-selected='true']")?.getBoundingClientRect(); if (r && a && t && (t.left < a.left || t.right > a.right)) r.scrollLeft += t.left - a.left - (a.width - t.width) / 2; }, [value]);
   return (
-    <div className={cx(css.tabs, className)} role="tablist" aria-label={label} onKeyDown={(e) => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return; const i = options.findIndex((o) => o.value === value), to = options[(i + d + options.length) % options.length]!; onValue(to.value); document.getElementById(`${id}${to.value}`)?.focus(); }}>
+    <div ref={row} className={cx(css.tabs, className)} role="tablist" aria-label={label} onKeyDown={(e) => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return; const i = options.findIndex((o) => o.value === value), to = options[(i + d + options.length) % options.length]!; onValue(to.value); document.getElementById(`${id}${to.value}`)?.focus(); }}>
       {options.map((o) => <button type="button" key={o.value} id={`${id}${o.value}`} role="tab" aria-selected={o.value === value} tabIndex={o.value === value ? 0 : -1} onClick={() => onValue(o.value)}>{o.icon && <o.icon aria-hidden />}{o.label}{o.count ? <i>{o.count}</i> : null}</button>)}
     </div>
   );

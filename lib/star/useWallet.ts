@@ -18,3 +18,16 @@ export function useWallet(): WalletSnapshot {
   }, []);
   return w;
 }
+
+/** Are gems on sale to this account? The server says (off until Stripe is set up). Asked once a visit. */
+let gemsOnAsk: Promise<boolean> | null = null;
+export function useGemsOn(): boolean {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    gemsOnAsk ??= fetch("/api/star/gems/checkout", { cache: "no-store" }).then((r) => r.json()).then((d) => d?.on === true).catch(() => { gemsOnAsk = null; return false; });
+    void gemsOnAsk.then((v) => { if (alive) setOn(v); });
+    return () => { alive = false; };
+  }, []);
+  return on;
+}

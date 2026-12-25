@@ -2,7 +2,7 @@
  "id": "arc-hundred-balls",
  "title": "A hundred balls in the dark",
  "owner": "kitman",
- "summary": "The kit man offers to feed you a hundred balls after a bad game. Say yes and you play the drill. He tells the manager, the drill becomes a thing the two of you do, your best score goes on the kit room door, and seasons later he retires and holds you to a promise.",
+ "summary": "The kit man has a bag of balls and nowhere to be. Stay out and it turns into Thursdays: your best score, a pan of bad soup, and a night, years off, that he won't quite ask you to.",
  "start": {
   "chance": 0.05,
   "tier": "common",
@@ -21,7 +21,7 @@
    ],
    "waitSeasons": 2,
    "else": {
-    "text": "{kitman.short} gave the ball bag to the academy coach in the end. He says he meant to ask you.",
+    "text": "{if arc.bag==1}{kitman.short}'s bag has been in your boot since his night. You drop it at the academy in the end. The coach asks if it's got a lid.{/if}{if arc.bag==0}{kitman.short}'s ball bag turns up at the academy. \"He said he was going to ask you,\" the coach says. \"Then he said don't bother him.\"{/if}",
     "npc": [
      {
       "slot": "kitman",
@@ -76,7 +76,9 @@
   "bag": 0,
   "speech": 0,
   "stake": 0,
-  "gave": 0
+  "gave": 0,
+  "fed": 0,
+  "door": 0
  },
  "clocks": [
   {
@@ -96,18 +98,18 @@
  "ends": [
   {
    "id": "the-bag-moves-on",
-   "title": "The bag moves on",
-   "text": "You stayed out with him, you went to his night, and the bag ended up on pitch two with another lad."
+   "title": "Thursdays",
+   "text": "There's a lad out on pitch two on Thursdays now. You can hear the counting from the car park."
   },
   {
    "id": "the-empty-chair",
    "title": "The empty chair",
-   "text": "You told him you'd come and you didn't, and the chair with your name on it is in the photographs."
+   "text": "It's in the back of all the photos: a chair, with your name on it and somebody else's things."
   },
   {
    "id": "went-in",
    "title": "You went in",
-   "text": "He offered, and you went in with the others."
+   "text": "There was a lad out on pitch two till the light went. You'd gone by then."
   }
  ],
  "promises": {
@@ -135,7 +137,7 @@
     ]
    },
    "broken": {
-    "text": "Thursday came and you went home. He waited until half six.",
+    "text": "Thursday came and you went home. The shed light was on till half six.",
     "npc": [
      {
       "slot": "kitman",
@@ -173,7 +175,7 @@
     ]
    },
    "kept": {
-    "text": "You said you'd come, and you came.",
+    "text": "There's a photo of you and him by the stage. He's got his eyes shut.",
     "npc": [
      {
       "slot": "kitman",
@@ -221,7 +223,7 @@
     ]
    },
    "broken": {
-    "text": "The lad came three Thursdays running in his boots. You weren't there for any of them.",
+    "text": "The lad came three Thursdays running, in his boots. You weren't there for any of them.",
     "npc": [
      {
       "slot": "kitman",
@@ -238,7 +240,7 @@
     ]
    },
    "dueText": "One Thursday in the next few weeks",
-   "remind": "\"He's been practising in the garden. {kitman.signoff}\""
+   "remind": "\"He's been practising against my garage. {kitman.signoff}\""
   },
   "p-dens-speech": {
    "id": "p-dens-speech",
@@ -273,7 +275,7 @@
     ]
    },
    "broken": {
-    "text": "Somebody else had to do the speech."
+    "text": "The chairman did the speech. He got the name wrong."
    }
   }
  },
@@ -321,7 +323,7 @@
      }
     ],
     "setup": [
-     "Training finished forty minutes ago. {kitman.name} is still on pitch two with a bag of balls, and the only light is the one over the mower shed."
+     "Training finished forty minutes ago. {kitman.name}'s still on pitch two with a bag of balls. The only light on is the one over the mower shed."
     ],
     "talk": {
      "start": "n1",
@@ -329,12 +331,12 @@
       "n1": {
        "who": "kitman",
        "say": [
-        "\"You were snatching at them Saturday. I've a bag of balls here and the groundsman's left the shed light on, so do you want me to feed you a hundred?\""
+        "\"You off?\" He rolls a ball at your feet. \"Only, the light's on now. I could feed you a hundred.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Go on then, feed me a hundred.\"",
+         "label": "\"Go on, then.\"",
          "tone": "confident",
          "goto": "n2"
         },
@@ -347,7 +349,7 @@
         },
         {
          "id": "no",
-         "label": "\"Not tonight, {kitman.short}, I'm done in.\"",
+         "label": "\"I'm done in.\"",
          "tone": "calm",
          "goto": "n-leave"
         },
@@ -362,13 +364,13 @@
       "n1-bad": {
        "who": "kitman",
        "say": [
-        "\"You put three over the bar and you looked at the keeper before every one of them.\"",
-        "\"I've washed the kit here for thirty-one years and I've seen a lot of lads go through that. Most of them got out of it on a night like this.\""
+        "\"I've seen worse.\" He has a think. \"Not here.\"",
+        "\"You look at the keeper. Every time. He's not going anywhere, is he?\""
        ],
        "replies": [
         {
          "id": "fix",
-         "label": "\"So what do I do about it?\"",
+         "label": "\"So what do I do?\"",
          "tone": "humble",
          "mood": 1,
          "goto": "n2"
@@ -385,7 +387,7 @@
         },
         {
          "id": "no",
-         "label": "\"I hear you, but not tonight.\"",
+         "label": "\"Yeah. Not tonight, though.\"",
          "tone": "calm",
          "goto": "n-leave"
         }
@@ -394,7 +396,7 @@
       "n1-quiet": {
        "who": "kitman",
        "say": [
-        "He waits a bit, then tips the bag out. \"You don't have to say owt. Stand on the D and I'll roll them in.\""
+        "He waits. Then he tips the bag out, and there are balls everywhere. \"Well, they're out now.\""
        ],
        "replies": [
         {
@@ -414,12 +416,12 @@
       "n-cold": {
        "who": "kitman",
        "say": [
-        "\"I do. And your boots will be clean on your peg by eight tomorrow, same as they always are.\" He starts putting the balls back in the bag."
+        "\"I do, yeah.\" He starts putting the balls back. \"Yours goes on at sixty. Everyone else's is a forty.\""
        ],
        "replies": [
         {
          "id": "sorry",
-         "label": "\"That came out wrong and I'm sorry. Can I still have the hundred?\"",
+         "label": "\"That came out wrong. Is it too late?\"",
          "tone": "honest",
          "mood": 1,
          "goto": "n2"
@@ -435,12 +437,12 @@
       "n-leave": {
        "who": "kitman",
        "say": [
-        "\"Fair enough, you've trained all day. I'm out here most Thursdays if you change your mind.\""
+        "\"No, no, you've trained all day.\" He bounces one and misses it. \"I'm out here Thursdays. If you're ever. You know.\""
        ],
        "replies": [
         {
          "id": "thursday",
-         "label": "\"I'll come out Thursday, and I mean that.\"",
+         "label": "\"Put me down for Thursday.\"",
          "tone": "honest",
          "end": "thursday"
         },
@@ -455,13 +457,13 @@
       "n2": {
        "who": "kitman",
        "say": [
-        "{if said:snapped}\"Right.\" He doesn't look up. {/if}\"Ten lots of ten, and I count them out loud so neither of us can cheat.\"",
-        "\"Do you want them from where you missed on Saturday, or from further out where it's harder?\""
+        "{if said:snapped}\"Right.\" He doesn't look up. {/if}\"Ten lots of ten. I count, so you can't cheat.\"",
+        "\"From here? Or further out, where nobody'd blame you?\""
        ],
        "replies": [
         {
          "id": "spot",
-         "label": "\"From where I missed, low in the corners.\"",
+         "label": "\"Here. Low, in the corners.\"",
          "tone": "calm",
          "var": {
           "drill": "corners"
@@ -470,7 +472,7 @@
         },
         {
          "id": "far",
-         "label": "\"Further out, from twenty yards.\"",
+         "label": "\"Twenty yards.\"",
          "tone": "brave",
          "var": {
           "drill": "twenty"
@@ -479,34 +481,24 @@
         },
         {
          "id": "you",
-         "label": "\"You've watched more of this than me. You pick.\"",
+         "label": "\"You pick.\"",
          "tone": "humble",
          "mood": 1,
          "var": {
           "drill": "corners"
          },
-         "goto": "n2-pick"
-        }
-       ]
-      },
-      "n2-pick": {
-       "who": "kitman",
-       "say": [
-        "\"Corners, then. Twenty yards is for when you can do the corners.\""
-       ],
-       "replies": [
-        {
-         "id": "ok",
-         "label": "\"Corners.\"",
-         "tone": "calm",
-         "goto": "n3"
+         "goto": "n3",
+         "set": [
+          "you-pick"
+         ]
         }
        ]
       },
       "n3": {
        "who": "kitman",
        "say": [
-        "\"One more thing before we start. The gaffer's going to see that light from his office window. If he asks me in the morning, what am I telling him?\""
+        "{if said:you-pick}\"Corners. Twenty yards is for people who can do corners.\"{/if}",
+        "\"Gaffer's still in, by the way.\" There's a light on over the car park. \"If he asks me who it was?\""
        ],
        "replies": [
         {
@@ -520,7 +512,7 @@
         },
         {
          "id": "secret",
-         "label": "\"Nothing. This stays on pitch two.\"",
+         "label": "\"Foxes.\"",
          "tone": "calm",
          "var": {
           "tell": 0
@@ -529,11 +521,11 @@
         },
         {
          "id": "joke",
-         "label": "\"Tell him you made me do it.\"",
+         "label": "\"Tell him you made me.\"",
          "tone": "confident",
          "mood": 1,
          "var": {
-          "tell": 1
+          "tell": 2
          },
          "goto": "play"
         }
@@ -543,7 +535,7 @@
        "activity": {
         "mode": "strike-drill",
         "name": "{kitman.short}'s hundred",
-        "intro": "Ten balls. Each one stands for ten. He rolls them in from your left and counts.",
+        "intro": "Ten balls. Each one counts for ten. He rolls them in from your left and counts.",
         "dials": {
          "kind": "technique",
          "balls": 10,
@@ -608,7 +600,7 @@
       "r-clean": {
        "who": "kitman",
        "say": [
-        "\"{activity.tens} out of a hundred. I'll be honest with you, I had you down for fifty.\""
+        "\"{activity.tens} out of a hundred.\" He counts it again on his fingers. \"I had you down for fifty.\""
        ],
        "replies": [
         {
@@ -622,7 +614,7 @@
         },
         {
          "id": "thanks",
-         "label": "\"I needed that, {kitman.short}, thanks.\"",
+         "label": "\"I needed that.\"",
          "tone": "humble",
          "mood": 1,
          "goto": "soup"
@@ -632,12 +624,12 @@
       "r-better": {
        "who": "kitman",
        "say": [
-        "\"{activity.tens}. That's {activity.tens} more than you hit on Saturday, and the last two lots were the best you struck all night.\""
+        "\"{activity.tens}.\" He's telling the bag, not you. \"Fair play. That's all right, that.\""
        ],
        "replies": [
         {
          "id": "more",
-         "label": "\"I want another go at it. Thursday?\"",
+         "label": "\"I want another go. Thursday?\"",
          "tone": "confident",
          "set": [
           "asked-again"
@@ -646,7 +638,7 @@
         },
         {
          "id": "thanks",
-         "label": "\"Thanks for staying out.\"",
+         "label": "\"Cheers for staying out.\"",
          "tone": "humble",
          "mood": 1,
          "goto": "soup"
@@ -656,12 +648,12 @@
       "r-rough": {
        "who": "kitman",
        "say": [
-        "\"{activity.tens}. It's dark, mind, and my feeding's not what it was. You were still looking up before you hit it.\""
+        "\"{activity.tens}. It's dark, mind. And my feeding's shocking.\" Every one of them came straight to your foot."
        ],
        "replies": [
         {
          "id": "again",
-         "label": "\"Then I'm back Thursday until I stop doing it.\"",
+         "label": "\"I'm back Thursday.\"",
          "tone": "brave",
          "set": [
           "asked-again"
@@ -670,7 +662,7 @@
         },
         {
          "id": "blame",
-         "label": "\"I can't see the ball out here.\"",
+         "label": "\"I can't see a thing out here.\"",
          "tone": "fiery",
          "mood": -1,
          "goto": "soup"
@@ -680,12 +672,12 @@
       "r-abandon": {
        "who": "kitman",
        "say": [
-        "\"That's {activity.tens}, and we said a hundred.\" He looks at the balls still in the bag, then at you."
+        "\"That's {activity.tens}.\" There's a heap of balls by his feet. \"We said a hundred.\""
        ],
        "replies": [
         {
          "id": "sorry",
-         "label": "\"I'm sorry, but my legs have gone.\"",
+         "label": "\"My legs have gone. Sorry.\"",
          "tone": "honest",
          "end": "walked-off-honest"
         },
@@ -700,19 +692,19 @@
       "soup": {
        "who": "kitman",
        "say": [
-        "\"I've a flask of soup in the van if you want a cup before you go. It's only tomato.\""
+        "\"There's soup in the van. My daughter makes it, so it's, you know.\" He waggles his hand. \"It's hot.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Go on, and I'll carry the bag.\"",
+         "label": "\"Go on. I'll get the bag.\"",
          "tone": "kind",
          "mood": 1,
          "goto": "van"
         },
         {
          "id": "no",
-         "label": "\"Thanks, but I'd better get off.\"",
+         "label": "\"I'd better get off.\"",
          "tone": "calm",
          "end": "stayed"
         }
@@ -721,25 +713,25 @@
       "van": {
        "who": "kitman",
        "say": [
-        "You sit on the back step of the van. {if legend}\"I did this with {legend.name} when he was nineteen, and he'd not thank me for telling you he was worse at it than you.\"{/if}",
-        "\"I've two more seasons in me. The wife says one. When I do go they'll give me a night, a dinner or a match or something, and I'd like you there. Lads always say yes and then they've signed for somebody in Spain.\""
+        "You sit on the back step of the van. The pan's got a bungee round the lid. There's one spoon. {if legend}\"I did this with {legend.name} when he was nineteen. He was worse than you. Don't tell him.\"{/if}",
+        "\"They'll do me a night when I go. Couple of years off yet. There'll be a raffle.\" He gives you the spoon. \"You'll be in Spain by then.\""
        ],
        "replies": [
         {
          "id": "promise",
-         "label": "\"I'll be there, wherever I'm playing by then.\"",
+         "label": "\"I'll be there. I don't even like Spain.\"",
          "tone": "honest",
          "end": "stayed-promised"
         },
         {
          "id": "maybe",
-         "label": "\"If I can get there, I will.\"",
+         "label": "\"If I'm about, yeah.\"",
          "tone": "calm",
          "end": "stayed-maybe"
         },
         {
          "id": "joke",
-         "label": "\"You'll still be here when I've retired.\"",
+         "label": "\"Depends on the raffle.\"",
          "tone": "confident",
          "end": "stayed-joked"
         }
@@ -749,7 +741,7 @@
      "ends": {
       "ignored": [
        {
-        "text": "You go in with the others. From the car park you can see him kicking the balls back into the bag one at a time.",
+        "text": "You go in with the lads. From the car park you can see him kicking the balls back into the bag, one at a time. He misses with most of them.",
         "npc": [
          {
           "slot": "kitman",
@@ -774,7 +766,7 @@
       ],
       "snubbed": [
        {
-        "text": "He zips the bag and carries it in on his own. In the morning your boots are clean on your peg, and he doesn't say good morning.",
+        "text": "In the morning everybody's kit is folded on their peg. Yours is clean. It's in a ball.",
         "effects": {
          "team": -1
         },
@@ -803,7 +795,7 @@
       ],
       "left": [
        {
-        "text": "\"See you tomorrow.\" He turns the shed light off himself.",
+        "text": "\"See you tomorrow.\" You're at the gate when the shed light goes off.",
         "effects": {
          "energy": 3
         },
@@ -830,7 +822,7 @@
       ],
       "thursday": [
        {
-        "text": "\"Thursday.\" He writes it on the back of his hand in biro, which is where he writes everything.",
+        "text": "\"Thursday.\" He writes it on the back of his hand, under MILK.",
         "effects": {
          "energy": 3
         },
@@ -851,7 +843,7 @@
       ],
       "walked-off-honest": [
        {
-        "text": "\"Then go and put them in the ice. We'll finish it another night.\" He means it.",
+        "text": "\"Ice, then. Go on, before you seize up.\" He goes to get the rest in. He has to hold on to the post to bend down.",
         "npc": [
          {
           "slot": "kitman",
@@ -880,7 +872,7 @@
       ],
       "walked-off": [
        {
-        "text": "He collects the rest himself. It takes him a while, because some of them went a long way wide.",
+        "text": "You can hear him from the car, going round for them in the dark. He's still counting.",
         "npc": [
          {
           "slot": "kitman",
@@ -909,11 +901,11 @@
       ],
       "stayed": [
        {
-        "text": "It's gone seven when you get to your car. Your right foot aches in a way you quite like.",
+        "text": "It's gone seven when you pull out. He's on the back step of the van with the pan on his knees.",
         "npc": [
          {
           "slot": "kitman",
-          "bond": 8,
+          "bond": 10,
           "respect": 4
          }
         ],
@@ -939,11 +931,11 @@
       ],
       "stayed-promised": [
        {
-        "text": "\"I'll hold you to that.\" He pours the soup into the flask lid and gives you the lid.",
+        "text": "He gets his biro out and writes on the back of his hand. NOT SPAIN.",
         "npc": [
          {
           "slot": "kitman",
-          "bond": 14,
+          "bond": 16,
           "respect": 5
          }
         ],
@@ -970,11 +962,11 @@
       ],
       "stayed-maybe": [
        {
-        "text": "\"That's all anybody can say.\" The soup is too hot and you both drink it anyway.",
+        "text": "\"Yeah, no. Course.\" He scrapes round the pan for a while. It's empty.",
         "npc": [
          {
           "slot": "kitman",
-          "bond": 11,
+          "bond": 13,
           "respect": 4
          }
         ],
@@ -1000,11 +992,11 @@
       ],
       "stayed-joked": [
        {
-        "text": "He laughs, and then he tells you about the 1998 cup run, twice.",
+        "text": "\"It's meat.\" He tells you about the 1998 cup run till the pan's empty. Then he tells you the start again.",
         "npc": [
          {
           "slot": "kitman",
-          "bond": 12,
+          "bond": 14,
           "respect": 3
          }
         ],
@@ -1035,12 +1027,12 @@
      {
       "ifMemory": "kitman:stayed-out-with-him",
       "where": "social:chat",
-      "line": "\"Pitch two's free Thursday, if your legs are up to it.\""
+      "line": "\"Pitch two's free Thursday. Just saying.\""
      },
      {
       "ifMemory": "kitman:told-him-he-washes-the-kit",
       "where": "event:any",
-      "line": "Your boots are on your peg, clean. He has left the laces out."
+      "line": "Your boots are on your peg, clean. He's left the laces out."
      }
     ]
    },
@@ -1049,7 +1041,7 @@
   },
   {
    "id": "b2-the-gaffer",
-   "title": "He tells the gaffer",
+   "title": "The shed light",
    "stage": "3d",
    "after": {
     "beat": "b1-the-offer",
@@ -1088,8 +1080,8 @@
      }
     ],
     "setup": [
-     "{if arc.tell==1}{manager.name} stops you outside the boot room. {kitman.short} is in there with the door open, pairing socks.{/if}",
-     "{if arc.tell==0}{manager.name} stops you outside the boot room. \"Somebody had the shed light on till seven last night. {kitman.short} says he can't think who.\"{/if}"
+     "{if arc.tell>=1}{manager.name} stops you by the boot room. The door's open. {kitman.short}'s in there, pairing socks very slowly.{/if}",
+     "{if arc.tell==0}{manager.name} stops you by the boot room. \"That shed light was on till seven last night.\" He waits. \"{kitman.short} says foxes.\"{/if}"
     ],
     "talk": {
      "start": "g1",
@@ -1097,57 +1089,44 @@
       "g1": {
        "who": "manager",
        "say": [
-        "{if arc.tell==1 && arc.last>=50}\"{kitman.short} tells me you were out on pitch two till gone seven, and that you hit {arc.last} out of a hundred.\"{/if}",
-        "{if arc.tell==1 && arc.last<50}\"{kitman.short} tells me you were out on pitch two last night. He also tells me you stopped at {arc.last}.\"{/if}",
-        "{if arc.tell==0}\"Was it you?\"{/if}"
+        "{if arc.tell==2}\"{kitman.short} says he made you.\"{/if}",
+        "{if arc.tell>=1 && arc.last>=50}\"I hear you hit {arc.last} out of a hundred. In the dark.\" He's looking at your feet. \"What time did you get your tea?\"{/if}",
+        "{if arc.tell>=1 && arc.last<50}\"I hear you hit {arc.last} out of a hundred.\" He thinks about that. \"It was dark, {kitman.short} says. He said it three times.\"{/if}",
+        "{if arc.tell==0}\"Big ones, were they?\"{/if}"
        ],
        "replies": [
         {
          "id": "humble",
-         "label": "\"I needed it after Saturday, gaffer.\"",
+         "label": "\"I needed it, gaffer.\"",
          "tone": "humble",
          "goto": "g2"
         },
         {
          "id": "calm",
-         "label": "\"It was me. I'm working on my finishing.\"",
+         "label": "\"It was only a bit of shooting.\"",
          "tone": "calm",
          "goto": "g2"
         },
         {
          "id": "confident",
-         "label": "\"Yes. So start me Saturday and you'll see it.\"",
+         "label": "\"So start me Saturday.\"",
          "tone": "confident",
          "mood": -1,
          "goto": "g2"
         },
         {
          "id": "deny",
-         "label": "\"Not me, gaffer.\"",
+         "label": "\"Massive.\"",
          "tone": "lie",
          "requires": [
           "arc.tell==0"
          ],
-         "goto": "g-deny"
+         "end": "denied"
         },
         {
          "id": "quiet",
-         "label": "No comment.",
+         "label": "Say nothing.",
          "silent": true,
-         "goto": "g-deny"
-        }
-       ]
-      },
-      "g-deny": {
-       "who": "manager",
-       "say": [
-        "\"Hm.\" He looks at your boots, which have fresh grass on them, and then walks on."
-       ],
-       "replies": [
-        {
-         "id": "ok",
-         "label": "Go and get changed.",
-         "tone": "calm",
          "end": "denied"
         }
        ]
@@ -1160,14 +1139,14 @@
        "replies": [
         {
          "id": "corners",
-         "label": "\"Low in the corners. I keep looking at the keeper.\"",
+         "label": "\"Corners. I look at the keeper, apparently.\"",
          "tone": "humble",
          "mood": 1,
          "goto": "g3"
         },
         {
          "id": "vague",
-         "label": "\"Bit of shooting.\"",
+         "label": "\"Counting, mostly.\"",
          "tone": "calm",
          "goto": "g3"
         }
@@ -1176,19 +1155,19 @@
       "g3": {
        "who": "manager",
        "say": [
-        "{if talk.mood>=1}\"He's right about the keeper. I've had the video lads clip it for you and it's on the laptop in my office when you want it.\"{/if}",
-        "\"On Saturday, when you get your chance, I want it low and I don't want to see you look up. Can you do that for me?\""
+        "{if talk.mood>=1}\"You do. I've nine clips of it on the laptop.\" He doesn't say anything else about that.{/if}",
+        "\"Next one you get. Low. Don't look at him.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Low, and I won't look up.\"",
+         "label": "\"Low. Right.\"",
          "tone": "calm",
          "end": "objective"
         },
         {
          "id": "bet",
-         "label": "\"If I score like that, I'm on the penalties.\"",
+         "label": "\"If it goes in, am I on penalties?\"",
          "tone": "confident",
          "end": "objective-bet"
         }
@@ -1198,7 +1177,7 @@
      "ends": {
       "denied": [
        {
-        "text": "In the boot room {kitman.short} says nothing, and pairs the same two socks again.",
+        "text": "\"Hm.\" He looks at your boots. There's grass on them. In the boot room {kitman.short}'s still got the same two socks.",
         "npc": [
          {
           "slot": "manager",
@@ -1214,6 +1193,19 @@
           "slot": "kitman",
           "tag": "kept-your-secret",
           "strength": 2
+         }
+        ],
+        "arc": {
+         "next": "b3-thursdays"
+        },
+        "if": "arc.tell==0"
+       },
+       {
+        "text": "\"Hm.\" He looks at your boots. There's grass on them. Off he goes. {kitman.short}'s still got the same two socks.",
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": -1
          }
         ],
         "arc": {
@@ -1246,7 +1238,30 @@
         }
        },
        {
-        "text": "\"And next time, finish the hundred.\" He says it loud enough for the boot room to hear.",
+        "text": "\"Foxes,\" he says to himself, going off down the corridor.",
+        "effects": {
+         "boss": 1
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": 1
+         }
+        ],
+        "objective": {
+         "id": "o-low-corner",
+         "text": "Score at the next match",
+         "window": {
+          "matches": 2
+         },
+         "met": "lastGoals>=1",
+         "onMet": "b2b-ten-fingers",
+         "onMiss": "b3-thursdays"
+        },
+        "if": "arc.tell==0"
+       },
+       {
+        "text": "\"{arc.last},\" he says to himself, going off down the corridor. \"In the dark.\"",
         "effects": {
          "boss": 1
         },
@@ -1270,7 +1285,7 @@
       ],
       "objective-bet": [
        {
-        "text": "He nearly smiles. \"Score like that and we'll talk about the penalties.\"",
+        "text": "\"Put one in first.\" He's already walking. \"Then ask me. Not before.\"",
         "effects": {
          "boss": 2
         },
@@ -1310,7 +1325,7 @@
      }
     ]
    },
-   "hint": "The gaffer saw the shed light from his office, and he'll want a word.",
+   "hint": "The gaffer's window looks out on pitch two. The shed light was on till seven.",
    "n": 2
   },
   {
@@ -1349,17 +1364,17 @@
      }
     ],
     "setup": [
-     "When the ball went in you looked at the tunnel, and {kitman.short} had both hands up with all ten fingers out.",
-     "After the game there's a note folded in your left boot. \"Corners. Thursday?\" He's signed it, in case you thought it was from somebody else."
+     "When it went in you looked at the tunnel. {kitman.short} had ten fingers up and a sock over his shoulder.",
+     "There's a note in your left boot. \"Corners. Thursday?\" He's signed it, in case it was some other kit man."
     ],
     "choices": [
      {
       "id": "keep",
-      "label": "Put the note in your washbag.",
+      "label": "Keep the note.",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "It's still in there at the end of the season, gone soft at the folds.",
+        "text": "It goes in your washbag, in with the plasters and the hotel shampoo.",
         "effects": {
          "boss": 2
         },
@@ -1414,7 +1429,7 @@
       "tone": "cold",
       "outcomes": [
        {
-        "text": "He finds it when he cleans them, and that's the last note you get from him.",
+        "text": "He cleans the boots that night. In the morning the note's gone. There isn't another one.",
         "npc": [
          {
           "slot": "kitman",
@@ -1432,13 +1447,13 @@
      {
       "ifMemory": "kitman:kept-his-note",
       "where": "event:arc-hb-6-night",
-      "line": "\"He's still got a note I left in his boot. I've seen it in his washbag.\""
+      "line": "\"He's still got a note I left him. It's in his washbag. I wash the bag.\""
      }
     ]
    },
    "hint": "Score in the next two matches. {kitman.short} watches from the tunnel.",
    "look": {
-    "chip": "Saturday · you scored",
+    "chip": "After the match · you scored",
     "art": "🙌",
     "big": "10",
     "bigSub": "fingers",
@@ -1490,7 +1505,8 @@
      ],
      "requires": [
       "!injured",
-      "kitman.grudge<20 || arc.path=='snubbed'"
+      "kitman.grudge<20 || arc.path=='snubbed'",
+      "arc.clock(den-retires)<3"
      ]
     },
     "cast": [
@@ -1500,7 +1516,7 @@
      }
     ],
     "setup": [
-     "Thursday, and the bag is already out on pitch two."
+     "Thursday. The bag's already out on pitch two."
     ],
     "talk": {
      "start": "t1",
@@ -1510,13 +1526,14 @@
        "say": [
         "{if arc.path=='snubbed'}He sees you coming and keeps counting the balls into the bag. \"Did you want something?\"{/if}",
         "{if arc.path=='left'}\"You came, then. I'd half put the bag away.\"{/if}",
-        "{if arc.path=='stayed' && arc.nights<3}\"Your best is {arc.best}. From the same place, or are we moving you back?\"{/if}",
-        "{if arc.path=='stayed' && arc.nights>=3}\"{arc.best} to beat. I've started bringing two flasks, by the way, because you drink all the soup.\"{/if}"
+        "{if arc.path=='stayed' && arc.best==0}\"You're on nought, officially. It can't go down.\"{/if}",
+        "{if arc.path=='stayed' && arc.best>0 && arc.nights<3}\"{arc.best}'s your best. Here, or are we going back a bit?\"{/if}",
+        "{if arc.path=='stayed' && arc.best>0 && arc.nights>=3}\"{arc.best} to beat.\" There are two spoons on the step of the van.{/if}"
        ],
        "replies": [
         {
          "id": "same",
-         "label": "\"Same place, because I want {arc.best} beaten.\"",
+         "label": "\"Here.\"",
          "tone": "confident",
          "requires": [
           "arc.path=='stayed'"
@@ -1528,7 +1545,7 @@
         },
         {
          "id": "back",
-         "label": "\"Move me back to twenty yards.\"",
+         "label": "\"Twenty yards.\"",
          "tone": "brave",
          "requires": [
           "arc.path=='stayed'"
@@ -1540,16 +1557,19 @@
         },
         {
          "id": "first",
-         "label": "\"Is the offer still there? The hundred?\"",
+         "label": "\"Is it still on? The hundred?\"",
          "tone": "humble",
          "requires": [
           "arc.path=='left'"
          ],
-         "goto": "play"
+         "goto": "play",
+         "var": {
+          "path": "stayed"
+         }
         },
         {
          "id": "apology",
-         "label": "\"I was out of order the other night.\"",
+         "label": "\"I was a bit of an arse the other night.\"",
          "tone": "honest",
          "requires": [
           "arc.path=='snubbed'"
@@ -1558,7 +1578,7 @@
         },
         {
          "id": "talk",
-         "label": "\"Can we just have the soup tonight?\"",
+         "label": "\"Just soup tonight?\"",
          "tone": "kind",
          "requires": [
           "arc.nights>=2"
@@ -1607,26 +1627,55 @@
           "path": "stayed"
          },
          "goto": "play"
+        },
+        {
+         "id": "which",
+         "label": "\"Which better players?\"",
+         "tone": "confident",
+         "var": {
+          "path": "stayed"
+         },
+         "goto": "play"
         }
        ]
       },
       "t-soup": {
        "who": "kitman",
        "say": [
-        "\"Aye, go on.\" You sit on the van step.",
-        "\"My grandson's started at the under-nines. He's a left back and he hates it, he wants to be you. I told him you'd been doing corners for a month and he said that sounded boring.\""
+        "\"Go on, then.\" You sit on the step. It's tomato. It's always tomato.",
+        "{if !promise(p-grandson) && !kept(p-grandson) && !broke(p-grandson)}\"My grandson's at the under-nines now. Left back. He hates it, he wants to be you.\" He has some soup.{/if}",
+        "{if !promise(p-grandson) && !kept(p-grandson) && !broke(p-grandson)}\"I said you do corners every Thursday. He said that sounds boring.\"{/if}",
+        "{if promise(p-grandson) && !kept(p-grandson)}\"He's asked me what boots to wear. He asks me every day.\"{/if}",
+        "{if kept(p-grandson)}\"He's told his teacher he trains with you. She rang.\"{/if}",
+        "{if broke(p-grandson)}\"He does judo now.\"{/if}"
        ],
        "replies": [
         {
          "id": "bring",
-         "label": "\"Bring him one Thursday and I'll feed him some.\"",
+         "label": "\"Bring him one Thursday.\"",
          "tone": "kind",
-         "end": "soup-grandson"
+         "end": "soup-grandson",
+         "requires": [
+          "!promise(p-grandson)",
+          "!kept(p-grandson)",
+          "!broke(p-grandson)"
+         ]
         },
         {
          "id": "laugh",
-         "label": "\"He's right, it is boring.\"",
+         "label": "\"He's not wrong.\"",
          "tone": "confident",
+         "end": "soup",
+         "requires": [
+          "!promise(p-grandson)",
+          "!kept(p-grandson)",
+          "!broke(p-grandson)"
+         ]
+        },
+        {
+         "id": "eat",
+         "label": "Have the soup.",
+         "tone": "calm",
          "end": "soup"
         }
        ]
@@ -1696,7 +1745,7 @@
         },
         {
          "id": "bag",
-         "label": "Help him pick the balls up.",
+         "label": "Go and get the balls in.",
          "tone": "kind",
          "end": "new-best-helped"
         }
@@ -1705,13 +1754,19 @@
       "t-done": {
        "who": "kitman",
        "say": [
-        "\"{activity.tens} tonight. {arc.best} is still the one to beat.\""
+        "\"{activity.tens}.\" He looks at the back of his hand. \"{arc.best}'s still winning.\""
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"Can I come back next Thursday?\"",
+         "label": "\"Next Thursday?\"",
          "tone": "calm",
+         "end": "night"
+        },
+        {
+         "id": "soup",
+         "label": "\"What's the soup?\"",
+         "tone": "kind",
          "end": "night"
         }
        ]
@@ -1719,13 +1774,19 @@
       "t-stop": {
        "who": "kitman",
        "say": [
-        "\"Stopping there? Suit yourself, there's a game Saturday.\""
+        "\"Stopping there?\" He's got the next one ready under his foot."
        ],
        "replies": [
         {
          "id": "ok",
          "label": "\"Saving my legs.\"",
          "tone": "calm",
+         "end": "stopped"
+        },
+        {
+         "id": "hungry",
+         "label": "\"I'm starving.\"",
+         "tone": "honest",
          "end": "stopped"
         }
        ]
@@ -1745,7 +1806,7 @@
       ],
       "soup": [
        {
-        "text": "You sit there until the shed light goes off on its timer.",
+        "text": "The shed light goes off on its timer. You're both still sat there.",
         "npc": [
          {
           "slot": "kitman",
@@ -1761,7 +1822,7 @@
       ],
       "soup-grandson": [
        {
-        "text": "\"He'll be sick with nerves. I'll bring him.\"",
+        "text": "\"He'll be sick. He was sick at bowling.\" It goes on the back of the hand.",
         "npc": [
          {
           "slot": "kitman",
@@ -1786,7 +1847,7 @@
       ],
       "new-best": [
        {
-        "text": "In the morning your number is chalked on the inside of the kit room door, with {activity.tens} next to it.",
+        "text": "In the morning there's a strip of tape over your peg. {activity.tens}, in biro.",
         "effects": {
          "boss": 1
         },
@@ -1814,7 +1875,7 @@
       ],
       "new-best-helped": [
        {
-        "text": "Some of them have gone as far as pitch three. In the morning your number is chalked inside the kit room door, with {activity.tens} next to it.",
+        "text": "Two of them have gone over the fence. He holds your coat. In the morning there's a strip of tape over your peg with {activity.tens} on it.",
         "effects": {
          "boss": 1
         },
@@ -1842,7 +1903,7 @@
       ],
       "night": [
        {
-        "text": "You have a cup of soup on the van step and then you drive home.",
+        "text": "It's tomato. It's dark by the time you've got to the bottom of the pan.",
         "npc": [
          {
           "slot": "kitman",
@@ -1864,7 +1925,7 @@
       ],
       "stopped": [
        {
-        "text": "He doesn't mind. He counts what's left back into the bag.",
+        "text": "He counts what's left back into the bag. Out loud.",
         "npc": [
          {
           "slot": "kitman",
@@ -1885,7 +1946,7 @@
      {
       "ifMemory": "kitman:his-grandson-waited",
       "where": "event:any",
-      "line": "\"The little one's stopped asking about you, if you were wondering.\""
+      "line": "\"The little one's a yellow belt now. Not that you asked.\""
      }
     ]
    },
@@ -1898,7 +1959,8 @@
    "gameScreen": "game",
    "requires": [
     "arc.best>=90",
-    "arc.nights>=3"
+    "arc.nights>=3",
+    "arc.clock(den-retires)<3"
    ],
    "event": {
     "id": "arc-hb-4-door",
@@ -1928,8 +1990,9 @@
      }
     ],
     "setup": [
-     "{kitman.short} opens the kit room door all the way so you can see the back of it. There are forty years of chalk on it, numbers and scores in different handwriting.",
-     "Near the top it says 94, with the number nine beside it and the year 2009."
+     "{if !arc.door>=1}{kitman.short} opens the kit room door right back, so you can see what's behind it. Forty years of chalk. Names, numbers, all different handwriting.{/if}",
+     "{if !arc.door>=1}Near the top there's a 94, a nine, and 2009.{/if}",
+     "{if arc.door>=1}The kit room door's right back against the wall again. The 94's still up there. {kitman.short}'s looking at the bit of chalk. It's got smaller.{/if}"
     ],
     "talk": {
      "start": "d1",
@@ -1937,24 +2000,30 @@
       "d1": {
        "who": "kitman",
        "say": [
-        "\"That's {if legend}{legend.name}'s{/if}{if !legend}the old number nine's{/if}. Nobody's got near it since. You're on {arc.best}, and I've only one piece of chalk left, so I'm not writing you up there for a ninety-three.\""
+        "{if !arc.door>=1 && cast.legend}\"That's {legend.name}'s. Twenty yards, that was.\"{/if}",
+        "{if !arc.door>=1 && !cast.legend}\"That's the old number nine's. Twenty yards, that was.\"{/if}",
+        "{if !arc.door>=1}He's got one bit of chalk, about the size of a tooth. \"So don't muck about, yeah?\"{/if}",
+        "{if arc.door>=1}\"I dropped it. It still works.\" It goes back in his top pocket. \"Come on, then, if you're coming.\"{/if}"
        ],
        "replies": [
         {
          "id": "now",
-         "label": "\"Get the bag and I'll do it tonight.\"",
+         "label": "\"Get the bag.\"",
          "tone": "confident",
          "goto": "play"
         },
         {
          "id": "ask",
-         "label": "\"How many goes did it take him?\"",
+         "label": "\"How long did it take him?\"",
          "tone": "honest",
-         "goto": "d2"
+         "goto": "d2",
+         "requires": [
+          "!arc.door>=1"
+         ]
         },
         {
          "id": "leave",
-         "label": "\"Leave his up there, it's his door.\"",
+         "label": "\"Leave it. It's his door.\"",
          "tone": "humble",
          "end": "left-it"
         }
@@ -1963,7 +2032,7 @@
       "d2": {
        "who": "kitman",
        "say": [
-        "\"All of one winter. He did it the week after his dad's funeral and he never came out again after, he said he'd done it.\""
+        "\"All winter. Then his dad died, and he came out on the Thursday and did it.\" He rubs some chalk off his thumb. \"Never came out again.\""
        ],
        "replies": [
         {
@@ -1974,7 +2043,7 @@
         },
         {
          "id": "leave",
-         "label": "\"Then it stays his.\"",
+         "label": "\"Then it stays up.\"",
          "tone": "kind",
          "end": "left-it"
         }
@@ -2031,18 +2100,18 @@
       "d-beat": {
        "who": "kitman",
        "say": [
-        "He doesn't say anything for a bit. Then he goes in and gets the chalk."
+        "He doesn't say the number. He goes in and gets the chalk."
        ],
        "replies": [
         {
          "id": "under",
-         "label": "\"Put me underneath his.\"",
+         "label": "\"Put me under him.\"",
          "tone": "humble",
          "end": "on-the-door-under"
         },
         {
          "id": "top",
-         "label": "\"A hundred goes at the top.\"",
+         "label": "\"Top. Go on.\"",
          "tone": "confident",
          "end": "on-the-door-top"
         }
@@ -2051,27 +2120,52 @@
       "d-short": {
        "who": "kitman",
        "say": [
-        "\"{activity.tens}. He missed it plenty of times as well, I'll tell you that for nothing.\""
+        "{if !arc.door>=1}\"{activity.tens}.\" The chalk goes back in his top pocket. \"He was sick in that bucket, his first go.\"{/if}",
+        "{if arc.door>=1}\"{activity.tens}.\" He pats his top pocket. \"It was raining when he did it. I don't know if that's easier.\"{/if}"
        ],
        "replies": [
         {
          "id": "again",
-         "label": "\"Keep the chalk somewhere safe.\"",
+         "label": "\"Keep the chalk safe.\"",
          "tone": "calm",
          "end": "short"
+        },
+        {
+         "id": "bucket",
+         "label": "\"Which bucket?\"",
+         "tone": "confident",
+         "end": "short",
+         "requires": [
+          "!arc.door>=1"
+         ]
+        },
+        {
+         "id": "rain",
+         "label": "\"Is it going to rain?\"",
+         "tone": "confident",
+         "end": "short",
+         "requires": [
+          "arc.door>=1"
+         ]
         }
        ]
       },
       "d-stop": {
        "who": "kitman",
        "say": [
-        "\"Stopping there? The door's been on its hinges since 1987, so it'll wait for you.\""
+        "\"Stopping?\" He pushes the door shut with his foot. \"It's not going anywhere.\""
        ],
        "replies": [
         {
          "id": "again",
-         "label": "\"Another night, then.\"",
+         "label": "\"Another night.\"",
          "tone": "calm",
+         "end": "short"
+        },
+        {
+         "id": "foot",
+         "label": "\"I can't feel my foot.\"",
+         "tone": "honest",
          "end": "short"
         }
        ]
@@ -2080,7 +2174,7 @@
      "ends": {
       "left-it": [
        {
-        "text": "\"He'd like that.\" He shuts the door. {if legend}He'll tell {legend.short}, as well, you can see him deciding to.{/if}",
+        "text": "He shuts it gently, so the chalk stays on. {if legend}He's got his phone out before you've gone, a long way from his face. He's ringing {legend.short}.{/if}",
         "npc": [
          {
           "slot": "kitman",
@@ -2102,7 +2196,7 @@
       ],
       "on-the-door-under": [
        {
-        "text": "Your number goes on the door under his, with 100 beside it and this year. His hand shakes a bit doing the zeros.",
+        "text": "Your number, under his. Then 100. He goes over the noughts twice.",
         "effects": {
          "boss": 2,
          "reputation": 1
@@ -2135,7 +2229,7 @@
       ],
       "on-the-door-top": [
        {
-        "text": "He has to stand on a crate to reach. Your number goes above the 94. Somebody will tell the old number nine by lunchtime.",
+        "text": "He has to stand on a crate. You have to hold the crate. By lunch {if legend}{legend.short}{/if}{if !legend}the old number nine{/if} has rung to ask how far above.",
         "effects": {
          "fans": 1,
          "reputation": 1
@@ -2174,7 +2268,7 @@
       ],
       "short": [
        {
-        "text": "The chalk goes back in his top pocket. He says he'll get it out again when you beat your best.",
+        "text": "{if !arc.door>=1}He's got a chalk mark on his top pocket all week.{/if}{if arc.door>=1}There's more chalk on his pocket than on the door.{/if}",
         "npc": [
          {
           "slot": "kitman",
@@ -2182,7 +2276,10 @@
          }
         ],
         "arc": {
-         "retry": "b4-the-door"
+         "retry": "b4-the-door",
+         "add": {
+          "door": 1
+         }
         }
        }
       ]
@@ -2198,7 +2295,7 @@
      {
       "ifMemory": "kitman:a-hundred-on-the-door",
       "where": "social:chat",
-      "line": "\"Had a young lad in the kit room yesterday asking whose hundred that was.\""
+      "line": "\"Young lad asked me whose hundred that was. I said some bloke.\""
      }
     ]
    },
@@ -2228,7 +2325,7 @@
       "if": "!sameClub",
       "template": "phone-call",
       "place": "home",
-      "setupSwap": "It's the old club's landline. You know the number because it has never changed."
+      "setupSwap": "It's the old club's landline. You know the number. It's never changed."
      }
     ],
     "trigger": {
@@ -2248,7 +2345,7 @@
      }
     ],
     "setup": [
-     "{kitman.short} is labelling next season's pegs, and he has stopped at his own coat hook."
+     "{kitman.short}'s putting names up over the pegs. He's stopped at his own hook."
     ],
     "talk": {
      "start": "s1",
@@ -2256,14 +2353,14 @@
       "s1": {
        "who": "kitman",
        "say": [
-        "\"I've told the gaffer and I've told the chairman, so I'm telling you. I'm finishing in May. The wife was right about the knees.\"",
-        "{if promise(p-dens-night)}\"They're giving me a night at the ground, the last Friday of the season. You said you'd come, on the van step, and I wrote it down.\"{/if}",
-        "{if !promise(p-dens-night)}\"They're giving me a night at the ground, the last Friday of the season. I'd like you there, if you're about.\"{/if}"
+        "\"I've told the gaffer. I've told the chairman. I told the canteen and that was a mistake, there's a cake. I'm finishing in May.\"",
+        "{if promise(p-dens-night)}\"They're doing the night. Last Friday of the season. I've got you down, I don't know if you remember.\"{/if}",
+        "{if !promise(p-dens-night)}\"They're doing me a night. Last Friday of the season. You'll be busy.\"{/if}"
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"I said I'd be there. I'll be there.\"",
+         "label": "\"Not Spain. I remember.\"",
          "tone": "honest",
          "requires": [
           "promise(p-dens-night)"
@@ -2273,7 +2370,7 @@
         },
         {
          "id": "yes2",
-         "label": "\"The last Friday? I'll be there.\"",
+         "label": "\"I'm not busy.\"",
          "tone": "honest",
          "requires": [
           "!promise(p-dens-night)"
@@ -2283,7 +2380,7 @@
         },
         {
          "id": "hedge",
-         "label": "\"The last week's tight, {kitman.short}. I'll try.\"",
+         "label": "\"That's a bad week. I'll try.\"",
          "tone": "calm",
          "goto": "s-hedge"
         },
@@ -2298,12 +2395,12 @@
       "s-hedge": {
        "who": "kitman",
        "say": [
-        "\"I know it is. I've done the last week of the season thirty-odd times.\" He goes back to the pegs."
+        "\"No, it is. It's a nightmare, that week. I've done thirty-one of them.\""
        ],
        "replies": [
         {
          "id": "commit",
-         "label": "\"No. Put my name down. I'm coming.\"",
+         "label": "\"Put me down. I'm coming.\"",
          "tone": "honest",
          "promise": "p-dens-night",
          "goto": "s2"
@@ -2319,24 +2416,24 @@
       "s2": {
        "who": "kitman",
        "say": [
-        "\"Good. There's one more thing and you can say no. They want somebody to stand up and say a few words, and the chairman asked who. I said you.\""
+        "\"Right. Good.\" He sniffs. \"Look, somebody's got to say a few words. The chairman's offered. He doesn't know my name.\""
        ],
        "replies": [
         {
          "id": "speech",
-         "label": "\"I'll do it. I'm not good at it, but I'll do it.\"",
+         "label": "\"I'll do it.\"",
          "tone": "brave",
          "end": "speech"
         },
         {
          "id": "no-speech",
-         "label": "\"I'll come, but somebody else should talk.\"",
+         "label": "\"Don't look at me.\"",
          "tone": "humble",
          "end": "coming"
         },
         {
          "id": "who",
-         "label": "\"Why me? You've had better players than me.\"",
+         "label": "\"Who d'you want?\"",
          "tone": "honest",
          "goto": "s3"
         }
@@ -2345,18 +2442,18 @@
       "s3": {
        "who": "kitman",
        "say": [
-        "\"I have. But they went in when training finished.\""
+        "\"I'm not fussed. Anyone.\" {if sameClub}It's already on the back of his hand. It's your name.{/if}{if !sameClub}The line crackles. \"You.\"{/if}"
        ],
        "replies": [
         {
          "id": "speech",
-         "label": "\"All right. I'll say a few words.\"",
+         "label": "\"Go on, then.\"",
          "tone": "brave",
          "end": "speech"
         },
         {
          "id": "no-speech",
-         "label": "\"I'll be there. I can't do a speech.\"",
+         "label": "\"I'll come. I'm not doing a speech.\"",
          "tone": "humble",
          "end": "coming"
         }
@@ -2366,7 +2463,7 @@
      "ends": {
       "hedged": [
        {
-        "text": "He writes the last peg label and sticks it on crooked.",
+        "text": "{if sameClub}The last name goes up over the last peg. It's crooked. He leaves it.{/if}{if !sameClub}\"Anyway. This'll be costing you.\" He rang you.{/if}",
         "npc": [
          {
           "slot": "kitman",
@@ -2385,7 +2482,7 @@
       ],
       "coming": [
        {
-        "text": "\"That'll do me.\" It goes on the back of his hand.",
+        "text": "\"That'll do me.\" {if sameClub}It goes on the back of his hand.{/if}{if !sameClub}He forgets to hang up. You can hear him telling somebody you're coming.{/if}",
         "npc": [
          {
           "slot": "kitman",
@@ -2402,7 +2499,7 @@
       ],
       "speech": [
        {
-        "text": "\"Keep it short. And don't tell them about the soup, they'll all want some.\"",
+        "text": "\"Two minutes. And don't mention the soup. My daughter'll be there.\"",
         "npc": [
          {
           "slot": "kitman",
@@ -2423,7 +2520,7 @@
     "choices": [],
     "callbacks": []
    },
-   "hint": "{kitman.short} says his knees have a season or two left in them.",
+   "hint": "{kitman.short} goes down the stairs sideways now.",
    "n": 5
   },
   {
@@ -2448,7 +2545,7 @@
      "kind": "invite",
      "via": "text-thread",
      "from": "kitman",
-     "text": "\"Friday. 7 o'clock at the ground. Wear a shirt with a collar. {kitman.signoff}\"",
+     "text": "\"Friday, 7, at the ground. Shirt with a collar. It's chicken. {kitman.signoff}\"",
      "choices": [
       "attend",
       "send-apologies",
@@ -2462,7 +2559,7 @@
       "cost": {
        "moneyWeeks": 0.3
       },
-      "line": "You play for another club now, and Friday is their sponsor dinner."
+      "line": "You play for somebody else now, and Friday's their sponsors' dinner."
      },
      "labels": {
       "attend": "Go to {kitman.short}'s night.",
@@ -2492,7 +2589,7 @@
      }
     ],
     "setup": [
-     "There are four hundred people on the pitch at round tables, and a small stage where the centre circle is. {kitman.short} is in a suit. Nobody here has seen him in one before.",
+     "Round tables all over the pitch. A little stage on the centre circle. {kitman.short}'s in a suit, and the dry cleaner's ticket is still on the sleeve.",
      "{if mem(kitman,'you-went-to-the-ward')}Two nurses from the children's ward are on his table.{/if}"
     ],
     "talk": {
@@ -2506,24 +2603,24 @@
        "who": "manager",
        "screen": "dial",
        "say": [
-        "{manager.name} taps the microphone. \"He asked for one of the players to say something, and he picked this one.\" He hands it to you."
+        "{manager.name} taps the microphone. \"Is it on? It's on. Right. I've been told two minutes.\" He gives it to you and sits down fast."
        ],
        "replies": [
         {
          "id": "humble",
-         "label": "Tell them about pitch two, and the shed light.",
+         "label": "Tell them about the shed light.",
          "tone": "humble",
          "goto": "sp2"
         },
         {
          "id": "calm",
-         "label": "Thank him, plainly, for thirty-odd years of clean boots.",
+         "label": "Thank him for thirty-one years of boots.",
          "tone": "calm",
          "goto": "sp2"
         },
         {
          "id": "confident",
-         "label": "Tell them your score on the door, and who counted it.",
+         "label": "\"My best's {arc.best}. It's on his hand somewhere.\"",
          "tone": "confident",
          "requires": [
           "arc.best>=80"
@@ -2532,7 +2629,7 @@
         },
         {
          "id": "fiery",
-         "label": "Tell them the club never paid him enough.",
+         "label": "Tell them what he gets paid.",
          "tone": "fiery",
          "set": [
           "had-a-go-at-the-club"
@@ -2541,7 +2638,7 @@
         },
         {
          "id": "freeze",
-         "label": "No comment.",
+         "label": "Say nothing.",
          "silent": true,
          "goto": "sp-freeze"
         }
@@ -2550,13 +2647,19 @@
       "sp-freeze": {
        "who": "kitman",
        "say": [
-        "You stand there with the microphone and nothing comes. {kitman.short} shouts from his table: \"He's better with a ball. Somebody give him a ball.\" People laugh, and it lets you off."
+        "Nothing comes out. The microphone hums. Then, from his table: \"He's better with a ball. Somebody give him a ball.\""
        ],
        "replies": [
         {
          "id": "sit",
-         "label": "\"What he said, and thanks, {kitman.short}.\"",
+         "label": "\"What he said.\"",
          "tone": "humble",
+         "goto": "c1"
+        },
+        {
+         "id": "give",
+         "label": "Give the microphone back.",
+         "tone": "calm",
          "goto": "c1"
         }
        ]
@@ -2564,14 +2667,23 @@
       "sp2": {
        "who": "kitman",
        "say": [
-        "{if said:had-a-go-at-the-club}The chairman's table has gone quiet, and the tables at the back are clapping. {kitman.short} is looking at his plate, but he's smiling.{/if}",
-        "{if !said:had-a-go-at-the-club}It lasts about a minute. When you get to the soup, he shouts \"I told you not to mention the soup,\" and four hundred people laugh.{/if}"
+        "{if said:had-a-go-at-the-club}The chairman's table goes quiet. The tables at the back don't. {kitman.short}'s having a good look at his chicken.{/if}",
+        "{if !said:had-a-go-at-the-club}You get as far as the soup. \"I told you not to mention the soup!\" The woman next to him puts her fork down. \"What's wrong with the soup?\"{/if}"
        ],
        "replies": [
         {
          "id": "sit",
-         "label": "Sit down next to him.",
+         "label": "Sit down.",
          "tone": "calm",
+         "goto": "c1"
+        },
+        {
+         "id": "lovely",
+         "label": "\"Nothing. It's lovely soup.\"",
+         "tone": "kind",
+         "requires": [
+          "!said:had-a-go-at-the-club"
+         ],
          "goto": "c1"
         }
        ]
@@ -2579,13 +2691,13 @@
       "c1": {
        "who": "kitman",
        "say": [
-        "\"They want a bit of a show before the raffle. There's a goal up at the far end. Crossbar, you against {if legend}{legend.short}{/if}{if !legend}the gaffer{/if}, five each, and the tables are putting money on it for the children's ward.\"",
+        "\"They want a bit of a show before the raffle. Crossbar, five each, you and {if legend}{legend.short}{/if}{if !legend}the gaffer{/if}. It's for the children's ward, so you can't say no.\"",
         "\"I'll count.\""
        ],
        "replies": [
         {
          "id": "play",
-         "label": "\"Go on. A week of my wages says I win.\"",
+         "label": "\"A week's wages says I win.\"",
          "tone": "confident",
          "var": {
           "stake": 1
@@ -2594,7 +2706,7 @@
         },
         {
          "id": "play-quiet",
-         "label": "\"I'll play. Keep my money out of it.\"",
+         "label": "\"Go on. No money, though.\"",
          "tone": "calm",
          "var": {
           "stake": 0
@@ -2603,7 +2715,7 @@
         },
         {
          "id": "pass",
-         "label": "\"Not in these shoes. Let the kids have a go.\"",
+         "label": "\"Not in these shoes.\"",
          "tone": "kind",
          "goto": "c-after"
         }
@@ -2658,21 +2770,24 @@
       "c-won": {
        "who": "kitman",
        "say": [
-        "\"{activity.score} to {activity.oppScore}. The ward gets the lot either way, so don't look so pleased.\""
+        "\"{activity.score} to {activity.oppScore}. It's for poorly kids. Stop grinning.\""
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"Double it. Put mine in as well.\"",
+         "label": "\"I'll double what's in the bucket.\"",
          "tone": "kind",
          "var": {
           "gave": 1
          },
-         "goto": "c-after"
+         "goto": "c-after",
+         "cost": {
+          "moneyWeeks": 0.5
+         }
         },
         {
          "id": "ok2",
-         "label": "Take the applause.",
+         "label": "Take a bow.",
          "tone": "confident",
          "goto": "c-after"
         }
@@ -2681,13 +2796,19 @@
       "c-lost": {
        "who": "kitman",
        "say": [
-        "\"{activity.oppScore} to {activity.score}, to the old man. I've watched you hit that bar for fun on a Thursday.\""
+        "\"{activity.oppScore} to {activity.score}. {if legend}He's got a plastic hip.{/if}{if !legend}He did that in slip-ons.{/if}\""
        ],
        "replies": [
         {
          "id": "pay",
-         "label": "Pay up and shake his hand.",
+         "label": "Shake his hand.",
          "tone": "humble",
+         "goto": "c-after"
+        },
+        {
+         "id": "shoes",
+         "label": "\"It's these shoes.\"",
+         "tone": "confident",
          "goto": "c-after"
         }
        ]
@@ -2695,8 +2816,8 @@
       "c-after": {
        "who": "kitman",
        "say": [
-        "It's late. The tables are being stacked, and he has walked you out to the car park to the van.",
-        "\"I'm not allowed to take anything that belongs to the club. But the bag's mine, I bought it in 1994.\" He gets the ball bag out of the back. \"There's forty in there. Some of them are older than you.\""
+        "They're stacking the tables. He's walked you out to the van. The ticket's still on his sleeve.",
+        "{if arc.nights==0}\"You never did come out, did you.\" {/if}\"I can't take anything that's the club's.\" He's got the ball bag out. \"This isn't. I bought this, 1994.\" He looks in it. \"I've nowhere to put it.\""
        ],
        "replies": [
         {
@@ -2708,14 +2829,14 @@
         },
         {
          "id": "club",
-         "label": "\"Leave it for the next kit man. I'll tell him why.\"",
+         "label": "\"Leave it for the next kit man.\"",
          "tone": "humble",
          "end": "bag-stays",
          "told": "next-kit-man"
         },
         {
          "id": "feed",
-         "label": "\"Only if you come and feed me on Thursdays.\"",
+         "label": "\"Only if you come and feed me.\"",
          "tone": "confident",
          "end": "took-the-bag-thursdays",
          "told": "feed-me-thursdays"
@@ -2726,7 +2847,7 @@
      "ends": {
       "took-the-bag": [
        {
-        "text": "It goes in your boot. It smells of grass and dubbin, and it will be in your garden from tomorrow.",
+        "text": "It goes in your boot. He shuts the lid. Then he opens it again and moves the bag, so it won't roll.",
         "effects": {
          "fans": 3,
          "team": 3,
@@ -2759,7 +2880,7 @@
       ],
       "took-the-bag-thursdays": [
        {
-        "text": "\"I'll bring the soup.\" He does, most Thursdays, to your garden, until his knees stop him driving.",
+        "text": "\"I'll bring the soup.\" Thursday, his van's outside your house. There's a pan on the passenger seat with the seatbelt on.",
         "effects": {
          "fans": 3,
          "team": 3,
@@ -2791,7 +2912,7 @@
       ],
       "bag-stays": [
        {
-        "text": "He puts it back in the kit room himself, on the hook where it has always been. The new man starts in July.",
+        "text": "He hangs it back on its hook in the kit room. They have to tell him twice they're locking up.",
         "effects": {
          "team": 4,
          "reputation": 2
@@ -2820,7 +2941,7 @@
       ],
       "@send-apologies": [
        {
-        "text": "You send a signed shirt and a card. He props the card against the water jug on his table. The chair with your name on it stays empty, and it is in the back of most of the photos.",
+        "text": "You send a signed shirt and a card. In the photos the card's leaning on the water jug. There's a chair with your name on it. Somebody's put a coat on it.",
         "effects": {
          "team": -2,
          "fans": -1
@@ -2857,7 +2978,7 @@
       ],
       "@ignore": [
        {
-        "text": "You don't answer, and the Friday goes by. On Saturday the club posts the photos. There's a chair with your name card on it and nobody in it.",
+        "text": "On Saturday the club puts the photos up. There's a chair next to him with your name on it. They've piled the raffle prizes on it.",
         "effects": {
          "team": -4,
          "fans": -3,
@@ -2900,7 +3021,7 @@
      {
       "ifMemory": "squad:empty-chair-at-dens-night",
       "where": "social:banter",
-      "line": "\"Busy Friday, was it? There was a chair free.\""
+      "line": "\"Busy Friday, were you? Only, there was a chair.\""
      },
      {
       "ifMemory": "kitman:came-to-his-night",
@@ -2941,20 +3062,20 @@
      }
     ],
     "setup": [
-     "A real letter, with a stamp on it. The envelope has your squad number where the house number should be, and it got here anyway.",
-     "\"No hard feelings, I know how the last week goes. They gave me a clock and a lawnmower. I'm out the back most afternoons and the bag is in my shed if you're ever passing. The soup offer stands. {kitman.signoff}\""
+     "A letter, with a stamp on it. He's put your squad number where the house number goes. It got here anyway.",
+     "\"They gave me a clock. What do I want with a clock. The bag's in my shed if you want it. I'm not chasing you. There's soup. {kitman.signoff}\""
     ],
     "choices": [
      {
       "id": "go",
-      "label": "Drive over this week.",
+      "label": "Drive over.",
       "tone": "honest",
       "cost": {
        "weekAction": 1
       },
       "outcomes": [
        {
-        "text": "He's on his knees in a flower bed when you pull up. He makes you carry the mower back to the shed before he'll put the kettle on.",
+        "text": "\"You can't leave that there, it's bin day.\" He makes you move the car. The soup's on before you've got your coat off.",
         "npc": [
          {
           "slot": "kitman",
@@ -2976,7 +3097,7 @@
          "reopen": "b7-your-turn"
         },
         "give": "item-dens-ball-bag",
-        "cutscene": "cs-car-park"
+        "cutscene": "cs-doorstep"
        }
       ]
      },
@@ -2986,7 +3107,7 @@
       "tone": "calm",
       "outcomes": [
        {
-        "text": "It takes you three goes. He writes back inside a week, two sides, mostly about the lawn.",
+        "text": "It takes you three goes. He writes back inside a week. Two sides, all about the clock.",
         "npc": [
          {
           "slot": "kitman",
@@ -3003,7 +3124,7 @@
       "tone": "cold",
       "outcomes": [
        {
-        "text": "It's still in the drawer when you move house.",
+        "text": "It goes in the drawer with the batteries and the takeaway menus.",
         "remember": [
          {
           "slot": "you",
@@ -3034,12 +3155,12 @@
    },
    "hint": "Something from {kitman.short} is in the post.",
    "look": {
-    "chip": "Two weeks later · in the post",
+    "chip": "In the post",
     "art": "✉️",
     "note": {
      "line": 1,
      "sign": "{kitman.initial}",
-     "foot": "A letter, with a stamp on it"
+     "foot": "Second class"
     }
    }
   },
@@ -3074,7 +3195,7 @@
      "on": "kid",
      "bubble": "Feed him a hundred",
      "icon": "ball",
-     "hint": "He missed two on Saturday and he's still out here",
+     "hint": "Everybody else went in forty minutes ago",
      "lastsDays": 1,
      "ifIgnored": "walked-past"
     },
@@ -3099,7 +3220,7 @@
      }
     ],
     "setup": [
-     "Training finished forty minutes ago and {kid.name} is still on pitch two, on his own, hitting balls at an empty goal and going to fetch every one.",
+     "Training finished forty minutes ago. {kid.name}'s still on pitch two, on his own. He hits one, goes and gets it, hits it again.",
      "{if arc.bag==1}{kitman.short}'s old bag is in the boot of your car.{/if}"
     ],
     "talk": {
@@ -3108,18 +3229,18 @@
       "k1": {
        "who": "kid",
        "say": [
-        "He stops when he sees you. \"Sorry. I'll get out of the way, I was only going to do a few more.\""
+        "\"Sorry. Sorry, is it booked? I was only doing a few. I've done about four hundred.\""
        ],
        "replies": [
         {
          "id": "feed",
-         "label": "\"Stand on the D. I'll roll you a hundred.\"",
+         "label": "\"You off? I could feed you a hundred.\"",
          "tone": "kind",
          "goto": "k2"
         },
         {
          "id": "tell",
-         "label": "\"You're looking at the keeper. I used to do it.\"",
+         "label": "\"You look up. Every time. It's not going anywhere.\"",
          "tone": "honest",
          "mood": 1,
          "goto": "k2"
@@ -3135,18 +3256,18 @@
       "k2": {
        "who": "kid",
        "say": [
-        "\"A hundred? Have you not got somewhere to be?\""
+        "\"What, now? Haven't you got kids? Or a wife? Or, not. Sorry.\""
        ],
        "replies": [
         {
          "id": "no",
-         "label": "\"Not tonight, so it's ten lots of ten and I count.\"",
+         "label": "\"Ten lots of ten. I count.\"",
          "tone": "calm",
          "goto": "feed"
         },
         {
          "id": "den",
-         "label": "\"A kit man did this for me. I owe somebody one.\"",
+         "label": "\"Somebody did it for me.\"",
          "tone": "honest",
          "requires": [
           "mem(kitman,'stayed-out-with-him')"
@@ -3198,18 +3319,18 @@
       "k-good": {
        "who": "kid",
        "say": [
-        "\"{activity.tens}! Did you see the last one?\" He's out of breath and he can't stop grinning."
+        "\"{activity.tens}! Did you see that last one? Did you film it?\" You didn't film it."
        ],
        "replies": [
         {
          "id": "thu",
-         "label": "\"Same time Thursday, and bring a coat.\"",
+         "label": "\"Same time Thursday. Bring a coat.\"",
          "tone": "kind",
          "end": "thursdays-again"
         },
         {
          "id": "once",
-         "label": "\"That's how you hit it Saturday.\"",
+         "label": "\"Do that Saturday.\"",
          "tone": "calm",
          "end": "once"
         }
@@ -3218,18 +3339,18 @@
       "k-poor": {
        "who": "kid",
        "say": [
-        "\"{activity.tens}. That's rubbish, isn't it.\""
+        "\"{activity.tens}. That's rubbish, isn't it? Honestly, you can say.\""
        ],
        "replies": [
         {
          "id": "thu",
-         "label": "\"I got forty my first night. Thursday?\"",
+         "label": "\"I've seen worse. Thursday?\"",
          "tone": "kind",
          "end": "thursdays-again"
         },
         {
          "id": "hard",
-         "label": "\"It's not good, so come back Thursday.\"",
+         "label": "\"Yeah. Come back Thursday.\"",
          "tone": "honest",
          "end": "thursdays-again"
         }
@@ -3238,13 +3359,19 @@
       "k-stop": {
        "who": "kid",
        "say": [
-        "\"Oh. Right. Thanks for the ones you did.\""
+        "\"Oh. No, yeah. Thanks for the ones you did.\""
        ],
        "replies": [
         {
          "id": "go",
-         "label": "\"Sorry, I've got to be somewhere.\"",
+         "label": "\"I've got to be somewhere.\"",
          "tone": "calm",
+         "end": "stopped-short"
+        },
+        {
+         "id": "back",
+         "label": "\"My back's gone.\"",
+         "tone": "honest",
          "end": "stopped-short"
         }
        ]
@@ -3269,7 +3396,7 @@
       ],
       "once": [
        {
-        "text": "He scores on Saturday, low, and he doesn't look up. He finds you first.",
+        "text": "On Saturday he warms up on your side. He keeps looking over to see if you're looking.",
         "npc": [
          {
           "slot": "kid",
@@ -3285,13 +3412,16 @@
          }
         ],
         "arc": {
-         "end": "the-bag-moves-on"
+         "end": "the-bag-moves-on",
+         "set": {
+          "fed": 1
+         }
         }
        }
       ],
       "thursdays-again": [
        {
-        "text": "{if arc.bag==1}You get the bag out of your boot and leave it on the hook in the kit room, where it used to hang.{/if} Next Thursday he's out there before you are.",
+        "text": "{if arc.bag==1}You leave the bag on the hook in the kit room, where it used to hang. {/if}Next Thursday he's out there before you, with two bags of crisps.",
         "effects": {
          "team": 3,
          "boss": 2,
@@ -3318,13 +3448,16 @@
           0,
           1
          ],
-         "nextIf": "mem(kitman,'came-to-his-night') || mem(kitman,'came-round-after-the-letter')"
+         "nextIf": "mem(kitman,'came-to-his-night') || mem(kitman,'came-round-after-the-letter')",
+         "set": {
+          "fed": 1
+         }
         }
        }
       ],
       "stopped-short": [
        {
-        "text": "He collects the balls on his own.",
+        "text": "You can hear him from the path, going round for them. He's counting.",
         "npc": [
          {
           "slot": "kid",
@@ -3392,17 +3525,17 @@
      }
     ],
     "setup": [
-     "A picture message from a number you don't have saved. It's the back of an old man's hand with \"THURS - {kid.short}\" written on it in biro.",
-     "\"New kit man rang me. Is the lad any good? {kitman.signoff}\""
+     "A picture from {kitman.short}. It's the back of his hand, and a lot of his thumb. THURS, it says. Then {kid.short}.",
+     "\"New kit man rang me. Is he any good. {kitman.signoff}\""
     ],
     "choices": [
      {
       "id": "good",
-      "label": "\"Better than I was. Come and count for us.\"",
+      "label": "\"Better than I was. Come and count.\"",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "He comes the next Thursday with two flasks, and sits on a fold-up chair by the shed.",
+        "text": "He comes the next Thursday. He's brought his own chair, and the pan, and three spoons.",
         "npc": [
          {
           "slot": "kitman",

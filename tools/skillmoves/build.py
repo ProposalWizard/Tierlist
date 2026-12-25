@@ -115,8 +115,8 @@ def on_heads(touches, clip_bd, loc, hip, ball, t):
     """The same keys on every head the match can draw, at the match's own build. No two bodies have quite the same legs, so
     the ball is moved a little to meet that man's boot at each touch: → {head: [[across, along] for each touch]}, the
     furthest any boot is from the ball once that is done, the furthest it had to move, the deepest any boot is in the
-    ball at any moment (cm) and when, and for each touch the way from the boot to the ball (the match draws its ball
-    bigger than life, so it moves it that way until the skins meet; [0, 0] under a sole)."""
+    ball at any moment (cm) and when, and for each touch the way from the boot to the ball (a screen that draws its
+    ball another size than the clips were made with moves it that way until the skins meet; [0, 0] under a sole)."""
     nudge, far, most, deep, where, away = {}, 0.0, 0.0, 0.0, "", []
     rel = ball - stand(clip_bd, hip)
     tt = [q["t"] for q in touches]
@@ -230,7 +230,7 @@ def write(done, path):
         if p >= 0:
             nodes[at[bd.names[p]]].setdefault("children", []).append(at[n])
     W.j["nodes"] = nodes
-    W.j["scenes"] = [{"nodes": [0], "extras": {"hipsY": float(bd.T[bd.b["hips"]][1]), "clips": {c.m.NAME: info(c, b) for c, b in done}}}]
+    W.j["scenes"] = [{"nodes": [0], "extras": {"hipsY": float(bd.T[bd.b["hips"]][1]), "ballR": BR, "clips": {c.m.NAME: info(c, b) for c, b in done}}}]
     W.j["scene"] = 0
     anims = []
     for c, b in done:
@@ -255,7 +255,7 @@ def sheet(clip, b, path, n=10, size=(220, 290)):
     fr = [min(len(t) - 1, int(round(x * 60))) for x in want]
     cells, lab = [], []
     tt = [q["t"] for q in getattr(clip.m, "TOUCHES", [])]
-    for v in ("behind", "side"):
+    for v in ("behind" if tt else "front", "side"):     # a defender is seen from where you come
         for f in fr:
             cam = D.view(v, (hip[f, 0] * clip.bd.unit, hip[f, 2] * clip.bd.unit), *size)
             cells.append(D.picture(clip.bd, loc, hip, f, cam, *size, ball=ball[f], turn=sp[f], kit="red", grid=False))
@@ -290,11 +290,12 @@ def main():
             f.append(f"on another head the ball is {deep:.1f} cm inside a boot ({at})")
         x = Other(c)
         L, H, B = other_foot(c.bd, loc, hip, ball)
-        o2, _ = C.check(x, L, H, B, t)
+        o2, f2 = C.check(x, L, H, B, t)
+        pair = next((q for q in f2 if "inside each other" in q), "")
         c.nudgeM, far2, most2, deep2, at2, _ = on_heads(x.m.TOUCHES, c.bd, L, H, B, t)
         for v, lim, what in ((far2, LOOSE["touch"], "a touch is {:.1f} cm from the ball"), (most2, LOOSE["moved"], "the ball has to move {:.1f} cm to meet the boot"),
                              (deep2, LOOSE["deep"], "the ball is {:.1f} cm inside a boot (" + at2 + ")"), (o2["slide"], LOOSE["slide"], "a foot slides {:.1f} cm while it stands"),
-                             (max(o2["over"], o2["under"]), LOOSE["grass"], "a boot is {:.1f} cm off the grass"), (o2["inside"], C.TOL, "a body part is {:.1f} cm inside another")):
+                             (max(o2["over"], o2["under"]), LOOSE["grass"], "a boot is {:.1f} cm off the grass"), (o2["inside"], C.TOL, "a body part is {:.1f} cm inside another (" + pair + ")")):
             if v > lim:
                 f.append("off the other foot " + what.format(v))
         print(f"{m.LABEL:<20}{b['t'][-1]:>5.2f}{', '.join(f'{v:+.1f}' for v in o['touch']) or 'none':>30}{far:>9.1f}{most:>6.1f}{deep:>6.1f}{o['ball']:>8.1f}{o['inside']:>7.1f}{o['slide']:>6.1f}{o['over']:>5.1f}/{o['under']:<4.1f}{o['turn']:>5.0f}"

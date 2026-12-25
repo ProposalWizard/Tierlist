@@ -42,7 +42,9 @@ const pct = (a: number, b: number) => `${((100 * a) / Math.max(1, b)).toFixed(1)
 // Re-pinned 26 Oct 2026 (was b3e5b1b3 / 4d69dd01): every byline cross now has a
 // short option (lib/star/bylineShort.ts), one more team-mate to pass to. With it
 // switched off both hashes are the old ones, so the play-on code did not change.
-const OLD_FP = "c6c8d1e1", AUTO_FP = "de90ae5d";
+// Taken again Dec 2026 (were c6c8d1e1, de90ae5d): the new cutback and cross drawings
+// (cards M18, M19) and your own long shot (M17). With all three off, the old ones again.
+const OLD_FP = "5392d5b0", AUTO_FP = "ebb734d4";
 check(`Old play-on fingerprint unchanged (${playOnFingerprint(false)})`, playOnFingerprint(false) === OLD_FP);
 check(`New + Auto run play-on fingerprint unchanged (${playOnFingerprint(true)})`, playOnFingerprint(true) === AUTO_FP);
 {
@@ -99,7 +101,7 @@ function play(kind: ScenarioKind, i: number, bot: Bot, call: "no" | "early" | "l
       steerPlayOn(st, (ux / ul) * k, (uy / ul) * k);
     }
     if (call === "early" && t > 0.05 && !called) { callForIt(st, sc); called = true; }
-    if (call === "late" && sc.receiverShot && !called) { called = true; st.stick!.note = callForIt(st, sc) === "late" ? "late" : null; }
+    if (call === "late" && sc.receiverShot && !st.layOffLive && !called) { called = true; st.stick!.note = callForIt(st, sc) === "late" ? "late" : null; }
     stepDefenders(sc, H, ball.pos, false, ball); stepKeeper(sc, H); stepReactions(sc, ball, H, rng);
     const wasChoice = st.stick!.choice;
     if (stepPlayOn(st, sc, ball, H, lr, MAX_LAY_OFFS) === "caught") { caught = true; res = "delivered"; break; }
@@ -159,6 +161,7 @@ check("he still shoots most of the time", (["still", "drift", "jog", "sprint"] a
   check("every call is answered: a pass, or 'no lane'", passed + noLane >= n * 0.98, { passed, noLane, n });
   check("a call while he is shooting is too late", late === lateN && lateN > 0);
   check("Call for it shows only when you are captain", callForItShown({ captain: true, stickLive: true, layOffLive: false }) && !callForItShown({ captain: false, stickLive: true, layOffLive: false }));
+  check("…or when your one-twos are open (Vision 60, M35)", callForItShown({ captain: false, oneTwo: true, stickLive: true, layOffLive: false }) && !callForItShown({ captain: false, oneTwo: true, stickLive: false, layOffLive: false }));
   check("…only while the joystick is live and nothing is on its way", !callForItShown({ captain: true, stickLive: false, layOffLive: false }) && !callForItShown({ captain: true, stickLive: true, layOffLive: true }));
 }
 
