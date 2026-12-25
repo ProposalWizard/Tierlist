@@ -34,4 +34,5 @@ export const AREAS_OF: Record<QueryName, readonly Area[]> = {
   "video.get": ["videos", "files", "notes", "posts", "docs", "boards", "swipes", "results", "events"],
   "videos.list": ["videos", "files", "notes", "posts", "results"],
   "words.first": ["videos", "accounts"],
+  "words.get": ["videos"],
 };

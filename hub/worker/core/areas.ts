@@ -13,9 +13,10 @@ import { MIGRATIONS } from "./schema";
 import { askRules, partnerRules, settingRules } from "./settings";
 import { swipeRules } from "./swipes";
 import { firstLists, videoRules } from "./videos";
+import { wordRules } from "./words";
 import type { EventRow } from "../../shared/types";
 
-export const RULES = { ...videoRules, ...fileRules, ...postRules, ...docRules, ...findRules, ...boardRules, ...swipeRules, ...noteRules, ...accountRules, ...settingRules, ...partnerRules, ...askRules, ...resultRules };
+export const RULES = { ...videoRules, ...fileRules, ...postRules, ...wordRules, ...docRules, ...findRules, ...boardRules, ...swipeRules, ...noteRules, ...accountRules, ...settingRules, ...partnerRules, ...askRules, ...resultRules };
 export type Rules = typeof RULES;
 export type RuleName = keyof Rules;
 export type QueryName = { [K in RuleName]: Rules[K]["type"] extends "query" ? K : never }[RuleName];
@@ -43,7 +44,7 @@ function sendOn(c: Ctx) {
   const hooks = c.db.all<{ id: string; kinds: string }>("SELECT id,kinds FROM hooks WHERE isOn=1");
   for (const e of c.events) {
     for (const h of hooks) if ((JSON.parse(h.kinds) as string[]).includes(e.kind)) c.job("hook.send", `${h.id}:${e.id}`);
-    if (PHONE.has(e.kind) || (e.kind === "post_draft" && e.via !== "site")) c.job("push.send", String(e.id));
+    if (PHONE.has(e.kind) || (e.kind === "post_draft" && (e.via !== "site" || !c.who.canApprove))) c.job("push.send", String(e.id));
   }
 }
 

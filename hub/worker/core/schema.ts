@@ -52,12 +52,16 @@ CREATE TABLE targets (id TEXT PRIMARY KEY, postId TEXT NOT NULL, accountId TEXT 
 CREATE UNIQUE INDEX targets_one ON targets (postId, accountId);
 CREATE INDEX targets_account ON targets (accountId);
 
+/* post: one account's own words and settings for a video, kept before there is a post */
+CREATE TABLE videoWords (videoId TEXT NOT NULL, accountId TEXT NOT NULL, words TEXT, options TEXT, by TEXT NOT NULL, via TEXT NOT NULL, label TEXT, at INTEGER NOT NULL, PRIMARY KEY (videoId, accountId)) WITHOUT ROWID;
+
 CREATE TABLE published (id TEXT PRIMARY KEY, accountId TEXT NOT NULL, videoId TEXT, versionId TEXT, targetId TEXT, source TEXT NOT NULL, externalId TEXT, link TEXT, kind TEXT NOT NULL, title TEXT NOT NULL,
   caption TEXT, thumb TEXT, seconds REAL, at INTEGER NOT NULL, views INTEGER, likes INTEGER, comments INTEGER, shares INTEGER, saves INTEGER, reach INTEGER, follows INTEGER, avgPct REAL, avgSeconds REAL,
   minutes REAL, impressions INTEGER, clickRate REAL, skipRate REAL, v1 INTEGER, v3 INTEGER, v7 INTEGER, v28 INTEGER, numbersAt INTEGER, hitAt INTEGER, goneAt INTEGER, by TEXT);
 CREATE UNIQUE INDEX published_ext ON published (accountId, externalId);
 CREATE INDEX published_at ON published (at);
 CREATE INDEX published_video ON published (videoId);
+CREATE INDEX published_target ON published (targetId);
 CREATE TABLE snaps (publishedId TEXT NOT NULL, at INTEGER NOT NULL, views INTEGER, likes INTEGER, comments INTEGER, shares INTEGER, saves INTEGER, reach INTEGER, avgPct REAL, PRIMARY KEY (publishedId, at)) WITHOUT ROWID;
 CREATE TABLE days (accountId TEXT NOT NULL, day TEXT NOT NULL, followers INTEGER, views INTEGER, reach INTEGER, minutes REAL, PRIMARY KEY (accountId, day)) WITHOUT ROWID;
 CREATE TABLE details (publishedId TEXT NOT NULL, kind TEXT NOT NULL, at INTEGER NOT NULL, data TEXT NOT NULL, PRIMARY KEY (publishedId, kind)) WITHOUT ROWID;

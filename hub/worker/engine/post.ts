@@ -1,6 +1,7 @@
 /** Sends posts. Checks the recorded yes again before every step, and never sends anything twice. */
 import { postMissed, targetByHand, targetDone, targetFailed, targetsOf, yesStands } from "../core/posts";
 import { label } from "../core/videos";
+import { TOO_LATE } from "../../shared/post";
 import { sentText } from "../../shared/words";
 import type * as T from "../../shared/types";
 import type { TargetState } from "../../shared/lists";
@@ -8,9 +9,7 @@ import type { After, Engine, Handler, Job } from "./engine";
 import { Lost, Plain, type Going, type Next } from "./platform";
 import { adapterFor } from "./platforms";
 
-const MIN = 60_000, HOUR = 60 * MIN;
-/** Later than this and nobody is expecting it any more: it stops and asks. */
-export const TOO_LATE = 3 * HOUR;
+const MIN = 60_000;
 const WAITS = [30_000, 2 * MIN, 5 * MIN, 15 * MIN, 30 * MIN];
 /** Once one of these is set, something may already be live. Only looking is allowed, never sending. */
 const mayBeLive = (s: TargetState) => s === "sending" || s === "checking";
