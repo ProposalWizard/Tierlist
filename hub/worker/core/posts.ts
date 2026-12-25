@@ -11,6 +11,7 @@ import { clean, type Words } from "../../shared/words";
 import { niceWhen } from "../../shared/time";
 import { idFromLink } from "../../shared/link";
 import { approveVersion } from "./files";
+import { hashed } from "../lib/secret";
 import { action, HUB, newId, oops, query, z, zClock, zDay, zId, zMaybe, zMoment, zText, zUrl, zWords, type Ctx } from "./kit";
 import { findVideo, label, pushStage, setStage, zKind } from "./videos";
 import { postViews, videoCards } from "./views";
@@ -37,6 +38,8 @@ const tidy = (o: Record<string, unknown> | null) => (o ? Object.fromEntries(Obje
 export function printOf(p: T.Post, ts: T.Target[], cover: string | null): string {
   return JSON.stringify({ version: p.versionId, cover, at: p.at, again: p.repeatOk, to: ts.filter((t) => t.state !== "cancelled").map((t) => [t.accountId, tidy(clean(t.words) as Record<string, unknown>), tidy(t.options as Record<string, unknown> | null)]).sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1)) });
 }
+/** The same, short. A screen gets it with the post and gives it back with the yes (`seen`), so nobody says yes to something they weren't shown. */
+export const markOf = (print: string) => hashed(print).slice(0, 16);
 export const targetsOf = (c: Ctx, postId: string) => c.t.targets.where("postId=? ORDER BY rowid", postId);
 const printNow = (c: Ctx, p: T.Post) => printOf(p, targetsOf(c, p.id), c.t.videos.get(p.videoId)?.coverId ?? null);
 export function yesStands(c: Ctx, p: T.Post): boolean { return !!p.approvedBy && !!p.approvedAt && p.approvedPrint === printNow(c, p); }
@@ -188,8 +191,9 @@ function goAgain(c: Ctx, p: T.Post, ts: T.Target[], at: number): T.Post {
   for (const t of ts) freshStart(c, t); return post(c, q.id);
 }
 /** Checks everything, then records the yes. */
-function approve(c: Ctx, p: T.Post, a: { repeatOk?: boolean; said?: string; at?: number | null; day?: string; time?: string; now?: true }): T.Post {
+function approve(c: Ctx, p: T.Post, a: { seen?: string; repeatOk?: boolean; said?: string; at?: number | null; day?: string; time?: string; now?: true }): T.Post {
   notSent(c, p); if (p.state === "sending") throw oops("no", "This is already on its way.");
+  if (a.seen && a.seen !== markOf(printNow(c, p))) throw oops("clash", "This changed while you were looking at it. Read it again, then say yes.");
   if (c.who.via !== "site" && !a.said?.trim()) throw oops("bad", "Pass on the person's own words, so the yes is on record.");
   const at = notPast(c, whenOf(c, a)), bad = p.state === "failed" || p.state === "part";
   if (bad) { const ts = targetsOf(c, p.id).filter((t) => t.state === "failed"); if (at == null && c.now > (p.at ?? c.now) + TOO_LATE) throw oops("bad", "The time has gone by. Pick a new one."); if (ts.length) p = goAgain(c, p, ts, at ?? p.at ?? c.now); }
@@ -255,9 +259,7 @@ export const postRules = {
   "post.note": action(z.object({ id: zId, note: zMaybe(500) }).strict(), {}, (c, a) => { post(c, a.id); c.db.run("UPDATE posts SET note=? WHERE id=?", a.note, a.id); c.touch("posts"); return { ok: true }; }),
 
   /** The yes. Only a person who may approve, or a chat that person allowed to pass their yes on. A time given here is part of the same yes. */
-  "post.approve": action(z.object({ id: zId, repeatOk: z.boolean().optional(), said: z.string().max(500).optional(), /** The post's `mark` as it was on the screen. If anything changed since, the yes is refused. */ mark: z.string().max(20).optional(), ...zWhen }).strict(), { may: "approve" }, (c, a) => {
-    if (a.mark && a.mark !== view(c, a.id).mark) throw oops("clash", "This changed a moment ago. Look at it again, then say yes."); return view(c, approve(c, post(c, a.id), a).id);
-  }),
+  "post.approve": action(z.object({ id: zId, /** `print` of the post as it was shown. */ seen: z.string().max(40).optional(), repeatOk: z.boolean().optional(), said: z.string().max(500).optional(), ...zWhen }).strict(), { may: "approve" }, (c, a) => view(c, approve(c, post(c, a.id), a).id)),
   "post.cancel": action(z.object({ id: zId }).strict(), {}, (c, a) => {
     const p = post(c, a.id), ts = targetsOf(c, p.id), v = c.t.videos.get(p.videoId)!; if (p.state === "done") throw oops("no", "This has already gone out."); if (ts.some(busyNow)) throw oops("no", "This is going out right now, so it can't be stopped.");
     for (const t of ts) if (t.state !== "done" && t.state !== "cancelled") {

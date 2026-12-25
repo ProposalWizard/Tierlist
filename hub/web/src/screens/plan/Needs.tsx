@@ -62,7 +62,7 @@ function Approve({ p, onYes, onClose }: { p: PostView; onYes: () => void; onClos
   const live = p.targets.filter((t) => t.state !== "cancelled"), same = new Map<string, typeof live>(); for (const t of live) { const k = JSON.stringify(t.text); same.set(k, [...(same.get(k) ?? []), t]); }
   const warns = [...new Set([...p.problems, ...live.flatMap((t) => t.problems)].filter((x) => x.level === "warn").map((x) => x.text))];
   return (
-    <Dialog wide title={`${p.video.code} ${p.video.title}`} onClose={onClose} foot={<><ButtonLink href={`/video/${p.video.id}?tab=post`}>Change something</ButtonLink><Button go busy={act.busy} onClick={() => { setWhy(null); onYes(); void act.run({ id: p.id, mark: p.mark }); }}>Yes, post it</Button></>}>
+    <Dialog wide title={`${p.video.code} ${p.video.title}`} onClose={onClose} foot={<><ButtonLink href={`/video/${p.video.id}?tab=post`}>Change something</ButtonLink><Button go busy={act.busy} onClick={() => { setWhy(null); onYes(); void act.run({ id: p.id, seen: p.print }); }}>Yes, post it</Button></>}>
       {why && <Notice tone="bad">{why}</Notice>}
       <div className={css.yes}>
         <div className={css.reel}>{p.files.map((f) => (f.type.startsWith("video/") ? <video key={f.url} src={f.url} poster={p.video.poster ?? undefined} controls playsInline preload="metadata" /> : <img key={f.url} src={f.url} alt={`Picture of ${p.video.title}`} />))}</div>
