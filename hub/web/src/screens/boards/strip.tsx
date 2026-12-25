@@ -60,7 +60,8 @@ export function Strip({ phone, full, onFull, onFiles, onAsk, claude, claudeItems
   const deeds = useDeeds(desk), more = (first: MenuItem[] = []) => <Menu end items={[...first, ...deeds]} button={(p) => <Btn label="More" words={phone} icon={Ellipsis} {...p} />} />;
   const pens = <><Dabs lined none="Black or white" value={desk.pen.colour} onValue={(c) => { desk.pen = { ...desk.pen, colour: c }; desk.tell(); }} />{!phone && <i className={css.bar} />}<div className={css.dabs} role="radiogroup" aria-label="Thickness">{THICK.map(([n, s]) => <button type="button" key={s} role="radio" aria-checked={desk.pen.size === s} aria-label={n} title={n} onClick={() => { desk.pen = { ...desk.pen, size: s }; desk.tell(); }}><i className={css.thick} style={{ height: 1 + s * 0.65 }} /></button>)}</div></>;
   const says = tool === "box" ? (phone ? "Pull a box with your finger" : "Pull a box where you want it") : tool === "arrow" ? (desk.armed ? `Now ${phone ? "tap" : "click"} where it goes` : `${phone ? "Tap" : "Click"} where it starts, then where it goes`) : null;
-  const frame = { ref: box, "data-board-tools": true, onMouseDown: (e: React.MouseEvent) => e.preventDefault(), role: "toolbar", "aria-label": "Whiteboard tools" } as const, stop = () => { desk.setTool("pick"); desk.back(); };
+  // data-low: while these tools are at the bottom, messages show at the top of the window.
+  const frame = { ref: box, "data-board-tools": true, "data-low": true, onMouseDown: (e: React.MouseEvent) => e.preventDefault(), role: "toolbar", "aria-label": "Whiteboard tools" } as const, stop = () => { desk.setTool("pick"); desk.back(); };
 
   if (phone) {
     const view_: MenuItem[] = [{ label: "Bigger", icon: Plus, onPick: () => view.step(1) }, { label: "Smaller", icon: Minus, onPick: () => view.step(-1) }, !!onFull && { label: full ? "Leave full screen" : "Full screen", icon: full ? Minimize2 : Maximize2, onPick: onFull }];
