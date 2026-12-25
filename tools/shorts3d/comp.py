@@ -2,7 +2,7 @@
 import sys,os,json,glob,subprocess,numpy as np,cv2
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 HERE=os.path.dirname(os.path.abspath(__file__));REPO=os.path.abspath(HERE+'/../..');W=os.environ.get('SHORTS3D',REPO+'/.recordings/shorts3d');ep=sys.argv[1];E=json.load(open(f'{HERE}/episodes/{ep}.json'));WD=W+'/'+E['code'];FPS=E.get('fps',24);X,Y=1080,1920
-SH=json.load(open(WD+'/shots.json'));J=json.load(open(WD+'/words.json'));out=sys.argv[2] if len(sys.argv)>2 else f"{WD}/{E['code']} - {E['title'].replace('?','').replace(':','')} - v{E.get('v',1)}.mp4"
+SH=json.load(open(WD+'/shots.json'));J=json.load(open(WD+'/words.json'));out=sys.argv[2] if len(sys.argv)>2 else f"{WD}/023 - {E['title'].replace('?','').replace(':','')} - Short - v{E.get('v',1)} - 9x16.mp4"
 F=[]
 for i,(n,a,b) in enumerate(SH):
     d=glob.glob(f'{WD}/frames/??_{n}');assert d,('not drawn',n);k=round(b*FPS)-round(a*FPS);P=[f'{d[0]}/{q:04d}.jpg' for q in range(k)];miss=[p for p in P if not os.path.exists(p)];assert not miss,(n,len(miss),'pictures missing');F+=P
