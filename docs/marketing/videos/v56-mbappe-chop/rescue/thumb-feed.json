@@ -1,0 +1,293 @@
+{
+ "tab": "Mbappé chop rescue",
+ "video": "Why Defenders Always Fall For The Mbappé Chop (posted, 453 views)",
+ "slug": "v56-mbappe-chop-rescue",
+ "media": ".recordings/thumbs/v56-mbappe-chop-rescue/lab",
+ "note": "The chop happening and the man going down, from real match pictures. The broadcast pictures are soft when blown up.",
+ "titles": [
+  {
+   "text": "Why Defenders Always Fall For The Mbappé Chop",
+   "note": ""
+  },
+  {
+   "text": "Why Defenders Always Fall For The Mbappé Chop (It's Not What You Think)",
+   "note": "as posted"
+  }
+ ],
+ "niche": {
+  "pools": [
+   "skill_explain",
+   "mbappe"
+  ],
+  "per_pool": [
+   30,
+   15
+  ],
+  "n": 4,
+  "search": "raw/search.json",
+  "query": "mbappe chop",
+  "at": 3,
+  "rows": 10,
+  "sheets": {
+   "skill_explain": "Skill and dribbling explainers",
+   "mbappe": "Mbappé videos",
+   "fall": "Fall / ankle videos by total views"
+  },
+  "findings": [
+   "473 videos. Median views: skill explainers 311K, Mbappé videos 126K.",
+   "Explainers, top 30: a full body with the ball in most (about 25); words across the top common; arrows or circles about 12.",
+   "A calm portrait: rare in the explainer winners.",
+   "Every recent black-panel 'THE X / EXPLAINED' of ours got 2.0 to 2.9% (results.md)."
+  ],
+  "brief": [
+   "Show the act, not the man posing.",
+   "Leave the black panel.",
+   "One short line.",
+   "Real match pictures only."
+  ],
+  "date": "25 Dec",
+  "source": "free YouTube search, views and age only, no subscriber counts"
+ },
+ "top3": [
+  {
+   "id": "m22",
+   "reason": "The chop mid-step, sharp, with the fall in a box. Answers 'what happens next'. Weak: Mbappé's head is out of the frame; the box is soft."
+  },
+  {
+   "id": "m18",
+   "reason": "Sharpest: one real photo, both faces, four words. Weak: Konsa is crouching, not flat."
+  },
+  {
+   "id": "m23",
+   "reason": "The warning makes you want the next second. Weak: no fall in the picture, and no face."
+  }
+ ],
+ "thumbs": [
+  {
+   "id": "m00",
+   "idea": "R0 posted: What the brief says is live: calm press photo + THE MBAPPÉ CHOP EXPLAINED (453 views).",
+   "text": [
+    {
+     "t": "THE MBAPPÉ CHOP / EXPLAINED"
+    }
+   ]
+  },
+  {
+   "id": "m01",
+   "idea": "R1 real moment: The real two-man photo, full frame, no words.",
+   "text": [
+    {
+     "t": "no words"
+    }
+   ]
+  },
+  {
+   "id": "m02",
+   "idea": "R1 real moment: Real photo + circle on the man going down + SIT DOWN.",
+   "text": [
+    {
+     "t": "SIT DOWN."
+    }
+   ]
+  },
+  {
+   "id": "m03",
+   "idea": "R1 real moment: Real photo, the question the defender asks.",
+   "text": [
+    {
+     "t": "WHY DID HE FALL?"
+    }
+   ]
+  },
+  {
+   "id": "m04",
+   "idea": "R1 broadcast: The chop as TV saw it: defender on the floor, Mbappé gone with the ball, one circle.",
+   "text": [
+    {
+     "t": "no words"
+    }
+   ]
+  },
+  {
+   "id": "m05",
+   "idea": "R1 broadcast: Broadcast frame + ON THE FLOOR arrow.",
+   "text": [
+    {
+     "t": "ON THE FLOOR"
+    }
+   ]
+  },
+  {
+   "id": "m06",
+   "idea": "R2 copies: Copy NXT Raid 'stop it!' (40k): plain lower-case words over the moment.",
+   "text": [
+    {
+     "t": "stop it."
+    }
+   ]
+  },
+  {
+   "id": "m07",
+   "idea": "R2 copies: Copy Ziggio 'humiliate them.' (221k, 8x subs): grey picture, one white line on top.",
+   "text": [
+    {
+     "t": "every time."
+    }
+   ]
+  },
+  {
+   "id": "m08",
+   "idea": "R2 copies: Copy Football Forge 'Deadly Feint' (193k, 54x subs): two red words across the action.",
+   "text": [
+    {
+     "t": "THE CHOP"
+    }
+   ]
+  },
+  {
+   "id": "m09",
+   "idea": "R2 copies: Copy BEYOND THE NINETY 'WHY NOBODY COULD STOP HIM': white line, yellow end, underline.",
+   "text": [
+    {
+     "t": "WHY THEY ALL FALL"
+    }
+   ]
+  },
+  {
+   "id": "m10",
+   "idea": "R2 copies: Copy Andrew M Hoops (535k, 34x): yellow bar question, green arrow, circle.",
+   "text": [
+    {
+     "t": "CAN'T STOP IT?"
+    }
+   ]
+  },
+  {
+   "id": "m11",
+   "idea": "R2 copies: Copy Coach Frikki 'How To Break Ankles' (374k): yellow words, real action.",
+   "text": [
+    {
+     "t": "ANKLES GONE"
+    }
+   ]
+  },
+  {
+   "id": "m12",
+   "idea": "R2 copies: Copy Have Hope's 'Mbappe ADOPTED Konsa': scene, hand-written arrow note.",
+   "text": [
+    {
+     "t": "bye."
+    }
+   ]
+  },
+  {
+   "id": "m13",
+   "idea": "R3 before/after: Two frames: running together, then the defender is down.",
+   "text": [
+    {
+     "t": "1 SECOND LATER"
+    }
+   ]
+  },
+  {
+   "id": "m14",
+   "idea": "R3 before/after: The close contest, then the fall as an inset.",
+   "text": [
+    {
+     "t": "WATCH HIS FEET"
+    }
+   ]
+  },
+  {
+   "id": "m15",
+   "idea": "R3 layout: Black slab of words left, the real photo right (Cunha rhythm, action not portrait).",
+   "text": [
+    {
+     "t": "THEY ALL FALL"
+    }
+   ]
+  },
+  {
+   "id": "m16",
+   "idea": "R3 layout: Cunha copy with the broadcast fall in a slanted panel: the old style, new right side.",
+   "text": [
+    {
+     "t": "THE MBAPPÉ CHOP"
+    }
+   ]
+  },
+  {
+   "id": "m17",
+   "idea": "R3 freeze: Freeze-frame diagram: the ball's new path drawn, defender circled.",
+   "text": [
+    {
+     "t": "1 TOUCH"
+    }
+   ]
+  },
+  {
+   "id": "m18",
+   "idea": "R3 words: Real photo, a number.",
+   "text": [
+    {
+     "t": "0.5 SECONDS"
+    }
+   ]
+  },
+  {
+   "id": "m19",
+   "idea": "control: CONTROL: broadcast frame, no ring, no words.",
+   "text": [
+    {
+     "t": "no words"
+    }
+   ]
+  },
+  {
+   "id": "m20",
+   "idea": "control: CONTROL (test only, never a top pick: Harry, no 3D in thumbnails): our 3D fall.",
+   "text": [
+    {
+     "t": "no words"
+    }
+   ]
+  },
+  {
+   "id": "m21",
+   "idea": "R4 bigger: The floor moment cropped tight so the two men are big on a phone.",
+   "text": [
+    {
+     "t": "ON THE FLOOR"
+    }
+   ]
+  },
+  {
+   "id": "m22",
+   "idea": "R5 match frame: The chop happening (sharp match frame) with the man on the floor one second later in a box.",
+   "text": [
+    {
+     "t": "THEN THIS"
+    }
+   ]
+  },
+  {
+   "id": "m23",
+   "idea": "R5 match frame: The chop with the warning, no inset: makes you want the next second.",
+   "text": [
+    {
+     "t": "HE'S ABOUT TO FALL"
+    }
+   ]
+  },
+  {
+   "id": "m24",
+   "idea": "R5 match frame: The chop, the floor in a box, three words.",
+   "text": [
+    {
+     "t": "THEY ALL FALL"
+    }
+   ]
+  }
+ ],
+ "made_by": "_shared/thumb_rounds_1225.py"
+}

@@ -26,7 +26,6 @@ import { bootWorn } from "../wearables";
 import { humanBodyLook } from "../human3d/look";
 import { CX } from "../pitch";
 import { mssAny, mssFlags, mssKickBall } from "./mss/flags";
-import { ShotCam } from "./mss/shotCam";
 import { CelebCam } from "./mss/celebCam";
 import { FlightShape } from "./mss/flightShape";
 import { setMssHud } from "./mss/hud";
@@ -45,7 +44,7 @@ import { makeRealBall } from "../three3d/realBall";
 import { loadPeople3d, makePerson3d, dressPerson3d, relaxHands, setToonBuild, setPeople3dOutlineRes, type Person3D, type PersonLook } from "../people3d";
 import { people3dLook } from "../look3d";
 import { matchPlayerStyle, matchPlayersStyleLook } from "./toon/matchLook";
-import { HOME_MATCH_BUILD } from "./toon/shader";
+import { HOME_MATCH_BUILD, MATCH_LIGHT } from "./toon/shader";
 import { playerLookFor } from "../playerLook";
 import { TOON_PLAYER_HEADS, toonBodyFor, toonHeadFor, toonHairFor, toonSkinFor, toonYou, type ToonHead } from "./toon/bodies";
 import { addClips, clipInfo, ClipPlayer, loadAnims3d } from "../three3d/footballAnims";
@@ -66,13 +65,14 @@ import { bcPose } from "./broadcastCam";
 import { SIZE3D } from "./size3d";
 import { worldPack, onTexturePack } from "./texturePack";
 import { SMALL_MEN } from "./smallMen";
-import { camZoom, setCamZoom, camHeightTest, zoomCamera, lerpCamera } from "./camZoom";
-/** Open play: the default 3D framing sits this much closer than the whole scenario (zoom 0 vs 1). */
-/** Open play's default = the 2D's own frame of the same chance, exactly (Harry, 12 Oct 2026: a 0.85 zoom-in cut the taker off on tight angles and cutbacks). */
-const OPEN_DEFAULT_K = 1;
-import { solveMatch2D, groundUnder, visibleQuad, leanFor, MATCH2D, matchScale, usesSetPieceCam, solveSetPieceCam, setPieceKeep, usesCornerCam, solveCornerCam, SET_PIECE_CAM, CORNER_CAM, keepDragRoom, usesKindCam, solveKindCam, wideFromSide, ORBIT, clampOrbit, limitOrbit, orbitMaxFor, orbitCamera, centreShare, frameTurned, solveTurnFit, easeFit, type TurnFit, showsGoal, grabsBall, BALL_GRAB, overheadClipAlong, overStand, TILT, clampTilt, tiltCamera, type Match2DCamera } from "./match2dCam";
-import { shotTarget, stanceFor, approachSFor, runClipTime, runBlend } from "./setPiece3d";
+import { camZoom, setCamZoom, camHeightTest, zoomCamera, lerpCamera, freshCamera } from "./camZoom";
+import { GameDirector, STADIUM_GROUND, groundSpot, camFromSpec, pickMan, edgeMark, grassToward, passMen, type CamGround, type PickMan } from "./gameCam";
+import { solveMatch2D, groundUnder, leanFor, MATCH2D, matchScale, SET_PIECE_CAM, keepDragRoom, wideFromSide, ORBIT, clampOrbit, limitOrbit, orbitMaxFor, orbitCamera, centreShare, frameTurned, solveTurnFit, easeFit, type TurnFit, showsGoal, grabsBall, BALL_GRAB, overheadClipAlong, overStand, TILT, clampTilt, tiltCamera, type Match2DCamera } from "./match2dCam";
+import { shotTarget, stanceFor, clearStance, approachSFor, runClipTime, runBlend } from "./setPiece3d";
 import { hasRunup } from "../penaltyRunup";
+
+/** The small arrows for team-mates off the screen: at most this many, and only for men within this many metres. */
+const EDGE_MAX = 3, EDGE_FAR = 34;
 
 export interface EngineView {
   /** Every frame the 2D picture draws (EngineFrameObserver.onFrame). */
@@ -212,7 +212,7 @@ type Body = {
 /** The keeper's height against his team-mates (Harry, 13 Oct 2026: "a little bit taller"): 1.07 = about 13 cm on 1.8 m. */
 const KEEPER_TALL = 1.07;
 
-export async function createEngineView(container: HTMLElement, o: { def: StyleDef; tier?: Quality3d; tod?: TimeOfDay; faces?: boolean; tilt?: number; canvas2d?: HTMLCanvasElement; onContextLost?: () => void; onContextRestored?: () => void }): Promise<EngineView> {
+export async function createEngineView(container: HTMLElement, o: { def: StyleDef; tier?: Quality3d; tod?: TimeOfDay; faces?: boolean; tilt?: number; canvas2d?: HTMLCanvasElement; /** The game camera without a 2D canvas to play on (stills, measuring). */ gameCam?: boolean; /** What is round the pitch, for the camera (gameCam.ts CamGround): the stadium unless a park or a fenced court hands in its own. */ ground?: CamGround; onContextLost?: () => void; onContextRestored?: () => void }): Promise<EngineView> {
   const faces = !!o.faces;
   const tier = o.tier ?? quality3dTier();
   const prof = TIER_PROFILES[tier];
@@ -428,11 +428,9 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.74, 48), ringMat);
   ring.rotation.x = -Math.PI / 2; ring.renderOrder = 4; root.add(ring);
   const crossMat = new THREE.MeshBasicMaterial({ color: "#fad64a", transparent: true, opacity: 0.95, depthWrite: false });
+  // where a ball in the air comes down: a slim ring with a dot in it (a flat X was drawn for a camera looking straight down; from behind it read as a scribble)
   const cross = new THREE.Group();
-  for (const r of [Math.PI / 4, -Math.PI / 4]) {
-    const bar = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.16), crossMat);
-    bar.rotation.set(-Math.PI / 2, 0, r); cross.add(bar);
-  }
+  for (const g of [new THREE.RingGeometry(0.4, 0.49, 40), new THREE.CircleGeometry(0.1, 20)]) { const m = new THREE.Mesh(g, crossMat); m.rotation.x = -Math.PI / 2; m.renderOrder = 4; cross.add(m); }
   cross.position.y = 0.02; cross.renderOrder = 4; root.add(cross);
 
   // ── the Golden Run-up's gold trail (EngineFrame.goldTrail, lib/star/goldenTrail.ts):
@@ -450,7 +448,6 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const goldSparks: any[] = [];
   // Mini Soccer Star effects (./mss): built only when a test page turns a switch on; never in the live game
   let mss: MssFx | null = null;
-  const mssShot = new ShotCam();
   const mssCeleb = new CelebCam();
   const mssFlight = new FlightShape();
   const mssHead = new THREE.Vector3();
@@ -632,9 +629,31 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   // ...and built like him: a bigger head and broader at this small size (a man is ~6% of the screen; HOME_MATCH_BUILD)
   const homeLook = homeMen ? HOME_MATCH_BUILD.look : undefined;
   if (o.def.real) void import("./real/ball").then(({ setHBallLightRing }) => setHBallLightRing(!homeMen)).catch(() => {});
+  // The stadium's own light on every match man (toon/shader.ts MATCH_LIGHT; Harry, 25 Dec 2026: "why are the players
+  // so BRIGHT"): one set of numbers shared by all the men, changed with the time of day and turned with the camera.
+  const matchU = {
+    uHomeSky: { value: new THREE.Vector3() }, uHomeGnd: { value: new THREE.Vector3() }, uHomeSunC: { value: new THREE.Vector3() },
+    uHomeSun: { value: new THREE.Vector3(-0.5, 0.75, 0.45).normalize() }, uHomeK: { value: new THREE.Vector4(1, 0.4, 0.35, 0) },
+  };
+  let litTod: TimeOfDay | null = null;
+  const matchSunW = new THREE.Vector3();
+  const lightMatchMen = (tod: TimeOfDay) => {
+    if (tod !== litTod) {
+      litTod = tod;
+      const l = MATCH_LIGHT[tod];
+      matchU.uHomeSky.value.set(l.sky[0], l.sky[1], l.sky[2]); matchU.uHomeGnd.value.set(l.ground[0], l.ground[1], l.ground[2]);
+      matchU.uHomeSunC.value.set(l.sun[0], l.sun[1], l.sun[2]); matchU.uHomeK.value.set(1, l.sunInShade, l.side, 0);
+    }
+    // from the sun's own side of the picture, but never from behind the men: the side you see is the lit one
+    const sd = TODS[tod].sunDir;
+    matchSunW.set(sd[0], sd[1], sd[2]).normalize().transformDirection(camera.matrixWorldInverse);
+    const side = Math.abs(matchSunW.x) < 0.35 ? (matchSunW.x < 0 ? -0.35 : 0.35) : matchSunW.x;
+    matchU.uHomeSun.value.set(side, Math.max(0.6, matchSunW.y), Math.max(0.42, matchSunW.z)).normalize();
+  };
   const homeLight = (p: Person3D) => {
     const pu = p.u as any, hu = pu.uHome?.value;
     if (hu) hu.x = homeMen ? 1 : 0;
+    if (hu && homeMen) Object.assign(pu, matchU);
     // a small man reads cleanly (smallMen.ts): flat cel, a softer skin/hair picture, no kit weave at 35 px
     if (pu.uSmall?.value) pu.uSmall.value.set(homeMen && SMALL_MEN.flatCel ? 1 : 0, homeMen ? SMALL_MEN.mapBias : 0, 0, 0);
     if (pu.uCloth?.value && homeMen && !SMALL_MEN.kitNoise) { pu.uCloth.value.x = 0; pu.uCloth.value.y = 0; }
@@ -1415,16 +1434,19 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const figNow = (): number => SIZE3D.man;
   const keeperFig = (): number => SIZE3D.keeper;
   /**
-   * THE 2D'S OWN FRAME (3D camera: New since 12 Oct 2026, lib/star/style3d/match2dCam.ts).
-   * Harry: "the framing is not exactly the same on 3d and 2d … on 2d it might be able
-   * to be a shot but on 3d it seems like a build up". The 3D shows the patch of grass
-   * the 2D shows on the phone (its view box, turned and tilted), 50–60° down, never
-   * turned off the 2D's facing; it moves exactly when the 2D's box moves. The angle
-   * and lens are picked once a chance (no flicker on a glide). The near clip sits just
-   * inside the nearest framed spot, so a stand between the camera and the pitch is
-   * never drawn (Harry's corner still: the roof over two thirds of the screen).
+   * THE GAME CAMERA (gameCam.ts, Harry, 25 Dec 2026): behind and above the ball, looking the way you attack. One
+   * director carries it from the build-up through the aim and the flight to the net. The 2D's own patch of grass
+   * (match2dCam.ts) is the far end of the zoom, and the camera of a view nobody plays on (Sim90View3D: no 2D canvas).
    */
-  const m2 = { key: "", pick: null as { elevDeg: number; fov: number } | null, sp: null as Match2DCamera | null, spKey: "", cornerA: null as Match2DCamera | null, aimBall: null as { x: number; y: number } | null, cornerStart: "" as "" | "B" | "C", cornerT0: -1, spWide: null as Match2DCamera | null, celebT0: -1 };
+  const gameCam = !!o.canvas2d || o.gameCam === true;
+  const director = new GameDirector();
+  /** What is round the pitch, for the camera only (gameCam.ts CamGround): the stadium unless the place hands in its own. */
+  const ground = o.ground ?? STADIUM_GROUND, spotOf = groundSpot(ground);
+  /** This frame starts a new chance after a break (the result, the feed): the picture cuts to it. */
+  let camCut = false;
+  /** The camera this frame was drawn with. */
+  let camNow: Match2DCamera | null = null;
+  const m2 = { key: "", pick: null as { elevDeg: number; fov: number } | null, aimBall: null as { x: number; y: number } | null };
   /** The camera swipe (match2dCam.ts ORBIT): degrees turned round the ball now, where it is heading, a finger on it. */
   /** The turned camera's framing, eased frame to frame (match2dCam.ts solveTurnFit / easeFit). */
   const turn = { fit: null as TurnFit | null, want: null as TurnFit | null, key: "", at: 0 };
@@ -1437,6 +1459,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   // tilt it, and it eases back each chance. A double tap on open grass puts it back to the default.
   // Kept per device (a player preference, not a game setting).
   const LOCK_KEY = "star-cam3d-lock";
+  freshCamera();
   const camLock = (() => { try { const v = JSON.parse(localStorage.getItem(LOCK_KEY) || "null"); return v && v.on ? { on: true, deg: clampOrbit(+v.deg || 0), tilt: clampTilt(+v.tilt || 0) } : { on: false, deg: 0, tilt: 0 }; } catch { return { on: false, deg: 0, tilt: 0 }; } })();
   const saveLock = () => { try { localStorage.setItem(LOCK_KEY, JSON.stringify(camLock)); } catch { /* private mode */ } };
   if (camLock.on) { orbit.target = orbit.deg = camLock.deg; orbit.tiltTarget = orbit.tilt = camLock.tilt; }
@@ -1461,95 +1484,50 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       for (const m of Array.isArray(raw) ? raw : raw ? [raw] : []) { m.clippingPlanes = [(m as { userData?: { overhead?: boolean } }).userData?.overhead ? arenaClip : seatClip]; m.clipping = true; m.needsUpdate = true; }
     });
   }
-  const placeMatch2D = (f: EngineFrame) => {
-    const { viewport: vp, facing, tilt, W, H } = f.cam;
-    if (!(W > 0 && H > 0)) return;
-    const corner = usesCornerCam(f.kind) && !!f.ball;
-    // a cutback (side-on) and a tight angle (behind the taker): 3D-only cameras (match2dCam.ts KIND_CAM)
-    const kindCam = usesKindCam(f.kind) && !!f.ball;
-    const sp = (usesSetPieceCam(f.kind) || corner || kindCam) && !!f.ball;
-    const key = `${f.kind}|${facing}|${tilt ? tilt.deg : 0}|${Math.round(W)}|${Math.round(H)}`;
-    // a new set piece: a new ball spot while aiming (a shootout's next kick from the same spot keeps its camera)
-    // A lead-in replaying (test pages only: CanvasMatch's `leadIn`): the 2D frame follows the passes
-    // and then is fixed on the chance's own frame (lib/star/leadIn.ts). A camera of the 3D's own (a
-    // tight angle's) is worked out from where the CHANCE has everyone, so it is the camera the chance
-    // keeps, and the follow glides onto it as the 2D's does. Absent (the real game): nothing changes.
-    const lead = f.leadIn ?? null;
-    const spBall = lead ? lead.ball : f.ball;
-    const spKey = sp && spBall && f.phase === "aim" ? `${key}|${spBall.x.toFixed(1)},${spBall.y.toFixed(1)}` : m2.spKey;
-    const fr2 = { viewport: vp, facing, tilt, W, H };
-    // a penalty / free kick: the closer set-piece camera (match2dCam.ts SET_PIECE_CAM), worked out
-    // once when the chance starts and held (the taker walks in inside it); every other kind: the 2D's own frame
-    if (sp && f.ball && spBall && (spKey !== m2.spKey || !m2.sp)) {
-      m2.spKey = spKey;
-      const kp = lead ? lead.keeper : f.keeper ? { x: f.keeper.x, y: f.keeper.y } : null;
-      const spFigs = lead ? f.figures.map((g) => (lead.at[g.sid] ? { ...g, x: lead.at[g.sid].x, y: lead.at[g.sid].y } : g)) : f.figures;
-      // a corner: its own closer camera (match2dCam.ts CORNER_CAM), camera only
-      // the glide: start on B or C (seeded per corner), and keep the box framing (A) for after the kick
-      const glide = CORNER_CAM.pick === "glide";
-      m2.cornerStart = corner && glide ? CORNER_CAM.starts[hashOf(spKey) % CORNER_CAM.starts.length] : "";
-      m2.cornerA = corner && glide ? solveCornerCam(fr2, { x: spBall.x, y: spBall.y }, spFigs, kp, mScale, "A") : null;
-      m2.cornerT0 = -1;
-      m2.sp = corner
-        ? solveCornerCam(fr2, { x: spBall.x, y: spBall.y }, spFigs, kp, mScale, m2.cornerStart || undefined)
-        : kindCam
-        ? solveKindCam(f.kind, fr2, { x: spBall.x, y: spBall.y }, spFigs, kp, mScale)
-        : solveSetPieceCam(fr2, setPieceKeep({ x: spBall.x, y: spBall.y }, spFigs, kp, mScale), { x: spBall.x, y: spBall.y }, mScale, SET_PIECE_CAM, f.kind === "penalty" ? SET_PIECE_CAM.penaltyShare : SET_PIECE_CAM.targetShare);
-      // the zoom's far end for a turned camera: the whole scenario, seen from the same side
-      m2.spWide = kindCam && m2.sp ? wideFromSide(fr2, m2.sp) : null;
-    }
-    if (!sp) { m2.sp = null; m2.spKey = ""; m2.spWide = null; }
-    // the whole scenario the 2D draws (its own frame): zoomed all the way out
-    const wide = key === m2.key && m2.pick ? solveMatch2D(fr2, MATCH2D, m2.pick) : solveMatch2D(fr2, MATCH2D);
-    // the angle and lens are held through a chance; sizes are absolute (SIZE3D), never from c
-    if (key !== m2.key) { if (tv.init) gov.hush(performance.now()); m2.key = key; m2.pick = { elevDeg: wide.elevDeg, fov: wide.fov }; }
-    // ZOOM (camZoom.ts; pinch, the Settings slider, the mouse wheel): 0 = the default framing (a set
-    // piece's own camera, else the 2D's frame a little closer), 1 = the whole scenario, -1 = closest.
-    // It only moves the camera; it keeps between chances.
+  const placeCamera = (f: EngineFrame) => {
+    const { viewport: vp, facing, tilt, W: W2, H: H2 } = f.cam;
+    if (!(W2 > 0 && H2 > 0)) return;
+    // the 3D picture's own box: on a wide screen it is wider than the 2D canvas under it
+    const W = size.w > 1 ? size.w : W2, H = size.h > 1 ? size.h : H2;
+    const fr2 = { viewport: vp, facing, tilt, W: W2, H: H2 };
+    const key = `${f.kind}|${facing}|${tilt ? tilt.deg : 0}|${Math.round(W2)}|${Math.round(H2)}`;
+    // a full-power drag is a length on the glass that follows from the 2D canvas's own width, whatever the picture's
+    const dragPx = SET_PIECE_CAM.dragRoomW * W2, S = W === W2 ? SET_PIECE_CAM : { ...SET_PIECE_CAM, dragRoomW: dragPx / W };
     const zoom = camZoom();
-    const openDef: Match2DCamera = { ...wide, D: wide.D * OPEN_DEFAULT_K, minDepth: wide.minDepth * OPEN_DEFAULT_K };
-    let def: Match2DCamera = sp && m2.sp ? (lead ? lerpCamera(openDef, m2.sp, lead.lock) : m2.sp) : openDef;
-    // the corner glide: from the kick, ease to the box framing (A) in CORNER_CAM.glideS, following where the ball will land
-    if (corner && m2.sp && m2.cornerA) {
-      const struck = f.phase !== "aim" && f.phase !== "runup" && f.phase !== "contact";
-      if (struck && m2.cornerT0 < 0) m2.cornerT0 = f.t;
-      if (!struck) m2.cornerT0 = -1;
-      if (m2.cornerT0 >= 0) {
-        const u = Math.min(1, (f.t - m2.cornerT0) / CORNER_CAM.glideS);
-        const e = u * u * (3 - 2 * u); // smooth step: eased in and out
-        const land = f.landing ?? (f.ball ? { x: f.ball.x, y: f.ball.y } : null);
-        const A = land ? { ...m2.cornerA, tx: m2.cornerA.tx + (land.x - CX - m2.cornerA.tx) * CORNER_CAM.followLanding * 0.5, tz: m2.cornerA.tz + (land.y - m2.cornerA.tz) * CORNER_CAM.followLanding * 0.5 } : m2.cornerA;
-        def = lerpCamera(m2.sp, A, e);
-      }
+    let def: Match2DCamera | null = null;
+    if (gameCam) {
+      // while the build-up plays, the chance's own camera is worked out from where the CHANCE has everybody
+      const lead = f.leadIn ?? null;
+      const spots = (at: Record<string, { x: number; y: number }> | null) => f.figures.map((g) => ({ sid: g.sid, team: g.team, x: at?.[g.sid]?.x ?? g.x, y: at?.[g.sid]?.y ?? g.y }));
+      const spec = director.update({
+        t: f.t, phase: f.phase, kind: f.kind, W, H, dragPx,
+        ground, ball: f.ball, grabAt: f.grabAt, men: spots(null), keeper: f.keeper ? { x: f.keeper.x, y: f.keeper.y } : null,
+        foot: f.figures.find((g) => g.sid === "you")?.kickFoot ?? 1,
+        lead: lead ? { lock: lead.lock, ball: lead.ball, men: spots(lead.at), keeper: lead.keeper } : null,
+        finger: touch.id !== -1 || pinch.on, goal: f.goalSide, cut: camCut,
+      });
+      if (spec) def = camFromSpec(spec, W, H);
     }
-    // after your goal (lib/star/celebration.ts): the camera eases onto you and follows your run to the
-    // corner and your celebration, a little closer (it only moves; sizes stay absolute)
-    {
-      const you = f.celebrating ? f.figures.find((g) => g.sid === "you") : undefined;
-      if (you) {
-        if (m2.celebT0 < 0) m2.celebT0 = f.t;
-        const u = Math.min(1, (f.t - m2.celebT0) / 0.9), e = u * u * (3 - 2 * u);
-        def = { ...def, tx: def.tx + (you.x - CX - def.tx) * e, tz: def.tz + (you.y - def.tz) * e, D: def.D * (1 - 0.25 * e), minDepth: def.minDepth * (1 - 0.25 * e) };
-      } else m2.celebT0 = -1;
+    // the whole scenario the 2D draws (match2dCam.ts): the far end of the zoom, seen from the camera's own side; the only camera of a replay
+    if (!def) {
+      def = solveMatch2D(fr2, MATCH2D, key === m2.key && m2.pick ? m2.pick : undefined);
+      if (key !== m2.key) m2.pick = { elevDeg: def.elevDeg, fov: def.fov };
     }
-    // room to drag back (match2dCam.ts keepDragRoom): while aiming, the ball's spot stays a full-power
-    // drag above the screen's bottom in every framing (default, pinched, a corner's start view); the
-    // spot is held through the kick so the camera never jumps when the ball is struck
-    // (a lead-in: the chance's ball, where the drag will start)
-    if (f.ball && (f.phase === "aim" || f.phase === "runup" || f.phase === "contact")) m2.aimBall = lead ? { ...lead.ball } : { x: f.ball.x, y: f.ball.y };
-    const farEnd = kindCam && m2.spWide ? (lead ? lerpCamera(wide, m2.spWide, lead.lock) : m2.spWide) : wide;
-    const cz = zoomCamera(def, farEnd, zoom);
+    if (key !== m2.key) { if (tv.init) gov.hush(performance.now()); m2.key = key; }
+    // room to drag back (match2dCam.ts keepDragRoom): the ball's spot while you aim, held through the kick
+    if (f.ball && (f.phase === "aim" || f.phase === "runup" || f.phase === "contact")) m2.aimBall = f.leadIn ? { ...f.leadIn.ball } : f.grabAt ? { ...f.grabAt } : { x: f.ball.x, y: f.ball.y };
+    // ZOOM (camZoom.ts; pinch, the Settings slider, the mouse wheel): 0 = the game camera, 1 = the whole
+    // scenario, -1 = closest. It only moves the camera; it keeps between chances.
+    const far = gameCam && zoom > 0 ? wideFromSide(fr2, { ax: def.ax, az: def.az, elevDeg: MATCH2D.prefElev, fov: 32 }, MATCH2D, { W, H }) : def;
+    const cz = zoom > 0 ? lerpCamera(def, far, zoom) : zoomCamera(def, far, zoom);
     const elevDeg = cz.elevDeg + camHeightTest(); // the camera-height test slider (0 in the game)
     const c0 = { ...cz, elevDeg, elev: (elevDeg * Math.PI) / 180 };
-    // open play at the default zoom IS the 2D frame (it already leaves the 2D's drag room): untouched
-    const kept = m2.aimBall && (sp || zoom !== 0) ? keepDragRoom(c0, m2.aimBall, W, H) : c0;
-    // a lead-in: the drag room comes in as the camera fixes (none while it follows the passes)
-    const cKept = lead && kept !== c0 ? lerpCamera(c0, kept, lead.lock) : kept;
+    const cKept = m2.aimBall && zoom !== 0 && !f.leadIn ? keepDragRoom(c0, m2.aimBall, W, H, S) : c0;
     let turnDt = 0;
     // THE CAMERA SWIPE (match2dCam.ts ORBIT): turned round the ball while the chance lasts; a new chance,
     // or the end of this one, eases it back to 0
     {
-      const live = f.phase === "aim" || f.phase === "runup" || f.phase === "contact" || f.phase === "flight";
+      const live = f.phase === "aim" || f.phase === "runup" || f.phase === "contact" || (f.phase === "flight" && !gameCam);
       const bk = f.ball && f.phase === "aim" ? `${key}|${f.ball.x.toFixed(1)},${f.ball.y.toFixed(1)}` : orbit.ballKey;
       orbit.kind = f.kind; // the swipe's limit (match2dCam.ts limitOrbit: a corner stops softly at ±60°)
       if (!live || bk !== orbit.ballKey) { orbit.target = camLock.on ? limitOrbit(camLock.deg, f.kind) : 0; orbit.tiltTarget = camLock.on ? camLock.tilt : 0; if (!touch.orbit) orbit.drag = false; if (!touch.tilt) orbit.tiltDrag = false; }
@@ -1570,10 +1548,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     }
     const pivot = m2.aimBall ?? (f.ball ? { x: f.ball.x, y: f.ball.y } : null);
     const cTurned = pivot && orbit.deg ? orbitCamera(cKept, pivot, orbit.deg) : cKept;
-    // turned: an automatic extra tilt down (ORBIT.autoTilt x the centring), so the near stand fills less of the screen
-    if (mssFlags().yawOnly) { orbit.tiltTarget = 0; orbit.tilt = 0; } // Mini Soccer Star: turn left and right only
-    const tiltAll = orbit.tilt + ORBIT.autoTilt * orbit.centre;
-    const cTilted = pivot && tiltAll ? tiltCamera(cTurned, pivot, tiltAll, W, H) : cTurned;
+    const cTilted = pivot && orbit.tilt ? tiltCamera(cTurned, pivot, orbit.tilt, W, H) : cTurned;
     // turned or tilted: framed round our player (match2dCam.ts frameTurned): the ball near the middle with its
     // drag room, the whole goal mouth when the chance's own camera shows it, mostly pitch on the screen, inside
     // the stadium. Only ever further back or higher (never in, never a size change), smoothly with the turn.
@@ -1584,13 +1559,13 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       // worked out at most every TURN_SOLVE_S (a few ms each on a phone); the glide covers the frames between
       const same = !!turn.fit && turn.key === orbit.ballKey;
       if (!same || !turn.want || f.t - turn.at >= TURN_SOLVE_S || f.t < turn.at) {
-        turn.want = solveTurnFit(cTilted, pivot, W, H, showsGoal(cKept, W, H));
+        turn.want = solveTurnFit(cTilted, pivot, W, H, showsGoal(cKept, W, H), undefined, S, spotOf);
         turn.at = f.t;
       }
       const want = turn.want;
       turn.fit = same && turn.fit ? easeFit(turn.fit, want, turnDt) : want;
       turn.key = orbit.ballKey;
-      c = frameTurned(cTilted, pivot, orbit.centre, W, H, true, turn.fit);
+      c = frameTurned(cTilted, pivot, orbit.centre, W, H, true, turn.fit, spotOf);
     } else { turn.fit = null; turn.want = null; }
     const pose = bcPose(c);
     camera.position.set(pose.pos[0], pose.pos[1], pose.pos[2]);
@@ -1598,31 +1573,19 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     camera.lookAt(pose.look[0], 0, pose.look[2]);
     camera.fov = c.fov;
     camera.aspect = W / H;
-    camera.near = (sp && !corner && zoom < 0.5) || orbit.deg || orbit.tilt ? Math.max(0.3, c.minDepth * 0.3) : Math.max(0.1, c.minDepth * 0.8); // a corner: nothing nearer than the framed men (the taker under the camera in A)
+    camera.near = Math.max(0.4, Math.min(8, c.minDepth * 0.3));
     camera.far = c.D + 500;
     camera.updateProjectionMatrix();
     down3.set(c.ax, 0, c.az);
+    camNow = c;
     lean = mScale.lean ? leanFor(c.elevDeg) : 0;
     tv.init = true;
-    // the stadium nearer the camera than the 2D view's bottom edge (1.5 m spare) is not drawn
+    // the stadium nearer the camera than the screen's bottom edge (1.5 m spare) is not drawn
     {
-      const q = visibleQuad(fr2);
-      let far = -Infinity;
-      for (const p of q) far = Math.max(far, (p.x - CX) * c.ax + p.y * c.az);
-      // … and never past the pitch's own edge on that side (the stand's front, its roof and truss
-      // otherwise hang over the touchline the 2D shows: a corner's taker sat under the truss)
-      const edge = Math.abs(c.ax) > 0.5 ? CX : 105;
+      let near = -Infinity;
+      for (const nx of [-1, 0, 1]) { const g = groundUnder(c, W, H, nx, -1); if (g) near = Math.max(near, (g.x - CX) * c.ax + g.y * c.az); }
       arenaClip.normal.set(-c.ax, 0, -c.az);
-      arenaClip.constant = Math.min(far + 1.5, edge + 0.3);
-      // turned or tilted round our player: the 2D's box no longer says what is on the screen. Keep all
-      // the ground the 3D screen shows (to its bottom corners); only what stands nearer the camera than
-      // that (a roof in front of the lens) is not drawn (13 Oct 2026: a 90° turn showed a black band)
-      if (orbit.deg || orbit.tilt) {
-        let near = -Infinity;
-        for (const nx of [-1, 0, 1]) { const g = groundUnder(c, W, H, nx, -1); if (g) near = Math.max(near, (g.x - CX) * c.ax + g.y * c.az); }
-        // blended in with the centring (orbit.centre), so the cut never jumps the moment a turn starts
-        if (near > -Infinity) arenaClip.constant += (near + 1.5 - arenaClip.constant) * Math.min(1, orbit.centre);
-      }
+      arenaClip.constant = near > -Infinity ? near + 1.5 : 1e6;
       // a turned camera standing over a stand (keepInBowl): its seats stay, like a reverse-angle
       // broadcast shot; only the roof, truss and lamps nearer than the screen's bottom are not drawn
       seatClip.copy(arenaClip);
@@ -1632,17 +1595,14 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         const cap = Math.min(arenaClip.constant, overheadClipAlong(c, pivot, orbit.centre));
         arenaClip.constant += (cap - arenaClip.constant) * Math.min(1, orbit.centre);
       }
-      const over = !!(orbit.deg || orbit.tilt) && overStand(c);
+      const over = overStand(c, spotOf);
       if (over) seatClip.constant = 1e6;
       // ...and its crowd, which faces the pitch, is seen from behind: drawn both sides while it is
       const crowd = scene.getObjectByName("h-crowd") as { material?: { side: number } } | undefined;
       if (crowd?.material) crowd.material.side = over ? THREE.DoubleSide : THREE.FrontSide;
     }
-    (window as unknown as { __tvSolve?: unknown }).__tvSolve = { D: c.D, elevDeg: c.elevDeg, fov: c.fov, extra: c.extra, near: camera.near, facing, fig: SIZE3D.man, man: c.man };
+    (window as unknown as { __tvSolve?: unknown }).__tvSolve = { D: c.D, elevDeg: c.elevDeg, fov: c.fov, extra: c.extra, near: camera.near, facing, fig: SIZE3D.man, man: c.man, cam: { tx: c.tx, tz: c.tz, ax: c.ax, az: c.az, elev: c.elev, D: c.D, fov: c.fov }, W, H };
   };
-  // ONE camera (Harry, 12 Oct 2026: no New | Old for decided things): the 2D's own frame, with the
-  // closer set-piece camera for penalties and free kicks. The old cameras are in the repo's history.
-  const placeCamera = (f: EngineFrame) => placeMatch2D(f);
 
   // ── touch: the 3D picture's grass → the 2D canvas's pixel for the same spot ──
   // The 2D canvas (invisible, underneath) is the game: every touch is handed to
@@ -1697,21 +1657,18 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const f = lastFrame;
     if (!f?.orders?.pickable.length) return null;
     const r = container.getBoundingClientRect();
-    const toPx = (v: any) => ({ x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height });
-    let best: { x: number; y: number } | null = null, bd = PICK_PX;
+    const men: PickMan[] = [];
     for (const sid of f.orders.pickable) {
-      const fig = f.figures.find((g) => g.sid === sid);
       const b = bodies.get(sid);
-      if (!fig || !b || !b.p.root.visible) continue;
+      if (!b || !b.p.root.visible || !f.figures.some((g) => g.sid === sid)) continue;
       const pos = b.p.root.position, h = 1.75 * (b.p.root.scale.y || 1);
-      const a = toPx(tmpV.set(pos.x, 0, pos.z).project(camera)), c = toPx(tmpV.set(pos.x, h, pos.z).project(camera));
-      // distance from the press to the line feet → head
-      const vx = c.x - a.x, vy = c.y - a.y, l2 = vx * vx + vy * vy || 1;
-      const t = Math.max(0, Math.min(1, ((cx - a.x) * vx + (cy - a.y) * vy) / l2));
-      const d = Math.hypot(cx - (a.x + vx * t), cy - (a.y + vy * t));
-      if (d < bd) { bd = d; best = { x: fig.x, y: fig.y }; }
+      const px = (z: number) => { tmpV.set(pos.x, z, pos.z).project(camera); return { X: (tmpV.x + 1) / 2 * r.width, Y: (1 - tmpV.y) / 2 * r.height }; };
+      const depth = tmpV.set(pos.x, 0.9, pos.z).applyMatrix4(camera.matrixWorldInverse).z * -1;
+      men.push({ sid, feet: px(0), head: px(h), depth });
     }
-    return best;
+    const sid = pickMan(men, cx - r.left, cy - r.top, PICK_PX);
+    const fig = sid ? f.figures.find((g) => g.sid === sid) : null;
+    return fig ? { x: fig.x, y: fig.y } : null;
   };
   /** dev: where each orderable team-mate's chest is on the glass (client px), so a test bot can tap him as a player would. */
   const matesOnGlass = (f: EngineFrame): Record<string, { x: number; y: number }> => {
@@ -1803,7 +1760,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     try { container.setPointerCapture(e.pointerId); } catch { /* fine */ }
   };
   const moveTarget = (e: PointerEvent) => {
-    const g = groundAt(e.clientX, e.clientY);
+    // above the horizon there is no grass under the finger: the aim keeps the way it points (gameCam.ts)
+    const g = grassToward((X, Y) => groundAt(X, Y), { X: touch.start3.x, Y: touch.start3.y }, e.clientX, e.clientY);
     // a team-mate picked: a tap stays on him (a lay-off); a drag sends him to the grass under the finger (a run)
     if (touch.mate && Math.hypot(e.clientX - touch.start3.x, e.clientY - touch.start3.y) < 14) return touch.start2;
     if (!touch.shot) return g ? to2dClient(g) : null;
@@ -1835,7 +1793,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       touch.pend = false; touch.dbl = false;
       if (camLock.on) handOver(e); else
       if (Math.abs(dx) > Math.abs(dy) * ORBIT.sideways) { touch.orbit = true; orbit.drag = true; orbit.d0 = orbit.target; }
-      else if (Math.abs(dy) > Math.abs(dx) * TILT.upright && !mssFlags().yawOnly) { touch.tilt = true; orbit.tiltDrag = true; orbit.t0 = orbit.tiltTarget; }
+      else if (Math.abs(dy) > Math.abs(dx) * TILT.upright) { touch.tilt = true; orbit.tiltDrag = true; orbit.t0 = orbit.tiltTarget; }
       else handOver(e);
     }
     if (touch.orbit) {
@@ -1895,7 +1853,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     pinch.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (!pinch.on) return;
     // fingers apart = in (closer), together = out; a doubling of the gap is a full step of 1
-    if (pinch.pts.size >= 2 && !camLock.on && !mssFlags().yawOnly) setCamZoom(pinch.z0 - Math.log2(Math.max(1, pinchDist()) / pinch.d0)); // a locked camera: no zoom either
+    if (pinch.pts.size >= 2 && !camLock.on) setCamZoom(pinch.z0 - Math.log2(Math.max(1, pinchDist()) / pinch.d0)); // a locked camera: no zoom either
     e.stopImmediatePropagation();
   };
   const onPinchUp = (e: PointerEvent) => {
@@ -1929,7 +1887,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const onWheel = (e: WheelEvent) => {
     if (!visible) return;
     e.preventDefault();
-    if (camLock.on || mssFlags().yawOnly) return; // no zoom on the Mini Soccer Star aim camera
+    if (camLock.on) return;
     const px = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY; // lines / pages → pixels
     if (!px) return;
     setCamZoom(camZoom() + Math.sign(px) * Math.min(0.25, Math.abs(px) / 400));
@@ -2000,7 +1958,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   };
   // Mini Soccer Star aim extras: the power as a number at the arrow's tip, and a dotted fan round the aim
   let mssHudG: SVGGElement | null = null;
-  const mssAimHud = (f: EngineFrame, W: number, H: number) => {
+  const mssAimHud = (f: EngineFrame, W: number, H: number, U: number) => {
     const a = f.aim; if (!a) return;
     if (!mssHudG) {
       mssHudG = document.createElementNS(NS, "g") as SVGGElement;
@@ -2008,7 +1966,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       svg.appendChild(mssHudG);
     }
     mssHudG.style.display = "";
-    const p0 = toScreen(a.from.x, a.from.y, W, H), p1 = toScreen(a.to.x, a.to.y, W, H);
+    const tip = inFront(a.from, a.to), p0 = toScreen(a.from.x, a.from.y, W, H), p1 = toScreen(tip.x, tip.y, W, H);
     const ang = Math.atan2(p1.Y - p0.Y, p1.X - p0.X), len = Math.hypot(p1.X - p0.X, p1.Y - p0.Y) || 1;
     const reach = len * 1.6, spread = 0.26 + 0.18 * (1 - Math.min(1, a.power));
     const l1 = mssHudG.querySelector("[data-l1]") as SVGLineElement, l2 = mssHudG.querySelector("[data-l2]") as SVGLineElement, t = mssHudG.querySelector("[data-pct]") as SVGTextElement;
@@ -2016,30 +1974,74 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       el.setAttribute("x1", `${p0.X}`); el.setAttribute("y1", `${p0.Y}`);
       el.setAttribute("x2", `${p0.X + Math.cos(ang + sg * spread) * reach}`); el.setAttribute("y2", `${p0.Y + Math.sin(ang + sg * spread) * reach}`);
     }
-    t.setAttribute("x", `${p1.X + Math.cos(ang) * W * 0.07}`); t.setAttribute("y", `${p1.Y + Math.sin(ang) * W * 0.07}`);
-    t.setAttribute("font-size", `${Math.max(16, W * 0.058)}`);
+    t.setAttribute("x", `${p1.X + Math.cos(ang) * U * 0.07}`); t.setAttribute("y", `${p1.Y + Math.sin(ang) * U * 0.07}`);
+    t.setAttribute("font-size", `${Math.max(16, U * 0.058)}`);
     t.textContent = `${Math.round(a.power * 100)}%`;
+  };
+  /** `to`, brought back along the line from `from` until it is clear in front of the lens (an aim towards a near camera). */
+  const inFront = (from: { x: number; y: number }, to: { x: number; y: number }): { x: number; y: number } => {
+    const depth = (p: { x: number; y: number }) => -tmpV.set(p.x - CX, 0, p.y).applyMatrix4(camera.matrixWorldInverse).z;
+    const m = 1.5, d0 = depth(from), d1 = depth(to);
+    if (d1 >= m || d0 <= m) return to;
+    const u = (d0 - m) / (d0 - d1);
+    return { x: from.x + (to.x - from.x) * u, y: from.y + (to.y - from.y) * u };
   };
   const drawArrow = (f: EngineFrame) => {
     const a = f.aim;
     if (!a || f.phase === "contact") { svg.style.display = "none"; return; }
     svg.style.display = "";
-    const { W, H } = f.cam;
-    if (mssFlags().aimHud) mssAimHud(f, W, H);
+    // its thickness follows the 2D canvas's width, its place the 3D picture's own box (wider on a big screen)
+    const U = f.cam.W, W = size.w || U, H = size.h || f.cam.H;
+    if (mssFlags().aimHud) mssAimHud(f, W, H, U);
     else if (mssHudG) mssHudG.style.display = "none";
-    const p0 = toScreen(a.from.x, a.from.y, W, H), p1 = toScreen(a.to.x, a.to.y, W, H);
+    const tip = inFront(a.from, a.to);
+    const p0 = toScreen(a.from.x, a.from.y, W, H), p1 = toScreen(tip.x, tip.y, W, H);
     const ang = Math.atan2(p1.Y - p0.Y, p1.X - p0.X);
     const ux = Math.cos(ang), uy = Math.sin(ang), nx = -uy, ny = ux;
     const len = Math.hypot(p1.X - p0.X, p1.Y - p0.Y) || 1;
     // the 2D arrow's own proportions (CanvasMatch drawAimArrow), in CSS px
-    const headLen = Math.max(W * 0.02, Math.min(len * 0.45, W * 0.045));
-    const headHalf = W * 0.022, shaftW = W * 0.014;
+    const headLen = Math.max(U * 0.02, Math.min(len * 0.45, U * 0.045));
+    const headHalf = U * 0.022, shaftW = U * 0.014;
     const bx = p1.X - ux * headLen, by = p1.Y - uy * headLen;
     gradEl.setAttribute("x1", `${p0.X}`); gradEl.setAttribute("y1", `${p0.Y}`); gradEl.setAttribute("x2", `${p1.X}`); gradEl.setAttribute("y2", `${p1.Y}`);
     shaftEl.setAttribute("x1", `${p0.X}`); shaftEl.setAttribute("y1", `${p0.Y}`); shaftEl.setAttribute("x2", `${bx}`); shaftEl.setAttribute("y2", `${by}`);
     shaftEl.setAttribute("stroke-width", `${shaftW}`);
     headEl.setAttribute("points", `${p1.X},${p1.Y} ${bx + nx * headHalf},${by + ny * headHalf} ${bx - nx * headHalf},${by - ny * headHalf}`);
-    headEl.setAttribute("stroke-width", `${Math.max(1, W * 0.004)}`);
+    headEl.setAttribute("stroke-width", `${Math.max(1, U * 0.004)}`);
+  };
+
+  // ── a team-mate off the screen: a small arrow on its edge, pointing at him (gameCam.ts edgeMark) ──
+  // Quiet on purpose: only while you are choosing, the likeliest three, in your shirt's colour.
+  const edgeSvg = document.createElementNS(NS, "svg") as SVGSVGElement;
+  edgeSvg.setAttribute("width", "100%"); edgeSvg.setAttribute("height", "100%"); edgeSvg.setAttribute("data-edge-arrows", "");
+  Object.assign(edgeSvg.style, { position: "absolute", inset: "0", pointerEvents: "none", opacity: "0", transition: "opacity 0.25s" });
+  const edgeEls: SVGPathElement[] = [];
+  for (let i = 0; i < EDGE_MAX; i++) {
+    const p = document.createElementNS(NS, "path") as SVGPathElement;
+    p.setAttribute("d", "M8 0 L-5 -7.5 L-2 0 L-5 7.5 Z");
+    p.setAttribute("stroke", "rgba(8,15,28,0.75)"); p.setAttribute("stroke-width", "1.6"); p.setAttribute("stroke-linejoin", "round");
+    p.style.display = "none";
+    edgeSvg.appendChild(p); edgeEls.push(p);
+  }
+  if (gameCam) container.appendChild(edgeSvg);
+  const drawEdges = (f: EngineFrame) => {
+    const on = gameCam && !!camNow && !!f.ball && f.phase === "aim" && !f.leadIn && f.kind !== "penalty";
+    edgeSvg.style.opacity = on ? "0.85" : "0";
+    if (!on || !camNow || !f.ball) return;
+    const at = f.grabAt ?? f.ball;
+    let n = 0;
+    for (const m of passMen({ kind: f.kind, ball: { x: at.x, y: at.y }, men: f.figures })) {
+      if (n >= EDGE_MAX) break;
+      if (Math.hypot(m.x - at.x, m.y - at.y) > EDGE_FAR) continue;
+      const g = edgeMark(camNow, size.w, size.h, m);
+      if (!g) continue;
+      const el = edgeEls[n++];
+      el.style.display = "";
+      el.setAttribute("transform", `translate(${g.X.toFixed(1)} ${g.Y.toFixed(1)}) rotate(${((g.ang * 180) / Math.PI).toFixed(1)})`);
+      const shirt = f.figures.find((q) => q.sid === m.sid)?.shirt ?? "#ffffff";
+      if (el.getAttribute("fill") !== shirt) el.setAttribute("fill", shirt);
+    }
+    for (; n < edgeEls.length; n++) edgeEls[n].style.display = "none";
   };
 
   let lastT: number | null = null;
@@ -2082,6 +2084,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
    * A corner / open play: a stance behind the ball in the shot's direction, then the last steps
    * in once the strike screen opens. Null: the old placing (mid-kick and after, or no clip).
    */
+  const stanceSide = { key: "", side: 0 };
   const takerSpot = (g: EngineFrameFigure, f: EngineFrame, bl: { x: number; y: number } | null = f.ball): { x: number; y: number } | null => {
     const b0 = bodies.get("you");
     if (!b0 || !bl) return null;
@@ -2101,7 +2104,12 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       return null;
     }
     if (f.phase === "aim" && !g.kick) {
-      const st = stanceFor(f.kind, bl, target, g.kickFoot);
+      const st0 = stanceFor(f.kind, bl, target, g.kickFoot);
+      if (!gameCam) { b0.stance = st0; return st0; }
+      // beside the ball as this camera sees it, never in front of it (setPiece3d.ts clearStance)
+      const sKey = `${bl.x.toFixed(1)},${bl.y.toFixed(1)}`;
+      const st = clearStance(bl, st0, { x: down3.x, y: down3.z }, g.kickFoot, stanceSide.key === sKey ? stanceSide.side : 0);
+      stanceSide.key = sKey; stanceSide.side = st.side;
       b0.stance = st;
       return st;
     }
@@ -2118,6 +2126,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       const dt = lastT === null ? 0 : Math.max(0, Math.min(0.1, f.t - lastT));
       lastT = f.t;
       chanceCut = animFix && prevPhase !== null && (prevPhase === "result" || prevPhase === "postmatch") && f.phase !== prevPhase;
+      camCut = f.phase === "aim" && prevPhase !== "aim" && prevPhase !== "flight" && prevPhase !== "contact" && prevPhase !== "runup";
       prevPhase = f.phase;
       if (f.ball && (f.phase === "aim" || f.phase === "runup")) takerBall = { x: f.ball.x, y: f.ball.y };
       else if (f.phase !== "contact") takerBall = null;
@@ -2129,8 +2138,6 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       { const db = renderer.getDrawingBufferSize(outlineRes); setPeople3dOutlineRes(THREE, db.x, db.y); } // the ink line keeps its screen pixels (smallMen.ts)
       lastFrame = f;
       placeCamera(f);
-      // Mini Soccer Star shot camera (./mss/shotCam.ts): only while its switch is on (a test page); it ends the
-      // moment a new chance starts, and the stadium clips of the 2D camera are lifted while it shows
       // Mini Soccer Star kick screen: while you choose where to hit the ball, the 3D pitch shows from the ball,
       // looking down your aim (the screen over it is see-through: ContactBall `see3d`)
       mssKick = false;
@@ -2153,48 +2160,9 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         lean = 0;
         mssKick = true;
       }
-      // Mini Soccer Star aim camera: fixed distance, low and behind you, a little up so the men round you show.
-      // It turns left and right round the ball (the swipe, orbit.deg) and never up, down, in or out.
-      if (mssFlags().yawOnly && f.phase === "aim" && f.ball) {
-        const ab = f.ball;
-        let gx = CX - ab.x, gz = -ab.y;
-        const gl = Math.hypot(gx, gz) || 1; gx /= gl; gz /= gl;
-        const yw = (orbit.deg * Math.PI) / 180, cy = Math.cos(yw), sy = Math.sin(yw);
-        const dx = gx * cy - gz * sy, dz = gx * sy + gz * cy; // the way he faces, turned by the swipe
-        const br = mssFlags().camLean ? Math.sin(nowT * 1.3) : 0, br2 = mssFlags().camLean ? Math.sin(nowT * 0.9 + 1) : 0; // a slow breath while aiming
-        mssCamObj.position.set(ab.x - CX - dx * 5.6, 2.5 + br * 0.05, ab.y - dz * 5.6);
-        mssCamObj.up.set(0, 1, 0);
-        mssCamObj.lookAt(ab.x - CX + dx * 9 - dz * br2 * 0.25, 0.5, ab.y + dz * 9 + dx * br2 * 0.25);
-        camera.position.copy(mssCamObj.position);
-        camera.quaternion.copy(mssCamObj.quaternion);
-        camera.fov = 62; camera.near = 0.1; camera.far = 700;
-        camera.updateProjectionMatrix();
-        camera.updateMatrixWorld();
-        arenaClip.constant = 1e6; seatClip.constant = 1e6;
-        lean = 0;
-      }
-      if (mssFlags().shotCam) {
-        const b0 = f.ball;
-        const p = mssShot.update({ t: f.t, dt, phase: f.phase, kind: f.kind, goalSide: f.goalSide, ball: b0 ? { x: b0.x, y: b0.y, z: b0.z, vx: b0.vx, vy: b0.vy, vz: b0.vz, live: b0.live } : null });
-        if (p) {
-          mssCamObj.position.set(p.pos[0], p.pos[1], p.pos[2]);
-          mssCamObj.up.set(0, 1, 0);
-          mssCamObj.lookAt(p.look[0], p.look[1], p.look[2]);
-          camera.position.lerp(mssV.set(p.pos[0], p.pos[1], p.pos[2]), p.w);
-          camera.quaternion.slerp(mssCamObj.quaternion, p.w);
-          camera.fov += (p.fov - camera.fov) * p.w;
-          if (mssFlags().camLean && p.roll) camera.rotateZ(p.roll * p.w); // lean into the curl
-          camera.near = 0.1; camera.far = 700;
-          camera.updateProjectionMatrix();
-          camera.updateMatrixWorld();
-          arenaClip.constant = 1e6; seatClip.constant = 1e6;
-          lean *= 1 - p.w;
-          (window as unknown as { __mssShot?: unknown[] }).__mssShot = [...(((window as unknown as { __mssShot?: unknown[] }).__mssShot ?? []).slice(-40)), { t: +f.t.toFixed(2), shot: p.shot, w: +p.w.toFixed(2), phase: f.phase }]; // dev: what the shot camera showed
-        }
-      } else if (mssShot.active) mssShot.reset();
       // Mini Soccer Star celebration close-up (./mss/celebCam.ts): after your goal the match camera comes in
-      // on his head along its own line of sight. Not while the shot camera is showing.
-      if (mssFlags().celebCam && !mssShot.active) {
+      // on his head along its own line of sight.
+      if (mssFlags().celebCam) {
         const yb = f.celebrating ? bodies.get("you") : undefined;
         const hb = yb?.p.bones.Head;
         let head: [number, number, number] | null = null;
@@ -2283,6 +2251,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         const sd = TODS[h?.tod ?? hTod ?? (def.real || "day")]?.sunDir ?? TODS.day.sunDir;
         camera.updateMatrixWorld();
         solidU.uSolidRimDir.value.set(sd[0], sd[1], sd[2]).normalize().transformDirection(camera.matrixWorldInverse);
+        if (homeMen) lightMatchMen(h?.tod ?? hTod ?? (def.real || "day"));
         let nFeet = 0;
         for (const b of list) {
           const m = b.p.body.material as any;
@@ -2356,7 +2325,13 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         if (dg) measureFrame(dg, f);
       }
       ring.visible = !!f.ring;
-      if (f.ring) { ring.position.set(f.ring.x - CX, 0.02, f.ring.y); ring.scale.setScalar(figNow() * 0.8); }
+      if (f.ring) {
+        // the ring that marks YOU goes under your feet as drawn here (you stand beside the ball, not on the 2D's spot); one that marks the ball stays on the ball
+        const yb0 = bodies.get("you"), spot = f.grabAt ?? f.ball;
+        const mine = gameCam && !!yb0 && yb0.p.root.visible && !(spot && Math.hypot(f.ring.x - spot.x, f.ring.y - spot.y) < 0.25);
+        ring.position.set(mine ? yb0!.p.root.position.x : f.ring.x - CX, 0.02, mine ? yb0!.p.root.position.z : f.ring.y);
+        ring.scale.setScalar(figNow() * 0.8);
+      }
       placeOrders(f);
       placeGoldTrail(f);
       if (mssAny() && !mss) mss = createMssFx(THREE, root, camera);
@@ -2371,6 +2346,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       else kit?.update(dt, camera, { x: focus.x, y: 0, z: focus.z });
       stadium?.update(dt, f.t);
       drawArrow(f);
+      drawEdges(f);
       // dev: where the 3D ball is on the glass (the filming tool drags from it)
       (window as unknown as { __engineView3dBall?: { x: number; y: number } | null }).__engineView3dBall = visible ? ballOnGlass() : null;
       // dev: how much of the screen below the lowest man (or ball) on it is empty grass (a share of the height)
@@ -2416,7 +2392,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       // the 2D | 3D switch mid-gesture: a pinch or a camera swipe ends here (a drag already handed to
       // the 2D game is left to finish, so a pull-back in progress still kicks)
       if (on !== visible) { pinch.pts.clear(); pinch.on = false; if (touch.pend || touch.orbit || touch.tilt) endTouch(); }
-      visible = on; gov.setPaused("hidden", !on); if (!on) (window as unknown as { __engineView3dBall?: unknown }).__engineView3dBall = null; container.style.pointerEvents = on && o.canvas2d ? "auto" : "none"; canvas3d.style.visibility = on ? "" : "hidden"; svg.style.visibility = on ? "" : "hidden"; },
+      visible = on; gov.setPaused("hidden", !on); if (!on) (window as unknown as { __engineView3dBall?: unknown }).__engineView3dBall = null; container.style.pointerEvents = on && o.canvas2d ? "auto" : "none"; canvas3d.style.visibility = on ? "" : "hidden"; svg.style.visibility = edgeSvg.style.visibility = on ? "" : "hidden"; },
     dispose() {
       hToken++;
       offPack();
@@ -2432,7 +2408,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       new Set(smallMaps.values()).forEach((t) => t?.dispose()); smallMaps.clear();
       goldSparks.forEach((s) => s.material.dispose()); goldTex.dispose();
       mss?.dispose(); mss = null;
-      svg.remove();
+      svg.remove(); edgeSvg.remove();
       camBtn?.remove();
       canvas3d.removeEventListener("webglcontextlost", onLostEv);
       canvas3d.removeEventListener("webglcontextrestored", onRestoredEv);

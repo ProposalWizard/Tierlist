@@ -44,6 +44,7 @@ import Quality3dRow from "./Quality3dRow";
 import FhrSwitchRow from "./FhrSwitchRow";
 import { quality3dTier } from "@/lib/star/three3d/quality";
 import { mssFlags } from "@/lib/star/style3d/mss/flags";
+import type { CamGround } from "@/lib/star/style3d/gameCam";
 import { afterLoss, healReset, newHealState, HEAL_DELAY_MS } from "@/lib/star/three3d/autoHeal";
 import { SetCard, SetToggle } from "./settingsKit";
 import LoadingCurtain from "./loading/LoadingCurtain";
@@ -56,12 +57,14 @@ export const MAX_FRAME_ERRORS = 3;
 /** Rebuilds a match does by itself after the phone gives the 3D back. */
 const AUTO_RETRIES = 2;
 
-export default function Match3DLayer({ children, tod = "golden", hold = false }: { children: ReactNode; tod?: TimeOfDay; /** Hold the match from outside (a pointer tour on it), as its Settings does. */ hold?: boolean }) {
+export default function Match3DLayer({ children, tod = "golden", hold = false, ground }: { children: ReactNode; tod?: TimeOfDay; /** Hold the match from outside (a pointer tour on it), as its Settings does. */ hold?: boolean; /** What is round the pitch, for the camera: nothing given is the stadium; a park is OPEN_GROUND, a fenced court its own box (style3d/gameCam.ts CamGround). Read when the 3D is built. */ ground?: CamGround }) {
   const on = useMatchView3d() === "on";
   const ev = useRef<EngineView | null>(null);
   // the fixture's light (lib/star/style3d/matchTod.ts), read when the 3D is built
   const todRef = useRef(tod);
   todRef.current = tod;
+  const groundRef = useRef(ground);
+  groundRef.current = ground;
   const box = useRef<{ wrap: HTMLDivElement; canvas: HTMLCanvasElement } | null>(null);
   const [status, setStatus] = useState<"idle" | "loading" | "ready" | "off" | "lost">("idle");
   const statusRef = useRef(status);
@@ -104,7 +107,7 @@ export default function Match3DLayer({ children, tod = "golden", hold = false }:
       rebuildRef.current?.();
     };
     void import("@/lib/star/style3d/engineView").then(({ createEngineView }) =>
-      createEngineView(holder, { def: resolveStyle("real", "play"), tod: todRef.current, tilt: CAREER_3D_TILT, canvas2d: b.canvas, onContextLost, onContextRestored }))
+      createEngineView(holder, { def: resolveStyle("real", "play"), tod: todRef.current, tilt: CAREER_3D_TILT, canvas2d: b.canvas, ground: groundRef.current, onContextLost, onContextRestored }))
       .then((v) => {
         if (dead) { v.dispose(); return; }
         ev.current = v;

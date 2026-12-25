@@ -60,5 +60,7 @@ New chats kept freestyling: two fixed neighbours, no research, no copies, our ow
 
 ## Where things live
 - Builders: `_shared/thumb_feed_make.py` (render from JSON), `_shared/thumb_feed_lab.py` (the lab page), `<video>/thumbs/build.py` (a video's own rounds when it needs extras: rings, underlines, outline copy).
+- Several tabs at once: build the new ones as their own lab, then `_shared/thumb_lab_merge.py <out> <the live lab, rebuilt> <new lab> ...`. The live tabs keep
+  their pictures; each new tab comes as one file, `packs/<tab>.json`, so a whole round goes up in a handful of files (25 Dec 2026: nine tabs, 12 files).
 - Data and images: `.recordings/thumbs/<slug>/` (never in git). Config: `<video>/thumb-feed.json`, `<video>/niche-queries.json`.
 - Update rule: when Harry praises or criticises a thumbnail, add a row to `praise-log.md` in the same commit. If the method changes, change this file in that commit too.

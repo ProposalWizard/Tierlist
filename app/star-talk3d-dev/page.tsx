@@ -12,7 +12,9 @@
  *  - the tactics board: the gaffer asks you to play left back (components/star/life/GameScreens.tsx).
  * Stories stay off in the real career (lib/star/life/flag.ts). Nothing is saved.
  *
- * URL: ?play=<n> plays the n-th button at once · ?shot=1 hides the panel's test chrome for stills.
+ * The box is a phone, a phone on its side or a computer screen (three buttons): the talk looks different on each.
+ * URL: ?play=<n> plays the n-th button at once · ?shot=1 fills the whole window, as in the game (stills, the
+ * checker) · ?arc=<id>&beat=<id> opens any beat · window.__talkTest.open(arc, beat) does the same later.
  */
 import { useEffect, useRef, useState } from "react";
 import PageGuide from "@/components/admin/PageGuide";
@@ -66,6 +68,7 @@ export default function Talk3dDevPage() {
   const [shot, setShot] = useState(false);
   const [cut, setCut] = useState(false);
   const [at, setAt] = useState<string | undefined>(undefined);
+  const [shape, setShape] = useState<"phone" | "side" | "wide">("phone");
   const rng = useRef(mulberry32(20261128));
   const facts: FactOverride = { lastWon: true, lastLost: false, lastRating: 7.1, lastGoals: 1 };
   const story = useStory({ career, setCareer: (c) => setCareer(c), rng: () => rng.current(), facts, toast: (t) => setToast(t) });
@@ -80,13 +83,16 @@ export default function Talk3dDevPage() {
     story.act.openAt(p.arc, p.beat, c);
   };
 
+  const openRef = useRef(story.act.openAt); openRef.current = story.act.openAt;
   useEffect(() => {
     const c = sample();
     setCareer(c);
     const q = new URLSearchParams(window.location.search);
     setShot(q.get("shot") === "1");
-    const n = q.get("play");
+    const n = q.get("play"), arc = q.get("arc"), beat = q.get("beat");
     if (n !== null) setTimeout(() => play(Number(n), c), 0);
+    else if (arc && beat) setTimeout(() => story.act.openAt(arc, beat, c), 0);
+    (window as unknown as { __talkTest?: unknown }).__talkTest = { open: (a: string, b: string) => openRef.current(a, b, c) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -101,7 +107,9 @@ export default function Talk3dDevPage() {
 
   const phone = (
     <div className={`select-none star-root ${pitchFont.variable} star-look-pitch star-skin-glass`} data-talk3d-phone
-      style={{ position: "relative", transform: "translateZ(0)", overflow: "hidden", width: "100%", maxWidth: 390, height: "min(844px, calc(100dvh - 150px))", minHeight: 560, margin: "0 auto", borderRadius: 18 }}>
+      style={shot ? { position: "fixed", inset: 0, zIndex: 90, overflow: "hidden", background: "#05070d" }
+        : { position: "relative", transform: "translateZ(0)", overflow: "hidden", width: "100%", margin: "0 auto", borderRadius: 18,
+          ...(shape === "phone" ? { maxWidth: 390, height: "min(844px, calc(100dvh - 190px))" } : shape === "side" ? { maxWidth: 844, aspectRatio: "844 / 390" } : { aspectRatio: "16 / 10" }) }}>
       <div className="relative h-full overflow-hidden bg-[#05070d] text-white">
         {career && story.view ? <StoryScreen story={story} career={career} facts={facts} setCareer={setCareer} stages world3d demoCut={cut} phoneAt={at} />
           : <div className="grid h-full place-items-center px-8 text-center text-[13px] font-bold text-white/60">Pick a beat on the right.</div>}
@@ -113,7 +121,14 @@ export default function Talk3dDevPage() {
   return (
     <BroadcastPage title="Story talks in 3D" sub="Face to face, on the phone, on the gaffer's board. A test: nothing here reaches a career." width={1100}>
       <div style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 360px), 1fr))", alignItems: "start" }}>
-        <div>{phone}</div>
+        <div style={shape === "phone" ? undefined : { gridColumn: "1 / -1" }}>
+          {!shot && (
+            <div style={{ display: "flex", gap: 8, marginBottom: 10, flexWrap: "wrap" }}>
+              {([["phone", "Phone"], ["side", "Phone on its side"], ["wide", "Computer"]] as const).map(([k, l]) => <Btn key={k} main={shape === k} onClick={() => setShape(k)}>{l}</Btn>)}
+            </div>
+          )}
+          {phone}
+        </div>
         {!shot && (
           <Panel title="Play a beat" note="Retagged beats, the new ways">
             <div style={{ display: "grid", gap: 8 }}>

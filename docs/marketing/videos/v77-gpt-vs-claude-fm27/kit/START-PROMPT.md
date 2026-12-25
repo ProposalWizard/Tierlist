@@ -47,7 +47,7 @@ TABLE AT CHRISTMAS (position, club, played, won, drawn, lost, goals for, goals a
 19 Ipswich 16 3 3 10 18 35 12
 20 Man United 16 2 5 9 21 35 11
 
-UNITED'S 22 GAMES, IN ORDER (H = home, A = away)
+UNITED'S 22 GAMES, IN ORDER (H = home, A = away). The first one is on Sunday 27 December 2026.
 Nottingham Forest H, Sunderland H, Brighton A, Newcastle H, Aston Villa A, Liverpool H, Brentford A, Chelsea H, Brighton H, Nottingham Forest A, Arsenal H, Sunderland A, Everton H, Man City A, Hull H, Ipswich A, Crystal Palace H, Coventry A, Bournemouth A, Leeds H, Spurs A, Fulham H.
 ```
 

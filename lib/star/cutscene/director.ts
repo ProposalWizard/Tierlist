@@ -56,6 +56,9 @@ export interface DirectorOptions {
   def?: StyleDef;
   /** Settings → Look → "Cut-scene camera": New runs the film pass (cinema.ts) over the script; Old plays it as written. Default: the phone's setting. */
   camera?: CutsceneCameraLook;
+  /** The light: "soft" = the cut scenes' lifted shadows and held highlights (CUT_LIGHT), "hard" = the mood as written.
+   *  Default: soft with the New camera, hard with the Old one (25 Dec 2026: a talk in the pub was a dark orange murk). */
+  light?: "soft" | "hard";
   /**
    * Its own WebGL renderer, not the one every place shares (three3d/perf.ts acquireRenderer): the transition
    * clips play OVER a place that is loading, and that place takes the shared one. Dropped on dispose.
@@ -97,6 +100,8 @@ export interface Director {
   cameras(): CameraTrack[];
   /** Where the camera stands and looks at the last drawn frame (the editor's free camera reads it). */
   cameraPose(): { pos: Vec3; look: Vec3; fov: number };
+  /** Where a part of somebody is at the last drawn frame, world metres (the talk's bubble and camera follow his head); null: nobody by that id. */
+  partAt(id: string, part: import("./types").BodyPart): Vec3 | null;
   /** An overhead read of the set for the editor's mini-map: people at the last frame, the key light's direction. */
   layout(): { people: { id: string; x: number; z: number }[]; sunDir: Vec3; bounds?: { min: Vec3; max: Vec3 } };
   dispose(): void;
@@ -167,6 +172,7 @@ function ownRenderer(T: any, container: HTMLElement, prof: { antialias: boolean;
 export async function createDirector(container: HTMLElement, written: CutsceneScript, o: DirectorOptions = {}): Promise<Director> {
   const newCam = (o.camera ?? cutsceneCameraLook()) === "new";
   const script: CutsceneScript = newCam ? filmPass(written) : written;
+  const softLight = o.light ? o.light === "soft" : newCam;
   const tier = o.tier ?? quality3dTier();
   const prof = TIER_PROFILES[tier];
   const T: any = await import("three");
@@ -187,12 +193,12 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
   const resolveDef = () => {
     const d = structuredClone(applyMood(given ?? resolveStyle(styleId, "cut"), edit?.mood ?? script.set.mood));
     // Cut-scene camera New: a much softer bloom (it drew a red-orange halo round every body edge)
-    if (newCam) { d.post.bloom *= 0.35; d.post.bloomThresh = Math.max(d.post.bloomThresh, 0.95); }
+    if (softLight) { d.post.bloom *= 0.35; d.post.bloomThresh = Math.max(d.post.bloomThresh, 0.95); }
     // indoors the sky's fill is mostly walled off: the set's own lamps and the window do the lighting
     if (C.loc.indoor) d.hemi = { ...d.hemi, intensity: d.hemi.intensity * 0.6 };
     // SOFTER LIGHT (20 Nov 2026, Harry: "the lighting and contrast is a bit much at times"): every cut scene
     // the same way, the key down, the shadow side lifted, the grade flatter, highlights held under white
-    if (newCam) {
+    if (softLight) {
       d.sun = { ...d.sun, intensity: d.sun.intensity * CUT_LIGHT.key };
       d.hemi = { ...d.hemi, intensity: d.hemi.intensity * CUT_LIGHT.fill };
       if (d.rim) d.rim = { ...d.rim, intensity: d.rim.intensity * CUT_LIGHT.rim };
@@ -1130,7 +1136,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
         faceRim.target.position.copy(head);
       }
     }
-    faceFill.intensity = (newCam ? 1.1 : 0.9) * closeK; faceRim.intensity = (newCam ? 0.3 : 1.8) * closeK;
+    faceFill.intensity = (softLight ? 1.1 : 0.9) * closeK; faceRim.intensity = (softLight ? 0.3 : 1.8) * closeK;
     def.post.posterMix = basePoster * (1 - 0.65 * closeK);
     // lights
     let expo = 1, sunK = 1;
@@ -1282,6 +1288,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
     setStyleDef(d) { given = d; restyle(); },
     cameras: () => C.cameras,
     cameraPose: () => ({ pos: [...lastPose.pos] as Vec3, look: [...lastPose.look] as Vec3, fov: lastPose.fov }),
+    partAt: (id, part) => { const a = cast.get(id)?.actor; if (!a) return null; const p = a.point(part as never); return [p.x, p.y, p.z]; },
     layout: () => ({
       people: Array.from(cast.values()).map((c) => { const p = c.actor.point("head"); return { id: c.id, x: p.x, z: p.z }; }),
       sunDir: [...def.sunDir] as Vec3,

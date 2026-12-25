@@ -1,0 +1,50 @@
+"use client";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import EnginePlay from "@/components/star/EnginePlay";
+import Match3DLayer from "@/components/star/Match3DLayer";
+import GoalieMode from "@/components/star/GoalieMode";
+import { AwardsCeremony, seedOf } from "@/components/star/SeasonAwardsNight";
+import SeasonAwardsScreen from "@/components/star/SeasonAwardsScreen";
+import { awardsPlan } from "@/lib/star/awardsNight";
+import { pitchFont } from "@/components/star/ui/pitchFont";
+import "@/components/star/ui/flat.css";
+import { DEFAULT_PLAY_SETTINGS, sanitizePlaySettings } from "@/lib/star/playArea";
+import { buildScenario } from "@/lib/star/canvasEngine";
+
+/* v81 filming page: throwaway copy of the game only. ?scene=mate|goalie|night|table  &bug=1 puts the old bug back. */
+export default function P() {
+  const [q, setQ] = useState<URLSearchParams | null>(null);
+  const [career, setCareer] = useState<any>(null);
+  const [bank, setBank] = useState(100000);
+  const [run, setRun] = useState(0);
+  useEffect(() => {
+    const s = new URLSearchParams(location.search);
+    (window as any).__v81 = { bug: s.get("bug") === "1", tall: s.get("tall") === "1", head: s.get("head") };
+    document.body.classList.add("knowitball-immersive");
+    if (s.get("career")) fetch("/v81/" + s.get("career") + ".json").then(r => r.json()).then(setCareer);
+    setQ(s);
+  }, []);
+  const settings = useMemo(() => sanitizePlaySettings({ ...DEFAULT_PLAY_SETTINGS, power: 84, technique: 84, weather: "clear", pressure: "off", realKeeper: false, keeperStrength: 50, curve: false, extraTouch: false } as any), []);
+  const openOn = useCallback(() => {
+    const s = new URLSearchParams(location.search);
+    const n = (k: string, d: number) => s.has(k) ? Number(s.get(k)) : d;
+    let r = n("rs", 5); const rng = () => { r = (r * 16807) % 2147483647; return r / 2147483647; };
+    const sc = buildScenario("long_range", rng, 50, 60, 55) as any;
+    const bx = n("bx", sc.ball.x), by = n("by", sc.ball.y);
+    sc.ball = { x: bx, y: by }; sc.player = { x: bx, y: by + 1.3 };
+    if (s.has("mx")) {  // the team-mate stands where asked; the rest is the game's own chance
+      const m = { x: n("mx", 32), y: n("my", 13) };
+      sc.follower.x = m.x; sc.follower.y = m.y;
+    }
+    return sc;
+  }, []);
+  if (!q) return null;
+  const scene = q.get("scene");
+  const wrap = (el: React.ReactNode) => <div className={`star-root ${pitchFont.variable}`}><div data-star-game hidden />{el}</div>;
+  if (scene === "goalie") return <div style={{ background: "#0b1220", minHeight: "100vh" }}><GoalieMode bank={bank} bet={100} onSetBank={setBank} onExit={() => {}} onChangeBet={() => {}} /></div>;
+  if (scene === "night") return career ? wrap(<AwardsCeremony career={career} plan={awardsPlan(career.lastSeasonAwardStats, seedOf(career))} drawn={q.get("drawn") === "1"} onDone={() => {}} />) : null;
+  if (scene === "table") return career ? wrap(<SeasonAwardsScreen career={career} onContinue={() => {}} />) : null;
+  const m = <EnginePlay key={run} seed={Number(q.get("seed") ?? 3)} openOn={openOn} bare={q.get("bare") !== "0"} settings={settings}
+    onChanceResolved={(r) => { ((window as any).__v81out ??= []).push({ outcome: r.outcome, youShot: r.youShot, kind: r.kind }); }} />;
+  return <div style={{ background: "#07090c", minHeight: "100vh", paddingTop: 10 }}>{q.get("view") === "3d" ? <Match3DLayer>{m}</Match3DLayer> : m}</div>;
+}
