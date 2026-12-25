@@ -27,7 +27,7 @@ function choose(c: Club, t: number, leaving: boolean): Action | null {
   const saving = lv < TOP_STADIUM && !s.job && standing(c) >= STADIUM_WANTS[lv] && holds(c, "cash") >= BUILDINGS.stadium.cost[lv]; // nearly there: stop spending cash
   const fine = (p: { cash?: number }) => !saving || !p.cash || p.cash <= BUILDINGS.stadium.cost[lv] * 0.06;
   if (buildersOf(c).free) {
-    const { from, to } = openLand(c), types = [...ORDER, ...BUILDING_IDS.filter((k) => k !== "stadium")];
+    const { from, to } = openLand(c), types = [...ORDER, ...BUILDING_IDS.filter((k) => k !== "stadium" && k !== "wall")] /* walls are for taste: nobody has to buy them */;
     for (const type of types) if (!whyNotPlace(c, type) && fine(priceOf(c, type, 1))) { const at = spotFor(c, type, (from + to) / 2 + 3, (from + to) / 2 + 3); if (at) return { do: "place", type, ...at }; }
     // Room for the next stadium first, then the cheapest upgrade.
     const up = c.buildings.filter((b) => b.type !== "stadium" && !whyNotUpgrade(c, b) && fine(priceOf(c, b.type, b.level + 1)));
