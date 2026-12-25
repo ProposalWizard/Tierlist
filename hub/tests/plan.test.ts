@@ -27,8 +27,8 @@ describe("a day that belongs to a post", () => {
     w.as(harry, "post.cancel", { id: post.id }); expect(w.as(harry, "video.update", { id: v.id, planDate: "2027-01-04", planTime: null })).toMatchObject({ planDate: "2027-01-04", planTime: null });
   });
   it("refuses a yes to a post that changed after it was shown, whatever changed", () => {
-    const { w, v, post, yt } = booked({ yes: false }), mark = () => w.as(harry, "post.get", { id: post.id }).mark, first = mark(); expect(w.as(harry, "today", {}).needYes[0]!.mark).toBe(first);
-    const says = "This changed a moment ago. Look at it again, then say yes.", yes = (m: string) => w.as(harry, "post.approve", { id: post.id, mark: m });
+    const { w, v, post, yt } = booked({ yes: false }), mark = () => w.as(harry, "post.get", { id: post.id }).print, first = mark(); expect(w.as(harry, "today", {}).needYes[0]!.print).toBe(first);
+    const says = "This changed while you were looking at it. Read it again, then say yes.", yes = (m: string) => w.as(harry, "post.approve", { id: post.id, seen: m });
     w.as(claude, "post.words", { targetId: post.targets[0]!.id, words: { title: "Another title" } }); expect(() => yes(first)).toThrow(says); const two = mark(); expect(two).not.toBe(first);
     w.as(claude, "post.move", { id: post.id, day: "2026-12-30", time: "18:00" }); expect(() => yes(two)).toThrow(says); const three = mark();
     const pr = w.as(harry, "account.add", { platform: "practice", name: "Practice" }); w.as(claude, "post.accounts", { id: post.id, accountIds: [yt.id, pr.id] }); expect(() => yes(three)).toThrow(says); const four = mark();
