@@ -298,6 +298,7 @@ const NOTES: Record<string, SceneNotes> = {
       },
     },
   },
+  monday: { start: { marv: { seat: "chair" } } },
   garages: { wide: { tall: GARAGES }, on: { "The light over the road stays off": (s) => s.cut(WINDOW, { push: 1.05, secs: 6 }) } },
   /** His go: round the back, on the cut. */
   "wall-named": {
