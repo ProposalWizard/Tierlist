@@ -1,0 +1,25 @@
+/** What every toy can do. The simulation only ever talks to toys through this. */
+import type { Collider } from "./shapes";
+import type { Ball, Sim } from "./sim";
+import type { V3 } from "./vec";
+
+/** The hole you aim at: its middle, how big (a radius), which way it faces. A square one also says its half sides and which way the first runs. */
+export interface Mouth { p: V3; r: number; n: V3; box?: [number, number]; u?: V3 }
+
+export abstract class ToyBody {
+  parts: Collider[] = [];
+  /** True for things that only move by themselves and never touch the ball. */
+  asleep = false;
+  constructor(readonly id: string, readonly kind: string) {}
+  /** Move on by dt. Runs while you aim, too: the clock starts at every retry. */
+  step(_dt: number, _s: Sim): void {}
+  /** Forces that are not a bounce (cloth, a trampoline). */
+  ball?(dt: number, s: Sim): void;
+  /** Did the ball just pass through or by? */
+  cross?(from: V3, to: V3, s: Sim): void;
+  partOf?(part: string, ball: V3): string;
+  /** The way in, if this can be a target: its middle, how wide it is, and which way it faces. */
+  mouth(): Mouth | null { return null; }
+  /** Is the ball in and staying in? */
+  holds(_b: Ball): boolean { return false; }
+}
