@@ -59,7 +59,7 @@ describe("when the hub can't know whether it is out", () => {
   });
   test("then it stops, says so, and asks before that video goes there again", async () => {
     const x = await late(); await x.w.time.on(9 * HOUR); expect(x.told()).toHaveLength(2); expect(x.told()[1]).toMatch(/ The hub has stopped trying\. It may be public now, so look there\.$/); x.answers();
-    expect(await again(x)).toMatch(/^The last try to put this on It may have gone out anyway, so look there first\./); expect((await x.s.must(harry, "post.get", { id: x.p.id })).targets[0]!.error).toMatch(/^YouTube didn't answer\..+ Look on It before you post it again\.$/); expect(x.w.judge.wrong).toEqual([]);
+    expect(await again(x)).toMatch(/^The last try to put this on It may have gone out anyway, so look there first\./); expect((await x.s.must(harry, "post.get", { id: x.p.id })).targets[0]!.error).toBe("The hub could not take this back. It may have gone out anyway, so look on It before you post it again."); expect(x.w.judge.wrong).toEqual([]);
   });
   test("a post that somebody cancels while nobody knows is not forgotten", async () => {
     let sent = 0; const x = await scene("tiktok", { fate: (a) => (a.do !== "send" ? FINE : sent++ ? LUCK["says no"]! : { done: 4 * MIN, answer: null }) }); await x.w.time.to(x.at + 2 * MIN); expect(x.target()).toEqual({ state: "failed", error: expect.stringMatching(/It may have gone out anyway, so look on It/) });

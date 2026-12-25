@@ -57,7 +57,7 @@ export const boxes: Adapter = {
   },
 };
 export const timers: Adapter = {
-  maybeLive: (s) => !!s.asked || (s.goes != null && (s.goes as number) <= Date.now()), goesAt: (s) => (s.goes as number | undefined) ?? null, tidy: (e, _a, _l, step, keepLive) => clear(e, step, keepLive), ...reads,
+  maybeLive: (s) => !!s.asked, goesAt: (s) => (s.goes as number | undefined) ?? null, tidy: (e, _a, _l, step, keepLive) => clear(e, step, keepLive), ...reads,
   async hold(e, _a, _l, step, since) {
     const { goes: _, ...rest } = step as Made, box = rest.box!, r = await ask(e, { do: "look", box }); if (r.state === "none") { if (!sure(rest, e.now)) throw new Error("not found, but it was made a moment ago"); return { step: {} }; }
     if (r.state === "live") { if (r.at! < since) return { step: { ...rest }, live: { externalId: box, link: r.link!, at: r.at } }; await ask(e, { do: "hide", box }); return { step: { ...rest }, hidden: true }; }
@@ -66,6 +66,8 @@ export const timers: Adapter = {
   },
   async advance(g) {
     const s = as(g), t = thing(g), of = madeOf(t), late: Next = { fail: "It was too late, so it was not sent. Pick a new time." };
+    // There is a time on it that nobody's yes covers any more. Whether it went out before that or after is for the job that takes the time off to say.
+    if (s.goes && !s.asked && !g.yes) return { wait: g.e.now + 20_000, hold: true };
     if (!s.box) { if (g.late) return late; g.save({}, "preparing"); const r = await ask(g.e, { do: "make", key: t.target, thing: t }); if (r.no) return { fail: r.no }; g.save({ box: r.box!, of, made: g.e.now }, "preparing"); return { wait: g.e.now + 10_000 }; }
     const r = await ask(g.e, { do: "look", box: s.box }), now = g.e.now, idle = { box: s.box, of, made: s.made! }, old = { ...idle, of: s.of! }; if (r.state === "live") return out(s.box, r); if (r.state === "working") return { wait: now + 20_000 };
     if (r.state === "none") return gone(g, s); if (s.asked && now < s.asked + LANDED && (s.of !== of || g.late)) return { wait: s.asked + LANDED };
