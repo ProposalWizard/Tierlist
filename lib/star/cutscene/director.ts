@@ -106,6 +106,8 @@ export interface Director {
   partAt(id: string, part: import("./types").BodyPart): Vec3 | null;
   /** Does anything solid of the set stand between two points, or is the first one inside it? (The live talk's camera asks before it stands there.) */
   blocked(from: Vec3, to: Vec3): boolean;
+  /** How many metres of air there are from a point in a direction, before the first thing of the set (60: nothing there). */
+  openTo(from: Vec3, dir: Vec3): number;
   /** An overhead read of the set for the editor's mini-map: people at the last frame, the key light's direction. */
   layout(): { people: { id: string; x: number; z: number }[]; sunDir: Vec3; bounds?: { min: Vec3; max: Vec3 } };
   dispose(): void;
@@ -1319,6 +1321,10 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
     cameras: () => C.cameras,
     cameraPose: () => ({ pos: [...lastPose.pos] as Vec3, look: [...lastPose.look] as Vec3, fov: lastPose.fov }),
     partAt: (id, part) => { const a = cast.get(id)?.actor; if (!a) return null; const p = a.point(part as never); return [p.x, p.y, p.z]; },
+    openTo: (from, dir) => {
+      sightRay.set(v(from), v(dir).normalize()); sightRay.near = 0.05; sightRay.far = 60;
+      return sightRay.intersectObjects(setSolids.map((x) => x.mesh), true)[0]?.distance ?? 60;
+    },
     blocked: (from, to) => {
       const cam = v(from);
       if (setSolids.some((x) => x.small && x.box.clone().expandByScalar(0.05).containsPoint(cam))) return true;

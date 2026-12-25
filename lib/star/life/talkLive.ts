@@ -39,7 +39,8 @@ export class LiveTalk {
 
   constructor(people: RigPerson[], private readonly o: LiveTalkOptions = {}) {
     this.rig = new TalkRig(people, { seed: o.seed });
-    this.camera = new TalkCamera(o.film ?? people.map((p) => p.id), o);
+    const marks = Object.fromEntries(people.flatMap((p) => (p.at ? [[p.id, { at: p.at, yaw: p.yaw ?? 0 }]] : [])));
+    this.camera = new TalkCamera(o.film ?? people.map((p) => p.id), { marks, ...o });
     this.tracks = o.ownCamera ? this.rig.tracks : [...this.rig.tracks, this.camera.track];
   }
 
@@ -54,7 +55,6 @@ export class LiveTalk {
     // the first frame puts everybody in place, so the camera knows where the heads are
     if (!this.begun) { this.begun = true; this.camera.setBounds(d.layout().bounds); this.rig.tick(t, d); d.frameSeek(t); }
     this.t = t;
-    this.rig.seenFrom(this.camera.track.shot.fixed?.pos ?? null);
     this.rig.tick(t, d);
     if (!this.o.ownCamera) this.camera.tick(t, d, w, h);
     d.frameSeek(t, now);
