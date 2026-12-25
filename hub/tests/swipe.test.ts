@@ -1,6 +1,6 @@
 /** The swipe file: links read the same way however they were shared, strangers' pages kept at arm's length, one card per post. */
 import { describe, expect, it } from "vitest";
-import { cleanLink, embedOf, idFromLink, isShortLink, linkIn, linkKey, makerFromLink, nameFor, openWeb, ourOwn, siteOf } from "../shared/link";
+import { cleanLink, embedOf, idFromLink, isShortLink, linkIn, linkKey, makerFromLink, nameFor, openWeb, ourOwn, shutNote, siteOf } from "../shared/link";
 import { asTitle, CALLS, FULL, lookAtSome, lookUp, metaOf, notHome, pageSays, pictureFrom, pictureType, plain, Refused, type Door } from "../worker/engine/lookup";
 import { beatOf, choicesIn, fits, followersOf, pointsOf, type Wanted } from "../web/src/screens/swipe/find";
 import { handedOver } from "../web/src/screens/save/from";
@@ -154,6 +154,11 @@ describe("the swipe file", () => {
   it("says in one line when nothing could be found, and can look again", () => {
     const w = world(), a = w.as(harry, "swipe.save", { url: "https://www.instagram.com/reel/C1a2B3c4/" }); w.hub("swipe.found", { id: a.id, note: "Instagram said no.", failed: true }); expect(w.as(harry, "swipe.get", { id: a.id })).toMatchObject({ title: "Instagram post", state: "failed", stateNote: "Instagram said no." });
     expect(w.as(harry, "swipe.look", { id: a.id })).toMatchObject({ state: "new", stateNote: null, looking: true }); expect(() => w.as(viewer, "swipe.look", { id: a.id })).toThrow(); expect(() => w.as(claude, "swipe.found" as never, { id: a.id } as never)).toThrow();
+  });
+  it("stops asking for a screenshot once there is one, whichever came first", () => {
+    const w = world(), a = w.as(harry, "swipe.save", { url: "https://www.instagram.com/reel/C1a2B3c4/" }), note = () => w.as(harry, "swipe.get", { id: a.id }).stateNote; w.hub("swipe.found", { id: a.id, note: shutNote("instagram"), failed: true }); expect(note()).toMatch(/Add a screenshot/);
+    const f = w.as(harry, "file.start", { name: "frames.jpg", type: "image/jpeg", bytes: 1000, what: { to: "swipe-sheet", swipeId: a.id } }); w.hub("file.ready", { id: f.id, bytes: 1000 }); expect(note()).toBeNull();
+    w.hub("swipe.found", { id: a.id, note: shutNote("instagram"), failed: true }); expect(note()).toBeNull(); w.hub("swipe.found", { id: a.id, note: "There is nothing at this link any more.", failed: true }); expect(note()).toMatch(/nothing at this link/);
   });
   it("finds words in what Claude saw, and lets a viewer only look", () => {
     const w = world(), a = w.as(harry, "swipe.save", { url: LINK, title: "A" }); w.as(harry, "swipe.save", { url: "https://example.com/b", title: "B" }); w.as(claude, "swipe.write", { id: a.id, read: { hook: "Black card held up", beats: ["0:00 The referee"], why: "It is odd", copy: "Use a prop" } });
