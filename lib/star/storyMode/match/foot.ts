@@ -18,6 +18,9 @@ import type { StoryMoment } from "../types";
 export type Side = "left" | "right";
 export type Who = "you" | "marv" | "ellis";
 
+/** The book writes who you are as plain words. */
+export const whoIs = (as: string): Who => (as === "marv" || as === "ellis" ? as : "you");
+
 export interface Foot {
   side: Side;
   /** 0 the best kick in the game .. 1 October. */
@@ -30,8 +33,14 @@ export interface Foot {
   wobble: number;
   /** How far under the ball the boot gets, in ball radii. */
   under: number;
-  /** Marv's left: the aim leans to just inside the post, the strike to the sweet spot (0..1: how much of the way). */
-  sweet: number;
+  /** A good foot does what you meant: the aim settles on the good spot nearest your arrow, the boot finds the sweet spot (0..1: how much of the way). */
+  help: number;
+  /** A run: the ball is knocked on into the space behind him, not struck. */
+  knock: boolean;
+  /** Marv's left: the slow beat, the thump. */
+  best: boolean;
+  /** Where on the ball the sweet spot is for this kick (ball radii, - is over the middle: low). */
+  cy: number;
   skills: { power: number; technique: number };
   /** How good the keeper is on the day, 0..100. */
   keeper: number;
@@ -47,19 +56,31 @@ export function sideOf(m: Pick<StoryMoment, "kind" | "as" | "id">, picked?: Side
   return m.as === "marv" ? "left" : "right";
 }
 
-export function footFor(as: Who, side: Side, hard: number): Foot {
-  const keeper = Math.round(lerp(40, 70, hard));
-  if (as === "marv" && side === "left") return { side, bad: 0, swingDeg: 0, periodS: 1, wobble: 0, under: 0, sweet: 0.7, skills: { power: 98, technique: 98 }, keeper: Math.round(lerp(38, 62, hard * 1.6)) };
-  if (as === "ellis") return { side, bad: 0.05, swingDeg: 0.4, periodS: 1.6, wobble: 0.01, under: 0, sweet: 0, skills: { power: 60, technique: 82 }, keeper };
-  const own = as === "you" && side === "right";
-  const bad = own ? hard * 0.1 : hard;
+/** The foot for one kick of the table: its difficulty, its picture's nudge, and where on the ball it wants to be hit. */
+export function footOf(m: { as: string; kind: string; hard: number }, side: Side, plan: { ease?: number; number?: number; cy?: number }): Foot {
+  const f = footFor(whoIs(m.as), side, m.hard, plan.ease);
+  // a run: your thumb goes straight through, only softer. Getting past him is the hard part.
+  if (m.kind === "dribble") return { ...f, swingDeg: 0, wobble: 0, under: 0, help: 0, best: false, knock: true };
+  return { ...f, cy: plan.cy ?? (plan.number ? (plan.number <= 4 ? -0.1 : -0.8) : f.cy) };
+}
+/** `ease`: a nudge for one kick whose picture is harder or kinder than most (+ kinder), in the same units as `hard`. */
+export function footFor(as: Who, side: Side, hard: number, ease = 0): Foot {
+  const h = Math.max(0, Math.min(1, hard - ease));
+  if (as === "marv" && side === "left") return { side, bad: 0, swingDeg: 0, periodS: 1, wobble: 0, under: 0, help: h <= 0 ? 1 : lerp(0.97, 0.6, h * 2), knock: false, best: true, cy: LOW, skills: { power: 98, technique: 99 }, keeper: Math.round(lerp(5, 60, h * 1.6)) };
+  const wild = as !== "ellis" && !(as === "you" && side === "right"); // the foot that has to be learned
+  const keeper = Math.round(lerp(25, 65, h));
+  if (!wild) return { side, bad: h * 0.1, swingDeg: as === "ellis" ? 0 : h, periodS: 1.5, wobble: 0.02 * h, under: 0, help: HELP(h), knock: false, best: false, cy: LOW, skills: as === "ellis" ? { power: 62, technique: 84 } : { power: 70, technique: 78 }, keeper };
+  // from about 0.45 up the foot is against you; below that it has started to help
+  const b = Math.max(0, (h - 0.37) / 0.48);
   return {
-    side, bad,
-    swingDeg: 16 * Math.pow(bad, 1.3), periodS: lerp(1.45, 1.05, bad), wobble: 0.15 * bad, under: 0.95 * Math.pow(bad, 1.25), sweet: 0,
-    skills: own ? { power: 68, technique: 72 } : { power: Math.round(lerp(70, 60, hard)), technique: Math.round(lerp(76, 34, hard)) },
-    keeper: own ? keeper : Math.round(lerp(40, 60, hard)),
+    side, bad: h, swingDeg: 15 * Math.pow(b, 1.2), periodS: lerp(1.5, 1.05, h), wobble: 0.14 * h, under: 1.05 * Math.pow(b, 1.1),
+    help: HELP(h), knock: false, best: false, cy: LOW, skills: { power: Math.round(lerp(72, 74, h)), technique: Math.round(lerp(80, 60, h)) }, keeper,
   };
 }
+/** A little over the middle of the ball: hard and low. */
+const LOW = -0.4;
+/** How much a foot helps at this difficulty: nearly all the way when it is easy, nothing in October. */
+const HELP = (h: number): number => Math.max(0, lerp(0.95, 0, h / 0.65));
 
 const TAU = Math.PI * 2;
 /** The swing `t` seconds after your thumb went down: degrees off your thumb (+ clockwise on the screen), and the share of the power. It starts at nothing, so the first pull is never a jump. */
@@ -75,22 +96,40 @@ export function swingAt(f: Foot, t: number, phase = 0): { deg: number; pow: numb
 /** Where the boot really meets the ball, from where you tapped (ball radii, + right and + under). `r`: 0..1. */
 export function meetAt(f: Foot, tap: { cx: number; cy: number }, r: number): { cx: number; cy: number } {
   let { cx, cy } = tap;
-  if (f.sweet > 0) { cx = lerp(cx, 0, f.sweet); cy = lerp(cy, -0.28, f.sweet); }
+  if (f.help > 0) { cx = lerp(cx, 0, f.help); cy = lerp(cy, f.cy, f.help); }
   cy += f.under * (0.8 + 0.4 * r);
   const d = Math.hypot(cx, cy);
   return d > 0.98 ? { cx: (cx / d) * 0.98, cy: (cy / d) * 0.98 } : { cx, cy };
 }
-
-/** Marv's left: your aim leans towards the nearest good spot in the goal, just inside a post. Degrees to turn the kick by. */
-export function sweetTurn(f: Foot, ball: { x: number; y: number }, dir: { x: number; y: number }, posts: [number, number]): number {
-  if (!(f.sweet > 0) || dir.y >= -0.05) return 0;
-  const L = Math.hypot(dir.x, dir.y) || 1, at = ball.x + (dir.x / L) * (ball.y / (-dir.y / L));
-  const spots = [posts[0] + 0.75, posts[1] - 0.75];
-  const want = Math.abs(at - spots[0]) < Math.abs(at - spots[1]) ? spots[0] : spots[1];
-  if (Math.abs(at - want) > 5) return 0; // nowhere near the goal: that is where you meant it
-  const a0 = Math.atan2(at - ball.x, ball.y), a1 = Math.atan2(want - ball.x, ball.y);
-  return ((a1 - a0) * 180) / Math.PI * f.sweet;
+/** What the arrow settles on: just inside either post, or the number you were told to hit. The kick that cannot miss (`away`: where the keeper is) goes where he isn't. */
+export function goodSpots(posts: [number, number], o: { number?: number; away?: number } = {}): number[] {
+  if (o.number) return [numberAt(o.number, posts).x];
+  const two = [posts[0] + 0.7, posts[1] - 0.7];
+  return o.away === undefined ? two : [Math.abs(two[0] - o.away) > Math.abs(two[1] - o.away) ? two[0] : two[1]];
 }
+/** The painted numbers: 1 2 3 4 along the top, 5 6 7 8 along the bottom. The middle of one, and half its size. */
+export function numberAt(n: number, posts: [number, number], high = 2.44): { x: number; z: number; hw: number; hh: number } {
+  const w = (posts[1] - posts[0]) / 4;
+  return { x: posts[0] + w * (((n - 1) % 4) + 0.5), z: n <= 4 ? high * 0.75 : high * 0.25, hw: w / 2, hh: high / 4 };
+}
+
+/**
+ * How far to turn the kick, degrees, from where YOUR arrow points (before any help) to where a good foot puts it. A
+ * wild aim is nowhere near a good spot and is left alone: that is where you meant it. `best` reaches from anywhere.
+ */
+export function helpTurn(f: Foot, ball: { x: number; y: number }, dir: { x: number; y: number }, spots: number[]): number {
+  if (!(f.help > 0) || dir.y >= -0.05) return 0;
+  const at = ball.x + dir.x * (ball.y / -dir.y);
+  const want = spots.reduce((p, q) => (Math.abs(at - q) < Math.abs(at - p) ? q : p));
+  if (Math.abs(at - want) > (f.help >= 1 ? 40 : 5)) return 0;
+  const a0 = Math.atan2(at - ball.x, ball.y), a1 = Math.atan2(want - ball.x, ball.y);
+  return (((a1 - a0) * 180) / Math.PI) * f.help;
+}
+/**
+ * The power the match gets for your pull (0..1). The kick that cannot miss is struck however softly you pull; a knock
+ * past a man always lands in the space behind him (soft: near him; hard: further on), never at the keeper.
+ */
+export const powerFor = (f: Foot, pull: number): number => (f.knock ? 0.27 + 0.1 * pull : f.help >= 1 ? Math.max(0.85, pull) : pull);
 
 /** How often this kick should go in, for the test: about nine in ten at nothing, one in five in October. */
 export const targetRate = (hard: number): number => 0.92 - 0.92 * hard;

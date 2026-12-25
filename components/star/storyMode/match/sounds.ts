@@ -42,7 +42,7 @@ export function hush(ms = 70): void {
 export function unhush(): void { if (held !== null) { window.clearTimeout(held); held = null; setMatchSoundMuted(false); } }
 
 /** Is this a place where the match's stadium sounds would be a lie? */
-export const isSmall = (g: GroundId): boolean => g === "rec" || g === "cage" || g === "training";
+export const isSmall = (g: GroundId): boolean => g === "rec" || g === "cage" || g === "garages" || g === "training";
 
 /** Rain on a hood, wind on an open pitch: soft noise, made here. Returns its off switch. */
 export function weather(kind: "rain" | "wind", vol: number): () => void {
