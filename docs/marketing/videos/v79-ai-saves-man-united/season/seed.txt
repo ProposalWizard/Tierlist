@@ -1,0 +1,4 @@
+5
+The season the film shows, for all three saves. The rule: the first season, counting from season 1, in which the nobody save goes down.
+Found on 25 December 2026, before either AI had been asked for a plan. The winner is decided by seasons 1 to 10,000, not by this one.
+While the season was being built every test used seasons from 9,000,001 up. Seasons 1 to 5 were first run to find this number, with the nobody save only.
