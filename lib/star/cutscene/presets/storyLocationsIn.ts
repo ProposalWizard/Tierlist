@@ -64,7 +64,7 @@ export const STORY_LOCATIONS_IN = {
       // Nicky on the settle with the clean square behind him, Clive round the side, your back to the room
       table: m(-1.62, 0, -2.74, 0), table2: m(-2.36, 0, -1.4, 82), chair: m(-1.34, 0, -0.68, 194),
       // the bar: Dad on a high stool, you next to him, Keith behind it; both of them can see the telly
-      bar: m(0.94, PUB.stool, -1.0, 100), bar2: m(0.86, 0, 0.16, 140), behind: m(2.14, 0, -0.9, 262), door: m(-0.1, 0, 1.75, 180),
+      bar: m(0.94, PUB.stool, -1.0, 100), bar2: m(0.92, 0, 0.36, 140), behind: m(2.14, 0, -0.9, 262), door: m(-0.1, 0, 1.75, 180),
       "put.table": m(-1.52, PUB.table.top + 0.003, -1.28, 180), "put.coat": m(-1.34, 0.92, -0.45, 0), "put.bar": m(1.34, PUB.bar.top + 0.003, -0.72, 90), "put.square": m(-1.62, 1.72, -3.08, 0),
     },
     establish: { pos: [-0.12, 1.42, 2.0], look: [-0.3, 1.04, -1.6], lens: 23 },
