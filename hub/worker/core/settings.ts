@@ -106,10 +106,10 @@ export const partnerRules = {
   "partners.list": query(["partners"], z.object({ archived: z.boolean().optional() }).strict(), (c, a) => c.t.partners.where(`archivedAt IS ${a.archived ? "NOT " : ""}NULL ORDER BY name COLLATE NOCASE LIMIT 500`)),
 };
 
-/** Whom a job is for: "Mikey" and "Mikey's Claude" are the same, his chats see it first. A bot is known by its name once it has done something here. */
+/** Whom a job is for: "Mikey" and "Mikey's Claude" are the same, his chats see it first. A bot is known by its name once it has done something here: in the newest 20,000 lines, or a name nobody knows would read the history of years. */
 function askedOf(c: Ctx, x: string): Pick<T.Ask, "forId" | "forLabel"> {
   const name = x.trim(), own = /^(.+?)(?:['\u2019]s?)?\s+(?:claude|chat|ai|assistant)$/i.exec(name)?.[1], who = [name, own, own?.replace(/s$/i, "")].find((q) => q && c.t.people.first("lower(name)=lower(?) AND goneAt IS NULL", q)); if (who) return { forId: c.person(who), forLabel: null };
-  const bot = c.who.label?.toLowerCase() === name.toLowerCase() ? c.who.label : c.t.events.first("label IS NOT NULL AND lower(label)=lower(?) ORDER BY id DESC", name)?.label; if (bot) return { forId: null, forLabel: bot }; return { forId: c.person(name), forLabel: null };
+  const bot = c.who.label?.toLowerCase() === name.toLowerCase() ? c.who.label : c.t.events.first("id>(SELECT max(id) FROM events)-20000 AND label IS NOT NULL AND lower(label)=lower(?) ORDER BY id DESC", name)?.label; if (bot) return { forId: null, forLabel: bot }; return { forId: c.person(name), forLabel: null };
 }
 export const askRules = {
   /** Leaves a job for whichever Claude looks next, or for the Claude of one person (`for`). The same job left twice is one job. */
