@@ -9,7 +9,9 @@ export const PLACED = ["swipe", "video", "board", "page", "file"] as const;
 export type Placed = (typeof PLACED)[number];
 export interface Ref { what: Placed; id: string; name: string; picture: boolean }
 export const refAddress = (what: Placed, id: string) => `hub:${what}/${id}`;
-export const refLine = (r: { what: Placed; id: string; name: string; picture?: boolean }) => `${r.picture ? "!" : ""}[${r.name.replace(/[[\]\r\n]+/g, " ").replace(/\s+/g, " ").trim() || "Untitled"}](${refAddress(r.what, r.id)})`;
+/** A name as it can stand inside a link: brackets, backticks and backslashes would break the line it is on. */
+export const placedName = (name: string) => name.replace(/[[\]\\`\s\u0000-\u001f]+/g, " ").trim() || "Untitled";
+export const refLine = (r: { what: Placed; id: string; name: string; picture?: boolean }) => `${r.picture ? "!" : ""}[${placedName(r.name)}](${refAddress(r.what, r.id)})`;
 export function readAddress(href: string | null | undefined): { what: Placed; id: string } | null { const m = /^hub:(swipe|video|board|page|file)\/([A-Za-z0-9_-]{4,40})$/.exec(href ?? ""); return m ? { what: m[1] as Placed, id: m[2]! } : null; }
 export function refsIn(body: string): Ref[] { return [...body.matchAll(/(!?)\[([^\]\n]*)\]\(hub:(swipe|video|board|page|file)\/([A-Za-z0-9_-]{4,40})\)/g)].map((m) => ({ picture: m[1] === "!", name: m[2]!, what: m[3] as Placed, id: m[4]! })); }
 
