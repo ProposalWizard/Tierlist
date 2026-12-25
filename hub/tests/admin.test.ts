@@ -63,6 +63,18 @@ describe("lists", () => {
   });
 });
 
+describe("your own rules in a rulebook", () => {
+  const ID = "youtube/short", own = (w: World) => w.as(H, "basics", {}).rules[ID];
+  it("two people can change the same book at the same moment, and both changes stay", () => {
+    const w = world(); w.as(H, "rule.change", { id: ID, add: "Name the player first" }); w.as(M, "rule.change", { id: ID, add: "No music under the hook" }); w.as(M, "rule.change", { id: ID, off: "Three hashtags" }); w.as(H, "rule.change", { id: ID, cadence: "5 a week" }); w.as(H, "rule.change", { id: ID, times: ["18:00", "Friday 16:00"] });
+    expect(own(w)).toEqual({ notes: ["Name the player first", "No music under the hook"], off: ["Three hashtags"], cadence: "5 a week", times: ["18:00", "Friday 16:00"] });
+    expect(() => w.as(H, "rule.change", { id: ID, add: "name the PLAYER first" })).toThrow("there already");
+  });
+  it("is gone when nothing of it is left", () => { const w = world(); w.as(H, "rule.change", { id: ID, add: "One", off: "Two", cadence: "Daily", times: ["18:00"] }); w.as(H, "rule.change", { id: ID, take: "One" }); w.as(H, "rule.change", { id: ID, on: "Two" }); w.as(H, "rule.change", { id: ID, cadence: null, times: null }); expect(own(w)).toBeUndefined(); expect(w.db.all("SELECT * FROM rules")).toEqual([]); });
+  it("someone who only looks changes nothing", () => { const w = world(); expect(() => w.as(viewer, "rule.change", { id: ID, add: "x" })).toThrow("You can look and leave notes here"); });
+  it("stops at forty", () => { const w = world(); for (let i = 0; i < 40; i++) w.as(H, "rule.change", { id: ID, add: `Rule ${i}` }); expect(() => w.as(H, "rule.change", { id: ID, add: "One more" })).toThrow("Forty rules"); });
+});
+
 describe("messages out", () => {
   it("only someone who runs the profile sees them, and never the whole address", () => {
     const w = world(), secret = "https://hooks.example.com/services/T0/B0/very-secret"; const { id } = w.as(M, "hook.save", { name: "Slack", url: secret, kinds: ["post_failed", "account_lost"], format: "slack" });
@@ -105,7 +117,7 @@ describe("people and profiles", () => {
   it("says which app keys are in place, by name only", () => { b.db.run("INSERT INTO apps (name,sealed,hint,by,at) VALUES ('google','SEALED','1234567890','x',1), ('push','P',NULL,'x',1)"); const a = as(T.Vee!, "hub.about", {}); expect(a).toEqual({ apps: ["google"], admins: ["Harry"] }); });
   it("puts a profile away and brings it back with everyone in it", () => {
     expect(() => as(T.Mikey!, "space.archive", { id: kib, name: "Knowitball" })).toThrow("Only the person who runs the hub"); expect(() => as(T.Harry!, "space.archive", { id: kib, name: "Knowit" })).toThrow('Type "Knowitball"'); const { key } = as(T.Mikey!, "keys.create", { space: kib, label: "x", kind: "claude" }), { token } = as(T.Harry!, "people.invite", { space: kib, name: "Sam" });
-    as(T.Harry!, "space.archive", { id: kib, name: "knowitball" }); expect(b.me(T.Leo!)!.spaces).toEqual([]); expect(b.enterKey(key)).toBeNull(); expect(() => b.lookInvite(token, null)).toThrow("Ask for a new one"); expect(as(T.Harry!, "space.closed", {}).map((s) => s.name)).toEqual(["Knowitball"]); expect(as(T.Mikey!, "space.closed", {})).toEqual([]);
+    as(T.Harry!, "space.archive", { id: kib, name: "knowitball" }); expect(b.me(T.Leo!)!.spaces).toEqual([]); expect(b.enterKey(key)).toBeNull(); expect(() => b.lookInvite(token, null)).toThrow("Ask for a new one"); expect(as(T.Harry!, "space.closed", {}).map((s) => s.name)).toEqual(["Knowitball"]); expect(as(T.Mikey!, "space.closed", {})).toEqual([]); const rest = b.me(T.Harry!)!.spaces; expect(rest.length).toBe(1); expect(() => as(T.Harry!, "space.archive", { id: rest[0]!.id, name: rest[0]!.name })).toThrow("the only profile you have");
     expect(() => as(T.Mikey!, "space.open", { id: kib })).toThrow("Only the person who runs the hub"); as(T.Harry!, "space.open", { id: kib }); expect(b.me(T.Leo!)!.spaces.map((s) => s.name)).toEqual(["Knowitball"]); expect(b.enterKey(key)).toBeTruthy(); expect(b.lookInvite(token, null).name).toBe("Sam");
   });
   it("a key is shown once and is in no other answer", () => {

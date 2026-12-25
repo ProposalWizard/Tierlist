@@ -6,6 +6,7 @@ import type { Account } from "../../../../shared/types";
 import { ButtonLink, Notice, Pick, PlatformMark, useAccounts } from "../../kit";
 import { useBook, type ResultOf } from "../../lib/hub";
 import { useMe, useSpace } from "../../lib/me";
+import { and } from "../settings/bits";
 import css from "./accounts.module.css";
 import { GroupName } from "./GroupName";
 
@@ -47,7 +48,6 @@ export type Doors = ReturnType<typeof useDoors>;
 /** A plain link, so the whole page goes to the platform's own sign-in. */
 export const Connect = ({ of: a, doors, children = "Connect", go, small }: { of: Pick<Account, "id" | "platform" | "name">; doors: Doors; children?: ReactNode; go?: boolean; small?: boolean }) => <ButtonLink href={doors.href(a.platform, { account: a.id })} target="_self" go={go} small={small} aria-label={`${String(children)}: ${a.name}, ${PLATFORM[a.platform].name}`}>{children}</ButtonLink>;
 
-const and = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
 /** One line on top when accounts can't be connected because the hub has no key for them yet. */
 export function KeysFirst({ platforms, doors }: { platforms: Platform[]; doors: Doors }) {
   const shut = [...new Set(platforms)].filter((p) => doors.open(p) === false && doors.door(p)); if (!shut.length) return null;

@@ -4,6 +4,7 @@ import type * as T from "../../shared/types";
 import { niceDay, niceWhen } from "../../shared/time";
 import { sentText } from "../../shared/words";
 import type { Ctx } from "./kit";
+import { markOf, printOf } from "./print";
 
 const marks = (n: number) => Array(n).fill("?").join(",");
 /** Runs a query over many ids, 80 at a time (the database takes 100 values at once). */
@@ -46,11 +47,12 @@ export function posterOf(c: Ctx, v: T.Version | null | undefined, pics: Map<stri
 }
 
 export function versionViews(c: Ctx, versions: T.Version[]): T.VersionView[] {
-  const files = c.t.files.many(versions.flatMap((v) => [v.posterId, v.sheetId, ...v.files]));
+  const files = c.t.files.many(versions.flatMap((v) => [v.posterId, v.sheetId, ...v.files])), videos = c.t.videos.many(versions.map((v) => v.videoId));
+  const as = (v: T.Version, f: T.FileRow) => { const x = videos.get(v.videoId); return x ? fileName(x, v.n, extOf(f.name, f.type), v.files.length > 1 ? v.files.indexOf(f.id) + 1 : undefined) : undefined; };
   const open = new Map(each<{ k: string; n: number }>(c, versions.map((v) => v.id), (l) => `SELECT versionId k, count(*) n FROM notes WHERE versionId IN (${l}) AND doneAt IS NULL AND parentId IS NULL GROUP BY versionId`).map((r) => [r.k, r.n]));
   return versions.map((v) => ({
     ...v, approved: !!v.approvedAt, openNotes: open.get(v.id) ?? 0, poster: posterOf(c, v, files), sheet: urlOf(c, files.get(v.sheetId ?? "")),
-    urls: v.files.map((id) => files.get(id)).filter((f): f is T.FileRow => !!f && f.state === "ready").map((f) => ({ id: f.id, url: c.out.link(f), type: f.type, name: f.name, bytes: f.bytes, download: c.out.link(f, { download: true }) })),
+    urls: v.files.map((id) => files.get(id)).filter((f): f is T.FileRow => !!f && f.state === "ready").map((f) => ({ id: f.id, url: c.out.link(f), type: f.type, name: f.name, bytes: f.bytes, download: c.out.link(f, { download: true, as: as(v, f) }) })),
   }));
 }
 
@@ -77,9 +79,9 @@ export function postViews(c: Ctx, posts: T.Post[]): T.PostView[] {
         problems: live && t.state !== "done" && t.state !== "cancelled" ? checkTarget({ platform: a.platform, name: a.name, kind: p.kind, how: a.how, connected: a.state === "ok" || a.how === "hand" || a.how === "practice", words: t.words, files: facts }).map((x) => ({ ...x, accountId: a.id })) : [] };
     });
     const missed = p.state === "draft" && p.at != null && p.at < c.now;
-    return { ...p, approvedPrint: null, targets: tv, missed, problems: postProblems(c, p, ver, vf, tv, missed),
+    return { ...p, approvedPrint: null, print: markOf(printOf(p, targets.filter((t) => t.postId === p.id), v.coverId)), targets: tv, missed, problems: postProblems(c, p, ver, vf, tv, missed),
       video: { id: v.id, code: v.code, title: v.title, kind: v.kind, poster: urlOf(c, files.get(v.coverId ?? "")) ?? posterOf(c, ver, files), who: v.who }, version: { id: ver.id, n: ver.n, approved: !!ver.approvedAt },
-      files: vf.map((f, i) => ({ name: fileName(v, ver.n, extOf(f.name, f.type), vf.length > 1 ? i + 1 : undefined), type: f.type, url: c.out.link(f), download: c.out.link(f, { download: true }) })) };
+      files: vf.map((f, i) => { const name = fileName(v, ver.n, extOf(f.name, f.type), vf.length > 1 ? i + 1 : undefined); return { name, type: f.type, url: c.out.link(f), download: c.out.link(f, { download: true, as: name }) }; }) };
   });
 }
 function postProblems(c: Ctx, p: T.Post, ver: T.Version, files: T.FileRow[], ts: T.TargetView[], missed: boolean): Problem[] {
@@ -89,12 +91,14 @@ function postProblems(c: Ctx, p: T.Post, ver: T.Version, files: T.FileRow[], ts:
   if (!ver.approvedAt) out.push({ level: "warn", where: "yes", text: `Version ${ver.n} hasn't been approved yet. Saying yes to this post approves it too.` });
   if (missed) out.push({ level: "stop", where: "time", text: "The time has gone by. Pick a new one." });
   if (!ts.length) out.push({ level: "stop", where: "account", text: "Pick at least one account." });
-  if (!p.repeatOk) for (const t of ts) {
+  // A chat can ask for "post it again" too, so whoever says yes still sees that it is a second time.
+  const level = p.repeatOk ? "warn" as const : "stop" as const, end = p.repeatOk ? "This puts it there once more." : 'Tick "post it again" if you mean to.';
+  if (!p.repeatOk || p.state === "draft") for (const t of ts) {
     const was = c.t.published.first("videoId=? AND accountId=? AND goneAt IS NULL AND (targetId IS NULL OR targetId<>?) ORDER BY at DESC", p.videoId, t.accountId, t.id);
-    if (was) { out.push({ level: "stop", where: "account", accountId: t.accountId, text: `This video already went to ${t.account.name} on ${niceDay(c.day(was.at), c.today)}. Tick "post it again" if you mean to.` }); continue; }
+    if (was) { out.push({ level, where: "account", accountId: t.accountId, text: `This video already went to ${t.account.name} on ${niceDay(c.day(was.at), c.today)}. ${end}` }); continue; }
     if (t.state === "done" || t.state === "cancelled") continue;
     const next = c.db.all<{ at: number }>("SELECT p.at FROM posts p JOIN targets t ON t.postId=p.id WHERE p.videoId=? AND p.id<>? AND p.state IN ('approved','sending') AND t.accountId=? AND t.state NOT IN ('done','failed','cancelled') LIMIT 1", p.videoId, p.id, t.accountId)[0];
-    if (next) out.push({ level: "stop", where: "account", accountId: t.accountId, text: `This video is already set to go to ${t.account.name}, ${niceWhen(next.at, c.tz, c.now)}. Tick "post it again" if you mean to.` });
+    if (next) out.push({ level, where: "account", accountId: t.accountId, text: `This video is already set to go to ${t.account.name}, ${niceWhen(next.at, c.tz, c.now)}. ${end}` });
   }
   return out;
 }
