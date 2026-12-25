@@ -575,7 +575,7 @@
        "who": "manager",
        "say": [
         "\"Traffic was bad,\" he says to {physio.short}. \"Is he all right for a run of games?\"",
-        "\"Ask him,\" she says."
+        "{physio.short} looks at you. \"Ask him,\" she says."
        ],
        "replies": [
         {

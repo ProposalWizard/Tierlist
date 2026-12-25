@@ -304,7 +304,8 @@
       "arrive:training"
      ],
      "requires": [
-      "arc.path=='yes'"
+      "arc.path=='yes'",
+      "sameClub"
      ]
     },
     "setup": [

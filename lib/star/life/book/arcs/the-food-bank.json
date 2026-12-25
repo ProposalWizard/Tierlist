@@ -57,6 +57,11 @@
    "id": "the-cheque",
    "title": "The shelf",
    "text": "They got a shelf with it. It's in the hall, in its box. Your mum hangs her coat on it."
+  },
+  {
+   "id": "the-last-tin",
+   "title": "One tin",
+   "text": "There's one tin left. It's on a shelf in your mum's kitchen, with the label at the front. Nobody's allowed to open it."
   }
  ],
  "promises": {
@@ -600,7 +605,10 @@
           "slot": "mum",
           "bond": 6
          }
-        ]
+        ],
+        "arc": {
+         "end": "the-last-tin"
+        }
        }
       ],
       "tone": "confident",

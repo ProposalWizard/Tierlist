@@ -388,6 +388,9 @@
     "trigger": {
      "when": [
       "arrive:training"
+     ],
+     "requires": [
+      "sameClub"
      ]
     },
     "setup": [],
@@ -806,7 +809,8 @@
       ],
       "tone": "confident",
       "requires": [
-       "arc.pens>=1"
+       "arc.pens>=1",
+       "sameClub"
       ]
      }
     ],

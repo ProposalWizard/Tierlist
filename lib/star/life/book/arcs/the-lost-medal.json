@@ -47,12 +47,12 @@
   {
    "id": "still-out-there",
    "title": "In the jar",
-   "text": "{if arc.path=='told'}Half your medal's in a jar in the groundsman's shed, next to the gaffer's tooth. He's still out there after the other half.{/if}{if !arc.path=='told'}Your medal's in a jar in the groundsman's shed, next to the gaffer's tooth. He gives it a rattle when you go past.{/if}"
+   "text": "{if arc.path=='told'}Half your medal's in a jar in the groundsman's shed, next to the gaffer's tooth. He's still out there after the other half.{/if}{if !arc.path=='told'}Your medal's in a jar in the groundsman's shed, next to the gaffer's tooth. He gives it a rattle when anybody goes past.{/if}"
   },
   {
    "id": "it-was-this",
    "title": "It was that",
-   "text": "It's back in your sock. {if arc.said=='keys'}{groundsman.short} still asks after your car keys.{/if}{if !arc.said=='keys'}{groundsman.short} still asks if you're having a nice walk.{/if}"
+   "text": "It's back in your sock. {if arc.said=='keys'}{groundsman.short} still tells everybody you'd lost your car keys.{/if}{if !arc.said=='keys'}{groundsman.short} still tells everybody you were having a walk.{/if}"
   }
  ],
  "promises": {},
@@ -334,6 +334,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You've moved clubs. You've come back to hand your locker key in.{/if}",
      "{if arc.path=='told'}Pitch two's still roped off. {groundsman.short}'s in the middle of it on a cushion, with a sieve. His nephew's asleep in the wheelbarrow.{/if}",
      "{if !arc.path=='told'}{groundsman.short}'s sat outside his shed with a big jar on his knee.{/if}"
     ],

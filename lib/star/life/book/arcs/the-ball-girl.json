@@ -431,7 +431,7 @@
         }
        },
        {
-        "text": "You give the keeper his. He reads it out at dinner. It's two sides.",
+        "text": "{if sameClub}You give the keeper his. He reads it out at dinner.{/if}{if !sameClub}You post the keeper his, to your old place. He rings up and reads it out.{/if} It's two sides.",
         "npc": [
          {
           "slot": "kidfan",

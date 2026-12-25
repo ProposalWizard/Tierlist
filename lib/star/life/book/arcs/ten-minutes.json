@@ -22,7 +22,9 @@
   "stage": "established",
   "when": [
    "age>=22",
-   "age<=29"
+   "age<=29",
+   "!phase:last-day",
+   "!phase:over"
   ]
  },
  "shape": {
@@ -703,7 +705,8 @@
       "arrive:training"
      ],
      "requires": [
-      "!arc.deal=='reported'"
+      "!arc.deal=='reported'",
+      "sameClub"
      ]
     },
     "setup": [
@@ -1063,7 +1066,7 @@
         "cutscene": "cs-drive-past"
        },
        {
-        "text": "He types it with two fingers. Just. A. Pen. \"Right,\" he says. They leave the mints. {vet.short} is stood by your car when you come out. He's done your windscreen. With his sleeve.",
+        "text": "He types it with two fingers. Just. A. Pen. \"Right,\" he says. They leave the mints. {vet.short}'s{if !sameClub} driven all the way over, and he's{/if} stood by your car when you come out. He's done your windscreen. With his sleeve.",
         "cutscene": "cs-drive-past",
         "npc": [
          {

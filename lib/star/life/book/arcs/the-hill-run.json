@@ -22,7 +22,9 @@
   "stage": "any",
   "when": [
    "club:leeds-united",
-   "clubApps<=10"
+   "clubApps<=10",
+   "!phase:last-day",
+   "!phase:over"
   ]
  },
  "shape": {
@@ -553,7 +555,9 @@
      ]
     },
     "setup": [
-     "The hill again, for somebody else this time. Four eleven, he got. Then the chip shop. {legend.short}'s last in. There's one seat left, at your table, and it's got its back to the door."
+     "{if sameClub}The hill again, for somebody else this time. Four eleven, he got. Then the chip shop.{/if}",
+     "{if !sameClub}You've moved clubs, but you still come back for the chips. They've had some new lads up the hill today.{/if}",
+     "{legend.short}'s last in. There's one seat left, at your table, and it's got its back to the door."
     ],
     "choices": [
      {

@@ -50,12 +50,12 @@
   {
    "id": "out-of-ten",
    "title": "He's copying",
-   "text": "You do the marks with him now. He says you're soft. You gave the soup a seven on Thursday, and he's still going on about it."
+   "text": "{if sameClub}You do the marks with him now. He says you're soft. You gave the soup a seven on Thursday, and he's still going on about it.{/if}{if !sameClub}He rings you on a Thursday, to see what you'd give the soup. You've not had the soup. \"Guess,\" he says.{/if}"
   },
   {
    "id": "never-sang",
    "title": "Four seconds",
-   "text": "He still whistles it in the tunnel. It gets to the middle, and it stops, and then it starts again. You've timed it. It's four seconds."
+   "text": "{if sameClub}He still whistles it in the tunnel. It gets to the middle, and it stops, and then it starts again.{/if}{if !sameClub}You've caught yourself whistling it, at your new place. You get to the middle, and you stop.{/if} You've timed it. It's four seconds."
   }
  ],
  "promises": {
@@ -429,7 +429,8 @@
      ],
      "requires": [
       "lastGoals>=1",
-      "lastWon"
+      "lastWon",
+      "sameClub"
      ]
     },
     "setup": [
@@ -573,6 +574,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You've moved clubs. You've only come back for the soup.{/if}",
      "There's a lad up from the youth team, stood on the chair. He's gone white. {legend.short}'s got two pads with him. He pushes one across the table at you.",
      "{if mem(legend,'skipped-my-lesson')}\"You never came, that Tuesday,\" he says. \"You can still mark.\"{/if}{if mem(legend,'came-to-my-lesson')}\"I've still got the hall, Tuesdays,\" he says.{/if}"
     ],

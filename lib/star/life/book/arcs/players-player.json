@@ -295,8 +295,11 @@
      ]
     },
     "setup": [
-     "{if arc.path=='him'}{mate.short}'s brought the bedpan in, to show everybody. There's crumbs in it.{/if}",
-     "{if !arc.path=='him'}{mate.short}'s going round the dressing room with a list. He's been to everybody else, and he's saved you till last.{/if}"
+     "{if !sameClub}You've got a new club. {mate.short}'s driven over there on his day off.{/if}",
+     "{if arc.path=='him' && sameClub}{mate.short}'s brought the bedpan in, to show everybody. There's crumbs in it.{/if}",
+     "{if arc.path=='him' && !sameClub}He's brought the bedpan, to show everybody. There's crumbs in it.{/if}",
+     "{if !arc.path=='him' && sameClub}{mate.short}'s going round the dressing room with a list. He's been to everybody else, and he's saved you till last.{/if}",
+     "{if !arc.path=='him' && !sameClub}He's got a list. He's been to everybody else, and he's saved you till last.{/if}"
     ],
     "talk": {
      "start": {

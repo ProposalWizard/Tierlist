@@ -37,11 +37,8 @@
   },
   {
    "slot": "red",
-   "pick": "memory",
-   "tags": [
-    "stood-at-the-court"
-   ],
-   "optional": true
+   "pick": "legend",
+   "club": "liverpool"
   }
  ],
  "vars": {
@@ -278,11 +275,8 @@
      },
      {
       "slot": "red",
-      "pick": "memory",
-      "tags": [
-       "stood-at-the-court"
-      ],
-      "optional": true
+      "pick": "legend",
+      "club": "liverpool"
      }
     ]
    },
@@ -466,11 +460,8 @@
      },
      {
       "slot": "red",
-      "pick": "memory",
-      "tags": [
-       "stood-at-the-court"
-      ],
-      "optional": true
+      "pick": "legend",
+      "club": "liverpool"
      }
     ]
    },
@@ -647,11 +638,8 @@
      },
      {
       "slot": "red",
-      "pick": "memory",
-      "tags": [
-       "stood-at-the-court"
-      ],
-      "optional": true
+      "pick": "legend",
+      "club": "liverpool"
      }
     ]
    },

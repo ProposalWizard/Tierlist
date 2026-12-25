@@ -52,7 +52,7 @@
   {
    "id": "spent",
    "title": "Not bad",
-   "text": "He sent the old fella a postcard, to make it look right. It had a donkey on it. He posted it in the box outside your ground.{if arc.owes==1} You asked him about your fiver. He said he was in Spain.{/if}"
+   "text": "He sent the old fella a postcard, to make it look right. It had a donkey on it. He posted it in the box outside the ground.{if arc.owes==1} You asked him about your fiver. He said he was in Spain.{/if}"
   }
  ],
  "promises": {
@@ -139,7 +139,7 @@
       "f1": {
        "who": "legend",
        "say": [
-        "\"Look, that's their left-back's,\" he says. \"1974. I bet him I'd score.\" \"And did you?\" \"He does their lounge now,\" he says. \"He asks about it every derby. Anyway, he thinks I'm in Spain.\"",
+        "\"Look, that's their left-back's,\" he says. \"1974. I bet him I'd score.\" You ask him if he did. \"He does their lounge now,\" he says. \"He asks about it every derby. Anyway, he thinks I'm in Spain.\"",
         "He puts it in your top pocket. \"Give him it for us, would you? After the game, yeah?\""
        ],
        "replies": [
@@ -342,7 +342,8 @@
    },
    "hint": "{legend.short}'s having a row with the drinks machine",
    "requires": [
-    "!arc.met==1"
+    "!arc.met==1",
+    "sameClub"
    ]
   },
   {

@@ -312,8 +312,8 @@
      ]
     },
     "setup": [
-     "{if arc.path=='bought'}You're giving {mate.short} a lift in. He's had his foot on the other brake since the end of your road.{/if}",
-     "{if arc.path=='half'}{mate.short}'s driving. You've got your side. It's got a brake.{/if}{if arc.path=='no'}{mate.short}'s giving you a lift in. He's not sold it.{/if}",
+     "{if arc.path=='bought'}You're giving {mate.short} a lift. He's had his foot on the other brake since the end of your road.{/if}",
+     "{if arc.path=='half'}{mate.short}'s driving. You've got your side. It's got a brake.{/if}{if arc.path=='no'}{mate.short}'s giving you a lift. He's not sold it.{/if}",
      "You're at the lights. A lad of about seventeen opens {if arc.path=='bought'}your{/if}{if !arc.path=='bought'}{mate.short}'s{/if} door. \"Can you budge up?\" he says. \"I can't do it from that side.\""
     ],
     "choices": [],

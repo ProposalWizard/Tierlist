@@ -85,7 +85,7 @@
       "o1": {
        "who": "mate",
        "say": [
-        "\"Look, if you score,\" he says. \"Don't go down the far end.\" \"What's down the far end?\" \"Nothing,\" he says. \"My dad.\""
+        "\"Look, if you score,\" he says. \"Don't go down the far end.\" You ask him what's down the far end. \"Nothing,\" he says. \"My dad.\""
        ],
        "replies": [
         {
@@ -117,7 +117,7 @@
       "o2": {
        "who": "mate",
        "say": [
-        "\"Nothing's wrong with him. They've got a song about me, down there.\" \"What, a nice one?\" He does his other boot up. \"He knows all the words,\" he says."
+        "\"Nothing's wrong with him. They've got a song about me, down there.\" You ask him if it's a nice one. He does his other boot up. \"He knows all the words,\" he says."
        ],
        "replies": [
         {
@@ -250,6 +250,9 @@
     "trigger": {
      "when": [
       "arrive:training"
+     ],
+     "requires": [
+      "sameClub"
      ]
     },
     "setup": [],

@@ -16,7 +16,7 @@
   ]
  },
  "start": {
-  "chance": 0.02,
+  "chance": 0.025,
   "careers": 0.45,
   "tier": "uncommon",
   "stage": "peak",
@@ -24,7 +24,9 @@
    "age>=24",
    "age<=31",
    "divisionLevel<=2 || fame>=45",
-   "!captain"
+   "!captain",
+   "!phase:run-in",
+   "!phase:over"
   ]
  },
  "shape": {
@@ -205,7 +207,7 @@
       "a2": {
        "who": "capt",
        "say": [
-        "{capt.short}'s got hold of your car door, so you can't shut it. \"Always call tails,\" he says. \"Does that work?\" \"About half the time,\" he says."
+        "{capt.short}'s got hold of your car door, so you can't shut it. \"Always call tails,\" he says. You ask him if that works. \"About half the time,\" he says."
        ],
        "replies": [
         {

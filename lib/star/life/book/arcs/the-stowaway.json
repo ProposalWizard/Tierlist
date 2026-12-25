@@ -99,7 +99,7 @@
       "a": {
        "who": "manager",
        "say": [
-        "The gaffer's out there in his slippers. \"Right,\" he says. \"OK. Right. Police. Her mother.\" He's patting his pockets. \"Who's got a phone?\" \"Where are my bananas?\" says the physio."
+        "The gaffer's out there in his slippers. \"Right,\" he says. \"OK. Right. Police. Her mother.\" He's patting his pockets. \"Who's got a phone?\" The physio's got her head in the hold. \"Where are my bananas?\" she says."
        ],
        "replies": [
         {
@@ -547,7 +547,8 @@
       "a": {
        "who": "kidfan",
        "say": [
-        "\"Yeah, I check the hold,\" she says, before you've said anything. \"Every trip. Twice.\" \"THREE times,\" says the kit man. \"Honestly. We had a lad in there Tuesday.\""
+        "\"Yeah, I check the hold,\" she says, before you've said anything. \"Every trip. Twice.\" The kit man's got his iron going. \"THREE times,\" he says. \"Honestly. We had a lad in there Tuesday.\"",
+        "{if !sameClub}She's counting socks. \"Your old lot wouldn't have me,\" she says. \"It was the bananas.\"{/if}"
        ],
        "replies": [
         {

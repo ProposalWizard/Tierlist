@@ -30,8 +30,7 @@
    "beat": "spot-4-spring",
    "needs": [
     "legend.known>=2",
-    "legend.bond>=26",
-    "sameClub"
+    "legend.bond>=26"
    ],
    "waitSeasons": 2,
    "else": {
@@ -518,6 +517,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You don't play here now. {legend.short} rang you up to come. He said Trevor asked.{/if}",
      "Everybody's out on pitch one, first thing, in a ring. {legend.short}'s got the spade.",
      "{if arc.dug=='turf'}There's a square of different grass in the middle, with sixteen stones round it. Trevor's stood in it.{/if}{if arc.dug=='spade'}There's a bucket on the centre spot. There's a gnome in it.{/if}",
      "{if arc.dug=='none'}There's nothing in the middle. It's a pitch.{/if}"
