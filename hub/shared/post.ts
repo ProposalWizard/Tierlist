@@ -15,6 +15,11 @@ export function usualOf<A extends Pick<Account, "id" | "groupId" | "platform" | 
   return accounts.filter((a) => a.groupId === firstGroup && a.platform !== "practice" && a.state !== "off" && takes(a, v.kind));
 }
 
+/* ------------------------------------------------ what a yes covers */
+/** Words or settings without what is empty and always in the same order, so two of them can be compared. */
+export const tidied = (o: object | null | undefined): Record<string, unknown> => (o ? Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null).sort(([a], [b]) => (a < b ? -1 : 1))) : {});
+export const alike = (a: object | null | undefined, b: object | null | undefined) => JSON.stringify(tidied(a)) === JSON.stringify(tidied(b));
+
 /* ------------------------------------------------ the settings each place has */
 export interface Setting {
   key: keyof PostOptions; label: string; note?: string;

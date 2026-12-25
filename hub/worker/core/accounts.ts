@@ -4,6 +4,7 @@ import type * as T from "../../shared/types";
 import { action, newId, oops, query, z, zClock, zId, zMaybe, zText, zUrl, type Ctx } from "./kit";
 import { takingBack, wakeTargets } from "./posts";
 import { urlOf } from "./views";
+import { refitAccount } from "./words";
 import { weekStart } from "../../shared/time";
 
 const acc = (c: Ctx, id: string) => { const a = c.t.accounts.get(id); if (!a) throw oops("gone", "That account is gone."); return a; };
@@ -49,6 +50,7 @@ export const accountRules = {
     if (a.times) set.times = [...new Set(a.times)].sort();
     for (const [k, v] of Object.entries(set)) if (v !== undefined) c.db.run(`UPDATE accounts SET ${k}=? WHERE id=?`, v === null ? null : typeof v === "object" ? JSON.stringify(v) : (v as string), id);
     if (byHand !== undefined && byHand !== (was.how === "hand")) wakeTargets(c, id);
+    if (a.words !== undefined) refitAccount(c, id);
     c.touch("accounts", "posts"); return acc(c, id);
   }),
   "account.order": action(z.object({ ids: z.array(zId).max(200) }).strict(), { site: true }, (c, a) => { a.ids.forEach((id, i) => c.db.run("UPDATE accounts SET sort=? WHERE id=?", i + 1, id)); c.touch("accounts"); return { ok: true }; }),
@@ -75,6 +77,19 @@ export const accountRules = {
     wakeTargets(c, row.id); c.job("account.sync", row.id); c.event("account_added", { accountId: row.id, text: `${row.name} (${PLATFORM[row.platform].name}) connected` }); c.touch("accounts", "posts"); return c.t.accounts.get(row.id)!;
   }),
   "account.lost": action(z.object({ id: zId, why: z.string().max(500) }).strict(), { hub: true }, (c, a) => { const x = c.t.accounts.get(a.id); if (!x || x.archivedAt || x.state === "lost") return { ok: true }; c.t.accounts.patch(x.id, { state: "lost", stateNote: a.why }); c.event("account_lost", { accountId: x.id, text: `${x.name}: ${a.why}` }); c.touch("accounts", "posts"); return { ok: true }; }),
+
+  /* service: the posting service (worker/engine/platforms/service.ts, worker/connect/service.ts) */
+  /** A lost login works again without joining: the posting service lets a person mend it on its own website. */
+  "account.back": action(z.object({ id: zId }).strict(), { hub: true }, (c, a) => { const x = c.t.accounts.get(a.id); if (!x || x.archivedAt || x.state !== "lost") return { ok: true }; c.db.run("UPDATE accounts SET state='ok', stateNote=NULL WHERE id=?", x.id); c.touch("accounts", "posts"); return { ok: true }; }),
+  /** The posting service sent a message about a post or an account. All it does is make the hub look now instead of in a while: nothing in the message is believed. */
+  "service.heard": action(z.object({ message: z.string().min(1).max(200), targetId: zId.optional(), platform: z.enum(PLATFORMS).optional(), externalId: z.string().max(200).optional() }).strict(), { hub: true }, (c, a) => {
+    const seen = c.meta<string[]>("service.heard") ?? []; if (seen.includes(a.message)) return { looks: 0 }; let looks = 0;
+    const t = a.targetId ? c.t.targets.get(a.targetId) : null, own = t && c.t.accounts.get(t.accountId);
+    if (t && own?.how === "service" && (t.state === "sending" || t.state === "checking") && c.count("SELECT count(*) n FROM jobs WHERE id=? AND runAt>?", `post.step:${t.id}`, c.now)) { c.db.run("UPDATE jobs SET runAt=? WHERE id=?", c.now, `post.step:${t.id}`); looks++; }
+    const as = t?.state === "done" && own?.how === "service" ? [own] : !t && a.platform && a.externalId ? c.t.accounts.where("how='service' AND archivedAt IS NULL AND platform=? AND externalId=?", a.platform, a.externalId) : [];
+    for (const x of as) if (!c.count("SELECT count(*) n FROM jobs WHERE id=? AND runAt<=?", `account.sync:${x.id}`, c.now + 60_000)) { c.job("account.sync", x.id, c.now + 5000); looks++; }
+    if (looks) c.setMeta("service.heard", [a.message, ...seen].slice(0, 60)); return { looks };
+  }),
 
   "accounts.list": query(["accounts", "results"], z.object({ archived: z.boolean().optional() }).strict(), (c, a) => ({ groups: c.t.groups.where("1=1 ORDER BY sort"), accounts: accountViews(c, c.t.accounts.where(`archivedAt IS ${a.archived ? "NOT " : ""}NULL ORDER BY sort`)) })),
 };

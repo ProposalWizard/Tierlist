@@ -79,6 +79,38 @@ describe("words before there is a post", () => {
   });
 });
 
+describe("a yes is for what was on the screen", () => {
+  it("the words a screen sends are the words that go out, whatever was saved in the meantime", () => {
+    const { w, v, a } = ready(["tiktok", "youtube"]), shown = w.as(harry, "words.first", { videoId: v.id, accountIds: [a.tiktok.id, a.youtube.id] }); w.as(claude, "words.save", { videoId: v.id, words: { caption: "A chat wrote this" } });
+    const p = w.as(harry, "post.send", { videoId: v.id, ...SIX, cover: null, accounts: [a.tiktok.id, a.youtube.id].map((id) => ({ accountId: id, words: shown[id]! })) }); for (const t of p.targets) { expect(t.words).toEqual(shown[t.accountId]); expect(t.text.text).not.toContain("A chat"); }
+  });
+  it("sending the usual words along does not cut an account loose: it still follows the video when the post comes back", () => {
+    const { w, v, a, get } = ready(["tiktok", "youtube"]), shown = w.as(harry, "words.first", { videoId: v.id, accountIds: [a.tiktok.id, a.youtube.id] }), p = w.as(harry, "post.send", { videoId: v.id, ...SIX, accounts: [{ accountId: a.tiktok.id, words: shown[a.tiktok.id]! }, { accountId: a.youtube.id, words: { ...shown[a.youtube.id]!, title: "Another title" } }] });
+    expect(p.targets.map((t) => t.edited)).toEqual([false, true]); w.as(helper, "post.move", { id: p.id, day: "2026-12-29", time: "18:00" }); w.as(helper, "words.save", { videoId: v.id, words: { caption: "New for everyone" } }); expect(get(p.id).targets.map((t) => t.words.caption?.includes("New for everyone"))).toEqual([true, false]);
+  });
+  it("another cover than the one shown: nothing is made", () => {
+    const { w, v, a, cover, send } = ready(["tiktok"]); cover(helper); expect(() => send(harry, ["tiktok"], { cover: null })).toThrow("The cover changed while you were looking"); expect(w.as(harry, "posts.list", { videoId: v.id })).toEqual([]);
+    const now = w.as(harry, "video.get", { id: v.id }).video.coverId; expect(send(harry, ["tiktok"], { cover: now }).video.coverId).toBe(now); expect(a.tiktok.id).toBeTruthy();
+  });
+  it("fixing a failed post and sending it again only works on the post as it was shown", () => {
+    const { w, send, target, fail, get } = ready(["tiktok", "youtube"]), p = send(), t = target(p.id, "tiktok"); w.clock.now = AT_SIX + MIN; fail(p.id, "tiktok"); fail(p.id, "youtube"); const seen = get(p.id).print; expect(get(p.id)).toMatchObject({ state: "failed", yesGone: false });
+    w.as(claude, "post.words", { targetId: target(p.id, "youtube").id, words: { title: "A chat's title" } }); expect(get(p.id).yesGone).toBe(true); expect(() => w.as(harry, "post.words", { targetId: t.id, words: { caption: "Fixed" }, seen })).toThrow("changed while you were looking"); expect(target(p.id, "tiktok").words.caption).not.toContain("Fixed");
+    const r = w.as(harry, "post.words", { targetId: t.id, words: { caption: "Fixed" }, seen: get(p.id).print }); expect(w.as(harry, "post.retry", { targetId: t.id, seen: r.print }).targets.find((x) => x.id === t.id)).toMatchObject({ state: "waiting", words: { caption: "Fixed" } }); expect(get(p.id).yesGone).toBe(false);
+  });
+  it("an account that joins later gets the words that were shown for it", () => {
+    const { w, a, v, send } = ready(["tiktok", "youtube"]), p = send(harry, ["tiktok"]), shown = w.as(harry, "words.first", { videoId: v.id, accountIds: [a.youtube.id] }); w.as(claude, "words.save", { videoId: v.id, words: { caption: "A chat wrote this" } });
+    const r = w.as(harry, "post.accounts", { id: p.id, accountIds: [a.tiktok.id, a.youtube.id], words: shown }); expect(r.state).toBe("approved"); expect(r.targets.find((t) => t.accountId === a.youtube.id)!.words).toEqual(shown[a.youtube.id]);
+  });
+  it("says who sent a post back, also when it was an upload that finished later", () => {
+    const { w, v, send, cover, get } = ready(["tiktok"]), p = send(); cover(helper); expect(get(p.id).state).toBe("draft"); expect(w.as(harry, "video.get", { id: v.id }).events.find((e) => e.kind === "post_back")).toMatchObject({ by: "u_help", via: "site", label: null, text: expect.stringContaining("the cover changed") });
+    expect(w.as(harry, "video.get", { id: v.id }).events.find((e) => e.kind === "version_added")).toMatchObject({ by: "u_harry" });
+  });
+  it("a draft follows its account's own usual words, also when it is half made on a platform", () => {
+    const { w, a, v, send, target, get } = ready(["tiktok"]), p = send(); w.db.run("UPDATE targets SET state='ready' WHERE postId=?", p.id); w.as(helper, "post.move", { id: p.id, day: "2026-12-29", time: "18:00" }); expect(get(p.id).state).toBe("draft");
+    w.as(harry, "account.update", { id: a.tiktok.id, words: { hashtags: ["knowitball"] } }); expect(target(p.id, "tiktok")).toMatchObject({ state: "preparing", words: { hashtags: ["football", "ucl", "knowitball"] } }); w.as(harry, "words.save", { videoId: v.id, words: { caption: "Again" } }); expect(target(p.id, "tiktok").words.caption).toContain("Again");
+  });
+});
+
 describe("after the yes", () => {
   it("one word changed by Harry stays approved, by a helper or a chat it needs a new yes", () => {
     const { w, send, stands, target } = ready(["tiktok"]), p = send(), id = target(p.id, "tiktok").id; expect(w.as(mikey, "post.words", { targetId: id, words: { caption: "Better" } })).toMatchObject({ state: "approved", approvedBy: "u_mikey" }); expect(stands(p.id)).toBe(true);
@@ -129,7 +161,7 @@ describe("when it did not go out", () => {
     w.as(harry, "post.approve", { id: p.id }); w.clock.now = Date.parse("2026-12-29T09:01:00Z"); fail(p.id, "tiktok"); expect(w.as(harry, "post.move", { id: p.id, day: "2026-12-29", time: "12:00" }).state).toBe("approved"); expect(get(p.id).targets[0]!.state).toBe("waiting");
   });
   it("other words need a new yes, and pressing Try again as Harry gives it", () => {
-    const { w, send, fail, target } = ready(["tiktok"]), p = send(), id = target(p.id, "tiktok").id; w.clock.now = AT_SIX + MIN; fail(p.id, "tiktok"); w.as(helper, "post.words", { targetId: id, words: { caption: "Other" } }); expect(() => w.as(helper, "post.retry", { targetId: id })).toThrow(/needs a new yes/); expect(w.as(harry, "post.retry", { targetId: id })).toMatchObject({ approvedBy: "u_harry" }); expect(target(p.id, "tiktok").words.caption).toBe("Other");
+    const { w, send, fail, target } = ready(["tiktok"]), p = send(), id = target(p.id, "tiktok").id; w.clock.now = AT_SIX + MIN; fail(p.id, "tiktok"); w.as(helper, "post.words", { targetId: id, words: { caption: "Other" } }); expect(() => w.as(helper, "post.retry", { targetId: id })).toThrow(/needs a new yes/); expect(w.as(harry, "post.retry", { targetId: id, seen: w.as(harry, "post.get", { id: p.id }).print })).toMatchObject({ approvedBy: "u_harry" }); expect(target(p.id, "tiktok").words.caption).toBe("Other");
   });
   it("a yes and a new time in one press, for a draft whose time went by", () => {
     const { w, v } = ready(["tiktok"]), p = w.as(claude, "post.prepare", { videoId: v.id, ...SIX }); w.clock.now = AT_SIX + HOUR; const late = w.as(harry, "post.get", { id: p.id }); expect(late.missed).toBe(true); expect(() => w.as(harry, "post.approve", { id: p.id })).toThrow(/time has gone by/); expect(w.as(harry, "post.approve", { id: p.id, day: "2026-12-29", time: "09:00" })).toMatchObject({ state: "approved", at: Date.parse("2026-12-29T09:00:00Z") });
