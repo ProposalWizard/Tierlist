@@ -1,11 +1,11 @@
 /** Numbers for accounts the hub can't read: typed in one row for each post, or pasted from a table. */
 import { Check, ClipboardPaste, ExternalLink } from "lucide-react";
-import { useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { accountName, posts } from "../../../../shared/reading";
 import type { ResultRow } from "../../../../shared/results";
 import { COUNTS, readCount, readTable, type Count, type Counts, type Pasted } from "../../../../shared/typed";
 import type { Published } from "../../../../shared/types";
-import { Button, cx, Dialog, Err, Field, Input, Pick, TextBox, toast } from "../../kit";
+import { Button, cx, Dialog, Err, Field, Input, Pick, sure, TextBox, toast } from "../../kit";
 import { useAct } from "../../lib/hub";
 import { useWhen } from "../../lib/me";
 import { full, many } from "../../lib/words";
@@ -30,24 +30,33 @@ export function TypeOne({ post, onDone }: { post: Published; onDone: () => void 
 export function TypeWindow({ s, onClose }: { s: Seen; onClose: () => void }) {
   // The list stays as it was when it opened, so a row doesn't jump away when it is saved.
   const [due] = useState(() => dueRows(s).map((x) => x.id)), [every, setEvery] = useState(!due.length), [paste, setPaste] = useState(false), hand = useMemo(() => new Set(s.r.accounts.filter((a) => a.how === "hand").map((a) => a.id)), [s]);
-  const rows = useMemo(() => { const d = new Set(due); return s.g.rows.filter((x) => (every ? hand.has(x.accountId) : d.has(x.id))).sort((a, b) => b.at - a.at).slice(0, 120); }, [s, due, every, hand]), pictures = usePictures(rows.map((x) => x.videoId)), many = hand.size > 1, narrow = useNarrow();
+  const rows = useMemo(() => { const d = new Set(due); return s.g.rows.filter((x) => (every ? hand.has(x.accountId) : d.has(x.id))).sort((a, b) => b.at - a.at).slice(0, 120); }, [s, due, every, hand]), pictures = usePictures(rows.map((x) => x.videoId)), two = hand.size > 1, narrow = useNarrow();
+  // Rows whose numbers aren't safe yet. Closing waits for the ones on their way, and asks about the ones that failed.
+  const loose = useRef(new Map<string, Promise<boolean>>()), keep = (id: string, p: Promise<boolean> | null) => { if (p) loose.current.set(id, p); else loose.current.delete(id); };
+  const close = async () => { (document.activeElement as HTMLElement | null)?.blur(); const n = (await Promise.all(loose.current.values())).filter((ok) => !ok).length; if (!n || (await sure({ title: `${many(n, "row")} ${n === 1 ? "isn't" : "aren't"} saved`, text: "Close it anyway?", yes: "Close", no: "Stay" }))) onClose(); };
   return (
-    <Dialog title="Type in the numbers" wide onClose={onClose} foot={<><Button icon={ClipboardPaste} onClick={() => setPaste(true)}>Paste a table</Button><Button go onClick={onClose}>Done</Button></>}>
+    <Dialog title="Type in the numbers" wide onClose={() => void close()} foot={<><Button icon={ClipboardPaste} onClick={() => setPaste(true)}>Paste a table</Button><Button go onClick={() => void close()}>Done</Button></>}>
       <p className="dim">Open each post, and type what it says. A row is saved when you leave it.{rows.some((x) => x.views != null) && " Grey is what it said last time."}</p>
-      <div className={css.typing} role="table" aria-label="Numbers to type in"><div role="row" className={css.thead}><span role="columnheader">Post</span>{COUNTS.map((k) => <span key={k} role="columnheader">{NAMES[k]}</span>)}<span /></div>{rows.map((x, i) => <TypeRow key={x.id} r={x} first={!i && !narrow} name={many ? accountName(s.g, x.accountId) : null} pictures={pictures} />)}</div>
+      <div className={css.typing} role="table" aria-label="Numbers to type in"><div role="row" className={css.thead}><span role="columnheader">Post</span>{COUNTS.map((k) => <span key={k} role="columnheader">{NAMES[k]}</span>)}<span /></div>{rows.map((x, i) => <TypeRow key={x.id} r={x} first={!i && !narrow} name={two ? accountName(s.g, x.accountId) : null} pictures={pictures} keep={keep} />)}</div>
       {!rows.length && <p>All up to date.</p>}
       {!every && s.g.rows.some((x) => hand.has(x.accountId) && !due.includes(x.id)) && <button type="button" className={css.link} onClick={() => setEvery(true)}>Show the other posts too</button>}
       {paste && <PasteWindow rows={s.g.rows.filter((x) => hand.has(x.accountId))} onClose={() => setPaste(false)} />}
     </Dialog>
   );
 }
-function TypeRow({ r, first, name, pictures }: { r: ResultRow; first: boolean; name: string | null; pictures: Record<string, string> }) {
+function TypeRow({ r, first, name, pictures, keep }: { r: ResultRow; first: boolean; name: string | null; pictures: Record<string, string>; keep: (id: string, p: Promise<boolean> | null) => void }) {
   const when = useWhen(), box = useRef<HTMLDivElement>(null), from = useRef<Count | null>(null), [w, setW] = useState(NONE), [state, setState] = useState<"" | "saved" | "bad">(""), [why, setWhy] = useState<string | null>(null), last = useRef(""), save = useAct("published.numbers", { failed: (m) => { setWhy(m); setState("bad"); last.current = ""; } }), { n, bad } = readAll(w), low = n.views != null && r.views != null && state !== "saved" && n.views < r.views;
-  const leave = async () => { if (bad) { setState("bad"); setWhy(`${NAMES[bad]} needs a number, like 1200 or 1.2k.`); return; } const key = JSON.stringify(n); if (!Object.keys(n).length || key === last.current) return; last.current = key; setWhy(null); if (await save.run({ id: r.id, ...n })) setState("saved"); };
+  const leave = () => {
+    if (bad) { setState("bad"); setWhy(`${NAMES[bad]} needs a number, like 1200 or 1.2k.`); keep(r.id, Promise.resolve(false)); return; }
+    const key = JSON.stringify(n); if (!Object.keys(n).length) { keep(r.id, null); return; } if (key === last.current) return;
+    last.current = key; setWhy(null); keep(r.id, save.run({ id: r.id, ...n }).then((ok) => { if (ok) { setState("saved"); keep(r.id, null); } return !!ok; }));
+  };
+  // It failed for want of a connection: saved by itself when that is back.
+  useEffect(() => { if (state !== "bad" || bad) return; addEventListener("online", leave); return () => removeEventListener("online", leave); });
   // As in a sheet: Tab along a row, then Enter starts the next row in the column this one began in.
   const keys = (e: KeyboardEvent<HTMLInputElement>, k: Count) => { if (e.key === "Tab") { if (!e.shiftKey) from.current ??= k; return; } if (e.key !== "Enter" && e.key !== "ArrowDown" && e.key !== "ArrowUp") return; e.preventDefault(); const to = box.current?.[e.key === "ArrowUp" ? "previousElementSibling" : "nextElementSibling"], next = to?.querySelector<HTMLInputElement>(`[data-k="${e.key === "Enter" ? from.current ?? k : k}"]`); if (next) next.focus(); else if (e.key === "Enter") e.currentTarget.blur(); };
   return (
-    <div ref={box} role="row" className={css.trow} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) { from.current = null; void leave(); } }}>
+    <div ref={box} role="row" className={css.trow} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) { from.current = null; leave(); } }}>
       <div role="cell" className={css.post}><Pic r={r} pictures={pictures} /><div><b>{r.title}</b><small>{name && `${name}, `}{when.date(when.dayOf(r.at)).slice(4)}{r.link && /^https?:/.test(r.link) && <a href={r.link} target="_blank" rel="noreferrer" onKeyDown={(e) => { if (/^\d$/.test(e.key)) box.current?.querySelector("input")?.focus(); }}>Open it<ExternalLink size={13} aria-hidden /></a>}</small></div></div>
       {COUNTS.map((k) => <label key={k} role="cell"><span>{NAMES[k]}</span><Input data-k={k} autoFocus={first && k === "views"} aria-label={`${NAMES[k]} of ${r.title}`} inputMode="decimal" autoComplete="off" bad={state === "bad" && bad === k} value={w[k]} placeholder={r[k] == null ? "" : full(r[k])} onValue={(v) => { setW({ ...w, [k]: v }); setState(""); setWhy(null); }} onKeyDown={(e) => keys(e, k)} /></label>)}
       <span role="cell" className={css.mark}>{state === "saved" && <Check size={18} aria-label="Saved" />}</span>

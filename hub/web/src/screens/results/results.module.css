@@ -351,6 +351,8 @@ button.sq:hover { outline: 2px solid var(--ink); outline-offset: -2px; }
   .trow > .post { grid-column: 1 / -1; }
   .trow label > span { display: block; font-size: 14px; color: var(--dim); }
   .rowsay { text-align: left; padding: 0; }
-  .tell li { grid-template-columns: 1fr 1fr; }
+  .tell li { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 6px; padding: 12px 0; }
+  .tell select { padding: 0 24px 0 10px; }
+  .tell li > :not(.post) svg { right: 7px; }
   .tell li > .post { grid-column: 1 / -1; }
 }
