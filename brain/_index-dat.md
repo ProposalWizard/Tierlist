@@ -18,6 +18,7 @@ FACT-DAT-016 | star_perf_samples.sql is RUN (the table is live, 28 Nov 2026); st
 FACT-DAT-017 | The server keeps a cloud career save unless an upload was built on it (HTTP 409 otherwise); STAR_SAVE_CHECK=observe or off is the way back; the Load Game list refreshes from the cloud. | career,data
 FACT-DAT-018 | The free plan's function processor time ran out and the site was paused (17 Dec 2026); admin and team pages now ask the server every 3 minutes, only while the tab is on screen, not every 60 seconds (lib/slowPoll.ts). | admin,team,data
 FACT-DAT-019 | Vercel is on the paid Pro plan again (its own team record says so, 25 Dec 2026); the frequent timed jobs still run from Supabase. | team,data
+FACT-DAT-020 | Half an emoji or a zero character in a career makes the database refuse the whole save ("Empty or invalid json"). Every upload is cleaned; cut text with cutText, never slice. | career,rule,data
 PRO-DAT-001 | Run a pending migration in the Supabase SQL Editor before touching the related features. | data
 PRO-DAT-002 | Bug report? Use the supabase-bug-hunt skill: read the report and the player's save, compare normal saves, reproduce, fix the code. | data
 RUL-DAT-001 | SQL for a person to run goes out as an artifact page (each file's name, one line on what it does, a Copy all button and the full text), never as links; build it with scripts/supabase/sql-page.py. | rule,data

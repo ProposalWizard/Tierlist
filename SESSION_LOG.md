@@ -5,6 +5,10 @@
 > `CLAUDE.md` keeps only the current architecture/state; this file is the archive.
 > New session summaries should be appended here, not to `CLAUDE.md`.
 
+## 25 Dec 2026 — A career that stopped saving: half an emoji (Harry branch, not live)
+
+`[star/career] cloud save failed: Empty or invalid json`: the database refuses the whole save for one half of an emoji. `initialsOf` cut names like "Goals Ranked 🔢" in half, so every match with Football Twitter on (admins only) made a save that could never upload. The log showed far more than one week's 18: 151 failures since 31 Oct. On 24 Dec all of them were one admin, two save slots; the request log shows which upload first failed. Fixed: every upload is cleaned (`lib/star/cleanText.ts`), initials and other cuts keep whole characters. Test: `tests/star/saveCleanText.mts`. Brain: FACT-DAT-020. Once live, a stuck career uploads at its next save. Not done: the slot 1 log can name the wrong reason (the second try's error).
+
 ## 25 Dec 2026 — Live share acts: spoken changes, made and pushed (Harry branch)
 
 Live share (FACT-TEAM-009) went live twice this day. 0.153: it answers out loud. 0.154: it starts on the Admin home, keeps running between pages (a pill), answers sooner, and a change asked for out loud goes to one Claude chat that makes it, shows a picture and, on "push it live", ships it. New: `components/admin/live/*`, `lib/live{Turn,Ear,Eye,Voice,Pass}.ts`, `/api/admin/live-share/say`, `scripts/live-{watch,where,shot,ship}`, `scripts/tests-for.mjs`. Measured in a test browser with a pretend microphone and a pretend AI that needs 0.45 s: first spoken word 1.26 s after the last word said. The push script was tried on a throwaway copy with a local stand-in for GitHub: a type error, a broken test, a clash, a failed Vercel build, someone else pushing at the same time, two pushes at once. That found one real fault (a push cut off halfway blocked the next ones), fixed. `realGoals.mts` part 1 is now its own quick test, `noStatsbomb.mts`. Not tried: a real voice, the real AI, a real push started by voice.
