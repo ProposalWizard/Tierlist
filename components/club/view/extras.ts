@@ -39,6 +39,14 @@ export function site(w: number, d: number): THREE.BufferGeometry {
   for (let i = 0; i < 3; i++) L.push([-a * 0.4, 0.2 + i * 0.22, -b * 0.3, 1.0 - i * 0.1, 0.2, 0.7, "#bb5f40", 1], [a * 0.35, 0.1 + i * 0.11, b * 0.25, 1.8, 0.09, 0.3, BOARD, 2, 0, i * 0.12]); return bars(L);
 }
 
+/** Shut for the day: poles all round, sheets hung on the two sides you see, a board across the front; its roof still shows which one it is. */
+export function shutters(w: number, d: number, top: number): THREE.BufferGeometry {
+  const L: Bar[] = [], a = w / 2 - 0.2, b = d / 2 - 0.2, H = Math.min(top * 0.8, 5) + 0.35, T = "#3f6f94"; for (const [x, z] of [[-a, -b], [0, -b], [a, -b], [-a, b], [0, b], [a, b], [a, 0], [-a, 0]]) L.push([x, H / 2, z, 0.1, H, 0.1, POLE]);
+  for (const s of [-1, 1]) L.push([0, H, s * b, a * 2, 0.08, 0.08, POLE], [s * a, H, 0, 0.08, 0.08, b * 2, POLE]);
+  L.push([0, H * 0.62, b + 0.04, a * 2, H * 0.7, 0.05, T, 14], [a + 0.04, H * 0.62, 0, 0.05, H * 0.7, b * 2, T, 14]);
+  L.push([0, 0.75, b + 0.16, Math.min(2.6, a * 1.5), 0.6, 0.1, YEL, 2, 0.04]); return bars(L);
+}
+
 interface Bit { p: THREE.Vector3; v: THREE.Vector3; spin: number; size: number; life: number; age: number; kind: 0 | 1 | 2; col: THREE.Color; to?: { x: number; y: number }; from?: THREE.Vector3 }
 const MAX = 260, COINS = 60;
 /** kind 0 = coin or star flying to the counter, 1 = dust, 2 = paper */
@@ -55,6 +63,7 @@ export class Bits {
     for (let i = 0; i < 46; i++) { const t = Math.random() * 4, s = t | 0, q = (t % 1) - 0.5, px = s === 0 ? -w / 2 : s === 1 ? w / 2 : q * w, pz = s === 2 ? -d / 2 : s === 3 ? d / 2 : q * d, l = Math.hypot(px, pz) || 1; this.add({ p: new THREE.Vector3(x + px, 0.3, z + pz), v: new THREE.Vector3((px / l) * (1.5 + Math.random() * 2), 0.8 + Math.random() * 1.4, (pz / l) * (1.5 + Math.random() * 2)), spin: 1, size: 0.45 + Math.random() * 0.6, life: 0.7 + Math.random() * 0.5, kind: 1 }, "#a88c5e"); }
     for (let i = 0; i < 90; i++) this.add({ p: new THREE.Vector3(x + (Math.random() - 0.5) * w * 0.7, 1.5, z + (Math.random() - 0.5) * d * 0.7), v: new THREE.Vector3((Math.random() - 0.5) * 6, 9 + Math.random() * 6, (Math.random() - 0.5) * 6), spin: 6 + Math.random() * 9, size: 0.34, life: 1.8 + Math.random() * 0.9, kind: 2 }, [kit[0], kit[1], "#ffd54a"][i % 3]);
   }
+  puff(x: number, z: number, w: number, d: number, y: number) { for (let i = 0; i < 9; i++) this.add({ p: new THREE.Vector3(x + (Math.random() - 0.5) * w * 0.8, y * (0.3 + Math.random() * 0.5), z + d * 0.45), v: new THREE.Vector3((Math.random() - 0.5) * 3, 0.6 + Math.random(), 0.8 + Math.random() * 1.6), spin: 1, size: 0.35 + Math.random() * 0.45, life: 0.4 + Math.random() * 0.3, kind: 1 }, "#cbb892"); }
   step(dt: number, where: (px: number, py: number) => THREE.Vector3) {
     let a = 0, b = 0; const o = this.o; this.list = this.list.filter((q) => (q.age += dt) < q.life);
     for (const q of this.list) {

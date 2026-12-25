@@ -72,6 +72,21 @@ export interface ClubState {
 /** What is under a finger. x and y are squares and can be off the map; id is the building you see there, roof included. */
 export interface Hit { x: number; y: number; fx: number; fy: number; id: string | null }
 export interface CameraPose { /** the square in the middle of the screen */ x: number; y: number; /** 0 = the whole open land fits, 1 = one man with a pie */ zoom: number }
+/** An attack at one moment. Squares with fractions, as in project(); `up` is in world units. */
+export interface RaidPicture {
+  /** up to 60. face: radians, 0 = +x, turning towards +y. off = beaten, walks away. hp 0 to 1: a small bar only when under 1 */
+  men: { id: number; kind: Player; x: number; y: number; face: number; act: "run" | "kick" | "off" | "cheer"; hp: number }[];
+  /** the attackers' colours */
+  kit: [string, string];
+  /** building id to how much is left, 0 to 1. Under 1: a bar over it. 0: shut for the day, under sheets, lights off */
+  hurt: Record<string, number>;
+  /** footballs in the air, both sides */
+  balls: { x: number; y: number; up: number }[];
+  /** ids of the sprinklers spraying now */
+  soak: string[];
+  /** where men may not be sent on: x0, y0, x1, y1 */
+  edge?: [number, number, number, number];
+}
 export type Quality = "low" | "mid" | "high";
 
 export interface ClubView {
@@ -106,6 +121,10 @@ export interface ClubView {
   collect(id: string, what: "cash" | "talent" | "player", to?: { x: number; y: number }): void;
   /** Dust, a bounce and confetti: a building has gone up or up a level. */
   celebrate(id: string): void;
+  /** Every frame of an attack; null = back to your own club. Your own people are out of the picture meanwhile. */
+  raid(r: RaidPicture | null): void;
+  /** A football thumped this building: a small shake and a puff of dust. */
+  hit(id: string): void;
   /** 0 = late afternoon, 1 = night. Glides there. Default 0. */
   setDusk(v: number): void;
   setQuality(q: Quality | "auto"): void;

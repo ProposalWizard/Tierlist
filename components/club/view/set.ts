@@ -53,4 +53,6 @@ export class ClubSet {
   dispose() { this.models.forEach((m) => m.geo.dispose()); this.models.clear(); }
 }
 /** Buildings come in three looks for eight levels: 1-3 small, 4-6 proper, 7+ grand. The stadium has one per level. */
-export const lookOf = (kind: string, level: number) => (kind === "stadium" ? level : level >= 7 ? 3 : level >= 4 ? 2 : 1);
+/** Between looks every level still shows: 0, 1 or 2 steps up from the look's first level (taller, a flag, a lamp, bunting). */
+export const stepOf = (kind: string, level: number) => (["stadium", "statue", "hut", "road", "flag", "mural", "tree", "bush", "skip", "scrap", "allotment", "rocks"].includes(kind) || level < 1 ? 0 : level >= 7 ? Math.min(2, level - 7) : (level - 1) % 3);
+export const lookOf = (kind: string, level: number) => (kind === "stadium" || kind === "statue" ? level : level >= 7 ? 3 : level >= 4 ? 2 : 1);
