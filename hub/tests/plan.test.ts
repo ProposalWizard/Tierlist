@@ -26,6 +26,16 @@ describe("a day that belongs to a post", () => {
     w.as(harry, "post.move", { id: post.id, day: "2026-12-30", time: "19:30" }); expect(w.as(harry, "video.get", { id: v.id }).video).toMatchObject({ planDate: "2026-12-30", planTime: "19:30", postState: "approved" });
     w.as(harry, "post.cancel", { id: post.id }); expect(w.as(harry, "video.update", { id: v.id, planDate: "2027-01-04", planTime: null })).toMatchObject({ planDate: "2027-01-04", planTime: null });
   });
+  it("refuses a yes to a post that changed after it was shown, whatever changed", () => {
+    const { w, v, post, yt } = booked({ yes: false }), mark = () => w.as(harry, "post.get", { id: post.id }).mark, first = mark(); expect(w.as(harry, "today", {}).needYes[0]!.mark).toBe(first);
+    const says = "This changed a moment ago. Look at it again, then say yes.", yes = (m: string) => w.as(harry, "post.approve", { id: post.id, mark: m });
+    w.as(claude, "post.words", { targetId: post.targets[0]!.id, words: { title: "Another title" } }); expect(() => yes(first)).toThrow(says); const two = mark(); expect(two).not.toBe(first);
+    w.as(claude, "post.move", { id: post.id, day: "2026-12-30", time: "18:00" }); expect(() => yes(two)).toThrow(says); const three = mark();
+    const pr = w.as(harry, "account.add", { platform: "practice", name: "Practice" }); w.as(claude, "post.accounts", { id: post.id, accountIds: [yt.id, pr.id] }); expect(() => yes(three)).toThrow(says); const four = mark();
+    const next = w.upload(mikey, v.id); w.as(claude, "post.version", { id: post.id, versionId: next.id }); expect(() => yes(four)).toThrow(says); expect(w.as(harry, "post.get", { id: post.id }).state).toBe("draft");
+    // A note that nobody posts changes nothing. What is on the screen now is what gets the yes.
+    const five = mark(); w.as(claude, "post.note", { id: post.id, note: "For the weekend" }); expect(yes(five).state).toBe("approved");
+  });
   it("is not sent at once when somebody takes the time off a booked post: it waits for a new yes", () => {
     const { w, post } = booked(); expect(w.jobs().some((j) => j.kind === "post.step")).toBe(true);
     const r = w.as(harry, "post.move", { id: post.id, at: null }); expect([r.state, r.at, r.approvedBy]).toEqual(["draft", null, null]); expect(w.jobs().filter((j) => j.kind === "post.step" || j.kind === "post.missed")).toEqual([]);

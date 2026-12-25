@@ -1,9 +1,9 @@
 /** What needs you, at the top of the plan: one line and one button each. Nothing shows when nothing needs you. */
 import { CalendarX, CircleAlert, CircleCheck, Copy, Hand, PlugZap, ScanEye, Sparkles, Trash2, type LucideIcon } from "lucide-react";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "wouter";
 import type { Ask, PostView } from "../../../../shared/types";
-import { Answer, Button, ButtonLink, copy, Dialog, IconButton, jobText, Notice, PlatformMark, Who } from "../../kit";
+import { Answer, Button, ButtonLink, copy, Dialog, IconButton, jobText, Notice, PlatformMark, toast, Who } from "../../kit";
 import { useAct, useQ, type ResultOf } from "../../lib/hub";
 import { useSpace, useWhen } from "../../lib/me";
 import { many } from "../../lib/words";
@@ -16,7 +16,9 @@ const DAY = 86_400_000;
 /** `room`: how many lines show before "Show all". */
 export function Needs({ room, small }: { room: number; /** On a phone. */ small: boolean }) {
   const { may } = useSpace(), when = useWhen(), q = useQ("today", {}), [all, setAll] = useState(false), [yes, setYes] = useState<string | null>(null), [jobs, setJobs] = useState(false);
-  const lines = useMemo(() => (q.data ? linesOf(q.data, may, when, small, { yes: setYes, jobs: () => setJobs(true) }) : []), [q.data, may, when, small]), shown = all || lines.length === room + 1 ? lines : lines.slice(0, room), asked = q.data?.needYes.find((p) => p.id === yes);
+  const lines = useMemo(() => (q.data ? linesOf(q.data, may, when, small, { yes: setYes, jobs: () => setJobs(true) }) : []), [q.data, may, when, small]), shown = all || lines.length === room + 1 ? lines : lines.slice(0, room), asked = q.data?.needYes.find((p) => p.id === yes), mine = useRef<string | null>(null);
+  // Somebody else said yes, or cancelled it, while the window was open.
+  useEffect(() => { if (!yes || !q.data || asked) return; setYes(null); if (mine.current !== yes) toast("That post is not waiting for a yes any more."); }, [yes, asked, q.data]);
   return (
     <>
       {lines.length > 0 && (
@@ -25,7 +27,7 @@ export function Needs({ room, small }: { room: number; /** On a phone. */ small:
           {lines.length > room + 1 && <Button text small onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${lines.length}`}</Button>}
         </section>
       )}
-      {asked && <Approve p={asked} onClose={() => setYes(null)} />}
+      {asked && <Approve p={asked} onYes={() => { mine.current = asked.id; }} onClose={() => setYes(null)} />}
       {jobs && <Jobs onClose={() => setJobs(false)} />}
     </>
   );
@@ -52,12 +54,12 @@ function linesOf(d: ResultOf<"today">, may: { edit: boolean; approve: boolean },
 }
 
 /* ------------------------------------------------ saying yes, with everything the yes covers in view */
-function Approve({ p, onClose }: { p: PostView; onClose: () => void }) {
+function Approve({ p, onYes, onClose }: { p: PostView; onYes: () => void; onClose: () => void }) {
   const when = useWhen(), [why, setWhy] = useState<string | null>(null), act = useAct("post.approve", { says: (r) => `Approved. It goes out ${r.at ? when.at(r.at).replace(/^(To|Yes)/, (x) => x.toLowerCase()) : "now"}.`, failed: setWhy, done: onClose });
   const live = p.targets.filter((t) => t.state !== "cancelled"), same = new Map<string, typeof live>(); for (const t of live) { const k = JSON.stringify(t.text); same.set(k, [...(same.get(k) ?? []), t]); }
   const warns = [...new Set([...p.problems, ...live.flatMap((t) => t.problems)].filter((x) => x.level === "warn").map((x) => x.text))];
   return (
-    <Dialog wide title={`${p.video.code} ${p.video.title}`} onClose={onClose} foot={<><ButtonLink href={`/video/${p.video.id}?tab=post`}>Change something</ButtonLink><Button go busy={act.busy} onClick={() => { setWhy(null); void act.run({ id: p.id }); }}>Yes, post it</Button></>}>
+    <Dialog wide title={`${p.video.code} ${p.video.title}`} onClose={onClose} foot={<><ButtonLink href={`/video/${p.video.id}?tab=post`}>Change something</ButtonLink><Button go busy={act.busy} onClick={() => { setWhy(null); onYes(); void act.run({ id: p.id, mark: p.mark }); }}>Yes, post it</Button></>}>
       {why && <Notice tone="bad">{why}</Notice>}
       <div className={css.yes}>
         <div className={css.reel}>{p.files.map((f) => (f.type.startsWith("video/") ? <video key={f.url} src={f.url} poster={p.video.poster ?? undefined} controls playsInline preload="metadata" /> : <img key={f.url} src={f.url} alt={`Picture of ${p.video.title}`} />))}</div>
