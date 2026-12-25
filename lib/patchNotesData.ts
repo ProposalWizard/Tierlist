@@ -31,14 +31,19 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
       "title": "Leo's patch notes: Moss & Bramble, an online two-player platformer",
       "author": "Leo",
       "publishedAt": "2026-12-25T13:26:05Z",
-      "updatedAt": "2026-12-25T13:26:05Z",
+      "updatedAt": "2026-12-25T14:22:39Z",
       "artifactUrl": null,
-      "updateNote": "First version: eight places, online with a friend.",
+      "updateNote": "Round 2: lives, a continues count, and carrying and throwing each other.",
       "updates": [
         {
           "at": "2026-12-25T13:26:05Z",
           "where": "Whole note",
           "note": "First version: eight places, online with a friend."
+        },
+        {
+          "at": "2026-12-25T14:22:39Z",
+          "where": "Round 2, top of the page",
+          "note": "Round 2: lives, a continues count, and carrying and throwing each other."
         }
       ],
       "summary": "A new run-and-jump game for two, open to the team and testers only at /mb. Play it online with a friend, on phones or computers. It is our own game: our own characters, places, art and music. It has not been tried on a real phone.",
@@ -65,6 +70,22 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
           "kind": "added",
           "title": "Check these",
           "items": [
+            {
+              "title": "Count your continues",
+              "detail": "Five lives each. Run out and your continues go up by one. The map shows who has fewest."
+            },
+            {
+              "title": "Carry and throw your friend",
+              "detail": "Stand next to them and hold the pink hand, or Shift. Let go to throw."
+            },
+            {
+              "title": "Slam next to your friend",
+              "detail": "It knocks them away."
+            },
+            {
+              "title": "Puff up",
+              "detail": "The small button above jump, or Q. Your friend pops you."
+            },
             {
               "title": "Play with a friend",
               "detail": "/mb, Play with a friend, Send the link. They open it, then Pick a place. They must be on the team or a tester."
