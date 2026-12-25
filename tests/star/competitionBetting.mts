@@ -144,7 +144,7 @@ const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
   const base = makeInitialCareer(player(), [...PREMIER_LEAGUE_CLUBS]);
 
   // A non-league player's book has every club still in each competition (25 Dec 2026: it had only his own division).
-  const low = makeInitialCareer({ ...player(), club: NATIONAL_LEAGUE_CLUBS[0] } as StarPlayer, [...NATIONAL_LEAGUE_CLUBS]);
+  const low = makeInitialCareer({ ...player(), club: NATIONAL_LEAGUE_CLUBS[0] } as StarPlayer, [...NATIONAL_LEAGUE_CLUBS], "national_league");
   const fa = entrantsFor("faCup", low).map(e => e.name), lc = entrantsFor("leagueCup", low).map(e => e.name);
   check(PREMIER_LEAGUE_CLUBS.every(c => fa.includes(c)), "the FA Cup book has every Premier League club");
   check(lc.length === 32 && lc.filter(c => PREMIER_LEAGUE_CLUBS.includes(c)).length >= 8 && !lc.some(c => NATIONAL_LEAGUE_CLUBS.includes(c)), `the League Cup book is its real 32, no non-league club (${lc.length})`);
