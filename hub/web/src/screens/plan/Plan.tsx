@@ -10,7 +10,7 @@ import { useQ } from "../../lib/hub";
 import { keep } from "../../lib/look";
 import { usePeople, useSpace, useWhen } from "../../lib/me";
 import { useTitle } from "../../lib/title";
-import { Details, useEdits, useNarrow } from "./bits";
+import { Details, nameOf, useEdits, useNarrow } from "./bits";
 import { Board } from "./Board";
 import { Needs } from "./Needs";
 import { NewVideo, type Start } from "./NewVideo";
@@ -61,10 +61,15 @@ function Page() {
   const touched = useRef<{ id: string; at: number } | null>(null), [moved, setMoved] = useState<string | null>(null);
   const edits = useEdits((v, p) => {
     const n = now.current, i = n.rows.findIndex((r) => r.v.id === v.id); touched.current = { id: v.id, at: i }; if (i < 0 || fits(rowOf({ ...v, ...p }, n.when.tz, n.when.today), n.want, n.scripts)) return;
-    toast(`${v.code} no longer fits these filters.`, { label: "Undo", go: () => edits.set({ ...v, ...p }, Object.fromEntries(Object.keys(p).map((k) => [k, v[k as keyof typeof p]]))) });
+    toast(`${nameOf(v)} no longer fits these filters.`, { label: "Undo", go: () => edits.set({ ...v, ...p }, Object.fromEntries(Object.keys(p).map((k) => [k, v[k as keyof typeof p]]))) });
   });
   useEffect(() => { const t = touched.current; if (!t || held) return; const i = rows.findIndex((r) => r.v.id === t.id); touched.current = null; if (i >= 0 && t.at >= 0 && i !== t.at) setMoved(t.id); }, [rows, held]);
-  useEffect(() => { if (!moved) return; const t = setTimeout(() => setMoved(null), 1600); return () => clearTimeout(t); }, [moved]);
+  useEffect(() => {
+    if (!moved) return; const t = setTimeout(() => setMoved(null), 1600), el = document.querySelector<HTMLElement>(`[data-id="${moved}"]`), r = now.current.rows.find((x) => x.v.id === moved), box = el?.getBoundingClientRect();
+    // It went to another place on the page: say so, or it looks gone.
+    if (r && (!box || box.top < 40 || box.bottom > innerHeight - 40)) toast(`${nameOf(r.v)} is further ${box && box.top < 40 ? "up" : "down"} now.`, el ? { label: "Show it", go: () => { el.scrollIntoView({ block: "center" }); setMoved(null); requestAnimationFrame(() => setMoved(r.v.id)); } } : undefined);
+    return () => clearTimeout(t);
+  }, [moved]); // eslint-disable-line react-hooks/exhaustive-deps
   const details = useCallback((v: VideoCard) => setOpen(v.id), []), shows = useCallback((v: VideoCard) => fits(rowOf(v, now.current.when.tz, now.current.when.today), now.current.want), []);
   const start: Start = { ...(f.kind ? { kind: f.kind as Kind } : {}), ...(f.who ? { who: f.who === NOBODY ? null : f.who } : {}), ...(f.hook ? { hook: f.hook } : {}), ...(f.series ? { series: f.series } : {}), ...(f.audience ? { audience: f.audience } : {}) }, one = open ? all.find((r) => r.v.id === open)?.v : null;
   const look = (v: View) => { keep.set("plan-view", v === "board" ? "board" : v === "table" ? null : keep.get("plan-view")); setTicked(new Set()); fl.set({ view: v === "table" ? "" : v }); };

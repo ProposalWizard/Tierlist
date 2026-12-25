@@ -25,7 +25,7 @@
 /* ---- the table ---- */
 .table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; margin-bottom: 8px; }
 .table th { text-align: left; font-weight: 500; padding: 0; }
-.table thead th { position: sticky; top: 0; z-index: 3; height: 44px; background: var(--bg); border-bottom: 1px solid var(--line); font-size: 14px; color: var(--dim); }
+.table thead th { position: sticky; top: 0; z-index: 3; height: 54px; background: var(--bg); border-bottom: 1px solid var(--line); font-size: 14px; color: var(--dim); }
 .head { display: flex; align-items: center; justify-content: space-between; }
 .head button { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; }
 .head svg { width: 15px; height: 15px; }
@@ -61,9 +61,10 @@
 .gname i { font-style: normal; font-weight: 500; color: var(--dim); }
 .rest td { height: 56px; }
 .table tfoot td { position: sticky; bottom: 0; z-index: 3; background: var(--bg); border-top: 1px solid var(--line); padding: 6px 0; }
-.quick { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; font-size: 14px; color: var(--dim); }
+.quick { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; column-gap: 0; align-items: center; font-size: 14px; color: var(--dim); }
 .quick > svg { width: 20px; height: 20px; }
 .quick input { font-size: 16px; }
+.quick > span:not(:empty) { padding-left: 14px; }
 .bulk { overflow: visible; }
 .bar { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 16px; padding: 4px 0; }
 .bar > b { font-weight: 600; margin-right: 6px; white-space: nowrap; }
@@ -135,7 +136,7 @@
 }
 
 /* ---- the day window ---- */
-.pop { position: fixed; inset: auto; margin: 0; padding: 12px; width: 308px; max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px); overflow-y: auto; border: 1px solid var(--line); border-radius: var(--r2); background: var(--raise); color: var(--ink); box-shadow: 0 10px 36px var(--shade); }
+.pop { position: fixed; inset: auto; margin: 0; padding: 12px; width: 330px; max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px); overflow-y: auto; border: 1px solid var(--line); border-radius: var(--r2); background: var(--raise); color: var(--ink); box-shadow: 0 10px 36px var(--shade); }
 .popnote { padding: 2px 4px 10px; font-size: 14px; color: var(--dim); }
 .mhead { display: flex; align-items: center; justify-content: space-between; }
 .mhead b { font-weight: 600; }
@@ -148,10 +149,10 @@
 .busy::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--act); }
 .days button[aria-pressed="true"].busy::after { background: var(--onact); }
 @media (hover: hover) { .days button:hover:not([aria-pressed="true"]) { background: var(--soft); } }
-.clock { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding-top: 10px; margin-top: 8px; border-top: 1px solid var(--line); }
+.clock { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding-top: 10px; margin-top: 8px; border-top: 1px solid var(--line); }
 .clock label { display: flex; align-items: center; gap: 8px; margin-right: auto; }
 .clock label > span { font-size: 14px; color: var(--dim); }
-.clock input { width: 108px; min-height: 40px; padding: 6px 8px; }
+.clock input { width: 124px; min-height: 40px; padding: 6px 8px; }
 
 /* ---- windows with fields ---- */
 .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
