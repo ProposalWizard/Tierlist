@@ -22,7 +22,7 @@ export const signOut = async () => { try { await call("/api/logout", {}, { quiet
 
 export function Shell() {
   const space = useSpace(), me = useMe(), when = useWhen(), [at, go] = useLocation(), [folded, setFolded] = useState(() => keep.get("folded") === "1"), [find, setFind] = useState(false), [fresh, setFresh] = useState(false), main = useRef<HTMLElement>(null), popped = useRef(false);
-  const today = useQ("today", {}), needs = today.data ? today.data.needYes.length + today.data.failed.length + today.data.byHand.length + today.data.lost.length : 0;
+  const today = useQ("today", {}), needs = today.data && space.may.edit ? today.data.needYes.length + today.data.failed.length + today.data.byHand.length + today.data.lost.length : 0;
 
   useEffect(() => startLive(space.id, (why) => { toast.bad(why === "put away" ? `${space.name} was put away.` : `You're no longer in ${space.name}.`); void cache.invalidateQueries({ queryKey: ["me"] }); }, () => dayOf(Date.now(), space.tz)), [space.id, space.name, space.tz]);
   // The first answer of every tab is fetched early, so a tap shows a full page at once.
