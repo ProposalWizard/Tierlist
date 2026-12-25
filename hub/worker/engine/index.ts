@@ -7,17 +7,17 @@ import { daily, fileRemove } from "./daily";
 import { hookSend } from "./hooks";
 import { swipeLook } from "./look";
 import { gaveUp, postHold, postMissedJob, postStep, postTidy } from "./post";
-import { pushSend } from "./push";
+import { pushOut, pushSend } from "./push";
 import { accountSync } from "./sync";
 import { SAVE } from "../core/usage";
 import { usedOf } from "../core/meter";
 
 /** Work that can wait does wait, once most of the day's free allowance is gone, so there is enough left for the posts. It goes on after midnight UTC. */
 const canWait = (h: Handler): Handler => async (e, j) => (!e.out.paid && e.out.meter && usedOf(e.out.meter()) >= SAVE ? { again: (Math.floor(e.now / 86_400_000) + 1) * 86_400_000 + 10 * 60_000 } : h(e, j));
-export const HANDLERS: Record<string, Handler> = { "post.step": postStep, "post.missed": postMissedJob, "post.hold": postHold, "post.tidy": postTidy, "account.sync": canWait(accountSync), "account.bye": accountBye, "swipe.look": canWait(swipeLook), "board.look": canWait(boardLook), "hook.send": hookSend, "push.send": pushSend, "file.remove": fileRemove, daily };
+export const HANDLERS: Record<string, Handler> = { "post.step": postStep, "post.missed": postMissedJob, "post.hold": postHold, "post.tidy": postTidy, "account.sync": canWait(accountSync), "account.bye": accountBye, "swipe.look": canWait(swipeLook), "board.look": canWait(boardLook), "hook.send": hookSend, "push.send": pushSend, "push.out": pushOut, "file.remove": fileRemove, daily };
 const HOLD = 12 * 60_000, AT_ONCE = 5, TRIES = 6, BACK = [20_000, 90_000, 5 * 60_000, 20 * 60_000, 3_600_000];
 /** Taking something back that is about to go out comes first, then posts: a slow reading of numbers must never make one late. */
-const ORDER = "CASE kind WHEN 'post.hold' THEN 0 WHEN 'post.tidy' THEN 0 WHEN 'post.step' THEN 0 WHEN 'push.send' THEN 1 WHEN 'post.missed' THEN 1 WHEN 'hook.send' THEN 2 WHEN 'account.sync' THEN 4 ELSE 3 END, runAt";
+const ORDER = "CASE kind WHEN 'post.hold' THEN 0 WHEN 'post.tidy' THEN 0 WHEN 'post.step' THEN 0 WHEN 'push.send' THEN 1 WHEN 'push.out' THEN 1 WHEN 'post.missed' THEN 1 WHEN 'hook.send' THEN 2 WHEN 'account.sync' THEN 4 ELSE 3 END, runAt";
 
 /** Asked after every change, so it looks at two or three rows and never at the whole list. */
 export const nextJobAt = (db: Db): number | null => one<{ at: number | null }>(db, "SELECT min(at) at FROM (SELECT min(runAt) at FROM jobs WHERE busyUntil IS NULL UNION ALL SELECT min(max(runAt,busyUntil)) FROM jobs WHERE busyUntil IS NOT NULL)")?.at ?? null;

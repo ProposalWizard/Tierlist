@@ -96,7 +96,7 @@ export class Site {
   /** Everything in memory is gone, half-done requests too. What was written down stays. */
   stop() { this.life++; this.down = true; this.w.trouble.push({ site: this.id, account: null, from: this.w.time.now, to: Infinity }); }
   start(again = true) {
-    for (const x of this.w.trouble) if (x.site === this.id && x.to === Infinity) x.to = this.w.time.now + MIN; const rang = this.ringing; this.ringing = 0; this.life++; this.down = false; this.space = new Space({ storage: this.storage, setWebSocketAutoResponse() {}, blockConcurrencyWhile: (fn: () => Promise<void>) => fn(), getWebSockets: () => [] } as never, { SITE: "https://hub.test", HUB_SECRET: SECRET, MEDIA: this.bucket } as never);
+    for (const x of this.w.trouble) if (x.site === this.id && x.to === Infinity) x.to = this.w.time.now + MIN; const rang = this.ringing; this.ringing = 0; this.life++; this.down = false; this.space = new Space({ storage: this.storage, setWebSocketAutoResponse() {}, blockConcurrencyWhile: (fn: () => Promise<void>) => fn(), getWebSockets: () => [] } as never, { SITE: "https://hub.test", HUB_SECRET: SECRET, MEDIA: this.bucket, DIRECTORY: { idFromName: () => "d", get: () => ({ phonesOf: async () => [], appSealed: async () => null }) } } as never);
     // A clock that was stopped in the middle goes off again. When even that is lost, the quarter-hour call finds the work.
     if (rang && again) this.setAlarm(this.w.time.now + 2 * SEC); else if (this.alarm != null && this.alarm <= this.w.time.now) this.setAlarm(this.w.time.now);
     if (!this.cron) { this.cron = 1; const tick = () => { if (!this.down) void this.space.wake(); this.w.time.at(this.w.time.now + 15 * MIN, tick); }; this.w.time.at(this.w.time.now + 15 * MIN, tick); }

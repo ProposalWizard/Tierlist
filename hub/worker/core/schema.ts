@@ -89,5 +89,8 @@ CREATE TABLE hooks (id TEXT PRIMARY KEY, name TEXT NOT NULL, url TEXT NOT NULL, 
 CREATE TABLE jobs (id TEXT PRIMARY KEY, kind TEXT NOT NULL, key TEXT NOT NULL, runAt INTEGER NOT NULL, tries INTEGER NOT NULL DEFAULT 0, data TEXT, busyUntil INTEGER);
 CREATE INDEX jobs_run ON jobs (runAt);
 CREATE INDEX jobs_busy ON jobs (busyUntil) WHERE busyUntil IS NOT NULL;
+
+/* service: what has been let out to phones, so nobody hears about one thing twice (worker/core/push.ts) */
+CREATE TABLE buzzes (eventId INTEGER PRIMARY KEY, at INTEGER NOT NULL);
 `,
 ];

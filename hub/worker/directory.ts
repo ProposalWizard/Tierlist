@@ -1,11 +1,12 @@
 /** The address book as a live object: one for the whole hub. */
 import { gunzipSync, gzipSync } from "node:zlib";
 import { DurableObject } from "cloudflare:workers";
-import { Book, BOOK, type Allowed, type BookName, type ChatTokens, type Client, type Entry, type Knock, type Me, type Swap } from "./core/book";
+import { Book, BOOK, type Allowed, type BookName, type ChatTokens, type Client, type Entry, type Knock, type Me, type Phone, type Swap } from "./core/book";
 import { one, type Row, type Val } from "./core/db";
 import { addDays, clockOf, dayOf } from "../shared/time";
 import { HUB, oops, readArgs, z } from "./core/kit";
-import { seal } from "./lib/secret";
+import { newPushKey, type PushKey } from "./engine/push";
+import { seal, unseal } from "./lib/secret";
 import { durableDb } from "./lib/durable";
 import { attempt, got, type Reply } from "./lib/reply";
 import { spaceOf, type Env } from "./env";
@@ -60,9 +61,19 @@ export class Directory extends DurableObject<Env> {
   async appSealed(name: string): Promise<string | null> { return one<{ sealed: string }>(this.book.db, "SELECT sealed FROM apps WHERE name=?", name)?.sealed ?? null; }
 
   async allSpaces() { return this.book.allSpaces(); }
-  /** Phones of the people in a profile. */
-  async phonesOf(spaceId: string): Promise<{ id: string; personId: string; endpoint: string }[]> { return this.book.db.all("SELECT f.id,f.personId,f.endpoint FROM phones f JOIN members m ON m.personId=f.personId WHERE m.spaceId=?", spaceId); }
+  /** Phones of the people in a profile, where they are still signed in. */
+  async phonesOf(spaceId: string): Promise<Phone[]> { return this.book.phonesOf(spaceId); }
   async phoneState(id: string, ok: boolean) { if (ok) this.book.db.run("UPDATE phones SET okAt=? WHERE id=?", Date.now(), id); else this.book.db.run("DELETE FROM phones WHERE id=?", id); }
+  /** The public half of the hub's own keys for messages to phones. The pair is made the first time somebody switches them on; the other half stays sealed, like the app keys. */
+  async pushKey(): Promise<string> {
+    const at = "app/push", had = () => { const s = one<{ sealed: string }>(this.book.db, "SELECT sealed FROM apps WHERE name='push'"); return s ? unseal<PushKey>(this.env.HUB_SECRET, at, s.sealed).public : null; };
+    // Sealed with another master secret, nobody can ever use it again. A new pair is made, and every phone that opens the hub gets it (web/src/lib/push.ts).
+    let k: string | null = null; try { k = had(); } catch { this.book.db.run("DELETE FROM apps WHERE name='push'"); } if (k) return k;
+    // Two people may have asked at the same moment: the first pair that was written down counts.
+    const made = await newPushKey(); this.book.db.run("INSERT OR IGNORE INTO apps (name,sealed,hint,by,at) VALUES ('push',?,NULL,'hub',?)", seal(this.env.HUB_SECRET, at, made), Date.now()); return had()!;
+  }
+  /** A person's way into every profile they are in, for the one question a woken phone asks. */
+  async everywhere(t: string): Promise<Entry[] | null> { const m = this.book.me(t); return m && m.spaces.flatMap((s) => this.book.enter(t, s.id) ?? []); }
 
   /** A copy of the address book every night, next to the profiles' own. Passwords, sign-ins, invites and phones are left out: after a rebuild each person gets a new link. */
   async nightly(): Promise<boolean> {
