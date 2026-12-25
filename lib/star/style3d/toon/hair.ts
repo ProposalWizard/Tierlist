@@ -208,9 +208,9 @@ ${curl ? `  vec2 cu = thCurl(vRestP, rn, ${curl.toFixed(4)});
   diffuseColor.rgb = min(flat_ * (1.0 + 0.62 * sheen) + sheen * 0.03, vec3(1.0));
 ${ring && uSkinTone ? `  // hair round the sides and back only: grey first at the front, and every edge short hairs with the skin between them
   float hIn = vHairUv.y + 0.3 * (thNoise(vec2(hAng / 0.0026, vRestP.y / 0.006)) - 0.5) + 0.35 * hS;
+  if (hIn < 0.34) discard;      // (the scalp under it is his own skin, in his own light)
   float greyR = dot(diffuseColor.rgb, vec3(0.3333));
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(greyR * 1.9 + 0.05), 0.75 * (1.0 - smoothstep(0.25, 0.95, vHairUv.y)) + 0.4 * step(0.3, hS));
-  diffuseColor.rgb = mix(uSkinTone * vec3(0.9, 0.84, 0.8), diffuseColor.rgb, smoothstep(0.05, 0.62, hIn));` : uSkinTone ? `  // over the forehead the roots thin out into the skin, hair by hair (the managers' "one straight hard line", 25 Dec 2026)
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.93, 0.85) * (greyR * 1.7 + 0.04), 0.7 * (1.0 - smoothstep(0.3, 0.95, vHairUv.y)) + 0.3 * step(0.3, hS));` : uSkinTone ? `  // over the forehead the roots thin out into the skin, hair by hair (the managers' "one straight hard line", 25 Dec 2026)
   float hRoot = 1.0 - smoothstep(0.0, 1.0, (vHairUv.y - 0.002) / (0.008 + 0.05 * thNoise(vec2(hAng / 0.0016, vRestP.y / 0.03))));
   diffuseColor.rgb = mix(diffuseColor.rgb, uSkinTone * vec3(0.9, 0.82, 0.78), hRoot * 0.85 * step(0.05, vRestP.z) * smoothstep(0.02, 0.07, vRestP.z));` : ""}
 }`)

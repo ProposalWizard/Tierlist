@@ -222,7 +222,7 @@ export const FI_DRAW = /* glsl */ `
   // grey comes at the temples first, in single hairs
   if (uFiGrey > 0.01 && r.y > fiEyeY - 0.03) {
     float tg_ = uFiGrey * hairM * smoothstep(0.5, 0.8, atan(fiAx, r.z - uFiBeard3.x)) * (1.0 - smoothstep(fiBrowY + 0.03, fiBrowY + 0.085, r.y)) * (1.0 - smoothstep(0.0, 0.05, uFiBeard3.x - r.z));
-    col = mix(col, vec3(0.36, 0.36, 0.38), tg_ * (0.35 + 0.5 * fiHash(vec2(floor(r.y / 0.0016), floor((r.z + 0.4 * r.y) / 0.006)))));
+    col = mix(col, vec3(0.37, 0.345, 0.315), tg_ * (0.35 + 0.5 * fiHash(vec2(floor(r.y / 0.0016), floor((r.z + 0.4 * r.y) / 0.006)))));
   }
   if (fiFront > 0.01 && r.y > fiChinY - 0.07) {
     float fiSk = (1.0 - smoothstep(0.3, 0.7, hairM)) * fiFront;
@@ -553,7 +553,7 @@ export const FI_DRAW = /* glsl */ `
 
     // ── the mouth ──
     // (never wider than from the middle of one eye to the middle of the other)
-    float mw = min(fiMw0, uFiLm1.y * 0.9) * (1.0 + 0.16 * uFiExC.z + 0.1 * max(uFiExC.x, 0.0) - 0.12 * uFiExD.y - 0.26 * min(uFiExC.y, 1.0) * clamp(1.0 - uFiExC.z - 1.4 * max(uFiExC.x, 0.0), 0.0, 1.0));     // (an open mouth that neither smiles nor strains is round)
+    float mw = min(fiMw0, uFiLm1.y * 0.9) * (1.0 + 0.16 * uFiExC.z + 0.1 * max(uFiExC.x, 0.0) - 0.09 * max(uFiExC.x, 0.0) * min(uFiExC.y, 1.0) - 0.12 * uFiExD.y - 0.26 * min(uFiExC.y, 1.0) * clamp(1.0 - uFiExC.z - 1.4 * max(uFiExC.x, 0.0), 0.0, 1.0));     // (an open mouth that neither smiles nor strains is round)
     float mu = fiX / mw;
     if (abs(mu) < 1.4 && abs(r.y - fiMouthY) < 0.035) {
       // a smile on one side: a smirk; the mouth's own set at rest, gone as an expression comes on
