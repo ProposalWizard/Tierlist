@@ -6,7 +6,7 @@
 - If United have played again before you film, change nothing. It is "the table at Christmas".
 
 Nothing is faked: every build, message and play happens once, on camera (RUL-KIB-002, RUL-KIB-004). A broken game stays in.
-Teleprompter: `teleprompter.html`. Round timer: `timer.html` (1/2/3 = round, Space = start, C and G = done, R = rules card).
+Teleprompter: `teleprompter.html`. Round timer: `timer.html` (1/2/3 = round, Space = start, C and G = done, R = rules card). It also shows the real time each round started and stopped, and counts any pause. Keep that line in shot: HollowWolf's FIFA video stopped and started its clock, and you can see it (`ref-breakdowns/A6.md`).
 
 ## 1. Before the first Enter
 - [ ] ChatGPT Plus + Codex app, and the Claude Code desktop app, both signed in.

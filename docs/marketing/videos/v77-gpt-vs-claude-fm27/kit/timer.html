@@ -10,6 +10,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:600 16
 #round{font-size:18px;letter-spacing:.08em;color:var(--dim);text-transform:uppercase}
 #clock{font:800 clamp(56px,16vw,120px)/1 ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
 #clock.low{color:var(--warn)}#clock.out{color:var(--bad)}
+#wall{font-size:18px;font-variant-numeric:tabular-nums;color:var(--ink)}
 #done{display:flex;gap:16px;font-size:18px;flex-wrap:wrap;justify-content:center}
 #done span b{font-variant-numeric:tabular-nums}
 .c{color:var(--claude)}.g{color:var(--gpt)}
@@ -23,6 +24,7 @@ body.card #card{display:block}body.card #timer{display:none}
 <div id="timer">
   <div id="round">Round 1 · 60 min</div>
   <div id="clock">60:00</div>
+  <div id="wall">Not started</div>
   <div id="done"><span class="c">Claude: <b id="dc">building</b></span><span class="g">ChatGPT: <b id="dg">building</b></span></div>
 </div>
 <div id="card">
@@ -41,15 +43,18 @@ body.card #card{display:block}body.card #timer{display:none}
 </div>
 <script>
 {
-const R={1:60,2:30,3:30};let rnd=1,left=R[1]*60,run=false,last=0,startAt=null,elapsed=0;
+const R={1:60,2:30,3:30};let rnd=1,left=R[1]*60,run=false,last=0,elapsed=0,first=0,end=0,held=0,heldFrom=0;   // first, end = real time of day: the proof that a round ran without a break
 const $=id=>document.getElementById(id);
 const fmt=s=>{s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const day=ms=>new Date(ms).toTimeString().slice(0,5);
+function wall(){const h=held+(heldFrom?Date.now()-heldFrom:0);$('wall').textContent=!first?'Not started':'Started '+day(first)+' · '+(end?'stopped '+day(end):'now '+day(Date.now()))+(h>=1000?' · paused for '+fmt(h/1000):'')}
+setInterval(wall,500);
 function draw(){$('round').textContent='Round '+rnd+' · '+R[rnd]+' min'+(run?'':' · paused');const c=$('clock');c.textContent=left>0?fmt(left):'TIME';c.className=left<=0?'out':left<=300?'low':''}
-function tick(t){if(!run)return;if(last){const dt=(t-last)/1000;left-=dt;elapsed+=dt}last=t;if(left<=0){left=0;run=false}draw();requestAnimationFrame(tick)}
-function pick(n){rnd=n;left=R[n]*60;elapsed=0;run=false;last=0;$('dc').textContent='building';$('dg').textContent='building';draw()}
+function tick(t){if(!run)return;if(last){const dt=(t-last)/1000;left-=dt;elapsed+=dt}last=t;if(left<=0){left=0;run=false;end=end||Date.now();wall()}draw();requestAnimationFrame(tick)}
+function pick(n){first=end=held=heldFrom=0;rnd=n;left=R[n]*60;elapsed=0;run=false;last=0;$('dc').textContent='building';$('dg').textContent='building';draw();wall()}
 function stamp(id){$(id).textContent='done at '+fmt(elapsed)}
 document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();
- if(k===' '){e.preventDefault();run=!run;last=0;if(run)requestAnimationFrame(tick);draw()}
+ if(k===' '){e.preventDefault();if(left<=0)return;run=!run;last=0;if(run){if(!first)first=Date.now();if(heldFrom){held+=Date.now()-heldFrom;heldFrom=0}requestAnimationFrame(tick)}else heldFrom=Date.now();draw();wall()}
  else if(k==='1'||k==='2'||k==='3')pick(+k);else if(k==='0')pick(rnd);
  else if(k==='c')stamp('dc');else if(k==='g')stamp('dg');else if(k==='r')document.body.classList.toggle('card')});
 draw();
