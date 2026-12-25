@@ -21,11 +21,17 @@ for (let i = 0; i < args.length; i++) {
   else filters.push(args[i]);
 }
 
+// The slowest go first (25 Dec 2026): lifeArcs takes 17 minutes, and started
+// halfway down the list it kept everything waiting after all the others were done.
+const SLOW = ["lifeArcs.mts", "nudgeSafeRange.mts", "realGoals.mts", "oneFormula.mts"];
+const late = (f) => (SLOW.includes(f) ? SLOW.indexOf(f) : SLOW.length);
+
 const dir = "tests/star";
 const files = readdirSync(dir)
   .filter((f) => f.endsWith(".mts"))
   .filter((f) => filters.length === 0 || filters.some((w) => f.includes(w)))
-  .sort();
+  .sort()
+  .sort((a, b) => late(a) - late(b));
 
 const started = Date.now();
 const results = [];
