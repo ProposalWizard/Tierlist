@@ -56,13 +56,19 @@ describe("the rulebooks", () => {
     for (const what of ["rules instagram short", "rules tiktok short", "rules youtube long", "rules youtube short", "rules facebook short", "rules x"]) {
       const t = await say(me, "open", { what }); expect(t.length, what).toBeLessThan(2_600); for (const x of ["Limits:", "Recipe for the words:", "An example:", "Caption or description", "Hashtags and tags", "Never"]) expect(t, `${what}: ${x}`).toContain(x); expect(t).not.toContain("- Your usual means"); const from = Number(/open the same with from (\d+)\.$/.exec(t)![1]), rest = await say(me, "open", { what, from }); expect(rest).toMatch(/^(The file: |Hook and first 2 seconds\n)/); expect(rest).toContain("Cover or thumbnail"); expect(rest).toContain("Reading the numbers"); expect(rest).toContain("What to do next"); expect(rest).toContain("When: "); expect(rest).not.toContain("Recipe");
     }
-    const c = await say(me, "open", { what: "rules tiktok short cover" }); expect(c).toMatch(/^TikTok videos/); expect(c).toContain("Cover or thumbnail\n"); expect(c.length).toBeLessThan(500); expect(await say(me, "open", { what: "rules instagram reels best times" })).toContain("17:00-21:00 Monday to Thursday");
+    const c = await say(me, "open", { what: "rules tiktok short cover" }); expect(c).toMatch(/^TikTok videos/); expect(c).toContain("Cover or thumbnail\n"); expect(c.length).toBeLessThan(500); expect(await say(me, "open", { what: "rules instagram reels best times" })).toContain("17:00 to 21:00 Monday to Thursday");
+  });
+  it("says when to post and how often before anything else, because that is asked every day", async () => {
+    const top = async (what: string) => (await say(me, "open", { what })).split("\n")[1]; expect(await top("rules youtube short")).toBe("When: 16:00 to 19:00, Friday 16:00, UK time. How often: 3 to 7 a week."); expect(await top("rules tiktok")).toBe("When: 15:00 to 23:00 Wednesday, 16:00 to 00:00 Monday and Thursday, UK time. How often: 2 to 5 a week.");
+    expect((await say(me, "open", { what: "rules tiktok and instagram short" })).match(/^When: .*How often: \d to \d a week\.$/gm)).toHaveLength(2); expect(await say(me, "open", { what: "rules tiktok short cover" })).not.toContain("When:");
+    // Our own come first, and the answer says that they are ours.
+    f.r.as(f.H, "rule.save", { id: "youtube/short", data: { times: ["18:00-20:00", "Sunday 11:00"], cadence: "One a day, two on match days." } }); expect(await top("rules youtube short")).toBe("When: 18:00 to 20:00, Sunday 11:00, our own times. How often: One a day, two on match days, our own rule."); expect(await say(me, "open", { what: "rules youtube short times" })).toMatch(/\n- What our own numbers say: results with compare time, or day\n/);
   });
   it("gives the words for several platforms in one short answer", async () => {
     const t = await say(me, "open", { what: "rules tiktok, instagram and youtube short" }); expect(t.length).toBeLessThan(4_800); expect([...t.matchAll(/^(\S.*), checked /gm)].map((m) => m[1])).toEqual(["TikTok videos", "Instagram Reels", "YouTube Shorts"]); expect(await say(me, "open", { what: "rules youtube long and tiktok short" })).toMatch(/^YouTube long videos[\s\S]*\nTikTok videos/);
   });
   it("puts the profile's own rules first, and leaves out the ones it switched off", async () => {
-    f.r.as(f.H, "rule.save", { id: "tiktok/short", data: { notes: ["Never say Tottenham"], off: ["3 to 5 specific tags. TikTok stops at 5."] } }); const t = await say(me, "open", { what: "rules tiktok" }); expect(t).toMatch(/^TikTok videos.*\n\nOur own rules, which come first:\n- Never say Tottenham\n/); expect(t).not.toContain("3 to 5 specific tags. TikTok stops at 5.");
+    f.r.as(f.H, "rule.save", { id: "tiktok/short", data: { notes: ["Never say Tottenham"], off: ["3 to 5 specific tags. TikTok stops at 5."] } }); const t = await say(me, "open", { what: "rules tiktok" }); expect(t).toMatch(/^TikTok videos.*\nWhen: .*\n\nOur own rules, which come first:\n- Never say Tottenham\n/); expect(t).not.toContain("3 to 5 specific tags. TikTok stops at 5.");
   });
 });
 
