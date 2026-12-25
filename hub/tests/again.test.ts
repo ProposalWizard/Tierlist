@@ -4,8 +4,8 @@
  * strict pretend platform. At the end: a hub from before it was written down what was asked about.
  */
 import { afterEach, describe, expect, test } from "vitest";
-import { FINE, HUB, MIN, seen, Site, world as stage, type World } from "./posting/site";
-import { LUCK, over, scene, type Scene } from "./posting/scene";
+import { FINE, HUB, MIN, SEC, seen, Site, world as stage, type World } from "./posting/site";
+import { AFTER, LUCK, over, scene, type Scene } from "./posting/scene";
 import { migrate, run, within, type ArgsOf, type RuleName } from "../worker/core/areas";
 import type { Db, Val } from "../worker/core/db";
 import { MIGRATIONS } from "../worker/core/schema";
@@ -64,6 +64,13 @@ describe("when the hub can't know whether it is out", () => {
   test("a post that somebody cancels while nobody knows is not forgotten", async () => {
     let sent = 0; const x = await scene("tiktok", { fate: (a) => (a.do !== "send" ? FINE : sent++ ? LUCK["says no"]! : { done: 4 * MIN, answer: null }) }); await x.w.time.to(x.at + 2 * MIN); expect(x.target()).toEqual({ state: "failed", error: expect.stringMatching(/It may have gone out anyway, so look on It/) });
     await x.s.must(harry, "post.cancel", { id: x.p.id }); x.w.judge.takesBack(x.p.id); await x.w.time.on(HOUR); expect(x.w.judge.live).toHaveLength(1); expect(await again(x)).toMatch(/may have gone out anyway, so look there first/);
+  });
+  test.each(["that post is in it", "that post isn't in it"])("an old copy is brought back in the seconds in which a post goes out: %s", async (which) => {
+    const x = await scene("instagram", { fate: (a) => (a.do === "publish" ? { done: 5 * SEC, answer: 8 * SEC } : FINE) }), old = which.includes("isn't") ? "2026-12-20" : AFTER; let p = x.p;
+    if (old !== AFTER) { x.s.rows("DELETE FROM targets"); x.s.rows("DELETE FROM posts"); x.s.copy(old); p = await x.s.must(harry, "post.send", { videoId: x.v.id, at: x.at, accounts: [{ accountId: x.a.id }] }); x.w.judge.says(seen(p)); }
+    await x.w.time.to(x.at + 2 * SEC); expect(x.s.rows("SELECT state FROM targets")).toEqual([{ state: "sending" }]);
+    expect(await x.s.space.restore(old)).toMatchObject({ ok: true }); await x.s.must(HUB, "people.set", x.s.sheet()); x.w.judge.takesBack(p.id); expect(await again(x)).toMatch(/^This video is already set to go to It/);
+    await x.w.time.on(5 * MIN); expect(x.w.judge.live).toHaveLength(1); expect(await x.s.must(harry, "post.get", { id: p.id })).toMatchObject({ state: "done", targets: [{ state: "done" }] }); expect(await again(x)).toMatch(/^This video already went to It on /); expect(x.w.judge.wrong).toEqual([]);
   });
 });
 

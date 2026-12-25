@@ -107,8 +107,8 @@ export function postViews(c: Ctx, posts: T.Post[]): T.PostView[] {
 /** Where a post's video is out. A handful of rows, so it is asked once for the post and not once for each of its accounts: left to choose, SQLite goes through everything the account ever posted. */
 const outOf = (c: Ctx, p: T.Post) => c.t.published.where("videoId=? AND goneAt IS NULL ORDER BY at DESC", p.videoId);
 type Other = Pick<T.Target, "postId" | "accountId" | "state" | "error"> & { /** Something of it was on the platform when the hub last looked. */ left: number; post: T.Post["state"]; at: number };
-/** On its way to that account. */
-export const goingThere = (x: Other) => (x.post === "approved" || x.post === "sending") && !["done", "failed", "cancelled"].includes(x.state);
+/** On its way to that account. Also when its yes went away the second it was sent: then it may be there already. */
+export const goingThere = (x: Other) => x.state === "sending" || x.state === "checking" || ((x.post === "approved" || x.post === "sending") && !["done", "failed", "cancelled"].includes(x.state));
 /** Nobody knows whether it is there: the last try never got an answer, or it could not be taken back. Every sentence about that, from the engine, a platform file or ./copies.ts, says to look on the account. */
 export const maybeThere = (x: Other) => /ook on /i.test(x.error ?? "") && (x.state === "failed" || (x.state !== "done" && x.left > 0));
 /** So many other posts are remembered for one account, the newest. About one that is left out the hub asks again, or it stops there and says so: that is the safe side. */
