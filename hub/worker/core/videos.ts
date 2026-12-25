@@ -4,7 +4,8 @@ import { FIRST_CHOICES, KINDS, KIND_NAMES, STAGES, STAGE_NAMES, stageIndex, type
 import { tidyEnd } from "../../shared/page";
 import type * as T from "../../shared/types";
 import { action, has, needle, newId, oops, query, z, zClock, zDay, zId, zMaybe, zText, zWords, type Ctx } from "./kit";
-import { postViews, versionViews, videoCards } from "./views";
+import { allCards, videoCards } from "./cards";
+import { postViews, versionViews } from "./views";
 import { refit } from "./words";
 import { midWhen } from "../../shared/time";
 
@@ -115,7 +116,7 @@ export const videoRules = {
   "video.create": action(z.object({ ...fields, title: zText(200), num: z.number().int().min(1).max(99999).optional(), swipeId: zId.optional(), script: z.string().max(100_000).optional() }).strict(), {}, (c, a) => {
     const kind = a.kind ?? "short", num = a.num ?? nextNum(c, kind);
     const taken = a.num ? c.t.videos.first("kind=? AND num=?", kind, num) : null;
-    if (taken) throw oops("clash", `${pad(num)} is already "${taken.title}".`);
+    if (taken) throw oops("clash", `${pad(num)} is already "${taken.title}". The next free number is ${pad(nextNum(c, kind))}.`);
     const swipe = a.swipeId ? c.t.swipes.get(a.swipeId) : null;
     const v = c.t.videos.insert({
       id: newId("v"), kind, num, code: pad(num), title: a.title, stage: a.stage ?? (a.script?.trim() ? "script" : "idea"), who: a.who ? c.person(a.who) : a.who === null || c.who.via === "bot" ? null : (c.t.people.get(c.who.personId)?.id ?? null),
@@ -190,14 +191,9 @@ export const videoRules = {
   }),
 
   "videos.list": query(["videos", "files", "notes", "posts", "results", "numbers"], z.object({ archived: z.boolean().optional(), kind: zKind.optional(), stage: zStage.optional(), who: z.string().max(60).optional(), q: z.string().max(200).optional(), from: zDay.optional(), to: zDay.optional(), limit: z.number().int().min(1).max(2000).optional() }).strict(), (c, a) => {
-    const w: string[] = [a.archived ? "archivedAt IS NOT NULL" : "archivedAt IS NULL"], v: (string | number)[] = [];
-    if (a.kind) { w.push("kind=?"); v.push(a.kind); }
-    if (a.stage) { w.push("stage=?"); v.push(a.stage); }
-    if (a.who) { w.push("who=?"); v.push(c.person(a.who)); }
-    if (a.from) { w.push("planDate>=?"); v.push(a.from); }
-    if (a.to) { w.push("planDate<=?"); v.push(a.to); }
-    if (a.q?.trim()) { const q = needle(a.q); w.push(`(${has("title", "code", "note", "series")} OR id IN (SELECT videoId FROM docs WHERE ${has("body")} AND videoId IS NOT NULL))`); v.push(q, q, q, q, q); }
-    return videoCards(c, c.t.videos.where(`${w.join(" AND ")} ORDER BY changedAt DESC LIMIT ${a.limit ?? 2000}`, ...v));
+    const who = a.who && c.person(a.who), q = a.q?.trim() ? needle(a.q) : null;
+    const said = q && new Set(c.db.all<{ id: string }>(`SELECT id FROM videos WHERE ${has("title", "code", "note", "series")} UNION SELECT videoId FROM docs WHERE ${has("body")} AND videoId IS NOT NULL`, q, q, q, q, q).map((r) => r.id));
+    return allCards(c)((v) => !!v.archivedAt === !!a.archived && (!a.kind || v.kind === a.kind) && (!a.stage || v.stage === a.stage) && (!who || v.who === who) && (!a.from || (v.planDate ?? "") >= a.from) && (!a.to || (!!v.planDate && v.planDate <= a.to)) && (!said || said.has(v.id)), a.limit ?? 2000);
   }),
 
   /** Which videos have these words in their script or pages. The plan finds titles by itself, as you type; this adds the rest. */

@@ -2,6 +2,7 @@
 import { addDays, midWhen, niceDay } from "../../shared/time";
 import type * as T from "../../shared/types";
 import { action, has, needle, newId, oops, query, z, zDay, zId, zMaybe, type Ctx } from "./kit";
+import { allCards } from "./cards";
 import { findVideo, label, pushStage } from "./videos";
 import { extOf, fileName, urlOf, versionViews } from "./views";
 import { coverChanged, followVersion, holdsVersion, yesOf } from "./posts";
@@ -82,13 +83,14 @@ export function approveVersion(c: Ctx, r: T.Version, how: string, by = c.who.per
 
 /**
  * What whoever sent a file hears back: one plain sentence, and the one thing that is easy to miss. A post that is booked goes on sending the
- * version it was made with, so a new version alone changes nothing about tonight. One that waits for a yes takes a new version once that is approved.
+ * version it was made with, so a new version alone changes nothing about tonight. One that waits for a yes moves to a new version once that VERSION is approved;
+ * a yes to the post itself is always a yes to the version in it.
  */
 function landed(c: Ctx, f: T.FileRow, r: T.Version | null): { file: T.FileRow; version: T.Version | null; says: string; name: string } {
   const w = f.what, v = r && c.t.videos.get(r.videoId);
   if (r && v) {
     const old = c.t.posts.where("videoId=? AND versionId<>? AND state IN ('draft','approved') ORDER BY coalesce(at,0)", v.id, r.id).flatMap((p) => { const n = c.t.versions.get(p.versionId)?.n ?? r.n; return n < r.n ? [{ p, n }] : []; }), when = (p: T.Post) => (p.at == null ? "" : ` ${midWhen(p.at, c.tz, c.now)}`), one = old[0], free = (p: T.Post) => p.state === "draft" && !p.pinned;
-    const still = !one ? "" : old.length > 1 ? ` ${old.length} posts still send an older one: ${old.slice(0, 3).map((x) => `version ${x.n}${when(x.p)}`).join(", ")}${old.length > 3 ? " and more" : ""}.${old.some((x) => free(x.p)) ? " The ones that wait for a yes take this one once it is approved." : ""}` : one.p.state === "approved" ? ` Version ${one.n} is booked for${when(one.p)}, with ${one.p.approvedBy ? `${c.name(one.p.approvedBy)}'s` : "a"} yes; this one is not in it.` : ` The post${when(one.p) && ` for${when(one.p)}`} that waits for a yes still sends version ${one.n}${free(one.p) ? ", until somebody approves this one" : ""}.`;
+    const still = !one ? "" : old.length > 1 ? ` ${old.length} posts still send an older one: ${old.slice(0, 3).map((x) => `version ${x.n}${when(x.p)}`).join(", ")}${old.length > 3 ? " and more" : ""}.${old.some((x) => free(x.p)) ? " To send this one in the ones that wait for a yes, approve this version first." : ""}` : one.p.state === "approved" ? ` Version ${one.n} is booked for${when(one.p)}, with ${one.p.approvedBy ? `${c.name(one.p.approvedBy)}'s` : "a"} yes; this one is not in it.` : ` The post${when(one.p) && ` for${when(one.p)}`} still waits, and a yes to it sends version ${one.n}. To send this one, put it in that post first${free(one.p) ? ", or approve this version" : ""}.`;
     return { file: f, version: r, name: fileName(v, r.n, extOf(f.name, f.type)), says: `Uploaded as version ${r.n} of ${v.code} "${v.title}". It is waiting for review.${still}` };
   }
   const says = !w ? "It is in." : w.to === "version" ? `Picture ${(w.index ?? 0) + 1} of ${w.of ?? 1} is in.` : w.to === "cover" ? "It is the cover now." : w.to === "swipe" ? "It is the file of that example now." : w.to === "board" ? "It is in, and on the whiteboard in a moment." : w.to === "clip" ? `It is in, and on the whiteboard of ${c.t.videos.get(w.videoId)?.code ?? "its video"} in a moment.` : "It is in.";
@@ -184,7 +186,7 @@ export const fileRules = {
     const r = c.t.versions.get(a.id); if (!r) throw oops("gone", "That version is already gone.");
     if (holdsVersion(c, r)) throw oops("no", "This version is used in a post, so it stays.");
     for (const id of [...r.files, r.posterId, r.sheetId]) if (id) { c.t.files.patch(id, { state: "gone" }); c.job("file.remove", id); }
-    c.db.run("DELETE FROM notes WHERE versionId=?", r.id); c.t.versions.remove(r.id); syncApproved(c, r.videoId); c.touch("videos", "files", "notes"); return { ok: true };
+    c.db.run("DELETE FROM notes WHERE videoId=? AND versionId=?", r.videoId, r.id); c.t.versions.remove(r.id); syncApproved(c, r.videoId); c.touch("videos", "files", "notes"); return { ok: true };
   }),
   /** Every finished file, newest first: who uploaded it, from where, which version. For more than one go: `before` is the id of the last one you have. */
   "library.list": query(["videos", "files", "notes"], z.object({ q: z.string().max(200).optional(), kind: z.enum(["short", "long", "static"]).optional(), by: z.string().max(60).optional(), approved: z.boolean().optional(), /** The newest version of its video, and nobody has said yes to it. */ waiting: z.boolean().optional(), /** Only the newest version of each video. */ newest: z.boolean().optional(), from: zDay.optional(), to: zDay.optional(), before: zId.optional(), limit: z.number().int().min(1).max(500).optional() }).strict(), (c, a) => {
@@ -197,8 +199,8 @@ export const fileRules = {
     if (a.before) { const b = c.t.versions.get(a.before); if (b) { w.push("(r.at<? OR (r.at=? AND r.id<?))"); v.push(b.at, b.at, b.id); } }
     if (a.q?.trim()) { const q = needle(a.q); w.push(has("v.title", "v.code", "r.note")); v.push(q, q, q); }
     const rows = c.db.all(`SELECT r.* FROM versions r JOIN videos v ON v.id=r.videoId WHERE ${w.join(" AND ")} ORDER BY r.at DESC, r.id DESC LIMIT ${a.limit ?? 300}`, ...v).map((r) => c.t.versions.read(r));
-    const vids = c.t.videos.many(rows.map((r) => r.videoId));
-    return versionViews(c, rows).map((r) => { const x = vids.get(r.videoId)!; return { ...r, video: { id: x.id, code: x.code, title: x.title, kind: x.kind, stage: x.stage, who: x.who, isLatest: x.latestVersionId === r.id, isApproved: x.approvedVersionId === r.id } }; });
+    const vids = new Map(allCards(c).all.map((v) => [v.id, v]));
+    return versionViews(c, rows, vids).map((r) => { const x = vids.get(r.videoId)!; return { ...r, video: { id: x.id, code: x.code, title: x.title, kind: x.kind, stage: x.stage, who: x.who, isLatest: x.latestVersionId === r.id, isApproved: x.approvedVersionId === r.id } }; });
   }),
   "file.links": query(["files"], z.object({ ids: z.array(zId).max(200) }).strict(), (c, a) => { const m = c.t.files.many(a.ids); return Object.fromEntries(a.ids.map((id) => [id, urlOf(c, m.get(id))])) as Record<string, string | null>; }),
 };

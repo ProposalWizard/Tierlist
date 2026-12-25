@@ -54,8 +54,6 @@
 .dotted svg { width: 17px; height: 20px; }
 /* The arrows of the three lists show on the row you point at, and on the one you are in. Their place is kept, so nothing moves. */
 @media (hover: hover) { .line:not(:hover) select:not(:focus-visible) + svg { opacity: 0; } }
-/* The words of a list box start under its heading. */
-.hook > span { margin-left: -7px; }
 .dot { width: 9px; height: 9px; border-radius: 3px; background: var(--c); flex: none; }
 /* In a menu a dot takes the width of an icon, so all the words start at the same place. */
 .mdot { flex: none; width: 18px; display: grid; place-items: center; }

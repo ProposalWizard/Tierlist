@@ -5,12 +5,13 @@ import { idFromLink, tubeStill } from "../../shared/link";
 import { sureVideo } from "../../shared/match";
 import { tidyEnd } from "../../shared/page";
 import { AGES, closeUp, DIMS, LENGTHS, scores, spanOf, type Acc, type Look, type ResultRow, type Step } from "../../shared/results";
-import { read, summary, type Given } from "../../shared/reading";
+import { read, sidesOf, summary, type Given } from "../../shared/reading";
 import type * as T from "../../shared/types";
 import { action, newId, oops, query, z, zDay, zId, zText, zWords, type Ctx } from "./kit";
 import { NO_AGES, NO_NUMBERS, sameAsLogged, wentWithout } from "./posts";
 import { fillAges, keepReading, typedNumbers } from "./readings";
-import { each, posterOf, postViews, SHOWN, urlOf, videoCards } from "./views";
+import { allCards } from "./cards";
+import { each, posterOf, postViews, SHOWN, urlOf } from "./views";
 import { addDays } from "../../shared/time";
 import { choicesOf } from "./settings";
 import { clean, tidyTags } from "../../shared/words";
@@ -26,21 +27,27 @@ const zPost = z.object({ externalId: z.string().min(1).max(200), link: z.string(
 const zDayRow = z.object({ day: zDay, followers: num, views: num, reach: num, minutes: num }).strict();
 const zComment = z.object({ externalId: z.string().max(200), author: z.string().max(200), text: z.string().max(5000), likes: z.number().int().min(0).default(0), at: z.number().int(), replies: z.number().int().min(0).default(0), replied: z.boolean().default(false) }).strict();
 
-/** Rows for the maths: every live post joined to what we know about its video. `gone`: this one too, when it was taken down. */
-export function resultRows(c: Ctx, where = "1=1", args: (string | number)[] = [], gone = ""): ResultRow[] {
-  const those = `(p.goneAt IS NULL OR p.id=?) AND a.platform<>'practice' AND ${where}`, read = new Map<string, Step[]>();
+/**
+ * Rows for the maths: every live post with its numbers, the newest first. `gone`: this one too, when it was taken down. `known`: what the hub knows about their videos.
+ * These are thousands, and the database counts every row it looks at, also the ones it only joins. So the accounts and the videos are looked up here.
+ */
+export function resultRows(c: Ctx, where = "1=1", args: (string | number)[] = [], gone = "", known: Map<string, Pick<T.Video, "code" | "title" | "hook" | "series" | "audience" | "who">> = new Map()): ResultRow[] {
+  const those = `(p.goneAt IS NULL OR p.id=?) AND ${where}`, accs = new Map(c.t.accounts.where("platform<>'practice'").map((a) => [a.id, a])), read = new Map<string, Step[]>();
   // Numbers typed in by hand come at any age, so all of them go along. Close together says nothing new, and an account that was once read by the hub has very many.
-  for (const s of c.db.all<{ id: string; age: number; views: number }>(`SELECT s.publishedId id, (s.at-p.at)/86400000.0 age, s.views views FROM snaps s JOIN published p ON p.id=s.publishedId JOIN accounts a ON a.id=p.accountId WHERE a.how='hand' AND s.views IS NOT NULL AND ${those} ORDER BY s.at DESC`, gone, ...args)) { const l = read.get(s.id); if (!l) read.set(s.id, [[s.age, s.views]]); else if (s.age <= l[0]![0] / 1.12) l.unshift([s.age, s.views]); }
-  return c.db.all(`SELECT p.*, a.platform platform, v.code code, v.title videoTitle, v.hook hook, v.series series, v.audience audience, v.who who FROM published p JOIN accounts a ON a.id=p.accountId LEFT JOIN videos v ON v.id=p.videoId WHERE ${those} ORDER BY p.at DESC LIMIT 4000`, gone, ...args).map((r) => {
-    const { caption: _c, versionId: _v, targetId: _t, hitAt: _h, goneAt: _g, by: _b, externalId: _e, videoTitle, alone, ...rest } = r, l = read.get(r.id as string); return { ...rest, title: (videoTitle as string) || (r.title as string), ...(alone ? { alone: true } : {}), ...(l ? { read: l.map(([d, v]) => [Math.round(d * 1000) / 1000, v]) } : {}) } as unknown as ResultRow;
+  for (const s of c.db.all<{ id: string; at: number; age: number; views: number }>(`SELECT s.publishedId id, s.at, (s.at-p.at)/86400000.0 age, s.views views FROM accounts a CROSS JOIN published p ON p.accountId=a.id CROSS JOIN snaps s ON s.publishedId=p.id WHERE a.how='hand' AND s.views IS NOT NULL AND ${those}`, gone, ...args).sort((x, y) => y.at - x.at)) { const l = read.get(s.id); if (!l) read.set(s.id, [[s.age, s.views]]); else if (s.age <= l[0]![0] / 1.12) l.unshift([s.age, s.views]); }
+  return c.db.all<T.Published>(`SELECT p.* FROM published p WHERE ${those} AND +p.accountId IN (SELECT id FROM accounts WHERE platform<>'practice') ORDER BY p.at DESC LIMIT 4000`, gone, ...args).map((r) => {
+    const { caption: _c, versionId: _v, targetId: _t, hitAt: _h, goneAt: _g, by: _b, externalId: _e, alone, ...rest } = r, l = read.get(r.id), v = known.get(r.videoId ?? "");
+    return { ...rest, platform: accs.get(r.accountId)!.platform, code: v?.code ?? null, title: v?.title || r.title, hook: v?.hook ?? null, series: v?.series ?? null, audience: v?.audience ?? null, who: v?.who ?? null, ...(alone ? { alone: true } : {}), ...(l ? { read: l.map(([d, n]) => [Math.round(d * 1000) / 1000, n] as const) } : {}) } as ResultRow;
   });
 }
 /** Everything the reading is worked out from. The page and every chat get the same. */
 function givenOf(c: Ctx): Given {
   return {
-    name: c.space.name, tz: c.tz, now: c.now, rows: resultRows(c), days: c.db.all<T.DayStat>("SELECT accountId, day, followers FROM days WHERE day>=? AND followers IS NOT NULL ORDER BY day", c.day(c.now - 400 * DAY)) as T.DayStat[],
+    name: c.space.name, tz: c.tz, now: c.now, rows: resultRows(c, "1=1", [], "", new Map(allCards(c).all.map((v) => [v.id, v]))),
+    days: c.db.all<{ id: string }>("SELECT id FROM accounts").flatMap((a) => c.db.all<T.DayStat>("SELECT accountId, day, followers FROM days WHERE accountId=? AND day>=? AND followers IS NOT NULL", a.id, c.day(c.now - 400 * DAY))).sort((x, y) => (x.day < y.day ? -1 : x.day > y.day ? 1 : 0)),
     accounts: c.t.accounts.where("platform<>'practice' ORDER BY sort").map((a): Acc => ({ id: a.id, name: a.name, platform: a.platform, how: a.how, at: a.at, target: a.target, syncedAt: a.syncedAt, syncNote: a.syncNote, state: a.state, groupId: a.groupId, archivedAt: a.archivedAt, url: a.url })),
     groups: c.t.groups.where("1=1 ORDER BY sort").map((g) => ({ id: g.id, name: g.name })), people: c.t.people.where("1=1 ORDER BY name COLLATE NOCASE").map((p) => ({ id: p.id, name: p.name })), choices: choicesOf(c),
+    practice: c.db.all<{ at: number }>("SELECT p.at FROM published p JOIN accounts a ON a.id=p.accountId WHERE a.platform='practice' AND p.goneAt IS NULL ORDER BY p.at DESC LIMIT 500").map((x) => x.at),
   };
 }
 const zAny = z.string().trim().max(80).optional();
@@ -72,9 +79,10 @@ function saveNumbers(c: Ctx, p: T.Published, n: Partial<T.Numbers>) {
 }
 /** Tells people once when a post is far above normal. */
 function hits(c: Ctx, accountId: string) {
-  const rows = resultRows(c, "p.accountId=?", [accountId]), sc = scores(rows, c.now);
-  for (const r of rows) {
-    const s = sc.get(r.id); if (!s?.times || s.times < 3 || c.now - r.at > 14 * DAY || (s.views ?? 0) < 500) continue; const p = c.t.published.get(r.id)!; if (p.hitAt) continue;
+  // Working out what is normal reads everything the account ever posted, so only when there is a post it could be.
+  const could = c.t.published.where("accountId=? AND at>=? AND goneAt IS NULL AND hitAt IS NULL AND views>=500 ORDER BY at DESC", accountId, c.now - 14 * DAY); if (!could.length) return; const sc = scores(resultRows(c, "p.accountId=?", [accountId]), c.now);
+  for (const p of could) {
+    const s = sc.get(p.id); if (!s?.times || s.times < 3 || (s.views ?? 0) < 500) continue;
     c.t.published.patch(p.id, { hitAt: c.now }); c.event("hit", { videoId: p.videoId, accountId, text: `${p.title}: ${s.times.toFixed(1)} times normal on ${c.t.accounts.get(accountId)!.name}`, data: { publishedId: p.id, times: s.times } });
   }
 }
@@ -84,11 +92,12 @@ export const resultRules = {
   "sync.save": action(z.object({ accountId: zId, posts: z.array(zPost).max(500).default([]), days: z.array(zDayRow).max(800).optional(), details: z.array(z.object({ externalId: z.string(), kind: z.enum(["retention", "traffic", "audience", "countries"]), data: z.unknown() })).max(300).optional(), comments: z.array(z.object({ externalId: z.string(), list: z.array(zComment).max(200) })).max(60).optional(), gone: z.array(z.string()).max(200).optional(), note: z.string().max(500).nullable().optional(), profile: z.object({ handle: z.string().max(200).optional(), url: z.string().max(500).optional(), pictureUrl: z.string().max(2000).optional() }).optional(), done: z.boolean().default(true) }).strict(), { hub: true }, (c, a) => {
     const acc = c.t.accounts.get(a.accountId); if (!acc) return { found: 0 }; let found = 0, other = false;
     const by = (ids: string[]) => { for (const id of ids) { const p = c.t.published.first("accountId=? AND externalId=?", acc.id, id); if (p) return p; } return null; };
-    const videos = a.posts.length ? c.db.all<{ id: string; title: string; kind: string }>("SELECT id,title,kind FROM videos WHERE archivedAt IS NULL") : [];
+    // Only a post nobody knew is looked for among the videos.
+    let videos: { id: string; title: string; kind: string }[] | null = null;
     for (const x of a.posts) {
       const ids = [x.externalId, ...(x.otherIds ?? []), ...(x.link ? [idFromLink(x.link)] : [])].filter((i): i is string => !!i); let p = by(ids);
       if (!p) {
-        const kind = x.kind ?? "short", text = x.title || (x.caption ?? "").split("\n")[0]!.slice(0, 200) || "Untitled", mine = videos.filter((v) => v.kind === kind), vid = sureVideo(text, mine) ?? (x.caption ? sureVideo(x.caption.slice(0, 200), mine) : null);
+        const kind = x.kind ?? "short", text = x.title || (x.caption ?? "").split("\n")[0]!.slice(0, 200) || "Untitled", mine = (videos ??= c.db.all<{ id: string; title: string; kind: string }>("SELECT id,title,kind FROM videos WHERE archivedAt IS NULL")).filter((v) => v.kind === kind), vid = sureVideo(text, mine) ?? (x.caption ? sureVideo(x.caption.slice(0, 200), mine) : null);
         p = c.t.published.insert({ id: newId("p"), accountId: acc.id, videoId: vid, versionId: null, targetId: null, source: "found", externalId: x.externalId, link: x.link ?? null, kind, title: text, caption: x.caption ?? null, thumb: x.thumb ?? null, seconds: x.seconds ?? null, at: x.at ?? c.now, ...NO_NUMBERS, ...NO_AGES, numbersAt: null, hitAt: null, goneAt: null, by: null }); found++;
         if (vid) { const v = c.t.videos.get(vid)!; pushStage(c, v, "posted"); wentWithout(c, vid, acc.id); p = sameAsLogged(c, p); }
       } else {
@@ -124,7 +133,9 @@ export const resultRules = {
    */
   "results.read": query(["results", "numbers", "accounts", "videos", "settings"], zLook, (c, a) => {
     if (a.from && a.to && a.to < a.from) throw oops("bad", "The last day is before the first day."); if (a.from && a.from > c.today) throw oops("bad", "That day hasn't happened yet.");
-    const g = givenOf(c), sc = scores(g.rows, c.now), r = read(g, sc, lookOf(c, g, a), spanOf(a.from || a.to ? { from: a.from, to: a.to } : (a.days ?? 28), c.now, c.tz)); return { text: summary(g, sc, r, [a.rows ?? "hook", a.cols ?? (a.rows === "kind" ? "hook" : "kind")], a.say) };
+    const g = givenOf(c), sc = scores(g.rows, c.now), r = read(g, sc, lookOf(c, g, a), spanOf(a.from || a.to ? { from: a.from, to: a.to } : (a.days ?? 28), c.now, c.tz)), [x, y] = sidesOf(g.rows, a.rows, a.cols);
+    // Asked for one thing only: by itself it says more than against the time of day.
+    return { text: summary(g, sc, r, [x, a.rows && !a.cols && y === "time" ? "hook" : y], a.say) };
   }),
   "published.get": query(["results", "numbers", "comments"], z.object({ id: zId }).strict(), (c, a) => {
     const p = c.t.published.get(a.id); if (!p) throw oops("gone", "That post is gone."); const account = c.t.accounts.get(p.accountId)!, same = p.videoId ? c.t.published.where("videoId=? AND id<>? AND goneAt IS NULL ORDER BY at", p.videoId, p.id) : [];
@@ -157,9 +168,10 @@ export const resultRules = {
     const numbers = Object.fromEntries(each<{ id: string; targetId: string; views: number | null }>(c, posts.flatMap((p) => p.targets.filter((t) => t.state === "done").map((t) => t.id)), (l) => `SELECT id,targetId,views FROM published WHERE targetId IN (${l})`).map((r) => [r.targetId, { id: r.id, views: r.views }])) as Record<string, { id: string; views: number | null }>;
     // A video whose post is somewhere else in time is not a plan any more.
     const busy = new Set(c.db.all<{ videoId: string }>("SELECT DISTINCT videoId FROM posts WHERE state IN ('approved','sending') OR (state='draft' AND at IS NOT NULL)").map((p) => p.videoId));
-    const plans = videoCards(c, c.t.videos.where("archivedAt IS NULL AND planDate>=? AND planDate<=? AND stage<>'posted' ORDER BY planDate, coalesce(planTime,'99') LIMIT 500", a.from, a.to).filter((v) => !busy.has(v.id) && !posts.some((p) => p.videoId === v.id)));
+    const booked = new Set(posts.map((p) => p.videoId)), day = (v: { planDate: string | null; planTime: string | null }) => `${v.planDate} ${v.planTime ?? "99"}`;
+    const pick = allCards(c), plans = pick((v) => !v.archivedAt && !!v.planDate && v.planDate >= a.from && v.planDate <= a.to && v.stage !== "posted" && !busy.has(v.id) && !booked.has(v.id), 500).sort((x, y) => (day(x) < day(y) ? -1 : day(x) > day(y) ? 1 : 0));
     // One picture for each video that is out: the cover, or the version's own.
-    const seen = pub.filter((p) => !p.targetId), cards = new Map(videoCards(c, [...c.t.videos.many(seen.map((p) => p.videoId)).values()]).map((v) => [v.id, v.poster]));
+    const seen = pub.filter((p) => !p.targetId), shown = new Set(seen.map((p) => p.videoId)), cards = new Map(pick((v) => shown.has(v.id)).map((v) => [v.id, v.poster]));
     return { posts, out: seen.map((p) => ({ ...p, poster: cards.get(p.videoId ?? "") ?? null })), plans, loose, numbers, today: c.today };
   }),
 
@@ -194,8 +206,10 @@ export const resultRules = {
       lookSoon(c, id); added.swipes++;
     }
     for (const p of a.published) {
-      const acc = c.t.accounts.first("lower(name)=lower(?)", p.account); if (!acc) continue; const ext = idFromLink(p.link); if (c.t.published.first("accountId=? AND (link=? OR externalId=?)", acc.id, p.link, ext)) continue;
+      const acc = c.t.accounts.first("lower(name)=lower(?)", p.account); if (!acc) continue; const ext = idFromLink(p.link), was = c.t.published.first("accountId=? AND (link=? OR externalId=?)", acc.id, p.link, ext);
       const m = p.video ? /^(short|long|static) (\d+)$/.exec(p.video) : null, came = p.video?.startsWith("key ") ? c.db.all<{ value: string }>("SELECT value FROM meta WHERE key=?", `loaded:${p.video.slice(4)}`)[0] : null, v = m ? c.t.videos.first("kind=? AND num=?", m[1]!, Number(m[2])) : came ? c.t.videos.get(JSON.parse(came.value) as string) : null;
+      // The hub reads an open channel the moment it knows it, so the post can be here before we get to say which video it is.
+      if (was) { if (v && !was.videoId) { c.t.published.patch(was.id, { videoId: v.id }); added.published++; } continue; }
       const row = c.t.published.insert({ id: newId("p"), accountId: acc.id, videoId: v?.id ?? null, versionId: null, targetId: null, source: "hand", externalId: ext, link: p.link, kind: p.kind, title: p.title, caption: null, thumb: ext && acc.platform === "youtube" ? tubeStill(ext, p.kind === "short") : null, seconds: null, at: p.at, ...NO_NUMBERS, ...NO_AGES, numbersAt: null, hitAt: null, goneAt: null, by }); added.published++; if (p.views != null) saveNumbers(c, row, { views: p.views });
     }
     c.touch("videos", "swipes", "results", "docs", "accounts", "settings"); return added;

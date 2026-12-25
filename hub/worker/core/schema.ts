@@ -110,4 +110,11 @@ CREATE INDEX swipes_at ON swipes (at);
 /* A version nobody has looked at yet. The question in today (posts.ts) says it in the same words, or this one isn't used. */
 CREATE INDEX videos_look ON videos (changedAt) WHERE latestVersionId IS NOT NULL AND approvedVersionId IS NOT latestVersionId;
 `,
+  /* 3: what waits for a look comes from the ready-made cards now (cards.ts), so that index only cost writing. The notes nobody has ticked off yet are counted for every list of files,
+     and they are few among all the notes there ever were. A pasted link is looked for among everything that is out. */ `
+DROP INDEX videos_look;
+DROP INDEX notes_version;
+CREATE INDEX notes_open ON notes (videoId, versionId) WHERE doneAt IS NULL AND parentId IS NULL;
+CREATE INDEX published_link ON published (link) WHERE link IS NOT NULL;
+`,
 ];

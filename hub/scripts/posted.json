@@ -1,5 +1,5 @@
 {
- "_note": "What was out on the main YouTube channel on 25 Dec 2026, before the hub: the newest 48 shorts and all 7 long videos, from YouTube's public pages. Most views before 12 Dec are rounded, because YouTube shows them that way. code = the video's own code. name = it never had one, so the hub gives it one. Neither = older than this way of working.",
+ "_note": "What was out on the main YouTube channel on 25 Dec 2026, before the hub: the newest 48 shorts and all 7 long videos, from YouTube's public pages. Most views before 12 Dec are rounded, because YouTube shows them that way. code = the video's own code. name = it never had one, so the hub gives it one. num = the one it gets: long 022 to 024 are taken by the series in docs/marketing/videos/NAMING.md. Neither = older than this way of working.",
  "channel": {
   "id": "UCTpYXL3E7rcq9IHMwC9kF9A",
   "handle": "@Knowitball",
@@ -37,9 +37,9 @@
   {"id": "yx3qNYJ4mOc", "kind": "short", "at": "2026-12-08T15:59:58Z", "views": 1200, "title": "Is Raphina the BEST player in the world?? #raphinha #barcelona #laliga #realmadrid #football #fyp", "name": "Is Raphinha The Best Player In The World", "series": "Explainer"},
   {"id": "8d1yTd8BW98", "kind": "long", "at": "2026-12-08T15:36:24Z", "views": 835, "title": "Why does Raphinha score so many goals? (it’s not what you’d expect)", "code": "010"},
   {"id": "6zohF3tJy-s", "kind": "short", "at": "2026-12-07T23:46:31Z", "views": 4000, "title": "Who is winning the CHAMPIONS LEAGUE?? #championsleague #barcelona #realmadrid #manchesterunited #fyp", "name": "Champions League Last To Stay, first version", "series": "Last To Win"},
-  {"id": "clzG5u1xcMA", "kind": "long", "at": "2026-12-07T20:27:46Z", "views": 237695, "title": "Why Does Cunha Fall When He Shoots? (It's On Purpose)", "name": "Why Does Cunha Fall When He Shoots?", "series": "Explainer"},
+  {"id": "clzG5u1xcMA", "kind": "long", "num": 26, "at": "2026-12-07T20:27:46Z", "views": 237695, "title": "Why Does Cunha Fall When He Shoots? (It's On Purpose)", "name": "Why Does Cunha Fall When He Shoots?", "series": "Explainer"},
   {"id": "XmAFcdgXeAU", "kind": "short", "at": "2026-12-07T13:53:24Z", "views": 717, "title": "UNITED is being SOLD 🤑 #glazers #manchesterunited #football #premierleague #fyp #united", "name": "United Is Being Sold"},
-  {"id": "pHKCGSzUelQ", "kind": "long", "at": "2026-12-07T13:51:20Z", "views": 121, "title": "How does a Saudi takeover FIX Manchester United?", "name": "How Does A Saudi Takeover Fix Man United?"},
+  {"id": "pHKCGSzUelQ", "kind": "long", "num": 25, "at": "2026-12-07T13:51:20Z", "views": 121, "title": "How does a Saudi takeover FIX Manchester United?", "name": "How Does A Saudi Takeover Fix Man United?"},
   {"id": "JC9BTshnJyc", "kind": "short", "at": "2026-12-07T12:32:28Z", "views": 7000, "title": "The Cunha Slip EXPLAINED! #cunha #manchesterunited #premierleague #football #mufc #slip", "name": "The Cunha Slip Explained", "series": "Explainer"},
   {"id": "dNXGSn5xs40", "kind": "short", "at": "2026-12-06T15:23:09Z", "views": 1800, "title": "EVERY Arsenal vs Spurs game every? Who’s the bigger club?? # #spurs #arsenal #premierleague #fyp all", "name": "Every Arsenal v Spurs Game", "series": "Every Game"},
   {"id": "MemQg7L-eZo", "kind": "short", "at": "2026-12-05T22:32:08Z", "views": 2300, "title": "Who Scores the Most Goals? Ronaldo Messi Lewandowski Suarez Ibrahimovic #ronaldo #messi #football", "name": "Career Goals Race", "series": "Races"},

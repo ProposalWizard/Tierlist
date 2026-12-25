@@ -1,5 +1,5 @@
 {
- "_note": "short-form codes, in the order the videos were made (Harry 14 Dec 2026); new video = next number, new version = same number",
+ "_note": "short-form codes, in the order the videos were made (Harry 14 Dec 2026); new video = next number, new version = same number. Since 25 Dec 2026 the content hub (https://hub.knowitball.workers.dev) hands the numbers out: read the top of NAMING.md",
  "codes": {
   "001": {
    "key": "haaland-paradox-short",
@@ -304,6 +304,570 @@
   "076": {
    "key": "wn:spurs-2019",
    "title": "Spurs 2019 Where Are They Now"
+  },
+  "077": {
+   "key": "devlog:s1",
+   "title": "My Team-mates Were Blocking My Shots"
+  },
+  "078": {
+   "key": "devlog:s2",
+   "title": "A Centre-back Won The Golden Boot"
+  },
+  "079": {
+   "key": "devlog:s3",
+   "title": "We Forgot To Draw The Grass"
+  },
+  "080": {
+   "key": "devlog:s4",
+   "title": "My Keeper Saved Every Perfect Free Kick"
+  },
+  "081": {
+   "key": "devlog:s5",
+   "title": "Should Full Power Go Over The Bar?"
+  },
+  "082": {
+   "key": "devlog:s6",
+   "title": "406 Million For A Non-League Striker"
+  },
+  "083": {
+   "key": "devlog:s7",
+   "title": "My Game Gave Out 70 Ballon d'Ors"
+  },
+  "084": {
+   "key": "devlog:s8",
+   "title": "The Wall Ran Away"
+  },
+  "085": {
+   "key": "devlog:s9",
+   "title": "Half The Attacks We Tested Were Offside"
+  },
+  "086": {
+   "key": "devlog:s10",
+   "title": "My Keeper Caught It And Left The Ball Behind"
+  },
+  "087": {
+   "key": "devlog:s11",
+   "title": "Three In Four Free Kicks Went In"
+  },
+  "088": {
+   "key": "devlog:s12",
+   "title": "My Goalkeeper Was Upside Down"
+  },
+  "089": {
+   "key": "devlog:s13",
+   "title": "You Take A Photo And The Game Makes You Bald"
+  },
+  "090": {
+   "key": "devlog:s14",
+   "title": "Drag Him Into S Tier And The Page Dies"
+  },
+  "091": {
+   "key": "wn50:arsenal04",
+   "title": "Arsenal 2004 Where Did They End Up"
+  },
+  "092": {
+   "key": "wn50:arsenal18",
+   "title": "Arsenal 2018 Where Are They Now"
+  },
+  "093": {
+   "key": "wn50:arsenal19",
+   "title": "Arsenal 2019 Where Are They Now"
+  },
+  "094": {
+   "key": "wn50:arsenal21",
+   "title": "Arsenal 2021 Where Are They Now"
+  },
+  "095": {
+   "key": "wn50:atletico20",
+   "title": "Atletico Madrid 2020 Where Are They Now"
+  },
+  "096": {
+   "key": "wn50:barca09",
+   "title": "Barcelona 2009 Where Did They End Up"
+  },
+  "097": {
+   "key": "wn50:barca11",
+   "title": "Barcelona 2011 Where Did They End Up"
+  },
+  "098": {
+   "key": "wn50:barca15",
+   "title": "Barcelona 2015 Where Did They End Up"
+  },
+  "099": {
+   "key": "wn50:barca18",
+   "title": "Barcelona 2018 Where Are They Now"
+  },
+  "100": {
+   "key": "wn50:barca20",
+   "title": "Barcelona 2020 Where Are They Now"
+  },
+  "101": {
+   "key": "wn50:bayern13",
+   "title": "Bayern 2013 Where Did They End Up"
+  },
+  "102": {
+   "key": "wn50:bayern16",
+   "title": "Bayern 2016 Where Are They Now"
+  },
+  "103": {
+   "key": "wn50:bayern20",
+   "title": "Bayern 2020 Where Are They Now"
+  },
+  "104": {
+   "key": "wn50:belgium18",
+   "title": "Belgium 2018 Where Are They Now"
+  },
+  "105": {
+   "key": "wn50:brazil02",
+   "title": "Brazil 2002 Where Did They End Up"
+  },
+  "106": {
+   "key": "wn50:brazil14",
+   "title": "Brazil 2014 Where Did They End Up"
+  },
+  "107": {
+   "key": "wn50:brazil22",
+   "title": "Brazil 2022 Where Are They Now"
+  },
+  "108": {
+   "key": "wn50:chelsea12",
+   "title": "Chelsea 2012 Where Did They End Up"
+  },
+  "109": {
+   "key": "wn50:chelsea19",
+   "title": "Chelsea 2019 Where Are They Now"
+  },
+  "110": {
+   "key": "wn50:dortmund16",
+   "title": "Dortmund 2016 Where Are They Now"
+  },
+  "111": {
+   "key": "wn50:england18",
+   "title": "England 2018 Where Are They Now"
+  },
+  "112": {
+   "key": "wn50:france06",
+   "title": "France 2006 Where Did They End Up"
+  },
+  "113": {
+   "key": "wn50:germany14",
+   "title": "Germany 2014 Where Did They End Up"
+  },
+  "114": {
+   "key": "wn50:iceland16",
+   "title": "Iceland 2016 Where Did They End Up"
+  },
+  "115": {
+   "key": "wn50:inter10",
+   "title": "Inter 2010 Where Did They End Up"
+  },
+  "116": {
+   "key": "wn50:inter21",
+   "title": "Inter 2021 Where Are They Now"
+  },
+  "117": {
+   "key": "wn50:inter23",
+   "title": "Inter 2023 Where Are They Now"
+  },
+  "118": {
+   "key": "wn50:italy21",
+   "title": "Italy 2021 Where Are They Now"
+  },
+  "119": {
+   "key": "wn50:juve15",
+   "title": "Juventus 2015 Where Did They End Up"
+  },
+  "120": {
+   "key": "wn50:leicester16",
+   "title": "Leicester 2017 Where Did They End Up"
+  },
+  "121": {
+   "key": "wn50:leicester21",
+   "title": "Leicester 2021 Where Are They Now"
+  },
+  "122": {
+   "key": "wn50:leverkusen24",
+   "title": "Leverkusen 2024 Where Are They Now"
+  },
+  "123": {
+   "key": "wn50:lille21",
+   "title": "Lille 2021 Where Are They Now"
+  },
+  "124": {
+   "key": "wn50:liverpool05",
+   "title": "Liverpool 2005 Where Did They End Up"
+  },
+  "125": {
+   "key": "wn50:liverpool14",
+   "title": "Liverpool 2014 Where Are They Now"
+  },
+  "126": {
+   "key": "wn50:liverpool22",
+   "title": "Liverpool 2022 Where Are They Now"
+  },
+  "127": {
+   "key": "wn50:lyon20",
+   "title": "Lyon 2019 Where Are They Now"
+  },
+  "128": {
+   "key": "wn50:united11",
+   "title": "Man United 2011 Where Did They End Up"
+  },
+  "129": {
+   "key": "wn50:monaco17",
+   "title": "Monaco 2017 Where Are They Now"
+  },
+  "130": {
+   "key": "wn50:morocco22",
+   "title": "Morocco 2022 Where Are They Now"
+  },
+  "131": {
+   "key": "wn50:porto04",
+   "title": "Porto 2004 Where Did They End Up"
+  },
+  "132": {
+   "key": "wn50:psg20",
+   "title": "PSG 2020 Where Are They Now"
+  },
+  "133": {
+   "key": "wn50:madrid02",
+   "title": "Real Madrid 2002 Where Did They End Up"
+  },
+  "134": {
+   "key": "wn50:roma18",
+   "title": "Roma 2018 Where Are They Now"
+  },
+  "135": {
+   "key": "wn50:roma22",
+   "title": "Roma 2022 Where Are They Now"
+  },
+  "136": {
+   "key": "wn50:spain10",
+   "title": "Spain 2010 Where Did They End Up"
+  },
+  "137": {
+   "key": "wn50:villarreal22",
+   "title": "Villarreal 2021 Where Are They Now"
+  },
+  "138": {
+   "key": "wn50:westham23",
+   "title": "West Ham 2023 Where Are They Now"
+  },
+  "139": {
+   "key": "yt:02-Ihn3fU00",
+   "title": "Ballon d'Or Top 20"
+  },
+  "140": {
+   "key": "yt:LyqAvKtrRVY",
+   "title": "Ballon d'Or Top 5"
+  },
+  "141": {
+   "key": "yt:cYa8416tF2U",
+   "title": "Messi's Ballon d'Ors v England's"
+  },
+  "142": {
+   "key": "yt:n-C8IrGNtmk",
+   "title": "Premier League Team Of The Week"
+  },
+  "143": {
+   "key": "yt:Z-FCnvwPuaQ",
+   "title": "Man United v Nobody"
+  },
+  "144": {
+   "key": "yt:HJ4VQosXGQ0",
+   "title": "Man United v Traffic Cone FC"
+  },
+  "145": {
+   "key": "yt:mG78TtttKts",
+   "title": "Most Premier League Trophies"
+  },
+  "146": {
+   "key": "yt:u4epJbKObBk",
+   "title": "Most La Liga Trophies"
+  },
+  "147": {
+   "key": "yt:deCWc5WKN70",
+   "title": "Every Man United v Coventry Game"
+  },
+  "148": {
+   "key": "yt:XbfRtziDocQ",
+   "title": "Ballon d'Or 2027 Last To Stay, first version"
+  },
+  "149": {
+   "key": "yt:MemQg7L-eZo",
+   "title": "Career Goals Race"
+  },
+  "150": {
+   "key": "yt:dNXGSn5xs40",
+   "title": "Every Arsenal v Spurs Game"
+  },
+  "151": {
+   "key": "yt:JC9BTshnJyc",
+   "title": "The Cunha Slip Explained"
+  },
+  "152": {
+   "key": "yt:XmAFcdgXeAU",
+   "title": "United Is Being Sold"
+  },
+  "153": {
+   "key": "yt:6zohF3tJy-s",
+   "title": "Champions League Last To Stay, first version"
+  },
+  "154": {
+   "key": "yt:yx3qNYJ4mOc",
+   "title": "Is Raphinha The Best Player In The World"
+  },
+  "155": {
+   "key": "yt:KcEPCzyXuE4",
+   "title": "Bayern v Slavia Prague Highlights"
+  },
+  "156": {
+   "key": "yt:ZmsPcVNlbk4",
+   "title": "Man United v Leipzig Highlights"
+  },
+  "157": {
+   "key": "yt:8acq1XiNu8U",
+   "title": "Could Haaland Save The World"
+  },
+  "158": {
+   "key": "yt:eEhqhKNVC3E",
+   "title": "Every Man City v Chelsea Game As Piano Tiles"
+  },
+  "159": {
+   "key": "yt:uJBQkXQ16GU",
+   "title": "Man United Every Premier League Finish"
+  },
+  "160": {
+   "key": "yt:D1JLpNtYOZg",
+   "title": "Transfer Rumours"
+  },
+  "161": {
+   "key": "yt:Ft5d_D7ZW3o",
+   "title": "Transfer Rumours, Part 2"
+  },
+  "162": {
+   "key": "yt:Sxn3KKPtEPk",
+   "title": "Squad Value Liverpool v Bournemouth"
+  },
+  "163": {
+   "key": "yt:GZPCmeX6yFI",
+   "title": "Squad Value Liverpool v Spurs"
+  },
+  "164": {
+   "key": "yt:AuG_-Kf2Bdc",
+   "title": "Chelsea 2021 Where Are They Now"
+  },
+  "165": {
+   "key": "yt:ebwG3ufeSLo",
+   "title": "Real Madrid 2018 Where Are They Now"
+  },
+  "166": {
+   "key": "shorts3d:001",
+   "title": "The Goalkeeper Who Got Left Behind"
+  },
+  "167": {
+   "key": "shorts3d:002",
+   "title": "Why Did This Ball Boy Duck?"
+  },
+  "168": {
+   "key": "shorts3d:003",
+   "title": "Football On The Moon"
+  },
+  "169": {
+   "key": "shorts3d:004",
+   "title": "Born With A Number On Your Back"
+  },
+  "170": {
+   "key": "shorts3d:005",
+   "title": "The Own Goal That Won The Match"
+  },
+  "171": {
+   "key": "shorts3d:006",
+   "title": "The Man Who Wasn't In The Team"
+  },
+  "172": {
+   "key": "shorts3d:007",
+   "title": "The Manager In The Washing"
+  },
+  "173": {
+   "key": "shorts3d:008",
+   "title": "The Dog Who Found The World Cup"
+  },
+  "174": {
+   "key": "shorts3d:009",
+   "title": "He Saved The Wrong Ball"
+  },
+  "175": {
+   "key": "shorts3d:010",
+   "title": "The Hand And The Goal"
+  },
+  "176": {
+   "key": "shorts3d:011",
+   "title": "The Last Thing He Ever Did"
+  },
+  "177": {
+   "key": "shorts3d:012",
+   "title": "The Save With No Hands"
+  },
+  "178": {
+   "key": "shorts3d:013",
+   "title": "Three Yellow Cards"
+  },
+  "179": {
+   "key": "shorts3d:014",
+   "title": "The Answers In His Sock"
+  },
+  "180": {
+   "key": "shorts3d:015",
+   "title": "He Dropped The Cup"
+  },
+  "181": {
+   "key": "shorts3d:016",
+   "title": "The Corner Nobody Wanted To Take"
+  },
+  "182": {
+   "key": "shorts3d:017",
+   "title": "The Goalkeeper Who Went Up"
+  },
+  "183": {
+   "key": "shorts3d:018",
+   "title": "He Kicked Their Free Kick Away"
+  },
+  "184": {
+   "key": "shorts3d:019",
+   "title": "He Celebrated Too Early"
+  },
+  "185": {
+   "key": "shorts3d:020",
+   "title": "The Save That Wasn't Allowed"
+  },
+  "186": {
+   "key": "shorts3d:021",
+   "title": "Why He Had This Haircut"
+  },
+  "187": {
+   "key": "shorts3d:022",
+   "title": "The Fan Who Got Put On"
+  },
+  "188": {
+   "key": "shorts3d:023",
+   "title": "The Footballer Who Never Played"
+  },
+  "189": {
+   "key": "shorts3d:024",
+   "title": "The Fake Phone Call"
+  },
+  "190": {
+   "key": "shorts3d:025",
+   "title": "He Made The Goal Smaller"
+  },
+  "191": {
+   "key": "shorts3d:026",
+   "title": "The Prince Who Cancelled A Goal"
+  },
+  "192": {
+   "key": "shorts3d:027",
+   "title": "One Man, Four Goals, Two All"
+  },
+  "193": {
+   "key": "shorts3d:028",
+   "title": "One Hundred And Forty Nine Nil"
+  },
+  "194": {
+   "key": "shorts3d:029",
+   "title": "He Didn't Know"
+  },
+  "195": {
+   "key": "shorts3d:030",
+   "title": "The Camera And The Bald Man"
+  },
+  "196": {
+   "key": "shorts3d:031",
+   "title": "He Missed The Ending"
+  },
+  "197": {
+   "key": "shorts3d:032",
+   "title": "Sent Off After Two Seconds"
+  },
+  "198": {
+   "key": "shorts3d:033",
+   "title": "Sold For Sausages"
+  },
+  "199": {
+   "key": "shorts3d:034",
+   "title": "The Wonderkid Who Didn't Exist"
+  },
+  "200": {
+   "key": "shorts3d:035",
+   "title": "The Ball Boy Who Won It"
+  },
+  "201": {
+   "key": "shorts3d:036",
+   "title": "The Referee Scored"
+  },
+  "202": {
+   "key": "shorts3d:037",
+   "title": "The Save Of The Season"
+  },
+  "203": {
+   "key": "shorts3d:038",
+   "title": "The Invisible Shirts"
+  },
+  "204": {
+   "key": "shorts3d:039",
+   "title": "The Napkin"
+  },
+  "205": {
+   "key": "shorts3d:040",
+   "title": "Who Invented The Red Card"
+  },
+  "206": {
+   "key": "shorts3d:041",
+   "title": "Eleven Players, One Haircut"
+  },
+  "207": {
+   "key": "shorts3d:042",
+   "title": "The Lucky Trousers"
+  },
+  "208": {
+   "key": "shorts3d:043",
+   "title": "The Pizza Mystery"
+  },
+  "209": {
+   "key": "shorts3d:044",
+   "title": "He Sent Himself Off"
+  },
+  "210": {
+   "key": "shorts3d:045",
+   "title": "Two Matches In One Day"
+  },
+  "211": {
+   "key": "shorts3d:046",
+   "title": "Thirteen Goals In Borrowed Boots"
+  },
+  "212": {
+   "key": "shorts3d:047",
+   "title": "The Square Goalposts"
+  },
+  "213": {
+   "key": "shorts3d:048",
+   "title": "The World Cup Under The Bed"
+  },
+  "214": {
+   "key": "shorts3d:049",
+   "title": "Football On Ice"
+  },
+  "215": {
+   "key": "shorts3d:050",
+   "title": "The Ball That Grows"
+  },
+  "216": {
+   "key": "shorts3d:051",
+   "title": "Over The Fence"
+  },
+  "217": {
+   "key": "shorts3d:052",
+   "title": "Every Time He Scores"
   }
  }
 }
