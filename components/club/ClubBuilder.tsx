@@ -10,7 +10,7 @@ import { GOALS, ready } from "../../lib/club/goals";
 import { boostOf, buildersOf, openFoes, pot, byId, countOf, holds, hourly, limitOf, priceOf, squadRoom, squadSize, standing, stadiumLevel, ticketsFor, waiting, whyNotClear, whyNotPlace, whyNotTrain, whyNotUpgrade, type Building, type Club, type Happening, type No, type Visit } from "../../lib/club/rules";
 import type { CreateClubView } from "../../lib/club/view-api";
 import { FOES } from "../../lib/club/foes";
-import { bubble, Game, SAY, type Shot } from "./game";
+import { bubble, Game, SAY, signs, type Shot } from "./game";
 import { Arrows, Boot, Bricks, Coins, Clock, Cross, Finger, Hat, Loud, Lock, Spade, Star, Tick, Trophy, Up } from "./icons";
 import { asset } from "./asset";
 import "./club.css";
@@ -75,10 +75,11 @@ function Over({ g }: { g: Game }) {
 /** Coins over full buildings, and a bar over busy ones. */
 function Signs({ g, s }: { g: Game; s: Shot }) {
   const { club: c, t } = s, hold = (id: number) => (el: HTMLElement | null) => { if (el) g.tags.set(String(id), el); else g.tags.delete(String(id)); }; if (s.away) return null;
+  const lit = signs(c, t, s.sel);
   return <div className="cb-signs" data-dim={s.placing || s.sheet ? "" : undefined}>
     {c.buildings.map((b) => { const w = bubble(c, b, t); if (s.placing?.of === b.id) return null;
       if (b.job) return <Busy key={b.id} hold={hold(b.id)} job={b.job} t={t} />;
-      if (w && s.sel !== b.id) { const I = Coins[w.coin], full = c[w.coin] >= holds(c, w.coin); return <div key={b.id} className="cb-sign" ref={hold(b.id)}><button className="cb-bub" data-full={full || undefined} data-lots={w.n >= w.of || undefined} onClick={() => g.tap(b.id)} aria-label={`Collect ${w.n} ${w.coin} from ${BUILDINGS[b.type].name}`}>{full ? <b>Full</b> : <I s={25} />}</button></div>; }
+      if (w && lit.has(b.id)) { const I = Coins[w.coin], full = c[w.coin] >= holds(c, w.coin); return <div key={b.id} className="cb-sign" ref={hold(b.id)}><button className="cb-bub" data-full={full || undefined} data-lots={w.n >= w.of || undefined} onClick={() => g.gather(b.id)} aria-label={`Collect ${w.n} ${w.coin} from ${BUILDINGS[b.type].name}`}>{full ? <b>Full</b> : <I s={25} />}</button></div>; }
       if (b.queue?.length) return <Busy key={b.id} hold={hold(b.id)} job={{ start: b.queue[0].end - PLAYERS[b.queue[0].player].secs * 1000, end: b.queue[0].end }} t={t} kind="train" />; return null; })}
     {c.obstacles.map((o) => o.job && <Busy key={o.id} hold={hold(o.id)} job={o.job} t={t} />)}
   </div>;

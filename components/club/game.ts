@@ -28,6 +28,13 @@ const FULL: Record<Coin, string> = { cash: "No room for more cash. Spend it, or 
 
 /** Is there enough waiting to be worth a bubble? */
 export const bubble = (c: Club, b: Building, t: number) => { const w = waiting(c, b, t); return w && w.n > 0 && (b.batch || w.n >= Math.max(10, w.of * 0.05)) ? w : null; };
+/** Which buildings carry a sign, and what each sign collects. A full ground gets one for each kind of building, on the fullest of them. */
+export function signs(c: Club, t: number, spare?: number | null): Map<number, number[]> {
+  const all = c.buildings.flatMap((b) => { const w = b.id !== spare && bubble(c, b, t); return w ? [{ b, n: w.n }] : []; }), out = new Map<number, number[]>();
+  if (all.length <= 5) { for (const { b } of all) out.set(b.id, [b.id]); return out; }
+  for (const type of BUILDING_IDS) { const kin = all.filter((k) => k.b.type === type); if (!kin.length) continue; const top = kin.reduce((a, k) => (k.n > a.n || (k.n === a.n && k.b.id < a.b.id) ? k : a)); out.set(top.b.id, kin.map((k) => k.b.id)); }
+  return out;
+}
 type XY = { x: number; y: number };
 const onLand = (v: number, n: number) => Math.min(LAND - n, Math.max(0, Math.round(v)));
 
@@ -113,7 +120,7 @@ export class Game {
       else if (n.what === "thump") { this.view?.hit(String(n.id)); this.sound.play("thump", 0.42, 0.7 + Math.random() * 0.15); this.spill(n.id, take.get(n.id) ?? null, 420); }
       else if (n.what === "shut") this.shutDown(n.id, take.get(n.id) ?? null);
     }, (s, had) => { this.sound.play("up", 0.55); this.sound.play("cheer", 0.4); buzz(35); this.tell({ lit: { which: ([s.half, s.stadium, s.all] as const).findIndex((w, i) => w && !this.wonBefore[i]), n: ++this.n } }); this.wonBefore = [s.half, s.stadium, s.all]; void had; }, seen && [...seen.log], seen?.end);
-    this.wonBefore = [false, false, false]; this.mine = 0; this.show(); const [x0, y0, x1, y1] = this.day.f.edge, v = this.view!; v.raid(this.day.picture()); v.camera.set({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, zoom: 0.06 }); v.camera.set({ x: x1 - (x1 - x0) * 0.3, y: y1 - (y1 - y0) * 0.3, zoom: 0.3 }, 1500); if (seen) { const [, , sx, sy] = seen.log[0], c = LAND / 2; v.camera.set({ x: sx / 10 + (c - sx / 10) * 0.3, y: sy / 10 + (c - sy / 10) * 0.3, zoom: 0.3 }, 1500); this.mine = performance.now(); } if (!seen) this.trip("look");
+    this.wonBefore = [false, false, false]; this.mine = 0; this.thick = null; this.show(); const [x0, y0, x1, y1] = this.day.f.edge, v = this.view!; v.raid(this.day.picture()); v.camera.set({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, zoom: 0.06 }); v.camera.set({ x: x1 - (x1 - x0) * 0.3, y: y1 - (y1 - y0) * 0.3, zoom: 0.3 }, 1500); if (seen) { const [, , sx, sy] = seen.log[0], x = sx / 10, y = sy / 10, all = seen.ground.buildings.map((b) => { const [w, h] = FOOT[b.type]; return { x: b.x + w / 2, y: b.y + h / 2 }; }), near = all.reduce((a, b) => (Math.hypot(b.x - x, b.y - y) < Math.hypot(a.x - x, a.y - y) ? b : a)), mid = { x: all.reduce((n, b) => n + b.x, 0) / all.length, y: all.reduce((n, b) => n + b.y, 0) / all.length }; this.thick = mid; v.camera.set({ x: near.x + (mid.x - near.x) * 0.45, y: near.y + (mid.y - near.y) * 0.45, zoom: 0.32 }, 1500); this.mine = performance.now(); } if (!seen) this.trip("look");
   }
   private wonBefore = [false, false, false]; /** when a finger last moved the camera or sent someone on: it is yours for a while after */ private mine = 0; private spilled = new Map<number, number>();
   /** Coins fly out of a building to what you are taking home. */
@@ -125,8 +132,10 @@ export class Game {
   }
   private centre(id: number): [number, number] { const b = this.day!.ground.buildings.find((k) => k.id === id)!, [w, h] = FOOT[b.type]; return [b.x + w / 2, b.y + h / 2]; }
   /** Left alone, the camera drifts to where the action is, and to the stadium at full time. */
+  /** Watching a visit: the thick of your own ground, which the camera leans to so that no half of the picture is grass. */
+  private thick: XY | null = null;
   private follow(dt: number) {
-    const d = this.day!, v = this.view!, now = performance.now(); if (this.shot.trip?.phase !== "play" || this.touches.size || now - this.mine < 2600) return; const m = d.middle(); if (!m) return; const at = v.camera.get(), k = 1 - Math.exp(-dt * 0.9); if (Math.hypot(m.x - at.x, m.y - at.y) < 1.2 && Math.abs(at.zoom - 0.36) < 0.03) return; v.camera.set({ x: at.x + (m.x - at.x) * k, y: at.y + (m.y - at.y) * k, zoom: at.zoom + (0.36 - at.zoom) * k * 0.6 });
+    const d = this.day!, v = this.view!, now = performance.now(); if (this.shot.trip?.phase !== "play" || this.touches.size || now - this.mine < 2600) return; let m = d.middle(); if (!m) return; if (this.thick) { const far = Math.hypot(this.thick.x - m.x, this.thick.y - m.y) || 1, k = Math.min(4.5, far * 0.5) / far; m = { x: m.x + (this.thick.x - m.x) * k, y: m.y + (this.thick.y - m.y) * k }; } const at = v.camera.get(), k = 1 - Math.exp(-dt * 0.9); if (Math.hypot(m.x - at.x, m.y - at.y) < 1.2 && Math.abs(at.zoom - 0.36) < 0.03) return; v.camera.set({ x: at.x + (m.x - at.x) * k, y: at.y + (m.y - at.y) * k, zoom: at.zoom + (0.36 - at.zoom) * k * 0.6 });
   }
   private trip(phase: "look" | "play" | "end", got: Trip | null = null) { const d = this.day!; this.tell({ sheet: null, party: null, trip: { foe: d.foe, phase, pick: d.pick, bench: { ...d.f.bench }, score: score(d.f), left: Math.max(0, (1800 - d.f.step) / 10), fast: d.fast, got, watch: this.seen } }); }
   private play(dt: number) {
@@ -165,6 +174,8 @@ export class Game {
   /** Say why not, with a shake and a dull knock. */
   no(text: string) { this.toast(text); this.sound.play("thump", 0.3, 0.8); this.tell({ wobble: ++this.n }); }
   collect(id: number) { return this.do({ do: "collect", id }); }
+  /** A sign was tapped: its building first, then the rest of its kind close behind. */
+  gather(id: number) { const kin = (signs(this.club, this.now(), this.shot.sel).get(id) ?? [id]).filter((k) => k !== id), ok = this.collect(id); if (ok) kin.forEach((k, i) => setTimeout(() => { const b = byId(this.club, k); if (!this.gone && !this.day && b && bubble(this.club, b, this.now())) this.collect(k); }, 70 * (i + 1))); return ok; }
   upgrade(id: number) { if (this.do({ do: "upgrade", id })) { this.sound.play("tap", 0.5); buzz(10); } }
   finish(id: number) { if (this.do({ do: "finish", id })) this.sound.play("pop", 0.4); }
   batch(id: number, size: "short" | "long") { if (this.do({ do: "batch", id, size })) this.sound.play("tap", 0.5); }
@@ -280,7 +291,7 @@ export class Game {
     if (this.moved) { if (!held && performance.now() - this.speed.at < 60) this.view.camera.fling(this.speed.x, this.speed.y); return; }
     if (this.day) { if (!poured && this.shot.trip?.phase !== "end") this.sendOn(f); return; }
     if (held) return; const g = this.shot.placing; if (g) { const h = this.view.pick(f.x, f.y), [w, d] = FOOT[g.type], x = onLand(h.fx - w / 2, w), y = onLand(h.fy - d / 2, d), near = clashes(this.club, g.type, x, y, g.of ?? undefined).length ? spotFor(this.club, g.type, h.fx, h.fy) : null, use = near && Math.hypot(near.x - x, near.y - y) < 6 ? near : { x, y }; this.hold(g.type, use.x, use.y, g.of); return; }
-    if (f.bub && f.id !== null) { this.collect(f.id); return; } this.tap(f.id);
+    if (f.bub && f.id !== null) { this.gather(f.id); return; } this.tap(f.id);
   }
   /** A finger came down and up in one place. */
   tap(id: number | null) {
@@ -294,6 +305,6 @@ export class Game {
   fit() { this.view?.resize(); }
   dispose() { this.save(); this.gone = true; cancelAnimationFrame(this.raf); clearTimeout(this.toastOff); clearTimeout(this.partyOff); clearTimeout(this.longer); this.view?.dispose(); this.sound.dispose(); }
   /** For tests. */
-  get test() { return { rush: () => { const d = this.day; while (d && d.started && !d.f.over) { d.slow = 0; d.go(0.2); } }, view: this.view, club: this.club, looks: () => { const seen = new Set<string>(); return BUILDING_IDS.flatMap((kind) => BUILDINGS[kind].cost.map((_, i) => ({ kind, level: i + 1, look: lookOf(kind, i + 1) }))).filter((k) => { const n = `${k.kind}.${k.look}`; return seen.has(n) ? false : !!seen.add(n); }); }, put: (p: Partial<Club>) => { this.club = { ...this.club, ...p }; this.show(); this.tell(); this.save(); } }; }
+  get test() { return { foot: (k: keyof typeof FOOT) => FOOT[k], rush: () => { const d = this.day; while (d && d.started && !d.f.over) { d.slow = 0; d.go(0.2); } }, view: this.view, club: this.club, looks: () => { const seen = new Set<string>(); return BUILDING_IDS.flatMap((kind) => BUILDINGS[kind].cost.map((_, i) => ({ kind, level: i + 1, look: lookOf(kind, i + 1) }))).filter((k) => { const n = `${k.kind}.${k.look}`; return seen.has(n) ? false : !!seen.add(n); }); }, put: (p: Partial<Club>) => { this.club = { ...this.club, ...p }; this.show(); this.tell(); this.save(); } }; }
 }
 const buzz = (ms: number) => { try { navigator.vibrate?.(ms); } catch { /* not on this phone */ } };
