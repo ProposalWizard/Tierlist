@@ -102,11 +102,13 @@ export interface PersonMeta {
   face: { chinY: number; eyeY: number; browY: number; frontZ: number };
   kit: { hemY: number; sockY: number; bootY: number; collarY?: number; shortsLoY?: number; sleeveT?: number };
   joints: Record<string, V3>;
-  hands: Record<"L" | "R", { along: V3; palm: V3; thumb: V3; len: number }>;
+  /** `thick`: from the wrist joint's plane to the skin of the palm (metres; Style A's own hand, scripts/people3d/toon-hands.mjs). */
+  hands: Record<"L" | "R", { along: V3; palm: V3; thumb: V3; len: number; thick?: number }>;
   /** The one body only: each finger's bones and the axes it bends about
    *  (rest pose, world). `axis` curls it towards the palm; the thumb's
-   *  `swing` takes it across towards the fingers. */
-  fingers?: Record<"L" | "R", Record<FingerName, { bones: string[]; axis: V3; dir: V3; len: number; swing?: V3 }>>;
+   *  `swing` takes it across towards the fingers. `rad`: half the finger's thickness at
+   *  each joint, metres (people/grip.ts closes a hand on a thing with it). */
+  fingers?: Record<"L" | "R", Record<FingerName, { bones: string[]; axis: V3; dir: V3; len: number; swing?: V3; rad?: V3 }>>;
   /** The one body only: positions are stored as 16-bit steps (see makePerson3d). */
   quant?: { scale: number; offset: V3 };
   /** A Style A body (style3d/toon): its kit lines also carry the collar, shorts hem and sleeve end. */

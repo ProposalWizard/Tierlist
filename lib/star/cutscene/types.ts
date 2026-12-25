@@ -23,6 +23,7 @@
  */
 import type * as THREE from "three";
 import type { StyleId } from "../style3d/styles";
+import type { PropGrip } from "../people/grip";
 
 export type Vec3 = [number, number, number];
 
@@ -532,6 +533,8 @@ export interface CutsceneActor {
    * grip. `pen`: the pen's tip and its barrel's direction (tip → back).
    */
   gripFrame(hand: "L" | "R", grip: HandPose): { pos: THREE.Vector3; axis: THREE.Vector3; up: THREE.Vector3 };
+  /** This hand holds a thing of this size this frame (people/grip.ts): the fingers close on it, `weight` of the way, and gripFrame says where it sits. Optional. */
+  holding?(hand: "L" | "R", thing: PropGrip, weight: number): void;
   /**
    * Hold a tool as it is really held (B5b): the fingers in `grip`, the grip
    * frame's point on `tip`, its axis along `dir` and its `up` towards `up`
