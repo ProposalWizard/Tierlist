@@ -73,7 +73,7 @@ export class Town {
   }
 
   /** One two-up two-down, w wide from x. Its front is on z 0. */
-  house(x: number, o: { w?: number; brick?: string; door?: string; flip?: boolean; seed?: number; lit?: { group: number; which: ("down" | "up" | "up2" | "door")[] }; chimney?: boolean; curtain?: string; plain?: boolean; deep?: number } = {}) {
+  house(x: number, o: { w?: number; brick?: string; door?: string; flip?: boolean; seed?: number; lit?: { group: number; which: ("down" | "up" | "up2" | "door")[] }; chimney?: boolean; curtain?: string; plain?: boolean; deep?: number; /** only the hole: the door is the place's own */ noDoor?: boolean } = {}) {
     const w = o.w ?? 4.5, H = 5.15, deep = o.deep ?? 8, br = o.brick ?? "#a45f48", P = this.paint, seed = o.seed ?? 1, on = (k: "down" | "up" | "up2" | "door") => !!o.lit?.which.includes(k), g = (k: "down" | "up" | "up2" | "door") => (on(k) ? o.lit!.group : 0);
     const X = (a: number, len: number) => (o.flip ? w - a - len : a), dn: [number, number, number, number] = [X(1.75, 1.75), 0.78, 1.75, 1.42], dr: [number, number, number, number] = [X(0.42, 0.95), 0.16, 0.95, 2.34], u1: [number, number, number, number] = [X(1.95, 1.35), 3.12, 1.35, 1.25], u2: [number, number, number, number] = [X(0.5, 0.78), 3.12, 0.78, 1.25];
     const shade: Paint = (_x, y) => tone(br, y < 0.3 ? -0.3 : 0);
@@ -82,7 +82,7 @@ export class Town {
     this.window(x + dn[0], dn[1], -0.12, dn[2], dn[3], { bars: "cross", lit: g("down"), on: on("down"), curtain: cur, seed });
     this.window(x + u1[0], u1[1], -0.12, u1[2], u1[3], { lit: g("up"), on: on("up"), curtain: cur, seed: seed + 2 });
     this.window(x + u2[0], u2[1], -0.12, u2[2], u2[3], { lit: g("up2"), on: on("up2"), curtain: cur, seed: seed + 5 });
-    this.door(x + dr[0], dr[1], -0.12, dr[2], dr[3], o.door ?? "#2f4b3a", { lit: g("door"), on: on("door"), glazed: seed % 3 === 0 });
+    if (!o.noDoor) this.door(x + dr[0], dr[1], -0.12, dr[2], dr[3], o.door ?? "#2f4b3a", { lit: g("door"), on: on("door"), glazed: seed % 3 === 0 });
     // a course of darker brick, the gutter, a down pipe
     P.box(w, 0.09, 0.03, x + w / 2, 2.86, 0.012, tone(br, -0.18)); P.box(w, 0.11, 0.13, x + w / 2, H - 0.02, 0.07, "#2b2d30"); P.box(0.075, H, 0.075, x + (o.flip ? 0.09 : w - 0.09), H / 2, 0.045, "#2f3134");
     // the roof, the back wall, chimney and pots
@@ -101,9 +101,9 @@ export class Town {
     return this;
   }
   /** A row of n from x: each a little different. `lit(i)`: which of its windows are on, in which group. */
-  row(x: number, n: number, o: { w?: number; seed?: number; plain?: boolean; lit?: (i: number) => { group: number; which: ("down" | "up" | "up2" | "door")[] } | undefined; skip?: number[] } = {}) {
+  row(x: number, n: number, o: { w?: number; seed?: number; plain?: boolean; /** every brick a step towards this colour */ wash?: [string, number]; lit?: (i: number) => { group: number; which: ("down" | "up" | "up2" | "door")[] } | undefined; skip?: number[] } = {}) {
     const w = o.w ?? 4.5, r = rand(o.seed ?? 4), br = ["#a45f48", "#9a5640", "#ad6a50", "#93523e", "#a8654c", "#b8a58c"], dr = ["#2f4b3a", "#26324d", "#7a2723", "#1f2022", "#c9c4b6", "#46606e", "#5a3a28"];
-    for (let i = 0; i < n; i++) { const bi = Math.floor(r() * br.length), di = Math.floor(r() * dr.length), sd = Math.floor(r() * 40); if (o.skip?.includes(i)) continue; this.house(x + i * w, { w, brick: br[bi], door: dr[di], flip: i % 2 === 1, chimney: i % 2 === 0, seed: sd, plain: o.plain, lit: o.lit?.(i) }); }
+    for (let i = 0; i < n; i++) { const bi = Math.floor(r() * br.length), di = Math.floor(r() * dr.length), sd = Math.floor(r() * 40); if (o.skip?.includes(i)) continue; this.house(x + i * w, { w, brick: o.wash ? mixHex(br[bi], o.wash[0], o.wash[1]) : br[bi], door: dr[di], flip: i % 2 === 1, chimney: i % 2 === 0, seed: sd, plain: o.plain, lit: o.lit?.(i) }); }
     this.gable(x, -1); this.gable(x + n * w, 1);
     return this;
   }
@@ -226,4 +226,10 @@ export function flats(b: Bag, x: number, z: number, w: number, h: number, wall: 
     b.box(w, h, d, 0, h / 2, -d / 2, wall, { shade: [0.86, 1] }); b.box(w * 0.3, 1.8, d * 0.5, w * 0.1, h + 0.9, -d / 2, tone(wall, -0.1));
     for (let j = 0; j < ny; j++) { b.box(w, 0.16, 0.12, 0, 2 + j * 2.8 - 0.3, 0.05, tone(wall, -0.16)); for (let i = 0; i < nx; i++) { const on = r() < (o.share ?? 0), X = -w / 2 + (i + 0.5) * (w / nx), Y = 2.9 + j * 2.8; b.quad([X - 0.85, Y - 0.65, 0.03], [X + 0.85, Y - 0.65, 0.03], [X + 0.85, Y + 0.65, 0.03], [X - 0.85, Y + 0.65, 0.03], on ? mixHex(o.room ?? "#ffcf87", ["#ffe2b0", "#ffb36a", "#cfe0ff"][Math.floor(r() * 3)], 0.5) : (o.pane ?? "#39434d"), { lit: on ? o.lit ?? 0 : 0 }); } }
   });
+}
+/** A gasholder a long way off: a ring of iron columns, and the drum half way up inside it. */
+export function gasholder(b: Bag, x: number, z: number, r: number, h: number, color: string, up = 0.42) {
+  const T = b.T, n = 16, at = (i: number, y: number, q = r): P3 => [x + Math.cos((i / n) * 6.2832) * q, y, z + Math.sin((i / n) * 6.2832) * q];
+  for (let i = 0; i < n; i++) { b.rod(at(i, 0), at(i, h), 0.3, color, 4); for (const k of [0.36, 0.7, 1]) b.rod(at(i, h * k), at(i + 1, h * k), k === 1 ? 0.3 : 0.2, color, 3); b.rod(at(i, h * 0.7), at(i + 1, h), 0.08, color, 3); b.rod(at(i + 1, h * 0.7), at(i, h), 0.08, color, 3); }
+  b.add(new T.CylinderGeometry(r * 0.93, r * 0.93, h * up, 20, 1, true), tone(color, 0.03), { at: [x, (h * up) / 2, z] }); b.add(new T.SphereGeometry(r * 1.6, 20, 4, 0, 6.2832, 0, 0.62), tone(color, 0.05), { at: [x, h * up - r * 1.6 * Math.cos(0.62), z] });
 }

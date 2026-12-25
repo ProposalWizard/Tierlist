@@ -10,6 +10,7 @@
  *     --beats=12           stop after so many pictures          --end=van-home   stop when this scene comes
  *     --want=line,answers,silence,match   which kinds of beat (default all)
  *     --q=medium|low       the 3D quality                       --list=pictures.json   what was seen, as data
+ *     --kick=1             play the matches for real, with a picture of every stage (kick.mjs); else they are passed over
  *
  * Pictures: <out>/<size>/<scene>-<nn>-<kind>.png and a sheet per scene: <out>/<scene>-<size>.png.
  * It ends with 1 and says which when a speaker's head is out of the picture, words lie over a face, or an answer is off
@@ -19,6 +20,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { openBench, openBrowser } from "./bench/bench.mjs";
+import { playMatch } from "./kick.mjs";
 
 const arg = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith("--")).map((a) => { const [k, ...v] = a.slice(2).split("="); return [k, v.length ? v.join("=") : "1"]; }));
 const out = path.resolve(arg.out ?? "/tmp/story-film"), sizes = (arg.size ?? "390x844").split(","), want = new Set((arg.want ?? "line,answers,silence,match").split(","));
@@ -48,22 +50,26 @@ for (const size of sizes) {
   for (const job of jobs) {
     const small = Math.min(w, h) < 560;
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: small ? Number(arg.dpr ?? 2) : 1, isMobile: small, hasTouch: small });
-    await ctx.addInitScript((q) => { try { localStorage.setItem("star-3d-quality", q); localStorage.setItem("kib-cookie-consent", "no"); } catch {} }, arg.q ?? "medium");
+    await ctx.addInitScript((q) => { try { localStorage.setItem("star-3d-quality", q); localStorage.setItem("kib-cookie-consent", "no"); } catch {} window.__talkHold = true; }, arg.q ?? "medium");
     const page = await ctx.newPage(), errs = [];
     page.on("pageerror", (e) => errs.push(String(e).slice(0, 240)));
     page.on("console", (m) => { if (/\[story\]|\[cutscene\]/.test(m.text()) || (arg.log && m.type() !== "debug")) errs.push(m.text().slice(0, 240)); });
-    const files = [];
+    const files = [], shots = {};
     let n = 0, scene = "", t0 = Date.now();
     try {
-      await page.goto(`${base}/star-story-mode-dev?film=1&bare=1&${job.q}${arg.flags ? `&flags=${encodeURIComponent(arg.flags)}` : ""}${arg.said ? `&said=${encodeURIComponent(arg.said)}` : ""}`, { waitUntil: "domcontentloaded", timeout: 120000 });
+      await page.goto(`${base}/star-story-mode-dev?film=1&bare=1${arg.kick ? "&kick=1" : ""}&${job.q}${arg.flags ? `&flags=${encodeURIComponent(arg.flags)}` : ""}${arg.said ? `&said=${encodeURIComponent(arg.said)}` : ""}`, { waitUntil: "domcontentloaded", timeout: 120000 });
       await page.waitForFunction(() => window.__story, null, { timeout: 60000 });
+      // the words over the picture are there from its first frame, and stay as long as a player would see them
+      await page.addStyleTag({ content: ".sty-card0{animation:none!important;opacity:1}.sty-hint{animation:none!important}.sty-play[data-later='1'] .sty-card0{opacity:0}" });
       const state = () => page.evaluate(() => { const s = window.__story, v = s.view; return { waiting: s.waiting, scene: v.scene?.id ?? null, who: v.speaker, heard: v.heard, text: v.line?.text ?? null, answers: v.answers?.map((a) => a.id) ?? null, match: v.match?.match.id ?? null, black: v.black, title: v.title, shutter: window.__shutter?.seconds ?? null }; });
       const on = (secs) => page.evaluate((s) => { window.__story.stage.still?.(); window.__story.stage.skip?.(s); }, secs);
       const shoot = async (kind, st, secs) => {
         await on(secs);
         if (!want.has(kind)) return;
+        await page.evaluate((later) => { document.querySelector(".sty-play")?.setAttribute("data-later", later ? "1" : "0"); }, (shots[st.scene ?? "-"] = (shots[st.scene ?? "-"] ?? 0) + 1) > 2);
         await page.evaluate(() => new Promise((ok) => { window.__story.stage.still?.(); let k = 14; const f = () => (k-- > 0 ? requestAnimationFrame(f) : ok()); f(); }));
         await sleep(380);
+        if (kind === "line") await page.waitForFunction(() => /line|answers/.test(document.querySelector("[data-talkui]")?.dataset.phase ?? ""), null, { timeout: 6000 }).catch(() => console.log("      (no words on the screen)"));
         const info = await page.evaluate((who) => {
           const box = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(Math.round); };
           const s = window.__story.stage, P = s.on?.place, words = document.querySelector("[data-talk-words]");
@@ -108,9 +114,9 @@ for (const size of sizes) {
           void id;
         } else if (st.waiting === "match") {
           quiet = 0;
-          await page.screenshot({ path: path.join(dir, `${scene}-${String(++n).padStart(2, "0")}-match.png`), timeout: 90000 });
-          files.push({ file: path.join(dir, `${scene}-${String(n).padStart(2, "0")}-match.png`), scene });
-          await page.evaluate((goals) => { const m = window.__story.view.match.match; window.__story.player.matchDone(Object.fromEntries(m.moments.map((x) => [x.id, goals]))); }, arg.goals !== "0");
+          if (arg.kick) {
+            await playMatch(page, async (kind) => { const file = path.join(dir, `${scene}-${String(++n).padStart(2, "0")}-match-${kind}.png`); await page.screenshot({ path: file, timeout: 90000 }); files.push({ file, scene }); }, { goals: arg.goals !== "0" });
+          } else await page.evaluate((goals) => { const m = window.__story.view.match.match; window.__story.player.matchDone(Object.fromEntries(m.moments.map((x) => [x.id, goals]))); }, arg.goals !== "0");
         } else if (st.waiting === "nothing" && scene) break;
         else if (++quiet > 900) { wrong.push({ file: "-", scene, bad: ["stuck"] }); console.log("stuck", JSON.stringify(st)); break; }
         await sleep(st.waiting === "place" ? 250 : 60);

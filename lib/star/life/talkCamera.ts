@@ -8,8 +8,10 @@
  *   cam.cue({ kind: "say", who: "marv", … }, t);
  *   cam.tick(t, director, width, height);                // every frame, before director.frameSeek(t)
  *
- * The rules (docs/research/talk-scenes-2026-12-25.md):
- *  - it starts on both of them in the place, then goes over a shoulder;
+ * The rules (docs/research/talk-scenes-2026-12-25.md; the depth: RUL-3D-012, the picture of the Rec):
+ *  - it opens on the place, from a man's height on the far side of it, with the two of them in the middle and as much
+ *    of it behind them as there is; then it goes over a shoulder; when the talk is over it comes back out;
+ *  - whatever the shot, it turns to where there is something far behind his head, never to the nearest wall;
  *  - it only cuts when the words change, or in the silence after your answer: nobody loses the line he is reading;
  *  - it never crosses the line between two people: whoever is on the left stays on the left. You are on the right, so
  *    on a wide screen the answers lie over your back, never over a face;
@@ -35,6 +37,8 @@ export interface ShotWish { size: ShotSize; who?: string; other?: string; at?: V
 export interface TalkPlace extends HeadSource {
   partAt(id: string, part: "head" | "crown" | "eyes" | "chest" | "hand.L" | "hand.R" | "feet"): Vec3 | null;
   blocked?(from: Vec3, to: Vec3): boolean;
+  /** Metres of air from a point in a direction before the first thing of the set. */
+  openTo?(from: Vec3, dir: Vec3): number;
 }
 
 /** The screen a talk is drawn on: a tall phone (words by his head, answers across the bottom), or a wide one (words at
@@ -101,6 +105,14 @@ const BOTH: Record<TalkScreen, { left: number; right: number; y: number; least: 
   flat: { left: 0.33, right: 0.64, y: 0.33, least: 0.12, most: 0.24, fov: 38 },
   wide: { left: 0.34, right: 0.63, y: 0.33, least: 0.11, most: 0.2, fov: 38 },
 };
+/** The place with the two of them in it: where their middle goes, how big a head may be, and the lens. */
+const OPENS: Record<TalkScreen, { x: number; y: number; least: number; most: number; best: number; sizes: number; fov: number[] }> = {
+  tall: { x: 0.5, y: 0.4, least: 0.036, most: 0.092, best: 0.062, sizes: 6, fov: [56, 64, 70] },
+  flat: { x: 0.47, y: 0.38, least: 0.07, most: 0.17, best: 0.115, sizes: 4, fov: [44, 52, 60] },
+  wide: { x: 0.47, y: 0.38, least: 0.06, most: 0.15, best: 0.1, sizes: 4, fov: [42, 50, 58] },
+};
+/** Metres of air behind a head that are as good as any. */
+const AIR = 9;
 const LENSES = [0, 5, 10, 16, 22, 28];
 /** The widest lens (degrees up and down): on a tall phone the picture is narrow, so a wide one still draws straight. */
 const WIDEST = 62, WIDEST_TALL = 72;
@@ -138,6 +150,8 @@ export interface TalkCameraOptions {
   opening?: number;
   /** Cuts only: no drift, no push (reduced motion). */
   still?: boolean;
+  /** Where people will stand once they have walked up: the opening picture is made for that. */
+  marks?: Record<string, { at: Vec3; yaw: number }>;
 }
 
 export class TalkCamera {
@@ -148,11 +162,11 @@ export class TalkCamera {
   };
   private shot: Shot | null = null;
   /** The shot asked for, to be cut to at the next frame. */
-  private next: ShotWish | null = { size: "two" };
+  private next: ShotWish | null = { size: "wide" };
   private from: { shot: Shot; at: number; dur: number } | null = null;
   private side: number | null;
   private readonly heads = new Map<string, Vec3>();
-  private since = 0; private t = 0; private started = false; private wideAt = 0;
+  private since = 0; private t = 0; private started = false; private wideAt = 0; private asked = 0;
   private pieces = 0; private speaker = ""; private deeper = 0;
   private push = { at: 0, dur: 1, to: 1 };
   private box: { w: number; h: number } = { w: 0, h: 0 };
@@ -211,11 +225,13 @@ export class TalkCamera {
     if (c.kind === "ask") {
       // your turn: he waits, in the picture (never your own back alone)
       const him = this.other("you");
-      if (him && (!on?.who || on.who === "you") && on?.size !== "two") this.want({ size: "over", who: him });
-      else if (him && on?.size === "two" && t >= (this.o.opening ?? 0)) this.want({ size: "over", who: him });
+      if (!him || t < (this.o.opening ?? 0)) return;
+      // every third time it steps back to the two of you, so nobody forgets where they are
+      if (++this.asked % 3 === 0 && t - this.wideAt > 14) this.want({ size: "two" });
+      else if (!on?.who || on.who === "you") this.want({ size: "over", who: him });
       return;
     }
-    if (c.kind === "after") this.want({ size: "two" });
+    if (c.kind === "after") this.want({ size: "wide" });
   }
 
   /** A shot by name, now. */
@@ -343,7 +359,7 @@ export class TalkCamera {
     const scr = talkScreen(this.box.w, this.box.h), A = this.aspect();
     if (w.size === "two" || w.size === "wide" || !w.who || !this.heads.has(w.who)) {
       if ((w.size === "insert" || w.size === "hands") && (w.at || w.who)) return this.insert(w);
-      return this.both(w, scr, A);
+      return (w.size === "wide" ? this.open(w, scr, A) : null) ?? this.both(w, scr, A);
     }
     if (w.size === "hands" || w.size === "insert") return this.insert(w);
     const head = this.heads.get(w.who)!, other = w.other ?? this.partner(w.who), oh = other ? this.heads.get(other) ?? null : null;
@@ -374,10 +390,12 @@ export class TalkCamera {
         const n = oh ? project(p, A, 1, oh) : null, nx = n ? n.x / A : left ? 2 : -1;
         // the near man where he should be (a little further out is fine, further in is not)
         const out = left ? nx - nearX : nearX - nx;
-        const c = (out < 0 ? -out * 4 : Math.min(out, 0.6)) + wide * 0.03 + deg * 0.002;
+        // behind his head, and beside it where the picture is free
+        const free = left ? -8 : 8, far = (this.air(head, yaw) + this.air(head, yaw + free * RAD)) / 2;
+        const c = (out < 0 ? -out * 4 : Math.min(out, 0.6)) + wide * 0.03 + deg * 0.002 + (1 - far / AIR) * 0.55;
         if (c < cost) { cost = c; best = s; }
       }
-      if (best && cost < 0.45) break;
+      if (best && cost < 0.6) break;
     }
     return best;
   }
@@ -420,12 +438,59 @@ export class TalkCamera {
           if (gap > 0.02 || off > 0) continue;
           if (!this.good(p, [a, b])) continue;
           const bigger = Math.max(pa.k, pb.k) / Math.min(pa.k, pb.k), front = (pa.k > pb.k) === (first === you);
-          const c = (most - size) * 14 + Math.abs(turn) * 0.006 + wide * 0.018 + Math.max(0, bigger - 1.3) * 0.9 + (bigger > 1.12 && !front ? 0.35 : 0);
+          const c = (most - size) * 14 + Math.abs(turn) * 0.006 + wide * 0.018 + Math.max(0, bigger - 1.3) * 0.9 + (bigger > 1.12 && !front ? 0.35 : 0) + (1 - this.air(M, yaw) / AIR) * 0.6;
           if (c < cost) { cost = c; best = { size: w.size, who: null, other: names, yaw, fov, rise: 0, x: (B.left + B.right) / 2, y: B.y, tall: size }; }
           break;
         }
       }
-      if (best && cost < 0.35) break;
+      if (best && cost < 0.55) break;
+    }
+    return best;
+  }
+
+  /** How much there is to see behind a head that way (m, AIR at most): the middle of three looks, so a lamp post does not count. */
+  private air(from: Vec3, yaw: number): number {
+    const look = this.place?.openTo;
+    if (!look) return AIR * 0.6;
+    const step = Math.round(wrap(yaw) / (6 * RAD)), k = `${Math.round(from[0] * 3)} ${Math.round(from[2] * 3)} ${step}`, seen = this.airSeen.get(k);
+    if (seen !== undefined) return seen;
+    const d = [-5, 0, 5].map((x) => { const y = step * 6 * RAD + x * RAD; return Math.min(AIR, look.call(this.place, [from[0], from[1] - 0.05, from[2]], [Math.sin(y), 0, Math.cos(y)])); }).sort((p, q) => p - q)[1];
+    this.airSeen.set(k, d);
+    return d;
+  }
+  private readonly airSeen = new Map<string, number>();
+
+  /** THE PLACE, with the two of them in it: somebody stood on the far side of it, looking across. It does not move with them. */
+  private open(w: ShotWish, scr: TalkScreen, A: number): Shot | null {
+    const names = w.who && w.other ? `${w.who}|${w.other}` : null, O = OPENS[scr], you = this.o.you ?? "you";
+    const early = this.t < (this.o.opening ?? 0) + 0.5;   // he is still walking up: the picture is made for where he stops
+    const spot = (id: string | undefined): { h: Vec3; f: Vec3 } | null => {
+      const now = id ? this.heads.get(id) : null;
+      if (!now || !this.place) return null;
+      const m = this.o.marks?.[id!], a = headAt(this.place, id!);
+      return m && early ? { h: [m.at[0], now[1], m.at[2]], f: [Math.sin(m.yaw * RAD), 0, Math.cos(m.yaw * RAD)] } : { h: now, f: a?.face ?? [0, 0, 1] };
+    };
+    const ids = names ? names.split("|") : this.ids.includes(you) ? [this.other(you) ?? you, you] : this.ids, p1 = spot(ids[0]), p2 = spot(ids[1]);
+    if (!p1 || !p2) return null;
+    const a = p1.h, b = p2.h, M = mid(a, b), side = this.side ?? 0, line = yawOf(a, b), way = Math.sign(wrap(side - line)) || 1;
+    let best: Shot | null = null, cost = Infinity;
+    for (const D of [2.7, 3.2, 3.8, 4.5, 5.4, 6.4, 7.5]) for (let deg = 0; deg < 360; deg += 10) {
+      const yaw = deg * RAD, at: Vec3 = [M[0] - Math.sin(yaw) * D, M[1] + 0.06, M[2] - Math.cos(yaw) * D];
+      if (!this.inside(at)) continue;
+      for (const fov of O.fov) {
+        // the two of them a little above the middle, more floor than ceiling
+        const p = aimAt(M, { x: O.x, y: O.y, size: HEAD_TALL / (2 * Math.tan((fov * RAD) / 2) * D), yaw, fov, rise: -0.012, aspect: A });
+        const pa = project(p, A, 1, a), pb = project(p, A, 1, b);
+        if (!pa || !pb) continue;
+        const xa = pa.x / A, xb = pb.x / A, size = (HEAD_TALL * (pa.k + pb.k)) / 2, edge = Math.min(xa, 1 - xa, xb, 1 - xb) - (0.2 * Math.max(pa.k, pb.k)) / A;
+        if (edge < 0.04 || size < O.least || size > O.most || Math.abs(xa - xb) < (0.24 * Math.max(pa.k, pb.k)) / A) continue;
+        const cam = (q: Vec3, f: Vec3) => { const d: Vec3 = [p.pos[0] - q[0], 0, p.pos[2] - q[2]], l = Math.hypot(d[0], d[2]) || 1; return (f[0] * d[0] + f[2] * d[2]) / l; };
+        // his face to us, your back or your side; the same side of the two as the rest of the talk; not from the door frame
+        const c = (1 - this.air(M, yaw) / AIR) * 1.1 + Math.max(0, 0.5 - cam(a, p1.f)) * 0.5 + Math.max(0, cam(b, p2.f) - 0.6) * 0.3
+          + (Math.sign(wrap(yaw - line)) === way ? 0 : 0.35) + Math.abs(size - O.best) * O.sizes + (xb < xa ? 0.2 : 0) + (fov - O.fov[0]) * 0.01;
+        if (c >= cost || !this.good(p, [a, b, [a[0], a[1] - 0.5, a[2]]])) continue;
+        cost = c; best = { size: "wide", who: null, other: names, yaw, fov, rise: 0, x: O.x, y: O.y, tall: size, fixed: p };
+      }
     }
     return best;
   }

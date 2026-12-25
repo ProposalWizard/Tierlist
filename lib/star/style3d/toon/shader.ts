@@ -239,6 +239,10 @@ const TOON_BODY = `
   vec3 r = vRest;
   vec3 c = diffuseColor.rgb;
   vec3 mk = texture2D(uMask, vMapUv).rgb;
+#ifdef TOON_BEARD
+  // the beard sewn on (beardShell.ts): plain skin of his tone under its hair, whatever the file's picture has there
+  if (vBeard.x > 50.0) { mk = vec3(0.0, 1.0, 0.0); c = uSkinAvg; }
+#endif
   float kit = mk.r, skin = mk.g, hairM = mk.b;
   // below the chin every point is kit, skin or hair: a soft mask edge (the collar, the cuffs) is
   // shared out between them, so the model's own baked colour never shows as a thin line
@@ -745,7 +749,7 @@ export function toonUniforms(T: Three, mask: THREE.Texture, kit: { collarY?: num
     uFiEye: { value: new T.Vector4(0.0178, 0.0085, 0.0052, 0.06) }, uFiEye2: { value: new T.Vector4(0, 0, 0.0074, 1) }, uFiEye3: { value: new T.Vector4(0, 0.3, 1, 0) }, uFiEye4: { value: new T.Vector4(0.6, 0, 0, 0) },
     uFiBrowA: { value: new T.Vector4(0.0215, 0.0058, 0.0035, 0.003) }, uFiBrowB: { value: new T.Vector4(2.3, 0.02, 0.45, 0.8) },
     uFiMouth: { value: new T.Vector4(0.028, 0.0045, 0.006, 0.8) }, uFiMarks: { value: new T.Vector4(0, 0, 0, 0) }, uFiMole: { value: new T.Vector4(0, 0, 0, 1) },
-    uFiBeard: { value: new T.Vector4(0, 0, 0, 0) }, uFiBeard2: { value: new T.Vector4(0.5, 0, 0, 0) },
+    uFiBeard: { value: new T.Vector4(0, 0, 0, 0) }, uFiBeard2: { value: new T.Vector4(0.5, 0, 0, 0) }, uFiBeard3: { value: new T.Vector4(0.02, 1.51, 0, 0) },
     uFiIris: { value: new T.Color("#4a2c17") }, uFiLip: { value: new T.Color("#9a5a4a") }, uFiBrowC: { value: new T.Color("#17120f") },
     uFiExA: { value: new T.Vector4(1, 0, 0, 0) }, uFiExB: { value: new T.Vector4(0, 0, 0, 0) }, uFiExC: { value: new T.Vector4(0.04, 0, 0, 0) }, uFiExD: { value: new T.Vector4(0, 0, 0, 0) },
   };
@@ -781,8 +785,8 @@ export function patchToonBody(T: Three, mat: THREE.MeshStandardMaterial, u: Reco
     sh.vertexShader = sh.vertexShader
       // TOON_AREST: a body rebuilt to other proportions (toon/proportions.ts) carries the file's own rest
       // as aRest; the kit lines, the number and the face are painted from it, so they stay on the body
-      .replace("#include <common>", "#include <common>\nvarying vec3 vRest;\nvarying vec3 vRestN;\n#ifdef TOON_AREST\nattribute vec3 aRest;\n#endif")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\n#ifdef TOON_AREST\nvRest = aRest;\n#else\nvRest = position;\n#endif\nvRestN = normal;");
+      .replace("#include <common>", "#include <common>\nvarying vec3 vRest;\nvarying vec3 vRestN;\n#ifdef TOON_AREST\nattribute vec3 aRest;\n#endif\n#ifdef TOON_BEARD\nattribute vec2 aBeard;\nvarying vec2 vBeard;\n#endif")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\n#ifdef TOON_AREST\nvRest = aRest;\n#else\nvRest = position;\n#endif\nvRestN = normal;\n#ifdef TOON_BEARD\nvBeard = aBeard;\n#endif");
     sh.fragmentShader = sh.fragmentShader
       .replace("#include <common>", `#include <common>${head}${TOON_HEAD}${FI_HEAD}`)
       // a far, small man (smallMen.ts SMALL_INK): the skin/hair map's mip bias fades out below fromPx drawing

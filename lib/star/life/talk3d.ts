@@ -101,6 +101,11 @@ const SPOTS: Record<LocationId, Spot> = {
   // the story's other rooms: the clear floor in each (measured off the sets, not looked at through this camera)
   "city-dressing-room": { at: [-0.1, 0.5], side: 180 }, "gaffer-office": { at: [0.75, 0.75], side: 180, gap: 1.0 }, feathers: { at: [0, 0], side: 180 }, "front-room": { at: [0.7, 0.35], side: 180, gap: 1.0 },
   "city-press-room": { at: [0.1, 1.0], side: 180, gap: 1.0 }, "city-tunnel": { at: [0, 0.3], side: 180 }, "city-canteen": { at: [0.2, -0.1], side: 180, gap: 1.0 },
+  // by the shooting spots in the cage; on your pavement in front of the wall (not looked at through this camera)
+  cage: { at: [0.7, 1.85], side: 200, gap: 1.25 },
+  terrace: { at: [-0.1, 2.5], side: 200, gap: 1.2 },
+  // on the pitch behind the gate; by the van at the far end of the car park (not looked at through this camera)
+  "city-training": { at: [-9.4, -1.2], side: 200, gap: 1.25 }, carpark: { at: [1.4, 1.2], side: 200, gap: 1.2 },
 };
 /** How far each of you turns from the other towards the camera (degrees): two people square on to each other show it
  *  only the sides of their heads. */

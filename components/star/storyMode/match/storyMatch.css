@@ -4,7 +4,7 @@
    Nothing here is used by any other screen: every rule starts at .sm. */
 
 .sm {
-  position: fixed; inset: 0; z-index: 70; overflow: hidden; background: #05070a; color: #f4ecdc;
+  position: fixed; inset: 0; z-index: 96; overflow: hidden; background: #05070a; color: #f4ecdc;
   --amber: #f5a818; --paper: #f4ecdc; --dim: rgba(244, 236, 220, 0.72);
   --disp: var(--font-pitch), Oswald, Impact, "Arial Narrow", sans-serif;
   --t: max(10px, env(safe-area-inset-top)); --b: max(14px, env(safe-area-inset-bottom));
@@ -110,3 +110,18 @@
   .sm-boots[data-pick] button { height: 46px; min-width: 104px; }
 }
 @media (prefers-reduced-motion: reduce) { .sm-roll { animation: none; } }
+
+/* ---- the number to hit (the cage) ---- */
+.sm-number { font-family: var(--disp); font-weight: 400; font-size: 34px; line-height: 1; min-width: 50px; padding: 7px 10px; text-align: center; border-radius: 8px; background: var(--amber); color: #241600; }
+
+/* ---- nothing on top of anything else ---- */
+.sm-who { background: rgba(5, 7, 10, 0.72); border-radius: 5px; padding: 3px 8px; }
+/* the strike screen writes its own line at the very top */
+.sm[data-phase="contact"][data-stage="live"] .sm-top { visibility: hidden; }
+.sm [data-celebration], .sm [data-call-msg], .sm .z-20.inset-x-0[class*="top-[64%]"] { display: none !important; }
+
+/* the kick-off card lies over the place itself, once it is there */
+.sm-kickoff[data-ready="true"] { background: transparent !important; }
+.sm-kickoff[data-ready="true"] .sm-half { display: none; }
+.sm-kickoff[data-ready="true"] .sm-shade { background: linear-gradient(rgba(5, 7, 10, 0.62), rgba(5, 7, 10, 0.4) 46%, rgba(5, 7, 10, 0) 72%); }
+.sm-kickoff[data-ready="true"] .sm-col { justify-content: flex-start; padding-top: 13vh; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7); }

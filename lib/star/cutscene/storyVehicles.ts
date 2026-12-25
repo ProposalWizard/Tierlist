@@ -440,10 +440,10 @@ const VAN: Spec = {
   wheelZ: [1.6, -1.42], wheelR: 0.345, wheelW: 0.2, arch: 0.42, track: 0.86,
 };
 /** Dad's van. Filthy at 1, washed at 0: `set("dirt", k)` washes it by degrees. */
-export function dadsVan(T: any, kit: StyleKit, o: { dirty?: number; driver?: boolean } = {}): Vehicle {
+export function dadsVan(T: any, kit: StyleKit, o: { dirty?: number; driver?: boolean; /** his window winds down */ winds?: boolean } = {}): Vehicle {
   return makeCar(T, kit, VAN, {
     paint: "#eceae3", trim: "#3a3c3f", seat: "#4a4c52", hub: "#9a9c9d", glass: ["#161d21", "#a9bcc4"], plate: "", heads: { x: 0.68, y: 0.86, w: 0.3, h: 0.2 }, tails: { x: 0.86, y: 1.0, w: 0.13, h: 0.46 },
-    bumper: { y: 0.46, h: 0.24, out: 0.09 }, driver: o.driver ? "man" : null, wipers: true, solidBack: true, seatY: 0.86, wheelY: 1.12, seatZ: 0.78,
+    bumper: { y: 0.46, h: 0.24, out: 0.09 }, driver: o.driver ? "man" : null, wipers: true, winds: o.winds, solidBack: true, seatY: 0.86, wheelY: 1.12, seatZ: 0.78,
     extra(b, s, sh, W) {
       // the sliding door's rail, handles, the mirrors' long arms, a roof rack with a ladder, a tow ball, back windows, mud flaps
       for (const q of [1, -1]) { b.box(0.016, 0.034, 1.5, q * (sh.sideX(-1.4, 1.24) + 0.004), 1.24, -1.42, "#33363a", W); b.box(0.024, 0.036, 0.17, q * (sh.sideX(0.66, 1.08) + 0.01), 1.08, 0.7, "#1d1e20", W); b.box(0.024, 0.036, 0.17, q * (sh.sideX(0.4, 1.08) + 0.01), 1.08, 0.36, "#1d1e20", W); b.cbox(0.05, 0.26, 0.17, 0.02, q * (s.w + 0.2), 1.38, 1.56, "#1d1e20", W); b.rod([q * (s.w - 0.05), 1.26, 1.6], [q * (s.w + 0.18), 1.36, 1.56], 0.016, "#1d1e20", 5, W); for (const z of s.wheelZ) b.box(0.24, 0.3, 0.014, q * s.track, 0.3, z - s.arch - 0.03, "#1a1a1c", W); }

@@ -28,7 +28,7 @@ export function ScoreBoard({ us, them, score, minute, board, marks, name }: { us
         )}
         {board === "score" || board === "pens" ? <u>{minuteShort(minute)}</u> : null}
       </div>
-      <small key={name} className="sm-who">{name}</small>
+      {name ? <small key={name} className="sm-who">{name}</small> : null}
     </div>
   );
 }
@@ -50,7 +50,7 @@ export function Boots({ foot, onPick }: { foot: Foot; onPick?: (f: Foot) => void
 export function KickOffCard({ us, them, score, minute, where, board, title, ready, onSkip }: { us: Side; them: Side; score: Score; minute: string; where: string; board: Board; title: string; ready: boolean; onSkip: () => void }) {
   const two = board === "score" || board === "pens";
   return (
-    <button type="button" className="sm-card sm-kickoff" data-sm-card="kickoff" onClick={onSkip}>
+    <button type="button" className="sm-card sm-kickoff" data-sm-card="kickoff" data-ready={ready} onClick={onSkip}>
       <span className="sm-half" style={{ background: us.shirt }} /><span className="sm-half sm-half2" style={{ background: them.shirt }} />
       <span className="sm-shade" />
       <span className="sm-col">

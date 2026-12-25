@@ -14,6 +14,8 @@ export interface FingerSource {
   phase(): string;
   /** Extra turn for the best kick in the game, degrees (clockwise on the glass). */
   lean?(): number;
+  /** Extra pull: the share of yours the match gets. */
+  gain?(): number;
   /** The thumb is on the ball / has let go. */
   onHold?(held: boolean): void;
   /** The strike: where the boot really met the ball. */
@@ -47,7 +49,7 @@ export function attachFinger(box: HTMLElement, canvas: () => HTMLCanvasElement |
     const vx = e.clientX - down.x, vy = e.clientY - down.y, len = Math.hypot(vx, vy);
     if (len < DEAD_PX) return { x: e.clientX, y: e.clientY };
     const sw = swingAt(f, (performance.now() - down.t) / 1000, down.phase);
-    const a = ((sw.deg + (s.lean?.() ?? 0)) * Math.PI) / 180, c = Math.cos(a), n = Math.sin(a), k = sw.pow;
+    const a = ((sw.deg + (s.lean?.() ?? 0)) * Math.PI) / 180, c = Math.cos(a), n = Math.sin(a), k = sw.pow * (s.gain?.() ?? 1);
     return { x: down.x + (vx * c - vy * n) * k, y: down.y + (vx * n + vy * c) * k };
   };
 

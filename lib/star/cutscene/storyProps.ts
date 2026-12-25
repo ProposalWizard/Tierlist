@@ -869,7 +869,7 @@ function mug(b: Build): PropObj {
   const foot = b.state === "foot" || b.state === "sponge", wet = b.state === "sponge";
   if (foot) for (const s of [1, -1]) {
     /** A soft oval on the mug's side: across and up from the print's middle (metres), half width and height. */
-    const oval = (x: number, y: number, w: number, h: number, c: string, lift: number) => P.add(surface(b.T, 10, 10, (u, v) => { const a = u * Math.PI * 2, r = v, px = x + Math.cos(a) * w * r, py = y + Math.sin(a) * h * r, q = px / 0.0415, R0 = 0.0413 + lift; return [Math.sin(q) * R0 * s, 0.05 + py, Math.cos(q) * R0 * s]; }), c);
+    const oval = (x: number, y: number, w: number, h: number, c: string, lift: number) => P.add(surface(b.T, 26, 4, (u, v) => { const a = u * Math.PI * 2, r = v, px = x + Math.cos(a) * w * r, py = y + Math.sin(a) * h * r, q = px / 0.0415, R0 = 0.0413 + lift; return [Math.sin(q) * R0 * s, 0.05 + py, Math.cos(q) * R0 * s]; }), c);
     // a left foot from underneath: the big toe to the right, the heel narrow, the arch cut in
     const c = "#17181b"; oval(0.0015, 0.0115, 0.0135, 0.0115, c, 0.0006); oval(-0.004, -0.001, 0.0085, 0.013, c, 0.0007); oval(-0.002, -0.017, 0.0092, 0.0098, c, 0.0008); oval(0.0125, 0.0285, 0.0052, 0.0062, c, 0.0009); [[0.0035, 0.0292, 0.0036], [-0.0035, 0.0275, 0.0032], [-0.0092, 0.0245, 0.0029], [-0.0137, 0.0205, 0.0026]].forEach(([x, y, r]) => oval(x, y, r, r * 1.2, c, 0.0009));
   }

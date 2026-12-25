@@ -17,164 +17,16 @@
 import type { StyleKit } from "../style3d/kit";
 import type { Quality3d } from "../three3d/quality";
 import type { BuiltSet, SetOpts } from "./locations3d";
-import { MOODS } from "./presets/moods";
+import { SKIES, Signs, Stage, mirrorCloud, mirrorRoofs, mirrorTrees, out, passers, railCanvas, smear, traffic, type Sheet, type StoryOutId } from "./storyOutStage";
 import { bigCar, dadsVan, oldHatch, parkedCar, sitter, theBus, type Vehicle } from "./storyVehicles";
 import { Town, busShelter, flats, pylon, shop, streetLamp, wheelieBin, wires, type Panes } from "./storyOutTown";
-import { Bag, Beams, Decals, Glows, Greens, Limbs, Loop, Mirror, Water, cv, footballer, grassTile, groundMat, hardTile, litBank, maskCanvas, mixHex, mongrel, mudTile, paintMat, panorama, passer, patch, rainField, rand, skyDome, tex, tone, type SkySpec, type Ground, type P3, type PieceOpts, type Put } from "./storyOutKit";
+import { Bag, Decals, Greens, Limbs, Loop, Water, cv, footballer, grassTile, groundMat, hardTile, maskCanvas, mixHex, mongrel, mudTile, paintMat, panorama, patch, rand, tex, tone, type P3, type PieceOpts, type Put } from "./storyOutKit";
+import { buildCage } from "./storyOutCage";
+import { buildStreet } from "./storyOutStreet";
+import { buildPark, buildTraining } from "./storyOutGrounds";
 import { REC, STOP, WASH } from "./presets/storyLocationsOut";
 
-export type StoryOutId = "rec" | "cage" | "carwash" | "busstop" | "terrace" | "carpark";
-export const STORY_OUT_IDS: readonly StoryOutId[] = ["rec", "cage", "carwash", "busstop", "terrace", "carpark"];
-export const isStoryOut = (id: string): id is StoryOutId => (STORY_OUT_IDS as readonly string[]).includes(id);
-
-export interface OutsideControls {
-  id: StoryOutId;
-  /** The names `set` knows here, and where each stands now. */
-  switches: Record<string, number>;
-  /** Turn something on (1), off (0) or part way, at once or over `seconds`. */
-  set(name: string, to: number | boolean, seconds?: number): void;
-  /** Make something happen once (each place lists its own). */
-  call(name: string, o?: any): void;
-}
-let live: OutsideControls | null = null;
-/** The switches of the outside place now on screen (null: none is). */
-export const outsideControls = () => live;
-
-// ═════════════════════════════════ the frame every place hangs on ═════════════════════════════════
-
-/** Signs and pictures: one 512 sheet, one draw. `cell` paints one and says where on the sheet it is. */
-class Signs {
-  readonly bag: Bag; private c: HTMLCanvasElement; private g: CanvasRenderingContext2D; private x = 0; private y = 0; private row = 0;
-  constructor(T: any, private size = 512) { [this.c, this.g] = cv(size, size); this.bag = new Bag(T); }
-  cell(w: number, h: number, draw: (g: CanvasRenderingContext2D, w: number, h: number) => void): [number, number, number, number] {
-    const S = this.size; if (this.x + w > S) { this.x = 0; this.y += this.row + 2; this.row = 0; }
-    const { g } = this, x = this.x, y = this.y; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); draw(g, w, h); g.restore();
-    this.x += w + 2; this.row = Math.max(this.row, h);
-    return [(x + 0.5) / S, 1 - (y + h - 0.5) / S, (x + w - 0.5) / S, 1 - (y + 0.5) / S];
-  }
-  mesh(S: Stage, o: { lit?: boolean } = {}): any { void o; const t = S.keep(tex(S.T, this.c, { aniso: 8 })), m = S.keep(paintMat(S.kit, S.lit, { map: t })), me = this.bag.mesh(m, { cast: false, pass: true, name: "signs" }); S.keep(me.geometry); return me; }
-}
-
-/** What a place is built on: its group, its light groups, its switches, what to throw away after. */
-class Stage {
-  readonly G: any; readonly lit = litBank(); readonly low: boolean; readonly mood: string; t = 0;
-  /** What the puddles show (Medium and High): give it to groundMat. Low has the painted sky. */
-  readonly mirror: Mirror | null; private groundMesh: any = null; private skyMesh: any = null;
-  private own: any[] = []; private ups: ((t: number) => void)[] = [];
-  private sws = new Map<string, { from: number; to: number; at: number; dur: number; apply?: (v: number) => void; last: number }>();
-  calls: Record<string, (o: any) => void> = {};
-  constructor(readonly T: any, readonly kit: StyleKit, tier: Quality3d, readonly id: StoryOutId, readonly o: SetOpts) {
-    this.G = new T.Group(); this.G.name = `set:${id}`; this.low = tier === "low"; this.mirror = this.low ? null : this.keep(new Mirror(T));
-    // the director hands a set its mood's lamps: that is how a place knows its mood
-    this.mood = Object.values(MOODS).find((m) => m.lamps === o.lamps)?.id ?? "overcast";
-  }
-  keep<X>(x: X): X { this.own.push(x); return x; }
-  add(...m: any[]) { for (const x of m) if (x) this.G.add(x); return m[0]; }
-  onTime(fn: (t: number) => void) { this.ups.push(fn); }
-  opt(k: string, d: number | boolean): number { const v = this.o.options?.[k]; const x = v === undefined ? d : v; return typeof x === "boolean" ? (x ? 1 : 0) : Number(x) || 0; }
-  /** A switch: its name, where it stands when the scene opens (set.options has the same name), what it does. */
-  switch(name: string, d: number | boolean, apply?: (v: number) => void) { const v = this.opt(name, d); this.sws.set(name, { from: v, to: v, at: 0, dur: 0, apply, last: NaN }); }
-  value(name: string) { const s = this.sws.get(name); if (!s) return 0; const k = s.dur > 0 ? Math.max(0, Math.min(1, (this.t - s.at) / s.dur)) : 1; return s.from + (s.to - s.from) * k; }
-  /** For a call: work a switch from inside the place. */
-  sw(name: string) { return (to: number, seconds = 0) => { const s = this.sws.get(name); if (!s) return; s.from = this.value(name); s.to = to; s.at = this.t; s.dur = seconds; }; }
-  private later: { at: number; fn: () => void }[] = [];
-  /** Do it that many seconds from now. */
-  after(seconds: number, fn: () => void) { this.later.push({ at: this.t + seconds, fn }); }
-  /** A real lamp (used sparingly: one or two to a place, for a face). */
-  keepLight<L>(l: L): L { this.G.add(l); return l; }
-  done(): BuiltSet {
-    const run = (t: number) => { this.t = t; if (this.later.length) { const due = this.later.filter((x) => x.at <= t); if (due.length) { this.later = this.later.filter((x) => x.at > t); due.forEach((x) => x.fn()); } } for (const [n, s] of Array.from(this.sws)) { const v = this.value(n); if (v !== s.last) { s.last = v; s.apply?.(v); } } for (const u of this.ups) u(t); };
-    const self = this, me: OutsideControls = {
-      id: this.id,
-      get switches() { return Object.fromEntries(Array.from(self.sws.keys()).map((k) => [k, self.value(k)])); },
-      set(name, to, seconds = 0) { const s = self.sws.get(name); if (!s) return; const v = typeof to === "boolean" ? (to ? 1 : 0) : to; s.from = self.value(name); s.to = v; s.at = self.t; s.dur = seconds; if (!seconds) run(self.t); },
-      call(name, o) { self.calls[name]?.(o ?? {}); },
-    };
-    this.G.userData.controls = me; live = me; run(0);
-    if (this.mirror && this.groundMesh) { this.mirror.on(this.groundMesh, this.skyMesh ?? this.groundMesh); this.groundMesh.userData.groundMirror = this.mirror; }
-    return { group: this.G, stadium: null, update: (t) => run(t), dispose: () => { if (live === me) live = null; for (const x of this.own) x?.dispose?.(); } };
-  }
-
-  // the pieces most places use
-  ground(g: Ground, x0: number, z0: number, x1: number, z1: number) { const b = new Bag(this.T); b.quad([x0, 0, z1], [x1, 0, z1], [x1, 0, z0], [x0, 0, z0], "#ffffff"); const m = this.groundMesh = this.add(b.mesh(g.mat, { cast: false, pass: true, name: "ground" })); this.keep(m.geometry); this.keep(g); return m; }
-  bag(b: Bag, o: { pass?: boolean; cast?: boolean; name?: string } = {}) { if (b.empty) return null; const m = this.keep(paintMat(this.kit, this.lit)), me = this.add(b.mesh(m, { pass: true, name: "paint", ...o })); this.keep(me.geometry); return me; }
-  glass(b: Bag, opacity = 0.3) { if (b.empty) return null; const m = this.keep(paintMat(this.kit, this.lit, { transparent: true, opacity, side: this.T.DoubleSide })); m.depthWrite = false; const me = this.add(b.mesh(m, { cast: false, receive: false, pass: true, order: 3, name: "glass" })); this.keep(me.geometry); return me; }
-  /** Railings and wire: a see-through picture on flat panels. */
-  wire(b: Bag, c: HTMLCanvasElement, o: { move?: any; order?: number } = {}) { if (b.empty) return null; const t = this.keep(tex(this.T, c, { repeat: true, aniso: 8 })), m = this.keep(paintMat(this.kit, this.lit, { map: t, transparent: true, side: this.T.DoubleSide, card: true, move: o.move })); m.depthWrite = false; const me = this.add(b.mesh(m, { cast: false, receive: false, pass: true, order: o.order ?? 2, name: "wire" })); this.keep(me.geometry); return me; }
-  town(t: Town) { for (const m of t.meshes(this.lit, { pass: true })) this.add(m); this.keep(t); }
-  decals(d: Decals) { const m = d.mesh(); this.add(m); this.keep(d); return m; }
-  greens(g: Greens) { for (const m of g.meshes(this.lit)) this.add(m); this.keep(g); }
-  glows(room = 24) { const g = this.keep(new Glows(this.T, room)); this.add(g.mesh); return g; }
-  sky(s: SkySpec) { const d = this.keep(skyDome(this.T, s)); this.skyMesh = this.add(d.mesh); this.onTime((t) => d.update(t)); return d; }
-  beams(l: ConstructorParameters<typeof Beams>[1]) { const b = this.keep(new Beams(this.T, l)); this.add(b.mesh); return b; }
-  rain(k: number, o: { wind?: [number, number]; color?: string } = {}) { const r = this.keep(rainField(this.T, this.low, { k, ...o })); this.add(r.group); this.onTime((t) => r.update(t)); return r; }
-  vehicle(v: Vehicle, at: P3, yaw: number) { v.group.position.set(...at); v.group.rotation.y = yaw; this.add(v.group); this.keep(v); this.onTime((t) => { if (v.group.visible) v.update(t); }); return v; }
-}
-
-/** The sky of each mood: every place outside has the same weather. */
-const SKIES: Record<string, SkySpec> = {
-  "rain-day": { top: "#76868d", mid: "#98a5a5", low: "#b3beb9", dark: "#76868e", light: "#b2bebb", cover: 1.12, solid: 0.92, sun: [0.42, 0.78, 0.46], drift: 0.012 },
-  overcast: { top: "#8496a3", mid: "#a3b0b7", low: "#c3cccc", dark: "#8395a1", light: "#c6d0d1", cover: 1.02, solid: 0.95, sun: [0.3, 0.7, -0.6], drift: 0.008 },
-  "golden-hour": { top: "#53739f", mid: "#c79a8c", low: "#ffd08c", dark: "#8d6a72", light: "#ffc188", cover: 0.62, solid: 0.9, sun: [0.42, 0.16, -0.89], glow: "#ffb765", glowK: 0.55 },
-  day: { top: "#4b83bd", mid: "#97c0de", low: "#dfecf0", dark: "#b4c6d3", light: "#ffffff", cover: 0.55, solid: 0.95, sun: [0.45, 0.72, 0.52] },
-  dawn: { top: "#5f79ab", mid: "#d8a79f", low: "#ffd9b4", dark: "#8c7d92", light: "#f9c3a8", cover: 0.66, solid: 0.85, sun: [0.42, 0.16, -0.89], glow: "#ffc48a", glowK: 0.4 },
-  /** Night with rain in it: no stars, low cloud with the town's lamps on its underside. */
-  "rain-night": { top: "#0b1020", mid: "#161c30", low: "#2c2a3a", dark: "#101526", light: "#2b2c42", cover: 1.12, solid: 0.92, sun: [-0.3, 0.85, 0.25], town: "#8a5328", townK: 0.62, drift: 0.01 },
-  "street-night": { top: "#070c1c", mid: "#101a34", low: "#26304c", dark: "#141b30", light: "#2c3654", cover: 0.72, solid: 0.8, sun: [-0.3, 0.85, 0.25], town: "#7a4a24", townK: 0.55, stars: 0.5 },
-};
-/** What a puddle mirrors, painted: cloud, and a row of roofs from one direction to another (degrees, +x towards +z). */
-type Sheet = { g: CanvasRenderingContext2D; X: (deg: number) => number; Y: (slope: number) => number };
-const mirrorCloud = ({ g }: Sheet, r: () => number, dark: string, light: string, k = 0.32) => { for (let i = 0; i < 90; i++) { const x = r() * 512, y = r() * 96, q = 14 + r() * 44, l = g.createRadialGradient(x, y, 0, x, y, q), c = i % 2 ? dark : light; l.addColorStop(0, `rgba(${c},${k})`); l.addColorStop(1, `rgba(${c},0)`); g.fillStyle = l; g.save(); g.translate(x, y); g.scale(1, 0.34); g.translate(-x, -y); g.fillRect(x - q, y - q, q * 2, q * 2); g.restore(); } };
-/** Paint it small and draw it up: everything in a puddle is soft. `k` how strongly it shows. */
-const smear = ({ g, X, Y }: Sheet, k: number, draw: (q: Sheet) => void) => { const [c, h] = cv(128, 32); h.setTransform(0.25, 0, 0, 0.25, 0, 0); draw({ g: h, X, Y }); g.save(); g.globalAlpha = k; g.imageSmoothingEnabled = true; g.drawImage(c, 0, 0, 128, 32, 0, 0, 512, 128); g.restore(); };
-const mirrorRoofs = (q: Sheet, d0: number, d1: number, houses: string, k = 0.6, pane = "rgba(240,232,206,0.9)") => smear(q, k, ({ g, X, Y }) => { for (let d = d0, i = 0; d < d1; d += 5, i++) { g.fillStyle = i % 4 === 3 ? mixHex(houses, "#b8a58c", 0.5) : houses; g.fillRect(X(d) - 0.5, Y(0.19), 8.2, 128); g.fillStyle = tone(houses, -0.18); g.beginPath(); g.moveTo(X(d) - 1, Y(0.19)); g.lineTo(X(d) + 1, Y(0.27)); g.lineTo(X(d) + 8, Y(0.27)); g.lineTo(X(d) + 9, Y(0.19)); g.fill(); g.fillStyle = pane; if (i % 2) g.fillRect(X(d) + 1, Y(0.15), 4, 6); g.fillRect(X(d) + 2, Y(0.07), 4, 6); } });
-/** Hedges and trees a long way off. */
-const mirrorTrees = (q: Sheet, r: () => number, d0: number, d1: number, c: string, k = 0.6) => smear(q, k, ({ g, X, Y }) => { g.fillStyle = c; for (let d = d0; d < d1; d += 4) g.fillRect(X(d), Y(0.04 + r() * 0.075), 7, 128); });
-
-/** A point in a vehicle's own frame, out in the place. */
-const out = (p: P3, at: P3, yaw: number): P3 => { const c = Math.cos(yaw), s = Math.sin(yaw); return [at[0] + p[0] * c + p[2] * s, at[1] + p[1], at[2] - p[0] * s + p[2] * c]; };
-
-/**
- * A car with somewhere to go. Switch `car`: 0 not here yet, 1 stood in its place, 2 gone; over seconds it drives there.
- * Its shadow, its lamps' halos and (where the ground has slots for them) its lamps on the wet road go with it.
- * Switches: car, lamps, horn, wipers, window. Call: horn.
- */
-function traffic(S: Stage, v: Vehicle | null, o: { in: [number, number][]; out: [number, number][]; start?: number; lamps?: number; wipers?: number; shade?: [number, number]; back?: boolean; halo?: number; ground?: Ground; slots?: [number, number]; streak?: number }) {
-  const { T } = S, curve = (p: [number, number][]) => new T.CatmullRomCurve3(p.map(([x, z]) => new T.Vector3(x, 0, z))), cin = curve(o.in), cout = curve(o.out), halo = S.glows(6), H = (v?.heads ?? []).map(() => halo.add([0, -20, 0], o.halo ?? 0.6, "#ffe9b8", 0));
-  const sh = new Decals(T); sh.floor("blob", 0, 0, ...(o.shade ?? [2.6, 5.2]) as [number, number], "#0b0c0d", 0.85); const sm = sh.mesh(); S.add(sm); S.keep(sh); if (v) S.vehicle(v, [0, 0, 0], 0);
-  const place = () => {
-    if (!v) { sm.visible = false; return; }
-    const at = S.value("car"), on = at > 0.004 && at < 1.996; v.group.visible = sm.visible = on; const l = on ? Math.max(S.value("lamps"), S.value("horn")) : 0;
-    if (on) {
-      const c = at <= 1 ? cin : cout, k = Math.min(1, at <= 1 ? 1 - Math.pow(1 - at, 2.1) : Math.pow(at - 1, 1.7)), p = c.getPointAt(k), d = c.getTangentAt(k), yaw = Math.atan2(d.x, d.z) + (o.back ? Math.PI : 0);
-      v.group.position.copy(p); v.group.rotation.y = yaw; sm.position.copy(p); sm.rotation.y = yaw; v.set("lamps", l); H.forEach((h, i) => { h.at = out(v.heads[i], [p.x, 0, p.z], yaw); });
-    }
-    H.forEach((h) => (h.k = l * 0.7)); halo.flush(); if (o.ground && o.slots) o.slots.forEach((s, i) => o.ground!.lamp(s, on ? H[i].at : [0, 1, 0], 0.08, "#ffedc4", (o.streak ?? 0.5) * l));
-  };
-  S.switch("horn", 0, place); S.switch("lamps", o.lamps ?? 0, place); S.switch("car", o.start ?? 1, place);
-  if (v) { S.switch("wipers", o.wipers ?? 0, (k) => v.set("wipers", k)); S.switch("window", 0, (k) => v.set("window", k)); }
-  S.calls.horn = () => { const c = S.sw("horn"); c(1, 0); S.after(0.35, () => c(0, 0.15)); S.after(0.6, () => c(1, 0)); S.after(1.3, () => c(0, 0.15)); };
-}
-
-/**
- * People going by, a long way off: each walks his line from end to end, is gone for a while, and comes round again. One
- * look to a call (one draw): coats of different colours, hoods up or an umbrella each if it is raining.
- */
-function passers(S: Stage, look: Parameters<typeof passer>[1], ways: { from: [number, number]; to: [number, number]; v?: number; wait?: number; off?: number; coat: string; size?: number }[]) {
-  const { T, kit } = S, people = new Limbs(T, kit, passer(T, look), ways.length, ways.map((w) => w.coat), { lean: 0.03, bob: 0.018 }), d = new Decals(T); S.add(people.mesh); S.keep(people); void d;
-  S.onTime((t) => ways.forEach((w, i) => {
-    const L = Math.hypot(w.to[0] - w.from[0], w.to[1] - w.from[1]), v = w.v ?? 1.25, T0 = L / v, round = T0 + (w.wait ?? 6), k = (((t + (w.off ?? 0)) % round) + round) % round, on = k < T0, gone = k * v;
-    people.set(i, { x: w.from[0] + ((w.to[0] - w.from[0]) * gone) / L, z: w.from[1] + ((w.to[1] - w.from[1]) * gone) / L, yaw: Math.atan2(w.to[0] - w.from[0], w.to[1] - w.from[1]), gone, go: on ? 1 : 0, y: on ? 0 : -30 }, 1.32, w.size ?? 1);
-  }));
-  return people;
-}
-
-/** Park railings, bow-topped: one tile is 1 m across, 1.05 m up. */
-function railCanvas(color = "#3c4a42"): HTMLCanvasElement {
-  const [c, g] = cv(256, 256); const line = (w: number, col: string, dx: number) => { g.strokeStyle = col; g.lineWidth = w; for (let i = 0; i < 4; i++) { const x = i * 64 + 16 + dx; g.beginPath(); g.moveTo(x, 256); g.lineTo(x, 30); g.arc(x + 16, 30, 16, Math.PI, 0); g.lineTo(x + 32, 256); g.stroke(); } g.beginPath(); g.moveTo(0, 74 + dx); g.lineTo(256, 74 + dx); g.moveTo(0, 226 + dx); g.lineTo(256, 226 + dx); g.stroke(); };
-  line(6, tone(color, -0.35), 1); line(4.4, color, 0); line(1.3, tone(color, 0.3), -1.2);
-  return c;
-}
+export { STORY_OUT_IDS, isStoryOut, outsideControls, type OutsideControls, type StoryOutId } from "./storyOutStage";
 
 // ═════════════════════════════════ 1. THE REC ═════════════════════════════════
 /**
@@ -290,9 +142,11 @@ function buildRec(S: Stage) {
   // ── the road and the terraces over it ──
   P.box(0.16, 0.13, 140, -24.42, 0.045, -30, "#8f8d86"); P.box(0.16, 0.13, 140, -31.08, 0.045, -30, "#8f8d86"); P.box(1.6, 0.1, 140, -23.55, 0.05, -30, "#77776f"); P.box(4.7, 0.1, 140, -33.5, 0.05, -30, "#7c7b74");
   marks.line("chalk", -27.75, 12, -27.75, -80, 0.12, "#dcdcd2", 0.6, 4);
-  const lampOn = gold ? 0 : 1;
-  town.in({ at: [-36, 0.1, 21], rot: [0, Math.PI / 2, 0] }, () => { town.row(0, 13, { seed: 6, plain: true, lit: (i) => (gold ? undefined : ({ 4: { group: 1, which: ["down"] as const }, 6: { group: 1, which: ["up"] as const }, 7: { group: 1, which: ["down", "door"] as const }, 10: { group: 1, which: ["down"] as const }, 11: { group: 1, which: ["up2"] as const } } as any)[i]) }); town.lowWall(0, 58.5, 1.5); });
-  town.in({ at: [-36, 0.1, -45.5], rot: [0, Math.PI / 2, 0] }, () => { town.row(0, 11, { seed: 15, plain: true, lit: (i) => (gold ? undefined : ({ 1: { group: 1, which: ["down"] as const }, 4: { group: 1, which: ["up"] as const } } as any)[i]) }); town.lowWall(0, 49.5, 1.5); });
+  const lampOn = gold ? 0 : 1, wash: [string, number] | undefined = gold ? ["#8f8170", 0.24] : undefined;
+  // the sun is low behind the trees: their shade lies over the ground floors, the upstairs and the roofs keep the light, a house here and there has it all
+  if (gold) for (const [z, w, h] of [[8, 11, 4.4], [2.5, 9, 5.2], [-10, 9, 4.8], [-14.5, 10, 6.3], [-19, 8, 5], [-29, 10, 5.4], [-33.5, 9, 6.6], [-45.6, 12, 6], [-54, 11, 5], [-66, 16, 6]]) for (const q of [0, 1]) marks.wall("blob", -35.94 + q * 0.02, 0.1 - h * 0.42 - q * 0.3, z + q * 1.7, 0, -1, w, h, "#2b2138", 0.6);
+  town.in({ at: [-36, 0.1, 21], rot: [0, Math.PI / 2, 0] }, () => { town.row(0, 13, { seed: 6, plain: true, wash, lit: (i) => (gold ? undefined : ({ 4: { group: 1, which: ["down"] as const }, 6: { group: 1, which: ["up"] as const }, 7: { group: 1, which: ["down", "door"] as const }, 10: { group: 1, which: ["down"] as const }, 11: { group: 1, which: ["up2"] as const } } as any)[i]) }); town.lowWall(0, 58.5, 1.5); });
+  town.in({ at: [-36, 0.1, -45.5], rot: [0, Math.PI / 2, 0] }, () => { town.row(0, 11, { seed: 15, plain: true, wash, lit: (i) => (gold ? undefined : ({ 1: { group: 1, which: ["down"] as const }, 4: { group: 1, which: ["up"] as const } } as any)[i]) }); town.lowWall(0, 49.5, 1.5); });
   // the side street between them, climbing away
   for (const [x, z] of [[-31.6, 2], [-31.6, -20], [-31.6, -42], [-31.6, -66]]) streetLamp(P, x, z, Math.PI / 2, { h: 6.4, lit: 0, color: "#e9dcc0" });
   // the bus stop: its shelter, the flag, the timetable
@@ -329,7 +183,12 @@ function buildRec(S: Stage) {
   const N = 10, squad = new Limbs(T, kit, footballer(T), N, ["#33406a", "#7c2531"]); S.add(squad.mesh); S.keep(squad);
   const mans = Array.from({ length: N }, (_, i) => { const c = REC.runs[i % REC.runs.length], a = r() * 6.28, q = 2.2 + r() * 2.4; return { loop: new Loop(Array.from({ length: 6 }, (_, k): [number, number] => { const b = a + (k / 6) * Math.PI * 2; return [c[0] + Math.cos(b) * q * (0.8 + r() * 0.7), c[1] + Math.sin(b) * q * (0.7 + r() * 0.6)]; })), v: 1.5 + r() * 1.3, w: 0.5 + r() * 0.5, p: r() * 6.28, off: r() * 30, dir: 1 }; });
   const gone = (m: (typeof mans)[number], t: number) => m.off + m.v * t - ((m.v * 0.72) / m.w) * Math.cos(m.w * t + m.p);
-  const pos = (i: number, t: number) => mans[i].loop.at(gone(mans[i], t));
+  // calls.room({ move }): story mode puts a man's whole loop, or the dog's, down somewhere else on a cut, so nobody runs through the picture (storyMode/room.ts); null leaves him out
+  type Put = [number, number] | null; const put: Put[] = mans.map(() => [0, 0]); let dogPut: Put = [0, 0];
+  const round = (l: Loop) => Array.from({ length: 28 }, (_, k): [number, number] => { const p = l.at((k / 28) * l.len); return [p.x, p.z]; });
+  S.calls.room = (q: { move: (loop: [number, number][], was: Put) => Put }) => { mans.forEach((m, i) => { put[i] = q.move(round(m.loop), put[i]); }); dogPut = q.move(round(way), dogPut); };
+  const moved = <P extends { x: number; z: number }>(p: P, o: Put): P => (o && (o[0] || o[1]) ? { ...p, x: p.x + o[0], z: p.z + o[1] } : p);
+  const pos = (i: number, t: number) => moved(mans[i].loop.at(gone(mans[i], t)), put[i]);
   const shade = S.add(new T.InstancedMesh(S.keep(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), S.keep(new T.MeshBasicMaterial({ map: S.keep(blobTex(T)), transparent: true, depthWrite: false, color: "#1a140e", opacity: 0.5 })), N + 2)); shade.renderOrder = 2; shade.frustumCulled = false; shade.userData.cameraPass = true; S.keep({ dispose: () => shade.dispose() });
   const ball = S.add(new T.Mesh(S.keep(new T.SphereGeometry(0.11, 12, 9)), S.keep(kit.mat("#f1efe6", { rough: 0.6 })))); ball.castShadow = true; ball.userData.cameraPass = true;
   const dog = new Limbs(T, kit, mongrel(T), 1, ["#ffffff"], { lean: 0, bob: 0.02 }); S.add(dog.mesh); S.keep(dog);
@@ -338,13 +197,13 @@ function buildRec(S: Stage) {
   S.switch("players", N); S.switch("reds", 1); S.switch("dog", 1);
   S.onTime((t) => {
     const n = Math.round(S.value("players") === 1 && S.o.options?.players === true ? N : S.value("players")), reds = S.value("reds") > 0.5; let seen = 0; const up: number[] = [];
-    for (let i = 0; i < N; i++) { const m = mans[i], on = (reds || i % 2 === 0) && seen < n; if (on) { seen++; up.push(i); } const p = pos(i, t), s = m.v * (1 + 0.72 * Math.sin(m.w * t + m.p)), go = Math.min(1, 0.22 + s / 3.4); squad.set(i, { ...p, gone: gone(m, t), go: on ? go : 0, y: on ? 0 : -30 }, 1.5 + go * 1.1); flat(i, p.x, p.z, 0.85, on); }
+    for (let i = 0; i < N; i++) { const m = mans[i], on = (reds || i % 2 === 0) && seen < n && !!put[i]; if (on) { seen++; up.push(i); } const p = pos(i, t), s = m.v * (1 + 0.72 * Math.sin(m.w * t + m.p)), go = Math.min(1, 0.22 + s / 3.4); squad.set(i, { ...p, gone: gone(m, t), go: on ? go : 0, y: on ? 0 : -30 }, 1.5 + go * 1.1); flat(i, p.x, p.z, 0.85, on); }
     // the ball goes from one man to the next
     ball.visible = up.length > 1;
     if (ball.visible) { const b = 1.7, k = Math.floor(t / b), f = t / b - k, a = pos(up[(k * 3) % up.length], k * b), c = pos(up[((k + 1) * 3) % up.length], (k + 1) * b), e = 1 - Math.pow(1 - f, 1.7), hop = (k % 3 === 0 ? 1.9 : 0.25) * Math.sin(Math.PI * Math.min(1, f * 1.15)); ball.position.set(a.x + (c.x - a.x) * e, 0.11 + Math.max(0, hop), a.z + (c.z - a.z) * e); }
     flat(N, ball.position.x, ball.position.z, 0.34, ball.visible);
     // the dog: a bit of a trot, a stop, a good sniff
-    const D = 8.5, c = Math.floor(t / D), f = t / D - c, mv = Math.min(1, f / 0.62), leg = 9.4, ease = mv - Math.sin(mv * Math.PI * 2) / (Math.PI * 2) * 0.55, dg = c * leg + ease * leg + 4, dp = way.at(dg), on = S.value("dog") > 0.5, still = f > 0.62 ? Math.sin(((f - 0.62) / 0.38) * Math.PI) : 0;
+    const D = 8.5, c = Math.floor(t / D), f = t / D - c, mv = Math.min(1, f / 0.62), leg = 9.4, ease = mv - Math.sin(mv * Math.PI * 2) / (Math.PI * 2) * 0.55, dg = c * leg + ease * leg + 4, dp = moved(way.at(dg), dogPut), on = S.value("dog") > 0.5 && !!dogPut, still = f > 0.62 ? Math.sin(((f - 0.62) / 0.38) * Math.PI) : 0;
     dog.set(0, { ...dp, gone: dg, go: f < 0.62 ? 0.9 * Math.min(1, Math.sin(mv * Math.PI) * 2.4) : 0, head: 0.15 + still * (0.95 + 0.08 * Math.sin(t * 9)), y: on ? 0 : -30 }, 0.86); flat(N + 1, dp.x, dp.z, 0.8, on);
     shade.instanceMatrix.needsUpdate = true;
   });
@@ -698,7 +557,7 @@ function buildStop(S: Stage) {
 
 // ═════════════════════════════════ build one ═════════════════════════════════
 
-const BUILD: Partial<Record<StoryOutId, (S: Stage) => void>> = { rec: buildRec, carwash: buildWash, busstop: buildStop };
+const BUILD: Partial<Record<StoryOutId, (S: Stage) => void>> = { rec: buildRec, cage: buildCage, terrace: buildStreet, "city-training": buildTraining, carpark: buildPark, carwash: buildWash, busstop: buildStop };
 
 export function buildStoryOutSet(T: any, kit: StyleKit, tier: Quality3d, id: StoryOutId, o: SetOpts): BuiltSet {
   const S = new Stage(T, kit, tier, id, o);

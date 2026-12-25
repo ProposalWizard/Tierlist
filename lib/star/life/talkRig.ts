@@ -67,8 +67,8 @@ export interface RigPerson {
   eyesOn?: string | Vec3;
 }
 
-/** What the rig can see: the director, or anything that can say where a body part is. */
-export interface RigEyes { partAt(id: string, part: BodyPart): Vec3 | null }
+/** What the rig can see: the director, or anything that can say where a body part is (and where the camera is). */
+export interface RigEyes { partAt(id: string, part: BodyPart): Vec3 | null; cameraPose?(): { pos: Vec3 } }
 
 const FAR = 1e7, EVER = 1e8;
 /** How a listener's face answers the speaker's: weaker, and not always the same one. */
@@ -269,14 +269,11 @@ export class TalkRig {
 
   // ── every frame ──
 
-  /** Where the camera stands now (LiveTalk tells it). */
-  seenFrom(at: Vec3 | null) { this.lens = at; }
-
   /** Move everybody on to `t`. Call it before the director draws the frame. */
   tick(t: number, see: RigEyes) {
     if (this.parked) return;
     const dt = this.started ? Math.max(0, Math.min(0.25, t - this.t)) : 1;
-    this.t = t; this.started = true;
+    this.t = t; this.started = true; this.lens = see.cameraPose?.().pos ?? null;
     const due = this.later.filter((x) => x.at <= t);
     if (due.length) { this.later = this.later.filter((x) => x.at > t); due.forEach((x) => x.do()); }
     const eyes = new Map<string, Vec3>();

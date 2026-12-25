@@ -2,6 +2,7 @@
  * THE STORY BENCH: the real story mode, 3D places, words and all, without running the website (about 0.5 GB instead of
  * 3, ready in seconds). film.mjs and stills.mjs use it; `node scripts/story-mode/bench/bench.mjs [port]` just keeps it
  * open to look at in a browser. The same idea as scripts/talk/bench (which it borrows its browser and stand-ins from).
+ * BORROW=/home/user/wt/story-match: with the files another workspace has changed and nobody has merged yet (only read).
  */
 import fs from "node:fs";
 import http from "node:http";
@@ -42,15 +43,36 @@ function tailwind() {
 const TYPES = { ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".glb": "model/gltf-binary", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".mp3": "audio/mpeg", ".wasm": "application/wasm", ".woff2": "font/woff2" };
 const ANTON = path.join(root, "scripts/film/light/anton.woff2");
 
+/** Another workspace's changed files, copied as they are now, as { path here → the copy }. */
+function borrowed(out) {
+  const from = process.env.BORROW, map = new Map();
+  if (!from) return map;
+  const git = (...a) => execFileSync("git", ["-C", from, ...a], { encoding: "utf8" }).split("\n").filter(Boolean);
+  const base = git("merge-base", "Harry", "HEAD")[0];
+  for (const f of new Set([...git("diff", "--name-only", base), ...git("ls-files", "-o", "--exclude-standard")]))
+    if (/^(lib|components|app)\//.test(f) && fs.existsSync(path.join(from, f))) { const c = path.join(out, "theirs", f); fs.mkdirSync(path.dirname(c), { recursive: true }); fs.copyFileSync(path.join(from, f), c); map.set(path.join(root, f), c); }
+  console.log(`borrowed from ${from}: ${map.size} files`);
+  return map;
+}
+const EXT = ["", ".ts", ".tsx", ".json", "/index.ts"];
+
 /** Build it and serve it. Returns its address and a close(). */
 export async function openBench(port = 0) {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), "storybench-"));
-  const shim = path.join(here, "shims.tsx");
+  const shim = path.join(here, "shims.tsx"), theirs = borrowed(out);
   await esbuild().build({
     entryPoints: [path.join(here, "main.tsx")], bundle: true, splitting: true, format: "esm", outdir: out, logLevel: "error", jsx: "automatic", target: "es2022",
     tsconfig: path.join(root, "tsconfig.json"), nodePaths: [path.join(root, "node_modules")], define: { "process.env.NODE_ENV": '"development"' },
     loader: { ".mp3": "dataurl", ".png": "dataurl", ".webp": "dataurl", ".woff2": "dataurl", ".svg": "dataurl" },
-    plugins: [{ name: "no-next", setup(b) {
+    plugins: [{ name: "borrow", setup(b) {
+      if (!theirs.size) return;
+      b.onResolve({ filter: /^(\.|@\/)/ }, (a) => {
+        const want = a.path.startsWith("@/") ? path.join(root, a.path.slice(2)) : path.resolve(a.resolveDir, a.path);
+        for (const e of EXT) if (theirs.has(want + e)) return { path: want + e };
+        return undefined;
+      });
+      b.onLoad({ filter: /\.(tsx?|json|css)$/ }, (a) => (theirs.has(a.path) ? { contents: fs.readFileSync(theirs.get(a.path)), loader: path.extname(a.path).slice(1), resolveDir: path.dirname(a.path) } : undefined));
+    } }, { name: "no-next", setup(b) {
       // a picture named in a stylesheet comes from /public when the page asks for it
       b.onResolve({ filter: /^\// }, (a) => (a.kind === "url-token" ? { path: a.path, external: true } : undefined));
       b.onResolve({ filter: /^next\/(dynamic|font\/google|font\/local|navigation|link|image)$/ }, (a) => ({ path: a.path, namespace: "no-next" }));
