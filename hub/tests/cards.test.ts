@@ -6,7 +6,7 @@ import { run } from "../worker/core/areas";
 import type { Actor } from "../worker/core/kit";
 import { attempt } from "../worker/lib/reply";
 import { seal } from "../worker/lib/secret";
-import { harry, world } from "./world";
+import { harry, mikey, world } from "./world";
 
 /** What the platforms show after signing in. Each test says so. */
 const there = vi.hoisted(() => ({ found: [] as unknown[] }));
@@ -17,18 +17,19 @@ const { connect } = (await import("../worker/connect/index" as string)) as { con
 
 const SITE = "https://hub.test", SECRET = "a secret that only exists in this test, long enough";
 const seen = (platform: Platform, name: string, handle: string | null, more: { externalId?: string; stop?: string } = {}) => ({ platform, name, handle, externalId: `${platform}-${name}-${handle}`, can: { post: true }, login: { token: "a login nobody may see" }, ...more });
-function site() {
-  const w = world(), kept = new Map<string, string>(), space = (id: string) => ({ id, handle: "kib", name: "Knowitball", tz: "Europe/London" });
-  const env = { SITE, HUB_SECRET: SECRET, DIRECTORY: { idFromName: () => "d", get: () => ({ enter: async (t: string, id: string) => ({ ok: true, value: t === "s-harry" ? { actor: harry, space: space(id) } : null }), appSealed: async (n: string) => seal(SECRET, `app/${n}`, { key: "x" }) }) }, SPACE: { idFromName: (id: string) => id, get: (id: string) => ({ run: async (who: Actor, name: string, args: unknown) => attempt(() => run(w.db, who, w.out, name as never, args as never).result), keep: async (n: string, v: string) => { kept.set(`${id}/${n}`, v); }, kept: async (n: string) => kept.get(`${id}/${n}`) ?? null, forget: async (n: string) => { kept.delete(`${id}/${n}`); } }) } };
-  const ask = (path: string, o: { cookie?: string; body?: unknown } = {}) => { const url = new URL(SITE + path); return connect(new Request(url, { ...(o.body ? { method: "POST", body: JSON.stringify(o.body) } : {}), headers: o.cookie ? { cookie: o.cookie } : {} }), env, url, { session: "s-harry", ours: true }); };
+function site(who: Actor = harry) {
+  // Two profiles. Harry is in both, everybody else only in the first.
+  const w = world(), two = world(), kept = new Map<string, string>(), space = (id: string) => (id === "sp2" ? { id, handle: "harry", name: "Harry", tz: "Europe/London" } : { id, handle: "kib", name: "Knowitball", tz: "Europe/London" });
+  const env = { SITE, HUB_SECRET: SECRET, DIRECTORY: { idFromName: () => "d", get: () => ({ enter: async (t: string, id: string) => ({ ok: true, value: t === "s-me" && (id === "sp1" || who === harry) ? { actor: who, space: space(id) } : null }), everywhere: async (t: string) => (t !== "s-me" ? null : (who === harry ? ["sp1", "sp2"] : ["sp1"]).map((id) => ({ actor: who, space: space(id) }))), appSealed: async (n: string) => seal(SECRET, `app/${n}`, { key: "x" }) }) }, SPACE: { idFromName: (id: string) => id, get: (id: string) => ({ run: async (as: Actor, name: string, args: unknown) => attempt(() => run((id === "sp2" ? two : w).db, as, w.out, name as never, args as never).result), keep: async (n: string, v: string) => { kept.set(`${id}/${n}`, v); }, kept: async (n: string) => kept.get(`${id}/${n}`) ?? null, forget: async (n: string) => { kept.delete(`${id}/${n}`); } }) } };
+  const ask = (path: string, o: { cookie?: string; body?: unknown } = {}) => { const url = new URL(SITE + path); return connect(new Request(url, { ...(o.body ? { method: "POST", body: JSON.stringify(o.body) } : {}), headers: o.cookie ? { cookie: o.cookie } : {} }), env, url, { session: "s-me", ours: true }); };
   /** The whole way: the button, the platform's page, and back. Gives what the address says then, and the list to pick from if there is one. */
-  const through = async (platform: Platform, found: unknown[], o: { account?: string; group?: string } = {}) => {
-    there.found = found; const app = platform === "instagram" || platform === "facebook_page" ? "meta" : "google", off = await ask(`/connect/${app}?${new URLSearchParams({ space: "sp1", platform, ...o })}`), state = new URL(off.headers.get("location")!).searchParams.get("state")!, cookie = off.headers.get("set-cookie")!.split(";")[0]!;
-    const back = await ask(`/connect/${app}/back?${new URLSearchParams({ code: "x", state })}`, { cookie }), q = new URL(back.headers.get("location")!).searchParams, choose = q.get("choose"), list = choose ? (await (await ask(`/connect/found?space=sp1&id=${choose}`)).json() as { value: { platform: string | null; account: string | null; found: { platform: string; name: string; externalId: string; already: string | null }[] } }).value : null;
-    return { joined: q.get("joined"), choose, list, said: /hub-said=([^;]*)/.exec(back.headers.get("set-cookie") ?? "")?.[1] ? decodeURIComponent(/hub-said=([^;]*)/.exec(back.headers.get("set-cookie")!)![1]!) : null, pick: async (picks: unknown[]) => { const r = await ask("/connect/pick", { body: { space: "sp1", id: choose, picks } }); return { status: r.status, ...((await r.json()) as { value?: { joined: string[] }; message?: string }) }; } };
+  const through = async (platform: Platform, found: unknown[], { in: at = "sp1", ...o }: { account?: string; group?: string; in?: "sp1" | "sp2" } = {}) => {
+    there.found = found; const app = platform === "instagram" || platform === "facebook_page" ? "meta" : "google", off = await ask(`/connect/${app}?${new URLSearchParams({ space: at, platform, ...o })}`), state = new URL(off.headers.get("location")!).searchParams.get("state")!, cookie = off.headers.get("set-cookie")!.split(";")[0]!;
+    const back = await ask(`/connect/${app}/back?${new URLSearchParams({ code: "x", state })}`, { cookie }), q = new URL(back.headers.get("location")!).searchParams, choose = q.get("choose"), list = choose ? (await (await ask(`/connect/found?space=${at}&id=${choose}`)).json() as { value: { platform: string | null; account: string | null; found: { platform: string; name: string; externalId: string; already: string | null; elsewhere: string[] }[] } }).value : null;
+    return { joined: q.get("joined"), choose, list, said: /hub-said=([^;]*)/.exec(back.headers.get("set-cookie") ?? "")?.[1] ? decodeURIComponent(/hub-said=([^;]*)/.exec(back.headers.get("set-cookie")!)![1]!) : null, pick: async (picks: unknown[]) => { const r = await ask("/connect/pick", { body: { space: at, id: choose, picks } }); return { status: r.status, ...((await r.json()) as { value?: { joined: string[] }; message?: string }) }; } };
   };
   const add = (platform: Platform, name: string, handle?: string, more: { byHand?: boolean; url?: string } = {}) => w.as(harry, "account.add", { platform, name, handle: handle ?? null, ...more });
-  return { w, add, through, accounts: () => w.as(harry, "accounts.list", {}).accounts.map((a) => ({ id: a.id, name: a.name, handle: a.handle, state: a.state })) };
+  return { w, two, add, through, accounts: (of = w) => of.as(harry, "accounts.list", {}).accounts.map((a) => ({ id: a.id, name: a.name, handle: a.handle, state: a.state })) };
 }
 
 describe("is this card that account?", () => {
@@ -80,5 +81,26 @@ describe("connecting a card", () => {
   it("an account that was put away comes back with its results when a new card for it is connected", async () => {
     const s = site(), f = seen("youtube", "Know It Ball", "@knowitball"), old = s.add("youtube", "Old card"); await s.through("youtube", [f], { account: old.id }); s.w.as(harry, "account.archive", { id: old.id }); const fresh = s.add("youtube", "New card");
     expect((await s.through("youtube", [f], { account: fresh.id })).joined).toBe(old.id); expect(s.accounts().map((a) => a.name)).toEqual(["Old card"]);
+  });
+});
+
+describe("an account that another profile has already", () => {
+  const f = seen("youtube", "Know It Ball", "@knowitball"), other = seen("youtube", "Harry", "@harry");
+  it("isn't connected here before somebody says that it belongs here too", async () => {
+    const s = site(); expect((await s.through("youtube", [f])).joined).toBeTruthy(); const r = await s.through("youtube", [f], { in: "sp2" }); expect(r.joined).toBe(null); expect(s.accounts(s.two)).toHaveLength(0);
+    expect(r.list!.found).toMatchObject([{ name: "Know It Ball", already: null, elsewhere: ["Knowitball"] }]); expect((await r.pick([f])).value!.joined).toHaveLength(1); expect(s.accounts(s.two)).toMatchObject([{ name: "Know It Ball", state: "ok" }]);
+    // Said once is enough: connecting it again asks nothing, on either side.
+    for (const at of ["sp1", "sp2"] as const) expect((await s.through("youtube", [f], { in: at })).joined).toBeTruthy(); const card = s.accounts(s.two)[0]!; expect((await s.through("youtube", [f], { in: "sp2", account: card.id })).joined).toBe(card.id); expect(s.accounts().length + s.accounts(s.two).length).toBe(2);
+  });
+  it("is asked about on a card too, also when the name fits", async () => {
+    const s = site(); await s.through("youtube", [f]); const card = s.two.as(harry, "account.add", { platform: "youtube", name: "Know It Ball", handle: "@knowitball" }); const r = await s.through("youtube", [f], { in: "sp2", account: card.id }); expect(r.joined).toBe(null); expect(r.list).toMatchObject({ account: card.id, found: [{ elsewhere: ["Knowitball"] }] }); expect(s.accounts(s.two)[0]!.state).toBe("off");
+    expect((await r.pick([{ platform: "youtube", externalId: f.externalId, accountId: card.id }])).value!.joined).toEqual([card.id]);
+  });
+  it("one that no other profile has goes straight on, and one that was put away there doesn't count", async () => {
+    const s = site(), was = await s.through("youtube", [f]); expect((await s.through("youtube", [other], { in: "sp2" })).joined).toBeTruthy(); s.w.as(harry, "account.archive", { id: was.joined! }); expect((await s.through("youtube", [f], { in: "sp2" })).joined).toBeTruthy(); expect(s.accounts(s.two)).toHaveLength(2);
+  });
+  it("somebody who isn't in the other profile is told nothing about it", async () => {
+    const s = site(mikey); s.two.hub("account.joined", { platform: "youtube", how: "own", externalId: f.externalId, name: f.name, personId: harry.personId, sealed: "x" }); expect((await s.through("youtube", [f])).joined).toBeTruthy();
+    const r = await s.through("instagram", [seen("instagram", "clips", "@clips"), seen("facebook_page", "The Page", null)]); expect(r.list!.found.map((x) => x.elsewhere)).toEqual([[], []]);
   });
 });
