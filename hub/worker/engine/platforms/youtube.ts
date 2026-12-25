@@ -65,6 +65,8 @@ const near = (a: number | null | undefined, b: number | null | undefined) => a !
 const processed = (v: Video) => v.status.uploadStatus === "processed" || v.processingDetails?.processingStatus === "succeeded";
 /** Out, as far as the hub is concerned. "Only people with the link" counts when that is what was asked. */
 const isOut = (v: Video, unlisted: boolean) => v.status.privacyStatus === "public" || (unlisted && v.status.privacyStatus === "unlisted");
+/** Private, and dated later than its upload: then it was public once. */
+const wasOut = (s: S, v: Video | null) => !!v && !v.status.publishAt && (timeOf(v.snippet.publishedAt) ?? 0) > (s.made ?? Infinity) + 30 * SEC;
 const studio = (id: string) => `https://studio.youtube.com/video/${encodeURIComponent(id)}/edit`;
 const MISSING = "The video file is missing. Upload it again as a new version.";
 
@@ -186,35 +188,37 @@ async function advance(g: Going): Promise<Next> {
   }
   if (!g.yes) return { wait: now + 20 * SEC };
 
-  const shown = timeOf(v.status.publishAt), clear = async () => { if (s.goes == null) { if (shown != null) await quiet(yt, v); return; } if (!s.off) g.save({ ...s, off: true }); await quiet(yt, v); g.save({ ...(g.step as S), ...NO_TIME }, "preparing"); s = g.step as S; };
-  if (s.off) { await clear(); return { wait: now }; }
+  /** Takes the time off. True: its time came while the hub was at it, so it may have been public for a moment. The job that takes times off finds that out, and tells people. */
+  const shown = timeOf(v.status.publishAt), clear = async (): Promise<boolean> => { if (s.goes == null) { if (shown != null) await quiet(yt, v); return false; } if (!s.off) g.save({ ...s, off: true }); await quiet(yt, v); if (goes != null && goes <= g.e.now) return true; g.save({ ...(g.step as S), ...NO_TIME }, "preparing"); s = g.step as S; return false; };
+  const passed: Next = { wait: now + 5 * SEC, hold: true };
+  if (s.off) return (await clear()) ? passed : { wait: now };
   if (s.goes != null && near(shown, s.goes) && !s.set) { g.save({ ...s, was: undefined, set: now }); s = g.step as S; }
   if (s.goes === at && s.set && !near(shown, at) && now - s.set > 5 * MIN) {
     // YouTube had our time, and now it says something else: a person did that in YouTube Studio, and theirs stands.
     if ((timeOf(v.snippet.publishedAt) ?? 0) >= at - MIN) return finish(g, yt, s, v, w);
     if (shown != null && now < shown + 3 * SLOW) return { wait: shown > now ? Math.min(shown + 3 * SEC, now + HOUR) : now + MIN, state: "ready", note: `Somebody gave it another time in YouTube Studio: ${niceDay(dayOf(shown, g.e.space.tz))} at ${clockOf(shown, g.e.space.tz)}. The hub leaves that as it is.` };
-    if (now < at) { await clear(); throw new Plain("Somebody took the time off in YouTube Studio, so it stays private. Give it a new time here, or put it out there."); }
+    if (now < at) { if (await clear()) return passed; throw new Plain("Somebody took the time off in YouTube Studio, so it stays private. Give it a new time here, or put it out there."); }
     // Its time has gone by, so it may be out, and YouTube only doesn't say so yet.
     if (shown != null) return stop("Somebody gave it another time in YouTube Studio, and YouTube didn't put it out then."); if (now >= at + SURE) return stop("YouTube keeps this video private, and has no time for it any more. Somebody may have taken it off in YouTube Studio.");
     if (now >= at + GRACE) return { wait: now + 30 * SEC, state: "checking", note: "YouTube hasn't put this out yet. The hub keeps looking." };
   }
-  if (g.late) { await clear(); return { wait: now, state: "preparing" }; }
+  if (g.late) return (await clear()) ? passed : { wait: now, state: "preparing" };
   if (s.goes === at && now >= at && now < at + (shown != null || s.set ? GRACE : MIN)) return { wait: now + (now < at + MIN ? 5 : 20) * SEC, state: "checking", note: now > at + 2 * MIN ? "YouTube is slow to put it out. The hub keeps looking." : undefined };
 
   // Another file, or a cover that has to go: YouTube can't change those, so it goes up again. First the time comes off this one.
-  if (s.file !== w.file || (s.cover && !w.cover)) { await clear(); g.leave({ id: s.id }); return { wait: now }; }
+  if (s.file !== w.file || (s.cover && !w.cover)) { if (await clear()) return passed; g.leave({ id: s.id }); return { wait: now }; }
   if (s.words !== w.words) { await setWords(yt, v, w); g.save({ ...s, words: w.words }); return { wait: now }; }
 
   // When YouTube is far too slow, the hub puts it out itself. It isn't made private first, because it may be out by now.
   const mine = s.goes === at && !!s.set, slowly = ran && w.see === "public", timer = !ran && w.see === "public" && !s.own && at - now <= DAY && (mine || at - now >= CLOSE);
-  if (!timer && !slowly && s.goes != null) { await clear(); return { wait: now }; }
+  if (!timer && !slowly && s.goes != null) return (await clear()) ? passed : { wait: now };
   if ((timer && !mine) || (s.ai !== w.ai && !slowly)) {
-    if ((s.asks ?? 0) > 4) { await clear(); g.save({ ...s, own: true, asks: undefined }); return { wait: now }; }
+    if ((s.asks ?? 0) > 4) { if (await clear()) return passed; g.save({ ...s, own: true, asks: undefined }); return { wait: now }; }
     // The old time counts until YouTube says it has the new one.
     if (timer && s.goes !== at) g.save({ ...s, goes: at, was: s.goes == null ? undefined : Math.min(s.goes, s.was ?? s.goes), set: undefined }, "ready");
     let r: Partial<Video["status"]>; try { r = await setStatus(yt, v, { see: "private", ai: w.ai, ...(timer ? { at } : {}) }); }
     // It was public once: then YouTube never takes a time again.
-    catch (x) { if (!timer || !(x instanceof Trouble) || x.reason !== "invalidPublishAt") throw x; s = g.step as S; await clear(); g.save({ ...s, own: true }); return { wait: now }; }
+    catch (x) { if (!timer || !(x instanceof Trouble) || x.reason !== "invalidPublishAt") throw x; s = g.step as S; if (await clear()) return passed; g.save({ ...s, own: true }); return { wait: now }; }
     s = g.step as S; const sure = !timer || near(timeOf(r.publishAt), at); g.save({ ...s, ai: w.ai, ...(!timer ? {} : sure ? { was: undefined, set: g.e.now, asks: undefined } : { asks: (s.asks ?? 0) + 1 }) }); return { wait: sure ? now : now + 15 * SEC };
   }
 
@@ -308,11 +312,13 @@ export const youtube: Adapter = {
     const yt = new Google(e, a, login as unknown as Login), s = step as S, { goes: _g, was: _w, set: _s, off: _o, asked, denies: _d, ...rest } = s; if (!s.id) return { step: rest };
     const v = await look(yt, s.id), out = !!v && isOut(v, !!asked), at = out ? timeOf(v.snippet.publishedAt) : null, goes = goesAt(s) ?? 0, denies = s.denies ?? e.now;
     if (out && at != null && at < since) return { step: rest, live: { ...live(v, at), note: BEFORE } };
+    // The hub has touched nothing yet, so a person made it private again.
+    if (!out && !s.off && wasOut(s, v)) return { step: { ...rest, own: true } };
     // Its time came while there still was a yes. Then it may be out, as it should be, and YouTube only doesn't say so yet. With that time still on it, it isn't.
-    if (!out && goes <= e.now && goes <= since && !v?.status.publishAt && e.now - Math.max(denies, goes) < SURE) return { step: { ...s, denies }, again: e.now + 20 * SEC };
+    if (!out && !s.off && goes <= e.now && goes <= since && !v?.status.publishAt && e.now - Math.max(denies, goes) < SURE) return { step: { ...s, denies }, again: e.now + 20 * SEC };
     if (!s.off) save({ ...s, off: true });
-    // Also when the look says there is no time on it: that can be a minute old.
-    if (v) { await quiet(yt, v); return out ? { step: { ...rest, own: true }, hidden: true } : { step: rest }; }
+    // Also when the look says there is no time on it: that can be a minute old. And its time may have come between the look and this.
+    if (v) { await quiet(yt, v); return out || (goes <= e.now && wasOut(s, await look(yt, s.id))) ? { step: { ...rest, own: true }, hidden: true } : { step: rest }; }
     const is = await missing(e, yt, { ...s, off: true }); return is === "private" ? { step: rest } : is === "gone" ? { step: {} } : is;
   },
   async tidy(e, a, login, step, keepLive) {
@@ -323,16 +329,18 @@ export const youtube: Adapter = {
       const r = await yt.raw("PUT", to, { headers: { "content-range": `bytes */${s.up.bytes}` } }); if (r.status >= 500) throw await yt.trouble(r); if (r.ok) id = ((await jsonOf(r)) as { id?: string }).id; if (!id) return;
     }
     // It was asked for a moment ago, or its time there has just come. Then it may be out, and YouTube only doesn't show it yet.
-    const v = await look(yt, id), from = s.asked ?? (s.goes != null && s.goes <= e.now ? s.goes : null), wait = () => { if (from != null && e.now - Math.max(from, s.denies ?? 0) < SURE) throw new Plain("YouTube doesn't say whether it is out.", true); };
+    const v = await look(yt, id), goes = goesAt(s), due = v && timeOf(v.status.publishAt), from = s.asked ?? (goes != null && goes <= e.now ? goes : null), wait = () => { if (from != null && e.now - Math.max(from, s.denies ?? 0) < SURE) throw new Plain("YouTube doesn't say whether it is out.", true); };
     if (!v) {
-      wait(); if (keepLive && !(s.goes != null && s.goes > e.now)) throw new Plain("YouTube doesn't show the video.", true); const is = await missing(e, yt, { ...s, id });
+      wait(); if (keepLive && !(goes != null && goes > e.now)) throw new Plain("YouTube doesn't show the video.", true); const is = await missing(e, yt, { ...s, id });
       if (is === "gone") return; if (is !== "private") return is; if (from != null) return { hidden: true };
       // It is there, and it can't go out any more. What is left is to clear it away.
-      if (s.goes != null) return { step: { ...s, ...NO_TIME, id }, again: e.now + 30 * SEC }; throw new Plain("YouTube doesn't show the video yet.", true);
+      if (goes != null) return { step: { ...s, ...NO_TIME, id }, again: e.now + 30 * SEC }; throw new Plain("YouTube doesn't show the video yet.", true);
     }
     if (isOut(v, !!s.asked)) { if (keepLive) return { live: live(v, timeOf(v.snippet.publishedAt)) }; await quiet(yt, v); return { hidden: true }; }
     // They took it over themselves, and gave it a time in YouTube Studio.
-    if (keepLive && v.status.publishAt && !near(timeOf(v.status.publishAt), s.goes)) return;
-    wait(); const r = await yt.raw("DELETE", `${API}/videos`, { q: { id } }); if (!r.ok && r.status !== 404) throw await yt.trouble(r);
+    if (keepLive && due != null && !near(due, s.goes)) return;
+    // Its time is close, or has just come: that comes off first, or it could go out between two requests, with nobody the wiser.
+    if (goes != null && due != null && due - e.now < CLOSE) { await quiet(yt, v); if (due <= e.now && wasOut(s, await look(yt, id))) return { hidden: true }; } else wait();
+    const r = await yt.raw("DELETE", `${API}/videos`, { q: { id } }); if (!r.ok && r.status !== 404) throw await yt.trouble(r);
   },
 };

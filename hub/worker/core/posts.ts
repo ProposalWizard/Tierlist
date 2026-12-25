@@ -3,13 +3,13 @@
  * exactly one version, one cover, one time, one set of accounts and one set of words. Change any of them and the yes is gone.
  */
 import { spent } from "./usage";
-import { POST_STATE_NAMES, type Platform } from "../../shared/lists";
+import { PLATFORM, POST_STATE_NAMES, type Platform, type Stage } from "../../shared/lists";
 import { stops } from "../../shared/checks";
 import { alike, cantSet, fullOptions, TOO_LATE, usualOf } from "../../shared/post";
 import type * as T from "../../shared/types";
 import { clean, type Words } from "../../shared/words";
 import { midWhen, niceWhen } from "../../shared/time";
-import { idFromLink } from "../../shared/link";
+import { idFromLink, siteOf } from "../../shared/link";
 import { approveVersion } from "./files";
 import { action, HUB, newId, oops, query, z, zClock, zDay, zId, zMaybe, zMoment, zText, zUrl, zWords, type Ctx } from "./kit";
 import { findVideo, label, pushStage, setStage, zKind } from "./videos";
@@ -138,6 +138,11 @@ function notSent(c: Ctx, p: T.Post) {
   if (p.state === "done") throw oops("no", "This has already gone out."); if (p.state === "cancelled") throw oops("no", "This post was cancelled. Make a new one.");
   if (targetsOf(c, p.id).some(busyNow)) throw oops("no", "This is going out right now, so it can't be changed.");
 }
+/** Nothing of it went out after all: a video that was "Posted" goes back to where it stood before that. */
+function unpost(c: Ctx, videoId: string) {
+  const v = c.t.videos.get(videoId); if (!v || v.stage !== "posted" || c.count("SELECT count(*) n FROM published WHERE videoId=?", v.id) || c.count("SELECT count(*) n FROM posts WHERE videoId=? AND state IN ('sending','done','part')", v.id)) return;
+  const was = c.t.events.where("videoId=? AND +kind='stage' ORDER BY id DESC LIMIT 1", v.id)[0]?.data as { from?: Stage; to?: Stage } | null | undefined; setStage(c, v, was?.to === "posted" && was.from ? was.from : v.latestVersionId ? "review" : "making", true); unplan(c, v.id);
+}
 /** With no post left, a video that was "Scheduled" goes back to Review. */
 function unplan(c: Ctx, videoId: string) { const v = c.t.videos.get(videoId)!; if (v.stage === "scheduled" && !c.count("SELECT count(*) n FROM posts WHERE videoId=? AND state IN ('approved','sending','done','part')", v.id)) setStage(c, v, "review", true); }
 
@@ -183,14 +188,17 @@ export function targetDone(c: Ctx, t: T.Target, o: { externalId: string | null; 
 const SAME = 36 * 3_600_000;
 function becomeOne(c: Ctx, real: T.Published, logged: T.Published): T.Published {
   c.t.published.remove(logged.id); c.db.run("DELETE FROM snaps WHERE publishedId=?", logged.id); if (logged.targetId) c.t.targets.patch(logged.targetId, { link: real.link, externalId: real.externalId }); c.touch("results", "posts");
-  return c.t.published.patch(real.id, { videoId: real.videoId ?? logged.videoId, targetId: real.targetId ?? logged.targetId, versionId: real.versionId ?? logged.versionId, source: "hand", by: logged.by });
+  return c.t.published.patch(real.id, { videoId: real.videoId ?? logged.videoId, targetId: real.targetId ?? logged.targetId, versionId: real.versionId ?? logged.versionId, source: logged.targetId && !real.targetId ? logged.source : real.source, by: logged.by });
 }
 /** A post that was found: the same video, on the same account, within a day and a half of one that was logged by hand without a link. */
 export function sameAsLogged(c: Ctx, row: T.Published): T.Published {
   const h = row.videoId && row.externalId ? c.t.published.first("accountId=? AND videoId=? AND id<>? AND source='hand' AND externalId IS NULL AND link IS NULL AND goneAt IS NULL AND abs(at-?)<? ORDER BY abs(at-?)", row.accountId, row.videoId, row.id, row.at, SAME, row.at) : null; return h ? becomeOne(c, row, h) : row;
 }
+/** A TikTok link on a YouTube account is a mistake, and its numbers would never be found. */
+export function rightSite(a: Pick<T.Account, "platform" | "name">, link: string) { const s = siteOf(link); if (s !== "web" && s !== a.platform && a.platform !== "practice" && a.platform !== "other" && !(s === "facebook_page" && a.platform === "facebook_profile")) throw oops("bad", `That is a link to ${s === "facebook_page" ? "Facebook" : PLATFORM[s].name}, and ${a.name} is on ${PLATFORM[a.platform].name}.`); }
 /** The link of a post that was logged without one, so its numbers can be read from now on. */
 export function giveLink(c: Ctx, p: T.Published, link: string): T.Published {
+  rightSite(c.t.accounts.get(p.accountId)!, link);
   const ext = idFromLink(link), was = c.t.published.first("accountId=? AND id<>? AND (link=? OR externalId=?)", p.accountId, p.id, link, ext ?? "-");
   if (was) { if ((was.videoId && was.videoId !== p.videoId) || Math.abs(was.at - p.at) >= SAME) throw oops("clash", `That link belongs to another post: "${was.title}", ${midWhen(was.at, c.tz, c.now)}.`); return becomeOne(c, c.t.published.patch(was.id, { link: was.link ?? link, externalId: was.externalId ?? ext }), p); }
   if (p.targetId) c.t.targets.patch(p.targetId, { link, ...(ext ? { externalId: ext } : {}) }); c.touch("posts", "results"); return c.t.published.patch(p.id, { link, ...(ext ? { externalId: ext } : {}) });
@@ -365,14 +373,20 @@ export const postRules = {
     keepYes(c, t.postId, () => c.t.targets.patch(t.id, { state: "cancelled", changedAt: c.now })); c.dropJob("post.step", t.id); clearAway(c, t); settle(c, t.postId); c.touch("posts", "videos"); return view(c, t.postId);
   }),
   /** A post somebody made without the hub, so "nothing posted today" stays true and the numbers have somewhere to go. */
-  "post.log": action(z.object({ accountId: zId, link: zUrl.optional(), title: zText(300).optional(), kind: zKind.optional(), at: zMoment.optional(), videoId: zId.optional() }).strict(), {}, (c, a) => {
+  "post.log": action(z.object({ accountId: zId, link: zUrl.optional(), title: zText(300).optional(), kind: zKind.optional(), at: zMoment.optional(), videoId: zId.optional(), /** It really went up there a second time. */ again: z.boolean().optional() }).strict(), {}, (c, a) => {
     const acc = c.t.accounts.get(a.accountId); if (!acc) throw oops("gone", "That account is gone."); const v = a.videoId ? findVideo(c, a.videoId) : null;
-    if (!v && !a.title) throw oops("bad", "Say which video it was, or give it a title.");
+    if (!v && !a.title) throw oops("bad", "Say which video it was, or give it a title."); if (a.link) rightSite(acc, a.link);
     const ext = a.link ? idFromLink(a.link) : null; if (a.at && a.at > c.now + 60_000) throw oops("bad", "That time hasn't happened yet.");
     // The hub may have found it on the account already. Then all it needs is the video.
     const was = ext ? c.t.published.first("accountId=? AND externalId=?", acc.id, ext) : a.link ? c.t.published.first("accountId=? AND link=?", acc.id, a.link) : null;
     if (was && (!v || (was.videoId && was.videoId !== v.id))) throw oops("clash", `That post is already in the hub, as "${was.title}".`);
     if (was && v) { if (!was.videoId) { c.t.published.patch(was.id, { videoId: v.id }); wentWithout(c, v.id, acc.id); pushStage(c, v, "posted"); c.touch("results", "posts", "videos"); } return c.t.published.get(was.id)!; }
+    // One video on one account is one post, until somebody says it really went up a second time. Without a video, the same title within a day and a half is the same post.
+    if (!a.again) {
+      const at = a.at ?? c.now, up = v ? c.t.published.where("videoId=? AND accountId=? AND goneAt IS NULL ORDER BY at DESC", v.id, acc.id) : c.t.published.where("accountId=? AND at>? AND at<? AND videoId IS NULL AND goneAt IS NULL ORDER BY at DESC", acc.id, at - SAME, at + SAME).filter((p) => p.title.trim().toLowerCase() === a.title!.trim().toLowerCase());
+      const bare = a.link ? up.find((p) => !p.link && !p.externalId && Math.abs(p.at - at) < SAME) : undefined; if (bare) return giveLink(c, bare, a.link!);
+      if (up[0]) throw oops("clash", `${v ? label(v) : `"${up[0].title}"`} is on ${acc.name} already, since ${midWhen(up[0].at, c.tz, c.now)}. Write it down again only if it went up there a second time.`);
+    }
     const row = c.t.published.insert({ id: newId("p"), accountId: acc.id, videoId: v?.id ?? null, versionId: v?.approvedVersionId ?? null, targetId: null, source: "hand", externalId: ext, link: a.link ?? null, kind: a.kind ?? v?.kind ?? "short", title: a.title ?? v!.title, caption: null, thumb: null, seconds: null, at: a.at ?? c.now, ...NO_NUMBERS, ...NO_AGES, numbersAt: null, hitAt: null, goneAt: null, by: c.who.personId });
     wentWithout(c, v?.id, acc.id); if (v) pushStage(c, v, "posted"); c.event("hand_done", { videoId: v?.id, accountId: acc.id, text: `${row.title} on ${acc.name}`, data: { link: row.link } }); c.touch("results", "posts", "videos"); return row;
   }),
@@ -382,11 +396,20 @@ export const postRules = {
   "published.numbers": action(z.object({ id: zId, views: zCount, likes: zCount, comments: zCount, shares: zCount, saves: zCount, reach: zCount, follows: zCount, at: zMoment.optional() }).strict(), {}, (c, a) => { const { id, at, ...n } = a, r = typedNumbers(c, id, n, at); c.touch("results"); return r; }),
   /** Joins a post the hub found on an account to the video it is. */
   "published.match": action(z.object({ id: zId, videoId: zId.nullable(), kind: zKind.optional(), /** The same video on other accounts. */ also: z.array(zId).max(60).optional(), /** It has no video here, and nobody needs to ask again. */ alone: z.boolean().optional() }).strict(), {}, (c, a) => {
-    if (!c.t.published.get(a.id)) throw oops("gone", "That post is gone."); const v = a.videoId ? findVideo(c, a.videoId) : null;
+    if (!c.t.published.get(a.id)) throw oops("gone", "That post is gone."); const v = a.videoId ? findVideo(c, a.videoId) : null, before = new Set<string>(); for (const id of [a.id, ...(a.also ?? [])]) { const x = c.t.published.get(id)?.videoId; if (x && x !== v?.id) before.add(x); }
     for (const id of [a.id, ...(a.also ?? [])]) { c.db.run("UPDATE published SET videoId=?, alone=? WHERE id=?", v?.id ?? null, !v && a.alone ? 1 : null, id); if (a.kind) c.t.published.patch(id, { kind: a.kind }); wentWithout(c, v?.id, c.t.published.get(id)?.accountId ?? ""); if (v) { const r = c.t.published.get(id); if (r) sameAsLogged(c, r); } }
-    if (v) pushStage(c, v, "posted"); c.touch("results", "videos"); return c.t.published.get(a.id)!;
+    if (v) pushStage(c, v, "posted"); for (const id of before) unpost(c, id); c.touch("results", "videos"); return c.t.published.get(a.id)!;
   }),
-  "published.remove": action(z.object({ id: zId }).strict(), { site: true }, (c, a) => { const r = c.t.published.get(a.id); if (!r) throw oops("gone", "That is already gone."); if (r.source !== "hand" || r.targetId) throw oops("no", "Only posts typed in by hand can be taken out."); c.t.published.remove(a.id); c.db.run("DELETE FROM snaps WHERE publishedId=?", a.id); c.touch("results"); return { ok: true }; }),
+  /**
+   * Takes out a record somebody typed in by mistake. What a platform showed us itself, and what belongs to a post made here, stays: that really went out. The history keeps what
+   * the record said, so it can be typed in again.
+   */
+  "published.remove": action(z.object({ id: zId }).strict(), {}, (c, a) => {
+    const r = c.t.published.get(a.id); if (!r) throw oops("gone", "That is already gone."); const acc = c.t.accounts.get(r.accountId)!; if (r.targetId || r.source === "hub") throw oops("no", "That one belongs to a post made in the hub, so it can't be taken out.");
+    if (r.source !== "hand") throw oops("no", `The hub saw that post on ${acc.name} itself, so it can't be taken out.${r.videoId ? " If it belongs to another video, tie it to that one." : ""}`);
+    c.t.published.remove(r.id); for (const t of ["snaps", "details", "comments"]) c.db.run(`DELETE FROM ${t} WHERE publishedId=?`, r.id); if (r.videoId) unpost(c, r.videoId);
+    c.event("hand_undone", { videoId: r.videoId, accountId: acc.id, text: `${r.title} on ${acc.name}`, data: { link: r.link, at: r.at, views: r.views } }); c.touch("results", "posts", "videos"); return { ok: true };
+  }),
 
   "posts.list": query(["posts", "accounts", "videos"], z.object({ from: zMoment.optional(), to: zMoment.optional(), states: z.array(z.enum(Object.keys(POST_STATE_NAMES) as [T.Post["state"], ...T.Post["state"][]])).optional(), videoId: zId.optional(), limit: z.number().int().min(1).max(500).optional() }).strict(), (c, a) => {
     const w: string[] = [], v: (string | number)[] = []; const st = a.states ?? ["draft", "approved", "sending", "done", "part", "failed"];
