@@ -138,6 +138,7 @@ fixed corner camera would waste both.
   the rest sit still.
 - The ground: a big club gets stands on all sides. A non-league club gets a rail, a low stand and a few dozen people.
 - The light: day, golden evening or floodlights, the same as your match.
+- The lens: a long TV lens. He is sharp and the fans behind him go a little soft, so your eye goes straight to him.
 - The score and minute: the goal scoreboard we already have stays up over the cut. Then a small TV score takes over.
 
 **Sound on the beat.** The knees hit: grass swish. The feet land: a thud. Then the roar. The crowd sounds are ones we

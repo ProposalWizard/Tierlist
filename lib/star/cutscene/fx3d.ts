@@ -61,21 +61,22 @@ export function createFx(T: any, root: any, tier: Quality3d, seed: number) {
   // turf (goal celebrations): blades and crumbs of earth thrown from a knee or a boot, wet spray, and the two marks
   // a slide leaves; made the first time a scene asks for it
   const makeTurf = () => {
-    const N = low ? 90 : 260, SPRAY = low ? 6 : 14;
+    // every burst throws its own share, whatever else goes on: what already lies on the grass stays as it is
+    const PER = low ? 90 : 240, N = PER * 2, SPRAY = low ? 6 : 14;
     const g = new T.BufferGeometry(); // one bent blade, 1 unit long
     g.setAttribute("position", new T.Float32BufferAttribute([-0.09, 0, 0, 0.09, 0, 0, 0.07, 0.55, 0.06, -0.07, 0.55, 0.06, 0, 1, 0.2], 3));
     g.setIndex([0, 1, 2, 0, 2, 3, 3, 2, 4]); g.computeVertexNormals();
     // (a little light of their own: a blade turned from the floodlights went black and read as dirt)
     const mat = new T.MeshLambertMaterial({ side: T.DoubleSide, emissive: "#2c4a1c", emissiveIntensity: 0.9 });
     const blades = new T.InstancedMesh(g, mat, N); blades.frustumCulled = false; blades.castShadow = false; blades.userData.cameraPass = true;
-    const col = new T.Color();
-    const s = Array.from({ length: N }, (_, i) => {
+    const s = Array.from({ length: PER }, (_, i) => {
       const earth = R.next() < 0.2;
-      col.set(earth ? "#5d4128" : ["#5ba23b", "#7cc04e", "#48882f", "#98cf66"][i % 4]).offsetHSL(0, 0, (R.next() - 0.5) * 0.08);
-      blades.setColorAt(i, col);
-      return { u: R.next(), side: i % 2 ? 1 : -1, x: R.next() * 2 - 1, f: R.next(), up: R.next(), out: R.next(), spin: [R.next() * 26 - 13, R.next() * 26 - 13, R.next() * 6.28], len: earth ? 0.013 + 0.018 * R.next() : 0.036 + 0.055 * R.next(), w: earth ? 6 : 1.15 };
+      const col = new T.Color(earth ? "#5d4128" : ["#5ba23b", "#7cc04e", "#48882f", "#98cf66"][i % 4]).offsetHSL(0, 0, (R.next() - 0.5) * 0.08);
+      return { col, u: R.next(), side: i % 2 ? 1 : -1, x: R.next() * 2 - 1, f: R.next(), up: R.next(), out: R.next(), spin: [R.next() * 26 - 13, R.next() * 26 - 13, R.next() * 6.28], len: earth ? 0.013 + 0.018 * R.next() : 0.036 + 0.055 * R.next(), w: earth ? 6 : 1.15 };
     });
-    const mist = Array.from({ length: SPRAY * 2 }, () => { const x = new T.Sprite(new T.SpriteMaterial({ map: glow, depthWrite: false, transparent: true, color: "#e4eee2", fog: true })); x.visible = false; root.add(x); disp.push(x.material); return x; });
+    for (let i = 0; i < N; i++) blades.setColorAt(i, s[i % PER].col);
+    const who = Array.from({ length: N }, (_, i) => i % PER);
+    const mist = Array.from({ length: SPRAY * 2 }, () => { const x = new T.Sprite(new T.SpriteMaterial({ map: glow, depthWrite: false, transparent: true, color: "#d3dec9", fog: true })); x.visible = false; root.add(x); disp.push(x.material); return x; });
     // the marks: a soft-edged strip under each knee, drawn as far as he has slid
     const c = document.createElement("canvas"); c.width = 32; c.height = 128;
     const cx = c.getContext("2d")!, im = cx.createImageData(32, 128);
@@ -84,10 +85,10 @@ export function createFx(T: any, root: any, tier: Quality3d, seed: number) {
     const mt = new T.CanvasTexture(c); mt.wrapT = T.RepeatWrapping;
     const mm = new T.MeshLambertMaterial({ map: mt, color: "#33451f", transparent: true, opacity: 0.62, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 });
     root.add(blades); disp.push(g, mat, mt, mm, { dispose: () => blades.dispose() });
-    return { N, SPRAY, blades, s, mist, mm, marks: new Map<string, any>() };
+    return { N, PER, SPRAY, blades, s, who, mist, mm, marks: new Map<string, any>() };
   };
   let turf: ReturnType<typeof makeTurf> | null = null;
-  const drawTurf = (list: FxActive[]) => {
+  const drawTurf = (list: FxActive[], camera: any) => {
     if (!list.length) { if (turf) { turf.blades.visible = false; for (const x of turf.mist) x.visible = false; for (const m of Array.from(turf.marks.values())) m.visible = false; } return; }
     turf ??= makeTurf();
     const U = turf;
@@ -97,43 +98,49 @@ export function createFx(T: any, root: any, tier: Quality3d, seed: number) {
     let i0 = 0, m0 = 0;
     list.forEach((a, li) => {
       const at = a.at!, dur = a.dur ?? 0.1, half = (a.width ?? 0.26) / 2;
-      const n = Math.min(U.N - i0, Math.floor((U.N / list.length) * Math.min(1, a.amount)));
+      const n = Math.min(U.N - i0, Math.floor(U.PER * Math.min(1, a.amount)));
       const P0 = at(0).p, P1 = at(dur).p, travels = Math.hypot(P1[0] - P0[0], P1[2] - P0[2]) > 0.8;
+      const own = Math.abs(Math.round(P0[0] * 977 + P0[2] * 613));   // its own handful out of the bag
       for (let j = 0; j < n; j++) {
-        const i = i0 + j, s = U.s[i];
+        const i = i0 + j, r = (j + own) % U.PER, s = U.s[r];
+        if (U.who[i] !== r) { U.who[i] = r; U.blades.setColorAt(i, s.col); U.blades.instanceColor.needsUpdate = true; }
         // a third in the first touch, the rest along the slide, thinning as he slows
         const te = !travels || s.f < 0.34 ? s.u * 0.07 : dur * (1 - Math.sqrt(1 - s.u * 0.92));
         const age = a.local - te;
         if (age < 0) { m4.makeScale(0, 0, 0); U.blades.setMatrixAt(i, m4); continue; }
         const A = at(te), B = at(te + 0.02);
         const vx = (B.p[0] - A.p[0]) / 0.02, vz = (B.p[2] - A.p[2]) / 0.02, c = Math.cos(A.yaw), sn = Math.sin(A.yaw);
-        const hard = te < 0.08 ? 1 : 0.62, sideV = s.side * (0.25 + 1.5 * s.out) * hard, fwd = 0.35 + 0.55 * s.out;
+        const hard = te < 0.08 ? 1 : 0.62, sideV = s.side * (0.25 + 1.5 * s.out) * hard;
+        const fwd = (te < 0.08 ? 0.62 : 0.35) + 0.6 * s.out;   // (the first touch throws some ahead of him: seen from the front on the beat)
         const up = (0.7 + 2.4 * s.up * s.up) * hard * (0.8 + 0.4 * a.amount);
         const x0 = A.p[0] + s.side * half * c + s.x * 0.05 * c, z0 = A.p[2] - s.side * half * sn - s.x * 0.05 * sn;
         const ux = vx * fwd + sideV * c, uz = vz * fwd - sideV * sn;
         // up, over and down to the grass (a light blade loses its speed to the air)
         const drag = s.w > 2 ? 0.8 : 2.2, k = (1 - Math.exp(-drag * age)) / drag;
         let y = 0.03 + up * k - 4.9 * age * age * (s.w > 2 ? 1 : 0.62);
-        let tt = age, kk = k;
-        if (y < 0.012) { // landed: stay where it fell
-          tt = 2 * up / (9.8 * (s.w > 2 ? 1 : 0.62)); tt = Math.min(tt, age); kk = (1 - Math.exp(-drag * tt)) / drag; y = 0.012;
+        let tt = age, kk = k, lie = 0;
+        if (y < 0.012) { // landed: it stays where it fell, and lies down
+          tt = 2 * up / (9.8 * (s.w > 2 ? 1 : 0.62)); tt = Math.min(tt, age); kk = (1 - Math.exp(-drag * tt)) / drag; y = 0.012; lie = Math.min(1, (age - tt) / 0.09);
         }
         p.set(x0 + ux * kk, y, z0 + uz * kk);
         e.set(s.spin[0] * tt + s.spin[2], s.spin[1] * tt, s.spin[2]); q.setFromEuler(e);
+        if (lie > 0) { e.set(1.42, s.spin[2] * 5, 0, "YXZ"); q2.setFromEuler(e); e.order = "XYZ"; q.slerp(q2, lie * (2 - lie)); }
         sc.set(s.len * s.w, s.len, s.len * (s.w > 2 ? 4 : 1)); m4.compose(p, q, sc); U.blades.setMatrixAt(i, m4);
       }
       sc.setScalar(1);
-      // wet spray, thrown low to both sides while he is quick
-      for (let j = 0; j < U.SPRAY && m0 < U.mist.length; j++, m0++) {
-        const s = U.s[(j * 7) % U.N], life = 0.42, per = travels ? dur * 0.75 : 0.08;
-        const te = (j / U.SPRAY) * per, age = a.local - te;
+      // wet spray, thrown low to both sides: a splash at the first touch, then a thinner trail while he is quick
+      for (let j = 0; j < U.SPRAY && m0 < U.mist.length; j++) {
+        const s = U.s[(j * 7 + own) % U.PER], life = 0.42, per = travels ? dur * 0.75 : 0.08;
+        const first = !travels || j < U.SPRAY / 2, te = !travels ? (j / U.SPRAY) * per : first ? (j / U.SPRAY) * 0.12 : ((2 * j) / U.SPRAY - 1) * per + 0.08, age = a.local - te;
         if (age < 0 || age > life) continue;
         const A = at(te), B = at(te + 0.02), c = Math.cos(A.yaw), sn = Math.sin(A.yaw), k = age / life;
         const vx = (B.p[0] - A.p[0]) / 0.02, vz = (B.p[2] - A.p[2]) / 0.02, sideV = s.side * (0.6 + 1.1 * s.out);
-        const x = U.mist[m0]; x.visible = true;
-        x.position.set(A.p[0] + s.side * half * c + (vx * 0.55 + sideV * c) * age, 0.05 + 0.5 * k * (0.5 + s.up), A.p[2] - s.side * half * sn + (vz * 0.55 - sideV * sn) * age);
-        const w = 0.16 + 0.55 * k; x.scale.set(w, w * 0.8, 1);
-        x.material.opacity = 0.42 * a.amount * (1 - k) * (1 - 0.6 * te / Math.max(per, 0.01));
+        const x = U.mist[m0++]; x.visible = true;
+        x.position.set(A.p[0] + s.side * half * c + (vx * 0.55 + sideV * c) * age, 0.05 + 0.4 * k * (0.5 + s.up), A.p[2] - s.side * half * sn + (vz * 0.55 - sideV * sn) * age);
+        // (a hand's width behind what threw it, or it lies over the boot; and it grows out of nothing, or it starts as a ball)
+        p.copy(x.position).sub(camera.position); p.y = 0; x.position.addScaledVector(p.normalize(), 0.14);
+        const w = 0.24 + 0.55 * k; x.scale.set(w, w * (0.5 + 0.3 * k), 1);
+        x.material.opacity = (travels ? (first ? 0.42 : 0.5) : 0.34) * a.amount * Math.min(1, k / 0.2) * (1 - k) * (1 - 0.6 * te / Math.max(per, 0.01));
       }
       // the two marks on the grass, as far as he has gone
       if (travels) {
@@ -161,11 +168,11 @@ export function createFx(T: any, root: any, tier: Quality3d, seed: number) {
       }
       i0 += n;
     });
-    for (let i = i0; i < U.N; i++) { m4.makeScale(0, 0, 0); U.blades.setMatrixAt(i, m4); }
+    U.blades.count = i0;
     U.blades.instanceMatrix.needsUpdate = true;
   };
 
-  const m4 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), sc = new T.Vector3(1, 1, 1), p = new T.Vector3();
+  const m4 = new T.Matrix4(), q = new T.Quaternion(), q2 = new T.Quaternion(), e = new T.Euler(), sc = new T.Vector3(1, 1, 1), p = new T.Vector3();
 
   return {
     /** Draw these effects at t. Returns how much the flashes light the scene (0..1). */
@@ -175,7 +182,7 @@ export function createFx(T: any, root: any, tier: Quality3d, seed: number) {
       for (const s of fwSprites) s.visible = false;
       for (const s of smokes) s.visible = false;
       let flash = 0;
-      drawTurf(list.filter((a) => a.fx === "turf" && a.at));
+      drawTurf(list.filter((a) => a.fx === "turf" && a.at), camera);
       for (const a of list) {
         const [ax, ay, az] = a.around;
         if (a.fx === "confetti" || a.fx === "ticker-tape" || a.fx === "streamers") {

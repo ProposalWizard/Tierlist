@@ -6,7 +6,7 @@ export const ASSET_VERSIONS: Record<string, string> = {
   "/star/aerials/pro-camera-3.webp": "9e3121f3",
   "/star/anims3d/casino-ual.glb": "5faaf121",
   "/star/anims3d/casino.glb": "957beea3",
-  "/star/anims3d/celeb-big-landing.glb": "18a00db2",
+  "/star/anims3d/celeb-big-landing.glb": "a94da453",
   "/star/anims3d/celeb-long-slide.glb": "4e941679",
   "/star/anims3d/football-ual.glb": "d2d389b1",
   "/star/anims3d/football.glb": "94e3640e",

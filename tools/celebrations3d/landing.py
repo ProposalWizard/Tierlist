@@ -28,14 +28,15 @@ UP = np.array([0, 1.0, 0])
 
 
 def leaper(body, caps, n, spot, face, land, side=1, air=AIR, run=("127_08", 0.35, 1.155, (0.48, 0.7)), v=5.0,
-           wide=0.45, top=1.0, sink=1.0, late=0.0, curve=0.0, seed=0, roar=(0.30, 1.35), after=None):
+           wide=0.45, top=1.0, sink=1.0, late=0.0, curve=0.0, seed=0, roar=(0.30, 1.35), skew=0.0):
     """A man who runs in, brakes, leaps, turns half round (side 1: to his left) and lands wide with his arms thrown
-    out. -> his whole take. top: how high his hands go; late: his arms' delay; roar: from, to (after the landing)."""
+    out. -> his whole take. top: how high his hands go; late: his arms' delay; roar: from, to (after the landing);
+    skew: degrees his run comes in off the line he ends up looking along (he turns that much more or less)."""
     t = np.arange(n) / FPS
     end = n / FPS
     L, O = land, land - air
     P = O - 0.21                                        # the last boot down
-    way = (face + 180.0) * RAD                          # he runs away from where he will look
+    way = (face + 180.0 + skew) * RAD                   # he runs away from where he will look
     r2 = np.array([np.sin(way), np.cos(way)])           # and keeps travelling that way through the air
     r3 = np.array([r2[0], 0, r2[1]])
     free, push = ("R", "L") if side > 0 else ("L", "R")
@@ -84,7 +85,8 @@ def leaper(body, caps, n, spot, face, land, side=1, air=AIR, run=("127_08", 0.35
     y = np.where(t < O, drive, np.where(t < L, fly, drop))
 
     # ── the turn: the shoulders wind up against it, the hips start with the push, most of it is made in the air ──
-    yaw = way + side * RAD * keys([(P + .02, 0), (O - .07, 7), (O, 21), (O + air * .5, 106), (L, 168), (L + .09, 180), (L + .2, 182), (L + .5, 180), (end, 180)], t)
+    half = (180.0 - side * skew) / 180.0
+    yaw = way + side * RAD * half * keys([(P + .02, 0), (O - .07, 7), (O, 21), (O + air * .5, 106), (L, 168), (L + .09, 180), (L + .2, 182), (L + .5, 180), (end, 180)], t)
     twist = side * keys([(P - .10, 4), (P + .07, -16), (O, 16), (O + .16, 28), (O + .36, 18), (L, 5), (L + .1, -4), (L + .3, 0), (end, 0)], t)
     pelvis = keys([(P - .12, 8), (P + .03, -9), (O - .06, -5), (O + .1, -3), (L - .1, 2), (L, 4), (L + .1, 11), (L + .24, 3), (L + .42, -6), (L + .9, -7), (end, -5)], t)
     back = keys([(P - .12, 9), (P + .06, 15), (O - .05, 1), (O + .1, -9), (O + .26, -14), (L - .12, -5), (L, 3), (L + .1, 10), (L + .2, 3), (L + .40, -15), (L + .85, -15), (end, -11)], t)
@@ -223,9 +225,10 @@ NEXT2 = SPOT - LEFT * .60 + FWD * .03
 
 
 def mate1(body, caps, n):
-    """Comes flying in past the camera and lands the same thing beside him, turning the other way."""
+    """Comes flying in past the camera and lands the same thing beside him, turning the other way. His run is well off
+    to the side: nothing of him is in the picture until he is in the air (the scorer has his moment alone)."""
     return leaper(body, caps, n, SPOT1, FACE - 5, SECOND, side=-1, run=("127_07", 0.3, 1.2, (0.48, 0.75)), v=4.7, wide=.43,
-                  top=.86, sink=1.12, late=.03, curve=14, seed=8, roar=(.16, .5))
+                  top=.86, sink=1.12, late=.03, curve=8, seed=8, roar=(.16, .5), skew=18)
 
 
 def mate2(body, caps, n):
