@@ -104,7 +104,7 @@ function Ours({ s }: { s: SwipeView }) {
   return (
     <div className={css.mine}>
       <Field label="Our note"><TextBox {...note} maxLength={2000} rows={2} placeholder="What do you like about it?" /></Field>
-      <Field label="Tags"><Tags value={s.tags ?? []} known={choicesIn(all, (x) => x.tags ?? [])} onValue={(tags) => void put({ tags })} /></Field>
+      <Tags value={s.tags ?? []} known={choicesIn(all, (x) => x.tags ?? [])} onValue={(tags) => void put({ tags })} />
       <div className={css.two}><Field label="Format"><KindPick value={s.kind} empty="Not set" onValue={(kind) => void put({ kind })} /></Field><Field label="Hook"><ChoicePick list="hook" value={s.hook} empty="Not set" onValue={(hook) => void put({ hook })} /></Field></div>
       <Field label="Name"><Input {...name} maxLength={300} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} /></Field>
       {used}

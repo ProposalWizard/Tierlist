@@ -1,6 +1,6 @@
 /** Small pieces the swipe file, its windows and the save window share. */
 import { FileVideo, X } from "lucide-react";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { mostlyTall } from "./find";
 import { nameFor, SITE_NAMES } from "../../../../shared/link";
 import type { Kind } from "../../../../shared/lists";
@@ -32,18 +32,23 @@ export function From({ of: s, maker, size = 16 }: { of: Pick<SwipeView, "url" | 
   return <><span className={css.mark} aria-hidden={!maker || undefined}>{file ? <FileVideo size={size} role="img" aria-label={where} /> : <PlatformMark platform={s.platform} size={size} />}</span><span className="cut">{maker ?? where}</span></>;
 }
 
-/** Words that sort things: type one and press Enter or a comma. A tag we already have keeps its own spelling. */
-export function Tags({ value, onValue, known, id }: { value: string[]; onValue: (v: string[]) => void; /** Tags used before, offered as you type. */ known: string[]; id?: string }) {
-  const [t, setT] = useState(""), list = useId(), same = (a: string) => (b: string) => a.toLowerCase() === b.toLowerCase(), at = (v: string) => known.find(same(v));
+/** A name above a row of buttons. The kit's Field is one big label, and pressing a label presses the first button inside it. */
+export const Named = ({ label, children }: { label: string; children: ReactNode }) => <div className={css.named}><span aria-hidden>{label}</span>{children}</div>;
+/**
+ * Words that sort things: type one and press Enter or a comma. A tag we already have keeps its own spelling.
+ * It has its own label. Inside a Field, pressing the word "Tags" would take the first tag off.
+ */
+export function Tags({ value, onValue, known }: { value: string[]; onValue: (v: string[]) => void; /** Tags used before, offered as you type. */ known: string[] }) {
+  const [t, setT] = useState(""), list = useId(), id = useId(), box = useRef<HTMLInputElement>(null), same = (a: string) => (b: string) => a.toLowerCase() === b.toLowerCase(), at = (v: string) => known.find(same(v));
   const add = (s: string) => { const more = tidyTags(s.split(",").map((x) => x.trim().slice(0, 40))).map((x) => at(x) ?? x); setT(""); if (more.some((x) => !value.some(same(x)))) onValue(tidyTags([...value, ...more]).slice(0, 20)); };
   return (
-    <div className={css.tags}>
+    <div className={css.named}><label htmlFor={id}>Tags</label><div className={css.tags} onClick={(e) => { if (!(e.target as Element).closest("button,input")) box.current?.focus(); }}>
       {value.map((v) => <span key={v}><span className="cut">{v}</span><button type="button" aria-label={`Take off ${v}`} title={`Take off ${v}`} onClick={() => onValue(value.filter((x) => x !== v))}><X aria-hidden /></button></span>)}
-      <input id={id} value={t} list={list} maxLength={200} autoComplete="off" enterKeyHint="done" placeholder={value.length ? undefined : "Funny, Quiz"} onBlur={() => t.trim() && add(t)}
+      <input ref={box} id={id} value={t} list={list} maxLength={200} autoComplete="off" enterKeyHint="done" placeholder={value.length ? undefined : "Funny, Quiz"} onBlur={() => t.trim() && add(t)}
         onChange={(e) => { const v = e.target.value, how = (e.nativeEvent as InputEvent).inputType; /* Picked from the list, not typed. */ if (v.includes(",") || (at(v) && how !== "insertText" && how !== "insertCompositionText" && !how?.startsWith("delete"))) add(v); else setT(v); }}
         onKeyDown={(e) => { if (e.key === "Enter" && t.trim()) { e.preventDefault(); add(t); } else if (e.key === "Backspace" && !t && value.length) onValue(value.slice(0, -1)); }} />
       <datalist id={list}>{known.filter((k) => !value.some(same(k))).map((k) => <option key={k} value={k} />)}</datalist>
-    </div>
+    </div></div>
   );
 }
 
