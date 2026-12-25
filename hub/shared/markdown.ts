@@ -198,8 +198,10 @@ function walk(tokens: Token[], inside: boolean): Block[] { return tokens.flatMap
 const breaks = (s: string) => s.split("\n").length - 1;
 const blank = (n: number): Block[] => Array.from({ length: Math.max(0, n) }, () => ({ type: "paragraph" }));
 
+/** Several blocks written as one piece: a list with dots and ticks in it, words with an example right under them. */
+export interface Whole { text: string; n: number }
 /** One block of a page with the exact words it was read from, so a block nobody touches keeps its author's way of writing it. */
-export interface Part { block: Block; text: string | null; gap: string }
+export interface Part { block: Block; text: string | null; gap: string; /** It was written as one piece with its neighbours. */ of?: Whole; /** Which one of that piece it is. */ at?: number }
 export function readParts(text: string): Part[] {
   const src = text.replace(/\r\n?/g, "\n"), out: Part[] = [];
   for (const t of marked.lexer(src)) {
@@ -207,7 +209,7 @@ export function readParts(text: string): Part[] {
     const found = tidyBlocks(walkOne(t, false), false), raw = t.raw.replace(/[ \t\n]+$/, ""), rest = t.raw.slice(raw.length); if (!found.length) continue;
     // An unclosed code block would swallow whatever is written after it, so it is written out again.
     const keep = found.length === 1 && !(t.type === "code" && !/\n {0,3}(`{3,}|~{3,})[ \t]*$/.test(raw)) ? raw : null;
-    found.forEach((block, i) => out.push({ block, text: keep, gap: i === found.length - 1 ? rest : "" }));
+    const of = found.length > 1 ? { text: raw, n: found.length } : null; found.forEach((block, i) => out.push({ block, text: keep, gap: i === found.length - 1 ? rest : "", ...(of ? { of, at: i } : {}) }));
   }
   while (out.length && isBlank(out.at(-1)!.block)) out.pop();
   return out;
@@ -290,14 +292,14 @@ const indent = (s: string, by: string) => s.split("\n").map((l) => (l ? by + l :
 function writeInside(blocks: Block[], first: Where): string {
   let out = "", before: Block | null = null, mark = "";
   blocks.forEach((b, i) => {
-    let s = writeOne(b, i ? "inside" : first); if (listMark(s) && listMark(s) === mark) s = writeOne(b, "inside", mark);
+    let s = writeOne(b, i ? "inside" : first); if (listMark(s) && listMark(s) === mark) s = writeOne(b, "inside", mark[0]);
     if (before) out += LISTS.has(b.type) && before.type === "paragraph" && before.content && /^(?:[-*+]|1[.)]) \S/.test(s) ? "\n" : "\n\n";
     out += s; before = b; mark = listMark(s);
   });
   return out;
 }
-/** The mark a list is written with, so two lists next to each other can be told apart. */
-export function listMark(text: string): string { if (/^ {0,3}(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,})(?:\n|$)/.test(text)) return ""; const m = /^ {0,3}(?:([-*+])|\d{1,9}([.)]))(?=\s|$)/.exec(text); return m ? (m[1] ?? m[2]!) : ""; }
+/** The mark a list is written with, so two lists next to each other can be told apart. "- [ ]" is another kind than "-": those two never run together. */
+export function listMark(text: string): string { if (/^ {0,3}(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,})(?:\n|$)/.test(text)) return ""; const m = /^ {0,3}(?:([-*+])([ \t]+\[[ xX]\](?=\s|$))?|\d{1,9}([.)]))(?=\s|$)/.exec(text); return m ? (m[1] ? m[1] + (m[2] ? "[" : "") : m[3]!) : ""; }
 function writeList(b: Block, not: string): string {
   const tick = b.type === "taskList", start = Number(b.attrs?.start ?? 1);
   return b.content!.map((it, i) => {
@@ -335,16 +337,18 @@ function writeOne(b: Block, where: Where, not = ""): string {
 export function writeBlock(block: Block, not = ""): string { return tidyBlocks([block], false).map((b) => writeOne(b, "top", not)).join("\n\n"); }
 
 /** A block's text with what stood after it when it was read. `null` in a list of these is an empty line somebody left. */
-export interface Written { text: string; gap?: string; next?: Written }
+export interface Written { text: string; gap?: string; next?: Written; of?: Whole; at?: number }
 /** Puts blocks one under the other. Two that nobody touched keep the exact space that was between them. */
 export function joinBlocks(list: (Written | null)[], again: (i: number, not: string) => string): string {
   let out = "", last: Written | null = null, empty = 0, mark = "";
-  list.forEach((w, i) => {
-    if (!w?.text) { empty++; return; }
-    const m = listMark(w.text), text = m && m === mark ? again(i, m) : w.text;
-    out += !last ? "\n\n".repeat(empty) : last.next === w && last.gap && text === w.text && Math.max(0, Math.floor(breaks(last.gap) / 2) - 1) === empty ? last.gap : "\n".repeat(2 + 2 * empty);
-    out += text; last = w; empty = 0; mark = listMark(text);
-  });
+  for (let i = 0; i < list.length; i++) {
+    const w = list[i]; if (!w?.text) { empty++; continue; }
+    // Blocks that were written as one piece, all still there and in order: the piece as its author wrote it.
+    const of = w.of, all = of && w.at === 0 && Array.from({ length: of.n }, (_, k) => list[i + k]).every((x, k) => x?.of === of && x.at === k), m = listMark(all ? of.text : w.text), clash = !!m && (m === mark || (empty > 0 && m[0] === mark[0])); // with an empty line between them even two kinds would read as one
+    const own = all && !clash ? of.text : w.text, text = clash ? again(i, m[0]!) : own, end = all && !clash ? list[i + of.n - 1]! : w;
+    out += !last ? "\n\n".repeat(empty) : last.next === w && last.gap && !clash && Math.max(0, Math.floor(breaks(last.gap) / 2) - 1) === empty ? last.gap : "\n".repeat(2 + 2 * empty);
+    out += text; last = end; empty = 0; mark = listMark(end === w ? text : end.text); if (end !== w) i += of!.n - 1;
+  }
   return out;
 }
 /** Blocks to text. */

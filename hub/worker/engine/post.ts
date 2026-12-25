@@ -13,6 +13,7 @@ import { PLATFORM, type TargetState } from "../../shared/lists";
 import { TOO_LATE } from "../../shared/post";
 import { clockOf } from "../../shared/time";
 import { sentText } from "../../shared/words";
+import { hashed } from "../lib/secret";
 import type * as T from "../../shared/types";
 import type { After, Engine, Handler, Job } from "./engine";
 import { LATE_WORDS, Lost, Plain, Stopped, type Adapter, type Going, type Next, type Step } from "./platform";
@@ -21,8 +22,8 @@ import { adapterFor } from "./platforms";
 const SEC = 1000, MIN = 60 * SEC, HOUR = 60 * MIN, DAY = 24 * HOUR;
 /** Waits between tries: longer while there is still time, short once people are looking at the clock. */
 const EARLY = [20 * SEC, MIN, 2 * MIN, 5 * MIN, 10 * MIN, 20 * MIN], DUE = [20 * SEC, 40 * SEC, MIN, 2 * MIN, 5 * MIN];
-/** After its time it is tried for this long. Something that may be live is looked for much longer: that can't do any harm. */
-const KEEP_TRYING = HOUR, KEEP_LOOKING = DAY;
+/** After its time it is tried for this long. Something that may be live is looked for much longer: that can't do any harm. But after an hour of not knowing people hear it, and after a day without an answer one of them looks. A platform that does answer, and says it is still working on it, gets two days: its own file may know a better end, so this one only comes after that. */
+const KEEP_TRYING = HOUR, SAY_SO = HOUR, KEEP_LOOKING = DAY, STILL_AT_IT = 2 * DAY + HOUR;
 const AGAIN = " The hub will try again.", OVER: ReadonlySet<TargetState> = new Set<TargetState>(["done", "cancelled", "failed", "hand"]);
 const busy = (t: T.Target) => t.state === "sending" || t.state === "checking", same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 const nth = (l: number[], n: number) => l[Math.min(n, l.length - 1)]!, bare = (why: string) => (why.endsWith(AGAIN) ? why.slice(0, -AGAIN.length) : why);
@@ -35,8 +36,10 @@ const loginOf = (e: Engine, a: T.Account) => (a.how === "practice" || a.platform
 async function alone(e: Engine, id: string, fn: () => Promise<After>): Promise<After> { if (e.busy.has(id)) return { again: e.now + 3 * SEC }; e.busy.add(id); try { return await fn(); } finally { e.busy.delete(id); } }
 
 /* ------------------------------------------------------------ the next step */
-export const postStep: Handler = (e, j) => alone(e, j.key, () => step(e, j.key));
-async function step(e: Engine, id: string): Promise<After> {
+/** Kept with the job while nobody knows whether it is out: since when, and whether people have heard so. A new yes or trying again starts with a clean one. */
+interface Unsure { since: number; told?: boolean }
+export const postStep: Handler = (e, j) => alone(e, j.key, () => step(e, j.key, (j.data?.since ? j.data : null) as Unsure | null));
+async function step(e: Engine, id: string, kept: Unsure | null): Promise<After> {
   const t = e.t.targets.get(id); if (!t || OVER.has(t.state)) return; const p = e.t.posts.get(t.postId), a = e.t.accounts.get(t.accountId); if (!p || !a) return;
   const ad = adapterOf(a), live = (s: Step | null) => !!s && !!ad?.maybeLive?.(s), goes = (s: Step | null) => (s ? (ad?.goesAt?.(s) ?? null) : null), timer = goes(t.step);
   const leave = (c: Ctx, s: Step) => c.job("post.tidy", `${t.id}/${newId("")}`, c.now, { step: s, accountId: a.id, postId: p.id });
@@ -93,31 +96,40 @@ async function step(e: Engine, id: string): Promise<After> {
   const still = live(x.step), mine = goes(x.step), held = still || busy(x) || mine != null, moved = !same(x.step, t.step), tries = moved ? 0 : x.tries;
   // Looked first, because it may be this very upload that somebody made public there.
   const why = still || busy(x) ? null : e.within((c) => already(c, q, x, a)); if (why) return stopHere(e, x.id, why);
+  // Nobody knows whether it is out: it was asked for, or the platform's own timer has run out. Unless the platform file has just looked, and says it isn't.
+  const ran = mine != null && mine <= now, unsure = "wait" in n && n.state && n.state !== "sending" && n.state !== "checking" ? null : still || busy(x) || ("wait" in n && !!n.state) || ran ? { since: kept?.since ?? (ran ? mine : now), told: kept?.told } : null;
+  const end = unsure ? unsure.since + ("wait" in n ? STILL_AT_IT : KEEP_LOOKING) : Infinity, over = now >= end;
   const wait = (again: number, note: string | null, more: { state?: TargetState; tries?: number } = {}): After => {
+    if (unsure && !unsure.told && now >= unsure.since + SAY_SO) { unsure.told = true; e.within((c) => c.event("post_unsure", { videoId: v.id, postId: q.id, accountId: a.id, text: `${label(v)} on ${a.name}: the hub can't tell yet whether it went out. Look on ${a.name} before you post it again.`, data: { link: ad.where?.(x.step ?? {}) ?? a.url ?? null } })); }
+    // However long the platform wants to be left alone: the moment to tell people, and the end, are not slept through.
+    for (const x of unsure ? [unsure.told ? Infinity : unsure.since + SAY_SO, end] : mine != null ? [mine + SAY_SO] : []) if (x > now) again = Math.min(again, x);
     const state = more.state ?? x.state; if (state !== x.state || note !== x.error || (more.tries ?? 0) !== x.tries) e.within((c) => { c.t.targets.patch(x.id, { state, tries: more.tries ?? 0, changedAt: c.now }); c.db.run("UPDATE targets SET error=? WHERE id=?", note, x.id); if (state !== x.state) settle(c, x.postId); c.touch("posts"); });
-    return { again: Math.max(now + SEC, again) };
+    return { again: Math.max(now + SEC, again), data: unsure && { ...unsure } };
   };
   // Words or a time that were changed while we were busy: this step was about the old ones, so look again right away.
   const changed = q.approvedPrint !== p.approvedPrint || q.at !== p.at;
-  if ("wait" in n) { const again = wait(n.wait, n.note ?? null, { state: n.state }); return changed ? { again: now + SEC } : again; }
+  // The platform has a time for something that nobody's yes covers (any more), and this step did not put that right: what keeps at it, and warns people, takes the time off.
+  if (mine != null && (!g.yes || ("wait" in n ? n.hold : mine !== q.at || ad.old?.(g)))) loosen(e, x);
+  if ("wait" in n) { if (over) return stopHere(e, x.id, `${PLATFORM[a.platform].name} has not said for two whole days whether it went out. Look on ${a.name} before you try again.`); const again = wait(n.wait, n.note ?? null, { state: n.state }); return changed ? { ...again, again: now + SEC } : again; }
   if (changed && !held) return { again: now + SEC };
-  // The platform still has a timer for another time than the yes says. This step could not change it, so something that keeps at it, and warns people, takes it off.
-  if (mine != null && mine !== q.at) e.within((c) => c.job("post.hold", x.id, now, { since: now }));
   const there = `${PLATFORM[a.platform].name} has it already, so it may still go out by itself.`, look = still || busy(x) ? ` It may have gone out anyway, so look on ${a.name} before you try again.` : "";
   if (n.lost) {
-    e.do("account.lost", { id: a.id, why: n.fail }); if (held && now < at + KEEP_LOOKING) return wait(now + 10 * MIN, `${n.fail} ${there}`, { tries }); if (!held && now < at) return wait(Math.min(now + 10 * MIN, at), n.fail, { tries });
+    e.do("account.lost", { id: a.id, why: n.fail }); if (held && !over) return wait(now + 10 * MIN, `${n.fail} ${there}`, { tries }); if (!held && now < at) return wait(Math.min(now + 10 * MIN, at), n.fail, { tries });
     return stopHere(e, x.id, n.fail + look);
   }
   if (n.retry) {
     // One more go exactly at its time, whatever the rhythm says.
-    const beat = now + (now < at ? nth(EARLY, tries) : nth(DUE, tries)), next = Math.max(n.again ?? 0, now < at ? Math.min(beat, at) : beat), end = at + (held ? KEEP_LOOKING : KEEP_TRYING);
-    if (next <= end || (n.again == null && tries < 4)) return wait(next, bare(n.fail) + AGAIN, { tries: tries + 1 }); return stopHere(e, x.id, bare(n.fail) + look);
+    const beat = now + (now < at ? nth(EARLY, tries) : nth(DUE, tries)), next = Math.max(n.again ?? 0, now < at ? Math.min(beat, at) : beat);
+    if (held ? !over : next <= at + KEEP_TRYING || (n.again == null && tries < 4)) return wait(next, bare(n.fail) + AGAIN, { tries: tries + 1 }); return stopHere(e, x.id, bare(n.fail) + look);
   }
   return stopHere(e, x.id, n.fail + (still ? look : ""));
 }
+/** Unless something is at it already: that one knows what it has told people. `wrong` says which step it is about, for when there is a yes for this very time. */
+const loosen = (e: Engine, t: T.Target) => e.within((c) => { if (!c.count("SELECT count(*) n FROM jobs WHERE kind='post.hold' AND key=?", t.id)) c.job("post.hold", t.id, c.now, { since: c.now, wrong: printOf(t.step) }); });
+const printOf = (s: Step | null) => hashed(JSON.stringify(s)).slice(0, 16);
 const stopHere = (e: Engine, id: string, why: string): After => { e.within((c) => { const t = c.t.targets.get(id); if (t && !OVER.has(t.state)) targetFailed(c, t, why); }); };
 /** It is live. The numbers are read for the first time soon after. */
-function finished(e: Engine, id: string, d: { externalId: string | null; link: string | null; at?: number }): After { e.within((c) => { const t = c.t.targets.get(id); if (!t || t.state === "done") return; targetDone(c, t, { externalId: d.externalId, link: d.link, at: d.at ?? c.now, source: "hub" }); c.job("account.sync", t.accountId, c.now + 20 * MIN); }); }
+function finished(e: Engine, id: string, d: { externalId: string | null; link: string | null; at?: number; note?: string }): After { e.within((c) => { const t = c.t.targets.get(id); if (!t || t.state === "done") return; targetDone(c, t, { externalId: d.externalId, link: d.link, at: d.at ?? c.now, source: "hub", note: d.note }); c.job("account.sync", t.accountId, c.now + 20 * MIN); }); }
 export function fromError(x: unknown, a: Pick<T.Account, "platform">): Next {
   if (x instanceof Lost) return { fail: x.message, lost: true }; if (x instanceof Plain) return { fail: x.message, retry: x.retry, again: x.again };
   console.warn("posting", a.platform, x instanceof Error ? `${x.name}: ${x.message}` : String(x)); return { fail: `${PLATFORM[a.platform].name} didn't answer.${AGAIN}`, retry: true };
@@ -150,14 +162,15 @@ async function insist(e: Engine, j: Job, l: Loose, work: (login: Step, told: boo
 }
 export const postHold: Handler = (e, j) => alone(e, j.key, async () => {
   const t = e.t.targets.get(j.key), p = t && e.t.posts.get(t.postId), a = t && e.t.accounts.get(t.accountId), ad = a && adapterOf(a); if (!t?.step || !p || !a || !ad?.hold || t.state === "done" || t.state === "cancelled") return;
-  const goes = ad.goesAt?.(t.step) ?? null, s = t.step; if (goes == null) return;
-  // There is a yes for exactly this time: then the timer is right, and the next step puts the right words on it.
-  if (t.state !== "failed" && goes === p.at && (p.state === "approved" || p.state === "sending") && e.within((c) => yesStands(c, p))) return;
+  let s = t.step; const goes = ad.goesAt?.(s) ?? null; if (goes == null) return;
+  const save = (next: Step) => e.within((c) => { const x = c.t.targets.get(t.id); if (x && same(x.step, s)) { c.t.targets.patch(x.id, { step: next }); s = next; } });
+  // There is a yes for exactly this time: then the timer is right, and the next step puts the right words on it. Unless that step just said it can't.
+  if (t.state !== "failed" && j.data?.wrong !== printOf(s) && goes === p.at && (p.state === "approved" || p.state === "sending") && e.within((c) => yesStands(c, p))) return;
   const l: Loose = { a, p, step: s, goes, where: ad.where?.(s) ?? null }, there = PLATFORM[a.platform].name, since = j.data?.keepLive ? Number.MAX_SAFE_INTEGER : Number(j.data?.since ?? e.now);
   return insist(e, j, l, async (login, told) => {
-    const u = await ad.hold!(e, a, login, s, since); if (u.live) { finished(e, t.id, u.live); return; }
+    const u = await ad.hold!(e, a, login, s, since, save); if (u.live) { finished(e, t.id, u.live); return; }
     e.within((c) => {
-      const x = c.t.targets.get(t.id); if (x && same(x.step, s)) c.t.targets.patch(x.id, { step: u.step, ...(x.state === "ready" ? { state: "preparing" as const } : {}), changedAt: c.now }); c.touch("posts");
+      const x = c.t.targets.get(t.id); if (x && same(x.step, s)) { const back = x.state === "ready" || (busy(x) && !ad.maybeLive?.(u.step)); c.t.targets.patch(x.id, { step: u.step, ...(back ? { state: "preparing" as const } : {}), changedAt: c.now }); if (back) settle(c, x.postId); } c.touch("posts");
       if (u.hidden) tell(c, l, `it went public on ${there} by itself at its old time, when it should not any more. The hub made it private again.`); else if (told) tell(c, l, `${there} answered. The time is off, and nothing went out.`);
     });
   });

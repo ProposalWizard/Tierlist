@@ -88,6 +88,8 @@ const read = (f: string) => fs.readFileSync(path.join(root, f), "utf8");
   check(MENU_ROUTE.continue === "close-title" && MENU_ROUTE.load === "load-sheet" && MENU_ROUTE.new === "new-career" && MENU_ROUTE.settings === "settings", "each choice has one route");
   check(newCareerSlot([{ slot: 1, empty: true }, { slot: 2, empty: true }], 1, false) === 1, "no career: New career in the open slot");
   check(newCareerSlot([{ slot: 1, empty: false }, { slot: 2, empty: true }], 1, true) === 2, "a career: New career in the first empty slot (never over a save)");
+  check(newCareerSlot([{ slot: 1, empty: false, wontOpen: true }, { slot: 2, empty: true }], 1, false) === 2, "the open save will not open: New career in an empty slot, never over it");
+  check(newCareerSlot([{ slot: 1, empty: false, wontOpen: true }, { slot: 2, empty: false }], 1, false) === null, "…and none empty: asks (null)");
   check(newCareerSlot([{ slot: 1, empty: false }, { slot: 2, empty: false }], 1, true) === null, "all full: asks (null), never overwrites");
   const menu = read("components/star/menu/MainMenu.tsx");
   check(/if \(id === "continue"\) p\.onContinue\(\)/.test(menu), "Continue is one call (one tap into the game)");

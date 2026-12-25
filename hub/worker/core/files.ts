@@ -5,12 +5,13 @@ import { action, has, needle, newId, oops, query, z, zDay, zId, zMaybe, type Ctx
 import { findVideo, label, pushStage } from "./videos";
 import { extOf, urlOf, versionViews } from "./views";
 import { coverChanged, followVersion, holdsVersion } from "./posts";
+import { hang } from "./boards";
 
 export const MAX_BYTES = 20 * 1024 ** 3;
 const kindOf = (type: string): T.FileRow["kind"] => (/^video\//.test(type) ? "video" : /^image\//.test(type) ? "image" : /^audio\//.test(type) ? "audio" : /pdf|text|document|sheet|json/.test(type) ? "doc" : "other");
 const TYPES: Record<string, string> = { mp4: "video/mp4", mov: "video/quicktime", webm: "video/webm", m4v: "video/mp4", mkv: "video/x-matroska", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", mp3: "audio/mpeg", wav: "audio/wav", m4a: "audio/mp4", pdf: "application/pdf", srt: "text/plain", txt: "text/plain" };
-/** Files a browser could run as a page are stored, but only ever handed back as a download. */
-export const typeFor = (name: string, type: string) => { const t = (type || "").toLowerCase().split(";")[0]!.trim(); return t && t !== "application/octet-stream" ? t : (TYPES[/\.([a-z0-9]+)$/i.exec(name)?.[1]?.toLowerCase() ?? ""] ?? "application/octet-stream"); };
+/** Files a browser could run as a page are stored, but only ever handed back as a download. A type that isn't one would break every download, so then the name decides. */
+export const typeFor = (name: string, type: string) => { const t = (type || "").toLowerCase().split(";")[0]!.trim(); return /^[\w.+-]+\/[\w.+-]+$/.test(t) && t !== "application/octet-stream" ? t : (TYPES[/\.([a-z0-9]+)$/i.exec(name)?.[1]?.toLowerCase() ?? ""] ?? "application/octet-stream"); };
 
 const zUse = z.discriminatedUnion("to", [
   z.object({ to: z.literal("version"), videoId: zId, note: z.string().max(1000).optional(), group: z.string().max(40).optional(), of: z.number().int().min(1).max(35).optional(), index: z.number().int().min(0).max(34).optional(), n: z.number().int().min(1).max(99).optional() }).strict(),
@@ -33,6 +34,8 @@ export function addVersion(c: Ctx, v: T.Video, files: T.FileRow[], o: { note?: s
   c.touch("videos", "files"); return row;
 }
 
+/** A person puts a picture on a whiteboard with their own hand; for a chat the hub does it. */
+const fromChat = (f: T.FileRow) => f.via === "claude" || f.via === "bot";
 /** An upload has landed: put the file where it was meant to go. */
 function place(c: Ctx, f: T.FileRow) {
   const w = f.what; if (!w) return null;
@@ -54,7 +57,7 @@ function place(c: Ctx, f: T.FileRow) {
   if (w.to === "swipe") { if (c.t.swipes.get(w.swipeId)) c.t.swipes.patch(w.swipeId, { fileId: f.id }); c.touch("swipes"); }
   if (w.to === "swipe-thumb") { if (c.t.swipes.get(w.swipeId)) c.t.swipes.patch(w.swipeId, { thumbId: f.id }); c.touch("swipes"); }
   if (w.to === "account") { if (c.t.accounts.get(w.accountId)) c.t.accounts.patch(w.accountId, { pictureId: f.id }); c.touch("accounts"); }
-  if (w.to === "board") c.touch("boards");
+  if (w.to === "board") { c.touch("boards"); if (fromChat(f) && f.width) hang(c, w.boardId, f); }
   return null;
 }
 export function syncApproved(c: Ctx, videoId: string) {
@@ -83,7 +86,26 @@ export const fileRules = {
     // Asked twice, because the first answer got lost on the way: say the same again.
     if (f.state === "ready") return { file: f, version: f.what?.to === "version" ? (c.t.versions.first("videoId=? AND instr(files, ?)>0", f.what.videoId, f.id) ?? null) : null as T.Version | null };
     const g = c.t.files.patch(f.id, { state: "ready", bytes: a.bytes, readyAt: c.now, ...(a.seconds ? { seconds: a.seconds } : {}), ...(a.width ? { width: a.width } : {}), ...(a.height ? { height: a.height } : {}) });
+    // Sent with nothing but a link: the hub reads the length and the size from the file itself, in a moment.
+    if ((g.kind === "video" && !(g.seconds && g.width)) || (g.kind === "image" && !g.width)) if (g.what?.to === "version" || g.what?.to === "swipe" || (g.what?.to === "board" && fromChat(g))) c.job("file.facts", g.id);
     c.touch("files"); return { file: g, version: place(c, g) };
+  }),
+  /** The length and size the hub read from a file that came without them. Nothing found: a picture for a whiteboard is put there all the same. */
+  "file.facts": action(z.object({ id: zId, ...facts }).strict(), { hub: true }, (c, a) => {
+    const was = c.t.files.get(a.id), w = was?.what; if (!was || was.state !== "ready") return { ok: true };
+    const got = { ...(a.seconds && !was.seconds ? { seconds: a.seconds } : {}), ...(a.width && a.height && !was.width ? { width: a.width, height: a.height } : {}) }, some = Object.keys(got).length > 0, f = some ? c.t.files.patch(was.id, got) : was; if (some) c.touch("files");
+    if (w?.to === "board" && fromChat(was)) hang(c, w.boardId, f); if (!some) return { ok: true };
+    if (w?.to === "version") { const r = c.t.versions.first("videoId=? AND instr(files, ?)>0", w.videoId, f.id); if (r && r.files[0] === f.id && !(r.seconds && r.width)) { c.t.versions.patch(r.id, { seconds: f.seconds, width: f.width, height: f.height }); c.touch("videos", "posts"); } }
+    if (w?.to === "swipe" && f.seconds) { const s = c.t.swipes.get(w.swipeId); if (s && s.seconds == null) { c.t.swipes.patch(s.id, { seconds: f.seconds }); c.touch("swipes"); } }
+    return { ok: true };
+  }),
+  /** A still or a sheet of frames that comes after a file on the same link. Only the first of each counts, so nobody can swap one later. */
+  "file.side": action(z.object({ id: zId, side: z.enum(["poster", "sheet"]), bytes: z.number().int().min(1), type: z.enum(["image/jpeg", "image/png", "image/webp"]) }).strict(), { hub: true }, (c, a) => {
+    const f = c.t.files.get(a.id), w = f?.what; if (!f || f.state === "gone") throw oops("gone", "That upload is gone."); if (f.state !== "ready") throw oops("clash", "Send the file itself first."); let what: T.FileUse | null = null;
+    if (w?.to === "version") { const r = c.t.versions.first("videoId=? AND instr(files, ?)>0", w.videoId, f.id); if (!r) throw oops("clash", "Send all the pictures first."); if (a.side === "poster" ? r.posterId : r.sheetId) return null; what = { to: a.side, versionId: r.id }; }
+    else if (w?.to === "swipe") { const s = c.t.swipes.get(w.swipeId); if (!s) throw oops("gone", "That example is gone."); if (a.side === "poster" ? s.thumbId : s.sheetId) return null; what = { to: a.side === "poster" ? "swipe-thumb" : "swipe-sheet", swipeId: s.id }; }
+    else throw oops("bad", "Only a video, a static or an example has those.");
+    const id = newId("f"), ext = a.type.split("/")[1]!.replace("jpeg", "jpg"); return c.t.files.insert({ id, key: `${c.space.id}/${id}/${a.side}.${ext}`, name: `${a.side}.${ext}`, type: a.type, bytes: a.bytes, kind: "image", width: null, height: null, seconds: null, state: "uploading", what, by: f.by, via: f.via, label: f.label, at: c.now, readyAt: null });
   }),
   /** Length and size, read by a browser that has the video open. */
   "version.facts": action(z.object({ id: zId, seconds: z.number().min(0).max(1e6), width: z.number().int().min(1).max(20000), height: z.number().int().min(1).max(20000) }).strict(), { may: "look" }, (c, a) => {
