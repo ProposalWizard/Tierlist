@@ -326,28 +326,18 @@ const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
     }
   }
 
-  // Every event in the catalogue is reachable. One that never draws is a
-  // dead entry wearing a weight.
-  // Since 1 Oct 2026 that is every event with a stage still played; the
-  // three finding-the-pass events stay in the catalogue for old saves and
-  // must never be drawn for a new trial.
-  for (const e of LIVE_ADVERSITY) {
-    check(drawn.has(e.id), `${e.id} never came up in 2000 trials`);
-  }
-  for (const e of TRIAL_ADVERSITY.filter(x => !LIVE_ADVERSITY.includes(x))) {
-    check(!drawn.has(e.id), `${e.id} is on a retired stage and must not be drawn`);
+  // Only the two that set the scene are drawn (cards G9 and G10). The other
+  // nine stay in the catalogue for old saves and must never come up.
+  check(JSON.stringify(LIVE_ADVERSITY.map(e => e.id)) === JSON.stringify(["legend-watching", "packed-touchline"]),
+    `the two scene-setters are the only live ones, got ${LIVE_ADVERSITY.map(e => e.id).join(", ")}`);
+  for (const e of TRIAL_ADVERSITY) {
+    check(drawn.has(e.id) === LIVE_ADVERSITY.includes(e), `${e.id} ${drawn.has(e.id) ? "came up and must not" : "never came up in 2000 trials"}`);
   }
 
-  // The rate. `ADVERSITY_CHANCE` is deliberately above the old 0.34 so that
-  // the two flavour events sit ON TOP of the old rate of a genuinely harder
-  // afternoon rather than taking a slice out of it — checked here, because
-  // that reasoning is only true if the roll really is uniform over the
-  // catalogue.
-  const rate = withAdversity / 2000, realRate = withReal / 2000;
+  const rate = withAdversity / 2000;
   check(Math.abs(rate - ADVERSITY_CHANCE) < 0.05,
     `something should go on in about ${ADVERSITY_CHANCE} of trials, got ${rate.toFixed(3)}`);
-  check(Math.abs(realRate - 0.34) < 0.05,
-    `a genuinely harder afternoon should still be about a third, got ${realRate.toFixed(3)}`);
+  check(withReal === 0, `no new trial is made harder by an event, ${withReal} were`);
 }
 
 // ── The ceiling: perfect play is worth ~100 on ANY afternoon ────────────

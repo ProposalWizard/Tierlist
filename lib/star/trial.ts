@@ -328,12 +328,8 @@ export const TRIAL_ADVERSITY: TrialAdversityEvent[] = [
 ];
 
 /**
- * How often ANY of them fires.
- *
- * 0.42 rather than v1's 0.34 on purpose: two of the eleven are pure flavour,
- * so 0.42 × 9/11 leaves the rate of a genuinely harder afternoon at almost
- * exactly the 34 % it has always been, and puts the two flavour events on
- * top of it rather than taking a slice out of it.
+ * How often a new trial gets one. Unchanged since v1.1 (0.42); what changed is
+ * what it can be (see `LIVE_ADVERSITY`), so none of them is a harder afternoon.
  */
 export const ADVERSITY_CHANCE = 0.42;
 
@@ -343,15 +339,12 @@ function liveStagesOf(e: TrialAdversityEvent): TrialStage[] {
 }
 
 /**
- * The events a NEW trial can draw: only the ones with a stage still played.
- *
- * The three "looking up" events (`snap-decision`, `crowded-picture`,
- * `tight-margins`) lived on the finding-the-pass stage, which left the trial
- * on 1 Oct 2026. They stay in the catalogue so an old save that drew one
- * still reads its label, but nothing new rolls them — an event on a stage you
- * never play is a caption about nothing.
+ * The events a NEW trial can draw: only the two that set the scene (cards G9
+ * and G10, 25 Dec 2026). The trial is a tutorial and every start is equal, so
+ * a dice roll no longer makes somebody's first drill harder. The other nine
+ * stay in the catalogue: an old save that drew one keeps its name and effect.
  */
-export const LIVE_ADVERSITY: TrialAdversityEvent[] = TRIAL_ADVERSITY.filter(e => liveStagesOf(e).length > 0);
+export const LIVE_ADVERSITY: TrialAdversityEvent[] = TRIAL_ADVERSITY.filter(e => e.flavour && liveStagesOf(e).length > 0);
 
 /** The event a trial actually drew, or null. Unknown ids — a save from a
  *  build that named an event this one does not — read as null rather than
@@ -616,10 +609,8 @@ export function startTrial(seed: number = Math.floor(Math.random() * 0xffffffff)
     stageRolls[stage] = (rng() - 0.5) * 0.4;
   }
 
-  // Something out of the ordinary about roughly two trials in five — which,
-  // after the two pure-flavour events take their share, leaves the rate of a
-  // genuinely HARDER afternoon at almost exactly the third it has always
-  // been. See ADVERSITY_CHANCE.
+  // Somebody notable watching, in roughly two trials in five. It changes
+  // nothing about the football. See LIVE_ADVERSITY.
   const pick = <T,>(xs: T[], r: number) => xs[Math.min(xs.length - 1, Math.floor(r * xs.length))];
   const event = rng() < ADVERSITY_CHANCE ? pick(LIVE_ADVERSITY, rng()) : null;
   const adversity: TrialAdversity = event ? event.id : null;

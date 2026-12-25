@@ -112,24 +112,19 @@ const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
 
 // ── Adversity lands where it should, and only there ─────────────────────
 {
-  // Find a trial whose sharp keeper is on the free kicks, and compare it
-  // against the same trial with the adversity removed.
-  const seed = Array.from({ length: 4000 }, (_, i) => i)
-    .find(i => { const t = startTrial(i); return t.adversity === "sharp-keeper" && t.adversityStage === "freeKicks"; });
-  check(seed !== undefined, "some trial should put a sharp keeper on the free kicks");
-  if (seed !== undefined) {
-    const t = startTrial(seed);
-    const without = { ...t, adversity: null as never, adversityStage: null };
-    check(
-      freeKickSetup(t, 0).keeperStrength > freeKickSetup(without, 0).keeperStrength,
-      "a sharp keeper really is harder to beat",
-    );
-    check(
-      penaltySetup(t, 0).keeperStrength === penaltySetup(without, 0).keeperStrength,
-      "…and only in the stage it landed on",
-    );
-    check(freeKickSetup(t, 0).keeperStrength <= 99, "however sharp, he is still a goalkeeper");
-  }
+  // A sharp keeper is no longer drawn (card G9), but an old save can still be
+  // carrying one: on it, he is still harder, and only where he landed.
+  const t = { ...startTrial(5), adversity: "sharp-keeper" as const, adversityStage: "freeKicks" as const };
+  const without = { ...t, adversity: null, adversityStage: null };
+  check(
+    freeKickSetup(t, 0).keeperStrength > freeKickSetup(without, 0).keeperStrength,
+    "a sharp keeper really is harder to beat",
+  );
+  check(
+    penaltySetup(t, 0).keeperStrength === penaltySetup(without, 0).keeperStrength,
+    "…and only in the stage it landed on",
+  );
+  check(freeKickSetup(t, 0).keeperStrength <= 99, "however sharp, he is still a goalkeeper");
 }
 
 // ── The same trial is the same trial ────────────────────────────────────
