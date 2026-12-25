@@ -1,0 +1,101 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/**
+ * THE GROUND A STORY MATCH IS PLAYED ON. A value the 3D picture reads while it builds (style3d/real/look.ts asks
+ * `storyGround()`); nothing is set in the real game, where it stays null and the stadium is exactly as it was.
+ * Looks only: the pitch, the goal and the ball are the match's own wherever they stand.
+ */
+import { CX } from "../../pitch";
+import { OPEN_GROUND, type CamGround } from "../../style3d/gameCam";
+import type { Arena } from "../../style3d/real/arena";
+import type { TodLook } from "../../style3d/real/tod";
+
+export type GroundId =
+  /** The council park: no stand, no nets, a hedge, a worn goalmouth. */
+  | "rec"
+  /** The five-a-side cage: hard court, a high fence, a goal painted on it. */
+  | "cage"
+  /** City's training ground: a pitch, a fence, trees. */
+  | "training"
+  /** City's own ground: small stands close to the pitch, four floodlights. */
+  | "small"
+  /** The biggest ground in the country: the game's own stadium. */
+  | "national";
+
+export type CrowdSize = "none" | "squad" | "rec" | "small" | "big";
+
+/** Which end you are kicking towards. The Rec: the road and its terraces, or the hedge. */
+export type End = "road" | "hedge";
+
+/** What the place is, set before the 3D is built. Only for the places that are not the game's own stadium. */
+export interface PlaceSpec {
+  id: "rec" | "cage" | "training";
+  rain: boolean;
+  /** No sun: a flat grey day. */
+  grey: boolean;
+  gold: boolean;
+  night: boolean;
+  /** The old hatchback is parked by the gate, its lamps on. */
+  oldCar?: boolean;
+}
+
+/** A camera stood on the ground: where, what it looks at, how wide on a phone held up and on a screen (degrees up and down). */
+export interface Shot { at: [number, number, number]; to: [number, number, number]; fov: [number, number] }
+
+/** What the match tells its ground as it goes: written by the screen, read by the 3D on every frame. */
+export interface PlaceLive {
+  end: End;
+  /** The low wide shot from the touchline (the kick-off card), or the match's own camera. */
+  shot: "wide" | "match";
+  /** This match's own wide shot, instead of the ground's. */
+  wide?: Shot;
+}
+
+/** What the look asks for while it builds (style3d/real/look.ts): somewhere else's light, and somewhere else. */
+export interface StoryGround extends PlaceSpec {
+  readonly live: PlaceLive;
+  light(base: TodLook): TodLook;
+  build(o: GroundBuild): Promise<StoryArena>;
+}
+export interface GroundBuild { T: any; renderer: any; scene: any; tier: "low" | "medium" | "high"; /** the stadium's own grass and sky, not wanted here */ hide: { visible: boolean }[] }
+export interface StoryArena extends Arena {
+  /** After the match has placed its camera and before the picture is drawn: the ground may take the shot itself. */
+  camera?(camera: any, dt: number): void;
+}
+
+let now: StoryGround | null = null;
+export const storyGround = (): StoryGround | null => now;
+export function setStoryGround(g: PlaceSpec | null): void {
+  if (!g) { now = null; return; }
+  const live: PlaceLive = { end: "road", shot: "match" };
+  now = {
+    ...g, live,
+    light: (base) => lightOf(g, base),
+    build: async (o) => { const { buildGround } = await import("./ground3d"); for (const x of o.hide) x.visible = false; return buildGround(g, live, o); },
+  };
+}
+/** Tell the ground which end, and whose camera. Nothing happens in the real game (there is no ground). */
+export function setPlaceLive(p: Partial<PlaceLive>): void { if (now) Object.assign(now.live, p); }
+
+/** The day at these places: the story's own hours of light (cutscene presets), on the match's three lights. */
+function lightOf(g: PlaceSpec, base: TodLook): TodLook {
+  if (g.night) return base;
+  if (g.gold) return { ...base, fog: { color: "#d2a07e", near: 60, far: 330 }, sunDisc: 0 };
+  return {
+    ...base,
+    sunDir: [-0.46, 0.78, 0.42], sunColor: "#e3ece8", sunIntensity: 1.05, sunDisc: 0,
+    env: 0.72, hemi: { sky: "#cfdad8", ground: "#4b5344", intensity: 1.45 },
+    fog: { color: "#b3beb9", near: 26, far: 190 },
+    exposure: 1, contrast: 1.06, sat: 0.94, tint: [0.975, 1.005, 1], lift: [0.002, 0.004, 0.006], bloom: 0.12, vignette: 0.24,
+  };
+}
+
+/** The cage, pitch metres: the painted goal is the match's goal, the fence stands just behind it. */
+export const CAGE = { x0: CX - 16, x1: CX + 16, y0: -0.9, y1: 38, fenceH: 4.5 };
+
+/** What is round the pitch, for the camera (style3d/gameCam.ts). undefined: the stadium. */
+export function cameraGround(id: GroundId): CamGround | undefined {
+  if (id === "rec") return { ...OPEN_GROUND, y0: -13, backMax: 0.24 };
+  if (id === "training") return { ...OPEN_GROUND, y0: -14, backMax: 0.24 };
+  if (id === "cage") return { x0: CAGE.x0, x1: CAGE.x1, y0: CAGE.y0, y1: CAGE.y1, edge: "fence", fenceH: CAGE.fenceH, backMax: 0.3 };
+  return undefined;
+}

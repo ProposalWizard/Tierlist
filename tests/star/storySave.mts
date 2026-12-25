@@ -14,7 +14,7 @@ const ok = (yes: boolean, what: string) => { if (!yes) { bad++; console.log("  F
 const book = raw as unknown as StoryBook;
 
 const sound = { scene() {}, play() {}, hush() {}, match() {} };
-const stage = (log: string[]): StageLike => ({ open: async (s) => { log.push(`open ${s.id}`); }, begin() {}, dir() {}, line() {}, choice() {}, answered() {}, next() {}, pause() {} });
+const stage = (log: string[]): StageLike => ({ open: async (s) => { log.push(`open ${s.id}`); }, begin() {}, dir() {}, line() {}, choice() {}, answered() {}, next() {}, leave() {}, back: async () => {}, pause() {} });
 
 /** Plays from `st` to an ending, chapter by chapter, with these answers (the first answer for the rest). */
 async function go(want: Record<string, string>, from: StoryState = startStory(book), goals = true) {

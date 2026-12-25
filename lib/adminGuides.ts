@@ -1247,6 +1247,30 @@ export const ADMIN_GUIDES = {
     inGame: ["Only when \"Live chances\" is on, on that phone (off by default): Settings → Match (admins) or Settings → Updates. In the game the timing comes from your real stats (tired legs count), never this page's sliders."],
     dev: "app/star-live-chances-dev/page.tsx · lib/star/liveChance.ts (plan, ball, swing read; setLiveTest) · components/star/CanvasMatch.tsx (stepLive, liveSwing, liveMiss, startLiveMadeUp) · tests/star/liveChance.mts · scripts/film/live/livecheck.mjs",
   },
+  "/star-story-match-dev": {
+    title: "Story matches",
+    what: "The football of the story mode: seventeen short matches, forty-one kicks, each one a set chance on the real match in 3D. Play a whole match from its kick-off card, or one kick.",
+    buttons: [
+      { group: "The list", items: [
+        ["Play the match", "From the kick-off card to the final score, as the story plays it."],
+        ["74' pass: Jamie, pass", "One kick on its own: the minute, its short name, who you are and what kind of kick it is. It stops after that kick."],
+        ["You told the referee / You kept quiet", "What you did in the story before the last match of the final. It changes that match's score only (2-2 or 1-1 as it opens)."],
+        ["Play it again", "The last match once more. The line above it says how each kick went, as the story will hear it."],
+      ] },
+      { group: "In a match", items: [
+        ["Drag back from the ball, let go", "Aim and power, as in the game. A bad foot swings the arrow about: let go as it comes past where you want it."],
+        ["Tap the ball", "Where you strike it. Under it lifts it; a bad foot gets further under than you meant."],
+        ["LEFT / RIGHT", "Only where the story gives you the choice. Left is quick and worse; right is your good foot, and somebody comes at you while you wait for it."],
+        ["Go again", "Once a match, after a miss: the same kick again."],
+        ["Carry on", "On with the match. The story goes on either way."],
+        ["Tap a card", "Skips the kick-off card, the cut between two kicks and the final score."],
+        ["✕", "Back to this list (on this page only)."],
+      ] },
+    ],
+    saving: ["Nothing. This page puts \"Match view 3D\" on while a match is open and puts your own choice back when you leave."],
+    inGame: ["In the story mode, between the scenes."],
+    dev: "app/star-story-match-dev/page.tsx · components/star/storyMode/match/ (StoryMatch.tsx, frameTap.tsx, finger.ts) · lib/star/storyMode/match/ (moments.ts the kicks, foot.ts the feet, score.ts the scores, teams.ts, ground3d.ts the grounds) · tests/star/storyMatches.mts (?m=derby1&moment=boo opens one kick)",
+  },
   "/star-mss-dev": {
     title: "Mini Soccer Star look",
     what: "The real match in 3D with the Mini Soccer Star shot flow, one switch for each part. On this page only; the game is unchanged.",

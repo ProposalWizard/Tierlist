@@ -1,25 +1,29 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /**
  * THE ROOKS' KITCHEN: where Mum cuts hair on a stool in the middle of the floor, a sheet under it, and everything in
- * the story is talked about sideways. Warm yellow, steam on the window. Options: `time` ("evening" (default) | "dawn" |
- * "day"), `tap`, `kettle` (steam), `hair` (0: the sheet is not down). Acts: `tap`, `kettle`.
- * The window wall is −z, the camera's side +z.
+ * the story is talked about sideways. Warm, small, never quite dry: rain on the window, steam inside it, the team's
+ * kit over your head. Options: `time` ("evening" (default) | "dawn" | "day"), `rain` (1), `hair` (0: the sheet is not
+ * down), `tap`, `kettle` (steam). Acts: `tap`, `kettle`.
+ * The window wall is −z, the camera's side +z; the camera stands in the near left corner (RUL-3D-012: a chair and the
+ * washing close to it, the people, the units and the fridge, then the yard, the houses over the way, the mill).
  */
 import type { StyleKit } from "../../style3d/kit";
 import type { BuiltSet, SetOpts } from "../locations3d";
 import { rng } from "../math";
 import { photo, storyPhotos, hand } from "../storyMesh";
-import { Room, SANS, SERIF, bottle, chair, disc, drape, frame, mix, mugOn, paint, rect, specks, surface, tone, type Ctx, type P3 } from "./room";
+import { buildStoryProp } from "../storyProps";
+import { Room, SANS, SERIF, bottle, cell, chair, disc, drape, frame, mix, mugOn, over, paint, rect, specks, surface, tone, type Ctx, type P3 } from "./room";
+import { View, type Hour } from "./view";
 
 export const KITCHEN = {
-  x0: -2, x1: 2, z0: -1.9, z1: 2.3, h: 2.42,
-  table: { x: 0.68, z: 0.28, w: 1.14, d: 0.74, top: 0.752 },
-  stool: { x: -0.72, z: 0.42, top: 0.45 },
-  counter: { x0: -0.82, x1: 1.36, z: -1.32, top: 0.905 },
-  fridge: { x: 1.69, z: -1.6, w: 0.56, d: 0.58, h: 1.72 },
+  x0: -2, x1: 2, z0: -1.75, z1: 2.3, h: 2.42,
+  table: { x: 0.7, z: 0.3, w: 1.14, d: 0.74, top: 0.752 },
+  stool: { x: -0.72, z: 0.46, top: 0.45 },
+  counter: { x0: -0.72, x1: 1.4, z: -1.17, top: 0.905 },
+  fridge: { x: 1.7, z: -1.44, w: 0.56, d: 0.58, h: 1.72 },
   /** The school photograph on the fridge door: its middle. */
-  photo: [1.6, 1.45, -1.3] as P3,
-  bag: [-0.72, 0, -1.5] as P3,
+  photo: [1.61, 1.45, -1.14] as P3,
+  bag: [-0.74, 0, -0.93] as P3,
 } as const;
 
 /** The photograph before the real one has come: two boys, one kit. */
@@ -33,38 +37,43 @@ function drawBoys(g: Ctx, x: number, y: number, w: number, h: number) {
 }
 
 export function buildKitchen(T: any, kit: StyleKit, o: SetOpts): BuiltSet {
-  const time = String(o.options?.time ?? "evening"), K = KITCHEN;
+  const time = (["dawn", "day"].includes(String(o.options?.time)) ? String(o.options!.time) : "evening") as Hour, K = KITCHEN;
   const r = new Room(T, kit, "kitchen", o, { tap: 0, kettle: time === "dawn" ? 0 : 1 }, { tap: 0.15, kettle: 1.2 });
-  const { x0, x1, z0, z1, h } = K, C = K.counter, WIN: [number, number, number, number] = [-0.58, 0.66, 1.14, 2.06];
+  const { x0, x1, z0, z1, h } = K, C = K.counter, WIN: [number, number, number, number] = [-0.6, 0.84, 1.08, 2.1], WX0 = (WIN[0] + WIN[1]) / 2, WY = (WIN[2] + WIN[3]) / 2, WW = WIN[1] - WIN[0], WH = WIN[3] - WIN[2];
+  const rain = o.options?.rain !== 0 && o.options?.rain !== false, eve = time === "evening";
 
-  // ── the room ──
+  // ── the room: old paper painted over once, a floor that has been walked on for thirty years ──
   const lino = r.tex(paint(256, 256, (g) => {
-    const s = 128; for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) rect(g, (i + j) % 2 ? "#a9623f" : "#ddcfae", i * s, j * s, s, s);
-    specks(g, 256, 256, 260, ["rgba(60,35,20,0.13)", "rgba(255,244,220,0.16)"], 6, 3); g.strokeStyle = "rgba(70,40,25,0.4)"; g.lineWidth = 2; for (const v of [0, 128]) { g.strokeRect(v, -4, 128, 264); g.strokeRect(-4, v, 264, 128); }
+    const s = 128, R = rng(6); for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { rect(g, (i + j) % 2 ? "#8f8a72" : "#cbc3ab", i * s, j * s, s, s); for (let k = 0; k < 26; k++) { const x = i * s + R.next() * s, y = j * s + R.next() * s, q = 6 + R.next() * 20; g.save(); g.beginPath(); g.rect(i * s, j * s, s, s); g.clip(); const gr = g.createRadialGradient(x, y, 0, x, y, q), dk = R.next() < 0.55; gr.addColorStop(0, dk ? "rgba(70,58,40,0.13)" : "rgba(255,250,232,0.12)"); gr.addColorStop(1, "rgba(120,110,90,0)"); g.fillStyle = gr; g.fillRect(x - q, y - q, q * 2, q * 2); g.restore(); } }
+    specks(g, 256, 256, 420, ["rgba(60,45,28,0.16)", "rgba(255,248,228,0.16)", "rgba(90,74,50,0.14)"], 5, 3); g.strokeStyle = "rgba(58,46,32,0.42)"; g.lineWidth = 2; for (const v of [0, 128]) { g.strokeRect(v, -4, 128, 264); g.strokeRect(-4, v, 264, 128); }
   }), [1, 1]);
-  const warm = "#efd58e";
-  r.shell({ x0, x1, z0, z1, h, ext: 3, wall: { b: warm, l: "#ecd08a", r: "#ecd08a", f: warm }, ceil: "#f1e6cb", skirt: "#efe4cc", holes: { b: [WIN], l: [[-1.36, -0.54, 0, 2.02]] } }, { map: lino, k: 1.55, rough: 0.6 });
+  const paper = r.tex(paint(256, 256, (g) => {
+    rect(g, "#ffffff", 0, 0, 256, 256); const R = rng(4);
+    const sprig = (x: number, y: number, f: number) => { g.save(); g.translate(x, y); g.scale(f, 1); g.strokeStyle = "rgba(112,104,66,0.3)"; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 26); g.quadraticCurveTo(-7, 6, 3, -14); g.stroke(); for (const [a, b, c] of [[-9, 8, 0.7], [8, -1, -0.6], [-5, -8, 0.8]]) { g.save(); g.translate(a, b); g.rotate(c); disc(g, "rgba(118,118,74,0.26)", 0, 0, 3, 7.5); g.restore(); } for (let i = 0; i < 5; i++) disc(g, "rgba(176,104,62,0.27)", 3 + Math.cos(i * 1.26) * 5.4, -19 + Math.sin(i * 1.26) * 5.4, 4); disc(g, "rgba(206,160,62,0.45)", 3, -19, 2.8); g.restore(); };
+    for (const [x, y, f] of [[64, 64, 1], [192, 192, -1], [192, 64, 0.72], [64, 192, -0.72]] as const) sprig(x, y, f);
+    for (let i = 0; i < 40; i++) { const x = R.next() * 256, y = R.next() * 256, q = 16 + R.next() * 40, dk = R.next() < 0.6, gr = g.createRadialGradient(x, y, 0, x, y, q); gr.addColorStop(0, dk ? "rgba(96,72,38,0.07)" : "rgba(255,255,255,0.2)"); gr.addColorStop(1, "rgba(120,96,60,0)"); g.fillStyle = gr; g.fillRect(x - q, y - q, q * 2, q * 2); }
+    rect(g, "rgba(90,70,40,0.12)", 0, 0, 1.5, 256);
+  }), [1, 1]);
+  const wall = "#d9c79a"; r.shell({ x0, x1, z0, z1, h, ext: 3, wall: { b: wall, l: "#d3c08f", r: "#d3c08f", f: wall }, paper: { map: paper, k: [1.55, 1.55] }, ceil: "#ddd3bd", skirt: "#e0d5bd", holes: { b: [WIN], l: [[-1.3, -0.48, 0, 2.02]] }, floor: { map: lino, k: 1.55 } });
+  // the lamps: one over the table, a round one on the ceiling for the hair, the bulb in the hall, the hour outside
+  const LW = "#ffcf96", win = { evening: ["#7f97c8", 0.16], dawn: ["#ffc6a2", 0.55], day: ["#dfe8ee", 1.15], night: ["#7f97c8", 0.1] }[time] as [string, number], on = time === "day" ? 0.62 : 1;
+  r.glow([K.table.x, 1.86, K.table.z], LW, 1.05 * on, { reach: 1.15, up: 0.34, soft: 0.12 }); r.glow([-0.62, 2.3, 0.34], "#ffdcae", 0.62 * on, { reach: 1.7, up: 1, soft: 0.1 }); r.glow([x0 - 0.5, 1.95, -0.92], "#ffb871", 0.5 * on, { reach: 1.2 });
+  r.pane([WX0, WY, z0 + 0.02], WW, WH, [0, 0, 1], win[0], win[1], 2.4); r.dim(time === "day" ? "#d3d8d8" : "#d8c3a4", time === "day" ? "#a59d8c" : "#a17c56", time === "day" ? 0.2 : 0.135);
+  r.block(K.table.x, K.table.z, K.table.w, K.table.d, 0.035, K.table.top - 0.035); r.block((C.x0 + 1.4) / 2, (z0 + C.z) / 2, 1.4 - C.x0, C.z - z0, C.top); r.block(K.fridge.x, K.fridge.z, K.fridge.w, K.fridge.d, K.fridge.h); r.block(-1.68, 1.02, 0.58, 0.58, 0.85);
 
-  // ── what is outside, and the wet on the inside of the glass ──
-  const glass = r.tex(paint(256, 192, (g) => {
-    const sky = g.createLinearGradient(0, 0, 0, 192), c = time === "dawn" ? ["#5c7396", "#c79a94", "#e8bd97"] : time === "day" ? ["#a9bccb", "#c4d0d8", "#d5dcdf"] : ["#152038", "#26324f", "#3c4260"];
-    sky.addColorStop(0, c[0]); sky.addColorStop(0.55, c[1]); sky.addColorStop(1, c[2]); g.fillStyle = sky; g.fillRect(0, 0, 256, 192);
-    // the backs of the houses over the way
-    const dark = time === "evening" ? "#141a29" : time === "dawn" ? "#4a4550" : "#7d7a78";
-    g.fillStyle = dark; g.beginPath(); g.moveTo(0, 104); g.lineTo(40, 80); g.lineTo(80, 104); g.lineTo(120, 78); g.lineTo(162, 104); g.lineTo(206, 80); g.lineTo(256, 108); g.lineTo(256, 192); g.lineTo(0, 192); g.fill(); rect(g, dark, 96, 62, 13, 34);
-    for (const [x, y, on] of [[24, 120, 1], [62, 122, 0], [132, 120, 0], [178, 118, 1], [222, 124, 0]] as const) rect(g, on ? (time === "day" ? "#a9b4ba" : "#ffce76") : "rgba(0,0,0,0.25)", x, y, 17, 23);
-    // steam: thick at the bottom and the corners, with drips run through it
-    const R = rng(8), fog = (x: number, y: number, rr: number, k: number) => { const gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, `rgba(222,226,222,${k})`); gr.addColorStop(1, "rgba(222,226,222,0)"); g.fillStyle = gr; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); };
-    for (let i = 0; i < 40; i++) fog(R.next() * 256, 192 - R.next() * R.next() * 150, 26 + R.next() * 34, 0.16 + R.next() * 0.16); for (const x of [0, 256]) for (let i = 0; i < 7; i++) fog(x, 20 + i * 28, 44, 0.24);
-    for (let i = 0; i < 18; i++) { const x = R.next() * 256, y = 40 + R.next() * 90, l = 24 + R.next() * 70; g.strokeStyle = "rgba(20,28,44,0.42)"; g.lineWidth = 1.5 + R.next(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + (R.next() - 0.5) * 4, y + l); g.stroke(); disc(g, "rgba(255,255,255,0.55)", x, y + l, 1.8, 2.6); }
-  }));
-  { const P = r.parts(true); P.add(new T.PlaneGeometry(1.34, 1.02), time === "evening" ? "#e6e6e6" : "#ffffff", { at: [0.04, 1.6, z0 - 0.09] }); r.flat(P, { map: glass, name: "outside", pass: true }); }
+  // ── outside: the yard, the backs of the houses over the way, somebody's telly, the mill ──
+  const V = new View(r, time, rain);
+  V.sky([6, -2, -90], 190, 70); V.ground(-14, 22, -16, z0 - 0.15, -0.16); V.wall(-7, 9, -6.2, 1.95, [2.1, 3.05, "#4d6a58"]);
+  V.row(-13, 8, -17, { lit: (i, k) => (eve ? [0.95, 0, 0.8, 0, 0.9, 0.35, 0, 1][(i * 3 + k) % 8] : time === "dawn" ? [0.9, 0, 0, 0, 0, 0.8, 0, 0][(i * 3 + k) % 8] : [0.5, 0, 0, 0, 0, 0, 0, 0][(i * 3 + k) % 8]), seed: 5 }); V.town(-4.5, -74);
+  V.line([-3.4, 2.1, -4.9], [5.6, 2.25, -5.6], [[0.42, 0.5, 0.62, "#d9d5c8"], [0.56, 0.46, 0.55, "#5f7396"]]);
+  V.P.cyl(0.045, 0.05, 2.5, -3.4, 1.05, -4.9, V.c("#6d6a62"), 7); V.done(); V.fall([1.2, -0.4, z0 - 1.1], 7, 4.4, 0, 3, 1.5); V.glass([WX0, WY, z0 - 0.07], WW, WH, 0, { steam: 0.72, drops: 70 });
+  if (eve) { const t = r.parts(); t.panel(0.95, 0.85, -13 + 4.4 * 3 + 4.4 - 1.25, 1.62, -14.18, "#9fc4ff"); const m = r.flat(t, { pass: true, name: "their telly" }); r.on((s) => { const k = 0.55 + 0.25 * Math.sin(s * 7.3) * Math.sin(s * 2.9) + 0.2 * Math.sign(Math.sin(s * 1.7 + Math.sin(s * 0.9) * 2)); m.material.color.setRGB(k * 0.8, k * 0.9, k); }); }
 
   // ── everything painted: one mesh of joinery, one of things ──
   const J = r.parts(), P = r.parts(), M = r.parts(); // wood and paint; things; bright metal
   const white = "#f0e9d6", cup = "#dfe3cf", cupD = tone(cup, -0.09), knob = "#8d6a3a";
   // the window: reveal, frame, a middle bar, the sill
-  J.in({ at: [0.04, 1.6, z0] }, () => { const w = 1.24, hh = 0.92; for (const s of [-1, 1]) { J.box(0.05, hh, 0.1, s * (w / 2 + 0.0), 0, -0.05, white); J.box(w, 0.05, 0.1, 0, s * (hh / 2), -0.05, white); } J.box(0.05, hh, 0.045, 0.1, 0, -0.045, white); J.box(w * 0.55, 0.035, 0.04, -0.27, 0.2, -0.045, white); frame(J, w + 0.05, hh + 0.05, 0.06, 0.025, white); J.rbox(w + 0.26, 0.035, 0.17, 0.01, 0, -hh / 2 - 0.035, 0.06, white); });
+  J.in({ at: [WX0, WY, z0] }, () => { const w = WW, hh = WH; for (const s of [-1, 1]) { J.box(0.05, hh, 0.14, s * (w / 2), 0, -0.06, white); J.box(w, 0.05, 0.14, 0, s * (hh / 2), -0.06, white); } J.box(0.048, hh, 0.045, 0.12, 0, -0.06, white); J.box(w * 0.55, 0.034, 0.04, -0.3, 0.22, -0.06, white); frame(J, w + 0.05, hh + 0.05, 0.06, 0.025, white); J.rbox(w + 0.26, 0.035, 0.19, 0.01, 0, -hh / 2 - 0.035, 0.07, white); });
   // the back door: its glass is frosted, the light of the yard behind it; the cat flap nobody uses
   J.in({ at: [-1.38, 0, z0] }, () => {
     frame(J, 0.8, 4.04, 0.07, 0.035, white); J.box(0.8, 2.02, 0.03, 0, 1.01, 0.012, "#6f8f86", undefined, [0.75, 1]);
