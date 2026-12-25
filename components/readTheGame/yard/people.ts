@@ -157,7 +157,7 @@ export class Flag extends Calls<FlagQ> {
     const front = (p: Person, clip: string, t: number, yaw: number) => { p.place(0, 0, yaw).pose(clip, t); const o = new THREE.Vector3(); return Math.min(...["Head", "Hips", "Spine02", "LeftToeBase", "RightToeBase", "LeftFoot", "RightFoot", "LeftLeg", "RightLeg", "LeftShoulder", "RightShoulder"].map((b) => p.joint(b, o).z - (/Toe|Leg/.test(b) ? 0.07 : /Hips/.test(b) ? 0.16 : 0.11))); };
     this.offRun = front(this.runner, "sprint", 3, Math.PI); this.offLast = front(this.last, "ready_shuffle", 5 % 1, 0.15); this.set(0); }
   
-  protected set() { this.stop = this.K + 0.62; }
+  protected set(_n: number) { this.stop = this.K + 0.62; }
   /** Every man t seconds from the kick. */
   private put(n: number, t: number, dt: number) {
     const q = this.q, s = q.side[n], run = q.pace[n], L = 17, zr = L - q.past[n] - run * t * (t > 0 ? 1.12 : 1), zd = L + 0.25 * Math.min(0, t) * -1.2 + (t > 0 ? -2.6 * t : 0), px = -s * 3.4, pz = 27;
@@ -170,7 +170,7 @@ export class Flag extends Calls<FlagQ> {
     const c = this.q.cam, z = on || back ? ease(this.age / 0.5) : 0, near: Cam = { at: [c.at[0], c.at[1] * 0.8, 30], look: [this.q.side[n] * 1.4, 0.9, 16.5], fov: c.fov * 0.62 }; this.y.look(mixCam(c, near, this.phase === "done" ? 1 : z));
   }
   protected why() { const c = this.q.past.map((o) => Math.abs(Math.round(o * 100))), i = c.indexOf(Math.min(...c)); return `${this.right} of 3. The closest was ${c[i]} cm ${this.q.past[i] > 0 ? "off" : "on"}`; }
-  tags(): Tag[] { const p = this.q.past[this.n]; return this.phase === "act" && this.age > 0.5 ? [{ text: `${Math.abs(Math.round(p * 100))} cm ${p > 0 ? "offside" : "onside"}`, p: { x: this.q.side[this.n] * 2.6, y: 2.1, z: 17 - p }, tone: p > 0 ? "red" : "lime" }] : []; }
+  tags(): Tag[] { const p = this.q.past[this.n]; return this.phase === "act" && this.age > 0.5 ? [{ text: `${Math.abs(Math.round(p * 100))} cm ${p > 0 ? "offside" : "onside"}`, p: { x: 0, y: 3.4, z: 17 }, tone: p > 0 ? "red" : "lime" }] : []; }
 }
 export type { V3 };
 void WHITE;

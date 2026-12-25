@@ -1,4 +1,4 @@
-/** What the ball does after the strike, and how the keeper goes for it. Also: can this defender get to that pass? */
+/** What the ball does after the strike, and how the keeper goes for it. */
 import type { Deed } from "./bodies";
 import { ballAt, LAST, type Moment } from "./moment";
 import { clamp, mix, type Spot } from "./view";
@@ -47,13 +47,4 @@ export function shotOf(m: Moment, keeper: { man: number; at: Spot } | null, big:
       return { x: P.x + turn * 3.4 * roll(s, 1.3), y: P.y + (end === "post" ? 6.5 : 5) * roll(s, 1.4), z: fall(P.z, 1.8, s) };
     },
   };
-}
-/** Metres a man covers from standing: a beat to react, then up to full speed (the same as tools/read-the-game/model.py). */
-export function run(t: number) { const u = Math.max(0, t - 0.4), tv = 6.6 / 5; return u < tv ? 2.5 * u * u : 2.5 * tv * tv + 6.6 * (u - tv); }
-/** Where and when a man standing at p gets to the last pass. */
-export function cutOut(m: Moment, p: Spot): { at: number; spot: Spot } {
-  const go = m.go, got = m.pass!.got, a = ballAt(m, go), b = ballAt(m, got), D = Math.hypot(b.x - a.x, b.y - a.y), sp = Math.max(8, D / (got - go)), high = m.pass!.top > 1.9;
-  let best = { s: -9, u: 1 };
-  for (let i = 0; i < 24; i++) { const u = 0.08 + (0.92 * i) / 23; if (high && i < 21) continue; const s = run((D * u) / sp) + 0.6 - Math.hypot(a.x + (b.x - a.x) * u - p.x, a.y + (b.y - a.y) * u - p.y); if (s > 0.2 && best.s <= 0.2) { best = { s, u }; break; } if (s > best.s) best = { s, u }; }
-  const at = go + best.u * (got - go), q = ballAt(m, at); return { at, spot: { x: q.x, y: q.y } };
 }

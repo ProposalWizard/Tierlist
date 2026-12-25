@@ -1,5 +1,5 @@
 """Turns real moments into questions, with every answer marked. One function a kind; nothing returned = not a fair question.
-D the defender · K the keeper · P the pass · S lights out · B where's the ball"""
+K the keeper · P the pass · S lights out · N what happens next"""
 import numpy as np, model as M, passes as P
 from model import G0, G1, GX
 STEP, RING = .8, 5.6                                             # the marking grid (m), and how far a defender gets in his second
@@ -9,22 +9,6 @@ def near(q, p): return int(np.hypot(*(q - p).T).argmin())
 def path(a, b, q):                                               # q: how far along a->b its nearest point is, and how far away
     d = b - a; u = np.clip(((q - a) @ d) / max(1e-9, float(d @ d)), 0, 1); return u, np.hypot(*(q - a - u[:, None] * d).T)
 def on_target(m): e, z = m.m["end"], m.m.get("endZ"); return G0 < e[0] < G1 and e[1] <= 1.2 and (z is None or z < 2.44)
-def defend(m):
-    """One second before the last pass. One defender. Where should he be when it is hit?"""
-    lp = P.last_pass(m)
-    if m.m["what"] != "shot" or not lp or not 5 < lp["d"] < 34 or lp["t"] < 1.55 or lp["got"] - lp["t"] < .3 or m.keeper is None: return []
-    men, ball = m.at(lp["t"]); men0, _ = m.at(lp["t"] - 1); a = ball[:2]; got = m.ball[round(lp["got"] / m.dt), :2]; sp = max(8., lp["d"] / (lp["got"] - lp["t"])); high = lp["top"] > 1.9; out = []
-    for k, i in enumerate(m.opp):
-        c = men0[i]
-        if np.hypot(*(c - got)) > 11 or c[1] > a[1] + 12 or not 1 < c[1] < 45: continue
-        q, ok, n = disc(c, RING); ch = [x for x in M.choices(m, lp["t"], lp["by"], grid=q, k=k) if not x["off"]]
-        if len(ch) < 2: continue
-        L = np.stack([x["like"] for x in ch]); V = np.exp(L).sum(0); lo, hi = V[ok].min(), np.quantile(V[ok], .85); left = L.argmax(0)
-        if hi < 1.35 * lo: continue
-        s = np.clip((hi - V) / (hi - lo), 0, 1) ** 1.15; sv = M.lane(a, got, q, sp, high); cut = np.clip((sv + .3) / .8, 0, 1); s = np.maximum(s, .93 * cut); stop = sv > .3
-        sh, e = m.at(4.0)[1][:2], np.array(m.m["end"][:2], float); u, n2 = path(sh, e, q); block = (n2 < .7) & (u > .05) & (u < .95) & ~stop; s = np.where(block, np.maximum(s, .75), s); at = near(q, men[i]); good = float((s[ok] > .8).mean())
-        out.append(dict(kind="D", man=i, t=lp["t"] - 1, go=lp["t"], grid=s, ok=ok, n=n, c=c, stop=stop, block=block, left=np.array([x["man"] for x in ch])[left], pro=float(s[at]), stay=float(s[near(q, c)]), good=good, ratio=float(hi / lo), lp=lp, fair=float(min(1.2, np.log(hi / lo)) + min(good, .2) * 2 - max(0, good - .35) * 3 - .5 * s[near(q, c)] + .2 * stop[ok].any())))
-    return sorted(out, key=lambda x: -x["fair"])[:2]
 def keep(m):
     """The goal is empty and the shot is coming. Where does the keeper stand?"""
     if m.m["what"] != "shot" or m.keeper is None or m.m["body"] == "Head" or m.m.get("type") == "Penalty": return []
@@ -61,15 +45,20 @@ def look(m):
         if not 4 <= len(inn) <= 6: continue
         p = men[inn]; sep = float((np.hypot(*(p[:, None] - p[None]).transpose(2, 0, 1)) + np.eye(len(p)) * 99).min())
         if sep < 2.8: continue
-        out.append(dict(kind="S", man=-1, t=f * m.dt, go=f * m.dt, find=inn, c=c, fair=float(min(sep, 5) / 5 + (len(inn) == 5) * .3 + min(np.std(p[:, 0]), 7) / 12)))
+        out.append(dict(kind="S", sep=sep, man=-1, t=f * m.dt, go=f * m.dt, find=inn, c=c, fair=float(min(sep, 5) / 5 + (len(inn) == 5) * .3 + min(np.std(p[:, 0]), 7) / 12)))
     return sorted(out, key=lambda a: -a["fair"])[:1]
-def ball(m):
-    """Everybody is looking at it. Where is the ball?"""
-    out = []
-    if m.m["what"] != "shot": return []                          # before a corner nobody is following the ball
-    for f in range(6, 21, 2):
-        men, b = m.men[:, f], m.ball[f, :2]; d = np.sort(np.hypot(*(men - b).T)); c = np.array([np.clip(b[0], 15, 53), np.clip(b[1] - 2, 9, 34)]); inn = (np.abs(men[:, 0] - c[0]) < 15) & (np.abs(men[:, 1] - c[1]) < 16)
-        if m.ball[f, 2] > 1.2 or inn.sum() < 8 or not 3 < b[1] < 44 or not 3 < b[0] < 65: continue
-        mid = np.median(men[inn], axis=0); out.append(dict(kind="B", man=-1, t=f * m.dt, go=f * m.dt, at=b.copy(), c=c, fair=float(min(12, np.hypot(*(b - mid))) / 12 + (1.0 < d[0] < 4) * .4 + min(12, inn.sum()) / 24)))
-    return sorted(out, key=lambda a: -a["fair"])[:1]
-KINDS = {"D": defend, "K": keep, "P": give, "S": look, "B": ball}
+def shoot(m):
+    """The real picture as he hits it. What happens next? The answer is what did."""
+    o = m.m.get("outcome")
+    if m.m["what"] != "shot" or m.keeper is None or m.m.get("type") == "Penalty" or o not in ("Goal", "Saved", "Off T", "Blocked", "Post"): return []
+    b = m.ball[20, :2]; e = m.m["end"]; d = float(np.hypot(b[0] - GX, b[1])); wide = abs(e[0] - GX) - 3.66
+    return [dict(kind="N", man=-1, t=4.0, go=4.0, end=o, dist=d, c=b, fair=float((o == "Goal") * .5 + (d < 16) * .5 + (.4 if wide < 1.5 else 0) + min(m.m.get("xg") or 0, .4)))]
+def good(q):
+    """THE RULE every real moment must pass. Clear best answer, a reason you can see, real danger, easy to read on a phone. If not, why it is out."""
+    m, k = q["m"], q["kind"]; e = m.m.get("end") or [0, 99]; danger = m.m.get("outcome") in ("Goal", "Saved", "Post") or (e[1] <= 1.2 and G0 - .3 < e[0] < G1 + .3)
+    if k == "N": return "a hopeful one from far out" if q["dist"] > 22 else "nothing in it" if (m.m.get("xg") or 0) < .06 and q["end"] != "Goal" else True
+    if k == "P":
+        rest = sorted((p for i, (p, _) in q["mark"].items() if i != q["to"]), reverse=True); return "another pass was as good" if rest[0] > 68 else "too few men to choose from" if len(q["mark"]) < 4 else "nothing comes of it" if not (danger or (m.m.get("xg") or 0) > .1) else True
+    if k == "K": return "the shot was off target" if not q["on"] else "standing on the line is fine too" if q["stay"] > .5 else "almost anywhere is fine" if q["good"] > .2 else "too far out" if q["dist"] > 23 else "the real keeper stood somewhere else" if q["pro"] < .45 else True
+    if k == "S": return "not five of them" if len(q["find"]) != 5 else "no danger" if m.ball[round(q["t"] / m.dt), 1] > 32 else "two stand on each other" if q["sep"] < 3.2 else True
+KINDS = {"K": keep, "P": give, "S": look, "N": shoot}

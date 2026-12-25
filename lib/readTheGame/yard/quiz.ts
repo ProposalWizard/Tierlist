@@ -11,7 +11,9 @@ export type PlaceName = "stadium" | "street" | "beach" | "hall";
 /** speed m/s, degrees up, degrees right, side spin, back spin (turns a second) */
 export type Hit = [number, number, number, number, number];
 export interface CamQ { at: [number, number, number]; look: [number, number, number]; fov: number }
-interface Base { place: PlaceName; ground: Ground; cam: CamQ; seed: number }
+/** What of it really happened: who, in which match, when (Wyscout, CC BY 4.0). Only there when it is true. */
+export interface Real { who: string; match: string; when: string; comp: string }
+interface Base { place: PlaceName; ground: Ground; cam: CamQ; seed: number; real?: Real }
 export interface TrickQ extends Base { k: "trick"; props: Prop[]; ball: [number, number, number]; hit: Hit; stop: number; names: string[] }
 export interface WhichQ extends Base { k: "which"; ball: [number, number, number]; hits: Hit[]; stop: number }
 export interface LandQ extends Base { k: "land"; ball: [number, number, number]; hit: Hit; stop: number }

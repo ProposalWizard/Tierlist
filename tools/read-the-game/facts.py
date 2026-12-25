@@ -20,7 +20,7 @@ def goal(i):
     top = [n for i, n in enumerate(top) if short(n) not in [short(m) for m in top[:i]] + [short(who)]]
     if len(top) < 3: return print("few", i)
     opts = R.sample(top, 3) + [who]; R.shuffle(opts); t0 = P[0][0]
-    a, b = g["home"], g["away"]; sc = g["score"]; return dict(k="goal", comp=g["comp"], stage=g["stage"], home=a, away=b, team=s["team"], score=sc, min=s["minute"], body=s["body"], move=[[round(t0 - m[0], 2), *[round(v, 1) for v in m[2] + m[3]], short(m[4]), short(m[5])] for m in P], secs=round(t0, 2), shot=[round(v, 1) for v in s["ball"]], end=round((s["end"] or [34, 0])[0], 1), z=s["endZ"] or .6, who=short(who), options=[short(o) for o in opts])
+    a, b = g["home"], g["away"]; sc = g["score"]; return dict(k="goal", comp=g["comp"], stage=g["stage"], home=a, away=b, team=s["team"], score=sc, final=g["final"], min=s["minute"], body=s["body"], move=[[round(t0 - m[0], 2), *[round(v, 1) for v in m[2] + m[3]], short(m[4]), short(m[5])] for m in P], secs=round(t0, 2), shot=[round(v, 1) for v in s["ball"]], end=round((s["end"] or [34, 0])[0], 1), z=s["endZ"] or .6, who=short(who), options=[short(o) for o in opts])
 def chances(n):
     ok = [s for s in S if s["type"] in ("Open Play", "From Corner", "Regular Play") or s["type"].startswith("Open")]; out, used = [], set()
     for lvl in range(9000):

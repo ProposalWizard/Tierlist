@@ -24,6 +24,11 @@
 .c0 { --c: #ff7a66; } .c1 { --c: #ffa24d; } .c2 { --c: #ffd84d; } .c3 { --c: #63e79f; } .c4 { --c: #e6ff4d; }
 .rg-count { display: inline-block; min-width: 1.1em; text-align: center; font: 900 1em/1 UsArchivo, sans-serif; color: var(--lit); }
 
+/* the answers: one tap */
+.rg-opts { display: grid; gap: 8px; padding: 0 5px; } .rg-opts.n2, .rg-opts.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rg-opts.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rg-opts .us-btn { width: 100%; min-width: 0; min-height: 56px; padding: 0 4px; font-size: clamp(15px, 4.6cqw, 19px); } .rg-opts .us-btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .rg-opts .us-btn.on:disabled { opacity: 1; }
+.rg-q.yes h2 { color: var(--lit); } .rg-q.no h2 { color: #ff7a66; }
+
 /* the front page: the move plays on behind the words */
 .rg-home { position: absolute; inset: 0; pointer-events: none; } .rg-home > * { pointer-events: auto; } .rg-home .us-head { pointer-events: none; top: clamp(50px, calc(58.3cqh - 84cqw), 128px); } /* always above the ad boards, whatever the shape of the screen */
 .rg-veil { position: absolute; inset: 0; pointer-events: none !important; background: linear-gradient(#05080fd9, #05080f73 24%, #05080f00 40%, #05080f00 56%, #05080fe6 80%, #05080f); }
@@ -35,7 +40,7 @@
 .rg-iq { display: grid; justify-items: center; text-align: center; margin: auto 0; padding: 4px 0; }
 .rg-iq small { font-size: 23px; line-height: 1; color: #dbe5f5; } .rg-iq > b { font: 900 min(33cqw, 21cqh, 150px)/.94 UsArchivo, sans-serif; letter-spacing: -.05em; color: var(--lit); transform: skewX(-8deg); font-variant-numeric: tabular-nums; text-shadow: 0 0 60px #e6ff4d59, 0 6px 0 #5e690c; }
 .rg-iq strong { margin-top: 12px; font-size: 33px; line-height: 1; } .rg-iq i { display: block; width: 230px; height: 8px; margin: 10px 0 7px; background: #26334f; } .rg-iq i em { display: block; height: 100%; background: linear-gradient(90deg, #a8bd20, var(--lit)); }
-.rg-rows { display: grid; gap: 9px; padding: 6px 6px 16px; margin: auto 0; } .rg-rows > div { display: grid; grid-template-columns: 104px 1fr 40px; align-items: center; gap: 10px; font-size: 21px; line-height: 1; } .rg-rows.vs > div { grid-template-columns: 104px 1fr 34px 34px; }
+.rg-rows { display: grid; gap: 9px; padding: 6px 6px 16px; margin: auto 0; } .rg-rows > div { display: grid; grid-template-columns: 118px 1fr 40px; align-items: center; gap: 10px; font-size: 21px; line-height: 1; } .rg-rows.vs > div { grid-template-columns: 118px 1fr 34px 34px; }
 .rg-rows i { height: 12px; background: #26334f; transform: skewX(-10deg); overflow: hidden; } .rg-rows i em { display: block; height: 100%; background: var(--c); } .rg-rows b { font: 900 18px/1 UsArchivo, sans-serif; text-align: right; font-variant-numeric: tabular-nums; color: var(--c); } .rg-rows b.them { color: #a9c8ff; }
 .rg-duel { display: flex; justify-content: center; margin: 2px 0 8px; } .rg-duel .rg-bug { height: 46px; font-size: 25px; line-height: 46px; } .rg-duel .rg-bug .n { max-width: 120px; background: #1f3054; font: 900 23px/46px UsSofia, sans-serif; } .rg-duel .rg-bug .n b { overflow: hidden; text-overflow: ellipsis; } .rg-duel .rg-bug .v { background: #fff; color: var(--ink); } .rg-duel .rg-bug .v.win { background: var(--lit); }
 .rg-feet { flex: none; display: grid; gap: 10px; }
@@ -44,5 +49,5 @@
 .rg-how > header { display: flex; justify-content: center; } .rg-how > header h2 { font-size: 27px; white-space: nowrap; } .rg-how ol { gap: 8px; } .rg-how li { grid-template-columns: 132px 1fr; gap: 16px; } .rg-how li img { width: 132px; height: 88px; object-fit: cover; box-shadow: 0 0 0 1px #ffffff29, 0 6px 16px #000a; } .rg-how li p { font-size: 25px; }
 .rg-brain { display: flex; flex-direction: column; } .rg-brain .rg-iq { margin: 10px 0 18px; } .rg-brain .rg-rows { gap: 15px; padding: 6px 18px 22px; margin: 0; } .rg-three { display: grid; grid-template-columns: repeat(3, 1fr); margin: 4px 14px 18px; } .rg-three span { display: grid; justify-items: center; gap: 5px; padding: 12px 4px; font-size: 18px; line-height: 1; color: #dbe5f5; text-align: center; } .rg-three span + span { box-shadow: inset 1px 0 0 #ffffff24; } .rg-three b { font: 900 27px/1 UsArchivo, sans-serif; color: #fff; }
 .rg-none { color: var(--soft); }
-@container (max-height: 700px) { .rg-dock { padding-top: 10px; gap: 10px; } .rg-q, .rg-v { min-height: 56px; } .rg-dock .us-btn { min-height: 54px; } .rg-rows { gap: 7px; padding-bottom: 10px; } .rg-iq strong { margin-top: 8px; font-size: 29px; } .rg-iq i { margin: 8px 0 6px; } .rg-how li { grid-template-columns: 116px 1fr; } .rg-how li img { width: 116px; height: 76px; } .rg-how li p { font-size: 23px; } .rg-feet { gap: 8px; } }
+@container (max-height: 700px) { .rg-dock { padding-top: 10px; gap: 10px; } .rg-q, .rg-v { min-height: 56px; } .rg-dock .us-btn { min-height: 52px; } .rg-rows { gap: 7px; padding-bottom: 10px; } .rg-iq strong { margin-top: 8px; font-size: 29px; } .rg-iq i { margin: 8px 0 6px; } .rg-how li { grid-template-columns: 116px 1fr; } .rg-how li img { width: 116px; height: 76px; } .rg-how li p { font-size: 23px; } .rg-feet { gap: 8px; } }
 @container (max-width: 374px) { .rg-bug .b { min-width: 112px; } .rg-bug > span { padding: 0 8px; } .rg-q h2 { font-size: 27px; } .rg-q p { font-size: 18px; } .rg-v h2 { font-size: 22px; } .rg-v { gap: 10px; } }

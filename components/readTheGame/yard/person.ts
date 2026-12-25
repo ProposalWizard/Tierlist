@@ -4,6 +4,7 @@ import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 
 export type Kit = "white" | "red" | "orange" | "lime" | "blue";
 const KITS: Record<Kit, [number, number, number]> = { white: [0xf2f5fb, 0xdfe7f7, 0xf2f5fb], red: [0xc4122b, 0x7c0b1c, 0xc4122b], orange: [0xff7a12, 0x23180f, 0xff7a12], lime: [0xd7f22c, 0x18233c, 0xd7f22c], blue: [0x1c49c9, 0x0d2566, 0x1c49c9] };
+const TRIM: Record<Kit, number> = { white: 0x1c2f5c, red: 0xf4f0ea, orange: 0x23180f, lime: 0x18233c, blue: 0xf2f5fb };
 const SKINS = [0xe0ab86, 0xc78a63, 0x94603f, 0x633c26, 0x432718], HAIRS = [0x120d0a, 0x3a2415, 0x1a1512];
 /** bone turns as 16-bit steps, and the hips' place: written by tools/read-the-game/moves.mjs */
 export interface Moves { bones: string[]; fps: number; clips: Record<string, { n: number; at: number; secs: number; loop?: boolean; [k: string]: unknown }>; q: Int16Array; h: Float32Array }
@@ -14,6 +15,13 @@ const FRAG = `
   float cloth=(1.-smoothstep(.16,.34,rb))*step(vRest.y,1.50)*smoothstep(.05,.16,lum);float hand=step(abs(vRest.x),.30);
   float boot=step(vRest.y,uCut.z);float fold=clamp(lum/.72,.35,1.25);
   vec3 kit=vRest.y>uCut.x?uShirt:(vRest.y>uCut.y?uShorts:uSocks);
+  // the shirt goes all the way up: over the shoulders to a collar, and down the arms to a hem
+  vec2 nk=vec2(vRest.x-.004,vRest.z+.058);float nr=length(nk),front=smoothstep(0.,.05,nk.y)*smoothstep(.06,.0,abs(nk.x));
+  float gap=max(nr-.077-front*.010,(mix(1.522,1.462,smoothstep(-.05,.02,nk.y))-vRest.y)*.9);
+  float ax=abs(vRest.x),al=clamp(dot(vec2(ax-.17,vRest.y-1.436),vec2(.322,-.947)),-.2,.5);
+  float body=step(uCut.x,vRest.y)*smoothstep(-.0015,.0015,gap)*step(vRest.y,1.562)*(1.-smoothstep(.155,.160,al)*step(.17,ax));
+  float neck=(1.-smoothstep(.013,.016,gap))*step(1.40,vRest.y)*body,cuff=smoothstep(.139,.143,al)*body*step(.17,ax);
+  float bare=body*(1.-cloth);cloth=max(cloth*step(vRest.y,1.45),body);fold=mix(fold,.93,bare);kit=mix(kit,uTrim,max(neck,cuff));
   vec3 skin=uSkin*clamp(lum/uSkinLum,.3,1.7);
   float isHair=step(1.5,vRest.y)*(1.-smoothstep(.05,.11,lum));
   vec3 c=mix(skin,kit*fold,cloth);c=mix(c,uHair*clamp(lum*14.,.5,1.6),isHair);c=mix(c,vec3(.05,.055,.07),boot*(1.-smoothstep(.2,.3,rb)*.0));
@@ -25,9 +33,9 @@ export class Person {
   constructor(body: Body, private moves: Moves, kit: Kit, seed = 0) {
     const g = clone(body.scene); this.root.add(g); this.mesh = g.getObjectByName("Body") as THREE.SkinnedMesh; this.mesh.frustumCulled = false; this.mesh.castShadow = true; this.mesh.receiveShadow = true;
     const [a, b, c] = KITS[kit], skin = SKINS[(seed * 3 + 1) % 5], col = (h: number) => new THREE.Color(h), S = body.meta.skinAvg, K = body.meta.kit;
-    this.u = { uShirt: { value: col(a) }, uShorts: { value: col(b) }, uSocks: { value: col(c) }, uSkin: { value: col(skin) }, uHair: { value: col(HAIRS[seed % 3]) }, uSkinLum: { value: S[0] * 0.3 + S[1] * 0.59 + S[2] * 0.11 }, uCut: { value: new THREE.Vector3(K.hemY, K.sockY, K.bootY) }, uGhost: { value: 0 } };
+    this.u = { uShirt: { value: col(a) }, uShorts: { value: col(b) }, uTrim: { value: col(TRIM[kit]) }, uSocks: { value: col(c) }, uSkin: { value: col(skin) }, uHair: { value: col(HAIRS[seed % 3]) }, uSkinLum: { value: S[0] * 0.3 + S[1] * 0.59 + S[2] * 0.11 }, uCut: { value: new THREE.Vector3(K.hemY, K.sockY, K.bootY) }, uGhost: { value: 0 } };
     const m = (this.mat = (this.mesh.material as THREE.MeshStandardMaterial).clone()); m.roughness = 0.72; m.side = THREE.FrontSide;
-    m.onBeforeCompile = (s) => { Object.assign(s.uniforms, this.u); s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vRest;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvRest=position;"); s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vRest;uniform vec3 uShirt,uShorts,uSocks,uSkin,uHair,uCut;uniform float uSkinLum,uGhost;").replace("#include <map_fragment>", `#include <map_fragment>${FRAG}`); };
+    m.onBeforeCompile = (s) => { Object.assign(s.uniforms, this.u); s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vRest;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvRest=position;"); s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vRest;uniform vec3 uShirt,uShorts,uSocks,uSkin,uHair,uCut,uTrim;uniform float uSkinLum,uGhost;").replace("#include <map_fragment>", `#include <map_fragment>${FRAG}`); };
     m.customProgramCacheKey = () => "rtg-man"; this.mesh.material = m;
     const all = new Map<string, THREE.Bone>(); g.traverse((o) => { if ((o as THREE.Bone).isBone || moves.bones.includes(o.name)) all.set(o.name, o as THREE.Bone); }); this.bones = moves.bones.map((n) => all.get(n)); this.hips = all.get("Hips");
     // fingers rest half closed, never a flat hand
