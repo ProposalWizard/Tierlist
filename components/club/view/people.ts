@@ -10,7 +10,7 @@ export interface Man { x: number; y: number; z: number; ry: number; act: Act; ph
 const N = 420;
 
 export class People {
-  readonly group = new THREE.Group(); readonly men: Man[] = [];
+  readonly group = new THREE.Group(); readonly men: Man[] = []; private looks = new Float32Array(N * 15);
   private mesh: THREE.InstancedMesh; private dark: THREE.InstancedMesh; private col: THREE.InstancedBufferAttribute[]; private move: THREE.InstancedBufferAttribute; private R = rng(11); private thin: THREE.BufferGeometry; private full: THREE.BufferGeometry; private o = new THREE.Object3D();
   constructor(geo: THREE.BufferGeometry, thin: THREE.BufferGeometry, private u: Shared) {
     const g = geo.clone(); this.col = ["iShirt", "iLegs", "iSkin", "iHair", "iSock"].map((n) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3); g.setAttribute(n, a); return a; }); this.move = new THREE.InstancedBufferAttribute(new Float32Array(N * 2), 2).setUsage(THREE.DynamicDrawUsage); g.setAttribute("iMove", this.move); this.thin = thin.clone(); this.thin.setAttribute("iMove", this.move); ["iShirt", "iLegs", "iSkin", "iHair", "iSock"].forEach((n, i) => this.thin.setAttribute(n, this.col[i])); this.full = g;
@@ -38,15 +38,15 @@ export class People {
   far(v: boolean) { this.mesh.geometry = v ? this.thin : this.full; }
   clear() { this.men.length = 0; }
   add(m: Partial<Man> & { x: number; z: number }, who: "fan" | "player" | "builder" | "staff"): Man | null {
-    const i = this.men.length; if (i >= N) return null; const R = this.R, pick = (a: string[]) => a[(R() * a.length) | 0], put = (k: number, c: THREE.Color) => c.toArray(this.col[k].array as Float32Array, i * 3), hex = (h: string) => new THREE.Color(h), k1 = this.u.uKit1.value, k2 = this.u.uKit2.value;
+    const i = this.men.length; if (i >= N) return null; const R = this.R, pick = (a: string[]) => a[(R() * a.length) | 0], put = (k: number, c: THREE.Color) => c.toArray(this.looks, i * 15 + k * 3), hex = (h: string) => new THREE.Color(h), k1 = this.u.uKit1.value, k2 = this.u.uKit2.value;
     const loyal = R() < 0.45; put(0, who === "player" ? k1 : who === "builder" ? hex("#f07818") : who === "staff" ? k2 : loyal ? (R() < 0.75 ? k1 : k2) : hex(pick(COAT))); put(1, who === "player" ? k2 : hex(pick(LEGS))); put(2, hex(pick(SKIN))); put(3, who === "builder" ? hex("#ffd021") : R() < 0.25 && who === "fan" ? k1 : hex(pick(HAIR))); put(4, who === "player" ? k1 : hex(pick(LEGS)));
-    this.col.forEach((a) => (a.needsUpdate = true)); const q: Man = { y: 0, ry: R() * 6.28, act: Act.Stand, ph: R() * 6.28, sp: 1, k: 0.96 + R() * 0.14, ...m }; this.men.push(q); return q;
+    const q: Man = { y: 0, ry: R() * 6.28, act: Act.Stand, ph: R() * 6.28, sp: 1, k: 0.96 + R() * 0.14, ...m }; this.men.push(q); return q;
   }
   /** Fill the paths, the training pitch and the queues from what stands on the land. */
   settle(s: ClubState, watching: number[][] = []) {
     this.clear(); this.R = rng(11); const R = this.R, roads = s.things.filter((t) => t.kind === "road"), on = new Map(roads.map((t) => [t.x + "," + t.y, t])), crowd = s.crowd ?? 0.5;
     for (const w of watching) this.add({ x: w[0], y: w[1], z: w[2], ry: (w[3] * Math.PI) / 180 + (R() - 0.5) * 0.6 }, "fan");
-    if (roads.length) for (let i = 0, n = Math.min(170, Math.round(roads.length * 0.95 * crowd * 2)); i < n; i++) {
+    if (roads.length) for (let i = 0, n = Math.min(140, Math.round(roads.length * 0.95 * crowd * 2)); i < n; i++) {
       let c = roads[(R() * roads.length) | 0], to = c, from = c; const lane = (R() - 0.5) * 1.1, sp = 0.85 + R() * 0.5; const next = () => { const o = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => on.get(c.x + a + "," + (c.y + b))).filter((q): q is (typeof roads)[number] => !!q), w = o.filter((q) => q !== from); from = c; to = (w.length ? w : o)[(R() * (w.length || o.length)) | 0] ?? c; };
       next(); let t = R(); const go = (m: Man, dt: number) => { t += dt * sp * 0.75; if (t >= 1) { t -= 1; c = to; next(); } const ax = wx(c.x + 0.5), az = wx(c.y + 0.5), bx = wx(to.x + 0.5), bz = wx(to.y + 0.5), dx = bx - ax, dz = bz - az; const X = ax + dx * t - Math.sign(dz) * lane * 0.6, Z = az + dz * t + Math.sign(dx) * lane * 0.6, k = Math.min(1, dt * 5) || 1; const want = Math.atan2(X - m.x || dx * 1e-3, Z - m.z || dz * 1e-3); m.x += (X - m.x) * k; m.z += (Z - m.z) * k; let d = want - m.ry; d = Math.atan2(Math.sin(d), Math.cos(d)); m.ry += d * Math.min(1, dt * 7); m.ph += dt * sp * 7.5; };
       const m = this.add({ x: wx(c.x + 0.5), z: wx(c.y + 0.5), act: Act.Walk, kick: go }, "fan"); if (m) { go(m, 0); m.ry = Math.atan2(to.x - c.x, to.y - c.y); }
@@ -63,12 +63,16 @@ export class People {
       if (t.kind === "hut") for (let i = 0; i < Math.min(3, s.builders ?? 1); i++) this.add({ x: cx + 1.2 - i * 0.7, z: cz + 1.7, act: Act.Stand, ry: 0.4 }, "builder");
     }
     for (const t of s.things) if (t.busy !== undefined || t.clearing || (t.level === 0 && t.kind !== "road")) { const cx = wx(t.x + t.w / 2), cz = wx(t.y + t.h / 2), n = t.w >= 9 ? 4 : 2; for (let i = 0; i < n; i++) this.add({ x: cx + ((i + 0.5) / n - 0.5) * t.w * 1.5, z: cz + t.h + 0.35, ry: Math.PI + (R() - 0.5) * 0.5, act: Act.Hammer, kick: (m, dt) => (m.ph += dt * 8) }, "builder"); }
-    this.mesh.count = this.dark.count = this.men.length; this.step(0);
+    this.step(0);
   }
-  step(dt: number) {
-    const o = this.o, mv = this.move.array as Float32Array;
-    this.men.forEach((m, i) => { if (m.kick) m.kick(m, dt); else m.ph += dt * 2; o.position.set(m.x, m.y, m.z); o.rotation.set(0, m.ry, 0); o.scale.setScalar(m.k * 1.12); o.updateMatrix(); o.matrix.toArray(this.mesh.instanceMatrix.array, i * 16); mv[i * 2] = m.ph; mv[i * 2 + 1] = m.act; });
-    (this.dark.instanceMatrix.array as Float32Array).set(this.mesh.instanceMatrix.array.subarray(0, this.men.length * 16) as Float32Array); this.mesh.instanceMatrix.needsUpdate = this.dark.instanceMatrix.needsUpdate = true; this.move.needsUpdate = true;
+  /** Everyone moves; only those within `reach` of the middle of the screen are drawn. */
+  step(dt: number, x = 0, z = 0, reach = 1e9) {
+    const o = this.o, mv = this.move.array as Float32Array, im = this.mesh.instanceMatrix, dm = this.dark.instanceMatrix, cols = this.col.map((c) => c.array as Float32Array); let n = 0;
+    this.men.forEach((m, i) => {
+      if (m.kick) m.kick(m, dt); else m.ph += dt * 2; if ((m.x - x) ** 2 + (m.z - z) ** 2 > reach * reach) return;
+      o.position.set(m.x, m.y, m.z); o.rotation.set(0, m.ry, 0); o.scale.setScalar(m.k * 1.12); o.updateMatrix(); o.matrix.toArray(im.array, n * 16); mv[n * 2] = m.ph; mv[n * 2 + 1] = m.act; for (let k = 0; k < 5; k++) for (let c = 0; c < 3; c++) cols[k][n * 3 + c] = this.looks[i * 15 + k * 3 + c]; n++;
+    });
+    (dm.array as Float32Array).set((im.array as Float32Array).subarray(0, n * 16)); im.needsUpdate = dm.needsUpdate = this.move.needsUpdate = true; this.col.forEach((c) => (c.needsUpdate = true)); this.mesh.count = this.dark.count = n;
   }
   dispose() { this.full.dispose(); this.thin.dispose(); (this.mesh.material as THREE.Material).dispose(); (this.dark.material as THREE.Material).dispose(); this.mesh.dispose(); this.dark.dispose(); }
 }

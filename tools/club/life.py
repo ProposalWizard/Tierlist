@@ -9,7 +9,7 @@ def tree(kind, s=1):
     for x, y, z, q in T[0]: q > (.96 if kind == 'oak' else .6) and m.ball(x, y, z, q * .8, "wild", {"oak": "#6d8838", "birch": "#93a04a", "bush": "#658238"}[kind], 6 if q > .9 else 5, .9, .2)
     lo, hi = min(b[1] - b[3] for b in T[0]), max(b[1] + b[3] for b in T[0]); P, N, U, F, C, X = [], [], [], [], [], []
     for x, y, z, q in T[0]:
-        n = int({"oak": 13, "birch": 13, "bush": 13}[kind] * (q / 1.0) ** 1.4 + 6)
+        n = int({"oak": 12, "birch": 13, "bush": 13}[kind] * (q / 1.0) ** 1.4 + 6)
         for i in range(n):
             t = math.acos(1 - 1.75 * (i + .5) / n); a = i * 2.39996 + r.random(); d = np.array([math.sin(t) * math.cos(a), math.cos(t), math.sin(t) * math.sin(a)]); c = np.array([x, y, z]) + d * q * r.uniform(.72, .98)
             if any(np.linalg.norm(c - np.array(b[:3])) < b[3] * .62 for b in T[0] if b != (x, y, z, q)): continue
@@ -46,7 +46,7 @@ def fan():
     return o
 def sitter():
     """A head and shoulders, for the seats."""
-    m = Model(12); m.tube(0, .38, 0, .17, .62, .25, 5, col="#ff0000", top=True, vary=0); m.tube(0, 1.0, .01, .13, .34, .16, 5, col="#0000ff", top=False, vary=0); m.tube(0, 1.27, -.02, .19, .16, .1, 5, col="#ff00ff", vary=0); m.box(0, .36, .26, .36, .14, .44, "paint", "#00ff00", .02, 9, vary=0, skip="-y-z"); return m.done((.5, .5), 30)
+    m = Model(12); m.tube(0, .38, 0, .17, .62, .25, 5, col="#ff0000", top=True, vary=0); m.tube(0, 1.0, .01, .13, .34, .16, 4, col="#0000ff", top=False, vary=0); m.tube(0, 1.27, -.02, .19, .16, .1, 5, col="#ff00ff", vary=0); m.box(0, .36, .26, .36, .14, .44, "paint", "#00ff00", .02, 9, vary=0, skip="-y-z-x+x"); return m.done((.5, .5), 30)
 def tuft():
     r = np.random.default_rng(3); P, N, U, C, X, F = [], [], [], [], [], []
     for i in range(9): a = r.random() * 6.28; x, z = r.normal(size=2) * .16; h = r.uniform(.22, .5); w = .035; d = np.array([math.cos(a), math.sin(a)]); b = len(P); P += [(x - d[1] * w, 0, z + d[0] * w), (x + d[1] * w, 0, z - d[0] * w), (x + d[0] * h * .4, h, z + d[1] * h * .4)]; N += [(0, 1, 0)] * 3; U += [(0, 0)] * 3; C += [(150, 170, 80, 0)] * 2 + [(190, 200, 100, 0)]; X += [(0, 130, 0, 0)] * 2 + [(0, 255, 0, 0)]; F += [(b, b + 1, b + 2)]
