@@ -69,7 +69,7 @@ function Row({ p, onOpen }: { p: Partner; onOpen: () => void }) {
   );
 }
 function Look({ p, onClose }: { p: Partner; onClose: () => void }) {
-  return <Dialog title={p.name} onClose={onClose} foot={<Button go onClick={onClose}>Close</Button>}><p className="row"><PlatformMark platform={p.platform ?? "web"} named />{p.followers != null && <span className="dim">{short(p.followers)} followers</span>}<span className="dim">{NAME[p.state]}</span></p>{p.link && <p><a href={p.link} target="_blank" rel="noreferrer">{page_(p.link)}</a></p>}{p.idea && <p style={{ whiteSpace: "pre-line" }}>{p.idea}</p>}</Dialog>;
+  return <Dialog title={p.name} onClose={onClose} foot={<Button go onClick={onClose}>Close</Button>}><p className="row">{p.platform && <PlatformMark platform={p.platform} named />}{p.followers != null && <span className="dim">{short(p.followers)} followers</span>}<span className="dim">{NAME[p.state]}</span></p>{p.link && <p><a href={p.link} target="_blank" rel="noreferrer">{page_(p.link)}</a></p>}{p.idea && <p style={{ whiteSpace: "pre-line" }}>{p.idea}</p>}</Dialog>;
 }
 
 /** Add one, or change one. A link is enough: it says the platform and the name. */

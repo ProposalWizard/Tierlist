@@ -64,10 +64,20 @@ export async function framesOf(space: string, s: SwipeView) {
   if (made.has(s.id) || s.sheet || !s.file || !s.file.type.startsWith("video/")) return; made.add(s.id);
   try { const x = await shotsOf(s.file.url); if (!s.thumb) await uploadFile(space, x.poster, { to: "swipe-thumb", swipeId: s.id }, { name: "picture.jpg", quiet: true }); await uploadFile(space, x.sheet, { to: "swipe-sheet", swipeId: s.id }, { name: "frames.jpg", quiet: true }); } catch (e) { console.warn("frames", s.id, e); }
 }
-/** A box that saves itself when you leave it, or when its window closes. Someone else's change shows, unless you are typing. */
-export function useDraft(saved: string, save: (v: string) => Promise<unknown>) {
-  const [v, setV] = useState<string | null>(null), typed = useRef<string | null>(null), was = useRef(saved), go = useRef(save); was.current = saved; go.current = save;
-  const put = useCallback(() => { const t = typed.current; typed.current = null; if (t === null || t.trim() === was.current.trim()) { setV(null); return; } void go.current(t.trim()).then((ok) => { if (typed.current !== null) return; if (ok) setV(null); else { typed.current = t; setV(t); } }); }, []);
-  useEffect(() => put, [put]); return { value: v ?? saved, onValue: (x: string) => { typed.current = x; setV(x); }, onBlur: put };
+/** Words that could not be saved, by box. They wait here, are back in the box when it opens again, and go by themselves when the connection returns. */
+const held = new Map<string, { words: string; go: () => Promise<unknown> }>();
+if (typeof window !== "undefined") window.addEventListener("online", () => { for (const [k, h] of [...held]) void h.go().then((ok) => { if (ok && held.get(k) === h) held.delete(k); }); });
+/**
+ * A box that saves itself when you leave it, or when its window closes. Someone else's change shows, unless you are typing.
+ * `both`: they wrote something else while you were typing, so both are kept, theirs first.
+ */
+export function useDraft(box: string, saved: string, save: (v: string) => Promise<unknown>, both?: () => void) {
+  const [v, setV] = useState<string | null>(() => held.get(box)?.words ?? null), typed = useRef(v), from = useRef(saved), now = useRef({ saved, save, both }); now.current = { saved, save, both };
+  const put = useCallback(() => {
+    const t = typed.current, n = now.current, theirs = n.saved.trim(); typed.current = null; if (t === null || t.trim() === theirs) { held.delete(box); setV(null); return; }
+    const mix = !!n.both && !!theirs && theirs !== from.current.trim() && !t.includes(theirs), words = mix ? `${theirs}\n\n${t.trim()}`.trim() : t.trim(), go = () => n.save(words), h = { words, go };
+    void go().then((ok) => { if (!ok) held.set(box, h); else if (held.get(box)?.words === words) held.delete(box); if (ok && mix) n.both!(); if (typed.current !== null) return; if (ok) setV(null); else { typed.current = words; setV(words); } });
+  }, [box]);
+  useEffect(() => put, [put]); return { value: v ?? saved, onValue: (x: string) => { if (typed.current === null) from.current = now.current.saved; typed.current = x; setV(x); }, onBlur: put };
 }
 export const saveSwipe = (space: string, a: Parameters<typeof change<"swipe.save">>[2], failed: (why: string) => void) => change(space, "swipe.save", a, { failed });
