@@ -72,7 +72,7 @@ export function sortOut(things, videos, now = new Date(), put = []) {
 }
 
 /* ------------------------------------------------ the work */
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), mb = (n) => (n > 1e9 ? `${(n / 1e9).toFixed(1)} GB` : `${Math.max(1, Math.round(n / 1e6))} MB`);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), mb = (n) => (n > 1e9 ? `${(n / 1e9).toFixed(1)} GB` : `${Math.max(1, Math.round(n / 1e6))} MB`), many = (n, one, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
 async function main() {
   const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? d : (process.argv[i + 1] ?? "").startsWith("--") || process.argv[i + 1] === undefined ? true : process.argv[i + 1]; };
   const SITE = String(arg("site", "")).replace(/\/$/, ""), SPACE = arg("space"), WHO = arg("as", "Harry"), LOOK = arg("look") === true, ONLY = arg("only"), NEWEST = arg("newest") === true, MOST = Number(arg("gb", 6)) * 1e9, API = String(arg("api", "https://api.frame.io")).replace(/\/$/, ""), KEY = process.env.HUB_SETUP_KEY;
@@ -101,7 +101,7 @@ async function main() {
   /* what the hub has already */
   const videos = (await run("videos.list")).map((v) => ({ id: v.id, num: v.num, kind: v.kind, title: v.title, changedAt: v.changedAt, stage: v.stage, planDate: v.planDate, words: v.words, coverId: v.coverId })), put = process.argv.flatMap((x, i) => (x === "--put" ? [process.argv[i + 1] ?? ""] : [])).map((x) => { const m = /^(.+)=\s*(?:(new)|(short|long|static)\s+0*(\d+))\s*$/i.exec(x); if (!m) throw new Error(`--put "${x}" is not right. Write it like --put "part of the file name=short 077", or "=new".`); return { part: m[1], ...(m[2] ? {} : { kind: m[3].toLowerCase(), num: Number(m[4]) }) }; }), { jobs, left, unsure } = sortOut(things, videos, new Date(), put); let bytes = 0, files = 0, done = 0;
   const plan = []; for (const j of jobs) { const full = j.video.fresh ? null : await run("video.get", { id: j.video.id }), have = new Set((full?.versions ?? []).flatMap((r) => (r.urls ?? []).map((u) => u.bytes))); let want = j.versions.filter((x) => !have.has(x.size)); if (NEWEST) want = want.slice(-1); const big = want.filter((x) => x.size > MOST); want = want.filter((x) => x.size <= MOST); for (const x of big) left.push({ where: j.video.title, name: x.name, why: `over ${mb(MOST)}` }); bytes += want.reduce((s, x) => s + x.size, 0); files += want.length; plan.push({ ...j, full, want }); }
-  console.log(`\n${things.length} things on Frame.io. ${plan.filter((p) => p.want.length).length} videos have something new: ${files} files, ${mb(bytes)}.`);
+  console.log(`\n${many(things.length, "thing")} on Frame.io. ${files ? `${many(plan.filter((p) => p.want.length).length, "video has", "videos have")} something new: ${many(files, "file")}, ${mb(bytes)}.` : "There is nothing new for the hub."}`);
   for (const p of plan) console.log(`  ${(p.video.num ? String(p.video.num).padStart(3, "0") : "new").padEnd(4)} ${p.video.kind.padEnd(6)} ${p.video.title.slice(0, 58).padEnd(58)} ${p.want.length ? `${p.want.length} version${p.want.length > 1 ? "s" : ""}, ${mb(p.want.reduce((s, x) => s + x.size, 0))}` : "nothing new"}${p.day ? `, ${p.day}` : ""}${p.posted ? ", posted" : ""}${p.video.fresh ? "   not in the hub yet" : ""}`);
   if (unsure.length) { console.log(`\nNot sure which video these belong to, so they stay where they are. Say it with --put:`); for (const u of unsure) console.log(`  ${u.name.slice(0, 70).padEnd(70)} maybe ${u.guess}`); }
   if (left.length) { console.log(`\nLeft out (${left.length}):`); for (const l of left.slice(0, 60)) console.log(`  ${l.name.slice(0, 70).padEnd(70)} ${l.why}`); } if (LOOK) return console.log("\nOnly looked. Nothing was copied.");
@@ -129,6 +129,6 @@ async function main() {
       const now = v.words ?? {}, fresh = Object.fromEntries(Object.entries(words).filter(([k]) => !now[k])), change = { ...(Object.keys(fresh).length ? { words: { ...now, ...fresh } } : {}), ...(p.day && !v.planDate && !p.posted ? { planDate: p.day } : {}), ...(p.posted && v.stage !== "posted" ? { stage: "posted" } : {}) }; if (copy) await run("doc.save", { kind: "page", title: `Upload words: ${v.title}`.slice(0, 200), body: copy }).catch(() => {}); if (Object.keys(change).length) await run("video.update", { id: v.id, ...change });
     } catch (e) { trouble.push(`${name}: ${e.message}`); console.log(`  not done: ${name}: ${e.message}`); }
   }
-  rmSync(dir, { recursive: true, force: true }); console.log(`\nDone. ${trouble.length ? `${trouble.length} did not work:\n  ${trouble.join("\n  ")}\nRun it again to try those once more.` : "Everything came over."}`); if (trouble.length) process.exitCode = 1;
+  rmSync(dir, { recursive: true, force: true }); console.log(`\nDone. ${trouble.length ? `${trouble.length} did not work:\n  ${trouble.join("\n  ")}\nRun it again to try those once more.` : files ? "Everything came over." : "There was nothing to copy."}`); if (trouble.length) process.exitCode = 1;
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) main().catch((e) => { console.error(`\nStopped: ${e.message}`); process.exit(1); });

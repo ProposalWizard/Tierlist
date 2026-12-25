@@ -42,6 +42,29 @@ export function drawShirtNumber(c: HTMLCanvasElement, n: number | null | undefin
   x.fillText(String(n), c.width / 2, c.height / 2);
 }
 
+/** The whole back of a shirt: the surname in an arch over a full-size number, in one ink, on clear. For a scene that
+ *  films him from behind (a goal celebration); everywhere else the shirt keeps its plain number. */
+export function drawShirtBack(c: HTMLCanvasElement, name: string | null | undefined, n: number, ink: string) {
+  const x = c.getContext("2d")!, W = c.width, H = c.height, font = "system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+  x.clearRect(0, 0, W, H);
+  x.fillStyle = ink; x.textAlign = "center"; x.textBaseline = "middle";
+  const text = (name ?? "").trim().toUpperCase().slice(0, 14);
+  x.font = `900 ${Math.round(H * 0.62)}px ${font}`;
+  x.save(); x.translate(W / 2, H * 0.63); x.scale(Math.min(1.12, (W * 0.92) / Math.max(1, x.measureText(String(n)).width)), 1.12); x.fillText(String(n), 0, 0); x.restore();
+  if (!text) return;
+  let size = Math.round(H * 0.15);
+  const gap = H * 0.012, wide = () => Array.from(text).reduce((a, ch) => a + x.measureText(ch).width + gap, -gap);
+  x.font = `800 ${size}px ${font}`;
+  while (wide() > W * 0.94 && size > H * 0.06) { size -= 1; x.font = `800 ${size}px ${font}`; }
+  const R = H * 2.4;
+  let at = -wide() / 2;
+  for (const ch of Array.from(text)) {
+    const w = x.measureText(ch).width, a = (at + w / 2) / R;
+    x.save(); x.translate(W / 2 + Math.sin(a) * R, H * 0.14 + R - Math.cos(a) * R); x.rotate(a); x.fillText(ch, 0, 0); x.restore();
+    at += w + gap;
+  }
+}
+
 export function newNumberCanvas(): HTMLCanvasElement { return canvasOf(256, 256); }
 
 /** Warm desk wood with a few seeded grain lines. */

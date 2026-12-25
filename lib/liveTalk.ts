@@ -142,6 +142,17 @@ export function isFollowUp(text: string, asked: boolean): boolean {
   return !!t && (asked || opensAsk(t) || /\?$/.test(t));
 }
 
+const AUX = "is|are|was|were|do|does|did|can|could|should|would|will|have|has";
+const PLAIN = new RegExp(`${LEAD}(?:why\\b|(?:what|where|who|how)(?:'s|s)\\b|(?:what|where|who|how|which|when)\\b(?:\\s+\\S+){0,3}?\\s+(?:${AUX})\\s+(?:you|we|i|that|this|it|the|he|she|they|there|these|those|my|our|your|a)\\b|(?:tell|show) me\\b)`, "i");
+/**
+ * On a phone, said with no name: a plain question ("can you see this", "why is
+ * it slow"), never a remark or an order ("let's go to the shop").
+ */
+export function plainQuestion(text: string): boolean {
+  const t = text.trim();
+  return t.split(/\s+/).length >= 3 && (SOFT.test(t) || PLAIN.test(t) || /\?$/.test(t));
+}
+
 const NUM: Record<string, number> = { a: 1, one: 1, two: 2, three: 3, four: 4, five: 5, ten: 10, thirty: 30, forty: 40, fifty: 50, sixty: 60, ninety: 90 };
 
 /** How far back to look: "last minute", "last 2 minutes", "last 45 seconds"; else 30 s. */

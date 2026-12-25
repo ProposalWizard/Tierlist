@@ -7,12 +7,13 @@
  * `next dev` needs about 6 GB and a minute per compile; with two of them up this machine stops. This bundles the same
  * page with esbuild (the one tsx brings) in a few seconds and serves it with public/ and the game's own API routes.
  * It is the same game code: only next/link, next/image, next/dynamic and next/font are stand-ins (light/next-stub.tsx).
- * Test pages too: name them after the port (star-goals-gallery-dev star-life-dev), or "all" for every client page.
+ * Test pages too: name them after the port (star-goals-gallery-dev star-life-dev), or "all" for every client page (the
+ * pages under them come along: /star-3d-bench-dev/scene). ROOT=/path/to/another/copy serves that copy instead of this one.
  * Reload the page after `curl localhost:<port>/_rebuild`. For looks and flow; a release is still checked with `npm run build`.
  */
 import http from "node:http"; import fs from "node:fs"; import path from "node:path"; import os from "node:os";
 import { createRequire } from "node:module"; import { execFileSync } from "node:child_process"; import { pathToFileURL } from "node:url";
-const ROOT = process.cwd(), PORT = Number(process.argv[2] ?? 3170), HERE = path.join(ROOT, "scripts/film/light");
+const ROOT = process.env.ROOT ?? process.cwd(), PORT = Number(process.argv[2] ?? 3170), HERE = path.join(ROOT, "scripts/film/light");
 const WORK = path.join(os.tmpdir(), `kib-light-${PORT}`), OUT = path.join(WORK, "out"), API = path.join(WORK, "api");
 fs.mkdirSync(OUT, { recursive: true }); fs.mkdirSync(API, { recursive: true });
 const npx = path.join(os.homedir(), ".npm/_npx");
@@ -31,12 +32,14 @@ const stubs = { name: "next-stubs", setup(b) {
   b.onResolve({ filter: /^\// }, (a) => (a.kind === "url-token" ? { path: a.path, external: true } : undefined)); // url(/star/x.webp) in the CSS
 } };
 const asked = process.argv.slice(3), isClient = (d) => { try { return /^\s*["']use client["']/.test(fs.readFileSync(path.join(ROOT, "app", d, "page.tsx"), "utf8")); } catch { return false; } };
-const tests = asked.includes("all") ? fs.readdirSync(path.join(ROOT, "app")).filter((d) => /-dev$/.test(d) && d !== "star-dev" && isClient(d)) : asked;
+/** A page and the pages under it: star-3d-bench-dev, star-3d-bench-dev/scene, … */
+const under = (d) => [d, ...fs.readdirSync(path.join(ROOT, "app", d), { withFileTypes: true }).filter((e) => e.isDirectory() && !/[[(]/.test(e.name)).flatMap((e) => under(`${d}/${e.name}`))];
+const tests = (asked.includes("all") ? fs.readdirSync(path.join(ROOT, "app")).filter((d) => /-dev$/.test(d) && d !== "star-dev") : asked).flatMap(under).filter(isClient);
 fs.writeFileSync(path.join(WORK, "entry.tsx"), `
 import React from "react"; import { createRoot } from "react-dom/client";
 import "${ROOT}/app/site-look.css"; import "${ROOT}/components/star/ui/kit.css";
 const PAGES: Record<string, () => Promise<{ default: React.ComponentType<any> }>> = {${tests.map((d) => `"${d}": () => import("${ROOT}/app/${d}/page")`).join(", ")}};
-const root = createRoot(document.getElementById("root")!), test = PAGES[location.pathname.split("/")[1]];
+const root = createRoot(document.getElementById("root")!), test = PAGES[location.pathname.replace(/^\\/|\\/$/g, "")];
 if (test) void test().then((m) => root.render(<m.default />));
 else void Promise.all([import("${ROOT}/app/star-dev/layout"), import("${ROOT}/app/star-dev/page")]).then(([L, P]) => root.render(<L.default><P.default /></L.default>));`);
 async function build() {
