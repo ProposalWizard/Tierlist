@@ -12,7 +12,7 @@ for one platform.
 |---|---|
 | know what must always be true | `docs/DESIGN.md` |
 | change something, run it, send it out | `docs/BUILDING.md` |
-| know how a Claude or a bot gets in | the hub: Settings, "Claude and other chats"; facts in `docs/connector-facts.md` |
+| join a Claude, Grok or the command line, and know what it costs | `docs/CONNECTOR.md`; the same steps are in the hub: Settings, "Claude and other chats". Facts with sources: `docs/connector-facts.md` |
 | know what YouTube, Instagram and Facebook allow | `docs/providers-youtube-meta.md` |
 | know what the posting service for TikTok and X does | `docs/providers-zernio.md` |
 | see what a new person reads first | `docs/start-here.md` (it is the "Start here" page in the hub) |

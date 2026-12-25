@@ -154,6 +154,17 @@ export const videoRules = {
     return card(c, v.id);
   }),
 
+  /** Takes a video's old names, dates and other changes to its card out of its history for good: for words that should never have stood there. What happened to its versions and posts stays. */
+  "video.forget": action(z.object({ id: zId }).strict(), { site: true, may: "own" }, (c, a) => {
+    const v = findVideo(c, a.id), rows = c.db.all<{ data: string | null }>("SELECT data FROM events WHERE videoId=? AND kind='changed'", v.id); if (!rows.length) return { gone: 0 };
+    const said = rows.flatMap((r) => { const d = JSON.parse(r.data ?? "{}") as Partial<Changed>; return [d.was?.title, d.now?.title]; }), old = new Set(said.filter((t): t is string => !!t && t !== v.title));
+    // The other lines call the video by its number and the name it had then. Only that changes, and the longest name goes first: an old one can be the start of the new one, or a single letter.
+    c.db.run("DELETE FROM events WHERE videoId=? AND kind='changed'", v.id); const names = [v.title, ...old].sort((x, y) => y.length - x.length).map((t) => t.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")).join("|");
+    const fix = (num: string, where: string, ...more: string[]) => { const was = new RegExp(`(${num}) (?:${names})`, "g"); for (const e of c.db.all<{ id: number; text: string | null }>(`SELECT id,text FROM events WHERE ${where}`, ...more)) { const text = e.text?.replace(was, (_, n: string) => `${n} ${v.title}`); if (text && text !== e.text) c.db.run("UPDATE events SET text=? WHERE id=?", text, e.id); } };
+    fix("^\\S+", "videoId=?", v.id); fix(v.code, "kind='version_approved' AND videoId IS NULL");
+    c.touch("events"); return { gone: rows.length };
+  }),
+
   /** Change many at once: the table's ticked rows. A video whose day belongs to a post keeps that day, and is named in `kept`. */
   "video.many": action(z.object({ ids: z.array(zId).min(1).max(200), set: z.object({ stage: zStage.optional(), who: z.string().max(60).nullable().optional(), hook: zMaybe(60).optional(), series: zMaybe(80).optional(), audience: zMaybe(60).optional(), planDate: zDay.nullable().optional(), planTime: zClock.nullable().optional() }).strict() }).strict(), {}, (c, a) => {
     const { stage, planDate, planTime, ...x } = a.set, kept: Named[] = []; let changed = 0;

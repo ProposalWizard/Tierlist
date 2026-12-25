@@ -105,9 +105,33 @@ describe("the yes goes away after the platform was given the time", () => {
     const s = stage(); await s.to(AT - HOUR); s.place.down = true; s.w.as(harry, "post.cancel", { id: s.p.id }); await s.to(AT - 55 * MIN); expect(s.told().length).toBe(1); expect(s.told()[0]!.text).toMatch(/My youtube: this should not go out any more, but YouTube still has it set for 18:00 and the hub can't change that \(YouTube doesn't answer\)\. The hub keeps trying\. To be safe, take the time off on YouTube yourself\./); expect(s.told()[0]!.data).toContain("/edit");
     await s.to(AT - 20 * MIN); expect(s.told().length).toBe(1); s.place.down = false; await s.to(AT + HOUR); expect(s.place.went).toEqual([]); expect(s.told()[1]!.text).toMatch(/nothing went out/); expect(s.jobs("post.tidy")).toEqual([]);
   });
+  it("the platform answers again a minute after the time: what should not be out was public for a minute or two, not longer", async () => {
+    for (const before of [2 * HOUR, HOUR, 10 * MIN, 5 * SEC]) for (const back of [0, 20 * SEC, MIN, 4 * MIN, 12 * MIN]) {
+      const s = stage(); await s.to(AT - before); s.place.down = true; s.w.as(harry, "post.cancel", { id: s.p.id }); await s.to(AT + back); s.place.down = false; let gone = 0; const ask = s.place.ask.bind(s.place);
+      s.place.ask = async (fn) => { const r = await ask(fn); if (!gone && s.place.boxes.every((b) => b.live == null)) gone = s.w.clock.now; return r; }; await s.to(AT + HOUR); expect(s.place.boxes.map((b) => b.live), `${before / SEC} s, ${back / SEC} s`).toEqual([null]); expect(gone - (AT + back), `${before / SEC} s, ${back / SEC} s`).toBeLessThanOrEqual(MIN); expect(s.told().at(-1)!.text).toMatch(/The hub made it private again\.$/);
+    }
+  });
+  it("a new yes for the same time while it is stuck: it is right again, and nobody is asked to take it off", async () => {
+    const s = stage(), open = () => s.w.as(helper, "today", {}).takeOff.length; await s.to(AT - HOUR); s.place.down = true; s.w.as(helper, "post.version", { id: s.p.id, versionId: s.w.upload(harry, s.v.id).id }); await s.to(AT - 50 * MIN); expect(open()).toBe(1); s.w.as(harry, "post.approve", { id: s.p.id, ...SIX }); expect(open()).toBe(0);
+    await s.to(AT - 30 * MIN); expect(open()).toBe(0); s.place.down = false; await s.to(AT + HOUR); expect(s.place.went.map((x) => x.at)).toEqual([AT]); expect(s.post().state).toBe("done");
+  });
   it("tries once more just before the time, whatever its rhythm", async () => { const s = stage(); await s.to(AT - HOUR); s.place.down = true; s.w.as(harry, "post.cancel", { id: s.p.id }); await s.to(AT - 31 * SEC); s.place.down = false; await s.to(AT + MIN); expect(s.place.went).toEqual([]); });
   it("the login is gone: people hear it at once, and again when it was too late", async () => {
-    const s = stage(); await s.to(AT - HOUR); s.place.dead = true; s.w.as(helper, "post.words", { targetId: s.t().id, words: { caption: "Other" } }); await s.to(AT - 59 * MIN); expect(s.told().length).toBe(1); expect(s.told()[0]!.text).toMatch(/the sign-in has run out/); await s.to(AT + 2 * HOUR); expect(s.told().at(-1)!.text).toMatch(/should not have gone out at 18:00.*may be public now, so look there/); expect(s.jobs("post.hold")).toEqual([]);
+    const s = stage(); await s.to(AT - HOUR); s.place.dead = true; s.w.as(helper, "post.words", { targetId: s.t().id, words: { caption: "Other" } }); await s.to(AT - 59 * MIN); expect(s.told().length).toBe(1); expect(s.told()[0]!.text).toMatch(/the sign-in has run out/); await s.to(AT + 2 * HOUR); expect(s.told().at(-1)!.text).toMatch(/should not have gone out at 18:00.*may be public now, so look there/); expect(s.told().length).toBe(2);
+    // It goes on without a word, for a day. That doesn't keep anybody from taking the account away.
+    s.w.as(harry, "account.archive", { id: s.accounts[0]!.id, on: true }); await s.to(AT + 26 * HOUR); expect(s.told().length).toBe(2); expect(s.jobs("post.hold")).toEqual([]);
+  });
+  it("the platform is down right through its time: people hear it twice, then the hub goes on without a word, and in the end they hear how it ended", async () => {
+    const move = (s: ReturnType<typeof stage>) => { s.w.as(harry, "post.move", { id: s.p.id, day: "2026-12-29", time: "18:00" }); };
+    const acts: Record<string, (s: ReturnType<typeof stage>) => void> = { cancelled: (s) => { s.w.as(harry, "post.cancel", { id: s.p.id }); }, "other words": (s) => { s.w.as(helper, "post.words", { targetId: s.t().id, words: { caption: "Other" } }); }, "another time": move, "other words, and a new yes for another time": (s) => { s.w.as(helper, "post.words", { targetId: s.t().id, words: { caption: "Other" } }); move(s); s.w.as(harry, "post.approve", { id: s.p.id }); } };
+    for (const [name, act] of Object.entries(acts)) for (const before of [HOUR, 5 * SEC]) {
+      const what = `${name}, ${before / SEC} s before`, s = stage(), open = () => s.w.as(helper, "today", {}).takeOff; await s.to(AT - before); expect(open(), what).toEqual([]); s.place.down = true; act(s);
+      // Whoever looks at the site sees it too, from the first message until it is settled.
+      if (before === HOUR) { await s.to(AT - 30 * MIN); expect(open(), what).toEqual([{ id: expect.stringContaining(s.t().id), video: { id: s.v.id, code: s.v.code, title: s.v.title, kind: "short" }, account: { id: s.accounts[0]!.id, name: "My youtube", platform: "youtube" }, at: AT, link: `https://place.test/${s.place.boxes[0]!.id}/edit` }]); }
+      await s.to(AT + 5 * HOUR); expect(open(), what).toMatchObject([{ at: AT }]); expect(s.told().map((x) => x.text), what).toEqual([expect.stringMatching(/still has it set for 18:00/), expect.stringMatching(/should not have gone out at 18:00/)]); expect(s.place.n, what).toBeLessThan(250);
+      s.place.down = false; await s.to(AT + 5 * HOUR + 25 * MIN); expect(s.told().slice(2).map((x) => x.text), what).toEqual([expect.stringMatching(/The hub made it private again\.$/)]); expect(s.place.boxes.map((b) => b.live), what).toEqual([null]); expect(open(), what).toEqual([]);
+      await s.to(AT + 50 * HOUR); expect(s.told().length, what).toBe(3); expect(s.place.went.map((x) => x.at), what).toEqual(name.includes("time") ? [AT, AT + 24 * HOUR] : [AT]); expect(["post.step", "post.hold", "post.tidy"].flatMap(s.jobs), what).toEqual([]);
+    }
   });
   it("joined again: the timer comes off right away", async () => { const s = stage(); await s.to(AT - HOUR); s.place.dead = true; s.w.as(harry, "post.cancel", { id: s.p.id }); await s.to(AT - 50 * MIN); s.place.dead = false; s.w.hub("account.joined", { id: s.accounts[0]!.id, platform: "youtube", how: "own", externalId: "x-youtube", name: "My youtube", personId: harry.personId, sealed: "x" }); s.e().saveLogin(s.accounts[0]!, { token: "u" }); await s.to(AT - 50 * MIN + SEC); expect(s.place.boxes).toEqual([]); });
   it("moved by Harry while the platform is down: it never goes out at the old time", async () => {

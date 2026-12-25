@@ -4,7 +4,7 @@ import { ALLOWED, take, turn, usedOf, type Meter } from "../worker/core/meter";
 import { run } from "../worker/core/areas";
 import { HUB } from "../worker/core/kit";
 import { AREAS_OF } from "../web/src/lib/areas";
-import { harry, memoryDb, START, world } from "./world";
+import { claude, harry, memoryDb, START, world } from "./world";
 
 const meter = (): Meter => ({ day: "", read: 0, wrote: 0, days: [] }), at = (s: string) => Date.parse(s);
 describe("the daily allowance", () => {
@@ -42,6 +42,13 @@ describe("the daily allowance", () => {
     const all = w.db.all, asked: string[] = []; w.db.all = (sql, ...x) => { if (/FROM published|JOIN targets|FROM targets/.test(sql)) asked.push(...all<{ detail: string }>(`EXPLAIN QUERY PLAN ${sql}`, ...x).map((l) => l.detail)); return all(sql, ...x); };
     expect(w.as(harry, "today", {}).needYes[0]!.problems.map((x) => x.text)).toContainEqual(expect.stringMatching(/already went to Channel 2/)); w.as(harry, "video.get", { id: v.id }); w.as(harry, "posts.list", {}); w.as(harry, "calendar.range", { from: "2026-12-28", to: "2027-01-03" }); w.as(harry, "post.get", { id: p.id });
     expect(asked.length).toBeGreaterThan(8); expect(asked.length).toBeLessThan(40); expect(asked.filter((x) => /\(accountId=\?\)/.test(x))).toEqual([]);
+  });
+  it("the pretend posts are looked up by their account, and a bot's name in the newest part of the history: both went through everything there is", () => {
+    const w = world(), g = w.as(harry, "group.save", { name: "Main" }), [p, y] = (["practice", "youtube"] as const).map((platform) => w.as(harry, "account.add", { groupId: g.id, platform, name: platform })); for (const a of [p!, y!]) w.as(harry, "post.log", { accountId: a.id, title: `On ${a.name}` });
+    const all = w.db.all, how: string[][] = []; w.db.all = (sql, ...x) => { how.push([sql, ...all<{ detail: string }>(`EXPLAIN QUERY PLAN ${sql}`, ...x).map((l) => l.detail)]); return all(sql, ...x); };
+    expect(w.as(harry, "results.data", {}).practice).toEqual([w.clock.now]); const pretend = how.find(([sql]) => sql!.includes("platform='practice' AND"))!; expect(pretend.some((x) => x.includes("published_account"))).toBe(true); expect(pretend.filter((x) => /^SCAN p\b/.test(x))).toEqual([]);
+    const grok = { ...claude, via: "bot" as const, label: "Grok" }; w.as(grok, "video.create", { kind: "short", title: "By a bot" }); expect(w.as(harry, "ask.create", { kind: "other", text: "Look at this", for: "grok" })).toMatchObject({ forId: null, forLabel: "Grok" });
+    how.length = 0; expect(() => w.as(harry, "asks.list", { for: "Nobody at all" })).toThrow(/Nobody at all/); expect(how.filter(([sql]) => sql!.includes("FROM events") && !/id>\(SELECT max\(id\) FROM events\)-/.test(sql!))).toEqual([]);
   });
   it("says nothing until most of it is gone, and nothing at all on the paid plan", () => {
     const w = world(), m = meter(); w.out.meter = () => m; m.day = "2026-12-28"; m.read = ALLOWED.read * 0.5; expect(w.as(harry, "today", {}).allowance).toBeNull(); m.read = ALLOWED.read * 0.724; expect(w.as(harry, "today", {}).allowance).toBe(0.72);

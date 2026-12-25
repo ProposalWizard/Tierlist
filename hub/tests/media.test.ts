@@ -37,8 +37,10 @@ describe("files coming in", () => {
   });
   it("the letter that says an upload is finished is read up to a limit, and a list that is no list is turned away", async () => {
     const { env, start, send } = setup(), up = await start(70 * 1024 ** 2, false), url = new URL(`${up.url}/done`); let sent = 0;
-    const endless = new ReadableStream<Uint8Array>({ pull(c) { sent += 1_000_000; if (sent > 30_000_000) c.close(); else c.enqueue(new Uint8Array(1_000_000).fill(32)); } });
-    expect((await takeUpload(new Request(url, { method: "POST", body: endless, duplex: "half" } as RequestInit), env, url)).status).toBe(400); expect(sent).toBeLessThan(5_000_000);
+    const endless = () => new ReadableStream<Uint8Array>({ pull(c) { sent += 1_000_000; if (sent > 30_000_000) c.close(); else c.enqueue(new Uint8Array(1_000_000).fill(32)); } }), finish = (u: URL) => { sent = 0; return takeUpload(new Request(u, { method: "POST", body: endless(), duplex: "half" } as RequestInit), env, u); };
+    expect((await finish(url)).status).toBe(400); expect(sent).toBeLessThan(5_000_000);
+    // The same when the file is there already, and somebody only says again that it is finished.
+    const small = await start(4); await send(small.url, "good"); expect((await finish(new URL(`${small.url}/done`))).status).toBe(200); expect(sent).toBeLessThan(5_000_000);
     for (const parts of ["abc", { length: 3 }, [null], [{ part: "x" }], 7, null]) expect((await send(url.href, JSON.stringify({ parts }), "POST")).status, JSON.stringify(parts)).toBeGreaterThanOrEqual(400);
   });
   it("a wrong hint about the length doesn't lose the upload", async () => { const { start, send, versions } = setup(), up = await start(4); expect((await send(`${up.url}?seconds=1e9&width=0.2&height=90000`, "good")).status).toBe(200); expect(versions()[0]).toMatchObject({ seconds: null, width: null, height: null }); });

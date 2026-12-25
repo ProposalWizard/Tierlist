@@ -2,17 +2,17 @@
 import type { ResultOf } from "../../core/areas";
 import { notYours } from "../../core/docs";
 import { ASK_NAMES } from "../../core/settings";
-import { KINDS, PLATFORM, POST_STATE_NAMES, TARGET_STATE_NAMES, type Kind } from "../../../shared/lists";
+import { KINDS, PLATFORM, POST_STATE_NAMES, STAGE_NAMES, TARGET_STATE_NAMES, type Kind } from "../../../shared/lists";
 import { SITE_NAMES } from "../../../shared/link";
 import { markWords, momentWords } from "../../../shared/notes";
-import { refsIn, saySeconds } from "../../../shared/page";
+import { refsIn, saySeconds, sayTime } from "../../../shared/page";
 import { goalsOf, settingsFor, TOO_LATE, trying, wrongWords } from "../../../shared/post";
 import { earlier } from "../../../shared/reading";
 import { timesShort, type Score } from "../../../shared/results";
 import { addDays, bytes, clip, short, weekday, weekStart } from "../../../shared/time";
 import type * as T from "../../../shared/types";
 import { cleanTags } from "../../../shared/words";
-import { block, called, dots, kindWord, line, list, n, part, parts, piece, place, places, quote, quoteLines, views, type Desk } from "./kit";
+import { block, called, dots, fit, kindWord, line, list, n, part, parts, piece, place, places, quote, quoteLines, views, type Desk } from "./kit";
 
 /* ---------------------------------------------------------------- posts */
 export const live = (p: T.PostView) => p.targets.filter((t) => t.state !== "cancelled");
@@ -59,9 +59,11 @@ export const jobFor = (d: Desk, q: Pick<T.Ask, "forId" | "forLabel">): string | 
 /** What was left for this chat first, then what anybody may take, then what others are meant to do. */
 export const jobsInOrder = (d: Desk, qs: Job[]): Job[] => { const rank = (q: Job) => { const f = jobFor(d, q); return f === "you" ? 0 : f ? 2 : 1; }; return [...qs].sort((a, b) => rank(a) - rank(b)); };
 export function jobLine(d: Desk, q: Job, most = 400): string {
-  const f = jobFor(d, q); return dots(q.id, f && `for ${f}`, q.kind !== "other" && q.text !== ASK_NAMES[q.kind] && ASK_NAMES[q.kind], q.text && quote(q.text, most), q.video && `${called(q.video)} (${q.video.id})`, q.swipe && `example ${q.swipe.id} ${quote(q.swipe.title, 60)}`, `left by ${d.by(q)}, ${d.ago(q.at)}`, q.state === "taken" && `${line(q.takenBy, 40)} is on it`);
+  const f = jobFor(d, q); return dots(q.id, f && `for ${f}`, q.kind !== "other" && q.text !== ASK_NAMES[q.kind] && ASK_NAMES[q.kind], q.text && quote(q.text, most), q.video && `${called(q.video)} (${q.video.id})`, q.swipe && `example ${q.swipe.id} ${quote(q.swipe.title, 60)}`, `left by ${d.by(q)}, ${d.ago(q.at)}`, jobState(d, q));
 }
-export const jobFull = (d: Desk, q: Job): string => { const f = jobFor(d, q); return [`Job ${q.id}: ${quote(q.text || ASK_NAMES[q.kind], 3000)}`, dots(q.kind !== "other" && ASK_NAMES[q.kind], q.state === "taken" ? `${line(q.takenBy, 40)} is on it` : q.state === "done" ? `done by ${line(q.takenBy, 40)}` : q.state === "dropped" ? "taken off the list" : "nobody is on it yet", f && `for ${f}`, q.video && `${called(q.video)} (${q.video.id})`, q.swipe && `example ${q.swipe.id} ${quote(q.swipe.title, 60)}`, `left by ${d.by(q)}, ${d.ago(q.at)}`), q.answer && `Answer: ${quote(q.answer, 2000)}`].filter(Boolean).join("\n"); };
+/** Who is on it, or how it ended. Nothing for one that waits for the first time. */
+const jobState = (d: Desk, q: Job): string | null => { const who = line(q.takenBy, 40), at = q.doneAt ? ` ${d.ago(q.doneAt)}` : ""; return q.state === "taken" ? `${who} is on it` : q.state === "done" ? `done${who ? ` by ${who}` : ""}${at}` : q.state === "dropped" ? `taken off the list${at}` : q.answer != null ? "opened again" : null; };
+export const jobFull = (d: Desk, q: Job): string => { const f = jobFor(d, q); return [`Job ${q.id}: ${quote(q.text || ASK_NAMES[q.kind], 3000)}`, dots(q.kind !== "other" && ASK_NAMES[q.kind], jobState(d, q), q.state === "waiting" && "nobody is on it yet", f && `for ${f}`, q.video && `${called(q.video)} (${q.video.id})`, q.swipe && `example ${q.swipe.id} ${quote(q.swipe.title, 60)}`, `left by ${d.by(q)}, ${d.ago(q.at)}`), q.answer && `${q.state === "done" ? "Answer" : "The answer last time"}: ${quote(q.answer, 2000)}`].filter(Boolean).join("\n"); };
 /** How a post begins, so a message about it needs no second look: the title where there is one, else the first line. */
 export function saysLine(p: T.PostView): string {
   const by = new Map<string, T.TargetView[]>(); for (const t of live(p).filter((x) => x.state !== "done")) { const s = t.text.title || (t.text.text ?? "").split("\n")[0]!.trim(); by.set(s, [...(by.get(s) ?? []), t]); }
@@ -109,6 +111,8 @@ export function postFull(d: Desk, p: T.PostView, o: { said?: boolean; /** The tw
     d.may("post.approve") && p.state !== "done" && p.state !== "approved" && p.state !== "sending" && !stuck(p) && `Yes code: ${p.print} (stands for exactly this; approve asks for it)`,
   );
 }
+/** A cancelled post in two lines: nothing about it can be done any more, so it gets no yes code and no list of what is in its way. Its words are kept with the video. */
+export const postGone = (d: Desk, p: T.PostView): string => [`Post ${p.id}: ${called(p.video)}, version ${p.version.n}`, `Cancelled, goes nowhere. It was for ${places(p.targets.map((t) => t.account)) || "no account yet"}${p.at ? ` on ${d.when(p.at)}` : ""}.${d.has("prepare_post") ? " To post it after all, make a new one with prepare_post: it starts with the same words." : ""}`, p.note && `Note: ${quote(p.note, 500)}`, `In the hub: ${d.url(`video/${p.video.id}?tab=post`)}`].filter(Boolean).join("\n");
 /** The line at the end of every draft: who has to say yes, and where. A chat that may not pass one on hears that here, before anybody says yes to it in vain. */
 export const askYes = (d: Desk, p: T.PostView | { video: { id: string } }) => {
   const at = d.url(`video/${p.video.id}?tab=post`), { here, there } = d; if ("targets" in p && stuck(p)) return `A yes can't go through before that is fixed. After that ${!here ? `${d.yes} can say it on the site` : there ? `${here} can say it here in the chat, or ${there} on the site` : `${here} can say it here in the chat or on the site`}: ${at}`; if (!here) return `Nothing goes out until a person says yes on the site. A yes in this chat doesn't count. ${d.yes} can say it here: ${at}`;
@@ -136,12 +140,18 @@ export function week(d: Desk, day = d.today): Week {
 
 /* ---------------------------------------------------------------- notes, versions */
 type Notes = ResultOf<"notes.list">;
-export function noteLines(d: Desk, notes: Notes, still: boolean, newest: number | null): string[] {
-  return notes.map((x) => { const mark = markWords(x); return [dots(x.id, x.version !== newest && `version ${x.version}`, momentWords(x, still), mark, x.doneAt && "ticked off") + `: ${quote(x.text, 1500)} (${d.by(x)}, ${d.ago(x.at)})`, ...x.answers.map((a) => `  answer ${quote(a.text, 800)} (${d.by(a)}, ${d.ago(a.at)})`)].join("\n"); });
+export function noteLines(d: Desk, notes: Notes, still: boolean, newest: number | null, most = 1500): string[] {
+  return notes.map((x) => { const mark = markWords(x); return [dots(x.id, x.version !== newest && `version ${x.version}`, momentWords(x, still), mark, x.doneAt && "ticked off") + `: ${quote(x.text, most)} (${d.by(x)}, ${d.ago(x.at)})`, ...x.answers.map((a) => `  answer ${quote(a.text, Math.min(most, 800))} (${d.by(a)}, ${d.ago(a.at)})`)].join("\n"); });
 }
 export function notesPart(d: Desk, v: T.VideoCard, o: { all?: boolean; versionId?: string } = {}): string {
   const all = d.ask("notes.list", { videoId: v.id, ...(o.versionId ? { versionId: o.versionId } : {}) }), show = o.all ? all : all.filter((x) => !x.doneAt), done = all.length - all.filter((x) => !x.doneAt).length;
   return part(`${o.all ? "All notes" : "Open notes"} (${show.length}):`, noteLines(d, show, v.kind === "static", v.latest?.n ?? null), 80) ?? (all.length ? `No open notes. ${n(done, "note")} ticked off.` : "No notes yet.");
+}
+/** The open notes of all videos, by video: the one something happened on last comes first. A long list ends with the videos it left out. */
+export function allNotes(d: Desk): string {
+  const r = d.ask("notes.open", {}), of = r.videos.map((v) => ({ v, notes: r.notes.filter((x) => x.videoId === v.id) })).sort((a, b) => r.notes.indexOf(a.notes[0]!) - r.notes.indexOf(b.notes[0]!)), out = r.out > 0 && `${n(r.out, "open note")} on videos that are out already ${r.out === 1 ? "is" : "are"} not in this list.`; if (!of.length) return parts("No open notes on anything that is still being made.", out);
+  const blocks = of.map((x) => part(dots(called(x.v, 60), STAGE_NAMES[x.v.stage].toLowerCase(), x.v.who && `${d.name(x.v.who)} makes it`, x.v.id), noteLines(d, x.notes, x.v.kind === "static", x.v.latest?.n ?? null, 400), 8, `notes with video ${x.v.kind} ${x.v.code}`)!), f = fit(blocks, 0, 12_000);
+  return parts(`Open notes (${r.notes.length}${r.notes.length >= 200 ? ", the newest" : ""}) on ${n(of.length, "video")}, newest first. ${d.url("video/ID?tab=review")}`, ...f.shown, f.next != null && `More on: ${of.slice(f.next).map((x) => `${x.v.kind} ${x.v.code} (${x.notes.length})`).slice(0, 40).join(", ")}. Ask with one of them as video.`, out);
 }
 const size = (r: { width: number | null; height: number | null }) => (r.width && r.height ? `${r.width}x${r.height}` : null);
 /** `links`: with the links to the files themselves. They are long, so only when somebody asked for the versions. */
@@ -171,10 +181,12 @@ function placed(d: Desk, body: string): string[] {
   const refs = refsIn(body).filter((r, i, l) => l.findIndex((x) => x.id === r.id) === i).slice(0, 40), ex = new Map(refs.some((r) => r.what === "swipe") ? d.ask("swipe.many", { ids: refs.filter((r) => r.what === "swipe").map((r) => r.id) }).map((s) => [s.id, s]) : []);
   return refs.map((r) => { const s = ex.get(r.id); return r.what === "swipe" ? `an example: ${s ? exampleLine(s) : `${r.id}, which is gone`}` : r.what === "file" ? `${r.picture ? "a picture" : "a file"} ${quote(r.name, 60)}: open ${r.id} to see it` : `${r.what === "video" ? "one of our videos" : r.what === "board" ? "a whiteboard" : "a page"} ${quote(r.name, 60)}: open ${r.id}`; });
 }
+/** "about 29 seconds to say": whoever writes a script for a short of 40 has to know. Nobody says what stands on a picture. */
+export const toSay = (x: Pick<T.Doc, "kind" | "body">, of?: { kind: Kind } | null): string | null => { const s = x.kind === "script" && of?.kind !== "static" ? saySeconds(x.body) : 0; return s > 0 ? `about ${sayTime(s)} to say` : null; };
 /** A script or a page. The text comes last and as it is, so it can be changed and saved again. */
-export function docText(d: Desk, x: T.Doc, name: string, from = 0): string {
-  const p = piece(x.body, from), said = x.kind === "script" ? saySeconds(x.body) : 0, may = d.may("doc.save") && !notYours(d.who, x);
-  return parts([`${name}: ${dots(x.id, `rev ${x.rev}`, n(x.body.length, "letter"), said > 0 && `about ${n(said, "second")} to say`, `last changed by ${d.by({ by: x.changedBy, via: x.changedVia, label: x.changedLabel })}, ${d.when(x.changedAt)}`)}`, x.archivedAt && "It is put away.", may && `Send rev ${x.rev} back when you save new text, so nobody's change is lost.`].filter(Boolean).join("\n"), part(may ? "Placed in it (keep these lines as they are):" : "Placed in it:", placed(d, x.body), 40), x.body.trim() ? `The text${from ? `, from letter ${from.toLocaleString("en-GB")}` : ""}${p.next != null ? ` (it goes on: ask again with from ${p.next})` : ""}:\n\n${p.text}` : "It is empty.");
+export function docText(d: Desk, x: T.Doc, name: string, from = 0, of?: { kind: Kind } | null): string {
+  const p = piece(x.body, from), may = d.may("doc.save") && !notYours(d.who, x);
+  return parts([`${name}: ${dots(x.id, `rev ${x.rev}`, n(x.body.length, "letter"), toSay(x, of), `last changed by ${d.by({ by: x.changedBy, via: x.changedVia, label: x.changedLabel })}, ${d.when(x.changedAt)}`)}`, x.archivedAt && "It is put away.", may && `Send rev ${x.rev} back when you save new text, so nobody's change is lost.`].filter(Boolean).join("\n"), part(may ? "Placed in it (keep these lines as they are):" : "Placed in it:", placed(d, x.body), 40), x.body.trim() ? `The text${from ? `, from letter ${from.toLocaleString("en-GB")}` : ""}${p.next != null ? ` (it goes on: ask again with from ${p.next})` : ""}:\n\n${p.text}` : "It is empty.");
 }
 export function boardWords(d: Desk, b: ResultOf<"board.read">): string {
   if (!b.boardId) return `There is no whiteboard yet.${d.may("board.write") ? " Writing on it makes one." : ""}`; const where = b.videoId ? d.url(`video/${b.videoId}?tab=board`) : d.url(`board/${b.boardId}`);
