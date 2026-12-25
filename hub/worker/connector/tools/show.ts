@@ -1,5 +1,6 @@
 /** How things look in words: a post with its exact words, notes, versions, an example, a page. Used by the tools that look and by the ones that change something. */
 import type { ResultOf } from "../../core/areas";
+import { notYours } from "../../core/docs";
 import { ASK_NAMES } from "../../core/settings";
 import { KINDS, PLATFORM, POST_STATE_NAMES, TARGET_STATE_NAMES, type Kind } from "../../../shared/lists";
 import { SITE_NAMES } from "../../../shared/link";
@@ -26,7 +27,7 @@ export function postLine(d: Desk, p: T.PostView, o: { state?: boolean } = {}): s
 }
 /** A newer version than this post sends: whose it is, what it changed, and what to do when that one was meant. */
 export function newerLine(d: Desk, p: T.PostView): string | null {
-  const x = p.newer; if (!x) return null; const on = !d.may("post.version") ? `${d.yes} can put it in on the site: ${d.url(`video/${p.video.id}?tab=post`)}` : x.takes ? `This post takes it by itself once somebody approves it, or now: change_post with version ${x.n}.` : `To send that one: change_post with version ${x.n}${p.state === "approved" ? ", and then it needs a new yes" : ""}.`;
+  const x = p.newer; if (!x) return null; const on = !d.may("post.version") ? `${d.hands} can put it in on the site: ${d.url(`video/${p.video.id}?tab=post`)}` : x.takes ? `This post takes it by itself once somebody approves it, or now: change_post with version ${x.n}.` : `To send that one: change_post with version ${x.n}${p.state === "approved" ? ", and then it needs a new yes" : ""}.`;
   return `Version ${x.n} is newer and not in this post: by ${d.by(x)}, ${d.ago(x.at)}${x.note ? `, ${quote(x.note, 200)}` : ""}${x.approved ? ", approved already" : ""}. ${on}`;
 }
 /** What is still open on one version, so nobody says yes past a note that asks for a change. */
@@ -46,7 +47,7 @@ const OFF = /isn't connected/;
 /** What stops a post, one sentence each. Accounts that aren't connected are said together: with eight of them that is one thing to do, not eight. */
 export function inTheWay(d: Desk, p: T.PostView, how = false): string[] {
   const stop = stopsOf(p).filter((x) => x.where !== "yes"), off = live(p).filter((t) => t.problems.some((x) => x.level === "stop" && OFF.test(x.text))).map((t) => place(t.account));
-  return [off.length > 0 && `${list(off)} ${off.length === 1 ? "isn't" : "aren't"} connected${how ? `. A person connects ${off.length === 1 ? "it" : "them"} on ${d.url("accounts")}, or take ${off.length === 1 ? "it" : "them"} out with change_post` : ""}.`, ...stop.filter((x) => !OFF.test(x.text)).map((x) => x.text)].filter((x, i, l): x is string => !!x && l.indexOf(x) === i);
+  return [off.length > 0 && `${list(off)} ${off.length === 1 ? "isn't" : "aren't"} connected${how ? `. A person connects ${off.length === 1 ? "it" : "them"} on ${d.url("accounts")}${d.may("post.accounts") ? `, or take ${off.length === 1 ? "it" : "them"} out with change_post` : ""}` : ""}.`, ...stop.filter((x) => !OFF.test(x.text)).map((x) => x.text)].filter((x, i, l): x is string => !!x && l.indexOf(x) === i);
 }
 /** The settings of one account that are not the usual ones. */
 function settings(t: T.TargetView, k: Kind): string | null {
@@ -129,7 +130,7 @@ export function exampleFull(d: Desk, s: T.SwipeView): string {
   return parts(
     [`Example ${s.id}: ${quote(s.title, 400)}`, dots(siteName(s.platform), s.author && `by ${quote(s.author, 80)}`, kindWord(s.kind), s.seconds != null && clip(s.seconds), views(s.views), s.hook && `${line(s.hook, 40)} hook`, (s.tags?.length ?? 0) > 0 && `tags: ${line(s.tags!.join(", "), 200)}`), s.url && `Link: ${s.url}`, `Saved by ${d.by(s)}, ${d.when(s.at)}${s.looking ? ". The hub is looking up its title and picture now." : ""}`, s.note && `Note: ${quote(s.note, 1000)}`, s.usedIn.length > 0 && `Used for: ${s.usedIn.map((v) => `${v.code} ${quote(v.title, 60)}`).join(", ")}`,
       s.sheetId ? (s.file?.type.startsWith("image/") ? `To see its picture: open ${s.sheetId}` : `To see it: open ${s.sheetId} (frames all through it)`) : s.thumbId ? `To see its picture: open ${s.thumbId}` : null, s.file && `The saved file: ${s.file.url}`, `In the hub: ${d.url(`swipe?open=${s.id}`)}`].filter(Boolean).join("\n"),
-    s.read ? `Written up by ${line(s.readBy, 60)}${s.readAt ? `, ${d.when(s.readAt)}` : ""}:\n${exampleRead(s.read)}` : "Nobody has written up why it works yet. Do that with save_example and read.",
+    s.read ? `Written up by ${line(s.readBy, 60)}${s.readAt ? `, ${d.when(s.readAt)}` : ""}:\n${exampleRead(s.read)}` : `Nobody has written up why it works yet.${d.may("swipe.write") ? " Do that with save_example and read." : ""}`,
   );
 }
 /** What is placed inside a script or a page: examples, our videos, pictures, whiteboards. */
@@ -139,11 +140,11 @@ function placed(d: Desk, body: string): string[] {
 }
 /** A script or a page. The text comes last and as it is, so it can be changed and saved again. */
 export function docText(d: Desk, x: T.Doc, name: string, from = 0): string {
-  const p = piece(x.body, from), said = x.kind === "script" ? saySeconds(x.body) : 0;
-  return parts([`${name}: ${dots(x.id, `rev ${x.rev}`, n(x.body.length, "letter"), said > 0 && `about ${n(said, "second")} to say`, `last changed by ${d.by({ by: x.changedBy, via: x.changedVia, label: x.changedLabel })}, ${d.when(x.changedAt)}`)}`, `Send rev ${x.rev} back when you save new text, so nobody's change is lost.`].join("\n"), part("Placed in it (keep these lines as they are):", placed(d, x.body), 40), x.body.trim() ? `The text${from ? `, from letter ${from.toLocaleString("en-GB")}` : ""}${p.next != null ? ` (it goes on: ask again with from ${p.next})` : ""}:\n\n${p.text}` : "It is empty.");
+  const p = piece(x.body, from), said = x.kind === "script" ? saySeconds(x.body) : 0, may = d.may("doc.save") && !notYours(d.who, x);
+  return parts([`${name}: ${dots(x.id, `rev ${x.rev}`, n(x.body.length, "letter"), said > 0 && `about ${n(said, "second")} to say`, `last changed by ${d.by({ by: x.changedBy, via: x.changedVia, label: x.changedLabel })}, ${d.when(x.changedAt)}`)}`, may && `Send rev ${x.rev} back when you save new text, so nobody's change is lost.`].filter(Boolean).join("\n"), part(may ? "Placed in it (keep these lines as they are):" : "Placed in it:", placed(d, x.body), 40), x.body.trim() ? `The text${from ? `, from letter ${from.toLocaleString("en-GB")}` : ""}${p.next != null ? ` (it goes on: ask again with from ${p.next})` : ""}:\n\n${p.text}` : "It is empty.");
 }
 export function boardWords(d: Desk, b: ResultOf<"board.read">): string {
-  if (!b.boardId) return "There is no whiteboard yet. Writing on it makes one."; const where = b.videoId ? d.url(`video/${b.videoId}?tab=board`) : d.url(`board/${b.boardId}`);
+  if (!b.boardId) return `There is no whiteboard yet.${d.may("board.write") ? " Writing on it makes one." : ""}`; const where = b.videoId ? d.url(`video/${b.videoId}?tab=board`) : d.url(`board/${b.boardId}`);
   return parts(`Whiteboard ${b.boardId} ${quote(b.title, 80)}, changed ${b.changedAt ? d.when(b.changedAt) : "never"}: ${where}`, part("Pictures on it:", b.pictures.map((p) => `${p.n}. ${quote(p.name, 60)}: open ${p.id} to see it`), 12), `What is on it, in reading order:\n\n${b.text}`);
 }
 

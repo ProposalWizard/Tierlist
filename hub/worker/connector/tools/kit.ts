@@ -50,6 +50,9 @@ export class Desk {
   /** Who can say yes, but only on the site. */
   get there(): string | null { const p = this.sayers.filter((x) => !this.here || (!this.team && x.id !== this.who.personId)).map((x) => line(x.name, 40)); return p.length ? either(p) : null; }
 
+  /** Who does on the site what this chat can't: its own person when that one works on things here, else anybody who does. */
+  get hands(): string { const all = this.basics.people.filter((x) => x.role !== "viewer" && !x.goneAt), me = this.own ? all.find((x) => x.id === this.who.personId) : null, p = (me ? [me] : all).map((x) => line(x.name, 40)); return !p.length ? "Somebody who works on this" : p.length > 4 ? "Anybody who works on this" : either(p); }
+
   url(path = ""): string { return `${this.site}/${this.space.handle}${path ? `/${path}` : ""}`; }
   /** "Thu 31 Dec 18:00", and which day that is when it is close. */
   when(ms: number): string { const day = dayOf(ms, this.space.tz); return `${niceDay(day, this.today)} ${clockOf(ms, this.space.tz)}${this.near(day)}`; }

@@ -84,3 +84,23 @@ describe("jobs left for a Claude", () => {
     expect(await jobs(grok, { do: "take", id: idOf(a) })).toContain("\nIt was left for Mikey, so tell the person if they didn't ask you to do it.");
   });
 });
+
+describe("\"I put it on TikTok myself\", said to the Claude that makes the videos", () => {
+  const link = "https://www.tiktok.com/@knowitball/video/7300000000000000050", mine = () => d.key({ kind: "bot", label: "Mikey-computer", job: "maker" });
+  it("is written down with its link and numbers, and the post that still has TikTok in it is named", async () => {
+    const p = await ready(me, { accounts: ["Knowitball tiktok", "youtube"] }), t = await say(mine(), "mark_posted", { video: "short 1", accounts: ["Knowitball tiktok"], link, views: 4200, likes: 310 }); expect(first(t)).toBe('Marked as posted: short 001 "Why Raphinha left Leeds for less money 1"'); expect(t).toContain("4.2K views, 310 likes"); expect(t).not.toContain("Send its link");
+    expect(t).toContain(`Post ${p.id} for today, 21:30 still waits for a yes and has Knowitball (TikTok) in it too. It can't get its yes like that. Mikey can take it out here: ${SITE}/knowitball/video/${f.videos[0]}?tab=post`); expect(() => f.r.as(H(), "post.approve", { id: p.id })).toThrow(/Knowitball/);
+    const g = await say(grok, "change_post", { post: p.id, drop: ["tiktok"] }); expect(first(g)).toMatch(/^Changed: it goes to Knowitball \(YouTube\)/); f.r.as(H(), "post.approve", { id: p.id });
+  });
+  it("a booked post is left alone, and never goes there a second time", async () => {
+    const p = await ready(me, { accounts: ["Knowitball tiktok", "youtube"] }); f.r.as(H(), "post.approve", { id: p.id }); const t = await say(mine(), "mark_posted", { video: "short 1", accounts: ["Knowitball tiktok"], link }); expect(t).toContain(`Post ${p.id} for today, 21:30 still has Knowitball (TikTok) in it. The hub won't send it there a second time: it stops there and says so. Mikey can take it out here: http`); expect(post(p.id)).toMatchObject({ state: "approved", approvedBy: d.ids.harry });
+    expect(await say(grok, "mark_posted", { video: "short 1", accounts: ["Knowitball tiktok"], views: 5000 })).not.toContain("second time");
+  });
+  it("ticks off an account that a person posts by hand, once its post has the yes", async () => {
+    const p = await ready(me, { accounts: [f.acc.me.id], time: "10:00", day: "tomorrow" }), key = mine(); expect(await no(key, "mark_posted", { video: "short 1", accounts: [f.acc.me.id] })).toMatch(/still waits for its yes, so it can't be ticked off from here/); f.r.as(H(), "post.approve", { id: p.id }); d.clock.now += 25 * 60 * MIN; f.r.answers.forget();
+    const t = await say(key, "mark_posted", { video: "short 1", accounts: [f.acc.me.id], link: "https://www.facebook.com/reel/900000000000077" }); expect(first(t)).toMatch(/^Marked as posted: short 001/); expect(post(p.id).state).toBe("done");
+  });
+  it("ties a post the hub found by itself to its video", async () => {
+    f.r.hub("sync.save", { accountId: f.acc.tt.id, posts: [{ externalId: "7300000000000000050", link, kind: "short", title: "raphi", at: d.clock.now - 3 * 60 * MIN }] } as never); const t = await say(mine(), "mark_posted", { video: "short 1", link, views: 900 }); expect(t).toMatch(/It is now tied to short 001 .*Its numbers are saved\./); expect(f.r.as(H(), "video.get", { id: f.videos[0]! }).published).toHaveLength(1);
+  });
+});
