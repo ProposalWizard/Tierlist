@@ -26,7 +26,7 @@ export class Oops extends Error { readonly code: Trouble; constructor(code: Trou
 export const oops = (code: Trouble, message: string) => new Oops(code, message);
 
 /* ---------------------------------------------------------------- areas a screen can watch */
-export type Area = "videos" | "files" | "docs" | "boards" | "swipes" | "notes" | "posts" | "accounts" | "results" | "partners" | "asks" | "people" | "settings" | "events" | "comments";
+export type Area = "videos" | "files" | "docs" | "boards" | /* what lies on a whiteboard; changes often */ "things" | "swipes" | "notes" | "posts" | "accounts" | "results" | "partners" | "asks" | "people" | "settings" | "events" | "comments";
 
 /** What the outside world gives the rules. */
 export interface Outside {
