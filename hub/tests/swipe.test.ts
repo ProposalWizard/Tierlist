@@ -152,7 +152,7 @@ describe("the swipe file", () => {
     expect(w.db.all<{ text: string }>("SELECT text FROM events WHERE kind='swipe_saved' AND text<>'TikTok video'").map((e) => e.text)).toEqual(["There it is"]);
   });
   it("says in one line when nothing could be found, and can look again", () => {
-    const w = world(), a = w.as(harry, "swipe.save", { url: "https://www.instagram.com/reel/C1a2B3c4/" }); w.hub("swipe.found", { id: a.id, note: "Instagram said no.", failed: true }); expect(w.as(harry, "swipe.get", { id: a.id })).toMatchObject({ title: "Instagram post", state: "failed", stateNote: "Instagram said no." });
+    const w = world(), a = w.as(harry, "swipe.save", { url: "https://www.instagram.com/reel/C1a2B3c4/" }); w.hub("swipe.found", { id: a.id, note: "Instagram said no.", failed: true }); expect(w.as(harry, "swipe.get", { id: a.id })).toMatchObject({ title: "Instagram reel", state: "failed", stateNote: "Instagram said no." });
     expect(w.as(harry, "swipe.look", { id: a.id })).toMatchObject({ state: "new", stateNote: null, looking: true }); expect(() => w.as(viewer, "swipe.look", { id: a.id })).toThrow(); expect(() => w.as(claude, "swipe.found" as never, { id: a.id } as never)).toThrow();
   });
   it("stops asking for a screenshot once there is one, whichever came first", () => {
