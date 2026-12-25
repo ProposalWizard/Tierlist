@@ -1,0 +1,76 @@
+/**
+ * lib/mb/duo.ts — two phones in one level (Leo, 25 Dec 2026).
+ *
+ * A room is a five-letter code over a live channel (lib/gaffers/net/wire.ts);
+ * nothing is stored. Ten times a second each phone says where its own player
+ * is, plus any marks (sim.ts) the other has not confirmed yet, so a lost
+ * message mends itself. If a phone was refreshed, the other hands it the level
+ * as it stands. No clocks in here: `now` is passed in (tests/mb/duo.mts).
+ */
+import type { Wire, WireState } from "../gaffers/net/room";
+import { LEVELS } from "./levels";
+import { World, type Player, type Power } from "./sim";
+
+export const VERSION = 1;
+const BEAT = 100, HELLO = 1000, LOST = 9000, AWAY = 3500;
+interface State { x: number; y: number; a: number; b: number; f: number; h: number; p: Power; n: number }
+type Msg = { k: "hi"; f: string; to: string; v: number; name: string; open: number; q: number; on: number } | { k: "go"; f: string; to: string; q: number; lv: number; all?: string[]; t?: number; n?: number; me?: State } | { k: "s"; f: string; to: string; q: number; t: number; s: State; i: number; m: string[]; g: number; z: number } | { k: "map"; f: string; to: string; q: number } | { k: "need"; f: string; to: string } | { k: "full"; f: string; to: string } | { k: "bye"; f: string; to: string };
+export interface Pal { id: string; name: string; open: number; same: boolean; mutual: boolean; heard: number }
+const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v), r2 = (v: number) => Math.round(v * 100) / 100;
+
+const pack = (p: Player): State => ({ x: r2(p.x), y: r2(p.y), a: r2(p.vx), b: r2(p.vy), f: (p.ground ? 1 : 0) | (p.face > 0 ? 2 : 0) | (p.glide ? 4 : 0) | (p.drift ? 8 : 0) | (p.out > 0 ? 16 : 0) | (p.slam !== 0 ? 32 : 0) | (p.wall > 0 ? 64 : p.wall < 0 ? 128 : 0) | (p.inv > 0 ? 256 : 0), h: p.hearts, p: p.power, n: p.throws });
+
+export class Duo {
+  pal: Pal | null = null; state: WireState = "joining"; full = false; /** which match of this room, 0 = none yet */ q = 0; lv = -1; w: World | null = null; private out: string[] = []; private acked = 0; private got = 0; private lastHi = -1e9; private lastBeat = -1e9; private fullAt = 0; private closed = false; private tgt: { s: State; at: number } | null = null; private hostT: { t: number; at: number } | null = null; rate = 1; private lastGo = -1e9; private lastNeed = -1e9;
+  onChange: () => void = () => {}; /** a level began (or the map: null) */ onLevel: (w: World | null, lv: number) => void = () => {};
+  constructor(readonly code: string, readonly id: string, private wire: Wire, public name: string, public open: number, private clock: () => number = () => performance.now()) { wire.onMessage = (m) => { if (!this.closed) this.hear(m as Msg); }; wire.onState = (s) => { if (this.closed || s === this.state) return; this.state = s; if (s === "on") this.hi(true); this.onChange(); }; }
+  /** 0 = Moss, 1 = Bramble. The lower id is Moss on both phones. */
+  get me(): 0 | 1 { return this.pal && this.id > this.pal.id ? 1 : 0; }
+  get unlocked() { return Math.max(this.open, this.pal?.open ?? 0); }
+  quiet() { return this.pal ? (this.clock() - this.pal.heard) / 1000 : 0; }
+  private post(m: Msg) { if (this.state === "on" && !this.closed) this.wire.send(m); }
+  private hi(soon = false) { const n = this.clock(); if (soon && n - this.lastHi < 120) return; this.lastHi = n; this.post({ k: "hi", f: this.id, to: this.pal?.id ?? "", v: VERSION, name: this.name, open: this.open, q: this.q, on: this.lv }); }
+  set(o: { name?: string; open?: number }) { if (o.name !== undefined) this.name = o.name; if (o.open !== undefined) this.open = o.open; this.hi(true); }
+  wake() { this.wire.wake(); this.hi(true); }
+  leave() { if (this.closed) return; if (this.pal) this.post({ k: "bye", f: this.id, to: this.pal.id }); this.closed = true; this.wire.close(); }
+
+  /** Start a level for both. */
+  play(lv: number) { const p = this.pal; if (!p || !p.mutual || !p.same || !LEVELS[lv]) return; this.begin(this.q + 1, lv); this.go(); }
+  toMap() { if (!this.pal) return; this.q++; this.lv = -1; this.w = null; this.post({ k: "map", f: this.id, to: this.pal.id, q: this.q }); this.onLevel(null, -1); }
+  private go(all = false) { const p = this.pal; if (!p) return; this.lastGo = this.clock(); if (this.lv < 0) return this.post({ k: "map", f: this.id, to: p.id, q: this.q }); if (all && this.w) this.got = 0; this.post({ k: "go", f: this.id, to: p.id, q: this.q, lv: this.lv, ...(all && this.w ? { all: this.w.all(), t: r2(this.w.t), n: this.out.length, me: pack(this.w.p[this.me]) } : {}) }); if (all) this.acked = this.out.length; }
+  private begin(q: number, lv: number, m?: Extract<Msg, { k: "go" }>) {
+    this.q = q; this.lv = lv; this.out = []; this.acked = 0; this.got = 0; this.tgt = null; this.hostT = null; this.rate = 1; const w = new World(LEVELS[lv], [this.me], 2); this.w = w;
+    if (m?.all) { w.t = num(m.t) ? m.t : 0; for (const a of m.all) if (typeof a === "string") w.mark(a); this.got = m.n ?? 0; w.takeNews(); w.takeFx(); const s = m.me, p = w.p[this.me]; if (s && num(s.x) && num(s.y)) { p.x = s.x; p.y = s.y + 4; p.drift = true; p.inv = 2; } } this.onLevel(w, lv);
+  }
+  /** Every frame, before the world runs. */
+  tick(dt: number, hidden = false) {
+    if (this.closed) return; const n = this.clock(), p = this.pal; if (n - this.lastHi >= HELLO) this.hi(); if (this.full && n - this.fullAt > 3500) { this.full = false; this.onChange(); }
+    if (p && n - p.heard > LOST && !this.w) { this.pal = null; this.onChange(); } const w = this.w; if (!w || !p) return;
+    const q = w.p[1 - this.me]; q.away = n - p.heard > AWAY; const news = w.takeNews(); if (news.length) { this.out.push(...news); this.lastBeat = -1e9; }
+    if (n - this.lastBeat >= BEAT - 4) { this.lastBeat = n; this.post({ k: "s", f: this.id, to: p.id, q: this.q, t: r2(w.t), s: pack(w.p[this.me]), i: this.acked, m: this.out.slice(this.acked, this.acked + 40), g: this.got, z: hidden ? 1 : 0 }); }
+    const g = this.tgt; if (g) { const age = Math.min(0.22, (n - g.at) / 1000 + 0.03), s = g.s, x = s.x + s.a * age, y = s.y + (s.f & 1 ? 0 : s.b * age - ((s.f & 8 || s.f & 4 ? 0 : 27) * age * age)), k = Math.abs(x - q.x) + Math.abs(y - q.y) > 5 ? 1 : 1 - Math.exp(-16 * dt); q.x += (x - q.x) * k; q.y += (y - q.y) * k; }
+    if (this.me === 1 && this.hostT) { const d = this.hostT.t + (n - this.hostT.at) / 1000 + 0.05 - w.t; if (Math.abs(d) > 0.7) { w.t += d; this.rate = 1; } else this.rate = 1 + Math.max(-0.06, Math.min(0.06, d * 0.6)); }
+  }
+  private hear(m: Msg) {
+    if (!m || typeof m !== "object" || typeof m.f !== "string" || m.f === this.id || m.f.length > 40) return; const n = this.clock();
+    if (m.k === "hi") {
+      if (this.pal && this.pal.id !== m.f) { if (n - this.pal.heard < LOST) return this.post({ k: "full", f: this.id, to: m.f }); this.pal = null; } if (m.to && m.to !== this.id) return; const was = this.pal; if (!was) this.sideFix(m.f);
+      this.pal = { id: m.f, name: String(m.name ?? "").replace(/[<>\u0000-\u001f]/g, "").slice(0, 14) || "Friend", open: num(m.open) ? Math.max(0, Math.min(LEVELS.length - 1, m.open)) : 0, same: m.v === VERSION, mutual: m.to === this.id, heard: n }; this.full = false;
+      if (!was || !this.pal.mutual) this.hi(true); if (this.pal.mutual && m.q === this.q && m.on !== this.lv && this.id < m.f && n - this.lastGo > 500) this.go(); // both picked at once: the lower id's pick stands
+      else if (this.pal.mutual && this.pal.same && num(m.q) && m.q < this.q && n - this.lastGo > 500) this.go(m.q === 0 || this.lv < 0 || (this.w?.t ?? 0) > 2); if (!was || was.name !== this.pal.name || was.open !== this.pal.open || was.mutual !== this.pal.mutual) this.onChange(); return;
+    }
+    if (m.to !== this.id) return; if (m.k === "full") { if (!this.pal) { this.full = true; this.fullAt = n; this.onChange(); } return; } const p = this.pal; if (!p || p.id !== m.f) return; p.heard = n;
+    if (m.k === "bye") { this.pal = null; if (this.w) this.w.p[1 - this.me].away = true; this.onChange(); return; }
+    if (m.k === "need") return this.go(true);
+    if (m.k === "go") { if (!num(m.q) || !LEVELS[m.lv]) return; if (m.q > this.q || (m.q === this.q && m.lv !== this.lv && m.f < this.id)) { if (m.all && m.q !== this.q) { this.begin(m.q, m.lv, m); } else this.begin(m.q, m.lv); } return; }
+    if (m.k === "map") { if (num(m.q) && m.q > this.q) { this.q = m.q; this.lv = -1; this.w = null; this.onLevel(null, -1); } return; }
+    if (m.k !== "s" || !num(m.q)) return; const w = this.w; if (m.q > this.q) { if (n - this.lastNeed > 600) { this.lastNeed = n; this.post({ k: "need", f: this.id, to: p.id }); } return; } if (!w || m.q !== this.q) return;
+    if (num(m.g)) this.acked = Math.max(this.acked, Math.min(m.g, this.out.length)); if (Array.isArray(m.m) && num(m.i) && m.i <= this.got) { const keep = w.takeNews(); for (const a of m.m.slice(this.got - m.i)) { this.got++; if (typeof a === "string" && a.length < 40) w.mark(a, 1 - this.me); } w.takeNews(); w.news = keep; }
+    const s = m.s; if (!s || !num(s.x) || !num(s.y) || !num(s.a) || !num(s.b) || !num(s.f)) return; const q = w.p[1 - this.me], out = !!(s.f & 16); this.hostT = { t: m.t, at: n };
+    if (out && !q.out) w.fx.push({ e: "out", x: q.x, y: q.y + 0.5, id: q.id }); if (!out && q.out) { q.x = s.x; q.y = s.y; } if (!(s.f & 1) && q.ground && s.b > 5) w.fx.push({ e: "jump", x: q.x, y: q.y, id: q.id }); if (s.h < q.hearts && !out) w.fx.push({ e: "hurt", x: q.x, y: q.y + 0.6, id: q.id });
+    q.ground = !!(s.f & 1); q.face = s.f & 2 ? 1 : -1; q.glide = !!(s.f & 4); q.drift = !!(s.f & 8); q.out = out ? 1 : 0; q.slam = s.f & 32 ? -1 : 0; q.wall = s.f & 64 ? 1 : s.f & 128 ? -1 : 0; q.inv = s.f & 256 ? 1 : 0; q.vx = s.a; q.vy = s.b; q.hearts = num(s.h) ? s.h : 3; q.power = s.p === "kite" || s.p === "sling" ? s.p : "";
+    if (num(s.n)) { if (s.n > q.throws && q.throws >= 0) { w.leaf(s.x, s.y, q.face, false); q.cool = 0.32; w.fx.push({ e: "throw", x: s.x, y: s.y, id: q.id }); } q.throws = s.n; } q.cool = Math.max(0, q.cool - 0.1); this.tgt = { s, at: n };
+  }
+  /** A different friend came in while a level was on: keep our own player ours. */
+  private sideFix(other: string) { const side = this.id > other ? 1 : 0; if (this.w && this.w.mine[0] !== side) { const lv = this.lv; this.begin(this.q + 1, lv); } }
+}
