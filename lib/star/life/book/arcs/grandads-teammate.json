@@ -46,13 +46,18 @@
  "ends": [
   {
    "id": "the-medal-home",
-   "title": "The medal",
-   "text": "{if arc.shelf=='dads'}It's on your dad's shelf, at the low end. When the football's on, he leaves it on.{/if}{if arc.shelf=='yours'}It's at yours. There's an empty shelf over your dad's telly, and it's the wall that's out.{/if}{if arc.shelf=='museum'}It's in a case by the museum door. There's an old feller who comes in most weeks and only looks at the one thing.{/if}"
+   "title": "The low end",
+   "text": "It's on your dad's shelf, at the low end. When the football's on, he leaves it on."
+  },
+  {
+   "id": "the-medal-yours",
+   "title": "It's the wall that's out",
+   "text": "It's at yours. There's an empty shelf over your dad's telly, and it's the wall that's out."
   },
   {
    "id": "the-penalty-for-stan",
    "title": "One for Stan",
-   "text": "There's a card in the club museum that says STAN, OUTSIDE LEFT. Under it, in biro, somebody's put: went in, in the end."
+   "text": "There's a medal in the club museum, in a case by the door. There's an old feller who comes in most weeks, and he only looks at the one thing."
   },
   {
    "id": "the-letter-unanswered",
@@ -993,7 +998,7 @@
          "set": {
           "shelf": "yours"
          },
-         "end": "the-medal-home"
+         "end": "the-medal-yours"
         },
         "give": "item-grandads-medal",
         "cutscene": "cs-hand-over"
@@ -1040,7 +1045,7 @@
          "set": {
           "shelf": "museum"
          },
-         "end": "the-medal-home"
+         "end": "the-penalty-for-stan"
         },
         "cutscene": "cs-doorstep"
        }
@@ -1120,7 +1125,7 @@
       "tone": "cold",
       "outcomes": [
        {
-        "text": "Your dad gets a lift with you that week. He opens the glovebox for a tissue. He has a look, and shuts it, and wipes his nose on his sleeve.",
+        "text": "Your dad gets a lift with you that week. He opens the glovebox for a tissue. He sees it, and shuts it, and wipes his nose on his sleeve.",
         "npc": [
          {
           "slot": "dad",
