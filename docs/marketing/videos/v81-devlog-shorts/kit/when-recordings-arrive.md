@@ -26,7 +26,9 @@ nice -n 10 python3 /home/user/Tierlist/docs/marketing/videos/v81-devlog-shorts/b
 The times were measured on 25 Dec with other builds running (load 17 to 26): 664 s, 747 s and 643 s for reads of 44, 56 and 58 seconds. About a third is listening, the rest is making the video. The 35 minutes is added up: 12 to listen, measured, and three renders. Not run in one go.
 
 ## What comes out
-`.recordings/v81-devlog-shorts/v81-s1 - My Team-mates Were Blocking My Shots - v2.mp4`, and the same for s2 and s3. The guide version, v1, stays as it is. A second try is saved as v3. Never post v1.
+One new file per short in `.recordings/v81-devlog-shorts/`. Its name is the last line the command prints. It always gets the next free number, so it is the highest number for that short, and nothing is written over. A second try gets the next number again.
+
+**Never post a guide-voice version.** Every file from before Harry's recording has the guide voice. `python3 build/make.py s1 times` writes "guide voice" or "recorded voice" above the table in `script.md`.
 
 A slower read is fine: the pictures and captions wait for him. Tested at 20% slower than the guide: 44, 48 and 44 seconds.
 
