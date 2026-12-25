@@ -1512,7 +1512,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   const [tdReady, setTdReady] = useState(false);
   /** Top-down with a 3D picture of it (lib/star/engineFrame.ts) only: the skill move the last flick showed
    *  (lib/star/skillMoves.ts: a look, never an odds), the thumb's path that chose it, and the men who have gone in. */
-  const tdSkillRef = useRef<{ id: string; name: string; dir: 1 | -1; n: number; at: number } | null>(null);
+  const tdSkillRef = useRef<{ id: string; name: string; dir: 1 | -1; n: number; at: number; feint?: boolean } | null>(null);
   const tdFlicksRef = useRef(0);
   const tdPathRef = useRef<ThumbPoint[]>([]);
   const tdGoneInRef = useRef<GoneIn>(new Map());
@@ -9096,7 +9096,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     if (!mechOpen("skillMoves")) return;
     if (!fpStepOver(run, careerRef.current?.skills.technique ?? skills.technique)) return;
     const m = skillMove("stepover");
-    if (m && frameObsRef.current) tdSkillRef.current = { id: m.id, name: m.name, dir: run.feint?.dir ?? 1, n: ++tdFlicksRef.current, at: performance.now() };
+    if (m && frameObsRef.current) tdSkillRef.current = { id: m.id, name: m.name, dir: run.feint?.dir === 1 ? -1 : 1, feint: true, n: ++tdFlicksRef.current, at: performance.now() }; // `feint.dir` is the way he sells; a move's `dir` is the way it leaves
   };
   tdStepOverRef.current = tdStepOver;
   showSkillRef.current = (dir) => { tdPathRef.current = []; showSkill(dir, wrapRef.current?.clientWidth ?? 366); };
