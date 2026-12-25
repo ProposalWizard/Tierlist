@@ -29,6 +29,11 @@ describe("the same video on the same account through two posts", () => {
   it("a new yes for the failed one asks too, and sends it when they say \"post it again\"", () => {
     const { w, one, out, get, target } = twice(); out(); const yes = (more: object = {}) => w.as(harry, "post.approve", { id: one.id, at: w.clock.now + HOUR, ...more }); expect(() => yes()).toThrow(/already went to My instagram/); expect(get(one.id).state).toBe("failed"); yes({ repeatOk: true }); expect(get(target(one.id, "instagram").postId)).toMatchObject({ state: "approved", repeatOk: true });
   });
+  it("a new post after a try that may have gone out anyway says to look there first, until somebody says how that one ended", () => {
+    const { w, v, on, target } = ready(["instagram"]), first = w.as(harry, "post.send", { videoId: v.id, at: w.clock.now, accounts: on(["instagram"]) }), t = target(first.id, "instagram"), again = (more: object = {}) => w.as(harry, "post.send", { videoId: v.id, at: w.clock.now + HOUR, accounts: on(["instagram"]), ...more });
+    w.in((c) => targetFailed(c, t, "Instagram didn't answer. It may have gone out anyway, so look on My instagram before you try again.")); expect(() => again()).toThrow(/may have gone out anyway, so look there first.*post it again/); expect(again({ repeatOk: true }).state).toBe("approved");
+    const r = ready(["instagram"]), one = r.w.as(harry, "post.send", { videoId: r.v.id, at: r.w.clock.now, accounts: r.on(["instagram"]) }); r.w.in((c) => targetFailed(c, r.target(one.id, "instagram"), "It may have gone out anyway, so look on My instagram before you try again.")); r.w.as(harry, "post.handSkip", { targetId: one.targets[0]!.id }); expect(r.w.as(harry, "post.send", { videoId: r.v.id, at: r.w.clock.now + HOUR, accounts: r.on(["instagram"]) }).state).toBe("approved");
+  });
   it("an account that was left out of the post doesn't ask for \"post it again\" any more", () => {
     const { w, v, on, out, target, get } = ready(["instagram", "facebook_profile"]), first = w.as(harry, "post.send", { videoId: v.id, at: w.clock.now, accounts: on(["instagram"]) }); out(first.id, "instagram");
     const p = w.as(harry, "post.prepare", { videoId: v.id, at: w.clock.now + HOUR, accounts: on(["instagram", "facebook_profile"]) }); expect(() => w.as(harry, "post.approve", { id: p.id })).toThrow(/post it again/);

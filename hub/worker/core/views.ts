@@ -90,9 +90,10 @@ export function postViews(c: Ctx, posts: T.Post[]): T.PostView[] {
 export function outThere(c: Ctx, p: T.Post, t: Pick<T.Target, "id" | "accountId">, name: string): string | null {
   const was = c.t.published.first("videoId=? AND accountId=? AND goneAt IS NULL AND (targetId IS NULL OR targetId<>?) ORDER BY at DESC", p.videoId, t.accountId, t.id); return was ? `This video already went to ${name} on ${niceDay(c.day(was.at), c.today)}.` : null;
 }
-/** The same, or on its way there with another post. */
+/** The same, or on its way there with another post, or nobody knows because the last try never got an answer (those words come from worker/engine/post.ts and ./copies.ts). */
 export function there(c: Ctx, p: T.Post, t: Pick<T.Target, "id" | "accountId">, name: string): string | null {
   const was = outThere(c, p, t, name); if (was) return was;
+  if (c.t.targets.first("accountId=? AND id<>? AND state='failed' AND (error LIKE '%may have gone out anyway%' OR error LIKE '%on its way out when the copy was made%') AND postId IN (SELECT id FROM posts WHERE videoId=?)", t.accountId, t.id, p.videoId)) return `The last try to put this on ${name} may have gone out anyway, so look there first.`;
   const next = c.db.all<{ at: number }>("SELECT p.at FROM posts p JOIN targets t ON t.postId=p.id WHERE p.videoId=? AND p.id<>? AND p.state IN ('approved','sending') AND t.accountId=? AND t.state NOT IN ('done','failed','cancelled') LIMIT 1", p.videoId, p.id, t.accountId)[0];
   return next ? `This video is already set to go to ${name}, ${niceWhen(next.at, c.tz, c.now)}.` : null;
 }
