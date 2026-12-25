@@ -1033,6 +1033,35 @@
       ],
       "passed-it-on": [
        {
+        "if": "arc.how=='paid' || arc.how=='strict'",
+        "text": "He does ask him. In front of everyone, with the door open. \"HE paid for it,\" says {kid.short}. He's pointing at you with a boot. {vet.short} feels for his wallet. \"It's in my other trousers,\" he says.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": 4,
+          "respect": 6
+         },
+         {
+          "slot": "kid",
+          "bond": -4,
+          "grudge": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "vet",
+          "tag": "covered-for-the-kid",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "second-chance"
+        }
+       },
+       {
         "text": "He does ask him. In front of everyone, with the door open. {kid.short} looks at you the whole time.",
         "effects": {
          "team": -5
