@@ -1,8 +1,8 @@
 {
  "id": "arc-the-road-back",
- "title": "The road back",
+ "title": "On one leg",
  "owner": "physio",
- "summary": "Hurt early, and it's months, not weeks. {physio.short} draws the road back on a whiteboard: the gym, the pool at six, the first day on grass, and if you do it all, the bench for the run-in.",
+ "summary": "You're not injured. {physio.short} says you will be by March. Five minutes on one leg every day till the run-in, and a dinosaur sticker for every day you do it. Nobody checks. You put the stickers on yourself.",
  "size": "medium",
  "about": {
   "who": [
@@ -16,13 +16,13 @@
   ]
  },
  "start": {
-  "chance": 0.1,
+  "chance": 0.05,
   "careers": 0.25,
   "tier": "rare",
   "stage": "any",
   "when": [
    "phase:pre-season || phase:opening-day || phase:autumn",
-   "injured"
+   "!injured"
   ]
  },
  "shape": {
@@ -44,44 +44,46 @@
  ],
  "vars": {
   "plan": "none",
-  "pool": "none",
+  "days": "none",
+  "gaps": 0,
   "back": "no"
  },
  "clocks": [],
  "ends": [
   {
    "id": "back-for-the-run-in",
-   "title": "Back for the run-in",
-   "text": "You were back for the run-in. {physio.short} keeps your whiteboard, the road back, on the physio-room wall."
+   "title": "The stegosaurus",
+   "text": "Two hundred and four seconds on your right leg with your eyes shut. {physio.short} took the whiteboard home for the summer. It wouldn't go in the car, so she drove with the boot open."
   },
   {
    "id": "next-season",
-   "title": "Next season",
-   "text": "You didn't make it back in time. {physio.short} wiped the board and wrote one word: JULY."
+   "title": "Farm animals",
+   "text": "Thirty-one seconds, up from eleven. It starts again in the summer. She's run out of dinosaurs, so you're a cow."
   },
   {
    "id": "too-soon",
-   "title": "Too soon",
-   "text": "You rushed it, and it went again. {physio.short} doesn't say she told you so. She doesn't have to."
+   "title": "A herd",
+   "text": "You were in all summer, on one leg, on your own, with the skeleton. She counts everybody's stickers now. The lads want to know whose fault it is."
   }
  ],
  "promises": {
   "p-rb-pool": {
    "id": "p-rb-pool",
    "to": "physio",
-   "text": "Do every bit of the road back, the pool at six too",
+   "text": "Five minutes on one leg, every day",
    "due": {
     "beat": "rb-3-pool"
    },
    "keptBy": {
     "beat": "rb-3-pool",
     "ends": [
-     "swim"
+     "swim",
+     "now"
     ]
    },
-   "dueText": "Every morning, till the run-in",
+   "dueText": "Every day, till the run-in",
    "kept": {
-    "text": "You said every bit, and you did the pool on Christmas Eve.",
+    "text": "You said one a day. There's nothing on the road that shouldn't be there.",
     "npc": [
      {
       "slot": "physio",
@@ -91,7 +93,7 @@
     ]
    },
    "broken": {
-    "text": "You said every bit. You texted her at five on Christmas Eve instead.",
+    "text": "You said one a day. Nine of them went on in ten seconds.",
     "npc": [
      {
       "slot": "physio",
@@ -103,7 +105,7 @@
     "remember": [
      {
       "slot": "physio",
-      "tag": "skipped-the-pool",
+      "tag": "nine-stickers-in-a-row",
       "strength": 3
      }
     ]
@@ -113,14 +115,14 @@
  "beats": [
   {
    "id": "rb-1-board",
-   "title": "The whiteboard",
+   "title": "Into the skeleton",
    "stage": "3d",
-   "hint": "The physio has a plan",
+   "hint": "The physio's got everybody in, one at a time",
    "n": 1,
    "cutscene": "cs-physio-room",
    "event": {
     "id": "arc-rb-1-board",
-    "title": "The whiteboard",
+    "title": "Into the skeleton",
     "category": "story",
     "place": "club:physio-room",
     "size": "medium",
@@ -134,7 +136,7 @@
      ]
     },
     "setup": [
-     "Early in the season, and you're in the physio room again. {physio.name} draws a long road on the whiteboard. At the far end: THE RUN-IN."
+     "{physio.name}'s got everybody in, one at a time. \"Stand on one leg,\" she says. Your left's fine. On the right you last eleven seconds, and then you go over into the skeleton."
     ],
     "talk": {
      "start": "p1",
@@ -142,26 +144,62 @@
       "p1": {
        "who": "physio",
        "say": [
-        "\"Months, not weeks. Gym, then the pool, then grass. Do every bit of it and you're on the bench for the run-in. Skip bits and you're not.\""
+        "\"You're not injured.\" She's putting its arm back on. \"You will be by March.\""
        ],
        "replies": [
         {
          "id": "all",
-         "label": "\"I'll do every bit. Pool at six, whatever.\"",
-         "tone": "brave",
+         "label": "\"Me or him?\"",
+         "tone": "calm",
+         "goto": "p2",
+         "var": {
+          "plan": "joke"
+         }
+        },
+        {
+         "id": "fast",
+         "label": "\"I feel fine.\"",
+         "tone": "confident",
+         "goto": "p2",
+         "var": {
+          "plan": "fine"
+         }
+        },
+        {
+         "id": "quiet",
+         "label": "Have another go.",
+         "silent": true,
+         "goto": "p2",
+         "var": {
+          "plan": "again"
+         }
+        }
+       ]
+      },
+      "p2": {
+       "who": "physio",
+       "say": [
+        "{if arc.plan=='again'}You go over again. {/if}{if arc.plan=='fine'}\"So does he.\" She means the skeleton. {/if}She's drawn a road on the whiteboard, from today to the run-in.",
+        "\"Five minutes on it, every day. One a day, on the road.\" It's a sheet of dinosaur stickers. \"Don't say anything. My girls chose them.\""
+       ],
+       "replies": [
+        {
+         "id": "every",
+         "label": "\"One a day. Right.\"",
+         "tone": "calm",
          "end": "all",
          "promise": "p-rb-pool"
         },
         {
-         "id": "fast",
-         "label": "\"Get me back for Christmas.\"",
+         "id": "who",
+         "label": "\"Who checks?\"",
          "tone": "reckless",
          "end": "fast"
         },
         {
-         "id": "quiet",
-         "label": "Look at the road on the board for a long time.",
-         "silent": true,
+         "id": "steg",
+         "label": "\"Can I have the stegosaurus?\"",
+         "tone": "confident",
          "end": "quiet"
         }
        ]
@@ -170,7 +208,7 @@
      "ends": {
       "all": [
        {
-        "text": "She writes your name at the start of the road and a six o'clock next to the pool.",
+        "text": "\"Go on, then,\" she says. She means now. You last eleven seconds again. She counts them out loud.",
         "npc": [
          {
           "slot": "physio",
@@ -178,46 +216,32 @@
           "respect": 4
          }
         ],
-        "arc": {
-         "set": {
-          "plan": "all"
-         }
-        },
-        "cutscene": "cs-handshake"
+        "effects": {
+         "energy": -2
+        }
        }
       ],
       "fast": [
        {
-        "text": "\"No.\" She rubs out nothing. \"Christmas is how you end up back here in March.\"",
+        "text": "\"You do,\" she says. She's already shouted the next one in.",
         "npc": [
          {
           "slot": "physio",
           "bond": -2,
-          "respect": -2
+          "respect": -1
          }
-        ],
-        "arc": {
-         "set": {
-          "plan": "fast"
-         }
-        },
-        "cutscene": "cs-drive-past"
+        ]
        }
       ],
       "quiet": [
        {
-        "text": "She sits down next to you. \"It's a long road. It's also just a Tuesday, then a Wednesday.\"",
+        "text": "\"No.\" She takes it off the sheet and sticks it at the far end of the road, on RUN-IN. \"You've got to get there.\"",
         "npc": [
          {
           "slot": "physio",
           "bond": 4
          }
-        ],
-        "arc": {
-         "set": {
-          "plan": "quiet"
-         }
-        }
+        ]
        }
       ]
      }
@@ -242,9 +266,9 @@
   },
   {
    "id": "rb-2-stand",
-   "title": "In the stand",
+   "title": "Is it wet?",
    "stage": "3d",
-   "hint": "Watching from the stand",
+   "hint": "{kitman.short} wants to know what's up with the floor",
    "n": 2,
    "after": {
     "beat": "rb-1-board",
@@ -259,9 +283,9 @@
    ],
    "event": {
     "id": "arc-rb-2-stand",
-    "title": "In the stand",
+    "title": "Is it wet?",
     "category": "story",
-    "place": "stadium:stand",
+    "place": "training:dressing-room",
     "size": "medium",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -269,69 +293,83 @@
     "speaker": "kitman",
     "trigger": {
      "when": [
-      "walkout"
+      "arrive:training"
      ]
     },
     "setup": [
-     "Autumn. You're watching from the stand in your club coat. You're {season.position}. {kitman.short} brings you a tea at half-time without being asked."
+     "You're doing your five minutes in the dressing room. {kitman.short} comes in with an armful of towels. He looks at your leg. He looks at the floor. \"Is it wet?\" he says."
     ],
     "choices": [
      {
       "id": "fans",
-      "label": "Sit with the fans, not the directors.",
-      "tone": "kind",
+      "label": "Tell him what it's for.",
+      "tone": "honest",
       "outcomes": [
        {
-        "text": "They're delighted. A man tells you exactly what you'd have done differently, for forty-five minutes.",
+        "text": "By Thursday there are nine of them stood on one leg when you walk in, flapping. {physio.short} puts her head round the door. \"Good,\" she says. \"Now the other one.\"",
         "effects": {
-         "fans": 4
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 2
+         },
+         {
+          "slot": "physio",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "days": "on"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "box",
+      "label": "Go and do it in the showers.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "It is wet in the showers. When you open your eyes he's stood over you with the towels. \"I did ask,\" he says.",
+        "effects": {
+         "energy": -3
         },
         "npc": [
          {
           "slot": "kitman",
           "bond": 2
          }
-        ]
-       }
-      ]
-     },
-     {
-      "id": "box",
-      "label": "Watch from the box. Take notes.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "text": "You fill three pages. The gaffer asks to see them.",
-        "effects": {
-         "boss": 3
-        },
-        "npc": [
-         {
-          "slot": "manager",
-          "bond": 2,
-          "respect": 3
+        ],
+        "arc": {
+         "set": {
+          "days": "on"
          }
-        ]
+        }
        }
       ]
      },
      {
       "id": "home",
-      "label": "Go home at half-time. You can't watch.",
-      "tone": "cold",
+      "label": "\"Yeah. Mind yourself.\"",
+      "tone": "lie",
       "outcomes": [
        {
-        "text": "You listen to the second half on the radio in the car park.",
-        "effects": {
-         "team": -1
-        },
+        "text": "He goes and gets a mop. You lift your feet up for him, one at a time. That's four seconds each. You put today's sticker on.",
         "npc": [
          {
           "slot": "kitman",
-          "bond": -1
+          "bond": 1
          }
         ],
-        "cutscene": "cs-drive-past"
+        "arc": {
+         "set": {
+          "gaps": 1
+         }
+        }
        }
       ]
      }
@@ -355,9 +393,9 @@
   },
   {
    "id": "rb-3-pool",
-   "title": "The pool at six",
+   "title": "Nine gaps",
    "stage": "3d",
-   "hint": "Christmas Eve, six o'clock",
+   "hint": "There's a hole in the road",
    "n": 3,
    "after": {
     "beat": "rb-1-board",
@@ -368,13 +406,14 @@
    },
    "requires": [
     "thisSeason",
-    "phase:christmas"
+    "phase:christmas",
+    "!injured"
    ],
    "event": {
     "id": "arc-rb-3-pool",
-    "title": "The pool at six",
+    "title": "Nine gaps",
     "category": "story",
-    "place": "compound:gym",
+    "place": "club:physio-room",
     "size": "medium",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -386,144 +425,92 @@
      ]
     },
     "setup": [
-     "Christmas Eve. Six in the morning. The pool. {physio.short} is there in a woolly hat with two coffees."
+     "You've had a cold. There are nine days on the road with nothing stuck on them. {physio.short}'s on the phone with her back to you. It's the school, about a nativity, and who's a sheep.",
+     "You've got the sheet in your hand."
     ],
     "choices": [
      {
       "id": "swim",
-      "label": "Get in.",
-      "tone": "brave",
+      "label": "Leave the gaps.",
+      "tone": "honest",
       "outcomes": [
        {
-        "text": "Forty lengths. The water's freezing. She counts every one out loud and gives you the coffee after.",
+        "text": "\"Nine,\" she says, when she's off the phone. \"Ten minutes a day, then, till you've got them back.\" It makes you late out. The gaffer looks at his watch, and then he looks at where his watch would be on the other arm.",
         "effects": {
-         "energy": -8,
-         "matchFitness": 4
+         "boss": -2,
+         "energy": -4
         },
         "npc": [
          {
           "slot": "physio",
-          "bond": 6,
-          "respect": 6
+          "bond": 4,
+          "respect": 5
          }
         ],
         "remember": [
          {
           "slot": "physio",
-          "tag": "came-to-the-pool-on-christmas-eve",
+          "tag": "left-the-gaps-on-the-road",
           "strength": 3
          }
         ],
         "arc": {
          "set": {
-          "pool": "yes"
+          "days": "told"
          }
-        },
-        "cutscene": "cs-physio-room"
+        }
        }
       ]
      },
      {
       "id": "skip",
-      "label": "Text her at five: \"It's Christmas. Tomorrow?\"",
-      "tone": "cold",
+      "label": "Stick nine on, quick.",
+      "tone": "lie",
       "outcomes": [
        {
-        "text": "\"No such thing as tomorrow on the road,\" she sends. She drinks both coffees.",
+        "text": "You get them all on before she's finished with the sheep. She puts the phone down and has a look. \"Nine triceratops,\" she says. \"That's a herd.\" She doesn't write it down. She just says it.",
         "npc": [
          {
           "slot": "physio",
-          "bond": -6,
-          "respect": -4
+          "bond": -4,
+          "respect": -6
          }
         ],
         "arc": {
          "set": {
-          "pool": "no"
+          "days": "stuck"
          }
         },
         "promiseBroken": [
          "p-rb-pool"
-        ],
-        "cutscene": "cs-sofa-text"
+        ]
        }
       ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "physio",
-      "pick": "physio"
      },
      {
-      "slot": "manager",
-      "pick": "manager"
-     },
-     {
-      "slot": "kitman",
-      "pick": "kitman"
-     }
-    ]
-   }
-  },
-  {
-   "id": "rb-cs-grass",
-   "title": "Grass",
-   "stage": "3d",
-   "hint": "The first day on grass",
-   "after": {
-    "beat": "rb-1-board",
-    "weeks": [
-     5,
-     10
-    ]
-   },
-   "requires": [
-    "thisSeason",
-    "phase:january || phase:run-in",
-    "!injured"
-   ],
-   "cutscene": "cs-car-park",
-   "event": {
-    "id": "arc-rb-cs-grass",
-    "title": "Grass",
-    "category": "story",
-    "place": "training:pitch",
-    "size": "small",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "physio",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "You walk out onto the training pitch in boots for the first time in months. The lads stop the drill and clap."
-    ],
-    "choices": [
-     {
-      "id": "on",
-      "label": "Carry on.",
-      "tone": "calm",
+      "id": "now",
+      "label": "Do all nine now.",
       "outcomes": [
        {
-        "text": "{physio.short} watches you jog one lap from the touchline with her arms folded, smiling at the grass.",
+        "text": "Forty-five minutes on one leg. She steps round you to get to the fridge. You go out to train after, and you can only turn left.",
+        "effects": {
+         "energy": -12
+        },
         "npc": [
          {
           "slot": "physio",
-          "bond": 2
+          "bond": 3,
+          "respect": 3
          }
         ],
         "arc": {
          "set": {
-          "back": "grass"
+          "days": "did"
          }
         }
        }
-      ]
+      ],
+      "tone": "brave"
      }
     ],
     "callbacks": [],
@@ -545,10 +532,10 @@
   },
   {
    "id": "rb-4-bench",
-   "title": "The bench",
+   "title": "Ask him",
    "stage": "screen",
    "gameScreen": "team-sheet",
-   "hint": "Back on the bench",
+   "hint": "The gaffer's got a question for the physio",
    "n": 4,
    "after": {
     "beat": "rb-1-board",
@@ -560,11 +547,12 @@
    "requires": [
     "thisSeason",
     "phase:run-in",
-    "!phase:last-day"
+    "!phase:last-day",
+    "!injured"
    ],
    "event": {
     "id": "arc-rb-4-bench",
-    "title": "The bench",
+    "title": "Ask him",
     "category": "story",
     "place": "stadium:pitch",
     "size": "medium",
@@ -578,7 +566,7 @@
      ]
     },
     "setup": [
-     "{season.gamesLeft} to go. You're {season.position}. {if injured && thisSeason}You're still in the gym. The gaffer asks anyway.{/if}{if !injured && thisSeason}You're on the team sheet for the first time since the summer. Sub.{/if}"
+     "{season.gamesLeft} to go. You're {season.position}. The gaffer's got the team sheet against the wall and a pen that won't write upwards."
     ],
     "talk": {
      "start": "m1",
@@ -586,18 +574,19 @@
       "m1": {
        "who": "manager",
        "say": [
-        "\"If I need you today, are you ready?\""
+        "\"Traffic was bad,\" he says to {physio.short}. \"Is he all right for a run of games?\"",
+        "\"Ask him,\" she says."
        ],
        "replies": [
         {
          "id": "ready",
-         "label": "\"Ready.\"",
-         "tone": "brave",
+         "label": "\"Yeah. I'm fine.\"",
+         "tone": "confident",
          "end": "ready"
         },
         {
          "id": "week",
-         "label": "\"Give me one more week.\"",
+         "label": "\"Bit wobbly.\"",
          "tone": "honest",
          "end": "week"
         }
@@ -607,54 +596,16 @@
      "ends": {
       "ready": [
        {
-        "if": "injured",
-        "text": "{physio.short} steps in front of you both. \"No.\" The gaffer doesn't argue with her.",
-        "npc": [
-         {
-          "slot": "physio",
-          "bond": 2,
-          "respect": 4
-         },
-         {
-          "slot": "manager",
-          "bond": 1
-         }
-        ],
-        "cutscene": "cs-physio-room"
-       },
-       {
-        "text": "Seventy minutes in, he sends you on. The ground stands up before you've touched it.",
+        "if": "arc.days=='stuck'",
+        "text": "\"There you go,\" she says. \"He's fine.\" She says it slowly, to you. The gaffer writes you in for Saturday and the one after. The pen gives out halfway through your name.",
         "effects": {
-         "fans": 6,
-         "team": 4
+         "boss": 2
         },
-        "npc": [
-         {
-          "slot": "manager",
-          "bond": 4,
-          "respect": 4
-         }
-        ],
-        "arc": {
-         "set": {
-          "back": "yes"
-         }
-        },
-        "pick": {
-         "as": "bench",
-         "matches": 2
-        },
-        "cutscene": "cs-bench"
-       }
-      ],
-      "week": [
-       {
-        "text": "\"One week,\" he says. {physio.short} gives you a look across the dressing room. A good one.",
         "npc": [
          {
           "slot": "physio",
-          "bond": 4,
-          "respect": 4
+          "bond": -3,
+          "respect": -4
          },
          {
           "slot": "manager",
@@ -663,10 +614,65 @@
         ],
         "arc": {
          "set": {
+          "back": "lied"
+         }
+        },
+        "pick": {
+         "as": "start",
+         "matches": 2
+        }
+       },
+       {
+        "text": "He writes you in for Saturday and the one after. The pen gives out halfway through your name. \"Lick it,\" says {physio.short}. He does. He's got a blue tongue all the way through the team talk.",
+        "effects": {
+         "boss": 2,
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 2,
+          "respect": 3
+         },
+         {
+          "slot": "manager",
+          "bond": 2,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "back": "yes"
+         }
+        },
+        "pick": {
+         "as": "start",
+         "matches": 2
+        }
+       }
+      ],
+      "week": [
+       {
+        "text": "\"Wobbly,\" says the gaffer. He writes you in at the bottom, under the spare keeper. {physio.short} gives you a pterodactyl, out of her own pocket.",
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 5,
+          "respect": 5
+         }
+        ],
+        "arc": {
+         "set": {
           "back": "week"
          }
         },
-        "cutscene": "cs-physio-room"
+        "effects": {
+         "boss": -2
+        },
+        "pick": {
+         "as": "bench",
+         "matches": 1
+        }
        }
       ]
      }
@@ -691,9 +697,9 @@
   },
   {
    "id": "rb-5-end",
-   "title": "The end of the road",
+   "title": "Shut your eyes",
    "stage": "3d",
-   "hint": "The physio's board",
+   "hint": "The season's done. She wants you on one leg",
    "n": 5,
    "after": {
     "beat": "rb-1-board",
@@ -704,7 +710,7 @@
    },
    "event": {
     "id": "arc-rb-5-end",
-    "title": "The end of the road",
+    "title": "Shut your eyes",
     "category": "story",
     "place": "club:physio-room",
     "size": "medium",
@@ -718,17 +724,17 @@
      ]
     },
     "setup": [
-     "The season's over: {season.position}. {physio.short} is standing at the whiteboard with a cloth."
+     "The season's over. You finished {season.position}. \"Right leg,\" says {physio.short}. She's moved the skeleton. \"Shut your eyes.\""
     ],
     "choices": [
      {
       "id": "look",
-      "label": "Look at the board.",
+      "label": "Shut them.",
       "tone": "calm",
       "outcomes": [
        {
-        "if": "arc.plan=='fast' && arc.pool=='no'",
-        "text": "It went again in the spring, the week you said you were ready too soon. She doesn't say anything. She writes JULY.",
+        "if": "arc.days=='stuck'",
+        "text": "\"One,\" she says. That's as far as she gets. You find the skeleton anyway. She picks the skeleton up first.",
         "effects": {
          "matchFitness": -10,
          "boss": -2
@@ -737,29 +743,23 @@
          {
           "slot": "physio",
           "bond": -2,
-          "respect": -2
+          "respect": -4
          }
         ],
         "remember": [
          {
           "slot": "physio",
-          "tag": "rushed-it-back",
+          "tag": "one-second-on-one-leg",
           "strength": 2
          }
         ],
         "arc": {
-         "end": "too-soon",
-         "next": "rb-6-july",
-         "afterWeeks": [
-          5,
-          8
-         ]
-        },
-        "cutscene": "cs-quiet-moment"
+         "end": "too-soon"
+        }
        },
        {
-        "if": "!injured && arc.back=='yes'",
-        "text": "Your name has walked all the way along the road to THE RUN-IN. She won't wipe it. \"That one stays.\"",
+        "if": "arc.gaps==0 && !arc.days=='none'",
+        "text": "\"Sixty. Sixty-one.\" Her phone goes. She takes it in the corridor and you can hear her. \"Hundred and ninety,\" she's telling somebody. \"Hundred and ninety-one.\" She comes back in and puts something on your forehead. It's the stegosaurus.",
         "effects": {
          "matchFitness": 10,
          "team": 3
@@ -774,23 +774,16 @@
         "remember": [
          {
           "slot": "physio",
-          "tag": "my-road-on-the-wall",
+          "tag": "got-to-the-stegosaurus",
           "strength": 3
          }
         ],
         "arc": {
-         "end": "back-for-the-run-in",
-         "next": "rb-6-july",
-         "afterWeeks": [
-          5,
-          8
-         ]
-        },
-        "book": "the-road-on-the-wall",
-        "cutscene": "cs-hand-over"
+         "end": "back-for-the-run-in"
+        }
        },
        {
-        "text": "Not quite there. {if arc.back=='week'}You asked for one more week, and the weeks ran out.{/if} She wipes the road off and writes JULY, and underlines it twice.",
+        "text": "\"Thirty-one,\" she says. \"That's better than eleven.\" It isn't good. She says that as well.",
         "effects": {
          "matchFitness": 5
         },
@@ -804,52 +797,49 @@
         "remember": [
          {
           "slot": "physio",
-          "tag": "the-july-board",
+          "tag": "thirty-one-seconds",
           "strength": 2
          }
         ],
         "arc": {
-         "end": "next-season",
-         "next": "rb-6-july",
-         "afterWeeks": [
-          5,
-          8
-         ]
-        },
-        "cutscene": "cs-physio-room"
+         "end": "next-season"
+        }
        }
       ]
      },
      {
       "id": "cloth",
-      "label": "Take the cloth off her and wipe it yourself.",
-      "tone": "brave",
+      "label": "\"Can I hold on to something?\"",
+      "tone": "confident",
       "outcomes": [
        {
-        "if": "arc.plan=='fast' && arc.pool=='no'",
-        "text": "You wipe it. It went again in the spring. You both know why. She takes the cloth back.",
+        "if": "arc.days=='stuck'",
+        "text": "\"No,\" she says, and by the time she's said it you're on the floor. She looks at you. She looks at all those triceratops. \"Get up, then,\" she says.",
         "effects": {
-         "matchFitness": -10
+         "matchFitness": -10,
+         "boss": -2
         },
         "npc": [
          {
           "slot": "physio",
-          "bond": -4
+          "bond": -2,
+          "respect": -4
          }
         ],
         "arc": {
-         "end": "too-soon",
-         "next": "rb-6-july",
-         "afterWeeks": [
-          5,
-          8
-         ]
+         "end": "too-soon"
         },
-        "cutscene": "cs-drive-past"
+        "remember": [
+         {
+          "slot": "physio",
+          "tag": "one-second-on-one-leg",
+          "strength": 2
+         }
+        ]
        },
        {
-        "if": "!injured && arc.back=='yes'",
-        "text": "You wipe all of it except your name at the far end. She laughs.",
+        "if": "arc.gaps==0 && !arc.days=='none'",
+        "text": "\"No.\" You don't need to. She gets to two hundred and four, and then she says she's got to pick the girls up. \"You can stop,\" she says, from the door. She has to come back and say it again.",
         "effects": {
          "matchFitness": 10,
          "team": 2
@@ -862,17 +852,18 @@
          }
         ],
         "arc": {
-         "end": "back-for-the-run-in",
-         "next": "rb-6-july",
-         "afterWeeks": [
-          5,
-          8
-         ]
+         "end": "back-for-the-run-in"
         },
-        "cutscene": "cs-handshake"
+        "remember": [
+         {
+          "slot": "physio",
+          "tag": "got-to-the-stegosaurus",
+          "strength": 3
+         }
+        ]
        },
        {
-        "text": "You wipe it and write JULY yourself. She corrects your spelling of nothing; she just nods.",
+        "text": "\"You can hold his hand.\" She means the skeleton. You do thirty-one seconds, the pair of you. \"It was eleven,\" she says. She writes it down for him as well.",
         "effects": {
          "matchFitness": 5
         },
@@ -884,95 +875,13 @@
          }
         ],
         "arc": {
-         "end": "next-season",
-         "next": "rb-6-july",
-         "afterWeeks": [
-          5,
-          8
-         ]
+         "end": "next-season"
         },
-        "cutscene": "cs-handshake"
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "physio",
-      "pick": "physio"
-     },
-     {
-      "slot": "manager",
-      "pick": "manager"
-     },
-     {
-      "slot": "kitman",
-      "pick": "kitman"
-     }
-    ]
-   }
-  },
-  {
-   "id": "rb-6-july",
-   "title": "July",
-   "stage": "3d",
-   "hint": "Pre-season",
-   "n": 6,
-   "after": {
-    "beat": "rb-5-end",
-    "seasons": [
-     1,
-     1
-    ]
-   },
-   "event": {
-    "id": "arc-rb-6-july",
-    "title": "July",
-    "category": "story",
-    "place": "club:physio-room",
-    "size": "small",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "physio",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "A new season. {physio.short} has a new whiteboard. {if ended(arc-the-road-back:back-for-the-run-in)}Yours is framed above the door.{/if}",
-     "{if !ended(arc-the-road-back:back-for-the-run-in)}It says JULY at the top, in your writing, ticked.{/if}"
-    ],
-    "choices": [
-     {
-      "id": "thanks",
-      "label": "\"Thanks for last year.\"",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "text": "\"Don't come back,\" she says, which is a physio's way of saying you're welcome.",
-        "npc": [
+        "remember": [
          {
           "slot": "physio",
-          "bond": 3
-         }
-        ]
-       }
-      ]
-     },
-     {
-      "id": "train",
-      "label": "Go straight out and train.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "text": "She watches from the window. You can feel it.",
-        "npc": [
-         {
-          "slot": "physio",
-          "bond": 1
+          "tag": "thirty-one-seconds",
+          "strength": 2
          }
         ]
        }
