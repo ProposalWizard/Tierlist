@@ -3707,6 +3707,19 @@ export const ADMIN_GUIDES = {
     inGame: ["Nowhere yet. The home page shows it to the team and testers only, in the Team only row; players who type the address are turned away."],
     dev: "app/read-the-game, components/readTheGame (stage.ts draws the flat real rounds, yard/ the 3D ones), lib/readTheGame (kinds.ts: every kind and which day gets which; marks.ts: marks and the IQ scale; director.ts and facts.ts: real rounds; yard/: the ball and the made-up rounds). The questions: public/read-the-game, made by tools/read-the-game (README there). Test: npx tsx tests/readTheGame.mts. A version that runs on its own: node tools/play-page/build.mjs read-the-game <folder>.",
   },
+  "/pro-career": {
+    title: "Pro Career",
+    what: "A whole football match, played as one man. You run, pass, beat defenders, shoot and tackle; the other 21 play around you. Beat eight clubs in a row, with three stars to win at each. It is its own game: nothing here touches a Golden Ball career. Only the team can open it for now.",
+    buttons: [
+      { group: "First screen", items: [["Learn to play", "Six short lessons. Each one waits until you press Start."], ["The Road to the Golden Ball", "The eight clubs. Win to open the next one."], ["Today's challenge", "One situation, three tries, the same for everyone. It changes every day."], ["Practice", "Any situation as often as you like, or eight big moments in a row."], ["Your player", "How you play, your kit, how hard it is, match length and camera."]] },
+      { group: "Mouse and keyboard", items: [["W A S D, Shift", "Run, sprint."], ["Left click", "Pass to whoever you point at. Hold it to press when defending."], ["Right click", "Point, hold, let go in the green to shoot. Tackle when defending."], ["Q, F", "Through ball, skill move."], ["Space", "Slide when defending."]] },
+      { group: "Controller (PS5 names)", items: [["Cross, circle, triangle, square", "Pass, shoot, through ball, skill. Defending: press, tackle, nothing, slide."], ["R2, L2", "Sprint, shield the ball."], ["R1, L1", "Hold while you shoot to curl it or chip it."]] },
+      { group: "Phone", items: [["Left thumb", "Run. Push further to sprint."], ["Buttons on the right", "Pass, through, skill, shoot. Tap a team-mate to pass to him."], ["Pause", "Full screen is in here, on phones that allow it. On an iPhone, add the page to the Home Screen instead."]] },
+    ],
+    saving: ["Stars, kits, bests and settings are saved in this browser only, straight away. Another phone starts from scratch."],
+    inGame: ["Nowhere yet. The home page shows it to the team and testers only, in the Team only row; players who type the address are turned away."],
+    dev: "app/pro-career, components/star/live, lib/star/live (match in sim.ts, players' thinking in ai.ts, one sitting in session.ts, controller in pad.ts). It has its own match code and never uses the career's engine. Tests: npx tsx tests/star/live{Sim,Match,Shots,Sits,Lessons,Moments,Feel,Still}.mts.",
+  },
   "/mind-the-window": {
     title: "Mind the Window",
     what: "A football version of paper toss. Kick a real-looking ball into things round a back garden on a golden evening: a barrel, the wheelie bin, the kitchen window. Then over the wall into the frosty school Playground, and on to the Street at dusk: a skip, a drainpipe, a moving bus you ride and kick from. 12 garden levels, 12 in the Playground and 10 on the Street, three stars each. Some levels take two kicks: the camera goes with the ball and you kick again from where it lands. Seven more worlds are drawn on the map but not built yet. Only the team can open it for now.",

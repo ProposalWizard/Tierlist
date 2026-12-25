@@ -128,6 +128,8 @@ export const ADMIN_PAGES: AdminPage[] = [
   P("/gaffers", "Gaffers", "The football card battler: collect stickers, pick eight, three-minute matches", "site", "site", "Leo", "live", "browser", "team"),
   // Harry, 25 Dec 2026: on the site for the team only (home page, Team only row) until he opens them.
   P("/unsaveable", "Unsaveable", "The daily rare-answer game: name a player who fits both labels, the rarer the better goal", "site", "site", "Harry", "live", "browser", "team"),
+  // Mikey, 25 Dec 2026: its own game, separate from the Golden Ball career. Team only until he opens it.
+  P("/pro-career", "Pro Career", "The whole match played as one man: eight clubs to beat, lessons and a daily challenge", "site", "site", "Mikey", "live", "browser", "team"),
   P("/read-the-game", "Read the Game", "The daily football IQ test: five different rounds a day, at least three from real matches", "site", "site", "Harry", "live", "browser", "team"),
   P("/mind-the-window", "Mind the Window", "Kick a ball into things: a back garden, a school playground and a rainy street, 34 levels, three stars each", "site", "site", "Harry", "live", "browser", "team"),
   P("/mb", "Mo and Barry", "Two-player run-and-jump game, online with a friend: sixteen places, voice chat, three hidden seeds in each", "site", "site", "Leo", "live", "browser", "team"),
@@ -332,7 +334,7 @@ export function relatedFor(path: string): { label: string; pages: AdminPage[] } 
  * other page is a TOOL. First sort by Claude, for Harry to correct.
  */
 export const TEST_PAGES = new Set<string>([
-  "/gaffers", "/mb", "/unsaveable", "/read-the-game", "/mind-the-window",
+  "/gaffers", "/mb", "/unsaveable", "/read-the-game", "/mind-the-window", "/pro-career",
   "/star-aerials-dev", "/star-goal-clips-dev", "/star-goals-gallery-dev", "/star-update-dev", "/star-dribble-stick-dev", "/star-vfx-lab-dev", "/star-sound-lab-dev",
   "/star-real-moments-dev", "/star-real-shots-dev", "/star-real-goals-dev", "/star-intl-dev", "/star-tournament-dev",
   "/star-3d-area-dev", "/star-3d-area-dev/signing", "/star-3d-area-dev/office", "/star-shop3d-dev", "/star-garden3d-dev", "/star-garden-levels-dev",
