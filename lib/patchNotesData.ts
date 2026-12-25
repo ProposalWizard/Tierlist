@@ -27,6 +27,638 @@ import type { PatchNote } from "./patchNotes";
 /** Newest first — the order the archive shows them in. */
 export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
     {
+      "version": "0.158",
+      "title": "Harry's patch notes: One website for every video",
+      "author": "Harry",
+      "publishedAt": "2026-12-25T14:23:00.000Z",
+      "updatedAt": "2026-12-25T14:23:00.000Z",
+      "updates": [],
+      "artifactUrl": "https://claude.ai/artifact/MTvJiYEhnXQNTvNy3z2ZCC",
+      "summary": "The content hub is online: hub.knowitball.workers.dev. Swipe file, scripts, review, calendar, posting and results in one place, for Harry, Mikey and Leo. Every Claude can work in it too. No account is connected yet, so nothing has gone out for real.",
+      "stats": [
+        {
+          "value": "234",
+          "label": "videos are in it already"
+        },
+        {
+          "value": "24 s",
+          "label": "a real Claude took to make a short in it: script, upload and post ready (a test)"
+        }
+      ],
+      "sections": [
+        {
+          "kind": "added",
+          "title": "Check these",
+          "items": [
+            {
+              "title": "Get in",
+              "detail": "hub.knowitball.workers.dev. The first time, use your own private link. Harry hands them out."
+            },
+            {
+              "title": "See every video",
+              "detail": "Plan. 46 posted, 112 waiting for review, 52 being made, 24 scripts."
+            },
+            {
+              "title": "See what works",
+              "detail": "Results. It reads the YouTube views by itself."
+            },
+            {
+              "title": "Plan a week",
+              "detail": "Calendar."
+            },
+            {
+              "title": "Save a video you like",
+              "detail": "Swipe file → From your phone."
+            },
+            {
+              "title": "Let your Claude in",
+              "detail": "Settings → Claude and other chats."
+            }
+          ]
+        },
+        {
+          "kind": "added",
+          "title": "Added",
+          "items": [
+            {
+              "title": "One video, start to finish, in one place",
+              "detail": "Example video, script, whiteboard, versions with notes at the exact second, a yes, the day it goes out, and what it did."
+            },
+            {
+              "title": "Nothing goes out without a yes",
+              "detail": "From Harry, Mikey or Leo, to exactly that video, those words and that time. After a change it needs a new one."
+            },
+            {
+              "title": "Each platform gets its own words and rules",
+              "detail": "Shorts, long YouTube videos, Reels, TikTok, Facebook and X are treated as different things. Photos and carousels too."
+            },
+            {
+              "title": "Claude works in it",
+              "detail": "It reads the plan and the numbers, writes scripts, uploads videos and gets posts ready. It can pass on your yes only if you allow that."
+            }
+          ]
+        },
+        {
+          "kind": "changed",
+          "title": "Changed",
+          "items": [
+            {
+              "title": "The hub hands out the video numbers",
+              "detail": "Two chats could give two videos the same number. The next short is 218, the next long is 027."
+            }
+          ]
+        },
+        {
+          "kind": "known",
+          "title": "Known issues",
+          "items": [
+            {
+              "title": "No account is connected yet",
+              "detail": "YouTube first. It needs a key from Harry's Google account: Settings → App keys, six steps."
+            },
+            {
+              "title": "The main Facebook profile is posted by hand",
+              "detail": "No app may post there. The hub tells you when, and gives you the video and the words."
+            },
+            {
+              "title": "The finished video files are still on Frame.io",
+              "detail": "The copy tool is ready. It needs Harry's sign-in."
+            },
+            {
+              "title": "Not tried on a real iPhone, or in the Claude app",
+              "detail": "A real Claude Code did sign in and work."
+            }
+          ]
+        },
+        {
+          "kind": "next",
+          "title": "Next",
+          "items": [
+            {
+              "title": "YouTube, then Instagram, TikTok and X",
+              "detail": "After that the Grok bot gets its own key."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.166",
+      "title": "Leo's patch notes: Moss & Bramble, an online two-player platformer",
+      "author": "Leo",
+      "publishedAt": "2026-12-25T13:26:05Z",
+      "updatedAt": "2026-12-25T18:32:51Z",
+      "artifactUrl": null,
+      "updateNote": "Round 3: four big new places, hidden rooms, new powers, a wide view and a bell you ring together.",
+      "updates": [
+        {
+          "at": "2026-12-25T13:26:05Z",
+          "where": "Whole note",
+          "note": "First version: eight places, online with a friend."
+        },
+        {
+          "at": "2026-12-25T14:22:39Z",
+          "where": "Round 2, top of the page",
+          "note": "Round 2: lives, a continues count, and carrying and throwing each other."
+        },
+        {
+          "at": "2026-12-25T18:32:51Z",
+          "where": "Round 3, top of the page",
+          "note": "Round 3: four big new places, hidden rooms, new powers, a wide view and a bell you ring together."
+        }
+      ],
+      "summary": "A new run-and-jump game for two, open to the team and testers only at /mb. Play it online with a friend, on phones or computers. It is our own game: our own characters, places, art and music. It has not been tried on a real phone.",
+      "stats": [
+        {
+          "value": "2",
+          "label": "players, online"
+        },
+        {
+          "value": "12",
+          "label": "places"
+        },
+        {
+          "value": "36",
+          "label": "hidden seeds"
+        },
+        {
+          "value": "Team only",
+          "label": "who can open it"
+        }
+      ],
+      "sections": [
+        {
+          "kind": "added",
+          "title": "Check these",
+          "items": [
+            {
+              "title": "Play a far place",
+              "detail": "Map, Far places. All four are open."
+            },
+            {
+              "title": "Turn on the wide view",
+              "detail": "The wide screen button on the first screen or the pause screen. Then turn your phone on its side."
+            },
+            {
+              "title": "Ring the bell together",
+              "detail": "Jump to ring it high. Your friend has five seconds to ring it too."
+            },
+            {
+              "title": "Find a hidden room",
+              "detail": "Some hills are hollow. Walk into the wall."
+            },
+            {
+              "title": "Catch a chime's drops",
+              "detail": "Touch the chimes, then catch every pink drop before they go. A life each."
+            },
+            {
+              "title": "Count your continues",
+              "detail": "Five lives each. Run out and your continues go up by one. The map shows who has fewest."
+            },
+            {
+              "title": "Carry and throw your friend",
+              "detail": "Stand next to them and hold the pink hand, or Shift. Let go to throw."
+            },
+            {
+              "title": "Slam next to your friend",
+              "detail": "It knocks them away."
+            },
+            {
+              "title": "Puff up",
+              "detail": "The small button above jump, or Q. Your friend pops you."
+            },
+            {
+              "title": "Play with a friend",
+              "detail": "/mb, Play with a friend, Send the link. They open it, then Pick a place. They must be on the team or a tester."
+            },
+            {
+              "title": "Try the thumb controls",
+              "detail": "Slide between the arrows, green arrow jumps, down arrow slams in the air."
+            },
+            {
+              "title": "Find a hidden seed",
+              "detail": "Three in every place."
+            },
+            {
+              "title": "Beat the beetle king",
+              "detail": "Place 4. Jump on him while he sits dazed."
+            },
+            {
+              "title": "Two on one computer",
+              "detail": "Two on this screen: one keyboard, or controllers."
+            },
+            {
+              "title": "Listen",
+              "detail": "Sound and music on. Nobody has listened to it yet."
+            }
+          ]
+        },
+        {
+          "kind": "added",
+          "title": "What is new",
+          "items": [
+            {
+              "title": "Online for two",
+              "detail": "A room with a five-letter code or a link. One is Moss, the other is Bramble."
+            },
+            {
+              "title": "You help each other",
+              "detail": "Bounce off your friend's head to reach higher. If you fall, you float back in beside them."
+            },
+            {
+              "title": "Losing signal does not end it",
+              "detail": "Refresh and you land back in the same place, with everything you both collected."
+            },
+            {
+              "title": "Eight places",
+              "detail": "Meadow, caves, treetops, dusk, ice and night, with a boss in the fourth and the eighth."
+            }
+          ]
+        },
+        {
+          "kind": "known",
+          "title": "Known issues",
+          "items": [
+            {
+              "title": "Not tried on a real phone",
+              "detail": "Only in phone-sized test browsers."
+            },
+            {
+              "title": "Your friend must be on the team or a tester",
+              "detail": "The page is locked."
+            },
+            {
+              "title": "Progress stays on one device",
+              "detail": "Another phone starts from the first place."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.154",
+      "title": "Harry's patch notes: Ask for a change out loud",
+      "author": "Harry",
+      "publishedAt": "2026-12-25T06:15:40Z",
+      "updatedAt": "2026-12-25T15:18:46Z",
+      "updateNote": "On an iPhone: its voice should now be heard, it answers plain questions without its name, and it shows what it can see. Tested on a pretend iPhone; Harry's own is next.",
+      "updates": [
+        { "at": "2026-12-25T15:18:46Z", "where": "Admin → Live share, on a phone", "note": "On an iPhone: its voice should now be heard, it answers plain questions without its name, and it shows what it can see. Tested on a pretend iPhone; Harry's own is next." },
+        { "at": "2026-12-25T08:59:57Z", "where": "Admin → Live share", "note": "Fixed: it heard its own name over and over in Harry's first real share, and answered that instead of him." }
+      ],
+      "artifactUrl": null,
+      "summary": "Admins only. Live share now starts at the top of the Admin home and keeps running while you move around the site. Say \"Claude, make that button bigger\" and your Claude chat makes the change, tells you out loud and shows you a picture. Say \"push it live\" and it goes on the live site after every check. It also answers sooner and can see movement. The first real share (25 Dec) heard its own name over and over; that is fixed, and the next share will prove it.",
+      "stats": [
+        {
+          "value": "1.3 s",
+          "label": "from your last word to its first word (test, pretend AI)"
+        },
+        {
+          "value": "1",
+          "label": "wake-up of your Claude chat for each change"
+        }
+      ],
+      "sections": [
+        {
+          "kind": "added",
+          "title": "Check these",
+          "items": [
+            {
+              "title": "Start it from the Admin home",
+              "detail": "Admin → Live share, at the top → Start live share. Pick your screen."
+            },
+            {
+              "title": "Connect a Claude chat",
+              "detail": "Press \"Copy for Claude\" and paste the line into a new Claude chat."
+            },
+            {
+              "title": "Ask for a change",
+              "detail": "Say \"Claude, make that button bigger\"."
+            },
+            {
+              "title": "Walk around the site",
+              "detail": "The share keeps going. A small \"Live\" bar with Stop sits at the bottom of every page."
+            },
+            {
+              "title": "Put it on the live site",
+              "detail": "Say \"Claude, push it live\"."
+            }
+          ]
+        },
+        {
+          "kind": "added",
+          "title": "Added",
+          "items": [
+            {
+              "title": "You say it, a Claude chat makes it",
+              "detail": "The change goes to your Claude chat with a picture of your screen from that moment. You hear \"done\" and see a picture of it on whatever page you are on."
+            },
+            {
+              "title": "\"Push it live\"",
+              "detail": "Only that change goes on the live site, after every check and every test (about 40 minutes) and the site's own build (about 7). If a check fails, nothing goes live. Nothing goes live unless you say so."
+            },
+            {
+              "title": "It sees movement",
+              "detail": "Each question carries 16 small pictures of the last few seconds. Chrome and Edge only."
+            }
+          ]
+        },
+        {
+          "kind": "changed",
+          "title": "Changed",
+          "items": [
+            {
+              "title": "On the Admin home, and it keeps running",
+              "detail": "It was only on the Videos page and stopped when you left it."
+            },
+            {
+              "title": "It answers sooner",
+              "detail": "It starts on your words as you say them: 1.3 seconds in a test with a pretend AI. Before: about 2.4 (worked out, not measured)."
+            },
+            {
+              "title": "Follow-up questions need no name",
+              "detail": "Straight after an answer, just ask the next one."
+            }
+          ]
+        },
+        {
+          "kind": "known",
+          "title": "Known issues",
+          "items": [
+            {
+              "title": "The listening fix is not proved with a real voice yet",
+              "detail": "In the first real share it answered in 2.1 seconds, but wrote \"Claude\" over what was said. The cause we think it was is taken out, and a run of names is ignored now."
+            },
+            {
+              "title": "No real push has been started by voice yet",
+              "detail": "Tried on a copy that can't reach the real site."
+            },
+            {
+              "title": "Reloading the page ends a share",
+              "detail": "The browser stops the screen sharing. It asks you first."
+            }
+          ]
+        },
+        {
+          "kind": "next",
+          "title": "Next",
+          "items": [
+            {
+              "title": "Faster pushes for small changes",
+              "detail": "If Harry says yes to fewer checks: about 10 minutes instead of about 50."
+            },
+            {
+              "title": "Small look changes in seconds",
+              "detail": "Shown on your own screen first, before a Claude chat makes them for real."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.153",
+      "title": "Harry's patch notes: Live share answers you out loud",
+      "author": "Harry",
+      "publishedAt": "2026-12-25T04:56:34Z",
+      "updatedAt": null,
+      "artifactUrl": null,
+      "summary": "Admins only, Admin → Videos → Live share. Share your screen, say \"Claude, …\" and it answers out loud, looking at your screen. Your Claude chat stays quiet while you play and reads the whole session once at the end. Tested with a pretend microphone and a pretend AI; the real voice has not been tried yet.",
+      "stats": [
+        {
+          "value": "1",
+          "label": "wake-up of your Claude chat per share (was about one per sentence)"
+        },
+        {
+          "value": "£5",
+          "label": "the most the spoken answers can cost in a month"
+        }
+      ],
+      "sections": [
+        {
+          "kind": "added",
+          "title": "Check these",
+          "items": [
+            {
+              "title": "Ask it something out loud",
+              "detail": "Admin → Videos → Live share → Start. Pick the game. Say \"Claude, why did he not save that?\""
+            },
+            {
+              "title": "Cut it off",
+              "detail": "Say \"stop\" while it talks."
+            },
+            {
+              "title": "Get the breakdown",
+              "detail": "Paste the one line into a Claude chat first. Say \"plan\" or press Stop, and the chat breaks the session down."
+            }
+          ]
+        },
+        {
+          "kind": "added",
+          "title": "Added",
+          "items": [
+            {
+              "title": "Talk back",
+              "detail": "Say \"Claude, …\", \"Jarvis, …\" or \"respond\". It looks at your screen now and the last 30 seconds, and answers in a few short sentences. Say \"last 2 minutes\" for more. It only watches and talks: it cannot click or change anything."
+            },
+            {
+              "title": "A monthly limit",
+              "detail": "The spoken answers use the same AI key as the Team room bots, with their own limit of £5 a month. At the limit it stops until the 1st."
+            }
+          ]
+        },
+        {
+          "kind": "changed",
+          "title": "Changed",
+          "items": [
+            {
+              "title": "The Claude chat waits quietly",
+              "detail": "In the first live share the chat woke up 17 times in 5 minutes, and each time it read itself again. Now it wakes once, when you say \"plan\" or press Stop."
+            }
+          ]
+        },
+        {
+          "kind": "known",
+          "title": "Known issues",
+          "items": [
+            {
+              "title": "Not tried with a real voice yet",
+              "detail": "The first real share will show how fast and how good it is."
+            },
+            {
+              "title": "One picture a second",
+              "detail": "It can miss very fast things, like a keeper's first step."
+            },
+            {
+              "title": "Computer only",
+              "detail": "Use Chrome or Edge, with headphones."
+            }
+          ]
+        },
+        {
+          "kind": "next",
+          "title": "Next",
+          "items": [
+            {
+              "title": "Make the change you ask for",
+              "detail": "\"Claude, make that button bigger\" goes to your Claude chat, which makes the change and tells you when it is done."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.152",
+      "title": "Leo's patch notes: Gaffers, a new football card game",
+      "author": "Leo",
+      "publishedAt": "2026-12-24T23:52:45Z",
+      "updatedAt": "2026-12-25T04:46:23Z",
+      "artifactUrl": null,
+      "updateNote": "Round 2: play a friend online with a five-letter room code or a link.",
+      "summary": "A new game, open to the team only at /gaffers. Collect footballers as stickers, pick eight, and play three-minute matches on a rooftop pitch, against the computer or a friend online. Our own characters, art, music and sound. It has not been tried on a real phone.",
+      "stats": [
+        {
+          "value": "21",
+          "label": "stickers to collect"
+        },
+        {
+          "value": "3 min",
+          "label": "a match"
+        },
+        {
+          "value": "6",
+          "label": "divisions"
+        },
+        {
+          "value": "Team only",
+          "label": "who can open it"
+        }
+      ],
+      "sections": [
+        {
+          "kind": "added",
+          "title": "Check these",
+          "items": [
+            {
+              "title": "Play a friend",
+              "detail": "/gaffers, Play a friend, Send the link. They open it, you both press Ready."
+            },
+            {
+              "title": "Play a match",
+              "detail": "/gaffers, signed in as admin, then Play."
+            },
+            {
+              "title": "Open a pack",
+              "detail": "Win, then Packs."
+            },
+            {
+              "title": "Change your team",
+              "detail": "Team, tap an Album sticker, Bring on."
+            },
+            {
+              "title": "Listen",
+              "detail": "Sound on."
+            },
+            {
+              "title": "Try it on your phone",
+              "detail": "Not tried on a real phone yet."
+            }
+          ]
+        },
+        {
+          "kind": "added",
+          "title": "Round 2: play a friend",
+          "items": [
+            {
+              "title": "A room with a five-letter code",
+              "detail": "Send the link or read out the code. When you both press Ready, the match starts."
+            },
+            {
+              "title": "Fair for both",
+              "detail": "Every sticker plays at the same level, and friendlies do not change your division or packs."
+            },
+            {
+              "title": "Lost signal does not end it",
+              "detail": "Come back within 30 seconds, even after a refresh, and you are in the same match."
+            },
+            {
+              "title": "Rematch",
+              "detail": "The score between you is kept until you leave the room. Shouts go to your friend's screen."
+            },
+            {
+              "title": "Fixed: a slow start could blank the pitch",
+              "detail": "If loading took long, the camera could start far away and the keepers turn white."
+            }
+          ]
+        },
+        {
+          "kind": "added",
+          "title": "The game",
+          "items": [
+            {
+              "title": "Stickers cost tempo",
+              "detail": "Drag one onto your half and the player runs on. The bar fills twice as fast in the last minute."
+            },
+            {
+              "title": "They play on their own",
+              "detail": "One real ball: they tackle, pass and shoot. You pick who, where and when."
+            },
+            {
+              "title": "Break the keeper's nerve",
+              "detail": "Every save uses some up. At zero, shots go in."
+            },
+            {
+              "title": "Album, packs and six divisions",
+              "detail": "Packs come from winning; spare copies level a sticker up. Nothing is sold."
+            }
+          ]
+        },
+        {
+          "kind": "known",
+          "title": "Not done or not checked",
+          "items": [
+            {
+              "title": "A friend must be on the team or a tester",
+              "detail": "The page is still locked. There is no matching with strangers."
+            },
+            {
+              "title": "Not tried on a real phone",
+              "detail": "How smooth it runs there is not known."
+            },
+            {
+              "title": "Nobody has listened to the sound yet",
+              "detail": "It was only measured."
+            },
+            {
+              "title": "Saved on one device",
+              "detail": "Another phone starts from scratch."
+            }
+          ]
+        },
+        {
+          "kind": "next",
+          "title": "Next",
+          "items": [
+            {
+              "title": "Your feedback",
+              "detail": "Then saving to your account, and more stickers."
+            }
+          ]
+        }
+      ],
+      "updates": [
+        {
+          "at": "2026-12-24T23:52:45Z",
+          "where": "0.152",
+          "note": "Round 1: the whole game, playable by the team at /gaffers."
+        },
+        {
+          "at": "2026-12-25T04:46:23Z",
+          "where": "0.152",
+          "note": "Round 2: play a friend online with a five-letter room code or a link."
+        }
+      ]
+    },
+    {
       "version": "0.151",
       "title": "Harry's patch notes: the gym in your career, one set of saves, a lighter walk",
       "author": "Harry",

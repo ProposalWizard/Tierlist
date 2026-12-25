@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Patch notes 0.154</title>
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--line:#d9e3dd;--ink:#0e1613;--ink2:#46594f;--green:#0c8a4d;--blue:#1565c0;--amber:#a8730a;--gbg:#e3f5ea}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b100e;--card:#141d18;--line:#24332b;--ink:#f2f7f4;--ink2:#9fb6aa;--green:#3ddc84;--blue:#6fb8ff;--amber:#f5b942;--gbg:#10301f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b100e;--card:#141d18;--line:#24332b;--ink:#f2f7f4;--ink2:#9fb6aa;--green:#3ddc84;--blue:#6fb8ff;--amber:#f5b942;--gbg:#10301f;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:0 16px 40px;overflow-x:hidden}
+.wrap{max-width:720px;margin:0 auto}h1{font-size:24px;margin:22px 0 4px}.sub{color:var(--ink2);margin:0 0 14px}
+.cnt{background:var(--gbg);color:var(--green);border-radius:14px;padding:12px;text-align:center;font-weight:800}.cnt b{font-size:40px;display:block;line-height:1}
+section{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--green);border-radius:14px;padding:12px 14px;margin-top:14px}
+h2{font-size:18px;margin:0 0 4px}p{margin:6px 0}.l{font-size:13.5px;font-weight:800;color:var(--ink2);margin-top:12px}
+details{margin-top:10px}summary{cursor:pointer;font-weight:700;color:var(--ink2)}
+.ck{border-left:3px solid var(--blue);padding-left:9px}.wk{border-left:3px solid var(--amber);padding-left:9px}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}figure{margin:0}img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}figcaption{font-size:12.5px;color:var(--ink2);margin-top:3px}.wide{grid-column:1/-1}
+.ln{list-style:none;margin:10px 0 0;padding:0}.ln li{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:22px;position:relative}.ln li:first-child{margin-top:0}
+.ln li+li::before{content:"↓";position:absolute;top:-23px;left:50%;transform:translateX(-50%);color:var(--ink2);font-weight:800}.ln b{display:block}.ln .you{border-color:var(--blue)}.ln .it{border-color:var(--green)}
+.tick{list-style:none;margin:6px 0 0;padding:0}.tick li{padding:8px 0;border-bottom:1px solid var(--line)}.tick li:last-child{border:0}.tick span{display:block;color:var(--ink2);font-size:13.5px}
+.b{margin-top:8px;font-size:13.5px}.b i{display:block;height:16px;border-radius:5px;margin-top:3px}
+</style></head><body><div class="wrap">
+<h1>Ask for a change out loud</h1><p class="sub">Patch notes 0.154. Harry, 25 Dec 2026. Admins only.</p>
+<section><h2>Check these</h2><ul class="tick">
+<li><b>Start it from the Admin home</b><span>Admin → Live share, at the top → Start live share. Pick your screen.</span></li>
+<li><b>Connect a Claude chat</b><span>Press “Copy for Claude”. Paste the line into a new Claude chat.</span></li>
+<li><b>Ask for a change</b><span>Say “Claude, make that button bigger”.</span></li>
+<li><b>Walk around the site</b><span>The share keeps going. A small “Live” bar with Stop sits at the bottom of every page.</span></li>
+<li><b>Put it on the live site</b><span>Say “Claude, push it live”.</span></li></ul></section>
+<section><h2>Updated 25 Dec: it works on an iPhone</h2><p>In Harry's share its answers were written but never heard. It then waited for its own voice, and ignored every question after that.</p>
+<ol class="ln"><li class="it"><b>Its voice starts from your tap</b>an iPhone blocks a voice that no tap started</li><li class="it"><b>Still no sound? It carries on</b>the answer is on the screen, with a “Tap to hear me” button</li><li class="you"><b>Just ask: “Can you see this?”</b>on a phone, a plain question needs no name</li><li class="it"><b>The bar says what it can see</b>on every page of the site</li></ol>
+<figure style="margin-top:8px"><img src="img/phone.jpg" alt="The bar saying what it can see, and the Tap to hear me button"><figcaption>Left: an answer, and what it can see. Right: the button when the voice is blocked.</figcaption></figure>
+<div class="l">How we checked it</div><p class="ck">On a pretend iPhone that blocks the voice. The old version got stuck exactly like Harry's; the new one spoke and answered.</p>
+<div class="l">Still weak</div><p class="wk">Not heard on a real iPhone yet. Whether it keeps going in other apps is not known: the share now writes down what still worked while you were away.</p></section>
+<section><h2>You say it. A Claude chat makes it.</h2><p>Live share could only watch and talk. Now it also passes your change on to a Claude chat, and that chat does the work while you carry on.</p>
+<ol class="ln"><li class="you"><b>You say “Claude, make that button bigger”</b>while you share your screen</li><li class="it"><b>It says back what it is passing on</b>so you can correct it at once</li><li class="it"><b>Your Claude chat makes the change</b>with a picture of your screen from that moment</li><li class="it"><b>You hear “done” and see a picture of it</b>on whatever page you are on</li><li class="you"><b>You say “push it live”</b>or nothing goes live</li></ol>
+<div class="pics"><figure class="wide"><img src="img/pill.jpg" alt="The picture of a finished change over the home page"><figcaption>A finished change, shown on the page you are on. From a test.</figcaption></figure>
+<figure class="wide"><img src="img/panel.jpg" alt="Live share at the top of the Admin home"><figcaption>Live share at the top of the Admin home, with a change being made.</figcaption></figure></div>
+<div class="l">How we checked it</div><p class="ck">Seen in a real browser with a pretend microphone and a pretend AI, from the spoken words to the picture coming back.</p>
+<div class="l">Still weak</div><p class="wk">Updated 25 Dec: in the first real share it answered in 2.1 seconds, but heard its own name over and over and answered that. Fixed; the next real share will prove it. A big change still takes a Claude chat as long as it takes.</p></section>
+<section><h2>It answers sooner</h2><p>It now starts on your words as you say them. Before, it waited until the browser had finished your sentence.</p>
+<div class="b">Before: about 2.4 seconds (worked out, not measured)<i style="width:100%;background:var(--amber)"></i></div><div class="b">Now: 1.3 seconds (measured with a pretend AI)<i style="width:54%;background:var(--green)"></i></div>
+<p>The real time shows on the Live share panel after each answer.</p></section>
+<section><h2>It sees movement</h2><p>It used to get one picture a second. Now each question carries a strip of 16 small pictures from the last few seconds, so it can see how something moved. Chrome and Edge only.</p></section>
+<section><h2>What “push it live” does</h2><p>Only that one change goes on the live site, on top of the newest version.</p>
+<ol class="ln"><li class="it"><b>Every check and every test runs first</b>about 40 minutes</li><li class="it"><b>The site is built</b>about 7 minutes</li><li class="it"><b>You hear “it's live”</b>once the site really runs it</li></ol>
+<p>If a check fails, nothing goes live, and your Claude chat is told why.</p>
+<div class="l">How we checked it</div><p class="ck">On a copy that can't reach the real site: a broken change, a failed test, a clash, a failed site build, two pushes at once, and someone else pushing at the same moment. Nothing broken got through.</p>
+<div class="l">Still weak</div><p class="wk">No real push has been started by voice yet.</p></section>
+<section><h2>Next</h2><p>Faster pushes for small changes, if Harry says yes to fewer checks. Small look changes on your own screen in seconds.</p>
+<details><summary>The numbers, if you want them</summary><p>First word 1.26 and 1.29 seconds after the last word, two test runs. The pretend AI takes 0.45 of that.</p><p>The site's last two builds took 8.5 and 6.6 minutes.</p><p>Your Claude chat wakes once for each change, and once for “plan” or Stop.</p><p>The spoken answers have their own limit: £5 a month.</p></details></section>
+</div></body></html>
