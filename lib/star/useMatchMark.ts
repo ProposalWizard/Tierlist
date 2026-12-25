@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "react";
 import type { CareerState, Fixture, StarPhase } from "./types";
 import { nationOf } from "./competitions";
+import { askToKeepSaves } from "./keepStorage";
 import { markMatchOver, markMatchStarted, setMatchRunning } from "./matchMark";
 
 /** Keeps lib/star/matchMark.ts in step with the page: a note at kick-off, gone at full time. */
@@ -17,6 +18,7 @@ export function useMatchMark(phase: StarPhase, career: CareerState | null, next:
     } else if (!on && playing.current) {
       playing.current = false;
       markMatchOver();
+      void askToKeepSaves(); // once per device, after a match
     }
   }, [on, phase]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => setMatchRunning(false), []);
