@@ -35,3 +35,6 @@ champions league imperialism, ucl imperialism, football imperialism, fifa imperi
 ```
 Where did your club go out, and who should they have beaten?
 ```
+
+## The short that points to it
+"How far do they get?", 32 to 36 s: how the club is picked, the shots, the title and the caption are in `short.md`.

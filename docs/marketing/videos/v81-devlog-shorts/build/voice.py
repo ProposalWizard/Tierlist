@@ -2,7 +2,8 @@
 
     python3 build/voice.py s1        (or s2, s3, all)
 
-Harry's own read always wins. Drop his recording of a line here and run make.py again:
+Harry's own read always wins. The quick way in: take.py cuts one recording of his into the lines and makes the short.
+By hand: drop his recording of a line here and run make.py again:
     .recordings/v81-devlog-shorts/harry/s1/L1.wav      (wav, m4a, mp3 or mp4; one file per line)
 No file for a line = the guide voice reads it (Kokoro, offline and free, bm_george at 1.2). It is only a guide.
 The cut is timed from the length of these files, so a slower read just makes the short a little longer.

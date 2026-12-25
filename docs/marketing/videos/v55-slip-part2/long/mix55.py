@@ -52,8 +52,10 @@ def main(B=None):
     if "--no-sfx" not in sys.argv:
         import sfx55
         if B is None: import build55 as B            # the short hands in its own scenes (short/short55.py)
-        ev, sc = sfx55.cues(B); no = tuple(sys.argv[sys.argv.index("--drop") + 1].split(",")) if "--drop" in sys.argv else ()
-        if no: ev = [e for e in ev if not e[1].startswith(no)]; sc = [] if "bed" in no else sc
+        no = sfx55.left_out(sys.argv); ev, sc = sfx55.cues(B)
+        if no:
+            n0 = len(ev); ev = [e for e in ev if not e[1].startswith(no)]; sc = [] if "bed" in no else sc
+            print(f"LEFT OUT: {', '.join(no)}: {n0 - len(ev)} sounds gone, the other {len(ev)} stay where they were" + (", no crowd bed" if "bed" in no else ""))
         dp = sfx55.dips(B); json.dump(dict(events=ev, bed=sc, dips=dp), open(RUN + "/sfx_events.json", "w"), indent=0); fx, bed = sfx55.track(ev, sc, N, lvr)
         d = np.ones(N, np.float32)
         for a, b in dp: d[int(a * SR):int(b * SR)] = 0.09                                  # -21 dB: the room goes quiet, then the bed comes back on a word

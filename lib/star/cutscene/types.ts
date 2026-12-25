@@ -40,12 +40,18 @@ export type LocationId =
   | "car" | "lounge" | "canteen" | "pub" | "street"
   // the transition clips (lib/star/transitions, 28 Nov 2026): your drive by the garden gate, your bay at the
   // training compound, your house's front door and hallway (set.options: car, tier)
-  | "driveway" | "car-bay" | "front-door";
+  | "driveway" | "car-bay" | "front-door"
+  // the story mode's places outside (25 Dec 2026: storySetsOut.ts, presets/storyLocationsOut.ts)
+  | "rec"
+  // story mode's inside places (storySetsIn.ts)
+  | "kitchen";
 
 /** Time of day and feeling: sky, sun, grade (presets/moods.ts). */
 export type MoodId =
   | "golden-hour" | "floodlit-night" | "overcast" | "interior-warm"
-  | "interior-cool" | "dawn" | "rain-night" | "spotlight";
+  | "interior-cool" | "dawn" | "rain-night" | "spotlight"
+  // the story mode's places outside: rain by day, a plain dry day, a street at night by its lamps
+  | "rain-day" | "day" | "street-night";
 
 /** Who someone is in the scene. Casting fills each from career data. */
 export type Role =
@@ -119,7 +125,9 @@ export type PropKind =
   // story props (job I): a parked car, the open-top bus, a statue on its plinth and the sheet over it, a framed shirt, a mug
   | "car" | "bus" | "statue" | "sheet" | "frame" | "mug" | "watch"
   // the transition clips: your real car (label = its drive3d id), its driver's door on its hinge, your house's front door (label = the tier)
-  | "car-door" | "house-door";
+  | "car-door" | "house-door"
+  // the story mode's papers, boots, food and bits (storyProps.ts)
+  | import("./storyProps").StoryPropKind;
 
 export interface PropSpec {
   id: string;
@@ -140,6 +148,8 @@ export interface PropSpec {
    *  shape. The main menu's held trophy (Harry, 28 Nov 2026). Unset: the prop's older built-in shape. */
   design?: "cup" | "jug" | "ball" | "globe" | "boot" | "plaque" | "star";
   metal?: "gold" | "silver";
+  /** How the thing is ("folded", "back", "half", "video" …): the story's props (storyProps.ts). Unset: as it always was. */
+  state?: string;
   when?: Cond;
 }
 

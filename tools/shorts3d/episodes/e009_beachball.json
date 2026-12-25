@@ -1,0 +1,55 @@
+{
+ "code": "009",
+ "slug": "beachball",
+ "title": "He Saved The Wrong Ball",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "THE WRONG",
+  "BALL"
+ ],
+ "caption": "which one would you go for, be honest #football #premierleague #goalkeeper",
+ "lines": [
+  [
+   "l1",
+   "The goalkeeper saved the wrong ball."
+  ],
+  [
+   "l2",
+   "A fan had thrown a beach ball onto the pitch."
+  ],
+  [
+   "l3",
+   "And nobody picked it up."
+  ],
+  [
+   "l4",
+   "Then a striker took a shot, and it hit the beach ball."
+  ],
+  [
+   "l5",
+   "The big red one went one way. The real one went the other."
+  ],
+  [
+   "l6",
+   "The keeper went for the red one."
+  ],
+  [
+   "l7",
+   "And the referee gave the goal."
+  ],
+  [
+   "l8",
+   "And the fan who threw it? He supported the team that lost."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

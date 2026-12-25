@@ -1,0 +1,55 @@
+{
+ "code": "021",
+ "slug": "triangle",
+ "title": "Why He Had This Haircut",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "IT WAS A",
+  "TRICK"
+ ],
+ "caption": "every kid at school had it by the monday #football #ronaldo #worldcup",
+ "lines": [
+  [
+   "l1",
+   "He shaved his head like this on purpose."
+  ],
+  [
+   "l2",
+   "He was injured, and it was the World Cup semi-final."
+  ],
+  [
+   "l3",
+   "It was all anybody asked him about."
+  ],
+  [
+   "l4",
+   "So he shaved everything off, except a triangle at the front."
+  ],
+  [
+   "l5",
+   "And nobody asked about his leg any more."
+  ],
+  [
+   "l6",
+   "They only talked about his hair."
+  ],
+  [
+   "l7",
+   "He won the semi-final. Then he scored both goals in the final."
+  ],
+  [
+   "l8",
+   "And then he said sorry to every mum whose kid had copied it."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

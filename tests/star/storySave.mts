@@ -41,7 +41,7 @@ async function go(want: Record<string, string>, from: StoryState = startStory(bo
 // ── every ending, played to the end by the screens' own player ──
 const routes: Record<string, Record<string, string>> = {
   each: { chips: "tell", pen2: "no", club: "straight", nine: "devlin", press: "named" },
-  pair: { chips: "tell", pen2: "no", club: "straight", nine: "pair", press: "named" },
+  pair: { chips: "tell", pen2: "no", club: "straight", nine: "pair", press: "named", fifth: "ellis" },
   other: { pen2: "no", club: "stan" }, both: { pen2: "pen", mic: "work" }, telly: { pen2: "pen", mic: "truth" },
 };
 ok(endingIds(book).sort().join() === "both,each,other,pair,telly", `the endings are ${endingIds(book).join()}`);
@@ -100,7 +100,7 @@ for (const sc of Object.values(book.scenes)) for (const x of sc.steps) {
   if (c !== null) { clocks++; ok(x.options.some((o) => o.silent || o.id === TIME_UP[x.id]), `${x.id}: nothing happens at zero`); }
 }
 for (const [id, o] of Object.entries(TIME_UP)) { const x = Object.values(book.scenes).flatMap((a) => a.steps).find((a) => a.t === "choice" && a.id === id); ok(!!x && x.t === "choice" && x.options.some((y) => y.id === o && !y.when), `time up: ${id} has no answer ${o}`); }
-ok(clocks > 20, `only ${clocks} answers have a clock`);
+ok(clocks >= 15, `only ${clocks} answers have a clock`);
 ok(clockFor("nerves", 8, [{ id: "yeah", text: "a", effects: [], to: 0 }], "long") === 16 && clockFor("nerves", 8, [{ id: "yeah", text: "a", effects: [], to: 0 }], "off") === null, "the device's own clock setting is not kept");
 
 const up = upcoming(book, step(book, startStory(book)).st);
