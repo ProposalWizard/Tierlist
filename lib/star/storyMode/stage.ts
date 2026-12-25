@@ -111,7 +111,7 @@ export class StoryPlace implements Show {
     const L = this.set.location, stands = o.stands ?? blocking(scene, L, this.notes.start), side = this.notes.side ?? sideOf(L);
     const wear = { id: scene.id, chapter: scene.chapter, place: scene.place, flags: o.flags };
     const cast: CastMember[] = [], spares: CastMember[] = [], tracks: Track[] = [], ids = Array.from(stands.keys());
-    this.rig = new TalkRig(ids.map((id) => { const s = stands.get(id)!; return { id, seated: !!s.seat, rest: restOn(s.seat), at: s.pos, yaw: s.yaw }; }), { seed: scene.id.length * 13 + scene.chapter });
+    this.rig = new TalkRig(ids.map((id) => { const s = stands.get(id)!; return { id, seated: !!s.seat, rest: restOn(s.seat, id), at: s.pos, yaw: s.yaw }; }), { seed: scene.id.length * 13 + scene.chapter });
     ids.forEach((id, i) => {
       const s = stands.get(id)!, on = o.worn?.get(id) ?? 0, clothes = (n: number) => castMember(id, wear, { ...this.notes.wear?.[id], ...(n ? this.notes.change?.[id]?.[n - 1] : null) }), root = FAR - 1000 + i * 10, mine = FAR + i * 1000;
       cast.push({ ...clothes(on), mark: this.floor(s), face: s.yaw });
@@ -352,7 +352,7 @@ export class StoryPlace implements Show {
     const on = !!b.stand.seat;
     if (on === b.seated) return;
     b.seated = on;
-    this.rig.rest(b.id, restOn(b.stand.seat), { seated: on }, this.t);
+    this.rig.rest(b.id, restOn(b.stand.seat, b.id), { seated: on }, this.t);
   }
   /** He has arrived (or is told he has). */
   private land(b: Body) {
@@ -651,4 +651,6 @@ export class StoryPlace implements Show {
 }
 
 /** The clip a body rests on. */
-function restOn(seat?: Seat): string { return seat ? "sit-listen" : "idle"; }
+function restOn(seat: Seat | undefined, id: string): string { return seat ? "sit-listen" : STANDS_LIKE[id] ?? "idle"; }
+/** Older men stand with their feet under them (the lads' own rest has them wide apart: from the side it looks like a step he never finishes). */
+const STANDS_LIKE: Record<string, string> = { dad: "idle-boss", vic: "idle-boss", clive: "idle-boss", tull: "idle-boss", keith: "idle-boss" };

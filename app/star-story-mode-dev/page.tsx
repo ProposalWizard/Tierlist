@@ -71,7 +71,7 @@ function Inner() {
   useEffect(() => { document.body.style.overflow = from || play || (page && page !== "sound") ? "hidden" : ""; return () => { document.body.style.overflow = ""; }; }, [from, play, page]);
 
   if (page === "sound") return <><SoundPage /><PageGuide page="/star-story-mode-dev" /></>;
-  if (page === "cast") return <CastPage n={Number(q.get("n") ?? 0)} ch={Number(q.get("ch") ?? 1)} />;
+  if (page === "cast") return <CastPage n={Number(q.get("n") ?? 0)} ch={Number(q.get("ch") ?? 1)} turn={Number(q.get("turn") ?? 0)} />;
   if (page === "card") return <CardPage book={HALF_EACH} match={q.get("match")} to={q.get("to")} />;
   if (!out && (from || play || page)) {
     return (
