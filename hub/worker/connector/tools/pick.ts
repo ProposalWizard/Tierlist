@@ -4,7 +4,7 @@ import { PLATFORM, type Kind, type Platform } from "../../../shared/lists";
 import { takes } from "../../../shared/post";
 import { addDays, dayOf, daysBetween, isDay, momentOf, weekday, weekStart } from "../../../shared/time";
 import type * as T from "../../../shared/types";
-import { called, either, line, list, oops, place, quote, type Desk } from "./kit";
+import { called, either, line, list, oops, place, quote, tidy, type Desk } from "./kit";
 
 /* ---------------------------------------------------------------- days and times */
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], LONG = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
@@ -14,7 +14,7 @@ const two = (k: number | string) => String(k).padStart(2, "0");
  * A date without a year is the next one, unless it has only just been: in December "1 July" is next year's, and "20 December" said on the 28th is over.
  */
 export function readDay(d: Desk, s: string, back = false): string {
-  const x = s.trim().toLowerCase().replace(back ? /^(on|this|last)\s+/ : /^(on|this)\s+/, ""), t = d.today; if (/^(today|tonight|now)$/.test(x)) return t; if (x === "tomorrow") return addDays(t, 1); if (x === "yesterday") return addDays(t, -1);
+  const x = tidy(s).toLowerCase().replace(back ? /^(on|this|last) / : /^(on|this) /, ""), t = d.today; if (/^(today|tonight|now)$/.test(x)) return t; if (x === "tomorrow") return addDays(t, 1); if (x === "yesterday") return addDays(t, -1);
   if (isDay(x)) return x; const iso = /^(\d{4}-\d{2}-\d{2})[t ]/.exec(x)?.[1]; if (isDay(iso)) return iso;
   const w = /^(mon|tue|wed|thu|fri|sat|sun)(day|s|sday|nesday|rs|rsday|urday)?$/.exec(x)?.[1];
   if (w && back) return addDays(t, -((weekday(t) - DAYS.indexOf(w) + 7) % 7));
@@ -26,7 +26,7 @@ export function readDay(d: Desk, s: string, back = false): string {
 }
 /** "18:00", "9pm", "9.30 pm", "noon" as a clock time, or "now". A bare "9" could be morning or evening, so it asks. */
 export function readTime(s: string): string {
-  const x = s.trim().toLowerCase().replace(/^(at|by)\s+/, "").replace(/\s*(uk|london)( time)?$/, ""); if (/^(now|right now|straight away|asap|immediately)$/.test(x)) return "now"; if (/^(noon|midday)$/.test(x)) return "12:00"; if (x === "midnight") return "00:00";
+  const x = tidy(s).toLowerCase().replace(/^(at|by) /, "").replace(/ ?(uk|london)( time)?$/, ""); if (/^(now|right now|straight away|asap|immediately)$/.test(x)) return "now"; if (/^(noon|midday)$/.test(x)) return "12:00"; if (x === "midnight") return "00:00";
   const m = /^(\d{1,2})(?:[:.h](\d{2}))?(?::\d{2})?\s*(am|pm|a\.m\.|p\.m\.)?$/.exec(x), h = Number(m?.[1]), min = m?.[2] ?? "00", half = m?.[3]?.[0];
   if (m && Number(min) < 60) {
     if (half && h >= 1 && h <= 12) return `${two((h % 12) + (half === "p" ? 12 : 0))}:${min}`;
@@ -37,7 +37,7 @@ export function readTime(s: string): string {
 }
 /** "last week", "this month", "monday", "2026-12-01" as days that have been: the first and the last of them. */
 export function readSpan(d: Desk, s: string): { from: string; to: string } {
-  const m = /^(this|last)\s+(week|month)$/i.exec(s.trim()), t = d.today; if (!m) { const day = readDay(d, s, true); return { from: day, to: day }; } const last = m[1]!.toLowerCase() === "last";
+  const m = /^(this|last) (week|month)$/i.exec(tidy(s)), t = d.today; if (!m) { const day = readDay(d, s, true); return { from: day, to: day }; } const last = m[1]!.toLowerCase() === "last";
   if (m[2]!.toLowerCase() === "week") { const from = addDays(weekStart(t), last ? -7 : 0); return { from, to: last ? addDays(from, 6) : t }; } const first = `${t.slice(0, 7)}-01`; if (!last) return { from: first, to: t }; const to = addDays(first, -1); return { from: `${to.slice(0, 7)}-01`, to };
 }
 type When = Pick<ArgsOf<"post.move">, "at" | "day" | "time" | "now">;
@@ -61,10 +61,10 @@ type Acc = Desk["accounts"][number];
 export interface Picked { accounts: Acc[]; /** What was left out or could also have been meant, in words. */ notes: string[] }
 /** Accounts by name, platform, group ("main"), a mix ("main tiktok", "Harry's Facebook") or "all". A platform or a group leaves out what can't take this format, and says so. */
 export function pickAccounts(d: Desk, said: string[], kind?: Kind): Picked {
-  const got = new Map<string, Acc>(), notes: string[] = [], all = d.accounts, real = all.filter((a) => a.platform !== "practice"), first = d.groups[0]; const low = (s: string | null | undefined) => (s ?? "").trim().toLowerCase().replace(/^@/, "");
+  const got = new Map<string, Acc>(), notes: string[] = [], all = d.accounts, real = all.filter((a) => a.platform !== "practice"), first = d.groups[0]; const low = (s: string | null | undefined) => tidy(s ?? "").toLowerCase().replace(/^@/, "");
   const take = (as: Acc[]) => { for (const a of as) got.set(a.id, a); }, many = (as: Acc[]) => { const can = kind ? as.filter((a) => takes(a, kind)) : as, not = as.filter((a) => !can.includes(a)); if (not.length) notes.push(`${list(not.map(place))} can't take a ${kind}, so ${not.length === 1 ? "it is" : "they are"} left out`); take(can); };
   /** An id, or a name exactly as the hub writes it. */
-  const exact = (raw: string) => all.filter((a) => a.id === raw || a.name === raw || low(place(a)) === low(raw)), group = (w: string) => d.groups.find((g) => low(g.name) === w) ?? (/^(main|usual)$/.test(w) ? first : undefined);
+  const exact = (raw: string) => all.filter((a) => a.id === raw || tidy(a.name) === raw || low(place(a)) === low(raw)), group = (w: string) => d.groups.find((g) => low(g.name) === w) ?? (/^(main|usual)$/.test(w) ? first : undefined);
   const one = (raw: string) => {
     const w = low(raw).replace(/[()]/g, " ").replace(FILLER, " ").replace(/\s+/g, " ").trim(); if (!w || /^(everywhere|everything)$/.test(w)) return many(real);
     const g = d.groups.find((x) => low(x.name) === low(raw)) ?? group(w); if (g) return many(real.filter((a) => a.groupId === g.id)); const named = all.filter((a) => low(a.name) === low(raw) || (a.handle && low(a.handle) === low(raw))); if (named.length) return take(named);
@@ -75,7 +75,9 @@ export function pickAccounts(d: Desk, said: string[], kind?: Kind): Picked {
     const part = all.filter((a) => low(a.name).includes(w)); if (part.length === 1) return take(part);
     throw oops("bad", part.length ? `${quote(raw, 40)} could be ${either(part.map(place))}. Say which.` : `There is no account, group or platform called ${quote(raw, 40)}. There is: ${list([...new Set([...d.groups.map((x) => line(x.name, 40)), ...real.map(place)])])}.`);
   };
-  for (const s of said.map((x) => x.trim()).filter(Boolean)) { const whole = exact(s); if (whole.length) { take(whole); continue; } for (const raw of s.split(/\s*[,;&+]\s*|\s+and\s+/).filter(Boolean)) { const as = exact(raw); if (as.length) take(as); else one(raw); } }
+  // A name can hold an "and" or a comma itself, so the whole of it is tried first.
+  const parts = new Set<string>(); for (const s of new Set(said.map(tidy).filter(Boolean))) { const whole = exact(s); if (whole.length) take(whole); else for (const raw of s.split(/ ?[,;&+] ?| and /)) if (raw) parts.add(raw); }
+  if (parts.size > 60) throw oops("bad", "That is a lot of accounts. Name 60 at most, or a group like main."); for (const raw of parts) { const as = exact(raw); if (as.length) take(as); else one(raw); }
   return { accounts: [...got.values()], notes };
 }
 
@@ -92,12 +94,12 @@ export function readLink(d: Desk, s: string): Spot | null {
  * Otherwise a few words of the title are enough when only one video fits.
  */
 export function theVideo(d: Desk, said: string, sure = false): T.VideoCard {
-  const at = readLink(d, said); if (at && at.what !== "video") throw oops("bad", "That link is not a video's page."); const q = at?.id ?? said.trim().replace(/^(the\s+)?(video|number|no\.?)\s+(?=\S*\d)/i, "").replace(/^v0*(\d{1,5})$/i, "$1"); if (!q) throw oops("bad", "Say which video.");
+  const at = readLink(d, said); if (at && at.what !== "video") throw oops("bad", "That link is not a video's page."); const q = at?.id ?? tidy(said).replace(/^(the )?(video|number|no\.?) (?=\S*\d)/i, "").replace(/^v0*(\d{1,5})$/i, "$1"); if (!q) throw oops("bad", "Say which video.");
   const r = d.ask("video.find", { q: q.slice(0, 300) }); if (r.video) return r.video; if (r.close.length === 1 && !sure) return r.close[0]!;
   throw oops("gone", r.close.length ? `${r.why} It could be ${either(r.close.map((v) => called(v, 60)))}. Use its number.` : `${r.why} Use find to look for it.`);
 }
 /** One of a video's versions: "3", "v3", "version 3", "latest", "approved", or its id. */
 export function theVersion(v: T.VideoCard, versions: readonly T.VersionView[], said: string | undefined): T.VersionView | null {
-  const x = said?.trim().toLowerCase(); if (!x || x === "latest" || x === "newest") return versions[0] ?? null; if (x === "approved") { const a = versions.find((r) => r.id === v.approvedVersionId); if (!a) throw oops("bad", `No version of ${called(v)} has been approved yet.`); return a; }
-  const k = /^(?:v|version)?\s*(\d{1,3})$/.exec(x)?.[1], hit = versions.find((r) => r.id === said!.trim() || (k && r.n === Number(k))); if (!hit) throw oops("bad", versions.length ? `${called(v)} has no version ${line(said, 20)}. It has ${list(versions.map((r) => String(r.n)).reverse())}.` : `${called(v)} has no finished version yet.`); return hit;
+  const x = tidy(said ?? "").toLowerCase(); if (!x || x === "latest" || x === "newest") return versions[0] ?? null; if (x === "approved") { const a = versions.find((r) => r.id === v.approvedVersionId); if (!a) throw oops("bad", `No version of ${called(v)} has been approved yet.`); return a; }
+  const k = /^(?:v|version)? ?(\d{1,3})$/.exec(x)?.[1], hit = versions.find((r) => r.id === said!.trim() || (k && r.n === Number(k))); if (!hit) throw oops("bad", versions.length ? `${called(v)} has no version ${line(said, 20)}. It has ${list(versions.map((r) => String(r.n)).reverse())}.` : `${called(v)} has no finished version yet.`); return hit;
 }
