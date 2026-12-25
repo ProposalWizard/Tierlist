@@ -51,6 +51,31 @@ export const crowdMipBias = (tier: Quality3d) => (tier === "medium" && tierLookN
 
 const GOAL_W = 7.32, GOAL_H = 2.44, NET_D = 2.0;
 
+/**
+ * PLAY VIEW (25 Dec 2026): the stadium as the match's own camera needs it (style3d/gameCam.ts: low, behind the
+ * ball, the goal end across the top of a phone). Off for everything else that borrows this stadium.
+ *   - the stand's front is a solid low wall with a pale edge; the metre of glass over the front rows read as a
+ *     white strip lying across the crowd
+ *   - the goal is the clearest thing there: a white net with a wider mesh and thicker cord that turns into an even
+ *     white veil far off (never into nothing), and posts a touch thicker. The thickness is added on the OUTSIDE,
+ *     so the mouth the match scores in stays 7.32 x 2.44 (RUL-3D-006)
+ *   - the boards right behind the goal are turned down, the rest of the ring stays lit
+ */
+export const PLAY_VIEW = {
+  /** The front wall and its pale edge (metres). */
+  wall: 1.5, cap: 0.09,
+  /** The posts' radius (the match's own is 0.06). */
+  post: 0.085,
+  /** One net cell (metres), the cord as a share of a cell, and the veil between the cords (0..1 see-through). */
+  cell: 0.2, cord: 0.13, veil: 0.12,
+  /** How much the net lights itself (0.3 elsewhere). */
+  netGlow: 0.62,
+  /** The boards behind the goal: this bright out to `near` metres from its middle, back to full by `far`. */
+  board: 0.34, near: 7, far: 13,
+  /** The crowd: this bright, and read this many mip levels softer (it is behind the goal, not beside it). */
+  crowd: 0.78, crowdSoft: 0.7,
+};
+
 function rand(seed: number) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 
 export interface ArenaColours { home: string; home2: string; away: string }
@@ -113,6 +138,17 @@ function netCanvas(): HTMLCanvasElement {
   return c;
 }
 
+/** Play view: square cells, one cord each way, a thin white veil between (its far-off average stays white). */
+function playNetCanvas(): HTMLCanvasElement {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const g = c.getContext("2d")!;
+  g.fillStyle = `rgba(255,255,255,${PLAY_VIEW.veil})`; g.fillRect(0, 0, 64, 64);
+  const w = Math.round(64 * PLAY_VIEW.cord);
+  g.fillStyle = "#ffffff"; g.fillRect(0, 0, 64, w); g.fillRect(0, 0, w, 64);
+  return c;
+}
+
 function roofCanvas(): HTMLCanvasElement {
   const c = document.createElement("canvas");
   c.width = 64; c.height = 256;
@@ -138,7 +174,8 @@ function concreteCanvas(): HTMLCanvasElement {
   return c;
 }
 
-export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any }, o: { colours?: ArenaColours; skip?: ("N" | "S" | "W" | "E")[]; merge?: (gs: any[], useGroups?: boolean) => any } = {}): Arena {
+export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any }, o: { colours?: ArenaColours; skip?: ("N" | "S" | "W" | "E")[]; merge?: (gs: any[], useGroups?: boolean) => any; /** Seen from the match's playing camera (PLAY_VIEW). */ play?: boolean } = {}): Arena {
+  const play = !!o.play;
   const G = new T.Group();
   G.name = "h-arena";
   const disp: any[] = [];
@@ -172,7 +209,7 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
 
   // ── the crowd material ──
   const cu: Record<string, { value: any }> = {
-    uTime: { value: 0 }, uBob: { value: 1 }, uCheer: { value: 0 }, uLit: { value: 1 }, uMipBias: { value: crowdMipBias(tier) }, uVivid: { value: 0 },
+    uTime: { value: 0 }, uBob: { value: 1 }, uCheer: { value: 0 }, uLit: { value: play ? PLAY_VIEW.crowd : 1 }, uMipBias: { value: play ? PLAY_VIEW.crowdSoft : crowdMipBias(tier) }, uVivid: { value: 0 },
     uHome: { value: new T.Color(colours.home) }, uHome2: { value: new T.Color(colours.home2) }, uAway: { value: new T.Color(colours.away) },
   };
   const crowdMat = keep(new T.MeshStandardMaterial({ map: maps.crowd, roughness: 0.95, side: T.FrontSide }));
@@ -199,7 +236,7 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
     if (!m) {
       const t = keep(maps.led.clone());
       t.wrapS = T.RepeatWrapping; t.needsUpdate = true;
-      m = keep(new T.MeshBasicMaterial({ map: t, color: new T.Color(1.05, 1.05, 1.05) }));
+      m = keep(new T.MeshBasicMaterial({ map: t, color: new T.Color(1.05, 1.05, 1.05), vertexColors: play }));
       const bias = crowdMipBias(tier);
       if (bias !== 0) {
         m.onBeforeCompile = (sh: any) => { sh.fragmentShader = sh.fragmentShader.replace("#include <map_fragment>", `vec4 sampledDiffuseColor = texture2D( map, vMapUv, ${bias.toFixed(2)} );\ndiffuseColor *= sampledDiffuseColor;`); };
@@ -211,18 +248,25 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
     }
     return m;
   };
-  const ledBoard = (len: number, h: number, scrollSpeed: number) => {
+  const ledBoard = (len: number, h: number, scrollSpeed: number, lit?: (x: number) => number) => {
     const box = new T.Mesh(keep(new T.BoxGeometry(len, h, 0.18)), darkConcrete);
-    const sg = keep(new T.PlaneGeometry(len, h));
+    const sg = keep(new T.PlaneGeometry(len, h, lit ? Math.round(len / 2) : 1));
     const uv = sg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * (len / 13));
+    if (play) {
+      const at = sg.attributes.position, col = new Float32Array(at.count * 3);
+      for (let i = 0; i < at.count; i++) col.fill(lit ? lit(at.getX(i)) : 1, i * 3, i * 3 + 3);
+      sg.setAttribute("color", new T.BufferAttribute(col, 3));
+    }
     sg.translate(0, 0, 0.091);
     const screen = new T.Mesh(sg, ledMatFor(scrollSpeed));
     box.add(screen);
     return box;
   };
   const boardRing = () => {
+    // play view: turned down right behind the goal
+    const behindGoal = (x: number) => { const k = Math.min(1, Math.max(0, (Math.abs(x) - PLAY_VIEW.near) / (PLAY_VIEW.far - PLAY_VIEW.near))); return PLAY_VIEW.board + (1 - PLAY_VIEW.board) * k * k * (3 - 2 * k); };
     const add = (len: number, x: number, z: number, ry: number, sp: number) => {
-      const b = ledBoard(len, 1.0, sp);
+      const b = ledBoard(len, 1.0, sp, play && x === 0 ? behindGoal : undefined);
       b.position.set(x, 0.5, z); b.rotation.y = ry;
       b.castShadow = hi;
       G.add(b);
@@ -250,8 +294,13 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
     const S = new T.Group();
     S.position.set(place.x, 0, place.z); S.rotation.y = place.ry;
     // front wall with padding
-    const wall = new T.Mesh(keep(new T.BoxGeometry(len, 1.1, 0.4)), padding);
-    wall.position.set(0, 0.55, -0.2); wall.castShadow = hi; wall.receiveShadow = true; S.add(wall);
+    const wallH = play ? PLAY_VIEW.wall : 1.1;
+    const wall = new T.Mesh(keep(new T.BoxGeometry(len, wallH, 0.4)), padding);
+    wall.position.set(0, wallH / 2, -0.2); wall.castShadow = hi; wall.receiveShadow = true; S.add(wall);
+    if (play) {
+      const cap = new T.Mesh(keep(new T.BoxGeometry(len, PLAY_VIEW.cap, 0.46)), concrete);
+      cap.position.set(0, wallH + PLAY_VIEW.cap / 2, -0.2); cap.receiveShadow = true; S.add(cap);
+    }
     let topY = 0, backZ = 0;
     tiers.forEach((t, ti) => {
       const shape = new T.Shape();
@@ -270,9 +319,14 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
       const m = new T.Mesh(geo, concrete);
       m.castShadow = hi; m.receiveShadow = true;
       S.add(m);
-      // glass rail on the tier's front
-      const rail = new T.Mesh(keep(new T.BoxGeometry(len, 1.0, 0.04)), glass);
-      rail.position.set(0, t.y0 + 0.5 + (ti ? 0 : 0.7), t.z0 - 0.05); S.add(rail);
+      // glass rail on the tier's front (play view: the wall does it below, a solid parapet above)
+      if (!play) {
+        const rail = new T.Mesh(keep(new T.BoxGeometry(len, 1.0, 0.04)), glass);
+        rail.position.set(0, t.y0 + 0.5 + (ti ? 0 : 0.7), t.z0 - 0.05); S.add(rail);
+      } else if (ti) {
+        const rail = new T.Mesh(keep(new T.BoxGeometry(len, 0.55, 0.12)), darkConcrete);
+        rail.position.set(0, t.y0 + 0.27, t.z0 - 0.05); S.add(rail);
+      }
       // crowd, row by row, with aisles every 14 m (and a gap for the tunnel)
       const aisle = 1.3, block = 14;
       for (let i = 0; i < t.rows; i++) {
@@ -495,13 +549,15 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
   // bright white whatever the shade (Harry, 13 Oct 2026: "brighten/sharpen the goal and the ball alot"): the frame
   // lights itself a good deal, and the net a little, so the goal reads crisp against the dark goal end
   const postMat = keep(new T.MeshStandardMaterial({ color: "#ffffff", roughness: 0.28, metalness: 0.05, emissive: new T.Color("#ffffff"), emissiveIntensity: 0.55 }));
-  const netTex = canvasTex(netCanvas());
-  const netMat = keep(new T.MeshStandardMaterial({ map: netTex, color: "#ffffff", roughness: 0.8, alphaTest: 0.02, side: T.DoubleSide, transparent: true, depthWrite: false, emissive: new T.Color("#ffffff"), emissiveMap: netTex, emissiveIntensity: 0.3 }));
-  netMat.alphaMap = netTex;
+  const netTex = canvasTex(play ? playNetCanvas() : netCanvas());
+  const netMat = keep(new T.MeshStandardMaterial({ map: netTex, color: "#ffffff", roughness: 0.8, alphaTest: 0.02, side: T.DoubleSide, transparent: true, depthWrite: false, emissive: new T.Color("#ffffff"), emissiveMap: netTex, emissiveIntensity: play ? PLAY_VIEW.netGlow : 0.3 }));
+  // (play view: the see-through part is the picture's own alpha; a second reading as a mask would thin the veil)
+  if (!play) netMat.alphaMap = netTex;
   // 3D quality look New, round 3 (Harry: the Medium net "shimmers"): a mesh cell under ~8 px aliases into
   // bands at Medium's 1.5 pixel ratio + FXAA + sharpen. Far off, the net fades to its own average (a flat,
   // see-through white) by how many cells a pixel spans: no extra texture read, two derivatives.
-  if (netFade(tier)) {
+  if (play) netTex.anisotropy = 8;
+  if (netFade(tier) && !play) {
     netTex.anisotropy = 1;
     netMat.onBeforeCompile = (sh: any) => {
       sh.fragmentShader = sh.fragmentShader.replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
@@ -516,32 +572,33 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
   for (const end of [0, 1]) {
     const g = new T.Group();
     g.name = "h-goal";
-    const R = 0.06, HW = GOAL_W / 2;
+    // (play view: thicker on the outside only: `out` keeps the inner edges, so the mouth, where they always were)
+    const R = play ? PLAY_VIEW.post : 0.06, HW = GOAL_W / 2, out = R - 0.06, CELL = play ? PLAY_VIEW.cell : 0.14;
     for (const sx of [-1, 1]) {
-      const post = new T.Mesh(keep(new T.CylinderGeometry(R, R, GOAL_H + R, 16)), postMat);
-      post.position.set(sx * HW, (GOAL_H + R) / 2, 0); post.castShadow = true; g.add(post);
+      const post = new T.Mesh(keep(new T.CylinderGeometry(R, R, GOAL_H + out + R, 16)), postMat);
+      post.position.set(sx * (HW + out), (GOAL_H + out + R) / 2, 0); post.castShadow = true; g.add(post);
       // back stanchion
       const st = new T.Mesh(keep(new T.CylinderGeometry(0.025, 0.025, GOAL_H * 0.9, 6)), postMat);
       st.position.set(sx * HW, GOAL_H * 0.45, -NET_D); g.add(st);
       const sb = new T.Mesh(keep(new T.CylinderGeometry(0.025, 0.025, NET_D, 6)), postMat);
       sb.rotation.x = Math.PI / 2; sb.position.set(sx * HW, GOAL_H * 0.9, -NET_D / 2); g.add(sb);
     }
-    const bar = new T.Mesh(keep(new T.CylinderGeometry(R, R, GOAL_W + 2 * R, 16)), postMat);
-    bar.rotation.z = Math.PI / 2; bar.position.set(0, GOAL_H, 0); bar.castShadow = true; g.add(bar);
+    const bar = new T.Mesh(keep(new T.CylinderGeometry(R, R, GOAL_W + 2 * (R + out), 16)), postMat);
+    bar.rotation.z = Math.PI / 2; bar.position.set(0, GOAL_H + out, 0); bar.castShadow = true; g.add(bar);
     // the net: back (subdivided, it bulges), roof and two sides
     const back = keep(new T.PlaneGeometry(GOAL_W, GOAL_H * 0.9, 28, 10));
     back.translate(0, GOAL_H * 0.45, -NET_D);
     const nb = new T.Mesh(back, netMat); g.add(nb);
-    const uvs = back.attributes.uv; for (let i = 0; i < uvs.count; i++) uvs.setXY(i, uvs.getX(i) * GOAL_W / 0.14, uvs.getY(i) * GOAL_H * 0.9 / 0.14);
+    const uvs = back.attributes.uv; for (let i = 0; i < uvs.count; i++) uvs.setXY(i, uvs.getX(i) * GOAL_W / CELL, uvs.getY(i) * GOAL_H * 0.9 / CELL);
     const top = keep(new T.PlaneGeometry(GOAL_W, NET_D));
-    const tu = top.attributes.uv; for (let i = 0; i < tu.count; i++) tu.setXY(i, tu.getX(i) * GOAL_W / 0.14, tu.getY(i) * NET_D / 0.14);
+    const tu = top.attributes.uv; for (let i = 0; i < tu.count; i++) tu.setXY(i, tu.getX(i) * GOAL_W / CELL, tu.getY(i) * NET_D / CELL);
     top.rotateX(-Math.PI / 2 + Math.atan2(GOAL_H * 0.1, NET_D)); top.translate(0, GOAL_H * 0.95, -NET_D / 2);
     g.add(new T.Mesh(top, netMat));
     for (const sx of [-1, 1]) {
       const sg = keep(new T.BufferGeometry());
       const pts = [sx * HW, 0, 0, sx * HW, GOAL_H, 0, sx * HW, GOAL_H * 0.9, -NET_D, sx * HW, 0, -NET_D];
       sg.setAttribute("position", new T.Float32BufferAttribute(pts, 3));
-      sg.setAttribute("uv", new T.Float32BufferAttribute([0, 0, 0, GOAL_H / 0.14, NET_D / 0.14, GOAL_H * 0.9 / 0.14, NET_D / 0.14, 0], 2));
+      sg.setAttribute("uv", new T.Float32BufferAttribute([0, 0, 0, GOAL_H / CELL, NET_D / CELL, GOAL_H * 0.9 / CELL, NET_D / CELL, 0], 2));
       sg.setIndex([0, 1, 2, 0, 2, 3]); sg.computeVertexNormals();
       g.add(new T.Mesh(sg, netMat));
     }
@@ -586,10 +643,10 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
       glare.visible = on;
       // at night the stands sit darker than the floodlit pitch (0.62 until 17 Dec 2026: the crowd read grey-white,
       // lit like an afternoon; a floodlit crowd is a darker band round a bright pitch)
-      cu.uLit.value = (on ? 0.42 : 1) * (cu.uVivid.value ? 1.18 : 1);
+      cu.uLit.value = (on ? 0.42 : 1) * (cu.uVivid.value ? 1.18 : 1) * (play ? PLAY_VIEW.crowd : 1);
       for (const m of ledMats) m.color.setScalar(on ? 1.5 : 1.05);
     },
-    setVivid(on) { cu.uVivid.value = on ? 1 : 0; cu.uLit.value = (night ? 0.42 : 1) * (on ? 1.18 : 1); },
+    setVivid(on) { cu.uVivid.value = on ? 1 : 0; cu.uLit.value = (night ? 0.42 : 1) * (on ? 1.18 : 1) * (play ? PLAY_VIEW.crowd : 1); },
     setColours(c) {
       cu.uHome.value.set(c.home); cu.uHome2.value.set(c.home2); cu.uAway.value.set(c.away);
       seatMat.color.set(c.home);

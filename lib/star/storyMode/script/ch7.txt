@@ -1,0 +1,388 @@
+// Chapter 7. You come back without being asked. Then Marv gets his go, and Ellis loses his.
+// Marv only steps on the pitch in the semi if he signed for City: Vic brings him on between the two kicks.
+
+CHAPTER 7 | One place | March
+NEXT: The play-off final. Win it and you go up.
+
+MATCH foot2 | training-ground | day | Kingsmoor City: finishing | 0-0 | #19
+* his | 1 | marv | left | 0 | MARV. His left. Everybody's stopped to look.
+
+MATCH april | pitch | golden | April: Kingsmoor City v Tarnwick | 0-0 | #39
+* r1 | 34 | you | right | 0.3 | You're allowed your right again. Go on.
+* r2 | 71 | you | left | 0.35 | Left foot. You've stopped thinking about it.
+
+MATCH semi | pitch | floodlit | The semi-final: Kingsmoor City v Ashcombe Town | 0-1 | #39
+* semileft | 57 | you | left | 0.4 | Left foot. In October this went over the fence.
+
+MATCH semi2 | pitch | floodlit | The semi-final: extra time | 1-1 | #39
+* semilast | 118 | you | either | 0.45 | Everybody's finished. Left now, or wait for your right.
+
+MATCH fifth | pitch | floodlit | The fifth penalty | 4-4 | #39
+* penme | P5 | you | penalty | 0.45 | The fifth one. It's gone quiet. ?(picked.fifth=me)
+* penellis7 | P5 | ellis | penalty | 0.35 | ELLIS. His last kick at this ground. He's lining the badge up. ?(picked.fifth=ellis)
+* penmarv | P5 | marv | penalty | 0.2 | MARV. He's not looking at the keeper. ?(picked.fifth=marv)
+
+SCENE vic2 | office | indoor-warm | The end of March. Ten to nine.
+cast: vic@desk, you@door
+[pose vic sit]
+> Nobody's rung. You've come anyway. You've got your bag.
+VIC: I said don't come in Monday.
+YOU: You never said which one.
+VIC: There's been five.
+YOU: I know. I counted.
+VIC: I've had you down as flu.
+[wait 1.4]
+VIC: Sit down, then. Where's your dad parked?
+YOU: He's living in the van.
+VIC: In this weather?
+[pose you sit]
+YOU: He's got a pillow.
+IF signed
+VIC: Clive says you're here three years. I found out off the photocopier.
+ELSE
+VIC: Clive's paying for one striker. One. From June.
+ENDIF
+VIC: We've gone up to fifth without you. I wouldn't read anything into it.
+[cam hands vic]
+> He gets a folder out of the drawer. It's got dividers in it.
+VIC: Ellis gave me this the day it came out. He said, read the left foot.
+VIC: October, one out of ten. November, two. November, two. I thought, well, he's thick. December, four.
+IF picked.office1=better
+VIC: You told me Christmas.
+YOU: I was a bit late.
+ENDIF
+[wait 1.4]
+VIC: End of January. Six.
+YOU: He was trying to get me out.
+VIC: I know. He's got lovely handwriting.
+VIC: I tried to loan you out in November. They asked which foot.
+CHOICE vicknew
+- Did you know? -> know
+- Who else has read it? -> who
+- So am I in or out? -> in
+= know
+VIC: I knew it wasn't nerves.
+= who
+VIC: The lady who does the teas.
+YOU: What did she say?
+VIC: She said you kick like you've got a stone in it.
+= in
+VIC: You're early, is what you are. Put the lights on.
+JOIN
+[cam prop drawing]
+> Len's drawing's still on the wall. The pitch, the arrow, the nine.
+VIC: I don't pick a team off a petrol receipt, son.
+[wait 1.4]
+VIC: Training's at ten. Take the tape off that boot.
+VIC: And shut the door. It's freezing.
+
+SCENE quiz | training-ground | day | Thursday. Ten past nine.
+cast: marv@gate, vic@halfway, garrity@group, ellis@group, you@spot, len@fence
+when: marvClub=city
+VIC: What time d'you call this?
+MARV: Is it a quiz?
+GARRITY: Have you got a garden?
+MARV: I've got a window box.
+GARRITY: I can work with a window box.
+VIC: Let's see it, then.
+MARV: See what?
+VIC: The foot.
+[move marv spot]
+[cam wide]
+PLAY foot2
+IF foot2.his
+> It's stuck in the top corner. Somebody has to go and get it down with a pole. Nobody says anything.
+ELSE
+> It hits the bar. The whole goal moves back a yard. Nobody says anything.
+ENDIF
+[wait 1.6]
+GARRITY (quiet): Oh, hello.
+[cam ellis]
+> Ellis has stopped lining things up.
+VIC: What else have you got?
+MARV: That's it.
+[cam len]
+> Len's at the fence, pouring himself a tea. He's missing the cup.
+[look vic you]
+VIC: Is that who's been teaching you?
+YOU: Every night.
+VIC: No wonder.
+[look vic marv]
+VIC: Have I seen you before?
+MARV: You sent me a letter.
+[wait 1.6]
+VIC: I've got one place, there's two of you, and the list goes in at five o'clock. I hate this job.
+IF straight
+MARV: He said.
+ENDIF
+CHOICE place
+- Pick him. -> him {trust+1}
+- Pick me. -> me
+- Pick both. -> both
+= him
+MARV: Oi.
+VIC: I'm not asking you, I'm complaining.
+= me
+MARV (grin): Fair enough.
+= both
+VIC: With what? I told you in October. I've got enough for a ham sandwich.
+JOIN
+[wait 1.6]
+VIC: Get him a shirt. Nineteen. Till May.
+YOU: What about your sandwich?
+VIC: I'm not hungry.
+GARRITY: You're singing at lunch, son. New lads sing.
+> He has to do one song. He does three.
+
+SCENE bigtelly | pub | indoor-warm | April. It's on the big telly.
+cast: dad@bar, you@bar2, keith@behind
+when: marvClub=stanmere
+[pose dad sit]
+KEITH: That's six he's got. In five.
+[cam wide]
+> Stanmere three, somebody nil. He's got two of them. Nobody in the pub knows if they're allowed to cheer.
+DAD: He's leaning back.
+YOU: That's me.
+DAD: No, that's him. You got it off him.
+[wait 1.4]
+[cam prop phone]
+> Your phone goes. It's Marv. It says: did u see it
+CHOICE seeit
+- which one | - -> which
+- lucky | - -> lucky
+- well in | - -> well {trust+1}
+= which
+> It says: lol
+= lucky
+> It says: shin
+[wait 1.4]
+> It says: dont tell anyone
+= well
+> It's typing. It stops. It's typing.
+[wait 1.6]
+> It says: ta
+JOIN
+KEITH: Hang on. If you both win your semi, that's the final. You and him. One goes up.
+[look dad table]
+DAD: It'll be him.
+> He's got a beer mat. He's folding it in four.
+
+SCENE nobody | dressing-room | indoor-cool | April.
+cast: garrity@bench, you@peg
+when: marvClub=none
+> You start every week now.
+PLAY april
+> There's always a bit of space on the bench, either side of you.
+GARRITY: Where's your mate? The one with the scarf.
+YOU: Working.
+GARRITY: Shame. He was loud.
+[wait 1.4]
+> He goes back to his knees.
+
+SCENE idea | dressing-room | indoor-cool | Saturday.
+cast: garrity@bench, you@peg
+when: marvClub=stanmere
+> You start every week now.
+PLAY april
+GARRITY: I see your mate's got two again.
+YOU: Yeah.
+GARRITY: Whose idea was that? Him going there?
+IF picked.club=stan
+YOU: Mine.
+[wait 1.4]
+GARRITY: Don't have any more.
+ELSIF picked.club=dont
+YOU: I don't know. Nobody said anything.
+[wait 1.4]
+GARRITY: That's how I got married.
+ELSE
+YOU: His.
+[wait 1.4]
+GARRITY: It's a good one.
+ENDIF
+
+SCENE machine | canteen | indoor-warm | -
+cast: ellis@machine, you@door
+> Ellis is stood at the drinks machine. He's been stood there a while.
+ELLIS: They've told me. May. They're not keeping me on.
+YOU: Who told you?
+ELLIS: Clive. Just here. He said have you got a minute, and he told me, and then he got a hot chocolate.
+IF picked.pen=take
+ELLIS: He said they'd have liked to see a goal against Stanmere.
+ELSIF derby2.penellis
+ELLIS: He said it was a very good penalty. He said it twice.
+ELSE
+ELLIS: He said everybody misses one.
+ENDIF
+[wait 1.4]
+CHOICE ellis2
+- Have you told your dad? -> dad
+- That's two thousand nights. -> nights
+- D'you want a drink? -> drink
+= dad
+ELLIS: He's outside. He's got the engine on.
+= nights
+ELLIS: Two thousand and sixteen. I looked it up.
+= drink
+[cam prop machine]
+> There's a sign on the machine. It says out of order.
+ELLIS: It worked for Clive.
+JOIN
+ELLIS: What did you do? Before?
+YOU: Carried baths.
+ELLIS: Is it hard?
+YOU: They're heavy.
+[wait 1.6]
+ELLIS: I've only done this.
+[hold ellis paper]
+ELLIS: I did one more page. It's not in the folder.
+[give you ellis paper]
+[cam prop paper]
+IF picked.pen=give
+> Stanmere. Left: six. Gave me the penalty. Don't know why.
+ELSIF picked.pen=quiet
+> Stanmere. Left: six. Didn't ask for the penalty. Didn't say anything.
+ELSIF derby2.penyou
+> Stanmere. Left: six. Took my penalty. It was a good penalty.
+ELSE
+> Stanmere. Left: six. Took my penalty. Missed it. I'd have missed it.
+ENDIF
+[wait 1.4]
+ELLIS: It's Stanmere again, if we win. They're already in the final.
+ELLIS: The semi's my last one here. At home.
+SET ellis+1
+
+SCENE cones | training-ground | golden | -
+cast: len@pitch, you@path
+[cam wide]
+> Everyone's gone. Len's picking the cones up. It isn't his job.
+IF lenGone
+> There's a mark round his neck where the pass was. He's come in with his key.
+ENDIF
+IF picked.pen4=still
+YOU: Clive gave me a pen.
+LEN: Did it work?
+YOU: I didn't try it.
+[wait 1.4]
+ELSIF blame=len
+YOU: I shouldn't have said that. About you.
+[wait 1.4]
+LEN: Pass us that cone.
+ENDIF
+LEN: I'll be honest with you. I knew the minute you got out of the van.
+YOU: You said I'd had my hair cut.
+LEN: I panicked.
+[wait 1.4]
+LEN: Forty-one years. I've seen four. He was number five. And I drove off at half-time to look at a lad in Tarnwick who turned out to be a goalkeeper.
+LEN: He came to us when he was fourteen. I was off with my chest.
+CHOICE lenknew
+- Why'd you stick up for me? -> me
+- Did you go back for him? -> back
+- You asked me about him. -> asked ?hidMarv
+- You had your wheels done. -> wheels ?namedLen
+= me
+LEN: They were finishing me at Christmas. My eyes, they said. So I'd told everybody. The best left foot I've ever seen.
+[wait 1.4]
+LEN: And you got out, and you're right-footed.
+= back
+LEN: Six Sundays. I sat there with the wipers on.
+[wait 1.4]
+LEN: I should've got out of the car.
+= asked
+LEN: I did. I had my car keys in my hand.
+[wait 1.4]
+YOU: I know. I saw them.
+= wheels
+LEN: He did the windscreen. I was looking right at him, through the soap.
+YOU: What did you say?
+[wait 1.4]
+LEN: Can you do the wheels.
+JOIN
+[hold len notebook]
+[clip len tear]
+> He tears a page out of his notebook and gives it to you.
+[cam prop notebook]
+> October. The Rec. Nine. Left. Oh my word.
+[wait 1.8]
+> The name's in different ink.
+LEN: Is that the one?
+YOU: Can't you see it?
+LEN: I can see it's a page.
+
+SCENE five | pitch | floodlit | May. The play-off semi. Second leg.
+cast: vic@halfway, garrity@circle, ellis@circle2, you@circle3, marv@off
+[sound crowd]
+> It was nil-nil at theirs. Nobody wants to talk about it.
+PLAY semi
+IF !semi.semileft
+> Eighty-nine minutes. It goes in off Garrity's knee. One each. He didn't know much about it.
+ENDIF
+IF marvClub=city
+[enter marv]
+VIC (shout): Nineteen! You're on!
+> Marv gets to the white line. He bends down and puts his hand on the grass.
+IF picked.grass=flat
+MARV: It is flat.
+ELSIF picked.grass=just
+MARV: Just grass, you said.
+ELSE
+MARV: Yeah. All right.
+ENDIF
+ENDIF
+PLAY semi2
+[cam wide]
+IF semi2.semilast and !semi.semileft
+> Two-one. They kick off, they hoof it, and it goes in off Garrity's other knee. Two each.
+ELSIF semi2.semilast
+> Two-one. They kick off, they hoof it, and it goes in off Garrity's knee. Two each.
+ENDIF
+> It's penalties. Vic's got four names on a lozenge packet. It goes four each and there's one left.
+VIC: Who wants it?
+> Garrity's looking at his knees.
+ELLIS: I'll have it.
+IF marvClub=city
+MARV: I'll have it.
+ENDIF
+CHOICE fifth
+- Me. -> me
+- Give it Ellis. -> ellis {ellis+2, ellisPen}
+- Marv. -> marv {trust+1} ?marvClub=city
+= me
+[wait 1.2]
+VIC: Go on, then.
+= ellis
+[wait 1.4]
+> Ellis looks at you. He looks at the ball.
+= marv
+MARV: Which corner?
+YOU: Don't tell me.
+JOIN
+PLAY fifth
+IF fifth.goals>=1
+[sound roar]
+IF picked.fifth=ellis
+> Ellis doesn't know what to do. He's never had one like that. He runs the wrong way.
+[cam wide]
+> In the car park, a very quiet man's leaning on his horn.
+ELSIF picked.fifth=marv
+> He's turned round before it's gone in.
+MARV: Bottom left.
+ELSE
+> You can't hear it. You can hear Garrity.
+ENDIF
+ELSE
+> It hits the bar. You can hear the bar.
+[wait 1.8]
+IF picked.fifth=ellis
+> In the car park, a very clean car starts its engine.
+ENDIF
+> Theirs goes over. Garrity's next. He shuts his eyes.
+[sound roar]
+GARRITY: Did it go in?
+ENDIF
+[black]
+
+RECAP fifth | The fifth penalty
+- me | You took it.
+- ellis | You gave it to Ellis. It was his last night there.
+- marv | You gave it to Marv.

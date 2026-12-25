@@ -1,0 +1,51 @@
+/* A phone screen at its real size (390 wide), made smaller as a whole so every line breaks where it does on the phone. */
+.small { display: block; width: 195px; justify-self: end; align-self: start; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #000; cursor: zoom-in; }
+.small > span { display: block; zoom: .5; width: 390px; }
+.phoneonly { display: none !important; }
+.window { width: fit-content; max-width: 96vw; }
+.big { display: grid; justify-items: center; }
+.big > span { border-radius: 18px; overflow: hidden; zoom: min(1, calc((100dvh - 190px) / 694px)); border: 1px solid var(--line); }
+.film { position: relative; display: block; width: 390px; height: 693px; background: #15191a; color: #fff; font: 400 15px/20px var(--body); text-align: left; overflow: hidden; }
+.film > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.film::after { content: ""; position: absolute; inset: 50% 0 0; background: linear-gradient(#0000, #000b); }
+.low { position: absolute; left: 14px; right: 78px; bottom: 18px; z-index: 1; display: grid; gap: 9px; overflow-wrap: anywhere; }
+.low i { font-style: normal; color: #ffffffb8; }
+.tt { gap: 6px; }
+.tt > b { font-size: 16px; }
+.by { display: flex; align-items: center; gap: 8px; }
+.by b { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.by small { font-size: 13px; }
+.by em { font-style: normal; font-weight: 600; font-size: 13px; line-height: 28px; padding: 0 11px; border: 1px solid #ffffff99; border-radius: 9px; flex: none; }
+.by em.white { background: #fff; color: #111; border-color: #fff; border-radius: 99px; }
+.rail { position: absolute; right: 8px; bottom: 22px; z-index: 1; width: 56px; display: grid; gap: 17px; justify-items: center; }
+.rail > span { display: grid; gap: 3px; justify-items: center; }
+.rail svg { width: 28px; height: 28px; }
+.rail small { font-size: 12px; line-height: 14px; }
+.face { display: grid; place-items: center; border-radius: 50%; background: #14432a; color: #fff; font-weight: 700; overflow: hidden; flex: none; border: 1px solid #ffffff55; }
+.face img { width: 100%; height: 100%; object-fit: cover; }
+.two, .three { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.three { -webkit-line-clamp: 3; }
+.pre { white-space: pre-line; }
+.card { display: block; width: 390px; background: var(--raise); color: var(--ink); font: 400 15px/20px var(--body); text-align: left; overflow-wrap: anywhere; }
+.card i, .card small { font-style: normal; color: var(--dim); }
+.card small { font-size: 13px; line-height: 17px; display: flex; gap: 4px; align-items: center; }
+.card small svg { width: 12px; height: 12px; }
+.card b { font-weight: 600; }
+.wide, .four, .tall, .media { display: block; background: #15191a; overflow: hidden; aspect-ratio: 16 / 9; }
+.four { aspect-ratio: 4 / 5; }
+.tall { aspect-ratio: 4 / 5; }
+.card img { width: 100%; height: 100%; object-fit: cover; }
+.under { display: flex; gap: 12px; padding: 12px; }
+.under b { font-size: 16px; line-height: 21px; }
+.bar { display: flex; gap: 10px; align-items: center; padding: 10px 12px; }
+.bar > :last-child { margin-left: auto; }
+.bar b { display: block; }
+.icons { display: flex; gap: 16px; padding: 11px 12px 8px; }
+.icons > :last-child { margin-left: auto; }
+.said { display: block; padding: 0 12px 12px; }
+.said.three { display: -webkit-box; padding-bottom: 0; margin-bottom: 10px; }
+.x { display: flex; gap: 10px; padding: 12px; }
+.x > span:last-child { flex: 1; display: grid; gap: 6px; }
+.media { border-radius: 16px; border: 1px solid var(--line); aspect-ratio: 4 / 5; }
+.media.wide { aspect-ratio: 16 / 9; }
+@media (max-width: 860px) { .small { display: none; } .phoneonly { display: inline-flex !important; justify-self: start; margin-left: -11px; } }

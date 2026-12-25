@@ -1,0 +1,113 @@
+{
+ "code": "041",
+ "slug": "samehair",
+ "title": "Eleven Players, One Haircut",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "THEY LOST",
+  "A BET"
+ ],
+ "caption": "the barber that week deserved a medal #football #worldcup #romania",
+ "lines": [
+  [
+   "l1",
+   "Eleven players walked out at the World Cup. And they all had the same hair."
+  ],
+  [
+   "l2",
+   "They'd made a bet with their manager."
+  ],
+  [
+   "l3",
+   "If we get through, you shave your head."
+  ],
+  [
+   "l4",
+   "They got through. So he did it."
+  ],
+  [
+   "l5",
+   "And now it was their turn."
+  ],
+  [
+   "l6",
+   "Every single one of them went blond."
+  ],
+  [
+   "l7",
+   "On the pitch, nobody could tell them apart."
+  ],
+  [
+   "l8",
+   "And they didn't win another match."
+  ]
+ ],
+ "sounds": [
+  {
+   "f": "02-working-it-out",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -28,
+   "duck": 4,
+   "from": 0.5,
+   "in": 0.3,
+   "out": 0.6
+  },
+  {
+   "f": "crowd_hum",
+   "at": 0,
+   "to": "same",
+   "loop": true,
+   "lufs": -29,
+   "duck": 3,
+   "in": 0.1,
+   "out": 0.2
+  },
+  {
+   "f": "crowd_roar",
+   "at": "through",
+   "to": "through",
+   "lufs": -22,
+   "duck": 4,
+   "in": 0.05,
+   "out": 0.3
+  },
+  {
+   "f": "men_laugh",
+   "at": "bald",
+   "off": 0.45,
+   "to": "bald",
+   "lufs": -24,
+   "duck": 2,
+   "in": 0.05,
+   "out": 0.3
+  },
+  {
+   "f": "crowd_hum",
+   "at": "pass",
+   "to": "ref",
+   "loop": true,
+   "lufs": -29,
+   "duck": 3,
+   "in": 0.1,
+   "out": 0.2
+  },
+  {
+   "f": "crowd-groan",
+   "at": "sad",
+   "off": 0.2,
+   "lufs": -25,
+   "duck": 3
+  }
+ ],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

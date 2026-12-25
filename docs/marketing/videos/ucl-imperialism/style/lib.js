@@ -16,12 +16,12 @@ const html = (el, h) => { el.insertAdjacentHTML("beforeend", h); return el.lastE
 // fitting when its text runs past its own box, past a clipping parent or the 1920x1080 frame, or under the facecam
 // box. Then the font steps down to 60%; still too long, it may take two lines. A name that fits (every UCL name, 17 Dec)
 // is never touched, so those frames stay exactly as they were.
-function fitNames(stage, names) {
+function fitNames(stage, names, faces = []) {   // faces: where the facecam goes when the picture has no box to show it (the locked film)
   const want = new Set(names.filter(Boolean).map(n => n.toUpperCase()));
   // a score ("2-3") squeezed onto two lines by long names beside it stays on one line (one-line scores are unchanged)
   for (const e of stage.querySelectorAll("*")) if (!e.children.length && /^\d+\s*[-–]\s*\d+$/.test(e.textContent.trim()) && e.getBoundingClientRect().height > parseFloat(getComputedStyle(e).fontSize) * 1.6) e.style.whiteSpace = "nowrap";
   const sr = stage.getBoundingClientRect();
-  const cams = [...stage.querySelectorAll("div")].filter(e => !e.children.length && e.textContent.trim() === "FACECAM").map(e => e.closest(".abs")).filter(Boolean).map(e => e.getBoundingClientRect());
+  const cams = [...stage.querySelectorAll("div")].filter(e => !e.children.length && e.textContent.trim() === "FACECAM").map(e => e.closest(".abs")).filter(Boolean).map(e => e.getBoundingClientRect()).concat(faces);
   const hit = (a, b) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
   const els = [...stage.querySelectorAll("*")].filter(e => want.has(e.textContent.trim().toUpperCase()) && ![...e.children].some(c => want.has(c.textContent.trim().toUpperCase())));
   for (const el of els) {

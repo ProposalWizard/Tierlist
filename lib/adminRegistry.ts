@@ -125,6 +125,7 @@ export const ADMIN_PAGES: AdminPage[] = [
   P("/admin/fans-fc", "Fans FC", "Run the followers' club: the day's vote, play the day's match, check squad names, club name and kit", "site", "site", "Harry", "live", "shared", "admin"),
   P("/admin/football", "Tic Tac Toe data", "Wikidata data behind Tic Tac Toe", "site", "site", "Harry", "live", "shared", "admin"),
   P("/squad-builder", "Dream XI builder", "Pick a formation and drag players into a dream XI", "old", "old", "Harry", "old", "none", "team"),
+  P("/gaffers", "Gaffers", "The football card battler: collect stickers, pick eight, three-minute matches", "site", "site", "Leo", "live", "browser", "team"),
   P("/admin/new-look", "New look", "Try the new site look on your own device (Light or Dark); nobody else sees it", "site", "site", "Leo", "live", "browser", "admin"),
   P("/admin/site-content", "Site content", "Tierlists, votes, blind rankings, daily games, objectives, cards, feedback", "tierlists", "tierlists", "Harry", "live", "shared", "admin"),
   P("/admin/football/players", "SoFIFA players", "Edit SoFIFA players", "draft", "draft", "Harry", "live", "shared", "admin"),
@@ -139,6 +140,7 @@ export const ADMIN_PAGES: AdminPage[] = [
   P("/star-awards-night-dev", "Season awards night", "The awards read out in a small 3D hall, made-up results", "rbd", "career", "Leo", "live", "none", "team"),
   P("/star-relgames-dev", "Relationship games", "Play the boss, team-mate and fan mini-games", "rbd", "career", "Mikey", "live", "none", "team"),
   P("/star-talk3d-dev", "Story talks in 3D", "Story beats face to face in 3D, on the phone, and on the gaffer's tactics board (off in the game)", "rbd", "career", "Harry", "live", "none", "team"),
+  P("/star-story-mode-dev", "Story mode", "Half Each: play the whole story, any chapter or any one scene (its own mode, its own save)", "rbd", "career", "Harry", "live", "browser", "team"),
   P("/star-stories-dev", "Stories", "Play any story start to finish: every element, every answer, its map (off in the game)", "rbd", "career", "Harry", "live", "browser", "team"),
   P("/star-life-dev", "Living world", "People who remember, events with weight, time with team-mates (phase 1, off in the game)", "rbd", "career", "Harry", "live", "none", "team"),
   P("/star-goals-gallery-dev", "Career goals", "Stats → Goals with a made-up career; Hall of Fame best goals", "rbd", "career", "Leo", "live", "browser", "team"),
@@ -212,6 +214,7 @@ export const ADMIN_PAGES: AdminPage[] = [
   P("/admin/marketing/post", "Post", "The guided way to post a video: video, words, where, when, send, then watch every account go live", "marketing", "marketing", "Mikey", "live", "shared", "admin"),
   P("/admin/marketing/publish", "Accounts", "Connect Instagram, Facebook and YouTube, and see the post queue (to post a video use Post)", "marketing", "marketing", "Mikey", "live", "shared", "admin"),
   P("/admin/marketing/results", "Results", "Every post and app side by side, what worked, and live numbers", "marketing", "marketing", "Mikey", "live", "shared", "admin"),
+  P("/admin/marketing/youtube", "YouTube numbers", "How each YouTube video is doing, where people stop watching, and a report to paste into a chat", "marketing", "marketing", "Harry", "live", "none", "admin"),
   P("/admin/sound-board", "Sound board", "Swap any game sound", "rbd", "sound", "Harry", "live", "shared", "admin"),
 ];
 
@@ -326,6 +329,7 @@ export function relatedFor(path: string): { label: string; pages: AdminPage[] } 
  * other page is a TOOL. First sort by Claude, for Harry to correct.
  */
 export const TEST_PAGES = new Set<string>([
+  "/gaffers",
   "/star-aerials-dev", "/star-goal-clips-dev", "/star-goals-gallery-dev", "/star-update-dev", "/star-dribble-stick-dev", "/star-vfx-lab-dev", "/star-sound-lab-dev",
   "/star-real-moments-dev", "/star-real-shots-dev", "/star-real-goals-dev", "/star-intl-dev", "/star-tournament-dev",
   "/star-3d-area-dev", "/star-3d-area-dev/signing", "/star-3d-area-dev/office", "/star-shop3d-dev", "/star-garden3d-dev", "/star-garden-levels-dev",
@@ -334,7 +338,7 @@ export const TEST_PAGES = new Set<string>([
   "/star-store-dev", "/star-wallet-dev", "/star-sim90-dev", "/star-radar-dev", "/star-relgames-dev", "/star-retirement-dev",
   "/star-animations-dev", "/star-fiveaside-dev", "/star-pc-match-dev", "/star-shootout-dev", "/star-weather-dev", "/star-live-chances-dev", "/star-mss-dev",
   "/star-store-dev", "/star-wallet-dev", "/star-sim90-dev", "/star-radar-dev", "/star-relgames-dev", "/star-retirement-dev", "/star-awards-night-dev",
-  "/star-animations-dev", "/star-fiveaside-dev", "/star-pc-match-dev", "/star-life-dev", "/star-talk3d-dev", "/star-stories-dev",
+  "/star-animations-dev", "/star-fiveaside-dev", "/star-pc-match-dev", "/star-life-dev", "/star-talk3d-dev", "/star-stories-dev", "/star-story-mode-dev",
 ]);
 export const isTestPage = (url: string) => TEST_PAGES.has(url);
 

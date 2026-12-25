@@ -19,6 +19,11 @@ Drive: "Knowitball playtest recordings" > "Reference videos for Claude". Watch e
 | C2 | https://youtu.be/6CY50j9S5l0 Kieran Brown, Footballers FAKED these Tricks (5:09) | 50M | Skill move |
 | C3 | https://youtu.be/Bh-4Wo5hSos Mogely Herrera, I Invented a New Skateboarding Trick (15:06) | 310k | Skill move |
 | C4 | https://youtu.be/LKl34d4wgWM Kieran Brown, I Learned Every Footballers Most ICONIC Move (13:29) | 1.9M | Skill move |
+| C5 | https://youtu.be/aPrY3WkdGQc Kieran Brown, I Tricked a Pro Keeper with UNFAIR Footballs (14:04). **Use instead of C1 if C1 will not load** | 8.5M | Skill move |
+| C6 | https://youtu.be/LCx3e1kSUp4 Rocket Sledge, I asked EVERY RANK to invent a NEW Rocket League mechanic (9:33) | 3.8M | Skill move |
+| C7 | https://youtu.be/EWjUY_3ubf4 b2studios, AI Invents New Bowling Techniques (11:33) | 4.1M | Skill move |
+| C8 | https://youtu.be/EWXSgA024_U McEw, NERD PLAYS SOCCER (football) \*ankles broken\* (9:08) | 40M | Skill move |
+| C9 | https://youtu.be/nkGxtIL97bA TFVGaming, Learning 21 Impossible Skills in 24 Hours in FC 26 (11:23) | 5.6M | Skill move |
 | D1 | https://youtu.be/ifTMWicR4tI Faceless, all Champions League clubs Imperialism (18:48, Russian) | 224k | UCL |
 | D2 | https://youtu.be/qFT608EqQpQ Pazjor, PREMIER LEAGUE IMPERIALISM | 1.25M | PL |
 | D3 | https://youtu.be/KK8ejrLXljU Pazjor, Past & Present Football Imperialism! | 4.5M | PL |

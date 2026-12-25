@@ -1,206 +1,167 @@
 /**
- * lib/liveShareBrowser.ts — the browser side of "Live share (test)" (the idea
- * and the pure parts: lib/liveShare.ts). Asks for a screen, writes down what
- * is said (speech recognition, where the browser has it) and once a second sends
- * a small JPEG of the screen when it changed, plus the lines, to
- * /api/admin/live-share. Runs only from a click on the admin Videos page.
+ * lib/liveShareBrowser.ts — the browser side of a live share (the idea and the
+ * pure parts: lib/liveShare.ts). Asks for a screen, writes down what is said,
+ * and once a second sends a small picture of the screen when it changed, plus
+ * the lines, to /api/admin/live-share. Reads what the build chat sends back.
+ * Loaded only when a share starts (components/admin/live).
+ *
+ * Its parts: liveEye (looks at the screen), liveEar (hears), liveTalkBrowser
+ * (answers out loud), liveVoice (the voice and the sounds).
  */
 import {
-  FRAME_EVERY_MS, FRAME_WIDTH, HEARTBEAT_MS, KEEP_FRAMES, MAX_LIVE_MS,
-  KEEP_NOTES, THUMB_CHANNELS, THUMB_H, THUMB_W, addLine, changeShare, newLiveCode, pictureChanged, type FrameNote, type LiveLine, type LiveState,
+  FRAME_EVERY_MS, HEARTBEAT_MS, JOB_WORDS, KEEP_FRAMES, KEEP_NOTES, MAX_LIVE_MS, PASS_HEADER, SAY_FILE,
+  addLine, cleanSays, framesToDrop, jobViews, livePath, newLiveCode,
+  type FrameNote, type JobView, type LiveJob, type LiveLine, type LiveState, type SayNote,
 } from "@/lib/liveShare";
-import { makeTalker, type RingPicture, type TalkStatus, type Talker } from "@/lib/liveTalkBrowser";
+import { tidyNames } from "@/lib/liveTalk";
+import { makeTalker, type RingPicture, type TalkStatus } from "@/lib/liveTalkBrowser";
+import { makeEye, steadyClock } from "@/lib/liveEye";
+import { makeEar, speechCtor, type Voice } from "@/lib/liveEar";
+import { canSpeak, wakeSound } from "@/lib/liveVoice";
 
 /** Pictures kept in this browser for Talk back: about the last 5 minutes. */
 const RING_MS = 5 * 60_000;
-/** The picture of right now goes sharper than the once-a-second ones, so small text can be read. */
-const NOW_WIDTH = 1280;
-
-export type Voice = LiveState["voice"];
+/** A new pass well before the old one runs out (lib/livePass.ts). It also keeps the answering part of the site awake. */
+const PASS_EVERY_MS = 60_000;
+/** A big change on screen is kept past the first five minutes, at most one every this long. */
+const KEEP_BIG_EVERY_MS = 10_000;
 
 export interface LiveStatus {
   code: string;
+  /** This share's key for the build chat (goes in the pasted line). */
+  key: string | null;
+  who: string;
   startedAt: number;
   endsAt: number;
   /** Pictures sent so far. */
   frames: number;
-  /** When the newest picture got to storage. */
-  lastSentAt: number | null;
   lines: LiveLine[];
   hearing: string;
   voice: Voice;
-  /** The last send problem, if any. Sending carries on. */
+  /** The last problem, if any. It carries on. */
   error: string | null;
   over: boolean;
   /** Where the files can be read (from the server). */
   base: string | null;
+  talk: TalkStatus;
+  /** Can it answer here at all: this browser can speak and the site has the AI switched on. */
+  canTalk: boolean;
+  /** A Claude chat is watching: when it last said something (its clock), else null. */
+  chatAt: number | null;
+  jobs: JobView[];
 }
 
 export interface LiveShareHandle {
-  code: string;
   stop: () => Promise<void>;
-  /** Adds a typed line (for browsers with no voice, or a quick note). */
   type: (text: string) => void;
-  /** Talk back on or off while sharing (null = this browser can't speak). */
-  talk: Pick<Talker, "setOn"> | null;
+  setTalk: (on: boolean) => void;
 }
 
 export function canLiveShare(): boolean {
   return typeof navigator !== "undefined" && !!navigator.mediaDevices?.getDisplayMedia;
 }
 
-type SR = {
-  continuous: boolean; interimResults: boolean; lang: string;
-  onresult: ((e: { resultIndex: number; results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void) | null;
-  onerror: ((e: { error: string }) => void) | null;
-  onend: (() => void) | null;
-  start(): void; stop(): void; abort(): void;
-};
-type SRCtor = new () => SR;
-type ImageCaptureCtor = new (t: MediaStreamTrack) => { grabFrame(): Promise<ImageBitmap> };
-
-export function speechCtor(): SRCtor | null {
-  if (typeof window === "undefined") return null;
-  const w = window as unknown as { SpeechRecognition?: SRCtor; webkitSpeechRecognition?: SRCtor };
-  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
-}
-
-/** A timer in a worker: a page in a background tab slows its own timers right down, a worker's much less. */
-function ticker(ms: number, fn: () => void): () => void {
-  try {
-    const url = URL.createObjectURL(new Blob(["setInterval(()=>postMessage(0)," + ms + ")"], { type: "text/javascript" }));
-    const w = new Worker(url);
-    w.onmessage = fn;
-    return () => { w.terminate(); URL.revokeObjectURL(url); };
-  } catch {
-    const id = setInterval(fn, ms);
-    return () => clearInterval(id);
-  }
-}
+/** What the quick AI is told about the changes, so it can answer "is it done yet?" and doesn't promise what nobody is making. */
+const jobsText = (jobs: readonly JobView[], chat: boolean) => [
+  ...(chat ? [] : ["(No build chat is connected yet, so nothing is being made. When they ask for a change, still write the JOB line, and say out loud that they need to paste the line from the Admin home into a Claude chat.)"]),
+  ...jobs.slice(-8).map((j) => `${j.n}. ${j.text.slice(0, 160)}: ${j.state === "sent" && !chat ? "waiting for a build chat" : JOB_WORDS[j.state]}${j.note ? ` ("${j.note.slice(0, 120)}")` : ""}`),
+].join("\n");
 
 export async function startLiveShare(opts: {
   who: string;
   voice: boolean;
-  onStatus: (s: LiveStatus) => void;
   /** Talk back (lib/liveTalk.ts): say "Claude, …" and it answers out loud. */
-  talkOn?: boolean;
-  onTalk?: (s: TalkStatus) => void;
+  talkOn: boolean;
+  /** The page of our site they are looking at ("" = not known). */
+  page: () => string;
+  onStatus: (s: LiveStatus) => void;
   endpoint?: string;
 }): Promise<LiveShareHandle> {
   const endpoint = opts.endpoint ?? "/api/admin/live-share";
+  wakeSound(); // from the Start click, or browsers keep the sounds off
   let stream: MediaStream;
   try {
-    stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 5 }, audio: false });
+    stream = await navigator.mediaDevices.getDisplayMedia({
+      video: { frameRate: 8, width: { max: 1920 }, height: { max: 1200 } }, audio: false,
+      // Chrome: offer this tab too (the game may be in it), and a button to switch tabs while sharing.
+      selfBrowserSurface: "include", surfaceSwitching: "include",
+    } as DisplayMediaStreamOptions);
   } catch {
     throw new Error("No screen was chosen, so nothing is being shared.");
   }
-  const track = stream.getVideoTracks()[0];
+  const track = stream.getVideoTracks()[0], clock = steadyClock(), eye = await makeEye(stream);
 
-  // Two ways to read the screen: ImageCapture (Chrome, Edge) keeps working in
-  // a background tab; a hidden video element everywhere else.
-  const IC = (window as unknown as { ImageCapture?: ImageCaptureCtor }).ImageCapture;
-  let capture = IC ? new IC(track) : null;
-  const video = document.createElement("video");
-  video.muted = true; video.playsInline = true; video.srcObject = stream;
-  await video.play().catch(() => {});
-
-  const big = document.createElement("canvas");
-  const small = document.createElement("canvas");
-  small.width = THUMB_W; small.height = THUMB_H;
-
-  const code = newLiveCode();
-  const startedAt = Date.now();
-  const endsAt = startedAt + MAX_LIVE_MS;
-  const s: LiveStatus = { code, startedAt, endsAt, frames: 0, lastSentAt: null, lines: [], hearing: "", voice: "off", error: null, over: false, base: null };
-  let lastFrame = 0, lastFrameAt = 0, lastPost = 0, prevThumb: Uint8Array | null = null;
-  let recent: FrameNote[] = [];
-  let linesDirty = false, hearingSent = "", busy = false;
+  const code = newLiveCode(), startedAt = Date.now(), endsAt = startedAt + MAX_LIVE_MS;
+  let pass: string | null = null, says: SayNote[] = [], saidUpTo = 0;
+  const s: LiveStatus = {
+    code, key: null, who: opts.who, startedAt, endsAt, frames: 0, lines: [], hearing: "", voice: "off", error: null, over: false, base: null,
+    talk: { state: opts.talkOn && canSpeak() ? "ready" : "off", reply: "", by: "claude", question: "", error: null, firstWordMs: null },
+    canTalk: canSpeak(), chatAt: null, jobs: [],
+  };
   const emit = () => opts.onStatus({ ...s, lines: [...s.lines] });
-  let ring: RingPicture[] = [];
 
-  /** Writes a line down. True when it was new (not a repeat). */
-  const write = (text: string, by: LiveLine["by"]): boolean => {
-    const next = addLine(s.lines, text, Date.now() - startedAt, by, undefined, lastFrame);
-    if (next === s.lines) return false;
+  let lastFrame = 0, lastFrameAt = 0, lastPost = 0, lookedUpTo = 1, lastBig = 0;
+  let recent: FrameNote[] = [], ring: RingPicture[] = [];
+  let linesDirty = false, hearingSent = "", busy = false, again = false;
+  const keepers = new Set<number>();
+  /** The sharp picture that goes with a job: sent as the next picture, and the line points at it. */
+  let jobPicture: { line: LiveLine; blob: Blob } | null = null;
+
+  /** Writes a line down. Null when it was a repeat. */
+  const write = (text: string, by: LiveLine["by"], extra: { job?: LiveJob; ms?: number } = {}): LiveLine | null => {
+    const next = addLine(s.lines, text, Date.now() - startedAt, by, undefined, lastFrame, extra);
+    if (next === s.lines) return null;
     s.lines = next; linesDirty = true;
-    return true;
+    if (lastFrame) keepers.add(lastFrame);
+    return next[next.length - 1];
   };
 
-  const talker: Talker | null = opts.onTalk && "speechSynthesis" in window ? makeTalker({
-    code, name: opts.who, startedAt, on: !!opts.talkOn,
-    ring: () => ring,
-    now: async () => {
-      const img = await grab();
-      if (!img || !img.width) return null;
-      const c = document.createElement("canvas");
-      c.width = Math.min(NOW_WIDTH, img.width); c.height = Math.round((c.width * img.height) / img.width);
-      c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
-      if ("close" in img && typeof img.close === "function") img.close();
-      return new Promise((res) => c.toBlob(res, "image/jpeg", 0.75));
+  const talker = makeTalker({
+    code, name: opts.who, startedAt, on: opts.talkOn && canSpeak(), eye, clock, endpoint,
+    ring: () => ring, lines: () => s.lines, pass: () => pass, page: opts.page, jobs: () => jobsText(s.jobs, s.chatAt != null),
+    write: (text, by) => { if (write(text, by)) emit(); },
+    answered: (text, job, ms, picture) => {
+      const line = write(text, "claude", { ms: ms ?? undefined, job: job ? { ...job, n: (s.jobs[s.jobs.length - 1]?.n ?? 0) + 1 } : undefined });
+      if (line && job) {
+        s.jobs = jobViews(s.lines, says);
+        if (picture) jobPicture = { line, blob: picture };
+        void tick(true); // the chat should have it now, not at the next second
+      }
+      emit();
     },
-    lines: () => s.lines,
-    answered: (text) => { if (write(text, "claude")) emit(); },
-    onStatus: opts.onTalk,
+    onStatus: (t) => { s.talk = t; emit(); },
+  });
+
+  // ── Hearing ──
+  const ear = opts.voice ? makeEar({
+    after: clock.after,
+    onState: (v, problem) => { s.voice = v; s.error = problem; emit(); },
+    onWords: (text, final, from) => {
+      talker.hear(text, final, from);
+      s.hearing = final || talker.isMine() ? "" : tidyNames(text);
+      emit();
+    },
   }) : null;
+  s.voice = ear ? "on" : opts.voice ? "none" : "off";
 
-  // ── Voice ──
-  const Ctor = opts.voice ? speechCtor() : null;
-  let rec: SR | null = null;
-  if (!opts.voice) s.voice = "off";
-  else if (!Ctor) s.voice = "none";
-  else {
-    s.voice = "on";
-    const listen = () => {
-      if (s.over || s.voice !== "on") return;
-      const r = new Ctor();
-      r.continuous = true; r.interimResults = true; r.lang = "en-GB";
-      r.onresult = (e) => {
-        let interim = "";
-        for (let i = e.resultIndex; i < e.results.length; i++) {
-          const res = e.results[i];
-          if (res.isFinal) {
-            const said = res[0].transcript;
-            if (talker && !talker.hear(said)) continue; // Claude's own voice through the speakers
-            if (write(said, "voice")) talker?.line(s.lines[s.lines.length - 1]);
-          }
-          else interim += res[0].transcript;
-        }
-        s.hearing = interim.trim();
-        emit();
-      };
-      r.onerror = (e) => {
-        if (e.error === "not-allowed" || e.error === "service-not-allowed") { s.voice = "blocked"; emit(); }
-      };
-      // Chrome stops listening after a quiet spell: start again.
-      r.onend = () => { rec = null; if (!s.over && s.voice === "on") setTimeout(listen, 250); };
-      try { r.start(); rec = r; } catch { setTimeout(listen, 1000); }
-    };
-    listen();
-  }
-
-  type Shot = CanvasImageSource & { width: number; height: number };
-  // One read of the screen at a time: two at once make the browser refuse one.
-  let last: Promise<unknown> = Promise.resolve();
-  function grab(): Promise<Shot | null> {
-    const next = last.then(grabOne, grabOne);
-    last = next.catch(() => null);
-    return next;
-  }
-  async function grabOne(): Promise<Shot | null> {
-    if (capture) {
-      try { return await capture.grabFrame(); } catch { capture = null; }
-    }
-    if (!video.videoWidth) return null;
-    return Object.assign(video, { width: video.videoWidth, height: video.videoHeight });
+  // ── Sending ──
+  async function getPass() {
+    try {
+      const r = await fetch(`${endpoint}/talk`, { cache: "no-store" });
+      if (!r.ok) return;
+      const j = (await r.json()) as { on?: boolean; pass?: string | null };
+      pass = j.pass ?? null;
+      const can = !!j.on && canSpeak();
+      if (can !== s.canTalk) { s.canTalk = can; if (!can) talker.setOn(false); emit(); }
+    } catch { /* the full check still works */ }
   }
 
   async function post(form: FormData): Promise<boolean> {
     try {
-      const r = await fetch(endpoint, { method: "POST", body: form });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok) { s.error = (j as { error?: string }).error ?? `The site answered ${r.status}.`; return false; }
-      s.base = (j as { base?: string }).base ?? s.base;
-      s.error = null;
+      const r = await fetch(endpoint, { method: "POST", body: form, headers: pass ? { [PASS_HEADER]: pass } : {} });
+      const j = (await r.json().catch(() => ({}))) as { error?: string; base?: string; key?: string };
+      if (!r.ok) { s.error = j.error ?? `The site answered ${r.status}.`; return false; }
+      s.base = j.base ?? s.base; s.key = j.key ?? s.key; s.error = null;
       return true;
     } catch {
       s.error = "Couldn't reach the site. Still trying.";
@@ -208,100 +169,103 @@ export async function startLiveShare(opts: {
     }
   }
 
-  const stateFor = (frameNo: number, frameAt: number, stoppedAt: number | null): Partial<LiveState> => ({
-    who: opts.who, startedAt, endsAt, stoppedAt, lastFrame: frameNo, lastFrameAt: frameAt,
-    firstFrame: frameNo ? Math.max(1, frameNo - KEEP_FRAMES + 1) : 0, recent,
-    voice: s.voice, hearing: s.hearing, lines: s.lines.length,
+  const stateFor = (stoppedAt: number | null, n = lastFrame, at = lastFrameAt): Partial<LiveState> => ({
+    who: opts.who, startedAt, endsAt, stoppedAt, lastFrame: n, lastFrameAt: at,
+    firstFrame: n ? Math.max(1, n - KEEP_FRAMES + 1) : 0, recent,
+    voice: s.voice, hearing: s.hearing, lines: s.lines.length, page: opts.page(),
   });
 
-  async function tick() {
-    if (busy || s.over) return;
+  /** Once a second, and at once (`now`) when a job was asked for. */
+  async function tick(now = false) {
+    if (s.over) return;
+    if (busy) { again ||= now; return; }
     if (Date.now() > endsAt) { void stop(); return; }
     busy = true;
     try {
-      let jpeg: Blob | null = null, thumbNow: Uint8Array | null = null, change = 0;
-      const at = Date.now();
-      const img = await grab();
-      if (img && img.width) {
-        const w = Math.min(FRAME_WIDTH, img.width);
-        const h = Math.round((w * img.height) / img.width);
-        const sx = small.getContext("2d", { willReadFrequently: true })!;
-        sx.drawImage(img, 0, 0, small.width, small.height);
-        const px = sx.getImageData(0, 0, small.width, small.height).data;
-        const thumb = new Uint8Array(small.width * small.height * THUMB_CHANNELS);
-        for (let p = 0, i = 0; p < small.width * small.height; p++) { thumb[i++] = px[p * 4]; thumb[i++] = px[p * 4 + 1]; thumb[i++] = px[p * 4 + 2]; }
-        // Compared with the last picture that got through, so a failed send is tried again.
-        if (pictureChanged(prevThumb, thumb)) {
-          if (big.width !== w || big.height !== h) { big.width = w; big.height = h; }
-          big.getContext("2d")!.drawImage(img, 0, 0, w, h);
-          jpeg = await new Promise<Blob | null>((res) => big.toBlob(res, "image/jpeg", 0.7));
-          thumbNow = thumb;
-          change = changeShare(prevThumb, thumb);
-        }
-        if ("close" in img && typeof img.close === "function") img.close();
-      }
-      const heard = s.hearing !== hearingSent;
-      if (!jpeg && !linesDirty && !heard && Date.now() - lastPost < HEARTBEAT_MS) return;
+      const job = jobPicture;
+      const seen = job ? { at: Date.now(), change: 0, blob: job.blob } : now ? null : await eye.look();
+      if (!seen && !linesDirty && s.hearing === hearingSent && Date.now() - lastPost < HEARTBEAT_MS) return;
 
-      const n = jpeg ? lastFrame + 1 : lastFrame;
-      const before = recent;
-      if (jpeg) recent = [...recent, { n, at, change: Math.round(change * 1000) / 1000 }].slice(-KEEP_NOTES);
+      const n = seen ? lastFrame + 1 : lastFrame, before = recent, hearing = s.hearing, sendLines = linesDirty;
+      if (seen && !job) recent = [...recent, { n, at: seen.at, change: Math.round(seen.change * 1000) / 1000 }].slice(-KEEP_NOTES);
+      if (job) job.line.frame = n;
+      const drop = framesToDrop(lookedUpTo, lastFrame, keepers);
       const form = new FormData();
       form.set("code", code);
-      form.set("state", JSON.stringify(stateFor(n, jpeg ? at : lastFrameAt, null)));
-      if (jpeg) form.set("frame", jpeg, "frame.jpg");
-      const sendingLines = linesDirty;
-      if (sendingLines) form.set("lines", JSON.stringify(s.lines));
+      form.set("state", JSON.stringify(stateFor(null, n, seen ? seen.at : lastFrameAt)));
+      if (seen) form.set("frame", seen.blob, "frame.jpg");
+      if (sendLines || job) form.set("lines", JSON.stringify(s.lines));
+      if (drop.length) form.set("drop", JSON.stringify(drop));
       linesDirty = false;
       const ok = await post(form);
       lastPost = Date.now();
-      if (ok) {
-        hearingSent = s.hearing;
-        if (jpeg) { lastFrame = n; lastFrameAt = at; s.frames = n; s.lastSentAt = Date.now(); prevThumb = thumbNow; ring = [...ring.filter((f) => f.at > at - RING_MS), { n, at, change, blob: jpeg }]; }
-      } else {
-        recent = before;
-        if (sendingLines) linesDirty = true;
+      if (!ok) { recent = before; linesDirty ||= sendLines || !!job; emit(); return; }
+      hearingSent = hearing;
+      if (drop.length) lookedUpTo = lastFrame - KEEP_FRAMES + 1;
+      if (seen) {
+        lastFrame = n; lastFrameAt = seen.at; s.frames = n;
+        if (job) { keepers.add(n); if (jobPicture === job) jobPicture = null; }
+        else {
+          eye.kept();
+          if (seen.change >= 0.5 && seen.at - lastBig > KEEP_BIG_EVERY_MS) { lastBig = seen.at; keepers.add(n); }
+          ring = [...ring.filter((f) => f.at > seen.at - RING_MS), { n, at: seen.at, change: seen.change, blob: seen.blob }];
+        }
       }
       emit();
     } finally {
       busy = false;
+      if (again) { again = false; void tick(true); }
     }
   }
 
-  const stopTicker = ticker(FRAME_EVERY_MS, () => { void tick(); });
+  // ── What the build chat says back ──
+  let saysAt = 0, reading = false;
+  async function readSays() {
+    const open = s.chatAt != null || s.jobs.some((j) => j.state === "sent" || j.state === "doing" || j.live);
+    if (!s.base || reading || s.over || Date.now() - saysAt < (open ? 1900 : 7900)) return;
+    saysAt = Date.now(); reading = true;
+    try {
+      const r = await fetch(`${s.base}/${livePath(code, SAY_FILE)}?t=${saysAt}`, { cache: "no-store" });
+      if (!r.ok) return; // nothing said yet
+      says = cleanSays(await r.json());
+      const fresh = says.filter((x) => x.n > saidUpTo);
+      if (!fresh.length) return;
+      saidUpTo = fresh[fresh.length - 1].n;
+      s.chatAt = fresh[fresh.length - 1].at;
+      s.jobs = jobViews(s.lines, says);
+      fresh.forEach((x) => { if (x.text) talker.news(x.text); });
+      emit();
+    } catch { /* next time */ } finally { reading = false; }
+  }
 
   async function stop() {
     if (s.over) return;
     s.over = true;
-    stopTicker();
-    talker?.close();
-    ring = [];
-    try { rec?.stop(); } catch { /* already stopped */ }
-    stream.getTracks().forEach((t) => t.stop());
-    video.srcObject = null;
+    talker.close(); ear?.stop(); ring = [];
     // Wait for a send in flight, then say it has ended.
     for (let i = 0; i < 40 && busy; i++) await new Promise((r) => setTimeout(r, 100));
+    clock.close(); eye.close();
+    stream.getTracks().forEach((t) => t.stop());
     const form = new FormData();
     form.set("code", code);
-    form.set("state", JSON.stringify(stateFor(lastFrame, lastFrameAt, Date.now())));
+    form.set("state", JSON.stringify(stateFor(Date.now())));
     form.set("lines", JSON.stringify(s.lines));
-    await post(form);
+    if (!(await post(form))) await post(form);
     emit();
   }
 
   // The browser's own "Stop sharing" bar ends it too.
   track.addEventListener("ended", () => { void stop(); });
-
+  clock.every(FRAME_EVERY_MS, () => { void tick(); void readSays(); });
+  clock.every(PASS_EVERY_MS, () => { void getPass(); });
   emit();
-  if (opts.talkOn) talker?.unlock();
+  await getPass();
   void tick();
   return {
-    code,
     stop,
-    type: (text: string) => {
-      if (s.over) return;
-      if (write(text, "typed")) { emit(); talker?.line(s.lines[s.lines.length - 1]); void tick(); }
-    },
-    talk: talker,
+    type: (text) => { if (!s.over && text.trim()) { talker.typed(text.trim()); void tick(true); } },
+    setTalk: (on) => talker.setOn(on && s.canTalk),
   };
 }
+
+export { speechCtor };

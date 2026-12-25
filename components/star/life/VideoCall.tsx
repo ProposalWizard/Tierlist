@@ -15,6 +15,7 @@ import type { Area3D } from "@/lib/star/life/places";
 import { roleOf } from "@/lib/star/life/people";
 import { talk3dFor } from "@/lib/star/life/talk3d";
 import LivePlace3D from "./LivePlace3D";
+import type { TalkStage } from "../talk/talkStage";
 
 const TalkWorld3D = dynamic(() => import("./TalkWorld3D"), { ssr: false });
 
@@ -30,7 +31,7 @@ export function hisPlace(role: string): string {
 /** How long it rings over you in your place before you pick up. */
 export const RING_MS = 3200;
 
-export default function VideoCall({ career, personId, name, youAt, youPlace }: { career: CareerState; personId: string; name: string; youAt: Area3D; youPlace: string }) {
+export default function VideoCall({ career, personId, name, youAt, youPlace, stage }: { career: CareerState; personId: string; name: string; youAt: Area3D; youPlace: string; /** The words over it: they wait until you have picked up and he is there. */ stage?: TalkStage }) {
   const [secs, setSecs] = useState(0);
   const [up, setUp] = useState(false);
   useEffect(() => {
@@ -43,6 +44,8 @@ export default function VideoCall({ career, personId, name, youAt, youPlace }: {
   }, []);
   useEffect(() => { if (!up) return; const t = window.setInterval(() => setSecs((s) => s + 1), 1000); return () => window.clearInterval(t); }, [up]);
   const him = useMemo(() => talk3dFor(career, personId, hisPlace(roleOf(personId)), "solo"), [career, personId]);
+  // (nothing readable while it rings; nobody to show: the words need not wait)
+  useEffect(() => { if (!up) stage?.setReady(false); else if (!him) stage?.setReady(true); }, [up, him, stage]);
   const where = youAt.kind === "drive" ? "in the car" : youAt.kind === "home" ? "at home" : "";
   if (!up) return (
     <div className="absolute inset-0 overflow-hidden bg-black" data-video-call="ringing">
@@ -57,8 +60,7 @@ export default function VideoCall({ career, personId, name, youAt, youPlace }: {
   );
   return (
     <div className="absolute inset-0 overflow-hidden bg-black" data-video-call="on">
-      {/* his picture runs 40% above the top, so his face (the middle of the shot) sits above the words */}
-      {him && <div className="absolute inset-x-0 bottom-0 top-[-40%]"><TalkWorld3D talk={him} speaker="them" /></div>}
+      {him && <div className="absolute inset-0"><TalkWorld3D talk={him} speaker="them" stage={stage} /></div>}
       {/* your camera's tile: where you are (one 3D picture at a time, see above) */}
       <div className="absolute right-3 top-[66px] grid h-[110px] w-[74px] place-items-center rounded-xl bg-slate-800/90 text-center ring-2 ring-white/70 shadow-xl" data-video-you={youAt.kind}>
         <div className="text-[22px]" aria-hidden>{youAt.kind === "drive" ? "🚗" : "🏠"}</div>

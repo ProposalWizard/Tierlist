@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * MATCHDAY GOALS — every goal of one real match, as data the goal recreation
- * page (/star-goal-recreate-dev) plays in our 3D world.
+ * page (/star-goal-recreate2-dev) plays in our 3D world.
  *
  *   node scripts/matchday/goals.mjs <espnEventId> [--out goals.json]
  *

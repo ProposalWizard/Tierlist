@@ -1,11 +1,11 @@
 {
- "lead": "341 items checked on 24 December 2026, twelve of them new. 107 need your yes or no, and each has a suggested answer.",
+ "lead": "341 items checked on 24 December 2026, thirteen of them new. 106 need your yes or no, and each has a suggested answer.",
  "missed": [
   {
-   "c": "S",
-   "p": "Stops every release",
-   "t": "The Harry branch cannot go live today",
-   "s": "One old test page fails a safety check, and two small errors did too. The errors are fixed. The page needs your yes to delete (X40)."
+   "c": "R",
+   "p": "Fixed",
+   "t": "Two things were blocking every release",
+   "s": "An old test page failed a safety check, and the career's first download had grown too big. Both are fixed, and the full build passes (X40, X45)."
   },
   {
    "c": "S",
@@ -41,7 +41,7 @@
    "c": "C",
    "p": "Release",
    "t": "Three weeks of work is not live",
-   "s": "1,131 changes on the Harry branch, including most of the new 3D, have not reached a player (X41)."
+   "s": "110 changes to the game since 2 December have not reached a player, including the newest 3D work (X41)."
   }
  ],
  "fixed": [
@@ -53,15 +53,6 @@
    "a": "Q11-after.jpg",
    "k": "Seen on screen.",
    "pos": "12%"
-  },
-  {
-   "id": "Q9",
-   "t": "It says why you must leave",
-   "s": "Your club drops to a league the game does not play. One line now says so.",
-   "a": "Q9-after.jpg",
-   "k": "Seen on screen.",
-   "pos": "6%",
-   "b": "Q9-before.jpg"
   },
   {
    "id": "Y2",

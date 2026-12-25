@@ -676,63 +676,6 @@
     ]
    },
    "hint": "A season on, the old man can't walk the hill"
-  },
-  {
-   "id": "the-walk-cs-seen",
-   "title": "The river path",
-   "stage": "3d",
-   "hint": "The river path",
-   "after": {
-    "beat": "walk-1-river",
-    "weeks": [
-     1,
-     3
-    ]
-   },
-   "cutscene": "cs-drive-past",
-   "event": {
-    "id": "arc-the-walk-cs-seen",
-    "title": "The river path",
-    "category": "story",
-    "place": "driving",
-    "size": "small",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "legend",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "On the way in you drive along the river. {legend.short} is on the path in his flat cap, walking the way he walks on match days, a step at a time."
-    ],
-    "choices": [
-     {
-      "id": "on",
-      "label": "Carry on.",
-      "outcomes": [
-       {
-        "text": "He doesn't see you. You slow down anyway.",
-        "npc": [
-         {
-          "slot": "legend",
-          "bond": 2
-         }
-        ]
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "legend",
-      "pick": "legend"
-     }
-    ]
-   }
   }
  ]
 }

@@ -11,6 +11,7 @@
 # Resumable: frames already on disk are kept; re-run the same command after a crash.
 # Env: PORT (default 3077), GOALS=0,2 (film only these), QUALITY (high), KEEP_SERVER=1.
 set -euo pipefail
+echo "This old version is retired: the page it filmed was deleted on 24 Dec 2026. Use scripts/matchday/highlights2.sh with the same match id." >&2; exit 1
 ID="${1:?usage: highlights.sh <espnEventId> [outDir]}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT="${2:-$ROOT/docs/marketing/videos/matchday-2026-12-02/highlights}"

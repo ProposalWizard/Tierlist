@@ -621,9 +621,10 @@ export function solveKindCam(kind: string, f: Frame2D, ball: BcPoint, figures: F
 }
 
 /** The whole scenario the 2D draws, seen from this camera's side (the zoom's far end for a turned camera). */
-export function wideFromSide(f: Frame2D, c: Pick<BcCamera, "ax" | "az" | "fov"> & { elevDeg: number }, P: Match2DParams = MATCH2D): Match2DCamera {
+/** `view`: the 3D picture's own box when it is not the 2D canvas's (a wide screen). */
+export function wideFromSide(f: Frame2D, c: Pick<BcCamera, "ax" | "az" | "fov"> & { elevDeg: number }, P: Match2DParams = MATCH2D, view: { W: number; H: number } = f): Match2DCamera {
   const pts = frame2dPoints(f, P);
-  const w = fitPoints(f.W, f.H, pts, c.ax, c.az, c.elevDeg, c.fov, P.marginPx / Math.max(1, f.H));
+  const w = fitPoints(view.W, view.H, pts, c.ax, c.az, c.elevDeg, c.fov, P.marginPx / Math.max(1, view.H));
   return { ...w, k: 1, man: 0, anchorShare: 0, extra: 0 } as Match2DCamera;
 }
 
@@ -713,9 +714,11 @@ export function bowlSpot(x: number, z: number, y: number): "grass" | "stand" | "
   if (s > BOWL.depth - m) return "out";
   return y >= standTop(Math.max(0, s)) + BOWL.clear ? "stand" : "out";
 }
-const camSpot = (c: Pick<BcCamera, "tx" | "tz" | "ax" | "az" | "elev" | "D">) => {
+/** Where a camera may stand: the stadium's answer is bowlSpot; a place without stands hands in its own (gameCam.ts groundSpot). */
+export type SpotOf = typeof bowlSpot;
+const camSpot = (c: Pick<BcCamera, "tx" | "tz" | "ax" | "az" | "elev" | "D">, spot: SpotOf = bowlSpot) => {
   const ce = Math.cos(c.elev);
-  return bowlSpot(c.tx + CX + c.ax * c.D * ce, c.tz + c.az * c.D * ce, c.D * Math.sin(c.elev));
+  return spot(c.tx + CX + c.ax * c.D * ce, c.tz + c.az * c.D * ce, c.D * Math.sin(c.elev));
 };
 /**
  * Where a turned camera stops drawing the stands' roofs, trusses and lamps (along its ground direction, the
@@ -727,7 +730,7 @@ export function overheadClipAlong(c: Pick<BcCamera, "ax" | "az">, ball: BcPoint,
   return (ball.x - CX) * c.ax + ball.y * c.az - 300 * Math.max(0, Math.min(1, share));
 }
 /** True when this camera stands over a stand (engineView.ts then draws the near stand's seats and clips only its roof). */
-export function overStand(c: Pick<BcCamera, "tx" | "tz" | "ax" | "az" | "elev" | "D">): boolean { return camSpot(c) === "stand"; }
+export function overStand(c: Pick<BcCamera, "tx" | "tz" | "ax" | "az" | "elev" | "D">, spot: SpotOf = bowlSpot): boolean { return camSpot(c, spot) === "stand"; }
 /**
  * INSIDE THE BOWL, SMOOTHLY. A turned or tilted camera outside the stadium first RISES (Harry, 13 Oct
  * 2026: "the zoom is too zoomed in": a higher camera at the same distance keeps the framing), by the
@@ -739,8 +742,8 @@ export function overStand(c: Pick<BcCamera, "tx" | "tz" | "ax" | "az" | "elev" |
  */
 /** The closest a camera kept inside the bowl may come, as a share of its framing's distance. */
 export const BOWL_MIN_D = 0.85;
-export function keepInBowl<T extends Pick<BcCamera, "tx" | "tz" | "ax" | "az" | "elev" | "D" | "fov"> & { minDepth?: number; elevDeg?: number }>(c: T, ball: BcPoint, share: number, W: number, H: number): T {
-  const fine = (x: Pick<BcCamera, "tx" | "tz" | "ax" | "az" | "elev" | "D">) => camSpot(x) !== "out";
+export function keepInBowl<T extends Pick<BcCamera, "tx" | "tz" | "ax" | "az" | "elev" | "D" | "fov"> & { minDepth?: number; elevDeg?: number }>(c: T, ball: BcPoint, share: number, W: number, H: number, spot: SpotOf = bowlSpot): T {
+  const fine = (x: Pick<BcCamera, "tx" | "tz" | "ax" | "az" | "elev" | "D">) => camSpot(x, spot) !== "out";
   if (share <= 0 || fine(c)) return c;
   const u = Math.min(1, share);
   const at = bcProject(c, W, H, ball);
@@ -875,7 +878,7 @@ function screenPoly(c: Pick<BcCamera, "tx" | "tz" | "ax" | "az" | "elev" | "D" |
   // a: share of the screen; (cx, cy): its middle in screen units (x right, y UP, each −1..1)
   return { a: Math.abs(a) / 2 / 4, cx: cx / (3 * a), cy: cy / (3 * a) };
 }
-function screenShare(c: Pick<BcCamera, "tx" | "tz" | "ax" | "az" | "elev" | "D" | "fov">, W: number, H: number, poly: BcPoint[]): number { return screenPoly(c, W, H, poly).a; }
+export function screenShare(c: Pick<BcCamera, "tx" | "tz" | "ax" | "az" | "elev" | "D" | "fov">, W: number, H: number, poly: BcPoint[]): number { return screenPoly(c, W, H, poly).a; }
 /** Share of the screen that is in play: the grass inside the lines (half a metre spare) plus the goal's mouth. */
 export function pitchOnScreen(c: Pick<BcCamera, "tx" | "tz" | "ax" | "az" | "elev" | "D" | "fov">, W: number, H: number): number {
   const g = 0.5;
@@ -911,10 +914,10 @@ function framingMiss(x: Pick<BcCamera, "tx" | "tz" | "ax" | "az" | "elev" | "D" 
 }
 type TurnCam = Pick<BcCamera, "tx" | "tz" | "ax" | "az" | "elev" | "D" | "fov"> & { minDepth?: number; elevDeg?: number };
 /** The turned camera `c` moved by a framing `fit`: further back, higher, the ball on its spot; kept inside the bowl. */
-export function turnedPose<T extends TurnCam>(c: T, ball: BcPoint, fit: TurnFit, W: number, H: number): T {
+export function turnedPose<T extends TurnCam>(c: T, ball: BcPoint, fit: TurnFit, W: number, H: number, spot: SpotOf = bowlSpot): T {
   const e0 = (c.elev * 180) / Math.PI;
   const placed = holdBall(withD(fit.rise > 0 ? withElev(c, e0 + fit.rise) : c, c.D * Math.exp(fit.lk)), ball, fit.nx, fit.fr, W, H);
-  return keepInBowl(placed, ball, 1, W, H);
+  return keepInBowl(placed, ball, 1, W, H, spot);
 }
 /** The neutral framing (nothing moved): the ball in the middle, drag room kept. */
 export function centredFit(W: number, H: number, S = SET_PIECE_CAM): TurnFit {
@@ -924,7 +927,7 @@ export function centredFit(W: number, H: number, S = SET_PIECE_CAM): TurnFit {
  * The framing for the turned/tilted camera `c` (orbitCamera, tiltCamera): a fixed run of small downhill
  * steps on the cost above from the ball-centred start, every step a smooth function of the turn.
  */
-export function solveTurnFit(c: TurnCam, ball: BcPoint, W: number, H: number, goal: boolean, F = FRAME_TURNED, S = SET_PIECE_CAM): TurnFit {
+export function solveTurnFit(c: TurnCam, ball: BcPoint, W: number, H: number, goal: boolean, F = FRAME_TURNED, S = SET_PIECE_CAM, spot: SpotOf = bowlSpot): TurnFit {
   const limit = 1 - dragRoomShare(W, H, S);
   const fr0 = Math.min(0.5, limit);
   const e0 = (c.elev * 180) / Math.PI;
@@ -934,16 +937,16 @@ export function solveTurnFit(c: TurnCam, ball: BcPoint, W: number, H: number, go
   const clampV = (v: number[]) => v.map((x, i) => Math.max(lo[i], Math.min(hi[i], x)));
   const fitOf = (v: number[]): TurnFit => ({ lk: v[0], rise: v[1], nx: v[2], fr: v[3] });
   // how far the stadium lifts the camera anyway (ball centred, nothing moved): only lift beyond that costs
-  const lift0 = ((turnedPose(c, ball, { lk: 0, rise: 0, nx: 0, fr: fr0 }, W, H).elev - c.elev) * 180) / Math.PI;
+  const lift0 = ((turnedPose(c, ball, { lk: 0, rise: 0, nx: 0, fr: fr0 }, W, H, spot).elev - c.elev) * 180) / Math.PI;
   const cost = (v: number[]) => {
-    const x = turnedPose(c, ball, fitOf(v), W, H);
+    const x = turnedPose(c, ball, fitOf(v), W, H, spot);
     const miss = framingMiss(x, W, H, goal, F);
     const sx = v[2], sy = ((v[3] - fr0) * 2 * H) / W; // the slide in half-widths, both ways
     const r = F.riseMax > 0 ? v[1] / F.riseMax : 0;
     // the screen's bottom edge out over a stand costs (its roof is then drawn over the picture: the turned
     // stills of 13 Oct 2026), and so does the stadium lifting the camera (towards a top-down look)
     const forced = ((x.elev - c.elev) * 180) / Math.PI - v[1];
-    const over = bottomOverStand(x, W, H);
+    const over = spot === bowlSpot ? bottomOverStand(x, W, H) : 0; // only a stand's roof can lie over the picture
     return F.cost.back * v[0] * v[0] + F.cost.slide * (sx * sx + sy * sy) + F.cost.rise * r * r + F.cost.miss * miss * miss + F.cost.missLin * miss
       + F.cost.stand * (over / 10) ** 2 + F.cost.lifted * (Math.max(0, forced - lift0) / 10) ** 2;
   };
@@ -980,9 +983,9 @@ export function easeFit(cur: TurnFit, want: TurnFit, dt: number, F = FRAME_TURNE
  * from `c` (0: untouched, the default camera) to the framed camera (1). `fit`: an already-worked-out (eased)
  * framing; without one it is solved here.
  */
-export function frameTurned<T extends TurnCam>(c: T, ball: BcPoint, share: number, W: number, H: number, goal: boolean, fit?: TurnFit | null): T {
+export function frameTurned<T extends TurnCam>(c: T, ball: BcPoint, share: number, W: number, H: number, goal: boolean, fit?: TurnFit | null, spot: SpotOf = bowlSpot): T {
   if (share <= 0) return c;
-  const full = turnedPose(c, ball, fit ?? solveTurnFit(c, ball, W, H, goal), W, H);
+  const full = turnedPose(c, ball, fit ?? solveTurnFit(c, ball, W, H, goal, undefined, undefined, spot), W, H, spot);
   const u = Math.min(1, share);
   if (u >= 1) return full;
   const e = c.elev + (full.elev - c.elev) * u;

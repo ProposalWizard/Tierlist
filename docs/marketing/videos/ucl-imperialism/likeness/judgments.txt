@@ -745,7 +745,7 @@ Viking 17 D bk short n L
 Viking 18 F lb short n L
 Viking 19 T bk short n L
 Viking 20 F lb short n L
-Sabah 2 T bk short n L
+Sabah 2 B bk curly-short g H
 Sabah 6 F db short n L
 Sabah 7 T bk short n L
 Sabah 8 D bk short n L
@@ -758,3 +758,33 @@ Sabah 14 T bk short n L
 Sabah 16 D bk short n L
 Sabah 19 B bk short n L
 Sabah 20 L bk short n L
+# three goalkeepers added 25 Dec 2026 (photos: Wikimedia and fotmob.com)
+Feyenoord 21 L br short n H
+Stuttgart 21 L db short b H
+Viking 21 F lb short n H
+# the men who came in for those who left, and six who had no look: added 25 Dec 2026 (photos: this season's UEFA portraits, else fotmob.com)
+Slavia_Praha 21 F lb short b H
+Slavia_Praha 22 F db short g H
+Slavia_Praha 23 L br short g H
+Slavia_Praha 24 L db short n H
+Slavia_Praha 25 F br short n H
+Slavia_Praha 26 K bk curly-short n H
+Viking 22 F bl short b H
+Viking 23 F br short s H
+Viking 24 L db short b H
+Viking 25 F lb long n M
+Viking 26 F br short s H
+LASK 21 T bk curly-short b H
+LASK 22 L lb quiff b H
+LASK 23 L br long s H
+Shakhtar 21 D bk twists-or-dreads g H
+Shakhtar 22 F br buzz n H
+Feyenoord 22 L bk curly-short g H
+Feyenoord 23 F db short b H
+Bodø_Glimt 21 F db quiff n H
+Galatasaray 21 L db short n H
+Sporting 21 D bk curly-short n H
+Sporting 22 B bk curly-short g H
+Sporting 23 D bk afro g H
+Fenerbahçe 21 B bk twists-or-dreads g H
+Fenerbahçe 22 O bk short b H

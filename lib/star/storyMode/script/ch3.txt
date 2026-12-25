@@ -1,0 +1,553 @@
+// Chapter 3. He is the best left foot in town and he teaches you to be him.
+// If you told him, he does it on purpose. If you didn't, he turns up anyway, because he knows.
+// Dates, so nobody trips: the Sunday was the last one in October. The trial was that Thursday. This is the Monday after.
+// Five weeks from the Sunday is the end of November. Cage2 is December.
+
+CHAPTER 3 | The cage | November
+NEXT: Saturday. You're on the bench. Who's Devlin?
+
+MATCH tape | training-ground | overcast | Kingsmoor City: training | 0-0 | #39
+* t1 | 1 | you | left | 0.75 | Left foot. The other one's got tape on.
+
+MATCH cage1 | cage | night | The cage: hit the numbers | 0-0 | #9
+* wall1 | 1 | you | left | 0.7 | Left foot. He's shouting a number.
+* wall2 | 2 | you | left | 0.6 | He's moved your right foot. Same again.
+* wall3 | 3 | you | left | 0.55 | He rolls it this time.
+
+MATCH hedge | training-ground | overcast | Kingsmoor City: after training | 0-0 | #39
+* h1 | 1 | you | left | 0.5 | Left foot. Len's already in the hedge.
+
+MATCH cage2 | cage | night | The cage: half each | 0-0 | #9
+* yours1 | 1 | you | left | 0.45 | Two goes each. Loser buys the chips. Left foot.
+* his1 | 2 | marv | right | 0.8 | MARV. His right foot. He hasn't really got one.
+* yours2 | 3 | you | left | 0.4 | Left foot. He's coming to close you down.
+* his2 | 4 | marv | right | 0.65 | MARV. His right. It's a bit better.
+
+SCENE banned | training-ground | overcast | Monday. Your first one.
+cast: vic@halfway, you@spot, ellis@group, garrity@group
+[cam prop boot]
+> There's tape on your right boot. A big X.
+VIC: That one's banned.
+YOU: You can't ban a foot.
+VIC: You use it, you buy lunch.
+GARRITY: For everyone?
+VIC: For you.
+GARRITY: Same thing.
+CHOICE banned
+- What if it's an emergency? -> emergency
+- Can I stand on it? -> stand
+- How long for? -> long
+= emergency
+VIC: Fall over.
+= stand
+VIC: You can stand on it.
+= long
+VIC: Till you stop asking.
+JOIN
+PLAY tape
+IF tape.t1
+GARRITY: Do that Saturday.
+VIC: He's not playing Saturday.
+ELSE
+GARRITY: Is it always like that?
+ENDIF
+[look ellis you]
+ELLIS: Which foot do you kick with at home?
+YOU: Both.
+ELLIS: No, but which one?
+[cam hands ellis]
+> He's got a little notebook. He writes something down.
+YOU: What's that?
+ELLIS: Shopping.
+
+SCENE cage1 | cage | night | The cage, behind the flats.
+cast: you@spot, marv@gate
+[cam wide]
+> One light works. The goal's painted on the fence.
+IF told
+MARV: You're late.
+YOU: You've never been on time for anything in your life.
+MARV: I'm on time for this. Where's my chips?
+[give you marv chips]
+ELSE
+[clip you strike-left]
+> Every night for a month. Left. Left. The fence rattles.
+[enter marv]
+MARV: You'll have the whole road up.
+YOU: What are you doing here?
+MARV: I can hear it from mine. Thud. Thud. Ow.
+[cam over you marv]
+MARV: Why your left?
+CHOICE cage 9
+- They want me to use both. -> both {lies+1}
+- Dunno. Bored. -> bored {lies+1}
+- (tense) Because they think I've got yours. -> tell {told=cage}
+- ... -> quiet {lies+1}
+= both
+MARV: Who does?
+YOU: The gaffer. He's banned my right.
+MARV (shocked): He's banned it?
+YOU: There's tape.
+= bored
+MARV: You're on four hundred quid a week and you're bored.
+YOU: Bit.
+MARV: Come and do a minibus.
+= tell
+GOTO reveal-cage
+= quiet
+[wait 1.2]
+> The light buzzes.
+MARV: All right. Don't tell me.
+JOIN
+MARV: Shift over, then.
+YOU: You don't have to.
+MARV: I'm not doing it for you. I've got to sleep.
+ENDIF
+
+SCENE reveal-cage | cage | night | -
+cast: marv@gate, you@spot
+when: told=cage
+MARV: Who thinks you've got my what?
+YOU: Your left. The scout. He went at half-time. It was you he saw.
+> The ball rolls off on its own. The cage is on a slope.
+[wait 1.4]
+MARV: Five weeks, that took you.
+YOU: You knew?
+MARV: He pulled up, Rook. I was at the bus stop in my sliders. He goes, d'you want a lift, son? I said nah, you're all right.
+MARV: He goes, some player, you. I've got your number off your gaffer. I'll ring you tomorrow.
+[wait 1.2]
+MARV: I had you down for three weeks.
+CHOICE cageknew
+- You had a bet on it? -> bet
+- You've just been waiting? -> waiting
+- D'you want to hit me? -> hit
+= bet
+MARV: Tenner.
+YOU: Who with?
+MARV: Me.
+YOU: So who's won?
+MARV: Nobody's won, have they.
+= waiting
+MARV: I've been busy. I ironed a shirt.
+= hit
+MARV: Yeah.
+[wait 1.4]
+MARV: Nah. It'd be my right.
+JOIN
+> He goes and gets the ball.
+YOU: I'll tell them. I'll go in tomorrow and...
+MARV: And then what? They ring me up, I put a tie on, and some bloke looks at his shoes?
+MARV: I've done that. I was fourteen. I'm not doing it again.
+[look marv you]
+MARV: D'you want it?
+YOU: What?
+MARV: City. D'you want it or not?
+[wait 1.8]
+YOU: Yeah.
+[wait 1.2]
+MARV: Shift over, then.
+SET trust+1
+
+SCENE lesson | cage | night | -
+cast: marv@spot, you@spot2
+MARV: Stand there. No. There. Stop looking at it. It knows you're there.
+MARV: What d'you do with your left? Normally?
+CHOICE normally
+- Hold my phone. -> phone
+- Stand on it. -> stand
+- Clutch. -> clutch
+= phone
+MARV: Right. So it's bored.
+= stand
+MARV: Not very well. I've seen you.
+= clutch
+MARV: You haven't got a car.
+JOIN
+[cam prop boot]
+MARV: Your left's all right. Look where your right is.
+YOU: It's not doing anything.
+MARV: That's what's wrong with it. Point it where you want the ball to go, then forget about it.
+YOU: Who told you that?
+MARV: Nobody. I've only got the one good one, I had to look after it.
+MARV: And you lean back. What are you looking for, planes?
+PLAY cage1
+IF cage1.goals>=2
+MARV (grin): There he is.
+YOU: That was all right.
+MARV: That was all right. Don't tell anyone.
+ELSE
+MARV: You've upset that pigeon.
+YOU: I never hit it.
+MARV: No. It's just seen you.
+ENDIF
+IF !told
+[cam two you marv]
+MARV: You'd say, wouldn't you? If something was up.
+CHOICE say 9
+- Yeah. -> yeah {lies+1}
+- Nothing's up. -> nothing {lies+1}
+- ... -> quiet
+= yeah
+MARV: Yeah.
+= nothing
+MARV: No. I know. I'm just saying.
+= quiet
+[wait 1.4]
+MARV: It's gone ten, anyway.
+JOIN
+[give you marv ball]
+> He picks the ball up. It's his ball. The light goes off on its own.
+ELSE
+MARV: Same time tomorrow.
+YOU: You've got work at seven.
+MARV: So have you. I'm the one getting chips.
+ENDIF
+
+SCENE cass | busstop | overcast | Outside the Kingsmoor Post.
+cast: cass@door, you@pavement
+CASS: Have you got a minute? You have. I've seen your bus go.
+[hold cass phone]
+[cam prop phone]
+> It's two videos, side by side. Same pitch, same rain, same number nine.
+CASS: First half. Second half. That's my thumb.
+CASS: I was going to do it as a nice thing. Page fourteen. Local lad signs for City.
+CASS: And then I thought, hang on. That's our Marv's big head.
+IF told
+YOU: He knows.
+CASS: He knows what?
+YOU: All of it. It's fine. We've sorted it, honestly, you can ask him.
+CASS: You've sorted it.
+YOU: Yeah.
+CASS: He told me he'd got a cold. He goes out at nine every night with a ball. With a cold.
+[wait 1.4]
+CASS: He's teaching you.
+YOU: Yeah.
+CASS: He's only teaching you.
+CASS: You get him a go. A proper one. He gets a go, this goes in the canal.
+CASS: You've got till Stanmere. The derby. February.
+CHOICE cass 10
+- I'll ask them. -> ask {promised}
+- He doesn't want one. -> doesnt
+- Let me play Stanmere first. -> after {promised}
+- ... -> quiet {promised}
+= ask
+CASS: When?
+YOU: When it's right.
+CASS: It was right in October.
+= doesnt
+CASS: Did he say that?
+YOU: Yeah.
+CASS: Out loud?
+= after
+CASS: That's what I just said, Jamie.
+YOU: I've only just got there, Cass.
+CASS: I know. I've got you getting there on video.
+= quiet
+CASS: I'll take that as a yes.
+JOIN
+ELSE
+CASS: Does he know?
+CHOICE cassno 10
+- No. -> no
+- Yeah. -> yeah {liedCass}
+- Know what? -> what
+- ... -> quiet
+= no
+CASS: Were you going to tell him?
+YOU: Yeah.
+CASS: When?
+> A bus goes past with your club's badge on the back.
+= yeah
+CASS: Does he? What did he say?
+YOU: He was all right about it.
+[wait 1.4]
+CASS: He told me he'd got a cold.
+= what
+CASS: I do this for a living, Jamie. It's mostly people wanting a bigger kitchen, but I do it for a living.
+= quiet
+CASS: That's a no, then.
+JOIN
+CASS: You've got till Stanmere. The derby. February. Then it goes in, and it won't be page fourteen.
+YOU: If that goes in, I'm finished.
+CASS: He's at a car wash, Jamie.
+ENDIF
+[exit cass]
+[wait 1.2]
+[enter cass]
+CASS: That's my bus.
+[exit cass]
+
+SCENE stool | kitchen | indoor-warm | Sunday. Mum's doing the haircuts.
+cast: mum@stool-back, marv@stool, you@table, dad@chair
+[pose marv sit]
+MUM: Keep still.
+MARV: I am still.
+MUM: Your ears aren't.
+CHOICE hair
+- Take it all off. -> off
+- Leave him a fringe. -> fringe
+- Do the bowl. -> bowl
+= off
+MARV: I'll catch cold.
+MUM: You've had a cold since October, your Cass says.
+MARV: It's gone now.
+= fringe
+MUM: He suited a fringe.
+MARV: I was seven.
+= bowl
+MARV: We don't talk about the bowl.
+MUM: It was a good bowl.
+JOIN
+MUM: D'you remember the boots?
+YOU: Don't do the boots.
+MUM: One pair. Off the market. I could only run to the one, and your mum was on nights.
+MARV: They were a four.
+MUM: And the pair of you a two. Half each, every Sunday. And whoever was second half would be stood there with his socks on, going is it now, is it now.
+MARV: That was him.
+YOU: That was you.
+MUM: It was both of you.
+[cam dad]
+> Dad turns over a page of the paper. He turns it back.
+MUM: And look at him. City. Keith's cleared him a bit of wall in the pub.
+MUM: You want to have a go, Marv.
+[cam close marv]
+[wait 1.2]
+MARV: I had my go, Dee.
+MUM: You were fourteen.
+MARV: I told them no.
+MUM: That's not what your Cass said.
+[sound scissors]
+CHOICE cassaid
+- What did Cass say? -> what
+- Leave him, Mum. -> leave
+- ... -> quiet
+= what
+MUM: She said he had a tie on.
+MARV: Dee. Just cut it.
+= leave
+MUM: I'm only saying.
+= quiet
+> Nobody says anything. She goes round his ears.
+JOIN
+MUM: Keep still.
+IF told
+> Marv kicks you under the table. Left foot.
+ELSE
+> Marv's looking at your dad. Your dad's looking at the paper.
+ENDIF
+MARV: You're quiet, Tone.
+DAD: I'm reading.
+MARV: What's it say?
+[wait 1.2]
+DAD: Roadworks.
+YOU: Is he done?
+MUM: I've done one side.
+[exit marv]
+MUM: Shoes! Not on that floor.
+[cam prop bag]
+> Marv's gone up to use the toilet. His boot bag's by the back door. It's open.
+CHOICE letter
+- Have a look. | - -> look {letter}
+- Leave it. | - -> leave
+= look
+> Mum's gone for the dustpan. Dad's behind the paper.
+> The boots are mostly tape. Under them there's an envelope with City's badge on. It's gone soft at the corners.
+> Dear Marvin. Thank you for coming. On this occasion.
+[wait 1.4]
+> There's writing on the back. It's a list. It's in felt tip.
+> Right foot. Heading. Be on time. Be taller.
+[wait 2]
+[sound flush]
+[enter marv]
+MARV: What are you doing?
+YOU: Your boots have had it.
+MARV: They're vintage.
+= leave
+> You push it shut with your foot.
+[enter marv]
+MARV: What?
+YOU: Nothing. Your boots stink.
+JOIN
+
+SCENE flask | training-ground | overcast | Friday. Everyone's gone in.
+cast: len@fence, you@spot
+[hold len flask]
+> You've stayed out. It's only you and Len.
+PLAY hedge
+IF hedge.h1
+LEN: That one stayed in.
+ELSE
+LEN: I've found two of these in there that aren't ours.
+ENDIF
+LEN: D'you want a tea?
+> There's one cup. He gives you that and has the lid. He's got his car keys in his other hand.
+LEN: That Sunday. There was a lad at the bus stop. No shoes on.
+YOU: Sliders.
+LEN: Is that what they were?
+[wait 1.4]
+LEN: D'you know him?
+CHOICE flask 12
+- (tense) That's Marv. | That's Marv. He's at the car wash. -> marv {namedLen, trust+2}
+- He doesn't want another go. -> dont {hidMarv, lies+1}
+- No. -> no {hidMarv, lies+1}
+- ... -> quiet {hidMarv, lies+1}
+= marv
+LEN: Which car wash?
+YOU: Baz's. It's five pounds for the outside.
+> Monday. Len's car's by the gate. You can see your face in it.
+YOU: Did you go?
+[wait 1.4]
+LEN: I had the wheels done.
+= dont
+LEN: Doesn't he.
+YOU: No.
+[wait 1.4]
+> He puts his car keys back in his coat.
+LEN: Well. That's that, then.
+= no
+LEN: No?
+YOU: There's loads of people at that bus stop.
+[wait 1.4]
+LEN: Is there.
+> He puts his car keys back in his coat.
+= quiet
+LEN: No. All right.
+> He puts his car keys back in his coat.
+JOIN
+
+SCENE cage2 | cage | night | December. It's minus two.
+cast: you@spot, marv@spot2
+YOU: Again.
+MARV: I can't feel my face.
+IF picked.office1=better and told
+YOU: I told him Christmas.
+ENDIF
+MARV: Do my right, then.
+YOU: What for?
+MARV: Something to do.
+IF letter
+> Right foot. It was the first one on the list.
+ENDIF
+CHOICE teach
+- Half each? -> half {trust+1}
+- What's in it for me? -> me
+- You haven't got a right. -> none
+= half
+MARV (grin): Half each.
+= me
+MARV: Chips.
+YOU: I buy the chips.
+MARV: And I'll let you.
+= none
+MARV: I've got one. It came with the other one.
+JOIN
+YOU: Go on, then. Point your left where you want it.
+MARV: That's what I say.
+YOU: Then forget about it.
+MARV: I look like I'm putting a duvet cover on.
+PLAY cage2
+IF cage2.his2
+> It goes in off the painted post. He looks at his foot.
+MARV: Did you see that?
+YOU: I saw one.
+ELSE
+> Somewhere over there a dog goes mad.
+MARV: That's nearly the right town.
+ENDIF
+MARV: You're buying.
+IF cage2.yours1 and cage2.yours2
+YOU: I got two.
+MARV: You're on four hundred quid a week.
+ELSE
+YOU: I know.
+ENDIF
+[pose marv sit]
+[pose you sit]
+> You sit against the fence. You can see your breath.
+MARV: What's it like?
+YOU: What?
+MARV: There. The grass.
+CHOICE grass
+- It's flat. -> flat
+- It's just grass. -> just
+- You'd love it. -> love {trust+1}
+= flat
+MARV: Flat.
+[wait 1.4]
+> He has a think about that.
+= just
+MARV: It's not, though, is it.
+= love
+[wait 1.4]
+MARV: Yeah, well.
+JOIN
+MARV: Do they wash your kit?
+YOU: Yeah.
+MARV: Every day?
+YOU: You just leave it on the floor.
+MARV (shocked): Get out.
+
+SCENE sheet | dressing-room | indoor-cool | Friday.
+cast: garrity@bench, ellis@peg, you@door
+[cam prop teamsheet]
+> There's a sheet of paper stuck on the door. Nine, Crane. On the bench, thirty-nine, Rook.
+GARRITY: Don't look at it too long. It falls off.
+[sound paper]
+> It falls off.
+CHOICE sheet
+- That's me. -> me
+- Is that a mistake? -> mistake
+- What do I do? -> what
+= me
+GARRITY: That's you. Have you got a suit?
+YOU: No.
+GARRITY: Borrow one. Not off me. I've put weight on since the wedding.
+= mistake
+GARRITY: Probably. Get here for one.
+= what
+GARRITY: Bring a coat. It's a cold bench.
+JOIN
+ELLIS: Congratulations.
+YOU: You're starting.
+ELLIS: Yes. I mean the bench.
+[exit garrity]
+[exit ellis]
+[cam wide]
+> They've gone. There's something on your peg. A piece of paper, folded in half, very neat.
+[cam prop note]
+IF sunday.winner
+> It's off the pub's page. Nineteen people follow it. The Feathers 4, The Red Lion 3. Devlin 3, Rook.
+ELSE
+> It's off the pub's page. Nineteen people follow it. The Feathers 3, The Red Lion 3. Devlin 3.
+ENDIF
+[wait 1.4]
+> Underneath, in pencil: Who's Devlin?
+[black]
+
+RECAP cage | "Why your left?"
+- both | You said they want you to use both.
+- bored | You said you were bored.
+- tell | You told him. He'd known for five weeks.
+- quiet | You said nothing.
+RECAP say | "You'd say, wouldn't you?"
+- yeah | You said yeah.
+- nothing | You said nothing was up.
+- quiet | You didn't say anything.
+RECAP flask | "D'you know him?"
+- marv | You told Len who he was. Len had his wheels done.
+- dont | You told Len he didn't want another go.
+- no | You told Len you didn't know him.
+- quiet | You said nothing. Len put his keys away.
+RECAP letter | The boot bag
+- look | You read the letter. Be taller.
+- leave | You left it.
+RECAP cass | Outside the paper
+- ask | You told Cass you'd ask them to look at him.
+- doesnt | You told Cass he doesn't want one.
+- after | You told Cass to let you play Stanmere first.
+- quiet | You said nothing. She took it as a yes.
+RECAP cassno | Outside the paper
+- no | You told Cass he doesn't know.
+- yeah | You told Cass he knows. He told her he had a cold.
+- what | You asked Cass what she meant.
+- quiet | You said nothing. She took it as a no.

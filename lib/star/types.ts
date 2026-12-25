@@ -204,6 +204,8 @@ export interface Contract {
   loyaltyBonus?: number;
   /** The price at which the club cannot say no. Cuts both ways. */
   releaseClause?: number;
+  /** The season you last signed a new deal here: your club talks money once a season (lib/star/renewal.ts). */
+  signedSeason?: number;
 }
 
 export interface SeasonStats {
@@ -1125,7 +1127,7 @@ export interface CareerState {
    *  slot (testCareerFlag.ts TEST_SLOT); absent on every real career. */
   testCareer?: boolean;
   /** Set-piece duties the manager has already told you about, once each (v0.23, P78). */
-  setPieceTold?: ("penalties" | "freeKicks")[];
+  setPieceTold?: ("penalties" | "freeKicks" | "corners")[];
   /** How many matches you had played when the manager last gave a set-piece chat, so the next one waits for a later match (P86). */
   setPieceTalkAt?: number;
   /**

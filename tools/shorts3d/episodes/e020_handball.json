@@ -1,0 +1,177 @@
+{
+ "code": "020",
+ "slug": "handball",
+ "title": "The Save That Wasn't Allowed",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "WORTH THE",
+  "RED CARD"
+ ],
+ "caption": "would you have done it though #football #worldcup #suarez",
+ "lines": [
+  [
+   "l1",
+   "He stopped the winning goal with his hands. And it worked."
+  ],
+  [
+   "l2",
+   "It was the last minute of a World Cup quarter-final."
+  ],
+  [
+   "l3",
+   "The ball was going in. So he hit it away, like a goalkeeper."
+  ],
+  [
+   "l4",
+   "Red card. Penalty."
+  ],
+  [
+   "l5",
+   "He walked off crying."
+  ],
+  [
+   "l6",
+   "One kick, and the other team was in the semi-final."
+  ],
+  [
+   "l7",
+   "He stopped in the tunnel to watch."
+  ],
+  [
+   "l8",
+   "It hit the bar. And his team won the shoot-out."
+  ]
+ ],
+ "sounds": [
+  {
+   "f": "10-good-spell",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -28,
+   "from": 0.5,
+   "in": 0.3,
+   "out": 0.6,
+   "duck": 4
+  },
+  {
+   "f": "crowd_night",
+   "at": 0,
+   "to": "likegk",
+   "loop": true,
+   "lufs": -32,
+   "duck": 4,
+   "in": 0.1,
+   "out": 0.3
+  },
+  {
+   "f": "crowd_night",
+   "at": "red",
+   "to": "mad",
+   "loop": true,
+   "lufs": -33,
+   "duck": 4,
+   "from": 3,
+   "in": 0.2,
+   "out": 0.3
+  },
+  {
+   "f": "keeper-save",
+   "at": "hands",
+   "off": 0.36,
+   "lufs": -19,
+   "duck": 1
+  },
+  {
+   "f": "gasp_crowd",
+   "at": "hands",
+   "off": 0.5,
+   "lufs": -26,
+   "duck": 3
+  },
+  {
+   "f": "kick_ball",
+   "at": "header",
+   "off": 0.6,
+   "lufs": -22,
+   "duck": 1
+  },
+  {
+   "f": "crowd_roar",
+   "at": "goingin",
+   "off": 0.1,
+   "lufs": -27,
+   "duck": 5,
+   "to": "hit",
+   "out": 0.2
+  },
+  {
+   "f": "keeper-save",
+   "at": "hit",
+   "off": 0.42,
+   "lufs": -19,
+   "duck": 1
+  },
+  {
+   "f": "whistle-full",
+   "at": "red",
+   "off": 0.0,
+   "lufs": -24,
+   "duck": 2,
+   "to": "spot",
+   "out": 0.15
+  },
+  {
+   "f": "steps_grass",
+   "at": "cry",
+   "off": 0,
+   "lufs": -25,
+   "duck": 2,
+   "to": "taker",
+   "out": 0.1
+  },
+  {
+   "f": "kick_ball",
+   "at": "kick",
+   "off": 0.19,
+   "lufs": -16,
+   "duck": 0
+  },
+  {
+   "f": "post_clang",
+   "at": "bar",
+   "off": 0.1,
+   "peak": -7,
+   "duck": 0
+  },
+  {
+   "f": "crowd-groan",
+   "at": "bar",
+   "off": 0.2,
+   "lufs": -25,
+   "duck": 4,
+   "to": "mad",
+   "out": 0.2
+  },
+  {
+   "f": "crowd_roar",
+   "at": "pile",
+   "off": 0,
+   "lufs": -22,
+   "duck": 6,
+   "to": "end",
+   "in": 0.1,
+   "out": 0.5
+  }
+ ],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ],
+ "v": 2
+}

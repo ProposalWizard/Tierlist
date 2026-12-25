@@ -1,0 +1,120 @@
+{
+ "code": "040",
+ "slug": "trafficlight",
+ "title": "Who Invented The Red Card",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "RED MEANS",
+  "YOU'RE OFF"
+ ],
+ "caption": "sat at the lights thinking about football like the rest of us #football #referee #worldcup",
+ "lines": [
+  [
+   "l1",
+   "This man invented the red card at a traffic light."
+  ],
+  [
+   "l2",
+   "A player had just been sent off at the World Cup. But he wouldn't go."
+  ],
+  [
+   "l3",
+   "The referee spoke German. And the player spoke Spanish."
+  ],
+  [
+   "l4",
+   "So they just shouted at each other."
+  ],
+  [
+   "l5",
+   "On the way home, he stopped at a traffic light."
+  ],
+  [
+   "l6",
+   "Yellow. Take it easy."
+  ],
+  [
+   "l7",
+   "Red. Stop. You're off."
+  ],
+  [
+   "l8",
+   "And at the next World Cup, every referee had two cards in his pocket."
+  ]
+ ],
+ "sounds": [
+ {
+  "f": "02-working-it-out",
+  "at": 0,
+  "to": "end",
+  "loop": true,
+  "lufs": -28,
+  "from": 0.5,
+  "in": 0.3,
+  "out": 0.6,
+  "duck": 4
+ },
+ {
+  "f": "street_day",
+  "at": 0,
+  "to": "sent",
+  "loop": true,
+  "lufs": -34,
+  "duck": 4,
+  "in": 0.1,
+  "out": 0.2
+ },
+ {
+  "f": "whistle-full",
+  "at": "sent",
+  "off": 0.1,
+  "lufs": -27,
+  "duck": 3
+ },
+ {
+  "f": "crowd_hum",
+  "at": "sent",
+  "to": "home",
+  "loop": true,
+  "lufs": -31,
+  "duck": 4,
+  "in": 0.1,
+  "out": 0.2
+ },
+ {
+  "f": "gasp_crowd",
+  "at": "wide",
+  "off": 0.4,
+  "lufs": -27,
+  "duck": 3
+ },
+ {
+  "f": "street_day",
+  "at": "home",
+  "to": "next",
+  "loop": true,
+  "lufs": -32,
+  "duck": 4,
+  "in": 0.1,
+  "out": 0.2
+ },
+ {
+  "f": "crowd-cheer-stadium",
+  "at": "next",
+  "to": "end",
+  "lufs": -29,
+  "duck": 5,
+  "in": 0.1,
+  "out": 0.5
+ }
+],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

@@ -1,0 +1,129 @@
+{
+ "code": "051",
+ "slug": "fence",
+ "title": "Over The Fence",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "OVER THE",
+  "FENCE"
+ ],
+ "caption": "everyone had a neighbour like this #football #childhood #animation",
+ "lines": [
+  [
+   "l1",
+   "In this town, if the ball goes over the fence, nobody goes to get it."
+  ],
+  [
+   "l2",
+   "Because of the old man."
+  ],
+  [
+   "l3",
+   "He never talks. And he never gives them back."
+  ],
+  [
+   "l4",
+   "My ball went over when I was six. My dad's went over, too."
+  ],
+  [
+   "l5",
+   "Then one winter, his light didn't come on."
+  ],
+  [
+   "l6",
+   "So I climbed over the fence."
+  ],
+  [
+   "l7",
+   "And there they were. Every ball, since nineteen sixty-two."
+  ],
+  [
+   "l8",
+   "All pumped up. All with a name on."
+  ],
+  [
+   "l9",
+   "He'd been waiting for somebody to knock."
+  ]
+ ],
+ "sounds": [
+  {
+   "f": "02-working-it-out",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -28,
+   "duck": 4,
+   "in": 0.2,
+   "out": 0.6
+  },
+  {
+   "f": "street_day",
+   "at": 0,
+   "to": "freeze",
+   "loop": true,
+   "lufs": -32,
+   "duck": 3,
+   "out": 0.4
+  },
+  {
+   "f": "kick_ball",
+   "at": "over",
+   "off": 0.38,
+   "lufs": -16,
+   "duck": 0
+  },
+  {
+   "f": "steps_grass",
+   "at": "keeps",
+   "to": "keeps",
+   "lufs": -26,
+   "duck": 3,
+   "out": 0.2
+  },
+  {
+   "f": "kick_ball",
+   "at": "six",
+   "off": 0,
+   "lufs": -20,
+   "duck": 0
+  },
+  {
+   "f": "kick_ball",
+   "at": "dad",
+   "off": 0,
+   "lufs": -20,
+   "duck": 0
+  },
+  {
+   "f": "field_still",
+   "at": "winter",
+   "to": "climb",
+   "loop": true,
+   "lufs": -33,
+   "duck": 3,
+   "in": 0.2,
+   "out": 0.4
+  },
+  {
+   "f": "steps_grass",
+   "at": "there",
+   "to": "there",
+   "toend": 0,
+   "toff": 0.6,
+   "lufs": -25,
+   "duck": 2,
+   "out": 0.15
+  }
+ ],
+ "spell": {},
+ "world": "block",
+ "voice": "JBFqnCBsd6RMkjVDRZzb",
+ "size": [
+  648,
+  1152
+ ]
+}

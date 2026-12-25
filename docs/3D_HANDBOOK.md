@@ -28,7 +28,7 @@ rows left are in `lib/star/lookRows.ts` (`LOOK_ROWS`).
 | Dribble run in 3D (NOT in the match) | `components/star/Dribble3D.tsx` (no screen opens it; a dribble in a match is the 2D one, 12 Oct 2026) | `lib/star/play3d/dribbleRun.ts` on the play3d World, drawn by `lib/star/style3d/gameplay.ts` | none | none (the row is gone) |
 | 3D drills (Two Touch, Free Roam, Wembley, Pace Sprint; Headers & Volleys is built but hidden from the list, `status: "hidden"`) | `components/star/Play3D.tsx`, opened from `components/star/Training3D.tsx` | `lib/star/play3d/scene.ts` (picture) and `lib/star/play3d/world.ts` (rules, own physics). Drill list: `lib/star/play3d/drills.ts` | `/star-training3d-dev`; Free Roam also at `/star-3d-bench-dev/scene?scene=play3d` | 3D look: H / Old (`lib/star/look3dStyle.ts`) |
 | Crossbar Challenge | `components/star/Training3D.tsx` | `lib/star/training3d/scene.ts` (your shot is the 2D engine; the 3D pitch draws it) | `/star-training3d-dev` | none |
-| Real-goal recreations (matchday highlights, 2 Dec 2026) | `components/star/GoalRecreate3D.tsx` (test page only, not in the career) | a goal from `scripts/matchday/goals.mjs` → `lib/star/goalRecreate/plan.ts` (every man, act and the ball as functions of t) drawn by `lib/star/play3d/scene.ts` + look H (`play3dH`); the World is never simulated | `/star-goal-recreate-dev?goal=0&take=main|replay` (`&play=1`, `&at=S`, `&g=<base64 goals.json>`); film: `scripts/matchday/highlights.sh <espnEventId>` | none |
+| Real-goal recreations (matchday highlights, 2 Dec 2026) | `components/star/GoalRecreate3Dv2.tsx` (test page only, not in the career) | a goal from `scripts/matchday/goals.mjs` → `lib/star/goalRecreate/plan.ts` (every man, act and the ball as functions of t) drawn by `lib/star/play3d/scene.ts` + look H (`play3dH`); the World is never simulated | `/star-goal-recreate2-dev?goal=0&take=main|replay` (`&play=1`, `&at=S`, `&g=<base64 goals.json>`); film: `scripts/matchday/highlights2.sh <espnEventId>` | none |
 | Garden (in a career: the phone's Garden app; Home has no Garden button) | `components/star/Garden3D.tsx` (no 3D: the drawn garden, with plain buttons to the same places) | `lib/star/garden3d/scene.ts` (old: `lib/star/garden3d/sceneOld.ts`, frozen) | `/star-garden3d-dev` | 3D garden: New / Old (`lib/star/garden3d/look.ts`) |
 | Garden levels (levels 2-5: west gate, stable and paddock, riding field with a jump course, race track, fast-travel signposts; ride your horse) | `components/star/Garden3D.tsx` (inside the garden) | `lib/star/garden3d/levelZones.ts` (plan `levelLayout.ts`, horse and rider `rideHorse.ts`, riding maths `riding.ts`; XP `lib/star/gardenLevels.ts`) | `/star-garden-levels-dev` (`?level=1..5`) | none: one device setting, off (`lib/star/garden3d/levelsFlag.ts`); riding's training effect `riding.ts` RIDE_CAREER_EFFECT, off |
 | Your house (rooms you walk through: wardrobe and mirror, trophy cabinet, cars out of the window) | `components/star/Home3D.tsx` | `lib/star/home3d/scene.ts` (one room at a time: `roomBuild.ts`; which rooms and their doors `rooms.ts`; room presets `homes.ts`, outfits `outfits.ts`, the body `wear.ts`, trophies `trophies.ts`, textures `textures.ts`) | `/star-home3d-dev` (`?tier=starter\|flat\|penthouse\|house\|villa\|estate`, `?house=new\|old`, `?look=h\|old`, `?trophies=0`) | none (a new place; its two ways in in a career are one switch, `lib/star/home3d/flag.ts`) |
@@ -199,8 +199,8 @@ exactly today's bodies. You never pick a file yourself:
   `node scripts/bench3d/face-film.mjs OUTDIR`. Tests: `tests/star/peoplePresets.mts`. Not done: mouth shapes from sound.
 - A new head: concept picture → Higgsfield image-to-3D (Tripo H3.1, face limit
   15000) → `tools/modeltest/fit.py` → `scripts/people3d/build_toon_bodies.py <dir>
-  tag:dir/fit.glb[:suit]` (it also weights the fingers: `weight_fingers`) →
-  a POLICY line + `node scripts/perf3d/shrink-models.mjs` → `TOON_FILES` and
+  tag:dir/fit.glb[:suit]` → `node scripts/people3d/toon-hands.mjs star/people3d/toon-<tag>.glb` (the one made hand,
+  with a thumb that works; add the body to its `BODIES` table) → a POLICY line + `node scripts/perf3d/shrink-models.mjs` → `TOON_FILES` and
   `TOON_HEADS` in `bodies.ts` → `node scripts/assets3d-manifest.mjs`.
   Inputs live in `tools/modeltest/` (one folder per tag).
 
@@ -224,7 +224,7 @@ Every 3D place shows the ONE loading screen while it builds: `<LoadingCurtain se
 - Look H ("Console Realism") is one call: `lib/star/style3d/real/look.ts`. Parts: sky and light `real/tod.ts` (day / golden / night), pitch `real/pitch.ts`, stadium `real/arena.ts`, ball `real/ball.ts`, the broadcast pass `real/post.ts`, files `real/assets.ts` (`public/star/h3d`).
 - **Broadcast-matte (17 Dec 2026, Harry: "the pitch is flat and shiny … the players a bit too shiny").** The grass keeps a fifth of its mirror light (`pitch.ts` `PITCH_SPEC`), is rough everywhere, and grows a finer blade layer near the camera; worn goalmouths go yellow then to soil. People: one roughness and sky reflection for every man (`tod.ts` `PERSON_ROUGH` 0.86, `PERSON_ENV` 0.55, set in `dressPeople`), kit cloth 0.8 / shorts 0.74 / boots 0.38. The rim light is about half, bloom only on the lamps (higher thresholds). Night: the sky at 0.06 (its photo's town glow read as dusk), the crowd at 0.42. Stills: `.recordings/look-pitch/` (git-ignored).
 - Scenes that build their own world (garden, shop) get look H from `lib/star/style3d/real/enhance.ts`. Drills get it from `lib/star/style3d/real/play3dH.ts`.
-- **Vivid look (17 Dec 2026, Harry: "colours are dull").** A named look, off by default: `vivid` on `createRealLook` (`real/look.ts`: more colour, firmer contrast, darks held down, little bloom or vignette) and the crowd in club colours (`real/arena.ts` `setVivid`). The UCL video uses it. In the game only on a test page: `?look=vivid` on any `/star-*-dev` page that uses `play3dH` (e.g. `/star-goal-recreate-dev?look=vivid`); never on `/star-dev` (`play3dH.ts` `vividFromUrl`). Turning it on in the game is Harry's call.
+- **Vivid look (17 Dec 2026, Harry: "colours are dull").** A named look, off by default: `vivid` on `createRealLook` (`real/look.ts`: more colour, firmer contrast, darks held down, little bloom or vignette) and the crowd in club colours (`real/arena.ts` `setVivid`). The UCL video uses it. In the game only on a test page: `?look=vivid` on any `/star-*-dev` page that uses `play3dH` (e.g. `/star-goal-recreate2-dev?look=vivid`); never on `/star-dev` (`play3dH.ts` `vividFromUrl`). Turning it on in the game is Harry's call.
 - The dials: `lib/star/look/params.ts`. The tuned values: `lib/star/look/tuned.ts` (written by `scripts/look-tuner`, not by hand; read its README).
 - Baked light (shade, sun, bounce, worked out once in Blender): `lib/star/look/bakedLight.ts`, made by `tools/bake3d` (read its README), files in `public/star/bake`.
 - The colour grade is a 3D LUT: `tools/look/build_lut.py`, `tools/look/derive_lut.py`, files in `public/star/look`.
@@ -1483,3 +1483,19 @@ those). play3d takes `Play3DPerson.likeness`; any scene can put modelled hair on
 (`toon/yourHair.ts wearHairOn`). Dark skin's own shine now also under the match's Home light (`toon/shader.ts`).
 Hair is as matte as the body (`real/tod.ts PERSON_ROUGH`, `PERSON_ENV`). Audit: `docs/3d-audit-story-to-match.md`.
 Stills: `tools/people-port/`. Test: `tests/star/likeness.mts`.
+
+### People's hands: one made hand on every body (25 Dec 2026)
+
+Harry: "hands not picking things up or signing". The hands came out of the picture-to-3D maker: thumbs had no
+weight at all (0.000 on 16 bodies), and 12 of 34 hands had fingers grown together. Now `scripts/people3d/toon-hands.mjs`
+cuts each hand off at the wrist and joins ONE clean hand (434 triangles) with 15 working finger joints: men, women, kids
+and suits differ only in width and thickness. **Run it on a new body before `shrink-models.mjs`** (a body that has the
+hand is skipped), then `npx tsx scripts/fit3d/measure-bodies.mts` for the watch and phone fits.
+- `lib/star/people/grip.ts` closes a hand on a real thing: each finger folds until it touches (a bar of radius r, a flat
+  box), once per hand size and thing, then remembered. Held things lie 9 degrees aslant, as the knuckles do.
+- **A new prop somebody holds**: one line in `PROP_GRIPS` (grip.ts), or `hold` on the prop itself (`props3d.ts PropObj`):
+  its size where the hand goes (`r`), flat things `wide` and `long`, `edge` for paper and clipboards, `way: "fingers"` for
+  a phone, `side` for a mug's handle. The cut-scene director then closes the fingers as the thing settles in the hand.
+  Never type finger bends for it. No line = a handle 2.5 cm across.
+- `lib/star/cutscene/hands.ts` holds the named hands (fist, mic, pen, cup, phone, thumbs-up); its thumbs are real now.
+- Kept: hand size (0.88), the glove and tape paint, every body's file (4.3 MB in all before, 4.0 MB now).

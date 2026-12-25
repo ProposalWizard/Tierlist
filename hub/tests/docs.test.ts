@@ -1,0 +1,82 @@
+/** Scripts and pages: nothing written is lost, whoever wrote it and whatever they wrote over. */
+import { describe, expect, it } from "vitest";
+import { refLine, refsIn, saidWords, saySeconds } from "../shared/page";
+import { claude, harry, mikey, viewer, world, type World } from "./world";
+
+const MIN = 60_000;
+const script = (w: World) => { const v = w.as(harry, "video.create", { title: "Real Madrid 2018" }); return { v, d: w.as(harry, "doc.save", { videoId: v.id, body: "one", rev: 0 }) }; };
+const kept = (w: World, id: string) => w.as(harry, "doc.history", { id }).map((r) => w.as(harry, "doc.version", { id, revId: r.id }).body);
+
+describe("saving a script", () => {
+  it("stops two people who start the same script at once", () => {
+    const { w, v } = (() => { const w = world(); return { w, ...script(w) }; })();
+    expect(() => w.as(mikey, "doc.save", { videoId: v.id, body: "two", rev: 0 })).toThrow(/Harry changed this just now/);
+    expect(w.as(mikey, "doc.save", { videoId: v.id, body: "one", rev: 0 }).rev).toBe(1); // the same words are no quarrel
+  });
+  it("says whose Claude it was, and tells a Claude how to save again", () => {
+    const w = world(), { v, d } = script(w); const e = w.as(claude, "doc.save", { id: d.id, body: "two", rev: d.rev });
+    expect(e).toMatchObject({ rev: 2, changedBy: "u_mikey", changedVia: "claude", changedLabel: "Mikey's Claude" });
+    expect(() => w.as(harry, "doc.save", { id: d.id, body: "three", rev: 1 })).toThrow(/Mikey's Claude changed this just now. Open it again/);
+    w.as(harry, "doc.save", { id: d.id, body: "three", rev: 2 }); expect(() => w.as(claude, "doc.save", { videoId: v.id, body: "four", rev: 2 })).toThrow(/"rev" number/); expect(() => w.as(claude, "doc.save", { videoId: v.id, body: "four" })).toThrow(/Harry changed this/);
+    expect(w.as(harry, "doc.history", { id: d.id }).map((r) => [r.rev, r.by, r.label, r.letters])).toEqual([[2, "u_mikey", "Mikey's Claude", 3], [1, "u_harry", null, 3]]);
+  });
+  it("keeps one version for ten minutes of your own typing, and always what somebody else wrote", () => {
+    const w = world(), { d } = script(w); let rev = d.rev;
+    const save = (body: string, who = harry, more = {}) => { rev = w.as(who, "doc.save", { id: d.id, body, rev, ...more }).rev; };
+    save("one two"); save("one two three"); expect(kept(w, d.id)).toEqual([]);
+    w.clock.now += 11 * MIN; save("one two three four"); expect(kept(w, d.id)).toEqual(["one two three"]);
+    save("Mikey's words", mikey); expect(kept(w, d.id)[0]).toBe("one two three four"); save("Harry's again"); expect(kept(w, d.id)[0]).toBe("Mikey's words");
+  });
+  it("keeps the text when a lot of it is cut, when asked to, and not twice", () => {
+    const w = world(), { d } = script(w), long = "word ".repeat(80).trim(); let rev = w.as(harry, "doc.save", { id: d.id, body: long, rev: d.rev }).rev;
+    rev = w.as(harry, "doc.save", { id: d.id, body: "", rev }).rev; expect(kept(w, d.id)).toEqual([long]);
+    rev = w.as(harry, "doc.save", { id: d.id, body: "mine", rev }).rev; rev = w.as(harry, "doc.save", { id: d.id, body: "mine too", rev, keep: true }).rev; expect(kept(w, d.id)).toEqual(["mine", long]);
+    w.as(harry, "doc.restore", { id: d.id, revId: w.as(harry, "doc.history", { id: d.id })[1]!.id }); expect(kept(w, d.id)).toEqual(["mine too", "mine", long]);
+  });
+  it("brings an older version back without losing the one it replaces, even a minute old", () => {
+    const w = world(), { d } = script(w); w.as(claude, "doc.save", { id: d.id, body: "two", rev: 1 }); w.as(claude, "doc.save", { id: d.id, body: "two and a bit", rev: 2 });
+    const h = w.as(claude, "doc.history", { id: d.id }); expect(w.as(claude, "doc.restore", { id: d.id, revId: h[0]!.id }).body).toBe("one"); expect(kept(w, d.id)).toEqual(["two and a bit", "one"]);
+    expect(() => w.as(harry, "doc.restore", { id: d.id, revId: "nope1" })).toThrow(/gone/);
+  });
+  it("shows a version with the one before it", () => {
+    const w = world(), { d } = script(w); w.as(claude, "doc.save", { id: d.id, body: "two", rev: 1 }); w.as(harry, "doc.save", { id: d.id, body: "three", rev: 2 });
+    const h = w.as(viewer, "doc.history", { id: d.id }); expect(w.as(viewer, "doc.version", { id: d.id })).toMatchObject({ body: "three", before: "two", by: "u_harry", label: null, rev: 3 });
+    expect(w.as(viewer, "doc.version", { id: d.id, revId: h[0]!.id })).toMatchObject({ body: "two", before: "one", label: "Mikey's Claude" }); expect(w.as(viewer, "doc.version", { id: d.id, revId: h[1]!.id }).before).toBeNull();
+    const other = w.as(harry, "doc.save", { title: "Other", body: "x" }); expect(() => w.as(viewer, "doc.version", { id: other.id, revId: h[0]!.id })).toThrow(/gone/);
+  });
+  it("an empty script is a place to put a picture, not a script", () => {
+    const w = world(), v = w.as(harry, "video.create", { title: "Ten questions" }); const d = w.as(harry, "doc.save", { videoId: v.id, body: "", rev: 0 }); expect(w.as(harry, "video.get", { id: v.id }).video).toMatchObject({ stage: "idea", hasScript: false });
+    w.as(harry, "doc.save", { id: d.id, body: "Hook", rev: 1 }); expect(w.as(harry, "video.get", { id: v.id }).video).toMatchObject({ stage: "script", hasScript: true });
+  });
+  it("a viewer reads and never changes", () => {
+    const w = world(), { d } = script(w); expect(w.as(viewer, "doc.get", { id: d.id })!.body).toBe("one");
+    expect(() => w.as(viewer, "doc.save", { id: d.id, body: "no", rev: 1 })).toThrow(/look and leave notes/); expect(() => w.as(viewer, "doc.belong", { id: d.id, videoId: null })).toThrow(/look and leave notes/);
+  });
+});
+
+describe("pages", () => {
+  it("belong to a video or to none", () => {
+    const w = world(), { v, d } = script(w), page = w.as(harry, "doc.save", { title: "Research", body: "Facts" });
+    expect(w.as(harry, "docs.list", {}).map((p) => p.id)).toEqual([page.id]);
+    expect(w.as(claude, "doc.belong", { id: page.id, videoId: v.code }).videoId).toBe(v.id); expect(w.as(harry, "docs.list", {})).toEqual([]); expect(w.as(harry, "video.get", { id: v.id }).docs.map((x) => [x.kind, x.title])).toEqual([["script", "Script"], ["page", "Research"]]);
+    expect(w.as(harry, "doc.get", { videoId: v.id })!.id).toBe(d.id); // the script is still the script
+    expect(w.as(harry, "doc.belong", { id: page.id, videoId: null }).videoId).toBeNull(); expect(w.as(harry, "docs.list", {})).toHaveLength(1);
+    expect(() => w.as(harry, "doc.belong", { id: d.id, videoId: null })).toThrow(/script, so it stays/); expect(() => w.as(harry, "doc.belong", { id: page.id, videoId: "999" })).toThrow(/no video called/);
+  });
+});
+
+describe("words in a page", () => {
+  it("names what is placed so the line can always be read back", () => {
+    for (const name of ["Ronaldo or Messi", "a [b] c", "with `ticks` and \\ slash", "  ", "two\nlines"]) { const line = refLine({ what: "swipe", id: "w1234", name }); expect(refsIn(line)).toEqual([{ what: "swipe", id: "w1234", name: line.slice(1, line.indexOf("]")), picture: false }]); expect(line).not.toMatch(/[`\\\n]/); }
+    expect(refLine({ what: "file", id: "f1234", name: "", picture: true })).toBe("![Untitled](hub:file/f1234)");
+  });
+  it("counts only what is said out loud", () => {
+    const words = (n: number) => Array.from({ length: n }, () => "goal").join(" ");
+    expect(saySeconds(words(165))).toBe(60); expect(saySeconds(`# Hook\n\n${words(55)}\n\n[B-ROLL: the stadium at night]\n\n(slowly)\n\n> note to self\n\n[Example one two three](hub:swipe/w1234)`)).toBe(20);
+    expect(saySeconds(`1. ${words(55)}\n2. ${words(55)}`)).toBe(40);
+  });
+  it("gives back the words to say, as plain words", () => {
+    expect(saidWords("# Hook\n\nThey won it **three** times. *Who* is ~~not~~ still there?\\\nNobody.\n\n[B-ROLL: Ramos]\n\n1. (slowly) Marcelo, [left foot] of course\n2. Read [this](https://x.com/a) at 5 * 3 = 15\n- [ ] snake_case\n\n| a | b |\n| --- | --- |\n\n[Harry]: And you?\n\n---\n\n[An example](hub:swipe/w1234)"))
+      .toBe("They won it three times. Who is not still there?\nNobody.\n\nMarcelo, of course\nRead this at 5 * 3 = 15\nsnake_case\n\nAnd you?");
+  });
+});

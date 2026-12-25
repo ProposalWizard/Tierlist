@@ -118,7 +118,7 @@ import { applyEffects, type Dilemma, type DilemmaEffect } from "@/lib/star/dilem
 import { checkNewAchievements } from "@/lib/star/achievements";
 import { earnedBetween, addSeasonRecords, type EarnPop } from "@/lib/star/earnPops";
 // The unlock chain a new career walks (Harry, 1 Oct 2026, P13-P40).
-import { needsYou, barBadges, needsInput, transferWindowWeeks, transferWindowLine, type NeedId } from "@/lib/star/needsYou";
+import { needsYou, barBadges, needsInput, homeWindowLine, type NeedId } from "@/lib/star/needsYou";
 import { openFrom as navOpenFrom, backFrom as navBackFrom, backLabelFor, ROOT_PHASES, type NavEntry, type NavSpot } from "@/lib/star/navReturn";
 import { keepsHouseFromGarden, houseBack } from "@/lib/star/home3d/houseBack";
 import { isStory, storyBeat, ackBeat, beatText, trainingDayOn, trainingDayLeft, recordTrainingDayDrill, TRAINING_DAY, type Beat } from "@/lib/star/story";
@@ -142,7 +142,7 @@ import { utcDate } from "@/lib/star/realGoalDaily";
 import ManagerChat from "@/components/star/ManagerChat";
 import { signingNews, newsForMatch, rivalNews, type BreakingNews as News } from "@/lib/star/breakingNews";
 import { setPieceTalkDue, markSetPieceTold } from "@/lib/star/setPieceTalk";
-import { welcomeTour, LEAGUE_TOUR, LEAGUE_SCREEN_TOUR, FIRST_GAME_TOUR, shopTour, HELP_TOURS, TRAINING_TOUR, LEVEL_TOUR, ONE_MORE_DRILL_TOUR, bossTour, BOSS_MEETING_TOUR, relationsTour, PHONE_TOUR, REACTIONS_TOUR, stepTour, trainingDayTour, STORY_SHOP_TOUR, type HelpScreen, type TourStep } from "@/lib/star/tours";
+import { welcomeTour, LEAGUE_TOUR, leagueTour, FIRST_GAME_TOUR, shopTour, HELP_TOURS, TRAINING_TOUR, LEVEL_TOUR, ONE_MORE_DRILL_TOUR, bossTour, BOSS_MEETING_TOUR, relationsTour, PHONE_TOUR, REACTIONS_TOUR, stepTour, trainingDayTour, STORY_SHOP_TOUR, type HelpScreen, type TourStep } from "@/lib/star/tours";
 import { computeStarRating, growthMultiplier } from "@/lib/star/rating";
 import { sfx } from "@/lib/star/sfx";
 import { setMusicScene, clearMusicScene } from "@/lib/star/gameMusic";
@@ -259,6 +259,7 @@ import { tournamentDue, openTournament, applyTournament } from "@/lib/star/tourn
 import TournamentScreen from "@/components/star/TournamentScreen";
 import { GAME_PATH } from "@/lib/star/gamePath";
 import { formatMoneyPrecise, MONEY_SIGN } from "@/lib/star/money";
+import { storyModeHere } from "@/lib/star/storyMode/flag";
 
 // ── Screens that download only when first opened (speed job D, 9 Oct 2026;
 // lib/star/lazyScreen.ts). Home, the title screen and the match stay in the
@@ -267,6 +268,8 @@ import { formatMoneyPrecise, MONEY_SIGN } from "@/lib/star/money";
 const LegacyStarDevPage = lazyScreen(() => import("@/components/star/legacy/LegacyStarDevPage"));
 const GoalClipViewer = lazyScreen(() => import("@/components/star/GoalClipViewer"));
 const HallOfFame = lazyScreen(() => import("@/components/star/HallOfFame"));
+/** Story mode ("Half Each"): its own mode with its own save; opened from the main menu, it never touches a career. */
+const StoryMode = lazyScreen(() => import("@/components/star/storyMode/StoryMode")); // on the menu only while storyModeHere()
 const CareerOverview = lazyScreen(() => import("@/components/star/CareerOverview"));
 const SaveClashPrompt = lazyScreen(() => import("@/components/star/SaveClashPrompt"));
 const ScoutOffers = lazyScreen(() => import("@/components/star/ScoutOffers"));
@@ -848,6 +851,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   /** The Hall of Fame (HallOfFame.tsx): over whatever is underneath, the
    *  title or the end of a career. Back closes it. */
   const [hallOpen, setHallOpen] = useState(false);
+  const [storyOpen, setStoryOpen] = useState(false);
   /** How many careers are in it, for the title's button. */
   const [hallCount, setHallCount] = useState(0);
   /** The Hall's careers on this device: their bests are records every later
@@ -3927,6 +3931,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     return <HallOfFame account={scopeRef.current} onBack={() => setHallOpen(false)} />;
   }
 
+  if (titleOpen && storyOpen) return <StoryMode onExit={() => setStoryOpen(false)} />;
   if (titleOpen && globalSettings) {
     return (
       <GlobalSettingsScreen
@@ -3949,6 +3954,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onRestored={handleRestoredSave}
         accountScope={scopeRef.current}
         onSettings={() => setGlobalSettings(true)}
+        onStory={storyModeHere() ? () => setStoryOpen(true) : undefined}
         onTutorial={handleTitleTutorial}
         onHallOfFame={() => setHallOpen(true)}
         hallCount={hallCount}
@@ -4266,6 +4272,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
           // The dribbling stage runs on this and nothing else.
           pace: career.skills.pace,
         }}
+        onMainMenu={handleExitToTitle}
+        onSettings={() => setPhase("settings")}
         onTrial={t => setCareer(c => (c ? { ...c, trial: t } : c))}
         onEnding={showing => { trialEndingRef.current = showing; }}
         onComplete={(score, t) => {
@@ -4931,7 +4939,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   const openSettings = () => { pushFrom({ phase, nav: activeNav, homePage, trainingTab }, "settings"); setPhase("settings"); };
   const screenHud = (screen: HudScreen, help?: HelpScreen) => (
     <>
-      <GameBar career={career} onHome={() => handleNavigate("home")} onSettings={openSettings} onHelp={help ? () => setHelpTour(HELP_TOURS[help]) : undefined} />
+      <GameBar career={career} onHome={() => handleNavigate("home")} onSettings={openSettings} onHelp={help ? () => setHelpTour(help === "league" ? leagueTour(divisionOf(career)) : HELP_TOURS[help]) : undefined} />
       <TopHud career={career} screen={screen} onUseCan={handleUseCan} onOpenCans={() => setPhase("shop-kib")} onCareer={setCareer} passBar={passBar} />
     </>
   );
@@ -4956,12 +4964,18 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   const withBar = (screen: React.ReactNode, active: NavTab | null = null) => (
     <>{screen}<div aria-hidden className="h-[84px]" />{mainBar(active)}</>
   );
+  // "Needs you" (navigation round 1, lib/star/needsYou.ts): badges on the bar
+  // and one chip on Home, most urgent first, all from sources that exist.
+  // A new app on the phone counts as something to look at (navigation round 1).
+  // The bar shows the same numbers on every screen that has it (J4).
+  const needsIn = needsInput(career, { seasonOver, phoneUnread: phoneUnread + newAppCount(career), nextFixture: nextFixture ?? null, daysToNext });
+  const barNumbers = barBadges(needsIn);
   const mainBarRaw = (active: NavTab | null) => (
-    <MainBar activeNav={active} onNavigate={navTo} onHome={() => handleNavigate("home")} locked={navLocked} mediaUnread={phoneUnread > 0} />
+    <MainBar activeNav={active} onNavigate={navTo} onHome={() => handleNavigate("home")} locked={navLocked} mediaUnread={phoneUnread > 0} badges={barNumbers} />
   );
   /** The same bar inside the Star Pass (Mikey, 28 Oct 2026): any button shuts the pass, then goes. */
   const passBar = (close: () => void) => (
-    <MainBar activeNav={null} onNavigate={(t) => { close(); navTo(t); }} onHome={() => { close(); handleNavigate("home"); }} locked={navLocked} mediaUnread={phoneUnread > 0} />
+    <MainBar activeNav={null} onNavigate={(t) => { close(); navTo(t); }} onHome={() => { close(); handleNavigate("home"); }} locked={navLocked} mediaUnread={phoneUnread > 0} badges={barNumbers} />
   );
   const mainBar = (active: NavTab | null) => (
     <div className="fixed inset-x-0 bottom-0 z-40" data-main-bar-fixed>
@@ -4976,19 +4990,18 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       <>
         <MatchWeek
           career={career}
-          hud={screenHud("league")}
+          // The "?" sits in the top row, as on every screen (J5). Not while the first-visit pointer is up.
+          hud={screenHud("league", career.unlocks && !hasSeen(career, "league-intro") ? undefined : "league")}
           bar={mainBar("league")}
           nextFixture={nextFixture}
           onBack={handleBackToDashboard}
           onPlay={() => handleNavigate("play")}
-          // The "?" replays the League's pointer; not while the first-visit one is up.
-          onHelp={career.unlocks && !hasSeen(career, "league-intro") ? undefined : () => setHelpTour(HELP_TOURS.league)}
         />
         {helpTour && <PointerTour forced={!!career?.unlocks?.story} key="help-league" steps={helpTour} onDone={() => setHelpTour(null)} />}
         {career.unlocks && !hasSeen(career, "league-intro") && (
           <PointerTour forced={!!career?.unlocks?.story}
             key="league-screen"
-            steps={LEAGUE_SCREEN_TOUR}
+            steps={leagueTour(divisionOf(career))}
             onDone={() => {
               setCareer(c => (c ? recordLeagueVisit(markSeen(c, "league-intro")) : c));
               // v0.25 (game first): the first game opens Achievements, not the League.
@@ -5653,10 +5666,6 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     && nextFixture?.kind !== "international"
     ? setPieceTalkDue(career) : null;
   const step = nextStep(career);
-  // "Needs you" (navigation round 1, lib/star/needsYou.ts): badges on the bar
-  // and one chip on Home, most urgent first, all from sources that exist.
-  // A new app on the phone counts as something to look at (navigation round 1).
-  const needsIn = needsInput(career, { seasonOver, phoneUnread: phoneUnread + newAppCount(career), nextFixture: nextFixture ?? null, daysToNext });
   const needList = needsYou(needsIn);
   const needGo: Record<NeedId, () => void> = {
     "season-end": handleSeasonEnd,
@@ -5802,7 +5811,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       // A red dot while something on the phone is unread; it clears once you
       // have opened it (lib/star/phoneUnread.ts; Harry, P89).
       mediaUnread={phoneUnread > 0}
-      badges={barBadges(needsIn)}
+      badges={barNumbers}
       nextMatchLabel={nextMatchLabel}
       nextMatchDate={nextMatchDate ?? undefined}
       fullBleed={phase === "media" && activeNav === "media"}
@@ -5983,6 +5992,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
           arrows={{
             icons: ["📊", "🏠", "🛍️"],
             bleed: [1],
+            hidden: [...(isOpen(career, "stats") ? [] : [0]), ...(isOpen(career, "shop") ? [] : [2])],
           }}
         >
           {[
@@ -6002,7 +6012,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
               onLeague={isOpen(career, "league") ? () => handleNavigate("league") : undefined}
               needs={needList.length > 0 ? { need: needList[0], more: needList.length - 1, onClick: needGo[needList[0].id] } : null}
               onDaily={() => setDailyOpen(true)}
-              windowLine={transferWindowLine(transferWindowWeeks(career, divisionOf(career)))}
+              windowLine={homeWindowLine(career)}
             />,
             isOpen(career, "shop")
               ? (shopLookNow === "new"

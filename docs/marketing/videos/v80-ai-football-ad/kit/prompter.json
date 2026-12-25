@@ -1,0 +1,68 @@
+[
+ {
+  "k": "V1",
+  "c": "OPTIONAL VOICE. The video works without it. Say nothing while an advert is playing",
+  "q": "Over the opening cuts. 6 seconds.",
+  "t": "ChatGPT directed one of these adverts, and Claude directed the other. Have a guess which is which."
+ },
+ {
+  "k": "V2",
+  "c": "OPTIONAL VOICE. The video works without it. Say nothing while an advert is playing",
+  "q": "Over the kit: players, stadium, boot. 5 seconds.",
+  "t": "They got the same players, the same stadium and the same boot."
+ },
+ {
+  "k": "V3",
+  "c": "OPTIONAL VOICE. The video works without it. Say nothing while an advert is playing",
+  "q": "Over the message. 9 seconds.",
+  "t": "And the same message. Thirty seconds, one story, and don't show me his face straight away. The boot brand isn't real, so nobody had a head start."
+ },
+ {
+  "k": "V4",
+  "c": "OPTIONAL VOICE. The video works without it. Say nothing while an advert is playing",
+  "q": "The yellow card. Then say nothing until Film A has finished.",
+  "t": "This is Film A."
+ },
+ {
+  "k": "V5",
+  "c": "OPTIONAL VOICE. The video works without it. Say nothing while an advert is playing",
+  "q": "The blue card. Then say nothing until Film B has finished.",
+  "t": "And this is Film B."
+ },
+ {
+  "k": "V6",
+  "c": "OPTIONAL VOICE. The video works without it. Say nothing while an advert is playing",
+  "q": "Both films side by side. 5 seconds.",
+  "t": "So which one did ChatGPT make? Pick one now."
+ },
+ {
+  "k": "V7",
+  "c": "OPTIONAL VOICE. The video works without it. Say nothing while an advert is playing",
+  "q": "Over the second message. 6 seconds.",
+  "t": "That was their second go. I told both of them to find their three weakest moments and fix them, and this is what they changed."
+ },
+ {
+  "k": "V8",
+  "c": "OPTIONAL VOICE. The video works without it. Say nothing while an advert is playing",
+  "q": "Over the five checks. Slow, one breath between the two sentences.",
+  "t": "Now watch them again, because there are five things you can check for yourself. When do you first see his face, and where does the music drop?"
+ },
+ {
+  "k": "V9",
+  "c": "OPTIONAL VOICE. The video works without it. Say nothing while an advert is playing",
+  "q": "Over the vote. Leave the last 4 seconds quiet.",
+  "t": "Right, which advert is better? Put A or B in the comments before I tell you."
+ },
+ {
+  "k": "V10",
+  "c": "OPTIONAL VOICE. The video works without it. Say nothing while an advert is playing",
+  "q": "SAY THE REAL RESULT. The coin made Film A Claude's, in edit/edit.json. Wait for each name to land.",
+  "t": "Film A was Claude, and Film B was ChatGPT."
+ },
+ {
+  "k": "V11",
+  "c": "OPTIONAL VOICE. The video works without it. Say nothing while an advert is playing",
+  "q": "The end card. These are the last words.",
+  "t": "Follow for more."
+ }
+]

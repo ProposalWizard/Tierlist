@@ -41,6 +41,15 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 25 Dec 2026 — Live share sits on the Admin home (Harry)
+- **"put LiveShare onto the main admin section without having to go back in there myself."** The Live share
+  panel is the first thing on the Admin home (components/admin/live/LiveSharePanel.tsx): one line of words,
+  one green button, everything else behind "Settings". While it runs it shows only what is needed now: the
+  line to paste (until a chat is connected), Claude's last answer, the changes asked for with a picture.
+- (inferred) A share keeps going between pages, like a recording. It uses the recorder's pill, the one pill
+  style; the two sit one above the other. Above it, for 6 seconds, what Claude just said. The bubble is as
+  wide as a phone allows (358 of 390 px measured; it was 208 before).
+
 ### 24 Dec 2026 — the playtest report: rest, the daily goal, the story screens (Harry)
 - **"Rest should be automatic - let's not confuse players/ make things long when they don't need to be."**
   No Rest button, no trip to bed: you are always rested (RUL-UI-016). A step the player must remember

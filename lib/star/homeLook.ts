@@ -8,7 +8,7 @@
  * cans more prominent". New = big stat tiles and cans near the top, no goal,
  * your player through one hook (components/star/HomePlayer.tsx). Old = Home
  * and the title exactly as they were. Every new look gets a toggle and the
- * old one stays (Harry, 3 Oct 2026). Same pattern as allSeasonsLook.ts.
+ * old one stays (Harry, 3 Oct 2026). Same pattern as lib/star/garden3d/look.ts.
  */
 import { useSyncExternalStore } from "react";
 

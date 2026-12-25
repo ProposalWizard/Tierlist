@@ -40,6 +40,7 @@ import { filmPass } from "./cinema";
 import { blinkAt, wanderGaze } from "../style3d/toon/face";
 import { cutsceneCameraLook, type CutsceneCameraLook } from "./look";
 import { gripTo, heldPropOf, twoHandPlace, type HeldProp } from "./hold";
+import { PROP_GRIPS } from "../people/grip";
 
 export interface DirectorOptions {
   career?: CareerContext;
@@ -55,6 +56,9 @@ export interface DirectorOptions {
   def?: StyleDef;
   /** Settings → Look → "Cut-scene camera": New runs the film pass (cinema.ts) over the script; Old plays it as written. Default: the phone's setting. */
   camera?: CutsceneCameraLook;
+  /** The light: "soft" = the cut scenes' lifted shadows and held highlights (CUT_LIGHT), "hard" = the mood as written.
+   *  Default: soft with the New camera, hard with the Old one (25 Dec 2026: a talk in the pub was a dark orange murk). */
+  light?: "soft" | "hard";
   /**
    * Its own WebGL renderer, not the one every place shares (three3d/perf.ts acquireRenderer): the transition
    * clips play OVER a place that is loading, and that place takes the shared one. Dropped on dispose.
@@ -88,14 +92,18 @@ export interface Director {
   setStyle(id: StyleId): void;
   /** A ready-made style (the mood is still laid over it). */
   setStyleDef(def: StyleDef): void;
-  /** Frame stepping: stop the real-time loop and draw exactly t. */
-  frameSeek(t: number): void;
+  /** Frame stepping: stop the real-time loop and draw exactly t. `now` (performance.now(), a live talk's own clock): the quality governor watches these frames too. */
+  frameSeek(t: number, now?: number): void;
   /** The 3D scene editor's live edits (preview only, never saved). null = play the script as written. */
   setEdit(e: DirectorEdit | null): void;
   /** The camera tracks as played (after conditions), in the order `DirectorEdit.shots` keys them. */
   cameras(): CameraTrack[];
   /** Where the camera stands and looks at the last drawn frame (the editor's free camera reads it). */
   cameraPose(): { pos: Vec3; look: Vec3; fov: number };
+  /** Where a part of somebody is at the last drawn frame, world metres (the talk's bubble and camera follow his head); null: nobody by that id. */
+  partAt(id: string, part: import("./types").BodyPart): Vec3 | null;
+  /** Does anything solid of the set stand between two points, or is the first one inside it? (The live talk's camera asks before it stands there.) */
+  blocked(from: Vec3, to: Vec3): boolean;
   /** An overhead read of the set for the editor's mini-map: people at the last frame, the key light's direction. */
   layout(): { people: { id: string; x: number; z: number }[]; sunDir: Vec3; bounds?: { min: Vec3; max: Vec3 } };
   dispose(): void;
@@ -166,6 +174,7 @@ function ownRenderer(T: any, container: HTMLElement, prof: { antialias: boolean;
 export async function createDirector(container: HTMLElement, written: CutsceneScript, o: DirectorOptions = {}): Promise<Director> {
   const newCam = (o.camera ?? cutsceneCameraLook()) === "new";
   const script: CutsceneScript = newCam ? filmPass(written) : written;
+  const softLight = o.light ? o.light === "soft" : newCam;
   const tier = o.tier ?? quality3dTier();
   const prof = TIER_PROFILES[tier];
   const T: any = await import("three");
@@ -186,12 +195,12 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
   const resolveDef = () => {
     const d = structuredClone(applyMood(given ?? resolveStyle(styleId, "cut"), edit?.mood ?? script.set.mood));
     // Cut-scene camera New: a much softer bloom (it drew a red-orange halo round every body edge)
-    if (newCam) { d.post.bloom *= 0.35; d.post.bloomThresh = Math.max(d.post.bloomThresh, 0.95); }
+    if (softLight) { d.post.bloom *= 0.35; d.post.bloomThresh = Math.max(d.post.bloomThresh, 0.95); }
     // indoors the sky's fill is mostly walled off: the set's own lamps and the window do the lighting
     if (C.loc.indoor) d.hemi = { ...d.hemi, intensity: d.hemi.intensity * 0.6 };
     // SOFTER LIGHT (20 Nov 2026, Harry: "the lighting and contrast is a bit much at times"): every cut scene
     // the same way, the key down, the shadow side lifted, the grade flatter, highlights held under white
-    if (newCam) {
+    if (softLight) {
       d.sun = { ...d.sun, intensity: d.sun.intensity * CUT_LIGHT.key };
       d.hemi = { ...d.hemi, intensity: d.hemi.intensity * CUT_LIGHT.fill };
       if (d.rim) d.rim = { ...d.rim, intensity: d.rim.intensity * CUT_LIGHT.rim };
@@ -809,6 +818,9 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
           const a = cast.get(held!.actor)!.actor;
           if (held!.part) { pos = a.point(held!.part as any); q = new T.Quaternion(); a.bone("Spine02")?.getWorldQuaternion(q); }
           else {
+            // the hand closes on the thing's own size (people/grip.ts), as it settles in
+            const thing = p.hold ?? PROP_GRIPS[p.spec.kind];
+            if (thing && p.grip !== "pen") a.holding?.(held!.hand ?? "R", thing, smooth((t - held!.at) / Math.max(0.01, held!.dur)));
             const g = a.gripFrame(held!.hand ?? "R", p.grip === "pen" ? "pen" : "grip");
             const Y = g.axis.clone().normalize();
             const Zr = g.up.clone().sub(Y.clone().multiplyScalar(g.up.dot(Y))).normalize();
@@ -1126,7 +1138,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
         faceRim.target.position.copy(head);
       }
     }
-    faceFill.intensity = (newCam ? 1.1 : 0.9) * closeK; faceRim.intensity = (newCam ? 0.3 : 1.8) * closeK;
+    faceFill.intensity = (softLight ? 1.1 : 0.9) * closeK; faceRim.intensity = (softLight ? 0.3 : 1.8) * closeK;
     def.post.posterMix = basePoster * (1 - 0.65 * closeK);
     // lights
     let expo = 1, sunK = 1;
@@ -1278,6 +1290,15 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
     setStyleDef(d) { given = d; restyle(); },
     cameras: () => C.cameras,
     cameraPose: () => ({ pos: [...lastPose.pos] as Vec3, look: [...lastPose.look] as Vec3, fov: lastPose.fov }),
+    partAt: (id, part) => { const a = cast.get(id)?.actor; if (!a) return null; const p = a.point(part as never); return [p.x, p.y, p.z]; },
+    blocked: (from, to) => {
+      const cam = v(from);
+      if (setSolids.some((x) => x.small && x.box.clone().expandByScalar(0.05).containsPoint(cam))) return true;
+      const d = v(to).sub(cam), L = d.length();
+      if (L < 0.3) return false;
+      sightRay.set(cam, d.normalize()); sightRay.near = 0; sightRay.far = L - 0.1;
+      return sightRay.intersectObjects(setSolids.map((x) => x.mesh), true).length > 0;
+    },
     layout: () => ({
       people: Array.from(cast.values()).map((c) => { const p = c.actor.point("head"); return { id: c.id, x: p.x, z: p.z }; }),
       sunDir: [...def.sunDir] as Vec3,
@@ -1288,7 +1309,11 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
       edit = e;
       if (moodChanged) restyle();
     },
-    frameSeek(s) { renderer.setAnimationLoop(null); held = clamp(s, 0, duration); draw(held); },
+    frameSeek(s, now) {
+      renderer.setAnimationLoop(null); held = clamp(s, 0, duration);
+      if (now !== undefined) { governed.frame(now); if ((nFrame++ % 30) === 0) governed.refreshPeople(); }
+      draw(held);
+    },
     dispose() {
       ro?.disconnect();
       renderer.setAnimationLoop(null);

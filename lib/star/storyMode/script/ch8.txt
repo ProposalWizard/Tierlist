@@ -1,0 +1,763 @@
+// Chapter 8. A man with a pen asks who the nine is. It's the question your dad got.
+// Four endings and a hidden one:
+//   each   "Half each"         you give Marv the second half, and you play it as him
+//   pair   "The pair of you"   you're both on, and Ellis comes off
+//   other  "The other end"     he's playing for Stanmere
+//   both   "Both halves"       you kept it
+//   telly  "On the telly"      you'd bought his goals, and you give them back in front of everybody
+// The last minute is always its own match, so it always starts level.
+
+CHAPTER 8 | Second half | May
+NEXT: The Other Half. The same nine months, from Marv's side.
+
+MATCH final1 | pitch | day | The final: Kingsmoor City v Stanmere | 0-0 | #39
+* f0 | 3 | you | pass | 0.2 | Your first touch. Garrity wants it. Everybody wants it.
+* f1 | 14 | you | right | 0.45 | Your right foot. Have a go.
+* f2 | 38 | you | left | 0.45 | It's dropped on your left. Don't lean back.
+
+MATCH secondmarv | pitch | day | The final: second half | 1-1 | #19
+* m0 | 47 | marv | dribble | 0.15 | MARV. Go past him. Then go past him again, for no reason.
+* m1 | 58 | marv | left | 0.15 | MARV. Your boots. His left.
+
+MATCH lastmarv | pitch | day | The final: the last minute | 1-1 | #19
+* m2 | 90 | marv | right | 0.5 | MARV. Last minute. It's come to his right.
+
+MATCH secondpair | pitch | day | The final: second half | 1-1 | #39
+* p1 | 57 | you | pass | 0.3 | He's off down the left. Put it in behind.
+* p2 | 74 | marv | left | 0.2 | MARV. Ellis's boots. Left foot.
+
+MATCH lastpair | pitch | day | The final: the last minute | 1-1 | #39
+* p3 | 90 | you | either | 0.35 | Last minute. One man. Two of you.
+
+MATCH secondother | pitch | day | The final: second half | 1-1 | #39
+* o1 | 61 | you | dribble | 0.45 | It's Marv closing you down. You know what he does. Get past him.
+
+MATCH hispen | pitch | day | The final: his penalty | 1-1 | #9
+* his | 82 | marv | penalty | 0.2 | MARV. Left foot. That's your keeper.
+
+MATCH lastother | pitch | day | The final: the last minute | 1-1 | #39
+* o2 | 90 | you | left | 0.45 | Last kick of the season. Your left. He's watching.
+
+MATCH secondalone | pitch | day | The final: second half | 1-1 | #39
+* a1 | 63 | you | right | 0.45 | Your right foot. It's a good chance.
+
+MATCH lastalone | pitch | day | The final: the last minute | 1-1 | #39
+* a2 | 90 | you | left | 0.45 | Last minute. Your left. The one he gave you.
+
+SCENE box | van | dawn | The final. Ten to seven.
+cast: dad@driver, marv@middle, you@passenger
+when: marvClub=city
+[cam wide]
+> Three in the front. The window's shut.
+IF dadWalk
+DAD: You're not getting out, are you?
+YOU: No.
+ENDIF
+YOU: You've fixed it.
+DAD: It was only a clip.
+YOU: How long did it take?
+DAD: Ten minutes.
+YOU: Are you back in the house?
+DAD: Since Tuesday. She said I was steaming the road up.
+[wait 1.6]
+> It's very quiet. Nobody's getting wet.
+MARV: I don't like it.
+CHOICE window
+- Wind it down a bit. -> down
+- Leave it. It's warm. -> leave
+= down
+> Dad winds it down an inch.
+= leave
+> It's quiet for about a mile. Then Dad winds it down an inch.
+JOIN
+MARV: There she is.
+DAD: What time's the coach?
+YOU: Half seven. We'll be there at ten to. He had me at school before the caretaker.
+MARV: Why aren't we in a hotel?
+YOU: Clive's seen the price.
+[wait 1.4]
+DAD: There's something under your seat, Marv.
+[give marv dad box]
+[cam hands marv]
+> It's a box. It's a pair of boots. They're new.
+DAD: They were on offer.
+MARV: They're a nine.
+[cam close dad]
+[wait 1.4]
+DAD: You're a nine.
+[wait 2.2]
+> Marv puts the lid back on. He puts the box on his knee and holds on to it.
+MARV: Are you all right for diesel?
+DAD: Yeah. I filled up.
+[wait 1.4]
+> He puts the indicator on. This time there's somebody behind.
+
+SCENE box2 | van | dawn | The final. Ten to seven.
+cast: dad@driver, you@passenger
+when: marvClub=stanmere
+> The window's shut.
+IF dadWalk
+DAD: You're not getting out, are you?
+YOU: No.
+ENDIF
+YOU: You've fixed it.
+DAD: It was only a clip.
+YOU: How long did it take?
+DAD: Ten minutes.
+YOU: Are you back in the house?
+DAD: Since Tuesday. She said I was steaming the road up.
+[wait 1.6]
+> It's very quiet. You wind it down an inch.
+[cam prop box]
+> There's a box on the seat between you. It's boots. They're new.
+YOU: Who are they for?
+DAD: They were on offer.
+YOU: He's got boots, Dad. He gets them free.
+DAD: They're a nine.
+[wait 1.4]
+CHOICE givethem
+- You give him 'em, then. -> you
+- He's on the other team, Dad. -> other
+- ... -> quiet
+= you
+[wait 1.4]
+DAD: Well, you could give him 'em.
+YOU: No.
+= other
+DAD: He's still a nine.
+= quiet
+DAD: They're a good boot.
+JOIN
+> He puts the seatbelt round the box.
+> He puts the indicator on. This time there's somebody behind.
+
+SCENE clubcar | street | dawn | The final. Ten to seven.
+cast: dad@door, you@kerb
+when: marvClub=none
+> There's a car outside for you. It's got a driver.
+[cam wide]
+> The van's on the drive. The window's shut. He's fixed it.
+DAD: It was only a clip.
+[wait 1.4]
+CHOICE lift
+- D'you want a lift? -> lift
+- I'll see you there. -> there
+= lift
+DAD: No, you're all right. I've got the van.
+= there
+DAD: Row F. I asked.
+JOIN
+> He's still at the door when you go round the corner. He's got his coat on.
+
+SCENE tunnel3 | tunnel | day | -
+cast: you@line, garrity@front, ellis@line2, vic@wall, marv@off
+[sound crowd-big]
+> It holds eighty thousand. Garrity's saying something. You can see his mouth going.
+GARRITY (shout): I SAID, I NEED A WEE.
+YOU: Breathe out, Stu.
+GARRITY: I can't.
+VIC: Did anybody sleep?
+[wait 1.4]
+> Nobody puts their hand up.
+VIC: Good. Win this and we go up. That's all I've got.
+IF marvClub=stanmere
+[enter marv]
+> The other line comes in next to yours. Number nine. He's looking straight ahead.
+[wait 1.4]
+MARV: All right.
+YOU: All right.
+[wait 1.4]
+MARV: Is your dad here?
+YOU: Row F.
+MARV: Is he in it?
+YOU: He's in the van.
+[cam close marv]
+> He's trying not to laugh. He's still looking straight ahead.
+IF picked.club=dont
+YOU: You've still got my boot.
+MARV: I know.
+ENDIF
+ELSIF marvClub=city
+[enter marv]
+> Marv's behind you in the new boots. They squeak.
+MARV: Can you hear that?
+YOU: No.
+ENDIF
+PLAY final1
+IF final1.f1 and final1.f2
+> Two each. They get one back right on the whistle.
+ELSIF !final1.f1 and !final1.f2
+> One each. It goes in off Garrity's knee. He's claiming it.
+ENDIF
+
+// ---- Half-time, Marv on the bench. The question. ----
+SCENE nine | dressing-room | indoor-cool | Half-time. Level.
+cast: vic@board, marv@bench-end, you@bench, ellis@bench2, garrity@table
+when: marvClub=city
+[pose marv sit]
+[pose you sit]
+> It's quiet. There's half a banana on the floor.
+[cam marv]
+> Marv's down the end with his socks off. The new boots are next to him. He's got a plaster on every toe.
+MARV: They rub.
+YOU: They're new.
+MARV: I've had 'em on since ten to seven.
+[wait 1.4]
+[cam close vic]
+VIC: Who's got their big lad at corners?
+GARRITY: Me.
+VIC: Then stand near him.
+> Vic's got a sheet of paper, a pen, and nothing to lean on. He leans on Garrity.
+VIC: Jamie. How are your legs?
+CHOICE legs
+- Fine. -> fine
+- Whose? -> whose
+- They've gone. -> gone
+= fine
+VIC: That's not what they told me.
+= whose
+VIC: That's what I thought.
+= gone
+VIC: I know. I watched them go.
+JOIN
+[wait 1.4]
+VIC: I'm making one change.
+IF picked.place=him
+VIC: You said pick him. In March.
+ELSIF picked.place=me
+VIC: You said pick me. In March.
+ELSE
+VIC: You said pick both. I've still only got a ham sandwich.
+ENDIF
+[slow]
+[cam two vic you]
+VIC: One of you plays. One of you sits down. Who's my nine?
+ELLIS: I am. It's on my back.
+VIC: Not you, son.
+GARRITY: Are you asking him, or complaining?
+[wait 1.4]
+VIC: I'm asking.
+CHOICE nine
+- Marv. I'll sit down. | Marv Devlin. -> devlin {halfEach}
+- Me. | Jamie Rook. -> rook {keptIt}
+- Put us both on. -> pair {pair} ?ellisPen or ellis>=4
+- ... -> quiet {keptIt}
+= devlin
+[wait 1.6]
+> Down the end, Marv stops messing with his plasters.
+VIC: How d'you spell it?
+YOU: D, E, V, L, I, N.
+> You don't go slow.
+[wait 1.4]
+MARV: I can't get them back on.
+> There's a skip by the door with twenty pairs of boots in it. Nobody mentions it.
+[clip you boots-off]
+> You take yours off. You hold them out.
+YOU: They're wet.
+[wait 1.4]
+MARV: They're soaking.
+YOU: It's mostly rain.
+MARV: It's not even raining.
+[give marv you boots]
+[wait 1.4]
+YOU: Half each.
+[slow]
+[wait 1.6]
+MARV: Half each.
+= rook
+> He writes it down. He doesn't ask how you spell it.
+[wait 1.8]
+[cam marv]
+> Marv puts his socks back on.
+MARV: Go on, then.
+[wait 1.4]
+MARV: Don't lean back.
+= pair
+VIC: And who comes off?
+[wait 2]
+> Nobody looks at Ellis.
+ELLIS: My dad's here.
+VIC: I know he is, son.
+[wait 1.6]
+IF ellisPen
+ELLIS: I've had my go.
+ELSE
+ELLIS: It's all right.
+ENDIF
+> He's already undoing his laces. He folds the ends in.
+YOU: Ellis.
+ELLIS: I'm a nine and a half. They might be a bit big.
+[give marv ellis boots]
+[wait 1.4]
+> He gives them to Marv. He's wiped them first.
+= quiet
+VIC: I'll put you, then.
+> He writes it down. He doesn't ask how you spell it.
+[wait 1.8]
+[cam marv]
+> Marv puts his socks back on.
+JOIN
+
+// ---- Half-time, Marv in the other team. ----
+SCENE steps | tunnel | day | Half-time. Level.
+cast: marv@steps, you@wall
+when: marvClub=stanmere
+[pose marv sit]
+> Everybody's gone back out. He's sat on the steps, doing his laces.
+MARV: You're leaning back.
+YOU: You're not meant to tell me that.
+MARV: I know.
+[wait 1.4]
+MARV: Is he still in the van?
+YOU: He's got you some boots.
+MARV: He's what?
+YOU: They've been on the front seat since ten to seven, he put a seatbelt on 'em. He doesn't know how to give you 'em.
+[wait 1.6]
+> He does the lace again. It was already done.
+CHOICE steps 9
+- Half each? -> half {trust+1}
+- I hope you miss. -> miss
+- Is it good? | Is it good? Over there? -> good
+- ... -> quiet
+= half
+MARV (grin): Not today.
+= miss
+MARV: I won't.
+= good
+MARV: They wash your kit.
+[wait 1.4]
+MARV: They wash your socks and everything.
+= quiet
+MARV: See you out there, then.
+JOIN
+[sound ref-knock]
+PLAY secondother
+
+SCENE book | pitch | day | 81 minutes. Level.
+cast: ref@box, marv@ground, you@box2, garrity@box3
+when: marvClub=stanmere
+[cam wide]
+> Marv gets it on the left. He goes past one. He goes past you.
+[wait 1.4]
+> You stick a leg out. He goes over it. The ball rolls out of play, all on its own.
+[cam close ref]
+> The ref didn't see. He's got his book out and a finger in his ear.
+REF: They can't tell upstairs. Somebody's head's in the way. Did you get the ball, nine?
+YOU: Thirty-nine.
+REF: Did you get the ball?
+[slow]
+> He's got his pen on the paper. He's waiting.
+CHOICE book
+- Yeah. -> yeah {cheat, trust-3}
+- No. I got him. -> no {honestRef, trust+3}
+- ... -> quiet {cheat, trust-3}
+= yeah
+> He writes it down.
+[wait 1.4]
+> Marv says something to him. The yellow card comes out.
+REF: Name?
+[cam marv]
+MARV: Devlin.
+REF: How d'you spell it?
+[wait 1.4]
+> It's on the back of his shirt. He spells it anyway. He looks at you the whole time.
+= no
+> He looks at you as if nobody's ever said that. He writes it down.
+[cam marv]
+> Marv's sat on the grass.
+MARV (shocked): What are you doing?
+PLAY hispen
+IF hispen.his
+> Two steps. He doesn't look at the keeper. He doesn't look at you.
+GARRITY: Well, that's very nice of you.
+[wait 1.4]
+> Garrity goes up for the next corner. He heads it in with his eyes shut. Level.
+ELSE
+> He puts it over. He doesn't look at you.
+GARRITY: What's wrong with you two?
+ENDIF
+= quiet
+> He waits. He looks at his watch. He writes something down. You watch him write it.
+[wait 1.4]
+> Marv says something to him. The yellow card comes out.
+REF: Name?
+[cam marv]
+MARV: Devlin.
+REF: How d'you spell it?
+[wait 1.4]
+> It's on the back of his shirt. He spells it anyway. He looks at you the whole time.
+JOIN
+PLAY lastother
+IF !lastother.o2
+> It goes to penalties. Garrity takes the fifth one. He starts in hot tubs on Monday.
+ENDIF
+
+// ---- Half-time, and he's at work. ----
+SCENE photo | dressing-room | indoor-cool | Half-time. Level.
+cast: you@peg, garrity@table
+when: marvClub=none
+> Phones go in Vic's bucket on match days. Yours is in your shoe.
+[cam prop phone]
+> There's a picture on it, off your mum. She isn't in Row F. She's at the car wash.
+> Baz has got the match on in the hut. Marv's got a sponge in one hand and he's got his scarf on.
+[wait 2]
+CHOICE photo
+- Ring him. | - -> ring {rang}
+- Put it away. | - -> away
+= ring
+[sound phone]
+MARV (phone): I've got a minibus in.
+YOU: Are you watching it?
+MARV (phone): It's on. I'm not watching it. It's just on.
+[wait 1.6]
+YOU: Look, it's level, my legs have gone, I've had six touches and two of 'em hit me on the back. What do I do?
+[wait 1.4]
+MARV (phone): You're leaning back.
+> He's gone. You can still hear the hose for a second.
+= away
+> You put it back in your shoe. You put your bag on top of it.
+JOIN
+
+SCENE secondhalf | pitch | day | -
+cast: you@line, vic@line2, marv@off
+when: marvClub!=stanmere
+IF marvClub=city
+[enter marv]
+ENDIF
+IF halfEach
+[cam wide]
+> He's stood on the line in your boots. You're sat on the bench in your socks.
+MARV: Is it now?
+VIC: Not yet.
+[wait 1.4]
+MARV: Is it now?
+> The board goes up. Thirty-nine off. Nineteen on.
+[wait 1.6]
+YOU: It's now.
+> On the speakers: off, thirty-nine, Jamie Rook. On, nineteen, Marvin Devlin. They say it right, as well.
+PLAY secondmarv
+IF secondmarv.m1
+> They get one back off a corner. Marv wasn't marking anybody. Level.
+ENDIF
+PLAY lastmarv
+IF !lastmarv.m2
+> It goes to penalties. Garrity takes the fifth one. He starts in hot tubs on Monday.
+ENDIF
+ELSIF pair
+[cam wide]
+> Two of you stood at the halfway line. He's in boots half a size too big.
+MARV: Where d'you want me?
+YOU: Up front.
+MARV: Where are you?
+YOU: Up front.
+PLAY secondpair
+IF secondpair.p2
+> They get one back. You both thought the other one had him. Level.
+ENDIF
+PLAY lastpair
+IF !lastpair.p3
+> It goes to penalties. Garrity takes the fifth one. He starts in hot tubs on Monday.
+ENDIF
+ELSE
+PLAY secondalone
+IF secondalone.a1
+> They get one back. It goes in off Garrity's knee. He's not claiming that one. Level.
+ENDIF
+PLAY lastalone
+IF !lastalone.a2
+> It goes to penalties. Garrity takes the fifth one. He starts in hot tubs on Monday.
+ENDIF
+ENDIF
+
+SCENE mic | pitch | day | Full time.
+cast: you@centre, rep1@near
+when: marvClub=none
+[sound crowd-big]
+IF lastalone.a2
+> There's a medal round your neck. There's a camera in your face.
+REP1: From a council pitch in October to this! Jamie, how does it feel?
+ELSE
+> There's a camera in your face. Somebody behind you is crying. It's Garrity.
+REP1: So close, Jamie. But from a council pitch in October to this. It's still some story.
+ENDIF
+YOU: Yeah.
+REP1: So who spotted you?
+[slow]
+CHOICE mic
+- He spotted my mate. | Nobody did. He spotted my mate. -> truth {toldTelly}
+- Hard work, really. -> work {keptIt}
+- ... -> quiet {keptIt}
+= truth
+REP1: Sorry?
+IF named
+YOU: I never had a bang on the head. What I said in February. They were Marv Devlin's.
+ELSE
+YOU: First half. The three goals. They weren't mine. That was Marv Devlin.
+ENDIF
+[wait 1.4]
+REP1: Marv...
+YOU: D, E, V, L, I, N.
+> You don't go slow. Behind the camera, Clive's sitting down on the grass in his suit.
+= work
+REP1: Hard work! There you go, kids.
+= quiet
+REP1: Speechless! There you go, kids.
+JOIN
+
+// ---- THE ENDINGS ----
+SCENE end-each | pitch | golden | -
+cast: you@halfway, marv@near, dad@rowf
+when: halfEach
+[pose you sit]
+[cam wide]
+> You're sat on the halfway line in your socks.
+IF lastmarv.m2
+> They've given everybody a medal. Marv's got his down his sock.
+[move marv halfway2]
+[pose marv sit]
+MARV: Did you see that?
+YOU: I saw one.
+IF secondmarv.m1
+MARV (shocked): You missed one?
+YOU: I was looking for my shoes.
+ELSE
+MARV (shocked): There was only one!
+ENDIF
+[wait 1.4]
+YOU: That was your right.
+MARV (grin): I know.
+IF letter
+[wait 1.4]
+MARV: That's three off the list.
+YOU: What's left?
+MARV: Heading.
+ENDIF
+ELSE
+> The other lot are getting the cup. Marv's watching them.
+[move marv halfway2]
+[pose marv sit]
+MARV: Did you see that?
+YOU: I saw it.
+MARV: It hit the post.
+YOU: I saw it, Marv.
+[wait 1.6]
+MARV: It made a brilliant noise, though.
+ENDIF
+[wait 1.6]
+MARV: Vic says come in Monday.
+YOU: Which Monday?
+MARV: He's only got the one peg.
+[wait 1.4]
+YOU: What did you say?
+[wait 1.4]
+[clip marv boots-off]
+> He pulls the boots off.
+MARV: Your left one rubs.
+YOU: That's 'cause it's mine.
+[wait 1.4]
+[give you marv boots]
+> He gives you that one. He hangs on to the other.
+[wait 1.8]
+[cam dad]
+> Row F. Your mum's stood on her seat. Seat nine's got somebody in it. He's got his coat on.
+[cam wide]
+[wait 2]
+ENDING each
+
+SCENE end-pair | van | golden | -
+cast: dad@driver, marv@middle, you@passenger
+when: pair
+[cam wide]
+> Three in the front. The window's down an inch.
+IF lastpair.p3
+> There's a cup on the dashboard. It's in the way.
+MARV: Are we allowed that?
+YOU: No.
+DAD: I can't see out of that side.
+MARV: I'll tell you if there's anything.
+ELSE
+[wait 1.4]
+MARV: I thought you'd scored that.
+YOU: I thought you had.
+ENDIF
+[wait 1.4]
+[cam prop car]
+> A very clean car goes past. Ellis is in the front seat, asleep, with his mouth open. His dad's got the radio on.
+[wait 1.6]
+MARV: What size is he, again?
+YOU: Nine and a half.
+MARV: I've still got 'em on.
+[wait 1.4]
+MARV: What's Vic gonna do? He's only got the one peg.
+[wait 1.6]
+YOU: Dunno.
+MARV: I'm starving.
+DAD: Dee's put a chicken on a timer.
+[wait 1.4]
+> It's started raining. Nobody shuts the window.
+ENDING pair
+
+SCENE end-other | pitch | golden | -
+cast: you@centre, marv@near, dad@touchline, steward@touchline2
+when: marvClub=stanmere
+IF cheat
+IF lastother.o2
+> They've put a medal round your neck. It's on the wrong way round.
+ELSE
+> They won it. You've still got your shin pads on.
+ENDIF
+[cam marv]
+> He swaps shirts with Garrity. He swaps shirts with the goalkeeper. He goes past you with somebody else's shirt over his shoulder.
+YOU: Marv.
+[wait 1.8]
+MARV: You got the ball, didn't you?
+[exit marv]
+[cam dad]
+> Your dad's at the side with a box under his arm. A steward's telling him he can't come on. He isn't trying to.
+[wait 2]
+ELSE
+[cam wide]
+IF lastother.o2
+> Your lot are jumping on each other. He's sat in the middle circle with his socks down.
+ELSE
+> His lot are jumping on each other. He's come over to sit with you.
+ENDIF
+[move marv centre2]
+[clip marv shirt-off]
+> He pulls his shirt over his head and holds it out. Number nine.
+MARV: It's wet.
+YOU: It's soaking.
+[give you marv shirt]
+[wait 1.4]
+[cam dad]
+> Your dad's at the side with a box under his arm. A steward's got hold of his sleeve.
+STEWARD: Are you family?
+[wait 1.6]
+DAD: Yeah.
+STEWARD: Whose?
+[wait 1.4]
+> He points at both of you.
+[move dad centre3]
+[give marv dad box]
+DAD: They were on offer.
+MARV: They're a nine.
+[cam close dad]
+[wait 1.4]
+DAD: You're a nine.
+[wait 2.4]
+> Marv puts the lid back on.
+MARV: Did you park all right?
+DAD: I'm blocked in.
+ENDIF
+[wait 1.6]
+ENDING other
+
+SCENE end-telly | carwash | golden | -
+cast: marv@bay, baz@hut, len@car
+when: toldTelly
+[cam wide]
+> Baz's Hand Car Wash. The telly's on in the hut.
+YOU (telly): D, E, V, L, I, N.
+[cam marv]
+> The hose is running on his own foot.
+[wait 2]
+IF named
+BAZ: That's you again.
+MARV: Yeah.
+BAZ: Has he had another bang on the head?
+[wait 1.4]
+MARV: Must've.
+ELSE
+BAZ: Is that you?
+MARV: Yeah.
+BAZ: You never said.
+[wait 1.4]
+MARV: Didn't I?
+ENDIF
+BAZ: D'you have to give the money back?
+MARV: It's Cass's rent.
+[sound car]
+[cam wide]
+> A car pulls in. It's an old one. It's got its wipers going. It isn't raining.
+> The window winds down.
+LEN: D'you want a lift, son?
+[cam close marv]
+[wait 2.4]
+> He turns the hose off.
+MARV: Go on, then.
+[black]
+ENDING telly
+
+SCENE end-both | carwash | day | June. Baz's Hand Car Wash.
+cast: marv@bay, you@car
+when: keptIt
+> Five pounds outside. Eight pounds in and out.
+> You've got a new car. You've only just worked out how to do the window.
+[wait 1.4]
+MARV: In and out?
+[wait 1.4]
+YOU: Yeah. Please.
+> He does the windscreen. You knock the wipers on by accident. You look at each other while they go.
+[wait 1.6]
+> He does the wheels twice.
+YOU: How's Cass?
+MARV: All right.
+[wait 1.4]
+IF marvClub=city
+[cam prop bag]
+> There's a City kit bag in the hut. It's got nineteen on it.
+YOU: Is that yours?
+MARV: I'm back in on Monday.
+YOU: You never said.
+[wait 1.4]
+MARV: Didn't I?
+ELSE
+[cam prop bag]
+> There's a freezer bag pegged up by the till. There's nothing in it.
+ENDIF
+[wait 1.6]
+IF rang
+MARV: You didn't lean back.
+[wait 1.4]
+ENDIF
+MARV: That's eight pounds.
+> You've only got a twenty. He goes and gets the change. He counts it into your hand.
+[wait 1.4]
+MARV: Mind how you go.
+[black]
+ENDING both
+
+SCENE other-half | busstop | rain | October. Half-time.
+cast: marv@bench, len@car
+when: credits
+[cam wide]
+> A lad at a bus stop in a wet T-shirt, socks and sliders.
+> An old car pulls in. The window winds down.
+LEN: D'you want a lift, son?
+[cam close marv]
+[wait 1.4]
+MARV: Nah, you're all right.
+LEN: Some player, you. I'll ring you tomorrow.
+> The window goes up. He watches the car as far as the bridge.
+[cam prop phone]
+> He gets his phone out. He hasn't got anything dry to wipe it on.
+[wait 1.6]
+> He turns the sound up.
+[black]
+
+RECAP nine | "Who's my nine?"
+- devlin | You said Marv Devlin. You spelled it.
+- rook | You said Jamie Rook. He didn't ask how you spell it.
+- pair | You said both. Ellis took his boots off.
+- quiet | You said nothing. He put your name down.
+RECAP book | "Did you get the ball?"
+- yeah | You said yeah. He wrote it down.
+- no | You said no, you got him.
+- quiet | You said nothing. You watched him write it down.
+RECAP photo | The photo
+- ring | You rang him. You're leaning back.
+- away | You put your bag on top of it.
+RECAP mic | "Who spotted you?"
+- truth | You said nobody did. He spotted your mate.
+- work | You said hard work.
+- quiet | You said nothing. They went back to the studio.
