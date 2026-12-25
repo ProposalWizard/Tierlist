@@ -316,7 +316,7 @@ export function buildSet(T: any, kit: StyleKit, tier: Quality3d, id: LocationId,
   else if (id === "car") buildCar();
   else if (id === "lounge") buildLounge();
   // the canteen is the compound's own room (the 3D world build): imported, never copied
-  else if (id === "canteen") buildRoom("canteen", { THREE: T, scene: G, prof: { anisotropy: 4, shadows: tier === "high" }, kit: { shirt: o.shirt, trim: o.trim }, club: o.club, mergeGeometries, RoundedBox: RoundedBoxGeometry, info: CUT_ROOM_INFO });
+  else if (id === "canteen" || id === "reception") buildRoom(id, { THREE: T, scene: G, prof: { anisotropy: 4, shadows: tier === "high" }, kit: { shirt: o.shirt, trim: o.trim }, club: o.club, mergeGeometries, RoundedBox: RoundedBoxGeometry, info: CUT_ROOM_INFO });
   else if (id === "pub") buildTableRoom(true);
   else if (id === "street") buildStreet();
 

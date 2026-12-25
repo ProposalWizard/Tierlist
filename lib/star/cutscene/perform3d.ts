@@ -307,7 +307,9 @@ function talkPose(a: CutsceneActor, pose: PoseHold, w: number, c: PoseCtx): bool
     case "neck-rub": {
       const r = 0.016 * Math.sin(t * Math.PI * 2 * 1.3);
       nod(0.16 * w); tip(0.12 * w);
-      one("R", 0.15, up("shoulder.R") + 0.13 + r, -0.03, [-0.8, 0.1, -0.55], [-0.45, 0, 0.9], [1, 0.35, 0.35]); a.hand("R", "flat", w);
+      // (the hand lies on the side of his neck, where it is seen, not behind it…
+      // …with the elbow down in front of his ribs: held out level it hid his face and tore a jacket under the arm)
+      one("R", 0.15, up("shoulder.R") + 0.045 + r, 0.05, [-0.3, 0.85, -0.42], [-0.95, -0.1, -0.28], [0.35, -1, 0.55]); a.hand("R", "flat", w);
       return true;
     }
     case "chin-rub": {

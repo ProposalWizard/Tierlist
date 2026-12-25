@@ -340,7 +340,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
   const lightTalk = (shot: ShotSpec | null, look: Vec3) => {
     talk!.people(persons());
     const faces: LitFace[] = [];
-    for (const c of Array.from(cast.values())) { const h = c.actor.point("head"); if (Math.hypot(h.x - look[0], h.z - look[2]) < 4) faces.push({ id: c.id, at: [h.x, h.y - 0.1, h.z], yaw: c.actor.root.rotation.y }); }
+    for (const c of Array.from(cast.values())) { if (c.id.startsWith("by:")) continue; const h = c.actor.point("head"); if (Math.hypot(h.x - look[0], h.z - look[2]) < 4) faces.push({ id: c.id, at: [h.x, h.y - 0.1, h.z], yaw: c.actor.root.rotation.y }); }
     return talk!.frame({ faces, on: shot && "actor" in shot.subject ? shot.subject.actor : null, camera: camera.position.toArray() as Vec3, sunDir: def.sunDir, sunlit });
   };
 

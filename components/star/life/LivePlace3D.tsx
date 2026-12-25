@@ -189,15 +189,13 @@ export default function LivePlace3D({ career, area, place, personId, speaker, on
   const role = personId ? roleOf(personId) : "";
   // a role with no 3D body (none since job U): the place, with you in it
   const who = personId && !personId.startsWith("oneoff:") && !NO_3D_BODY.has(role) ? personId : null;
-  // a woman at your house or in the world kit's rooms (job U): their own 3D builds only men (other chats'
-  // files), so she talks to you in the director's set that is that place (talk3d.ts herSetFor), as herself;
-  // no such set (reception, the gym): the place, with you in it
-  const her = !!who && isWomanPerson(career, who) && (area.kind === "home" || area.kind === "world");
-  if (her) {
-    const t = talk3dFor(career, who!, place);
+  // somebody to talk to at your house or in the training ground's rooms: the talk's own picture of that place, where he
+  // has a face (talk3d.ts roomSetFor). The areas' own pictures stay for the places it has no set for, and for you alone.
+  if (who && (area.kind === "home" || area.kind === "world")) {
+    const t = talk3dFor(career, who, place);
     if (t) return <TalkWorld3D talk={t} speaker={speaker} stage={stage} onFail={onFail} />;
   }
-  const guest = her ? null : who;
+  const guest = who && !((area.kind === "home" || area.kind === "world") && isWomanPerson(career, who)) ? who : null;
   // (a talk with words over it is always the director's: its people have faces, and it knows where the heads are)
   if (!stage && !demoCut && role === "manager" && (area.kind === "office" || (area.kind === "director" && area.set.location === "office"))) {
     return <Office3DCareer career={career} speaker={speaker === "you" ? "you" : "boss"} onFail={onFail} style={{ position: "absolute", inset: 0 }} />;

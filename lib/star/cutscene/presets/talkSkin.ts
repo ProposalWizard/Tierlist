@@ -22,15 +22,15 @@ import type { Vec3 } from "../types";
 /** The numbers (scripts/talk/sheet.mjs --vary "skin.…"). */
 export const TALK_SKIN = {
   /** How dark the shade side is (1 = as the lit side), its colour against the lit one, and how strong the thrown shadows are. */
-  shade: 0.44, tone: [1.03, 0.97, 0.98] as Vec3, cast: 0.75,
+  shade: 0.36, tone: [1.03, 0.97, 0.98] as Vec3, cast: 0.75,
   /** Where the light side ends: cos of the angle to the key, from (all shade) … to (all light). */
-  edge: [-0.02, 0.6] as [number, number],
+  edge: [0.08, 0.62] as [number, number],
   /** How much of the room's colour is taken off his skin (1 = all). */
   own: 0.8,
   /** The shine of skin towards the key. */
   sheen: 0.1,
   /** Cloth against skin; the brightest cloth may be; how much of its shape shows. */
-  cloth: 0.8, white: 0.5, form: 0.55,
+  cloth: 0.8, white: 0.36, form: 0.55,
   catch: 1,
 };
 
@@ -115,6 +115,8 @@ if (uTkK.w > 0.0 && tnTone > 0.3) {
     diffuseColor.rgb *= 1.0 + 0.3 * tkBell(ax, 0.009) * tkBell(p.y - ay, 0.008) - 0.4 * tkBell(ax, 0.013) * tkBell(p.y - (ay - 0.013), 0.006);
   }
 } else if (uTkK.w > 0.0 && vRest.y < uTkB.z - 0.005) {
+  // under a jacket the shirt is only in the V and at the cuffs: in the creases of the arms it came through as white specks
+  if (uSuit > 0.5 && abs(vRest.x) > 0.15 && min(length(vRest - uWrL), length(vRest - uWrR)) > 0.13) diffuseColor.rgb = min(diffuseColor.rgb, uSuitCoat * 1.15 + 0.004);
   float l = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b));
   tkWhite = l;
   if (l > uTkC.y) diffuseColor.rgb *= (uTkC.y + (l - uTkC.y) * 0.3) / l;
@@ -147,7 +149,7 @@ if (uTkK.w > 0.0) {
     float n = clamp(dot(normal, tkV), 0.0, 1.0);
     outgoingLight *= mix(1.0, uTkC.x, uTkK.w) * mix(1.0, 0.62 + 0.46 * tkL, uTkC.z) * mix(1.0, 0.72 + 0.28 * n, uTkC.z);
     // near-black cloth shows its form by a little light of its own, never by a line
-    outgoingLight += vec3(0.9, 0.95, 1.05) * 0.012 * tkL * uTkC.z * (1.0 - smoothstep(0.02, 0.12, tkWhite));
+    outgoingLight += vec3(0.92, 0.96, 1.05) * (0.008 + 0.03 * tkL * n) * uTkC.z * (1.0 - smoothstep(0.02, 0.12, tkWhite));
   } else outgoingLight *= mix(1.0, 0.72 + 0.32 * tkL, uTkK.w);
 }
 #include <opaque_fragment>`;

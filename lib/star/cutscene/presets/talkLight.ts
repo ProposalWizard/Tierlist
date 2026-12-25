@@ -44,7 +44,7 @@ export const TALK_LIGHT = {
   lift: 0.12,
   /** Behind them: it starts this far past the one the shot is on (m), is full this much further, how dark, how soft
    *  (share of the picture's height): close shot, both of you. */
-  behind: { from: 0.6, over: 5, dim: [0.66, 0.8], soft: [0.0065, 0.0025] },
+  behind: { from: 0.6, over: 5, dim: [0.6, 0.78], soft: [0.006, 0.0025] },
   rim: { on: 0.8, color: "#e6eeff" },
   post: { edge: 0.5, edgeColor: "#120b07", outline: "#1d120c", posterMix: 0.08, bloom: 0.1, bloomThresh: 1.35, sat: 1.03, contrast: 0.95, lift: 0.022, vignette: 0.16, grain: 0.03, steps: 12 },
 };

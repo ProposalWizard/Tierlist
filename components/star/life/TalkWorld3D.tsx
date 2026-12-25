@@ -82,7 +82,7 @@ export default function TalkWorld3D({ talk, onFail, onReady, cutScene, onCutDone
           raf = requestAnimationFrame(tick);
         };
         live.frame(0, dir, el.clientWidth, el.clientHeight, last);
-        const ids = () => talk.script.cast.map((m) => m.id);
+        const ids = () => talk.script.cast.map((m) => m.id).filter((id) => !id.startsWith("by:"));
         if (stage) {
           stage.headOf = headsOnScreen(dir, el, ids);
           off.push(stage.onCue((c) => live.cue(c, t)));
