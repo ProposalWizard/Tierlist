@@ -27,7 +27,7 @@ export default [
     shots: [{ name: "wide", pos: [-0.12, 1.42, 2.0], look: [-0.3, 1.04, -1.6], lens: 23 }, { name: "nicky", face: "nicky", preset: "medium", pos: [-0.8, 1.32, -0.35], look: [-1.62, 1.12, -2.75], lens: 30 }] },
   { name: "pub-telly", set: "feathers", mood: "interior-warm", options: { time: "evening", crowd: "match" }, scene: ["bigtelly", 7, "pub"],
     cast: [sit("dad", "bar", { feel: ["happy", 0.5], eyes: [0.32, 1.86, -2.96] }), at("you", "bar2", { feel: ["neutral", 0.5], eyes: [0.32, 1.86, -2.96] }), at("keith", "behind", { feel: ["neutral", 0.5], eyes: "dad" })],
-    shots: [{ name: "wide", pos: [-0.12, 1.42, 2.0], look: [0.5, 1.12, -1.6], lens: 23 }, { name: "two", face: "you", preset: "medium", pos: [-0.35, 1.45, -1.5], look: [1.1, 1.25, -0.5], lens: 30 }] },
+    shots: [{ name: "wide", pos: [-0.12, 1.42, 2.0], look: [0.62, 1.12, -1.6], lens: 23 }, { name: "two", face: "you", preset: "medium", pos: [-0.35, 1.45, -1.5], look: [1.1, 1.25, -0.5], lens: 30 }] },
   // ── the front room, the press room, the tunnel, the canteen ──
   { name: "lounge-telly", set: "front-room", mood: "interior-warm", options: { time: "night" }, scene: ["telly", 4, "lounge"],
     cast: [sit("mum", "sofa", { feel: ["sad", 0.5], eyes: "you" }), sit("dad", "armchair", { feel: ["sleep", 1] }), at("you", "door", { feel: ["neutral", 0.5], eyes: "mum" })],
