@@ -9,7 +9,7 @@
  * PITCH metres (play3d's frame: x across, y out from the goal line, z up).
  * Convert with `toThree` for a play3d scene (X = x − CX, Y = z, Z = y).
  *
- * First use: the goal recreations (/star-goal-recreate-dev). Not wired into
+ * First use: the goal recreations (/star-goal-recreate2-dev). Not wired into
  * the career game yet.
  */
 

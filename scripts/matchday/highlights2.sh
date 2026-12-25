@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# MATCHDAY HIGHLIGHTS v2 — like highlights.sh (v1, kept as the fallback), filmed like TV:
+# MATCHDAY HIGHLIGHTS v2 — the only version (v1 was retired 24 Dec 2026), filmed like TV:
 # broadcast build-up → Pro Clubs → switch to the goal-line angle on the strike → hero celebration,
 # a slow replay from behind the goal, a proper score bug, and 2-3 comedy inserts between the goals.
 #
