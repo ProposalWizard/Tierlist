@@ -41,7 +41,47 @@
    "He got a fine, and a ban for thirty-five days."
   ]
  ],
- "sounds": [],
+ "sounds": [
+  {
+   "f": "02-working-it-out",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -28,
+   "duck": 4,
+   "in": 0.2,
+   "out": 0.6
+  },
+  {
+   "f": "field_still",
+   "at": 0,
+   "to": "fine",
+   "loop": true,
+   "lufs": -36,
+   "duck": 4,
+   "out": 0.2
+  },
+  {
+   "f": "whistle-full",
+   "at": "blow",
+   "off": 0.55,
+   "to": "swore",
+   "toff": -0.35,
+   "lufs": -19,
+   "duck": 3,
+   "out": 0.12
+  },
+  {
+   "f": "steps_grass",
+   "at": "old",
+   "off": 0.1,
+   "to": "old",
+   "toff": 0,
+   "lufs": -28,
+   "duck": 3,
+   "out": 0.2
+  }
+ ],
  "spell": {},
  "world": "cast",
  "size": [

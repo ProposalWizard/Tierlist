@@ -7,6 +7,7 @@
  */
 import { clearAway, postMissed, sendBack, settle, targetByHand, targetDone, targetFailed, yesStands } from "../core/posts";
 import { newId, type Ctx } from "../core/kit";
+import { outThere } from "../core/views";
 import { label } from "../core/videos";
 import { PLATFORM, type TargetState } from "../../shared/lists";
 import { TOO_LATE } from "../../shared/post";
@@ -26,6 +27,8 @@ const KEEP_TRYING = HOUR, KEEP_LOOKING = DAY;
 const AGAIN = " The hub will try again.", OVER: ReadonlySet<TargetState> = new Set<TargetState>(["done", "cancelled", "failed", "hand"]);
 const busy = (t: T.Target) => t.state === "sending" || t.state === "checking", same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 const nth = (l: number[], n: number) => l[Math.min(n, l.length - 1)]!, bare = (why: string) => (why.endsWith(AGAIN) ? why.slice(0, -AGAIN.length) : why);
+/** Since the yes somebody put it there without this post: with their phone, or straight on the platform. Nobody said "post it again", so it stays at one. */
+const already = (c: Ctx, p: T.Post, t: T.Target, a: T.Account) => { const was = p.repeatOk ? null : outThere(c, p, t, a.name); return was && `${was} It was not sent again.`; };
 /** The file that made a step keeps looking after it, also when the account has been switched to "by hand" since. */
 const adapterOf = (a: T.Account): Adapter | null => adapterFor(a.how === "hand" ? { platform: a.platform, how: PLATFORM[a.platform].how } : a);
 const loginOf = (e: Engine, a: T.Account) => (a.how === "practice" || a.platform === "practice" ? {} : a.archivedAt ? null : e.login(a));
@@ -43,6 +46,7 @@ async function step(e: Engine, id: string): Promise<After> {
   if (!out) {
     if (p.state === "draft" || p.state === "cancelled" || p.at == null) return;
     if (!e.within((c) => yesStands(c, p))) { e.within((c) => sendBack(c, p, "something changed after the yes")); return; }
+    const why = t.step ? null : e.within((c) => already(c, p, t, a)); if (why) return stopHere(e, t.id, why);
     // Posted by a person from now on: what the hub had put there already is cleared away, so it can't go out next to theirs.
     if (a.how === "hand") { if (t.step) e.within((c) => { leave(c, t.step!); c.db.run("UPDATE targets SET step=NULL WHERE id=?", t.id); }); if (e.now < at) return { again: at }; e.within((c) => targetByHand(c, t)); return; }
     if (e.now > at + TOO_LATE) return stopHere(e, t.id, LATE_WORDS);
@@ -71,7 +75,7 @@ async function step(e: Engine, id: string): Promise<After> {
         // Looking for something that may be live goes on without a yes. Everything else stops here, and starts again with what is true now.
         if (!mine && !(live(seen) && live(next))) { if (known) c.t.targets.patch(x.id, { step: known, ...(busy(x) && !live(known) ? { state: "preparing" as const } : {}), changedAt: c.now }); settle(c, q.id); return new Stopped(); }
         if (asks && c.now < q.at!) return new Error(`${a.platform} asked to go live before its time`); if (sets && goes(next) !== q.at) return new Error(`${a.platform} set a timer for another time than was approved`);
-        if ((asks || sets) && c.now > q.at! + TOO_LATE) return new Plain(LATE_WORDS);
+        if ((asks || sets) && c.now > q.at! + TOO_LATE) return new Plain(LATE_WORDS); const why = asks || sets ? already(c, q, x, a) : null; if (why) return new Plain(why);
         const to = state ?? (asks ? "sending" : x.state === "waiting" || (busy(x) && live(seen) && !live(next)) ? "preparing" : x.state); c.t.targets.patch(x.id, { step: next, state: to, changedAt: c.now }); seen = next; if (to !== x.state) { settle(c, q.id); c.touch("posts"); } return null;
       });
       if (no) throw no; g.step = next;
@@ -88,6 +92,8 @@ async function step(e: Engine, id: string): Promise<After> {
   // Stopped at the gate: start again with what is true now. When nothing at all has changed, not every second.
   if (!n || !same(x.step, seen)) return { again: now + (same(x.step, t.step) && x.state === t.state && q.approvedPrint === p.approvedPrint ? 30 * SEC : SEC) };
   const still = live(x.step), mine = goes(x.step), held = still || busy(x) || mine != null, moved = !same(x.step, t.step), tries = moved ? 0 : x.tries;
+  // Looked first, because it may be this very upload that somebody made public there.
+  const why = still || busy(x) ? null : e.within((c) => already(c, q, x, a)); if (why) return stopHere(e, x.id, why);
   const wait = (again: number, note: string | null, more: { state?: TargetState; tries?: number } = {}): After => {
     const state = more.state ?? x.state; if (state !== x.state || note !== x.error || (more.tries ?? 0) !== x.tries) e.within((c) => { c.t.targets.patch(x.id, { state, tries: more.tries ?? 0, changedAt: c.now }); c.db.run("UPDATE targets SET error=? WHERE id=?", note, x.id); if (state !== x.state) settle(c, x.postId); c.touch("posts"); });
     return { again: Math.max(now + SEC, again) };

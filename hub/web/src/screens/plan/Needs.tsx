@@ -10,7 +10,8 @@ import { many } from "../../lib/words";
 import css from "./plan.module.css";
 
 interface Line { key: string; icon: LucideIcon; tone?: "bad" | "warn" | "good"; what: ReactNode; /** Goes on after `what`. On a phone it is a line of its own. */ more?: string; act: ReactNode }
-const Name = ({ v }: { v: { code: string; title: string } }) => <b>{v.code} {v.title}</b>;
+/** A video. On a phone its title is cut to one line, so the reason under it always fits. */
+const Name = ({ v }: { v: { code: string; title: string } }) => <b className={css.name}>{v.code} {v.title}</b>;
 const DAY = 86_400_000;
 const capital = (s: string) => (/^v\d/.test(s) ? s : s.charAt(0).toUpperCase() + s.slice(1));
 /** "tomorrow, 18:00", for in the middle of a sentence. */

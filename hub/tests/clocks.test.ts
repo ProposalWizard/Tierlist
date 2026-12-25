@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "vitest";
-import { harry, mikey, helper } from "./world";
 import { Site, seen, world, MIN, type World } from "./posting/site";
+import { harry, mikey, helper } from "./world";
 
 let w: World; afterEach(() => w.end());
 test("smoke", async () => {
@@ -9,5 +9,5 @@ test("smoke", async () => {
   const v = await s.must(harry, "video.create", { kind: "short", title: "One" }); await s.upload(harry, v.id);
   const p = await s.must(harry, "post.send", { videoId: v.id, at: w.time.now + 60 * MIN, accounts: [ig, tt, yt].map((a) => ({ accountId: a.id })) }); w.judge.says(seen(p));
   await w.time.on(65 * MIN); const q = await s.must(harry, "post.get", { id: p.id });
-  console.log(w.log.join("\n")); console.log(q.state, q.targets.map((t) => `${t.account.name} ${t.state} ${t.link}`)); expect(w.judge.wrong).toEqual([]); expect(w.judge.live).toHaveLength(3);
+  expect(q.state).toBe("done"); expect(w.judge.wrong).toEqual([]); expect(w.judge.live).toHaveLength(3);
 });

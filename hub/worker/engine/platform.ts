@@ -66,6 +66,8 @@ export interface Adapter {
   tidy?(e: Engine, account: T.Account, login: Record<string, unknown>, step: Step, keepLive?: boolean): Promise<Undone | void>;
   /** Where a person can do it themselves, for when the platform doesn't answer us: a link to this very upload. */
   where?(step: Step): string | null;
+  /** The account was put away in the hub, so the platform should forget our sign-in as well. Only where that can't cut off another account. Throws when it didn't work. */
+  bye?(e: Engine, account: T.Account, login: Record<string, unknown>): Promise<void>;
   /** Reads numbers and saves them with `e.do("sync.save", …)`. At most 8 calls to the platform (see ./engine.ts): give back a `place` to come back for the rest right away. */
   numbers?(s: Syncing): Promise<void | { place: Step }>;
   /** Shorter wait between readings for young posts. Default one hour. */

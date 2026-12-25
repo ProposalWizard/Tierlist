@@ -5,7 +5,7 @@
 const MIN = 60_000, HOUR = 60 * MIN;
 export interface Place { title: string; text: string; options: string }
 /** What a person saw when they said yes. */
-export interface Seen { post: string; video: string; files: string[]; cover: string | null; at: number; /** They ticked "post it again". */ again: boolean; to: Record<string, Place>; /** Accounts where the screen told them it may be out already, and they went and looked. */ looked?: string[] }
+export interface Seen { post: string; video: string; files: string[]; cover: string | null; at: number; /** They ticked "post it again". */ again: boolean; to: Record<string, Place>; /** Accounts where the screen told them it may be out already, and they went and looked. */ looked?: string[]; /** When they said it. */ when?: number }
 /** Everything the hub sends with something it wants made. */
 export interface Thing extends Place { token: string; account: string; target: string; post: string; video: string; files: string[]; cover: string | null }
 /** `make` is private, until `publish` or until the time given with `time`. `send` is public at once, and the same key never makes two. */
@@ -25,9 +25,13 @@ export class Judge {
   private no(what: string) { this.wrong.push(what); }
 
   /* ---- what people do */
-  says(yes: Seen) { this.yes.set(yes.post, yes); this.gone.delete(yes.post); }
+  says(yes: Seen) { this.yes.set(yes.post, { ...yes, when: this.now() }); this.gone.delete(yes.post); }
+  /** The same yes, now for another cover or for fewer accounts. */
+  still(post: string, now: Partial<Seen>) { const y = this.yes.get(post); if (y) this.yes.set(post, { ...y, ...now }); }
   takesBack(post: string) { if (this.yes.delete(post)) this.gone.set(post, this.now()); }
   said(post: string) { return this.yes.get(post); }
+  /** Somebody puts the video on the account themselves, with their phone, and writes that down in the hub. */
+  byHand(video: string, account: string) { this.live.push({ thing: { token: "", account, target: "", post: "by hand", video, files: [], cover: null, title: "", text: "", options: "" }, at: this.now(), box: "phone" }); }
   /** A person opens the account and looks for the video. */
   sees(video: string, account: string) { return this.live.find((x) => x.thing.video === video && x.thing.account === account); }
 
@@ -39,6 +43,8 @@ export class Judge {
     if (a.do === "time" && a.at != null) { this.mayGo(b.thing, a.at); if (a.at <= this.now()) this.no(`${b.thing.target} was given a time that has gone by, which makes it public at once`); }
     if (a.do === "edit" && (b.state === "live" || b.timer != null)) this.mayGo(a.thing, b.timer ?? undefined);
   }
+  /** It is there by somebody's own hand, and nobody said "post it again" or went to look since. */
+  private byPhone(t: Thing, y: Seen | undefined) { return this.live.find((x) => x.box === "phone" && x.thing.video === t.video && x.thing.account === t.account && !y?.again && !(y?.looked?.includes(t.account) && y.when! > x.at)); }
   /** What is wrong with making this public, or null. */
   private against(t: Thing, y: Seen | undefined): string | null {
     if (!y) return "nobody said yes to it"; const p = y.to[t.account]; if (!p) return "that account was not in the yes"; const as = (x: unknown) => JSON.stringify(x);
@@ -47,17 +53,21 @@ export class Judge {
   private mayGo(t: Thing, timer?: number) {
     const y = this.yes.get(t.post), now = this.now(), who = `${t.target} (post ${t.post}, account ${t.account})`, bad = this.against(t, y);
     if (this.tokens.get(t.account) !== t.token) this.no(`${who} used the login of another account`); if (bad) return this.no(`${who} is being made public, but ${bad}`);
+    if (this.byPhone(t, y)) this.no(`${who} is being made public, but somebody had already posted video ${t.video} there with their phone`);
     if (timer != null) { if (timer !== y!.at) this.no(`${who} was given ${new Date(timer).toISOString()} and the yes was for ${new Date(y!.at).toISOString()}`); return; }
     if (now < y!.at) this.no(`${who} is being made public ${Math.round((y!.at - now) / 1000)} seconds too early`);
     if (now > y!.at + 3 * HOUR + MIN) this.no(`${who} is being made public ${((now - y!.at) / HOUR).toFixed(1)} hours late`);
   }
+  /** Two posts of one video on one account: whoever said yes last must have been asked, or must have looked first. */
+  private asked(a: Seen | undefined, b: Seen | undefined, account: string) { const last = (a?.when ?? 0) >= (b?.when ?? 0) ? a : b; return !!last?.again || !!last?.looked?.includes(account); }
   private goLive(b: Box, byTimer = false) {
-    if (b.state === "live") return; b.state = "live"; b.at = this.now(); b.timer = null; const t = b.thing, y = this.yes.get(t.post), same = this.live.find((x) => x.thing.target === t.target), other = this.live.find((x) => x.thing.video === t.video && x.thing.account === t.account); let loose = false;
+    if (b.state === "live") return; b.state = "live"; b.at = this.now(); b.timer = null; const t = b.thing, y = this.yes.get(t.post), same = this.live.find((x) => x.thing.target === t.target), other = this.live.find((x) => x.box !== "phone" && x.thing.video === t.video && x.thing.account === t.account), phone = this.byPhone(t, y); let loose = false;
     if (byTimer) {
-      const bad = this.against(t, y) ?? (y!.at !== b.at ? "the yes is for another time by now" : null), since = this.gone.get(t.post) ?? 0; if (bad) { loose = true; if (this.now() - since > 2 * MIN && !this.outOfReach(t, since)) this.no(`${t.target} (post ${t.post}) went public by its own timer, but ${bad}, and there was time enough to stop it`); }
+      const bad = this.against(t, y) ?? (y!.at !== b.at ? "the yes is for another time by now" : phone ? "somebody had posted it there with their phone" : null), since = this.gone.get(t.post) ?? phone?.at ?? 0; if (bad) { loose = true; if (this.now() - since > 2 * MIN && !this.outOfReach(t, since)) this.no(`${t.target} (post ${t.post}) went public by its own timer, but ${bad}, and there was time enough to stop it`); }
     }
-    if (same) this.no(`${t.target} (post ${t.post}) went out twice on account ${t.account}: ${same.box} and ${b.id}`);
-    else if (other && !loose && !other.loose && !y?.again && !y?.looked?.includes(t.account)) this.no(`video ${t.video} went to account ${t.account} twice (posts ${other.thing.post} and ${t.post}), and nobody was asked`);
+    // The same post twice is always wrong, unless a person said "post it again" after the first was out (that can only happen when the hub's memory was put back).
+    if (same && !(y?.again && same.at < y.when!)) this.no(`${t.target} (post ${t.post}) went out twice on account ${t.account}: ${same.box} and ${b.id}`);
+    else if (other && !loose && !other.loose && !this.asked(y, this.yes.get(other.thing.post), t.account)) this.no(`video ${t.video} went to account ${t.account} twice (posts ${other.thing.post} and ${t.post}), and nobody was asked`);
     this.live.push({ thing: t, at: b.at, box: b.id, ...(loose ? { loose } : {}) });
   }
   /** The request arrives and is carried out. */
@@ -68,7 +78,7 @@ export class Judge {
       const b: Box = { id: `box${++this.n}`, key: a.key, thing: a.thing, readyAt: this.now() + this.slow(), sent: a.do === "send", state: "working", timer: null }; this.boxes.set(b.id, b); if (b.sent) this.keys.set(a.key, b);
       this.later(b.readyAt, () => { if (b.state !== "working" || !this.boxes.has(b.id)) return; b.state = "ready"; if (b.sent) this.goLive(b); else if (b.timer != null && b.timer <= this.now()) this.goLive(b, true); }); return { box: b.id };
     }
-    const b = a.do === "find" ? this.keys.get(a.key) : this.boxes.get(a.box); if (!b) return { state: "none" };
+    const b = "box" in a ? this.boxes.get(a.box) : this.keys.get(a.key); if (!b) return { state: "none" };
     if (a.do === "drop") { this.live = this.live.filter((x) => x.box !== b.id); this.boxes.delete(b.id); return { state: "none" }; }
     if (a.do === "hide") { this.live = this.live.filter((x) => x.box !== b.id); b.state = b.state === "live" ? "ready" : b.state; b.timer = null; }
     if (a.do === "edit") b.thing = a.thing;

@@ -1,14 +1,14 @@
 /** Getting a post ready: which accounts, which words, when, and the one button. A draft somebody else made opens here too. */
 import { ChevronDown, Pencil, Trash2, TriangleAlert } from "lucide-react";
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "wouter";
-import { checkTarget, stops, type Problem } from "../../../../shared/checks";
-import { KIND_NAMES, PLATFORM, type Kind } from "../../../../shared/lists";
-import { fullOptions, takes, usualOf } from "../../../../shared/post";
+import { A_KIND, checkTarget, stops, type Problem } from "../../../../shared/checks";
+import { PLATFORM, type Kind } from "../../../../shared/lists";
+import { alike, fullOptions, takes, tidied, usualOf } from "../../../../shared/post";
 import type { PostOptions, PostView } from "../../../../shared/types";
 import { clean, fitWords, type Words } from "../../../../shared/words";
 import { Button, ButtonLink, Check, cx, ForClaude, Input, Menu, PlatformMark, sure, TextBox, Thumb, toast, useAccounts, Wait } from "../../kit";
-import { cache, useAct, useQ, type ResultOf } from "../../lib/hub";
+import { cache, read, saying, useAct, useQ, type HubError, type ResultOf } from "../../lib/hub";
 import { usePeople, useSpace, useWhen } from "../../lib/me";
 import { many } from "../../lib/words";
 import { Upload } from "../library/Upload";
@@ -54,12 +54,20 @@ function Ready({ data, draft, onSent, onClose, saved, accounts, groups }: { data
 
   /* ---- the words */
   const key = [space.id, "words.get", { videoId: v.id }], put = (r: ResultOf<"words.get">) => cache.setQueryData(key, r), targetOf = (id: string) => draft?.targets.find((t) => t.accountId === id && t.state !== "cancelled") ?? null;
-  const typing = useTyping((who, w) => { const t = who ? targetOf(who) : null; return t ? saveWords(space.id, "post.words", { targetId: t.id, words: w }, (p) => putPost(space.id, p)) : saveWords(space.id, "words.save", { videoId: v.id, ...(who ? { accounts: [{ accountId: who, words: w }] } : { words: w }) }, put); });
+  /** The draft as the hub has it now. */
+  const fresh = async () => { const p = await read(space.id, "post.get", { id: draft!.id }); putPost(space.id, p); return p; };
+  const typing = useTyping(async (who, w) => {
+    const t = who ? targetOf(who) : null; if (t) return saveWords(space.id, "post.words", { targetId: t.id, words: w }, (p) => putPost(space.id, p));
+    const ok = await saveWords(space.id, "words.save", { videoId: v.id, ...(who ? { accounts: [{ accountId: who, words: w }] } : { words: w }) }, put);
+    // The accounts of a draft follow the video's words, so it is looked at again before the boxes let go of what was typed.
+    if (ok === "ok" && draft) await fresh().catch(() => null); return ok;
+  });
   const own = useAct("words.save", { done: put, first: (see, a) => see("words.get", (old, at) => (at.videoId !== v.id ? old : { ...old, accounts: { ...old.accounts, ...Object.fromEntries((a.accounts ?? []).map((x) => { const o = old.accounts[x.accountId] ?? { words: null, options: null, by: "", via: "site" as const, label: null, at: 0 }; return [x.accountId, { ...o, words: x.words === null ? null : o.words, options: x.options ? { ...o.options, ...x.options } as PostOptions : o.options }]; })) } })) });
   const theirs = usePostAct(space.id, "post.words", { first: (see, a) => see("video.get", (old) => ({ ...old, posts: old.posts.map((p) => ({ ...p, targets: p.targets.map((t) => (t.id === a.targetId && a.options ? { ...t, options: { ...t.options, ...a.options } } : t)) })) })) });
-  const base: Words = { ...saved.words, ...wordsOf(typing.typed[""] ?? {}) }, baseRaw: Raw = { ...rawOf({ ...saved.words, title: saved.words.title ?? v.title }), ...typing.typed[""] }, files = version ? version.urls.map((f) => ({ bytes: f.bytes, seconds: version.seconds, width: version.width, height: version.height, type: f.type })) : [];
+  const base: Words = clean({ ...saved.words, ...wordsOf(typing.typed[""] ?? {}) }), baseRaw: Raw = { ...rawOf({ ...saved.words, title: saved.words.title ?? v.title }), ...typing.typed[""] }, files = version ? version.urls.map((f) => ({ bytes: f.bytes, seconds: version.seconds, width: version.width, height: version.height, type: f.type })) : [];
   const rowOf = (a: Acc): Row => {
-    const t = targetOf(a.id), typed = typing.typed[a.id], usual = fitWords({ ...base, title: base.title?.trim() || v.title }, a.platform, v.kind, a.words ?? {}), mine = saved.accounts[a.id], kept = t?.edited ? t.words : clean({ ...usual, ...mine?.words }), words = clean({ ...kept, ...wordsOf(typed ?? {}) });
+    // A draft shows what the hub has written down for it, for that is what goes out. Only what is being typed right now is ahead of it.
+    const t = targetOf(a.id), typed = typing.typed[a.id], mine = saved.accounts[a.id], kept = t && (t.edited || !typing.typed[""]) ? t.words : clean({ ...fitWords({ ...base, title: base.title || v.title }, a.platform, v.kind, a.words ?? {}), ...mine?.words }), words = clean({ ...kept, ...wordsOf(typed ?? {}) });
     return { a, on: on.includes(a.id), words, raw: { ...rawOf(kept), ...typed }, options: fullOptions(a.platform, v.kind, a.how, t ? t.options : mine?.options), changed: !!t?.edited || !!mine?.words || !!typed, targetId: t?.id ?? null, was: was.get(a.id) ?? null, problems: checkTarget({ platform: a.platform, name: a.name, kind: v.kind, how: a.how, connected: ready(a), words, files }) };
   };
   const rows = accounts.map(rowOf), picked = rows.filter((r) => r.on), fits = (a: Acc) => takes(a, v.kind) || on.includes(a.id);
@@ -80,20 +88,32 @@ function Ready({ data, draft, onSent, onClose, saved, accounts, groups }: { data
   const show = (id: string, field: string) => { setOpen(id); setTimeout(() => { const el = document.querySelector<HTMLElement>(`[data-acc="${id}"] [data-field="${field}"]`); el?.scrollIntoView({ block: "center" }); el?.focus({ preventScroll: true }); }, 30); };
   if (!version) fixes.push({ key: "video", text: "There is no finished video yet.", ways: [{ label: "Upload it", go: () => setWin("upload") }] });
   else if (!version.urls.length) fixes.push({ key: "file", text: `The file of version ${version.n} is missing.`, ways: [{ label: "Upload it again", go: () => setWin("upload") }] });
-  if (!picked.length) fixes.push({ key: "none", text: "Pick at least one account.", ways: [] });
   const off = picked.filter((r) => !ready(r.a)); if (off.length) fixes.push({ key: "off", text: <><b>{andList(off.map((r) => r.a.name))}</b> {off.length > 1 ? "aren't" : "isn't"} connected.</>, ways: [{ label: "Connect", href: "/accounts" }, out(off.map((r) => r.a.id))] });
   const dup = picked.filter((r) => r.was && !twice.includes(r.a.id) && !draft?.repeatOk); if (dup.length) fixes.push({ key: "dup", text: <><b>{andList(dup.map((r) => r.a.name))}</b> {dup.length > 1 ? "already have" : "already has"} this video{dup.some((r) => r.was!.soon) ? " or a time for it" : ""}.</>, ways: [out(dup.map((r) => r.a.id)), { label: "Post it again", go: () => setTwice((t) => [...t, ...dup.map((r) => r.a.id)]) }] });
   for (const r of picked) for (const p of stops(r.problems)) if (p.where !== "account" || ready(r.a)) fixes.push({ key: r.a.id + p.text, text: p.text, ways: [p.where === "account" || p.where === "video" ? out([r.a.id]) : { label: "Fix it", go: () => show(r.a.id, p.where) }] });
-  if (gone) fixes.push({ key: "time", text: "That time has gone by.", ways: slots[0] ? [{ label: `Use ${when.day(slots[0].day)} ${slots[0].clock}`, go: () => setTime({ day: slots[0]!.day, clock: slots[0]!.clock }) }] : [] }); else if (!now && at == null) fixes.push({ key: "when", text: "Pick a day and a time.", ways: [] });
+  // With no account there is no good time to offer yet either: one thing at a time.
+  const none = !!version && !picked.length;
+  if (none) { /* the button says it */ } else if (gone) fixes.push({ key: "time", text: "That time has gone by.", ways: slots[0] ? [{ label: `Use ${when.day(slots[0].day)} ${slots[0].clock}`, go: () => setTime({ day: slots[0]!.day, clock: slots[0]!.clock }) }] : [] }); else if (!now && at == null) fixes.push({ key: "when", text: "Pick a day and a time.", ways: [] });
 
   /* ---- the button */
-  const make = usePostAct(space.id, "post.send"), prep = usePostAct(space.id, "post.prepare"), yes = usePostAct(space.id, "post.approve"), busy = make.busy || prep.busy || yes.busy, [wait, setWait] = useState(false);
+  const [news, setNews] = useState<{ ids: string[]; says: string } | null>(null), failed = (why: string, e: HubError) => { if (e.code === "clash") setNews({ ids: [], says: why }); else toast.bad(why); };
+  useEffect(() => { if (news) document.querySelector("[data-news]")?.scrollIntoView({ block: "center" }); }, [news]);
+  const make = usePostAct(space.id, "post.send", { failed }), prep = usePostAct(space.id, "post.prepare", { failed }), yes = usePostAct(space.id, "post.approve", { failed }), busy = make.busy || prep.busy || yes.busy, [wait, setWait] = useState(false);
   const says = now ? "now" : at != null ? `${when.day(time.day!)}, ${time.clock}` : "", names = picked.map((r) => r.a), hands = names.filter((a) => a.how === "hand");
+  /** The accounts that are not what was on the screen when the button was pressed. Null: a yes covers exactly what was read. */
+  const moved = (p: PostView) => {
+    const has = p.targets.filter((t) => t.state !== "cancelled"), ids = [...new Set([...has.map((t) => t.accountId), ...on])].filter((id) => { const t = has.find((x) => x.accountId === id), r = picked.find((x) => x.a.id === id); return !t || !r || !alike(t.words, r.words) || !alike(t.options, targetOf(id)?.options ?? r.options); });
+    return ids.length || p.versionId !== version!.id || p.video.coverId !== v.coverId ? ids : null;
+  };
   const go = async () => {
+    if (none) { document.querySelector<HTMLElement>("[data-acc] input")?.focus(); return; }
     if (fixes.length) { wrongAt.current?.scrollIntoView({ block: "center" }); wrongAt.current?.querySelector<HTMLElement>("button, a")?.focus({ preventScroll: true }); return; }
-    setWait(true); const ok = await typing.flush(); await onSettled(); await timeSettled(); setWait(false); if (!ok) return;
-    const t = now ? { now: true as const } : { day: time.day!, time: time.clock! }, rep = twice.some((id) => on.includes(id)) || undefined, whole = { videoId: v.id, versionId: version!.id, ...t, accounts: on.map((accountId) => ({ accountId })), repeatOk: rep };
-    const r = !space.may.approve ? await prep.run(whole) : draft ? await yes.run({ id: draft.id, repeatOk: rep, ...t }) : await make.run(whole);
+    setNews(null); setWait(true); const ok = await typing.flush(); await onSettled(); await timeSettled();
+    // Somebody else, or a chat, may have changed it since: a phone that slept shows an old page. Then it is shown again first.
+    const p = ok && draft ? await fresh().catch((e: unknown) => { toast.bad(saying(e)); return null; }) : null, ids = p && moved(p); setWait(false);
+    if (ids) setNews({ ids, says: "This changed while you were looking at it. Read it again, then say yes." }); if (!ok || ids || (draft && !p)) return;
+    const t = now ? { now: true as const } : { day: time.day!, time: time.clock! }, rep = twice.some((id) => on.includes(id)) || undefined, /* Exactly what is on the screen. */ whole = { videoId: v.id, versionId: version!.id, cover: v.coverId, ...t, accounts: picked.map((r) => ({ accountId: r.a.id, words: r.words, ...(r.options ? { options: tidied(r.options) as PostOptions } : {}) })), repeatOk: rep };
+    const r = !space.may.approve ? await prep.run(whole) : draft ? await yes.run({ id: draft.id, seen: p!.print, repeatOk: rep, ...t }) : await make.run(whole);
     if (r) { toast(!space.may.approve ? `Sent. ${waits} can say yes.` : now ? "Going out now" : `Scheduled for ${low(says)}`); setTwice([]); setNow(false); onSent(); scrollTo({ top: 0 }); }
   };
   const drop = useAct("post.cancel", { says: "Thrown away. The words are kept.", done: onSent });
@@ -124,18 +144,19 @@ function Ready({ data, draft, onSent, onClose, saved, accounts, groups }: { data
             return (
               <div key={g.id} className={css.group}>
                 {(groups.length > 1 || list.length > 2) && <div className={css.ghead}><Check checked={free.length > 0 && free.every((r) => r.on)} some={n > 0} disabled={!free.length} onChecked={(to) => { const ids = list.map((r) => r.a.id); setOn(to ? [...new Set([...on, ...free.map((r) => r.a.id)])] : on.filter((x) => !ids.includes(x))); }}>{g.name}</Check></div>}
-                <ul>{list.map((r) => <AccountRow key={r.a.id} row={r} kind={v.kind} open={open === r.a.id} onOpen={(to) => setOpen(to ? r.a.id : null)} onTick={(to) => void tick(r.a, to)}
+                <ul>{list.map((r) => <AccountRow key={r.a.id} row={r} kind={v.kind} news={news?.ids.includes(r.a.id) ? (r.on ? news.says : "Somebody took it out while you were looking.") : null} open={open === r.a.id} onOpen={(to) => setOpen(to ? r.a.id : null)} onTick={(to) => void tick(r.a, to)}
                   editor={<Editor account={r.a} kind={v.kind} raw={r.raw} words={r.words} options={r.options} problems={r.problems} changed={r.changed} onType={(k, x) => typing.type(r.a.id, k, x)} onLeave={() => typing.leave(r.a.id)} onOption={(k, x) => setOption(r, k, x)} onReset={() => usualBack(r)} onMoment={v.coverId ? null : () => setWin({ moment: r.a.id })}
                     preview={<Preview account={r.a} kind={v.kind} words={r.words} poster={v.poster ?? version?.poster ?? null} />} />} />)}</ul>
               </div>
             );
           })}
-          {cant.length > 0 && <p className="dim s">Can't take a {KIND_NAMES[v.kind].toLowerCase()} from the hub: {andList(cant.map((a) => a.name))}.</p>}
+          {cant.length > 0 && <p className="dim s">Can't take {A_KIND[v.kind]} from the hub: {andList(cant.map((a) => a.name))}.</p>}
         </section>
       </div>
       <aside className={css.side} aria-label="When and send">
+        {news && !news.ids.length && <p className={css.changed} data-news>{news.says}</p>}
         <div className={css.file}>
-          {v.kind === "static" ? <span className={css.pic}><Thumb src={v.poster} title={v.title} kind={v.kind} words={false} /></span> : <button type="button" className={css.pic} aria-label="Change the cover" onClick={() => setWin("cover")}><Thumb src={v.poster} title={v.title} kind={v.kind} words={false} /></button>}
+          {v.kind === "static" ? <span className={css.pic} data-kind={v.kind}><Thumb src={v.poster} title={v.title} kind={v.kind} words={false} /></span> : <button type="button" className={css.pic} data-kind={v.kind} aria-label="Change the cover" onClick={() => setWin("cover")}><Thumb src={v.poster} title={v.title} kind={v.kind} words={false} /></button>}
           <div>
             {version ? (others.length ? <Menu items={data.versions.map((x) => ({ label: `Version ${x.n}`, note: [x.approved ? "Approved" : "Not approved yet", x.note].filter(Boolean).join(". "), on: x.id === version.id, onPick: () => (draft ? void pickVersion.run({ id: draft.id, versionId: x.id }) : setVerId(x.id)) }))} button={(p) => <button type="button" className={css.ver} {...p}>Version {version.n}<ChevronDown aria-hidden /></button>} /> : <b>Version {version.n}</b>) : <b>No video yet</b>}
             <span className="dim s">{!version ? "Upload it to post it" : version.approved ? "Approved" : helper ? "Not approved yet" : "Not approved yet. Scheduling it approves it too."}</span>
@@ -147,10 +168,10 @@ function Ready({ data, draft, onSent, onClose, saved, accounts, groups }: { data
         {fixes.length > 0 && <ul className={css.fixes} ref={wrongAt}>{fixes.map((f) => <li key={f.key}><TriangleAlert aria-hidden /><div><p>{f.text}</p>{f.ways.length > 0 && <div className="row">{f.ways.map((w) => (w.href ? <ButtonLink key={w.label} small href={w.href}>{w.label}</ButtonLink> : <Button key={w.label} small onClick={w.go}>{w.label}</Button>))}</div>}</div></li>)}</ul>}
         <div className={css.do}>
           {draft && helper ? <p className="dim">Waiting for a yes from {waits}.</p>
-            : <Button go={!fixes.length} busy={busy || wait} onClick={() => void go()} className={css.send}>{fixes.length ? `${many(fixes.length, "thing")} to fix first` : <span className={css.two}><b>{helper ? "Send for a yes" : now ? `Post to ${toAccounts(names)} now` : `Schedule to ${toAccounts(names)}`}</b>{!now && says && <small>{says}</small>}</span>}</Button>}
+            : <Button go={!fixes.length && !none} busy={busy || wait} onClick={() => void go()} className={css.send}>{none ? "Pick an account first" : fixes.length ? `${many(fixes.length, "thing")} to fix first` : <span className={css.two}><b>{helper ? "Send for a yes" : now ? `Post to ${toAccounts(names)} now` : `Schedule to ${toAccounts(names)}`}</b>{!now && says && <small>{says}</small>}</span>}</Button>}
           {onClose && <Button bare small onClick={onClose}>Not now</Button>}
         </div>
-        {!fixes.length && (helper && !draft ? <p className="dim s">{waits} says yes, then it goes out.</p> : hands.length > 0 && <p className="dim s">{andList(hands.map((a) => a.name))} {hands.length > 1 ? "are" : "is"} by hand. The hub tells you {now ? "right away" : `at ${time.clock}`}.</p>)}
+        {!fixes.length && !none && (helper && !draft ? <p className="dim s">{waits} says yes, then it goes out.</p> : hands.length > 0 && <p className="dim s">{andList(hands.map((a) => a.name))} {hands.length > 1 ? "are" : "is"} by hand. The hub tells you {now ? "right away" : `at ${time.clock}`}.</p>)}
       </aside>
       {win === "cover" && <Cover video={v} src={v.kind !== "static" ? version?.urls[0]?.url ?? null : null} platforms={names.map((a) => a.platform)} onClose={() => setWin("")} />}
       {momentRow && <Cover video={v} src={version?.urls[0]?.url ?? null} platforms={[momentRow.a.platform]} at={momentRow.options?.coverAt} onMoment={(s) => setOption(momentRow, "coverAt", s)} onClose={() => setWin("")} />}
@@ -159,7 +180,7 @@ function Ready({ data, draft, onSent, onClose, saved, accounts, groups }: { data
   );
 }
 
-function AccountRow({ row: r, kind, open, onOpen, onTick, editor }: { row: Row; kind: Kind; open: boolean; onOpen: (to: boolean) => void; onTick: (to: boolean) => void; editor: ReactNode }) {
+function AccountRow({ row: r, kind, news, open, onOpen, onTick, editor }: { row: Row; kind: Kind; /** It was changed by somebody else a moment ago. */ news: string | null; open: boolean; onOpen: (to: boolean) => void; onTick: (to: boolean) => void; editor: ReactNode }) {
   const when = useWhen(), how = howSaid(r.a), loud = r.problems.filter((p) => p.level === "stop" ? p.where !== "account" : p.where === "video");
   return (
     <li className={css.acc} data-acc={r.a.id}>
@@ -167,7 +188,8 @@ function AccountRow({ row: r, kind, open, onOpen, onTick, editor }: { row: Row; 
         <Check checked={r.on} onChecked={onTick} className={css.tick}><span className={css.name}><PlatformMark platform={r.a.platform} /><b>{r.a.name}</b></span></Check>
         {r.was ? <span className="dim s">{r.was.soon ? `Set for ${low(when.at(r.was.at))}` : `Has it since ${when.date(when.dayOf(r.was.at))}`}</span> : !ready(r.a) ? <Link href="/accounts" className={cx("s", css[how.tone])}>{how.word}</Link> : <span className={cx("s", css[how.tone] ?? "dim")}>{how.word}</span>}
       </div>
-      {r.on && (open ? <>{editor}<Button small className={css.done} onClick={() => onOpen(false)}>Done</Button></> : <button type="button" className={css.peek} onClick={() => onOpen(true)} aria-label={`Change the words for ${r.a.name}`}><Shown platform={r.a.platform} kind={kind} words={r.words} /><Pencil aria-hidden /></button>)}
+      {news && <p className={css.changed} data-news>{news}</p>}
+      {r.on && (open ? <>{editor}<Button small className={css.done} onClick={() => onOpen(false)}>Done</Button></> : <button type="button" className={css.peek} onClick={() => onOpen(true)} aria-label={`Change the words for ${r.a.name}`}><Shown platform={r.a.platform} kind={kind} words={r.words} whole={!!news} /><Pencil aria-hidden /></button>)}
       {r.on && !open && loud.map((p) => <p key={p.text} className={p.level === "stop" ? css.stopline : css.warnline}>{p.text}</p>)}
     </li>
   );

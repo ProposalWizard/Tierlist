@@ -7,6 +7,7 @@ import { RiseIn } from "./ui";
 import { Screen, ScreenHeader } from "./ui/Screen";
 import { SettingsTop, SettingsGroups } from "./DeviceSettings";
 import MoveSavesPanel from "./MoveSavesPanel";
+import { moveSavesShown, moveSavesWords } from "@/lib/star/moveSavesShown";
 
 /**
  * THE TITLE SCREEN'S SETTINGS (Harry, 2 Oct 2026, v0.25 points 1 and 2).
@@ -32,8 +33,7 @@ const TOUR: TourStep[] = [
 export default function GlobalSettingsScreen({ onBack, fullscreen, moveSaves }: {
   onBack: () => void;
   fullscreen: { support: FullscreenSupport; on: boolean; onToggle: () => void };
-  /** "Move my saves" — Safari and the Home Screen app keep separate saves
-   *  on an iPhone (MoveSavesPanel). Absent: not shown. */
+  /** The save code (MoveSavesPanel). Shown only where moveSavesShown() says. */
   moveSaves?: { scope: string; onImported: (openSlot: number) => void };
 }) {
   const [help, setHelp] = useState(false);
@@ -64,7 +64,7 @@ export default function GlobalSettingsScreen({ onBack, fullscreen, moveSaves }: 
         <RiseIn index={1}>
           <SettingsGroups
             glow={GREEN}
-            extra={moveSaves ? [{ id: "saves", title: "Saves", sub: "Move my saves to another browser or phone", content: <MoveSavesPanel scope={moveSaves.scope} onImported={moveSaves.onImported} glow={GREEN} /> }] : []}
+            extra={moveSaves && moveSavesShown() ? [{ id: "saves", title: "Saves", sub: moveSavesWords().title, content: <MoveSavesPanel scope={moveSaves.scope} onImported={moveSaves.onImported} glow={GREEN} /> }] : []}
           />
         </RiseIn>
       </div>
