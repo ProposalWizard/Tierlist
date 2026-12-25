@@ -84,7 +84,7 @@ export function wakeTargets(c: Ctx, accountId: string) {
 export function sendBack(c: Ctx, p: T.Post, what: string, who?: T.EventBy) {
   c.db.run("UPDATE posts SET state='draft', approvedBy=NULL, approvedAt=NULL, approvedHow=NULL, approvedPrint=NULL WHERE id=?", p.id);
   // One that may be live already keeps being looked at, or nobody would ever hear how it ended.
-  for (const t of targetsOf(c, p.id)) if (t.state !== "done" && t.state !== "cancelled" && !busyNow(t)) { c.dropJob("post.step", t.id); hold(c, t); }
+  for (const t of targetsOf(c, p.id)) if (t.state !== "done" && t.state !== "cancelled" && !busyNow(t)) { c.dropJob("post.step", t.id); hold(c, t); if (t.state !== "failed") c.db.run("UPDATE targets SET error=NULL WHERE id=?", t.id); }
   if (p.at != null) c.job("post.missed", p.id, p.at + 60_000);
   c.event("post_back", { videoId: p.videoId, postId: p.id, text: `${label(c.t.videos.get(p.videoId)!)}: ${what}, so it needs a new yes`, who });
 }
