@@ -55,7 +55,7 @@ function Over({ g }: { g: Game }) {
     <Signs g={g} s={s} />
     {s.sheet === "attack" && <Attack g={g} s={s} />}
     <header className="cb-top">
-      {(["cash", "talent"] as Coin[]).map((k) => { const I = Coins[k], most = holds(c, k); return <div key={k} className="cb-bar" data-count={k} data-kind={k} data-full={c[k] >= most || undefined} aria-label={`${k} ${num(c[k])} of ${num(most)}`}><i style={{ transform: `scaleX(${Math.min(1, c[k] / most)})` }} /><I s={24} /><b><Count n={c[k]} /></b><small>of {short(most)}</small></div>; })}
+      {(["cash", "talent"] as Coin[]).map((k) => { const I = Coins[k], most = holds(c, k); return <div key={k} className="cb-bar" data-count={k} data-kind={k} data-full={c[k] >= most || undefined} aria-label={`${k} ${num(c[k])} of ${num(most)}`}><i style={{ transform: `scaleX(${Math.min(1, c[k] / most)})` }} /><I s={24} /><b>{c[k] >= 1e6 ? big(c[k]) : <Count n={c[k]} />}</b>{c[k] < 1e5 && <small>of {short(most)}</small>}</div>; })}
       <div className="cb-chip" aria-label={`${c.tickets} gold tickets`}><Coins.tickets s={21} /><b>{c.tickets}</b></div>
       <div className="cb-chip" data-busy={!builders.free || undefined} aria-label={`${builders.free} of ${builders.total} builders free`}><Hat s={21} /><b>{builders.free}/{builders.total}</b></div>
     </header>
@@ -159,6 +159,8 @@ function WhileAway({ g, s }: { g: Game; s: Shot }) {
     <button className="cb-go" onClick={() => g.collectAll()}>{a.cash + a.talent > 0 ? "Collect it all" : "Carry on"}</button></div>;
 }
 /* ---------- away days ---------- */
+/** 1,482,300 as 1.48M, never rounded up to more than there is. */
+const big = (n: number) => `${(Math.floor(n / 1e4) / 100).toFixed(2)}M`;
 const RULES = ["Half the ground", "The stadium", "Everything"];
 const Stars = ({ n, s = 22 }: { n: number; s?: number }) => <span className="cb-stars" aria-label={`${n} of 3 stars`}>{[1, 2, 3].map((k) => <Star key={k} s={s} on={n >= k} />)}</span>;
 const Kit = ({ of }: { of: [string, string] }) => <svg className="cb-kit" width="46" height="46" viewBox="0 0 46 46" aria-hidden><path d="M15 5 3 12l5 10 5-3v22h20V19l5 3 5-10-12-7c-2 4-14 4-16 0Z" fill={of[0]} stroke={of[1]} strokeWidth="2.500" strokeLinejoin="round" /></svg>;
@@ -166,7 +168,7 @@ const Kit = ({ of }: { of: [string, string] }) => <svg className="cb-kit" width=
 function Attack({ g, s }: { g: Game; s: Shot }) {
   const { club: c, t } = s, open = openFoes(c), next = FOES.findIndex((_, i) => i < open && (c.stars[i] ?? 0) < 3), tired = c.resting.reduce((n, r) => n + r.n, 0), back = Math.max(0, ...c.resting.map((r) => r.end - t));
   return <section className="cb-page" role="dialog" aria-label="Attack"><header><h2>Attack</h2><button onClick={() => g.sheet(null)} aria-label="Close"><Cross s={22} /></button></header>
-    {c.visits.length > 0 && <ul className="cb-came"><li><h3>They came to you</h3></li>{c.visits.slice(0, 2).map((v) => <li key={v.at}><div><b>{FOES[v.foe].name}</b><small>{took(v)}</small></div><button onClick={() => g.watch(v)}>Watch</button>{c.owed[v.foe] && <button data-main onClick={() => g.visit(v.foe)}>Revenge</button>}</li>)}</ul>}
+    {c.visits.length > 0 && <ul className="cb-came"><h3>They came to you</h3>{c.visits.slice(0, 2).map((v) => <li key={v.at}><div><b>{FOES[v.foe].name}</b><small>{took(v)}</small></div><button onClick={() => g.watch(v)}>Watch</button>{c.owed[v.foe] && <button data-main onClick={() => g.visit(v.foe)}>Revenge</button>}</li>)}</ul>}
     <ul className="cb-rules">{RULES.map((r) => <li key={r}><Star s={20} />{r}</li>)}</ul>
     <ul className="cb-foes">{FOES.map((f, i) => { const n = c.stars[i] ?? 0, shut = i >= open; return <li key={f.name} data-shut={shut || undefined}><Kit of={f.kit} /><div><b>{f.name}</b>{shut ? <small>Win a star at {FOES[i - 1].name}</small> : <small><Coins.cash s={17} />{num(pot(c, i, f.ground.cash, t))} <Coins.talent s={17} />{num(pot(c, i, f.ground.talent, t))}</small>}</div><Stars n={n} />{shut ? <i><Lock s={20} /></i> : <button data-aim={i === next ? "visit" : undefined} data-main={i === next || undefined} onClick={() => g.visit(i)}>Go</button>}</li>; })}</ul>
     <footer>{PLAYER_IDS.filter((p) => c.players[p] > 0).map((p) => <span key={p}><b>{c.players[p]}</b> {PLAYERS[p].name}{c.players[p] > 1 && "s"}</span>)}{tired > 0 && <span className="cb-tired"><b>{tired}</b> resting, {span(back)}</span>}{squadSize(c) === 0 && <span>No players yet. Sign some at the training pitch</span>}</footer></section>;

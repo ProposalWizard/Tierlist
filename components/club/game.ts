@@ -113,7 +113,7 @@ export class Game {
       else if (n.what === "thump") { this.view?.hit(String(n.id)); this.sound.play("thump", 0.42, 0.7 + Math.random() * 0.15); this.spill(n.id, take.get(n.id) ?? null, 420); }
       else if (n.what === "shut") this.shutDown(n.id, take.get(n.id) ?? null);
     }, (s, had) => { this.sound.play("up", 0.55); this.sound.play("cheer", 0.4); buzz(35); this.tell({ lit: { which: ([s.half, s.stadium, s.all] as const).findIndex((w, i) => w && !this.wonBefore[i]), n: ++this.n } }); this.wonBefore = [s.half, s.stadium, s.all]; void had; }, seen && [...seen.log], seen?.end);
-    this.wonBefore = [false, false, false]; this.mine = 0; this.show(); const [x0, y0, x1, y1] = this.day.f.edge, v = this.view!; v.raid(this.day.picture()); v.camera.set({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, zoom: 0.06 }); v.camera.set({ x: x1 - (x1 - x0) * 0.3, y: y1 - (y1 - y0) * 0.3, zoom: 0.3 }, 1500); if (!seen) this.trip("look");
+    this.wonBefore = [false, false, false]; this.mine = 0; this.show(); const [x0, y0, x1, y1] = this.day.f.edge, v = this.view!; v.raid(this.day.picture()); v.camera.set({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, zoom: 0.06 }); v.camera.set({ x: x1 - (x1 - x0) * 0.3, y: y1 - (y1 - y0) * 0.3, zoom: 0.3 }, 1500); if (seen) { const [, , sx, sy] = seen.log[0], c = LAND / 2; v.camera.set({ x: sx / 10 + (c - sx / 10) * 0.3, y: sy / 10 + (c - sy / 10) * 0.3, zoom: 0.3 }, 1500); this.mine = performance.now(); } if (!seen) this.trip("look");
   }
   private wonBefore = [false, false, false]; /** when a finger last moved the camera or sent someone on: it is yours for a while after */ private mine = 0; private spilled = new Map<number, number>();
   /** Coins fly out of a building to what you are taking home. */
