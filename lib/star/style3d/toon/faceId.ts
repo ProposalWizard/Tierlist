@@ -96,6 +96,8 @@ export interface FaceId {
   /** The outline's build (FACE_BUILDS). */
   faceBuild: FaceBuild;
   /** His age, put on (people/age.ts): his body and beard go by it. Unset: a grown man as drawn. */
+  /** 0 … 1 grey at the temples, ahead of the rest of his hair. */
+  temple?: number;
   ageLook?: import("../../people/age").AgeLook;
   /** His tattoos (people/tattoo.ts). Unset or empty: none. */
   ink?: Tattoo[];
@@ -406,7 +408,7 @@ function ownFace(id: string, heritage: string, ctx: FaceIdContext): FaceId {
     ...Object.fromEntries(Object.entries(T).filter(([key]) => !(key in OUTLINE)).map(([key, v]) => [key, (v as number) * k * 0.7])),
     jawW: own("jawW", 0), chinLen: own("chinLen", 0), chinW: own("chinW", 0), cheek: own("cheek", 0), full: own("full", 0),
     noseW: own("noseW", 0.3, 0.03), noseLen: own("noseLen", 0.0065, 0.0005), noseBridge: own("noseBridge", 0.0062), noseTip: own("noseTip", 0.0045), faceLen: own("faceLen", 0), browRidge: clamp(own("browRidge", 0.0032) + (B.browRidge ?? 0), S.browRidge),
-    chinZ: own("chinZ", 0.0042, B.chinZ ?? 0), skullW: own("skullW", 0), skullH: own("skullH", 0), skullD: own("skullD", 0), ear: own("ear", 0.29, 0.03), earOut: own("earOut", 0.33, 0.03), earTilt: own("earTilt", 0.22, 0.11), earY: own("earY", 0.005),
+    chinZ: own("chinZ", 0.0042, B.chinZ ?? 0), skullW: own("skullW", 0), skullH: clamp(own("skullH", 0) - 0.045, S.skullH), skullD: own("skullD", 0), ear: own("ear", 0.29, 0.03), earOut: own("earOut", 0.33, 0.03), earTilt: own("earTilt", 0.22, 0.11), earY: own("earY", 0.005),
     foreSlope: own("foreSlope", 0.0175, 0.0055), topIn: own("topIn", 0.15, 0.035), crown: own("crown", 0.0095), occiput: own("occiput", 0.0155, 0.002), neckW: own("neckW", 0.085, NECK[faceBuild]),
     lips: clamp(((T.lips ?? 0) * k) * 0.6 + (lipK - 0.5) * 0.3, S.lips), faceW: own("faceW", 0), taper: own("taper", 0),
   };

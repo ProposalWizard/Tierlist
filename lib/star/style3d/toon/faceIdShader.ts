@@ -35,6 +35,7 @@ uniform vec4 uFiEye4;  // how round the opening is (0 flat-topped … 1 round), 
 uniform vec4 uFiBrowA; // height, thickness, arch, tilt
 uniform vec4 uFiBrowB; // length, gap, taper, peak
 uniform vec4 uFiMouth; // half width, upper lip, lower lip, lip tone
+uniform float uFiGrey;
 uniform vec4 uFiMarks; // freckles, age, blush, mole (0/1)
 uniform vec4 uFiMole;  // mole x, mole y, mouth dy, brow density
 uniform vec4 uFiBeard; // cheeks, chin, moustache, density
@@ -51,6 +52,8 @@ varying vec2 vBeard;   // the beard sewn on (beardShell.ts): 100 + how far insid
 #endif
 float fiHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float fiNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(fiHash(i), fiHash(i + vec2(1.0, 0.0)), f.x), mix(fiHash(i + vec2(0.0, 1.0)), fiHash(i + vec2(1.0, 1.0)), f.x), f.y); }
+/* a painted shade on skin is warmer than the skin, never grey (Marv's jaw, 25 Dec 2026) */
+vec3 fiWarm(float k) { return pow(vec3(max(k, 0.02)), vec3(0.72, 1.06, 1.16)); }
 float fiBell(float d, float s) { return exp(-(d * d) / (s * s)); }
 #define TN_BEARD_OFF 0.0
 #define TN_SCALP 0.0
@@ -209,6 +212,11 @@ export const FI_DRAW = /* glsl */ `
     float nm_ = na_ - mix(0.16, 1.45, nt_);
     col *= 1.0 + tnSkin * step(uKit2.x - 0.02, r.y) * (1.0 - smoothstep(uFiBeard3.y - 0.02, uFiBeard3.y + 0.01, r.y)) * (0.09 * fiBell(nm_ - 0.1, 0.12) - 0.2 * fiBell(nm_ + 0.12, 0.13)) * smoothstep(0.0, 0.12, nt_);
   }
+  // grey comes at the temples first, in single hairs
+  if (uFiGrey > 0.01 && r.y > fiEyeY - 0.03) {
+    float tg_ = uFiGrey * hairM * smoothstep(0.5, 0.8, atan(fiAx, r.z - uFiBeard3.x)) * (1.0 - smoothstep(fiBrowY + 0.03, fiBrowY + 0.085, r.y)) * (1.0 - smoothstep(0.0, 0.05, uFiBeard3.x - r.z));
+    col = mix(col, vec3(0.36, 0.36, 0.38), tg_ * (0.35 + 0.5 * fiHash(vec2(floor(r.y / 0.0016), floor((r.z + 0.4 * r.y) / 0.006)))));
+  }
   if (fiFront > 0.01 && r.y > fiChinY - 0.07) {
     float fiSk = (1.0 - smoothstep(0.3, 0.7, hairM)) * fiFront;
     float fiMw0 = uFiMouth.x;
@@ -217,7 +225,7 @@ export const FI_DRAW = /* glsl */ `
     // ── the skin's own marks and shade ──
     col = mix(col, col * vec3(1.1, 0.87, 0.85), uFiMarks.z * fiBell(fiAx - 0.05, 0.024) * fiBell(r.y - (fiEyeY - 0.045), 0.02) * fiSk);
     // the face's own form, so the even skin is not flat: darker under the jaw and brow, a touch darker round to the sides
-    col *= 1.0 - fiSk * (0.48 * smoothstep(0.1, 0.7, -vRestN.y) + 0.12 * (1.0 - smoothstep(0.1, 0.7, vRestN.z)));
+    col *= fiWarm(1.0 - fiSk * (0.48 * smoothstep(0.1, 0.7, -vRestN.y) + 0.12 * (1.0 - smoothstep(0.1, 0.7, vRestN.z))));
     {
       // the toon light kept working across the face (the head's own painted shading did this before it was
       // evened out): a soft-edged shade on the side of the nose, the cheek and the jaw away from the light,
@@ -226,7 +234,7 @@ export const FI_DRAW = /* glsl */ `
       float side = 1.0 - smoothstep(0.02, 0.2, dot(fn, normalize(vec3(0.5, 0.42, 0.76))));
       float hollow = fiBell(fiAx - 0.058, 0.02) * fiBell(r.y - (fiMouthY + 0.024), 0.02);
       float temple = fiBell(fiAx - 0.07, 0.018) * fiBell(r.y - (fiEyeY + 0.004), 0.022);
-      col *= 1.0 - fiSk * (0.24 * side + 0.18 * hollow + 0.12 * temple);
+      col *= fiWarm(1.0 - fiSk * (1.0 - 0.62 * clamp(-uFiMarks.y, 0.0, 1.0)) * (0.24 * side + 0.18 * hollow + 0.12 * temple));
       // and a little light on the cheekbones, the nose's ridge and the chin
       float hi = fiBell(fiAx - 0.047, 0.016) * fiBell(r.y - (fiEyeY - 0.03), 0.011) + 0.8 * fiBell(fiX, 0.006) * smoothstep(fiNoseY - 0.004, fiNoseY + 0.006, r.y) * (1.0 - smoothstep(fiEyeY - 0.02, fiEyeY - 0.004, r.y));
       col *= 1.0 + 0.09 * fiSk * hi;
@@ -237,7 +245,7 @@ export const FI_DRAW = /* glsl */ `
       float nSh = fiBell(fiX, 0.021) * fiBell(ny + 0.013, 0.0055);
       float nos = 1.0 - smoothstep(0.6, 1.0, length(vec2((fiAx - 0.0115) / 0.0058, (ny + 0.0078 + 0.08 * (fiAx - 0.0115)) / 0.0024)));
       float wing = (1.0 - smoothstep(0.0006, 0.0022, abs(length(vec2((fiAx - 0.0135) / 1.0, (ny + 0.003) * 0.85)) - 0.0125))) * step(0.0135, fiAx) * smoothstep(-0.013, -0.008, ny) * (1.0 - smoothstep(0.003, 0.009, ny));
-      col *= 1.0 - fiSk * (0.55 * nSh + 0.55 * nos + 0.24 * wing);
+      col *= fiWarm(1.0 - fiSk * (0.55 * nSh + 0.55 * nos + 0.24 * wing));
     }
     // shade down each side of the nose: the nose reads without a drawn outline
     col *= 1.0 - 0.07 * fiSk * fiBell(fiAx - 0.014, 0.006) * smoothstep(fiNoseY + 0.004, fiNoseY + 0.02, r.y) * (1.0 - smoothstep(fiEyeY - 0.014, fiEyeY + 0.002, r.y));
@@ -263,22 +271,22 @@ export const FI_DRAW = /* glsl */ `
       float ty = clamp((fiNoseY + 0.002 - r.y) / (fiNoseY + 0.002 - (fiMouthY - 0.008)), 0.0, 1.0);
       float fxl = mix(0.021, fiMw0 + 0.012, pow(ty, 0.7)) + 0.004 * sin(ty * 3.1416);
       float fold = (1.0 - smoothstep(0.0004, 0.0024, abs(fiAx - fxl))) * smoothstep(0.02, 0.2, ty) * (1.0 - smoothstep(0.8, 1.0, ty));
-      col *= 1.0 - 0.5 * fold * uFiMarks.y * fiSk;
+      col *= fiWarm(1.0 - 0.62 * fold * uFiMarks.y * fiSk);
       // the cheek below its bone and the skin under the eye lose their fill: two soft shades that read from across a room
       float hol = fiBell(fiAx - 0.041, 0.018) * fiBell(r.y - mix(fiNoseY, fiMouthY, 0.4), 0.02);
       float bag = fiBell(fiAx - uFiLm1.y, uFiEye.x * 0.75) * fiBell(r.y - (uFiLm1.z - uFiEye.z - 0.0065), 0.0026);
-      col *= 1.0 - (0.15 * hol + 0.34 * bag) * uFiMarks.y * fiSk;
+      col *= fiWarm(1.0 - (0.15 * hol + 0.44 * bag) * uFiMarks.y * fiSk);
       // crow's feet: three short lines fanning out from the eye's outer corner
       vec2 cf = vec2(abs(fiX) - uFiLm1.y - uFiEye.x * 0.98, r.y - uFiLm1.z);
       float cl_ = length(cf), ca = atan(cf.y, max(cf.x, 1e-4)), cw = abs(fract(ca / 0.42 + 0.5) - 0.5) * 0.42 * cl_;
       float crow = (1.0 - smoothstep(0.0003, 0.0011, cw)) * step(abs(ca), 0.72) * step(0.0, cf.x) * smoothstep(0.003, 0.006, cl_) * (1.0 - smoothstep(0.009, 0.014, cl_));
-      col *= 1.0 - 0.45 * crow * smoothstep(0.2, 0.7, uFiMarks.y) * fiSk * fiDet;
+      col *= fiWarm(1.0 - 0.55 * crow * smoothstep(0.2, 0.7, uFiMarks.y) * fiSk * fiDet);
       float fh = 0.0;
       for (int k = 0; k < 2; k++) {
         float fy = fiBrowY + 0.026 + float(k) * 0.013 - 0.004 * (fiX / 0.05) * (fiX / 0.05);
         fh = max(fh, (1.0 - smoothstep(0.0004, 0.002, abs(r.y - fy))) * (1.0 - smoothstep(0.03, 0.046, fiAx)));
       }
-      col *= 1.0 - 0.42 * fh * smoothstep(0.3, 0.8, uFiMarks.y) * fiSk * (0.5 + 0.5 * fiDet);
+      col *= fiWarm(1.0 - 0.42 * fh * smoothstep(0.3, 0.8, uFiMarks.y) * fiSk * (0.5 + 0.5 * fiDet));
     }
 
     float fiBeardK = 0.0;

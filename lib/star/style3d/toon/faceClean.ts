@@ -118,6 +118,11 @@ export function cleanToonFace(T: Three, p: Person3D, lm: ToonFaceLandmarks): boo
 /** Grow the cleaned skin (texels set to exactly `skin`) up to 12 texels into texels no triangle covers. */
 function grow(C: { w: number; h: number }, out: Uint8ClampedArray, uv: THREE.BufferAttribute, index: THREE.BufferAttribute, skin: number[]) {
   const { w, h } = C;
+  const isSkin = (i: number) => out[i * 4] === skin[0] && out[i * 4 + 1] === skin[1] && out[i * 4 + 2] === skin[2];
+  // only the squares of the picture within reach of cleaned skin matter (the rest of the body was filled too: most of the
+  // 0.37 s a head took, 25 Dec 2026)
+  const B = 16, bw = Math.ceil(w / B), bh = Math.ceil(h / B), near = new Uint8Array(bw * bh);
+  for (let i = 0; i < w * h; i++) if (isSkin(i)) { const bx = Math.floor((i % w) / B), by = Math.floor(i / w / B); if (near[by * bw + bx] === 2) continue; near[by * bw + bx] = 2; for (let y = Math.max(0, by - 1); y <= Math.min(bh - 1, by + 1); y++) for (let q = Math.max(0, bx - 1); q <= Math.min(bw - 1, bx + 1); q++) near[y * bw + q] ||= 1; }
   const used = new Uint8Array(w * h);
   for (let t = 0; t < index.count; t += 3) {
     const a = index.getX(t), b = index.getX(t + 1), c = index.getX(t + 2);
@@ -126,6 +131,9 @@ function grow(C: { w: number; h: number }, out: Uint8ClampedArray, uv: THREE.Buf
     if (Math.abs(den) < 1e-9) continue;
     const x0 = Math.max(0, Math.floor(Math.min(u0, u1, u2) - 1)), x1 = Math.min(w - 1, Math.ceil(Math.max(u0, u1, u2) + 1));
     const y0 = Math.max(0, Math.floor(Math.min(v0, v1, v2) - 1)), y1 = Math.min(h - 1, Math.ceil(Math.max(v0, v1, v2) + 1));
+    let hit = false;
+    for (let y = Math.floor(y0 / B); !hit && y <= Math.floor(y1 / B); y++) for (let q = Math.floor(x0 / B); q <= Math.floor(x1 / B); q++) if (near[y * bw + q]) { hit = true; break; }
+    if (!hit) continue;
     const tol = -1.2 / (Math.sqrt(Math.abs(den)) || 1);
     for (let py = y0; py <= y1; py++) for (let px = x0; px <= x1; px++) {
       const qx = px + 0.5, qy = py + 0.5;
@@ -133,7 +141,6 @@ function grow(C: { w: number; h: number }, out: Uint8ClampedArray, uv: THREE.Buf
       if (w0 >= tol && w1 >= tol && 1 - w0 - w1 >= tol) used[py * w + px] = 1;
     }
   }
-  const isSkin = (i: number) => out[i * 4] === skin[0] && out[i * 4 + 1] === skin[1] && out[i * 4 + 2] === skin[2];
   let front: number[] = [];
   for (let i = 0; i < w * h; i++) if (used[i] && isSkin(i)) front.push(i);
   for (let step = 0; step < 12 && front.length; step++) {

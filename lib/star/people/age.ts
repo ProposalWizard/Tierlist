@@ -15,7 +15,7 @@ import { hashId } from "../style3d/toon/bodies";
 import { FACE_LIMITS, type FaceId } from "../style3d/toon/faceId";
 
 /** The body's scale at an age: across, up, front to back; the middle's own extra (0 none), front to back twice as much. */
-export interface AgeBody { w: number; h: number; d: number; belly: number }
+export interface AgeBody { w: number; h: number; d: number; belly: number; /** the neck's extra length (a share of it) */ neck: number; /** arms and thighs taken in, metres */ slim: number }
 export interface AgeLook {
   years: number;
   /** How old he looks (his own rate). */
@@ -26,6 +26,8 @@ export interface AgeLook {
   lean: number;
   /** 0 at 37 … 1 at 68. */
   old: number;
+  /** 0 … 1 the weight put on since thirty (some never do). */
+  heavy: number;
   /** How much beard he can grow: 0 none … 1 all of it. */
   beard: number;
   body: AgeBody;
@@ -46,14 +48,15 @@ export function ageLook(id: string, years: number, who: AgeWho = {}): AgeLook {
   const early = !who.you && unit(id, "early") < 0.1 ? 3.5 : 0;
   const beard = who.woman ? 0 : ramp(16.5, 24, looks + early);
   const tall = who.you ? 0 : mid(id, "tall") * 0.014;
-  const heavy = unit(id, "heavy") < 0.55 ? ramp(38, 52, looks) * (0.5 + 0.5 * unit(id, "heavyk")) : 0;
+  const heavy = unit(id, "heavy") < 0.6 ? ramp(28, 54, looks) * (0.55 + 0.45 * unit(id, "heavyk")) : 0;
   const w = who.woman ? 0.85 : 1;
   return {
-    years, looks, young, lean, old, beard,
+    years, looks, young, lean, old, heavy, beard,
     body: {
-      w: 1 - 0.115 * w * young + 0.035 * heavy, d: 1 - 0.13 * w * young + 0.04 * heavy,
+      w: 1 - 0.145 * w * young - 0.012 * (1 - ramp(24, 32, looks)) + 0.06 * heavy, d: 1 - 0.15 * w * young + 0.07 * heavy,
       h: 1 + tall - 0.034 * w * young - 0.018 * ramp(62, 80, looks),
-      belly: 0.1 * heavy,
+      belly: 0.13 * heavy,
+      neck: (who.woman ? 0.02 : 0.12) + 0.13 * w * young - 0.05 * heavy, slim: (who.woman ? 0.004 : 0.0075) * young,
     },
   };
 }
@@ -71,15 +74,17 @@ export function beardForAge<B extends Beard>(b: B, can: number): B {
 /** The biggest beard step (barber.ts: 0 clean … 4 full) he can grow at this age. */
 export const beardStepCap = (can: number) => (can < 0.06 ? 0 : can < 0.3 ? 1 : can < 0.65 ? 2 : can < 0.92 ? 3 : 4);
 
-/** How grey his hair is, 0 … 1 (some start at 29, some not before 40). */
+/** How grey his hair is, 0 … 1 (some start at 27, some not before 37). */
 export function greyAt(id: string, look: AgeLook): number {
-  const from = 29 + 11 * unit(id, "grey");
+  const from = 27 + 10 * unit(id, "grey");
   return Math.min(0.95, ramp(from, from + 24, look.looks) * (0.75 + 0.3 * unit(id, "greyk")));
 }
+/** The grey at his temples comes first. */
+export function templeAt(id: string, look: AgeLook): number { const from = 25 + 10 * unit(id, "grey"); return ramp(from, from + 13, look.looks); }
 /** His hairline: "as" he had it, "receding", or "thinning" on top; about half the men, from their late thirties on. */
 export function hairlineAt(id: string, look: AgeLook): "as" | "receding" | "thinning" {
-  if (unit(id, "line") > 0.55) return "as";
-  const from = 36 + 20 * unit(id, "linefrom");
+  if (unit(id, "line") > 0.62) return "as";
+  const from = 30 + 18 * unit(id, "linefrom");
   return look.looks > from + 14 ? "thinning" : look.looks > from ? "receding" : "as";
 }
 
@@ -91,23 +96,24 @@ export function ageFace(f: FaceId, id: string, years: number, who: AgeWho = {}):
   return {
     ...f, ageLook: a,
     // (a boy's eyes may go a little past a man's biggest)
-    eyeUp: clamp(f.eyeUp * (1 + 0.24 * y - 0.05 * n - 0.16 * o), [L.eyeUp[0], L.eyeUp[1] + 0.0012 * y]), eyeW: clamp(f.eyeW * (1 + 0.07 * y - 0.03 * o), [L.eyeW[0], L.eyeW[1] + 0.0008 * y]), irisR: clamp(f.irisR * (1 + 0.1 * y), [L.irisR[0], L.irisR[1] + 0.0006 * y]),
-    browT: clamp(f.browT * (1 - 0.3 * g * y), L.browT), browDensity: clamp(f.browDensity - 0.12 * y - 0.18 * o, [0.55, 1]),
-    hood: Math.min(1, f.hood + 0.4 * o), socket: Math.min(1, f.socket * (1 - 0.4 * y) + 0.12 * n + 0.2 * o),
+    eyeUp: clamp(f.eyeUp * (1 + 0.3 * y - 0.05 * n - 0.16 * o), [L.eyeUp[0], L.eyeUp[1] + 0.0012 * y]), eyeW: clamp(f.eyeW * (1 + 0.09 * y - 0.03 * o), [L.eyeW[0], L.eyeW[1] + 0.0008 * y]), irisR: clamp(f.irisR * (1 + 0.1 * y), [L.irisR[0], L.irisR[1] + 0.0006 * y]),
+    browT: clamp(f.browT * (1 - 0.42 * g * y), L.browT), browDensity: clamp(f.browDensity - 0.22 * y - 0.18 * o, [0.55, 1]),
+    hood: Math.min(1, f.hood + 0.4 * o), socket: Math.min(1, f.socket * (1 - 0.6 * y) + 0.12 * n + 0.2 * o),
     underEye: Math.min(1, f.underEye * (1 - y) + 0.35 * a.lean + 0.6 * o),
     lipUp: clamp(f.lipUp * (1 - 0.25 * o), L.lipUp), lipLow: clamp(f.lipLow * (1 - 0.15 * o), L.lipLow), lipTone: f.lipTone * (1 - 0.22 * o),
     blush: Math.min(0.75, f.blush + 0.14 * y),
-    age: Math.min(1, 0.5 * a.lean + 0.55 * ramp(36, 60, a.looks)),
+    temple: templeAt(id, a),
+    age: Math.min(1, 0.62 * a.lean + 0.45 * ramp(36, 60, a.looks)),
     ...(who.woman ? {} : beardForAge(f, a.beard)),
     shape: {
       ...s,
-      jawW: clamp((s.jawW ?? 0) - 0.05 * g * y + 0.03 * o, S.jawW), chinW: clamp((s.chinW ?? 0) - 0.06 * g * y, S.chinW), chinLen: clamp((s.chinLen ?? 0) - 0.003 * y, S.chinLen),
+      jawW: clamp((s.jawW ?? 0) - 0.05 * g * y + 0.03 * o + 0.012 * a.heavy, S.jawW), chinW: clamp((s.chinW ?? 0) - 0.06 * g * y, S.chinW), chinLen: clamp((s.chinLen ?? 0) - 0.003 * y, S.chinLen),
       chinZ: clamp((s.chinZ ?? 0) - 0.0018 * g * y, S.chinZ),
-      cheek: clamp((s.cheek ?? 0) - 0.0015 * y + 0.0032 * n, S.cheek), full: clamp((s.full ?? 0) + 0.0032 * y - 0.0034 * n + 0.0022 * o, S.full),
+      cheek: clamp((s.cheek ?? 0) - 0.0034 * y + 0.0042 * n, S.cheek), full: clamp((s.full ?? 0) + 0.0036 * y - 0.0048 * n * (1 - a.heavy) + 0.0024 * o + 0.0034 * a.heavy, S.full),
       noseW: clamp((s.noseW ?? 0) - 0.14 * y + 0.1 * o, S.noseW), noseLen: clamp((s.noseLen ?? 0) - 0.0032 * y + 0.0036 * o, S.noseLen), noseBridge: clamp((s.noseBridge ?? 0) - 0.0015 * y, S.noseBridge),
-      faceLen: clamp((s.faceLen ?? 0) - 0.0075 * y + 0.002 * o, S.faceLen), browRidge: clamp((s.browRidge ?? 0) - 0.0028 * g * y, S.browRidge),
+      faceLen: clamp((s.faceLen ?? 0) - 0.0075 * y + 0.002 * o, S.faceLen), browRidge: clamp((s.browRidge ?? 0) - 0.0042 * g * y, S.browRidge),
       lips: clamp((s.lips ?? 0) - 0.15 * o, S.lips), ear: clamp((s.ear ?? 0) + 0.1 * o, S.ear),
-      neckW: clamp((s.neckW ?? 0) - 0.1 * g * y + 0.03 * o, S.neckW), faceW: clamp((s.faceW ?? 0) + 0.015 * y - 0.03 * n + 0.02 * o, S.faceW), taper: clamp((s.taper ?? 0) - 0.03 * y, S.taper),
+      neckW: clamp((s.neckW ?? 0) - 0.1 * g * y + 0.03 * o, S.neckW), faceW: clamp((s.faceW ?? 0) - 0.04 * n * (1 - a.heavy) + 0.02 * o + 0.02 * a.heavy, S.faceW), taper: clamp((s.taper ?? 0) - 0.03 * y, S.taper),
     },
   };
 }

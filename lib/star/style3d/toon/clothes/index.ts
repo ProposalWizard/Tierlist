@@ -15,6 +15,7 @@
  * A body the builder cannot dress (not Style A, or a file without the rest-pose joints) keeps the painted clothes,
  * and the reason goes to the console once (CLOTH_FALLBACKS).
  */
+import { slimLimbs } from "../../../people/ageBody";
 import type * as THREE from "three";
 import type { Person3D } from "../../../people3d";
 import { people3dOutline } from "../../../people3d";
@@ -80,6 +81,7 @@ export function dressCloth(T: Three, p: Person3D, kind: ClothKind, who = "", opt
   const ink = new T.SkinnedMesh(built.ink, people3dOutline(T, 0.0055 * 1.3));
   ink.name = "ClothInk"; ink.frustumCulled = false; ink.visible = p.outline.visible;
   p.body.parent!.add(cloth); p.body.parent!.add(ink);
+  slimLimbs(p, mat); slimLimbs(p, ink.material as THREE.Material);
   // far away the cloth's ink line is dropped (a draw and the cloth's triangles again; at that size the body's own
   // outline and the colour edge carry the shape). Decided while drawing, so it applies from the next frame.
   const inkOn = ink.visible, wp = new T.Vector3();
@@ -337,10 +339,12 @@ float tnFab = uFab[g];
   vec3 V = normalize(vViewPosition);
   float fr = 1.0 - abs(dot(normalize(vNrmV), V));
   float sheen = tnFab < 0.5 ? smoothstep(0.62, 0.78, fr) * 0.22 : tnFab < 1.5 ? smoothstep(0.35, 1.0, fr) * 0.12 : smoothstep(0.7, 0.9, fr) * 0.06;
-  outgoingLight += diffuseColor.rgb * sheen + vec3(sheen * 0.25);
+  outgoingLight += diffuseColor.rgb * sheen + vec3(sheen * 0.25 * clamp(0.3 + 2.2 * dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)), 0.3, 1.0));
 }
 #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => "toon-cloth-v3";
+  // (what is worn over it, storyMode/storyWear.ts, takes the same light: a coat's skirt was another colour than its top)
+  m.userData.cloth = { whiteBalance, poly: slots[0]?.fabric === "poly" };
+  m.customProgramCacheKey = () => "toon-cloth-v4";
   return m;
 }

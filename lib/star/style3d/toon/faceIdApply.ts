@@ -157,7 +157,9 @@ export function applyToonFaceId(T: Three, p: Person3D, f: FaceId, opts: FaceIdOp
   u.uFiBrowB.value.set(f.browLen, f.browGap, f.browTaper, f.browPeak);
   // (a toon head is about 1.3 times a real one: the lips drawn to its scale)
   u.uFiMouth.value.set(mouthW, f.lipUp * LIP_SCALE, f.lipLow * LIP_SCALE, f.lipTone);
-  u.uFiMarks.value.set(f.freckles, f.age, f.blush, f.mole);
+  // (below nought: how young he still is, for softer shades)
+  u.uFiMarks.value.set(f.freckles, f.age > 0.005 ? f.age : -(f.ageLook?.young ?? 0), f.blush, f.mole);
+  if (u.uFiGrey) (u.uFiGrey as { value: unknown }).value = f.temple ?? 0;
   u.uFiMole.value.set(f.moleX, f.moleY, f.mouthDy - (f.beardStyle === "none" || f.beardStyle === "stubble" ? MOUTH_DROP[p.toonHead] ?? 0 : 0), f.browDensity);
   u.uFiIris.value = new T.Color(f.iris);
   u.uFiLip.value = new T.Color(f.lip);

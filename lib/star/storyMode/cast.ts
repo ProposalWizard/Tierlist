@@ -53,7 +53,7 @@ export const PEOPLE: Record<string, Who> = {
     },
   },
   marv: {
-    role: "teammate", man: { heritage: "white", texture: "curly", head: "h8", build: "c3", skin: 0, hair: "ginger", cut: "clean", hairMesh: "curlyTop", age: 19 },
+    role: "teammate", man: { heritage: "white", texture: "curly", head: "h8", build: "c3", skin: 1, hair: "ginger", cut: "clean", hairMesh: "curlyTop", age: 19 },
     face: { freckles: 1, mouthW: 1.12, eyeShape: "round", iris: "#4c84bc", blush: 0.6, beardStyle: "none", beardCheek: 0, beardChin: 0, beardMous: 0, beardDensity: 0 },
     wear: (s) => {
       if (redLion(s)) return kit("redlion", 9);
