@@ -257,6 +257,7 @@ import { tournamentDue, openTournament, applyTournament } from "@/lib/star/tourn
 import TournamentScreen from "@/components/star/TournamentScreen";
 import { GAME_PATH } from "@/lib/star/gamePath";
 import { formatMoneyPrecise, MONEY_SIGN } from "@/lib/star/money";
+import { storyModeHere } from "@/lib/star/storyMode/flag";
 
 // ── Screens that download only when first opened (speed job D, 9 Oct 2026;
 // lib/star/lazyScreen.ts). Home, the title screen and the match stay in the
@@ -266,7 +267,7 @@ const LegacyStarDevPage = lazyScreen(() => import("@/components/star/legacy/Lega
 const GoalClipViewer = lazyScreen(() => import("@/components/star/GoalClipViewer"));
 const HallOfFame = lazyScreen(() => import("@/components/star/HallOfFame"));
 /** Story mode ("Half Each"): its own mode with its own save; opened from the main menu, it never touches a career. */
-const StoryMode = lazyScreen(() => import("@/components/star/storyMode/StoryMode"));
+const StoryMode = lazyScreen(() => import("@/components/star/storyMode/StoryMode")); // on the menu only while storyModeHere()
 const CareerOverview = lazyScreen(() => import("@/components/star/CareerOverview"));
 const SaveClashPrompt = lazyScreen(() => import("@/components/star/SaveClashPrompt"));
 const ScoutOffers = lazyScreen(() => import("@/components/star/ScoutOffers"));
@@ -3944,7 +3945,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onRestored={handleRestoredSave}
         accountScope={scopeRef.current}
         onSettings={() => setGlobalSettings(true)}
-        onStory={() => setStoryOpen(true)}
+        onStory={storyModeHere() ? () => setStoryOpen(true) : undefined}
         onTutorial={handleTitleTutorial}
         onHallOfFame={() => setHallOpen(true)}
         hallCount={hallCount}
