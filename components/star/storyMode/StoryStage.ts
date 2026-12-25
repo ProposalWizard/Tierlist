@@ -9,7 +9,7 @@ import type { CareerContext, Vec3 } from "@/lib/star/cutscene/types";
 import type { ChoiceOption, StoryScene, StoryState } from "@/lib/star/storyMode/types";
 import { StoryPlace, type Ahead, type Dir, type PlaceOptions, type Spoken } from "@/lib/star/storyMode/stage";
 import { CLUB } from "@/lib/star/storyMode/cast";
-import { headsOnScreen } from "../talk/talkHeads";
+import { headsOnScreen, project } from "../talk/talkHeads";
 import type { HeadOnStage } from "../talk/talkText";
 import type { StageLike } from "./player";
 
@@ -156,7 +156,14 @@ export class StoryStage implements LiveStage {
   skip(seconds: number) { if (this.on) this.run(this.on, seconds); }
   /** The picture tool: nothing moves by itself; draw this moment. */
   still() { this.held = true; if (this.on) this.draw(this.on, performance.now()); }
-  headOf(who: string): HeadOnStage | null { return this.on?.place.is(who) ? this.on.heads(who) : null; }
+  headOf(who: string): HeadOnStage | null { 
+    const b = this.on, w = this.el.clientWidth, h = this.el.clientHeight;
+    if (!b) return null;
+    if (b.place.is(who)) return b.heads(who);
+    // (a voice from outside: its words sit by the window they come from, or at that edge of the picture)
+    const at = b.place.voiceAt(who), p = at && project(b.dir.cameraPose(), w, h, at);
+    return p ? { x: Math.max(w * 0.08, Math.min(w * 0.92, p.x)), y: Math.max(h * 0.22, Math.min(h * 0.6, p.y)), r: 10 } : null;
+  }
   dispose() {
     this.dead = true;
     cancelAnimationFrame(this.raf);

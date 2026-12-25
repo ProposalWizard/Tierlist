@@ -303,6 +303,7 @@ export class StoryPlace implements Show {
 
   /** Who is here. */
   here(): string[] { return Array.from(this.bodies.values()).filter((b) => !b.stand.off).map((b) => b.id); }
+  voiceAt(id: string): Vec3 | null { return this.notes.voice?.[id] ?? null; }
   is(id: string): boolean { const b = this.bodies.get(id); return !!b && !b.stand.off; }
   private floor(s: Stand): Vec3 { return s.off ? [s.pos[0], OFF_Y, s.pos[2]] : s.seat === "ground" ? [s.pos[0], s.pos[1] - 0.36, s.pos[2]] : s.pos; }
   /** Where he is now. */

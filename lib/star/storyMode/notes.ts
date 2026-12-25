@@ -63,6 +63,8 @@ export interface SceneNotes {
   side?: number;
   /** The place with people in it, on an upright phone and on a wide screen. */
   wide?: { tall: CamSpot; wide?: CamSpot };
+  /** Somebody heard from outside the picture: where his words come from (a lit window). */
+  voice?: Record<string, Vec3>;
   /** Before the picture comes: the first shot. */
   open?(s: Show): void;
   /** It is up. */
@@ -107,6 +109,12 @@ const side = (s: Show, away: number, high: number, look: number, lens: number): 
   const a = s.rootOf("you").pos, x = a[0] - 0.28, z = a[2] - 0.62;
   return spot([x + away, high, z - 0.25], [x, look, z], lens);
 };
+
+/** The garages at ten to midnight: the lad, the chalk goal, and up the lane the window over the road. */
+const GARAGES: CamSpot = { pos: [-5.8, 1.6, -18.6], look: [-4.85, 0.65, -9.6], lens: 30 };
+/** That window, from the mouth of the lane; and closer. */
+const WINDOW: Ask = { on: "spot", from: { pos: [-7.6, 1.6, 1.5], look: [-11.4, 3.3, 11.4], lens: 40 } };
+const WINDOW_NEAR: Ask = { on: "spot", from: { pos: [-9.4, 1.75, 4.6], look: [-11.6, 3.55, 11.4], lens: 34 } };
 
 // ── CHAPTER 1 ─────────────────────────────────────────────────────────────
 
@@ -262,6 +270,41 @@ const NOTES: Record<string, SceneNotes> = {
       "Who was that?": (s) => { s.thing("handset", null); s.look("you", "mum"); s.look("mum", "you"); },
       "He's looking for his keys": (s) => { s.look("dad", up(s.rootOf("dad").pos, 0.8)); s.cut({ on: "one", who: "dad", size: "over", other: null }); s.after(1.8, () => s.look("dad", null)); },
       "He goes out to start": (s) => { s.look("you", "mum"); s.look("mum", "you"); s.cut({ on: "two", who: ["you", "mum"] }); },
+    },
+  },
+  // ── the garages, three nights ──
+  roof: { wide: { tall: GARAGES } },
+  /** You practise; his light comes on. If he knows, the window goes up and he tells you what you are doing wrong. */
+  "wall-thud": {
+    wide: { tall: GARAGES },
+    voice: { marv: [-11.6, 4.1, 11.4] },
+    start: { marv: { off: true } },
+    on: {
+      "A light goes on over the road": (s) => { s.cut(WINDOW, { push: 1.05, secs: 6 }); s.after(0.5, () => s.switch("marv", 1, 0.05)); },
+      "YOU'RE LEANING": (s) => { s.switch("open", 1, 0.3); s.cut(WINDOW_NEAR); s.after(2.0, () => s.cut({ on: "one", who: "you", size: "single", other: null })); },
+      "A dog starts": (s) => { s.switch("three", 1, 1.6); s.wide(); },
+      "It goes off again": (s) => { s.after(0.4, () => s.switch("marv", 0, 0.05)); s.stay(); },
+    },
+  },
+  /** The paper goes home. */
+  "wall-end": {
+    start: { marv: { seat: "chair" } },
+    do: { "pose marv stand": (s) => { s.put("marv", [-1.25, 0, 2.2], 30); s.look("marv", "you"); } },
+    on: {
+      "A cat walks along": (s) => { s.call("cat"); s.cut({ on: "spot", from: { pos: [-3.6, 1.35, 4.3], look: [0.2, 0.55, 1.5], lens: 34 } }); },
+      "He folds the paper up": (s) => {
+        s.switch("letter", 0.35, 0.6); s.after(0.1, () => { s.put("marv", [-2.75, 0, 0.75], 190); s.look("marv", [-3.0, 1.0, 0]); });
+        s.cut({ on: "spot", from: { pos: [-0.9, 1.5, 3.6], look: [-3.0, 1.05, 0], lens: 38 } }); s.after(2.2, () => s.switch("letter", 1, 0.5));
+      },
+    },
+  },
+  garages: { wide: { tall: GARAGES }, on: { "The light over the road stays off": (s) => s.cut(WINDOW, { push: 1.05, secs: 6 }) } },
+  /** His go: round the back, on the cut. */
+  "wall-named": {
+    back: (s) => { s.put("marv", "garage2"); s.put("you", "garage"); s.look("you", "marv"); s.look("marv", "you"); s.cut({ on: "spot", from: GARAGES }); },
+    on: {
+      "You go round the back": (s) => { s.put("marv", "garage2"); s.put("you", "garage"); s.cut({ on: "spot", from: GARAGES }, { push: 1.04, secs: 8 }); },
+      "That's Cass": (s) => { s.switch("marv", 1, 0.05); s.look("marv", null); },
     },
   },
   /**
