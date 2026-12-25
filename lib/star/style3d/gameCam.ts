@@ -460,6 +460,11 @@ export function edgeMark(c: BcCamera, W: number, H: number, p: BcPoint, E = EDGE
   const l = Math.hypot(vx, vy) || 1;
   vx /= l; vy /= l;
   const x0 = W / 2, y0 = H / 2;
+  // a wide, short picture: somebody off to a side goes on that side's edge, never adrift above the bottom margin
+  if (W > H && Math.abs(vx) > 0.4) {
+    const bottom = Math.min(E.bottom, H * 0.22);
+    return { X: vx > 0 ? W - E.side : E.side, Y: Math.max(E.top, Math.min(H - bottom, y0 + (vy / Math.abs(vx)) * (W / 2 - E.side))), ang: Math.atan2(vy, vx) };
+  }
   const tx = vx > 0 ? (W - E.side - x0) / vx : vx < 0 ? (E.side - x0) / vx : Infinity;
   const ty = vy > 0 ? (H - E.bottom - y0) / vy : vy < 0 ? (E.top - y0) / vy : Infinity;
   const t = Math.min(tx, ty);
