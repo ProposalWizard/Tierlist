@@ -10,7 +10,7 @@ import { clean, fitWords, type Words } from "../../../../shared/words";
 import { Button, ButtonLink, Check, cx, ForClaude, Input, PlatformMark, sure, TextBox, Thumb, toast, useAccounts, Wait } from "../../kit";
 import { cache, read, saying, useAct, useQ, type HubError, type ResultOf } from "../../lib/hub";
 import { usePeople, useSpace, useWhen } from "../../lib/me";
-import { uploadFiles } from "../../lib/upload";
+import { uploadFiles, useMissing } from "../../lib/upload";
 import { many } from "../../lib/words";
 import { Upload } from "../library/Upload";
 import type { VideoData } from "../video/part";
@@ -39,6 +39,8 @@ function Ready({ data, draft, onSent, onClose, saved, accounts, groups }: { data
   const { video: v } = data, space = useSpace(), when = useWhen(), people = usePeople(), clock = useNow(), wrongAt = useRef<HTMLUListElement>(null);
   const [open, setOpen] = useState<string | null>(null), [win, setWin] = useState<"" | "cover" | "upload" | { moment: string }>(""), [twice, setTwice] = useState<string[]>([]), [now, setNow] = useState(false), [touched, setTouched] = useState(false);
   const ver = useVersion(data, draft), { version } = ver, waits = canSayYes(people.list);
+  // A version a Claude sent has no picture yet: this page makes it, so the post can be checked by eye.
+  useMissing(space.id, version ? [version] : [], { on: space.may.edit });
 
   /* ---- which accounts */
   const was = useMemo(() => {
@@ -114,7 +116,7 @@ function Ready({ data, draft, onSent, onClose, saved, accounts, groups }: { data
   const [news, setNews] = useState<{ ids: string[]; says: string } | null>(null), failed = (why: string, e: HubError) => { if (e.code === "clash") setNews({ ids: [], says: why }); else toast.bad(why); };
   useEffect(() => { if (news) document.querySelector("[data-news]")?.scrollIntoView({ block: "center" }); }, [news]);
   const make = usePostAct(space.id, "post.send", { failed }), prep = usePostAct(space.id, "post.prepare", { failed }), yes = usePostAct(space.id, "post.approve", { failed }), busy = make.busy || prep.busy || yes.busy, [wait, setWait] = useState(false);
-  const says = now ? "now" : at != null ? `${when.day(time.day!)}, ${time.clock}` : "", names = picked.map((r) => r.a), hands = names.filter((a) => a.how === "hand");
+  const says = now ? "now" : at != null ? `${when.day(when.dayOf(at))}, ${when.clock(at)}` : "", names = picked.map((r) => r.a), hands = names.filter((a) => a.how === "hand");
   /** The accounts that are not what was on the screen when the button was pressed. Null: a yes covers exactly what was read. */
   const moved = (p: PostView) => {
     const has = p.targets.filter((t) => t.state !== "cancelled"), ids = [...new Set([...has.map((t) => t.accountId), ...on])].filter((id) => { const t = has.find((x) => x.accountId === id), r = picked.find((x) => x.a.id === id); return !t || !r || !alike(t.words, r.words) || !alike(t.options, targetOf(id)?.options ?? r.options); });
@@ -185,7 +187,7 @@ function Ready({ data, draft, onSent, onClose, saved, accounts, groups }: { data
             : <Button go={!fixes.length && !none} busy={busy || wait} onClick={() => void go()} className={css.send}>{none ? "Pick an account first" : fixes.length ? `${many(fixes.length, "thing")} to fix first` : <span className={css.two}><b>{helper ? "Send for a yes" : now ? `Post to ${toAccounts(names)} now` : `Schedule to ${toAccounts(names)}`}</b>{!now && says && <small>{says}</small>}</span>}</Button>}
           {onClose && <Button bare small onClick={onClose}>Not now</Button>}
         </div>
-        {!fixes.length && !none && (helper && !draft ? <p className="dim s">{waits} says yes, then it goes out.</p> : hands.length > 0 && <p className="dim s">{andList(hands.map((a) => a.name))} {hands.length > 1 ? "are" : "is"} by hand. The hub tells you {now ? "right away" : `at ${time.clock}`}.</p>)}
+        {!fixes.length && !none && (helper && !draft ? <p className="dim s">{waits} says yes, then it goes out.</p> : hands.length > 0 && <p className="dim s">{andList(hands.map((a) => a.name))} {hands.length > 1 ? "are" : "is"} by hand. The hub tells you {now ? "right away" : `at ${when.clock(at!)}`}.</p>)}
       </aside>
       {win === "cover" && <Cover video={v} src={v.kind !== "static" ? version?.urls[0]?.url ?? null : null} platforms={names.map((a) => a.platform)} onClose={() => setWin("")} />}
       {momentRow && <Cover video={v} src={version?.urls[0]?.url ?? null} platforms={[momentRow.a.platform]} at={momentRow.options?.coverAt} onMoment={(s) => setOption(momentRow, "coverAt", s)} onClose={() => setWin("")} />}

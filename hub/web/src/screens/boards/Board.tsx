@@ -92,7 +92,7 @@ function Stage({ phone, trouble }: { phone: boolean; trouble: ReactNode }) {
   const spot = `at:${desk.space}:`;
   useLayoutEffect(() => {
     if (!loaded) return; const [x, y, k] = (keep.get(spot + (store.id ?? "new")) ?? "").split(",").map(Number); if (x !== undefined && y !== undefined && k && [x, y, k].every(Number.isFinite)) view.set(view.w / 2 - x * k, view.h / 2 - y * k, k);
-    const see = view.sight(); if (!store.size) view.fit(null, { now: true }); else if (!k || ![...store.shown.keys()].some((id) => { const r = store.rect(id)!; return r.x < see.x + see.w && r.y < see.y + see.h && r.x + r.w > see.x && r.y + r.h > see.y; })) requestAnimationFrame(() => { const t = view.byHand; if (!t) { desk.everything(true); } });
+    const see = view.sight(); if (!store.size) view.fit(null, { now: true }); else if (!k || ![...store.shown.keys()].some((id) => { const r = store.rect(id)!; return r.x < see.x + see.w && r.y < see.y + see.h && r.x + r.w > see.x && r.y + r.h > see.y; })) requestAnimationFrame(() => { const t = view.byHand; if (!t) desk.opening(); });
     let wait = 0; const save = () => { clearTimeout(wait); wait = window.setTimeout(() => { if (store.id && view.byHand) keep.set(spot + store.id, [(view.w / 2 - view.x) / view.k, (view.h / 2 - view.y) / view.k, view.k].map((n) => Math.round(n * 1000) / 1000).join()); }, 400); }; return view.on(save);
   }, [desk, store, view, loaded, spot]);
   return (

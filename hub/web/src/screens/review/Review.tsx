@@ -93,7 +93,7 @@ function Screening({ data, onUpload }: { data: VideoPart["data"]; onUpload: () =
   return (
     <RoomProvider value={value}>
       <div style={writing ? { minHeight: held } : undefined}>
-        <div ref={room} data-dark={full ? "" : undefined} className={cx(css.room, ratio > 1 ? css.wideone : css.tallone, writing && css.writing, full && css.full, full === "pretend" && css.pretend, full && !side && css.alone, !!other && css.pair)} style={{ "--ratio": ratio } as CSSProperties}>
+        <div ref={room} data-dark={full ? "" : undefined} className={cx(css.room, ratio > 1 ? css.wideone : css.tallone, writing && css.writing, full && css.full, full === "pretend" && css.pretend, full && !side && css.alone)} style={{ "--ratio": ratio } as CSSProperties}>
           {still ? <Stills screen={screen}>{bar}</Stills> : <Player start={start.current} screen={screen} ratio={ratio} onShape={setRatio} other={other} onOther={setOther} onKeys={() => setKeysOpen(true)}>{bar}</Player>}
           <Versions data={data} news={behind} onUpload={onUpload} onCompare={compare} />
           {behind && <div className={css.news}><Notice action={<Button small onClick={() => open(newest.id)}>Watch it</Button>}>Version {newest.n} is here.</Notice></div>}
