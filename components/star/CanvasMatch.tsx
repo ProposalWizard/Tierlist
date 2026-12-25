@@ -64,6 +64,7 @@ import { mechanicOpen, mechanicDef, type Mechanic } from "@/lib/star/mechanics";
 import { dealDribble, dribbleLevelFor, newDribbleDeal, type DribbleDeal } from "@/lib/star/dribbleDeal";
 import { ruleBookFor } from "@/lib/star/ruleBook";
 import { deflectBlock } from "@/lib/star/deflection";
+import { CAUGHT_WORD, MISKICK_WORD, clearedLine, deadBallWord, defenderCleared } from "@/lib/star/resultWords";
 import { steerDeflectionFromOwnGoal, clearLooseWin } from "@/lib/star/defenderTouch";
 import { footSign, takerFootSign, drawnTakerAt, activeFoot } from "@/lib/star/kickFoot";
 import { clearYouSpot } from "@/lib/star/youSpot";
@@ -7052,7 +7053,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     setAim(null);
     try { window.dispatchEvent(new CustomEvent("kib-live-swing", { detail: { hit: false, why: "smothered", touch: true } })); } catch { /* no window */ }
     resolveOutcome("caught");
-    showAction("SAVED");
+    showAction(CAUGHT_WORD);
     playSave();
     pushLine("The keeper is out quickly and smothers it at his feet.");
   };
@@ -7736,8 +7737,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         // The frame no longer ends the move — the ball cannons back out and is
         // live — so it is narrated here rather than in resolveOutcome.
         if (ev === "miscue") {
-          pushLine("He's miscued it — it's loose!");
-          showAction("MISCUED");
+          pushLine("The defender mis-kicks it. It's loose!");
+          showAction(MISKICK_WORD);
           nudge(0.08, 0.08);
         }
         if (ev === "clearHit") {
@@ -8455,7 +8456,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       // screen sat still for a second and a half and read as "the ball stops"
       // (Harry, 3 Oct 2026; filmed in build-ups and midfield passes). It says
       // what happened, like every other ending.
-      showAction(res === "wide" ? "WIDE" : res === "over" ? "OVER" : res === "short" ? "NOBODY THERE" : "OUT OF PLAY");
+      showAction(deadBallWord(res, ballRef.current));
     } else if (res === "post") {
       // Your shot's ending says what happened like every other (sweep, 29 Oct 2026:
       // a saved penalty ended in 3 s of silence). Not a second time when the woodwork
@@ -8473,7 +8474,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       playSave();
       playCrowdSwell("groan");
     } else if (res === "caught") {
-      showAction("SAVED");
+      showAction(CAUGHT_WORD);
       nudge(0.18, 0.14);
       playSave();
     }
@@ -8650,7 +8651,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     // strikes it — so it was false for every chance where the pass had WORKED.
     // Between them: you picked out a team-mate, he shot, the keeper saved it,
     // and the game said "Cut out! A defender reads it well."
-    pushLine(commentaryResult(res, rngRef.current, {
+    pushLine(defenderCleared(res, ballRef.current) ? clearedLine(rngRef.current) : commentaryResult(res, rngRef.current, {
       chain: sc.receiver != null,
       receiverReached: sc.receiverReached === true,
       roleLabel: commentaryRoleLabel,
