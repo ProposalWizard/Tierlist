@@ -28,7 +28,7 @@ export const createClubView: CreateClubView = (canvas, opt = {}) => {
   const works = new Map<string, { mesh: THREE.Mesh; key: string }>(), pop = new Map<string, number>(), shots = new Map<string, Promise<string>>();
   // the squares under a building being placed: drawn over everything, so the model never hides them
   const tiles = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.86, 1.86).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.5, depthWrite: false, depthTest: false, toneMapped: false }), 200); tiles.frustumCulled = false; tiles.visible = false; tiles.renderOrder = 6; tiles.setColorAt(0, new THREE.Color()); scene.add(tiles); let ghostMesh: THREE.Mesh | null = null, ghostAt: Parameters<ClubView["ghost"]>[0] = null;
-  let state: ClubState | null = null, W = 1, H = 1, dead = false, paused = false, time = 0, dusk = 0, duskTo = 0, fps = 60, chosen: string | null = null; const built = new Map<string, { mesh: THREE.Mesh; key: string; t: Thing; m: Model }>();
+  let state: ClubState | null = null, W = 1, H = 1, dead = false, paused = false, slow = 0, time = 0, dusk = 0, duskTo = 0, fps = 60, chosen: string | null = null; const built = new Map<string, { mesh: THREE.Mesh; key: string; t: Thing; m: Model }>();
   const pose: CameraPose = { x: LAND / 2, y: LAND / 2, zoom: 0 }; let glide: { a: CameraPose; b: CameraPose; t: number; d: number } | null = null, vel: [number, number] | null = null;
 
   const inst = (key: string, at: { x: number; z: number; ry?: number; k?: number; ky?: number }[], leaves = false, cast = true, tint?: () => THREE.Color) => {
@@ -108,15 +108,13 @@ export const createClubView: CreateClubView = (canvas, opt = {}) => {
 
   function light() { const n = u.uNight.value = Math.min(1, Math.max(0, dusk)); sun.color.setRGB(1, 0.72 - 0.26 * n, 0.40 - 0.12 * n); sun.intensity = 6.6 * (1 - n) + 0.35 * n; fill.intensity = 0.55 + 1.5 * n; fill.color.set("#a9c6f2").lerp(new THREE.Color("#4a62b8"), n); scene.environmentIntensity = 0.72 * (1 - n) + 0.34 * n; gl.toneMappingExposure = 1.04 + 0.35 * n; (scene.fog as THREE.Fog).color.set("#dcc49a").lerp(new THREE.Color("#2b3358"), n); (scene.background as THREE.Color).copy((scene.fog as THREE.Fog).color); }
   function step(dt: number) {
-    if (dead) return; time += dt; u.uTime.value = time; if (dusk !== duskTo) { dusk += Math.sign(duskTo - dusk) * Math.min(Math.abs(duskTo - dusk), dt * 0.35); light(); }
+    if (dead || paused || !dt) return; time += dt; fps += (1 / dt - fps) * 0.05; if (auto && fps < 40 && quality !== "low") { if ((slow += dt) > 2.5) { tier(quality === "high" ? "mid" : "low"); slow = 0; fps = 60; } } else slow = 0; u.uTime.value = time; if (dusk !== duskTo) { dusk += Math.sign(duskTo - dusk) * Math.min(Math.abs(duskTo - dusk), dt * 0.35); light(); }
     if (glide) { glide.t += dt * 1000; const k = ease(Math.min(1, glide.t / glide.d)); for (const q of ["x", "y", "zoom"] as const) pose[q] = glide.a[q] + (glide.b[q] - glide.a[q]) * k; if (glide.t >= glide.d) glide = null; look(); } else if (vel) { api.camera.pan(vel[0] * dt, vel[1] * dt); const k = Math.exp(-dt * 5); vel = [vel[0] * k, vel[1] * k]; if (Math.hypot(...vel) < 8) vel = null; }
-    built.forEach((b, id) => { const y = id === chosen ? 0.35 + Math.sin(time * 4) * 0.06 : 0; b.mesh.position.y += (y - b.mesh.position.y) * Math.min(1, dt * 14); const p = pop.get(id); if (p !== undefined) { const q = p + dt; if (q > 0.7) { pop.delete(id); b.mesh.scale.setScalar(1); } else { pop.set(id, q); const w = Math.exp(-q * 6) * Math.sin(q * 20) * 0.16; b.mesh.scale.set(1 - w * 0.6, 1 + w, 1 - w * 0.6); } } });
-    if (ghostMesh) ghostMesh.position.y = 0.45 + Math.sin(time * 4) * 0.08; if (bits.busy) bits.step(dt, near); people?.step(dt); gl.info.reset(); gl.render(scene, cam);
+    built.forEach((b, id) => { const y = id === chosen ? 0.6 + Math.sin(time * 4) * 0.1 : 0; b.mesh.position.y += (y - b.mesh.position.y) * Math.min(1, dt * 14); const p = pop.get(id); if (p !== undefined) { const q = p + dt; if (q > 0.7) { pop.delete(id); b.mesh.scale.setScalar(1); } else { pop.set(id, q); const w = Math.exp(-q * 6) * Math.sin(q * 20) * 0.16; b.mesh.scale.set(1 - w * 0.6, 1 + w, 1 - w * 0.6); } } });
+    if (ghostMesh) ghostMesh.position.y = 0.45 + Math.sin(time * 4) * 0.08; if (bits.busy) bits.step(dt, near); people?.step(dt, target.x, target.z, across() * Math.max(0.8, (H / W) * 0.8) + 5); gl.info.reset(); gl.render(scene, cam);
   }
   const DPR = { low: 1.25, mid: 1.6, high: 2 }, SH = { low: 1024, mid: 2048, high: 3072 };
   function tier(q: Quality) { quality = q; gl.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, DPR[q])); sun.shadow.mapSize.set(SH[q], SH[q]); sun.shadow.map?.dispose(); sun.shadow.map = null; gl.shadowMap.needsUpdate = true; gl.setSize(W, H, false); }
-  let last = 0, raf = 0, slow = 0; const frame = (now: number) => { if (dead) return; raf = requestAnimationFrame(frame); const dt = Math.min(0.1, (now - last) / 1000); last = now; if (paused || !dt || document.hidden) return; fps += (1 / dt - fps) * 0.05; if (auto && fps < 40) { if ((slow += dt) > 2.5 && quality !== "low") { tier(quality === "high" ? "mid" : "low"); slow = 0; fps = 60; } } else slow = 0; step(dt); };
-
   const api: ClubView = {
     ready: (async () => { await Promise.all([loadSkins(u, quality === "low" ? 256 : 512), set.open()]); if (state) await apply(state); })(),
     setState(s) { state = s; void api.ready.then(() => apply(s)); },
@@ -137,11 +135,11 @@ export const createClubView: CreateClubView = (canvas, opt = {}) => {
       pan(dx, dy) { const a = ground(W / 2, H / 2)?.clone(), b = ground(W / 2 - dx, H / 2 - dy); if (a && b) { pose.x += (b.x - a.x) / SQUARE; pose.y += (b.z - a.z) / SQUARE; look(); } },
       zoomBy(k, px, py) { const a = ground(px, py)?.clone(); pose.zoom -= Math.log(k) / Math.log(CLOSE / wide()); look(); const b = ground(px, py); if (a && b) { pose.x += (a.x - b.x) / SQUARE; pose.y += (a.z - b.z) / SQUARE; look(); } }, fling(vx, vy) { vel = [vx, vy]; },
     },
-    setDusk(v) { duskTo = v; if (opt.manual && !time) { dusk = v; light(); } }, setQuality(q) { auto = q === "auto"; if (q !== "auto") tier(q); },
+    setDusk(v) { duskTo = v; if (!time) { dusk = v; light(); } }, setQuality(q) { auto = q === "auto"; if (q !== "auto") tier(q); },
     resize() { W = canvas.clientWidth || 390; H = canvas.clientHeight || 664; cam.aspect = W / H; tier(quality); look(); }, pause(v) { paused = v; }, step,
     stats: () => ({ draws: gl.info.render.calls, triangles: gl.info.render.triangles, fps: Math.round(fps), quality }),
-    dispose() { dead = true; cancelAnimationFrame(raf); land.dispose(); bits.dispose(); tiles.geometry.dispose(); (tiles.material as THREE.Material).dispose(); works.forEach((w) => w.mesh.geometry.dispose()); people?.dispose(); set.dispose(); [mat, leaf, leafD, fanMat, glowMat].forEach((m) => m.dispose()); u.uSkin.value?.dispose(); u.uBump.value?.dispose(); u.uLeaf.value?.dispose(); scene.environment?.dispose(); gl.dispose(); },
+    dispose() { dead = true; land.dispose(); bits.dispose(); tiles.geometry.dispose(); (tiles.material as THREE.Material).dispose(); works.forEach((w) => w.mesh.geometry.dispose()); people?.dispose(); set.dispose(); [mat, leaf, leafD, fanMat, glowMat].forEach((m) => m.dispose()); u.uSkin.value?.dispose(); u.uBump.value?.dispose(); u.uLeaf.value?.dispose(); scene.environment?.dispose(); gl.dispose(); },
   };
-  light(); api.resize(); if (!opt.manual) raf = requestAnimationFrame(frame); return api;
+  light(); api.resize(); return api;
 };
 export { FOOT };

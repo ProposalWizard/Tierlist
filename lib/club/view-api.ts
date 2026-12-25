@@ -110,12 +110,12 @@ export interface ClubView {
   setDusk(v: number): void;
   setQuality(q: Quality | "auto"): void;
   resize(): void;
-  /** The view runs its own frames. Pause it behind a full-screen menu. */
+  /** Behind a full-screen menu: step() then does nothing. */
   pause(v: boolean): void;
-  /** Move time by hand and draw (made with manual: true): for tests, or when the game runs the frames. Seconds. */
+  /** The view has no clock of its own: the game calls this once a frame, in seconds, and it moves and draws. */
   step(dt: number): void;
   stats(): { draws: number; triangles: number; fps: number; quality: Quality };
   dispose(): void;
 }
 /** components/club/view/index.ts exports `createClubView` with this shape. */
-export type CreateClubView = (canvas: HTMLCanvasElement, o?: { quality?: Quality | "auto"; /** time only moves through step() */ manual?: boolean }) => ClubView;
+export type CreateClubView = (canvas: HTMLCanvasElement, o?: { quality?: Quality | "auto"; /** always so now; kept so that callers that say it still read right */ manual?: boolean }) => ClubView;

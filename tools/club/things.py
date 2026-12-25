@@ -346,7 +346,7 @@ def fence(s):
     m = Model(41)
     if s == 1:
         m.stick((-1, 0, 0), (-1, 1.05, 0), .09, "plank", "#9a7048", 5); [m.stick((-1, y, 0), (1, y + .03, 0), .055, "plank", "#b98a5c", 4) for y in (.42, .85)]
-    else: m.box(0, 0, 0, 2.02, .75, .3, "brick", BRICK, .04, 9); m.box(0, .74, 0, 2.02, .1, .4, "stone", STONE, .03, 9); m.box(-1, 0, 0, .42, 1.35, .42, "brick", BRICK, .04, 9); m.box(-1, 1.34, 0, .54, .12, .54, "stone", STONE, .03, 9); [m.stick((-.7 + i * .35, .8, 0), (-.7 + i * .35, 1.4, 0), .022, col=DARK, n=3) for i in range(5)]; m.stick((-1, 1.36, 0), (1, 1.36, 0), .03, col=DARK, n=4)
+    else: m.box(0, 0, 0, 2.02, .75, .3, "brick", BRICK, .02, 9, skip="-x+x"); m.box(0, .74, 0, 2.02, .1, .4, "stone", STONE, .02, 9, skip="-x+x-y"); m.box(-1, 0, 0, .42, 1.35, .42, "brick", BRICK, .02, 9); m.box(-1, 1.34, 0, .54, .12, .54, "stone", STONE, .03, 9); [m.stick((-.7 + i * .35, .8, 0), (-.7 + i * .47, 1.4, 0), .026, col=DARK, n=3) for i in range(4)]; m.stick((-1, 1.36, 0), (1, 1.36, 0), .03, col=DARK, n=3)
     return m, (1, 1)
 ALL = dict(sprinkler=sprinkler, drum=drum, keeper=keeper, stopper=stopper, tactics=tactics, gate=gate, mural=mural, fence=fence, pies=pies, turnstiles=turnstiles, shop=shop, tickets=tickets, scout=scout, training=training, changing=changing, hut=hut, cannon=cannon, academy=academy, physio=physio, floodlight=floodlight, vault=vault, statue=statue, wall=wall, flag=flag, skip=skip, scrap=scrap, allotment=allotment, rocks=rocks, terrace=terrace)
 STAGES = dict(mural=1, fence=2, wall=3, skip=1, scrap=1, allotment=1, rocks=1, terrace=1, flag=1, hut=2)
