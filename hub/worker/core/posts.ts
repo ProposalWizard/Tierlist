@@ -103,7 +103,7 @@ function toTakeOff(c: Ctx) {
     const d = JSON.parse(j.data) as { postId?: string; accountId?: string; goes?: number | null; link?: string | null; wrong?: string }, t = c.t.targets.get(j.key.split("/")[0]!), p = c.t.posts.get(d.postId ?? t?.postId ?? ""), a = c.t.accounts.get(d.accountId ?? t?.accountId ?? ""), v = p && c.t.videos.get(p.videoId); if (!p || !a || !v) return [];
     // Settled a moment ago: it is out, or it has a yes for just this time again. The job itself only finds that out when its turn comes.
     if (j.kind === "post.hold" && (!t || t.state === "done" || t.state === "cancelled" || (!d.wrong && p.at === d.goes && p.state !== "draft"))) return [];
-    return [{ id: j.key, video: { id: v.id, code: v.code, title: v.title, kind: v.kind }, account: { id: a.id, name: a.name, platform: a.platform }, /** When it goes out there by itself, or did. */ at: d.goes ?? null, /** Where a person can take it off. */ link: d.link ?? null }];
+    return [{ id: j.key, video: { id: v.id, code: v.code, title: v.title, kind: v.kind }, account: { id: a.id, name: a.name, platform: a.platform }, /** When it goes out there by itself, or did. */ at: d.goes ?? null, /** Where a person can take it off. */ link: d.link?.startsWith("https://") ? d.link : null }];
   });
 }
 /** An account was joined again, or is posted to in another way from now on: whatever was waiting for it goes on right away. */
