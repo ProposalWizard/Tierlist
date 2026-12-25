@@ -1,0 +1,121 @@
+/** Files and versions: who uploaded what, and which cut is approved. */
+import type * as T from "../../shared/types";
+import { action, has, needle, newId, oops, query, z, zId, zMaybe, type Ctx } from "./kit";
+import { findVideo, label, pushStage } from "./videos";
+import { extOf, urlOf, versionViews } from "./views";
+
+export const MAX_BYTES = 20 * 1024 ** 3;
+const kindOf = (type: string): T.FileRow["kind"] => (/^video\//.test(type) ? "video" : /^image\//.test(type) ? "image" : /^audio\//.test(type) ? "audio" : /pdf|text|document|sheet|json/.test(type) ? "doc" : "other");
+const TYPES: Record<string, string> = { mp4: "video/mp4", mov: "video/quicktime", webm: "video/webm", m4v: "video/mp4", mkv: "video/x-matroska", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", mp3: "audio/mpeg", wav: "audio/wav", m4a: "audio/mp4", pdf: "application/pdf", srt: "text/plain", txt: "text/plain" };
+/** Files a browser could run as a page are stored, but only ever handed back as a download. */
+export const typeFor = (name: string, type: string) => { const t = (type || "").toLowerCase().split(";")[0]!.trim(); return t && t !== "application/octet-stream" ? t : (TYPES[/\.([a-z0-9]+)$/i.exec(name)?.[1]?.toLowerCase() ?? ""] ?? "application/octet-stream"); };
+
+const zUse = z.discriminatedUnion("to", [
+  z.object({ to: z.literal("version"), videoId: zId, note: z.string().max(1000).optional(), group: z.string().max(40).optional(), of: z.number().int().min(1).max(35).optional(), index: z.number().int().min(0).max(34).optional() }).strict(),
+  z.object({ to: z.literal("poster"), versionId: zId }).strict(), z.object({ to: z.literal("cover"), videoId: zId }).strict(), z.object({ to: z.literal("swipe"), swipeId: zId }).strict(), z.object({ to: z.literal("swipe-thumb"), swipeId: zId }).strict(),
+  z.object({ to: z.literal("sheet"), versionId: zId }).strict(), z.object({ to: z.literal("swipe-sheet"), swipeId: zId }).strict(),
+  z.object({ to: z.literal("board"), boardId: zId }).strict(), z.object({ to: z.literal("doc"), docId: zId }).strict(), z.object({ to: z.literal("account"), accountId: zId }).strict(), z.object({ to: z.literal("loose") }).strict(),
+]);
+const facts = { seconds: z.number().min(0).max(1e6).nullable().optional(), width: z.number().int().min(1).max(20000).nullable().optional(), height: z.number().int().min(1).max(20000).nullable().optional() };
+
+export function addVersion(c: Ctx, v: T.Video, files: T.FileRow[], o: { note?: string | null; posterId?: string | null; by: string; via: T.Via; label: string | null }): T.Version {
+  if (!files.length) throw oops("bad", "There is no file to add.");
+  const f = files[0]!, want = v.kind === "static" ? "image" : "video";
+  if (files.some((x) => x.state !== "ready")) throw oops("clash", "The upload isn't finished yet.");
+  if (v.kind === "static" ? files.some((x) => x.kind !== "image") : f.kind !== "video") throw oops("bad", want === "image" ? "This is a static, so it needs a picture." : "This needs a video file.");
+  const n = c.count("SELECT coalesce(max(n),0)+1 n FROM versions WHERE videoId=?", v.id);
+  const row = c.t.versions.insert({ id: newId("r"), videoId: v.id, n, files: files.map((x) => x.id), posterId: o.posterId ?? null, sheetId: null, note: o.note?.trim() || null, seconds: f.seconds, width: f.width, height: f.height, by: o.by, via: o.via, label: o.label, at: c.now, approvedBy: null, approvedAt: null, approvedVia: null });
+  c.t.videos.patch(v.id, { latestVersionId: row.id, changedAt: c.now });
+  c.event("version_added", { videoId: v.id, text: `${label(v)}, version ${n}`, data: { versionId: row.id, n } });
+  pushStage(c, { ...v, latestVersionId: row.id }, "review");
+  c.touch("videos", "files"); return row;
+}
+
+/** An upload has landed: put the file where it was meant to go. */
+function place(c: Ctx, f: T.FileRow) {
+  const w = f.what; if (!w) return null;
+  const who = { by: f.by, via: f.via, label: f.label };
+  if (w.to === "version") {
+    const v = c.t.videos.get(w.videoId); if (!v) return null;
+    if ((w.of ?? 1) > 1) {
+      const all = c.t.files.where("state='ready' AND instr(what, ?)>0 ORDER BY at", `"group":${JSON.stringify(w.group ?? "")}`).filter((x) => x.what?.to === "version" && x.what.videoId === v.id && x.what.group === w.group);
+      if (all.length < w.of!) return null;
+      const idx = (x: T.FileRow) => (x.what?.to === "version" ? (x.what.index ?? 0) : 0);
+      return addVersion(c, v, all.sort((a, b) => idx(a) - idx(b)), { ...who, note: w.note });
+    }
+    return addVersion(c, v, [f], { ...who, note: w.note });
+  }
+  if (w.to === "poster") { if (c.t.versions.get(w.versionId)) c.t.versions.patch(w.versionId, { posterId: f.id }); c.touch("videos"); }
+  if (w.to === "sheet") { if (c.t.versions.get(w.versionId)) c.t.versions.patch(w.versionId, { sheetId: f.id }); c.touch("videos"); }
+  if (w.to === "swipe-sheet") { if (c.t.swipes.get(w.swipeId)) c.t.swipes.patch(w.swipeId, { sheetId: f.id }); c.touch("swipes"); }
+  if (w.to === "cover") { if (c.t.videos.get(w.videoId)) c.t.videos.patch(w.videoId, { coverId: f.id, changedAt: c.now }); c.touch("videos"); }
+  if (w.to === "swipe") { if (c.t.swipes.get(w.swipeId)) c.t.swipes.patch(w.swipeId, { fileId: f.id }); c.touch("swipes"); }
+  if (w.to === "swipe-thumb") { if (c.t.swipes.get(w.swipeId)) c.t.swipes.patch(w.swipeId, { thumbId: f.id }); c.touch("swipes"); }
+  if (w.to === "account") { if (c.t.accounts.get(w.accountId)) c.t.accounts.patch(w.accountId, { pictureId: f.id }); c.touch("accounts"); }
+  if (w.to === "board") c.touch("boards");
+  return null;
+}
+export function syncApproved(c: Ctx, videoId: string) {
+  const a = c.t.versions.first("videoId=? AND approvedAt IS NOT NULL ORDER BY n DESC", videoId), l = c.t.versions.first("videoId=? ORDER BY n DESC", videoId);
+  c.db.run("UPDATE videos SET approvedVersionId=?, latestVersionId=?, changedAt=? WHERE id=?", a?.id ?? null, l?.id ?? null, c.now, videoId);
+}
+export function approveVersion(c: Ctx, r: T.Version, how: string) {
+  if (r.approvedAt) return;
+  c.t.versions.patch(r.id, { approvedBy: c.who.personId, approvedAt: c.now, approvedVia: how }); syncApproved(c, r.videoId);
+  const v = c.t.videos.get(r.videoId)!; c.event("version_approved", { videoId: v.id, text: `${label(v)}, version ${r.n}`, data: { versionId: r.id, n: r.n } }); c.touch("videos", "posts");
+}
+
+export const fileRules = {
+  "file.start": action(z.object({ name: z.string().trim().min(1).max(300), type: z.string().max(120).default(""), bytes: z.number().int().min(1).nullable().optional(), what: zUse, ...facts }).strict(), {}, (c, a) => {
+    if (a.bytes && a.bytes > MAX_BYTES) throw oops("bad", "That file is over 20 GB. Export a smaller one.");
+    const w = a.what;
+    if (w.to === "version" || w.to === "cover") w.videoId = findVideo(c, w.videoId).id;
+    if ((w.to === "poster" || w.to === "sheet") && !c.t.versions.get(w.versionId)) throw oops("gone", "That version is gone.");
+    if ((w.to === "swipe" || w.to === "swipe-thumb" || w.to === "swipe-sheet") && !c.t.swipes.get(w.swipeId)) throw oops("gone", "That example is gone.");
+    if (w.to === "board" && !c.t.boards.get(w.boardId)) throw oops("gone", "That whiteboard is gone.");
+    const type = typeFor(a.name, a.type), id = newId("f"), ext = extOf(a.name, type), stem = a.name.replace(/\.[a-z0-9]{2,5}$/i, "").normalize("NFKD").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "file";
+    return c.t.files.insert({ id, key: `${c.space.id}/${id}/${stem}.${ext}`, name: a.name, type, bytes: a.bytes ?? null, kind: kindOf(type), width: a.width ?? null, height: a.height ?? null, seconds: a.seconds ?? null, state: "uploading", what: w, by: c.who.personId, via: c.who.via, label: c.who.label, at: c.now, readyAt: null });
+  }),
+  "file.ready": action(z.object({ id: zId, bytes: z.number().int().min(0), ...facts }).strict(), { hub: true }, (c, a) => {
+    const f = c.t.files.get(a.id); if (!f) throw oops("gone", "That upload is gone.");
+    if (f.state === "ready") return { file: f, version: null as T.Version | null };
+    const g = c.t.files.patch(f.id, { state: "ready", bytes: a.bytes, readyAt: c.now, ...(a.seconds ? { seconds: a.seconds } : {}), ...(a.width ? { width: a.width } : {}), ...(a.height ? { height: a.height } : {}) });
+    c.touch("files"); return { file: g, version: place(c, g) };
+  }),
+  /** Length and size, read by a browser that has the video open. */
+  "version.facts": action(z.object({ id: zId, seconds: z.number().min(0).max(1e6), width: z.number().int().min(1).max(20000), height: z.number().int().min(1).max(20000) }).strict(), { may: "look" }, (c, a) => {
+    const r = c.t.versions.get(a.id); if (!r || (r.seconds && r.width)) return { ok: true };
+    c.t.versions.patch(a.id, { seconds: a.seconds, width: a.width, height: a.height }); if (r.files[0]) c.t.files.patch(r.files[0], { seconds: a.seconds, width: a.width, height: a.height });
+    c.touch("videos"); return { ok: true };
+  }),
+  "version.approve": action(z.object({ id: zId, said: z.string().max(500).optional() }).strict(), { may: "approve" }, (c, a) => {
+    const r = c.t.versions.get(a.id); if (!r) throw oops("gone", "That version is gone.");
+    approveVersion(c, r, c.who.via === "site" ? "on the site" : `passed on by ${c.who.label}: "${a.said ?? ""}"`);
+    return versionViews(c, [c.t.versions.get(a.id)!])[0]!;
+  }),
+  "version.unapprove": action(z.object({ id: zId }).strict(), { may: "approve", site: true }, (c, a) => {
+    const r = c.t.versions.get(a.id); if (!r) throw oops("gone", "That version is gone.");
+    if (c.count("SELECT count(*) n FROM posts WHERE versionId=? AND state IN ('approved','sending')", r.id)) throw oops("no", "A post with this version is on its way. Cancel the post first.");
+    c.db.run("UPDATE versions SET approvedBy=NULL, approvedAt=NULL, approvedVia=NULL WHERE id=?", r.id); syncApproved(c, r.videoId);
+    const v = c.t.videos.get(r.videoId)!; c.event("version_unapproved", { videoId: v.id, text: `${label(v)}, version ${r.n}` }); c.touch("videos", "posts"); return { ok: true };
+  }),
+  "version.note": action(z.object({ id: zId, note: zMaybe(1000) }).strict(), {}, (c, a) => { if (!c.t.versions.get(a.id)) throw oops("gone", "That version is gone."); c.t.versions.patch(a.id, { note: a.note ?? "" }); c.touch("videos"); return { ok: true }; }),
+  "version.remove": action(z.object({ id: zId }).strict(), { site: true }, (c, a) => {
+    const r = c.t.versions.get(a.id); if (!r) throw oops("gone", "That version is already gone.");
+    if (c.count("SELECT count(*) n FROM posts WHERE versionId=? AND state<>'cancelled'", r.id)) throw oops("no", "This version is used in a post, so it stays.");
+    for (const id of [...r.files, r.posterId, r.sheetId]) if (id) { c.t.files.patch(id, { state: "gone" }); c.job("file.remove", id); }
+    c.db.run("DELETE FROM notes WHERE versionId=?", r.id); c.t.versions.remove(r.id); syncApproved(c, r.videoId); c.touch("videos", "files", "notes"); return { ok: true };
+  }),
+  /** Every finished file, newest first: who uploaded it, from where, which version. */
+  "library.list": query(["videos", "files", "notes"], z.object({ q: z.string().max(200).optional(), kind: z.enum(["short", "long", "static"]).optional(), by: z.string().max(60).optional(), approved: z.boolean().optional(), limit: z.number().int().min(1).max(500).optional() }).strict(), (c, a) => {
+    const w = ["v.archivedAt IS NULL"], v: (string | number)[] = [];
+    if (a.kind) { w.push("v.kind=?"); v.push(a.kind); }
+    if (a.by) { w.push("r.by=?"); v.push(c.person(a.by)); }
+    if (a.approved) w.push("r.approvedAt IS NOT NULL");
+    if (a.q?.trim()) { const q = needle(a.q); w.push(has("v.title", "v.code", "r.note")); v.push(q, q, q); }
+    const rows = c.db.all(`SELECT r.* FROM versions r JOIN videos v ON v.id=r.videoId WHERE ${w.join(" AND ")} ORDER BY r.at DESC LIMIT ${a.limit ?? 300}`, ...v).map((r) => c.t.versions.read(r));
+    const vids = c.t.videos.many(rows.map((r) => r.videoId));
+    return versionViews(c, rows).map((r) => { const x = vids.get(r.videoId)!; return { ...r, video: { id: x.id, code: x.code, title: x.title, kind: x.kind, stage: x.stage, who: x.who, isLatest: x.latestVersionId === r.id, isApproved: x.approvedVersionId === r.id } }; });
+  }),
+  "file.links": query(["files"], z.object({ ids: z.array(zId).max(200) }).strict(), (c, a) => { const m = c.t.files.many(a.ids); return Object.fromEntries(a.ids.map((id) => [id, urlOf(c, m.get(id))])) as Record<string, string | null>; }),
+};

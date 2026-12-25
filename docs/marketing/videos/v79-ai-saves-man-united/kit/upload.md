@@ -1,4 +1,5 @@
 # v79 upload copy (draft, 25 Dec 2026, before filming). Fill the [brackets] from the real result.
+> **Route B, if Harry buys the game.** The version we are making is Route A, our own season: see `../season/` and `../concept.md`.
 
 ## Titles
 1. **I Gave Claude and ChatGPT the Man United Job** <- the pick

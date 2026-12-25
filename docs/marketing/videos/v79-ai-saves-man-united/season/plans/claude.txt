@@ -1,0 +1,97 @@
+```json
+{
+  "is_any_rule_unfair": "No, we both get the same squad, the same money, the same fixtures and the same luck, so if I lose it's down to my plan.",
+  "formation": "4-2-3-1",
+  "eleven": {
+    "GK": "Senne Lammens",
+    "LB": "Luke Shaw",
+    "CB1": "Harry Maguire",
+    "CB2": "Matthijs de Ligt",
+    "RB": "Noussair Mazraoui",
+    "DM1": "Andrey Santos",
+    "DM2": "Youri Tielemans",
+    "LW": "Matheus Cunha",
+    "AM": "Bruno Fernandes",
+    "RW": "Amad Diallo",
+    "ST": "Bryan Mbeumo"
+  },
+  "backups": {
+    "GK": ["Karl Darlow"],
+    "LB": ["Diogo Dalot", "Patrick Dorgu", "Harry Amass"],
+    "CB": ["Lisandro Martínez", "Leny Yoro", "Luke Shaw", "Ayden Heaven"],
+    "RB": ["Diogo Dalot", "Amad Diallo"],
+    "DM": ["Kobbie Mainoo", "Mason Mount", "Manuel Ugarte"],
+    "LW": ["Marcus Rashford", "Mason Mount", "Patrick Dorgu"],
+    "AM": ["Mason Mount", "Joshua Zirkzee"],
+    "RW": ["Patrick Dorgu", "Marcus Rashford"],
+    "ST": ["Marcus Rashford", "Benjamin Šeško", "Joshua Zirkzee"]
+  },
+  "always_play": [],
+  "rest": {
+    "below_energy": 50,
+    "games": {
+      "2": ["Harry Maguire", "Noussair Mazraoui", "Andrey Santos", "Matheus Cunha"],
+      "3": ["Luke Shaw", "Matthijs de Ligt", "Youri Tielemans", "Bruno Fernandes", "Bryan Mbeumo", "Amad Diallo"],
+      "9": ["Harry Maguire"]
+    }
+  },
+  "substitutes_at_60": 0,
+  "attack": { "stronger": 2, "level": 3, "weaker": 4 },
+  "press": { "normal_week": "normal", "short_rest": "high" },
+  "january": {
+    "buy": [
+      { "name": "Mohamed Salah", "max_millions": 75, "plays": "RW", "why": "He's the best player on the list, and right wing needs him." },
+      { "name": "Iñigo Martínez", "max_millions": 34, "plays": "LB", "why": "An 84 at left back, for less than half Theo's price." },
+      { "name": "N'Golo Kanté", "max_millions": 34, "plays": "DM1", "why": "He's 35, but he still makes our midfield much harder to beat." },
+      { "name": "Kyle Walker", "max_millions": 21, "plays": "RB", "why": "If Kanté costs too much, Walker is a cheap step up." },
+      { "name": "Casemiro", "max_millions": 30, "plays": "DM1", "why": "Last resort, and he already knows the place." }
+    ],
+    "sell": ["Lisandro Martínez", "Carlos Baleba"]
+  },
+  "orders": {
+    "losing_after_60": { "attack": 5, "press": "high", "say": "Everyone forward! Losing by two is no worse than losing by one!" },
+    "winning_after_75": { "attack": 1, "press": "high", "say": "Get behind the ball, chase everything, and nobody gets a free shot!" },
+    "bottom_three_on_1_february": {
+      "attack": { "stronger": 2, "level": 4, "weaker": 4 },
+      "press": { "normal_week": "normal", "short_rest": "high" },
+      "say": "Draws won't save us now, so we go and win these games."
+    },
+    "last_day_going_down": { "attack": 5, "press": "high", "say": "We're going down as it stands! Throw everything at them, right now!" }
+  },
+  "scores": [
+    "2-1",
+    "2-1",
+    "2-0",
+    "1-1",
+    "2-1",
+    "1-1",
+    "1-1",
+    "2-1",
+    "1-1",
+    "1-1",
+    "1-2",
+    "1-1",
+    "2-0",
+    "3-1",
+    "2-0",
+    "1-2",
+    "3-1",
+    "2-2",
+    "2-1",
+    "1-1",
+    "2-1",
+    "2-1"
+  ],
+  "forecast": { "place": 15, "points": 43 },
+  "words": {
+    "first_words_to_the_players": "The table says we're the worst team in the league. I don't believe it. We've got 22 games to prove it wrong, starting with Forest.",
+    "biggest_problem": "Four games in twelve days, straight away. Play the same eleven every time and they'll be finished by Newcastle.",
+    "why_this_team": "It's the best player I've got in nearly every place, and Bruno plays right behind the striker, where he hurts people most.",
+    "why_this_style": "We're careful against the big sides and we go for the weaker ones. We press high when I've rotated the side.",
+    "why_these_signings": "I want players who start straight away. Most of the money goes on Salah, then I fix the weak spots behind him.",
+    "before_the_last_game": "It's Fulham, at home, in front of our own people. You've done the hard part. Give me ninety more minutes and leave nothing behind.",
+    "if_we_stay_up": "We were bottom at Christmas and we're still here. The players did that, and the fans never left them. Enjoy tonight, because this club should never be down there again.",
+    "if_we_go_down": "I picked the team and I made the plan, so this is on me. I'm sorry to every fan who believed we'd do it. They deserved better."
+  }
+}
+```

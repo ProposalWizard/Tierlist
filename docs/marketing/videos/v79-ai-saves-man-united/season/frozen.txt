@@ -1,0 +1,29 @@
+1558845deb3faf1501d678a9f18a8e50e86ea776d88b5d98136e97e0a4a3f254  RULES.md
+b759d9d15f38219660630072b54be5db78048810a072e47802384e635ed9d2ba  message.txt
+15750a3bdb4531fd379c9ea7564645d8321c320a434c36856d937dd848989fe9  tuning.json
+db96fa2054dc35ce9402f59c6bd9b6b0066f7ee432ab741296f9ecae263f0b90  calibration.json
+a35312e7ee093f849699de7722608ae6f7173db3fd49c9bb877993bd4786729f  data/league.json
+238e94930232e3464fa735ea54729ea8781f3aba50384d0471cf44d083d10f99  data/united.json
+8a6984a064965def999915e4df63ab35eece2dfe67746ff302ad190eafe2e6cc  data/nobody.json
+487cba248d3cd8768fce9c966a87e766d44a47fa4a4e895b757635c6ee64852a  engine.mjs
+13db948fc5f846bedd6317793e7ced2660174ae768b946cb4c9d44d058484dbf  seed.txt
+
+# 25 December 2026, 05:35 UTC: one change after the freeze
+# What: our program refused a buy list of more than 3 names, and two names for the same place. The page (RULES.md, message.txt) never said that.
+#   It says "Up to 3 signings" and "we go down your buy list in your order ... If not, there is no deal and we go to the next name."
+#   Now the program does what the page says: the list can be any length, and it stops once 3 players have signed.
+#   Five more limits that are not on the page went the same way (they are listed in CALIBRATION.md).
+# When: Claude's answer was in. ChatGPT's was not. Neither plan had been played.
+# What did not change: no rule, no number, not a word of the message, and not the season we show.
+# Proof: the nobody save gives exactly the same results as before on seasons 1 to 5 and on 3,000 development seasons (same.mjs run, fingerprints cf63caf4f47c0010 and 3fdb641adc56a043).
+# old engine.mjs  487cba248d3cd8768fce9c966a87e766d44a47fa4a4e895b757635c6ee64852a
+552c3371d296c6eb0694629d95f5fa0ed2d4e95e8e443eb5584fa9d6ac3623c9  engine.mjs
+# old plan.mjs    36c2456358995a16182d52fda1eb18e9c70c1b93083abf7f22c70b75d26ca6d2
+d790f5b4439a2a51178c93c61128f4b468464b8af001372b5e7a8b1b93d7fbb3  plan.mjs
+# old test.mjs    b7aa8f8c86948d96adeb54889eee8cd0d7e8745cb8df5b869b15ecc9c438bba3   (44 checks, now 63)
+# new test.mjs    65110579e22f155a74a8862d63afcf63c4c491fb72c80dced32973acc49f44f7
+# old run.mjs     62aff270682d020d396c7b1cfca0e7c5d3e13309b81af8f1f799a0c8287eed5b
+# new run.mjs     a8ce6d66681e4a7199290dd857f65f6b6bc5596d1a7feca575d7629b94c1dd2a   (only how it reads this file)
+
+# Claude's answer, word for word as it came in. The program stops if a letter of it changes.
+62bd4f629c9b804aaa4f37cbbec3b9cb1612feef0ee159ba28ebddc7a0923b9e  plans/claude.txt

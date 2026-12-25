@@ -1,0 +1,37 @@
+/**
+ * Which areas each question depends on. When the hub says "videos changed", every question that lists "videos" is asked
+ * again. Kept here so the server's rules never have to be sent to the browser. tests/web.test.ts checks it against them.
+ */
+import type { QueryName } from "../../../worker/core/areas";
+import type { Area } from "../../../worker/core/kit";
+
+export const AREAS_OF: Record<QueryName, readonly Area[]> = {
+  "accounts.list": ["accounts", "results"],
+  "asks.list": ["asks", "videos", "swipes"],
+  basics: ["people", "settings"],
+  "board.get": ["boards"],
+  "boards.list": ["boards"],
+  "calendar.range": ["posts", "results", "videos", "accounts"],
+  "comments.list": ["comments"],
+  "doc.get": ["docs"],
+  "doc.history": ["docs"],
+  "docs.list": ["docs"],
+  "events.list": ["events"],
+  "file.links": ["files"],
+  find: ["videos", "swipes", "docs", "partners"],
+  "hooks.list": ["settings"],
+  "library.list": ["videos", "files", "notes"],
+  "notes.list": ["notes"],
+  "partners.list": ["partners"],
+  "post.get": ["posts", "accounts", "videos", "files"],
+  "posts.list": ["posts", "accounts", "videos"],
+  "published.get": ["results", "comments"],
+  "results.data": ["results", "accounts", "videos", "settings"],
+  "swipe.get": ["swipes", "files"],
+  "swipe.many": ["swipes", "files"],
+  "swipes.list": ["swipes", "files"],
+  today: ["posts", "videos", "notes", "accounts", "asks", "results"],
+  "video.get": ["videos", "files", "notes", "posts", "docs", "boards", "swipes", "results", "events"],
+  "videos.list": ["videos", "files", "notes", "posts", "results"],
+  "words.first": ["videos", "accounts"],
+};

@@ -1,0 +1,374 @@
+// Chapter 4. The best night of your life, and three people waiting to talk to you about it.
+
+CHAPTER 4 | Saturday | December
+NEXT: Stanmere, February. Cass has it. Ellis has it. The clock's running.
+
+MATCH debut | pitch | floodlit | Kingsmoor City v Dunmere | 1-1 | #39
+* touch | 71 | you | pass | 0.3 | First touch in front of a real crowd. A simple ball, but two men are on you. Lay it off to Garrity.
+* left | 78 | you | left | 0.45 | It drops on your left, ten yards out. The whole ground goes "ooh" because they have heard about it. The aim is as good as your work in the cage made it.
+* last | 90 | you | either | 0.5 | One more, on the edge of the box. Left foot now, or wait for your right with a man coming.
+
+SCENE tunnel1 | tunnel | floodlit | Saturday, 2:56.
+cast: you@line, garrity@front, ellis@line2, vic@wall
+[sound crowd]
+GARRITY: Breathe out.
+YOU: I am.
+GARRITY: You're only breathing in. I can hear you.
+[look you ellis]
+YOU: Was that you? On my peg?
+ELLIS: Was what me?
+[wait 0.8]
+ELLIS (smile): Good luck.
+VIC: Did you sleep?
+CHOICE slept
+- No. -> no
+- Like a baby. -> baby
+- What time is it? -> time
+= no
+VIC: Good.
+= baby
+VIC: What, you woke up crying?
+YOU: Bit.
+= time
+VIC: It's time.
+JOIN
+[cam wide]
+> Four thousand people. It sounds like the sea with swearing in it.
+PLAY debut
+
+SCENE after | pitch | floodlit | -
+cast: you@centre, garrity@near, len@stand
+[sound crowd]
+IF debut.left or debut.last
+GARRITY (elated, shout): THIRTY-NINE!
+> He's got you round the neck. You can't feel your ears.
+SET hero
+ELSE
+GARRITY: You were all right.
+YOU: I was rubbish.
+GARRITY: You were all right at it, though.
+ENDIF
+[cam close len]
+> Up in the stand Len's got his flask on his knee. Everyone round him's stood up. He hasn't.
+[look len you]
+[wait 1.4]
+[cam pov]
+> You look for your dad. Row F, seat nine. There's a programme on it and nobody in it.
+
+SCENE radio | car-park | night | -
+cast: dad@van, you@car-park
+[pose dad sit]
+> The van's at the far end, by the bins. The match finished twenty minutes ago. He's still got the radio on.
+YOU: Where were you?
+DAD: I thought I'd beat the traffic.
+YOU: You're blocked in.
+DAD: Yeah.
+CHOICE radio
+- Did you see it? -> see
+- You had a ticket. -> ticket
+- You all right? -> right
+= see
+DAD: I heard it. Most of it. It goes off under the bridge.
+YOU: You're not under a bridge.
+DAD: No.
+= ticket
+DAD: I went in. I had a pie. Then I came out.
+YOU: Before I came on?
+DAD: Just before.
+= right
+DAD: I've got a bit of a head.
+JOIN
+[wait 1]
+DAD: Bloke on the radio said your name. Three times.
+[wait 1.2]
+DAD: He said it right, as well.
+
+SCENE nicky-call | car-park | night | -
+cast: you@car-park
+[sound phone]
+YOU: Hello?
+NICKY (phone): Rocky! Rocky, Rocky, Rocky. It's Nicky.
+YOU: Nicky who?
+NICKY (phone): Exactly. That's the last time you'll ever ask that. Hang on. No, extra cheese. I SAID extra cheese.
+CHOICE nicky
+- It's Jamie. -> jamie
+- Are you eating? -> eating
+- How did you get this number? -> number
+= jamie
+NICKY (phone): That's what I'm saying. Jamie. Rocky. It's a brand.
+= eating
+NICKY (phone): I'm always eating. It's how you know I'm honest.
+= number
+NICKY (phone): Which number?
+JOIN
+NICKY (phone): Listen. Don't sign anything. Don't say anything. If somebody gives you a pen, eat it. I'll come and see you.
+YOU: When?
+NICKY (phone): Is that brown sauce? I didn't want brown sauce.
+> He's gone.
+
+SCENE folder | car-park | night | -
+cast: ellis@car, you@car-park
+[enter ellis]
+> The car park's nearly empty. Ellis is stood by a very clean car. His dad's in it, looking straight ahead.
+[hold ellis folder]
+> He's got a folder. An actual folder.
+ELLIS: Who's Devlin?
+YOU: He's a mate.
+ELLIS: He got three.
+YOU: He does that.
+ELLIS: Left foot?
+[wait 1.2]
+[cam prop folder]
+> It's got dividers in it.
+ELLIS: I've been here since I was eight. My dad drove me. Four nights a week, all that way, in the dark. I worked it out once.
+YOU: Worked what out?
+ELLIS: How many nights. It's about two thousand.
+[look ellis dad]
+ELLIS: I'm not being funny. I just think somebody should have to do the nights.
+[wait 1]
+ELLIS: Stanmere. You've done your hamstring. That's all. You sit that one out, and I never saw it.
+CHOICE ellis 12
+- All right. -> deal {ellisDeal}
+- Tell them, then. -> tell {ellisRefused}
+- He saw Marv. | It was Marv. He saw Marv. I'm not him. -> truth {toldEllis, ellis+2}
+- Which hamstring? -> which {ellisDeal, ellis+1}
+= deal
+ELLIS: Good.
+> He writes it down. He's got a tab for it.
+= tell
+ELLIS: I will.
+> He puts the folder back in his bag. He does the zip up slowly, all the way to the end.
+= truth
+[wait 1.6]
+ELLIS: So you know.
+YOU: Course I know.
+ELLIS: And you just turn up?
+YOU: Yeah.
+ELLIS: Every day?
+YOU: They wash your kit.
+[wait 1]
+> He opens the folder and shuts it again.
+ELLIS: That's the worst thing I've ever heard.
+YOU: Yeah.
+ELLIS: I'd be sick.
+YOU: I am, a bit. In the mornings.
+[wait 1]
+ELLIS: I'll have to think about this.
+= which
+[wait 0.8]
+ELLIS: The left one.
+JOIN
+[sound horn]
+> His dad does the horn. Just once, just quietly.
+ELLIS: I've got to go. He doesn't like the ring road.
+[exit ellis]
+
+SCENE chippy | busstop | night | The bus stop. Late.
+cast: marv@bench, you@bench2
+[hold marv chips]
+IF hero
+MARV (elated, shout): THIRTY-NINE!
+> He's got no voice left. He's got a scarf on. He's bought a scarf.
+ELSE
+MARV: You didn't fall over.
+YOU: Is that it?
+MARV: I had a quid on you falling over.
+ENDIF
+MARV: Bloke next to me said he's known you since you were five. I said who are you? He said he does the pies.
+IF told
+IF hero
+MARV: When you hit it, I moved my leg.
+YOU: You what?
+MARV: My left. I kicked the fella in front. Proper toe. He turned round and I said sorry, mate, I thought I was him.
+ELSE
+MARV: When it dropped, I moved my leg. I kicked the fella in front.
+YOU: Did you say sorry?
+MARV: I said you would've scored that.
+ENDIF
+[wait 1.4]
+MARV: What's it like?
+YOU: You were there.
+MARV: I was in it. What's it like when it's for you?
+CHOICE noise
+- Loud. -> loud
+- You'd be better at it. -> better {trust+1}
+- I didn't hear it. -> hear
+= loud
+MARV: Loud.
+> He nods. He eats a chip. He's looking at the timetable.
+= better
+[wait 1.4]
+MARV: Don't.
+= hear
+MARV: You didn't hear it?
+YOU: I heard Garrity.
+MARV: I'd have heard it.
+JOIN
+ELSE
+> He's looking at you like he's waiting for a bus.
+MARV: Go on, then.
+YOU: Go on what?
+MARV: Say it.
+CHOICE chippy 9
+- Thanks for the cage. | Thanks. For the cage and that. -> thanks {lies+1}
+- I was brilliant. -> brilliant {lies+1}
+- (tense) It should've been you. -> tell {told=chippy}
+- ... -> quiet {lies+1}
+= thanks
+[wait 1.2]
+MARV: That's all right.
+> He folds the chip paper up very small.
+= brilliant
+MARV: You were.
+[wait 1]
+MARV: You were, to be fair.
+= tell
+GOTO reveal-chippy
+= quiet
+[wait 1.6]
+MARV: Nah. Forget it.
+JOIN
+[sound text]
+[cam prop phone]
+> Your phone lights up on the bench. It says Cass.
+MARV: Why's my sister texting you?
+CHOICE phone2 7
+- It's about the paper. | She's doing something for the paper. -> paper {lies+1}
+- Is she? -> is {lies+1}
+- (tense) Because she knows. | Because she knows. About Sunday. -> tell3 {told=phone}
+= paper
+MARV: What about?
+YOU: Me.
+MARV: Right. Yeah. It would be.
+= is
+MARV: It says Cass.
+YOU: It's another Cass.
+MARV: It's got her face on it, Rook.
+= tell3
+GOTO reveal-chippy
+JOIN
+[sound bus]
+MARV: That's you.
+YOU: It's yours as well.
+MARV: I'll get the next one.
+> There isn't a next one.
+ENDIF
+
+SCENE reveal-chippy | busstop | night | -
+cast: marv@bench, you@bench2
+when: told=chippy or told=phone
+[cam two you marv]
+[wait 1.6]
+IF told=phone
+MARV: Knows what?
+ELSE
+MARV: Say it again.
+ENDIF
+YOU: Len went at half-time. It was you he saw. I should've said.
+[wait 1.4]
+MARV: Two months.
+YOU: You knew?
+MARV: I was sat here. He pulled up. He wound his window down and offered me a lift. He goes, some player, you.
+MARV: So I went home and I ironed a shirt.
+[wait 1.6]
+CHOICE lateknew
+- I'm sorry. -> sorry
+- Why didn't you say? -> why
+- They'd have had you. | They'd have had you instead. -> had {owned, trust+1}
+= sorry
+MARV: Yeah.
+= why
+MARV: I did. Every time I said what did he say, that was me saying.
+= had
+[wait 1.4]
+MARV: Yeah. They would.
+JOIN
+MARV: You could've told me at the car wash. You could've told me with chips.
+YOU: I know.
+MARV: I'd have laughed.
+[wait 1.2]
+MARV: I'd have hit you, then I'd have laughed.
+> He holds out the chips. There's half left.
+MARV: You drop your shoulder too early. On the left. You did it tonight.
+YOU: Did I?
+MARV: Cage. Tomorrow.
+SET trust+1
+
+SCENE glovebox | van | night | -
+cast: you@passenger
+> Dad's gone in. He's left the van open. The glovebox won't shut.
+[cam prop glovebox]
+> There's a sheet of paper in it, folded in four. October. It's his writing, all capitals.
+[cam prop teamsheet]
+> 9. J. ROOK. And at the bottom: 12. M. DEVLIN (IF HE TURNS UP).
+[wait 1.6]
+CHOICE teamsheet 12
+- Put it in your pocket. | - -> pocket {sheet=pocket}
+- Put it back. | - -> back {sheet=van}
+- Put it in the bin. | - -> bin {sheet=bin}
+= pocket
+> You fold it back in four. It goes along the same lines.
+= back
+> You put it back how it was. You shut the glovebox. It opens.
+= bin
+> It's bin day. You push it down under a pizza box.
+JOIN
+
+SCENE telly | lounge | night | -
+cast: mum@sofa, dad@armchair, you@door
+[pose dad sit]
+[pose mum sit]
+> Dad's asleep in the chair with the remote in his hand. It's on the telly again.
+MUM: Eleven times he's watched that. He thinks I'm doing the ironing.
+IF hero
+YOU: Did he say anything?
+MUM: He said your sock was down.
+ELSE
+YOU: I didn't even do anything.
+MUM: You ran on. He's got you running on.
+ENDIF
+[wait 1]
+MUM: Is there something going on with you two?
+CHOICE mum1
+- No. -> no
+- Like what? -> like
+- Ask him. -> ask
+= no
+MUM: Right.
+> She folds a towel that's already folded.
+= like
+MUM: I don't know. He's cleaned the van out. He's never cleaned the van out.
+= ask
+MUM: I did. He told me about some roadworks.
+JOIN
+[sound text]
+[cam prop phone]
+IF told
+IF promised
+> It's Cass. It says: feb. dont forget
+ELSE
+> It's Cass. It says: he bought a SCARF
+ENDIF
+ELSE
+> It's Cass. It says: feb. i mean it
+ENDIF
+[black]
+
+RECAP ellis | The folder
+- deal | You said you'd do your hamstring.
+- tell | You told him to tell them.
+- truth | You told him the lot.
+- which | You asked him which hamstring.
+RECAP chippy | "Say it."
+- thanks | You said thanks for the cage.
+- brilliant | You said you were brilliant.
+- tell | You told him it should have been him.
+- quiet | You had a chip.
+RECAP phone2 | Cass on your phone
+- paper | You said it was about the paper.
+- is | You said it was another Cass.
+- tell3 | You told him she knows.
+RECAP teamsheet | The glovebox
+- pocket | You put the team sheet in your pocket.
+- back | You put it back. The glovebox opened.
+- bin | You put it in the bin.

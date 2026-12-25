@@ -1,0 +1,257 @@
+{
+ "tab": "GPT v Claude FM27",
+ "video": "ChatGPT vs Claude Make Football Manager 27",
+ "slug": "v77-gpt-vs-claude-fm27",
+ "media": ".recordings/thumbs/v77-gpt-vs-claude-fm27/lab",
+ "note": "Layouts only for the game pictures: every PLACEHOLDER box takes a real frame after filming. No fake game screens. Models and mission may still change.",
+ "titles": [
+  {
+   "text": "ChatGPT vs Claude Make Football Manager 27 (Blind Tested)",
+   "note": ""
+  },
+  {
+   "text": "ChatGPT vs Claude: Who Can Save Man United From Relegation?",
+   "note": ""
+  }
+ ],
+ "niche": {
+  "pools": [
+   "ai_games",
+   "fm"
+  ],
+  "per_pool": [
+   30,
+   20
+  ],
+  "n": 4,
+  "search": "raw/search.json",
+  "query": "chatgpt vs claude",
+  "at": 3,
+  "rows": 10,
+  "sheets": {
+   "ai_games": "AI-builds-a-game videos",
+   "fm": "Football Manager and Man United relegation videos",
+   "ai_versus_views": "AI versus AI, by total views"
+  },
+  "findings": [
+   "536 videos. Median views: AI game videos 388K, FM / United videos 194K.",
+   "AI games, top 30: an AI logo about 20, a game picture about 19, a real face about 14, split panels about 9.",
+   "FM and United, top 30: a person's face in about 26; red is the common ground; short claims ('POINT OF NO RETURN', 'IT'S OVER').",
+   "United relegation is a live news topic: 740K (Calzio), 2.1M (PedTalksSports)."
+  ],
+  "brief": [
+   "Two game pictures side by side once they exist.",
+   "United badge tells a football fan what is at stake.",
+   "One face, three words.",
+   "Logos of both AIs small but clear."
+  ],
+  "date": "25 Dec",
+  "source": "free YouTube search, views and age only, no subscriber counts"
+ },
+ "top3": [
+  {
+   "id": "f21",
+   "reason": "Mission, both games and Harry in one. Needs two real frames. Weak: crowded until the frames are chosen."
+  },
+  {
+   "id": "f07",
+   "reason": "Usable today, no game frames: badge, falling line, one question. Weak: says nothing about ChatGPT v Claude, the title must."
+  },
+  {
+   "id": "f15",
+   "reason": "The video's blind test, A or B. Weak: needs two readable frames; no United."
+  }
+ ],
+ "thumbs": [
+  {
+   "id": "f01",
+   "idea": "R1 Cunha: Pixel layout of thumb_C.jpg, Harry right.",
+   "text": [
+    {
+     "t": "SAVE MAN UNITED / GPT v CLAUDE"
+    }
+   ]
+  },
+  {
+   "id": "f02",
+   "idea": "R2 copies: Copy quisshy ai 'Which AI Can Make the Scariest Horror Game' (416k): two halves, two names, two game frames.",
+   "text": [
+    {
+     "t": "ChatGPT | Claude"
+    }
+   ]
+  },
+  {
+   "id": "f03",
+   "idea": "R2 copies: f02 plus Harry in the middle (Max Blade layout).",
+   "text": [
+    {
+     "t": "ChatGPT | Claude"
+    }
+   ]
+  },
+  {
+   "id": "f04",
+   "idea": "R2 copies: Copy GothamChess 'ASTRA vs FABLE' (4.8M): logo wall halves, shocked host centre.",
+   "text": [
+    {
+     "t": "ChatGPT | Claude"
+    }
+   ]
+  },
+  {
+   "id": "f05",
+   "idea": "R2 copies: Copy Max Blade: model names on top, two results, hands-on-face reaction centre.",
+   "text": [
+    {
+     "t": "OPUS v ASTRA"
+    }
+   ]
+  },
+  {
+   "id": "f06",
+   "idea": "R2 copies: Copy BIPN '1 Minute vs 1 Hour vs 1 Day' (481k): three panels, our three rounds.",
+   "text": [
+    {
+     "t": "ROUND 1 | 2 | 3"
+    }
+   ]
+  },
+  {
+   "id": "f07",
+   "idea": "R2 copies: Copy Football Realm 'They need this' (188k): one line, United badge, red chart falling.",
+   "text": [
+    {
+     "t": "SAVE THEM"
+    }
+   ]
+  },
+  {
+   "id": "f08",
+   "idea": "R2 copies: Copy Calzio 'Point of no return' (740k): flat teal, badge with a 19th tag, arrow, big words.",
+   "text": [
+    {
+     "t": "SAVE THEM"
+    }
+   ]
+  },
+  {
+   "id": "f09",
+   "idea": "R2 copies: Copy Matt SB points table (57k): bottom of the league, United last, face.",
+   "text": [
+    {
+     "t": "11 PTS"
+    }
+   ]
+  },
+  {
+   "id": "f10",
+   "idea": "R3 mission: The mission first: huge badge, a relegation stamp, both AI logos fighting for it.",
+   "text": [
+    {
+     "t": "SAVE UNITED"
+    }
+   ]
+  },
+  {
+   "id": "f11",
+   "idea": "R3 mission: Two game frames with the badge between: which AI's game saves United.",
+   "text": [
+    {
+     "t": "WHO SAVES THEM?"
+    }
+   ]
+  },
+  {
+   "id": "f12",
+   "idea": "R3 mission: The sacked moment (the video's ending card), big frame, Harry head down.",
+   "text": [
+    {
+     "t": "SACKED?"
+    }
+   ]
+  },
+  {
+   "id": "f13",
+   "idea": "R3 mission: Championship shield crossed out idea: the fear, then the two AIs.",
+   "text": [
+    {
+     "t": "DON'T GO DOWN"
+    }
+   ]
+  },
+  {
+   "id": "f14",
+   "idea": "R3 words: f02 layout, one question on top instead of names.",
+   "text": [
+    {
+     "t": "WHOSE FM27?"
+    }
+   ]
+  },
+  {
+   "id": "f15",
+   "idea": "R3 judged blind: The video's test: two games labelled A and B, Harry between.",
+   "text": [
+    {
+     "t": "A or B?"
+    }
+   ]
+  },
+  {
+   "id": "f16",
+   "idea": "R3 face: Face huge, mission in three words, badge small.",
+   "text": [
+    {
+     "t": "SAVE MY CLUB"
+    }
+   ]
+  },
+  {
+   "id": "f17",
+   "idea": "R2 copies: Copy Stefan 3D 'before / after' split with a label each: round 1 against round 3.",
+   "text": [
+    {
+     "t": "HOUR 1 | HOUR 3"
+    }
+   ]
+  },
+  {
+   "id": "f18",
+   "idea": "R2 copies: Copy Zealand 'FM26 | FM27' (500k): real game vs AI game, face centre.",
+   "text": [
+    {
+     "t": "FM27 v AI"
+    }
+   ]
+  },
+  {
+   "id": "f19",
+   "idea": "control: CONTROL: no face, no frames: two logos and the badge only.",
+   "text": [
+    {
+     "t": "no words"
+    }
+   ]
+  },
+  {
+   "id": "f20",
+   "idea": "control: CONTROL: no Manchester United: just 'AI made FM27' and the face.",
+   "text": [
+    {
+     "t": "AI MADE FM27"
+    }
+   ]
+  },
+  {
+   "id": "f21",
+   "idea": "R4 combine: Mission + both games + Harry: what f03 and f11 each did half of.",
+   "text": [
+    {
+     "t": "SAVE MAN UNITED"
+    }
+   ]
+  }
+ ],
+ "made_by": "_shared/thumb_rounds_1225.py"
+}

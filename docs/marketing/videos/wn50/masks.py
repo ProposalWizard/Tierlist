@@ -5,7 +5,7 @@ from PIL import Image
 sys.path.insert(0,'/home/user/Tierlist/docs/marketing/videos/wn50')
 import plan
 from picks import PICK
-from hints import HINT,MORE,NOGROW
+from hints import HINT,MORE,NOGROW,LAST,BOX
 from rembg import new_session
 B='/home/user/Tierlist/.recordings/wn50/';os.makedirs(B+'comp',exist_ok=True)
 FJ=json.load(open(B+'master/faces.json'))
@@ -38,6 +38,8 @@ def logits(S,img,F,ids,k=''):
         for a,b in MORE.get((k,i),[]):
             q=(a*W/100,b*H/100);neg=[c[j][:2] for j in ids if abs(c[j][0]-q[0])<5*c[j][2]]+[(e*W/100,f*H/100) for (kk,j),v in MORE.items() if kk==k and j!=i for e,f in v]
             X.append((i,q,[ask([q]+neg,[1]+[0]*len(neg)),ask([q],[1])]))
+    for (kk,i),v in LAST.items():
+        for e,f in v if kk==k else []: q=(e*W/100,f*H/100);X.append((i,q,[ask([q]+[(g*W/100,h*H/100) for (k2,j),u in MORE.items() if k2==k and j!=i for g,h in u],[1]+[0]*sum(len(u) for (k2,j),u in MORE.items() if k2==k and j!=i)),ask([q],[1])]))
     return O,X
 def run(k,S):
     M=cv2.imread(B+f'master/{k}.png');H,W=M.shape[:2];F=FJ[k]['faces'];fmt,pl=plan.plan(k);st={i:s for i,_,_,s,_ in pl};ids=[i for i in st if F[i]]
@@ -86,6 +88,7 @@ def run(k,S):
             nn,cc=cv2.connectedComponents(z.astype(np.uint8));c_=cc[py,px];r=(cc==c_)
             if c_ and 2e-4<r.mean()<.03: lab[r&nd.binary_dilation(big|(lab>0),iterations=2)]=i+1;done=True;break
         if not done: print('   spot not used',k,i,(px,py))
+    for a_,b_,x0_,x1_,y0_,y1_ in BOX.get(k,[]): r=lab[int(y0_*h0/100):int(y1_*h0/100),int(x0_*w0/100):int(x1_*w0/100)];r[r==a_+1]=b_+1
     # little islands join whoever is around them
     lab=lab.astype(np.uint8);bad=np.zeros(lab.shape,bool)
     for i in ids:

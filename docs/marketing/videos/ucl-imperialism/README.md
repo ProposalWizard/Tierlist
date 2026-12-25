@@ -16,3 +16,18 @@ Slovan and Sabah from Wikipedia + UEFA squad pages, ratings estimated).
 
 Rules (Claude, the referee): home bonus +2 · overstretch from 5 lands · giant-killer steals two ·
 rebellion chance 7% for empires of 6+ lands.
+
+## Before the war is locked for good (do this about 15 January, after the first half of the window)
+Read by eye on 25 Dec: all 36 line-ups are in sensible positions and nobody is without one. These need fixing first:
+1. **Men who are not in the squad any more, or never play.** The FC 27 data puts club legends in some squads. Take out: Hakan Şükür (Galatasaray),
+   Emre Belözoğlu (Fenerbahçe, he is the coach), Diego Ribas da Cunha (Fenerbahçe), Mariano (Galatasaray). Check: Dušan Tadić (Fenerbahçe),
+   Eran Zahavi and Alassane Pléa (PSV), Jérôme Boateng (LASK), Erik Lamela (AEK), Yann Sommer (Club Brugge), Olivier Giroud (Lille).
+2. **Every starting eleven against the club's own squad page**, with January moves, and every manager (Feyenoord's is an interim).
+3. **Names as fans say them.** The screen shows everything after the first word, so "Pedro Victor Delmino da Silva" is wrong and "Pedrinho" is right.
+   Known: Josvo Gvardiol = Joško Gvardiol, Rui Tiago Dantas da Silva = Rui Silva, Marcus Wendel Valle da Silva = Wendel, Eduardo Filipe Quaresma =
+   Eduardo Quaresma, Alberto Oliveira Baio = Alberto Costa, Gabriel Veiga = Gabri Veiga, Santiago Veiga (Villarreal) = Santi Comesaña, Tiago Carvalho
+   Santos = Tiago Santos, André-Franck Zambo Anguissa = Frank Anguissa, Juan Camilo Hernández = Cucho Hernández, Luan Peres Petroni = Luan Peres,
+   Nélson Cabral Semedo = Nélson Semedo, Rômulo José Cardoso = Rômulo, all the "R. Calafiori" style names, and every double space.
+   Rename in squads.json, likeness.json, managers.json and positions-patch.json together.
+4. No joke, fact or thumbnail about a man with a conviction or an open criminal case. He can be in his squad; he is not the story.
+

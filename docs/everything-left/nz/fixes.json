@@ -1,11 +1,11 @@
 {
- "lead": "340 items checked on 24 December 2026, twelve of them new. 106 need your yes or no, and each has a suggested answer.",
+ "lead": "341 items checked on 24 December 2026, thirteen of them new. 106 need your yes or no, and each has a suggested answer.",
  "missed": [
   {
    "c": "R",
    "p": "Fixed",
-   "t": "The Harry branch was blocked from going live",
-   "s": "One old test page failed a safety check. You said yes, so it is deleted and the check passes (X40)."
+   "t": "Two things were blocking every release",
+   "s": "An old test page failed a safety check, and the career's first download had grown too big. Both are fixed, and the full build passes (X40, X45)."
   },
   {
    "c": "S",
@@ -41,7 +41,7 @@
    "c": "C",
    "p": "Release",
    "t": "Three weeks of work is not live",
-   "s": "1,131 changes on the Harry branch, including most of the new 3D, have not reached a player (X41)."
+   "s": "110 changes to the game since 2 December have not reached a player, including the newest 3D work (X41)."
   }
  ],
  "fixed": [
