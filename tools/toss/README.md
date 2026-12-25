@@ -61,3 +61,11 @@ Needs Python 3.13 with `bpy==5.3.1`, `numpy`, `pillow`; and `esbuild`, `sharp`, 
 - `node tools/toss/page.mjs --tools=DIR --out=OUT --folder` : everything in one folder with relative addresses, to put on any page.
 - `npx tsx tools/toss/drive.mts --url=http://localhost:3111/` : plays every level with a thumb and checks every star (`--levels=street` for one world).
 - Address extras: `?level=5`, `?flick`, `?gov=0` (picture quality stays put), `?film` (time moves only by `__frameStep`).
+
+## The School Playground's own scripts
+Run in this order; PACKS is the shared folder of free packs, OWN the ones only this world uses, WORK any scratch folder.
+1. `playground_tex.py PACKS OWN WORK` : surface photos, painted lines, puddles, sky. `playground_art.py WORK` : the children's paintings.
+2. `playground.py OWN WORK bake 0.5` : builds the school and bakes its light (about 20 minutes on two cores). `playground.py OWN WORK look p01` : a quick picture first.
+3. `playground_toys.py WORK` : the toys.
+4. `playground_pack.mjs WORK --tools=...` : squeezes it all into `public/mind-the-window/playground/`. `--only=tex,light,shape` for a part.
+5. `playground_sounds.py OUT` : its morning and its toys' sounds.
