@@ -578,7 +578,16 @@ export interface FreeKickSetup extends FreeKickDrillConfig {
 export const BIG_WALL_MEN = 1;
 export const LONG_RANGE_M = 3.5;
 
+/**
+ * The first free kick anybody ever takes: the same gentle one for everybody,
+ * whatever the trial rolled and whatever event it drew (card G2, 25 Dec 2026).
+ * It used to be luck: 35% of trials opened on four or more men from 22 metres
+ * or further, with one go at it. Hard ones wait for training and the match.
+ */
+export const FIRST_FREE_KICK: FreeKickDrillConfig = { distance: 17, offset: -1.5, wall: 2, keeperStrength: 40 };
+
 export function freeKickSetup(trial: TrialProgress, rep: number): FreeKickSetup {
+  if (rep === 0) return { ...FIRST_FREE_KICK, ball: strikeSpot(FIRST_FREE_KICK.distance, FIRST_FREE_KICK.offset) };
   const d = difficultyFor(trial, "freeKicks");
   const cfg = freeKickDrill(ladderLevel(d), rep);
   const ev = adversityOn(trial, "freeKicks");
