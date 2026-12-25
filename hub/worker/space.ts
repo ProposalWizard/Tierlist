@@ -2,8 +2,9 @@
 import { DurableObject } from "cloudflare:workers";
 import { migrate, run, type Ran, type RuleName } from "./core/areas";
 import { one, type Db } from "./core/db";
-import type { Actor, Outside } from "./core/kit";
-import { dailyJobs, unpack } from "./engine/daily";
+import { oops, type Actor, type Outside } from "./core/kit";
+import { afterRestore, unpack } from "./core/copies";
+import { dailyJobs } from "./engine/daily";
 import { Engine } from "./engine/engine";
 import { nextJobAt, tick } from "./engine/index";
 import type { Env } from "./env";
@@ -31,7 +32,13 @@ export class Space extends DurableObject<Env> {
   /** Several questions in one go, for a screen that is opening. */
   async many(who: Actor, asks: { do: string; with: unknown }[]): Promise<Reply<unknown>[]> { return asks.map((a) => attempt(() => { const r = run(this.db, who, this.out, a.do as RuleName, a.with as never); if (r.type === "action") { this.told(r); void this.arm(); } return r.result; })); }
   async wake() { dailyJobs(this.engine); this.wakeAt = await this.ctx.storage.getAlarm(); await this.arm(); }
-  async restore(day: string): Promise<Reply<unknown>> { return attemptLater(async () => { const id = this.engine.space.id, o = await this.env.MEDIA.get(`backups/${id}/${day}.json.gz`); if (!o) throw new Error("no copy for that day"); unpack(this.db, new Uint8Array(await o.arrayBuffer())); return { ok: true }; }); }
+  /** Puts the copy of one day back. Nothing that was waiting to go out goes out again without a new yes. */
+  async restore(day: string): Promise<Reply<unknown>> {
+    return attemptLater(async () => {
+      const space = this.engine.space, o = await this.env.MEDIA.get(`backups/${space.id}/${day}.json.gz`); if (!o) throw oops("gone", `There is no copy of ${space.name} from ${day}.`); const gz = new Uint8Array(await o.arrayBuffer());
+      const did = this.db.tx(() => { unpack(this.db, gz); return this.engine.within((c) => afterRestore(c, day)); }); await this.wake(); return did;
+    });
+  }
 
   override async alarm() { this.wakeAt = null; if (this.working) return; this.working = true; try { dailyJobs(this.engine); await tick(this.engine); } finally { this.working = false; await this.arm(); } }
   override async fetch(req: Request): Promise<Response> {
