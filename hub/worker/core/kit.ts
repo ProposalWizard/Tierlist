@@ -80,8 +80,8 @@ export class Ctx {
 
   /* what changed */
   touch(...a: Area[]) { for (const x of a) this.changed.add(x); }
-  event(kind: string, e: { text?: string | null; videoId?: string | null; postId?: string | null; accountId?: string | null; data?: Record<string, unknown> | null } = {}) {
-    const row: NewEvent = { at: this.now, kind, by: this.who.personId, via: this.who.via, label: this.who.label, text: e.text ?? null, videoId: e.videoId ?? null, postId: e.postId ?? null, accountId: e.accountId ?? null, data: e.data ?? null };
+  event(kind: string, e: { text?: string | null; videoId?: string | null; postId?: string | null; accountId?: string | null; data?: Record<string, unknown> | null; /** Who did it, when it isn't who is asking: the person whose upload just finished. */ who?: T.EventBy } = {}) {
+    const by = e.who ?? this.who, row: NewEvent = { at: this.now, kind, by: by.personId, via: by.via, label: by.label, text: e.text ?? null, videoId: e.videoId ?? null, postId: e.postId ?? null, accountId: e.accountId ?? null, data: e.data ?? null };
     const id = one<{ id: number }>(this.db, "INSERT INTO events (at,kind,by,via,label,text,videoId,postId,accountId,data) VALUES (?,?,?,?,?,?,?,?,?,?) RETURNING id",
       row.at, row.kind, row.by, row.via, row.label, row.text, row.videoId, row.postId, row.accountId, row.data ? JSON.stringify(row.data) : null)!.id;
     this.events.push({ id, ...row }); this.touch("events");

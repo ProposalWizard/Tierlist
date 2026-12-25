@@ -103,7 +103,10 @@ export function noteHeight(text: string, w = NOTE.w): number {
   return Math.max(NOTE.min, rows * NOTE.line + NOTE.pad * 2);
 }
 /** The first free place straight down from here. */
-export function dropTo(r: Rect, walls: readonly Rect[], gap: number): number { let y = r.y; for (let i = 0; i <= walls.length; i++) { const hit = walls.find((b) => near({ ...r, y }, b, gap - 0.5)); if (!hit) break; y = hit.y + hit.h + gap; } return y; }
+export function dropTo(r: Rect, walls: readonly Rect[], gap: number): number {
+  const g = gap - 0.5, over = walls.filter((b) => r.x < b.x + b.w + g && b.x < r.x + r.w + g).sort((a, b) => a.y - b.y); let y = r.y;
+  for (const b of over) { if (b.y >= y + r.h + g) break; if (y < b.y + b.h + g) y = b.y + b.h + gap; } return y;
+}
 
 export interface Placed { id: string; kind: "note" | "arrow"; x: number; y: number; w: number; h: number; data: BoardData["note"] | BoardData["arrow"] }
 const GAP = 16, SIDE = 40, PAD = 16, HEAD = 46, ROW = 1240;
@@ -138,7 +141,8 @@ export function layOut(items: readonly BoardItem[], lines: readonly WriteLine[],
     const up = new Set<string>(); for (let k: string | undefined = box ?? undefined; k; k = home.get(k)) up.add(k);
     const walls = things.filter((t) => !up.has(t) && t !== (isBox ? n.on : "")).map((t) => rects.get(t)!), w = isBox ? Math.max(120, Math.min(NOTE.w, top.w - PAD * 2)) : Math.max(160, Math.min(300, top.w)), c = column(n, w);
     let at: { x: number; y: number } | null = null;
-    if (isBox) { for (let x = top.x + PAD; x + w <= top.x + top.w - PAD + 1; x += w + GAP) { const y = dropTo({ x, y: top.y + HEAD, w, h: c.h }, walls.filter((r) => holds(top, r) || near(top, r)), GAP); if (!at || y < at.y - 1) at = { x, y }; } at ??= { x: top.x + PAD, y: dropTo({ x: top.x + PAD, y: top.y + HEAD, w, h: c.h }, walls, GAP) }; }
+    // The first 30 columns are plenty: a box can be made a million wide.
+    if (isBox) { const inside = walls.filter((r) => holds(top, r) || near(top, r)); for (let x = top.x + PAD, k = 0; k < 30 && x + w <= top.x + top.w - PAD + 1; x += w + GAP, k++) { const y = dropTo({ x, y: top.y + HEAD, w, h: c.h }, inside, GAP); if (!at || y < at.y - 1) at = { x, y }; } at ??= { x: top.x + PAD, y: dropTo({ x: top.x + PAD, y: top.y + HEAD, w, h: c.h }, walls, GAP) }; }
     else at = { x: top.x, y: dropTo({ x: top.x, y: top.y + top.h + GAP, w, h: c.h }, walls, GAP) };
     const need = b ? at.y + c.h + PAD - b.y : 0;
     if (b && need > b.h) {

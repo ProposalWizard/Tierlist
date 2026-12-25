@@ -1,0 +1,13 @@
+# Run it, and start it again after a restart
+
+**One line does everything:** both teams practise, the final is played, the film is cut, drawn and mixed. Did the machine restart? Paste the same line again. It carries on from the last saved step and skips what is finished.
+
+```
+cd /home/user/Tierlist/docs/marketing/videos/v78-ai-trains-football/sandbox && mkdir -p /home/user/Tierlist/.recordings/v78-ai-trains-football/real && setsid nohup nice -n 10 python3 make.py /home/user/Tierlist/.recordings/v78-ai-trains-football/real go real/claude.py real/chatgpt.py --games 50000 >> /home/user/Tierlist/.recordings/v78-ai-trains-football/real/go.log 2>&1 &
+```
+
+- **Before the first time:** `python3 check_coach.py real/chatgpt.py` must say PASS. The line refuses to start if a file is missing, was not checked, or was changed since.
+- **How far is it?** `tail -3 /home/user/Tierlist/.recordings/v78-ai-trains-football/real/go.log` for the step, and `tail -n1 /home/user/Tierlist/.recordings/v78-ai-trains-football/real/teams/*/log.jsonl | cut -c1-60` for the practice games.
+- **Is it still running?** `pgrep -af "make.py.*go real"`. Do not start it twice.
+- **The film:** `/home/user/Tierlist/.recordings/v78-ai-trains-football/real/cut/final.mp4`. It is a first version. A person then edits the words in `real/story.json` and pastes the same line again: only the changed shots are drawn again.
+- **Test that a restart changes nothing:** `python3 test_restart.py coaches/direct.py`, about 3 minutes.
