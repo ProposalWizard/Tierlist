@@ -52,7 +52,8 @@
    ],
    "nextDo": "It only needs your voice: 38 lines, about 20 minutes.",
    "sheet": "all-bell",
-   "sheetNote": "The three for YouTube to test against each other. The top one goes first."
+   "sheetNote": "The three for YouTube to test against each other. The top one goes first.",
+   "short": "Already cut: 45 seconds or so, same argument, ends by asking if he is cheating."
   },
   {
    "id": "v79-ai-saves-man-united",
@@ -101,7 +102,8 @@
    ],
    "build": "A full season from Christmas, United's real run of games, 3D goals, one live table chart with three lines: Claude, ChatGPT and Nobody.",
    "why": "United play Forest that day at 4.30pm, so \"bottom at Christmas\" is still the story.",
-   "took": "Pazjor already did \"save Tottenham from relegation\" with five AIs and got 449,000 views, so the idea is not brand new. In his, all five stayed up and nobody was ever in danger. Ours has a real crisis, a team with no manager to beat, 22 games instead of 5, and 1,000 seasons to prove who was better. From him we take the short mission line, each AI guessing the score before every match, and hiding the last number at the end."
+   "took": "Pazjor already did \"save Tottenham from relegation\" with five AIs and got 449,000 views, so the idea is not brand new. In his, all five stayed up and nobody was ever in danger. Ours has a real crisis, a team with no manager to beat, 22 games instead of 5, and 1,000 seasons to prove who was better. From him we take the short mission line, each AI guessing the score before every match, and hiding the last number at the end.",
+   "short": "\"The first signing\": each AI gets £60 million and picks one man, in its own words. Ends one game from the end with \"Who's your first signing?\""
   },
   {
    "id": "v77-gpt-vs-claude-fm27",
@@ -162,7 +164,8 @@
    ],
    "took": "Tikoco's FIFA 27 shows both finished games by second 5, puts a padlock on the last challenge, and lets one chase fail for minutes. We do all three. His version ends on a four-second opinion. Ours ends on blind scores.",
    "sheet": "all-fm",
-   "sheetNote": "21 tries. The one above works today. The best one, f21, needs a real picture from each finished game."
+   "sheetNote": "21 tries. The one above works today. The best one, f21, needs a real picture from each finished game.",
+   "short": "\"£1 for the best player in the league\": you try the same cheeky bid in both games. It cuts just before the second answer."
   },
   {
    "id": "v78-ai-trains-football",
@@ -199,7 +202,8 @@
    ],
    "build": "The pitch, the training, every match, the robots, the sound and the full cut. Each AI's own words are the captions.",
    "why": "The best gap we found. The big AI-learns-football video has 9 million views and nobody has made two AIs coach against each other.",
-   "took": "From the hide and seek style AI videos: name the robots early, put the captions right beside them, and split the training into four stages with a clock. From the Mortal Kombat one you love: you can read what each AI is thinking."
+   "took": "From the hide and seek style AI videos: name the robots early, put the captions right beside them, and split the training into four stages with a clock. From the Mortal Kombat one you love: you can read what each AI is thinking.",
+   "short": "\"50,000 games in 30 seconds\": game 1, game 1,000, game 10,000 and game 50,000 from the same camera, then kick-off. I think this is the strongest short of the lot."
   },
   {
    "id": "pl-past-present-imperialism",
@@ -238,7 +242,8 @@
    "why": "Pazjor's Premier League one has 1.25 million views, and his Past & Present world one 4.5 million. Nobody keeps a past against present score.",
    "took": "From Pazjor's Premier League one: he always has something true to say about a club, and the middle never sits still. So ours now has a fact on every match card, a score between past and present, and shorter early games.",
    "sheet": "all-pl",
-   "sheetNote": "20 tries. The pick is p10. Next best are p03 and p05."
+   "sheetNote": "20 tries. The pick is p10. Next best are p03 and p05.",
+   "short": "\"One civil war\": one club's past against its present, every goal, cut before the whistle."
   },
   {
    "id": "v80-ai-football-ad",
@@ -279,7 +284,8 @@
    ],
    "build": "3D footballers, 88 moves, a stadium, music and sounds, the same for both AIs. A made-up boot called HALFTURN, so no brand trouble.",
    "why": "Nike's own AI advert is the reference. A gap, but a wildcard: nobody has proved people search for it.",
-   "took": "From Nike's AI advert: people keep looking for the moment the AI gives itself away. So both films play blind, with half a second of near silence before each one."
+   "took": "From Nike's AI advert: people keep looking for the moment the AI gives itself away. So both films play blind, with half a second of near silence before each one.",
+   "short": "\"A or B?\": sixteen seconds of each advert and one question. No other words."
   },
   {
    "id": "v64-ai-skill-move",
@@ -338,7 +344,8 @@
      "https://htmlpreview.github.io/?https://github.com/ProposalWizard/Tierlist/blob/Harry/docs/marketing/videos/v64-ai-skill-move/kit/teleprompter.html"
     ]
    ],
-   "took": "From Kieran Brown: he stands on the grass and the question types itself out beside him, one fixed spot shows every try so you trust the count, and he draws the trick before he does it. From the skateboarder: prove it's new in the first minute, and give one reason for every fail. A tag stays on screen the whole time, GO 3 / 10 and HE DOESN'T KNOW, so it works with the sound off."
+   "took": "From Kieran Brown: he stands on the grass and the question types itself out beside him, one fixed spot shows every try so you trust the count, and he draws the trick before he does it. From the skateboarder: prove it's new in the first minute, and give one reason for every fail. A tag stays on screen the whole time, GO 3 / 10 and HE DOESN'T KNOW, so it works with the sound off.",
+   "short": "\"He doesn't know\": two fails, the first time it beats Mikey, then five seconds of his face."
   },
   {
    "id": "v66-series-ep0-trailer",
@@ -385,7 +392,8 @@
      "https://htmlpreview.github.io/?https://github.com/ProposalWizard/Tierlist/blob/Harry/docs/marketing/videos/v66-series-ep0-trailer/kit/teleprompter.html"
     ]
    ],
-   "took": "From the GAFFER devlogs: open on the game, not the story, and show then and now side by side inside 30 seconds. His long play-throughs got 1,000 to 8,000 views, so our live match is cut to about a minute."
+   "took": "From the GAFFER devlogs: open on the game, not the story, and show then and now side by side inside 30 seconds. His long play-throughs got 1,000 to 8,000 views, so our live match is cut to about a minute.",
+   "short": "\"July against today\": six short lines over before and after shots."
   },
   {
    "id": "014-ucl-imperialism",
@@ -424,7 +432,8 @@
    "why": "It goes out the day before matchday 7. The Russian version has 224,000 views.",
    "took": "The same changes as the Premier League one, plus the map of 36 badges from the Russian version.",
    "sheet": "all-ucl",
-   "sheetNote": "20 tries. The pick is u05. Next best are u03 and u16."
+   "sheetNote": "20 tries. The pick is u05. Next best are u03 and u16.",
+   "short": "\"How far do they get?\": the smallest club that goes on a run, cut before they meet a giant."
   }
  ],
  "shorts": {
