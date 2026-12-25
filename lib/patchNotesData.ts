@@ -26,6 +26,149 @@ import type { PatchNote } from "./patchNotes";
 
 /** Newest first — the order the archive shows them in. */
 export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
+  {
+    "version": "0.148",
+    "title": "Leo's patch notes: Weekly round-ups",
+    "author": "Leo",
+    "publishedAt": "2026-10-23T16:40:00Z",
+    "updatedAt": "2026-12-25T17:50:00Z",
+    "artifactUrl": null,
+    "updateNote": "Round 9 (18 to 25 Dec) added: Gaffers, Moss & Bramble, Live share talks back, the content hub, Mind the Window, Read the Game.",
+    "summary": "One note for the weekly round-ups, a new round each Friday, newest first. Week 10 (18 to 25 Dec): 5 PRs (#850 to #854) and 62 commits, all on 24 and 25 Dec. Leo's two new team-only games, Gaffers (v0.152) and Moss & Bramble (v0.166). Harry's Live share now answers out loud and makes spoken changes (v0.153, v0.154). The content hub is online (v0.158). From the commit list: two more new games, Mind the Window and Read the Game, plus a team-only row of tiles on the home page.",
+    "stats": [
+      {
+        "value": "9",
+        "label": "rounds in this one note"
+      },
+      {
+        "value": "5",
+        "label": "PRs merged this week (#850 to #854)"
+      },
+      {
+        "value": "62",
+        "label": "commits on main this week"
+      },
+      {
+        "value": "5",
+        "label": "patch notes on main this week (0.152, 0.153, 0.154, 0.158, 0.166)"
+      }
+    ],
+    "sections": [
+      {
+        "kind": "added",
+        "title": "Check these",
+        "items": [
+          {
+            "title": "Gaffers (Leo, v0.152), at /gaffers",
+            "detail": "A football sticker card battler: pick eight, three-minute matches on a rooftop pitch, against the computer or a friend online with a five-letter room code. Team only."
+          },
+          {
+            "title": "Moss & Bramble (Leo, v0.166), at /mb",
+            "detail": "An online two-player platformer of our own: eight places, carry and throw your friend, continues. Team and testers only."
+          },
+          {
+            "title": "Live share (Harry, v0.153, v0.154)",
+            "detail": "Admins only, from the top of the Admin home. Say \"Claude, ...\" and it answers out loud. Ask for a change and a Claude chat makes it; \"push it live\" puts it on the site after every check."
+          },
+          {
+            "title": "The content hub (Harry, v0.158)",
+            "detail": "hub.knowitball.workers.dev: swipe file, scripts, review, calendar, posting and results for every video in one place. No account is connected yet, so nothing goes out for real."
+          },
+          {
+            "title": "New games row on the home page",
+            "detail": "A team-only row of tiles for the new games."
+          }
+        ]
+      },
+      {
+        "kind": "added",
+        "title": "Also new (from the commit list, no patch note yet)",
+        "items": [
+          {
+            "title": "Mind the Window",
+            "detail": "A kick-the-ball-through-the-window game in three worlds (the garden, the School Playground, the Street) with 34 levels, a map and slow motion. 25 commits on 25 Dec."
+          },
+          {
+            "title": "Read the Game, round 2",
+            "detail": "A daily football IQ game: seventeen kinds of question, most days built from real professional matches; saves and misses drawn as they really ended."
+          },
+          {
+            "title": "Other",
+            "detail": "Unsaveable has a new name and look (floodlit goal, real 3D keeper, TV score). First look at Onion Bag, a rare-answer grid game. The full club builder has a new design. Live share now works on an iPhone."
+          }
+        ]
+      },
+      {
+        "kind": "known",
+        "title": "Still open (from this week's notes, not rechecked today)",
+        "items": [
+          {
+            "title": "Not tried on a real phone",
+            "detail": "Gaffers and Moss & Bramble both say so in their notes."
+          },
+          {
+            "title": "Live share",
+            "detail": "The listening fix and a voice-started push are not proved with a real voice yet."
+          },
+          {
+            "title": "Content hub",
+            "detail": "No posting account is connected; the finished videos are still on Frame.io."
+          },
+          {
+            "title": "From earlier rounds",
+            "detail": "Lighter job timings SQL (not run), Fans FC migration, Chemistry board SQL, Mikey's yes for Rankings."
+          }
+        ]
+      }
+    ],
+    "updates": [
+      {
+        "at": "2026-10-23T16:40:00Z",
+        "where": "Week 1, 16 to 23 Oct (was 0.127, never merged)",
+        "note": "One page for the week, for Harry"
+      },
+      {
+        "at": "2026-10-30T17:50:00Z",
+        "where": "Week 2, 23 to 30 Oct (was 0.128, never merged)",
+        "note": "One page for the week, for Harry"
+      },
+      {
+        "at": "2026-11-06T17:50:00Z",
+        "where": "Week 3, 30 Oct to 6 Nov (was 0.141, never merged)",
+        "note": "One page for the week, for Harry"
+      },
+      {
+        "at": "2026-11-13T17:50:00Z",
+        "where": "Week 4, 6 to 13 Nov (was 0.142, never merged)",
+        "note": "One page for the week, for Harry"
+      },
+      {
+        "at": "2026-11-20T17:50:00Z",
+        "where": "Week 5, 13 to 20 Nov (was 0.143, never merged)",
+        "note": "One page for the week, for Harry"
+      },
+      {
+        "at": "2026-11-27T17:50:00Z",
+        "where": "Week 6 round + page",
+        "note": "Week 6 (20 to 27 Nov) added. One note for the weekly round-ups from now on (RUL-TEAM-034); weeks 1 to 5 folded in."
+      },
+      {
+        "at": "2026-12-04T17:50:00Z",
+        "where": "Week 7 round + page",
+        "note": "Week 7 (27 Nov to 4 Dec) added."
+      },
+      {
+        "at": "2026-12-18T17:50:00Z",
+        "where": "Round 8 + page",
+        "note": "Round 8 (4 to 18 Dec) added: one commit, admin pages refresh less often."
+      },
+      {
+        "at": "2026-12-25T17:50:00Z",
+        "where": "Round 9 + page",
+        "note": "Round 9 (18 to 25 Dec) added: Gaffers, Moss & Bramble, Live share talks back, the content hub, Mind the Window, Read the Game."
+      }
+    ]
+  },
     {
       "version": "0.158",
       "title": "Harry's patch notes: One website for every video",
