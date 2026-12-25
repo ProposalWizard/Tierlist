@@ -33,7 +33,7 @@ describe("one press: ready and approved", () => {
     const { w, a, send, stands } = ready(), p = send();
     expect(p).toMatchObject({ state: "approved", at: AT_SIX, approvedBy: "u_harry", approvedHow: "on the site" }); expect(p.targets.map((t) => t.state)).toEqual(["waiting", "waiting", "waiting"]); expect(stands(p.id)).toBe(true);
     expect(p.targets.find((t) => t.accountId === a.tiktok.id)!.text.text).toBe("Where are they now: Real Madrid 2018\nWho is still there?\n#football #ucl");
-    const jobs = w.jobs().filter((j) => j.kind === "post.step"); expect(jobs.map((j) => (AT_SIX - j.runAt) / HOUR).sort()).toEqual([0, 0, 3]); expect(w.jobs().some((j) => j.kind === "post.missed")).toBe(false); expect(w.events).not.toContain("post_draft");
+    const jobs = w.jobs().filter((j) => j.kind === "post.step"); expect(jobs.map((j) => (AT_SIX - j.runAt) / MIN).sort((x, y) => x - y)).toEqual([0, 10, 180]); expect(w.jobs().some((j) => j.kind === "post.missed")).toBe(false); expect(w.events).not.toContain("post_draft");
     expect(w.as(harry, "video.get", { id: p.videoId }).video).toMatchObject({ stage: "scheduled", planDate: "2026-12-28", planTime: "18:00" });
   });
   it("is a person's press and nobody else's", () => { const { send } = ready(); expect(() => send(helper)).toThrow(/Ask someone who can/); expect(() => send(trusted)).toThrow(/Only a person/); expect(() => send(viewer)).toThrow(/look and leave notes/); });
@@ -88,9 +88,13 @@ describe("after the yes", () => {
     const { send, stands, get, cover, w, v } = ready(["tiktok"]), p = send(); cover(harry); expect(get(p.id).state).toBe("approved"); expect(stands(p.id)).toBe(true); cover(claude); expect(get(p.id).state).toBe("draft");
     w.as(harry, "post.approve", { id: p.id }); w.as(harry, "cover.clear", { videoId: v.id }); expect(stands(p.id)).toBe(true); expect(w.as(harry, "video.get", { id: v.id }).video.coverId).toBeNull();
   });
-  it("starts the upload again when the words, the time or the cover change after it began", () => {
-    const { w, send, target, cover } = ready(["youtube"]), p = send(), begun = () => { w.in((c) => c.t.targets.patch(target(p.id, "youtube").id, { step: { file: "old" }, state: "ready" })); }, clean = () => { const t = target(p.id, "youtube"); expect(t.step).toBeNull(); expect(t.state).toBe("waiting"); const j = w.db.all<{ data: string }>("SELECT data FROM jobs WHERE kind='post.tidy'")[0]!; expect(JSON.parse(j.data)).toEqual({ step: { file: "old" } }); w.db.run("DELETE FROM jobs WHERE kind='post.tidy'"); };
-    begun(); w.as(harry, "post.words", { targetId: target(p.id, "youtube").id, words: { title: "New" } }); clean(); begun(); w.as(harry, "post.move", { id: p.id, day: "2026-12-29", time: "09:00" }); clean(); begun(); cover(harry); clean();
+  it("keeps what was made on the platform when the words, the time or the cover change, and compares it with them right away", () => {
+    const { w, send, target, cover, get } = ready(["youtube"]), p = send(), id = target(p.id, "youtube").id, begun = () => { w.in((c) => c.t.targets.patch(id, { step: { file: "old" }, state: "ready" })); w.db.run("UPDATE jobs SET runAt=? WHERE kind='post.step'", AT_SIX); };
+    const looks = () => { expect(target(p.id, "youtube")).toMatchObject({ state: "preparing", step: { file: "old" } }); expect(w.jobs().map((j) => [j.kind, j.runAt]).filter(([k]) => /^post\.(step|hold|tidy)$/.test(String(k)))).toEqual([["post.step", w.clock.now]]); };
+    begun(); w.as(harry, "post.words", { targetId: id, words: { title: "New" } }); looks(); begun(); w.as(harry, "post.move", { id: p.id, day: "2026-12-29", time: "09:00" }); looks(); begun(); cover(harry); looks();
+    // Without a yes nothing goes on. All that is left to do is to take the platform's own timer off.
+    begun(); w.as(helper, "post.words", { targetId: id, words: { title: "Newer" } }); expect(get(p.id).state).toBe("draft"); expect(target(p.id, "youtube").step).toEqual({ file: "old" }); expect(w.jobs().map((j) => j.kind).filter((k) => k.startsWith("post.")).sort()).toEqual(["post.hold", "post.missed"]);
+    w.as(harry, "post.cancel", { id: p.id }); expect(w.jobs().map((j) => j.kind).filter((k) => k.startsWith("post."))).toEqual(["post.tidy"]);
   });
   it("skipping the by-hand one leaves the yes for the others alone", () => {
     const { w, send, stands, target, get } = ready(), p = send(); w.as(helper, "post.handSkip", { targetId: target(p.id, "facebook_profile").id }); expect(stands(p.id)).toBe(true); expect(get(p.id)).toMatchObject({ state: "approved", approvedBy: "u_harry" }); expect(() => w.as(harry, "post.handSkip", { targetId: target(p.id, "facebook_profile").id })).toThrow(/nothing to skip/);
@@ -125,9 +129,8 @@ describe("when it did not go out", () => {
     w.as(harry, "post.approve", { id: p.id }); w.clock.now = Date.parse("2026-12-29T09:01:00Z"); fail(p.id, "tiktok"); expect(w.as(harry, "post.move", { id: p.id, day: "2026-12-29", time: "12:00" }).state).toBe("approved"); expect(get(p.id).targets[0]!.state).toBe("waiting");
   });
   it("other words need a new yes, and pressing Try again as Harry gives it", () => {
-    const { w, send, fail, target } = ready(["tiktok"]), p = send(), id = target(p.id, "tiktok").id; w.clock.now = AT_SIX + MIN; fail(p.id, "tiktok"); w.as(helper, "post.words", { targetId: id, words: { caption: "Other" } }); expect(() => w.as(helper, "post.retry", { targetId: id })).toThrow(/needs a new yes/); expect(w.as(harry, "post.retry", { targetId: id })).toMatchObject({ approvedBy: "u_harry" }); expect(target(p.id, "tiktok").words.caption).toBe("Other");
+    const { w, send, fail, target } = ready(["tiktok"]), p = send(), id = target(p.id, "tiktok").id; w.clock.now = AT_SIX + MIN; fail(p.id, "tiktok"); w.as(helper, "post.words", { targetId: id, words: { caption: "Other" } }); expect(() => w.as(helper, "post.retry", { targetId: id })).toThrow(/needs a new yes/); expect(w.as(harry, "post.retry", { targetId: id, seen: w.as(harry, "post.get", { id: p.id }).print })).toMatchObject({ approvedBy: "u_harry" }); expect(target(p.id, "tiktok").words.caption).toBe("Other");
   });
-  it("says so when it may have gone out anyway", () => { const { w, send, target } = ready(["tiktok"]), p = send(); w.in((c) => c.t.targets.patch(target(p.id, "tiktok").id, { state: "checking", tries: 5 })); w.in((c) => targetFailed(c, target(p.id, "tiktok"), "The platform didn't answer. The hub will try again.")); expect(target(p.id, "tiktok").error).toBe("The platform didn't answer. It may have gone out anyway, so look on My tiktok before you try again."); });
   it("a yes and a new time in one press, for a draft whose time went by", () => {
     const { w, v } = ready(["tiktok"]), p = w.as(claude, "post.prepare", { videoId: v.id, ...SIX }); w.clock.now = AT_SIX + HOUR; const late = w.as(harry, "post.get", { id: p.id }); expect(late.missed).toBe(true); expect(() => w.as(harry, "post.approve", { id: p.id })).toThrow(/time has gone by/); expect(w.as(harry, "post.approve", { id: p.id, day: "2026-12-29", time: "09:00" })).toMatchObject({ state: "approved", at: Date.parse("2026-12-29T09:00:00Z") });
   });

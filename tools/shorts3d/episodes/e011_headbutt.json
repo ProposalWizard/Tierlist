@@ -45,7 +45,106 @@
    "So he walked off, straight past the World Cup. And he never played again."
   ]
  ],
- "sounds": [],
+ "sounds": [
+  {
+   "f": "10-good-spell",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -28,
+   "duck": 4,
+   "in": 0.3,
+   "out": 0.6
+  },
+  {
+   "f": "crowd_night",
+   "at": 0,
+   "to": "gone",
+   "toff": 0,
+   "loop": true,
+   "lufs": -32,
+   "duck": 4,
+   "in": 0.1,
+   "out": 0.5
+  },
+  {
+   "f": "gasp_crowd",
+   "at": "down",
+   "off": 0.05,
+   "lufs": -25,
+   "duck": 3
+  },
+  {
+   "f": "kick_ball",
+   "at": "scored",
+   "off": 0.22,
+   "lufs": -17,
+   "duck": 0
+  },
+  {
+   "f": "net_ripple",
+   "at": "scored",
+   "off": 0.8,
+   "lufs": -21,
+   "duck": 1
+  },
+  {
+   "f": "crowd_roar",
+   "at": "scored",
+   "off": 0.85,
+   "to": "pull",
+   "toff": 0.5,
+   "lufs": -24,
+   "duck": 6,
+   "in": 0.1,
+   "out": 0.5
+  },
+  {
+   "f": "steps_grass",
+   "at": "away",
+   "to": "stop",
+   "toff": 0.6,
+   "lufs": -26,
+   "duck": 2,
+   "out": 0.08
+  },
+  {
+   "f": "gasp_crowd",
+   "at": "official",
+   "off": 0.1,
+   "lufs": -29,
+   "duck": 4
+  },
+  {
+   "f": "whistle-full",
+   "at": "red",
+   "off": 0.05,
+   "to": "red",
+   "toff": 0.9,
+   "lufs": -26,
+   "duck": 3,
+   "out": 0.2
+  },
+  {
+   "f": "steps_grass",
+   "at": "past",
+   "to": "past",
+   "toff": 2.1,
+   "lufs": -27,
+   "duck": 3,
+   "out": 0.2
+  },
+  {
+   "f": "crowd_hum",
+   "at": "gone",
+   "to": "end",
+   "loop": true,
+   "lufs": -36,
+   "duck": 4,
+   "in": 0.2,
+   "out": 0.5
+  }
+ ],
  "spell": {},
  "world": "cast",
  "size": [

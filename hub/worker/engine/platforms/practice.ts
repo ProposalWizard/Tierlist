@@ -1,6 +1,7 @@
 /** A pretend account. It behaves like a real one, so the whole path can be tried without posting anything. */
 import type { Adapter } from "../platform";
 export const practice: Adapter = {
+  maybeLive: (s) => !!s.sent,
   async advance(g) {
     const s = g.step as { uploaded?: boolean; sent?: number };
     if (/fail please/i.test(g.text.text + g.text.title)) return { fail: "The practice account was asked to fail, so it did." };

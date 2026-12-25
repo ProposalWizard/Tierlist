@@ -55,3 +55,4 @@ RUL-TEAM-033 | Put all images and videos into this chat, even with the test page
 RUL-TEAM-034 | One topic, one patch note (Leo's chats): a job keeps ONE patch note that is updated each round (updatedAt, updateNote, a new updates line, a new round section on its page, newest first) until the job is finished; only the next job gets a new number. | team,process
 RUL-TEAM-035 | "Segmented patch notes" is a named OPTION (the live board page), asked for by that name; normal patch notes stay the default. | process,team
 RUL-TEAM-036 | Harry's Everything Left walkthrough: every task that changes a screen gets its own page named after the task code (A1, B2), a tab per screen, each with Phone and Computer pictures. | team
+RUL-TEAM-037 | A change asked for in a live share goes live with the quick checks: the guards, the type check and the tests that use a changed file; every test runs once when the share is over. | team

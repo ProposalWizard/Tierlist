@@ -45,7 +45,120 @@
    "Years later, he joked that he was having it for dinner."
   ]
  ],
- "sounds": [],
+ "sounds": [
+  {
+   "f": "10-good-spell",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -28,
+   "duck": 4,
+   "from": 0.5,
+   "in": 0.3,
+   "out": 0.6
+  },
+  {
+   "f": "crowd_roar",
+   "at": "hook",
+   "to": "land",
+   "lufs": -27,
+   "duck": 4,
+   "loop": true,
+   "out": 0.4,
+   "in": 0.05
+  },
+  {
+   "f": "gasp_crowd",
+   "at": "land",
+   "off": 0.85,
+   "lufs": -25,
+   "duck": 3
+  },
+  {
+   "f": "crowd-cheer-stadium",
+   "at": "hero",
+   "to": "hero",
+   "lufs": -25,
+   "duck": 5,
+   "loop": true,
+   "out": 0.35,
+   "in": 0.1
+  },
+  {
+   "f": "crowd_night",
+   "at": "walk",
+   "to": "bott",
+   "lufs": -28,
+   "duck": 4,
+   "loop": true,
+   "out": 0.4,
+   "in": 0.2
+  },
+  {
+   "f": "crowd_roar",
+   "at": "throw",
+   "to": "bott",
+   "lufs": -28,
+   "duck": 4,
+   "loop": true,
+   "out": 0.4,
+   "in": 0.2
+  },
+  {
+   "f": "steps_grass",
+   "at": "walk",
+   "to": "walk",
+   "lufs": -27,
+   "duck": 2,
+   "out": 0.1
+  },
+  {
+   "f": "crowd_night",
+   "at": "that",
+   "to": "off",
+   "lufs": -32,
+   "duck": 4,
+   "loop": true,
+   "out": 0.4,
+   "in": 0.2
+  },
+  {
+   "f": "whistle-full",
+   "at": "ref",
+   "off": 0.02,
+   "to": "ref",
+   "toff": -0.7,
+   "lufs": -24,
+   "duck": 3,
+   "out": 0.15
+  },
+  {
+   "f": "crowd-groan",
+   "at": "ref",
+   "off": 0.7,
+   "to": "off",
+   "lufs": -28,
+   "duck": 4,
+   "out": 0.4
+  },
+  {
+   "f": "steps_grass",
+   "at": "off",
+   "to": "off",
+   "lufs": -28,
+   "duck": 2,
+   "out": 0.15
+  },
+  {
+   "f": "men_laugh",
+   "at": "dine",
+   "off": 2.35,
+   "to": "end",
+   "lufs": -27,
+   "duck": 5,
+   "out": 0.4
+  }
+ ],
  "spell": {},
  "world": "cast",
  "size": [
