@@ -51,6 +51,15 @@ export function thinShadow(T: any, mesh: any, cube: number): boolean {
   return true;
 }
 
+/** What of his own clothes nobody can ever see: the top of his trousers, a hand's breadth and more up inside a hoodie. Nothing else changes. */
+export function dropInside(T: any, g: any): any | null {
+  const R = g.attributes.aRest, G = g.attributes.aGarment, ix = g.index; if (!R || !G || !ix) return null;
+  const inside = (i: number) => Math.round(G.getX(i)) === 1 && R.getY(i) > 0.92, out: number[] = [];
+  for (let f = 0; f < ix.count; f += 3) { const a = ix.getX(f), b = ix.getX(f + 1), c = ix.getX(f + 2); if (!(inside(a) && inside(b) && inside(c))) out.push(a, b, c); }
+  if (g.groups?.length > 1) return null;
+  const o = new T.BufferGeometry(); for (const k of Object.keys(g.attributes)) o.setAttribute(k, g.attributes[k]); o.setIndex(out); o.boundingBox = g.boundingBox; o.boundingSphere = g.boundingSphere; return o;
+}
+
 /** What of a man's clothes must stay as fine as it is, for thinSkin's `keep`: where one garment lies over another (joined up,
  *  one came through the other). In a hoodie that is its hem and the trouser ends, and the top of his trousers, which nobody
  *  can see, is left out (`hidden`). In anything else, a kit or a tee: every hem from the socks to the belt, nothing left out. */

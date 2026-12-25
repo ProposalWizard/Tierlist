@@ -13,7 +13,7 @@ import type { Quality3d } from "../three3d/quality";
 import type { BushAt, TreeAt } from "./plantZones";
 import { foldCloth } from "./recCloth";
 import { joinPlain } from "./recJoin";
-import { thinShadow } from "./recThin";
+import { dropInside, thinShadow } from "./recThin";
 import { PLACE_START, recPlace, type Place } from "./recPlaces";
 import { clearedRects, inRect } from "./levelLayout";
 import { recGround, type RecGround } from "./recGround";
@@ -57,6 +57,13 @@ const TREES: [number, number, number, TreeAt["shape"]][] = [[-25.2, -22.4, 5.4, 
   [-23.6, -14.4, 5.4, "round"], [-22.6, -1.6, 4.8, "round"], [-24.8, 10.8, 5.8, "wide"], [-23.2, 18.8, 5.0, "round"], [23.4, -11.8, 5.4, "round"], [22.6, 17.4, 5.2, "round"], [28.6, 21.8, 5.0, "tall"], [-9.8, 23.8, 5.4, "round"], [8.6, 24.4, 5.2, "round"], [15.8, 22.6, 4.8, "tall"],
   [16.8, -15.8, 4.0, "round"], [17, -2, 3.6, "wide"], [-17.2, -5.5, 3.7, "round"], [17.2, -9.5, 3.7, "round"], [-3.6, 16.2, 2.7, "tall"], [3.6, 16.2, 2.7, "tall"]];
 
+/** Where a shoe is on his clothes at rest: its middle, and its ankle. */
+function footAt(g: any): [number, number] {
+  const R = g.attributes.aRest, G = g.attributes.aGarment; if (!R || !G) return [0.1, 0]; let x0 = 9, x1 = 0, z0 = 9, z1 = -9;
+  for (let i = 0; i < R.count; i++) if (Math.round(G.getX(i)) === 2) { const x = Math.abs(R.getX(i)), z = R.getZ(i); x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+  return x1 > 0 ? [(x0 + x1) / 2, z1 - 0.155] : [0.1, 0];
+}
+
 /** A clear night over the houses: stars of every size, thick in one part of the sky and hardly any in another, and a moon
  *  behind thin cloud. The kit's own stars sit on an even grid; here they are off (recLook.ts), and these are used. */
 function nightSky(m: any) {
@@ -77,7 +84,7 @@ export function makeRec(T: any, o: { month: number; weather?: RecWeather; time?:
   // the kit makes its materials through a style; the garden's is the plain one
   const kit: any = { lit, mat: (color: string, k: any = {}) => { const m = new T.MeshStandardMaterial({ color, roughness: k.rough ?? 0.85, metalness: k.metal ?? 0 }); for (const n of ["map", "side", "transparent", "opacity", "alphaTest", "emissive", "emissiveIntensity"]) if (k[n] !== undefined) { if (n === "emissive") m.emissive.set(k[n]); else m[n] = k[n]; } own.push(m); return m; } };
   const wind = { value: 0 };
-  let place: Place | null = null, wmarks: Decals | null = null, far: any[] = [], ground: RecGround | null = null, mirror: any[] = [], sky: any = null, rain: any = null, glows: Glows | null = null, marks: Decals | null = null, people: RecPeople | null = null, dog: Limbs | null = null, lads: Limbs | null = null, carry: (() => void) | null = null, inHand: any = null, you: any = null; const shade: [number, number, number][] = [];
+  let hoodie = false, place: Place | null = null, wmarks: Decals | null = null, far: any[] = [], ground: RecGround | null = null, mirror: any[] = [], sky: any = null, rain: any = null, glows: Glows | null = null, marks: Decals | null = null, people: RecPeople | null = null, dog: Limbs | null = null, lads: Limbs | null = null, carry: (() => void) | null = null, inHand: any = null, you: any = null; const shade: [number, number, number][] = [];
   const loop = new Loop([[-3.5, 6.5], [-3.3, 9.2], [-4.4, 12.9], [-3.1, 14.6], [-1.75, 12.2], [-1.6, 9.0], [-1.9, 6.4]]); let gone = 1.5, trot = 1;
   // three lads on the training pitch, never far from each other
   const kick = [new Loop([[-15.6, -12.4], [-12.8, -11.6], [-11.2, -13.6], [-13.6, -15.2]]), new Loop([[-13.8, -14.8], [-15.9, -13.8], [-15.2, -16.2], [-12.2, -16.4]]), new Loop([[-10.4, -12.2], [-9.2, -14.4], [-11.4, -16.0], [-12.6, -13.0]])];
@@ -101,7 +108,7 @@ export function makeRec(T: any, o: { month: number; weather?: RecWeather; time?:
     g.putImageData(d, 0, 0); const t = map.clone(); t.image = c; t.source = new T.Source(c); t.needsUpdate = true; return t;
   };
   return {
-    wear: (w) => w.set.id !== "hoodie" ? w : { ...w, set: { ...w.set, colours: (k: any) => ({ ...w.set.colours(k), main: mixHex(o.kit.shirt, "#2a2028", 0.52), trousers: "#27324c" }) } },
+    wear: (w) => (hoodie = w.set.id === "hoodie") === false ? w : { ...w, set: { ...w.set, colours: (k: any) => ({ ...w.set.colours(k), main: mixHex(o.kit.shirt, "#2a2028", 0.52), trousers: "#27324c" }) } },
     look: L, group, solids: SOLIDS, start: PLACE_START[level], fence: "#94744e", post: "#6b5238",
     glow: { shop: 0.06 + 0.66 * L.lit.window, lamp: 0.15 + 1.4 * L.lit.lamp, up: 0.62 * L.lit.window },
     sky: { top: L.sky.top, mid: L.sky.mid, low: L.sky.low, fog: L.fog.color, sun: L.sun.color, sunI: L.sun.intensity, hemi: L.hemi, exp: L.exposure, dir: L.sun.dir, env: L.env, hill: L.sky.low },
@@ -167,7 +174,7 @@ export function makeRec(T: any, o: { month: number; weather?: RecWeather; time?:
       group.add(marks.mesh());
       if (!L.trees) { const bare = new Greens(T, kit, 0.04); TREES.forEach(([x, z, h], i) => bare.tree(x, z, h * 1.15, i * 1.7, "#ffffff", i % 2 ? "A" : "B")); for (const m of bare.meshes(lit, { cast: false })) group.add(m); own.push(bare); }
       if (L.rain) { rain = rainField(T, low, { k: L.rain, wind: L.wind, color: "#e4ecec" }); group.add(rain.group);
-      rain.group.traverse((x: any) => { const n = x.geometry?.index?.count ?? 0; if (!low && n === 9000) x.geometry.setDrawRange(0, 3000); if (low && n === 3000) x.geometry.setDrawRange(0, 1200); }); } // 500 drops, not 1,500 (Low 200): a shower
+      rain.group.traverse((x: any) => { const n = x.geometry?.index?.count ?? 0; if (!low && n === 9000) x.geometry.setDrawRange(0, 2100); if (low && n === 3000) x.geometry.setDrawRange(0, 1200); }); } // 350 drops, not 1,500 (Low 200): a shower
       if (L.lit.lamp) { glows = new Glows(T, 12); for (const [x, z] of [[-1.65, 6], [1.65, 6], [-1.65, 13], [1.65, 13], [-1.65, -7.2], [1.65, -7.2]]) glows.add([x, 1.83, z], 0.62, "#ffc878", 0.3 * L.lit.lamp); glows.add([0, 1.7, -8.6], 3.2, "#ffc98a", 0.16 * L.lit.lamp); glows.flush(); group.add(glows.mesh); }
       for (const p of people?.roots ?? []) group.add(p);
       if (kitP?.you) { you = kitP.you; const held = new PaintBag(T).add(footballGeo(T, 18, 12), "#ffffff", { rot: [0.5, 0.8, 0.3] }, { cell: true }).mesh(paint, { cast: !low, name: "rec-held" }); own.push(held.geometry); carry = recCarry(T, kitP.you, held); inHand = held; carry(); if (!low && ground) { mirror = ground.mirror(you); } }
@@ -177,7 +184,7 @@ export function makeRec(T: any, o: { month: number; weather?: RecWeather; time?:
       // the people's clothes take the light in three steps so close together that one colour read as flat: in here the shade side is a real shade
       const steps = new T.DataTexture(new Uint8Array([72, 158, 250]), 3, 1, T.RedFormat); steps.minFilter = steps.magFilter = T.LinearFilter; steps.needsUpdate = true; own.push(steps);
       for (const p of [...(people?.roots ?? []), ...(you ? [you.root] : [])]) p.traverse((x: any) => { if (x.name === "Cloth" && x.material?.gradientMap) x.material.gradientMap = steps; });
-      if (you) you.root.traverse((x: any) => { if (x.name === "Cloth" && x.material?.gradientMap) { const m = foldCloth(T, x.material); own.push(m, m.gradientMap); x.material = m; } if (x.isSkinnedMesh && x.castShadow && x.visible) thinShadow(T, x, 0.03); }); // (he is the biggest thing on the screen: all of him, always)
+      if (you) you.root.traverse((x: any) => { if (x.name === "Cloth" && x.material?.gradientMap) { const m = foldCloth(T, x.material, footAt(x.geometry), o.kit.shirt); own.push(m, m.gradientMap); x.material = m; if (hoodie) x.geometry = dropInside(T, x.geometry) ?? x.geometry; } if (x.isSkinnedMesh && x.castShadow && x.visible) thinShadow(T, x, 0.03); }); // (he is the biggest thing on the screen: all of him, always)
     },
 
     mates(list) { for (const m of list) people?.lighten(m.root, false); },

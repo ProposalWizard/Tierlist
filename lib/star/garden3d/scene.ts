@@ -1822,7 +1822,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   /** Motion: Mocap: walk → jog → run → sprint (three3d/gait.ts). Null: Motion: Old, the walk/jog blend. */
   let gaitBlend: GaitBlend | null = null;
   let personRef: Person3D | null = null;
-  const st0 = data.arrive === "shop" ? START_SHOP : data.arrive === "casino" ? START_CASINO : data.arrive === "training" ? START_TRAINING : data.arrive === "house" ? START_HOUSE : rec?.start ?? START_GATE;
+  const st0 = data.arrive === "shop" ? START_SHOP : data.arrive === "casino" ? START_CASINO : data.arrive === "training" ? START_TRAINING : data.arrive === "house" ? START_HOUSE : data.arrive === "street" ? START_GATE : rec?.start ?? START_GATE;
   // three team-mates, sitting and chatting; one has a can and drinks from it
   const HAIR = ["#1b120c", "#4a2e1c", "#2b1b10"];
   /** The people's outlines (hidden if the scene steps down to Low). */
