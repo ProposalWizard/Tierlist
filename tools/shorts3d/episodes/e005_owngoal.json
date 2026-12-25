@@ -5,7 +5,7 @@
  "settings": {
   "speed": 0.97
  },
- "samples": 5,
+ "samples": 4,
  "cover": [
   "OWN GOAL",
   "ON PURPOSE"
@@ -50,5 +50,9 @@
   "Wikipedia, Barbados 4-2 Grenada (Caribbean Cup qualifying, 27 January 1994): Barbados led 2-0, Grenada scored in the 83rd minute, Barbados needed a two-goal win; the first goal in extra time won the match and counted double",
   "The own goal came in the 87th minute after the defender and the keeper passed it between them; Grenada then tried to score in either goal and Barbados defended both nets until full time",
   "Barbados scored in extra time and won 4-2"
+ ],
+ "size": [
+  648,
+  1152
  ]
 }
