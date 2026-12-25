@@ -10,17 +10,19 @@
  * blocking.ts says who stands where · cast.ts what they wear · notes.ts is the director's own work on single lines.
  * No React, no renderer: tests/star/storyStage.mts plays scenes on a stand-in for the director.
  */
-import type { CastMember, ClipTrack, CutsceneScript, MoveTrack, PlaceTrack, PoseHold, PoseTrack, PropKind, PropSpec, PropTrack, ReachTrack, HandPose, Track, TurnTrack, Vec3 } from "../cutscene/types";
+import type { CastMember, ClipTrack, CutsceneScript, MoveTrack, PlaceTrack, PoseHold, PoseTrack, PropTrack, ReachTrack, HandPose, Track, TurnTrack, Vec3 } from "../cutscene/types";
 import { LOCATIONS, type LocationPreset } from "../cutscene/presets/locations";
 import { STORY_OUT_SHOTS } from "../cutscene/presets/storyLocationsOut";
 import { TalkRig, type TalkCue } from "../life/talkRig";
 import type { TalkPlace } from "../life/talkCamera";
 import { feelingOf, reactionTo, type FaceName, type TalkFeel } from "../life/talkFeel";
 import type { StoryScene } from "./types";
-import { CLUB, castMember, wearOf } from "./cast";
+import { castMember } from "./cast";
 import { blocking, lengthOf, restOf, wayOut, wayRound, type Stand } from "./blocking";
 import { beside, far, setFor, sideOf, spotOf, step, towards, turn, wayTo, type Seat, type Spot, type StorySet } from "./marks";
 import { StoryCamera, type Ask, type CamSpot } from "./shots";
+import { closeShot, holdTracks, STORY_PROPS, type HoldHow } from "../cutscene/storyProps";
+import { thingIn, type ThingHere } from "./things";
 import { notesFor, type SceneNotes, type Show } from "./notes";
 
 export interface Dir { verb: string; args: string[] }
@@ -29,22 +31,11 @@ export interface Spoken { id: string; who: string; text: string; face?: string; 
 /** What comes after a line: the silence the script asks for, who speaks next, whether your answers do. */
 export interface Ahead { wait: number; who: string | null; asks: boolean }
 
-const FAR = 1e7, OFF_Y = -50, RAD = Math.PI / 180;
+const FAR = 1e7, OFF_Y = -50;
 const add = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const words = (s: string) => (s.trim() ? s.trim().split(/\s+/).length : 0);
 /** (the talk screen's own reading time: components/star/talk/talkText.ts readSeconds) */
 const reading = (s: string) => Math.max(1.2, 0.35 + 0.28 * words(s));
-
-/** How the script's things are drawn today, and how each is held: at his side, up where he can read it, in both hands. */
-const THINGS: Record<string, Omit<PropSpec, "id"> & { up?: boolean; both?: boolean }> = {
-  shirt: { kind: "shirt", color: CLUB.feathers.shirt, color2: CLUB.feathers.trim, number: 9, label: "ROOK", up: true },
-  boots: { kind: "boots", color: "#7a5a34" }, boot: { kind: "boots", color: "#7a5a34" }, trainers: { kind: "boots", color: "#e9e7e1" }, ball: { kind: "ball" },
-  phone: { kind: "phone", up: true }, bag: { kind: "bag", color: "#2b2f37" }, pen: { kind: "pen" }, clipboard: { kind: "clipboard", up: true },
-  paper: { kind: "contract", up: true }, note: { kind: "contract", scale: 0.6, up: true }, drawing: { kind: "contract", up: true }, folder: { kind: "clipboard", color: "#3f6fae", up: true },
-  notebook: { kind: "clipboard", scale: 0.62, color: "#5a3a26", up: true }, teamsheet: { kind: "clipboard", scale: 0.9, up: true }, cup: { kind: "mug", up: true }, flask: { kind: "mug", up: true },
-};
-/** What a word of the script is, here (6c's own things come in through this). */
-export const thingFor = (word: string): (Omit<PropSpec, "id"> & { up?: boolean; both?: boolean }) | null => THINGS[word] ?? null;
 
 /** The script's movements: a clip of the body, how long, and what comes after it. */
 const CLIPS: Record<string, { clip?: string; dur: number; pose?: PoseHold; speed?: number; from?: number }> = {
@@ -59,7 +50,7 @@ interface Body {
   walk: { from: Vec3; way: Vec3[]; yaw: number | null; end: number; speed: number; gone: boolean; start: number } | null;
   things: string[]; seated: boolean;
 }
-interface Thing { id: string; spec: PropSpec; how: { up?: boolean }; lay: PropTrack; hold: PropTrack; put: PropTrack; by: string | null }
+interface Thing { id: string; is: ThingHere; lay: PropTrack; hold: PropTrack; put: PropTrack; by: string | null; yaw: number }
 
 /** What of the director this needs (a test gives its own). */
 export interface StageDirector extends TalkPlace { layout?(): { bounds?: { min: Vec3; max: Vec3 } } }
@@ -81,6 +72,7 @@ export class StoryPlace implements Show {
   readonly rig: TalkRig;
   t = 0;
   tall = true;
+  private aspect = 390 / 844;
   private readonly bodies = new Map<string, Body>();
   private readonly props = new Map<string, Thing>();
   private readonly notes: SceneNotes;
@@ -125,10 +117,10 @@ export class StoryPlace implements Show {
     const named = new Set<string>(this.notes.things ?? []);
     for (const x of scene.steps) if (x.t === "dir") { if (x.verb === "cam" && x.args[0] === "prop") named.add(x.args[1]); if (x.verb === "hold") named.add(x.args[1]); if (x.verb === "give") named.add(x.args[2]); }
     Array.from(named).forEach((word, i) => {
-      const { up, both: _both, ...spec } = thingFor(word) ?? { kind: null as unknown as PropKind };
-      if (!spec.kind) return;
+      const what = thingIn(word, scene.id, o.flags);
+      if (!what) return;
       const k = FAR + 900000 + i * 10, id = word, one: Thing = {
-        id, spec: { id, ...spec }, how: { up }, by: null,
+        id, is: what, by: null, yaw: 0,
         lay: { type: "prop", prop: id, action: "place", at: k, to: [0, OFF_Y, 0] }, hold: { type: "prop", prop: id, action: "attach", at: k + 1, actor: ids[0], hand: "R" },
         put: { type: "prop", prop: id, action: "place", at: k + 2, to: [0, OFF_Y, 0] },
       };
@@ -141,7 +133,7 @@ export class StoryPlace implements Show {
     this.script = {
       id: `story-${scene.id}`, title: scene.card || scene.id, duration: 7200,
       set: { location: L, mood: this.notes.mood ?? this.set.mood, options: this.notes.options },
-      cast, props: Array.from(this.props.values()).map((p) => p.spec), tracks, seed: 11 + scene.chapter,
+      cast, props: Array.from(this.props.values()).map((p) => p.is.spec), tracks, seed: 11 + scene.chapter,
     };
   }
 
@@ -240,7 +232,7 @@ export class StoryPlace implements Show {
 
   tick(t: number, w: number, h: number) {
     const dt = Math.max(0, t - this.t);
-    this.t = t; this.tall = !(w > h);
+    this.t = t; this.tall = !(w > h); this.aspect = w / Math.max(1, h);
     const now = this.due.filter((x) => x.at <= t);
     if (now.length) { this.due = this.due.filter((x) => x.at > t); now.forEach((x) => x.do()); }
     if (this.every.length) this.every = this.every.filter((f) => f(t, dt) !== false);
@@ -396,36 +388,39 @@ export class StoryPlace implements Show {
 
   // ── things ──
 
-  hold(who: string, word: string, hand: "L" | "R" = "R") {
+  /** It is his: in his hand the way such a thing is held (cutscene/storyProps.ts holdTracks). */
+  hold(who: string, word: string, hand: "L" | "R" = "R", how?: HoldHow) {
     const p = this.props.get(word), b = this.bodies.get(who);
     if (!p || !b) return;
     if (p.by && p.by !== who) this.letGo(p.by, word);
     // (what a slot held before is written into the one under it, so a thing can change hands for ever)
     p.lay.at = FAR * 2; p.put.at = FAR * 2 + 2;
-    Object.assign(p.hold, { at: this.t, actor: who, hand, dur: 0.16 });
     p.by = who;
     if (!b.things.includes(word)) b.things.push(word);
-    if (p.how.up) this.raise(b, hand);
+    for (const x of holdTracks(who, word, how ?? p.is.hold, this.t, 1e6, { seated: b.seated, hand, span: p.is.span })) {
+      if (x.type === "prop") Object.assign(p.hold, { at: this.t, actor: who, hand, dur: x.dur ?? 0.16 });
+      else if (x.type === "reach") this.arm(b, x.hand, x);
+    }
   }
-  /** The hand comes up in front of him with what is in it. */
-  private raise(b: Body, hand: "L" | "R") {
-    const r = b.reach[hand === "L" ? 1 : 0], x = hand === "L" ? 1 : -1;
-    Object.assign(r, { at: this.t, dur: 1e6, target: { actor: b.id, local: b.seated ? [0.11 * x, 1.02, 0.36] : [0.13 * x, 1.16, 0.33] }, blendIn: 0.45, blendOut: 0.4, grip: "grip" as HandPose, pole: [0.5 * x, -0.8, -0.2] as Vec3 });
+  /** One arm's place in the tracks, written new. */
+  private arm(b: Body, hand: "L" | "R", x: Partial<ReachTrack>) {
+    Object.assign(b.reach[hand === "L" ? 1 : 0], { along: undefined, palm: undefined, grip: undefined, toolGrip: undefined, pole: undefined, blendIn: 0.45, blendOut: 0.4 }, x, { at: this.t, actor: b.id, hand });
   }
   private lower(b: Body) { for (const r of b.reach) if (r.at < FAR / 2) { r.dur = Math.max(0.01, this.t - r.at); } }
   private letGo(who: string, word: string) { const b = this.bodies.get(who); if (!b) return; b.things = b.things.filter((x) => x !== word); this.lower(b); }
   /** From one to the other: he holds it out, the other takes it. */
   give(from: string, to: string, word: string) {
-    if (!this.props.has(word)) return;
-    if (this.props.get(word)!.by !== from) this.hold(from, word);
-    const a = this.bodies.get(from), b = this.bodies.get(to);
-    if (!a || !b) return;
+    const p = this.props.get(word), a = this.bodies.get(from), b = this.bodies.get(to);
+    if (!p || !a || !b) return;
     const A = this.rootOf(from).pos, B = this.rootOf(to).pos, mid: Vec3 = [(A[0] + B[0]) / 2, 1.16 + Math.max(a.seated ? -0.16 : 0, b.seated ? -0.16 : 0), (A[2] + B[2]) / 2];
-    const reach = (p: Body, dur: number) => Object.assign(p.reach[0], { at: this.t, dur, target: { point: far(this.rootOf(p.id).pos, mid) > 0.62 ? add(step([this.rootOf(p.id).pos[0], 0, this.rootOf(p.id).pos[2]], wayTo(this.rootOf(p.id).pos, mid), 0.6), [0, mid[1], 0]) : mid }, blendIn: 0.55, blendOut: 0.5, grip: "grip" as HandPose });
     this.look(from, to); this.look(to, from);
-    reach(a, 1.5);
-    this.after(0.55, () => reach(b, 1.0));
-    this.after(1.2, () => { this.hold(to, word); if (!this.props.get(word)?.how.up) this.lower(b); });
+    this.hold(from, word, "R", "out");
+    // (the other's hand comes to meet it: no further than an arm)
+    this.after(0.55, () => {
+      const R = this.rootOf(to).pos, at = far(R, mid) > 0.62 ? add(step([R[0], 0, R[2]], wayTo(R, mid), 0.6), [0, mid[1], 0]) : mid;
+      this.arm(b, "R", { dur: 1, target: { point: at }, blendIn: 0.5, blendOut: 0.5, grip: "grip" as HandPose });
+    });
+    this.after(1.25, () => this.hold(to, word, "R", p.is.after));
   }
   /** Nobody has it: it lies there; null: it is gone. */
   thing(word: string, at: Vec3 | null, yaw = 0) {
@@ -434,7 +429,7 @@ export class StoryPlace implements Show {
     if (p.by) { this.letGo(p.by, word); p.by = null; }
     p.hold.at = FAR * 2 + 1; p.put.at = FAR * 2 + 2;
     if (!at) { p.lay.at = FAR * 2; return; }
-    p.lay.at = Math.min(p.lay.at, this.t); p.lay.to = at; p.lay.yaw = yaw;
+    p.lay.at = Math.min(p.lay.at, this.t); p.lay.to = at; p.lay.yaw = yaw; p.yaw = yaw;
   }
   private thingAt(word: string): Vec3 | null {
     const p = this.props.get(word);
@@ -483,7 +478,9 @@ export class StoryPlace implements Show {
       if (a === "prop") {
         const s = this.shotOf(b), at = () => this.thingAt(b);
         if (s) return { on: "spot", from: s };
-        if (at()) return { on: "thing", at };
+        const p = this.props.get(b), here = at();
+        if (p && !p.by && here) return { on: "spot", from: closeShot(p.is.name, here, p.yaw, { aspect: this.aspect }) };
+        if (here) return { on: "thing", at, span: Math.max(...this.sizeOf(b)) };
         return null;
       }
       if (a === "pov") { const at = b ? this.pointOf(b) : null; return { on: "eyes", who: "you", at: () => at ?? this.eyesAhead("you") }; }
@@ -499,6 +496,7 @@ export class StoryPlace implements Show {
     this.cut(ask);
     this.held = "line";
   }
+  private sizeOf(word: string): [number, number] { return STORY_PROPS[this.props.get(word)?.is.name ?? ""]?.size ?? [0.4, 0.4]; }
   private eyesAhead(id: string): Vec3 { const r = this.rootOf(id); return add(step(r.pos, r.yaw, 12), [0, 2.2, 0]); }
 
   private noteFor(text: string): ((s: Show) => void) | null {
@@ -552,4 +550,3 @@ export class StoryPlace implements Show {
 
 /** The clip a body rests on. */
 function restOn(seat?: Seat): string { return seat ? "sit-listen" : "idle"; }
-export { RAD, wearOf };
