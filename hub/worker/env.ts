@@ -13,3 +13,5 @@ export interface Env {
 }
 export const directory = (env: Env) => env.DIRECTORY.get(env.DIRECTORY.idFromName("directory"), { locationHint: "weur" });
 export const spaceOf = (env: Env, id: string) => env.SPACE.get(env.SPACE.idFromName(id), { locationHint: "weur" });
+/** The real address, or the pretend one on a developer's machine. The query is left off: add your own. */
+export const hostOf = (env: Env, real: string) => (env.PRETEND ? `${env.PRETEND}/${new URL(real).hostname}${new URL(real).pathname.replace(/\/$/, "")}` : real.replace(/\/$/, ""));
