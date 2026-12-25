@@ -240,7 +240,7 @@
       "b": {
        "who": "manager",
        "say": [
-        "\"{if sameClub}Same fella. {/if}Honestly, I've not read it.\" There are two rings on this one. \"The club doesn't answer them. So.\""
+        "\"{if sameClub}Same fella. {/if}Look, honestly, I've not read it.\" There are two rings on this one. \"The club doesn't answer them. So. Yeah.\""
        ],
        "replies": [
         {
