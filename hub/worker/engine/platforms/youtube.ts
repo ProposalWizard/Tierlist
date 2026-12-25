@@ -16,10 +16,11 @@ import { niceDay, clockOf, dayOf } from "../../../shared/time";
 import type * as T from "../../../shared/types";
 import { hashed, seal, unseal } from "../../lib/secret";
 import type { Engine } from "../engine";
-import { Lost, Plain, Stopped, type Adapter, type Going, type Next } from "../platform";
+import { Lost, Plain, Stopped, type Adapter, type Going, type Next, type Step } from "../platform";
 import { API, Google, isGoogles, jsonOf, Trouble, UPLOAD, type Login } from "./google";
 import { BEFORE, denied, notDenied, sinceTold, SURE, tell, type Told } from "./once";
 import { numbers } from "./youtube-numbers";
+import { shownToAll } from "./youtube-open";
 
 const SEC = 1000, MIN = 60 * SEC, HOUR = 60 * MIN, DAY = 24 * HOUR;
 /** Pieces are multiples of 256 KB. Two in one step: a 1 GB video takes about eleven steps, and there is room for other posts in between. (Tests make them small.) */
@@ -137,12 +138,18 @@ async function advance(g: Going): Promise<Next> {
   // YouTube has a time that nobody's yes covers any more. Whether it went out before that or after is for the job that takes the time off to say.
   const goes = s.asked ? null : goesAt(s); if (goes != null && !g.yes) return { wait: now + 20 * SEC, hold: true };
   // The hub asked for it to be public, or its time on YouTube has come. Then it may be out, whatever YouTube shows for a while: nothing is thrown away and nothing new is made until a person has looked and says "once more".
-  if (s.asked) s = sinceTold(g) as S; const id = s.id!, v = await look(yt, id), age = now - (s.made ?? 0), ran = goes === at && now >= at, from = s.first ?? s.asked ?? (ran ? at : null), may = from != null && !s.more, last = Math.max(from ?? 0, s.asked ?? 0), once = "The hub makes sure that the first one isn't out. Then it sends the new one.";
+  if (s.asked) s = sinceTold(g) as S; const id = s.id!; let v: Video | null; try { v = await look(yt, id); }
+  catch (x) {
+    // The sign-in has ended, and this one may be out. Then YouTube's public list knows, so nobody has to wonder until somebody connects it again.
+    const seen = x instanceof Lost && (s.asked || (goes === at && now >= at && !other(s, w))) ? await shownToAll(g.e, g.account, id) : null; if (!seen) throw x;
+    return { done: { externalId: id, link: seen.link, at: seen.at > (s.made ?? 0) ? Math.min(seen.at, g.e.now) : (s.first ?? at), note: s.file !== w.file ? BEFORE : noteOf(s, w) } };
+  }
+  const age = now - (s.made ?? 0), ran = goes === at && now >= at, from = s.first ?? s.asked ?? (ran ? at : null), may = from != null && !s.more, last = Math.max(from ?? 0, s.asked ?? 0), once = "The hub makes sure that the first one isn't out. Then it sends the new one.";
   /** The hub can't tell, so a person looks. The time on YouTube has done its work by now, one way or the other. */
   const stop = (why: string) => { if (ran) g.save({ ...(g.step as S), ...NO_TIME, denies: (g.step as S).denies, first: at, asked: at }, "checking"); return tell(g, why); };
   if (!v) {
     // A new video takes a moment to show up, and a list can be wrong for once: with a time on it, it goes out all the same. So it is only gone when YouTube keeps saying so. Trying again puts up a second one, so people look first.
-    if (age < SLOW) return { wait: now + 20 * SEC }; if (denied(g, last) < SURE) return { wait: now + 30 * SEC, note: "YouTube doesn't show this video at the moment. The hub keeps looking." };
+    if (age < SLOW) return { wait: now + 20 * SEC }; if (denied(g, last) < SURE) return { wait: now + 30 * SEC, state: ran ? "checking" : undefined, note: "YouTube doesn't show this video at the moment. The hub keeps looking." };
     if (may) return stop("YouTube doesn't show this video any more. Somebody may have deleted it there."); g.leave(g.step); if (s.more) return { wait: now }; throw new Plain(`This video isn't on YouTube any more. Somebody may have deleted it there. Look on ${g.account.name} first, then try again to put it up once more.`);
   }
   if (isOut(v, w.see === "unlisted")) {
@@ -280,10 +287,15 @@ async function addToList(g: Going, yt: Google, s: S, list: string) {
 }
 
 /* ------------------------------------------------------------ taking back */
-/** YouTube doesn't show it. Then it is made private without a look: only "there is no such video" is a sure answer that nothing can go out. True: it was there after all. */
-async function blind(e: Engine, yt: Google, s: S): Promise<boolean> {
-  try { await quiet(yt, { id: s.id!, status: {} } as Video); return true; }
-  catch (x) { if (!(x instanceof Trouble) || x.status !== 404) throw x; if (s.made && e.now - s.made < SLOW) throw new Plain("YouTube doesn't show the video yet.", true); return false; }
+/**
+ * YouTube shows no such video. One answer like that proves nothing: with a time on it, it would go out with nobody there to see it. So it is made private without a
+ * look, and it is only gone when YouTube has said so for a quarter of an hour without a break.
+ */
+async function missing(e: Engine, yt: Google, s: S): Promise<"private" | "gone" | { step: Step; again: number }> {
+  const goes = goesAt(s), denies = s.denies ?? e.now, sure = goes == null ? e.now - (s.made ?? 0) >= SLOW : e.now - Math.max(denies, goes <= e.now ? goes : 0) >= SURE;
+  // 50 units, so only the first time, around its time, and at the end.
+  if (s.denies == null || sure || near(goes, e.now)) try { await quiet(yt, { id: s.id!, status: {} } as Video); return "private"; } catch (x) { if (!(x instanceof Trouble) || x.status !== 404) throw x; }
+  return sure ? "gone" : { step: { ...s, denies }, again: e.now + 30 * SEC };
 }
 const live = (v: Video, at: number | null) => ({ externalId: v.id, link: linkOf(v, null, "short"), at: at ?? undefined });
 export const youtube: Adapter = {
@@ -293,11 +305,15 @@ export const youtube: Adapter = {
   old: (g) => { const s = g.step as S, w = wanted(g); return s.goes != null && (other(s, w) || s.words !== w.words || s.ai !== w.ai); },
   where: (s) => ((s as S).id ? studio((s as S).id!) : null),
   async hold(e, a, login, step, since, save) {
-    const yt = new Google(e, a, login as unknown as Login), s = step as S, { goes: _g, was: _w, set: _s, off, asked, ...rest } = s; if (!s.id) return { step: rest }; const v = await look(yt, s.id);
-    if (!off) save({ ...s, off: true }); if (!v) return { step: (await blind(e, yt, s)) ? rest : {} };
-    if (isOut(v, !!asked)) { const at = timeOf(v.snippet.publishedAt); if (at != null && at < since) return { step: rest, live: live(v, at) }; await quiet(yt, v); return { step: { ...rest, own: true }, hidden: true }; }
+    const yt = new Google(e, a, login as unknown as Login), s = step as S, { goes: _g, was: _w, set: _s, off: _o, asked, denies: _d, ...rest } = s; if (!s.id) return { step: rest };
+    const v = await look(yt, s.id), out = !!v && isOut(v, !!asked), at = out ? timeOf(v.snippet.publishedAt) : null, goes = goesAt(s) ?? 0, denies = s.denies ?? e.now;
+    if (out && at != null && at < since) return { step: rest, live: { ...live(v, at), note: BEFORE } };
+    // Its time came while there still was a yes. Then it may be out, as it should be, and YouTube only doesn't say so yet. With that time still on it, it isn't.
+    if (!out && goes <= e.now && goes <= since && !v?.status.publishAt && e.now - Math.max(denies, goes) < SURE) return { step: { ...s, denies }, again: e.now + 20 * SEC };
+    if (!s.off) save({ ...s, off: true });
     // Also when the look says there is no time on it: that can be a minute old.
-    await quiet(yt, v); return { step: rest };
+    if (v) { await quiet(yt, v); return out ? { step: { ...rest, own: true }, hidden: true } : { step: rest }; }
+    const is = await missing(e, yt, { ...s, off: true }); return is === "private" ? { step: rest } : is === "gone" ? { step: {} } : is;
   },
   async tidy(e, a, login, step, keepLive) {
     const yt = new Google(e, a, login as unknown as Login), s = step as S; let id = s.id;
@@ -308,7 +324,12 @@ export const youtube: Adapter = {
     }
     // It was asked for a moment ago, or its time there has just come. Then it may be out, and YouTube only doesn't show it yet.
     const v = await look(yt, id), from = s.asked ?? (s.goes != null && s.goes <= e.now ? s.goes : null), wait = () => { if (from != null && e.now - Math.max(from, s.denies ?? 0) < SURE) throw new Plain("YouTube doesn't say whether it is out.", true); };
-    if (!v) { wait(); if (keepLive && !(s.goes != null && s.goes > e.now)) throw new Plain("YouTube doesn't show the video.", true); if (!(await blind(e, yt, { ...s, id }))) return; if (from != null) return { hidden: true }; throw new Plain("YouTube doesn't show the video yet.", true); }
+    if (!v) {
+      wait(); if (keepLive && !(s.goes != null && s.goes > e.now)) throw new Plain("YouTube doesn't show the video.", true); const is = await missing(e, yt, { ...s, id });
+      if (is === "gone") return; if (is !== "private") return is; if (from != null) return { hidden: true };
+      // It is there, and it can't go out any more. What is left is to clear it away.
+      if (s.goes != null) return { step: { ...s, ...NO_TIME, id }, again: e.now + 30 * SEC }; throw new Plain("YouTube doesn't show the video yet.", true);
+    }
     if (isOut(v, !!s.asked)) { if (keepLive) return { live: live(v, timeOf(v.snippet.publishedAt)) }; await quiet(yt, v); return { hidden: true }; }
     // They took it over themselves, and gave it a time in YouTube Studio.
     if (keepLive && v.status.publishAt && !near(timeOf(v.status.publishAt), s.goes)) return;

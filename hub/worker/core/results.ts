@@ -133,7 +133,9 @@ export const resultRules = {
    */
   "results.read": query(["results", "numbers", "accounts", "videos", "settings"], zLook, (c, a) => {
     if (a.from && a.to && a.to < a.from) throw oops("bad", "The last day is before the first day."); if (a.from && a.from > c.today) throw oops("bad", "That day hasn't happened yet.");
-    const g = givenOf(c), sc = scores(g.rows, c.now), r = read(g, sc, lookOf(c, g, a), spanOf(a.from || a.to ? { from: a.from, to: a.to } : (a.days ?? 28), c.now, c.tz)); return { text: summary(g, sc, r, sidesOf(g.rows, a.rows, a.cols), a.say) };
+    const g = givenOf(c), sc = scores(g.rows, c.now), r = read(g, sc, lookOf(c, g, a), spanOf(a.from || a.to ? { from: a.from, to: a.to } : (a.days ?? 28), c.now, c.tz)), [x, y] = sidesOf(g.rows, a.rows, a.cols);
+    // Asked for one thing only: by itself it says more than against the time of day.
+    return { text: summary(g, sc, r, [x, a.rows && !a.cols && y === "time" ? "hook" : y], a.say) };
   }),
   "published.get": query(["results", "numbers", "comments"], z.object({ id: zId }).strict(), (c, a) => {
     const p = c.t.published.get(a.id); if (!p) throw oops("gone", "That post is gone."); const account = c.t.accounts.get(p.accountId)!, same = p.videoId ? c.t.published.where("videoId=? AND id<>? AND goneAt IS NULL ORDER BY at", p.videoId, p.id) : [];
