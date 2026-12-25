@@ -48,7 +48,7 @@ export function Picture({ name, mood = "overcast", position, now }: { name: stri
   return (
     <div className="sty-fill" style={{ background: lightOf(mood) }} aria-hidden>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {src && <img ref={ref} src={src} alt="" decoding="async" draggable={false} className="sty-pic" data-ready={ready || now ? "" : undefined} data-now={now ? "" : undefined} style={position ? { objectPosition: position } : undefined} />}
+      {src && <img ref={ref} src={src} alt="" decoding="async" draggable={false} className="sty-pic" onError={(e) => { e.currentTarget.hidden = true; }} data-ready={ready || now ? "" : undefined} data-now={now ? "" : undefined} style={position ? { objectPosition: position } : undefined} />}
     </div>
   );
 }
