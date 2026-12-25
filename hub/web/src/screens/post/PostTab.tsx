@@ -25,7 +25,7 @@ export default function PostTab({ data }: VideoPart) {
           <li key={p.id} className={css.acc}><div className={css.head}><span className={css.name}>{a && <PlatformMark platform={a.platform} />}<b>{a?.name ?? "An account that was removed"}</b></span><span className="dim s">{when.at(p.at)}</span><Views of={p} onOpen={setNumbers} />{p.link && <ButtonLink small bare href={p.link} icon={ArrowUpRight} aria-label={`Open it on ${a?.name ?? "the platform"}`}>Open</ButtonLink>}</div></li>); })}</ul></section>
       )}
       {!posts.length && !also.length && !may.edit && <Empty>Nothing is set for this video yet.</Empty>}
-      {may.edit && <div className="row">{!writing && <Button icon={Plus} onClick={() => setFresh(true)}>{out ? "Post it again" : "Post it to more accounts"}</Button>}<Button text small className={writing ? css.link : undefined} onClick={() => setLog(true)}>Already posted it somewhere?</Button></div>}
+      {may.edit && <div className="row">{!writing && <Button icon={Plus} onClick={() => setFresh(true)}>{out ? "Post it again" : "Post it to more accounts"}</Button>}<Button text small className={writing ? css.link : css.also} onClick={() => setLog(true)}>Already posted it somewhere?</Button></div>}
       {log && <LogWindow video={data.video} onClose={() => setLog(false)} />}
       {numbers && <PostNumbers id={numbers} onClose={() => setNumbers(null)} />}
     </div>

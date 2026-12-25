@@ -5,7 +5,8 @@
 .side { position: sticky; top: 20px; display: grid; gap: 16px; }
 .sec { display: flex; align-items: center; gap: 12px; min-height: 44px; }
 .sec > :last-child { margin-left: auto; }
-.sec > span { flex: none; }
+.sec > span { min-width: 0; }
+.sec > button { flex: none; }
 .words1 { display: grid; gap: 13px; }
 .from { display: flex; gap: 10px 16px; align-items: center; justify-content: space-between; padding: 8px 8px 8px 14px; background: var(--soft); border-radius: var(--r2); }
 .from > span:first-child { flex: 1; }
@@ -96,8 +97,10 @@ dialog .editor { margin-left: 0; }
 
 /* a post that is on its way, or out */
 .phead { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: flex-start; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.phead h2:focus { outline: none; }
 .phead p { margin-top: 4px; }
 .phead b { font-weight: 600; }
+.post { scroll-margin-top: 80px; }
 .post > h2 { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
 .post .acc > .shown { margin: 0 0 8px 27px; -webkit-line-clamp: 2; color: var(--dim); }
 .post .acc > .shown > b { color: var(--ink); font-weight: 500; }
@@ -120,8 +123,10 @@ dialog .editor { margin-left: 0; }
 
 @media (max-width: 1040px) { .tab { display: flex; flex-direction: column; gap: 26px; align-items: stretch; } .side { order: -1; position: static; } }
 @media (max-width: 860px) {
-  .all { padding-top: 16px; padding-bottom: 76px; }
-  .do { position: fixed; inset: auto 0 var(--foot); z-index: 15; padding: 9px 16px; background: var(--bg); border-top: 1px solid var(--line); }
+  /* The button stays in reach above the menu, and messages stay above the button. */
+  :root:has(.do) { --foot: calc(131px + env(safe-area-inset-bottom)); }
+  .all { padding-top: 16px; }
+  .do { position: fixed; inset: auto 0 calc(60px + env(safe-area-inset-bottom)); z-index: 15; padding: 9px 16px; background: var(--bg); border-top: 1px solid var(--line); }
   .do:has(> :nth-child(2)) { grid-template-columns: 1fr auto; align-items: center; }
   .editor { margin-left: 0; grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .peek { margin-left: 0; }
@@ -132,5 +137,6 @@ dialog .editor { margin-left: 0; }
   .film { max-height: 42vh; }
   .cuts canvas { width: 104px; } .cuts canvas[data-tall] { width: 78px; }
   .phead .row { width: 100%; }
+  .also { margin-left: -11px; }
   .fullphone { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border: 0; border-radius: 0; }
 }

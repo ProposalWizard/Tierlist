@@ -8,7 +8,7 @@ import { refLine } from "../../../shared/page";
 import { bytes as sizeOf, clip } from "../../../shared/time";
 import type * as T from "../../../shared/types";
 import { readTags } from "../../../shared/words";
-import { BRIEF, called, dots, line, n, oops, part, parts, places, quote, tool, VIDEO, videoLine, type Desk, type Plan } from "./kit";
+import { BRIEF, called, dots, line, n, oops, part, parts, places, quote, tidy, tool, VIDEO, videoLine, type Desk, type Plan } from "./kit";
 import { partnerLine, whoIs } from "./look";
 import { pickAccounts, readDay, readLink, readTime, theVersion, theVideo } from "./pick";
 import { exampleFull, notesPart, wordsLines } from "./show";
@@ -96,7 +96,7 @@ function uploadWords(d: Desk, o: { what: string; v: T.VideoCard | null; rows: T.
 /* ---------------------------------------------------------------- notes */
 /** "0:07", "0:07.5", "7", "0:03-0:05" as seconds. */
 function moment(s: string): { atS: number; toS?: number } {
-  const one = (x: string): number => { const m = /^(?:(?:(\d+):)?(\d{1,3}):)?(\d{1,4}(?:\.\d+)?)s?$/.exec(x.trim()); if (!m) throw oops("bad", `${quote(s, 30)} is not a moment in a video. Use 0:07 or 0:03-0:05.`); return Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3]); }, [x, y] = s.split(/\s*(?:-|–|to)\s*/); return { atS: one(x!), ...(y ? { toS: one(y) } : {}) };
+  const one = (x: string): number => { const m = /^(?:(?:(\d+):)?(\d{1,3}):)?(\d{1,4}(?:\.\d+)?)s?$/.exec(x.trim()); if (!m) throw oops("bad", `${quote(s, 30)} is not a moment in a video. Use 0:07 or 0:03-0:05.`); return Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3]); }, [x, y, more] = tidy(s).split(/ ?(?:-|–|to) ?/); if (more !== undefined) one(s); return { atS: one(x!), ...(y ? { toS: one(y) } : {}) };
 }
 export const notes = tool({
   name: "notes", title: "Notes on a video", uses: ["note.add", "note.done"],
