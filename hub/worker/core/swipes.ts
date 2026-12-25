@@ -2,6 +2,7 @@
 import { cleanLink, idFromLink, linkIn, linkKey, nameFor, siteOf } from "../../shared/link";
 import { KINDS } from "../../shared/lists";
 import type * as T from "../../shared/types";
+import { tidyTags } from "../../shared/words";
 import { action, has, needle, newId, oops, query, z, zId, zMaybe, type Ctx } from "./kit";
 import { useChoice } from "./videos";
 import { each, urlOf } from "./views";
@@ -9,7 +10,6 @@ import { each, urlOf } from "./views";
 /** One example. A joined one leads to the example it became, so an old link or a card on a whiteboard still works. */
 const swipe = (c: Ctx, id: string): T.Swipe => { let s = c.t.swipes.get(id); for (let i = 0; s?.joinedTo && i < 6; i++) s = c.t.swipes.get(s.joinedTo); if (!s) throw oops("gone", "That example is gone."); return s; };
 const zTags = z.array(z.string().trim().min(1).max(40)).max(20);
-const tidyTags = (t: string[]) => [...new Set(t.map((x) => x.toLowerCase().replace(/^#/, "").trim()).filter(Boolean))].sort();
 /** A link out of whatever was sent, in its one clean spelling. */
 const readLink = (text: string) => { const l = linkIn(text); if (!l) throw oops("bad", "That is not a web link. It should start with https://"); try { return cleanLink(l); } catch { throw oops("bad", "That link can't be read."); } };
 

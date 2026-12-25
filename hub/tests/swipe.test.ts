@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { cleanLink, embedOf, idFromLink, isShortLink, linkIn, linkKey, makerFromLink, nameFor, openWeb, siteOf } from "../shared/link";
 import { asTitle, CALLS, FULL, lookAtSome, lookUp, metaOf, pageSays, pictureFrom, pictureType, plain, Refused, type Door } from "../worker/engine/lookup";
+import { beatOf, choicesIn, fits, followersOf, pointsOf, type Wanted } from "../web/src/screens/swipe/find";
 import { claude, harry, helper, mikey, viewer, world } from "./world";
 
 /* ---- the same pretend websites the dev site uses; anything else is out of bounds ---- */
@@ -152,5 +153,21 @@ describe("partners", () => {
     expect(() => w.as(mikey, "partner.save", { name: "tifofootball" })).toThrow(/already on the list/); expect(() => w.as(mikey, "partner.save", { name: "Tifo", link: "https://youtube.com/@TifoFootball" })).toThrow(/already on the list|TifoFootball/);
     const b = w.as(mikey, "partner.save", { name: "Pod", platform: "Podcast", followers: 42_000, who: "Mikey" }); expect(b).toMatchObject({ platform: "Podcast", who: "u_mikey" }); expect(w.as(mikey, "partner.save", { id: b.id, state: "asked", platform: "IG" })).toMatchObject({ state: "asked", platform: "instagram", name: "Pod", followers: 42_000 });
     expect(() => w.as(harry, "partner.save", {})).toThrow(/Give the partner a name/); expect(() => w.as(viewer, "partner.save", { name: "No" })).toThrow();
+  });
+});
+
+describe("the swipe file's own page", () => {
+  const all: Wanted = { q: "", platform: "", tag: "", kind: "", hook: "", read: "" };
+  it("finds words in what Claude saw, a tag however it is written, and a pasted link", () => {
+    const w = world(), a = w.as(harry, "swipe.save", { url: "https://youtu.be/dQw4w9WgXcQ", title: "The slip", tags: ["fm27"], note: "Good ending" }); w.as(claude, "swipe.write", { id: a.id, read: { hook: "Black card held up", beats: ["0:07 The referee laughs"], why: "Odd", copy: "Use a prop" } }); const s = w.as(harry, "swipe.get", { id: a.id });
+    for (const f of [{}, { q: "REFEREE slip" }, { q: "prop ending" }, { tag: "FM27" }, { platform: "youtube" }, { read: "yes" }, { q: "https://www.youtube.com/shorts/dQw4w9WgXcQ?si=1" }, { q: "youtu.be/dQw4w9WgXcQ" }]) expect(fits(s, { ...all, ...f }), JSON.stringify(f)).toBe(true);
+    for (const f of [{ q: "referee penalty" }, { tag: "fm2" }, { platform: "tiktok" }, { read: "no" }, { kind: "long" }, { q: "https://youtu.be/anotherOne1" }]) expect(fits(s, { ...all, ...f }), JSON.stringify(f)).toBe(false);
+    expect(choicesIn([s, { ...s, tags: ["FM27", "ai v ai", "Évolution"] }], (x) => x.tags ?? [])).toEqual(["ai v ai", "Évolution", "fm27"]);
+  });
+  it("reads times, points and followers the way people write them", () => {
+    expect(beatOf("0:08-1:01 Prompt, model picker")).toEqual({ from: 8, time: "0:08–1:01", words: "Prompt, model picker" }); expect(beatOf("6:49 Black card")).toEqual({ from: 409, time: "6:49", words: "Black card" }); expect(beatOf("1:02:03 - Late on")).toEqual({ from: 3723, time: "1:02:03", words: "Late on" });
+    expect(beatOf("Ends on a question")).toEqual({ from: null, time: "", words: "Ends on a question" }); expect(beatOf("0:15")).toEqual({ from: null, time: "", words: "0:15" }); expect(beatOf("4:3 crop")).toEqual({ from: null, time: "", words: "4:3 crop" });
+    expect(pointsOf("• One\n- Two\nThree")).toEqual([{ point: true, words: "One" }, { point: true, words: "Two" }, { point: false, words: "Three" }]);
+    for (const [t, n] of [["42K", 42_000], ["1.2m", 1_200_000], ["42,000", 42_000], [" 950 ", 950], ["3 million followers", 3_000_000], ["lots", null], ["", null], ["-5", null]] as const) expect(followersOf(t), t).toBe(n);
   });
 });
