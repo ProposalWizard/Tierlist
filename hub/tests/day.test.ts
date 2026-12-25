@@ -118,7 +118,7 @@ describe("what somebody says they are working on", () => {
   });
   it("ends when whoever stops says so, without a message to everybody", async () => {
     const line = () => v().working?.text ?? null; await tell(); const n = f.r.as(f.H, "events.list", {}).length; for (const none of ["none", ""]) { d.clock.now += 5 * 60_000; f.r.answers.forget(); expect(await say(plain, "save_video", { video: f.videos[7]!, working: none })).toContain('\nNobody is on it any more. It said: "the script, going up tonight" (Mikey\'s Claude, 5 min ago).\n'); expect(line()).toBeNull(); expect(await say(plain, "today")).not.toContain("going up tonight"); expect(await say(me, "save_video", { video: f.videos[7]!, working: none })).toContain("\nNobody had said they are working on it.\n"); await tell(); }
-    expect(f.r.as(f.H, "events.list", {}).length).toBe(n + 4); expect(v().stage).toBe("making"); expect(f.r.db.all("SELECT count(*) n FROM events WHERE kind='working' AND data IS NULL")).toEqual([{ n: 2 }]);
+    expect(f.r.as(f.H, "events.list", {}).length).toBe(n + 4); expect(v().stage).toBe("making"); expect(f.r.db.all("SELECT count(*) n FROM events WHERE kind='working' AND data IS NULL")).toEqual([{ n: 2 }]); const past = await say(plain, "open", { what: f.videos[7]!, parts: ["history"] }); expect(past).toMatch(/ · Mikey \(through Plain Claude\) · Nobody is on it any more$/m); expect(past).not.toContain("not any more");
   });
 });
 
