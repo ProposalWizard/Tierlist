@@ -32,7 +32,7 @@ function Page() {
   const args = useMemo(() => JSON.parse(key) as ReturnType<typeof asked>, [key]), first = useQ("library.list", args, { on: !!all.data && !whole, keep: true }), [starts, setStarts] = useState<{ key: string; from: string[] }>({ key, from: back?.pages ?? [] }), from = starts.key === key && !whole ? starts.from : []; pages.current = from;
   const later = useQueries({ queries: from.map((before) => ({ queryKey: [space.id, "library.list", { ...args, before }], queryFn: () => read(space.id, "library.list", { ...args, before }) })) });
   // Sent in by a chat, or the page was closed right after the upload: then nobody has made its picture yet.
-  useMissing(space.id, useMemo(() => all.data?.filter((r) => r.video.isLatest && r.video.kind !== "static") ?? [], [all.data]), { on: may.edit, most: true });
+  useMissing(space.id, useMemo(() => all.data?.filter((r) => r.video.isLatest) ?? [], [all.data]), { on: may.edit, most: true });
   const rows = whole ? all.data!.filter((r) => fitsFile(r, want, when.dayOf)) : [...new Map([first.data ?? [], ...later.map((q) => q.data ?? [])].flat().map((r) => [r.id, r])).values()];
   const tail = later.length ? later[later.length - 1]!.data : first.data, more = !whole && !!tail && tail.length >= PAGE, further = useCallback(() => { if (tail) setStarts({ key, from: [...pages.current, tail[tail.length - 1 - OVER]!.id] }); }, [tail, key]);
 

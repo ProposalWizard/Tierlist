@@ -53,7 +53,7 @@ function Screening({ data, onUpload }: { data: VideoPart["data"]; onUpload: () =
   const seen = useRef(newest.id); useEffect(() => { if (seen.current === newest.id) return; seen.current = newest.id; if (newest.by === me.person.id && newest.via === "site") open(newest.id); }, [newest.id, newest.by, newest.via, me.person.id, open]);
   // Length, size and pictures are filled in by the first browser that opens the file, if the one that sent it couldn't.
   useEffect(() => { if (still) return; return deck.listen(() => { const v = document.querySelector<HTMLVideoElement>(`.${css.room} video`); if (!v || deck.state.broken || !deck.state.ready || !deck.state.seconds || version.seconds || !v.videoWidth) return; void change(space.id, "version.facts", { id: version.id, seconds: Math.round(deck.state.seconds * 100) / 100, width: v.videoWidth, height: v.videoHeight }, { failed: () => {} }); version.seconds = deck.state.seconds; }); }, [deck, still, space.id, version]);
-  useMissing(space.id, [version], { on: !still && space.may.edit && s.ready });
+  useMissing(space.id, [version], { on: space.may.edit && (still || s.ready) });
 
   /* ---------------------------------------- notes */
   const q = useQ("notes.list", { videoId: video.id }), notes = q.data, [pickedId, setPicked] = useState<string | null>(null), picked = notes?.find((n) => n.id === pickedId) ?? null;

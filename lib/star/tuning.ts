@@ -453,8 +453,13 @@ export const TUNABLES: TunableDef[] = [
   },
   {
     key: "rating.honourCap", category: "Rating", label: "Honours — max reputation points",
-    description: "The most trophies/achievements/records/career stats can add to your star rating (out of the ÷20 total).",
-    default: 18, min: 0, max: 100, step: 1,
+    description: "What trophies/achievements/records/career stats climb towards but never quite reach (out of the ÷20 total).",
+    default: 14, min: 0, max: 100, step: 1,
+  },
+  {
+    key: "rating.honourHalf", category: "Rating", label: "Honours — points that are worth half of that",
+    description: "A career with this many honour points gets half the maximum above. Higher = honours lift you more slowly.",
+    default: 28, min: 1, max: 200, step: 1,
   },
   {
     key: "rating.trophyFameScale", category: "Rating", label: "Honours — trophy fame scale",

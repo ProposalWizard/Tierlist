@@ -5,12 +5,12 @@ import { Link } from "wouter";
 import { embedOf } from "../../../../shared/link";
 import { clip } from "../../../../shared/time";
 import type { SwipeView } from "../../../../shared/types";
-import { Button, ChoicePick, cx, Dialog, Field, ForClaude, IconButton, Input, KindPick, Menu, Notice, PlatformMark, TextBox, toast, Wait } from "../../kit";
+import { Button, ChoicePick, cx, Dialog, Field, ForClaude, IconButton, Input, KindPick, Menu, Notice, TextBox, toast, Wait } from "../../kit";
 import { useAct, useQ, type ArgsOf } from "../../lib/hub";
 import { usePeople, useSpace, useWhen } from "../../lib/me";
-import { short } from "../../lib/words";
+import { cutText, short } from "../../lib/words";
 import { NewVideo } from "../plan/NewVideo";
-import { choose, framesOf, Picture, sendFile, Tags, useDraft } from "./bits";
+import { choose, framesOf, From, Picture, sendFile, Tags, useDraft } from "./bits";
 import { beatOf, choicesIn, pointsOf } from "./find";
 import css from "./swipe.module.css";
 
@@ -22,7 +22,7 @@ export function OneExample({ id, first, onClose, onMoved }: { id: string; first?
   if (!s) return <Dialog title="Example" wide onClose={onClose}>{q.error ? <Notice tone="bad">{q.error.message}</Notice> : <Wait lines={6} />}</Dialog>;
   const flat = !isTall(s), play = (at: number) => setFrom(at);
   return (
-    <Dialog title={s.title} wide onClose={onClose} foot={<><More s={s} onClose={onClose} /><AskClaude s={s} />{space.may.edit && <Button go icon={WandSparkles} onClick={() => setOurs(true)}>Make ours</Button>}</>}>
+    <Dialog title={cutText(s.title, 120)} wide onClose={onClose} foot={<><More s={s} onClose={onClose} /><AskClaude s={s} />{space.may.edit && <Button go icon={WandSparkles} onClick={() => setOurs(true)}>Make ours</Button>}</>}>
       <div className={cx(css.one, flat && css.flat, !s.read && css.bare)}>
         <div className={css.play}><Player s={s} from={from} onPlay={play} /><About s={s} /></div>
         <Saw s={s} onBeat={canJump(s) ? play : undefined} />
@@ -61,7 +61,7 @@ function About({ s }: { s: SwipeView }) {
   const maker = web(s.authorUrl), when = useWhen(), people = usePeople();
   return (
     <div className="stack" style={{ gap: 4 }}>
-      <p className={css.by}><PlatformMark platform={s.platform} named />{s.author && (maker ? <a href={maker} target="_blank" rel="noreferrer">{s.author}</a> : <span>{s.author}</span>)}{s.views != null && <span>{short(s.views)} views</span>}{s.seconds ? <span className="nums">{clip(s.seconds)}</span> : null}</p>
+      <p className={css.by}><span className={css.from}><From of={s} size={18} /></span>{s.author && (maker ? <a href={maker} target="_blank" rel="noreferrer">{s.author}</a> : <span>{s.author}</span>)}{s.views != null && <span>{short(s.views)} views</span>}{s.seconds ? <span className="nums">{clip(s.seconds)}</span> : null}</p>
       {s.url && <p className={css.by}><a href={s.url} target="_blank" rel="noreferrer" className="row" style={{ color: "var(--ink)", gap: 6, minHeight: 32 }}>Open the original<ExternalLink size={15} aria-hidden /></a></p>}
       <p className={css.by}>Saved by {people.name(s.by)}, {when.day(when.dayOf(s.at)).replace(/^(Today|Yesterday)$/, (d) => d.toLowerCase())}</p>
       {s.stateNote && (s.read || canLook(s)) && <Notice tone="warn">{s.stateNote}</Notice>}
@@ -74,7 +74,7 @@ function Saw({ s, onBeat }: { s: SwipeView; onBeat?: (at: number) => void }) {
   const r = s.read, space = useSpace(), people = usePeople(), look = canLook(s);
   if (!r) return (
     <section className={css.saw} style={{ gap: 10 }}><h3 style={{ margin: 0 }}>What Claude saw</h3>
-      <p className="dim">{look ? "Not read yet. Press For Claude: it looks at the frames and writes it up." : `Not read yet. ${s.stateNote ?? "Claude often can't open a link like this, so add the video or a screenshot first."}`}</p>
+      <p className="dim">{look ? `Not read yet. Press For Claude: it looks at the ${isPicture(s) ? "picture" : "frames"} and writes it up.` : `Not read yet. ${s.stateNote ?? `${s.url ? "Claude often can't open a link like this, so add" : "Add"} the video or a screenshot first.`}`}</p>
       {!look && space.may.edit && <p><Button icon={Upload} onClick={() => void add(space.id, s.id)}>Add the video or a picture</Button></p>}
     </section>
   );
@@ -98,13 +98,13 @@ async function add(space: string, id: string) { const [f] = await choose(); if (
 function Ours({ s }: { s: SwipeView }) {
   const { may } = useSpace(), all = useQ("swipes.list", {}, { on: may.edit }).data ?? [];
   const save = useAct("swipe.update", { first: (see, a) => { const { id: _, url: _u, ...p } = a, up = <X extends SwipeView>(x: X): X => (x.id === s.id ? ({ ...x, ...p } as X) : x); see("swipes.list", (l) => l.map(up)); see("swipe.get", up); } });
-  const put = (p: Omit<ArgsOf<"swipe.update">, "id">) => save.run({ id: s.id, ...p }), note = useDraft(s.note ?? "", (v) => put({ note: v || null })), name = useDraft(s.title, (v) => (v ? put({ title: v }) : Promise.resolve(true)));
+  const put = (p: Omit<ArgsOf<"swipe.update">, "id">) => save.run({ id: s.id, ...p }), note = useDraft(`${s.id} note`, s.note ?? "", (v) => put({ note: v || null }), () => toast("Someone else wrote a note at the same time. Both are kept.")), name = useDraft(`${s.id} name`, s.title, (v) => (v ? put({ title: v }) : Promise.resolve(true)));
   const used = s.usedIn.length > 0 && <div className={css.used}><h3>Used in</h3>{s.usedIn.map((v) => <Link key={v.id} href={`/video/${v.id}`}><b>{v.code}</b><span className="cut">{v.title}</span></Link>)}</div>;
   if (!may.edit) return <div className={css.mine}>{s.note && <div><h3>Our note</h3><p>{s.note}</p></div>}{!!s.tags?.length && <p className="dim">{s.tags.join(", ")}</p>}{used}</div>;
   return (
     <div className={css.mine}>
       <Field label="Our note"><TextBox {...note} maxLength={2000} rows={2} placeholder="What do you like about it?" /></Field>
-      <Field label="Tags"><Tags value={s.tags ?? []} known={choicesIn(all, (x) => x.tags ?? [])} onValue={(tags) => void put({ tags })} /></Field>
+      <Tags value={s.tags ?? []} known={choicesIn(all, (x) => x.tags ?? [])} onValue={(tags) => void put({ tags })} />
       <div className={css.two}><Field label="Format"><KindPick value={s.kind} empty="Not set" onValue={(kind) => void put({ kind })} /></Field><Field label="Hook"><ChoicePick list="hook" value={s.hook} empty="Not set" onValue={(hook) => void put({ hook })} /></Field></div>
       <Field label="Name"><Input {...name} maxLength={300} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} /></Field>
       {used}

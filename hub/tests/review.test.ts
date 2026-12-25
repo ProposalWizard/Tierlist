@@ -120,9 +120,9 @@ describe("who makes the poster and the contact sheet", () => {
     expect(ask(mikey, { soon: true })).toMatchObject(ours); expect(ask()).toEqual({ wait: 60_000 }); w.clock.now += 60_000;
     put(w, r.id, "poster"); expect(ask()).toMatchObject({ poster: false, sheet: true }); put(w, r.id, "sheet"); expect(ask()).toBeNull(); w.clock.now += H; expect(ask()).toBeNull();
   });
-  it("is for people who may edit, on the website, and only for films", () => {
+  it("is for people who may edit, on the website; a static only needs the sheet", () => {
     const { w, v } = ready(), r = w.upload(claude, v.id); expect(() => w.as(viewer, "version.shoot", { id: r.id })).toThrow(/look and leave notes/); expect(() => w.as(claude, "version.shoot", { id: r.id })).toThrow(/on the website/);
-    const s = ready("static"), p = s.w.upload(harry, s.v.id, { type: "image/png", name: "t.png" }); expect(s.w.as(harry, "version.shoot", { id: p.id })).toBeNull(); expect(w.as(harry, "version.shoot", { id: "r_gone_long_ago" })).toBeNull();
+    const s = ready("static"), p = pictures(s.w, s.v.id, 3); expect(s.w.as(harry, "version.shoot", { id: p.id })).toMatchObject({ film: false, poster: false, sheet: true, facts: false, urls: { length: 3 } }); expect(w.as(harry, "version.shoot", { id: "r_gone_long_ago" })).toBeNull();
   });
 });
 

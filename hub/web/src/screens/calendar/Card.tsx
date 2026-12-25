@@ -2,7 +2,7 @@
 import { ArrowUpRight, CalendarClock, CalendarX, ChartNoAxesColumn, Ellipsis, Hand, Send, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "wouter";
-import { PLATFORMS } from "../../../../shared/lists";
+import { PLATFORMS, type Platform } from "../../../../shared/lists";
 import { Button, cx, IconButton, Menu, PlatformMark, Thumb, type MenuItem } from "../../kit";
 import { short } from "../../lib/words";
 import { andList, canMove } from "../post/say";
@@ -15,9 +15,9 @@ export interface Acts {
 }
 export const movable = (i: Item, a: Pick<Acts, "edit" | "now">) => a.edit && (i.is === "plan" || (i.is === "post" && canMove(i.post!, a.now)));
 
-/** Each platform once, in the usual order. All the names show on hover. */
+/** Each platform once, in the usual order; a Facebook page and a profile look the same, so they count as one. All the names show on hover. */
 export function Marks({ of }: { of: Mark[] }) {
-  if (!of.length) return null; const seen = PLATFORMS.filter((p) => of.some((m) => m.platform === p));
+  if (!of.length) return null; const has = (p: Platform) => of.some((m) => m.platform === p), seen = PLATFORMS.filter((p) => has(p) && !(p === "facebook_profile" && has("facebook_page")));
   return <span className={css.marks} title={of.map((m) => m.name).join(", ")}>{seen.map((p) => <PlatformMark key={p} platform={p} size={16} />)}</span>;
 }
 /** Where it is, in a word or two. Once it is out, its views. */
@@ -41,6 +41,6 @@ export function Card({ item: i, look, acts: a }: { item: Item; look: "card" | "l
   const own = { "data-item": i.key, "data-move": move || undefined, "data-is": i.is, "data-tone": i.said.tone || undefined }, hand = i.hand && a.edit ? <Button small danger icon={Hand} className={css.hand} onClick={() => a.onHand(i.hand!)}>Post by hand</Button> : null;
   if (look === "line") return <article className={css.line} {...own}>{open(<><span className="sr">{i.said.word}, </span>{i.clock && <span className="nums">{i.clock} </span>}{i.title}</>)}{more}</article>;
   const pic = <span className={css.pic} data-kind={i.kind}><Thumb src={i.poster} title={i.title} kind={i.kind} words={false} /></span>, time = <b className="nums">{i.clock ?? "Any time"}</b>, late = !hand && i.hands.length > 0 && <span className={css.byhand}>By hand on {andList(i.hands)}</span>;
-  if (look === "row") return <article className={css.row} {...own}><span className={css.rtime}>{time}</span>{pic}<div>{open(name)}<span className={css.under}><Word of={i} /><Marks of={i.accounts} /></span>{late}{hand}</div>{more}</article>;
-  return <article className={cx(css.card)} {...own}><div className={css.ctop}>{pic}<div>{time}<Word of={i} /></div></div>{open(name)}<Marks of={i.accounts} />{late}{hand}{more}</article>;
+  if (look === "row") return <article className={css.row} {...own}>{i.day && <span className={css.rtime}>{time}</span>}{pic}<div>{open(name)}<span className={css.under}><Word of={i} /><Marks of={i.accounts} /></span>{late}{hand}</div>{more}</article>;
+  return <article className={cx(css.card)} {...own}><div className={css.ctop}>{pic}<div data-long={i.kind === "long" || undefined}>{time}<Word of={i} /></div></div>{open(name)}<Marks of={i.accounts} />{late}{hand}{more}</article>;
 }

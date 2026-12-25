@@ -67,7 +67,7 @@ function mulberry32(a: number) {
 // ── Part 2: the real engine ─────────────────────────────────────────────────
 const H = 1 / 180;
 const KINDS: ScenarioKind[] = ["cutback", "byline_cross", "through_ball", "corner", "one_on_one", "tight_angle"];
-const SEEDS = 220;
+const SEEDS = 300; // 220 until the new drawings (cards M18 to M20): the pass to the drawn target ends in a goal less often
 const id = (n: string): Identity => ({ id: n, name: n, shortName: n, position: "ST" });
 
 function run(withLayoff: boolean) {

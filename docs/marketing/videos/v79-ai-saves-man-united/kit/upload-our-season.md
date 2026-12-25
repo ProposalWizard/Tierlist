@@ -17,7 +17,7 @@ Would you keep them up?
 
 [Chapters from the final cut: "Bottom at Christmas", "Two plans", "First games", "January", "The run-in", "Last day", "10,000 seasons". No ending.]
 
-It starts from the real table at Christmas 2026 and United's real run of games. The season is played in our own football game, so it's a bit of fun and not a prediction. Both AIs guessed the score of every match before it was played, and their words on screen are exactly what they wrote.
+It starts from the real table at Christmas 2026 and United's real run of games. The season is our own simulation, built on the score model from our football game, so it's a bit of fun and not a prediction. Both AIs guessed the score of every match before it was played, and their words on screen are exactly what they wrote.
 ChatGPT on [MODEL, HIGH]. Claude on [MODEL, HIGH]. Not made with or endorsed by Manchester United, the Premier League, OpenAI or Anthropic.
 Play our football game: https://knowitball.co.uk
 

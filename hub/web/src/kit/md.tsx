@@ -55,7 +55,7 @@ function plain(text: string, key: number): ReactNode[] {
 /** Draws blocks. `placed` draws an example, a video… its own way (as a card). Without it they are named links. */
 export function Blocks({ of, placed }: { of: readonly Block[]; placed?: (r: Ref) => ReactNode }) {
   const one = (b: Block, i: number): ReactNode => {
-    const all = () => (b.content ?? []).map(one), a = b.attrs ?? {}, change = a.change as "added" | "removed" | undefined;
+    const all = () => run(b.content ?? []), a = b.attrs ?? {}, change = a.change as "added" | "removed" | undefined;
     const block = (): ReactNode => {
       switch (b.type) {
         case "paragraph": return b.content ? <p key={i}>{words(b.content)}</p> : <p key={i} className={css.empty} />;
@@ -75,9 +75,12 @@ export function Blocks({ of, placed }: { of: readonly Block[]; placed?: (r: Ref)
         default: return null;
       }
     };
-    return change && !/^(listItem|taskItem|tableRow)$/.test(b.type) ? <div key={i} className={css[change]}><b className={css.sign}>{change === "added" ? "Added" : "Taken out"}</b>{block()}</div> : block();
+    return block();
   };
-  return <>{of.map(one)}</>;
+  /** Blocks under each other that all came, or all went, stand in one box. */
+  const changeOf = (b: Block) => (/^(listItem|taskItem|tableRow)$/.test(b.type) ? null : (b.attrs?.change as "added" | "removed" | undefined) ?? null);
+  const run = (list: readonly Block[]): ReactNode[] => { const out: ReactNode[] = []; for (let i = 0; i < list.length;) { const c = changeOf(list[i]!), k = i; if (!c) { out.push(one(list[i]!, i++)); continue; } while (i < list.length && changeOf(list[i]!) === c) i++; out.push(<div key={k} className={css[c]}><b className={css.sign}>{c === "added" ? "Added" : "Taken out"}</b>{list.slice(k, i).map(one)}</div>); } return out; };
+  return <>{run(of)}</>;
 }
 /** `page`: the size of a page you came to read, not of a note in a corner. */
 export const Md = memo(function Md({ children, page, placed }: { children: string; page?: boolean; placed?: (r: Ref) => ReactNode }) {

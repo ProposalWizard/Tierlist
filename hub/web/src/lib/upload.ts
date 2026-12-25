@@ -9,7 +9,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import type { FileUse, Version, VersionView } from "../../../shared/types";
 import { toast } from "../kit/toast";
 import { call, HubError } from "./api";
-import { factsOf, NotNow, shotsOf, type Facts, type Shots } from "./frames";
+import { factsOf, NotNow, shotsOf, stillsSheet, type Facts, type Shots } from "./frames";
 import { change, refresh } from "./hub";
 
 export interface Uploading {
@@ -122,7 +122,7 @@ export const pickFiles = (o: { accept?: string; many?: boolean } = {}) => new Pr
 
 /* ------------------------------------------------ the queue: two at a time, and versions of one video in the order you gave them */
 interface Item { blob: Piece; name: string; type: string; what: FileUse }
-interface Job { u: Uploading; space: string; items: Item[]; stop: AbortController; tidy: (() => void) | null; at: [number, number][]; ok: (r: Uploaded[]) => void; out: Uploaded[]; sent: number[]; /** Its poster and contact sheet, made on the way. */ shots?: Promise<Shots> }
+interface Job { u: Uploading; space: string; items: Item[]; stop: AbortController; tidy: (() => void) | null; at: [number, number][]; ok: (r: Uploaded[]) => void; out: Uploaded[]; sent: number[]; /** Its poster and contact sheet, made on the way. */ shots?: Promise<Made> }
 const jobs: Job[] = [], MOST = 2;
 const set = (j: Job, p: Partial<Uploading>, soon = false) => { Object.assign(j.u, p); list = list.map((x) => (x.id === j.u.id ? { ...j.u } : x)); if (soon) tellSoon(); else tellNow(); };
 const next = () => { for (const [i, j] of jobs.entries()) { if (jobs.filter((x) => /^(reading|sending|finishing)$/.test(x.u.state)).length >= MOST) return; if (j.u.state === "waiting" && !jobs.slice(0, i).some((x) => x.u.videoId && x.u.videoId === j.u.videoId && x.u.state !== "failed")) void go(j); } void stayAwake(); };
@@ -139,7 +139,7 @@ async function go(j: Job) {
   try {
     for (let i = j.out.length; i < items.length; i++) {
       const it = items[i]!, facts = await factsOf(it.blob, it.type); if (j.stop.signal.aborted) return; set(j, { state: "sending" });
-      if (it.type.startsWith("video/") && it.what.to === "version" && !j.shots) { j.shots = inTurn(() => { if (j.stop.signal.aborted) throw new Error("stopped"); return shotsOf(it.blob); }); j.shots.catch(() => {}); }
+      if (it.what.to === "version" && !j.shots) { j.shots = inTurn(() => { if (j.stop.signal.aborted) throw new Error("stopped"); return it.type.startsWith("video/") ? shotsOf(it.blob) : sheetOnly(items.map((x) => x.blob)); }); j.shots.catch(() => {}); }
       j.out.push(await send(space, it.blob, it.name, it.type, it.what, facts, { title: j.u.name, signal: j.stop.signal, onSent: (x) => { j.sent[i] = Math.min(x, it.blob.size); moved(j, j.sent.reduce((a, b) => a + b, 0)); }, onEnd: () => { if (i === items.length - 1) set(j, { state: "finishing" }); }, onTrouble: () => { j.at = []; set(j, { offline: true, speed: null, left: null }); }, onPlan: (t) => { j.tidy = t; } })); j.sent[i] = it.blob.size;
     }
     const last = j.out[j.out.length - 1]!, w = items[0]!.what, note = w.to === "version" ? w.note?.trim() : undefined; refresh(space, ["files", "videos"]);
@@ -177,14 +177,17 @@ export async function uploadFiles(space: string, files: Piece[], what: FileUse, 
 /** One film at a time: each needs the device's whole attention for a few seconds. */
 let line: Promise<unknown> = Promise.resolve();
 const inTurn = <V>(fn: () => Promise<V>): Promise<V> => { const p = line.then(fn); line = p.catch(() => {}); return p; };
+/** A static is its own poster. */
+type Made = Partial<Shots> & Pick<Shots, "sheet">;
+const sheetOnly = async (pics: (Blob | string)[]): Promise<Made> => ({ sheet: await stillsSheet(pics) });
 /** Tried in this visit, with or without luck. */
 const tried = new Set<string>(), quiet = { failed: () => {} };
 /** Sends the poster and contact sheet of a version. When it isn't up to us (they are there, or another device is making them): how long to leave it. */
-async function pictures(space: string, id: string, make: (url: string) => Promise<Shots>, soon = false): Promise<number> {
+async function pictures(space: string, id: string, make: (urls: string[], film: boolean) => Promise<Made>, soon = false): Promise<number> {
   const ours = await change(space, "version.shoot", { id, soon }, quiet); if (!ours) return 60_000; if (ours.wait !== undefined) return ours.wait; tried.add(id);
   try {
-    const s = await make(ours.url), put = async (to: "poster" | "sheet") => { if (ours[to] && !(await uploadFile(space, s[to], { to, versionId: id }, { name: `${to}.jpg`, quiet: true }))) throw new Error("it could not be sent"); };
-    await put("poster"); await put("sheet"); const { seconds, width, height } = s.facts; if (ours.facts && seconds && width && height) await change(space, "version.facts", { id, seconds, width, height }, quiet); return 0;
+    const s = await make(ours.urls, ours.film), put = async (to: "poster" | "sheet") => { if (ours[to] && s[to] && !(await uploadFile(space, s[to], { to, versionId: id }, { name: `${to}.jpg`, quiet: true }))) throw new Error("it could not be sent"); };
+    await put("poster"); await put("sheet"); const { seconds, width, height } = s.facts ?? {}; if (ours.facts && seconds && width && height) await change(space, "version.facts", { id, seconds, width, height }, quiet); return 0;
   } catch (e) { void change(space, "version.shoot", { id, failed: true }, quiet); if (e instanceof NotNow) { tried.delete(id); return 5 * 60_000; } console.info("No pictures for", id, String(e)); return 0; }
 }
 
@@ -206,7 +209,7 @@ async function fillIn() {
     for (await pause(2500); bare && (few > 0 || !bare.most); ) {
       const { space, ids, most } = bare, now = Date.now(), left = ids.filter((id) => !tried.has(id)), id = left.find((x) => (from.get(x) ?? 0) <= now); if (!left.length) return;
       if (!id) await doze(Math.min(...left.map((x) => from.get(x) ?? 0)) - now + 50); else if (!calm()) await doze(1500);
-      else { from.set(id, Date.now() + (await inTurn(() => pictures(space, id, (url) => shotsOf(url, polite()))))); if (most && tried.has(id)) few--; }
+      else { from.set(id, Date.now() + (await inTurn(() => pictures(space, id, (urls, film) => (film ? shotsOf(urls[0]!, polite()) : sheetOnly(urls)))))); if (most && tried.has(id)) few--; }
     }
   } finally { looking = false; }
 }
