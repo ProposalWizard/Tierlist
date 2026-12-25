@@ -17,7 +17,7 @@ import type { Engine } from "../engine";
 import { Lost, Plain, type Adapter, type Going, type Next, type Undone } from "../platform";
 import { isId, Meta, rest, says, Trouble, type Login } from "./graph";
 import { instagramNumbers } from "./meta-numbers";
-import { sinceTold, SURE, tell, type Told } from "./once";
+import { BEFORE, denied, notDenied, sinceTold, SURE, tell, type Told } from "./once";
 
 const SEC = 1000, MIN = 60 * SEC, HOUR = 60 * MIN, MB = 1024 ** 2;
 /** When the hub starts. */
@@ -123,7 +123,7 @@ function again(g: Going, x: Error): Next {
 
 /* ------------------------------------------------------------ putting it out */
 /** Nobody asked for it to go out, or Instagram refused every time. */
-const NEVER = { first: undefined, asked: undefined, asks: undefined, open: undefined, more: undefined } as const;
+const NEVER = { first: undefined, asked: undefined, asks: undefined, open: undefined, more: undefined, denies: undefined } as const;
 async function publish(g: Going, ig: Meta, s: S): Promise<Next> {
   const now = g.e.now; g.save({ ...s, asked: now, first: s.first ?? now, asks: (s.asks ?? 0) + 1, open: (s.open ?? 0) + 1 }, "sending"); s = g.step as S; let r: { id?: string; config_issue?: string };
   try { r = await ig.call("POST", `${ig.me}/media_publish`, { form: { creation_id: s.box }, seconds: 90 }); }
@@ -138,11 +138,14 @@ async function publish(g: Going, ig: Meta, s: S): Promise<Next> {
 }
 /** It was asked for, and nobody knows yet what came of it. */
 async function after(g: Going, ig: Meta, s: S): Promise<Next> {
-  if (s.media || !s.box) return out(g, ig, s); const { now } = g, asked = s.asked ?? now, from = s.first ?? asked, age = now - asked, sure = age >= SURE, reel = g.post.kind !== "static", box = await look(ig, s.box);
+  if (s.media || !s.box) return out(g, ig, s); const { now } = g, asked = s.asked ?? now, from = s.first ?? asked, age = now - asked, reel = g.post.kind !== "static", box = await look(ig, s.box);
+  // The hub never asked for this one, and only the look before this one said that it is out.
+  if (box.is !== "out" && !(g.step as S).asked) return { wait: now + 10 * SEC };
   const m = box.is === "out" || age >= 45 * SEC ? await find(ig, g.target.id, reel, g.text.text, from, box.is === "out") : null; if (m) { g.save({ ...s, media: m.id }); return out(g, ig, g.step as S, m); }
-  if (box.is === "out") return now - from < 30 * MIN ? { wait: now + (age < 2 * MIN ? 10 : 60) * SEC, state: "checking", note: age > 2 * MIN ? "It is out. Instagram hasn't said yet where." : undefined } : { done: { externalId: null, link: null, at: from, note: "Instagram didn't say where it is. Look at the account." } };
+  if (box.is === "out") return now - Math.max(from, g.at) < 30 * MIN ? { wait: now + (age < 2 * MIN ? 10 : 60) * SEC, state: "checking", note: age > 2 * MIN ? "It is out. Instagram hasn't said yet where." : undefined } : { done: { externalId: null, link: null, at: from, note: "Instagram didn't say where it is. Look at the account." } };
   const wait = (note?: string): Next => ({ wait: now + (age < 5 * MIN ? 15 : 60) * SEC, state: "checking", note: age > 2 * MIN ? (s.more ? "The hub makes sure that the first one isn't out. Then it sends it once more." : note) : undefined }), anew = (): Next => { g.save({ ...carried(s), n: (s.n ?? 0) + 1 }, "preparing"); return { wait: now }; };
-  if (box.is === "working") return wait("Instagram is still working on this. It goes out as soon as that is done.");
+  if (box.is === "working") { notDenied(g); return wait("Instagram is still working on this. It goes out as soon as that is done."); }
+  const no = denied(g, asked), sure = no >= SURE; s = g.step as S;
   // One of them got a yes or no answer at all, so it may be out, whatever Instagram says about the container. The hub never makes another one by itself then.
   const may = !!s.open, asks = s.asks ?? 0;
   if (box.is === "ready") {
@@ -156,20 +159,20 @@ async function after(g: Going, ig: Meta, s: S): Promise<Next> {
     if ((s.n ?? 0) < 2) return anew(); g.save({ ...s, ...NEVER }, "preparing"); throw new Plain("Instagram doesn't put this out, and doesn't say why. Look in the Instagram app before you try again.");
   }
   // This one can't go out any more, says Instagram, or it doesn't know it. The hub goes through the newest posts for a while all the same.
-  if (age < (may ? SURE : 90 * SEC)) return wait("Instagram says that something went wrong with this. The hub looks whether it is out all the same."); if (!may || s.more) return (s.n ?? 0) < 5 || s.more ? anew() : again(g, new Plain("Instagram can't put this out"));
+  if (no < (may ? SURE : 90 * SEC)) return wait("Instagram says that something went wrong with this. The hub looks whether it is out all the same."); if (!may || s.more) return (s.n ?? 0) < 5 || s.more ? anew() : again(g, new Plain("Instagram can't put this out"));
   return tell(g, box.is === "bad" ? "Instagram says that something went wrong while it was putting this out." : "Instagram doesn't know this post any more.");
 }
 /** It is out. Where? */
 async function out(g: Going, ig: Meta, s: S, m?: Media): Promise<Next> {
   if (!m?.permalink && isId(s.media)) try { m = await ig.call<Media>("GET", s.media, { q: { fields: "permalink,timestamp" } }); } catch { if (g.e.now - (s.asked ?? 0) < 3 * MIN) return { wait: g.e.now + 15 * SEC, state: "checking" }; }
-  const link = m?.permalink && /^https:\/\/(www\.)?instagram\.com\//.test(m.permalink) ? m.permalink : null, said = timeOf(m?.timestamp) ?? 0, from = s.first ?? s.asked ?? g.now; return { done: { externalId: s.media ?? null, link, at: said >= from - MIN && said <= g.e.now ? said : from, note: s.why } };
+  const link = m?.permalink && /^https:\/\/(www\.)?instagram\.com\//.test(m.permalink) ? m.permalink : null, said = timeOf(m?.timestamp) ?? 0, from = s.first ?? s.asked ?? g.now; return { done: { externalId: s.media ?? null, link, at: said >= from - MIN && said <= g.e.now ? said : from, note: s.made && s.made !== wanted(g, s).print ? BEFORE : s.why } };
 }
 
 /* ------------------------------------------------------------ taking back */
 /** A container that was never asked for needs nothing: nobody can see it, and Instagram throws it away. What is out stays out: the hub doesn't take things off Instagram, people do. */
 async function tidy(e: Engine, a: T.Account, login: Record<string, unknown>, step: Record<string, unknown>): Promise<Undone | void> {
   const s = step as S; if (!s.asked && !s.media) return; const ig = new Meta(e, a, login as unknown as Login);
-  if (!s.media) { const box = s.box ? await look(ig, s.box) : ({ is: "gone" } as Box); if (box.is !== "out") { if (box.is === "unknown" || e.now - (s.asked ?? 0) < SURE) throw new Plain("Instagram doesn't say whether it is out.", true); return; } }
+  if (!s.media) { const box = s.box ? await look(ig, s.box) : ({ is: "gone" } as Box); if (box.is !== "out") { if (box.is === "unknown" || e.now - Math.max(s.asked ?? 0, s.denies ?? 0) < SURE) throw new Plain("Instagram doesn't say whether it is out.", true); return; } }
   let m: Media | null = null; if (s.media) try { m = await ig.call<Media>("GET", s.media, { q: { fields: "permalink,timestamp" } }); } catch (x) { if (x instanceof Trouble && x.code === 100 && x.sub === 33) return; throw x; }
   return { live: { externalId: s.media ?? null, link: m?.permalink ?? null, at: timeOf(m?.timestamp) ?? s.first } };
 }
