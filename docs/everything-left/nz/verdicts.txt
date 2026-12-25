@@ -3,7 +3,7 @@ N2|C|No cap needed: 8 in 10 matches go straight from the feed to Home. Two fault
 N3|C|Built: it opens on the news. Your club first, then the three dearest deals. Every club is one tap away.
 N4|C|Built: the club now offers what a player as good as you is worth there. The cards are a small extra, and a wrong one never cuts your pay.
 N5|D|Measured: no sacking in 12 robot careers. Only bad clubs sack. Leave it.
-N6|C|Measured: 1 captain in 12 robot careers, because team-mates must reach 78. Pick: lower it to 70 and show the rule as a progress line.
+N6|C|Built: the line is lower (70, was 78), and your phone shows how close you are and what is next. A player who plays the Team game now and then is captain by season three or four.
 N7|P|Goes last in your 28 Nov switch-on order. Nothing to do until stories are on.
 N8|D|Measured: Star Man adds a little to each bar, capped at 6 a match. Fine as it is.
 O1|C|The Goals tab waits on Leo's switch. Decide it with W14.

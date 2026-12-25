@@ -20,6 +20,7 @@ import { divisionOf } from "../../lib/star/calendar";
 import { simulateOwnMatch } from "../../lib/star/simMatch";
 import { selectionFor } from "../../lib/star/selection";
 import { setPieceDuties } from "../../lib/star/setPieces";
+import { CAPTAIN_RULE } from "../../lib/star/recognition";
 import { projectedEnergy, trainingLeft, spendTrainingSession } from "../../lib/star/week";
 import { applyLevelResult, starsOf } from "../../lib/star/trainingLevels";
 import { computeStarRating, displayOverall } from "../../lib/star/rating";
@@ -143,7 +144,7 @@ export async function robot(p: Profile, seed: number, seasons = 20, nation = "En
   let c = makeInitialCareer(player, [...clubs], p.division);
   // The first contract as the trial writes it today.
   c = await squads({ ...c, contract: { ...c.contract, wage: FIRST_CONTRACT_WAGE, goalBonus: goalBonusFor(FIRST_CONTRACT_WAGE), assistBonus: assistBonusFor(FIRST_CONTRACT_WAGE), seasonsRemaining: 2 } });
-  const run: Run = { career: c, rows: [], firstCallUp: null, firstIntlStart: null, firstCaptain: null, captainFails: { team78: 0, boss70: 0, stars32: 0, apps15: 0 }, sessions: 0, maxed: {} };
+  const run: Run = { career: c, rows: [], firstCallUp: null, firstIntlStart: null, firstCaptain: null, captainFails: { team: 0, boss: 0, stars: 0, apps: 0 }, sessions: 0, maxed: {} };
   const used = { n: 0 };
   for (let s = 1; s <= seasons; s++) {
     let g = 0, played = 0, sponsorPaid = 0;
@@ -185,10 +186,10 @@ export async function robot(p: Profile, seed: number, seasons = 20, nation = "En
       if (c.captain) run.firstCaptain ??= s;
       else {
         const apps = c.clubAppearances ?? c.careerStats.appearances;
-        if (c.relationships.team < 78) run.captainFails.team78++;
-        if (c.relationships.boss < 70) run.captainFails.boss70++;
-        if (c.starRating < 3.2) run.captainFails.stars32++;
-        if (apps < 15) run.captainFails.apps15++;
+        if (c.relationships.team < CAPTAIN_RULE.team) run.captainFails.team++;
+        if (c.relationships.boss < CAPTAIN_RULE.boss) run.captainFails.boss++;
+        if (c.starRating < CAPTAIN_RULE.stars) run.captainFails.stars++;
+        if (apps < CAPTAIN_RULE.apps) run.captainFails.apps++;
       }
       const offer = checkForContractOffer(c);
       if (offer) c = renew(markContractOfferUsed(c, offer), true);
