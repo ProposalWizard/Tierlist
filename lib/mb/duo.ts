@@ -9,9 +9,9 @@
  */
 import type { Wire, WireState } from "../gaffers/net/room";
 import { LEVELS } from "./levels";
-import { LIVES, World, type Player, type Power } from "./sim";
+import { LIVES, POWERS, World, type Player, type Power } from "./sim";
 
-export const VERSION = 2;
+export const VERSION = 3;
 const BEAT = 100, HELLO = 1000, LOST = 9000, AWAY = 3500;
 interface State { x: number; y: number; a: number; b: number; f: number; h: number; p: Power; n: number; l: number; c: number; g: number }
 type Msg = { k: "hi"; f: string; to: string; v: number; name: string; open: number; q: number; on: number; l: number; c: number } | { k: "zero"; f: string; to: string } | { k: "go"; f: string; to: string; q: number; lv: number; all?: string[]; t?: number; n?: number; me?: State } | { k: "s"; f: string; to: string; q: number; t: number; s: State; i: number; m: string[]; g: number; z: number } | { k: "map"; f: string; to: string; q: number } | { k: "need"; f: string; to: string } | { k: "full"; f: string; to: string } | { k: "bye"; f: string; to: string };
@@ -72,7 +72,7 @@ export class Duo {
     if (num(m.g)) this.acked = Math.max(this.acked, Math.min(m.g, this.out.length)); if (Array.isArray(m.m) && num(m.i) && m.i <= this.got) { const keep = w.takeNews(); for (const a of m.m.slice(this.got - m.i)) { this.got++; if (typeof a === "string" && a.length < 40) w.mark(a, 1 - this.me); } w.takeNews(); w.news = keep; }
     const s = m.s; if (!s || !num(s.x) || !num(s.y) || !num(s.a) || !num(s.b) || !num(s.f)) return; const q = w.p[1 - this.me], out = !!(s.f & 16); this.hostT = { t: m.t, at: n };
     if (out && !q.out) w.fx.push({ e: "out", x: q.x, y: q.y + 0.5, id: q.id }); if (!out && q.out) { q.x = s.x; q.y = s.y; } if (!(s.f & 1) && q.ground && s.b > 5) w.fx.push({ e: "jump", x: q.x, y: q.y, id: q.id }); if (s.h < q.hearts && !out) w.fx.push({ e: "hurt", x: q.x, y: q.y + 0.6, id: q.id });
-    q.ground = !!(s.f & 1); q.face = s.f & 2 ? 1 : -1; q.glide = !!(s.f & 4); q.drift = !!(s.f & 8); q.out = out ? 1 : 0; q.slam = s.f & 32 ? -1 : 0; q.wall = s.f & 64 ? 1 : s.f & 128 ? -1 : 0; q.inv = s.f & 256 ? 1 : 0; const goneNow = !!(s.f & 512); if (goneNow && !q.gone) w.fx.push({ e: "gone", x: q.x, y: q.y, id: q.id }); q.gone = goneNow; q.duck = !!(s.f & 1024); q.carry = !!(s.f & 2048); q.up = !!(s.f & 4096); if (s.f & 8192) { if (q.twirl <= 0) q.twirl = 0.42; } else q.twirl = 0; q.dizzy = s.f & 16384 ? 0.2 : 0; if (num(s.l)) p.lives = q.lives = Math.max(0, Math.min(99, s.l)); if (num(s.c)) p.conts = q.conts = Math.max(0, Math.min(9999, s.c)); if (num(s.g)) q.got = s.g; q.vx = s.a; q.vy = s.b; q.hearts = num(s.h) ? s.h : 3; q.power = s.p === "kite" || s.p === "sling" ? s.p : "";
+    q.ground = !!(s.f & 1); q.face = s.f & 2 ? 1 : -1; q.glide = !!(s.f & 4); q.drift = !!(s.f & 8); q.out = out ? 1 : 0; q.slam = s.f & 32 ? -1 : 0; q.wall = s.f & 64 ? 1 : s.f & 128 ? -1 : 0; q.inv = s.f & 256 ? 1 : 0; const goneNow = !!(s.f & 512); if (goneNow && !q.gone) w.fx.push({ e: "gone", x: q.x, y: q.y, id: q.id }); q.gone = goneNow; q.duck = !!(s.f & 1024); q.carry = !!(s.f & 2048); q.up = !!(s.f & 4096); if (s.f & 8192) { if (q.twirl <= 0) q.twirl = 0.42; } else q.twirl = 0; q.dizzy = s.f & 16384 ? 0.2 : 0; if (num(s.l)) p.lives = q.lives = Math.max(0, Math.min(99, s.l)); if (num(s.c)) p.conts = q.conts = Math.max(0, Math.min(9999, s.c)); if (num(s.g)) q.got = s.g; q.vx = s.a; q.vy = s.b; q.hearts = num(s.h) ? s.h : 3; q.power = POWERS.includes(s.p) ? s.p : "";
     if (num(s.n)) { if (s.n > q.throws && q.throws >= 0) { w.leaf(s.x, s.y, q.face, false); q.cool = 0.32; w.fx.push({ e: "throw", x: s.x, y: s.y, id: q.id }); } q.throws = s.n; } q.cool = Math.max(0, q.cool - 0.1); this.tgt = { s, at: n };
   }
   /** A different friend came in while a level was on: keep our own player ours. */
