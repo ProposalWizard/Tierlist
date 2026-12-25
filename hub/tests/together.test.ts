@@ -2,6 +2,8 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Platform } from "../shared/lists";
 import type { Account } from "../shared/types";
+import { migrate } from "../worker/core/areas";
+import { MIGRATIONS } from "../worker/core/schema";
 import { afterRestore, beforeRestore, pack, unpack } from "../worker/core/copies";
 import { postMissed, settle, targetDone, targetFailed, targetsOf } from "../worker/core/posts";
 import { harry, world } from "./world";
@@ -47,6 +49,9 @@ describe("a profile brought back from its copy of last night", () => {
   it("what was going out when the copy was made is a message on the phones, not only a red line somewhere", () => {
     const r = ready(["instagram"]), { w, v, on, get, target } = r, p = w.as(harry, "post.send", { videoId: v.id, at: w.clock.now, accounts: on(["instagram"]) }); w.in((c) => { c.t.targets.patch(target(p.id, "instagram").id, { state: "sending" }); settle(c, p.id); });
     const copy = pack(w.db); w.clock.now += 9 * HOUR; w.events.length = 0; back(r, copy); expect(get(p.id)).toMatchObject({ state: "failed" }); expect(target(p.id, "instagram").error).toMatch(/Look on the account first/); expect(w.events.filter((e) => e === "post_failed")).toHaveLength(1);
+  });
+  it("from before the last change to the tables: the hub still starts afterwards", () => {
+    const { w } = ready(["instagram"]), copy = pack(w.db); MIGRATIONS.push("ALTER TABLE videos ADD COLUMN later TEXT"); try { migrate(w.db); unpack(w.db, copy); expect(() => migrate(w.db)).not.toThrow(); expect(w.as(harry, "videos.list", {})).toBeTruthy(); } finally { MIGRATIONS.pop(); }
   });
   it("comes back even when what is there now can't be read any more", () => { const r = ready(["instagram"]), { w } = r, copy = pack(w.db), warn = vi.spyOn(console, "warn").mockImplementation(() => undefined); w.db.run("INSERT INTO targets (id,postId,accountId,words,state,step,changedAt) VALUES ('t1','s1','a1','{','ready','{',1)"); expect(() => back(r, copy)).not.toThrow(); expect(warn).toHaveBeenCalled(); warn.mockRestore(); expect(w.db.all("SELECT id FROM targets")).toEqual([]); });
 });
