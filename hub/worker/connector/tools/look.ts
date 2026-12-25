@@ -3,18 +3,20 @@ import BOOKS from "../../../shared/rulebooks.json";
 import { isPublic } from "../../../shared/account";
 import { notYours } from "../../core/docs";
 import { Oops, z } from "../../core/kit";
+import type { Added } from "../../core/chats";
 import type { NotebookRow } from "../../core/videos";
 import { EVENTS, HOW_NAMES, KINDS, KIND_NAMES, PLATFORM, STAGES, STAGE_NAMES, stageIndex, type Kind, type Platform } from "../../../shared/lists";
 import { SITE_NAMES } from "../../../shared/link";
 import { bookId } from "../../../shared/post";
 import { ageSays, cap, earlier, NUMBER_NAMES, scoreSays } from "../../../shared/reading";
 import { biggestDrop, ENOUGH, pct, readLeft, timesWord } from "../../../shared/results";
-import { addDays, bytes, clip, dayOf, short, weekStart } from "../../../shared/time";
+import { addDays, bytes, clip, dayOf, daysBetween, short, weekStart } from "../../../shared/time";
 import type * as T from "../../../shared/types";
 import { countrySays, fromSays, shares, whoSays } from "../../../shared/viewers";
-import { block, called, dots, either, fit, kindWord, line, list, MOST, n, oops, otherDay, part, parts, PIECE, piece, place, places, planOf, quote, quoteLines, tool, VIDEO, videoLine, views, type Desk, type Said } from "./kit";
-import { pickAccounts, readDay, readLink, readSpan, theVideo } from "./pick";
-import { askYes, boardWords, docText, exampleFull, exampleLine, exampleRead, jobFull, jobLine, isOff, jobsInOrder, kindsSaid, live, notesPart, outLine, postFull, postLine, saysLine, scoresOf, versionLines, week, wordsLines } from "./show";
+import { block, called, dots, either, fit, kindWord, lacks, line, list, MOST, n, oops, otherDay, part, parts, PIECE, piece, place, places, planOf, quote, quoteLines, tool, VIDEO, videoLine, views, type Desk, type Said } from "./kit";
+import { nearest, pickAccounts, readDay, readDays, readLink, readSpan, theVideo } from "./pick";
+import { askYes, boardWords, docText, exampleFull, exampleLine, exampleRead, jobFull, jobLine, isOff, jobsInOrder, kindsSaid, live, notesPart, outLine, postFull, postGone, postLine, saysLine, scoresOf, toSay, versionLines, week, wordsLines } from "./show";
+import { ownWords } from "./words";
 
 const zKind = z.enum(KINDS).optional();
 
@@ -35,10 +37,10 @@ function wentOut(d: Desk, r: { posts: T.PostView[]; out: { videoId: string | nul
 
 export const today = tool({
   name: "today", title: "Today", uses: [], args: z.strictObject({}),
-  about: "Today: what went out, what needs a yes, what to post by hand, what failed, what is next, what to review, who is making what, jobs left for Claude. Start here for \"what are we posting today?\" or \"what should I do next?\".",
+  about: "What went out today, what needs a yes, what to post by hand, what failed, what is next, what to review, who makes what, jobs left. Start here for \"what are we posting today?\", \"what should I do next?\".",
   run: (d) => {
     const t = d.ask("today", {}), r = d.ask("calendar.range", { from: d.today, to: d.today }), w = week(d), review = new Set(t.toReview.map((v) => v.id)), asks = t.waitingForClaude ? jobsInOrder(d, d.ask("asks.list", { open: true, limit: 200 })) : [];
-    const soon = d.ask("videos.list", { from: addDays(d.today, -7), to: addDays(d.today, 4), limit: 100 }).filter((v) => stageIndex(v.stage) < stageIndex("scheduled") && v.postState !== "approved"), making = d.ask("videos.list", { stage: "making", limit: 60 }), now = d.ask("videos.doing", {}), mine = d.who.via === "bot" ? [] : d.ask("notes.for", { who: d.who.personId });
+    const soon = d.ask("videos.list", { from: addDays(d.today, -7), to: addDays(d.today, 4), limit: 100 }).filter((v) => stageIndex(v.stage) < stageIndex("scheduled") && v.postState !== "approved"), making = d.ask("videos.list", { stage: "making", limit: 60 }), now = d.ask("videos.doing", {}), open = d.ask("notes.for", { who: d.who.via === "bot" ? null : d.who.personId }), mine = open.mine;
     // One that is booked already and then got another version: the old one goes out, unless somebody looks at the new one.
     const older = (v: T.VideoCard) => { const p = [...t.needYes, ...t.next, ...t.byHand].find((x) => x.video.id === v.id && x.newer); return p ? `version ${p.version.n} is ${p.state === "draft" ? "in the post for" : "booked for"} ${p.at ? d.when(p.at) : "the moment of the yes"}` : v.out > 0 && "an older one is out"; };
     const works = [...new Map([...now, ...making, ...soon].map((v) => [v.id, v])).values()].filter((v) => !review.has(v.id)).sort((a, b) => Number(!!b.working) - Number(!!a.working) || (a.planDate ?? "9999").localeCompare(b.planDate ?? "9999") || b.changedAt - a.changedAt);
@@ -49,10 +51,12 @@ export const today = tool({
       part("OUT TODAY", wentOut(d, r, d.today), 10),
       part(!d.here ? `NEEDS A YES (${d.yes} says it on the site, a yes in this chat doesn't count)` : d.there ? `NEEDS A YES (${d.here} can say it here, ${d.there} on the site)` : `NEEDS A YES (${d.here} can say it here)`, t.needYes.map((p) => dots(postLine(d, p, { state: false }), saysLine(p), d.url(`video/${p.video.id}?tab=post`))), 8, "calendar shows them all"),
       part("POST BY HAND NOW (open the post for the file and the words)", t.byHand.map((p) => dots(p.id, called(p.video, 60), places(p.targets.filter((x) => x.state === "hand").map((x) => x.account)))), 8),
-      part(`DID NOT GO OUT${d.may("post.retry") ? " (try again: change_post with retry)" : ""}`, t.failed.map((p) => postLine(d, p)), 6),
+      part("GOING OUT NOW", t.sending.filter((p) => !t.failed.some((x) => x.id === p.id)).map((p) => postLine(d, p, { state: false })), 6),
+      part(`DID NOT GO OUT${d.may("post.retry") ? " (change_post with retry sends one again, on the yes it has)" : ""}`, t.failed.map((p) => postLine(d, p)), 6),
       part("COMING UP", t.next.map((p) => postLine(d, p, { state: false })), 8, "calendar"),
       part("TO REVIEW", t.toReview.map((v) => dots(called(v, 60), `version ${v.latest!.n} by ${d.name(v.latest!.by)}, ${d.ago(v.latest!.at)}`, older(v) || due(d, v), v.openNotes > 0 && n(v.openNotes, "open note"), doing(d, v), v.id)), 8, "find with stage review"),
       part(`OPEN NOTES ON WHAT ${line(d.who.name, 40).toUpperCase()} MAKES (${d.has("notes") ? "use notes" : "open the video, part notes"})`, mine.map((x) => dots(called(x, 60), n(x.n, "note"), `the newest ${quote(x.text, 100)} (${d.by(x)}, ${d.ago(x.last)})`)), 5),
+      open.all.videos > mine.length && `OPEN NOTES${mine.length ? " IN ALL" : ""}: ${open.all.notes} on ${n(open.all.videos, "video")}${d.has("notes") ? " (notes without a video lists them)" : ""}`,
       part("IN THE WORKS", works.map((v) => dots(called(v, 60), STAGE_NAMES[v.stage].toLowerCase(), v.who && d.name(v.who), due(d, v), doing(d, v), v.id)), 12, "find with stage making"),
       part("BEHIND THIS WEEK", w.behind, 8, "calendar"),
       part(`JOBS LEFT FOR CLAUDE${d.has("jobs") ? " (use jobs)" : ""}`, asks.map((q) => jobLine(d, q, 120)), 6, d.has("jobs") ? "jobs" : undefined),
@@ -65,65 +69,113 @@ export const today = tool({
 /* ---------------------------------------------------------------- calendar */
 export const calendar = tool({
   name: "calendar", title: "Calendar", uses: [],
-  about: "What goes out and when, day by day: booked posts, posts that need a yes, planned videos, what went out, empty days, each account against its weekly target. For \"what's on this week?\", \"where are the gaps?\".",
-  args: z.strictObject({ from: z.string().optional().describe("today (default), this week, last week, 2026-12-28"), days: z.number().int().min(1).max(62).optional().describe("Default 7") }),
+  about: "What goes out, day by day: posts, planned videos and what they still miss, empty days, each account against its weekly target. For \"what's on this week?\", \"where are the gaps?\".",
+  args: z.strictObject({ from: z.string().optional().describe("today (default), next week, last 7 days, 2026-12-28"), days: z.number().int().min(1).max(62).optional() }),
   run: (d, a) => {
-    const from = a.from ? firstDay(d, a.from) : d.today, many = a.days ?? 7, to = addDays(from, many - 1), r = d.ask("calendar.range", { from, to }), empty: string[] = [], out: string[] = [], moved = d.ask("videos.list", { from, to, limit: 500 }).filter((v) => otherDay(d, v));
+    const span = a.from ? readDays(d, a.from) : null, from = span?.from ?? (a.from ? firstDay(d, a.from) : d.today), many = a.days ?? (span ? daysBetween(span.from, span.to) + 1 : 7); if (many > 62) throw oops("bad", "62 days at most in one go."); const to = addDays(from, many - 1), r = d.ask("calendar.range", { from, to }), empty: string[] = [], out: string[] = [], moved = d.ask("videos.list", { from, to, limit: 500 }).filter((v) => otherDay(d, v));
     for (let i = 0; i < many; i++) {
       const day = addDays(from, i), on = (ms: number | null) => ms != null && dayOf(ms, d.space.tz) === day, gone = wentOut(d, r, day), posts = r.posts.filter((p) => on(p.at) && p.state !== "done"), plans = r.plans.filter((v) => v.planDate === day);
-      const lines = [...gone.map((x) => `out: ${x.replace(/ \((today|yesterday)\)/, "")}`), ...posts.map((p) => postLine(d, p)), ...plans.map((v) => `planned: ${dots(v.planTime, called(v, 60), STAGE_NAMES[v.stage].toLowerCase(), v.who && d.name(v.who), v.id)}`), ...moved.filter((v) => v.planDate === day).map((v) => `planned here, but ${otherDay(d, v)}: ${dots(called(v, 60), v.id)}`)];
-      if (lines.length) out.push(part(`${d.day(day)}${gone.length || posts.length ? "" : day < d.today ? ": nothing went out" : ": nothing booked"}`, lines, many > 14 ? 8 : 15)!); else empty.push(d.day(day));
+      const lines = [...gone.map((x) => `out: ${x.replace(/ \((today|yesterday)\)/, "")}`), ...posts.map((p) => postLine(d, p)), ...plans.map((v) => `planned: ${dots(v.planTime, called(v, 60), STAGE_NAMES[v.stage].toLowerCase(), v.who && d.name(v.who), lacks(v), v.id)}`), ...moved.filter((v) => v.planDate === day).map((v) => `planned here, but ${otherDay(d, v)}: ${dots(called(v, 60), v.id)}`)];
+      if (lines.length) out.push(part(`${d.day(day)}${gone.length || posts.length ? "" : day < d.today ? ": nothing went out" : ": nothing booked"}`, lines, many > 14 ? 8 : 15)!); else empty.push(day);
     }
     // The week that was asked about, not always this one. And with empty days ahead, what is nearly finished and could fill them, without what is planned in these days already.
     const w = week(d, from > d.today || to < d.today ? from : d.today), this_ = w.day === weekStart(d.today), ahead = to >= d.today && empty.length > 0, ready = ahead ? d.ask("videos.list", { stage: "review", limit: 60 }).filter((v) => v.postState == null && !v.out && v.latest && !r.plans.some((p) => p.id === v.id)).sort((x, y) => Number(!!y.approved) - Number(!!x.approved) || x.openNotes - y.openNotes) : [];
-    const text = parts(`${line(d.space.name, 40)}, ${d.day(from)} to ${d.day(to)}. London time.`, ...out, empty.length ? `Nothing on: ${empty.join(", ")}` : null, part("Made, with no post yet (could fill an empty day):", ready.map((v) => dots(called(v, 60), v.approved ? `v${v.approved.n} approved` : `v${v.latest!.n} needs a yes`, v.planDate && `planned ${d.day(v.planDate)}`, v.openNotes > 0 && n(v.openNotes, "open note"), v.who && d.name(v.who), v.id)), 6), part("Drafts with no time yet:", r.loose.map((p) => postLine(d, p)), 10), part(`${this_ ? "This week" : "That week"} (${d.day(w.day)} to ${d.day(w.to)}), out or booked against the target:`, w.lines, 16), `The calendar: ${d.url("calendar")}`);
+    const text = parts(`${line(d.space.name, 40)}, ${d.day(from)} to ${d.day(to)}. London time.`, ...out, empty.length ? `Nothing on: ${runs(d, empty)}` : null, part("Made, with no post yet (could fill an empty day):", ready.map((v) => dots(called(v, 60), v.approved ? `v${v.approved.n} approved` : `v${v.latest!.n} needs a yes`, v.planDate && `planned ${d.day(v.planDate)}`, v.openNotes > 0 && n(v.openNotes, "open note"), v.who && d.name(v.who), v.id)), 6), part("Drafts with no time yet:", r.loose.map((p) => postLine(d, p)), 10), (many <= 14 || (from <= d.today && to >= d.today)) && part(`${this_ ? "This week" : "That week"} (${d.day(w.day)} to ${d.day(w.to)}), out or booked against the target:`, w.lines, 16), `The calendar: ${d.url("calendar")}`);
     return text.length <= MOST ? text : `${text.slice(0, MOST).replace(/\n[^\n]*$/, "")}\n\nThe rest is left out. Ask for fewer days.`;
   },
 });
 
-/** "this week" and "last week" start on a Monday. A weekday that is today means today here. */
-function firstDay(d: Desk, s: string): string { const w = /^(this|last|next) week$/i.exec(s.trim())?.[1]?.toLowerCase(); return w ? addDays(weekStart(d.today), w === "last" ? -7 : w === "next" ? 7 : 0) : /^(mon|tue|wed|thu|fri|sat|sun)/i.exec(s.trim())?.[1]?.toLowerCase() === new Date(`${d.today}T12:00:00Z`).toUTCString().slice(0, 3).toLowerCase() ? d.today : readDay(d, s); }
+/** Days, with three or more in a row said as one stretch: "Wed 30 Dec, Fri 1 Jan to Sun 3 Jan". */
+const runs = (d: Desk, days: string[]): string => days.reduce<string[][]>((all, x) => { const l = all.at(-1); if (l && daysBetween(l.at(-1)!, x) === 1) l.push(x); else all.push([x]); return all; }, []).flatMap((l) => (l.length < 3 ? l.map((x) => d.day(x)) : [`${d.day(l[0]!)} to ${d.day(l.at(-1)!)}`])).join(", ");
+/** A weekday that is today means today here. */
+function firstDay(d: Desk, s: string): string { return /^(mon|tue|wed|thu|fri|sat|sun)/i.exec(s.trim())?.[1]?.toLowerCase() === new Date(`${d.today}T12:00:00Z`).toUTCString().slice(0, 3).toLowerCase() ? d.today : readDay(d, s); }
 
 /* ---------------------------------------------------------------- find */
-const WHAT = ["videos", "examples", "pages", "whiteboards", "files", "partners", "accounts", "everything", "put away"] as const;
+const WHAT = ["videos", "examples", "pages", "whiteboards", "files", "partners", "accounts", "everything", "put away"] as const; type What = (typeof WHAT)[number];
+/** Where the words are looked for. Said when nothing was found, so nobody tries the same thing four ways. */
+const LOOKED: Record<What, string> = {
+  videos: "their titles, numbers, notes, series, scripts and pages", examples: "their titles, authors, notes, tags, hooks and what was written up about them", pages: "their titles and text, and the titles of their videos", whiteboards: "their titles, what stands on them, and the titles of their videos", files: "the titles and numbers of their videos, and what changed in each version",
+  partners: "their names, ideas, platforms and states", accounts: "their names, handles, platforms and groups", everything: "videos (titles, numbers, notes, series, scripts), pages, whiteboards, examples, partners, accounts and posts that are out", "put away": "what was put away: videos, pages, whiteboards and examples",
+};
+const ME = /^(me|i|myself)$/i, ANYBODY = /^(any(one|body)|every(one|body)|all)$/i;
 /** One line of the notebook. */
 export const rowLine = (d: Desk, r: NotebookRow): string => dots(r.id, r.type === "script" ? "script" : quote(r.title, 60), r.video && `for ${r.video.code} ${quote(r.video.title, 50)}`, r.type === "board" ? n(r.things, "thing") : null, r.start && quote(r.start, 80), `${d.by(r)}, ${d.ago(r.at)}`);
 export const find = tool({
   name: "find", title: "Find", uses: [],
-  about: "Lists or searches our videos, the swipe file (saved examples) and everything else in the hub, one line each. For \"what's in review?\", \"what is Mikey making?\", \"find the Ronaldo video\".",
+  about: "Lists or searches our videos, saved examples (the swipe file) and everything else, one line each. For \"what's in review?\", \"what is Mikey making?\", \"what did Game-dev send, and was it used?\".",
   args: z.strictObject({
-    what: z.enum(WHAT).optional(), search: z.string().optional(),
-    stage: z.enum(STAGES).optional(), kind: zKind, who: z.string().optional().describe("A name, or \"me\""), from: z.number().int().min(0).optional().describe("To go on: the number the last answer gave"),
+    what: z.enum(WHAT).optional(), search: z.string().optional().describe("Words in a title, number, series, note, script or page"), stage: z.enum(STAGES).optional(), kind: zKind,
+    who: z.string().optional().describe("Who makes it: a name or \"me\""), by: z.string().optional().describe("Who added it, newest first: a name, a bot, \"me\", \"anyone\""),
+    limit: z.number().int().min(1).optional(), from: z.number().int().min(0).optional().describe("To go on"),
   }),
   run: (d, a) => {
-    const q = a.search?.trim() || undefined, what = a.what ?? (q && !a.stage && !a.who ? "everything" : "videos");
-    const show = (title: string, lines: string[], tail = ""): string => { const f = fit(lines, a.from ?? 0, 11_300 - tail.length); if (!lines.length) return q || a.stage || a.kind || a.who ? `${title}: nothing found.${q ? " Try fewer or other words." : ""}` : `There are no ${what} in ${line(d.space.name, 40)} yet.`; return `${title} (${lines.length})${tail}\n${f.shown.map((l) => `- ${l}`).join("\n")}${f.next != null ? `\n${lines.length - f.next} more: ask again with from ${f.next}, or narrow it down.` : ""}`; };
-    if (what === "videos") { const vs = d.ask("videos.list", { ...(a.kind ? { kind: a.kind } : {}), ...(a.stage ? { stage: a.stage } : {}), ...(a.who ? { who: whoIs(d, a.who) } : {}), ...(q ? { q } : {}) }); return show(["Videos", a.stage && `at ${STAGE_NAMES[a.stage]}`, a.kind && `(${KIND_NAMES[a.kind]})`, a.who && `by ${line(a.who, 40)}`].filter(Boolean).join(" "), vs.map((v) => videoLine(d, v)), `, last changed first. Link: ${d.url("video/ID")}`); }
+    const q = a.search?.trim() || undefined, isPerson = (s: string) => (ME.test(s) ? d.own : !!personOf(d, s));
+    // A bot makes no videos, it adds things: "who: me" from a bot, and "who: Game-dev" from anybody, mean what that bot added. Only a video has somebody who makes it, so for a page it means the same.
+    let who = a.who?.trim() || undefined, by = a.by?.trim() || undefined; if (who && !by && (!isPerson(who) || ["examples", "pages", "whiteboards", "files"].includes(a.what ?? ""))) { by = who; who = undefined; }
+    if (by) return added(d, { ...a, search: q, who, by });
+    const what = a.what ?? (q && !a.stage && !who ? "everything" : "videos"), whom = who ? personOf(d, who) : undefined;
+    const show = (title: string, lines: string[], tail = ""): string => (lines.length ? listed(title, lines, a, tail) : nothing(d, what, title, { q, whom, narrow: !!(a.stage || a.kind || whom) }));
+    if (what === "videos") { const vs = d.ask("videos.list", { ...(a.kind ? { kind: a.kind } : {}), ...(a.stage ? { stage: a.stage } : {}), ...(whom ? { who: whom } : {}), ...(q ? { q } : {}) }); return show(["Videos", a.stage && `at ${STAGE_NAMES[a.stage]}`, a.kind && `(${KIND_NAMES[a.kind]})`, whom && `that ${d.name(whom)} makes`].filter(Boolean).join(" "), vs.map((v) => videoLine(d, v)), `, last changed first. Link: ${d.url("video/ID")}`); }
     if (what === "examples") return show("Examples", d.ask("swipes.list", { ...(q ? { q } : {}), ...(a.kind ? { kind: a.kind } : {}) }).map(exampleLine));
     if (what === "pages" || what === "whiteboards") { const rows = d.ask("notebook.list", { inside: true, ...(q ? { q } : {}) }).rows.filter((r) => (r.type === "board") === (what === "whiteboards")); return show(what === "pages" ? "Pages and scripts" : "Whiteboards", rows.map((r) => rowLine(d, r))); }
     if (what === "put away") {
-      const vs = d.ask("videos.list", { archived: true, ...(a.kind ? { kind: a.kind } : {}), ...(q ? { q } : {}) }), rows = a.kind ? [] : d.ask("notebook.list", { archived: true, inside: true, ...(q ? { q } : {}) }).rows, ex = d.ask("swipes.list", { archived: true, ...(a.kind ? { kind: a.kind } : {}), ...(q ? { q } : {}) }), how = [vs.length > 0 && d.may("video.archive") && "save_video", rows.length > 0 && (d.may("doc.archive") || d.may("board.archive")) && "write", ex.length > 0 && d.may("swipe.archive") && "save_example"].filter((x): x is string => !!x);
-      return vs.length + rows.length + ex.length || q || a.kind ? show("Put away", [...vs.map((v) => videoLine(d, v)), ...rows.map((r) => rowLine(d, r)), ...ex.map(exampleLine)], how.length ? `. To bring one back: ${either(how)} with away false` : "") : `Nothing is put away in ${line(d.space.name, 40)}.`;
+      const vs = d.ask("videos.list", { archived: true, ...(a.kind ? { kind: a.kind } : {}), ...(whom ? { who: whom } : {}), ...(q ? { q } : {}) }), rows = a.kind || whom ? [] : d.ask("notebook.list", { archived: true, inside: true, ...(q ? { q } : {}) }).rows, ex = whom ? [] : d.ask("swipes.list", { archived: true, ...(a.kind ? { kind: a.kind } : {}), ...(q ? { q } : {}) }), how = [vs.length > 0 && d.may("video.archive") && "save_video", rows.length > 0 && (d.may("doc.archive") || d.may("board.archive")) && "write", ex.length > 0 && d.may("swipe.archive") && "save_example"].filter((x): x is string => !!x);
+      return vs.length + rows.length + ex.length || q || a.kind || whom ? show("Put away", [...vs.map((v) => videoLine(d, v)), ...rows.map((r) => rowLine(d, r)), ...ex.map(exampleLine)], how.length ? `. To bring one back: ${either(how)} with away false` : "") : `Nothing is put away in ${line(d.space.name, 40)}.`;
     }
-    if (what === "files") return show("Versions, newest first", d.ask("library.list", { ...(q ? { q } : {}), ...(a.kind ? { kind: a.kind } : {}), ...(a.who ? { by: whoIs(d, a.who) } : {}), limit: 200 }).map((r) => dots(`${called(r.video, 50)} version ${r.n}`, r.id, r.seconds != null && clip(r.seconds), `${d.by(r)}, ${d.when(r.at)}`, r.approved ? "approved" : r.video.isLatest ? "needs a yes" : null)));
-    if (what === "partners") { const l = q?.toLowerCase(); return show("Partners", d.ask("partners.list", {}).filter((p) => !l || [p.name, p.idea, p.platform, p.state].some((s) => s?.toLowerCase().includes(l))).map((p) => partnerLine(d, p))); }
+    if (what === "files") return show("Versions, newest first", d.ask("library.list", { ...(q ? { q } : {}), ...(a.kind ? { kind: a.kind } : {}), limit: 200 }).map((r) => dots(`${called(r.video, 50)} version ${r.n}`, r.id, r.seconds != null && clip(r.seconds), `${d.by(r)}, ${d.when(r.at)}`, r.approved ? "approved" : r.video.isLatest ? "needs a yes" : null)));
+    if (what === "partners") { const l = q?.toLowerCase(); return show("Partners", d.ask("partners.list", {}).filter((p) => (!whom || p.who === whom) && (!l || [p.name, p.idea, p.platform, p.state].some((s) => s?.toLowerCase().includes(l)))).map((p) => partnerLine(d, p))); }
     if (what === "accounts") return show("Accounts", d.accounts.filter((x) => !q || [x.name, x.handle, PLATFORM[x.platform].name, d.groups.find((g) => g.id === x.groupId)?.name].some((s) => s?.toLowerCase().includes(q.toLowerCase()))).map((x) => accountLine(d, x)));
     if (!q) throw oops("bad", "Say what to look for."); const r = d.ask("find", { q }), out = d.ask("out.find", { q }), all = d.ask("videos.list", { q, limit: 60 }), named = new Set(r.videos.map((v) => v.id)), acc = d.accounts.filter((x) => x.name.toLowerCase().includes(q.toLowerCase()));
-    const any = parts(part("Videos:", all.sort((x, y) => Number(named.has(y.id)) - Number(named.has(x.id))).map((v) => `${videoLine(d, v)}${named.has(v.id) ? "" : " · it is in the script or a page"}`), 12, "find with what videos"), part("Posts that are out, with no video in the hub (open one by its id):", out.map((p) => outLine(d, p, { title: true })), 6), part("Examples:", r.swipes.map((s) => dots(s.id, `${quote(s.title, 70)}${s.author ? ` by ${quote(s.author, 40)}` : ""}`))), part("Pages:", r.pages.map((p) => dots(p.id, p.kind === "script" ? `script of video ${p.videoId}` : quote(p.title, 60)))), part("Whiteboards:", r.boards.map((b) => dots(b.id, b.code ? `whiteboard of video ${b.code} ${quote(b.title, 50)}` : quote(b.title, 60), b.words && quote(b.words, 160)))), part("Partners:", r.partners.map((p) => dots(p.id, quote(p.name, 60), p.platform))), part("Accounts:", acc.map((x) => dots(x.id, place(x))))); return any || `Nothing found for ${quote(q, 60)}. Try fewer or other words.`;
+    return parts(part("Videos:", all.sort((x, y) => Number(named.has(y.id)) - Number(named.has(x.id))).map((v) => `${videoLine(d, v)}${named.has(v.id) ? "" : " · it is in the script or a page"}`), 12, "find with what videos"), part("Posts that are out, with no video in the hub (open one by its id):", out.map((p) => outLine(d, p, { title: true })), 6), part("Examples:", r.swipes.map((s) => dots(s.id, `${quote(s.title, 70)}${s.author ? ` by ${quote(s.author, 40)}` : ""}`))), part("Pages:", r.pages.map((p) => dots(p.id, p.kind === "script" ? `script of video ${p.videoId}` : quote(p.title, 60)))), part("Whiteboards:", r.boards.map((b) => dots(b.id, b.code ? `whiteboard of video ${b.code} ${quote(b.title, 50)}` : quote(b.title, 60), b.words && quote(b.words, 160)))), part("Partners:", r.partners.map((p) => dots(p.id, quote(p.name, 60), p.platform))), part("Accounts:", acc.map((x) => dots(x.id, place(x))))) || nothing(d, what, "", { q, narrow: false });
   },
 });
-export const whoIs = (d: Desk, s: string): string => (/^(me|i|myself)$/i.test(s.trim()) ? d.who.personId : s.trim());
-export const partnerLine = (d: Desk, p: T.Partner): string => dots(p.id, quote(p.name, 60), p.platform && (SITE_NAMES[p.platform] ?? line(p.platform, 20)), p.followers != null && `${short(p.followers)} followers`, p.state, p.who && `with ${d.name(p.who)}`, p.idea && quote(p.idea, 100), p.link && line(p.link, 120));
+/** A list that fits in one answer, or as many lines as somebody asked for, and how to go on. */
+function listed(title: string, lines: string[], a: { from?: number; limit?: number }, tail = ""): string {
+  const from = a.from ?? 0, upTo = a.limit ? lines.slice(0, from + a.limit) : lines, f = fit(upTo, from, 11_300 - tail.length), next = f.next ?? (upTo.length < lines.length ? upTo.length : null);
+  return `${title} (${lines.length})${tail}\n${f.shown.map((l) => `- ${l}`).join("\n")}${next != null ? `\n${lines.length - next} more: ask again with from ${next}, or narrow it down.` : ""}`;
+}
+/** "Nothing" is an answer that has to help: what was looked at, and what comes closest. */
+function nothing(d: Desk, what: What, title: string, o: { q?: string; whom?: string; narrow: boolean }): string {
+  const { q } = o, videos = what === "videos" || what === "everything", series = d.basics.choices.series; if (!q) return o.narrow ? `${title}: none.${o.whom && videos ? " who means who makes the video. For what somebody added, use by." : ""}` : `There are no ${what} in ${line(d.space.name, 40)} yet.`;
+  const all = videos ? d.ask("videos.list", {}) : [], close = nearest(q, all, (v) => `${v.title} ${v.series ?? ""}`), ex = what === "examples" || (what === "everything" && !close.length) ? nearest(q, d.ask("swipes.list", {}), (s) => `${s.title} ${s.author ?? ""}`) : [];
+  return [`Nothing found for ${quote(q, 60)}${o.narrow ? ` in: ${title}` : ""}. Looked for ${/\s/.test(q) ? "exactly these words, in this order," : "that"} in ${LOOKED[what]}${what === "put away" ? "" : ", not in what was put away"}.`, part("The nearest titles:", [...close.map((v) => videoLine(d, v)), ...ex.map(exampleLine)]) ?? "Try fewer or other words.", videos && series.length > 0 && `Our series: ${series.slice(0, 10).map((x) => quote(x, 60)).join(", ")}${series.length > 10 ? " and more" : ""}.`].filter(Boolean).join("\n");
+}
+/** What each kind of thing that can be added is called in `what`. */
+const KIND_OF: Record<Added["what"], What> = { video: "videos", version: "files", clip: "files", example: "examples", page: "pages", script: "pages", whiteboard: "whiteboards", partner: "partners" };
+/** "What did Game-dev send, and was anything made from it?" Everything somebody added, newest first, each with what came of it. */
+function added(d: Desk, a: { what?: What; search?: string; stage?: string; kind?: Kind; who?: string; by: string; from?: number; limit?: number }): string {
+  const mine = ME.test(a.by), all = ANYBODY.test(a.by), label = d.who.via === "bot" ? d.who.label : null; if (a.what === "accounts") throw oops("bad", "The hub doesn't keep who added an account. Leave by out.");
+  const r = d.ask("added.list", { ...(all ? {} : { by: mine ? [...(d.own ? [d.who.personId] : []), ...(label ? [label] : [])] : [a.by] }), limit: 500 }), cards = new Map(r.videos.map((v) => [v.id, v])), q = a.search?.toLowerCase(), maker = a.who ? personOf(d, a.who) : undefined;
+  const what = a.what === "everything" ? undefined : a.what, rows = r.rows.filter((x) => {
+    const of = x.videoIds.map((id) => cards.get(id)), v = x.what === "video" ? of[0] : undefined; if (what === "put away" ? !x.gone : what && KIND_OF[x.what] !== what) return false;
+    if ((a.stage || a.kind || maker) && !(v && (!a.stage || v.stage === a.stage) && (!a.kind || v.kind === a.kind) && (!maker || v.who === maker))) return false;
+    return !q || [x.title, ...of.flatMap((y) => [y?.title, y?.code]), ...(v ? [v.note, v.series] : [])].some((s) => s?.toLowerCase().includes(q));
+  });
+  const name = all ? null : mine && d.own ? d.name(d.who.personId) : list(r.names), title = all ? "Added" : `Added by ${line(name, 60)}`, came = (v: T.VideoCard) => `${called(v, 50)} (${dots(v.archivedAt ? "put away" : STAGE_NAMES[v.stage].toLowerCase(), v.out > 0 && v.views != null && views(v.views)).replace(" · ", ", ")})`;
+  if (!rows.length && !r.rows.length && r.bots.length) return `${line(name, 60)} has not added anything. Bots have a list of their own: ${r.bots.slice(0, 8).map((b) => line(b, 40)).join(", ")}.`; if (!rows.length) return r.rows.length ? `${title}: nothing that fits. Without the rest of the question there ${r.rows.length === 1 ? "is one thing" : `are ${r.rows.length} things`}.` : `${line(name, 60) || "Nobody"} has not added anything yet.`;
+  const bots = r.bots.length ? ` Bots have a list of their own: ${r.bots.slice(0, 8).map((b) => line(b, 40)).join(", ")}.` : ""; return listed(title, rows.map((x) => {
+    const of = x.videoIds.flatMap((id) => cards.get(id) ?? []), when = `${all ? `${d.by(x)}, ` : ""}${d.ago(x.at)}`, on = of[0]; if (x.what === "video" && on) return dots(videoLine(d, on), when);
+    if (x.what === "version") return dots(`version ${x.n} of ${on ? came(on) : "a video"}`, x.title && quote(x.title, 80), x.id === on?.approvedVersionId ? "approved" : x.id === on?.latestVersionId && on.stage !== "posted" && "needs a yes", x.id, when); if (x.what === "script") return dots(`script of ${on ? came(on) : "a video"}`, x.id, when); if (x.what === "clip") return dots(`clip ${quote(x.title, 60)} for ${on ? came(on) : "a video"}`, x.id, when);
+    return dots(`${x.what} ${quote(x.title, 70)}`, x.what === "example" ? (of.length ? `used for ${list(of.slice(0, 3).map(came))}${of.length > 3 ? ` and ${of.length - 3} more` : ""}` : "not used for a video yet") : on && `for ${came(on)}`, x.gone && "put away", x.id, when);
+  }), a, `, newest first.${r.rows.length >= 500 ? " Only the newest 500 were looked at." : ""}${bots}${rows.some((x) => x.what === "video") ? ` Link: ${d.url("video/ID")}` : ""}`);
+}
+/** The id of a person by their name, or "me" for the one this chat belongs to. */
+const personOf = (d: Desk, s: string): string | undefined => (ME.test(s) ? d.who.personId : d.basics.people.find((p) => p.id === s || p.name.toLowerCase() === s.toLowerCase())?.id);
+/** Somebody who makes a video or talks to a partner: always a person. A bot that says "me" is asked for a name, or its videos would land on whoever made its key. */
+export function whoIs(d: Desk, s: string): string {
+  if (!ME.test(s.trim())) return s.trim(); if (d.own) return d.who.personId; throw oops("bad", `A bot is nobody's "me". Say a name: ${either(d.basics.people.filter((p) => p.role !== "viewer" && !p.goneAt).map((p) => line(p.name, 40)))}.`);
+}
+export const partnerLine = (d: Desk, p: T.Partner): string => dots(p.id, quote(p.name, 60), p.platform && (SITE_NAMES[p.platform] ?? line(p.platform, 20)), p.followers != null && `${short(p.followers)} followers`, p.state, p.who && `with ${d.name(p.who)}`, p.idea && quote(p.idea, 100), p.contact && `reach them: ${quote(p.contact, 120)}`, p.link && line(p.link, 120));
 type Acc = Desk["accounts"][number];
-const accountLine = (d: Desk, x: Acc): string => dots(x.id, place(x), line(d.groups.find((g) => g.id === x.groupId)?.name, 40), HOW_NAMES[x.how].toLowerCase(), x.state !== "ok" && x.how !== "hand" && `${x.state === "lost" ? "needs connecting again" : "not connected yet"}${isPublic(x) ? ", views from YouTube's public list" : ""}`, x.followers != null && `${short(x.followers)} followers`, kindsSaid(x.target) && `wants ${kindsSaid(x.target)} a week, ${kindsSaid(x.thisWeek) ?? "nothing"} out this week`, x.lastPostAt && `last post ${d.ago(x.lastPostAt)}`);
+const accountLine = (d: Desk, x: Acc): string => dots(x.id, place(x), line(d.groups.find((g) => g.id === x.groupId)?.name, 40), `${HOW_NAMES[x.how].toLowerCase()}${x.state === "ok" || x.how === "hand" ? "" : ` once it is connected${x.state === "lost" ? " again" : ""}${isPublic(x) ? ", views from YouTube's public list" : ""}`}`, x.followers != null && `${short(x.followers)} followers`, kindsSaid(x.target) && `wants ${kindsSaid(x.target)} a week, ${kindsSaid(x.thisWeek) ?? "nothing"} out this week`, x.lastPostAt && `last post ${d.ago(x.lastPostAt)}`);
 
 /* ---------------------------------------------------------------- open */
-const PARTS = ["words", "script", "whiteboard", "notes", "versions", "posts", "examples", "comments", "history"] as const; type Part = (typeof PARTS)[number];
+const PARTS = ["words", "note", "script", "whiteboard", "notes", "versions", "posts", "examples", "comments", "history"] as const; type Part = (typeof PARTS)[number];
 const TABS: Record<string, Part[]> = { script: ["script"], board: ["whiteboard"], review: ["versions", "notes"], post: ["posts", "words"] };
 export const open = tool({
   name: "open", title: "Open", uses: [],
-  about: "Shows one thing: a video (a short summary; name the parts you need in full), post, page, whiteboard, example, partner, account, picture, a link into the hub, or a web link we may have saved. Also how to write for a platform: \"rules instagram short\", or several at once, \"rules tiktok, youtube short\".",
-  args: z.strictObject({ what: z.string().describe(`${VIDEO}; any id from an answer; "rules PLATFORM FORMAT"`), parts: z.array(z.enum(PARTS)).optional(), from: z.number().int().min(0).optional().describe("To go on in a long text") }),
+  about: "Shows one thing: a video (short; name the parts you need in full), post, page, whiteboard, example, partner, account, picture, or what a web link is to us. Also how to write for a platform: \"rules instagram short\", \"rules tiktok, youtube short\".",
+  args: z.strictObject({ what: z.string().describe(`${VIDEO}; or any id from an answer`), parts: z.array(z.enum(PARTS)).optional(), from: z.number().int().min(0).optional().describe("To go on") }),
   run: (d, a) => openAny(d, a.what.trim(), a.parts ?? [], a.from ?? 0),
 });
 function openAny(d: Desk, what: string, ps: Part[], from: number): Said {
@@ -135,13 +187,14 @@ function openAny(d: Desk, what: string, ps: Part[], from: number): Said {
 }
 function openLink(d: Desk, url: string, ps: Part[]): Said {
   const l = d.ask("link.find", { url }); if (l.post) return openId(d, l.post.id, ps, 0); if (l.swipeId) return openId(d, l.swipeId, ps, 0); if (l.account) return openId(d, l.account.id, ps, 0);
-  throw oops("gone", `That link is not in the hub yet: not a saved example, not one of our posts, not one of our accounts.${d.may("swipe.save") ? " To keep it, use save_example." : ""}${d.may("post.log") ? " If it is a post of ours, use mark_posted." : ""}`);
+  // Asking whether we have it already is a fair question, so "no" is an answer and not a mistake.
+  return `That link is not in the hub yet: not a saved example, not one of our posts, not one of our accounts.${d.may("swipe.save") ? " To keep it, use save_example." : ""}${d.may("post.log") ? " If it is a post of ours, use mark_posted." : ""}`;
 }
 function openId(d: Desk, id: string, ps: Part[], from: number): Said {
   switch (id[0]) {
-    case "s": case "t": { const p = d.ask("post.get", { id }); return parts(postFull(d, p), p.state === "draft" ? askYes(d, p) : `In the hub: ${d.url(`video/${p.video.id}?tab=post`)}`); }
+    case "s": case "t": { const p = d.ask("post.get", { id }); return p.state === "cancelled" ? postGone(d, p) : parts(postFull(d, p), p.state === "draft" ? askYes(d, p) : `In the hub: ${d.url(`video/${p.video.id}?tab=post`)}`); }
     case "p": return openOut(d, id);
-    case "d": { const x = d.ask("doc.get", { id }); if (!x) break; const v = x.videoId ? d.ask("video.find", { q: x.videoId }).video : null; return parts(ps.includes("history") && history(d, x.id), docText(d, x, x.kind === "script" ? `Script of ${v ? called(v) : "a video"}` : `Page ${quote(x.title, 120)}${v ? `, for ${called(v)}` : ""}, ${d.url(`page/${x.id}`)}`, from)); }
+    case "d": { const x = d.ask("doc.get", { id }); if (!x) break; const v = x.videoId ? d.ask("video.find", { q: x.videoId }).video : null; return parts(ps.includes("history") && history(d, x.id), docText(d, x, x.kind === "script" ? `Script of ${v ? called(v) : "a video"}` : `Page ${quote(x.title, 120)}${v ? `, for ${called(v)}` : ""}, ${d.url(`page/${x.id}`)}`, from, v)); }
     case "h": { const f = d.ask("id.find", { id }); if (!f?.in) break; const r = d.ask("doc.version", { id: f.in, revId: id }); return parts(`An older version of page ${f.in}: rev ${r.rev}, ${d.by(r)}, ${d.when(r.at)}.${d.may("doc.save") && !notYours(d.who, d.ask("doc.get", { id: f.in })!) ? " To bring it back, save this text again with write." : ""}`, r.body.slice(from, from + 16_000)); }
     case "b": return boardWords(d, d.ask("board.read", { boardId: id }));
     case "w": return exampleFull(d, d.ask("swipe.get", { id }));
@@ -183,13 +236,12 @@ const history = (d: Desk, docId: string): string => { const h = d.ask("doc.histo
 
 function openVideo(d: Desk, v: T.VideoCard, ps: Part[], from: number): string {
   const g = d.ask("video.get", { id: v.id }), script = g.docs.find((x) => x.kind === "script"), pages = g.docs.filter((x) => x.kind === "page"), exs = g.examples.length ? d.ask("swipe.many", { ids: g.examples.slice(0, 40) }) : [], posts = g.posts.filter((p) => p.state !== "cancelled" && p.state !== "done"), score = scoresOf(d, g.published), outs = (most: number) => part("Out:", g.published.map((p) => outLine(d, p, { score: score.get(p.id) })), most);
-  const head = [called(v, 200), dots(STAGE_NAMES[v.stage].toLowerCase(), v.who ? d.name(v.who) : "nobody has it yet", v.archivedAt && "put away", v.planDate && v.stage !== "posted" && `planned ${planOf(d, v)}${otherDay(d, v) ? `, but ${otherDay(d, v)}` : v.postState ? "" : " (not booked)"}`, v.hook && `${line(v.hook, 40)} hook`, v.series && `series ${line(v.series, 60)}`, v.audience && `for ${line(v.audience, 40)}`), v.working && `Working on it: ${doing(d, v)}`, v.note && `Note: ${quoteLines(v.note, 1000)}`, `${v.id}, ${d.url(`video/${v.id}`)}`].filter(Boolean).join("\n");
-  const own = () => { const w = d.ask("words.get", { videoId: v.id }); return Object.entries(w.accounts).flatMap(([id, o]) => { const x = d.accounts.find((y) => y.id === id); return x && o.words ? [{ x, words: o.words }] : []; }); };
+  const head = [called(v, 200), dots(STAGE_NAMES[v.stage].toLowerCase(), v.who ? d.name(v.who) : "nobody has it yet", v.archivedAt && "put away", v.planDate && v.stage !== "posted" && `planned ${planOf(d, v)}${otherDay(d, v) ? `, but ${otherDay(d, v)}` : v.postState ? "" : " (not booked)"}`, v.hook && `${line(v.hook, 40)} hook`, v.series && `series ${line(v.series, 60)}`, v.audience && `for ${line(v.audience, 40)}`), v.working && `Working on it: ${doing(d, v)}`, v.note && !ps.includes("note") && `Note: ${v.note.length > 340 ? `${quoteLines(v.note, 300)} (all ${n(v.note.length, "letter")}: part note)` : quoteLines(v.note, 340)}`, `${v.id}, ${d.url(`video/${v.id}`)}`].filter(Boolean).join("\n");
   if (!ps.length) {
-    const w = v.words ?? {}, doc = script ? d.ask("doc.get", { videoId: v.id }) : null, mine = own(), had = [w.title && "title", w.caption && `caption of ${n(w.caption.length, "letter")}`, w.hashtags?.length && n(w.hashtags.length, "hashtag"), w.firstComment && "first comment", w.link && "link", w.tags?.length && "search tags"].filter(Boolean) as string[];
+    const w = v.words ?? {}, doc = script ? d.ask("doc.get", { videoId: v.id }) : null, mine = ownWords(d, v.id), had = [w.title && "title", w.caption && `caption of ${n(w.caption.length, "letter")}`, w.hashtags?.length && n(w.hashtags.length, "hashtag"), w.firstComment && "first comment", w.link && "link", w.tags?.length && "search tags"].filter(Boolean) as string[];
     return parts(head, [
-      `Words for posting (part words): ${had.length ? list(had) : "none yet"}${mine.length ? `. Their own for ${list(mine.map((m) => place(m.x)))}` : ""}`,
-      `Script (part script): ${doc?.body.trim() ? `${doc.id}, ${n(doc.body.length, "letter")}, rev ${doc.rev}, last changed by ${d.by({ by: doc.changedBy, via: doc.changedVia, label: doc.changedLabel })} ${d.ago(doc.changedAt)}` : "none yet"}`,
+      `Words for posting (part words): ${had.length ? list(had) : "none yet"}${mine.length ? `. Their own for ${places(mine.flatMap((m) => m.as))}` : ""}`,
+      `Script (part script): ${doc?.body.trim() ? `${doc.id}, ${[n(doc.body.length, "letter"), toSay(doc, v)].filter(Boolean).join(", ")}, rev ${doc.rev}, last changed by ${d.by({ by: doc.changedBy, via: doc.changedVia, label: doc.changedLabel })} ${d.ago(doc.changedAt)}` : "none yet"}`,
       `Whiteboard (part whiteboard): ${g.boards[0] ? `${g.boards[0].id}, changed ${d.ago(g.boards[0].changedAt)}` : "none yet"}`, pages.length > 0 && `Pages: ${pages.map((p) => `${p.id} ${quote(p.title, 60)}`).join(", ")}`,
       `Open notes (part notes): ${v.openNotes}`,
     ].filter(Boolean).join("\n"), part("Versions (part versions):", versionLines(d, v, g.versions.slice(0, 1)).concat(g.versions.length > 1 ? [`and ${n(g.versions.length - 1, "older one")}${v.approved && v.approved.id !== g.versions[0]!.id ? `. Version ${v.approved.n} is the approved one` : ""}`] : [])) ?? "No version uploaded yet.",
@@ -197,13 +249,17 @@ function openVideo(d: Desk, v: T.VideoCard, ps: Part[], from: number): string {
   }
   const want = PARTS.filter((p): p is Exclude<Part, "script"> => ps.includes(p) && p !== "script"), made: [string, string][] = want.map((p) => [p, one(p)]);
   // The script goes last: its text is given as it is, so nothing of ours should come after it.
-  if (ps.includes("script")) { const x = d.ask("doc.get", { videoId: v.id }); made.push(["script", x ? docText(d, x, "The script", from) : `There is no script${v.stage === "posted" ? " in the hub." : ` yet.${d.may("doc.save") && d.can("script") ? " Write one with write." : ""}`}`]); }
+  if (ps.includes("script")) { const x = d.ask("doc.get", { videoId: v.id }); made.push(["script", x ? docText(d, x, "The script", from, v) : `There is no script${v.stage === "posted" ? " in the hub." : ` yet.${d.may("doc.save") && d.can("script") ? " Write one with write." : ""}`}`]); }
   const kept: string[] = [], left: string[] = []; let room = MOST - head.length; for (const [name, s] of made) { if (s.length + 2 > room && kept.length) { left.push(name); continue; } kept.push(s.length > room ? `${s.slice(0, room).replace(/\n[^\n]*$/, "")}\n(cut here, it is too long for one answer)` : s); room -= s.length + 2; }
   return parts(left.length > 0 && `Left out because it would be too long: ${list(left)}. Ask for ${left.length === 1 ? "it" : "them"} alone.`, head, ...kept);
 
   function one(p: Exclude<Part, "script">): string {
     switch (p) {
-      case "words": { const l = wordsLines(v.words), mine = own(); return parts(l.length ? `Words for posting, used everywhere unless an account has its own:\n${l.join("\n")}` : `No words for posting ${v.stage === "posted" ? "are kept here." : `yet.${d.may("words.save") ? " Write them with save_video." : ""}`}`, ...mine.map((m) => `Only on ${place(m.x)} (${m.x.id}):\n${wordsLines(m.words).join("\n")}`)); }
+      case "words": {
+        const l = wordsLines(v.words), mine = ownWords(d, v.id), there = [...posts.map((p) => p.id), ...g.published.map((p) => p.id)];
+        return parts(l.length ? `Words for posting, used everywhere unless an account has its own:\n${l.join("\n")}` : there.length ? `${mine.length ? "No words for everybody are" : "No words are"} kept with the video itself. What its post says: open ${there[0]}.` : `No words for posting ${v.stage === "posted" ? "are kept here." : `yet.${d.may("words.save") ? " Write them with save_video." : ""}`}`, ...mine.map((m) => `Only on ${places(m.as)}:\n${wordsLines(m.words).join("\n")}`));
+      }
+      case "note": return v.note?.trim() ? `The video's own note:\n${block(v.note)}` : "There is nothing in the video's own note.";
       case "whiteboard": return boardWords(d, d.ask("board.read", { videoId: v.id }));
       case "notes": return notesPart(d, v);
       case "versions": return part(`Versions (${g.versions.length}):`, versionLines(d, v, g.versions, true), 20) ?? "No version uploaded yet.";

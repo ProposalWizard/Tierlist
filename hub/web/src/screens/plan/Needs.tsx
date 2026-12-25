@@ -84,14 +84,15 @@ function Approve({ p, onYes, onClose }: { p: PostView; onYes: () => void; onClos
 /* ------------------------------------------------ what waits for a Claude */
 const JOBS: Record<Ask["kind"], string> = { script: "Write the script", words: "Write the words for each account", cover: "Make the cover", swipe: "Write up this example", notes: "Work through the notes", read: "Read the results", other: "Something else" };
 function Jobs({ onClose }: { onClose: () => void }) {
-  const space = useSpace(), when = useWhen(), { name } = usePeople(), q = useQ("asks.list", { open: true }), drop = useAct("ask.drop", { says: "Taken off the list." }), [, go] = useLocation();
+  const space = useSpace(), when = useWhen(), { name } = usePeople(), q = useQ("asks.list", { open: true }), drop = useAct("ask.drop"), back = useAct("ask.open"), [, go] = useLocation();
+  const off = async (id: string) => { if (await drop.run({ id })) toast("Taken off the list.", { label: "Undo", go: () => void back.run({ id }) }); };
   const text = (a: ResultOf<"asks.list">[number]) => jobText(space, { kind: a.kind, job: a.text || `${JOBS[a.kind]}.`, video: a.video, swipe: a.swipe });
   return (
     <Dialog title="Jobs for Claude" onClose={onClose} foot={<><Button onClick={onClose}>Close</Button>{!!q.data?.length && <Button go icon={Copy} onClick={() => void copy(`In our content hub (${location.origin}), profile ${space.name}, these jobs wait for Claude. Take them one by one, do the work with the hub's own tools, save it there and mark each one done.\n\n${q.data.map((a, i) => `${i + 1}. ${a.text || JOBS[a.kind]}${a.video ? ` Video ${a.video.code} "${a.video.title}" (${a.video.id}).` : a.swipe ? ` Saved example "${a.swipe.title}" (${a.swipe.id}).` : ""} [job ${a.id}]`).join("\n")}`, "Copied. Paste it into your Claude.")}>Copy all for your Claude</Button>}</>}>
       <Answer of={q} lines={3}>{(l) => (l.length ? <ul className={css.jobs}>{l.map((a) => (
         <li key={a.id}>
           <div><b>{a.text || JOBS[a.kind]}</b><p className="dim">{a.video && <button type="button" onClick={() => { onClose(); go(`/video/${a.video!.id}`); }}>{a.video.code} {a.video.title}</button>}{a.swipe && <span>{a.swipe.title}</span>}{(a.forId || a.forLabel) && <span>For {a.forLabel ?? `${name(a.forId)}'s Claude`}</span>}<Who id={a.by} label={a.label} /><span>{when.ago(a.at)}</span>{a.state === "taken" && <span className={css.good}>{a.takenBy} is on it</span>}</p></div>
-          <IconButton icon={Copy} label="Copy it for your Claude" onClick={() => void copy(text(a), "Copied. Paste it into your Claude.")} />{space.may.edit && <IconButton icon={Trash2} label="Take it off the list" onClick={() => void drop.run({ id: a.id })} />}
+          <IconButton icon={Copy} label="Copy it for your Claude" onClick={() => void copy(text(a), "Copied. Paste it into your Claude.")} />{space.may.edit && <IconButton icon={Trash2} label="Take it off the list" onClick={() => void off(a.id)} />}
         </li>))}</ul> : <p>The list is empty.</p>)}</Answer>
     </Dialog>
   );

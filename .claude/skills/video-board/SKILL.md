@@ -9,6 +9,9 @@ and the notes it lists (tag `client-kib`: voice RUL-KIB-001, real footage RUL-KI
 rules RUL-KIB-003/004, format FACT-KIB-003/004/005). One home per fact: point at the
 note, never paste a copy of it into a script or a card (a copy drifts).
 
+> **Is the chat connected to the content hub** (its tools include `save_video` and `prepare_post`)? Then the hub is the board: use skill
+> `content-hub` and leave `marketing/board.json` alone. The steps below are for a chat that isn't connected yet.
+
 # Video board: keep the board true while a video is made
 
 Harry, 21 Oct 2026: the board shows every video and the step it is at, and

@@ -3,12 +3,13 @@
  * the whole site is switched off in the middle of things. After every step the promises are checked:
  * (a) a video is never twice on one account, unless a person was asked;  (b) nothing goes out without a yes from a person for exactly that;
  * (c) nothing hangs: every post ends where a person sees it, with a plain sentence;  (d) never early, never more than three hours late;
- * (e) every failure makes one message, not none and not twenty;  (f) every ready-made card says what one made on the spot says (worker/core/cards.ts).
+ * (e) every failure makes one message, not none and not twenty;  (f) every ready-made card says what one made on the spot says (worker/core/cards.ts);
+ * (g) a screen left open hears of everything it shows that is different now.
  */
 import { describe, expect, test } from "vitest";
 import { dice, FINE, HUB, MIN, SEC, seen, Site, SWEEP, world, type Dice, type Fate, type World } from "./posting/site";
 import type * as T from "../shared/types";
-import type { Actor } from "../worker/core/kit";
+import type { Actor, Area } from "../worker/core/kit";
 import { allCards, facts, show } from "../worker/core/cards";
 import { claude, harry, helper, mikey, trusted } from "./world";
 import { Judge, type Ask, type Seen } from "./posting/judge";
@@ -26,8 +27,14 @@ const TAKING_BACK = "this should not (go|have gone) out|went public on|gone publ
 interface PostRow { id: string; videoId: string; versionId: string; state: string; at: number | null; approvedBy: string | null; approvedAt: number | null }
 interface TargetRow { id: string; postId: string; accountId: string; state: string; error: string | null; videoId: string; postState: string; how: string; changedAt: number }
 
+/** What the pages show, without what only the clock changes, and the areas that say so. */
+const SHOWN: [what: string, areas: Area[], sql: string][] = [
+  ["a post", ["posts"], "SELECT id,state,at,versionId,note,approvedBy,approvedAt,repeatOk FROM posts ORDER BY id"], ["a post on one account", ["posts"], "SELECT id,postId,state,error,words,options,doneAt FROM targets ORDER BY id"], ["an account", ["accounts"], "SELECT id,name,how,state,stateNote,syncNote,archivedAt FROM accounts ORDER BY id"],
+  ["what is out", ["results"], "SELECT id,videoId,link,title,at,goneAt FROM published ORDER BY id"], ["the views of what is out", ["results", "numbers"], "SELECT id,views,likes FROM published ORDER BY id"], ["a video", ["videos"], "SELECT id,title,stage,archivedAt,approvedVersionId,latestVersionId,coverId FROM videos ORDER BY id"], ["what happened", ["events"], "SELECT max(id) FROM events"],
+];
+
 class Life {
-  readonly w: World; readonly d: Dice; readonly sites: Site[] = []; calm = false; readonly rough: number; steps = 0; stops = 0; olds = 0; told = new Set<string>(); private open = new Map<string, T.PostView>();
+  readonly w: World; readonly d: Dice; readonly sites: Site[] = []; calm = false; readonly rough: number; steps = 0; stops = 0; olds = 0; told = new Set<string>(); private open = new Map<string, T.PostView>(); private screens = new Map<string, string[]>();
   constructor(readonly seed: number) {
     const d = (this.d = dice(seed)); this.rough = d.one([0.05, 0.2, 0.5]);
     this.w = world(d.one(STARTS) + d.n(DAY / 2), { seed, fate: (a) => this.fate(a), slow: () => d.one([2 * SEC, 8 * SEC, 40 * SEC, 6 * MIN]) });
@@ -142,6 +149,8 @@ class Life {
     for (const l of j.live) { const t = this.targets(s, `AND t.id='${l.thing.target}'`)[0]; if (!t || l.loose) continue; if (t.state === "cancelled" && !this.told.has(s.id) && !s.rows("SELECT 1 FROM jobs WHERE id='post.tidy:'||?", t.id).length && !s.rows("SELECT 1 FROM events WHERE postId=? AND accountId=? AND kind='post_failed' AND text LIKE '%should not have gone out%look there.'", t.postId, t.accountId).length) bad(`${t.id} is out, but people were told it was cancelled`); if (t.state === "failed" && !/may have gone out|look on/i.test(t.error ?? "")) bad(`${t.id} is out, but people were told "${t.error}"`); }
     // A timer on the platform without a yes: something must be on its way to take it off.
     for (const b of j.boxes.values()) if (b.timer != null && b.timer > now && !j.said(b.thing.post) && b.thing.token.startsWith(`login of ${s.id} `) && !s.rows("SELECT 1 FROM jobs WHERE kind IN ('post.hold','post.tidy','post.step') AND substr(key,1,?)=?", b.thing.target.length, b.thing.target).length) bad(`${b.id} of ${b.thing.target} goes public by itself, nobody wants it, and nothing is taking it off`);
+    // An open screen that lost its line asks for everything again (web/src/lib/live.ts).
+    const shows = SHOWN.map(([, , sql]) => JSON.stringify(s.rows(sql))), was = this.screens.get(s.id); if (was && !s.heard.has("all")) SHOWN.forEach(([what, areas], i) => { if (shows[i] !== was[i] && !areas.some((a) => s.heard.has(a))) bad(`${what} is different, and an open screen only heard of ${[...s.heard].join(", ") || "nothing"}: ${was[i]} -> ${shows[i]}`); }); this.screens.set(s.id, shows); s.heard.clear();
     const [kept, fresh] = s.engine.within((c) => [new Map(allCards(c).all.map((v) => [v.id, { ...v, said: show(c, v).working }])), facts(c, c.t.videos.where("1=1")).map((v) => ({ ...v, said: show(c, v).working }))] as const); if (kept.size !== fresh.length) bad(`there are ${kept.size} ready-made cards for ${fresh.length} videos`);
     for (const f of fresh) { const k = kept.get(f.id) as Record<string, unknown> | undefined; for (const x of Object.keys(f)) if (JSON.stringify(k?.[x]) !== JSON.stringify(f[x as keyof typeof f])) bad(`the ready-made card of ${f.id} says ${x} is ${JSON.stringify(k?.[x])}, but it is ${JSON.stringify(f[x as keyof typeof f])}`); }
   }
@@ -171,7 +180,7 @@ class Life {
     for (const id of ["one", "two"]) { const s = await new Site(w, id, [harry, mikey, helper]).open(); this.sites.push(s); s.db.function("aside", (x) => (new RegExp(TAKING_BACK).test(String(x)) ? 1 : 0)); s.db.exec("CREATE TRIGGER seenM AFTER DELETE ON jobs WHEN OLD.kind='post.missed' BEGIN INSERT INTO _cf_seen (what,id,was,now,at) SELECT 'missed',p.id,v.archivedAt,'',0 FROM posts p JOIN videos v ON v.id=p.videoId WHERE p.id=OLD.key; END"); await s.join(harry, "instagram", "Insta"); await s.join(harry, "tiktok", "Tik"); await s.join(harry, "youtube", "Tube"); await s.join(harry, "facebook_page", "Page"); await s.join(harry, "x", "X"); await s.join(harry, "facebook_profile", "Me"); await s.join(harry, "practice", "Practice"); }
     for (; this.steps < STEPS; this.steps++) {
       const s = this.sites[d.may(0.85) ? 0 : 1]!, x = d.r(); await w.time.on(x < 0.4 ? d.n(3 * SEC) : x < 0.65 ? d.n(MIN) : x < 0.85 ? d.n(20 * MIN) : x < 0.96 ? d.n(3 * HOUR) : d.n(12 * HOUR));
-      if (d.may(0.06)) { this.stops++; const off = d.may(0.3) ? d.n(5 * HOUR) : d.n(20 * SEC); this.note(`${s.id} is switched off for ${Math.round(off / 1000)} s`); s.stop(); await w.time.on(off); s.start(d.may(0.7)); await w.time.still(); }
+      if (d.may(0.06)) { this.stops++; const off = d.may(0.3) ? d.n(5 * HOUR) : d.n(20 * SEC); this.note(`${s.id} is switched off for ${Math.round(off / 1000)} s`); s.stop(); await w.time.on(off); s.start(d.may(0.7)); await w.time.still(); s.heard.add("all"); }
       await this.act(s); for (const q of this.sites) this.check(q); this.stopIfWrong();
     }
     this.calm = true; this.note("quiet from here on"); for (const s of this.sites) for (const a of s.rows<{ id: string; platform: T.Account["platform"]; name: string }>("SELECT id,platform,name FROM accounts WHERE state<>'ok' AND archivedAt IS NULL")) await s.join(harry, a.platform, a.name, a.id);

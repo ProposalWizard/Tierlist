@@ -1,4 +1,5 @@
 /** The connector, spoken to the way real apps do it: both kinds of the protocol, the whole sign-in, people who try things, and what it costs. */
+import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { instructions, TOOL_NAMES } from "../worker/connector/tools";
 import { KEY_JOBS, type KeyJobId } from "../shared/jobs";
@@ -170,5 +171,17 @@ describe("what it costs", () => {
   it("cuts long lists and long texts, and says how to go on", async () => {
     const f = fill(d, 400), k = d.key(), codes = new Set<string>(); let from: number | undefined, turns = 0; do { const r: Awaited<ReturnType<typeof d.use>> = await d.use(k, "find", { what: "videos", ...(from === undefined ? {} : { from }) }); expect(r.text.length).toBeLessThan(20_000); for (const m of r.text.matchAll(/ · (v[a-z2-9]{9})$/gm)) codes.add(m[1]!); from = Number(/from (\d+)/.exec(r.text)?.[1] ?? NaN); turns++; } while (Number.isFinite(from) && turns < 20); expect(codes.size).toBe(400);
     const text = Array.from({ length: 4000 }, (_, i) => `Line ${i} of a very long script.`).join("\n"); f.r.as(f.H, "doc.save", { videoId: f.videos[0]!, kind: "script", body: text }); let got = "", at: number | undefined; turns = 0; do { const r: Awaited<ReturnType<typeof d.use>> = await d.use(k, "open", { what: f.videos[0], parts: ["script"], ...(at === undefined ? {} : { from: at }) }); expect(r.error, r.text.slice(0, 200)).toBe(false); expect(r.text.length).toBeLessThan(20_000); got += r.text; at = Number(/from (\d+)/.exec(r.text.slice(0, 1200) + r.text.slice(-600))?.[1] ?? NaN); turns++; } while (Number.isFinite(at) && turns < 20); for (const i of [0, 1500, 2500, 3999]) expect(got).toContain(`Line ${i} of a very long script.`);
+  });
+});
+
+/** People go by that page, so what it says about the tools has to stay true. */
+describe("the page about it, docs/CONNECTOR.md", () => {
+  const page = readFileSync(new URL("../docs/CONNECTOR.md", import.meta.url), "utf8"), cells = (l: string) => l.split("|").slice(1, -1).map((x) => x.trim()), row = (first: string) => { const l = page.split("\n").find((x) => x.startsWith(`| ${first} |`)); if (!l) throw new Error(`the page has no line for "${first}"`); return cells(l); };
+  it("names every tool with what somebody says for it, and none that isn't there", () => { const part = page.split("## 4.")[1]!.split("## 5.")[0]!; expect(part.split("\n").filter((l) => l.startsWith("| ") && l.includes("`")).map((l) => cells(l)[1]!.replace(/`/g, "")).sort()).toEqual([...TOOL_NAMES].sort()); });
+  it("counts the tools of every job right, and tells what they cost, give or take a tenth", async () => {
+    const letters = (l: { name: string; description: string; inputSchema: unknown }[]) => JSON.stringify(l.map(({ name, description, inputSchema }) => ({ name, description, inputSchema }))).length, cost: Partial<Record<KeyJobId, string>> = { helper: "All tools of your own Claude" };
+    for (const [id, j] of Object.entries(KEY_JOBS) as [KeyJobId, { name: string; yes: boolean; hidden?: true }][]) if (!j.hidden) {
+      const all = await d.tools(d.key({ kind: id === "helper" ? "claude" : "bot", label: id, job: id, mayApprove: j.yes })), [, says, tokens] = row(cost[id] ?? `All tools of the job "${j.name}"`), n = Number(says!.replace(",", "")); expect(row(j.name)[3], j.name).toBe(String(all.length)); expect(Math.abs(n / letters(all as never) - 1), `${j.name}: ${letters(all as never)} letters, the page says ${n}`).toBeLessThan(0.1); expect(Math.abs(Number(tokens!.replace(",", "")) * 3.6 - n)).toBeLessThan(40);
+    }
   });
 });

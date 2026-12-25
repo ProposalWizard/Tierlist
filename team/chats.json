@@ -1,0 +1,17 @@
+{
+  "note": "Which Claude chat does what. Read by scripts/chat-check/check.py. Update it when a chat starts, changes job or ends. The repo is public: job names only, nothing private.",
+  "chats": [
+    { "id": "session_01EW1dWGqs9qnxenb5AdJP34", "name": "Story world + 3D animations", "lane": "Story mode, talk scenes, 3D people, hands, skill moves, match camera and light" },
+    { "id": "session_01EW1dWH4qkzbbKXAp9inyDp", "name": "Game fixes N to Z", "lane": "Everything Left N to Z: after the match, training levels, contracts, store, celebrations" },
+    { "id": "session_01VzSpTjcHqfgXvsjWk8kFea", "name": "Game fixes A to M", "lane": "Everything Left A to M: saves screens, trial, Home, moving between screens, chances" },
+    { "id": "session_01EW1dWFpWGF54cWwQEW3Cbr", "name": "Golden Ball playtest fixes", "lane": "Fixes from the full playtest: Home figure, news picture, Store" },
+    { "id": "session_01EW1dWKGJtZdDJkbyfbSBxD", "name": "Fix: saves that stopped online", "lane": "One bug: a career that no longer saves online" },
+    { "id": "session_01EW1dWFdv2o1sVr78pVRJnL", "name": "Fix: two story endings", "lane": "One bug: the-dark-week and the-young-lad endings nobody can reach" },
+    { "id": "session_01EW1dWGZoG41X4SoKdgBE3d", "name": "New daily games", "lane": "Separate small games, outside the career" },
+    { "id": "session_01EW1dWJKQtDmPvpAnEuaReo", "name": "Jarvis (live share + voice)", "lane": "Live share, voice, push it live, test speed, video v82" },
+    { "id": "session_01EW1dWKHCCzsieVnAaGncMC", "name": "YouTube videos + uploads", "lane": "Long videos, devlogs, thumbnails, upload dates" },
+    { "id": "session_01EW1dWFfWn13UjAiMTKBhPs", "name": "Shorts, cartoon + statics", "lane": "3D shorts, the weekly cartoon, statics" },
+    { "id": "session_01EW1dWJM7aSMnhWGDF7fLB8", "name": "Marketing Studio + Grok", "lane": "The content hub (hub/), its connector, Grok, the chat check" },
+    { "id": "session_014DcTTNPCQvkCT9ziMSkf32", "name": "Gaffers (Leo)", "lane": "Leo's card game" }
+  ]
+}
