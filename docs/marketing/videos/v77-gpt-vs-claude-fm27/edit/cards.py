@@ -335,12 +335,12 @@ def reveal(c, t, R, q, x):
     c.box(958, 0, 4, H, INK)
 
 # ------------------------------------------------------------------ 11. the score out of 100, loser first
-@card("final", 11.0, lambda R, q, o: [(q["loser"] + 1.5, "stamp"), (q["winner"] + 1.7, "boom")], loser=.6, winner=5.2, tie=None)
+@card("final", 11.0, lambda R, q, o: [(q["loser_end"] or q["loser"] + 1.5, "stamp"), (q["winner_end"] or q["winner"] + 1.7, "boom")], loser=.6, loser_end=None, winner=5.2, winner_end=None, tie=None)
 def final(c, t, R, q, x):
     """The loser's side fills first, then the winner's. On a draw Claude's side goes first and the judges settle it."""
     w = R.winner(); first = "claude" if is_gap(w) or w == "draw" else other(w); c.label("OUT OF 100", 60, 764, 74)
     for ai, x0 in (("claude", 60), ("chatgpt", 980)):
-        at = q["loser"] if ai == first else q["winner"]; long = 1.5 if ai == first else 1.7; on = t >= at; u = ease_in_out(clamp01((t - at) / long)); won = w == ai and u >= 1; m = x0 + 440
+        k = "loser" if ai == first else "winner"; at = q[k]; long = max(.3, q[k + "_end"] - at) if q[k + "_end"] else 1.6; on = t >= at; u = ease_in_out(clamp01((t - at) / long)); won = w == ai and u >= 1; m = x0 + 440
         c.box(x0, 40, 880, 690, PANEL if not won else AI[ai], 1.0 if won else .9); plate(c, ai, x0, 40, 92, w=880) if not won else c.label(NAME[ai], x0, 40, 92, INK, AI[ai], w=880)
         cp, jp, tot, txt = R.challenge_points(ai), R.judge_points(ai), R.total(ai), R.score_text(ai); fg = INK if won else WHITE
         if not on: c.text("?", m, 380, 300, LINE, XB, "m"); continue

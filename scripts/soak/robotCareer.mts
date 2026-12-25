@@ -30,7 +30,8 @@ import { computeSeasonAwardStats } from "../../lib/star/seasonAwards";
 import { windowInterest, allInterested } from "../../lib/star/transferInterest";
 import { acceptOffer } from "../../lib/star/transfers";
 import { brandsOf, signOffer, weeklySponsorTotal } from "../../lib/star/sponsorDeals";
-import { renewalWage, goalBonusFor, assistBonusFor } from "../../lib/star/economy";
+import { goalBonusFor, assistBonusFor } from "../../lib/star/economy";
+import { openingWage, wageAfterCards, renewalTerms } from "../../lib/star/renewal";
 import { FIRST_CONTRACT_WAGE } from "../../lib/star/scoutedPlacement";
 import { offerClauses } from "../../lib/star/contracts";
 import { getTuning } from "../../lib/star/tuningStore";
@@ -89,6 +90,8 @@ export const PROFILES: Profile[] = [
   { name: "star", division: "national_league_north", clubIndex: 2, drillStars: 3, sessions: 2, moves: "biggest" },
   { name: "average", division: "national_league_south", clubIndex: 7, drillStars: 2, sessions: 2, moves: "up" },
   { name: "lower", division: "national_league_north", clubIndex: 11, drillStars: 1, sessions: 1, moves: "stay" },
+  // As good as "star", but never leaves his first club: what does staying pay? (Everything Left N4)
+  { name: "loyal", division: "national_league_north", clubIndex: 2, drillStars: 3, sessions: 2, moves: "stay" },
 ];
 
 export interface SeasonRow {
@@ -188,7 +191,7 @@ export async function robot(p: Profile, seed: number, seasons = 20, nation = "En
         if (apps < 15) run.captainFails.apps15++;
       }
       const offer = checkForContractOffer(c);
-      if (offer) c = renew(markContractOfferUsed(c, offer));
+      if (offer) c = renew(markContractOfferUsed(c, offer), true);
       for (const k of TRAINED) if (c.skills[k] >= 100) run.maxed[k] ??= s;
     }
     // ── Season end, in the page's order ──
@@ -227,9 +230,8 @@ export async function robot(p: Profile, seed: number, seasons = 20, nation = "En
   return run;
 }
 
-/** A renewal with one correct guess in the talks (+8%), three years, as ContractInOffice writes it. */
-function renew(c: CareerState): CareerState {
-  const wage = renewalWage(c.contract.wage, 1, false);
-  const f = c.contract.wage > 0 ? wage / c.contract.wage : 1;
-  return { ...c, contract: { club: c.contract.club, wage, goalBonus: Math.round(c.contract.goalBonus * f), assistBonus: Math.round(c.contract.assistBonus * f), seasonsRemaining: 3, ...offerClauses(c, wage, mulberry32(c.season * 71 + 1)) } };
+/** A renewal with one right guess in the talks (+4%), three years, as ContractRenewal writes it. */
+function renew(c: CareerState, clubCame = false): CareerState {
+  const wage = wageAfterCards(c, openingWage(c, clubCame), 1, false);
+  return { ...c, contract: { club: c.contract.club, ...renewalTerms(c, wage), seasonsRemaining: 3, signedSeason: c.season, ...offerClauses(c, wage, mulberry32(c.season * 71 + 13)) } };
 }
