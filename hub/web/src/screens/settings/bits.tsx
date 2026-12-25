@@ -22,7 +22,7 @@ export const Keeping = ({ keep, children }: { keep: Keep; children: ReactNode })
 /** One part of a page: a heading, what it holds, and its own "Saved". */
 export function Part({ title, sub, action, children, small }: { title: ReactNode; sub?: ReactNode; action?: ReactNode; children?: ReactNode; /** A part inside a part. */ small?: boolean }) {
   const { keep, mark } = useSaved(), H = small ? "h3" : "h2";
-  return <section className={cx(css.part, small && css.inner)}><header><div><H>{title}{mark}</H>{sub && <p>{sub}</p>}</div>{action}</header><Keeping keep={keep}>{children}</Keeping></section>;
+  return <section className={cx(css.part, small && css.inner)}><header data-act={action ? "" : undefined}><div><H>{title}{mark}</H>{sub && <p>{sub}</p>}</div>{action}</header><Keeping keep={keep}>{children}</Keeping></section>;
 }
 
 /** A Notice whose button goes under the words when there is no room beside them. */
