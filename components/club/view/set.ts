@@ -5,6 +5,10 @@ import { asset } from "@/lib/gameAsset";
 
 export interface Model {
   geo: THREE.BufferGeometry;
+  /** the same points without the thin and tiny parts, for when the whole land is in view */
+  far: THREE.BufferGeometry;
+  /** where a shutter comes down: x, foot, z, wide, high, facing in degrees */
+  shuts: number[][];
   top: number;
   /** half width and half depth of the ground shade it brings, in units, and the shade itself */
   box: [number, number]; shade: HTMLCanvasElement;
@@ -13,7 +17,7 @@ export interface Model {
   /** x, y, z, reach */
   lamps: number[][];
 }
-interface Info { n: number; i: number; big: boolean; pos: number; nor: number; uv: number; col: number; ext: number; idx: number; sh: number; sw: number; sd: number; box: [number, number]; top: number; fans: number[][]; lamps: number[][] }
+interface Info { n: number; i: number; big: boolean; pos: number; nor: number; uv: number; col: number; ext: number; idx: number; sh: number; sw: number; sd: number; box: [number, number]; top: number; fans: number[][]; lamps: number[][]; far: number; fi: number; shuts: number[][] }
 interface Pack { file: string; models: Record<string, Info> }
 
 function unpack(buf: ArrayBuffer, m: Info): Model {
@@ -25,9 +29,10 @@ function unpack(buf: ArrayBuffer, m: Info): Model {
   g.setAttribute("aExt", new THREE.BufferAttribute(new Uint8Array(buf, m.ext, m.n * 4), 4));
   g.setIndex(new THREE.BufferAttribute(m.big ? new Uint32Array(buf, m.idx, m.i) : new Uint16Array(buf, m.idx, m.i), 1));
   g.computeBoundingSphere(); g.computeBoundingBox();
+  const f = new THREE.BufferGeometry(); for (const k in g.attributes) f.setAttribute(k, g.attributes[k]); f.setIndex(new THREE.BufferAttribute(m.big ? new Uint32Array(buf, m.fi, m.far) : new Uint16Array(buf, m.fi, m.far), 1)); f.boundingSphere = g.boundingSphere; f.boundingBox = g.boundingBox;
   const c = document.createElement("canvas"); c.width = m.sw; c.height = m.sd; const x = c.getContext("2d")!, im = x.createImageData(m.sw, m.sd), sh = new Uint8Array(buf, m.sh, m.sw * m.sd);
   sh.forEach((v, i) => { im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = v; im.data[i * 4 + 3] = 255; }); x.putImageData(im, 0, 0);
-  return { geo: g, top: m.top, box: m.box, shade: c, fans: m.fans, lamps: m.lamps };
+  return { geo: g, far: f, shuts: m.shuts, top: m.top, box: m.box, shade: c, fans: m.fans, lamps: m.lamps };
 }
 
 export class ClubSet {
@@ -52,7 +57,5 @@ export class ClubSet {
   }
   dispose() { this.models.forEach((m) => m.geo.dispose()); this.models.clear(); }
 }
-/** Buildings come in three looks for eight levels: 1-3 small, 4-6 proper, 7+ grand. The stadium has one per level. */
-/** Between looks every level still shows: 0, 1 or 2 steps up from the look's first level (taller, a flag, a lamp, bunting). */
-export const stepOf = (kind: string, level: number) => (["stadium", "statue", "hut", "road", "flag", "mural", "tree", "bush", "skip", "scrap", "allotment", "rocks"].includes(kind) || level < 1 ? 0 : level >= 7 ? Math.min(2, level - 7) : (level - 1) % 3);
-export const lookOf = (kind: string, level: number) => (kind === "stadium" || kind === "statue" ? level : level >= 7 ? 3 : level >= 4 ? 2 : 1);
+/** Every building has its own look at every level; the set gives the nearest one below when a level is not drawn. */
+export const lookOf = (kind: string, level: number) => (["road", "flag", "mural", "tree", "bush", "skip", "scrap", "allotment", "rocks"].includes(kind) ? 1 : Math.max(1, level));

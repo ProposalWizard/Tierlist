@@ -72,13 +72,15 @@ export interface ClubState {
 /** What is under a finger. x and y are squares and can be off the map; id is the building you see there, roof included. */
 export interface Hit { x: number; y: number; fx: number; fy: number; id: string | null }
 export interface CameraPose { /** the square in the middle of the screen */ x: number; y: number; /** 0 = the whole open land fits, 1 = one man with a pie */ zoom: number }
+/** The most men and footballs an attack can show at once. Any more are left out. */
+export const RAID_MOST = { men: 150, balls: 100 } as const;
 /** An attack at one moment. Squares with fractions, as in project(); `up` is in world units. */
 export interface RaidPicture {
-  /** up to 60. face: radians, 0 = +x, turning towards +y. off = beaten, walks away. hp 0 to 1: a small bar only when under 1 */
+  /** up to RAID_MOST.men. face: radians, 0 = +x, turning towards +y. off = beaten: trudges away bent over, or sits down where he is if he stops moving. hp 0 to 1: a small bar only when under 1 */
   men: { id: number; kind: Player; x: number; y: number; face: number; act: "run" | "kick" | "off" | "cheer"; hp: number }[];
   /** the attackers' colours */
   kit: [string, string];
-  /** building id to how much is left, 0 to 1. Under 1: a bar over it. 0: shut for the day, under sheets, lights off */
+  /** building id to how much is left, 0 to 1. Under 1: a bar over it. 0: beaten. The first time it is 0 the roof gives way, coins fly, shutters slam and a CLOSED board drops (about a second); it stays so until raid(null) */
   hurt: Record<string, number>;
   /** footballs in the air, both sides */
   balls: { x: number; y: number; up: number }[];

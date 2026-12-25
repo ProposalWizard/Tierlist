@@ -8,20 +8,21 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 MAT = {k: i for i, k in enumerate(["paint", "brick", "plank", "tin", "tile", "slate", "stone", "paving", "tar", "lawn", "wild", "soil", "felt", "seats", "cloth", "signs"])}
 METRES = dict(paint=4, brick=2.8, plank=2.2, tin=2.4, tile=2.4, slate=2.4, stone=5, paving=3.4, tar=7, lawn=4, wild=4, soil=4, felt=4, seats=4, cloth=1.2, signs=1)
-WORDS = ["PIES", "TICKETS", "CLUB SHOP", "HOME END", "THE LADS", "TEA", "ACADEMY", "CHANGING", "PHYSIO", "TROPHIES", "TACTICS", "PLAYERS", "BUILDERS", "SCOUTS", "123", "UP THE CLUB"]
+WORDS = ["PIES", "TICKETS", "CLUB SHOP", "HOME END", "THE LADS", "TEA", "ACADEMY", "CHANGING", "PHYSIO", "TROPHIES", "TACTICS", "PLAYERS", "CLOSED", "SCOUTS", "123", "UP THE CLUB"]
 KIT1, KIT2 = "kit1", "kit2"
 def rgb(c): return (255, 255, 255) if c in (KIT1, KIT2) else tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
 def rot(ax, a):
     c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); m = np.eye(4); i, j = {"x": (1, 2), "y": (2, 0), "z": (0, 1)}[ax]; m[i, i] = m[j, j] = c; m[i, j] = -s; m[j, i] = s; return m
 def move(x, y, z): m = np.eye(4); m[:3, 3] = (x, y, z); return m
 class Model:
-    def __init__(self, seed=1): self.P, self.N, self.U, self.C, self.X, self.F = [], [], [], [], [], []; self.n = 0; self.M = np.eye(4); self.r = np.random.default_rng(seed); self.fans = []; self.lamps = []; self.marks = {}
+    feat = 0  # how thick the next shape is, when its length would lie about it: thin and tiny things are left out from far away
+    def __init__(self, seed=1): self.P, self.N, self.U, self.C, self.X, self.F = [], [], [], [], [], []; self.n = 0; self.M = np.eye(4); self.r = np.random.default_rng(seed); self.fans = []; self.lamps = []; self.shuts = []; self.big = []
     @contextlib.contextmanager
     def at(self, x=0, y=0, z=0, ry=0, rx=0, rz=0, k=1):
         old = self.M; self.M = old @ move(x, y, z) @ rot("y", ry) @ rot("x", rx) @ rot("z", rz) @ np.diag([k, k, k, 1.]); yield self; self.M = old
     def add(self, P, N, U, F, mat, col, glow=0, gloss=0, vary=.05):
         P = np.asarray(P, float) @ self.M[:3, :3].T + self.M[:3, 3]; N = np.asarray(N, float) @ self.M[:3, :3].T; N /= np.linalg.norm(N, axis=1)[:, None] + 1e-9; n = len(P); c = np.array(rgb(col), float) * (1 + self.r.uniform(-vary, vary) * (col not in (KIT1, KIT2))); kit = {KIT1: 1, KIT2: 2}.get(col, 0)
-        self.P.append(P); self.N.append(N); self.U.append(np.asarray(U, float)); self.C.append(np.tile([*np.clip(c, 0, 255), glow * 255], (n, 1))); self.X.append(np.tile([MAT[mat], 255, kit, gloss * 255], (n, 1))); self.F.append(np.asarray(F, int) + self.n); self.n += n
+        self.P.append(P); self.N.append(N); self.U.append(np.asarray(U, float)); self.C.append(np.tile([*np.clip(c, 0, 255), glow * 255], (n, 1))); self.X.append(np.tile([MAT[mat], 255, kit, gloss * 255], (n, 1))); self.F.append(np.asarray(F, int) + self.n); self.n += n; self.big.append(self.feat or float(np.ptp(P, 0).max())); self.feat = 0
     # ── shapes
     def box(self, x, y, z, w, h, d, mat="paint", col="#ffffff", b=.05, cut=1.5, glow=0, gloss=0, skip="", ry=0, rx=0, rz=0, vary=.05, uv=None):
         """Centre x,z; y is its foot. b = how far the edges are rounded."""
@@ -71,7 +72,7 @@ class Model:
         for t in (0, L):
             for i in range(n + 1): g = i / n * 6.2832; v = a * math.cos(g) + e * math.sin(g); P.append(p + d * t + v * r); N.append(v); U.append((i / n * r * 6 / METRES[mat], t / METRES[mat]))
         for i in range(n): F += [(i, i + 1, i + n + 2), (i, i + n + 2, i + n + 1)]
-        c = len(P); P.append(q); N.append(d); U.append((0, 0)); F += [(n + 1 + i, n + 2 + i, c) for i in range(n)]; self.add(P, N, U, F, mat, col, glow, gloss)
+        c = len(P); P.append(q); N.append(d); U.append((0, 0)); F += [(n + 1 + i, n + 2 + i, c) for i in range(n)]; self.feat = r * 6.5; self.add(P, N, U, F, mat, col, glow, gloss)
     def ball(self, x, y, z, r, mat="paint", col="#ffffff", n=10, sy=1., lump=0, glow=0, gloss=0, half=False, vary=.05):
         P, N, U, F = [], [], [], []; m = max(3, n // 2); ph = self.r.random(3) * 6
         for j in range(m + 1):
@@ -105,6 +106,30 @@ class Model:
             P = [(s * w / 2, 0, -d / 2), (s * w / 2, 0, 0), (s * w / 2, 0, d / 2), (s * w / 2, h, 0)]; f = [(0, 1, 3), (1, 2, 3)]; f = [t[::-1] for t in f] if s > 0 else f
             with self.at(x, y, z): self.add(P, [(s, 0, 0)] * 4, [(p[2] / k, p[1] / k) for p in P], f, mat, col)
     # ── parts of buildings
+    def shut(self, x, y, z, w, h, ry=0):
+        """Where a shutter comes down when the place is beaten: middle, foot, on a wall facing +z."""
+        p = self.M @ [x, y, z, 1]; f = self.M @ rot("y", ry) @ [0, 0, 1, 0]; self.shuts.append([*p[:3], w, h, math.degrees(math.atan2(f[0], f[2]))])
+    def barrel(self, x, y, z, w, d, h, mat, col, n=10, gloss=0, glow=0, end=None, ends=True):
+        """A round roof whose ridge runs along x."""
+        k = METRES[mat]; A = [math.pi * i / n for i in range(n + 1)]; c = max(1, round(w / 2)); P, N, U, F = [], [], [], []
+        for j in range(c + 1):
+            for a in A: P.append((w * (j / c - .5), math.sin(a) * h, math.cos(a) * d / 2)); N.append((0, math.sin(a) / h, math.cos(a) / (d / 2))); U.append((w * j / c / k, a * d / 2 / k))
+        for j in range(c):
+            for i in range(n): q = j * (n + 1) + i; F += [(q, q + n + 1, q + n + 2), (q, q + n + 2, q + 1)]
+        with self.at(x, y, z):
+            self.add(P, N, U, [f[::-1] for f in F] if np.cross(np.subtract(P[F[0][1]], P[F[0][0]]), np.subtract(P[F[0][2]], P[F[0][0]])) @ np.array(N[0]) < 0 else F, mat, col, glow, gloss)
+            for s in (-1, 1) if ends else ():
+                Q = [(s * w / 2, 0, 0)] + [(s * w / 2, math.sin(a) * h, math.cos(a) * d / 2) for a in A]; f = [(0, i + 1, i + 2) for i in range(n)]; f = [t[::-1] for t in f] if s > 0 else f
+                if np.cross(np.subtract(Q[f[0][1]], Q[f[0][0]]), np.subtract(Q[f[0][2]], Q[f[0][0]]))[0] * s < 0: f = [t[::-1] for t in f]
+                self.add(Q, [(s, 0, 0)] * len(Q), [(p[2] / 3, p[1] / 3) for p in Q], f, "paint", end or "#4f97b5", .6 if not end else 0, 1 if not end else 0)
+    def glass(self, x, y, z, w, h, d, floors=1, frame="#e9eff1", col="#4f97b5", bay=1.25):
+        """A glass box: panes that shine, white bars on the two sides you see."""
+        self.box(x, y, z, w, h, d, "paint", col, .02, 1.7, glow=.3, gloss=1, vary=.02); t = .09
+        for a, L, face in ((0, w, d / 2), (90, d, w / 2)):
+            with self.at(x, y, z, a):
+                n = max(1, round(L / bay)); [self.box(-L / 2 + L * i / n, 0, face, t, h, t * 1.4, "paint", frame, .01, 9) for i in range(n + 1)]; [self.box(0, h * i / floors - (.12 if i else 0), face, L + t, .16, t * 1.8, "paint", frame, .01, 9) for i in range(floors + 1)]
+    def dome(self, x, y, z, r, col="#e9b93f", sy=.8, gloss=.9, n=16):
+        self.tube(x, y, z, r * 1.06, .22, r * 1.06, n, col="#f8f2e6"); self.ball(x, y + .2, z, r, col=col, n=n, sy=sy, half=True, gloss=gloss); self.tube(x, y + .15 + r * sy, z, .12, .5, .03, 6, col=col, gloss=gloss)
     def roof(self, x, y, z, w, d, h, mat="tile", col="#b4553a", over=.35, th=.14, ends=None, ridge="#d9d2c2"):
         """Pitched, ridge along x. y = top of the wall."""
         a = math.degrees(math.atan2(h, d / 2)); L = math.hypot(h, d / 2) + over
@@ -124,11 +149,13 @@ class Model:
         for s in (-1, 1): self.box(x, y - .1, z + s * (d / 2), w + .2, up, .2, "paint", lip, .04, 2); self.box(x + s * (w / 2), y - .1, z, .2, up, d + .2, "paint", lip, .04, 2)
     def window(self, x, y, w, h, z=0, frame="#f6f1e6", bars=1, glow=.8, sill=True):
         """On a wall that faces +z."""
+        if (self.M @ [x, y, z, 1])[1] < 1.9 and w > .75: self.shut(x, y, z + .16, w + .1, h + .1)
         g = glow * float(self.r.choice([1, 1, .75, .25])); self.box(x, y, z + .02, w + .16, h + .16, .12, "paint", frame, .03, 9); self.box(x, y + .08, z + .06, w, h, .08, "paint", "#22384a", .01, 9, glow=g, gloss=1)
         for i in range(bars): self.box(x - w / 2 + w * (i + 1) / (bars + 1), y + .08, z + .1, .06, h, .06, "paint", frame, .01, 9)
         if h > .9: self.box(x, y + .08 + h * .55, z + .1, w, .06, .06, "paint", frame, .01, 9)
         if sill: self.box(x, y - .06, z + .1, w + .3, .1, .26, "paint", "#d8d0bf", .03, 9)
     def door(self, x, y=0, w=.95, h=1.9, z=0, col="#2f6b52", frame="#f6f1e6", glass=True):
+        self.shut(x, y, z + .2, w + .1, h)
         self.box(x, y, z + .02, w + .2, h + .1, .12, "paint", frame, .03, 9); self.box(x, y, z + .06, w, h, .1, "paint", col, .02, 9)
         if glass: self.box(x, y + h * .56, z + .1, w * .6, h * .3, .06, "paint", "#22384a", .01, 9, glow=.6, gloss=1)
         self.ball(x + w * .36, y + h * .48, z + .15, .05, col="#e6c36a", n=6, gloss=.8); self.box(x, 0, z + .3, w + .5, .12, .6, "stone", "#cfc8b8", .04, 9)
@@ -156,7 +183,7 @@ class Model:
         self.ball(x, y + r, z, r, col="#fbfbf6", n=8, gloss=.4)
         for a, b in ((0, 1.2), (1.6, .5), (3.1, .9), (4.6, .4), (2.3, 2)): d = np.array([math.cos(a) * math.cos(b), math.sin(b), math.sin(a) * math.cos(b)]); self.ball(x + d[0] * r * .8, y + r + d[1] * r * .8, z + d[2] * r * .8, r * .3, col="#1f242c", n=5)
     def flagpole(self, x, z, h=4, col=KIT1, y=0, w=1.4):
-        self.stick((x, y, z), (x, y + h, z), .05, col="#f4f1ea"); self.ball(x, y + h, z, .1, col="#e6c36a", n=6, gloss=.8)
+        self.stick((x, y, z), (x, y + h, z), .067, col="#f4f1ea", n=4); self.ball(x, y + h, z, .1, col="#e6c36a", n=6, gloss=.8)
         P, N, U, F = [], [], [], []; n = 6
         for j in (0, 1):
             for i in range(n + 1): t = i / n; P.append((x + .04 + t * w, y + h - .12 - (1 - j) * w * .6 - t * t * .15, z + math.sin(t * 6) * .14 * t)); N.append((-.3 * math.cos(t * 6), 0, 1)); U.append((t, j * .6))
@@ -201,4 +228,4 @@ class Model:
         for j, z in enumerate(gz):
             for i, x in enumerate(gx): A[j, i] = sum(v[1] for v in U2 if tree.ray_cast(Vector((x, .01, z)), Vector(v), 6.)[0] is not None) / U2[:, 1].sum()
         edge = np.minimum(1, np.minimum.outer(np.minimum(gz + d + E, d + E - gz), np.minimum(gx + w + E, w + E - gx)) / .9); A = 1 - (1 - A) * np.clip(edge, 0, 1)
-        return dict(P=P, N=N, U=U, C=C, X=X, F=F, shade=A, box=(w + E, d + E), top=float(P[:, 1].max()), fans=self.fans, lamps=self.lamps)
+        return dict(P=P, N=N, U=U, C=C, X=X, F=F, shade=A, box=(w + E, d + E), top=float(P[:, 1].max()), fans=self.fans, lamps=self.lamps, shuts=self.shuts, F2=np.concatenate([f for f, b in zip(self.F, self.big) if b > .42]))

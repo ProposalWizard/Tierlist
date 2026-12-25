@@ -42,10 +42,10 @@ if (aExt.x > 200.) { float ph = instanceMatrix[3].x * .7 + instanceMatrix[3].z *
         if (vExt.y > 1.5) own = uKit2; else if (vExt.y > .5) own = uKit1;
         if (leafy > .5) { vec4 lf = texture2D(uLeaf, vU); if (lf.a < .42) discard; diffuseColor.rgb = own * (.45 + .75 * lf.r); bmp = vec4(.5, .5, .75, 1.); }
         else if (vLay > 14.5) { if (t.r < .3) discard; diffuseColor.rgb = own; bmp = vec4(.5, .5, .5, 1.); }
-        else diffuseColor.rgb = own * t.rgb / .4;${dim ? " diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(.3, .6, .1))), diffuseColor.rgb, .45) * .62;" : ""}`)
+        else diffuseColor.rgb = own * t.rgb / .4;${dim ? " diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(.3, .6, .1))), diffuseColor.rgb, .62) * .76;" : ""}`)
       .replace("#include <roughnessmap_fragment>", "float roughnessFactor = clamp(mix(bmp.z * 1.05, .16, vExt.z * (1. - leafy)), .08, 1.);")
       .replace("#include <normal_fragment_maps>", leaves ? "if (!gl_FrontFacing) normal = -normal;" : "normal = bend(-vViewPosition, normal, vU, bmp.xy * 2. - 1., 1.);")
-      .replace("#include <emissivemap_fragment>", dim ? "" : "totalEmissiveRadiance += vCol.a * mix(vec3(1., .62, .26) * .10, vec3(1., .47, .13) * .95, uNight) * (vLay > 14.5 ? own * .8 : vec3(1.));")
+      .replace("#include <emissivemap_fragment>", dim ? "" : "totalEmissiveRadiance += vCol.a * mix(vec3(1., .62, .26) * .10, vec3(1., .47, .13) * .95, uNight) * (vLay > 14.5 ? own * .8 : vExt.z > .9 && (vExt.y > .5 || max(own.r, own.b) > .55) ? own * 1.5 : vec3(1.));")
       .replace("#include <aomap_fragment>", `float sky = vExt.x; reflectedLight.indirectDiffuse *= sky * mix(vec3(1.), vec3(1.12, .98, .84), 1. - sky); reflectedLight.indirectSpecular *= sky * sky; reflectedLight.directDiffuse *= mix(1., smoothstep(.0, .55, sky), .35);
         if (leafy > .5) reflectedLight.directDiffuse += diffuseColor.rgb * vec3(1., .95, .35) * directionalLights[0].color * .10 * sky;`);
   };

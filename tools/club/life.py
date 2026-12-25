@@ -19,7 +19,7 @@ def tree(kind, s=1):
             F += [(base, base + 1, base + 2), (base, base + 2, base + 3)]
     o = m.done((1, 1), 40); tint = np.array({"oak": (92, 122, 40), "birch": (142, 148, 48), "bush": (88, 120, 44)}[kind]); C = np.array(C, float); C[:, :3] = tint * r.uniform(.88, 1.12, (len(C) // 4, 1)).repeat(4, 0); n0 = len(o["P"])
     for k, v in (("P", P), ("N", N), ("U", U), ("C", C), ("X", X)): o[k] = np.concatenate([o[k], np.array(v, float)])
-    o["F"] = np.concatenate([o["F"], np.array(F) + n0]); o["top"] = hi; return o
+    o["F"], o["F2"] = (np.concatenate([o[k], np.array(F) + n0]) for k in ("F", "F2")); o["top"] = hi; return o
 def person():
     """1.75 tall, big head and boots so he reads from high up. The third extra number says which part swings:
     1 left leg, 2 right leg, 3 left arm, 4 right arm. The colour says whose colour it is: red shirt, green shorts, blue skin, dark = own."""
@@ -33,7 +33,7 @@ def person():
     for k, s in ((3, 1), (4, -1)): part(k, lambda: (m.stick((s * .25, 1.37, 0), (s * .36, 1.1, .02), .098, col=S, n=5), m.stick((s * .36, 1.12, .02), (s * .38, .82, .1), .062, col=K, n=4), m.ball(s * .38, .79, .11, .078, col=K, n=4, vary=0)))
     o = m.done((.6, .6), 40)
     for a, b, k in parts: o["X"][a:b, 2] = k
-    return o
+    del o["F2"]; return o
 def fan():
     """The same man with next to nothing in him: for a full stand, and for everybody's shadow."""
     m = Model(10); parts = []
@@ -43,10 +43,10 @@ def fan():
     for k, s in ((3, 1), (4, -1)): part(k, lambda: m.stick((s * .24, 1.36, 0), (s * .36, .84, .1), .08, col="#ff0000", n=4))
     o = m.done((.5, .5), 30)
     for a, b, k in parts: o["X"][a:b, 2] = k
-    return o
+    del o["F2"]; return o
 def sitter():
     """A head and shoulders, for the seats."""
-    m = Model(12); m.tube(0, .38, 0, .17, .62, .25, 5, col="#ff0000", top=True, vary=0); m.tube(0, 1.0, .01, .13, .34, .16, 4, col="#0000ff", top=False, vary=0); m.tube(0, 1.27, -.02, .19, .16, .1, 5, col="#ff00ff", vary=0); m.box(0, .36, .26, .36, .14, .44, "paint", "#00ff00", .02, 9, vary=0, skip="-y-z-x+x"); return m.done((.5, .5), 30)
+    m = Model(12); m.tube(0, .38, 0, .17, .64, .25, 4, col="#ff0000", top=False, vary=0); m.tube(0, 1.0, .01, .14, .32, .19, 4, col="#0000ff", top=False, vary=0); m.tube(0, 1.29, -.02, .2, .16, .05, 4, col="#ff00ff", vary=0, top=False); m.box(0, .36, .26, .36, .14, .44, "paint", "#00ff00", .02, 9, vary=0, skip="-y-z-x+x"); o = m.done((.5, .5), 30); del o["F2"]; return o
 def tuft():
     r = np.random.default_rng(3); P, N, U, C, X, F = [], [], [], [], [], []
     for i in range(9): a = r.random() * 6.28; x, z = r.normal(size=2) * .16; h = r.uniform(.22, .5); w = .035; d = np.array([math.cos(a), math.sin(a)]); b = len(P); P += [(x - d[1] * w, 0, z + d[0] * w), (x + d[1] * w, 0, z - d[0] * w), (x + d[0] * h * .4, h, z + d[1] * h * .4)]; N += [(0, 1, 0)] * 3; U += [(0, 0)] * 3; C += [(150, 170, 80, 0)] * 2 + [(190, 200, 100, 0)]; X += [(0, 130, 0, 0)] * 2 + [(0, 255, 0, 0)]; F += [(b, b + 1, b + 2)]

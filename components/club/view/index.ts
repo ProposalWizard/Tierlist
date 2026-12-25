@@ -1,12 +1,13 @@
 /** The picture of your club. See lib/club/view-api.ts for what the game may ask of it. */
 import * as THREE from "three";
 import { FOOT, LAND, SQUARE, type CameraPose, type ClubState, type ClubView, type CreateClubView, type Kind, type Quality, type Thing } from "@/lib/club/view-api";
-import { ClubSet, lookOf, stepOf, type Model } from "./set";
+import { ClubSet, lookOf, type Model } from "./set";
 import { leafDepth, loadSkins, shared, skinMaterial } from "./skin";
 import { Land, rng, wx } from "./land";
 import { People } from "./people";
 import { RaidShow } from "./raid";
-import { Bits, scaffold, shutters, site } from "./extras";
+import { board, drop, litter, shutters, slump, Smoke } from "./ruin";
+import { Bits, scaffold, site } from "./extras";
 
 const YAW = Math.PI / 4, TILT = 0.76, FOV = 22, CLOSE = 13;
 const TREE: Record<string, string> = { tree: "oak.1", bush: "bush.1" };
@@ -26,22 +27,38 @@ export const createClubView: CreateClubView = (canvas, opt = {}) => {
   const sun = new THREE.DirectionalLight("#ffd9a0", 4.6), fill = new THREE.HemisphereLight("#a9c6f2", "#7c7a3c", 0.55); sun.castShadow = true; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.05; sun.shadow.radius = 2.2; scene.add(sun, sun.target, fill); scene.fog = new THREE.Fog("#d9c39a", 260, 520); scene.background = new THREE.Color("#d9c39a");
   const mat = skinMaterial(u), leaf = skinMaterial(u, true), leafD = leafDepth(u), land = new Land(u); scene.add(land.group);
   const still = new THREE.Group(), crowdG = new THREE.Group(), glow = new THREE.Group(); scene.add(still, crowdG, glow); let people: People | null = null; const bits = new Bits(); scene.add(bits.group); let sigLand = "", sigFolk = "";
-  const dim = skinMaterial({ ...u, uNight: { value: 0 } }, false, true), shut = new Map<string, THREE.Mesh>(), shook = new Map<string, number>(); let raid: RaidShow | null = null, raiding = false;
-  const works = new Map<string, { mesh: THREE.Mesh; key: string }>(), pop = new Map<string, number>(), shots = new Map<string, Promise<string>>();
+  const dim = skinMaterial({ ...u, uNight: { value: 0 } }, false, true), smoke = new Smoke(), shut = new Map<string, { t: number; low: ReturnType<typeof slump>; group: THREE.Group; doors: THREE.Mesh | null; sign: THREE.Mesh; floor: THREE.Mesh; at: [number, number, number]; puff: number }>(), shook = new Map<string, number>(); let raidKit: [string, string] | null = null, raid: RaidShow | null = null, raiding = false;
+  scene.add(smoke.mesh); const works = new Map<string, { mesh: THREE.Mesh; key: string }>(), pop = new Map<string, number>(), shots = new Map<string, Promise<string>>();
   // the squares under a building being placed: drawn over everything, so the model never hides them
   const tiles = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.86, 1.86).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.5, depthWrite: false, depthTest: false, toneMapped: false }), 200); tiles.frustumCulled = false; tiles.visible = false; tiles.renderOrder = 6; tiles.setColorAt(0, new THREE.Color()); scene.add(tiles); let ghostMesh: THREE.Mesh | null = null, ghostAt: Parameters<ClubView["ghost"]>[0] = null;
   let state: ClubState | null = null, W = 1, H = 1, dead = false, paused = false, slow = 0, time = 0, dusk = 0, duskTo = 0, fps = 60, chosen: string | null = null; const built = new Map<string, { mesh: THREE.Mesh; key: string; t: Thing; m: Model }>();
   const pose: CameraPose = { x: LAND / 2, y: LAND / 2, zoom: 0 }; let glide: { a: CameraPose; b: CameraPose; t: number; d: number } | null = null, vel: [number, number] | null = null;
 
   const inst = (key: string, at: { x: number; z: number; ry?: number; k?: number; ky?: number }[], leaves = false, cast = true, tint?: () => THREE.Color) => {
-    const m = set.models.get(key); if (!m || !at.length) return null; const q = new THREE.InstancedMesh(m.geo, leaves ? leaf : mat, at.length), o = new THREE.Object3D(); at.forEach((a, i) => { o.position.set(a.x, 0, a.z); o.rotation.y = a.ry ?? 0; const k = a.k ?? 1; o.scale.set(k, k * (a.ky ?? 1), k); o.updateMatrix(); q.setMatrixAt(i, o.matrix); if (tint) q.setColorAt(i, tint()); });
-    q.castShadow = cast; q.receiveShadow = true; if (leaves) q.customDepthMaterial = leafD; q.frustumCulled = false; still.add(q); return q;
+    const m = set.models.get(key); if (!m || !at.length) return null; const q = new THREE.InstancedMesh(away ? m.far : m.geo, leaves ? leaf : mat, at.length), o = new THREE.Object3D(); at.forEach((a, i) => { o.position.set(a.x, 0, a.z); o.rotation.y = a.ry ?? 0; const k = a.k ?? 1; o.scale.set(k, k * (a.ky ?? 1), k); o.updateMatrix(); q.setMatrixAt(i, o.matrix); if (tint) q.setColorAt(i, tint()); });
+    q.userData.m = m; q.castShadow = cast; q.receiveShadow = true; if (leaves) q.customDepthMaterial = leafD; q.frustumCulled = false; still.add(q); return q;
   };
-  const tall = (t: Thing) => 1 + 0.12 * stepOf(t.kind, t.level), size = (b: { t: Thing; mesh: THREE.Mesh }, w = 0) => { const n = stepOf(b.t.kind, b.t.level), k = 1 + 0.02 * n; b.mesh.scale.set(k * (1 - w * 0.6), (1 + 0.08 * n) * (1 + w), k * (1 - w * 0.6)); };
-  /** beaten in an attack: sheeted up, lights off */
-  function closed(id: string, on: boolean) {
-    const b = built.get(id), was = shut.get(id); if (on === !!was) return; if (b?.t.kind === "stadium") crowdG.visible = !on; gl.shadowMap.needsUpdate = true; if (was) { scene.remove(was); was.geometry.dispose(); shut.delete(id); if (b) b.mesh.material = mat; return; } if (!b) return;
-    const q = new THREE.Mesh(shutters(b.t.w * SQUARE, b.t.h * SQUARE, b.t.kind === "stadium" ? 2.6 : b.m.top), mat); q.castShadow = q.receiveShadow = true; q.position.copy(b.mesh.position).setY(0); scene.add(q); shut.set(id, q); b.mesh.material = dim;
+  const size = (b: { mesh: THREE.Mesh }, w = 0) => { b.mesh.scale.set(1 - w * 0.6, 1 + w, 1 - w * 0.6); };
+  /** From far away the thin and tiny parts are left out. */
+  let away = false; const wear = (id: string) => { const b = built.get(id), q = shut.get(id); if (b) b.mesh.geometry = (q && q.t >= FALL ? q.low : { near: b.m.geo, far: b.m.far })[away ? "far" : "near"]; };
+  function detail() { const v = across() > 27; if (v === away) return; away = v; built.forEach((_, id) => wear(id)); still.children.forEach((c) => { const m = c.userData.m as Model | undefined; if (m) (c as THREE.Mesh).geometry = v ? m.far : m.geo; }); }
+  const FALL = 0.13;
+  /** Beaten in an attack: the roof gives way, the takings fly, the lights die, shutters slam, a board drops. `now` = already so when we look. */
+  function closed(id: string, on: boolean, now = false) {
+    const b = built.get(id), was = shut.get(id); if (on === !!was) return; gl.shadowMap.needsUpdate = true;
+    if (was) { scene.remove(was.group); was.group.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); was.low.near.dispose(); was.low.far.dispose(); shut.delete(id); if (b) { b.mesh.material = mat; size(b); wear(id); if (b.t.kind === "stadium") crowdG.visible = true; } return; } if (!b) return;
+    const w = b.t.w * SQUARE, d = b.t.h * SQUARE, big = b.t.kind === "stadium", group = new THREE.Group(), solid = (g: THREE.BufferGeometry | null) => { if (!g) return null; const q = new THREE.Mesh(g, mat); q.castShadow = q.receiveShadow = true; q.visible = false; group.add(q); return q; };
+    const front = b.m.shuts.filter((s) => Math.abs(s[5]) < 40).sort((p, q) => q[2] - p[2])[0], sign = solid(board(big ? 2.3 : Math.min(1.25, 0.62 + w * 0.09)))!; sign.position.set(0, 0, 0); sign.rotation.set(0, big ? Math.PI / 4 : 0.12, 0.1); const at: [number, number, number] = big ? [d * 0.475, 3.4, d * 0.475] : [front ? front[0] * 0.5 : 0, Math.min(2.6, 0.9 + b.m.top * 0.22), (front ? front[2] : d * 0.3) + 0.35];
+    const q = { t: now ? 9 : 0, low: slump(b.m, big), group, doors: solid(shutters(b.m)), sign, floor: solid(litter(w, d))!, at, puff: 0 }; group.position.set(cx(b.t), 0, cz(b.t)); scene.add(group); shut.set(id, q); if (now) ruin(id, 0); else { smoke.ring(cx(b.t), cz(b.t), w, d, big ? 34 : 16); }
+  }
+  function ruin(id: string, dt: number) {
+    const q = shut.get(id)!, b = built.get(id); if (!b) return; const was = q.t, t = (q.t += dt), hit = (at: number) => was <= at && t > at, w = b.t.w * SQUARE, d = b.t.h * SQUARE, x = cx(b.t), z = cz(b.t), T = Math.min(b.m.top, 9);
+    if (t < 1.2) { size(b, -0.2 * Math.exp(-t * 6) * Math.cos(t * 21) * (dt ? 1 : 0)); if (hit(FALL) || hit(0.62) || hit(1.08)) gl.shadowMap.needsUpdate = true; } // three times, not every frame: it draws the whole club again
+    if (hit(FALL) || !dt) { wear(id); if (b.t.kind === "stadium") crowdG.visible = false; if (dt) { bits.spill(x, T * 0.45, z + d * 0.2, w); for (let i = 0; i < 9; i++) smoke.add(x + (Math.random() - 0.5) * w * 0.6, T * 0.75, z + (Math.random() - 0.5) * d * 0.5, (Math.random() - 0.5) * 3, 1.6 + Math.random() * 1.6, (Math.random() - 0.5) * 3, 0.9 + Math.random() * 0.8, 1.1 + Math.random() * 0.7, 0.7, i % 3 ? "#b9ad98" : "#6e6a66"); } }
+    b.mesh.material = t > 0.5 || (t > FALL && Math.sin(t * 60) > 0) ? dim : mat; q.floor.visible = t > 1;
+    if (q.doors) { q.doors.visible = t > 0.26; q.doors.position.y = 1.9 * (1 - drop((t - 0.26) / 0.3)); }
+    q.sign.visible = t > 0.5; const k = drop((t - 0.5) / 0.55); q.sign.position.set(q.at[0], q.at[1] + (1 - k) * 6, q.at[2]); q.sign.rotation.z = 0.1 + Math.sin(Math.max(0, t - 0.7) * 11) * 0.16 * Math.exp(-Math.max(0, t - 0.7) * 3); if (hit(0.7) && dt) smoke.ring(x + q.at[0], z + q.at[2] + 0.4, 2, 1, 7);
+    if (dt && t > 0.4 && (q.puff -= dt) < 0) { q.puff = t < 4 ? 0.22 : 0.75; smoke.add(x + w * 0.1 + (Math.random() - 0.5) * 0.8, T * 0.62, z - d * 0.08, 0.35, 1.5 + Math.random() * 0.5, -0.2, 0.55 + Math.random() * 0.35, 2.2, t < 4 ? 0.6 : 0.4, "#77736f"); }
   }
   /** Trees, fences, the town: everything drawn many at once. */
   function scatter(s: ClubState) {
@@ -58,10 +75,7 @@ export const createClubView: CreateClubView = (canvas, opt = {}) => {
     const f: typeof oak = [], whole = o.x1 - o.x0 >= LAND, gapX = new Set(s.things.filter((t) => t.kind === "road" && (t.y === o.y1 - 1 || t.y === o.y0)).map((t) => t.x + "," + t.y)), gapY = new Set(s.things.filter((t) => t.kind === "road" && (t.x === o.x1 - 1 || t.x === o.x0)).map((t) => t.x + "," + t.y));
     for (let x = o.x0; x < o.x1; x++) { if (!gapX.has(x + "," + o.y0)) f.push({ x: wx(x + 0.5), z: wx(o.y0), ry: 0, k: 1 }); if (!gapX.has(x + "," + (o.y1 - 1))) f.push({ x: wx(x + 0.5), z: wx(o.y1), ry: 0, k: 1 }); } for (let y = o.y0; y < o.y1; y++) { if (!gapY.has(o.x0 + "," + y)) f.push({ x: wx(o.x0), z: wx(y + 0.5), ry: Math.PI / 2, k: 1 }); if (!gapY.has(o.x1 - 1 + "," + y)) f.push({ x: wx(o.x1), z: wx(y + 0.5), ry: Math.PI / 2, k: 1 }); }
     inst(whole ? "fence.2" : "fence.1", f); const E = LAND + 18, row = [-1, 0].map((i) => ({ x: i * 25.5 + 2, z: -E, ry: 0 })), row2 = [-1, 0].map((i) => ({ x: -E, z: i * 25.5 + 2, ry: Math.PI / 2 })); inst("terrace.1", [...row, ...row2]); [...row, ...row2].forEach((r) => extra.push({ key: "terrace.1", ...r }));
-    const walls = s.things.filter((t) => t.kind === "wall"), on = new Map(walls.map((t) => [t.x + "," + t.y, t])); for (const l of [1, 2, 3]) { const w = walls.filter((t) => lookOf("wall", t.level) === l); inst(`wall.${l}`, w.map((t) => ({ x: cx(t), z: cz(t), ky: tall(t) }))); inst(`wallx.${l}`, w.filter((t) => on.has(t.x + 1 + "," + t.y)).map((t) => ({ x: cx(t), z: cz(t), ky: tall(t) }))); inst(`wallz.${l}`, w.filter((t) => on.has(t.x + "," + (t.y + 1))).map((t) => ({ x: cx(t), z: cz(t), ky: tall(t) }))); }
-    // what a level brings before the building itself changes: a flag and a lamp, then a second flag and bunting along the front
-    type Spot = { x: number; z: number; k?: number; ky?: number }; const poles: Spot[] = [], posts: Spot[] = [], strings: Spot[] = []; for (const t of s.things) { const n = many.has(t.kind) ? 0 : stepOf(t.kind, t.level); if (!n) continue; const a = t.w - 0.3, b = t.h - 0.3, x = cx(t), z = cz(t); poles.push({ x: x - a, z: z - b, k: 1.1 }); posts.push({ x: x + a, z: z + b }); if (n > 1) { poles.push({ x: x + a, z: z - b, k: 1.1 }); posts.push({ x: x - a, z: z + b }); for (let i = 0; i < t.w; i++) strings.push({ x: x + (i - (t.w - 1) / 2) * 2 * (a / t.w), z: z + b, k: a / t.w, ky: t.w / a }); } }
-    inst("flag.1", poles); inst("lamp.1", posts); inst("bunting.1", strings);
+    const walls = s.things.filter((t) => t.kind === "wall"), on = new Map(walls.map((t) => [t.x + "," + t.y, t])); for (const l of [1, 2, 3, 4, 5, 6, 7, 8]) { const w = walls.filter((t) => lookOf("wall", t.level) === l); inst(`wall.${l}`, w.map((t) => ({ x: cx(t), z: cz(t) }))); inst(`wallx.${l}`, w.filter((t) => on.has(t.x + 1 + "," + t.y)).map((t) => ({ x: cx(t), z: cz(t) }))); inst(`wallz.${l}`, w.filter((t) => on.has(t.x + "," + (t.y + 1))).map((t) => ({ x: cx(t), z: cz(t) }))); }
     return extra;
   }
   /** Everyone in the ground: those with a seat are only head and shoulders. */
@@ -77,9 +91,9 @@ export const createClubView: CreateClubView = (canvas, opt = {}) => {
   function lamps() { glow.children.slice().forEach((c) => { glow.remove(c); (c as THREE.InstancedMesh).dispose(); }); const at: number[][] = []; built.forEach(({ t, m }) => m.lamps.forEach((l) => at.push([cx(t) + l[0] * (l[1] > 5 ? 0.6 : 1), cz(t) + l[2] * (l[1] > 5 ? 0.6 : 1), l[3] * (l[1] > 5 ? 1.5 : 1)]))); if (!at.length) return; const q = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), glowMat, at.length), o = new THREE.Object3D(); at.forEach((a, i) => { o.position.set(a[0], 0.2, a[1]); o.scale.setScalar(a[2]); o.updateMatrix(); q.setMatrixAt(i, o.matrix); }); q.frustumCulled = false; glow.add(q); }
 
   async function apply(s: ClubState) {
-    const keys = new Set(["oak.1", "birch.1", "bush.1", "person.1", "fan.1", "sitter.1", "tuft.1", "rocks.1", "terrace.1", "flag.1", "lamp.1", "bunting.1", "fence.1", "fence.2"]); for (const t of s.things) if (t.kind === "wall") for (const a of ["wall", "wallx", "wallz"]) keys.add(`${a}.${lookOf("wall", t.level)}`); else if (t.kind !== "road") keys.add(keyFor(set, t.kind, t.level));
+    const keys = new Set(["oak.1", "birch.1", "bush.1", "person.1", "fan.1", "sitter.1", "tuft.1", "rocks.1", "terrace.1", "fence.1", "fence.2"]); for (const t of s.things) if (t.kind === "wall") for (const a of ["wall", "wallx", "wallz"]) keys.add(`${a}.${lookOf("wall", t.level)}`); else if (t.kind !== "road") keys.add(keyFor(set, t.kind, t.level));
     await set.need(keys); if (dead || state !== s) return; u.uKit1.value.set(s.kit[0]); u.uKit2.value.set(s.kit[1]);
-    const seen = new Set<string>(); for (const t of s.things) { if (many.has(t.kind) || t.level === 0) continue; seen.add(t.id); const key = keyFor(set, t.kind, t.level), was = built.get(t.id), m = set.models.get(key); if (!m) continue; if (was && was.key === key) { was.t = t; size(was); was.mesh.position.set(cx(t), 0, cz(t)); continue; } if (was) scene.remove(was.mesh); const mesh = new THREE.Mesh(m.geo, mat); mesh.castShadow = mesh.receiveShadow = true; mesh.position.set(cx(t), 0, cz(t)); mesh.userData.id = t.id; scene.add(mesh); built.set(t.id, { mesh, key, t, m }); size({ t, mesh }); }
+    const seen = new Set<string>(); for (const t of s.things) { if (many.has(t.kind) || t.level === 0) continue; seen.add(t.id); const key = keyFor(set, t.kind, t.level), was = built.get(t.id), m = set.models.get(key); if (!m) continue; if (was && was.key === key) { was.t = t; was.mesh.position.set(cx(t), 0, cz(t)); continue; } if (was) scene.remove(was.mesh); const mesh = new THREE.Mesh(away ? m.far : m.geo, mat); mesh.castShadow = mesh.receiveShadow = true; mesh.position.set(cx(t), 0, cz(t)); mesh.userData.id = t.id; scene.add(mesh); built.set(t.id, { mesh, key, t, m }); }
     built.forEach((b, id) => { if (!seen.has(id)) { scene.remove(b.mesh); built.delete(id); } });
     const busy = new Set<string>(); for (const t of s.things) if (t.busy !== undefined || (t.level === 0 && !many.has(t.kind))) {
       busy.add(t.id); const bare = t.level === 0, top = Math.min(8, bare ? 1.8 : (built.get(t.id)?.m.top ?? 3)), key = `${t.w},${t.h},${top.toFixed(1)},${bare}`; let w = works.get(t.id); if (w && w.key !== key) { scene.remove(w.mesh); w.mesh.geometry.dispose(); works.delete(t.id); w = undefined; }
@@ -88,7 +102,7 @@ export const createClubView: CreateClubView = (canvas, opt = {}) => {
     works.forEach((w, id) => { if (!busy.has(id)) { scene.remove(w.mesh); w.mesh.geometry.dispose(); works.delete(id); } });
     shut.forEach((_, id) => { if (!seen.has(id)) closed(id, false); });
     // the trees, the paths and the people are only laid out again when something they depend on has changed
-    const sg = JSON.stringify([s.open, s.kit, s.things.map((t) => [t.kind, t.x, t.y, t.kind === "road" || many.has(t.kind) ? (t.kind === "wall" ? t.level : Math.min(1, t.level)) : lookOf(t.kind, t.level) + stepOf(t.kind, t.level) / 10])]), sf = sg + JSON.stringify([s.crowd, s.players, s.builders, s.things.filter((t) => t.busy !== undefined || t.clearing).map((t) => t.id)]); if (sf === sigFolk) return;
+    const sg = JSON.stringify([s.open, s.kit, s.things.map((t) => [t.kind, t.x, t.y, t.kind === "road" || many.has(t.kind) ? (t.kind === "wall" ? t.level : Math.min(1, t.level)) : lookOf(t.kind, t.level)])]), sf = sg + JSON.stringify([s.crowd, s.players, s.builders, s.things.filter((t) => t.busy !== undefined || t.clearing).map((t) => t.id)]); if (sf === sigFolk) return;
     if (sg !== sigLand) land.paint(s, set, (t) => (many.has(t.kind) || t.level === 0 ? null : keyFor(set, t.kind, t.level)), scatter(s)); sigFolk = sf; people ??= (() => { const p = new People(set.models.get("person.1")!.geo, set.models.get("fan.1")!.geo, u); scene.add(p.group); return p; })(); people.settle(s, Array.from(built.values()).flatMap(({ t, m }) => m.fans.filter((f) => !f[4] && f[1] < 0.2).map((f) => [cx(t) + f[0], f[1], cz(t) + f[2], f[3]]))); if (sg !== sigLand) { crowd(); lamps(); } sigLand = sg; api.ghost(ghostAt); gl.shadowMap.needsUpdate = true; look();
   }
 
@@ -99,7 +113,7 @@ export const createClubView: CreateClubView = (canvas, opt = {}) => {
   function look() {
     const o = state?.open ?? { x0: 0, x1: LAND, y0: 0, y1: LAND }; pose.zoom = Math.min(1, Math.max(0, pose.zoom)); pose.x = Math.min(o.x1, Math.max(o.x0, pose.x)); pose.y = Math.min(o.y1, Math.max(o.y0, pose.y));
     const span = W < H ? across() : (across() * W) / H, dist = span / 2 / (Math.tan((FOV * Math.PI) / 360) * cam.aspect); target.set(wx(pose.x), 0, wx(pose.y)); const tilt = TILT - pose.zoom * 0.16;
-    cam.position.set(target.x + Math.sin(YAW) * Math.cos(tilt) * dist, Math.sin(tilt) * dist, target.z + Math.cos(YAW) * Math.cos(tilt) * dist); cam.lookAt(target); cam.near = Math.max(2, dist * 0.35); cam.far = dist * 3 + 200; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); people?.far(across() > 34); (scene.fog as THREE.Fog).near = dist * 1.06; (scene.fog as THREE.Fog).far = dist * 2.0 + 40; refit();
+    cam.position.set(target.x + Math.sin(YAW) * Math.cos(tilt) * dist, Math.sin(tilt) * dist, target.z + Math.cos(YAW) * Math.cos(tilt) * dist); cam.lookAt(target); cam.near = Math.max(2, dist * 0.35); cam.far = dist * 3 + 200; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); people?.far(across() > 21); detail(); (scene.fog as THREE.Fog).near = dist * 1.06; (scene.fog as THREE.Fog).far = dist * 2.0 + 40; refit();
   }
   let fitted = 0; /** the shadow picture covers what you can see, and is only drawn again when that changes a lot */
   function refit() { const r = Math.min(74, across() * 1.15 + 14), key = Math.round(Math.log2(r) * 3) * 1e4 + Math.round(target.x / (r * 0.3)) * 100 + Math.round(target.z / (r * 0.3)); if (key === fitted) return; fitted = key; const c = sun.shadow.camera; c.left = c.bottom = -r; c.right = c.top = r; c.near = 10; c.far = 320; c.updateProjectionMatrix(); sun.target.position.copy(target); sun.position.copy(target).addScaledVector(u.uSun.value, 160); sun.target.updateMatrixWorld(); gl.shadowMap.needsUpdate = true; }
@@ -124,7 +138,7 @@ export const createClubView: CreateClubView = (canvas, opt = {}) => {
     if (glide) { glide.t += dt * 1000; const k = ease(Math.min(1, glide.t / glide.d)); for (const q of ["x", "y", "zoom"] as const) pose[q] = glide.a[q] + (glide.b[q] - glide.a[q]) * k; if (glide.t >= glide.d) glide = null; look(); } else if (vel) { api.camera.pan(vel[0] * dt, vel[1] * dt); const k = Math.exp(-dt * 5); vel = [vel[0] * k, vel[1] * k]; if (Math.hypot(...vel) < 8) vel = null; }
     built.forEach((b, id) => { const y = id === chosen ? 0.6 + Math.sin(time * 4) * 0.1 : 0; b.mesh.position.y += (y - b.mesh.position.y) * Math.min(1, dt * 14); const p = pop.get(id); if (p !== undefined) { const q = p + dt; if (q > 0.7) { pop.delete(id); size(b); } else { pop.set(id, q); const w = Math.exp(-q * 6) * Math.sin(q * 20) * 0.16; size(b, w); } } });
     shook.forEach((q, id) => { const b = built.get(id), n = q + dt; if (!b) { shook.delete(id); return; } const a = n > 0.32 ? 0 : Math.sin(n * 70) * 0.13 * (1 - n / 0.32); b.mesh.position.x = cx(b.t) + a; b.mesh.position.z = cz(b.t) - a * 0.6; if (n > 0.32) shook.delete(id); else shook.set(id, n); });
-    if (ghostMesh) ghostMesh.position.y = 0.45 + Math.sin(time * 4) * 0.08; if (bits.busy) bits.step(dt, near); if (!raiding) people?.step(dt, target.x, target.z, across() * Math.max(0.8, (H / W) * 0.8) + 5); gl.info.reset(); gl.render(scene, cam);
+    if (ghostMesh) ghostMesh.position.y = 0.45 + Math.sin(time * 4) * 0.08; shut.forEach((_, id) => ruin(id, dt)); if (bits.busy) bits.step(dt, near); if (smoke.busy) smoke.step(dt); if (!raiding) people?.step(dt, target.x, target.z, across() * Math.max(0.8, (H / W) * 0.8) + 5); gl.info.reset(); gl.render(scene, cam);
   }
   const DPR = { low: 1.25, mid: 1.6, high: 2 }, SH = { low: 1024, mid: 2048, high: 3072 };
   function tier(q: Quality) { quality = q; gl.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, DPR[q])); sun.shadow.mapSize.set(SH[q], SH[q]); sun.shadow.map?.dispose(); sun.shadow.map = null; gl.shadowMap.needsUpdate = true; gl.setSize(W, H, false); }
@@ -142,23 +156,23 @@ export const createClubView: CreateClubView = (canvas, opt = {}) => {
       const put = () => { const m = set.models.get(key); if (!m || ghostMesh || ghostAt?.kind !== g.kind || dead) return; ghostMesh = new THREE.Mesh(m.geo, /^(oak|birch|bush)/.test(key) ? leaf : mat); ghostMesh.receiveShadow = true; ghostMesh.userData.key = key; scene.add(ghostMesh); at(); }; if (set.models.has(key)) put(); else void set.need(new Set([key])).then(() => ghostAt && api.ghost(ghostAt));
     },
     collect(id, what, to = { x: W / 2, y: 40 }) { const b = built.get(id); if (b) { bits.coins(new THREE.Vector3(cx(b.t), b.m.top + 0.6, cz(b.t)), to, what, Math.max(0.4, across() / 38)); pop.set(id, 0.12); } },
-    celebrate(id) { const b = built.get(id); if (b && state) { bits.dust(cx(b.t), cz(b.t), b.t.w * SQUARE, b.t.h * SQUARE, state.kit); pop.set(id, 0); } },
+    celebrate(id) { const b = built.get(id); if (b && state) { smoke.ring(cx(b.t), cz(b.t), b.t.w * SQUARE, b.t.h * SQUARE, 18); bits.confetti(cx(b.t), cz(b.t), b.t.w * SQUARE, b.t.h * SQUARE, raidKit ?? state.kit); pop.set(id, 0); } },
     camera: {
       get: () => ({ ...pose }), set(p, ms = 0) { vel = null; const b = { ...pose, ...p }; if (ms) glide = { a: { ...pose }, b, t: 0, d: ms }; else { glide = null; Object.assign(pose, b); look(); } },
       pan(dx, dy) { glide = null; const a = ground(W / 2, H / 2)?.clone(), b = ground(W / 2 - dx, H / 2 - dy); if (a && b) { pose.x += (b.x - a.x) / SQUARE; pose.y += (b.z - a.z) / SQUARE; look(); } },
       zoomBy(k, px, py) { glide = null; const a = ground(px, py)?.clone(); pose.zoom -= Math.log(k) / Math.log(CLOSE / wide()); look(); const b = ground(px, py); if (a && b) { pose.x += (a.x - b.x) / SQUARE; pose.y += (a.z - b.z) / SQUARE; look(); } }, fling(vx, vy) { glide = null; vel = [vx, vy]; },
     },
     raid(r) {
-      if (!r) { if (!raiding) return; raiding = false; raid?.hide(); if (people) people.group.visible = true; Array.from(shut.keys()).forEach((id) => closed(id, false)); return; }
-      raiding = true; if (people) people.group.visible = false; const a = set.models.get("person.1"), b = set.models.get("fan.1"); if (!a || !b || dead) return; if (!raid) { raid = new RaidShow(a.geo, b.geo, u); scene.add(raid.group); }
-      for (const id in r.hurt) closed(id, r.hurt[id] <= 0); shut.forEach((_, id) => { if (!(id in r.hurt)) closed(id, false); });
+      if (!r) { if (!raiding) return; raiding = false; raidKit = null; raid?.hide(); if (people) people.group.visible = true; Array.from(shut.keys()).forEach((id) => closed(id, false)); return; }
+      const first = !raiding; raiding = true; raidKit = r.kit; if (people) people.group.visible = false; const a = set.models.get("person.1"), b = set.models.get("fan.1"); if (!a || !b || dead) return; if (!raid) { raid = new RaidShow(a.geo, b.geo, u); scene.add(raid.group); }
+      for (const id in r.hurt) closed(id, r.hurt[id] <= 0, first); shut.forEach((_, id) => { if (!(id in r.hurt)) closed(id, false); });
       raid.show(r, (id) => { const q = built.get(id); return q ? { x: cx(q.t), z: cz(q.t), top: api.top(id), w: q.t.w * SQUARE } : null; }, across());
     },
-    hit(id) { const b = built.get(id); if (b) { shook.set(id, 0); bits.puff(cx(b.t), cz(b.t), b.t.w * SQUARE, b.t.h * SQUARE, Math.min(4, b.m.top)); } },
+    hit(id) { const b = built.get(id); if (b) { shook.set(id, 0); for (let i = 0; i < 5; i++) smoke.add(cx(b.t) + (Math.random() - 0.5) * b.t.w * 1.3, Math.min(4, b.m.top) * (0.3 + Math.random() * 0.4), cz(b.t) + b.t.h * 0.7, (Math.random() - 0.5) * 3, 0.7, 1 + Math.random() * 1.5, 0.45 + Math.random() * 0.35, 0.5 + Math.random() * 0.2, 0.7, "#d8c7a4"); } },
     setDusk(v) { duskTo = v; if (!time) { dusk = v; light(); } }, setQuality(q) { auto = q === "auto"; if (q !== "auto") tier(q); },
     resize() { W = canvas.clientWidth || 390; H = canvas.clientHeight || 664; cam.aspect = W / H; tier(quality); look(); }, pause(v) { paused = v; }, step,
     stats: () => ({ draws: gl.info.render.calls, triangles: gl.info.render.triangles, fps: Math.round(fps), quality }),
-    dispose() { dead = true; land.dispose(); bits.dispose(); raid?.dispose(); dim.dispose(); shut.forEach((m) => m.geometry.dispose()); tiles.geometry.dispose(); (tiles.material as THREE.Material).dispose(); works.forEach((w) => w.mesh.geometry.dispose()); people?.dispose(); set.dispose(); [mat, leaf, leafD, fanMat, glowMat].forEach((m) => m.dispose()); u.uSkin.value?.dispose(); u.uBump.value?.dispose(); u.uLeaf.value?.dispose(); scene.environment?.dispose(); gl.dispose(); },
+    dispose() { dead = true; land.dispose(); bits.dispose(); raid?.dispose(); dim.dispose(); shut.forEach((q) => { q.group.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); q.low.near.dispose(); q.low.far.dispose(); }); smoke.dispose(); tiles.geometry.dispose(); (tiles.material as THREE.Material).dispose(); works.forEach((w) => w.mesh.geometry.dispose()); people?.dispose(); set.dispose(); [mat, leaf, leafD, fanMat, glowMat].forEach((m) => m.dispose()); u.uSkin.value?.dispose(); u.uBump.value?.dispose(); u.uLeaf.value?.dispose(); scene.environment?.dispose(); gl.dispose(); },
   };
   light(); api.resize(); return api;
 };
