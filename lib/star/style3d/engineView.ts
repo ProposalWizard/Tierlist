@@ -49,6 +49,7 @@ import { HOME_MATCH_BUILD } from "./toon/shader";
 import { playerLookFor } from "../playerLook";
 import { TOON_PLAYER_HEADS, toonBodyFor, toonHeadFor, toonHairFor, toonSkinFor, toonYou, type ToonHead } from "./toon/bodies";
 import { addClips, clipInfo, ClipPlayer, loadAnims3d } from "../three3d/footballAnims";
+import { createSkillPlay } from "./skillPlay";
 import { faceFromUrl } from "../three3d/faceFromUrl";
 import { motionLook } from "../motionLook";
 import { newNumberCanvas, drawShirtNumber } from "../signing3dTextures";
@@ -552,6 +553,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   /** The same men, as a list (iterating a Map needs a newer compile target). */
   const list: Body[] = [];
   const info = (n: string) => clipInfo(fb as any, n);
+  /** Your dribble run: the move your thumb made and the run's marks (skillPlay.ts; asked below in frame, moveMocap and the ball). */
+  const skills = createSkillPlay(THREE, root, loader, (n) => info(n)?.plants);
   const loopSpeed: Record<string, number> = { jog: 3.2, sprint: 7.4, run: 5.2, walk: 1.4 };
   for (const n of Object.keys(loopSpeed)) { const s = info(n)?.speed; if (typeof s === "number") loopSpeed[n] = s; }
   /** Motion: Mocap (Settings → Look). Off (Old): every body moves exactly as it did before 9 Oct 2026. */
@@ -902,6 +905,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
 
   /** An outfield man's moves, Motion: Mocap. Runs the mixer itself. */
   const moveMocap = (b: Body, fig: EngineFrameFigure, f: EngineFrame, dt: number, sp: number, want: number | null) => {
+    if (skills.step(b, fig, dt)) return; // a skill move on a dribble run (skillPlay.ts)
     const u = sp / (b.k * figNow());
     const onceActive = () => {
       if (!b.state.startsWith("once:")) return false;
@@ -2237,6 +2241,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       }
       mssPrevPhase = f.phase;
       // people
+      skills.frame(f);
       const you = f.figures.find((g) => g.sid === "you");
       for (const g of f.figures) {
         let at = { x: g.x, y: g.y };
@@ -2318,6 +2323,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           v.copy(handA).add(handB).multiplyScalar(0.5);
           if (ball.parent) { ball.parent.updateMatrixWorld(true); ball.parent.worldToLocal(v); }
         }
+        skills.ball(v, bodies.get("you"), dt, bs); // a skill move has it: where his boots send it (skillPlay.ts)
         const dd = Number.isFinite(lastBall.x) ? v.distanceTo(lastBall) : 0;
         if (dd > 1e-4 && dd < 3) {
           const ax = ballAx.subVectors(v, lastBall).cross(Y).normalize().negate();
@@ -2432,6 +2438,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       new Set(smallMaps.values()).forEach((t) => t?.dispose()); smallMaps.clear();
       goldSparks.forEach((s) => s.material.dispose()); goldTex.dispose();
       mss?.dispose(); mss = null;
+      skills.dispose();
       svg.remove();
       camBtn?.remove();
       canvas3d.removeEventListener("webglcontextlost", onLostEv);
