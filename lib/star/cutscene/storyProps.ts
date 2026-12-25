@@ -1010,7 +1010,17 @@ function drawWash(g: CanvasRenderingContext2D, x: number, y: number, w: number, 
   g.restore();
 }
 function phoneBody(b: Build, P: Parts, back = "#1b1d22") { P.rbox(0.073, 0.152, 0.0085, 0.004, 0, 0, 0, back, [0, 0, 0], undefined, 2); P.rbox(0.022, 0.03, 0.002, 0.001, -0.019, 0.053, -0.005, tone(back, -0.3)); }
+/** The house phone's receiver: cream, two round ends, its curly flex hanging. */
+function handset(b: Build): PropObj {
+  const c = "#e6dcc3", P = b.parts();
+  P.rbox(0.03, 0.15, 0.022, 0.009, 0, 0, -0.012, c); P.rbox(0.052, 0.05, 0.036, 0.016, 0, 0.078, 0.002, c); P.rbox(0.052, 0.05, 0.036, 0.016, 0, -0.078, 0.002, c);
+  P.rbox(0.03, 0.03, 0.004, 0.002, 0, 0.078, 0.02, "#6f675a"); P.rbox(0.03, 0.03, 0.004, 0.002, 0, -0.078, 0.02, "#6f675a");
+  for (let i = 0; i < 11; i++) P.rbox(0.013, 0.007, 0.013, 0.003, 0.004 * (i % 2 ? 1 : -1), -0.112 - i * 0.012, -0.008 - i * 0.004, tone(c, -0.12));
+  b.solid(P, { rough: 0.42 });
+  return b.done({ grip: [0, 0, -0.004], centre: [0, 0, 0], tip: [0, 0.1, 0] }, { hold: { r: 0.014, wide: 0.2, long: 0.03 }, mid: [0, 0, -0.012] });
+}
 function phone(b: Build): PropObj {
+  if (b.state === "handset") return handset(b);
   const body = b.thin(false, 0.0055), P = b.parts(); phoneBody(b, P); b.solid(P, { rough: 0.25 }, body);
   const c = phoneScreen(b), t = b.tex(c);
   const m = new b.T.MeshBasicMaterial({ map: t }); b.disp.push(m);
@@ -1267,7 +1277,9 @@ export type HoldHow =
   /** Opened out in both hands, arms apart (a newspaper). */
   | "wide"
   /** Under his arm (a folder). */
-  | "under";
+  | "under"
+  /** To his ear (a telephone). */
+  | "ear";
 
 interface StoryThing { kind: PropSpec["kind"]; state?: string; label?: string; hold: HoldHow; /** Width and height of what a close shot must show, metres. */ size: [number, number]; /** How a close camera looks at it at rest: degrees above level (90 straight down), and round it. */ look: [number, number]; /** Its middle from where it is put (a flask's is half way up, a hanging shirt's below the hook). */ mid?: Vec3; /** Carried in both hands: half the way between them. */ span?: number }
 /** The script's words for things → the thing. A word can carry the scene or the case after an @ ("phone@video"). */
@@ -1325,6 +1337,8 @@ export const STORY_PROPS: Record<string, StoryThing> = {
   grill: { kind: "mixed-grill", hold: "carry", size: [0.38, 0.32], look: [48, 0], mid: [0, 0.03, 0], span: 0.135 },
   orange: { kind: "orange", hold: "cup", size: [0.12, 0.12], look: [42, 12], mid: [0, 0.03, 0] },
   phone: { kind: "phone", state: "dark", hold: "phone", size: [0.078, 0.156], look: [74, 0] },
+  /** The house phone, to his ear. */
+  handset: { kind: "phone", state: "handset", hold: "ear", size: [0.09, 0.24], look: [60, 0] },
   "phone@call": { kind: "phone", state: "call", label: "Cass", hold: "phone", size: [0.078, 0.156], look: [74, 0] },
   "phone@chat": { kind: "phone", state: "chat", label: "Cass|feb. dont forget", hold: "phone", size: [0.078, 0.156], look: [74, 0] },
   "phone@video": { kind: "phone", state: "video", hold: "phone", size: [0.078, 0.156], look: [74, 0] },
@@ -1399,6 +1413,7 @@ export function holdTracks(actor: string, prop: string, how: HoldHow, at: number
     case "side": return [take, reach(H, m([-0.27, y0 - 0.66, 0.06]), m([0, -0.96, 0.28]), m([1, 0, 0]), "fist", m([-0.4, 0, -1]))];
     case "carry": { const w = (o.span ?? 0.15) - 0.012, y = y0 - (o.seated ? 0.24 : 0.34); return [take, reach(H, m([-w, y, 0.33]), m([0.1, -0.1, 1]), m([1, 0.1, 0]), "flat"), reach(other, m([w, y, 0.33]), m([-0.1, -0.1, 1]), m([-1, 0.1, 0]), "flat")]; }
     case "wide": { const w = (o.span ?? 0.28) - 0.027; return [take, reach(H, m([-w, y0 - 0.17, 0.34]), m([0.98, 0.1, 0.12]), m([0.04, 0.42, -0.9]), "open"), reach(other, m([w, y0 - 0.17, 0.34]), m([-0.98, 0.1, 0.12]), m([-0.04, 0.42, -0.9]), "open")]; }
+    case "ear": return [take, reach(H, m([-0.115, y0 + 0.17, 0.1]), m([0.12, 0.8, 0.58]), m([0.98, 0.05, -0.18]), "grip", m([-0.8, -0.6, 0.25]))];
     case "under": return [take, reach(H, m([-0.2, y0 - 0.42, 0.16]), m([0.25, -0.25, 0.93]), m([0.95, 0.1, -0.25]), "open", m([-0.5, 0, -1]))];
   }
 }

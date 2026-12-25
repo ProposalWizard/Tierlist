@@ -5,10 +5,11 @@
  * (scripts/story-mode/places.mjs), public/star/story/*.webp.
  */
 import { useEffect, useRef, useState } from "react";
+import stills from "@/lib/star/storyMode/stills.json";
 import type { StoryMood, StoryPlace } from "@/lib/star/storyMode/types";
 
 /** The stills there are: place- is the score card's, wide- is what the place's scenes open on, for the wait before one (a name that is not here shows the plain light only). */
-const HAVE = new Set<string>(["rec-rain", "rec-golden", "street-night", "cage-night", "training-ground-overcast", "training-ground-day", "pitch-floodlit", "pitch-golden", "pitch-day"].map((x) => `place-${x}`).concat(["rec-rain", "rec-golden", "street-night", "cage-night"].map((x) => `wide-${x}`)));
+const HAVE = new Set<string>(stills);
 /** A place has two: upright, and for a wide screen (-w). */
 const wide = () => typeof window !== "undefined" && window.innerWidth >= window.innerHeight;
 export const pic = (name: string): string | null => (HAVE.has(name) ? `/star/story/${name}${/^(place|wide)-/.test(name) && wide() ? "-w" : ""}.webp` : null);

@@ -157,8 +157,11 @@ export default function TalkUI({ line, head, answers, clock = null, onAdvance, o
     // (and window.__talkFast runs through them, for a test that only wants the end)
     const w = window as unknown as { __talkHold?: boolean; __talkFast?: boolean };
     const go = () => { if (w.__talkHold) id = window.setTimeout(go, 200); else next(); };
-    id = window.setTimeout(go, w.__talkFast ? 40 : readSeconds(text) * 1000);
-    return () => window.clearTimeout(id);
+    // Nobody is reading while the tab is away: the clock stops, and the piece gets its whole time again on the way back.
+    const start = () => { window.clearTimeout(id); if (!document.hidden) id = window.setTimeout(go, w.__talkFast ? 40 : readSeconds(text) * 1000); };
+    start();
+    document.addEventListener("visibilitychange", start);
+    return () => { window.clearTimeout(id); document.removeEventListener("visibilitychange", start); };
   }, [line, ready, cur.read, pages.length, text, next]);
   /** A tap or a key: not in the first moment, so the tap that chose the last answer cannot also skip this line. */
   const skip = useCallback(() => { if (performance.now() - shownAt.current > 220) next(); }, [next]);
