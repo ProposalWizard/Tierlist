@@ -14,7 +14,7 @@ Play both games: [LINK, only if Harry says yes]
 
 [Chapters from the final cut]
 
-Claude Code on Opus 5.6, Codex on GPT-6.3 Astra, both on [SETTING]. Time-lapses sped up. Both games made from scratch by the AIs, with invented players. Not made with or endorsed by Sports Interactive, SEGA, OpenAI or Anthropic.
+Claude Code on Opus 5.6, Codex on GPT-6.3 Astra, both set to High. Time-lapses sped up. Both games made from scratch by the AIs, with invented players. Not made with or endorsed by Sports Interactive, SEGA, OpenAI or Anthropic.
 
 #ChatGPT #Claude #FM27 #FootballManager #AI
 

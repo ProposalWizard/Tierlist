@@ -5,7 +5,7 @@ Teleprompter: `teleprompter.html`. Round timer: `timer.html` (1/2/3 = round, Spa
 
 ## 1. Before the first Enter
 - [ ] ChatGPT Plus + Codex app, and the Claude Code desktop app, both signed in.
-- [ ] Models: **Opus 5.6** and **GPT-6.3 Astra**, the **same setting on both**. Both offer Extra (or Extra high)? Use it on both. Codex stops at High? Put Claude on High too. Film both pickers.
+- [ ] Models: **Opus 5.6** and **GPT-6.3 Astra**, **both set to High** (Codex stops at High on Harry's app, 25 Dec, so Claude comes down from Extra). Film both pickers.
 - [ ] Both apps set so they edit files and run things without asking. If one still asks, click Allow. That is not a message.
 - [ ] Two EMPTY Desktop folders, `fm27/claude` and `fm27/gpt`. Not inside the Knowitball project.
 - [ ] OBS: Claude left, Codex right, webcam bottom right, timer top middle. 1080p. New file every 10 minutes.
