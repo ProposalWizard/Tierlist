@@ -35,7 +35,7 @@ def strip(fr, y, a):
 
 
 UI = {"old match": [(0, 0, 390, 108, "the site menu"), (8, 118, 382, 156, "the scoreboard"), (8, 158, 382, 200, "the stats")], "new match": [(8, 12, 382, 56, "the scoreboard"), (8, 60, 382, 98, "the stats")],
-      "old goalie": [(0, 0, 390, 100, "the site menu"), (12, 112, 378, 160, "the bank and streak"), (90, 172, 300, 238, "the hint")], "new goalie": [(12, 10, 378, 58, "the bank and streak"), (90, 70, 300, 136, "the hint")]}   # css boxes of the game's own words
+      "old goalie": [(0, 0, 390, 100, "the site menu"), (12, 112, 378, 160, "the bank and streak"), (90, 172, 300, 238, "the hint")], "old awards": [(12, 10, 378, 118, "the title"), (12, 118, 378, 418, "the trophies"), (12, 455, 378, 543, "the Golden Boot card")], "new goalie": [(12, 10, 378, 58, "the bank and streak"), (90, 70, 300, 136, "the hint")]}   # css boxes of the game's own words
 TOP = 478   # on a whole-phone shot the phone starts here: day chip and caption on the plain dark ground above it
 
 
@@ -251,27 +251,53 @@ class S1(Base):
 
 # ================================================================ s2: a centre-back won the Golden Boot
 class S2(Base):
-    clips = ["s2-before", "s2-now", "s2-list"]; pause = {"L3": 0.15, "L7": 0.5}; like = "if he still deserves it"; cap_y = 1180
-    B, N = "8 OCT 2026", "25 DEC 2026"; WHY = "winner put back from our notes"
-    MAN = (162.5, 311); WORD = (764, 690)   # the middle of the winner in the frozen picture (css px), and where the word by him goes (screen px)
+    """BEFORE is the real season awards screen of 8 Oct 2026 (b08c900ef), run again: a season that version played by itself, which Khusanov won on 24. NOW is today's awards night."""
+    clips = ["s2-old", "s2-now"]; pause = {"L3": 0.15, "L7": 0.5}; like = "if he still deserves it"; cap_y = 1180; cap_size = {("L3", 0): 49, ("L3", 2): 54, ("L7", 0): 66, ("L7", 1): 66}
+    B, N = "8 OCT 2026", "25 DEC 2026"; TOP2 = 604     # the words sit on the plain dark ground above this line: day chip, caption, tag. The phone starts under it
+    CARD, FACE, GOALS, TEAM = (195, 499), (88, 511), (354, 511), (195, 350)   # css px on the old screen: the Golden Boot card, his face and name, the 24, and him up front in the Team of the Season
+    MAN = (162.5, 311); WORD = (764, 690)   # today: the middle of the winner in the frozen picture (css px), and where the word by him goes (screen px)
 
     def setup(self):
-        self.b, self.a, self.lst = (self.clip(n, 0, 0, W / 390) for n in self.clips); o, p = self.on, self.part
-        self.hb, self.ha = len(self.b) - 1, len(self.a) - 1   # the frozen picture = the last one in each clip: the same moment of the same night
-        self.full = (195, 346.6, W / 390); self.start = (174, 316.5, 3.184)   # the whole phone picture, one to one; and a bit closer for the walk (far left, so the day tag never covers GOLDEN BOOT)
-        self.stop = (207.7, 333.4, 3.1); self.near = (178, 330, 3.3)               # the frozen picture: he stands left of the middle, the word goes on his right
+        self.b, self.a = self.clip("s2-old", 0, 0, 3), self.clip("s2-now", 0, 0, W / 390); o, p = self.on, self.part; put = lambda x, y, s, X=540, Y=960: (x + (540 - X) / s, y + (960 - Y) / s, s)
+        self.ha = len(self.a) - 1; self.still = 100   # today: the frozen picture = the last one. The old screen: a picture with every card in and no scrolling yet
+        self.wide = put(195, 0, 1.62, 540, self.TOP2); self.card = put(*self.CARD, 2.6, 510, 850); self.card2 = put(*self.CARD, 2.74, 510, 850); self.team = put(*self.TEAM, 3.3, 540, 880)
+        self.nwide = put(195, 0, 1.7, 540, self.TOP2); self.full = (195, 346.6, W / 390); self.stop = (207.7, 333.4, 3.1); self.near = (195, 499, 3.3); self.near2 = (178, 330, 3.3)
 
-    # ---- pictures: the awards room, one filmed picture for every picture here
-    def L1(self, t): return self.walk(t)
+    def old(self, f, cam):
+        """the old screen under the plain dark ground, with the date and the honest line side by side above it"""
+        fr = cover(phone(self.b.view(f, cam), cam), self.TOP2 - 30); self.cap_at = 424; x, y = 64, 506; s = tag("BEFORE", self.B); n = note(); paste(fr, s, x - 20, y - 20); nx = x + s.w - 40 + 16; paste(fr, n, nx - 16, y + (s.h - 40 - (n.h - 32)) / 2 - 16)
+        self.boxes = [(x, y, x + s.w - 40, y + s.h - 40, "the tag"), (nx, y, nx + n.w - 32, y + n.h - 32, "the line by the tag")]; self.seen = (cam, "old awards", self.TOP2 - 4); return fr
 
-    def L2(self, t): return self.walk(t)
+    def only(self, fr, cam, a):
+        """everything but the Golden Boot card goes dark"""
+        (x0, y0), (x1, y1) = at(cam, 11, 454), at(cam, 379, 544); keep = fr[int(y0):int(y1), max(0, int(x0)):int(x1)].copy(); top = fr[:self.TOP2 - 30].copy(); fr = (fr * (1 - .58 * a)).astype(np.uint8); fr[int(y0):int(y1), max(0, int(x0)):int(x1)] = keep; fr[:self.TOP2 - 30] = top; return fr
 
-    def walk(self, t):
-        o = self.on["L2"]; cam = mix(self.start, self.full, t / 1.3) if t < o + .2 else mix(self.full, self.stop, (t - o - .2) / (self.on["L3"] - o - .2))
-        fr = self.b.view(min(self.hb, t * FPS), cam); self.foot(fr, "BEFORE", self.B, self.WHY); return fr
+    def L1(self, t): return self.old(min(109, 26 + t * FPS), mix(self.wide, self.card, (t - 1.15) / .5))
+
+    def L2(self, t):
+        """slowly in on his card, then the 24"""
+        o, q = self.on["L2"], t - self.part["L2"][1] - .1; k = (t - o) / (self.on["L3"] - o); cam = tuple(a + (b - a) * k for a, b in zip(self.card, self.card2)); fr = self.only(self.old(self.still, cam), cam, ease((t - o) / .4))
+        if q > 0: x, y = at(cam, 352, 511); ring(fr, x, y, 86, 74, p=q / .3)
+        return fr
+
+    def L3(self, t):
+        """ring on him and what he really is, then the scroll down that old screen did: up front in the Team of the Season"""
+        p, u = self.part["L3"], t - self.on["L3"]; v = t - p[2] + .1
+        if v < 0:
+            fr = self.only(self.old(self.still, self.card2), self.card2, 1); x, y = at(self.card2, 114, 511); ring(fr, x, y, 250, 74, p=(u - .1) / .35)
+            a = (t - p[1] + .08) / .3
+            if a > 0: x, y = at(self.card2, 271, 511); paste(fr, self.word("CENTRE-BACK", RED, 36), x, y, .8 + .2 * pop(a), out(a / .4), "c")
+            return fr
+        cam = mix(self.card2, self.team, (v - .1) / .9); fr = self.old(110 + min(v / 1.0, 1) * 40 if v < 1.0 else 150, cam); w = v - 1.05
+        if w > 0: x, y = at(cam, *self.TEAM); fr = self.dark(fr, [(x, y, 330)], ease(w / .25)); ring(fr, x, y, 176, 132, p=w / .3)
+        return fr
+
+    def dark(self, fr, spots, a):
+        """dim the game round the point, but not our own words above it"""
+        top = fr[:self.TOP2 - 30].copy(); fr = light(fr, spots, a, .5); fr[:self.TOP2 - 30] = top; return fr
 
     def marks(self, fr, word, col, r=1.0, a=1.0, dark=1.0):
-        """the ring on him and one arrow from the word: the same two marks, in the same place, in both clips"""
+        """today: the ring on him and one arrow from the word"""
         x, y = at(self.stop, *self.MAN); lx, ly = self.WORD; fr = light(fr, [(x, y, 260), (lx, ly, 170)], dark, .5)
         ring(fr, x, y, 178, 262, p=r, th=14); arrow(fr, lx - 40, ly + 112, x + 204, y + 42, a, 17, 52)
         if a > 0: paste(fr, self.word(word, col), lx, ly, .8 + .2 * pop(a), out(a / .4), "c")
@@ -279,24 +305,17 @@ class S2(Base):
 
     @staticmethod
     @functools.lru_cache(None)
-    def word(w, col):
-        f = F("Black", 62); ls = w.split("|"); wd = int(max(f.getlength(x) for x in ls)) + 56; im = Image.new("RGBA", (wd, 78 * len(ls) + 26)); d = ImageDraw.Draw(im); d.rounded_rectangle([0, 0, im.width - 1, im.height - 1], 20, fill=col + (255,))
-        for i, x in enumerate(ls): d.text(((wd - f.getlength(x)) / 2, 2 + 78 * i), x, font=f, fill=(WHITE if col == RED else INK) + (255,))
+    def word(w, col, z=62):
+        f = F("Black", z); ls = w.split("|"); k = z / 62; lh = int(78 * k); wd = int(max(f.getlength(x) for x in ls) + 56 * k); im = Image.new("RGBA", (wd, lh * len(ls) + int(26 * k))); d = ImageDraw.Draw(im); d.rounded_rectangle([0, 0, im.width - 1, im.height - 1], int(20 * k), fill=col + (255,))
+        for i, x in enumerate(ls): d.text(((wd - f.getlength(x)) / 2, 2 + lh * i), x, font=f, fill=(WHITE if col == RED else INK) + (255,))
         return Sprite(shadowed(im, 12, 6, 130, 26))
 
-    def L3(self, t):
-        p, u = self.part["L3"], t - self.on["L3"]
-        if t >= p[2] - .04: return self.listing(t, p[2] - .04)
-        fr = self.marks(self.b.view(self.hb, self.stop), "CENTRE-|BACK", RED, (u - .1) / .3, (t - p[1] + .08) / .3, ease(u / .25)); self.foot(fr, "BEFORE", self.B, self.WHY); return fr
-
-    def listing(self, t, t0):
-        """the game's own list of the three nominees, up on the stage"""
-        cam = mix((204.5, 357, 3.3), (204.5, 353, 3.62), (t - t0) / 2.6); fr = self.lst.view(0, cam); x, y = at(cam, 193.5, 308.6); ring(fr, x, y + 6, 292, 37, (t - t0 - .25) / .3, 8); self.foot(fr, "BEFORE", self.B, self.WHY); return fr
-
     def L7(self, t):
-        """the same night with today's game: the same moment, the same ring, the same arrow, another man"""
-        p, f = self.part["L7"], (t - self.on["L7"]) * FPS; u = (f - self.ha) / FPS; fr = self.a.view(min(self.ha, f), mix(self.full, self.stop, (f / self.ha - .35) / .6))
+        """today's awards night: the whole phone first, then in. He walks up, lifts it, and stops: ring, arrow, STRIKER"""
+        p, f = self.part["L7"], (t - self.on["L7"]) * FPS; u = (f - self.ha) / FPS; q = (t - p[1]) / .5; k = clip01((f / self.ha - .55) / .4); cam = mix(self.nwide, mix(self.full, self.stop, k), q)
+        fr = phone(self.a.view(min(self.ha, f), cam), cam, 693); fr = cover(fr, self.TOP2 - 30, 1 if q < 1 else 1 - clip01((q - 1) / .4)); self.cap_at = 424 if q < 0 else 1180
         if u > 0: fr = self.marks(fr, "STRIKER", GREEN, (u - .02) / .28, (t - max(p[2], self.on["L7"] + self.ha / FPS + .25) + .05) / .3, ease(u / .25))
+        self.spot = (64, 506) if q < 0 else (575, 1290)   # close: on the stage and the pillar, never on him
         self.foot(fr, "NOW", self.N); return fr
 
     def last(self): return self.a.view(self.ha, self.full)
@@ -316,7 +335,7 @@ class S2(Base):
 
     def L4(self, t):
         """you are top on 23, then he slides in above you on 24 and takes the trophy"""
-        p, u = self.part["L4"], t - self.on["L4"]; fr = dim_blur(self.b.view(self.hb, self.near), .30); y0, y1 = 516, 732
+        p, u = self.part["L4"], t - self.on["L4"]; fr = dim_blur(self.b.view(self.still, self.near), .30); y0, y1 = 516, 732
         paste(fr, text("TOP SCORERS", 46, WHITE, "ExtraBold"), CX, 444, alpha=out(u / .2), anchor="c")
         n = int(round(23 * ease((t - p[1] + .1) / .75))); v = t - p[2] - .05; k = ease(v / .32); yy = y0 + (y1 - y0) * k
         paste(fr, self.row("YOU", "striker", n, "you"), CX, yy + 88, alpha=out(u / .25), anchor="c")
@@ -339,7 +358,7 @@ class S2(Base):
 
     def sheet(self, t):
         """City's two striker places. Nobody left for the second, so a centre-back goes in and gets the slot's name"""
-        p, q6, o = self.part["L5"], self.part["L6"], self.on; u = t - o["L5"]; fr = dim_blur(self.b.view(self.hb, self.near), .30); a = out(u / .25); y0, y1 = 496, 722
+        p, q6, o = self.part["L5"], self.part["L6"], self.on; u = t - o["L5"]; fr = dim_blur(self.b.view(self.still, self.near), .30); a = out(u / .25); y0, y1 = 496, 722
         paste(fr, text("MAN CITY, STRIKERS", 46, WHITE, "ExtraBold"), CX, 430, alpha=a, anchor="c"); paste(fr, self.slot("striker 1", "HAALAND", "ST", GREEN), CX, y0 + 95, alpha=a, anchor="c")
         inn = t - p[2] - .15; call = t - p[3] - .1; back = t - q6[1] - .05
         if inn < .3: paste(fr, self.slot("striker 2", "nobody left", "", GREY), CX, y1 + 95, alpha=a * (1 - out(inn / .25)), anchor="c")
@@ -357,7 +376,7 @@ class S2(Base):
 
     def L8(self, t):
         """19 seasons, 19 ticks"""
-        p, u = self.part["L8"], t - self.on["L8"]; fr = dim_blur(self.a.view(self.ha, self.near), .30); n = int(np.clip((u - .1) / 1.35 * 19, 0, 19)); c = 5; sz = 104; gx = (876 - c * sz) / (c - 1); x0, y0 = 64, 410
+        p, u = self.part["L8"], t - self.on["L8"]; fr = dim_blur(self.a.view(self.ha, self.near2), .30); n = int(np.clip((u - .1) / 1.35 * 19, 0, 19)); c = 5; sz = 104; gx = (876 - c * sz) / (c - 1); x0, y0 = 64, 410
         for i in range(19):
             r, k = divmod(i, c); w = 876 - 0; off = (sz + gx) / 2 if r == 3 else 0; x, y = x0 + k * (sz + gx) + sz / 2 + off, y0 + r * (sz + 14) + sz / 2
             if i < n: paste(fr, self.tick(), x, y, .6 + .4 * pop((u - .1 - i * 1.35 / 19) / .18), 1, "c")
@@ -371,7 +390,7 @@ class S2(Base):
     def tick(): return Sprite(mark(True, 104))
 
     # ---- sound: the game's own cheer, which it plays when a winner's name is read out. Nothing else
-    def events(self): return [("match-crowd", 0, .30, "the room cheers his name, as in the game"), ("match-crowd", self.on["L7"], .30, "the same cheer, the same night again")]
+    def events(self): return [("match-crowd", 0, .30, "a cheer. Ours: the old screen was silent"), ("match-crowd", self.on["L7"], .30, "the same cheer, the same night again")]
 
     def sounds(self): return [(n, t, g) for n, t, g, _ in self.events()]
 
@@ -395,8 +414,8 @@ class S3(Base):
 
     def push(self, c, f, cam, q, page):
         """the push in from the whole phone: plain dark behind the caption while the camera moves, then the game again, soft at the top"""
-        top = 0 if q <= 0 else 1 if q < 1 else 1 - clip01((q - 1) / .4); self.slide(self.TW, self.TC, q); self.shows(cam, page, 0 if q <= 0 else 510); self.cap_wide = 1 - ease(q)
-        return cover(haze(phone(c.view(f, cam), cam), ease(q)), TOP, top)
+        top = 0 if q <= 0 else 1 if q < 1 else 1 - clip01((q - 1) / .4); self.slide(self.TW, self.TC, q); y = TOP + 90 * clip01(q * 5); self.shows(cam, page, 0 if q <= 0 else y if q < 1 else 535); self.cap_wide = 1 - ease(q)
+        return cover(haze(phone(c.view(f, cam), cam), ease(q)), y, top)
 
     def L1(self, t):
         q = (t - 1.05) / .45; cam = mix(self.wide, (208, 398, 3.05), q); return self.was(self.push(self.b, lin(t, self.m1), cam, q, "old goalie"), self.B)
@@ -421,11 +440,11 @@ class S3(Base):
         x, y = at(self.near, *self.KEEPER); fr = light(fr, [(x, y, 280), (590, 1262, 200)], dark, .56); ring(fr, x, y, 268, 240, p=r, th=14); arrow(fr, 838, 1412, 618, 1272, a, 17, 56); return fr
 
     def L3(self, t):
-        u = t - self.on["L3"]; self.spot = self.TC; self.shows(self.near, "old goalie", 510); return self.was(self.marks(haze(self.b.view(self.STAND, self.near), 1), u / .35, (t - self.part["L3"][1] + .75) / .3, ease(u / .25)), self.B)
+        u = t - self.on["L3"]; self.spot = self.TC; self.shows(self.near, "old goalie", 535); return self.was(self.marks(haze(self.b.view(self.STAND, self.near), 1), u / .35, (t - self.part["L3"][1] + .75) / .3, ease(u / .25)), self.B)
 
     def L4(self, t):
         """the dive, then stop: the dashes are where the goal line should be"""
-        u = t - self.on["L4"]; cam = mix((195, 384, 3.0), (163, 392, 3.5), (u - .2) / 1.3); self.spot = self.TC; self.shows(cam, "old goalie", 510); fr = haze(self.b.view(lin(t, self.m4), cam), 1); q = t - self.part["L4"][1] - .1
+        u = t - self.on["L4"]; cam = mix((195, 384, 3.0), (163, 392, 3.5), (u - .2) / 1.3); self.spot = self.TC; self.shows(cam, "old goalie", 535); fr = haze(self.b.view(lin(t, self.m4), cam), 1); q = t - self.part["L4"][1] - .1
         if q > 0:
             fr = light(fr, [(*at(cam, 160, self.LINE), 420)], ease(q / .3) * .8, .6); x0, y = at(cam, 34, self.LINE); x1, _ = at(cam, 306, self.LINE); dashed(fr, x0, y, x1, y, q / .5, 9, 34, 24, YEL)
             if q > .45: paste(fr, text("no goal line", 52, YEL, "ExtraBold", 5), 752, y + 58, alpha=out((q - .45) / .15), anchor="c")

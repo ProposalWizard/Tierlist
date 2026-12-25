@@ -49,4 +49,4 @@ Line 2 of each short says the day out loud. 155, 156 and 157 are only right for 
 If he has already recorded, he reads line 2 again with the new number, and it goes in like a missing line.
 
 ## What the machine needs
-The filmed clips in `.recordings/v81-devlog-shorts/footage/` (45 MB, not in git) and `pip install faster-whisper`. If the machine was wiped, the clips have to be filmed again: `build/film/README.md`.
+The filmed clips in `.recordings/v81-devlog-shorts/footage/` (45 MB, not in git) and `pip install faster-whisper`. If the machine was wiped, the clips have to be filmed again: `build/film/README.md` (the real old versions: `build/film/film_real.sh`).

@@ -1,5 +1,5 @@
 /**
- * THE NEW DRAWINGS (cards M18, M19, M20, Dec 2026): made by Claude, waiting for
+ * THE NEW DRAWINGS (cards M18, M19, M20, M22, Dec 2026): made by Claude, waiting for
  * Harry's pick, in the game while NEW_DRAWINGS (lib/star/authoredScenarios.ts)
  * says so. Every one of them, as drawn, must be a picture nothing is wrong with:
  * nobody on top of anybody, nobody behind the keeper, nobody offside, nobody off
@@ -34,10 +34,12 @@ for (const kind of kinds) {
   }
   ok(!wrong.length, `${kind}: ${mine.length} new, every one clean as drawn ${wrong.join(" | ")}`);
   ok(outliersOf(ruleSetFor(kind)!).length === 0, `${kind}: no drawing is left out by the others (${authoredPool(kind).length} in all)`);
+  // At a corner everybody is in the box, so two different ones are closer on paper.
+  const alike = kind === "corner" ? 1.5 : SAME_PICTURE_M;
   const memory = new PictureMemory("t", false); let same = 0, faulty = 0; const used = new Set<string>();
   for (let i = 0; i < 150; i++) {
     const c = makeChance({ source: { from: "kind", kind }, rng: mulberry32(9000 + i * 7919), memory });
-    if (c.nearestRecent < SAME_PICTURE_M) same++;
+    if (c.nearestRecent < alike) same++;
     if (c.faults.length) faulty++;
     used.add(c.sourceId ?? "");
   }

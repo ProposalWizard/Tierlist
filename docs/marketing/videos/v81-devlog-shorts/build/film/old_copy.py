@@ -10,6 +10,8 @@ The version's own code runs and draws everything. The changes made in the copy, 
   * the goalkeeper picture is drawn with more dots (3 per point, not 2): same picture, sharper
   * mates: every man wears one of that day's own stand-in faces, because we never put real player photos in a video
   * mates: React's dev-only "run everything twice" is off, so the copy deals the same match as the live site did
+  * awards: the filmer may open the season awards screen directly (normally you get there by finishing a season)
+  * today: a small page with only the match and the goalkeeper mode on it (the full page needs too much memory here), and the filmer may ask for a kind of chance
 """
 import os, shutil, subprocess, sys
 REPO = "/home/user/Tierlist"; OLD = "/dev/shm/old"
@@ -66,8 +68,9 @@ def hooks(k, d):
         p = f"{d}/components/star/CanvasMatch.tsx"; a = "          : request ? { from: \"request\", request, position: positionRef.current }"
         edit(p, [(a, "          : !chain && (window as any).__kind ? { from: \"kind\", kind: (window as any).__kind }\n" + a, 1), ("        rng,\n        strength: { keeper: strengthRef.current, team: teamRef.current, vision: visionRef.current },\n        memory: pictureMemory(\"game\"),", "        rng: !chain && (window as any).__cs ? mulberry32((window as any).__cs) : rng,\n        strength: { keeper: strengthRef.current, team: teamRef.current, vision: visionRef.current },\n        memory: (window as any).__cs ? null : pictureMemory(\"game\"),", 1),
                  ("    w.__starMatch = {\n", T_HOOK, 1), ("const dpr = Math.min(2, window.devicePixelRatio || 1);", "const dpr = Math.min(3, window.devicePixelRatio || 1);", 1)])
-    if k == "awards":   # opens the real page on the season awards screen, from a save that has just finished a season (normally you get there by playing one)
-        edit(f"{d}/app/star-dev/page.tsx", [('if (phase === "season-awards" && career?.lastSeasonAwardStats)', 'if ((phase === "season-awards" || (typeof window !== "undefined" && (window as any).__awards)) && career?.lastSeasonAwardStats)', 1)])
+    if k == "awards":   # the filmer may ask the page for the season awards screen (normally you get there by finishing a season)
+        a = '  if (phase === "season-awards" && career?.lastSeasonAwardStats) {'
+        edit(f"{d}/app/star-dev/page.tsx", [(a, '  if (typeof window !== "undefined") (window as any).__setPhase = setPhase;   // FILMING HOOK (copy only)\n' + a, 1)])
     if k == "mates":
         p = f"{d}/components/star/CanvasMatch.tsx"; a = "  const restartSession = () => {\n    sceneGenRef.current += 1;"
         edit(p, [(a, M_HOOK + a, 1), ("    faceImageCacheRef.current.get(url);", "    faceImageCacheRef.current.get(url && /^https?:|player-portraits/.test(url) ? fakeFaceFor(url) : url);", 1)])

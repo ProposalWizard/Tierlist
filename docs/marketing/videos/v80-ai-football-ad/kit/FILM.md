@@ -1,6 +1,7 @@
 # v80: what Harry does
 There is no voiceover and no facecam. You don't film yourself.
 Nothing is faked: each AI makes its advert once, and we show what it made (RUL-KIB-002, RUL-KIB-004).
+The video's own music is in neither advert. Sharing a song with one of them would make that one sound like our favourite.
 
 | Job | Needed? | Your time | Then you wait |
 |---|---|---|---|
@@ -13,11 +14,11 @@ Nothing is faked: each AI makes its advert once, and we show what it made (RUL-K
 Do the five steps at the top of `PROMPT.md`. Send back the zip and its last two answers.
 
 ## Job 2: whose Claude?
-Decide this BEFORE you see either advert. Say "ours" or "mine".
+Decide this BEFORE you watch Claude's advert. Say "ours" or "mine".
 
 | | What happens | Good | Not so good |
 |---|---|---|---|
-| **Ours** | Nothing for you to do. A new Claude helper is making it now, on High, from the same zip and the same messages | Free, already running | It runs inside our own project, so our general project notes were in its view. It was told to ignore them. We say so in the description |
+| **Ours** | Nothing for you to do. It is made: a new Claude helper got the same zip and the same messages | Free, and it is finished | It runs inside our own project, so our general project notes were in its view. It was told to ignore them. We say so in the description |
 | **Mine** | You run it in your own Claude app, the same way as ChatGPT | The cleanest test, and we get both screens on film | 10 more minutes of your time |
 
 **One rule:** if you choose "mine", we use yours, even if ours looks better. Picking the better one of two would give Claude two goes and ChatGPT one.
@@ -46,8 +47,8 @@ No notifications, and no email address or other chats in the picture.
 ## What Claude does when both adverts are in
 | Step | How long |
 |---|---|
-| Put both adverts in (`node edit/take-in.mjs chatgpt <zip>`, then the same for claude) | [HOURS] each at full size on this computer. Your laptop's "Make the mp4" button is much faster |
+| Put ChatGPT's advert in (`node edit/take-in.mjs chatgpt <zip>`) | 1 to 2.5 hours at full size, both tries. This computer has no graphics card. Claude's is done |
 | Look at the measured moments, and type in each AI's idea and three changes | 15 minutes |
-| Build the video (`python3 edit/build_edit.py`) | [MINUTES] |
+| Build the video (`python3 edit/build_edit.py`) | NOT MEASURED at full size yet |
 
 Changing one part later only makes that part again.

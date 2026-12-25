@@ -21,7 +21,7 @@ const A={p,out,log,E,
  async skip(k=1){await p.evaluate(k=>{window.__vclock.paint=false;return window.__vclock.step(k)},k);},
  async film(k,probe,ticks=1){for(let i=0;i<k;i++){await p.evaluate(t=>{window.__vclock.paint=true;return window.__vclock.step(t)},ticks);
    log.push(probe?await p.evaluate(probe):null);
-   const r=await cdp.send("Page.captureScreenshot",{format:"jpeg",quality:+(E.Q??90),clip:{x:0,y:0,width:390,height:844,scale:+(E.DSF??3)}});fs.writeFileSync(`${out}/f${String(n++).padStart(4,"0")}.jpg`,Buffer.from(r.data,"base64"));}},
+   const r=await cdp.send("Page.captureScreenshot",{format:"jpeg",quality:+(E.Q??90),clip:{x:0,y:await p.evaluate(()=>scrollY),width:390,height:844,scale:+(E.DSF??3)}});fs.writeFileSync(`${out}/f${String(n++).padStart(4,"0")}.jpg`,Buffer.from(r.data,"base64"));}},
  async click(re,w=700){const q=p.getByRole("button",{name:re});await q.last().click({timeout:15000});await p.waitForTimeout(w)},
  get n(){return n}};
 const t0=Date.now();
