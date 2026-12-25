@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import engine as E  # noqa: E402
 import check as C  # noqa: E402
-from body import body, BONES, CANON, BR, ROOT, qmul, qinv, qrot  # noqa: E402
+from body import body, BONES, CANON, MIRROR, OTHER, BR, ROOT, qmul, qinv  # noqa: E402
 
 OUT = os.path.join(ROOT, "public", "star", "anims3d", "skills.glb")
 SHEETS = os.path.join(ROOT, "docs", "research", "pictures", "2026-12-25-moves")
@@ -67,44 +67,105 @@ def stand(bd, hips):
     return o
 
 
-def on_heads(clip, b):
+def other_foot(bd, loc, hips, ball):
+    """The same move off the other foot, the way the game makes it (lib/star/style3d/skillClips.ts mirrorClip): every
+    bone's turn from rest reflected on to the other side's bone."""
+    F = len(hips)
+    order = sorted(BONES, key=lambda k: bd.b[k])
+    up = {k: next((q for q in BONES if bd.b[q] == bd.par[bd.b[k]]), None) for k in order}
+    arm = bd.R[bd.par[bd.b["hips"]]]
+    W, rest = {}, {}
+    for k in order:
+        W[k] = qmul(W[up[k]] if up[k] else np.broadcast_to(arm, (F, 4)), loc[k])
+        rest[k] = qmul(rest[up[k]] if up[k] else arm, bd.R[bd.b[k]])
+    M = {k: qmul(qmul(W[MIRROR[k]], qinv(rest[MIRROR[k]])) * np.array([1, -1, -1, 1.0]), rest[k]) for k in order}
+    out = {k: qmul(qinv(M[up[k]] if up[k] else np.broadcast_to(arm, (F, 4))), M[k]) for k in order}
+    h = hips.copy()
+    h[:, 0] = 2 * bd.T[bd.b["hips"]][0] - h[:, 0]
+    return out, h, ball * np.array([-1, 1, 1.0])
+
+
+class Other:
+    """A clip seen as its mirror, for the same checks."""
+
+    def __init__(self, c):
+        self.bd, self.a, self.b, self.t = c.bd, c.a, c.b, c.t
+        self.m = type("M", (), dict(LABEL=c.m.LABEL, TOUCHES=[dict(q, foot=OTHER[q["foot"]]) for q in getattr(c.m, "TOUCHES", [])]))
+        self.foot = {OTHER[s]: v for s, v in c.foot.items()}
+        self.ps = {"foot" + OTHER[s]: c.ps["foot" + s] for s in "LR"}
+        self.Pw = {"foot" + OTHER[s]: c.Pw["foot" + s] for s in "LR"}
+
+
+def ease(u):
+    return u * u * (3 - 2 * u)
+
+
+def nudged(touch, n, t):
+    """This man's own shift of the ball at `t` (the game does the same: skillClips.ts nudgeAt)."""
+    n = np.asarray(n, float)
+    if t <= touch[0]:
+        return n[0]
+    for k in range(1, len(touch)):
+        if t <= touch[k]:
+            return n[k - 1] + (n[k] - n[k - 1]) * ease((t - touch[k - 1]) / max(1e-6, touch[k] - touch[k - 1]))
+    return n[-1] * (1 - ease(min(1.0, (t - touch[-1]) / 0.3)))
+
+
+def on_heads(touches, clip_bd, loc, hip, ball, t):
     """The same keys on every head the match can draw, at the match's own build. No two bodies have quite the same legs, so
-    the ball is moved a little to meet that man's boot at each touch: → {head: [[across, along] for each touch]}, and the
-    furthest any boot is from the ball once that is done (cm)."""
-    nudge, far, most = {}, 0.0, 0.0
-    loc, hip, ball, t = play(b)
-    rel = ball - stand(clip.bd, hip)
+    the ball is moved a little to meet that man's boot at each touch: → {head: [[across, along] for each touch]}, the
+    furthest any boot is from the ball once that is done, the furthest it had to move, the deepest any boot is in the
+    ball at any moment (cm) and when, and for each touch the way from the boot to the ball (the match draws its ball
+    bigger than life, so it moves it that way until the skins meet; [0, 0] under a sole)."""
+    nudge, far, most, deep, where, away = {}, 0.0, 0.0, 0.0, "", []
+    rel = ball - stand(clip_bd, hip)
+    tt = [q["t"] for q in touches]
     for h in HEADS:
         bd = body(h)
-        hh = hip * (bd.hipsY / clip.bd.hipsY)
+        hh = hip * (bd.hipsY / clip_bd.hipsY)
         O = stand(bd, hh)
+        vs = np.where(np.isin(bd.dom, ["LeftFoot", "LeftToeBase", "RightFoot", "RightToeBase"]))[0]
+        new = np.full(len(bd.dom), -1)
+        new[vs] = np.arange(len(vs))
+        tri = new[bd.g["I"]]
+        tri = tri[(tri >= 0).all(1)]
+        left = np.char.startswith(bd.dom[vs][tri[:, 0]].astype(str), "Left")
+        skin = lambda f: bd.skin(loc, hh, f, match=True, verts=vs)[0] - O[f] * bd.build
+        at = lambda f, n: np.array([(rel[f, 0] + n[0]) * bd.build[0], rel[f, 1], (rel[f, 2] + n[1]) * bd.build[2]])   # the ball goes out with his build (style3d/skillPlay.ts)
         got = []
-        for q in getattr(clip.m, "TOUCHES", []):
+        for q in touches:
             f = min(len(t) - 1, int(round(q["t"] * 60)))
-            V = (bd.skin(loc, hh, f, match=True)[0]) - O[f] * bd.build
-            side = {"L": "Left", "R": "Right"}[q["foot"]]
-            tri = bd.g["I"]
-            tri = tri[np.isin(bd.dom[tri[:, 0]], [side + "Foot", side + "ToeBase"])]
-            A, B, D = (V[tri[:, i]] for i in range(3))
+            V = skin(f)
+            T = tri[left == (q["foot"] == "L")]
+            A, B, D = (V[T[:, i]] for i in range(3))
             mid = (A + B + D) / 3
             n = np.zeros(2)
             for _ in range(6):
-                c = (rel[f] + [n[0], 0, n[1]]) * bd.build         # the ball goes out with his build (style3d/skillPlay.ts)
-                c[1] = rel[f, 1]
+                c = at(f, n)
                 d = C.tri_dist(c, A, B, D)
                 g = d.min() - BR
                 if abs(g) < 0.001 or q["part"] == "sole":
                     break
                 v = (c - mid[int(d.argmin())])[[0, 2]]
                 n = n - v / max(1e-6, np.linalg.norm(v)) * g * 1.05 / bd.build[[0, 2]]
-            c = (rel[f] + [n[0], 0, n[1]]) * bd.build
-            c[1] = rel[f, 1]
             # a sole rides on the ball, so nothing sideways closes that gap: it gets a centimetre more
-            far = max(far, abs(C.tri_dist(c, A, B, D).min() - BR) * 100 - (1.0 if q["part"] == "sole" else 0))
+            far = max(far, abs(C.tri_dist(at(f, n), A, B, D).min() - BR) * 100 - (1.0 if q["part"] == "sole" else 0))
             most = max(most, float(np.linalg.norm(n)) * 100)
             got.append([round(float(n[0]), 3), round(float(n[1]), 3)])
+            if h == HEADS[0]:
+                c = at(f, n)
+                v = (c - mid[int(C.tri_dist(c, A, B, D).argmin())])[[0, 2]]
+                away.append([0, 0] if q["part"] == "sole" else [round(float(x), 2) for x in v / max(1e-6, np.linalg.norm(v))])
         nudge[h] = got
-    return nudge, far, most
+        for f in range(0, len(t), 2):
+            c = at(f, nudged(tt, got, t[f]) if got else (0, 0))
+            V = skin(f)
+            near = tri[np.linalg.norm(V[tri[:, 0]] - c, axis=1) < 0.2]
+            if len(near):
+                into = (BR - C.tri_dist(c, V[near[:, 0]], V[near[:, 1]], V[near[:, 2]]).min()) * 100
+                if into > deep:
+                    deep, where = float(into), f"{h} at {t[f]:.2f}"
+    return nudge, far, most, deep, where, away
 
 
 class Writer:
@@ -147,7 +208,7 @@ def info(clip, b):
     d = dict(duration=round(float(b["t"][-1]), 4), loop=False, label=m.LABEL, foot="R",
              touches=[[round(q["t"], 3), q["foot"], q["part"]] for q in getattr(m, "TOUCHES", [])],
              plants={s: [[round(max(0, q["t0"]), 3), round(min(clip.dur, q["t1"]), 3)] for q in first[s]["plants"] if q["t1"] > 0 and q["t0"] < clip.dur] for s in "LR"},
-             nudge=clip.nudge, go=round(float(m.GO), 3), exit=round(float(m.EXIT), 1),
+             nudge=clip.nudge, nudgeM=clip.nudgeM, away=clip.away, go=round(float(m.GO), 3), exit=round(float(m.EXIT), 1),
              speed=[round(float(np.linalg.norm(clip.vel[a])), 2), round(float(np.linalg.norm(clip.vel[z])), 2)],
              # the ball seen from where he stands (x = his left, up, z = ahead) at every key
              ball=[r([p[0] - h[0], p[1], p[2] - h[2]]) for p, h in zip(b["ball"], H)])
@@ -202,23 +263,42 @@ def sheet(clip, b, path, n=10, size=(220, 290)):
     return D.sheet(cells, len(fr), path, title=clip.m.LABEL, labels=lab, quality=72)
 
 
+# The other foot is the same move on legs that are not quite each other's mirror (a hip may sit 8 cm further out on one
+# side), so a boot that stands may give a little more. Nobody sees 3 cm on a phone; more than that is a different move.
+LOOSE = dict(touch=2.6, moved=11.0, deep=3.0, slide=3.6, grass=2.6)
+
+
 def main():
     a = sys.argv[1:]
     only = [x for x in a if not x.startswith("--")]
     todo = [m for m in moves() if not only or m.NAME in only]
     done, bad = [], 0
-    print(f"{'move':<20}{'secs':>5}{'touches: cm off the ball':>30}{'8 heads':>9}{'moved':>6}{'ball in':>8}{'inside':>7}{'slide':>6}{'grass':>10}{'turn':>5}")
+    print(f"{'':<20}{'':>5}{'':>30}{'every head':>21}{'':>8}{'':>7}{'':>6}{'':>10}{'':>5}   the other foot")
+    print(f"{'move':<20}{'secs':>5}{'touches: cm off the ball':>30}{'touch':>9}{'moved':>6}{'in':>6}{'ball in':>8}{'inside':>7}{'slide':>6}{'grass':>10}{'turn':>5}{'touch':>9}{'moved':>6}{'in':>6}{'slide':>6}{'grass':>10}")
     for m in todo:
         c = E.Clip(m)
         b = bake(c)
         loc, hip, ball, t = play(b)
         o, f = C.check(c, loc, hip, ball, t)
-        c.nudge, far, most = on_heads(c, b)
+        tl = getattr(m, "TOUCHES", [])
+        c.nudge, far, most, deep, at, c.away = on_heads(tl, c.bd, loc, hip, ball, t)
         if far > C.LIMIT["touch"]:
             f.append(f"on another head a touch is {far:.1f} cm from the ball")
         if most > 8:
             f.append(f"on another head the ball has to move {most:.1f} cm to meet the boot")
-        print(f"{m.LABEL:<20}{b['t'][-1]:>5.2f}{', '.join(f'{x:+.1f}' for x in o['touch']) or 'none':>30}{far:>9.1f}{most:>6.1f}{o['ball']:>8.1f}{o['inside']:>7.1f}{o['slide']:>6.1f}{o['over']:>5.1f}/{o['under']:<4.1f}{o['turn']:>5.0f}  {'ok' if not f else 'FAILED'}")
+        if deep > LOOSE["deep"]:
+            f.append(f"on another head the ball is {deep:.1f} cm inside a boot ({at})")
+        x = Other(c)
+        L, H, B = other_foot(c.bd, loc, hip, ball)
+        o2, _ = C.check(x, L, H, B, t)
+        c.nudgeM, far2, most2, deep2, at2, _ = on_heads(x.m.TOUCHES, c.bd, L, H, B, t)
+        for v, lim, what in ((far2, LOOSE["touch"], "a touch is {:.1f} cm from the ball"), (most2, LOOSE["moved"], "the ball has to move {:.1f} cm to meet the boot"),
+                             (deep2, LOOSE["deep"], "the ball is {:.1f} cm inside a boot (" + at2 + ")"), (o2["slide"], LOOSE["slide"], "a foot slides {:.1f} cm while it stands"),
+                             (max(o2["over"], o2["under"]), LOOSE["grass"], "a boot is {:.1f} cm off the grass"), (o2["inside"], C.TOL, "a body part is {:.1f} cm inside another")):
+            if v > lim:
+                f.append("off the other foot " + what.format(v))
+        print(f"{m.LABEL:<20}{b['t'][-1]:>5.2f}{', '.join(f'{v:+.1f}' for v in o['touch']) or 'none':>30}{far:>9.1f}{most:>6.1f}{deep:>6.1f}{o['ball']:>8.1f}{o['inside']:>7.1f}{o['slide']:>6.1f}{o['over']:>5.1f}/{o['under']:<4.1f}{o['turn']:>5.0f}"
+              f"{far2:>9.1f}{most2:>6.1f}{deep2:>6.1f}{o2['slide']:>6.1f}{o2['over']:>5.1f}/{o2['under']:<4.1f}  {'ok' if not f else 'FAILED'}", flush=True)
         for x in f:
             print("     -", x)
         bad += bool(f)

@@ -11,8 +11,8 @@ FEET = feet(
        V(0.17, -0.18, 0.44, -0.36, yaw=-14, pitch=98),
        V(0.31, -0.24, 0.62, -0.42, yaw=-18, pitch=112),    # the top of the backlift
        V(0.43, -0.24, 0.42, -0.14, yaw=-10, pitch=82),
-       V(0.55, -0.285, 0.15, 0.36, yaw=6, pitch=22),       # it comes through beside the ball, and checks
-       V(0.605, -0.30, 0.09, 0.56, yaw=28, pitch=6),
+       V(0.55, -0.30, 0.15, 0.36, yaw=6, pitch=22),       # it comes through beside the ball, and checks
+       V(0.605, -0.315, 0.09, 0.56, yaw=28, pitch=6),
        V(0.66, -0.235, 0.05, 0.68, yaw=54, pitch=0),       # the inside nudges it away instead
        V(0.73, -0.12, 0.07, 0.76, yaw=58, pitch=2),
        P(0.82, 0.985, -0.02, 0.83, yaw=56, land=-3, off=54, offt=0.15)],
