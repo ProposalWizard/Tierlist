@@ -24,6 +24,7 @@ import { loadPlaySettings, sanitizePlaySettings } from "@/lib/star/playArea";
 import MssOverlay, { MATCH_CHANCES, type ChanceMark } from "./MssOverlay";
 import { resetMssHud } from "@/lib/star/style3d/mss/hud";
 import { servedChances, type ServedChance } from "@/lib/star/fhr/servedChances";
+import { fhrBuildUpFor } from "@/lib/star/fhr/buildUp";
 import { setVisitSalt } from "@/lib/star/chanceMaker";
 import { setMssFlags } from "@/lib/star/style3d/mss/flags";
 import { MATCH_VIEW_3D_KEY, matchView3d, matchView3dStored, setMatchView3d } from "@/lib/star/matchView3d";
@@ -37,6 +38,8 @@ const todAsked = () => {
 };
 /** ?wide=1: opens with the picture filling the window, as a real match does on a computer or a phone on its side. */
 const wideAsked = () => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("wide") === "1";
+/** ?lead=1: every chance opens with its build-up, as in a career (a header's cross is the last pass of it). */
+const leadAsked = () => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("lead") === "1";
 /** Every kind the match serves but throw-ins (corners and penalties are in since 25 Dec 2026: the game camera is checked here). */
 const KINDS_HERE = (k: string) => !/throw/.test(k);
 
@@ -93,6 +96,7 @@ export default function MssDev() {
   const list = useMemo(() => (kind === "all" ? pool : pool.filter((c) => c.sc.kind === kind)), [pool, kind]);
   const chance = list.length ? list[at % list.length] : null;
   const openOn = useMemo(() => () => copy((chance ?? pool[0]).sc), [chance, pool]);
+  const leadIn = useCallback((sc: Scenario) => (chance ? fhrBuildUpFor(sc, chance.moment) : null), [chance]);
   const key = `${kind}-${at}-${run}-${asGame}`;
   // a defender closes you down while you aim (this page only), so he can arrive on the kick screen
   const mssSettings = useMemo(() => sanitizePlaySettings(asGame ? loadPlaySettings() : { ...loadPlaySettings(), pressure: "full" }), [asGame]);
@@ -142,7 +146,7 @@ export default function MssDev() {
           {chance && (
             <div style={{ position: "relative" }}>
             <Match3DLayer key={`3d-${key}`} tod={todAsked()} wide={full}>
-              <EnginePlay key={key} seed={11} openOn={openOn} settings={mssSettings}
+              <EnginePlay key={key} seed={11} openOn={openOn} leadIn={leadAsked() ? leadIn : undefined} settings={mssSettings}
                 onChanceResolved={(r) => {
                   setLog((l) => [`${KIND(r.kind)}: ${r.outcome}`, ...l].slice(0, 10));
                   const goalHit = r.outcome === "goal";
