@@ -1553,6 +1553,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   }
   /** The strip under the score at the top of the picture, px (EngineView.setTopBar). */
   let topBar = 0;
+  let crowdSeen: import("three").Object3D | null = null;
   const placeCamera = (f: EngineFrame) => {
     const { viewport: vp, facing, tilt, W: W2, H: H2 } = f.cam;
     if (!(W2 > 0 && H2 > 0)) return;
@@ -1672,7 +1673,10 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       const over = overStand(c, spotOf);
       if (over) seatClip.constant = 1e6;
       // ...and its crowd, which faces the pitch, is seen from behind: drawn both sides while it is
-      const crowd = scene.getObjectByName("h-crowd") as { material?: { side: number } } | undefined;
+      // (kept while it is in this scene: looking for it by name walked every part of every man, every frame)
+      let up = crowdSeen; while (up && up !== scene) up = up.parent;
+      if (!up) crowdSeen = scene.getObjectByName("h-crowd") ?? null;
+      const crowd = crowdSeen as { material?: { side: number } } | null;
       if (crowd?.material) crowd.material.side = over ? THREE.DoubleSide : THREE.FrontSide;
     }
     (window as unknown as { __tvSolve?: unknown }).__tvSolve = { D: c.D, elevDeg: c.elevDeg, fov: c.fov, extra: c.extra, near: camera.near, facing, fig: SIZE3D.man, man: c.man, cam: { tx: c.tx, tz: c.tz, ax: c.ax, az: c.az, elev: c.elev, D: c.D, fov: c.fov }, W, H };
