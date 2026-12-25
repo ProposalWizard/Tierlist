@@ -92,7 +92,7 @@ export const pot = (c: Club, foe: number, n: number, t: number) => Math.floor(c.
 /** Nobody comes until you can hit back and know how it is done: a cannon standing, and a star at three clubs. */
 export const visitable = (c: Club) => stadiumLevel(c) >= 2 && c.buildings.some((b) => b.type === "cannon" && b.level > 0) && Object.values(c.stars).filter((n) => n > 0).length >= VISIT.won;
 /** Your club as somebody coming to it finds it. What is still going up does not count. */
-export const groundOf = (c: Club): Ground => ({ open: openLand(c).to - openLand(c).from, cash: Math.floor(c.cash * VISIT.takes), talent: Math.floor(c.talent * VISIT.takes), buildings: c.buildings.filter((b) => b.level > 0).map((b) => ({ id: b.id, type: b.type, x: b.x, y: b.y, level: b.level })), clutter: c.obstacles.map((o) => [o.type, o.x, o.y]) });
+export const groundOf = (c: Club): Ground => ({ home: 1.6, open: openLand(c).to - openLand(c).from, cash: Math.floor(c.cash * VISIT.takes), talent: Math.floor(c.talent * VISIT.takes), buildings: c.buildings.filter((b) => b.level > 0).map((b) => ({ id: b.id, type: b.type, x: b.x, y: b.y, level: b.level })), clutter: c.obstacles.map((o) => [o.type, o.x, o.y]) });
 export const stadiumOf = (c: Club) => c.buildings.find((b) => b.type === "stadium")!;
 export const stadiumLevel = (c: Club) => stadiumOf(c).level;
 export const openLand = (c: Club) => { const w = OPEN[stadiumLevel(c) - 1], a = (LAND - w) / 2; return { from: a, to: a + w }; };

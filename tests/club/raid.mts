@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { FOOT, KICKS, PLAYER_IDS, type PlayerId } from "../../lib/club/data";
 import { FOES, openOf } from "../../lib/club/foes";
 import { begin, play, score, send, tick, LENGTH, type Fight, type Squad } from "../../lib/club/raid";
-import { act, advance, newClub, openFoes } from "../../lib/club/rules";
+import { act, advance, newClub, openFoes, pot, spotFor, type Club } from "../../lib/club/rules";
 let n = 0; const ok = (what: string, f: () => void) => { f(); n++; console.log(`ok  ${what}`); };
 const men = (sunday: number, winger = 0, centrehalf = 0): Squad => ({ sunday, winger, centrehalf });
 /** Send everyone from these spots, in order, one every `gap` steps. */
@@ -33,5 +33,12 @@ ok("each kind of man runs at different things", () => { const first = (p: Player
 ok("the club takes the result: loot, stars, tickets, the next club, and men who rest and come back", () => {
   let c = newClub(0, 5); c.players = men(3); const f = day(0, men(3), [Front]), r = act(c, { do: "raid", foe: 0, log: f.log, end: f.step }, 1000); assert(r.ok); c = r.club; assert.equal(c.stars[0], 3); assert.equal(openFoes(c), 2); assert.equal(c.tickets, 8); assert.equal(c.players.sunday, 0); assert.equal(c.cash, 600 + FOES[0].ground.cash); assert.equal(advance(c, 400e3).club.players.sunday, 3);
   assert(!act(c, { do: "raid", foe: 0, log: f.log, end: f.step }, 2000).ok, "men at home resting can't go again"); assert(!act(c, { do: "raid", foe: 2, log: f.log, end: 1 }, 400e3).ok); const again = act(c, { do: "raid", foe: 0, log: f.log, end: f.step }, 400e3); assert(again.ok && again.trip!.cash < 200 && !again.trip!.tickets);
+});
+ok("other clubs come to you: only once you can hit back, never for much, never twice in a hurry, and it can be watched again", () => {
+  let c: Club = { ...newClub(0, 5), cash: 9000, talent: 5000 }; const H = 3600e3, st = c.buildings.find((b) => b.type === "stadium")!; assert(!act(c, { do: "knock" }, H).ok, "a park pitch is left alone");
+  st.level = 2; c.stars = { 0: 3, 1: 1, 2: 1 }; assert(!act(c, { do: "knock" }, H).ok, "no cannon yet"); const at = spotFor(c, "cannon", 30, 30)!; c.buildings.push({ id: c.nextId++, type: "cannon", ...at, level: 1 }); c.stars = { 0: 3, 1: 1 }; assert(!act(c, { do: "knock" }, H).ok, "two clubs beaten is not three"); c.stars[2] = 1;
+  let seen = 0, off = 0; for (let i = 0; i < 40; i++) { const was = c, r = act({ ...c, cash: 9000, talent: 5000 }, { do: "knock" }, Math.max(c.t, c.nextVisit) + H); assert(r.ok); const v = r.visit!; c = r.club; seen++; assert(9000 - c.cash <= 720 && 5000 - c.talent <= 400, "too much"); assert.equal(9000 - c.cash, v.cash); assert.deepEqual(c.buildings.map((b) => b.level), was.buildings.map((b) => b.level)); if (!v.stars) { off++; assert.equal(v.cash + v.talent, 0); assert.equal(c.tickets, was.tickets + 1); } else assert(c.owed[v.foe]);
+    const again = play(v.ground, v.squad, v.log, v.end)!; assert.equal(again.score.stars, v.stars); assert(!act(c, { do: "knock" }, c.t + 5 * H).ok, "too soon"); assert(c.visits.length <= 4); }
+  console.log(`    ${seen} visits to a small club with one cannon: ${off} seen off`); const foe = Number(Object.keys(c.owed)[0]); c.purse[foe] = { left: 0, at: c.t }; assert.equal(pot(c, foe, 1000, c.t), 1000, "revenge pays in full"); delete c.owed[foe]; assert.equal(pot(c, foe, 1000, c.t), 0);
 });
 console.log(`\n${n} checks passed`);

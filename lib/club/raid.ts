@@ -31,7 +31,7 @@ const own = (n: number) => { const h = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d); re
 
 export function begin(ground: Ground, squad: Squad): Fight {
   const solid = new Uint8Array(LAND * LAND), rough = new Uint8Array(LAND * LAND), left = new Map<number, number>(), full = new Map<number, number>(); let x0 = LAND, y0 = LAND, x1 = 0, y1 = 0;
-  for (const b of ground.buildings) { const r = rect(b), n = toughness(b); left.set(b.id, n); full.set(b.id, n); for (let y = r.y0; y < r.y1; y++) for (let x = r.x0; x < r.x1; x++) solid[y * LAND + x] = 1; x0 = Math.min(x0, r.x0); y0 = Math.min(y0, r.y0); x1 = Math.max(x1, r.x1); y1 = Math.max(y1, r.y1); }
+  for (const b of ground.buildings) { const r = rect(b), n = Math.round(toughness(b) * (ground.home ?? 1)); left.set(b.id, n); full.set(b.id, n); for (let y = r.y0; y < r.y1; y++) for (let x = r.x0; x < r.x1; x++) solid[y * LAND + x] = 1; x0 = Math.min(x0, r.x0); y0 = Math.min(y0, r.y0); x1 = Math.max(x1, r.x1); y1 = Math.max(y1, r.y1); }
   for (const [type, x, y] of ground.clutter ?? []) for (let j = y; j < y + FOOT[type][1]; j++) for (let i = x; i < x + FOOT[type][0]; i++) if (i >= 0 && j >= 0 && i < LAND && j < LAND) rough[j * LAND + i] = 1;
   // Squares you can walk between have the same number, so nobody ever searches for a way that is not there.
   const zone = new Int16Array(LAND * LAND); for (let s = 0, n = 0; s < zone.length; s++) if (!zone[s] && !solid[s]) { zone[s] = ++n; const todo = [s]; while (todo.length) { const k = todo.pop()!, x = k % LAND; for (const j of [x ? k - 1 : -1, x < LAND - 1 ? k + 1 : -1, k - LAND, k + LAND]) if (j >= 0 && j < zone.length && !zone[j] && !solid[j]) { zone[j] = n; todo.push(j); } } }
