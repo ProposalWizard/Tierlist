@@ -2,7 +2,7 @@
  "id": "arc-dads-notes",
  "title": "Dad's notes",
  "owner": "dad",
- "summary": "Your dad rings after every game with notes. Weeks later he turns up at the park with the balls from the loft, or he stops ringing and Mum tells you he still writes them down. A season later he says something he's never said, and after that he gives you the notebooks.",
+ "summary": "Your dad rings after the game with eleven notes. Hear him out, and he wants to see you in the park about your tyres. Tell him to stop, and it's your mum who texts. Then one night he rings and hasn't got any.",
  "size": "small",
  "about": {
   "who": [
@@ -30,29 +30,32 @@
   {
    "slot": "dad",
    "pick": "dad"
+  },
+  {
+   "slot": "mum",
+   "pick": "mum"
   }
  ],
  "vars": {
   "path": "none",
-  "mid": "none",
-  "ended": "none"
+  "mid": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "he-said-it",
-   "title": "He said it",
-   "text": "Your dad rang with notes for years. Then one night he rang to say he was proud of you."
+   "title": "No notes",
+   "text": "{if !arc.mid=='hungup'}One night after a game your dad rang up and he hadn't got any notes. {/if}The box is in your loft now. He says you want to do something about the insulation."
   },
   {
    "id": "the-calls-stopped",
-   "title": "The calls stopped",
-   "text": "You told him to stop ringing with notes, and he did. You still check your phone on the coach."
+   "title": "In the boot",
+   "text": "The box is still in the boot of his car. You can hear it slide when he brakes."
   },
   {
    "id": "the-notebooks",
    "title": "First touch",
-   "text": "Your dad gave you his notebooks, every game since you were nine. The first note in the first one says \"first touch\". So does the last."
+   "text": "There are thirty-four of them on your shelf, in date order. Every single one starts with FIRST TOUCH."
   }
  ],
  "promises": {},
@@ -77,11 +80,12 @@
       "after-match"
      ],
      "requires": [
-      "lastRating<7"
+      "lastRating<7",
+      "lastRating<6.5||lastRating>6.5"
      ]
     },
     "setup": [
-     "Dad rings while you're still on the coach. He's got the game on the laptop and he's paused it."
+     "You're not even out of the car park. It's Dad."
     ],
     "talk": {
      "start": "d1",
@@ -89,24 +93,25 @@
       "d1": {
        "who": "dad",
        "say": [
-        "\"Right. Sixty-third minute. Your first touch. Why are you taking it on your left when you're facing that way?\""
+        "{if talk.mood<=-1}\"You're hard to get hold of.\"{/if}",
+        "\"You in the car? Don't set off.\" A page turns. \"First touch. I've got you paused. You've got your mouth open.\""
        ],
        "replies": [
         {
          "id": "listen",
-         "label": "\"Go on. What else?\"",
+         "label": "\"Go on.\"",
          "tone": "humble",
          "goto": "d2"
         },
         {
          "id": "tired",
-         "label": "\"Dad, I've just played ninety minutes.\"",
+         "label": "\"I'm starving, Dad.\"",
          "tone": "calm",
          "goto": "d-tired"
         },
         {
          "id": "stop",
-         "label": "\"Stop ringing me with notes. Just watch it.\"",
+         "label": "\"Dad. Can you stop ringing with notes?\"",
          "tone": "fiery",
          "end": "stopped",
          "told": "stop-notes"
@@ -122,19 +127,25 @@
       "d2": {
        "who": "dad",
        "say": [
-        "He goes through ten more. Some are right. The ninth one is really right."
+        "\"One, first touch. Two, first touch.\" He goes through them. \"Nine. You drop your shoulder before you shoot. The keeper knows. Your mum knows, and she was in the kitchen.\""
        ],
        "replies": [
         {
          "id": "thanks",
-         "label": "\"The ninth one's good. Thanks, Dad.\"",
+         "label": "\"Do I? That's good, that.\"",
          "tone": "kind",
          "end": "listened",
          "told": "ninth-one"
         },
         {
+         "id": "rest",
+         "label": "\"What's eleven?\"",
+         "tone": "confident",
+         "goto": "d3"
+        },
+        {
          "id": "ok",
-         "label": "\"Okay. Bye, Dad.\"",
+         "label": "\"I've got to go, Dad.\"",
          "tone": "calm",
          "end": "endured",
          "told": "bye-dad"
@@ -144,12 +155,12 @@
       "d-tired": {
        "who": "dad",
        "say": [
-        "\"I know. I'm only saying because nobody else will.\""
+        "\"No, no, course. You get something to eat.\" Another page turns. \"Only, there's eleven.\""
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"Go on, then. Quick.\"",
+         "label": "\"Go on, then. Quick ones.\"",
          "tone": "humble",
          "goto": "d2"
         },
@@ -161,12 +172,34 @@
          "told": "bye-dad"
         }
        ]
+      },
+      "d3": {
+       "who": "dad",
+       "say": [
+        "\"Eleven's your hair.\""
+       ],
+       "replies": [
+        {
+         "id": "thanks",
+         "label": "\"Go back to nine.\"",
+         "tone": "kind",
+         "end": "listened",
+         "told": "ninth-one"
+        },
+        {
+         "id": "ok",
+         "label": "\"Bye, Dad.\"",
+         "tone": "calm",
+         "end": "endured",
+         "told": "bye-dad"
+        }
+       ]
       }
      },
      "ends": {
       "listened": [
        {
-        "text": "He sounds pleased for the first time in the call. On Saturday you take it on your right.",
+        "text": "\"Nine? I nearly left nine out.\" The pen's going. He asks if your car's still pulling to the left.",
         "effects": {
          "boss": 1
         },
@@ -193,10 +226,11 @@
       ],
       "endured": [
        {
-        "text": "\"Bye, son.\" He rings again on Sunday with a twelfth.",
+        "text": "\"Right. Mind that roundabout.\" On Sunday he rings back with a twelfth.",
         "npc": [
          {
-          "slot": "dad"
+          "slot": "dad",
+          "bond": 1
          }
         ],
         "arc": {
@@ -208,7 +242,7 @@
       ],
       "stopped": [
        {
-        "text": "There's a silence. \"Right you are.\" He doesn't ring after the next game, or the one after.",
+        "text": "Nobody says anything. You can hear his telly. \"Right you are,\" he says. He doesn't ring on Sunday, or the Sunday after.",
         "npc": [
          {
           "slot": "dad",
@@ -242,12 +276,12 @@
      }
     ]
    },
-   "hint": "Dad's on the phone after the game",
+   "hint": "Dad's ringing. He's got the game paused",
    "cutscene": "cs-drive-call"
   },
   {
    "id": "dad-1b-park",
-   "title": "The park",
+   "title": "Sunday",
    "stage": "screen",
    "gameScreen": "game",
    "after": {
@@ -259,9 +293,9 @@
    },
    "event": {
     "id": "arc-dad-1b-park",
-    "title": "The park",
+    "title": "Sunday",
     "category": "family",
-    "place": "training:corridor",
+    "place": "town:rec",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -273,7 +307,9 @@
       "arrive:training"
      ]
     },
-    "setup": [],
+    "setup": [
+     "{if !arc.path=='stopped'}Sunday morning, the park. Your dad said to meet him here about your tyres. He's brought a net of old balls, the ones from the loft. He's pumped them up.{/if}"
+    ],
     "talk": {
      "start": {
       "if": "arc.path=='stopped'",
@@ -284,18 +320,24 @@
       "p1": {
        "who": "dad",
        "say": [
-        "Sunday morning, the park by the old house. {dad.short} has a net bag of balls from the loft, the same ones from when you were nine, and his notebook. \"Ten balls. My notes. Humour me.\""
+        "\"They want kicking, these. They perish.\""
        ],
        "replies": [
         {
          "id": "go",
-         "label": "\"Go on, then.\"",
+         "label": "\"Go on, then. Ten minutes.\"",
          "tone": "kind",
          "goto": "play"
         },
         {
+         "id": "tyres",
+         "label": "\"What about my tyres?\"",
+         "tone": "honest",
+         "goto": "p2"
+        },
+        {
          "id": "no",
-         "label": "\"Dad, I train every day.\"",
+         "label": "\"Dad, I do this for a living.\"",
          "tone": "cold",
          "end": "nopark"
         }
@@ -304,36 +346,36 @@
       "play": {
        "activity": {
         "mode": "challenge",
-        "name": "{dad.short}'s notes",
-        "intro": "Ten balls in the park, the way he fed them when you were nine.",
+        "name": "Dad's notes",
+        "intro": "Eight balls in the park. He calls them, you hit them.",
         "dials": {
          "rounds": [
           {
            "kind": "call-it",
            "balls": 2,
-           "line": "\"Sixty-third minute. Your first touch. I'll call it. You hit it.\""
+           "line": "\"I'll call it. You hit it.\""
           },
           {
            "kind": "corners",
            "balls": 3,
-           "line": "\"Low. Always low. I've said that since you were six.\""
+           "line": "\"Low. What have I always said? Low.\""
           },
           {
            "kind": "far",
            "balls": 2,
-           "line": "\"From the bench by the bins. Low.\""
+           "line": "\"From the bins, now.\""
           },
           {
            "kind": "crossbar",
            "balls": 1,
-           "line": "\"The bar. You never could.\""
+           "line": "\"The bar. You never could, mind.\""
           }
          ],
          "lines": {
-          "hit": "\"There. That's the one.\"",
-          "wrong": "\"Other one. Your left.\"",
-          "over": "\"High. Head over it.\"",
-          "streak3": "\"Your mum should see this.\""
+          "hit": "\"There.\"",
+          "wrong": "\"Other one.\"",
+          "over": "\"That's in the road.\"",
+          "streak3": "\"Your mum should've come.\""
          }
         },
         "score": "balls that count (0-8)",
@@ -350,9 +392,9 @@
           "\"Three.\"",
           "\"Four.\"",
           "\"Five.\"",
-          "\"Six. Good.\"",
+          "\"Six.\"",
           "\"Seven.\"",
-          "\"Eight. That's all of them, son.\""
+          "\"Eight. That's your lot.\""
          ]
         }
        },
@@ -374,12 +416,18 @@
       "good": {
        "who": "dad",
        "say": [
-        "He writes {activity.tens} in the notebook and underlines it twice. \"Your first touch was better.\""
+        "\"{activity.score} out of eight.\" It goes in the notebook. He has a look at it. \"First touch wasn't up to much.\""
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"Thanks, Dad.\"",
+         "label": "\"I didn't have a first touch.\"",
+         "tone": "confident",
+         "end": "park"
+        },
+        {
+         "id": "puff",
+         "label": "\"You're puffing.\"",
          "tone": "kind",
          "end": "park"
         }
@@ -388,13 +436,19 @@
       "poor": {
        "who": "dad",
        "say": [
-        "\"{activity.tens}.\" He's smiling, which he doesn't do on a phone. \"Same as when you were nine. First touch.\""
+        "\"{activity.score} out of eight.\" He writes it down. \"You had a better left foot when you were nine.\""
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"Again next Sunday?\"",
-         "tone": "kind",
+         "label": "\"Again.\"",
+         "tone": "brave",
+         "end": "park"
+        },
+        {
+         "id": "dad",
+         "label": "\"Who taught me, though?\"",
+         "tone": "confident",
          "end": "park"
         }
        ]
@@ -402,21 +456,27 @@
       "stop": {
        "who": "dad",
        "say": [
-        "It starts raining and you pick the bag up. He keeps feeding balls to nobody for a minute, then stops."
+        "You've stopped. He rolls one more, to where you were."
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"Pub?\"",
-         "tone": "calm",
+         "label": "\"Come on. I'll buy you a tea.\"",
+         "tone": "kind",
+         "end": "park"
+        },
+        {
+         "id": "legs",
+         "label": "\"My legs have gone, Dad.\"",
+         "tone": "honest",
          "end": "park"
         }
        ]
       },
       "s1": {
-       "who": "dad",
+       "who": "mum",
        "say": [
-        "Mum texts. \"He still watches every game. He still writes it all down in the notebook. Then he goes to bed without ringing you. Just so you know.\""
+        "\"Are you eating\" \"Your dads got a cold\" \"Hes still doing the notes you know\" \"He does them and then he looks at the phone\" \"Anyway wrap up\""
        ],
        "replies": [
         {
@@ -427,9 +487,29 @@
         },
         {
          "id": "leave",
-         "label": "Leave it.",
+         "label": "\"Eating fine thanks Mum\"",
          "tone": "cold",
          "end": "left"
+        }
+       ]
+      },
+      "p2": {
+       "who": "dad",
+       "say": [
+        "\"Your tyres are fine.\" He hasn't looked at them. He rolls a ball out. It stops by your foot."
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "Kick it back.",
+         "tone": "kind",
+         "goto": "play"
+        },
+        {
+         "id": "no",
+         "label": "\"I've got to be somewhere.\"",
+         "tone": "cold",
+         "end": "nopark"
         }
        ]
       }
@@ -437,7 +517,7 @@
      "ends": {
       "park": [
        {
-        "text": "On the way back to the car he carries the bag and doesn't let you. You don't argue.",
+        "text": "He won't let you carry the net. He has to stop twice on the way back to the car.",
         "npc": [
          {
           "slot": "dad",
@@ -461,7 +541,7 @@
       ],
       "nopark": [
        {
-        "text": "\"Course you do.\" He puts the bag back in the boot. He's still holding the notebook.",
+        "text": "\"No, course.\" He picks the balls up, one at a time, and puts them back in the net. Then he does have a look at your tyres.",
         "npc": [
          {
           "slot": "dad",
@@ -479,7 +559,7 @@
       ],
       "rang": [
        {
-        "text": "\"Thought you didn't want notes.\" \"Just one.\" He gives you one. It's right. He says goodnight like he's going to cry, and doesn't.",
+        "text": "\"I thought you didn't want notes.\" He's already turning the pages back. \"Shoulder. You drop your shoulder.\" Then he says, \"What's that noise? Is that your boiler?\"",
         "npc": [
          {
           "slot": "dad",
@@ -504,7 +584,13 @@
       ],
       "left": [
        {
-        "text": "You leave it. The notebook fills up somewhere you can't see.",
+        "text": "She sends you a photo of a casserole. Behind it, on the table, there's a notebook, open, and a pen.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": -2
+         }
+        ],
         "arc": {
          "set": {
           "mid": "left"
@@ -520,193 +606,290 @@
      {
       "slot": "dad",
       "pick": "dad"
+     },
+     {
+      "slot": "mum",
+      "pick": "mum"
+     }
+    ],
+    "variants": [
+     {
+      "if": "arc.path=='stopped'",
+      "template": "text-thread",
+      "place": "home:sofa"
      }
     ]
    },
-   "hint": "Dad wants you on Sunday"
+   "hint": "{if arc.path=='stopped'}A text from your mum{/if}{if !arc.path=='stopped'}Your dad wants to look at your tyres{/if}"
   },
   {
    "id": "dad-2-later",
-   "title": "A different call",
+   "title": "No notes",
    "stage": "phone",
    "after": {
-    "beat": "dad-1-notes",
-    "seasons": [
-     1,
-     1
+    "beat": "dad-1b-park",
+    "weeks": [
+     6,
+     12
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-dad-2-later",
-    "title": "A different call",
+    "title": "No notes",
     "category": "family",
     "place": "home",
     "size": "small",
-    "rarity": "callback",
+    "rarity": "follow-up",
     "template": "phone-call",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "dad",
     "trigger": {
      "when": [
       "after-match"
      ],
      "requires": [
-      "lastRating>=6.5"
+      "lastRating>6.5"
      ]
     },
     "setup": [
-     "A season on. You've had a good game. Your phone goes on the coach, and it's Dad."
+     "You're hardly off the pitch and your phone goes. It's Dad."
     ],
-    "choices": [
-     {
-      "id": "answer",
-      "label": "Answer.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.path=='listened'",
-        "text": "\"No notes,\" he says. \"I just wanted to say I'm proud of you. Your first touch was better.\" He hangs up before you can answer.",
-        "npc": [
-         {
-          "slot": "dad",
-          "bond": 10,
-          "respect": 6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "dad",
-          "tag": "said-he-was-proud",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "he-said-it",
-         "set": {
-          "ended": "he-said-it"
-         },
-         "next": "dad-3-notebooks",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        },
-        "book": "he-said-he-was-proud"
-       },
-       {
-        "text": "\"I wasn't going to ring,\" he says. \"I just wanted to say well played.\" He doesn't mention the notes.",
-        "npc": [
-         {
-          "slot": "dad",
-          "bond": 8,
-          "respect": 2,
-          "grudge": -6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "dad",
-          "tag": "said-he-was-proud",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "he-said-it",
-         "set": {
-          "ended": "he-said-it"
-         },
-         "next": "dad-3-notebooks",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        },
-        "book": "he-said-he-was-proud"
-       }
-      ]
-     },
-     {
-      "id": "later",
-      "label": "Let it ring. Call him tomorrow.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='listened'",
-        "text": "When you ring back he's at the allotment and just says, \"Good game.\"",
-        "npc": [
-         {
-          "slot": "dad",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "end": "he-said-it",
-         "set": {
-          "ended": "he-said-it"
-         },
-         "next": "dad-3-notebooks",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        },
-        "book": "he-said-he-was-proud"
-       },
-       {
-        "text": "He doesn't leave a message. When you ring back he says it was nothing.",
-        "npc": [
-         {
-          "slot": "dad",
-          "bond": -2
-         }
-        ],
-        "arc": {
-         "end": "the-calls-stopped",
-         "set": {
-          "ended": "the-calls-stopped"
-         },
-         "next": "dad-3-notebooks",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        }
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
       "slot": "dad",
       "pick": "dad"
      }
-    ]
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.path=='stopped'",
+      "then": "w1",
+      "else": "n1"
+     },
+     "nodes": {
+      "n1": {
+       "who": "dad",
+       "say": [
+        "\"I've not got any notes,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "none",
+         "label": "\"What, none?\"",
+         "tone": "confident",
+         "goto": "n2"
+        },
+        {
+         "id": "well",
+         "label": "\"Are you all right?\"",
+         "tone": "honest",
+         "goto": "n2"
+        },
+        {
+         "id": "quiet",
+         "label": "Say nothing.",
+         "silent": true,
+         "goto": "n2"
+        }
+       ]
+      },
+      "n2": {
+       "who": "dad",
+       "say": [
+        "\"I had the pen out and everything.\" The telly goes off behind him. \"Which way are you going home?\""
+       ],
+       "replies": [
+        {
+         "id": "boiler",
+         "label": "\"How's the boiler?\"",
+         "tone": "kind",
+         "end": "said",
+         "set": [
+          "boiler"
+         ]
+        },
+        {
+         "id": "way",
+         "label": "\"Same way as always.\"",
+         "tone": "calm",
+         "end": "said"
+        }
+       ]
+      },
+      "w1": {
+       "who": "dad",
+       "say": [
+        "\"I'm not ringing,\" he says. \"I've sat on it.\""
+       ],
+       "replies": [
+        {
+         "id": "first",
+         "label": "\"Go on. What was number one?\"",
+         "tone": "kind",
+         "goto": "w2"
+        },
+        {
+         "id": "bye",
+         "label": "\"All right. Bye, Dad.\"",
+         "tone": "cold",
+         "end": "hungup"
+        },
+        {
+         "id": "quiet",
+         "label": "Say nothing.",
+         "silent": true,
+         "goto": "w2"
+        }
+       ]
+      },
+      "w2": {
+       "who": "dad",
+       "say": [
+        "\"I haven't got it with me.\" You can hear a page turn. \"There's only the one. It's your hair.\""
+       ],
+       "replies": [
+        {
+         "id": "boiler",
+         "label": "\"How's the boiler?\"",
+         "tone": "kind",
+         "end": "said",
+         "set": [
+          "boiler"
+         ]
+        },
+        {
+         "id": "write",
+         "label": "\"You're still doing them, then.\"",
+         "tone": "honest",
+         "end": "said",
+         "set": [
+          "write"
+         ]
+        }
+       ]
+      }
+     },
+     "ends": {
+      "said": [
+       {
+        "if": "said:boiler",
+        "text": "\"It went on Tuesday. I've had it all apart.\" That's twenty minutes, the boiler. Neither of you mentions the game.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 10,
+          "respect": 6,
+          "grudge": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "rang-with-no-notes",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "mid": "said"
+         }
+        },
+        "book": "he-said-he-was-proud"
+       },
+       {
+        "if": "said:write",
+        "text": "\"Well, somebody's got to.\" Then he asks if you've had your tea. That's your mum's question. He's never asked it before.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 8,
+          "respect": 4,
+          "grudge": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "rang-with-no-notes",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "mid": "said"
+         }
+        },
+        "book": "he-said-he-was-proud"
+       },
+       {
+        "text": "\"Not the bypass. They've dug it up.\" He talks you round it, turn by turn. You know the way. He doesn't put the phone down until you're in.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "rang-with-no-notes",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "mid": "said"
+         }
+        },
+        "book": "he-said-he-was-proud"
+       }
+      ],
+      "hungup": [
+       {
+        "text": "\"Bye, son.\" He doesn't hang up properly. You can hear him put the pen back in the pot.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": -4
+         }
+        ],
+        "arc": {
+         "set": {
+          "mid": "hungup"
+         }
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "A season on, Dad rings"
+   "hint": "Dad's ringing"
   },
   {
    "id": "dad-3-notebooks",
-   "title": "The notebooks",
+   "title": "This or the tip",
    "stage": "3d",
    "after": {
     "beat": "dad-2-later",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     5,
+     10
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-dad-3-notebooks",
-    "title": "The notebooks",
+    "title": "This or the tip",
     "category": "family",
-    "place": "training:corridor",
+    "place": "home:driveway",
     "size": "small",
-    "rarity": "callback",
+    "rarity": "follow-up",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "dad",
     "trigger": {
      "when": [
@@ -714,20 +897,53 @@
      ]
     },
     "setup": [
-     "{dad.short} turns up at yours with a box from the loft. Inside are notebooks, thirty or forty of them, the cheap kind from the newsagent. Every game you've ever played, since you were nine.",
-     "{if told(ninth-one)}\"The ninth one's in there,\" he says. \"You said it was good.\"{/if}",
-     "{if told(bye-dad)}\"All the ones after you said 'bye, Dad',\" he says.{/if}",
-     "{if told(stop-notes)}\"You told me to stop ringing,\" he says. \"You never said stop writing.\"{/if}"
+     "Your dad's got the car boot open outside yours. There's a box in it, full of notebooks. They're in order. There's a date on every one."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "read",
-      "label": "Open the first one.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "dad",
+      "pick": "dad"
+     }
+    ],
+    "talk": {
+     "start": "b1",
+     "nodes": {
+      "b1": {
+       "who": "dad",
+       "say": [
+        "\"Your mum wants the loft back. It was this or the tip.\"",
+        "{if told(ninth-one)}He's got a hand on the lid. \"The one with the shoulder's in there. I put a star on it.\"{/if}",
+        "{if told(bye-dad)}He's got a hand on the lid. \"There's some you missed. You had to go.\"{/if}",
+        "{if told(stop-notes)}He's got a hand on the lid. \"You said to stop ringing. You never said anything about writing.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "read",
+         "label": "Open the first one.",
+         "tone": "kind",
+         "end": "read"
+        },
+        {
+         "id": "loft",
+         "label": "\"Stick them in my loft, then.\"",
+         "tone": "calm",
+         "end": "loft"
+        },
+        {
+         "id": "tip",
+         "label": "\"What would I do with them?\"",
+         "tone": "cold",
+         "end": "tip"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "read": [
        {
-        "if": "arc.mid=='park' || arc.mid=='rang'",
-        "text": "Page one, your first game for the under-tens, in his capitals: \"FIRST TOUCH.\" Page two: \"FIRST TOUCH.\" He laughs before you do.",
+        "text": "You're nine. It says FIRST TOUCH, underlined twice. You turn over. FIRST TOUCH.{if arc.path=='stopped'} The last one's from last week.{/if} He's gone round the front to look at your tyres.",
         "npc": [
          {
           "slot": "dad",
@@ -747,105 +963,50 @@
         },
         "cutscene": "cs-hand-over",
         "book": "dads-notebooks"
-       },
-       {
-        "if": "arc.path=='listened'",
-        "text": "The first one says \"first touch\" eleven times. He watches you read it and doesn't say anything.",
-        "npc": [
-         {
-          "slot": "dad",
-          "bond": 8,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "dad",
-          "tag": "said-he-was-proud",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "he-said-it"
-        },
-        "cutscene": "cs-hand-over",
-        "book": "he-said-he-was-proud"
-       },
-       {
-        "text": "You open it, and close it again. \"Thanks, Dad.\" He nods and goes.",
-        "npc": [
-         {
-          "slot": "dad",
-          "bond": -2
-         }
-        ],
-        "arc": {
-         "end": "the-calls-stopped"
-        },
-        "cutscene": "cs-hand-over"
        }
-      ]
-     },
-     {
-      "id": "loft",
-      "label": "Put the box in your own loft.",
-      "tone": "calm",
-      "outcomes": [
+      ],
+      "loft": [
        {
-        "if": "arc.path=='listened'",
-        "text": "You put it next to your boots from when you were nine. He watches you do it and seems happy enough.",
+        "text": "He carries it up the ladder himself. You hold the bottom. He's up there a long time. \"You've got no insulation,\" he shouts.",
         "npc": [
          {
           "slot": "dad",
-          "bond": 8,
+          "bond": 5,
           "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "dad",
-          "tag": "said-he-was-proud",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "he-said-it"
-        },
-        "cutscene": "cs-kit-room",
-        "book": "he-said-he-was-proud"
-       },
-       {
-        "text": "It goes in the loft. You go up there once, in the summer, and sit for an hour.",
-        "npc": [
-         {
-          "slot": "dad",
-          "bond": -1
          }
         ],
         "remember": [
          {
           "slot": "dad",
           "tag": "notebooks-went-in-the-loft",
-          "strength": 1
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "he-said-it"
+        }
+       }
+      ],
+      "tip": [
+       {
+        "text": "\"No. No, you're right.\" He shuts the boot. He asks you which way the tip is, and then he drives off the other way.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": -6,
+          "respect": -2
          }
         ],
         "arc": {
          "end": "the-calls-stopped"
         },
-        "cutscene": "cs-kit-room"
+        "snub": "dad"
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "dad",
-      "pick": "dad"
-     }
-    ]
+    }
    },
-   "hint": "Dad has something for you"
+   "hint": "Your dad's outside with the boot open"
   }
  ]
 }

@@ -99,7 +99,7 @@
   {
    "id": "the-bag-moves-on",
    "title": "The bag moves on",
-   "text": "{if arc.fed==1}There's a lad on pitch two on Thursdays now. You can hear the counting from the car park.{/if}{if arc.fed==0}The bag's at the academy. Somebody's written PROPERTY OF on it, and stopped.{/if}"
+   "text": "{if arc.fed==1}There's a lad on pitch two on Thursdays now. You can hear the counting from the car park.{/if}{if !arc.fed==1}The bag's at the academy. Somebody's written PROPERTY OF on it, and stopped.{/if}"
   },
   {
    "id": "the-empty-chair",
@@ -1645,7 +1645,7 @@
         "\"Go on, then.\" You sit on the step. It's tomato. It's always tomato.",
         "{if !promise(p-grandson) && !kept(p-grandson) && !broke(p-grandson)}\"My grandson's at the under-nines now. Left back. He hates it, he wants to be you.\" He has some soup.{/if}",
         "{if !promise(p-grandson) && !kept(p-grandson) && !broke(p-grandson)}\"I said you do corners every Thursday. He said that sounds boring.\"{/if}",
-        "{if promise(p-grandson)}\"He's asked me what boots to wear. He asks me every day.\"{/if}",
+        "{if promise(p-grandson) && !kept(p-grandson)}\"He's asked me what boots to wear. He asks me every day.\"{/if}",
         "{if kept(p-grandson)}\"He's told his teacher he trains with you. She rang.\"{/if}",
         "{if broke(p-grandson)}\"He does judo now.\"{/if}"
        ],
@@ -1990,8 +1990,8 @@
      }
     ],
     "setup": [
-     "{if arc.door==0}{kitman.short} opens the kit room door right back, so you can see what's behind it. Forty years of chalk. Names, numbers, all different handwriting.{/if}",
-     "{if arc.door==0}Near the top there's a 94, a nine, and 2009.{/if}",
+     "{if !arc.door>=1}{kitman.short} opens the kit room door right back, so you can see what's behind it. Forty years of chalk. Names, numbers, all different handwriting.{/if}",
+     "{if !arc.door>=1}Near the top there's a 94, a nine, and 2009.{/if}",
      "{if arc.door>=1}The kit room door's right back against the wall again. The 94's still up there. {kitman.short}'s looking at the bit of chalk. It's got smaller.{/if}"
     ],
     "talk": {
@@ -2000,9 +2000,9 @@
       "d1": {
        "who": "kitman",
        "say": [
-        "{if arc.door==0 && cast.legend}\"That's {legend.name}'s. Twenty yards, that was.\"{/if}",
-        "{if arc.door==0 && !cast.legend}\"That's the old number nine's. Twenty yards, that was.\"{/if}",
-        "{if arc.door==0}He's got one bit of chalk, about the size of a tooth. \"So don't muck about, yeah?\"{/if}",
+        "{if !arc.door>=1 && cast.legend}\"That's {legend.name}'s. Twenty yards, that was.\"{/if}",
+        "{if !arc.door>=1 && !cast.legend}\"That's the old number nine's. Twenty yards, that was.\"{/if}",
+        "{if !arc.door>=1}He's got one bit of chalk, about the size of a tooth. \"So don't muck about, yeah?\"{/if}",
         "{if arc.door>=1}\"I dropped it. It still works.\" It goes back in his top pocket. \"Come on, then, if you're coming.\"{/if}"
        ],
        "replies": [
@@ -2018,7 +2018,7 @@
          "tone": "honest",
          "goto": "d2",
          "requires": [
-          "arc.door==0"
+          "!arc.door>=1"
          ]
         },
         {
@@ -2120,7 +2120,7 @@
       "d-short": {
        "who": "kitman",
        "say": [
-        "{if arc.door==0}\"{activity.tens}.\" The chalk goes back in his top pocket. \"He was sick in that bucket, his first go.\"{/if}",
+        "{if !arc.door>=1}\"{activity.tens}.\" The chalk goes back in his top pocket. \"He was sick in that bucket, his first go.\"{/if}",
         "{if arc.door>=1}\"{activity.tens}.\" He pats his top pocket. \"It was raining when he did it. I don't know if that's easier.\"{/if}"
        ],
        "replies": [
@@ -2136,7 +2136,7 @@
          "tone": "confident",
          "end": "short",
          "requires": [
-          "arc.door==0"
+          "!arc.door>=1"
          ]
         },
         {
@@ -2268,7 +2268,7 @@
       ],
       "short": [
        {
-        "text": "{if arc.door==0}He's got a chalk mark on his top pocket all week.{/if}{if arc.door>=1}There's more chalk on his pocket than on the door.{/if}",
+        "text": "{if !arc.door>=1}He's got a chalk mark on his top pocket all week.{/if}{if arc.door>=1}There's more chalk on his pocket than on the door.{/if}",
         "npc": [
          {
           "slot": "kitman",
