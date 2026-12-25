@@ -144,24 +144,37 @@ export function safeMessage(raw: unknown): string {
 
 export interface Where { phase: string | null; nav: string | null; place: string | null; screen: string }
 
-export interface SpeedGoal { id: string; label: string; hint: string; reached: (w: Where, e: { shots: number; matchMs: number }) => boolean }
+/** What has happened so far: shots struck, and milliseconds spent in a match, in the story, in its match, in a talk. */
+export interface SpeedDone { shots: number; matchMs: number; storyMs?: number; storyMatchMs?: number; talkMs?: number }
 
-/** Any order, each skippable. Nothing here changes the career: a goal you can't reach, you skip. */
+export interface SpeedGoal {
+  id: string; label: string; hint: string;
+  /** Straight there, on a test page with a made-up player (no career or save needed): the test carries on across pages. */
+  go?: string;
+  /** Not one of the first seven (about three minutes): only if you have time. */
+  more?: boolean;
+  reached: (w: Where, e: SpeedDone) => boolean;
+}
+
+/** Any order, each skippable. Nothing here changes the career: a goal you can't reach, you skip. The first seven take about three minutes. */
 export const SPEED_GOALS: readonly SpeedGoal[] = [
-  { id: "garden", label: "Go to the garden", hint: "Phone → Garden", reached: (w) => w.place === "garden" },
-  { id: "chance", label: "Play a match chance", hint: "Play a match and take a shot", reached: (_w, e) => e.shots > 0 || e.matchMs >= 20_000 },
-  { id: "shop", label: "Open the shop", hint: "Home → Shop", reached: (w) => !!w.phase && ((w.phase.startsWith("shop-") && w.phase !== "shop-3d") || w.phase === "store") },
-  { id: "shop3d", label: "Walk the 3D shop", hint: "Shop → Walk the 3D shop, or the shop door in the garden", reached: (w) => w.place === "shop" },
-  { id: "house", label: "Go in your house", hint: "Garden → the house", reached: (w) => w.place === "house" },
-  { id: "drive", label: "Drive to training", hint: "Garden gate → the car (if it's switched on)", reached: (w) => w.place === "drive" || w.place === "compound" },
-  { id: "train3d", label: "Train in 3D", hint: "Training → a 3D drill or the gym", reached: (w) => w.place === "training" || w.place === "gym" },
-  { id: "phone", label: "Open your phone", hint: "Phone, then any app", reached: (w) => w.phase === "media" || w.nav === "media" || w.place === "phone" },
+  { id: "story", label: "Story mode, 20 seconds", hint: "Watch the first scene and tap through a few lines", go: "/star-story-mode-dev?ch=1&bare=1", reached: (_w, e) => (e.storyMs ?? 0) >= 20_000 },
+  { id: "storymatch", label: "The story's match: shoot", hint: "The first scene has a match in it: take the shot", go: "/star-story-mode-dev?ch=1&bare=1", reached: (_w, e) => (e.storyMatchMs ?? 0) >= 8_000 },
+  { id: "talk", label: "A talk, close up", hint: "Pick an answer or two", go: "/star-talk3d-dev?play=0&shot=1", reached: (_w, e) => (e.talkMs ?? 0) >= 10_000 },
+  { id: "chance", label: "Play a match chance", hint: "Aim, shoot, and watch the replay camera", go: "/star-live-chances-dev?go=1", reached: (_w, e) => e.shots > 0 || e.matchMs - (e.storyMatchMs ?? 0) >= 20_000 },
+  { id: "garden", label: "Walk round the garden", hint: "Phone → Garden", go: "/star-garden3d-dev?bare=1", reached: (w) => w.place === "garden" },
+  { id: "house", label: "Go in your house", hint: "Garden → the house", go: "/star-home3d-dev?bare=1", reached: (w) => w.place === "house" },
+  { id: "shop3d", label: "Walk the 3D shop", hint: "Shop → Walk the 3D shop, or the shop door in the garden", go: "/star-shop3d-dev?bare=1", reached: (w) => w.place === "shop" },
+  { id: "shop", label: "Open the shop", hint: "In a career: Home → Shop", more: true, reached: (w) => !!w.phase && ((w.phase.startsWith("shop-") && w.phase !== "shop-3d") || w.phase === "store") },
+  { id: "drive", label: "Drive to training", hint: "Garden gate → the car (if it's switched on)", more: true, reached: (w) => w.place === "drive" || w.place === "compound" },
+  { id: "train3d", label: "Train in 3D", hint: "Training → a 3D drill or the gym", more: true, reached: (w) => w.place === "training" || w.place === "gym" },
+  { id: "phone", label: "Open your phone", hint: "In a career: Phone, then any app", more: true, reached: (w) => w.phase === "media" || w.nav === "media" || w.place === "phone" },
 ];
 
 export type GoalState = "done" | "skipped";
 
 /** The goals newly reached at this moment (ids). */
-export function goalsReached(done: Readonly<Record<string, GoalState>>, w: Where, e: { shots: number; matchMs: number }): string[] {
+export function goalsReached(done: Readonly<Record<string, GoalState>>, w: Where, e: SpeedDone): string[] {
   return SPEED_GOALS.filter((g) => !done[g.id] && g.reached(w, e)).map((g) => g.id);
 }
 
@@ -350,13 +363,15 @@ const SCREEN_WORDS: Record<string, string> = {
   dashboard: "Home", "home-3d": "the house", garden: "the garden", "shop-3d": "the 3D shop", match: "a match", "pre-match": "before the match",
   "post-match": "after the match", media: "the phone", settings: "Settings", training: "Training", "training-3d": "3D training", "gym-3d": "the gym",
   "drive-3d": "the drive", "street-3d": "the high street", "casino-3d": "the casino", "shop-kib": "the shop", "shop-boots": "the boot shop",
-  "shop-lifestyle": "the lifestyle shop", store: "the store", league: "the league", skills: "Stats", life: "Life", "barber-3d": "the barber",
+  "shop-lifestyle": "the lifestyle shop", store: "the store", talk: "a talk, close up", "/star-live-chances-dev": "a match chance", league: "the league", skills: "Stats", life: "Life", "barber-3d": "the barber",
 };
 /** The Home screen's bottom-bar tabs (the screen is filed as "dashboard:<tab>"). */
 const TAB_WORDS: Record<string, string> = { home: "Home", league: "the League tab", skills: "Stats", media: "the phone", play: "the Play tab", life: "the Life tab" };
 export function screenWords(screen: string, place?: string | null): string {
   const tab = screen.startsWith("dashboard:") ? TAB_WORDS[screen.slice(10)] : undefined;
-  const w = tab ?? SCREEN_WORDS[screen] ?? screen;
+  const [kind, id] = screen.split(":");
+  const scene = kind === "story" ? `story mode${id ? ` (${id})` : ""}` : kind === "story-match" ? `the story's match${id ? ` (${id})` : ""}` : undefined;
+  const w = tab ?? scene ?? SCREEN_WORDS[screen] ?? screen;
   return place === "phone" ? `${w} (3D phone up)` : place === "match3d" ? `${w} (3D view)` : w;
 }
 

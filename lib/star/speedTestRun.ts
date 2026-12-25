@@ -74,7 +74,7 @@ let lastTap: { at: number; label: string } | null = null;
 let jump: { from: string; to: string; start: number; via?: string; good: number; firstGood: number } | null = null;
 let lastFrame = -1;
 let lastRung: number | null | undefined;
-let shots = 0, matchMs = 0, ticks = 0, errCount = 0;
+let shots = 0, matchMs = 0, storyMs = 0, storyMatchMs = 0, talkMs = 0, ticks = 0, errCount = 0;
 let outbox: SpeedEvent[] = [];
 let retry: object[] = [];
 /** "off": the table has no speed-test columns yet (star_perf_sessions.sql not run): keep it on the phone. */
@@ -118,9 +118,10 @@ function locate() {
   const w = perfWhere();
   const st = startFrameStats().summary();
   const drawing3d = !!st && performance.now() - st.t < 2500 && st.frames >= 2;
-  const place = placeOf({ path: w.path, search: w.search, phase: w.phase, phoneUp: w.phoneUp, drawing3d });
-  const screen = screenOf(w.path, w.phase);
-  where = { screen, place, phase: w.phase, nav: w.nav };
+  const place = placeOf({ path: w.path, search: w.search, phase: w.phase, phoneUp: w.phoneUp, drawing3d, scene: w.scene });
+  const screen = screenOf(w.path, w.phase, w.scene);
+  // (a story or a talk is its own screen, whatever page is under it)
+  where = { screen, place, phase: w.scene ? null : w.phase, nav: w.scene ? null : w.nav };
   if (s) acc = screenAcc(s, screenKeyOf(where), place);
   return st;
 }
@@ -194,7 +195,12 @@ function second() {
   timed(() => {
     ticks++;
     const st = locate();
-    if (where.phase === "match" && document.visibilityState !== "hidden") matchMs += 1000;
+    if (document.visibilityState !== "hidden") {
+      if (where.phase === "match" || where.place === "match" || where.place === "match3d") matchMs += 1000;
+      if (where.place === "story") storyMs += 1000;
+      if (where.screen.startsWith("story-match")) storyMatchMs += 1000;
+      if (where.place === "talk") talkMs += 1000;
+    }
     // the quality rung
     const g = currentGovernor();
     const rung = g ? g.index : null;
@@ -205,7 +211,7 @@ function second() {
     // the checklist
     const cur = s;
     if (cur && cur.mode === "guided") {
-      for (const id of goalsReached(cur.goals, { ...where }, { shots, matchMs })) {
+      for (const id of goalsReached(cur.goals, { ...where }, { shots, matchMs, storyMs, storyMatchMs, talkMs })) {
         cur.goals[id] = "done";
         note({ k: "goal", t: round1(t()), id });
         const gl = SPEED_GOALS.find((x) => x.id === id);
@@ -315,7 +321,7 @@ export function startSpeedTest(mode: SpeedMode = "free"): void {
   if (running) return;
   s = newSession(newSpeedId(now(), Math.random()), mode, now());
   s.device = deviceNow();
-  shots = 0; matchMs = 0; ticks = 0; errCount = 0; outbox = []; retry = []; extras = "ready"; lastRung = undefined; jump = null; lastAct = null; lastTap = null;
+  shots = 0; matchMs = 0; storyMs = 0; storyMatchMs = 0; talkMs = 0; ticks = 0; errCount = 0; outbox = []; retry = []; extras = "ready"; lastRung = undefined; jump = null; lastAct = null; lastTap = null;
   arm();
   setView({ ...OFF, stage: "running", mode, id: s.id, dock: view.dock });
   persist();
@@ -379,7 +385,7 @@ export function resumeSpeedTest(): boolean {
   s = k.session;
   if (k.stage === "running" && !s.endedAt && now() - s.startedAt < SPEED_MAX_MS) {
     s.reloads++;
-    shots = 0; matchMs = 0; ticks = 0; errCount = 0; outbox = []; retry = []; extras = "ready"; lastRung = undefined; jump = null;
+    shots = 0; matchMs = 0; storyMs = 0; storyMatchMs = 0; talkMs = 0; ticks = 0; errCount = 0; outbox = []; retry = []; extras = "ready"; lastRung = undefined; jump = null;
     arm();
     note({ k: "reload", t: round1(t()) });
     // the reload itself: from the page starting again to the test running

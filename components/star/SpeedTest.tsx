@@ -12,7 +12,7 @@
  *     session as text, and the terminal command) and Done.
  * The recording is lib/star/speedTestRun.ts; the findings and words lib/star/speedTest.ts.
  */
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { SPEED_GOALS, momentWords, screenWords, type SpeedSummary } from "@/lib/star/speedTest";
 import {
@@ -131,14 +131,18 @@ function RecPill() {
           <div className="px-1 text-[10px] font-semibold text-white/75">Just play. It stops by itself at 15:00.</div>
           {guided && (
             <ul className="mt-1.5 grid gap-0.5">
-              {SPEED_GOALS.map((g) => {
+              {SPEED_GOALS.map((g, i) => {
                 const st = v.goals[g.id];
                 return (
-                  <li key={g.id} className="flex items-center gap-1.5 rounded-md px-1 py-0.5 text-[11px]" style={{ background: st ? "transparent" : "rgba(255,255,255,.05)" }}>
+                  <Fragment key={g.id}>
+                  {(i === 0 || (g.more && !SPEED_GOALS[i - 1].more)) && <li className="px-1 pt-1 text-[10px] font-bold text-white/75">{g.more ? "If you have time" : "About 3 minutes. Any order."}</li>}
+                  <li className="flex items-center gap-1.5 rounded-md px-1 py-0.5 text-[11px]" style={{ background: st ? "transparent" : "rgba(255,255,255,.05)" }}>
                     <span aria-hidden className="w-3 text-center font-black" style={{ color: st === "done" ? "#4ade80" : "rgba(255,255,255,.45)" }}>{st === "done" ? "✓" : st === "skipped" ? "–" : "○"}</span>
                     <span className={`min-w-0 flex-1 font-bold ${st ? "text-white/70 line-through" : "text-white"}`} title={g.hint}>{g.label}</span>
                     {!st && <button type="button" onClick={() => skipGoal(g.id)} className="kib-press rounded px-1.5 text-[10px] font-black text-white/75" style={{ background: "rgba(255,255,255,.08)" }}>Skip</button>}
+                    {!st && g.go && <button type="button" data-speedtest-go={g.id} onClick={() => { window.location.href = g.go!; }} className="kib-press rounded px-2 py-0.5 text-[11px] font-black text-white" style={{ background: "#16a34a" }}>Go</button>}
                   </li>
+                  </Fragment>
                 );
               })}
             </ul>
