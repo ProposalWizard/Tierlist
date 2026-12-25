@@ -40,8 +40,8 @@ export function pairUp(taps: Spot[], real: Spot[]): { at: Spot; real: Spot; d: n
   return taps.map((at, i) => ({ at, real: real[best[i]], d: gap(at, real[best[i]]) }));
 }
 /** What happened next, in the words on the buttons. */
-export const ENDS = ["Goal", "Saved", "Off target"];
-export const endOf = (m: Moment) => ({ Goal: "Goal", Saved: "Saved"})[m.outcome] ?? "Off target";
+export const ENDS = ["Goal", "Saved", "Missed"];
+export const endOf = (m: Moment) => ({ Goal: "Goal", Saved: "Saved"})[m.outcome] ?? "Missed";
 export const short = (n: string) => { const s = n.slice(n.indexOf(" ") + 1); return s.length > 15 ? s.slice(s.lastIndexOf(" ") + 1) : s; };
 export type Answer = { spots: Spot[]; man?: number };
 const metres = (d: number) => (d < 10 ? d.toFixed(1) : String(Math.round(d)));
@@ -53,7 +53,7 @@ export function mark(m: Moment, a: Answer): Verdict {
     if (!k) return { pts: 0, why: "You kept it, and lost it" };
     return { pts: k.pts, why: { real: "Same as the pro", off: "Offside", cut: "A red gets there first", tight: "He has a red on his back", safe: "Safe, but it goes nowhere", good: k.pts > 65 ? "Good ball. The pro saw better" : "On, but there was better" }[k.why] };
   }
-  if (m.kind === "N") { const real = ENDS.indexOf(endOf(m)); return { pts: a.man === real ? 100 : a.man === undefined ? 0 : 10, why: `${m.player ? short(m.player) : "He"} ${["scores", "is stopped by the keeper", "misses the target"][real]}` }; }
+  if (m.kind === "N") { const real = ENDS.indexOf(endOf(m)); return { pts: a.man === real ? 100 : a.man === undefined ? 0 : 10, why: `${m.player ? short(m.player) : "He"} ${["scores", "is kept out", "misses the target"][real]}` }; }
   if (!p) return { pts: 0, why: "Too slow" };
   if (m.kind === "S") {
     // five to find, but any red on the pitch counts: remembering one more than we asked for is never wrong

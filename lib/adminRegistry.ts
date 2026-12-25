@@ -128,7 +128,7 @@ export const ADMIN_PAGES: AdminPage[] = [
   P("/gaffers", "Gaffers", "The football card battler: collect stickers, pick eight, three-minute matches", "site", "site", "Leo", "live", "browser", "team"),
   // Harry, 25 Dec 2026: on the site for the team only (home page, Team only row) until he opens them.
   P("/unsaveable", "Unsaveable", "The daily rare-answer game: name a player who fits both labels, the rarer the better goal", "site", "site", "Harry", "live", "browser", "team"),
-  P("/read-the-game", "Read the Game", "The daily football IQ test: five real match moments, one question each", "site", "site", "Harry", "live", "browser", "team"),
+  P("/read-the-game", "Read the Game", "The daily football IQ test: five different rounds a day, at least three from real matches", "site", "site", "Harry", "live", "browser", "team"),
   P("/mind-the-window", "Mind the Window", "Kick a ball into things: a back garden and a rainy street, 18 levels, three stars each", "site", "site", "Harry", "live", "browser", "team"),
   P("/mb", "Moss & Bramble", "Two-player run-and-jump game, online with a friend: eight places, three hidden seeds in each", "site", "site", "Leo", "live", "browser", "team"),
   P("/admin/new-look", "New look", "Try the new site look on your own device (Light or Dark); nobody else sees it", "site", "site", "Leo", "live", "browser", "admin"),

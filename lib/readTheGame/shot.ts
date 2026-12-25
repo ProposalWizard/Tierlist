@@ -11,10 +11,16 @@ const luck = (m: Moment, n: number) => { const s = Math.sin(m.end.x * 91.7 + m.g
 /** @param keeper where he stands at the strike. @param rule set when the player put him there: does he stop it? */
 export function shotOf(m: Moment, keeper: { man: number; at: Spot } | null, big: number, rule?: boolean, stopper?: { man: number; at: Spot }): Shot {
   const b = ballAt(m, LAST), e = m.end, head = /head/i.test(m.body), v = head ? 14 : 23, wideOf = Math.abs(e.x - 34) - 3.66, gap = (p: Spot, q: Spot) => Math.hypot(p.x - q.x, p.y - q.y);
-  let end: End = m.outcome === "Goal" ? "goal" : m.outcome === "Post" ? "post" : e.y > 1.2 ? (keeper && gap(keeper.at, e) < 3 ? "saved" : "blocked") : wideOf > 0.1 || (e.z ?? 1) > 2.5 || (m.outcome === "Off T") ? "wide" : "saved";
+  let end: End = m.outcome === "Goal" ? "goal" : m.outcome === "Post" ? "post" : m.outcome === "Saved" ? "saved" : m.outcome === "Off T" ? "wide" : e.y > 1.2 ? (keeper && gap(keeper.at, e) < 3 ? "saved" : "blocked") : wideOf > 0.1 || (e.z ?? 1) > 2.5 || (m.outcome === "Off T") ? "wide" : "saved";
   let to = { x: e.x, y: e.y }, z = e.z ?? (end === "wide" ? (wideOf > 0.1 ? 0.3 + luck(m, 1) * 1.4 : 2.9 + luck(m, 1)) : end === "blocked" ? 0.3 + luck(m, 1) * 0.7 : 0.35 + luck(m, 1) * 1.2);
   if (end === "goal") { to = { x: clamp(e.x, 30.6, 37.4), y: 0 }; z = Math.min(z, 2.2); }
   if (end === "post") to = { x: e.x > 34 ? 37.72 : 30.28, y: 0 };
+  // what really happened decides, not the last place the ball was seen: a save is in front of the goal and near the keeper, a miss is outside the posts or over
+  if (m.outcome === "Saved") {
+    if (to.y > 1.2 ? !keeper || gap(keeper.at, to) >= 3 : wideOf > -0.3) { const k = to.y > 1.2 && b.y > to.y + 0.5 ? b.y / (b.y - to.y) : 1; to = { x: clamp(b.x + (to.x - b.x) * k, 31, 37), y: 0.3 }; if (keeper) to.x = clamp(to.x, keeper.at.x - 3, keeper.at.x + 3); }
+    z = Math.min(z, 2);
+  }
+  if (m.outcome === "Off T" && wideOf < 0.3 && z < 2.7) { if (wideOf > -1) to.x = 34 + Math.sign(e.x - 34 || 1) * 4.3; else z = 3; }
   if (rule !== undefined && (end === "goal" || end === "saved")) {                  // your keeper, not the real one
     if (to.y > 0 && b.y > to.y + 0.5) { const k = b.y / (b.y - to.y); to = { x: clamp(b.x + (to.x - b.x) * k, 30.7, 37.3), y: 0 }; }
     z = Math.min(z, 2.2); end = rule ? "saved" : "goal";

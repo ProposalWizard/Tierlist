@@ -54,6 +54,9 @@ for (const m of real.S) { const reds = m.men.flatMap((o, i) => (o.side === m.men
 { const r = [{ x: 0, y: 0 }, { x: 5, y: 0 }, { x: 10, y: 0 }], q = pairUp([{ x: 9, y: 0 }, { x: 1, y: 0 }], r); assert.equal(q[0].real, r[2]); assert.equal(q[1].real, r[0]); }
 for (const m of real.K) { const s = shotOf(m, { man: m.men.findIndex((p) => p.side === "keeper"), at: bestSpot(m) }, 12); assert.ok(s.at >= LAST && s.at < LAST + 3, `${m.match}: the shot takes ${s.at}`); }
 
+// the picture never says something else than the words: a goal goes in, a save is made at the goal, a miss goes past it
+for (const m of real.N) { const kp = m.men.findIndex((p) => p.side === "keeper"), s = shotOf(m, kp < 0 ? null : { man: kp, at: manAt(m, kp, LAST) }, 1.35), b = s.ball(s.at), at = `${m.match} ${m.minute} ${m.outcome}`; assert.equal(s.end, { Goal: "goal", Saved: "saved", "Off T": "wide", Post: "post" }[m.outcome], at); if (s.end === "saved") assert.ok((b.y > 1.2 ? gap(b, manAt(m, kp, LAST)) < 3.6 : Math.abs(b.x - 34) < 4) && b.z < 2.6, `${at}: ${b.x} ${b.y} ${b.z}`); if (s.end === "goal") assert.ok(Math.abs(b.x - 34) < 3.66 && b.z < 2.44, at); if (s.end === "wide") assert.ok(Math.abs(b.x - 34) > 3.7 || b.z > 2.5, `${at}: ${b.x} ${b.z}`); }
+
 // 3. real goals and real chances
 for (const q of facts.goal) { const at = `${q.who} ${q.home} ${q.away}`; assert.equal(q.options.length, 4, at); assert.equal(new Set(q.options).size, 4, at); assert.ok(q.options.includes(q.who), at); assert.ok(q.score[0] + q.score[1] <= q.final[0] + q.final[1] && q.score[0] <= q.final[0] && q.score[1] <= q.final[1], `${at}: ${q.score} then ${q.final}`); assert.ok(q.move.length >= 2 && q.move.every((m, i) => !i || m[0] >= q.move[i - 1][0]) && q.secs >= q.move[q.move.length - 1][0], at); }
 for (const q of facts.chance) { const x = q.shots.map((s) => s.xg).sort((a, b) => b - a); assert.equal(x.length, 3); assert.ok(x[0] >= x[1] * 1.6, `${q.shots[0].who}: no clear best chance (${x})`); }
