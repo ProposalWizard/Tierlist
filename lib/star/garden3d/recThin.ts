@@ -47,7 +47,7 @@ export function layers(g: any, hoodie: boolean): { keep: (i: number) => boolean;
   const R = g.attributes.aRest, G = g.attributes.aGarment; if (!R || !G) return null;
   if (!hoodie) return { keep: (i) => { const y = R.getY(i); return y < 0.2 || (y > 0.38 && y < 0.68) || (y > 0.76 && y < 1.04); } };
   return {
-    keep: (i) => { const y = R.getY(i), k = Math.round(G.getX(i)); return k === 0 ? y < 0.86 : k === 1 ? (y > 0.8 && y < 0.88) || y < 0.14 : false; },
-    hidden: (i) => Math.round(G.getX(i)) === 1 && R.getY(i) > 0.88,
+    keep: (i) => { const y = R.getY(i), k = Math.round(G.getX(i)); return k === 0 ? y < 0.91 : k === 1 ? (y > 0.8 && y < 0.86) || y < 0.14 : false; },
+    hidden: (i) => Math.round(G.getX(i)) === 1 && R.getY(i) > 0.845,
   };
 }
