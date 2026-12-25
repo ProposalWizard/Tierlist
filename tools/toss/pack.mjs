@@ -46,7 +46,7 @@ async function shape(from, to) {
 if (!only || only.includes("shape")) { await shape(`${WORK}/out/garden_raw.glb`, `${SET}/set.glb`); await shape(`${WORK}/out/toys_raw.glb`, `${OUT}/toys.glb`); }
 
 // ---------------------------------------------------------------- any other world: --world=street
-const WORLDS = { street: { tex: [["tar_d", 1024, 70], ["tar_nr", 1024, 62], ["pave_d", 1024, 68], ["pave_nr", 1024, 60], ["slate_d", 512, 68], ["slate_nr", 512, 60], ["street_d", 1024, 74], ["street_nr", 1024, 62]], sky: 86 } };
+const WORLDS = { street: { tex: [["tar_d", 1024, 70], ["tar_nr", 1024, 62], ["pave_d", 1024, 68], ["pave_nr", 1024, 60], ["slate_d", 512, 68], ["slate_nr", 512, 60], ["street_d", 1024, 74], ["street_nr", 1024, 62]], sky: 92 } };
 if (WORLD) {
   const w = WORLDS[WORLD], D = path.join(OUT, WORLD), part = args.find((a) => a.startsWith("--part="))?.slice(7) ?? "all", is = (p) => part === "all" || part.includes(p); fs.mkdirSync(D, { recursive: true });
   if (is("tex")) for (const [n, side, q] of w.tex) await sharp(`${WORK}/tex/${n}.png`).removeAlpha().resize(side, side, { kernel: "lanczos3" }).flip().webp({ quality: q, effort: 6, smartSubsample: n.endsWith("_d") }).toFile(path.join(D, `${n}.webp`));

@@ -50,7 +50,7 @@ function Over({ game }: { game: Toss }) {
 
       {s.at === "title" && <div className="mw-title"><h1>Mind<br />the<br />Window</h1><footer><button className="mw-go" {...click(() => game.open(game.next))}>Play</button><button className="mw-text" {...click(() => game.map())}>Levels</button></footer></div>}
 
-      {(s.at === "play") && <>
+      {s.at === "play" && !s.gone && <>
         <div className="mw-shade" />
         <header className="mw-head"><button className="mw-name" aria-label="All levels" {...click(() => game.map())}><Back /><b>{level.name}</b>{legs > 1 && <i aria-label={`Kick ${s.leg + 1} of ${legs}`}>{Array.from({ length: legs }, (_, k) => <u key={k} data-on={k <= s.leg || undefined} />)}</i>}</button><span><button aria-label={s.muted ? "Sound on" : "Sound off"} {...tap(() => { game.sound.wake(); game.mute(); })}><Loud on={!s.muted} /></button><button aria-label="Again" {...click(() => game.again())}><Again /></button></span></header>
         <button className="mw-dares" aria-label="What to do" data-words={s.words || undefined} {...tap(() => game.say())}>{level.stars.map((d, i) => { const c = s.counts[i], hot = !!c && (c.done || (s.flying && legOfStar(level, d) === s.leg && counted(d.need) && !c.dead && c.have >= c.want)); return <span key={i} className={`${hot ? "hot" : ""}${c?.dead && (s.flying || legOfStar(level, d) < s.leg) ? " dead" : ""}`}><Star size={17} on={s.best[i]} /><Dare icon={d.icon} />{c && c.want > 1 && s.flying ? <em>{c.have}/{c.want}</em> : null}<b>{d.say}</b></span>; })}</button>

@@ -72,6 +72,9 @@ export function cutsFor(l: Level, path: (t: number) => V, inAt: number, mouth: V
     const eye0 = P3(l.cam.at), look0 = P3(l.cam.look), start: Cut = { ...cuts[0], shot: (t) => { const p = vec(path(Math.max(0, t))), k = ease(t, -0.7, a), at = eye0.clone().lerp(b0, 0.16 + 0.10 * k); return { at, look: look0.clone().lerp(p, 0.42 + 0.16 * k), fov: l.cam.fov - 6 * k, sharp: sharpFor(at, p, 9) }; } }; // where you kicked it from, a little nearer
     let eye: T.Vector3 | null = null, was = 0; return [start, { from: a, to: last, rate: 0.8, shot: (t) => { const i = Math.min(ks.length - 2, Math.max(0, Math.floor(t / 0.05))), p = path(t); r.k = ks[i] + (ks[i + 1] - ks[i]) * Math.min(1, t / 0.05 - i); const s = r.shot(p); if (eye && t > was && t - was < 0.2) eye.lerp(s.at, 1 - Math.exp(-(t - was) / 0.16)); else eye = s.at.clone(); was = t; return { at: eye.clone(), look: s.look, fov: s.fov, sharp: sharpFor(eye, vec(p), 7) }; } }, { ...cuts[2], from: last }];
   }
+  const aim = l.toys.find((t) => t.id === l.target); if (aim && (aim.kind === "dish" || aim.kind === "lamp")) { // something to strike, not to drop into: go up after the ball from where you kicked it, and stop short
+    const eye0 = P3(l.cam.at), look0 = P3(l.cam.look), far = eye0.distanceTo(m), stop = Math.max(0, 1 - 3.4 / far); return [{ from: -0.7, to: end, rate: 0.55, shot: (t) => { const p = vec(path(Math.min(inAt, Math.max(0, t)))), k = ease(t, -0.2, inAt), at = eye0.clone().lerp(m, 0.12 + (stop - 0.12) * k).addScaledVector(up, 0.35 * k); return { at, look: look0.clone().lerp(p, 0.35 + 0.45 * k).lerp(m, 0.75 * k * k), fov: l.cam.fov + (50 - l.cam.fov) * k, sharp: sharpFor(at, p, 40, 120) }; } }];
+  }
   return inAt < 0.85 ? [cuts[0], cuts[2]].map((c, i) => (i ? { ...c, from: a } : c)) : cuts;
 }
 

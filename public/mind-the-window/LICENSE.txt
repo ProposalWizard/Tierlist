@@ -5,14 +5,19 @@ Licence: https://polyhaven.com/license
 
 Sky photograph
   vondelpark  https://polyhaven.com/a/vondelpark
+  snowy_cemetery  https://polyhaven.com/a/snowy_cemetery
 
 Surface photographs
+  asphalt_02  https://polyhaven.com/a/asphalt_02
   bark_platanus  https://polyhaven.com/a/bark_platanus
   bitumen  https://polyhaven.com/a/bitumen
+  brick_wall_006  https://polyhaven.com/a/brick_wall_006
   farm_soil  https://polyhaven.com/a/farm_soil
+  herringbone_parquet  https://polyhaven.com/a/herringbone_parquet
   leafy_grass  https://polyhaven.com/a/leafy_grass
   precast_stone_paving  https://polyhaven.com/a/precast_stone_paving
   red_brick  https://polyhaven.com/a/red_brick
+  roof_slates_03  https://polyhaven.com/a/roof_slates_03
   weathered_brown_planks  https://polyhaven.com/a/weathered_brown_planks
 
 Scanned things (some whole, some only for their leaves or paint)
@@ -39,6 +44,8 @@ Scanned things (some whole, some only for their leaves or paint)
   rubber_boots  https://polyhaven.com/a/rubber_boots
   rubber_duck_toy  https://polyhaven.com/a/rubber_duck_toy
   rusted_spade_01  https://polyhaven.com/a/rusted_spade_01
+  SchoolChair_01  https://polyhaven.com/a/SchoolChair_01
+  SchoolDesk_01  https://polyhaven.com/a/SchoolDesk_01
   security_light  https://polyhaven.com/a/security_light
   shrub_02  https://polyhaven.com/a/shrub_02
   shrub_03  https://polyhaven.com/a/shrub_03
@@ -67,6 +74,6 @@ Letters, both under the SIL Open Font Licence 1.1 (https://openfontlicense.org),
   Barlow Semi Condensed SemiBold  https://fonts.google.com/specimen/Barlow+Semi+Condensed
 
 Everything else (house, shed, fence, tree, grass, bin, trampoline, mower, goal, washing, the terraces, bus, van,
-lamps, awning, ladder, bedroom, the drawings,
+lamps, awning, ladder, bedroom, the school, its playground, its toys, the children's paintings, the drawings,
 every sound in sound/ and all the light) was made for this game by the scripts in tools/toss.
 Four sounds are the site's own: goal-net, crowd-groan, crowd-cheer-small and ui-tap in public/sfx.

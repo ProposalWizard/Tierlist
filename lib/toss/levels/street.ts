@@ -1,4 +1,4 @@
-/** World 2, the Street: rain that stops, dusk that turns to night. Later kicks are taken from wherever the last one landed. */
+/** World 3, the Street: rain that stops, dusk that turns to night. Later kicks are taken from wherever the last one landed. */
 import type { Level, Star, ToyOf } from "../types";
 
 const IN: Star = { icon: "in", say: "Get it in", need: [] };
@@ -13,10 +13,10 @@ export const STREET_LEVELS: Level[] = [
     stars: [{ ...IN, say: "In the skip" }, { icon: "straight", say: "No bounce", need: [{ straight: true }] }, { icon: "clean", say: "Don't touch the sides", need: [{ not: ["rim", "outside", "tarmac"] }] }],
   },
   {
-    id: "s02", name: "Roof Rack", set: "street", held: true, mood: { rain: 0.7, night: 0.05 },
+    id: "s02", name: "Roof Rack", set: "street", mood: { rain: 0.7, night: 0.05 },
     cam: { at: [-0.59, 1.5, 6.69], look: [1.55, 0.65, -3], fov: 58 }, ball: [0.15, 0, 4.1], reach: [1.8, 10], loft: [58, 46], spin: false,
-    toys: [AWNING, { kind: "car", id: "car", at: [1.95, 0, -0.9], yaw: 2 }, { kind: "bin", id: "bin", at: [1.7, 0, -4.4], yaw: 0, lid: "back" }], target: "bin", par: 3,
-    stars: [{ ...IN, say: "In the bin" }, { icon: "alarm", say: "Set the car off", need: [{ does: "car", what: "alarm" }] }, { icon: "clean", say: "Let it sleep", need: [{ not: ["car"] }] }],
+    toys: [AWNING, { kind: "car", id: "car", at: [1.95, 0, -0.9], yaw: 2 }, { kind: "goal", id: "goal", at: [1.7, 0, -5.0], yaw: 0, w: 1.7, h: 1.15 }], target: "goal", par: 3,
+    stars: [{ ...IN, say: "Score behind the car" }, { icon: "alarm", say: "Set the car off", need: [{ does: "car", what: "alarm" }] }, { icon: "clean", say: "Let it sleep", need: [{ not: ["car"] }] }],
   },
   {
     id: "s03", name: "Down Pipe", set: "street", mood: { rain: 0.45, night: 0.1 },
@@ -26,10 +26,10 @@ export const STREET_LEVELS: Level[] = [
     stars: [{ icon: "pipe", say: "Down the pipe", need: [{ does: "pipe", what: "in" }] }, { icon: "clean", say: "Straight in the funnel", need: [{ does: "pipe", what: "in" }, { not: ["funnel", "house", "roof"] }] }, { icon: "bounce", say: "Off the wall, then down", need: [{ does: "pipe", what: "in" }, { off: "house" }] }],
   },
   {
-    id: "s04", name: "Five a Day", set: "street", held: true, mood: { rain: 0.2, night: 0.15 },
-    cam: { at: [2.25, 1.45, 9.1], look: [-2.45, 1.27, 1.6], fov: 60 }, ball: [0.7, 0, 6.6], reach: [1.8, 9], loft: [68, 58], spin: false,
-    toys: [AWNING, { kind: "crate", id: "crate", at: [-1.35, 0, 1.9], yaw: 78 }], target: "crate", par: 4,
-    stars: [{ ...IN, say: "In the crate" }, { icon: "awning", say: "Off the awning", need: [{ off: "awning" }] }, { icon: "straight", say: "No bounce at all", need: [{ straight: true }] }],
+    id: "s04", name: "Five a Day", set: "street", mood: { rain: 0.2, night: 0.15 },
+    cam: { at: [2.25, 1.45, 9.1], look: [-2.0, 1.27, 1.6], fov: 60 }, ball: [0.7, 0, 6.6], reach: [1.8, 9], loft: [68, 58], spin: false,
+    toys: [AWNING, { kind: "goal", id: "goal", at: [-1.9, 0, -1.3], yaw: 8, w: 2.0, h: 1.25 }], target: "goal", par: 4,
+    stars: [{ ...IN, say: "Score by the shop" }, { icon: "awning", say: "In off the awning", need: [{ off: "awning" }] }, { icon: "bounce", say: "Three bounces", need: [{ bounces: 3 }] }],
   },
   {
     id: "s05", name: "Mind the Bus", set: "street", mood: { rain: 0, night: 0.25 },
@@ -62,17 +62,17 @@ export const STREET_LEVELS: Level[] = [
     stars: [{ icon: "pipe", say: "Down the pipe and let it run", need: [{ does: "gate", what: "open" }] }, { icon: "clean", say: "Straight in the funnel", need: [{ does: "gate", what: "open" }, { not: ["funnel", "house", "roof"] }] }, { icon: "bounce", say: "Off the wall first", need: [{ does: "gate", what: "open" }, { off: "house" }] }],
   },
   {
-    id: "s09", name: "Out the Window", set: "street", held: true, mood: { night: 0.85 },
-    cam: { at: [6.55, 4.85, -6.5], look: [-1.7, 1.2, -7.4], fov: 66 }, ball: [5.3, 3.41, -6.7], reach: [2.5, 8.5], loft: [56, 46], spin: true,
-    toys: [AWNING, { kind: "car", id: "car", at: [1.9, 0, -9.2], yaw: 0 }, { kind: "lamp", id: "lamp", post: 1 }, { kind: "barrel", id: "barrel", at: [-1.0, 0, -7.3] }], target: "barrel", par: 5,
-    stars: [{ ...IN, say: "Down into the barrel" }, { icon: "straight", say: "No bounce", need: [{ straight: true }] }, { icon: "bounce", say: "Two bounces", need: [{ bounces: 2 }] }],
+    id: "s09", name: "Out the Window", set: "street", mood: { night: 0.85 },
+    cam: { at: [6.25, 4.55, -6.5], look: [-1.7, 0.95, -7.3], fov: 66 }, ball: [5.3, 3.41, -6.7], reach: [1.2, 8.5], loft: [56, 46], spin: true,
+    toys: [AWNING, { kind: "car", id: "car", at: [2.1, 0, -7.4], yaw: 0 }, { kind: "lamp", id: "lamp", post: 1 }, { kind: "skip", id: "skip", at: [-1.2, 0, -7.3], yaw: 90 }], target: "skip", par: 5,
+    stars: [{ ...IN, say: "Down into the skip" }, { icon: "straight", say: "No bounce", need: [{ straight: true }] }, { icon: "alarm", say: "Wake the car on the way", need: [{ does: "car", what: "alarm" }] }],
   },
   {
-    id: "s10", name: "Lights Out", set: "street", held: true, mood: { night: 1 },
+    id: "s10", name: "Lights Out", set: "street", mood: { night: 1 },
     cam: { at: [-0.88, 1.35, 12.87], look: [2.6, 2.58, 2], fov: 58 }, ball: [0.55, 0, 8.9], reach: [2.6, 12], loft: [66, 58], spin: true,
-    toys: [AWNING, { kind: "lamp", id: "lamp", post: 0 }, { kind: "dish", id: "dish", at: [8.7, 9.45, 1.0], yaw: 90, tilt: -62, r: 0.62 }], target: "lamp", par: 5,
-    then: [{ cam: { at: [-11.54, 9.35, 3.59], look: [6, 7.94, 1.2], fov: 50 }, ball: [-8.7, 7.98, 3.0], reach: [8, 20], loft: [46, 38], target: "dish", secs: 3, via: [[-3, 6.5, 8.5], [-9.5, 10.6, 6]] }],
+    toys: [AWNING, { kind: "lamp", id: "lamp", post: 0 }, { kind: "dish", id: "dish", at: [8.6, 9.95, 1.0], yaw: 90, tilt: -62, r: 0.85 }], target: "lamp", par: 5,
+    then: [{ cam: { at: [-13.6, 9.75, 3.35], look: [6, 8.1, 1.25], fov: 40 }, ball: [-8.7, 7.98, 3.0], reach: [8, 23], loft: [46, 38], target: "dish", secs: 3, via: [[-3, 6.5, 8.5], [-9.5, 10.6, 6]] }],
     stars: [{ icon: "lamp", say: "Hit the lamp", need: [], at: 0 }, { icon: "dish", say: "Across the road, off the dish", need: [] }, { icon: "straight", say: "Both without a bounce", need: [{ straight: true }] }],
-    leaves: { path: [[8.7, 9.6, 1], [6.5, 13, -6], [2, 15.5, -20], [0, 17, -40]], secs: 3.4 },
+    leaves: { path: [[8.6, 10.1, 1], [7.4, 13.5, -5], [3, 16.5, -20], [-1, 21, -44], [-6, 34, -88]], secs: 4.2 },
   },
 ];
