@@ -22,7 +22,7 @@ The voice in the files is a **guide only** (free, offline, bm_george). It is not
 python3 build/take.py s1 "/path/to/the-recording.m4a" --make      (or s2, s3; or all, for one recording of all three)
 ```
 
-The new file is saved as v2. The guide version, v1, is never written over. How long it takes: `kit/when-recordings-arrive.md`.
+The new file gets the next free number and nothing is written over. **Never post a guide-voice version.** How long it takes: `kit/when-recordings-arrive.md`.
 By hand instead: one file per line in `.recordings/v81-devlog-shorts/harry/s1/L1.wav`, `L2.wav` and so on, then `python3 build/make.py s1`.
 
 ## Covers
@@ -30,8 +30,9 @@ By hand instead: one file per line in `.recordings/v81-devlog-shorts/harry/s1/L1
 
 ## What is real and what is not
 - **REAL** = today's game, running, filmed picture by picture.
-- **ILLUSTRATION** is printed on screen when it is anything else. Two kinds: the real game with the old bug switched back on in a throwaway copy, and simple drawn diagrams.
-- No club badges, no real faces. The game's grey silhouette is used where a face would be.
+- **BEFORE + a date + "that version, run again"** = the game exactly as it was saved on that day, started again and filmed. Its own code, its own look. Never an old date on today's graphics (Harry, 25 Dec).
+- **ILLUSTRATION** is printed on screen when it is a drawing, or when something on a real screen was typed in.
+- No club badges, no real faces. The old versions wear their own made-up stand-in faces. Where a face would still be a real one, the game's grey silhouette is used.
 - How it was filmed and what the copy changes: `build/film/README.md`.
 
 ## The three shorts, line by line
@@ -96,8 +97,8 @@ No whooshes, dings or music. Each sound is the game's own file (`public/sfx/`) o
 |---|---|---|---|
 | 1 | 0.00 | `kick-hard` | first long shot is struck |
 | 1 | 0.53 | `match-pass` | it hits his own man |
-| 1 | 1.92 | `kick-hard` | second long shot is struck |
-| 1 | 2.08 | `match-pass` | it hits his own man |
+| 1 | 1.85 | `kick-hard` | second long shot is struck |
+| 1 | 2.02 | `match-pass` | it hits his own man |
 | 1 | 8.04 | `kick-hard` | the main shot is struck |
 | 1 | 11.67 | `kick-hard` | the same shot again |
 | 1 | 12.27 | `match-pass` | it hits his own man |
