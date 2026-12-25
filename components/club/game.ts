@@ -103,7 +103,7 @@ export class Game {
       if (n.what === "kick") this.sound.play("thump", 0.16, 1.1); else if (n.what === "shot") this.sound.play("thump", 0.3, 0.6); else if (n.what === "thump") this.view?.hit(String(n.id));
       else if (n.what === "shut") { this.sound.play("cheer", 0.32); buzz(14); }
     }, () => { this.sound.play("up", 0.45); buzz(25); });
-    this.show(); const [x0, y0, x1, y1] = this.day.f.edge; this.view!.camera.set({ x: (x0 + x1) / 2 + 0.6, y: (y0 + y1) / 2 + 0.6, zoom: 0.2 }); this.view!.raid(this.day.picture()); this.trip("look");
+    this.show(); const [x0, y0, x1, y1] = this.day.f.edge; this.view!.camera.set({ x: (x0 + x1) / 2 + 0.6, y: (y0 + y1) / 2 + 0.6, zoom: 0.15 }); this.view!.raid(this.day.picture()); this.trip("look");
   }
   private trip(phase: "look" | "play" | "end", got: Trip | null = null) { const d = this.day!; this.tell({ sheet: null, party: null, trip: { foe: d.foe, phase, pick: d.pick, bench: { ...d.f.bench }, score: score(d.f), left: Math.max(0, (1800 - d.f.step) / 10), fast: d.fast, got } }); }
   private play(dt: number) {
@@ -204,7 +204,7 @@ export class Game {
   /** Where the lesson's hand goes: the real button, or the real building. */
   private aim(): XY | null {
     const { lesson: l, sheet, sel, placing, away, party } = this.shot; if (!l || away || party || sheet === "goals") return null; const o = this.root.getBoundingClientRect();
-    if (this.day) { if (l.id !== "attack" || this.shot.trip?.phase === "end" || this.day.f.men.length >= 3 || this.day.f.over) return null; const [, , x1, y1] = this.day.f.edge, s = this.view!.project(x1 + 0.9, y1 - 5); return { x: Math.min(o.width - 34, Math.max(34, s.x)), y: Math.min(o.height - 130, Math.max(110, s.y)) }; }
+    if (this.day) { if (l.id !== "attack" || this.shot.trip?.phase === "end" || this.day.f.men.length >= 3 || !PLAYER_IDS.some((p) => this.day!.f.bench[p] > 0) || this.day.f.over) return null; const [, , x1, y1] = this.day.f.edge, s = this.view!.project(x1 + 0.9, y1 - 5); return { x: Math.min(o.width - 34, Math.max(34, s.x)), y: Math.min(o.height - 130, Math.max(110, s.y)) }; }
     const at = (name: string): XY | null => { const r = this.root.querySelector(`[data-aim="${name}"]`)?.getBoundingClientRect(); if (!r?.width) return null; const top = r.top - o.top; return { x: r.left - o.left + r.width / 2, y: r.height > 90 ? top + r.height * 0.55 : top > o.height * 0.7 ? top + 6 : top + r.height - 6 }; };
     const p = l.point(this.club, this.now()); if (p && "go" in p) return placing ? null : sel !== null ? at("close") : sheet === "build" ? null : at(sheet === "attack" ? "visit" : "attack"); if (placing) return p && "buy" in p && placing.type === p.buy && placing.ok ? at("tick") : null; if (!p) return null;
     if (sel !== null && "buy" in p) return whyNotPlace(this.club, p.buy) ? null : at("close"); if ("buy" in p) { if (whyNotPlace(this.club, p.buy)) return null; return at(sheet === "build" ? `buy-${p.buy}` : "build"); }
