@@ -558,12 +558,15 @@ export const PICK_FROM = 8;
 export const LEVEL_SHARES = 5;
 const OWN_SHARE_BONUS = 1.2;
 /** A pass already shown at an earlier level: this much worse a match, per time shown. */
-const SHOWN_COST = 1.0;
+const SHOWN_COST = 1.2;
 /** ...and this much more if it was shown in the last SHOWN_RECENT levels. */
 const SHOWN_RECENT_COST = 1.0;
 const SHOWN_RECENT = 5;
-/** The same real pass is kept at two frames (as played, and 0.6 s before): one pass. */
-const passOf = (p: VisionPicture) => p.id.replace(/b$/, "");
+/** ...and never again within this many levels: you have just learnt the answer. */
+const SHOWN_JUST_NOW = 3;
+const SHOWN_JUST_NOW_COST = 6;
+/** The same real pass is kept at two frames (as played, and 0.6 s before): one pass. "~" = turned round (turnPicture). */
+const passOf = (p: VisionPicture) => p.id.replace(/~$/, "").replace(/b$/, "");
 export type ShownBefore = ReadonlyMap<string, { times: number; last: number }>;
 export function visionPictures(ask: VisionPictureAsk, seed: number, tries = 3, level?: number, shown?: ShownBefore): VisionPicture[] {
   const r = mulberry32((seed ^ 0x51ed) >>> 0);
@@ -575,7 +578,8 @@ export function visionPictures(ask: VisionPictureAsk, seed: number, tries = 3, l
   const shownCost = (p: VisionPicture) => {
     const s = shown?.get(passOf(p));
     if (!s) return 0;
-    return SHOWN_COST * s.times + (level !== undefined && level - s.last <= SHOWN_RECENT ? SHOWN_RECENT_COST : 0);
+    const ago = level !== undefined ? level - s.last : Infinity;
+    return SHOWN_COST * s.times + (ago <= SHOWN_JUST_NOW ? SHOWN_JUST_NOW_COST : ago <= SHOWN_RECENT ? SHOWN_RECENT_COST : 0);
   };
   // A level's own share counts as a closer match (soft: a much closer
   // picture from another share still wins where good ones are rare).
@@ -614,8 +618,23 @@ export function visionPictures(ask: VisionPictureAsk, seed: number, tries = 3, l
   return out;
 }
 
-/** A level's ask and seed (the level editor's numbers for that level). */
-export interface VisionLevelAsk { ask: VisionPictureAsk; seed: number }
+/** A level's ask and seed (the level editor's numbers for that level). `turned`: its pictures are played left for right. */
+export interface VisionLevelAsk { ask: VisionPictureAsk; seed: number; turned?: boolean }
+
+/**
+ * A picture turned left for right: the same real pass, a new read. There are
+ * only so many real passes good enough to ask about (64 different ones over
+ * ninety levels), so the second set of thirty plays them the other way round
+ * (trainingLevelData.ts visionTurned).
+ */
+export function turnPicture(p: VisionPicture): VisionPicture {
+  const t = <T extends Vec2>(v: T): T => ({ ...v, x: PITCH_W - v.x });
+  return {
+    ...p, id: `${p.id}~`, ball: t(p.ball), defenders: p.defenders.map(t), keeper: t(p.keeper),
+    // The men stay listed left to right.
+    options: p.options.map(t).reverse(), best: p.options.length - 1 - p.best,
+  };
+}
 
 // Levels 1..n built in order, kept between calls: a row stays good while its
 // own ask and seed, and every row before it, are unchanged.
@@ -624,17 +643,21 @@ const levelChain: { key: string; pics: VisionPicture[] }[] = [];
 /** Build levels 1..level in order, each one told what the levels before it showed. Yields before each level it has to build. */
 function* buildLevels(level: number, levelOf: (n: number) => VisionLevelAsk, tries: number): Generator<void, VisionPicture[]> {
   const shown = new Map<string, { times: number; last: number }>();
+  // Turned round it is a new picture to the player, so those are counted on their own.
+  const shownTurned = new Map<string, { times: number; last: number }>();
   for (let n = 1; n <= level; n++) {
-    const { ask, seed } = levelOf(n);
-    const key = JSON.stringify([ask, seed, tries, momentRows?.length ?? -1, passChecks === null]);
+    const { ask, seed, turned } = levelOf(n);
+    const seen = turned ? shownTurned : shown;
+    const key = JSON.stringify([ask, seed, tries, momentRows?.length ?? -1, passChecks === null, !!turned]);
     if (levelChain[n - 1]?.key !== key) {
       yield;
       levelChain.length = n - 1; // every later level was built on the old one
-      levelChain.push({ key, pics: visionPictures(ask, seed, tries, n, shown) });
+      const pics = visionPictures(ask, seed, tries, n, seen);
+      levelChain.push({ key, pics: turned ? pics.map(turnPicture) : pics });
     }
     for (const p of levelChain[n - 1].pics) {
-      const s = shown.get(passOf(p));
-      shown.set(passOf(p), { times: (s?.times ?? 0) + 1, last: n });
+      const s = seen.get(passOf(p));
+      seen.set(passOf(p), { times: (s?.times ?? 0) + 1, last: n });
     }
   }
   return levelChain[level - 1]?.pics ?? [];
