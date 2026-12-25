@@ -53,18 +53,20 @@ export function PostCard({ post: p, data }: { post: PostView; data: VideoData })
         const s = sayTarget(t, p, (ms) => (p.at != null && when.dayOf(ms) === when.dayOf(p.at) ? when.clock(ms) : when.at(ms))), n = numbers.get(t.id), done = t.state === "done", busy = t.state === "sending" || t.state === "checking", fix = !done && !busy && may.edit;
         return (
           <li key={t.id} className={css.acc}>
-            <div className={css.head}>
+            <div className={css.head} data-out={done || undefined}>
               <span className={css.name}><PlatformMark platform={t.account.platform} /><b>{t.account.name}</b></span>
-              <span className={cx("s", css[s.tone] ?? "dim")}>{s.word}</span>
-              {done && <Views of={n} onOpen={(id) => setWin({ is: "numbers", id })} />}
-              {done && t.link ? <ButtonLink small bare href={t.link} icon={ArrowUpRight} aria-label={`Open it on ${t.account.name}`}>Open</ButtonLink> : done && may.edit && t.account.how === "hand" ? <Button small bare onClick={() => setWin({ is: "mine", target: t.id })}>Add its link</Button> : null}
-              {fix && live && <Menu end items={[
-                { label: "Change the words", icon: Pencil, off: p.state === "sending" && !may.approve, onPick: () => setWin({ is: "words", target: t.id }) },
-                t.state === "waiting" && t.account.how === "hand" && { label: "Post it by hand now", icon: Hand, onPick: () => byHand(t.id) },
-                t.state === "failed" && { label: "Try at another time", icon: CalendarClock, off: !may.approve, onPick: () => setWin({ is: "later", target: t.id }) },
-                (t.state === "failed" || t.state === "hand") && { label: "I posted it myself", icon: Hand, onPick: () => setWin({ is: "mine", target: t.id }) },
-                { label: "Leave it out", icon: SkipForward, danger: true, onPick: () => void skip.run({ targetId: t.id }) },
-              ]} button={(b) => <IconButton icon={Ellipsis} label={`More for ${t.account.name}`} small {...b} />} />}
+              <span className={css.facts}>
+                <span className={cx("s", css[s.tone] ?? "dim")}>{s.word}</span>
+                {done && <Views of={n} onOpen={(id) => setWin({ is: "numbers", id })} />}
+                {done && t.link ? <ButtonLink small bare href={t.link} icon={ArrowUpRight} aria-label={`Open it on ${t.account.name}`}>Open</ButtonLink> : done && may.edit && t.account.how === "hand" ? <Button small bare onClick={() => setWin({ is: "mine", target: t.id })}>Add its link</Button> : null}
+                {fix && live && <Menu end items={[
+                  { label: "Change the words", icon: Pencil, off: p.state === "sending" && !may.approve, onPick: () => setWin({ is: "words", target: t.id }) },
+                  t.state === "waiting" && t.account.how === "hand" && { label: "Post it by hand now", icon: Hand, onPick: () => byHand(t.id) },
+                  t.state === "failed" && { label: "Try at another time", icon: CalendarClock, off: !may.approve, onPick: () => setWin({ is: "later", target: t.id }) },
+                  (t.state === "failed" || t.state === "hand") && { label: "I posted it myself", icon: Hand, onPick: () => setWin({ is: "mine", target: t.id }) },
+                  { label: "Leave it out", icon: SkipForward, danger: true, onPick: () => void skip.run({ targetId: t.id }) },
+                ]} button={(b) => <IconButton icon={Ellipsis} label={`More for ${t.account.name}`} small {...b} />} />}
+              </span>
             </div>
             {t.state === "failed" && old && <p className={css.changed}>{old}</p>}
             {!done && <Shown platform={t.account.platform} kind={p.kind} words={t.words} whole={t.state === "failed" && !!old} />}

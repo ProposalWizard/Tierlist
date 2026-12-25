@@ -58,7 +58,7 @@ function Writer({ id, field, text, hint, label, under }: { id: string; field: "t
   useEffect(() => store.on(id)(() => { if (!composing.current) sync(); }), [store, id]); // eslint-disable-line
   useEffect(() => { const v = window.visualViewport; v?.addEventListener("resize", follow); return () => v?.removeEventListener("resize", follow); }); // the keyboard came up
   return (
-    <textarea ref={el} data-live rows={1} defaultValue={text} placeholder={hint} aria-label={label} spellCheck maxLength={20_000} onInput={sync} onKeyDown={desk.writeKey} onSelect={follow}
+    <textarea ref={el} data-live rows={1} defaultValue={text} placeholder={hint} aria-label={label} spellCheck maxLength={20_000} onInput={() => { const was = last.current; sync(); desk.grew(id, was, last.current); }} onKeyDown={desk.writeKey} onSelect={follow}
       onCompositionStart={() => { composing.current = true; }} onCompositionEnd={() => { composing.current = false; sync(); }}
       onBlur={(e) => { const to = e.relatedTarget as Element | null; if (to ? !to.closest("[data-board-tools], [popover]") : desk.touch && document.hasFocus()) desk.done(); }} />
   );

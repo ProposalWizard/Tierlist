@@ -20,9 +20,9 @@ export function useVersion({ video: v, versions }: VideoData, draft: PostView | 
   return { version, news, /** Nobody chose it here, so it goes along with the newest approved one. */ usual: !draft && version?.id === usual, pick: (id: string) => { mine.current = id; if (draft) void change.run({ id: draft.id, versionId: id }); else setOwn(id === usual ? null : id); } };
 }
 
-export function VersionPick({ data: { versions }, of: { version, news, pick } }: { data: VideoData; of: ReturnType<typeof useVersion> }) {
+export function VersionPick({ data: { versions, video: { kind } }, of: { version, news, pick } }: { data: VideoData; of: ReturnType<typeof useVersion> }) {
   const { may } = useSpace(), newest = versions.reduce<VideoData["versions"][number] | null>((a, b) => (a && a.n > b.n ? a : b), null);
-  if (!version) return <><b data-version>No video yet</b><span className="dim s">Upload it to post it</span></>;
+  if (!version) return <><b data-version>{kind === "static" ? "No picture yet" : "No video yet"}</b><span className="dim s">Upload it to post it</span></>;
   const newer = newest && newest.n > version.n ? `. Version ${newest.n} is newer.` : "";
   return (
     <>

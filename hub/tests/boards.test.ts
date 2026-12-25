@@ -64,6 +64,12 @@ describe("words from a chat find a free place", () => {
     const slow = (a: Rect, walls: Rect[], gap: number) => { let y = a.y; for (;;) { const hit = walls.find((b) => near({ ...a, y }, b, gap - 0.5)); if (!hit) return y; y = hit.y + hit.h + gap; } }; let s = 11; const n = (m: number) => { s = (s * 16807) % 2147483647; return s % m; };
     for (let k = 0; k < 300; k++) { const walls = Array.from({ length: n(40) }, () => ({ x: n(600), y: n(900), w: n(300), h: n(200) })), a = { x: n(600), y: n(400), w: 1 + n(220), h: 1 + n(150) }; expect(dropTo(a, walls, 16)).toBe(slow(a, walls, 16)); }
   });
+  it("makes a long line a page, not a tower, and lets nothing lie over it", () => {
+    const script = "Every video starts with the one second that makes somebody stop. ".repeat(40), a = layOut([], [{ text: "Short" }, { text: script }, { text: "Below it", under: script }, { text: script }, { text: "Also short" }], ids()), by = (t: string) => a.add.find((n) => (n.data as { text: string }).text === t)!;
+    clear([], a.add); expect(by("Short").w).toBe(220); expect(by(script).w).toBe(480); expect(by(script).h).toBeLessThan(1700); expect(by("Below it").w).toBe(480);
+    // In a box it takes what the box has. Under a small note it is as wide as it needs.
+    const was = [box("Script", 0, 0, 400, 300), note("tag", 900, 0)], b = layOut(was, [{ text: script, under: "Script" }, { text: script, under: "tag" }], ids()); clear(was, b.add); expect(b.add.map((n) => n.w)).toEqual([368, 480]); expect(b.grow[0]!.h).toBeGreaterThan(b.add[0]!.h);
+  });
   it("guesses a taller note for more words", () => { expect(noteHeight("Hi")).toBe(72); expect(noteHeight(big)).toBeGreaterThan(300); expect(noteHeight("a\nb\nc\nd\ne")).toBeGreaterThan(noteHeight("a\nb")); expect(noteHeight("w".repeat(400))).toBeGreaterThan(300); });
 });
 
@@ -113,7 +119,7 @@ describe("the rules", () => {
   it("refuses what does not fit, in plain words", () => {
     const { w, b } = ready(), other = w.as(harry, "board.create", { title: "Other" }), [i] = w.as(harry, "board.put", { boardId: b.id, items: [{ kind: "note" }] });
     expect(() => w.as(harry, "board.put", { boardId: other.id, items: [{ id: i!.id, x: 1 }] })).toThrow("That thing is on another whiteboard."); expect(() => w.as(harry, "board.put", { boardId: b.id, items: [{ kind: "note", data: { text: "x".repeat(70_000) } }] })).toThrow("too big"); expect(() => w.as(harry, "board.put", { boardId: b.id, items: [{ x: 1 }] })).toThrow("what kind");
-    const more = (k: string) => w.as(claude, "board.put", { boardId: b.id, items: [{ id: i!.id, data: { [k]: "x".repeat(40_000) } }] }); more("one"); expect(() => more("two")).toThrow("too big"); // Bit by bit it gets just as big.
+    const more = (k: string) => w.as(claude, "board.put", { boardId: b.id, items: [{ id: i!.id, data: { [k]: "x".repeat(40_000) } }] }); more("text"); expect(() => more("hint")).toThrow("too big"); // Bit by bit it gets just as big.
     for (let k = 0; k < 9; k++) w.as(harry, "board.put", { boardId: b.id, items: Array.from({ length: 300 }, () => ({ kind: "note" as const })) }); expect(() => w.as(harry, "board.put", { boardId: b.id, items: Array.from({ length: 300 }, () => ({ kind: "note" as const })) })).toThrow("This whiteboard is full");
     expect(() => w.as(harry, "board.get", { id: "nope" })).toThrow("That whiteboard is gone.");
   });
@@ -149,6 +155,17 @@ describe("the whiteboard on the screen", () => {
     h.sends = 0; h.s.begin(); h.s.write(id, true); for (let i = 1; i <= 60; i++) { h.s.set(id, { data: { text: "word ".repeat(i) } }); await run(100); } expect(h.sends).toBeGreaterThan(2); expect(h.sends).toBeLessThan(6); h.s.write(id, false); h.s.end(); await run(300); expect(wordsOf(one(id))).toBe("word ".repeat(60));
     // The whiteboard's own row, which every list hangs on, was left alone all that time. After a minute it is brought up to date.
     expect(row()).toBe(was); w.clock.now += 61_000; h.s.act(() => h.s.set(id, { x: 1 })); await run(); expect(row()).toBeGreaterThan(was);
+  });
+  it("turns nonsense away in plain words, so one odd thing never spoils a whiteboard for everybody", () => {
+    const w = world(), b = w.as(harry, "board.create", { title: "Odd" }), put = (kind: BoardItem["kind"], data: Record<string, unknown> = {}, o: object = {}) => w.as(claude, "board.put", { boardId: b.id, items: [{ kind, data, ...o }] })[0]!, no = (kind: BoardItem["kind"], data: Record<string, unknown>, why: string | RegExp) => expect(() => put(kind, data), `${kind} ${JSON.stringify(data)}`).toThrow(why);
+    no("box", { title: "Hook" }, 'A box can\'t have "title". What it can have: text, colour.'); no("note", { text: 5 }, '"text" should be text.'); no("note", { text: "x", colour: "rainbow" }, '"colour" should be one of: yellow, green, blue, pink, orange, grey.'); no("text", { text: "x", size: "huge" }, /"size" should be one of: s, m, l/);
+    no("pen", {}, "A drawn line needs its points."); no("pen", { points: "hello" }, '"points" should be a list.'); no("pen", { points: [1, null] }, '"points.1" should be a number.'); no("arrow", {}, "An arrow needs two ends"); no("arrow", { from: null, to: [0, 0] }, "An arrow needs two ends"); no("arrow", { from: [1e300, 0], to: [0, 0] }, "too big");
+    no("image", {}, "A picture needs its file (fileId)."); no("video", { title: "x" }, "A video needs a saved example (swipeId), one of our own videos (videoId), a file (fileId) or an address (url)."); no("link", {}, "A link needs its address (url).");
+    for (const url of ["javascript:alert(1)", "data:text/html,<b>x</b>", "https://", "example.com", " https://example.com"]) no("link", { url }, "should be a whole web address"); expect(w.as(harry, "board.get", { id: b.id }).items).toEqual([]);
+    // What is right goes on, sizes that make no sense are mended, and a field is taken off with null.
+    const n = put("note", { text: "A", colour: "blue", tall: null }, { w: 1, h: 0 }); expect(n).toMatchObject({ w: 40, h: 20, data: { text: "A", colour: "blue" } }); expect(n.data).not.toHaveProperty("tall"); expect(() => put("note", {}, { w: -5 })).toThrow("too small"); put("arrow", { fromId: n.id, toId: n.id });
+    expect(w.as(claude, "board.put", { boardId: b.id, items: [{ id: n.id, data: { colour: null } }] })[0]!.data).toEqual({ text: "A" }); expect(() => w.as(claude, "board.put", { boardId: b.id, items: [{ id: n.id, kind: "box" }] })).toThrow("can't become another kind");
+    const l = put("link", { url: "https://example.com/a" }); expect(() => w.as(claude, "board.put", { boardId: b.id, items: [{ id: l.id, data: { url: null } }] })).toThrow("A link needs its address"); expect(w.as(claude, "board.read", { boardId: b.id }).text).toContain("1. Note: A");
   });
   it("undo still takes a link off after the hub has looked it up, and its name comes back with it", async () => {
     const { join, run, one, w, b } = desk(), h = join(harry), m = join(mikey); await run(); const id = h.s.act(() => h.s.add({ kind: "link", x: 0, y: 0, w: 280, h: 76, data: { url: "https://example.com/story" } })); await run(); expect(w.jobs().filter((j) => j.kind === "board.look").map((j) => j.key)).toEqual([id]);

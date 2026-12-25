@@ -34,7 +34,8 @@ export function weekWords(a: Pick<View, "target" | "thisWeek" | "how" | "state">
 
 /* ------------------------------------------------ the way in */
 interface Door { app: "google" | "meta" | "service"; /** The key the hub needs. */ key: string; /** Where the person is sent to sign in. */ to: string; /** What would scare someone who wasn't told. */ warn?: string }
-const DOOR: Partial<Record<Platform, Door>> = { youtube: { app: "google", key: "Google", to: "Google", warn: "It will say it hasn't checked this app: press Advanced, then Go to Content hub." }, instagram: { app: "meta", key: "Meta", to: "Facebook" }, facebook_page: { app: "meta", key: "Meta", to: "Facebook" }, tiktok: { app: "service", key: "posting service", to: "TikTok" }, x: { app: "service", key: "posting service", to: "X" } };
+const META = "Tick your Page and your Instagram there, and allow everything.";
+const DOOR: Partial<Record<Platform, Door>> = { youtube: { app: "google", key: "Google", to: "Google", warn: "It will say it hasn't checked this app: press Advanced, then Go to Content hub, and allow everything." }, instagram: { app: "meta", key: "Meta", to: "Facebook", warn: META }, facebook_page: { app: "meta", key: "Meta", to: "Facebook", warn: META }, tiktok: { app: "service", key: "posting service", to: "TikTok" }, x: { app: "service", key: "posting service", to: "X" } };
 /** How each platform is joined, and whether the hub has the key for it yet. */
 export function useDoors() {
   const { id } = useSpace(), { person } = useMe(), q = useBook("hub.about", {}), door = (p: Platform) => DOOR[p] ?? null;

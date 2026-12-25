@@ -87,7 +87,7 @@ export function Strip({ phone, full, onFull, onFiles, onAsk, claude, claudeItems
       {desk.edit && middle && <>{!swap && <i className={css.bar} />}{middle}{swap && <><i className={css.bar} /><Btn label="Done" icon={Check} onClick={() => { desk.done(); stop(); desk.pick([]); }} /></>}</>}
       <div className={css.far}>
         {desk.edit && <><Btn label="Undo" says={`Undo (${key("Ctrl+Z")})`} words={false} icon={Undo2} off={!store.canUndo} onClick={() => desk.undo()} /><Btn label="Redo" says={`Redo (${key("Ctrl+Shift+Z")})`} words={false} icon={Redo2} off={!store.canRedo} onClick={() => desk.undo(false)} /><i className={css.bar} /></>}
-        {(!swap || w > 800) && <><Btn label="Move around" says="Move around (H, or hold Space and drag)" words={false} icon={Hand} on={tool === "hand"} onClick={tool_("hand")} /><Btn label="Smaller" words={false} icon={Minus} onClick={() => view.step(-1)} /><Zoom /><Btn label="Bigger" words={false} icon={Plus} onClick={() => view.step(1)} /></>}
+        {(!swap || w > 800) && <>{desk.edit && <Btn label="Move around" says="Move around (H, or hold Space and drag)" words={false} icon={Hand} on={tool === "hand"} onClick={tool_("hand")} />}<Btn label="Smaller" words={false} icon={Minus} onClick={() => view.step(-1)} /><Zoom /><Btn label="Bigger" words={false} icon={Plus} onClick={() => view.step(1)} /></>}
         <Btn label="Show everything" says="Show everything (Shift+1)" words={false} icon={Scan} off={!store.size} onClick={() => desk.everything()} />
         {onFull && <Btn label={full ? "Leave full screen" : "Full screen"} words={false} icon={full ? Minimize2 : Maximize2} onClick={onFull} />}{claude}
       </div>

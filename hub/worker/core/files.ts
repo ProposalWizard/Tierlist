@@ -86,7 +86,9 @@ export const fileRules = {
     return c.t.files.insert({ id, key: `${c.space.id}/${id}/${stem}.${ext}`, name: a.name, type, bytes: a.bytes ?? null, kind: kindOf(type), width: a.width ?? null, height: a.height ?? null, seconds: a.seconds ?? null, state: "uploading", what: w, by: c.who.personId, via: c.who.via, label: c.who.label, at: c.now, readyAt: null });
   }),
   "file.ready": action(z.object({ id: zId, bytes: z.number().int().min(0), ...facts }).strict(), { hub: true }, (c, a) => {
-    const f = c.t.files.get(a.id); if (!f) throw oops("gone", "That upload is gone.");
+    const f = c.t.files.get(a.id); if (!f) throw oops("gone", "That upload is gone."); const by = c.t.people.get(f.by);
+    // A link to upload with lasts two days. It ends when its person leaves: a new cover alone would take the yes away from a waiting post.
+    if (by?.goneAt) throw oops("gone", `${by.name} isn't in this profile any more, so that file was not kept.`);
     // Asked twice, because the first answer got lost on the way: say the same again.
     if (f.state === "ready") return { file: f, version: f.what?.to === "version" ? (c.t.versions.first("videoId=? AND instr(files, ?)>0", f.what.videoId, f.id) ?? null) : null as T.Version | null };
     const g = c.t.files.patch(f.id, { state: "ready", bytes: a.bytes, readyAt: c.now, ...(a.seconds ? { seconds: a.seconds } : {}), ...(a.width ? { width: a.width } : {}), ...(a.height ? { height: a.height } : {}) });
