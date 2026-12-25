@@ -69,7 +69,7 @@ describe("the rulebooks", () => {
 describe("a post that can't go out yet", () => {
   it("says so in the first line, and what to do", async () => {
     const add = (platform: "tiktok" | "instagram", name: string) => f.r.as(f.H, "account.add", { groupId: f.second, platform, name }), a = add("tiktok", "Third"), b = add("instagram", "Third"); let t = await say(me, "prepare_post", { video: "short 1", day: "tomorrow", time: "21:00", accounts: ["Third"] });
-    expect(first(t)).toBe(`Saved, but it can't go out yet: Third (TikTok) and Third (Instagram) aren't connected. A person connects them on ${SITE}/knowitball/accounts, or take them out with change_post.`); expect(t.match(/connected/g)).toHaveLength(1); expect(t).not.toContain("Yes code"); expect(t).toMatch(/\nA yes can't go through before that is fixed\. After that Harry or Mikey can say it here in the chat, or on the site: http/); expect(await say(me, "today")).toMatch(/to fix: Third \(TikTok\) and Third \(Instagram\) aren't connected\./);
+    expect(first(t)).toBe(`Saved, but it can't go out yet: Third (TikTok) and Third (Instagram) aren't connected. A person connects them on ${SITE}/knowitball/accounts, or take them out with change_post.`); expect(t.match(/connected/g)).toHaveLength(1); expect(t).not.toContain("Yes code"); expect(t).toMatch(/\nA yes can't go through before that is fixed\. After that Mikey can say it here in the chat, or Harry on the site: http/); expect(await say(me, "today")).toMatch(/to fix: Third \(TikTok\) and Third \(Instagram\) aren't connected\./);
     t = await say(me, "change_post", { post: postsIn(t)[0]!, drop: [b.id] }); expect(first(t)).toMatch(/^Changed: it goes to Third \(TikTok\), but it can't go out yet: Third \(TikTok\) isn't connected\./); t = await say(me, "change_post", { post: postsIn(t)[0]!, accounts: ["Knowitball tiktok"] }); expect(first(t)).toBe("Changed: it goes to Knowitball (TikTok)."); expect(t).not.toContain("connected"); expect(t).toContain("Yes code"); void a;
     expect(first(await say(me, "prepare_post", { video: "short 2", day: "tomorrow", time: "21:00", accounts: ["Knowitball tiktok"] }))).toBe("Ready, and waiting for a yes.");
   });
@@ -81,7 +81,7 @@ describe("a chat that may not pass on a yes", () => {
       expect((await d.tools(k)).map((t) => t.name)).not.toContain("approve"); const t = await say(k, "prepare_post", { video: "short 1", day: "tomorrow", time: "21:00", accounts: ["Knowitball tiktok"], again: true }); expect(t).toContain(`Nothing goes out until a person says yes on the site. A yes in this chat doesn't count. Harry or Mikey can say it here: ${page}`); expect(t).not.toMatch(/Yes code|use approve/);
       expect(await say(k, "today")).toContain(`NEEDS A YES (Harry or Mikey says it on the site, a yes in this chat doesn't count: ${SITE}/knowitball)`); expect(await no(k, "approve", { what: postsIn(t)[0]!, said: "yes" })).toBe(`Nothing was approved. This chat can't pass on a yes. Harry or Mikey can say it here: ${page}`);
     }
-    expect((await d.tools(me)).map((t) => t.name)).toContain("approve"); expect(await say(me, "today")).toMatch(/NEEDS A YES \(Harry or Mikey can say it; here you may only pass on Mikey's own\)/);
+    expect((await d.tools(me)).map((t) => t.name)).toContain("approve"); expect(await say(me, "today")).toMatch(/NEEDS A YES \(Mikey can say it here, Harry on the site: http/);
   });
 });
 

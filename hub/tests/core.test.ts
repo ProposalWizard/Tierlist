@@ -84,7 +84,7 @@ describe("the recorded yes", () => {
 describe("who can do what", () => {
   it("chats can't delete, connect, or read hidden things", () => {
     const { w, v, yt } = ready(); const r = w.upload(claude, v.id);
-    for (const [n, a] of [["video.archive", { id: v.id }], ["version.remove", { id: r.id }], ["account.archive", { id: yt.id }], ["account.add", { platform: "x", name: "X" }], ["account.update", { id: yt.id, name: "Z" }], ["hooks.list", {}], ["swipe.archive", { id: "x" }]] as const) expect(() => w.as(claude, n, a as never), n).toThrow(/Only a person can do that/);
+    for (const [n, a] of [["video.archiveMany", { ids: [v.id] }], ["partner.archive", { id: "x" }], ["version.remove", { id: r.id }], ["account.archive", { id: yt.id }], ["account.add", { platform: "x", name: "X" }], ["account.update", { id: yt.id, name: "Z" }], ["hooks.list", {}]] as const) expect(() => w.as(claude, n, a as never), n).toThrow(/Only a person can do that/);
     for (const n of ["account.joined", "file.ready", "sync.save", "load", "people.set"] as const) expect(() => w.as(harry, n, {} as never), n).toThrow(/Only the hub itself/);
     expect(JSON.stringify(w.as(claude, "accounts.list", {}))).not.toContain("sealed");
   });

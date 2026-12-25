@@ -9,10 +9,10 @@ import { refLine } from "../../../shared/page";
 import { bytes as sizeOf, clip } from "../../../shared/time";
 import type * as T from "../../../shared/types";
 import { readTags } from "../../../shared/words";
-import { BRIEF, called, dots, line, n, oops, part, parts, places, quote, tidy, tool, VIDEO, videoLine, type Desk, type Plan } from "./kit";
+import { BRIEF, called, dots, either, line, n, oops, part, parts, places, quote, tidy, tool, VIDEO, videoLine, type Desk, type Plan } from "./kit";
 import { partnerLine, whoIs } from "./look";
 import { pickAccounts, readDay, readLink, readTime, theVersion, theVideo } from "./pick";
-import { exampleFull, notesPart, wordsLines } from "./show";
+import { exampleFull, jobFor, jobFull, jobLine, jobsInOrder, notesPart, wordsLines } from "./show";
 
 const zKind = z.enum(KINDS).optional();
 /** The words that go with a post, the way a chat gives them. */
@@ -25,14 +25,15 @@ const blank = (s: string | undefined) => s !== undefined && /^(|none|no|nobody|c
 /* ---------------------------------------------------------------- videos */
 export const saveVideo = tool({
   name: "save_video", title: "Make or change a video", uses: ["video.create", "video.update", "video.working", "words.save"],
-  about: "Makes a new video on the plan, or changes one: title, stage, who makes it, due day, hook, series, note, the words to post with. working tells everyone what is being done on it right now (\"making the images, posting tonight\").",
+  about: (d) => `Makes a new video on the plan, or changes one${d.can("videos") ? "" : " you brought, until somebody else works on it"}: title, stage, who makes it, due day, hook, series, note${d.may("words.save") ? ", the words to post with" : ""}.${d.may("video.working") ? " working tells everyone what is being done on it right now (\"making the images, posting tonight\")." : ""}`,
+  fits: (d) => ({ hide: [...(d.may("video.working") ? [] : ["working"]), ...(d.may("words.save") ? [] : ["words"])] }),
   args: z.strictObject({
     video: z.string().optional().describe(`The one to change: ${VIDEO}`), title: z.string().optional(), kind: zKind, stage: z.enum(STAGES).optional(), who: z.string().optional().describe("A name, \"me\" or \"nobody\""), day: z.string().optional().describe("Due: friday, 2026-12-31 or \"none\""), time: z.string().optional(),
     hook: z.string().optional(), series: z.string().optional(), audience: z.string().optional(), note: z.string().optional(), working: z.string().optional(), accounts: z.array(z.string()).optional().describe("Where it will go"), words: z.strictObject(zSaid).optional().meta({ ...BRIEF, description: "To post with: title, caption, hashtags (list), first_comment, link, tags (list)" }),
   }),
   run: (d, a) => {
     const was = a.video ? theVideo(d, a.video) : null; if (!was && !a.title?.trim()) throw oops("bad", "Give the new video a title, or say which video to change.");
-    const kind = a.kind ?? was?.kind ?? "short", picked = a.accounts ? pickAccounts(d, a.accounts, kind) : null, time = a.time === undefined ? undefined : blank(a.time) ? null : readTime(a.time); if (time === "now") throw oops("bad", "A plan needs a time like 18:00. To post now, use prepare_post.");
+    const kind = a.kind ?? was?.kind ?? "short", picked = a.accounts ? pickAccounts(d, a.accounts, kind) : null, time = a.time === undefined ? undefined : blank(a.time) ? null : readTime(a.time); if (time === "now") throw oops("bad", `A plan needs a time like 18:00. ${d.has("prepare_post") ? "To post now, use prepare_post." : "Posting it now is something a person does on the site."}`);
     const set = { ...(a.title?.trim() && was ? { title: a.title } : {}), ...(a.kind ? { kind: a.kind } : {}), ...(a.stage ? { stage: a.stage } : {}), ...(a.who !== undefined ? { who: blank(a.who) ? null : whoIs(d, a.who) } : {}), ...(a.hook !== undefined ? { hook: a.hook } : {}), ...(a.series !== undefined ? { series: a.series } : {}), ...(a.audience !== undefined ? { audience: a.audience } : {}), ...(a.note !== undefined ? { note: a.note } : {}), ...(a.day !== undefined ? { planDate: blank(a.day) ? null : readDay(d, a.day) } : time ? { planDate: was?.planDate ?? d.today } : {}), ...(time !== undefined ? { planTime: time } : a.day !== undefined && blank(a.day) ? { planTime: null } : {}), ...(picked ? { planAccounts: picked.accounts.length ? picked.accounts.map((x) => x.id) : null } : {}) } satisfies Omit<ArgsOf<"video.update">, "id">;
     const words = a.words ? readWords(a.words) : null; let v = was ?? d.ask("video.create", { ...set, title: a.title!.trim(), ...(words ? { words } : {}) }); if (was && Object.keys(set).length) v = d.ask("video.update", { id: v.id, ...set });
     if (words && was) d.ask("words.save", { videoId: v.id, words }); if (a.working?.trim()) v = d.ask("video.working", { id: v.id, text: a.working, ...(a.stage ? { stay: true } : {}) });
@@ -46,11 +47,15 @@ export const saveVideo = tool({
 function swapIn(body: string, swaps: { old: string; new: string }[]): string {
   for (const s of swaps) { const old = s.old.replace(/\r\n?/g, "\n"), k = old ? body.split(old).length - 1 : 0; if (k !== 1) throw oops("bad", k ? `${quote(s.old, 80)} is in the text ${k} times. Give a longer piece, so it is clear which one.` : `${quote(s.old, 80)} is not in the text word for word. Open it again and copy the passage exactly.`); body = body.replace(old, () => s.new); } return body;
 }
+/** What can be written, in words, and which of it this key may write. */
+const WRITES = { script: "a video's script", page: "a page", whiteboard: "whiteboard notes", results: "a reading of the results" } as const;
+const kindsFor = (d: Desk) => (Object.keys(WRITES) as (keyof typeof WRITES)[]).filter((k) => (k === "script" ? d.may("doc.save") && d.can("script") : d.may(k === "page" ? "doc.save" : k === "whiteboard" ? "board.write" : "read.save")));
 export const write = tool({
   name: "write", title: "Write", uses: ["doc.save", "board.write", "board.create", "doc.belong", "read.save"],
-  about: "Writes a video's script, a page, whiteboard notes, or a reading of the results, in Markdown. For a small change use swap or add. To replace a whole text, send text with the rev you read.",
+  about: (d) => `Writes ${either(kindsFor(d).map((k) => WRITES[k]))}, in Markdown.${d.may("doc.save") ? " For a small change use swap or add. To replace a whole text, send text with the rev you read." : ""}`,
+  fits: (d) => ({ only: { to: kindsFor(d) }, hide: [...(d.may("doc.save") ? [] : ["id", "rev", "add", "swap"]), ...(d.may("board.write") ? [] : ["lines"]), ...(d.may("doc.save") || d.may("board.write") ? [] : ["video"])] }),
   args: z.strictObject({
-    to: z.enum(["script", "page", "whiteboard", "results"]), video: z.string().optional().describe(VIDEO), id: z.string().optional().describe("Or a page (d...) or whiteboard (b...)"), title: z.string().optional(),
+    to: z.enum(["script", "page", "whiteboard", "results"]), video: z.string().optional(), id: z.string().optional().describe("Or a page (d...) or whiteboard (b...)"), title: z.string().optional(),
     text: z.string().optional(), rev: z.number().int().optional(), add: z.string().optional().describe("Goes at the end"), swap: z.array(z.strictObject({ old: z.string(), new: z.string() })).optional().describe("old: one exact passage"),
     lines: z.array(z.strictObject({ text: z.string(), colour: z.enum(NOTE_COLOURS).optional(), under: z.string().optional().describe("Number or words of the note above it") })).optional().describe("Whiteboard: one note each"),
   }),
@@ -72,20 +77,21 @@ export const write = tool({
 });
 
 /* ---------------------------------------------------------------- uploads */
-const FOR = ["version", "cover", "example", "whiteboard", "page"] as const, MB = 1024 ** 2;
+const FOR = ["version", "cover", "clip", "example", "whiteboard", "page"] as const, MB = 1024 ** 2;
 export const upload = tool({
   name: "upload", title: "Upload a file", uses: ["file.start"],
-  about: "Gives a one-use link and the exact command to send a file from this computer: a new version of a video, its cover, the file of a saved example, or a picture for a whiteboard or page.",
+  about: (d) => `Gives a one-use link and the exact command to send a file from this computer: ${d.can("upload") ? "a new version of a video, its cover, " : ""}a clip to cut from (it lands on the video's whiteboard), the file of a saved example, or a picture for a whiteboard or page.`,
+  fits: (d) => (d.can("upload") ? {} : { only: { for: FOR.slice(2) } }),
   args: z.strictObject({ for: z.enum(FOR).optional(), to: z.string().describe("The video, or the id of the example, whiteboard or page"), files: z.array(z.string()).optional().describe("Paths. Several pictures make one static"), bytes: z.number().int().optional().describe("Size. Needed over 100 MB"), note: z.string().optional().describe("What changed") }),
   run: (d, a) => {
-    const what = a.for ?? "version", v = what === "version" || what === "cover" ? theVideo(d, a.to, true) : null, id = v ? "" : (readLink(d, a.to)?.id ?? a.to.trim()), board = what === "whiteboard" ? boardOf(d, id) : null, still = v?.kind === "static";
-    const names = (a.files ?? []).map((f) => f.trim()).filter(Boolean), base = (p: string) => p.split(/[\\/]/).pop()! || p, drop = v ? d.url(`video/${v.id}?tab=${what === "cover" ? "post" : "review"}`) : what === "example" ? d.url(`swipe?open=${id}`) : board ? d.url(`board/${board}`) : d.url(`page/${id}`);
+    const what = a.for ?? (d.can("upload") ? "version" : "clip"), v = what === "version" || what === "cover" || what === "clip" ? theVideo(d, a.to, true) : null, id = v ? "" : (readLink(d, a.to)?.id ?? a.to.trim()), board = what === "whiteboard" ? boardOf(d, id) : null, still = v?.kind === "static";
+    const names = (a.files ?? []).map((f) => f.trim()).filter(Boolean), base = (p: string) => p.split(/[\\/]/).pop()! || p, drop = v ? d.url(`video/${v.id}?tab=${what === "cover" ? "post" : what === "clip" ? "board" : "review"}`) : what === "example" ? d.url(`swipe?open=${id}`) : board ? d.url(`board/${board}`) : d.url(`page/${id}`);
     // With no file named there is nothing to send, but a person can still do it.
     if (!names.length) return `To get a link and a command, say which file: its path on this computer. If this chat can't reach the file, a person can drop it here: ${drop}`;
     if (names.length > 1 && !(what === "version" && still)) throw oops("bad", "One file at a time. Only a static can have several pictures."); if (names.length > 35) throw oops("bad", "A static has 35 pictures at most.");
     const need = what === "version" ? (still ? "image" : "video") : what === "cover" || what === "whiteboard" ? "image" : null, wrong = need && names.find((p) => !typeFor(base(p), "").startsWith(need));
     if (wrong) throw oops("bad", `${quote(base(wrong), 60)} can't go there: ${what === "version" ? `${called(v!, 50)} is a ${v!.kind}, so it needs` : `a ${what} needs`} ${need === "video" ? "a video file (mp4 or mov)" : "a picture (jpg, png or webp)"}.`);
-    const group = names.length > 1 ? newId("u") : null, rows = names.map((p, i) => d.ask("file.start", { name: base(p), type: "", ...(a.bytes && names.length === 1 ? { bytes: a.bytes } : {}), what: what === "version" ? { to: "version", videoId: v!.id, ...(a.note?.trim() ? { note: a.note.trim() } : {}), ...(group ? { group, of: names.length, index: i } : {}) } : what === "cover" ? { to: "cover", videoId: v!.id } : what === "example" ? { to: "swipe", swipeId: id } : board ? { to: "board", boardId: board } : { to: "doc", docId: id } }));
+    const group = names.length > 1 ? newId("u") : null, rows = names.map((p, i) => d.ask("file.start", { name: base(p), type: "", ...(a.bytes && names.length === 1 ? { bytes: a.bytes } : {}), what: what === "version" ? { to: "version", videoId: v!.id, ...(a.note?.trim() ? { note: a.note.trim() } : {}), ...(group ? { group, of: names.length, index: i } : {}) } : what === "cover" ? { to: "cover", videoId: v!.id } : what === "clip" ? { to: "clip", videoId: v!.id, ...(a.note?.trim() ? { note: a.note.trim() } : {}) } : what === "example" ? { to: "swipe", swipeId: id } : board ? { to: "board", boardId: board } : { to: "doc", docId: id } }));
     return { files: rows, say: (at) => uploadWords(d, { what, v, rows, at, names, bytes: a.bytes ?? null, drop }) };
   },
 });
@@ -98,21 +104,21 @@ const code = (...lines: string[]) => ["```", ...lines, "```"].join("\n");
  * Cloudflare, so then the second half cuts the file up itself.
  */
 function uploadWords(d: Desk, o: { what: (typeof FOR)[number]; v: T.VideoCard | null; rows: T.FileRow[]; at: Plan[]; names: string[]; bytes: number | null; drop: string }): string {
-  const many = o.at.length > 1, f = o.rows[0]!, film = f.kind === "video", look = film || o.what === "version", heavy = film && o.bytes != null && o.bytes > 95 * MB, L = (i: number) => (many ? `L${i + 1}` : "L"), links = o.at.map((p, i) => `${L(i)}=${shell(p.url)}`), pair = (p: string, i: number) => `${shell(p)} "$${L(i)}"`;
+  const many = o.at.length > 1, f = o.rows[0]!, film = f.kind === "video", look = film || o.what === "version", sheet = o.what === "version" || o.what === "example", heavy = film && o.bytes != null && o.bytes > 95 * MB, L = (i: number) => (many ? `L${i + 1}` : "L"), links = o.at.map((p, i) => `${L(i)}=${shell(p.url)}`), pair = (p: string, i: number) => `${shell(p)} "$${L(i)}"`;
   const plain = o.names.map((p, i) => `curl -sS -T ${pair(p, i)}`).join("; "), own = `curl -fsS ${d.site}/hub.mjs -o /tmp/hub.mjs && node /tmp/hub.mjs put ${heavy ? '"$F" "$L"' : o.names.map(pair).join(" ")}`;
   const cut = ["  n=0; all=", `  while dd if="$F" of=/tmp/hub.part bs=${o.at[0]!.partSize} skip=$n count=1 2>/dev/null && [ -s /tmp/hub.part ]; do n=$((n+1)); all="$all,$(curl -sS --retry 5 -T /tmp/hub.part "$L/$n")"; done`, '  curl -sS "$L/done" -d "{\\"parts\\":[${all#,}],\\"bytes\\":$(wc -c < "$F")}"', "}"];
-  const ready = o.what === "version" ? `a new version of ${called(o.v!)}` : o.what === "cover" ? `the cover of ${called(o.v!)}` : o.what === "example" ? "the file of that example" : o.what === "page" ? "a file in that page" : "a picture on that whiteboard";
+  const ready = o.what === "version" ? `a new version of ${called(o.v!)}` : o.what === "cover" ? `the cover of ${called(o.v!)}` : o.what === "clip" ? `a clip for ${called(o.v!)}` : o.what === "example" ? "the file of that example" : o.what === "page" ? "a file in that page" : "a picture on that whiteboard";
   return parts(`Ready for ${ready}${o.bytes ? ` (${sizeOf(o.bytes)})` : ""}. Run this on the computer that has the ${many ? "files" : "file"}:`,
     heavy ? code(`${links[0]}; F=${shell(o.names[0]!)}`, `${own} || {`, ...cut) : code(...links, look ? `${own} || ${many ? `{ ${plain}; }` : plain}` : plain),
-    look && `hub.mjs is the hub's own command line file (Node 20 or newer). It ${film ? "takes any size, tries again when the connection drops, and makes a still and a sheet of frames" : "also makes one small sheet of the pictures"} with ffmpeg, so every Claude can look at the ${film ? "video" : "static"}. ${heavy ? "If it is cut off, run the same command again: it goes on where it stopped. Without Node, the second half sends the file in parts." : film ? "Without Node, curl sends it in one go, up to 100 MB. For a bigger file ask again with bytes, its size: then the command sends it in parts." : "Without Node, curl sends them as they are."}`,
-    o.what === "page" && `When it is in, put this line in the text with write: ${refLine({ what: "file", id: f.id, name: f.name, picture: f.kind === "image" })}`,
-    `${o.what === "version" ? `The answer starts with which version it became. ` : ""}${many ? "Each" : "The"} link takes one file, once, and stops working ${d.when(o.at[0]!.ends)}. A person can also drop ${many ? "them" : "it"} here: ${o.drop}`);
+    look && `hub.mjs is the hub's own command line file (Node 20 or newer). It ${film ? `takes any size${sheet ? "," : " and"} tries again when the connection drops${sheet ? ", and makes a still and a sheet of frames" : ""}` : "also makes one small sheet of the pictures"}${sheet ? ` with ffmpeg, so every Claude can look at the ${film ? "video" : "static"}` : ""}. ${heavy ? "If it is cut off, run the same command again: it goes on where it stopped. Without Node, the second half sends the file in parts." : film ? "Without Node, curl sends it in one go, up to 100 MB. For a bigger file ask again with bytes, its size: then the command sends it in parts." : "Without Node, curl sends them as they are."}`,
+    o.what === "page" && d.may("doc.save") && `When it is in, put this line in the text with write: ${refLine({ what: "file", id: f.id, name: f.name, picture: f.kind === "image" })}`,
+    `${o.what === "version" ? `The answer starts with which version it became. ` : o.what === "clip" ? "It lands on the video's whiteboard, for whoever cuts it. It is no version, so no post can send it. " : ""}${many ? "Each" : "The"} link takes one file, once, and stops working ${d.when(o.at[0]!.ends)}. A person can also drop ${many ? "them" : "it"} here: ${o.drop}`);
 }
 
 /* ---------------------------------------------------------------- notes */
 /** "Tell Mikey the start is slow": who will see it, and where. Said only as far as it is true. */
 function seenBy(d: Desk, v: T.VideoCard): string | null {
-  if (!v.who) return "Nobody makes this one yet, so nobody in particular sees it. To give it to somebody: save_video with who."; if (v.who === d.who.personId && d.who.via !== "bot") return null; const name = d.name(v.who);
+  if (!v.who) return `Nobody makes this one yet, so nobody in particular sees it.${d.may("video.update") && d.can("videos") ? " To give it to somebody: save_video with who." : ""}`; if (v.who === d.who.personId && d.who.via !== "bot") return null; const name = d.name(v.who);
   return v.stage === "posted" ? `${name} made this one. It is out already, so the note only shows on the video's page.` : `${name} makes this one: it shows on the video's card on the plan, and ${name}'s Claude sees it with today.`;
 }
 /** "0:07", "0:07.5", "7", "0:03-0:05" as seconds. */
@@ -121,9 +127,10 @@ function moment(s: string): { atS: number; toS?: number } {
 }
 export const notes = tool({
   name: "notes", title: "Notes on a video", uses: ["note.add", "note.done"],
-  about: "Reads the notes people left on a video, answers them, adds some, or ticks them off. With only a video it lists the open ones. Tick off only what is really fixed in the newest version.",
+  about: (d) => `Reads the notes people left on a video, answers them${d.may("note.done") ? ", adds some, or ticks them off" : " or adds some"}. With only a video it lists the open ones.${d.may("note.done") ? " Tick off only what is really fixed in the newest version." : ""}`,
+  fits: (d) => ({ hide: d.may("note.done") ? [] : ["done", "reopen"] }),
   args: z.strictObject({
-    video: z.string().describe(VIDEO), version: z.string().optional(), add: z.array(z.strictObject({ text: z.string(), at: z.string().optional().describe("0:07 or 0:03-0:05"), picture: z.number().int().min(1).optional().describe("Of a static") })).optional(), answer: z.array(z.strictObject({ note: z.string(), text: z.string() })).optional(),
+    video: z.string(), version: z.string().optional(), add: z.array(z.strictObject({ text: z.string(), at: z.string().optional().describe("0:07 or 0:03-0:05"), picture: z.number().int().min(1).optional().describe("Of a static") })).optional(), answer: z.array(z.strictObject({ note: z.string(), text: z.string() })).optional(),
     done: z.array(z.string()).optional().describe("Note ids"), reopen: z.array(z.string()).optional(), all: z.boolean().optional().describe("Show ticked ones too"),
   }),
   run: (d, a) => {
@@ -139,7 +146,8 @@ export const notes = tool({
 /* ---------------------------------------------------------------- the swipe file */
 export const saveExample = tool({
   name: "save_example", title: "Save an example", uses: ["swipe.save", "swipe.update", "swipe.write", "video.example"],
-  about: "Keeps a TikTok, Short, Reel or other video worth learning from in the swipe file, or adds to a saved one. The hub looks up its title and picture itself. Fill read only after really watching it.",
+  about: (d) => `Keeps a TikTok, Short, Reel or other video worth learning from in the swipe file${d.may("swipe.update") ? ", or adds to a saved one" : ""}. The hub looks up its title and picture itself.${d.may("swipe.write") ? " Fill read only after really watching it." : ""}`,
+  fits: (d) => ({ hide: [...(d.may("swipe.update") ? [] : ["id"]), ...(d.may("swipe.write") ? [] : ["read"]), ...(d.may("video.example") ? [] : ["video"])] }),
   args: z.strictObject({
     link: z.string().optional(), id: z.string().optional().describe("A saved one (w...)"), title: z.string().optional(), note: z.string().optional().describe("Why we want it"), tags: z.array(z.string()).optional(), kind: zKind, hook: z.string().optional().describe("Kind of hook, like Question"), video: z.string().optional().describe("Our video that learns from it"),
     read: z.strictObject({ hook: z.string(), beats: z.array(z.string()), why: z.string(), copy: z.string(), sound: z.string().optional(), words: z.string().optional() }).optional().meta({ ...BRIEF, description: "hook (the first words and picture), beats (list, \"0:00 ...\"), why, copy (what we take from it). Also sound, words (what is said)" }),
@@ -167,12 +175,19 @@ export const savePartner = tool({
 const JOBS = Object.keys(ASK_NAMES) as T.Ask["kind"][];
 export const jobs = tool({
   name: "jobs", title: "Jobs for Claude", uses: ["ask.create", "ask.take", "ask.done"],
-  about: "Jobs people left for any Claude (\"write the script for 047\"). Without do: the open ones. Take one before you start, so two chats don't do the same; done with a short answer ends it; leave gives one to another chat.",
-  args: z.strictObject({ do: z.enum(["list", "take", "done", "leave"]).optional(), id: z.string().optional(), text: z.string().optional().describe("The answer, or what you want done"), kind: z.enum(JOBS as [T.Ask["kind"], ...T.Ask["kind"][]]).optional(), video: z.string().optional(), example: z.string().optional() }),
+  about: "Jobs left for a Claude: \"write the script for 047\", \"ask Mikey's Claude for a part two\". Empty: the open ones. With text: leaves one. take it before you start, so two chats don't do the same; done with a short answer ends it.",
+  args: z.strictObject({ do: z.enum(["list", "add", "take", "done", "leave"]).optional(), id: z.string().optional(), text: z.string().optional().describe("What you want done, or the answer"), for: z.string().optional().describe("Whose Claude, or a bot. Left out: any"), kind: z.enum(JOBS as [T.Ask["kind"], ...T.Ask["kind"][]]).optional(), video: z.string().optional(), example: z.string().optional() }),
   run: (d, a) => {
-    if (a.do === "take" || a.do === "done") { if (!a.id) throw oops("bad", "Say which job, by its id."); const q = a.do === "take" ? d.ask("ask.take", { id: a.id }) : d.ask("ask.done", { id: a.id, answer: a.text ?? "" }); return a.do === "done" ? `Done: ${q.id}. Whoever left it sees your answer.` : `It is yours: ${q.id} ${quote(q.text || ASK_NAMES[q.kind], 3000)}${q.videoId ? `\nVideo: ${q.videoId}` : ""}${q.swipeId ? `\nExample: ${q.swipeId}` : ""}`; }
-    if (a.do === "leave") { const v = a.video ? theVideo(d, a.video) : null, q = d.ask("ask.create", { kind: a.kind ?? "other", text: a.text ?? "", ...(v ? { videoId: v.id } : {}), ...(a.example ? { swipeId: a.example } : {}) }); return `Left for whichever Claude looks next: ${q.id} ${quote(q.text || ASK_NAMES[q.kind], 300)}${v ? `, for ${called(v)}` : ""}.`; }
-    const open = d.ask("asks.list", { open: true, limit: 60 }); return part(`Jobs waiting (${open.length}):`, open.map((q) => dots(q.id, q.text !== ASK_NAMES[q.kind] && ASK_NAMES[q.kind], q.text && quote(q.text, 400), q.video && `${q.video.code} ${quote(q.video.title, 60)} (${q.video.id})`, q.swipe && `example ${q.swipe.id} ${quote(q.swipe.title, 60)}`, `left by ${d.name(q.by)}, ${d.ago(q.at)}`, q.state === "taken" && `${line(q.takenBy, 40)} is on it`)), 40) ?? "No jobs are waiting.";
+    const id = a.id?.trim(), text = a.text?.trim(), to = a.for?.trim(), whom = to && /^(me|myself|you)$/i.test(to) ? (d.own ? d.who.personId : d.who.label ?? d.who.personId) : to;
+    if (a.do === "take" || a.do === "done") { if (!id) throw oops("bad", "Nothing was saved. Say which job, by its id."); const q = a.do === "take" ? d.ask("ask.take", { id }) : d.ask("ask.done", { id, answer: text ?? "" }), f = jobFor(d, q); return a.do === "done" ? `Done: ${q.id}. Whoever left it sees ${text ? "your answer" : "that it is finished"}.` : `It is yours: ${q.id} ${quote(q.text || ASK_NAMES[q.kind], 3000)}${f && f !== "you" ? `\nIt was left for ${f}, so tell the person if they didn't ask you to do it.` : ""}${q.videoId ? `\nVideo: ${q.videoId}` : ""}${q.swipeId ? `\nExample: ${q.swipeId}` : ""}`; }
+    if (id && !a.do) { const q = d.ask("asks.list", { limit: 200 }).find((x) => x.id === id); if (!q) throw oops("gone", `There is no job ${quote(id, 20)}.`); if (text) throw oops("bad", `Nothing was saved. Say what to do with ${q.id}: take before you start on it, or done with ${quote(text, 60)} as its answer.`); return jobFull(d, q); }
+    const v = a.video ? theVideo(d, a.video) : null;
+    if (a.do === "add" || a.do === "leave" || (!a.do && text)) {
+      if (!text && !a.kind) throw oops("bad", "Nothing was saved. Say in text what you want done."); const q = d.ask("ask.create", { kind: a.kind ?? "other", text: text ?? "", ...(v ? { videoId: v.id } : {}), ...(a.example ? { swipeId: a.example.trim() } : {}), ...(whom ? { for: whom } : {}) }), f = jobFor(d, q), who = !f ? "whichever Claude looks next" : f === "you" ? "yourself" : q.forId ? `${f}'s Claude` : f;
+      return `${d.now - q.at > 1000 ? `That job was there already, so nothing was doubled. It is for ${who}` : `Left for ${who}`}: ${q.id} ${quote(q.text || ASK_NAMES[q.kind], 300)}${v ? `, ${called(v)}` : ""}.${q.state === "taken" ? ` ${line(q.takenBy, 40)} is on it already.` : f && f !== "you" ? ` ${f} sees it first in today and in jobs. Nobody gets a message about it.` : ""}`;
+    }
+    const mine = whom === d.who.personId || whom === d.who.label, all = jobsInOrder(d, d.ask("asks.list", { open: true, limit: 200, ...(v ? { videoId: v.id } : {}), ...(whom && !mine ? { for: whom } : {}) })), open = all.filter((q) => (!a.kind || q.kind === a.kind) && (!a.example || q.swipeId === a.example.trim()) && (!mine || jobFor(d, q) === "you"));
+    return part(`Jobs waiting (${open.length}):`, open.map((q) => jobLine(d, q)), 40) ?? `No jobs are waiting${to ? ` for ${mine ? "you" : quote(to, 40)}` : ""}${v ? ` on ${called(v)}` : ""}${a.kind && all.length ? " of that kind" : ""}.`;
   },
 });
 export const MAKING = [saveVideo, write, upload, notes, saveExample, savePartner, jobs];

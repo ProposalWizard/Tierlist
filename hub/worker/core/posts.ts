@@ -14,7 +14,7 @@ import { approveVersion } from "./files";
 import { action, HUB, newId, oops, query, z, zClock, zDay, zId, zMaybe, zMoment, zText, zUrl, zWords, type Ctx } from "./kit";
 import { findVideo, label, pushStage, setStage, zKind } from "./videos";
 import { markOf, printOf } from "./print";
-import { elsewhere, postViews, there, videoCards } from "./views";
+import { elsewhere, postViews, SHOWN, there, videoCards } from "./views";
 import { typedNumbers } from "./readings";
 import { firstWords, onlyDifferent, ownWords, saveOwn, wordsFor, zOptions } from "./words";
 
@@ -53,12 +53,25 @@ export function schedule(c: Ctx, p: T.Post) {
     c.job("post.step", t.id, t.step ? c.now : Math.max(c.now, startsAt(a, p.at ?? c.now)));
   }
 }
-function stamp(c: Ctx, p: T.Post, how: string) {
-  c.t.posts.patch(p.id, { state: "approved", approvedBy: c.who.personId, approvedAt: c.now, approvedHow: how, approvedPrint: printNow(c, p), changedAt: c.now });
+function stamp(c: Ctx, p: T.Post, how: string, by = c.who.personId) {
+  c.t.posts.patch(p.id, { state: "approved", approvedBy: by, approvedAt: c.now, approvedHow: how, approvedPrint: printNow(c, p), changedAt: c.now });
 }
 /** A person on the site who may approve. Pressing the button is their yes. */
 const maySayYes = (c: Ctx) => c.who.via === "site" && c.who.canApprove;
 const howNow = (c: Ctx, said?: string) => (c.who.via === "site" ? "on the site" : `passed on by ${c.who.label}: "${(said ?? "").trim()}"`);
+/** Everybody in this profile who may say yes, by name. */
+const sayers = (c: Ctx) => c.t.people.where("canApprove=1 AND goneAt IS NULL AND role<>'viewer' ORDER BY name").map((p) => p.name);
+const either = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} or ${xs.at(-1)}` : (xs[0] ?? "Nobody"));
+/**
+ * Whose yes it is. On the site: whoever presses the button. Through a chat or a bot: its own person's, and nobody else's. Only a bot that works for
+ * everybody ("team" in shared/jobs.ts) passes on the yes of others. It has to say whose, and that person has to be somebody who may say yes.
+ */
+export function yesOf(c: Ctx, from?: string): string {
+  const own = c.who.personId, team = !!c.who.only?.includes("team"); if (c.who.via === "site") return own;
+  if (!from?.trim()) { if (team) throw oops("bad", `Say whose yes it is: "from" is ${either(sayers(c))}.`); return own; }
+  const p = c.t.people.get(c.person(from.trim()))!; if (!team && p.id !== own) throw oops("no", `You can only pass on ${c.name(own)}'s own yes. ${p.name} says it on the site.`);
+  if (!p.canApprove || p.role === "viewer") throw oops("no", `${p.name} can't say yes to posts here. ${either(sayers(c))} can.`); return p.id;
+}
 
 /** After any change to a post: a person who can approve, on the site, keeps the yes going. Anyone or anything else sends it back for a new one. */
 function changed(c: Ctx, id: string, what: string) {
@@ -196,9 +209,11 @@ export const NO_NUMBERS: T.Numbers = { views: null, likes: null, comments: null,
 export const NO_AGES = { v1: null, v3: null, v7: null, v28: null };
 const zCount = z.number().int().min(0).max(1e12).nullable().optional();
 
+/** Nothing goes out of a video that was put away. */
+function stillThere(v: T.Video) { if (v.archivedAt) throw oops("no", `${label(v)} was put away. Bring it back first.`); }
 /** Makes the post, as a draft. */
 function prepare(c: Ctx, a: z.output<typeof zPrepare>): T.Post {
-  const v = findVideo(c, a.videoId), usual = usualVersion(v), ver = c.t.versions.get(a.versionId ?? usual);
+  const v = findVideo(c, a.videoId), usual = usualVersion(v), ver = c.t.versions.get(a.versionId ?? usual); stillThere(v);
   if (!ver || ver.videoId !== v.id) throw oops("bad", `There is no finished ${v.kind === "static" ? "picture" : "video"} to post yet. Upload it first.`);
   if (a.approved !== undefined && a.approved !== v.approvedVersionId) throw oops("clash", "Another version was approved while you were looking at this one. Look at it again, then press the button.");
   if (a.cover !== undefined && a.cover !== v.coverId) throw oops("clash", "The cover changed while you were looking at it. Look at it again, then press the button.");
@@ -222,10 +237,13 @@ function goAgain(c: Ctx, p: T.Post, ts: T.Target[], at: number): T.Post {
   for (const t of ts) freshStart(c, t); return post(c, q.id);
 }
 /** Checks everything, then records the yes. */
-function approve(c: Ctx, p: T.Post, a: { seen?: string; repeatOk?: boolean; said?: string; at?: number | null; day?: string; time?: string; now?: true }): T.Post {
-  notSent(c, p); if (p.state === "sending") throw oops("no", "This is already on its way.");
+function approve(c: Ctx, p: T.Post, a: { seen?: string; repeatOk?: boolean; said?: string; from?: string; version?: number; at?: number | null; day?: string; time?: string; now?: true }): T.Post {
+  notSent(c, p); if (p.state === "sending") throw oops("no", "This is already on its way."); stillThere(c.t.videos.get(p.videoId)!);
   if (a.seen && a.seen !== markOf(printNow(c, p))) throw oops("clash", "This changed while you were looking at it. Read it again, then say yes.");
   if (c.who.via !== "site" && !a.said?.trim()) throw oops("bad", "Pass on the person's own words, so the yes is on record.");
+  // On the site the post itself says that there is a newer version. A chat can miss it, so there the older one only gets its yes when somebody asks for it by its number.
+  const by = yesOf(c, a.from), n = c.t.versions.get(p.versionId)?.n; if (a.version !== undefined && a.version !== n) throw oops("clash", `This post sends version ${n}, not version ${a.version}. Nothing was approved.`);
+  const newer = c.who.via === "site" || a.version !== undefined ? null : view(c, p.id).newer; if (newer) throw oops("clash", `Nothing was approved: version ${newer.n} is newer, and this post still sends version ${n}.`);
   const at = notPast(c, whenOf(c, a)), bad = p.state === "failed" || p.state === "part";
   if (bad) { const ts = targetsOf(c, p.id).filter((t) => t.state === "failed"); if (at == null && c.now > (p.at ?? c.now) + TOO_LATE) throw oops("bad", "The time has gone by. Pick a new one."); if (!a.repeatOk) notTwice(c, p, ts); if (ts.length) p = goAgain(c, p, ts, at ?? p.at ?? c.now); }
   else if (at != null) p = c.t.posts.patch(p.id, { at });
@@ -233,14 +251,14 @@ function approve(c: Ctx, p: T.Post, a: { seen?: string; repeatOk?: boolean; said
   // "Post it again" is said about both posts, so the other one never stops over it later.
   if (p.repeatOk) for (const o of c.t.posts.where("videoId=? AND id<>? AND state IN ('approved','sending') AND repeatOk=0", p.videoId, p.id)) keepYes(c, o.id, () => c.t.posts.patch(o.id, { repeatOk: true }));
   const wrong = stops(allProblems(c, p.id)); if (wrong.length) throw oops("bad", wrong[0]!.text + (wrong.length > 1 ? ` (and ${wrong.length - 1} more to fix)` : ""));
-  return sayYes(c, p, howNow(c, a.said));
+  return sayYes(c, p, howNow(c, a.said), by);
 }
 /** Records the yes and sets it going. */
-function sayYes(c: Ctx, p: T.Post, how: string): T.Post {
+function sayYes(c: Ctx, p: T.Post, how: string, by = c.who.personId): T.Post {
   if (p.at == null) p = c.t.posts.patch(p.id, { at: c.now });
-  stamp(c, p, how); approveVersion(c, c.t.versions.get(p.versionId)!, how); c.t.posts.patch(p.id, { pinned: p.versionId !== c.t.videos.get(p.videoId)!.approvedVersionId }); schedule(c, p); syncPlan(c, p); c.dropJob("post.missed", p.id);
+  stamp(c, p, how, by); approveVersion(c, c.t.versions.get(p.versionId)!, how, by); c.t.posts.patch(p.id, { pinned: p.versionId !== c.t.videos.get(p.videoId)!.approvedVersionId }); schedule(c, p); syncPlan(c, p); c.dropJob("post.missed", p.id);
   const v = c.t.videos.get(p.videoId)!; pushStage(c, v, "scheduled");
-  c.event("post_approved", { videoId: v.id, postId: p.id, text: `${label(v)}, ${p.at! <= c.now ? "now" : niceWhen(p.at!, c.tz, c.now)}`, data: { how } });
+  c.event("post_approved", { videoId: v.id, postId: p.id, text: `${label(v)}, ${p.at! <= c.now ? "now" : niceWhen(p.at!, c.tz, c.now)}`, data: { how }, who: { personId: by, via: c.who.via, label: c.who.label } });
   settle(c, p.id); return post(c, p.id);
 }
 
@@ -291,8 +309,11 @@ export const postRules = {
   }),
   "post.note": action(z.object({ id: zId, note: zMaybe(500) }).strict(), {}, (c, a) => { post(c, a.id); c.db.run("UPDATE posts SET note=? WHERE id=?", a.note, a.id); c.touch("posts"); return { ok: true }; }),
 
-  /** The yes. Only a person who may approve, or a chat that person allowed to pass their yes on. A time given here is part of the same yes. */
-  "post.approve": action(z.object({ id: zId, /** `print` of the post as it was shown. */ seen: z.string().max(40).optional(), repeatOk: z.boolean().optional(), said: z.string().max(500).optional(), ...zWhen }).strict(), { may: "approve" }, (c, a) => view(c, approve(c, post(c, a.id), a).id)),
+  /**
+   * The yes. Only a person who may approve, or a chat that person allowed to pass their yes on. A time given here is part of the same yes.
+   * A chat also gives the person's own words (`said`), whose they are (`from`, when it works for everybody), and `version` when a newer one is there and this one is still meant.
+   */
+  "post.approve": action(z.object({ id: zId, /** `print` of the post as it was shown. */ seen: z.string().max(40).optional(), repeatOk: z.boolean().optional(), said: z.string().max(500).optional(), from: z.string().max(60).optional(), version: z.number().int().min(1).max(999).optional(), ...zWhen }).strict(), { may: "approve" }, (c, a) => view(c, approve(c, post(c, a.id), a).id)),
   "post.cancel": action(z.object({ id: zId }).strict(), {}, (c, a) => {
     const p = post(c, a.id), ts = targetsOf(c, p.id), v = c.t.videos.get(p.videoId)!; if (p.state === "done") throw oops("no", "This has already gone out."); if (ts.some(busyNow)) throw oops("no", "This is going out right now, so it can't be stopped.");
     for (const t of ts) if (t.state !== "done" && t.state !== "cancelled") {
@@ -306,7 +327,7 @@ export const postRules = {
   /** Try a failed account again, or every failed one in the post (`all`). The old yes still counts if nothing changed. Later than 3 hours, at another time, or with other words it takes a new one. */
   "post.retry": action(z.object({ targetId: zId, all: z.boolean().optional(), seen: z.string().max(40).optional(), ...zWhen }).strict(), {}, (c, a) => {
     const t = c.t.targets.get(a.targetId); if (!t) throw oops("gone", "That is gone."); if (t.state !== "failed") throw oops("bad", "That one hasn't failed.");
-    const p = post(c, t.postId), ts = targetsOf(c, p.id).filter((x) => x.state === "failed" && (a.all || x.id === t.id)), at = notPast(c, whenOf(c, a)), late = p.at != null && c.now > p.at + TOO_LATE; notTwice(c, p, ts);
+    const p = post(c, t.postId); stillThere(c.t.videos.get(p.videoId)!); const ts = targetsOf(c, p.id).filter((x) => x.state === "failed" && (a.all || x.id === t.id)), at = notPast(c, whenOf(c, a)), late = p.at != null && c.now > p.at + TOO_LATE; notTwice(c, p, ts);
     if (at == null && !late && yesStands(c, p)) { for (const x of ts) { freshStart(c, x); c.job("post.step", x.id); } settle(c, p.id); return view(c, p.id); }
     if (!maySayYes(c)) throw oops("no", at != null ? "A new time needs a new yes. Ask someone who can approve." : late ? "It is more than 3 hours late, so it needs a new time and a new yes." : "Something changed since the yes, so this needs a new yes.");
     if (!yesStands(c, p) && a.seen !== markOf(printNow(c, p))) throw oops("clash", "This was changed after the yes. Read it again before it goes out.");
@@ -364,7 +385,7 @@ export const postRules = {
   /** What needs a person, and what is about to happen. */
   today: query(["posts", "videos", "notes", "accounts", "asks", "results", "numbers"], z.object({}).strict(), (c) => {
     const start = c.moment(c.today, "00:00"), end = start + 86_400_000 + 7_200_000, inDay = (ms: number | null) => ms != null && c.day(ms) === c.today;
-    const drafts = postViews(c, c.t.posts.where("state='draft' ORDER BY coalesce(at, 9e15) LIMIT 60")), live = postViews(c, c.t.posts.where("state IN ('approved','sending') ORDER BY at LIMIT 80")), bad = postViews(c, c.t.posts.where("state IN ('failed','part') AND changedAt>? ORDER BY changedAt DESC LIMIT 20", c.now - 7 * 86_400_000));
+    const drafts = postViews(c, c.t.posts.where(`state='draft' AND ${SHOWN} ORDER BY coalesce(at, 9e15) LIMIT 60`)), live = postViews(c, c.t.posts.where("state IN ('approved','sending') ORDER BY at LIMIT 80")), bad = postViews(c, c.t.posts.where(`state IN ('failed','part') AND changedAt>? AND ${SHOWN} ORDER BY changedAt DESC LIMIT 20`, c.now - 7 * 86_400_000));
     const out = c.t.published.where("at>=? AND at<? AND goneAt IS NULL ORDER BY at", start, end).filter((p) => inDay(p.at));
     const pract = new Set(c.t.accounts.where("platform='practice'").map((a) => a.id)), nothingToday = !out.some((p) => !pract.has(p.accountId)) && !live.some((p) => inDay(p.at) && p.targets.some((t) => t.account.platform !== "practice"));
     return {
@@ -383,5 +404,5 @@ export const postRules = {
 const dueFirst = (a: T.Video, b: T.Video) => Number(a.stage === "posted") - Number(b.stage === "posted") || (a.planDate ?? "9999").localeCompare(b.planDate ?? "9999") || (a.planTime ?? "99").localeCompare(b.planTime ?? "99") || b.changedAt - a.changedAt || a.num - b.num;
 
 /** Used by the clock: a draft whose time came and went. */
-export function postMissed(c: Ctx, id: string) { const p = c.t.posts.get(id); if (!p || p.state !== "draft" || p.at == null || p.at > c.now) return; const v = c.t.videos.get(p.videoId)!; c.event("post_missed", { videoId: v.id, postId: p.id, text: `${label(v)}: nobody said yes in time` }); c.touch("posts"); }
+export function postMissed(c: Ctx, id: string) { const p = c.t.posts.get(id); if (!p || p.state !== "draft" || p.at == null || p.at > c.now) return; const v = c.t.videos.get(p.videoId)!; if (v.archivedAt) return; c.event("post_missed", { videoId: v.id, postId: p.id, text: `${label(v)}: nobody said yes in time` }); c.touch("posts"); }
 export { HUB };

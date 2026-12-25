@@ -3,15 +3,16 @@ import { around, boardText, layOut, mergeWords, NOTE_COLOURS, noteHeight, noteWi
 import { SITE_NAMES } from "../../shared/link";
 import type * as T from "../../shared/types";
 import { action, has, newId, oops, query, readArgs, z, zId, zText, type Ctx } from "./kit";
-import { findVideo } from "./videos";
+import { findVideo, putAway } from "./videos";
 import { each, urlOf } from "./views";
 
 const board = (c: Ctx, id: string) => { const b = c.t.boards.get(id); if (!b) throw oops("gone", "That whiteboard is gone."); return b; };
 const live = (c: Ctx, id: string) => c.t.boardItems.where("boardId=? AND goneAt IS NULL ORDER BY z", id);
 const ofVideo = (c: Ctx, videoId: string) => c.t.boards.first("videoId=? AND archivedAt IS NULL ORDER BY at", videoId);
-function open(c: Ctx, videoId: string): T.Board {
-  const v = findVideo(c, videoId), b = ofVideo(c, v.id); if (b) return b;
-  c.touch("boards"); return c.t.boards.insert({ id: newId("b"), videoId: v.id, title: v.title, by: c.who.personId, via: c.who.via, label: c.who.label, at: c.now, changedAt: c.now, archivedAt: null });
+/** The whiteboard of a video, made when it has none. `who`: whose it is then, when that isn't who is asking. */
+export function boardOf(c: Ctx, videoId: string, who?: T.EventBy): T.Board {
+  const v = findVideo(c, videoId), b = ofVideo(c, v.id); if (b) return b; const by = who ?? c.who;
+  c.touch("boards"); return c.t.boards.insert({ id: newId("b"), videoId: v.id, title: v.title, by: by.personId, via: by.via, label: by.label, at: c.now, changedAt: c.now, archivedAt: null });
 }
 const MOST = 3000, n = z.number().finite().min(-1e6).max(1e6), side = z.number().finite().min(0).max(1e5);
 /** What each kind of thing carries (BoardData in shared/board.ts). Nonsense would lie on the whiteboard for everybody, so it is turned away here. null takes a field off. */
@@ -71,10 +72,13 @@ function knownOn(c: Ctx, boardId: string): (url: string) => unknown {
 }
 /** What a link turned out to be. It belongs to the thing itself: nobody's name goes on it, and undo does not see it as a change. */
 export function linkFound(c: Ctx, id: string, url: string, found: Found): boolean { const t = c.t.boardItems.get(id); if (!t || t.goneAt || t.data.url !== url) return false; c.t.boardItems.patch(id, { data: { ...t.data, found }, changedAt: c.now }); c.touch("things"); return true; }
-/** A picture that a chat sent to a whiteboard goes under everything that is there, so it covers nothing. Once: asked again, it is there already. */
-export function hang(c: Ctx, boardId: string, f: T.FileRow) {
-  if (f.kind !== "image" || !c.t.boards.get(boardId)) return; const there = live(c, boardId); if (there.some((i) => i.data.fileId === f.id)) return; const all = around(there.filter((i) => i.kind !== "arrow")), w = f.width || 320, h = f.height || 240, k = Math.min(1, 320 / w, 420 / h);
-  const [i] = put(c, boardId, [{ kind: "image", x: all?.x ?? 0, y: all ? all.y + all.h + 40 : 0, w: Math.max(80, Math.round(w * k)), h: Math.max(40, Math.round(h * k)), data: { fileId: f.id, name: f.name, ratio: Math.round((w / h) * 1000) / 1000 } }]); c.t.boardItems.patch(i!.id, { by: f.by });
+/** A picture or a film that a chat sent to a whiteboard goes under everything that is there, so it covers nothing. Once: asked again, it is there already. `says`: words under it. */
+export function hang(c: Ctx, boardId: string, f: T.FileRow, says?: string) {
+  if ((f.kind !== "image" && f.kind !== "video") || !c.t.boards.get(boardId)) return; const there = live(c, boardId); if (there.some((i) => i.data.fileId === f.id)) return;
+  const all = around(there.filter((i) => i.kind !== "arrow")), film = f.kind === "video", w = f.width || (film ? 9 : 320), h = f.height || (film ? 16 : 240), k = Math.min(1, 320 / w, 420 / h), ratio = Math.round((w / h) * 1000) / 1000, text = says?.trim() ? { text: says.trim() } : {};
+  // A film has the size that the site gives to one: wide or tall, and room for its name below.
+  const wide = ratio > 1 ? 320 : 200, size = film ? { w: wide, h: Math.round(wide / ratio) + (wide < 260 ? 82 : 62) } : { w: Math.max(80, Math.round(w * k)), h: Math.max(40, Math.round(h * k)) };
+  const [i] = put(c, boardId, [{ kind: film ? "video" : "image", x: all?.x ?? 0, y: all ? all.y + all.h + 40 : 0, ...size, data: film ? { fileId: f.id, title: f.name.replace(/\.\w+$/, ""), ratio, ...text } : { fileId: f.id, name: f.name, ratio, ...text } }]); c.t.boardItems.patch(i!.id, { by: f.by });
 }
 /** The files a thing shows: its own, and the picture of a link. */
 const filesOf = (items: readonly T.BoardItem[]) => items.flatMap((i) => [i.data.fileId, (i.data.found as Found | undefined)?.picId]).filter((x): x is string => typeof x === "string");
@@ -102,15 +106,16 @@ export function boardsWith(c: Ctx, q: string): { id: string; title: string; vide
 
 export const boardRules = {
   /** Opens a video's whiteboard, making it the first time. */
-  "board.open": action(z.object({ videoId: zId }).strict(), {}, (c, a) => open(c, a.videoId)),
+  "board.open": action(z.object({ videoId: zId }).strict(), {}, (c, a) => boardOf(c, a.videoId)),
   "board.create": action(z.object({ title: zText(120) }).strict(), {}, (c, a) => { c.touch("boards"); return c.t.boards.insert({ id: newId("b"), videoId: null, title: a.title, by: c.who.personId, via: c.who.via, label: c.who.label, at: c.now, changedAt: c.now, archivedAt: null }); }),
   "board.rename": action(z.object({ id: zId, title: zText(120) }).strict(), {}, (c, a) => { board(c, a.id); c.touch("boards"); return c.t.boards.patch(a.id, { title: a.title, changedAt: c.now }); }),
-  "board.archive": action(z.object({ id: zId, on: z.boolean().default(true) }).strict(), { site: true }, (c, a) => { board(c, a.id); c.db.run("UPDATE boards SET archivedAt=? WHERE id=?", a.on ? c.now : null, a.id); c.touch("boards"); return { ok: true }; }),
+  /** Puts a whiteboard away, or brings it back (`on: false`). */
+  "board.archive": action(z.object({ id: zId, on: z.boolean().default(true) }).strict(), {}, (c, a) => { const b = board(c, a.id); if (!!b.archivedAt === a.on) return { ok: true }; c.db.run("UPDATE boards SET archivedAt=? WHERE id=?", a.on ? c.now : null, b.id); putAway(c, `whiteboard "${b.title}"`, a.on, b.videoId); c.touch("boards"); return { ok: true }; }),
   /** Adds things and changes things. A thing with an id that exists is changed (and comes back if it was taken off), everything else is new. A key in `data` sent as null is cleared. */
   "board.put": action(z.object({ boardId: zId, items: z.array(zItem).min(1).max(300) }).strict(), {}, (c, a) => { board(c, a.boardId); return put(c, a.boardId, a.items); }),
   /** Writes words on a whiteboard without having to see it: every line becomes a note in a free place. `under` puts a line below, or inside, something: its number in board.read, or its words. */
   "board.write": action(z.object({ ...zWhich, lines: z.array(z.object({ text: zText(4000), colour: z.enum(NOTE_COLOURS).optional(), under: z.string().trim().min(1).max(4000).optional() }).strict()).min(1).max(100) }).strict(), {}, (c, a) => {
-    if (!a.boardId && !a.videoId) throw oops("bad", "Say which whiteboard, or which video."); const b = a.boardId ? board(c, a.boardId) : open(c, a.videoId!);
+    if (!a.boardId && !a.videoId) throw oops("bad", "Say which whiteboard, or which video."); const b = a.boardId ? board(c, a.boardId) : boardOf(c, a.videoId!);
     let made: ReturnType<typeof layOut>; try { made = layOut(live(c, b.id), a.lines, () => newId("i")); } catch (e) { throw oops("bad", e instanceof Error ? e.message : "Those lines could not be placed."); }
     const added = put(c, b.id, [...made.grow, ...made.add.map((p) => ({ ...p, data: { ...p.data } }))]).filter((i) => i.kind === "note" && !made.grow.some((g) => g.id === i.id)), now = live(c, b.id);
     return { boardId: b.id, added: added.length, text: boardText(now, namesOf(c, now)) };

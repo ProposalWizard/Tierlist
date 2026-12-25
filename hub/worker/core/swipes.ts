@@ -4,7 +4,7 @@ import { KINDS } from "../../shared/lists";
 import type * as T from "../../shared/types";
 import { tidyTags } from "../../shared/words";
 import { action, has, needle, newId, oops, query, z, zId, zMaybe, type Ctx } from "./kit";
-import { useChoice } from "./videos";
+import { letGo, mine, putAway, useChoice } from "./videos";
 import { each, urlOf } from "./views";
 
 /** One example. A joined one leads to the example it became, so an old link or a card on a whiteboard still works. */
@@ -58,7 +58,7 @@ export const swipeRules = {
   /** Changes what we wrote about it. `url` gives a link to an example that was saved as a file. */
   "swipe.update": action(z.object({ id: zId, title: z.string().trim().min(1).max(500).optional(), note: zMaybe(2000).optional(), tags: zTags.optional(), kind: z.enum(KINDS).nullable().optional(), hook: zMaybe(60).optional(), author: zMaybe(200).optional(), url: z.string().trim().min(1).max(4000).optional() }).strict(), {}, (c, a) => {
     const s = swipe(c, a.id), p: Partial<T.Swipe> = {}; let id = s.id;
-    if (a.title !== undefined) { p.title = a.title; p.titleGuess = null; } if (a.note !== undefined) p.note = a.note; if (a.tags !== undefined) p.tags = a.tags.length ? tidyTags(a.tags) : null; if (a.kind !== undefined) p.kind = a.kind; if (a.hook !== undefined) p.hook = useChoice(c, "hook", a.hook); if (a.author !== undefined) p.author = a.author; c.t.swipes.patch(s.id, p);
+    if (a.title !== undefined) { p.title = a.title; p.titleGuess = null; } if (a.note !== undefined) p.note = a.note; if (a.tags !== undefined) p.tags = a.tags.length ? tidyTags(a.tags) : null; if (a.kind !== undefined) p.kind = a.kind; if (a.hook !== undefined) p.hook = useChoice(c, "hook", a.hook); if (a.author !== undefined) p.author = a.author; c.t.swipes.patch(s.id, p); if (a.hook !== undefined && a.hook !== s.hook) letGo(c, "hook", s.hook);
     if (a.url !== undefined) {
       const url = readLink(c, a.url), was = knownSwipe(c, url); if (s.url && linkKey(s.url) !== linkKey(url)) throw oops("no", "This example already has a link. Save the other one as a new example.");
       if (was && was.id !== s.id) { join(c, swipe(c, s.id), was); id = was.id; } else if (!s.url) { c.t.swipes.patch(s.id, { url, platform: siteOf(url), externalId: idFromLink(url) }); remember(c, url, s.id); lookSoon(c, s.id); }
@@ -70,11 +70,15 @@ export const swipeRules = {
   /** Claude's write-up: what the hook is, the beats with times, why it works, what to copy. */
   "swipe.write": action(z.object({ id: zId, read: z.object({ hook: z.string().trim().min(1).max(1000), beats: z.array(z.string().trim().min(1).max(500)).max(40), why: z.string().trim().min(1).max(3000), copy: z.string().trim().min(1).max(3000), sound: z.string().trim().max(1000).optional(), words: z.string().trim().max(20_000).optional() }).strict(), hook: zMaybe(60).optional(), kind: z.enum(KINDS).optional(), tags: zTags.optional() }).strict(), {}, (c, a) => {
     const s = swipe(c, a.id);
-    c.t.swipes.patch(s.id, { read: a.read, state: "read", readBy: c.who.label ?? c.who.name, readAt: c.now, ...(a.hook ? { hook: useChoice(c, "hook", a.hook) } : {}), ...(a.kind ? { kind: a.kind } : {}), ...(a.tags?.length ? { tags: tidyTags([...(s.tags ?? []), ...a.tags]) } : {}) });
+    c.t.swipes.patch(s.id, { read: a.read, state: "read", readBy: c.who.label ?? c.who.name, readAt: c.now, ...(a.hook ? { hook: useChoice(c, "hook", a.hook) } : {}), ...(a.kind ? { kind: a.kind } : {}), ...(a.tags?.length ? { tags: tidyTags([...(s.tags ?? []), ...a.tags]) } : {}) }); if (a.hook && a.hook !== s.hook) letGo(c, "hook", s.hook);
     c.db.run("UPDATE asks SET state='done', doneAt=? WHERE swipeId=? AND kind='swipe' AND state IN ('waiting','taken')", c.now, s.id);
     c.event("swipe_read", { text: s.title, data: { swipeId: s.id } }); c.touch("swipes", "asks"); return one(c, s.id);
   }),
-  "swipe.archive": action(z.object({ id: zId, on: z.boolean().default(true) }).strict(), { site: true }, (c, a) => { const s = swipe(c, a.id); c.db.run("UPDATE swipes SET archivedAt=? WHERE id=?", a.on ? c.now : null, s.id); c.touch("swipes"); return { ok: true }; }),
+  /** Puts an example away, or brings it back (`on: false`). A bot that can't change examples can only do that with one it saved itself. */
+  "swipe.archive": action(z.object({ id: zId, on: z.boolean().default(true) }).strict(), {}, (c, a) => {
+    const s = swipe(c, a.id), only = c.who.only; if (only && !only.includes("swipe.update") && !mine(c, s)) throw oops("no", `${c.who.label ?? "This key"} can only put away an example it saved itself.`);
+    if (!!s.archivedAt === a.on) return { ok: true }; c.db.run("UPDATE swipes SET archivedAt=? WHERE id=?", a.on ? c.now : null, s.id); putAway(c, `example "${s.title}"`, a.on); if (a.on) letGo(c, "hook", s.hook); else useChoice(c, "hook", s.hook); c.touch("swipes"); return { ok: true };
+  }),
   /**
    * What the hub learnt from the link. Never writes over words a person chose. Gives back the example to go on with: a joined one is another.
    * `again` means it didn't answer this time: the hub looks once more then.
