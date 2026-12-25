@@ -11,8 +11,7 @@ CF=dict(H='high',M='medium',L='low')
 def hc(x): return 'dyed-'+x[3:] if x.startswith('dy-') else HC[x]
 meta=json.load(open(OUT+'/meta.json'))
 extra=json.load(open(OUT+'/extra.json')) if os.path.exists(OUT+'/extra.json') else {}
-FOOT=json.load(open(HERE+'/foot.json'))
-LEFT=set(FOOT['left']);BOTH=set(FOOT['both'])
+FOOT=json.load(open(HERE+'/foot.json'))['men']   # club|name: [foot, where it was checked]
 slug=lambda c:c.replace(' ','_').replace('/','_')
 byclub={}
 for k,m in meta.items(): byclub.setdefault(slug(m['club']),[]).append(m)
@@ -25,14 +24,14 @@ for ln in open(HERE+'/judgments.txt'):
     photo=m['img'] and m.get('page') and {'image':m['img'],'page':m['page']}
     conf=CF[cf]
     if not m['img']: conf='low'
-    foot='left' if m['name'] in LEFT else 'both' if m['name'] in BOTH else 'right'
-    src=(e.get('src')+'; ' if e.get('src') else 'height: not found; ')+'foot: general knowledge (unverified), right = default'
+    foot,how=FOOT.get(m['club']+'|'+m['name'],('right',None))
+    src=(e.get('src')+'; ' if e.get('src') else 'height: not found; ')+('foot: '+how+' (25 Dec 2026)' if how else 'foot: not found, right = default')
     rec=dict(skinTone=SKIN[sk],hairColour=hc(h),hairStyle=hs,facialHair=FH[fh],
              foot=foot,heightCm=e.get('heightCm'),
              source={'photo':m['img'],'photoPage':m.get('page'),'footHeight':src},confidence=conf)
     res.setdefault(m['club'],{})[m['name']]=rec; seen.add((m['club'],m['name']))
 missing=[k for k,m in meta.items() if (m['club'],m['name']) not in seen]
-out={'_why':"Likeness table so the 3D players resemble the real footballers (skin tone, hair, facial hair, preferred foot, height). Skin/hair/facial hair were judged by eye from recent Wikipedia/Wikimedia photos on labelled contact sheets; foot/height from Wikipedia/Wikidata/own knowledge as noted per player. skinTone uses the game's ids (lib/star/playerIdentity.ts SKIN_TONES). Low confidence = old/missing/tiny photo.",
+out={'_why':"Likeness table so the 3D players resemble the real footballers (skin tone, hair, facial hair, preferred foot, height). Skin/hair/facial hair were judged by eye from recent Wikipedia/Wikimedia photos on labelled contact sheets; foot from EA player data and fotmob.com (checked 25 Dec 2026), height from Wikipedia/Wikidata/own knowledge, as noted per player. skinTone uses the game's ids (lib/star/playerIdentity.ts SKIN_TONES). Low confidence = old/missing/tiny photo.",
      '_built':datetime.date.today().isoformat()}
 out.update(res)
 json.dump(out,open(ROOT+'/docs/marketing/videos/ucl-imperialism/data/likeness.json','w'),ensure_ascii=False,indent=1)

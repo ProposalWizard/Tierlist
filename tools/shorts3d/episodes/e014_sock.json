@@ -45,7 +45,97 @@
    "He saved it."
   ]
  ],
- "sounds": [],
+ "sounds": [
+  {
+   "f": "10-good-spell",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -28,
+   "duck": 4,
+   "from": 0.5,
+   "in": 0.3,
+   "out": 0.6
+  },
+  {
+   "f": "crowd_night",
+   "at": 0,
+   "to": "note",
+   "loop": true,
+   "lufs": -32,
+   "duck": 4,
+   "from": 0,
+   "in": 0.1,
+   "out": 0.15
+  },
+  {
+   "f": "crowd_night",
+   "at": "read",
+   "to": "notlist",
+   "loop": true,
+   "lufs": -32,
+   "duck": 4,
+   "from": 3,
+   "in": 0.1,
+   "out": 0.15
+  },
+  {
+   "f": "crowd_night",
+   "at": "anyway",
+   "to": "save",
+   "loop": true,
+   "lufs": -32,
+   "duck": 4,
+   "from": 6,
+   "in": 0.1,
+   "out": 0.15
+  },
+  {
+   "f": "kick_ball",
+   "at": "dive1",
+   "off": 0.22,
+   "lufs": -16,
+   "duck": 0
+  },
+  {
+   "f": "net_ripple",
+   "at": "dive1",
+   "off": 0.72,
+   "lufs": -21,
+   "duck": 1
+  },
+  {
+   "f": "keeper-save",
+   "at": "dive2",
+   "off": 0.52,
+   "lufs": -18,
+   "duck": 1
+  },
+  {
+   "f": "kick_ball",
+   "at": "save",
+   "off": 0.16,
+   "lufs": -16,
+   "duck": 0
+  },
+  {
+   "f": "keeper-save",
+   "at": "save",
+   "off": 0.62,
+   "lufs": -17,
+   "duck": 1
+  },
+  {
+   "f": "crowd_roar",
+   "at": "save",
+   "off": 0.68,
+   "to": "end",
+   "lufs": -22,
+   "duck": 6,
+   "in": 0.1,
+   "out": 0.5
+  }
+ ],
  "spell": {},
  "world": "cast",
  "size": [

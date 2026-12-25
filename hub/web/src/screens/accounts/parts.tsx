@@ -6,6 +6,7 @@ import type { Account } from "../../../../shared/types";
 import { ButtonLink, Notice, Pick, PlatformMark, useAccounts } from "../../kit";
 import { useBook, type ResultOf } from "../../lib/hub";
 import { useMe, useSpace } from "../../lib/me";
+import { and } from "../settings/bits";
 import css from "./accounts.module.css";
 import { GroupName } from "./GroupName";
 
@@ -22,11 +23,13 @@ export const webAddress = (s: string) => { const v = s.trim(); return v && !/^[a
 
 /** What this account can be asked to post in a week. By hand means anything. */
 export const kindsFor = (a: Pick<View, "platform" | "how" | "target">): Kind[] => KINDS.filter((k) => a.how === "hand" || a.how === "practice" || PLATFORM[a.platform].auto.includes(k) || a.target?.[k]);
-/** "3 of 5 shorts, 0 of 1 long", and whether the week is already done. */
-export function weekWords(a: Pick<View, "target" | "thisWeek">): { words: string; done: boolean } {
-  const t = a.target ?? {}, w = a.thisWeek, on = KINDS.filter((k) => t[k] || w[k]); if (!on.length) return { words: "Nothing posted", done: false };
+/** Can anything go out there now: by itself, by hand, or pretend? Until then its goals for the week are only noise. */
+export const isOn = (a: Pick<View, "how" | "state">) => a.how === "hand" || a.how === "practice" || a.state === "ok";
+/** "3 of 5 shorts" and "0 of 1 long", and whether the week is already done. */
+export function weekWords(a: Pick<View, "target" | "thisWeek" | "how" | "state">): { words: string[]; done: boolean } {
+  const t = isOn(a) ? a.target ?? {} : {}, w = a.thisWeek, on = KINDS.filter((k) => t[k] || w[k]);
   const say = (k: Kind, n: number) => (k === "long" ? `${n} long` : kindCount(k, n));
-  return { words: on.map((k) => (t[k] ? `${w[k] ?? 0} of ${say(k, t[k]!)}` : say(k, w[k]!))).join(", "), done: KINDS.some((k) => t[k]) && KINDS.every((k) => (w[k] ?? 0) >= (t[k] ?? 0)) };
+  return { words: on.map((k) => (t[k] ? `${w[k] ?? 0} of ${say(k, t[k]!)}` : say(k, w[k]!))), done: KINDS.some((k) => t[k]) && KINDS.every((k) => (w[k] ?? 0) >= (t[k] ?? 0)) };
 }
 
 /* ------------------------------------------------ the way in */
@@ -45,7 +48,6 @@ export type Doors = ReturnType<typeof useDoors>;
 /** A plain link, so the whole page goes to the platform's own sign-in. */
 export const Connect = ({ of: a, doors, children = "Connect", go, small }: { of: Pick<Account, "id" | "platform" | "name">; doors: Doors; children?: ReactNode; go?: boolean; small?: boolean }) => <ButtonLink href={doors.href(a.platform, { account: a.id })} target="_self" go={go} small={small} aria-label={`${String(children)}: ${a.name}, ${PLATFORM[a.platform].name}`}>{children}</ButtonLink>;
 
-const and = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
 /** One line on top when accounts can't be connected because the hub has no key for them yet. */
 export function KeysFirst({ platforms, doors }: { platforms: Platform[]; doors: Doors }) {
   const shut = [...new Set(platforms)].filter((p) => doors.open(p) === false && doors.door(p)); if (!shut.length) return null;

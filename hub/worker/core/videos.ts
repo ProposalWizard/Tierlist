@@ -62,7 +62,7 @@ const firstWords = (body: string) => body.slice(0, 900).replace(/!?\[([^\]\n]*)\
 /** One line of the notebook: a page, a script or a whiteboard. */
 export interface NotebookRow {
   id: string; type: "page" | "script" | "board"; title: string; /** Its first words. */ start: string; /** How many things are on a whiteboard. */ things: number;
-  video: Named | null; by: string; via: T.Via; at: number;
+  video: Named | null; by: string; via: T.Via; /** Whose chat or bot wrote it: "Mikey's Claude". */ label: string | null; at: number;
 }
 
 const fields = {
@@ -163,15 +163,21 @@ export const videoRules = {
   "scripts.find": query(["docs"], z.object({ q: z.string().trim().min(1).max(200) }).strict(), (c, a) => c.db.all<{ videoId: string }>(`SELECT DISTINCT videoId FROM docs WHERE videoId IS NOT NULL AND archivedAt IS NULL AND ${has("body")}`, needle(a.q)).map((r) => r.videoId)),
 
   /** Pages and whiteboards in one list, last changed first. `inside`: also the ones that belong to a video. */
+  /**
+   * The notebook: pages and whiteboards that belong to no video, the last changed first. `inside` adds the ones that do, `archived` shows what was put away instead.
+   * `inside` and `gone` in the answer say how many more there are to look at that way.
+   */
   "notebook.list": query(["docs", "boards", "videos"], z.object({ q: zMaybe(200).optional(), inside: z.boolean().optional(), archived: z.boolean().optional() }).strict(), (c, a) => {
-    const q = a.q ? needle(a.q) : null, not = a.archived ? "NOT " : "";
-    const own = (t: string) => `${t}.archivedAt IS ${not}NULL AND ${a.inside ? `(${t}.videoId IS NULL OR v.archivedAt IS NULL)` : `${t}.videoId IS NULL`}`;
-    type Raw = { id: string; title: string; at: number; by: string; videoId: string | null; code: string | null; vtitle: string | null };
-    const row = (r: Raw, x: Pick<NotebookRow, "type" | "start" | "things" | "via">): NotebookRow => ({ id: r.id, title: r.title, ...x, video: r.videoId ? { id: r.videoId, code: r.code ?? "", title: r.vtitle ?? "" } : null, by: r.by, at: r.at });
-    const docs = c.db.all<Raw & { kind: "page" | "script"; body: string; via: T.Via }>(`SELECT d.id, d.kind, d.title, substr(d.body,1,900) body, d.changedBy "by", d.changedVia via, d.changedAt at, d.videoId, v.code, v.title vtitle FROM docs d LEFT JOIN videos v ON v.id=d.videoId WHERE ${own("d")} AND (d.kind='page' OR length(trim(d.body))>0)${q ? ` AND ${has("d.title", "d.body", "v.title")}` : ""} ORDER BY d.changedAt DESC LIMIT 400`, ...(q ? [q, q, q] : [])).map((r) => row(r, { type: r.kind, start: firstWords(r.body), things: 0, via: r.via }));
-    const words = "SELECT group_concat(x, ' · ') FROM (SELECT coalesce(json_extract(i.data,'$.text'), json_extract(i.data,'$.title')) x FROM boardItems i WHERE i.boardId=b.id AND i.goneAt IS NULL AND i.kind<>'arrow' ORDER BY round(i.y/120), i.x LIMIT 40)";
-    const boards = c.db.all<Raw & { things: number; words: string | null }>(`SELECT * FROM (SELECT b.id, b.title, b.changedAt at, coalesce((SELECT i.by FROM boardItems i WHERE i.boardId=b.id ORDER BY i.changedAt DESC LIMIT 1), b.by) "by", b.videoId, v.code, v.title vtitle, (SELECT count(*) FROM boardItems i WHERE i.boardId=b.id AND i.goneAt IS NULL) things, (${words}) words FROM boards b LEFT JOIN videos v ON v.id=b.videoId WHERE ${own("b")})${q ? ` WHERE ${has("title", "words", "vtitle")}` : ""} ORDER BY at DESC LIMIT 400`, ...(q ? [q, q, q] : [])).map((r) => row(r, { type: "board", start: (r.words ?? "").replace(/\s+/g, " ").trim().slice(0, 180), things: r.things, via: "site" }));
-    return [...docs, ...boards].sort((x, y) => y.at - x.at);
+    const q = a.q ? needle(a.q) : null, not = a.archived ? "NOT " : "", kept = "(t.kind='page' OR length(trim(t.body))>0)";
+    const own = `t.archivedAt IS ${not}NULL AND ${a.inside ? "(t.videoId IS NULL OR v.archivedAt IS NULL)" : "t.videoId IS NULL"}`;
+    type Raw = { id: string; title: string; at: number; by: string; label: string | null; videoId: string | null; code: string | null; vtitle: string | null };
+    const row = (r: Raw, x: Pick<NotebookRow, "type" | "start" | "things" | "via">): NotebookRow => ({ id: r.id, title: r.title, ...x, video: r.videoId ? { id: r.videoId, code: r.code ?? "", title: r.vtitle ?? "" } : null, by: r.by, label: r.label, at: r.at });
+    const docs = c.db.all<Raw & { kind: "page" | "script"; body: string; via: T.Via }>(`SELECT t.id, t.kind, t.title, substr(t.body,1,900) body, t.changedBy "by", t.changedVia via, t.changedLabel label, t.changedAt at, t.videoId, v.code, v.title vtitle FROM docs t LEFT JOIN videos v ON v.id=t.videoId WHERE ${own} AND ${kept}${q ? ` AND ${has("t.title", "t.body", "v.title")}` : ""} ORDER BY t.changedAt DESC LIMIT 400`, ...(q ? [q, q, q] : [])).map((r) => row(r, { type: r.kind, start: firstWords(r.body), things: 0, via: r.via }));
+    // Every thing on these whiteboards is read once: how many there are, their words in reading order, and who changed one last.
+    const things = `SELECT boardId, sum(gone IS NULL) things, max(changedAt) last, "by", group_concat(w, ' · ') words FROM (SELECT i.boardId, i.goneAt gone, i.changedAt, i.by, CASE WHEN i.goneAt IS NULL AND i.kind<>'arrow' THEN substr(coalesce(json_extract(i.data,'$.text'), json_extract(i.data,'$.title')),1,400) END w FROM boardItems i JOIN boards t ON t.id=i.boardId LEFT JOIN videos v ON v.id=t.videoId WHERE ${own} ORDER BY i.boardId, round(i.y/120), i.x) GROUP BY boardId`;
+    const boards = c.db.all<Raw & { things: number; words: string | null }>(`SELECT t.id, t.title, t.changedAt at, coalesce(n."by", t.by) "by", NULL label, t.videoId, v.code, v.title vtitle, coalesce(n.things,0) things, n.words FROM boards t LEFT JOIN videos v ON v.id=t.videoId LEFT JOIN (${things}) n ON n.boardId=t.id WHERE ${own}${q ? ` AND ${has("t.title", "n.words", "v.title")}` : ""} ORDER BY t.changedAt DESC LIMIT 400`, ...(q ? [q, q, q] : [])).map((r) => row(r, { type: "board", start: (r.words ?? "").replace(/\s+/g, " ").trim().slice(0, 180), things: r.things, via: "site" }));
+    const both = (d: string, b: string) => c.count(`SELECT (SELECT count(*) FROM docs t LEFT JOIN videos v ON v.id=t.videoId WHERE ${d}) + (SELECT count(*) FROM boards t LEFT JOIN videos v ON v.id=t.videoId WHERE ${b}) n`), used = "t.archivedAt IS NULL AND t.videoId IS NOT NULL AND v.archivedAt IS NULL", gone = "t.archivedAt IS NOT NULL AND t.videoId IS NULL";
+    return { rows: [...docs, ...boards].sort((x, y) => y.at - x.at), inside: both(`${used} AND ${kept}`, used), gone: both(gone, gone) };
   }),
 
   "video.get": query(["videos", "files", "notes", "posts", "docs", "boards", "swipes", "results", "events"], z.object({ id: zId }).strict(), (c, a) => {

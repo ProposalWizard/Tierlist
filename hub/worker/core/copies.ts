@@ -1,9 +1,9 @@
 /** The nightly copy of a profile: making one, putting one back, and what has to change once it is back. */
 import { gzipSync, gunzipSync } from "node:zlib";
+import type * as T from "../../shared/types";
 import type { Db, Row, Val } from "./db";
-import type { Ctx } from "./kit";
-import { settle, targetsOf } from "./posts";
-import { label } from "./videos";
+import { newId, tables, type Ctx } from "./kit";
+import { clearAway, hold, sendBack, settle, targetsOf } from "./posts";
 
 /** Everything in the profile except logins and the job list. */
 const SKIP = new Set(["secrets", "jobs"]);
@@ -16,18 +16,38 @@ export function unpack(db: Db, gz: Uint8Array) {
 }
 
 const ASK = "This was on its way out when the copy was made. Look on the account first, then mark it as posted or try again.";
+/** What is out, half made or still being taken back on the platforms, read just before a copy goes over it. The copy is older than that, and forgetting it is how a post goes out twice, or without a yes. */
+export interface Was { open: T.Target[]; done: T.Target[]; out: T.Published[]; back: { key: string; data: Record<string, unknown> }[] }
+export function beforeRestore(db: Db): Was {
+  const t = tables(db), done = t.targets.where("state='done' ORDER BY changedAt DESC LIMIT 2000");
+  return { open: t.targets.where("step IS NOT NULL AND state<>'done'"), done, out: t.published.where("targetId IS NOT NULL ORDER BY at DESC LIMIT 2000"), back: db.all<{ key: string; data: string | null }>("SELECT key,data FROM jobs WHERE kind='post.tidy' AND data IS NOT NULL").map((j) => ({ key: j.key, data: JSON.parse(j.data!) as Record<string, unknown> })).filter((j) => j.data.step) };
+}
+/** Puts what we knew about the platforms back on top of the copy. */
+function carryOver(c: Ctx, was: Was) {
+  for (const j of was.back) c.job("post.tidy", j.key, c.now, j.data);
+  for (const t of was.done) {
+    const x = c.t.targets.get(t.id); if (!x || x.state === "done") continue; c.t.targets.patch(x.id, { state: "done", step: null, error: null, externalId: t.externalId, link: t.link, doneAt: t.doneAt, changedAt: c.now });
+    const p = was.out.find((o) => o.targetId === t.id); if (p && !c.t.published.get(p.id)) c.t.published.insert(p); settle(c, x.postId);
+  }
+  for (const t of was.open) {
+    const x = c.t.targets.get(t.id); if (x?.state === "done") continue;
+    // The post was made after the copy: nobody can say yes to it any more. What is live stays, the rest is cleared away.
+    if (!x) { c.job("post.tidy", `${t.id}/${newId("")}`, c.now, { step: t.step, accountId: t.accountId, postId: t.postId, keepLive: true }); continue; }
+    c.t.targets.patch(x.id, { step: t.step }); if (x.state === "cancelled") clearAway(c, { ...x, step: t.step }, t.state !== "cancelled"); else hold(c, { ...x, step: t.step });
+  }
+}
 /** A copy is hours or days old, so anything that was about to go out may be out already: nothing is sent again without a new yes. */
-export function afterRestore(c: Ctx, day: string) {
+export function afterRestore(c: Ctx, day: string, was?: Was) {
   const did = { posts: 0, accounts: 0 };
-  c.db.run("DELETE FROM jobs WHERE kind<>'daily'");
+  c.db.run("DELETE FROM jobs WHERE kind<>'daily'"); if (was) carryOver(c, was);
   for (const p of c.t.posts.where("state IN ('approved','sending')")) {
     const v = c.t.videos.get(p.videoId), left = targetsOf(c, p.id).filter((t) => ["waiting", "preparing", "ready", "sending", "checking"].includes(t.state)); if (!v || !left.length) continue; did.posts++;
-    if (p.state === "approved") {
-      c.db.run("UPDATE posts SET state='draft', approvedBy=NULL, approvedAt=NULL, approvedHow=NULL, approvedPrint=NULL, changedAt=? WHERE id=?", c.now, p.id);
-      for (const t of left) c.db.run("UPDATE targets SET state='waiting', step=NULL, error=NULL, changedAt=? WHERE id=?", c.now, t.id);
-      c.event("post_back", { videoId: v.id, postId: p.id, text: `${label(v)}: the hub was brought back from its copy of ${day}, so it needs a new yes` });
-    } else { for (const t of left) c.t.targets.patch(t.id, { state: "failed", error: ASK, changedAt: c.now }); settle(c, p.id); }
+    // What was half made there is kept: with it the hub can look whether it went out, and take its time off.
+    if (p.state === "approved") { c.t.posts.patch(p.id, { changedAt: c.now }); sendBack(c, p, `the hub was brought back from its copy of ${day}`); }
+    else { for (const t of left) { c.t.targets.patch(t.id, { state: "failed", error: ASK, changedAt: c.now }); hold(c, t); } settle(c, p.id); }
   }
+  // "Try again" on one that failed or was half way out may be a second time: it takes a new yes.
+  c.db.run("UPDATE posts SET approvedPrint=NULL WHERE state IN ('sending','failed','part')");
   // Logins are never in a copy. An account whose login is still here keeps working.
   for (const a of c.t.accounts.where("archivedAt IS NULL AND state='ok' AND how IN ('own','service') AND NOT EXISTS (SELECT 1 FROM secrets s WHERE s.name='account:'||accounts.id)")) {
     c.t.accounts.patch(a.id, { state: "lost", stateNote: "The hub was brought back from a copy. Join this account again." }); did.accounts++;

@@ -43,9 +43,13 @@
 .dot[aria-checked="true"] { box-shadow: 0 0 0 2px var(--raise), 0 0 0 4px var(--act); }
 
 /* uploads under way */
-.tray { position: fixed; right: 20px; bottom: calc(var(--foot) + 20px); z-index: 30; width: min(360px, calc(100vw - 32px)); background: var(--raise); border: 1px solid var(--line); border-radius: var(--r2); box-shadow: 0 10px 36px var(--shade); padding: 12px 14px; display: grid; gap: 12px; }
+.tray { position: fixed; right: 20px; bottom: calc(var(--foot) + 20px); z-index: 30; width: min(360px, calc(100vw - 32px)); background: var(--raise); border: 1px solid var(--line); border-radius: var(--r2); box-shadow: 0 10px 36px var(--shade); padding: 12px 14px; display: grid; gap: 12px; max-height: 46dvh; overflow-y: auto; }
 .up { display: grid; gap: 7px; }
-.up > div:first-child { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; font-size: 14px; }
+.up > div:not([class]) { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; font-size: 14px; }
+.up button { flex: none; }
+.up > div:last-child:not([class]) { align-items: center; margin: -4px 0; }
+.sum { display: flex; align-items: center; justify-content: space-between; min-height: 32px; }
+.sum svg { width: 18px; height: 18px; }
 .up b { font-weight: 600; }
 @media (max-width: 860px) { .tray { right: 16px; bottom: calc(var(--foot) + 10px); } }
 
@@ -58,6 +62,8 @@
 .found a:focus-visible { outline-offset: -3px; }
 
 /* the way in */
+/* No room kept for a scroll bar here: it would show as a white strip beside the green. */
+:global(html):has(.door) { scrollbar-gutter: auto; background: var(--tint); }
 .door { min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; background: var(--tint); }
 .card { width: min(100%, 420px); background: var(--raise); border-radius: 16px; padding: 28px 24px; display: grid; gap: 16px; }
 .card h1 { font-size: 28px; }

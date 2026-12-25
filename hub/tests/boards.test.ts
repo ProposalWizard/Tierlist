@@ -3,9 +3,9 @@ import { around, boardText, holds, inOrder, layOut, mergeWords, near, noteHeight
 import type { BoardItem } from "../shared/types";
 import { boxed, curve, freeSpot, snap, thin } from "../web/src/screens/boards/geo";
 import { Store, wordsOf, type Wire } from "../web/src/screens/boards/store";
-import { linkFound } from "../worker/core/boards";
 import type { Actor } from "../worker/core/kit";
 import { claude, harry, mikey, viewer, world } from "./world";
+import { linkFound } from "../worker/core/boards";
 
 const it_ = (o: Partial<BoardItem>): BoardItem => ({ id: "x", boardId: "b", kind: "note", x: 0, y: 0, w: 200, h: 100, z: 0, data: {}, by: "p", changedAt: 0, goneAt: null, ...o });
 const note = (id: string, x: number, y: number, text = id, o: Partial<BoardItem> = {}) => it_({ id, x, y, data: { text }, ...o });
