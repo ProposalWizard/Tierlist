@@ -1,0 +1,14 @@
+{
+  "//": "How big every toy is, in metres. Read by the physics (lib/toss/toys.ts) and by the modelling (tools/toss/toys.py).",
+  "ball": 0.11,
+  "barrel": { "top": 0.3, "foot": 0.262, "h": 0.35, "th": 0.014, "water": 0.25 },
+  "bucket": { "top": 0.205, "foot": 0.165, "h": 0.33, "th": 0.011, "water": 0.22 },
+  "box": { "top": 0.265, "foot": 0.225, "h": 0.3, "th": 0.012, "water": 0.2 },
+  "bin": { "w": 0.29, "d": 0.31, "bw": 0.225, "bd": 0.235, "h": 0.985, "lid": 0.64, "open": 103 },
+  "gnome": { "h": 0.6, "com": 0.235, "r": 0.13, "pts": [0, 0, 0.115, 0, 0.125, 0.12, 0.13, 0.24, 0.115, 0.33, 0.085, 0.44, 0.05, 0.53, 0.005, 0.595] },
+  "goal": { "r": 0.022, "deep": 0.62 },
+  "tyre": { "out": 0.36, "hole": 0.225, "half": 0.092 },
+  "trampoline": { "r": 1.2, "h": 0.62, "pad": 0.19 },
+  "mower": { "r": 0.3, "h": 0.235 },
+  "wash": { "sheet": { "w": 1.45, "h": 1.3, "m": 2.6 }, "towel": { "w": 0.62, "h": 1.0, "m": 1.3 }, "shirt": { "w": 0.86, "h": 0.72, "m": 0.5 }, "pants": { "w": 0.44, "h": 0.3, "m": 0.16 } }
+}

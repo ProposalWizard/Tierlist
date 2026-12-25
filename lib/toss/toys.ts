@@ -10,6 +10,7 @@ import { ToyBody } from "./toybody";
 import type { Level, P3, Toy } from "./types";
 import { axisMat, clamp, copy, cross, DEG, dot, IDENT, type Mat3, matMul, rot, sub, tidy, type V3, v3, yawMat } from "./vec";
 import { windowToy } from "./sets/garden";
+import Z_ from "./sizes.json";
 
 const P = (a: P3): V3 => v3(a[0], a[1], a[2]);
 const X = v3(1, 0, 0), Y = v3(0, 1, 0), Z = v3(0, 0, 1);
@@ -17,12 +18,8 @@ const X = v3(1, 0, 0), Y = v3(0, 1, 0), Z = v3(0, 0, 1);
 /** Can the ball still climb out? (below the rim by d, in a frame that may move) */
 function stays(b: Ball, f: Frame, below: number) { const x = b.v.x - f.v.x, y = b.v.y - f.v.y, z = b.v.z - f.v.z; return (x * x + y * y + z * z) / 2 < G * (below + BALL_R * 0.5); }
 
-/** Sizes of the round pots, shared with the picture. Both hold water: a ball that drops in stays in, with a splash. */
-export const POT = {
-  barrel: { top: 0.3, foot: 0.262, h: 0.35, th: 0.014, water: 0.25 },
-  bucket: { top: 0.205, foot: 0.165, h: 0.33, th: 0.011, water: 0.22 },
-  box: { top: 0.265, foot: 0.225, h: 0.3, th: 0.012, water: 0.2 },
-};
+/** Barrel and bucket hold water, the mower's box holds cuttings: a ball that drops in stays in. */
+export const POT = { barrel: Z_.barrel, bucket: Z_.bucket, box: Z_.box };
 class Pot extends ToyBody {
   f: Frame; s: { top: number; foot: number; h: number; th: number; water: number }; private wet = false;
   /** `soft` = grass cuttings instead of water. */
@@ -46,7 +43,7 @@ class Pot extends ToyBody {
 }
 
 /** A 240-litre wheelie bin, 107 cm to the top of its lid. */
-export const BIN = { w: 0.29, d: 0.31, bw: 0.225, bd: 0.235, h: 0.985, lid: 0.64, open: 103 };
+export const BIN = Z_.bin;
 class Bin extends ToyBody {
   f: Frame; lid: Frame; angle: number; speed = 0; private o: V3; private ax: V3; private free: boolean; private closed = false;
   private static I = (4.4 * BIN.lid ** 2) / 3;
@@ -94,7 +91,7 @@ class Bin extends ToyBody {
 }
 
 /** Anything that can be knocked over: a stiff body with a turned skin and a few feet that find the ground. */
-export const GNOME = { h: 0.6, com: 0.235, r: 0.13, pts: [0, 0, 0.115, 0.0, 0.125, 0.12, 0.13, 0.24, 0.115, 0.33, 0.085, 0.44, 0.05, 0.53, 0.005, 0.595] };
+export const GNOME = Z_.gnome;
 class Gnome extends ToyBody {
   f: Frame; private M = 10; private I: V3; private feet: V3[]; private still = true; private down = false; private calm = 0; private floor: number;
   constructor(id: string, at: V3, yaw: number) {
@@ -133,7 +130,7 @@ class Gnome extends ToyBody {
 }
 
 /** Kids' pop-up goal: white tube, orange net, the back slopes down to the grass. */
-export const GOAL = { r: 0.022, deep: 0.62 };
+export const GOAL = Z_.goal;
 class Goal extends ToyBody {
   f: Frame; net: Cloth; private hitAt = -9;
   constructor(id: string, at: V3, yaw: number, readonly w: number, readonly h: number) {
@@ -158,7 +155,7 @@ class Goal extends ToyBody {
 }
 
 /** What hangs on the line: width, drop, how heavy it is wet. */
-export const WASH = { sheet: { w: 1.45, h: 1.3, m: 2.6 }, towel: { w: 0.62, h: 1.0, m: 1.3 }, shirt: { w: 0.86, h: 0.72, m: 0.5 }, pants: { w: 0.44, h: 0.3, m: 0.16 } };
+export const WASH = Z_.wash;
 export type Wash = keyof typeof WASH;
 /** Shape of each piece in its own rectangle, 0..1 across and down. */
 export function washShape(what: Wash, u: number, v: number): boolean {
@@ -207,7 +204,7 @@ class Washing extends ToyBody {
 }
 
 /** A big old tyre: 72 cm across, a hole the ball fits twice. The frame's y runs through the hole. */
-export const TYRE = { out: 0.36, hole: 0.225, half: 0.092 };
+export const TYRE = Z_.tyre;
 class Tyre extends ToyBody {
   f: Frame; readonly top: V3; readonly L: number; q = [0, 0, 0]; dq = [0, 0, 0]; private base: Mat3; private ax: V3[] = [X, X, X]; private w0: number; private I: number[];
   private static flip = axisMat(X, Math.PI / 2);
@@ -242,7 +239,7 @@ class Tyre extends ToyBody {
 }
 
 /** Garden trampoline: a round mat on springs. The ball sinks in and is thrown back. */
-export const TRAMP = { h: 0.62, pad: 0.19, k: 430, c: 0.9 };
+export const TRAMP = { ...Z_.trampoline, k: 430, c: 0.9 };
 class Trampoline extends ToyBody {
   at: V3; r: number; f: Frame;
   /** How far the ball has pushed the mat down, and where (for the picture). */
@@ -265,7 +262,7 @@ class Trampoline extends ToyBody {
 }
 
 /** A robot mower minding its own business, with an open box of cuttings on its back. */
-export const MOWER = { r: 0.3, h: 0.235 };
+export const MOWER = Z_.mower;
 class Mower extends ToyBody {
   f: Frame; pot: Pot; dir: V3; private from: V3; private to: V3; private secs: number; private start: number; way = 1;
   constructor(id: string, from: V3, to: V3, secs: number, start: number) {
