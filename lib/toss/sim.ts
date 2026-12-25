@@ -1,0 +1,206 @@
+/**
+ * MIND THE WINDOW: THE BALL.
+ *
+ * Own physics, no three.js, no DOM: a fixed step, so the same kick always gives the same
+ * flight. Ball size, gravity, grass and the step itself come from the one shared file every
+ * fully 3D game uses (lib/star/play3d/constants.ts: RUL-3D-001, RUL-3D-008).
+ *
+ * The world is a list of colliders (shapes.ts) and toys (toys.ts) that move on a clock which
+ * starts again at every retry. Everything that happens is told as an event; the stars
+ * (stars.ts), the sounds and the camera only ever read events and positions.
+ */
+import { AIR_DRAG, BALL_R, CURL_K, G, MIN_BOUNCE_VZ, STEP } from "../star/play3d/constants";
+import { SURF } from "./surfaces";
+import { type Collider, hit, pointVel, touch } from "./shapes";
+import { buildToys, type ToyBody } from "./toys";
+import { gardenGround, gardenParts } from "./sets/garden";
+import type { Ev, Kick, Level } from "./types";
+import { type V3, clamp, copy, cross, DEG, dot, lerp, v3 } from "./vec";
+
+export { BALL_R, STEP };
+/** Sub-steps in one step: at 20 m/s the ball moves 4 cm between checks, a third of its radius. */
+const SUB = 4;
+const H = STEP / SUB;
+/** Spin that the shared CURL_K was tuned for, in radians a second. */
+const SPIN_UNIT = 60;
+const MAGNUS = CURL_K / SPIN_UNIT;
+/** A hollow ball: how much of the slide a full grip takes out. */
+const HOLLOW = 0.4;
+/** The most sideways spin and the most over/under spin the little ball can give. */
+export const SIDE_SPIN = 88, OVER_SPIN = 58;
+/** A flight never lasts longer than this. */
+export const MAX_T = 11;
+
+export interface Ball { p: V3; v: V3; w: V3 }
+
+/** The way the camera faces, flat on the ground. */
+export function forward(l: Level): { f: V3; r: V3 } {
+  const x = l.cam.look[0] - l.cam.at[0], z = l.cam.look[2] - l.cam.at[2], a = Math.atan2(x, -z);
+  const f = v3(Math.sin(a), 0, -Math.cos(a));
+  return { f, r: v3(Math.cos(a), 0, Math.sin(a)) };
+}
+
+/** The kick's own numbers: how fast, which way, how much spin. */
+export function strike(l: Level, k: Kick): { v: V3; w: V3 } {
+  const p = clamp(k.power, 0, 1), sy = clamp(k.sy, -1, 1), sx = clamp(k.sx, -1, 1);
+  const reach = lerp(l.reach[0], l.reach[1], p), base = lerp(l.loft[0], l.loft[1], p) * DEG;
+  const speed = Math.sqrt((reach * G) / Math.sin(2 * base));
+  // under the ball: up and back-spin; over it: low and dipping
+  const loft = base - sy * 13 * DEG;
+  const { f, r } = forward(l), c = Math.cos(k.yaw), s = Math.sin(k.yaw);
+  const d = v3(f.x * c + r.x * s, 0, f.z * c + r.z * s), side = v3(-d.z, 0, d.x); // side = to the right of the way it goes
+  const flat = speed * Math.cos(loft);
+  return {
+    v: v3(d.x * flat, speed * Math.sin(loft), d.z * flat),
+    // right side of the ball bends it left (w up); over the top rolls it forward (about its own right-hand side, negative)
+    w: v3(-side.x * sy * OVER_SPIN, sx * SIDE_SPIN, -side.z * sy * OVER_SPIN),
+  };
+}
+
+/** One slice of free flight. Shared by the game and the aim dots, so the dots never lie. */
+export function fly(b: Ball, dt: number) {
+  const { v, w, p } = b;
+  const ax = MAGNUS * (w.y * v.z - w.z * v.y), ay = MAGNUS * (w.z * v.x - w.x * v.z), az = MAGNUS * (w.x * v.y - w.y * v.x);
+  v.x += (ax - AIR_DRAG * v.x) * dt; v.y += (ay - G) * dt; v.z += (az - AIR_DRAG * v.z) * dt;
+  p.x += v.x * dt; p.y += v.y * dt; p.z += v.z * dt;
+}
+
+export type Phase = "ready" | "fly" | "in" | "over";
+
+export class Sim {
+  readonly level: Level;
+  t = 0;
+  /** Seconds since the kick (0 before it). */
+  air = 0;
+  phase: Phase = "ready";
+  ball: Ball;
+  events: Ev[] = [];
+  toys: ToyBody[];
+  parts: Collider[];
+  /** The still set, found by a coarse grid. */
+  private still: Collider[];
+  private grid = new Map<number, Collider[]>();
+  private target: ToyBody | null;
+  private last = new Map<string, number>();
+  private rest = 0;
+  private inAt = -1;
+  /** On the ground and rolling. */
+  rolling = false;
+  prev: V3;
+
+  /** `quick`: nobody is watching, so cloth the ball is not near may wait (same result). */
+  constructor(level: Level, readonly quick = false) {
+    this.level = level;
+    const b = level.ball;
+    this.ball = { p: v3(b[0], b[1] + BALL_R, b[2]), v: v3(), w: v3() };
+    this.prev = { ...this.ball.p };
+    this.still = gardenParts();
+    this.toys = buildToys(level);
+    this.parts = this.toys.flatMap((t) => t.parts);
+    this.target = this.toys.find((t) => t.id === level.target) ?? null;
+    if (!this.target) throw new Error(`level ${level.id}: no target called ${level.target}`);
+    for (const c of this.still) {
+      const m = c.f.m, cx = c.f.p.x + m[0] * c.bc.x + m[1] * c.bc.y + m[2] * c.bc.z, cz = c.f.p.z + m[6] * c.bc.x + m[7] * c.bc.y + m[8] * c.bc.z;
+      let hx = c.br, hz = c.br;
+      if (c.s.k === "box") { const h = c.s.h; hx = Math.abs(m[0]) * h.x + Math.abs(m[1]) * h.y + Math.abs(m[2]) * h.z; hz = Math.abs(m[6]) * h.x + Math.abs(m[7]) * h.y + Math.abs(m[8]) * h.z; }
+      const x0 = Math.floor(cx - hx - BALL_R), x1 = Math.floor(cx + hx + BALL_R), z0 = Math.floor(cz - hz - BALL_R), z1 = Math.floor(cz + hz + BALL_R);
+      for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) { const k = x * 512 + z; const l = this.grid.get(k); if (l) l.push(c); else this.grid.set(k, [c]); }
+    }
+  }
+
+  tell(e: Ev) { this.events.push(e); }
+  toy(id: string) { return this.toys.find((t) => t.id === id); }
+
+  kick(k: Kick) {
+    if (this.phase !== "ready") return;
+    const s = strike(this.level, k);
+    this.ball.v = s.v; this.ball.w = s.w; this.phase = "fly"; this.air = 0;
+  }
+
+  /** One fixed step (1/120 s). */
+  step() {
+    for (let i = 0; i < SUB; i++) this.sub();
+    this.t += STEP;
+    if (this.phase === "ready") return;
+    this.air += STEP;
+    const b = this.ball, sp = Math.hypot(b.v.x, b.v.y, b.v.z);
+    if (this.phase === "fly") {
+      const T = this.target!;
+      if (T.holds(b)) { this.phase = "in"; this.inAt = this.air; this.tell({ e: "in", t: this.air, toy: T.id }); }
+      const f = gardenGround;
+      if (b.p.x < f.x0 || b.p.x > f.x1 || b.p.z < f.z0 || b.p.z > f.z1 || b.p.y < -1) { this.phase = "over"; this.tell({ e: "gone", t: this.air }); return; }
+      this.rest = sp < 0.12 ? this.rest + STEP : 0;
+      if (this.rest > 0.3 || this.air > MAX_T) this.phase = "over";
+    } else if (this.phase === "in" && this.air - this.inAt > 2.4) this.phase = "over";
+  }
+
+  private sub() {
+    for (const t of this.toys) t.step(H, this);
+    if (this.phase === "ready") return;
+    const b = this.ball;
+    copy(this.prev, b.p);
+    fly(b, H);
+    for (const t of this.toys) t.ball?.(H, this);
+    // the ground
+    if (b.p.y < BALL_R && b.p.y > -0.5) { const s = gardenGround.at(b.p.x, b.p.z); this.meet(BALL_R - b.p.y, 0, 1, 0, b.p.x, 0, b.p.z, s === "slab" ? "patio" : s === "soil" ? "bed" : "grass", "ground", s, null); }
+    const near = this.grid.get(Math.floor(b.p.x) * 512 + Math.floor(b.p.z));
+    if (near) for (const c of near) if (touch(c, b.p, BALL_R)) this.meet(hit.d, hit.nx, hit.ny, hit.nz, hit.cx, hit.cy, hit.cz, c.toy, c.part, c.surf, c);
+    for (const t of this.toys) { if (t.asleep) continue; for (const c of t.parts) if (touch(c, b.p, BALL_R)) this.meet(hit.d, hit.nx, hit.ny, hit.nz, hit.cx, hit.cy, hit.cz, c.toy, t.partOf ? t.partOf(c.part, b.p) : c.part, c.surf, c); }
+    for (const t of this.toys) t.cross?.(this.prev, b.p, this);
+  }
+
+  /** The ball meets a surface: push it out, bounce it, turn slide into spin, tell the world. */
+  private meet(depth: number, nx: number, ny: number, nz: number, cx: number, cy: number, cz: number, toy: string, part: string, surf: Collider["surf"], c: Collider | null) {
+    const b = this.ball, { v, w, p } = b, S = SURF[surf];
+    p.x += nx * depth; p.y += ny * depth; p.z += nz * depth;
+    let sx = 0, sy = 0, sz = 0;
+    const moving = c && (c.f.giver || c.f.v.x || c.f.v.y || c.f.v.z || c.f.w.x || c.f.w.y || c.f.w.z);
+    if (moving) { const q = pointVel(c!.f, v3(cx, cy, cz)); sx = q.x; sy = q.y; sz = q.z; }
+    const rx = v.x - sx, ry = v.y - sy, rz = v.z - sz, vn = rx * nx + ry * ny + rz * nz;
+    const key = `${toy}/${part}`, was = this.last.get(key) ?? -9, time = this.air; this.last.set(key, time);
+    if (vn < 0) {
+      const into = -vn, e = into < MIN_BOUNCE_VZ ? 0 : S.e;
+      const giver = c?.f.giver ?? null, n = v3(nx, ny, nz), at = v3(cx, cy, cz);
+      // mass of the ball taken as 1 (everything that gives is weighed in balls)
+      const im = giver ? giver.eff(at, n) : 0, j = ((1 + e) * into) / (1 + im);
+      if (giver) giver.push(at, n, -j);
+      v.x += nx * j; v.y += ny * j; v.z += nz * j;
+      // slide at the contact: the ball's own way along the surface plus its spin there
+      const tx = rx - vn * nx, ty = ry - vn * ny, tz = rz - vn * nz;
+      const ux = tx - BALL_R * (w.y * nz - w.z * ny), uy = ty - BALL_R * (w.z * nx - w.x * nz), uz = tz - BALL_R * (w.x * ny - w.y * nx);
+      const u = Math.hypot(ux, uy, uz);
+      if (u > 1e-5) {
+        const want = S.grip * HOLLOW * u, most = S.mu * j, g = Math.min(want, most) / u;
+        const jx = -ux * g, jy = -uy * g, jz = -uz * g;
+        v.x += jx; v.y += jy; v.z += jz;
+        const k = 1 / ((2 / 3) * BALL_R);
+        w.x += -(ny * jz - nz * jy) * k; w.y += -(nz * jx - nx * jz) * k; w.z += -(nx * jy - ny * jx) * k;
+      }
+      const fresh = time - was > 0.07, bounce = into > 0.75;
+      if (fresh && (bounce || into > 0.12)) this.tell({ e: "hit", t: time, toy, part, surf, speed: into, at, n, bounce });
+      this.rolling = ny > 0.7 && into < MIN_BOUNCE_VZ;
+    }
+    // rolling: the surface slows it, and the spin settles into a roll
+    if (ny > 0.55 && Math.abs(vn) < MIN_BOUNCE_VZ) {
+      const tx = v.x - sx - nx * dot(v, v3(nx, ny, nz)), ty = 0, tz = v.z - sz - nz * dot(v, v3(nx, ny, nz)), sp = Math.hypot(tx, tz);
+      if (sp > 1e-5) { const cut = Math.min(sp, S.roll * H) / sp; v.x -= tx * cut; v.z -= tz * cut; }
+      const roll = cross(v3(nx, ny, nz), v3(tx, ty, tz)), a = Math.min(1, 14 * H);
+      w.x += (roll.x / BALL_R - w.x) * a; w.y += (0 - w.y) * a * 0.4; w.z += (roll.z / BALL_R - w.z) * a;
+    }
+  }
+
+  /** Everything the picture needs, copied out (for the ghost, the replay and the tests). */
+  mark(): number[] { const b = this.ball; return [b.p.x, b.p.y, b.p.z, b.v.x, b.v.y, b.v.z]; }
+}
+
+/** The first part of the flight, for the aim dots: straight from the boot, never a bounce. */
+export function aimPath(l: Level, k: Kick, share: number, every = 0.045): V3[] {
+  const s = strike(l, k), b: Ball = { p: v3(l.ball[0], l.ball[1] + BALL_R, l.ball[2]), v: s.v, w: s.w }, out: V3[] = [];
+  // how long until it is back at the height it started from
+  const probe: Ball = { p: { ...b.p }, v: { ...b.v }, w: { ...b.w } };
+  let T = 0;
+  while (T < 4 && (probe.v.y > 0 || probe.p.y > b.p.y)) { fly(probe, STEP); T += STEP; }
+  const end = T * share;
+  for (let t = 0, next = every; t < end; t += STEP) { fly(b, STEP); if (t + STEP >= next) { out.push({ ...b.p }); next += every; } }
+  return out;
+}
