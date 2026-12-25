@@ -26,6 +26,7 @@
  *   --picture <file>       a picture of it
  *   --ship "<commit …>"    check these commits and put them on the live site
  *                          (scripts/live-ship.mjs, by itself in the background)
+ *   --full                 with --ship: every test first (about 50 minutes)
  *
  * Other ways to run it:
  *   --last [seconds]       print the last 30 s (or more) once and stop: for
@@ -54,15 +55,13 @@ const LOCAL_PORT = 3100;
 /** After a change is asked for, wait for "and make it green too" before waking the chat. */
 const SETTLE_MS = 2500, SETTLE_MAX_MS = 9000;
 /**
- * How much "push it live" checks first. false = everything (every test: about
- * 40 minutes, PRO-TEAM-001). true = the guards, the type check and only the
- * tests that use a changed file (about 2 minutes); Vercel's build is the last
- * check either way, and a build that fails never replaces the live site. When
- * the share is over, every test runs once on all that went live that way.
- * Harry decides (asked 25 Dec 2026).
+ * How much "push it live" checks first. Harry, 25 Dec 2026: quick checks, yes
+ * (RUL-TEAM-037). The guards, the type check and the tests that use a changed
+ * file (about 2 minutes); Vercel's build is the last check, and a build that
+ * fails never replaces the live site. When the share is over, every test runs
+ * once on all that went live that way.
  */
-const QUICK_PUSH = false;
-const quickPush = QUICK_PUSH || process.argv.includes("--quick");
+const quickPush = !process.argv.includes("--full");
 /** There is one when something went live with only the quick checks (scripts/live-ship.mjs). */
 const UNCHECKED = path.join(os.tmpdir(), "kib-ship", "unchecked");
 /** Pictures on the one sheet at the end. */
@@ -206,7 +205,7 @@ async function printJobs(jobs: JobView[], lines: LiveLine[], s: LiveState) {
   print(`3. Commit it.${ship ? "" : " Don't put it on the live site."}${undo ? " To undo one: git revert --no-edit <its commit>. If it is live already, ask before you ship the undo, unless the words above say so." : ""}`);
   print(`4. Say so and wait for the next thing, in ONE command in the background (timeout 2 hours), then end your turn:`);
   print(`   ${again} --done ${n} --picture <file> --say "<what changed, one short spoken sentence, no coder words>"${ship ? ` --ship "<commit>"` : ""}`);
-  if (ship) print(`   --ship checks the commit (or commits, oldest first), puts only that on the live site and tells ${name(s)} when it is there: ${quickPush ? "about 10 minutes" : "about 50 minutes, because every test runs first"}. Say how long, and name any shared file, in --say. You are woken only if it fails.`);
+  if (ship) print(`   --ship checks the commit (or commits, oldest first), puts only that on the live site and tells ${name(s)} when it is there: ${quickPush ? "about 10 minutes (with --full every test runs first: about 50)" : "about 50 minutes, because every test runs first"}. Say how long, and name any shared file, in --say. You are woken only if it fails.`);
   if (!one) print(`   One at a time: for each change but the last, the same command with --once.`);
 }
 
