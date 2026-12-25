@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { afterStop, nextJobAt, tick } from "./index";
 import { Engine } from "./engine";
-import { Lost, Plain, Stopped, type Adapter, type Going, type Next, type Step } from "./platform";
+import { Lost, Plain, Stopped, forLog, type Adapter, type Going, type Next, type Step } from "./platform";
 import { PHONE } from "../core/areas";
 import { targetsOf } from "../core/posts";
 import { afterRestore, beforeRestore, pack, unpack } from "../core/copies";
@@ -228,6 +228,10 @@ describe("when it doesn't work", () => {
     });
     it("the platform's own timer ran out while it doesn't answer", async () => { const s = stage(); await s.to(AT - MIN); s.place.down = true; await s.to(AT + 59 * MIN); expect(unsure(s)).toEqual([]); await s.to(AT + 3 * HOUR); expect(unsure(s).map((x) => x.text)).toEqual([SAID]); s.place.down = false; await s.to(AT + 4 * HOUR); expect(s.t()).toMatchObject({ state: "done", doneAt: AT }); });
     it("the platform has looked, and is sure it isn't out: nobody is told anything else", async () => { const s = stage(), a = now.adapter as Adapter, was = a.advance; await s.to(AT - MIN); a.advance = async (g) => ({ wait: g.now + 10 * MIN, state: "ready", note: "Somebody gave it another time there." }); await s.to(AT + 30 * HOUR); expect(unsure(s)).toEqual([]); expect(s.t()).toMatchObject({ state: "ready", error: "Somebody gave it another time there." }); a.advance = was; await s.to(AT + 31 * HOUR); expect(s.t().state).toBe("done"); });
+  });
+  it("puts no address and no piece of a broken answer in the log", async () => {
+    let broken: unknown; try { JSON.parse("EAAB-a-login"); } catch (x) { broken = x; } expect(String(broken)).toContain("EAAB"); expect(forLog(broken)).toBe("SyntaxError"); expect(forLog("EAAB-a-login")).toBe("trouble");
+    const s = stage(); s.place.ask = () => Promise.reject(new TypeError("Can't load https://upload.test/x?upload_id=SECRET: no answer")); await s.to(AT - 2 * HOUR); const lines = vi.mocked(console.warn).mock.calls.map((x) => x.join(" ")); expect(lines).toContain("posting youtube TypeError: Can't load (address) no answer"); expect(lines.join()).not.toContain("SECRET");
   });
   it("signed out before its time: waits, and goes on as soon as it is joined again", async () => {
     const s = stage(); s.place.dead = true; await s.to(AT - 2 * HOUR); expect(s.t()).toMatchObject({ error: "Signed out." }); expect(s.w.events.filter((x) => x === "account_lost").length).toBeLessThanOrEqual(1); s.place.dead = false;

@@ -14,7 +14,7 @@ import { addDays, dayOf, momentOf } from "../../../shared/time";
 import { idFromLink } from "../../../shared/link";
 import type * as T from "../../../shared/types";
 import { sentText } from "../../../shared/words";
-import { Lost, Plain, type Step, type Syncing } from "../platform";
+import { Lost, Plain, forLog, type Step, type Syncing } from "../platform";
 import { facebookLink, timeOf, videoLink } from "./facebook";
 import { isId, Meta, NotAllowed, Trouble, type Json, type Login } from "./graph";
 import { ownUploads, turnedUp, underWay } from "./once";
@@ -63,7 +63,7 @@ abstract class Reading {
     if (!p) return this.newest(); if (p.do === "pages") return this.pages(p); if (p.do === "left") return this.left(p);
     // The posts are in by now. When only this fails, it is a note on the account and not the end of it.
     try { if (p.do === "days") { await this.days(this.memo.days ?? null); this.keep({ days: this.e.now, note: null }); return { place: { do: "curves" } satisfies Place }; } return await this.curves(); }
-    catch (x) { if (x instanceof Lost && !(x instanceof NotAllowed)) throw x; this.refused(x, "the statistics"); if (!(x instanceof Plain || x instanceof Lost)) console.warn("statistics", x instanceof Error ? `${x.name}: ${x.message}` : String(x)); this.save({ done: true, note: this.memo.note ?? null }); }
+    catch (x) { if (x instanceof Lost && !(x instanceof NotAllowed)) throw x; this.refused(x, "the statistics"); if (!(x instanceof Plain || x instanceof Lost)) console.warn("statistics", forLog(x)); this.save({ done: true, note: this.memo.note ?? null }); }
   }
   /** Only what a person can do something about is worth a note. */
   protected refused(x: unknown, what: string) { if (!(x instanceof NotAllowed)) return; const note = `Facebook doesn't let the hub read ${what} of ${this.a.name}. Connect it again, leave everything switched on there, and make sure you may see the Page's insights.`; if (this.memo.note !== note) this.keep({ note }); }
