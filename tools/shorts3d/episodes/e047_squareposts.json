@@ -1,0 +1,55 @@
+{
+ "code": "047",
+ "slug": "squareposts",
+ "title": "The Square Goalposts",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "THE POSTS",
+  "WERE SQUARE"
+ ],
+ "caption": "they are still not over it #football #europeancup #footballstories",
+ "lines": [
+  [
+   "l1",
+   "They lost the biggest match of their lives, because the goalposts were square."
+  ],
+  [
+   "l2",
+   "They hit the bar. Twice."
+  ],
+  [
+   "l3",
+   "On a round one, the ball might have dropped in."
+  ],
+  [
+   "l4",
+   "On a square one, it came straight back out."
+  ],
+  [
+   "l5",
+   "They lost one nil."
+  ],
+  [
+   "l6",
+   "And their fans never got over it."
+  ],
+  [
+   "l7",
+   "So years later, the club went back, and bought the goalposts."
+  ],
+  [
+   "l8",
+   "They're in a museum now."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

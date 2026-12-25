@@ -44,10 +44,11 @@ def hold(x, words, idx, extra):
     if f: a[-f:] *= np.linspace(1, 0, f); b[:f] *= np.linspace(0, 1, f)
     n = len(words) if idx is None else idx; return np.concatenate([a, np.zeros(int(extra * SR), np.float32), b]), words[:n] + [(w, s + extra, t + extra) for w, s, t in words[n:]], q
 
-def build(folder, out_dir=REC, after=None, beats=None):
-    """beats: {line key: [[word index or None, seconds], ...]}: pauses made longer so that no shot is under 1.2 s (fit55.py works them out)."""
+def build(folder, out_dir=REC, after=None, beats=None, keys=None):
+    """beats: {line key: [[word index or None, seconds], ...]}: pauses made longer so that no shot is under 1.2 s (fit55.py works them out).
+    keys: only these lines, in this order (the short's two versions share one voice folder)."""
     after = AFTER if after is None else after
-    lines = json.load(open(os.path.join(folder, "lines.json"))); rows = []; t = LEAD; voice = []
+    lines = json.load(open(os.path.join(folder, "lines.json"))); lines = lines if keys is None else [next(l for l in lines if l[0] == k) for k in keys]; rows = []; t = LEAD; voice = []
     for n, (key, chapter, text) in enumerate(lines):
         f = next((os.path.join(folder, d, key + e) for d in ("lines", "") for e in (".wav", ".mp3", ".m4a")
                   if os.path.exists(os.path.join(folder, d, key + e))), None)

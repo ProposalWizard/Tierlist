@@ -1,0 +1,55 @@
+{
+ "code": "035",
+ "slug": "ballboy",
+ "title": "The Ball Boy Who Won It",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "HE WAS",
+  "FOURTEEN"
+ ],
+ "caption": "give that kid a statue #football #liverpool #championsleague",
+ "lines": [
+  [
+   "l1",
+   "This ball boy won a Champions League semi-final."
+  ],
+  [
+   "l2",
+   "They'd lost the first game three nil."
+  ],
+  [
+   "l3",
+   "But somebody had noticed something. When the ball goes out, the other team switches off."
+  ],
+  [
+   "l4",
+   "So they told the ball boys to be quick."
+  ],
+  [
+   "l5",
+   "Now it's three nil the other way. One more, and they're through."
+  ],
+  [
+   "l6",
+   "The ball goes out for a corner. And he's already rolled it back."
+  ],
+  [
+   "l7",
+   "Nobody's looking. Except one striker."
+  ],
+  [
+   "l8",
+   "Four nil."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

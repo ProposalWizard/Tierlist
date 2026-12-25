@@ -1,0 +1,192 @@
+/*
+ * STORY MODE (StoryMode.tsx; Harry, 25 Dec 2026: "a movie-level amazing plot"). A film, not a menu: one picture, few
+ * words. Amber is Kingsmoor City, navy is The Feathers: the two halves of the title. No blur behind anything
+ * (FACT-UI-030), one button that matters on every screen, nothing under the notch or the home bar.
+ */
+.sty { position: fixed; inset: 0; z-index: 85; overflow: hidden; isolation: isolate; background: #05070a; color: #f4ecdc; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; touch-action: manipulation;
+  --amber: #f5a818; --navy: #23365c; --paper: #f4ecdc; --dim: rgba(244, 236, 220, .68); --line: rgba(244, 236, 220, .16);
+  --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); }
+.sty *, .sty *::before, .sty *::after { box-sizing: border-box; }
+/* (:where: no weight, so the talk screen's own buttons keep their own look) */
+:where(.sty button) { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:where(.sty button:focus-visible) { outline: 2px solid var(--paper); outline-offset: 2px; }
+:where(.sty h1, .sty h2, .sty h3, .sty p) { margin: 0; }
+.sty-display { font-family: var(--font-pitch), Oswald, Impact, "Arial Narrow", sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: .01em; line-height: .96; }
+.sty-fill { position: absolute; inset: 0; }
+
+/* the picture behind a page: dark until it has decoded */
+.sty-pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity .5s ease-out; }
+.sty-pic[data-ready] { opacity: 1; }
+
+/* ── buttons ── */
+.sty-go { position: relative; display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 18px; border-radius: 10px; background: linear-gradient(180deg, #ffc64a, #f5a818 55%, #dd8d08); color: #1c1204;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -3px 0 rgba(110, 60, 0, .35), 0 10px 26px -8px rgba(0, 0, 0, .8); text-align: center; }
+.sty-go:active { transform: translateY(1px); }
+.sty-go b { display: block; font-size: 25px; }
+.sty-go small { display: block; margin-top: 3px; font-size: 13px; font-weight: 700; opacity: .82; }
+.sty-second { width: 100%; min-height: 48px; padding: 6px 14px; border-radius: 10px; background: rgba(12, 17, 26, .82); box-shadow: inset 0 0 0 1px rgba(244, 236, 220, .3); font-size: 15px; font-weight: 750; }
+.sty-links { display: flex; justify-content: center; gap: 10px; }
+.sty-links button { min-height: 44px; padding: 0 14px; font-size: 14.5px; font-weight: 700; color: rgba(244, 236, 220, .86); text-shadow: 0 1px 4px rgba(0, 0, 0, .9); }
+.sty-links i { align-self: center; width: 4px; height: 4px; border-radius: 50%; background: rgba(244, 236, 220, .5); }
+.sty-back { position: absolute; z-index: 5; left: calc(12px + var(--sl)); top: calc(12px + var(--st)); width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: rgba(6, 9, 14, .5); }
+.sty-back svg, .sty-pause svg { width: 20px; height: 20px; }
+
+/* ── the cover ── */
+.sty-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5, 7, 10, .5), rgba(5, 7, 10, 0) 22%, rgba(5, 7, 10, 0) 42%, rgba(5, 7, 10, .62) 66%, rgba(5, 7, 10, .95) 88%, #05070a); }
+.sty-cover-in { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 0 calc(22px + var(--sr)) calc(14px + var(--sb)) calc(22px + var(--sl)); max-width: 520px; margin: 0 auto; }
+.sty-title { font-size: clamp(84px, 30vw, 132px); line-height: .9; text-shadow: 0 6px 30px rgba(0, 0, 0, .55); }
+.sty-title span { display: block; }
+/* the two halves are the same width */
+.sty-title .a { color: var(--amber); font-size: 1.05em; }
+.sty-title .b { color: var(--paper); }
+.sty-tag { margin: 16px 0 20px; font-size: 17.5px; line-height: 1.36; font-weight: 600; text-wrap: balance; text-shadow: 0 1px 8px rgba(0, 0, 0, .85); }
+
+/* ── a page with a head: chapters, endings, the end of a chapter ── */
+.sty-page { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: calc(12px + var(--st)) calc(14px + var(--sr)) calc(18px + var(--sb)) calc(14px + var(--sl)); background: linear-gradient(180deg, #131a26, #0a0e15 46%, #07090d); }
+.sty-head { display: flex; align-items: center; min-height: 44px; margin: 0 0 12px; padding-left: 54px; }
+.sty-page .sty-back { position: fixed; background: rgba(244, 236, 220, .1); }
+.sty-head h2 { font-size: 27px; }
+.sty-head small { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--dim); }
+
+.sty-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sty-card { position: relative; display: block; width: 100%; height: clamp(150px, 20.4vh, 200px); overflow: hidden; border-radius: 10px; text-align: left; background: #161d29; box-shadow: inset 0 0 0 1px var(--line); }
+.sty-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5, 7, 10, .12), rgba(5, 7, 10, .12) 34%, rgba(5, 7, 10, .9)); box-shadow: inset 0 0 0 1px var(--line); border-radius: inherit; }
+.sty-card .in { position: absolute; z-index: 2; left: 11px; right: 11px; bottom: 9px; text-shadow: 0 1px 6px rgba(0, 0, 0, .9); }
+.sty-card .in b { display: block; font-size: 21px; }
+.sty-card .in small { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.3; font-weight: 650; color: rgba(244, 236, 220, .86); }
+.sty-card .n { position: absolute; z-index: 2; left: 11px; top: 9px; font-size: 13px; font-weight: 800; text-shadow: 0 1px 4px #000; }
+.sty-card .state { position: absolute; z-index: 2; right: 9px; top: 9px; display: grid; place-items: center; height: 22px; min-width: 22px; padding: 0 7px; border-radius: 6px; font-size: 12px; font-weight: 800; background: rgba(6, 9, 14, .72); }
+.sty-card[data-is="now"] { box-shadow: 0 0 0 2px var(--amber); }
+.sty-card[data-is="now"] .state { background: var(--amber); color: #1c1204; }
+.sty-card[data-is="next"] .sty-pic, .sty-card[data-is="locked"] .sty-pic { filter: grayscale(1) brightness(.42); }
+.sty-card[data-is="locked"] .sty-pic { filter: grayscale(1) brightness(.24); }
+.sty-card:disabled { cursor: default; }
+
+/* ── the end of a chapter ── */
+.sty-did { max-width: 560px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; }
+.sty-did .top { position: relative; margin: calc(-12px - var(--st)) calc(-14px - var(--sr)) 0 calc(-14px - var(--sl)); height: clamp(150px, 25vh, 260px); overflow: hidden; }
+.sty-did .top::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 14, 21, .2), rgba(10, 14, 21, .2) 45%, #0e141e); }
+.sty-did .top .in { position: absolute; z-index: 2; left: 20px; right: 20px; bottom: 8px; }
+.sty-did .top small { font-size: 14px; font-weight: 700; color: var(--dim); }
+.sty-did .top h2 { margin-top: 2px; font-size: 38px; }
+.sty-did ul { list-style: none; margin: 10px 6px 18px; padding: 0; }
+.sty-did li { padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 16.5px; line-height: 1.36; font-weight: 600; }
+.sty-did li small { display: block; margin-bottom: 2px; font-size: 12.5px; font-weight: 700; color: var(--amber); }
+.sty-next { position: relative; overflow: hidden; margin: auto 0 12px; min-height: 132px; border-radius: 10px; display: flex; align-items: flex-end; background: #161d29; }
+.sty-next::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5, 7, 10, .25), rgba(5, 7, 10, .88)); }
+.sty-next .in { position: relative; z-index: 2; padding: 12px 14px; }
+.sty-next small { font-size: 12.5px; font-weight: 700; color: var(--dim); }
+.sty-next b { display: block; margin: 2px 0 5px; font-size: 26px; }
+.sty-next p { font-size: 15px; line-height: 1.38; font-weight: 600; }
+
+/* ── a scene ── */
+.sty-play { position: absolute; inset: 0; background: #05070a; }
+.sty-black { position: absolute; inset: 0; z-index: 4; background: #030406; opacity: 0; pointer-events: none; transition: opacity .34s linear; }
+.sty-black[data-on="1"] { opacity: 1; }
+.sty-tap { position: absolute; inset: 0; z-index: 5; width: 100%; height: 100%; }
+/* the talk screen's name in this person's own colour, and in front of the black */
+.sty-play .tk { z-index: 8; }
+.sty-play .tk-bubble .tk-name { background: var(--sty-who, #ffd166); }
+.sty-play .tk-sub .tk-name { color: var(--sty-who, #ffd166); }
+.sty-card0 { position: absolute; z-index: 6; left: calc(18px + var(--sl)); bottom: calc(26px + var(--sb)); max-width: 80%; font-size: 17px; font-weight: 650; line-height: 1.3; color: #fff; text-shadow: 0 0 3px rgba(0, 0, 0, .9), 0 1px 10px rgba(0, 0, 0, .85); pointer-events: none; opacity: 0; animation: sty-card0 2.5s linear .15s both; }
+@keyframes sty-card0 { 0% { opacity: 0; } 10% { opacity: 1; } 86% { opacity: 1; } 100% { opacity: 0; } }
+.sty-pause { position: absolute; z-index: 9; right: calc(8px + var(--sr)); top: calc(6px + var(--st)); width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; color: rgba(255, 255, 255, .82); filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .9)); }
+.sty-hint { position: absolute; z-index: 9; left: 0; right: 0; bottom: calc(20px + var(--sb)); text-align: center; font-size: 14px; font-weight: 700; color: rgba(255, 255, 255, .85); text-shadow: 0 1px 6px #000, 0 0 2px #000; pointer-events: none; animation: sty-card0 5s linear .8s both; }
+
+/* HALF EACH, once */
+.sty-drop { position: absolute; inset: 0; z-index: 7; display: grid; place-items: center; background: rgba(3, 4, 6, .5); pointer-events: none; animation: sty-in .5s linear both; }
+.sty-drop .sty-title { text-align: center; font-size: clamp(96px, 33vmin, 210px); animation: sty-drop 3.6s cubic-bezier(.1, .7, .2, 1) both; }
+@keyframes sty-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sty-drop { from { transform: scale(1.06); } to { transform: scale(1); } }
+
+/* paused */
+.sty-sheet { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: 20px; background: rgba(4, 6, 10, .86); }
+.sty-sheet > div { width: min(340px, 100%); display: grid; gap: 10px; }
+.sty-sheet h3 { font-size: 30px; text-align: center; margin-bottom: 8px; }
+.sty-sheet p { font-size: 15.5px; line-height: 1.4; font-weight: 600; text-align: center; margin-bottom: 8px; }
+
+/* ── an ending ── */
+.sty-end { position: absolute; inset: 0; background: #020305; overflow: hidden; }
+.sty-end .name { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; font-size: clamp(46px, 14vmin, 108px); animation: sty-name 5s linear .5s both; }
+@keyframes sty-name { 0% { opacity: 0; } 16% { opacity: 1; } 84% { opacity: 1; } 100% { opacity: 0; } }
+.sty-roll { position: absolute; left: 0; right: 0; top: 100%; text-align: center; padding: 0 22px; animation: sty-roll var(--roll, 20s) linear both; }
+@keyframes sty-roll { from { transform: translateY(0); } to { transform: translateY(calc(-100% - 100vh)); } }
+.sty-roll .sty-title { font-size: clamp(64px, 19vmin, 110px); margin-bottom: 44px; }
+.sty-roll p { font-size: 18px; line-height: 1.95; font-weight: 600; }
+.sty-roll p.gap { margin-top: 40px; }
+.sty-roll .by { margin-top: 54px; color: var(--dim); }
+
+.sty-ends { display: grid; grid-template-columns: 1fr; gap: 10px; max-width: 560px; margin: 0 auto; }
+.sty-endcard { position: relative; overflow: hidden; min-height: 84px; border-radius: 10px; background: #0d121b; box-shadow: inset 0 0 0 1px var(--line); display: flex; align-items: center; }
+.sty-endcard::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5, 7, 10, .84), rgba(5, 7, 10, .3)); }
+.sty-endcard .in { position: relative; z-index: 2; padding: 10px 14px; }
+.sty-endcard b { display: block; font-size: 25px; }
+.sty-endcard p { font-size: 15.5px; font-weight: 600; line-height: 1.35; }
+.sty-endcard[data-found="0"] { background: #090c12; }
+.sty-endcard[data-found="0"] p { color: var(--dim); font-style: italic; }
+.sty-found { max-width: 560px; margin: 0 auto; }
+.sty-found h2 { font-size: 34px; margin: 58px 4px 14px; }
+.sty-found .go { display: grid; gap: 10px; margin-top: 16px; }
+
+/* ── a match until the real one is in ── */
+.sty-match { position: absolute; inset: 0; z-index: 12; display: grid; place-items: center; padding: 20px; background: linear-gradient(180deg, #14351f, #0b1c12); }
+.sty-match > div { width: min(380px, 100%); display: grid; gap: 12px; text-align: center; }
+.sty-match h3 { font-size: 30px; }
+.sty-match p { font-size: 16.5px; line-height: 1.42; font-weight: 600; }
+.sty-match small { font-size: 13px; font-weight: 700; color: var(--dim); }
+.sty-match .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* ── a wide screen: a computer, a phone on its side ── */
+@media (min-aspect-ratio: 1/1) {
+  .sty-cover::after { background: linear-gradient(90deg, rgba(5, 7, 10, .86), rgba(5, 7, 10, .5) 34%, rgba(5, 7, 10, 0) 62%), linear-gradient(180deg, rgba(5, 7, 10, 0) 70%, rgba(5, 7, 10, .6)); }
+  .sty-cover-in { left: clamp(16px, 6vw, 110px); right: auto; top: 0; bottom: 0; margin: 0; width: min(46vw, 520px); display: flex; flex-direction: column; justify-content: center; padding-top: calc(10px + var(--st)); }
+  .sty-title { font-size: clamp(74px, 24vmin, 210px); }
+  .sty-tag { font-size: clamp(15px, 1.5vw, 23px); margin: clamp(8px, 2.2vh, 22px) 0 clamp(10px, 2.6vh, 28px); }
+  .sty-cover .sty-links { justify-content: flex-start; margin-left: -14px; }
+  .sty-cards { grid-template-columns: repeat(4, 1fr); gap: 12px; max-width: 1180px; margin: 0 auto; }
+  .sty-card { height: clamp(140px, 38vh, 330px); }
+  .sty-head { max-width: 1180px; margin: 0 auto 12px; }
+  .sty-ends { grid-template-columns: 1fr 1fr; max-width: 900px; }
+  .sty-found { max-width: 900px; }
+  .sty-found h2 { margin-top: 4px; padding-left: 54px; }
+  .sty-found .go { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .sty-did { max-width: 820px; }
+}
+@media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
+  .sty-card .in b { font-size: 27px; } .sty-card .in small { font-size: 14.5px; }
+  .sty-card0 { font-size: 22px; left: 34px; bottom: 34px; }
+  .sty-roll p { font-size: 23px; }
+}
+@media (min-aspect-ratio: 1/1) {
+  .sty-hint { left: calc(18px + var(--sl)); right: auto; text-align: left; bottom: calc(26px + var(--sb)); }
+  /* what you did on the left, what comes next on the right */
+  .sty-did { max-width: 1080px; display: grid; grid-template-columns: 1.25fr 1fr; grid-template-rows: auto 1fr auto; column-gap: 26px; align-content: start; }
+  .sty-did .top { grid-column: 1 / -1; height: clamp(104px, 27vh, 280px); }
+  .sty-did ul { grid-column: 1; grid-row: 2 / 4; }
+  .sty-did .sty-next { grid-column: 2; grid-row: 2; margin: 14px 0 12px; align-self: end; }
+  .sty-did .sty-go { grid-column: 2; grid-row: 3; }
+}
+@media (max-height: 460px) {
+  .sty-go { min-height: 50px; } .sty-go b { font-size: 21px; } .sty-go small { font-size: 12px; margin-top: 0; }
+  .sty-found h2 { font-size: 26px; margin-bottom: 12px; }
+  .sty-ends { grid-template-columns: repeat(3, 1fr); max-width: none; gap: 8px; }
+  .sty-endcard { min-height: 78px; } .sty-endcard b { font-size: 20px; } .sty-endcard p { font-size: 14px; }
+  .sty-found { max-width: none; }
+  .sty-did .top h2 { font-size: 30px; } .sty-did .top { height: 92px; } .sty-did .top .in { left: 66px; }
+  .sty-did li { padding: 8px 0; font-size: 15px; }
+}
+@media (min-width: 1000px) and (min-height: 700px) {
+  .sty-page { display: flex; flex-direction: column; justify-content: safe center; }
+  .sty-page > .sty-head { width: 100%; padding-left: 0; }
+  .sty-page > .sty-did { width: 100%; min-height: 0; }
+  .sty-page > .sty-did .top { margin: 0 0 6px; border-radius: 10px; }
+  .sty-page > .sty-found, .sty-page > .sty-ends, .sty-page > .sty-cards { width: 100%; }
+  .sty-found h2 { padding-left: 0; font-size: 44px; } .sty-head h2 { font-size: 40px; }
+  .sty-endcard { min-height: 118px; } .sty-endcard b { font-size: 32px; } .sty-endcard p { font-size: 18px; }
+  .sty-did li { font-size: 19px; } .sty-did li small { font-size: 14px; }
+  .sty-next p { font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sty-drop .sty-title { animation: none; }
+}

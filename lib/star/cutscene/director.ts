@@ -40,6 +40,7 @@ import { filmPass } from "./cinema";
 import { blinkAt, wanderGaze } from "../style3d/toon/face";
 import { cutsceneCameraLook, type CutsceneCameraLook } from "./look";
 import { gripTo, heldPropOf, twoHandPlace, type HeldProp } from "./hold";
+import { PROP_GRIPS } from "../people/grip";
 
 export interface DirectorOptions {
   career?: CareerContext;
@@ -91,14 +92,18 @@ export interface Director {
   setStyle(id: StyleId): void;
   /** A ready-made style (the mood is still laid over it). */
   setStyleDef(def: StyleDef): void;
-  /** Frame stepping: stop the real-time loop and draw exactly t. */
-  frameSeek(t: number): void;
+  /** Frame stepping: stop the real-time loop and draw exactly t. `now` (performance.now(), a live talk's own clock): the quality governor watches these frames too. */
+  frameSeek(t: number, now?: number): void;
   /** The 3D scene editor's live edits (preview only, never saved). null = play the script as written. */
   setEdit(e: DirectorEdit | null): void;
   /** The camera tracks as played (after conditions), in the order `DirectorEdit.shots` keys them. */
   cameras(): CameraTrack[];
   /** Where the camera stands and looks at the last drawn frame (the editor's free camera reads it). */
   cameraPose(): { pos: Vec3; look: Vec3; fov: number };
+  /** Where a part of somebody is at the last drawn frame, world metres (the talk's bubble and camera follow his head); null: nobody by that id. */
+  partAt(id: string, part: import("./types").BodyPart): Vec3 | null;
+  /** Does anything solid of the set stand between two points, or is the first one inside it? (The live talk's camera asks before it stands there.) */
+  blocked(from: Vec3, to: Vec3): boolean;
   /** An overhead read of the set for the editor's mini-map: people at the last frame, the key light's direction. */
   layout(): { people: { id: string; x: number; z: number }[]; sunDir: Vec3; bounds?: { min: Vec3; max: Vec3 } };
   dispose(): void;
@@ -813,6 +818,9 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
           const a = cast.get(held!.actor)!.actor;
           if (held!.part) { pos = a.point(held!.part as any); q = new T.Quaternion(); a.bone("Spine02")?.getWorldQuaternion(q); }
           else {
+            // the hand closes on the thing's own size (people/grip.ts), as it settles in
+            const thing = p.hold ?? PROP_GRIPS[p.spec.kind];
+            if (thing && p.grip !== "pen") a.holding?.(held!.hand ?? "R", thing, smooth((t - held!.at) / Math.max(0.01, held!.dur)));
             const g = a.gripFrame(held!.hand ?? "R", p.grip === "pen" ? "pen" : "grip");
             const Y = g.axis.clone().normalize();
             const Zr = g.up.clone().sub(Y.clone().multiplyScalar(g.up.dot(Y))).normalize();
@@ -1282,6 +1290,15 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
     setStyleDef(d) { given = d; restyle(); },
     cameras: () => C.cameras,
     cameraPose: () => ({ pos: [...lastPose.pos] as Vec3, look: [...lastPose.look] as Vec3, fov: lastPose.fov }),
+    partAt: (id, part) => { const a = cast.get(id)?.actor; if (!a) return null; const p = a.point(part as never); return [p.x, p.y, p.z]; },
+    blocked: (from, to) => {
+      const cam = v(from);
+      if (setSolids.some((x) => x.small && x.box.clone().expandByScalar(0.05).containsPoint(cam))) return true;
+      const d = v(to).sub(cam), L = d.length();
+      if (L < 0.3) return false;
+      sightRay.set(cam, d.normalize()); sightRay.near = 0; sightRay.far = L - 0.1;
+      return sightRay.intersectObjects(setSolids.map((x) => x.mesh), true).length > 0;
+    },
     layout: () => ({
       people: Array.from(cast.values()).map((c) => { const p = c.actor.point("head"); return { id: c.id, x: p.x, z: p.z }; }),
       sunDir: [...def.sunDir] as Vec3,
@@ -1292,7 +1309,11 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
       edit = e;
       if (moodChanged) restyle();
     },
-    frameSeek(s) { renderer.setAnimationLoop(null); held = clamp(s, 0, duration); draw(held); },
+    frameSeek(s, now) {
+      renderer.setAnimationLoop(null); held = clamp(s, 0, duration);
+      if (now !== undefined) { governed.frame(now); if ((nFrame++ % 30) === 0) governed.refreshPeople(); }
+      draw(held);
+    },
     dispose() {
       ro?.disconnect();
       renderer.setAnimationLoop(null);

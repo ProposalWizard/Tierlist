@@ -51,7 +51,11 @@ export default function MssOverlay({ marks, hints, motm, rewindsLeft, canRewind,
   const save = () => { if (!hud.goalPic) return; const a = document.createElement("a"); a.href = hud.goalPic; a.download = "goal.jpg"; a.click(); };
   return (
     <div style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 40 }} data-mss-overlay>
-      {hint && <div style={{ ...bubble, bottom: hud.phase === "contact" ? "4%" : "13%" }}>{hint}</div>}
+      {/* One thing at a time at the bottom of the pitch: a button, else a hint, else the match's own commentary;
+          the match's own coach line (a new career's first chance) goes before this page's hint. */}
+      <style>{`${hint || canRewind || hud.goalPic ? "[data-match-lines]{display:none}" : ""}
+body:has([data-first-chance-coach],[data-first-header-coach],[data-first-use-coach],[data-live-hint]) [data-mss-hint]{display:none}`}</style>
+      {hint && !canRewind && <div data-mss-hint style={{ ...bubble, bottom: hud.phase === "contact" ? "4%" : "8%" }}>{hint}</div>}
       {hint && hud.phase === "contact" && <div style={{ position: "absolute", left: "50%", top: "73%", fontSize: 38, transform: "translateX(-10%)", animation: "mssTap 1s ease-in-out infinite", pointerEvents: "none" }}>👆</div>}
       <style>{"@keyframes mssTap{0%,100%{transform:translate(-10%,0)}50%{transform:translate(-10%,-10px)}}"}</style>
       {/* the target bar */}

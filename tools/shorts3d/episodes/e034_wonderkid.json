@@ -1,0 +1,55 @@
+{
+ "code": "034",
+ "slug": "wonderkid",
+ "title": "The Wonderkid Who Didn't Exist",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "NOBODY HAD",
+  "SEEN HIM"
+ ],
+ "caption": "someone paid for a scout report on this lad #football #wonderkid #footballmanager",
+ "lines": [
+  [
+   "l1",
+   "He was one of the fifty best young players in the world. And he didn't exist."
+  ],
+  [
+   "l2",
+   "Somebody made him up, and put his name on the internet."
+  ],
+  [
+   "l3",
+   "Then he wrote fake news about him."
+  ],
+  [
+   "l4",
+   "All the big clubs wanted him."
+  ],
+  [
+   "l5",
+   "One website copied it. Then another one."
+  ],
+  [
+   "l6",
+   "Until a national newspaper put him on their list. Number thirty."
+  ],
+  [
+   "l7",
+   "Nobody had ever seen him play."
+  ],
+  [
+   "l8",
+   "And nobody had ever asked why."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

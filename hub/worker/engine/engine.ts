@@ -12,6 +12,8 @@ export interface Job { id: string; kind: string; key: string; runAt: number; tri
 export type After = void | { again: number; data?: Record<string, unknown> | null };
 export type Handler = (e: Engine, j: Job) => Promise<After>;
 export type AppName = "google" | "meta" | "service" | "push";
+/** Cloudflare's free plan allows 50 calls to other services in one run of the clock. One step of one job makes 8 at the most. */
+export const CALLS = 50, STEP_CALLS = 8;
 
 export class Engine {
   readonly t: Tables;
@@ -33,6 +35,8 @@ export class Engine {
   link(f: { key: string }, days = 3) { return linkTo(this.env, f.key, this.now, { days }); }
   /** The real address, or the pretend one on a developer's machine. */
   host(real: string) { return hostOf(this.env, real); }
-  /** fetch that gives up, so one stuck service can't hold the clock. */
-  async fetch(url: string, init: RequestInit = {}, seconds = 60): Promise<Response> { return fetch(url, { ...init, signal: AbortSignal.timeout(seconds * 1000) } as RequestInit); }
+  /** Calls to other services since this run of the clock began. */
+  calls = 0;
+  /** fetch that gives up, so one stuck service can't hold the clock. Every call to another service goes through here, so they can be counted. */
+  async fetch(url: string, init: RequestInit = {}, seconds = 60): Promise<Response> { if (this.calls >= CALLS) throw new Error("too many calls to other services in one run: nothing was sent"); this.calls++; return fetch(url, { ...init, signal: AbortSignal.timeout(seconds * 1000) } as RequestInit); }
 }

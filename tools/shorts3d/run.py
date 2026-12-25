@@ -8,6 +8,8 @@ want_=K['shots'].split(',') if 'shots' in K else None;SH=M.shots(T,word);w,h=E.g
 os.makedirs(WD+'/frames',exist_ok=True)
 json.dump([[n,round(a,3),round(b,3)] for n,f,a,b in SH],open(WD+'/shots.json','w'))
 if 'list' in K: sys.exit()
+if 'cover' in K:   # the cover picture: its own scene, drawn once at full size
+    start(1080,1920,int(K.get('sm',28)));M.cover();shoot(WD+'/cover_raw.jpg');print('COVER',WD+'/cover_raw.jpg',flush=True);sys.exit()
 if 'dry' in K:   # list the outfits that are not painted yet
     kib.DRY=[]
     for n,f,a,b in SH:
@@ -20,7 +22,7 @@ if 'still' in K:
     for q in K['still'].split(','):
         n,t=q.split('@');f,a,b=next((f,a,b) for nm,f,a,b in SH if nm==n);t0=time.time();start(int(w*float(s)),int(h*float(s)),int(K.get('sm',5)));fr=f(b-a);x=float(t)*(b-a) if float(t)<=1 else float(t);fr(x);shoot(f'{o}_{n}_{t}.jpg');print('STILL',n,t,round(time.time()-t0,1),flush=True)
     sys.exit()
-pa,pn=[int(x) for x in K.get('part','0/1').split('/')];want=K['shots'].split(',') if 'shots' in K else None;src=lambda f:inspect.getsource(f);common=''.join(src(v) for k,v in sorted(vars(M).items()) if callable(v) and getattr(v,'__module__','')==ep and k!='shots' and not k.startswith('s_'))
+pa,pn=[int(x) for x in K.get('part','0/1').split('/')];want=K['shots'].split(',') if 'shots' in K else None;src=lambda f:inspect.getsource(f);common=''.join(src(v) for k,v in sorted(vars(M).items()) if callable(v) and getattr(v,'__module__','')==ep and k not in('shots','cover') and not k.startswith('s_'))
 for i,(n,f,a,b) in enumerate(SH):
     if want and n not in want: continue
     if i%pn!=pa: continue
