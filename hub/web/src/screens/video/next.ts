@@ -1,5 +1,5 @@
 /** The one thing a video needs next, worked out from where it really is. The video page shows it on top; a card of the plan can ask it too. */
-import type { PostState, TargetState } from "../../../../shared/lists";
+import { stageIndex, type PostState, type TargetState } from "../../../../shared/lists";
 import type { VideoCard } from "../../../../shared/types";
 import { low, toAccounts } from "../post/say";
 
@@ -36,5 +36,6 @@ export function nextStep(v: Of, me: Reader, posts?: readonly NextPost[]): Next |
   if (v.stage === "posted") return todo("Add its link");
   if (v.latest) return v.latest.approved ? todo("Schedule it") : todo(`Review version ${v.latest.n}`, "review");
   if (v.kind === "static") return todo("Upload the picture", "review", true);
-  return v.hasScript ? todo("Upload the video", "review", true) : todo("Write the script", "script");
+  // Being made without a script here: then it doesn't need one.
+  return v.hasScript || stageIndex(v.stage) >= stageIndex("making") ? todo("Upload the video", "review", true) : todo("Write the script", "script");
 }
