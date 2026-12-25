@@ -167,3 +167,30 @@ class Dust:
     def __init__(s,n=34,seed=1,c='#c9c9cf',r=.026): g=random.Random(seed);s.o=[(sph(r*g.uniform(.3,1.2),mat(c,1,spec=0,key='dst'),(0,0,-9),seg=6),g.uniform(-1,1),g.uniform(-1,1),g.uniform(.5,1.6)) for _ in range(n)]
     def at(s,p,t,v=1.):
         for o,x,y,z in s.o: q=p[2]+z*v*t-.81*t*t;o.location=(p[0]+x*v*t*.7,p[1]+y*v*t*.7,q if t>0 and q>0 else -9)
+# ---------------------------------------------------------------- a small sunny ground: palms, a wooden scoreboard, ticks and crosses
+def palm(x,y,h=7.,seed=1):
+    g=random.Random(seed);tr=mat('#8a6a46',.9,key='palmt');lf=[mat(c,.7,spec=.2,key='pl'+c) for c in('#2f8f3e','#3fa64a','#277a37')];bx=g.uniform(-.9,.9);by=g.uniform(-.5,.5);P=[Vector((x+bx*(i/9)**2,y+by*(i/9)**2,h*i/9)) for i in range(10)]
+    for i in range(9): d=P[i+1]-P[i];o=cyl(.17-.008*i,d.length*1.04,tr,(P[i]+P[i+1])/2,r2=.15-.008*i,seg=9);o.rotation_mode='QUATERNION';o.rotation_quaternion=d.to_track_quat('Z','Y')
+    t=P[-1]
+    for k in range(11):
+        a=k/11*6.283+g.uniform(-.2,.2);L=g.uniform(2.3,3.1);v=[];f=[]
+        for j in range(8): u=j/7;r=L*u;z=.55*math.sin(u*2.2)-1.5*u*u*u;w=.34*math.sin(3.1416*min(1,.12+u*.88))+.02;c=t+Vector((math.cos(a)*r,math.sin(a)*r,z));s_=Vector((-math.sin(a),math.cos(a),0))*w;v+=[tuple(c-s_-Vector((0,0,w*.45))),tuple(c),tuple(c+s_-Vector((0,0,w*.45)))]
+        for j in range(7): q=j*3;f+=[(q,q+1,q+4,q+3),(q+1,q+2,q+5,q+4)]
+        obj(mesh(v,f),lf[k%3],smooth=False)
+    for k in range(3): sph(.13,mat('#7a4a22',.7,key='coco'),(t.x+.18*math.cos(k*2.1),t.y+.18*math.sin(k*2.1),t.z-.16),seg=8)
+def scoreboard(loc,ca,cb,states,size=1.,rot=0):
+    """a wooden board: two shirt colours, the score, the clock. states=[(score a, score b, clock)...]; call the result with (i) to show one"""
+    r=D.objects.new('sb',None);kib.S.collection.objects.link(r);r.location=loc;r.scale=(size,)*3;r.rotation_euler=(0,0,math.radians(rot));wd=mat(tex=tx('wood'),uvscale=(1.4,.8),rough=.8,key='sbw');dk=mat('#1d2a24',.8,key='sbd');wt=flat('#fdfbf2',1.)
+    box((6.4,.3,4.2),wd,(0,.2,0),bev=.05,parent=r);box((6.0,.1,3.8),dk,(0,.03,0),parent=r);[box((.28,.28,6),wd,(q*2.7,.3,-4.4),parent=r) for q in(-1,1)]
+    for q,c in((-1,ca),(1,cb)): m=mat(c,.8,key='sbs'+c);box((.86,.06,.92),m,(q*2.05,-.06,1.1),parent=r);[box((.40,.05,.34),m,(q*2.05+s*.52,-.06,1.36),(0,s*24,0),parent=r) for s in(-1,1)]
+    S_=[]
+    for a,b,c in states: S_.append([words3d(str(a),2.0,wt,(-2.05,-.08,-.55),depth=0,parent=r),words3d(str(b),2.0,wt,(2.05,-.08,-.55),depth=0,parent=r),words3d(c,.78,flat('#ffd84a',1.05),(0,-.08,1.15),depth=0,parent=r)])
+    box((.7,.05,.16),wt,(0,-.06,-.5),parent=r)
+    def show_(i): [show(o,k==i) for k,g in enumerate(S_) for o in g]
+    show_(0);show_.root=r;return show_
+def tick(size=1.,c='#38d66b'): return under([box((.36*size,.17*size,.12*size),flat(c,1.1),(-.17*size,-.02,-.07*size),(0,45,0)),box((.80*size,.17*size,.12*size),flat(c,1.1),(.20*size,-.02,.10*size),(0,-50,0))])
+def cross(size=1.,c='#ff4b3a'): return under([box((.86*size,.17*size,.12*size),flat(c,1.1),(0,-.02,0),(0,a,0)) for a in(45,-45)])
+def lab(): kib.FOG[0]=None;sky('#7fd8f2','#1b98cf',1.);cyc('#1ca6d9');light('AREA',(-3.5,-3,5),(0,0,1.3),420,'#ffffff',2.4);light('AREA',(4,-2,2.5),(0,0,1.3),120,'#d5f0ff',2.,shadow=False)
+def pop(o,t,t0,d=.22,s=1.):
+    """a thing that jumps into the picture at t0"""
+    k=out(rng(t,t0,t0+d));show(o,t>t0);o.scale=(max(.01,s*(k+.12*math.sin(3.1416*k))),)*3
