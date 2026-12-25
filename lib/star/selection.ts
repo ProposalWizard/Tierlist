@@ -105,6 +105,13 @@ export function selectionStanding(career: CareerState): number {
   ));
 }
 
+/** Has the manager stopped starting you on standing alone? (A rested or tired
+ *  man, or one a rival keeps out, has not lost his place.) The youth team's
+ *  last warning reads this (card K15, youth.ts). */
+export function lostYourPlace(career: CareerState): boolean {
+  return selectionStanding(career) < START_AT + (career.manager ? STYLE_SELECTION[career.manager.style].start : 0);
+}
+
 // ── Winning your shirt (Mikey, 25 Sep 2026) ──────────────────────────────
 //
 // Your rival is the best real team-mate in your position. He only matters

@@ -4,7 +4,7 @@ import type * as T from "../../shared/types";
 import { action, has, needle, newId, oops, query, z, zDay, zId, zMaybe, type Ctx } from "./kit";
 import { findVideo, label, pushStage } from "./videos";
 import { extOf, fileName, urlOf, versionViews } from "./views";
-import { coverChanged } from "./posts";
+import { coverChanged, followVersion, holdsVersion } from "./posts";
 import { hang } from "./boards";
 
 export const MAX_BYTES = 20 * 1024 ** 3;
@@ -62,7 +62,7 @@ function place(c: Ctx, f: T.FileRow) {
 }
 export function syncApproved(c: Ctx, videoId: string) {
   const a = c.t.versions.first("videoId=? AND approvedAt IS NOT NULL ORDER BY n DESC", videoId), l = c.t.versions.first("videoId=? ORDER BY n DESC", videoId);
-  c.db.run("UPDATE videos SET approvedVersionId=?, latestVersionId=?, changedAt=? WHERE id=?", a?.id ?? null, l?.id ?? null, c.now, videoId);
+  c.db.run("UPDATE videos SET approvedVersionId=?, latestVersionId=?, changedAt=? WHERE id=?", a?.id ?? null, l?.id ?? null, c.now, videoId); followVersion(c, videoId);
 }
 export function approveVersion(c: Ctx, r: T.Version, how: string, quiet = false) {
   if (r.approvedAt) return;
@@ -72,13 +72,13 @@ export function approveVersion(c: Ctx, r: T.Version, how: string, quiet = false)
 
 /**
  * What whoever sent a file hears back: one plain sentence, and the one thing that is easy to miss. A post that is booked goes on sending the
- * version it was made with, so a new version alone changes nothing about tonight.
+ * version it was made with, so a new version alone changes nothing about tonight. One that waits for a yes takes a new version once that is approved.
  */
 function landed(c: Ctx, f: T.FileRow, r: T.Version | null): { file: T.FileRow; version: T.Version | null; says: string; name: string } {
   const w = f.what, v = r && c.t.videos.get(r.videoId);
   if (r && v) {
-    const old = c.t.posts.where("videoId=? AND versionId<>? AND state IN ('draft','approved') ORDER BY coalesce(at,0)", v.id, r.id).flatMap((p) => { const n = c.t.versions.get(p.versionId)?.n ?? r.n; return n < r.n ? [{ p, n }] : []; }), when = (p: T.Post) => (p.at == null ? "" : ` ${niceDay(c.day(p.at), c.today)} ${c.clock(p.at)}`), one = old[0];
-    const still = !one ? "" : old.length > 1 ? ` ${old.length} posts still send an older one: ${old.slice(0, 3).map((x) => `version ${x.n}${when(x.p)}`).join(", ")}${old.length > 3 ? " and more" : ""}.` : ` The post ${one.p.state === "draft" ? "waiting for a yes" : "booked"}${when(one.p) && ` for${when(one.p)}`} still sends version ${one.n}.`;
+    const old = c.t.posts.where("videoId=? AND versionId<>? AND state IN ('draft','approved') ORDER BY coalesce(at,0)", v.id, r.id).flatMap((p) => { const n = c.t.versions.get(p.versionId)?.n ?? r.n; return n < r.n ? [{ p, n }] : []; }), when = (p: T.Post) => (p.at == null ? "" : ` ${niceDay(c.day(p.at), c.today)} ${c.clock(p.at)}`), one = old[0], free = (p: T.Post) => p.state === "draft" && !p.pinned;
+    const still = !one ? "" : old.length > 1 ? ` ${old.length} posts still send an older one: ${old.slice(0, 3).map((x) => `version ${x.n}${when(x.p)}`).join(", ")}${old.length > 3 ? " and more" : ""}.${old.some((x) => free(x.p)) ? " The ones that wait for a yes take this one once it is approved." : ""}` : ` The post ${one.p.state === "draft" ? "waiting for a yes" : "booked"}${when(one.p) && ` for${when(one.p)}`} still sends version ${one.n}${free(one.p) ? ", until somebody approves this one" : ""}.`;
     return { file: f, version: r, name: fileName(v, r.n, extOf(f.name, f.type)), says: `Uploaded as version ${r.n} of ${v.code} "${v.title}". It is waiting for review.${still}` };
   }
   const says = !w ? "It is in." : w.to === "version" ? `Picture ${(w.index ?? 0) + 1} of ${w.of ?? 1} is in.` : w.to === "cover" ? "It is the cover now." : w.to === "swipe" ? "It is the file of that example now." : w.to === "board" ? "It is in, and on the whiteboard in a moment." : "It is in.";
@@ -97,7 +97,9 @@ export const fileRules = {
     return c.t.files.insert({ id, key: `${c.space.id}/${id}/${stem}.${ext}`, name: a.name, type, bytes: a.bytes ?? null, kind: kindOf(type), width: a.width ?? null, height: a.height ?? null, seconds: a.seconds ?? null, state: "uploading", what: w, by: c.who.personId, via: c.who.via, label: c.who.label, at: c.now, readyAt: null });
   }),
   "file.ready": action(z.object({ id: zId, bytes: z.number().int().min(0), ...facts }).strict(), { hub: true }, (c, a) => {
-    const f = c.t.files.get(a.id); if (!f) throw oops("gone", "That upload is gone.");
+    const f = c.t.files.get(a.id); if (!f) throw oops("gone", "That upload is gone."); const by = c.t.people.get(f.by);
+    // A link to upload with lasts two days. It ends when its person leaves: a new cover alone would take the yes away from a waiting post.
+    if (by?.goneAt) throw oops("gone", `${by.name} isn't in this profile any more, so that file was not kept.`);
     // Asked twice, because the first answer got lost on the way: say the same again.
     if (f.state === "ready") return landed(c, f, f.what?.to === "version" ? c.t.versions.first("videoId=? AND instr(files, ?)>0", f.what.videoId, f.id) : null);
     const g = c.t.files.patch(f.id, { state: "ready", bytes: a.bytes, readyAt: c.now, ...(a.seconds ? { seconds: a.seconds } : {}), ...(a.width ? { width: a.width } : {}), ...(a.height ? { height: a.height } : {}) });
@@ -159,7 +161,7 @@ export const fileRules = {
   "version.note": action(z.object({ id: zId, note: zMaybe(1000) }).strict(), {}, (c, a) => { if (!c.t.versions.get(a.id)) throw oops("gone", "That version is gone."); c.t.versions.patch(a.id, { note: a.note ?? "" }); c.touch("videos"); return { ok: true }; }),
   "version.remove": action(z.object({ id: zId }).strict(), { site: true }, (c, a) => {
     const r = c.t.versions.get(a.id); if (!r) throw oops("gone", "That version is already gone.");
-    if (c.count("SELECT count(*) n FROM posts WHERE versionId=? AND state<>'cancelled'", r.id)) throw oops("no", "This version is used in a post, so it stays.");
+    if (holdsVersion(c, r)) throw oops("no", "This version is used in a post, so it stays.");
     for (const id of [...r.files, r.posterId, r.sheetId]) if (id) { c.t.files.patch(id, { state: "gone" }); c.job("file.remove", id); }
     c.db.run("DELETE FROM notes WHERE versionId=?", r.id); c.t.versions.remove(r.id); syncApproved(c, r.videoId); c.touch("videos", "files", "notes"); return { ok: true };
   }),

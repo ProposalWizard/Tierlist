@@ -23,7 +23,7 @@ CREATE TABLE members (spaceId TEXT NOT NULL, personId TEXT NOT NULL, role TEXT N
 CREATE TABLE keys (id TEXT PRIMARY KEY, hash TEXT NOT NULL, spaceId TEXT NOT NULL, personId TEXT NOT NULL, label TEXT NOT NULL, kind TEXT NOT NULL, mayApprove INTEGER NOT NULL DEFAULT 0, job TEXT NOT NULL, tail TEXT NOT NULL, at INTEGER NOT NULL, usedAt INTEGER, revokedAt INTEGER);
 CREATE UNIQUE INDEX keys_hash ON keys (hash);
 CREATE TABLE apps (name TEXT PRIMARY KEY, sealed TEXT NOT NULL, hint TEXT, by TEXT NOT NULL, at INTEGER NOT NULL) WITHOUT ROWID;
-CREATE TABLE phones (id TEXT PRIMARY KEY, personId TEXT NOT NULL, endpoint TEXT NOT NULL, name TEXT, at INTEGER NOT NULL, okAt INTEGER);
+CREATE TABLE phones (id TEXT PRIMARY KEY, personId TEXT NOT NULL, session TEXT NOT NULL, endpoint TEXT NOT NULL, name TEXT, at INTEGER NOT NULL, okAt INTEGER);
 CREATE UNIQUE INDEX phones_endpoint ON phones (endpoint);
 CREATE TABLE tries (key TEXT PRIMARY KEY, n INTEGER NOT NULL, first INTEGER NOT NULL, until INTEGER) WITHOUT ROWID;
 -- connector: apps that may ask to come in, codes that work once, joined chats and their tokens. Only fingerprints of codes and tokens are kept.
@@ -63,6 +63,9 @@ export interface Knock { id: string; kind: "key" | "chat"; entries: Entry[]; bus
 export const CODE_LIFE = 2 * MIN, ACCESS_LIFE = 60 * MIN, CHAT_LIFE = 90 * DAY, GRACE = MIN, MOST_CALLS = 240, MOST_WRONG = 60;
 interface ChatRow { id: string; personId: string; clientId: string; client: string; via: "claude" | "bot"; spaces: string; job: KeyJobId; mayApprove: number; at: number; usedAt: number | null; endsAt: number }
 
+/** The message services of the browsers there are: Chrome and Android, Apple, Firefox, Edge. A phone's address is typed in by a browser, so nothing else is ever called. */
+export interface Phone { id: string; personId: string; endpoint: string }
+export const PHONE_HOSTS = /^https:\/\/([a-z0-9-]+\.)*(googleapis\.com|push\.apple\.com|mozilla\.com|windows\.com)\//;
 export class Book {
   constructor(readonly db: Db, readonly now: () => number) {}
   migrate() {
@@ -112,6 +115,8 @@ export class Book {
   spacesOf(personId: string): MySpace[] { return this.db.all<Omit<MySpace, "canApprove"> & { canApprove: number }>("SELECT s.id,s.handle,s.name,s.colour,s.tz,m.role,m.canApprove FROM members m JOIN spaces s ON s.id=m.spaceId WHERE m.personId=? AND s.archivedAt IS NULL ORDER BY s.sort", personId).map((s) => ({ ...s, canApprove: !!s.canApprove })); }
   me(t: string): Me | null { const s = this.session(t), p = s && this.person(s.personId); return p ? { person: { id: p.id, name: p.name, colour: p.colour, admin: !!p.admin, login: p.login }, spaces: this.spacesOf(p.id), session: s!.id } : null; }
 
+  /** Phones of the people in a profile, where they are still signed in. */
+  phonesOf(spaceId: string): Phone[] { return this.db.all("SELECT f.id,f.personId,f.endpoint FROM phones f JOIN members m ON m.personId=f.personId AND m.spaceId=? JOIN sessions s ON s.id=f.session AND s.personId=f.personId AND s.endsAt>? JOIN people p ON p.id=f.personId AND p.goneAt IS NULL ORDER BY f.at", spaceId, this.now()); }
   /** Adds what was counted since last time, and gives back what the whole hub used today and on the days before. Cloudflare counts a whole account together, so the count is kept here, once. */
   tally(t: Tally): Meter {
     const m: Meter = { day: "", read: 0, wrote: 0, days: [], ...(JSON.parse(one<{ value: string }>(this.db, "SELECT value FROM meta WHERE key='meter'")?.value ?? "{}") as Partial<Meter>) }; turn(m, this.now()); m.read += t.read; m.wrote += t.wrote;
@@ -304,8 +309,19 @@ export const BOOK = {
   "chats.list": ask(none, (b, me) => b.chatsOf(me.person.id)),
   "chats.end": ask(z.object({ id: zId }).strict(), (b, me, a) => { if (!b.chatsOf(me.person.id).some((c) => c.id === a.id)) throw oops("gone", "That chat has already ended."); b.endChat(a.id); return { ok: true }; }),
 
-  "phones.list": ask(none, (b, me) => b.db.all<{ id: string; name: string | null; at: number; okAt: number | null }>("SELECT id,name,at,okAt FROM phones WHERE personId=? ORDER BY at DESC", me.person.id)),
-  "phones.add": ask(z.object({ endpoint: z.string().url().max(1000).refine((u) => /^https:\/\/([a-z0-9-]+\.)*(googleapis\.com|push\.apple\.com|mozilla\.com|windows\.com)\//.test(u), "That phone's message service isn't one we know."), name: z.string().max(120).optional() }).strict(), (b, me, a) => { b.db.run("INSERT INTO phones (id,personId,endpoint,name,at) VALUES (?,?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET personId=excluded.personId, name=excluded.name", newId("o"), me.person.id, a.endpoint, a.name ?? null, b.now()); return { ok: true }; }),
+  /* A phone gets messages for as long as somebody is signed in on it: signing out there, or from another device, silences it. It keeps its place, so signing in again on it is enough. */
+  "phones.list": ask(none, (b, me) => b.db.all<{ id: string; name: string | null; at: number; okAt: number | null; session: string }>("SELECT id,name,at,okAt,session FROM phones f WHERE personId=? AND EXISTS (SELECT 1 FROM sessions s WHERE s.id=f.session AND s.personId=f.personId AND s.endsAt>?) ORDER BY at DESC", me.person.id, b.now()).map(({ session, ...f }) => ({ ...f, /** the one this is asked from */ here: session === me.session }))),
+  /**
+   * `was`: the address this phone had. The browser asks this by itself, after a new sign-in or when its address changed. It only goes on when nobody took
+   * the phone out meanwhile (`out` says somebody did). `dead`: messages can't reach that address any more, so the browser has to make a new one.
+   */
+  "phones.add": ask(z.object({ endpoint: z.string().url().max(1000).refine((u) => PHONE_HOSTS.test(u), "That phone's message service isn't one we know."), was: z.string().max(1000).optional(), name: z.string().max(120).optional() }).strict(), (b, me, a) => {
+    const name = a.name ?? one<{ device: string | null }>(b.db, "SELECT device FROM sessions WHERE id=?", me.session)?.device ?? null, had = a.was === undefined ? null : one<{ id: string; session: string }>(b.db, "SELECT id,session FROM phones WHERE endpoint=? AND personId=?", a.was, me.person.id); if (a.was !== undefined && !had) return { is: "out" as const };
+    if (had) { if (had.session === "" && a.was === a.endpoint) return { is: "dead" as const }; b.db.run("DELETE FROM phones WHERE endpoint=? AND id<>?", a.endpoint, had.id); b.db.run("UPDATE phones SET endpoint=?, session=?, name=? WHERE id=?", a.endpoint, me.session, name, had.id); return { is: "on" as const }; }
+    b.db.run("INSERT INTO phones (id,personId,session,endpoint,name,at) VALUES (?,?,?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET personId=excluded.personId, session=excluded.session, name=excluded.name, at=excluded.at, okAt=NULL", newId("o"), me.person.id, me.session, a.endpoint, name, b.now());
+    // The oldest make room: every message is one call for each phone, and nobody has more than ten in use.
+    b.db.run("DELETE FROM phones WHERE personId=? AND id NOT IN (SELECT id FROM phones WHERE personId=? ORDER BY session='', max(at,ifnull(okAt,0)) DESC, rowid DESC LIMIT 10)", me.person.id, me.person.id); return { is: "on" as const };
+  }),
   "phones.remove": ask(z.object({ id: zId.optional(), endpoint: z.string().max(1000).optional() }).strict(), (b, me, a) => { b.db.run("DELETE FROM phones WHERE personId=? AND (id=? OR endpoint=?)", me.person.id, a.id ?? "", a.endpoint ?? ""); return { ok: true }; }),
 };
 export type BookRules = typeof BOOK;

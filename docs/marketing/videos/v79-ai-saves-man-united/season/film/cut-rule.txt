@@ -1,0 +1,25 @@
+HOW THE FILM SPENDS ITS TIME
+Written on 25 December 2026, last changed at 07:50 UTC, before either AI's plan had been played. Claude's answer was in. ChatGPT's was not.
+Nothing here changes a result. It only decides how long we look at each game.
+
+1. A game splits the saves when the three results (win, draw or defeat) are not all the same.
+
+2. Shown in full, with the clock running: game 1, the games that split the saves, and the last day.
+   If more than seven games between game 1 and the last day split the saves, we show seven of them in full: first the ones with the most points between the best save and the worst, then the ones where the two AIs got different results, then the later ones.
+
+3. All the other games go by on cards. Games in a row share a card, up to four of them, spread evenly, about three seconds a card, one caption.
+   A new card starts after a game shown in full, when the January window opens (before game 4) and on 1 February (after game 7).
+   Games 2 and 3 have a card each, because each one follows an AI's words about its style.
+
+4. Goals that fill the whole screen, 20 at most. They are picked by one sum, the same for both AIs: how many points the goal was worth in its own save, whether the other saves had it too, and how late it came. Last-day goals, goals by a January signing and goals for United count for more. Goals in the nobody save count for a little less.
+   The first goal of the film always fills the screen, whatever it was worth: the earliest goal of game 1. If game 1 has no goal in any save, it is the earliest goal of the next game that has one.
+   Game 1 also gets its top goal by that sum, if that is another one. A game that splits the saves gets up to three. The last day gets up to four: the top goal of each save, then the next ones by that sum. A card of two or more games gets one, if one of its goals was worth two points. Games 2 and 3, alone on their cards, get their top goal if it was worth a point.
+   If 20 is not enough, they go in this order: the last day, the first goal of the film, the top goal of game 1, games 2 and 3, the top goal of each game that splits the saves, the cards, then the second and third goals.
+
+5. The next goals that were worth something are shown from above in the smaller window, two a game at most, and only in games shown in full.
+
+6. After a goal that filled the screen we see the manager it helped or hurt the most, for about a second and a half. The same when a manager shouts an order, or guessed a score exactly. Never two managers within 25 seconds, first come first served.
+   On the last day the last whistle goes first, then the other AI's, then nobody's, then the goals. The manager who sits down on the grass is only for a save that goes down.
+   The empty chair with the tumbleweed comes once: after the first game that both AIs do better in than nobody. It only has to wait 10 seconds.
+
+7. The shot in the opening is the goal with the highest sum that United score on the last day, stopped before the ball gets to the goal. If United don't score on the last day, it is the top one they let in.
