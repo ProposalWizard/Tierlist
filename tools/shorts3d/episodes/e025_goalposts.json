@@ -45,7 +45,117 @@
    "And he said yes."
   ]
  ],
- "sounds": [],
+ "sounds": [
+  {
+   "f": "10-good-spell",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -28,
+   "duck": 4,
+   "from": 0.5,
+   "in": 0.3,
+   "out": 0.6
+  },
+  {
+   "f": "crowd_night",
+   "at": 0,
+   "to": "small",
+   "loop": true,
+   "lufs": -32,
+   "duck": 4,
+   "from": 0,
+   "in": 0.1,
+   "out": 0.15
+  },
+  {
+   "f": "crowd_night",
+   "at": "wobble",
+   "to": "mic",
+   "loop": true,
+   "lufs": -32,
+   "duck": 4,
+   "from": 3,
+   "in": 0.1,
+   "out": 0.15
+  },
+  {
+   "f": "crowd_night",
+   "at": "end",
+   "to": "end",
+   "loop": true,
+   "lufs": -32,
+   "duck": 4,
+   "from": 6,
+   "in": 0.1,
+   "out": 0.15
+  },
+  {
+   "f": "kick_ball",
+   "at": "kick",
+   "off": 0.42,
+   "lufs": -22,
+   "duck": 1
+  },
+  {
+   "f": "kick_ball",
+   "at": "slide",
+   "off": 0.35,
+   "lufs": -22,
+   "duck": 1
+  },
+  {
+   "f": "kick_ball",
+   "at": "slide",
+   "off": 1.05,
+   "lufs": -22,
+   "duck": 1
+  },
+  {
+   "f": "kick_ball",
+   "at": "other",
+   "off": 0.35,
+   "lufs": -22,
+   "duck": 1
+  },
+  {
+   "f": "kick_ball",
+   "at": "wide",
+   "off": 0.3,
+   "lufs": -16,
+   "duck": 0
+  },
+  {
+   "f": "post_clang",
+   "at": "wide",
+   "off": 0.66,
+   "peak": -9,
+   "duck": 0
+  },
+  {
+   "f": "crowd-groan",
+   "at": "wide",
+   "off": 0.8,
+   "lufs": -25,
+   "duck": 3
+  },
+  {
+   "f": "whistle-full",
+   "at": "stop",
+   "off": 0.05,
+   "to": "push",
+   "lufs": -24,
+   "duck": 4,
+   "out": 0.15
+  },
+  {
+   "f": "kick_ball",
+   "at": "end",
+   "off": 0.38,
+   "lufs": -22,
+   "duck": 1
+  }
+ ],
  "spell": {},
  "world": "cast",
  "size": [

@@ -7,6 +7,7 @@ import { same } from "./lib/secret";
 import { openUpload, serveMedia, takeUpload } from "./media";
 import { connect } from "./connect/index";
 import { connector } from "./connector/index";
+import { readBody } from "./connector/signin";
 import type * as T from "../shared/types";
 
 export { Directory } from "./directory";
@@ -18,20 +19,22 @@ export const sessionOf = (req: Request, env: Env) => { const n = cookieName(env)
 const setCookie = (env: Env, v: string, days: number) => `${cookieName(env)}=${v}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${days * 86_400}${env.SITE.startsWith("https:") ? "; Secure" : ""}`;
 /** A cookie only counts for a change when the request comes from our own page. */
 const ours = (req: Request, env: Env) => { const o = req.headers.get("origin"), site = new URL(env.SITE).origin; return o ? o === site : req.headers.get("sec-fetch-site") === "same-origin"; };
-const body = async (req: Request, max = 2_000_000): Promise<Record<string, unknown>> => { if (Number(req.headers.get("content-length") ?? 0) > max) return {}; const t = await req.text(); if (!t || t.length > max) return {}; try { const v = JSON.parse(t) as unknown; return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {}; } catch { return {}; } };
+const body = async (req: Request, max = 2_000_000): Promise<Record<string, unknown>> => { const t = await readBody(req, max); if (!t) return {}; try { const v = JSON.parse(t) as unknown; return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {}; } catch { return {}; } };
 const from = (req: Request) => req.headers.get("cf-connecting-ip") ?? "here";
 const device = (req: Request) => { const u = req.headers.get("user-agent") ?? ""; const os = /iPhone/.test(u) ? "iPhone" : /iPad/.test(u) ? "iPad" : /Android/.test(u) ? "Android" : /Mac OS X/.test(u) ? "Mac" : /Windows/.test(u) ? "Windows" : /Linux/.test(u) ? "Linux" : "Device", b = /Edg\//.test(u) ? "Edge" : /Chrome\//.test(u) ? "Chrome" : /Firefox\//.test(u) ? "Firefox" : /Safari\//.test(u) ? "Safari" : ""; return b ? `${os}, ${b}` : os; };
 
+/** The key a chat, bot or browser button sent. Something that isn't one counts as none, so it can't be used to skip the check on where a cookie came from. */
+const keyOf = (req: Request) => { const k = req.headers.get("x-hub-key") ?? /^Bearer (\S+)$/.exec(req.headers.get("authorization") ?? "")?.[1]; return k?.startsWith("hub_") ? k : null; };
 /** Whoever is asking, in one profile: a person with a cookie, or a chat, bot or browser button with its key. */
 async function who(req: Request, env: Env, space: string | null): Promise<Reply<Entry>> {
-  const key = req.headers.get("x-hub-key") ?? /^Bearer (hub_\S+)$/.exec(req.headers.get("authorization") ?? "")?.[1];
+  const key = keyOf(req);
   if (key) { const e = await directory(env).enterKey(key); if (!e) return { ok: false, code: "login", message: "That key doesn't work. It may have been switched off." }; if (space && space !== e.space.id && space !== e.space.handle) return { ok: false, code: "no", message: `This key only works in ${e.space.name}.` }; return { ok: true, value: e }; }
   const t = sessionOf(req, env); if (!t) return { ok: false, code: "login", message: "You're signed out. Sign in again." }; if (!space) return { ok: false, code: "bad", message: "Say which profile." };
   const r = (await directory(env).enter(t, space)) as Reply<Entry | null>; return !r.ok ? r : r.value ? { ok: true, value: r.value } : { ok: false, code: "login", message: "You're signed out. Sign in again." };
 }
 
 async function api(req: Request, env: Env, url: URL): Promise<Response> {
-  const [, , area = "", id = "", verb = ""] = url.pathname.split("/"), dir = directory(env), t = sessionOf(req, env), keyed = req.headers.has("x-hub-key") || /^Bearer hub_/.test(req.headers.get("authorization") ?? "");
+  const [, , area = "", id = "", verb = ""] = url.pathname.split("/"), dir = directory(env), t = sessionOf(req, env), keyed = area === "s" && !!keyOf(req);
   if (area === "setup") return setup(req, env); if (area === "ping") return json({ value: "ok" });
   // Live updates come first: a browser can't send our usual headers with them, so the page's address is checked instead.
   if (area === "s" && verb === "live") { if (!ours(req, env)) return refuse("no", "Open this from the hub."); const w = await who(req, env, id); if (!w.ok) return answer(w); const h = new Headers(req.headers); h.set("x-hub-person", w.value.actor.personId); return spaceOf(env, w.value.space.id).fetch(new Request(req.url, { headers: h })); }
@@ -41,7 +44,7 @@ async function api(req: Request, env: Env, url: URL): Promise<Response> {
   switch (area) {
     case "login": { const r = (await dir.signIn({ login: String(b.login ?? ""), password: String(b.password ?? ""), from: from(req), device: device(req) })) as Reply<string>; return r.ok ? json({ value: { ok: true } }, 200, { "set-cookie": setCookie(env, r.value, 180) }) : answer(r); }
     case "logout": if (t) await dir.signOut(t); return json({ value: { ok: true } }, 200, { "set-cookie": setCookie(env, "", 0) });
-    case "invite": { const tok = String(b.token ?? ""); if (id === "look") return answer(await dir.lookInvite(tok, t)); const s = (k: string) => (typeof b[k] === "string" ? (b[k] as string) : undefined), r = (await dir.acceptInvite(tok, { name: s("name"), login: s("login"), password: s("password"), asMe: b.asMe === true ? t : null, device: device(req) })) as Reply<string | null>; if (r.ok && r.value && t) await dir.signOut(t); return r.ok ? json({ value: { ok: true } }, 200, r.value ? { "set-cookie": setCookie(env, r.value, 180) } : {}) : answer(r); }
+    case "invite": { const tok = String(b.token ?? ""); if (id === "look") return answer(await dir.lookInvite(tok, t)); const s = (k: string) => (typeof b[k] === "string" ? (b[k] as string) : undefined), r = (await dir.acceptInvite(tok, { name: s("name"), login: s("login"), password: s("password"), asMe: b.asMe === true ? t : null, device: device(req), from: from(req) })) as Reply<string | null>; if (r.ok && r.value && t) await dir.signOut(t); return r.ok ? json({ value: { ok: true } }, 200, r.value ? { "set-cookie": setCookie(env, r.value, 180) } : {}) : answer(r); }
     case "hub": if (!t) return refuse("login", "You're signed out. Sign in again."); if (id === "apps") return answer(await dir.apps(t)); if (id === "app") return answer(await dir.setApp(t, String(b.name ?? ""), b.value ?? null)); return answer(await dir.ask(t, String(b.do ?? ""), b.with ?? {}));
     case "s": {
       const w = await who(req, env, id === "key" ? null : id); if (!w.ok) return answer(w); const { actor, space } = w.value, sp = spaceOf(env, space.id);

@@ -1,0 +1,86 @@
+/**
+ * A pretend platform that is also the judge. It imports nothing and shares no code with the hub. It only knows what was sent to it,
+ * and what a person had on the screen when they said yes. Everything in `wrong` is a broken promise.
+ */
+const MIN = 60_000, HOUR = 60 * MIN;
+export interface Place { title: string; text: string; options: string }
+/** What a person saw when they said yes. */
+export interface Seen { post: string; video: string; files: string[]; cover: string | null; at: number; /** They ticked "post it again". */ again: boolean; to: Record<string, Place>; /** Accounts where the screen told them it may be out already, and they went and looked. */ looked?: string[]; /** When they said it. */ when?: number }
+/** Everything the hub sends with something it wants made. */
+export interface Thing extends Place { token: string; account: string; target: string; post: string; video: string; files: string[]; cover: string | null }
+/** `make` is private, until `publish` or until the time given with `time`. `send` is public at once, and the same key never makes two. */
+export type Ask =
+  | { do: "make" | "send"; key: string; thing: Thing } | { do: "edit"; box: string; thing: Thing } | { do: "time"; box: string; at: number | null }
+  | { do: "look" | "publish" | "hide" | "drop"; box: string } | { do: "find"; key: string } | { do: "read" };
+export interface Answer { box?: string; state?: "none" | "working" | "ready" | "live"; at?: number; link?: string; no?: string }
+interface Box { id: string; key: string; thing: Thing; readyAt: number; sent: boolean; state: "working" | "ready" | "live"; at?: number; timer: number | null }
+export interface Live { thing: Thing; at: number; box: string; /** It went out by the platform's own timer after the yes was gone. */ loose?: boolean }
+
+export class Judge {
+  readonly wrong: string[] = []; live: Live[] = []; /** Login of each account. */ readonly tokens = new Map<string, string>(); readonly boxes = new Map<string, Box>(); private readonly keys = new Map<string, Box>(); private n = 0;
+  private readonly yes = new Map<string, Seen>(); /** When each yes was taken away. */ readonly gone = new Map<string, number>();
+  /** Was the platform out of reach for this account at some moment since then? Then a timer that could not be taken off in time is nobody's fault, but people have to hear about it. */
+  outOfReach: (t: Thing, since: number) => boolean = () => false;
+  constructor(private readonly later: (ms: number, run: () => void) => void, private readonly now: () => number, private readonly slow: () => number) {}
+  private no(what: string) { this.wrong.push(what); }
+
+  /* ---- what people do */
+  says(yes: Seen) { this.yes.set(yes.post, { ...yes, when: this.now() }); this.gone.delete(yes.post); }
+  /** The same yes, now for another cover or for fewer accounts. */
+  still(post: string, now: Partial<Seen>) { const y = this.yes.get(post); if (y) this.yes.set(post, { ...y, ...now }); }
+  takesBack(post: string) { if (this.yes.delete(post)) this.gone.set(post, this.now()); }
+  said(post: string) { return this.yes.get(post); }
+  /** Somebody puts the video on the account themselves, with their phone. */
+  byHand(video: string, account: string) { this.live.push({ thing: { token: "", account, target: "", post: "by hand", video, files: [], cover: null, title: "", text: "", options: "" }, at: this.now(), box: "phone" }); }
+  /** A person opens the account and looks for the video. */
+  sees(video: string, account: string) { return this.live.find((x) => x.thing.video === video && x.thing.account === account); }
+
+  /* ---- what the hub sends */
+  /** The very moment a request leaves the hub. If it makes something public, now or at a time, it has to be allowed right now. */
+  leaves(a: Ask) {
+    if (a.do === "send") { if (!this.keys.has(a.key)) this.mayGo(a.thing); return; } const b = "box" in a ? this.boxes.get(a.box) : undefined; if (!b) return;
+    if (a.do === "publish" && b.state !== "live") this.mayGo(b.thing);
+    if (a.do === "time" && a.at != null) { this.mayGo(b.thing, a.at); if (a.at <= this.now()) this.no(`${b.thing.target} was given a time that has gone by, which makes it public at once`); }
+    if (a.do === "edit" && (b.state === "live" || b.timer != null)) this.mayGo(a.thing, b.timer ?? undefined);
+  }
+  /** What is wrong with making this public, or null. */
+  private against(t: Thing, y: Seen | undefined): string | null {
+    if (!y) return "nobody said yes to it"; const p = y.to[t.account]; if (!p) return "that account was not in the yes"; const as = (x: unknown) => JSON.stringify(x);
+    for (const [k, was, is] of [["video", y.video, t.video], ["files", as(y.files), as(t.files)], ["cover", y.cover, t.cover], ["title", p.title, t.title], ["text", p.text, t.text], ["settings", p.options, t.options]] as const) if (was !== is) return `the yes was for another ${k}: ${String(was)} became ${String(is)}`; return null;
+  }
+  private mayGo(t: Thing, timer?: number) {
+    const y = this.yes.get(t.post), now = this.now(), who = `${t.target} (post ${t.post}, account ${t.account})`, bad = this.against(t, y);
+    if (this.tokens.get(t.account) !== t.token) this.no(`${who} used the login of another account`); if (bad) return this.no(`${who} is being made public, but ${bad}`);
+    if (timer != null) { if (timer !== y!.at) this.no(`${who} was given ${new Date(timer).toISOString()} and the yes was for ${new Date(y!.at).toISOString()}`); return; }
+    if (now < y!.at) this.no(`${who} is being made public ${Math.round((y!.at - now) / 1000)} seconds too early`);
+    if (now > y!.at + 3 * HOUR + MIN) this.no(`${who} is being made public ${((now - y!.at) / HOUR).toFixed(1)} hours late`);
+  }
+  /** Two posts of one video on one account: whoever said yes last must have been asked, or must have looked first. */
+  private asked(a: Seen | undefined, b: Seen | undefined, account: string) { const last = (a?.when ?? 0) >= (b?.when ?? 0) ? a : b; return !!last?.again || !!last?.looked?.includes(account); }
+  private goLive(b: Box, byTimer = false) {
+    if (b.state === "live") return; b.state = "live"; b.at = this.now(); b.timer = null; const t = b.thing, y = this.yes.get(t.post), same = this.live.find((x) => x.thing.target === t.target), other = this.live.find((x) => x.thing.video === t.video && x.thing.account === t.account); let loose = false;
+    if (byTimer) {
+      const bad = this.against(t, y) ?? (y!.at !== b.at ? "the yes is for another time by now" : null), since = this.gone.get(t.post) ?? 0; if (bad) { loose = true; if (this.now() - since > 2 * MIN && !this.outOfReach(t, since)) this.no(`${t.target} (post ${t.post}) went public by its own timer, but ${bad}, and there was time enough to stop it`); }
+    }
+    // The same post twice is always wrong, unless a person said "post it again" after the first was out (that can only happen when the hub's memory was put back).
+    if (same && !(y?.again && same.at < y.when!)) this.no(`${t.target} (post ${t.post}) went out twice on account ${t.account}: ${same.box} and ${b.id}`);
+    else if (other && !loose && !other.loose && !this.asked(y, this.yes.get(other.thing.post), t.account)) this.no(`video ${t.video} went to account ${t.account} twice (posts ${other.thing.post} and ${t.post}), and nobody was asked`);
+    this.live.push({ thing: t, at: b.at, box: b.id, ...(loose ? { loose } : {}) });
+  }
+  /** The request arrives and is carried out. */
+  does(a: Ask): Answer {
+    if (a.do === "read") return {};
+    if (a.do === "make" || a.do === "send") {
+      const had = a.do === "send" ? this.keys.get(a.key) : undefined; if (had) return { box: had.id };
+      const b: Box = { id: `box${++this.n}`, key: a.key, thing: a.thing, readyAt: this.now() + this.slow(), sent: a.do === "send", state: "working", timer: null }; this.boxes.set(b.id, b); if (b.sent) this.keys.set(a.key, b);
+      this.later(b.readyAt, () => { if (b.state !== "working" || !this.boxes.has(b.id)) return; b.state = "ready"; if (b.sent) this.goLive(b); else if (b.timer != null && b.timer <= this.now()) this.goLive(b, true); }); return { box: b.id };
+    }
+    const b = "box" in a ? this.boxes.get(a.box) : this.keys.get(a.key); if (!b) return { state: "none" };
+    if (a.do === "drop") { this.live = this.live.filter((x) => x.box !== b.id); this.boxes.delete(b.id); return { state: "none" }; }
+    if (a.do === "hide") { this.live = this.live.filter((x) => x.box !== b.id); b.state = b.state === "live" ? "ready" : b.state; b.timer = null; }
+    if (a.do === "edit") b.thing = a.thing;
+    if (a.do === "time") { if (b.state === "live") return { no: "It is public already." }; b.timer = a.at; if (a.at != null) this.later(Math.max(a.at, this.now()), () => { if (this.boxes.has(b.id) && b.timer === a.at && b.state === "ready") this.goLive(b, true); }); }
+    if (a.do === "publish") { if (b.state === "working") return { no: "It is not ready yet." }; if (b.state === "live") return { no: "It was published before." }; this.goLive(b); }
+    return { box: b.id, state: b.state, ...(b.state === "live" ? { at: b.at, link: `https://pretend.test/${b.id}` } : {}) };
+  }
+}

@@ -32,6 +32,8 @@ export default function Plan() {
 
 /** Where someone was when they opened a video, so Back lands on the same rows. */
 let left: { space: string; search: string; y: number; x: number; n: number } | null = null;
+/** How far each profile's board is scrolled sideways, for as long as the hub is open. */
+const sideways = new Map<string, number>();
 
 function Page() {
   const space = useSpace(), when = useWhen(), people = usePeople(), narrow = useNarrow(), search = useSearch(), { may } = space, fl = useFilters(START, ["view", "sort", "group", "older"]), { f } = fl;
@@ -39,7 +41,7 @@ function Page() {
   const q = useQ("videos.list", f.away ? { archived: true } : {}), want = useDeferredValue(f);
 
   /* ---- Back from a video lands on the same list and the same place ---- */
-  const [back] = useState(() => (left && left.space === space.id && left.search === location.search ? left : null)), drawn = useRef(0), side = useRef(back?.x ?? 0), at = useRef(location.search);
+  const [back] = useState(() => (left && left.space === space.id && left.search === location.search ? left : null)), drawn = useRef(0), side = useRef(back?.x ?? sideways.get(space.id) ?? 0), at = useRef(location.search);
   useEffect(() => { at.current = location.search; keepList("/plan"); }, [search]);
   useLayoutEffect(() => () => { left = /^\/[^/]+\/(video|page|board)\//.test(location.pathname) ? { space: space.id, search: at.current, y: scrollY, x: side.current, n: drawn.current } : null; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (back) requestAnimationFrame(() => scrollTo(0, back.y)); }, [back]);
@@ -71,17 +73,17 @@ function Page() {
     return () => clearTimeout(t);
   }, [moved]); // eslint-disable-line react-hooks/exhaustive-deps
   const details = useCallback((v: VideoCard) => setOpen(v.id), []), shows = useCallback((v: VideoCard) => fits(rowOf(v, now.current.when.tz, now.current.when.today), now.current.want), []);
-  const start: Start = { ...(f.kind ? { kind: f.kind as Kind } : {}), ...(f.who ? { who: f.who === NOBODY ? null : f.who } : {}), ...(f.hook ? { hook: f.hook } : {}), ...(f.series ? { series: f.series } : {}), ...(f.audience ? { audience: f.audience } : {}) }, one = open ? all.find((r) => r.v.id === open)?.v : null;
+  const start: Start = { ...(f.kind ? { kind: f.kind as Kind } : {}), ...(f.who ? { who: f.who === NOBODY ? null : f.who } : {}), ...(f.hook ? { hook: f.hook } : {}), ...(f.series ? { series: f.series } : {}), ...(f.audience ? { audience: f.audience } : {}) }, one = open ? all.find((r) => r.v.id === open)?.v : null, fill = useRef(start); fill.current = start;
   const look = (v: View) => { keep.set("plan-view", v === "board" ? "board" : v === "table" ? null : keep.get("plan-view")); setTicked(new Set()); fl.set({ view: v === "table" ? "" : v }); };
   // N opens "New video", unless someone is typing or a window is open.
-  useEffect(() => { if (!may.edit) return; const k = (e: KeyboardEvent) => { if (e.key !== "n" || e.ctrlKey || e.metaKey || e.altKey || (e.target as Element).closest("input,textarea,select,[contenteditable],[popover]") || document.querySelector("dialog[open]")) return; e.preventDefault(); setMaking({}); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [may.edit]);
+  useEffect(() => { if (!may.edit) return; const k = (e: KeyboardEvent) => { if (e.key !== "n" || e.ctrlKey || e.metaKey || e.altKey || (e.target as Element).closest("input,textarea,select,[contenteditable],[popover]") || document.querySelector("dialog[open]")) return; e.preventDefault(); setMaking(fill.current); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [may.edit]);
 
   const saves = useBasics().views.some((v) => v.screen === "plan") || (may.edit && Object.keys(fl.data).length > 0);
   const seg = <Seg label="Way of looking" value={view} onValue={look} options={narrow ? VIEWS.map(({ value, label }) => ({ value, label })) : VIEWS} />, person = [...people.list.map((p) => ({ value: p.id, label: p.name })), { value: NOBODY, label: "Nobody yet" }];
   const list = { rows, groups, edits, details, folded, unfolded, onFold: (open: boolean) => fl.set({ older: open ? "1" : "" }), first: back?.n ?? 0, onDrawn: (n: number) => { drawn.current = n; }, start, shows, moved };
   return (
     <>
-      <Top title="Plan">{!narrow && seg}{may.edit && <Button go icon={Plus} onClick={() => setMaking({})} title="New video (N)">New video</Button>}</Top>
+      <Top title="Plan">{!narrow && seg}{may.edit && <Button go icon={Plus} onClick={() => setMaking(start)} title="New video (N)">New video</Button>}</Top>
       {view === "notebook" ? <Notebook end={narrow && seg} first={list.first} onDrawn={list.onDrawn} /> : <>
       {!!q.data?.length && !f.away && <Needs room={narrow ? 2 : 3} small={narrow} />}
       <FilterBar of={fl} search="Search videos" views={narrow ? undefined : "plan"} end={narrow && seg} items={[
@@ -100,9 +102,9 @@ function Page() {
         { label: "Put away", key: "away", more: true, show: <Switch checked={f.away === "1"} onChecked={(on) => fl.set({ away: on ? "1" : "" })}>Show what was put away</Switch> },
       ]} />
       <Answer of={q} lines={8}>{(l) => (
-        !l.length && !f.away ? <Empty title="Nothing planned yet" action={may.edit && <Button go icon={Plus} onClick={() => setMaking({})}>New video</Button>}>{may.edit ? "Start with an idea. A title is enough." : "Videos show here as soon as someone adds one."}</Empty>
+        !l.length && !f.away ? <Empty title="Nothing planned yet" action={may.edit && <Button go icon={Plus} onClick={() => setMaking(start)}>New video</Button>}>{may.edit ? "Start with an idea. A title is enough." : "Videos show here as soon as someone adds one."}</Empty>
         : !rows.length ? <Empty title={f.q ? `Nothing matches "${f.q.trim()}"` : f.away && fl.n === 1 ? "Nothing has been put away" : "No video fits these filters"} action={<div className="row"><Button onClick={fl.clear}>{f.away && fl.n === 1 ? "Back to the plan" : "Clear the filters"}</Button>{may.edit && f.q && !f.away && <Button icon={Plus} onClick={() => setMaking({ ...start, title: f.q.trim() })}>Add it as a new video</Button>}</div>}>{f.q ? "Titles, numbers, series, notes and scripts were searched." : f.away && fl.n === 1 ? "What you put away can be brought back from here." : "Take one off, or clear them all."}</Empty>
-        : view === "board" ? <Board rows={wanted} edits={edits} details={details} open={looking || f.older === "1"} unfolded={unfolded} onFold={list.onFold} moved={moved} side={side.current} onSide={(x) => { side.current = x; }} />
+        : view === "board" ? <Board rows={wanted} edits={edits} details={details} open={looking || f.older === "1"} unfolded={unfolded} onFold={list.onFold} moved={moved} first={back ? Math.ceil((back.y + innerHeight) / 120) : 0} side={side.current} exact={!!back?.search.includes("view=board")} look={JSON.stringify({ ...want, stage: "", view: "", sort: "", group: "", older: "", saved: "" })} onSide={(x) => { side.current = x; sideways.set(space.id, x); }} />
         : narrow ? <PlanCards {...list} group={f.group} />
         : <PlanTable {...list} sort={f.sort} onSort={(sort) => fl.set({ sort })} group={f.group} onGroup={(group) => fl.set({ group })} ticked={ticked} onTicked={setTicked} onHold={setHeld} />
       )}</Answer>

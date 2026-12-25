@@ -21,7 +21,7 @@ import { placementLabel } from "./youth";
 import { brandsOf } from "./sponsorDeals";
 import { trainingLeft } from "./week";
 import { managerTalkDue, isOpen } from "./unlocks";
-import { fixtureTimestamp } from "./calendar";
+import { divisionOf, fixtureTimestamp } from "./calendar";
 
 export type NeedId = "season-end" | "youth-week" | "boss-talk" | "sponsor-offers" | "training" | "phone" | "match-today";
 
@@ -105,11 +105,21 @@ export function transferWindowWeeks(career: Pick<CareerState, "fixtures" | "play
 }
 const DAY = 86400000;
 
+/** Home says it only in the season's last weeks (J1, Harry, 25 Dec 2026: "only in the last four weeks"). */
+export const WINDOW_LINE_WEEKS = 4;
+export const windowLineDue = (weeks: number | null): boolean => weeks !== null && weeks <= WINDOW_LINE_WEEKS;
+
 /** The Home line for it, or null. */
 export function transferWindowLine(weeks: number | null): string | null {
   if (weeks === null) return null;
   if (weeks === 0) return "Transfer window opens this week";
   return `Transfer window opens in ${weeks} week${weeks === 1 ? "" : "s"}`;
+}
+
+/** What Home shows: the line, in the last four weeks only; else null. */
+export function homeWindowLine(career: Pick<CareerState, "fixtures" | "player" | "season" | "division">): string | null {
+  const weeks = transferWindowWeeks(career, divisionOf(career));
+  return windowLineDue(weeks) ? transferWindowLine(weeks) : null;
 }
 
 /** The inputs, from a career and what page.tsx already knows. */

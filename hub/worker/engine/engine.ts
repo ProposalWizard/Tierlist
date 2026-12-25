@@ -35,6 +35,8 @@ export class Engine {
   link(f: { key: string }, days = 3) { return linkTo(this.env, f.key, this.now, { days }); }
   /** The real address, or the pretend one on a developer's machine. */
   host(real: string) { return hostOf(this.env, real); }
+  /** Accounts' posts being worked on right now, so two jobs never touch the same upload at once (see ./post.ts). */
+  readonly busy = new Set<string>();
   /** Calls to other services since this run of the clock began. */
   calls = 0;
   /** fetch that gives up, so one stuck service can't hold the clock. Every call to another service goes through here, so they can be counted. */

@@ -404,7 +404,7 @@ function MenuShopNew({ career, onBack, onBuyKib, onBuyBoot, onBuyItem, onBuyFrom
         </div>
 
         {/* ── The big product card (swipe it for the next item) ── */}
-        <ClubCard glow={glow} className="lgs-hero mt-2" data-hero={key} role="group" tabIndex={0} aria-label={v.name}
+        <ClubCard glow={glow} className="lgs-hero mt-2" data-hero={key} data-own-swipe role="group" tabIndex={0} aria-label={v.name}
           onPointerDown={onHeroDown} onPointerUp={onHeroUp} onPointerCancel={() => { swipe.current = null; }}
           onKeyDown={(e) => { if (e.key === "ArrowRight") goItem(i + 1); if (e.key === "ArrowLeft") goItem(i - 1); }}>
           <div className={`lgs-hero-pic ${v.lockAt !== null ? "lgs-locked" : ""}`}>{v.pic(lv)}</div>
