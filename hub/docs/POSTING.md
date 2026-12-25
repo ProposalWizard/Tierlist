@@ -72,7 +72,7 @@ A test that switches the hub off and on again needs a new `Engine`: what was sti
 ## How to prove it again
 
 A normal `npx vitest run` tries a small part of all this. After any change to how posts go out, run everything once, in `hub/` and one
-file after the other (about half an hour):
+file after the other (about three quarters of an hour on a busy machine, 12 minutes of it for the thousand lives):
 
 ```
 SWEEP=full npx vitest run --maxWorkers=1 tests/{stops,lastsecond,midway,soak,lies,taken-back,youtube,meta}.test.ts
@@ -88,11 +88,11 @@ LIVES=1000 FROM=8000 npx vitest run tests/soak.test.ts -t "made-up lives"
 | `soak` | made-up lives of a profile: people and chats do everything they can think of, the platforms misbehave, the site is switched off | 1 min for 84 lives, 10 to 12 min for 1,000 |
 | `lies` | it is out, and the platform says something else, changes its story, or somebody presses a button meanwhile | 7 min |
 | `taken-back` | the yes is taken away while YouTube is wrong or silent: 2,880 scenes | 6 min |
-| `youtube`, `meta`, `service` | every kind of trouble at every request, and many random days or weeks | a few minutes each |
+| `youtube`, `meta`, `service` | every kind of trouble at every request, and many random days or weeks | 3, 3 and 6 min |
 
-What they said on 25 December 2026, about the version that went live that day: 2,084 made-up lives with 312,600 steps, 13,852 posts
-went out while the hub was switched off 18,692 times, none twice and none without a yes. The numbers up to 84 and from 1000 to 7999 have
-been used, so take others: the same number is the same life for as long as nothing changes.
+What they said on 25 December 2026: all green. In 2,084 made-up lives with 312,600 steps 13,852 posts went out, while the hub was switched
+off 18,692 times: none twice, and none without a yes. The numbers up to 84 and from 1000 to 7999 have been used, so take others: the same
+number is the same life for as long as nothing changes.
 
 **When something is red**
 

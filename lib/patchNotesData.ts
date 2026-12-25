@@ -143,6 +143,134 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
       ]
     },
     {
+      "version": "0.166",
+      "title": "Leo's patch notes: Moss & Bramble, an online two-player platformer",
+      "author": "Leo",
+      "publishedAt": "2026-12-25T13:26:05Z",
+      "updatedAt": "2026-12-25T14:22:39Z",
+      "artifactUrl": null,
+      "updateNote": "Round 2: lives, a continues count, and carrying and throwing each other.",
+      "updates": [
+        {
+          "at": "2026-12-25T13:26:05Z",
+          "where": "Whole note",
+          "note": "First version: eight places, online with a friend."
+        },
+        {
+          "at": "2026-12-25T14:22:39Z",
+          "where": "Round 2, top of the page",
+          "note": "Round 2: lives, a continues count, and carrying and throwing each other."
+        }
+      ],
+      "summary": "A new run-and-jump game for two, open to the team and testers only at /mb. Play it online with a friend, on phones or computers. It is our own game: our own characters, places, art and music. It has not been tried on a real phone.",
+      "stats": [
+        {
+          "value": "2",
+          "label": "players, online"
+        },
+        {
+          "value": "8",
+          "label": "places"
+        },
+        {
+          "value": "24",
+          "label": "hidden seeds"
+        },
+        {
+          "value": "Team only",
+          "label": "who can open it"
+        }
+      ],
+      "sections": [
+        {
+          "kind": "added",
+          "title": "Check these",
+          "items": [
+            {
+              "title": "Count your continues",
+              "detail": "Five lives each. Run out and your continues go up by one. The map shows who has fewest."
+            },
+            {
+              "title": "Carry and throw your friend",
+              "detail": "Stand next to them and hold the pink hand, or Shift. Let go to throw."
+            },
+            {
+              "title": "Slam next to your friend",
+              "detail": "It knocks them away."
+            },
+            {
+              "title": "Puff up",
+              "detail": "The small button above jump, or Q. Your friend pops you."
+            },
+            {
+              "title": "Play with a friend",
+              "detail": "/mb, Play with a friend, Send the link. They open it, then Pick a place. They must be on the team or a tester."
+            },
+            {
+              "title": "Try the thumb controls",
+              "detail": "Slide between the arrows, green arrow jumps, down arrow slams in the air."
+            },
+            {
+              "title": "Find a hidden seed",
+              "detail": "Three in every place."
+            },
+            {
+              "title": "Beat the beetle king",
+              "detail": "Place 4. Jump on him while he sits dazed."
+            },
+            {
+              "title": "Two on one computer",
+              "detail": "Two on this screen: one keyboard, or controllers."
+            },
+            {
+              "title": "Listen",
+              "detail": "Sound and music on. Nobody has listened to it yet."
+            }
+          ]
+        },
+        {
+          "kind": "added",
+          "title": "What is new",
+          "items": [
+            {
+              "title": "Online for two",
+              "detail": "A room with a five-letter code or a link. One is Moss, the other is Bramble."
+            },
+            {
+              "title": "You help each other",
+              "detail": "Bounce off your friend's head to reach higher. If you fall, you float back in beside them."
+            },
+            {
+              "title": "Losing signal does not end it",
+              "detail": "Refresh and you land back in the same place, with everything you both collected."
+            },
+            {
+              "title": "Eight places",
+              "detail": "Meadow, caves, treetops, dusk, ice and night, with a boss in the fourth and the eighth."
+            }
+          ]
+        },
+        {
+          "kind": "known",
+          "title": "Known issues",
+          "items": [
+            {
+              "title": "Not tried on a real phone",
+              "detail": "Only in phone-sized test browsers."
+            },
+            {
+              "title": "Your friend must be on the team or a tester",
+              "detail": "The page is locked."
+            },
+            {
+              "title": "Progress stays on one device",
+              "detail": "Another phone starts from the first place."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.165",
       "title": "Harry's patch notes: A football game you change by whispering",
       "author": "Harry",
