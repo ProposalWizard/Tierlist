@@ -1201,7 +1201,7 @@ Harry, on a Medium crop: "I just don't like how pixely the players look … comp
 Only the camera moves; sizes never change.
 - **Corners** (`CORNER_CAM` in `match2dCam.ts`, `pick: "glide"`): the corner starts wide on view B (lower, turned 35°) or C (taker, ball, box, keeper and goal), seeded per corner while Harry sees both. From the kick it eases to view A (the box) in 0.42 s, following the landing spot. A, B and C can each be held with `pick`.
 - **Byline crosses** take the corner's camera and glide (`CORNER_CAM_KINDS`). 3D only.
-- **Cutbacks and tight angles** (`KIND_CAM`, `solveKindCam`, 3D only, Harry 12 Oct 2026): a cutback is side-on from the ball's touchline, framed on the action (men ~30–38 px, was ~15 px at 85 m). A tight angle is FIFA-style: low (30°) behind the taker, turned 14° over his shoulder so his body never hides the ball, the ball 70% down, the goal and keeper ahead. Both keep the drag room. Tests: `tests/star/match2dCam.mts`; numbers: `scripts/cam3d/kindCamProbe.mts`.
+- **Cutbacks and tight angles** (`KIND_CAM`, `solveKindCam`, 3D only, Harry 12 Oct 2026): a cutback is side-on from the ball's touchline, framed on the action (men ~30–38 px, was ~15 px at 85 m). A tight angle is FIFA-style: low (30°) behind the taker, turned 14° over his shoulder so his body never hides the ball, the ball 70% down, the goal and keeper ahead. Both keep the drag room. (The code left on 25 Dec 2026: every chance uses `gameCam.ts` now.)
 - **Camera swipe** (`ORBIT`, `orbitCamera`): a one-finger sideways drag that starts on open grass while aiming turns the view round the ball, ±45°; it eases back when the chance ends. The press is held back from the 2D game until it shows what it is, so a swipe never reaches it (no kick, no order). A press on the ball or a team-mate works as before.
 - **Far, small men** (`SMALL_INK` in `smallMen.ts`): under 70 drawing px tall the ink thins, the light/shade step gets a soft edge and the face/hair map's mip bias fades. Above it, nothing changes.
 - **Zoom** (`camZoom.ts`): two-finger pinch in the match, Settings → "3D match zoom", and the mouse wheel. -1 is closest, 0 the default, 1 the whole scenario the 2D draws. It keeps between chances. A second finger lifts the first touch where it started (a zero-length drag, so no kick).
@@ -1513,8 +1513,10 @@ down, men about 20 px tall, no goal, no faces, no crowd. Numbers from other game
   13 to 20% of the height, the ball 64 to 70% down, the goal's both posts and bar on the screen, room for a full-power
   drag under the ball, you never over the ball or the lane. `GameDirector` eases between chances, follows a shot in and
   holds on the net. Sizes never change (RUL-3D-006). To tune it, change `GAME_CAM`, never a chance's own numbers.
-- `lib/star/style3d/match2dCam.ts` is the OLD camera's maths. The game no longer solves with it (see "3D match camera: the
-  2D's own frame", "One fixed size, the set-piece camera" and "Camera: corners, zoom, penalty" above: history).
+- `lib/star/style3d/match2dCam.ts` keeps the frame that shows everything the 2D draws (the far end of the zoom, a replay's
+  camera) and the turning and tilting. The old closer cameras for set pieces, corners, crosses, cutbacks and tight angles
+  are gone; the sections above about them ("3D match camera: the 2D's own frame", "Camera: corners, zoom, penalty") are
+  history.
 - **Touch**: `engineView.ts` finds the grass under the finger and hands the 2D canvas that spot. A drag keeps its own
   length on the glass, so a kick is as hard as before; only its direction is read off the grass.
 - **The dribble run** (`RUN_CAM`): 2.4 m up and 5.5 m behind YOUR SPOT IN THE MATCH (figure "you"), never the drawn body
@@ -1523,8 +1525,12 @@ down, men about 20 px tall, no goal, no faces, no crowd. Numbers from other game
 - **Wide screens** (`Match3DLayer` `wide`, the career match): from 540 px of window the 3D picture fills it. The 2D
   canvas under it keeps the size it was measured at, so a touch and a kick are the same. The score and the stats go to
   the top corners (`STAGE_CSS`; names `data-match-*` in CanvasMatch). A new thing on the match screen needs a look here.
+- **Turned or tilted by a finger** (`match2dCam.ts` `solveTurnFit`, test `tests/star/match2dCam.mts`): worked out exactly
+  from the game's own camera: the least step back that keeps the ball and the whole goal on the screen, the least rise
+  that keeps the pitch at 60% of it. No searching, so it follows the finger without popping (0.5 ms on the build machine).
+- **Numbers for every chance kind**: `npx tsx scripts/cam3d/framingDiag.mts [width height]`.
 - **The match's own grass, net and stand** (`createRealLook(..., { play: true })`): `real/playGrass.ts` (stripes a dark
-  band never under half the light one, damp soil), `real/arena.ts` `PLAY_VIEW` (net, posts, boards, wall). Drills and
+  band never under half the light one, damp soil), `real/arena.ts` `PLAY_VIEW` (net, posts, boards, wall, sky). Drills and
   videos keep the first look; one word gives them this one.
 - **The crowd is people** (`real/playCrowd.ts`, test `tests/star/playCrowd.mts`): 176 drawn people on a canvas made at
   load (no download), one strip of the picture = one whole row, heads above shoulders. An arm or a scarf held up is a
