@@ -148,7 +148,8 @@ export interface RealRecordRow {
 }
 
 export interface OverviewItem {
-  /** The shop item's base id ("phone"), for its drawing (StylePicture). */
+  /** The item's id and base id ("phone-one", "phone"), for its picture (ThingPicture). */
+  id: string;
   base: string;
   name: string;
   level: number;
@@ -437,16 +438,17 @@ export function careerOverview(career: CareerState, opts: { calendarYears?: bool
   }));
 
   // ── Life ──
-  // One drawing per thing owned: the highest level of each.
+  // One picture per thing owned, homes first, then cars, then the rest; the grandest first in each.
   const top = new Map<string, OverviewItem>();
+  const worth = new Map<string, number>();
   for (const it of career.ownedItems ?? []) {
     const base = it.baseId ?? it.id;
     const level = it.level ?? 1;
     const had = top.get(base);
-    if (!had || level > had.level) top.set(base, { base, name: it.name, level, category: it.category });
+    if (!had || level > had.level) { top.set(base, { id: it.id, base, name: it.name, level, category: it.category }); worth.set(base, it.lifestyleValue ?? 0); }
   }
   const order = { property: 0, vehicle: 1, item: 2 } as const;
-  const items = Array.from(top.values()).sort((a, b2) => order[a.category] - order[b2.category] || b2.level - a.level);
+  const items = Array.from(top.values()).sort((a, b2) => order[a.category] - order[b2.category] || (worth.get(b2.base) ?? 0) - (worth.get(a.base) ?? 0));
   const deals = career.brands?.deals ?? [];
   const life: CareerOverviewData["life"] = {
     money: career.money,

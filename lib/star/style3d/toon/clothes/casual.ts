@@ -38,7 +38,7 @@ const SHIRTS = ["#c9d7ea", "#f1efe9", "#a9b8a0", "#d9cbb4"];
 const JEANS = ["#34507a", "#2a3550", "#3f4650", "#1f2126"];
 const CHINOS = ["#b79b6e", "#3a3f48", "#6d6552", "#2c3a4f"];
 const JOGGERS = ["#2e3138", "#1c1e22", "#3a3f48"];
-const TRAINERS = ["#f2f2ef", "#e8e4dc", "#1c1c1e"];
+const TRAINERS = ["#f2f2ef", "#34527e", "#1c1c1e", "#8e3530", "#7c828a", "#3f5f4a"];
 
 /**
  * What a guest wears at home. `mate`: a team-mate (a quarter in the club's training wear, the rest casual).

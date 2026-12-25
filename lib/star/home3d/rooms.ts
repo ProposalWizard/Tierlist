@@ -268,15 +268,19 @@ export interface HomeStuff {
   horse: boolean;
   tv: boolean;
   console: boolean;
+  pc: boolean;
+  speakers: boolean;
+  tablet: boolean;
   art: boolean;
   suit: boolean;
 }
 
-export const NO_STUFF: HomeStuff = { watches: [], jewellery: [], cans: 0, bike: false, jet: false, horse: false, tv: false, console: false, art: false, suit: false };
+export const NO_STUFF: HomeStuff = { watches: [], jewellery: [], cans: 0, bike: false, jet: false, horse: false, tv: false, console: false, pc: false, speakers: false, tablet: false, art: false, suit: false };
 
 /** Your things, from the shop items you own and your cans. */
 export function homeStuffOf(career: Pick<CareerState, "ownedItems"> & { kibCans?: CareerState["kibCans"]; horse?: CareerState["horse"] }): HomeStuff {
-  const ids = new Set((career.ownedItems ?? []).map((it) => baseIdOf(it)));
+  // (a worn-out thing is gone from the house, as it is from your fame and your outfit)
+  const ids = new Set((career.ownedItems ?? []).filter((it) => it.seasonsLeft !== 0).map((it) => baseIdOf(it)));
   const k = career.kibCans;
   return {
     watches: ([["smartwatch", "smart"], ["gold", "gold"], ["rolex", "luxury"]] as const).filter(([id]) => ids.has(id)).map(([, w]) => w),
@@ -286,7 +290,10 @@ export function homeStuffOf(career: Pick<CareerState, "ownedItems"> & { kibCans?
     jet: ids.has("jet"),
     horse: !!career.horse,
     tv: ids.has("tv"),
-    console: ids.has("console") || ids.has("gaming-pc"),
+    console: ids.has("console"),
+    pc: ids.has("gaming-pc"),
+    speakers: ids.has("music"),
+    tablet: ids.has("tablet"),
     art: ids.has("art"),
     suit: ids.has("suit"),
   };

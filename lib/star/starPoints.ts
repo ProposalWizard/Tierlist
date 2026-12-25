@@ -1,3 +1,4 @@
+import { isTopThing } from "./shopDefaults";
 import type { CareerState, Fixture, MatchStats, Skills } from "./types";
 import { divisionOf, leagueNameFor, type CareerDivision } from "./calendar";
 import { clubReputation } from "./clubReputation";
@@ -231,7 +232,8 @@ const SKILLS: (keyof Skills)[] = ["pace", "power", "technique", "vision", "freeK
 const DIV_ORDER: CareerDivision[] = ["national_league", "league_two", "league_one", "championship", "premier"];
 const count = (career: CareerState, competition: string) => career.trophies.filter(t => t.competition === competition).length;
 const ownsClub = (career: CareerState) => (career.investments ?? []).some(i => i.percent >= 50.1);
-const topItems = (career: CareerState) => (career.ownedItems ?? []).filter(i => i.level === 5);
+/** Things at the top of the range: £100,000 or more in the shop, or an old save's level 5 (shopDefaults.ts isTopThing). */
+const topItems = (career: CareerState) => (career.ownedItems ?? []).filter(isTopThing);
 const ownsIsland = (career: CareerState) => topItems(career).some(i => (i.baseId ?? i.id) === "island");
 
 export interface StarBreakdown { match: number; trophies: number; awards: number; milestones: number; status: number }
@@ -298,7 +300,7 @@ export function pointLines(career: CareerState): StarLine[] {
   add("fame", "status", "Fame", X.fame.reduce((s, [min, sp]) => (fame >= min ? sp : s), 0));
   add("owner", "status", "Owning a club", ownsClub(career) ? X.clubOwner : 0);
   const top = topItems(career);
-  add("items", "status", "Top-level things you own", top.reduce((s, i) => s + ((i.baseId ?? i.id) === "island" ? X.island : X.topItem), 0), top.length);
+  add("items", "status", "Things worth £100,000 or more", top.reduce((s, i) => s + ((i.baseId ?? i.id) === "island" ? X.island : X.topItem), 0), top.length);
   add("president", "status", "A presidency", career.governingBodyPresidencies?.length ? X.president : 0);
   return out;
 }
@@ -491,7 +493,7 @@ export const LEGEND_TASKS: LegendTask[] = [
   { id: "achievements", label: "Unlock every achievement", done: c => achievementsOn(c.achievements).every(a => c.achievements.includes(a.id)), progress: c => `${ACHIEVEMENTS.filter(a => c.achievements.includes(a.id)).length} / ${achievementsOn(c.achievements).length}` },
   { id: "records", label: "Beat every record", done: c => RECORDS.every(r => recordBeaten(c, r)), progress: c => `${RECORDS.filter(r => recordBeaten(c, r)).length} / ${RECORDS.length}` },
   { id: "icon", label: "Icon fame and 95 reputation", done: c => fameOf(c) >= LEGEND.fame && c.reputation >= LEGEND.reputation, progress: c => `Fame ${Math.round(fameOf(c))} / ${LEGEND.fame} · Reputation ${Math.round(c.reputation)} / ${LEGEND.reputation}` },
-  { id: "owner", label: "Own a club and a level-5 Private Island", done: c => ownsClub(c) && ownsIsland(c), progress: c => `Club ${ownsClub(c) ? "✓" : "✗"} · Island ${ownsIsland(c) ? "✓" : "✗"}` },
+  { id: "owner", label: "Own a club and a Private Island", done: c => ownsClub(c) && ownsIsland(c), progress: c => `Club ${ownsClub(c) ? "✓" : "✗"} · Island ${ownsIsland(c) ? "✓" : "✗"}` },
 ];
 
 // ── Putting it together ─────────────────────────────────────────────────────

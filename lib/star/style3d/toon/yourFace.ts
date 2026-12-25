@@ -18,6 +18,7 @@
  * every other place that builds you (the garden, the shop, the house, the street, the casino, training). Not the
  * match: your man there is 35 pixels tall and is not built as `you`.
  */
+import { ageFace, ageLook, beardForAge } from "../../people/age";
 import { beardAt } from "../../people/grooming";
 import type { Person3D } from "../../people3d";
 import { SKIN_TONES } from "../../playerIdentity";
@@ -81,6 +82,10 @@ const BY_TONE = ["white", "white", "latin", "latin", "mixed", "black", "black", 
  * with stubble 0 … 1 in its place. A head with no beard modelled in wears its step 3 as stubble 1.
  */
 export function yourBeard(pick: ToonPick = toonYou(), head: ToonHead = pick.head) {
+  const b = yourBeardAsCut(pick, head), years = pick.hairLook?.age;
+  return years === undefined ? b : beardForAge(b, ageLook("your-face", years, { you: true }).beard);
+}
+function yourBeardAsCut(pick: ToonPick, head: ToonHead) {
   const S = BEARD_STYLES, cut = pick.hairLook?.cut;
   // the barber's own count of weeks: every week a little longer than the last (people/grooming.ts)
   if (pick.hairLook?.beardWeeks !== undefined) return beardAt(pick.hairLook.beardWeeks);
@@ -101,10 +106,10 @@ export function yourFaceId(pick: ToonPick = toonYou(), own: ToonHead = pick.head
   const H = HEADS[own] ?? HEADS.h3!;
   const tone = skinIndex(pick.skin);
   // (a fixed seed: nothing about your face is rolled from your name)
-  const base = faceIdFor("your-face", BY_TONE[tone], { skin: pick.skin, hair: pick.hair, age: 22, role: "player", beard: "none", faceType: "base" });
+  const base = faceIdFor("your-face", BY_TONE[tone], { skin: pick.skin, hair: pick.hair, role: "player", beard: "none", faceType: "base" });
   const irisName = tone <= 2 ? H.colour : H.dark;
   const L = LIPS[BY_TONE[tone]];
-  return {
+  const face: FaceId = {
     ...base,
     ...eyeOfShape(H.eyes), ...H.eye, eyeW: H.w, eyeUp: H.up, eyeLow: H.low, irisR: H.iris,
     eyeGap: 0, eyeDy: 0, underEye: 0, irisName, iris: IRIS_COLOURS[irisName],
@@ -114,6 +119,9 @@ export function yourFaceId(pick: ToonPick = toonYou(), own: ToonHead = pick.head
     ...yourBeard(pick, own), ...yourHairGrown(pick),
     shape: H.shape as FaceId["shape"],
   };
+  // your own age, a season older each summer (people/age.ts; the same face, younger or older)
+  const years = pick.hairLook?.age;
+  return years === undefined ? face : ageFace(face, "your-face", years, { you: true });
 }
 /** [upper thin, upper full, lower thin, lower full] (metres), faceId.ts HERITAGE_FEATURES' own ranges. */
 const LIPS = { white: [0.0032, 0.0048, 0.0048, 0.0066], latin: [0.0034, 0.0056, 0.005, 0.0076], mixed: [0.0038, 0.006, 0.0054, 0.008], black: [0.0042, 0.0064, 0.006, 0.0084] } as const;

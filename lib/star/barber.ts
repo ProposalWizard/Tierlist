@@ -33,6 +33,7 @@
 import type { CareerState } from "./types";
 import type { ToonHead } from "./style3d/toon/bodies";
 import { TOON_HAIR_BASE, type HairTexture, type ToonHair } from "./style3d/toon/hairStyles";
+import { ageLook, beardStepCap } from "./people/age";
 import { WAGE_FLOOR } from "./economy";
 import { formatMoney, MONEY_SIGN } from "./money";
 import { gapKey, nextMatchInfo } from "./life/clock";
@@ -242,6 +243,9 @@ export interface HairNow {
   untidy: boolean;
 }
 
+/** How much beard your age can grow, 0 none … 1 all of it. */
+export const yourBeardAge = (p: { age?: number } | undefined) => (typeof p?.age === "number" ? ageLook("your-face", p.age, { you: true }).beard : 1);
+
 /** Your hair and beard this week. */
 export function hairNow(c: Pick<CareerState, "hair" | "player" | "season" | "week">, head: ToonHead): HairNow {
   const h = hairState(c, head);
@@ -251,6 +255,8 @@ export function hairNow(c: Pick<CareerState, "hair" | "player" | "season" | "wee
   const hairStep = Math.min(MAX_GROWTH, Math.floor(weeks / HAIR_WEEKS));
   const beardWeeks = BEARD_AGE[h.beard0] + bw;
   let beard = 0; while (beard < 4 && beardWeeks >= BEARD_FROM[beard + 1]) beard++;
+  // no more than your age can grow (RUL-3D-016: nothing at 16, stubble at 18 or 19, all of it from about 23)
+  beard = Math.min(beard, beardStepCap(yourBeardAge(c.player)));
   return { style: settlesTo(h.style, weeks), cut: h.style, texture: h.texture, hairStep, beard, hairWeeks: weeks, beardWeeks, weeks, untidy: weeks >= UNTIDY_WEEKS };
 }
 
@@ -264,10 +270,12 @@ export interface HairLook3d {
   cut: { scalp: number; beard: number; stubble: number; pattern: number };
   /** Weeks since the cut and since a clean shave; how coily your hair is; the career's week (everybody else's hair grows by it). */
   hairWeeks?: number; beardWeeks?: number; coily?: number; week?: number;
+  /** How old you are this season (people/age.ts). */
+  age?: number;
 }
 const COILY: Record<HairTexture, number> = { straight: 0, wavy: 0.1, curly: 0.55, coily: 1 };
 /** `grown`: weeks since the cut, the beard's own weeks, your hair type, the career's week. Without it: fresh from the chair. */
-export function hairLook3d(style: HairStyleId, beard: number, yourHead: ToonHead, grown: { hairWeeks?: number; beardWeeks?: number; texture?: HairTexture; week?: number } = {}): HairLook3d {
+export function hairLook3d(style: HairStyleId, beard: number, yourHead: ToonHead, grown: { hairWeeks?: number; beardWeeks?: number; texture?: HairTexture; week?: number; age?: number } = {}): HairLook3d {
   const info = STYLES[style];
   const head = style === "own" ? yourHead : closeCutHeadFor(yourHead);
   const modelled = BEARD_HEADS.includes(head);
@@ -283,7 +291,7 @@ export function hairLook3d(style: HairStyleId, beard: number, yourHead: ToonHead
   return {
     head, mesh: info.mesh, cut: { scalp: (info.scalp ?? 0) * back, beard: beardOff, stubble, pattern: back > 0.25 ? info.pattern ?? 0 : 0 },
     hairWeeks: hw, beardWeeks: grown.beardWeeks ?? BEARD_AGE[Math.max(0, Math.min(4, Math.round(beard)))],
-    ...(grown.texture ? { coily: COILY[grown.texture] } : {}), ...(grown.week !== undefined ? { week: grown.week } : {}),
+    ...(grown.texture ? { coily: COILY[grown.texture] } : {}), ...(grown.week !== undefined ? { week: grown.week } : {}), ...(grown.age !== undefined ? { age: grown.age } : {}),
   };
 }
 
@@ -291,12 +299,12 @@ export function hairLook3d(style: HairStyleId, beard: number, yourHead: ToonHead
 export function yourHairLook3d(c: Pick<CareerState, "hair" | "player" | "season" | "week">, yourHead: ToonHead): HairLook3d {
   const n = hairNow(c, yourHead);
   // (the cut itself, not what it has settled to: a fade fills in from the fade)
-  return hairLook3d(n.cut, n.beard, yourHead, { hairWeeks: n.hairWeeks, beardWeeks: n.beardWeeks, texture: n.texture, week: absWeek(c) });
+  return hairLook3d(n.cut, n.beard, yourHead, { hairWeeks: n.hairWeeks, beardWeeks: n.beardWeeks, texture: n.texture, week: absWeek(c), age: c.player?.age });
 }
 
 /** A key that changes only when the look changes (the page re-sets your 3D player on it). */
 export function hairLookKey(l: HairLook3d): string {
-  return `${l.head}|${l.mesh ?? ""}|${l.cut.scalp}|${l.cut.beard}|${l.cut.stubble}|${l.cut.pattern}|${l.hairWeeks ?? 0}|${l.beardWeeks ?? 0}|${l.coily ?? 0}`;
+  return `${l.head}|${l.mesh ?? ""}|${l.cut.scalp}|${l.cut.beard}|${l.cut.stubble}|${l.cut.pattern}|${l.hairWeeks ?? 0}|${l.beardWeeks ?? 0}|${l.coily ?? 0}|${l.age ?? ""}`;
 }
 
 // ── The barber ────────────────────────────────────────────────────────────

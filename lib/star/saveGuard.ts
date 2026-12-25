@@ -69,7 +69,7 @@ import { DIVISION_BASE_WAGE, PREMIER_WAGE_CAP, REPUTATION_PREMIUM_MAX,
   SIGNING_ON_WEEKS_MAX, WAGE_FLOOR, standingMultiplier, tierWeeklyIncome, typicalWeeklyWage, bootPriceForWage } from "./economy";
 import { SKILL_MAX, SKILL_TOP, keepFor, skillFromStars, starsOf as ladderStarsOf, totalStars } from "./trainingLevels";
 import { aerialFromOld } from "./aerial";
-import { BOOT_LEVELS, BOOTS_CATALOGUE_DEFAULT, KIB_CANS_DEFAULT, LIFESTYLE_LEVELS, LIFESTYLE_ITEMS_DEFAULT } from "./shopDefaults";
+import { BOOT_LEVELS, BOOTS_CATALOGUE_DEFAULT, KIB_CANS_DEFAULT, LIFESTYLE_LEVELS, LIFESTYLE_ITEMS_DEFAULT, SHOP_ITEMS_DEFAULT } from "./shopDefaults";
 import { computeStarRating, honoursBefore } from "./rating";
 import type { CareerState } from "./types";
 import { MONEY_SIGN } from "./money";
@@ -398,7 +398,7 @@ const BOOT_PRICE = cheapest([...BOOTS_CATALOGUE_DEFAULT, ...BOOT_LEVELS], b => b
 /** Most matches a pair gives, so a stacked pair is never over-counted. */
 const BOOT_MATCHES = new Map<string, number>();
 for (const b of [...BOOTS_CATALOGUE_DEFAULT, ...BOOT_LEVELS]) BOOT_MATCHES.set(b.id, Math.max(BOOT_MATCHES.get(b.id) ?? 0, b.matches));
-const ITEM_PRICE = cheapest([...LIFESTYLE_ITEMS_DEFAULT, ...LIFESTYLE_LEVELS], i => i.price);
+const ITEM_PRICE = cheapest([...LIFESTYLE_ITEMS_DEFAULT, ...LIFESTYLE_LEVELS, ...SHOP_ITEMS_DEFAULT], i => i.price);
 const KIB_PRICE: Record<string, number> = Object.fromEntries(KIB_CANS_DEFAULT.map(k => [k.id, k.price]));
 
 
