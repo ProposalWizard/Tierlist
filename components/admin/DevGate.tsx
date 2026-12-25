@@ -18,12 +18,14 @@ import { offlineDevPlayEnabled } from "@/lib/star/devMode";
 import { pageFor } from "@/lib/adminRegistry";
 import AdminTopBar from "./AdminTopBar";
 
-export default async function DevGate({ url, children: page, testerTo }: {
+export default async function DevGate({ url, children: page, testerTo, back }: {
   url: string;
   children: React.ReactNode;
   /** An admins-only page a tester may still be sent to (the Team area, the
    *  admin's home): send a tester here instead of showing "Team only". */
   testerTo?: string;
+  /** Where to come back to after signing in, if not `url` (Gaffers: the friend's room). */
+  back?: string;
 }) {
   const entry = pageFor(url);
   const access = entry?.access ?? "admin"; // a page missing from the list is admins only
@@ -40,7 +42,7 @@ export default async function DevGate({ url, children: page, testerTo }: {
     const { data: { user } } = await supabase.auth.getUser();
     userId = user?.id ?? null;
   } catch { userId = null; }
-  if (!userId) redirect(`/auth?next=${encodeURIComponent(url)}`);
+  if (!userId) redirect(`/auth?next=${encodeURIComponent(back ?? url)}`);
   let ok = false;
   try { ok = access === "admin" ? await isAdmin(userId) : await isTester(userId); } catch { ok = false; }
   if (ok) return <>{children}</>;

@@ -811,7 +811,7 @@ function spent(m: Match) {
 export function digest(m: Match): number {
   let h = 2166136261;
   const f = new Float64Array(1), i = new Uint32Array(f.buffer);
-  const add = (n: number) => { f[0] = n; h = Math.imul(h ^ i[0], 16777619); h = Math.imul(h ^ i[1], 16777619); };
+  const add = (n: number) => { f[0] = n + 0; h = Math.imul(h ^ i[0], 16777619); h = Math.imul(h ^ i[1], 16777619); };
   add(m.tick); add(m.rng); add(m.ball.x); add(m.ball.y); add(m.ball.z); add(m.ball.owner);
   for (const t of m.teams) { add(t.tempo); add(t.nerve); add(t.goals); add(t.line); }
   for (const u of m.units) { add(u.id); add(u.x); add(u.y); add(u.hp); }

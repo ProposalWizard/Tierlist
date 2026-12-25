@@ -31,10 +31,10 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
       "title": "Leo's patch notes: Gaffers, a new football card game",
       "author": "Leo",
       "publishedAt": "2026-12-24T23:52:45Z",
-      "updatedAt": "2026-12-24T23:52:45Z",
+      "updatedAt": "2026-12-25T04:46:23Z",
       "artifactUrl": null,
-      "updateNote": "Round 1: the whole game, playable by the team at /gaffers.",
-      "summary": "A new game, open to the team only at /gaffers. Collect footballers as stickers, pick eight, and play three-minute matches on a rooftop pitch against the computer. Our own characters, art, music and sound. Playing a friend online is not built yet, and it has not been tried on a real phone.",
+      "updateNote": "Round 2: play a friend online with a five-letter room code or a link.",
+      "summary": "A new game, open to the team only at /gaffers. Collect footballers as stickers, pick eight, and play three-minute matches on a rooftop pitch, against the computer or a friend online. Our own characters, art, music and sound. It has not been tried on a real phone.",
       "stats": [
         {
           "value": "21",
@@ -59,6 +59,10 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
           "title": "Check these",
           "items": [
             {
+              "title": "Play a friend",
+              "detail": "/gaffers, Play a friend, Send the link. They open it, you both press Ready."
+            },
+            {
               "title": "Play a match",
               "detail": "/gaffers, signed in as admin, then Play."
             },
@@ -77,6 +81,32 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
             {
               "title": "Try it on your phone",
               "detail": "Not tried on a real phone yet."
+            }
+          ]
+        },
+        {
+          "kind": "added",
+          "title": "Round 2: play a friend",
+          "items": [
+            {
+              "title": "A room with a five-letter code",
+              "detail": "Send the link or read out the code. When you both press Ready, the match starts."
+            },
+            {
+              "title": "Fair for both",
+              "detail": "Every sticker plays at the same level, and friendlies do not change your division or packs."
+            },
+            {
+              "title": "Lost signal does not end it",
+              "detail": "Come back within 30 seconds, even after a refresh, and you are in the same match."
+            },
+            {
+              "title": "Rematch",
+              "detail": "The score between you is kept until you leave the room. Shouts go to your friend's screen."
+            },
+            {
+              "title": "Fixed: a slow start could blank the pitch",
+              "detail": "If loading took long, the camera could start far away and the keepers turn white."
             }
           ]
         },
@@ -107,8 +137,8 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
           "title": "Not done or not checked",
           "items": [
             {
-              "title": "Computer opponents only",
-              "detail": "Playing a real person online is not built."
+              "title": "A friend must be on the team or a tester",
+              "detail": "The page is still locked. There is no matching with strangers."
             },
             {
               "title": "Not tried on a real phone",
@@ -129,8 +159,8 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
           "title": "Next",
           "items": [
             {
-              "title": "Your feedback, then online matches",
-              "detail": "After that: saving to your account and more stickers."
+              "title": "Your feedback",
+              "detail": "Then saving to your account, and more stickers."
             }
           ]
         }
@@ -140,6 +170,11 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
           "at": "2026-12-24T23:52:45Z",
           "where": "0.152",
           "note": "Round 1: the whole game, playable by the team at /gaffers."
+        },
+        {
+          "at": "2026-12-25T04:46:23Z",
+          "where": "0.152",
+          "note": "Round 2: play a friend online with a five-letter room code or a link."
         }
       ]
     },
