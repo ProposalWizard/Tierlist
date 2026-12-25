@@ -46,11 +46,12 @@ export function posterOf(c: Ctx, v: T.Version | null | undefined, pics: Map<stri
 }
 
 export function versionViews(c: Ctx, versions: T.Version[]): T.VersionView[] {
-  const files = c.t.files.many(versions.flatMap((v) => [v.posterId, v.sheetId, ...v.files]));
+  const files = c.t.files.many(versions.flatMap((v) => [v.posterId, v.sheetId, ...v.files])), videos = c.t.videos.many(versions.map((v) => v.videoId));
+  const as = (v: T.Version, f: T.FileRow) => { const x = videos.get(v.videoId); return x ? fileName(x, v.n, extOf(f.name, f.type), v.files.length > 1 ? v.files.indexOf(f.id) + 1 : undefined) : undefined; };
   const open = new Map(each<{ k: string; n: number }>(c, versions.map((v) => v.id), (l) => `SELECT versionId k, count(*) n FROM notes WHERE versionId IN (${l}) AND doneAt IS NULL AND parentId IS NULL GROUP BY versionId`).map((r) => [r.k, r.n]));
   return versions.map((v) => ({
     ...v, approved: !!v.approvedAt, openNotes: open.get(v.id) ?? 0, poster: posterOf(c, v, files), sheet: urlOf(c, files.get(v.sheetId ?? "")),
-    urls: v.files.map((id) => files.get(id)).filter((f): f is T.FileRow => !!f && f.state === "ready").map((f) => ({ id: f.id, url: c.out.link(f), type: f.type, name: f.name, bytes: f.bytes, download: c.out.link(f, { download: true }) })),
+    urls: v.files.map((id) => files.get(id)).filter((f): f is T.FileRow => !!f && f.state === "ready").map((f) => ({ id: f.id, url: c.out.link(f), type: f.type, name: f.name, bytes: f.bytes, download: c.out.link(f, { download: true, as: as(v, f) }) })),
   }));
 }
 
@@ -61,6 +62,11 @@ export function fileName(v: Pick<T.Video, "code" | "title">, n: number, ext: str
 }
 export const extOf = (name: string, type: string) => (/\.([a-z0-9]{2,5})$/i.exec(name)?.[1] ?? type.split("/")[1]?.replace("quicktime", "mov").replace("jpeg", "jpg") ?? "bin").toLowerCase();
 
+/** A short sign for exactly what a yes would cover right now. A screen sends back the one it showed, so nobody says yes to something that has just changed. */
+function markOf(p: T.Post, cover: string | null, ts: readonly T.Target[]): string {
+  const s = JSON.stringify([p.versionId, cover, p.at, p.repeatOk, ts.filter((t) => t.state !== "cancelled").map((t) => [t.accountId, t.words, t.options])]); let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36);
+}
 export function postViews(c: Ctx, posts: T.Post[]): T.PostView[] {
   if (!posts.length) return [];
   const ids = posts.map((p) => p.id);
@@ -77,9 +83,9 @@ export function postViews(c: Ctx, posts: T.Post[]): T.PostView[] {
         problems: live && t.state !== "done" && t.state !== "cancelled" ? checkTarget({ platform: a.platform, name: a.name, kind: p.kind, how: a.how, connected: a.state === "ok" || a.how === "hand" || a.how === "practice", words: t.words, files: facts }).map((x) => ({ ...x, accountId: a.id })) : [] };
     });
     const missed = p.state === "draft" && p.at != null && p.at < c.now;
-    return { ...p, approvedPrint: null, targets: tv, missed, problems: postProblems(c, p, ver, vf, tv, missed),
+    return { ...p, approvedPrint: null, mark: markOf(p, v.coverId, tv), targets: tv, missed, problems: postProblems(c, p, ver, vf, tv, missed),
       video: { id: v.id, code: v.code, title: v.title, kind: v.kind, poster: urlOf(c, files.get(v.coverId ?? "")) ?? posterOf(c, ver, files), who: v.who }, version: { id: ver.id, n: ver.n, approved: !!ver.approvedAt },
-      files: vf.map((f, i) => ({ name: fileName(v, ver.n, extOf(f.name, f.type), vf.length > 1 ? i + 1 : undefined), type: f.type, url: c.out.link(f), download: c.out.link(f, { download: true }) })) };
+      files: vf.map((f, i) => { const name = fileName(v, ver.n, extOf(f.name, f.type), vf.length > 1 ? i + 1 : undefined); return { name, type: f.type, url: c.out.link(f), download: c.out.link(f, { download: true, as: name }) }; }) };
   });
 }
 function postProblems(c: Ctx, p: T.Post, ver: T.Version, files: T.FileRow[], ts: T.TargetView[], missed: boolean): Problem[] {

@@ -11,6 +11,7 @@ import { fillAges, keepReading, readingsOf, typedNumbers } from "./readings";
 import { each, postViews, videoCards } from "./views";
 import { addDays } from "../../shared/time";
 import { choicesOf } from "./settings";
+import { tidyTags } from "../../shared/words";
 import { knownSwipe, lookSoon } from "./swipes";
 import { label, nextNum, pushStage } from "./videos";
 
@@ -173,7 +174,7 @@ export const resultRules = {
     for (const p of a.pages) { if (c.t.docs.first("videoId IS NULL AND title=?", p.title)) continue; c.t.docs.insert({ id: newId("d"), videoId: null, kind: "page", title: p.title, body: p.body, rev: 1, by, via: "system", at: c.now, changedBy: by, changedVia: "system", changedAt: c.now, archivedAt: null }); added.pages++; }
     for (const s of a.swipes) {
       if (knownSwipe(c, s.url)) continue; const id = newId("w"), u = new URL(s.url);
-      c.t.swipes.insert({ id, url: s.url, platform: /tiktok/.test(u.hostname) ? "tiktok" : /youtu/.test(u.hostname) ? "youtube" : /instagram/.test(u.hostname) ? "instagram" : /facebook|fb\./.test(u.hostname) ? "facebook_page" : /(^|\.)x\.com|twitter/.test(u.hostname) ? "x" : "web", title: s.title, author: s.author ?? null, authorUrl: null, externalId: idFromLink(s.url), thumbId: null, thumbUrl: null, fileId: null, sheetId: null, note: s.note ?? null, tags: s.tags ?? null, kind: null, hook: s.hook ?? null, seconds: s.seconds ?? null, views: s.views ?? null, state: s.read ? "read" : "new", stateNote: null, read: s.read ?? null, readBy: s.read ? by : null, readAt: s.read ? c.now : null, by, via: "system", at: c.now, archivedAt: null });
+      c.t.swipes.insert({ id, url: s.url, platform: /tiktok/.test(u.hostname) ? "tiktok" : /youtu/.test(u.hostname) ? "youtube" : /instagram/.test(u.hostname) ? "instagram" : /facebook|fb\./.test(u.hostname) ? "facebook_page" : /(^|\.)x\.com|twitter/.test(u.hostname) ? "x" : "web", title: s.title, author: s.author ?? null, authorUrl: null, externalId: idFromLink(s.url), thumbId: null, thumbUrl: null, fileId: null, sheetId: null, note: s.note ?? null, tags: s.tags?.length ? tidyTags(s.tags) : null, kind: null, hook: s.hook ?? null, seconds: s.seconds ?? null, views: s.views ?? null, state: s.read ? "read" : "new", stateNote: null, read: s.read ?? null, readBy: s.read ? by : null, readAt: s.read ? c.now : null, by, via: "system", at: c.now, archivedAt: null });
       lookSoon(c, id); added.swipes++;
     }
     for (const p of a.published) {

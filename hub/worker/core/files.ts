@@ -13,19 +13,19 @@ const TYPES: Record<string, string> = { mp4: "video/mp4", mov: "video/quicktime"
 export const typeFor = (name: string, type: string) => { const t = (type || "").toLowerCase().split(";")[0]!.trim(); return t && t !== "application/octet-stream" ? t : (TYPES[/\.([a-z0-9]+)$/i.exec(name)?.[1]?.toLowerCase() ?? ""] ?? "application/octet-stream"); };
 
 const zUse = z.discriminatedUnion("to", [
-  z.object({ to: z.literal("version"), videoId: zId, note: z.string().max(1000).optional(), group: z.string().max(40).optional(), of: z.number().int().min(1).max(35).optional(), index: z.number().int().min(0).max(34).optional() }).strict(),
+  z.object({ to: z.literal("version"), videoId: zId, note: z.string().max(1000).optional(), group: z.string().max(40).optional(), of: z.number().int().min(1).max(35).optional(), index: z.number().int().min(0).max(34).optional(), n: z.number().int().min(1).max(99).optional() }).strict(),
   z.object({ to: z.literal("poster"), versionId: zId }).strict(), z.object({ to: z.literal("cover"), videoId: zId }).strict(), z.object({ to: z.literal("swipe"), swipeId: zId }).strict(), z.object({ to: z.literal("swipe-thumb"), swipeId: zId }).strict(),
   z.object({ to: z.literal("sheet"), versionId: zId }).strict(), z.object({ to: z.literal("swipe-sheet"), swipeId: zId }).strict(),
   z.object({ to: z.literal("board"), boardId: zId }).strict(), z.object({ to: z.literal("doc"), docId: zId }).strict(), z.object({ to: z.literal("account"), accountId: zId }).strict(), z.object({ to: z.literal("loose") }).strict(),
 ]);
 const facts = { seconds: z.number().min(0).max(1e6).nullable().optional(), width: z.number().int().min(1).max(20000).nullable().optional(), height: z.number().int().min(1).max(20000).nullable().optional() };
 
-export function addVersion(c: Ctx, v: T.Video, files: T.FileRow[], o: { note?: string | null; posterId?: string | null; by: string; via: T.Via; label: string | null }): T.Version {
+export function addVersion(c: Ctx, v: T.Video, files: T.FileRow[], o: { note?: string | null; posterId?: string | null; /** The number its name says. */ n?: number; by: string; via: T.Via; label: string | null }): T.Version {
   if (!files.length) throw oops("bad", "There is no file to add.");
   const f = files[0]!, want = v.kind === "static" ? "image" : "video";
   if (files.some((x) => x.state !== "ready")) throw oops("clash", "The upload isn't finished yet.");
   if (v.kind === "static" ? files.some((x) => x.kind !== "image") : f.kind !== "video") throw oops("bad", want === "image" ? "This is a static, so it needs a picture." : "This needs a video file.");
-  const n = c.count("SELECT coalesce(max(n),0)+1 n FROM versions WHERE videoId=?", v.id);
+  const n = Math.max(o.n ?? 0, c.count("SELECT coalesce(max(n),0)+1 n FROM versions WHERE videoId=?", v.id));
   const row = c.t.versions.insert({ id: newId("r"), videoId: v.id, n, files: files.map((x) => x.id), posterId: o.posterId ?? null, sheetId: null, note: o.note?.trim() || null, seconds: f.seconds, width: f.width, height: f.height, by: o.by, via: o.via, label: o.label, at: c.now, approvedBy: null, approvedAt: null, approvedVia: null });
   c.t.videos.patch(v.id, { latestVersionId: row.id, changedAt: c.now });
   c.event("version_added", { videoId: v.id, text: `${label(v)}, version ${n}`, data: { versionId: row.id, n } });
@@ -43,9 +43,9 @@ function place(c: Ctx, f: T.FileRow) {
       const all = c.t.files.where("state='ready' AND instr(what, ?)>0 ORDER BY at", `"group":${JSON.stringify(w.group ?? "")}`).filter((x) => x.what?.to === "version" && x.what.videoId === v.id && x.what.group === w.group);
       if (all.length < w.of!) return null;
       const idx = (x: T.FileRow) => (x.what?.to === "version" ? (x.what.index ?? 0) : 0);
-      return addVersion(c, v, all.sort((a, b) => idx(a) - idx(b)), { ...who, note: w.note });
+      return addVersion(c, v, all.sort((a, b) => idx(a) - idx(b)), { ...who, note: w.note, n: w.n });
     }
-    return addVersion(c, v, [f], { ...who, note: w.note });
+    return addVersion(c, v, [f], { ...who, note: w.note, n: w.n });
   }
   if (w.to === "poster") { if (c.t.versions.get(w.versionId)) c.t.versions.patch(w.versionId, { posterId: f.id }); c.touch("videos"); }
   if (w.to === "sheet") { if (c.t.versions.get(w.versionId)) c.t.versions.patch(w.versionId, { sheetId: f.id }); c.touch("videos"); }
