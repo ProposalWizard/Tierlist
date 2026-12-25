@@ -1,5 +1,5 @@
 import {
-  managerTalkFor, fairWageFor, trialistStrength, standingFor,
+  managerTalkFor, scoutCardLine, fairWageFor, trialistStrength, standingFor,
   weeklyToSeason, seasonToWeekly, seasonWeeks, agreedWeeklyWage, wageFloorFor, SCOUT_STAGE_NOUN,
   TRIALIST_STRENGTH_FLOOR, TRIALIST_STRENGTH_CEILING,
 } from "../../lib/star/signingTalk";
@@ -234,6 +234,11 @@ function trialAt(quality: number, seed = 4242) {
       `the worst stage (${talk.worst}) is named as "Your ${SCOUT_STAGE_NOUN[talk.worst]}"`);
   }
 }
+
+// ── The closing card mentions the winning penalty, scored or missed (G7) ──
+check(scoutCardLine({ finalPenScored: true }) === "He saw that winner.", "scored: he saw it");
+check(/missed the winner/.test(scoutCardLine({ finalPenScored: false })), "missed: he says so, and still wants a word");
+check(!/winner/.test(scoutCardLine({})), "an old trial with no last kick on record claims nothing");
 
 if (problems.length) {
   console.log("FAIL");

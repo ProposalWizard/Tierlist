@@ -184,6 +184,14 @@ export const SCOUT_STAGE_NOUN: Record<TrialStage, string> = {
   fiveASide: "five-a-side game",
 };
 
+/** The line on the trial's closing card: he saw the winning penalty, either way
+ *  (card G7). A trial with no last kick on record keeps the old words. */
+export function scoutCardLine(trial: Pick<TrialProgress, "finalPenScored">): string {
+  if (trial.finalPenScored === true) return "He saw that winner.";
+  if (trial.finalPenScored === false) return "You missed the winner. He still wants a word.";
+  return "Somebody was watching. He wants a word.";
+}
+
 export function managerTalkFor(args: {
   trial: TrialProgress;
   club: string;
