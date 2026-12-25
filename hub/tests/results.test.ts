@@ -109,6 +109,7 @@ describe("the words at the top", () => {
 });
 
 describe("dates, totals and the time before", () => {
+  it("leaves out dates that can't be right, such as a year half typed", () => { expect(spanOf({ from: "0002-12-20" }, NOW, TZ)).toMatchObject({ fromDay: null, toDay: "2026-12-28" }); expect(spanOf({ from: "0001-01-01", to: "9999-12-31" }, NOW, TZ)).toMatchObject({ fromDay: null, toDay: "2026-12-28", before: null }); expect(spanOf({ from: "2026-02-31", to: "2026-12-20" }, NOW, TZ)).toMatchObject({ fromDay: null, toDay: "2026-12-20" }); expect(spanOf({ from: "2026-12-20", to: "2026-12-01" }, NOW, TZ)).toMatchObject({ fromDay: "2026-12-01", toDay: "2026-12-20", days: 20 }); });
   it("cuts the dates in the profile's own time zone", () => { const s = spanOf(28, NOW, TZ); expect([s.fromDay, s.toDay, s.before!.fromDay, s.before!.toDay]).toEqual(["2026-12-01", "2026-12-28", "2026-11-03", "2026-11-30"]); expect(s.before!.to).toBe(NOW - 28 * DAY); const own = spanOf({ from: "2026-12-07", to: "2026-12-01" }, NOW, TZ); expect([own.fromDay, own.toDay, own.days]).toEqual(["2026-12-01", "2026-12-07", 7]); expect(spanOf("all", NOW, TZ).before).toBeNull(); expect(spanOf({ from: "nonsense" }, NOW, TZ).fromDay).toBeNull(); });
   it("compares the views before at the same point, not with weeks more to grow", () => {
     // Three posts 10 days old now. Three posts 38 days old, which had 700 at 10 days... and 5000 today.

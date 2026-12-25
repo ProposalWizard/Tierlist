@@ -28,7 +28,8 @@
 .whole .acct span { max-width: none; }
 .dates { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; }
 .dates > :last-child { flex: 1 1 auto; }
-.dates .slim { display: block; width: 132px; }
+/* In the bar only: in the window with all filters they are as wide as the rest. */
+.dates > * > div > .slim { display: block; width: 132px; }
 .own { display: inline-flex; gap: 8px; align-items: center; }
 .own input { width: auto; }
 .when { width: auto; flex: 0 1 auto; }
