@@ -3,7 +3,7 @@
  * nothing is downloaded: the flagstones, the gravel, the map that says which ground is where, the windows and washing
  * (one picture), and what grows low (one picture). Only pictures here: nothing in this file moves or draws a frame.
  */
-import { cv, grassTile, mixHex, mudTile, panorama, patch, rand, tone } from "../cutscene/storyOutKit";
+import { cv, grassTile, mixHex, mudTile, noiseCanvas, panorama, patch, rand, tone } from "../cutscene/storyOutKit";
 import type { RecLook } from "./recLook";
 
 /** A picture as its bytes: red, green, blue and a fourth number (never multiplied into the colour, as a canvas would). */
@@ -145,11 +145,14 @@ export function groundMap(S = 1024): Bytes {
 
 /** What the puddles hold: the grey sky, and roofs and trees all round. */
 export function puddleSky(L: RecLook): HTMLCanvasElement {
-  const lift = (h: string, k: number) => mixHex(h, "#ffffff", k), dark = mixHex(L.sky.dark, "#24331f", 0.7), hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(","), white = hex(L.sky.light), under = hex(L.sky.dark);
+  const lift = (h: string, k: number) => mixHex(h, "#ffffff", k), dark = mixHex(L.sky.dark, "#24331f", 0.7), hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(",");
   return panorama([[0, L.sky.low], [0.3, lift(L.sky.low, 0.08)], [0.62, L.sky.mid], [1, L.sky.top]], (g, X, Y) => {
     const r = rand(4);
-    // soft cloud
-    for (let i = 0; i < 46; i++) { const x = r() * 512, y = r() * 92, q = 14 + r() * 44, l = g.createRadialGradient(x, y, 0, x, y, q); const col = r() > 0.42 ? white : under; l.addColorStop(0, `rgba(${col},${L.sky.cover > 0.8 ? 0.16 : 0.3})`); l.addColorStop(1, `rgba(${col},0)`); g.fillStyle = l; g.save(); g.translate(x, y); g.scale(2, 0.7); g.translate(-x, -y); g.fillRect(x - q, y - q, q * 2, q * 2); g.restore(); }
+    // the same kind of cloud as overhead, lit along its top: water with nothing in it is a flat pale patch
+    const N = noiseCanvas(128, 5).getContext("2d")!.getImageData(0, 0, 128, 128).data, at = (x: number, y: number, c: number) => { const fx = Math.floor(x), fy = Math.floor(y), tx = x - fx, ty = y - fy, q = (i: number, j: number) => N[((((j % 128) + 128) % 128) * 128 + (((i % 128) + 128) % 128)) * 4 + c] / 255; return (q(fx, fy) * (1 - tx) + q(fx + 1, fy) * tx) * (1 - ty) + (q(fx, fy + 1) * (1 - tx) + q(fx + 1, fy + 1) * tx) * ty; };
+    const n = (x: number, y: number) => at(x / 2, y * 0.9, 2) * 0.62 + at(x, y * 1.9 + 31, 1) * 0.38, d = g.getImageData(0, 0, 512, 128), q = d.data, lo = 0.62 - L.sky.cover * 0.2, C = [hex(L.sky.light), hex(L.sky.dark)].map((h) => h.split(",").map(Number));
+    for (let y = 0; y < 116; y++) for (let x = 0; x < 512; x++) { const v = n(x, y), k = Math.max(0, Math.min(1, (v - lo) / 0.13)) * L.sky.solid, u = Math.max(0, Math.min(1, 0.55 + (v - n(x, y - 5)) * 5)), i = (y * 512 + x) * 4; for (let c = 0; c < 3; c++) q[i + c] = q[i + c] * (1 - k) + (C[1][c] * (1 - u) + C[0][c] * u) * k; }
+    g.putImageData(d, 0, 0);
     g.fillStyle = dark;
     for (let d = -180; d < 180; d += 3) { const t = 0.1 + 0.07 * Math.sin(d * 0.19) + 0.05 * Math.sin(d * 0.53 + 1) + r() * 0.03; g.fillRect(X(d) - 1, Y(t), 6, 128 - Y(t)); }
   });

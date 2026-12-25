@@ -18,10 +18,11 @@ const MIRROR = { x: 0, z: -9, half: 7, high: 9.2 };
 const HEAD = `
 uniform sampler2D tA, tB, tC, tD, tM, tE, tN;
 uniform vec4 uRect, uSc, uShop;
-uniform vec3 uStone;
+uniform vec3 uStone, uWarm;
+uniform float uDeep;
 uniform float uT, uRain, uWet;
 varying vec3 vGW;
-float gPud = 0.0, gHard = 0.0;
+float gKc = 0.0, gPud = 0.0, gHard = 0.0;
 vec2 gBump = vec2(0.0);
 uniform vec4 uLp[LAMP_N];
 uniform vec3 uLc[LAMP_N];
@@ -62,7 +63,7 @@ const COLOUR = `
     float kc = smoothstep(0.42, 0.56, mk.b + (mid * 0.5 + fine * 0.3) * 0.7 + (h - 0.66) * 0.6 * (1.0 - smoothstep(0.55, 0.97, mk.b)));
     // the lawn is thin and muddy where it meets the stones
     vec3 g = mix(mix(ca, cb, max(kb, 0.55 * smoothstep(0.04, 0.4, mk.b + mid * 0.5) * (1.0 - kc))), cd, kd);
-    g = mix(g, cc, kc);
+    g = mix(g, cc, kc); gKc = kc;
     float lvl = mk.g + mid * 0.34 + fine * 0.1 - kc * (h - 0.66) * 0.75;
     gPud = smoothstep(0.5, 0.57, lvl) * step(0.02, mk.g);
     float damp = smoothstep(0.2, 0.52, mk.g + mid * 0.4), stone = smoothstep(0.3, 0.66, h);
@@ -79,6 +80,7 @@ const COLOUR = `
 
 const SHINE = `
   {
+    outgoingLight += reflectedLight.directDiffuse * uWarm * gKc - reflectedLight.indirectDiffuse * uDeep;
     vec3 V = vGW - cameraPosition; float far = length(V); V /= far;
     float ct = clamp(-V.y, 0.0, 1.0);
     vec2 rp = uRain > 0.0 ? gRings(vGW.xz, uT) * uRain / (1.0 + far * 0.16) : vec2(0.0);
@@ -122,9 +124,10 @@ const MIRROR_FRAG = `
     float pud = smoothstep(0.5, 0.57, mk.g + mid * 0.34 + fine * 0.1 - kc * (h - 0.66) * 0.75) * step(0.02, mk.g);
     float ct = clamp(-normalize(d).y, 0.0, 1.0), fr = 0.07 + 0.93 * pow(1.0 - ct, 3.6);
     // still water holds him well; wet stone only a breath of him, gone by the knee
-    float k = max(pud * (0.66 + 0.3 * fr), ruWet * kc * smoothstep(0.3, 0.66, h) * 0.22 * smoothstep(-0.7, 0.0, vMirror.y));
+    vec3 nw = inverseTransformDirection(normal, viewMatrix); nw.y = -nw.y; float edge = smoothstep(0.04, 0.42, abs(dot(nw, normalize(d)))); // his outline melts into the water
+    float k = edge * max(pud * (0.8 + 0.16 * fr), ruWet * kc * smoothstep(0.3, 0.66, h) * 0.22 * smoothstep(-0.7, 0.0, vMirror.y));
     if (k < 0.01) discard;
-    outgoingLight = mix(diffuseColor.rgb, outgoingLight, 0.35) * 0.62; diffuseColor.a = k;
+    outgoingLight = mix(diffuseColor.rgb, outgoingLight, 0.35); outgoingLight = mix(vec3(dot(outgoingLight, vec3(0.3, 0.6, 0.1))), outgoingLight, 0.8) * 0.4; diffuseColor.a = k;
   }
   gl_FragColor = vec4(outgoingLight, diffuseColor.a);`;
 
@@ -147,7 +150,7 @@ export function recGround(T: any, L: RecLook, low: boolean, lamps: number): RecG
     tM: { value: bytes(groundMap(low ? 512 : 1024), {}) }, tE: { value: pic(mc, { mips: false, aniso: 1, repeat: false }) }, tN: { value: pic(noiseCanvas(), { srgb: false }) },
     uRect: { value: new T.Vector4(MAP_RECT[0], MAP_RECT[1], 1 / MAP_RECT[2], 1 / MAP_RECT[3]) }, uSc: { value: new T.Vector4(0.46, 0.34, 1 / FLAG_METRES, 0.7) },
     uShop: { value: new T.Vector4(MIRROR.x, MIRROR.z, MIRROR.half, MIRROR.high) },
-    uStone: { value: new T.Vector3(...L.stone) }, uT: { value: 0 }, uRain: { value: Math.min(1, L.rain * 2.6) }, uWet: { value: L.wet },
+    uStone: { value: new T.Vector3(...L.stone) }, uWarm: { value: new T.Vector3(...L.warm) }, uDeep: { value: L.deep }, uT: { value: 0 }, uRain: { value: Math.min(1, L.rain * 2.6) }, uWet: { value: L.wet },
     uLp: { value: Array.from({ length: lamps }, () => new T.Vector4(0, 1, 0, 0.1)) }, uLc: { value: Array.from({ length: lamps }, () => new T.Vector3()) },
   };
   const m = new T.MeshStandardMaterial({ color: "#ffffff", roughness: 0.95, metalness: 0 });
@@ -179,7 +182,7 @@ export function recGround(T: any, L: RecLook, low: boolean, lamps: number): RecG
           sh.fragmentShader = `varying vec3 vMirror;\nuniform sampler2D rtM, rtN, rtC;\nuniform vec4 ruRect, ruSc;\nuniform float ruWet;\n${sh.fragmentShader}`.replace("#include <opaque_fragment>", MIRROR_FRAG);
         };
         mat.customProgramCacheKey = () => `${key}-rec-mirror`;
-        const m = new T.SkinnedMesh(thinSkin(T, x, 0.055) ?? x.geometry, mat); m.name = "rec-mirror"; m.renderOrder = -4 + out.length * 0.1; m.frustumCulled = false; m.castShadow = m.receiveShadow = false;
+        const m = new T.SkinnedMesh(thinSkin(T, x, 0.1) ?? x.geometry, mat); m.name = "rec-mirror"; m.renderOrder = -4 + out.length * 0.1; m.frustumCulled = false; m.castShadow = m.receiveShadow = false;
         m.position.copy(x.position); m.quaternion.copy(x.quaternion); m.scale.copy(x.scale); x.parent.add(m); m.bind(x.skeleton, x.bindMatrix); out.push(m);
       }
       return out;

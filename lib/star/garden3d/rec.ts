@@ -76,7 +76,7 @@ export function makeRec(T: any, o: { month: number; weather?: RecWeather; time?:
     g.putImageData(d, 0, 0); const t = map.clone(); t.image = c; t.source = new T.Source(c); t.needsUpdate = true; return t;
   };
   return {
-    wear: (w) => (w.set.id !== "hoodie" ? w : { ...w, set: { ...w.set, colours: (k: any) => ({ ...w.set.colours(k), main: mixHex(o.kit.shirt, "#1a1420", 0.3), trousers: "#27324c" }) } }),
+    wear: (w) => (w.set.id !== "hoodie" ? w : { ...w, set: { ...w.set, colours: (k: any) => ({ ...w.set.colours(k), main: mixHex(o.kit.shirt, "#1c1626", 0.42), trousers: "#27324c" }) } }),
     look: L, group, solids: SOLIDS, fence: "#94744e", post: "#6b5238",
     glow: { shop: 0.06 + 0.66 * L.lit.window, lamp: 0.15 + 1.4 * L.lit.lamp, up: 0.62 * L.lit.window },
     sky: { top: L.sky.top, mid: L.sky.mid, low: L.sky.low, fog: L.fog.color, sun: L.sun.color, sunI: L.sun.intensity, hemi: L.hemi, exp: L.exposure, dir: L.sun.dir, env: L.env, hill: L.sky.low },
@@ -85,7 +85,8 @@ export function makeRec(T: any, o: { month: number; weather?: RecWeather; time?:
       if (!L.trees) return []; // winter: bare ones, the Rec's own (build, below)
       // a ring of forty-six became a dozen and a half with gaps: you see the houses between them
       const size = (k: number) => from[k % from.length], t = L.trees;
-      return TREES.map(([x, z, s, shape], i) => { const k = from.find((q) => q.shape === shape) ?? size(i); shade.push([x, z, s * 0.34]); return { x, z, s, ry: i * 1.7, h: k.h, w: k.w, shape, seed: 301 + i * 31, tint: t[i % t.length] }; });
+      return TREES.filter((q) => !(L.weather === "sun" && q[0] === 3.6)).map( // (in the sun that one put the whole front of the path in the shade)
+        ([x, z, s, shape], i) => { const k = from.find((q) => q.shape === shape) ?? size(i); shade.push([x, z, s * 0.34]); return { x, z, s, ry: i * 1.7, h: k.h, w: k.w, shape, seed: 301 + i * 31, tint: t[i % t.length] }; });
     },
     bushes(from) { return from.filter((_b, i) => i % 3 !== 1).map((b, i) => { shade.push([b.x, b.z, b.s * 1.5]); return { ...b, tint: L.shrubs[i % L.shrubs.length] }; }); },
     sway(mat) {
@@ -130,13 +131,16 @@ export function makeRec(T: any, o: { month: number; weather?: RecWeather; time?:
       group.add(marks.mesh());
       if (!L.trees) { const bare = new Greens(T, kit, 0.04); TREES.forEach(([x, z, h], i) => bare.tree(x, z, h * 1.15, i * 1.7, "#ffffff", i % 2 ? "A" : "B")); for (const m of bare.meshes(lit, { cast: false })) group.add(m); own.push(bare); }
       if (L.rain) { rain = rainField(T, low, { k: L.rain, wind: L.wind, color: "#e4ecec" }); group.add(rain.group);
-      rain.group.traverse((x: any) => { const n = x.geometry?.index?.count ?? 0; if (!low && n === 9000) x.geometry.setDrawRange(0, 4440); if (low && n === 3000) x.geometry.setDrawRange(0, 1200); }); } // 740 drops, not 1,500 (Low 200): a shower
+      rain.group.traverse((x: any) => { const n = x.geometry?.index?.count ?? 0; if (!low && n === 9000) x.geometry.setDrawRange(0, 3000); if (low && n === 3000) x.geometry.setDrawRange(0, 1200); }); } // 500 drops, not 1,500 (Low 200): a shower
       if (L.lit.lamp) { glows = new Glows(T, 12); for (const [x, z] of [[-1.65, 6], [1.65, 6], [-1.65, 13], [1.65, 13], [-1.65, -7.2], [1.65, -7.2]]) glows.add([x, 1.83, z], 0.62, "#ffc878", 0.3 * L.lit.lamp); glows.add([0, 1.7, -8.6], 3.2, "#ffc98a", 0.16 * L.lit.lamp); glows.flush(); group.add(glows.mesh); }
       for (const p of people?.roots ?? []) group.add(p);
       if (kitP?.you) { you = kitP.you; const held = new PaintBag(T).add(new T.SphereGeometry(0.11, 12, 8), "#ffffff", { rot: [0.5, 0.8, 0.3] }, { uv: ballUv }).mesh(paint, { cast: !low, name: "rec-held" }); own.push(held.geometry); carry = recCarry(T, kitP.you, held); inHand = held; carry(); if (!low && ground) { mirror = ground.mirror(you); } }
       dog = new Limbs(T, kit, mongrel(T), 1, ["#6b4a2c"], { lean: 0, bob: 0.03 }); group.add(dog.mesh);
       if (!low) { lads = new Limbs(T, kit, footballer(T), 3, [o.kit.shirt, "#e6e2d6", "#3c5a7a"], { lean: 0.09 }); group.add(lads.mesh); }
       stone(_scene);
+      // the people's clothes take the light in three steps so close together that one colour read as flat: in here the shade side is a real shade
+      const steps = new T.DataTexture(new Uint8Array([72, 158, 250]), 3, 1, T.RedFormat); steps.minFilter = steps.magFilter = T.LinearFilter; steps.needsUpdate = true; own.push(steps);
+      for (const p of [...(people?.roots ?? []), ...(you ? [you.root] : [])]) p.traverse((x: any) => { if (x.name === "Cloth" && x.material?.gradientMap) x.material.gradientMap = steps; });
     },
 
     update(t, dt, seen) {
