@@ -16,6 +16,8 @@ import MatchSlot, { fetchMatch } from "./MatchSlot";
 import { HeldPicture } from "./held";
 import { Picture } from "./pictures";
 import { StoryTitle } from "./Pages";
+import { storySound } from "./storySound";
+import { setSfxOn, useSfxOn } from "@/lib/star/sfx";
 
 export type { LiveStage };
 export const NO_STAGE: LiveStage = { open: async () => {}, begin() {}, dir() {}, line() {}, choice() {}, answered() {}, next() {}, leave() {}, back: async () => {}, pause() {}, headOf: () => null, dispose() {} };
@@ -54,21 +56,22 @@ export default function ScenePlayer({ book, from, onScene, onChapterEnd, onEndin
 
   useEffect(() => {
     held.current = over.current ? new HeldPicture(over.current) : null;
-    const st = flat || !place.current ? NO_STAGE : new StoryStage(place.current, { onReady: setLive, onFail: () => setLive(false), hold: held.current }), sound = NO_SOUND;
+    const st = flat || !place.current ? NO_STAGE : new StoryStage(place.current, { onReady: setLive, onFail: () => setLive(false), hold: held.current }), sound = storySound();
     stage.current = st;
     const p = new StoryPlayer({
-      book, stage: st, sound, auto, fast, clock: readClock, onView: setView,
-      onScene: (s) => calls.current.onScene?.(s), onChapterEnd: (s, n) => calls.current.onChapterEnd(s, n), onEnding: (id, s) => calls.current.onEnding(id, s),
+      book, stage: st, sound, auto, fast, clock: readClock, onView: (v) => { sound.view(v); setView(v); },
+      onScene: (s) => { sound.soon(s.scene); calls.current.onScene?.(s); }, onChapterEnd: (s, n) => calls.current.onChapterEnd(s, n), onEnding: (id, s) => { sound.ending(id); calls.current.onEnding(id, s); },
     });
     player.current = p;
     calls.current.onPlayer?.(p, st);
     p.play(from);
-    return () => { p.stop(); st.dispose(); held.current?.lift(); player.current = null; };
+    return () => { p.stop(); sound.leave(); st.dispose(); held.current?.lift(); player.current = null; };
     // one chapter, one player: the parent mounts a new one (key) to start somewhere else
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => { player.current?.hold(paused); }, [paused]);
+  useEffect(() => { player.current?.hold(paused); storySound().pause(paused); }, [paused]);
+  const loud = useSfxOn();
   // the match's code comes down while the first people are still talking
   const up = !!view?.scene;
   useEffect(() => { if (up && !auto && !noMatch) fetchMatch(); }, [up, auto, noMatch]);
@@ -113,6 +116,7 @@ export default function ScenePlayer({ book, from, onScene, onChapterEnd, onEndin
           <div>
             <h3 className="sty-display">Paused</h3>
             <button type="button" className="sty-go" onClick={() => setPaused(false)} data-sty="resume"><b className="sty-display">Carry on</b></button>
+            <button type="button" className="sty-second" onClick={() => setSfxOn(!loud)} aria-pressed={loud} data-sty="sound">Sound: {loud ? "on" : "off"}</button>
             {onRestart && <button type="button" className="sty-second" onClick={onRestart} data-sty="restart">Start this chapter again</button>}
             <button type="button" className="sty-second" onClick={onLeave} data-sty="leave">Leave the story</button>
           </div>

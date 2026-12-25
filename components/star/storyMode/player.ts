@@ -41,6 +41,8 @@ export interface SoundLike {
   /** [slow]: the bed drops until the next cut or the next scene. */
   hush(on: boolean): void;
   match(on: boolean): void;
+  /** This scene comes next: fetch what it needs. */
+  soon?(id: string): void;
 }
 
 export interface StoryView {
@@ -387,7 +389,7 @@ export class StoryPlayer {
     this.set({ line, speaker: l.who, heard, answers: null, clock: null, silence: false });
     stage.line({ id, ...l }, whatFollows(this.o.book, this.st));
     const up = upcoming(this.o.book, this.st);
-    if (up) stage.next(up.scene, up.st, up.left);
+    if (up) { stage.next(up.scene, up.st, up.left); this.o.sound.soon?.(up.scene.id); }
     if (this.o.fast?.lines) return;
     await this.until<true>((ok) => { this.onRead = () => ok(true); });
   }

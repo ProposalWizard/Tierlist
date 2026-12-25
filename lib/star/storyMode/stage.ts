@@ -21,7 +21,7 @@ import type { StoryScene } from "./types";
 import { castMember } from "./cast";
 import { blocking, lengthOf, restOf, wayOut, wayRound, type Stand } from "./blocking";
 import { beside, far, setFor, sideOf, spotOf, step, towards, turn, wayTo, type Seat, type Spot, type StorySet } from "./marks";
-import { clearOf, type Flat, type Room } from "./room";
+import { clearOf, inTheWay, type Flat, type Room } from "./room";
 import { StoryCamera, type Ask, type CamSpot } from "./shots";
 import { closeShot, holdTracks, STORY_PROPS, type HoldHow } from "../cutscene/storyProps";
 import { thingIn, type ThingHere } from "./things";
@@ -67,6 +67,8 @@ export interface PlaceTools {
   controls?: { switches?: readonly string[]; set(name: string, to: number, seconds?: number): void; call(name: string, o?: unknown): void } | null;
   /** These two members of the cast change bodies: the first is the one that is seen. */
   swap?(seen: string, spare: string): void;
+  /** Somebody walks: his steps are heard. */
+  steps?(w: { secs: number; speed: number; gone: boolean }): void;
 }
 
 export interface PlaceOptions { still?: boolean; flags?: Record<string, unknown>; /** Where everybody was, what he held and wore, when a match took the picture away. */ stands?: Map<string, Stand>; held?: [string, string][]; worn?: Map<string, number> }
@@ -280,7 +282,7 @@ export class StoryPlace implements Show {
       if (w && ask?.on === "walk" && ask.who === id) for (const k of [0.33, 0.66, 1]) { const go = (p: Vec3): Flat => [p[0] + (a[0] - from[0]) * k, p[2] + (a[2] - from[2]) * k]; lines.push({ eye: go(L.eye), at: L.at && go(L.at) }); }
     }
     const room: Room = { lines, people };
-    this.call("room", { move: (loop: Flat[], was: Flat | null) => clearOf(loop, room, [-14.4, -30.4, 26, -1.5], was) });
+    this.call("room", { move: (loop: Flat[], was: Flat | null, fixed?: boolean) => fixed ? (inTheWay(loop, room) ? null : [0, 0]) : clearOf(loop, room, [-14.4, -30.4, 26, -1.5], was) });
   }
 
   // ── people ──
@@ -376,6 +378,7 @@ export class StoryPlace implements Show {
     this.n++;
     Object.assign(b.move, { at: this.t, dur: secs, from: [from[0] + (this.n % 97) * 1e-6, from[1], from[2]] as Vec3, path: way, gait: speed > 2.4 ? "jog" : "walk", facing: "path", ease: 0.25 });
     Object.assign(b.turn, { at: 0, to: now.yaw, dur: 0.01 });
+    if (!b.walk) this.tools.steps?.({ secs, speed, gone });
     b.walk = { from, way, yaw, end: this.t + secs, speed, gone, start: this.t };
   }
   /** He turns on the spot. */

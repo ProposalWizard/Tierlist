@@ -200,7 +200,7 @@ export function buildCage(S: Stage) {
   passers(S, { hood: true }, [{ from: [-25, -17.7], to: [-4.6, -17.7], v: 1.1, wait: 5, off: 11, coat: "#4d5a78", y: 2.97 }, { from: [19, -22.5], to: [1.6, -20.5], v: 1.25, wait: 7, off: 3, coat: "#6a4a42" }, { from: [-24, 13.8], to: [26, 13.8], v: 1.35, wait: 4, off: 9, coat: "#3f5a55" }]);
   passers(S, { bag: "#d9dbd6" }, [{ from: [-5, -17.72], to: [-25, -17.72], v: 0.95, wait: 9, off: 4, coat: "#7a7266", y: 5.82 }]);
   // somebody out on the top deck for a smoke, watching you
-  const smoke = passers(S, {}, [{ from: [0, 0], to: [0, 1], coat: "#5b5f72" }]); S.onTime((t) => smoke.set(0, { x: -8.2, z: -17.55, yaw: 0.2 + Math.sin(t * 0.3) * 0.25, gone: 0, go: 0, y: 5.82 }, 1.3)); const fag = halo.add([-8.02, 7.3, -17.3], 0.1, "#ff7a2e", 0);
+  const smoke = passers(S, {}, [{ from: [-8.2, -17.55], to: [-8.2, -16.55], coat: "#5b5f72" }]); S.onTime((t) => smoke.set(0, { x: -8.2, z: -17.55, yaw: 0.2 + Math.sin(t * 0.3) * 0.25, gone: 0, go: 0, y: 5.82 }, 1.3)); const fag = halo.add([-8.02, 7.3, -17.3], 0.1, "#ff7a2e", 0);
 
   // ── breath ──
   const puffs = Array.from({ length: 6 }, () => ({ s: halo.add([0, -9, 0], 0.1, "#b9cbe6", 0), at: [0, -9, 0] as P3, yaw: 0, t0: -9 })); let np = 0;

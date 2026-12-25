@@ -82,24 +82,29 @@ class Paper {
 
 const nameAsk = (a: Ask | null): string => !a ? "-" : a.on === "one" ? `${a.size} ${a.who}` : a.on === "two" ? `two ${a.who.join(" ")}` : a.on === "hands" || a.on === "feet" || a.on === "eyes" ? `${a.on} ${a.who}` : a.on === "walk" ? `${a.from} ${a.who}` : a.on;
 
+/** A real place under the stick people (tests/star/storyStage.mts builds the outside ones without a screen). */
+export interface World { controls: { set(name: string, to: number, seconds?: number): void; call(name: string, o?: unknown): void } | null; update(t: number): void; dispose(): void }
+export interface Watch { build(place: StoryPlace): World | null; each(place: StoryPlace, eye: Vec3, t: number): void }
+
 class PaperStage implements StageLike {
+  private world: World | null = null;
   boards: Board[] = [];
   place: StoryPlace | null = null;
   paper: Paper | null = null;
   private t = 0;
   private away: { scene: StoryScene; flags: Record<string, unknown>; o: PlaceOptions } | null = null;
   private flags: Record<string, unknown> = {};
-  constructor(private readonly w: number, private readonly h: number) {}
+  constructor(private readonly w: number, private readonly h: number, private readonly watch?: Watch) {}
   private build(scene: StoryScene, o: PlaceOptions, set: Dir[], again: boolean) {
     const p = new StoryPlace(scene, { flags: this.flags, ...o });
     this.place = p; this.paper = new Paper(p, this.w, this.h); this.t = 0;
     const paper = this.paper;
-    p.join(paper as never, { rootAt: (id) => { const r = paper.root(id); return { pos: r.pos, yaw: r.yaw }; } });
+    p.join(paper as never, { rootAt: (id) => { const r = paper.root(id); return { pos: r.pos, yaw: r.yaw }; }, ...(this.watch ? { controls: (this.world?.dispose(), this.world = this.watch.build(p))?.controls ?? null } : null) });
     p.open(set, again);
     this.run(0.9);
     this.board(again ? "back" : "open", null);
   }
-  run(secs: number) { for (let k = Math.max(1, Math.round(secs * 12)); k > 0; k--) { this.t += 1 / 12; this.paper!.t = this.t; this.place!.tick(this.t, this.w, this.h); } }
+  run(secs: number) { for (let k = Math.max(1, Math.round(secs * 12)); k > 0; k--) { this.t += 1 / 12; this.paper!.t = this.t; this.place!.tick(this.t, this.w, this.h); if (this.world) { this.world.update(this.t); this.watch!.each(this.place!, this.paper!.cameraPose().pos, this.t); } } }
   async open(scene: StoryScene, st: StoryState, set: Dir[]) { this.flags = st.flags; this.build(scene, {}, set, false); }
   begin(live: Dir[]) { this.place!.begin(live); }
   dir(d: Dir) { this.place!.do(d); }
@@ -151,8 +156,8 @@ class PaperStage implements StageLike {
 }
 
 /** One scene from its start to the next one, taking answer `pick` each time. */
-export async function rehearse(id: string, o: { pick?: number; flags?: Record<string, unknown>; size?: [number, number] } = {}): Promise<Board[]> {
-  const scene = BOOK.scenes[id], [w, h] = o.size ?? [390, 844], stage = new PaperStage(w, h), pick = o.pick ?? 0;
+export async function rehearse(id: string, o: { pick?: number; flags?: Record<string, unknown>; size?: [number, number]; watch?: Watch } = {}): Promise<Board[]> {
+  const scene = BOOK.scenes[id], [w, h] = o.size ?? [390, 844], stage = new PaperStage(w, h, o.watch), pick = o.pick ?? 0;
   await new Promise<void>((ok, no) => {
     let over = false;
     const end = () => { if (!over) { over = true; p.stop(); ok(); } };
