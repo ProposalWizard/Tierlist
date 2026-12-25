@@ -117,4 +117,7 @@ DROP INDEX notes_version;
 CREATE INDEX notes_open ON notes (videoId, versionId) WHERE doneAt IS NULL AND parentId IS NULL;
 CREATE INDEX published_link ON published (link) WHERE link IS NOT NULL;
 `,
+  /* posts.again: what somebody was asked about when they ticked "post it again" (askedAbout in ./views.ts). */ `
+ALTER TABLE posts ADD COLUMN again TEXT;
+`,
 ];

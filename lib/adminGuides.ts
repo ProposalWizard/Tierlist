@@ -3064,6 +3064,42 @@ export const ADMIN_GUIDES = {
     dev: "components/star/Home3D.tsx (the screen, shared with the game's phase \"home-3d\") · app/star-home3d-dev/page.tsx · lib/star/home3d/{homes,rooms,roomBuild,look,trophies,outfits,wear,textures,scene}.ts · the cars and boots: public/star/home3d/*-lod.glb (light copies of the shop's generated models, tools/home3d/make_lods.mjs) · the body: lib/star/home3d/wear.ts (the Style A hook: setWearerBody)",
   },
 
+  "/star-celebrations-dev": {
+    title: "Goal celebrations",
+    what: "After your goal the picture cuts to the corner of the ground: your own player celebrates in front of the fans, and your team-mates run over to him. Two celebrations to judge (Harry, 25 Dec 2026). They are not in the game yet.",
+    buttons: [
+      {
+        group: "The celebration",
+        items: [
+          ["The Long Slide", "He runs to the corner and slides on his knees in front of the fans; a team-mate slides in beside him."],
+          ["The Big Landing", "He runs, leaps, turns in the air and lands facing you, legs wide, arms down and out."],
+          ["Play", "Plays it over the whole screen, with sound. It says Getting ready while it is being made; the line under it says how long that took on this phone or computer. In a match that happens while you play."],
+          ["Tap to skip (anywhere, while it plays)", "Ends it at once, from its first moment."],
+          ["Whole screen / Phone shape (on a computer)", "Phone shape shows it as a phone would."],
+        ],
+      },
+      {
+        group: "The match",
+        items: [
+          ["Player: a name and a club", "Four made-up players. Each has his own skin, hair, build and club, and plays at that club's real ground: a big one at night, an away end by day, a middling one at golden hour, a small one by day."],
+          ["Player: My career", "Your own player from a career saved in this browser, in his club's kit, at his club's ground. It is only read. No career saved here: the button is not shown."],
+          ["Light: Day / Golden hour / Night", "When the match is played."],
+          ["Fans in the corner: Home end / Away end", "Home end: the whole ground is yours and goes wild. Away end: only your own fans in this corner do; everyone else stands there."],
+        ],
+      },
+      {
+        group: "For stills and films",
+        items: [
+          ["?move=…&match=1&light=night&fans=away&play=1 (in the address)", "Plays one at once. &t=2.2 holds that second, &clean=1 hides the words."],
+        ],
+      },
+    ],
+    saving: ["Nothing is saved."],
+    inGame: ["Nowhere yet. The game still has the celebrations seen from above (off for every player). The plan and the list of the next ones: docs/celebrations/PLAN.md."],
+    needs: ["A phone or browser that can show 3D. Without it, a match would play the view from above instead."],
+    dev: "components/star/CelebrationScene.tsx (the piece a match would mount) · lib/star/cutscene/celebrations/index.ts (the scenes: cameras, faces, hands, sounds) with <id>.json (paths) and public/star/anims3d/celeb-<id>.glb (moves), all made by tools/celebrations3d/build.py · lib/star/cutscene/cornerSet.ts (the corner of the ground) · app/star-celebrations-dev/page.tsx",
+  },
+
   "/star-transitions-dev": {
     title: "Transition clips",
     what: "Tiny cut scenes for the walk between 3D places, played while the next place loads (Harry, 28 Nov 2026). Garden → your car: you walk to your car on the drive, open the door, get in, it shuts. Your bay → out of the car: at the training compound the door opens, you get out and push it shut. Garden → your front door: up the path, the door opens, you step into your hallway. Each is your own player in what you wear there, with your barber's cut, cap and shades, in your own car (the one the drive loads) or at your own house's front door. Here they run on two made-up careers that differ in all of that.",
@@ -3652,6 +3688,48 @@ export const ADMIN_GUIDES = {
     dev: "app/star-dribble-stick-dev/page.tsx · lib/star/firstPersonDribble.ts (THE STICK) · components/star/CanvasMatch.tsx (dribbleControl, dribbleOnly) · tests/star/dribbleStick.mts",
   },
 
+  "/mb": {
+    title: "Moss & Bramble",
+    what: "A two-player run-and-jump game to play online with a friend. Our own characters, places and music. Only the team and testers can open it.",
+    buttons: [
+      { group: "Start", items: [
+        ["Play with a friend", "Opens your own room with a five-letter code. One of you is Moss, the other Bramble."],
+        ["Send the link", "Shares the room's link (on a computer it copies it). Your friend must be on the team or a tester."],
+        ["Got their code? / Join", "Type a friend's code to go into their room instead."],
+        ["Pick a place", "Shows the map once your friend is in. Either of you can choose; you both go."],
+        ["Two on this screen", "Computers only: two people on one keyboard, or with controllers."],
+        ["Play alone", "Just you, as Moss."],
+        ["Sound and music buttons", "Turn each on or off."],
+        ["Arrow (top left)", "Back one step; from the first screen, back to Knowitball."],
+      ] },
+      { group: "Playing on a phone", items: [
+        ["The two arrows", "Slide your thumb: near the middle walks, further out runs."],
+        ["Green up arrow", "Jump. Hold it to go higher. Against a wall it kicks you off it. With the kite, hold it to glide."],
+        ["Down arrow", "On the ground: duck, and slide if you were running. In the air: slam. Breaks crates and pots below you, and knocks your friend away if they are close."],
+        ["Pink hand", "Shows when your friend is next to you. Hold it to carry them, let go to throw them. Let go while holding down to put them down gently."],
+        ["Small puff button", "Wraps you in a dandelion puff. You float to your friend, who pops you by touching you. It costs no life."],
+        ["Pink leaf", "Throws a leaf. Only there while you have the leaf sling."],
+        ["Pause (top right)", "Stops the game. Online it can't stop your friend, who keeps playing."],
+      ] },
+      { group: "Playing on a computer", items: [
+        ["A D or arrows", "Move. Shift runs. Hold it next to your friend to carry them, let go to throw. With the sling it throws a leaf."],
+        ["W, Space or up", "Jump. Again in the air: a twirl that slows your fall. S or down ducks, and slams in the air."],
+        ["Q", "Puff up. On a shared keyboard, Bramble uses Backspace or right Ctrl."],
+        ["Esc or P", "Pause."],
+        ["Two on this screen", "Moss: A D W S and left Shift. Bramble: arrows and right Shift. Controllers work too."],
+      ] },
+      { group: "Lives and continues", items: [
+        ["The number after ×", "Lives left. You start with 5. Every 50 dewdrops gives you both one more."],
+        ["The purple flag", "Continues used. Run out of lives and it goes up by one, and you come back with 5 at the next lantern."],
+        ["The two cards on the map", "Each player's continues. Fewest is leading."],
+        ["New count", "Sets both players back to 5 lives and 0 continues. It asks once more first."],
+      ] },
+      { group: "After the bell", items: [["Next place", "Goes on to the next one."], ["Map", "Back to all eight places."]] },
+    ],
+    saving: ["The places you have opened, your seeds, best times, lives and continues are kept in this browser only. Another phone starts from the first place, but playing with a friend lets you into any place either of you has opened. Rooms are not stored anywhere."],
+    inGame: ["Only at /mb. Nothing links to it from the public site."],
+    dev: "app/mb, components/mb, lib/mb. Tests: tests/mb/levels.mts (every bell and seed can be reached), tests/mb/duo.mts (two phones on a bad line), tests/mb/together.mts (carry, throw, slam, lives, continues). The room line is lib/gaffers/net/wire.ts.",
+  },
   "/gaffers": {
     title: "Gaffers",
     what: "Knowitball's football card battler. You collect footballers as stickers, pick eight, and play three-minute matches on a rooftop pitch, against a computer rival or a friend online. Only the team can open it for now.",

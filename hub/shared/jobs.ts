@@ -33,7 +33,7 @@ export const KEY_JOBS = {
   game: { name: "Brings game news", who: "A game dev bot", says: "Adds video ideas from the game, hands over clips, leaves notes, saves examples and writes pages. It can change an idea it brought until somebody else works on it. It can't change other videos, or touch posts.", may: [...IDEAS, ...AWAY, "clip", "file.start", "video.update", "doc.save", "doc.archive"], yes: false },
   scout: { name: "Finds ideas and people", who: "A bot that looks around", says: "Saves examples and says why they work, adds ideas, leaves notes, writes pages and keeps the list of creators to work with. It can change an idea it brought until somebody else works on it. It can't change other videos, or touch posts.", may: [...IDEAS, ...AWAY, "video.update", "swipe.update", "swipe.write", "doc.save", "doc.archive", "partner.save"], yes: false },
   look: { name: "Only looks", who: "A bot you are trying out", says: "Can read everything in this profile and change nothing.", may: [], yes: false },
-  button: { name: "Saves examples", who: "The browser button", says: "Saves the page you are on to the swipe file. It sees nothing else.", may: ["swipe.save", "file.start"], asks: ["swipe.get", "basics"], yes: false, hidden: true },
+  button: { name: "Saves examples", who: "The browser button", says: "Saves the page you are on to the swipe file. It also reads people's names and your lists, and nothing else.", may: ["swipe.save", "file.start"], asks: ["swipe.get", "basics"], yes: false, hidden: true },
 } as const satisfies Record<string, KeyJob>;
 export type KeyJobId = keyof typeof KEY_JOBS;
 export const KEY_JOB_IDS = Object.keys(KEY_JOBS) as [KeyJobId, ...KeyJobId[]];

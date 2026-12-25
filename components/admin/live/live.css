@@ -8,6 +8,9 @@
 .lv-dock[data-up] { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 54px); }
 .lv-dock > * { pointer-events: auto; }
 .lv-pill { position: static; transform: none; }
+.lv-see { display: block; max-width: min(52vw, 240px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lv-tap { min-height: 44px; padding: 10px 20px; border: 0; border-radius: 999px; background: #ffc24a; color: #1a1300; font: 800 15px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; box-shadow: 0 8px 28px rgba(0, 0, 0, .45); cursor: pointer; }
+.lv .lv-tap { align-self: flex-start; box-shadow: none; }
 .lv-say {
   position: relative; display: flex; flex-direction: column; gap: 8px; width: 100%; padding: 12px 14px; border-radius: 14px;
   background: #121614; color: #f4f7f5; border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 8px 28px rgba(0, 0, 0, .45);

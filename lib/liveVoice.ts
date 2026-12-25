@@ -29,6 +29,21 @@ export function utterance(text: string): SpeechSynthesisUtterance {
   return u;
 }
 
+/**
+ * Call from a tap, before anything else. An iPhone drops every sentence, with
+ * no error, until one was started by a tap (Harry's share E2HGRZ, 25 Dec 2026:
+ * the answer was written and never heard). This one makes no sound.
+ */
+export function wakeVoice() {
+  if (!canSpeak()) return;
+  try { const u = new SpeechSynthesisUtterance("ok"); u.volume = 0; u.rate = 2; window.speechSynthesis.speak(u); } catch { /* no voice here */ }
+}
+/** How long a sentence may take to be heard. A voice from the internet is slower. */
+export const voiceWaitMs = (u: SpeechSynthesisUtterance) => (u.voice && !u.voice.localService ? 3000 : 1500);
+
+/** A phone or tablet: one screen, used by touch. */
+export const onPhone = () => typeof window !== "undefined" && window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+
 let audio: AudioContext | null = null;
 /** Call from a click: browsers allow sound only after one. */
 export function wakeSound() {

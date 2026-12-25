@@ -158,8 +158,10 @@ export const videoRules = {
   "video.forget": action(z.object({ id: zId }).strict(), { site: true, may: "own" }, (c, a) => {
     const v = findVideo(c, a.id), rows = c.db.all<{ data: string | null }>("SELECT data FROM events WHERE videoId=? AND kind='changed'", v.id); if (!rows.length) return { gone: 0 };
     const said = rows.flatMap((r) => { const d = JSON.parse(r.data ?? "{}") as Partial<Changed>; return [d.was?.title, d.now?.title]; }), old = new Set(said.filter((t): t is string => !!t && t !== v.title));
-    // The other lines call the video by the name it had then.
-    c.db.run("DELETE FROM events WHERE videoId=? AND kind='changed'", v.id); for (const t of old) { c.db.run("UPDATE events SET text=replace(text,?,?) WHERE videoId=?", t, v.title, v.id); c.db.run("UPDATE events SET text=replace(text,?,?) WHERE kind='version_approved' AND videoId IS NULL", `${v.code} ${t}`, label(v)); }
+    // The other lines call the video by its number and the name it had then. Only that changes, and the longest name goes first: an old one can be the start of the new one, or a single letter.
+    c.db.run("DELETE FROM events WHERE videoId=? AND kind='changed'", v.id); const names = [v.title, ...old].sort((x, y) => y.length - x.length).map((t) => t.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")).join("|");
+    const fix = (num: string, where: string, ...more: string[]) => { const was = new RegExp(`(${num}) (?:${names})`, "g"); for (const e of c.db.all<{ id: number; text: string | null }>(`SELECT id,text FROM events WHERE ${where}`, ...more)) { const text = e.text?.replace(was, (_, n: string) => `${n} ${v.title}`); if (text && text !== e.text) c.db.run("UPDATE events SET text=? WHERE id=?", text, e.id); } };
+    fix("^\\S+", "videoId=?", v.id); fix(v.code, "kind='version_approved' AND videoId IS NULL");
     c.touch("events"); return { gone: rows.length };
   }),
 

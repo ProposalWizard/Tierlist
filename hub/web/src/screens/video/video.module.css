@@ -18,12 +18,15 @@
 .title > .code { z-index: 1; justify-self: start; padding-right: 0; color: var(--dim); pointer-events: none; }
 .title[data-code]::after, .title[data-code] > textarea, .title[data-code] > .said { text-indent: calc(var(--w, 0px) - 8px + .3em); }
 
-/* Seven fields in one row, each as wide as its words need: stage, person, format, hook, series, audience, date. */
-.facts { display: grid; grid-template-columns: 1.16fr 1.2fr .95fr 1.12fr 1.86fr 1.4fr 1.5fr; gap: 10px 8px; margin: 10px 0 8px; }
+/* Seven fields in one row, each as wide as its words need: stage, person, format, hook, series, audience, date (never so narrow that the time runs into the day). */
+.facts { display: grid; grid-template-columns: 1.16fr 1.2fr .95fr 1.12fr 1.86fr 1.4fr minmax(172px, 1.5fr); gap: 10px 8px; margin: 10px 0 8px; }
 .facts > * { min-width: 0; }
 @media (max-width: 1240px) { .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .facts.read { display: flex; flex-wrap: wrap; gap: 6px 34px; }
 .away { margin: 4px 0 8px; }
+/* Who is on it right now: one quiet line under the facts. */
+.now { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin: 6px 0 10px; } .now > button { margin-left: -11px; }
+.now p { min-width: 0; overflow-wrap: anywhere; } .now b { font-weight: 600; } .now small { margin-left: 4px; font-size: 14px; color: var(--dim); white-space: nowrap; }
 .part { margin-top: 20px; }
 
 /* On a phone: "● Making · Mikey · Mon 28 Dec". */

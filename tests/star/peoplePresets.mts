@@ -231,7 +231,9 @@ for (let i = 0; i < 100; i++) {
   check(words >= 450 && four >= 300, `500 players have only ${words} distinct faces (${four} on eyes, iris, brows and beard alone; want 450+ and 300+)`);
   // every heritage has several eye shapes, and no shape belongs to one heritage alone except by count
   for (const [her, H] of Object.entries(HERITAGE_FEATURES)) check(H.eyes.length >= 5 && H.brows.length >= 5 && H.iris.length >= 3, `${her}: too few eye, brow or iris choices`);
-  check(EMOTION_NAMES.length === 8 && Object.keys(NEUTRAL_EMOTION).length === 14, `emotions: ${EMOTION_NAMES.length} of 8, ${Object.keys(NEUTRAL_EMOTION).length} numbers of 14`);
+  // the 15th number is `gape`, the mouth thrown wide open after a goal (celebrations, Dec 2026): no everyday emotion uses it
+  check(EMOTION_NAMES.length === 8 && Object.keys(NEUTRAL_EMOTION).length === 15, `emotions: ${EMOTION_NAMES.length} of 8, ${Object.keys(NEUTRAL_EMOTION).length} numbers of 15`);
+  check(EMOTION_NAMES.every((n) => FACE_EMOTIONS[n].gape === 0), "an everyday emotion throws the mouth wide open (gape is the goal celebrations' alone)");
   const half = blendEmotions({ happy: 0.5, angry: 0.5 });
   check(Math.abs(half.smile - (NEUTRAL_EMOTION.smile + (FACE_EMOTIONS.happy.smile - NEUTRAL_EMOTION.smile) * 0.5 + (FACE_EMOTIONS.angry.smile - NEUTRAL_EMOTION.smile) * 0.5)) < 1e-9, "emotions do not blend");
   check(JSON.stringify(blendEmotions({})) === JSON.stringify(NEUTRAL_EMOTION), "no emotion is not neutral");

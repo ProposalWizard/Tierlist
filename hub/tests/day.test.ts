@@ -116,6 +116,10 @@ describe("what somebody says they are working on", () => {
     const line = () => v().working?.text ?? null, shown = async () => (await say(plain, "today")).includes("going up tonight"); await tell(); expect(line()).toBe("the script, going up tonight"); expect(await shown()).toBe(true); d.clock.now += 23 * HOUR; f.r.answers.forget(); expect(line()).not.toBeNull(); d.clock.now += 2 * HOUR; f.r.answers.forget(); expect(line()).toBeNull(); expect(await shown()).toBe(false);
     await tell(); f.r.upload(f.H, f.videos[7]!); expect(line()).toBeNull(); expect(await shown()).toBe(false); await tell(); expect(await shown()).toBe(true); await say(me, "prepare_post", { video: f.videos[7]!, day: "friday", time: "21:00", accounts: ["Knowitball tiktok"] }); expect(line()).toBeNull(); expect(await shown()).toBe(false);
   });
+  it("ends when whoever stops says so, without a message to everybody", async () => {
+    const line = () => v().working?.text ?? null; await tell(); const n = f.r.as(f.H, "events.list", {}).length; for (const none of ["none", ""]) { d.clock.now += 5 * 60_000; f.r.answers.forget(); expect(await say(plain, "save_video", { video: f.videos[7]!, working: none })).toContain('\nNobody is on it any more. It said: "the script, going up tonight" (Mikey\'s Claude, 5 min ago).\n'); expect(line()).toBeNull(); expect(await say(plain, "today")).not.toContain("going up tonight"); expect(await say(me, "save_video", { video: f.videos[7]!, working: none })).toContain("\nNobody had said they are working on it.\n"); await tell(); }
+    expect(f.r.as(f.H, "events.list", {}).length).toBe(n + 4); expect(v().stage).toBe("making"); expect(f.r.db.all("SELECT count(*) n FROM events WHERE kind='working' AND data IS NULL")).toEqual([{ n: 2 }]); const past = await say(plain, "open", { what: f.videos[7]!, parts: ["history"] }); expect(past).toMatch(/ · Mikey \(through Plain Claude\) · Nobody is on it any more$/m); expect(past).not.toContain("not any more");
+  });
 });
 
 describe("posts the hub has no video of", () => {

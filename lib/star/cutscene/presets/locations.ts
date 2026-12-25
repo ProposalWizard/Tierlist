@@ -7,6 +7,7 @@
  * Metres, y up, yaw in radians (0 faces +z). Each set's own origin.
  */
 import type { LocationId, MoodId, Vec3 } from "../types";
+import { cornerLight, type LightPatch } from "./cornerLight";
 import { CANTEEN, CHAIR_HIPS_BACK, canteenSolids, RECEPTION, receptionSolids } from "../../world3d/roomsPlan";
 import { STORY_LOCATIONS_OUT } from "./storyLocationsOut";
 import { CAREER_ROOMS } from "../careerRooms";
@@ -32,6 +33,10 @@ export interface LocationPreset {
    * world metres. tests/star/cutscene.mts walks every scene's people past them.
    */
   solids?: { name: string; min: Vec3; max: Vec3 }[];
+  /** A set with its own light for each mood (look "real" keeps a day sky otherwise). */
+  light?: (mood: MoodId, options?: Record<string, string | number | boolean>) => LightPatch;
+  /** Half the width of the box the sun's shadows are drawn in, metres (default 38): smaller = crisper, for low, near cameras. */
+  shadowHalf?: number;
 }
 
 const m = (x: number, y: number, z: number, yawDeg = 0): Mark => ({ pos: [x, y, z], yaw: (yawDeg * Math.PI) / 180 });
@@ -121,6 +126,16 @@ export const LOCATIONS: Record<LocationId, LocationPreset> = {
       "crowd.near": m(0, 0, -6, 0),
     },
     establish: { pos: [-26, 10.5, 30], look: [-2, 0.8, 12], lens: 24 },
+  },
+  // THE CORNER (cornerSet.ts): the corner flag at the origin, the pitch x < 0 and z > 0, the goal's middle at x -34
+  corner: {
+    id: "corner", name: "The corner", mood: "floodlit-night", indoor: false,
+    marks: {
+      flag: m(0, 0, 0, 0), centre: m(-3, 0, 3, 135), goal: m(-34, 0, 0, 0),
+      "fans.goal": m(-4, 1.6, -6.5, 0), "fans.side": m(7, 1.6, 4, -90), "fans.corner": m(5, 1.6, -5, -45),
+    },
+    establish: { pos: [-22, 6, 26], look: [-3, 1, 1], lens: 24 },
+    light: cornerLight, shadowHalf: 13,
   },
   tunnel: {
     id: "tunnel", name: "The tunnel", mood: "golden-hour", indoor: true,
