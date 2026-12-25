@@ -62,6 +62,13 @@ describe("a profile brought back from its copy of last night", () => {
     const r = ready(["instagram"]), { w, v, on, jobs, a } = r, old = w.as(harry, "post.prepare", { videoId: v.id, at: w.clock.now + HOUR, accounts: on(["instagram"]) }); w.clock.now += 2 * HOUR; w.in((c) => postMissed(c, old.id));
     const p = w.as(harry, "post.prepare", { videoId: v.id, at: w.clock.now + HOUR, accounts: on(["instagram"]) }), copy = pack(w.db); w.clock.now += 5 * HOUR; back(r, copy); expect(jobs("post.missed")).toEqual([p.id]); expect(jobs("account.sync")).toEqual([a.instagram.id]);
   });
+  it("what was being sent this very minute keeps being looked at, and is never sent again without a new yes", () => {
+    const r = ready(["tiktok"]), { w, v, on, get, target, jobs } = r, p = w.as(harry, "post.prepare", { videoId: v.id, at: w.clock.now + 60_000, accounts: on(["tiktok"]) }), copy = pack(w.db); w.as(harry, "post.approve", { id: p.id });
+    for (const old of [copy, pack(w.db)]) {
+      w.in((c) => { c.t.targets.patch(target(p.id, "tiktok").id, { state: "checking", step: { asked: 1 } }); settle(c, p.id); }); back(r, old);
+      expect(target(p.id, "tiktok")).toMatchObject({ state: "checking", step: { asked: 1 } }); expect(jobs("post.step")).toEqual([target(p.id, "tiktok").id]); expect(get(p.id)).toMatchObject({ state: "draft", approvedBy: null });
+    }
+  });
   it("what was going out when the copy was made is a message on the phones, not only a red line somewhere", () => {
     const r = ready(["instagram"]), { w, v, on, get, target } = r, p = w.as(harry, "post.send", { videoId: v.id, at: w.clock.now, accounts: on(["instagram"]) }); w.in((c) => { c.t.targets.patch(target(p.id, "instagram").id, { state: "sending" }); settle(c, p.id); });
     const copy = pack(w.db); w.clock.now += 9 * HOUR; w.events.length = 0; back(r, copy); expect(get(p.id)).toMatchObject({ state: "failed" }); expect(target(p.id, "instagram").error).toMatch(/Look on the account first/); expect(w.events.filter((e) => e === "post_failed")).toHaveLength(1);
