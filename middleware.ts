@@ -151,6 +151,9 @@ export const config = {
     // are, and a login cookie refreshed on their answer would stop Vercel's
     // CDN keeping it (they are the same for every player). The club list and
     // the season rewards joined them on 26 Nov 2026, for the same reason.
-    "/((?!_next/static|_next/image|favicon.ico|star/|sfx/|models/|api/star/league-squads|api/draft/roster|api/draft/clubs|api/season-rewards|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    // Also skips the daily games' own files (25 Dec 2026): player lists, fonts
+    // and moments under /onion-bag/ and /read-the-game/. Their pages have no
+    // slash after the name, so they are still checked.
+    "/((?!_next/static|_next/image|favicon.ico|star/|sfx/|models/|onion-bag/|read-the-game/|api/star/league-squads|api/draft/roster|api/draft/clubs|api/season-rewards|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

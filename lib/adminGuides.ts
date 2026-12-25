@@ -3529,6 +3529,44 @@ export const ADMIN_GUIDES = {
     inGame: ["Nowhere yet. It is not linked from the site; players who type the address are turned away."],
     dev: "app/gaffers, components/gaffers, lib/gaffers (rules in sim.ts, stickers in cards.ts). Art and sound are made by tools/gaffers.",
   },
+  "/onion-bag": {
+    title: "Onion Bag",
+    what: "Knowitball's daily rare-answer game. The goal is a three-by-three grid: name a footballer who fits both labels of a square and you score there. The keeper knows the obvious names and saves them, and the rarer the name, the better the goal. Only the team can open it for now.",
+    buttons: [
+      {
+        group: "Front page",
+        items: [
+          ["Play bag 1", "Starts today's bag. Everybody gets the same nine squares and the same keeper, and it changes at midnight in the UK. It says Carry on if you left half way, and See the answers once you have played."],
+          ["Extra bag", "Another bag, any time. It does not count for your streak."],
+          ["players in your bag", "Every player you have scored with, as stickers, with the best goal each one got you."],
+          ["How to play", "The four rules, drawn."],
+          ["Speaker (top right)", "Sound on or off."],
+          ["Arrow (top left)", "Back to the games page."],
+        ],
+      },
+      {
+        group: "In a match",
+        items: [
+          ["Any square", "Aims there. The two labels it needs light up."],
+          ["Type a player", "Use the keys on screen or a real keyboard. Up to three names come up; tap one to shoot, or press Enter for the lit one."],
+          ["Bar under the clock", "The 90 minutes last three real minutes. If you are half way through a name at 90, you get a few seconds to finish it."],
+          ["x2 (top corners)", "Goals there count double. Three in a row is worth 50 more."],
+          ["Cross (top left)", "Leaves. Today's bag is kept, with the time you had left."],
+        ],
+      },
+      {
+        group: "After the whistle",
+        items: [
+          ["Any square", "Opens the names you could have had, sorted from Worldies to Tap-ins, and who the keeper knew."],
+          ["Dare a mate", "Makes a link with your nine answers in it. He plays the same bag, then the two are laid side by side: the rarer name takes each square."],
+          ["Share", "Your score and a grid of coloured squares, with no names in it."],
+        ],
+      },
+    ],
+    saving: ["Your scores, streak and stickers are saved in this browser only, after every goal. Another phone starts from scratch.", "A dare is carried by the link itself. Nothing is sent to our server."],
+    inGame: ["Nowhere yet. It is not linked from the site; players who type the address are turned away."],
+    dev: "app/onion-bag, components/onionBag, lib/onionBag (rules in rules.ts and game.ts). Players and grids: public/onion-bag, made by tools/onion-bag (README there). Test: npx tsx tests/onionBag.mts. A version that runs on its own: node tools/play-page/build.mjs onion-bag <folder>.",
+  },
   "/draft-dev": {
     title: "Draft (dev)",
     what: "A copy of the PL Draft game with the V2 setup screen, for trying a new look.",
