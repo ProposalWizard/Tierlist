@@ -28,7 +28,7 @@ import { setToonYou, yourToonBody, yourToonHead } from "@/lib/star/style3d/toon/
 import { bootLookOf } from "@/lib/star/wearables";
 import type { CareerState, StarPlayer } from "@/lib/star/types";
 
-type Who = Pick<CareerState, "player" | "hair" | "season" | "week" | "clubKits" | "currentBoot" | "squadNumber">;
+type Who = Pick<CareerState, "player" | "hair" | "season" | "week" | "clubKits" | "squadNumber"> & Partial<Pick<CareerState, "currentBoot">>;
 type Fans = "home" | "away";
 interface Match { key: string; who: Who; other: string; light: TimeOfDay; fans: Fans }
 
@@ -37,7 +37,7 @@ const LIGHTS: [TimeOfDay, string][] = [["day", "Day"], ["golden", "Golden hour"]
 /** A made-up player: his looks differ from the next one's in everything the scene is dressed from. */
 const made = (firstName: string, lastName: string, club: string, no: number, look: object, hair: object): Who => ({
   player: { firstName, lastName, age: 23, club, clubBadge: null, position: "ST", nationality: "England", startYear: 2027, ...look } as unknown as StarPlayer,
-  hair: packHair({ beard0: 0, cutWeek: 0, shaveWeek: null, ...hair } as never), season: 1, week: 1, squadNumber: no, currentBoot: null,
+  hair: packHair({ beard0: 0, cutWeek: 0, shaveWeek: null, ...hair } as never), season: 1, week: 1, squadNumber: no,
 });
 
 /** Four matches: a big ground at night, an away end by day, a middling ground at golden hour, a non-league ground. */

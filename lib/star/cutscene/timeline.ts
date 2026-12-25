@@ -93,8 +93,8 @@ export interface RootState {
 }
 
 /**
- * Where a performance's own travel is at `u` (samples, 0-based): the same curve tools/celebrations3d/travel.py
- * reads when it takes the travel out of the clip, so clip and travel add up to the performance again.
+ * Where a performance's own travel is at `u` (samples, 0-based): the same curve tools/celebrations3d/build.py
+ * (travel_at) reads when it takes the travel out of the clip, so clip and travel add up to the performance again.
  */
 export function travelAt(p: number[][], u: number): { x: number; z: number; yaw: number } {
   const n = p.length - 1, k = Math.max(0, Math.min(n, u)), i = Math.min(Math.max(0, n - 1), Math.floor(k)), f = k - i;
