@@ -45,7 +45,132 @@
    "Same man. Four minutes apart."
   ]
  ],
- "sounds": [],
+ "sounds": [
+  {
+   "f": "10-good-spell",
+   "at": 0,
+   "lufs": -28,
+   "to": "end",
+   "loop": true,
+   "duck": 4,
+   "from": 0.5,
+   "in": 0.3,
+   "out": 0.6
+  },
+  {
+   "f": "crowd_night",
+   "at": 0,
+   "lufs": -31,
+   "to": "net",
+   "loop": true,
+   "duck": 4,
+   "in": 0.05,
+   "out": 0.3
+  },
+  {
+   "f": "kick_ball",
+   "at": "punch",
+   "lufs": -20,
+   "off": 0.12,
+   "duck": 0
+  },
+  {
+   "f": "net_ripple",
+   "at": "net",
+   "lufs": -21,
+   "off": 0.32,
+   "duck": 1
+  },
+  {
+   "f": "crowd_roar",
+   "at": "net",
+   "lufs": -26,
+   "off": 0.35,
+   "to": "net",
+   "duck": 5,
+   "in": 0.1,
+   "out": 0.4
+  },
+  {
+   "f": "crowd_hum",
+   "at": "small",
+   "lufs": -32,
+   "to": "small",
+   "loop": true,
+   "duck": 4,
+   "in": 0.1,
+   "out": 0.3
+  },
+  {
+   "f": "kick_ball",
+   "at": "hand",
+   "lufs": -19,
+   "off": 0.6,
+   "duck": 0
+  },
+  {
+   "f": "gasp_crowd",
+   "at": "hand",
+   "lufs": -27,
+   "off": 0.75,
+   "duck": 3
+  },
+  {
+   "f": "crowd_hum",
+   "at": "mates",
+   "lufs": -31,
+   "to": "ref",
+   "loop": true,
+   "duck": 4,
+   "in": 0.1,
+   "out": 0.3
+  },
+  {
+   "f": "watch_tick",
+   "at": "clock",
+   "lufs": -22,
+   "to": "clock",
+   "duck": 1,
+   "out": 0.1
+  },
+  {
+   "f": "crowd_night",
+   "at": "half",
+   "lufs": -29,
+   "to": "keeper",
+   "loop": true,
+   "duck": 4,
+   "in": 0.2,
+   "out": 0.3,
+   "from": 3
+  },
+  {
+   "f": "kick_ball",
+   "at": "half",
+   "lufs": -19,
+   "off": 0.42,
+   "duck": 0
+  },
+  {
+   "f": "run_grass",
+   "at": "half",
+   "lufs": -24,
+   "off": 0.6,
+   "to": "keeper",
+   "loop": true,
+   "duck": 2,
+   "out": 0.1
+  },
+  {
+   "f": "crowd_roar",
+   "at": "best",
+   "lufs": -22,
+   "to": "best",
+   "duck": 6,
+   "in": 0.05,
+   "out": 0.5
+  }
+ ],
  "spell": {},
  "world": "cast",
  "size": [

@@ -528,11 +528,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "left",
-   "heightCm": null,
+   "heightCm": 188,
    "source": {
     "photo": null,
     "photoPage": "https://en.wikipedia.org/wiki/Hiroki_Ito",
-    "footHeight": "height: not found; foot: EA player data and fotmob.com/players/851626 (25 Dec 2026)"
+    "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/851626 (25 Dec 2026)"
    },
    "confidence": "low"
   },
@@ -542,11 +542,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "left",
-   "heightCm": 183,
+   "heightCm": 176,
    "source": {
     "photo": null,
     "photoPage": "https://en.wikipedia.org/wiki/Tom_Bischof",
-    "footHeight": "height: Wikidata Q111308591 (P2048), same data as Wikipedia infobox; foot: EA player data and fotmob.com/players/1286183 (25 Dec 2026)"
+    "footHeight": "height: fotmob.com and EA player data agree (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/1286183 (25 Dec 2026)"
    },
    "confidence": "low"
   },
@@ -1120,11 +1120,11 @@
    "hairStyle": "long",
    "facialHair": "beard",
    "foot": "right",
-   "heightCm": null,
+   "heightCm": 171,
    "source": {
     "photo": null,
     "photoPage": "https://en.wikipedia.org/wiki/Alisson_%28disambiguation%29",
-    "footHeight": "height: not found; foot: EA player data (25 Dec 2026)"
+    "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: EA player data (25 Dec 2026)"
    },
    "confidence": "low"
   }
@@ -1388,11 +1388,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": null,
+   "heightCm": 189,
    "source": {
     "photo": null,
     "photoPage": null,
-    "footHeight": "height: not found; foot: EA player data and fotmob.com/players/1199383 (25 Dec 2026)"
+    "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/1199383 (25 Dec 2026)"
    },
    "confidence": "low"
   },
@@ -1402,11 +1402,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": null,
+   "heightCm": 191,
    "source": {
     "photo": null,
     "photoPage": null,
-    "footHeight": "height: not found; foot: EA player data (25 Dec 2026)"
+    "footHeight": "height: EA player data (checked 25 Dec 2026); foot: EA player data (25 Dec 2026)"
    },
    "confidence": "low"
   }
@@ -2488,11 +2488,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": null,
+   "heightCm": 174,
    "source": {
     "photo": null,
     "photoPage": null,
-    "footHeight": "height: not found; foot: EA player data (25 Dec 2026)"
+    "footHeight": "height: EA player data (checked 25 Dec 2026); foot: EA player data (25 Dec 2026)"
    },
    "confidence": "low"
   },
@@ -2502,11 +2502,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": 191,
+   "heightCm": 183,
    "source": {
     "photo": null,
     "photoPage": "https://en.wikipedia.org/wiki/Pablo_Barrios_%28footballer%29",
-    "footHeight": "height: Wikidata Q114924158 (P2048), same data as Wikipedia infobox; foot: EA player data and fotmob.com/players/1338192 (25 Dec 2026)"
+    "footHeight": "height: fotmob.com and EA player data agree (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/1338192 (25 Dec 2026)"
    },
    "confidence": "low"
   },
@@ -2516,11 +2516,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": null,
+   "heightCm": 192,
    "source": {
     "photo": null,
     "photoPage": null,
-    "footHeight": "height: not found; foot: EA player data (25 Dec 2026)"
+    "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: EA player data (25 Dec 2026)"
    },
    "confidence": "low"
   },
@@ -2602,11 +2602,11 @@
    "hairStyle": "short",
    "facialHair": "beard",
    "foot": "right",
-   "heightCm": 182,
+   "heightCm": 189,
    "source": {
     "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Waldemar_Anton_Ecuador_v_Germany_25_June_2026-062.jpg/330px-Waldemar_Anton_Ecuador_v_Germany_25_June_2026-062.jpg",
     "photoPage": "https://en.wikipedia.org/wiki/Waldemar_Anton",
-    "footHeight": "height: Wikidata Q23559699 (P2048), same data as Wikipedia infobox; foot: EA player data and fotmob.com/players/664970 (25 Dec 2026)"
+    "footHeight": "height: fotmob.com and EA player data agree (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/664970 (25 Dec 2026)"
    },
    "confidence": "high"
   },
@@ -2728,11 +2728,11 @@
    "hairStyle": "curly-short",
    "facialHair": "stubble",
    "foot": "left",
-   "heightCm": 184,
+   "heightCm": 176,
    "source": {
     "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Ethan_Nwaneri.png/330px-Ethan_Nwaneri.png",
     "photoPage": "https://en.wikipedia.org/wiki/Ethan_Nwaneri",
-    "footHeight": "height: Wikidata Q114027518 (P2048), same data as Wikipedia infobox; foot: EA player data and fotmob.com/players/1254234 (25 Dec 2026)"
+    "footHeight": "height: fotmob.com and EA player data agree (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/1254234 (25 Dec 2026)"
    },
    "confidence": "medium"
   },
@@ -2770,11 +2770,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "left",
-   "heightCm": null,
+   "heightCm": 183,
    "source": {
     "photo": null,
     "photoPage": "https://en.wikipedia.org/wiki/Daniel_Svensson_%28footballer%2C_born_1983%29",
-    "footHeight": "height: not found; foot: EA player data and fotmob.com/players/1209228 (25 Dec 2026)"
+    "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/1209228 (25 Dec 2026)"
    },
    "confidence": "low"
   },
@@ -3278,11 +3278,11 @@
    "hairStyle": "short",
    "facialHair": "stubble",
    "foot": "left",
-   "heightCm": 169,
+   "heightCm": 178,
    "source": {
     "photo": "https://upload.wikimedia.org/wikipedia/commons/0/06/Daniel_Bragan%C3%A7a_2021.png",
     "photoPage": "https://en.wikipedia.org/wiki/Daniel_Bragan%C3%A7a",
-    "footHeight": "height: Wikidata Q61978222 (P2048), same data as Wikipedia infobox; foot: EA player data and fotmob.com/players/1014980 (25 Dec 2026)"
+    "footHeight": "height: fotmob.com and EA player data agree (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/1014980 (25 Dec 2026)"
    },
    "confidence": "high"
   },
@@ -3348,11 +3348,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": null,
+   "heightCm": 188,
    "source": {
     "photo": null,
     "photoPage": null,
-    "footHeight": "height: not found; foot: EA player data (25 Dec 2026)"
+    "footHeight": "height: EA player data (checked 25 Dec 2026); foot: EA player data (25 Dec 2026)"
    },
    "confidence": "low"
   },
@@ -3602,11 +3602,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": 183,
+   "heightCm": 193,
    "source": {
     "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Bizot_asse_sb_2425.png/330px-Bizot_asse_sb_2425.png",
     "photoPage": "https://en.wikipedia.org/wiki/Marco_Bizot",
-    "footHeight": "height: Wikidata Q218937 (P2048), same data as Wikipedia infobox; foot: EA player data and fotmob.com/players/195782 (25 Dec 2026)"
+    "footHeight": "height: fotmob.com and EA player data agree (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/195782 (25 Dec 2026)"
    },
    "confidence": "medium"
   },
@@ -3940,11 +3940,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "left",
-   "heightCm": null,
+   "heightCm": 188,
    "source": {
     "photo": null,
     "photoPage": "https://en.wikipedia.org/wiki/Dominik_Prpi%C4%87",
-    "footHeight": "height: not found; foot: EA player data and fotmob.com/players/1510854 (25 Dec 2026)"
+    "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/1510854 (25 Dec 2026)"
    },
    "confidence": "low"
   }
@@ -4026,11 +4026,11 @@
    "hairStyle": "curly-short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": 175,
+   "heightCm": 184,
    "source": {
     "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Kobbie_Mainoo_England_v_Ghana_23_June_2026-042.jpg/330px-Kobbie_Mainoo_England_v_Ghana_23_June_2026-042.jpg",
     "photoPage": "https://en.wikipedia.org/wiki/Kobbie_Mainoo",
-    "footHeight": "height: Wikidata Q114703020 (P2048), same data as Wikipedia infobox; foot: EA player data and fotmob.com/players/1292810 (25 Dec 2026)"
+    "footHeight": "height: fotmob.com and EA player data agree (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/1292810 (25 Dec 2026)"
    },
    "confidence": "high"
   },
@@ -4462,11 +4462,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "both",
-   "heightCm": null,
+   "heightCm": 175,
    "source": {
     "photo": null,
     "photoPage": "https://en.wikipedia.org/wiki/Wisdom_Mike",
-    "footHeight": "height: not found; foot: fotmob.com/players/1692886 (25 Dec 2026)"
+    "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: fotmob.com/players/1692886 (25 Dec 2026)"
    },
    "confidence": "low"
   },
@@ -4534,11 +4534,11 @@
    "hairStyle": "short",
    "facialHair": "beard",
    "foot": "right",
-   "heightCm": 160,
+   "heightCm": 178,
    "source": {
     "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Hertha_BSC_vs._West_Ham_United_20190731_%28162%29.jpg/330px-Hertha_BSC_vs._West_Ham_United_20190731_%28162%29.jpg",
     "photoPage": "https://en.wikipedia.org/wiki/Pablo_Fornals",
-    "footHeight": "height: Wikidata Q21027331 (P2048), same data as Wikipedia infobox; foot: EA player data and fotmob.com/players/683450 (25 Dec 2026)"
+    "footHeight": "height: fotmob.com and EA player data agree (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/683450 (25 Dec 2026)"
    },
    "confidence": "medium"
   },
@@ -4914,11 +4914,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": 183,
+   "heightCm": 196,
    "source": {
     "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Matj_kova-1772635856_%28cropped%29.JPG/330px-Matj_kova-1772635856_%28cropped%29.JPG",
     "photoPage": "https://en.wikipedia.org/wiki/Mat%C4%9Bj_Kov%C3%A1%C5%99",
-    "footHeight": "height: Wikidata Q59914031 (P2048), same data as Wikipedia infobox; foot: EA player data and fotmob.com/players/1077903 (25 Dec 2026)"
+    "footHeight": "height: fotmob.com and EA player data agree (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/1077903 (25 Dec 2026)"
    },
    "confidence": "medium"
   },
@@ -5126,11 +5126,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": 184,
+   "heightCm": 175,
    "source": {
     "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Givairo_read-1772634849_%28cropped%29.JPG/330px-Givairo_read-1772634849_%28cropped%29.JPG",
     "photoPage": "https://en.wikipedia.org/wiki/Givairo_Read",
-    "footHeight": "height: Wikidata Q119949323 (P2048), same data as Wikipedia infobox; foot: EA player data and fotmob.com/players/1351133 (25 Dec 2026)"
+    "footHeight": "height: fotmob.com and EA player data agree (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/1351133 (25 Dec 2026)"
    },
    "confidence": "low"
   },
@@ -5196,11 +5196,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": 180,
+   "heightCm": 190,
    "source": {
     "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Feyenoord_-_GAE_-_53333390907_%28cropped%29.jpg/330px-Feyenoord_-_GAE_-_53333390907_%28cropped%29.jpg",
     "photoPage": "https://en.wikipedia.org/wiki/Thomas_Beelen",
-    "footHeight": "height: Wikidata Q111703400 (P2048), same data as Wikipedia infobox; foot: EA player data and fotmob.com/players/1352964 (25 Dec 2026)"
+    "footHeight": "height: fotmob.com and EA player data agree (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/1352964 (25 Dec 2026)"
    },
    "confidence": "medium"
   },
@@ -5336,11 +5336,11 @@
    "hairStyle": "short",
    "facialHair": "stubble",
    "foot": "left",
-   "heightCm": null,
+   "heightCm": 176,
    "source": {
     "photo": null,
     "photoPage": null,
-    "footHeight": "height: not found; foot: EA player data and fotmob.com/players/1576876 (25 Dec 2026)"
+    "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/1576876 (25 Dec 2026)"
    },
    "confidence": "low"
   },
@@ -5357,6 +5357,20 @@
     "footHeight": "height: Wikidata Q99345848 (P2048), same data as Wikipedia infobox; foot: EA player data and fotmob.com/players/1102240 (25 Dec 2026)"
    },
    "confidence": "low"
+  },
+  "Tjark Ernst": {
+   "skinTone": "light",
+   "hairColour": "brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 193,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Tjark_Ernst_20250416.jpg",
+    "photoPage": "https://de.wikipedia.org/wiki/Tjark_Ernst",
+    "footHeight": "height: fotmob.com and eredivisie.nl (checked 25 Dec 2026); foot: fotmob.com and squawka.com (25 Dec 2026)"
+   },
+   "confidence": "high"
   }
  },
  "Lille": {
@@ -5492,11 +5506,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": 164,
+   "heightCm": 171,
    "source": {
     "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Osame_Sahraoui_asse_losc_2425_%28cropped%29.jpg/330px-Osame_Sahraoui_asse_losc_2425_%28cropped%29.jpg",
     "photoPage": "https://en.wikipedia.org/wiki/Osame_Sahraoui",
-    "footHeight": "height: Wikidata Q96679651 (P2048), same data as Wikipedia infobox; foot: EA player data and fotmob.com/players/988160 (25 Dec 2026)"
+    "footHeight": "height: fotmob.com and EA player data agree (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/988160 (25 Dec 2026)"
    },
    "confidence": "high"
   },
@@ -5732,11 +5746,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": null,
+   "heightCm": 172,
    "source": {
     "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Sondre_Auklend_IMG_5210.jpg/330px-Sondre_Auklend_IMG_5210.jpg",
     "photoPage": "https://en.wikipedia.org/wiki/Sondre_Auklend",
-    "footHeight": "height: not found; foot: EA player data (25 Dec 2026)"
+    "footHeight": "height: EA player data (checked 25 Dec 2026); foot: EA player data (25 Dec 2026)"
    },
    "confidence": "medium"
   },
@@ -5830,11 +5844,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": null,
+   "heightCm": 182,
    "source": {
     "photo": null,
     "photoPage": "https://en.wikipedia.org/wiki/Magnus_Riisn%C3%A6s",
-    "footHeight": "height: not found; foot: EA player data (25 Dec 2026)"
+    "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: EA player data (25 Dec 2026)"
    },
    "confidence": "low"
   },
@@ -5844,11 +5858,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": null,
+   "heightCm": 178,
    "source": {
     "photo": null,
     "photoPage": "https://en.wikipedia.org/wiki/Daniel_Bassi",
-    "footHeight": "height: not found; foot: EA player data (25 Dec 2026)"
+    "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: EA player data (25 Dec 2026)"
    },
    "confidence": "low"
   },
@@ -5858,11 +5872,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": null,
+   "heightCm": 190,
    "source": {
     "photo": null,
     "photoPage": null,
-    "footHeight": "height: not found; foot: not found, right = default"
+    "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: not found, right = default"
    },
    "confidence": "low"
   },
@@ -5872,11 +5886,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": null,
+   "heightCm": 194,
    "source": {
     "photo": null,
     "photoPage": null,
-    "footHeight": "height: not found; foot: EA player data (25 Dec 2026)"
+    "footHeight": "height: EA player data (checked 25 Dec 2026); foot: EA player data (25 Dec 2026)"
    },
    "confidence": "low"
   },
@@ -5900,11 +5914,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": null,
+   "heightCm": 186,
    "source": {
     "photo": null,
     "photoPage": null,
-    "footHeight": "height: not found; foot: EA player data (25 Dec 2026)"
+    "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: EA player data (25 Dec 2026)"
    },
    "confidence": "low"
   },
@@ -5914,11 +5928,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "left",
-   "heightCm": null,
+   "heightCm": 180,
    "source": {
     "photo": null,
     "photoPage": null,
-    "footHeight": "height: not found; foot: fotmob.com/players/1391440 (25 Dec 2026)"
+    "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: fotmob.com/players/1391440 (25 Dec 2026)"
    },
    "confidence": "low"
   }
@@ -6168,11 +6182,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": null,
+   "heightCm": 191,
    "source": {
     "photo": null,
     "photoPage": null,
-    "footHeight": "height: not found; foot: EA player data (25 Dec 2026)"
+    "footHeight": "height: EA player data (checked 25 Dec 2026); foot: EA player data (25 Dec 2026)"
    },
    "confidence": "low"
   },
@@ -6704,11 +6718,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": null,
+   "heightCm": 184,
    "source": {
     "photo": null,
     "photoPage": null,
-    "footHeight": "height: not found; foot: EA player data (25 Dec 2026)"
+    "footHeight": "height: EA player data (checked 25 Dec 2026); foot: EA player data (25 Dec 2026)"
    },
    "confidence": "low"
   },
@@ -6732,11 +6746,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": null,
+   "heightCm": 188,
    "source": {
     "photo": null,
     "photoPage": null,
-    "footHeight": "height: not found; foot: EA player data and fotmob.com/players/1022354 (25 Dec 2026)"
+    "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/1022354 (25 Dec 2026)"
    },
    "confidence": "low"
   },
@@ -7198,11 +7212,11 @@
    "hairStyle": "short",
    "facialHair": "stubble",
    "foot": "left",
-   "heightCm": null,
+   "heightCm": 182,
    "source": {
     "photo": null,
     "photoPage": null,
-    "footHeight": "height: not found; foot: EA player data (25 Dec 2026)"
+    "footHeight": "height: EA player data (checked 25 Dec 2026); foot: EA player data (25 Dec 2026)"
    },
    "confidence": "low"
   },
@@ -7226,11 +7240,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": null,
+   "heightCm": 175,
    "source": {
     "photo": null,
     "photoPage": null,
-    "footHeight": "height: not found; foot: EA player data and fotmob.com/players/1314657 (25 Dec 2026)"
+    "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/1314657 (25 Dec 2026)"
    },
    "confidence": "low"
   },
@@ -7254,11 +7268,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": null,
+   "heightCm": 167,
    "source": {
     "photo": null,
     "photoPage": null,
-    "footHeight": "height: not found; foot: EA player data (25 Dec 2026)"
+    "footHeight": "height: EA player data (checked 25 Dec 2026); foot: EA player data (25 Dec 2026)"
    },
    "confidence": "low"
   },
@@ -7282,11 +7296,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": 176,
+   "heightCm": 184,
    "source": {
     "photo": null,
     "photoPage": "https://en.wikipedia.org/wiki/Marlon_Gomes",
-    "footHeight": "height: Wikidata Q115729920 (P2048), same data as Wikipedia infobox; foot: EA player data and fotmob.com/players/1396465 (25 Dec 2026)"
+    "footHeight": "height: fotmob.com and EA player data agree (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/1396465 (25 Dec 2026)"
    },
    "confidence": "low"
   },
@@ -7324,11 +7338,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "left",
-   "heightCm": null,
+   "heightCm": 175,
    "source": {
     "photo": null,
     "photoPage": null,
-    "footHeight": "height: not found; foot: EA player data and fotmob.com/players/1054024 (25 Dec 2026)"
+    "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/1054024 (25 Dec 2026)"
    },
    "confidence": "low"
   }
@@ -7874,11 +7888,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": null,
+   "heightCm": 186,
    "source": {
     "photo": null,
     "photoPage": "https://en.wikipedia.org/wiki/Luk%C3%A1%C5%A1_Vorlick%C3%BD",
-    "footHeight": "height: not found; foot: EA player data and fotmob.com/players/1420240 (25 Dec 2026)"
+    "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/1420240 (25 Dec 2026)"
    },
    "confidence": "low"
   },
@@ -8016,11 +8030,11 @@
    "hairStyle": "short",
    "facialHair": "stubble",
    "foot": "right",
-   "heightCm": null,
+   "heightCm": 190,
    "source": {
     "photo": null,
     "photoPage": null,
-    "footHeight": "height: not found; foot: not found, right = default"
+    "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: not found, right = default"
    },
    "confidence": "low"
   },
@@ -8044,11 +8058,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": null,
+   "heightCm": 170,
    "source": {
     "photo": null,
     "photoPage": null,
-    "footHeight": "height: not found; foot: EA player data and fotmob.com/players/727101 (25 Dec 2026)"
+    "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/727101 (25 Dec 2026)"
    },
    "confidence": "low"
   },
@@ -8459,6 +8473,20 @@
     "footHeight": "height: Wikidata Q98546080 (P2048), same data as Wikipedia infobox; foot: EA player data and fotmob.com/players/1279764 (25 Dec 2026)"
    },
    "confidence": "low"
+  },
+  "Dennis Seimen": {
+   "skinTone": "light",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "beard",
+   "foot": "left",
+   "heightCm": 190,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/2/23/Dennis_Seimen_%282024%29.jpg",
+    "photoPage": "https://de.wikipedia.org/wiki/Dennis_Seimen",
+    "footHeight": "height: fotmob.com and German Wikipedia (checked 25 Dec 2026); foot: EA player data and fotmob.com (25 Dec 2026)"
+   },
+   "confidence": "high"
   }
  },
  "AEK Athens": {
@@ -8650,11 +8678,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "left",
-   "heightCm": null,
+   "heightCm": 192,
    "source": {
     "photo": null,
     "photoPage": null,
-    "footHeight": "height: not found; foot: EA player data and fotmob.com/players/1285815 (25 Dec 2026)"
+    "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/1285815 (25 Dec 2026)"
    },
    "confidence": "low"
   },
@@ -8820,11 +8848,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": null,
+   "heightCm": 193,
    "source": {
     "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/FC_RB_Salzburg_gegen_LASK_%282025-08-24_Bundesliga_Vierte_Runde%29_35_%28cropped%29.jpg/330px-FC_RB_Salzburg_gegen_LASK_%282025-08-24_Bundesliga_Vierte_Runde%29_35_%28cropped%29.jpg",
     "photoPage": "https://en.wikipedia.org/wiki/Lukas_Jungwirth",
-    "footHeight": "height: not found; foot: fotmob.com/players/1156883 (25 Dec 2026)"
+    "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: fotmob.com/players/1156883 (25 Dec 2026)"
    },
    "confidence": "medium"
   },
@@ -8960,11 +8988,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": null,
+   "heightCm": 187,
    "source": {
     "photo": null,
     "photoPage": null,
-    "footHeight": "height: not found; foot: EA player data (25 Dec 2026)"
+    "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: EA player data (25 Dec 2026)"
    },
    "confidence": "low"
   },
@@ -8988,11 +9016,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": null,
+   "heightCm": 180,
    "source": {
     "photo": null,
     "photoPage": null,
-    "footHeight": "height: not found; foot: EA player data and fotmob.com/players/1340409 (25 Dec 2026)"
+    "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/1340409 (25 Dec 2026)"
    },
    "confidence": "low"
   },
@@ -9016,11 +9044,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "left",
-   "heightCm": null,
+   "heightCm": 176,
    "source": {
     "photo": null,
     "photoPage": "https://en.wikipedia.org/wiki/Enrique_Wild",
-    "footHeight": "height: not found; foot: EA player data (25 Dec 2026)"
+    "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: EA player data (25 Dec 2026)"
    },
    "confidence": "low"
   }
@@ -9496,11 +9524,11 @@
    "hairStyle": "twists-or-dreads",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": null,
+   "heightCm": 183,
    "source": {
     "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Antonio_rcl_asse_2425.png/330px-Antonio_rcl_asse_2425.png",
     "photoPage": "https://en.wikipedia.org/wiki/Kyllian_Antonio",
-    "footHeight": "height: not found; foot: fotmob.com/players/1685514 (25 Dec 2026)"
+    "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: fotmob.com/players/1685514 (25 Dec 2026)"
    },
    "confidence": "medium"
   },
@@ -9552,11 +9580,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": null,
+   "heightCm": 170,
    "source": {
     "photo": null,
     "photoPage": "https://en.wikipedia.org/wiki/Yacine_Titraoui",
-    "footHeight": "height: not found; foot: EA player data and fotmob.com/players/1288907 (25 Dec 2026)"
+    "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/1288907 (25 Dec 2026)"
    },
    "confidence": "low"
   },
@@ -9580,11 +9608,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": null,
+   "heightCm": 191,
    "source": {
     "photo": null,
     "photoPage": null,
-    "footHeight": "height: not found; foot: fotmob.com/players/1562735 (25 Dec 2026)"
+    "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: fotmob.com/players/1562735 (25 Dec 2026)"
    },
    "confidence": "low"
   }
@@ -9638,11 +9666,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": null,
+   "heightCm": 172,
    "source": {
     "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Edvin_Austb%C3%B8_17_Viking_FK_UECL_20250813_%282%29_%28cropped%29.jpg/330px-Edvin_Austb%C3%B8_17_Viking_FK_UECL_20250813_%282%29_%28cropped%29.jpg",
     "photoPage": "https://en.wikipedia.org/wiki/Edvin_Austb%C3%B8",
-    "footHeight": "height: not found; foot: EA player data (25 Dec 2026)"
+    "footHeight": "height: EA player data (checked 25 Dec 2026); foot: EA player data (25 Dec 2026)"
    },
    "confidence": "high"
   },
@@ -9652,11 +9680,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "left",
-   "heightCm": null,
+   "heightCm": 188,
    "source": {
     "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Martin_Ove_Roseth_4_Viking_FK_UECL_20250813_%282%29.jpg/330px-Martin_Ove_Roseth_4_Viking_FK_UECL_20250813_%282%29.jpg",
     "photoPage": "https://en.wikipedia.org/wiki/Martin_Ove_Roseth",
-    "footHeight": "height: not found; foot: EA player data (25 Dec 2026)"
+    "footHeight": "height: EA player data (checked 25 Dec 2026); foot: EA player data (25 Dec 2026)"
    },
    "confidence": "high"
   },
@@ -9680,11 +9708,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": null,
+   "heightCm": 185,
    "source": {
     "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Simen_Kvia-Egeskog_26_Viking_FK_UECL_20250813_%282%29.jpg/330px-Simen_Kvia-Egeskog_26_Viking_FK_UECL_20250813_%282%29.jpg",
     "photoPage": "https://en.wikipedia.org/wiki/Simen_Kvia-Egeskog",
-    "footHeight": "height: not found; foot: EA player data and fotmob.com/players/1267374 (25 Dec 2026)"
+    "footHeight": "height: EA player data (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/1267374 (25 Dec 2026)"
    },
    "confidence": "medium"
   },
@@ -9694,11 +9722,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": null,
+   "heightCm": 182,
    "source": {
     "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Herman_Haugen_2_Viking_FK_UECL_20250813_%281%29.jpg/330px-Herman_Haugen_2_Viking_FK_UECL_20250813_%281%29.jpg",
     "photoPage": "https://en.wikipedia.org/wiki/Herman_Haugen",
-    "footHeight": "height: not found; foot: EA player data (25 Dec 2026)"
+    "footHeight": "height: EA player data (checked 25 Dec 2026); foot: EA player data (25 Dec 2026)"
    },
    "confidence": "medium"
   },
@@ -9778,11 +9806,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "left",
-   "heightCm": null,
+   "heightCm": 172,
    "source": {
     "photo": null,
     "photoPage": "https://en.wikipedia.org/wiki/Jo%C5%A1t_Urban%C4%8Di%C4%8D",
-    "footHeight": "height: not found; foot: EA player data (25 Dec 2026)"
+    "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: EA player data (25 Dec 2026)"
    },
    "confidence": "low"
   },
@@ -9792,11 +9820,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": null,
+   "heightCm": 194,
    "source": {
     "photo": null,
     "photoPage": null,
-    "footHeight": "height: not found; foot: EA player data (25 Dec 2026)"
+    "footHeight": "height: EA player data (checked 25 Dec 2026); foot: EA player data (25 Dec 2026)"
    },
    "confidence": "low"
   },
@@ -9806,11 +9834,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": null,
+   "heightCm": 186,
    "source": {
     "photo": null,
     "photoPage": null,
-    "footHeight": "height: not found; foot: EA player data and fotmob.com/players/1377129 (25 Dec 2026)"
+    "footHeight": "height: EA player data (checked 25 Dec 2026); foot: EA player data and fotmob.com/players/1377129 (25 Dec 2026)"
    },
    "confidence": "low"
   },
@@ -9869,6 +9897,20 @@
     "footHeight": "height: not found; foot: EA player data (25 Dec 2026)"
    },
    "confidence": "low"
+  },
+  "Trym Sølvberg Ur": {
+   "skinTone": "fair",
+   "hairColour": "light-brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 188,
+   "source": {
+    "photo": "https://images.fotmob.com/image_resources/playerimages/1160080.png",
+    "photoPage": "https://www.fotmob.com/players/1160080/trym-solvberg-ur",
+    "footHeight": "height: EA player data (FC 22) (checked 25 Dec 2026); foot: EA player data (FC 22) (25 Dec 2026)"
+   },
+   "confidence": "high"
   }
  },
  "Sabah": {
@@ -10004,11 +10046,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": null,
+   "heightCm": 176,
    "source": {
     "photo": null,
     "photoPage": "https://en.wikipedia.org/wiki/Younes_Lachaab",
-    "footHeight": "height: not found; foot: fotmob.com/players/1684515 (25 Dec 2026)"
+    "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: fotmob.com/players/1684515 (25 Dec 2026)"
    },
    "confidence": "low"
   },
@@ -10018,11 +10060,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": null,
+   "heightCm": 169,
    "source": {
     "photo": null,
     "photoPage": "https://en.wikipedia.org/wiki/Christian_Nwachukwu",
-    "footHeight": "height: not found; foot: not found, right = default"
+    "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: not found, right = default"
    },
    "confidence": "low"
   },
@@ -10074,11 +10116,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "left",
-   "heightCm": null,
+   "heightCm": 181,
    "source": {
     "photo": null,
     "photoPage": "https://en.wikipedia.org/wiki/Rodrigo_Fernandes",
-    "footHeight": "height: not found; foot: fotmob.com/players/1106946 (25 Dec 2026)"
+    "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: fotmob.com/players/1106946 (25 Dec 2026)"
    },
    "confidence": "low"
   },
@@ -10116,11 +10158,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": null,
+   "heightCm": 188,
    "source": {
     "photo": null,
     "photoPage": "https://en.wikipedia.org/wiki/Orph%C3%A9_Mbina",
-    "footHeight": "height: not found; foot: fotmob.com/players/1197093 (25 Dec 2026)"
+    "footHeight": "height: fotmob.com (checked 25 Dec 2026); foot: fotmob.com/players/1197093 (25 Dec 2026)"
    },
    "confidence": "low"
   },
