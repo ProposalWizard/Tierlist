@@ -105,7 +105,7 @@ export const FI_CANVAS = /* glsl */ `
     // thinning on top (uFiHair.z): the short hair round the sides that the modelled ring at the back grows out of, down to a sideburn
     if (uFiHair.z > 0.0) {
       float ed_ = length(vec2((r.z - (fiEarF - 0.022)) / 0.031, (r.y - (fiEyeY - 0.014)) / 0.043));
-      float ring = smoothstep(0.02, 0.0, r.z - fiEarF - 0.006) * (1.0 - smoothstep(fiBrowY + 0.022, fiBrowY + 0.058, r.y - 0.03 * smoothstep(1.35, 1.9, ca))) * smoothstep(fiEyeY - 0.03, fiEyeY + 0.004, r.y + 0.05 * smoothstep(1.7, 2.1, ca)) * smoothstep(0.95, 1.15, ed_);
+      float ring = smoothstep(0.03, -0.012, r.z - fiEarF + 0.022 * (fiNoise(vec2(r.z / 0.005, r.y / 0.0016)) - 0.5)) * (1.0 - smoothstep(fiBrowY + 0.022, fiBrowY + 0.058, r.y - 0.03 * smoothstep(1.35, 1.9, ca))) * smoothstep(fiEyeY - 0.03, fiEyeY + 0.004, r.y + 0.05 * smoothstep(1.7, 2.1, ca)) * smoothstep(0.95, 1.15, ed_);
       hairM = max(hairM, ring * uFiHair.z * (0.94 + 0.6 * (fiNoise(vec2(ca / 0.013, r.y / 0.011)) - 0.5) - 0.3 * smoothstep(0.0, -0.02, r.y - fiEyeY - 0.004)));
       hairM = clamp(hairM, 0.0, 1.0); skin = min(skin, 1.0 - hairM); fiCrown *= 1.0 - hairM;
     }
@@ -433,7 +433,7 @@ export const FI_DRAW = /* glsl */ `
       // THE EYE SITS IN SHADE (the lead, 25 Dec 2026): under the brow, deepest by the nose, thinning out over the lower lid
       float brow_ = uFiBrowA.x;
       float deep = fiBell(q.x + w * 0.35, w * 1.15) * smoothstep(-uFiEye.z - 0.007, 0.001, q.y) * (1.0 - smoothstep(brow_ - 0.011, brow_ + 0.001, q.y)) * smoothstep(0.006, 0.026, fiAx);     // (not across the nose: there it was a band from eye to eye)
-      col = mix(col, col * vec3(0.56, 0.47, 0.46), min(deep * 1.1, 1.0) * fiSk);
+      col = mix(col, col * vec3(0.56, 0.47, 0.46), min(deep * 1.1, 1.0) * mix(0.5, 1.0, smoothstep(0.0055, 0.0095, uFiEye.y)) * fiSk);      // (narrow eyes were lost in it)
       float inEye = 0.0;
       if (abs(t) < 1.35) {
         float k = sqrt(max(0.0, 1.0 - t * t));

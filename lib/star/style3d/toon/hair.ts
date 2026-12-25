@@ -167,7 +167,7 @@ vec2 thCurl(vec3 p, vec3 n, float size) {
 }
 `;
 
-function hairMaterial(T: Three, uHairK: { value: unknown }, sheen: number, shadeMax: number, sw: SwingUniforms | null, home: Record<string, { value: unknown }> | null = null, uSkinTone: { value: unknown } | null = null, curl = 0, ownScalp = true): THREE.MeshStandardMaterial {
+function hairMaterial(T: Three, uHairK: { value: unknown }, sheen: number, shadeMax: number, sw: SwingUniforms | null, home: Record<string, { value: unknown }> | null = null, uSkinTone: { value: unknown } | null = null, curl = 0, ownScalp = true, ring = false): THREE.MeshStandardMaterial {
   // as matte as the body it sits on (real/tod.ts PERSON_ROUGH, PERSON_ENV: Harry, 17 Dec 2026, "less shine")
   const mat = new T.MeshStandardMaterial({ color: 0xffffff, metalness: 0, roughness: Math.max(0.9, PERSON_ROUGH) });
   mat.envMapIntensity = PERSON_ENV;
@@ -196,17 +196,21 @@ function hairMaterial(T: Three, uHairK: { value: unknown }, sheen: number, shade
   float hFine = 1.0 - smoothstep(0.35, 1.1, max(fwidth(hP.x), fwidth(hP.y)));
   float hS = (thNoise(hP) - 0.5) * hFine;
   float hE = thNoise(vec2(hAng / 0.0024, vRestP.y / 0.012));
-  if (vRestP.z < 0.05 && vHairUv.y < 0.075 * hE * hFine + 0.004) discard;    // (the sides and the nape: over the forehead it left bright holes)
+  if (vRestP.z < ${ownScalp ? "0.05" : "0.0"} && vHairUv.y < 0.075 * hE * hFine + 0.004) discard;    // (the sides and the nape: over the forehead it left bright holes)
   float sheen = smoothstep(0.2, 0.46, rn.y + 0.16 * hS) * (1.0 - smoothstep(0.5, 0.84, rn.y + 0.16 * hS)) * ${sheen.toFixed(3)};
   vec3 flat_ = uHairK * mix(0.85, 1.0, smoothstep(0.0, 0.6, rn.y)) * (vHairUv.x * ${shadeMax.toFixed(3)});
 ${curl ? `  vec2 cu = thCurl(vRestP, rn, ${curl.toFixed(4)});
   // the edge all the way round is curls, not a line: it goes where a gap between two of them is
   // (a woman's and a lad's head is open under the front of the hair: there the roots thin out instead)
-  if (${ownScalp ? "" : "vRestP.z < 0.05 && "}vHairUv.y < 0.05 * (1.15 - cu.y) * (0.4 + 0.9 * hE)) discard;
+  if (${ownScalp ? "" : "vRestP.z < 0.0 && "}vHairUv.y < 0.05 * (1.15 - cu.y) * (0.4 + 0.9 * hE)) discard;
   flat_ *= cu.x; hS *= 0.35; sheen *= smoothstep(0.85, 1.2, cu.x);
 ` : ""}  flat_ *= (1.0 + 0.34 * hS) * mix(0.8, 1.0, smoothstep(0.0, 0.3, vHairUv.y));
   diffuseColor.rgb = min(flat_ * (1.0 + 0.62 * sheen) + sheen * 0.03, vec3(1.0));
-${uSkinTone ? `  // over the forehead the roots thin out into the skin, hair by hair (the managers' "one straight hard line", 25 Dec 2026)
+${ring && uSkinTone ? `  // hair round the sides and back only: grey first at the front, and every edge short hairs with the skin between them
+  float hIn = vHairUv.y + 0.3 * (thNoise(vec2(hAng / 0.0026, vRestP.y / 0.006)) - 0.5) + 0.35 * hS;
+  float greyR = dot(diffuseColor.rgb, vec3(0.3333));
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(greyR * 1.9 + 0.05), 0.75 * (1.0 - smoothstep(0.25, 0.95, vHairUv.y)) + 0.4 * step(0.3, hS));
+  diffuseColor.rgb = mix(uSkinTone * vec3(0.9, 0.84, 0.8), diffuseColor.rgb, smoothstep(0.05, 0.62, hIn));` : uSkinTone ? `  // over the forehead the roots thin out into the skin, hair by hair (the managers' "one straight hard line", 25 Dec 2026)
   float hRoot = 1.0 - smoothstep(0.0, 1.0, (vHairUv.y - 0.002) / (0.008 + 0.05 * thNoise(vec2(hAng / 0.0016, vRestP.y / 0.03))));
   diffuseColor.rgb = mix(diffuseColor.rgb, uSkinTone * vec3(0.9, 0.82, 0.78), hRoot * 0.85 * step(0.05, vRestP.z) * smoothstep(0.02, 0.07, vRestP.z));` : ""}
 }`)
@@ -226,7 +230,7 @@ ${home ? HAIR_HOME : ""}
 #include <opaque_fragment>
 ${home ? "if (uHome.x > 0.5) gl_FragColor.a = 0.5;" : ""}`);
   };
-  mat.customProgramCacheKey = () => `toon-hair-v5-${sheen.toFixed(2)}-${shadeMax.toFixed(2)}-${sw ? 1 : 0}${home ? "-home" : ""}${uSkinTone ? "-skin" : ""}${curl ? `-curl${curl.toFixed(4)}${ownScalp ? "" : "o"}` : ""}`;
+  mat.customProgramCacheKey = () => `toon-hair-v5-${sheen.toFixed(2)}-${shadeMax.toFixed(2)}-${sw ? 1 : 0}${home ? "-home" : ""}${uSkinTone ? "-skin" : ""}${ownScalp ? "" : "-open"}${curl ? `-curl${curl.toFixed(4)}${ownScalp ? "" : "o"}` : ""}${ring ? "-ring" : ""}`;
   return mat;
 }
 
@@ -290,7 +294,7 @@ export function addToonHair(T: Three, p: Person3D, g: GLTF, hair: ToonHair, opts
   { const g_ = hairGrownOf(p); if (g_?.weeks) grow(g_.weeks, g_.coily); }
   const pu = p.u as unknown as Record<string, { value: any }>;
   const home = (pu.uHome?.value?.x ?? 0) > 0.5 ? Object.fromEntries(HOME_U.map((k) => [k, pu[k]])) : null;
-  const mat = hairMaterial(T, (p.u as unknown as Record<string, { value: unknown }>).uHairK, info.sheen, ud.shadeMax ?? 1, sw, home, (p.u as unknown as Record<string, { value: unknown } | undefined>).uSkinTone ?? null, info.curl ?? 0, !/^[wk]/.test(ud.base ?? ""));
+  const mat = hairMaterial(T, (p.u as unknown as Record<string, { value: unknown }>).uHairK, info.sheen, ud.shadeMax ?? 1, sw, home, (p.u as unknown as Record<string, { value: unknown } | undefined>).uSkinTone ?? null, info.curl ?? 0, !/^[wk]/.test(ud.base ?? ""), !!info.ring);
   const put = (m: THREE.SkinnedMesh) => {
     m.position.copy(p.body.position); m.quaternion.copy(p.body.quaternion); m.scale.copy(p.body.scale);
     m.frustumCulled = false;

@@ -71,7 +71,7 @@ export const PEOPLE: Record<string, Who> = {
   },
   dad: {
     role: "family", man: { heritage: "white", texture: "wavy", head: "m3", build: "c2", skin: 2, hair: "darkBrown", grey: 0.28, cut: "cleanStubble", hairMesh: "thinning", age: 48 },
-    face: { underEye: 0.6, beardStyle: "stubble", beardCheek: 0.7, beardChin: 0.9, beardMous: 0.8, beardDensity: 0.5, beardLen: 0, iris: "#5a3518" },
+    face: { underEye: 0.6, beardStyle: "stubble", beardCheek: 0.7, beardChin: 0.95, beardMous: 0.85, beardDensity: 0.95, beardLen: 0, iris: "#6b4424", eyeUp: 0.0089, eyeLow: 0.0056, eyeW: 0.0176, hood: 0.5, socket: 0.45, shape: { skullW: 0.03, skullH: -0.01, faceW: -0.035, taper: 0, chinW: 0.05, full: -0.001 } },
     wear: () => ({ ...suit("#1f2738", "#7d8794", "#7d8794", "#33363d", "#3a2a1e"), on: [{ kind: "coat", color: "#1f2738", shirt: "#7d8794", long: 0.45 }] }),
   },
   mum: {
