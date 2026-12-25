@@ -29,7 +29,7 @@ export default function Review({ data }: VideoPart) {
   const pick = () => void pickFiles().then((f) => { if (f.length) setFiles(f); });
   return (
     <>
-      {versions.length ? <Screening key={video.id} data={data} onUpload={pick} /> : <Nothing videoId={video.id}><Empty action={may.edit && <Button go icon={UploadIcon} onClick={pick}>{video.kind === "static" ? "Upload the picture" : "Upload the video"}</Button>}>{may.edit ? "Or drop it anywhere on this page." : "Nothing has been uploaded yet."}</Empty></Nothing>}
+      {versions.length ? <Screening key={video.id} data={data} onUpload={pick} /> : <Nothing videoId={video.id}><Empty action={may.edit && <><Button go icon={UploadIcon} onClick={pick}>{video.kind === "static" ? "Upload the picture" : "Upload the video"}</Button><p className={css.dropit}>Or drop it anywhere on this page.</p></>}>Nothing has been uploaded yet.</Empty></Nothing>}
       {over && <div className={css.drop}><p>Drop it to upload{versions.length ? ` version ${versions[0]!.n + 1}` : ""}</p></div>}
       {files && <Suspense><Upload files={files} video={{ id: video.id, code: video.code, title: video.title }} onClose={() => setFiles(null)} /></Suspense>}
     </>
