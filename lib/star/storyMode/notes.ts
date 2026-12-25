@@ -61,6 +61,8 @@ export interface SceneNotes {
   open?(s: Show): void;
   /** It is up. */
   begin?(s: Show): void;
+  /** The picture comes back after a match in the middle of the scene (else: the place with people in it). */
+  back?(s: Show): void;
   on?: Record<string, (s: Show) => void>;
   do?: Record<string, (s: Show) => void>;
 }

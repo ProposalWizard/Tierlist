@@ -103,15 +103,16 @@ export class StoryPlace implements Show {
       const b: Body = {
         id, stand: { ...s }, walk: null, things: [], seated: !!s.seat,
         at: { type: "place", actor: id, at: 0, to: this.floor(s), yaw: s.yaw },
+        // (the turn comes before the walk in his list: the timeline stops reading at the first of them that has not begun)
+        turn: { type: "turn", actor: id, at: root, to: 0, dur: 0.5 },
         // (gait "none" until he walks: the director's own spacing of groups stays out of it)
-        move: { type: "move", actor: id, at: root, dur: 0.01, path: [[0, 0, 0]], gait: "none" },
-        turn: { type: "turn", actor: id, at: root + 1, to: 0, dur: 0.5 },
+        move: { type: "move", actor: id, at: root + 1, dur: 0.01, path: [[0, 0, 0]], gait: "none" },
         clips: [0, 1].map((k): ClipTrack => ({ type: "clip", actor: id, at: mine + 15 + k, clip: "idle", dur: 0.01 })),
         poses: [0, 1, 2].map((k): PoseTrack => ({ type: "pose", actor: id, at: mine + 30 + k, dur: 0.01, pose: "stand" })),
         reach: [0, 1].map((k): ReachTrack => ({ type: "reach", actor: id, hand: k ? "L" : "R", at: mine + 50 + k, dur: 0.01, target: { point: [0, 1, 0] } })),
       };
       this.bodies.set(id, b);
-      tracks.push(b.at, b.move, b.turn, ...b.clips, ...b.poses, ...b.reach);
+      tracks.push(b.at, b.turn, b.move, ...b.clips, ...b.poses, ...b.reach);
     });
     // everything the scene shows or hands over
     const named = new Set<string>(this.notes.things ?? []);
@@ -129,6 +130,7 @@ export class StoryPlace implements Show {
     });
     this.cam = new StoryCamera(ids, { side, still: o.still, bounds: this.loc.bounds ?? null });
     this.cam.on = () => this.here();
+    this.cam.goal = (id) => { const w = this.bodies.get(id)?.walk; return w && !w.gone ? { pos: w.way[w.way.length - 1], yaw: w.yaw ?? wayTo(w.way[w.way.length - 2] ?? w.from, w.way[w.way.length - 1]) } : null; };
     tracks.push(...this.rig.tracks, this.cam.track);
     this.script = {
       id: `story-${scene.id}`, title: scene.card || scene.id, duration: 7200,
@@ -156,7 +158,8 @@ export class StoryPlace implements Show {
   open(set: Dir[], again = false) {
     const cam = set.filter((d) => d.verb === "cam").pop();
     for (const d of set) if (d.verb !== "cam") this.do(d);
-    if (this.notes.open && !again) this.notes.open(this);
+    if (again && this.notes.back) this.notes.back(this);
+    else if (this.notes.open && !again) this.notes.open(this);
     else if (cam && cam.args[0] !== "wide") this.do(cam);
     else this.wide();
     this.opened = true;
@@ -261,9 +264,10 @@ export class StoryPlace implements Show {
   }
   /** The one he talks to: who spoke last, else the nearest. */
   with(id: string): string | null {
-    if (this.last && this.last.who !== id && this.is(this.last.who)) return this.last.who;
+    const stays = (x: string) => this.is(x) && !this.bodies.get(x)!.walk?.gone;
+    if (this.last && this.last.who !== id && stays(this.last.who)) return this.last.who;
     const me = this.rootOf(id).pos;
-    return this.here().filter((x) => x !== id).sort((a, b) => far(this.rootOf(a).pos, me) - far(this.rootOf(b).pos, me))[0] ?? null;
+    return this.here().filter((x) => x !== id && stays(x)).sort((a, b) => far(this.rootOf(a).pos, me) - far(this.rootOf(b).pos, me))[0] ?? null;
   }
   private pointOf(mark: string): Vec3 | null { const s = spotOf(this.location, mark); return s ? add(s.pos, [0, 1.3, 0]) : null; }
   look(id: string, at: string | Vec3 | null) { this.rig.look(id, at); }
@@ -330,7 +334,7 @@ export class StoryPlace implements Show {
     // (a hair's breadth: the director works a path out again only when it starts somewhere else)
     this.n++;
     Object.assign(b.move, { at: this.t, dur: secs, from: [from[0] + (this.n % 97) * 1e-6, from[1], from[2]] as Vec3, path: way, gait: speed > 2.4 ? "jog" : "walk", facing: "path", ease: 0.25 });
-    b.turn.at = FAR + 1;
+    Object.assign(b.turn, { at: 0, to: now.yaw, dur: 0.01 });
     b.walk = { from, way, yaw, end: this.t + secs, speed, gone, start: this.t };
   }
   /** He turns on the spot. */
@@ -346,9 +350,9 @@ export class StoryPlace implements Show {
   private hurry(who: string) {
     for (const id of [who, this.last?.who]) {
       const b = id ? this.bodies.get(id) : null;
-      if (!b?.walk || b.walk.gone || b.walk.end - this.t < 2.6 || this.t - b.walk.start < 0.05) continue;
-      const cut = restOf(b.walk.from, b.walk.way, 1.9 * b.walk.speed);
-      this.walkOff(b, cut.from, cut.way, b.walk.yaw, 1.9, b.walk.speed, false);
+      if (!b?.walk || b.walk.gone || b.walk.end - this.t < 1.7 || this.t - b.walk.start < 0.05) continue;
+      const cut = restOf(b.walk.from, b.walk.way, 1.2 * b.walk.speed);
+      this.walkOff(b, cut.from, cut.way, b.walk.yaw, 1.2, b.walk.speed, false);
       this.cam.cut(this.cam.coming ?? { on: "two", who: [b.id] });
     }
   }
