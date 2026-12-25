@@ -33,16 +33,16 @@ const NONE: Three = [false, false, false], RATE = 60, PER = Math.round(1 / STEP 
 
 /** One kick, written down. Frame 0 is the ball still on its spot. */
 class Flight {
-  stills: Still[] = []; marks: { t: number; c: Count[] }[] = []; over = false; inAt = -1; end = 0; closest = 0; near = false; giveUp = 9; slow: [number, number, number][] = [];
+  stills: Still[] = []; marks: { t: number; c: Count[] }[] = []; over = false; inAt = -1; end = 0; closest = 0; near = false; giveUp = 9; slow: [number, number, number][] = []; private tail = 0;
   constructor(readonly sim: Sim, readonly judge: Judge, readonly kick: Kick, private read: () => Pose[], private q: T.Quaternion) { this.note(); this.still(); }
   private note() { const c = [0, 1, 2].map((i) => this.judge.star(i)), l = this.marks[this.marks.length - 1]; if (!l || c.some((x, i) => x.done !== l.c[i].done || x.dead !== l.c[i].dead || x.have !== l.c[i].have)) this.marks.push({ t: this.sim.air, c }); }
   private still() { const { p } = this.sim.ball, m = this.sim.toy(this.sim.level.target)!.mouth(); this.stills.push({ p: [p.x, p.y, p.z], q: this.q.clone(), poses: this.read(), gap: m ? Math.hypot(p.x - m.p.x, p.y - m.p.y, p.z - m.p.z) - m.r : 9 }); }
   /** Work ahead for a few milliseconds. */
   run(ms: number) {
-    const t0 = performance.now(), s = this.sim; let extra = 0;
+    const t0 = performance.now(), s = this.sim;
     while (!this.over && performance.now() - t0 < ms) {
       for (let i = 0; i < PER; i++) { s.step(); this.judge.read(s); const w = s.ball.w, a = Math.hypot(w.x, w.y, w.z); if (a > 1e-4) this.q.premultiply(DQ.setFromAxisAngle(AX.set(w.x / a, w.y / a, w.z / a), a * STEP)).normalize(); }
-      this.note(); this.still(); if (s.phase === "over" && (extra += 1 / RATE) > 0.4) this.finish();
+      this.note(); this.still(); if (s.phase === "over" && (this.tail += 1 / RATE) > 0.4) this.finish();
     }
   }
   private finish() {
@@ -82,7 +82,7 @@ export class Toss {
       await s.warm([...LEVELS, TITLE], (l) => new Sim(l)); if (this.dead) return;
       const deep = new URLSearchParams(location.search).get("level"), i = deep ? Number(deep) - 1 : -1; this.set({ load: 1 }); if (LEVELS[i]) this.open(i); else this.title();
       // ?film: nothing moves by itself; whoever is filming asks for each frame
-      if (this.opt.film) (globalThis as unknown as { __frameStep?: (ms: number) => void }).__frameStep = (ms) => { this.wall += ms / 1000; this.fade = Math.min(1, this.fade + ms / 220); if (this.snap.at !== "map") this.step(ms / 1000); };
+      if (this.opt.film) (globalThis as unknown as { __frameStep?: (ms: number, blind?: boolean) => void }).__frameStep = (ms, blind = false) => { this.blind = blind; this.wall += ms / 1000; this.fade = Math.min(1, this.fade + ms / 220); if (this.snap.at !== "map") this.step(ms / 1000); };
       else { this.was = performance.now(); this.raf = requestAnimationFrame(this.tick); }
     } catch (e) { console.error(e); this.set({ at: "broken" }); }
   }
@@ -94,18 +94,20 @@ export class Toss {
   /** Where Play goes: the first level you have not done, or the one you were on. */
   get next() { const ids = LEVELS.map((l) => l.id), s = this.snap.save, k = ids.findIndex((id) => !starsOf(s, id).some(Boolean)), was = ids.indexOf(s.at); return was >= 0 && isOpen(s, ids, was) ? was : k < 0 ? 0 : k; }
   open(i: number) {
-    const l = LEVELS[i]; this.lay(l); this.lastKick = null; this.guide.last(null); this.fade = 0; this.sound.evening(true); const save = { ...this.snap.save, at: l.id }; keep(save);
-    this.set({ at: "play", i, flying: false, words: true, counts: this.count(), best: starsOf(save, l.id), got: NONE, fresh: NONE, shown: 0, sx: 0, sy: 0, teach: i === 0 && !save.pulled, save });
+    const l = LEVELS[i]; this.lay(l); this.lastKick = null; this.guide.last(null); this.fade = 0; this.sound.evening(true); const first = !this.snap.save.met.includes(l.id), save = { ...this.snap.save, at: l.id, met: first ? [...this.snap.save.met, l.id] : this.snap.save.met }; keep(save);
+    this.set({ at: "play", i, flying: false, words: first, counts: this.count(), best: starsOf(save, l.id), got: NONE, fresh: NONE, shown: 0, sx: 0, sy: 0, teach: i === 0 && !save.pulled, save });
   }
   map() { this.drop = 1; this.flight = null; this.set({ at: "map" }); }
   again() { this.guide.last(null); this.lastKick = null; this.ghost = 0; this.reset(); this.set({ at: "play", flying: false, words: false, counts: this.count(), got: NONE, fresh: NONE, shown: 0 }); }
   onward() { const i = this.snap.i + 1; if (LEVELS[i]) this.open(i); else this.map(); }
+  /** Read the three dares out again. */
+  say() { this.sound.wake(); this.set({ words: !this.snap.words }); }
   mute() { const muted = !this.snap.muted, save = { ...this.snap.save, muted }; this.sound.mute(muted); keep(save); this.set({ muted, save }); }
   spin(sx: number, sy: number) { this.set({ sx, sy }); if (!this.grab && !this.flight) { const k = this.lastKick ?? { power: 0.55, yaw: 0, sx, sy }; this.guide.show(aimPath(this.level, { ...k, sx, sy }, 0.62), 0, this.spot(), BALL_R); this.peek = 0.9; } }
-  private peek = 0;
+  private blind = false; private peek = 0; private since = -1; private misses = 0;
 
   /** Lay a level out: toys, camera, a fresh ball. */
-  private lay(l: Level) { this.level = l; this.flight = null; this.grab = null; this.aim = null; this.mend = null; this.fresh(); this.stage.cam.position.set(...l.cam.at); this.lean.set(l === TITLE ? titleShot(0, this.calm) : baseShot(l)); const s = this.lean.update(0, {}); this.stage.look(s); this.stage.setLevel(l, this.sim); this.poses = this.read(); this.prev = this.poses; this.drop = 1; this.bits.clear(); this.guide.hide(); this.thumbOff(); }
+  private lay(l: Level) { this.level = l; this.flight = null; this.grab = null; this.aim = null; this.mend = null; this.fresh(); this.stage.cam.position.set(...l.cam.at); this.lean.set(l === TITLE ? titleShot(0, this.calm) : baseShot(l)); const s = this.lean.update(0, {}); this.stage.look(s); this.stage.setLevel(l, this.sim); this.poses = this.read(); this.prev = this.poses; this.drop = 1; this.bits.clear(); this.guide.hide(); this.thumbOff(); this.misses = 0; this.since = -0.35; const m = this.sim.toy(l.target)?.mouth(); if (m) this.guide.target(m); }
   private fresh() { this.sim = new Sim(this.level); this.judge = new Judge(this.level); this.clock = 0; this.steps = 0; this.play = 0; this.rate = 1; this.evi = 0; }
   private read = () => this.stage.views.map((v) => v.read(this.sim.toy(v.id)!));
   private count = () => [0, 1, 2].map((i) => this.judge.star(i));
@@ -113,7 +115,7 @@ export class Toss {
   /** A new ball on the same spot, everything back where it was, at once. */
   private reset() {
     const f = this.flight; if (f) { this.mend = { from: this.mix.map((p) => p.slice()), k: 0 }; const pts: V[] = []; for (let t = 0.03; t < Math.min(f.end, f.giveUp, 3); t += 0.034) pts.push(f.at(t)); this.guide.last(pts, 1); this.ghost = 1; }
-    this.flight = null; this.fresh(); this.poses = this.read(); this.prev = this.poses; this.drop = 0; if (this.snap.at === "play") this.set({ flying: false, counts: this.count() });
+    this.flight = null; this.fresh(); this.poses = this.read(); this.prev = this.poses; this.drop = 0; if (this.snap.at === "play") { if (f && f.inAt < 0 && ++this.misses % 3 === 0) this.since = -0.3; this.set({ flying: false, counts: this.count() }); }
   }
 
   // ------------------------------------------------------------ the thumb
@@ -142,7 +144,7 @@ export class Toss {
   private thumbOff() { const t = this.thumb; if (t) { t.root.style.opacity = "0"; t.trail.setAttribute("points", ""); } }
 
   shoot(k: Kick) {
-    if (this.flight) return; const s = this.sim; this.lastKick = k; this.drop = 1; this.mend = null; s.kick(k); this.flight = new Flight(s, this.judge, k, this.read, SPOT_Q.clone()); this.flight.run(4); this.play = 0; this.rate = 1; this.evi = 0; this.hold = this.calm ? 0 : HOLD; this.popped = 0;
+    if (this.flight) return; const s = this.sim; this.guide.showTarget(-1); this.lastKick = k; this.drop = 1; this.mend = null; s.kick(k); this.flight = new Flight(s, this.judge, k, this.read, SPOT_Q.clone()); this.flight.run(4); this.play = 0; this.rate = 1; this.evi = 0; this.hold = this.calm ? 0 : HOLD; this.popped = 0;
     const p = this.spot(), v = s.ball.v, sp = Math.hypot(v.x, v.z) || 1, d = { x: v.x / sp, y: 0, z: v.z / sp }; this.sound.play("kick", 0.55 + 0.45 * k.power, 0.94 + Math.random() * 0.1); this.bits.kick({ x: p.x, y: 0, z: p.z }, d, k.power); this.lean.shake(0.22 + 0.4 * k.power); this.lean.punch(0.35 + 0.75 * k.power); navigator.vibrate?.(8 + Math.round(k.power * 14));
     const save = { ...this.snap.save, kicks: this.snap.save.kicks + 1, pulled: true }; keep(save); this.set({ flying: true, words: false, teach: false, save });
   }
@@ -156,7 +158,7 @@ export class Toss {
     if (!f) { // the toys keep to their clock while you aim
       this.clock += dt; const want = Math.ceil(this.clock / STEP); while (this.steps < want) { if (this.steps === want - 1) this.prev = this.read(); this.sim.step(); this.steps++; } this.poses = this.read(); const k = 1 - (this.steps * STEP - this.clock) / STEP;
       this.mix = this.stage.views.map((v, i) => v.between(this.prev[i], this.poses[i], Math.min(1, Math.max(0, k)), this.mix[i] && this.mix[i].length === this.poses[i].length ? this.mix[i] : [])); if (this.mend) { const m = this.mend; m.k = Math.min(1, m.k + dt / 0.24); const e = 1 - (1 - m.k) ** 3; this.mix = this.stage.views.map((v, i) => v.between(m.from[i], this.mix[i], e)); if (m.k >= 1) this.mend = null; }
-      this.drop = Math.min(1, this.drop + dt / 0.26); if (this.peek > 0 && (this.peek -= dt) <= 0) this.guide.hide();
+      this.drop = Math.min(1, this.drop + dt / 0.26); this.since += dt; if (this.level.target.startsWith("mower")) { const m = this.sim.toy(this.level.target)?.mouth(); if (m) this.guide.target(m); } this.guide.showTarget(at === "play" ? this.since : -1); if (this.peek > 0 && (this.peek -= dt) <= 0) this.guide.hide();
       shot = at === "title" ? titleShot(this.wall, this.calm) : this.lean.update(dt, { pull: this.aim?.power, home: true });
     } else {
       if (!f.over) f.run(this.play < 0.05 ? 5 : 7); if (this.hold > 0) this.hold -= dt; const slow = f.slow.find(([a, b]) => this.play >= a && this.play < b), want = at === "watch" ? this.cuts[this.cut]?.rate ?? 1 : slow && !this.calm ? slow[2] : 1; this.rate += (want - this.rate) * (1 - Math.exp(-dt / (want < this.rate ? 0.05 : 0.09))); if (at === "watch") this.rate = want;
@@ -173,13 +175,13 @@ export class Toss {
     const f = this.flight, p = f ? f.at(this.play) : this.spot(); let squash: { d: V; k: number } | undefined;
     if (!f) { BQ.copy(SPOT_Q); if (this.drop < 1) { const t = this.drop, h = t < 0.62 ? 0.34 * (1 - (t / 0.62) ** 2) : 0.05 * Math.sin(((t - 0.62) / 0.38) * Math.PI); p.y += h; if (t > 0.6 && t < 0.78) squash = { d: { x: 0, y: 1, z: 0 }, k: 0.9 }; } else if (this.aim) squash = { d: { x: 0, y: 1, z: 0 }, k: 1 - this.aim.power * 0.035 }; }
     else squash = this.squashAt(f);
-    this.stage.post.last.fade.value = 0.15 + 0.85 * this.fade; this.stage.draw({ shot: s, ball: { p, q: BQ, squash }, poses: this.mix, t: this.wall, air: this.play, dt });
+    this.stage.post.last.fade.value = 0.15 + 0.85 * this.fade; if (!this.blind) this.stage.draw({ shot: s, ball: { p, q: BQ, squash }, poses: this.mix, t: this.wall, air: this.play, dt });
   }
   /** The ball gives when it is struck and when it lands, then rings back to round. */
   private squashAt(f: Flight) {
     let t0 = 0, d: V = { x: 0, y: 1, z: 0 }, sp = 5 + 6 * f.kick.power; const b = f.stills[Math.min(3, f.stills.length - 1)].p, a = f.stills[0].p, l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1; d = { x: (b[0] - a[0]) / l, y: (b[1] - a[1]) / l, z: (b[2] - a[2]) / l };
     for (const e of f.sim.events) { if (e.t > this.play) break; if (e.e === "hit" && e.bounce) { t0 = e.t; d = e.n; sp = e.speed; } }
-    const age = this.play - t0 + (t0 === 0 && this.hold > 0 ? 0 : 0), A = Math.min(0.24, sp * 0.028); if (t0 === 0 && this.hold > 0) return { d, k: 1 - A * Math.sin((1 - this.hold / HOLD) * Math.PI * 0.5) }; if (age > 0.3) return undefined; return { d, k: 1 - A * Math.exp(-age / 0.055) * Math.cos(age * 62) };
+    const age = this.play - t0 + (t0 === 0 && this.hold > 0 ? 0 : 0), A = Math.min(0.17, sp * 0.02); if (t0 === 0 && this.hold > 0) return { d, k: 1 - A * Math.sin((1 - this.hold / HOLD) * Math.PI * 0.5) }; if (age > 0.3) return undefined; return { d, k: 1 - A * Math.exp(-age / 0.055) * Math.cos(age * 62) };
   }
 
   /** Sounds, dust and shakes as the recording reaches them. */

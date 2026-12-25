@@ -69,9 +69,13 @@ class PotView extends View {
 }
 const hash = (s: string) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return (h % 997) / 997; };
 
+/** The same shape in another plastic: only the green parts change. */
+function recoloured(g: T.Group, to: [number, number, number]) { g.traverse((o) => { const m = o as T.Mesh; if (!m.isMesh) return; const src = m.geometry.getAttribute("color_1"), a = new Float32Array(src.count * 4); for (let i = 0; i < src.count; i++) { const r = src.getX(i), gr = src.getY(i), b = src.getZ(i), green = gr > r * 1.35 && gr > b * 1.15, k = gr / (0.062 / 1.6); a.set(green ? [to[0] * k / 1.6, to[1] * k / 1.6, to[2] * k / 1.6, 0] : [r, gr, b, src.getW(i)], i * 4); } const geo = new T.BufferGeometry(); for (const n in m.geometry.attributes) geo.setAttribute(n, m.geometry.attributes[n]); geo.setIndex(m.geometry.index); geo.setAttribute("color_1", new T.BufferAttribute(a, 4)); m.geometry = geo; }); return g; }
+const BLUE: [number, number, number] = [0.022, 0.085, 0.21];
+
 class BinView extends View {
   private lid: T.Group;
-  constructor(kit: Kit, t: Extract<Toy, { kind: "bin" }>) { super(t.id); const b = part(kit, "bin.body"); b.position.set(...t.at); b.rotation.y = (t.yaw * Math.PI) / 180; this.lid = part(kit, "bin.lid"); this.lid.matrixAutoUpdate = false; this.group.add(b, this.lid); }
+  constructor(kit: Kit, t: Extract<Toy, { kind: "bin" }>) { super(t.id); const dye = (g: T.Group) => (t.colour === "blue" ? recoloured(g, BLUE) : g), b = dye(part(kit, "bin.body")); b.position.set(...t.at); b.rotation.y = (t.yaw * Math.PI) / 180; this.lid = dye(part(kit, "bin.lid")); this.lid.matrixAutoUpdate = false; this.group.add(b, this.lid); }
   between(a: Pose, b: Pose, k: number, out?: Pose) { return turned(a, b, k, out); }
   read(b: ToyBody) { const o: Pose = []; frameOut((b as Bin).lid, o); return o; }
   show(p: Pose) { frameIn(this.lid, p, 0); }
@@ -189,6 +193,8 @@ class GoalView extends View {
 void main() { vec2 q = vec2(vUv.x + vUv.y, vUv.x - vUv.y) * .72, w = fwidth(q), s = abs(fract(q) - .5); vec2 k = .5 - s; float th = .045; vec2 c = clamp((th + w * .5 - k) / max(w, vec2(1e-4)), 0., 1.) * min(vec2(1.), th * 2. / max(w, vec2(1e-4))); float alpha = clamp(max(c.x, c.y), 0., 1.) * .95; if (alpha < .01) discard; vec3 n = normalize(vN), v = normalize(uEye - vP); if (dot(n, v) < 0.) n = -n; float sun = sunAt(vP) * dapple(vP); vec3 col = vec3(.80, .78, .72) * (allRound(n) * here(vP) + uSunK * sun * .55); col = air(col, vP);
 #ifdef DIRECT
   col = film(col);
+#else
+  col = squeeze(col);
 #endif
   gl_FragColor = vec4(col, alpha); }` }));
     const o = new T.Mesh(this.skin.geo, m); o.frustumCulled = false; o.userData.own = true; o.renderOrder = 5; this.group.add(o);

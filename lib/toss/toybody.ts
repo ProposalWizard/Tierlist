@@ -3,6 +3,9 @@ import type { Collider } from "./shapes";
 import type { Ball, Sim } from "./sim";
 import type { V3 } from "./vec";
 
+/** The hole you aim at: its middle, how big (a radius), which way it faces. A square one also says its half sides and which way the first runs. */
+export interface Mouth { p: V3; r: number; n: V3; box?: [number, number]; u?: V3 }
+
 export abstract class ToyBody {
   parts: Collider[] = [];
   /** True for things that only move by themselves and never touch the ball. */
@@ -16,7 +19,7 @@ export abstract class ToyBody {
   cross?(from: V3, to: V3, s: Sim): void;
   partOf?(part: string, ball: V3): string;
   /** The way in, if this can be a target: its middle, how wide it is, and which way it faces. */
-  mouth(): { p: V3; r: number; n: V3 } | null { return null; }
+  mouth(): Mouth | null { return null; }
   /** Is the ball in and staying in? */
   holds(_b: Ball): boolean { return false; }
 }

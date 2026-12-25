@@ -15,7 +15,7 @@ export type Toy =
   /** Wooden pail: the fussy target. */
   | { kind: "bucket"; id: string; at: P3 }
   /** Wheelie bin. `lid`: propped open against what is behind it, or hanging down the back. */
-  | { kind: "bin"; id: string; at: P3; yaw: number; lid: "propped" | "back" }
+  | { kind: "bin"; id: string; at: P3; yaw: number; lid: "propped" | "back"; colour?: "blue" }
   /** Garden gnome, 60 cm. Falls over. */
   | { kind: "gnome"; id: string; at: P3; yaw: number }
   /** Pop-up goal with a net. */
@@ -48,10 +48,13 @@ export type Need =
   | { shut: string }
   /** Pass this post on one side, seen from the ball. */
   | { round: string; side: "left" | "right" }
+  /** Pass under (or over) this washing line. */
+  | { under: string }
+  | { over: string }
   /** Land in the thing beyond the target (the washing-up bowl behind the window). */
   | { land: string };
 
-export type StarIcon = "in" | "straight" | "clean" | "shed" | "fence" | "washing" | "over" | "gnome" | "topple" | "lid" | "bounce" | "tyre" | "left" | "right" | "trampoline" | "goal" | "window" | "bowl" | "house" | "untouched";
+export type StarIcon = "in" | "straight" | "clean" | "shed" | "fence" | "washing" | "over" | "under" | "gnome" | "topple" | "lid" | "bounce" | "tyre" | "left" | "right" | "trampoline" | "goal" | "window" | "bowl" | "house" | "untouched";
 export interface Star { icon: StarIcon; say: string; need: Need[] }
 
 export interface Level {

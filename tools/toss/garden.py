@@ -22,10 +22,11 @@ F, H, SH, TR, KI = G["fence"], G["house"], G["shed"], G["tree"], G["kitchen"]; H
 bpy.ops.wm.read_factory_settings(use_empty=True); SC = bpy.context.scene; SC.render.engine = "CYCLES"; SC.cycles.device = "CPU"; SC.render.threads_mode = "FIXED"; SC.render.threads = int(os.environ.get("THREADS", "2"))
 BAGS = {}
 def bag(name): return BAGS.setdefault(name, Bag(name))
-#   name = material@zone. Zones let the game skip what a camera cannot see: n = the garden end, s = the house end, k = the kitchen.
+#   name = material@zone. Zones let the game skip what a camera cannot see: n = the garden end, w and e = the side fences, t = the tree's leaves,
+#   g = leaves on the ground, s = the house end, k = the kitchen, b = the houses beyond.
 
 # ------------------------------------------------------------ paint and wood
-BROWN = (0.86, 0.84, 0.80, 0); SAGE = (0.215, 0.275, 0.205, 0.94); CREAM = (0.72, 0.68, 0.58, 0.97); BLACK = (0.02, 0.02, 0.022, 0); STEEL = (0.42, 0.43, 0.44, 0); LEAD = (0.12, 0.125, 0.13, 0)
+BROWN = (0.86, 0.84, 0.80, 0); WORN = (0.74, 0.80, 0.90, 0); SAGE = (0.215, 0.275, 0.205, 0.94); CREAM = (0.72, 0.68, 0.58, 0.97); BLACK = (0.02, 0.02, 0.022, 0); STEEL = (0.42, 0.43, 0.44, 0); LEAD = (0.12, 0.125, 0.13, 0)
 def plank(): return PLANKS[int(RNG.integers(len(PLANKS)))]
 def wood(b, size, M=I4, grain=0, cuts=(0, 0, 0), tint=BROWN, bevel=0.004, skip="", spread=0.16): box(b, size, M, bevel, cuts, grain, (2.0, 2.0), None, vary(tint, spread), skip, plank())
 def plain(b, size, M=I4, tint=CREAM, bevel=0.004, cuts=(0, 0, 0), skip=""): box(b, size, M, bevel, cuts, 0, (1, 1), None, tint, skip)
@@ -38,17 +39,17 @@ def fence(M, L, zone, lean=0.0, boards=True):
         x = i * w; q = M @ T(x, 0, 0.012) @ RY(rnd(-1, 1)) @ RZ(rnd(-0.5, 0.5)); wood(b, (0.1, h + 0.06, 0.1), q @ T(0, (h + 0.06) / 2, 0), grain=1, cuts=(0, 5, 0), skip="-y", tint=shade(BROWN, 0.9))
         lathe(b, [(0.088, 0), (0.088, 0.02), (0.0, 0.06)], 4, q @ T(0, h + 0.06, 0) @ RY(45), (0.4, 0.4), shade(BROWN, 0.85))
     for i in range(n):
-        x0 = i * w + 0.05; W = w - 0.1; tone = shade(BROWN, rnd(0.82, 1.12)); k = round(W / 0.105); e = W / k; tip = rnd(-0.25, 0.25)
+        x0 = i * w + 0.05; W = w - 0.1; a = rnd(.45, 1.0); tone = shade(tuple(BROWN[c] * (1 - a) + WORN[c] * a for c in range(3)) + (0,), rnd(0.84, 1.12)); k = round(W / 0.105); e = W / k; tip = rnd(-0.25, 0.25)
         P = M @ T(x0, 0, -0.012) @ RZ(tip)
-        wood(b, (W, 0.15, 0.03), P @ T(W / 2, 0.075, 0.0), cuts=(3, 0, 0), tint=shade(tone, 0.72), skip="-y-z")
+        wood(b, (W, 0.15, 0.024), P @ T(W / 2, 0.075, -0.006), cuts=(3, 0, 0), tint=shade(tone, 0.72), skip="-y-z")
         for j in range(k):
-            t = shade(tone, rnd(0.9, 1.1)); hh = h - 0.19 + rnd(-0.004, 0.006); a = RZ(rnd(-0.35, 0.35)) @ RY(-4.2)
-            wood(b, (e + 0.030, hh, 0.011), P @ T(e * (j + 0.5), 0.152 + hh / 2, 0.012 + rnd(-0.002, 0.002)) @ a, grain=1, cuts=(0, 5, 0), tint=t, spread=0.12, skip="-z-y", bevel=0.003)
+            t = shade(tone, rnd(0.9, 1.1)); hh = h - 0.178 + rnd(-0.005, 0.005); a = RZ(rnd(-0.35, 0.35)) @ RY(-4.2)
+            wood(b, (e + 0.030, hh, 0.011), P @ T(e * (j + 0.5), 0.140 + hh / 2, 0.012 + rnd(-0.002, 0.002)) @ a, grain=1, cuts=(0, 5, 0), tint=t, spread=0.12, skip="-z-y", bevel=0.003)
         wood(b, (W + 0.02, 0.03, 0.06), P @ T(W / 2, h - 0.018, 0.006), cuts=(3, 0, 0), tint=shade(tone, 1.05), skip="")
         nails = bag(f"plain@{zone}")
 def build_fences():
     L = F["right"] - F["left"]; D = 6.5 - F["back"]
-    fence(T(F["left"], 0, F["back"]), L, "n"); fence(T(F["left"], 0, 6.5) @ RY(90), D, "n"); fence(T(F["right"], 0, F["back"]) @ RY(-90), D, "e")
+    fence(T(F["left"], 0, F["back"]), L, "n"); fence(T(F["left"], 0, 6.5) @ RY(90), D, "w"); fence(T(F["right"], 0, F["back"]) @ RY(-90), D, "e")
 
 # ------------------------------------------------------------ shed
 def build_shed():
@@ -100,6 +101,19 @@ def leaf(b, M, kind, size, tint, cup=0.18, lite=False):
     if lite: # half the points: a folded diamond
         m = lambda v: np.array([v[0], (v[1] + v[2]) / 2, v[3], (v[4] + v[5]) / 2]); U = m(U); x, y = m(x), m(y); P = np.stack([x * 1.15, np.abs(x) * cup * 2 - (y / size) ** 2 * size * 0.25, y], -1); N = unit(np.stack([-np.sign(np.round(x, 5)) * cup * 1.6, np.ones(4), np.zeros(4)], -1)); b.add(P, N, U, [(0, 1, 3), (1, 2, 3)], tint, M); return
     P = np.stack([x, np.abs(x) * cup * 2 - (y / size) ** 2 * size * 0.25, y], -1); N = unit(np.stack([-np.sign(x) * cup * 1.6, np.ones(6), np.zeros(6)], -1)); b.add(P, N, U, [(0, 1, 5), (1, 2, 5), (5, 2, 4), (2, 3, 4)], tint, M)
+ROUND = {  # the same leaves, traced closely: tip, down the right side to the stem, up the left side (pixels of 768)
+    "a": [(108, 28), (150, 50), (176, 90), (203, 132), (205, 174), (178, 200), (126, 204), (78, 200), (44, 178), (40, 130), (58, 92), (84, 52)], "g": [(86, 518), (124, 524), (158, 552), (184, 592), (184, 632), (154, 672), (116, 682), (76, 678), (44, 650), (36, 610), (46, 566), (62, 532)],
+    "c": [(130, 242), (164, 266), (200, 314), (234, 368), (238, 410), (222, 444), (140, 466), (58, 462), (28, 438), (24, 392), (52, 332), (96, 274)], "f": [(456, 472), (498, 492), (542, 536), (578, 592), (574, 630), (544, 662), (478, 686), (404, 678), (370, 650), (367, 602), (382, 556), (416, 502)],
+}
+def dropped(b, M, kind, size, tint, curl, cup, twist):
+    """A leaf that has been on the ground a day or two: twelve points round, a midrib, dried into a curl."""
+    p = np.array(ROUND[kind], float) / 768; s = INFO["leaves"]["broad"]; tip, stem = p[0], p[6]; ax = unit(stem - tip); perp = np.array([-ax[1], ax[0]]); L = np.linalg.norm(stem - tip); rib = [tip + ax * L * t for t in (.22, .42, .62, .82)]
+    pts = np.array(list(p) + rib); U = np.stack([s[0] + pts[:, 0] * s[2], s[1] + (1 - pts[:, 1]) * s[2]], -1); q = (pts - tip) / L; y = q @ ax; x = q @ perp
+    z = curl * (y - .45) ** 2 + cup * np.abs(x) ** 1.4 * (1 + .5 * np.sign(x) * twist) + twist * x * (y - .5) * .5; P = np.stack([x, z - z.min(), y - .5], -1) * size
+    F = [(0, 1, 12), (1, 2, 12), (2, 13, 12), (2, 3, 13), (3, 14, 13), (3, 4, 14), (4, 15, 14), (4, 5, 15), (5, 6, 15), (0, 12, 11), (11, 12, 10), (10, 12, 13), (10, 13, 9), (9, 13, 14), (9, 14, 8), (8, 14, 15), (8, 15, 7), (7, 15, 6)]
+    F = [f if np.cross(P[f[1]] - P[f[0]], P[f[2]] - P[f[0]])[1] > 0 else (f[0], f[2], f[1]) for f in F]; N = np.zeros_like(P)
+    for f in F: n = np.cross(P[f[1]] - P[f[0]], P[f[2]] - P[f[0]]); N[list(f)] += n
+    b.add(P, unit(N), U, F, tint, M)
 def look(d, roll=0):
     """A turn that points +z along d."""
     z = unit(d); x = unit(np.cross((0, 1, 0), z) if abs(z[1]) < 0.98 else (1, 0, 0)); m = np.eye(4); m[:3, 0] = x; m[:3, 1] = np.cross(z, x); m[:3, 2] = z; return m @ RZ(roll)
@@ -111,7 +125,7 @@ def build_tree():
     limbs = [([x, h - .2, z], [x - .5, 3.9, z + .3], [x - 1.2, 4.5, z + .8], .1), ([x, h - .3, z], [x + .2, 4.2, z - .3], [x + .8, 5.0, z - .2], .11), ([x, h - .4, z], [x - .6, 3.7, z - .5], [x - 1.5, 4.0, z - .9], .085), ([x + .02, 2.6, z], [x - .4, 3.1, z + .7], [x - .7, 3.45, z + 1.7], .075)]
     twigs = [main[8:]]
     for a, c, e, w in limbs: q = curve([a, c, e], 8); tube(b, q, np.linspace(w, w * .45, 9), 8, tex=(0.5, 0.7), wob=0.05); twigs.append(q[3:])
-    L = bag("leaf@n"); R = np.random.default_rng(3); kinds = list("abcdfg")
+    L = bag("leaf@t"); R = np.random.default_rng(3); kinds = list("abcdfg")
     def spray(p, d, n, size):
         """A drooping twig with leaves down both sides."""
         q = curve([p, p + d * .5 + (0, -.02, 0), p + d + (0, -.18 * np.linalg.norm(d), 0)], 6); tube(b, q[::2], np.linspace(.009, .003, 4), 3, tex=(.3, .3))
@@ -126,14 +140,14 @@ def build_tree():
     fallen(R)
 def fallen(R):
     """Leaves that have come down: on the lawn, thickest under the tree, a few on the slabs."""
-    L = bag("leaf@n"); x, z = TR["at"]
+    L = bag("leaf@g"); x, z = TR["at"]
     for i in range(300):
         if i < 170: a, r = R.uniform(0, 6.28), abs(R.normal(0, 1.7)) + .25; px, pz = x + math.cos(a) * r + .5, z + math.sin(a) * r + .9
         elif i < 260: px, pz = R.uniform(-4, 4), R.uniform(-5.4, 3.6)
         else: px, pz = R.uniform(-4, 4), R.uniform(3.8, 6.4) if R.uniform() < .5 else 6.35
         if not (-4.1 < px < 4.1 and -6.1 < pz < 6.42) or (SH["x"][0] - .1 < px < SH["x"][1] + .1 and pz < SH["z"][1] + .05): continue
         lawn = pz < G["lawn"]["z"][1]; tone = [(1.5, .82, .35, 0), (1.35, 1.05, .4, 0), (1.0, .55, .3, 0), (1.1, 1.1, .5, 0)][int(R.integers(4))]
-        leaf(L if lawn else bag("leaf@s"), T(px, (.028 if lawn else .008) + R.uniform(0, .012), pz) @ RY(R.uniform(0, 360)) @ RX(R.uniform(-14, 14)) @ RZ(R.uniform(-18, 18)), "abcdefg"[int(R.integers(7))], R.uniform(.065, .1), vary(tone, .2), cup=R.uniform(.05, .35))
+        dropped(L if lawn else bag("leaf@s"), T(px, (.030 if lawn else .004) + R.uniform(0, .012), pz) @ RY(R.uniform(0, 360)) @ RX(R.uniform(-14, 14)) @ RZ(R.uniform(-18, 18)), "agcf"[int(R.integers(4))], R.uniform(.055, .085), vary(tone, .2), curl=R.uniform(-.1, .75), cup=R.uniform(.05, .75), twist=R.uniform(-.8, .8))
 
 # ------------------------------------------------------------ patio
 def build_patio():
@@ -177,7 +191,7 @@ def bush(b, stem, at, r, h, n, tone, size=.075, seed=1, kinds="abcdfg", dense=.5
         u = R.uniform(-.25, 1); a = R.uniform(0, 6.28); s = math.sqrt(max(0, 1 - u * u)); d = np.array([math.cos(a) * s, u, math.sin(a) * s]); k = R.uniform(dense, 1.02) ** .5 * (1 + .12 * math.sin(a * 3 + seed) + .1 * math.sin(a * 5 + u * 7)); p = at + d * [r * k, h * .52 * k, r * k] + (0, h * .46, 0)
         dark = .45 + .55 * k * (.6 + .4 * max(0, d[1])); leaf(b, T(*p) @ look(unit(d * .8 + (0, .1, 0) + R.normal(0, .45, 3)), R.uniform(-60, 60)), kinds[int(R.integers(len(kinds)))], size * R.uniform(.75, 1.25), shade(vary(tone, .16), dark), lite=True)
 def build_beds():
-    b = bag("soil@n"); w = bag("wood@n"); lf = bag("leaf@n"); st = bag("bark@n"); R = np.random.default_rng(11)
+    b = bag("soil@n"); w = bag("wood@n"); lf = bag("leaf@n"); lw = bag("leaf@w"); st = bag("bark@n"); R = np.random.default_rng(11)
     for q in G["beds"]:
         (x0, x1), (z0, z1) = q["x"], q["z"]; nx, nz = max(3, round((x1 - x0) / .16)), max(3, round((z1 - z0) / .16)); xs, zs = np.linspace(x0, x1, nx + 1), np.linspace(z0, z1, nz + 1); X, Z = np.meshgrid(xs, zs, indexing="ij")
         edge = np.minimum.reduce([(X - x0 + .1) / .25, (x1 - X) / .16, (Z - z0 + .1) / .25, (z1 - Z) / .16]).clip(0, 1); Y = .01 + .05 * edge + R.normal(0, .009, X.shape) * edge; P = np.stack([X, Y, Z], -1).reshape(-1, 3); W = nz + 1; Fs = [t for i in range(nx) for j in range(nz) for a in [i * W + j] for t in ((a, a + 1, a + W + 1), (a, a + W + 1, a + W))]
@@ -185,17 +199,17 @@ def build_beds():
     # split-log edging
     def edging(a, c, n):
         a, c = np.array(a, float), np.array(c, float); ang = math.degrees(math.atan2(c[0] - a[0], c[1] - a[1]))
-        for i in range(n): p = a + (c - a) * (i + .5) / n; hh = .1 + rnd(-.012, .014); lathe(w, [(.036, 0), (.037, hh - .006), (.031, hh), (0, hh)], 8, T(p[0], -.005, p[1]) @ RY(ang) @ RZ(rnd(-2, 2)), (.16, .5), shade(BROWN, rnd(.75, 1.1)), 40, (-90, 90) if False else (0, 360))
+        for i in range(n): p = a + (c - a) * (i + .5) / n; hh = .1 + rnd(-.02, .022); M = T(p[0], -.005, p[1]) @ RY(ang) @ RZ(rnd(-3, 3)) @ RX(rnd(-3, 3)); lathe(w, [(.036, 0), (.037, hh - .006), (.031, hh)], 8, M, (.16, .5), shade(BROWN, rnd(.7, 1.1)), 40); lathe(w, [(.031, hh), (0, hh + .002)], 8, M, (.16, .5), shade(BROWN, rnd(.28, .42)), 40) # sawn tops go dark with rain
     b0, b1 = G["beds"]; edging((b0["x"][1], b0["z"][1]), (b0["x"][1], b1["z"][1]), 98); edging((b0["x"][0] + .08, b0["z"][1]), (b0["x"][1], b0["z"][1]), 8); edging((b1["x"][0], b1["z"][1]), (b1["x"][1], b1["z"][1]), 66)
     # bushes, ferns, flowers
     green, lime, deep, rust = (.75, .95, .5, 0), (1.0, 1.15, .5, 0), (.42, .62, .42, 0), (1.25, .7, .35, 0)
-    for i, (x, z, r, h, n, t) in enumerate([(-3.9, -5.6, .46, 1.05, 560, deep), (-3.92, -4.55, .36, .72, 400, lime), (-3.9, -3.1, .4, .86, 460, green), (-3.92, -1.55, .36, .62, 360, deep), (-3.9, -.3, .34, .74, 380, rust), (-3.93, 1.05, .33, .6, 330, green), (-2.75, -5.95, .36, .8, 420, green), (.9, -5.95, .33, .78, 380, deep), (-.45, -5.95, .3, .56, 300, rust)]): bush(lf, st, (x, .04, z), r, h, n, t, seed=i + 2, size=.07 if i % 2 else .08)
+    for i, (x, z, r, h, n, t) in enumerate([(-3.9, -5.6, .46, 1.05, 560, deep), (-3.92, -4.55, .36, .72, 400, lime), (-3.9, -3.1, .4, .86, 460, green), (-3.92, -1.55, .36, .62, 360, deep), (-3.9, -.3, .34, .74, 380, rust), (-3.93, 1.05, .33, .6, 330, green), (-2.75, -5.95, .36, .8, 420, green), (.9, -5.95, .33, .78, 380, deep), (-.45, -5.95, .3, .56, 300, rust)]): bush(lw if x < -3.5 else lf, st, (x, .04, z), r, h, n, t, seed=i + 2, size=.07 if i % 2 else .08)
     fern = [model(f"fern{k}", "fern_02", cell="fern", sheet_="leaves", pick=[k], ratio=.36) for k in (0, 1, 2)]; gaz = [model(f"gaz{k}", "flower_gazania", cell="gazania", sheet_="leaves", pick=[k], ratio=.32) for k in (3, 4, 5, 6)]; per = [model(f"per{k}", "periwinkle_plant", cell="wax", sheet_="leaves", pick=[k], ratio=.24) for k in (1, 3, 5)]
-    for x, z, s, k in [(-3.72, -5.05, .8, 1), (-3.75, -3.85, .72, 0), (-1.95, -5.86, .85, 1), (.2, -5.88, .75, 0), (-3.72, -2.35, .7, 2), (-1.1, -5.84, .6, 2)]: put(lf, fern[k], T(x, .04, z) @ RY(R.uniform(0, 360)) @ S(s), vary((1.0, 1.05, .8, 0), .1))
-    for x, z in [(-3.68, -4.2), (-3.7, -2.85), (-3.66, -1.95), (-3.7, -.95), (-3.66, .35), (-3.68, .72), (-2.35, -5.8), (-1.5, -5.78), (-.1, -5.8), (.55, -5.8), (-3.68, -1.2)]: put(lf, gaz[int(R.integers(4))], T(x + R.normal(0, .02), .045, z) @ RY(R.uniform(0, 360)) @ S(R.uniform(.62, .85)))
-    for x, z in [(-3.7, -3.45), (-3.68, -.62), (-3.72, .1), (-3.05, -5.8), (-.75, -5.8), (1.05, -5.75)]: put(lf, per[int(R.integers(3))], T(x, .04, z) @ RY(R.uniform(0, 360)) @ S(R.uniform(.95, 1.25)))
+    for x, z, s, k in [(-3.72, -5.05, .8, 1), (-3.75, -3.85, .72, 0), (-1.95, -5.86, .85, 1), (.2, -5.88, .75, 0), (-3.72, -2.35, .7, 2), (-1.1, -5.84, .6, 2)]: put(lw if x < -3.5 else lf, fern[k], T(x, .04, z) @ RY(R.uniform(0, 360)) @ S(s), vary((1.0, 1.05, .8, 0), .1))
+    for x, z in [(-3.68, -4.2), (-3.7, -2.85), (-3.66, -1.95), (-3.7, -.95), (-3.66, .35), (-3.68, .72), (-2.35, -5.8), (-1.5, -5.78), (-.1, -5.8), (.55, -5.8), (-3.68, -1.2)]: put(lw if x < -3.5 else lf, gaz[int(R.integers(4))], T(x + R.normal(0, .02), .045, z) @ RY(R.uniform(0, 360)) @ S(R.uniform(.62, .85)))
+    for x, z in [(-3.7, -3.45), (-3.68, -.62), (-3.72, .1), (-3.05, -5.8), (-.75, -5.8), (1.05, -5.75)]: put(lw if x < -3.5 else lf, per[int(R.integers(3))], T(x, .04, z) @ RY(R.uniform(0, 360)) @ S(R.uniform(.95, 1.25)))
     # a climber that has got hold of the fence behind the tree, and one by the shed
-    def climb(M, W, HH, n, seed, tone):
+    def climb(M, W, HH, n, seed, tone, lf=lf):
         R = np.random.default_rng(seed); vines = []
         for k in range(9): x = W * (.35 + .3 * R.uniform()); to = W * (k + .5) / 9; vines.append(np.clip(curve([(x + (to - x) * t ** .8 + R.normal(0, .07) * (t > 0), HH * t * R.uniform(.92, 1.08), 0) for t in (0, .2, .45, .7, 1)], 16), 0, None))
         for v in vines: tube(st, (v @ M[:3, :3].T) + M[:3, 3] + 0, np.linspace(.011, .004, 17), 4, tex=(.3, .6))
@@ -203,7 +217,7 @@ def build_beds():
             v = vines[int(R.integers(9))]; t = R.uniform(.12, 1) ** .7 * 15.9; j = int(t); p = v[j] + (v[j + 1] - v[j]) * (t - j) + [R.normal(0, .09), R.normal(0, .08), R.uniform(.015, .075)]
             if p[1] < .1: continue
             leaf(lf, M @ T(*p) @ look((R.normal(0, .5), -.9 + R.normal(0, .3), .35), R.uniform(-35, 35)) @ RX(-28), "bcdf"[int(R.integers(4))], R.uniform(.06, .105), shade(vary(tone, .22), .55 + p[2] * 6), lite=True)
-    climb(T(-2.9, .05, F["back"] + .045), 2.3, 1.75, 620, 5, (.62, .85, .42, 0)); climb(T(F["left"] + .045, .05, -1.9) @ RY(90), 1.7, 1.7, 480, 8, (.95, .8, .38, 0)); climb(T(F["right"] - .045, .05, -4.4) @ RY(-90), 1.1, 1.5, 300, 9, (.7, .95, .45, 0))
+    climb(T(-2.9, .05, F["back"] + .045), 2.3, 1.75, 620, 5, (.62, .85, .42, 0)); climb(T(F["left"] + .045, .05, -1.9) @ RY(90), 1.7, 1.7, 480, 8, (.95, .8, .38, 0), lw); climb(T(F["right"] - .045, .05, -4.4) @ RY(-90), 1.1, 1.5, 300, 9, (.7, .95, .45, 0))
 
 # ------------------------------------------------------------ house
 def build_house():
@@ -285,7 +299,8 @@ def build_props():
         elif m == "pot_low": put(s, model("pot_low", "potted_plant_02", "_02_pot", ratio=.35), M); sheet(bag("soil@s"), (x - .16, .3, z - .16), (.32, 0, 0), (0, 0, .32), 2, 2, (.8, .8), flip=True); [put(bag("leaf@s"), model(f"gaz{k}", "flower_gazania", cell="gazania", sheet_="leaves", pick=[k], ratio=.32), T(x + dx, .3, z + dz) @ RY(k * 80) @ S(.8)) for k, dx, dz in ((3, -.08, 0), (4, .08, .05), (5, .02, -.09))]
         elif m == "planter":
             put(s, model("planter", "planter_box_01", ratio=.4), M); sheet(bag("soil@s"), (x - .4, .36, z - .15), (.8, 0, 0), (0, 0, .3), 3, 2, (.8, .8), flip=True)
-            for i in range(6): put(bag("leaf@s"), model(f"per{(1, 3, 5)[i % 3]}", "periwinkle_plant", cell="wax", sheet_="leaves", pick=[(1, 3, 5)[i % 3]], ratio=.24), T(x - .34 + i * .135, .36, z + (.04 if i % 2 else -.05)) @ RY(i * 77) @ S(.75))
+            for i in range(4): bush(bag("leaf@s"), bag("bark@s"), (x - .31 + i * .205, .35, z + (.03 if i % 2 else -.02)), .135, .27 + .05 * (i % 2), 120, [(.75, .95, .5, 0), (.95, 1.1, .5, 0)][i % 2], size=.05, seed=40 + i)
+            for i in range(5): put(bag("leaf@s"), model(f"gaz{(3, 4, 5, 6)[i % 4]}", "flower_gazania", cell="gazania", sheet_="leaves", pick=[(3, 4, 5, 6)[i % 4]], ratio=.32), T(x - .36 + i * .18, .36, z - .1 - .02 * (i % 2)) @ RY(i * 77) @ S(.7))
         elif m == "boots": put(s, model("boots", "rubber_boots", pick=[2], ratio=.22), M @ T(-.075, 0, 0)); put(s, model("boot2", "rubber_boots", cell="boots", pick=[3], ratio=.22), M @ T(.075, 0, .03) @ RY(-14))
         elif m == "hose": put(s, model("hose", "garden_hose_wall_mounted_01", ratio=.35), M)
         elif m == "can": put(s, model("can", "watering_can_metal_01", ratio=.35), M)

@@ -64,9 +64,11 @@ export function gardenParts(): Collider[] {
   return (made = out);
 }
 
+/** How deep the washing-up water is. */
+const SUDS = 0.1;
 /** The kitchen window: frame, an open sash you can clatter, and a washing-up bowl under it. */
 export class KitchenWindow extends ToyBody {
-  private landed = false; private at: V3;
+  private landed = false; private wet = false; private at: V3;
   constructor() {
     super("window", "window");
     const f = frame(), r = 0.03, z = HZ + 0.09, { x, y } = OPEN, rod = (a: V3, b: V3) => collider(f, { k: "rod", a, b, r }, "window", "frame", "wood");
@@ -77,13 +79,19 @@ export class KitchenWindow extends ToyBody {
     ];
     const b = K.bowl; this.at = v3(b.at[0], b.at[1], b.at[2]);
     const bowl = frame(this.at);
-    this.parts.push(collider(bowl, { k: "turned", pts: [b.r * 0.82, 0, b.r, b.h], th: 0.006 }, "bowl", "bowl", "plastic"), collider(bowl, { k: "turned", pts: [0, 0.05, b.r * 0.84, 0.05], th: 0.006 }, "bowl", "suds", "water"));
+    this.parts.push(collider(bowl, { k: "turned", pts: [b.r * 0.82, 0, b.r, b.h], th: 0.006 }, "bowl", "bowl", "plastic"), collider(bowl, { k: "turned", pts: [0, 0.02, b.r * 0.84, 0.02], th: 0.006 }, "bowl", "base", "water"));
   }
-  mouth() { return { p: v3((OPEN.x[0] + OPEN.x[1]) / 2, (OPEN.y[0] + OPEN.y[1]) / 2, HZ + 0.05), r: Math.min(OPEN.x[1] - OPEN.x[0], OPEN.y[1] - OPEN.y[0]) / 2, n: v3(0, 0, -1) }; }
+  mouth() { return { p: v3((OPEN.x[0] + OPEN.x[1]) / 2, (OPEN.y[0] + OPEN.y[1]) / 2, HZ + 0.05), r: Math.min(OPEN.x[1] - OPEN.x[0], OPEN.y[1] - OPEN.y[0]) / 2, n: v3(0, 0, -1), box: [(OPEN.x[1] - OPEN.x[0]) / 2, (OPEN.y[1] - OPEN.y[0]) / 2] as [number, number], u: v3(1, 0, 0) }; }
   holds(b: Ball) { return b.p.z > HZ + g.house.wall + BALL_R * 0.4; }
+  /** Washing-up water: a ball that drops in it stops there. */
+  ball(dt: number, s: Sim) {
+    const { p, v, w } = s.ball, b = K.bowl, y = p.y - this.at.y; if (p.z < HZ || y > SUDS + BALL_R || y < 0 || Math.hypot(p.x - this.at.x, p.z - this.at.z) > b.r) return;
+    const sub = Math.min(1, (SUDS - y + BALL_R) / (2 * BALL_R)); if (!this.wet) { this.wet = true; s.tell({ e: "hit", t: s.air, toy: "bowl", part: "suds", surf: "water", speed: -v.y, at: v3(p.x, this.at.y + SUDS, p.z), n: v3(0, 1, 0), bounce: false }); }
+    v.y += G * 3 * sub * dt; const k = Math.max(0, 1 - 26 * sub * dt); v.x *= k; v.y *= k; v.z *= k; w.x *= k; w.y *= k; w.z *= k;
+  }
   cross(_a: V3, p: V3, s: Sim) {
     if (this.landed || p.z < HZ) return; const b = K.bowl, v = s.ball.v;
-    if (Math.hypot(p.x - this.at.x, p.z - this.at.z) < b.r && p.y < this.at.y + b.h + BALL_R * 0.6 && (v.x * v.x + v.y * v.y + v.z * v.z) / 2 < G * 0.16) { this.landed = true; s.tell({ e: "land", t: s.air, toy: "bowl" }); }
+    if (Math.hypot(p.x - this.at.x, p.z - this.at.z) < b.r && p.y < this.at.y + b.h + BALL_R * 0.6 && (v.x * v.x + v.y * v.y + v.z * v.z) / 2 < G * 0.2) { this.landed = true; s.tell({ e: "land", t: s.air, toy: "bowl" }); }
   }
 }
 export const windowToy = () => new KitchenWindow();

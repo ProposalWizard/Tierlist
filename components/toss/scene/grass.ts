@@ -39,8 +39,8 @@ void main() {
   vec2 e = normalize(uEye.xz - root), ac = vec2(-dir.y, dir.x), ey = vec2(-e.y, e.x); ac = normalize(mix(ac * (dot(ac, ey) < 0. ? -1. : 1.), ey, .6)); p.xz += ac * position.x * iB.w * (.75 + .5 * r) * (1. - .86 * t * t);
   // light
   vec3 v = normalize(uEye - p), n = normalize(vec3(dir.x * .55 + bend.x * -.3, .8, dir.y * .55 - bend.y * .3)), up = vec3(0., 1., 0.);
-  float sun = sunAt(vec3(root.x, .015, root.y)) * dapple(p) * ballSun(p) * toySun(p + up * .01, up), deep = mix(.12, 1., smoothstep(.05, .9, t));
-  vec3 soft = softGround(root) * mix(.16, 1.06, t) * ballSky(p, up) * feet(root);
+  float un = under(p), sun = un * sunAt(vec3(root.x, .015, root.y)) * dapple(p) * ballSun(p) * toySun(p + up * .01, up), deep = mix(.12, 1., smoothstep(.05, .9, t));
+  vec3 soft = softGround(root) * mix(.16, 1.06, t) * ballSky(p, up) * feet(root) * un;
   float dry = clamp(iB.x, 0., 1.), lush = clamp(-iB.x, 0., 1.), odd = step(.955, fract(r * 17.3 + iA.z));
   vec3 base = mix(vec3(.040, .070, .013), vec3(.088, .150, .028), t); base = mix(base, base * vec3(1.55, 1.12, 1.05), dry * .8); base = mix(base, base * vec3(.66, .86, .78), lush * .8); base = mix(base, vec3(.21, .17, .075), odd * .8 * t); base *= .8 + .42 * r;
   float into = max(dot(-v, uSunDir), 0.), thru = into * into * 1.35 + .12; vec3 hv = normalize(uSunDir + v);

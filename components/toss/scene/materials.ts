@@ -7,7 +7,7 @@ export type Pics = Record<string, T.Texture>;
 
 const VERT = /* glsl */ `
 attribute vec4 color; attribute vec4 color_1;
-varying vec3 vP, vN, vSoft, vTint; varying vec2 vUv; varying vec2 vSunPaint;
+varying vec3 vP, vN; varying vec2 vUv; centroid varying vec3 vSoft, vTint; centroid varying vec2 vSunPaint;
 void main() {
   vUv = uv * 16.; vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; vN = normalize(mat3(modelMatrix) * normal);
   #ifdef STILL
@@ -26,7 +26,7 @@ vec3 bump(vec3 n, vec3 p, vec2 uv, vec2 b) {
 }`;
 
 const SURF = /* glsl */ `
-varying vec3 vP, vN, vSoft, vTint; varying vec2 vUv; varying vec2 vSunPaint;
+varying vec3 vP, vN; varying vec2 vUv; centroid varying vec3 vSoft, vTint; centroid varying vec2 vSunPaint; // centroid: edge pixels must not read past the edge
 uniform sampler2D tD, tNR; uniform float uLuma, uBump, uRough, uShine;
 ${BUMP}
 void main() {
@@ -47,7 +47,7 @@ void main() {
     #endif
   #endif
   #ifdef STILL
-    vec3 soft = vSoft; float sun = vSunPaint.x;
+    vec3 soft = max(vSoft, vec3(.055, .05, .045)); float sun = clamp(vSunPaint.x, 0., 1.); // cracks are dark, never black
     #ifdef SHEET
       float edge = 1.;
       #ifdef HOUSE
@@ -62,11 +62,11 @@ void main() {
     sun *= toySun(vP, vN);
     float ff = vP.y < .12 ? feet(vP.xz) : 1.; soft *= ff; shine *= ff;
   #else
-    float h_ = here(vP); vec3 soft = allRound(n) * vSoft.r * h_; float shine = vSoft.r * h_; float sun = sunAt(vP) * toySun(vP, vN);
+    float h_ = here(vP); float o_ = max(vSoft.r, .14); vec3 soft = allRound(n) * o_ * h_; float shine = o_ * h_; float sun = sunAt(vP) * toySun(vP, vN);
   #endif
   sun *= dapple(vP);
   #ifndef BALL
-    float bs = ballSky(vP, n); soft *= bs; shine *= bs; sun *= ballSun(vP);
+    float bs = ballSky(vP, n), un = mix(1., under(vP), clamp(vN.y * 2., 0., 1.)); soft *= bs * un; shine *= bs * un; sun *= ballSun(vP) * un;
   #else
     // the ball: grass closes in round its foot
     float up = vP.y / (uBall.w * 2.); float foot = mix(clamp(up * 1.5 + .1, 0., 1.), 1., .5 + .5 * n.y); soft *= foot; shine *= foot; sun *= smoothstep(-.02, .14, up);
@@ -98,7 +98,7 @@ export const LOOKS: Record<string, Look> = {
   soil: { pic: "soil_d", bumps: "soil_nr", rough: 1, bump: 1.2, shine: 0.5 },
   slab: { pic: "slab_d", bumps: "slab_nr", def: ["SHEET", "GROUND"], bump: 1.1, rough: 0.95 },
   brick: { pic: "brick_d", bumps: "brick_nr", def: ["SHEET", "HOUSE"], bump: 1.15 },
-  wood: { pic: "wood_d", bumps: "wood_nr", def: ["PAINT"], luma: 0.16, bump: 1.1 },
+  wood: { pic: "wood_d", bumps: "wood_nr", def: ["PAINT"], luma: 0.16, bump: 1.1, rough: 0.82 },
   felt: { pic: "felt_d", bumps: "felt_nr" },
   bark: { pic: "bark_d", bumps: "bark_nr", bump: 2 },
   leaf: { pic: "leaves_d", def: ["THIN"], two: true },
@@ -111,13 +111,13 @@ export const LOOKS: Record<string, Look> = {
 export function glass(u: Uniforms): T.ShaderMaterial {
   const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor, uniforms: { ...u }, vertexShader: VERT.replace("void main() {", "void main() {\n").trim(),
     fragmentShader: `${LIGHT}${FILM}
-varying vec3 vP, vN, vSoft, vTint; varying vec2 vUv; varying vec2 vSunPaint;
+varying vec3 vP, vN; varying vec2 vUv; centroid varying vec3 vSoft, vTint; centroid varying vec2 vSunPaint;
 void main() { vec3 n = normalize(vN), v = normalize(uEye - vP); if (dot(n, v) < 0.) n = -n; n = normalize(n + .012 * vec3(sin(vP.y * 7. + vP.x * 3.), sin(vP.x * 5. + 1.), 0.)); float F = .05 + .95 * pow(1. - max(dot(n, v), 0.), 5.); vec3 r = reflect(-v, n);
   vec3 col = mirror(r, .02) * (F * 1.6 + .03) + uSunK * 26. * smoothstep(.9992, .9998, dot(r, uSunDir)) * F; float alpha = clamp(F + .06 + vSunPaint.y * .35, 0., 1.); col = mix(col, vTint * .02, .0);
   #ifdef DIRECT
     gl_FragColor = vec4(film(col), alpha);
   #else
-    gl_FragColor = vec4(col, alpha);
+    gl_FragColor = vec4(squeeze(col), alpha);
   #endif
 }` });
   m.toneMapped = false; return m;
@@ -125,7 +125,7 @@ void main() { vec3 n = normalize(vN), v = normalize(uEye - vP); if (dot(n, v) < 
 
 /** A lamp you can look at. */
 export function glow(u: Uniforms): T.ShaderMaterial {
-  const m = new T.ShaderMaterial({ uniforms: { ...u }, vertexShader: VERT, fragmentShader: `${LIGHT}${FILM} varying vec3 vP, vTint; void main() { vec3 col = vTint * 9.; float soft01 = blurOf(vP), alpha = 1.; ${OUT} }` }); m.toneMapped = false; return m;
+  const m = new T.ShaderMaterial({ uniforms: { ...u }, vertexShader: VERT, fragmentShader: `${LIGHT}${FILM} varying vec3 vP; centroid varying vec3 vTint; void main() { vec3 col = vTint * 9.; float soft01 = blurOf(vP), alpha = 1.; ${OUT} }` }); m.toneMapped = false; return m;
 }
 
 /** The evening beyond the fence: a real photo on the inside of a big ball. */

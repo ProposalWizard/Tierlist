@@ -49,6 +49,8 @@ float dapple(vec3 p) {
 // ---- the ball's own shadow, worked out exactly: soft when it is high, sharp when it is low
 float ballSun(vec3 p) { vec3 c = uBall.xyz - p; float t = dot(c, uSunDir); if (t < 0. || uBall.w <= 0.) return 1.; float w = .004 + t * .02; return smoothstep(uBall.w - w, uBall.w + w, length(c - uSunDir * t)); }
 float ballSky(vec3 p, vec3 n) { vec3 c = uBall.xyz - p; float d2 = max(dot(c, c), uBall.w * uBall.w); return 1. - clamp(max(dot(n, c), 0.) / sqrt(d2) * uBall.w * uBall.w / d2, 0., .94); }
+// ---- a soft patch right under the ball, smaller and fainter the higher it goes: this is how you read its height
+float under(vec3 p) { float h = max(uBall.y - uBall.w - p.y, 0.), k = smoothstep(0., 2.8, h); if (uBall.w <= 0. || p.y > uBall.y) return 1.; float d = length(p.xz - uBall.xz) / (uBall.w * mix(1.45, .85, k)); return 1. - mix(.70, .34, k) * (1. - smoothstep(.2, 1., d)); }
 // ---- the dark round the feet of things
 float feet(vec2 g) {
   float o = 1.;
@@ -85,6 +87,9 @@ float blurOf(vec3 p) { float d = distance(p, uEye); return uFocus.w * max(smooth
 
 /** Film look: the same curve and grade whether it is drawn through the finishing pass or straight to the screen. */
 export const FILM = /* glsl */ `
+// light is kept squeezed into 0..1 until the finishing pass, so an edge between dark and very bright still comes out smooth
+vec3 squeeze(vec3 c) { return c / (1. + max(c.r, max(c.g, c.b))); }
+vec3 unsqueeze(vec3 c) { return c / max(1. - max(c.r, max(c.g, c.b)), 1. / 65.); }
 vec3 agxCurve(vec3 x) { vec3 x2 = x * x, x4 = x2 * x2; return 15.5 * x4 * x2 - 40.14 * x4 * x + 31.96 * x4 - 6.868 * x2 * x + .4298 * x2 + .1191 * x - .00232; }
 vec3 film(vec3 c) {
   c = mat3(.842479062253094, .0423282422610123, .0423756549057051, .0784335999999992, .878468636469772, .0784336, .0792237451477643, .0791661274605434, .879142973793104) * max(c * 1.42, 0.);
@@ -97,9 +102,10 @@ vec3 film(vec3 c) {
 
 /** Last lines of every shader: into the finishing pass (light + softness), or straight to the screen on a slow phone. */
 export const OUT = /* glsl */ `
+  col = min(max(col, vec3(0.)), vec3(64.));
 #ifdef DIRECT
   gl_FragColor = vec4(film(col), alpha);
 #else
-  gl_FragColor = vec4(col, soft01);
+  gl_FragColor = vec4(squeeze(col), soft01);
 #endif
 `;

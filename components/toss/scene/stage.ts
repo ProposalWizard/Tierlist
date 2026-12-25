@@ -40,7 +40,7 @@ async function picture(url: string, o: { srgb?: boolean; one?: boolean; wrap?: b
 
 export class Stage {
   readonly gl: T.WebGLRenderer; readonly scene = new T.Scene(); readonly cam = new T.PerspectiveCamera(60, 0.46, 0.06, 60); readonly u: Uniforms; readonly post = new Post();
-  grass!: Grass; ball!: T.Group; views: View[] = []; private kit!: Kit; private still: T.Mesh[] = []; private mats: T.ShaderMaterial[] = []; private toys = new T.Group(); private level: Level | null = null;
+  grass!: Grass; ball!: T.Group; views: View[] = []; private kit!: Kit; private still: { m: T.Mesh; box: T.Box3 }[] = []; private mats: T.ShaderMaterial[] = []; private toys = new T.Group(); private level: Level | null = null;
   private sunCam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 30); private map: T.WebGLRenderTarget; private flat = new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide }); private lastPose = ""; tier: Tier = 0; private w = 0; private h = 0; private dpr = 1;
   readonly sunDir = new T.Vector3(...(LIGHTS.sunward as [number, number, number]));
 
@@ -68,7 +68,7 @@ export class Stage {
     pano.wrapS = T.RepeatWrapping; sk.wrapS = T.RepeatWrapping; this.u.uSheet.value = sheet; this.u.uGround.value = ground; this.u.uPano.value = pano;
     const P: Record<string, T.Texture> = {}; PICS.forEach((n, i) => (P[n] = pics[i]));
     const keep = new Map<string, T.ShaderMaterial>(), mat = (kind: string, still: boolean, zone = "") => { const near = kind === "wood" && zone === "e", far = zone === "b", key = `${kind}${still}${near}${far}`; let m = keep.get(key); if (!m) { const k = LOOKS[kind] ?? LOOKS.plain; m = kind === "glass" ? glass(this.u) : kind === "glow" ? glow(this.u) : surface(this.u, P, still, near ? { ...k, def: [...(k.def ?? []), "SHEET"] } : far ? { ...k, def: [] } : k); keep.set(key, m); this.mats.push(m); } return m; };
-    set.scene.updateMatrixWorld(true); set.scene.traverse((o) => { const m = o as T.Mesh; if (!m.isMesh) return; const [kind, zone] = nameOf(m).split("@"); m.material = mat(kind, true, zone); m.matrixAutoUpdate = false; if (kind === "glass") m.renderOrder = 6; if (kind === "leaf") m.renderOrder = 1; this.still.push(m); });
+    set.scene.updateMatrixWorld(true); set.scene.traverse((o) => { const m = o as T.Mesh; if (!m.isMesh) return; const [kind, zone] = nameOf(m).split("@"); m.material = mat(kind, true, zone); m.matrixAutoUpdate = false; if (kind === "glass") m.renderOrder = 6; if (kind === "leaf") m.renderOrder = 1; m.frustumCulled = false; this.still.push({ m, box: new T.Box3().setFromObject(m) }); });
     const dome = sky(this.u, sk); this.mats.push(dome.material as T.ShaderMaterial); this.scene.add(set.scene, dome);
     const parts = new Map<string, { geo: T.BufferGeometry; kind: string }[]>(); toys.scene.updateMatrixWorld(true); toys.scene.traverse((o) => { const m = o as T.Mesh; if (!m.isMesh) return; const name = nameOf(m).replace(/\.wood$/, ""); m.geometry.userData.at = m.matrixWorld.clone(); const l = parts.get(name) ?? []; l.push({ geo: m.geometry, kind: (m.material as T.Material).name }); parts.set(name, l); });
     this.kit = { u: this.u, pics: P, get: (n) => { const l = parts.get(n); if (!l) throw new Error(`no toy part called ${n}`); return l.map((x) => x.geo); }, kinds: (n) => parts.get(n)!.map((x) => x.kind), mat: (k) => mat(k, false), own: (n, make) => { let m = keep.get(`own ${n}`); if (!m) { m = make(); m.toneMapped = false; if (this.tier === 3) m.defines.DIRECT = ""; keep.set(`own ${n}`, m); this.mats.push(m); } return m; } };
@@ -118,6 +118,7 @@ export class Stage {
     } else this.ball.matrixAutoUpdate = true;
     (u.uBall.value as T.Vector4).set(b.p.x, b.p.y, b.p.z, this.ball.visible ? BALL_R : 0);
     this.views.forEach((v, i) => m.poses[i] && v.show(m.poses[i], m.air)); this.moveFeet(m); this.grass.fill(cam);
+    SEEN.setFromProjectionMatrix(SM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); for (const s of this.still) s.m.visible = SEEN.intersectsBox(s.box); // half the garden is behind you: do not draw it
     gl.info.reset();
     if (u.uShadowOn.value) { const key = m.poses.map((p) => p.length < 40 ? p.map((x) => x.toFixed(3)).join() : t.toFixed(3)).join("|"); if (key !== this.lastPose) { this.lastPose = key; const hid = this.ball.visible; this.ball.visible = false; this.scene.overrideMaterial = this.flat; gl.setRenderTarget(this.map); gl.clear(); gl.render(this.scene, this.sunCam); this.scene.overrideMaterial = null; this.ball.visible = hid; } }
     if (this.tier === 3) { gl.setRenderTarget(to); gl.clear(); gl.render(this.scene, cam); }
@@ -127,5 +128,5 @@ export class Stage {
   private moveFeet(m: Moment) { const l = this.level; if (!l) return; const B = this.u.uBlock.value as T.Vector4[]; let k = 0; l.toys.forEach((t, i) => { const p = m.poses[i]; if (t.kind === "mower" && p) B[k].set(p[0], p[2], B[k].z, B[k].w); if (t.kind === "gnome" && p) B[k].set(p[0], p[2], B[k].z, 0.12 + p[1] * 1.5); if (["barrel", "bucket", "bin", "gnome", "mower", "trampoline"].includes(t.kind)) k++; }); }
   dispose() { this.post.dispose(); this.grass?.dispose(); for (const v of this.views) v.dispose(); this.map.dispose(); for (const m of this.mats) m.dispose(); this.scene.traverse((o) => (o as T.Mesh).geometry?.dispose()); this.gl.dispose(); }
 }
-const ZERO = new T.Vector3(), ONE = new T.Vector3(1, 1, 1), SQ = new T.Matrix4(), SM = new T.Matrix4();
+const ZERO = new T.Vector3(), ONE = new T.Vector3(1, 1, 1), SQ = new T.Matrix4(), SM = new T.Matrix4(), SEEN = new T.Frustum();
 const nameOf = (o: T.Object3D): string => (o.userData.name as string) ?? (o.parent?.userData.name as string) ?? o.name;

@@ -88,7 +88,7 @@ class Bin extends ToyBody {
   }
   private lidEnd() { return add3(this.o, rot(this.lid.m, v3(0, 0, BIN.lid * 0.7))); }
   partOf(part: string, b: V3) { if (part !== "side") return part; const q = toLocal(this.f, b); return Math.abs(q.x) < BIN.w && Math.abs(q.z) < BIN.d ? "inside" : "outside"; }
-  mouth() { return { p: v3(this.f.p.x, BIN.h, this.f.p.z), r: BIN.w, n: Y }; }
+  mouth() { return { p: v3(this.f.p.x, BIN.h, this.f.p.z), r: BIN.w, n: Y, box: [BIN.w, BIN.d] as [number, number], u: rot(this.f.m, X) }; }
   holds(b: Ball) { const q = toLocal(this.f, b.p); return q.y < BIN.h - 0.03 && Math.abs(q.x) < BIN.w && Math.abs(q.z) < BIN.d && (stays(b, this.f, BIN.h - q.y) || (this.closed && this.angle < 0.1)); }
 }
 
@@ -153,7 +153,7 @@ class Goal extends ToyBody {
     const met = this.net.step(dt * 2, G * 0.35, null, s.ball);
     if (met > 0.8 && s.air - this.hitAt > 0.5) { this.hitAt = s.air; s.tell({ e: "hit", t: s.air, toy: this.id, part: "net", surf: "net", speed: met, at: { ...s.ball.p }, n: rot(this.f.m, Z), bounce: false }); }
   }
-  mouth() { return { p: add3(this.f.p, v3(0, this.h / 2, 0)), r: Math.min(this.w, this.h) / 2, n: rot(this.f.m, Z) }; }
+  mouth() { return { p: add3(this.f.p, v3(0, this.h / 2, 0)), r: Math.min(this.w, this.h) / 2, n: rot(this.f.m, Z), box: [this.w / 2, this.h / 2] as [number, number], u: rot(this.f.m, X) }; }
   holds(b: Ball) { const q = toLocal(this.f, b.p); return q.z < -BALL_R * 0.9 && q.z > -GOAL.deep - 0.4 && Math.abs(q.x) < this.w / 2 && q.y < this.h; }
 }
 

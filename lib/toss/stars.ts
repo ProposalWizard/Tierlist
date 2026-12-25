@@ -2,6 +2,7 @@
 import type { Ev, Level, Need, Star } from "./types";
 import { forward, type Sim } from "./sim";
 import { GARDEN } from "./sets/garden";
+import type { V3 } from "./vec";
 
 export interface Count { done: boolean; dead: boolean; have: number; want: number }
 
@@ -13,7 +14,7 @@ export class Judge {
   private seen = 0;
   private hits: Extract<Ev, { e: "hit" }>[] = [];
   private other: Ev[] = [];
-  private side = new Map<string, "left" | "right">();
+  private side = new Map<string, "left" | "right" | "under" | "over">();
   private fx: number; private fz: number; private last = new Map<string, number>();
   constructor(private level: Level) { const { f } = forward(level); this.fx = f.x; this.fz = f.z; }
 
@@ -23,7 +24,13 @@ export class Judge {
       const e = s.events[this.seen];
       if (e.e === "hit") { if (!this.in) this.hits.push(e); } else { this.other.push(e); if (e.e === "in") this.in = true; }
     }
-    if (!this.in && s.phase === "fly") for (const st of this.level.stars) for (const n of st.need) if ("round" in n) this.pass(n.round, s);
+    if (!this.in && s.phase === "fly") for (const st of this.level.stars) for (const n of st.need) { if ("round" in n) this.pass(n.round, s); else if ("under" in n) this.line(n.under, s); else if ("over" in n) this.line(n.over, s); }
+  }
+  /** Which way past the washing line, the first time it gets there. */
+  private line(id: string, s: Sim) {
+    const w = s.toy(id) as unknown as { a: V3; b: V3; line(k: number): number } | undefined; if (!w || this.side.has(id)) return;
+    const { x, y, z } = s.ball.p, dx = w.b.x - w.a.x, dz = w.b.z - w.a.z, L = dx * dx + dz * dz, k = ((x - w.a.x) * dx + (z - w.a.z) * dz) / L, side = (x - w.a.x) * -dz + (z - w.a.z) * dx, was = this.last.get(id); this.last.set(id, side);
+    if (was !== undefined && was * side <= 0 && k > 0 && k < 1) this.side.set(id, y < w.line(k) ? "under" : "over");
   }
   private pass(id: string, s: Sim) {
     const at = postOf(id, s); if (!at) return;
@@ -40,6 +47,8 @@ export class Judge {
     if ("through" in n) return yes(this.other.some((e) => e.e === "through" && e.toy === n.through && this.beforeIn(e)));
     if ("topple" in n) return yes(this.other.some((e) => e.e === "topple" && e.toy === n.topple));
     if ("shut" in n) return yes(this.in && this.other.some((e) => e.e === "shut" && e.toy === n.shut));
+    if ("under" in n) { const s = this.side.get(n.under); return yes(s === "under", !!s && s !== "under"); }
+    if ("over" in n) { const s = this.side.get(n.over); return yes(s === "over", !!s && s !== "over"); }
     if ("round" in n) { const s = this.side.get(n.round); return yes(s === n.side, !!s && s !== n.side); }
     return yes(this.other.some((e) => e.e === "land" && e.toy === n.land));
   }

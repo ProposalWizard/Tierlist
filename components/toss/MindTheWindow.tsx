@@ -6,6 +6,7 @@
  */
 import { type PointerEvent, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { LEVELS } from "../../lib/toss/worlds";
+import type { Need } from "../../lib/toss/types";
 import { asset } from "./asset";
 import { Toss } from "./game";
 import { Again, Back, Dare, Eye, Loud, SpinBall, Star } from "./icons";
@@ -24,6 +25,9 @@ export default function MindTheWindow() {
   }, []);
   return <div ref={root} className="mw" data-star-game>{<canvas ref={canvas} aria-hidden />}{game && <Over game={game} />}</div>;
 }
+
+/** Dares you tick off on the way (a bounce, a wall, a ring), against ones you can only lose (never touch…). */
+const counted = (need: Need[]) => need.some((n) => "off" in n || "bounces" in n || "through" in n || "topple" in n || "round" in n || "under" in n || "over" in n);
 
 /** Buttons act the moment the finger lands. */
 const tap = (f: () => void) => ({ onPointerDown: (e: PointerEvent) => { e.stopPropagation(); }, onClick: f });
@@ -47,7 +51,7 @@ function Over({ game }: { game: Toss }) {
       {(s.at === "play") && <>
         <div className="mw-shade" />
         <header className="mw-head"><button className="mw-name" aria-label="All levels" {...click(() => game.map())}><Back /><b>{level.name}</b></button><span><button aria-label={s.muted ? "Sound on" : "Sound off"} {...tap(() => { game.sound.wake(); game.mute(); })}><Loud on={!s.muted} /></button><button aria-label="Again" {...click(() => game.again())}><Again /></button></span></header>
-        <ul className="mw-dares" data-words={s.words || undefined}>{level.stars.map((d, i) => { const c = s.counts[i], hot = !!c && (c.done || (s.flying && c.have >= c.want && c.want > 0 && !c.dead && d.need.length > 0 && ("off" in d.need[0] || "bounces" in d.need[0] || "through" in d.need[0] || "topple" in d.need[0]))); return <li key={i} className={`${hot ? "hot" : ""}${s.flying && c?.dead ? " dead" : ""}${s.best[i] ? " won" : ""}`}><i><Dare icon={d.icon} /></i>{c && c.want > 1 && s.flying ? <em>{c.have}/{c.want}</em> : null}<span>{d.say}</span></li>; })}</ul>
+        <button className="mw-dares" aria-label="What to do" data-words={s.words || undefined} {...tap(() => game.say())}>{level.stars.map((d, i) => { const c = s.counts[i], hot = !!c && (c.done || (s.flying && counted(d.need) && !c.dead && c.have >= c.want)); return <span key={i} className={`${hot ? "hot" : ""}${s.flying && c?.dead ? " dead" : ""}`}><Star size={17} on={s.best[i]} /><Dare icon={d.icon} />{c && c.want > 1 && s.flying ? <em>{c.have}/{c.want}</em> : null}<b>{d.say}</b></span>; })}</button>
         {s.teach && <div className="mw-teach" aria-hidden><i /><p>Pull back<br />Let go</p></div>}
         {level.spin && <Spin game={game} sx={s.sx} sy={s.sy} />}
       </>}

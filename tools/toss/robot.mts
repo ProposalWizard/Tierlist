@@ -39,6 +39,7 @@ export function study(l: Level, n: number, shakes = 60): Report {
     const len = (0.12 + 0.88 * R()) * 0.235 * TALL, ang = (R() - 0.5) * 1.7, use = spin && R() < 0.6;
     one(Math.sin(ang) * len, Math.cos(ang) * len, use ? R() * 2 - 1 : 0, use && R() < 0.5 ? R() * 2 - 1 : 0, live ? Math.floor(R() * 900) : 0); kicks++;
   }
+  const lucky = [...count]; // what follows searches near the wins, so it must not be counted as luck
   // round every win, look closer: the middle of the biggest patch is the pull a person learns
   const wins = won.map((list, i): Win | null => {
     if (!list.length) { // nothing yet: search harder near the wins of the easier star
@@ -59,7 +60,7 @@ export function study(l: Level, n: number, shakes = 60): Report {
     }
     return best;
   });
-  return { id: l.id, name: l.name, kicks, any: count.map((c) => c / kicks), wins, ms: performance.now() - t0 };
+  return { id: l.id, name: l.name, kicks, any: lucky.map((c) => c / kicks), wins, ms: performance.now() - t0 };
 }
 
 const HERE = fileURLToPath(import.meta.url), WINS = new URL("./wins.json", import.meta.url);
