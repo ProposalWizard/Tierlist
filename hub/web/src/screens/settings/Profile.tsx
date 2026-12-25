@@ -10,8 +10,8 @@ import css from "./settings.module.css";
 
 const zoneName = (z: string) => z.replace(/_/g, " ").replace(/^(\w+)\/(.+)$/, (_m, land: string, place: string) => `${place.split("/").reverse().join(", ")} (${land})`);
 export default function Profile() {
-  const { person } = useMe(), { name } = useSpace();
-  return <><Part title="This profile"><Basics /></Part>{person.admin && <><Part small title="Put it away" sub={`${name} closes for everyone and stops posting. Nothing is thrown out, and you can bring it back.`} action={<Away />} /><Closed /></>}</>;
+  const { person, spaces } = useMe(), { name } = useSpace();
+  return <><Part title="This profile"><Basics /></Part>{person.admin && <>{spaces.length > 1 && <Part small title={`Put ${name} away`} sub={`${name} closes for everyone and stops posting. Nothing is thrown out, and you can bring it back.`} action={<Away />} />}<Closed /></>}</>;
 }
 
 function Basics() {
@@ -29,12 +29,12 @@ function Basics() {
 }
 
 function Away() {
-  const space = useSpace(), [, go] = useLocation(), [open, setOpen] = useState(false), [typed, setTyped] = useState(""), [why, setWhy] = useState<string | null>(null), [busy, setBusy] = useState(false);
-  const away = async () => { if (typed.trim().toLowerCase() !== space.name.toLowerCase()) { setWhy(`Type ${space.name} to be sure.`); return; } setBusy(true); const r = await changeBook("space.archive", { id: space.id, name: typed }, { says: `${space.name} was put away`, failed: setWhy }); setBusy(false); if (r) { await cache.refetchQueries({ queryKey: ["me"] }); go("~/"); } };
+  const space = useSpace(), next = useMe().spaces.find((s) => s.id !== space.id), [, go] = useLocation(), [open, setOpen] = useState(false), [typed, setTyped] = useState(""), [why, setWhy] = useState<string | null>(null), [busy, setBusy] = useState(false);
+  const away = async () => { if (typed.trim().toLowerCase() !== space.name.toLowerCase()) { setWhy(`Type ${space.name} to be sure.`); return; } setBusy(true); const r = await changeBook("space.archive", { id: space.id, name: typed }, { says: `${space.name} was put away`, failed: setWhy }); setBusy(false); if (r) { go(next ? `~/${next.handle}/plan` : "~/"); void cache.refetchQueries({ queryKey: ["me"] }); } };
   return (
     <>
-      <Button danger onClick={() => setOpen(true)}>Put {space.name} away</Button>
-      {open && <Dialog title={`Put ${space.name} away?`} onClose={() => setOpen(false)} onSubmit={() => void away()} foot={<><Button onClick={() => setOpen(false)}>Cancel</Button><Button danger submit busy={busy}>Put it away</Button></>}>
+      <Button danger onClick={() => setOpen(true)}>Put it away</Button>
+      {open && <Dialog title={`Put ${space.name} away?`} onClose={() => setOpen(false)} onSubmit={() => void away()} foot={<><Button onClick={() => setOpen(false)}>Cancel</Button><Button go danger submit busy={busy}>Put it away</Button></>}>
         <p>Everyone in it is shut out, its keys stop working and nothing goes out any more.</p>
         <Field label={`Type ${space.name} to be sure`} error={why}><Input autoFocus value={typed} onValue={(v) => { setTyped(v); setWhy(null); }} autoCapitalize="none" autoCorrect="off" spellCheck={false} bad={!!why} /></Field>
       </Dialog>}
