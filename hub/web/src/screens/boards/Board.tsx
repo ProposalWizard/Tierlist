@@ -35,7 +35,7 @@ function useNews(store: Store) {
   return q;
 }
 
-export interface BoardProps { boardId: string | null; videoId?: string | null; /** Above the toolbar: where you are, the name. */ head?: (store: Store) => ReactNode; full?: boolean; onFull?: (on: boolean) => void; claude?: ReactNode; claudeItems?: MenuItem[]; className?: string; top: number | null }
+export interface BoardProps { boardId: string | null; videoId?: string | null; /** Above the toolbar: where you are, the name. */ head?: (store: Store) => ReactNode; full?: boolean; onFull?: (on: boolean) => void; claude?: (short: boolean) => ReactNode; claudeItems?: MenuItem[]; className?: string; top: number | null }
 export function Board({ boardId, videoId = null, head, full = false, onFull, claude, claudeItems, top }: BoardProps) {
   const space = useSpace(), me = useMe(), people = usePeople(), [, go] = useLocation(), phone = useWide(), store = useMemo(() => storeFor(space.id, me.person.id, boardId, videoId), [space.id, me.person.id, boardId, videoId]);
   const far = useRef<Host>(null!), desk = useMemo(() => new Desk(store, space.id, new Proxy({} as Host, { get: (_, k) => far.current[k as keyof Host] })), [store, space.id]), stale = useRef(0), files = useRef<HTMLInputElement>(null), [ask, setAsk] = useState<Ask | null>(null);
