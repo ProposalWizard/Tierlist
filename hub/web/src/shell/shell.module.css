@@ -58,6 +58,7 @@
 @media (min-width: 861px) {
   .app:not(.folded) > .tray { left: 8px; right: auto; bottom: 116px; width: calc(var(--side) - 16px); max-height: max(130px, calc(100dvh - 478px)); padding: 11px; border: 0; box-shadow: none; }
   .app:not(.folded) > .tray .up > div:last-child:not([class]) { flex-wrap: wrap; margin: 0; gap: 0 10px; }
+  .app:not(.folded) > .tray .up > div:last-child:not([class]) > button:not(:last-child) { margin-left: -11px; }
   .app:not(.folded) > .tray .up > div:global(.row) { gap: 4px 0; }
   .app:not(.folded) > .tray .up > div:global(.row) button { padding-inline: 8px; }
   :global(body):has(:global([data-low])) .folded > .tray { bottom: 186px; }

@@ -55,7 +55,7 @@ export type Fit = "same" | "inside" | "near" | "no";
 export function fit(a: string, b: string): { how: Fit; score: number; /** How many words they share. */ words: number } {
   const x = bag(a), y = bag(b); if (!x.length || !y.length) return { how: "no", score: 0, words: 0 };
   const shared = x.filter((p) => y.some((q) => word(p, q))), both = shared.length, how = both === x.length && both === y.length ? "same" : both === x.length || both === y.length ? "inside" : "near";
-  return !both || (how === "near" && shared.every((p) => COMMON.has(p))) ? { how: "no", score: 0, words: 0 } : { how, score: both / Math.max(x.length, y.length), words: both };
+  return !both || (how !== "same" && shared.every((p) => COMMON.has(p))) ? { how: "no", score: 0, words: 0 } : { how, score: both / Math.max(x.length, y.length), words: both };
 }
 
 export interface Candidate { id: string; num: number; kind: Kind; title: string; /** When it last changed, to settle a draw. */ changedAt?: number }
