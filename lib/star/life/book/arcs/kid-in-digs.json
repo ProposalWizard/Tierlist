@@ -2,7 +2,7 @@
  "id": "arc-kid-in-digs",
  "title": "The kid in digs",
  "owner": "kid",
- "summary": "The youngest lad in the squad has a week to show the coach something or he's going out on loan. He asks you to feed him balls after training. Say yes and you play it, and he holds you to Tuesdays. The coach asks your view, the next season decides whether he makes it, and a few years on he's the one in your shirt.",
+ "summary": "A young lad in your position is still on pitch two when everyone has gone in, asking what time they lock up. He won't say he may be sent on loan. Feed him or don't; next season his name is where yours goes.",
  "size": "big",
  "about": {
   "who": [
@@ -20,7 +20,7 @@
   "tier": "uncommon",
   "stage": "established",
   "when": [
-   "age>=22",
+   "age>=24",
    "age<=29"
   ]
  },
@@ -34,7 +34,7 @@
    ],
    "waitSeasons": 2,
    "else": {
-    "text": "{kid.short} doesn't ring any more. When the papers ask, he says he did it on his own.",
+    "text": "There's a photo in the paper of {kid.short} on pitch two with some young lad and a bag of balls. You see it when everyone else does.",
     "npc": [
      {
       "slot": "kid",
@@ -59,7 +59,8 @@
    "slot": "kid",
    "pick": "squad",
    "where": [
-    "age<=19"
+    "age<=21",
+    "samePosition"
    ],
    "order": "youngest"
   },
@@ -72,31 +73,32 @@
   "trained": 0,
   "kept": 0,
   "made": "none",
-  "deep": "none"
+  "deep": "none",
+  "shirt": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "passed-on",
-   "title": "He passed it on",
-   "text": "You fed a scared kid balls on a Tuesday. Years later he's doing the same for somebody else."
+   "title": "Ten, then I'm off",
+   "text": "There's a light on over pitch two most nights. It isn't yours."
   },
   {
    "id": "never-looked-back",
    "title": "He never looked back",
-   "text": "He made it, and he made it clear he did it on his own."
+   "text": "You see him at the awards. He puts a hand up from across the room and goes back to his soup."
   },
   {
    "id": "the-one-that-got-away",
    "title": "The one that got away",
-   "text": "He went on loan and never came back. Somebody said he's selling cars now."
+   "text": "There's a garage by the ring road with a football on the roof of the office. He says it was there when they bought it."
   }
  ],
  "promises": {
   "p-tuesday": {
    "id": "p-tuesday",
    "to": "kid",
-   "text": "Feed {kid.short} on Tuesday",
+   "text": "Tuesday, pitch two, with {kid.short}",
    "due": {
     "weeks": [
      0,
@@ -107,9 +109,9 @@
     "beat": "dig-2-tuesday",
     "played": true
    },
-   "dueText": "Next Tuesday",
+   "dueText": "Tuesday",
    "kept": {
-    "text": "You said Tuesday, and you were there.",
+    "text": "TUES comes off his hand in the shower.",
     "npc": [
      {
       "slot": "kid",
@@ -119,7 +121,7 @@
     ]
    },
    "broken": {
-    "text": "Tuesday came, and he waited on pitch two with the bag until the floodlights went off.",
+    "text": "The lights on pitch two went off at seven. He was still under them.",
     "npc": [
      {
       "slot": "kid",
@@ -135,12 +137,12 @@
      }
     ]
    },
-   "remind": "\"Tuesday? I've borrowed the good balls off the kit man.\""
+   "remind": "\"tues still on?\" Then: \"no worries if not\""
   },
   "p-thursday-too": {
    "id": "p-thursday-too",
    "to": "kid",
-   "text": "Feed {kid.short} again on Thursday",
+   "text": "Thursday as well, with {kid.short}",
    "due": {
     "weeks": [
      0,
@@ -155,7 +157,7 @@
    },
    "dueText": "Thursday, after training",
    "kept": {
-    "text": "He's started writing the days on his hand. Tuesday and Thursday.",
+    "text": "THURS won't come off. He's tried washing-up liquid.",
     "npc": [
      {
       "slot": "kid",
@@ -171,7 +173,7 @@
     ]
    },
    "broken": {
-    "text": "\"Thought you said Thursday.\"",
+    "text": "\"no worries about thurs\" he sends. Then a thumbs up. Then nothing.",
     "npc": [
      {
       "slot": "kid",
@@ -188,19 +190,19 @@
     ],
     "snub": "kid"
    },
-   "remind": "\"Thursday still on? I've got the bag. {kid.short}\""
+   "remind": "\"thurs. ive got the bag\" Then: \"its {kid.short} btw\""
   }
  },
  "beats": [
   {
    "id": "dig-1-week",
-   "title": "One week",
+   "title": "What time do they lock up?",
    "stage": "screen",
    "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-dig-1-week",
-    "title": "One week",
+    "title": "What time do they lock up?",
     "category": "teammates",
     "place": "compound:pitch-2",
     "size": "medium",
@@ -213,11 +215,11 @@
       "arrive:training"
      ],
      "requires": [
-      "squad.any(age<=19)"
+      "squad.any(age<=21 && samePosition)"
      ]
     },
     "setup": [
-     "{kid.name} is sitting on the ball bag on pitch two in his coat. He lives in digs with a landlady who makes him take his boots off at the gate."
+     "Everyone's gone in. {kid.name} is still out on pitch two, sat on the ball bag with his coat on."
     ],
     "talk": {
      "start": "k1",
@@ -225,64 +227,120 @@
       "k1": {
        "who": "kid",
        "say": [
-        "\"{coach.short} says I've got a week to show him something or I'm going on loan to some club up north. I can't finish. I just can't. Will you feed me a few?\""
+        "\"D'you know what time they lock up?\""
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "\"Get on the D.\"",
-         "tone": "kind",
+         "id": "why",
+         "label": "\"Why?\"",
+         "tone": "honest",
          "goto": "k2"
         },
         {
-         "id": "why",
-         "label": "\"Why me and not one of the coaches?\"",
-         "tone": "honest",
-         "goto": "k-why"
+         "id": "joke",
+         "label": "\"You live here now, do you?\"",
+         "tone": "confident",
+         "goto": "k2"
         },
         {
          "id": "no",
-         "label": "\"Ask the coaches, mate. I'm done.\"",
+         "label": "\"Ask the groundsman.\"",
          "tone": "cold",
          "end": "refused"
         },
         {
          "id": "quiet",
-         "label": "Say nothing.",
+         "label": "Keep walking. Slower.",
          "silent": true,
-         "goto": "k-why"
-        }
-       ]
-      },
-      "k-why": {
-       "who": "kid",
-       "say": [
-        "\"Because they're the ones deciding. You're the only one who scores for fun.\""
-       ],
-       "replies": [
-        {
-         "id": "ok",
-         "label": "\"Go on, then. Ten.\"",
-         "tone": "kind",
          "goto": "k2"
-        },
-        {
-         "id": "no",
-         "label": "\"I'm knackered. Another day.\"",
-         "tone": "calm",
-         "end": "another-day"
         }
        ]
       },
       "k2": {
        "who": "kid",
        "say": [
-        "\"Roll them through the cones onto my right. If I miss, don't say anything. I'll know.\""
+        "\"No, it's just, she does tea at half five. My landlady. If I'm not back the dog has it.\" He doesn't get up. \"Are you any good at crossing?\""
+       ],
+       "replies": [
+        {
+         "id": "insulted",
+         "label": "\"Am I any good?\"",
+         "tone": "confident",
+         "goto": "k3",
+         "set": [
+          "proud"
+         ]
+        },
+        {
+         "id": "what",
+         "label": "\"What's going on?\"",
+         "tone": "honest",
+         "goto": "k3"
+        },
+        {
+         "id": "dog",
+         "label": "\"Lucky dog. Night.\"",
+         "tone": "calm",
+         "end": "another-day"
+        }
+       ]
+      },
+      "k3": {
+       "who": "kid",
+       "say": [
+        "{if said:proud}\"No, I know you are. I meant. Yeah.\"{/if}{if !said:proud}\"Nothing. It's nothing.\"{/if} A ball rolls off the bag. He gets it, puts it back.",
+        "\"{coach.short} says some club up north want somebody. On loan. He never said who. He said it at me, though.\""
+       ],
+       "replies": [
+        {
+         "id": "ten",
+         "label": "\"Ten. Then I'm off.\"",
+         "tone": "kind",
+         "goto": "k5"
+        },
+        {
+         "id": "tell",
+         "label": "\"Tell him you want to stay.\"",
+         "tone": "honest",
+         "goto": "k4"
+        },
+        {
+         "id": "north",
+         "label": "\"It's all right, up north.\"",
+         "tone": "cold",
+         "end": "refused"
+        }
+       ]
+      },
+      "k4": {
+       "who": "kid",
+       "say": [
+        "\"I can't tell him that.\" The ball rolls off again. \"I was just gonna be really good this week.\""
+       ],
+       "replies": [
+        {
+         "id": "ten",
+         "label": "\"Ten, then. Come on.\"",
+         "tone": "kind",
+         "goto": "k5"
+        },
+        {
+         "id": "plan",
+         "label": "\"Good plan. Night.\"",
+         "tone": "calm",
+         "end": "another-day"
+        }
+       ]
+      },
+      "k5": {
+       "who": "kid",
+       "say": [
+        "He's up. The coat's on the floor. \"On my right, yeah? I haven't got a left.\""
        ],
        "replies": [
         {
          "id": "go",
-         "label": "Roll the first one.",
+         "label": "Roll him the first one.",
          "tone": "calm",
          "goto": "play"
         }
@@ -291,8 +349,8 @@
       "play": {
        "activity": {
         "mode": "feed-drill",
-        "name": "One week",
-        "intro": "Ten passes through the cones. A good ball gives him a better chance.",
+        "name": "Ten before tea",
+        "intro": "Ten passes through the cones, onto his right. He does the shooting.",
         "dials": {
          "balls": 10,
          "shooter": {
@@ -328,20 +386,26 @@
       "f-good": {
        "who": "kid",
        "say": [
-        "\"{activity.score}! I haven't hit {activity.score} all season.\" He's grinning at the goal. \"Same again Tuesday? Please?\""
+        "\"Was that {activity.score}? Did you count {activity.score}?\" He's already fetching them. \"I'll be here Tuesday. I'm not asking. I'm just saying where I'll be.\""
        ],
        "replies": [
         {
          "id": "tues",
-         "label": "\"Tuesday. I'll be here.\"",
-         "tone": "honest",
+         "label": "\"Tuesday, then.\"",
+         "tone": "kind",
          "end": "trained-promised",
          "promise": "p-tuesday"
         },
         {
-         "id": "see",
-         "label": "\"We'll see how my legs are.\"",
+         "id": "legs",
+         "label": "\"Depends on my legs.\"",
          "tone": "calm",
+         "end": "trained"
+        },
+        {
+         "id": "tea",
+         "label": "\"Go and get your tea.\"",
+         "tone": "confident",
          "end": "trained"
         }
        ]
@@ -349,20 +413,26 @@
       "f-poor": {
        "who": "kid",
        "say": [
-        "\"{activity.score}.\" He's not grinning. \"That's me, isn't it.\""
+        "He gets the last one out of the hedge. \"{activity.score}. That's not going to do it, is it? Don't answer that.\""
        ],
        "replies": [
         {
          "id": "tues",
-         "label": "\"That's one go. Tuesday, again.\"",
+         "label": "\"Same again Tuesday.\"",
          "tone": "kind",
          "end": "trained-promised",
          "promise": "p-tuesday"
         },
         {
-         "id": "honest",
-         "label": "\"You're snatching at them. Slow down.\"",
+         "id": "rush",
+         "label": "\"You're rushing it.\"",
          "tone": "honest",
+         "end": "trained"
+        },
+        {
+         "id": "quiet",
+         "label": "Don't answer that.",
+         "silent": true,
          "end": "trained"
         }
        ]
@@ -370,21 +440,21 @@
       "f-stop": {
        "who": "kid",
        "say": [
-        "\"Oh. Right. Thanks anyway.\""
+        "\"No, yeah, that's loads. That's plenty.\" There are still balls lined up on the grass."
        ],
        "replies": [
         {
-         "id": "sorry",
-         "label": "\"My calf's gone. Tuesday instead?\"",
+         "id": "tues",
+         "label": "\"Calf's gone. Tuesday?\"",
          "tone": "honest",
          "end": "stopped-promised",
          "promise": "p-tuesday"
         },
         {
          "id": "go",
-         "label": "Go in.",
+         "label": "\"That'll do me.\"",
          "tone": "cold",
-         "end": "refused"
+         "end": "walked"
         }
        ]
       }
@@ -392,7 +462,7 @@
      "ends": {
       "trained-promised": [
        {
-        "text": "He writes \"TUESDAY\" on his hand, the way the old kit men do.",
+        "text": "He writes TUES on his hand in biro. It's still there on Monday, a bit bluer.",
         "npc": [
          {
           "slot": "kid",
@@ -416,7 +486,7 @@
       ],
       "trained": [
        {
-        "text": "He picks up every ball on his own and doesn't let you help.",
+        "text": "He won't let you help with the bag. It's bigger than him. He gets stuck in the door.",
         "npc": [
          {
           "slot": "kid",
@@ -440,7 +510,7 @@
       ],
       "stopped-promised": [
        {
-        "text": "\"Tuesday,\" he says. He stays out on his own after you go.",
+        "text": "From the car you can see him taking the last few himself.",
         "npc": [
          {
           "slot": "kid",
@@ -456,13 +526,32 @@
         ]
        }
       ],
-      "another-day": [
+      "walked": [
        {
-        "text": "\"Course.\" He's still out there when you drive off.",
+        "text": "From the car you can see him taking the last few himself. He's got his coat back on.",
         "npc": [
          {
           "slot": "kid",
-          "bond": -2
+          "bond": -4,
+          "grudge": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "stopped-feeding-him",
+          "strength": 2
+         }
+        ]
+       }
+      ],
+      "another-day": [
+       {
+        "text": "At the gate you look back. He's passing it to himself off the wall.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": -3
          }
         ],
         "remember": [
@@ -477,7 +566,7 @@
       ],
       "refused": [
        {
-        "text": "He shoots on his own until it's dark. The coach notices that, at least.",
+        "text": "You're home before six. {coach.short} mentions, in passing, that somebody was out there till they put the lights off.",
         "npc": [
          {
           "slot": "kid",
@@ -504,7 +593,8 @@
       "slot": "kid",
       "pick": "squad",
       "where": [
-       "age<=19"
+       "age<=21",
+       "samePosition"
       ],
       "order": "youngest"
      },
@@ -514,142 +604,7 @@
      }
     ]
    },
-   "hint": "The youngest lad has a week to show something"
-  },
-  {
-   "id": "dig-1d-deep",
-   "title": "His landlady",
-   "stage": "3d",
-   "after": {
-    "beat": "dig-3-coach",
-    "weeks": [
-     2,
-     6
-    ]
-   },
-   "event": {
-    "id": "arc-dig-1d-deep",
-    "title": "His landlady",
-    "category": "teammates",
-    "place": "club:gate",
-    "size": "small",
-    "rarity": "common",
-    "template": "talk-scene",
-    "screen": "telltale",
-    "speaker": "kid",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "A woman in a raincoat at the training ground gate with a carrier bag. She's {kid.short}'s landlady. \"He doesn't eat. He sends his money home. Will you tell him to eat? He'll listen to you.\""
-    ],
-    "talk": {
-     "start": "a",
-     "nodes": {
-      "a": {
-       "who": "kid",
-       "say": [
-        "She hands you the bag. Four foil-wrapped sandwiches with his name on in marker."
-       ],
-       "replies": [
-        {
-         "id": "give",
-         "label": "Give him the bag and sit with him while he eats one.",
-         "tone": "kind",
-         "end": "give"
-        },
-        {
-         "id": "tell",
-         "label": "Tell the coach the lad isn't eating.",
-         "tone": "honest",
-         "end": "tell"
-        },
-        {
-         "id": "not",
-         "label": "\"He's a grown man.\"",
-         "tone": "cold",
-         "end": "not"
-        }
-       ]
-      }
-     },
-     "ends": {
-      "give": [
-       {
-        "text": "He eats two, red in the face. The landlady sends a cake on Friday with your name on it too.",
-        "npc": [
-         {
-          "slot": "kid",
-          "bond": 6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "kid",
-          "tag": "made-me-eat",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "deep": "give"
-         }
-        }
-       }
-      ],
-      "tell": [
-       {
-        "text": "The coach puts him on the club's meal plan. The lad knows who told, and he's grateful and embarrassed in equal parts.",
-        "npc": [
-         {
-          "slot": "kid",
-          "bond": 3,
-          "grudge": 2
-         },
-         {
-          "slot": "coach",
-          "respect": 3
-         }
-        ],
-        "arc": {
-         "set": {
-          "deep": "tell"
-         }
-        }
-       }
-      ],
-      "not": [
-       {
-        "text": "She takes the bag back to her car.",
-        "arc": {
-         "set": {
-          "deep": "not"
-         }
-        }
-       }
-      ]
-     }
-    },
-    "choices": [],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "kid",
-      "pick": "squad",
-      "where": [
-       "age<=19"
-      ],
-      "order": "youngest"
-     },
-     {
-      "slot": "coach",
-      "pick": "coach"
-     }
-    ]
-   },
-   "hint": "The lad's landlady wants a word"
+   "hint": "Somebody's still out on pitch two"
   },
   {
    "id": "dig-2-tuesday",
@@ -679,27 +634,57 @@
      ]
     },
     "setup": [
-     "Tuesday. {kid.short} is on pitch two with the bag before anyone else is changed."
+     "Tuesday. The lads are going for a curry. The car's running, the window's down, somebody's leaning on the horn.",
+     "Pitch two's got cones on it. They're very straight."
     ],
     "talk": {
-     "start": "t1",
+     "start": {
+      "if": "promise(p-tuesday)",
+      "then": "t1",
+      "else": "t2"
+     },
      "nodes": {
       "t1": {
        "who": "kid",
        "say": [
-        "{if arc.trained==1}\"Same as last time? I've been practising slowing down. My landlady says I walk too fast as well.\"{/if}",
-        "{if arc.trained==0}\"You came. I didn't think you would.\"{/if}"
+        "\"I've told her half six. She said the dog doesn't mind when it is.\" He looks at the car. \"Are they waiting for you?\""
        ],
        "replies": [
         {
          "id": "go",
-         "label": "\"On the D.\"",
-         "tone": "calm",
+         "label": "\"They can wait.\"",
+         "tone": "kind",
+         "goto": "play"
+        },
+        {
+         "id": "quick",
+         "label": "\"Ten. Quick ones.\"",
+         "tone": "honest",
          "goto": "play"
         },
         {
          "id": "bail",
-         "label": "\"Not today, mate. The gaffer wants me in the gym.\"",
+         "label": "\"Gaffer wants me in the gym.\"",
+         "tone": "lie",
+         "end": "bailed"
+        }
+       ]
+      },
+      "t2": {
+       "who": "kid",
+       "say": [
+        "\"I'm not waiting for you. I do this anyway, Tuesdays.\" He's only put cones out for one of him and one of somebody else."
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "\"Where d'you want me?\"",
+         "tone": "kind",
+         "goto": "play"
+        },
+        {
+         "id": "bail",
+         "label": "\"Good lad. I'm wanted in the gym.\"",
          "tone": "lie",
          "end": "bailed"
         }
@@ -709,7 +694,7 @@
        "activity": {
         "mode": "feed-drill",
         "name": "Tuesday",
-        "intro": "Ten more through the cones.",
+        "intro": "Ten more, onto his right. The horn goes twice.",
         "dials": {
          "balls": 10,
          "shooter": {
@@ -745,18 +730,18 @@
       "f-good": {
        "who": "kid",
        "say": [
-        "\"{activity.score}. Is that good? That's good, isn't it.\""
+        "\"{activity.score}.\" He's got both hands on his head. \"Is that good? Don't say if it's not.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"That's good.\"",
+         "label": "\"It's good.\"",
          "tone": "kind",
          "end": "good"
         },
         {
          "id": "more",
-         "label": "\"It's better. Now do it in a game.\"",
+         "label": "\"Now do it with somebody kicking you.\"",
          "tone": "honest",
          "end": "good"
         }
@@ -765,18 +750,18 @@
       "f-poor": {
        "who": "kid",
        "say": [
-        "\"{activity.score}. Worse than last time.\""
+        "\"{activity.score}.\" He kicks a cone over, says sorry to it, and stands it up again. \"It's worse, isn't it?\""
        ],
        "replies": [
         {
          "id": "fine",
-         "label": "\"The ball's wet. You're fine.\"",
-         "tone": "kind",
+         "label": "\"It's bobbly, that bit.\"",
+         "tone": "lie",
          "end": "okay"
         },
         {
          "id": "work",
-         "label": "\"Then we'll do it Thursday as well.\"",
+         "label": "\"Thursday as well, then.\"",
          "tone": "brave",
          "end": "good-thursday"
         }
@@ -785,12 +770,12 @@
       "f-stop": {
        "who": "kid",
        "say": [
-        "\"That's all right. I'll do the rest.\""
+        "\"No, go. They're waiting. I can see their faces.\""
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "Leave him the bag.",
+         "label": "Go.",
          "tone": "calm",
          "end": "okay"
         }
@@ -800,9 +785,9 @@
      "ends": {
       "good": [
        {
-        "text": "He scores in the under-23s on Saturday, low into the corner, and looks up at the stand to see if you saw.",
+        "text": "The photo from the curry goes round at nine. Seven lads, and an empty chair with a poppadom on it.",
         "effects": {
-         "team": 3
+         "team": -2
         },
         "npc": [
          {
@@ -827,7 +812,10 @@
       ],
       "okay": [
        {
-        "text": "He thanks you twice and goes back to his digs on the bus.",
+        "text": "You get to the curry in time for the bill.",
+        "effects": {
+         "team": -1
+        },
         "npc": [
          {
           "slot": "kid",
@@ -851,7 +839,10 @@
       ],
       "bailed": [
        {
-        "text": "He finds out at lunch that you weren't in the gym.",
+        "text": "The photo from the curry goes up at nine. You're third from the left, holding a poppadom. He's liked it.",
+        "effects": {
+         "team": 2
+        },
         "npc": [
          {
           "slot": "kid",
@@ -874,9 +865,9 @@
       ],
       "good-thursday": [
        {
-        "text": "He scores in the under-23s on Saturday, low into the corner, and looks up at the stand to see if you saw.",
+        "text": "He writes THURS on the other hand. The photo from the curry is seven lads and an empty chair.",
         "effects": {
-         "team": 3
+         "team": -2
         },
         "npc": [
          {
@@ -892,6 +883,7 @@
           "strength": 3
          }
         ],
+        "promise": "p-thursday-too",
         "arc": {
          "set": {
           "trained": 2
@@ -901,8 +893,7 @@
           0,
           1
          ]
-        },
-        "promise": "p-thursday-too"
+        }
        }
       ]
      }
@@ -914,17 +905,127 @@
       "slot": "kid",
       "pick": "squad",
       "where": [
-       "age<=19"
+       "age<=21",
+       "samePosition"
       ],
       "order": "youngest"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
      }
     ]
    },
-   "hint": "He's waiting on pitch two"
+   "hint": "Tuesday, and there's a curry on",
+   "requires": [
+    "arc.trained>=1 || promise(p-tuesday)"
+   ]
+  },
+  {
+   "id": "dig-2b-thursday",
+   "title": "Thursday as well",
+   "stage": "3d",
+   "event": {
+    "id": "arc-dig-2b-thursday",
+    "title": "Thursday as well",
+    "category": "life",
+    "place": "compound:pitch-2",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kid",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Thursday. It's coming in sideways. {kid.short} is on pitch two with a bin bag over his coat, and holes cut for the arms.",
+     "\"You don't have to. It's only rain. But you don't have to.\""
+    ],
+    "choices": [
+     {
+      "id": "feed",
+      "label": "Get your boots back on.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "Forty minutes. He hits the last six clean and nobody says a word about it. Your car seat's still wet on Saturday.",
+        "effects": {
+         "energy": -6
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "came-on-the-thursday-too",
+          "strength": 2
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "car",
+      "label": "Flash your lights at him and go.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "He puts a hand up. In the mirror he's collecting the cones in.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": -6,
+          "respect": -3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "waved-from-the-car",
+          "strength": 2
+         }
+        ],
+        "snub": "kid",
+        "promiseBroken": [
+         "p-thursday-too"
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kid",
+      "pick": "squad",
+      "where": [
+       "age<=21",
+       "samePosition"
+      ],
+      "order": "youngest"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     }
+    ]
+   },
+   "hint": "It's raining on pitch two",
+   "after": {
+    "objective": "scheduled"
+   }
   },
   {
    "id": "dig-3-coach",
-   "title": "What do you reckon?",
+   "title": "On hold",
    "stage": "screen",
    "gameScreen": "contract",
    "after": {
@@ -937,7 +1038,7 @@
    "n": 2,
    "event": {
     "id": "arc-dig-3-coach",
-    "title": "What do you reckon?",
+    "title": "On hold",
     "category": "staff",
     "place": "compound:office",
     "size": "medium",
@@ -951,38 +1052,114 @@
      ]
     },
     "setup": [
-     "{coach.name} has the loan forms on his desk. \"You've been out there with {kid.short}. What do you reckon? Keep him or send him?\""
+     "{coach.name}'s phone is flat on the desk, on speaker, playing hold music. There's a loan form under it with {kid.short}'s name on."
     ],
     "talk": {
-     "start": "c1",
+     "start": {
+      "if": "arc.trained>=1",
+      "then": "c1",
+      "else": "c1b"
+     },
      "nodes": {
       "c1": {
        "who": "coach",
        "say": [
-        "\"I'm asking you because the lads tell you things they don't tell me.\""
+        "\"You've been out there with him. Is he any good, or does he just like you?\""
        ],
        "replies": [
         {
-         "id": "humble",
-         "label": "\"He's not ready. But he's close.\"",
-         "tone": "humble",
+         "id": "keep",
+         "label": "\"Keep him.\"",
+         "tone": "brave",
+         "goto": "c2"
+        },
+        {
+         "id": "send",
+         "label": "\"Send him. He'd play every week.\"",
+         "tone": "honest",
          "end": "loan"
         },
         {
-         "id": "calm",
-         "label": "\"Keep him. He's better than he thinks.\"",
+         "id": "ask",
+         "label": "\"Have you asked him?\"",
          "tone": "calm",
-         "end": "keep"
+         "goto": "c3"
+        }
+       ]
+      },
+      "c1b": {
+       "who": "coach",
+       "say": [
+        "\"He says he asked you for a hand and you were busy.\" The music stops, then starts again. \"What's he like?\""
+       ],
+       "replies": [
+        {
+         "id": "keep",
+         "label": "\"Keep him.\"",
+         "tone": "brave",
+         "goto": "c2"
         },
         {
-         "id": "confident",
-         "label": "\"Keep him and I'll take him under my wing.\"",
+         "id": "send",
+         "label": "\"Send him. He'd play every week.\"",
+         "tone": "honest",
+         "end": "loan"
+        },
+        {
+         "id": "ask",
+         "label": "\"Have you asked him?\"",
+         "tone": "calm",
+         "goto": "c3"
+        }
+       ]
+      },
+      "c2": {
+       "who": "coach",
+       "say": [
+        "\"Right. And whose shirt's he having?\""
+       ],
+       "replies": [
+        {
+         "id": "mine",
+         "label": "\"Mine, if he can get it off me.\"",
          "tone": "confident",
          "end": "keep-wing"
         },
         {
-         "id": "fiery",
-         "label": "\"That's your job, not mine.\"",
+         "id": "room",
+         "label": "\"You'll find room.\"",
+         "tone": "humble",
+         "end": "keep"
+        },
+        {
+         "id": "send",
+         "label": "\"Actually, how far north is it?\"",
+         "tone": "cold",
+         "end": "loan"
+        }
+       ]
+      },
+      "c3": {
+       "who": "coach",
+       "say": [
+        "\"He said 'whatever you think'. I don't know what I think.\" The music stops. Somebody says hello. He puts his hand over the phone. \"Quick.\""
+       ],
+       "replies": [
+        {
+         "id": "keep",
+         "label": "\"Keep him.\"",
+         "tone": "kind",
+         "end": "keep"
+        },
+        {
+         "id": "send",
+         "label": "\"Send him.\"",
+         "tone": "honest",
+         "end": "loan"
+        },
+        {
+         "id": "job",
+         "label": "\"That's your job, that.\"",
          "tone": "fiery",
          "end": "not-my-job"
         }
@@ -992,7 +1169,7 @@
      "ends": {
       "keep": [
        {
-        "text": "The loan forms go back in the drawer. {kid.short} never finds out it was you.",
+        "text": "\"Sorry, love,\" says {coach.short}. \"Wrong number.\"",
         "npc": [
          {
           "slot": "coach",
@@ -1003,13 +1180,12 @@
          "set": {
           "kept": 1
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ],
       "keep-wing": [
        {
-        "text": "\"Then he's yours.\" {coach.short} tears the loan form up in front of you, which you think is a bit much.",
+        "text": "\"Sorry, love,\" says {coach.short}. \"Wrong number.\" On Monday {kid.short} is on the peg next to yours. His boots are touching your boots.",
         "effects": {
          "boss": 2
         },
@@ -1026,38 +1202,37 @@
           "strength": 2
          }
         ],
+        "cutscene": "cs-park-walk",
         "arc": {
          "set": {
           "kept": 1
          }
-        },
-        "cutscene": "cs-park-walk"
+        }
        }
       ],
       "loan": [
        {
-        "text": "He goes north on Monday, on loan till May. He texts you from the coach: \"Thanks for Tuesdays.\"",
+        "text": "Monday, reception. He's got one suitcase and a carrier bag off his landlady. \"It's only till May,\" he tells the woman on the desk. She didn't ask.",
+        "effects": {
+         "boss": 2
+        },
         "npc": [
          {
           "slot": "coach",
           "respect": 2
-         },
-         {
-          "slot": "kid",
-          "bond": 2
          }
         ],
+        "cutscene": "cs-handshake",
         "arc": {
          "set": {
           "kept": 0
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "not-my-job": [
        {
-        "text": "\"Fair.\" He sends him on loan anyway.",
+        "text": "\"Yeah,\" he says. \"I know.\" He takes his hand off the phone. \"Him, yes. Monday's fine.\"",
         "npc": [
          {
           "slot": "coach",
@@ -1077,38 +1252,264 @@
     "callbacks": [],
     "cast": [
      {
+      "slot": "kid",
+      "pick": "squad",
+      "where": [
+       "age<=21",
+       "samePosition"
+      ],
+      "order": "youngest"
+     },
+     {
       "slot": "coach",
       "pick": "coach"
+     }
+    ]
+   },
+   "hint": "{coach.short} has someone on the phone"
+  },
+  {
+   "id": "dig-1d-deep",
+   "title": "The dog",
+   "stage": "3d",
+   "after": {
+    "beat": "dig-3-coach",
+    "weeks": [
+     2,
+     5
+    ]
+   },
+   "event": {
+    "id": "arc-dig-1d-deep",
+    "title": "The dog",
+    "category": "teammates",
+    "place": "club:gate",
+    "size": "small",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "kid",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "A little green car's parked right across the gate. There's a whippet in the passenger seat. It's the widest whippet you've ever seen."
+    ],
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "kid",
+       "say": [
+        "\"Don't wave. If you wave she gets out.\""
+       ],
+       "replies": [
+        {
+         "id": "who",
+         "label": "\"Who is she?\"",
+         "tone": "calm",
+         "goto": "b"
+        },
+        {
+         "id": "dog",
+         "label": "\"What's happened to that dog?\"",
+         "tone": "confident",
+         "goto": "b"
+        },
+        {
+         "id": "wave",
+         "label": "Wave.",
+         "tone": "kind",
+         "goto": "c2"
+        }
+       ]
+      },
+      "b": {
+       "who": "kid",
+       "say": [
+        "\"That's my landlady. That's Trevor.\" He's trying to do it without moving his mouth. \"I've been getting back late. So he's been having mine.\""
+       ],
+       "replies": [
+        {
+         "id": "eat",
+         "label": "\"When did you last eat?\"",
+         "tone": "honest",
+         "goto": "c"
+        },
+        {
+         "id": "her",
+         "label": "Go and say hello.",
+         "tone": "kind",
+         "goto": "c2"
+        },
+        {
+         "id": "car",
+         "label": "\"Can she shift that car?\"",
+         "tone": "cold",
+         "end": "not"
+        }
+       ]
+      },
+      "c": {
+       "who": "kid",
+       "say": [
+        "\"What, like a meal?\""
+       ],
+       "replies": [
+        {
+         "id": "give",
+         "label": "\"Get in the car.\"",
+         "tone": "kind",
+         "end": "give"
+        },
+        {
+         "id": "tell",
+         "label": "\"Right. I'm telling the club.\"",
+         "tone": "honest",
+         "end": "tell"
+        },
+        {
+         "id": "not",
+         "label": "\"You want to eat, mate.\"",
+         "tone": "calm",
+         "end": "not"
+        }
+       ]
+      },
+      "c2": {
+       "who": "kid",
+       "say": [
+        "The window comes down two inches. \"He's not had a tea off me since Sunday,\" she says. \"It all goes home to his mum, his money. You never heard that off me. Look at the state of Trevor.\"",
+        "{kid.short} has found something to read on the fence."
+       ],
+       "replies": [
+        {
+         "id": "give",
+         "label": "\"Get in the car. Not you, Trevor.\"",
+         "tone": "kind",
+         "end": "give"
+        },
+        {
+         "id": "tell",
+         "label": "\"The club'll sort it.\"",
+         "tone": "honest",
+         "end": "tell"
+        },
+        {
+         "id": "not",
+         "label": "\"He's a big lad, love.\"",
+         "tone": "cold",
+         "end": "not"
+        }
+       ]
+      }
      },
+     "ends": {
+      "give": [
+       {
+        "text": "He has pie and chips, your chips, a pudding, and a phone call from his mum. \"Yeah, loads,\" he tells her. \"I'm eating now.\"",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "made-me-eat",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "give"
+         }
+        }
+       }
+      ],
+      "tell": [
+       {
+        "text": "There's a box in the canteen every day now with his name on it in capitals. He eats it facing the wall.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": -2,
+          "grudge": 2,
+          "respect": 3
+         },
+         {
+          "slot": "coach",
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "tell"
+         }
+        }
+       }
+      ],
+      "not": [
+       {
+        "text": "She moves the car. Trevor watches you all the way to the road.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "not"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
       "slot": "kid",
       "pick": "squad",
       "where": [
-       "age<=19"
+       "age<=21",
+       "samePosition"
       ],
       "order": "youngest"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
      }
     ]
    },
-   "hint": "The coach wants your opinion on him"
+   "hint": "There's a car across the gate",
+   "requires": [
+    "arc.kept==1"
+   ]
   },
   {
    "id": "dig-4-debut",
-   "title": "Next season",
+   "title": "Which foot?",
    "stage": "3d",
    "after": {
-    "beat": "dig-1-week",
-    "seasons": [
-     1,
-     1
+    "beat": "dig-3-coach",
+    "weeks": [
+     6,
+     10
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-dig-4-debut",
-    "title": "Next season",
+    "title": "Which foot?",
     "category": "teammates",
-    "place": "stadium:dressing-room",
+    "place": "compound:dressing-room",
     "size": "medium",
     "rarity": "common",
     "template": "talk-scene",
@@ -1116,60 +1517,118 @@
     "speaker": "kid",
     "trigger": {
      "when": [
-      "after-match",
-      "home:evening"
-     ]
+      "arrive:training"
+     ],
+     "requires": []
     },
     "setup": [
-     "{if arc.kept==1}{kid.name} made his debut today. He came on with eight minutes left and scored with his first touch, low into the corner.{/if}",
-     "{if arc.kept==0}A call from {kid.name}, from his loan club. It's late, and there's a television on somewhere behind him.{/if}",
-     "{if arc.deep=='give'}He still eats a sandwich in the car park before every game, because you made him.{/if}",
-     "{if arc.deep=='tell'}He's on the meal plan now. He knows you told.{/if}"
+     "The reserves played last night. Nine people went, and a dog."
     ],
     "talk": {
-     "start": "d1",
+     "start": {
+      "if": "arc.trained>=1",
+      "then": "d1",
+      "else": "d0"
+     },
      "nodes": {
       "d1": {
        "who": "kid",
        "say": [
-        "{if arc.kept==1}He finds you in the dressing room with his shirt still on. \"Did you see where it went?\"{/if}",
-        "{if arc.kept==0}\"I'm thinking of packing it in. I'm not playing, I'm on my own, and my mum's not well.\"{/if}"
+        "He's by your peg with a ball under his arm. \"Were you there? It's fine if you weren't. It was only the reserves.\""
        ],
        "replies": [
         {
-         "id": "warm",
-         "label": "\"Bottom corner. Like a Tuesday.\"",
-         "tone": "kind",
-         "requires": [
-          "arc.kept==1"
-         ],
-         "end": "warm"
+         "id": "lie",
+         "label": "\"Course I was.\"",
+         "tone": "lie",
+         "goto": "d2"
         },
         {
-         "id": "warm2",
-         "label": "\"Don't pack it in. Ring me every night if you need to.\"",
+         "id": "bed",
+         "label": "\"I was in bed by nine.\"",
+         "tone": "honest",
+         "goto": "d3",
+         "set": [
+          "bed"
+         ]
+        },
+        {
+         "id": "what",
+         "label": "\"Why, what happened?\"",
+         "tone": "calm",
+         "goto": "d3"
+        }
+       ]
+      },
+      "d2": {
+       "who": "kid",
+       "say": [
+        "\"Which foot was it?\""
+       ],
+       "replies": [
+        {
+         "id": "right",
+         "label": "\"Right.\"",
+         "tone": "lie",
+         "end": "lie-held"
+        },
+        {
+         "id": "left",
+         "label": "\"Left.\"",
+         "tone": "lie",
+         "end": "caught"
+        },
+        {
+         "id": "dark",
+         "label": "\"It was dark.\"",
+         "tone": "confident",
+         "end": "caught-dark"
+        }
+       ]
+      },
+      "d3": {
+       "who": "kid",
+       "say": [
+        "{if said:bed}\"Yeah, no, course. You need your sleep.\"{/if}{if !said:bed}\"Nothing. Nothing happened.\"{/if} He turns the ball round. There's a date on it in marker pen.",
+        "\"It was just low. In off the post. It doesn't matter.\""
+       ],
+       "replies": [
+        {
+         "id": "show",
+         "label": "\"Show me. Use the bin.\"",
          "tone": "kind",
-         "requires": [
-          "arc.kept==0"
-         ],
          "end": "warm"
         },
         {
          "id": "push",
-         "label": "\"One goal. Now do it again.\"",
+         "label": "\"Do it on a Saturday.\"",
          "tone": "honest",
-         "requires": [
-          "arc.kept==1"
-         ],
          "end": "push"
         },
         {
-         "id": "push2",
-         "label": "\"Everybody hates loans. Get your head down.\"",
-         "tone": "honest",
-         "requires": [
-          "arc.kept==0"
-         ],
+         "id": "quiet",
+         "label": "Say nothing.",
+         "silent": true,
+         "end": "quiet"
+        }
+       ]
+      },
+      "d0": {
+       "who": "kid",
+       "say": [
+        "He's telling somebody about a goal, with two shin pads and a roll of tape. He sees you. \"It's nothing. It was only the reserves.\""
+       ],
+       "replies": [
+        {
+         "id": "show",
+         "label": "\"Go on. Who's the tape?\"",
+         "tone": "kind",
+         "end": "warm"
+        },
+        {
+         "id": "push",
+         "label": "\"Do it on a Saturday.\"",
+         "tone": "cold",
          "end": "push"
         },
         {
@@ -1184,7 +1643,291 @@
      "ends": {
       "warm": [
        {
-        "text": "{if arc.kept==1}He keeps the ball. It's in his digs on top of the wardrobe.{/if}{if arc.kept==0}He rings three nights that week, then once a week, then he stops needing to.{/if}",
+        "text": "He does it four times with the bin as the keeper. You're both late out. {coach.short} makes you both run.",
+        "effects": {
+         "energy": -3
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 10,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "there-for-his-first-season",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "made": "yes"
+         }
+        }
+       }
+      ],
+      "lie-held": [
+       {
+        "text": "By lunch he's told everybody you were stood behind the goal. {coach.short} was stood behind the goal.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 6
+         },
+         {
+          "slot": "coach",
+          "respect": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "made": "yes"
+         }
+        }
+       }
+      ],
+      "caught": [
+       {
+        "text": "\"I haven't got a left,\" he says. He writes something else on the ball.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": -6,
+          "grudge": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "nothing-to-say-when-it-mattered",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "made": "yes"
+         }
+        }
+       }
+      ],
+      "caught-dark": [
+       {
+        "text": "\"They had the lights on,\" he says. He writes something else on the ball.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": -5,
+          "grudge": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "nothing-to-say-when-it-mattered",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "made": "yes"
+         }
+        }
+       }
+      ],
+      "push": [
+       {
+        "text": "He's out on pitch two before anyone's got the kettle on. Every day that week.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 2,
+          "respect": 8
+         }
+        ],
+        "arc": {
+         "set": {
+          "made": "yes"
+         }
+        }
+       }
+      ],
+      "quiet": [
+       {
+        "text": "Somebody shouts \"well in\" from the showers. He goes and tells them about it instead.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": -5
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "nothing-to-say-when-it-mattered",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "made": "yes"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kid",
+      "pick": "squad",
+      "where": [
+       "age<=21",
+       "samePosition"
+      ],
+      "order": "youngest"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     }
+    ]
+   },
+   "hint": "The reserves played last night",
+   "requires": [
+    "arc.kept==1"
+   ]
+  },
+  {
+   "id": "dig-4b-loan",
+   "title": "Shin pads",
+   "stage": "phone",
+   "after": {
+    "beat": "dig-3-coach",
+    "weeks": [
+     6,
+     10
+    ]
+   },
+   "event": {
+    "id": "dig-4b-loan",
+    "title": "Shin pads",
+    "category": "teammates",
+    "place": "home:sofa",
+    "size": "medium",
+    "rarity": "common",
+    "template": "phone-call",
+    "screen": "telltale",
+    "speaker": "kid",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ],
+     "requires": []
+    },
+    "setup": [
+     "Twenty to eleven. Your phone rings. {kid.short}. There's a telly on behind him, somebody else's."
+    ],
+    "talk": {
+     "start": "l1",
+     "nodes": {
+      "l1": {
+       "who": "kid",
+       "say": [
+        "\"You're not in bed, are you? I just wondered if you had the kit man's number.\""
+       ],
+       "replies": [
+        {
+         "id": "what",
+         "label": "\"What for?\"",
+         "tone": "calm",
+         "goto": "l2"
+        },
+        {
+         "id": "bed",
+         "label": "\"I am in bed.\"",
+         "tone": "honest",
+         "goto": "l2b"
+        }
+       ]
+      },
+      "l2": {
+       "who": "kid",
+       "say": [
+        "\"I left a shin pad.\" A door shuts at his end. \"It's all right here. It's dead flat. I get my tea at half five, all of it. There's no dog.\""
+       ],
+       "replies": [
+        {
+         "id": "play",
+         "label": "\"Are you playing?\"",
+         "tone": "honest",
+         "goto": "l3"
+        },
+        {
+         "id": "pad",
+         "label": "\"I'll have a look for your shin pad.\"",
+         "tone": "calm",
+         "end": "pads"
+        }
+       ]
+      },
+      "l2b": {
+       "who": "kid",
+       "say": [
+        "\"Sorry. Sorry. Go back to sleep.\" He doesn't hang up. \"There's no dog here.\""
+       ],
+       "replies": [
+        {
+         "id": "play",
+         "label": "\"Are you playing?\"",
+         "tone": "honest",
+         "goto": "l3"
+        },
+        {
+         "id": "night",
+         "label": "\"Night, then.\"",
+         "tone": "cold",
+         "end": "pads"
+        }
+       ]
+      },
+      "l3": {
+       "who": "kid",
+       "say": [
+        "\"I'm on the bench. Well. I've got a coat.\" Somebody laughs on his telly. \"How long do you have to stop, if you don't like it? I'm only asking what the rule is.\""
+       ],
+       "replies": [
+        {
+         "id": "up",
+         "label": "\"What time's your tea? I'll drive up.\"",
+         "tone": "kind",
+         "end": "warm"
+        },
+        {
+         "id": "stick",
+         "label": "\"Till May. Same as everybody.\"",
+         "tone": "honest",
+         "end": "push"
+        },
+        {
+         "id": "home",
+         "label": "\"Nobody's making you, mate.\"",
+         "tone": "calm",
+         "end": "quit"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "warm": [
+       {
+        "text": "Four hours each way, on your day off. He shows you the bus stop, the chip shop, and the coat.",
+        "effects": {
+         "energy": -8
+        },
         "npc": [
          {
           "slot": "kid",
@@ -1208,11 +1951,11 @@
       ],
       "push": [
        {
-        "text": "{if arc.kept==1}He does, the week after.{/if}{if arc.kept==0}He goes quiet on the line. He plays the next game and scores.{/if}",
+        "text": "\"Yeah. No, yeah.\" A week later there's a photo of a shirt with grass on it. No message.",
         "npc": [
          {
           "slot": "kid",
-          "bond": 4,
+          "bond": 3,
           "respect": 8
          }
         ],
@@ -1223,9 +1966,32 @@
         }
        }
       ],
-      "quiet": [
+      "quit": [
        {
-        "text": "{if arc.kept==1}He waits for you to say something, then goes to find someone who will.{/if}{if arc.kept==0}\"Doesn't matter,\" he says. The line goes.{/if}",
+        "text": "\"Yeah,\" he says. He's got a packet of crisps open. \"Yeah, all right.\" His name's off the peg by the Friday.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 1
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "nothing-to-say-when-it-mattered",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "made": "quit"
+         }
+        }
+       }
+      ],
+      "pads": [
+       {
+        "text": "You look, on the Tuesday. There's no shin pad. His name's off the peg by the Friday.",
         "npc": [
          {
           "slot": "kid",
@@ -1255,7 +2021,8 @@
       "slot": "kid",
       "pick": "squad",
       "where": [
-       "age<=19"
+       "age<=21",
+       "samePosition"
       ],
       "order": "youngest"
      },
@@ -1265,24 +2032,27 @@
      }
     ]
    },
-   "hint": "Next season is make or break for him"
+   "hint": "He's ringing from up north",
+   "requires": [
+    "arc.kept==0"
+   ]
   },
   {
    "id": "dig-5-shirt",
-   "title": "The team sheet",
+   "title": "Don't look yet",
    "stage": "screen",
    "gameScreen": "team-sheet",
    "after": {
-    "beat": "dig-4-debut",
+    "beat": "dig-3-coach",
     "seasons": [
      1,
-     3
+     1
     ]
    },
    "n": 4,
    "event": {
     "id": "arc-dig-5-shirt",
-    "title": "The team sheet",
+    "title": "Don't look yet",
     "category": "manager",
     "place": "compound:corridor",
     "size": "medium",
@@ -1290,22 +2060,14 @@
     "template": "talk-scene",
     "screen": "telltale",
     "speaker": "kid",
-    "variants": [
-     {
-      "if": "!sameClub",
-      "template": "text-thread",
-      "place": "home",
-      "setupSwap": "A text from {kid.short}. \"Starting on Saturday. Up front. Thought you'd want to know.\""
-     }
-    ],
+    "variants": [],
     "trigger": {
      "when": [
       "arrive:training"
      ]
     },
     "setup": [
-     "{if arc.made=='yes'}The team sheet is on the board. {kid.short}'s name is where yours usually is. You're on the bench.{/if}",
-     "{if arc.made=='quit'}A text from a number you don't have. \"It's {kid.short}. I've packed it in. Just wanted to say thanks for trying.\"{/if}"
+     "The team sheet's up. {kid.short} is stood in front of it with his arms out, like somebody minding a parking space."
     ],
     "talk": {
      "start": "s1",
@@ -1313,42 +2075,46 @@
       "s1": {
        "who": "kid",
        "say": [
-        "{if arc.made=='yes'}He's waiting by the board, red in the face. \"I didn't ask for it. I swear I didn't.\"{/if}",
-        "{if arc.made=='quit'}A second text. \"I'm working at my uncle's garage. It's all right, honestly.\"{/if}"
+        "\"It's not up yet.\""
        ],
        "replies": [
         {
-         "id": "gracious",
-         "label": "\"You earned it. Go and score.\"",
+         "id": "shift",
+         "label": "\"Budge.\"",
+         "tone": "calm",
+         "goto": "s2"
+        },
+        {
+         "id": "read",
+         "label": "Read it over his head.",
+         "tone": "confident",
+         "goto": "s2"
+        }
+       ]
+      },
+      "s2": {
+       "who": "kid",
+       "say": [
+        "He's got your place. You're down at the bottom with the subs. \"I think it's a mistake. D'you think it's a mistake? My mum's got a coach ticket. I can tell her not to come.\""
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "\"What time's she get in?\"",
          "tone": "kind",
-         "requires": [
-          "arc.made=='yes'"
-         ],
          "end": "gracious"
         },
         {
-         "id": "gracious2",
-         "label": "\"If you ever want to play again, ring me.\"",
-         "tone": "kind",
-         "requires": [
-          "!arc.made=='yes'"
-         ],
-         "end": "gracious"
-        },
-        {
-         "id": "sour",
-         "label": "Walk past him to the gaffer's office.",
+         "id": "gaffer",
+         "label": "Go and see the gaffer.",
          "tone": "cold",
-         "requires": [
-          "arc.made=='yes'"
-         ],
          "end": "sour"
         },
         {
          "id": "quiet",
          "label": "Say nothing.",
          "silent": true,
-         "end": "sour"
+         "end": "quiet"
         }
        ]
       }
@@ -1356,11 +2122,10 @@
      "ends": {
       "gracious": [
        {
-        "if": "arc.made=='yes'",
-        "text": "{if arc.made=='yes'}He scores twice. Both times he runs to the bench, to you.{/if}{if arc.made=='quit'}He sends a thumbs up. You don't hear from him again for a long time.{/if}",
+        "text": "Saturday, row F. A woman in a brand new scarf is asking everybody which one's him.",
         "effects": {
-         "team": 6,
-         "boss": 3
+         "team": 4,
+         "boss": 2
         },
         "npc": [
          {
@@ -1376,40 +2141,30 @@
           "strength": 3
          }
         ],
+        "pick": {
+         "as": "bench",
+         "matches": 1
+        },
         "arc": {
          "set": {
-          "made": "yes"
+          "shirt": "gave"
          }
-        }
-       },
-       {
-        "text": "He sends a thumbs up. You don't hear from him again for a long time.",
-        "npc": [
-         {
-          "slot": "kid",
-          "bond": 6,
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "end": "the-one-that-got-away"
         }
        }
       ],
       "sour": [
        {
-        "if": "arc.made=='yes'",
-        "text": "{if arc.made=='yes'}The gaffer doesn't change it. {kid.short} plays well, and celebrates with everyone except you.{/if}{if arc.made=='quit'}The phone stays quiet.{/if}",
+        "text": "The gaffer gets his pen out. Saturday, row F, a woman in a brand new scarf is asking everybody which one's him. He's the one in the big coat.",
         "effects": {
-         "team": -5,
-         "boss": -3
+         "team": -4,
+         "boss": -2
         },
         "npc": [
          {
           "slot": "kid",
           "bond": -10,
           "respect": -4,
-          "grudge": 12
+          "grudge": 10
          }
         ],
         "remember": [
@@ -1419,22 +2174,34 @@
           "strength": 3
          }
         ],
+        "pick": {
+         "as": "start",
+         "matches": 1
+        },
         "arc": {
          "set": {
-          "made": "sour"
+          "shirt": "took"
          }
         }
-       },
+       }
+      ],
+      "quiet": [
        {
-        "text": "The phone stays quiet.",
+        "text": "He tells the lads you were fine about it. He tells them twice.",
         "npc": [
          {
           "slot": "kid",
-          "bond": -2
+          "bond": -3
          }
         ],
+        "pick": {
+         "as": "bench",
+         "matches": 1
+        },
         "arc": {
-         "end": "the-one-that-got-away"
+         "set": {
+          "shirt": "quiet"
+         }
         }
        }
       ]
@@ -1447,7 +2214,8 @@
       "slot": "kid",
       "pick": "squad",
       "where": [
-       "age<=19"
+       "age<=21",
+       "samePosition"
       ],
       "order": "youngest"
      },
@@ -1457,23 +2225,273 @@
      }
     ]
    },
-   "hint": "One day he'll be good enough for your place"
+   "hint": "The team sheet goes up on Thursday",
+   "requires": [
+    "arc.made=='yes'",
+    "arc.shirt=='none'",
+    "sameClub",
+    "kid.overall>=1"
+   ]
+  },
+  {
+   "id": "dig-5b-garage",
+   "title": "New number",
+   "stage": "phone",
+   "after": {
+    "beat": "dig-3-coach",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "event": {
+    "id": "dig-5b-garage",
+    "title": "New number",
+    "category": "teammates",
+    "place": "home",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "text-thread",
+    "screen": "card",
+    "speaker": "kid",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ],
+     "requires": []
+    },
+    "setup": [
+     "A text from a number you don't have. \"its {kid.short}. new phone\"",
+     "\"im at my uncles garage. its alright\" Then: \"weve got a dog\""
+    ],
+    "choices": [
+     {
+      "id": "dog",
+      "label": "\"What sort?\"",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "A photo. It's a whippet, on a pile of tyres. A thin one.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "the-one-that-got-away"
+        }
+       }
+      ]
+     },
+     {
+      "id": "back",
+      "label": "\"Are you playing anywhere?\"",
+      "tone": "honest",
+      "outcomes": [
+       {
+        "text": "\"sundays\" he sends. \"when the vans working\"",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "asked-if-i-was-still-playing",
+          "strength": 1
+         }
+        ],
+        "arc": {
+         "end": "the-one-that-got-away"
+        }
+       }
+      ]
+     },
+     {
+      "id": "leave",
+      "label": "Leave it.",
+      "tone": "cold",
+      "silent": true,
+      "outcomes": [
+       {
+        "text": "You find it again months later, looking for something else. It still says \"its {kid.short}. new phone\".",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "end": "the-one-that-got-away"
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kid",
+      "pick": "squad",
+      "where": [
+       "age<=21",
+       "samePosition"
+      ],
+      "order": "youngest"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     }
+    ]
+   },
+   "hint": "A number you don't have",
+   "requires": [
+    "arc.made=='quit'"
+   ]
+  },
+  {
+   "id": "dig-5c-away",
+   "title": "Starting Saturday",
+   "stage": "phone",
+   "after": {
+    "beat": "dig-3-coach",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "event": {
+    "id": "dig-5c-away",
+    "title": "Starting Saturday",
+    "category": "teammates",
+    "place": "home",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "text-thread",
+    "screen": "card",
+    "speaker": "kid",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ],
+     "requires": []
+    },
+    "setup": [
+     "A text from {kid.short}. \"starting saturday\" Then: \"in my position. well. yours\"",
+     "\"mum said tell you\""
+    ],
+    "choices": [
+     {
+      "id": "coach",
+      "label": "\"What time's her coach?\"",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "\"8.10\" he sends. \"shes at the stop now\". It's Thursday.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "shirt": "gave"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "right",
+      "label": "\"Stay on your right.\"",
+      "tone": "honest",
+      "outcomes": [
+       {
+        "text": "\"ha\" he sends. Then: \"yeah\"",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 4,
+          "respect": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "shirt": "gave"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "leave",
+      "label": "Leave it.",
+      "tone": "cold",
+      "silent": true,
+      "outcomes": [
+       {
+        "text": "It says \"seen\" under it. He can see that as well.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": -5
+         }
+        ],
+        "arc": {
+         "set": {
+          "shirt": "quiet"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kid",
+      "pick": "squad",
+      "where": [
+       "age<=21",
+       "samePosition"
+      ],
+      "order": "youngest"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     }
+    ]
+   },
+   "hint": "You'll hear how he's getting on",
+   "requires": [
+    "arc.made=='yes'",
+    "arc.shirt=='none'",
+    "!sameClub || !kid.overall>=1"
+   ]
   },
   {
    "id": "dig-6-legacy",
-   "title": "A photo from pitch two",
+   "title": "What time do they lock up?",
    "stage": "phone",
    "after": {
-    "beat": "dig-5-shirt",
+    "beat": "dig-3-coach",
     "seasons": [
-     2,
-     4
+     3,
+     5
     ]
    },
    "n": 5,
    "event": {
     "id": "arc-dig-6-legacy",
-    "title": "A photo from pitch two",
+    "title": "What time do they lock up?",
     "category": "teammates",
     "place": "home",
     "size": "medium",
@@ -1488,18 +2506,18 @@
      ]
     },
     "setup": [
-     "A photo from {kid.short}. It's dark, it's pitch two, and there's a skinny lad on the D with a bag of balls next to him.",
-     "{if arc.made=='yes'}\"His first week. Says he can't finish. Sound familiar?\"{/if}{if arc.made=='sour'}\"Feeding the young lad. Someone should, eh.\"{/if}"
+     "A photo from {kid.short}. It's getting dark, it's pitch two, and there's a skinny lad sat on the ball bag with his coat on.",
+     "\"asked me what time they lock up\""
     ],
     "choices": [
      {
       "id": "reply",
-      "label": "\"Roll it onto his right. Tell him not to look at the keeper.\"",
+      "label": "\"What did you say?\"",
       "tone": "kind",
       "outcomes": [
        {
-        "if": "arc.made=='yes'",
-        "text": "He sends back a voice note of the kid scoring and the whole of pitch two cheering.",
+        "if": "arc.trained>=1 && !arc.shirt=='took'",
+        "text": "\"ten then im off\" he sends. An hour later: \"still here\".",
         "npc": [
          {
           "slot": "kid",
@@ -1519,7 +2537,7 @@
         }
        },
        {
-        "text": "He reads it. He doesn't reply.",
+        "text": "\"told him yeah id stop\" he sends. Then: \"someone should\"",
         "npc": [
          {
           "slot": "kid",
@@ -1539,8 +2557,8 @@
       "tone": "honest",
       "outcomes": [
        {
-        "if": "arc.made=='yes'",
-        "text": "He picks up laughing. You talk for an hour about Tuesdays.",
+        "if": "arc.trained>=1 && !arc.shirt=='took'",
+        "text": "\"Can't talk, I'm crossing,\" he says. Behind him somebody shouts, \"Is he any good?\"",
         "npc": [
          {
           "slot": "kid",
@@ -1548,15 +2566,43 @@
           "respect": 6
          }
         ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "passed-it-on-to-him",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "passed-on"
         }
        },
        {
-        "text": "It rings out. The photo stays on your phone.",
+        "text": "It rings out. He texts. \"hands full\"",
         "npc": [
          {
-          "slot": "kid"
+          "slot": "kid",
+          "grudge": -2
+         }
+        ],
+        "arc": {
+         "end": "never-looked-back"
+        }
+       }
+      ]
+     },
+     {
+      "id": "leave",
+      "label": "Like the photo. Go to bed.",
+      "tone": "cold",
+      "silent": true,
+      "outcomes": [
+       {
+        "text": "You and four hundred other people.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": -4
          }
         ],
         "arc": {
@@ -1572,109 +2618,21 @@
       "slot": "kid",
       "pick": "squad",
       "where": [
-       "age<=19"
+       "age<=21",
+       "samePosition"
       ],
       "order": "youngest"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
      }
     ]
    },
-   "hint": "Years on, you'll hear from him",
+   "hint": "One day you'll hear from him",
    "look": {
     "chip": "Years later"
    }
-  },
-  {
-   "id": "dig-2b-thursday",
-   "title": "Thursday as well",
-   "stage": "3d",
-   "event": {
-    "id": "arc-dig-2b-thursday",
-    "title": "Thursday as well",
-    "category": "life",
-    "place": "training:corridor",
-    "size": "small",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "kid",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "Thursday. It's sleeting sideways. {kid.short} is on pitch two with the ball bag and his hood up, looking at the dressing-room door."
-    ],
-    "choices": [
-     {
-      "id": "feed",
-      "label": "Get your boots back on and feed him.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "text": "Forty minutes in the sleet. He hits the last six clean and doesn't say a word about it, which is how you know.",
-        "effects": {
-         "energy": -6
-        },
-        "npc": [
-         {
-          "slot": "kid",
-          "bond": 6,
-          "respect": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "kid",
-          "tag": "came-on-the-thursday-too",
-          "strength": 2
-         }
-        ]
-       }
-      ]
-     },
-     {
-      "id": "car",
-      "label": "Wave from the car. He'll understand.",
-      "tone": "cold",
-      "outcomes": [
-       {
-        "text": "He waves back. He's still out there when you get to the gate.",
-        "npc": [
-         {
-          "slot": "kid",
-          "bond": -6,
-          "respect": -3
-         }
-        ],
-        "remember": [
-         {
-          "slot": "kid",
-          "tag": "waved-from-the-car",
-          "strength": 2
-         }
-        ],
-        "promiseBroken": [
-         "p-thursday-too"
-        ],
-        "snub": "kid"
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "kid",
-      "pick": "squad",
-      "where": [
-       "age<=19"
-      ],
-      "order": "youngest"
-     }
-    ]
-   },
-   "hint": "You said Thursday as well"
   }
  ]
 }

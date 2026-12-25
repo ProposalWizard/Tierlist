@@ -1,32 +1,29 @@
 {
  "id": "arc-the-call-up",
- "title": "The call-up",
+ "title": "Mum's told the butcher",
  "owner": "mum",
- "summary": "Your name is on the telly: the senior national squad. Mum wants a shirt from your first cap. The gaffer wants you back in one piece. The debut, the flight home at three in the morning, and a season on, the next squad.",
+ "summary": "You've won your first cap. It's got a tassel on it. Mum rings to say the butcher was asking if they let you keep the shirt. It's not for her, it's for the butcher. The gaffer just wants to know how long your passport's got left on it.",
  "size": "big",
  "about": {
   "who": [
    "mum",
    "manager",
-   "coach",
-   "reporter"
+   "coach"
   ],
   "tone": [
-   "proud",
+   "funny",
    "warm",
    "tense"
   ]
  },
  "start": {
-  "chance": 0.008,
+  "chance": 0.9,
   "careers": 0.45,
   "tier": "uncommon",
-  "stage": "peak",
+  "stage": "any",
   "when": [
-   "age>=24",
-   "age<=31",
-   "divisionLevel<=2 || fame>=45",
-   "age<=30"
+   "just(first-call-up)",
+   "caps>=1"
   ]
  },
  "shape": {
@@ -45,58 +42,66 @@
   {
    "slot": "coach",
    "pick": "coach"
-  },
-  {
-   "slot": "reporter",
-   "pick": "reporter"
   }
  ],
  "vars": {
-  "path": "none",
   "shirt": "none",
   "gaffer": "none",
   "sharp": 0,
-  "legs": "none"
+  "cap": "no"
  },
  "clocks": [],
  "ends": [
   {
    "id": "a-shirt-for-mum",
-   "title": "A shirt for Mum",
-   "text": "You got one cap and brought the shirt home. It's framed in your mum's hall, and she tells the postman about it."
+   "title": "A shirt for the butcher",
+   "text": "Your first shirt's up in the butcher's, over the mince. Mum has chops on a Monday, a Wednesday and a Friday. She's never liked chops."
   },
   {
    "id": "his-shirt",
    "title": "Their captain's shirt",
-   "text": "You swapped your first international shirt with their captain. It's on your wall. Your mum mentions it every Christmas."
+   "text": "Their captain's shirt is on your wall. {if arc.cap=='yes'}Your cap's on a hook at Mum's, with the coats. She wears it for the bins.{/if}{if arc.cap=='no'}There's a carrier bag in Mum's drawer that's folded smaller than the others.{/if}"
+  },
+  {
+   "id": "the-bucket-hat",
+   "title": "The man in the bucket hat",
+   "text": "There's a man in a bucket hat who wears your first shirt to the butcher's. Mum goes on a different day now."
   },
   {
    "id": "back-in",
-   "title": "Back in the squad",
-   "text": "One cap became two. Your mum has started a second frame."
+   "title": "Behind the towels",
+   "text": "Your first shirt's in Mum's airing cupboard, behind the towels. She gets a lot of towels out."
+  },
+  {
+   "id": "your-own-wall",
+   "title": "Lost at the airport",
+   "text": "Your first shirt's on your wall. The butcher's had two letters back from the airport, and he's not letting it go."
   }
  ],
  "promises": {
   "p-mums-shirt": {
    "id": "p-mums-shirt",
    "to": "mum",
-   "text": "Bring Mum the shirt from your first cap",
+   "text": "Take Mum the shirt from your first cap, for the butcher",
    "due": {
     "beat": "cup-3-debut"
    },
    "keptBy": {
     "beat": "cup-3-debut",
     "ends": [
-     "keep"
+     "sign",
+     "try",
+     "knee",
+     "bag"
     ]
    },
-   "dueText": "When you win your first cap",
+   "dueText": "Next time you're round there",
    "kept": {
-    "text": "You said she'd have the shirt from your first cap, and she does.",
+    "text": "She's got a hanger ready for it. It's a wooden one.",
     "npc": [
      {
       "slot": "mum",
-      "bond": 6,
+      "bond": 4,
       "respect": 4
      }
     ],
@@ -109,7 +114,7 @@
     ]
    },
    "broken": {
-    "text": "You said she'd have the shirt from your first cap.",
+    "text": "She tells the butcher it got lost at the airport.",
     "npc": [
      {
       "slot": "mum",
@@ -131,12 +136,12 @@
  "beats": [
   {
    "id": "cup-1-call",
-   "title": "The squad",
+   "title": "What, a hat?",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-cup-1-call",
-    "title": "The squad",
+    "title": "What, a hat?",
     "category": "career",
     "place": "home:sofa",
     "size": "big",
@@ -148,13 +153,10 @@
      "when": [
       "home:evening"
      ],
-     "requires": [
-      "fame>=15",
-      "clubApps>=10"
-     ]
+     "requires": []
     },
     "setup": [
-     "The phone goes at five past one. It's {mum.short}, and she's screaming. The national squad has just been read out on the telly. Your name was eleventh."
+     "You've won your first cap for your country. It's an actual cap, with a tassel on it. Your phone rings. It's Mum. There's a tap running."
     ],
     "talk": {
      "start": "m1",
@@ -162,90 +164,156 @@
       "m1": {
        "who": "mum",
        "say": [
-        "\"You're on the telly! The senior squad! Your nan's crying. Your dad's gone out to the shed so nobody sees him.\""
+        "\"Were you cold? You looked cold. I said to your dad, look, they've not given them any gloves.\""
        ],
        "replies": [
         {
-         "id": "shirt",
-         "label": "\"I'll bring you the shirt from my first game, Mum.\"",
+         "id": "fine",
+         "label": "\"I was fine, Mum.\"",
+         "tone": "calm",
+         "goto": "m2",
+         "set": [
+          "fine"
+         ]
+        },
+        {
+         "id": "saw",
+         "label": "\"You watched it, then?\"",
          "tone": "kind",
-         "end": "shirt",
+         "goto": "m2",
+         "set": [
+          "saw"
+         ]
+        },
+        {
+         "id": "cap",
+         "label": "\"I got a cap, Mum.\"",
+         "tone": "confident",
+         "goto": "m2",
+         "set": [
+          "cap"
+         ]
+        }
+       ]
+      },
+      "m2": {
+       "who": "mum",
+       "say": [
+        "{if said:fine}\"You had your sleeves pulled down.\"{/if}{if said:saw}\"I had it on. I was doing the tea.\"{/if}{if said:cap}\"What, a hat?\"{/if}",
+        "\"Anyway, the butcher was asking. If they let you keep the shirt.\""
+       ],
+       "replies": [
+        {
+         "id": "kept",
+         "label": "\"I've kept it. I'll bring it round.\"",
+         "tone": "kind",
+         "end": "kept",
          "promise": "p-mums-shirt"
         },
         {
-         "id": "calm",
-         "label": "\"It's only the squad. I might not get on.\"",
-         "tone": "calm",
-         "end": "calm"
+         "id": "swapped",
+         "label": "\"I swapped it with their captain.\"",
+         "tone": "honest",
+         "end": "swapped",
+         "told": "swapped"
         },
         {
-         "id": "nan",
-         "label": "\"Put Nan on.\"",
+         "id": "fans",
+         "label": "\"I threw it to the fans.\"",
+         "tone": "honest",
+         "end": "fans",
+         "told": "threw-to-fans"
+        },
+        {
+         "id": "butcher",
+         "label": "\"The butcher was asking?\"",
+         "tone": "confident",
+         "goto": "m3"
+        }
+       ]
+      },
+      "m3": {
+       "who": "mum",
+       "say": [
+        "\"He's got a wall for them.\" The tap goes off. \"It's not for me.\""
+       ],
+       "replies": [
+        {
+         "id": "kept",
+         "label": "\"Tell him I'll bring it round.\"",
          "tone": "kind",
-         "end": "nan"
+         "end": "kept",
+         "promise": "p-mums-shirt"
         },
         {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "end": "calm"
+         "id": "swapped",
+         "label": "\"I swapped it with their captain.\"",
+         "tone": "honest",
+         "end": "swapped",
+         "told": "swapped"
+        },
+        {
+         "id": "fans",
+         "label": "\"I threw it to the fans.\"",
+         "tone": "honest",
+         "end": "fans",
+         "told": "threw-to-fans"
         }
        ]
       }
      },
      "ends": {
-      "shirt": [
+      "kept": [
        {
-        "text": "\"Don't you dare give it to anyone else.\" She's already planning where the frame goes. The answer is the hall.",
+        "text": "\"Right. Well, I'll tell him,\" she says, and hangs up. She's never been the one to hang up.",
         "npc": [
          {
           "slot": "mum",
-          "bond": 6
+          "bond": 3
          }
         ],
         "arc": {
          "set": {
-          "path": "promised"
+          "shirt": "kept"
          }
         }
        }
       ],
-      "calm": [
+      "swapped": [
        {
-        "text": "\"You'll get on.\" She says it like she's arranged it. Your phone has ninety messages by teatime.",
+        "text": "\"Oh, that's nice,\" she says. \"No, that's nice. Whose have you got?\" The tap's back on before you've told her.",
+        "effects": {
+         "fame": 3
+        },
         "npc": [
          {
           "slot": "mum",
-          "bond": 2
+          "bond": -2
          }
         ],
         "arc": {
          "set": {
-          "path": "calm"
+          "shirt": "swapped"
          }
         }
        }
       ],
-      "nan": [
+      "fans": [
        {
-        "text": "Nan doesn't say anything for a while. Then she says, \"Your grandad would have been unbearable,\" and gives the phone back.",
+        "text": "\"What, off your back?\" she says. \"In that weather?\" She doesn't say what she'll tell the butcher.",
+        "effects": {
+         "fans": 3,
+         "fame": 2
+        },
         "npc": [
          {
           "slot": "mum",
-          "bond": 6,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "mum",
-          "tag": "put-nan-on-the-phone",
-          "strength": 2
+          "bond": -2
          }
         ],
         "arc": {
          "set": {
-          "path": "nan"
+          "shirt": "fans"
          }
         }
        }
@@ -266,19 +334,14 @@
      {
       "slot": "coach",
       "pick": "coach"
-     },
-     {
-      "slot": "reporter",
-      "pick": "reporter"
      }
     ]
    },
-   "hint": "Mum's ringing, and she's screaming",
-   "cutscene": "cs-drive-call"
+   "hint": "Mum's ringing"
   },
   {
    "id": "cup-2-gaffer",
-   "title": "The gaffer",
+   "title": "Two coffees",
    "stage": "screen",
    "gameScreen": "game",
    "after": {
@@ -290,7 +353,7 @@
    },
    "event": {
     "id": "arc-cup-2-gaffer",
-    "title": "The gaffer",
+    "title": "Two coffees",
     "category": "career",
     "place": "training:corridor",
     "size": "small",
@@ -303,100 +366,145 @@
       "arrive:training"
      ]
     },
-    "setup": [],
+    "setup": [
+     "The gaffer's in the corridor with two coffees. They're both his."
+    ],
     "talk": {
      "start": "g1",
      "nodes": {
       "g1": {
        "who": "manager",
-       "screen": "dial",
        "say": [
-        "{manager.name} has the international fixtures on his desk. \"Two games in five days, a flight either side, and I've got a cup tie on the Saturday. They'll run you into the ground. I want you back in one piece.\""
+        "\"Right. That passport of yours. How long's it got left on it?\""
        ],
        "replies": [
         {
-         "id": "humble",
-         "label": "\"I'll come back fit, gaffer. You've my word.\"",
+         "id": "eight",
+         "label": "\"Eight years. Why?\"",
+         "tone": "calm",
+         "goto": "g2",
+         "set": [
+          "eight"
+         ]
+        },
+        {
+         "id": "watch",
+         "label": "\"Did you watch it, gaffer?\"",
+         "tone": "honest",
+         "goto": "g2",
+         "set": [
+          "watch"
+         ]
+        },
+        {
+         "id": "mine",
+         "label": "\"Is one of those mine?\"",
+         "tone": "confident",
+         "goto": "g2",
+         "set": [
+          "mine"
+         ]
+        }
+       ]
+      },
+      "g2": {
+       "who": "manager",
+       "say": [
+        "{if said:eight}\"Eight years.\" He has some of one coffee, then some of the other.{/if}{if said:watch}\"I had it on. I was doing the fixtures.\"{/if}{if said:mine}He looks at both cups. \"No.\"{/if}",
+        "\"Only there's a game Saturday. One of ours.\""
+       ],
+       "replies": [
+        {
+         "id": "sat",
+         "label": "\"I'll be fine for Saturday.\"",
          "tone": "humble",
          "end": "humble"
         },
         {
-         "id": "calm",
-         "label": "\"I'll do what they ask and rest on the plane.\"",
-         "tone": "calm",
-         "end": "calm"
-        },
-        {
-         "id": "show",
-         "label": "\"I'll show you I'm sharp before I go.\"",
-         "tone": "confident",
-         "goto": "c1"
-        },
-        {
-         "id": "fiery",
+         "id": "country",
          "label": "\"It's my country, gaffer.\"",
          "tone": "fiery",
          "end": "fiery"
+        },
+        {
+         "id": "sharp",
+         "label": "\"Ask the coach how I look.\"",
+         "tone": "confident",
+         "goto": "c1"
         }
        ]
       },
       "c1": {
        "who": "coach",
        "say": [
-        "{coach.name} has a bag of balls on pitch two. \"Ten balls, me in goal. If you're sharp, you go with his blessing. If you're not, you go anyway, but he'll know.\""
+        "{coach.short} has a bag of balls on pitch two. \"Ten. Me in goal. Not in the face, I've got a wedding Saturday.\""
        ],
        "replies": [
+        {
+         "id": "whose",
+         "label": "\"Whose wedding?\"",
+         "tone": "calm",
+         "goto": "c2"
+        },
         {
          "id": "go",
          "label": "\"Get in goal.\"",
          "tone": "confident",
          "goto": "play"
-        },
+        }
+       ]
+      },
+      "c2": {
+       "who": "coach",
+       "say": [
+        "\"Mine.\" He claps his gloves together. \"Come on, then.\""
+       ],
+       "replies": [
         {
-         "id": "no",
-         "label": "\"I'm sharp. Trust me.\"",
-         "tone": "calm",
-         "end": "calm"
+         "id": "go",
+         "label": "\"Right. Not the face.\"",
+         "tone": "confident",
+         "goto": "play"
         }
        ]
       },
       "play": {
        "activity": {
         "mode": "challenge",
-        "name": "{coach.short}'s ten before you go",
-        "intro": "Ten balls on pitch two. Show the gaffer you're not on the plane already.",
+        "name": "Not in the face",
+        "intro": "Ten balls on pitch two. {coach.short} is in goal, and he's getting married.",
         "dials": {
          "rounds": [
           {
            "kind": "corners",
            "balls": 2,
-           "line": "\"Corners. Low. Like you'd do it in their stadium.\""
+           "line": "\"Corners. Low. Away from me.\""
           },
           {
            "kind": "keeper",
            "balls": 3,
-           "line": "\"Me in goal. I've seen you take a hundred of these.\""
+           "line": "\"Now past me. Past, not through.\""
           },
           {
            "kind": "far",
            "balls": 2,
-           "line": "\"From twenty. Their keeper's six foot five.\""
+           "line": "\"Further out. Further. There.\""
           },
           {
            "kind": "call-it",
            "balls": 2,
-           "line": "\"I'll call it. Hit the one I call.\""
+           "line": "\"I'll call it. Left means left.\""
           },
           {
            "kind": "double",
-           "line": "\"Last one. For the anthem.\""
+           "line": "\"Last one. She'll kill me.\""
           }
          ],
          "keeperSlot": "coach",
          "lines": {
-          "keeper:saved": "\"Not past {name}. Not yet.\"",
-          "hit": "\"That'll do.\"",
-          "streak3": "\"Right. Go and win us a cap.\""
+          "keeper:saved": "\"Ow. No, I'm fine. Is it red?\"",
+          "hit": "\"Yeah, all right.\"",
+          "streak3": "\"Yeah, all right. All right.\""
          }
         },
         "score": "balls that count (0-10)",
@@ -439,13 +547,19 @@
       "c-good": {
        "who": "coach",
        "say": [
-        "\"{activity.score}.\" He picks the balls up himself. \"I'll tell him you're sharp. You are.\""
+        "\"{activity.score}. Yeah, you'll do.\" He's feeling his nose. \"Is it straight?\""
        ],
        "replies": [
         {
-         "id": "ok",
-         "label": "\"Cheers, coach.\"",
-         "tone": "kind",
+         "id": "yes",
+         "label": "\"Straight as anything.\"",
+         "tone": "lie",
+         "end": "sharp"
+        },
+        {
+         "id": "never",
+         "label": "\"It was never straight.\"",
+         "tone": "confident",
          "end": "sharp"
         }
        ]
@@ -453,13 +567,19 @@
       "c-poor": {
        "who": "coach",
        "say": [
-        "\"{activity.score}. You're already on the plane, son. Go on. Bring us back a story.\""
+        "\"{activity.score}. I won't be telling him that.\" He's feeling his nose. \"Is it straight?\""
        ],
        "replies": [
         {
-         "id": "ok",
-         "label": "\"I'll be sharp there.\"",
-         "tone": "humble",
+         "id": "fine",
+         "label": "\"It's fine.\"",
+         "tone": "kind",
+         "end": "blunt"
+        },
+        {
+         "id": "photo",
+         "label": "\"Stand side on for the photos.\"",
+         "tone": "confident",
          "end": "blunt"
         }
        ]
@@ -467,13 +587,19 @@
       "c-stop": {
        "who": "coach",
        "say": [
-        "You feel your hamstring and stop. He goes quiet. \"Don't tell the gaffer I let you do that.\""
+        "You've got hold of the back of your leg. \"What? Don't do that. Let go of it. He can see us from up there.\""
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"Tell him what?\"",
-         "tone": "calm",
+         "label": "\"It's cramp.\"",
+         "tone": "lie",
+         "end": "blunt"
+        },
+        {
+         "id": "tell",
+         "label": "\"Don't tell him.\"",
+         "tone": "honest",
          "end": "blunt"
         }
        ]
@@ -482,40 +608,26 @@
      "ends": {
       "humble": [
        {
-        "text": "\"Your word.\" He writes the date you're back on the whiteboard behind him and draws a box round it.",
+        "text": "He puts both coffees down on the floor, gets the fixture list out, and writes FINE next to Saturday.",
         "effects": {
-         "boss": 2
+         "boss": 3
         },
         "npc": [
          {
           "slot": "manager",
-          "bond": 2,
-          "respect": 4
+          "bond": 2
          }
         ],
         "arc": {
          "set": {
-          "gaffer": "ok"
-         }
-        }
-       }
-      ],
-      "calm": [
-       {
-        "text": "\"Rest on the plane. Nobody rests on the plane.\" He lets you go.",
-        "effects": {
-         "boss": 1
-        },
-        "arc": {
-         "set": {
-          "gaffer": "ok"
+          "gaffer": "word"
          }
         }
        }
       ],
       "fiery": [
        {
-        "text": "\"And it's my cup tie.\" You both mean it. Neither of you says sorry.",
+        "text": "\"Is it?\" he says. \"I thought you were from round here.\"",
         "effects": {
          "boss": -3
         },
@@ -523,6 +635,7 @@
          {
           "slot": "manager",
           "bond": -2,
+          "respect": 2,
           "grudge": 4
          }
         ],
@@ -542,7 +655,7 @@
       ],
       "sharp": [
        {
-        "text": "{coach.short} goes into the gaffer's office. You hear the gaffer laugh, once. You go with his blessing.",
+        "text": "You can hear them through the gaffer's door. There's one laugh. {coach.short} comes out with his thumb up and a tissue up his nose.",
         "effects": {
          "boss": 3
         },
@@ -554,7 +667,6 @@
          },
          {
           "slot": "manager",
-          "bond": 2,
           "respect": 4
          }
         ],
@@ -575,10 +687,16 @@
       ],
       "blunt": [
        {
-        "text": "You go. The gaffer shakes your hand at the door, which he doesn't do, and says, \"Come back.\"",
+        "text": "{coach.short} goes in and shuts the gaffer's door behind him. He's in there a while. You can't hear anybody laughing.",
         "effects": {
-         "boss": 1
+         "boss": -1
         },
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 2
+         }
+        ],
         "arc": {
          "set": {
           "gaffer": "ok"
@@ -602,207 +720,28 @@
      {
       "slot": "coach",
       "pick": "coach"
-     },
-     {
-      "slot": "reporter",
-      "pick": "reporter"
      }
     ]
    },
-   "hint": "The gaffer wants a word before you go"
-  },
-  {
-   "id": "cup-3-debut",
-   "title": "The first cap",
-   "stage": "screen",
-   "gameScreen": "match",
-   "after": {
-    "beat": "cup-1-call",
-    "weeks": [
-     2,
-     3
-    ]
-   },
-   "n": 2,
-   "event": {
-    "id": "arc-cup-3-debut",
-    "title": "The first cap",
-    "category": "career",
-    "place": "training:corridor",
-    "size": "big",
-    "rarity": "callback",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "mum",
-    "trigger": {
-     "when": [
-      "home:evening",
-      "after-match"
-     ]
-    },
-    "setup": [
-     "Seventy-eighth minute, two-nil up, and the national manager turns round and points at you. You come on for your first cap. Your mum is somewhere in a stand that holds sixty thousand people.",
-     "At the whistle their captain jogs over with his shirt already off, holding it out to you."
-    ],
-    "choices": [
-     {
-      "id": "keep",
-      "label": "\"Sorry, mate. This one's for my mum.\"",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "text": "He laughs and pats your head. \"Mine was for my mum too.\" You keep it on under your tracksuit all the way to the hotel.",
-        "effects": {
-         "fans": 4,
-         "fame": 4
-        },
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": 6,
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "shirt": "kept"
-         }
-        },
-        "cutscene": "cs-handshake"
-       }
-      ],
-      "told": "for-my-mum"
-     },
-     {
-      "id": "swap",
-      "label": "Swap with him.",
-      "tone": "confident",
-      "outcomes": [
-       {
-        "if": "arc.path=='promised'",
-        "text": "You swap. You don't think about it until you see your mum outside the players' entrance, holding an empty frame she's brought from home.",
-        "effects": {
-         "fans": 2,
-         "fame": 4
-        },
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": -4,
-          "grudge": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "shirt": "swapped"
-         }
-        },
-        "promiseBroken": [
-         "p-mums-shirt"
-        ],
-        "cutscene": "cs-kit-room"
-       },
-       {
-        "text": "You swap. His shirt smells of a dressing room you'll never see again. It's going on your wall.",
-        "effects": {
-         "fans": 2,
-         "fame": 4
-        },
-        "arc": {
-         "set": {
-          "shirt": "swapped"
-         }
-        },
-        "cutscene": "cs-kit-room"
-       }
-      ],
-      "told": "swapped"
-     },
-     {
-      "id": "fans",
-      "label": "Throw it to your country's away end.",
-      "tone": "reckless",
-      "outcomes": [
-       {
-        "if": "arc.path=='promised'",
-        "text": "A man in a bucket hat catches it and cries. Your mum, in the next block, watches it go over her head.",
-        "effects": {
-         "fans": 6,
-         "fame": 4
-        },
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": -6,
-          "grudge": 4
-         }
-        ],
-        "arc": {
-         "set": {
-          "shirt": "fans"
-         }
-        },
-        "promiseBroken": [
-         "p-mums-shirt"
-        ],
-        "cutscene": "cs-anthem"
-       },
-       {
-        "text": "A man in a bucket hat catches it and cries. It's on the news at ten.",
-        "effects": {
-         "fans": 6,
-         "fame": 4
-        },
-        "arc": {
-         "set": {
-          "shirt": "fans"
-         }
-        },
-        "cutscene": "cs-anthem"
-       }
-      ],
-      "told": "threw-to-fans"
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "mum",
-      "pick": "mum"
-     },
-     {
-      "slot": "manager",
-      "pick": "manager"
-     },
-     {
-      "slot": "coach",
-      "pick": "coach"
-     },
-     {
-      "slot": "reporter",
-      "pick": "reporter"
-     }
-    ]
-   },
-   "hint": "The national team plays"
+   "hint": "The gaffer's asking about your passport"
   },
   {
    "id": "cup-4-flight",
-   "title": "Three in the morning",
+   "title": "The gap",
    "stage": "screen",
    "gameScreen": "team-sheet",
    "after": {
-    "beat": "cup-3-debut",
+    "beat": "cup-2-gaffer",
     "weeks": [
      0,
-     1
+     0
     ]
    },
    "event": {
     "id": "arc-cup-4-flight",
-    "title": "Three in the morning",
+    "title": "The gap",
     "category": "career",
-    "place": "training:corridor",
+    "place": "compound:corridor",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -814,21 +753,21 @@
      ]
     },
     "setup": [
-     "You landed at ten past three this morning. You've had four hours' sleep. {manager.name} is waiting in the car park with his arms folded.",
-     "{if arc.gaffer=='annoyed'}\"Your country,\" he says. \"How was it?\"{/if}{if !arc.gaffer=='annoyed'}\"Well done, son. Now. Can you start on Saturday?\"{/if}"
+     "Saturday's team is up on the wall, and there's a gap in it. The gaffer's standing next to the gap with a pen.",
+     "{if arc.gaffer=='annoyed'}\"How's your country?\"{/if}{if !arc.gaffer=='annoyed'}\"You sleeping all right?\"{/if}{if arc.gaffer=='word'} The fixture list's under his arm. You can see where it says FINE.{/if}"
     ],
     "choices": [
      {
       "id": "start",
-      "label": "\"I can start.\"",
+      "label": "\"Put me in.\"",
       "tone": "brave",
       "outcomes": [
        {
         "if": "arc.sharp==1",
-        "text": "You start. You're flat for an hour and then you score, and the gaffer looks at the coach like they planned it.",
+        "text": "\"He said you'd say that.\" He writes you in. {coach.short} walks past with a plaster on his nose, and doesn't look at either of you.",
         "effects": {
          "boss": 3,
-         "energy": -8
+         "energy": -4
         },
         "npc": [
          {
@@ -837,47 +776,70 @@
           "respect": 4
          }
         ],
-        "arc": {
-         "set": {
-          "legs": "started"
-         }
+        "pick": {
+         "as": "start",
+         "matches": 1
         }
        },
        {
-        "text": "You start, and you're dead on your feet by half time. He takes you off at the break and doesn't say anything.",
+        "text": "He writes you in. By ten o'clock you're asleep on the physio's table with your boots on.",
         "effects": {
-         "boss": -1,
-         "energy": -10
+         "boss": 3,
+         "energy": -12
         },
-        "arc": {
-         "set": {
-          "legs": "dead"
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 2
          }
+        ],
+        "pick": {
+         "as": "start",
+         "matches": 1
         }
        }
       ]
      },
      {
       "id": "rest",
-      "label": "\"I'm shattered, gaffer. Bench me.\"",
+      "label": "\"I've got nothing left.\"",
       "tone": "honest",
       "outcomes": [
        {
-        "if": "arc.gaffer=='annoyed'",
-        "text": "\"I thought you might be.\" You're on the bench. He doesn't put you on.",
+        "if": "arc.gaffer=='word'",
+        "text": "He turns the fixture list round so you can read it. FINE, it says. He writes somebody else in the gap.",
         "effects": {
-         "boss": -2
+         "boss": -3,
+         "energy": 8
         },
-        "arc": {
-         "set": {
-          "legs": "rested"
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": -4
          }
+        ],
+        "pick": {
+         "as": "bench",
+         "matches": 1
         }
        },
        {
-        "text": "\"Thanks for telling me.\" You come on for the last twenty, fresh, and set one up.",
+        "if": "arc.gaffer=='annoyed'",
+        "text": "\"No,\" he says. \"I didn't think you would.\" You're already down with the subs. It's in pen.",
         "effects": {
-         "boss": 2
+         "boss": -2,
+         "energy": 8
+        },
+        "pick": {
+         "as": "bench",
+         "matches": 1
+        }
+       },
+       {
+        "text": "\"Go home,\" he says. \"Go to bed. Don't tell anyone I said that.\" You're down with the subs.",
+        "effects": {
+         "boss": 1,
+         "energy": 8
         },
         "npc": [
          {
@@ -886,10 +848,33 @@
           "respect": 4
          }
         ],
-        "arc": {
-         "set": {
-          "legs": "rested"
+        "pick": {
+         "as": "bench",
+         "matches": 1
+        }
+       }
+      ]
+     },
+     {
+      "id": "who",
+      "label": "\"Who else have you got?\"",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "He has a good think. \"Nobody,\" he says, and he looks sorry about it. He writes you in.",
+        "effects": {
+         "energy": -10,
+         "boss": 1
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 3
          }
+        ],
+        "pick": {
+         "as": "start",
+         "matches": 1
         }
        }
       ]
@@ -908,121 +893,695 @@
      {
       "slot": "coach",
       "pick": "coach"
-     },
-     {
-      "slot": "reporter",
-      "pick": "reporter"
      }
     ]
    },
-   "hint": "The flight home, and a game on Saturday"
+   "hint": "There's a game on Saturday"
+  },
+  {
+   "id": "cup-3-debut",
+   "title": "The bag",
+   "stage": "3d",
+   "after": {
+    "beat": "cup-1-call",
+    "weeks": [
+     2,
+     4
+    ]
+   },
+   "n": 2,
+   "event": {
+    "id": "arc-cup-3-debut",
+    "title": "The bag",
+    "category": "career",
+    "place": "home:mums-kitchen",
+    "size": "big",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "mum",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ],
+     "requires": []
+    },
+    "setup": [
+     "{if arc.shirt=='kept'}You've brought the shirt round.{/if}{if !arc.shirt=='kept'}You've gone round for your tea.{/if} Mum's got a carrier bag out on the side, held open with two tins."
+    ],
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "mum",
+      "pick": "mum"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.shirt=='kept'",
+      "then": "k1",
+      "else": "n1"
+     },
+     "nodes": {
+      "k1": {
+       "who": "mum",
+       "say": [
+        "\"Is that it? It looked bigger on the telly.\" She's dried her hands twice. \"Go on, then, pop it in. He shuts at six.\""
+       ],
+       "replies": [
+        {
+         "id": "sign",
+         "label": "\"I'll sign it for him.\"",
+         "tone": "kind",
+         "goto": "k3"
+        },
+        {
+         "id": "try",
+         "label": "\"Try it on, Mum.\"",
+         "tone": "confident",
+         "end": "try",
+         "told": "for-my-mum"
+        },
+        {
+         "id": "asked",
+         "label": "\"He never asked, did he?\"",
+         "tone": "honest",
+         "goto": "k2"
+        },
+        {
+         "id": "mine",
+         "label": "\"I might hang on to it, actually.\"",
+         "tone": "cold",
+         "end": "mine"
+        }
+       ]
+      },
+      "k2": {
+       "who": "mum",
+       "say": [
+        "\"Oh, he asks all the time. He asks about your knee.\""
+       ],
+       "replies": [
+        {
+         "id": "knee",
+         "label": "\"Which knee?\"",
+         "tone": "confident",
+         "end": "knee",
+         "told": "for-my-mum"
+        },
+        {
+         "id": "bag",
+         "label": "\"Pop it in the bag, Mum.\"",
+         "tone": "kind",
+         "end": "bag",
+         "told": "for-my-mum"
+        }
+       ]
+      },
+      "k3": {
+       "who": "mum",
+       "say": [
+        "\"Oh.\" She's looking in the drawer for a pen. There's one right in front of her. \"Malcolm. One L. No, two.\""
+       ],
+       "replies": [
+        {
+         "id": "write",
+         "label": "Sign it to Malcolm.",
+         "tone": "calm",
+         "end": "sign"
+        },
+        {
+         "id": "leave",
+         "label": "\"He won't want it written on.\"",
+         "tone": "kind",
+         "end": "bag",
+         "told": "for-my-mum"
+        }
+       ]
+      },
+      "n1": {
+       "who": "mum",
+       "say": [
+        "\"Oh, I was just sorting the bags.\" The tins go back in the cupboard and the bag goes in the drawer. \"What d'you want, egg or ham?\""
+       ],
+       "replies": [
+        {
+         "id": "cap",
+         "label": "\"D'you want the cap, Mum?\"",
+         "tone": "kind",
+         "end": "cap"
+        },
+        {
+         "id": "theirs",
+         "label": "\"Have this one. It's their captain's.\"",
+         "tone": "kind",
+         "end": "theirs",
+         "requires": [
+          "arc.shirt=='swapped'"
+         ]
+        },
+        {
+         "id": "ham",
+         "label": "\"Ham, please.\"",
+         "tone": "calm",
+         "end": "ham"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "sign": [
+       {
+        "text": "You write TO MALCOLM, ALL THE BEST, right across the number. \"That's lovely,\" she says. \"He'll love that.\" She's still got hold of one sleeve.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 1
+         }
+        ],
+        "arc": {
+         "set": {
+          "shirt": "butcher"
+         }
+        }
+       }
+      ],
+      "try": [
+       {
+        "text": "\"Don't be silly,\" she says. She's got one arm in.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "shirt": "mum"
+         }
+        }
+       }
+      ],
+      "knee": [
+       {
+        "text": "\"Both,\" she says. She's got the shirt by the shoulders, up against the light. Six o'clock comes and goes.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "shirt": "mum"
+         }
+        }
+       }
+      ],
+      "bag": [
+       {
+        "text": "She puts it in the bag. She gets it out, folds it again, and puts it back in. It's ten past six, and she's not got her coat on.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "shirt": "mum"
+         }
+        }
+       }
+      ],
+      "mine": [
+       {
+        "text": "\"No, course,\" she says. \"It's yours.\" She puts the tins away. She folds the bag up small and puts it in the drawer with the other bags.",
+        "effects": {
+         "fame": 1
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": -5,
+          "grudge": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "shirt": "mine"
+         }
+        },
+        "give": "item-framed-shirt",
+        "promiseBroken": [
+         "p-mums-shirt"
+        ]
+       }
+      ],
+      "cap": [
+       {
+        "text": "\"What would I do with a hat?\" she says. She does all the washing-up in it. The tassel goes in the water.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "cap": "yes"
+         }
+        }
+       }
+      ],
+      "theirs": [
+       {
+        "text": "She holds it up against you. \"Will he not want it back?\" she says. She washes it, irons it, and on the Monday she posts it back to him with a note.",
+        "effects": {
+         "fame": -1
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "shirt": "posted"
+         }
+        }
+       }
+      ],
+      "ham": [
+       {
+        "text": "She does you egg.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "cap": "no"
+         }
+        }
+       }
+      ]
+     }
+    }
+   },
+   "hint": "You're due round at Mum's"
   },
   {
    "id": "cup-5-next",
-   "title": "The next squad",
+   "title": "I'm only in for chops",
    "stage": "phone",
    "after": {
     "beat": "cup-3-debut",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     5,
+     12
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-cup-5-next",
-    "title": "The next squad",
+    "title": "I'm only in for chops",
     "category": "career",
     "place": "home:sofa",
     "size": "medium",
     "rarity": "callback",
     "template": "phone-call",
     "screen": "card",
-    "speaker": "reporter",
+    "speaker": "mum",
     "trigger": {
      "when": [
       "home:evening"
      ]
     },
     "setup": [
-     "A season on. {reporter.name} rings at five to one. \"The new squad's out at one. I've seen it. Do you want to hear it from me, or from the telly?\"",
-     "{if arc.shirt=='kept'}In your mum's hall the shirt from your first cap is in a frame, with the date on a little card.{/if}{if arc.shirt=='swapped'}Their captain's shirt is on your wall. Your mum has never once looked at it.{/if}"
+     "Your phone rings. It's Mum. There's a saw going behind her. \"I'm in the butcher's,\" she says."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "her",
-      "label": "\"Read it out.\"",
-      "tone": "brave",
-      "outcomes": [
-       {
-        "chance": 0.45,
-        "text": "\"…and you. Eleventh again.\" Your mum rings the second she's off the phone with someone else. You can hear her saying \"two\" to your nan.",
-        "effects": {
-         "fame": 4,
-         "fans": 3
-        },
-        "npc": [
-         {
-          "slot": "reporter",
-          "bond": 2,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "mum",
-          "tag": "saw-my-second-cap",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "back-in"
-        }
-       },
-       {
-        "if": "arc.shirt=='kept'",
-        "text": "You're not in it. {reporter.short} goes quiet. You ring your mum and she says, \"Well, you've got one,\" and goes and stands in the hall.",
-        "effects": {
-         "fame": -1
-        },
-        "arc": {
-         "end": "a-shirt-for-mum"
-        },
-        "give": "item-framed-shirt"
-       },
-       {
-        "text": "You're not in it. You look at their captain's shirt on the wall for a while.",
-        "effects": {
-         "fame": -1
-        },
-        "arc": {
-         "end": "his-shirt"
-        },
-        "give": "item-framed-shirt"
-       }
-      ]
+      "slot": "mum",
+      "pick": "mum"
      },
      {
-      "id": "wait",
-      "label": "\"I'll wait for the telly.\"",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "chance": 0.45,
-        "text": "Eleventh again. You watch it with your mum on the phone, both of you saying nothing, both of you grinning.",
-        "effects": {
-         "fame": 4,
-         "fans": 3
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.shirt=='mum'",
+      "then": "k1",
+      "else": "b1"
+     },
+     "nodes": {
+      "k1": {
+       "who": "mum",
+       "say": [
+        "\"He loves that shirt. He's got it up. Haven't you?\" The saw stops. \"What shirt?\" says a man."
+       ],
+       "replies": [
+        {
+         "id": "put",
+         "label": "\"Put him on, Mum.\"",
+         "tone": "confident",
+         "goto": "k2"
         },
+        {
+         "id": "hello",
+         "label": "\"Tell him hello from me.\"",
+         "tone": "kind",
+         "end": "let"
+        }
+       ]
+      },
+      "k2": {
+       "who": "mum",
+       "say": [
+        "\"Oh, you're going. It's a bad line. It's all crackly.\" She's doing the crackling herself."
+       ],
+       "replies": [
+        {
+         "id": "where",
+         "label": "\"Where is it, Mum?\"",
+         "tone": "honest",
+         "end": "cupboard"
+        },
+        {
+         "id": "gone",
+         "label": "\"Yeah. You're breaking up.\"",
+         "tone": "kind",
+         "end": "let"
+        }
+       ]
+      },
+      "b1": {
+       "who": "mum",
+       "say": [
+        "\"I'm only in for chops. He's put you up over the mince. I said, it wants moving, Malcolm, it's getting splashed.\""
+       ],
+       "replies": [
+        {
+         "id": "steak",
+         "label": "\"Get me a steak.\"",
+         "tone": "confident",
+         "end": "steak"
+        },
+        {
+         "id": "back",
+         "label": "\"Ask him what he wants for it.\"",
+         "tone": "kind",
+         "end": "back",
+         "cost": {
+          "moneyWeeks": 2
+         }
+        },
+        {
+         "id": "many",
+         "label": "\"How many chops is that, Mum?\"",
+         "tone": "honest",
+         "goto": "b2"
+        }
+       ]
+      },
+      "b2": {
+       "who": "mum",
+       "say": [
+        "\"I like chops.\" The saw's going. She has to shout it. \"Anyway, I've got some in for you. I've got eighteen.\""
+       ],
+       "replies": [
+        {
+         "id": "back",
+         "label": "\"Ask him what he wants for it.\"",
+         "tone": "kind",
+         "end": "back",
+         "cost": {
+          "moneyWeeks": 2
+         }
+        },
+        {
+         "id": "freezer",
+         "label": "\"Mine's full, Mum.\"",
+         "tone": "calm",
+         "end": "steak"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "cupboard": [
+       {
+        "text": "\"It's been ironed,\" she says. \"It's behind the towels. I only look at it when I'm getting towels.\"",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
         "arc": {
          "end": "back-in"
         }
-       },
+       }
+      ],
+      "let": [
        {
-        "if": "arc.shirt=='kept'",
-        "text": "Not in it. Your mum texts a photo of the frame in the hall. No words.",
+        "text": "She stops crackling. \"He says hello back,\" she says. The saw stops. \"Who?\" says a man. \"Who does?\"",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "end": "back-in"
+        }
+       }
+      ],
+      "back": [
+       {
+        "text": "She rings back in ten minutes. He wants a season ticket and a proper picture for the nail. \"It's come up lovely with a bit of bleach,\" she says. \"You can hardly read Malcolm.\"",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "shirt": "mum"
+         },
+         "end": "back-in"
+        }
+       }
+      ],
+      "steak": [
+       {
+        "text": "\"Right,\" she says. \"Well, I'll be in again Thursday.\" She doesn't hang up. You can hear her asking him to straighten it.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "end": "a-shirt-for-mum"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "hint": "Mum's in the butcher's",
+   "requires": [
+    "arc.shirt=='mum' || arc.shirt=='butcher'"
+   ]
+  },
+  {
+   "id": "cup-5b-hat",
+   "title": "He's buying liver",
+   "stage": "phone",
+   "after": {
+    "beat": "cup-3-debut",
+    "weeks": [
+     5,
+     12
+    ]
+   },
+   "event": {
+    "id": "cup-5b-hat",
+    "title": "He's buying liver",
+    "category": "career",
+    "place": "home:sofa",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "phone-call",
+    "screen": "card",
+    "speaker": "mum",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "Your phone rings. It's Mum. There's a saw going behind her. \"I'm in the butcher's,\" she says.{if arc.cap=='yes'} \"I've come out in the hat.\"{/if}"
+    ],
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "mum",
+      "pick": "mum"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.shirt=='swapped'",
+      "then": "s1",
+      "else": "f1"
+     },
+     "nodes": {
+      "s1": {
+       "who": "mum",
+       "say": [
+        "\"He says has that captain been in touch. About his shirt.\" The saw stops. \"What captain?\" says a man. Mum's walked off a bit. \"I've still got the bag. If you ever get another one.\""
+       ],
+       "replies": [
+        {
+         "id": "next",
+         "label": "\"Next one's yours.\"",
+         "tone": "kind",
+         "end": "bag"
+        },
+        {
+         "id": "wall",
+         "label": "\"It's on my wall, Mum.\"",
+         "tone": "honest",
+         "end": "wall"
+        },
+        {
+         "id": "captain",
+         "label": "\"He's not having it back.\"",
+         "tone": "confident",
+         "end": "wall"
+        }
+       ]
+      },
+      "f1": {
+       "who": "mum",
+       "say": [
+        "\"There's a man in here with your shirt on. In a bucket hat. He's buying liver.\" She doesn't lower her voice. \"I said, that's ours, that. He said get your own.\""
+       ],
+       "replies": [
+        {
+         "id": "buy",
+         "label": "\"Ask him what he wants for it.\"",
+         "tone": "kind",
+         "end": "buy",
+         "cost": {
+          "moneyWeeks": 2
+         }
+        },
+        {
+         "id": "let",
+         "label": "\"Leave him, Mum. He caught it.\"",
+         "tone": "calm",
+         "end": "leave"
+        },
+        {
+         "id": "liver",
+         "label": "\"Who buys liver?\"",
+         "tone": "confident",
+         "end": "leave"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "bag": [
+       {
+        "text": "\"It's not for me,\" she says. She's folding it. You can hear it.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 6,
+          "grudge": -4
+         }
+        ],
+        "give": "item-framed-shirt",
+        "arc": {
+         "end": "his-shirt"
+        }
+       }
+      ],
+      "wall": [
+       {
+        "text": "\"No, it's a nice wall,\" she says. \"D'you want these chops or not?\"",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": -2
+         }
+        ],
+        "give": "item-framed-shirt",
+        "arc": {
+         "end": "his-shirt"
+        }
+       }
+      ],
+      "buy": [
+       {
+        "text": "She rings back in ten minutes. He wanted a season ticket, a ball, and her chops. \"It's a bit whiffy,\" she says. She's keeping it, though.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 8,
+          "grudge": -6
+         }
+        ],
+        "arc": {
+         "set": {
+          "shirt": "mum"
+         },
+         "end": "back-in"
+        }
+       }
+      ],
+      "leave": [
+       {
+        "text": "\"He's going,\" she says. \"He's going now. He's got it tucked in and everything.\"",
         "effects": {
-         "fame": -1
+         "fans": 2
         },
         "npc": [
          {
@@ -1030,31 +1589,49 @@
           "bond": -2
          }
         ],
-        "remember": [
-         {
-          "slot": "mum",
-          "tag": "never-got-the-first-cap-shirt",
-          "strength": 2
-         }
-        ],
         "arc": {
-         "end": "a-shirt-for-mum"
-        },
-        "give": "item-framed-shirt"
-       },
-       {
-        "text": "Not in it. You turn the telly off.",
-        "effects": {
-         "fame": -1
-        },
-        "arc": {
-         "end": "his-shirt"
-        },
-        "give": "item-framed-shirt"
+         "end": "the-bucket-hat"
+        }
        }
       ]
      }
+    }
+   },
+   "hint": "Mum's in the butcher's",
+   "requires": [
+    "arc.shirt=='swapped' || arc.shirt=='fans'"
+   ]
+  },
+  {
+   "id": "cup-5c-airport",
+   "title": "He's written to the airport",
+   "stage": "phone",
+   "after": {
+    "beat": "cup-3-debut",
+    "weeks": [
+     5,
+     12
+    ]
+   },
+   "event": {
+    "id": "cup-5c-airport",
+    "title": "He's written to the airport",
+    "category": "career",
+    "place": "home:sofa",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "phone-call",
+    "screen": "card",
+    "speaker": "mum",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "Your phone rings. It's Mum."
     ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -1068,14 +1645,153 @@
      {
       "slot": "coach",
       "pick": "coach"
-     },
-     {
-      "slot": "reporter",
-      "pick": "reporter"
      }
-    ]
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.shirt=='mine'",
+      "then": "a1",
+      "else": "p1"
+     },
+     "nodes": {
+      "a1": {
+       "who": "mum",
+       "say": [
+        "\"Right, don't go mad. I told the butcher it got lost at the airport. Your shirt. And he's only gone and written to them.\""
+       ],
+       "replies": [
+        {
+         "id": "said",
+         "label": "\"What did they say?\"",
+         "tone": "confident",
+         "end": "suitcase"
+        },
+        {
+         "id": "come",
+         "label": "\"Come round and see it, Mum.\"",
+         "tone": "kind",
+         "end": "come"
+        },
+        {
+         "id": "truth",
+         "label": "\"Just tell him I kept it.\"",
+         "tone": "honest",
+         "end": "truth"
+        }
+       ]
+      },
+      "p1": {
+       "who": "mum",
+       "say": [
+        "\"There's a parcel come from abroad. I had to sign for it.\" You can hear paper ripping. Then you can't hear anything."
+       ],
+       "replies": [
+        {
+         "id": "what",
+         "label": "\"What is it, Mum?\"",
+         "tone": "calm",
+         "goto": "p2"
+        },
+        {
+         "id": "mum",
+         "label": "\"Mum?\"",
+         "tone": "kind",
+         "goto": "p2"
+        }
+       ]
+      },
+      "p2": {
+       "who": "mum",
+       "say": [
+        "\"It's yours. He's sent you yours. That captain.\" She has a sniff of it. \"Well, he's not washed it.\""
+       ],
+       "replies": [
+        {
+         "id": "keep",
+         "label": "\"You'd best have it, then.\"",
+         "tone": "kind",
+         "end": "parcel",
+         "told": "for-my-mum"
+        },
+        {
+         "id": "post",
+         "label": "\"Did you put a stamp in for him?\"",
+         "tone": "confident",
+         "end": "parcel",
+         "told": "for-my-mum"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "suitcase": [
+       {
+        "text": "\"They've got a brown suitcase,\" she says. \"He wants to know if it's yours.\"",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "end": "your-own-wall"
+        }
+       }
+      ],
+      "come": [
+       {
+        "text": "She stands in front of the frame with her coat on. \"It's straight,\" she says. \"You've got it nice and straight.\" She has a look at what's behind it, and then she goes for her bus.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 4,
+          "grudge": -4
+         }
+        ],
+        "arc": {
+         "end": "your-own-wall"
+        }
+       }
+      ],
+      "truth": [
+       {
+        "text": "\"Oh, I can't do that,\" she says. \"He's been so upset.\"",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": -1
+         }
+        ],
+        "arc": {
+         "end": "your-own-wall"
+        }
+       }
+      ],
+      "parcel": [
+       {
+        "text": "\"It's for the butcher, really,\" she says. The tap goes on. \"I'll give it a wash first.\"",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "shirt": "mum"
+         },
+         "end": "back-in"
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "The next national squad"
+   "hint": "Mum's got something to tell you",
+   "requires": [
+    "arc.shirt=='mine' || arc.shirt=='posted'"
+   ]
   }
  ]
 }
