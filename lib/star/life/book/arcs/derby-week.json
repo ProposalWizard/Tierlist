@@ -819,7 +819,7 @@
       "a2": {
        "who": "rival",
        "say": [
-        "You both have a look at his hands. \"…Brown.\""
+        "You both look at his hands. \"…Brown.\""
        ],
        "replies": [
         {
@@ -854,7 +854,7 @@
       "a3": {
        "who": "rival",
        "say": [
-        "He has a look round to see who's listening. \"She's better than me at detail. I did the lobes.\""
+        "He drops his voice. \"She's better than me at detail. I did the lobes.\""
        ],
        "replies": [
         {
@@ -922,7 +922,7 @@
         }
        },
        {
-        "text": "He has a look round to see who's watching. Then he shakes it, quick. You've got paint on your palm all the way home.",
+        "text": "He checks nobody's watching. Then he shakes it, quick. You've got paint on your palm all the way home.",
         "npc": [
          {
           "slot": "rival",
@@ -1124,7 +1124,7 @@
       "wave": [
        {
         "if": "arc.day=='wind'",
-        "text": "\"What with?\" he says. He has a good look at your hands, both sides. Then he goes home, without any chips.",
+        "text": "\"What with?\" he says. He turns your hands over, both sides. Then he goes home, without any chips.",
         "npc": [
          {
           "slot": "rival",

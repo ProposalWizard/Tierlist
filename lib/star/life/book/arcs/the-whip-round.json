@@ -118,7 +118,7 @@
       "w1": {
        "who": "capt",
        "say": [
-        "\"Right. It's for {mate.short}'s baby. Put in whatever you want, honestly. There's no…\" He has a look what you've got in your hand. \"Whatever you want.\""
+        "\"Right. It's for {mate.short}'s baby. Put in whatever you want, honestly. There's no…\" He looks at what you've got in your hand. \"Whatever you want.\""
        ],
        "replies": [
         {
@@ -420,7 +420,7 @@
       "c1b": {
        "who": "capt",
        "say": [
-        "\"Nothing.\" He has a look at the coat. He looks at {mate.short}. \"It's draughty, this corridor.\""
+        "\"Nothing.\" He looks at the coat. He looks at {mate.short}. \"It's draughty, this corridor.\""
        ],
        "replies": [
         {
@@ -445,7 +445,7 @@
        "replies": [
         {
          "id": "run",
-         "label": "\"Get behind me. I'll run, you just stay up.\"",
+         "label": "\"Get behind me. You just stay up.\"",
          "tone": "kind",
          "end": "covered"
         },
@@ -736,7 +736,7 @@
       ],
       "coat": [
        {
-        "text": "{if told(off-a-coat)}\"You said that before,\" he says.{/if} He has a look down the church. He looks at the pin. He goes a bit quiet, and he's quiet in all the photos. {capt.short} puts forty quid in the plate.",
+        "text": "{if told(off-a-coat)}\"You said that before,\" he says.{/if} He looks down the church. He looks at the pin. He goes a bit quiet, and he's quiet in all the photos. {capt.short} puts forty quid in the plate.",
         "npc": [
          {
           "slot": "mate",
@@ -854,7 +854,7 @@
         }
        },
        {
-        "text": "It goes in the jar. She puts the lid on, and she has a good look at you. \"Button,\" she says. She means you.",
+        "text": "It goes in the jar. She puts the lid on, and she points. \"Button,\" she says. She means you.",
         "effects": {
          "team": 2
         },

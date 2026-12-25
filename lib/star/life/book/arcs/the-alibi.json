@@ -560,7 +560,7 @@
       "outcomes": [
        {
         "if": "arc.path=='lied'",
-        "text": "She has a look at the pizza, and she has a look at you. \"Till two, was it?\" she says. She has a sausage roll.",
+        "text": "She looks at the pizza, and then she looks at you. \"Till two, was it?\" she says. She has a sausage roll.",
         "npc": [
          {
           "slot": "mate",
@@ -572,7 +572,7 @@
         }
        },
        {
-        "text": "She has a good look at you. \"You're not very good at this,\" she says. She has a sausage roll.",
+        "text": "She waits. \"You're not very good at this,\" she says. She has a sausage roll.",
         "npc": [
          {
           "slot": "mate",
@@ -728,7 +728,7 @@
       "outcomes": [
        {
         "if": "arc.told=='yes'",
-        "text": "You leave them to it. His dad holds the box out, along the row. His mum has a look in it. She doesn't have one. She does have a look, though.",
+        "text": "You leave them to it. His dad holds the box out, along the row. His mum leans over and looks in it. She looks in it for quite a while. She doesn't have one.",
         "npc": [
          {
           "slot": "mate",
@@ -741,7 +741,7 @@
        },
        {
         "if": "arc.path=='lied'",
-        "text": "You give them a wave. \"IS THAT HIM WITH THE COMPUTER?\" you can hear his dad saying. The whole front row has a look.",
+        "text": "You give them a wave. \"IS THAT HIM WITH THE COMPUTER?\" his dad's saying. The whole front row turns round.",
         "npc": [
          {
           "slot": "mate",

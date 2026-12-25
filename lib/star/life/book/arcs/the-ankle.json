@@ -269,7 +269,7 @@
       "outcomes": [
        {
         "if": "arc.path=='rest' && sameClub",
-        "text": "\"Four,\" you say. She has a good look at you. Then she writes it down. She puts four.",
+        "text": "\"Four,\" you say. She stops, with the pen. Then she writes it down. She puts four.",
         "npc": [
          {
           "slot": "physio",

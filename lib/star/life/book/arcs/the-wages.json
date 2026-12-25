@@ -534,7 +534,7 @@
       "b1": {
        "who": "kidfan",
        "say": [
-        "\"No buttons,\" she says. \"A man put a button in.\" She has a good look at you. \"My dad says all the good ones'll go now.\" Her dad looks at the sky. \"Are you going?\""
+        "\"No buttons,\" she says. \"A man put a button in.\" She's looking right at you. \"My dad says all the good ones'll go now.\" Her dad looks at the sky. \"Are you going?\""
        ],
        "replies": [
         {
@@ -741,7 +741,7 @@
       ],
       "calm": [
        {
-        "text": "You can hear the ice machine. Then one chair goes back, then all of them, three hundred people on their feet. The man at the back has a look round and stands up too.",
+        "text": "You can hear the ice machine. Then one chair goes back, then all of them, three hundred people on their feet. The man at the back looks round, and he stands up too.",
         "effects": {
          "fans": 6,
          "reputation": 3

@@ -588,7 +588,7 @@
       "outcomes": [
        {
         "if": "arc.angry==1",
-        "text": "It's sachets. You get it all over your thumb. You have a look over at the staff table. \"I said he'd do that,\" the gaffer's saying. He moves the butter back.",
+        "text": "It's sachets. You get it all over your thumb. \"I said he'd do that,\" the gaffer's saying, over on the staff table. He moves the butter back.",
         "effects": {
          "boss": -2,
          "reputation": 4

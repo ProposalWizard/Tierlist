@@ -785,7 +785,7 @@
         }
        },
        {
-        "text": "{kid.short} gets on the next bike. It's a good five minutes. \"Nine,\" you can hear him say, through the glass. \"I was eleven.\"",
+        "text": "{kid.short} gets on the next bike. It's a good five minutes. \"Nine,\" he's saying, through the glass. \"I was eleven.\"",
         "effects": {
          "team": 2,
          "boss": 2

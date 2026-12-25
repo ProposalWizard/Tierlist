@@ -291,7 +291,7 @@
       ],
       "shirt": [
        {
-        "text": "He holds her out in front of him. She has a look at him, and he has a look at her. It's the same look. \"And this must be Grandad,\" says the vicar.",
+        "text": "He holds her out in front of him. She looks at him, and he looks at her. It's the same look. \"And this must be Grandad,\" says the vicar.",
         "npc": [
          {
           "slot": "mate",
@@ -406,7 +406,7 @@
       "outcomes": [
        {
         "if": "arc.path=='yes'",
-        "text": "She doesn't wave. She has a look at her wrist. She's not got a watch on.",
+        "text": "She doesn't wave. She looks at her wrist. She's not got a watch on.",
         "npc": [
          {
           "slot": "mate",
@@ -418,7 +418,7 @@
         }
        },
        {
-        "text": "She doesn't wave. She has a look at you, and she says something to the left back. He starts warming up.",
+        "text": "She doesn't wave. She says something to the left back, and she's looking at you. He starts warming up.",
         "npc": [
          {
           "slot": "mate",

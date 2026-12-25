@@ -140,7 +140,7 @@
      "ends": {
       "ring": [
        {
-        "text": "\"He texts,\" says Dave. There's a bit of a gap. \"I'll get off, anyway. My tea's out.\" {reporter.short} has a look at you over her glasses, and she puts a record on.",
+        "text": "\"He texts,\" says Dave. There's a bit of a gap. \"I'll get off, anyway. My tea's out.\" {reporter.short} looks at you over her glasses, and she puts a record on.",
         "effects": {
          "fans": 2
         },
@@ -170,7 +170,7 @@
       ],
       "play": [
        {
-        "text": "\"He is,\" says Dave. \"He is all right.\" There's a bit of a gap. \"I'll get off, anyway. My tea's out.\" {reporter.short} has a look at you over her glasses, and she puts a record on.",
+        "text": "\"He is,\" says Dave. \"He is all right.\" There's a bit of a gap. \"I'll get off, anyway. My tea's out.\" {reporter.short} looks at you over her glasses, and she puts a record on.",
         "effects": {
          "fans": 2
         },

@@ -182,7 +182,7 @@
       ],
       "watch": [
        {
-        "text": "You can hear the kit man from here. \"I've ironed SIXTY of them,\" he's shouting. So he's not got the number. And you've got his watch on.",
+        "text": "The kit man's in the corridor. \"I've ironed SIXTY of them,\" he's shouting. So he's not got the number. And you've got his watch on.",
         "npc": [
          {
           "slot": "mate",
@@ -289,7 +289,7 @@
      "ends": {
       "back": [
        {
-        "text": "He's got it on before you've let go of it. He has a look at it. \"Is that the time?\" he says.",
+        "text": "He's got it on before you've let go of it. \"Is that the TIME?\" he says.",
         "npc": [
          {
           "slot": "mate",
@@ -399,7 +399,7 @@
       "outcomes": [
        {
         "if": "arc.path=='gave' || arc.deep=='back' || arc.deep=='swap'",
-        "text": "He goes over, and he gets his sock down. They have a look at each other's. There's some new writing under his. It's your name. \"It's so people stop asking,\" he says.",
+        "text": "He goes over, and he gets his sock down. They stand there with their socks down. There's some new writing under his. It's your name. \"It's so people stop asking,\" he says.",
         "effects": {
          "team": 2
         },
@@ -414,7 +414,7 @@
         ]
        },
        {
-        "text": "He goes over, and he gets his sock down. It's not a number any more. He's had it turned into an owl. The lad has a look at it, and he has a look at his own.",
+        "text": "He goes over, and he gets his sock down. It's not a number any more. He's had it turned into an owl. The lad looks at it, and he looks at his own.",
         "npc": [
          {
           "slot": "mate",
@@ -434,7 +434,7 @@
       "outcomes": [
        {
         "if": "arc.path=='gave' || arc.deep=='back' || arc.deep=='swap'",
-        "text": "\"Yeah,\" he says. \"They always are.\" He gets his sock down and has a look at it. There's some new writing under it. It's your name. \"It was cheaper than getting it off,\" he says.",
+        "text": "\"Yeah,\" he says. \"They always are.\" He gets his sock down. There's some new writing under it. It's your name. \"It was cheaper than getting it off,\" he says.",
         "effects": {
          "team": 2
         },
@@ -489,7 +489,7 @@
      {
       "if": "!mate.overall>=1",
       "place": "away:car-park",
-      "setupSwap": "{mate.short}'s come over to say hello. There's a lad by the barrier with his trouser leg rolled up. He's got your number on the back of it, in felt tip. {mate.short} has a look. \"Hang on. Is that you, or is it me?\""
+      "setupSwap": "{mate.short}'s come over to say hello. There's a lad by the barrier with his trouser leg rolled up. He's got your number on the back of it, in felt tip. {mate.short} bends right down. \"Hang on. Is that you, or is it me?\""
      }
     ]
    },

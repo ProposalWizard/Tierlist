@@ -110,7 +110,7 @@
       "c2": {
        "who": "chairman",
        "say": [
-        "\"It's… it's not THAT.\" He has a look at his tie. It's not on his tie. \"It's on the gates. Are you having a word or not?\""
+        "\"It's… it's not THAT.\" He checks his tie. It's not on his tie. \"It's on the gates. Are you having a word or not?\""
        ],
        "replies": [
         {
@@ -330,7 +330,7 @@
       ],
       "pay": [
        {
-        "text": "You wear them both. There's a photo of it in the paper, with two years on it and a big question mark. {chairman.short} goes out to have another look at the gates.",
+        "text": "You wear them both. You're in the paper with two years on you, and a big question mark. {chairman.short} goes out to have another look at the gates.",
         "npc": [
          {
           "slot": "chairman",
@@ -408,7 +408,7 @@
         }
        },
        {
-        "text": "There's a stall, and a lad in a club fleece. It's got the right year on. Nobody's buying one. You have a look right down the queue, and they've all still got the old ones on.",
+        "text": "There's a stall, and a lad in a club fleece. It's got the right year on. Nobody's buying one. You go right down the queue, and they've all still got the old ones on.",
         "effects": {
          "fans": -1
         },

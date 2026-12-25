@@ -301,7 +301,7 @@
       "outcomes": [
        {
         "if": "arc.path=='come'",
-        "text": "\"Oh, that,\" she says. \"It says LATE.\" She's laughing. You can hear a tram going past, and somebody shouting something, and she shouts something back.",
+        "text": "\"Oh, that,\" she says. \"It says LATE.\" She's laughing. There's a tram going past, and somebody shouting something, and she shouts something back.",
         "npc": [
          {
           "slot": "partner",

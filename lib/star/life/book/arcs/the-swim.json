@@ -57,7 +57,7 @@
   {
    "id": "first-in",
    "title": "On the buoy",
-   "text": "There's a photo of it up in the lifeboat shop. It's the two of you sat on a buoy, in your trunks, waiting."
+   "text": "You're on the front of the lifeboat calendar. It's the two of you sat on a buoy, in your trunks, waiting."
   }
  ],
  "promises": {
@@ -207,7 +207,7 @@
       ],
       "no": [
        {
-        "text": "\"No, no. It's not for everybody.\" He's got hold of {lad.short}, by the door. \"You can swim, can you?\" you can hear him saying.",
+        "text": "\"No, no. It's not for everybody.\" He's got hold of {lad.short}, by the door. \"You can swim, can you?\" he's saying.",
         "npc": [
          {
           "slot": "legend",
@@ -300,7 +300,7 @@
         },
         {
          "id": "skip",
-         "label": "\"No. No way. See you at work.\"",
+         "label": "\"No. No way. I'm off home.\"",
          "tone": "cold",
          "end": "skip"
         }
@@ -510,7 +510,7 @@
      },
      {
       "id": "towels",
-      "label": "\"He's done his back in. I'll look after him.\"",
+      "label": "\"He's done his back in. I've got him.\"",
       "tone": "lie",
       "outcomes": [
        {

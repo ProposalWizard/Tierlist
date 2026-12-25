@@ -90,7 +90,7 @@
       "c1": {
        "who": "broadsheet",
        "say": [
-        "You can hear him getting his keyboard ready. \"And how was your week?\""
+        "He's getting his keyboard ready. \"And how was your week?\""
        ],
        "replies": [
         {
@@ -149,7 +149,7 @@
        "who": "broadsheet",
        "say": [
         "{if said:enigma}\"Well, no. You said he was a bit weird. I've made it nicer.\"{/if}{if said:one}\"You are,\" he says. \"You're one.\"{/if}",
-        "He's typing that as well. You can hear him. \"Oh, it's lovely, this. I used to do gardening, y'know. Fourteen years. It's mostly slugs.\""
+        "He's typing that as well. \"Oh, it's lovely, this. I used to do gardening, y'know. Fourteen years. It's mostly slugs.\""
        ],
        "replies": [
         {
@@ -318,7 +318,7 @@
        },
        {
         "if": "arc.path=='out'",
-        "text": "\"And how was your week?\" he says. \"Yeah,\" you say. \"Good.\" You can hear him type it. It takes him two seconds. \"Oh, that's lovely,\" he says.",
+        "text": "\"And how was your week?\" he says. \"Yeah,\" you say. \"Good.\" He types it. It takes him two seconds. \"Oh, that's lovely,\" he says.",
         "npc": [
          {
           "slot": "broadsheet",

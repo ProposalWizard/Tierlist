@@ -156,7 +156,7 @@
       "c": {
        "who": "groundsman",
        "say": [
-        "He has a look round. There's a bit of roof going past the far post. \"Yeah. That's the shed.\""
+        "He has a think. There's a bit of roof going past the far post. \"Yeah. That's the shed.\""
        ],
        "replies": [
         {
@@ -468,7 +468,7 @@
       "a": {
        "who": "groundsman",
        "say": [
-        "\"Right. Ten balls. Every one you get, the lads have to pay for.\" He has a look over at the lads. \"I've not told 'em.\""
+        "\"Right. Ten balls. Every one you get, the lads have to pay for.\" He's looking over at the lads. \"I've not told 'em.\""
        ],
        "replies": [
         {
@@ -769,7 +769,7 @@
       "g2": {
        "who": "groundsman",
        "say": [
-        "{if !arc.back=='bucket'}\"He came down on Tuesday and had a feel. He said it's very realistic.\"{/if} He has a look at your feet, and then he has a look at the grass. \"Go on, then. You first. …Not there.\""
+        "{if !arc.back=='bucket'}\"He came down on Tuesday and had a feel. He said it's very realistic.\"{/if} He looks at your feet, and then he looks at the grass. \"Go on, then. You first. …Not there.\""
        ],
        "replies": [
         {
@@ -795,7 +795,7 @@
       "g3": {
        "who": "groundsman",
        "say": [
-        "He has a good look for somewhere. It takes him a while. \"…Nor there.\""
+        "He goes round and round, looking for somewhere. It takes him a while. \"…Nor there.\""
        ],
        "replies": [
         {

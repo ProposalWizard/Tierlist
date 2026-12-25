@@ -183,7 +183,7 @@
        "who": "host",
        "say": [
         "{if arc.line=='dad'}He reads it upside down. \"My father also,\" he says. He doesn't say what.{/if}{if arc.line=='score'}He reads it upside down. \"They did not come back,\" he says.{/if}",
-        "{if arc.line=='name'}He turns the book round, and has a good look. \"What does it say?\" he says.{/if}{if arc.line=='refused'}He asks the lad behind you how you spell your name.{/if}",
+        "{if arc.line=='name'}He turns the book round, and he gets his glasses out. \"What does it say?\" he says.{/if}{if arc.line=='refused'}He asks the lad behind you how you spell your name.{/if}",
         "Then he gets an envelope out of his coat. \"This is for a club, here. Two hours. They beat us in a final, my second season. I send them a card every year.\""
        ],
        "replies": [
@@ -470,7 +470,7 @@
       },
       "outcomes": [
        {
-        "text": "An old fella in a club tie comes out to reception and reads it, stood up. \"Thirty-two,\" he says. He has a look behind him. \"It was, you know. Yeah, honestly. It was miles off. Don't tell him.\"",
+        "text": "An old fella in a club tie comes out to reception and reads it, stood up. \"Thirty-two,\" he says. He checks behind him. \"It was, you know. Yeah, honestly. It was miles off. Don't tell him.\"",
         "npc": [
          {
           "slot": "host",

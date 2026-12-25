@@ -401,7 +401,7 @@
       "outcomes": [
        {
         "if": "arc.path=='yes'",
-        "text": "She has a look at your drum. She has a look at his. She hits yours with her head. \"That's a goal, that,\" you say. \"It's NOT,\" says his brother.",
+        "text": "She looks at your drum. She looks at his. She hits yours with her head. \"That's a goal, that,\" you say. \"It's NOT,\" says his brother.",
         "npc": [
          {
           "slot": "pal",
@@ -441,7 +441,7 @@
       "outcomes": [
        {
         "if": "arc.path=='yes'",
-        "text": "His brother's put money in as well. You can see him having a look at how much. He goes back out to his van, and he's got his wallet with him.",
+        "text": "His brother's put money in as well. You can see him reading how much. He goes back out to his van, and he's got his wallet with him.",
         "npc": [
          {
           "slot": "pal",

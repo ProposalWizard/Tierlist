@@ -46,7 +46,7 @@
   {
    "id": "pens-every-thursday",
    "title": "The one way",
-   "text": "It's every Thursday now. He's never once gone to his right. Nobody's told him."
+   "text": "It's every Thursday now. He always goes to his left. You always put it there."
   },
   {
    "id": "no-fox",
@@ -240,7 +240,7 @@
       ],
       "no": [
        {
-        "text": "\"No, no. You're all right.\" He's off round the corner with the box, to find the next one. \"Like a STEWARD,\" you can hear him saying.",
+        "text": "\"No, no. You're all right.\" He's off round the corner with the box, to find the next one. \"Like a STEWARD,\" he's saying.",
         "npc": [
          {
           "slot": "legend",
@@ -503,7 +503,7 @@
       ],
       "told": [
        {
-        "text": "\"It only sat there,\" he says. \"It didn't do anything.\" He has a look at the car park. \"Everybody else had gone home.\"",
+        "text": "\"It only sat there,\" he says. \"It didn't do anything.\" He's looking at the car park. \"Everybody else had gone home.\"",
         "effects": {
          "team": 2
         },

@@ -225,7 +225,7 @@
       "d3": {
        "who": "legend",
        "say": [
-        "He moves the pepper. He moves it back. \"It went in, man. They go in.\" He has a look at the clock. \"Is that the time?\""
+        "He moves the pepper. He moves it back. \"It went in, man. They go in.\" He's looking at the clock. \"Is that the time?\""
        ],
        "replies": [
         {
@@ -462,7 +462,7 @@
        },
        {
         "if": "lastGoals>=1",
-        "text": "\"That old man's been on,\" she says. \"Twice. He wants to know if I'm first.\" You can hear your dad doing the goal, in the kitchen, with a tea towel.",
+        "text": "\"That old man's been on,\" she says. \"Twice. He wants to know if I'm first.\" Your dad's doing the goal in the kitchen, with a cushion.",
         "npc": [
          {
           "slot": "mum",

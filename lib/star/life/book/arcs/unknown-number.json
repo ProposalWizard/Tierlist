@@ -514,7 +514,7 @@
       "outcomes": [
        {
         "if": "arc.path=='reported' || arc.mid=='late'",
-        "text": "\"And what did you do with it?\" he says. \"Showed the gaffer.\" You can hear him stop typing. It's one line, on page thirty-one.",
+        "text": "\"And what did you do with it?\" he says. \"Showed the gaffer.\" \"Oh,\" he says. \"Oh, right.\" It's one line, on page thirty-one.",
         "effects": {
          "reputation": 3
         },
@@ -538,7 +538,7 @@
         }
        },
        {
-        "text": "\"And what did you do with it?\" he says. \"I deleted it.\" You can hear him typing. He's typing for a lot longer than that.",
+        "text": "\"And what did you do with it?\" he says. \"I deleted it.\" It goes quiet. \"You… deleted… it,\" he says. He's writing it down.",
         "effects": {
          "reputation": -3
         },

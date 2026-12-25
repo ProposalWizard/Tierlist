@@ -107,7 +107,7 @@
       "f2": {
        "who": "kidfan",
        "say": [
-        "\"Honestly. I do it twice. There's forty-one.\" She has a look down the list. \"Right. You can have fourteen. It's next to the heater. We go at ten past, and we don't wait for ANYBODY. We didn't wait for my dad.\""
+        "\"Honestly. I do it twice. There's forty-one.\" She goes down the list. \"Right. You can have fourteen. It's next to the heater. We go at ten past, and we don't wait for ANYBODY. We didn't wait for my dad.\""
        ],
        "replies": [
         {
@@ -218,7 +218,7 @@
     "setup": [
      "{kidfan.short}'s on the step of the coach after the match. She's got a new clipboard. It's got a light on it.",
      "{if told(got-on)}\"There's tape on fourteen,\" she says. \"It's got your name on it. A man sat there at Easter, and I had to move him.\"{/if}{if told(taxi)}\"I've got you down as a maybe,\" she says. \"You were a maybe last time.\"{/if}",
-     "She has a look at her watch. \"Come on. We go at ten past.\""
+     "She looks at her watch. \"Come on. We go at ten past.\""
     ],
     "choices": [
      {

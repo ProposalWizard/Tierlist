@@ -191,7 +191,7 @@
       "c-stay": {
        "who": "coach",
        "say": [
-        "\"I would! I dropped our lad on Sunday. He's seven.\" He has a look at the floor. \"He's asked for a transfer.\" He laughs. \"Nine years, I've been a coach. Nobody's ever asked me before.\""
+        "\"I would! I dropped our lad on Sunday. He's seven.\" He's looking at the floor. \"He's asked for a transfer.\" He laughs. \"Nine years, I've been a coach. Nobody's ever asked me before.\""
        ],
        "replies": [
         {
@@ -372,7 +372,7 @@
       "joke": [
        {
         "if": "arc.word==1",
-        "text": "\"Can you DO that?\" he says. He does it while you're on the phone. You can hear it go off, in the kitchen.",
+        "text": "\"Can you DO that?\" he says. He does it while you're on the phone. It goes off in his kitchen.",
         "npc": [
          {
           "slot": "coach",
@@ -620,7 +620,7 @@
         }
        },
        {
-        "text": "\"…Yeah,\" he says. \"I went up again. I asked him myself, in the end.\" You can hear a whistle going. \"It took about a minute,\" he says.",
+        "text": "\"…Yeah,\" he says. \"I went up again. I asked him myself, in the end.\" There's a whistle going, behind him. \"It took about a minute,\" he says.",
         "npc": [
          {
           "slot": "coach"
@@ -651,7 +651,7 @@
       "outcomes": [
        {
         "if": "arc.word==1",
-        "text": "\"I know,\" he says. \"I know you have.\" It goes quiet. You can hear him breathing. \"It's a nice suit,\" he says.",
+        "text": "\"I know,\" he says. \"I know you have.\" It goes quiet. \"It's a nice suit,\" he says.",
         "npc": [
          {
           "slot": "coach",

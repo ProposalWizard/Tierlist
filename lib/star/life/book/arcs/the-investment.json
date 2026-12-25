@@ -183,7 +183,7 @@
         },
         {
          "id": "in",
-         "label": "\"Go on, then. I'm in.\"",
+         "label": "\"Looks all right. Go on.\"",
          "tone": "reckless",
          "goto": "i2"
         },
@@ -203,7 +203,7 @@
        "replies": [
         {
          "id": "in",
-         "label": "\"Go on, then. I'm in.\"",
+         "label": "\"Oh. Well, go on, then.\"",
          "tone": "reckless",
          "goto": "i2"
         },
@@ -218,7 +218,7 @@
       "i2": {
        "who": "dad",
        "say": [
-        "You ring your dad, once they've gone. \"You what? Off the ring road? There's nothing THERE. I've parked there.\" You can hear him getting the map out. \"You're not putting any more in till I've seen some paper. All right?\""
+        "You ring your dad, once they've gone. \"You what? Off the ring road? There's nothing THERE. I've parked there.\" He's getting the map out. \"You're not putting any more in till I've seen some paper. All right?\""
        ],
        "replies": [
         {
@@ -333,7 +333,7 @@
      ]
     },
     "setup": [
-     "{agent.short} rings. You can hear Roland behind him, telling him what to say. \"It's only the stairs, champ. They've forgotten the stairs. Same again, and you've got the top floor.\""
+     "{agent.short} rings. Roland's behind him, telling him what to say. \"It's only the stairs, champ. They've forgotten the stairs. Same again, and you've got the top floor.\""
     ],
     "choices": [
      {

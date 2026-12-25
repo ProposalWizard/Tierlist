@@ -35,7 +35,7 @@
   {
    "id": "she-remembered",
    "title": "To remind you",
-   "text": "There's a card comes every November now. It's from her. It's got the date on it, in case."
+   "text": "There's a card comes every year now. It's for her birthday. It comes two weeks early, so you've got time."
   },
   {
    "id": "she-remembered-too",
@@ -110,7 +110,7 @@
       "k3": {
        "who": "kidfan",
        "say": [
-        "\"Ten! Oh, no. Nine.\" She has a look at her dad. He's still on the roof. \"I'm ten NEXT.\""
+        "\"Ten! Oh, no. Nine.\" She looks at her dad. He's still on the roof. \"I'm ten NEXT.\""
        ],
        "replies": [
         {

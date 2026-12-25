@@ -110,7 +110,7 @@
       "b": {
        "who": "pal",
        "say": [
-        "\"Gutters. It's a school.\" He's having a look at the board himself. \"It's a two-man job, a school. It's a two-man job, y'know, most of it.\""
+        "\"Gutters. It's a school.\" He's reading the board himself. \"It's a two-man job, a school. It's a two-man job, y'know, most of it.\""
        ],
        "replies": [
         {
@@ -155,7 +155,7 @@
       ],
       "school": [
        {
-        "text": "It takes all day. There's a pigeon in it. By dinner time there's a face at every window. The head comes out, and she has a good long look at you, up the ladder. \"He's on a trial,\" says {pal.short}.",
+        "text": "It takes all day. There's a pigeon in it. By dinner time there's a face at every window. The head comes out, and she stands at the bottom of your ladder. \"He's on a trial,\" says {pal.short}.",
         "npc": [
          {
           "slot": "pal",
@@ -174,7 +174,7 @@
       ],
       "maybe": [
        {
-        "text": "He has a look at them. \"How long have you got?\" he says. He leaves you on the board.",
+        "text": "He bends down and gives them a knock. \"How long have you got?\" he says. He leaves you on the board.",
         "npc": [
          {
           "slot": "pal",
@@ -314,7 +314,7 @@
       "outcomes": [
        {
         "if": "!arc.path=='no'",
-        "text": "He gets a form out. He has a look at the board, and he runs his finger down it. \"I can't do you Tuesday,\" he says. \"He's off sick.\"",
+        "text": "He gets a form out. He runs his finger down the board. \"I can't do you Tuesday,\" he says. \"He's off sick.\"",
         "npc": [
          {
           "slot": "pal",

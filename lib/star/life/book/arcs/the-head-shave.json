@@ -152,7 +152,7 @@
      "ends": {
       "shaved": [
        {
-        "text": "They do half of him and half of you, and stop. They've got to be plugged in for two hours. The gaffer has a look at the pair of you, and goes back in his office.",
+        "text": "They do half of him and half of you, and stop. They've got to be plugged in for two hours. The gaffer comes out, and he sees the pair of you, and he goes back in his office.",
         "effects": {
          "fans": 3,
          "fame": 2
@@ -427,7 +427,7 @@
       "stop": {
        "who": "mate",
        "say": [
-        "\"Is that it? You've not had ten.\" He has a look up at the window. \"She says you've not had ten.\""
+        "\"Is that it? You've not had ten.\" He's checking up at the window. \"She says you've not had ten.\""
        ],
        "replies": [
         {
@@ -835,7 +835,7 @@
      "ends": {
       "shave": [
        {
-        "text": "It reaches as far as the bench under her window. He does all of you in one go, and then he stands back and has a look. \"She'd say that's too short,\" he says.",
+        "text": "It reaches as far as the bench under her window. He does all of you in one go, and then he stands back. \"She'd say that's too short,\" he says.",
         "npc": [
          {
           "slot": "mate",
