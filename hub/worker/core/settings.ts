@@ -3,7 +3,7 @@ import { EVENTS, FIRST_CHOICES, type ChoiceList } from "../../shared/lists";
 import { cleanLink, linkKey, makerFromLink } from "../../shared/link";
 import type * as T from "../../shared/types";
 import { allCards } from "./cards";
-import { action, newId, oops, query, z, zId, zMaybe, zText, zUrl, type Ctx } from "./kit";
+import { action, newId, Oops, oops, query, z, zId, zMaybe, zText, zUrl, type Ctx } from "./kit";
 import { findVideo, label, useChoice } from "./videos";
 
 const zList = z.enum(Object.keys(FIRST_CHOICES) as [ChoiceList, ...ChoiceList[]]);
@@ -106,10 +106,11 @@ export const partnerRules = {
   "partners.list": query(["partners"], z.object({ archived: z.boolean().optional() }).strict(), (c, a) => c.t.partners.where(`archivedAt IS ${a.archived ? "NOT " : ""}NULL ORDER BY name COLLATE NOCASE LIMIT 500`)),
 };
 
-/** Whom a job is for: "Mikey" and "Mikey's Claude" are the same, his chats see it first. A bot is known by its name once it has done something here. */
-function askedOf(c: Ctx, x: string): Pick<T.Ask, "forId" | "forLabel"> {
+/** Whom a job is for, or who added something: "Mikey" and "Mikey's Claude" are the same, his chats see it first. A bot is known by its name once it has done something here. */
+export function askedOf(c: Ctx, x: string): Pick<T.Ask, "forId" | "forLabel"> {
   const name = x.trim(), own = /^(.+?)(?:['\u2019]s?)?\s+(?:claude|chat|ai|assistant)$/i.exec(name)?.[1], who = [name, own, own?.replace(/s$/i, "")].find((q) => q && c.t.people.first("lower(name)=lower(?) AND goneAt IS NULL", q)); if (who) return { forId: c.person(who), forLabel: null };
-  const bot = c.who.label?.toLowerCase() === name.toLowerCase() ? c.who.label : c.t.events.first("label IS NOT NULL AND lower(label)=lower(?) ORDER BY id DESC", name)?.label; if (bot) return { forId: null, forLabel: bot }; return { forId: c.person(name), forLabel: null };
+  const bot = c.who.label?.toLowerCase() === name.toLowerCase() ? c.who.label : c.t.events.first("label IS NOT NULL AND lower(label)=lower(?) ORDER BY id DESC", name)?.label; if (bot) return { forId: null, forLabel: bot };
+  try { return { forId: c.person(name), forLabel: null }; } catch (e) { const bots = c.db.all<{ label: string }>("SELECT DISTINCT label FROM events WHERE label IS NOT NULL AND via='bot' ORDER BY label LIMIT 12").map((r) => r.label); throw e instanceof Oops && bots.length ? oops(e.code, `${e.message} Bots: ${bots.join(", ")}.`) : e; }
 }
 export const askRules = {
   /** Leaves a job for whichever Claude looks next, or for the Claude of one person (`for`). The same job left twice is one job. */

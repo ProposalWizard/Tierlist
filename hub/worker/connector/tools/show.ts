@@ -2,7 +2,7 @@
 import type { ResultOf } from "../../core/areas";
 import { notYours } from "../../core/docs";
 import { ASK_NAMES } from "../../core/settings";
-import { KINDS, PLATFORM, POST_STATE_NAMES, TARGET_STATE_NAMES, type Kind } from "../../../shared/lists";
+import { KINDS, PLATFORM, POST_STATE_NAMES, STAGE_NAMES, TARGET_STATE_NAMES, type Kind } from "../../../shared/lists";
 import { SITE_NAMES } from "../../../shared/link";
 import { markWords, momentWords } from "../../../shared/notes";
 import { refsIn, saySeconds, sayTime } from "../../../shared/page";
@@ -12,7 +12,7 @@ import { timesShort, type Score } from "../../../shared/results";
 import { addDays, bytes, clip, short, weekday, weekStart } from "../../../shared/time";
 import type * as T from "../../../shared/types";
 import { cleanTags } from "../../../shared/words";
-import { block, called, dots, kindWord, line, list, n, part, parts, piece, place, places, quote, quoteLines, views, type Desk } from "./kit";
+import { block, called, dots, fit, kindWord, line, list, n, part, parts, piece, place, places, quote, quoteLines, views, type Desk } from "./kit";
 
 /* ---------------------------------------------------------------- posts */
 export const live = (p: T.PostView) => p.targets.filter((t) => t.state !== "cancelled");
@@ -140,12 +140,18 @@ export function week(d: Desk, day = d.today): Week {
 
 /* ---------------------------------------------------------------- notes, versions */
 type Notes = ResultOf<"notes.list">;
-export function noteLines(d: Desk, notes: Notes, still: boolean, newest: number | null): string[] {
-  return notes.map((x) => { const mark = markWords(x); return [dots(x.id, x.version !== newest && `version ${x.version}`, momentWords(x, still), mark, x.doneAt && "ticked off") + `: ${quote(x.text, 1500)} (${d.by(x)}, ${d.ago(x.at)})`, ...x.answers.map((a) => `  answer ${quote(a.text, 800)} (${d.by(a)}, ${d.ago(a.at)})`)].join("\n"); });
+export function noteLines(d: Desk, notes: Notes, still: boolean, newest: number | null, most = 1500): string[] {
+  return notes.map((x) => { const mark = markWords(x); return [dots(x.id, x.version !== newest && `version ${x.version}`, momentWords(x, still), mark, x.doneAt && "ticked off") + `: ${quote(x.text, most)} (${d.by(x)}, ${d.ago(x.at)})`, ...x.answers.map((a) => `  answer ${quote(a.text, Math.min(most, 800))} (${d.by(a)}, ${d.ago(a.at)})`)].join("\n"); });
 }
 export function notesPart(d: Desk, v: T.VideoCard, o: { all?: boolean; versionId?: string } = {}): string {
   const all = d.ask("notes.list", { videoId: v.id, ...(o.versionId ? { versionId: o.versionId } : {}) }), show = o.all ? all : all.filter((x) => !x.doneAt), done = all.length - all.filter((x) => !x.doneAt).length;
   return part(`${o.all ? "All notes" : "Open notes"} (${show.length}):`, noteLines(d, show, v.kind === "static", v.latest?.n ?? null), 80) ?? (all.length ? `No open notes. ${n(done, "note")} ticked off.` : "No notes yet.");
+}
+/** The open notes of all videos, by video: the one something happened on last comes first. A long list ends with the videos it left out. */
+export function allNotes(d: Desk): string {
+  const r = d.ask("notes.open", {}), of = r.videos.map((v) => ({ v, notes: r.notes.filter((x) => x.videoId === v.id) })).sort((a, b) => r.notes.indexOf(a.notes[0]!) - r.notes.indexOf(b.notes[0]!)), out = r.out > 0 && `${n(r.out, "open note")} on videos that are out already ${r.out === 1 ? "is" : "are"} not in this list.`; if (!of.length) return parts("No open notes on anything that is still being made.", out);
+  const blocks = of.map((x) => part(dots(called(x.v, 60), STAGE_NAMES[x.v.stage].toLowerCase(), x.v.who && `${d.name(x.v.who)} makes it`, x.v.id), noteLines(d, x.notes, x.v.kind === "static", x.v.latest?.n ?? null, 400), 8, `notes with video ${x.v.kind} ${x.v.code}`)!), f = fit(blocks, 0, 12_000);
+  return parts(`Open notes (${r.notes.length}${r.notes.length >= 200 ? ", the newest" : ""}) on ${n(of.length, "video")}, newest first. ${d.url("video/ID?tab=review")}`, ...f.shown, f.next != null && `More on: ${of.slice(f.next).map((x) => `${x.v.kind} ${x.v.code} (${x.notes.length})`).slice(0, 40).join(", ")}. Ask with one of them as video.`, out);
 }
 const size = (r: { width: number | null; height: number | null }) => (r.width && r.height ? `${r.width}x${r.height}` : null);
 /** `links`: with the links to the files themselves. They are long, so only when somebody asked for the versions. */

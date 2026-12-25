@@ -13,7 +13,7 @@ import { readTags } from "../../../shared/words";
 import { BRIEF, called, dots, either, line, n, oops, otherDay, part, parts, places, quote, quoteLines, sameName, tidy, tool, VIDEO, videoLine, type Desk, type Plan } from "./kit";
 import { partnerLine, rowLine, whoIs } from "./look";
 import { pickAccounts, readDay, readLink, readTime, theVersion, theVideo, theWord } from "./pick";
-import { exampleFull, jobFor, jobFull, jobLine, jobsInOrder, notesPart, toSay, wordsLines } from "./show";
+import { allNotes, exampleFull, jobFor, jobFull, jobLine, jobsInOrder, notesPart, toSay, wordsLines } from "./show";
 
 const zKind = z.enum(KINDS).optional();
 /** The words that go with a post, the way a chat gives them. */
@@ -22,7 +22,7 @@ export function readWords(a: z.output<z.ZodObject<typeof zSaid>>): T.Video["word
   const w = { ...(a.title !== undefined ? { title: a.title } : {}), ...(a.caption !== undefined ? { caption: a.caption } : {}), ...(a.hashtags ? { hashtags: a.hashtags.flatMap(readTags) } : {}), ...(a.first_comment !== undefined ? { firstComment: a.first_comment } : {}), ...(a.link !== undefined ? { link: a.link } : {}), ...(a.tags ? { tags: a.tags.map((t) => t.trim()).filter(Boolean) } : {}) }; return Object.keys(w).length ? w : null;
 }
 /** "Delete it" in a chat means put it away. Nothing is lost by that, so every answer says how it comes back. */
-const zAway = z.boolean().optional().describe("true puts it away (\"delete it\"), false brings it back"), zNew = z.boolean().optional().describe("Make a second one with this title"), zNewKind = z.boolean().optional().describe("Allow a hook or audience not on the list"), zHook = z.string().optional().describe("Kind of hook (Hot take, Number, Question, Story, Versus), not the opening line");
+const zAway = z.boolean().optional().describe("true: put away (\"delete it\"). false: bring back"), zNew = z.boolean().optional().describe("A second one with this title"), zNewKind = z.boolean().optional().describe("Allow a hook or audience not on the list"), zHook = z.string().optional().describe("Kind of hook (Hot take, Number, Question, Story, Versus), not the opening line");
 const awayWords = (what: string, kept: string | null, how: string, where: string) => [`Put away: ${what}.`, kept, `Nothing is lost. To bring it back: ${how} and away false, or here: ${where}`].filter(Boolean).join("\n");
 const blank = (s: string | undefined) => s !== undefined && /^(|none|no|nobody|clear|remove)$/i.test(s.trim());
 
@@ -33,10 +33,10 @@ function readCode(s: string): { num: number; kind: Kind | null } {
 }
 export const saveVideo = tool({
   name: "save_video", title: "Make or change a video", uses: ["video.create", "video.update", "video.working", "words.save", "video.archive"],
-  about: (d) => `Makes a new video on the plan, or changes one${d.can("videos") ? "" : " you brought, until somebody else works on it"}: title, stage, who makes it, due day, hook, series, note${d.may("words.save") ? ", the words to post with" : ""}.${d.may("video.working") ? " working tells everyone what is being done on it right now (\"making the images, posting tonight\")." : ""}`,
+  about: (d) => `Makes a new video on the plan, or changes one${d.can("videos") ? "" : " you brought, until somebody else works on it"}: stage, day, who makes it, note${d.may("words.save") ? ", words to post with" : ""}.${d.may("video.working") ? " working tells everyone what is being done on it right now (\"making the images, posting tonight\")." : ""}`,
   fits: (d) => ({ hide: [...(d.may("video.working") ? [] : ["working"]), ...(d.may("words.save") ? [] : ["words"])] }),
   args: z.strictObject({
-    video: z.string().optional().describe(`The one to change: ${VIDEO}`), title: z.string().optional(), code: z.string().optional().describe("The number a new one must get, like 218. Left out: the next free one"), kind: zKind, stage: z.enum(STAGES).optional(), who: z.string().optional().describe("A name, \"me\" or \"nobody\""), day: z.string().optional().describe("Due: friday, 2026-12-31 or \"none\""), time: z.string().optional(),
+    video: z.string().optional().describe(`The one to change: ${VIDEO}`), title: z.string().optional(), code: z.string().optional().describe("The number for a new one, like 218. Left out: the next free"), kind: zKind, stage: z.enum(STAGES).optional(), who: z.string().optional().describe("A name, \"me\" or \"nobody\""), day: z.string().optional().describe("Due: friday, 2026-12-31 or \"none\""), time: z.string().optional(),
     hook: zHook, series: z.string().optional(), audience: z.string().optional(), new_kind: zNewKind, note: z.string().optional(), working: z.string().optional(), accounts: z.array(z.string()).optional().describe("Where it will go"), words: z.strictObject(zSaid).optional().meta({ ...BRIEF, description: "To post with: title, caption, hashtags (list), first_comment, link, tags (list)" }), away: zAway, new: zNew,
   }),
   run: (d, a) => {
@@ -140,7 +140,7 @@ function shelve(d: Desk, a: { to: string; id: string | undefined; title: string 
 const FOR = ["version", "cover", "clip", "example", "whiteboard", "page"] as const, MB = 1024 ** 2;
 export const upload = tool({
   name: "upload", title: "Upload a file", uses: ["file.start"],
-  about: (d) => `Gives a one-use link and the exact command to send a file from this computer: ${d.can("upload") ? "a new version of a video, its cover, " : ""}a clip to cut from (it lands on the video's whiteboard), the file of a saved example, or a picture for a whiteboard or page.`,
+  about: (d) => `Gives a one-use link and the exact command to send a file from this computer: ${d.can("upload") ? "a new version of a video, its cover, " : ""}a clip to cut from, the file of a saved example, or a picture for a whiteboard or page.`,
   fits: (d) => (d.can("upload") ? {} : { only: { for: FOR.slice(2) } }),
   args: z.strictObject({ for: z.enum(FOR).optional(), to: z.string().describe("The video, or the id of the example, whiteboard or page"), files: z.array(z.string()).optional().describe("Paths. Several pictures make one static"), bytes: z.number().int().optional().describe("Size. Needed over 100 MB"), note: z.string().optional().describe("What changed") }),
   run: (d, a) => {
@@ -186,21 +186,28 @@ function moment(s: string): { atS: number; toS?: number } {
   const one = (x: string): number => { const m = /^(?:(?:(\d+):)?(\d{1,3}):)?(\d{1,4}(?:\.\d+)?)s?$/.exec(x.trim()); if (!m) throw oops("bad", `${quote(s, 30)} is not a moment in a video. Use 0:07 or 0:03-0:05.`); return Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3]); }, [x, y, more] = tidy(s).split(/ ?(?:-|–|to) ?/); if (more !== undefined) one(s); return { atS: one(x!), ...(y ? { toS: one(y) } : {}) };
 }
 export const notes = tool({
-  name: "notes", title: "Notes on a video", uses: ["note.add", "note.done", "video.jot"],
-  about: (d) => `Reads the notes people left on a video, answers them${d.may("note.done") ? ", adds some, or ticks them off" : " or adds some"}. With only a video it lists the open ones.${d.may("note.done") ? " Tick off only what is really fixed in the newest version." : ""}`,
+  name: "notes", title: "Notes", uses: ["note.add", "note.done", "video.jot"],
+  about: (d) => `Lists the open notes on a video, or on all videos when video is left out. Answers them${d.may("note.done") ? ", adds some, ticks them off" : ", adds some"}. Before the first version a note goes into the video's own note.${d.may("note.done") ? " Tick off only what is really fixed in the newest version." : ""}`,
   fits: (d) => ({ hide: d.may("note.done") ? [] : ["done", "reopen"] }),
   args: z.strictObject({
-    video: z.string(), version: z.string().optional(), add: z.array(z.strictObject({ text: z.string(), at: z.string().optional().describe("0:07 or 0:03-0:05"), picture: z.number().int().min(1).optional().describe("Of a static") })).optional(), answer: z.array(z.strictObject({ note: z.string(), text: z.string() })).optional(),
+    video: z.string().optional(), version: z.string().optional(), add: z.array(z.strictObject({ text: z.string(), at: z.string().optional().describe("0:07 or 0:03-0:05"), picture: z.number().int().min(1).optional().describe("Of a static") })).optional(), answer: z.array(z.strictObject({ note: z.string(), text: z.string() })).optional(),
     done: z.array(z.string()).optional().describe("Note ids"), reopen: z.array(z.string()).optional(), all: z.boolean().optional().describe("Show ticked ones too"),
   }),
   run: (d, a) => {
-    const v = theVideo(d, a.video), r = a.version ? theVersion(v, d.ask("video.get", { id: v.id }).versions, a.version) : null, said: string[] = [], still = v.kind === "static";
+    const said: string[] = [], ids = [...(a.answer ?? []).map((x) => x.note), ...(a.done ?? []), ...(a.reopen ?? [])], on = new Map(ids.map((id) => { const k = /^n[a-hj-km-np-z2-9]{9}$/.test(id) ? d.ask("id.find", { id }) : null; return [id, k?.what === "note" ? k.videoId : null]; }));
+    // Without a video: all that is open, or the notes that were named, whatever they are on.
+    const of = a.video?.trim() || (new Set(on.values()).size === 1 ? on.get(ids[0]!) : null); if (!of && (a.add?.length || a.version)) throw oops("bad", "Say which video."); const v = of ? theVideo(d, of) : null;
+    for (const id of ids) if (!on.get(id) || (v && on.get(id) !== v.id)) throw oops("gone", `${v ? called(v) : "The hub"} has no note ${quote(id, 30)}. Ask for ${v ? "its" : "the open"} notes first, and use their ids.`);
+    const work = () => {
+      for (const x of a.answer ?? []) { d.ask("note.add", { videoId: on.get(x.note)!, text: x.text, parentId: x.note }); said.push(`Answered ${x.note}.`); }
+      if (a.done?.length) { d.ask("note.done", { ids: a.done, done: true }); said.push(`Ticked off ${n(a.done.length, "note")}.`); } if (a.reopen?.length) { d.ask("note.done", { ids: a.reopen, done: false }); said.push(`Opened ${n(a.reopen.length, "note")} again.`); }
+    };
+    if (!v) { work(); return parts(said.join(" "), allNotes(d)); }
+    const r = a.version ? theVersion(v, d.ask("video.get", { id: v.id }).versions, a.version) : null, still = v.kind === "static";
     // Before the first version there is nothing to put a note on, and "I can't keep that" is no answer to give a person. So it is kept on the video itself.
     const jot = !v.latest && !!a.add?.length; if (jot) for (const x of a.add!) d.ask("video.jot", { id: v.id, text: `${x.at?.trim() ? `At ${x.at.trim()}: ` : x.picture ? `Picture ${x.picture}: ` : ""}${x.text}` });
     else for (const x of a.add ?? []) { const k = d.ask("note.add", { videoId: v.id, text: x.text, ...(r ? { versionId: r.id } : {}), ...(x.at && !still ? moment(x.at) : {}), ...(x.picture ? { page: x.picture - 1 } : {}) }); said.push(`Added ${k.id}${k.atS != null ? ` at ${clip(k.atS, true)}` : ""}.`); }
-    for (const id of [...(a.answer ?? []).map((x) => x.note), ...(a.done ?? []), ...(a.reopen ?? [])]) { const k = /^n[a-hj-km-np-z2-9]{9}$/.test(id) ? d.ask("id.find", { id }) : null; if (k?.videoId !== v.id || k.what !== "note") throw oops("gone", `${called(v)} has no note ${quote(id, 30)}. Ask for its notes first, and use their ids.`); }
-    for (const x of a.answer ?? []) { d.ask("note.add", { videoId: v.id, text: x.text, parentId: x.note }); said.push(`Answered ${x.note}.`); }
-    if (a.done?.length) { d.ask("note.done", { ids: a.done, done: true }); said.push(`Ticked off ${n(a.done.length, "note")}.`); } if (a.reopen?.length) { d.ask("note.done", { ids: a.reopen, done: false }); said.push(`Opened ${n(a.reopen.length, "note")} again.`); }
+    work();
     const own = jot ? d.ask("video.find", { q: v.id }).video?.note : said.length ? null : v.note; if (jot) return parts(`${called(v)}, no version yet. ${d.url(`video/${v.id}`)}`, `Kept as a line in the video's own note, because there is no version to put it on yet. ${v.who ? `${v.who === d.who.personId && d.who.via !== "bot" ? "Whoever opens the video sees it" : `${d.name(v.who)} makes this one and sees it when opening it`}.` : "Nobody makes this one yet, so nobody in particular sees it."}`, own && `Its note is now: ${quoteLines(own, 1000)}`);
     return parts(`${called(v)}${v.latest ? `, version ${v.latest.n} is the newest` : ", no version yet"}. ${d.url(`video/${v.id}${v.latest ? "?tab=review" : ""}`)}`, said.join(" "), a.add?.length && seenBy(d, v), own && `The video's own note: ${quoteLines(own, 600)}`, own && !v.latest ? null : notesPart(d, v, { all: a.all ?? false, ...(r && !a.add ? { versionId: r.id } : {}) }));
   },
